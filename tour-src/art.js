@@ -281,6 +281,22 @@ ART.zurhotel={bg:'zurich-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.zurboard={bg:'zurich-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'still',img:'zurich-board-fra-v1.png',x:232,y:226}],npcS:{z_board:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
 ART.zurticket={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_window:{n:'o-front-woman-blonde-suit',x:1040,by:890,sw:70}}}};
 ART.zurtrain={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_pass:{n:'w-front-safari',x:1040,by:890,sw:80},z_conductor:{n:'o-front-officer-green-1',x:1160,by:890,sw:70}}}};
+/* ロンドン(タスク098 到着4・街3・出発3): 人なしの背景(1536×960・v1。PM制作の実写真を下絵に描き直した版)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。ローマと同じ大きさ)。相手の人物は既存の素材の流用。画像が読めないときは build.py の BGL(コード描画)にもどる。
+   到着(london-arrival-v1): 大屋根の下にユーロスター2本(x300〜600・x936〜1238・床は y≥680)。ふたりは2本の間の床(x600〜936)に立つ。相手は右の床(x=1380)か左の床(x=230)。
+   街(london-street-v1): コヴェント・ガーデンの石畳(y≥660)。カフェのパラソル(x700〜1330・y630〜770)の手前に相手が立つ(カフェ x=1010・おみやげ屋 x=1250)。
+   ホテル(london-hotel-v1): 下半分はベッド(x120〜1120・y≥760)なので、ふたりは右のカーペット(x≥1120)に立つ(x=1190・1326・足もと y=940)。フロントの人はさらに右(x=1455)。
+   出発(london-departure-v1): 出発ホールの床(y≥688)。右の案内板2枚(x1060〜1510・y428〜602)の中身は背景に描いていないので、別素材 london-departure-board-strip.png(460×180・2コマ・1秒ごと)を (1055,422) に重ねる(fx strip。
+   行き先だけ・時刻は「--:--」・ゲートは「Wait in lounge」=ヒースローは搭乗口を出発の少し前に出す)。相手は x=1000(ふたりの右・案内板の左)。 */
+ART.lonarr={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'o-front-officer-blue',x:1380,by:890,sw:70}}}};
+ART.lontube={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_tube:{n:'o-front-officer-green-1',x:1380,by:890,sw:70}}}};
+ART.loninfo={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_info:{n:'w-front-pilot-fa',x:1380,by:890,sw:80}}}};
+ART.lonbag={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_lug:{n:'w-front-man-suit-1',x:230,by:890,sw:70}}}};
+ART.loncafe={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_cafe:{n:'w-front-pilot-fa',x:1010,by:890,sw:80}}}};
+ART.lonshop={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'w-front-man-suit-1',x:1250,by:930,sw:70}}}};
+ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1190,by:940},king:{n:'hall-king-back',x:1326,by:940},npcS:{l_front:{n:'w-front-pilot-fa',x:1455,by:945,sw:80}}}};
+ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'w-front-man-suit-1',x:1000,by:900,sw:70}}}};
+ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
+ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'o-front-officer-blue',x:1000,by:900,sw:70}}}};
 /* ロヴァニエミの到着ロビー(タスク065): 人なしの背景(1536×960。天窓の光が床に描く北極圏ラインが主役)に、オーロラの別素材(4コマ。1コマ1376×172)を左上(80,128)=窓帯の空の部分に重ねる。
    ふたりは後ろ姿で足もと y=884(ルルが左 x=700・キングが右 x=836。ラインの手前。配置の正本は同梱の rovaniemi-arrivals-preview.png)。
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */

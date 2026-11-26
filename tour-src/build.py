@@ -313,6 +313,24 @@ LDEP = [
  place('ldepexit', '出国審査', 'info', 72, 46, '🛂', ['出国審査', 'パスポートを見せる・列の長さ'], ['lis_dep_exit1'], seq=1),
  place('lgate', '搭乗口', 'hall', 28, 78, '🛫', ['搭乗口', 'バスで飛行機まで'], ['lis_dep_gate1'], seq=1)]
 LIS_IDS = [i for p in LARR + LCITY + LDEP for i in p['v']]
+# ロンドン(タスク098 到着4・街3・出発3)。到着はユーロスターでセントパンクラス駅(入国審査はブリュッセルで済み=場面なし)、街は3か所、出発は飛行機(ヒースロー第2ターミナル→リスボン。順に開く=seq)。
+# 背景はどれも実画(art.js の lonXXX。到着=london-arrival / 街=london-street・london-hotel / 出発=london-departure。出発案内の中身は別素材)。
+# ホテル・店の名前は指示書に無いので出さない(PM確認の点)。運賃・時刻・ゲート番号・商品の値段は台詞にも説明にも出さない。
+LNARR = [
+ place('uarr', '駅に着く', 'hall', 24, 16, '🚆', ['セントパンクラス駅', 'ユーロスターを降りて・大きな時計と案内表示'], ['lon_arr1']),
+ place('utube', '地下鉄の乗り場', 'info', 72, 36, '🚇', ['地下鉄の入口', 'カードをタッチして乗る'], ['lon_tube1']),
+ place('uinfo', '案内所', 'info', 28, 58, '💁', ['駅の案内所', '明日のヒースロー行き・出口とタクシー乗り場'], ['lon_info1']),
+ place('ubag', '荷物預かり', 'hall', 72, 80, '🧳', ['荷物預かり(Left Luggage)', '大きい荷物を預ける'], ['lon_luggage1'])]
+LNCITY = [
+ place('ucafe', 'カフェ', 'cafe', 24, 18, '🍟', ['コヴェント・ガーデンのカフェ', 'フィッシュ&チップスと紅茶'], ['lon_cafe1']),
+ place('ushop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', '小さなビッグ・ベン・値段を聞く'], ['lon_shop1']),
+ place('uhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['lon_hotel1'])]
+LNDEP = [
+ place('udboard', '出発案内', 'hall', 24, 16, '📟', ['ヒースロー第2ターミナルの出発案内', 'リスボン行きを案内板で確かめる'], ['lon_dep_board1'], seq=1),
+ place('udtick', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン', '世界一周の航空券・荷物はリスボンまで'], ['lon_dep_ticket1'], seq=1),
+ place('udgate', '保安検査と搭乗口', 'hall', 28, 78, '🛫', ['保安検査と搭乗口', '液体の決まり・パソコン'], ['lon_dep_gate1'], seq=1)]
+LON_IDS = [i for p in LNARR + LNCITY + LNDEP for i in p['v']]
+
 
 SPJS = r"""
 SP.sage={pitch:.8,m:[[trav({}),P(4,{o:'#5a3a8a',p:'#3a2a5a',h:'#d9d4c6'})]]};
@@ -1021,6 +1039,54 @@ MODES={arr:{p:PLACES_SARR,b:'🛬 到着',h:'シドニーに到着<small>入国�
 worldAt('sydney');
 """
 
+# ---------- ロンドン(タスク098)の話者・背景・ページの枠 ----------
+# 話者: 事務的で早口、決まりには厳しいが、たずねればきちんと答える(PM指示)。ピッチはほかの空港の係員とずらす。絵は art.js の lonXXX(既存の人物素材の流用)
+SPLN = r"""
+SP.l_guide={pitch:.95,m:[[trav({hair:'cap'}),P(5,{o:'#1f2f55',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_tube={pitch:1.02,m:[[trav({}),P(5,{o:'#c8182a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.l_info={pitch:1.15,m:[[trav({hair:'long'}),P(4,{o:'#1f5a8a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.l_lug={pitch:.86,m:[[trav({hair:'cap'}),P(5,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_cafe={pitch:1.08,m:[[trav({hair:'long'}),P(1,{o:'#f4f0e6',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.l_shop={pitch:.98,m:[[trav({hair:'curly'}),P(2,{o:'#a02a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_front={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#2b2b3a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.l_board={pitch:.92,m:[[trav({}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#14141a'})]]};
+SP.l_ck={pitch:1.2,m:[[trav({hair:'long'}),P(3,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_sec={pitch:.82,m:[[trav({hair:'cap'}),P(5,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+"""
+# 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
+BGLN = r"""
+function uFlat(top,floor,txt){R(top,0,0,VW,98);R(floor,0,98,VW,52);T(txt,160,56,9,'#1f2f55')}
+BGS.uarr=function(){uFlat('#b8cde0','#bbb8b0','ST PANCRAS')};
+BGS.utube=function(){uFlat('#b8cde0','#bbb8b0','UNDERGROUND')};
+BGS.uinfo=function(){uFlat('#b8cde0','#bbb8b0','INFORMATION')};
+BGS.ubag=function(){uFlat('#b8cde0','#bbb8b0','LEFT LUGGAGE')};
+BGS.ucafe=function(){uFlat('#bfe0f4','#9a948a','CAFE')};
+BGS.ushop=function(){uFlat('#bfe0f4','#9a948a','SOUVENIRS')};
+BGS.uhotel=function(){uFlat('#f0e8d6','#a87b50','HOTEL')};
+BGS.udboard=function(){uFlat('#e8e8f4','#a8a8b0','DEPARTURES')};
+BGS.udtick=function(){uFlat('#e8e8f4','#a8a8b0','CHECK-IN')};
+BGS.udgate=function(){uFlat('#e8e8f4','#a8a8b0','SECURITY')};
+"""
+MAIN_LON = r"""
+/* ===== 世界一周編: ロンドン(到着4場面・街3場面・出発3場面=タスク098。到着はユーロスター・入国審査なし・出発は飛行機) ===== */
+var TOURDLG=%(dlg)s;
+for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
+%(sp)s
+%(bg)s
+%(world)s
+%(voice)s
+%(ev)s
+var PLACES_LARR=%(arr)s,PLACES_LCITY=%(city)s,PLACES_LDEP=%(dep)s;
+PLACES_AIR=PLACES_LARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
+PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP).forEach(function(p){PBY[p.id]=p});
+var TOUR_IDS=%(ids)s;
+MODES={arr:{p:PLACES_LARR,b:'🚆 到着',h:'ロンドンに到着<small>セントパンクラス駅</small>',snd:'lon'},
+ city:{p:PLACES_LCITY,b:'🎡 街',h:'ロンドンの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'lon'},
+ dep:{p:PLACES_LDEP,b:'🛫 出発',h:'ロンドンから出発<small>ヒースロー第2ターミナルからリスボンへ</small>',snd:'lon'}};
+worldAt('london');
+"""
+
+
 # ---------- ニューヨーク(タスク100)の話者・背景・ページの枠 ----------
 # 話者: 審査官・税関職員は短く事務的で早口(ピッチをやや低め)。街の店員は早口だがフレンドリー(ピッチ高め)。絵は art.js の nyc〜(既存の人物素材を流用)。
 SPN = r"""
@@ -1668,7 +1734,7 @@ print('missing IPA (zurich):', missing)
 # ---------- フランクフルト(tour/frankfurt/index.html。タスク097 到着・街・出発) ----------
 df = sub('fra_')
 main = MAIN_FRA % dict(dlg=J(df), sp=SPF, bg=BGF, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(FARR), city=J(FCITY), dep=J(FDEP), ids=J(FRA_IDS))
-main += _rd('check.js').replace('__OTHER_HREF__', '../zurich/?check=1').replace('__OTHER_LABEL__', 'チューリッヒ').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);var a4=el('a','b','リスボンへ(点検モードのまま)');a4.href='../lisbon/?check=1';r2.appendChild(a4);")
+main += _rd('check.js').replace('__OTHER_HREF__', '../zurich/?check=1').replace('__OTHER_LABEL__', 'チューリッヒ').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);var a4=el('a','b','リスボンへ(点検モードのまま)');a4.href='../lisbon/?check=1';r2.appendChild(a4);var a5=el('a','b','ロンドンへ(点検モードのまま)');a5.href='../london/?check=1';r2.appendChild(a5);")
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={fra_arr1:'frafarr',fra_bakery1:'frafbakery',fra_tram1:'fraftram',fra_info1:'frafinfo',fra_cafe1:'frafcafe',fra_shop1:'frafshop',fra_hotel1:'frafhotel',fra_dep_board1:'frafboard',fra_dep_ticket1:'frafticket',fra_dep_train1:'fraftrain'};return m[v]||null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
 o = ev_patches(common(src, 'Europe/Berlin'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -1840,6 +1906,44 @@ os.makedirs(os.path.join(ROOT, 'tour', 'lisbon'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'lisbon', 'index.html'), 'w', encoding='utf-8').write(o)
 print('lisbon built', len(o), 'bytes; dialogues', len(dl_), 'words', sum(len(v['words']) for v in dl_.values()))
 print('missing IPA (lisbon):', missing)
+
+
+# ---------- ロンドン(tour/london/index.html。タスク098 到着4・街3・出発3) ----------
+dn = sub('lon_')
+main = MAIN_LON % dict(dlg=J(dn), sp=SPLN, bg=BGLN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LNARR), city=J(LNCITY), dep=J(LNDEP), ids=J(LON_IDS))
+main += _rd('check.js').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト')
+_LID = {'lon_arr1': 'lonarr', 'lon_tube1': 'lontube', 'lon_info1': 'loninfo', 'lon_luggage1': 'lonbag', 'lon_cafe1': 'loncafe', 'lon_shop1': 'lonshop',
+        'lon_hotel1': 'lonhotel', 'lon_dep_board1': 'londboard', 'lon_dep_ticket1': 'londtick', 'lon_dep_gate1': 'londgate'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_LID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(london-arrival)・街(london-street / london-hotel)・出発(london-departure＋出発案内の別素材)。読めないときは BGLN(コード描画)にもどる
+o = ev_patches(common(src, 'Europe/London'))
+for _a, _b in SHARED: o = rep(o, _a, _b)
+o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
+o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ロンドン</title>')
+o = rep(o, SNOTE_OLD, SNOTE_NEW)
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
+o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
+o = rep(o, "worldMark('dubai')", "worldMark('london')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_LARR)
+o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
+# 番ごとに話す人を替える部品(T.cx。タスク089 の宣言と同じ部品。ロンドンの台本は1場面1人だが、ほかのページと同じ部品を入れておく)
+o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
+# 最後の場面(保安検査と搭乗口)が終わったら世界マップへ(次の寄港地リスボンへ向かう土台)。チェックモードは同じページにもどる
+o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='lon_dep_gate1'){worldMark('london');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*LON_END*/}")
+# 音: 基本は静か。ゆっくりしたオルゴール風のつま弾き(ビッグ・ベンの鐘のような下がる音型)。シャカシャカした高い音は使わない
+o = rep(o, KBASE, KBASE +
+        "K.lon={bpm:function(){return 62},amb:function(){loopNoise(260,.5,.010,.07,.006,'lowpass')},"
+        "st:function(s,t,e){var KL=[67,64,66,59,59,66,67,64];if(s%4===0)pluck(hz(KL[(s>>2)%8]),t,e*3.4,ngt?.07:.1);"
+        "if(s%16===8)pluck(hz(KL[0]-12),t,e*5,.08);if(s%32===0)tone(hz(40),t,e*30,'sine',.06,.6)}};")
+o = rep(o, REC, record('ロンドンの'))
+o = trip_patches(o, 'london')
+o = rep(o, "showMap();/*LON_END*/}", "showMap()})}")
+o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f2f55';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'london');\nvar phoQ")
+o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+os.makedirs(os.path.join(ROOT, 'tour', 'london'), exist_ok=True)
+open(os.path.join(ROOT, 'tour', 'london', 'index.html'), 'w', encoding='utf-8').write(o)
+print('london built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))
+print('missing IPA (london):', missing)
 
 # ---------- 終わりの場面(tour/ending/index.html): 旅の一か月後のリビングで、アルバムの白いページを埋める ----------
 import window_data

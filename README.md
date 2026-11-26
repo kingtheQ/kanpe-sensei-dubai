@@ -29,6 +29,7 @@
 - `tour/lisbon/` : 世界一周編 リスボン(飛行機の到着4・街3・出発3の10場面。到着は入国審査EES・出発は出国審査あり)。ロンドンの次(ロンドン=タスク098がmainに入ったあとでつなぐ)。
 - `tour/newyork/` : 世界一周編 ニューヨーク(到着4=入国審査・荷物・税関・タクシー／街3=デリ・みやげ屋・ホテル／出発3=案内板・チケット・保安検査の10場面。出発はホノルル行きの国内線なので出国審査の場面は作らない)。出発案内板の中身は別素材(`tour/assets/art/newyork-board-hnl-strip.png`、作り方 `tour-src/art/prep_newyork100.py`)。リスボン(099)の次・ホノルルとは道でつないだ。
 - `tour/rome/` : 世界一周編 ローマ(到着4・街3・出発3の10場面。入国審査なし、出発は鉄道)。発車標の中身は背景に描かず別素材(`tour/assets/art/rome-departure-board-strip.png`、`python3 -I tour-src/art/prep_rome_board.py` で生成)を重ねる。点検: `tour/rome/?check=1`、テスト: `tour-src/tests/test_rome094.py`。
+- `tour/london/` : 世界一周編 ロンドン(到着4・街3・出発3の10場面。ユーロスターでブリュッセル経由の到着なので入国審査なし、出発はヒースロー第2ターミナルから飛行機でリスボンへ)。出発案内の中身は背景に描かず別素材(`tour/assets/art/london-departure-board-strip.png`、`python3 -I tour-src/art/prep_london_board.py` で生成)を重ねる。点検: `tour/london/?check=1`、テスト: `tour-src/tests/test_london098.py`。
 
 ## 実機の点検用「チェックモード」
 

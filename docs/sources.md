@@ -176,4 +176,11 @@
 - 保安検査(TSA)：標準レーンでも2025-07から靴を脱ぐ義務は無くなったが、係員に求められたら脱ぐ。ノートPC・液体は標準レーンでは取り出す(PreCheckは例外)。https://www.tsa.gov/travel/frequently-asked-questions/what-happens-when-there-isnt-dedicated-tsa-precheckr-lane ／ https://thepointsguy.com/news/tsa-shoes-policy-change
 - 入国審査(CBP)の流れ(質問・指紋・顔写真)・荷物受け取り・出発案内板の見方・デリのチップの流れは、指示書(100-newyork-all-scenes.md)と一般的な旅行案内に基づく。一次情報のページは今回開けていない。
 - 台詞に出していないもの(未確認・指示書どおり): 運賃・チップの割合・値段・便名・時刻・ターミナル名・航空会社名・店名・ホテル名。
+## タスク098（ロンドン、2026-11-26確認）
+- ヒースロー空港 第2ターミナル(TAPポルトガル航空はここ)・ターミナルの案内: https://www.heathrow.com/ (トップのみ。内容の根拠ではない) ※公式の保安検査ページは取得できず(PROVENANCE_REQUIRED)、検索結果の要約から液体・パソコンの扱いを控えめに台詞化。台詞は「迷ったらベルトの係官に聞く」まで。
+- 出発案内のゲートは搭乗の少し前に出る(それまで「Wait in lounge」): 一次情報(ヒースロー公式)では未確認。一般的な運用として台詞化し、ゲート番号は台詞に出していない。
+- ロンドンの地下鉄はカード・スマホのタッチで乗れる(紙の切符は不要、入るときと出るときにタッチ): https://tfl.gov.uk/fares/how-to-pay-and-where-to-buy-tickets-and-oyster/pay-as-you-go/touching-in-and-out ／ https://www.tfl.gov.uk/fares/how-to-pay-and-where-to-buy-tickets-and-oyster/pay-as-you-go/contactless-and-mobile-pay-as-you-go (黄色い読み取り機にタッチ、入るときと出るときに同じカード・端末。2026-11-26に検索で確認)
+- ブリュッセル発ユーロスターで英国の入国手続きをブリュッセルで済ませる点は、PMの指示書による(一次情報では未確認)。到着側に審査場面は作らない。
+- 台詞に運賃・商品の値段・ETAの金額・時刻・ゲート番号・便名を出していない。
+- 実機(マイク・音・見え方)は未確認。チェックインのカウンターのゾーン、ターミナルの割り当ては変わりうるため台詞は「Follow the yellow signs for your airline」までにした。
 

@@ -142,6 +142,19 @@
 - **参考にしたURL**：`docs/sources.md` の「タスク094」に記載。
 - **ルール**：既存場面は変えていない。画面に「復習/テスト/測定」を出さない。未確認の数字は台詞に入れない。マイク・実機の見え方・実機の音は未確認。
 
+## 今回（11/26）タスク098でやったこと（ロンドン全10場面）
+- **ロンドン10場面**（`tour-src/lon_data.py`、`data.py` で `lon_data.add(D)`）。新形式（flow2・conv・選択は場面に1回・カード式。失敗時は074の統一ルール）。生成物は `tour/london/index.html`（`build.py` の MAIN_LON）。
+  - 到着(4): lon_arr1 セントパンクラスに着く／lon_tube1 地下鉄／lon_info1 案内所／lon_luggage1 荷物預かり。**入国審査の場面は無い（ユーロスターでブリュッセルで済み）**。背景 london-arrival-v1。
+  - 街(3): lon_cafe1 コヴェント・ガーデンのカフェ／lon_shop1 おみやげ屋／lon_hotel1 ホテル。背景 london-street-v1・london-hotel-v1。
+  - 出発(3): lon_dep_board1 出発案内／lon_dep_ticket1 チェックイン／lon_dep_gate1 保安検査と搭乗口。背景 london-departure-v1。**ヒースロー第2ターミナルから飛行機でリスボンへ**。出発は順に開く(seq)。
+  - 出発案内の中身は別素材 `london-departure-board-strip.png`(2コマ、リスボン行が点滅)を `tour-src/art/prep_london_board.py` で作り、lon_dep_board1 にだけ重ねる。時刻は「--:--」、ゲート欄は「Wait in lounge」。
+  - 台詞に数字・値段・時刻・ゲート番号は無し。数の言葉は「Terminal Two」だけ。
+  - 世界マップ(AP)にロンドンを追加。チェックモード `tour/london/?check=1` から10場面すべて選べる。ローマ⇄ロンドンの点検リンクあり。
+- **097・096・099との旅のつなぎ**：097(フランクフルト)・096(チューリッヒ)・099(リスボン)はmainに入っていたので取り込んだ。世界マップは frankfurt⇄london⇄lisbon の道をつなぎ(NEI)、旅の骨組み(AIRP/IMPL/GROUPS/PLACEGRP/MODEGRP/THEME)にロンドンを足した。チェックモードはフランクフルト→ロンドン、ロンドン→フランクフルトのリンクがある。リスボン側の点検画面のリンクは変えていない。
+- テスト：`tour-src/tests/test_london098.py` を追加。`test_rollout057_3.py` の S0 をロンドンぶん(112)に直した。
+- **参考にしたURL**：`docs/sources.md` の「タスク098」。
+- **未確認**：マイク・実機の見え方・実機の音。ターミナル/チェックインのゾーンの割り当ては変わりうる。
+
 ## 今回（11/26）タスク090・091でやったこと（アテネ到着4＋街3＋出発3、マイク画像の差し替え）
 - **マイク**：`MICBIG_IMG` を同梱の `tour/assets/art/mic-large-v1.png` に差し替え（`window.js`）。表示のタイミング(`.on`)と箱の大きさ(84×119)は変更なし。正方形の絵は `object-fit:contain`(下そろえ)で収めた(`window.css`)。画像が読めないときは従来のコード描画(`declMicPix`)に戻る。
 - **アテネ10場面**（`tour-src/ath_data.py`、`data.py` の最後で `ath_data.add(D)`）。すべて新形式（flow2・conv・選択は場面に1回・カード式）。生成物は `tour/athens/index.html`（`build.py` の MAIN_ATH）。

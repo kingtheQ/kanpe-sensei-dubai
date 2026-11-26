@@ -97,7 +97,7 @@ with sync_playwright() as pw:
 wd = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
 chk('世界地図: ニューヨークの点がある(url つき)', "newyork:{n:'ニューヨーク'" in wd and "../tour/newyork/" in wd)
 chk('世界地図: ニューヨーク⇄ホノルルの道がある', "newyork:['lisbon','honolulu']" in wd and "honolulu:['newyork','sydney']" in wd)
-chk('世界地図: リスボン(099)の点にニューヨークへの道(lisbon:[newyork])がある・ニューヨークの点の url が ../tour/newyork/', "lisbon:{n:'リスボン'" in wd and "url:'../tour/lisbon/'" in wd and "lisbon:['newyork']" in wd and "url:'../tour/newyork/'" in wd)
+chk('世界地図: リスボン(099)の点にニューヨークへの道(lisbon:[newyork])がある・ニューヨークの点の url が ../tour/newyork/', "lisbon:{n:'リスボン'" in wd and "url:'../tour/lisbon/'" in wd and ("lisbon:['newyork']" in wd or "lisbon:['london','newyork']" in wd) and "url:'../tour/newyork/'" in wd)
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の表: IMPL.JFK・nyc_arr/nyc_city/nyc_dep・PLACEGRP・MODEGRP・HOUR', all(s in tj for s in ['JFK:1', 'nyc_arr', 'nyc_city', 'nyc_dep', "nyimmig:'nyc_arr'", "newyork:'nyc_arr'", "newyork:'nyc_dep'", "newyork:'nyc_city'", 'nyimmig:15']))
 chk('旅の表: 4本とも順に開く(GROUPS は1場所1本)', "nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1']]" in tj and "nyc_dep:[['nyc_dep_board1'],['nyc_dep_ticket1'],['nyc_dep_gate1']]" in tj)

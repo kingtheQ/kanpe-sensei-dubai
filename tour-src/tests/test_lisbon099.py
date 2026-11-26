@@ -111,7 +111,7 @@ with sync_playwright() as pw:
         chk('C %s: おてほんボタン・点・復習の文字は出ない' % vid, not any(w in ' '.join(s['btn']) for w in ['おてほん', '点', '復習', 'テスト']), s['btn'])
     # ---------- D ----------
     wm = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
-    chk('D 世界マップ: リスボンの点(url ../tour/lisbon/)', "lisbon:{n:'リスボン'" in wm and "url:'../tour/lisbon/'" in wm and ("lisbon:[]" in wm or "lisbon:['newyork']" in wm))
+    chk('D 世界マップ: リスボンの点(url ../tour/lisbon/)', "lisbon:{n:'リスボン'" in wm and "url:'../tour/lisbon/'" in wm and ("lisbon:[]" in wm or "lisbon:['newyork']" in wm or "lisbon:['london','newyork']" in wm))
     tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
     chk('D 旅の表: LIS・lis_arr/lis_city/lis_dep・場所の鍵・時刻', all(s in tj for s in ["LIS:{id:'lisbon'", 'lis_arr', 'lis_city', 'lis_dep', "limmig:'lis_arr'", 'limmig:14']))
     chk('D 世界マップのページ(trip.js 注入後)に lis_dep がある', 'lis_dep' in wm)

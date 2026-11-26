@@ -537,6 +537,10 @@ rom_data.add(D)
 import zur_data
 zur_data.add(D)
 
+# ---- ロンドン(タスク098 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。到着はユーロスター(入国審査なし=ブリュッセルで済み)・出発は飛行機(ヒースロー第2ターミナル→リスボン) ----
+import lon_data
+lon_data.add(D)
+
 # ---- 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで先生と予行練習。チェックモードからだけ入る ----
 import eikaiwa_data
 eikaiwa_data.add(D)
