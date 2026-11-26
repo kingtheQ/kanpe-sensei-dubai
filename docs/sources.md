@@ -140,3 +140,10 @@
 - 定額タクシー55ユーロ・レオナルド・エクスプレスの所要約30分・客引きの40ユーロはPMの指示書による(一次情報では未確認)。運賃・最終便の時刻・ホーム番号・商品の値段は台詞に出していない。
 - 実機(マイク・音・見え方)は未確認。ホームの番号が出る正確なタイミングは資料により分数が違うため台詞に入れていない。
 
+## タスク099（リスボン、2026-11-26確認）
+- 空港の地下鉄はターミナル1の「Aeroporto」駅から赤い線(Linha Vermelha)。カードはチャージ式で駅の券売機で買う・1人1枚: https://www.airportsdata.net/airport-LIS-transportation/ ／ https://www.lisbontourism.org/lisbon-airport-guide/
+- EES(登録の機械でパスポート・顔写真・指紋→自動ゲートか窓口): https://support.goaheadtours.com/hc/en-us/articles/48310880088475-What-to-know-about-the-EU-Entry-Exit-System-EES ／ https://flightqueue.com/lisbon-airport-ees-wait-times ／ https://www.theportugalnews.com/news/2026-03-26/ees-is-fully-operational-in-portugal/996698
+- 出国審査は免税店のあと・ゲートの手前(N ゲートは審査の先): https://lisbonlisboaportugal.com/lisbon-transport/Lisbon-airport-guide.html ／ https://www.theportugalpost.com/posts/border-checks-at-portugals-airports-can-take-hours-when-leaving--and-many-american-travellers-are-caught-off-guard
+- 搭乗橋のないバス搭乗が多い: https://www.travelextra.ie/?p=88590
+- 日本のパスポートが自動ゲートの対象かは、2026年の資料で名指しの確認が取れていないため、台詞では断定せず「機械が決める」とした。運賃・値段・便名・時刻・待ち時間の分数は一次情報で確かめていないので台詞に入れていない。
+
