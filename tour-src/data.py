@@ -527,6 +527,9 @@ hon_data.add(D)
 # ---- シドニー(タスク102 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。入国(SmartGate)と検疫の申告つき ----
 import syd_data
 syd_data.add(D)
+# ---- シンガポール(タスク103 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。到着はSG Arrival Card・自動ゲート・税関・MRT、出発はバンコク行き(保安検査は搭乗口) ----
+import sin_data
+sin_data.add(D)
 # ---- ニューヨーク(タスク100 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。到着は米国の入国審査(CBP)あり・出発はホノルル行きの国内線 ----
 import nyc_data
 nyc_data.add(D)

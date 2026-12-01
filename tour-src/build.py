@@ -278,6 +278,23 @@ SDEP = [
  place('sexit', '保安と出国', 'info', 72, 46, '🛂', ['保安検査と出国の確認', 'トレイ・液体・パスポート'], ['syd_dep_exit1'], seq=1),
  place('sgate', '搭乗口', 'hall', 28, 78, '🛫', ['出発案内板と搭乗口', 'シンガポール行きの行を探す'], ['syd_dep_gate1'], seq=1)]
 SYD_IDS = [i for p in SARR + SCITY + SDEP for i in p['v']]
+# シンガポール(タスク103 到着4場面＋街3場面＋出発3場面)。到着は飛行機(チャンギ)。SG Arrival Card→自動ゲート→税関→空港の駅(MRT)。出発はバンコク行き(保安検査は搭乗口)。
+# 背景は実画4枚(art.js の sin〜)。到着=singapore-arrival-v1・街=singapore-street-v1(マリーナベイ。ホーカーも同じ背景) / singapore-hotel-v2(Mandarin Oriental, Singapore)・出発=singapore-departure-v1(案内板は別素材 singapore-board-bkk-strip.png)。
+# 場所の id は他の都市(シドニーの sgate など)とぶつからないよう sg〜(sgimm1 ほか)にする。店名・航空会社名・便名・ターミナル名は出さない。値段・罰金・時刻・搭乗口の番号は台詞にも説明にも出さない。
+SGARR = [
+ place('sgimm1', '入国審査場', 'info', 24, 16, '📱', ['SG Arrival Card', 'カードを出さずに来てしまったとき'], ['sin_immig1'], seq=1),
+ place('sgimm2', '自動ゲートの列', 'info', 72, 30, '🚪', ['自動ゲートの列', 'All Passports の列でいいか聞く'], ['sin_immig2']),
+ place('sgcust', '税関', 'hall', 28, 56, '🛃', ['税関の検査台', '電子タバコとガムのこと。正直に答える'], ['sin_customs1']),
+ place('sgmrt', '空港の駅', 'info', 72, 78, '🚆', ['空港の駅(MRT)', '市内への電車と、交通カード'], ['sin_mrt1'])]
+SGCITY = [
+ place('sghawk', 'ホーカーセンター', 'cafe', 24, 18, '🍗', ['ホーカーセンター', 'チキンライスを頼む'], ['sin_hawker1']),
+ place('sgstreet', 'マリーナベイ', 'souk', 72, 46, '📸', ['マリーナベイの遊歩道', 'マーライオンの前で写真を頼む'], ['sin_street1']),
+ place('sghotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテルのフロント', 'チェックインと、明日の朝食'], ['sin_hotel1'])]
+SGDEP = [
+ place('sgcheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['sin_dep_checkin1'], seq=1),
+ place('sgboard', '出発案内', 'hall', 72, 46, '📋', ['出発案内板', 'バンコク行きのゲートを探す'], ['sin_dep_board1'], seq=1),
+ place('sggate', '搭乗口の保安検査', 'info', 28, 78, '🛃', ['搭乗口の保安検査', 'パソコン・水筒・ポケット'], ['sin_dep_gate1'], seq=1)]
+SIN_IDS = [i for p in SGARR + SGCITY + SGDEP for i in p['v']]
 # ニューヨーク(タスク100 到着4場面＋街3場面＋出発3場面)。到着は飛行機(JFK)で米国の入国審査(CBP)あり。出発はホノルル行きの国内線(出国審査なし)。
 # 背景は実画4枚(art.js の nyc〜)。到着=newyork-arrival-v1(入国審査ホール)・街=newyork-street-v1(タイムズスクエア。タクシー乗り場もこの背景) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。
 # 場所の id は他の都市とぶつからないよう ny〜 にする。店名・ホテル名・航空会社名・便名・ターミナル名は出さない。運賃・タクシー定額・チップの割合・値段・時刻・番号は台詞にも説明にも出さない。
@@ -1037,6 +1054,53 @@ MODES={arr:{p:PLACES_SARR,b:'🛬 到着',h:'シドニーに到着<small>入国�
  city:{p:PLACES_SCITY,b:'🏛 街',h:'シドニーの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'syd'},
  dep:{p:PLACES_SDEP,b:'🛫 出発',h:'シドニーから出発<small>チェックインから搭乗口まで</small>',snd:'syd'}};
 worldAt('sydney');
+"""
+
+# ---------- シンガポール(タスク103)の話者・背景・ページの枠 ----------
+# 話者: てきぱき・正確・ルールどおり(指示書)。税関の係員だけは、やさしい口調(ピッチを少し落とす)のまま確認はきびしい。絵は art.js の sin〜(既存の人物素材を流用)。
+SPG = r"""
+SP.sg_guide={pitch:1.08,m:[[trav({hair:'cap'}),P(5,{o:'#2a5a3a',p:'#2b2b33',h:'#241a14'})]]};
+SP.sg_lane={pitch:1.04,m:[[trav({}),P(5,{o:'#1f3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_cust={pitch:.96,m:[[trav({}),P(4,{o:'#3a5a2a',p:'#2b2b33',h:'#3b2a1f'})]]};
+SP.sg_mrt={pitch:1.02,m:[[trav({hair:'cap'}),P(5,{o:'#2a5a8a',p:'#2b2b33',h:'#241a14'})]]};
+SP.sg_hawk={pitch:1.14,m:[[trav({hair:'long'}),P(2,{o:'#d0a020',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_pass={pitch:1.06,m:[[trav({hair:'long'}),P(3,{o:'#2a8a8a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.sg_front={pitch:1.08,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_check={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_board={pitch:1.04,m:[[trav({hair:'cap'}),P(5,{o:'#1f3a6a',p:'#2b2b33',h:'#3b2a1f'})]]};
+SP.sg_gate={pitch:1.0,m:[[trav({hair:'cap'}),P(4,{o:'#2a5a3a',p:'#2b2b33',h:'#241a14'})]]};
+"""
+# 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
+BGS_SIN = r"""
+function gFlat(top,floor,txt){R(top,0,0,VW,98);R(floor,0,98,VW,52);T(txt,160,56,9,'#1a4a8a')}
+BGS.sgimm1=function(){gFlat('#e4e2da','#b9b7ae','ARRIVAL CARD')};
+BGS.sgimm2=function(){gFlat('#e4e2da','#b9b7ae','ALL PASSPORTS')};
+BGS.sgcust=function(){gFlat('#e4e2da','#b9b7ae','CUSTOMS')};
+BGS.sgmrt=function(){gFlat('#e4e2da','#b9b7ae','MRT')};
+BGS.sghawk=function(){gFlat('#2a4a7a','#a89a88','HAWKER')};
+BGS.sgstreet=function(){gFlat('#2a4a7a','#a89a88','MARINA BAY')};
+BGS.sghotel=function(){gFlat('#d9c8ae','#b0b0b0','HOTEL')};
+BGS.sgcheck=function(){gFlat('#e9e9ec','#d8cdb8','CHECK-IN')};
+BGS.sgboard=function(){gFlat('#e9e9ec','#d8cdb8','DEPARTURE')};
+BGS.sggate=function(){gFlat('#e9e9ec','#d8cdb8','SECURITY')};
+"""
+MAIN_SIN = r"""
+/* ===== 世界一周編: シンガポール(到着4場面・街3場面・出発3場面=タスク103。SG Arrival Card と税関の決まりつき) ===== */
+var TOURDLG=%(dlg)s;
+for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
+%(sp)s
+%(bg)s
+%(world)s
+%(voice)s
+%(ev)s
+var PLACES_GARR=%(arr)s,PLACES_GCITY=%(city)s,PLACES_GDEP=%(dep)s;
+PLACES_AIR=PLACES_GARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
+PLACES_GARR.concat(PLACES_GCITY,PLACES_GDEP).forEach(function(p){PBY[p.id]=p});
+var TOUR_IDS=%(ids)s;
+MODES={arr:{p:PLACES_GARR,b:'🛬 到着',h:'シンガポールに到着<small>入国カード・自動ゲート・税関・MRT</small>',snd:'sin'},
+ city:{p:PLACES_GCITY,b:'🏛 街',h:'シンガポールの街<small>ホーカー・マリーナベイ・ホテル</small>',snd:'sin'},
+ dep:{p:PLACES_GDEP,b:'🛫 出発',h:'シンガポールから出発<small>チェックインから搭乗口まで</small>',snd:'sin'}};
+worldAt('singapore');
 """
 
 # ---------- ロンドン(タスク098)の話者・背景・ページの枠 ----------
@@ -1802,7 +1866,7 @@ print('missing IPA (honolulu):', missing)
 # ---------- シドニー(tour/sydney/index.html。タスク102 到着・街・出発) ----------
 ds = sub('syd_')
 main = MAIN_SYD % dict(dlg=J(ds), sp=SPS, bg=BGS_SYD, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SARR), city=J(SCITY), dep=J(SDEP), ids=J(SYD_IDS))
-main += _rd('check.js').replace('__OTHER_HREF__', '../honolulu/?check=1').replace('__OTHER_LABEL__', 'ホノルル')
+main += _rd('check.js').replace('__OTHER_HREF__', '../honolulu/?check=1').replace('__OTHER_LABEL__', 'ホノルル').replace('/*CHKX*/', "var a3=el('a','b','シンガポールへ(点検モードのまま)');a3.href='../singapore/?check=1';r2.appendChild(a3);")
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={syd_immig1:'sydimm1',syd_immig2:'sydimm2',syd_quarantine1:'sydquar',syd_train1:'sydtrain',syd_cafe1:'sydcafe',syd_shop1:'sydshop',syd_hotel1:'sydhotel',syd_dep_checkin1:'sydcheck',syd_dep_exit1:'sydexit',syd_dep_gate1:'syddgate'};return m[v]||null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
 o = ev_patches(common(src, 'Australia/Sydney'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -1833,6 +1897,44 @@ os.makedirs(os.path.join(ROOT, 'tour', 'sydney'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'sydney', 'index.html'), 'w', encoding='utf-8').write(o)
 print('sydney built', len(o), 'bytes; dialogues', len(ds), 'words', sum(len(v['words']) for v in ds.values()))
 print('missing IPA (sydney):', missing)
+
+# ---------- シンガポール(tour/singapore/index.html。タスク103 到着・街・出発) ----------
+dg = sub('sin_')
+main = MAIN_SIN % dict(dlg=J(dg), sp=SPG, bg=BGS_SIN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SGARR), city=J(SGCITY), dep=J(SGDEP), ids=J(SIN_IDS))
+# チェックモードのリンク: 前はシドニー(102)。次のバンコクはまだ無い
+main += _rd('check.js').replace('__OTHER_HREF__', '../sydney/?check=1').replace('__OTHER_LABEL__', 'シドニー')
+_GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
+        'sin_hotel1': 'sinhotel', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
+o = ev_patches(common(src, 'Asia/Singapore'))
+for _a, _b in SHARED: o = rep(o, _a, _b)
+o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
+o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 シンガポール</title>')
+o = rep(o, SNOTE_OLD, SNOTE_NEW)
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
+o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
+o = rep(o, "worldMark('dubai')", "worldMark('singapore')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_GARR)
+o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
+# 番ごとに話す人を替える(T.cx。シンガポールでは使わないが、ほかのページと同じ部品をそろえる)
+o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
+# 最後の場面(搭乗口の保安検査)が終わったら世界マップへ(次の寄港地バンコクへ向かう土台。つなぎはバンコクのタスクのあと)。チェックモードは同じページにもどる
+o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*SIN_END*/}")
+# 音: 基本は静か。ゆっくりした、やわらかい つま弾き(五音の音型。シャカシャカした高い音は使わない)。実機の音は未確認
+o = rep(o, KBASE, KBASE +
+        "K.sin={bpm:function(){return 60},amb:function(){loopNoise(300,.5,.011,.06,.006,'lowpass')},"
+        "st:function(s,t,e){var KG=[62,64,67,69,67,64,62,59];if(s%4===0)pluck(hz(KG[(s>>2)%8]),t,e*3.4,ngt?.065:.095);"
+        "if(s%16===8)pluck(hz(KG[0]-12),t,e*5,.08);if(s%32===0)tone(hz(36),t,e*30,'sine',.06,.6)}};")
+o = rep(o, REC, record('シンガポールの'))
+o = trip_patches(o, 'singapore')
+o = rep(o, "showMap();/*SIN_END*/}", "showMap()})}")
+o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#a01c28';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: 国旗の赤
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'singapore');\nvar phoQ")
+o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+os.makedirs(os.path.join(ROOT, 'tour', 'singapore'), exist_ok=True)
+open(os.path.join(ROOT, 'tour', 'singapore', 'index.html'), 'w', encoding='utf-8').write(o)
+print('singapore built', len(o), 'bytes; dialogues', len(dg), 'words', sum(len(v['words']) for v in dg.values()))
+print('missing IPA (singapore):', missing)
 
 # ---------- ニューヨーク(tour/newyork/index.html。タスク100 到着・街・出発) ----------
 dn = sub('nyc_')
