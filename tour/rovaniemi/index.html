@@ -1418,10 +1418,12 @@ var TRIP=(function(){
   ZRH:{id:'zurich',n:'チューリッヒ',en:'Zurich',lon:8.54,lat:47.38},
   FRA:{id:'frankfurt',n:'フランクフルト',en:'Frankfurt',lon:8.66,lat:50.11},
   SYD:{id:'sydney',n:'シドニー',en:'Sydney',lon:151.18,lat:-33.94},
+  SIN:{id:'singapore',n:'シンガポール',en:'Singapore',lon:103.99,lat:1.36},   /* 103: シンガポール(チャンギ空港。シドニーの次・バンコクの前。到着も出発も飛行機) */
   LON:{id:'london',n:'ロンドン',en:'London',lon:-0.13,lat:51.53},   /* 098: ロンドン(フランクフルトの次。到着はユーロスターでセントパンクラス、出発はヒースロー第2ターミナル→リスボン) */
   LIS:{id:'lisbon',n:'リスボン',en:'Lisbon',lon:-9.13,lat:38.77},
+  BKK:{id:'bangkok',n:'バンコク',en:'Bangkok',lon:100.75,lat:13.69},   /* 104: バンコク(スワンナプーム空港。1周目ルートの最終の寄港地。シンガポール(103)の次。到着も出発も飛行機で、出発先は羽田(帰国便)。グアムは1周目から外れた) */
   JFK:{id:'newyork',n:'ニューヨーク',en:'New York',lon:-73.78,lat:40.64}};   /* 099: リスボン(1周目ルートのロンドンの次。飛行機の旅) */   /* 096: チューリッヒ(中央駅。ローマからミラノ乗り換えの鉄道で着き、フランクフルトへ直通ICE) */   /* 097: フランクフルト(1周目ルートのチューリッヒの次。鉄道の旅。座標は中央駅付近の公開座標) */   /* 090: アテネ(1周目ルートのロヴァニエミの次。窓口の地図 window_data.ROUTE_STOPS と同じ) */   /* 100: ニューヨーク(JFK。リスボンの次・ホノルルの前。到着も出発も飛行機) */
- var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,HNL:1,SYD:1,LIS:1,LON:1,JFK:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
+ var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,HNL:1,SYD:1,SIN:1,LIS:1,LON:1,BKK:1,JFK:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
  function codeOf(apId){for(var k in AIRP)if(AIRP[k].id===apId)return k;return null}
  /* ---------- 券ごとの区間(会社は docs/world-tour-design.md の便の表。別切符は会社を書かない)。[出発,到着,会社,表の日,別切符] ---------- */
  var LEGS={
@@ -1511,6 +1513,9 @@ var TRIP=(function(){
   syd_arr:[['syd_immig1'],['syd_immig2'],['syd_quarantine1'],['syd_train1']],   /* 102: シドニー到着(入国の機械→ゲートと窓口→検疫→空港の駅。順に開く) */
   syd_city:[['syd_cafe1'],['syd_shop1'],['syd_hotel1']],
   syd_dep:[['syd_dep_checkin1'],['syd_dep_exit1'],['syd_dep_gate1']],   /* 102: シドニーの出発(チェックイン→保安と出国→搭乗口) */
+  sin_arr:[['sin_immig1'],['sin_immig2'],['sin_customs1'],['sin_mrt1']],   /* 103: シンガポール到着(SG Arrival Card→自動ゲートの列→税関→空港の駅。順に開く) */
+  sin_city:[['sin_hawker1'],['sin_street1'],['sin_hotel1']],
+  sin_dep:[['sin_dep_checkin1'],['sin_dep_board1'],['sin_dep_gate1']],   /* 103: シンガポールの出発(チェックイン→案内板→搭乗口の保安検査。順に開く) */   /* 102: シドニーの出発(チェックイン→保安と出国→搭乗口) */
   nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1']],   /* 100: ニューヨーク到着(飛行機・米国の入国審査(CBP)あり。入国審査→荷物→税関→タクシー。順に開く) */
   nyc_city:[['nyc_cafe1'],['nyc_shop1'],['nyc_hotel1']],   /* 100: ニューヨークの街(デリ・おみやげ屋・ホテル) */
   nyc_dep:[['nyc_dep_board1'],['nyc_dep_ticket1'],['nyc_dep_gate1']],   /* 100: ニューヨークの出発(ホノルル行きの国内線。出国審査なし。案内板→チェックイン→保安検査。順に開く) */
@@ -1526,6 +1531,9 @@ var TRIP=(function(){
   lon_arr:[['lon_arr1'],['lon_tube1'],['lon_info1'],['lon_luggage1']],   /* 098: ロンドン到着(ユーロスター着。入国審査はブリュッセルで済み=場面なし。駅・地下鉄・案内所・荷物預かり) */
   lon_city:[['lon_cafe1'],['lon_shop1'],['lon_hotel1']],   /* 098: ロンドンの街(コヴェント・ガーデンのカフェ・おみやげ屋・ホテル) */
   lon_dep:[['lon_dep_board1'],['lon_dep_ticket1'],['lon_dep_gate1']],   /* 098: ロンドンの出発(飛行機。ヒースロー第2ターミナル→リスボン。出発案内→チェックイン→保安検査と搭乗口。順に開く) */
+  bkk_arr:[['bkk_immig1'],['bkk_immig2'],['bkk_taxi1'],['bkk_rail1']],   /* 104: バンコク到着(飛行機。入国審査TDAC→審査の列→公式タクシー乗り場→空港の電車) */
+  bkk_city:[['bkk_street1'],['bkk_cafe1'],['bkk_hotel1']],   /* 104: バンコクの街(通りの先の船着き場・パッタイの屋台・ホテル) */
+  bkk_dep:[['bkk_dep_tax1'],['bkk_dep_checkin1'],['bkk_dep_gate1']],   /* 104: バンコクの出発(飛行機。BKK→羽田。税関のスタンプ→チェックイン→別棟SAT-1の無人電車と搭乗口。順に開く。税金の払い戻しは荷物を預ける前のスタンプが要るので、税関を先に置く) */
   doh_dep:[['doh_dep_checkin','doh_dep_passport'],['doh_dep_bear'],['doh_dep_train'],['doh_dep_orchard','doh_dep_lounge'],['doh_dep_gate','doh_dep_plane']]};
  /* 場所の名前(各ページの place id) → まとまり。鍵(ロック)と、タブの開きに使う */
  var PLACEGRP={hreturn:'hnd_ret',hcheckin:'hnd_dep',hsec:'hnd_dep',hexit:'hnd_dep',hgate:'hnd_dep',hboard:'hnd_dep',hplane:'hnd_dep',immig:'nbo_arr',bag:'nbo_arr',sim:'nbo_arr',taxi:'nbo_arr',market:'nbo_market',safari:'nbo_safari',java:'nbo_air',art:'nbo_air',lounge:'nbo_air',duty:'nbo_air',
@@ -1538,12 +1546,14 @@ var TRIP=(function(){
   hnform:'hnl_arr',hnbag:'hnl_arr',hnlei:'hnl_arr',hntrolley:'hnl_arr',hncafe:'hnl_city',hnshop:'hnl_city',hnhotel:'hnl_city',hnboard:'hnl_dep',hnticket:'hnl_dep',hngate:'hnl_dep',
   farr:'fra_arr',fbakery:'fra_arr',ftram:'fra_arr',finfo:'fra_arr',fcafe:'fra_city',fshop:'fra_city',fhotel:'fra_city',fboard:'fra_dep',fticket:'fra_dep',ftrain:'fra_dep',
   simmig1:'syd_arr',simmig2:'syd_arr',squar:'syd_arr',strain:'syd_arr',scafe:'syd_city',sshop:'syd_city',shotel:'syd_city',scheck:'syd_dep',sexit:'syd_dep',sgate:'syd_dep',
+  sgimm1:'sin_arr',sgimm2:'sin_arr',sgcust:'sin_arr',sgmrt:'sin_arr',sghawk:'sin_city',sgstreet:'sin_city',sghotel:'sin_city',sgcheck:'sin_dep',sgboard:'sin_dep',sggate:'sin_dep',
   nyimmig:'nyc_arr',nybag:'nyc_arr',nycust:'nyc_arr',nytaxi:'nyc_arr',nycafe:'nyc_city',nyshop:'nyc_city',nyhotel:'nyc_city',nyboard:'nyc_dep',nyticket:'nyc_dep',nygate:'nyc_dep',
   mbag:'rom_arr',minfo:'rom_arr',mtaxi:'rom_arr',mtrain:'rom_arr',mcafe:'rom_city',mshop:'rom_city',mhotel:'rom_city',mdtick:'rom_dep',mdplat:'rom_dep',mdtrain:'rom_dep',
   limmig:'lis_arr',lbag:'lis_arr',lmetro:'lis_arr',lcafe:'lis_city',lshop:'lis_city',lhotel:'lis_city',lcheck:'lis_dep',ldepexit:'lis_dep',lgate:'lis_dep',
   zarr:'zur_arr',zlock:'zur_arr',ztram:'zur_arr',zinfo:'zur_arr',zcafe:'zur_city',zshop:'zur_city',zhotel:'zur_city',zboard:'zur_dep',zticket:'zur_dep',ztrain:'zur_dep',
-  uarr:'lon_arr',utube:'lon_arr',uinfo:'lon_arr',ubag:'lon_arr',ucafe:'lon_city',ushop:'lon_city',uhotel:'lon_city',udboard:'lon_dep',udtick:'lon_dep',udgate:'lon_dep'};
- var MODEGRP={hret:{tour:'hnd_ret'},hdep:{tour:'hnd_dep'},arr:{tour:'nbo_arr',doha:'doh_arr',rovaniemi:'rvn_arr',athens:'ath_arr',rome:'rom_arr',zurich:'zur_arr',frankfurt:'fra_arr',london:'lon_arr',honolulu:'hnl_arr',sydney:'syd_arr',lisbon:'lis_arr',newyork:'nyc_arr'},stay:{tour:['nbo_market','nbo_safari'],rovaniemi:['rvn_stay','rvn_night']},air:{tour:'nbo_air'},dep:{tour:'nbo_dep',doha:'doh_dep',rovaniemi:'rvn_dep',athens:'ath_dep',rome:'rom_dep',zurich:'zur_dep',frankfurt:'fra_dep',london:'lon_dep',honolulu:'hnl_dep',sydney:'syd_dep',lisbon:'lis_dep',newyork:'nyc_dep'},city:{doha:'doh_city',athens:'ath_city',rome:'rom_city',zurich:'zur_city',frankfurt:'fra_city',london:'lon_city',honolulu:'hnl_city',sydney:'syd_city',newyork:'nyc_city'},sage:{tour:'hnd'}};
+  uarr:'lon_arr',utube:'lon_arr',uinfo:'lon_arr',ubag:'lon_arr',ucafe:'lon_city',ushop:'lon_city',uhotel:'lon_city',udboard:'lon_dep',udtick:'lon_dep',udgate:'lon_dep',
+  kimm1:'bkk_arr',kimm2:'bkk_arr',ktaxi:'bkk_arr',krail:'bkk_arr',kpier:'bkk_city',kcafe:'bkk_city',khotel:'bkk_city',kdtax:'bkk_dep',kdcheck:'bkk_dep',kdgate:'bkk_dep'};
+ var MODEGRP={hret:{tour:'hnd_ret'},hdep:{tour:'hnd_dep'},arr:{tour:'nbo_arr',doha:'doh_arr',rovaniemi:'rvn_arr',athens:'ath_arr',rome:'rom_arr',zurich:'zur_arr',frankfurt:'fra_arr',london:'lon_arr',bangkok:'bkk_arr',honolulu:'hnl_arr',sydney:'syd_arr',singapore:'sin_arr',lisbon:'lis_arr',newyork:'nyc_arr'},stay:{tour:['nbo_market','nbo_safari'],rovaniemi:['rvn_stay','rvn_night']},air:{tour:'nbo_air'},dep:{tour:'nbo_dep',doha:'doh_dep',rovaniemi:'rvn_dep',athens:'ath_dep',rome:'rom_dep',zurich:'zur_dep',frankfurt:'fra_dep',london:'lon_dep',bangkok:'bkk_dep',honolulu:'hnl_dep',sydney:'syd_dep',singapore:'sin_dep',lisbon:'lis_dep',newyork:'nyc_dep'},city:{doha:'doh_city',athens:'ath_city',rome:'rom_city',zurich:'zur_city',frankfurt:'fra_city',london:'lon_city',bangkok:'bkk_city',honolulu:'hnl_city',sydney:'syd_city',singapore:'sin_city',newyork:'nyc_city'},sage:{tour:'hnd'}};
  /* お金の1行(場面の台詞に出る値段。円に直すレートは架空で固定)。タクシーとメトロは台詞に値段がないので、架空の値段 */
  var MONEY={nbo_sim1:['sim',1000,'KES'],nbo_taxi1:['taxi',3000,'KES'],nbo_java1:['coffee',800,'KES'],nbo_market:['gift',1500,'KES'],nbo_duty1:['duty',24,'USD'],
   doh_sim1:['sim',30,'QAR'],doh_taxi:['taxi',55,'QAR'],doh_metro:['metro',6,'QAR'],doh_city_t1:['tea',2,'QAR'],doh_city_s1:['gift',10,'QAR'],
@@ -1567,7 +1577,8 @@ var TRIP=(function(){
   mbag:'dair',minfo:'dair',mtaxi:'street',mtrain:'dair',mcafe:'souq',mshop:'souq',mhotel:'hotel',mdtick:'dair',mdplat:'dair',mdtrain:'dair',
   limmig:'dair',lbag:'dair',lmetro:'dair',lcafe:'street',lshop:'street',lhotel:'hotel',lcheck:'dair',ldepexit:'dair',lgate:'dair',
   zarr:'dair',zlock:'dair',ztram:'street',zinfo:'dair',zcafe:'street',zshop:'souq',zhotel:'hotel',zboard:'dair',zticket:'dair',ztrain:'dair',
-  uarr:'dair',utube:'dair',uinfo:'dair',ubag:'dair',ucafe:'souq',ushop:'souq',uhotel:'hotel',udboard:'dair',udtick:'dair',udgate:'dair'};
+  uarr:'dair',utube:'dair',uinfo:'dair',ubag:'dair',ucafe:'souq',ushop:'souq',uhotel:'hotel',udboard:'dair',udtick:'dair',udgate:'dair',
+  kimm1:'dair',kimm2:'dair',ktaxi:'dair',krail:'dair',kpier:'street',kcafe:'souq',khotel:'hotel',kdtax:'dair',kdcheck:'dair',kdgate:'dair'};
 
  /* ---------- 場面の現地時刻(タスク032 / 020-3) ----------
     旅の中の場面は、いまの本当の時計でなく「旅の中の現地時刻」で昼夜を決める。
@@ -1593,7 +1604,9 @@ var TRIP=(function(){
   limmig:14,lbag:14,lmetro:15,lcafe:15,lshop:16,lhotel:19,lcheck:9,ldepexit:10,lgate:10,   /* リスボン(099。物語の時刻で、実在の便の時刻ではない) */
   zarr:14,zlock:14,ztram:15,zinfo:15,zcafe:16,zshop:17,zhotel:19,zboard:9,zticket:9,ztrain:10,
   simmig1:7,simmig2:7,squar:8,strain:8,scafe:10,sshop:14,shotel:16,scheck:10,sexit:10,sgate:11,
-  nyimmig:15,nybag:15,nycust:16,nytaxi:16,nycafe:13,nyshop:15,nyhotel:18,nyboard:9,nyticket:9,nygate:10};   /* ニューヨーク(100。物語の時刻で、実在の便の時刻ではない。到着は午後・ホテルは夕方(背景は夕景)・出発は翌朝) */   /* シドニー(102。物語の時刻で、実在の便の時刻ではない) */   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
+  nyimmig:15,nybag:15,nycust:16,nytaxi:16,nycafe:13,nyshop:15,nyhotel:18,nyboard:9,nyticket:9,nygate:10,
+  sgimm1:14,sgimm2:14,sgcust:15,sgmrt:15,sghawk:19,sgstreet:20,sghotel:21,sgcheck:9,sgboard:9,sggate:10,
+  kimm1:14,kimm2:14,ktaxi:15,krail:15,kpier:10,kcafe:12,khotel:17,kdtax:20,kdcheck:20,kdgate:21};   /* バンコク(104。物語の時刻で、実在の便の時刻ではない。到着は午後・街は昼・ホテルは夕方・出発は夜(背景が夜の出発ホール)) */   /* ニューヨーク(100。物語の時刻で、実在の便の時刻ではない。到着は午後・ホテルは夕方(背景は夕景)・出発は翌朝) */   /* シドニー(102。物語の時刻で、実在の便の時刻ではない) */   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
  //                  /* ロヴァニエミの出発(072。台本: Good afternoon) */      /* ロヴァニエミ到着(065。物語の時刻で、実在の便の時刻ではない。夜の便・深夜の到着=021 の R1〜R4) */ /* ドーハ出発(台本: Good afternoon) */
  /* 券ごとの上書き: スターのナイロビ着は 01:25(夜)。台本のあいさつは朝のまま(夜版の台本は未作成) */
  var HOUR_TK={star:{immig:1,bag:2,sim:2,taxi:3}};
@@ -2030,11 +2043,11 @@ function typeText(text,cb){clearInterval(G.typeTimer);var i=0,s=G.sid;G.typeTime
 function setMsg(text,w){who.textContent=w||'';msgText.textContent='';typeText(text)}
 function setMsgInstant(text,w){clearInterval(G.typeTimer);who.textContent=w||'';msgText.textContent=text}
 var sayTok=0;
-function say(text,rate,pitch,done){
+function sayNative(text,rate,pitch,done){
  var my=++sayTok,fired=false;function fin(){if(fired||my!==sayTok)return;fired=true;if(done)done()}
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*PREF.rate;u.pitch=pitch||1;u.volume=PREF.voice/100;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
  setTimeout(fin,text.length*85+2200)}
-function stopSay(){sayTok++;paMark(0);try{speechSynthesis.cancel()}catch(e){}}
+function stopSay(){sayTok++;if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
 function parseCue(c){return c.split(' ').map(function(k){return {txt:k.replace(/\*/g,''),s:k.indexOf('*')>=0}})}
 function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw});i+=2}else i++}return T}
@@ -2172,8 +2185,8 @@ function npcTurn(){
  who.textContent=T.ctx?T.ctx.who:S.d.who;
  msgText.textContent='';if(!npcHide())typeText(T.npc);
  spSay=true;panel.appendChild(el('div','stat',''));
- (paTurn(S,T)?paSay:say)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}
-$m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T){spSay=true;(paTurn(G.scene,T)?paSay:say)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
+ (paTurn(S,T)?paSay:sayNpc)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}
+$m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
 $m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});
 function fitCue(card){
  if(!card||!card.isConnected)return;var ws=[].slice.call(card.querySelectorAll('.w'));if(!ws.length)return;
@@ -2458,7 +2471,7 @@ function onFail(){
  Snd.jingle('buzz');A_shake();G.tries++;
  if(dreamGiveUp())return;
  if(G.tries>=3){if(G.camp){G.phase='assist';var T=G.scene.turns[G.ti];noteWeak(T);setMsgInstant('Listen, then try again.',whoNow());say(cueText(T.cue),.6,1,gd(function(){G.tries=0;later(300,function(){var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}})}));return}autoRescue();return}
- G.phase='retry';var line=RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());say(line,.9,G.scene.pitch,gd(function(){later(G.camp?400:300,function(){if(G.camp){if(G.kick)G.kick();return}failDemo()})}))}
+ G.phase='retry';var line=RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,gd(function(){later(G.camp?400:300,function(){if(G.camp){if(G.kick)G.kick();return}failDemo()})}))}
 /* 失敗ルール(タスク074・全モード共通): 失敗→相手の聞き返し→おてほんが自動で流れて言い直し(ボタンなし)→3回目の失敗でルルが代わりに言って物語が進む。
    自動救済は save.help を減らさない。救済された文も noteWeak で弱点メモに残る。数字のスコア・失敗回数は出さない。強化合宿(G.camp)だけ従来の流れ */
 function failDemo(){var T=G.scene&&G.scene.turns[G.ti];if(G.phase!=='retry'||!T)return;if(G.mute)G.mute();say(cueText(T.cue),.8,1,gd(function(){later(400,function(){if(G.phase!=='retry')return;
@@ -2476,13 +2489,13 @@ function luSayCue(T){
   say(cueText(T.cue),.85,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0)),function(){luHelp=false;later(450,advance)})}))})}
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 function advance(){
- if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:say)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}
+ if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:sayNpc)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
 function onPass(){
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=THANKS[Math.floor(Math.random()*THANKS.length)];npcMsg(th,whoNow());spSay=true;
- say(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
+ sayNpc(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */
 function noteWeak(T){if(!T||G.camp)return;var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
@@ -2802,7 +2815,7 @@ function phoStage(){
  phoItemStart()}
 /* ルルの おてほん(自動) → Repeat after me → きみが くりかえす(自動でマイク) */
 function phoGuard(){var t=PHO.tk;return function(fn){return function(){if(PHO&&PHO.tk===t)fn.apply(this,arguments)}}}
-function phoSpeak(text,rate,cb){var g=phoGuard();stopSay();say(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}
+function phoSpeak(text,rate,cb){var g=phoGuard();stopSay();sayLulu(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}
 function phoItemStart(){
  var P=PHO;P.okOffer=null;P.tk++;P.retried=0;P.rep=0;P.fails=0;P.res=null;P.auto=0;if(P.listening){try{P.rec&&P.rec.abort()}catch(e){}P.rec=null;P.listening=false}
  phoBeatOff();phoRender();phoStat('');
@@ -2820,7 +2833,7 @@ function phoDemoBeat(cb){
  var syl=SNDSAY[P.snd||'f'];
  var bar=function(){if(!PHO||!PHO.beat)return;if(syl){P.bt.push(setTimeout(function(){if(PHO&&PHO.beat)luSayRaw(syl,.9)},80));P.bt.push(setTimeout(function(){if(PHO&&PHO.beat)luSayRaw(syl,.9)},640))}P.bt.push(setTimeout(function(){if(PHO&&PHO.beat)luSayRaw(phoCur(),.8)},1250));P.bt.push(setTimeout(bar,2400))};bar();
  P.bt.push(setTimeout(function(){if(!PHO||!PHO.beat)return;phoBeatOff();if(cb)cb()},4900))}
-function luSayRaw(text,rate){say(text,rate||.8,Math.min(2,PREF.pitch))}
+function luSayRaw(text,rate){sayLulu(text,rate||.8,Math.min(2,PREF.pitch))}
 function phoListenAuto(){if(!PHO||PREF.silent||!SR||PHO.listening)return;phoListen()}
 /* 合宿で言えた結果を発音の記録に戻す(real=本当に声で言えたときだけ)。ボタンの数字・言えなかった一覧から外れる */
 function phoRecordOk(){
@@ -2969,7 +2982,7 @@ function startReveal(){
   function glide(to,ms){var from=box.scrollTop,t0=performance.now();to=Math.max(0,Math.min(to,box.scrollHeight-box.clientHeight));if(to<=from+1)return;(function st(){if(my!==tok)return;var k=Math.min(1,(performance.now()-t0)/ms);box.scrollTop=from+(to-from)*k;if(k<1)requestAnimationFrame(st)})()}
   var yl=box.querySelectorAll('.who2')[1];
   glide(relTop(yl)-8,Math.max(1200,T.npc.length*62));
-  say(T.npc,.95,T.pitch||S.pitch,function(){if(my!==tok)return;later(200,function(){if(my!==tok)return;glide(box.scrollHeight,Math.max(1200,cueText(T.cue).length*70));say(cueText(T.cue),.9,1,function(){if(my!==tok)return;spoken=true;adv()})})});
+  sayNpc(T.npc,.95,T.pitch||S.pitch,function(){if(my!==tok)return;later(200,function(){if(my!==tok)return;glide(box.scrollHeight,Math.max(1200,cueText(T.cue).length*70));say(cueText(T.cue),.9,1,function(){if(my!==tok)return;spoken=true;adv()})})});
   skip.addEventListener('click',function(){tok++;i++;one()})}
  one()}
 function finishScene(){
@@ -3925,6 +3938,148 @@ function setupDiagAz(act,stat,toks,spans,T,card){
  act.addEventListener('contextmenu',function(e){e.preventDefault()});
  stat.className='stat';stat.textContent=''}
 
+/* ===== 発話のAzure化(タスク127): 場面の台詞・ルルの声・英会話カフェの先生の声を Azure Speech で読む =====
+   声の割り当て表の正本は docs/voice-assignment.md。ページに差しこむ対応表(AZV_MAP)は voice_data.py が作る。
+   ・キー(鍵)はゲームに置かない。既存の中継(relay/worker.js)の GET /token から、10分だけ使えるトークンをもらう(voice.js の voiceToken を共用)。
+   ・声は「話者ID → 声」で引く。国は場面ID(nbo_ など)から決める。場面ごとに声名を直書きしない。
+   ・ルル = en-US-AnaNeural(ピッチ -6%)。先生 = en-GB-ThomasNeural。この2つは本人だけ。
+   ・キングの台詞(プレイヤーの声)・カンペ・おてほん(見本)・選択肢の読み上げは Azure にしない(タスク114)。ここでは who==='king'/無印の pitch 1 は従来の読み上げのまま。
+   ・固定の台詞は、事前に作った音声ファイル(tour/assets/voice/<キー>.mp3 と manifest.json)があればそれを先に使う。無いもの(動的な返事など)だけライブで作る(無料枠を遊びの中で消費しない)。
+   ・失敗(オフライン・トークン取得失敗・SDKが読めない・時間切れ)は、静かに従来の読み上げ(sayNative)に戻す。エラー画面は出さない。2回続けて失敗したら60秒は Azure を試さない。
+   ・声を出す文字(ゲームの台詞)だけを送る。本人の声・個人情報は送らない。URL に ?azv=off を付けると Azure を使わない(確認用)。
+   say(text,rate,pitch,done,who): who = 'npc'(いまの場面の話者) / 'lulu' / 'king'(Azureにしない) / 話者ID(例 'singer') / 省略。
+     省略のときは、強化合宿(G.camp)の中・ピッチ 1.35/1.75(ルルの印)ならルル、それ以外は従来の読み上げ。 */
+var AZV_MAP={"sp":{"hnd:desk_star":"en-CA-ClaraNeural","hnd:desk_ow":"en-US-JasonNeural","nbo:officer":"en-KE-ChilembaNeural","nbo:officer2":"en-KE-ChilembaNeural","nbo:traveler":"en-KE-ChilembaNeural","nbo:bag_staff2":"en-KE-AsiliaNeural","nbo:sim_staff":"en-TZ-ImaniNeural","nbo:sim_staff2":"en-TZ-ImaniNeural","nbo:taxi_staff":"en-TZ-ElimuNeural","nbo:driver":"en-TZ-ElimuNeural","nbo:cafe_staff":"en-TZ-ImaniNeural","nbo:cafe_staff2":"en-TZ-ElimuNeural","nbo:cafe_staff3":"en-TZ-ImaniNeural","nbo:cafe_staff4":"en-TZ-ImaniNeural","nbo:lounge_staff":"en-KE-AsiliaNeural","nbo:lounge_guest":"en-KE-ChilembaNeural","nbo:duty_staff":"en-TZ-ImaniNeural","nbo:duty_staff2":"en-TZ-ImaniNeural","nbo:gate_agent":"en-KE-AsiliaNeural","nbo:gate_agent2":"en-KE-AsiliaNeural","nbo:qr_checkin":"en-KE-AsiliaNeural","nbo:qr_checkin2":"en-KE-AsiliaNeural","nbo:sec_n1":"en-KE-AsiliaNeural","nbo:sec_n2":"en-KE-AsiliaNeural","nbo:qr_crew":"en-KE-AsiliaNeural","nbo:qr_crew2":"en-KE-AsiliaNeural","doh:d_officer":"en-IN-PrabhatNeural","doh:d_officer2":"en-IN-AnanyaNeural","doh:d_bag":"en-IN-AnanyaNeural","doh:d_traveler":"en-IN-PrabhatNeural","doh:d_sim":"en-IN-ArjunNeural","doh:d_sim2":"en-IN-AnanyaNeural","doh:d_taxi":"en-IN-KunalNeural","doh:d_metrop":"en-IN-KunalNeural","hnd:desk_rtw":"en-CA-ClaraNeural","lulu":"en-US-AnaNeural","nbo:ev_runner":"en-KE-AsiliaNeural","nbo:ev_wet":"en-TZ-ElimuNeural","nbo:ev_phone":"en-KE-AsiliaNeural","nbo:ev_trav3":"en-TZ-ImaniNeural","doh:d_metro":"en-IN-KunalNeural","nbo:ev_ribbon":"en-KE-ChilembaNeural","doh:c_man":"en-IN-ArjunNeural","doh:c_tea":"en-GB-AbbiNeural","doh:c_young":"en-IN-PrabhatNeural","doh:c_front":"en-IN-NeerjaNeural","doh:c_guest":"en-IN-KunalNeural","doh:c_spice":"en-IN-ArjunNeural","doh:c_cloth":"en-IN-ArjunNeural","doh:c_souv":"en-IN-ArjunNeural","doh:c_waiter":"en-GB-AbbiNeural","doh:c_family":"en-IN-NeerjaNeural","doh:c_waiter2":"en-GB-AbbiNeural","doh:c_break":"en-GB-AbbiNeural","doh:c_front2":"en-IN-NeerjaNeural","doh:c_walker":"en-IN-AnanyaNeural","doh:c_boat":"en-IN-KunalNeural","doh:c_student":"en-IN-NeerjaNeural","doh:d_ck":"en-IN-AnanyaNeural","doh:d_exit":"en-IN-PrabhatNeural","doh:d_photo":"en-GB-AbbiNeural","doh:d_trainp":"en-IN-ArjunNeural","doh:d_bench":"en-IN-AnanyaNeural","doh:lounge_guest":"en-IN-PrabhatNeural","doh:d_gate":"en-IN-AnanyaNeural","doh:d_seat":"en-IN-KunalNeural","doh:ev_tourist":"en-IN-NeerjaNeural","hnd:qr_checkin":"en-CA-ClaraNeural","hnd:tk_checkin":"en-CA-ClaraNeural","hnd:sec_n1":"en-US-JasonNeural","hnd:officer":"en-US-GuyNeural","hnd:gate_agent":"en-CA-ClaraNeural","hnd:gate_agent2":"en-US-JasonNeural","hnd:qr_crew":"en-US-AmberNeural","hnd:tk_crew":"en-US-AmberNeural","nbo:safari_guide":"en-TZ-ElimuNeural","nbo:market_vendor":"en-TZ-ImaniNeural","rvn:r_officer":"en-IE-ConnorNeural","rvn:r_officer2":"en-IE-EmilyNeural","rvn:r_bag":"en-IE-ConnorNeural","rvn:r_skier":"en-IE-ConnorNeural","rvn:r_greeter":"en-IE-EmilyNeural","rvn:r_local":"en-IE-ConnorNeural","rvn:r_info":"en-GB-HollieNeural","rvn:r_wifi":"en-GB-AlfieNeural","rvn:r_stop":"en-IE-EmilyNeural","rvn:r_driver":"en-GB-NoahNeural","rvn:r_vguide":"en-GB-HollieNeural","rvn:r_vwoman":"en-GB-HollieNeural","rvn:r_postclerk":"en-GB-AlfieNeural","rvn:r_poststand":"en-GB-NoahNeural","rvn:r_santa":"en-GB-AlfieNeural","rvn:r_herder":"en-GB-AlfieNeural","rvn:r_family":"en-IE-EmilyNeural","rvn:r_hfront":"en-GB-HollieNeural","rvn:r_nguest":"en-IE-ConnorNeural","rvn:r_ck1":"en-IE-EmilyNeural","rvn:r_ck2":"en-IE-ConnorNeural","rvn:r_sec1":"en-IE-ConnorNeural","rvn:r_sec2":"en-IE-EmilyNeural","rvn:r_shop1":"en-GB-HollieNeural","rvn:r_shop2":"en-GB-AlfieNeural","rvn:r_waiter1":"en-GB-NoahNeural","rvn:r_diner":"en-IE-ConnorNeural","rvn:r_gate1":"en-IE-EmilyNeural","rvn:r_gate2":"en-IE-ConnorNeural","ath:a_officer":"en-GB-ElliotNeural","ath:a_officer2":"en-GB-MiaNeural","ath:a_tout":"en-GB-AlfieNeural","ath:a_driver":"en-GB-ElliotNeural","ath:a_metro":"en-GB-AlfieNeural","ath:a_waiter":"en-GB-EthanNeural","ath:a_shop":"en-GB-EthanNeural","ath:a_front":"en-GB-OliviaNeural","ath:a_ck":"en-GB-MiaNeural","ath:a_dep":"en-GB-ElliotNeural","ath:a_gate":"en-GB-MiaNeural","fra:f_guide":"en-ZA-LukeNeural","fra:f_baker":"en-IE-EmilyNeural","fra:f_tram":"en-IE-ConnorNeural","fra:f_info":"en-IE-ConnorNeural","fra:f_waiter":"en-IE-EmilyNeural","fra:f_shop":"en-IE-EmilyNeural","fra:f_front":"en-ZA-LeahNeural","fra:f_board":"en-IE-ConnorNeural","fra:f_ticket":"en-IE-ConnorNeural","fra:f_pax":"en-ZA-LeahNeural","fra:f_conductor":"en-ZA-LukeNeural","hnl:h_agri":"en-US-DavisNeural","hnl:h_bagst":"en-US-AriaNeural","hnl:h_lei":"en-US-BrandonNeural","hnl:h_bus":"en-US-RogerNeural","hnl:h_ice":"en-US-BrandonNeural","hnl:h_shop":"en-US-BrandonNeural","hnl:h_front":"en-US-NancyNeural","hnl:h_board":"en-US-DavisNeural","hnl:h_ticket":"en-US-DavisNeural","hnl:h_tsa":"en-US-DavisNeural","syd:s_smart":"en-AU-WilliamNeural","syd:s_abf":"en-AU-WilliamNeural","syd:s_quar":"en-AU-FreyaNeural","syd:s_train":"en-AU-DarrenNeural","syd:s_barista":"en-AU-CarlyNeural","syd:s_shop":"en-AU-ElsieNeural","syd:s_front":"en-AU-JoanneNeural","syd:s_check":"en-AU-DarrenNeural","syd:s_sec":"en-AU-DarrenNeural","syd:s_pcheck":"en-AU-WilliamNeural","syd:s_board":"en-AU-DarrenNeural","sin:sg_guide":"en-SG-LunaNeural","sin:sg_lane":"en-SG-LunaNeural","sin:sg_cust":"en-SG-WayneNeural","sin:sg_mrt":"en-SG-LunaNeural","sin:sg_hawk":"en-PH-JamesNeural","sin:sg_pass":"en-SG-LunaNeural","sin:sg_front":"en-PH-RosaNeural","sin:sg_check":"en-SG-LunaNeural","sin:sg_board":"en-SG-LunaNeural","sin:sg_gate":"en-SG-LunaNeural","nyc:n_cbp":"en-US-ChristopherNeural","nyc:n_bagst":"en-US-MichelleNeural","nyc:n_cust":"en-US-MichelleNeural","nyc:n_taxi":"en-US-EricNeural","nyc:n_deli":"en-US-TonyNeural","nyc:n_shop":"en-US-TonyNeural","nyc:n_front":"en-US-CoraNeural","nyc:n_board":"en-US-MichelleNeural","nyc:n_ticket":"en-US-MichelleNeural","nyc:n_tsa":"en-US-SaraNeural","rom:m_bag":"en-GB-BellaNeural","rom:m_tout":"en-GB-RyanNeural","rom:m_info":"en-GB-BellaNeural","rom:m_rank":"en-GB-RyanNeural","rom:m_driver":"en-GB-NoahNeural","rom:m_rail":"en-GB-OliverNeural","rom:m_gelato":"en-GB-NoahNeural","rom:m_shop":"en-GB-NoahNeural","rom:m_front":"en-GB-HollieNeural","rom:m_tk":"en-GB-OliverNeural","rom:m_board":"en-GB-BellaNeural","rom:m_pax":"en-GB-NoahNeural","rom:m_cond":"en-GB-OliverNeural","zur:z_info":"en-IE-ConnorNeural","zur:z_locker":"en-IE-ConnorNeural","zur:z_tram":"en-IE-ConnorNeural","zur:z_info2":"en-GB-SoniaNeural","zur:z_waiter":"en-GB-LibbyNeural","zur:z_shop":"en-GB-LibbyNeural","zur:z_front":"en-GB-ElliotNeural","zur:z_board":"en-IE-ConnorNeural","zur:z_window":"en-GB-SoniaNeural","zur:z_pass":"en-GB-SoniaNeural","zur:z_conductor":"en-IE-ConnorNeural","lon:l_guide":"en-GB-OliverNeural","lon:l_tube":"en-GB-OliverNeural","lon:l_info":"en-GB-OliverNeural","lon:l_lug":"en-GB-SoniaNeural","lon:l_cafe":"en-GB-NoahNeural","lon:l_shop":"en-GB-OliviaNeural","lon:l_front":"en-GB-LibbyNeural","lon:l_board":"en-GB-OliverNeural","lon:l_ck":"en-GB-SoniaNeural","lon:l_sec":"en-GB-SoniaNeural","bkk:b_immig":"en-SG-WayneNeural","bkk:b_guide":"en-HK-YanNeural","bkk:b_tguide":"en-HK-YanNeural","bkk:b_driver":"en-HK-SamNeural","bkk:b_rail":"en-HK-SamNeural","bkk:b_pier":"en-HK-YanNeural","bkk:b_cafe":"en-SG-LunaNeural","bkk:b_front":"en-PH-RosaNeural","bkk:b_ck":"en-HK-YanNeural","bkk:b_tax":"en-SG-WayneNeural","bkk:b_sat":"en-HK-YanNeural","eikai_teacher":"en-GB-ThomasNeural","lis:l_guide":"en-GB-SoniaNeural","lis:l_officer":"en-GB-RyanNeural","lis:l_bag":"en-GB-SoniaNeural","lis:l_metro":"en-GB-ElliotNeural","lis:l_waiter":"en-NZ-MitchellNeural","lis:l_shop":"en-NZ-MitchellNeural","lis:l_front":"en-NZ-MollyNeural","lis:l_ck":"en-GB-SoniaNeural","lis:l_exit":"en-GB-RyanNeural","lis:l_gate":"en-GB-SoniaNeural"},"pitch":{"lulu":"-6%"}};
+var AZV=(function(){
+ var A={map:AZV_MAP,trace:[],cache:{},order:[],man:null,manP:null,audio:null,unlocked:false,fails:0,downUntil:0,
+  off:/[?&]azv=off\b/.test(location.search),START_MS:4500,CACHE_MAX:60};
+ var SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+ function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+ A.country=function(vid){vid=String(vid||'');var m=/^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|sin|bkk|hnd)_/.exec(vid);return m?m[1]:(/^(ticket|win)_/.test(vid)?'hnd':null)};
+ /* 話者ID → {v:声名, p:ピッチ} (声が決まっていなければ null) */
+ A.voiceOf=function(sp){
+  if(!sp)return null;var m=A.map.sp||{},pt=A.map.pitch||{},v=m[sp];
+  if(v)return {v:v,p:pt[sp]||''};
+  var S=(typeof G!=='undefined')?G.scene:null,c=S&&A.country(S.vid);
+  if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:''};
+  return null};
+ /* だれの声か。null なら Azure にしない */
+ A.who=function(text,pitch,who){
+  var S=(typeof G!=='undefined')?G.scene:null;
+  if(who==='king')return null;
+  if(who==='lulu')return 'lulu';
+  if(who==='npc'&&typeof G!=='undefined'&&G.camp)return 'lulu';
+  if(who==='npc')return S&&S.lastSp?S.lastSp:null;
+  if(who)return who;
+  if(typeof G!=='undefined'&&G.camp)return 'lulu';
+  if(Math.abs(pitch-1.35)<.01||Math.abs(pitch-1.75)<.01)return 'lulu';
+  return null};
+ A.enabled=function(){
+  try{return !A.off&&voiceRelayOn()&&!PREF.silent&&PREF.voice>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
+ A.note=function(sp,vo,text,src){A.trace.push({sp:sp||'',v:vo?vo.v:'',t:String(text).slice(0,80),src:src});if(A.trace.length>300)A.trace.shift()};
+ A.fail=function(e){A.fails++;if(A.fails>=2){A.fails=0;A.downUntil=Date.now()+60000}};
+ A.ok=function(){A.fails=0};
+
+ /* ---- ひとつの再生用の <audio>。最初のタップで無音を鳴らして「再生してよい」状態にする(iOS対策) ---- */
+ function audioEl(){if(!A.audio){A.audio=new Audio();A.audio.preload='auto'}return A.audio}
+ function unlock(){
+  if(A.unlocked||A.cur)return;
+  try{var a=audioEl();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
+ try{['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})})}catch(e){}
+ A.stop=function(){try{A.cur=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
+ A.play=function(url,onStart,onEnd,onErr){
+  var a=audioEl(),tok={};A.cur=tok;
+  a.onended=function(){if(A.cur===tok){A.cur=null;onEnd()}};
+  a.onerror=function(){if(A.cur===tok){A.cur=null;onErr('audio_error')}};
+  try{a.src=url;a.volume=clamp((+PREF.voice||0)/100,0,1);a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+   var p=a.play();
+   if(p&&p.then)p.then(function(){if(A.cur===tok)onStart()},function(e){if(A.cur===tok){A.cur=null;onErr(String(e&&e.name||e))}});
+   else onStart()}
+  catch(e){A.cur=null;onErr(String(e))}};
+
+ /* ---- 声の合成の文(SSML)。rate は say() の rate(1 が基準)を相対の%にする。ピッチはルルだけ -6% ---- */
+ A.ssml=function(vo,text,rate){
+  var rp=Math.round(((+rate||1)-1)*100),pr='';
+  if(rp)pr+=' rate="'+(rp>0?'+':'')+rp+'%"';
+  if(vo.p)pr+=' pitch="'+vo.p+'"';
+  var body=pr?'<prosody'+pr+'>'+esc(text)+'</prosody>':esc(text);
+  return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+vo.v.slice(0,5)+'"><voice name="'+vo.v+'">'+body+'</voice></speak>'};
+ /* 事前に作った音声ファイルを探すキー(voice_pregen.py と同じ式): sha256(声|ピッチ|rate(小数2桁)|文) の先頭20文字 */
+ A.keyStr=function(vo,text,rate){return vo.v+'|'+(vo.p||'')+'|'+(+rate||1).toFixed(2)+'|'+text};
+ A.hash=function(s){
+  try{if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return Promise.resolve('');
+   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){var h='',u=new Uint8Array(b);for(var i=0;i<u.length;i++)h+=('0'+u[i].toString(16)).slice(-2);return h.slice(0,20)},function(){return ''})}
+  catch(e){return Promise.resolve('')}};
+ A.preBase=function(){try{return (typeof ARTBASE==='string'&&ARTBASE?ARTBASE.replace(/art\/$/,'voice/'):'assets/voice/')}catch(e){return 'assets/voice/'}};
+ A.loadMan=function(){
+  if(A.manP)return A.manP;
+  A.manP=new Promise(function(res){
+   try{fetch(A.preBase()+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).then(function(j){res(j&&typeof j==='object'?j:{})},function(){res({})})}catch(e){res({})}});
+  return A.manP};
+
+ /* ---- ライブ合成(Speech SDK。トークンは中継から) ---- */
+ A.live=function(vo,text,rate){
+  return Promise.all([voiceToken(),voiceSdk()]).then(function(r){
+   var tk=r[0],S=r[1];
+   return new Promise(function(res,rej){
+    var syn,done=false,tm;
+    try{var cfg=S.SpeechConfig.fromAuthorizationToken(tk.token,tk.region);
+     cfg.speechSynthesisOutputFormat=S.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+     syn=new S.SpeechSynthesizer(cfg,null)}catch(e){rej('init');return}
+    function end(){clearTimeout(tm);try{syn.close()}catch(e){}}
+    tm=setTimeout(function(){if(done)return;done=true;end();rej('synth_timeout')},9000);
+    try{syn.speakSsmlAsync(A.ssml(vo,text,rate),function(rs){
+      if(done)return;done=true;end();
+      var good=rs&&rs.reason===S.ResultReason.SynthesizingAudioCompleted&&rs.audioData&&rs.audioData.byteLength>0;
+      if(good)res(rs.audioData);else rej('synth_fail')},
+     function(err){if(done)return;done=true;end();rej(String(err))})}
+    catch(e){if(!done){done=true;end();rej('speak')}}})})};
+ function remember(k,url){
+  A.cache[k]=url;A.order.push(k);
+  while(A.order.length>A.CACHE_MAX){var old=A.order.shift();try{URL.revokeObjectURL(A.cache[old])}catch(e){}delete A.cache[old]}}
+ /* 再生できる URL を返す: 端末の中のキャッシュ → 事前に作った音声ファイル → ライブ合成 */
+ A.get=function(vo,text,rate){
+  var ks=A.keyStr(vo,text,rate);
+  if(A.cache[ks])return Promise.resolve({url:A.cache[ks],src:'cache'});
+  return A.loadMan().then(function(man){
+   return A.hash(ks).then(function(h){
+    var f=h&&man&&man[h];
+    var viaLive=function(){return A.live(vo,text,rate).then(function(buf){var u=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));remember(ks,u);A.ok();return {url:u,src:'live'}})};
+    if(!f)return viaLive();
+    return fetch(A.preBase()+f).then(function(r){if(!r.ok)throw 'pre_'+r.status;return r.blob()}).then(function(b){var u=URL.createObjectURL(b);remember(ks,u);return {url:u,src:'pre'}}).catch(viaLive)})})};
+ A.warm=function(){if(!A.enabled())return;try{voiceToken().catch(function(){});voiceSdk().catch(function(){})}catch(e){}};
+ /* 次の相手の台詞を、いまの台詞を読んでいるあいだに作っておく(待ち時間を減らす。事前ファイルがあれば何も作らない) */
+ A.prefetchNext=function(text){
+  try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!T||T.npc!==text||G.camp)return;
+   var N=S.turns[G.ti+1];if(!N||!N.npc||!N.ctx)return;
+   var vo=A.voiceOf(N.ctx.sp);if(!vo)return;
+   A.get(vo,N.npc,.95).catch(function(){})}catch(e){}};
+ setTimeout(function(){try{A.warm()}catch(e){}},2000);
+ return A})();
+
+/* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
+function say(text,rate,pitch,done,who){
+ if(!AZV)return sayNative(text,rate,pitch,done);
+ var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
+ if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done)}
+ var my=++sayTok,fired=false,started=false,guard,endT;
+ function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
+ function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
+  if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
+  sayNative(text,rate,pitch,done)}
+ guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
+ AZV.get(vo,text,rate).then(function(g){
+  if(fired||my!==sayTok)return;
+  AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);
+    endT=setTimeout(fin,text.length*110+8000)},   /* 'ended' が来ないときの保険 */
+   fin,function(e){if(started)fin();else toNative(e)})
+ },function(e){toNative(String(e))});
+ if(who==='npc')AZV.prefetchNext(text)}
+function sayNpc(text,rate,pitch,done){return say(text,rate,pitch,done,'npc')}
+function sayLulu(text,rate,pitch,done){return say(text,rate,pitch,done,'lulu')}
+function sayAs(sp,text,rate,pitch,done){return say(text,rate,pitch,done,sp)}
+
 
 /* ===== 割りこみ・持ち越し・顔なじみ(タスク014 / 005案 A+B+F) =====
    save.ev = {fired:{枠:1}, streak, last}。「飽きのサイン」は未決定(決定005-3)。いまの仮の定義は EVC.sameN だけ。 */
@@ -4027,7 +4182,7 @@ function dreamPass(){
 function dreamGiveUp(){   /* 夢は止めない: 2回言えなければ、そのまま先へ(その語は持ち越しに残る) */
  var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!(S&&S.d&&S.d.dream&&T&&T.dw)||G.tries<2)return false;
  G.phase='pass';G.tries=0;var m='Never mind. It is only a dream.';setMsg(m,whoNow());spSay=true;
- say(m,.9,S.pitch,gd(function(){spSay=false;later(350,advance)}));return true}
+ sayNpc(m,.9,S.pitch,gd(function(){spSay=false;later(350,advance)}));return true}
 var DREAMED=0;   /* 部屋(nbo_room)で夢を見たあとの夜は、もう一度見ない(1回の眠りに夢は1回) */
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}
@@ -4190,7 +4345,7 @@ var FT=(function(){
  function teacherSays(text,done,noHist){
   if(!alive())return;st.mode='say';if(!noHist)pushHist('assistant',text);
   clearInterval(G.typeTimer);npcMsg(text,whoNow());spSay=true;
-  say(text,.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
+  sayAs('eikai_teacher',text,.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
  /* ---- 誘い(台本パートが終わったあと) ---- */
  self.end=function(){
   var S=G.scene;if(!self.want(S)){finishScene();return}
@@ -4765,6 +4920,22 @@ ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'w-front-man-suit-1',x:1000,by:900,sw:70}}}};
 ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
 ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'o-front-officer-blue',x:1000,by:900,sw:70}}}};
+/* バンコク(タスク104 到着4・街3・出発3): 人なしの背景(1536×960・v1。PM制作の実写真を下絵に描き直した版。ホテルだけ v2=Avani+ Riverside Bangkok Hotel の Panorama River View Room)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836)。相手の人物は既存の素材の流用。画像が読めないときは build.py の BGBK(コード描画)にもどる。
+   到着(bangkok-arrival-v1): 入国審査ホール。ブース(y450〜660)の手前の床(y≥660)にふたりが立つ。相手は右の床(x=1380)。入国審査・列の案内・タクシー乗り場の案内・空港の電車の場面で同じ背景を使う(乗り場・駅の絵は無く、ホールのまま。ロンドンの到着と同じ扱い)。
+   街(bangkok-street-v1): ヤオワラートの通りの路面(y≥580)。右にパッタイの屋台(x1080〜1500・y420〜900)。相手は屋台の左(x=1030・足もと y=930)。船着き場は「通りの先」の扱いで、同じ背景に係員が立つ(川とワット・アルンを見せる場面はこのタスクでは作らない)。
+   ホテル(bangkok-hotel-v2): 下半分はベッド(x168〜730・y≥560)なので、ふたりは窓の手前の床(x=520・656)に立ち、フロント係は右(x=860)。
+   出発(bangkok-departure-v1・夜): 出発ホールの床(y≥712)。右の案内柱「P」の行の枠(x1370〜1440・y488〜628)は中身を描いていないので、別素材 bangkok-departure-board-strip.png(70×140・2コマ・1秒ごと。羽田の行が点滅・時刻とゲート番号は出さない)を (1370,488) に重ねる。
+   SAT-1行きの無人電車は動くものなので背景に描かず、別素材 bangkok-sat1-train-strip.png(496×44・3両つなぎ)を、窓ガラスの帯(y286〜330)に左から右へ走らせる(fx shuttle。x0=0〜x1=1536・v=140px/秒・走り終えて5秒あく)。どちらも bkk_dep_gate1 だけ。作り方: tour-src/art/prep_bangkok_overlays.py。 */
+ART.bkkimm1={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_immig:{n:'o-front-officer-blue',x:1380,by:890,sw:70}}}};
+ART.bkkimm2={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_guide:{n:'o-front-officer-green-1',x:1380,by:890,sw:70}}}};
+ART.bkktaxi={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tguide:{n:'w-front-pilot-fa',x:1380,by:890,sw:80},b_driver:{n:'w-front-man-suit-1',x:1380,by:890,sw:70}}}};
+ART.bkkrail={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_rail:{n:'o2-front-officer-blue',x:1380,by:890,sw:70}}}};
+ART.bkkpier={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_pier:{n:'o2-front-officer-blue',x:1030,by:930,sw:70}}}};
+ART.bkkcafe={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_cafe:{n:'w-front-man-dashiki',x:1030,by:930,sw:90}}}};
+ART.bkkhotel={bg:'bangkok-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{b_front:{n:'w-front-pilot-fa',x:860,by:884,sw:80}}}};
+ART.bkkdcheck={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
+ART.bkkdtax={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tax:{n:'o2-front-officer-blue',x:1000,by:900,sw:70}}}};
+ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'bangkok-departure-board-strip.png',x:1370,y:488,fw:70,fh:140,n:2,every:1},{k:'shuttle',img:'bangkok-sat1-train-strip.png',x0:0,x1:1536,w:496,h:44,by:330,v:140,wait:5}],npcS:{b_sat:{n:'o-front-officer-green-1',x:1000,by:900,sw:70}}}};
 /* ロヴァニエミの到着ロビー(タスク065): 人なしの背景(1536×960。天窓の光が床に描く北極圏ラインが主役)に、オーロラの別素材(4コマ。1コマ1376×172)を左上(80,128)=窓帯の空の部分に重ねる。
    ふたりは後ろ姿で足もと y=884(ルルが左 x=700・キングが右 x=836。ラインの手前。配置の正本は同梱の rovaniemi-arrivals-preview.png)。
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */
@@ -4843,6 +5014,22 @@ ART.sydhotel={bg:'sydney-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.sydcheck={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
 ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'o-front-officer-green-1',x:1000,by:890,sw:70},s_pcheck:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
 ART.syddgate={bg:'sydney-departure-v1.png',mode:'wide',strips:[{img:'sydney-board-sin-strip.png',x:206,y:396,n:2,fw:310,fh:114,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_board:{n:'o2-front-officer-blue',x:1000,by:890,sw:70}}}};
+/* シンガポール(タスク103): 背景は PM 制作(到着・街・出発=v1・ホテル=v2。1536×960・人なし・2px粒)。ふたりは後ろ姿(ルル左・キング右)。
+   到着=singapore-arrival-v1(入国審査場。大看板 y100〜170・レーン札 y236〜318・自動ゲート x28〜422・y392〜500・カウンター x600〜1490・y366〜494。床 y≥500)。ふたりは足もと y=884(ルル x=700・キング x=836。シドニーと同じ)、相手は右の床(x1000前後)。
+   街=singapore-street-v1(マリーナベイの夕景。遊歩道 y≥808。右の台座とマーライオン x1120〜1520・y260〜808、左の桟橋 x0〜340・y574〜690)。ふたりは遊歩道に足もと y=884(ルル x=520・キング x=656)、相手は右(x900前後)。ホーカー(sinhawk)も同じ背景。
+   ホテル=singapore-hotel-v2(Mandarin Oriental, Singapore の Marina Bay View ルーム。ベッドが左 x56〜662、床は右の灰色のカーペット x840〜・y≥660)。ふたりと係員はカーペットに立つ(ルル x=900・キング x=1036・係員 x=1260・足もと y=925)。
+   出発=singapore-departure-v1(T3出発ホール。ティールの壁 y500〜672・タイルの床 y≥672)。足もと y=884(ルル x=700・キング x=836)、相手は右(x1000)。
+   singboard=出発案内板は背景に描かれていない(壁に薄い黄色の四角があるだけ)ので、板ごと別素材 singapore-board-bkk-strip.png(2コマ・372×128・(56,540)・1秒ごと。クアラルンプール/バンコク/ジャカルタ/香港の4行。バンコク行きの行が2コマ目で光る。時刻と搭乗口は「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_singapore103.py)を重ねる。 */
+ART.sinimm1={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_guide:{n:'o2-front-officer-green-1',x:1000,by:890,sw:70}}}};
+ART.sinimm2={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_lane:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.sincust={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_cust:{n:'o-front-officer-green-2',x:1000,by:890,sw:70}}}};
+ART.sinmrt={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_mrt:{n:'w-front-man-suit-1',x:1000,by:890,sw:70}}}};
+ART.sinhawk={bg:'singapore-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{sg_hawk:{n:'t-woman-hijab-front',x:900,by:890,sw:79}}}};
+ART.sinstreet={bg:'singapore-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{sg_pass:{n:'t-backpacker-front',x:900,by:890,sw:79}}}};
+ART.sinhotel={bg:'singapore-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:900,by:925},king:{n:'hall-king-back',x:1036,by:925},npcS:{sg_front:{n:'o-front-woman-blonde-suit',x:1260,by:925,sw:70}}}};
+ART.sincheck={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
+ART.sinboard={bg:'singapore-departure-v1.png',mode:'wide',strips:[{img:'singapore-board-bkk-strip.png',x:56,y:540,n:2,fw:372,fh:128,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_board:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.singate={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_gate:{n:'o-front-officer-green-1',x:1000,by:890,sw:70}}}};
 /* ニューヨーク(タスク100): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=newyork-arrival-v1(JFKの入国審査ホール。ブース列 x336〜1442・y392〜660、床は y≥660。ブースの前の床に立つ)・
    街=newyork-street-v1(タイムズスクエア。中央は車道で黄色いタクシー。歩道は左 x<430 と右 x>1150(y≥700)なので、デリ=左の歩道・おみやげ屋と タクシー乗り場=右の歩道に立つ)・newyork-hotel-v1(窓が左・床は右の x>1090・y≥760。ふたりと係は右の床に並ぶ)・
    出発=newyork-departure-v1(中央に出発案内板 x632〜906・y412〜586。床は y≥680)。

@@ -1,0 +1,141 @@
+/* ===== 発話のAzure化(タスク127): 場面の台詞・ルルの声・英会話カフェの先生の声を Azure Speech で読む =====
+   声の割り当て表の正本は docs/voice-assignment.md。ページに差しこむ対応表(AZV_MAP)は voice_data.py が作る。
+   ・キー(鍵)はゲームに置かない。既存の中継(relay/worker.js)の GET /token から、10分だけ使えるトークンをもらう(voice.js の voiceToken を共用)。
+   ・声は「話者ID → 声」で引く。国は場面ID(nbo_ など)から決める。場面ごとに声名を直書きしない。
+   ・ルル = en-US-AnaNeural(ピッチ -6%)。先生 = en-GB-ThomasNeural。この2つは本人だけ。
+   ・キングの台詞(プレイヤーの声)・カンペ・おてほん(見本)・選択肢の読み上げは Azure にしない(タスク114)。ここでは who==='king'/無印の pitch 1 は従来の読み上げのまま。
+   ・固定の台詞は、事前に作った音声ファイル(tour/assets/voice/<キー>.mp3 と manifest.json)があればそれを先に使う。無いもの(動的な返事など)だけライブで作る(無料枠を遊びの中で消費しない)。
+   ・失敗(オフライン・トークン取得失敗・SDKが読めない・時間切れ)は、静かに従来の読み上げ(sayNative)に戻す。エラー画面は出さない。2回続けて失敗したら60秒は Azure を試さない。
+   ・声を出す文字(ゲームの台詞)だけを送る。本人の声・個人情報は送らない。URL に ?azv=off を付けると Azure を使わない(確認用)。
+   say(text,rate,pitch,done,who): who = 'npc'(いまの場面の話者) / 'lulu' / 'king'(Azureにしない) / 話者ID(例 'singer') / 省略。
+     省略のときは、強化合宿(G.camp)の中・ピッチ 1.35/1.75(ルルの印)ならルル、それ以外は従来の読み上げ。 */
+var AZV_MAP=/*AZV_MAP*/{sp:{},pitch:{}};
+var AZV=(function(){
+ var A={map:AZV_MAP,trace:[],cache:{},order:[],man:null,manP:null,audio:null,unlocked:false,fails:0,downUntil:0,
+  off:/[?&]azv=off\b/.test(location.search),START_MS:4500,CACHE_MAX:60};
+ var SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+ function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+ A.country=function(vid){vid=String(vid||'');var m=/^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|sin|bkk|hnd)_/.exec(vid);return m?m[1]:(/^(ticket|win)_/.test(vid)?'hnd':null)};
+ /* 話者ID → {v:声名, p:ピッチ} (声が決まっていなければ null) */
+ A.voiceOf=function(sp){
+  if(!sp)return null;var m=A.map.sp||{},pt=A.map.pitch||{},v=m[sp];
+  if(v)return {v:v,p:pt[sp]||''};
+  var S=(typeof G!=='undefined')?G.scene:null,c=S&&A.country(S.vid);
+  if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:''};
+  return null};
+ /* だれの声か。null なら Azure にしない */
+ A.who=function(text,pitch,who){
+  var S=(typeof G!=='undefined')?G.scene:null;
+  if(who==='king')return null;
+  if(who==='lulu')return 'lulu';
+  if(who==='npc'&&typeof G!=='undefined'&&G.camp)return 'lulu';
+  if(who==='npc')return S&&S.lastSp?S.lastSp:null;
+  if(who)return who;
+  if(typeof G!=='undefined'&&G.camp)return 'lulu';
+  if(Math.abs(pitch-1.35)<.01||Math.abs(pitch-1.75)<.01)return 'lulu';
+  return null};
+ A.enabled=function(){
+  try{return !A.off&&voiceRelayOn()&&!PREF.silent&&PREF.voice>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
+ A.note=function(sp,vo,text,src){A.trace.push({sp:sp||'',v:vo?vo.v:'',t:String(text).slice(0,80),src:src});if(A.trace.length>300)A.trace.shift()};
+ A.fail=function(e){A.fails++;if(A.fails>=2){A.fails=0;A.downUntil=Date.now()+60000}};
+ A.ok=function(){A.fails=0};
+
+ /* ---- ひとつの再生用の <audio>。最初のタップで無音を鳴らして「再生してよい」状態にする(iOS対策) ---- */
+ function audioEl(){if(!A.audio){A.audio=new Audio();A.audio.preload='auto'}return A.audio}
+ function unlock(){
+  if(A.unlocked||A.cur)return;
+  try{var a=audioEl();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
+ try{['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})})}catch(e){}
+ A.stop=function(){try{A.cur=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
+ A.play=function(url,onStart,onEnd,onErr){
+  var a=audioEl(),tok={};A.cur=tok;
+  a.onended=function(){if(A.cur===tok){A.cur=null;onEnd()}};
+  a.onerror=function(){if(A.cur===tok){A.cur=null;onErr('audio_error')}};
+  try{a.src=url;a.volume=clamp((+PREF.voice||0)/100,0,1);a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+   var p=a.play();
+   if(p&&p.then)p.then(function(){if(A.cur===tok)onStart()},function(e){if(A.cur===tok){A.cur=null;onErr(String(e&&e.name||e))}});
+   else onStart()}
+  catch(e){A.cur=null;onErr(String(e))}};
+
+ /* ---- 声の合成の文(SSML)。rate は say() の rate(1 が基準)を相対の%にする。ピッチはルルだけ -6% ---- */
+ A.ssml=function(vo,text,rate){
+  var rp=Math.round(((+rate||1)-1)*100),pr='';
+  if(rp)pr+=' rate="'+(rp>0?'+':'')+rp+'%"';
+  if(vo.p)pr+=' pitch="'+vo.p+'"';
+  var body=pr?'<prosody'+pr+'>'+esc(text)+'</prosody>':esc(text);
+  return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+vo.v.slice(0,5)+'"><voice name="'+vo.v+'">'+body+'</voice></speak>'};
+ /* 事前に作った音声ファイルを探すキー(voice_pregen.py と同じ式): sha256(声|ピッチ|rate(小数2桁)|文) の先頭20文字 */
+ A.keyStr=function(vo,text,rate){return vo.v+'|'+(vo.p||'')+'|'+(+rate||1).toFixed(2)+'|'+text};
+ A.hash=function(s){
+  try{if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return Promise.resolve('');
+   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){var h='',u=new Uint8Array(b);for(var i=0;i<u.length;i++)h+=('0'+u[i].toString(16)).slice(-2);return h.slice(0,20)},function(){return ''})}
+  catch(e){return Promise.resolve('')}};
+ A.preBase=function(){try{return (typeof ARTBASE==='string'&&ARTBASE?ARTBASE.replace(/art\/$/,'voice/'):'assets/voice/')}catch(e){return 'assets/voice/'}};
+ A.loadMan=function(){
+  if(A.manP)return A.manP;
+  A.manP=new Promise(function(res){
+   try{fetch(A.preBase()+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).then(function(j){res(j&&typeof j==='object'?j:{})},function(){res({})})}catch(e){res({})}});
+  return A.manP};
+
+ /* ---- ライブ合成(Speech SDK。トークンは中継から) ---- */
+ A.live=function(vo,text,rate){
+  return Promise.all([voiceToken(),voiceSdk()]).then(function(r){
+   var tk=r[0],S=r[1];
+   return new Promise(function(res,rej){
+    var syn,done=false,tm;
+    try{var cfg=S.SpeechConfig.fromAuthorizationToken(tk.token,tk.region);
+     cfg.speechSynthesisOutputFormat=S.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+     syn=new S.SpeechSynthesizer(cfg,null)}catch(e){rej('init');return}
+    function end(){clearTimeout(tm);try{syn.close()}catch(e){}}
+    tm=setTimeout(function(){if(done)return;done=true;end();rej('synth_timeout')},9000);
+    try{syn.speakSsmlAsync(A.ssml(vo,text,rate),function(rs){
+      if(done)return;done=true;end();
+      var good=rs&&rs.reason===S.ResultReason.SynthesizingAudioCompleted&&rs.audioData&&rs.audioData.byteLength>0;
+      if(good)res(rs.audioData);else rej('synth_fail')},
+     function(err){if(done)return;done=true;end();rej(String(err))})}
+    catch(e){if(!done){done=true;end();rej('speak')}}})})};
+ function remember(k,url){
+  A.cache[k]=url;A.order.push(k);
+  while(A.order.length>A.CACHE_MAX){var old=A.order.shift();try{URL.revokeObjectURL(A.cache[old])}catch(e){}delete A.cache[old]}}
+ /* 再生できる URL を返す: 端末の中のキャッシュ → 事前に作った音声ファイル → ライブ合成 */
+ A.get=function(vo,text,rate){
+  var ks=A.keyStr(vo,text,rate);
+  if(A.cache[ks])return Promise.resolve({url:A.cache[ks],src:'cache'});
+  return A.loadMan().then(function(man){
+   return A.hash(ks).then(function(h){
+    var f=h&&man&&man[h];
+    var viaLive=function(){return A.live(vo,text,rate).then(function(buf){var u=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));remember(ks,u);A.ok();return {url:u,src:'live'}})};
+    if(!f)return viaLive();
+    return fetch(A.preBase()+f).then(function(r){if(!r.ok)throw 'pre_'+r.status;return r.blob()}).then(function(b){var u=URL.createObjectURL(b);remember(ks,u);return {url:u,src:'pre'}}).catch(viaLive)})})};
+ A.warm=function(){if(!A.enabled())return;try{voiceToken().catch(function(){});voiceSdk().catch(function(){})}catch(e){}};
+ /* 次の相手の台詞を、いまの台詞を読んでいるあいだに作っておく(待ち時間を減らす。事前ファイルがあれば何も作らない) */
+ A.prefetchNext=function(text){
+  try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!T||T.npc!==text||G.camp)return;
+   var N=S.turns[G.ti+1];if(!N||!N.npc||!N.ctx)return;
+   var vo=A.voiceOf(N.ctx.sp);if(!vo)return;
+   A.get(vo,N.npc,.95).catch(function(){})}catch(e){}};
+ setTimeout(function(){try{A.warm()}catch(e){}},2000);
+ return A})();
+
+/* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
+function say(text,rate,pitch,done,who){
+ if(!AZV)return sayNative(text,rate,pitch,done);
+ var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
+ if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done)}
+ var my=++sayTok,fired=false,started=false,guard,endT;
+ function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
+ function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
+  if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
+  sayNative(text,rate,pitch,done)}
+ guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
+ AZV.get(vo,text,rate).then(function(g){
+  if(fired||my!==sayTok)return;
+  AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);
+    endT=setTimeout(fin,text.length*110+8000)},   /* 'ended' が来ないときの保険 */
+   fin,function(e){if(started)fin();else toNative(e)})
+ },function(e){toNative(String(e))});
+ if(who==='npc')AZV.prefetchNext(text)}
+function sayNpc(text,rate,pitch,done){return say(text,rate,pitch,done,'npc')}
+function sayLulu(text,rate,pitch,done){return say(text,rate,pitch,done,'lulu')}
+function sayAs(sp,text,rate,pitch,done){return say(text,rate,pitch,done,sp)}

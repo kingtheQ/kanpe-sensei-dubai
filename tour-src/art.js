@@ -297,6 +297,22 @@ ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'w-front-man-suit-1',x:1000,by:900,sw:70}}}};
 ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
 ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'o-front-officer-blue',x:1000,by:900,sw:70}}}};
+/* バンコク(タスク104 到着4・街3・出発3): 人なしの背景(1536×960・v1。PM制作の実写真を下絵に描き直した版。ホテルだけ v2=Avani+ Riverside Bangkok Hotel の Panorama River View Room)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836)。相手の人物は既存の素材の流用。画像が読めないときは build.py の BGBK(コード描画)にもどる。
+   到着(bangkok-arrival-v1): 入国審査ホール。ブース(y450〜660)の手前の床(y≥660)にふたりが立つ。相手は右の床(x=1380)。入国審査・列の案内・タクシー乗り場の案内・空港の電車の場面で同じ背景を使う(乗り場・駅の絵は無く、ホールのまま。ロンドンの到着と同じ扱い)。
+   街(bangkok-street-v1): ヤオワラートの通りの路面(y≥580)。右にパッタイの屋台(x1080〜1500・y420〜900)。相手は屋台の左(x=1030・足もと y=930)。船着き場は「通りの先」の扱いで、同じ背景に係員が立つ(川とワット・アルンを見せる場面はこのタスクでは作らない)。
+   ホテル(bangkok-hotel-v2): 下半分はベッド(x168〜730・y≥560)なので、ふたりは窓の手前の床(x=520・656)に立ち、フロント係は右(x=860)。
+   出発(bangkok-departure-v1・夜): 出発ホールの床(y≥712)。右の案内柱「P」の行の枠(x1370〜1440・y488〜628)は中身を描いていないので、別素材 bangkok-departure-board-strip.png(70×140・2コマ・1秒ごと。羽田の行が点滅・時刻とゲート番号は出さない)を (1370,488) に重ねる。
+   SAT-1行きの無人電車は動くものなので背景に描かず、別素材 bangkok-sat1-train-strip.png(496×44・3両つなぎ)を、窓ガラスの帯(y286〜330)に左から右へ走らせる(fx shuttle。x0=0〜x1=1536・v=140px/秒・走り終えて5秒あく)。どちらも bkk_dep_gate1 だけ。作り方: tour-src/art/prep_bangkok_overlays.py。 */
+ART.bkkimm1={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_immig:{n:'o-front-officer-blue',x:1380,by:890,sw:70}}}};
+ART.bkkimm2={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_guide:{n:'o-front-officer-green-1',x:1380,by:890,sw:70}}}};
+ART.bkktaxi={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tguide:{n:'w-front-pilot-fa',x:1380,by:890,sw:80},b_driver:{n:'w-front-man-suit-1',x:1380,by:890,sw:70}}}};
+ART.bkkrail={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_rail:{n:'o2-front-officer-blue',x:1380,by:890,sw:70}}}};
+ART.bkkpier={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_pier:{n:'o2-front-officer-blue',x:1030,by:930,sw:70}}}};
+ART.bkkcafe={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_cafe:{n:'w-front-man-dashiki',x:1030,by:930,sw:90}}}};
+ART.bkkhotel={bg:'bangkok-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{b_front:{n:'w-front-pilot-fa',x:860,by:884,sw:80}}}};
+ART.bkkdcheck={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
+ART.bkkdtax={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tax:{n:'o2-front-officer-blue',x:1000,by:900,sw:70}}}};
+ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'bangkok-departure-board-strip.png',x:1370,y:488,fw:70,fh:140,n:2,every:1},{k:'shuttle',img:'bangkok-sat1-train-strip.png',x0:0,x1:1536,w:496,h:44,by:330,v:140,wait:5}],npcS:{b_sat:{n:'o-front-officer-green-1',x:1000,by:900,sw:70}}}};
 /* ロヴァニエミの到着ロビー(タスク065): 人なしの背景(1536×960。天窓の光が床に描く北極圏ラインが主役)に、オーロラの別素材(4コマ。1コマ1376×172)を左上(80,128)=窓帯の空の部分に重ねる。
    ふたりは後ろ姿で足もと y=884(ルルが左 x=700・キングが右 x=836。ラインの手前。配置の正本は同梱の rovaniemi-arrivals-preview.png)。
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */
@@ -375,6 +391,22 @@ ART.sydhotel={bg:'sydney-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.sydcheck={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
 ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'o-front-officer-green-1',x:1000,by:890,sw:70},s_pcheck:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
 ART.syddgate={bg:'sydney-departure-v1.png',mode:'wide',strips:[{img:'sydney-board-sin-strip.png',x:206,y:396,n:2,fw:310,fh:114,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_board:{n:'o2-front-officer-blue',x:1000,by:890,sw:70}}}};
+/* シンガポール(タスク103): 背景は PM 制作(到着・街・出発=v1・ホテル=v2。1536×960・人なし・2px粒)。ふたりは後ろ姿(ルル左・キング右)。
+   到着=singapore-arrival-v1(入国審査場。大看板 y100〜170・レーン札 y236〜318・自動ゲート x28〜422・y392〜500・カウンター x600〜1490・y366〜494。床 y≥500)。ふたりは足もと y=884(ルル x=700・キング x=836。シドニーと同じ)、相手は右の床(x1000前後)。
+   街=singapore-street-v1(マリーナベイの夕景。遊歩道 y≥808。右の台座とマーライオン x1120〜1520・y260〜808、左の桟橋 x0〜340・y574〜690)。ふたりは遊歩道に足もと y=884(ルル x=520・キング x=656)、相手は右(x900前後)。ホーカー(sinhawk)も同じ背景。
+   ホテル=singapore-hotel-v2(Mandarin Oriental, Singapore の Marina Bay View ルーム。ベッドが左 x56〜662、床は右の灰色のカーペット x840〜・y≥660)。ふたりと係員はカーペットに立つ(ルル x=900・キング x=1036・係員 x=1260・足もと y=925)。
+   出発=singapore-departure-v1(T3出発ホール。ティールの壁 y500〜672・タイルの床 y≥672)。足もと y=884(ルル x=700・キング x=836)、相手は右(x1000)。
+   singboard=出発案内板は背景に描かれていない(壁に薄い黄色の四角があるだけ)ので、板ごと別素材 singapore-board-bkk-strip.png(2コマ・372×128・(56,540)・1秒ごと。クアラルンプール/バンコク/ジャカルタ/香港の4行。バンコク行きの行が2コマ目で光る。時刻と搭乗口は「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_singapore103.py)を重ねる。 */
+ART.sinimm1={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_guide:{n:'o2-front-officer-green-1',x:1000,by:890,sw:70}}}};
+ART.sinimm2={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_lane:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.sincust={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_cust:{n:'o-front-officer-green-2',x:1000,by:890,sw:70}}}};
+ART.sinmrt={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_mrt:{n:'w-front-man-suit-1',x:1000,by:890,sw:70}}}};
+ART.sinhawk={bg:'singapore-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{sg_hawk:{n:'t-woman-hijab-front',x:900,by:890,sw:79}}}};
+ART.sinstreet={bg:'singapore-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{sg_pass:{n:'t-backpacker-front',x:900,by:890,sw:79}}}};
+ART.sinhotel={bg:'singapore-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:900,by:925},king:{n:'hall-king-back',x:1036,by:925},npcS:{sg_front:{n:'o-front-woman-blonde-suit',x:1260,by:925,sw:70}}}};
+ART.sincheck={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
+ART.sinboard={bg:'singapore-departure-v1.png',mode:'wide',strips:[{img:'singapore-board-bkk-strip.png',x:56,y:540,n:2,fw:372,fh:128,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_board:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.singate={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_gate:{n:'o-front-officer-green-1',x:1000,by:890,sw:70}}}};
 /* ニューヨーク(タスク100): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=newyork-arrival-v1(JFKの入国審査ホール。ブース列 x336〜1442・y392〜660、床は y≥660。ブースの前の床に立つ)・
    街=newyork-street-v1(タイムズスクエア。中央は車道で黄色いタクシー。歩道は左 x<430 と右 x>1150(y≥700)なので、デリ=左の歩道・おみやげ屋と タクシー乗り場=右の歩道に立つ)・newyork-hotel-v1(窓が左・床は右の x>1090・y≥760。ふたりと係は右の床に並ぶ)・
    出発=newyork-departure-v1(中央に出発案内板 x632〜906・y412〜586。床は y≥680)。

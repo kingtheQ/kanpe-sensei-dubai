@@ -39,7 +39,7 @@ function dreamPass(){
 function dreamGiveUp(){   /* 夢は止めない: 2回言えなければ、そのまま先へ(その語は持ち越しに残る) */
  var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!(S&&S.d&&S.d.dream&&T&&T.dw)||G.tries<2)return false;
  G.phase='pass';G.tries=0;var m='Never mind. It is only a dream.';setMsg(m,whoNow());spSay=true;
- say(m,.9,S.pitch,gd(function(){spSay=false;later(350,advance)}));return true}
+ sayNpc(m,.9,S.pitch,gd(function(){spSay=false;later(350,advance)}));return true}
 var DREAMED=0;   /* 部屋(nbo_room)で夢を見たあとの夜は、もう一度見ない(1回の眠りに夢は1回) */
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}

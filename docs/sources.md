@@ -170,6 +170,14 @@
 - 出発(T1国際線): 保安検査が出国(パスポート)より先に並ぶ配置に変更(2025年第4四半期に完了予定→「15レーン完了」の掲載あり)。CTスキャナのレーンではノートパソコン・液体をかばんに入れたままにできる場合がある。ただし液体の量の制限は残り、レーンで違う: https://sydneyairport.com.au/investor/planning-and-projects/faster-security-screening-at-international ／ https://www.sydneyairport.com.au/july ／ https://m.sydneyairport.com.au/corporate/planning-and-projects/faster-security-screening-at-international
 - 台詞に出していないもの(未確認・指示書どおり): 航空会社名・便名・運賃・罰金額・商品の値段・時刻・搭乗口の番号・駅アクセス料や最低チャージの金額。出発案内板の絵の時刻は「--:--」、搭乗口は「-」。
 
+## タスク103（シンガポール、2026-12-01確認）
+- SG Arrival Card(SGAC): 無料。到着前3日以内(到着日を含む)にICAのウェブサイトかMyICAアプリで出す。出していない人はその場で出して、もう一度入国審査の列に並ぶ。有料で代行するサイトはICAと無関係: https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card ／ https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/sg-arrival-card-with-electronic-health-declaration ／ https://www.ica.gov.sg/about-ica/news-and-publications/media-room/reminder-to-all-travellers-including-singapore-residents-to-submit-sg-arrival-card-prior-to-arrival-in-singapore
+- 自動ゲート(自動入国審査): 初めての外国人旅行者を含め、全員が事前登録なしで使える(2024年5月から国籍を問わない)。ふつうの窓口は残り、係員が手伝う。子ども(6歳未満)は専用レーン。台詞には国の条件を入れない: https://www.ica.gov.sg/enter-depart/for-visitors/ACI ／ https://www.ica.gov.sg/about-ica/news-and-publications/media-room/redefining-border-clearance-and-service-delivery ／ https://changiairport.com/en/airport-guide/arriving/immigration-and-customs.html
+- 持ち込み禁止: ガム(HSAが認めた歯科用・医療用だけ例外)、電子タバコ・ベイプ(申告して係員の指示に従う)。金額(罰金)は台詞に出さない: https://www.customs.gov.sg/businesses/importing-goods/controlled-and-prohibited-goods-for-import/ ／ https://www.ica.gov.sg/enter-transit-depart/entering-singapore/what-you-can-bring/prohibited-controlled-dutiable-goods ／ https://www.ica.gov.sg/about-ica/news-and-publications/media-room/enhanced-checks-against-smuggling-of-e-vaporisers-across-all-checkpoints
+- チャンギの保安検査: T1・T2・T3は搭乗口で、T4は出国審査のすぐあと。T1〜T3はパソコンを別のトレイに入れ、ポケットを空にする。液体・スプレー・ジェルは別にトレイへ。**台詞では出発ターミナルは言わない**。ただし sin_dep_board1 の台詞「At Changi, the security check is at the gate」は指示書どおりで、T4には当てはまらない(T1〜T3の話)。PM確認の点。T4・CT検査機のレーンではかばんに入れたままのことがある: https://www.changiairport.com/en/airport-guide/departing/security.html ／ https://nowboarding.changiairport.com/travel-the-world/tips-on-carry-on-liquids-and-security-screening.html
+- MRTの乗り方: コンタクトレスの銀行カード・スマホ(SimplyGo)・EZ-Linkでタッチして乗り、降りるときもタッチ。同じカードで。電車の中は飲食禁止(水も)。海外カードは手数料がかかることがある(金額は台詞に出さない): https://www.lta.gov.sg/content/ltaweb/en/public-transport/mrt-and-lrt-trains/train-fares-and-travel-cards.html ／ https://simplygo.com.sg/faqs/cards-and-charms/simplygo/simplygo-ez-link-cards-and-charms/ ／ https://ask.gov.sg/ptc/questions/cmmmvv9oj00145p01ntc023e8
+- 台詞に出していないもの(未確認・指示書どおり): 航空会社名・便名・運賃・罰金額・値段・時刻・搭乗口の番号・手数料の金額・出発ターミナル。出発案内板の絵の時刻は「--:--」、搭乗口は「-」。
+
 ## タスク100（ニューヨーク、2026-12-01確認）
 - 空港のタクシー(JFK→マンハッタン)：定額運賃があり、トールとチップは別。公式の空港案内: https://www.jfkairport.com/transportation/taxi-service ／ 市のタクシー規則(TLC): https://www.nyc.gov/site/tlc/passengers/taxi-fare.page 。公式の乗り場以外の客引きは違法(空港案内の記載)。※ページ本体は開けず、検索結果の抜粋で確認。
 - 税関・食べ物の申告(CBP)：農産物は必ず申告。申告すれば、持ち込めない物でも罰はない(USDA APHIS)。https://www.cbp.gov/travel/international-visitors/agricultural-items ／ https://cbp.gov/travel/clearing-cbp/bringing-agricultural-products-united-states
@@ -184,3 +192,13 @@
 - 台詞に運賃・商品の値段・ETAの金額・時刻・ゲート番号・便名を出していない。
 - 実機(マイク・音・見え方)は未確認。チェックインのカウンターのゾーン、ターミナルの割り当ては変わりうるため台詞は「Follow the yellow signs for your airline」までにした。
 
+## タスク104（バンコク、2026-12-01確認）
+- TDAC(電子入国カード)の公式サイト: https://tdac.immigration.go.th/
+- TDACは無料・入国審査の前まで入力できる(タイ大使館): https://buenos-aires.thaiembassy.org/en/content/how-to-submit-the-thailand-digital-arrival-card-td ・ https://dubai.thaiembassy.org/en/content/thailand-digital-arrival-card-tdac ・ https://www.thaiairways.com/en-dk/content/news-and-announcements/thailand-digital-arrival-card/
+- 公式タクシー乗り場(AOT公式。ゲート4とゲート7の間・機械で番号札): https://suvarnabhumi.airportthai.co.th/service/transportation/detail/304 ・ https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK ・ https://www.ana.co.jp/en/es/travel-information/airport-and-city-info/bangkok/ ・ https://12go.asia/en/post/843/bangkok-airport-auto-taxi-queue-goes-live
+- エアポート・レイル・リンク(終点パヤタイ・Rabbitカードは空港電車で使えない=二次情報・確認レベルC): https://travelgoeat.com/?p=39746 ・ https://www.thaiholidayguide.com/bangkok-mass-transit-system/
+- 別棟SAT-1と無人電車(チェックインはSAT-1ではしない): https://www.thailand.go.th/event-detail/001_01_107-2 ・ https://suvarnabhumi.airportthai.co.th/service/way-to-airport/detail/suvarnabhumi_airport_SAT-1 ・ https://en.wikipedia.org/wiki/Suvarnabhumi_Airport_Automated_People_Mover
+- 税金の払い戻し(VAT Refund。荷物を預ける前にスタンプ): https://www.rd.go.th/63040.html ・ https://suvarnabhumi.airportthai.co.th/service/facility/detail/43 ・ https://www.thailand.go.th/event-detail/001_02_333
+- 渡し船(ワット・アルンの対岸): https://www.phuket101.net/bangkok/riding-river-boats/ ・ https://thaiest.com/thailand/bangkok/ferry-crossing ・ https://www.khaosanroad.com/articles/bangkok-temple-boat-tour
+- 台詞に金額・率・運賃・タクシー代・手数料・SIMの値段・時刻・便名・航空会社名を出していない(情報源ごとに金額や条件が食い違うため)。
+- 未確認: 実機(マイク・音・見え方)。Rabbitカードの件は二次情報。BKK→羽田の航空会社・便名は未確定なので台詞に出さない。

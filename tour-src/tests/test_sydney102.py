@@ -101,6 +101,6 @@ chk('世界地図: シドニーの点がある', "sydney:{n:'シドニー'" in w
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の表: SYD・syd_arr/syd_city/syd_dep', all(s in tj for s in ['SYD:{id:\'sydney\'', 'syd_arr', 'syd_city', 'syd_dep']))
 chk('チェックモード: ホノルルからシドニーへのリンク(101と接続)', 'sydney/?check=1' in open(os.path.join(ROOT, 'tour/honolulu/index.html'), encoding='utf-8').read())
-chk('世界マップ: ホノルル⇄シドニーの道がある(101と接続)', ("honolulu:['sydney']" in wd or "honolulu:['newyork','sydney']" in wd) and "sydney:['honolulu']" in wd)
+chk('世界マップ: ホノルル⇄シドニーの道がある(101と接続)', ("honolulu:['sydney']" in wd or "honolulu:['newyork','sydney']" in wd) and ("sydney:['honolulu']" in wd or "sydney:['honolulu','singapore']" in wd))
 chk('旅の表: ホノルルの出発先がシドニー(HNL・SYD とも IMPL)', 'HNL:1' in tj and 'SYD:1' in tj)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)
