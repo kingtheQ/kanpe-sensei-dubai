@@ -328,8 +328,9 @@ var TRIP=(function(){
   SYD:{id:'sydney',n:'シドニー',en:'Sydney',lon:151.18,lat:-33.94},
   LON:{id:'london',n:'ロンドン',en:'London',lon:-0.13,lat:51.53},   /* 098: ロンドン(フランクフルトの次。到着はユーロスターでセントパンクラス、出発はヒースロー第2ターミナル→リスボン) */
   LIS:{id:'lisbon',n:'リスボン',en:'Lisbon',lon:-9.13,lat:38.77},
+  BKK:{id:'bangkok',n:'バンコク',en:'Bangkok',lon:100.75,lat:13.69},   /* 104: バンコク(スワンナプーム空港。1周目ルートの最終の寄港地。シンガポール(103)の次。到着も出発も飛行機で、出発先は羽田(帰国便)。グアムは1周目から外れた) */
   JFK:{id:'newyork',n:'ニューヨーク',en:'New York',lon:-73.78,lat:40.64}};   /* 099: リスボン(1周目ルートのロンドンの次。飛行機の旅) */   /* 096: チューリッヒ(中央駅。ローマからミラノ乗り換えの鉄道で着き、フランクフルトへ直通ICE) */   /* 097: フランクフルト(1周目ルートのチューリッヒの次。鉄道の旅。座標は中央駅付近の公開座標) */   /* 090: アテネ(1周目ルートのロヴァニエミの次。窓口の地図 window_data.ROUTE_STOPS と同じ) */   /* 100: ニューヨーク(JFK。リスボンの次・ホノルルの前。到着も出発も飛行機) */
- var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,HNL:1,SYD:1,LIS:1,LON:1,JFK:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
+ var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,HNL:1,SYD:1,LIS:1,LON:1,BKK:1,JFK:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
  function codeOf(apId){for(var k in AIRP)if(AIRP[k].id===apId)return k;return null}
  /* ---------- 券ごとの区間(会社は docs/world-tour-design.md の便の表。別切符は会社を書かない)。[出発,到着,会社,表の日,別切符] ---------- */
  var LEGS={
@@ -434,6 +435,9 @@ var TRIP=(function(){
   lon_arr:[['lon_arr1'],['lon_tube1'],['lon_info1'],['lon_luggage1']],   /* 098: ロンドン到着(ユーロスター着。入国審査はブリュッセルで済み=場面なし。駅・地下鉄・案内所・荷物預かり) */
   lon_city:[['lon_cafe1'],['lon_shop1'],['lon_hotel1']],   /* 098: ロンドンの街(コヴェント・ガーデンのカフェ・おみやげ屋・ホテル) */
   lon_dep:[['lon_dep_board1'],['lon_dep_ticket1'],['lon_dep_gate1']],   /* 098: ロンドンの出発(飛行機。ヒースロー第2ターミナル→リスボン。出発案内→チェックイン→保安検査と搭乗口。順に開く) */
+  bkk_arr:[['bkk_immig1'],['bkk_immig2'],['bkk_taxi1'],['bkk_rail1']],   /* 104: バンコク到着(飛行機。入国審査TDAC→審査の列→公式タクシー乗り場→空港の電車) */
+  bkk_city:[['bkk_street1'],['bkk_cafe1'],['bkk_hotel1']],   /* 104: バンコクの街(通りの先の船着き場・パッタイの屋台・ホテル) */
+  bkk_dep:[['bkk_dep_tax1'],['bkk_dep_checkin1'],['bkk_dep_gate1']],   /* 104: バンコクの出発(飛行機。BKK→羽田。税関のスタンプ→チェックイン→別棟SAT-1の無人電車と搭乗口。順に開く。税金の払い戻しは荷物を預ける前のスタンプが要るので、税関を先に置く) */
   doh_dep:[['doh_dep_checkin','doh_dep_passport'],['doh_dep_bear'],['doh_dep_train'],['doh_dep_orchard','doh_dep_lounge'],['doh_dep_gate','doh_dep_plane']]};
  /* 場所の名前(各ページの place id) → まとまり。鍵(ロック)と、タブの開きに使う */
  var PLACEGRP={hreturn:'hnd_ret',hcheckin:'hnd_dep',hsec:'hnd_dep',hexit:'hnd_dep',hgate:'hnd_dep',hboard:'hnd_dep',hplane:'hnd_dep',immig:'nbo_arr',bag:'nbo_arr',sim:'nbo_arr',taxi:'nbo_arr',market:'nbo_market',safari:'nbo_safari',java:'nbo_air',art:'nbo_air',lounge:'nbo_air',duty:'nbo_air',
@@ -450,8 +454,9 @@ var TRIP=(function(){
   mbag:'rom_arr',minfo:'rom_arr',mtaxi:'rom_arr',mtrain:'rom_arr',mcafe:'rom_city',mshop:'rom_city',mhotel:'rom_city',mdtick:'rom_dep',mdplat:'rom_dep',mdtrain:'rom_dep',
   limmig:'lis_arr',lbag:'lis_arr',lmetro:'lis_arr',lcafe:'lis_city',lshop:'lis_city',lhotel:'lis_city',lcheck:'lis_dep',ldepexit:'lis_dep',lgate:'lis_dep',
   zarr:'zur_arr',zlock:'zur_arr',ztram:'zur_arr',zinfo:'zur_arr',zcafe:'zur_city',zshop:'zur_city',zhotel:'zur_city',zboard:'zur_dep',zticket:'zur_dep',ztrain:'zur_dep',
-  uarr:'lon_arr',utube:'lon_arr',uinfo:'lon_arr',ubag:'lon_arr',ucafe:'lon_city',ushop:'lon_city',uhotel:'lon_city',udboard:'lon_dep',udtick:'lon_dep',udgate:'lon_dep'};
- var MODEGRP={hret:{tour:'hnd_ret'},hdep:{tour:'hnd_dep'},arr:{tour:'nbo_arr',doha:'doh_arr',rovaniemi:'rvn_arr',athens:'ath_arr',rome:'rom_arr',zurich:'zur_arr',frankfurt:'fra_arr',london:'lon_arr',honolulu:'hnl_arr',sydney:'syd_arr',lisbon:'lis_arr',newyork:'nyc_arr'},stay:{tour:['nbo_market','nbo_safari'],rovaniemi:['rvn_stay','rvn_night']},air:{tour:'nbo_air'},dep:{tour:'nbo_dep',doha:'doh_dep',rovaniemi:'rvn_dep',athens:'ath_dep',rome:'rom_dep',zurich:'zur_dep',frankfurt:'fra_dep',london:'lon_dep',honolulu:'hnl_dep',sydney:'syd_dep',lisbon:'lis_dep',newyork:'nyc_dep'},city:{doha:'doh_city',athens:'ath_city',rome:'rom_city',zurich:'zur_city',frankfurt:'fra_city',london:'lon_city',honolulu:'hnl_city',sydney:'syd_city',newyork:'nyc_city'},sage:{tour:'hnd'}};
+  uarr:'lon_arr',utube:'lon_arr',uinfo:'lon_arr',ubag:'lon_arr',ucafe:'lon_city',ushop:'lon_city',uhotel:'lon_city',udboard:'lon_dep',udtick:'lon_dep',udgate:'lon_dep',
+  kimm1:'bkk_arr',kimm2:'bkk_arr',ktaxi:'bkk_arr',krail:'bkk_arr',kpier:'bkk_city',kcafe:'bkk_city',khotel:'bkk_city',kdtax:'bkk_dep',kdcheck:'bkk_dep',kdgate:'bkk_dep'};
+ var MODEGRP={hret:{tour:'hnd_ret'},hdep:{tour:'hnd_dep'},arr:{tour:'nbo_arr',doha:'doh_arr',rovaniemi:'rvn_arr',athens:'ath_arr',rome:'rom_arr',zurich:'zur_arr',frankfurt:'fra_arr',london:'lon_arr',bangkok:'bkk_arr',honolulu:'hnl_arr',sydney:'syd_arr',lisbon:'lis_arr',newyork:'nyc_arr'},stay:{tour:['nbo_market','nbo_safari'],rovaniemi:['rvn_stay','rvn_night']},air:{tour:'nbo_air'},dep:{tour:'nbo_dep',doha:'doh_dep',rovaniemi:'rvn_dep',athens:'ath_dep',rome:'rom_dep',zurich:'zur_dep',frankfurt:'fra_dep',london:'lon_dep',bangkok:'bkk_dep',honolulu:'hnl_dep',sydney:'syd_dep',lisbon:'lis_dep',newyork:'nyc_dep'},city:{doha:'doh_city',athens:'ath_city',rome:'rom_city',zurich:'zur_city',frankfurt:'fra_city',london:'lon_city',bangkok:'bkk_city',honolulu:'hnl_city',sydney:'syd_city',newyork:'nyc_city'},sage:{tour:'hnd'}};
  /* お金の1行(場面の台詞に出る値段。円に直すレートは架空で固定)。タクシーとメトロは台詞に値段がないので、架空の値段 */
  var MONEY={nbo_sim1:['sim',1000,'KES'],nbo_taxi1:['taxi',3000,'KES'],nbo_java1:['coffee',800,'KES'],nbo_market:['gift',1500,'KES'],nbo_duty1:['duty',24,'USD'],
   doh_sim1:['sim',30,'QAR'],doh_taxi:['taxi',55,'QAR'],doh_metro:['metro',6,'QAR'],doh_city_t1:['tea',2,'QAR'],doh_city_s1:['gift',10,'QAR'],
@@ -475,7 +480,8 @@ var TRIP=(function(){
   mbag:'dair',minfo:'dair',mtaxi:'street',mtrain:'dair',mcafe:'souq',mshop:'souq',mhotel:'hotel',mdtick:'dair',mdplat:'dair',mdtrain:'dair',
   limmig:'dair',lbag:'dair',lmetro:'dair',lcafe:'street',lshop:'street',lhotel:'hotel',lcheck:'dair',ldepexit:'dair',lgate:'dair',
   zarr:'dair',zlock:'dair',ztram:'street',zinfo:'dair',zcafe:'street',zshop:'souq',zhotel:'hotel',zboard:'dair',zticket:'dair',ztrain:'dair',
-  uarr:'dair',utube:'dair',uinfo:'dair',ubag:'dair',ucafe:'souq',ushop:'souq',uhotel:'hotel',udboard:'dair',udtick:'dair',udgate:'dair'};
+  uarr:'dair',utube:'dair',uinfo:'dair',ubag:'dair',ucafe:'souq',ushop:'souq',uhotel:'hotel',udboard:'dair',udtick:'dair',udgate:'dair',
+  kimm1:'dair',kimm2:'dair',ktaxi:'dair',krail:'dair',kpier:'street',kcafe:'souq',khotel:'hotel',kdtax:'dair',kdcheck:'dair',kdgate:'dair'};
 
  /* ---------- 場面の現地時刻(タスク032 / 020-3) ----------
     旅の中の場面は、いまの本当の時計でなく「旅の中の現地時刻」で昼夜を決める。
@@ -501,7 +507,8 @@ var TRIP=(function(){
   limmig:14,lbag:14,lmetro:15,lcafe:15,lshop:16,lhotel:19,lcheck:9,ldepexit:10,lgate:10,   /* リスボン(099。物語の時刻で、実在の便の時刻ではない) */
   zarr:14,zlock:14,ztram:15,zinfo:15,zcafe:16,zshop:17,zhotel:19,zboard:9,zticket:9,ztrain:10,
   simmig1:7,simmig2:7,squar:8,strain:8,scafe:10,sshop:14,shotel:16,scheck:10,sexit:10,sgate:11,
-  nyimmig:15,nybag:15,nycust:16,nytaxi:16,nycafe:13,nyshop:15,nyhotel:18,nyboard:9,nyticket:9,nygate:10};   /* ニューヨーク(100。物語の時刻で、実在の便の時刻ではない。到着は午後・ホテルは夕方(背景は夕景)・出発は翌朝) */   /* シドニー(102。物語の時刻で、実在の便の時刻ではない) */   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
+  nyimmig:15,nybag:15,nycust:16,nytaxi:16,nycafe:13,nyshop:15,nyhotel:18,nyboard:9,nyticket:9,nygate:10,
+  kimm1:14,kimm2:14,ktaxi:15,krail:15,kpier:10,kcafe:12,khotel:17,kdtax:20,kdcheck:20,kdgate:21};   /* バンコク(104。物語の時刻で、実在の便の時刻ではない。到着は午後・街は昼・ホテルは夕方・出発は夜(背景が夜の出発ホール)) */   /* ニューヨーク(100。物語の時刻で、実在の便の時刻ではない。到着は午後・ホテルは夕方(背景は夕景)・出発は翌朝) */   /* シドニー(102。物語の時刻で、実在の便の時刻ではない) */   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
  //                  /* ロヴァニエミの出発(072。台本: Good afternoon) */      /* ロヴァニエミ到着(065。物語の時刻で、実在の便の時刻ではない。夜の便・深夜の到着=021 の R1〜R4) */ /* ドーハ出発(台本: Good afternoon) */
  /* 券ごとの上書き: スターのナイロビ着は 01:25(夜)。台本のあいさつは朝のまま(夜版の台本は未作成) */
  var HOUR_TK={star:{immig:1,bag:2,sim:2,taxi:3}};
@@ -1012,11 +1019,12 @@ var AP={
  sydney:{n:'シドニー',en:'Sydney',lon:151.18,lat:-33.94,url:'../tour/sydney/'},
  london:{n:'ロンドン',en:'London',lon:-0.13,lat:51.53,url:'../tour/london/'},   /* タスク098: フランクフルトの次・リスボン(099)の前(到着はユーロスター・出発は飛行機)。フランクフルト⇄ロンドン・ロンドン⇄リスボンの道あり(NEI) */
  lisbon:{n:'リスボン',en:'Lisbon',lon:-9.13,lat:38.77,url:'../tour/lisbon/'},   /* タスク099: ロンドン(098)の次。リスボン⇄ニューヨークの道あり(NEI) */
- newyork:{n:'ニューヨーク',en:'New York',lon:-73.78,lat:40.64,url:'../tour/newyork/'}   /* タスク100: リスボン(099)の次・ホノルル(101)の前。ニューヨーク⇄リスボン・ニューヨーク⇄ホノルルの道あり(NEI) */
+ newyork:{n:'ニューヨーク',en:'New York',lon:-73.78,lat:40.64,url:'../tour/newyork/'},   /* タスク100: リスボン(099)の次・ホノルル(101)の前。ニューヨーク⇄リスボン・ニューヨーク⇄ホノルルの道あり(NEI) */
+ bangkok:{n:'バンコク',en:'Bangkok',lon:100.75,lat:13.69,url:'../tour/bangkok/'}   /* タスク104: 1周目ルートの最終の寄港地(出発先は羽田の帰国便)。シンガポール(103)がmainに入るまで道(NEI)は空。103が入ったらシンガポール⇄バンコクを足す */
 };
 /* 第1版: 羽田-グアム、グアム-ドバイ(臨時の線。20か所が揃ったら見本の地図に直す) */
 /* 世界一周編: 羽田-ナイロビ-ドーハ(oneworld の順)。mx/my は地図の上だけの位置(ドバイとドーハの札が重ならないように少しずらす。距離は lon/lat で計算) */
-var NEI={haneda:['guam','nairobi'],guam:['haneda','dubai'],dubai:['guam','doha'],nairobi:['haneda','doha'],doha:['nairobi','dubai','rovaniemi'],rovaniemi:['doha','athens'],athens:['rovaniemi','rome'],rome:['athens','zurich'],zurich:['rome','frankfurt'],frankfurt:['zurich','london'],honolulu:['newyork','sydney'],sydney:['honolulu'],lisbon:['london','newyork'],newyork:['lisbon','honolulu'],london:['frankfurt','lisbon']};
+var NEI={haneda:['guam','nairobi'],guam:['haneda','dubai'],dubai:['guam','doha'],nairobi:['haneda','doha'],doha:['nairobi','dubai','rovaniemi'],rovaniemi:['doha','athens'],athens:['rovaniemi','rome'],rome:['athens','zurich'],zurich:['rome','frankfurt'],frankfurt:['zurich','london'],honolulu:['newyork','sydney'],sydney:['honolulu'],lisbon:['london','newyork'],newyork:['lisbon','honolulu'],london:['frankfurt','lisbon'],bangkok:[]};
 var has=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
 var TOTAL=20;   /* 旧: クリア n / 20。いまは数えに使わない(タスク030) */
 Object.keys(TRIP.AIRP).forEach(function(code){var a=TRIP.AIRP[code];if(!has(AP,a.id)){AP[a.id]={n:a.n,en:a.en,lon:a.lon,lat:a.lat,url:null,soon:1};NEI[a.id]=[]}});

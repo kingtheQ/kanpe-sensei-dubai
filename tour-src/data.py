@@ -541,6 +541,10 @@ zur_data.add(D)
 import lon_data
 lon_data.add(D)
 
+# ---- バンコク(タスク104 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。到着も出発も飛行機(スワンナプーム空港。出発先は羽田=帰国便) ----
+import bkk_data
+bkk_data.add(D)
+
 # ---- 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで先生と予行練習。チェックモードからだけ入る ----
 import eikaiwa_data
 eikaiwa_data.add(D)
