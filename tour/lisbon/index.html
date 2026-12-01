@@ -1417,8 +1417,9 @@ var TRIP=(function(){
   FCO:{id:'rome',n:'ローマ',en:'Rome',lon:12.25,lat:41.80},
   ZRH:{id:'zurich',n:'チューリッヒ',en:'Zurich',lon:8.54,lat:47.38},
   FRA:{id:'frankfurt',n:'フランクフルト',en:'Frankfurt',lon:8.66,lat:50.11},
+  SYD:{id:'sydney',n:'シドニー',en:'Sydney',lon:151.18,lat:-33.94},
   LIS:{id:'lisbon',n:'リスボン',en:'Lisbon',lon:-9.13,lat:38.77}};   /* 099: リスボン(1周目ルートのロンドンの次。飛行機の旅) */   /* 096: チューリッヒ(中央駅。ローマからミラノ乗り換えの鉄道で着き、フランクフルトへ直通ICE) */   /* 097: フランクフルト(1周目ルートのチューリッヒの次。鉄道の旅。座標は中央駅付近の公開座標) */   /* 090: アテネ(1周目ルートのロヴァニエミの次。窓口の地図 window_data.ROUTE_STOPS と同じ) */
- var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,LIS:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
+ var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,HNL:1,SYD:1,LIS:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
  function codeOf(apId){for(var k in AIRP)if(AIRP[k].id===apId)return k;return null}
  /* ---------- 券ごとの区間(会社は docs/world-tour-design.md の便の表。別切符は会社を書かない)。[出発,到着,会社,表の日,別切符] ---------- */
  var LEGS={
@@ -1502,15 +1503,21 @@ var TRIP=(function(){
   fra_arr:[['fra_arr1'],['fra_bakery1'],['fra_tram1'],['fra_info1']],   /* 097: フランクフルト到着(鉄道着。入国審査なし。最初の駅の場面→ベーカリー・市内切符・案内所) */
   fra_city:[['fra_cafe1'],['fra_shop1'],['fra_hotel1']],   /* 097: フランクフルトの街(カフェ・おみやげ屋・ホテル) */
   fra_dep:[['fra_dep_board1'],['fra_dep_ticket1'],['fra_dep_train1']],   /* 097: フランクフルトの出発(鉄道。発車標→窓口→ホームと車内。順に開く) */
+  hnl_arr:[['hnl_form1'],['hnl_bag1'],['hnl_lei1'],['hnl_trolley1']],   /* 101: ホノルル到着(ニューヨークからの国内線。入国審査なし。農産物申告書→荷物→レイ→ワイキキへ) */
+  hnl_city:[['hnl_cafe1'],['hnl_shop1'],['hnl_hotel1']],   /* 101: ホノルルの街(シェイブアイス・おみやげ屋・ホテル) */
+  hnl_dep:[['hnl_dep_board1'],['hnl_dep_ticket1'],['hnl_dep_gate1']],   /* 101: ホノルルの出発(シドニー行き国際線。出国審査なし。案内→チェックイン→保安検査。順に開く) */
+  syd_arr:[['syd_immig1'],['syd_immig2'],['syd_quarantine1'],['syd_train1']],   /* 102: シドニー到着(入国の機械→ゲートと窓口→検疫→空港の駅。順に開く) */
+  syd_city:[['syd_cafe1'],['syd_shop1'],['syd_hotel1']],
+  syd_dep:[['syd_dep_checkin1'],['syd_dep_exit1'],['syd_dep_gate1']],   /* 102: シドニーの出発(チェックイン→保安と出国→搭乗口) */
   rom_arr:[['rom_bag1'],['rom_info1'],['rom_taxi1'],['rom_train1']],   /* 094: ローマ到着(入国審査なし=シェンゲン圏内。荷物・客引き・タクシー・空港電車) */
   rom_city:[['rom_cafe1'],['rom_shop1'],['rom_hotel1']],   /* 094: ローマの街(ジェラテリア・おみやげ屋・ホテル) */
-  lis_arr:[['lis_immig1','lis_immig2'],['lis_bag1'],['lis_metro1']],   /* 099: リスボン到着(入国審査EESは2場面を順に。どちらか1本で場所は終わり→荷物→地下鉄) */
-  lis_city:[['lis_cafe1'],['lis_shop1'],['lis_hotel1']],   /* 099: リスボンの街(カフェ・おみやげ屋・ホテル) */
-  lis_dep:[['lis_dep_checkin1'],['lis_dep_exit1'],['lis_dep_gate1']],   /* 099: リスボンの出発(チェックイン→出国審査→搭乗口。順に開く) */
   rom_dep:[['rom_dep_ticket1'],['rom_dep_platform1'],['rom_dep_train1']],   /* 094: ローマの出発(鉄道。切符の窓口→発車標とホーム→車内。順に開く。ミラノで1回乗り換え) */
   zur_arr:[['zur_arr1'],['zur_locker1'],['zur_tram1'],['zur_info1']],   /* 096: チューリッヒ到着(鉄道・審査なし。ローマ出発 rom_dep_* の次) */
   zur_city:[['zur_cafe1'],['zur_shop1'],['zur_hotel1']],   /* 096: チューリッヒの街(カフェ・おみやげ屋・ホテル) */
   zur_dep:[['zur_dep_board1'],['zur_dep_ticket1'],['zur_dep_train1']],   /* 096: チューリッヒの出発(発車標→窓口→ホームと車内。フランクフルト行き直通。順に開く) */
+  lis_arr:[['lis_immig1','lis_immig2'],['lis_bag1'],['lis_metro1']],   /* 099: リスボン到着(入国審査EESは2場面を順に。どちらか1本で場所は終わり→荷物→地下鉄) */
+  lis_city:[['lis_cafe1'],['lis_shop1'],['lis_hotel1']],   /* 099: リスボンの街(カフェ・おみやげ屋・ホテル) */
+  lis_dep:[['lis_dep_checkin1'],['lis_dep_exit1'],['lis_dep_gate1']],   /* 099: リスボンの出発(チェックイン→出国審査→搭乗口。順に開く) */
   doh_dep:[['doh_dep_checkin','doh_dep_passport'],['doh_dep_bear'],['doh_dep_train'],['doh_dep_orchard','doh_dep_lounge'],['doh_dep_gate','doh_dep_plane']]};
  /* 場所の名前(各ページの place id) → まとまり。鍵(ロック)と、タブの開きに使う */
  var PLACEGRP={hreturn:'hnd_ret',hcheckin:'hnd_dep',hsec:'hnd_dep',hexit:'hnd_dep',hgate:'hnd_dep',hboard:'hnd_dep',hplane:'hnd_dep',immig:'nbo_arr',bag:'nbo_arr',sim:'nbo_arr',taxi:'nbo_arr',market:'nbo_market',safari:'nbo_safari',java:'nbo_air',art:'nbo_air',lounge:'nbo_air',duty:'nbo_air',
@@ -1520,11 +1527,13 @@ var TRIP=(function(){
   rimmig:'rvn_arr',rbag:'rvn_arr',rlobby:'rvn_arr',rwifi:'rvn_arr',rbus:'rvn_arr',
   rvil:'rvn_stay',rpost:'rvn_stay',rsanta:'rvn_stay',rrein:'rvn_stay',rhotel:'rvn_night',rchk:'rvn_dep',rsec:'rvn_dep',rshop:'rvn_dep',rahk:'rvn_dep',rgate:'rvn_dep',
   aimmig:'ath_arr',ataxi:'ath_arr',ametro:'ath_arr',acafe:'ath_city',ashop:'ath_city',ahotel:'ath_city',acheck:'ath_dep',adepimm:'ath_dep',agate:'ath_dep',
+  hnform:'hnl_arr',hnbag:'hnl_arr',hnlei:'hnl_arr',hntrolley:'hnl_arr',hncafe:'hnl_city',hnshop:'hnl_city',hnhotel:'hnl_city',hnboard:'hnl_dep',hnticket:'hnl_dep',hngate:'hnl_dep',
   farr:'fra_arr',fbakery:'fra_arr',ftram:'fra_arr',finfo:'fra_arr',fcafe:'fra_city',fshop:'fra_city',fhotel:'fra_city',fboard:'fra_dep',fticket:'fra_dep',ftrain:'fra_dep',
+  simmig1:'syd_arr',simmig2:'syd_arr',squar:'syd_arr',strain:'syd_arr',scafe:'syd_city',sshop:'syd_city',shotel:'syd_city',scheck:'syd_dep',sexit:'syd_dep',sgate:'syd_dep',
   mbag:'rom_arr',minfo:'rom_arr',mtaxi:'rom_arr',mtrain:'rom_arr',mcafe:'rom_city',mshop:'rom_city',mhotel:'rom_city',mdtick:'rom_dep',mdplat:'rom_dep',mdtrain:'rom_dep',
-  zarr:'zur_arr',zlock:'zur_arr',ztram:'zur_arr',zinfo:'zur_arr',zcafe:'zur_city',zshop:'zur_city',zhotel:'zur_city',zboard:'zur_dep',zticket:'zur_dep',ztrain:'zur_dep',
-  limmig:'lis_arr',lbag:'lis_arr',lmetro:'lis_arr',lcafe:'lis_city',lshop:'lis_city',lhotel:'lis_city',lcheck:'lis_dep',ldepexit:'lis_dep',lgate:'lis_dep'};
- var MODEGRP={hret:{tour:'hnd_ret'},hdep:{tour:'hnd_dep'},arr:{tour:'nbo_arr',doha:'doh_arr',rovaniemi:'rvn_arr',athens:'ath_arr',rome:'rom_arr',zurich:'zur_arr',frankfurt:'fra_arr',lisbon:'lis_arr'},stay:{tour:['nbo_market','nbo_safari'],rovaniemi:['rvn_stay','rvn_night']},air:{tour:'nbo_air'},dep:{tour:'nbo_dep',doha:'doh_dep',rovaniemi:'rvn_dep',athens:'ath_dep',rome:'rom_dep',zurich:'zur_dep',frankfurt:'fra_dep'},city:{doha:'doh_city',athens:'ath_city',rome:'rom_city',zurich:'zur_city',frankfurt:'fra_city'},sage:{tour:'hnd'}};
+  limmig:'lis_arr',lbag:'lis_arr',lmetro:'lis_arr',lcafe:'lis_city',lshop:'lis_city',lhotel:'lis_city',lcheck:'lis_dep',ldepexit:'lis_dep',lgate:'lis_dep',
+  zarr:'zur_arr',zlock:'zur_arr',ztram:'zur_arr',zinfo:'zur_arr',zcafe:'zur_city',zshop:'zur_city',zhotel:'zur_city',zboard:'zur_dep',zticket:'zur_dep',ztrain:'zur_dep'};
+ var MODEGRP={hret:{tour:'hnd_ret'},hdep:{tour:'hnd_dep'},arr:{tour:'nbo_arr',doha:'doh_arr',rovaniemi:'rvn_arr',athens:'ath_arr',rome:'rom_arr',zurich:'zur_arr',frankfurt:'fra_arr',honolulu:'hnl_arr',sydney:'syd_arr',lisbon:'lis_arr'},stay:{tour:['nbo_market','nbo_safari'],rovaniemi:['rvn_stay','rvn_night']},air:{tour:'nbo_air'},dep:{tour:'nbo_dep',doha:'doh_dep',rovaniemi:'rvn_dep',athens:'ath_dep',rome:'rom_dep',zurich:'zur_dep',frankfurt:'fra_dep',honolulu:'hnl_dep',sydney:'syd_dep',lisbon:'lis_dep'},city:{doha:'doh_city',athens:'ath_city',rome:'rom_city',zurich:'zur_city',frankfurt:'fra_city',honolulu:'hnl_city',sydney:'syd_city'},sage:{tour:'hnd'}};
  /* お金の1行(場面の台詞に出る値段。円に直すレートは架空で固定)。タクシーとメトロは台詞に値段がないので、架空の値段 */
  var MONEY={nbo_sim1:['sim',1000,'KES'],nbo_taxi1:['taxi',3000,'KES'],nbo_java1:['coffee',800,'KES'],nbo_market:['gift',1500,'KES'],nbo_duty1:['duty',24,'USD'],
   doh_sim1:['sim',30,'QAR'],doh_taxi:['taxi',55,'QAR'],doh_metro:['metro',6,'QAR'],doh_city_t1:['tea',2,'QAR'],doh_city_s1:['gift',10,'QAR'],
@@ -1543,10 +1552,11 @@ var TRIP=(function(){
   rimmig:'dair',rbag:'dair',rlobby:'dair',rwifi:'dair',rbus:'night',
   rvil:'street',rpost:'hotel',rsanta:'hotel',rrein:'street',rhotel:'night',rchk:'dair',rsec:'dair',rshop:'dair',rahk:'dair',rgate:'dair',
   aimmig:'dair',ataxi:'street',ametro:'dair',acafe:'souq',ashop:'souq',ahotel:'hotel',acheck:'dair',adepimm:'dair',agate:'dair',
+  hnform:'dair',hnbag:'dair',hnlei:'dair',hntrolley:'street',hncafe:'street',hnshop:'souq',hnhotel:'hotel',hnboard:'dair',hnticket:'dair',hngate:'dair',
   farr:'dair',fbakery:'dair',ftram:'street',finfo:'dair',fcafe:'souq',fshop:'souq',fhotel:'hotel',fboard:'dair',fticket:'dair',ftrain:'dair',
   mbag:'dair',minfo:'dair',mtaxi:'street',mtrain:'dair',mcafe:'souq',mshop:'souq',mhotel:'hotel',mdtick:'dair',mdplat:'dair',mdtrain:'dair',
-  zarr:'dair',zlock:'dair',ztram:'street',zinfo:'dair',zcafe:'street',zshop:'souq',zhotel:'hotel',zboard:'dair',zticket:'dair',ztrain:'dair',
-  limmig:'dair',lbag:'dair',lmetro:'dair',lcafe:'street',lshop:'street',lhotel:'hotel',lcheck:'dair',ldepexit:'dair',lgate:'dair'};
+  limmig:'dair',lbag:'dair',lmetro:'dair',lcafe:'street',lshop:'street',lhotel:'hotel',lcheck:'dair',ldepexit:'dair',lgate:'dair',
+  zarr:'dair',zlock:'dair',ztram:'street',zinfo:'dair',zcafe:'street',zshop:'souq',zhotel:'hotel',zboard:'dair',zticket:'dair',ztrain:'dair'};
 
  /* ---------- 場面の現地時刻(タスク032 / 020-3) ----------
     旅の中の場面は、いまの本当の時計でなく「旅の中の現地時刻」で昼夜を決める。
@@ -1566,10 +1576,12 @@ var TRIP=(function(){
   rvil:13,rpost:14,rsanta:15,rrein:16,rhotel:21,                /* ロヴァニエミの滞在(072): 村=昼すぎ・郵便局・サンタ・トナカイは午後(台本: Good afternoon)・ホテルは夜(台本: Good evening)。物語の時刻 */
   rchk:12,rsec:13,rshop:13,rahk:14,rgate:15,
   aimmig:14,ataxi:15,ametro:15,acafe:13,ashop:16,ahotel:19,acheck:9,adepimm:10,agate:10,
+  hnform:14,hnbag:14,hnlei:15,hntrolley:15,hncafe:14,hnshop:16,hnhotel:16,hnboard:9,hnticket:9,hngate:10,   /* ホノルル(101。物語の時刻で、実在の便の時刻ではない) */
   farr:15,fbakery:15,ftram:15,finfo:16,fcafe:14,fshop:16,fhotel:19,fboard:8,fticket:8,ftrain:9,
   mbag:11,minfo:11,mtaxi:12,mtrain:12,mcafe:15,mshop:16,mhotel:19,mdtick:9,mdplat:10,mdtrain:11,
+  limmig:14,lbag:14,lmetro:15,lcafe:15,lshop:16,lhotel:19,lcheck:9,ldepexit:10,lgate:10,   /* リスボン(099。物語の時刻で、実在の便の時刻ではない) */
   zarr:14,zlock:14,ztram:15,zinfo:15,zcafe:16,zshop:17,zhotel:19,zboard:9,zticket:9,ztrain:10,
-  limmig:14,lbag:14,lmetro:15,lcafe:15,lshop:16,lhotel:19,lcheck:9,ldepexit:10,lgate:10};   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
+  simmig1:7,simmig2:7,squar:8,strain:8,scafe:10,sshop:14,shotel:16,scheck:10,sexit:10,sgate:11};   /* シドニー(102。物語の時刻で、実在の便の時刻ではない) */   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
  //                  /* ロヴァニエミの出発(072。台本: Good afternoon) */      /* ロヴァニエミ到着(065。物語の時刻で、実在の便の時刻ではない。夜の便・深夜の到着=021 の R1〜R4) */ /* ドーハ出発(台本: Good afternoon) */
  /* 券ごとの上書き: スターのナイロビ着は 01:25(夜)。台本のあいさつは朝のまま(夜版の台本は未作成) */
  var HOUR_TK={star:{immig:1,bag:2,sim:2,taxi:3}};
@@ -2110,10 +2122,10 @@ function startScene(){
  var b=el('button','btn go','GO！');b.type='button';panel.appendChild(b);setTimeout(function(){if(b.isConnected)b.classList.add('shake')},3000);
  b.addEventListener('click',function(){if(S.d.story)playInter(-1,npcTurn);else npcTurn()})}
 /* ---------- 3つのモード(タスク074): 会話の文字の出し方だけを変える。台本データは3モード共通 ----------
-   PREF.mode 0=カンペ(現行) / 1=耳学＆カンペ(相手の台詞の文字を出さない) / 2=耳学(自分のカンペも出さず、お手本が先に流れる) / 3=耳学(サポートカンペ付き。087: 2回つまずいたら3回目だけカンペを出す)
+   PREF.mode 0=カンペ(現行) / 1=耳学＆カンペ(相手の台詞の文字を出さない) / 2=耳学(自分のカンペも出さず、お手本が先に流れる) / 3=耳学(サポートカンペ付き。087: 2回つまずいたら3回目だけカンペを出す) / 4=耳学(サポートカンペ付き)2(106: 1回つまずいたら2回目からカンペ、3回目も出したまま)
    対象外: 宣言・読み返しの診断ターン(T.diag)、強化合宿(G.camp)。単語パート・場面の導入文は npcTurn/showCue を通らない */
 function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene)return false;var T=G.scene.turns&&G.scene.turns[G.ti];return !(T&&T.diag)}
-function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2))&&!G.camp&&!(T&&T.diag)}   /* 087: 3=耳学(サポートカンペ付き)。2回つまずいたあとの3回目(G.tries===2)だけカンペを出す */
+function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(T&&T.diag)}   /* 087: 3=耳学(サポートカンペ付き)。2回つまずいたあとの3回目(G.tries===2)だけカンペを出す。106: 4=耳学(サポートカンペ付き)2。1回つまずいたあとの2回目・3回目(G.tries>=1)はカンペを出したまま */
 function npcMsg(text,w){if(npcHide()){clearInterval(G.typeTimer);who.textContent=w||'';msgText.textContent='';return}setMsg(text,w)}
 function hideNum(){return !G.camp}   /* 数字のスコア・失敗回数は出さない(タスク074)。強化合宿だけ従来どおり */
 function npcTurn(){
@@ -2417,7 +2429,7 @@ function onFail(){
 /* 失敗ルール(タスク074・全モード共通): 失敗→相手の聞き返し→おてほんが自動で流れて言い直し(ボタンなし)→3回目の失敗でルルが代わりに言って物語が進む。
    自動救済は save.help を減らさない。救済された文も noteWeak で弱点メモに残る。数字のスコア・失敗回数は出さない。強化合宿(G.camp)だけ従来の流れ */
 function failDemo(){var T=G.scene&&G.scene.turns[G.ti];if(G.phase!=='retry'||!T)return;if(G.mute)G.mute();say(cueText(T.cue),.8,1,gd(function(){later(400,function(){if(G.phase!=='retry')return;
-  if(PREF.mode===3&&G.tries===2&&!G.camp&&!T.diag){showCue();return}   /* 087: 耳学(サポートカンペ付き)は、2回つまずいたあとの3回目にカンペを出して聞く(カードを作り直す。おてほんはいま流したので自動では流さない) */
+  if(((PREF.mode===3&&G.tries===2)||(PREF.mode===4&&G.tries>=1))&&!G.camp&&!T.diag){showCue();return}   /* 087: 耳学(サポートカンペ付き)は、2回つまずいたあとの3回目にカンペを出して聞く(カードを作り直す。おてほんはいま流したので自動では流さない) */
   if(G.kick)G.kick()})}))}
 function autoRescue(){
  var T=G.scene.turns[G.ti];G.phase='help';G.tries=0;noteWeak(T);
@@ -2470,9 +2482,9 @@ function campDone(){
  showCue();var st=panel.querySelector('.stat');if(st){st.className='stat ok';st.textContent='強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ'}}
 
 /* ---------- せってい(どのページからでも ひらける) ---------- */
-var PREF={bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) */
+var PREF={bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) 4=耳学(サポートカンペ付き)2(106) */
 try{var p0=JSON.parse(localStorage.getItem(PREFKEY)||'null');if(p0&&typeof p0==='object')Object.keys(PREF).forEach(function(k){if(typeof p0[k]==='number'&&isFinite(p0[k]))PREF[k]=p0[k]})}catch(e){}
-if(PREF.mode!==1&&PREF.mode!==2&&PREF.mode!==3)PREF.mode=0;
+if(PREF.mode!==1&&PREF.mode!==2&&PREF.mode!==3&&PREF.mode!==4)PREF.mode=0;
 function prefSave(){try{localStorage.setItem(PREFKEY,JSON.stringify(PREF))}catch(e){}}
 function prefApply(){Snd.setBgm(PREF.bgm);Snd.setBeat(PREF.beat);document.body.classList.toggle('big',!!PREF.big)}
 var SETICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg>';
@@ -2487,9 +2499,9 @@ function sSlider(t,key){var l=el('label','srow');l.appendChild(document.createTe
 function sSeg(items,key){var d=el('div','sseg'),bs=[];items.forEach(function(it){var b=el('button',null,it[0]);b.type='button';bs.push([b,it[1]]);b.addEventListener('click',function(){PREF[key]=it[1];prefSave();prefApply();sync()});d.appendChild(b)});
  function sync(){bs.forEach(function(x){x[0].setAttribute('aria-pressed',PREF[key]===x[1]?'true':'false')})}sync();return d}
 /* モード名と1行の説明(タイトル画面 world/index.html と同じ文言) */
-var MODES74=[['カンペモード','文字のカンペを見て言う'],['耳学＆カンペモード','相手は音だけ。自分の答えはカンペあり'],['耳学モード','全部、音だけ。耳と口だけで旅する'],['耳学（サポートカンペ付き）','耳学モード。2回つまずいたら、3回目だけ文字']];
+var MODES74=[['カンペモード','文字のカンペを見て言う'],['耳学＆カンペモード','相手は音だけ。自分の答えはカンペあり'],['耳学モード','全部、音だけ。耳と口だけで旅する'],['耳学（サポートカンペ付き）','耳学モード。2回つまずいたら、3回目だけ文字'],['耳学（サポートカンペ付き）2','耳学モード。1回つまずいたら、2回目から文字']];
 /* モードの説明(087・キング確認済みの文言。タイトル画面 world/index.html と同じ) */
-var MODEHELP=[['カンペモード','相手の言葉も、自分の言葉も、文字を見ながら言えます。'],['耳学＆カンペモード','相手の言葉は音だけ。自分の言葉は文字を見て言えます。'],['耳学モード','ぜんぶ音だけ。文字は出ません。ルルが代わりに言うときだけ、文字が出ます。'],['耳学（サポートカンペ付き）','基本は耳学モード。2回つまずいたら、3回目だけ文字が出ます。']];
+var MODEHELP=[['カンペモード','相手の言葉も、自分の言葉も、文字を見ながら言えます。'],['耳学＆カンペモード','相手の言葉は音だけ。自分の言葉は文字を見て言えます。'],['耳学モード','ぜんぶ音だけ。文字は出ません。ルルが代わりに言うときだけ、文字が出ます。'],['耳学（サポートカンペ付き）','基本は耳学モード。2回つまずいたら、3回目だけ文字が出ます。'],['耳学（サポートカンペ付き）2','基本は耳学モード。1回つまずいたら、2回目から文字が出ます。']];
 function openSettings(){
  $m('setCtx').textContent='いま ひらいている ところ：'+viewName()+' ・ もどると つづきから';
  var b=$m('setBody');b.textContent='';
@@ -4665,6 +4677,32 @@ ART.lishotel={bg:'lisbon-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.lisck={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'t-woman-hijab-front',x:1060,by:890,sw:79}}}};
 ART.lisexit={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_exit:{n:'o-front-officer-blue',x:1060,by:890,sw:70}}}};
 ART.lisgate={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_gate:{n:'t-man-dashiki-front',x:1060,by:890,sw:79}}}};
+/* ホノルル(タスク101): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=honolulu-arrival-v1(レイスタンド x1130〜1290・Aloha 看板 x980〜1095・床 y≥660)・街=honolulu-street-v1(歩道 y≥855)・honolulu-hotel-v1(床 y≥776)・出発=honolulu-departure-v1(青い「WAIT TIMES」板 x72〜538・y112〜374・SECURITY x552〜786・Check-In 案内 x826〜1048・カウンター x1040〜1536・床 y≥660)。
+   honboard=青い板は保安検査の待ち時間板で行き先の欄がないので、板の中を「DEPARTURES」の表に描き直した別素材 honolulu-board-rows-strip.png(2コマ・1秒ごと。時刻とゲートは「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_honolulu101.py)を重ねる。 */
+ART.honform={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_agri:{n:'o-front-officer-green-1',x:1100,by:890,sw:70}}}};
+ART.honbag={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_bagst:{n:'o-front-officer-green-2',x:1100,by:890,sw:70}}}};
+ART.honlei={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_lei:{n:'t-woman-hijab-front',x:1210,by:800,sw:79}}}};
+ART.hontrolley={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_bus:{n:'t-man-dashiki-front',x:1000,by:890,sw:79}}}};
+ART.honcafe={bg:'honolulu-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_ice:{n:'t-safari-front',x:1030,by:900,sw:79}}}};
+ART.honshop={bg:'honolulu-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_shop:{n:'t-woman-hijab-front',x:300,by:900,sw:79}}}};
+ART.honhotel={bg:'honolulu-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:884},king:{n:'hall-king-back',x:606,by:884},npcS:{h_front:{n:'o-front-woman-blonde-suit',x:1010,by:925,sw:70}}}};
+ART.honboard={bg:'honolulu-departure-v1.png',mode:'wide',strips:[{img:'honolulu-board-rows-strip.png',x:76,y:116,n:2,fw:458,fh:254,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_board:{n:'o-front-officer-blue',x:1100,by:890,sw:70}}}};
+ART.honticket={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_ticket:{n:'w-front-man-suit-1',x:1300,by:800,sw:70}}}};
+ART.hongate={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_tsa:{n:'o-front-officer-blue',x:670,by:780,sw:70}}}};
+/* シドニー(タスク102): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=sydney-arrival-v1(左=SmartGateのキオスク x140〜890・y250〜600、中央に青い列の仕切り、右=Assistance Desk x950〜1180・BIOSECURITY の机と申告箱 x1130〜1400・y640〜860。床 y≥600)。
+   街=sydney-street-v1(左の遊歩道だけが地面。右は海なので、ふたりは x520/656 に寄せる。カフェ=左下の赤白の日よけ x20〜260)・sydney-hotel-v1(窓・テーブル・右の木の壁。床の足もとは y925)。出発=sydney-departure-v1(左=出発案内板 x192〜528・y336〜516、右=チェックインの列 x620〜1500・y520〜640。床 y≥650)。
+   syddgate=出発案内板の行の中身は背景に描いていないので、別素材 sydney-board-sin-strip.png(2コマ・620×114・(206,396)・1秒ごと。メルボルン/シンガポール/オークランド/ロサンゼルスの4行。シンガポール行きの行が2コマ目で光る。時刻と搭乗口は「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_sydney102.py)を重ねる。
+   探知犬(別素材。まだ無い): 検疫の場面 sydquar は係員との会話だけで成り立つ。犬の絵が届いたら、sydquar の strips に1行足すだけ(例: {img:'sydney-dog-strip.png',x:..,y:..,n:..,fw:..,fh:..,step:..})。strips は絵が読めなくても場面を落とさない(ARTFAIL にならない)。台詞は犬の絵に頼らない。 */
+ART.sydimm1={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_smart:{n:'o-front-officer-green-1',x:1100,by:890,sw:70}}}};
+ART.sydimm2={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_abf:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
+ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'t-man-dashiki-front',x:1100,by:890,sw:79}}}};
+ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'t-backpacker-front',x:230,by:790,sw:79}}}};
+ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'t-woman-hijab-front',x:380,by:790,sw:79}}}};
+ART.sydhotel={bg:'sydney-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{s_front:{n:'w-front-man-suit-1',x:1010,by:925,sw:70}}}};
+ART.sydcheck={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
+ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'o-front-officer-green-1',x:1000,by:890,sw:70},s_pcheck:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.syddgate={bg:'sydney-departure-v1.png',mode:'wide',strips:[{img:'sydney-board-sin-strip.png',x:206,y:396,n:2,fw:310,fh:114,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_board:{n:'o2-front-officer-blue',x:1000,by:890,sw:70}}}};
 function artIdFor(S){var v=String(S&&S.vid||'');var m={lis_immig1:'lisimm1',lis_immig2:'lisimm2',lis_bag1:'lisbag',lis_metro1:'lismetro',lis_cafe1:'liscafe',lis_shop1:'lisshop',lis_hotel1:'lishotel',lis_dep_checkin1:'lisck',lis_dep_exit1:'lisexit',lis_dep_gate1:'lisgate'};return m[v]||null}
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
 function artShow(on){if(ARTSHOW===on)return;ARTSHOW=on;cv.hidden=!!on;cvA.hidden=!on}
@@ -5069,10 +5107,10 @@ var AMB={
  sea:{src:'',vol:.10,note:'海ぞい: 波'}};
 /* 場面の音の名前(場所の snd) → カテゴリ */
 var AMBSND={info:'airport',hall:'airport',tdesk:'airport',map:'airport',nbo:'airport',doh:'airport',cafe:'cafe',costa:'cafe',mall:'cafe',s34:'cafe',
- rvn:'airport',ath:'airport',zur:'airport',ahlan:'lounge',hotel:'hotel',room:'hotel',home:'hotel',sage:'hotel',vault:'hotel',mosque:'hotel',atop:'cabin',souk:'street',city:'street',dohc:'street',
+ rvn:'airport',ath:'airport',zur:'airport',hon:'airport',ahlan:'lounge',hotel:'hotel',room:'hotel',home:'hotel',sage:'hotel',vault:'hotel',mosque:'hotel',atop:'cabin',souk:'street',city:'street',dohc:'street',
  beach:'sea',marina:'sea',fountain:'outdoor',safari:'outdoor'};
 /* 背景の名前 → カテゴリ(場所の音と食いちがうとき、こちらが先) */
-var AMBBG={taxi:'outdoor',dtaxi:'outdoor',rbus:'outdoor',ataxi:'outdoor',acafe:'street',ashop:'street',ahotel:'hotel',ztram:'outdoor',zcafe:'street',zshop:'street',zhotel:'hotel',fcafe:'street',fshop:'street',fhotel:'hotel',lcafe:'street',lshop:'street',lhotel:'hotel',cabinQ:'cabin',cabin:'cabin',chotel:'hotel',cbreak:'hotel'};
+var AMBBG={taxi:'outdoor',dtaxi:'outdoor',rbus:'outdoor',ataxi:'outdoor',acafe:'street',ashop:'street',ahotel:'hotel',ztram:'outdoor',zcafe:'street',zshop:'street',zhotel:'hotel',fcafe:'street',fshop:'street',fhotel:'hotel',lcafe:'street',lshop:'street',lhotel:'hotel',hnstreet:'street',scafe:'street',sshop:'street',shotel:'hotel',hnhotel:'hotel',cabinQ:'cabin',cabin:'cabin',chotel:'hotel',cbreak:'hotel'};
 var ambEl=null,ambCat=null,ambDuck=false;
 function ambOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
 function ambApply(){var c=ambCat&&AMB[ambCat];
