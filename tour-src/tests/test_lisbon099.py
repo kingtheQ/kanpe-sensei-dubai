@@ -16,11 +16,11 @@ ARR = ['lis_immig1', 'lis_immig2', 'lis_bag1', 'lis_metro1']; CITY = ['lis_cafe1
 ALL = ARR + CITY + DEP
 A = os.path.join(ROOT, 'tour/assets/art')
 for n in ['arrival', 'street', 'hotel', 'departure']:
-    p = os.path.join(A, 'lisbon-%s-v1.png' % n); chk('A 背景 %s は 1536x960' % n, os.path.exists(p) and Image.open(p).size == (1536, 960))
+    p = os.path.join(A, 'lisbon-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1')); chk('A 背景 %s は 1536x960' % n, os.path.exists(p) and Image.open(p).size == (1536, 960))
 lis = open(os.path.join(ROOT, 'tour/lisbon/index.html'), encoding='utf-8').read()
 BG = {'lisimm1': 'arrival', 'lisimm2': 'arrival', 'lisbag': 'arrival', 'lismetro': 'arrival', 'liscafe': 'street', 'lisshop': 'street', 'lishotel': 'hotel', 'lisck': 'departure', 'lisexit': 'departure', 'lisgate': 'departure'}
 for k, n in BG.items():
-    m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, lis); chk('A %s の背景は lisbon-%s-v1.png' % (k, n), m and m.group(1) == 'lisbon-%s-v1.png' % n)
+    m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, lis); chk('A %s の背景は lisbon-%s-%s.png' % (k, n, 'v2' if n == 'hotel' else 'v1'), m and m.group(1) == 'lisbon-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1'))
 import data
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('B 場面は10本', sorted(SC) == sorted(ALL), len(SC))
