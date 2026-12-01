@@ -2,7 +2,7 @@
 
 正本は `docs/voice-assignment.md`。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。
 
-- 声が決まった話者: **205人**（全 207人）。割り当て表に行が無い話者は従来の読み上げのままです。
+- 声が決まった話者: **216人**（全 218人）。割り当て表に行が無い話者は従来の読み上げのままです。
 - 「絵の性別（推定）」は、場面データの話者の絵（髪型・声の高さ）から推定した値。表の声の性別と違う人は ⚠ を付けた（表が正本なので声は表のとおり。絵を直すか表を直すかはPM判断）。
 
 ## 国なし（賢者・合宿・ルル・先生）
@@ -266,6 +266,22 @@
 | l_board | 案内係 | en-GB-OliverNeural | 男 | 表の役「地下鉄・駅員」（INFO→STATIONに寄せた） |
 | l_ck | 航空会社のチェックイン係 | en-GB-SoniaNeural | 女 | 表の役「入国審査官／係員」 |
 | l_sec | 保安検査の係官 | en-GB-SoniaNeural | 男 ⚠ | 表の役「入国審査官／係員」（SECURITY→AIRPORTに寄せた） |
+
+## タイ（bkk）
+
+| 話者ID | 場面での役 | 声 | 絵の性別（推定） | 決め方 |
+|---|---|---|---|---|
+| b_immig | 入国審査官 | en-SG-WayneNeural | 男 | 表の役「入国審査官」 |
+| b_guide | 列の案内係 | en-HK-YanNeural | 女 | 表の役「入国審査官／係員」（INFO→AIRPORTに寄せた） |
+| b_tguide | 乗り場の案内係 | en-HK-YanNeural | 女 | 表の役「入国審査官／係員」（INFO→AIRPORTに寄せた） |
+| b_driver | タクシーの運転手 | en-HK-SamNeural | 男 | 表の役「トゥクトゥク／タクシー」 |
+| b_rail | 駅員 | en-HK-SamNeural | 女 ⚠ | 表の役「トゥクトゥク／タクシー」（STATION→TAXIに寄せた） |
+| b_pier | 船着き場の係員 | en-HK-YanNeural | 男 ⚠ | 表の役「入国審査官／係員」 |
+| b_cafe | 屋台の店員 | en-SG-LunaNeural | 女 | 表の役「屋台・店員」 |
+| b_front | フロント係 | en-PH-RosaNeural | 女 | 表の役「ホテル受付」 |
+| b_ck | 航空会社の係員 | en-HK-YanNeural | 女 | 表の役「入国審査官／係員」 |
+| b_tax | 税関職員 | en-SG-WayneNeural | 男 | 表の役「入国審査官」 |
+| b_sat | 無人電車の係員 | en-HK-YanNeural | 男 ⚠ | 表の役「入国審査官／係員」 |
 
 ## ポルトガル（lis）
 

@@ -27,7 +27,7 @@ COUNTRY = [('ケニア', 'nbo'), ('カタール', 'doh'), ('フィンランド',
            ('アメリカ（ニューヨーク）', 'nyc'), ('アメリカ（ホノルル）', 'hnl'), ('オーストラリア', 'syd'),
            ('シンガポール', 'sin'), ('タイ', 'bkk'), ('日本', 'hnd')]
 # 場面ID → 国。窓口（世界一周の航空券売り場）は羽田の中なので日本。賢者の広間・合宿は国なし。
-SCENE_COUNTRY = [(r'^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|hnd)_', None), (r'^(ticket|win)_', 'hnd')]
+SCENE_COUNTRY = [(r'^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|bkk|hnd)_', None), (r'^(ticket|win)_', 'hnd')]
 
 
 def parse_table(path=DOC):
@@ -132,7 +132,7 @@ def guess_gender(spid, info):
 
 
 def scene_country(vid):
-    m = re.match(r'^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|hnd)_', vid)
+    m = re.match(r'^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|bkk|hnd)_', vid)
     if m: return m.group(1)
     if re.match(r'^(ticket|win)_', vid): return 'hnd'
     return None
