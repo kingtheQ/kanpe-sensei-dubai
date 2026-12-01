@@ -347,6 +347,24 @@ LNDEP = [
  place('udtick', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン', '世界一周の航空券・荷物はリスボンまで'], ['lon_dep_ticket1'], seq=1),
  place('udgate', '保安検査と搭乗口', 'hall', 28, 78, '🛫', ['保安検査と搭乗口', '液体の決まり・パソコン'], ['lon_dep_gate1'], seq=1)]
 LON_IDS = [i for p in LNARR + LNCITY + LNDEP for i in p['v']]
+# バンコク(タスク104 到着4・街3・出発3)。1周目ルート最終の寄港地。到着も出発も飛行機(スワンナプーム空港 BKK。シンガポールから着き、羽田へ帰る。グアムは1周目から外れた)。出発は順に開く(seq)。
+# 出発の順は 税関のスタンプ → チェックイン → 別棟の無人電車と搭乗口(税金の払い戻しは荷物を預ける前にスタンプが要るため、税関を先に置く)。
+# 背景はどれも実画(art.js の bkkXXX。到着=bangkok-arrival / 街=bangkok-street・bangkok-hotel-v2 / 出発=bangkok-departure。出発案内の行と無人電車は別素材)。
+# 運賃・タクシー代・手数料・SIMの値段・払い戻しの率・時刻・便名・航空会社名は台詞にも説明にも出さない。
+BKARR = [
+ place('kimm1', '入国審査場', 'info', 24, 16, '🛂', ['入国審査場(Passport Control)', '電子の入国カード(TDAC)を入力せずに着いた・ここで入力できますか'], ['bkk_immig1']),
+ place('kimm2', '入国審査の列', 'hall', 72, 36, '🚶', ['入国審査までの長い通路と列', 'あとどれくらいですか'], ['bkk_immig2']),
+ place('ktaxi', 'タクシー乗り場', 'info', 28, 58, '🚕', ['公式タクシー乗り場(1階)', '番号札・メーターでお願いします'], ['bkk_taxi1']),
+ place('krail', '空港の電車', 'hall', 72, 80, '🚆', ['エアポート・レイル・リンク', 'この電車で市内まで行けますか'], ['bkk_rail1'])]
+BKCITY = [
+ place('kpier', '船着き場', 'hall', 24, 18, '⛴️', ['通りの先の船着き場', 'ワット・アルンの向こう岸へ・この船で行けますか'], ['bkk_street1']),
+ place('kcafe', '屋台', 'cafe', 72, 46, '🍜', ['パッタイの屋台', '辛くないものはどれですか'], ['bkk_cafe1']),
+ place('khotel', 'ホテル', 'hotel', 28, 76, '🏨', ['Avani+ Riverside Bangkok Hotel', 'チェックインと朝食'], ['bkk_hotel1'])]
+BKDEP = [
+ place('kdtax', '税関の検査所', 'info', 24, 16, '🧾', ['税金の払い戻し・税関', '荷物を預ける前にスタンプをもらえますか'], ['bkk_dep_tax1'], seq=1),
+ place('kdcheck', 'チェックイン', 'info', 72, 46, '🎫', ['本館のチェックイン', '世界一周の航空券・荷物は羽田まで'], ['bkk_dep_checkin1'], seq=1),
+ place('kdgate', '無人電車と搭乗口', 'hall', 28, 78, '🚆', ['別棟SAT-1への無人電車と搭乗口', '出発案内で羽田行きを確かめる'], ['bkk_dep_gate1'], seq=1)]
+BKK_IDS = [i for p in BKARR + BKCITY + BKDEP for i in p['v']]
 
 
 SPJS = r"""
@@ -1151,6 +1169,55 @@ worldAt('london');
 """
 
 
+# ---------- バンコク(タスク104)の話者・背景・ページの枠 ----------
+# 話者: にこやかでゆったり(PM指示)。ただしタクシーの運転手(b_driver)だけは、にこやかなまま値段の話になると強引になる。ピッチはほかの空港の係員とずらす。絵は art.js の bkkXXX(既存の人物素材の流用)
+SPBK = r"""
+SP.b_immig={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#1f2f55',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_guide={pitch:1.1,m:[[trav({hair:'long'}),P(4,{o:'#2f6a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_tguide={pitch:1.14,m:[[trav({hair:'long'}),P(5,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_driver={pitch:.8,m:[[trav({}),P(2,{o:'#e8c24a',p:'#14141a',h:'#241a14'})]]};
+SP.b_rail={pitch:1.08,m:[[trav({hair:'long'}),P(4,{o:'#1f5a8a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.b_pier={pitch:.9,m:[[trav({hair:'cap'}),P(5,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_cafe={pitch:1.2,m:[[trav({hair:'long'}),P(1,{o:'#f4f0e6',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_front={pitch:1.16,m:[[trav({hair:'long'}),P(5,{o:'#2b2b3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_ck={pitch:1.12,m:[[trav({hair:'long'}),P(3,{o:'#5a2a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_tax={pitch:.88,m:[[trav({}),P(4,{o:'#3a4a2a',p:'#2b2b33',h:'#14141a'})]]};
+SP.b_sat={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+"""
+# 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
+BGBK = r"""
+function kFlat(top,floor,txt){R(top,0,0,VW,98);R(floor,0,98,VW,52);T(txt,160,56,9,'#2d2a6e')}
+BGS.kimm1=function(){kFlat('#b8c0d8','#bbb8b0','PASSPORT CONTROL')};
+BGS.kimm2=function(){kFlat('#b8c0d8','#bbb8b0','PASSPORT CONTROL')};
+BGS.ktaxi=function(){kFlat('#b8c0d8','#bbb8b0','TAXI')};
+BGS.krail=function(){kFlat('#b8c0d8','#bbb8b0','AIRPORT RAIL LINK')};
+BGS.kpier=function(){kFlat('#bfe0f4','#9a948a','PIER')};
+BGS.kcafe=function(){kFlat('#bfe0f4','#9a948a','PAD THAI')};
+BGS.khotel=function(){kFlat('#f0e8d6','#a87b50','HOTEL')};
+BGS.kdtax=function(){kFlat('#1a2a4a','#a8a8b0','CUSTOMS')};
+BGS.kdcheck=function(){kFlat('#1a2a4a','#a8a8b0','CHECK-IN')};
+BGS.kdgate=function(){kFlat('#1a2a4a','#a8a8b0','SAT-1')};
+"""
+MAIN_BKK = r"""
+/* ===== 世界一周編: バンコク(到着4場面・街3場面・出発3場面=タスク104。到着も出発も飛行機。1周目ルートの最終の寄港地で、出発先は羽田) ===== */
+var TOURDLG=%(dlg)s;
+for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
+%(sp)s
+%(bg)s
+%(world)s
+%(voice)s
+%(ev)s
+var PLACES_KARR=%(arr)s,PLACES_KCITY=%(city)s,PLACES_KDEP=%(dep)s;
+PLACES_AIR=PLACES_KARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
+PLACES_KARR.concat(PLACES_KCITY,PLACES_KDEP).forEach(function(p){PBY[p.id]=p});
+var TOUR_IDS=%(ids)s;
+MODES={arr:{p:PLACES_KARR,b:'🛬 到着',h:'バンコクに到着<small>スワンナプーム空港</small>',snd:'bkk'},
+ city:{p:PLACES_KCITY,b:'🛺 街',h:'バンコクの街<small>船着き場・屋台・ホテル</small>',snd:'bkk'},
+ dep:{p:PLACES_KDEP,b:'🛫 出発',h:'バンコクから出発<small>スワンナプーム空港から羽田へ</small>',snd:'bkk'}};
+worldAt('bangkok');
+"""
+
+
 # ---------- ニューヨーク(タスク100)の話者・背景・ページの枠 ----------
 # 話者: 審査官・税関職員は短く事務的で早口(ピッチをやや低め)。街の店員は早口だがフレンドリー(ピッチ高め)。絵は art.js の nyc〜(既存の人物素材を流用)。
 SPN = r"""
@@ -1901,8 +1968,8 @@ print('missing IPA (sydney):', missing)
 # ---------- シンガポール(tour/singapore/index.html。タスク103 到着・街・出発) ----------
 dg = sub('sin_')
 main = MAIN_SIN % dict(dlg=J(dg), sp=SPG, bg=BGS_SIN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SGARR), city=J(SGCITY), dep=J(SGDEP), ids=J(SIN_IDS))
-# チェックモードのリンク: 前はシドニー(102)。次のバンコクはまだ無い
-main += _rd('check.js').replace('__OTHER_HREF__', '../sydney/?check=1').replace('__OTHER_LABEL__', 'シドニー')
+# チェックモードのリンク: 前はシドニー(102)、次はバンコク(104)
+main += _rd('check.js').replace('__OTHER_HREF__', '../sydney/?check=1').replace('__OTHER_LABEL__', 'シドニー').replace('/*CHKX*/', "var a3=el('a','b','バンコクへ(点検モードのまま)');a3.href='../bangkok/?check=1';r2.appendChild(a3);")
 _GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
         'sin_hotel1': 'sinhotel', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
@@ -2046,6 +2113,43 @@ os.makedirs(os.path.join(ROOT, 'tour', 'london'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'london', 'index.html'), 'w', encoding='utf-8').write(o)
 print('london built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))
 print('missing IPA (london):', missing)
+
+# ---------- バンコク(tour/bangkok/index.html。タスク104 到着4・街3・出発3) ----------
+dn = sub('bkk_')
+main = MAIN_BKK % dict(dlg=J(dn), sp=SPBK, bg=BGBK, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(BKARR), city=J(BKCITY), dep=J(BKDEP), ids=J(BKK_IDS))
+main += _rd('check.js').replace('__OTHER_HREF__', '../singapore/?check=1').replace('__OTHER_LABEL__', 'シンガポール')   # タスク103が入ったので、前の寄港地(シンガポール)への点検リンクにした
+_BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi', 'bkk_rail1': 'bkkrail', 'bkk_street1': 'bkkpier', 'bkk_cafe1': 'bkkcafe',
+        'bkk_hotel1': 'bkkhotel', 'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(bangkok-arrival)・街(bangkok-street / bangkok-hotel-v2)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)。読めないときは BGBK(コード描画)にもどる
+o = ev_patches(common(src, 'Asia/Bangkok'))
+for _a, _b in SHARED: o = rep(o, _a, _b)
+o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
+o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 バンコク</title>')
+o = rep(o, SNOTE_OLD, SNOTE_NEW)
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
+o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
+o = rep(o, "worldMark('dubai')", "worldMark('bangkok')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_KARR)
+o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
+# 番ごとに話す人を替える部品(T.cx。タクシーの案内係→運転手で使う)
+o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
+# 最後の場面(無人電車と搭乗口)が終わったら世界マップへ(1周目の最終の寄港地。次は羽田への帰国便で、エンディング・アルバムは別タスク)。チェックモードは同じページにもどる
+o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='bkk_dep_gate1'){worldMark('bangkok');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*BKK_END*/}")
+# 音: 基本は静か。ゆっくりした五音音階のつま弾き(ほら貝・ゴングを思わせる低い持続音)。シャカシャカした高い音は使わない
+o = rep(o, KBASE, KBASE +
+        "K.bkk={bpm:function(){return 66},amb:function(){loopNoise(260,.5,.010,.07,.006,'lowpass')},"
+        "st:function(s,t,e){var KL=[62,64,67,69,67,64,62,60];if(s%4===0)pluck(hz(KL[(s>>2)%8]),t,e*3.4,ngt?.07:.1);"
+        "if(s%16===8)pluck(hz(KL[0]-12),t,e*5,.08);if(s%32===0)tone(hz(38),t,e*30,'sine',.06,.6)}};")
+o = rep(o, REC, record('バンコクの'))
+o = trip_patches(o, 'bangkok')
+o = rep(o, "showMap();/*BKK_END*/}", "showMap()})}")
+o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2d2a6e';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'bangkok');\nvar phoQ")
+o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+os.makedirs(os.path.join(ROOT, 'tour', 'bangkok'), exist_ok=True)
+open(os.path.join(ROOT, 'tour', 'bangkok', 'index.html'), 'w', encoding='utf-8').write(o)
+print('bangkok built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))
+print('missing IPA (bangkok):', missing)
 
 # ---------- 終わりの場面(tour/ending/index.html): 旅の一か月後のリビングで、アルバムの白いページを埋める ----------
 import window_data
