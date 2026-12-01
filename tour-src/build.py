@@ -279,6 +279,24 @@ SDEP = [
  place('sgate', '搭乗口', 'hall', 28, 78, '🛫', ['出発案内板と搭乗口', 'シンガポール行きの行を探す'], ['syd_dep_gate1'], seq=1)]
 SYD_IDS = [i for p in SARR + SCITY + SDEP for i in p['v']]
 
+# リスボン(タスク099 到着4場面＋街3場面＋出発3場面)。飛行機の旅(到着=ロンドンから・出発=ニューヨークへ)。ロンドンはシェンゲン圏外なので、到着は入国審査(EES)がある。
+# 到着は3か所(入国審査は2場面を順に=seq。そのあと荷物・地下鉄)、街は3か所、出発は3か所(チェックイン→出国審査→搭乗口。順に開く=seq)。
+# 背景は実画4枚(art.js の lis〜。到着=lisbon-arrival-v1 / 街=lisbon-street-v1・lisbon-hotel-v1 / 出発=lisbon-departure-v1)。
+# ホテル・店・航空会社の名前は出さない。運賃・値段・便名・時刻・待ち時間の分数は台詞にも説明にも出さない。
+LARR = [
+ place('limmig', '入国審査', 'info', 24, 16, '🛂', ['入国審査(EES)', '登録の機械で顔と指・そのあと窓口'], ['lis_immig1', 'lis_immig2'], seq=1),
+ place('lbag', '荷物受取', 'hall', 72, 46, '🧳', ['荷物受取エリア', 'ベルトの番号・出てこない荷物'], ['lis_bag1']),
+ place('lmetro', '地下鉄', 'info', 28, 78, '🚇', ['空港の地下鉄の駅', 'カードの買い方とチャージ'], ['lis_metro1'])]
+LCITY = [
+ place('lcafe', 'カフェ', 'cafe', 24, 18, '🥐', ['坂道のカフェ', 'パステル・デ・ナタとコーヒー'], ['lis_cafe1']),
+ place('lshop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', 'コルク製品とアズレージョ'], ['lis_shop1']),
+ place('lhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['lis_hotel1'])]
+LDEP = [
+ place('lcheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン', '切符・荷物・出国審査の場所'], ['lis_dep_checkin1'], seq=1),
+ place('ldepexit', '出国審査', 'info', 72, 46, '🛂', ['出国審査', 'パスポートを見せる・列の長さ'], ['lis_dep_exit1'], seq=1),
+ place('lgate', '搭乗口', 'hall', 28, 78, '🛫', ['搭乗口', 'バスで飛行機まで'], ['lis_dep_gate1'], seq=1)]
+LIS_IDS = [i for p in LARR + LCITY + LDEP for i in p['v']]
+
 SPJS = r"""
 SP.sage={pitch:.8,m:[[trav({}),P(4,{o:'#5a3a8a',p:'#3a2a5a',h:'#d9d4c6'})]]};
 SP.desk_star={pitch:1.2,m:[[trav({hair:'long'}),P(1,{o:'#c8182a',p:'#2a2a33',h:'#241a14'})]]};
@@ -986,6 +1004,52 @@ MODES={arr:{p:PLACES_SARR,b:'🛬 到着',h:'シドニーに到着<small>入国�
 worldAt('sydney');
 """
 
+# ---------- リスボン(タスク099)の話者・背景・ページの枠 ----------
+# 話者: おだやかで気さく、急がせないが列は長い(PM指示)。アテネ(声が大きい・身ぶり)より落ち着いたピッチ。絵は art.js の lis〜(既存の人物素材を流用)。
+SPL = r"""
+SP.l_guide={pitch:1.04,m:[[trav({hair:'long'}),P(2,{o:'#2a6a8a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.l_officer={pitch:.94,m:[[trav({hair:'cap'}),P(5,{o:'#2b3a5a',p:'#2b2b33',h:'#3b2a1f'})]]};
+SP.l_bag={pitch:.98,m:[[trav({}),P(4,{o:'#e0a21a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_metro={pitch:1.1,m:[[trav({hair:'long'}),P(3,{o:'#b01f2a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.l_waiter={pitch:.96,m:[[trav({}),P(1,{o:'#f4f0e6',p:'#1b1b22',h:'#241a14'})]]};
+SP.l_shop={pitch:1.12,m:[[trav({hair:'curly'}),P(2,{o:'#2a6aa8',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.l_front={pitch:1.06,m:[[trav({hair:'long'}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_ck={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#1b5a3a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.l_exit={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#5a3a24'})]]};
+SP.l_gate={pitch:1.0,m:[[trav({}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
+"""
+# 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
+BGL = r"""
+function lFlat(top,floor,txt){R(top,0,0,VW,98);R(floor,0,98,VW,52);T(txt,160,56,9,'#173a6a')}
+BGS.limm=function(){lFlat('#ece6d4','#d9cfb6','PASSAPORTES')};
+BGS.lbag=function(){lFlat('#ece6d4','#d9cfb6','BAGAGEM')};
+BGS.lmetro=function(){lFlat('#ece6d4','#d9cfb6','METRO')};
+BGS.lcafe=function(){lFlat('#cfe3f4','#d3c7ad','CAFE')};
+BGS.lshop=function(){lFlat('#cfe3f4','#d3c7ad','LOJA')};
+BGS.lhotel=function(){lFlat('#f0e8d6','#a87b50','HOTEL')};
+BGS.lck=function(){lFlat('#ece6d4','#d9cfb6','CHECK-IN')};
+BGS.ldep=function(){lFlat('#ece6d4','#d9cfb6','PASSAPORTES')};
+BGS.lgate=function(){lFlat('#ece6d4','#d9cfb6','PORTAS')};
+"""
+MAIN_LIS = r"""
+/* ===== 世界一周編: リスボン(到着4場面・街3場面・出発3場面=タスク099。飛行機の旅・入国審査EESあり・出国審査あり) ===== */
+var TOURDLG=%(dlg)s;
+for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
+%(sp)s
+%(bg)s
+%(world)s
+%(voice)s
+%(ev)s
+var PLACES_LARR=%(arr)s,PLACES_LCITY=%(city)s,PLACES_LDEP=%(dep)s;
+PLACES_AIR=PLACES_LARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
+PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP).forEach(function(p){PBY[p.id]=p});
+var TOUR_IDS=%(ids)s;
+MODES={arr:{p:PLACES_LARR,b:'🛬 到着',h:'リスボンに到着<small>リスボン空港(LIS)</small>',snd:'lis'},
+ city:{p:PLACES_LCITY,b:'🏛 街',h:'リスボンの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'lis'},
+ dep:{p:PLACES_LDEP,b:'🛫 出発',h:'リスボンから出発<small>チェックインから搭乗口まで</small>',snd:'lis'}};
+worldAt('lisbon');
+"""
+
 # ---------- 窓口の地図(線を引く): 多角形から 92x16 の陸地ビットマップを作る ----------
 def wmap_rows():
     polys = [
@@ -1555,7 +1619,7 @@ print('missing IPA (zurich):', missing)
 # ---------- フランクフルト(tour/frankfurt/index.html。タスク097 到着・街・出発) ----------
 df = sub('fra_')
 main = MAIN_FRA % dict(dlg=J(df), sp=SPF, bg=BGF, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(FARR), city=J(FCITY), dep=J(FDEP), ids=J(FRA_IDS))
-main += _rd('check.js').replace('__OTHER_HREF__', '../zurich/?check=1').replace('__OTHER_LABEL__', 'チューリッヒ').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);")
+main += _rd('check.js').replace('__OTHER_HREF__', '../zurich/?check=1').replace('__OTHER_LABEL__', 'チューリッヒ').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);var a4=el('a','b','リスボンへ(点検モードのまま)');a4.href='../lisbon/?check=1';r2.appendChild(a4);")
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={fra_arr1:'frafarr',fra_bakery1:'frafbakery',fra_tram1:'fraftram',fra_info1:'frafinfo',fra_cafe1:'frafcafe',fra_shop1:'frafshop',fra_hotel1:'frafhotel',fra_dep_board1:'frafboard',fra_dep_ticket1:'frafticket',fra_dep_train1:'fraftrain'};return m[v]||null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
 o = ev_patches(common(src, 'Europe/Berlin'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -1654,6 +1718,41 @@ os.makedirs(os.path.join(ROOT, 'tour', 'sydney'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'sydney', 'index.html'), 'w', encoding='utf-8').write(o)
 print('sydney built', len(o), 'bytes; dialogues', len(ds), 'words', sum(len(v['words']) for v in ds.values()))
 print('missing IPA (sydney):', missing)
+
+# ---------- リスボン(tour/lisbon/index.html。タスク099 到着・街・出発) ----------
+dl_ = sub('lis_')
+main = MAIN_LIS % dict(dlg=J(dl_), sp=SPL, bg=BGL, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LARR), city=J(LCITY), dep=J(LDEP), ids=J(LIS_IDS))
+main += _rd('check.js').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト')
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={lis_immig1:'lisimm1',lis_immig2:'lisimm2',lis_bag1:'lisbag',lis_metro1:'lismetro',lis_cafe1:'liscafe',lis_shop1:'lisshop',lis_hotel1:'lishotel',lis_dep_checkin1:'lisck',lis_dep_exit1:'lisexit',lis_dep_gate1:'lisgate'};return m[v]||null}")   # 実画: 到着=lisbon-arrival-v1・街=lisbon-street-v1 / lisbon-hotel-v1・出発=lisbon-departure-v1。読めないときは BGL(コード描画)にもどる
+o = ev_patches(common(src, 'Europe/Lisbon'))
+for _a, _b in SHARED: o = rep(o, _a, _b)
+o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
+o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 リスボン</title>')
+o = rep(o, SNOTE_OLD, SNOTE_NEW)
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
+o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
+o = rep(o, "worldMark('dubai')", "worldMark('lisbon')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_LARR)
+o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
+# 番ごとに話す人を替える(T.cx。リスボンでは使わないが、ほかのページと部品をそろえる)
+o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
+# 最後の場面(搭乗口)が終わったら世界マップへ(次の寄港地ニューヨークへ向かう土台)。チェックモードは同じページにもどる
+o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='lis_dep_gate1'){worldMark('lisbon');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*LIS_END*/}")
+# 音: 基本は静か。ゆっくりした、やわらかい弦のつま弾き(ポルトガルギターの代わりに低めの音)。シャカシャカした高い音は使わない
+o = rep(o, KBASE, KBASE +
+        "K.lis={bpm:function(){return 56},amb:function(){loopNoise(290,.5,.011,.065,.006,'lowpass')},"
+        "st:function(s,t,e){var KL=[57,60,62,64,62,60,59,57];if(s%4===0)pluck(hz(KL[(s>>2)%8]),t,e*3.6,ngt?.065:.095);"
+        "if(s%16===8)pluck(hz(KL[0]-12),t,e*5,.08);if(s%32===0)tone(hz(33),t,e*30,'sine',.06,.6)}};")
+o = rep(o, REC, record('リスボンの'))
+o = trip_patches(o, 'lisbon')
+o = rep(o, "showMap();/*LIS_END*/}", "showMap()})}")
+o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f6a4a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'lisbon');\nvar phoQ")
+o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+os.makedirs(os.path.join(ROOT, 'tour', 'lisbon'), exist_ok=True)
+open(os.path.join(ROOT, 'tour', 'lisbon', 'index.html'), 'w', encoding='utf-8').write(o)
+print('lisbon built', len(o), 'bytes; dialogues', len(dl_), 'words', sum(len(v['words']) for v in dl_.values()))
+print('missing IPA (lisbon):', missing)
 
 # ---------- 終わりの場面(tour/ending/index.html): 旅の一か月後のリビングで、アルバムの白いページを埋める ----------
 import window_data

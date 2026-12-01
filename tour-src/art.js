@@ -318,6 +318,21 @@ ART.frafshop={bg:'frankfurt-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-b
 ART.frafhotel={bg:'frankfurt-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{f_front:{n:'w-front-man-suit-1',x:860,by:884,sw:70}}}};
 ART.frafticket={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_ticket:{n:'w-front-man-suit-1',x:1000,by:890,sw:70}}}};
 ART.fraftrain={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_pax:{n:'t-backpacker-front',x:1010,by:890,sw:79},f_conductor:{n:'w-front-pilot-fa',x:1010,by:890,sw:80}}}};
+/* リスボン(タスク099): 背景は PM 制作の v1(実写真を下絵に描き直した版。1536×960・人なし・2px粒)。ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836。アテネ・フランクフルトと同じ)。相手は、ふたりの近くの床に立つ。
+   到着=lisbon-arrival-v1(左の水色の柱 x112〜418=電子パスポート・中央の紺の柱 x660〜906=EU・右の黒紺の柱 x1132〜1454=EES登録の看板。EES登録キオスク2台 x476〜640・床 y≥712)。
+   入国審査の場面(limm)は、案内係(l_guide)とのやりとり=EES柱の左(x1040)、審査官(l_officer)=EES柱の前(x1290)。荷物・地下鉄の係員もふたりの右の床に立つ。
+   街=lisbon-street-v1(坂道・トラム28番が中央 x672〜866・右の手前に白い丸テーブル x1150〜1400 y720〜810・左の建物は y〜660 まで)。カフェの店員は右のテーブルのそば、おみやげ屋の店員は左の石畳。
+   ホテル=lisbon-hotel-v1(窓 x452〜1086・ベッド x88〜662 y712〜904・右のキャビネット x1200〜1400 y660〜904。床は y904〜960 の細い帯なので、3人は y=936 に立つ)。出発=lisbon-departure-v1(赤いチェックインのひさし 左 x0〜500・右 x1036〜1536・円柱・床 y≥660)。 */
+ART.lisimm1={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'t-woman-hijab-front',x:1060,by:890,sw:79}}}};
+ART.lisimm2={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_officer:{n:'o-front-officer-blue',x:1060,by:890,sw:70}}}};
+ART.lisbag={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_bag:{n:'w-front-man-suit-1',x:1060,by:890,sw:70}}}};
+ART.lismetro={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_metro:{n:'t-man-dashiki-front',x:1060,by:890,sw:79}}}};
+ART.liscafe={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_waiter:{n:'w-front-man-suit-1',x:1060,by:850,sw:70}}}};
+ART.lisshop={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'t-woman-hijab-front',x:400,by:850,sw:79}}}};
+ART.lishotel={bg:'lisbon-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:760,by:936},king:{n:'hall-king-back',x:896,by:936},npcS:{l_front:{n:'w-front-man-suit-1',x:1060,by:936,sw:70}}}};
+ART.lisck={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'t-woman-hijab-front',x:1060,by:890,sw:79}}}};
+ART.lisexit={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_exit:{n:'o-front-officer-blue',x:1060,by:890,sw:70}}}};
+ART.lisgate={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_gate:{n:'t-man-dashiki-front',x:1060,by:890,sw:79}}}};
 /* ホノルル(タスク101): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=honolulu-arrival-v1(レイスタンド x1130〜1290・Aloha 看板 x980〜1095・床 y≥660)・街=honolulu-street-v1(歩道 y≥855)・honolulu-hotel-v1(床 y≥776)・出発=honolulu-departure-v1(青い「WAIT TIMES」板 x72〜538・y112〜374・SECURITY x552〜786・Check-In 案内 x826〜1048・カウンター x1040〜1536・床 y≥660)。
    honboard=青い板は保安検査の待ち時間板で行き先の欄がないので、板の中を「DEPARTURES」の表に描き直した別素材 honolulu-board-rows-strip.png(2コマ・1秒ごと。時刻とゲートは「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_honolulu101.py)を重ねる。 */
 ART.honform={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_agri:{n:'o-front-officer-green-1',x:1100,by:890,sw:70}}}};
@@ -751,7 +766,7 @@ var AMBSND={info:'airport',hall:'airport',tdesk:'airport',map:'airport',nbo:'air
  rvn:'airport',ath:'airport',zur:'airport',hon:'airport',ahlan:'lounge',hotel:'hotel',room:'hotel',home:'hotel',sage:'hotel',vault:'hotel',mosque:'hotel',atop:'cabin',souk:'street',city:'street',dohc:'street',
  beach:'sea',marina:'sea',fountain:'outdoor',safari:'outdoor'};
 /* 背景の名前 → カテゴリ(場所の音と食いちがうとき、こちらが先) */
-var AMBBG={taxi:'outdoor',dtaxi:'outdoor',rbus:'outdoor',ataxi:'outdoor',acafe:'street',ashop:'street',ahotel:'hotel',ztram:'outdoor',zcafe:'street',zshop:'street',zhotel:'hotel',fcafe:'street',fshop:'street',fhotel:'hotel',hnstreet:'street',scafe:'street',sshop:'street',shotel:'hotel',hnhotel:'hotel',cabinQ:'cabin',cabin:'cabin',chotel:'hotel',cbreak:'hotel'};
+var AMBBG={taxi:'outdoor',dtaxi:'outdoor',rbus:'outdoor',ataxi:'outdoor',acafe:'street',ashop:'street',ahotel:'hotel',ztram:'outdoor',zcafe:'street',zshop:'street',zhotel:'hotel',fcafe:'street',fshop:'street',fhotel:'hotel',lcafe:'street',lshop:'street',lhotel:'hotel',hnstreet:'street',scafe:'street',sshop:'street',shotel:'hotel',hnhotel:'hotel',cabinQ:'cabin',cabin:'cabin',chotel:'hotel',cbreak:'hotel'};
 var ambEl=null,ambCat=null,ambDuck=false;
 function ambOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
 function ambApply(){var c=ambCat&&AMB[ambCat];
