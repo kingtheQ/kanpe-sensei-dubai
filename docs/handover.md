@@ -418,6 +418,15 @@
 - 参考にしたURL：なし（スターアライアンスの決まりの数字は088で確認済みのものをそのまま使用。確認日2026-11-25）。
 - PMに確認したいこと：win_c8・win_rec も1周目から外した（流れの図に無かったため）。マイクの素材（PM作成）が来たら `MICBIG_IMG` に入れる。実機のマイクの動きは未確認。
 
+## タスク096（2026-11-26）チューリッヒ10場面（到着4・街3・出発3）
+- 前提：到着も出発も鉄道（チューリッヒ中央駅）。到着はローマ発・ミラノ乗り換え。出発はフランクフルト行き直通ICE（乗り換えなし・約4時間。時刻表サイト2つの一致）。シェンゲン圏内なので入国審査の場面は無い。
+- 場面：`tour-src/zur_data.py`（zur_arr1/locker1/tram1/info1・cafe1/shop1/hotel1・dep_board1/dep_ticket1/dep_train1）。新形式（flow2・選択は場面に1回・日本語カード）。台詞に数字・値段・時刻・ホーム番号・トラム番号・店名は出さない（例外：切符の窓口の four hours）。生成物は `tour/zurich/index.html`。
+- 背景：`tour/assets/art/zurich-{arrival,street,hotel,departure}-v1.png`（PM制作・1536×960）。配置は `tour-src/art.js` の `ART.zur*`。
+- 発車標の別素材：`zurich-board-fra-v1.png`（432×44。`tour-src/art/prep_096.py` で生成）を zur_dep_board1 の絵だけに still で重ねる（x=232,y=226）。行き先「Frankfurt (Main) Hbf」とホーム番号9のみ・発車時刻なし。**番号9は物語の中の架空**（背景の9番線の灰色の列車に合わせた。台詞には出さない）。
+- つなぎ：旅の骨組み（`trip.js` の AIRP/IMPL/GROUPS/PLACEGRP/MODEGRP/HOUR/THEME）・世界マップ（`rome:['athens','zurich']`・`zurich:['rome']`。ローマ(094)の次がチューリッヒ）・チェックモード（ローマ⇄チューリッヒのリンク、タブは到着4・街3・出発3）。LEGS/ROWS（日ごとの表）にはアテネ・ローマ同様まだ入れていない（PM確認待ち）。
+- 確認：`python3 tour-src/tests/test_zurich096.py`。未確認：実機のマイク・声・見え方。店名・ホテル名は出していない（PM確認の点）。
+- 参考にしたURL：時刻表（Omio・Trainline）の直通確認は zurich-prep.md（PM・確認日2026-11-26）。公式（SBB/DB）は未確認。
+
 ## 今回（11/26）タスク097でやったこと（フランクフルト10場面）
 - **10場面**（`tour-src/fra_data.py`、`data.py` で `fra_data.add(D)`）。新形式（flow2・conv・選択は場面に1回・カード式）。到着4(fra_arr1・fra_bakery1・fra_tram1・fra_info1)・街3(fra_cafe1・fra_shop1・fra_hotel1)・出発3(fra_dep_board1・fra_dep_ticket1・fra_dep_train1)。鉄道で着いて鉄道で出る。入国審査なし。
 - ロンドンは直通でなく、ブリュッセルまでICE→ユーロスターで乗り換え(info1・出発3場面)。りんご酒は聞くだけ、頼むのはりんごジュース(cafe1)。台詞に数字・€・$なし。

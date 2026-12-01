@@ -212,6 +212,23 @@ MDEP = [
  place('mdplat', '発車標とホーム', 'hall', 72, 46, '📟', ['発車標とホーム', '発車標の見方・ホームの番号'], ['rom_dep_platform1'], seq=1),
  place('mdtrain', '車内', 'hall', 28, 78, '🚄', ['ミラノ行きの電車の中', '席を探す・荷物・車掌'], ['rom_dep_train1'], seq=1)]
 ROM_IDS = [i for p in MARR + MCITY + MDEP for i in p['v']]
+# チューリッヒ(タスク096)。到着4か所・街3か所・出発3か所。到着も出発も鉄道(Zürich HB)なので入国審査・出国審査・搭乗口は無い。
+# 背景はどれも実画(art.js の zurarr1 ほか。到着=zurich-arrival / 街=zurich-street・zurich-hotel / 出発=zurich-departure)。発車標の中身は別素材(zurich-board-fra-v1.png)。
+# ホテル・店の名前は指示書に無いので出さない(PM確認の点)。値段・ホームの番号・正確な発車時刻は台詞にも説明にも出さない。
+ZARR = [
+ place('zarr', '駅に着く', 'info', 24, 14, '🚉', ['チューリッヒ中央駅', '大ホールで大時計と発車標を見る'], ['zur_arr1']),
+ place('zlock', 'コインロッカー', 'hall', 72, 34, '🧳', ['コインロッカー', '大きい荷物を預ける'], ['zur_locker1']),
+ place('ztram', 'トラムの切符', 'hall', 28, 56, '🚋', ['トラム乗り場', '切符の買い方と、ホテルへ行くトラム'], ['zur_tram1']),
+ place('zinfo', '案内所', 'info', 72, 78, 'ℹ️', ['案内所', '明日のホームと駅の出口をたずねる'], ['zur_info1'])]
+ZCITY = [
+ place('zcafe', 'カフェ', 'cafe', 24, 18, '☕', ['バンホフ通りのカフェ', 'エスプレッソと水・高さにびっくり'], ['zur_cafe1']),
+ place('zshop', 'おみやげ屋', 'souk', 72, 46, '🍫', ['おみやげ屋', 'スイスチョコと小さい時計'], ['zur_shop1']),
+ place('zhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['zur_hotel1'])]
+ZDEP = [
+ place('zboard', '発車標', 'info', 24, 16, '📋', ['大きな発車標', 'フランクフルト行きのホームを読む'], ['zur_dep_board1']),
+ place('zticket', '切符の窓口', 'info', 72, 46, '🎫', ['切符の窓口', '時刻と席・直通かどうか'], ['zur_dep_ticket1']),
+ place('ztrain', 'ホームと車内', 'hall', 28, 78, '🚆', ['ホームと車内', '席を探して、車掌に切符を見せる'], ['zur_dep_train1'])]
+ZUR_IDS = [i for p in ZARR + ZCITY + ZDEP for i in p['v']]
 # フランクフルト(タスク097 到着4場面＋街3場面＋出発3場面)。鉄道の旅(到着=チューリッヒからのICE・出発=ブリュッセル乗りかえでロンドンへ)。入国審査の場面は作らない。
 # 背景は実画4枚(art.js の frafarr ほか)。到着=frankfurt-arrival-v1(ベーカリー・案内所・トラム乗り場・案内係。出発の発車標の場面も同じ背景) / 街=frankfurt-street-v1・frankfurt-hotel-v1 / 出発=frankfurt-departure-v1。
 # ホテル・店の名前は出さない。値段・正確な発車時刻・ホーム番号・トラムの路線番号は台詞にも説明にも出さない。
@@ -766,6 +783,54 @@ MODES={arr:{p:PLACES_MARR,b:'🛬 到着',h:'ローマに到着<small>フィウ�
  city:{p:PLACES_MCITY,b:'🏛 街',h:'ローマの街<small>ジェラテリア・おみやげ屋・ホテル</small>',snd:'rom'},
  dep:{p:PLACES_MDEP,b:'🚄 出発',h:'ローマから出発<small>テルミニ駅から電車へ</small>',snd:'rom'}};
 worldAt('rome');
+"""
+
+# ---------- チューリッヒ(タスク096)の話者・背景・ページの枠 ----------
+# 話者: 正確でてきぱき。少しそっけないが、頼めばきちんと教えてくれる(096指示書)。ピッチは ナイロビ・ドーハ・ロヴァニエミ・アテネの係員とずらす。絵は art.js の zurXXX(既存の人物素材を流用)
+SPZ = r"""
+SP.z_info={pitch:1.0,m:[[trav({}),P(5,{o:'#2b3a5a',p:'#2b2b33',h:'#4a3a2a'})]]};
+SP.z_locker={pitch:.88,m:[[trav({hair:'cap'}),P(2,{o:'#2a5a3a',p:'#2b2b33',h:'#3b2a1f'})]]};
+SP.z_tram={pitch:.96,m:[[trav({}),P(4,{o:'#1f5aa8',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.z_info2={pitch:1.18,m:[[trav({hair:'long'}),P(5,{o:'#3a3a4a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.z_waiter={pitch:.92,m:[[trav({}),P(1,{o:'#f0ece0',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_shop={pitch:1.12,m:[[trav({hair:'long'}),P(2,{o:'#8a2a3a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.z_front={pitch:.98,m:[[trav({}),P(5,{o:'#2a2a3a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.z_board={pitch:1.04,m:[[trav({hair:'cap'}),P(4,{o:'#1b3a6a',p:'#2b2b33',h:'#241a14'})]]};
+SP.z_window={pitch:1.14,m:[[trav({hair:'long'}),P(5,{o:'#c8182a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_pass={pitch:1.08,m:[[trav({hair:'curly'}),P(3,{o:'#6a8a5a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.z_conductor={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#c8182a',p:'#2b2b33',h:'#3b2a1f'})]]};
+"""
+# 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
+BGZ = r"""
+function zFlat(top,floor,txt){R(top,0,0,VW,98);R(floor,0,98,VW,52);T(txt,160,56,9,'#173a6a')}
+BGS.zarr=function(){zFlat('#a8a8a4','#54565c','ZUERICH HB')};
+BGS.zlock=function(){zFlat('#a8a8a4','#54565c','LOCKER')};
+BGS.ztram=function(){zFlat('#cfe3f4','#adaaa4','TRAM')};
+BGS.zinfo=function(){zFlat('#a8a8a4','#54565c','INFO')};
+BGS.zcafe=function(){zFlat('#cfe3f4','#adaaa4','CAFE')};
+BGS.zshop=function(){zFlat('#cfe3f4','#adaaa4','SHOP')};
+BGS.zhotel=function(){zFlat('#ece6da','#ad9270','HOTEL')};
+BGS.zboard=function(){zFlat('#a8a8a4','#54565c','GLEIS')};
+BGS.zticket=function(){zFlat('#a9c9e0','#54565c','TICKET')};
+BGS.ztrain=function(){zFlat('#a9c9e0','#54565c','GLEIS')};
+"""
+MAIN_ZUR = r"""
+/* ===== 世界一周編: チューリッヒ(到着4場面・街3場面・出発3場面=タスク096。到着も出発も鉄道) ===== */
+var TOURDLG=%(dlg)s;
+for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
+%(sp)s
+%(bg)s
+%(world)s
+%(voice)s
+%(ev)s
+var PLACES_ZARR=%(arr)s,PLACES_ZCITY=%(city)s,PLACES_ZDEP=%(dep)s;
+PLACES_AIR=PLACES_ZARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
+PLACES_ZARR.concat(PLACES_ZCITY,PLACES_ZDEP).forEach(function(p){PBY[p.id]=p});
+var TOUR_IDS=%(ids)s;
+MODES={arr:{p:PLACES_ZARR,b:'🚉 到着',h:'チューリッヒに到着<small>チューリッヒ中央駅</small>',snd:'zur'},
+ city:{p:PLACES_ZCITY,b:'🏙 街',h:'チューリッヒの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'zur'},
+ dep:{p:PLACES_ZDEP,b:'🚆 出発',h:'チューリッヒから出発<small>発車標から車内まで</small>',snd:'zur'}};
+worldAt('zurich');
 """
 
 # ---------- フランクフルト(タスク097)の話者・背景・ページの枠 ----------
@@ -1360,7 +1425,7 @@ print('missing IPA (athens):', missing)
 # ---------- ローマ(tour/rome/index.html。タスク094 到着4・街3・出発3) ----------
 dm = sub('rom_')
 main = MAIN_ROM % dict(dlg=J(dm), sp=SPM, bg=BGM, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(MARR), city=J(MCITY), dep=J(MDEP), ids=J(ROM_IDS))
-main += _rd('check.js').replace('__OTHER_HREF__', '../athens/?check=1').replace('__OTHER_LABEL__', 'アテネ').replace('/*CHKX*/', "var a3=el('a','b','フランクフルトへ(点検モードのまま)');a3.href='../frankfurt/?check=1';r2.appendChild(a3);")
+main += _rd('check.js').replace('__OTHER_HREF__', '../athens/?check=1').replace('__OTHER_LABEL__', 'アテネ').replace('/*CHKX*/', "var a3=el('a','b','チューリッヒへ(点検モードのまま)');a3.href='../zurich/?check=1';r2.appendChild(a3);")
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
         'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
@@ -1393,10 +1458,45 @@ os.makedirs(os.path.join(ROOT, 'tour', 'rome'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'rome', 'index.html'), 'w', encoding='utf-8').write(o)
 print('rome built', len(o), 'bytes; dialogues', len(dm), 'words', sum(len(v['words']) for v in dm.values()))
 print('missing IPA (rome):', missing)
+# ---------- チューリッヒ(tour/zurich/index.html。タスク096 到着・街・出発。アテネの作りと同じ) ----------
+dz = sub('zur_')
+main = MAIN_ZUR % dict(dlg=J(dz), sp=SPZ, bg=BGZ, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(ZARR), city=J(ZCITY), dep=J(ZDEP), ids=J(ZUR_IDS))
+main += _rd('check.js').replace('__OTHER_HREF__', '../rome/?check=1').replace('__OTHER_LABEL__', 'ローマ').replace('/*CHKX*/', "var a3=el('a','b','フランクフルトへ(点検モードのまま)');a3.href='../frankfurt/?check=1';r2.appendChild(a3);")
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={zur_arr1:'zurarr1',zur_locker1:'zurlock',zur_tram1:'zurtram',zur_info1:'zurinfo',zur_cafe1:'zurcafe',zur_shop1:'zurshop',zur_hotel1:'zurhotel',zur_dep_board1:'zurboard',zur_dep_ticket1:'zurticket',zur_dep_train1:'zurtrain'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(zurich-arrival)・街(zurich-street / zurich-hotel)・出発(zurich-departure)。発車標は zurich-board-fra-v1.png を重ねる。読めないときは BGZ(コード描画)にもどる
+o = ev_patches(common(src, 'Europe/Zurich'))
+for _a, _b in SHARED: o = rep(o, _a, _b)
+o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
+o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 チューリッヒ</title>')
+o = rep(o, SNOTE_OLD, SNOTE_NEW)
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
+o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
+o = rep(o, "worldMark('dubai')", "worldMark('zurich')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_ZARR)
+o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
+# 話す人を番ごとに替える(T.cx。例: となりの乗客→車掌。タスク089 の宣言と同じ部品)
+o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
+# 最後の場面(ホームと車内)が終わったら世界マップへ(次の寄港地へ向かう土台)。チェックモードは同じページにもどる
+o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='zur_dep_train1'){worldMark('zurich');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*ZUR_END*/}")
+# 音: 基本は静か。山の国らしい、ゆっくりした 澄んだ つま弾き(シャカシャカした高い音は使わない)
+o = rep(o, KBASE, KBASE +
+        "K.zur={bpm:function(){return 56},amb:function(){loopNoise(260,.5,.010,.06,.005,'lowpass')},"
+        "st:function(s,t,e){var KZ=[60,64,67,72,67,64,62,60];if(s%4===0)pluck(hz(KZ[(s>>2)%8]),t,e*3.8,ngt?.06:.09);"
+        "if(s%16===8)pluck(hz(KZ[0]-12),t,e*5,.07);if(s%32===0)tone(hz(36),t,e*30,'sine',.05,.6)}};")
+o = rep(o, REC, record('チューリッヒの'))
+o = trip_patches(o, 'zurich')
+o = rep(o, "showMap();/*ZUR_END*/}", "showMap()})}")
+o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#d8202a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: スイスの赤
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'zurich');\nvar phoQ")
+o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+os.makedirs(os.path.join(ROOT, 'tour', 'zurich'), exist_ok=True)
+open(os.path.join(ROOT, 'tour', 'zurich', 'index.html'), 'w', encoding='utf-8').write(o)
+print('zurich built', len(o), 'bytes; dialogues', len(dz), 'words', sum(len(v['words']) for v in dz.values()))
+print('missing IPA (zurich):', missing)
+
 # ---------- フランクフルト(tour/frankfurt/index.html。タスク097 到着・街・出発) ----------
 df = sub('fra_')
 main = MAIN_FRA % dict(dlg=J(df), sp=SPF, bg=BGF, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(FARR), city=J(FCITY), dep=J(FDEP), ids=J(FRA_IDS))
-main += _rd('check.js').replace('__OTHER_HREF__', '../rome/?check=1').replace('__OTHER_LABEL__', 'ローマ').replace('/*CHKX*/', "var a3=el('a','b','リスボンへ(点検モードのまま)');a3.href='../lisbon/?check=1';r2.appendChild(a3);")
+main += _rd('check.js').replace('__OTHER_HREF__', '../zurich/?check=1').replace('__OTHER_LABEL__', 'チューリッヒ').replace('/*CHKX*/', "var a3=el('a','b','リスボンへ(点検モードのまま)');a3.href='../lisbon/?check=1';r2.appendChild(a3);")
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={fra_arr1:'frafarr',fra_bakery1:'frafbakery',fra_tram1:'fraftram',fra_info1:'frafinfo',fra_cafe1:'frafcafe',fra_shop1:'frafshop',fra_hotel1:'frafhotel',fra_dep_board1:'frafboard',fra_dep_ticket1:'frafticket',fra_dep_train1:'fraftrain'};return m[v]||null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
 o = ev_patches(common(src, 'Europe/Berlin'))
 for _a, _b in SHARED: o = rep(o, _a, _b)

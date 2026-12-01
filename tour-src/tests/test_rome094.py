@@ -168,7 +168,7 @@ with sync_playwright() as pw:
     q2 = ctx.new_page(); q2.on('pageerror', lambda e: ERR.append(str(e)[:160]))
     q2.goto(base + '/world/?map=1'); q2.wait_for_timeout(1500)
     wm = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
-    chk('E: 世界マップ: ローマの点(url ../tour/rome/)・アテネ⇄ローマの道', "rome:{n:'ローマ'" in wm and "url:'../tour/rome/'" in wm and "athens:['rovaniemi','rome']" in wm and "rome:['athens']" in wm)
+    chk('E: 世界マップ: ローマの点(url ../tour/rome/)・アテネ⇄ローマの道', "rome:{n:'ローマ'" in wm and "url:'../tour/rome/'" in wm and "athens:['rovaniemi','rome']" in wm and "rome:['athens'" in wm)
     chk('E: アテネ編の最後(ath_gate1)は世界マップへ戻る(アテネ出発→ローマ到着につながる)', "if(S.vid==='ath_gate1'){worldMark('athens')" in open(os.path.join(ROOT, 'tour/athens/index.html'), encoding='utf-8').read() or "ath_gate1" in open(os.path.join(ROOT, 'tour/athens/index.html'), encoding='utf-8').read())
     ap = q2.evaluate("()=>{try{var n=0;return {has:typeof AP!=='undefined'?!!AP.rome:null}}catch(e){return {err:String(e)}}}")
     q2.close()

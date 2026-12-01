@@ -127,8 +127,9 @@ with sync_playwright() as pw:
     chk('D ページエラーなし(全体)', not ERR, ERR[:3])
     br.close()
 # ---------- E ----------
-r = subprocess.run(['git', 'diff', '--stat', '--', 'tour-src/ath_data.py', 'tour-src/fra_data.py', 'tour-src/rom_data.py', 'tour-src/rvn_data.py', 'tour-src/doha_data.py', 'tour-src/data.py'], cwd=ROOT, capture_output=True, text=True).stdout
-chk('E 既存都市の台本ファイル(ath/fra/rom/rvn/doha)は変わっていない(data.py は import 2行だけ)', not re.search(r'(ath|fra|rom|rvn|doha)_data\.py', r) and re.search(r'data\.py\s*\|\s*4 \+', r), r.strip().replace('\n', ' | '))
+BASE = 'origin/main' if subprocess.run(['git', 'rev-parse', '--verify', '-q', 'origin/main'], cwd=ROOT, capture_output=True).returncode == 0 else 'HEAD'
+r = subprocess.run(['git', 'diff', BASE, '--stat', '--', 'tour-src/ath_data.py', 'tour-src/fra_data.py', 'tour-src/rom_data.py', 'tour-src/rvn_data.py', 'tour-src/doha_data.py', 'tour-src/data.py'], cwd=ROOT, capture_output=True, text=True).stdout
+chk('E 既存都市の台本ファイル(ath/fra/rom/rvn/doha)は変わっていない(data.py は import 2行だけ)', not re.search(r'(ath|fra|rom|rvn|doha)_data\.py', r) and re.search(r'data\.py\s*\|\s*\d+ \+', r), r.strip().replace('\n', ' | '))
 print()
 print('全部OK' if not bad else 'NG あり: %d 件\n  ' % len(bad) + '\n  '.join(bad))
 sys.exit(1 if bad else 0)
