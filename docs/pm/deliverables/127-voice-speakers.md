@@ -2,7 +2,7 @@
 
 正本は `docs/voice-assignment.md`。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。
 
-- 声が決まった話者: **216人**（全 218人）。割り当て表に行が無い話者は従来の読み上げのままです。
+- 声が決まった話者: **226人**（全 228人）。割り当て表に行が無い話者は従来の読み上げのままです。
 - 「絵の性別（推定）」は、場面データの話者の絵（髪型・声の高さ）から推定した値。表の声の性別と違う人は ⚠ を付けた（表が正本なので声は表のとおり。絵を直すか表を直すかはPM判断）。
 
 ## 国なし（賢者・合宿・ルル・先生）
@@ -202,6 +202,21 @@
 | s_sec | 保安検査の係 | en-AU-DarrenNeural | 男 | 表の役「駅・空港係員」（SECURITY→AIRPORTに寄せた） |
 | s_pcheck | 出国の係 | en-AU-WilliamNeural | 男 | 表の役「入国審査官／SmartGate係員」 |
 | s_board | 案内の係 | en-AU-DarrenNeural | 男 | 表の役「駅・空港係員」（INFO→STATIONに寄せた） |
+
+## シンガポール（sin）
+
+| 話者ID | 場面での役 | 声 | 絵の性別（推定） | 決め方 |
+|---|---|---|---|---|
+| sg_guide | 案内係 | en-SG-LunaNeural | 男 ⚠ | 表の役「空港係員」（INFO→AIRPORTに寄せた） |
+| sg_lane | 案内係 | en-SG-LunaNeural | 男 ⚠ | 表の役「空港係員」（INFO→AIRPORTに寄せた） |
+| sg_cust | 税関職員 | en-SG-WayneNeural | 男 | 表の役「入国審査官」 |
+| sg_mrt | 駅の窓口の係 | en-SG-LunaNeural | 男 ⚠ | 表の役「空港係員」（STATION→AIRPORTに寄せた） |
+| sg_hawk | 屋台の店員 | en-PH-JamesNeural | 女 ⚠ | 表の役「カフェ店員」 |
+| sg_pass | 通りすがりの人 | en-SG-LunaNeural | 女 | 表の役「空港係員」 |
+| sg_front | フロントの係 | en-PH-RosaNeural | 女 | 表の役「ホテル受付」 |
+| sg_check | チェックインの係 | en-SG-LunaNeural | 女 | 表の役「空港係員」 |
+| sg_board | 案内係 | en-SG-LunaNeural | 男 ⚠ | 表の役「空港係員」（INFO→AIRPORTに寄せた） |
+| sg_gate | 保安検査の係 | en-SG-LunaNeural | 男 ⚠ | 表の役「空港係員」（SECURITY→AIRPORTに寄せた） |
 
 ## アメリカ（ニューヨーク）（nyc）
 
