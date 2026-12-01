@@ -297,6 +297,22 @@ ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'w-front-man-suit-1',x:1000,by:900,sw:70}}}};
 ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
 ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'o-front-officer-blue',x:1000,by:900,sw:70}}}};
+/* バンコク(タスク104 到着4・街3・出発3): 人なしの背景(1536×960・v1。PM制作の実写真を下絵に描き直した版。ホテルだけ v2=Avani+ Riverside Bangkok Hotel の Panorama River View Room)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836)。相手の人物は既存の素材の流用。画像が読めないときは build.py の BGBK(コード描画)にもどる。
+   到着(bangkok-arrival-v1): 入国審査ホール。ブース(y450〜660)の手前の床(y≥660)にふたりが立つ。相手は右の床(x=1380)。入国審査・列の案内・タクシー乗り場の案内・空港の電車の場面で同じ背景を使う(乗り場・駅の絵は無く、ホールのまま。ロンドンの到着と同じ扱い)。
+   街(bangkok-street-v1): ヤオワラートの通りの路面(y≥580)。右にパッタイの屋台(x1080〜1500・y420〜900)。相手は屋台の左(x=1030・足もと y=930)。船着き場は「通りの先」の扱いで、同じ背景に係員が立つ(川とワット・アルンを見せる場面はこのタスクでは作らない)。
+   ホテル(bangkok-hotel-v2): 下半分はベッド(x168〜730・y≥560)なので、ふたりは窓の手前の床(x=520・656)に立ち、フロント係は右(x=860)。
+   出発(bangkok-departure-v1・夜): 出発ホールの床(y≥712)。右の案内柱「P」の行の枠(x1370〜1440・y488〜628)は中身を描いていないので、別素材 bangkok-departure-board-strip.png(70×140・2コマ・1秒ごと。羽田の行が点滅・時刻とゲート番号は出さない)を (1370,488) に重ねる。
+   SAT-1行きの無人電車は動くものなので背景に描かず、別素材 bangkok-sat1-train-strip.png(496×44・3両つなぎ)を、窓ガラスの帯(y286〜330)に左から右へ走らせる(fx shuttle。x0=0〜x1=1536・v=140px/秒・走り終えて5秒あく)。どちらも bkk_dep_gate1 だけ。作り方: tour-src/art/prep_bangkok_overlays.py。 */
+ART.bkkimm1={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_immig:{n:'o-front-officer-blue',x:1380,by:890,sw:70}}}};
+ART.bkkimm2={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_guide:{n:'o-front-officer-green-1',x:1380,by:890,sw:70}}}};
+ART.bkktaxi={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tguide:{n:'w-front-pilot-fa',x:1380,by:890,sw:80},b_driver:{n:'w-front-man-suit-1',x:1380,by:890,sw:70}}}};
+ART.bkkrail={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_rail:{n:'o2-front-officer-blue',x:1380,by:890,sw:70}}}};
+ART.bkkpier={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_pier:{n:'o2-front-officer-blue',x:1030,by:930,sw:70}}}};
+ART.bkkcafe={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_cafe:{n:'w-front-man-dashiki',x:1030,by:930,sw:90}}}};
+ART.bkkhotel={bg:'bangkok-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{b_front:{n:'w-front-pilot-fa',x:860,by:884,sw:80}}}};
+ART.bkkdcheck={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
+ART.bkkdtax={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tax:{n:'o2-front-officer-blue',x:1000,by:900,sw:70}}}};
+ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'bangkok-departure-board-strip.png',x:1370,y:488,fw:70,fh:140,n:2,every:1},{k:'shuttle',img:'bangkok-sat1-train-strip.png',x0:0,x1:1536,w:496,h:44,by:330,v:140,wait:5}],npcS:{b_sat:{n:'o-front-officer-green-1',x:1000,by:900,sw:70}}}};
 /* ロヴァニエミの到着ロビー(タスク065): 人なしの背景(1536×960。天窓の光が床に描く北極圏ラインが主役)に、オーロラの別素材(4コマ。1コマ1376×172)を左上(80,128)=窓帯の空の部分に重ねる。
    ふたりは後ろ姿で足もと y=884(ルルが左 x=700・キングが右 x=836。ラインの手前。配置の正本は同梱の rovaniemi-arrivals-preview.png)。
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */

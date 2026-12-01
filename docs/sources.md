@@ -184,3 +184,13 @@
 - 台詞に運賃・商品の値段・ETAの金額・時刻・ゲート番号・便名を出していない。
 - 実機(マイク・音・見え方)は未確認。チェックインのカウンターのゾーン、ターミナルの割り当ては変わりうるため台詞は「Follow the yellow signs for your airline」までにした。
 
+## タスク104（バンコク、2026-12-01確認）
+- TDAC(電子入国カード)の公式サイト: https://tdac.immigration.go.th/
+- TDACは無料・入国審査の前まで入力できる(タイ大使館): https://buenos-aires.thaiembassy.org/en/content/how-to-submit-the-thailand-digital-arrival-card-td ・ https://dubai.thaiembassy.org/en/content/thailand-digital-arrival-card-tdac ・ https://www.thaiairways.com/en-dk/content/news-and-announcements/thailand-digital-arrival-card/
+- 公式タクシー乗り場(AOT公式。ゲート4とゲート7の間・機械で番号札): https://suvarnabhumi.airportthai.co.th/service/transportation/detail/304 ・ https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK ・ https://www.ana.co.jp/en/es/travel-information/airport-and-city-info/bangkok/ ・ https://12go.asia/en/post/843/bangkok-airport-auto-taxi-queue-goes-live
+- エアポート・レイル・リンク(終点パヤタイ・Rabbitカードは空港電車で使えない=二次情報・確認レベルC): https://travelgoeat.com/?p=39746 ・ https://www.thaiholidayguide.com/bangkok-mass-transit-system/
+- 別棟SAT-1と無人電車(チェックインはSAT-1ではしない): https://www.thailand.go.th/event-detail/001_01_107-2 ・ https://suvarnabhumi.airportthai.co.th/service/way-to-airport/detail/suvarnabhumi_airport_SAT-1 ・ https://en.wikipedia.org/wiki/Suvarnabhumi_Airport_Automated_People_Mover
+- 税金の払い戻し(VAT Refund。荷物を預ける前にスタンプ): https://www.rd.go.th/63040.html ・ https://suvarnabhumi.airportthai.co.th/service/facility/detail/43 ・ https://www.thailand.go.th/event-detail/001_02_333
+- 渡し船(ワット・アルンの対岸): https://www.phuket101.net/bangkok/riding-river-boats/ ・ https://thaiest.com/thailand/bangkok/ferry-crossing ・ https://www.khaosanroad.com/articles/bangkok-temple-boat-tour
+- 台詞に金額・率・運賃・タクシー代・手数料・SIMの値段・時刻・便名・航空会社名を出していない(情報源ごとに金額や条件が食い違うため)。
+- 未確認: 実機(マイク・音・見え方)。Rabbitカードの件は二次情報。BKK→羽田の航空会社・便名は未確定なので台詞に出さない。
