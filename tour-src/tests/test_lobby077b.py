@@ -40,7 +40,7 @@ srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 def newpage(br):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route(re.compile(r'/tour/index\.html'), hooked); return pg
 def go(pg):
-    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1700)
 def wait_map(pg, ms=20000):
@@ -107,7 +107,7 @@ with sync_playwright() as pw:
     pg.context.close()
     # ---- チェックモード ----
     pg = newpage(br); pg.goto(base + '/tour/index.html?check=1'); pg.wait_for_timeout(1500)
-    try: pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    try: pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     except Exception: pass
     pg.click('#chkBtn'); pg.wait_for_timeout(400)
     ok = pg.evaluate("(function(){var rows=document.querySelectorAll('#chkPan .row');for(var i=0;i<rows.length;i++){var pn=rows[i].querySelector('.pn');if(pn&&pn.textContent.indexOf('[hsong]')>=0){var bs=rows[i].querySelectorAll('button');for(var j=0;j<bs.length;j++)if(bs[j].textContent==='開く'){bs[j].click();return true}}}return false})()")

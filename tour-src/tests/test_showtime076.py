@@ -63,7 +63,7 @@ srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 def newpage(br, init):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); pg = ctx.new_page(); pg.add_init_script(init); pg.route('**/tour/index.html', hooked); return pg
 def go(pg):
-    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500); pg.click('button.dq:nth-child(1)'); pg.wait_for_timeout(1500); pg.click('#songNotice'); pg.wait_for_timeout(500)
 with sync_playwright() as pw:

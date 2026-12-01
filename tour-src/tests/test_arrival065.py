@@ -117,7 +117,7 @@ def newpage(br, sd, path='/tour/rovaniemi/index.html', hook=True):
     pg = ctx.new_page()
     if hook: pg.route('**' + path, hooked)
     pg.goto(base + path); pg.wait_for_timeout(1300); return pg
-def dismiss(pg): pg.mouse.click(215, 450); pg.wait_for_timeout(900)
+def dismiss(pg): pg.mouse.click(4, 450); pg.wait_for_timeout(900)
 def play(p, pl, vid): p.evaluate("(a)=>{var T=window.__T;T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid])
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])

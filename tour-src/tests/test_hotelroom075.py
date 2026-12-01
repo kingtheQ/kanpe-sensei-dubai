@@ -50,7 +50,7 @@ def match(a, sp, x, by, tf):   # 腰から下(揺れない部分)の画素が、
     return round(float((np.abs(c - s2[..., :3].astype(int)).sum(2)[m] <= 40).mean() * 100), 1)
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
-    pg = newpage(br); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    pg = newpage(br); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     cfg = pg.evaluate("JSON.parse(JSON.stringify(__T.ART.nroom))"); eik = pg.evaluate("JSON.parse(JSON.stringify(__T.ART.eikai.dep))")
     H = cfg['hall']
     # ---- (1) 設定 ----
@@ -98,7 +98,7 @@ with sync_playwright() as pw:
     pg.screenshot(path='/tmp/t075_room.png'); pg.context.close()
     # ---- (4) チェックモード ----
     pg = newpage(br); pg.goto(base + '/tour/index.html?check=1'); pg.wait_for_timeout(1500)
-    try: pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    try: pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     except Exception: pass
     pg.click('#chkBtn'); pg.wait_for_timeout(400)
     ok = pg.evaluate("(function(){var rows=document.querySelectorAll('#chkPan .row');for(var i=0;i<rows.length;i++){var pn=rows[i].querySelector('.pn');if(pn&&pn.textContent.indexOf('[hroom]')>=0){var bs=rows[i].querySelectorAll('button');for(var j=0;j<bs.length;j++)if(bs[j].textContent==='開く'){bs[j].click();return true}}}return false})()")
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     chk('チェックモードでも拡大した2人が描かれている(ルル129×200・キング148×248)', match(ac, lu, H['lulu']['x'], 884, .6) >= 90 and match(ac, kg, H['king']['x'], 884, .6) >= 90, (match(ac, lu, H['lulu']['x'], 884, .6), match(ac, kg, H['king']['x'], 884, .6)))
     pg.screenshot(path='/tmp/t075_check.png'); pg.context.close()
     # ---- (5) ほかの art は不変 ----
-    pg = newpage(br); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    pg = newpage(br); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     o = pg.evaluate("JSON.parse(JSON.stringify({eik:__T.ART.eikai.dep,nbar:__T.ART.nbar.hall,sage:__T.ART.sage.hall,hg:__T.ART.hgate_ow.hall}))")
     chk('他の art は不変: eikai(248/200)・nbar(248/200・x712/838)・sage/hgate_ow の hall は w/h を持たない', o['eik']['king']['h'] == 248 and o['nbar']['king']['h'] == 248 and o['nbar']['lulu']['x'] == 712 and 'h' not in o['sage']['king'] and 'h' not in o['hg']['king'], o)
     pg.context.close(); br.close()

@@ -48,7 +48,7 @@ def top_frame(img):
     return r
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 def go(pg):
-    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
 # ---- 素材 ----
 for f, sz in [('nairobi-pool-v2.png', (1536, 960)), ('nairobi-pool-sparkle-strip-v2.png', (4592, 206)), ('nairobi-pool-lights-strip.png', (6144, 960))]:

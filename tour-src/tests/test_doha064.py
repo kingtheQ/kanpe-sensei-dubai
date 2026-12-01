@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     for vid, aid in [('doh_immig1', 'dimmig'), ('doh_immig2', 'dimmig2'), ('doh_dep_passport', 'dimmig')]:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
-        pg = ctx.new_page(); pg.route(re.compile(r'.*/tour/doha/index\.html.*'), hooked); pg.goto(base + '/tour/doha/index.html?ev=all'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(600)
+        pg = ctx.new_page(); pg.route(re.compile(r'.*/tour/doha/index\.html.*'), hooked); pg.goto(base + '/tour/doha/index.html?ev=all'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(600)
         pg.evaluate("(v)=>{var T=window.__T;var pl=null;for(var k in T.PBY){if(T.PBY[k].v&&T.PBY[k].v.indexOf(v)>=0)pl=k}T.startVid(T.PBY[pl],v,'ev')}", vid)
         pg.wait_for_timeout(7000)
         r = pg.evaluate("()=>({id:__T.artIdFor(__T.G.scene),vid:__T.G.scene.vid,bg:__T.G.scene.d.bg,fail:JSON.stringify(__T.ARTFAIL),err:window.__errs.length,hidden:document.getElementById('sceneA').hidden})")

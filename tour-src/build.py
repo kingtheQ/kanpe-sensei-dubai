@@ -80,20 +80,20 @@ SAGE = [
  place('ticket', 'チケットをえらぶ', 'tdesk', 70, 72, '🎫', ['航空券の窓口', '世界一周の窓口で相談して、券をえらぶ'], ['ticket_star'],
        hubMap=1, win=1)]   # 窓口フロー(winStart)へ。088: 券はスターに統一(ticket_ow のデータは2周目用に残し、ここからは行かない)
 ARR = [
- place('immig', '入国審査', 'info', 22, 16, '🛂', ['入国審査(Immigration)', 'eTA・目的・滞在日数・ホテル'], ['nbo_immig1', 'nbo_immig2']),
- place('bag', '手荷物受け取り', 'hall', 70, 36, '🧳', ['バゲージクレーム', 'スーツケース・レジ袋'], ['nbo_bag1', 'nbo_bag2']),
- place('sim', 'Safaricom SIM', 'info', 24, 58, '📱', ['Safaricom', 'SIMの登録とデータ'], ['nbo_sim1', 'nbo_sim2']),
- place('taxi', 'タクシー・Uber', 'hall', 70, 82, '🚕', ['タクシー乗り場とライドシェア', '市内へ・料金は架空'], ['nbo_taxi1', 'nbo_taxi2']),
+ place('immig', '入国審査', 'info', 69, 18, '🛂', ['入国審査(Immigration)', 'eTA・目的・滞在日数・ホテル'], ['nbo_immig1', 'nbo_immig2']),
+ place('bag', '手荷物受け取り', 'hall', 69, 39, '🧳', ['バゲージクレーム', 'スーツケース・レジ袋'], ['nbo_bag1', 'nbo_bag2']),
+ place('sim', 'Safaricom SIM', 'info', 69, 65, '📱', ['Safaricom', 'SIMの登録とデータ'], ['nbo_sim1', 'nbo_sim2']),
+ place('taxi', 'タクシー・Uber', 'hall', 69, 86, '🚕', ['タクシー乗り場とライドシェア', '市内へ・料金は架空'], ['nbo_taxi1', 'nbo_taxi2']),
 # ホテルのロビー(タスク066: 通常版=スタッフの案内の3択 hub。ショータイムを選ぶとプールサイドの歌場面 nbo_song へ。049/060では歌場面そのものだった): 聴くだけの場面。v は空 = 到着の完了条件・場面の数・保存の記録(save.seen)に入らない(任意)。到着の場所を上から順に開く決まりで、タクシーのあとに開く
- place('hsong', 'ホテルのロビー', 'hotel', 24, 84, '🏨', ['Villa Rosa Kempinski', 'スタッフの案内で、ショータイムへ'], [],
+ place('hsong', 'ホテルのロビー', 'hotel', 27, 46, '🏨', ['Villa Rosa Kempinski', 'スタッフの案内で、ショータイムへ'], [],
        hub=True, hubBg='nlobby', hubHero='blue', hubEn=song_data.LOBBY_HUB['en'], hubMsg=song_data.LOBBY_HUB['msg'], menu=song_data.LOBBY_HUB['menu']),
 # ホテルの部屋(タスク051): 到着の夜、部屋で休む場面。hsong と同じホテル。v は空 = 到着の完了条件・場面の数・保存の記録(save.seen)に入らない(任意・休憩)。hsong の次に開く(下の lockedPlace の補正)
- place('hroom', 'ホテルの部屋', 'hotel', 48, 88, '🛏️', ['Villa Rosa Kempinski', '部屋で休む'], [], rest='nbo_room')]
+ place('hroom', 'ホテルの部屋', 'hotel', 27, 25, '🛏️', ['Villa Rosa Kempinski', '部屋で休む'], [], rest='nbo_room')]
 # ナイロビの滞在(観光。タスク058): サファリ・マサイマーケット。滞在3日の3日目(市場)・4日目(サファリ)。trip.js の ROWS / GROUPS で日に置く。タブは「滞在」。
 # どちらも nbo_ の場面で conv=1(053の分かれ目の型)。空港の完了条件(PLACES_AIR)には入らない(世界マップのクリアの印は今までどおり空港の場所だけ)
 STAY = [
- place('market', 'マサイマーケット', 'souk', 66, 60, '🧺', ['Maasai Market', '布・かご・お面。値段は架空'], ['nbo_market']),
- place('safari', 'サファリ', 'safari', 30, 28, '🦒', ['Nairobi National Park', 'ガイドと動物を見る'], ['nbo_safari'])]
+ place('market', 'マサイマーケット', 'souk', 50, 41, '🧺', ['Maasai Market', '布・かご・お面。値段は架空'], ['nbo_market']),
+ place('safari', 'サファリ', 'safari', 54, 76, '🦒', ['Nairobi National Park', 'ガイドと動物を見る'], ['nbo_safari'])]
 # 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで、先生と短い予行練習。チェックモード(?check=1)からだけ入る(通常はタブも出ない)。
 # TOUR_IDS・到着/空港の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない。本編への組み込み位置はキングが後日決める
 EIKAI = [
@@ -103,180 +103,181 @@ EIKAI = [
 CAMP = [
  place('camp', '合宿(マッチョルル教室)', 'hall', 50, 50, '💪', ['合宿', 'マッチョルルの教室(デモ)'], ['camp_demo1'])]
 AIR = [
- place('java', 'Java House', 'cafe', 22, 14, '☕', ['Java House', 'ラテとケーキ・値段は架空'], ['nbo_java1', 'nbo_java2']),
- place('art', 'Artcaffe', 'cafe', 70, 32, '🥐', ['Artcaffe', 'パンとジュース・値段は架空'], ['nbo_art1', 'nbo_art2']),
- place('lounge', 'Pride Lounge', 'ahlan', 24, 52, '🛋️', ['Pride Lounge', 'ラウンジの受付と、となりの人'], ['nbo_lounge1', 'nbo_lounge2']),
- place('duty', 'Duty Free', 'cafe', 70, 68, '🛍️', ['免税店', 'コーヒーと紅茶・値段は架空'], ['nbo_duty1', 'nbo_duty2'])]
+ place('java', 'Java House', 'cafe', 71, 39, '☕', ['Java House', 'ラテとケーキ・値段は架空'], ['nbo_java1', 'nbo_java2']),
+ place('art', 'Artcaffe', 'cafe', 31, 55, '🥐', ['Artcaffe', 'パンとジュース・値段は架空'], ['nbo_art1', 'nbo_art2']),
+ place('lounge', 'Pride Lounge', 'ahlan', 71, 65, '🛋️', ['Pride Lounge', 'ラウンジの受付と、となりの人'], ['nbo_lounge1', 'nbo_lounge2']),
+ place('duty', 'Duty Free', 'cafe', 71, 86, '🛍️', ['免税店', 'コーヒーと紅茶・値段は架空'], ['nbo_duty1', 'nbo_duty2'])]
 NDEP = [
- place('qcheckin', 'Qatar Airways', 'info', 24, 18, '🎫', ['Qatar Airways チェックイン', '荷物の重さ・席・搭乗券'], ['nbo_checkin1', 'nbo_checkin2']),
- place('nsec', '保安検査', 'info', 70, 46, '🔍', ['保安検査', '荷物・上着・液体'], ['nbo_sec1', 'nbo_sec2']),
- place('gate', '搭乗ゲート', 'hall', 70, 76, '🚪', ['搭乗ゲート', '搭乗のアナウンス'], ['nbo_gate1', 'nbo_gate2']),
- place('qplane', '機内(Qatar Airways)', 'atop', 26, 76, '✈️', ['機内', '客室乗務員との会話。終わるとドーハへ飛ぶ'], ['nbo_plane1', 'nbo_plane2'])]
+ place('qcheckin', 'Qatar Airways', 'info', 69, 39, '🎫', ['Qatar Airways チェックイン', '荷物の重さ・席・搭乗券'], ['nbo_checkin1', 'nbo_checkin2']),
+ place('nsec', '保安検査', 'info', 69, 65, '🔍', ['保安検査', '荷物・上着・液体'], ['nbo_sec1', 'nbo_sec2']),
+ place('gate', '搭乗ゲート', 'hall', 69, 86, '🚪', ['搭乗ゲート', '搭乗のアナウンス'], ['nbo_gate1', 'nbo_gate2']),
+ place('qplane', '機内(Qatar Airways)', 'atop', 62, 18, '✈️', ['機内', '客室乗務員との会話。終わるとドーハへ飛ぶ'], ['nbo_plane1', 'nbo_plane2'])]
 # 1日目 羽田から出発(タスク043)。券を買ったあと、ナイロビ到着の前。場面は上から順(seq=1)。tkv = 券ごとの場面(oneworld=Qatar Airways / Star Alliance=Turkish Airlines)。v は両方の券の場面を並べる(進み具合・鍵の数え用)
 HDEP = [
- place('hcheckin', 'チェックイン', 'info', 22, 14, '🎫', ['羽田空港 チェックイン', '荷物を預けて、搭乗券をもらう'], ['hnd_checkin_ow', 'hnd_checkin_star'], seq=1,
+ place('hcheckin', 'チェックイン', 'info', 44, 36, '🎫', ['羽田空港 チェックイン', '荷物を預けて、搭乗券をもらう'], ['hnd_checkin_ow', 'hnd_checkin_star'], seq=1,
        tkv={'ow': ['hnd_checkin_ow'], 'star': ['hnd_checkin_star']}),
- place('hsec', '保安検査', 'info', 72, 28, '🔍', ['保安検査', '荷物・上着・液体'], ['hnd_sec'], seq=1),
- place('hexit', '出国審査', 'info', 26, 46, '🛂', ['出国審査', 'パスポートと搭乗券'], ['hnd_exit'], seq=1),
- place('hgate', '出発ゲート', 'hall', 72, 62, '🚪', ['出発ゲート', '夜の静かなゲートで待つ'], ['hnd_gate_ow', 'hnd_gate_star'], seq=1,
+ place('hsec', '保安検査', 'info', 83, 50, '🔍', ['保安検査', '荷物・上着・液体'], ['hnd_sec'], seq=1),
+ place('hexit', '出国審査', 'info', 50, 57, '🛂', ['出国審査', 'パスポートと搭乗券'], ['hnd_exit'], seq=1),
+ place('hgate', '出発ゲート', 'hall', 17, 60, '🚪', ['出発ゲート', '夜の静かなゲートで待つ'], ['hnd_gate_ow', 'hnd_gate_star'], seq=1,
        tkv={'ow': ['hnd_gate_ow'], 'star': ['hnd_gate_star']}),
- place('hboard', '搭乗', 'hall', 28, 78, '🛫', ['搭乗', '搭乗券を見せて、ブリッジへ'], ['hnd_board_ow', 'hnd_board_star'], seq=1,
+ place('hboard', '搭乗', 'hall', 40, 82, '🛫', ['搭乗', '搭乗券を見せて、ブリッジへ'], ['hnd_board_ow', 'hnd_board_star'], seq=1,
        tkv={'ow': ['hnd_board_ow'], 'star': ['hnd_board_star']}),
- place('hplane', '機内(深夜便)', 'atop', 74, 90, '✈️', ['機内', '終わるとナイロビへ飛ぶ'], ['hnd_plane_ow', 'hnd_plane_star'], seq=1,
+ place('hplane', '機内(深夜便)', 'atop', 79, 80, '✈️', ['機内', '終わるとナイロビへ飛ぶ'], ['hnd_plane_ow', 'hnd_plane_star'], seq=1,
        tkv={'ow': ['hnd_plane_ow'], 'star': ['hnd_plane_star']})]
 # 28日目の羽田に戻った場面(タスク059): 持ち主に落とし物を返す。keep.hnd1 のあるセーブだけに出る(trip.js の GCOND)。
 # 場所は1つ(hreturn)。v は場面の記録(save.seen)に使うが、TOUR_IDS(「かいわ n / 全部」の数え)には入れない = 出ない人の分母を変えないため
 HRET = [
- place('hreturn', '出発ゲート', 'hall', 50, 50, '🚪', ['羽田空港 出発ゲート', 'もどってきた羽田'], ['hnd_return'])]
+ place('hreturn', '出発ゲート', 'hall', 40, 74, '🚪', ['羽田空港 出発ゲート', 'もどってきた羽田'], ['hnd_return'])]
 TOUR_IDS = [i for p in HDEP + ARR + STAY + AIR + NDEP for i in p['v']]
+HND_DEP = HDEP   # タスク126: 下のホノルル(タスク101)が同じ名前 HDEP を作り直すため、羽田の出発の場所はここで別名にしておく(これがないと tour/ の羽田タブがホノルルの場所になる)
 DARR = [
- place('dimmig', '入国審査', 'info', 76, 18, '🛂', ['入国審査(Passport Control)', '滞在日数・次の航空券・ホテル'], ['doh_immig1', 'doh_immig2']),
- place('dbag', '手荷物受け取り', 'hall', 28, 38, '🧳', ['バゲージクレーム', 'ベルト・カート・そっくりなスーツケース'], ['doh_bag1', 'doh_bag2']),
- place('dsim', 'Ooredoo SIM', 'info', 74, 60, '📱', ['Ooredoo', '旅行者用SIM・値段は架空'], ['doh_sim1', 'doh_sim2']),
- place('dride', 'タクシー・Doha Metro', 'hall', 28, 82, '🚕', ['Karwaタクシーと Doha Metro', 'どちらで街へ行く？'], ['doh_taxi', 'doh_metro'],
+ place('dimmig', '入国審査', 'info', 46, 20, '🛂', ['入国審査(Passport Control)', '滞在日数・次の航空券・ホテル'], ['doh_immig1', 'doh_immig2']),
+ place('dbag', '手荷物受け取り', 'hall', 36, 41, '🧳', ['バゲージクレーム', 'ベルト・カート・そっくりなスーツケース'], ['doh_bag1', 'doh_bag2']),
+ place('dsim', 'Ooredoo SIM', 'info', 62, 62, '📱', ['Ooredoo', '旅行者用SIM・値段は架空'], ['doh_sim1', 'doh_sim2']),
+ place('dride', 'タクシー・Doha Metro', 'hall', 65, 84, '🚕', ['Karwaタクシーと Doha Metro', 'どちらで街へ行く？'], ['doh_taxi', 'doh_metro'],
        hub=True, hubMap=1, hubBg='dtaxi', hubHero='blue', hubEn='Would you like a taxi, or the metro?', hubMsg='タクシー乗り場と Doha Metro の案内。',
        menu=[['Karwa Taxi', 'doh_taxi'], ['Doha Metro', 'doh_metro']])]
 # ドーハ後半(タスク023・018案A)。出発は「2つの広場＋列車」の八の字、市内は「湾の弧」。seq=1 は場面を上から順に出す
 DDEP = [
- place('dcounter', 'カウンター・出国審査', 'info', 20, 14, '🎫', ['出発カウンターと出国審査', '荷物を預けて、出国へ'], ['doh_dep_checkin', 'doh_dep_passport'], seq=1),
- place('dsouth', '南の広場', 'hall', 72, 30, '🧸', ['南の広場', '大きなクマの前で'], ['doh_dep_bear']),
- place('dtrain', '空港の列車', 'info', 46, 52, '🚝', ['空港の中の列車', '南から北の広場へ'], ['doh_dep_train']),
- place('dnorth', '北の広場', 'ahlan', 24, 74, '🌳', ['北の広場', '木のある広場とラウンジの入口'], ['doh_dep_orchard', 'doh_dep_lounge']),
- place('dgate', 'ゲート・機内', 'atop', 74, 84, '✈️', ['ヘルシンキ行きのゲート', '機内の会話が終わると、ドーハを出発'], ['doh_dep_gate', 'doh_dep_plane'],
+ place('dcounter', 'カウンター・出国審査', 'info', 56, 29, '🎫', ['出発カウンターと出国審査', '荷物を預けて、出国へ'], ['doh_dep_checkin', 'doh_dep_passport'], seq=1),
+ place('dsouth', '南の広場', 'hall', 37, 52, '🧸', ['南の広場', '大きなクマの前で'], ['doh_dep_bear']),
+ place('dtrain', '空港の列車', 'info', 29, 73, '🚝', ['空港の中の列車', '南から北の広場へ'], ['doh_dep_train']),
+ place('dnorth', '北の広場', 'ahlan', 65, 84, '🌳', ['北の広場', '木のある広場とラウンジの入口'], ['doh_dep_orchard', 'doh_dep_lounge']),
+ place('dgate', 'ゲート・機内', 'atop', 74, 62, '✈️', ['ヘルシンキ行きのゲート', '機内の会話が終わると、ドーハを出発'], ['doh_dep_gate', 'doh_dep_plane'],
        hub=True, hubMap=1, hubBg='dgate', hubHero='blue', hubEn='The gate for Helsinki. Where would you like to go?', hubMsg='ヘルシンキ行きのゲート。',
        menu=[['Gate desk', 'doh_dep_gate'], ['Board the plane', 'doh_dep_plane']])]
 DCITY = [
- place('calley', 'スークの路地', 'souk', 14, 84, '🏮', ['スーク・ワキーフの路地', '夜・道をきく・お茶'], ['doh_city_t2', 'doh_city_t1', 'doh_city_t3'], seq=1),
- place('chotel', 'ホテル', 'hotel', 26, 58, '🏨', ['ホテル(夜)', 'チェックインと夕食の相談'], ['doh_city_h1', 'doh_city_h2'], seq=1),
- place('csouq', 'スークの店', 'souk', 48, 40, '🧺', ['スーク・ワキーフの店', '香辛料・布・みやげ。値段は架空'], ['doh_city_s1', 'doh_city_s2', 'doh_city_s3']),
- place('crest', 'レストラン', 'cafe', 72, 26, '🍽️', ['スークの中のレストラン', '注文・となりの家族・会計'], ['doh_city_r1', 'doh_city_r2', 'doh_city_r3'], seq=1),
- place('cbreak', 'ホテルの朝', 'hotel', 84, 50, '☕', ['ホテル(朝)', '朝ごはんとチェックアウト'], ['doh_city_h3', 'doh_city_h4'], seq=1),
- place('ccorn', 'コルニーシュ', 'beach', 60, 72, '⛵', ['コルニーシュ(湾ぞいの遊歩道)', '写真・木の舟・学生。値段は架空'], ['doh_city_c1', 'doh_city_c2', 'doh_city_c3'])]
+ place('calley', 'スークの路地', 'souk', 24, 50, '🏮', ['スーク・ワキーフの路地', '夜・道をきく・お茶'], ['doh_city_t2', 'doh_city_t1', 'doh_city_t3'], seq=1),
+ place('chotel', 'ホテル', 'hotel', 24, 30, '🏨', ['ホテル(夜)', 'チェックインと夕食の相談'], ['doh_city_h1', 'doh_city_h2'], seq=1),
+ place('csouq', 'スークの店', 'souk', 48, 44, '🧺', ['スーク・ワキーフの店', '香辛料・布・みやげ。値段は架空'], ['doh_city_s1', 'doh_city_s2', 'doh_city_s3']),
+ place('crest', 'レストラン', 'cafe', 30, 68, '🍽️', ['スークの中のレストラン', '注文・となりの家族・会計'], ['doh_city_r1', 'doh_city_r2', 'doh_city_r3'], seq=1),
+ place('cbreak', 'ホテルの朝', 'hotel', 46, 22, '☕', ['ホテル(朝)', '朝ごはんとチェックアウト'], ['doh_city_h3', 'doh_city_h4'], seq=1),
+ place('ccorn', 'コルニーシュ', 'beach', 58, 64, '⛵', ['コルニーシュ(湾ぞいの遊歩道)', '写真・木の舟・学生。値段は架空'], ['doh_city_c1', 'doh_city_c2', 'doh_city_c3'])]
 DOH_IDS = [i for p in DARR + DCITY + DDEP for i in p['v']]
 
 # ロヴァニエミの到着まわり(タスク065): 5場所×2場面。場所は上から順に開く(trip.js の lockedPlace)。到着ロビーだけ実画(art.js の rvnlobby)。
 # 場所の説明(tip)・名前は日本語(今までと同じ)。看板・店名・料金は確認できたものだけ(rvn_data.py の冒頭)。
 RARR = [
- place('rimmig', '入国審査', 'info', 24, 14, '🛂', ['入国審査', '口数の少ない係官と、パスポート'], ['rvn_immig1', 'rvn_immig2']),
- place('rbag', '手荷物受け取り', 'hall', 72, 32, '🧳', ['バゲージクレーム', '雪の国の荷物とコート'], ['rvn_bag1', 'rvn_bag2']),
- place('rlobby', '到着ロビー', 'hall', 26, 50, '🌌', ['到着ロビー', '床に光の線・北極圏ライン'], ['rvn_lobby1', 'rvn_lobby2']),
- place('rwifi', '無料Wi-Fi', 'info', 72, 66, '📶', ['Rovaniemi Airport Free Wi-Fi', 'ネットにつなぐ'], ['rvn_wifi1', 'rvn_wifi2']),
- place('rbus', 'バス乗り場', 'hall', 28, 84, '🚌', ['バス乗り場', 'サンタクロース村へ・8番かAirport Express'], ['rvn_bus1', 'rvn_bus2'])]
+ place('rimmig', '入国審査', 'info', 80, 15, '🛂', ['入国審査', '口数の少ない係官と、パスポート'], ['rvn_immig1', 'rvn_immig2']),
+ place('rbag', '手荷物受け取り', 'hall', 43, 15, '🧳', ['バゲージクレーム', '雪の国の荷物とコート'], ['rvn_bag1', 'rvn_bag2']),
+ place('rlobby', '到着ロビー', 'hall', 32, 43, '🌌', ['到着ロビー', '床に光の線・北極圏ライン'], ['rvn_lobby1', 'rvn_lobby2']),
+ place('rwifi', '無料Wi-Fi', 'info', 64, 36, '📶', ['Rovaniemi Airport Free Wi-Fi', 'ネットにつなぐ'], ['rvn_wifi1', 'rvn_wifi2']),
+ place('rbus', 'バス乗り場', 'hall', 80, 57, '🚌', ['バス乗り場', 'サンタクロース村へ・8番かAirport Express'], ['rvn_bus1', 'rvn_bus2'])]
 # ロヴァニエミの滞在・夜・出発(タスク072)。座標は到着(RARR)と同じジグザグ(x=24〜28/72, y=14〜84)で、同じ画面の中では重ならない。並びは動線順。
 # 村の広場・郵便局だけ実画(art.js の rvillage / rpostoffice)。ほかはコード描画(BGS)。村のカフェの場面は作らない。
 RSTAY = [
- place('rvil', '村の広場', 'hall', 24, 14, '🎄', ['サンタクロース村の広場', '北極圏のラインをまたぐ'], ['rvn_village1', 'rvn_village2']),
- place('rpost', '郵便局', 'info', 72, 32, '✉️', ['サンタクロース村の郵便局', 'はがきと特別な消印'], ['rvn_post1', 'rvn_post2']),
- place('rsanta', 'サンタに会う', 'hotel', 26, 50, '🎅', ['サンタクロース・オフィス', '毎日会える・入場無料'], ['rvn_santa1', 'rvn_santa2']),
- place('rrein', 'トナカイ', 'beach', 72, 66, '🦌', ['トナカイにあいにいく', '雪の道とそり'], ['rvn_reindeer1', 'rvn_reindeer2']),
- place('rhotel', 'ホテルの夜', 'hotel', 28, 84, '🌌', ['ホテル(夜)', 'オーロラを待つ。出るとは限らない'], ['rvn_hotel1', 'rvn_hotel2'])]
+ place('rvil', '村の広場', 'hall', 83, 19, '🎄', ['サンタクロース村の広場', '北極圏のラインをまたぐ'], ['rvn_village1', 'rvn_village2']),
+ place('rpost', '郵便局', 'info', 53, 40, '✉️', ['サンタクロース村の郵便局', 'はがきと特別な消印'], ['rvn_post1', 'rvn_post2']),
+ place('rsanta', 'サンタに会う', 'hotel', 82, 49, '🎅', ['サンタクロース・オフィス', '毎日会える・入場無料'], ['rvn_santa1', 'rvn_santa2']),
+ place('rrein', 'トナカイ', 'beach', 53, 61, '🦌', ['トナカイにあいにいく', '雪の道とそり'], ['rvn_reindeer1', 'rvn_reindeer2']),
+ place('rhotel', 'ホテルの夜', 'hotel', 78, 70, '🌌', ['ホテル(夜)', 'オーロラを待つ。出るとは限らない'], ['rvn_hotel1', 'rvn_hotel2'])]
 RDEP = [
- place('rchk', 'チェックイン', 'hall', 24, 14, '🧳', ['チェックイン', '新しい広い出発ホール'], ['rvn_checkin1', 'rvn_checkin2']),
- place('rsec', '保安検査', 'info', 72, 32, '🛃', ['保安検査', 'トレイとコートとベルト'], ['rvn_sec1', 'rvn_sec2']),
- place('rshop', 'ギフトショップ', 'souk', 26, 50, '🎁', ['Napapiirin Lahja', '検査の前にも後にもある'], ['rvn_shop1', 'rvn_shop2']),
- place('rahk', 'Ahkio', 'cafe', 72, 66, '🍲', ['Ahkio Kitchen and Bar', '検査のあと・サーモンスープとトナカイバーガー'], ['rvn_ahkio1', 'rvn_ahkio2']),
- place('rgate', 'ゲート', 'hall', 28, 84, '🛫', ['出発ゲート', '雪の窓の前で'], ['rvn_gate1', 'rvn_gate2'])]
+ place('rchk', 'チェックイン', 'hall', 80, 15, '🧳', ['チェックイン', '新しい広い出発ホール'], ['rvn_checkin1', 'rvn_checkin2']),
+ place('rsec', '保安検査', 'info', 43, 15, '🛃', ['保安検査', 'トレイとコートとベルト'], ['rvn_sec1', 'rvn_sec2']),
+ place('rshop', 'ギフトショップ', 'souk', 32, 43, '🎁', ['Napapiirin Lahja', '検査の前にも後にもある'], ['rvn_shop1', 'rvn_shop2']),
+ place('rahk', 'Ahkio', 'cafe', 64, 36, '🍲', ['Ahkio Kitchen and Bar', '検査のあと・サーモンスープとトナカイバーガー'], ['rvn_ahkio1', 'rvn_ahkio2']),
+ place('rgate', 'ゲート', 'hall', 80, 57, '🛫', ['出発ゲート', '雪の窓の前で'], ['rvn_gate1', 'rvn_gate2'])]
 RVN_IDS = [i for p in RARR + RSTAY + RDEP for i in p['v']]
 
 # アテネ(タスク090 到着・タスク091 街と出発)。到着は3か所(入国審査は2場面を順に=seq)、街は3か所、出発は3か所(順に開く=seq)。
 # 背景はどれも実画(art.js の athimm1 ほか。到着=athens-arrival / 街=athens-street・athens-hotel / 出発=athens-departure)。
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。値段・便の時刻・ゲート番号は台詞にも説明にも出さない。
 AARR = [
- place('aimmig', '入国審査', 'info', 24, 16, '🛂', ['入国審査', '窓口に並ぶ・帽子とサングラスをとる・顔と指'], ['ath_immig1', 'ath_immig2'], seq=1),
- place('ataxi', 'タクシー乗り場', 'hall', 72, 46, '🚕', ['タクシー乗り場', '客引きを断って、正規の乗り場へ'], ['ath_taxi1']),
- place('ametro', '地下鉄の切符', 'info', 28, 78, '🚇', ['地下鉄の券売機', '空港用の切符をえらぶ'], ['ath_transit1'])]
+ place('aimmig', '入国審査', 'info', 80, 52, '🛂', ['入国審査', '窓口に並ぶ・帽子とサングラスをとる・顔と指'], ['ath_immig1', 'ath_immig2'], seq=1),
+ place('ataxi', 'タクシー乗り場', 'hall', 49, 68, '🚕', ['タクシー乗り場', '客引きを断って、正規の乗り場へ'], ['ath_taxi1']),
+ place('ametro', '地下鉄の切符', 'info', 81, 80, '🚇', ['地下鉄の券売機', '空港用の切符をえらぶ'], ['ath_transit1'])]
 ACITY = [
- place('acafe', 'タベルナ', 'cafe', 24, 18, '🥙', ['タベルナ(ギリシャの食堂)', 'ギロを注文・持ち帰り'], ['ath_cafe1']),
- place('ashop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', '革のサンダルとマスティハ'], ['ath_shop1']),
- place('ahotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['ath_hotel1'])]
+ place('acafe', 'タベルナ', 'cafe', 22, 49, '🥙', ['タベルナ(ギリシャの食堂)', 'ギロを注文・持ち帰り'], ['ath_cafe1']),
+ place('ashop', 'おみやげ屋', 'souk', 60, 58, '🛍️', ['おみやげ屋', '革のサンダルとマスティハ'], ['ath_shop1']),
+ place('ahotel', 'ホテル', 'hotel', 30, 74, '🏨', ['ホテル', 'チェックインと朝食'], ['ath_hotel1'])]
 ADEP = [
- place('acheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン', '荷物と席・早めに審査へ'], ['ath_checkin1'], seq=1),
- place('adepimm', '出国審査の列', 'info', 72, 46, '🛂', ['出国審査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
- place('agate', '搭乗口', 'hall', 28, 78, '🛫', ['搭乗口', '時刻と搭乗口の変更を確かめる'], ['ath_gate1'], seq=1)]
+ place('acheck', 'チェックイン', 'info', 82, 51, '🎫', ['チェックイン', '荷物と席・早めに審査へ'], ['ath_checkin1'], seq=1),
+ place('adepimm', '出国審査の列', 'info', 53, 70, '🛂', ['出国審査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
+ place('agate', '搭乗口', 'hall', 83, 80, '🛫', ['搭乗口', '時刻と搭乗口の変更を確かめる'], ['ath_gate1'], seq=1)]
 ATH_IDS = [i for p in AARR + ACITY + ADEP for i in p['v']]
 
 # ローマ(タスク094 到着4・街3・出発3)。到着は4か所(入国審査なし=シェンゲン圏内)、街は3か所、出発は3か所(鉄道。順に開く=seq)。
 # 背景はどれも実画(art.js の romXXX。到着=rome-arrival / 街=rome-street・rome-hotel / 出発=rome-departure。発車標の中身は別素材)。
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。運賃・時刻・ホーム番号・商品の値段は台詞にも説明にも出さない。
 MARR = [
- place('mbag', '手荷物の窓口', 'hall', 24, 16, '🧳', ['バゲージクレーム', 'ベルトの番号・荷物が出てこないとき'], ['rom_bag1']),
- place('minfo', '到着ロビー', 'info', 72, 36, '🙅', ['到着ロビー', '客引きを断って、案内所へ'], ['rom_info1']),
- place('mtaxi', 'タクシー乗り場', 'hall', 28, 58, '🚕', ['正規のタクシー乗り場', '定額かどうかを確かめて乗る'], ['rom_taxi1']),
- place('mtrain', '空港駅の窓口', 'info', 72, 80, '🚆', ['空港駅の切符売り場', 'レオナルド・エクスプレスの切符'], ['rom_train1'])]
+ place('mbag', '手荷物の窓口', 'hall', 19, 49, '🧳', ['バゲージクレーム', 'ベルトの番号・荷物が出てこないとき'], ['rom_bag1']),
+ place('minfo', '到着ロビー', 'info', 56, 62, '🙅', ['到着ロビー', '客引きを断って、案内所へ'], ['rom_info1']),
+ place('mtaxi', 'タクシー乗り場', 'hall', 55, 84, '🚕', ['正規のタクシー乗り場', '定額かどうかを確かめて乗る'], ['rom_taxi1']),
+ place('mtrain', '空港駅の窓口', 'info', 23, 76, '🚆', ['空港駅の切符売り場', 'レオナルド・エクスプレスの切符'], ['rom_train1'])]
 MCITY = [
- place('mcafe', 'ジェラテリア', 'cafe', 24, 18, '🍦', ['ジェラテリア', 'コーンかカップか・2つの味'], ['rom_cafe1']),
- place('mshop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', '値段と大きさを聞く'], ['rom_shop1']),
- place('mhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['rom_hotel1'])]
+ place('mcafe', 'ジェラテリア', 'cafe', 44, 38, '🍦', ['ジェラテリア', 'コーンかカップか・2つの味'], ['rom_cafe1']),
+ place('mshop', 'おみやげ屋', 'souk', 36, 55, '🛍️', ['おみやげ屋', '値段と大きさを聞く'], ['rom_shop1']),
+ place('mhotel', 'ホテル', 'hotel', 68, 50, '🏨', ['ホテル', 'チェックインと朝食'], ['rom_hotel1'])]
 MDEP = [
- place('mdtick', '切符の窓口', 'info', 24, 16, '🎫', ['テルミニ駅の切符の窓口', 'チューリッヒ行き・ミラノで乗り換え'], ['rom_dep_ticket1'], seq=1),
- place('mdplat', '発車標とホーム', 'hall', 72, 46, '📟', ['発車標とホーム', '発車標の見方・ホームの番号'], ['rom_dep_platform1'], seq=1),
- place('mdtrain', '車内', 'hall', 28, 78, '🚄', ['ミラノ行きの電車の中', '席を探す・荷物・車掌'], ['rom_dep_train1'], seq=1)]
+ place('mdtick', '切符の窓口', 'info', 40, 36, '🎫', ['テルミニ駅の切符の窓口', 'チューリッヒ行き・ミラノで乗り換え'], ['rom_dep_ticket1'], seq=1),
+ place('mdplat', '発車標とホーム', 'hall', 71, 51, '📟', ['発車標とホーム', '発車標の見方・ホームの番号'], ['rom_dep_platform1'], seq=1),
+ place('mdtrain', '車内', 'hall', 39, 60, '🚄', ['ミラノ行きの電車の中', '席を探す・荷物・車掌'], ['rom_dep_train1'], seq=1)]
 ROM_IDS = [i for p in MARR + MCITY + MDEP for i in p['v']]
 # チューリッヒ(タスク096)。到着4か所・街3か所・出発3か所。到着も出発も鉄道(Zürich HB)なので入国審査・出国審査・搭乗口は無い。
 # 背景はどれも実画(art.js の zurarr1 ほか。到着=zurich-arrival / 街=zurich-street・zurich-hotel / 出発=zurich-departure)。発車標の中身は別素材(zurich-board-fra-v1.png)。
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。値段・ホームの番号・正確な発車時刻は台詞にも説明にも出さない。
 ZARR = [
- place('zarr', '駅に着く', 'info', 24, 14, '🚉', ['チューリッヒ中央駅', '大ホールで大時計と発車標を見る'], ['zur_arr1']),
- place('zlock', 'コインロッカー', 'hall', 72, 34, '🧳', ['コインロッカー', '大きい荷物を預ける'], ['zur_locker1']),
- place('ztram', 'トラムの切符', 'hall', 28, 56, '🚋', ['トラム乗り場', '切符の買い方と、ホテルへ行くトラム'], ['zur_tram1']),
- place('zinfo', '案内所', 'info', 72, 78, 'ℹ️', ['案内所', '明日のホームと駅の出口をたずねる'], ['zur_info1'])]
+ place('zarr', '駅に着く', 'info', 36, 43, '🚉', ['チューリッヒ中央駅', '大ホールで大時計と発車標を見る'], ['zur_arr1']),
+ place('zlock', 'コインロッカー', 'hall', 67, 54, '🧳', ['コインロッカー', '大きい荷物を預ける'], ['zur_locker1']),
+ place('ztram', 'トラムの切符', 'hall', 31, 64, '🚋', ['トラム乗り場', '切符の買い方と、ホテルへ行くトラム'], ['zur_tram1']),
+ place('zinfo', '案内所', 'info', 62, 77, 'ℹ️', ['案内所', '明日のホームと駅の出口をたずねる'], ['zur_info1'])]
 ZCITY = [
- place('zcafe', 'カフェ', 'cafe', 24, 18, '☕', ['バンホフ通りのカフェ', 'エスプレッソと水・高さにびっくり'], ['zur_cafe1']),
- place('zshop', 'おみやげ屋', 'souk', 72, 46, '🍫', ['おみやげ屋', 'スイスチョコと小さい時計'], ['zur_shop1']),
- place('zhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['zur_hotel1'])]
+ place('zcafe', 'カフェ', 'cafe', 69, 60, '☕', ['バンホフ通りのカフェ', 'エスプレッソと水・高さにびっくり'], ['zur_cafe1']),
+ place('zshop', 'おみやげ屋', 'souk', 47, 66, '🍫', ['おみやげ屋', 'スイスチョコと小さい時計'], ['zur_shop1']),
+ place('zhotel', 'ホテル', 'hotel', 25, 60, '🏨', ['ホテル', 'チェックインと朝食'], ['zur_hotel1'])]
 ZDEP = [
- place('zboard', '発車標', 'info', 24, 16, '📋', ['大きな発車標', 'フランクフルト行きのホームを読む'], ['zur_dep_board1']),
- place('zticket', '切符の窓口', 'info', 72, 46, '🎫', ['切符の窓口', '時刻と席・直通かどうか'], ['zur_dep_ticket1']),
- place('ztrain', 'ホームと車内', 'hall', 28, 78, '🚆', ['ホームと車内', '席を探して、車掌に切符を見せる'], ['zur_dep_train1'])]
+ place('zboard', '発車標', 'info', 67, 59, '📋', ['大きな発車標', 'フランクフルト行きのホームを読む'], ['zur_dep_board1']),
+ place('zticket', '切符の窓口', 'info', 32, 59, '🎫', ['切符の窓口', '時刻と席・直通かどうか'], ['zur_dep_ticket1']),
+ place('ztrain', 'ホームと車内', 'hall', 48, 80, '🚆', ['ホームと車内', '席を探して、車掌に切符を見せる'], ['zur_dep_train1'])]
 ZUR_IDS = [i for p in ZARR + ZCITY + ZDEP for i in p['v']]
 # フランクフルト(タスク097 到着4場面＋街3場面＋出発3場面)。鉄道の旅(到着=チューリッヒからのICE・出発=ブリュッセル乗りかえでロンドンへ)。入国審査の場面は作らない。
 # 背景は実画4枚(art.js の frafarr ほか)。到着=frankfurt-arrival-v1(ベーカリー・案内所・トラム乗り場・案内係。出発の発車標の場面も同じ背景) / 街=frankfurt-street-v1・frankfurt-hotel-v1 / 出発=frankfurt-departure-v1。
 # ホテル・店の名前は出さない。値段・正確な発車時刻・ホーム番号・トラムの路線番号は台詞にも説明にも出さない。
 FARR = [
- place('farr', '駅に着く', 'hall', 24, 16, '🚉', ['フランクフルト中央駅', '大きな発車標と時計・ホテルへの行き方'], ['fra_arr1'], seq=1),
- place('fbakery', 'ベーカリー', 'cafe', 72, 32, '🥨', ['駅のベーカリー', 'プレッツェルとコーヒー・持ち帰り'], ['fra_bakery1']),
- place('ftram', '市内切符', 'info', 28, 56, '🚋', ['トラム乗り場', '市内切符の買い方と、トラムの選び方'], ['fra_tram1']),
- place('finfo', '案内所', 'info', 72, 78, 'ℹ️', ['案内所(ReiseZentrum)', 'ロンドン行きの確かめ方・出口の場所'], ['fra_info1'])]
+ place('farr', '駅に着く', 'hall', 32, 41, '🚉', ['フランクフルト中央駅', '大きな発車標と時計・ホテルへの行き方'], ['fra_arr1'], seq=1),
+ place('fbakery', 'ベーカリー', 'cafe', 59, 49, '🥨', ['駅のベーカリー', 'プレッツェルとコーヒー・持ち帰り'], ['fra_bakery1']),
+ place('ftram', '市内切符', 'info', 63, 71, '🚋', ['トラム乗り場', '市内切符の買い方と、トラムの選び方'], ['fra_tram1']),
+ place('finfo', '案内所', 'info', 32, 65, 'ℹ️', ['案内所(ReiseZentrum)', 'ロンドン行きの確かめ方・出口の場所'], ['fra_info1'])]
 FCITY = [
- place('fcafe', 'カフェ', 'cafe', 24, 18, '🌭', ['レーマー広場のカフェ', 'フランクフルターとりんごジュース'], ['fra_cafe1']),
- place('fshop', 'おみやげ屋', 'souk', 72, 46, '🏺', ['おみやげ屋', 'りんご酒用の水差し「ベンペル」'], ['fra_shop1']),
- place('fhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['fra_hotel1'])]
+ place('fcafe', 'カフェ', 'cafe', 20, 55, '🌭', ['レーマー広場のカフェ', 'フランクフルターとりんごジュース'], ['fra_cafe1']),
+ place('fshop', 'おみやげ屋', 'souk', 48, 55, '🏺', ['おみやげ屋', 'りんご酒用の水差し「ベンペル」'], ['fra_shop1']),
+ place('fhotel', 'ホテル', 'hotel', 38, 71, '🏨', ['ホテル', 'チェックインと朝食'], ['fra_hotel1'])]
 FDEP = [
- place('fboard', '発車標', 'hall', 24, 16, '🪧', ['大きな発車標', 'ブリュッセル行きのICEを探す'], ['fra_dep_board1'], seq=1),
- place('fticket', '窓口', 'info', 72, 46, '🎫', ['窓口(ReiseZentrum)', '切符の鉄道区間・座席・乗りかえ'], ['fra_dep_ticket1'], seq=1),
- place('ftrain', 'ホームと車内', 'hall', 28, 78, '🚆', ['ホームと車内', '席を探す・荷物・車掌に切符を見せる'], ['fra_dep_train1'], seq=1)]
+ place('fboard', '発車標', 'hall', 34, 41, '🪧', ['大きな発車標', 'ブリュッセル行きのICEを探す'], ['fra_dep_board1'], seq=1),
+ place('fticket', '窓口', 'info', 63, 56, '🎫', ['窓口(ReiseZentrum)', '切符の鉄道区間・座席・乗りかえ'], ['fra_dep_ticket1'], seq=1),
+ place('ftrain', 'ホームと車内', 'hall', 34, 65, '🚆', ['ホームと車内', '席を探す・荷物・車掌に切符を見せる'], ['fra_dep_train1'], seq=1)]
 FRA_IDS = [i for p in FARR + FCITY + FDEP for i in p['v']]
 # ホノルル(タスク101 到着4場面＋街3場面＋出発3場面)。到着=ニューヨークからの国内線(入国審査なし・中心は農産物申告書)。出発=シドニー行き国際線(米国の出国審査なし)。
 # 背景は実画4枚(art.js の hon〜)。場所の id は羽田(hboard・hgate など)とぶつからないよう hn〜 にする。店名・ホテル名・航空会社名・便名は出さない。値段・番号・時刻の数字は台詞にも説明にも出さない。
 HARR = [
- place('hnform', '農業検査', 'hall', 24, 16, '📝', ['農業検査のカウンター', '申告書と、果物・植物のチェック'], ['hnl_form1'], seq=1),
- place('hnbag', '荷物受取', 'hall', 72, 32, '🧳', ['荷物受取エリア', 'ベルトと、荷物が出てこないとき'], ['hnl_bag1']),
- place('hnlei', 'レイスタンド', 'cafe', 28, 56, '🌺', ['レイスタンド', '生花のレイを買う'], ['hnl_lei1']),
- place('hntrolley', 'ワイキキへ', 'info', 72, 78, '🚌', ['乗り場', 'バスとシャトルでワイキキへ'], ['hnl_trolley1'])]
+ place('hnform', '農業検査', 'hall', 64, 19, '📝', ['農業検査のカウンター', '申告書と、果物・植物のチェック'], ['hnl_form1'], seq=1),
+ place('hnbag', '荷物受取', 'hall', 21, 27, '🧳', ['荷物受取エリア', 'ベルトと、荷物が出てこないとき'], ['hnl_bag1']),
+ place('hnlei', 'レイスタンド', 'cafe', 50, 40, '🌺', ['レイスタンド', '生花のレイを買う'], ['hnl_lei1']),
+ place('hntrolley', 'ワイキキへ', 'info', 83, 43, '🚌', ['乗り場', 'バスとシャトルでワイキキへ'], ['hnl_trolley1'])]
 HCITY = [
- place('hncafe', 'シェイブアイス', 'cafe', 24, 18, '🍧', ['シェイブアイスの店', 'レインボーとスノーキャップ'], ['hnl_cafe1']),
- place('hnshop', 'おみやげ屋', 'souk', 72, 46, '🎁', ['おみやげ屋', 'マカダミアナッツと小さいウクレレ'], ['hnl_shop1']),
- place('hnhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインとラナイ'], ['hnl_hotel1'])]
+ place('hncafe', 'シェイブアイス', 'cafe', 30, 40, '🍧', ['シェイブアイスの店', 'レインボーとスノーキャップ'], ['hnl_cafe1']),
+ place('hnshop', 'おみやげ屋', 'souk', 72, 40, '🎁', ['おみやげ屋', 'マカダミアナッツと小さいウクレレ'], ['hnl_shop1']),
+ place('hnhotel', 'ホテル', 'hotel', 52, 58, '🏨', ['ホテル', 'チェックインとラナイ'], ['hnl_hotel1'])]
 HDEP = [
- place('hnboard', '出発案内', 'hall', 24, 16, '📋', ['大きな案内板', 'シドニー行きのゲートを探す'], ['hnl_dep_board1'], seq=1),
- place('hnticket', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['hnl_dep_ticket1'], seq=1),
- place('hngate', '保安検査', 'hall', 28, 78, '🛃', ['保安検査(TSA)', '靴・パソコン・ポケット'], ['hnl_dep_gate1'], seq=1)]
+ place('hnboard', '出発案内', 'hall', 21, 27, '📋', ['大きな案内板', 'シドニー行きのゲートを探す'], ['hnl_dep_board1'], seq=1),
+ place('hnticket', 'チェックイン', 'info', 50, 40, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['hnl_dep_ticket1'], seq=1),
+ place('hngate', '保安検査', 'hall', 83, 43, '🛃', ['保安検査(TSA)', '靴・パソコン・ポケット'], ['hnl_dep_gate1'], seq=1)]
 HON_IDS = [i for p in HARR + HCITY + HDEP for i in p['v']]
 # シドニー(タスク102 到着4場面＋街3場面＋出発3場面)。到着は入国(SmartGate→ゲートと窓口)→検疫→空港の駅。出発は保安→出国の順(実際のT1国際線の並びに合わせた)。
 # 背景は実画4枚(art.js の sydimm1 ほか)。ホテル・店の名前は出さない。値段・時刻・搭乗口の番号は台詞にも説明にも出さない。出発案内板の中身は別素材(sydney-board-sin-strip.png)。探知犬は別素材で後から足す(場面は係員との会話だけで成立)。
 SARR = [
- place('simmig1', 'SmartGate', 'info', 24, 16, '🛂', ['SmartGate', 'キオスクでパスポートを読み取り、チケットでゲートへ'], ['syd_immig1'], seq=1),
- place('simmig2', 'ゲートと窓口', 'info', 72, 30, '🚪', ['ゲートと窓口', 'ゲートが開かないとき・入国の質問'], ['syd_immig2']),
- place('squar', '検疫', 'hall', 28, 56, '🧳', ['検疫の申告', '食べ物は全部ことばで伝える'], ['syd_quarantine1']),
- place('strain', '空港の駅', 'info', 72, 78, '🚆', ['空港の駅', '街への電車・カードでタッチ'], ['syd_train1'])]
+ place('simmig1', 'SmartGate', 'info', 72, 53, '🛂', ['SmartGate', 'キオスクでパスポートを読み取り、チケットでゲートへ'], ['syd_immig1'], seq=1),
+ place('simmig2', 'ゲートと窓口', 'info', 63, 76, '🚪', ['ゲートと窓口', 'ゲートが開かないとき・入国の質問'], ['syd_immig2']),
+ place('squar', '検疫', 'hall', 24, 83, '🧳', ['検疫の申告', '食べ物は全部ことばで伝える'], ['syd_quarantine1']),
+ place('strain', '空港の駅', 'info', 29, 60, '🚆', ['空港の駅', '街への電車・カードでタッチ'], ['syd_train1'])]
 SCITY = [
- place('scafe', 'カフェ', 'cafe', 24, 18, '☕', ['街角のカフェ', 'フラット・ホワイトとホットチョコレート'], ['syd_cafe1']),
- place('sshop', 'おみやげ屋', 'souk', 72, 46, '🐨', ['おみやげ屋', 'コアラとカンガルーのぬいぐるみ'], ['syd_shop1']),
- place('shotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと部屋えらび'], ['syd_hotel1'])]
+ place('scafe', 'カフェ', 'cafe', 74, 56, '☕', ['街角のカフェ', 'フラット・ホワイトとホットチョコレート'], ['syd_cafe1']),
+ place('sshop', 'おみやげ屋', 'souk', 52, 63, '🐨', ['おみやげ屋', 'コアラとカンガルーのぬいぐるみ'], ['syd_shop1']),
+ place('shotel', 'ホテル', 'hotel', 29, 57, '🏨', ['ホテル', 'チェックインと部屋えらび'], ['syd_hotel1'])]
 SDEP = [
- place('scheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン', '荷物と席・シンガポール行き'], ['syd_dep_checkin1'], seq=1),
- place('sexit', '保安と出国', 'info', 72, 46, '🛂', ['保安検査と出国の確認', 'トレイ・液体・パスポート'], ['syd_dep_exit1'], seq=1),
- place('sgate', '搭乗口', 'hall', 28, 78, '🛫', ['出発案内板と搭乗口', 'シンガポール行きの行を探す'], ['syd_dep_gate1'], seq=1)]
+ place('scheck', 'チェックイン', 'info', 33, 59, '🎫', ['チェックイン', '荷物と席・シンガポール行き'], ['syd_dep_checkin1'], seq=1),
+ place('sexit', '保安と出国', 'info', 25, 80, '🛂', ['保安検査と出国の確認', 'トレイ・液体・パスポート'], ['syd_dep_exit1'], seq=1),
+ place('sgate', '搭乗口', 'hall', 62, 75, '🛫', ['出発案内板と搭乗口', 'シンガポール行きの行を探す'], ['syd_dep_gate1'], seq=1)]
 SYD_IDS = [i for p in SARR + SCITY + SDEP for i in p['v']]
 # ニューヨーク(タスク100 到着4場面＋街3場面＋出発3場面)。到着は飛行機(JFK)で米国の入国審査(CBP)あり。出発はホノルル行きの国内線(出国審査なし)。
 # 背景は実画4枚(art.js の nyc〜)。到着=newyork-arrival-v1(入国審査ホール)・街=newyork-street-v1(タイムズスクエア。タクシー乗り場もこの背景) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。
@@ -1217,6 +1218,35 @@ def rep(s, a, b, cnt=1):
     n = s.count(a)
     if n != cnt: raise SystemExit('PATCH MISS (%d!=%d): %s' % (n, cnt, a[:60]))
     return s.replace(a, b)
+
+# ---------- タスク126: 都市マップ背景(実地理)。920×1610 の画像を加工せず、全体が入る大きさの盤面(縦横比固定)にして敷く ----------
+# 画像は縦横比 0.5714。地図の枠(#map)を、使える領域にいっぱいに入る最大の 0.5714 の箱にそろえる(切り取らない・引き伸ばさない)。
+# 場所ボタンは盤面の%座標なので、箱が画像と同じ縦横比なら、どの画面でも画像の同じ場所に乗る。読めない・その画面に画像がないときは今までの描画。
+CMB_JS = r"""var CMB={f:__SPEC__,ims:{}};
+function cityMapBg(){
+ var f=CMB.f[MODE]||CMB.f['*']||null,cv=document.getElementById('mapbg'),ms=mapEl.style;
+ ms.flex='';ms.width='';ms.height='';ms.alignSelf='';ms.marginTop='';ms.boxSizing='';
+ if(cv)cv.style.background='';
+ if(!f)return false;
+ var im=CMB.ims[f];
+ if(!im){im=CMB.ims[f]=new Image();im.onerror=function(){im.bad=1};im.onload=function(){if(G.view==='map')drawMapBg()};im.src=ARTBASE+f}
+ if(im.bad||!im.complete||!im.naturalWidth)return false;
+ var r=mapEl.getBoundingClientRect(),bw=mapEl.offsetWidth-mapEl.clientWidth,bh=mapEl.offsetHeight-mapEl.clientHeight;
+ if(!r.width||!r.height)return true;
+ var asp=im.naturalWidth/im.naturalHeight,w=r.width-bw,h=w/asp,ah=r.height-bh;
+ if(h>ah){h=ah;w=h*asp}
+ w=Math.floor(w);h=Math.round(w/asp);
+ ms.boxSizing='content-box';ms.flex='none';ms.width=w+'px';ms.height=h+'px';ms.alignSelf='center';ms.marginTop='auto';
+ if(!cv){cv=document.createElement('canvas');cv.id='mapbg';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none';mapEl.insertBefore(cv,mapEl.firstChild)}
+ cv.width=1;cv.height=1;
+ cv.style.background="url('"+ARTBASE+f+"') 0 0/100% 100% no-repeat";
+ cv.style.imageRendering=(w*(window.devicePixelRatio||1)>=im.naturalWidth)?'pixelated':'auto';
+ return true}
+"""
+def citymap_patch(o, spec):
+    """spec: 画像のファイル名(全モード共通)か、{MODE: ファイル名}。ファイルがないモードは今までの描画"""
+    if isinstance(spec, str): spec = {'*': spec}
+    return rep(o, "function drawMapBg(){\n var cv2=", CMB_JS.replace('__SPEC__', json.dumps(spec)) + "function drawMapBg(){\n if(cityMapBg())return;\n var cv2=")
 SNOTE_OLD = '<p class="snote">音声は 保存も 送信も しません。発音の きろくは この端末の中だけに のこります。</p>'
 SNOTE_NEW = ('<p class="snote">声は、ゲームでは 保存しません。マイクの声は ブラウザの音声認識が 文字にします(Chrome は Google、Safari は Apple の サーバーに 声が おくられます)。'
              '「こえを おくる」を ONに した ときだけ、旅の はじめと おわりの 宣言の 声が、発音を しらべる ために Microsoft Azure に おくられます。発音の きろくは この端末の中だけに のこります。</p>')
@@ -1419,7 +1449,7 @@ def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace
 
 # ---------- ナイロビ(tour/index.html) ----------
 dn = dict(sub('sage_')); dn.update(sub('ticket_')); dn.update(sub('win_')); dn.update(sub('nbo_')); dn.update(sub('hnd_')); dn.update(sub('camp_'))
-main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HDEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), ids=J(TOUR_IDS))
+main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HND_DEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), ids=J(TOUR_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', 'doha/?check=1').replace('__OTHER_LABEL__', 'ドーハ')
 main += art_js('assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,h=S&&S.hub&&S.ctx&&S.ctx.bg,v=String(S&&S.vid||''),k=/2$/.test(v)?'2':'1';if(/^nbo_/.test(v)){if(g==='checkinQ')return'ncheckin'+k;if(g==='security')return'nsec'+k;if(g==='duty')return'nduty'+k;if(g==='lounge')return'nlounge'+k;if(g==='gate')return'ngate'+k;if(g==='cabinQ')return'cabinQ';if(g==='javaK')return'javaK';if(g==='artK')return'artK'}if(/^hnd_/.test(v)){if(g==='checkinT')return'hcheckin_st';if(g==='checkinQ')return'hcheckin_ow';if(g==='security')return'hsec';if(g==='immigH')return'hexit';if(/^hnd_plane_/.test(v)){if(g==='cabinQ')return'hcabin_ow';if(g==='cabinT')return'hcabin_st'}}if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(/^hnd_ev_ca_/.test(v))return 'cabinseat';if(/^hnd_ev_meal_/.test(v))return 'cabinmeal';if(g==='eikaiK')return'eikai';if(g==='campK')return'camp';return g==='npool'?'npool':g==='npoolq'?'npoolq':g==='nbar'?'nbar':(h==='nlobby'||g==='nlobby')?'nlobby':g==='nsong'?'nsong':g==='safariK'?'nsafari':g==='marketK'?'nmarket':g==='nroom'?'nroom':g==='sim'?'simshop':(g==='sage'||h==='sage')?'sage':((g==='tdesk'||g==='rtmap')?'ticket':(g==='taxi'?'nairobi':(g==='immig'?'immig':(g==='baggage'?'bagclaim':(g==='hgateOW'?'hgate_ow':(g==='hgateST'?'hgate_st':null))))))}")   # 羽田の出発(タスク067): vid が hnd_ のとき bg checkinQ→hcheckin_ow・security→hsec・immigH→hexit、機内の会話(hnd_plane_)は cabinQ→hcabin_ow・cabinT→hcabin_st(hnd_ev_ca_/hnd_ev_meal_ の cabinseat・cabinmeal は従来どおり)。本編側だけ。# ナイロビ出発まわり(タスク054: bg が checkinQ/security/duty/lounge/gate で vid が nbo_ のとき。羽田・ドーハの同名の bg は対象外。末尾の 2 で2つ目の配置)・羽田の出発ゲート(タスク043。券で絵が出し分け)・賢者の広間(sage_1〜3の会話・賢者のメニュー)・チケット売り場(窓口の全場面 ticket_*・win_*。bg が tdesk か rtmap。タスク041)・ナイロビ到着(タクシー乗り場)・入国審査・手荷物受け取り(bg が baggage。ナイロビだけ。タスク045)
 main += _rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload()))   # タスク078: 合宿デモ(ナイロビ tour/ だけ)
@@ -1490,9 +1520,8 @@ o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;", "function pickV(pl){\n
 o = rep(o, "b.classList.toggle('on',b.dataset.m===MODE)});", "b.classList.toggle('on',b.dataset.m===MODE);if(b.dataset.m==='sage')b.hidden=!!save.ticket&&!window.__CHK;if(b.dataset.m==='hdep')b.hidden=!hdepOn()&&!window.__CHK;if(b.dataset.m==='hret')b.hidden=!hretOn()&&!window.__CHK;if(b.dataset.m==='eikai')b.hidden=!window.__CHK;if(b.dataset.m==='camp')b.hidden=!window.__CHK});")
 o = rep(o, "dep:['#e9e2f2','#d9d0e8','#8a7ac0']}[MODE]", "dep:['#e9e2f2','#d9d0e8','#8a7ac0'],sage:['#e4dff2','#d3cbe8','#8a7ac0'],hdep:['#dfe6f2','#cdd7ea','#8a98c0'],hret:['#dfe6f2','#cdd7ea','#8a98c0'],stay:['#efe4c4','#e2d3a6','#c9a05a'],eikai:['#efe4c4','#e2d3a6','#c9a05a'],camp:['#efe4c4','#e2d3a6','#c9a05a']}[MODE]")   # 058: 滞在タブの地図の色(明るい砂色。暗くしない)
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2f7a4a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
-# タスク055: 賢者モードのマップだけ実画の背景(sage-map-bg-v1.png 960×1536)。要素いっぱいに引き伸ばす(100%×100%。cover は使わない=ノード位置とカームゾーンがずれるため)。他モードの描画は変えない。読めないときは今までの描画
-o = rep(o, "function drawMapBg(){\n var cv2=", "function sageMapBg(cv){var im=window.__SMI;if(!im){im=window.__SMI=new Image();im.onerror=function(){im.bad=1};im.onload=function(){if(G.view==='map'&&MODE==='sage')drawMapBg()};im.src=ARTBASE+'sage-map-bg-v1.png'}if(im.bad||!im.complete||!im.naturalWidth)return false;cv.style.background=\"url('\"+ARTBASE+\"sage-map-bg-v1.png') 0 0/100% 100% no-repeat\";return true}\nfunction drawMapBg(){\n var cv2=")
-o = rep(o, "cv2.width=cw;cv2.height=ch;var g=cv2.getContext('2d');\n", "cv2.width=cw;cv2.height=ch;var g=cv2.getContext('2d');\n if(MODE==='sage'&&sageMapBg(cv2))return;cv2.style.background='';\n")
+# タスク126: 賢者・羽田・ナイロビの地図は実地理の背景(sage / haneda / nairobi。920×1610)。賢者は 055 の引き伸ばし(960×1536・100%×100%)をやめ、全体が入る盤面にそろえる(下の citymap_patch)。
+o = citymap_patch(o, {'sage': 'sage-map-bg-v1.png', 'hdep': 'haneda-map-bg-v1.png', 'hret': 'haneda-map-bg-v1.png', 'arr': 'nairobi-map-bg-v1.png', 'stay': 'nairobi-map-bg-v1.png', 'air': 'nairobi-map-bg-v1.png', 'dep': 'nairobi-map-bg-v1.png', 'eikai': 'nairobi-map-bg-v1.png'})   # camp(場所なしのデモ)は今までの描画
 # タスク055: ノードの余白。カード=内側に8px(アイコンが枠に触れない)、札=縦に余白(下を厚め)
 o = rep(o, ".node{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;padding:0;", ".node{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;padding:8px;")
 o = rep(o, "border:2px solid var(--brown);border-radius:6px;padding:0 6px}", "border:2px solid var(--brown);border-radius:6px;padding:4px 10px 6px;line-height:14px}")
@@ -1588,6 +1617,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'doha');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'doha'), exist_ok=True)
+o = citymap_patch(o, 'doha-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'doha', 'index.html'), 'w', encoding='utf-8').write(o)
 print('doha built', len(o), 'bytes; dialogues', len(dd), 'words', sum(len(v['words']) for v in dd.values()))
 print('missing IPA:', missing)
@@ -1621,6 +1651,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rovaniemi');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'rovaniemi'), exist_ok=True)
+o = citymap_patch(o, 'rovaniemi-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'rovaniemi', 'index.html'), 'w', encoding='utf-8').write(o)
 print('rovaniemi built', len(o), 'bytes; dialogues', len(dr), 'words', sum(len(v['words']) for v in dr.values()))
 print('missing IPA (all):', missing)
@@ -1656,6 +1687,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'athens');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'athens'), exist_ok=True)
+o = citymap_patch(o, 'athens-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'athens', 'index.html'), 'w', encoding='utf-8').write(o)
 print('athens built', len(o), 'bytes; dialogues', len(da), 'words', sum(len(v['words']) for v in da.values()))
 print('missing IPA (athens):', missing)
@@ -1693,6 +1725,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rome');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'rome'), exist_ok=True)
+o = citymap_patch(o, 'rome-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'rome', 'index.html'), 'w', encoding='utf-8').write(o)
 print('rome built', len(o), 'bytes; dialogues', len(dm), 'words', sum(len(v['words']) for v in dm.values()))
 print('missing IPA (rome):', missing)
@@ -1727,6 +1760,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'zurich');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'zurich'), exist_ok=True)
+o = citymap_patch(o, 'zurich-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'zurich', 'index.html'), 'w', encoding='utf-8').write(o)
 print('zurich built', len(o), 'bytes; dialogues', len(dz), 'words', sum(len(v['words']) for v in dz.values()))
 print('missing IPA (zurich):', missing)
@@ -1762,6 +1796,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'frankfurt');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'frankfurt'), exist_ok=True)
+o = citymap_patch(o, 'frankfurt-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'frankfurt', 'index.html'), 'w', encoding='utf-8').write(o)
 print('frankfurt built', len(o), 'bytes; dialogues', len(df), 'words', sum(len(v['words']) for v in df.values()))
 print('missing IPA (frankfurt):', missing)
@@ -1796,6 +1831,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'honolulu'), exist_ok=True)
+o = citymap_patch(o, 'honolulu-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'honolulu', 'index.html'), 'w', encoding='utf-8').write(o)
 print('honolulu built', len(o), 'bytes; dialogues', len(dh), 'words', sum(len(v['words']) for v in dh.values()))
 print('missing IPA (honolulu):', missing)
@@ -1830,6 +1866,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'sydney');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'sydney'), exist_ok=True)
+o = citymap_patch(o, 'sydney-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'sydney', 'index.html'), 'w', encoding='utf-8').write(o)
 print('sydney built', len(o), 'bytes; dialogues', len(ds), 'words', sum(len(v['words']) for v in ds.values()))
 print('missing IPA (sydney):', missing)

@@ -2071,7 +2071,28 @@ function drawFront(){
 var mapEl=$m('map'),pathsEl=$m('paths'),nodeEls={},heroEl,buddyEl;
 function mkWalker(id,map,pal,px){var d=el('div','walker');d.id=id;var cc=document.createElement('canvas');cc.width=map[0].length*px;cc.height=map.length*px;sp2c(cc.getContext('2d'),map,pal,px);d.appendChild(cc);return d}
 function sp2c(g,map,pal,px){for(var r=0;r<map.length;r++)for(var k=0;k<map[r].length;k++){var ch=map[r].charAt(k);if(ch!=='.'){g.fillStyle=pal[ch];g.fillRect(k*px,r*px,px,px)}}}
+var CMB={f:{"*": "athens-map-bg-v1.png"},ims:{}};
+function cityMapBg(){
+ var f=CMB.f[MODE]||CMB.f['*']||null,cv=document.getElementById('mapbg'),ms=mapEl.style;
+ ms.flex='';ms.width='';ms.height='';ms.alignSelf='';ms.marginTop='';ms.boxSizing='';
+ if(cv)cv.style.background='';
+ if(!f)return false;
+ var im=CMB.ims[f];
+ if(!im){im=CMB.ims[f]=new Image();im.onerror=function(){im.bad=1};im.onload=function(){if(G.view==='map')drawMapBg()};im.src=ARTBASE+f}
+ if(im.bad||!im.complete||!im.naturalWidth)return false;
+ var r=mapEl.getBoundingClientRect(),bw=mapEl.offsetWidth-mapEl.clientWidth,bh=mapEl.offsetHeight-mapEl.clientHeight;
+ if(!r.width||!r.height)return true;
+ var asp=im.naturalWidth/im.naturalHeight,w=r.width-bw,h=w/asp,ah=r.height-bh;
+ if(h>ah){h=ah;w=h*asp}
+ w=Math.floor(w);h=Math.round(w/asp);
+ ms.boxSizing='content-box';ms.flex='none';ms.width=w+'px';ms.height=h+'px';ms.alignSelf='center';ms.marginTop='auto';
+ if(!cv){cv=document.createElement('canvas');cv.id='mapbg';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none';mapEl.insertBefore(cv,mapEl.firstChild)}
+ cv.width=1;cv.height=1;
+ cv.style.background="url('"+ARTBASE+f+"') 0 0/100% 100% no-repeat";
+ cv.style.imageRendering=(w*(window.devicePixelRatio||1)>=im.naturalWidth)?'pixelated':'auto';
+ return true}
 function drawMapBg(){
+ if(cityMapBg())return;
  var cv2=document.getElementById('mapbg');
  if(!cv2){cv2=document.createElement('canvas');cv2.id='mapbg';cv2.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none';mapEl.insertBefore(cv2,mapEl.firstChild)}
  var W2=mapEl.clientWidth,H2=mapEl.clientHeight;if(!W2||!H2)return;
@@ -3573,9 +3594,9 @@ function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')|
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
-   build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
+   build.py が "https://relay.example.test" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
 var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=2;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
-var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
+var RELAY_URL="https://relay.example.test";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
 
@@ -4272,7 +4293,7 @@ var FT=(function(){
  self.exit=function(){if(alive()&&st.on&&!st.closing){byeFlow();return true}return false};
  return self})();
 
-var PLACES_AARR=[{"id": "aimmig", "name": "入国審査", "snd": "info", "x": 24, "y": 16, "ico": "🛂", "tip": ["入国審査", "窓口に並ぶ・帽子とサングラスをとる・顔と指"], "v": ["ath_immig1", "ath_immig2"], "seq": 1}, {"id": "ataxi", "name": "タクシー乗り場", "snd": "hall", "x": 72, "y": 46, "ico": "🚕", "tip": ["タクシー乗り場", "客引きを断って、正規の乗り場へ"], "v": ["ath_taxi1"]}, {"id": "ametro", "name": "地下鉄の切符", "snd": "info", "x": 28, "y": 78, "ico": "🚇", "tip": ["地下鉄の券売機", "空港用の切符をえらぶ"], "v": ["ath_transit1"]}],PLACES_ACITY=[{"id": "acafe", "name": "タベルナ", "snd": "cafe", "x": 24, "y": 18, "ico": "🥙", "tip": ["タベルナ(ギリシャの食堂)", "ギロを注文・持ち帰り"], "v": ["ath_cafe1"]}, {"id": "ashop", "name": "おみやげ屋", "snd": "souk", "x": 72, "y": 46, "ico": "🛍️", "tip": ["おみやげ屋", "革のサンダルとマスティハ"], "v": ["ath_shop1"]}, {"id": "ahotel", "name": "ホテル", "snd": "hotel", "x": 28, "y": 76, "ico": "🏨", "tip": ["ホテル", "チェックインと朝食"], "v": ["ath_hotel1"]}],PLACES_ADEP=[{"id": "acheck", "name": "チェックイン", "snd": "info", "x": 24, "y": 16, "ico": "🎫", "tip": ["チェックイン", "荷物と席・早めに審査へ"], "v": ["ath_checkin1"], "seq": 1}, {"id": "adepimm", "name": "出国審査の列", "snd": "info", "x": 72, "y": 46, "ico": "🛂", "tip": ["出国審査の列", "出発30分前・優先をたのむ"], "v": ["ath_depimmig1"], "seq": 1}, {"id": "agate", "name": "搭乗口", "snd": "hall", "x": 28, "y": 78, "ico": "🛫", "tip": ["搭乗口", "時刻と搭乗口の変更を確かめる"], "v": ["ath_gate1"], "seq": 1}];
+var PLACES_AARR=[{"id": "aimmig", "name": "入国審査", "snd": "info", "x": 80, "y": 52, "ico": "🛂", "tip": ["入国審査", "窓口に並ぶ・帽子とサングラスをとる・顔と指"], "v": ["ath_immig1", "ath_immig2"], "seq": 1}, {"id": "ataxi", "name": "タクシー乗り場", "snd": "hall", "x": 49, "y": 68, "ico": "🚕", "tip": ["タクシー乗り場", "客引きを断って、正規の乗り場へ"], "v": ["ath_taxi1"]}, {"id": "ametro", "name": "地下鉄の切符", "snd": "info", "x": 81, "y": 80, "ico": "🚇", "tip": ["地下鉄の券売機", "空港用の切符をえらぶ"], "v": ["ath_transit1"]}],PLACES_ACITY=[{"id": "acafe", "name": "タベルナ", "snd": "cafe", "x": 22, "y": 49, "ico": "🥙", "tip": ["タベルナ(ギリシャの食堂)", "ギロを注文・持ち帰り"], "v": ["ath_cafe1"]}, {"id": "ashop", "name": "おみやげ屋", "snd": "souk", "x": 60, "y": 58, "ico": "🛍️", "tip": ["おみやげ屋", "革のサンダルとマスティハ"], "v": ["ath_shop1"]}, {"id": "ahotel", "name": "ホテル", "snd": "hotel", "x": 30, "y": 74, "ico": "🏨", "tip": ["ホテル", "チェックインと朝食"], "v": ["ath_hotel1"]}],PLACES_ADEP=[{"id": "acheck", "name": "チェックイン", "snd": "info", "x": 82, "y": 51, "ico": "🎫", "tip": ["チェックイン", "荷物と席・早めに審査へ"], "v": ["ath_checkin1"], "seq": 1}, {"id": "adepimm", "name": "出国審査の列", "snd": "info", "x": 53, "y": 70, "ico": "🛂", "tip": ["出国審査の列", "出発30分前・優先をたのむ"], "v": ["ath_depimmig1"], "seq": 1}, {"id": "agate", "name": "搭乗口", "snd": "hall", "x": 83, "y": 80, "ico": "🛫", "tip": ["搭乗口", "時刻と搭乗口の変更を確かめる"], "v": ["ath_gate1"], "seq": 1}];
 PLACES_AIR=PLACES_AARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
 PLACES_AARR.concat(PLACES_ACITY,PLACES_ADEP).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=["ath_immig1", "ath_immig2", "ath_taxi1", "ath_transit1", "ath_cafe1", "ath_shop1", "ath_hotel1", "ath_checkin1", "ath_depimmig1", "ath_gate1"];

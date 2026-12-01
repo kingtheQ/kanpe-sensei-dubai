@@ -93,7 +93,7 @@ def newctx(br, prefs=None, vp=(390, 780), nomic=False):
     return ctx
 def open_scene(ctx, base, vid='doh_immig1'):   # タスク092でドーハも新しい流れになったので、旧形式の確認は doh_immig1 の写しから conv/flow2 を外した場面(zz_old_fmt)を実行時に作って使う
     q = ctx.new_page(); errs = []; q.on('pageerror', lambda e: errs.append(str(e)[:160])); q.route('**/tour/index.html*', hooked); q.route('**/tour/doha/index.html*', hooked)
-    q.goto(base + ('/tour/doha/index.html?check=1' if vid.startswith('doh_') else '/tour/index.html?check=1')); q.wait_for_timeout(1500); q.mouse.click(215, 450); q.wait_for_timeout(500)
+    q.goto(base + ('/tour/doha/index.html?check=1' if vid.startswith('doh_') else '/tour/index.html?check=1')); q.wait_for_timeout(1500); q.mouse.click(4, 450); q.wait_for_timeout(500)
     if vid == 'doh_immig1':   # 旧形式の写しを作って、チェックモードを通さず直接始める
         q.evaluate("()=>{var T=__T,o=JSON.parse(JSON.stringify(T.DLG.doh_immig1));delete o.conv;delete o.flow2;o.lines.forEach(function(l,i){if(i%2&&l.opts){l.y=l.opts[0].y;l.jp=l.opts[0].jp;delete l.opts;delete l.fork;delete l.cards}});T.DLG.zz_old_fmt=o;var pl=null;for(var k in T.PBY){var p=T.PBY[k];if(p&&p.v&&p.v.indexOf('doh_immig1')>=0){pl=p;break}} T.startVid(pl,'zz_old_fmt',null)}"); q.wait_for_timeout(600)
     else:

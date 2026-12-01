@@ -40,7 +40,7 @@ srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 def boot(br, url='/tour/doha/index.html', route='**/tour/doha/index.html'):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1)
     pg = ctx.new_page(); pg.add_init_script(INIT); pg.route(route, hooked)
-    pg.goto(base + url); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800); return pg
+    pg.goto(base + url); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800); return pg
 def snap(p):
     d = p.evaluate("()=>document.getElementById('sceneA').toDataURL('image/png')")
     return np.array(Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGB')).astype(int)
@@ -120,7 +120,7 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1)
     pf = ctx.new_page(); pf.add_init_script(INIT); pf.route('**/tour/doha/index.html', hooked)
     pf.route('**/doha-corniche-v1.png', lambda r: r.abort())
-    pf.goto(base + '/tour/doha/index.html'); pf.wait_for_timeout(1200); pf.mouse.click(215, 450); pf.wait_for_timeout(800)
+    pf.goto(base + '/tour/doha/index.html'); pf.wait_for_timeout(1200); pf.mouse.click(4, 450); pf.wait_for_timeout(800)
     play(pf, 'doh_city_c2'); pf.wait_for_timeout(3000)
     info = pf.evaluate("()=>({hid:document.getElementById('scene').hidden,hidA:document.getElementById('sceneA').hidden,fail:!!window.__T.ARTFAIL.dcorn})")
     chk('背景が読めない: ドット描画(BGS.ccorn)に落ちる・実画のキャンバスは出ない', info['fail'] and not info['hid'] and info['hidA'], info)

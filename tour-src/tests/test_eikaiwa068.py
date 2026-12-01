@@ -77,7 +77,7 @@ with sync_playwright() as pw:
         ctx.add_init_script("window.__perr=[];window.addEventListener('error',function(e){window.__perr.push(String(e.message))});localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
         p = ctx.new_page(); p.route('**/tour/index.html*', route); return p
     # ---------- (2) 通常モード ----------
-    pn = mk(); pn.goto(base + '/tour/index.html'); pn.wait_for_timeout(1500); pn.mouse.click(215, 450); pn.wait_for_timeout(600)
+    pn = mk(); pn.goto(base + '/tour/index.html'); pn.wait_for_timeout(1500); pn.mouse.click(4, 450); pn.wait_for_timeout(600)
     chk('2a 通常: CHECKボタンがない', pn.evaluate("()=>!document.getElementById('chkBtn')"))
     chk('2b 通常: 英会話のタブ(.mbtn[data-m=eikai])は隠れている', pn.evaluate("()=>{var b=document.querySelector('.mbtn[data-m=eikai]');return !!b&&b.hidden===true}"))
     chk('2c 通常: 本編の場面の数え(TOUR_IDS)に nbo_eikaiwa1 は入らない・場所 eikai は到着/空港/出発の場所一覧にない', pn.evaluate("()=>{var T=__T;var ids=T.TOUR_IDS.indexOf('nbo_eikaiwa1')<0;var inAny=['arr','stay','air','dep','hdep','hret','sage'].some(function(k){return T.MODES[k].p.some(function(p){return p.id==='eikai'||(p.v||[]).indexOf('nbo_eikaiwa1')>=0})});return ids&&!inAny}"))
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     chk('2d 既存の ART(%d項目。タスク075の nroom・089の ticket(窓口の地図)・085の hsec/hexit/hcabin/cabinQ/javaK/artK・093で背景を v2 に替えたアテネ ath*・096で足したチューリッヒ zur*・102で足したシドニー syd*・100で足したニューヨーク nyc*・125でホテルの背景を v2 に替えた fraf*(フランクフルト)・honhotel・lishotel を除く)の中身が変更前(HEAD)と同じ' % len(old['old']), cur['old'] == old['old'])
     chk('2e 既存の場面のうち057で変えていないもの(nbo_java1・room)の台本が変更前と同じ', cur['dl'] == old['dl'])
     # ---------- (3) チェックモード ----------
-    p = mk(); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(215, 450); p.wait_for_timeout(600)
+    p = mk(); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
     chk('3a チェックモードの一覧に nbo_eikaiwa1 のボタンがある(場所 eikai・英会話カフェ)', p.evaluate("()=>[].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='nbo_eikaiwa1'})") and p.evaluate("()=>/英会話カフェ\\s+\\[eikai\\]/.test(document.getElementById('chkPan').innerText)"))
     p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='nbo_eikaiwa1'})[0].click()}"); p.wait_for_timeout(2500)
@@ -130,7 +130,7 @@ with sync_playwright() as pw:
     chk('5d 切り替えはゆっくり: ランプ(ゆるやかな明滅)%.1f秒・窓の影%.1f秒・湯気%.1f秒おき(いまの同種の strip は 0.5〜2.5 秒)。実測の間隔も設定より速くない' % (stp['lamps'], stp['window'], stp['steam']),
         .5 <= stp['lamps'] <= 1.0 and 1.0 <= stp['window'] <= 2.5 and .7 <= stp['steam'] <= 1.5 and g['lamp'] >= stp['lamps'] * .9 and g['win'] >= stp['window'] * .9 and g['steam'] >= stp['steam'] * .9, (stp, g))
     # ---------- (6) 会話 ----------
-    p2 = mk(); p2.goto(base + '/tour/index.html?check=1'); p2.wait_for_timeout(1500); p2.mouse.click(215, 450); p2.wait_for_timeout(600)
+    p2 = mk(); p2.goto(base + '/tour/index.html?check=1'); p2.wait_for_timeout(1500); p2.mouse.click(4, 450); p2.wait_for_timeout(600)
     p2.evaluate("""()=>{window.__ph=[];window.__txt=[];window.__sp=[];var o=speechSynthesis.speak;speechSynthesis.speak=function(u){window.__sp.push(u.text);return o.apply(this,arguments)};
       setInterval(function(){try{var T=__T;var a=window.__ph;if(a[a.length-1]!==T.G.phase)a.push(T.G.phase);window.__txt.push((document.getElementById('msgText')||{}).textContent+'|'+((document.getElementById('panel')||{}).innerText||'').replace(/\\s+/g,' '))}catch(e){}},40)}""")
     dl = p2.evaluate("()=>__T.DLG.nbo_eikaiwa1")
@@ -159,7 +159,7 @@ with sync_playwright() as pw:
     chk('7 先生が話しているあいだ、頭の上に「…」の吹き出しが出る', p2.evaluate('()=>window.__bub'))
     # 聞き取りに失敗したときの流れは既存の場面のまま: 2回失敗→3回目に通れば進む。3回失敗すると「ヘルプ」(ルルが代わりに言う)が出て、押すと進む
     def run_fail(nbad, use_help):
-        q = mk(); q.goto(base + '/tour/index.html?check=1'); q.wait_for_timeout(1500); q.mouse.click(215, 450); q.wait_for_timeout(600)
+        q = mk(); q.goto(base + '/tour/index.html?check=1'); q.wait_for_timeout(1500); q.mouse.click(4, 450); q.wait_for_timeout(600)
         q.evaluate("(n)=>{var P=window.SpeechRecognition.prototype,os=P.start;window.__bad=n;window.__srn=0;P.start=function(){window.__srn++;if(window.__bad>0){window.__bad--;var me=this;setTimeout(function(){var rs=[{transcript:'blah blah blah',confidence:.5}];rs.isFinal=true;if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},60);return}return os.apply(this,arguments)}}", nbad)
         q.evaluate("()=>document.getElementById('chkBtn').click()"); q.wait_for_timeout(150)
         q.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='nbo_eikaiwa1'})[0].click()}"); q.wait_for_timeout(600); q.click('.btn.go'); helped = False

@@ -2071,7 +2071,28 @@ function drawFront(){
 var mapEl=$m('map'),pathsEl=$m('paths'),nodeEls={},heroEl,buddyEl;
 function mkWalker(id,map,pal,px){var d=el('div','walker');d.id=id;var cc=document.createElement('canvas');cc.width=map[0].length*px;cc.height=map.length*px;sp2c(cc.getContext('2d'),map,pal,px);d.appendChild(cc);return d}
 function sp2c(g,map,pal,px){for(var r=0;r<map.length;r++)for(var k=0;k<map[r].length;k++){var ch=map[r].charAt(k);if(ch!=='.'){g.fillStyle=pal[ch];g.fillRect(k*px,r*px,px,px)}}}
+var CMB={f:{"*": "rovaniemi-map-bg-v1.png"},ims:{}};
+function cityMapBg(){
+ var f=CMB.f[MODE]||CMB.f['*']||null,cv=document.getElementById('mapbg'),ms=mapEl.style;
+ ms.flex='';ms.width='';ms.height='';ms.alignSelf='';ms.marginTop='';ms.boxSizing='';
+ if(cv)cv.style.background='';
+ if(!f)return false;
+ var im=CMB.ims[f];
+ if(!im){im=CMB.ims[f]=new Image();im.onerror=function(){im.bad=1};im.onload=function(){if(G.view==='map')drawMapBg()};im.src=ARTBASE+f}
+ if(im.bad||!im.complete||!im.naturalWidth)return false;
+ var r=mapEl.getBoundingClientRect(),bw=mapEl.offsetWidth-mapEl.clientWidth,bh=mapEl.offsetHeight-mapEl.clientHeight;
+ if(!r.width||!r.height)return true;
+ var asp=im.naturalWidth/im.naturalHeight,w=r.width-bw,h=w/asp,ah=r.height-bh;
+ if(h>ah){h=ah;w=h*asp}
+ w=Math.floor(w);h=Math.round(w/asp);
+ ms.boxSizing='content-box';ms.flex='none';ms.width=w+'px';ms.height=h+'px';ms.alignSelf='center';ms.marginTop='auto';
+ if(!cv){cv=document.createElement('canvas');cv.id='mapbg';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none';mapEl.insertBefore(cv,mapEl.firstChild)}
+ cv.width=1;cv.height=1;
+ cv.style.background="url('"+ARTBASE+f+"') 0 0/100% 100% no-repeat";
+ cv.style.imageRendering=(w*(window.devicePixelRatio||1)>=im.naturalWidth)?'pixelated':'auto';
+ return true}
 function drawMapBg(){
+ if(cityMapBg())return;
  var cv2=document.getElementById('mapbg');
  if(!cv2){cv2=document.createElement('canvas');cv2.id='mapbg';cv2.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;z-index:0;pointer-events:none';mapEl.insertBefore(cv2,mapEl.firstChild)}
  var W2=mapEl.clientWidth,H2=mapEl.clientHeight;if(!W2||!H2)return;
@@ -3663,9 +3684,9 @@ function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')|
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
-   build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
+   build.py が "https://relay.example.test" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
 var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=2;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
-var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
+var RELAY_URL="https://relay.example.test";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
 
@@ -4362,7 +4383,7 @@ var FT=(function(){
  self.exit=function(){if(alive()&&st.on&&!st.closing){byeFlow();return true}return false};
  return self})();
 
-var PLACES_RARR=[{"id": "rimmig", "name": "入国審査", "snd": "info", "x": 24, "y": 14, "ico": "🛂", "tip": ["入国審査", "口数の少ない係官と、パスポート"], "v": ["rvn_immig1", "rvn_immig2"]}, {"id": "rbag", "name": "手荷物受け取り", "snd": "hall", "x": 72, "y": 32, "ico": "🧳", "tip": ["バゲージクレーム", "雪の国の荷物とコート"], "v": ["rvn_bag1", "rvn_bag2"]}, {"id": "rlobby", "name": "到着ロビー", "snd": "hall", "x": 26, "y": 50, "ico": "🌌", "tip": ["到着ロビー", "床に光の線・北極圏ライン"], "v": ["rvn_lobby1", "rvn_lobby2"]}, {"id": "rwifi", "name": "無料Wi-Fi", "snd": "info", "x": 72, "y": 66, "ico": "📶", "tip": ["Rovaniemi Airport Free Wi-Fi", "ネットにつなぐ"], "v": ["rvn_wifi1", "rvn_wifi2"]}, {"id": "rbus", "name": "バス乗り場", "snd": "hall", "x": 28, "y": 84, "ico": "🚌", "tip": ["バス乗り場", "サンタクロース村へ・8番かAirport Express"], "v": ["rvn_bus1", "rvn_bus2"]}],PLACES_RSTAY=[{"id": "rvil", "name": "村の広場", "snd": "hall", "x": 24, "y": 14, "ico": "🎄", "tip": ["サンタクロース村の広場", "北極圏のラインをまたぐ"], "v": ["rvn_village1", "rvn_village2"]}, {"id": "rpost", "name": "郵便局", "snd": "info", "x": 72, "y": 32, "ico": "✉️", "tip": ["サンタクロース村の郵便局", "はがきと特別な消印"], "v": ["rvn_post1", "rvn_post2"]}, {"id": "rsanta", "name": "サンタに会う", "snd": "hotel", "x": 26, "y": 50, "ico": "🎅", "tip": ["サンタクロース・オフィス", "毎日会える・入場無料"], "v": ["rvn_santa1", "rvn_santa2"]}, {"id": "rrein", "name": "トナカイ", "snd": "beach", "x": 72, "y": 66, "ico": "🦌", "tip": ["トナカイにあいにいく", "雪の道とそり"], "v": ["rvn_reindeer1", "rvn_reindeer2"]}, {"id": "rhotel", "name": "ホテルの夜", "snd": "hotel", "x": 28, "y": 84, "ico": "🌌", "tip": ["ホテル(夜)", "オーロラを待つ。出るとは限らない"], "v": ["rvn_hotel1", "rvn_hotel2"]}],PLACES_RDEP=[{"id": "rchk", "name": "チェックイン", "snd": "hall", "x": 24, "y": 14, "ico": "🧳", "tip": ["チェックイン", "新しい広い出発ホール"], "v": ["rvn_checkin1", "rvn_checkin2"]}, {"id": "rsec", "name": "保安検査", "snd": "info", "x": 72, "y": 32, "ico": "🛃", "tip": ["保安検査", "トレイとコートとベルト"], "v": ["rvn_sec1", "rvn_sec2"]}, {"id": "rshop", "name": "ギフトショップ", "snd": "souk", "x": 26, "y": 50, "ico": "🎁", "tip": ["Napapiirin Lahja", "検査の前にも後にもある"], "v": ["rvn_shop1", "rvn_shop2"]}, {"id": "rahk", "name": "Ahkio", "snd": "cafe", "x": 72, "y": 66, "ico": "🍲", "tip": ["Ahkio Kitchen and Bar", "検査のあと・サーモンスープとトナカイバーガー"], "v": ["rvn_ahkio1", "rvn_ahkio2"]}, {"id": "rgate", "name": "ゲート", "snd": "hall", "x": 28, "y": 84, "ico": "🛫", "tip": ["出発ゲート", "雪の窓の前で"], "v": ["rvn_gate1", "rvn_gate2"]}];
+var PLACES_RARR=[{"id": "rimmig", "name": "入国審査", "snd": "info", "x": 80, "y": 15, "ico": "🛂", "tip": ["入国審査", "口数の少ない係官と、パスポート"], "v": ["rvn_immig1", "rvn_immig2"]}, {"id": "rbag", "name": "手荷物受け取り", "snd": "hall", "x": 43, "y": 15, "ico": "🧳", "tip": ["バゲージクレーム", "雪の国の荷物とコート"], "v": ["rvn_bag1", "rvn_bag2"]}, {"id": "rlobby", "name": "到着ロビー", "snd": "hall", "x": 32, "y": 43, "ico": "🌌", "tip": ["到着ロビー", "床に光の線・北極圏ライン"], "v": ["rvn_lobby1", "rvn_lobby2"]}, {"id": "rwifi", "name": "無料Wi-Fi", "snd": "info", "x": 64, "y": 36, "ico": "📶", "tip": ["Rovaniemi Airport Free Wi-Fi", "ネットにつなぐ"], "v": ["rvn_wifi1", "rvn_wifi2"]}, {"id": "rbus", "name": "バス乗り場", "snd": "hall", "x": 80, "y": 57, "ico": "🚌", "tip": ["バス乗り場", "サンタクロース村へ・8番かAirport Express"], "v": ["rvn_bus1", "rvn_bus2"]}],PLACES_RSTAY=[{"id": "rvil", "name": "村の広場", "snd": "hall", "x": 83, "y": 19, "ico": "🎄", "tip": ["サンタクロース村の広場", "北極圏のラインをまたぐ"], "v": ["rvn_village1", "rvn_village2"]}, {"id": "rpost", "name": "郵便局", "snd": "info", "x": 53, "y": 40, "ico": "✉️", "tip": ["サンタクロース村の郵便局", "はがきと特別な消印"], "v": ["rvn_post1", "rvn_post2"]}, {"id": "rsanta", "name": "サンタに会う", "snd": "hotel", "x": 82, "y": 49, "ico": "🎅", "tip": ["サンタクロース・オフィス", "毎日会える・入場無料"], "v": ["rvn_santa1", "rvn_santa2"]}, {"id": "rrein", "name": "トナカイ", "snd": "beach", "x": 53, "y": 61, "ico": "🦌", "tip": ["トナカイにあいにいく", "雪の道とそり"], "v": ["rvn_reindeer1", "rvn_reindeer2"]}, {"id": "rhotel", "name": "ホテルの夜", "snd": "hotel", "x": 78, "y": 70, "ico": "🌌", "tip": ["ホテル(夜)", "オーロラを待つ。出るとは限らない"], "v": ["rvn_hotel1", "rvn_hotel2"]}],PLACES_RDEP=[{"id": "rchk", "name": "チェックイン", "snd": "hall", "x": 80, "y": 15, "ico": "🧳", "tip": ["チェックイン", "新しい広い出発ホール"], "v": ["rvn_checkin1", "rvn_checkin2"]}, {"id": "rsec", "name": "保安検査", "snd": "info", "x": 43, "y": 15, "ico": "🛃", "tip": ["保安検査", "トレイとコートとベルト"], "v": ["rvn_sec1", "rvn_sec2"]}, {"id": "rshop", "name": "ギフトショップ", "snd": "souk", "x": 32, "y": 43, "ico": "🎁", "tip": ["Napapiirin Lahja", "検査の前にも後にもある"], "v": ["rvn_shop1", "rvn_shop2"]}, {"id": "rahk", "name": "Ahkio", "snd": "cafe", "x": 64, "y": 36, "ico": "🍲", "tip": ["Ahkio Kitchen and Bar", "検査のあと・サーモンスープとトナカイバーガー"], "v": ["rvn_ahkio1", "rvn_ahkio2"]}, {"id": "rgate", "name": "ゲート", "snd": "hall", "x": 80, "y": 57, "ico": "🛫", "tip": ["出発ゲート", "雪の窓の前で"], "v": ["rvn_gate1", "rvn_gate2"]}];
 PLACES_AIR=PLACES_RARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら(072でも変えない。滞在・出発の印は今後の検討) */
 PLACES_RARR.concat(PLACES_RSTAY,PLACES_RDEP).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=["rvn_immig1", "rvn_immig2", "rvn_bag1", "rvn_bag2", "rvn_lobby1", "rvn_lobby2", "rvn_wifi1", "rvn_wifi2", "rvn_bus1", "rvn_bus2", "rvn_village1", "rvn_village2", "rvn_post1", "rvn_post2", "rvn_santa1", "rvn_santa2", "rvn_reindeer1", "rvn_reindeer2", "rvn_hotel1", "rvn_hotel2", "rvn_checkin1", "rvn_checkin2", "rvn_sec1", "rvn_sec2", "rvn_shop1", "rvn_shop2", "rvn_ahkio1", "rvn_ahkio2", "rvn_gate1", "rvn_gate2"];

@@ -118,7 +118,7 @@ with sync_playwright() as pw:
     pg.context.close()
     # ---------------- 音オフ・再生が止められたとき: 曲なしで先へ進める ----------------
     pg = newpage(br, INIT + "localStorage.setItem('kd_snd','off');")
-    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500); pg.click('button.dq:nth-child(1)'); pg.wait_for_timeout(1500); pg.click('#songNotice'); pg.wait_for_timeout(400); pg.click('button.btn.go'); pg.wait_for_timeout(800)
     chk('音オフのときは曲を鳴らさない', plays(pg, 'song-theme') == [])

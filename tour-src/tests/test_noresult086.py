@@ -50,7 +50,7 @@ def mk(br):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(FAKE_INIT); ctx.add_init_script(SETUP)
     p = ctx.new_page(); p.route('**/tour/index.html*', hooked); return p
 def open_camp(p):
-    p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(215, 450); p.wait_for_timeout(600)
+    p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
     p.evaluate("(v)=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent===v})[0].click()}", 'camp_demo1'); p.wait_for_timeout(900)
 def first_turn(p, q):
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     chk('3a 聞き取れなかったことが2回あったら、合宿の残りは録音しない(recOff=1)・自分の声は流れない・不一致のあとも止まらず進む(エラーなし)', s['recOff'] == 1 and s['rec']['own'] == 0 and s['srn'] >= 6 and s['errs'] == [], [s['recOff'], s['rec'], s['srn'], s['errs']])
     p.close()
     # ---- (4) 通常の会話 ----
-    p = mk(br); p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(215, 450); p.wait_for_timeout(600)
+    p = mk(br); p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>{var T=__T;T.save.missed=[];window.__srq=['none','none','none'];T.startVid(T.PBY.java,'nbo_java1',null)}"); p.wait_for_timeout(1200)
     p.click('.btn.go') if p.evaluate("!!document.querySelector('.btn.go')") else None
     wait_sr(p, 5, 60); p.wait_for_timeout(1200)
@@ -107,7 +107,7 @@ with sync_playwright() as pw:
     chk('4a 通常の会話: 聞き取れなかった3回でも、失敗に数えない(G.tries=0)・ブザーなし・自動救済に入らない(phase が help でない)・また聞いている', s['tries'] == 0 and 'buzz' not in s['jin'] and s['phase'] != 'help' and s['srn'] >= 4, [s['tries'], s['jin'], s['phase'], s['srn']])
     chk('4b 通常の会話: 聞き取れなかったあとはお手本が流れる(say が出る)・エラーなし', any(e['k'] == 'say' and e['ts'] > [x for x in s['ev'] if x['k'] == 'sr'][0]['ts'] for e in s['ev']) and s['errs'] == [], s['errs'])
     p.close()
-    p = mk(br); p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(215, 450); p.wait_for_timeout(600)
+    p = mk(br); p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>{var T=__T;T.save.missed=[];window.__srq=['bad','none','none','none','none'];T.startVid(T.PBY.java,'nbo_java1',null)}"); p.wait_for_timeout(1200)
     p.click('.btn.go') if p.evaluate("!!document.querySelector('.btn.go')") else None
     wait_sr(p, 4, 60); p.wait_for_timeout(600)

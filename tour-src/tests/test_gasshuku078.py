@@ -141,7 +141,7 @@ def mk(br, route=hooked, vp=(430, 900), noSR=False):
     ctx.add_init_script(SETUP)
     p = ctx.new_page(); p.route('**/tour/index.html*', route); return p
 def open_camp(p, vid='camp_demo1'):
-    p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(215, 450); p.wait_for_timeout(600)
+    p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
     p.evaluate("(v)=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent===v})[0].click()}", vid); p.wait_for_timeout(900)
 def go(p):
@@ -157,7 +157,7 @@ def wait_map(p, sec=150, hold=None):
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     # ---------- (3) 登録: 通常モード ----------
-    pn = mk(br); pn.goto(base + '/tour/index.html'); pn.wait_for_timeout(1500); pn.mouse.click(215, 450); pn.wait_for_timeout(600)
+    pn = mk(br); pn.goto(base + '/tour/index.html'); pn.wait_for_timeout(1500); pn.mouse.click(4, 450); pn.wait_for_timeout(600)
     chk('3a 通常: CHECKボタンがない', pn.evaluate("()=>!document.getElementById('chkBtn')"))
     chk('3b 通常: 合宿のタブ(.mbtn[data-m=camp])は隠れている', pn.evaluate("()=>{var b=document.querySelector('.mbtn[data-m=camp]');return !!b&&b.hidden===true}"))
     chk('3c 通常: 本編の場面の数え(TOUR_IDS)に camp_demo1 は入らない・ほかのタブの場所に camp は入っていない',
@@ -168,7 +168,7 @@ with sync_playwright() as pw:
     chk('3d 既存の ART(%d項目。082で足した camp は比べない=コミット前後どちらの HEAD でも通る)・既存の場面(タスク057で変えたナイロビ28場面・羽田11場面と、タスク075で変えた ART nroom・125でホテル背景を替えた fraf*・honhotel・lishotel・タスク089で変えた ART ticket と窓口の win_ 場面を除く)の台本(%d本)が変更前(HEAD)と同じ' % (len(old['art']), len(old['dl'])),
         [x for x in cur['art'] if not x.startswith('camp:')] == [x for x in old['art'] if not x.startswith('camp:')] and cur['dl'] == old['dl'] and any(x.startswith('camp:') for x in cur['art']))
     # ---------- (3) チェックモード ----------
-    p = mk(br); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(215, 450); p.wait_for_timeout(600)
+    p = mk(br); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
     chk('3e チェックモードの一覧に camp_demo1 のボタンがある(場所 camp・場面一覧に「合宿」)', p.evaluate("()=>[].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='camp_demo1'})") and p.evaluate("()=>/\\[camp\\]/.test(document.getElementById('chkPan').innerText)&&/合宿/.test(document.getElementById('chkPan').innerText)"))
     d = p.evaluate("()=>__T.DLG.camp_demo1")

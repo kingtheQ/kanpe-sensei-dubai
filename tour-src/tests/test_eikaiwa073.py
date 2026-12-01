@@ -99,7 +99,7 @@ def mk(br, chat=None, init_extra='', prefs=None, route=hooked, vp=(430, 900)):
     if chat: p.route(re.compile(r'https://kanpe-speech-relay\..*/chat$'), chat)
     return p
 def enter(p):
-    p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(215, 450); p.wait_for_timeout(600)
+    p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(150)
     p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='nbo_eikaiwa1'})[0].click()}"); p.wait_for_timeout(600)
     p.evaluate("""()=>{window.__txt=[];setInterval(function(){try{var q=function(i){var e=document.getElementById(i);return e?e.innerText.replace(/\\s+/g,' '):''};window.__txt.push({ph:__T.G.phase,msg:(document.getElementById('msgText')||{}).textContent,who:q('who'),panel:q('panel'),heard:(document.querySelector('.ftheard')||{}).textContent||'',dq:[].map.call(document.querySelectorAll('.dq'),function(x){return x.textContent}),cue:!!document.querySelector('.cue')})}catch(e){}},40)}""")

@@ -40,7 +40,7 @@ def newpage(br, init=INIT):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1)
     pg = ctx.new_page(); pg.add_init_script(init); pg.route('**/tour/index.html', hooked); return pg
 def boot(br, init=INIT):
-    pg = newpage(br, init); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800); return pg
+    pg = newpage(br, init); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800); return pg
 def snap(p):
     d = p.evaluate("()=>document.getElementById('sceneA').toDataURL('image/png')")
     return np.array(Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGB')).astype(int)
@@ -146,7 +146,7 @@ with sync_playwright() as pw:
     ids = pg.evaluate("__T.PLACES_NARR.map(function(p){return p.id})")
     chk('到着タブは immig,bag,sim,taxi,hsong,hroom の順(ホテルの部屋が hsong の次)', ids == ['immig', 'bag', 'sim', 'taxi', 'hsong', 'hroom'], ids)
     pl = pg.evaluate("(function(){var p=__T.PBY.hroom;return [p.v.length,p.rest,p.name,p.tip,p.x,p.y,p.ico,p.snd]})()")
-    chk('hroom: v は空・rest=nbo_room・名前「ホテルの部屋」・実名のホテル・座標(48,88)', pl[0] == 0 and pl[1] == 'nbo_room' and pl[2] == 'ホテルの部屋' and pl[3] == ['Villa Rosa Kempinski', '部屋で休む'] and (pl[4], pl[5]) == (48, 88), pl)
+    chk('hroom: v は空・rest=nbo_room・名前「ホテルの部屋」・実名のホテル・座標(27,25)', pl[0] == 0 and pl[1] == 'nbo_room' and pl[2] == 'ホテルの部屋' and pl[3] == ['Villa Rosa Kempinski', '部屋で休む'] and (pl[4], pl[5]) == (27, 25), pl)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     lk = lambda i: pg.evaluate("document.querySelector('.node[data-id=%s]').classList.contains('lock')" % i)
     chk('入国審査〜タクシーを遊ぶ前は、ホテルの部屋に鍵がかかっている', lk('hroom') is True)
@@ -162,7 +162,7 @@ with sync_playwright() as pw:
     # 地図の座標が重ならない(ノード同士の矩形)
     rs = pg.evaluate("(function(){var o={};['immig','bag','sim','taxi','hsong','hroom'].forEach(function(i){var r=document.querySelector('.node[data-id='+i+']').getBoundingClientRect();o[i]=[r.left,r.top,r.right,r.bottom]});return o})()")
     ov = [(a, b) for a in rs for b in rs if a < b and hit(rs[a], rs[b])]
-    chk('地図のノードどうしが重ならない(hroom は (48,88) のまま)', ov == [], ov)
+    chk('地図のノードどうしが重ならない(hroom は (27,25) のまま)', ov == [], ov)
     seen0 = pg.evaluate("JSON.stringify(__T.save.seen)")
     # ---------------- (6)(7) nbo_room ----------------
     pg.click('.node[data-id=hroom]'); pg.wait_for_timeout(1800)
@@ -200,7 +200,7 @@ with sync_playwright() as pw:
     # ---------------- (8) 絵が読めないとき: 今までのドット描画に落ちる ----------------
     for what, f, pl_, vid in [('SIM', 'nairobi-sim-v1.png', 'sim', 'nbo_sim1'), ('タクシー', 'nairobi-taxi-v1.png', 'taxi', 'nbo_taxi1'), ('部屋', 'nairobi-hotel-room-v2.png', 'hroom', None)]:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route('**/tour/index.html', hooked)
-        pg.route('**/' + f, lambda r: r.abort()); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+        pg.route('**/' + f, lambda r: r.abort()); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
         if vid: play(pg, pl_, vid)
         else: pg.evaluate("(function(){var T=__T;T.enterPlace('hroom')})()")
         pg.wait_for_timeout(2500)
@@ -209,7 +209,7 @@ with sync_playwright() as pw:
         chk('%s: 絵が読めなくてもエラーなし' % what, pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs')); ctx.close()
     # 動きの絵(strip)だけ読めないときは、動きだけ出さず背景と人は出る
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route('**/tour/index.html', hooked)
-    pg.route('**/nairobi-sim-spinner-strip.png', lambda r: r.abort()); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
+    pg.route('**/nairobi-sim-spinner-strip.png', lambda r: r.abort()); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     play(pg, 'sim', 'nbo_sim1'); pg.wait_for_timeout(2500); sn = snap(pg)
     chk('回転台の絵だけ読めないとき: 場面は出て(背景は新しい絵)、回転台の位置は背景のまま', frac_same(sn[0:120], bgS[0:120]) > .999 and frac_same(sn[596:896, 1204:1324], bgS[596:896, 1204:1324]) > .99 and pg.evaluate("document.getElementById('sceneA').hidden") is False)
     ctx.close()

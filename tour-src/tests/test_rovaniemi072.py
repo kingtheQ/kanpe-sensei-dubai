@@ -116,7 +116,7 @@ def newpage(br, sd, path='/tour/rovaniemi/index.html', hook=True, tk='ow', block
     if block: pg.route(re.compile(block), lambda r: r.abort())
     if hook: pg.route(re.compile(re.escape(path.split('?')[0]) + r'(\?.*)?$'), hooked)
     pg.goto(base + path); pg.wait_for_timeout(1300); return pg
-def dismiss(pg): pg.mouse.click(215, 450); pg.wait_for_timeout(900)
+def dismiss(pg): pg.mouse.click(4, 450); pg.wait_for_timeout(900)
 def play(p, pl, vid): p.evaluate("(a)=>{var T=window.__T;T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid])
 def region(x, by, sz): return (slice(by - sz[1], by), slice(x - sz[0] // 2, x - sz[0] // 2 + sz[0]))
 PL = {'rvn_village': 'rvil', 'rvn_post': 'rpost', 'rvn_santa': 'rsanta', 'rvn_reindeer': 'rrein', 'rvn_hotel': 'rhotel', 'rvn_checkin': 'rchk', 'rvn_sec': 'rsec', 'rvn_shop': 'rshop', 'rvn_ahkio': 'rahk', 'rvn_gate': 'rgate'}
