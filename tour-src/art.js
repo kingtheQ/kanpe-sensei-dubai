@@ -31,7 +31,7 @@ var ART={
   people:[{n:'t-safari-front',x:218,by:702,sw:85},{n:'t-woman-hijab-front',x:1430,by:712,sw:79}]},
  /* ナイロビのホテルの部屋(タスク051): 到着の夜、部屋で休む場面(nbo_room)。人なしの背景をフルブリード。ふたりは後ろ姿(足もと y=884)。075で室内基準に拡大: キング148×248(旧 68×114)・ルル129×200(旧 66×102)=カフェ eikai の主人公と同値。素材を NEAREST で拡大して置く(artSwayZ)。ルル x=690・キング x=846(拡大後に重ならず絨毯 x396-1100 の上)。影(sh)は拡大に合わせた幅(ルル57・キング78=旧 29/36 を表示倍率にそろえた)。人は置かない。
     tv=壁のTV画面の矩形(1536×960座標)。今回は何も映さない。将来の映画場面のために名前つきで記録しておく */
- nroom:{bg:'nairobi-hotel-room-v1.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:690,by:884,w:129,h:200,sh:57},king:{n:'hall-king-back',x:846,by:884,w:148,h:248,sh:78}},tv:{x:1120,y:216,w:344,h:176}},
+ nroom:{bg:'nairobi-hotel-room-v2.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:690,by:884,w:129,h:200,sh:57},king:{n:'hall-king-back',x:846,by:884,w:148,h:248,sh:78}},tv:{x:1448,y:116,w:88,h:162}},
  hotel:{bg:'hotel-front.png',mode:'room',base:895,lulu:250,king:450,suit:560,npc:{x:1290,px:15,top:262,clip:412},fx:'hotel',npcS:{c_front:'o-front-woman-blonde-suit'}},
  /* ドーハのコルニーシュ(タスク070): 朝・人なしの背景(1536×960)。絵に文字は一切なし。対象は bg ccorn の4場面(doh_city_c1/c2/c3・doh_ev_j_ask。結びは doha 側 artIdFor だけ)。
     ふたりは右の端から歩いて入り、ルル x=1060・キング x=1180(足もと y=884)で止まる(dir:-1)。スーツケースは左どなり。相手は左の広い舗道(ベンチの手前)。
@@ -277,7 +277,7 @@ ART.zurtram={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.zurinfo={bg:'zurich-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_info2:{n:'o-front-woman-blonde-suit',x:1040,by:890,sw:70}}}};
 ART.zurcafe={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_waiter:{n:'w-front-man-suit-1',x:1130,by:880,sw:70}}}};
 ART.zurshop={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_shop:{n:'o-front-woman-blonde-suit',x:300,by:800,sw:70}}}};
-ART.zurhotel={bg:'zurich-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{z_front:{n:'w-front-man-suit-1',x:1010,by:925,sw:70}}}};
+ART.zurhotel={bg:'zurich-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:960,by:925},king:{n:'hall-king-back',x:1096,by:925},npcS:{z_front:{n:'w-front-man-suit-1',x:1310,by:925,sw:70}}}};
 ART.zurboard={bg:'zurich-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'still',img:'zurich-board-fra-v1.png',x:232,y:226}],npcS:{z_board:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
 ART.zurticket={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_window:{n:'o-front-woman-blonde-suit',x:1040,by:890,sw:70}}}};
 ART.zurtrain={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_pass:{n:'w-front-safari',x:1040,by:890,sw:80},z_conductor:{n:'o-front-officer-green-1',x:1160,by:890,sw:70}}}};
@@ -315,7 +315,7 @@ ART.frafinfo={bg:'frankfurt-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
 ART.frafboard={bg:'frankfurt-arrival-v1.png',mode:'wide',strips:[{img:'frankfurt-board-rows-strip.png',x:96,y:224,n:2,fw:1346,fh:118,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_board:{n:'o-front-officer-blue',x:1100,by:890,sw:70}}}};
 ART.frafcafe={bg:'frankfurt-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_waiter:{n:'w-front-man-suit-1',x:230,by:790,sw:70}}}};
 ART.frafshop={bg:'frankfurt-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_shop:{n:'t-woman-hijab-front',x:560,by:790,sw:79}}}};
-ART.frafhotel={bg:'frankfurt-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:884},king:{n:'hall-king-back',x:776,by:884},npcS:{f_front:{n:'w-front-man-suit-1',x:1010,by:884,sw:70}}}};
+ART.frafhotel={bg:'frankfurt-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{f_front:{n:'w-front-man-suit-1',x:860,by:884,sw:70}}}};
 ART.frafticket={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_ticket:{n:'w-front-man-suit-1',x:1000,by:890,sw:70}}}};
 ART.fraftrain={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_pax:{n:'t-backpacker-front',x:1010,by:890,sw:79},f_conductor:{n:'w-front-pilot-fa',x:1010,by:890,sw:80}}}};
 /* ホノルル(タスク101): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=honolulu-arrival-v1(レイスタンド x1130〜1290・Aloha 看板 x980〜1095・床 y≥660)・街=honolulu-street-v1(歩道 y≥855)・honolulu-hotel-v1(床 y≥776)・出発=honolulu-departure-v1(青い「WAIT TIMES」板 x72〜538・y112〜374・SECURITY x552〜786・Check-In 案内 x826〜1048・カウンター x1040〜1536・床 y≥660)。
@@ -326,7 +326,7 @@ ART.honlei={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-bac
 ART.hontrolley={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_bus:{n:'t-man-dashiki-front',x:1000,by:890,sw:79}}}};
 ART.honcafe={bg:'honolulu-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_ice:{n:'t-safari-front',x:1030,by:900,sw:79}}}};
 ART.honshop={bg:'honolulu-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_shop:{n:'t-woman-hijab-front',x:300,by:900,sw:79}}}};
-ART.honhotel={bg:'honolulu-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:884},king:{n:'hall-king-back',x:606,by:884},npcS:{h_front:{n:'o-front-woman-blonde-suit',x:1010,by:925,sw:70}}}};
+ART.honhotel={bg:'honolulu-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:884},king:{n:'hall-king-back',x:606,by:884},npcS:{h_front:{n:'o-front-woman-blonde-suit',x:1010,by:925,sw:70}}}};
 ART.honboard={bg:'honolulu-departure-v1.png',mode:'wide',strips:[{img:'honolulu-board-rows-strip.png',x:76,y:116,n:2,fw:458,fh:254,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_board:{n:'o-front-officer-blue',x:1100,by:890,sw:70}}}};
 ART.honticket={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_ticket:{n:'w-front-man-suit-1',x:1300,by:800,sw:70}}}};
 ART.hongate={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_tsa:{n:'o-front-officer-blue',x:670,by:780,sw:70}}}};
@@ -340,7 +340,7 @@ ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'t-man-dashiki-front',x:1100,by:890,sw:79}}}};
 ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'t-backpacker-front',x:230,by:790,sw:79}}}};
 ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'t-woman-hijab-front',x:380,by:790,sw:79}}}};
-ART.sydhotel={bg:'sydney-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{s_front:{n:'w-front-man-suit-1',x:1010,by:925,sw:70}}}};
+ART.sydhotel={bg:'sydney-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{s_front:{n:'w-front-man-suit-1',x:1010,by:925,sw:70}}}};
 ART.sydcheck={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
 ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'o-front-officer-green-1',x:1000,by:890,sw:70},s_pcheck:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
 ART.syddgate={bg:'sydney-departure-v1.png',mode:'wide',strips:[{img:'sydney-board-sin-strip.png',x:206,y:396,n:2,fw:310,fh:114,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_board:{n:'o2-front-officer-blue',x:1000,by:890,sw:70}}}};

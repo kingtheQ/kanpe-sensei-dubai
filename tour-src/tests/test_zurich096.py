@@ -13,12 +13,12 @@ def chk(n, ok, v=''):
     if not ok: bad.append(n)
 ARR = ['zur_arr1', 'zur_locker1', 'zur_tram1', 'zur_info1']; CITY = ['zur_cafe1', 'zur_shop1', 'zur_hotel1']; DEP = ['zur_dep_board1', 'zur_dep_ticket1', 'zur_dep_train1']
 ALL = ARR + CITY + DEP
-SIZE = {'zurich-arrival-v1.png': (1536, 960), 'zurich-street-v1.png': (1536, 960), 'zurich-hotel-v1.png': (1536, 960), 'zurich-departure-v1.png': (1536, 960), 'zurich-board-fra-v1.png': (432, 44)}
+SIZE = {'zurich-arrival-v1.png': (1536, 960), 'zurich-street-v1.png': (1536, 960), 'zurich-hotel-v2.png': (1536, 960), 'zurich-departure-v1.png': (1536, 960), 'zurich-board-fra-v1.png': (432, 44)}
 for n, sz in SIZE.items():
     p = os.path.join(ROOT, 'tour/assets/art', n); chk('素材 %s がある・大きさ %s' % (n, sz), os.path.exists(p) and Image.open(p).size == sz, Image.open(p).size if os.path.exists(p) else '')
 # 背景の粒(2px)が崩れていない: 4枚とも 2x2 のブロックが同色(同梱の確認と同じ指標)
 for n in ['arrival', 'street', 'hotel', 'departure']:
-    im = Image.open(os.path.join(ROOT, 'tour/assets/art/zurich-%s-v1.png' % n)).convert('RGB'); px = im.load(); okc = tot = 0
+    im = Image.open(os.path.join(ROOT, 'tour/assets/art/zurich-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1'))).convert('RGB'); px = im.load(); okc = tot = 0
     for y in range(0, 960, 2):
         for x in range(0, 1536, 2):
             tot += 1; okc += px[x, y] == px[x + 1, y] == px[x, y + 1] == px[x + 1, y + 1]
@@ -27,7 +27,7 @@ zu = open(os.path.join(ROOT, 'tour/zurich/index.html'), encoding='utf-8').read()
 BGMAP = {'zurarr1': 'arrival', 'zurlock': 'arrival', 'zurinfo': 'arrival', 'zurboard': 'arrival', 'zurtram': 'street', 'zurcafe': 'street', 'zurshop': 'street', 'zurhotel': 'hotel', 'zurticket': 'departure', 'zurtrain': 'departure'}
 for k, n in BGMAP.items():
     m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, zu)
-    chk('%s の背景は zurich-%s-v1.png' % (k, n), m is not None and m.group(1) == 'zurich-%s-v1.png' % n, m.group(1) if m else None)
+    chk('%s の背景は zurich-%s-%s.png' % (k, n, 'v2' if n == 'hotel' else 'v1'), m is not None and m.group(1) == 'zurich-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1'), m.group(1) if m else None)
 def art(k): return re.search(r"ART\.%s=\{[^\n]*" % k, zu).group(0)
 chk('発車標の別素材(still)は zur_dep_board1 の絵(zurboard)だけに重ねる・位置は Fernverkehr の最初の行(232,226)', 'k:\'still\',img:\'zurich-board-fra-v1.png\',x:232,y:226' in art('zurboard') and all('board-fra' not in art(k) for k in BGMAP if k != 'zurboard'))
 # 発車標の別素材: 背景の発車標の青を土台に、行き先の行だけを描いた重ね絵(時刻の欄に文字を描いていない)

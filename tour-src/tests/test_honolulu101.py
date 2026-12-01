@@ -14,12 +14,12 @@ ARR = ['hnl_form1','hnl_bag1','hnl_lei1','hnl_trolley1']; CITY = ['hnl_cafe1','h
 ALL = ARR + CITY + DEP
 A = os.path.join(ROOT, 'tour/assets/art')
 for n in ['arrival','street','hotel','departure']:
-    p = os.path.join(A, 'honolulu-%s-v1.png' % n); chk('背景 %s は 1536x960' % n, os.path.exists(p) and Image.open(p).size == (1536, 960))
+    p = os.path.join(A, 'honolulu-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1')); chk('背景 %s は 1536x960' % n, os.path.exists(p) and Image.open(p).size == (1536, 960))
 bs = Image.open(os.path.join(A, 'honolulu-board-rows-strip.png')); chk('案内板の重ね素材は 916x254(2コマ)', bs.size == (916, 254), bs.size)
 hn = open(os.path.join(ROOT, 'tour/honolulu/index.html'), encoding='utf-8').read()
 BG = {'honform':'arrival','honbag':'arrival','honlei':'arrival','hontrolley':'arrival','honcafe':'street','honshop':'street','honhotel':'hotel','honboard':'departure','honticket':'departure','hongate':'departure'}
 for k, n in BG.items():
-    m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, hn); chk('%s の背景は honolulu-%s-v1.png' % (k, n), m and m.group(1) == 'honolulu-%s-v1.png' % n)
+    m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, hn); chk('%s の背景は honolulu-%s-%s.png' % (k, n, 'v2' if n == 'hotel' else 'v1'), m and m.group(1) == 'honolulu-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1'))
 chk('案内板の重ねは honboard の strips にある', 'honolulu-board-rows-strip.png' in re.search(r"ART\.honboard=\{[^\n]*", hn).group(0))
 import data
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
