@@ -162,3 +162,11 @@
 - 空港の駅(Opal): Opalカードもコンタクトレスも、空港駅の「駅アクセス料」が加わる。空港の駅でOpalカードを買う・チャージするときは最低額がある。台詞には金額を出さない: https://transportnsw.info/node/8200 ／ https://transportnsw.info/tickets-opal/opal/best-ways-to-pay ／ https://transportnsw.info/tickets-opal/opal/top-up-your-opal-card
 - 出発(T1国際線): 保安検査が出国(パスポート)より先に並ぶ配置に変更(2025年第4四半期に完了予定→「15レーン完了」の掲載あり)。CTスキャナのレーンではノートパソコン・液体をかばんに入れたままにできる場合がある。ただし液体の量の制限は残り、レーンで違う: https://sydneyairport.com.au/investor/planning-and-projects/faster-security-screening-at-international ／ https://www.sydneyairport.com.au/july ／ https://m.sydneyairport.com.au/corporate/planning-and-projects/faster-security-screening-at-international
 - 台詞に出していないもの(未確認・指示書どおり): 航空会社名・便名・運賃・罰金額・商品の値段・時刻・搭乗口の番号・駅アクセス料や最低チャージの金額。出発案内板の絵の時刻は「--:--」、搭乗口は「-」。
+
+## タスク100（ニューヨーク、2026-12-01確認）
+- 空港のタクシー(JFK→マンハッタン)：定額運賃があり、トールとチップは別。公式の空港案内: https://www.jfkairport.com/transportation/taxi-service ／ 市のタクシー規則(TLC): https://www.nyc.gov/site/tlc/passengers/taxi-fare.page 。公式の乗り場以外の客引きは違法(空港案内の記載)。※ページ本体は開けず、検索結果の抜粋で確認。
+- 税関・食べ物の申告(CBP)：農産物は必ず申告。申告すれば、持ち込めない物でも罰はない(USDA APHIS)。https://www.cbp.gov/travel/international-visitors/agricultural-items ／ https://cbp.gov/travel/clearing-cbp/bringing-agricultural-products-united-states
+- 保安検査(TSA)：標準レーンでも2025-07から靴を脱ぐ義務は無くなったが、係員に求められたら脱ぐ。ノートPC・液体は標準レーンでは取り出す(PreCheckは例外)。https://www.tsa.gov/travel/frequently-asked-questions/what-happens-when-there-isnt-dedicated-tsa-precheckr-lane ／ https://thepointsguy.com/news/tsa-shoes-policy-change
+- 入国審査(CBP)の流れ(質問・指紋・顔写真)・荷物受け取り・出発案内板の見方・デリのチップの流れは、指示書(100-newyork-all-scenes.md)と一般的な旅行案内に基づく。一次情報のページは今回開けていない。
+- 台詞に出していないもの(未確認・指示書どおり): 運賃・チップの割合・値段・便名・時刻・ターミナル名・航空会社名・店名・ホテル名。
+

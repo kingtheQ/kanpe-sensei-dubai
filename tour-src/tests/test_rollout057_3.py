@@ -57,7 +57,8 @@ HNL10 = ['hnl_form1','hnl_bag1','hnl_lei1','hnl_trolley1','hnl_cafe1','hnl_shop1
 SYD10 = ['syd_immig1','syd_immig2','syd_quarantine1','syd_train1','syd_cafe1','syd_shop1','syd_hotel1','syd_dep_checkin1','syd_dep_exit1','syd_dep_gate1']   # タスク102(シドニー。新形式で作成)
 ATH10 = ['ath_cafe1','ath_checkin1','ath_depimmig1','ath_gate1','ath_hotel1','ath_immig1','ath_immig2','ath_shop1','ath_taxi1','ath_transit1']   # タスク090・091(アテネ・main で変換済み)
 ROM10 = ['rom_bag1','rom_info1','rom_taxi1','rom_train1','rom_cafe1','rom_shop1','rom_hotel1','rom_dep_ticket1','rom_dep_platform1','rom_dep_train1']   # タスク094(ローマ・新形式で作成)
-chk('S0 flow2 の場面は nbo_java1 + 第1弾28 + 第2弾11 + 第3弾32 + アテネ10 + ローマ10 + チューリッヒ10 + フランクフルト10 + ホノルル10 + シドニー10 = 132(イベント・窓口には付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(SCN + FIRST + SECOND + ['nbo_java1'] + ATH10 + ROM10 + ZUR10 + FRA10 + HNL10 + SYD10), len(cnt_flow2))
+NYC10 = ['nyc_immig1','nyc_bag1','nyc_customs1','nyc_taxi1','nyc_cafe1','nyc_shop1','nyc_hotel1','nyc_dep_board1','nyc_dep_ticket1','nyc_dep_gate1']   # タスク100(ニューヨーク・新形式で作成)
+chk('S0 flow2 の場面は nbo_java1 + 第1弾28 + 第2弾11 + 第3弾32 + アテネ10 + ローマ10 + チューリッヒ10 + フランクフルト10 + ホノルル10 + シドニー10 + ニューヨーク10 = 142(イベント・窓口には付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(SCN + FIRST + SECOND + ['nbo_java1'] + ATH10 + ROM10 + ZUR10 + FRA10 + HNL10 + SYD10 + NYC10), len(cnt_flow2))
 for sid in SCN:
     d_ = dl[sid]; L = d_['lines']; cards = [i for i, l in enumerate(L) if l.get('cards')]
     opts = L[cards[0]]['opts'] if cards else []

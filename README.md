@@ -26,6 +26,7 @@
 - `tour/honolulu/` : 世界一周編 ホノルル(到着4・街3・出発3の10場面。到着は国内線で入国審査なし・出発はシドニー行き)。`tour/frankfurt/` の次(ニューヨーク100との接続は未)。
 - `tour/frankfurt/` : 世界一周編 フランクフルト(鉄道の到着・街・出発の10場面。入国審査なし)。`tour/athens/` の次。
 - `tour/sydney/` : 世界一周編 シドニー(到着4=SmartGate・ゲートと窓口・検疫・空港の駅／街3／出発3の10場面)。出発案内板の中身は別素材(`tour/assets/art/sydney-board-sin-strip.png`、作り方 `tour-src/art/prep_sydney102.py`)。探知犬は別素材で後から足す。ホノルル(101)の次。
+- `tour/newyork/` : 世界一周編 ニューヨーク(到着4=入国審査・荷物・税関・タクシー／街3=デリ・みやげ屋・ホテル／出発3=案内板・チケット・保安検査の10場面。出発はホノルル行きの国内線なので出国審査の場面は作らない)。出発案内板の中身は別素材(`tour/assets/art/newyork-board-hnl-strip.png`、作り方 `tour-src/art/prep_newyork100.py`)。リスボン(099)の次・ホノルルとは道でつないだ。
 - `tour/rome/` : 世界一周編 ローマ(到着4・街3・出発3の10場面。入国審査なし、出発は鉄道)。発車標の中身は背景に描かず別素材(`tour/assets/art/rome-departure-board-strip.png`、`python3 -I tour-src/art/prep_rome_board.py` で生成)を重ねる。点検: `tour/rome/?check=1`、テスト: `tour-src/tests/test_rome094.py`。
 
 ## 実機の点検用「チェックモード」

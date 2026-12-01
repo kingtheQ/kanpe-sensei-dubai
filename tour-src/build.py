@@ -278,6 +278,23 @@ SDEP = [
  place('sexit', '保安と出国', 'info', 72, 46, '🛂', ['保安検査と出国の確認', 'トレイ・液体・パスポート'], ['syd_dep_exit1'], seq=1),
  place('sgate', '搭乗口', 'hall', 28, 78, '🛫', ['出発案内板と搭乗口', 'シンガポール行きの行を探す'], ['syd_dep_gate1'], seq=1)]
 SYD_IDS = [i for p in SARR + SCITY + SDEP for i in p['v']]
+# ニューヨーク(タスク100 到着4場面＋街3場面＋出発3場面)。到着は飛行機(JFK)で米国の入国審査(CBP)あり。出発はホノルル行きの国内線(出国審査なし)。
+# 背景は実画4枚(art.js の nyc〜)。到着=newyork-arrival-v1(入国審査ホール)・街=newyork-street-v1(タイムズスクエア。タクシー乗り場もこの背景) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。
+# 場所の id は他の都市とぶつからないよう ny〜 にする。店名・ホテル名・航空会社名・便名・ターミナル名は出さない。運賃・タクシー定額・チップの割合・値段・時刻・番号は台詞にも説明にも出さない。
+NYARR = [
+ place('nyimmig', '入国審査', 'info', 24, 16, '🛂', ['入国審査(Passport Control)', '目的と期間を答え、指紋と顔写真をとる'], ['nyc_immig1'], seq=1),
+ place('nybag', '荷物受取', 'hall', 72, 32, '🧳', ['荷物受取エリア', 'ベルトと、荷物が出てこないとき'], ['nyc_bag1']),
+ place('nycust', '税関', 'info', 28, 56, '🛃', ['税関の出口', '申告と、日本のお菓子'], ['nyc_customs1']),
+ place('nytaxi', 'タクシー乗り場', 'info', 72, 78, '🚕', ['タクシー乗り場', '黄色いタクシーと、定額かどうか'], ['nyc_taxi1'])]
+NYCITY = [
+ place('nycafe', 'デリ', 'cafe', 24, 18, '🥪', ['タイムズスクエアのデリ', 'サンドイッチとコーヒー・持ち帰り'], ['nyc_cafe1']),
+ place('nyshop', 'おみやげ屋', 'souk', 72, 46, '🗽', ['おみやげ屋', '小さい自由の女神とマグネット'], ['nyc_shop1']),
+ place('nyhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['nyc_hotel1'])]
+NYDEP = [
+ place('nyboard', '出発案内', 'hall', 24, 16, '📋', ['大きな出発案内板', 'ホノルル行きのゲートを探す'], ['nyc_dep_board1'], seq=1),
+ place('nyticket', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['nyc_dep_ticket1'], seq=1),
+ place('nygate', '保安検査', 'hall', 28, 78, '🛃', ['保安検査(TSA)', '靴・パソコン・ボトル'], ['nyc_dep_gate1'], seq=1)]
+NYC_IDS = [i for p in NYARR + NYCITY + NYDEP for i in p['v']]
 
 SPJS = r"""
 SP.sage={pitch:.8,m:[[trav({}),P(4,{o:'#5a3a8a',p:'#3a2a5a',h:'#d9d4c6'})]]};
@@ -986,6 +1003,50 @@ MODES={arr:{p:PLACES_SARR,b:'🛬 到着',h:'シドニーに到着<small>入国�
 worldAt('sydney');
 """
 
+# ---------- ニューヨーク(タスク100)の話者・背景・ページの枠 ----------
+# 話者: 審査官・税関職員は短く事務的で早口(ピッチをやや低め)。街の店員は早口だがフレンドリー(ピッチ高め)。絵は art.js の nyc〜(既存の人物素材を流用)。
+SPN = r"""
+SP.n_cbp={pitch:.88,m:[[trav({hair:'cap'}),P(5,{o:'#1f2f5a',p:'#2b2b33',h:'#241a14'})]]};
+SP.n_bagst={pitch:1.02,m:[[trav({}),P(3,{o:'#e0701a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_cust={pitch:.92,m:[[trav({hair:'long'}),P(4,{o:'#1f2f5a',p:'#2b2b33',h:'#3b2a1f'})]]};
+SP.n_taxi={pitch:.96,m:[[trav({hair:'cap'}),P(5,{o:'#f2c21a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_deli={pitch:1.12,m:[[trav({}),P(2,{o:'#c8382a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.n_shop={pitch:1.16,m:[[trav({hair:'long'}),P(1,{o:'#2a5aa8',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_front={pitch:1.06,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.n_board={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#1f4a8a',p:'#2b2b33',h:'#5a3a24'})]]};
+SP.n_ticket={pitch:1.08,m:[[trav({hair:'long'}),P(5,{o:'#1f4a8a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.n_tsa={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
+"""
+# 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
+BGNYC = r"""
+function nFlat(top,floor,txt){R(top,0,0,VW,98);R(floor,0,98,VW,52);T(txt,160,56,9,'#1a2a5a')}
+BGS.nyarr=function(){nFlat('#e4e2da','#b9b3a6','PASSPORT CONTROL')};
+BGS.nytaxi=function(){nFlat('#9fc8ea','#a8a094','TAXI')};
+BGS.nystreet=function(){nFlat('#9fc8ea','#a8a094','TIMES SQUARE')};
+BGS.nyhotel=function(){nFlat('#d9c8ae','#f0ede6','HOTEL')};
+BGS.nyboard=function(){nFlat('#e9e9ec','#4a4c58','DEPARTURES')};
+BGS.nyticket=function(){nFlat('#e9e9ec','#4a4c58','CHECK-IN')};
+BGS.nygate=function(){nFlat('#e9e9ec','#4a4c58','SECURITY CHECK')};
+"""
+MAIN_NYC = r"""
+/* ===== 世界一周編: ニューヨーク(到着4場面・街3場面・出発3場面=タスク100。到着は米国の入国審査(CBP)あり・出発はホノルル行きの国内線) ===== */
+var TOURDLG=%(dlg)s;
+for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
+%(sp)s
+%(bg)s
+%(world)s
+%(voice)s
+%(ev)s
+var PLACES_NARR=%(arr)s,PLACES_NCITY=%(city)s,PLACES_NDEP=%(dep)s;
+PLACES_AIR=PLACES_NARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
+PLACES_NARR.concat(PLACES_NCITY,PLACES_NDEP).forEach(function(p){PBY[p.id]=p});
+var TOUR_IDS=%(ids)s;
+MODES={arr:{p:PLACES_NARR,b:'🛬 到着',h:'ニューヨークに到着<small>入国審査・荷物・税関・タクシー</small>',snd:'nyc'},
+ city:{p:PLACES_NCITY,b:'🗽 街',h:'ニューヨークの街<small>デリ・おみやげ屋・ホテル</small>',snd:'nyc'},
+ dep:{p:PLACES_NDEP,b:'🛫 出発',h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'}};
+worldAt('newyork');
+"""
+
 # ---------- 窓口の地図(線を引く): 多角形から 92x16 の陸地ビットマップを作る ----------
 def wmap_rows():
     polys = [
@@ -1590,7 +1651,7 @@ print('missing IPA (frankfurt):', missing)
 # ---------- ホノルル(tour/honolulu/index.html。タスク101 到着・街・出発。フランクフルトの作りと同じ) ----------
 dh = sub('hnl_')
 main = MAIN_HON % dict(dlg=J(dh), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), ids=J(HON_IDS))
-main += _rd('check.js').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト').replace('/*CHKX*/', "var a3=el('a','b','シドニーへ(点検モードのまま)');a3.href='../sydney/?check=1';r2.appendChild(a3);")
+main += _rd('check.js').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト').replace('/*CHKX*/', "var a3=el('a','b','シドニーへ(点検モードのまま)');a3.href='../sydney/?check=1';r2.appendChild(a3);var a4=el('a','b','ニューヨークへ(点検モードのまま)');a4.href='../newyork/?check=1';r2.appendChild(a4);")
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={hnl_form1:'honform',hnl_bag1:'honbag',hnl_lei1:'honlei',hnl_trolley1:'hontrolley',hnl_cafe1:'honcafe',hnl_shop1:'honshop',hnl_hotel1:'honhotel',hnl_dep_board1:'honboard',hnl_dep_ticket1:'honticket',hnl_dep_gate1:'hongate'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 o = ev_patches(common(src, 'Pacific/Honolulu'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -1654,6 +1715,44 @@ os.makedirs(os.path.join(ROOT, 'tour', 'sydney'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'sydney', 'index.html'), 'w', encoding='utf-8').write(o)
 print('sydney built', len(o), 'bytes; dialogues', len(ds), 'words', sum(len(v['words']) for v in ds.values()))
 print('missing IPA (sydney):', missing)
+
+# ---------- ニューヨーク(tour/newyork/index.html。タスク100 到着・街・出発) ----------
+dn = sub('nyc_')
+main = MAIN_NYC % dict(dlg=J(dn), sp=SPN, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), ids=J(NYC_IDS))
+# チェックモードのリンク: ロンドン・リスボン(099)はまだ無いので、前は フランクフルト(いまある直前の寄港地)。次はホノルル。099が入ったら前をリスボンに替える
+main += _rd('check.js').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);")
+_NID = {'nyc_immig1': 'nycimm', 'nyc_bag1': 'nycbag', 'nyc_customs1': 'nyccust', 'nyc_taxi1': 'nyctaxi', 'nyc_cafe1': 'nyccafe', 'nyc_shop1': 'nycshop',
+        'nyc_hotel1': 'nychotel', 'nyc_dep_board1': 'nycboard', 'nyc_dep_ticket1': 'nycticket', 'nyc_dep_gate1': 'nycgate'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_NID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=newyork-arrival-v1・街=newyork-street-v1(タクシー乗り場も) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。読めないときは BGNYC(コード描画)にもどる
+o = ev_patches(common(src, 'America/New_York'))
+for _a, _b in SHARED: o = rep(o, _a, _b)
+o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
+o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ニューヨーク</title>')
+o = rep(o, SNOTE_OLD, SNOTE_NEW)
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
+o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
+o = rep(o, "worldMark('dubai')", "worldMark('newyork')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_NARR)
+o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
+# 番ごとに話す人を替える(T.cx。今回は使っていないが、他の都市と同じ部品をそろえておく)
+o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
+# 最後の場面(保安検査)が終わったら世界マップへ(次の寄港地ホノルルへ向かう)。チェックモードは同じページにもどる
+o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='nyc_dep_gate1'){worldMark('newyork');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*NYC_END*/}")
+# 音: 基本は静か。ゆっくりした、やわらかい つま弾き(ジャズ風の短い音型。シャカシャカした高い音は使わない)
+o = rep(o, KBASE, KBASE +
+        "K.nyc={bpm:function(){return 62},amb:function(){loopNoise(300,.5,.011,.065,.006,'lowpass')},"
+        "st:function(s,t,e){var KN=[60,63,65,67,70,67,65,63];if(s%4===0)pluck(hz(KN[(s>>2)%8]),t,e*3.4,ngt?.065:.095);"
+        "if(s%16===8)pluck(hz(KN[0]-12),t,e*5,.08);if(s%32===0)tone(hz(36),t,e*30,'sine',.06,.6)}};")
+o = rep(o, REC, record('ニューヨークの'))
+o = trip_patches(o, 'newyork')
+o = rep(o, "showMap();/*NYC_END*/}", "showMap()})}")
+o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#c28a12';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: タクシーの黄色
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'newyork');\nvar phoQ")
+o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+os.makedirs(os.path.join(ROOT, 'tour', 'newyork'), exist_ok=True)
+open(os.path.join(ROOT, 'tour', 'newyork', 'index.html'), 'w', encoding='utf-8').write(o)
+print('newyork built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))
+print('missing IPA (newyork):', missing)
 
 # ---------- 終わりの場面(tour/ending/index.html): 旅の一か月後のリビングで、アルバムの白いページを埋める ----------
 import window_data
