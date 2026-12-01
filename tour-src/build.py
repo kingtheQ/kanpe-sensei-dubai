@@ -1208,7 +1208,11 @@ def relay_url():
     u = u.strip().rstrip('/')
     if u and not re.match(r'^https://[A-Za-z0-9._:-]+(/[A-Za-z0-9._~/-]*)?$', u): raise SystemExit('relay-url が https の URL ではありません: ' + u)
     return u
-VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url()))
+import voice_data
+AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D)
+VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':')))
+_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'pm', 'deliverables'); os.makedirs(_p, exist_ok=True)
+open(os.path.join(_p, '127-voice-speakers.md'), 'w', encoding='utf-8').write(voice_data.report_md(AZV_REP))
 VOICECSS = _rd('voice.css')
 DIAGJS = _rd('diag.js')
 SPW = "SP.desk_rtw={pitch:1.05,m:[[trav({hair:'long'}),P(2,{o:'#143fb0',p:'#2a2a33',h:'#241a14'})]]};\n"
@@ -1272,7 +1276,7 @@ SHARED = [
  ("var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;",
   "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsOpts:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
  ("function advance(){\n",
-  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:say)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}\n"
+  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:sayNpc)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}\n"
   " if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}\n"),
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
@@ -1374,10 +1378,10 @@ def ev_patches(o):
             "if(!S.evd){S.evd=1;evNote(S);if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}")
     # ---- 放送の読み上げ(タスク034) ----
     o = rep(o, " say(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}",
-            " (paTurn(S,T)?paSay:say)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}")
+            " (paTurn(S,T)?paSay:sayNpc)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}")
     o = rep(o, "if(T){spSay=true;say(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}",
-            "if(T){spSay=true;(paTurn(G.scene,T)?paSay:say)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}")
-    o = rep(o, "function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}}", "function stopSay(){sayTok++;paMark(0);try{speechSynthesis.cancel()}catch(e){}}")
+            "if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}")
+    o = rep(o, "function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}}", "function stopSay(){sayTok++;if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}")
     o = rep(o, ".win .tag{position:absolute;", ".win .pa{position:absolute;top:-12px;right:12px;border-radius:4px;padding:0 8px;font-size:12px;font-weight:800;border:2px solid var(--line);background:var(--win);animation:paBlink 1s steps(2) infinite}@keyframes paBlink{50%{opacity:.35}}\n.win .tag{position:absolute;")
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
@@ -1399,6 +1403,13 @@ def common(o, tz):
     # ---- 新しい絵の場面を描く(art.js)。新しい絵でなければ今までの描き方 ----
     o = rep(o, "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(A0&&A0.bg)A0.bg(p0,S0);else",
             "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
+    # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
+    o = rep(o, "var sayTok=0;\nfunction say(text,rate,pitch,done){", "var sayTok=0;\nfunction sayNative(text,rate,pitch,done){")
+    o = rep(o, "npcMsg(line,whoNow());say(line,.9,G.scene.pitch,", "npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,")
+    o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,1,G.scene.pitch,gd(")
+    o = rep(o, "  say(T.npc,.95,T.pitch||S.pitch,function(){", "  sayNpc(T.npc,.95,T.pitch||S.pitch,function(){")
+    o = rep(o, "stopSay();say(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}", "stopSay();sayLulu(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}")
+    o = rep(o, "function luSayRaw(text,rate){say(text,rate||.8,Math.min(2,PREF.pitch))}", "function luSayRaw(text,rate){sayLulu(text,rate||.8,Math.min(2,PREF.pitch))}")
     return o
 FULLBLEED_CSS = (
  ".stage{margin:calc(-8px - env(safe-area-inset-top,0px)) calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}\n"

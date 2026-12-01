@@ -23,6 +23,9 @@ import camp_data
 HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,DLG:DLG,MODES:MODES,ART:ART,TOUR_IDS:TOUR_IDS,PREF:PREF,Snd:Snd,"
           "get GS(){return typeof GS!=='undefined'?GS:null},get GSD(){return typeof GSD!=='undefined'?GSD:null},gsHi:function(i){return gsHi(i)}};")
+def azok(u):   # タスク127: ルルの声(Azure)のための取得(GETのみ)。トークン・SDK(固定版)・事前音声の目録/ファイル。録音・POSTは出ない
+    return bool(re.match(r'https://kanpe-speech-relay\.[A-Za-z0-9.-]+/token$', u) or u.startswith('https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@') or 'assets/voice/' in u)
+def netx(l): return [n for n in l if not (n[0] == 'fetch' and azok(str(n[1])))]
 bad = []
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
@@ -270,9 +273,9 @@ with sync_playwright() as pw:
     own_n = len([e for e in st['ev'] if e['k'] == 'own'])
     chk('5g3 言えたときは、自分の声は流れない(失敗なしの通し: 自分の声の再生 %d回)・聞くたびに録り(%d回)、そのたびにマイクを閉じる(トラック停止 %d)・録音のURLは全部手放す(作った%d・手放した%d)' % (own_n, st['rec']['gum'], st['rec']['trk'], len(st['rec']['made']), len(st['rec']['revoked'])),
         own_n == 0 and st['rec']['gum'] == len(cues) and st['rec']['trk'] == st['rec']['gum'], st['rec'])
-    ext = [u for m, u in reqs if not (u.startswith(base) or u.startswith('blob:') or u.startswith('data:'))]
+    ext = [u for m, u in reqs if not (u.startswith(base) or u.startswith('blob:') or u.startswith('data:') or azok(u))]
     posts = [(m, u) for m, u in reqs if m != 'GET']
-    chk('5g4 通信: 合宿を通して遊んでいる間、外へ出た通信 %d件・GET以外 %d件・fetch/XHR/ビーコン/WebSocket/IndexedDB の呼び出し %d件・保存領域に録音(blob/audio)が入った %d件' % (len(ext), len(posts), len([n for n in st['net'] if n[0] != 'store-audio']), len([n for n in st['net'] if n[0] == 'store-audio'])), not ext and not posts and not st['net'], (ext[:3], posts[:3], st['net'][:3]))
+    chk('5g4 通信: 合宿を通して遊んでいる間、外へ出た通信 %d件・GET以外 %d件・fetch/XHR/ビーコン/WebSocket/IndexedDB の呼び出し %d件・保存領域に録音(blob/audio)が入った %d件' % (len(ext), len(posts), len([n for n in netx(st['net']) if n[0] != 'store-audio']), len([n for n in st['net'] if n[0] == 'store-audio'])), not ext and not posts and not netx(st['net']), (ext[:3], posts[:3], st['net'][:3]))
     chk('5h クリア音は最後に1回(ドラクエ風)・本編の記録(save.seen)に camp_demo1 は入らない', st['jin'].count('clear') == 1 and not st['seen'], (st['jin'], st['seen']))
     # (4) 画面の文字
     alltxt = '\n'.join(st['texts'])
@@ -324,9 +327,9 @@ with sync_playwright() as pw:
     own6 = len([e for e in ev if e['k'] == 'own'])
     chk('6h 自分の声の再生は 単語2+まとまり1+全文2=5回(言えた回は流れない)。再生はどれも blob: の端末内URL(%d件)・再生後に全部手放す(作った%d・手放した%d)・マイクは聞くたびに閉じる(開いた%d・止めた%d)' % (own6, len(f['rec']['made']), len(f['rec']['revoked']), f['rec']['gum'], f['rec']['trk']),
         own6 == 5 and all(u.startswith('blob:') for u in f['rec']['own']) and sorted(f['rec']['made']) == sorted(f['rec']['revoked']) and f['rec']['gum'] == f['rec']['trk'] and len(f['trs']) == f['rec']['gum'], f['rec'])
-    fext = [u for m, u in freq if not (u.startswith(base) or u.startswith('blob:') or u.startswith('data:'))]
+    fext = [u for m, u in freq if not (u.startswith(base) or u.startswith('blob:') or u.startswith('data:') or azok(u))]
     fpost = [(m, u) for m, u in freq if m != 'GET']
-    chk('6i 失敗の流れの通しでも、録音は外へ出ない・保存されない: 外へ出た通信 %d件・GET以外 %d件・fetch/XHR/ビーコン/WebSocket/IndexedDB の呼び出し %d件・保存領域に録音が入った %d件' % (len(fext), len(fpost), len([n for n in f['net'] if n[0] != 'store-audio']), len([n for n in f['net'] if n[0] == 'store-audio'])), not fext and not fpost and not f['net'], (fext[:3], fpost[:3], f['net'][:3]))
+    chk('6i 失敗の流れの通しでも、録音は外へ出ない・保存されない: 外へ出た通信 %d件・GET以外 %d件・fetch/XHR/ビーコン/WebSocket/IndexedDB の呼び出し %d件・保存領域に録音が入った %d件' % (len(fext), len(fpost), len([n for n in netx(f['net']) if n[0] != 'store-audio']), len([n for n in f['net'] if n[0] == 'store-audio'])), not fext and not fpost and not netx(f['net']), (fext[:3], fpost[:3], f['net'][:3]))
     srcjs = re.sub(r'/\*.*?\*/', '', js, flags=re.S)
     chk('6j コード側: camp.js に通信・保存の命令がない(fetch・XMLHttpRequest・sendBeacon・WebSocket・indexedDB・localStorage・sessionStorage・FileReader・Image の外部読みこみ)・voice.js(Azure の中継)の関数を呼ばない・録音の部品は gsRec*/gsOwn* にまとまる',
         not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket|indexedDB|localStorage|sessionStorage|FileReader|voiceToken|voiceSdk|voiceAzure|voiceSave|kanpe-voice|PAD?\.', srcjs) and 'createObjectURL' in srcjs and 'revokeObjectURL' in srcjs)
