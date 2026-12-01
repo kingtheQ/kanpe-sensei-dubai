@@ -9,6 +9,10 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/01）タスク127でやったこと（音声のAzure化）
+- 場面のNPC・ルル（Ana −6%）・英会話カフェの先生（Thomas）を Azure Speech で読む。正本は `docs/voice-assignment.md`、話者→声は `tour-src/voice_data.py`（build.py が `AZV_MAP` として埋め込み、`docs/pm/deliverables/127-voice-speakers.md` を自動生成）、再生は `tour-src/azvoice.js`（voice.js のトークン/SDKを共用）。失敗は静かに従来の読み上げ。キングの台詞は Azure にしない。報告は `docs/pm/deliverables/127-azure-voice-report-v1.md`。
+- 未決: 設定画面の文面（外へ送る内容の説明）の承認・事前ファイル生成（`SPEECH_KEY=… python3 tour-src/voice_pregen.py`）・歌い手／放送／賢者の声・実機確認。
+
 ## 今回（11/11〜11/14）決まったこと
 詳細は `docs/rules.md` の第9章。要点：
 - 世界一周編の名前は KING & LULU WORLD JOURNEY。空港が主役、空港50％・観光ほか50％、約30日、5000語、何度でも遊べる（券＝ルールセットの入れ替え）。

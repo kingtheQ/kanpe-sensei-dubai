@@ -60,7 +60,7 @@ var FT=(function(){
  function teacherSays(text,done,noHist){
   if(!alive())return;st.mode='say';if(!noHist)pushHist('assistant',text);
   clearInterval(G.typeTimer);npcMsg(text,whoNow());spSay=true;
-  say(text,.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
+  sayAs('eikai_teacher',text,.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
  /* ---- 誘い(台本パートが終わったあと) ---- */
  self.end=function(){
   var S=G.scene;if(!self.want(S)){finishScene();return}
