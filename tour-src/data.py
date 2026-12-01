@@ -542,3 +542,7 @@ import eikaiwa_data
 eikaiwa_data.add(D)
 import camp_data   # タスク078: 合宿(マッチョルル教室)デモ版。チェックモードからだけ入る
 camp_data.add(D)
+
+# ---- リスボン(タスク099 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。飛行機の旅(入国審査=EESあり・出発の出国審査あり) ----
+import lis_data
+lis_data.add(D)

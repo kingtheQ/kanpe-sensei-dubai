@@ -89,7 +89,7 @@ with sync_playwright() as pw:
     cnt = pg.evaluate("(function(){var M=window.__T.MODES,o={};Object.keys(M).forEach(function(k){var s={};M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){s[v]=1})});o[k]=Object.keys(s).length});return o})()")
     chk('モードごとの場面数 到着4・街3・出発3', sorted(cnt.values()) == [3, 3, 4], cnt)
     ctx.close()
-    for path in ['/tour/index.html', '/tour/frankfurt/index.html', '/tour/honolulu/index.html', '/tour/newyork/index.html', '/world/index.html']:
+    for path in ['/tour/index.html', '/tour/lisbon/index.html', '/tour/honolulu/index.html', '/tour/newyork/index.html', '/world/index.html']:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + path); pg.wait_for_timeout(900)
         chk('%s: エラーなし' % path, pg.evaluate('window.__errs') == [])
         ctx.close()
@@ -97,12 +97,12 @@ with sync_playwright() as pw:
 wd = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
 chk('世界地図: ニューヨークの点がある(url つき)', "newyork:{n:'ニューヨーク'" in wd and "../tour/newyork/" in wd)
 chk('世界地図: ニューヨーク⇄ホノルルの道がある', "newyork:['lisbon','honolulu']" in wd and "honolulu:['newyork','sydney']" in wd)
-chk('世界地図: リスボンは「もうすぐ」の仮の点で、リスボン⇄ニューヨークの道だけ先にある(099が入るまで)', "lisbon:{n:'リスボン'" in wd and "soon:1" in wd and "lisbon:['newyork']" in wd)
+chk('世界地図: リスボン(099)の点にニューヨークへの道(lisbon:[newyork])がある・ニューヨークの点の url が ../tour/newyork/', "lisbon:{n:'リスボン'" in wd and "url:'../tour/lisbon/'" in wd and "lisbon:['newyork']" in wd and "url:'../tour/newyork/'" in wd)
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の表: IMPL.JFK・nyc_arr/nyc_city/nyc_dep・PLACEGRP・MODEGRP・HOUR', all(s in tj for s in ['JFK:1', 'nyc_arr', 'nyc_city', 'nyc_dep', "nyimmig:'nyc_arr'", "newyork:'nyc_arr'", "newyork:'nyc_dep'", "newyork:'nyc_city'", 'nyimmig:15']))
 chk('旅の表: 4本とも順に開く(GROUPS は1場所1本)', "nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1']]" in tj and "nyc_dep:[['nyc_dep_board1'],['nyc_dep_ticket1'],['nyc_dep_gate1']]" in tj)
 chk('チェックモード: ニューヨークからホノルルへのリンク', 'honolulu/?check=1' in ny)
-chk('チェックモード: ニューヨークからフランクフルトへのリンク(リスボン099が入るまで)', 'frankfurt/?check=1' in ny)
+chk('チェックモード: ニューヨークからリスボン(前)へのリンク', 'lisbon/?check=1' in ny)
 chk('チェックモード: ホノルルからニューヨークへのリンク', 'newyork/?check=1' in open(os.path.join(ROOT, 'tour/honolulu/index.html'), encoding='utf-8').read())
 chk('最後の場面(nyc_dep_gate1)が終わると世界マップへ(newyork の印)', "S.vid==='nyc_dep_gate1'" in ny and "worldMark('newyork')" in ny)
 chk('既存の都市の場面ID・台詞は変えていない(nyc_ 以外の hnl_/syd_/fra_ の本数)', len([k for k in data.dl if k.startswith('hnl_')]) == 10 and len([k for k in data.dl if k.startswith('syd_')]) == 10 and len([k for k in data.dl if k.startswith('fra_')]) == 10 if hasattr(data, 'dl') else True)

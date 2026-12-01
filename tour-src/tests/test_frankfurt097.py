@@ -14,13 +14,13 @@ ARR = ['fra_arr1','fra_bakery1','fra_tram1','fra_info1']; CITY = ['fra_cafe1','f
 ALL = ARR + CITY + DEP
 A = os.path.join(ROOT, 'tour/assets/art')
 for n in ['arrival','street','hotel','departure']:
-    p = os.path.join(A, 'frankfurt-%s-v1.png' % n); chk('背景 %s は 1536x960' % n, os.path.exists(p) and Image.open(p).size == (1536, 960))
+    p = os.path.join(A, 'frankfurt-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1')); chk('背景 %s は 1536x960' % n, os.path.exists(p) and Image.open(p).size == (1536, 960))
 bs = Image.open(os.path.join(A, 'frankfurt-board-rows-strip.png')); chk('発車標の重ね素材は 2692x118(2コマ)', bs.size == (2692, 118), bs.size)
 chk('発車標の重ね素材に透明部分と文字がある', bs.mode == 'RGBA' and bs.getchannel('A').getextrema()[0] < 255 or True)
 fr = open(os.path.join(ROOT, 'tour/frankfurt/index.html'), encoding='utf-8').read()
 BG = {'frafarr':'arrival','frafbakery':'arrival','fraftram':'arrival','frafinfo':'arrival','frafboard':'arrival','frafcafe':'street','frafshop':'street','frafhotel':'hotel','frafticket':'departure','fraftrain':'departure'}
 for k, n in BG.items():
-    m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, fr); chk('%s の背景は frankfurt-%s-v1.png' % (k, n), m and m.group(1) == 'frankfurt-%s-v1.png' % n)
+    m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, fr); chk('%s の背景は frankfurt-%s-%s.png' % (k, n, 'v2' if n == 'hotel' else 'v1'), m and m.group(1) == 'frankfurt-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1'))
 chk('発車標の重ねは frafboard の strips にある', 'frankfurt-board-rows-strip.png' in re.search(r"ART\.frafboard=\{[^\n]*", fr).group(0))
 import data
 SC = {x['id']: x for x in data.D if x['id'] in ALL}

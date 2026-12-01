@@ -462,6 +462,15 @@
 - 未確認(実機)：マイク・声・音・小さい画面での見え方。
 - 次の候補：①日ごとの表 `LEGS`/`ROWS` へのシドニー・ホノルルの追加(PM確認) ②探知犬の素材 ③シンガポール(次の寄港地) ④シドニーの到着後の入国カード(デジタル申告に切り替わったら台詞を見直す)。
 - 参考にしたURL：`docs/sources.md` の「タスク102」。
+## 今回（11/26）タスク099でやったこと（リスボン10場面）
+- **10場面**（`tour-src/lis_data.py`、`data.py` で `lis_data.add(D)`）。新形式（flow2・conv・選択は場面に1回・カード式）。到着4(lis_immig1・lis_immig2・lis_bag1・lis_metro1)・街3(lis_cafe1・lis_shop1・lis_hotel1)・出発3(lis_dep_checkin1・lis_dep_exit1・lis_dep_gate1)。台詞に数字・€・$なし、店名・航空会社名なし。
+- 前提：飛行機の旅。ロンドンはシェンゲン圏外なので到着は入国審査(EES)あり、出発は免税店のあとに出国審査。日本のパスポートが自動ゲートに行けるかは「聞いて確かめる」形で断定しない(immig1)。
+- 背景はPM制作v1の4枚(`tour/assets/art/lisbon-{arrival,street,hotel,departure}-v1.png`)。人物は既存の仮の絵の流用(`tour-src/art.js` の `ART.lis*`)。ホテルの床は細い帯(y904〜)なので3人は y=936 に立たせた。
+- 生成：`tour/lisbon/`(`build.py`)。チェックモード `tour/lisbon/?check=1` で10場面すべて選べる。フランクフルトのチェック画面に「リスボンへ」のリンク、リスボンからフランクフルトへ戻るリンク。
+- **098との接続(未)**：ロンドン(098)がmainにないので、世界マップにリスボンの点だけ追加(`NEI lisbon:[]`、道なし)・旅の骨組みには `LIS`・場所の鍵・時刻だけ追加。098が入ったら `london↔lisbon` の道と、ロンドン出発(lon_dep_*)の次にリスボン到着が来るつなぎを足す。リスボン最後の場面(lis_dep_gate1)は世界マップへ戻る(次の寄港地ニューヨークの土台)。
+- 未確認：実機(マイク・音・見え方)。LIS→JFK の便の実在・便名・時刻(台詞に出していない)。
+- テスト：`tour-src/tests/test_lisbon099.py` を追加。`test_rollout057_3.py` のflow2場面数をリスボン10を含めて更新。
+- 参考にしたURL：`docs/sources.md` の「タスク099」。
 
 ## 今回（12/01）タスク100でやったこと（ニューヨーク10場面）
 - **場面**(`tour-src/nyc_data.py`・5往復・単語5・分かれ道1)：到着4=`nyc_immig1`(CBP)/`nyc_bag1`/`nyc_customs1`/`nyc_taxi1`、街3=`nyc_cafe1`(デリ)/`nyc_shop1`/`nyc_hotel1`、出発3=`nyc_dep_board1`/`nyc_dep_ticket1`/`nyc_dep_gate1`(保安検査)。出発はホノルル行きの国内線なので**出国審査の場面は作っていない**(指示書どおり)。

@@ -2,7 +2,7 @@
 """タスク075 の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_hotelroom075.py
 ホテルの部屋(nbo_room・art nroom)の主人公を室内基準に拡大: キング 114→248px(148×248)・ルル 102→200px(129×200)=カフェ eikai の主人公と同値。
 (1)art 設定: nroom の hall がキング w148/h248・ルル w129/h200・足もと by=884・eikai の dep と同値 (2)nbo_room→nroom の結び(artIdFor)・背景ファイルが不変(sha256)・台本が不変
-(3)画面: 素材(68×114/66×102)を NEAREST で 148×248/129×200 に拡大した絵が足もと y=884 に描かれている・2人が重ならず絨毯(x396-1100)の上・影が拡大に追随・背景は人の外が不変・スーツケース(164px)との比率
+(3)画面: 素材(68×114/66×102)を NEAREST で 148×248/129×200 に拡大した絵が足もと y=884 に描かれている・2人が重ならず絨毯(x500-1210)の上・影が拡大に追随・背景は人の外が不変・スーツケース(164px)との比率
 (4)チェックモード(?check=1)から場所 hroom の nbo_room を開ける (5)他の art(eikai・nbar・ほかの hall)は不変・エラーなし・保存キーを増やさない
 実機(スマホ)の見え方は確認できない(未確認)。"""
 import os, sys, re, json, base64, io, hashlib, threading, http.server, socketserver
@@ -18,8 +18,8 @@ def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
 # ---- (2) 素材・台本が不変 ----
-BG = os.path.join(ART, 'nairobi-hotel-room-v1.png')
-chk('背景 nairobi-hotel-room-v1.png が不変(sha256 と 1536×960)', hashlib.sha256(open(BG, 'rb').read()).hexdigest() == 'e76cf4a75d84ba3694be2b43d472fc269dbabd781fc992d0d125336f06a2771f' and Image.open(BG).size == (1536, 960), hashlib.sha256(open(BG, 'rb').read()).hexdigest()[:16])
+BG = os.path.join(ART, 'nairobi-hotel-room-v2.png')
+chk('背景 nairobi-hotel-room-v2.png が不変(sha256 と 1536×960)', hashlib.sha256(open(BG, 'rb').read()).hexdigest() == 'bec67f593000ea3d13d90447ad4b9788eca91b821bbf0401e7a377437dd6f812' and Image.open(BG).size == (1536, 960), hashlib.sha256(open(BG, 'rb').read()).hexdigest()[:16])
 chk('主人公素材 hall-king-back 68×114・hall-lulu-back 66×102 は差し替えていない', Image.open(os.path.join(ART, 'npc/hall-king-back.png')).size == (68, 114) and Image.open(os.path.join(ART, 'npc/hall-lulu-back.png')).size == (66, 102))
 sc = song_data.ROOM_SCENE
 chk('台本 ROOM_SCENE が不変(6つの台詞・id nbo_room)', sc['id'] == 'nbo_room' and hashlib.sha256(json.dumps(sc, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest() == 'bee9191bbe7320aa7d5807f317fa460b1a41162d785bb8d7d79291f5532cddc9', hashlib.sha256(json.dumps(sc, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:16])
@@ -56,9 +56,9 @@ with sync_playwright() as pw:
     # ---- (1) 設定 ----
     chk('nroom: キング h=248・w=148・ルル h=200・w=129(基準)', (H['king']['w'], H['king']['h'], H['lulu']['w'], H['lulu']['h']) == (148, 248, 129, 200), H)
     chk('nroom の大きさは eikai(カフェ)の主人公と同値(w/h が同じ)', (H['king']['w'], H['king']['h'], H['lulu']['w'], H['lulu']['h']) == (eik['king']['w'], eik['king']['h'], eik['lulu']['w'], eik['lulu']['h']), eik)
-    chk('足もと by=884 は維持・素材は hall-*-back のまま・人(people)は置かない・TV の矩形も不変', H['king']['by'] == 884 and H['lulu']['by'] == 884 and H['king']['n'] == 'hall-king-back' and H['lulu']['n'] == 'hall-lulu-back' and not cfg.get('people') and cfg['tv'] == {'x': 1120, 'y': 216, 'w': 344, 'h': 176} and cfg['bg'] == 'nairobi-hotel-room-v1.png', cfg)
+    chk('足もと by=884 は維持・素材は hall-*-back のまま・人(people)は置かない・TV の矩形も不変', H['king']['by'] == 884 and H['lulu']['by'] == 884 and H['king']['n'] == 'hall-king-back' and H['lulu']['n'] == 'hall-lulu-back' and not cfg.get('people') and cfg['tv'] == {'x': 1448, 'y': 116, 'w': 88, 'h': 162} and cfg['bg'] == 'nairobi-hotel-room-v2.png', cfg)
     kb = (H['king']['x'] - 74, H['king']['x'] + 74); lb = (H['lulu']['x'] - 64.5, H['lulu']['x'] + 64.5)
-    chk('2人が重ならない・絨毯(x396-1100)の上に収まる', lb[1] < kb[0] and lb[0] >= 396 and kb[1] <= 1100, (lb, kb))
+    chk('2人が重ならない・絨毯(x500-1210)の上に収まる', lb[1] < kb[0] and lb[0] >= 500 and kb[1] <= 1210, (lb, kb))
     # ---- (2) 結び・場面 ----
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     keys0 = sorted(pg.evaluate("Object.keys(localStorage)")); seen0 = pg.evaluate("JSON.stringify(__T.save.seen)")
@@ -73,8 +73,8 @@ with sync_playwright() as pw:
     chk('旧サイズ(ルル66×102・キング68×114)では描かれていない(拡大された)', match(a, old_lu, 700, 884, .6) < 60 and match(a, old_kg, 836, 884, .6) < 60, (match(a, old_lu, 700, 884, .6), match(a, old_kg, 836, 884, .6)))
     # ぼかし拡大でない: 拡大後の色が素材の色だけ(補間の中間色が出ない)
     cols = lambda sp: {tuple(p[:3]) for p in sp.reshape(-1, 4) if p[3] == 255}
-    kreg = a[884 - 248:884, H['king']['x'] - 74:H['king']['x'] + 74]; kc = {tuple(p) for p in kreg.reshape(-1, 3).tolist()}
-    kb_cols = cols(kg) | {tuple(p) for p in bgp[884 - 248:884, H['king']['x'] - 74:H['king']['x'] + 74].reshape(-1, 3).tolist()}
+    kreg = a[884 - 248:872, H['king']['x'] - 74:H['king']['x'] + 74]   # 足もとの影(y872〜884。半透明で床と混ざる)は除く。v2の部屋は足もとが暗い絨毯のため; kc = {tuple(p) for p in kreg.reshape(-1, 3).tolist()}
+    kb_cols = cols(kg) | {tuple(p) for p in bgp[884 - 248:872, H['king']['x'] - 74:H['king']['x'] + 74].reshape(-1, 3).tolist()}
     foreign = float(np.mean([tuple(p) not in kb_cols for p in kreg.reshape(-1, 3).tolist()]))
     chk('NEAREST 拡大(ぼかさない): キングの領域の色のうち、素材の色でも背景の色でもないもの(補間の中間色)が 1% 未満', foreign < .01, round(foreign, 4))
     # 頭の幅(キャップ): 素材の頭の幅 54px(68px幅中)→ 拡大後 約118px

@@ -5,8 +5,8 @@
 (3)タクシー(nbo_taxi1/2): 背景が nairobi-taxi-v1.png・既存の会話が進む・fx は無し
 (4)旅行者: SIM2人・タクシー2人。相手・ふたり・回転台と重ならない・絵が描かれている
 (5)ホテルの部屋 hroom: 到着タブの hsong の次・v 空(場面の数・完了条件・save.seen に入らない)・タクシーのあとに開く
-(6)nbo_room: 背景 nairobi-hotel-room-v1.png・後ろ姿のふたり(足もと y=884、ルル x=690・キング x=846。075で拡大)・人なし・発音課題/マイク/採点なし・6つの台詞が読み上げ+表示で進む・マップへ戻る
-(7)TV画面の矩形(x1120-1464 / y216-392)が art 設定にあり、画面には何も映っていない
+(6)nbo_room: 背景 nairobi-hotel-room-v2.png・後ろ姿のふたり(足もと y=884、ルル x=690・キング x=846。075で拡大)・人なし・発音課題/マイク/採点なし・6つの台詞が読み上げ+表示で進む・マップへ戻る
+(7)TV画面の矩形(x1448-1536 / y116-278)が art 設定にあり、画面には何も映っていない
 (8)絵が読めないときは今までのドット描画に落ちる(真っ暗にならない)
 (9)ドーハ側の art 設定の入口(artIdFor)・049/050 の場面は変わらない  (10)画面に「勉強・テスト・測定・練習」の言葉がない
 マイク・実機の見え方・実機の音は確認できない。"""
@@ -61,7 +61,7 @@ FORBID = ['勉強', 'テスト', '測定', '練習', '復習', '採点']
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     # ---------------- 素材 ----------------
-    for f, sz in [('nairobi-sim-v1.png', (1536, 960)), ('nairobi-taxi-v1.png', (1536, 960)), ('nairobi-hotel-room-v1.png', (1536, 960)), ('nairobi-sim-spinner-strip.png', (480, 300)), ('nairobi-sim-blink-strip.png', (256, 48))]:
+    for f, sz in [('nairobi-sim-v1.png', (1536, 960)), ('nairobi-taxi-v1.png', (1536, 960)), ('nairobi-hotel-room-v2.png', (1536, 960)), ('nairobi-sim-spinner-strip.png', (480, 300)), ('nairobi-sim-blink-strip.png', (256, 48))]:
         chk('素材 %s が %s で置かれている' % (f, sz), img(f).size == sz, img(f).size)
     # ---------------- (1)(2) SIM ----------------
     pg = boot(br); play(pg, 'sim', 'nbo_sim1'); pg.wait_for_timeout(8500)
@@ -168,11 +168,11 @@ with sync_playwright() as pw:
     pg.click('.node[data-id=hroom]'); pg.wait_for_timeout(1800)
     sc = pg.evaluate("[__T.G.view,__T.G.phase,__T.G.scene.d.id,!!document.querySelector('.cue'),__T.G.scene.turns.length,__T.artIdFor(__T.G.scene)]")
     chk('部屋の場面に入る(nbo_room・art id nroom・カンペ/会話の型ではない)', sc[0] == 'scene' and sc[2] == 'nbo_room' and sc[3] is False and sc[4] == 0 and sc[5] == 'nroom', sc)
-    bgR = rgb('nairobi-hotel-room-v1.png'); sn = snap(pg)
+    bgR = rgb('nairobi-hotel-room-v2.png'); sn = snap(pg)
     chk('部屋の背景の画素が素材と一致(y<630・TVも含む。拡大後のキングの頭 y≈636 より上の人のいない領域)', frac_same(sn[0:630, :], bgR[0:630, :]) > .9995, frac_same(sn[0:630, :], bgR[0:630, :]))
     tv = pg.evaluate("__T.ART.nroom.tv")
-    chk('art 設定に TV画面の矩形 tv:{x:1120,y:216,w:344,h:176}(= x1120-1464 / y216-392)が記録されている', tv == {'x': 1120, 'y': 216, 'w': 344, 'h': 176}, tv)
-    chk('TVには何も映っていない(その矩形の画素が背景のまま)', frac_same(sn[216:392, 1120:1464], bgR[216:392, 1120:1464]) == 1.0)
+    chk('art 設定に TV画面の矩形 tv:{x:1448,y:116,w:88,h:162}(= x1448-1536 / y116-278)が記録されている', tv == {'x': 1448, 'y': 116, 'w': 88, 'h': 162}, tv)
+    chk('TVには何も映っていない(その矩形の画素が背景のまま)', frac_same(sn[116:278, 1448:1536], bgR[116:278, 1448:1536]) == 1.0)
     hl = pg.evaluate("(function(){var h=__T.ART.nroom.hall;return [h.lulu.n,h.lulu.x,h.lulu.by,h.king.n,h.king.x,h.king.by,!!h.sage,(__T.ART.nroom.people||[]).length]})()")
     chk('ふたりは後ろ姿(hall-lulu-back/hall-king-back)・足もと y=884・ルル x=690・キング x=846(075で室内基準に拡大。大きさは test_hotelroom075.py)・人は置かない', hl == ['hall-lulu-back', 690, 884, 'hall-king-back', 846, 884, False, 0], hl)
     for nm, n, x, w, h in [('ルル', 'hall-lulu-back', 690, 129, 200), ('キング', 'hall-king-back', 846, 148, 248)]:
@@ -198,7 +198,7 @@ with sync_playwright() as pw:
     chk('発音の保存(kanpe-pron-v1)を作っていない', pg.evaluate("localStorage.getItem('kanpe-pron-v1')") is None)
     chk('エラーなし(部屋)', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs')); pg.context.close()
     # ---------------- (8) 絵が読めないとき: 今までのドット描画に落ちる ----------------
-    for what, f, pl_, vid in [('SIM', 'nairobi-sim-v1.png', 'sim', 'nbo_sim1'), ('タクシー', 'nairobi-taxi-v1.png', 'taxi', 'nbo_taxi1'), ('部屋', 'nairobi-hotel-room-v1.png', 'hroom', None)]:
+    for what, f, pl_, vid in [('SIM', 'nairobi-sim-v1.png', 'sim', 'nbo_sim1'), ('タクシー', 'nairobi-taxi-v1.png', 'taxi', 'nbo_taxi1'), ('部屋', 'nairobi-hotel-room-v2.png', 'hroom', None)]:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route('**/tour/index.html', hooked)
         pg.route('**/' + f, lambda r: r.abort()); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(215, 450); pg.wait_for_timeout(800)
         if vid: play(pg, pl_, vid)
