@@ -2076,9 +2076,13 @@ function drawFront(){
   if(speaker.ghost){R('#f4f1e8',236,6,72,70);R('#1d2a44',239,9,66,64);sp2r(speaker.m[0][0],speaker.m[0][1],254,14,3,14);T('☎',296,16,9,'#ffd36a');
    if(spSay){R('#05070f',250,60,20,12);R('#f4f1e8',251,61,18,10);T('…',260,66,8,'#05070f')}return}
   var bob=spSay&&Math.floor(t*6)%2?-1:0,n=speaker.m.length,gap=n>1?52:0,baseX=(n>1?150:206)+spX;
-  for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
+  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)))pimg=null;
+  if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);
+   if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}
+   c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}
+  else{for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
    c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}
-  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;R('#05070f',bx-8,by2-1,17,12);R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}
+  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;R('#05070f',bx-8,by2-1,17,12);R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}
 
 /* ---------- マップ ---------- */
 var mapEl=$m('map'),pathsEl=$m('paths'),nodeEls={},heroEl,buddyEl;
@@ -2286,10 +2290,14 @@ function setupAction(act,stat,toks,spans,T){
  G.mute=function(){if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;Snd.duck(0);if(act.isConnected)setIdle();heardEl.textContent=''};
  function finish(txt,conf){
   if(!String(txt||'').replace(/\s+/g,'')){noResult();return}   /* 086: 中身のない結果は「聞き取れなかった」。失敗には数えない */
-  var res=analyze(tgToks,txt);renderEval(card,spans,toks,res,heardEl);
+  var res=analyze(tgToks,txt),cq=clarCheck(res,T);
+  if(cq&&cq.ask){resetCard();heardEl.textContent=''}else renderEval(card,spans,toks,res,heardEl);   /* 119: 聞き返しのときは「間違い」の印を出さない(カンペは出したまま) */
   plogAdd({ts:Date.now(),v:G.scene?G.scene.vid:'',tg:tgToks.join(' '),hd:String(txt||'').slice(0,200),cf:conf||0,ok:res.okN,n:res.n,
    miss:res.words.filter(function(w){return !w.ok}).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}})});
   noHear=0;
+  if(cq&&cq.ask){stat.className='stat';stat.textContent='';onClarify(cq.heard,cq.tgt,T);return}   /* 119: 意味の変わる単語の食い違い → 相手が聞き返す(失敗に数えない) */
+  if(cq&&cq.fail){stat.className='stat ng';stat.textContent='';onFail();return}
+  if(cq&&cq.ack)G.ack='Oh, '+cq.ack+'!';   /* 119: 言い直して通じた → 「Oh, close!」と合点してから台本の返事へ */
   var pct=Math.round(res.ratio*100),cnt=res.okN+'/'+res.n+'語 '+pct+'%';
   /* 7割以上でOK(グアム編と同じ)。赤い語は記録に入り、羽田の発音教室で練習する */
   if(res.ratio>=0.7){stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}
@@ -2439,6 +2447,33 @@ function setupActionTimer(act,stat,toks,spans,T){
  stat.className='stat';stat.textContent='';
  act.addEventListener('pointerdown',down);act.addEventListener('pointerup',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointercancel',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointerleave',function(e){if(pressed)up(e)});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
+/* ---------- 聞き返し(タスク119) ----------
+   発話ターンで、意味を担う単語が「別の単語」に聞こえたとき(例: close→cross)、相手は肯定して通り過ぎず、聞こえた単語を疑問形で聞き返す(「Cross?」)。
+   ・聞き返しは失敗ではない: ブザー・シェイク・失敗回数(G.tries)・「間違い」の印なし。カンペは出したまま、マイクがまた開く。会話を止めるためでなく続けるためのもの。
+   ・言い直して通じたら「Oh, close!」→ 台本の返事(onPass)へ。通じなければ既存の失敗の流れ(おてほん自動→もう一度→3回目はルルが代行)に合流する(1つの発話ターンで聞き返すのは1回だけ)。
+   ・対象: 7割以上で今は合格になる発話のうち、意味を担う単語(機能語でない・活用違いでない・聞こえた語がそれなりに近い)が別の語に聞こえたもの。
+   ・対象外: 診断ターン(T.diag)・強化合宿・フリー会話カフェの場面(d.freetalk)。聞き取れなかった(認識結果なし)ときは従来どおり(086) */
+var CLAR_STOP={a:1,an:1,the:1,to:1,of:1,in:1,on:1,at:1,for:1,and:1,or:1,but:1,so:1,is:1,am:1,are:1,was:1,were:1,be:1,been:1,do:1,does:1,did:1,i:1,you:1,he:1,she:1,it:1,we:1,they:1,me:1,my:1,your:1,his:1,her:1,its:1,our:1,their:1,this:1,that:1,these:1,those:1,there:1,here:1,can:1,could:1,will:1,would:1,shall:1,should:1,may:1,might:1,must:1,have:1,has:1,had:1,with:1,from:1,by:1,as:1,if:1,than:1,then:1,too:1,um:1,uh:1,please:1,oh:1,ok:1,okay:1,us:1,him:1,them:1};
+function clarInfl(a,b){var s=a.length<b.length?a:b,l=a.length<b.length?b:a;return l.indexOf(s)===0&&/^(s|es|ed|d|ing|er|ers|ly|y)$/.test(l.slice(s.length))}
+/* 聞き返す対象の単語(最初の1つ)を返す。なければ null */
+function clarPick(res){
+ for(var i=0;i<res.words.length;i++){var w=res.words[i];if(w.ok||w.k!=='diff'||!w.h||/\s/.test(w.h))continue;
+  var t=missKey(w.t),h=String(w.h).replace(/[^a-z']/g,'');
+  if(t.length<3||h.length<2||t===h||CLAR_STOP[t]||CLAR_STOP[h]||clarInfl(t,h))continue;
+  if(lev(t,h)/t.length>.6)continue;
+  return {tgt:t,heard:h}}
+ return null}
+function clarCheck(res,T){
+ if(G.camp||!G.scene||!T||T.diag||(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))||res.ratio<.7)return null;
+ var c=G.clar&&G.clar.s===G.scene&&G.clar.ti===G.ti?G.clar:null;
+ if(c){var w=null;res.words.forEach(function(x){if(missKey(x.t)===c.tgt)w=x});
+  if(w&&w.ok){G.clar=null;return {ack:c.tgt}}
+  return {fail:1}}   /* 言い直しても通じない: 聞き返しはもうしない。7割以上でも、既存の流れ(失敗)に合流する → finish が onFail へ */
+ var p=clarPick(res);return p?{ask:1,tgt:p.tgt,heard:p.heard}:null}
+function onClarify(heard,tgt,T){
+ G.clar={s:G.scene,ti:G.ti,tgt:tgt};G.phase='retry';
+ var line=heard.charAt(0).toUpperCase()+heard.slice(1)+'?';npcMsg(line,whoNow());spSay=true;
+ say(line,.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
 var RETRY=["Sorry, one more time?","Could you say that again, please?","Pardon? Once more, please."];
 var THANKS=["Okay.","Sure.","I see.","Right.","Got it.","Of course."];
 /* 086: 聞き取れなかった(認識結果なし)。失敗に数えず、お手本を1回流してまた聞く。強化合宿(camp78)は専用の流れ */
@@ -2473,7 +2508,7 @@ function advance(){
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
 function onPass(){
- Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=THANKS[Math.floor(Math.random()*THANKS.length)];npcMsg(th,whoNow());spSay=true;
+ Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||THANKS[Math.floor(Math.random()*THANKS.length)];G.ack=null;G.clar=null;npcMsg(th,whoNow());spSay=true;
  sayNpc(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */
@@ -3583,9 +3618,9 @@ function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')|
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
-   build.py が "https://relay.example.test" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
+   build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
 var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=2;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
-var RELAY_URL="https://relay.example.test";
+var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
 
@@ -4546,7 +4581,7 @@ var ART={
     ふたりは右の端から歩いて入り、ルル x=1060・キング x=1180(足もと y=884)で止まる(dir:-1)。スーツケースは左どなり。相手は左の広い舗道(ベンチの手前)。
     strips=別素材(背景には舟もきらめきも描いていない): ダウ舟(その場で2コマ揺れる。船体は手すり y=516 より上の水面)・水面のきらめき(4コマ)。
     実画が表示される間は、コード描画(BGS.ccorn)の舟・波は出ない(実画が読めないときだけ、そちらに落ちる) */
- dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:9,slide:1},fx:'',
+ dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:9,slide:1},fx:'',npcS:{c_boat:'n131-doh-dhow-captain',c_student:'n131-doh-student-book'},npcP:{c_student:{x:579,by:740,sit:1}},
   strips:[{img:'doha-corniche-sparkle-strip.png',x:0,y:372,n:4,fw:1536,fh:192,step:.5},{img:'doha-corniche-dhow-strip.png',x:700,y:258,n:2,fw:512,fh:256,step:.8}]},
  /* 賢者の広間(タスク040): 人なしの背景をフルブリード。賢者は壇上の中央(大人の高さ136px)、ルル(左)とキング(右)は絨毯の上に後ろ姿で寄って立つ(広い場面の大きさ)。
     globe=背景の球の位置(球の外わく 312..473×356..517)に、球だけ8コマ(96px。2倍=192px)を重ね、period秒で1回転。人は足と影を固定し、上半身だけ小さく揺れる(タスク037) */
@@ -4827,7 +4862,7 @@ ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */
 ART.rvnlobby={bg:'rovaniemi-arrivals-v1.png',mode:'wide',strips:[{img:'rovaniemi-aurora-strip.png',x:80,y:128,n:4,fw:1376,fh:172,step:1.2}],
  dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},
-  npcS:{r_greeter:{n:'t-backpacker-front',x:1010,by:890,sw:79},r_local:{n:'w-front-man-suit-1',x:1010,by:890,sw:70}}}};
+  npcS:{r_greeter:{n:'t-backpacker-front',x:1010,by:890,sw:79},r_local:{n:'n131-rvn-staff',x:1010,by:890,sw:70}}}};
 /* ロヴァニエミの村の広場・郵便局の実画(タスク072): 人なしの背景(1536×960)。ふたりは後ろ姿で足もと y=884(配置の正本は同梱プレビュー rovaniemi-village-preview.png / rovaniemi-postoffice-preview.png)。
    広場: オーロラ(80,16)・煙(328,136)・雪のきらめき(168,660)。郵便局: 暖炉の炎(132,524)。strip は汎用の仕組み(065 の rvnlobby と同じ)。話し相手は、ふたりの右の床に立つ。画像が読めないときは build.py の BGS.rvil / rpost(コード描画)にもどる。 */
 ART.rvillage={bg:'rovaniemi-village-square-v1.png',mode:'wide',strips:[{img:'rovaniemi-aurora-strip.png',x:80,y:16,n:4,fw:1376,fh:172,step:1.2},{img:'rovaniemi-village-smoke-strip.png',x:328,y:136,n:4,fw:160,fh:120,step:.8},{img:'rovaniemi-village-sparkle-strip.png',x:168,y:660,n:4,fw:1200,fh:240,step:.6}],
@@ -4840,9 +4875,9 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
    dsouq=スークの広場(昼): doh_city_s1/s2/s3 は店の会話だが「店先の広場」として広場の絵で統一(PM判断)。屋台の日よけ布(0.8秒・(0,452)・1536×176)と空の小鳥(0.4秒・(0,36)・1536×120。その場の羽ばたきだけ)。ルル x=660・キング x=770・足もと y=836 */
-ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:9},fx:'',
+ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:9},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth'},npcP:{c_man:{sit:1},c_cloth:{x:1010}},
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
-ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',
+ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',npcS:{c_spice:'n131-doh-spice'},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
 /* フランクフルト(タスク097): 背景は PM 制作の v1(実写真を下絵に描き直した版。1536×960・人なし・2px粒)。ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836。アテネと同じ)。相手は、ふたりの近くの床に立つ。
    到着=frankfurt-arrival-v1(Hbf大ホール。大発車標 x96〜1442・y224〜410、案内板 y436〜480、ベーカリー x352〜714・y600〜720、KIOSK x840〜1042、床 y≥720)。
@@ -5006,8 +5041,9 @@ function ARTframe(S,A0,dt){
  if(spr&&cf.npc.clip){   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=cf.npc.top+(spSay&&Math.floor(t*6)%2?-3:0),cx3=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
   ca.drawImage(spr,0,0,cw,cf.npc.clip-cy,Math.round(cx3-cw/2),cy,cw,cf.npc.clip-cy);if(spSay)artBubble(cx3+Math.round(cw*.3),cf.npc.top-18)}
- else if(spr){var spw=spr.naturalWidth,spy=B+(Math.floor(t*1.6+.25)%2?-BOB/2:0)+(spSay&&Math.floor(t*6)%2?-3:0),spx=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
-  artShadow(spx,B,spw*.6);artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*.3),spy-spr.naturalHeight-18)}
+ else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(spSay&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
+  /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
+  if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6);artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*.3),spy-spr.naturalHeight-18)}
  else if(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]&&cf.npc){var nm=speaker.m[0][0],np=speaker.m[0][1],px=cf.npc.px,nw=nm[0].length*px,nh=nm.length*px;
   var sway=Math.round(Math.sin(t*1.3)*2),nx=cf.npc.x-nw/2+sway+(cf.npc.slide?spX*2:0);
   if(cf.npc.clip){var cyc=t%7.5,wr=cyc>4&&cyc<6,ny=cf.npc.top,hb=wr?10:0,bob=spSay&&Math.floor(t*6)%2?-3:0;
