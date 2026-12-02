@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import phocard_data
 # 世界一周編 合宿(マッチョルル教室)デモ版(タスク078。クロが執筆)。国ごとのデータは別ファイル(eikaiwa_data と同じ形)。
 # 位置づけ: チェックモード(?check=1)の一覧からだけ入る独立場面。入口の仕組み(失敗ポイントが尽きると強制的に発音教室へ=案B第4項)は未決定なので作らない。
 #   本編の進行・セーブ・完了の数え(TOUR_IDS・trip.js・save.seen)に入れない。新しい保存キーは作らない。
@@ -31,16 +32,11 @@ LULU_OLD = (138, 184)             # 従来の通常ルル素材の大きさ(倍�
 CARD_SHARE = 0.55                 # カードの表示の幅(ステージの幅に対する割合。従来は約0.46)
 
 CARD_DIR = 'camp/'                # tour/assets/art/camp/
-CARDS = [
-    dict(id='ill', img='card-ill-v3.png', mouth='v3-i-160x128.png', snd='-ill /ɪl/',
-         words=['skill', 'drill', 'grill', 'chill', 'mill', 'pill'],          # カードの並び(左上→右上→次の段…)
-         sentence='Drills are good for my skills.', chunks=['Drills are good', 'for my skills.'],
-         intro="Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"),
-    dict(id='thr', img='card-thr-v3.png', mouth='v3-th-160x128.png', snd='thr /θr/',
-         words=['three', 'thrill', 'thriller', 'throw', 'through', 'three-point'],
-         sentence='I can throw it through.', chunks=['I can', 'throw it', 'through.'],
-         intro="Next card! Stick your tongue out a little."),
-]
+# タスク128: カードは v3 の43枚(phocard_data.py。docs/materials/phonics-cards-v3 の表から生成)。先頭(#1 ill)がチェックモードの「合宿」デモ。
+#   本編では、ルルのヘルプを使い切ったあとの「強化合宿へ」で、直前に失敗した音のカードを1枚だけ出す(選び方は phocard.js)。1回に1枚。
+INTRO = "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"
+CARDS = [dict(id=c['id'], img=c['img'], n=c['n'], snd='%s %s' % (c['pat'], c['ipa']), words=c['words'], sentence=c['sentence'], chunks=c['chunks'], intro=INTRO)
+         for c in phocard_data.payload()]
 OUTRO = "Great work! Your mouth is getting strong. See you at camp!"
 REPEAT = "Repeat after me!"
 READY = "Ready?"
@@ -48,14 +44,14 @@ ALL = "Now the whole sentence!"
 
 # カード画像v3(1080×1920)の上の、単語のマスと短文の位置(タスク080: 生成スクリプトから実測。ハイライトの枠に使う)。左上x,y,幅,高さ
 CELL_X = (64, 556); CELL_Y = (380, 708, 1036); CELL_W, CELL_H = 460, 300
-SENT_BOX = (110, 1480, 860, 300)   # タスク083: 新カードの短文の文字(y1514〜1744・x150〜929)を囲む
+SENT_BOX = (66, 1488, 948, 272)    # タスク128: 43枚の例文の字(最小 x80〜最大 x999・y1514〜1743。カードごとに測った)がどれも入る枠。タスク083の枠(110,1480,860,300)は ill/thr の2枚用で、43枚だと左右がはみ出した
 
 
 def payload():
     return dict(lulu=dict(dir=LULU_DIR, frames=LULU_FRAMES, seq=LULU_SEQ, sec=LULU_FRAME_SEC, scale=LULU_SCALE, refH=LULU_REF_H, old=list(LULU_OLD)),
                 cardShare=CARD_SHARE, dir=CARD_DIR, repeat=REPEAT, all=ALL, ready=READY, outro=OUTRO,
                 cell=dict(x=list(CELL_X), y=list(CELL_Y), w=CELL_W, h=CELL_H), sent=list(SENT_BOX), cardW=1080, cardH=1920,
-                cards=[dict(id=c['id'], img=c['img'], mouth=c['mouth'], words=c['words'], sentence=c['sentence'], chunks=c['chunks'], intro=c['intro']) for c in CARDS])
+                cards=[dict(id=c['id'], img=c['img'], words=c['words'], sentence=c['sentence'], chunks=c['chunks'], intro=c['intro']) for c in CARDS])
 
 
 def add(D):

@@ -108,12 +108,12 @@ function gsPlayOwn(r,cb){   /* 自分の声を1回だけ鳴らして捨てる */
  try{o.url=URL.createObjectURL(r.blob);o.au=new Audio(o.url);o.au.volume=Math.max(0,Math.min(1,(PREF.voice==null?100:PREF.voice)/100));
   o.au.onended=end;o.au.onerror=end;var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(9000,(r.ms||4000)+2500))}catch(e){end()}}
 /* ---- ルルの読み上げ ---- */
-function gsModelList(items,hiOf,done){
+function gsModelList(items,hiOf,done,rate){   /* rate: 読む速さ(省略=0.75)。例文は1(ふつうの速さ。ゆっくり再生はしない=タスク128 決定) */
  var seq=[];items.forEach(function(w,i){seq.push({t:w,i:hiOf(i)});seq.push({t:w,i:hiOf(i)})});   /* 1語(1文)ずつ2回ずつ */
  (function step(k){
   if(k>=seq.length){later(250,done);return}
   var q=seq[k];gsHi(q.i);gsBig(q.t);spSay=true;
-  say(q.t,.75,1.35,gd(function(){spSay=false;later(k%2?500:380,function(){step(k+1)})}))})(0)}
+  say(q.t,rate||.75,1.35,gd(function(){spSay=false;later(k%2?500:380,function(){step(k+1)})}))})(0)}
 /* お手本をふつうの速さで1回、自動で流す(言えなかったあと。ボタンは押さない) */
 function gsModelOnce(text,cb){spSay=true;say(text,1,1,gd(function(){spSay=false;later(300,cb)}))}
 /* 1項目を言わせる。it={cue,i,text,kind:'word'|'chunk'|'whole',pre:言う前にお手本を流す}。言えたら advance()→gsAfter()で次へ */
@@ -151,20 +151,20 @@ function gsAfter(){var f=GS&&GS.after;GS&&(GS.after=null);if(f)f()}
 function gsStar(s){return s.split(' ').map(function(w){return '*'+w+'*'}).join(' ')}
 /* 1回の合宿=カード1枚(083: 先頭の1枚。選ぶ画面なし。ほかのカードのデータは camp_data.py に残してある) */
 function gsCard(){
- var c=GSD.cards[0];gsSetCard(c);
+ var c=(GS&&GS.pick)||GSD.cards[0];gsSetCard(c);
  gsLine(c.intro,function(){
   gsModelList(c.words,function(i){return i},function(){
    gsLine(GSD.repeat,function(){
     gsPlayList(c.words.map(function(w,i){return {cue:gsStar(w),i:i,text:w,kind:'word'}}),function(){
-     gsModelList([c.sentence],function(){return -1},function(){   /* 短文: gsModelList は1項目を2回読む */
+     gsModelList([c.sentence],function(){return -1},function(){   /* 短文: gsModelList は1項目を2回読む(ふつうの速さ) */
       gsLine(GSD.repeat,function(){
        gsPlayList(c.chunks.map(function(t){return {cue:gsStar(t),i:-1,text:t,kind:'chunk',pre:true}}),function(){
         gsLine(GSD.all,function(){
-         gsPlayList([{cue:gsStar(c.sentence),i:-1,text:c.sentence,kind:'whole'}],function(){gsEnd()})})})})})})})})})}
+         gsPlayList([{cue:gsStar(c.sentence),i:-1,text:c.sentence,kind:'whole'}],function(){gsEnd()})})})})},1)})})})})}
 function gsEnd(){
  gsHi(null);
  gsLine(GSD.outro,function(){
-  G.phase='clear';Snd.jingle('clear');later(1600,function(){showMap()})})}
+  G.phase='clear';Snd.jingle('clear');later(1600,function(){if(GS&&GS.back)gsBack();else showMap()})})}
 /* startScene() の入口(build.py が差しこむ): GO を押すと始まる */
 function gsReady(){
  var S=G.scene;S.pitch=1.35;S.turns=[];G.ti=0;G.tries=0;
@@ -173,3 +173,45 @@ function gsReady(){
  clearPanel();setMsgInstant(GSD.ready,'Lulu');$m('tapHint').textContent='';
  var b=el('button','btn go','GO！');b.type='button';panel.appendChild(b);
  b.addEventListener('click',function(){b.disabled=true;clearPanel();gsCard()})}
+
+/* ===== ルルのヘルプを使い切ったとき(タスク128): 「強化合宿へ」を押すと、マッチョルルの合宿が始まる。カードは1枚だけ・直前に失敗した音のカード ===== */
+/* 失敗した語の候補(新しい順のグループ)。①いちばん新しい失敗(発音の記録 kanpe-pron-v1 の miss＝聞き取りで外れた語と聞こえた語。同じ場面のもの)
+   ②ヘルプ・自動救済で弱点メモに入ったセリフ(G.pcLast。聞き取りの記録がないとき・そちらのほうが新しいとき)③いまのセリフの語(失敗の記録が何もないとき) */
+function gsCands(){
+ var S=G.scene,T=S&&S.turns&&S.turns[G.ti],lastP=null,lw=null,g=[],i,a,cueNorm=function(c){return pcNorm(String(c||''))};
+ try{a=plogLoad();for(i=a.length-1;i>=0&&i>a.length-60;i--){var r=a[i];if(r&&S&&r.v===S.vid&&r.miss&&r.miss.length){lastP=r;break}}}catch(e){lastP=null}
+ if(G.pcLast&&S&&G.pcLast.v===S.vid)lw=G.pcLast;
+ var pm=lastP?lastP.miss.map(function(m){return {t:m.t,h:m.h||''}}):[],lm=lw?pcWordsOf(lw.cue):[];
+ if(lastP&&(!lw||lastP.ts>=lw.ts||cueNorm(lastP.tg)===cueNorm(lw.cue))){g.push(pm);if(lm.length)g.push(lm)}
+ else{if(lm.length)g.push(lm);if(pm.length)g.push(pm)}
+ if(T)g.push(pcWordsOf(T.cue));
+ return g}
+var GSUSED=[];   /* このページを開いてから出したカード(フォールバックで「まだ出していないカード」を選ぶため。保存はしない) */
+function gsPickCard(){
+ var r=pcPick(gsCands(),GSUSED),c=null,i;
+ for(i=0;i<GSD.cards.length;i++)if(GSD.cards[i].id===r.card)c=GSD.cards[i];
+ if(!c)c=GSD.cards[0];
+ GSUSED.push(c.id);if(GSUSED.length>=GSD.cards.length)GSUSED=[c.id];
+ return {card:c,why:r}}
+function gsFromHelp(){
+ var S0=G.scene;
+ if(!S0||G.view!=='scene'||G.camp||!GSD||typeof PCD==='undefined'||!PCD||!(S0.turns&&S0.turns[G.ti])){startCamp();return}
+ var pk=gsPickCard(),d=DLG.camp_demo1;
+ if(!d||!PBY.camp){startCamp();return}
+ var back={scene:S0,ti:G.ti,sp:speaker,lt:luTalk};
+ G.sid++;clearTimers();stopSay();if(G.mute){try{G.mute()}catch(e){}}G.mute=null;G.kick=null;luHelp=false;
+ G.scene={id:'camp',vid:'camp_demo1',pl:PBY.camp,d:d,turns:[],words:[],pitch:1.35,from:null,anim:null,lastSp:null,tables:null};
+ G.pcWhy=pk.why;speaker=null;luTalk=false;spSay=false;G.ti=0;G.tries=0;G.phase='idle';
+ $m('sceneView').classList.add('gs');
+ GS={ci:0,after:null,cur:null,pick:pk.card,back:back};gsBuild();gsSetCard(pk.card);
+ clearPanel();$m('tapHint').textContent='';
+ gsCard()}
+/* 合宿が終わったら、もとの場面のもとのセリフ(ヘルプを使い切ったところ)にもどる。ヘルプは満タンにもどる(従来の強化合宿と同じ) */
+function gsBack(){
+ var b=GS&&GS.back;if(!b){showMap();return}
+ gsOff();G.sid++;clearTimers();stopSay();
+ save.help=HELPMAX;storeSave();
+ G.scene=b.scene;G.ti=b.ti;G.tries=0;G.view='scene';speaker=b.sp;luTalk=b.lt;spSay=false;
+ var T=G.scene.turns[G.ti];if(T.ctx)applyCtx(T.ctx);else spX=360;
+ setMsgInstant(T.npc,T.ctx?T.ctx.who:G.scene.d.who);
+ showCue()}
