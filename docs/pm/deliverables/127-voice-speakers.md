@@ -2,7 +2,7 @@
 
 正本は `docs/voice-assignment.md`。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。
 
-- 声が決まった話者: **226人**（全 228人）。割り当て表に行が無い話者は従来の読み上げのままです。
+- 声が決まった話者: **228人**（全 236人）。割り当て表に行が無い話者は従来の読み上げのままです。
 - 「絵の性別（推定）」は、場面データの話者の絵（髪型・声の高さ）から推定した値。表の声の性別と違う人は ⚠ を付けた（表が正本なので声は表のとおり。絵を直すか表を直すかはPM判断）。
 
 ## 国なし（賢者・合宿・ルル・先生）
@@ -64,6 +64,7 @@
 | ev_ribbon | Traveler | en-KE-ChilembaNeural | 男 | その国の声から（お客さん・旅行者など表に行が無い役） |
 | safari_guide | サファリのガイド | en-TZ-ElimuNeural | 男 | 表の役「サファリガイド／タクシー」 |
 | market_vendor | マーケットの店の人 | en-TZ-ImaniNeural | 女 | 表の役「カフェ店員」（SHOP→CAFEに寄せた） |
+| nbo_keeper | Shopkeeper | en-TZ-ImaniNeural | 女 | 表の役「カフェ店員」（SHOP→CAFEに寄せた） |
 | eikai_teacher | 英会話カフェの先生 | en-GB-ThomasNeural | - | 英会話カフェの先生専用（キング決定。加工なし） |
 
 ## カタール（doh）
@@ -139,6 +140,7 @@
 | r_diner | となりの席の旅行者 | en-IE-ConnorNeural | 男 | その国の声から（お客さん・旅行者など表に行が無い役） |
 | r_gate1 | ゲートの係員 | en-IE-EmilyNeural | 女 | 表の役「入国審査官」（AIRPORT→IMMIGに寄せた） |
 | r_gate2 | ゲートの係員 | en-IE-ConnorNeural | 男 | 表の役「入国審査官」（AIRPORT→IMMIGに寄せた） |
+| rvn_keeper | Shopkeeper | en-IE-EmilyNeural | 女 | その国の声から（表に近い役が無い） |
 
 ## ギリシャ（ath）
 
@@ -155,6 +157,7 @@
 | a_ck | チェックインの係員 | en-GB-MiaNeural | 女 | 表の役「入国審査官／空港係員」 |
 | a_dep | 出国審査の係員 | en-GB-ElliotNeural | 男 | 表の役「入国審査官」 |
 | a_gate | 搭乗口の係員 | en-GB-MiaNeural | 男 ⚠ | 表の役「入国審査官／空港係員」 |
+| merchant | Merchant | （なし・従来の読み上げ） | - | 全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124） |
 
 ## ドイツ（fra）
 
@@ -232,6 +235,7 @@
 | n_board | 案内係 | en-US-MichelleNeural | 男 ⚠ | 表の役「入国審査官／係員」（INFO→AIRPORTに寄せた） |
 | n_ticket | チェックインの係員 | en-US-MichelleNeural | 女 | 表の役「入国審査官／係員」 |
 | n_tsa | 保安検査の係員(TSA) | en-US-SaraNeural | 男 ⚠ | 表の役「TSA係員」 |
+| merchant | Merchant | （なし・従来の読み上げ） | - | 全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124） |
 
 ## イタリア（rom）
 
@@ -250,6 +254,7 @@
 | m_board | 案内係 | en-GB-BellaNeural | 女 | 表の役「空港インフォメーション」 |
 | m_pax | となりの乗客 | en-GB-NoahNeural | 男 | その国の声から（お客さん・旅行者など表に行が無い役） |
 | m_cond | 車掌 | en-GB-OliverNeural | 男 | 表の役「駅員（テルミニ）」 |
+| merchant | Merchant | （なし・従来の読み上げ） | - | 全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124） |
 
 ## スイス（zur）
 
@@ -266,6 +271,7 @@
 | z_window | 切符の窓口の係員 | en-GB-SoniaNeural | 女 | 表の役「駅インフォメーション」 |
 | z_pass | となりの乗客 | en-GB-SoniaNeural | 女 | その国の声から（お客さん・旅行者など表に行が無い役） |
 | z_conductor | 車掌 | en-IE-ConnorNeural | 男 | 表の役「駅員」 |
+| merchant | Merchant | （なし・従来の読み上げ） | - | 全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124） |
 
 ## イギリス（lon）
 
@@ -281,6 +287,7 @@
 | l_board | 案内係 | en-GB-OliverNeural | 男 | 表の役「地下鉄・駅員」（INFO→STATIONに寄せた） |
 | l_ck | 航空会社のチェックイン係 | en-GB-SoniaNeural | 女 | 表の役「入国審査官／係員」 |
 | l_sec | 保安検査の係官 | en-GB-SoniaNeural | 男 ⚠ | 表の役「入国審査官／係員」（SECURITY→AIRPORTに寄せた） |
+| merchant | Merchant | （なし・従来の読み上げ） | - | 全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124） |
 
 ## タイ（bkk）
 
@@ -297,6 +304,7 @@
 | b_ck | 航空会社の係員 | en-HK-YanNeural | 女 | 表の役「入国審査官／係員」 |
 | b_tax | 税関職員 | en-SG-WayneNeural | 男 | 表の役「入国審査官」 |
 | b_sat | 無人電車の係員 | en-HK-YanNeural | 男 ⚠ | 表の役「入国審査官／係員」 |
+| merchant | Merchant | （なし・従来の読み上げ） | - | 全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124） |
 
 ## ポルトガル（lis）
 
