@@ -158,7 +158,7 @@ function endNav(back,fwd){
 /* E4: ふたつの声(旅の始めと、いま) */
 function e4(){
  var P=END.plan=endPlan();
- if(!P.show){e6();return}
+ if(!P.show){e4v(e6);return}   /* 116: 点数が出せなくても、端末に声が残っていれば、聞きくらべだけは出す */
  END.view='both';Snd.fx('page');
  var line=P.one?"Let's keep this page.":'Here is the day we left, and here is today.';
  endSay('Lulu','lulu',line,null);
@@ -168,7 +168,38 @@ function e4(){
  if(P.st)box.appendChild(endTier('Departure',P.st,three,P.num,null));
  box.appendChild(endTier('Home',P.en,P.cmp||(!P.st&&P.en.src==='az'&&!!P.en.w),P.num,marks));   /* 数字は 両段に小さく(013 §2-2・タスク022)。比べられないとき(b・a・c)は出さない */
  if(marks.length){var tk=endToks(),jl=el('div','ejoy');jl.textContent=marks.map(function(i){return '✦ '+tk[i].replace(/[^A-Za-z']/g,'')}).join('   ');box.appendChild(jl)}
- panel.appendChild(box);endNav(null,function(){e5()})}
+ panel.appendChild(box);endNav(null,function(){e4v(e5)})}
+/* E4v(タスク116): 賢者が預かった声の封を開ける。文ごとに 初日の声 → いまの声 を聞きくらべる。
+   端末に声が残っていない・いまの声が録れていない(マイクが使えず、ルルが読んだ回など)ときは、この画面を出さず、従来どおり進む。
+   いまの声が文ごとに区切れないとき(息つぎと文の切れ目の差がはっきりしない)は、「初日の声(全部)→ いまの声(全部)」の1画面にする。点数・数字は出さない */
+function endSents(){var m=DECL_TEXT.match(/[^.!?]+[.!?]+/g);if(!m)return null;m=m.map(function(s){return s.trim()});return (typeof DREC!=='undefined'&&m.length===DREC.NSENT&&m.join(' ')===DECL_TEXT)?m:null}
+function e4v(next){
+ if(typeof DREC==='undefined'||!END.mic){next();return}
+ var sid=G.sid;
+ DREC.albumLoad(function(A){
+  if(G.sid!==sid||END!==G.scene.end)return;
+  if(!A){next();return}
+  var S=endSents(),per=!!(A.split&&S),ks=[],p=0,run=0,i;
+  for(i=0;i<DREC.NSENT;i++)if(A.day[i])ks.push(i);
+  END.view='both';Snd.fx('page');
+  function alive(r){return G.sid===sid&&r===run}
+  function halt(){run++;DREC.stop();stopSay()}
+  function nav(back,fwd,play){
+   var row=el('div','row cuerow'),b=el('button','btn sub','\u2039');b.type='button';b.setAttribute('aria-label','back');b.addEventListener('click',function(){halt();back()});row.appendChild(b);
+   var pl=el('button','btn','\u25B6');pl.type='button';pl.setAttribute('aria-label','play');pl.addEventListener('click',play);row.appendChild(pl);
+   var f=el('button','btn sub','\u203A');f.type='button';f.setAttribute('aria-label','next');f.addEventListener('click',function(){halt();fwd()});row.appendChild(f);panel.appendChild(row)}
+  function show(){
+   halt();clearPanel();var box=el('div','eres evs'),lab=el('div','erh'),a=el('b','','Departure'),h=el('b','','Home');lab.appendChild(a);lab.appendChild(h);box.appendChild(lab);
+   var ws=el('div','ewords');if(per){ws.textContent=S[ks[p]]}else{ws.textContent=DECL_TEXT}box.appendChild(ws);panel.appendChild(box);
+   function mark(w){a.classList.toggle('on',w===0);h.classList.toggle('on',w===1)}
+   function play(){
+    halt();var r=run;mark(0);
+    function home(){if(!alive(r))return;mark(1);DREC.playNow(A,per?ks[p]:-1,function(){if(alive(r))mark(-1)})}
+    if(per){DREC.playDay(A,ks[p],function(){if(!alive(r))return;setTimeout(function(){home()},350)})}
+    else{var q=0;(function nx(){if(!alive(r))return;if(q>=ks.length){setTimeout(function(){home()},500);return}DREC.playDay(A,ks[q++],nx)})()}}
+   nav(function(){if(per&&p>0){p--;show()}else e4()},function(){if(per&&p<ks.length-1){p++;show()}else next()},play)}
+  show();
+  endSay('Lulu','lulu',per?'Listen. This is the sentence, then and now.':'Listen. The day we left, and today.',null)})}
 /* E5: 音の変化(いちばんむずかしかった音 上位3つ。数字は出さず、棒の長さだけ) */
 var KMAP={'θ':'th','ð':'th','f':'f','v':'v','l':'l','r':'r','ɹ':'r','b':'b','ʃ':'sh','s':'s','w':'w','ŋ':'ng'};
 function sndAz(st,en){

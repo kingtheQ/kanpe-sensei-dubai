@@ -1394,6 +1394,216 @@ var G={view:'map',at:'info',scene:null,ti:0,tries:0,phase:'idle',sid:0,timers:[]
 var WREC_OK={fast:1,slow:1,wrong:1,timeout:1,dream:1};
 var HELPMAX=5,save={seen:{},help:HELPMAX,weak:[],missed:[],wrec:{}},SAVEKEY='kanpe-tour-save-v1';
 try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
+/* ===== 天気(タスク122): 実況の取得・地図の気温と湿度・場面の色づけと雨/雪の重ね絵 =====
+ * データ: Open-Meteo(キー不要・CC-BY 4.0・非営利の無料枠)。送るのは「都市の固定の座標」だけ。端末の位置・個人情報・記録は送らない。
+ * 失敗(オフライン・時間切れ・形がちがう)のときは、その都市の典型値(月ごとの平年の概数)にもどる。
+ * 時間帯(朝・昼・夕・夜)は旅の中の時刻(タスク117/032の TRIP.hourNow)のまま。ここは天気と気温・湿度だけを扱い、時刻の色づけはしない。
+ * 置き場所: 世界マップ(world/)は取得と表示だけ。場面の重ね絵は tour/ の各ページ(build.py の common() が場面の始まりで WX.scene(S) を呼ぶ)。
+ */
+var WX=(function(){
+ var KEY='kanpe-wx-v1',FRESH=30*60*1000,STALE=6*3600*1000,TMO=6000;
+ /* 都市: 座標は世界マップの空港と同じ。T=月ごとの平均気温(℃)・H=月ごとの平均湿度(%)。どちらも典型値の概数(実況ではない) */
+ var CITY={
+  haneda:{lat:35.55,lon:139.78,T:[5.4,6.1,9.4,14.3,18.8,21.9,25.7,27.1,23.8,18.5,13,8.1],H:[52,53,57,62,68,75,76,74,76,71,66,57]},
+  narita:{lat:35.77,lon:140.39,T:[5.4,6.1,9.4,14.3,18.8,21.9,25.7,27.1,23.8,18.5,13,8.1],H:[52,53,57,62,68,75,76,74,76,71,66,57]},
+  guam:{lat:13.48,lon:144.8,T:[26.5,26.5,27,27.5,28,28,27.5,27.5,27.5,27.5,27.5,27],H:[80,79,78,78,79,81,83,84,83,82,81,81]},
+  dubai:{lat:25.25,lon:55.37,T:[19,20,22.5,26.5,31,33.5,35,35,32.5,29,24.5,21],H:[65,63,58,50,46,50,54,56,58,58,60,64]},
+  nairobi:{lat:-1.32,lon:36.93,T:[17.5,18.5,18.5,18,17,16,15,15.5,17,18,17.5,17],H:[65,62,66,75,77,73,73,70,64,65,72,72]},
+  doha:{lat:25.27,lon:51.61,T:[17.5,18.5,21.5,26,31.5,34.5,35.5,35.5,33,29.5,24,19.5],H:[70,68,60,52,45,50,57,60,62,63,64,68]},
+  rovaniemi:{lat:66.56,lon:25.83,T:[-11.5,-10.5,-6.5,0,7,13,16,13,7.5,1,-5,-9],H:[88,86,80,73,66,68,73,79,85,89,90,89]},
+  athens:{lat:37.94,lon:23.94,T:[10,10.5,12.5,16.5,21.5,26.5,29,29,24.5,20,15.5,11.5],H:[71,69,67,62,56,48,44,46,56,67,72,73]},
+  rome:{lat:41.8,lon:12.25,T:[8,9,11,14,18.5,22.5,25.5,25.5,21.5,17,12,8.5],H:[76,72,70,70,67,64,59,61,68,74,77,77]},
+  zurich:{lat:47.38,lon:8.54,T:[0.5,1.5,5,9,13.5,17,19,18.5,14.5,10,4.5,1.5],H:[82,77,70,65,66,67,66,70,75,81,84,84]},
+  frankfurt:{lat:50.11,lon:8.66,T:[1,2,6,10,14.5,17.5,19.5,19,15,10,5,2],H:[83,78,71,64,64,64,63,66,73,80,85,85]},
+  honolulu:{lat:21.32,lon:-157.92,T:[23.5,23.5,24,25,26,27,27.5,28,27.5,27,25.5,24],H:[66,64,62,60,60,60,59,59,60,63,66,67]},
+  sydney:{lat:-33.94,lon:151.18,T:[23,23,21.5,19,16,13.5,12.5,14,16,18.5,20,22],H:[64,66,66,65,66,66,62,58,57,59,62,62]},
+  singapore:{lat:1.36,lon:103.99,T:[27,27.5,28,28,28.5,28.5,28,28,28,28,27.5,27],H:[84,82,82,83,82,81,81,81,82,82,85,86]},
+  london:{lat:51.53,lon:-0.13,T:[5,5.5,7.5,10,13.5,16.5,19,18.5,15.5,12,8,5.5],H:[83,79,73,68,67,67,66,70,75,81,84,85]},
+  lisbon:{lat:38.77,lon:-9.13,T:[11.5,12.5,14.5,16,18.5,22,24,24.5,22.5,19,15,12.5],H:[77,73,70,68,66,63,60,62,68,74,78,78]},
+  newyork:{lat:40.64,lon:-73.78,T:[0.5,1.5,5.5,11.5,17,22,25,24.5,20.5,14.5,9,3.5],H:[64,62,60,59,64,66,66,67,67,65,64,64]},
+  bangkok:{lat:13.69,lon:100.75,T:[27.5,29,30,30.5,30,29.5,29,28.5,28.5,28.5,28,27],H:[65,65,66,69,73,75,76,78,80,78,69,63]},
+  helsinki:{lat:60.32,lon:24.96,T:[-4,-5,-1,4.5,10.5,15,18,16.5,11.5,6,1.5,-2],H:[87,85,80,72,66,70,73,78,83,86,89,89]},
+  madrid:{lat:40.49,lon:-3.57,T:[6,7.5,10.5,12.5,16.5,22,25.5,25,20.5,15,9.5,6.5],H:[74,67,58,57,52,43,35,37,47,62,71,76]},
+  lima:{lat:-12.02,lon:-77.11,T:[22.5,23.5,23.5,21.5,19.5,18,17,16.5,16.5,17.5,19,21],H:[81,80,80,82,83,84,85,85,84,83,82,81]},
+  cusco:{lat:-13.54,lon:-71.94,T:[13,13,13,12.5,11.5,10,9.5,10.5,12,13.5,13.5,13],H:[70,72,70,64,55,48,46,48,53,58,60,67]},
+  miami:{lat:25.79,lon:-80.29,T:[20,21,22.5,24.5,26.5,28,29,29,28,26,23.5,21],H:[72,70,69,67,70,74,73,74,76,73,72,72]},
+  dallas:{lat:32.9,lon:-97.04,T:[7.5,10,14,18.5,23,27.5,30,30,25.5,19.5,12.5,8],H:[65,63,60,62,66,63,58,58,63,63,65,65]},
+  istanbul:{lat:41.26,lon:28.82,T:[6,6,8,12.5,17.5,22.5,25,25,21,16.5,12,8],H:[77,75,73,70,68,63,61,63,67,74,77,78]},
+  addis:{lat:8.98,lon:38.8,T:[16,17,18.5,18.5,18,16.5,15.5,15.5,16,16,15.5,15],H:[52,50,54,62,63,75,82,83,74,57,49,49]},
+  bogota:{lat:4.7,lon:-74.15,T:[14,14.5,14.5,14.5,14.5,14,13.5,13.5,13.5,14,14.5,14],H:[80,79,80,82,82,81,79,78,79,82,83,82]},
+  houston:{lat:29.98,lon:-95.34,T:[11,13,17,20.5,25,28,29.5,29.5,26.5,21.5,16,12],H:[74,72,71,73,75,75,75,74,75,73,74,74]}};
+ /* 場面のページ(tour/ の各ページ)が使うタイムゾーン → 都市。ページごとに1つずつ(build.py の common(o, tz)) */
+ var TZCITY={'Africa/Nairobi':'nairobi','Asia/Qatar':'doha','Europe/Helsinki':'rovaniemi','Europe/Athens':'athens','Europe/Rome':'rome','Europe/Zurich':'zurich','Europe/Berlin':'frankfurt','Pacific/Honolulu':'honolulu','Australia/Sydney':'sydney','Asia/Singapore':'singapore','America/New_York':'newyork','Europe/Lisbon':'lisbon','Europe/London':'london','Asia/Bangkok':'bangkok'};
+ var pageCity=null;
+ function ok(n,a,b){return typeof n==='number'&&isFinite(n)&&n>=a&&n<=b}
+ /* 天気コード(WMO)→ 4種類。霧は曇り・雷雨は雨 */
+ function kind(code){
+  if(!ok(code,0,99))return 'clear';code=Math.floor(code);
+  if(code<=1)return 'clear';
+  if(code<=3||code===45||code===48)return 'cloudy';
+  if((code>=71&&code<=77)||code===85||code===86)return 'snow';
+  if((code>=51&&code<=67)||(code>=80&&code<=82)||code>=95)return 'rain';
+  return 'cloudy'}
+ /* 降りの強さ(0.6 弱い / 1 ふつう / 1.6 強い) */
+ function force(code){
+  if(code===51||code===56||code===61||code===66||code===71||code===77||code===80||code===85)return .6;
+  if(code===65||code===67||code===75||code===82||code===86||code>=95)return 1.6;
+  return 1}
+ /* その都市の「いまの時」: そのページの都市は旅の中の時刻(TRIP.hourNow)、ほかは経度からの概算 */
+ function hourOf(id){
+  try{if(id===pageCity&&typeof TRIP!=='undefined'&&TRIP.hourNow&&pageTz){var h=TRIP.hourNow(pageTz);if(h>=0)return h}}catch(e){}
+  var c=CITY[id],u=new Date().getUTCHours()+new Date().getUTCMinutes()/60;
+  return c?Math.floor(((u+c.lon/15)%24+24)%24):12}
+ var pageTz=null;
+ /* 典型値: 月の平均 ± 時間帯のずれ(朝すこし涼しい・昼すこし暑い・夜すこし涼しい)。気温が高いほど、昼は湿度が下がる */
+ function typical(id,hour){
+  var c=CITY[id];if(!c)return null;
+  var m=new Date().getMonth(),h=(typeof hour==='number'&&hour>=0)?hour:12;
+  var d=(h>=5&&h<9)?-2:(h>=9&&h<17)?1.5:(h>=17&&h<21)?-.5:-2.5;
+  return {T:Math.round(c.T[m]+d),H:Math.max(10,Math.min(99,Math.round(c.H[m]-d*1.5))),C:'clear',F:1,typ:1}}
+ /* ---------- 記録(30分) ---------- */
+ var mem=null;
+ function read(){if(mem)return mem;try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'&&typeof o.t==='number'&&o.d&&typeof o.d==='object'){mem=o;return mem}}catch(e){}mem={t:0,d:{}};return mem}
+ function write(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+ function clean(r){
+  if(!r||typeof r!=='object')return null;
+  var T=r.temperature_2m,H=r.relative_humidity_2m,C=r.weather_code;
+  if(!ok(T,-90,60)||!ok(H,0,100)||!ok(C,0,99))return null;
+  return {T:Math.round(T),H:Math.round(H),C:kind(C),F:force(Math.floor(C)),code:Math.floor(C)}}
+ /* 取れているぶん(30分以内は実況・6時間以内は古い実況)を返し、なければ典型値 */
+ function peek(id){
+  var m=read(),r=m.d[id],age=Date.now()-m.t;
+  if(r&&age<STALE&&ok(r.T,-90,60))return {T:r.T,H:r.H,C:r.C,F:r.F||1,typ:0,old:age>=FRESH?1:0};
+  return typical(id,hourOf(id))}
+ function stale(ids){var m=read(),age=Date.now()-m.t;if(age<FRESH){for(var i=0;i<ids.length;i++)if(!m.d[ids[i]])return true;return false}return true}
+ /* ---------- 取得 ---------- */
+ var busy=false,waiters=[],failAt=0;
+ function url(ids){
+  var la=[],lo=[];ids.forEach(function(i){la.push(CITY[i].lat);lo.push(CITY[i].lon)});
+  return 'https://api.open-meteo.com/v1/forecast?latitude='+la.join(',')+'&longitude='+lo.join(',')+'&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto'}
+ function fetchIds(ids,done){
+  if(typeof fetch!=='function'){done(false);return}
+  var ctl=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},TMO),fin=false;
+  function end(v){if(fin)return;fin=true;clearTimeout(tm);done(v)}
+  fetch(url(ids),ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+   var arr=Array.isArray(j)?j:[j],got=0,m=read(),d={};
+   Object.keys(m.d).forEach(function(k){d[k]=m.d[k]});
+   ids.forEach(function(id,i){var v=clean(arr[i]&&arr[i].current);if(v){d[id]=v;got++}});
+   if(got){mem={t:Date.now(),d:d};write()}
+   end(got>0)}).catch(function(){end(false)})}
+ /* get(ids, cb): すぐ(記録か典型値で) cb を呼び、実況が取れたらもう一度 cb を呼ぶ */
+ function get(ids,cb){
+  ids=ids.filter(function(i){return CITY[i]});
+  function now(){var o={};ids.forEach(function(i){o[i]=peek(i)});return o}
+  cb(now());
+  if(!stale(ids)||Date.now()-failAt<120000)return;   /* 取れなかったあとの2分間は、またすぐには取りにいかない */
+  waiters.push({ids:ids,cb:cb,now:now});
+  if(busy)return;busy=true;
+  var all=[];waiters.forEach(function(w){w.ids.forEach(function(i){if(all.indexOf(i)<0)all.push(i)})});
+  fetchIds(all,function(good){
+   busy=false;var ws=waiters;waiters=[];if(!good)failAt=Date.now();
+   if(good)ws.forEach(function(w){try{w.cb(w.now())}catch(e){}})})}
+ function label(r){return r?((r.typ?'~':'')+r.T+'° '+r.H+'%'):''}
+ /* ---------- 場面の重ね絵 ---------- */
+ /* 屋外の絵(ファイル名で判定) */
+ var OUTRE=/street|safari|market|pool|corniche|souq|village|balcony|taxi/;
+ /* コードで描く外の場面(bg 名) */
+ var OUTBG={taxi:1,dtaxi:1,calley:1,csouq:1,crest:1,ccorn:1,rvil:1,rrein:1,safariK:1,marketK:1};
+ /* 室内の絵: 窓の部分だけ連動(絵の 1536×960 の中の [x,y,幅,高さ]) */
+ var WIN={
+  'nairobi-hotel-room-v2.png':[[15,87,375,570]],
+  'athens-hotel-v2.png':[[444,117,585,555]],
+  'rome-hotel-v2.png':[[183,72,720,690]],
+  'zurich-hotel-v2.png':[[1104,99,381,555]],
+  'frankfurt-hotel-v2.png':[[264,129,435,540],[729,129,390,540],[1269,129,240,540]],
+  'lisbon-hotel-v2.png':[[807,84,516,540]],
+  'london-hotel-v1.png':[[180,78,825,624]],
+  'bangkok-hotel-v2.png':[[909,108,360,564]],
+  'honolulu-hotel-v2.png':[[312,78,891,744]],
+  'newyork-hotel-v1.png':[[165,78,840,621]],
+  'sydney-hotel-v2.png':[[786,160,138,436],[1100,160,332,440]],
+  'singapore-hotel-v2.png':[[873,39,495,615]]};
+ function cfgOf(S){
+  var id=null,f=null,bg=S&&S.d&&S.d.bg;
+  try{if(typeof artIdFor==='function')id=artIdFor(S);if(id&&typeof ART!=='undefined'&&ART[id])f=ART[id].bg}catch(e){}
+  if(f){
+   if(WIN[f])return {rects:WIN[f].map(function(r){return [r[0]/1536,r[1]/960,r[2]/1536,r[3]/960]}),win:1};
+   if(OUTRE.test(f)&&!/map-bg/.test(f))return {rects:[[0,0,1,1]],win:0};
+   return null}
+  if(bg&&OUTBG[bg])return {rects:[[0,0,1,1]],win:0};
+  return null}
+ var ov=null,cur=null,raf=0,last=0,parts=[],pk='',pf=1,VW=240;
+ var TINT={cloudy:['#aeb4be',.42,'multiply'],rain:['#7d91a9',.55,'multiply'],snow:['#eaf1ff',.16,'normal']};
+ function mount(){
+  var st=document.querySelector('#sceneView .stage');if(!st)return null;
+  if(ov&&ov.root.parentNode===st)return ov;
+  var root=document.createElement('div');root.id='wxO';root.setAttribute('aria-hidden','true');
+  root.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;display:none';
+  var cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated';
+  root.appendChild(cv);
+  var a=st.querySelector('#sceneA');if(a&&a.nextSibling)st.insertBefore(root,a.nextSibling);else st.appendChild(root);
+  ov={root:root,cv:cv,ctx:cv.getContext('2d'),tints:[]};return ov}
+ function rnd(){return Math.random()}
+ function seed(k,f,w,h){
+  var n=Math.round((k==='rain'?150:60)*f*(w*h)/(240*150)),o=[],i;
+  n=Math.max(8,Math.min(k==='rain'?320:180,n));
+  for(i=0;i<n;i++){var far=rnd()<.5;
+   o.push(k==='rain'?{x:rnd(),y:rnd(),v:(far?.9:1.5)+rnd()*.5,l:far?5:9,a:far?.3:.55}
+                    :{x:rnd(),y:rnd(),v:(far?.06:.12)+rnd()*.06,s:far?1:2,a:far?.6:.9,p:rnd()*6.28,w:.01+rnd()*.015})}
+  return o}
+ function size(){
+  var r=ov.root,w=r.clientWidth,h=r.clientHeight;if(!w||!h)return false;
+  var vh=Math.max(60,Math.round(VW*h/w));
+  if(ov.cv.width!==VW||ov.cv.height!==vh){ov.cv.width=VW;ov.cv.height=vh;parts=seed(pk,pf,VW,vh)}
+  return true}
+ function draw(dt){
+  var c=ov.ctx,w=ov.cv.width,h=ov.cv.height,i,p;
+  c.clearRect(0,0,w,h);c.save();c.beginPath();
+  cur.rects.forEach(function(q){c.rect(q[0]*w,q[1]*h,q[2]*w,q[3]*h)});c.clip();
+  for(i=0;i<parts.length;i++){p=parts[i];
+   if(pk==='rain'){
+    p.y+=p.v*dt*(1);p.x-=p.v*dt*.18;if(p.y>1.05){p.y=-.05;p.x=rnd()*1.2}if(p.x<-.05)p.x+=1.1;
+    c.fillStyle='rgba(225,238,255,'+p.a+')';
+    var x=p.x*w,y=p.y*h,k;for(k=0;k<p.l;k++)c.fillRect(Math.round(x+k*.25),Math.round(y-k),1,1)
+   }else{
+    p.y+=p.v*dt;p.p+=dt*1.4;if(p.y>1.03){p.y=-.03;p.x=rnd()}
+    c.fillStyle='rgba(255,255,255,'+p.a+')';
+    c.fillRect(Math.round((p.x+Math.sin(p.p)*p.w)*w),Math.round(p.y*h),p.s,p.s)}}
+  c.restore()}
+ function frame(t){
+  raf=0;if(!ov||!cur||!cur.kind)return;
+  if(!ov.root.offsetParent)return;   /* 場面の画面でなくなったら止める。次の場面の始まりで動かし直す */
+  if(!document.hidden&&size()){var dt=last?Math.min(.1,(t-last)/1000):.016;last=t;draw(dt)}else last=0;
+  raf=requestAnimationFrame(frame)}
+ function hide(){cur=null;if(ov){ov.root.style.display='none';if(raf){cancelAnimationFrame(raf);raf=0}}}
+ function apply(r){
+  if(!cur||!ov)return;var k=r?r.C:'clear';
+  while(ov.tints.length){var o=ov.tints.pop();if(o.parentNode)o.parentNode.removeChild(o)}
+  if(k==='clear'){cur.kind=null;ov.root.style.display='none';if(raf){cancelAnimationFrame(raf);raf=0}return}
+  cur.kind=k;ov.root.style.display='block';
+  var T=TINT[k];
+  cur.rects.forEach(function(q){var d=document.createElement('div');
+   d.style.cssText='position:absolute;pointer-events:none;left:'+(q[0]*100)+'%;top:'+(q[1]*100)+'%;width:'+(q[2]*100)+'%;height:'+(q[3]*100)+'%;background:'+T[0]+';opacity:'+T[1]+';mix-blend-mode:'+T[2];
+   ov.root.insertBefore(d,ov.cv);ov.tints.push(d)});
+  if(k==='rain'||k==='snow'){
+   var rm=false;try{rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+   var nk=k,nf=r.F||1;if(nk!==pk||nf!==pf){pk=nk;pf=nf;parts=[];ov.cv.width=0}
+   ov.cv.style.display='block';
+   if(rm){if(size())draw(0)}else if(!raf){last=0;raf=requestAnimationFrame(frame)}
+  }else{ov.cv.style.display='none';if(raf){cancelAnimationFrame(raf);raf=0}}}
+ /* 場面の始まり(build.py の common() から) */
+ function scene(S){
+  try{
+   var c=cfgOf(S),city=pageCity;
+   if(!c||!city||!mount()){hide();return}
+   cur=c;
+   get([city],function(m){if(cur===c)apply(m[city])})
+  }catch(e){hide()}}
+ function setPage(tz){pageTz=tz;pageCity=TZCITY[tz]||null}
+ return {drop:function(){mem=null;failAt=0},CITY:CITY,kind:kind,force:force,typical:typical,peek:peek,get:get,label:label,scene:scene,setPage:setPage,hide:hide,cfgOf:cfgOf,KEY:KEY,WIN:WIN,url:url}
+})();
+
+WX.setPage('Australia/Sydney');
 /* ===== 世界一周編: 旅の骨組み(タスク030。設計の正本: docs/pm/deliverables/020-journey-structure-design-v1.md) =====
    DAY(朝の1枚を開いた回数)・券の束(搭乗券のつづり)・日ごとの記録(kanpe-trip-v1)・夜の1枚・精算とアルバムへの渡し。
    tour/・tour/doha/・tour/ending/・world/ に、ビルド(tour-src/build.py)が同じものを入れる。
@@ -1514,7 +1724,7 @@ var TRIP=(function(){
   syd_city:[['syd_cafe1'],['syd_shop1'],['syd_hotel1']],
   syd_dep:[['syd_dep_checkin1'],['syd_dep_exit1'],['syd_dep_gate1']],   /* 102: シドニーの出発(チェックイン→保安と出国→搭乗口) */
   sin_arr:[['sin_immig1'],['sin_immig2'],['sin_customs1'],['sin_mrt1']],   /* 103: シンガポール到着(SG Arrival Card→自動ゲートの列→税関→空港の駅。順に開く) */
-  sin_city:[['sin_hawker1'],['sin_street1'],['sin_hotel1']],
+  sin_city:[['sin_hawker1'],['sin_street1'],['sin_hotel1'],['sin_ktv1']],
   sin_dep:[['sin_dep_checkin1'],['sin_dep_board1'],['sin_dep_gate1']],   /* 103: シンガポールの出発(チェックイン→案内板→搭乗口の保安検査。順に開く) */   /* 102: シドニーの出発(チェックイン→保安と出国→搭乗口) */
   nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1']],   /* 100: ニューヨーク到着(飛行機・米国の入国審査(CBP)あり。入国審査→荷物→税関→タクシー。順に開く) */
   nyc_city:[['nyc_cafe1'],['nyc_shop1'],['nyc_hotel1']],   /* 100: ニューヨークの街(デリ・おみやげ屋・ホテル) */
@@ -1546,7 +1756,7 @@ var TRIP=(function(){
   hnform:'hnl_arr',hnbag:'hnl_arr',hnlei:'hnl_arr',hntrolley:'hnl_arr',hncafe:'hnl_city',hnshop:'hnl_city',hnhotel:'hnl_city',hnboard:'hnl_dep',hnticket:'hnl_dep',hngate:'hnl_dep',
   farr:'fra_arr',fbakery:'fra_arr',ftram:'fra_arr',finfo:'fra_arr',fcafe:'fra_city',fshop:'fra_city',fhotel:'fra_city',fboard:'fra_dep',fticket:'fra_dep',ftrain:'fra_dep',
   simmig1:'syd_arr',simmig2:'syd_arr',squar:'syd_arr',strain:'syd_arr',scafe:'syd_city',sshop:'syd_city',shotel:'syd_city',scheck:'syd_dep',sexit:'syd_dep',sgate:'syd_dep',
-  sgimm1:'sin_arr',sgimm2:'sin_arr',sgcust:'sin_arr',sgmrt:'sin_arr',sghawk:'sin_city',sgstreet:'sin_city',sghotel:'sin_city',sgcheck:'sin_dep',sgboard:'sin_dep',sggate:'sin_dep',
+  sgimm1:'sin_arr',sgimm2:'sin_arr',sgcust:'sin_arr',sgmrt:'sin_arr',sghawk:'sin_city',sgstreet:'sin_city',sghotel:'sin_city',sgktv:'sin_city',sgcheck:'sin_dep',sgboard:'sin_dep',sggate:'sin_dep',
   nyimmig:'nyc_arr',nybag:'nyc_arr',nycust:'nyc_arr',nytaxi:'nyc_arr',nycafe:'nyc_city',nyshop:'nyc_city',nyhotel:'nyc_city',nyboard:'nyc_dep',nyticket:'nyc_dep',nygate:'nyc_dep',
   mbag:'rom_arr',minfo:'rom_arr',mtaxi:'rom_arr',mtrain:'rom_arr',mcafe:'rom_city',mshop:'rom_city',mhotel:'rom_city',mdtick:'rom_dep',mdplat:'rom_dep',mdtrain:'rom_dep',
   limmig:'lis_arr',lbag:'lis_arr',lmetro:'lis_arr',lcafe:'lis_city',lshop:'lis_city',lhotel:'lis_city',lcheck:'lis_dep',ldepexit:'lis_dep',lgate:'lis_dep',
@@ -1605,7 +1815,7 @@ var TRIP=(function(){
   zarr:14,zlock:14,ztram:15,zinfo:15,zcafe:16,zshop:17,zhotel:19,zboard:9,zticket:9,ztrain:10,
   simmig1:7,simmig2:7,squar:8,strain:8,scafe:10,sshop:14,shotel:16,scheck:10,sexit:10,sgate:11,
   nyimmig:15,nybag:15,nycust:16,nytaxi:16,nycafe:13,nyshop:15,nyhotel:18,nyboard:9,nyticket:9,nygate:10,
-  sgimm1:14,sgimm2:14,sgcust:15,sgmrt:15,sghawk:19,sgstreet:20,sghotel:21,sgcheck:9,sgboard:9,sggate:10,
+  sgimm1:14,sgimm2:14,sgcust:15,sgmrt:15,sghawk:19,sgstreet:20,sghotel:21,sgktv:22,sgcheck:9,sgboard:9,sggate:10,
   kimm1:14,kimm2:14,ktaxi:15,krail:15,kpier:10,kcafe:12,khotel:17,kdtax:20,kdcheck:20,kdgate:21};   /* バンコク(104。物語の時刻で、実在の便の時刻ではない。到着は午後・街は昼・ホテルは夕方・出発は夜(背景が夜の出発ホール)) */   /* ニューヨーク(100。物語の時刻で、実在の便の時刻ではない。到着は午後・ホテルは夕方(背景は夕景)・出発は翌朝) */   /* シドニー(102。物語の時刻で、実在の便の時刻ではない) */   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
  //                  /* ロヴァニエミの出発(072。台本: Good afternoon) */      /* ロヴァニエミ到着(065。物語の時刻で、実在の便の時刻ではない。夜の便・深夜の到着=021 の R1〜R4) */ /* ドーハ出発(台本: Good afternoon) */
  /* 券ごとの上書き: スターのナイロビ着は 01:25(夜)。台本のあいさつは朝のまま(夜版の台本は未作成) */
@@ -2026,6 +2236,44 @@ var TRIP=(function(){
 
 try{window.TRIP=TRIP}catch(e){}
 
+/* ============================================================
+   場所×時間帯 と 台詞の時間帯バリエーション(タスク117)。全ハブ・全場面共通。trip.js と同じ場所(全 tour ページ)に入る。
+   時間帯は4つ: m=朝(5〜10時) / d=昼(11〜16時) / e=夕(17〜20時) / n=夜(21〜4時)。「いまの現地の時」は既存の TRIP.hourNow(tz) で判定する(時刻の進み方は変えない)。
+   背景は昼版・夜版の2版: 朝・昼=昼版、夕・夜=夜版(isDay)。
+   チェックモード(?check=1)では、CHECK パネルから時間帯を選べる(force)。選んだ時間帯は専用の記録(chk1:)にだけ置く。通常のセーブには何も書かない。
+   データ(場所×時間帯の表・台詞の差しかえ)は tod_data.py から build.py が入れる(place の tbl / hubEnBy、台詞の tod)。表にない場所・台詞は現行のまま。
+   ============================================================ */
+var TOD=(function(){
+ var TZ='Australia/Sydney',SL=['m','d','e','n'],force=null,KEY='kanpe-tod-v1';
+ function ok(s){return SL.indexOf(s)>=0}
+ try{if(window.__CHK){var f=localStorage.getItem(KEY);if(ok(f))force=f}}catch(e){}
+ try{if(window.__CHK&&ok(window.__TODFORCE))force=window.__TODFORCE}catch(e){}
+ function slotOf(h){h=+h;if(h>=5&&h<=10)return'm';if(h>=11&&h<=16)return'd';if(h>=17&&h<=20)return'e';return'n'}
+ /* いまの現地の時。チェックモードは旅の骨組みを動かさないので、場所に物語の時刻(TRIP.HOUR)があればそれ、なければ現地の本当の時計(hourNow) */
+ function hour(){
+  try{if(window.__CHK&&TRIP.hourAt){var id=null;try{id=G.at}catch(e){}var h=id?TRIP.hourAt(null,id):null;if(h!=null)return h}}catch(e){}
+  return TRIP.hourNow(TZ)}
+ var C={at:null,t:0,s:null};   /* 絵は毎フレーム isDay() を聞く: 同じ場所なら1秒だけ前の答えを使う(時刻計算を毎フレームしない) */
+ function now(){if(force)return force;var at=null;try{at=G.at}catch(e){}var t=Date.now();if(C.s&&C.at===at&&t-C.t<1000)return C.s;C.s=slotOf(hour());C.at=at;C.t=t;return C.s}
+ return {
+  SL:SL,TZ:TZ,slotOf:slotOf,hour:hour,now:now,
+  isDay:function(){var s=now();return s==='m'||s==='d'},
+  forced:function(){return force},
+  /* チェックモード用: 時間帯を選ぶ(null=自動) */
+  set:function(s){if(!window.__CHK)return;force=ok(s)?s:null;try{if(force)localStorage.setItem(KEY,force);else localStorage.removeItem(KEY)}catch(e){}},
+  /* ハブの選択肢(key)を、いまの時間帯の行き先の場面 id にする。表がない場所・時間帯は key のまま(現行どおり) */
+  res:function(pl,key){var t=pl&&pl.tbl&&pl.tbl[key],v=t&&t[now()];return v||key},
+  /* ハブの案内の英文(時間帯の言い替えがあれば) */
+  hubEn:function(pl){var b=pl&&pl.hubEnBy,v=b&&b[now()];return v||(pl&&pl.hubEn)},
+  /* 会話の1番(T)に、いまの時間帯の台詞を当てる。tod がない番は何もしない */
+  turn:function(T){var s=now(),a=T.todN&&T.todN[s],b=T.todY&&T.todY[s];
+   if(a){T.npc=a.n;T.npcJp=a.jp}
+   if(b){T.cue=b.y;T.cueJp=b.jp}},
+  /* 聞くだけの場面(hearScene)の台詞・入りの1行: o.tod[時間帯] の項目で上書きした写しを返す */
+  line:function(o){var t=o&&o.tod&&o.tod[now()];if(!t)return o;var r={},k;for(k in o)r[k]=o[k];for(k in t)r[k]=t[k];return r}
+ }
+})();
+
 TRIP.setPage('sydney');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
 function storeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify(save))}catch(e){}}
 /* 世界マップへ「クリア」を伝える: 6つの場所を、それぞれ1回以上あそんだら */
@@ -2050,7 +2298,7 @@ function sayNative(text,rate,pitch,done){
 function stopSay(){sayTok++;if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
 function parseCue(c){return c.split(' ').map(function(k){return {txt:k.replace(/\*/g,''),s:k.indexOf('*')>=0}})}
-function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw});i+=2}else i++}return T}
+function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod});i+=2}else i++}return T}
 
 /* ---------- 描く(場面) ---------- */
 function sp2(map,pal,x,y,px){for(var r=0;r<map.length;r++){var row=map[r];for(var k=0;k<row.length;k++){var ch=row.charAt(k);if(ch!=='.'){c.fillStyle=pal[ch]||'#f0f';c.fillRect(Math.round(x+k*px),Math.round(y+r*px),px,px)}}}}
@@ -2076,9 +2324,13 @@ function drawFront(){
   if(speaker.ghost){R('#f4f1e8',236,6,72,70);R('#1d2a44',239,9,66,64);sp2r(speaker.m[0][0],speaker.m[0][1],254,14,3,14);T('☎',296,16,9,'#ffd36a');
    if(spSay){R('#05070f',250,60,20,12);R('#f4f1e8',251,61,18,10);T('…',260,66,8,'#05070f')}return}
   var bob=spSay&&Math.floor(t*6)%2?-1:0,n=speaker.m.length,gap=n>1?52:0,baseX=(n>1?150:206)+spX;
-  for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
+  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)))pimg=null;
+  if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);
+   if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}
+   c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}
+  else{for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
    c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}
-  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;R('#05070f',bx-8,by2-1,17,12);R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}
+  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;R('#05070f',bx-8,by2-1,17,12);R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}
 
 /* ---------- マップ ---------- */
 var mapEl=$m('map'),pathsEl=$m('paths'),nodeEls={},heroEl,buddyEl;
@@ -2154,7 +2406,7 @@ function startVid(pl,vid,from){
  if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;
  var d=DLG[vid];lastId=vid;G.sid++;clearTimers();stopSay();Snd.go(G.snd=pl.snd||pl.id);resetOUT();
  G.scene={id:pl.id,vid:vid,pl:pl,d:d,turns:turnsOf(vid),words:d.words,pitch:SP[vid]?SP[vid].pitch:1,from:from||null,anim:null,lastSp:null,tables:null};
- var S=G.scene;if(window.__ambScene)window.__ambScene(G.snd,d.bg);
+ var S=G.scene;if(window.__ambScene)window.__ambScene(G.snd,d.bg);WX.scene(S);
  if(d.story){S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=T.ctx.sp==='lulu'?1.35:(SP[T.ctx.sp]?SP[T.ctx.sp].pitch:1)});speaker=null}
  else{S.tables=INSIDE[pl.id]?makeTables():null;speaker=INSIDE[pl.id]?varySp(SP[vid]):SP[vid]}
  cam=pl.cam||0;spX=360;spSay=false;
@@ -2178,6 +2430,7 @@ function npcTurn(){
  clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];
  if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}
  var bv=T.by&&S.pick&&T.by[S.pick];if(bv){T.npc=bv.n;T.npcJp=bv.jp}var cv=T.cueBy&&S.pick&&T.cueBy[S.pick];if(cv){T.cue=cv.y;T.cueJp=cv.jp}
+ if((T.todN||T.todY)&&!T.todd){T.todd=1;TOD.turn(T)}
  if(T.route!=null){S.rf=S.rn||0;S.rn=T.route;S.rt=t}
  if(T.stp!=null)S.stp=T.stp;
  if(T.dw&&!T.dts)T.dts=Date.now();
@@ -2307,10 +2560,14 @@ function setupAction(act,stat,toks,spans,T){
  G.mute=function(){if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;Snd.duck(0);if(act.isConnected)setIdle();heardEl.textContent=''};
  function finish(txt,conf){
   if(!String(txt||'').replace(/\s+/g,'')){noResult();return}   /* 086: 中身のない結果は「聞き取れなかった」。失敗には数えない */
-  var res=analyze(tgToks,txt);renderEval(card,spans,toks,res,heardEl);
+  var res=analyze(tgToks,txt),cq=clarCheck(res,T);
+  if(cq&&cq.ask){resetCard();heardEl.textContent=''}else renderEval(card,spans,toks,res,heardEl);   /* 119: 聞き返しのときは「間違い」の印を出さない(カンペは出したまま) */
   plogAdd({ts:Date.now(),v:G.scene?G.scene.vid:'',tg:tgToks.join(' '),hd:String(txt||'').slice(0,200),cf:conf||0,ok:res.okN,n:res.n,
    miss:res.words.filter(function(w){return !w.ok}).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}})});
   noHear=0;
+  if(cq&&cq.ask){stat.className='stat';stat.textContent='';onClarify(cq.heard,cq.tgt,T);return}   /* 119: 意味の変わる単語の食い違い → 相手が聞き返す(失敗に数えない) */
+  if(cq&&cq.fail){stat.className='stat ng';stat.textContent='';onFail();return}
+  if(cq&&cq.ack)G.ack='Oh, '+cq.ack+'!';   /* 119: 言い直して通じた → 「Oh, close!」と合点してから台本の返事へ */
   var pct=Math.round(res.ratio*100),cnt=res.okN+'/'+res.n+'語 '+pct+'%';
   /* 7割以上でOK(グアム編と同じ)。赤い語は記録に入り、羽田の発音教室で練習する */
   if(res.ratio>=0.7){stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}
@@ -2460,6 +2717,33 @@ function setupActionTimer(act,stat,toks,spans,T){
  stat.className='stat';stat.textContent='';
  act.addEventListener('pointerdown',down);act.addEventListener('pointerup',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointercancel',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointerleave',function(e){if(pressed)up(e)});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
+/* ---------- 聞き返し(タスク119) ----------
+   発話ターンで、意味を担う単語が「別の単語」に聞こえたとき(例: close→cross)、相手は肯定して通り過ぎず、聞こえた単語を疑問形で聞き返す(「Cross?」)。
+   ・聞き返しは失敗ではない: ブザー・シェイク・失敗回数(G.tries)・「間違い」の印なし。カンペは出したまま、マイクがまた開く。会話を止めるためでなく続けるためのもの。
+   ・言い直して通じたら「Oh, close!」→ 台本の返事(onPass)へ。通じなければ既存の失敗の流れ(おてほん自動→もう一度→3回目はルルが代行)に合流する(1つの発話ターンで聞き返すのは1回だけ)。
+   ・対象: 7割以上で今は合格になる発話のうち、意味を担う単語(機能語でない・活用違いでない・聞こえた語がそれなりに近い)が別の語に聞こえたもの。
+   ・対象外: 診断ターン(T.diag)・強化合宿・フリー会話カフェの場面(d.freetalk)。聞き取れなかった(認識結果なし)ときは従来どおり(086) */
+var CLAR_STOP={a:1,an:1,the:1,to:1,of:1,in:1,on:1,at:1,for:1,and:1,or:1,but:1,so:1,is:1,am:1,are:1,was:1,were:1,be:1,been:1,do:1,does:1,did:1,i:1,you:1,he:1,she:1,it:1,we:1,they:1,me:1,my:1,your:1,his:1,her:1,its:1,our:1,their:1,this:1,that:1,these:1,those:1,there:1,here:1,can:1,could:1,will:1,would:1,shall:1,should:1,may:1,might:1,must:1,have:1,has:1,had:1,with:1,from:1,by:1,as:1,if:1,than:1,then:1,too:1,um:1,uh:1,please:1,oh:1,ok:1,okay:1,us:1,him:1,them:1};
+function clarInfl(a,b){var s=a.length<b.length?a:b,l=a.length<b.length?b:a;return l.indexOf(s)===0&&/^(s|es|ed|d|ing|er|ers|ly|y)$/.test(l.slice(s.length))}
+/* 聞き返す対象の単語(最初の1つ)を返す。なければ null */
+function clarPick(res){
+ for(var i=0;i<res.words.length;i++){var w=res.words[i];if(w.ok||w.k!=='diff'||!w.h||/\s/.test(w.h))continue;
+  var t=missKey(w.t),h=String(w.h).replace(/[^a-z']/g,'');
+  if(t.length<3||h.length<2||t===h||CLAR_STOP[t]||CLAR_STOP[h]||clarInfl(t,h))continue;
+  if(lev(t,h)/t.length>.6)continue;
+  return {tgt:t,heard:h}}
+ return null}
+function clarCheck(res,T){
+ if(G.camp||!G.scene||!T||T.diag||(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))||res.ratio<.7)return null;
+ var c=G.clar&&G.clar.s===G.scene&&G.clar.ti===G.ti?G.clar:null;
+ if(c){var w=null;res.words.forEach(function(x){if(missKey(x.t)===c.tgt)w=x});
+  if(w&&w.ok){G.clar=null;return {ack:c.tgt}}
+  return {fail:1}}   /* 言い直しても通じない: 聞き返しはもうしない。7割以上でも、既存の流れ(失敗)に合流する → finish が onFail へ */
+ var p=clarPick(res);return p?{ask:1,tgt:p.tgt,heard:p.heard}:null}
+function onClarify(heard,tgt,T){
+ G.clar={s:G.scene,ti:G.ti,tgt:tgt};G.phase='retry';
+ var line=heard.charAt(0).toUpperCase()+heard.slice(1)+'?';npcMsg(line,whoNow());spSay=true;
+ say(line,.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
 var RETRY=["Sorry, one more time?","Could you say that again, please?","Pardon? Once more, please."];
 var THANKS=["Okay.","Sure.","I see.","Right.","Got it.","Of course."];
 /* 086: 聞き取れなかった(認識結果なし)。失敗に数えず、お手本を1回流してまた聞く。強化合宿(camp78)は専用の流れ */
@@ -2471,13 +2755,14 @@ function onFail(){
  Snd.jingle('buzz');A_shake();G.tries++;
  if(dreamGiveUp())return;
  if(G.tries>=3){if(G.camp){G.phase='assist';var T=G.scene.turns[G.ti];noteWeak(T);setMsgInstant('Listen, then try again.',whoNow());say(cueText(T.cue),.6,1,gd(function(){G.tries=0;later(300,function(){var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}})}));return}autoRescue();return}
- G.phase='retry';var line=RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,gd(function(){later(G.camp?400:300,function(){if(G.camp){if(G.kick)G.kick();return}failDemo()})}))}
+ G.phase='retry';var sl=slowLine(G.tries),line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());sayNpc(line,sl?.72:.9,G.scene.pitch,gd(function(){later(G.camp?400:300,function(){if(G.camp){if(G.kick)G.kick();return}failDemo()})}))}
 /* 失敗ルール(タスク074・全モード共通): 失敗→相手の聞き返し→おてほんが自動で流れて言い直し(ボタンなし)→3回目の失敗でルルが代わりに言って物語が進む。
    自動救済は save.help を減らさない。救済された文も noteWeak で弱点メモに残る。数字のスコア・失敗回数は出さない。強化合宿(G.camp)だけ従来の流れ */
 function failDemo(){var T=G.scene&&G.scene.turns[G.ti];if(G.phase!=='retry'||!T)return;if(G.mute)G.mute();say(cueText(T.cue),.8,1,gd(function(){later(400,function(){if(G.phase!=='retry')return;
   if(((PREF.mode===3&&G.tries===2)||(PREF.mode===4&&G.tries>=1))&&!G.camp&&!T.diag){showCue();return}   /* 087: 耳学(サポートカンペ付き)は、2回つまずいたあとの3回目にカンペを出して聞く(カードを作り直す。おてほんはいま流したので自動では流さない) */
   if(G.kick)G.kick()})}))}
 function autoRescue(){
+ if(shopRescue())return;
  var T=G.scene.turns[G.ti];G.phase='help';G.tries=0;noteWeak(T);
  G.sid++;clearTimers();stopSay();
  Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.disabled=true});
@@ -2494,12 +2779,13 @@ function advance(){
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
 function onPass(){
- Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=THANKS[Math.floor(Math.random()*THANKS.length)];npcMsg(th,whoNow());spSay=true;
+ Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||THANKS[Math.floor(Math.random()*THANKS.length)];G.ack=null;G.clar=null;npcMsg(th,whoNow());spSay=true;
  sayNpc(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */
 function noteWeak(T){if(!T||G.camp)return;var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
 function addHelp(T){
+ if(T&&T.nh)return;
  var h=el('button','btn help'),left=save.help;h.type='button';
  if(left>0){h.textContent='ヘルプ\u3000残り'+left+'回';h.addEventListener('click',function(){useHelp(T)})}
  else{h.classList.add('camp');h.textContent='\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){startCamp()})}
@@ -3439,10 +3725,10 @@ var box=el('div','dqbox'),plh=G.scene&&G.scene.pl;
  function item(label,seen,fn){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',label));if(seen)b.appendChild(el('span','ok','✓'));b.addEventListener('click',fn);box.appendChild(b)}
 if(plh&&plh.menu){
   setMsgInstant(plh.hubMsg||'どうする？','');
-  if(plh.hubEn){msgText.textContent=plh.hubEn;say(plh.hubEn,.9,1)}
+  var he=TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1)}
   var first=0;
   if(plh.id==='sage'){first=-1;plh.menu.forEach(function(m,i){if(first<0&&!save.seen[m[1]])first=i});if(first<0)first=0}
-  plh.menu.forEach(function(m){item(m[0],save.seen[m[1]],function(){runStory(m[1])})});
+  plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv],function(){runStory(rv)})});
   item('マップに もどる',0,function(){showMap()});
   dqFinish(box,first);return}
  if(w==='tv'){
@@ -3608,9 +3894,9 @@ function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')|
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
-   build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
+   build.py が "https://relay.example.test" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
 var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=2;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
-var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
+var RELAY_URL="https://relay.example.test";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
 
@@ -3629,7 +3915,7 @@ function voiceConsent(){var c=vLoad().consent;if(!c)return null;if(c.az===true&&
 function voiceNeedConsent(){return voiceRelayOn()&&voiceConsent()===null}      /* 中継がなければ、送る先がないので聞かない */
 function voiceAzureOn(){return voiceRelayOn()&&voiceConsent()===true}
 function voiceSetConsent(b){var v=vLoad();v.consent={az:!!b,at:Date.now(),ver:CONSENT_VER};vSave(v)}
-function voiceClear(){var v=vLoad();v.trips=[];v.next=null;vSave(v)}              /* 同意の選びは残す(切り替えは別) */
+function voiceClear(){var v=vLoad();v.trips=[];v.next=null;vSave(v);if(typeof DREC!=='undefined')DREC.clearAll()}   /* タスク116: 端末に残した宣言の声も消える */              /* 同意の選びは残す(切り替えは別) */
 function voiceSetNext(o){var v=vLoad();v.next=o;vSave(v)}
 function voiceTripCur(){var v=vLoad();return v.trips.length?v.trips[v.trips.length-1]:null}
 /* kind: 'decl'=旅の始め / 'decl_end'=旅の終わり。2周目の始めは、前の旅に終わりがあれば新しい旅として測り直す */
@@ -3816,6 +4102,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
   function go(){
    Snd.duck(0);
    var txt=segTxt().trim(),res=analyze(tg,txt),M=voiceBuildM(tg,segs,txt,res);
+   if(typeof DREC!=='undefined')DREC.declEnd(T,txt);   /* タスク116: この文の声を端末の中だけに残す(Azure には従来どおり別に送る。ここで録った声は送らない) */
    plogAdd({ts:M.ts,v:G.scene?G.scene.vid:'',tg:tg.join(' '),hd:txt.slice(0,600),cf:0,ok:res.okN,n:res.n,
     miss:res.words.filter(function(w){return !w.ok}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
     diag:T.diag,why:why,seg:segs.length,bits:M.bits,alts:[],src:M.src,az:M.src==='az'?[M.tot,M.acc,M.flu,M.cmp]:undefined});   /* src: 'az'=Azure／'sr'=ブラウザの音声認識。az=[総合,正確さ,流れ,言い切り度](Azure の値) */
@@ -3824,7 +4111,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    later(Math.min(6500,2600+txt.length*16),diagDone)}
   if(h0)h0.stop(go);else go()}
  function start(){
-  if(fin||listening||starting)return;stopSay();starting=true;heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';
+  if(fin||listening||starting)return;stopSay();starting=true;if(typeof DREC!=='undefined')DREC.declBegin(T);heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';
   Snd.duck(1);lastAt=Date.now();
   H=voiceAzStart(ref,{
    started:function(){starting=false;if(!alive())return;listening=true;lastAt=Date.now();act.classList.add('down');act.textContent='きいてます…'},
@@ -3838,7 +4125,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    if(now-t0>110000||(segs.length&&now-lastAt>9000)){finish(segs.length?'silence':'none');return}
    if(!segs.length&&now-lastAt>15000){silent++;kill();setIdle();starting=false;if(silent>=2){finish('none');return}later(300,function(){if(alive())start()})}},500)}
  G.kick=function(){if(G.phase==='cue'&&alive()&&!listening&&!starting&&act.isConnected)start()};
- G.mute=function(){kill();listening=false;starting=false;segs=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
+ G.mute=function(){if(typeof DREC!=='undefined')DREC.mute();kill();listening=false;starting=false;segs=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
  act.addEventListener('click',function(){
   if(fin)return;
   if(listening||starting){
@@ -3860,7 +4147,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    ・声を出す文字(ゲームの台詞)だけを送る。本人の声・個人情報は送らない。URL に ?azv=off を付けると Azure を使わない(確認用)。
    say(text,rate,pitch,done,who): who = 'npc'(いまの場面の話者) / 'lulu' / 'king'(Azureにしない) / 話者ID(例 'singer') / 省略。
      省略のときは、強化合宿(G.camp)の中・ピッチ 1.35/1.75(ルルの印)ならルル、それ以外は従来の読み上げ。 */
-var AZV_MAP={"sp":{"hnd:desk_star":"en-CA-ClaraNeural","hnd:desk_ow":"en-US-JasonNeural","nbo:officer":"en-KE-ChilembaNeural","nbo:officer2":"en-KE-ChilembaNeural","nbo:traveler":"en-KE-ChilembaNeural","nbo:bag_staff2":"en-KE-AsiliaNeural","nbo:sim_staff":"en-TZ-ImaniNeural","nbo:sim_staff2":"en-TZ-ImaniNeural","nbo:taxi_staff":"en-TZ-ElimuNeural","nbo:driver":"en-TZ-ElimuNeural","nbo:cafe_staff":"en-TZ-ImaniNeural","nbo:cafe_staff2":"en-TZ-ElimuNeural","nbo:cafe_staff3":"en-TZ-ImaniNeural","nbo:cafe_staff4":"en-TZ-ImaniNeural","nbo:lounge_staff":"en-KE-AsiliaNeural","nbo:lounge_guest":"en-KE-ChilembaNeural","nbo:duty_staff":"en-TZ-ImaniNeural","nbo:duty_staff2":"en-TZ-ImaniNeural","nbo:gate_agent":"en-KE-AsiliaNeural","nbo:gate_agent2":"en-KE-AsiliaNeural","nbo:qr_checkin":"en-KE-AsiliaNeural","nbo:qr_checkin2":"en-KE-AsiliaNeural","nbo:sec_n1":"en-KE-AsiliaNeural","nbo:sec_n2":"en-KE-AsiliaNeural","nbo:qr_crew":"en-KE-AsiliaNeural","nbo:qr_crew2":"en-KE-AsiliaNeural","doh:d_officer":"en-IN-PrabhatNeural","doh:d_officer2":"en-IN-AnanyaNeural","doh:d_bag":"en-IN-AnanyaNeural","doh:d_traveler":"en-IN-PrabhatNeural","doh:d_sim":"en-IN-ArjunNeural","doh:d_sim2":"en-IN-AnanyaNeural","doh:d_taxi":"en-IN-KunalNeural","doh:d_metrop":"en-IN-KunalNeural","hnd:desk_rtw":"en-CA-ClaraNeural","lulu":"en-US-AnaNeural","nbo:ev_runner":"en-KE-AsiliaNeural","nbo:ev_wet":"en-TZ-ElimuNeural","nbo:ev_phone":"en-KE-AsiliaNeural","nbo:ev_trav3":"en-TZ-ImaniNeural","doh:d_metro":"en-IN-KunalNeural","nbo:ev_ribbon":"en-KE-ChilembaNeural","doh:c_man":"en-IN-ArjunNeural","doh:c_tea":"en-GB-AbbiNeural","doh:c_young":"en-IN-PrabhatNeural","doh:c_front":"en-IN-NeerjaNeural","doh:c_guest":"en-IN-KunalNeural","doh:c_spice":"en-IN-ArjunNeural","doh:c_cloth":"en-IN-ArjunNeural","doh:c_souv":"en-IN-ArjunNeural","doh:c_waiter":"en-GB-AbbiNeural","doh:c_family":"en-IN-NeerjaNeural","doh:c_waiter2":"en-GB-AbbiNeural","doh:c_break":"en-GB-AbbiNeural","doh:c_front2":"en-IN-NeerjaNeural","doh:c_walker":"en-IN-AnanyaNeural","doh:c_boat":"en-IN-KunalNeural","doh:c_student":"en-IN-NeerjaNeural","doh:d_ck":"en-IN-AnanyaNeural","doh:d_exit":"en-IN-PrabhatNeural","doh:d_photo":"en-GB-AbbiNeural","doh:d_trainp":"en-IN-ArjunNeural","doh:d_bench":"en-IN-AnanyaNeural","doh:lounge_guest":"en-IN-PrabhatNeural","doh:d_gate":"en-IN-AnanyaNeural","doh:d_seat":"en-IN-KunalNeural","doh:ev_tourist":"en-IN-NeerjaNeural","hnd:qr_checkin":"en-CA-ClaraNeural","hnd:tk_checkin":"en-CA-ClaraNeural","hnd:sec_n1":"en-US-JasonNeural","hnd:officer":"en-US-GuyNeural","hnd:gate_agent":"en-CA-ClaraNeural","hnd:gate_agent2":"en-US-JasonNeural","hnd:qr_crew":"en-US-AmberNeural","hnd:tk_crew":"en-US-AmberNeural","nbo:safari_guide":"en-TZ-ElimuNeural","nbo:market_vendor":"en-TZ-ImaniNeural","rvn:r_officer":"en-IE-ConnorNeural","rvn:r_officer2":"en-IE-EmilyNeural","rvn:r_bag":"en-IE-ConnorNeural","rvn:r_skier":"en-IE-ConnorNeural","rvn:r_greeter":"en-IE-EmilyNeural","rvn:r_local":"en-IE-ConnorNeural","rvn:r_info":"en-GB-HollieNeural","rvn:r_wifi":"en-GB-AlfieNeural","rvn:r_stop":"en-IE-EmilyNeural","rvn:r_driver":"en-GB-NoahNeural","rvn:r_vguide":"en-GB-HollieNeural","rvn:r_vwoman":"en-GB-HollieNeural","rvn:r_postclerk":"en-GB-AlfieNeural","rvn:r_poststand":"en-GB-NoahNeural","rvn:r_santa":"en-GB-AlfieNeural","rvn:r_herder":"en-GB-AlfieNeural","rvn:r_family":"en-IE-EmilyNeural","rvn:r_hfront":"en-GB-HollieNeural","rvn:r_nguest":"en-IE-ConnorNeural","rvn:r_ck1":"en-IE-EmilyNeural","rvn:r_ck2":"en-IE-ConnorNeural","rvn:r_sec1":"en-IE-ConnorNeural","rvn:r_sec2":"en-IE-EmilyNeural","rvn:r_shop1":"en-GB-HollieNeural","rvn:r_shop2":"en-GB-AlfieNeural","rvn:r_waiter1":"en-GB-NoahNeural","rvn:r_diner":"en-IE-ConnorNeural","rvn:r_gate1":"en-IE-EmilyNeural","rvn:r_gate2":"en-IE-ConnorNeural","ath:a_officer":"en-GB-ElliotNeural","ath:a_officer2":"en-GB-MiaNeural","ath:a_tout":"en-GB-AlfieNeural","ath:a_driver":"en-GB-ElliotNeural","ath:a_metro":"en-GB-AlfieNeural","ath:a_waiter":"en-GB-EthanNeural","ath:a_shop":"en-GB-EthanNeural","ath:a_front":"en-GB-OliviaNeural","ath:a_ck":"en-GB-MiaNeural","ath:a_dep":"en-GB-ElliotNeural","ath:a_gate":"en-GB-MiaNeural","fra:f_guide":"en-ZA-LukeNeural","fra:f_baker":"en-IE-EmilyNeural","fra:f_tram":"en-IE-ConnorNeural","fra:f_info":"en-IE-ConnorNeural","fra:f_waiter":"en-IE-EmilyNeural","fra:f_shop":"en-IE-EmilyNeural","fra:f_front":"en-ZA-LeahNeural","fra:f_board":"en-IE-ConnorNeural","fra:f_ticket":"en-IE-ConnorNeural","fra:f_pax":"en-ZA-LeahNeural","fra:f_conductor":"en-ZA-LukeNeural","hnl:h_agri":"en-US-DavisNeural","hnl:h_bagst":"en-US-AriaNeural","hnl:h_lei":"en-US-BrandonNeural","hnl:h_bus":"en-US-RogerNeural","hnl:h_ice":"en-US-BrandonNeural","hnl:h_shop":"en-US-BrandonNeural","hnl:h_front":"en-US-NancyNeural","hnl:h_board":"en-US-DavisNeural","hnl:h_ticket":"en-US-DavisNeural","hnl:h_tsa":"en-US-DavisNeural","syd:s_smart":"en-AU-WilliamNeural","syd:s_abf":"en-AU-WilliamNeural","syd:s_quar":"en-AU-FreyaNeural","syd:s_train":"en-AU-DarrenNeural","syd:s_barista":"en-AU-CarlyNeural","syd:s_shop":"en-AU-ElsieNeural","syd:s_front":"en-AU-JoanneNeural","syd:s_check":"en-AU-DarrenNeural","syd:s_sec":"en-AU-DarrenNeural","syd:s_pcheck":"en-AU-WilliamNeural","syd:s_board":"en-AU-DarrenNeural","sin:sg_guide":"en-SG-LunaNeural","sin:sg_lane":"en-SG-LunaNeural","sin:sg_cust":"en-SG-WayneNeural","sin:sg_mrt":"en-SG-LunaNeural","sin:sg_hawk":"en-PH-JamesNeural","sin:sg_pass":"en-SG-LunaNeural","sin:sg_front":"en-PH-RosaNeural","sin:sg_check":"en-SG-LunaNeural","sin:sg_board":"en-SG-LunaNeural","sin:sg_gate":"en-SG-LunaNeural","nyc:n_cbp":"en-US-ChristopherNeural","nyc:n_bagst":"en-US-MichelleNeural","nyc:n_cust":"en-US-MichelleNeural","nyc:n_taxi":"en-US-EricNeural","nyc:n_deli":"en-US-TonyNeural","nyc:n_shop":"en-US-TonyNeural","nyc:n_front":"en-US-CoraNeural","nyc:n_board":"en-US-MichelleNeural","nyc:n_ticket":"en-US-MichelleNeural","nyc:n_tsa":"en-US-SaraNeural","rom:m_bag":"en-GB-BellaNeural","rom:m_tout":"en-GB-RyanNeural","rom:m_info":"en-GB-BellaNeural","rom:m_rank":"en-GB-RyanNeural","rom:m_driver":"en-GB-NoahNeural","rom:m_rail":"en-GB-OliverNeural","rom:m_gelato":"en-GB-NoahNeural","rom:m_shop":"en-GB-NoahNeural","rom:m_front":"en-GB-HollieNeural","rom:m_tk":"en-GB-OliverNeural","rom:m_board":"en-GB-BellaNeural","rom:m_pax":"en-GB-NoahNeural","rom:m_cond":"en-GB-OliverNeural","zur:z_info":"en-IE-ConnorNeural","zur:z_locker":"en-IE-ConnorNeural","zur:z_tram":"en-IE-ConnorNeural","zur:z_info2":"en-GB-SoniaNeural","zur:z_waiter":"en-GB-LibbyNeural","zur:z_shop":"en-GB-LibbyNeural","zur:z_front":"en-GB-ElliotNeural","zur:z_board":"en-IE-ConnorNeural","zur:z_window":"en-GB-SoniaNeural","zur:z_pass":"en-GB-SoniaNeural","zur:z_conductor":"en-IE-ConnorNeural","lon:l_guide":"en-GB-OliverNeural","lon:l_tube":"en-GB-OliverNeural","lon:l_info":"en-GB-OliverNeural","lon:l_lug":"en-GB-SoniaNeural","lon:l_cafe":"en-GB-NoahNeural","lon:l_shop":"en-GB-OliviaNeural","lon:l_front":"en-GB-LibbyNeural","lon:l_board":"en-GB-OliverNeural","lon:l_ck":"en-GB-SoniaNeural","lon:l_sec":"en-GB-SoniaNeural","bkk:b_immig":"en-SG-WayneNeural","bkk:b_guide":"en-HK-YanNeural","bkk:b_tguide":"en-HK-YanNeural","bkk:b_driver":"en-HK-SamNeural","bkk:b_rail":"en-HK-SamNeural","bkk:b_pier":"en-HK-YanNeural","bkk:b_cafe":"en-SG-LunaNeural","bkk:b_front":"en-PH-RosaNeural","bkk:b_ck":"en-HK-YanNeural","bkk:b_tax":"en-SG-WayneNeural","bkk:b_sat":"en-HK-YanNeural","eikai_teacher":"en-GB-ThomasNeural","lis:l_guide":"en-GB-SoniaNeural","lis:l_officer":"en-GB-RyanNeural","lis:l_bag":"en-GB-SoniaNeural","lis:l_metro":"en-GB-ElliotNeural","lis:l_waiter":"en-NZ-MitchellNeural","lis:l_shop":"en-NZ-MitchellNeural","lis:l_front":"en-NZ-MollyNeural","lis:l_ck":"en-GB-SoniaNeural","lis:l_exit":"en-GB-RyanNeural","lis:l_gate":"en-GB-SoniaNeural"},"pitch":{"lulu":"-6%"}};
+var AZV_MAP={"sp":{"hnd:desk_star":"en-CA-ClaraNeural","hnd:desk_ow":"en-US-JasonNeural","nbo:officer":"en-KE-ChilembaNeural","nbo:officer2":"en-KE-ChilembaNeural","nbo:traveler":"en-KE-ChilembaNeural","nbo:bag_staff2":"en-KE-AsiliaNeural","nbo:sim_staff":"en-TZ-ImaniNeural","nbo:sim_staff2":"en-TZ-ImaniNeural","nbo:taxi_staff":"en-TZ-ElimuNeural","nbo:driver":"en-TZ-ElimuNeural","nbo:cafe_staff":"en-TZ-ImaniNeural","nbo:cafe_staff2":"en-TZ-ElimuNeural","nbo:cafe_staff3":"en-TZ-ImaniNeural","nbo:cafe_staff4":"en-TZ-ImaniNeural","nbo:lounge_staff":"en-KE-AsiliaNeural","nbo:lounge_guest":"en-KE-ChilembaNeural","nbo:duty_staff":"en-TZ-ImaniNeural","nbo:duty_staff2":"en-TZ-ImaniNeural","nbo:gate_agent":"en-KE-AsiliaNeural","nbo:gate_agent2":"en-KE-AsiliaNeural","nbo:qr_checkin":"en-KE-AsiliaNeural","nbo:qr_checkin2":"en-KE-AsiliaNeural","nbo:sec_n1":"en-KE-AsiliaNeural","nbo:sec_n2":"en-KE-AsiliaNeural","nbo:qr_crew":"en-KE-AsiliaNeural","nbo:qr_crew2":"en-KE-AsiliaNeural","doh:d_officer":"en-IN-PrabhatNeural","doh:d_officer2":"en-IN-AnanyaNeural","doh:d_bag":"en-IN-AnanyaNeural","doh:d_traveler":"en-IN-PrabhatNeural","doh:d_sim":"en-IN-ArjunNeural","doh:d_sim2":"en-IN-AnanyaNeural","doh:d_taxi":"en-IN-KunalNeural","doh:d_metrop":"en-IN-KunalNeural","hnd:desk_rtw":"en-CA-ClaraNeural","lulu":"en-US-AnaNeural","nbo:ev_runner":"en-KE-AsiliaNeural","nbo:ev_wet":"en-TZ-ElimuNeural","nbo:ev_phone":"en-KE-AsiliaNeural","nbo:ev_trav3":"en-TZ-ImaniNeural","doh:d_metro":"en-IN-KunalNeural","nbo:ev_ribbon":"en-KE-ChilembaNeural","doh:c_man":"en-IN-ArjunNeural","doh:c_tea":"en-GB-AbbiNeural","doh:c_young":"en-IN-PrabhatNeural","doh:c_front":"en-IN-NeerjaNeural","doh:c_guest":"en-IN-KunalNeural","doh:c_spice":"en-IN-ArjunNeural","doh:c_cloth":"en-IN-ArjunNeural","doh:c_souv":"en-IN-ArjunNeural","doh:c_waiter":"en-GB-AbbiNeural","doh:c_family":"en-IN-NeerjaNeural","doh:c_waiter2":"en-GB-AbbiNeural","doh:c_break":"en-GB-AbbiNeural","doh:c_front2":"en-IN-NeerjaNeural","doh:c_walker":"en-IN-AnanyaNeural","doh:c_boat":"en-IN-KunalNeural","doh:c_student":"en-IN-NeerjaNeural","doh:d_ck":"en-IN-AnanyaNeural","doh:d_exit":"en-IN-PrabhatNeural","doh:d_photo":"en-GB-AbbiNeural","doh:d_trainp":"en-IN-ArjunNeural","doh:d_bench":"en-IN-AnanyaNeural","doh:lounge_guest":"en-IN-PrabhatNeural","doh:d_gate":"en-IN-AnanyaNeural","doh:d_seat":"en-IN-KunalNeural","doh:ev_tourist":"en-IN-NeerjaNeural","hnd:qr_checkin":"en-CA-ClaraNeural","hnd:tk_checkin":"en-CA-ClaraNeural","hnd:sec_n1":"en-US-JasonNeural","hnd:officer":"en-US-GuyNeural","hnd:gate_agent":"en-CA-ClaraNeural","hnd:gate_agent2":"en-US-JasonNeural","hnd:qr_crew":"en-US-AmberNeural","hnd:tk_crew":"en-US-AmberNeural","nbo:safari_guide":"en-TZ-ElimuNeural","nbo:market_vendor":"en-TZ-ImaniNeural","rvn:r_officer":"en-IE-ConnorNeural","rvn:r_officer2":"en-IE-EmilyNeural","rvn:r_bag":"en-IE-ConnorNeural","rvn:r_skier":"en-IE-ConnorNeural","rvn:r_greeter":"en-IE-EmilyNeural","rvn:r_local":"en-IE-ConnorNeural","rvn:r_info":"en-GB-HollieNeural","rvn:r_wifi":"en-GB-AlfieNeural","rvn:r_stop":"en-IE-EmilyNeural","rvn:r_driver":"en-GB-NoahNeural","rvn:r_vguide":"en-GB-HollieNeural","rvn:r_vwoman":"en-GB-HollieNeural","rvn:r_postclerk":"en-GB-AlfieNeural","rvn:r_poststand":"en-GB-NoahNeural","rvn:r_santa":"en-GB-AlfieNeural","rvn:r_herder":"en-GB-AlfieNeural","rvn:r_family":"en-IE-EmilyNeural","rvn:r_hfront":"en-GB-HollieNeural","rvn:r_nguest":"en-IE-ConnorNeural","rvn:r_ck1":"en-IE-EmilyNeural","rvn:r_ck2":"en-IE-ConnorNeural","rvn:r_sec1":"en-IE-ConnorNeural","rvn:r_sec2":"en-IE-EmilyNeural","rvn:r_shop1":"en-GB-HollieNeural","rvn:r_shop2":"en-GB-AlfieNeural","rvn:r_waiter1":"en-GB-NoahNeural","rvn:r_diner":"en-IE-ConnorNeural","rvn:r_gate1":"en-IE-EmilyNeural","rvn:r_gate2":"en-IE-ConnorNeural","nbo:nbo_keeper":"en-TZ-ImaniNeural","rvn:rvn_keeper":"en-IE-EmilyNeural","ath:a_officer":"en-GB-ElliotNeural","ath:a_officer2":"en-GB-MiaNeural","ath:a_tout":"en-GB-AlfieNeural","ath:a_driver":"en-GB-ElliotNeural","ath:a_metro":"en-GB-AlfieNeural","ath:a_waiter":"en-GB-EthanNeural","ath:a_shop":"en-GB-EthanNeural","ath:a_front":"en-GB-OliviaNeural","ath:a_ck":"en-GB-MiaNeural","ath:a_dep":"en-GB-ElliotNeural","ath:a_gate":"en-GB-MiaNeural","fra:f_guide":"en-ZA-LukeNeural","fra:f_baker":"en-IE-EmilyNeural","fra:f_tram":"en-IE-ConnorNeural","fra:f_info":"en-IE-ConnorNeural","fra:f_waiter":"en-IE-EmilyNeural","fra:f_shop":"en-IE-EmilyNeural","fra:f_front":"en-ZA-LeahNeural","fra:f_board":"en-IE-ConnorNeural","fra:f_ticket":"en-IE-ConnorNeural","fra:f_pax":"en-ZA-LeahNeural","fra:f_conductor":"en-ZA-LukeNeural","hnl:h_agri":"en-US-DavisNeural","hnl:h_bagst":"en-US-AriaNeural","hnl:h_lei":"en-US-BrandonNeural","hnl:h_bus":"en-US-RogerNeural","hnl:h_ice":"en-US-BrandonNeural","hnl:h_shop":"en-US-BrandonNeural","hnl:h_front":"en-US-NancyNeural","hnl:h_board":"en-US-DavisNeural","hnl:h_ticket":"en-US-DavisNeural","hnl:h_tsa":"en-US-DavisNeural","syd:s_smart":"en-AU-WilliamNeural","syd:s_abf":"en-AU-WilliamNeural","syd:s_quar":"en-AU-FreyaNeural","syd:s_train":"en-AU-DarrenNeural","syd:s_barista":"en-AU-CarlyNeural","syd:s_shop":"en-AU-ElsieNeural","syd:s_front":"en-AU-JoanneNeural","syd:s_check":"en-AU-DarrenNeural","syd:s_sec":"en-AU-DarrenNeural","syd:s_pcheck":"en-AU-WilliamNeural","syd:s_board":"en-AU-DarrenNeural","sin:sg_guide":"en-SG-LunaNeural","sin:sg_lane":"en-SG-LunaNeural","sin:sg_cust":"en-SG-WayneNeural","sin:sg_mrt":"en-SG-LunaNeural","sin:sg_hawk":"en-PH-JamesNeural","sin:sg_pass":"en-SG-LunaNeural","sin:sg_front":"en-PH-RosaNeural","sin:sg_ktv":"en-SG-LunaNeural","sin:sg_check":"en-SG-LunaNeural","sin:sg_board":"en-SG-LunaNeural","sin:sg_gate":"en-SG-LunaNeural","nyc:n_cbp":"en-US-ChristopherNeural","nyc:n_bagst":"en-US-MichelleNeural","nyc:n_cust":"en-US-MichelleNeural","nyc:n_taxi":"en-US-EricNeural","nyc:n_deli":"en-US-TonyNeural","nyc:n_shop":"en-US-TonyNeural","nyc:n_front":"en-US-CoraNeural","nyc:n_board":"en-US-MichelleNeural","nyc:n_ticket":"en-US-MichelleNeural","nyc:n_tsa":"en-US-SaraNeural","rom:m_bag":"en-GB-BellaNeural","rom:m_tout":"en-GB-RyanNeural","rom:m_info":"en-GB-BellaNeural","rom:m_rank":"en-GB-RyanNeural","rom:m_driver":"en-GB-NoahNeural","rom:m_rail":"en-GB-OliverNeural","rom:m_gelato":"en-GB-NoahNeural","rom:m_shop":"en-GB-NoahNeural","rom:m_front":"en-GB-HollieNeural","rom:m_tk":"en-GB-OliverNeural","rom:m_board":"en-GB-BellaNeural","rom:m_pax":"en-GB-NoahNeural","rom:m_cond":"en-GB-OliverNeural","zur:z_info":"en-IE-ConnorNeural","zur:z_locker":"en-IE-ConnorNeural","zur:z_tram":"en-IE-ConnorNeural","zur:z_info2":"en-GB-SoniaNeural","zur:z_waiter":"en-GB-LibbyNeural","zur:z_shop":"en-GB-LibbyNeural","zur:z_front":"en-GB-ElliotNeural","zur:z_board":"en-IE-ConnorNeural","zur:z_window":"en-GB-SoniaNeural","zur:z_pass":"en-GB-SoniaNeural","zur:z_conductor":"en-IE-ConnorNeural","lon:l_guide":"en-GB-OliverNeural","lon:l_tube":"en-GB-OliverNeural","lon:l_info":"en-GB-OliverNeural","lon:l_lug":"en-GB-SoniaNeural","lon:l_cafe":"en-GB-NoahNeural","lon:l_shop":"en-GB-OliviaNeural","lon:l_front":"en-GB-LibbyNeural","lon:l_board":"en-GB-OliverNeural","lon:l_ck":"en-GB-SoniaNeural","lon:l_sec":"en-GB-SoniaNeural","bkk:b_immig":"en-SG-WayneNeural","bkk:b_guide":"en-HK-YanNeural","bkk:b_tguide":"en-HK-YanNeural","bkk:b_driver":"en-HK-SamNeural","bkk:b_rail":"en-HK-SamNeural","bkk:b_pier":"en-HK-YanNeural","bkk:b_cafe":"en-SG-LunaNeural","bkk:b_front":"en-PH-RosaNeural","bkk:b_ck":"en-HK-YanNeural","bkk:b_tax":"en-SG-WayneNeural","bkk:b_sat":"en-HK-YanNeural","eikai_teacher":"en-GB-ThomasNeural","lis:l_guide":"en-GB-SoniaNeural","lis:l_officer":"en-GB-RyanNeural","lis:l_bag":"en-GB-SoniaNeural","lis:l_metro":"en-GB-ElliotNeural","lis:l_waiter":"en-NZ-MitchellNeural","lis:l_shop":"en-NZ-MitchellNeural","lis:l_front":"en-NZ-MollyNeural","lis:l_ck":"en-GB-SoniaNeural","lis:l_exit":"en-GB-RyanNeural","lis:l_gate":"en-GB-SoniaNeural"},"pitch":{"lulu":"-6%"}};
 var AZV=(function(){
  var A={map:AZV_MAP,trace:[],cache:{},order:[],man:null,manP:null,audio:null,unlocked:false,fails:0,downUntil:0,
   off:/[?&]azv=off\b/.test(location.search),START_MS:4500,CACHE_MAX:60};
@@ -3991,16 +4278,205 @@ function sayNpc(text,rate,pitch,done){return say(text,rate,pitch,done,'npc')}
 function sayLulu(text,rate,pitch,done){return say(text,rate,pitch,done,'lulu')}
 function sayAs(sp,text,rate,pitch,done){return say(text,rate,pitch,done,sp)}
 
+/* ===== 賢者が声を預かる(タスク116) =====
+   狙い: 「この広間は、声を覚える」。旅の始めの宣言の声を端末の中だけに残し、(1) 賢者の水晶が直前の声を残響つきで返す驚き、
+   (2) 宣言のあとの夜に、賢者が夢で声を預かる、(3) 終わりのアルバムで「初日の声」と「いまの声」を並べて聞く、につなげる。
+   声の扱い(必須・絶対):
+     1. 声は端末の中だけ。MediaRecorder で録り、IndexedDB(DB名 kanpe-decl-rec-v1)またはメモリに置く。ネットワークには一切出さない
+        (このファイルに fetch / XMLHttpRequest / sendBeacon / WebSocket / 外部の読みこみは無い。再生は端末内の blob: URL と Web Audio だけ)。
+        発音を調べる Azure の中継(voice.js)とは別系統。ここは voice.js の関数・保存キー(kanpe-voice-v1 / kanpe-pron-v1)を呼ばない・書かない。
+     2. 残すのは宣言の文ごとの声(最大9文ぶん)だけ。賢者の場面の声は、その場のメモリにだけ置き、保存しない。いまの声(終わりの宣言)もメモリだけ。
+     3. せってい「こえの きろくを けす」(voiceClear)で、残した声も消える。
+     4. 使えない(マイク不許可・MediaRecorderなし・IndexedDBなし・容量いっぱい・「こえを ださない モード」)ときは、静かに従来どおり(数字だけの表示)。エラーは出さない。
+        判定(音声認識)を最優先にする: 録っている回に聞き取れなかったことが2回になったら、残りは録らない。賢者の場面は1回でも聞き取れなかったら録らない(086と同じ考え)。
+   画面に「録音」「テスト」「測定」などの言葉は出さない。 */
+var DREC=(function(){
+ var DBN='kanpe-decl-rec-v1',STO='rec',NSENT=9,CAP_S=25000,CAP_E=120000;
+ var R=null,NR=0,OFF=false,EMPTY=0,EOFF=false,STORE=null,HAVE={},ENDCLIP=null,AC=null,CUR=null,GL={on:false,t0:0};
+ var SEALINTRO='ルル「声は、この端末の中だけに残るよ。」',SEALLINES=[{n:'I will keep this voice. One day, you will hear it again.',jp:''},{y:'*Thank* you.',jp:''}];
+ function vol(){return Math.max(0,Math.min(1,(typeof PREF!=='undefined'&&PREF.voice!=null?PREF.voice:100)/100))}
+ function supported(){try{return typeof MediaRecorder!=='undefined'&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!PREF.silent&&!OFF}catch(e){return false}}
+ function typ(){var L=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];try{for(var i=0;i<L.length;i++)if(MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}return ''}
+ /* ---- 端末内の保存(IndexedDB。最善努力) ---- */
+ function idb(fn,fail){var called=false;function bad(){if(!called){called=true;if(fail)fail()}}
+  try{var q=indexedDB.open(DBN,1);q.onupgradeneeded=function(){try{q.result.createObjectStore(STO)}catch(e){}};
+   q.onsuccess=function(){var db=q.result;try{fn(db,function(){try{db.close()}catch(e){}})}catch(e){try{db.close()}catch(e2){}bad()}};q.onerror=bad;q.onblocked=bad}catch(e){bad()}}
+ function keyOf(i){return 's'+i}
+ /* 起動時: 保存が使えるか確かめる(小さい値を書いて消す)・すでに残っている文を数える。3秒で見切る */
+ (function probe(){var done=false;function end(ok){if(done)return;done=true;STORE=!!ok}
+  setTimeout(function(){end(false)},3000);
+  idb(function(db,close){var tx=db.transaction(STO,'readwrite'),os=tx.objectStore(STO);os.put({t:1},'_p');os.delete('_p');
+   tx.oncomplete=function(){close();end(true);refresh()};tx.onerror=tx.onabort=function(){close();end(false)}},function(){end(false)})})();
+ function refresh(cb){idb(function(db,close){var tx=db.transaction(STO,'readonly'),os=tx.objectStore(STO),n=0,h={};
+   for(var i=0;i<NSENT;i++)(function(i){var r=os.get(keyOf(i));r.onsuccess=function(){if(r.result&&r.result.buf)h[i]=1}})(i);
+   tx.oncomplete=function(){close();HAVE=h;if(cb)cb()};tx.onerror=tx.onabort=function(){close();if(cb)cb()}},function(){if(cb)cb()})}
+ function dayCount(){var n=0;for(var k in HAVE)if(HAVE[k])n++;return n}
+ function saveSent(i,clip){
+  if(STORE===false||i<0||i>=NSENT)return;
+  idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).put({i:i,buf:clip.buf,type:clip.type,ms:clip.ms,ts:clip.ts},keyOf(i));
+   tx.oncomplete=function(){close();HAVE[i]=1};
+   tx.onerror=tx.onabort=function(){try{if(tx.error&&tx.error.name==='QuotaExceededError'){OFF=true}}catch(e){}close()}},function(){})}
+ function clearStart(cb){HAVE={};idb(function(db,close){var tx=db.transaction(STO,'readwrite'),os=tx.objectStore(STO);for(var i=0;i<NSENT;i++)os.delete(keyOf(i));
+   tx.oncomplete=tx.onerror=tx.onabort=function(){close();if(cb)cb()}},function(){if(cb)cb()})}
+ function clearAll(){ENDCLIP=null;OFF=false;EMPTY=0;clearStart()}                      /* せってい「こえの きろくを けす」から */
+ function readDay(cb){idb(function(db,close){var tx=db.transaction(STO,'readonly'),os=tx.objectStore(STO),out=[];
+   for(var i=0;i<NSENT;i++)(function(i){out[i]=null;var r=os.get(keyOf(i));r.onsuccess=function(){if(r.result&&r.result.buf)out[i]=r.result}})(i);
+   tx.oncomplete=function(){close();cb(out)};tx.onerror=tx.onabort=function(){close();cb(out.map(function(){return null}))}},function(){cb([])})}
+ /* ---- 録る(聞き取りの始まりに開き、終わったらすぐ閉じる。同じ番のあいだは1つの録音をつづける) ---- */
+ function relS(s){try{if(s)s.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
+ function drop(){NR++;var r=R;R=null;if(!r)return;clearTimeout(r.tm);try{r.mr.ondataavailable=null;r.mr.onstop=null;if(r.mr.state!=='inactive')r.mr.stop()}catch(e){}relS(r.stream);r.parts=null}
+ function begin(tag,cap){
+  if(!supported()||STORE===false)return;
+  if(R&&R.tag===tag)return;
+  drop();var n=NR;
+  try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+   if(n!==NR){relS(stream);return}
+   try{var ty=typ(),mr=ty?new MediaRecorder(stream,{mimeType:ty}):new MediaRecorder(stream),r={stream:stream,mr:mr,parts:[],ty:mr.mimeType||ty||'audio/mp4',t0:Date.now(),tag:tag,sid:G.sid,tm:0};
+    mr.ondataavailable=function(e){if(e.data&&e.data.size&&r.parts)r.parts.push(e.data)};
+    R=r;mr.start(100);
+    r.tm=setTimeout(function(){try{if(R===r&&r.mr.state!=='inactive')r.mr.stop()}catch(e){}},cap||CAP_S)}   /* 長すぎる録音は、そこで止める */
+   catch(e){relS(stream)}
+  },function(){OFF=true})}catch(e){}}
+ function toBuf(blob,cb){try{if(blob.arrayBuffer){blob.arrayBuffer().then(cb,function(){cb(null)});return}}catch(e){}
+  try{var fr=new FileReader();fr.onload=function(){cb(fr.result)};fr.onerror=function(){cb(null)};fr.readAsArrayBuffer(blob)}catch(e){cb(null)}}
+ function take(cb){   /* 録音を止めて {buf,type,ms,ts} を返す(なければ null)。マイクはここで閉じる */
+  var r=R;NR++;R=null;if(!r){cb(null);return}
+  clearTimeout(r.tm);var fin=false;
+  function done(){if(fin)return;fin=true;relS(r.stream);var b=null;try{if(r.parts&&r.parts.length)b=new Blob(r.parts,{type:r.ty})}catch(e){}r.parts=null;
+   if(!b||!b.size){cb(null);return}toBuf(b,function(buf){cb(buf?{buf:buf,type:r.ty,ms:Date.now()-r.t0,ts:Date.now()}:null)})}
+  r.mr.onstop=done;try{if(r.mr.state!=='inactive')r.mr.stop();else done()}catch(e){done()}
+  setTimeout(done,r.parts&&r.parts.length?300:700)}
+ /* 場面をはなれたのに録りつづけない(マイクの表示が残らないように) */
+ setInterval(function(){try{if(R&&typeof G!=='undefined'&&(G.sid!==R.sid||G.view!=='scene'))drop()}catch(e){}},700);
+
+ /* ===== 1. 宣言の声(diag.js / voice.js から) =====
+    始めの宣言(T.dp=文ごと・T.di=何文目)は文ごとに端末へ残す。終わりの宣言(decl_end)は、いまの声としてメモリだけに置く */
+ function declBegin(T){
+  if(!T)return;
+  if(T.dp&&T.df)clearStart();                                    /* 新しい宣言の1文目: 前の宣言の声は消す */
+  if(T.dp){if(typeof T.di==='number')begin('d'+T.di,CAP_S)}
+  else if(T.diag==='decl_end')begin('end',CAP_E)}
+ function declEnd(T,heard){
+  if(!T)return;
+  var h=String(heard||'').trim(),tag=T.dp?(typeof T.di==='number'?'d'+T.di:''):(T.diag==='decl_end'?'end':'');
+  if(!tag||!R||R.tag!==tag){drop();return}
+  take(function(clip){
+   if(!clip)return;
+   if(!h){EMPTY++;if(EMPTY>=2)OFF=true;return}                    /* 録ったのに聞き取れなかった回は使わない。2回たまったら、残りは録らない(判定を最優先) */
+   EMPTY=0;
+   if(T.dp)saveSent(T.di,clip);else ENDCLIP=clip})}
+ function mute(){drop()}                                         /* おてほんなどで聞き取りを止めたとき: その回の録音は捨てる */
+
+ /* ===== 2. 賢者の水晶(sage_1 の d.echo の番) ===== */
+ function echoOn(){
+  var S=G.scene,e=S&&S.d&&S.d.echo;
+  return !!(e&&G.ti===e.at&&!(typeof save!=='undefined'&&save&&save.echo)&&STORE===true&&!EOFF&&supported())}
+ function echoArm(){if(echoOn())begin('echo',CAP_S)}
+ function echoFail(){if(R&&R.tag==='echo'){drop();EOFF=true}}     /* 聞き取れなかった: 録音と取り合っているかもしれないので、ここでは録るのをやめる */
+ function ctx(){if(AC)return AC;try{var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}catch(e){}return AC}
+ function impulse(c){var sr=c.sampleRate,len=Math.floor(sr*2.6),b=c.createBuffer(2,len,sr);
+  for(var ch=0;ch<2;ch++){var d=b.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}return b}
+ function stopPlay(){var o=CUR;CUR=null;if(!o)return;try{if(o.au)o.au.pause()}catch(e){}try{if(o.url)URL.revokeObjectURL(o.url)}catch(e){}try{if(o.src)o.src.stop()}catch(e){}}
+ function playClip(clip,cb){   /* 端末内の blob: を、そのまま1回鳴らす */
+  var o={url:null,au:null},fin=false;stopPlay();CUR=o;
+  function end(){if(fin)return;fin=true;if(CUR===o)stopPlay();else{try{if(o.au)o.au.pause()}catch(e){}try{if(o.url)URL.revokeObjectURL(o.url)}catch(e){}}if(cb)cb()}
+  try{o.url=URL.createObjectURL(new Blob([clip.buf],{type:clip.type}));o.au=new Audio(o.url);o.au.volume=vol();o.au.onended=end;o.au.onerror=end;
+   var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(150000,(clip.ms||4000)+2500))}catch(e){end()}}
+ function playReverb(clip,cb){   /* 広間の残響つき(Web Audio。つかえなければ、そのまま鳴らす) */
+  var c=ctx(),fin=false;function end(){if(fin)return;fin=true;if(cb)cb()}
+  if(!c||!c.decodeAudioData){playClip(clip,end);return}
+  try{if(c.state==='suspended'&&c.resume)c.resume();
+   c.decodeAudioData(clip.buf.slice(0),function(buf){
+    try{var src=c.createBufferSource(),g=c.createGain(),dry=c.createGain(),wet=c.createGain(),cv=c.createConvolver();
+     src.buffer=buf;g.gain.value=vol();dry.gain.value=.55;wet.gain.value=.95;cv.buffer=impulse(c);
+     src.connect(dry);dry.connect(g);src.connect(cv);cv.connect(wet);wet.connect(g);g.connect(c.destination);
+     stopPlay();CUR={src:src};src.start();setTimeout(end,Math.ceil(buf.duration*1000)+2300)}catch(e){playClip(clip,end)}
+   },function(){playClip(clip,end)})}catch(e){playClip(clip,end)}}
+ /* 賢者の番のあと: 声が返ってくる。onPass(build.py の差しこみ)から呼ばれ、引き継ぐときは true を返す。声が録れていなければ、いつもどおり進む */
+ function echoPass(cont){
+  var S=G.scene;
+  if(S&&S._echoBack){S._echoBack=false;return false}
+  if(!echoOn()||!R||R.tag!=='echo')return false;
+  var e=S.d.echo,sid=G.sid;
+  take(function(clip){
+   if(G.sid!==sid)return;
+   if(!clip){S._echoBack=true;cont();return}
+   G.phase='echo';G.tries=0;Snd.jingle('pass');
+   setTimeout(function(){
+    if(G.sid!==sid)return;
+    GL.on=true;GL.t0=Date.now();try{Snd.fx('sparkle')}catch(x){}
+    playReverb(clip,function(){
+     if(G.sid!==sid){GL.on=false;return}
+     if(typeof save!=='undefined'&&save){save.echo=1;try{storeSave()}catch(x){}}
+     setTimeout(function(){
+      if(G.sid!==sid){GL.on=false;return}
+      npcMsg(e.line,whoNow());spSay=true;
+      say(e.line,.9,S.pitch,function(){if(G.sid!==sid){GL.on=false;return}spSay=false;setTimeout(function(){GL.on=false;if(G.sid===sid)advance()},1100)})},400)})},450)});
+  return true}
+ function glow(){   /* 水晶の光(0〜1)。ふだんは、ほんのり。声が返るあいだは強く */
+  var k=.22+.1*Math.sin(Date.now()/900);if(GL.on){var d=(Date.now()-GL.t0)/1000;k=Math.min(1,.65+.35*Math.abs(Math.sin(d*2.2)))}return k}
+
+ /* ===== 3. 夢で声を預かる(conv.js の dreamStart から) ===== */
+ function sealOn(){return !!(STORE===true&&dayCount()>0&&typeof save!=='undefined'&&save&&!save.seal)}
+ function sealTake(){try{save.seal=1;storeSave()}catch(e){}return SEALLINES.map(function(l){return Object.assign({},l)})}
+
+ /* ===== 4. アルバムで封を開ける(ending.js から) ===== */
+ /* 無音で区切る: 声のかたまり(文)のあいだの いちばん長い息つぎ n-1 か所で切る。息つぎと文の切れ目の差がはっきりしないときは null(切らない) */
+ function splitPauses(x,sr,n){
+  if(!x||!sr||n<2)return null;
+  var fr=Math.max(1,Math.floor(sr*.02)),m=Math.floor(x.length/fr),e=[],i,j;
+  if(m<n*10)return null;
+  for(i=0;i<m;i++){var s=0;for(j=0;j<fr;j++){var v=x[i*fr+j];s+=v*v}e.push(Math.sqrt(s/fr))}
+  var srt=e.slice().sort(function(a,b){return a-b}),lo=srt[Math.floor(m*.2)],hi=srt[Math.floor(m*.95)],th=Math.max(lo*3,hi*.08,.003),sp=e.map(function(v){return v>th});
+  var a=0,b=m-1;while(a<m&&!sp[a])a++;while(b>=0&&!sp[b])b--;if(b-a<n*10)return null;
+  var gaps=[],gs=-1;
+  for(i=a;i<=b;i++){if(!sp[i]){if(gs<0)gs=i}else if(gs>=0){if(i-gs>=6)gaps.push({s:gs,e:i,len:i-gs});gs=-1}}
+  if(gaps.length<n-1)return null;
+  var by=gaps.slice().sort(function(p,q){return q.len-p.len}),cut=by.slice(0,n-1),nx=by[n-1];
+  if(nx&&cut[n-2].len<nx.len*1.25)return null;
+  cut.sort(function(p,q){return p.s-q.s});
+  var out=[],st=Math.max(0,a*fr/sr-.05);
+  cut.forEach(function(g){var en=g.s*fr/sr+.08;out.push([st,en]);st=Math.max(en,g.e*fr/sr-.06)});
+  out.push([st,Math.min(x.length/sr,(b+1)*fr/sr+.1)]);
+  for(i=0;i<out.length;i++)if(out[i][1]-out[i][0]<.5)return null;
+  return out}
+ /* アルバム用に読みこむ: cb(A) か cb(null)。A={day:[clip|null×9], end:clip, buf:AudioBuffer|null, split:[[s,e]×9]|null}。いまの声か初日の声が1つもなければ null(従来表示のみ) */
+ function albumLoad(cb){
+  var E=ENDCLIP;if(!E||STORE===false){cb(null);return}
+  readDay(function(day){
+   var n=0;day.forEach(function(c){if(c)n++});if(!n){cb(null);return}
+   var A={day:day,end:E,buf:null,split:null},c=ctx();
+   if(!c||!c.decodeAudioData){cb(A);return}
+   var fin=false;function go(){if(fin)return;fin=true;cb(A)}
+   setTimeout(go,4000);
+   try{c.decodeAudioData(E.buf.slice(0),function(buf){try{A.buf=buf;A.split=splitPauses(buf.getChannelData(0),buf.sampleRate,NSENT)}catch(e){}go()},function(){go()})}catch(e){go()}})}
+ function playDay(A,k,cb){if(A&&A.day&&A.day[k])playClip(A.day[k],cb);else if(cb)cb()}
+ function playNow(A,k,cb){   /* いまの声: 区切れていれば k 文目だけ。区切れなければ全部 */
+  var c=ctx();
+  if(A&&A.buf&&A.split&&A.split[k]&&c){
+   try{var sg=A.split[k],src=c.createBufferSource(),g=c.createGain(),fin=false;src.buffer=A.buf;g.gain.value=vol();src.connect(g);g.connect(c.destination);
+    function end(){if(fin)return;fin=true;if(cb)cb()}
+    stopPlay();CUR={src:src};src.onended=end;src.start(0,sg[0],sg[1]-sg[0]);setTimeout(end,Math.ceil((sg[1]-sg[0])*1000)+400);return}catch(e){}}
+  playClip(A.end,cb)}
+ function off(){drop();stopPlay();GL.on=false}
+
+ return {declBegin:declBegin,declEnd:declEnd,mute:mute,drop:drop,echoArm:echoArm,echoFail:echoFail,echoPass:echoPass,glow:glow,
+  sealOn:sealOn,sealTake:sealTake,SEALINTRO:SEALINTRO,dayCount:dayCount,albumLoad:albumLoad,playDay:playDay,playNow:playNow,stop:stopPlay,off:off,
+  clearAll:clearAll,splitPauses:splitPauses,refresh:refresh,state:function(){return {store:STORE,off:OFF,have:HAVE,hasEnd:!!ENDCLIP,echoOff:EOFF}},NSENT:NSENT};
+})();
+try{window.DREC=DREC}catch(e){}
+
 
 /* ===== 割りこみ・持ち越し・顔なじみ(タスク014 / 005案 A+B+F) =====
    save.ev = {fired:{枠:1}, streak, last}。「飽きのサイン」は未決定(決定005-3)。いまの仮の定義は EVC.sameN だけ。 */
-var EVSLOTS=[{"id": "frm_doh", "vid": "fr_doh_meet", "at": "after", "key": "calley", "sign": 0, "fr": "doh", "k": "m"}, {"id": "frt_doh", "vid": "fr_doh_trouble", "at": "enter", "key": "rimmig", "keys": ["rimmig", "rbag", "rlobby", "rwifi", "rbus"], "sign": 0, "fr": "doh", "k": "t"}, {"id": "fre_doh", "vid": "fr_doh_event", "at": "enter", "key": "rvil", "keys": ["rvil", "rpost", "rsanta", "rrein", "rhotel"], "sign": 0, "fr": "doh", "k": "e"}, {"id": "frm_rvn", "vid": "fr_rvn_meet", "at": "after", "key": "rvil", "sign": 0, "fr": "rvn", "k": "m"}, {"id": "frt_rvn", "vid": "fr_rvn_trouble", "at": "enter", "key": "aimmig", "keys": ["aimmig", "ataxi", "ametro"], "sign": 0, "fr": "rvn", "k": "t"}, {"id": "fre_rvn", "vid": "fr_rvn_event", "at": "enter", "key": "acafe", "keys": ["acafe", "ashop", "ahotel"], "sign": 0, "fr": "rvn", "k": "e"}, {"id": "frm_ath", "vid": "fr_ath_meet", "at": "after", "key": "acafe", "sign": 0, "fr": "ath", "k": "m"}, {"id": "frt_ath", "vid": "fr_ath_trouble", "at": "enter", "key": "mbag", "keys": ["mbag", "minfo", "mtaxi", "mtrain"], "sign": 0, "fr": "ath", "k": "t"}, {"id": "fre_ath", "vid": "fr_ath_event", "at": "enter", "key": "mcafe", "keys": ["mcafe", "mshop", "mhotel"], "sign": 0, "fr": "ath", "k": "e"}, {"id": "frm_rom", "vid": "fr_rom_meet", "at": "after", "key": "mcafe", "sign": 0, "fr": "rom", "k": "m"}, {"id": "frt_rom", "vid": "fr_rom_trouble", "at": "enter", "key": "zarr", "keys": ["zarr", "zlock", "ztram", "zinfo"], "sign": 0, "fr": "rom", "k": "t"}, {"id": "fre_rom", "vid": "fr_rom_event", "at": "enter", "key": "zcafe", "keys": ["zcafe", "zshop", "zhotel"], "sign": 0, "fr": "rom", "k": "e"}, {"id": "frm_zur", "vid": "fr_zur_meet", "at": "after", "key": "zcafe", "sign": 0, "fr": "zur", "k": "m"}, {"id": "frt_zur", "vid": "fr_zur_trouble", "at": "enter", "key": "farr", "keys": ["farr", "fbakery", "ftram", "finfo"], "sign": 0, "fr": "zur", "k": "t"}, {"id": "fre_zur", "vid": "fr_zur_event", "at": "enter", "key": "fcafe", "keys": ["fcafe", "fshop", "fhotel"], "sign": 0, "fr": "zur", "k": "e"}, {"id": "frm_fra", "vid": "fr_fra_meet", "at": "after", "key": "fbakery", "sign": 0, "fr": "fra", "k": "m"}, {"id": "frt_fra", "vid": "fr_fra_trouble", "at": "enter", "key": "uarr", "keys": ["uarr", "utube", "uinfo", "ubag"], "sign": 0, "fr": "fra", "k": "t"}, {"id": "fre_fra", "vid": "fr_fra_event", "at": "enter", "key": "ucafe", "keys": ["ucafe", "ushop", "uhotel"], "sign": 0, "fr": "fra", "k": "e"}, {"id": "frm_lon", "vid": "fr_lon_meet", "at": "after", "key": "ucafe", "sign": 0, "fr": "lon", "k": "m"}, {"id": "frt_lon", "vid": "fr_lon_trouble", "at": "enter", "key": "limmig", "keys": ["limmig", "lbag", "lmetro"], "sign": 0, "fr": "lon", "k": "t"}, {"id": "fre_lon", "vid": "fr_lon_event", "at": "enter", "key": "lcafe", "keys": ["lcafe", "lshop", "lhotel"], "sign": 0, "fr": "lon", "k": "e"}, {"id": "frm_lis", "vid": "fr_lis_meet", "at": "after", "key": "lcafe", "sign": 0, "fr": "lis", "k": "m"}, {"id": "frt_lis", "vid": "fr_lis_trouble", "at": "enter", "key": "nyimmig", "keys": ["nyimmig", "nybag", "nycust", "nytaxi"], "sign": 0, "fr": "lis", "k": "t"}, {"id": "fre_lis", "vid": "fr_lis_event", "at": "enter", "key": "nycafe", "keys": ["nycafe", "nyshop", "nyhotel"], "sign": 0, "fr": "lis", "k": "e"}, {"id": "frm_nyc", "vid": "fr_nyc_meet", "at": "after", "key": "nycafe", "sign": 0, "fr": "nyc", "k": "m"}, {"id": "frt_nyc", "vid": "fr_nyc_trouble", "at": "enter", "key": "hnform", "keys": ["hnform", "hnbag", "hnlei", "hntrolley"], "sign": 0, "fr": "nyc", "k": "t"}, {"id": "fre_nyc", "vid": "fr_nyc_event", "at": "enter", "key": "hncafe", "keys": ["hncafe", "hnshop", "hnhotel"], "sign": 0, "fr": "nyc", "k": "e"}, {"id": "frm_hon", "vid": "fr_hon_meet", "at": "after", "key": "hncafe", "sign": 0, "fr": "hon", "k": "m"}, {"id": "frt_hon", "vid": "fr_hon_trouble", "at": "enter", "key": "simmig1", "keys": ["simmig1", "simmig2", "squar", "strain"], "sign": 0, "fr": "hon", "k": "t"}, {"id": "fre_hon", "vid": "fr_hon_event", "at": "enter", "key": "scafe", "keys": ["scafe", "sshop", "shotel"], "sign": 0, "fr": "hon", "k": "e"}, {"id": "frm_syd", "vid": "fr_syd_meet", "at": "after", "key": "scafe", "sign": 0, "fr": "syd", "k": "m"}, {"id": "frt_syd", "vid": "fr_syd_trouble", "at": "enter", "key": "sgimm1", "keys": ["sgimm1", "sgimm2", "sgcust", "sgmrt"], "sign": 0, "fr": "syd", "k": "t"}, {"id": "fre_syd", "vid": "fr_syd_event", "at": "enter", "key": "sghawk", "keys": ["sghawk", "sgstreet", "sghotel"], "sign": 0, "fr": "syd", "k": "e"}, {"id": "frm_sin", "vid": "fr_sin_meet", "at": "after", "key": "sghawk", "sign": 0, "fr": "sin", "k": "m"}, {"id": "frt_sin", "vid": "fr_sin_trouble", "at": "enter", "key": "kimm1", "keys": ["kimm1", "kimm2", "ktaxi", "krail"], "sign": 0, "fr": "sin", "k": "t"}, {"id": "fre_sin", "vid": "fr_sin_event", "at": "enter", "key": "kpier", "keys": ["kpier", "kcafe", "khotel"], "sign": 0, "fr": "sin", "k": "e"}, {"id": "frm_bkk", "vid": "fr_bkk_meet", "at": "after", "key": "kpier", "sign": 0, "fr": "bkk", "k": "m"}, {"id": "a", "vid": "nbo_ev_a_dropped", "at": "after", "key": "immig", "sign": 1}, {"id": "b", "vid": "nbo_ev_b_leak", "at": "enter", "key": "bag", "sign": 1}, {"id": "c", "vid": "nbo_ev_c_phone", "at": "enter", "key": "qcheckin", "sign": 1}, {"id": "d", "vid": "nbo_ev_d_lulu", "at": "after", "key": "duty", "sign": 1}, {"id": "e", "vid": "nbo_ev_e_gate", "at": "enter", "key": "gate", "sign": 1}, {"id": "f", "vid": "nbo_ev_f_captain", "at": "after", "key": "qplane", "sign": 1}, {"id": "g", "vid": "doh_ev_g_card", "at": "vid", "key": "doh_metro", "sign": 1}, {"id": "f1", "vid": "nbo_ev_f1_ribbon", "at": "enter", "key": "qplane", "sign": 0}, {"id": "f2", "vid": "doh_ev_f2_customs", "at": "after", "key": "dbag", "sign": 0, "need": "nbo_sec2"}, {"id": "h", "vid": "doh_ev_h_prayer", "at": "enter", "key": "calley", "sign": 1}, {"id": "j", "vid": "doh_ev_j_ask", "at": "enter", "key": "ccorn", "sign": 1}, {"id": "k", "vid": "doh_ev_k_ribbon", "at": "enter", "key": "dgate", "sign": 0, "need": "doh_bag2"}, {"id": "i", "vid": "doh_ev_i_board", "at": "enter", "key": "dgate", "sign": 1}];
+var EVSLOTS=[{"id": "frm_doh", "vid": "fr_doh_meet", "at": "after", "key": "calley", "sign": 0, "fr": "doh", "k": "m"}, {"id": "frt_doh", "vid": "fr_doh_trouble", "at": "enter", "key": "rimmig", "keys": ["rimmig", "rbag", "rlobby", "rwifi", "rbus"], "sign": 0, "fr": "doh", "k": "t"}, {"id": "fre_doh", "vid": "fr_doh_event", "at": "enter", "key": "rvil", "keys": ["rvil", "rpost", "rsanta", "rrein", "rhotel"], "sign": 0, "fr": "doh", "k": "e"}, {"id": "frm_rvn", "vid": "fr_rvn_meet", "at": "after", "key": "rvil", "sign": 0, "fr": "rvn", "k": "m"}, {"id": "frt_rvn", "vid": "fr_rvn_trouble", "at": "enter", "key": "aimmig", "keys": ["aimmig", "ataxi", "ametro"], "sign": 0, "fr": "rvn", "k": "t"}, {"id": "fre_rvn", "vid": "fr_rvn_event", "at": "enter", "key": "acafe", "keys": ["acafe", "ashop", "ahotel"], "sign": 0, "fr": "rvn", "k": "e"}, {"id": "frm_ath", "vid": "fr_ath_meet", "at": "after", "key": "acafe", "sign": 0, "fr": "ath", "k": "m"}, {"id": "frt_ath", "vid": "fr_ath_trouble", "at": "enter", "key": "mbag", "keys": ["mbag", "minfo", "mtaxi", "mtrain"], "sign": 0, "fr": "ath", "k": "t"}, {"id": "fre_ath", "vid": "fr_ath_event", "at": "enter", "key": "mcafe", "keys": ["mcafe", "mshop", "mhotel"], "sign": 0, "fr": "ath", "k": "e"}, {"id": "frm_rom", "vid": "fr_rom_meet", "at": "after", "key": "mcafe", "sign": 0, "fr": "rom", "k": "m"}, {"id": "frt_rom", "vid": "fr_rom_trouble", "at": "enter", "key": "zarr", "keys": ["zarr", "zlock", "ztram", "zinfo"], "sign": 0, "fr": "rom", "k": "t"}, {"id": "fre_rom", "vid": "fr_rom_event", "at": "enter", "key": "zcafe", "keys": ["zcafe", "zshop", "zhotel"], "sign": 0, "fr": "rom", "k": "e"}, {"id": "frm_zur", "vid": "fr_zur_meet", "at": "after", "key": "zcafe", "sign": 0, "fr": "zur", "k": "m"}, {"id": "frt_zur", "vid": "fr_zur_trouble", "at": "enter", "key": "farr", "keys": ["farr", "fbakery", "ftram", "finfo"], "sign": 0, "fr": "zur", "k": "t"}, {"id": "fre_zur", "vid": "fr_zur_event", "at": "enter", "key": "fcafe", "keys": ["fcafe", "fshop", "fhotel"], "sign": 0, "fr": "zur", "k": "e"}, {"id": "frm_fra", "vid": "fr_fra_meet", "at": "after", "key": "fbakery", "sign": 0, "fr": "fra", "k": "m"}, {"id": "frt_fra", "vid": "fr_fra_trouble", "at": "enter", "key": "uarr", "keys": ["uarr", "utube", "uinfo", "ubag"], "sign": 0, "fr": "fra", "k": "t"}, {"id": "fre_fra", "vid": "fr_fra_event", "at": "enter", "key": "ucafe", "keys": ["ucafe", "ushop", "uhotel"], "sign": 0, "fr": "fra", "k": "e"}, {"id": "frm_lon", "vid": "fr_lon_meet", "at": "after", "key": "ucafe", "sign": 0, "fr": "lon", "k": "m"}, {"id": "frt_lon", "vid": "fr_lon_trouble", "at": "enter", "key": "limmig", "keys": ["limmig", "lbag", "lmetro"], "sign": 0, "fr": "lon", "k": "t"}, {"id": "fre_lon", "vid": "fr_lon_event", "at": "enter", "key": "lcafe", "keys": ["lcafe", "lshop", "lhotel"], "sign": 0, "fr": "lon", "k": "e"}, {"id": "frm_lis", "vid": "fr_lis_meet", "at": "after", "key": "lcafe", "sign": 0, "fr": "lis", "k": "m"}, {"id": "frt_lis", "vid": "fr_lis_trouble", "at": "enter", "key": "nyimmig", "keys": ["nyimmig", "nybag", "nycust", "nytaxi"], "sign": 0, "fr": "lis", "k": "t"}, {"id": "fre_lis", "vid": "fr_lis_event", "at": "enter", "key": "nycafe", "keys": ["nycafe", "nyshop", "nyhotel"], "sign": 0, "fr": "lis", "k": "e"}, {"id": "frm_nyc", "vid": "fr_nyc_meet", "at": "after", "key": "nycafe", "sign": 0, "fr": "nyc", "k": "m"}, {"id": "frt_nyc", "vid": "fr_nyc_trouble", "at": "enter", "key": "hnform", "keys": ["hnform", "hnbag", "hnlei", "hntrolley"], "sign": 0, "fr": "nyc", "k": "t"}, {"id": "fre_nyc", "vid": "fr_nyc_event", "at": "enter", "key": "hncafe", "keys": ["hncafe", "hnshop", "hnhotel"], "sign": 0, "fr": "nyc", "k": "e"}, {"id": "frm_hon", "vid": "fr_hon_meet", "at": "after", "key": "hncafe", "sign": 0, "fr": "hon", "k": "m"}, {"id": "frt_hon", "vid": "fr_hon_trouble", "at": "enter", "key": "simmig1", "keys": ["simmig1", "simmig2", "squar", "strain"], "sign": 0, "fr": "hon", "k": "t"}, {"id": "fre_hon", "vid": "fr_hon_event", "at": "enter", "key": "scafe", "keys": ["scafe", "sshop", "shotel"], "sign": 0, "fr": "hon", "k": "e"}, {"id": "frm_syd", "vid": "fr_syd_meet", "at": "after", "key": "scafe", "sign": 0, "fr": "syd", "k": "m"}, {"id": "frt_syd", "vid": "fr_syd_trouble", "at": "enter", "key": "sgimm1", "keys": ["sgimm1", "sgimm2", "sgcust", "sgmrt"], "sign": 0, "fr": "syd", "k": "t"}, {"id": "fre_syd", "vid": "fr_syd_event", "at": "enter", "key": "sghawk", "keys": ["sghawk", "sgstreet", "sghotel"], "sign": 0, "fr": "syd", "k": "e"}, {"id": "frm_sin", "vid": "fr_sin_meet", "at": "after", "key": "sghawk", "sign": 0, "fr": "sin", "k": "m"}, {"id": "frt_sin", "vid": "fr_sin_trouble", "at": "enter", "key": "kimm1", "keys": ["kimm1", "kimm2", "ktaxi", "krail"], "sign": 0, "fr": "sin", "k": "t"}, {"id": "fre_sin", "vid": "fr_sin_event", "at": "enter", "key": "kpier", "keys": ["kpier", "kcafe", "khotel"], "sign": 0, "fr": "sin", "k": "e"}, {"id": "frm_bkk", "vid": "fr_bkk_meet", "at": "after", "key": "kpier", "sign": 0, "fr": "bkk", "k": "m"}, {"id": "a", "vid": "nbo_ev_a_dropped", "at": "after", "key": "immig", "sign": 1}, {"id": "b", "vid": "nbo_ev_b_leak", "at": "enter", "key": "bag", "sign": 1}, {"id": "c", "vid": "nbo_ev_c_phone", "at": "enter", "key": "qcheckin", "sign": 1}, {"id": "d", "vid": "nbo_ev_d_lulu", "at": "after", "key": "duty", "sign": 1}, {"id": "e", "vid": "nbo_ev_e_gate", "at": "enter", "key": "gate", "sign": 1}, {"id": "f", "vid": "nbo_ev_f_captain", "at": "after", "key": "qplane", "sign": 1}, {"id": "g", "vid": "doh_ev_g_card", "at": "vid", "key": "doh_metro", "sign": 1}, {"id": "f1", "vid": "nbo_ev_f1_ribbon", "at": "enter", "key": "qplane", "sign": 0}, {"id": "f2", "vid": "doh_ev_f2_customs", "at": "after", "key": "dbag", "sign": 0, "need": "nbo_sec2"}, {"id": "h", "vid": "doh_ev_h_prayer", "at": "enter", "key": "calley", "sign": 1}, {"id": "j", "vid": "doh_ev_j_ask", "at": "enter", "key": "ccorn", "sign": 1}, {"id": "k", "vid": "doh_ev_k_ribbon", "at": "enter", "key": "dgate", "sign": 0, "need": "doh_bag2"}, {"id": "i", "vid": "doh_ev_i_board", "at": "enter", "key": "dgate", "sign": 1}, {"id": "mr_nyc_1", "vid": "nyc_ev_merchant", "at": "enter", "key": "nycafe", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_nyc_2", "vid": "nyc_ev_merchant", "at": "enter", "key": "nyshop", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_bkk_1", "vid": "bkk_ev_merchant", "at": "enter", "key": "kpier", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_bkk_2", "vid": "bkk_ev_merchant", "at": "enter", "key": "kcafe", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_rom_1", "vid": "rom_ev_merchant", "at": "enter", "key": "mcafe", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_rom_2", "vid": "rom_ev_merchant", "at": "enter", "key": "mshop", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_lon_1", "vid": "lon_ev_merchant", "at": "enter", "key": "ucafe", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_lon_2", "vid": "lon_ev_merchant", "at": "enter", "key": "ushop", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_ath_1", "vid": "ath_ev_merchant", "at": "enter", "key": "acafe", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_ath_2", "vid": "ath_ev_merchant", "at": "enter", "key": "ashop", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_zur_1", "vid": "zur_ev_merchant", "at": "enter", "key": "zcafe", "p": 0.3, "city": "zur", "advice": ""}, {"id": "mr_zur_2", "vid": "zur_ev_merchant", "at": "enter", "key": "zshop", "p": 0.3, "city": "zur", "advice": ""}, {"id": "sh1", "vid": "nbo_ev_shop1", "at": "after", "key": "market", "sign": 0}, {"id": "sh2", "vid": "rvn_ev_shop2", "at": "after", "key": "rvil", "sign": 0}];
 var EVC={sameN:2};   /* 未決定: 同じ型の場面が何回つづいたら「飽き」とみなすか(仮に2) */
 var EVQ=(location.search.match(/[?&]ev=(\w+)/)||[])[1]||(window.__CHK?'off':'');
+var EVM=(location.search.match(/[?&]mr=([01])/)||[])[1]||'';   /* 商人(タスク124): 1=必ず出す／0=出さない／なし=確率 */
 function evS(){var e=save.ev;if(!e||typeof e!=='object')e=save.ev={};if(!e.fired||typeof e.fired!=='object')e.fired={};if(typeof e.streak!=='number')e.streak=0;if(typeof e.last!=='string')e.last='';return e}
 function evFx(k){try{Snd.fx('ding')}catch(e){}}
 function evNote(S){
- if(!S||!S.d||S.d.win||TRIP.restToday())return;var e=evS(),k=S.d.kind||'std';
+ if(!S||!S.d||S.d.win||S.d.mr||TRIP.restToday())return;var e=evS(),k=S.d.kind||'std';
  if(k==='ev'||k==='short'){e.streak=0;e.last=k}
  else if(k===e.last)e.streak++;else{e.last=k;e.streak=1}
  storeSave()}
@@ -4012,6 +4488,12 @@ function evGate(at,key,cont){
   if(x.fr&&!(window.FR&&FR.ok(x,e.fired)))continue;
   if(x.need&&!(save.seen[x.need]>0))continue;
   if(x.sign&&!evBored())continue;
+  if(x.p!=null){   /* 商人(タスク124)だけ確率の別枠。置き場ごとに1回だけ抽選して記録。都市ごとに会うのは最大1回。?mr=1 で必ず／?mr=0 で出さない。飽きたサイン(streak/last)には触らない */
+   if(EVM==='0'||e.fired['mr_'+x.city])continue;
+   e.fired[x.id]=1;if(!(EVM==='1'||Math.random()<x.p)){storeSave();continue}
+   e.fired['mr_'+x.city]=1;storeSave();
+   var pm=PBY[key]||(G.scene&&G.scene.pl)||PBY[Object.keys(PBY)[0]];
+   G.evCont=cont;startVid(pm,x.vid,'ev');return true}
   e.fired[x.id]=1;e.streak=0;e.last='ev';storeSave();
   var pl=PBY[key]||(G.scene&&G.scene.pl)||PBY[Object.keys(PBY)[0]];
   G.evCont=cont;startVid(pl,x.vid,'ev');return true}
@@ -4099,11 +4581,13 @@ function dreamGiveUp(){   /* 夢は止めない: 2回言えなければ、その
 var DREAMED=0;   /* 部屋(nbo_room)で夢を見たあとの夜は、もう一度見ない(1回の眠りに夢は1回) */
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}
- var ws=dreamWords();if(!ws.length){done();return}
+ var seal=(typeof DREC!=='undefined'&&DREC.sealOn())?DREC.sealTake():null;   /* タスク116: 宣言の声が端末に残っていれば、最初の夢で賢者が「声を預かる」(1回だけ。説明はしない) */
+ var ws=dreamWords();if(!ws.length&&!seal){done();return}
  if(fromRoom)DREAMED=1;
- var lines=[];ws.forEach(function(r){var b=dreamLine(r);lines.push({n:b[0],jp:b[1],dw:r[0]});lines.push({y:b[2],jp:b[3]})});
+ var lines=seal?seal.slice():[];ws.forEach(function(r){var b=dreamLine(r);lines.push({n:b[0],jp:b[1],dw:r[0]});lines.push({y:b[2],jp:b[3]})});
  DLG.dream_1={who:'達人賢者',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:lines,
   words:ws.map(function(r){return [r[0],r[1],r[2]]}),ev:1,auto:1,kind:'ev',dream:1};
+ if(seal){DLG.dream_1.intro=DREC.SEALINTRO;DLG.dream_1.idelay=3400}
  var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
  G.evCont=function(){try{done()}finally{if(G.view==='scene'&&G.scene&&G.scene.vid==='dream_1')showMap()}};
  startVid(pl,'dream_1','ev')}
@@ -4196,6 +4680,18 @@ function payFg(art){   /* art=1: 本格背景の場面(085-F)。art の座標系
   var px_=190,py=YB-16+dy;
   R('#f4f1e8',px_,py+13,26,3);R('#d6862a',px_+2,py+2,22,11);R('#fff6d8',px_+2,py+2,22,3);R('#fff6d8',px_+2,py+8,22,2);R('#8a4a1a',px_+7,py+6,2,2);R('#8a4a1a',px_+15,py+11,2,1);
   c.globalAlpha=1}}
+
+/* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
+   台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
+function slowLine(n){var S=G.scene,T=S&&S.turns&&S.turns[G.ti];return (T&&T.slow&&T.slow[n-1])||''}
+function shopRescue(){
+ var S=G.scene,T=S&&S.turns&&S.turns[G.ti];
+ if(!S||!S.d||!S.d.shop||OUT.lvis!==0||!T||!T.slow||!T.slow[2])return false;
+ G.phase='help';G.tries=0;noteWeak(T);G.sid++;clearTimers();stopSay();
+ Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.disabled=true});
+ var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}
+ later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
+ return true}
 /* ===== 英会話カフェの5分自由会話(タスク073) =====
    台本パート(5往復)が終わったあと、先生が英語で自由会話に誘う。承諾すると5分、先生と声で話す。
    ・入るのは場面データに freetalk=1 がある場面(nbo_eikaiwa1)だけ。音声認識のないブラウザと「こえをださないモード」(PREF.silent)では誘わない。
@@ -4493,8 +4989,14 @@ function startPA(from){
 function startWin(key){
  var i=WSTEP.indexOf(key);if(i<0)return;close();
  if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
- save.win={step:i,m:{},cont:5,pick:'star'};storeSave();winRun()}
+ save.win={step:i,m:{},cont:5,pick:'star',dk:1};storeSave();winRun()}   /* dk:1 = 選んだ段へ直接(デスクの1枚は飛ばす) */
+/* タスク130: 世界一周デスクの1枚から窓口の最初の段まで、本番と同じ順に通す(▶ Next のあと win_memo/win_decl…へ続く) */
+function startDesk(){
+ if(typeof winDesk!=='function')return;close();
+ if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
+ save.win={step:0,m:{},cont:5,pick:'star'};storeSave();winRun()}
 function openPlace(pl){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk);G.at=pl.id;showMap();enterPlace(pl.id)}
+var SLOTS4=['m','d','e','n'];
 function vids(p){var a=[],add=function(v){if(v&&a.indexOf(v)<0&&DLG[v])a.push(v)};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(m){add(m[1])});return a}
 function sbtn(t,fn,on){var b=el('button',on?'on':'',t);b.type='button';b.addEventListener('click',fn);return b}
 function build(){
@@ -4507,6 +5009,13 @@ function build(){
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
  r1.appendChild(sbtn('oneworld',function(){save.ticket='ow';storeSave();build()},save.ticket==='ow'));
  pan.appendChild(r1);
+ /* 時間帯(タスク117): 場所×時間帯・台詞の出し分けを、いつでも確かめられるように選ぶ。自動=いまの現地時刻(場所に物語の時刻があればそれ)。選んだ時間帯は専用の記録だけに置く */
+ if(typeof TOD!=='undefined'){
+  pan.appendChild(el('h3','','時間帯(場所×時間帯・台詞の出し分け)'));
+  var rt=el('div','row'),cur=TOD.forced();
+  rt.appendChild(sbtn('自動',function(){TOD.set(null);build()},!cur));
+  [['m','朝 5-10時'],['d','昼 11-16時'],['e','夕 17-20時'],['n','夜 21-4時']].forEach(function(q){rt.appendChild(sbtn(q[1],function(){TOD.set(q[0]);build()},cur===q[0]))});
+  pan.appendChild(rt);pan.appendChild(el('p','','いまの時間帯: '+TOD.now()+'(現地 '+TOD.hour()+'時'+(cur?'・選択中':'・自動')+')。背景は 朝・昼=昼版 / 夕・夜=夜版。'))}
  pan.appendChild(el('h3','','ページ'));
  var r2=el('div','row'),a=el('a','b',OTHER_LABEL+'へ(点検モードのまま)');a.href=OTHER_HREF;r2.appendChild(a);
  var a2=el('a','b','通常モードで開く');a2.href=location.pathname;r2.appendChild(a2);
@@ -4519,6 +5028,8 @@ function build(){
    var row=el('div','row');row.appendChild(el('div','pn',(p.name||p.id)+'  ['+p.id+']'));
    var vs=vids(p);
    vs.forEach(function(v){row.appendChild(sbtn(v,function(){start(p,v,p.hub?'hub':null)}))});
+   if(p.tbl&&p.hub){var hv=[];Object.keys(p.tbl).forEach(function(k){SLOTS4.forEach(function(sl){var v=p.tbl[k][sl];if(v&&hv.indexOf(v)<0&&!DLG[v])hv.push(v)})});
+    hv.forEach(function(v){row.appendChild(sbtn(v,function(){close();var mk=modeOf(p.id);if(mk&&MODE!==mk)setMode(mk);G.at=p.id;showMap();enterPlace(p.id);runStory(v)}))})}   /* ハブの時間帯の行き先(DLG にない聞くだけの場面)を直接開く */
    if(!vs.length||p.listen||p.rest)row.appendChild(sbtn('開く',function(){openPlace(p)}));
    pan.appendChild(row)})});
  var evs=[];(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(DLG[s.vid]&&evs.indexOf(s.vid)<0)evs.push(s.vid)});
@@ -4530,6 +5041,7 @@ function build(){
   pr.appendChild(sbtn('機内食の場面だけ',function(){startPA('meal')}));
   pan.appendChild(pr);pan.appendChild(el('p','','通し: CA場面 → マイク → 機内食で自分の声。声は専用の置き場だけ。終わると地図へ戻る。'))}
  if(typeof WSTEP!=='undefined'&&MODES.sage){pan.appendChild(el('h3','','窓口の流れ(選んだ段から先へ進む)'));var rw=el('div','row');
+  rw.appendChild(sbtn('win_desk',startDesk));   /* 130: 世界一周デスク(賢者のあと・窓口の会話の前) */
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
@@ -4573,12 +5085,16 @@ var ART={
     ふたりは右の端から歩いて入り、ルル x=1060・キング x=1180(足もと y=884)で止まる(dir:-1)。スーツケースは左どなり。相手は左の広い舗道(ベンチの手前)。
     strips=別素材(背景には舟もきらめきも描いていない): ダウ舟(その場で2コマ揺れる。船体は手すり y=516 より上の水面)・水面のきらめき(4コマ)。
     実画が表示される間は、コード描画(BGS.ccorn)の舟・波は出ない(実画が読めないときだけ、そちらに落ちる) */
- dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:9,slide:1},fx:'',
+ dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:9,slide:1},fx:'',npcS:{c_boat:'n131-doh-dhow-captain',c_student:'n131-doh-student-book'},npcP:{c_student:{x:579,by:740,sit:1}},
   strips:[{img:'doha-corniche-sparkle-strip.png',x:0,y:372,n:4,fw:1536,fh:192,step:.5},{img:'doha-corniche-dhow-strip.png',x:700,y:258,n:2,fw:512,fh:256,step:.8}]},
  /* 賢者の広間(タスク040): 人なしの背景をフルブリード。賢者は壇上の中央(大人の高さ136px)、ルル(左)とキング(右)は絨毯の上に後ろ姿で寄って立つ(広い場面の大きさ)。
     globe=背景の球の位置(球の外わく 312..473×356..517)に、球だけ8コマ(96px。2倍=192px)を重ね、period秒で1回転。人は足と影を固定し、上半身だけ小さく揺れる(タスク037) */
  sage:{bg:'sage-hall-bg-clean.png',mode:'wide',hall:{sage:{n:'hall-sage',x:768,by:684},lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905},
-  globe:{img:'sage-hall-globe-strip.png',x:296,y:340,n:8,fw:96,z:2,period:1.8}}},
+  globe:{img:'sage-hall-globe-strip.png',x:296,y:340,n:8,fw:96,z:2,period:1.8},
+  crystal:{x:532,by:604}}},   /* タスク116: 回る地球儀のそばの水晶(コードで描く仮の絵。台座の上。声が返るあいだ強く光る) */
+ /* 世界一周デスク(タスク130): HIS 世界一周旅行デスクがモデルの人なしの背景(ticket-place-v1.png 1536×960)。賢者のあと・窓口の会話の前の1枚(win_desk)だけ。
+    ふたりは賢者の広間と同じ後ろ姿でカウンターの手前の床に立つ(ルルが左・キングが右)。窓口の本体の絵(ticket)とは別 */
+ deskrtw:{bg:'ticket-place-v1.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905}}},
  /* チケット売り場=旅行代理店の一室(タスク041): 人なし・航路なしの背景をフルブリード(028)。係員はカウンターの向こうの中央に大人の大きさ(室内の基準273px)で、カウンターの高さで切って下は隠す。
     ルル(左)とキング(右)は絨毯の上に後ろ姿で寄って立つ(室内の基準の大きさ。素材のまま)。中心の間隔136px・体の横幅は131＋136pxで、すき間は約3px。
     route=壁の地図に航路を引く場面(窓口の「線を引く」会話 bg:'rtmap')だけの設定。bgFix=アニメが描けなかったときの静止画(089: 旧ルートの絵は実際のルートと食い違うので、航路なしの絵に落とす)。
@@ -4692,6 +5208,14 @@ var ART={
  npoolq:{bg:'nairobi-pool-v2.png',mode:'wide',
   strips:[{img:'nairobi-pool-sparkle-strip-v2.png',x:56,y:484,n:4,fw:1148,fh:206,step:.9},{img:'nairobi-pool-lights-strip.png',x:0,y:0,n:4,fw:1536,fh:960,step:1.6,sync:'beat'}],
   hall:{lulu:{n:'tk-lulu-back',x:712,by:886,rx:60,bx:46},king:{n:'tk-king-back',x:838,by:890,rx:64}}},
+ /* 昼のプール(タスク117): 静かなプール nbo_pool1 の朝・昼版。背景は PM 素材 nairobi-pool-day-v1.png(1536×960・人なし。夜版 nairobi-pool-v2.png と同じ構図)。夜版の照明ストリップ(窓・電飾の明滅)は夜の絵なので昼は使わず、水面のきらめきだけ重ねる。ふたりの足もとは npoolq と同じ。
+    夕・夜は npoolq(夜版)。artIdFor が TOD.isDay()(朝・昼)で npoolD / npoolq を選ぶ。 */
+ npoolD:{bg:'nairobi-pool-day-v1.png',mode:'wide',
+  strips:[{img:'nairobi-pool-sparkle-strip-v2.png',x:56,y:484,n:4,fw:1148,fh:206,step:.9}],
+  hall:{lulu:{n:'tk-lulu-back',x:712,by:886,rx:60,bx:46},king:{n:'tk-king-back',x:838,by:890,rx:64}}},
+ /* 閉まっているバー(タスク117): nbo_bar_q(朝・昼)。背景は nbar と同じ(nairobi-balcony-bar-v1.png)。照明の明滅(夜の明かり)・カーテンの動き・バーテンダーは外す(「アレ、いない？」)。ルル・キングは nbar と同じ位置・大きさ。 */
+ nbarQ:{bg:'nairobi-balcony-bar-v1.png',mode:'wide',
+  hall:{lulu:{n:'tk-lulu-back',x:712,by:908,w:129,h:200},king:{n:'tk-king-back',x:838,by:912,w:148,h:248}}},
  /* バルコニーバル(タスク077・077b確定): 場面 nbo_bar1。背景 nairobi-balcony-bar-v1.png(1536×960・人なし・文字なし)。動くものは背景に描き込まず別ストリップ:
     lights=フェストゥーン・ペンダントの明かりの明滅+窓と星の瞬き(全画面 4コマ・fw1536 fh960・(0,0))／curtain=バーの右の赤いカーテンの揺れ(4コマ・96×490・(1120,88)。背景側には棒だけ)。
     ルル・キングは室内基準の大きさ指定の後ろ姿(ルル129×200・キング148×248。075 の nroom と同じ「素材を拡大して置く」見え方。影なし=同梱プレビューと同じ画素。足もと ルル y=908・キング y=912)。
@@ -4772,6 +5296,12 @@ ART.nsafari={bg:'nairobi-safari-v1.png',mode:'wide',dep:{shF:1,lulu:{n:'hall-lul
  fx:[FAUNA('giraffe',1090,660,178,.6,3,1060),FAUNA('ostrich',590,690,129,1.3,3),FAUNA('zebra',380,700,233,.9,3),FAUNA('gazelle',830,730,149,1.1,3),FAUNA('rhino',1250,730,237,.45,2),FAUNA('lion',250,760,237,.5,2)]}};
 ART.nmarket={bg:'nairobi-market-v1.png',mode:'wide',dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:716,by:884},king:{n:'hall-king-back',x:800,by:884},
  npcS:{market_vendor:{n:'t-maasai-front',x:900,by:596,sw:79}},
+ fx:[{k:'strip',img:'nairobi-market-cloths-strip.png',x:704,y:326,fw:112,fh:168,n:2,every:1.4}]}};
+/* 店番イベント1回目(タスク120): ナイロビの雑貨屋。背景はマサイマーケットと同じ(nairobi-market-v1)。店主は同梱の専用絵(中央の屋台の中・足もと y=560)、客はふたりの右の床に立つ。
+   ふたり(ルル左・キング右)の位置と布の揺れは nmarket と同じ。ルルは最後までいる。 */
+ART.nzakka={bg:'nairobi-market-v1.png',mode:'wide',dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:716,by:884},king:{n:'hall-king-back',x:800,by:884},
+ npcS:{nbo_keeper:{n:'nbo-zakka-keeper',x:770,by:560,sw:80},nbo_c1:{n:'t-man-dashiki-front',x:1010,by:850,sw:79},nbo_c2:{n:'t-woman-hijab-front',x:1010,by:850,sw:79},
+  nbo_c3:{n:'t-backpacker-front',x:1010,by:850,sw:79},nbo_c4:{n:'t-safari-front',x:1010,by:850,sw:79}},
  fx:[{k:'strip',img:'nairobi-market-cloths-strip.png',x:704,y:326,fw:112,fh:168,n:2,every:1.4}]}};
 /* アテネ(タスク090 到着 / タスク091 街・出発): 人なしの背景(1536×960)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。ロヴァニエミと同じ大きさ)。
    相手の人物は既存の素材の流用(アテネ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGA(コード描画)にもどる。
@@ -4854,12 +5384,18 @@ ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */
 ART.rvnlobby={bg:'rovaniemi-arrivals-v1.png',mode:'wide',strips:[{img:'rovaniemi-aurora-strip.png',x:80,y:128,n:4,fw:1376,fh:172,step:1.2}],
  dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},
-  npcS:{r_greeter:{n:'t-backpacker-front',x:1010,by:890,sw:79},r_local:{n:'w-front-man-suit-1',x:1010,by:890,sw:70}}}};
+  npcS:{r_greeter:{n:'t-backpacker-front',x:1010,by:890,sw:79},r_local:{n:'n131-rvn-staff',x:1010,by:890,sw:70}}}};
 /* ロヴァニエミの村の広場・郵便局の実画(タスク072): 人なしの背景(1536×960)。ふたりは後ろ姿で足もと y=884(配置の正本は同梱プレビュー rovaniemi-village-preview.png / rovaniemi-postoffice-preview.png)。
    広場: オーロラ(80,16)・煙(328,136)・雪のきらめき(168,660)。郵便局: 暖炉の炎(132,524)。strip は汎用の仕組み(065 の rvnlobby と同じ)。話し相手は、ふたりの右の床に立つ。画像が読めないときは build.py の BGS.rvil / rpost(コード描画)にもどる。 */
 ART.rvillage={bg:'rovaniemi-village-square-v1.png',mode:'wide',strips:[{img:'rovaniemi-aurora-strip.png',x:80,y:16,n:4,fw:1376,fh:172,step:1.2},{img:'rovaniemi-village-smoke-strip.png',x:328,y:136,n:4,fw:160,fh:120,step:.8},{img:'rovaniemi-village-sparkle-strip.png',x:168,y:660,n:4,fw:1200,fh:240,step:.6}],
  dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},
   npcS:{r_vguide:{n:'o-front-woman-blonde-suit',x:1010,by:890,sw:70},r_vwoman:{n:'t-backpacker-front',x:1010,by:890,sw:79}}}};
+/* 店番イベント2回目(タスク120): ロヴァニエミのお土産屋(村の広場の小さな丸太小屋の前)。背景・オーロラ・煙・きらめきは rvillage と同じ。
+   店主は同梱の専用絵(小屋の入口の前・足もと y=600)。客はふたりの右の床。ルルは途中でいなくなる(OUT.lvis=0)ので、キングだけが残る。 */
+ART.rsouv={bg:'rovaniemi-village-square-v1.png',mode:'wide',strips:ART.rvillage.strips,
+ dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},
+  npcS:{rvn_keeper:{n:'rvn-souvenir-keeper',x:725,by:604,sw:76},rvn_c1:{n:'t-woman-hijab-front',x:1010,by:890,sw:79},rvn_c2:{n:'t-backpacker-front',x:1010,by:890,sw:79},
+   rvn_c3:{n:'o-front-woman-blonde-suit',x:1010,by:890,sw:70},rvn_c4:{n:'rvn-family-x2',x:1010,by:890,sw:130}}}};
 ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rovaniemi-postoffice-flames-strip.png',x:132,y:524,n:4,fw:120,fh:148,step:.35}],
  dep:{shF:'rgba(20,8,2,.35)',lulu:{n:'hall-lulu-back',x:660,by:884},king:{n:'hall-king-back',x:800,by:884},
   npcS:{r_postclerk:{n:'o-front-woman-blonde-suit',x:980,by:890,sw:70},r_poststand:{n:'w-front-man-suit-1',x:980,by:890,sw:70}}}};
@@ -4867,9 +5403,9 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
    dsouq=スークの広場(昼): doh_city_s1/s2/s3 は店の会話だが「店先の広場」として広場の絵で統一(PM判断)。屋台の日よけ布(0.8秒・(0,452)・1536×176)と空の小鳥(0.4秒・(0,36)・1536×120。その場の羽ばたきだけ)。ルル x=660・キング x=770・足もと y=836 */
-ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:9},fx:'',
+ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:9},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth'},npcP:{c_man:{sit:1},c_cloth:{x:1010}},
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
-ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',
+ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',npcS:{c_spice:'n131-doh-spice'},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
 /* フランクフルト(タスク097): 背景は PM 制作の v1(実写真を下絵に描き直した版。1536×960・人なし・2px粒)。ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836。アテネと同じ)。相手は、ふたりの近くの床に立つ。
    到着=frankfurt-arrival-v1(Hbf大ホール。大発車標 x96〜1442・y224〜410、案内板 y436〜480、ベーカリー x352〜714・y600〜720、KIOSK x840〜1042、床 y≥720)。
@@ -4916,10 +5452,10 @@ ART.hongate={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
 /* シドニー(タスク102): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=sydney-arrival-v1(左=SmartGateのキオスク x140〜890・y250〜600、中央に青い列の仕切り、右=Assistance Desk x950〜1180・BIOSECURITY の机と申告箱 x1130〜1400・y640〜860。床 y≥600)。
    街=sydney-street-v1(左の遊歩道だけが地面。右は海なので、ふたりは x520/656 に寄せる。カフェ=左下の赤白の日よけ x20〜260)・sydney-hotel-v1(窓・テーブル・右の木の壁。床の足もとは y925)。出発=sydney-departure-v1(左=出発案内板 x192〜528・y336〜516、右=チェックインの列 x620〜1500・y520〜640。床 y≥650)。
    syddgate=出発案内板の行の中身は背景に描いていないので、別素材 sydney-board-sin-strip.png(2コマ・620×114・(206,396)・1秒ごと。メルボルン/シンガポール/オークランド/ロサンゼルスの4行。シンガポール行きの行が2コマ目で光る。時刻と搭乗口は「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_sydney102.py)を重ねる。
-   探知犬(別素材。まだ無い): 検疫の場面 sydquar は係員との会話だけで成り立つ。犬の絵が届いたら、sydquar の strips に1行足すだけ(例: {img:'sydney-dog-strip.png',x:..,y:..,n:..,fw:..,fh:..,step:..})。strips は絵が読めなくても場面を落とさない(ARTFAIL にならない)。台詞は犬の絵に頼らない。 */
+   探知犬(別素材・タスク129で組み込み済み): 検疫の場面 sydquar の strips に sydney-dog-strip.png(8コマ・1コマ178×140・背の高さ84px=中サイズで確定、変更しない。嗅ぐ×6→座る合図×2・step 0.6秒のループ)を (862,758) に置く。足裏オフセット132px=影の下端が係員の足もと y=890。strips は絵が読めなくても場面を落とさない(ARTFAIL にならない)。台詞は犬の絵に頼らない。 */
 ART.sydimm1={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_smart:{n:'o-front-officer-green-1',x:1100,by:890,sw:70}}}};
 ART.sydimm2={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_abf:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
-ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
+ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',strips:[{img:'sydney-dog-strip.png',x:862,y:758,n:8,fw:178,fh:140,step:0.6}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
 ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'t-man-dashiki-front',x:1100,by:890,sw:79}}}};
 ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'t-backpacker-front',x:230,by:790,sw:79}}}};
 ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'t-woman-hijab-front',x:380,by:790,sw:79}}}};
@@ -4940,6 +5476,7 @@ ART.sinmrt={bg:'singapore-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-ba
 ART.sinhawk={bg:'singapore-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{sg_hawk:{n:'t-woman-hijab-front',x:900,by:890,sw:79}}}};
 ART.sinstreet={bg:'singapore-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{sg_pass:{n:'t-backpacker-front',x:900,by:890,sw:79}}}};
 ART.sinhotel={bg:'singapore-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:900,by:925},king:{n:'hall-king-back',x:1036,by:925},npcS:{sg_front:{n:'o-front-woman-blonde-suit',x:1260,by:925,sw:70}}}};
+ART.sinktv={bg:'singapore-ktv-v1.png',mode:'wide',strips:[{img:'singapore-ktv-lights-strip.png',x:0,y:0,n:4,fw:1536,fh:560,step:.5}],dep:{lulu:{n:'hall-lulu-back',x:560,by:925},king:{n:'hall-king-back',x:696,by:925},npcS:{sg_ktv:{n:'o-front-officer-blue',x:1250,by:925,sw:70}}}};
 ART.sincheck={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
 ART.sinboard={bg:'singapore-departure-v1.png',mode:'wide',strips:[{img:'singapore-board-bkk-strip.png',x:56,y:540,n:2,fw:372,fh:128,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_board:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
 ART.singate={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{sg_gate:{n:'o-front-officer-green-1',x:1000,by:890,sw:70}}}};
@@ -4957,7 +5494,13 @@ ART.nychotel={bg:'newyork-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 ART.nycboard={bg:'newyork-departure-v1.png',mode:'wide',strips:[{img:'newyork-board-hnl-strip.png',x:646,y:472,n:2,fw:246,fh:108,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_board:{n:'o2-front-officer-blue',x:1100,by:890,sw:70}}}};
 ART.nycticket={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_ticket:{n:'o-front-woman-blonde-suit',x:1300,by:800,sw:70}}}};
 ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_tsa:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+/* 商人(タスク124): 6都市の街の背景(各都市のカフェ・屋台と同じ背景と、ルル・キングの位置)に、商人(t-merchant-front)を足した場面。ルルが右寄り(x>900)なら商人は左、そうでなければ右 */
+var MRCH={nyc_ev_merchant:'nyccafe',bkk_ev_merchant:'bkkcafe',rom_ev_merchant:'romcafe',lon_ev_merchant:'loncafe',ath_ev_merchant:'athcafe',zur_ev_merchant:'zurcafe'};
+(function(){Object.keys(MRCH).forEach(function(v){var bn=MRCH[v],b=ART[bn];if(!b||!b.dep)return;var d=b.dep,o={},od={};for(var k in b)o[k]=b[k];for(var k2 in d)od[k2]=d[k2];
+ delete od.people;delete od.clerk;delete od.bubble;var lx=od.lulu?od.lulu.x:700,by=od.lulu?od.lulu.by:884;
+ od.npcS={merchant:{n:'t-merchant-front',x:lx>900?420:1120,by:by,sw:90}};o.dep=od;ART['mr_'+v]=o;MRCH[v]='mr_'+v})})();
 function artIdFor(S){var v=String(S&&S.vid||'');var m={syd_immig1:'sydimm1',syd_immig2:'sydimm2',syd_quarantine1:'sydquar',syd_train1:'sydtrain',syd_cafe1:'sydcafe',syd_shop1:'sydshop',syd_hotel1:'sydhotel',syd_dep_checkin1:'sydcheck',syd_dep_exit1:'sydexit',syd_dep_gate1:'syddgate'};return m[v]||null}
+if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
 function artShow(on){if(ARTSHOW===on)return;ARTSHOW=on;cv.hidden=!!on;cvA.hidden=!on}
 function artR(col,x,y,w,h){ca.fillStyle=col;ca.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
@@ -5033,8 +5576,9 @@ function ARTframe(S,A0,dt){
  if(spr&&cf.npc.clip){   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=cf.npc.top+(spSay&&Math.floor(t*6)%2?-3:0),cx3=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
   ca.drawImage(spr,0,0,cw,cf.npc.clip-cy,Math.round(cx3-cw/2),cy,cw,cf.npc.clip-cy);if(spSay)artBubble(cx3+Math.round(cw*.3),cf.npc.top-18)}
- else if(spr){var spw=spr.naturalWidth,spy=B+(Math.floor(t*1.6+.25)%2?-BOB/2:0)+(spSay&&Math.floor(t*6)%2?-3:0),spx=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
-  artShadow(spx,B,spw*.6);artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*.3),spy-spr.naturalHeight-18)}
+ else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(spSay&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
+  /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
+  if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6);artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*.3),spy-spr.naturalHeight-18)}
  else if(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]&&cf.npc){var nm=speaker.m[0][0],np=speaker.m[0][1],px=cf.npc.px,nw=nm[0].length*px,nh=nm.length*px;
   var sway=Math.round(Math.sin(t*1.3)*2),nx=cf.npc.x-nw/2+sway+(cf.npc.slide?spX*2:0);
   if(cf.npc.clip){var cyc=t%7.5,wr=cyc>4&&cyc<6,ny=cf.npc.top,hb=wr?10:0,bob=spSay&&Math.floor(t*6)%2?-3:0;
@@ -5176,7 +5720,18 @@ function artSwayZ(img,cx,by,d,dw,dh,clipY){var w=img.naturalWidth,h=img.naturalH
  if(!d)ca.drawImage(img,x,y,dw,dh);
  else{var sc=Math.round(h*.58),dc=Math.round(dh*sc/h);ca.drawImage(img,0,0,w,sc,x,y-d,dw,dc+d);ca.drawImage(img,0,sc,w,h-sc,x,y+dc,dw,dh-dc)}
  ca.restore()}
+/* 賢者の水晶(タスク116): ドット絵ふうに段で描く(グラデーションなし・赤と緑は使わない)。光の強さは DREC.glow()(声が返るあいだ強く、ふだんはほんのり) */
+function artCrystal(C){
+ var k=(typeof DREC!=='undefined'&&DREC.glow)?DREC.glow():.25,x=C.x,by=C.by,cy=by-104,h=36,i,dy,w,tw=Math.floor(Date.now()/380);
+ function dia(cx,cyy,hh,col,al){ca.globalAlpha=al;ca.fillStyle=col;for(var q=-hh;q<hh;q+=4){var ww=Math.max(4,hh-Math.abs(q+2));ca.fillRect(cx-ww,cyy+q,ww*2,4)}ca.globalAlpha=1}
+ ca.fillStyle='#4a3f66';ca.fillRect(x-26,by-8,52,8);ca.fillStyle='#6a5a3a';ca.fillRect(x-18,by-52,36,44);ca.fillStyle='#c9a03a';ca.fillRect(x-24,by-60,48,8);ca.fillStyle='#8a6e2a';ca.fillRect(x-24,by-54,48,2);
+ for(i=3;i>=1;i--)dia(x,cy,h+i*14,'#9fd8ff',Math.min(.5,k*.1*(4-i)));
+ dia(x,cy,h,'#2a6aa0',1);dia(x,cy,h-4,'#7fd0ff',1);dia(x-8,cy-6,h-18,'#bff0ff',.9);
+ ca.fillStyle='#ffffff';ca.globalAlpha=.55+.4*k;ca.fillRect(x-12,cy-14,4,12);ca.fillRect(x-8,cy-20,4,4);ca.globalAlpha=1;
+ if(k>.5){for(i=0;i<5;i++){var a=((tw+i*3)%12)/12*Math.PI*2,rr=h+22+((tw+i)%3)*8;ca.fillStyle='#e8f8ff';ca.globalAlpha=.8;ca.fillRect(Math.round(x+Math.cos(a)*rr)-2,Math.round(cy+Math.sin(a)*rr)-2,4,4);ca.globalAlpha=1}}
+}
 function artHall(H,exi){var g=H.globe,gi=g&&artImg(g.img);
+ if(H.crystal)artCrystal(H.crystal);
  if(g&&artOKimg(gi)){var f=Math.floor(t/(g.period/g.n))%g.n;ca.drawImage(gi,f*g.fw,0,g.fw,g.fw,g.x,g.y,g.fw*g.z,g.fw*g.z)}   /* 球だけ回す(NEAREST。ぼかさない) */
  var sg=H.sage&&exi[H.sage.n],lu=exi[H.lulu.n],kg=exi[H.king.n],sd=Math.floor(t*.8)%2?3:0,ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  if(sg){artShadow(H.sage.x,H.sage.by,sg.naturalWidth*.6,.45);artSway(sg,H.sage.x,H.sage.by,sd);

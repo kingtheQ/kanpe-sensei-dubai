@@ -23,7 +23,7 @@ function voiceConsent(){var c=vLoad().consent;if(!c)return null;if(c.az===true&&
 function voiceNeedConsent(){return voiceRelayOn()&&voiceConsent()===null}      /* 中継がなければ、送る先がないので聞かない */
 function voiceAzureOn(){return voiceRelayOn()&&voiceConsent()===true}
 function voiceSetConsent(b){var v=vLoad();v.consent={az:!!b,at:Date.now(),ver:CONSENT_VER};vSave(v)}
-function voiceClear(){var v=vLoad();v.trips=[];v.next=null;vSave(v)}              /* 同意の選びは残す(切り替えは別) */
+function voiceClear(){var v=vLoad();v.trips=[];v.next=null;vSave(v);if(typeof DREC!=='undefined')DREC.clearAll()}   /* タスク116: 端末に残した宣言の声も消える */              /* 同意の選びは残す(切り替えは別) */
 function voiceSetNext(o){var v=vLoad();v.next=o;vSave(v)}
 function voiceTripCur(){var v=vLoad();return v.trips.length?v.trips[v.trips.length-1]:null}
 /* kind: 'decl'=旅の始め / 'decl_end'=旅の終わり。2周目の始めは、前の旅に終わりがあれば新しい旅として測り直す */
@@ -210,6 +210,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
   function go(){
    Snd.duck(0);
    var txt=segTxt().trim(),res=analyze(tg,txt),M=voiceBuildM(tg,segs,txt,res);
+   if(typeof DREC!=='undefined')DREC.declEnd(T,txt);   /* タスク116: この文の声を端末の中だけに残す(Azure には従来どおり別に送る。ここで録った声は送らない) */
    plogAdd({ts:M.ts,v:G.scene?G.scene.vid:'',tg:tg.join(' '),hd:txt.slice(0,600),cf:0,ok:res.okN,n:res.n,
     miss:res.words.filter(function(w){return !w.ok}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
     diag:T.diag,why:why,seg:segs.length,bits:M.bits,alts:[],src:M.src,az:M.src==='az'?[M.tot,M.acc,M.flu,M.cmp]:undefined});   /* src: 'az'=Azure／'sr'=ブラウザの音声認識。az=[総合,正確さ,流れ,言い切り度](Azure の値) */
@@ -218,7 +219,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    later(Math.min(6500,2600+txt.length*16),diagDone)}
   if(h0)h0.stop(go);else go()}
  function start(){
-  if(fin||listening||starting)return;stopSay();starting=true;heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';
+  if(fin||listening||starting)return;stopSay();starting=true;if(typeof DREC!=='undefined')DREC.declBegin(T);heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';
   Snd.duck(1);lastAt=Date.now();
   H=voiceAzStart(ref,{
    started:function(){starting=false;if(!alive())return;listening=true;lastAt=Date.now();act.classList.add('down');act.textContent='きいてます…'},
@@ -232,7 +233,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    if(now-t0>110000||(segs.length&&now-lastAt>9000)){finish(segs.length?'silence':'none');return}
    if(!segs.length&&now-lastAt>15000){silent++;kill();setIdle();starting=false;if(silent>=2){finish('none');return}later(300,function(){if(alive())start()})}},500)}
  G.kick=function(){if(G.phase==='cue'&&alive()&&!listening&&!starting&&act.isConnected)start()};
- G.mute=function(){kill();listening=false;starting=false;segs=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
+ G.mute=function(){if(typeof DREC!=='undefined')DREC.mute();kill();listening=false;starting=false;segs=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
  act.addEventListener('click',function(){
   if(fin)return;
   if(listening||starting){

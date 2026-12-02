@@ -203,6 +203,18 @@
 - 台詞に金額・率・運賃・タクシー代・手数料・SIMの値段・時刻・便名・航空会社名を出していない(情報源ごとに金額や条件が食い違うため)。
 - 未確認: 実機(マイク・音・見え方)。Rabbitカードの件は二次情報。BKK→羽田の航空会社・便名は未確定なので台詞に出さない。
 
+## タスク124(旅の安全・断る練習。一次情報)
+
+- NYC: https://www.ny.us.emb-japan.go.jp/jp/ParkAve299/Vol.25.html
+- バンコク: https://www.th.emb-japan.go.jp/itpr_ja/news_20260122.html ・ https://www.th.emb-japan.go.jp/files/000207735.pdf ・ http://www.anzen.mofa.go.jp/m/mbcrimesituation_007.html
+- ローマ: http://www.anzen.mofa.go.jp/m/mbcrimesituation_153.html
+- ロンドン: https://www.met.police.uk/police-forces/metropolitan-police/areas/campaigns/2022/staying-safe-in-london ・ https://www.uk.emb-japan.go.jp/itpr_ja/anzentaisaku_2026_04_06.html
+- アテネ: https://www.anzen.mofa.go.jp/info/pcsafetymeasure_158.html
+- チューリッヒ: https://www.anzen.mofa.go.jp/info/pcsafetymeasure_159.html
+## タスク132（シンガポール・カラオケ、2026-12-02確認）
+- 室内の下絵(写真): https://mothership.sg/2018/10/kstar-singapore-ktv-themed-rooms (写真 https://static.mothership.sg/1/2018/10/pano-1.jpg 。配置と空気感のみ参考。店名・ロゴは描かない)
+- 曲: Travel Together(作詞・作曲 大川順)。同梱の伴奏と歌詞を使用。
+
 ## タスク123（世界の友達とスマホチャット、2026-12-02確認）
 友達の「さりげない忠告」は、次の定番の注意だけ（台詞に金額・時刻・店名・個人名は入れていない）。
 - シンガポールMRT 飲食禁止（水も。罰金は最大500ドル級）: https://thesmartlocal.com/read/singapore-mrt-rules/ ・ https://www.explore.com/1704342/unexpected-eat-drink-ban-rule-travelers-visiting-asia-singapore-train-public/ （二次情報・確認レベルC。LTA公式ページ本体は未確認）

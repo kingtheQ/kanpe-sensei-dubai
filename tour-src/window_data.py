@@ -64,6 +64,22 @@ def route_facts():
     assert RULE['days_min'] <= RULE['trip_days'] <= RULE['days_max']
     return f
 
+# ---- 世界一周デスク(タスク130)の決まりカード ----
+# 数字はタスク088で確定したものだけ(RULE と、win_rules の台詞にある「24時間」)。新しい数字は作らない。
+# 台詞(win_rules)と同じ5つの決まりを、短い英文で並べる。画面は英語だけ(日本語は足さない)。
+STOP_HOURS = 24   # 088 win_rules の台詞「A stop is a stay of twenty-four hours or more.」
+def desk_rows():
+    R = RULE
+    assert R['days_max'] == 365   # 「one year」= 365日(088の5つ目の決まり)
+    return [
+        'Go one way. Come home to the country where you started.',
+        'Stop in %d places at most. A stop is a stay of %d hours or more.' % (R['stops'], STOP_HOURS),
+        'Make %d moves at most. A flight is one move. A train ride is one move too.' % R['moves'],
+        'Visit the same country %d times at most.' % R['same_country'],
+        'The trip is %d days at least, and one year at most.' % R['days_min'],
+    ]
+DESK_ETICKET = 'Your ticket is an e-ticket. There is no paper ticket to pick up.'   # 実態(指示書130): 世界一周航空券は eチケット
+
 # ---- 宣言文（011 の本文。70語・9文。まとまった1つの文として言う） ----
 DECL = ("This is my promise, Lulu. We will travel around the world together, and have fun every day. "
         "My body is healthy, my mind is calm. I eat good food, sleep well, and never push too hard. "
@@ -107,7 +123,7 @@ def add(D):
     decl = [T("This is a promise for your trip.", "これは、あなたの旅の約束です。",
               "Okay. I'm ready.", "はい。いいですよ。")]
     for i, (en, jp) in enumerate(zip(DECL_SENT, DECL_SENT_JP)):
-        kw = dict(diag='decl', dp=1, cx=LULU)
+        kw = dict(diag='decl', dp=1, di=i, cx=LULU)   # di=何文目か(タスク116: 声を文ごとに端末だけへ残す)
         if i == 0: kw['df'] = 1
         if i == len(DECL_SENT) - 1:
             kw['dl'] = 1

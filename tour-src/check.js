@@ -32,8 +32,14 @@ function startPA(from){
 function startWin(key){
  var i=WSTEP.indexOf(key);if(i<0)return;close();
  if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
- save.win={step:i,m:{},cont:5,pick:'star'};storeSave();winRun()}
+ save.win={step:i,m:{},cont:5,pick:'star',dk:1};storeSave();winRun()}   /* dk:1 = 選んだ段へ直接(デスクの1枚は飛ばす) */
+/* タスク130: 世界一周デスクの1枚から窓口の最初の段まで、本番と同じ順に通す(▶ Next のあと win_memo/win_decl…へ続く) */
+function startDesk(){
+ if(typeof winDesk!=='function')return;close();
+ if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
+ save.win={step:0,m:{},cont:5,pick:'star'};storeSave();winRun()}
 function openPlace(pl){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk);G.at=pl.id;showMap();enterPlace(pl.id)}
+var SLOTS4=['m','d','e','n'];
 function vids(p){var a=[],add=function(v){if(v&&a.indexOf(v)<0&&DLG[v])a.push(v)};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(m){add(m[1])});return a}
 function sbtn(t,fn,on){var b=el('button',on?'on':'',t);b.type='button';b.addEventListener('click',fn);return b}
 function build(){
@@ -46,6 +52,13 @@ function build(){
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
  r1.appendChild(sbtn('oneworld',function(){save.ticket='ow';storeSave();build()},save.ticket==='ow'));
  pan.appendChild(r1);
+ /* 時間帯(タスク117): 場所×時間帯・台詞の出し分けを、いつでも確かめられるように選ぶ。自動=いまの現地時刻(場所に物語の時刻があればそれ)。選んだ時間帯は専用の記録だけに置く */
+ if(typeof TOD!=='undefined'){
+  pan.appendChild(el('h3','','時間帯(場所×時間帯・台詞の出し分け)'));
+  var rt=el('div','row'),cur=TOD.forced();
+  rt.appendChild(sbtn('自動',function(){TOD.set(null);build()},!cur));
+  [['m','朝 5-10時'],['d','昼 11-16時'],['e','夕 17-20時'],['n','夜 21-4時']].forEach(function(q){rt.appendChild(sbtn(q[1],function(){TOD.set(q[0]);build()},cur===q[0]))});
+  pan.appendChild(rt);pan.appendChild(el('p','','いまの時間帯: '+TOD.now()+'(現地 '+TOD.hour()+'時'+(cur?'・選択中':'・自動')+')。背景は 朝・昼=昼版 / 夕・夜=夜版。'))}
  pan.appendChild(el('h3','','ページ'));
  var r2=el('div','row'),a=el('a','b',OTHER_LABEL+'へ(点検モードのまま)');a.href=OTHER_HREF;r2.appendChild(a);
  var a2=el('a','b','通常モードで開く');a2.href=location.pathname;r2.appendChild(a2);
@@ -58,6 +71,8 @@ function build(){
    var row=el('div','row');row.appendChild(el('div','pn',(p.name||p.id)+'  ['+p.id+']'));
    var vs=vids(p);
    vs.forEach(function(v){row.appendChild(sbtn(v,function(){start(p,v,p.hub?'hub':null)}))});
+   if(p.tbl&&p.hub){var hv=[];Object.keys(p.tbl).forEach(function(k){SLOTS4.forEach(function(sl){var v=p.tbl[k][sl];if(v&&hv.indexOf(v)<0&&!DLG[v])hv.push(v)})});
+    hv.forEach(function(v){row.appendChild(sbtn(v,function(){close();var mk=modeOf(p.id);if(mk&&MODE!==mk)setMode(mk);G.at=p.id;showMap();enterPlace(p.id);runStory(v)}))})}   /* ハブの時間帯の行き先(DLG にない聞くだけの場面)を直接開く */
    if(!vs.length||p.listen||p.rest)row.appendChild(sbtn('開く',function(){openPlace(p)}));
    pan.appendChild(row)})});
  var evs=[];(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(DLG[s.vid]&&evs.indexOf(s.vid)<0)evs.push(s.vid)});
@@ -69,6 +84,7 @@ function build(){
   pr.appendChild(sbtn('機内食の場面だけ',function(){startPA('meal')}));
   pan.appendChild(pr);pan.appendChild(el('p','','通し: CA場面 → マイク → 機内食で自分の声。声は専用の置き場だけ。終わると地図へ戻る。'))}
  if(typeof WSTEP!=='undefined'&&MODES.sage){pan.appendChild(el('h3','','窓口の流れ(選んだ段から先へ進む)'));var rw=el('div','row');
+  rw.appendChild(sbtn('win_desk',startDesk));   /* 130: 世界一周デスク(賢者のあと・窓口の会話の前) */
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});

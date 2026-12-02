@@ -11,3 +11,7 @@
 .declmic img{object-fit:contain;object-position:center bottom}   /* 090: 新しいマイクは正方形(240×240)。外わく(84×119)は変えず、ゆがめずに下そろえで収める */
 .declmic.on{animation:micbob .5s steps(2) infinite}
 @keyframes micbob{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}
+
+/* 世界一周デスク(タスク130): 決まりのカード。voice.css の .vcons(同意の1枚)と同じ紙。番号つきの5行と、eチケットの一言 */
+.vdesk{padding:10px 12px}.vdesk ol{margin:0 0 6px;padding-left:1.4em}.vdesk li{margin-bottom:5px;font-size:14px;line-height:1.4}
+.vdesk .vet{margin:4px 0 0;padding-top:6px;border-top:2px solid var(--brown);font-size:14px}

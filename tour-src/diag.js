@@ -9,12 +9,14 @@ function setupDiag(act,stat,toks,spans,T,card){
  function hl(){var r=analyze(tg,hear()),last=-1;r.words.forEach(function(w,i){if(w.ok&&w.h!=null)last=i});spans.forEach(function(s,i){s.classList.toggle('on',i===last)})}
  function enough(){var r=analyze(tg,segs.join(' ')),n=r.words.length;return r.ratio>=.97||(r.okN>=n*.5&&r.words.slice(-3).every(function(w){return w.ok}))}  /* 最後の3語まで聞こえたら終わり。途中の一息では切らない */
  function fallback(msg){
+  if(typeof DREC!=='undefined')DREC.mute();
   if(G.onBlocked){var ob=G.onBlocked;G.onBlocked=null;fin=true;ob(msg);return}  /* 終わりの場面: マイクが使えないときは、ルルが読む形にかえる */
   var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);listening=false;
   setupActionTimer(a2,stat,toks,spans,T);card.appendChild(el('div','heard nomic',msg))}
  function finish(why){
   if(fin)return;fin=true;try{if(rec){var r0=rec;rec=null;r0.abort()}}catch(e){}Snd.duck(0);listening=false;act.disabled=true;
   var txt=segs.join(' ').trim(),res=analyze(tg,txt);
+  if(typeof DREC!=='undefined')DREC.declEnd(T,txt);   /* タスク116: この文の声を、端末の中だけに残す(始めの宣言)／いまの声としてメモリに置く(終わりの宣言) */
   /* 集計用の記録(004): 既存の発音記録 plog に、同じ形で残す。bits=紙の単語ごとの 合った(1)/ちがった(0)。alts=候補1〜3 */
   plogAdd({ts:Date.now(),v:G.scene?G.scene.vid:'',tg:tg.join(' '),hd:txt.slice(0,600),cf:cfN?cfSum/cfN:0,ok:res.okN,n:res.n,
    miss:res.words.filter(function(w){return !w.ok}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
@@ -25,7 +27,7 @@ function setupDiag(act,stat,toks,spans,T,card){
  function start(){
   if(fin||listening)return;stopSay();
   var r;try{r=new SR()}catch(e){fallback('マイクが使えません');return}
-  rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;got=false;lastInt='';
+  rec=r;if(typeof DREC!=='undefined')DREC.declBegin(T);r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;got=false;lastInt='';
   var errCode='';
   r.onresult=function(ev){
    if(rec!==r)return;if(!alive()){try{r.abort()}catch(e){}return}
@@ -44,7 +46,7 @@ function setupDiag(act,stat,toks,spans,T,card){
    pend=true;later(150,function(){pend=false;if(alive())start()})};
   try{Snd.duck(1);r.start();listening=true;act.classList.add('down');act.textContent='きいてます…'}catch(e){Snd.duck(0);fallback('マイクが使えません')}}
  G.kick=function(){if(G.phase==='cue'&&alive()&&!listening&&!pend&&!rec&&act.isConnected)start()};
- G.mute=function(){if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;pend=false;Snd.duck(0);segs=[];alts=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
+ G.mute=function(){if(typeof DREC!=='undefined')DREC.mute();if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;pend=false;Snd.duck(0);segs=[];alts=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
  act.addEventListener('click',function(){
   if(fin)return;
   if(listening||pend){

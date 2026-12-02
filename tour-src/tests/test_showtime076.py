@@ -4,7 +4,7 @@
 (3)呼びかけ台詞が曲より前に say() され、読み終わってから曲が始まる(読み上げが使えない環境では約1秒で先へ進む) (4)歌詞が曲の再生位置に連動して1行ずつ出る(止まれば追随して止まる・曲が止まれば消える)
 (5)ステージ照明(光の円錐・足もとの光だまり・キラキラ)は曲が鳴っているあいだだけ描かれ、shadowBlur を使わない
 実曲と歌詞の同期の聞こえ方・照明の実機での見え方・読み上げの聞こえ方は確認できない(未確認)。"""
-import os, sys, re, json, base64, io, threading, http.server, socketserver
+import datetime, os, sys, re, json, base64, io, threading, http.server, socketserver
 import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import song_data
 bad = []
+EVE = datetime.datetime(2026, 12, 2, 15, 0, 0, tzinfo=datetime.timezone.utc)   # タスク117: ナイロビ18時=夕に固定(ロビーのプールは夕・夜にショーへ行く)
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
@@ -61,7 +62,7 @@ def canvas(p): return Image.open(io.BytesIO(base64.b64decode(p.evaluate("documen
 def msg(p): return p.evaluate("document.querySelector('#msgText').innerText").strip()
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 def newpage(br, init):
-    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); pg = ctx.new_page(); pg.add_init_script(init); pg.route('**/tour/index.html', hooked); return pg
+    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); ctx.clock.set_fixed_time(EVE); pg = ctx.new_page(); pg.add_init_script(init); pg.route('**/tour/index.html', hooked); return pg
 def go(pg):
     pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)

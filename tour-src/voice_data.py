@@ -83,14 +83,14 @@ ROLE_RULES = [
     ('QUAR', r'検疫'),
     ('SECURITY', r'保安検査|TSA'),
     ('IMMIG', r'入国|出国|審査|税関|Customs|SmartGate|CBP'),
-    ('PAX', r'旅行者|乗客|お客さん|Traveler|家族|散歩|地元|学生|ベンチ|乗りあわせ|手紙を書|親子|持ち主|写真をたのむ|カウンターの列のとなりの人'),
+    ('PAX', r'旅行者|乗客|お客さん|Traveler|Customer|家族|散歩|地元|学生|ベンチ|乗りあわせ|手紙を書|親子|持ち主|写真をたのむ|カウンターの列のとなりの人'),
     ('HOTEL', r'ホテル|フロント|Loungeの受付|ラウンジの受付'),
     ('STATION', r'駅|地下鉄|Metro|改札|トラム|車掌|鉄道|切符'),
     ('TAXI', r'タクシー|運転手|ライドシェア|バス|トロリー|客引き|Karwa|舟の人|乗り場の係'),
     ('INFO', r'案内|インフォメーション'),
     ('GUIDE', r'ガイド|サンタ|トナカイ|村の|村で働く|郵便'),
     ('CAFE', r'カフェ|Java House|Artcaffe|バリスタ|デリ|ジェラテリア|タベルナ|レストラン|パン屋|シェイブアイス|お茶|屋台|Ahkio'),
-    ('SHOP', r'みやげ|店の人|店員|ギフトショップ|免税|レイスタンド|Safaricom|Ooredoo|香辛料|布の店|マーケット|店主'),
+    ('SHOP', r'みやげ|店の人|店員|ギフトショップ|免税|レイスタンド|Safaricom|Ooredoo|香辛料|布の店|マーケット|店主|Shopkeeper'),
     ('AIRPORT', r'空港|チェックイン|搭乗|ゲート|手荷物|荷物|窓口|係員|係官|スタッフ|Qatar Airways|Turkish|農業|検査|職員'),
 ]
 # 表に無い役のときの寄せ先（先に当たったものを使う）
@@ -167,6 +167,7 @@ def speakers_of(D):
     return rows
 
 
+NO_AZURE = ('merchant',)   # 商人(タスク124): 声はPM未決定
 SPECIAL_NBO = (('singer', 'nbo_song'), ('bartender', 'nbo_bar1'))   # 場面の話者としては出ないが、声を出す人（ナイロビのホテル）
 
 
@@ -190,6 +191,8 @@ def build_map(D, table=None, sp_info=None):
             row.update(key='lulu', voice=LULU['voice'], how='ルル専用（キング決定。ピッチ%s）' % LULU['pitch']); out['lulu'] = LULU['voice']; rep.append(row); continue
         if sp == 'eikai_teacher':
             row.update(key='eikai_teacher', voice=TEACHER['voice'], how='英会話カフェの先生専用（キング決定。加工なし）'); out['eikai_teacher'] = TEACHER['voice']; rep.append(row); continue
+        if sp in NO_AZURE:   # 商人(タスク124)は全世界共通の固定キャラ。国ごとに声が変わらないよう、PMが1つの声を決めるまでは従来の読み上げ(ピッチ固定)のまま
+            row['how'] = '全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124）'; rep.append(row); continue
         if not country or not table.get(country):
             row['how'] = '割り当て表に行が無い（従来の読み上げのまま）'; rep.append(row); continue
         rows = table[country]

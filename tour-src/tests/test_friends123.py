@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         # --- 友達になる(A国のページ): 「その場所の最初の場面のあと」に出る ---
         ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
         ctx.add_init_script("try{localStorage.setItem('kanpe-friends-v1',JSON.stringify({met:{},read:{},rep:{},fu:[]}))}catch(e){}")
-        q = newpage(ctx, c, ''); q.goto(base + '/tour/%s/index.html?fr=quiet' % PG[c]); settle(q, 2500)
+        q = newpage(ctx, c, ''); q.goto(base + '/tour/%s/index.html?fr=quiet&mr=0' % PG[c]); settle(q, 2500)
         r = q.evaluate("(k)=>{var ok=__T.evGate('after',k,function(){});return [ok,__T.G.scene&&__T.G.scene.vid]}", f['meet']['key'])
         chk('B %s: 友達になる場面が、%s の最初の場面のあとに起きる' % (c, f['meet']['key']), r[0] is True and r[1] == 'fr_%s_meet' % c, r)
         q.evaluate("()=>{__T.evFinish(__T.G.scene)}"); settle(q, 300)
@@ -88,7 +88,7 @@ with sync_playwright() as pw:
         # --- 次の国に着く: チャットが届いて自動で開く ---
         ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT); ctx.add_init_script(FAKESR)
         ctx.add_init_script("try{if(!localStorage.getItem('kanpe-friends-v1'))localStorage.setItem('kanpe-friends-v1',JSON.stringify({met:{%s:1},read:{},rep:{},fu:[]}))}catch(e){}" % c)
-        q = newpage(ctx, h, ''); q.goto(base + '/tour/%s/index.html?fr=quiet' % PG[h]); settle(q, 2500)
+        q = newpage(ctx, h, ''); q.goto(base + '/tour/%s/index.html?fr=quiet&mr=0' % PG[h]); settle(q, 2500)
         # C. 読む前は困りごとが起きない
         r = q.evaluate("(k)=>{return [__T.evGate('enter',k,function(){}),__T.G.scene&&__T.G.scene.vid]}", f['tr']['keys'][0])
         chk('C %s: チャットを読む前は困りごとが起きない' % c, r[0] is False and not str(r[1]).startswith('fr_'), r)
@@ -130,14 +130,14 @@ with sync_playwright() as pw:
     # 文字入力(任意): 打っても打たなくても進む。✕で閉じてもよい
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
     ctx.add_init_script("try{if(!localStorage.getItem('kanpe-friends-v1'))localStorage.setItem('kanpe-friends-v1',JSON.stringify({met:{doh:1},read:{},rep:{},fu:[]}))}catch(e){}")
-    q = newpage(ctx, 'rvn', ''); q.goto(base + '/tour/rovaniemi/index.html'); settle(q, 2000)
+    q = newpage(ctx, 'rvn', ''); q.goto(base + '/tour/rovaniemi/index.html?mr=0'); settle(q, 2000)
     q.wait_for_function("()=>document.querySelectorAll('.frm.f:not(.t)').length>=1", timeout=12000)
     q.evaluate("()=>{document.querySelector('.frx').click()}"); settle(q, 300)
     chk('B: チャットの途中で✕で閉じても「読んだ」ことになり、困りごとへ進める', stat(q).get('read', {}).get('doh') == 1 and q.evaluate("(k)=>__T.evGate('enter',k,function(){})", 'rimmig') is True)
     ctx.close()
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
     ctx.add_init_script("try{if(!localStorage.getItem('kanpe-friends-v1'))localStorage.setItem('kanpe-friends-v1',JSON.stringify({met:{doh:1},read:{},rep:{},fu:[]}))}catch(e){}")
-    q = newpage(ctx, 'rvn', ''); q.goto(base + '/tour/rovaniemi/index.html'); settle(q, 2000)
+    q = newpage(ctx, 'rvn', ''); q.goto(base + '/tour/rovaniemi/index.html?mr=0'); settle(q, 2000)
     q.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=12000)
     q.fill('.frr input', 'Thank you, I am cold'); q.click('.frsnd'); settle(q, 500)
     q.wait_for_function("()=>document.querySelectorAll('.frm.f:not(.t)').length>=5", timeout=8000)
@@ -148,7 +148,7 @@ with sync_playwright() as pw:
     # D. 13ページでエラーなし・既存の枠が残る
     for c, pg in PG.items():
         ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
-        q = newpage(ctx, c, ''); q.goto(base + '/tour/%s/index.html' % pg); settle(q, 1500)
+        q = newpage(ctx, c, ''); q.goto(base + '/tour/%s/index.html?mr=0' % pg); settle(q, 1500)
         n = q.evaluate("()=>__T.EVSLOTS.length"); ctx.close()
         chk('D %s: ページが開き、割りこみ枠(既存9+ドーハ+友達37)が入っている' % c, n >= 37 + 9, n)
     br.close()

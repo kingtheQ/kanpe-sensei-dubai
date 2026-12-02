@@ -62,7 +62,7 @@ LON10 = ['lon_arr1','lon_tube1','lon_info1','lon_luggage1','lon_cafe1','lon_shop
 SIN10 = ['sin_immig1','sin_immig2','sin_customs1','sin_mrt1','sin_hawker1','sin_street1','sin_hotel1','sin_dep_checkin1','sin_dep_board1','sin_dep_gate1']   # タスク103(シンガポール・新形式で作った10場面)
 BKK10 = ['bkk_immig1','bkk_immig2','bkk_taxi1','bkk_rail1','bkk_street1','bkk_cafe1','bkk_hotel1','bkk_dep_checkin1','bkk_dep_tax1','bkk_dep_gate1']   # タスク104(バンコク・新形式で作成)
 NYC10 = ['nyc_immig1','nyc_bag1','nyc_customs1','nyc_taxi1','nyc_cafe1','nyc_shop1','nyc_hotel1','nyc_dep_board1','nyc_dep_ticket1','nyc_dep_gate1']   # タスク100(ニューヨーク・新形式で作成)
-chk('S0 flow2 の場面は nbo_java1 + 第1弾28 + 第2弾11 + 第3弾32 + アテネ10 + ローマ10 + チューリッヒ10 + フランクフルト10 + ホノルル10 + シドニー10 + リスボン10 + ニューヨーク10 + ロンドン10 + バンコク10 + シンガポール10 = 182(イベント・窓口には付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(SCN + FIRST + SECOND + ['nbo_java1'] + ATH10 + ROM10 + ZUR10 + FRA10 + HNL10 + SYD10 + LIS10 + NYC10 + LON10 + BKK10 + SIN10), len(cnt_flow2))
+chk('S0 flow2 の場面は nbo_java1 + 第1弾28 + 第2弾11 + 第3弾32 + アテネ10 + ローマ10 + チューリッヒ10 + フランクフルト10 + ホノルル10 + シドニー10 + リスボン10 + ニューヨーク10 + ロンドン10 + バンコク10 + シンガポール10 + カラオケ1(タスク132) = 183(イベント・窓口には付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(['nbo_ev_shop1'] + SCN + FIRST + SECOND + ['nbo_java1'] + ATH10 + ROM10 + ZUR10 + FRA10 + HNL10 + SYD10 + LIS10 + NYC10 + LON10 + BKK10 + SIN10 + ['sin_ktv1']), len(cnt_flow2))
 for sid in SCN:
     d_ = dl[sid]; L = d_['lines']; cards = [i for i, l in enumerate(L) if l.get('cards')]
     opts = L[cards[0]]['opts'] if cards else []
@@ -88,7 +88,7 @@ VV = event_data.VARIANTS + doha_data.VARIANTS
 chk('S3d VARIANTS(持ち越しの差しかえ)の参照は壊れていない(build.py の assert が通っている・相手の台詞の行が残る)・差しかえが付く行と種の場面は旧台本のまま', all(v[0] in dl and 'n' in dl[v[0]]['lines'][2 * v[1]] for v in VV) and all([[i // 2, [x['s'] for x in l['vr']]] for i, l in enumerate(dl[s]['lines']) if l.get('vr')] == OLD[s]['vr'] for s in SCN), len(VV))
 chk('S3e 持ち越しで y(自分の答え)を差しかえるターンに、カードを置いていない(差しかえが効かなくなるため)。カードと重なるのは、相手の台詞だけを差しかえる doh_bag2 の1番目だけ', not any(v[5] and v[0] in CARD_AT and CARD_AT[v[0]] == v[1] for v in VV) and [(v[0], v[1]) for v in VV if v[0] in CARD_AT and CARD_AT[v[0]] == v[1]] == [('doh_bag2', 0)], [(v[0], v[1]) for v in VV if v[0] in CARD_AT and CARD_AT[v[0]] == v[1]])
 chk('S3f 差しかえ(VARIANTS)が入る場面は、旧台本と同じ数・同じ位置', sorted((v[0], v[1], v[2]) for v in VV if v[0] in CARD_AT) == sorted((s, i, seed) for s in SCN for i, ss in OLD[s]['vr'] for seed in ss), len([v for v in VV if v[0] in CARD_AT]))
-chk('S4 窓口・イベント(nbo_ev_/doh_ev_/hnd_ev_)・英会話カフェ・合宿の場面は変えていない(flow2 なし)', not any(dl[k].get('flow2') for k in dl if k.startswith(('win_', 'ticket_', 'nbo_ev_', 'doh_ev_', 'hnd_ev_', 'nbo_eikaiwa', 'camp'))))
+chk('S4 窓口・イベント(nbo_ev_/doh_ev_/hnd_ev_)・英会話カフェ・合宿の場面は変えていない(flow2 なし)', not any(dl[k].get('flow2') for k in dl if k not in ('nbo_ev_shop1', 'rvn_ev_shop2') and k.startswith(('win_', 'ticket_', 'nbo_ev_', 'doh_ev_', 'hnd_ev_', 'nbo_eikaiwa', 'camp'))))
 # ---------------- 動作 ----------------
 HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):

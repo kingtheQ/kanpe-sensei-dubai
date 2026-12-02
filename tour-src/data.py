@@ -17,7 +17,8 @@ W.OT("You choose a group of airlines. Then you fly from city to city, always goi
     cards=1, fork={'tw':['airline']}),
 ("Your first stop is Nairobi, in Kenya. It is a good place to practice.","最初の寄港地はケニアのナイロビです。練習にぴったりの場所です。","*Nairobi*! *Is* it *far*?","ナイロビ！遠いですか。"),
 ("It is a long flight. But do not worry. Speak slowly, and smile.","長い飛行です。でも心配はいりません。ゆっくり話して、笑顔でいなさい。","*Thank* you. *We* *will* *try*!","ありがとうございます。がんばります。")],
-[("round the world","世界一周"),("ticket","航空券"),("airline","航空会社"),("practice","練習する"),("slowly","ゆっくり")],conv=1,flow2=1,reveal=1)
+[("round the world","世界一周"),("ticket","航空券"),("airline","航空会社"),("practice","練習する"),("slowly","ゆっくり")],conv=1,flow2=1,reveal=1,
+  echo={"at":0,"line":"This hall remembers voices."})   # タスク116: 最初の自分の番のあと、賢者の水晶が声を残響つきで返し、賢者が一言だけ言う(意味は教えない)
 d('sage_2','達人賢者','sage','sage','達人賢者に、航空券のえらび方をきいてみよう。',[
 ("Do you know the two big groups of airlines?","航空会社の大きなグループを2つ知っていますか。","*No*, *I* *don't*. *Please* *tell* me.","いいえ。教えてください。"),
 W.OT("They are Star Alliance and oneworld. Each group has many airlines.","スターアライアンスとワンワールドです。どちらもたくさんの航空会社があります。",[
@@ -514,6 +515,8 @@ import rvn_data
 rvn_data.add(D)
 import rvn_stay_data
 rvn_stay_data.add(D)
+import shop_data   # 店番イベント×2(タスク120)
+shop_data.add(D)
 
 # ---- アテネ(タスク090 到着4場面・タスク091 街3場面と出発3場面): 新形式(flow2・日本語カード) ----
 import ath_data
@@ -547,6 +550,10 @@ lon_data.add(D)
 # ---- バンコク(タスク104 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。到着も出発も飛行機(スワンナプーム空港。出発先は羽田=帰国便) ----
 import bkk_data
 bkk_data.add(D)
+
+# ---- 商人(タスク124 旅の安全・断る練習): 6都市(ニューヨーク・バンコク・ローマ・ロンドン・アテネ・チューリッヒ)の割りこみ場面。出方は確率(商人だけの別枠)。形は event_data の ev() ----
+import merchant_data
+merchant_data.add(D)
 
 # ---- 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで先生と予行練習。チェックモードからだけ入る ----
 import eikaiwa_data
