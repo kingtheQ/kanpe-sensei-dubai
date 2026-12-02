@@ -264,7 +264,7 @@ HDEP = [
  place('hngate', '保安検査', 'hall', 83, 43, '🛃', ['保安検査(TSA)', '靴・パソコン・ポケット'], ['hnl_dep_gate1'], seq=1)]
 HON_IDS = [i for p in HARR + HCITY + HDEP for i in p['v']]
 # シドニー(タスク102 到着4場面＋街3場面＋出発3場面)。到着は入国(SmartGate→ゲートと窓口)→検疫→空港の駅。出発は保安→出国の順(実際のT1国際線の並びに合わせた)。
-# 背景は実画4枚(art.js の sydimm1 ほか)。ホテル・店の名前は出さない。値段・時刻・搭乗口の番号は台詞にも説明にも出さない。出発案内板の中身は別素材(sydney-board-sin-strip.png)。探知犬は別素材で後から足す(場面は係員との会話だけで成立)。
+# 背景は実画4枚(art.js の sydimm1 ほか)。ホテル・店の名前は出さない。値段・時刻・搭乗口の番号は台詞にも説明にも出さない。出発案内板の中身は別素材(sydney-board-sin-strip.png)。探知犬は別素材 sydney-dog-strip.png(タスク129で sydquar に組み込み済み。場面は係員との会話だけでも成立)。
 SARR = [
  place('simmig1', 'SmartGate', 'info', 72, 53, '🛂', ['SmartGate', 'キオスクでパスポートを読み取り、チケットでゲートへ'], ['syd_immig1'], seq=1),
  place('simmig2', 'ゲートと窓口', 'info', 63, 76, '🚪', ['ゲートと窓口', 'ゲートが開かないとき・入国の質問'], ['syd_immig2']),
