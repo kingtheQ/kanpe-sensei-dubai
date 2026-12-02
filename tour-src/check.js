@@ -32,7 +32,12 @@ function startPA(from){
 function startWin(key){
  var i=WSTEP.indexOf(key);if(i<0)return;close();
  if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
- save.win={step:i,m:{},cont:5,pick:'star'};storeSave();winRun()}
+ save.win={step:i,m:{},cont:5,pick:'star',dk:1};storeSave();winRun()}   /* dk:1 = 選んだ段へ直接(デスクの1枚は飛ばす) */
+/* タスク130: 世界一周デスクの1枚から窓口の最初の段まで、本番と同じ順に通す(▶ Next のあと win_memo/win_decl…へ続く) */
+function startDesk(){
+ if(typeof winDesk!=='function')return;close();
+ if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
+ save.win={step:0,m:{},cont:5,pick:'star'};storeSave();winRun()}
 function openPlace(pl){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk);G.at=pl.id;showMap();enterPlace(pl.id)}
 function vids(p){var a=[],add=function(v){if(v&&a.indexOf(v)<0&&DLG[v])a.push(v)};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(m){add(m[1])});return a}
 function sbtn(t,fn,on){var b=el('button',on?'on':'',t);b.type='button';b.addEventListener('click',fn);return b}
@@ -69,6 +74,7 @@ function build(){
   pr.appendChild(sbtn('機内食の場面だけ',function(){startPA('meal')}));
   pan.appendChild(pr);pan.appendChild(el('p','','通し: CA場面 → マイク → 機内食で自分の声。声は専用の置き場だけ。終わると地図へ戻る。'))}
  if(typeof WSTEP!=='undefined'&&MODES.sage){pan.appendChild(el('h3','','窓口の流れ(選んだ段から先へ進む)'));var rw=el('div','row');
+  rw.appendChild(sbtn('win_desk',startDesk));   /* 130: 世界一周デスク(賢者のあと・窓口の会話の前) */
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});

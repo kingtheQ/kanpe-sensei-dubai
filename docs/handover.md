@@ -9,6 +9,13 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/02）タスク130でやったこと（世界一周デスク）
+- 賢者のあと・窓口の会話の前に「Round the World Desk」の1枚（`win_desk`）。背景 `tour/assets/art/ticket-place-v1.png`（ART `deskrtw`）。決まり5つ＋eチケットの一言。数字は088の確定値だけ（`window_data.py` の `desk_rows()`）。実装は `tour-src/window.js`（`deskDue`/`winDesk`/`deskScene`）。セーブは `save.win.dk` を足しただけ。
+- 流れ：賢者 → win_desk → 窓口の会話 → 発券（ticket_star）→ 羽田出発。チェックモードは「窓口の流れ」の先頭の `win_desk`。確認：`python3 -I tour-src/tests/test_desk130.py`。報告：`docs/pm/deliverables/130-desk-report-v1.md`。
+- 未決（PMへ）：デスクの位置（窓口の前／発券のあと）、背景の看板「NATURE WORLD」の権利確認、ルート（LEGS）と088の食い違い。
+- 参考にしたURL：なし（数字は088で確認済みのものを再利用。HISの窓口名は `docs/sources.md` にある既存の出典）。
+- 注意：`python3 tour-src/build.py` を回すと、都市ページ10本（athens/frankfurt/honolulu/lisbon/london/newyork/rome/rovaniemi/sydney/zurich）の中継URLが `relay-url.txt` の値に変わる（コミット済みの10本は古い仮の値）。130のコミットには入れていない。
+
 ## 今回（12/01）タスク127でやったこと（音声のAzure化）
 - 場面のNPC・ルル（Ana −6%）・英会話カフェの先生（Thomas）を Azure Speech で読む。正本は `docs/voice-assignment.md`、話者→声は `tour-src/voice_data.py`（build.py が `AZV_MAP` として埋め込み、`docs/pm/deliverables/127-voice-speakers.md` を自動生成）、再生は `tour-src/azvoice.js`（voice.js のトークン/SDKを共用）。失敗は静かに従来の読み上げ。キングの台詞は Azure にしない。報告は `docs/pm/deliverables/127-azure-voice-report-v1.md`。
 - 未決: 設定画面の文面（外へ送る内容の説明）の承認・事前ファイル生成（`SPEECH_KEY=… python3 tour-src/voice_pregen.py`）・歌い手／放送／賢者の声・実機確認。
