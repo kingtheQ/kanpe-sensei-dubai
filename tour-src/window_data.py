@@ -107,7 +107,7 @@ def add(D):
     decl = [T("This is a promise for your trip.", "これは、あなたの旅の約束です。",
               "Okay. I'm ready.", "はい。いいですよ。")]
     for i, (en, jp) in enumerate(zip(DECL_SENT, DECL_SENT_JP)):
-        kw = dict(diag='decl', dp=1, cx=LULU)
+        kw = dict(diag='decl', dp=1, di=i, cx=LULU)   # di=何文目か(タスク116: 声を文ごとに端末だけへ残す)
         if i == 0: kw['df'] = 1
         if i == len(DECL_SENT) - 1:
             kw['dl'] = 1

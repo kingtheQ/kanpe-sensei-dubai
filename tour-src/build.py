@@ -35,7 +35,7 @@ for x in data.D:
             if 'opts' in p: yl['opts'] = [dict((k2, v2) if k2 != 'rep' else (k2, repo(v2)) for k2, v2 in o.items()) for o in p['opts']]
             if 'cueBy' in p: yl['cueBy'] = dict((k, {'y': v[0], 'jp': v[1]}) for k, v in p['cueBy'].items())
             if 'diag' in p: yl['diag'] = p['diag']
-            for _k in ('dp', 'df', 'dl'):   # 宣言を文ごとに区切る印(タスク089): dp=区切りの1文 / df=最初 / dl=最後
+            for _k in ('dp', 'df', 'dl', 'di'):   # 宣言を文ごとに区切る印(タスク089): dp=区切りの1文 / df=最初 / dl=最後 / di=何文目か(タスク116。声を文ごとに端末へ残す番号)
                 if _k in p: yl[_k] = p[_k]
             if 'fork' in p: yl['fork'] = p['fork']   # 分かれ目(タスク053): 選ぶまでの時間を測る語
             if 'cards' in p: yl['cards'] = 1   # 日本語の単語カードで選ぶ分かれ目(タスク061)
@@ -60,6 +60,7 @@ for x in data.D:
     if x.get('freetalk'): dl[x['id']]['freetalk'] = 1   # タスク073: 台本パートのあとに、先生が5分の自由会話に誘う(freetalk.js)
     if x.get('camp78'): dl[x['id']]['camp78'] = x['camp78']   # 合宿デモ(タスク078): カード・単語・短文・ルルの台詞(camp_data.py)
     if x.get('flow2'): dl[x['id']]['flow2'] = 1   # 新しい会話の流れ(タスク061): おてほんボタンなし・自動おてほん・発音の数値なし・日本語カード・支払いの演出
+    if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
     if x.get('keep'): dl[x['id']]['keep'] = x['keep']   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
 import event_data, window_data, doha_data
@@ -1342,7 +1343,7 @@ def relay_url():
     return u
 import voice_data
 AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D)
-VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':')))
+VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':'))) + "\n" + _rd('dvoice.js')   # タスク116: 賢者が声を預かる(端末の中だけ)
 _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'pm', 'deliverables'); os.makedirs(_p, exist_ok=True)
 open(os.path.join(_p, '127-voice-speakers.md'), 'w', encoding='utf-8').write(voice_data.report_md(AZV_REP))
 VOICECSS = _rd('voice.css')
@@ -1425,7 +1426,7 @@ def record(label, memo=False):
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -1695,15 +1696,20 @@ o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;if(S.d.hook==='c
 o = rep(o, "function advance(){\n", "function advance(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}\n")
 o = rep(o, "function onPass(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n", "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');G.phase='pass';G.tries=0;later(450,advance);return}\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n")
 o = rep(o, "function onFail(){\n", "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 合宿の失敗は専用の流れ(自分の声→お手本→言い直し)
-o = rep(o, "try{Snd.duck(1);r.start();listening=true;", "try{Snd.duck(1);if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
+o = rep(o, "try{Snd.duck(1);r.start();listening=true;", "try{Snd.duck(1);if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;")
+# ---- タスク116: 賢者が声を預かる(賢者の水晶の残響)。sage_1 の d.echo の番だけ効く。声は端末のメモリにだけ置き、保存しない ----
+o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;", "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();if(typeof DREC!=='undefined')DREC.echoArm();r.start();listening=true;")
+o = rep(o, "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){", "function onPass(){\n if(typeof DREC!=='undefined'&&DREC.echoPass(onPass))return;\n if(G.scene&&G.scene.d&&G.scene.d.camp78){")
+o = rep(o, "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n", "function onFail(){\n if(typeof DREC!=='undefined')DREC.echoFail();\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
 o = rep(o, "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene)return false;", "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene||(G.scene.d&&G.scene.d.camp78))return false;")
 o = rep(o, "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&", "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(G.scene&&G.scene.d&&G.scene.d.camp78)&&")
 o = rep(o, "function showMap(){\n G.view='map';", "function showMap(){\n if(typeof gsOff==='function')gsOff();\n G.view='map';")
+o = rep(o, "if(typeof gsOff==='function')gsOff();\n G.view='map';", "if(typeof gsOff==='function')gsOff();if(typeof DREC!=='undefined')DREC.off();\n G.view='map';")   # 116: 地図に出るとき、録音と再生をやめる
 # 羽田の機内の会話が終わったとき、ほかの出来事より先に差しこむ(最初の長距離便で1回)
 o = rep(o, "if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}",
         "if(window.PA&&PA.gate(S,function(){G.scene=S;finishScene()}))return;if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}")
 # 食事の場面(pre='own')は、最初の台詞の前に チャイム→自分の声の放送 を流す
-o = rep(o, "later(700,function(){playInter(-1,npcTurn)});return}", "var go0=function(){playInter(-1,npcTurn)};if(S.d.pre==='own'&&window.PA)PA.pre(S,go0);else later(700,go0);return}")
+o = rep(o, "later(700,function(){playInter(-1,npcTurn)});return}", "var go0=function(){playInter(-1,npcTurn)};if(S.d.pre==='own'&&window.PA)PA.pre(S,go0);else later(S.d.idelay||700,go0);return}")   # 116: 夢の導入(idelay)は少し長く見せる
 # 機内のチャイム(自作の3音。搭乗案内と同じ音)
 o = rep(o, "else if(k==='sparkle'){tone(1568", "else if(k==='pachime'){chime(t0,.08)}else if(k==='sparkle'){tone(1568")
 # 便が終わる(ナイロビへ・ドーハへ飛ぶ)とき、声を消す

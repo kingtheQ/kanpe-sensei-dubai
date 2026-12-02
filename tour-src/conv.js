@@ -43,11 +43,13 @@ function dreamGiveUp(){   /* 夢は止めない: 2回言えなければ、その
 var DREAMED=0;   /* 部屋(nbo_room)で夢を見たあとの夜は、もう一度見ない(1回の眠りに夢は1回) */
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}
- var ws=dreamWords();if(!ws.length){done();return}
+ var seal=(typeof DREC!=='undefined'&&DREC.sealOn())?DREC.sealTake():null;   /* タスク116: 宣言の声が端末に残っていれば、最初の夢で賢者が「声を預かる」(1回だけ。説明はしない) */
+ var ws=dreamWords();if(!ws.length&&!seal){done();return}
  if(fromRoom)DREAMED=1;
- var lines=[];ws.forEach(function(r){var b=dreamLine(r);lines.push({n:b[0],jp:b[1],dw:r[0]});lines.push({y:b[2],jp:b[3]})});
+ var lines=seal?seal.slice():[];ws.forEach(function(r){var b=dreamLine(r);lines.push({n:b[0],jp:b[1],dw:r[0]});lines.push({y:b[2],jp:b[3]})});
  DLG.dream_1={who:'達人賢者',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:lines,
   words:ws.map(function(r){return [r[0],r[1],r[2]]}),ev:1,auto:1,kind:'ev',dream:1};
+ if(seal){DLG.dream_1.intro=DREC.SEALINTRO;DLG.dream_1.idelay=3400}
  var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
  G.evCont=function(){try{done()}finally{if(G.view==='scene'&&G.scene&&G.scene.vid==='dream_1')showMap()}};
  startVid(pl,'dream_1','ev')}

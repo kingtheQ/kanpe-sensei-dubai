@@ -18,5 +18,6 @@
 .eb{height:12px;background:#e8dfc4;border-radius:6px;overflow:hidden}
 .eb i{display:block;height:100%}
 .eb.a i{background:#8a7a60}.eb.b i{background:var(--gold)}
+.evs .erh b{opacity:.45}.evs .erh b.on{opacity:1;background:var(--gold);color:var(--ink)}   /* 116: いま鳴っている声の札(色だけに頼らず、明るさも変える) */
 .emem{align-items:center;justify-content:center;text-align:center}
 .emem .esk{font-size:54px;font-weight:900;line-height:1.1;font-family:"Noto Sans","Segoe UI",system-ui,sans-serif}

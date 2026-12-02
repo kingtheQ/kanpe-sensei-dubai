@@ -42,7 +42,8 @@ var ART={
  /* 賢者の広間(タスク040): 人なしの背景をフルブリード。賢者は壇上の中央(大人の高さ136px)、ルル(左)とキング(右)は絨毯の上に後ろ姿で寄って立つ(広い場面の大きさ)。
     globe=背景の球の位置(球の外わく 312..473×356..517)に、球だけ8コマ(96px。2倍=192px)を重ね、period秒で1回転。人は足と影を固定し、上半身だけ小さく揺れる(タスク037) */
  sage:{bg:'sage-hall-bg-clean.png',mode:'wide',hall:{sage:{n:'hall-sage',x:768,by:684},lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905},
-  globe:{img:'sage-hall-globe-strip.png',x:296,y:340,n:8,fw:96,z:2,period:1.8}}},
+  globe:{img:'sage-hall-globe-strip.png',x:296,y:340,n:8,fw:96,z:2,period:1.8},
+  crystal:{x:532,by:604}}},   /* タスク116: 回る地球儀のそばの水晶(コードで描く仮の絵。台座の上。声が返るあいだ強く光る) */
  /* チケット売り場=旅行代理店の一室(タスク041): 人なし・航路なしの背景をフルブリード(028)。係員はカウンターの向こうの中央に大人の大きさ(室内の基準273px)で、カウンターの高さで切って下は隠す。
     ルル(左)とキング(右)は絨毯の上に後ろ姿で寄って立つ(室内の基準の大きさ。素材のまま)。中心の間隔136px・体の横幅は131＋136pxで、すき間は約3px。
     route=壁の地図に航路を引く場面(窓口の「線を引く」会話 bg:'rtmap')だけの設定。bgFix=アニメが描けなかったときの静止画(089: 旧ルートの絵は実際のルートと食い違うので、航路なしの絵に落とす)。
@@ -640,7 +641,18 @@ function artSwayZ(img,cx,by,d,dw,dh,clipY){var w=img.naturalWidth,h=img.naturalH
  if(!d)ca.drawImage(img,x,y,dw,dh);
  else{var sc=Math.round(h*.58),dc=Math.round(dh*sc/h);ca.drawImage(img,0,0,w,sc,x,y-d,dw,dc+d);ca.drawImage(img,0,sc,w,h-sc,x,y+dc,dw,dh-dc)}
  ca.restore()}
+/* 賢者の水晶(タスク116): ドット絵ふうに段で描く(グラデーションなし・赤と緑は使わない)。光の強さは DREC.glow()(声が返るあいだ強く、ふだんはほんのり) */
+function artCrystal(C){
+ var k=(typeof DREC!=='undefined'&&DREC.glow)?DREC.glow():.25,x=C.x,by=C.by,cy=by-104,h=36,i,dy,w,tw=Math.floor(Date.now()/380);
+ function dia(cx,cyy,hh,col,al){ca.globalAlpha=al;ca.fillStyle=col;for(var q=-hh;q<hh;q+=4){var ww=Math.max(4,hh-Math.abs(q+2));ca.fillRect(cx-ww,cyy+q,ww*2,4)}ca.globalAlpha=1}
+ ca.fillStyle='#4a3f66';ca.fillRect(x-26,by-8,52,8);ca.fillStyle='#6a5a3a';ca.fillRect(x-18,by-52,36,44);ca.fillStyle='#c9a03a';ca.fillRect(x-24,by-60,48,8);ca.fillStyle='#8a6e2a';ca.fillRect(x-24,by-54,48,2);
+ for(i=3;i>=1;i--)dia(x,cy,h+i*14,'#9fd8ff',Math.min(.5,k*.1*(4-i)));
+ dia(x,cy,h,'#2a6aa0',1);dia(x,cy,h-4,'#7fd0ff',1);dia(x-8,cy-6,h-18,'#bff0ff',.9);
+ ca.fillStyle='#ffffff';ca.globalAlpha=.55+.4*k;ca.fillRect(x-12,cy-14,4,12);ca.fillRect(x-8,cy-20,4,4);ca.globalAlpha=1;
+ if(k>.5){for(i=0;i<5;i++){var a=((tw+i*3)%12)/12*Math.PI*2,rr=h+22+((tw+i)%3)*8;ca.fillStyle='#e8f8ff';ca.globalAlpha=.8;ca.fillRect(Math.round(x+Math.cos(a)*rr)-2,Math.round(cy+Math.sin(a)*rr)-2,4,4);ca.globalAlpha=1}}
+}
 function artHall(H,exi){var g=H.globe,gi=g&&artImg(g.img);
+ if(H.crystal)artCrystal(H.crystal);
  if(g&&artOKimg(gi)){var f=Math.floor(t/(g.period/g.n))%g.n;ca.drawImage(gi,f*g.fw,0,g.fw,g.fw,g.x,g.y,g.fw*g.z,g.fw*g.z)}   /* 球だけ回す(NEAREST。ぼかさない) */
  var sg=H.sage&&exi[H.sage.n],lu=exi[H.lulu.n],kg=exi[H.king.n],sd=Math.floor(t*.8)%2?3:0,ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  if(sg){artShadow(H.sage.x,H.sage.by,sg.naturalWidth*.6,.45);artSway(sg,H.sage.x,H.sage.by,sd);
