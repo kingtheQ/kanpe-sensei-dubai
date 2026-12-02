@@ -25,3 +25,13 @@
 1. 友達13人＋困りごとの相手12人のAzure音声の割り当て。
 2. バンコクの友達の羽田チャットの置き場（現状は羽田側の本編ページ tour/ で届く）。
 3. ヨガの背景（現状はシドニーの街角。公園の絵が無いため）。
+
+## テスト結果（最新mainを取り込んだあと・直列実行）
+- 全74本中、新テスト test_friends123（281項目）・test_azure127・test_bangkok104 を含む54本が全部OK。
+- 落ちた20本のうち、変更前(origin/main)でも同じく落ちるのを確認したもの：check062・corniche070・departure054・hotelroom075・lisbon099・lobby066・lobby077b・london098・people047・time032・trip030・rollout057_2。
+- 負荷で時間切れだったため単独で再実行して通ったもの：eikaiwa068・gasshuku078・phocard128・friends123。
+- rollout057_1/3/4 は1本15分超で時間切れ(900秒)。変更前との比較は未実施＝未確認。
+- 既存の台詞(fr_以外のTOURDLG)は origin/main と同一(10ページで確認)。
+
+## プッシュ状況
+- 最新main(タスク116〜132)を取り込み、再ビルドしてから main へ push。
