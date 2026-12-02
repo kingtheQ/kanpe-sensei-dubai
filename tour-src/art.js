@@ -421,7 +421,13 @@ ART.nychotel={bg:'newyork-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 ART.nycboard={bg:'newyork-departure-v1.png',mode:'wide',strips:[{img:'newyork-board-hnl-strip.png',x:646,y:472,n:2,fw:246,fh:108,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_board:{n:'o2-front-officer-blue',x:1100,by:890,sw:70}}}};
 ART.nycticket={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_ticket:{n:'o-front-woman-blonde-suit',x:1300,by:800,sw:70}}}};
 ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_tsa:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+/* 商人(タスク124): 6都市の街の背景(各都市のカフェ・屋台と同じ背景と、ルル・キングの位置)に、商人(t-merchant-front)を足した場面。ルルが右寄り(x>900)なら商人は左、そうでなければ右 */
+var MRCH={nyc_ev_merchant:'nyccafe',bkk_ev_merchant:'bkkcafe',rom_ev_merchant:'romcafe',lon_ev_merchant:'loncafe',ath_ev_merchant:'athcafe',zur_ev_merchant:'zurcafe'};
+(function(){Object.keys(MRCH).forEach(function(v){var bn=MRCH[v],b=ART[bn];if(!b||!b.dep)return;var d=b.dep,o={},od={};for(var k in b)o[k]=b[k];for(var k2 in d)od[k2]=d[k2];
+ delete od.people;delete od.clerk;delete od.bubble;var lx=od.lulu?od.lulu.x:700,by=od.lulu?od.lulu.by:884;
+ od.npcS={merchant:{n:'t-merchant-front',x:lx>900?420:1120,by:by,sw:90}};o.dep=od;ART['mr_'+v]=o;MRCH[v]='mr_'+v})})();
 /*ARTSEL*/
+if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
 function artShow(on){if(ARTSHOW===on)return;ARTSHOW=on;cv.hidden=!!on;cvA.hidden=!on}
 function artR(col,x,y,w,h){ca.fillStyle=col;ca.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}

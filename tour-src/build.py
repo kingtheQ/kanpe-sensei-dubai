@@ -49,7 +49,7 @@ for x in data.D:
     if x.get('win'): dl[x['id']]['win'] = 1; dl[x['id']]['auto'] = x.get('auto', 1)
     if x.get('ev'):   # 割りこみ・ひとこと場面(タスク014)。自動で始まり、単語バトルに入らず、終わると元の流れにもどる
         dl[x['id']]['ev'] = 1; dl[x['id']]['auto'] = 1
-        for k in ('lvis', 'nohelp', 'fx', 'pre'):   # pre='own': 食事の場面の始まりに、自分の声の放送を流す(タスク048)
+        for k in ('lvis', 'nohelp', 'fx', 'pre', 'mr'):   # mr=1: 商人(タスク124)。pre='own': 食事の場面の始まりに、自分の声の放送を流す(タスク048)
             if x.get(k) is not None: dl[x['id']][k] = x[k]
     elif x.get('lvis') is not None or x.get('nohelp'):   # ふつうの5往復でも、ルルがいない始まり(タスク023 doh_city_t3)
         for k in ('lvis', 'nohelp'):
@@ -411,6 +411,10 @@ SP.ev_wet={pitch:.95,m:[[trav({}),P(4,{o:'#3a8f7a',p:'#2a2a33',h:'#14141a'})]]};
 SP.ev_trav3={pitch:1.05,m:[[trav({hair:'long'}),P(3,{o:'#d9a441',p:'#2a2a33',h:'#241a14'})]]};
 SP.ev_ribbon={pitch:.95,m:[[trav({}),P(4,{o:'#2d8f8a',p:'#44464f',h:'#14141a',pack:1})]]};
 SP.ev_phone={ghost:1,pitch:1.1,m:[[trav({hair:'long'}),P(4,{o:'#5c0632',p:'#2a2a33',h:'#241a14'})]]};
+"""
+SPMER = r"""
+/* 商人(タスク124): 全世界共通の固定キャラ。絵は art.js の merchant(tour/assets/art/npc/t-merchant-front.png)。読めないときはこのドット絵 */
+SP.merchant={pitch:.9,m:[[trav({hair:'curly'}),P(1,{o:'#e0602a',p:'#5a5a3a',h:'#14101a'})]]};
 """
 BGJS = r"""
 BGS.sage=function(){grad(0,98,'#10143a','#2a2f6a',14);for(var i=0;i<26;i++){var sx=(i*47)%320,sy=(i*29)%60;if((Math.floor(t*2)+i)%5)R('#ffe9a8',sx,sy,2,2);else R('#fff',sx,sy,1,1)}
@@ -1465,10 +1469,11 @@ EVJS = r"""
 var EVSLOTS=EVSLOTS_JSON;
 var EVC={sameN:2};   /* 未決定: 同じ型の場面が何回つづいたら「飽き」とみなすか(仮に2) */
 var EVQ=(location.search.match(/[?&]ev=(\\w+)/)||[])[1]||'';
+var EVM=(location.search.match(/[?&]mr=([01])/)||[])[1]||'';   /* 商人(タスク124): 1=必ず出す／0=出さない／なし=確率 */
 function evS(){var e=save.ev;if(!e||typeof e!=='object')e=save.ev={};if(!e.fired||typeof e.fired!=='object')e.fired={};if(typeof e.streak!=='number')e.streak=0;if(typeof e.last!=='string')e.last='';return e}
 function evFx(k){try{Snd.fx('ding')}catch(e){}}
 function evNote(S){
- if(!S||!S.d||S.d.win||TRIP.restToday())return;var e=evS(),k=S.d.kind||'std';
+ if(!S||!S.d||S.d.win||S.d.mr||TRIP.restToday())return;var e=evS(),k=S.d.kind||'std';
  if(k==='ev'||k==='short'){e.streak=0;e.last=k}
  else if(k===e.last)e.streak++;else{e.last=k;e.streak=1}
  storeSave()}
@@ -1479,6 +1484,12 @@ function evGate(at,key,cont){
   if(x.at!==at||x.key!==key||e.fired[x.id]||!DLG[x.vid])continue;
   if(x.need&&!(save.seen[x.need]>0))continue;
   if(x.sign&&!evBored())continue;
+  if(x.p!=null){   /* 商人(タスク124)だけ確率の別枠。置き場ごとに1回だけ抽選して記録。都市ごとに会うのは最大1回。?mr=1 で必ず／?mr=0 で出さない。飽きたサイン(streak/last)には触らない */
+   if(EVM==='0'||e.fired['mr_'+x.city])continue;
+   e.fired[x.id]=1;if(!(EVM==='1'||Math.random()<x.p)){storeSave();continue}
+   e.fired['mr_'+x.city]=1;storeSave();
+   var pm=PBY[key]||(G.scene&&G.scene.pl)||PBY[Object.keys(PBY)[0]];
+   G.evCont=cont;startVid(pm,x.vid,'ev');return true}
   e.fired[x.id]=1;e.streak=0;e.last='ev';storeSave();
   var pl=PBY[key]||(G.scene&&G.scene.pl)||PBY[Object.keys(PBY)[0]];
   G.evCont=cont;startVid(pl,x.vid,'ev');return true}
@@ -1521,11 +1532,11 @@ function paSay(text,rate,pitch,done){
   u.onstart=function(){if(my===sayTok)paMark(1)};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
  setTimeout(fin,text.length*85+2200)}
 """
-import conv_data
+import conv_data, merchant_data
 EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False))
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
-EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(event_data.SLOTS + doha_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
+EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
 
 def ev_patches(o):
     o = rep(o, KBASE, KBASE + "K.dream={bpm:function(){return 64},amb:function(){loopNoise(400,.6,.015,.08,.01,'lowpass')},"
@@ -1800,7 +1811,7 @@ print('missing IPA (all):', missing)
 
 # ---------- アテネ(tour/athens/index.html。タスク090 到着・タスク091 街と出発) ----------
 da = sub('ath_')
-main = MAIN_ATH % dict(dlg=J(da), sp=SPA, bg=BGA, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(AARR), city=J(ACITY), dep=J(ADEP), ids=J(ATH_IDS))
+main = MAIN_ATH % dict(dlg=J(da), sp=SPA + SPMER, bg=BGA, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(AARR), city=J(ACITY), dep=J(ADEP), ids=J(ATH_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', '../rovaniemi/?check=1').replace('__OTHER_LABEL__', 'ロヴァニエミ').replace('/*CHKX*/', "var a3=el('a','b','ローマへ(点検モードのまま)');a3.href='../rome/?check=1';r2.appendChild(a3);")
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1')return'athmetro';if(v==='ath_cafe1')return'athcafe';if(v==='ath_shop1')return'athshop';if(v==='ath_hotel1')return'athhotel';if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
 o = ev_patches(common(src, 'Europe/Athens'))
@@ -1836,7 +1847,7 @@ print('missing IPA (athens):', missing)
 
 # ---------- ローマ(tour/rome/index.html。タスク094 到着4・街3・出発3) ----------
 dm = sub('rom_')
-main = MAIN_ROM % dict(dlg=J(dm), sp=SPM, bg=BGM, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(MARR), city=J(MCITY), dep=J(MDEP), ids=J(ROM_IDS))
+main = MAIN_ROM % dict(dlg=J(dm), sp=SPM + SPMER, bg=BGM, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(MARR), city=J(MCITY), dep=J(MDEP), ids=J(ROM_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', '../athens/?check=1').replace('__OTHER_LABEL__', 'アテネ').replace('/*CHKX*/', "var a3=el('a','b','チューリッヒへ(点検モードのまま)');a3.href='../zurich/?check=1';r2.appendChild(a3);")
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
         'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain'}
@@ -1873,7 +1884,7 @@ print('rome built', len(o), 'bytes; dialogues', len(dm), 'words', sum(len(v['wor
 print('missing IPA (rome):', missing)
 # ---------- チューリッヒ(tour/zurich/index.html。タスク096 到着・街・出発。アテネの作りと同じ) ----------
 dz = sub('zur_')
-main = MAIN_ZUR % dict(dlg=J(dz), sp=SPZ, bg=BGZ, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(ZARR), city=J(ZCITY), dep=J(ZDEP), ids=J(ZUR_IDS))
+main = MAIN_ZUR % dict(dlg=J(dz), sp=SPZ + SPMER, bg=BGZ, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(ZARR), city=J(ZCITY), dep=J(ZDEP), ids=J(ZUR_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', '../rome/?check=1').replace('__OTHER_LABEL__', 'ローマ').replace('/*CHKX*/', "var a3=el('a','b','フランクフルトへ(点検モードのまま)');a3.href='../frankfurt/?check=1';r2.appendChild(a3);")
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={zur_arr1:'zurarr1',zur_locker1:'zurlock',zur_tram1:'zurtram',zur_info1:'zurinfo',zur_cafe1:'zurcafe',zur_shop1:'zurshop',zur_hotel1:'zurhotel',zur_dep_board1:'zurboard',zur_dep_ticket1:'zurticket',zur_dep_train1:'zurtrain'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(zurich-arrival)・街(zurich-street / zurich-hotel)・出発(zurich-departure)。発車標は zurich-board-fra-v1.png を重ねる。読めないときは BGZ(コード描画)にもどる
 o = ev_patches(common(src, 'Europe/Zurich'))
@@ -2053,7 +2064,7 @@ print('missing IPA (singapore):', missing)
 
 # ---------- ニューヨーク(tour/newyork/index.html。タスク100 到着・街・出発) ----------
 dn = sub('nyc_')
-main = MAIN_NYC % dict(dlg=J(dn), sp=SPN, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), ids=J(NYC_IDS))
+main = MAIN_NYC % dict(dlg=J(dn), sp=SPN + SPMER, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), ids=J(NYC_IDS))
 # チェックモードのリンク: 前はリスボン(099)、次はホノルル
 main += _rd('check.js').replace('__OTHER_HREF__', '../lisbon/?check=1').replace('__OTHER_LABEL__', 'リスボン').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);")
 _NID = {'nyc_immig1': 'nycimm', 'nyc_bag1': 'nycbag', 'nyc_customs1': 'nyccust', 'nyc_taxi1': 'nyctaxi', 'nyc_cafe1': 'nyccafe', 'nyc_shop1': 'nycshop',
@@ -2127,7 +2138,7 @@ print('missing IPA (lisbon):', missing)
 
 # ---------- ロンドン(tour/london/index.html。タスク098 到着4・街3・出発3) ----------
 dn = sub('lon_')
-main = MAIN_LON % dict(dlg=J(dn), sp=SPLN, bg=BGLN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LNARR), city=J(LNCITY), dep=J(LNDEP), ids=J(LON_IDS))
+main = MAIN_LON % dict(dlg=J(dn), sp=SPLN + SPMER, bg=BGLN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LNARR), city=J(LNCITY), dep=J(LNDEP), ids=J(LON_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト')
 _LID = {'lon_arr1': 'lonarr', 'lon_tube1': 'lontube', 'lon_info1': 'loninfo', 'lon_luggage1': 'lonbag', 'lon_cafe1': 'loncafe', 'lon_shop1': 'lonshop',
         'lon_hotel1': 'lonhotel', 'lon_dep_board1': 'londboard', 'lon_dep_ticket1': 'londtick', 'lon_dep_gate1': 'londgate'}
@@ -2164,7 +2175,7 @@ print('missing IPA (london):', missing)
 
 # ---------- バンコク(tour/bangkok/index.html。タスク104 到着4・街3・出発3) ----------
 dn = sub('bkk_')
-main = MAIN_BKK % dict(dlg=J(dn), sp=SPBK, bg=BGBK, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(BKARR), city=J(BKCITY), dep=J(BKDEP), ids=J(BKK_IDS))
+main = MAIN_BKK % dict(dlg=J(dn), sp=SPBK + SPMER, bg=BGBK, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(BKARR), city=J(BKCITY), dep=J(BKDEP), ids=J(BKK_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', '../singapore/?check=1').replace('__OTHER_LABEL__', 'シンガポール')   # タスク103が入ったので、前の寄港地(シンガポール)への点検リンクにした
 _BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi', 'bkk_rail1': 'bkkrail', 'bkk_street1': 'bkkpier', 'bkk_cafe1': 'bkkcafe',
         'bkk_hotel1': 'bkkhotel', 'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate'}

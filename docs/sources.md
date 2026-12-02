@@ -202,3 +202,12 @@
 - 渡し船(ワット・アルンの対岸): https://www.phuket101.net/bangkok/riding-river-boats/ ・ https://thaiest.com/thailand/bangkok/ferry-crossing ・ https://www.khaosanroad.com/articles/bangkok-temple-boat-tour
 - 台詞に金額・率・運賃・タクシー代・手数料・SIMの値段・時刻・便名・航空会社名を出していない(情報源ごとに金額や条件が食い違うため)。
 - 未確認: 実機(マイク・音・見え方)。Rabbitカードの件は二次情報。BKK→羽田の航空会社・便名は未確定なので台詞に出さない。
+
+## タスク124(旅の安全・断る練習。一次情報)
+
+- NYC: https://www.ny.us.emb-japan.go.jp/jp/ParkAve299/Vol.25.html
+- バンコク: https://www.th.emb-japan.go.jp/itpr_ja/news_20260122.html ・ https://www.th.emb-japan.go.jp/files/000207735.pdf ・ http://www.anzen.mofa.go.jp/m/mbcrimesituation_007.html
+- ローマ: http://www.anzen.mofa.go.jp/m/mbcrimesituation_153.html
+- ロンドン: https://www.met.police.uk/police-forces/metropolitan-police/areas/campaigns/2022/staying-safe-in-london ・ https://www.uk.emb-japan.go.jp/itpr_ja/anzentaisaku_2026_04_06.html
+- アテネ: https://www.anzen.mofa.go.jp/info/pcsafetymeasure_158.html
+- チューリッヒ: https://www.anzen.mofa.go.jp/info/pcsafetymeasure_159.html
