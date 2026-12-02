@@ -40,7 +40,7 @@ def match(a, b, tol=4): return float((np.abs(a - b) <= tol).all(axis=2).mean())
 ALLEY = {'bg': 'doha-souq-alley-v1.png', 'lan': 'doha-souq-alley-lanterns-strip.png', 'clo': 'doha-souq-alley-cloth-strip.png'}
 SQ = {'bg': 'doha-souq-square-v1.png', 'clo': 'doha-souq-square-cloth-strip.png', 'bird': 'doha-souq-square-birds-strip.png'}
 SCENES = [('doh_city_t1', 'dalley'), ('doh_city_t2', 'dalley'), ('doh_city_t3', 'dalley'), ('doh_ev_h_prayer', 'dalley'),
-          ('doh_city_s1', 'dsouq'), ('doh_city_s2', 'dsouq'), ('doh_city_s3', 'dsouq')]
+          ('doh_city_s1', 'dsouq'), ('doh_city_s2', 'dalley'), ('doh_city_s3', 'dsouq')]   # タスク131: 布の店 s2 は地の文が店内なので、広場でなく路地(dalley)の絵に当て直した
 
 # ---- B(素材): サイズ ----
 for n, sz in [('doha-souq-alley-v1.png', (1536, 960)), ('doha-souq-alley-lanterns-strip.png', (3072, 960)), ('doha-souq-alley-cloth-strip.png', (3072, 960)),
