@@ -21,7 +21,7 @@
 - 画面に出る日本語は、選ぶカード2枚（かご/布、手袋/ぼうし）だけ。
 
 ## 数字（テスト）
-- 新規 `tour-src/tests/test_shop120.py`：**53項目 全部OK**（台本・置き場・通し・ルル在不在・ヘルプ有無・詰まり3段階・絵・既存を壊さない・JSエラー0）。
+- 新規 `tour-src/tests/test_shop120.py`：**43項目 全部OK**（台本・置き場・通し・ルル在不在・ヘルプ有無・詰まり3段階・絵・既存を壊さない・JSエラー0）。
 - 既存74本を実行。私の変更で落ちた分は修正し再実行して合格：bangkok104（131 OK）・london098（136 OK）・gasshuku078（58 OK）・eikaiwa068・stay058・lobby066・rollout057_2 の店番由来の失敗。
 - 元の main でも落ちていたもの（私の変更と無関係）：check062・corniche070・eikaiwa073・hotelroom075・lobby077/077b・people047・souq071・time032・trip030・departure054・rollout057_1（時間切れ）。gasshuku078 の 8c（コマ送りの時間）は負荷で揺れる既知の不安定。
 - 既存テストの更新（数え直し）：rollout057_1〜4 の flow2 場面数に店番の場面を加え、「nbo_ev_ は flow2 なし」の除外に店番2本を追加／eikaiwa068・gasshuku078・departure054 の ART 比較から `nzakka` `rsouv` を除外／stay058 は `?ev=off`（市場の後の店番イベントを出さない）で実行。

@@ -531,5 +531,5 @@
 - `tour-src/shop_data.py` を新設。`nbo_ev_shop1`（ナイロビ雑貨屋・ルルあり）と `rvn_ev_shop2`（ロヴァニエミお土産屋・途中でルルが離れ、キングひとり）。割りこみ（ev）の型で、置き場は SLOTS: マーケットの後／村の広場の後・1回きり。
 - build.py に追加: 客のターンの `slow`（失敗1・2回目でゆっくり言い直し、3回目の受け）、`nh`（ルル不在の間ヘルプなし）、ルル不在時の自動救済（客が受ける）。
 - 絵: `ART.nzakka` / `ART.rsouv`、店主は `tour/assets/art/npc/`（原本は `docs/materials/120/`）。客は既存NPCの流用。
-- テスト: `test_shop120.py`（53項目）。詳細は `docs/pm/deliverables/120-shop-event-report-v1.md`。
+- テスト: `test_shop120.py`（43項目）。詳細は `docs/pm/deliverables/120-shop-event-report-v1.md`。
 - 未確認: 実機のマイク・声・見え方。PMへ: 店名を出すか／客の専用絵／置き場。

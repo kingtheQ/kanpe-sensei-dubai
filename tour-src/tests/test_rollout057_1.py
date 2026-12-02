@@ -38,7 +38,7 @@ dl = json.loads(j.stdout.strip().split('\n')[-1])
 cnt_flow2 = sorted(k for k, v in dl.items() if v.get('flow2') and not k.startswith(('ath_', 'rom_', 'fra_', 'rvn_', 'zur_', 'hnl_', 'syd_')))   # アテネ(090・091)・ローマ(094)・チューリッヒ(096)・フランクフルト(097)・ロヴァニエミ(095=057第4弾。test_rollout057_4.py)は新形式の別の弾
 HND2 = ['hnd_checkin_ow', 'hnd_checkin_star', 'hnd_sec', 'hnd_exit', 'hnd_gate_ow', 'hnd_gate_star', 'hnd_board_ow', 'hnd_board_star', 'hnd_plane_ow', 'hnd_plane_star', 'hnd_return']   # 第2弾(羽田11場面。確認は test_rollout057_2.py)
 DOH3 = ['doh_immig1','doh_immig2','doh_bag1','doh_bag2','doh_sim1','doh_sim2','doh_taxi','doh_metro','doh_city_t1','doh_city_t2','doh_city_t3','doh_city_h1','doh_city_h2','doh_city_h3','doh_city_h4','doh_city_s1','doh_city_s2','doh_city_s3','doh_city_r1','doh_city_r2','doh_city_r3','doh_city_c1','doh_city_c2','doh_city_c3','doh_dep_checkin','doh_dep_passport','doh_dep_bear','doh_dep_train','doh_dep_orchard','doh_dep_lounge','doh_dep_gate','doh_dep_plane']   # タスク092(第3弾)
-chk('S0 flow2 の場面は nbo_java1 + 第1弾の28場面 = 29 + 第2弾の羽田11場面 + 第3弾のドーハ32場面(イベントには付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(['nbo_ev_shop1', 'rvn_ev_shop2'] + SCN + ['nbo_java1'] + HND2 + DOH3), len(cnt_flow2))
+chk('S0 flow2 の場面は nbo_java1 + 第1弾の28場面 = 29 + 第2弾の羽田11場面 + 第3弾のドーハ32場面(イベントには付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(['nbo_ev_shop1'] + SCN + ['nbo_java1'] + HND2 + DOH3), len(cnt_flow2))
 for sid in SCN:
     d_ = dl[sid]; L = d_['lines']; cards = [i for i, l in enumerate(L) if l.get('cards')]
     opts = L[cards[0]]['opts'] if cards else []
