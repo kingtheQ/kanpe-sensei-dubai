@@ -2095,9 +2095,13 @@ function drawFront(){
   if(speaker.ghost){R('#f4f1e8',236,6,72,70);R('#1d2a44',239,9,66,64);sp2r(speaker.m[0][0],speaker.m[0][1],254,14,3,14);T('☎',296,16,9,'#ffd36a');
    if(spSay){R('#05070f',250,60,20,12);R('#f4f1e8',251,61,18,10);T('…',260,66,8,'#05070f')}return}
   var bob=spSay&&Math.floor(t*6)%2?-1:0,n=speaker.m.length,gap=n>1?52:0,baseX=(n>1?150:206)+spX;
-  for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
+  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)))pimg=null;
+  if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);
+   if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}
+   c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}
+  else{for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
    c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}
-  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;R('#05070f',bx-8,by2-1,17,12);R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}
+  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;R('#05070f',bx-8,by2-1,17,12);R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}
 
 /* ---------- マップ ---------- */
 var mapEl=$m('map'),pathsEl=$m('paths'),nodeEls={},heroEl,buddyEl;
@@ -2333,10 +2337,14 @@ function setupAction(act,stat,toks,spans,T){
  G.mute=function(){if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;Snd.duck(0);if(act.isConnected)setIdle();heardEl.textContent=''};
  function finish(txt,conf){
   if(!String(txt||'').replace(/\s+/g,'')){noResult();return}   /* 086: 中身のない結果は「聞き取れなかった」。失敗には数えない */
-  var res=analyze(tgToks,txt);renderEval(card,spans,toks,res,heardEl);
+  var res=analyze(tgToks,txt),cq=clarCheck(res,T);
+  if(cq&&cq.ask){resetCard();heardEl.textContent=''}else renderEval(card,spans,toks,res,heardEl);   /* 119: 聞き返しのときは「間違い」の印を出さない(カンペは出したまま) */
   plogAdd({ts:Date.now(),v:G.scene?G.scene.vid:'',tg:tgToks.join(' '),hd:String(txt||'').slice(0,200),cf:conf||0,ok:res.okN,n:res.n,
    miss:res.words.filter(function(w){return !w.ok}).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}})});
   noHear=0;
+  if(cq&&cq.ask){stat.className='stat';stat.textContent='';onClarify(cq.heard,cq.tgt,T);return}   /* 119: 意味の変わる単語の食い違い → 相手が聞き返す(失敗に数えない) */
+  if(cq&&cq.fail){stat.className='stat ng';stat.textContent='';onFail();return}
+  if(cq&&cq.ack)G.ack='Oh, '+cq.ack+'!';   /* 119: 言い直して通じた → 「Oh, close!」と合点してから台本の返事へ */
   var pct=Math.round(res.ratio*100),cnt=res.okN+'/'+res.n+'語 '+pct+'%';
   /* 7割以上でOK(グアム編と同じ)。赤い語は記録に入り、羽田の発音教室で練習する */
   if(res.ratio>=0.7){stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}
@@ -2486,6 +2494,33 @@ function setupActionTimer(act,stat,toks,spans,T){
  stat.className='stat';stat.textContent='';
  act.addEventListener('pointerdown',down);act.addEventListener('pointerup',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointercancel',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointerleave',function(e){if(pressed)up(e)});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
+/* ---------- 聞き返し(タスク119) ----------
+   発話ターンで、意味を担う単語が「別の単語」に聞こえたとき(例: close→cross)、相手は肯定して通り過ぎず、聞こえた単語を疑問形で聞き返す(「Cross?」)。
+   ・聞き返しは失敗ではない: ブザー・シェイク・失敗回数(G.tries)・「間違い」の印なし。カンペは出したまま、マイクがまた開く。会話を止めるためでなく続けるためのもの。
+   ・言い直して通じたら「Oh, close!」→ 台本の返事(onPass)へ。通じなければ既存の失敗の流れ(おてほん自動→もう一度→3回目はルルが代行)に合流する(1つの発話ターンで聞き返すのは1回だけ)。
+   ・対象: 7割以上で今は合格になる発話のうち、意味を担う単語(機能語でない・活用違いでない・聞こえた語がそれなりに近い)が別の語に聞こえたもの。
+   ・対象外: 診断ターン(T.diag)・強化合宿・フリー会話カフェの場面(d.freetalk)。聞き取れなかった(認識結果なし)ときは従来どおり(086) */
+var CLAR_STOP={a:1,an:1,the:1,to:1,of:1,in:1,on:1,at:1,for:1,and:1,or:1,but:1,so:1,is:1,am:1,are:1,was:1,were:1,be:1,been:1,do:1,does:1,did:1,i:1,you:1,he:1,she:1,it:1,we:1,they:1,me:1,my:1,your:1,his:1,her:1,its:1,our:1,their:1,this:1,that:1,these:1,those:1,there:1,here:1,can:1,could:1,will:1,would:1,shall:1,should:1,may:1,might:1,must:1,have:1,has:1,had:1,with:1,from:1,by:1,as:1,if:1,than:1,then:1,too:1,um:1,uh:1,please:1,oh:1,ok:1,okay:1,us:1,him:1,them:1};
+function clarInfl(a,b){var s=a.length<b.length?a:b,l=a.length<b.length?b:a;return l.indexOf(s)===0&&/^(s|es|ed|d|ing|er|ers|ly|y)$/.test(l.slice(s.length))}
+/* 聞き返す対象の単語(最初の1つ)を返す。なければ null */
+function clarPick(res){
+ for(var i=0;i<res.words.length;i++){var w=res.words[i];if(w.ok||w.k!=='diff'||!w.h||/\s/.test(w.h))continue;
+  var t=missKey(w.t),h=String(w.h).replace(/[^a-z']/g,'');
+  if(t.length<3||h.length<2||t===h||CLAR_STOP[t]||CLAR_STOP[h]||clarInfl(t,h))continue;
+  if(lev(t,h)/t.length>.6)continue;
+  return {tgt:t,heard:h}}
+ return null}
+function clarCheck(res,T){
+ if(G.camp||!G.scene||!T||T.diag||(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))||res.ratio<.7)return null;
+ var c=G.clar&&G.clar.s===G.scene&&G.clar.ti===G.ti?G.clar:null;
+ if(c){var w=null;res.words.forEach(function(x){if(missKey(x.t)===c.tgt)w=x});
+  if(w&&w.ok){G.clar=null;return {ack:c.tgt}}
+  return {fail:1}}   /* 言い直しても通じない: 聞き返しはもうしない。7割以上でも、既存の流れ(失敗)に合流する → finish が onFail へ */
+ var p=clarPick(res);return p?{ask:1,tgt:p.tgt,heard:p.heard}:null}
+function onClarify(heard,tgt,T){
+ G.clar={s:G.scene,ti:G.ti,tgt:tgt};G.phase='retry';
+ var line=heard.charAt(0).toUpperCase()+heard.slice(1)+'?';npcMsg(line,whoNow());spSay=true;
+ say(line,.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
 var RETRY=["Sorry, one more time?","Could you say that again, please?","Pardon? Once more, please."];
 var THANKS=["Okay.","Sure.","I see.","Right.","Got it.","Of course."];
 /* 086: 聞き取れなかった(認識結果なし)。失敗に数えず、お手本を1回流してまた聞く。強化合宿(camp78)は専用の流れ */
@@ -2523,7 +2558,7 @@ function advance(){
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
 function onPass(){
  var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}
- Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=THANKS[Math.floor(Math.random()*THANKS.length)];npcMsg(th,whoNow());spSay=true;
+ Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||THANKS[Math.floor(Math.random()*THANKS.length)];G.ack=null;G.clar=null;npcMsg(th,whoNow());spSay=true;
  sayNpc(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */

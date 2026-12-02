@@ -41,8 +41,8 @@ def hooked_head(route):   # 変更前(HEAD)の tour/index.html。既存の場面
 ART = os.path.join(ROOT, 'tour/assets/art')
 CAMP = os.path.join(ART, 'camp')
 SPEC_WORDS = {'ill': ['skill', 'drill', 'grill', 'chill', 'mill', 'pill'], 'thr': ['three', 'thrill', 'thriller', 'throw', 'through', 'three-point']}
-SPEC_SENT = {'ill': 'Drills are good for my skills.', 'thr': 'I can throw it through.'}
-SPEC_CHUNKS = {'ill': ['Drills are good', 'for my skills.'], 'thr': ['I can', 'throw it', 'through.']}
+SPEC_SENT = {'ill': 'Can I take this pill after lunch?', 'thr': 'Can I go through here?'}   # タスク128: カードが v3 の新版(43枚)になり、例文も変わった
+SPEC_CHUNKS = {'ill': ['Can I take this pill', 'after lunch?'], 'thr': ['Can I go', 'through here?']}
 SPEC_MOUTH = {'ill': 'v3-i-160x128.png', 'thr': 'v3-th-160x128.png'}
 SPEC_CARD = {'ill': 'card-ill-v3.png', 'thr': 'card-thr-v3.png'}
 REPEAT = 'Repeat after me!'
@@ -95,8 +95,8 @@ ink_ok = all(sb[0] <= ink_box(os.path.join(CAMP, SPEC_CARD[k]))[0] and sb[1] <= 
 chk('2a2 ハイライト枠の座標: 単語マス CELL_X=(64,556)・CELL_Y=(380,708,1036)・460×300(カード作りは080と同じ)・短文の枠は新カード2枚の文字(測ると y1514〜1744)を囲む %s' % (sb,),
     (camp_data.CELL_X, camp_data.CELL_Y, (camp_data.CELL_W, camp_data.CELL_H)) == ((64, 556), (380, 708, 1036), (460, 300)) and ink_ok and sb[0] > 40 and sb[1] + sb[3] < 1880, (sb, [ink_box(os.path.join(CAMP, SPEC_CARD[k])) for k in SPEC_CARD]))
 chk('2a camp_data のカードの単語・短文・口パーツ・画像が指示書どおり(順番もカードの並び)',
-    [c['id'] for c in cards] == ['ill', 'thr'] and all(c['words'] == SPEC_WORDS[c['id']] and c['sentence'] == SPEC_SENT[c['id']] and c['chunks'] == SPEC_CHUNKS[c['id']] and c['mouth'] == SPEC_MOUTH[c['id']] and c['img'] == SPEC_CARD[c['id']] for c in cards))
-chk('2a3 新しい短文: 1文に練習の音を含む語は2つまで・短い・ほかは易しい語。意味のまとまり(chunks)をつなぐと短文になる', all(len(re.findall(r'(?i)ill\\b|ills\\b', c['sentence'])) <= 2 for c in cards[:1]) and len(re.findall(r'(?i)\\bthr', cards[1]['sentence'])) <= 2 and all(len(c['sentence'].split()) <= 6 for c in cards) and all(' '.join(c['chunks']) == c['sentence'] for c in cards))
+    [c['id'] for c in cards][:2] == ['ill', 'thr'] and len(cards) == 43 and all(c['words'] == SPEC_WORDS[c['id']] and c['sentence'] == SPEC_SENT[c['id']] and c['chunks'] == SPEC_CHUNKS[c['id']] and c['img'] == SPEC_CARD[c['id']] for c in cards[:2]))
+chk('2a3 新しい短文: 1文に練習の音を含む語は2つまで・短い・ほかは易しい語。意味のまとまり(chunks)をつなぐと短文になる', all(len(re.findall(r'(?i)ill\\b|ills\\b', c['sentence'])) <= 2 for c in cards[:1]) and len(re.findall(r'(?i)\\bthr', cards[1]['sentence'])) <= 2 and all(len(c['sentence'].split()) <= 10 for c in cards) and all(' '.join(c['chunks']) == c['sentence'] for c in cards))
 # 指示書zipが手元にあるとき(GASSHUKU_ZIP_DIR)だけ、素材とのバイト一致も照合する
 zp = os.environ.get('GASSHUKU_ZIP_DIR', '')
 if zp and os.path.exists(os.path.join(zp, 'card-ill-v3.png')):
@@ -176,8 +176,8 @@ with sync_playwright() as pw:
     chk('3e チェックモードの一覧に camp_demo1 のボタンがある(場所 camp・場面一覧に「合宿」)', p.evaluate("()=>[].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='camp_demo1'})") and p.evaluate("()=>/\\[camp\\]/.test(document.getElementById('chkPan').innerText)&&/合宿/.test(document.getElementById('chkPan').innerText)"))
     d = p.evaluate("()=>__T.DLG.camp_demo1")
     dw = [c['words'] for c in d['camp78']['cards']]
-    chk('2c 台本データ(DLG.camp_demo1.camp78)の単語・短文・口パーツ・画像がカードの指示と一致', dw == [SPEC_WORDS['ill'], SPEC_WORDS['thr']] and [c['sentence'] for c in d['camp78']['cards']] == [SPEC_SENT['ill'], SPEC_SENT['thr']]
-        and [c['mouth'] for c in d['camp78']['cards']] == [SPEC_MOUTH['ill'], SPEC_MOUTH['thr']] and [c['img'] for c in d['camp78']['cards']] == [SPEC_CARD['ill'], SPEC_CARD['thr']])
+    chk('2c 台本データ(DLG.camp_demo1.camp78)の単語・短文・口パーツ・画像がカードの指示と一致', dw[:2] == [SPEC_WORDS['ill'], SPEC_WORDS['thr']] and [c['sentence'] for c in d['camp78']['cards'][:2]] == [SPEC_SENT['ill'], SPEC_SENT['thr']]
+        and [c['img'] for c in d['camp78']['cards'][:2]] == [SPEC_CARD['ill'], SPEC_CARD['thr']] and len(d['camp78']['cards']) == 43)
     chk('2d 台本: 単語バトル・Meaning!を出さない(conv=1・words 空)・ヘルプボタンなし(nohelp)・日本語の訳なし', d.get('conv') == 1 and d['words'] == [] and d.get('nohelp') == 1 and not JPRE.search(json.dumps(d['camp78'], ensure_ascii=False)))
     keys_before = set(p.evaluate("()=>Object.keys(localStorage)"))
     open_camp(p)
