@@ -5479,6 +5479,29 @@ ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,s
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
 ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',npcS:{c_spice:'n131-doh-spice'},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
+/* ドーハの残り23場面+ハブ2つの実画(タスク133): PM素材ライブラリの描き直し絵(1536×960・人なし・文字は看板だけ)。結びは doha 側 artIdFor だけ(ナイロビ側には入れない)。
+   人物は dalley/dsouq と同じ mode:'wide'(前向きのキング124px・頭70px。相手の頭pxはキング×1.0〜1.1: 絵の相手は74px、ドット絵の相手は頭6行×px:12=72px)。右から歩いて入り(dir:-1)、ルル(左)・キング(右)の順で止まる。
+   base=足もとの高さは、背景ごとに床の範囲(奥の壁・カウンター・ベルトの下端)を測り、足もとの列に床のタイル目しかないことを画素で確かめて決めた。カウンターの向こうの係員は clip=カウンター天板の高さで切り、頭と肩だけ見せる。
+   座り(h2 の肘かけ椅子・庭のベンチ)は、絵に椅子・ベンチがついているので、足裏=絵の下端=その椅子の足の底を床に置く(影なし。背景の家具には重ねない)。
+   dbag=手荷物(床 y≥600。ベルト2つ。ふたりはベルトの手前 y=930)・dsim=Ooredoo(カウンター天板 y=484。dsim2=列のとなりの人は店員ではないので床に立つ)・dtaxi=乗り場(歩道 y≥840)・dmetro=改札(床 y≥670)
+   dlobby=ホテルのロビー(h2。ソファの足の底 y=660。肘かけ椅子の客は右はし)・drest=スークのレストラン(床 y≥660。テーブルは y616〜760)・dbreak=朝食の部屋(h3。床 y≥660)・hotel2=h4 チェックアウトは h1 と同じフロント(hotel-front.png)
+   dcheck=出発カウンター(カウンター上端 y=508・床 y≥604)・dsouth=クマの広場(床 y≥600)・dtrain=列車の乗り場(床 y≥600)・dorch=果樹園の広場(石の広場は x504〜1034・y≥800だけ歩ける)・dlng=ラウンジの前(床 y≥640)・dgate=ゲート(床 y≥660)・dcabin=機内(通路 x566〜970・y=940) */
+ART.dbag={bg:'doha-baggage-v1.png',mode:'wide',base:930,dir:-1,lulu:600,king:710,suit:830,npc:{x:1000,px:12},fx:''};
+ART.dsim={bg:'doha-sim-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,suit:830,npc:{x:770,px:12,top:388,clip:484},fx:''};
+ART.dsim2={bg:'doha-sim-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,suit:830,npc:{x:1010,px:12},fx:''};
+ART.dtaxi={bg:'doha-taxi-v1.png',mode:'wide',base:935,dir:-1,lulu:520,king:630,suit:740,npc:{x:1000,px:12},fx:''};
+ART.dmetro={bg:'doha-metro-v1.png',mode:'wide',base:920,dir:-1,lulu:560,king:670,suit:780,npc:{x:1010,px:12},fx:''};
+ART.dlobby={bg:'doha-hotel-lobby-v1.png',mode:'wide',base:900,dir:-1,lulu:560,king:670,suit:780,npc:{x:1380,px:12},fx:'',npcS:{c_guest:'n131-doh-guest-map'},npcP:{c_guest:{x:1380,by:760,sit:1}}};
+ART.drest={bg:'doha-restaurant-v1.png',mode:'wide',base:900,dir:-1,lulu:460,king:570,nosuit:1,suit:0,npc:{x:860,px:12},fx:'',npcS:{c_waiter:'n131-doh-waiter',c_waiter2:'n131-doh-waiter'}};
+ART.dbreak={bg:'doha-hotel-breakfast-v1.png',mode:'wide',base:900,dir:-1,lulu:430,king:540,nosuit:1,suit:0,npc:{x:860,px:12},fx:''};
+ART.hotel2=Object.assign({},ART.hotel,{npcS:{c_front2:'o-front-woman-blonde-suit'}});   /* h4 のフロント係は h1 と同じ机・同じ大きさの絵(室内の基準273px) */
+ART.dcheck={bg:'doha-checkin-v1.png',mode:'wide',base:880,dir:-1,lulu:600,king:710,suit:830,npc:{x:660,px:12,top:416,clip:512},fx:''};
+ART.dsouth={bg:'doha-lampbear-v1.png',mode:'wide',base:900,dir:-1,lulu:560,king:670,nosuit:1,suit:0,npc:{x:960,px:12},fx:''};
+ART.dtrain={bg:'doha-train-v1.png',mode:'wide',base:900,dir:-1,lulu:620,king:730,nosuit:1,suit:0,npc:{x:1000,px:12},fx:''};
+ART.dorch={bg:'doha-orchard-v1.png',mode:'wide',base:945,dir:-1,lulu:590,king:700,nosuit:1,suit:0,npc:{x:900,px:12},fx:'',npcS:{d_bench:'n131-doh-traveler-suitcase'},npcP:{d_bench:{x:900,by:945,sit:1}}};
+ART.dlng={bg:'doha-lounge-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,nosuit:1,suit:0,npc:{x:1150,px:12},fx:''};
+ART.dgate={bg:'doha-gate-v1.png',mode:'wide',base:890,dir:-1,lulu:600,king:710,suit:820,npc:{x:1000,px:12},fx:''};
+ART.dcabin={bg:'doha-cabin-v1.png',mode:'wide',base:940,dir:-1,lulu:640,king:760,nosuit:1,suit:0,npc:{x:880,px:12},fx:''};
 /* フランクフルト(タスク097): 背景は PM 制作の v1(実写真を下絵に描き直した版。1536×960・人なし・2px粒)。ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836。アテネと同じ)。相手は、ふたりの近くの床に立つ。
    到着=frankfurt-arrival-v1(Hbf大ホール。大発車標 x96〜1442・y224〜410、案内板 y436〜480、ベーカリー x352〜714・y600〜720、KIOSK x840〜1042、床 y≥720)。
    frafbakery の店員はベーカリーの前(x560・足もと y800)、frafinfo は「ReiseZentrum」の案内板の下(x1000)、fraftram・frafarr・frafboard はふたりの右。

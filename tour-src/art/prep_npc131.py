@@ -17,6 +17,7 @@ HEAD = {'doh-karak': 320, 'doh-student-book': 320, 'doh-traveler-suitcase': 320,
 # (出力の接頭辞, 元絵, 目標の頭px)
 JOBS = [('n131-', 'doh-karak', 74), ('n131-', 'doh-student-book', 74), ('n131-', 'doh-spice', 74), ('n131-', 'doh-cloth', 74), ('n131-', 'doh-dhow-captain', 74),
         ('n131-', 'rvn-staff', 56),
+        ('n131-', 'doh-guest-map', 74), ('n131-', 'doh-traveler-suitcase', 74), ('n131-', 'doh-waiter', 74),   # タスク133: ドーハのロビー・庭・レストランが実画になったので、大きな場面用(頭74px=ほかのドーハの相手と同じ)も作る
         ('n131s-', 'doh-guest-map', 25), ('n131s-', 'doh-traveler-suitcase', 25), ('n131s-', 'doh-waiter', 25), ('n131s-', 'rvn-family', 25), ('n131s-', 'rvn-blanket', 25)]
 def main():
     for pre, name, target in JOBS:

@@ -73,7 +73,7 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.route(re.compile(r'.*/tour/doha/index\.html.*'), hooked); pg.goto(base + '/tour/doha/index.html'); pg.wait_for_timeout(1000)
     d = pg.evaluate("()=>{var f=__T.artIdFor;return [f({vid:'doh_city_h1',d:{bg:'x'}}),f({vid:'doh_immig1',d:{bg:'dimmig'}}),f({vid:'doh_immig2',d:{bg:'dimmig'}}),f({vid:'doh_dep_passport',d:{bg:'dimmig'}}),f({vid:'nbo_immig1',d:{bg:'immig'}}),f({vid:'doh_x',d:{bg:'immig'}}),f({vid:'hnd_exit',d:{bg:'dimmig'}}),f({vid:'doh_bag1',d:{bg:'dbag'}})]}")
-    chk('ドーハ側 artIdFor', d == ['hotel', 'dimmig', 'dimmig2', 'dimmig', None, None, None, None], d)
+    chk('ドーハ側 artIdFor', d == ['hotel', 'dimmig', 'dimmig2', 'dimmig', None, None, None, 'dbag'], d)   # 最後=タスク133 で doh_bag1(bg dbag) が実画 dbag に結ばれた(ほかは今までどおり。ナイロビ・羽田の同名 bg は結ばない)
     ctx.close()
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.route('**/tour/index.html', hooked); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1000)

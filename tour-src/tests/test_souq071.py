@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     r = p.evaluate("""()=>{var o={};['doh_city_t1','doh_city_t2','doh_city_t3','doh_ev_h_prayer','doh_city_s1','doh_city_s2','doh_city_s3','doh_city_h1','doh_city_h2','doh_city_r1','doh_city_c1','doh_immig1','doh_dep_gate'].forEach(function(v){o[v]=__T.artIdFor({vid:v})});o.none=__T.artIdFor(null);o.nov=__T.artIdFor({});return o}""")
     for v, a in SCENES: chk('A1 %s → %s' % (v, a), r[v] == a, r[v])
     chk("A2 既存の doh_city_h1 → 'hotel'(壊れていない)", r['doh_city_h1'] == 'hotel', r['doh_city_h1'])
-    chk('A3 対象外(h2・r1・入国審査・出発ゲート・S無し)は結ばない', all(r[k] is None for k in ['doh_city_h2', 'doh_city_r1', 'doh_immig1', 'doh_dep_gate', 'none', 'nov']), {k: r[k] for k in ['doh_city_h2', 'doh_city_r1', 'doh_immig1', 'doh_dep_gate']})
+    chk('A3 bg の無い呼び出し(vid だけ・S無し)は結ばない(h2・r1・入国審査・出発ゲートの実画はタスク133で bg つきの場面から結ばれる)', all(r[k] is None for k in ['doh_city_h2', 'doh_city_r1', 'doh_immig1', 'doh_dep_gate', 'none', 'nov']), {k: r[k] for k in ['doh_city_h2', 'doh_city_r1', 'doh_immig1', 'doh_dep_gate']})
     chk("A4 既存(タスク070)の doh_city_c1 → 'dcorn'(壊れていない)", r['doh_city_c1'] == 'dcorn', r['doh_city_c1'])
 
     # ---------------- B. 置き場 ----------------
@@ -138,10 +138,11 @@ with sync_playwright() as pw:
             Image.fromarray(snap(pg).astype('uint8')).save('/tmp/souq071_alley_prayer_canvas.png')
 
     # ---------------- E. 既存 ----------------
-    for vid, want_hidden in [('doh_city_r1', True), ('doh_city_h2', True), ('doh_city_h1', False), ('doh_city_c1', False)]:
+    EXP133 = {'doh_city_r1': 'drest', 'doh_city_h2': 'dlobby', 'doh_city_h1': 'hotel', 'doh_city_c1': 'dcorn'}   # タスク133: r1(レストラン)・h2(ロビー)も実画になった。ほかは今までどおり
+    for vid, want_hidden in [('doh_city_r1', False), ('doh_city_h2', False), ('doh_city_h1', False), ('doh_city_c1', False)]:
         ok = start_scene(vid); p.wait_for_timeout(1500)
         st = p.evaluate("()=>({vid:__T.G.scene&&__T.G.scene.vid,id:__T.artIdFor(__T.G.scene),hid:document.getElementById('sceneA').hidden})")
-        chk('E1 %s: %s' % (vid, '実画にならない(今までの描画)' if want_hidden else "今までどおり実画(%s)" % ('hotel' if vid == 'doh_city_h1' else 'dcorn')), ok and st['vid'] == vid and st['hid'] == want_hidden and (want_hidden or st['id'] == ('hotel' if vid == 'doh_city_h1' else 'dcorn')), st)
+        chk('E1 %s: 実画(%s)' % (vid, EXP133[vid]), ok and st['vid'] == vid and st['hid'] == want_hidden and st['id'] == EXP133[vid], st)
 
     # 通常起動(?check なし)でも t1 に実画(開く手段: 場所に入る)
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160])); q.route(DOHA, hooked)
