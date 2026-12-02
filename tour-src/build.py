@@ -39,7 +39,11 @@ for x in data.D:
                 if _k in p: yl[_k] = p[_k]
             if 'fork' in p: yl['fork'] = p['fork']   # 分かれ目(タスク053): 選ぶまでの時間を測る語
             if 'cards' in p: yl['cards'] = 1   # 日本語の単語カードで選ぶ分かれ目(タスク061)
-            if 'rep' in p: yl['rep'] = {'n': p['rep'][0], 'jp': p['rep'][1]}
+            if 'rep' in p:
+                yl['rep'] = {'n': p['rep'][0], 'jp': p['rep'][1]}
+                if len(p['rep']) > 2: yl['rep']['who'] = p['rep'][2]   # 反応を言う人が別のとき(店番イベント120: ルルの一言)
+            if 'slow' in p: nl['slow'] = p['slow']   # 詰まったとき客がゆっくり言い直す(タスク120): [1回目, 2回目, 3回目で「わかりました」]
+            if p.get('nh'): nl['nh'] = 1   # この番はルルがいない=ヘルプボタンなし(タスク120)
             lines.append(nl); lines.append(yl)
         else:
             (n, njp, y, yjp) = p
@@ -55,6 +59,7 @@ for x in data.D:
         for k in ('lvis', 'nohelp'):
             if x.get(k) is not None: dl[x['id']][k] = x[k]
     if x.get('kind'): dl[x['id']]['kind'] = x['kind']
+    if x.get('shop'): dl[x['id']]['shop'] = 1   # 店番イベント(タスク120): ルルがいない間は、失敗の3回目を客が受ける
     if x.get('reveal'): dl[x['id']]['reveal'] = 1   # タスク085-E: Word Battle を挟まず Meaning!(日本語訳つき答え合わせ)だけ出す(賢者・チケット窓口の5場面)
     if x.get('conv'): dl[x['id']]['conv'] = 1   # 会話に溶かした場面(タスク053): Word Battle と Meaning! を出さない
     if x.get('freetalk'): dl[x['id']]['freetalk'] = 1   # タスク073: 台本パートのあとに、先生が5分の自由会話に誘う(freetalk.js)
@@ -62,7 +67,7 @@ for x in data.D:
     if x.get('flow2'): dl[x['id']]['flow2'] = 1   # 新しい会話の流れ(タスク061): おてほんボタンなし・自動おてほん・発音の数値なし・日本語カード・支払いの演出
     if x.get('keep'): dl[x['id']]['keep'] = x['keep']   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
-import event_data, window_data, doha_data
+import event_data, window_data, doha_data, shop_data
 for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS:
     ln = dl[sc]['lines'][2 * ti]
     assert 'n' in ln, (sc, ti)
@@ -411,6 +416,12 @@ SP.ev_wet={pitch:.95,m:[[trav({}),P(4,{o:'#3a8f7a',p:'#2a2a33',h:'#14141a'})]]};
 SP.ev_trav3={pitch:1.05,m:[[trav({hair:'long'}),P(3,{o:'#d9a441',p:'#2a2a33',h:'#241a14'})]]};
 SP.ev_ribbon={pitch:.95,m:[[trav({}),P(4,{o:'#2d8f8a',p:'#44464f',h:'#14141a',pack:1})]]};
 SP.ev_phone={ghost:1,pitch:1.1,m:[[trav({hair:'long'}),P(4,{o:'#5c0632',p:'#2a2a33',h:'#241a14'})]]};
+/* 店番イベント(タスク120): ナイロビの雑貨屋の店主と客4人。絵は art.js の nzakka(店主は同梱の専用絵)。これは絵が読めないときの保険のドット絵 */
+SP.nbo_keeper={pitch:1.12,m:[[trav({hair:'long'}),P(4,{o:'#2d8f4a',p:'#c8182a',h:'#241a14'})]]};
+SP.nbo_c1={pitch:.9,m:[[trav({}),P(3,{o:'#d9a441',p:'#2a2a33',h:'#14141a'})]]};
+SP.nbo_c2={pitch:1.1,m:[[trav({hair:'long'}),P(1,{o:'#4a6aa8',p:'#3a3a48',h:'#241a14'})]]};
+SP.nbo_c3={pitch:.98,m:[[trav({}),P(4,{o:'#7a8a3a',p:'#44464f',h:'#5a3a24',pack:1})]]};
+SP.nbo_c4={pitch:.88,m:[[trav({hair:'cap'}),P(2,{o:'#8a6a3a',p:'#4a3a2a',h:'#241a14'})]]};
 """
 BGJS = r"""
 BGS.sage=function(){grad(0,98,'#10143a','#2a2f6a',14);for(var i=0;i<26;i++){var sx=(i*47)%320,sy=(i*29)%60;if((Math.floor(t*2)+i)%5)R('#ffe9a8',sx,sy,2,2);else R('#fff',sx,sy,1,1)}
@@ -670,6 +681,12 @@ SP.r_vguide={pitch:1.1,m:[[trav({hair:'long'}),P(4,{o:'#a02a2a',p:'#2a2a33',h:'#
 SP.r_vwoman={pitch:1.14,m:[[trav({hair:'curly'}),P(3,{o:'#2a5a8a',p:'#3a3a48',h:'#5a3a24'})]]};
 SP.r_postclerk={pitch:.92,m:[[trav({hair:'cap'}),P(2,{o:'#c8182a',p:'#2a2a33',h:'#d9d4c6'})]]};
 SP.r_poststand={pitch:1.0,m:[[trav({}),P(1,{o:'#5a6a3a',p:'#44464f',h:'#241a14'})]]};
+/* 店番イベント(タスク120): ロヴァニエミのお土産屋の店主と客4人(絵は art.js の rsouv) */
+SP.rvn_keeper={pitch:1.08,m:[[trav({hair:'long'}),P(4,{o:'#a02a2a',p:'#2b3a5a',h:'#c9c9c9'})]]};
+SP.rvn_c1={pitch:1.1,m:[[trav({hair:'long'}),P(3,{o:'#5a7a3a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.rvn_c2={pitch:.96,m:[[trav({}),P(1,{o:'#d06a2a',p:'#44464f',h:'#241a14',pack:1})]]};
+SP.rvn_c3={pitch:1.14,m:[[trav({hair:'curly'}),P(5,{o:'#2a5a8a',p:'#3a3a48',h:'#c9a45a'})]]};
+SP.rvn_c4={pitch:.9,m:[[trav({hair:'cap'}),P(2,{o:'#7a3b8a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.r_santa={pitch:.72,m:[[trav({hair:'cap'}),P(4,{o:'#c0182a',p:'#8a1020',h:'#f2f0ea'})]]};
 SP.r_herder={pitch:.88,m:[[trav({hair:'cap'}),P(3,{o:'#2a5a8a',p:'#7a2a2a',h:'#3b2a1f'})]]};
 SP.r_family={pitch:1.06,m:[[trav({hair:'long'}),P(2,{o:'#d06a2a',p:'#2a3350',h:'#a07a4a',pack:1})]]};
@@ -1425,7 +1442,7 @@ def record(label, memo=False):
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -1524,8 +1541,21 @@ function paSay(text,rate,pitch,done){
 import conv_data
 EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False))
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
+EVJS += r"""
+/* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
+   台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
+function slowLine(n){var S=G.scene,T=S&&S.turns&&S.turns[G.ti];return (T&&T.slow&&T.slow[n-1])||''}
+function shopRescue(){
+ var S=G.scene,T=S&&S.turns&&S.turns[G.ti];
+ if(!S||!S.d||!S.d.shop||OUT.lvis!==0||!T||!T.slow||!T.slow[2])return false;
+ G.phase='help';G.tries=0;noteWeak(T);G.sid++;clearTimers();stopSay();
+ Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.disabled=true});
+ var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}
+ later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
+ return true}
+"""
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
-EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(event_data.SLOTS + doha_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
+EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(event_data.SLOTS + doha_data.SLOTS + shop_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
 
 def ev_patches(o):
     o = rep(o, KBASE, KBASE + "K.dream={bpm:function(){return 64},amb:function(){loopNoise(400,.6,.015,.08,.01,'lowpass')},"
@@ -1533,6 +1563,11 @@ def ev_patches(o):
     o = rep(o, "if(s0&&s0.gold)save.gold=1;", "if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;"
         "if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}")
     o = rep(o, "sign:d.sign,tv:d.tv};", "sign:d.sign,tv:d.tv,lvis:d.lvis};")
+    # ---- 店番イベント(タスク120): ルルがいない番はヘルプなし／詰まったら客がゆっくり言い直す／ルルがいない間の3回目は客が受ける ----
+    o = rep(o, "function addHelp(T){\n var h=", "function addHelp(T){\n if(T&&T.nh)return;\n var h=")
+    o = rep(o, "G.phase='retry';var line=RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());sayNpc(line,.9,",
+            "G.phase='retry';var sl=slowLine(G.tries),line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());sayNpc(line,sl?.72:.9,")
+    o = rep(o, "function autoRescue(){\n var T=G.scene.turns[G.ti];", "function autoRescue(){\n if(shopRescue())return;\n var T=G.scene.turns[G.ti];")
     o = rep(o, "OUT.gold=ctx.gold?1:0;OUT.hvis=1;OUT.lvis=1;", "OUT.gold=ctx.gold?1:0;OUT.hvis=1;OUT.lvis=ctx.lvis===0?0:1;")
     o = rep(o, "function finishScene(){\n var S=G.scene;",
             "function finishScene(){\n var S=G.scene;if(S.d&&S.d.ev){evFinish(S);return}"
@@ -1593,7 +1628,7 @@ def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace
 dn = dict(sub('sage_')); dn.update(sub('ticket_')); dn.update(sub('win_')); dn.update(sub('nbo_')); dn.update(sub('hnd_')); dn.update(sub('camp_'))
 main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HND_DEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), ids=J(TOUR_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', 'doha/?check=1').replace('__OTHER_LABEL__', 'ドーハ')
-main += art_js('assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,h=S&&S.hub&&S.ctx&&S.ctx.bg,v=String(S&&S.vid||''),k=/2$/.test(v)?'2':'1';if(/^nbo_/.test(v)){if(g==='checkinQ')return'ncheckin'+k;if(g==='security')return'nsec'+k;if(g==='duty')return'nduty'+k;if(g==='lounge')return'nlounge'+k;if(g==='gate')return'ngate'+k;if(g==='cabinQ')return'cabinQ';if(g==='javaK')return'javaK';if(g==='artK')return'artK'}if(/^hnd_/.test(v)){if(g==='checkinT')return'hcheckin_st';if(g==='checkinQ')return'hcheckin_ow';if(g==='security')return'hsec';if(g==='immigH')return'hexit';if(/^hnd_plane_/.test(v)){if(g==='cabinQ')return'hcabin_ow';if(g==='cabinT')return'hcabin_st'}}if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(/^hnd_ev_ca_/.test(v))return 'cabinseat';if(/^hnd_ev_meal_/.test(v))return 'cabinmeal';if(g==='eikaiK')return'eikai';if(g==='campK')return'camp';return g==='npool'?'npool':g==='npoolq'?'npoolq':g==='nbar'?'nbar':(h==='nlobby'||g==='nlobby')?'nlobby':g==='nsong'?'nsong':g==='safariK'?'nsafari':g==='marketK'?'nmarket':g==='nroom'?'nroom':g==='sim'?'simshop':(g==='sage'||h==='sage')?'sage':((g==='tdesk'||g==='rtmap')?'ticket':(g==='taxi'?'nairobi':(g==='immig'?'immig':(g==='baggage'?'bagclaim':(g==='hgateOW'?'hgate_ow':(g==='hgateST'?'hgate_st':null))))))}")   # 羽田の出発(タスク067): vid が hnd_ のとき bg checkinQ→hcheckin_ow・security→hsec・immigH→hexit、機内の会話(hnd_plane_)は cabinQ→hcabin_ow・cabinT→hcabin_st(hnd_ev_ca_/hnd_ev_meal_ の cabinseat・cabinmeal は従来どおり)。本編側だけ。# ナイロビ出発まわり(タスク054: bg が checkinQ/security/duty/lounge/gate で vid が nbo_ のとき。羽田・ドーハの同名の bg は対象外。末尾の 2 で2つ目の配置)・羽田の出発ゲート(タスク043。券で絵が出し分け)・賢者の広間(sage_1〜3の会話・賢者のメニュー)・チケット売り場(窓口の全場面 ticket_*・win_*。bg が tdesk か rtmap。タスク041)・ナイロビ到着(タクシー乗り場)・入国審査・手荷物受け取り(bg が baggage。ナイロビだけ。タスク045)
+main += art_js('assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,h=S&&S.hub&&S.ctx&&S.ctx.bg,v=String(S&&S.vid||''),k=/2$/.test(v)?'2':'1';if(v==='nbo_ev_shop1')return'nzakka';if(/^nbo_/.test(v)){if(g==='checkinQ')return'ncheckin'+k;if(g==='security')return'nsec'+k;if(g==='duty')return'nduty'+k;if(g==='lounge')return'nlounge'+k;if(g==='gate')return'ngate'+k;if(g==='cabinQ')return'cabinQ';if(g==='javaK')return'javaK';if(g==='artK')return'artK'}if(/^hnd_/.test(v)){if(g==='checkinT')return'hcheckin_st';if(g==='checkinQ')return'hcheckin_ow';if(g==='security')return'hsec';if(g==='immigH')return'hexit';if(/^hnd_plane_/.test(v)){if(g==='cabinQ')return'hcabin_ow';if(g==='cabinT')return'hcabin_st'}}if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(/^hnd_ev_ca_/.test(v))return 'cabinseat';if(/^hnd_ev_meal_/.test(v))return 'cabinmeal';if(g==='eikaiK')return'eikai';if(g==='campK')return'camp';return g==='npool'?'npool':g==='npoolq'?'npoolq':g==='nbar'?'nbar':(h==='nlobby'||g==='nlobby')?'nlobby':g==='nsong'?'nsong':g==='safariK'?'nsafari':g==='marketK'?'nmarket':g==='nroom'?'nroom':g==='sim'?'simshop':(g==='sage'||h==='sage')?'sage':((g==='tdesk'||g==='rtmap')?'ticket':(g==='taxi'?'nairobi':(g==='immig'?'immig':(g==='baggage'?'bagclaim':(g==='hgateOW'?'hgate_ow':(g==='hgateST'?'hgate_st':null))))))}")   # 羽田の出発(タスク067): vid が hnd_ のとき bg checkinQ→hcheckin_ow・security→hsec・immigH→hexit、機内の会話(hnd_plane_)は cabinQ→hcabin_ow・cabinT→hcabin_st(hnd_ev_ca_/hnd_ev_meal_ の cabinseat・cabinmeal は従来どおり)。本編側だけ。# ナイロビ出発まわり(タスク054: bg が checkinQ/security/duty/lounge/gate で vid が nbo_ のとき。羽田・ドーハの同名の bg は対象外。末尾の 2 で2つ目の配置)・羽田の出発ゲート(タスク043。券で絵が出し分け)・賢者の広間(sage_1〜3の会話・賢者のメニュー)・チケット売り場(窓口の全場面 ticket_*・win_*。bg が tdesk か rtmap。タスク041)・ナイロビ到着(タクシー乗り場)・入国審査・手荷物受け取り(bg が baggage。ナイロビだけ。タスク045)
 main += _rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload()))   # タスク078: 合宿デモ(ナイロビ tour/ だけ)
 main += chant_js('assets/song/') + song_js() + pa_js()   # 宣言文ソング(タスク049): テーマ(ホテルのロビーの歌手イベント)。チャントはタイトルの曲(タスク050)で再生は chant.js だけ。ナイロビ(tour/)だけ
 o = ev_patches(common(src, 'Africa/Nairobi'))
@@ -1768,7 +1803,7 @@ print('missing IPA:', missing)
 dr = sub('rvn_')
 main = MAIN_RVN % dict(dlg=J(dr), sp=SPR, bg=BGR, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(RARR), stay=J(RSTAY), dep=J(RDEP), ids=J(RVN_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', '../doha/?check=1').replace('__OTHER_LABEL__', 'ドーハ').replace('/*CHKX*/', "var a3=el('a','b','アテネへ(点検モードのまま)');a3.href='../athens/?check=1';r2.appendChild(a3);")
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':null}")   # 実画: 到着ロビー(rovaniemi-arrivals-v1.png＋オーロラ strip)・村の広場(072。オーロラ・煙・きらめき)・郵便局(072。暖炉の炎)。ほかはコード描画
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='rvn_ev_shop2')return'rsouv';return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':null}")   # 実画: 到着ロビー(rovaniemi-arrivals-v1.png＋オーロラ strip)・村の広場(072。オーロラ・煙・きらめき)・郵便局(072。暖炉の炎)。ほかはコード描画
 o = ev_patches(common(src, 'Europe/Helsinki'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")

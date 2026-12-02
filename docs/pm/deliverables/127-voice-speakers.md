@@ -2,7 +2,7 @@
 
 正本は `docs/voice-assignment.md`。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。
 
-- 声が決まった話者: **226人**（全 228人）。割り当て表に行が無い話者は従来の読み上げのままです。
+- 声が決まった話者: **228人**（全 230人）。割り当て表に行が無い話者は従来の読み上げのままです。
 - 「絵の性別（推定）」は、場面データの話者の絵（髪型・声の高さ）から推定した値。表の声の性別と違う人は ⚠ を付けた（表が正本なので声は表のとおり。絵を直すか表を直すかはPM判断）。
 
 ## 国なし（賢者・合宿・ルル・先生）
@@ -64,6 +64,7 @@
 | ev_ribbon | Traveler | en-KE-ChilembaNeural | 男 | その国の声から（お客さん・旅行者など表に行が無い役） |
 | safari_guide | サファリのガイド | en-TZ-ElimuNeural | 男 | 表の役「サファリガイド／タクシー」 |
 | market_vendor | マーケットの店の人 | en-TZ-ImaniNeural | 女 | 表の役「カフェ店員」（SHOP→CAFEに寄せた） |
+| nbo_keeper | Shopkeeper | en-TZ-ImaniNeural | 女 | 表の役「カフェ店員」（SHOP→CAFEに寄せた） |
 | eikai_teacher | 英会話カフェの先生 | en-GB-ThomasNeural | - | 英会話カフェの先生専用（キング決定。加工なし） |
 
 ## カタール（doh）
@@ -139,6 +140,7 @@
 | r_diner | となりの席の旅行者 | en-IE-ConnorNeural | 男 | その国の声から（お客さん・旅行者など表に行が無い役） |
 | r_gate1 | ゲートの係員 | en-IE-EmilyNeural | 女 | 表の役「入国審査官」（AIRPORT→IMMIGに寄せた） |
 | r_gate2 | ゲートの係員 | en-IE-ConnorNeural | 男 | 表の役「入国審査官」（AIRPORT→IMMIGに寄せた） |
+| rvn_keeper | Shopkeeper | en-IE-EmilyNeural | 女 | その国の声から（表に近い役が無い） |
 
 ## ギリシャ（ath）
 

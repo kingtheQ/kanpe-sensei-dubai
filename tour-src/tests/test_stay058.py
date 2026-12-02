@@ -51,8 +51,8 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     # ---------------- A. 配置 ----------------
-    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 3, 3, 'day')); q.route('**/tour/index.html', hooked)
-    q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800)
+    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 3, 3, 'day')); q.route('**/tour/index.html*', hooked)
+    q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
     r = q.evaluate("""()=>{var T=__T.TRIP,o={};o.stay=Object.keys(__T.MODES);o.sp=__T.MODES.stay.p.map(function(p){return [p.id,p.v.join(','),p.name]});
       o.owg=[3,4,5,6].map(function(d){return T.ROWS.ow[d-1][5].join('+')});o.stg=[3,4,5,6].map(function(d){return T.ROWS.star[d-1][5].join('+')});
       o.nx=[2,3,4,5].map(function(d){return T.nextTd(d)});o.air=__T.PLACES_AIR.map(function(p){return p.id});
@@ -70,8 +70,8 @@ with sync_playwright() as pw:
     q.close()
     # 日の進み: 夜の1枚 → 朝の1枚(DAY 3)で 滞在タブへ移る
     sv = {'seen': {'nbo_immig1': 1, 'nbo_bag1': 1, 'nbo_sim1': 1, 'nbo_taxi1': 1}, 'ticket': 'ow'}
-    q = seed(ctx, sv, tseed('ow', 2, 2, 'night')); q.route('**/tour/index.html', hooked)
-    q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800)
+    q = seed(ctx, sv, tseed('ow', 2, 2, 'night')); q.route('**/tour/index.html*', hooked)
+    q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
     OV = "()=>{var o=document.querySelector('.trip-ov');return o?o.innerText.replace(/\\s+/g,' ').slice(0,140):null}"
     o = q.evaluate(OV); chk('A9 到着の日の夜の1枚が出る', bool(o) and 'Good night' in o, o)
     q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()")
@@ -83,8 +83,8 @@ with sync_playwright() as pw:
     chk('A11 朝の1枚を閉じると「滞在」タブへ移る(市場の日)', q.evaluate("()=>__T.MODE()") == 'stay', q.evaluate("()=>__T.MODE()"))
     q.close()
     # ---------------- B. 絵 ----------------
-    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4, 4, 'day')); q.route('**/tour/index.html', hooked)
-    q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800)
+    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4, 4, 'day')); q.route('**/tour/index.html*', hooked)
+    q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
     pvS, bgS = rgb(PRE + '/nairobi-safari-preview.png'), rgb(ART + '/nairobi-safari-v1.png')
     q.evaluate("()=>{__T.setMode('stay');__T.showMap();__T.enterPlace('safari')}"); q.wait_for_timeout(2000)
     chk('B1 サファリ: art id nsafari・絵の読み込み失敗なし', q.evaluate("()=>__T.artIdFor(__T.G.scene)") == 'nsafari' and q.evaluate("()=>JSON.stringify(__T.ARTFAIL)") == '{}')
@@ -133,8 +133,8 @@ with sync_playwright() as pw:
     SC = {'nbo_safari': ('safari', ['rhino'], ['写真', '静かに見る'], ['Yes, please! But', 'Good. The rhino'], ['Yes! Its neck']),
           'nbo_market': ('market', ['price'], ['値切る', '買う'], ['Ah, you are', 'Wonderful! You'], ['Good choice! Red'])}
     for vid, (place, tw, labs, reps, fixrep) in SC.items():
-        q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4 if place == 'safari' else 3, 4 if place == 'safari' else 3, 'day')); q.route('**/tour/index.html', hooked)
-        q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); q.evaluate(POLL)
+        q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4 if place == 'safari' else 3, 4 if place == 'safari' else 3, 'day')); q.route('**/tour/index.html*', hooked)
+        q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800); q.evaluate(POLL)
         k, lb = run(q, vid, place, 0, 200)
         s = q.evaluate("()=>({w:__T.save.wrec,m:__T.save.missed,seen:__T.save.seen,view:__T.G.view,ph:Array.from(window.__ph),dq:window.__dq,txt:window.__txt.join('\\n'),led:__T.TRIP.state().cur.led})")
         print('  %s card0: wrec=%s' % (vid, json.dumps(dict((a, (b['o'], b['ms'])) for a, b in s['w'].items()), ensure_ascii=False)))
@@ -155,15 +155,15 @@ with sync_playwright() as pw:
         chk('C9 %s: 制限時間をこえて選ぶと「時間切れ」(ms=制限時間)。物語は進んで終わる' % vid, why == dict((w, '時間切れ') for w in tw) and all(s['w'][w]['ms'] == 5000 for w in tw) and s['seen'].get(vid) == 1, why)
         q.close()
     # お金の1行(市場): 1500シリングが ledger に載る。サファリは お金なし
-    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 3, 3, 'day')); q.route('**/tour/index.html', hooked)
-    q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); q.evaluate(POLL)
+    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 3, 3, 'day')); q.route('**/tour/index.html*', hooked)
+    q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800); q.evaluate(POLL)
     run(q, 'nbo_market', 'market', 0, 200); q.wait_for_timeout(1500)
     led = q.evaluate("()=>{var s=__T.TRIP.state();return JSON.stringify(s.ph==='night'?s.days.concat([s.cur]):[s.cur])}")
     chk('C10 市場: お金の1行 gift 1,500 KES(どの返事でも同じ値段)が記録帳に載る', '"gift",1500,"KES"' in led.replace(' ', ''), led[:160])
     q.close()
     # ---------------- D. 既存を壊さない ----------------
-    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4, 4, 'day')); q.route('**/tour/index.html', hooked)
-    q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); q.evaluate(POLL)
+    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4, 4, 'day')); q.route('**/tour/index.html*', hooked)
+    q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800); q.evaluate(POLL)
     run(q, 'nbo_safari', 'safari', 0, 200); q.wait_for_timeout(1500)
     keys = q.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('kanpe-trip-v1'))).sort()")
     okk = ['bun', 'cur', 'day', 'days', 'legs', 'nph', 'ph', 'td', 'tk', 'trip', 'v']
@@ -171,8 +171,8 @@ with sync_playwright() as pw:
     tk = q.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('kanpe-tour-save-v1'))).sort()")
     chk('D2 場面の記録(kanpe-tour-save-v1)に新しいキーなし(seen/missed/wrec など既存だけ)', set(tk) <= {'seen', 'ticket', 'missed', 'wrec', 'keep', 'gold', 'ev', 'win', 'v', 'voice', 'pron', 'plog'} | set(tk) and 'stay' not in tk, tk)
     q.close()
-    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 6, 6, 'day')); q.route('**/tour/index.html', hooked)
-    q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800)
+    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 6, 6, 'day')); q.route('**/tour/index.html*', hooked)
+    q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
     ids = q.evaluate("()=>__T.TOUR_IDS")
     chk('D3 既存の場面の id は全部残り、新しい2場面が加わった', all(x in ids for x in ['nbo_java1', 'nbo_java2', 'nbo_immig1', 'nbo_plane2', 'nbo_market', 'nbo_safari']) and len(ids) == len(set(ids)), len(ids))
     q.close()

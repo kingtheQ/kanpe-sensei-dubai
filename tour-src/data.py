@@ -514,6 +514,8 @@ import rvn_data
 rvn_data.add(D)
 import rvn_stay_data
 rvn_stay_data.add(D)
+import shop_data   # 店番イベント×2(タスク120)
+shop_data.add(D)
 
 # ---- アテネ(タスク090 到着4場面・タスク091 街3場面と出発3場面): 新形式(flow2・日本語カード) ----
 import ath_data
