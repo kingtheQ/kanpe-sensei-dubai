@@ -13,12 +13,14 @@ var SONGVOL={theme:.65};     /* テーマは聴くのが主役(チャントの�
 var SONGSC=/*SONGDATA*/null;
 var ROOMSC=/*ROOMDATA*/null;   /* ホテルの部屋(タスク051) */
 var POOLSC=/*POOLDATA*/null;   /* 静かなプール nbo_pool1(タスク077・実在の場面) */
+var BARQSC=/*BARQDATA*/null;   /* 閉まっているバルコニーバル nbo_bar_q(タスク117・朝と昼) */
 var BARSC=/*BARDATA*/null;     /* バルコニーバル nbo_bar1(タスク077・枠組みのみ・背景素材待ち。SONGSC.barReady が真になるまで遷移しない) */
 var SONG={el:null,key:null,ac:null,gn:null,want:null};
 SP.singer={pitch:1.1,m:[[HJ,P(2,{x:'#2d8f8a',o:'#e0b040'})]]};   /* 絵が読めなかったときの、いつものドット */
 BGS.nlobby=BGS.lobby;   /* 背景の絵が読めなかったときの、いつものドットのロビー */
 BGS.npool=BGS.lobby;    /* プールサイド(タスク066)の背景が読めなかったときも、いつものドットのロビー */
 BGS.npoolq=BGS.lobby;   /* 静かなプール(タスク077)の背景が読めなかったときも、いつものドットのロビー */
+BGS.nbarq=BGS.lobby;    /* 閉まっているバー(タスク117)の背景が読めなかったとき */
 BGS.nbar=BGS.lobby;     /* バルコニーバル(タスク077): 背景が読めなかったとき(素材待ちの間も)のいつものドットのロビー */
 BGS.nsong=BGS.lobby;    /* 歌場面版の背景(タスク060)が読めなかったときも、いつものドットのロビー */
 /* 曲が鳴っているあいだは、場面の背景の音楽(Snd.go)を止めて重ならないようにする。曲が止まったら、いまの場面の音楽に戻す */
@@ -68,19 +70,45 @@ function songBeatN(){
 function songBeatPulse(){
  if(!songPlaying())return 0;var B=SONGSC&&SONGSC.beats,n=songBeatN();if(!B||n<1)return 0;
  var ct=SONG.el.currentTime,a=B[n-1],b=n<B.length?B[n]:a+.6;return Math.max(0,Math.min(1,1-(ct-a)/Math.max(.2,b-a)))}
-/* 歌詞(タスク076): 曲の再生位置(SONG.el.currentTime)に連動して、メッセージ欄に1行ずつ出す(行単位・英語のみ)。最初の行の前は「♪」。
-   一時停止(マイク中・タブ非表示の __songSync)では currentTime が止まるので、表示も止まって、戻れば続きから追随する。曲が止まったら(SONG.el=null)何もしない=ほかの表示に任せる */
+/* 歌詞(タスク076→タスク118でカラオケ式に): 曲の再生位置(SONG.el.currentTime)に連動して、歌専用の横長バンド(#msg.kara)に出す(英語のみ)。最初の行の前は「♪」。
+   歌っている行は大きく(33px)、前の行(歌い終えた行)と次の行は小さく薄く添える。行の中は、行の開始〜次の行の開始(最後の行は lyricEnd)を単語の長さに比例配分し、
+   時刻を過ぎた単語から金色+下線にする。タイミングの元は SONGSC.lyrics の秒だけ(直すのもそこだけ)。マイク・採点はない。
+   一時停止(マイク中・タブ非表示の __songSync)では currentTime が止まるので、表示も止まって、戻れば続きから追随する。曲が止まったら(SONG.el=null)バンドをやめて、ほかの表示に任せる */
+var KARA={i:-9,w:null,n:-1,pv:null,nx:null};
+function karaOn(){
+ var m=document.getElementById('msg');if(!m)return;
+ if(!KARA.pv){KARA.pv=document.createElement('div');KARA.pv.className='kprev';KARA.nx=document.createElement('div');KARA.nx.className='knext';
+  m.insertBefore(KARA.pv,msgText);m.appendChild(KARA.nx)}
+ m.classList.add('kara')}
+function karaOff(){
+ var m=document.getElementById('msg');if(!m||!m.classList.contains('kara'))return;
+ m.classList.remove('kara');if(KARA.pv){KARA.pv.remove();KARA.nx.remove();KARA.pv=KARA.nx=null}KARA.i=-9;KARA.w=null;KARA.n=-1}
+/* 行 i の単語ごとの開始秒: 行の長さを、単語の長さ(文字数+1)に比例して配分する */
+function karaWords(i){
+ var L=SONGSC.lyrics,t0=L[i][0],t1=i+1<L.length?L[i+1][0]:(SONGSC.lyricEnd||t0+2),ws=L[i][1].split(' '),tot=0,c=0,out=[],k;
+ for(k=0;k<ws.length;k++)tot+=ws[k].replace(/[^A-Za-z0-9\u2019']/g,'').length+1;
+ for(k=0;k<ws.length;k++){out.push({t:ws[k],s:t0+(t1-t0)*c/tot});c+=ws[k].replace(/[^A-Za-z0-9\u2019']/g,'').length+1}
+ return out}
 function songLyric(){
  var S=G.scene,L=SONGSC&&SONGSC.lyrics;
- if(!L||!SONG.el||SONG.key!=='theme'||G.view!=='scene'||!S||!S.d||S.d.listen!==1||!S.songLyr)return;
+ if(!L||!SONG.el||SONG.key!=='theme'||G.view!=='scene'||!S||!S.d||S.d.listen!==1||!S.songLyr){karaOff();return}
  var ct=SONG.el.currentTime,i=-1,k;for(k=0;k<L.length;k++){if(L[k][0]<=ct)i=k;else break}
- if(i===S.lyrIdx)return;S.lyrIdx=i;who.textContent='';msgText.textContent=i<0?'♪':L[i][1]}
-setInterval(songLyric,100);
+ karaOn();
+ if(i!==S.lyrIdx){S.lyrIdx=i;KARA.i=i;KARA.n=-1;who.textContent='';
+  KARA.pv.textContent=i>0?L[i-1][1]:'';KARA.nx.textContent=i+1<L.length?L[i+1][1]:'';
+  if(i<0){KARA.w=null;msgText.textContent='♪';KARA.nx.textContent=L[0][1]}
+  else{KARA.w=karaWords(i);var sp=document.createElement('span');sp.className='kl';
+   KARA.w.forEach(function(w,j){var e=document.createElement('span');e.className='kw';e.textContent=w.t;w.e=e;sp.appendChild(e);if(j<KARA.w.length-1)sp.appendChild(document.createTextNode(' '))});
+   msgText.textContent='';msgText.appendChild(sp)}}
+ if(KARA.w){var n=0;KARA.w.forEach(function(w){if(w.s<=ct)n++});
+  if(n!==KARA.n){KARA.n=n;KARA.w.forEach(function(w,j){w.e.classList.toggle('kd',j<n)})}}}
+setInterval(songLyric,60);
 /* ---- ホテルのロビー・通常版(タスク066): 受付のスタッフの案内の3択。ショータイム→プールサイドの歌場面。プール・Balcony Bar→スタッフの一言(英文だけ・読み上げ)を出して、選択にもどる ---- */
 window.__lobbyPick=function(vid){
  var pl=G.scene&&G.scene.pl;if(!pl||pl.id!=='hsong'||!SONGSC||!SONGSC.lobby)return false;
  if(vid==='nbo_show'){songListen(pl);return true}
  if(vid==='nbo_pool'&&POOLSC){hearScene(pl,POOLSC);return true}   /* タスク077: プール → 実在の場面 nbo_pool1(静かなプール) */
+ if(vid==='nbo_bar_q'&&BARQSC){hearScene(pl,BARQSC);return true}   /* タスク117: 朝・昼のバーは、閉まっている一幕 */
  if(vid==='nbo_bbar'&&BARSC&&SONGSC.barReady){hearScene(pl,BARSC);return true}   /* ★バーの切り替えの口: song_data.py の BAR_READY=True(先に art.js の ART.nbar の PLACEHOLDER 座標を確定し、placeholder:1 の印を外しておく)で場面 nbo_bar1 へ。素材待ちの間は下の一言→メニューに戻る(壊れた場面には行かない) */
  var en=SONGSC.lobby[vid];if(!en)return false;
  hubMenu('main');stopSay();speaker=null;msgText.textContent=en;say(en,.9,1);return true};
@@ -173,6 +201,7 @@ function roomRest(pl){
 /* ---- ロビーの案内から入る、聞くだけの場面(タスク077): 静かなプール nbo_pool1・バルコニーバル nbo_bar1。nbo_room(051)と同じ型: 入りの1行(日本語)→GO！→英語の台詞を表示+読み上げ(つぎへ/自動で進む)→終わったらマップに戻る。
    マイク・発音採点・単語バトルなし。保存の記録(save.seen)・新しい保存キーは何も足さない。d = POOLSC / BARSC。w = 話す人(lulu / king / bartender) ---- */
 function hearScene(pl,d){
+ var d0=d;d=TOD.line(d0);   /* タスク117: 入りの1行・台詞は、いまの時間帯の言い替え(tod)があればそれ。なければ現行のまま */
  G.sid++;clearTimers();stopSay();Snd.go(null);resetOUT();
  G.scene={id:pl.id,vid:null,pl:pl,d:d,turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null};
  speaker=null;applyCtx({bg:d.bg,who:d.who,sp:null,hero:'blue',lulu:'plain',gold:0});
@@ -182,7 +211,7 @@ function hearScene(pl,d){
  var go=el('button','btn go','GO！');go.type='button';panel.appendChild(go);
  go.addEventListener('click',function(){if(G.sid!==sid||S.hearGo)return;S.hearGo=1;Snd.go('hotel');hearLine(0)});
  function hearLine(i){
-  var L=d.lines[i];
+  var L=d.lines[i];if(L)L=TOD.line(L);
   if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){if(G.sid===sid)showMap()});return}
   clearPanel();G.phase='listen';
   speaker=null;luTalk=(L.w==='lulu');

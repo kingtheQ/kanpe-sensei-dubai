@@ -49,3 +49,5 @@
 ## 開発の記録・ルール（AIも人も最初に読む）
 
 `CLAUDE.md`（入口）、`docs/rules.md`（ルール）、`docs/handover.md`（引き継ぎ）、`docs/world-tour-design.md`（世界一周編の設計図）、`docs/materials/`（イベント素材集）、`docs/sources.md`（参考URL）。
+
+- 商人(タスク124): `tour-src/merchant_data.py`、確認用 `?mr=1`(必ず出る)/`?mr=0`(出ない)、絵の縮小 `tour-src/art/prep_merchant.py`、テスト `tour-src/tests/test_merchant124.py`。
