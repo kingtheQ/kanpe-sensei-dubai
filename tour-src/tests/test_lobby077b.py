@@ -11,6 +11,8 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import song_data
+import datetime
+EVE = datetime.datetime(2026, 12, 2, 15, 0, 0, tzinfo=datetime.timezone.utc)   # タスク117: ナイロビ(UTC+3)の18時=夕。ロビーの中身は時間帯で変わるので、夕(ショー・バーが開いている時間)に固定して旧来の確認を続ける
 bad = []
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
@@ -38,7 +40,7 @@ def canvas(p): return np.array(Image.open(io.BytesIO(base64.b64decode(p.evaluate
 def msgt(p): return p.evaluate("document.querySelector('#msgText').innerText").strip()
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 def newpage(br):
-    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route(re.compile(r'/tour/index\.html'), hooked); return pg
+    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); ctx.clock.set_fixed_time(EVE); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route(re.compile(r'/tour/index\.html'), hooked); return pg
 def go(pg):
     pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
@@ -55,7 +57,7 @@ with sync_playwright() as pw:
     chk('nbar: バーテンダーの確定値(tk-bartender・x784・top350・clip500)', nb['bartender'] == {'n': 'tk-bartender', 'x': 784, 'top': 350, 'clip': 500}, nb['bartender'])
     chk('nbar: ルル 129×200(x712・足もと908)・キング 148×248(x838・足もと912)・placeholder の印なし・背景名', nb['hall']['lulu'] == {'n': 'tk-lulu-back', 'x': 712, 'by': 908, 'w': 129, 'h': 200} and nb['hall']['king'] == {'n': 'tk-king-back', 'x': 838, 'by': 912, 'w': 148, 'h': 248} and 'placeholder' not in nb and nb['bg'] == 'nairobi-balcony-bar-v1.png', nb['hall'])
     keys0 = sorted(pg.evaluate("Object.keys(localStorage)")); seen0 = pg.evaluate("JSON.stringify(__T.save.seen)")
-    pg.click('button.dq:nth-child(3)'); pg.wait_for_timeout(1200)
+    pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1200)
     chk('ロビーでバーを選ぶと場面 nbo_bar1(絵 nbar・hub ではない)に入る', pg.evaluate("[__T.G.view,__T.G.scene.d.id,__T.G.scene.d.bg,!!__T.G.scene.hub,__T.artIdFor(__T.G.scene)]") == ['scene', 'nbo_bar1', 'nbar', False, 'nbar'])
     # ---- 画素: 背景・ストリップ・バーテンダー・ルル・キング ----
     bgp = np.array(Image.open(os.path.join(ART, 'nairobi-balcony-bar-v1.png')).convert('RGB')).astype(int)
@@ -112,17 +114,17 @@ with sync_playwright() as pw:
     pg.click('#chkBtn'); pg.wait_for_timeout(400)
     ok = pg.evaluate("(function(){var rows=document.querySelectorAll('#chkPan .row');for(var i=0;i<rows.length;i++){var pn=rows[i].querySelector('.pn');if(pn&&pn.textContent.indexOf('[hsong]')>=0){var bs=rows[i].querySelectorAll('button');for(var j=0;j<bs.length;j++)if(bs[j].textContent==='開く'){bs[j].click();return true}}}return false})()")
     pg.wait_for_timeout(1700)
-    pg.click('button.dq:nth-child(3)'); pg.wait_for_timeout(1200)
+    pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1200)
     chk('チェックモード: ロビー(hsong)からバーを選ぶと nbo_bar1(絵 nbar)に入る', ok and pg.evaluate("[__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]") == ['nbo_bar1', 'nbar'])
     pg.click('button.btn.go'); pg.wait_for_timeout(400)
     chk('チェックモード: 台詞も進む・終わるとマップ・エラーなし', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close()
     # ---- 背景が読めなくても詰まらない(いつものドットのロビーに戻る保険) ----
-    pg = newpage(br); pg.route('**/nairobi-balcony-bar-v1.png', lambda r: r.abort()); go(pg); pg.click('button.dq:nth-child(3)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
+    pg = newpage(br); pg.route('**/nairobi-balcony-bar-v1.png', lambda r: r.abort()); go(pg); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
     chk('バーの背景が読めなくても、台詞が出て最後まで進みマップに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close()
     # ---- バーテンダーの絵だけ読めなくても詰まらない ----
-    pg = newpage(br); pg.route('**/tk-bartender.png', lambda r: r.abort()); go(pg); pg.click('button.dq:nth-child(3)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
+    pg = newpage(br); pg.route('**/tk-bartender.png', lambda r: r.abort()); go(pg); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
     chk('バーテンダーの絵が読めなくても、台詞が出て最後まで進みマップに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close(); br.close()
 print('FAILED: %s' % bad if bad else 'ALL OK')

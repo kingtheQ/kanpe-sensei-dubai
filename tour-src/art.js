@@ -156,6 +156,14 @@ var ART={
  npoolq:{bg:'nairobi-pool-v2.png',mode:'wide',
   strips:[{img:'nairobi-pool-sparkle-strip-v2.png',x:56,y:484,n:4,fw:1148,fh:206,step:.9},{img:'nairobi-pool-lights-strip.png',x:0,y:0,n:4,fw:1536,fh:960,step:1.6,sync:'beat'}],
   hall:{lulu:{n:'tk-lulu-back',x:712,by:886,rx:60,bx:46},king:{n:'tk-king-back',x:838,by:890,rx:64}}},
+ /* 昼のプール(タスク117): 静かなプール nbo_pool1 の朝・昼版。背景は PM 素材 nairobi-pool-day-v1.png(1536×960・人なし。夜版 nairobi-pool-v2.png と同じ構図)。夜版の照明ストリップ(窓・電飾の明滅)は夜の絵なので昼は使わず、水面のきらめきだけ重ねる。ふたりの足もとは npoolq と同じ。
+    夕・夜は npoolq(夜版)。artIdFor が TOD.isDay()(朝・昼)で npoolD / npoolq を選ぶ。 */
+ npoolD:{bg:'nairobi-pool-day-v1.png',mode:'wide',
+  strips:[{img:'nairobi-pool-sparkle-strip-v2.png',x:56,y:484,n:4,fw:1148,fh:206,step:.9}],
+  hall:{lulu:{n:'tk-lulu-back',x:712,by:886,rx:60,bx:46},king:{n:'tk-king-back',x:838,by:890,rx:64}}},
+ /* 閉まっているバー(タスク117): nbo_bar_q(朝・昼)。背景は nbar と同じ(nairobi-balcony-bar-v1.png)。照明の明滅(夜の明かり)・カーテンの動き・バーテンダーは外す(「アレ、いない？」)。ルル・キングは nbar と同じ位置・大きさ。 */
+ nbarQ:{bg:'nairobi-balcony-bar-v1.png',mode:'wide',
+  hall:{lulu:{n:'tk-lulu-back',x:712,by:908,w:129,h:200},king:{n:'tk-king-back',x:838,by:912,w:148,h:248}}},
  /* バルコニーバル(タスク077・077b確定): 場面 nbo_bar1。背景 nairobi-balcony-bar-v1.png(1536×960・人なし・文字なし)。動くものは背景に描き込まず別ストリップ:
     lights=フェストゥーン・ペンダントの明かりの明滅+窓と星の瞬き(全画面 4コマ・fw1536 fh960・(0,0))／curtain=バーの右の赤いカーテンの揺れ(4コマ・96×490・(1120,88)。背景側には棒だけ)。
     ルル・キングは室内基準の大きさ指定の後ろ姿(ルル129×200・キング148×248。075 の nroom と同じ「素材を拡大して置く」見え方。影なし=同梱プレビューと同じ画素。足もと ルル y=908・キング y=912)。

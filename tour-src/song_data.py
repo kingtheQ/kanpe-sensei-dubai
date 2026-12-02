@@ -82,7 +82,8 @@ BAR_READY = True
 LOBBY_HUB = {
     'en': 'Welcome to the Villa Rosa Kempinski. What would you like to see?',
     'msg': 'ホテルのロビー。受付のスタッフが、ホテルを案内してくれる。',
-    'menu': [['See the evening show', 'nbo_show'], ['The swimming pool', 'nbo_pool'], ['The Balcony Bar', 'nbo_bbar']],
+    # タスク117: 選ぶのは「場所」だけ(イベント名は出さない)。ショータイムはプールの夕・夜の中身。時間帯ごとの行き先は tod_data.HUB_TABLES['hsong']
+    'menu': [['The swimming pool', 'nbo_pool'], ['The Balcony Bar', 'nbo_bbar']],
     'lines': {
         # プールは場面ができたので、一言は不要(場面の入りから始まる)。
         # バー: 【素材待ちの仮置き】BAR_READY が True になるまでの間だけ使う一言(True になると場面 nbo_bar1 へ行き、この一言は使わない)
@@ -99,10 +100,33 @@ POOL_SCENE = {
     'sp': None,
     'intro': '夜のプールサイド。ショーのない時間は静かで、水が光っている。',
     'lines': [
-        {'w': 'lulu', 'who': 'ルル',   'en': 'Look at the water. It is so quiet now.'},
-        {'w': 'king', 'who': 'キング', 'en': 'The pool looks beautiful at night.'},
+        {'w': 'lulu', 'who': 'ルル',   'en': 'Look at the water. It is so quiet now.',
+         'tod': {'m': {'en': 'Look at the water. Nobody is here, King.'}, 'd': {'en': 'Look at the water. Nobody is here, King.'}}},
+        {'w': 'king', 'who': 'キング', 'en': 'The pool looks beautiful at night.',
+         'tod': {'m': {'en': 'The pool looks beautiful in the morning.'}, 'd': {'en': 'The pool looks beautiful in the sun.'}}},
         {'w': 'lulu', 'who': 'ルル',   'en': "Let's sit here for a while."},
-        {'w': 'king', 'who': 'キング', 'en': 'Good idea. What a long day.'},
+        {'w': 'king', 'who': 'キング', 'en': 'Good idea. What a long day.',
+         'tod': {'m': {'en': 'Good idea. It is a nice morning.'}, 'd': {'en': 'Good idea. It is so warm today.'}}},
+    ],
+    # タスク117: 朝・昼の静かなプール(背景は昼版 npoolD)。ショーはまだ始まっていない。夕・夜はショータイム(nbo_song)へ行くので、ここは夜の台本のまま残す(チェックモードの直接開始用)
+    'tod': {'m': {'intro': '朝のプールサイド。ショーはまだ始まっていない。だれもいなくて、水が光っている。'},
+            'd': {'intro': '昼のプールサイド。ショーはまだ始まっていない。だれもいなくて、水が光っている。'}},
+}
+
+# 閉まっているバルコニーバルの場面(タスク117): nbo_bar_q。バーは夕・夜に開く(107の会話 nbo_bar1)。朝・昼はこの静かな一幕(「アレ、いない？」)を見せて、行き止まりにせずマップへ戻る。
+# 背景は nbar と同じ(nairobi-balcony-bar-v1.png)・照明の動きとバーテンダーは外す(art の nbarQ)。聞くだけ型(マイク・採点・単語バトルなし・新しい保存キーなし)。日本語は入りの1行だけ。
+BARQ_SCENE = {
+    'id': 'nbo_bar_q',
+    'who': 'バルコニーバル',
+    'bg': 'nbarq',
+    'sp': None,
+    'intro': 'ホテルのバルコニーバル。カウンターに、だれもいない。',
+    'lines': [
+        {'w': 'lulu', 'who': 'ルル',   'en': 'Nobody is here, King.'},
+        {'w': 'king', 'who': 'キング', 'en': 'The bar looks closed.',
+         'tod': {'m': {'en': 'It is still early. The bar looks closed.'}}},
+        {'w': 'lulu', 'who': 'ルル',   'en': 'Maybe it opens in the evening.'},
+        {'w': 'king', 'who': 'キング', 'en': 'Then let us come back later.'},
     ],
 }
 
