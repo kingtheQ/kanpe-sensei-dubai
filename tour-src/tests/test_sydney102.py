@@ -22,7 +22,9 @@ BG = {'sydimm1':'arrival','sydimm2':'arrival','sydquar':'arrival','sydtrain':'ar
 for k, n in BG.items():
     m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, sy); chk('%s の背景は sydney-%s-%s.png' % (k, n, 'v2' if n == 'hotel' else 'v1'), m and m.group(1) == 'sydney-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1'))
 chk('出発案内板の重ねは syddgate の strips にある(206,396・2コマ・310x114)', re.search(r"ART\.syddgate=\{[^\n]*strips:\[\{img:'sydney-board-sin-strip\.png',x:206,y:396,n:2,fw:310,fh:114", sy) is not None)
-chk('検疫(sydquar)は犬の絵に頼らない(strips なし・犬の素材名なし)', 'strips' not in re.search(r"ART\.sydquar=\{[^\n]*", sy).group(0) and 'dog' not in re.search(r"ART\.sydquar=\{[^\n]*", sy).group(0))
+chk('検疫(sydquar)に探知犬: strips が (862,758)・8コマ・178x140・0.6秒(タスク129・中サイズ背84pxで確定)', re.search(r"ART\.sydquar=\{[^\n]*strips:\[\{img:'sydney-dog-strip\.png',x:862,y:758,n:8,fw:178,fh:140,step:0\.6\}\]", sy) is not None)
+dg = Image.open(os.path.join(A, 'sydney-dog-strip.png')); chk('探知犬のストリップは 1424x140(178x140 の8コマ)・透過', dg.size == (1424, 140) and dg.mode == 'RGBA', dg.size)
+chk('犬の絵は sydquar だけが使う(ほかの場面の strips に犬がない)', len(re.findall(r"sydney-dog-strip", re.sub(r"/\*.*?\*/", '', sy, flags=re.S))) == 1)
 import data
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('場面は10本', sorted(SC) == sorted(ALL), len(SC))
@@ -80,7 +82,7 @@ with sync_playwright() as pw:
         i = pg.evaluate("(function(){var T=window.__T;return {art:T.artIdFor(T.G.scene),fail:Object.keys(T.ARTFAIL),vid:T.G.scene&&T.G.scene.vid}})()")
         chk('%s: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし' % v, r and i['vid'] == v and i['art'] and not i['fail'] and pg.evaluate('window.__errs') == [], (r, i))
         ctx.close()
-    chk('画像・素材の読み込みに 404 などがない(犬の素材を参照していない)', not fails, fails[:3])
+    chk('画像・素材の読み込みに 404 などがない(犬の素材を含む)', not fails, fails[:3])
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.route(URL, hooked); pg.goto(base + '/tour/sydney/index.html?check=1'); pg.wait_for_timeout(1000)
     ids = pg.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")

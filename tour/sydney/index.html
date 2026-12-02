@@ -4796,7 +4796,12 @@ function startPA(from){
 function startWin(key){
  var i=WSTEP.indexOf(key);if(i<0)return;close();
  if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
- save.win={step:i,m:{},cont:5,pick:'star'};storeSave();winRun()}
+ save.win={step:i,m:{},cont:5,pick:'star',dk:1};storeSave();winRun()}   /* dk:1 = 選んだ段へ直接(デスクの1枚は飛ばす) */
+/* タスク130: 世界一周デスクの1枚から窓口の最初の段まで、本番と同じ順に通す(▶ Next のあと win_memo/win_decl…へ続く) */
+function startDesk(){
+ if(typeof winDesk!=='function')return;close();
+ if(MODE!=='sage'&&MODES.sage){setMode('sage')}G.at='ticket';showMap();
+ save.win={step:0,m:{},cont:5,pick:'star'};storeSave();winRun()}
 function openPlace(pl){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk);G.at=pl.id;showMap();enterPlace(pl.id)}
 var SLOTS4=['m','d','e','n'];
 function vids(p){var a=[],add=function(v){if(v&&a.indexOf(v)<0&&DLG[v])a.push(v)};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(m){add(m[1])});return a}
@@ -4843,6 +4848,7 @@ function build(){
   pr.appendChild(sbtn('機内食の場面だけ',function(){startPA('meal')}));
   pan.appendChild(pr);pan.appendChild(el('p','','通し: CA場面 → マイク → 機内食で自分の声。声は専用の置き場だけ。終わると地図へ戻る。'))}
  if(typeof WSTEP!=='undefined'&&MODES.sage){pan.appendChild(el('h3','','窓口の流れ(選んだ段から先へ進む)'));var rw=el('div','row');
+  rw.appendChild(sbtn('win_desk',startDesk));   /* 130: 世界一周デスク(賢者のあと・窓口の会話の前) */
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
@@ -4892,6 +4898,9 @@ var ART={
     globe=背景の球の位置(球の外わく 312..473×356..517)に、球だけ8コマ(96px。2倍=192px)を重ね、period秒で1回転。人は足と影を固定し、上半身だけ小さく揺れる(タスク037) */
  sage:{bg:'sage-hall-bg-clean.png',mode:'wide',hall:{sage:{n:'hall-sage',x:768,by:684},lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905},
   globe:{img:'sage-hall-globe-strip.png',x:296,y:340,n:8,fw:96,z:2,period:1.8}}},
+ /* 世界一周デスク(タスク130): HIS 世界一周旅行デスクがモデルの人なしの背景(ticket-place-v1.png 1536×960)。賢者のあと・窓口の会話の前の1枚(win_desk)だけ。
+    ふたりは賢者の広間と同じ後ろ姿でカウンターの手前の床に立つ(ルルが左・キングが右)。窓口の本体の絵(ticket)とは別 */
+ deskrtw:{bg:'ticket-place-v1.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905}}},
  /* チケット売り場=旅行代理店の一室(タスク041): 人なし・航路なしの背景をフルブリード(028)。係員はカウンターの向こうの中央に大人の大きさ(室内の基準273px)で、カウンターの高さで切って下は隠す。
     ルル(左)とキング(右)は絨毯の上に後ろ姿で寄って立つ(室内の基準の大きさ。素材のまま)。中心の間隔136px・体の横幅は131＋136pxで、すき間は約3px。
     route=壁の地図に航路を引く場面(窓口の「線を引く」会話 bg:'rtmap')だけの設定。bgFix=アニメが描けなかったときの静止画(089: 旧ルートの絵は実際のルートと食い違うので、航路なしの絵に落とす)。
@@ -5249,10 +5258,10 @@ ART.hongate={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
 /* シドニー(タスク102): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=sydney-arrival-v1(左=SmartGateのキオスク x140〜890・y250〜600、中央に青い列の仕切り、右=Assistance Desk x950〜1180・BIOSECURITY の机と申告箱 x1130〜1400・y640〜860。床 y≥600)。
    街=sydney-street-v1(左の遊歩道だけが地面。右は海なので、ふたりは x520/656 に寄せる。カフェ=左下の赤白の日よけ x20〜260)・sydney-hotel-v1(窓・テーブル・右の木の壁。床の足もとは y925)。出発=sydney-departure-v1(左=出発案内板 x192〜528・y336〜516、右=チェックインの列 x620〜1500・y520〜640。床 y≥650)。
    syddgate=出発案内板の行の中身は背景に描いていないので、別素材 sydney-board-sin-strip.png(2コマ・620×114・(206,396)・1秒ごと。メルボルン/シンガポール/オークランド/ロサンゼルスの4行。シンガポール行きの行が2コマ目で光る。時刻と搭乗口は「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_sydney102.py)を重ねる。
-   探知犬(別素材。まだ無い): 検疫の場面 sydquar は係員との会話だけで成り立つ。犬の絵が届いたら、sydquar の strips に1行足すだけ(例: {img:'sydney-dog-strip.png',x:..,y:..,n:..,fw:..,fh:..,step:..})。strips は絵が読めなくても場面を落とさない(ARTFAIL にならない)。台詞は犬の絵に頼らない。 */
+   探知犬(別素材・タスク129で組み込み済み): 検疫の場面 sydquar の strips に sydney-dog-strip.png(8コマ・1コマ178×140・背の高さ84px=中サイズで確定、変更しない。嗅ぐ×6→座る合図×2・step 0.6秒のループ)を (862,758) に置く。足裏オフセット132px=影の下端が係員の足もと y=890。strips は絵が読めなくても場面を落とさない(ARTFAIL にならない)。台詞は犬の絵に頼らない。 */
 ART.sydimm1={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_smart:{n:'o-front-officer-green-1',x:1100,by:890,sw:70}}}};
 ART.sydimm2={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_abf:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
-ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
+ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',strips:[{img:'sydney-dog-strip.png',x:862,y:758,n:8,fw:178,fh:140,step:0.6}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
 ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'t-man-dashiki-front',x:1100,by:890,sw:79}}}};
 ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'t-backpacker-front',x:230,by:790,sw:79}}}};
 ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'t-woman-hijab-front',x:380,by:790,sw:79}}}};

@@ -2,6 +2,9 @@
    (前の旅のメモ・初回のみ) → 宣言(初回のみ) → はじめての人 → 地図とルール(win_route合体版) → (再訪の挨拶) → 値段 → 読み上げ確認 → 名前の確認 → 搭乗券(ticket_star だけ)
    タスク089: 宣言は「係員の短い導入→ルルのお手本→プレイヤーが文ごとに言う(マイク大)」。前の旅のメモは宣言と混ぜず win_memo に分ける。
    win_c2/c5/c7/c8・win_rec・win_rules・win_count のデータは消さず、1周目の流れからは行かない(2周目用)。2回目に窓口へ来たら、宣言・ルール・地図を飛ばして win_back の挨拶から値段へ。
+   タスク130: 賢者の広間のあと、窓口の会話の前に「Round the World Desk」の1枚(win_desk: 背景 ticket-place-v1.png・決まりのカード)を挟む。
+   流れ: 賢者 → win_desk → 窓口の会話(WSTEP) → 発券 → 羽田出発。win_desk は WSTEP に入れない(WSTEP の番号はセーブの step に入っているため、並びを変えない)。
+   済んだ印は save.win.dk(新しい鍵を1つ足すだけ。古いセーブには無い)。古いセーブで窓口の途中(step>0・宣言済み・説明済み)の人には出さない。
    タスク088: 発券はスターに統一(1周目)。ow4/ow5・ticket_ow のデータは2周目用に残し、この流れからは行かない。
    設計の正本: docs/pm/deliverables/003・004・011。build.py が tour/index.html に差しこむ。 */
 var WSTEP=['win_memo','win_decl','win_c1','win_route','win_back','win_price','win_rb','win_name','win_pass'];
@@ -23,7 +26,7 @@ function winMigrate(W){
  for(var j=oi;j<WSTEP_OLD.length&&ni<0;j++)ni=WSTEP.indexOf(WSTEP_OLD[j]);
  W.step=ni<0?0:ni;W.ver=2;if(oi>0)W.dd=1;if(oi>rv){W.rr=1;W.rrv=1}}
 function winStart(){
- var W=save.win,old=W;if(!W||typeof W!=='object'||W.done){W=save.win={step:0,m:{},cont:5,pick:null,ver:2,vis:0,dd:(old&&old.dd)?1:0,rr:(old&&old.rr)?1:0,rrv:(old&&old.rrv)||0}}
+ var W=save.win,old=W;if(!W||typeof W!=='object'||W.done){W=save.win={step:0,m:{},cont:5,pick:null,ver:2,vis:0,dd:(old&&old.dd)?1:0,dk:(old&&old.dk)?1:0,rr:(old&&old.rr)?1:0,rrv:(old&&old.rrv)||0}}
  if(!W.m||typeof W.m!=='object')W.m={};if(typeof W.step!=='number'||W.step<0||W.step>=WSTEP.length)W.step=0;
  winMigrate(W);W.vis=(W.vis||0)+1;
  if(W.rr&&W.vis>(W.rrv||0)&&!W.bk&&W.step>WSTEP.indexOf('win_back'))W.gh=1;   /* 説明のあと、値段などへ進んだ状態で出た人も、戻ったら挨拶から */
@@ -40,6 +43,7 @@ function winSkip(W,k){
  return false}
 function winRun(){
  var W=save.win;
+ if(deskDue(W)){winDesk();return}   /* タスク130: 窓口の会話の前に、デスクの1枚(初回だけ) */
  if(W.gh===1&&!W.bk){W.bk=1;W.gh=2;storeSave();startVid(PBY.ticket,'win_back','win');return}   /* 挨拶だけ。終わったら同じ段にもどる */
  while(WSTEP[W.step]&&winSkip(W,WSTEP[W.step]))W.step++;
  var k=WSTEP[W.step];if(!k){showMap();return}
@@ -55,6 +59,25 @@ function winAfter(S){var W=save.win,k=WSTEP[W.step];
  if(k==='win_decl')W.dd=1;
  if(k==='win_route'){W.rr=1;W.rrv=W.vis||1}
  W.step++;storeSave();winRun()}
+
+/* ---- 世界一周デスク(タスク130): 賢者のあと・窓口の会話の前の1枚。HIS 世界一周旅行デスク(実在の窓口)がモデル。
+   背景は ticket-place-v1.png(ART.deskrtw)。画面は英語だけ。決まりの数字は088の確定値(window_data.py の desk_rows。ビルドが DESKROWS に入れる)。
+   終わりは ▶ Next の1つだけ。押すと save.win.dk=1 を残して、窓口の会話(winRun)へ進む。途中で閉じたら、次に来たときまた出る。 ---- */
+var DESKROWS=/*DESKROWS*/[],DESKET=/*DESKET*/'';
+/* 出す人: 窓口の最初の段(step 0)で、宣言・説明がまだの人だけ。古いセーブで途中の人・済んだ人には出さない */
+function deskDue(W){return !W.dk&&!(W.step>0||W.dd||W.rr)}
+function winDesk(){
+ DLG.win_desk=DLG.win_desk||{who:'',story:0,bg:'rtdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'desk'};
+ startVid(PBY.ticket,'win_desk','win')}
+function deskScene(S){
+ applyCtx({bg:'rtdesk',who:'',sp:'',hero:'blue',lulu:'plain',gold:0});
+ setMsgInstant('Round the World Desk','');spSay=false;clearPanel();G.phase='desk';
+ var card=el('div','vcons vdesk');   /* 題は上のメッセージ枠に出す(カードには重ねて出さない。小さい画面で下まで収める) */
+ var ol=el('ol','');DESKROWS.forEach(function(t){ol.appendChild(el('li','',t))});card.appendChild(ol);
+ if(DESKET)card.appendChild(el('p','vet',DESKET));
+ panel.appendChild(card);
+ var box=el('div','dqbox'),b=el('button','dq sel');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','','Next'));box.appendChild(b);panel.appendChild(box);
+ var used=false;b.addEventListener('click',function(){if(used||G.phase!=='desk')return;used=true;var W=save.win;if(W){W.dk=1;storeSave()}winRun()})}
 
 /* 同意の1枚: 賢者の見送りのあと、宣言の直前。ルルが紙をわたす。選んだら宣言へ進む */
 function winConsent(){
