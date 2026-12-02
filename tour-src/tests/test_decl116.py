@@ -141,6 +141,7 @@ def drive_decl(p, upto_ti=None, sec=150):
         st = ev(p, "()=>{var G=__T.G,S=G.scene;return {vid:S&&S.vid,ti:G.ti,dd:!!(__T.save.win&&__T.save.win.dd)}}")
         if st['dd']: return True
         if upto_ti is not None and st['vid'] == 'win_decl' and st['ti'] >= upto_ti: return True
+        ev(p, "()=>{if(__T.G.phase==='desk'){var d=document.querySelector('#panel .dq');if(d)d.click()}}")   # 130: 世界一周デスクの ▶ Next
         ev(p, """()=>{var bs=[].slice.call(document.querySelectorAll('#panel .btn'));
           bs.forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='送らない'||b.classList.contains('go')))b.click()})}""")
     return False
