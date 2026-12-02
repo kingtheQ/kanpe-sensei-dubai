@@ -206,7 +206,7 @@ def main():
             # ネットワーク: マイク画面〜再生のあいだ
             net = ev(p, "()=>window.__net") if '/tour/' in p.url else []
             chk(net == [], tag + 'ページ内の fetch / XHR / sendBeacon / WebSocket が一度も呼ばれない', net)
-            ext = [r for r in reqs[reqs_before:] if not r[1].startswith(base) and not r[1].startswith('blob:') and not r[1].startswith('data:') and 'fonts.googleapis.com' not in r[1] and 'fonts.gstatic.com' not in r[1]]
+            ext = [r for r in reqs[reqs_before:] if not r[1].startswith(base) and not r[1].startswith('blob:') and not r[1].startswith('data:') and 'fonts.googleapis.com' not in r[1] and 'fonts.gstatic.com' not in r[1] and not r[1].startswith('https://api.open-meteo.com/v1/forecast?')]   # 天気(タスク122): 世界マップが都市の固定の座標だけを GET で送る。声とは無関係
             posts = [r for r in reqs[reqs_before:] if r[0] != 'GET' or r[2]]
             chk(ext == [], tag + 'ブラウザの要求に、外部への通信がない', ext)
             chk(posts == [], tag + 'ブラウザの要求に、GET以外・送信データつきの要求がない', posts)

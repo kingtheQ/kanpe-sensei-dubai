@@ -515,6 +515,8 @@ import rvn_data
 rvn_data.add(D)
 import rvn_stay_data
 rvn_stay_data.add(D)
+import shop_data   # 店番イベント×2(タスク120)
+shop_data.add(D)
 
 # ---- アテネ(タスク090 到着4場面・タスク091 街3場面と出発3場面): 新形式(flow2・日本語カード) ----
 import ath_data
@@ -548,6 +550,10 @@ lon_data.add(D)
 # ---- バンコク(タスク104 到着4場面・街3場面・出発3場面): 新形式(flow2・日本語カード)。到着も出発も飛行機(スワンナプーム空港。出発先は羽田=帰国便) ----
 import bkk_data
 bkk_data.add(D)
+
+# ---- 商人(タスク124 旅の安全・断る練習): 6都市(ニューヨーク・バンコク・ローマ・ロンドン・アテネ・チューリッヒ)の割りこみ場面。出方は確率(商人だけの別枠)。形は event_data の ev() ----
+import merchant_data
+merchant_data.add(D)
 
 # ---- 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで先生と予行練習。チェックモードからだけ入る ----
 import eikaiwa_data

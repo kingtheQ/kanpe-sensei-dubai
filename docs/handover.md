@@ -9,6 +9,10 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/02）タスク122でやったこと（天気の表示と重ね絵）
+- 世界マップの都市に気温・湿度（Open-Meteo の実況・取れなければ「~」つきの典型値）。場面は屋外=色づけ+雨/雪、室内=窓だけ。時間帯は旅の中の時刻（117/032）のまま混ぜない。部品は `tour-src/weather.js`、表は `OUTRE`/`OUTBG`/`WIN`。
+- 報告は `docs/pm/deliverables/122-weather-report-v1.md`。未確認: 実通信・CORS・実機の見え方・典型値の概数の出典。商用化（広告・購読）の前に Open-Meteo の有料プランの要否を判断。出典は世界マップに表示済み。
+
 ## 今回（12/01）タスク127でやったこと（音声のAzure化）
 - 場面のNPC・ルル（Ana −6%）・英会話カフェの先生（Thomas）を Azure Speech で読む。正本は `docs/voice-assignment.md`、話者→声は `tour-src/voice_data.py`（build.py が `AZV_MAP` として埋め込み、`docs/pm/deliverables/127-voice-speakers.md` を自動生成）、再生は `tour-src/azvoice.js`（voice.js のトークン/SDKを共用）。失敗は静かに従来の読み上げ。キングの台詞は Azure にしない。報告は `docs/pm/deliverables/127-azure-voice-report-v1.md`。
 - 未決: 設定画面の文面（外へ送る内容の説明）の承認・事前ファイル生成（`SPEECH_KEY=… python3 tour-src/voice_pregen.py`）・歌い手／放送／賢者の声・実機確認。
@@ -526,3 +530,17 @@
 - `tour-src/window_data.py` のコメントにある旧ルート(13 シンガポール→14 バンコク→15 グアム→16 羽田)は、既存の流れを変えないため触っていない。
 - 参考にしたURL: `docs/sources.md` の「タスク104」。
 - 未確認: 実機(マイク・音・見え方)。Rabbitカードの件は二次情報(確認レベルC)。
+
+## 今回（12/02）タスク124でやったこと（旅の安全・断る練習の商人）
+
+- 6都市に商人場面(各1本・2ラウンド×3択)。`tour-src/merchant_data.py`。確率 p=0.30×入場場所2か所、1都市最大1回。`?mr=1`必ず/`?mr=0`なし。
+- 決まったこと: 商人だけ確率で出す／ナイロビなし／123との接続は後(差し込み欄 `ADVICE` は空)／一次情報がある都市だけ。
+- 未決: 商人の声(1つ決める)。未確認: 実機(マイク・音・見え方)、一次情報URLの私による再確認。
+- 次の候補: 123の実装後に忠告文を `ADVICE` へ接続。
+- 参考URL・台詞全文: docs/pm/deliverables/124-merchant-report-v1.md
+## 今回（12/02）タスク120でやったこと（店番イベント2本）
+- `tour-src/shop_data.py` を新設。`nbo_ev_shop1`（ナイロビ雑貨屋・ルルあり）と `rvn_ev_shop2`（ロヴァニエミお土産屋・途中でルルが離れ、キングひとり）。割りこみ（ev）の型で、置き場は SLOTS: マーケットの後／村の広場の後・1回きり。
+- build.py に追加: 客のターンの `slow`（失敗1・2回目でゆっくり言い直し、3回目の受け）、`nh`（ルル不在の間ヘルプなし）、ルル不在時の自動救済（客が受ける）。
+- 絵: `ART.nzakka` / `ART.rsouv`、店主は `tour/assets/art/npc/`（原本は `docs/materials/120/`）。客は既存NPCの流用。
+- テスト: `test_shop120.py`（43項目）。詳細は `docs/pm/deliverables/120-shop-event-report-v1.md`。
+- 未確認: 実機のマイク・声・見え方。PMへ: 店名を出すか／客の専用絵／置き場。

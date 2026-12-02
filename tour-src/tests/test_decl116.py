@@ -146,7 +146,7 @@ def drive_decl(p, upto_ti=None, sec=150):
     return False
 
 
-ALLOW = re.compile(r'fonts\.googleapis\.com/|cdn\.jsdelivr\.net/npm/microsoft-cognitiveservices-speech-sdk|assets/voice/|kanpe-speech-relay[^ ]*/token$|^fetch https://kanpe-speech-relay[^ ]*/token$')
+ALLOW = re.compile(r'api\.open-meteo\.com/|fonts\.googleapis\.com/|cdn\.jsdelivr\.net/npm/microsoft-cognitiveservices-speech-sdk|assets/voice/|kanpe-speech-relay[^ ]*/token$|^fetch https://kanpe-speech-relay[^ ]*/token$')
 
 
 def net_ok(p, ext):
