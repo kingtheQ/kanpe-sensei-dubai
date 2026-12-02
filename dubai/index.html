@@ -256,6 +256,19 @@ body.big .cue .w{font-size:30px}body.big .cue .w.s{font-size:52px}
 .phocard .lk{font-style:normal;font-size:24px;font-weight:800;color:#6b7390;align-self:flex-start;margin:0 -6px}
 @media (prefers-reduced-motion:reduce){#phoView.run .pl,#phoView.run .pr,.phostage .hero,.phostage .lulu{animation:none}}
 @media (max-height:700px){.phocard .big b{font-size:44px}.phocard .big>span{font-size:26px}#phoWin p{font-size:16px}.pchip{font-size:19px}}
+/* タスク134: 四角いビット絵のマイクボタン(全発話場面・画面右下に固定)。状態: 待ち=紙色 / じゅんび=金色で点滅 / 聞き取り中=橙の地に音の波が動く(色だけに頼らず、波の形と動きでも分かる) */
+#micFab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:84px;height:84px;padding:0;margin:0;z-index:60;display:none;align-items:center;justify-content:center;background:var(--paper);border:4px solid var(--brown);border-radius:6px;box-shadow:0 4px 0 var(--brown);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#micFab.on{display:flex}
+#micFab canvas{width:64px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+#micFab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brown)}
+#micFab.prep{background:var(--gold);animation:micprep .5s steps(2,end) infinite}
+#micFab.live{background:#ff9a3c;box-shadow:0 4px 0 var(--brown),0 0 0 4px #fff6d8;animation:miclive .6s steps(2,end) infinite}
+@keyframes micprep{0%{background:var(--gold)}50%{background:#fff0a8}}
+@keyframes miclive{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.micico{display:inline-block;width:20px;height:20px;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle}
+.cue .lab .micico{width:22px;height:22px}
+body.micfab #panel .row,body.micfab #phoView .row,body.micfab .ftbox .row{padding-right:96px}
+body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}
 </style>
 
 <div id="app">
@@ -472,7 +485,7 @@ var Snd=(function(){
   if(AC&&AC.state==='running'&&cur){['pointerdown','touchend','click'].forEach(function(n){document.removeEventListener(n,firstTap,true)})}}
  ['pointerdown','touchend','click'].forEach(function(n){document.addEventListener(n,firstTap,true)});
  document.addEventListener('visibilitychange',function(){if(document.hidden)halt();else if(AC&&on)begin(want)});
- function fx(k){try{if(!AC||!on||!kg)return;var t0=AC.currentTime+.02;if(k==='ding')ding(t0);else if(k==='shutter'){noise(t0,.05,.25,3500,'highpass');noise(t0+.07,.05,.18,2500,'highpass')}else if(k==='poof')whoosh(t0,.5,.07,400,3000);else if(k==='sparkle'){tone(1568,t0,.25,'sine',.05);tone(2093,t0+.1,.3,'sine',.04)}}catch(e){}}
+ function fx(k){try{if(!AC||!on||!kg)return;var t0=AC.currentTime+.02;if(k==='ding')ding(t0);else if(k==='shutter'){noise(t0,.05,.25,3500,'highpass');noise(t0+.07,.05,.18,2500,'highpass')}else if(k==='pen'){tone(392,t0,.09,'triangle',.05);tone(523.25,t0+.07,.1,'triangle',.04)}else if(k==='poof')whoosh(t0,.5,.07,400,3000);else if(k==='sparkle'){tone(1568,t0,.25,'sine',.05);tone(2093,t0+.1,.3,'sine',.04)}}catch(e){}}
 
  /* 強化合宿のリズム(2.4秒=1小節。0秒・0.6秒・1.2秒に「フッ・フッ・フード」)。外部の音源なし */
  var bg=null,bTm=null,bNext=0,bStep=0;
@@ -1380,9 +1393,14 @@ function typeText(text,cb){clearInterval(G.typeTimer);var i=0,s=G.sid;G.typeTime
 function setMsg(text,w){who.textContent=w||'';msgText.textContent='';typeText(text)}
 function setMsgInstant(text,w){clearInterval(G.typeTimer);who.textContent=w||'';msgText.textContent=text}
 var sayTok=0;
-function say(text,rate,pitch,done){
+/* タスク134: 聞こえの音量をそろえる。お手本(demo)が大きめだったので下げ、ルル・NPC(声の割り当てのある人)・賢者は基準に近づける。実機の耳で合わせる前提の仮の値。?vol=demo:.6,npc:.9 のように試せる(0〜1の倍率。基準は PREF.voice) */
+var VOLX={demo:.75,lulu:1,npc:1,sage:.95};
+try{var vq=/[?&]vol=([a-z0-9:.,]+)/.exec(location.search);if(vq)vq[1].split(',').forEach(function(kv){var a=kv.split(':'),n=parseFloat(a[1]);if(VOLX.hasOwnProperty(a[0])&&n>=0&&n<=1)VOLX[a[0]]=n})}catch(e){}
+function volMul(who){return who==='demo'?VOLX.demo:who==='lulu'?VOLX.lulu:who==='sage'?VOLX.sage:who?VOLX.npc:1}
+function sayD(text,rate,pitch,done){return say(text,rate,pitch,done,'demo')}   /* お手本(プレイヤーの台詞の見本)の読み上げ。ブラウザの読み上げのまま(タスク114) */
+function say(text,rate,pitch,done,who){
  var my=++sayTok,fired=false;function fin(){if(fired||my!==sayTok)return;fired=true;if(done)done()}
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*PREF.rate;u.pitch=pitch||1;u.volume=PREF.voice/100;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*PREF.rate;u.pitch=pitch||1;u.volume=Math.max(0,Math.min(1,PREF.voice/100*volMul(who)));u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
  setTimeout(fin,text.length*85+2200)}
 function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
@@ -1505,14 +1523,14 @@ function fitCue(card){
  for(var i=0;i<20&&over()&&k>.45;i++){k-=.05;ws.forEach(function(w,j){w.style.fontSize=(base[j]*k).toFixed(1)+'px'})}}
 function showCue(){
  G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;
- var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':''));card.appendChild(el('span','lab',blind?'🎤':'カンペ'));
+ var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':''));var lb=el('span','lab',blind?'':'カンペ');if(blind)lb.appendChild(MICFAB.icon());card.appendChild(lb);
  var spans=toks.map(function(k){var s=el('span','w'+(k.s?' s':''),blind?'':k.txt);card.appendChild(s);return s});
  panel.appendChild(card);var stat=el('div','stat','');card.appendChild(stat);
  var row=el('div','row cuerow');var demo=el('button','btn sub',blind?'🔊':'おてほん');demo.type='button';demo.setAttribute('aria-label','おてほん');
- function playDemo(){var sd=G.sid;if(G.mute)G.mute();say(cueText(T.cue),.8,1,function(){later(400,function(){if(G.sid===sd&&G.kick)G.kick()})})}
+ function playDemo(){var sd=G.sid;if(G.mute)G.mute();sayD(cueText(T.cue),.8,1,function(){later(120,function(){if(G.sid===sd&&G.kick)G.kick()})})}
  row.appendChild(demo);
  demo.addEventListener('click',playDemo);
- var act=el('button','btn','🎤 もういちど');act.type='button';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
+ var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
  setupAction(act,stat,toks,spans,T);
  if(blind&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
  else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});
@@ -1552,6 +1570,21 @@ function kindOf(t,h){
  if(h.length>=2&&t.length>h.length&&t.indexOf(h)===0)return {k:'tail',keep:h.length};
  if(t.length>=2&&h.length>t.length&&h.indexOf(t)===0)return {k:'extra'};
  return {k:'diff'}}
+/* タスク134: 聞こえた語の前処理(目標に「move + 数」があるときだけ働く。ほかの場面の判定は変えない)。
+   規則1: 目標に「move 数」があり、聞こえた「movie(s)」の次が数のとき、movie を move として扱う(認識が Move を movie と聞く)
+   規則2: 数字表記と英単語は、目標側・聞こえた側とも expandTok で同じ単語に直る(13 = thirteen。この関数では何もしない)
+   規則3: 目標に「move teen語」があり、聞こえた「move」のすぐ後が (a) -ty語(thirty など) なら対応する -teen語に、(b) 「thir/four/for/fif/six/seven/eight/nine + teen」の2語なら1語の -teen語にそろえる */
+var NUM134={zero:1,one:1,two:1,three:1,four:1,five:1,six:1,seven:1,eight:1,nine:1,ten:1,eleven:1,twelve:1,thirteen:1,fourteen:1,fifteen:1,sixteen:1,seventeen:1,eighteen:1,nineteen:1,twenty:1,thirty:1,forty:1,fifty:1,sixty:1,seventy:1,eighty:1,ninety:1,hundred:1};
+var TY134={thirty:'thirteen',forty:'fourteen',fifty:'fifteen',sixty:'sixteen',seventy:'seventeen',eighty:'eighteen',ninety:'nineteen'};
+var TEENSTEM134={thir:'thirteen',four:'fourteen','for':'fourteen',fif:'fifteen',six:'sixteen',seven:'seventeen',eight:'eighteen',nine:'nineteen'};
+function normHeard134(tg,hd,hown){
+ var mvNum={},mvTeen={},i,j;
+ for(i=0;i+1<tg.length;i++)if(tg[i]==='move'){if(NUM134[tg[i+1]])mvNum[tg[i+1]]=1;if(/teen$/.test(tg[i+1]))mvTeen[tg[i+1]]=1}
+ if(!Object.keys(mvNum).length)return;
+ for(j=0;j+1<hd.length;j++){if((hd[j]==='movie'||hd[j]==='movies')&&NUM134[hd[j+1]])hd[j]='move'}
+ for(j=1;j<hd.length;j++){if(hd[j-1]!=='move')continue;
+  if(TY134[hd[j]]&&mvTeen[TY134[hd[j]]]){hd[j]=TY134[hd[j]];continue}
+  if(TEENSTEM134[hd[j]]&&hd[j+1]==='teen'&&mvTeen[TEENSTEM134[hd[j]]]){hd[j]=TEENSTEM134[hd[j]];hd.splice(j+1,1);hown.splice(j+1,1)}}}
 /* tgToks: 画面に出ている単語(句読点つき) / heardText: 聞こえた文字 → 単語ごとの結果 */
 function analyze(tgToks,heardText){
  var tg=[],own=[],i;
@@ -1560,6 +1593,7 @@ function analyze(tgToks,heardText){
  var tc={};tgToks.forEach(function(t){var key=String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9']/g,'');if(key.indexOf("'")>0&&CT[key])tc[key.replace(/'/g,'')]=CT[key]});
  var rawH=String(heardText||'').trim().split(/\s+/).filter(Boolean),hd=[],hown=[];
  rawH.forEach(function(t,j){var e=expandTok(t);if(e.length===1&&tc[e[0]])e=tc[e[0]];e.forEach(function(w){hd.push(w);hown.push(j)})});
+ normHeard134(tg,hd,hown);
  var al=alignWords(tg,hd),parts=tgToks.map(function(){return []});
  al.t.forEach(function(r,q){parts[own[q]].push({w:tg[q],ok:r.ok,hj:r.hj})});
  var words=[],n=0,okN=0;
@@ -1598,14 +1632,44 @@ function renderEval(card,spans,toks,res,heardEl){
  heardEl.className='heard';heardEl.textContent='';
  if(!res.heardRaw.length){heardEl.appendChild(document.createTextNode('…'));return}
  res.heardRaw.forEach(function(h,j){var e=document.createElement(res.hflags[j]==='bad'?'b':'span');e.textContent=h+' ';heardEl.appendChild(e)})}
+/* ---- タスク134: 四角いマイクボタン(MICFAB)。いま画面にある「マイクの本物のボタン」(bind したもの)の代わりに押せて、状態(prep=じゅんび / down・ftlisten=聞き取り中)をうつす ---- */
+var MICFAB=(function(){
+ var G0=['......XXXX......','.....XhhggX.....','.....XhgXgX.....','.....XhggXX.....','.....XhgXgX.....','.....XhggmX.....','.X...XgXgmX...X.','.X...XgggmX...X.','.X....XmmX....X.','.XX...XXXX...XX.','..XX.......XX...','...XXXXXXXXXX...','......XmmX......','......XmmX......','....XXXXXXXX....','................'];
+ function draw(cv,st,fr){var c=cv.getContext('2d'),COL={X:'#2a1a10',h:'#ffffff',g:st==='live'?'#ffd36a':'#8ec9f0',m:st==='live'?'#c9730e':'#4a86b8'},y,x;
+  c.clearRect(0,0,16,16);
+  for(y=0;y<16;y++)for(x=0;x<16;x++){var col=COL[G0[y].charAt(x)];if(col){c.fillStyle=col;c.fillRect(x,y,1,1)}}
+  if(st==='live'){c.fillStyle='#2a1a10';var o=fr%2;   /* 音の波: 左右の外側と内側が交互に出る */
+   if(o){c.fillRect(0,4,1,4);c.fillRect(15,4,1,4);c.fillRect(2,5,1,2);c.fillRect(13,5,1,2)}else{c.fillRect(0,3,1,6);c.fillRect(15,3,1,6)}}}
+ var M={t:null,btn:null,fr:0,st:''};
+ M.icon=function(){var cv=document.createElement('canvas');cv.width=16;cv.height=16;cv.className='micico';cv.setAttribute('aria-hidden','true');draw(cv,'idle',0);return cv};
+ M.bind=function(b){M.t=b;try{M.tick()}catch(e){}};
+ function fab(){if(M.btn)return M.btn;var b=document.createElement('button');b.id='micFab';b.type='button';b.setAttribute('aria-label','Speak');
+  var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);
+  b.addEventListener('click',function(e){e.preventDefault();var t=M.tgt();if(t)t.click()});
+  document.body.appendChild(b);M.btn=b;return b}
+ M.tgt=function(){var t=M.t;if(t&&t.isConnected&&t.offsetParent!==null)return t;
+  var pa=document.getElementById('phoAct');if(pa&&pa.offsetParent!==null)return pa;return null};
+ M.tick=function(){var t=M.tgt(),b=fab();
+  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab');M.st='';return}
+  var st=(t.classList.contains('down')||t.classList.contains('ftlisten'))?'live':(t.classList.contains('prep')?'prep':'idle');
+  b.classList.add('on');document.body.classList.add('micfab');
+  if(st!==M.st){M.st=st;b.classList.toggle('prep',st==='prep');b.classList.toggle('live',st==='live');b.setAttribute('data-st',st)}
+  if(st==='live'){M.fr++}else M.fr=0;
+  draw(M.cv,st,M.fr)};
+ setInterval(function(){try{M.tick()}catch(e){}},300);
+ return M})();
+/* タスク134: 「話していい」の表示(ボタンの down・きいてます…・大きなマイク)は、実際に録音が始まってから(onaudiostart)。始める前は prep(…だけ。日本語を足さない)。音声開始イベントが来ない環境でも、1.5秒で表示に切りかえる */
+function micPrep(act){act.classList.remove('down');act.classList.add('prep');act.textContent='…'}
+function micLive(act){act.classList.remove('prep');act.classList.add('down');act.textContent='きいてます…'}
 function setupAction(act,stat,toks,spans,T){
+ MICFAB.bind(act);
  G.mute=null;var card=spans.length?spans[0].parentNode:null;
  if(!SR||!card||PREF.silent){setupActionTimer(act,stat,toks,spans,T);if(card)card.appendChild(el('div','heard nomic',PREF.silent?'こえを ださない モード(時間だけで判定)':'このブラウザは音声認識なし(時間だけで判定)'));return}
  var heardEl=el('div','heard','');card.appendChild(heardEl);
- var tgToks=toks.map(function(k){return k.txt}),sid=G.sid,rec=null,listening=false,got=false,lastInt='',errCode='',mode='say',IDLE='🎤 もういちど';
+ var tgToks=toks.map(function(k){return k.txt}),sid=G.sid,rec=null,listening=false,got=false,lastInt='',errCode='',mode='say',IDLE='もういちど';
  function alive(){return G.sid===sid&&G.view==='scene'}
  function label(){return IDLE}
- function setIdle(){listening=false;act.classList.remove('down');act.textContent=label()}
+ function setIdle(){listening=false;act.classList.remove('down','prep');act.textContent=label()}
  function resetCard(){card.classList.remove('ev');var bl=card.classList.contains('blind');spans.forEach(function(s,i){s.classList.remove('on','bad');s.textContent=bl?'':toks[i].txt})}
  function blocked(msg){/* マイクが使えない: 長押し(時間)判定にもどす */
   listening=false;var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);
@@ -1649,7 +1713,8 @@ function setupAction(act,stat,toks,spans,T){
    if(errCode==='network'){stat.className='stat ng';stat.textContent='ネットワークエラー';return}
    if(lastInt){finish(lastInt,0);return}
    noResult()};
-  try{Snd.duck(1);r.start();listening=true;act.classList.add('down');act.textContent='きいてます…';
+  r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};
+  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)});
    later(15000,function(){if(rec===r){try{r.stop()}catch(e){}}})}
   catch(e){Snd.duck(0);blocked('マイクが使えません')}}
  act.addEventListener('click',function(){
@@ -1729,7 +1794,7 @@ function boothPractice(tokens,key){
   else{var hi=ratio>=0.7;badge=el('span','bd '+(hi?'mid':'ng'),Math.round(ratio*100)+'% '+(hi?'7割以上':'7割未満'))}
   r.appendChild(badge);atts.insertBefore(r,atts.firstChild);pracAdd(key,perfect);upd()}
  function listen(){
-  stopSay();heardEl.className='heard live';heardEl.textContent='…';
+  MICFAB.bind(act);stopSay();heardEl.className='heard live';heardEl.textContent='…';
   var r;try{r=new SR()}catch(e){sum.className='stat ng';sum.textContent='マイクが使えません';return}
   rec=r;listening=true;act.textContent='きいてます…';act.classList.add('down');
   r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
@@ -1813,7 +1878,7 @@ function onFail(){
  G.phase='retry';var line=RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());say(line,.9,G.scene.pitch,gd(function(){later(G.camp?400:300,function(){if(G.camp){if(G.kick)G.kick();return}failDemo()})}))}
 /* 失敗ルール(タスク074・全モード共通): 失敗→相手の聞き返し→おてほんが自動で流れて言い直し(ボタンなし)→3回目の失敗でルルが代わりに言って物語が進む。
    自動救済は save.help を減らさない。救済された文も noteWeak で弱点メモに残る。数字のスコア・失敗回数は出さない。強化合宿(G.camp)だけ従来の流れ */
-function failDemo(){var T=G.scene&&G.scene.turns[G.ti];if(G.phase!=='retry'||!T)return;if(G.mute)G.mute();say(cueText(T.cue),.8,1,gd(function(){later(400,function(){if(G.phase!=='retry')return;
+function failDemo(){var T=G.scene&&G.scene.turns[G.ti];if(G.phase!=='retry'||!T)return;if(G.mute)G.mute();sayD(cueText(T.cue),.8,1,gd(function(){later(120,function(){if(G.phase!=='retry')return;
   if(((PREF.mode===3&&G.tries===2)||(PREF.mode===4&&G.tries>=1))&&!G.camp&&!T.diag){showCue();return}   /* 087: 耳学(サポートカンペ付き)は、2回つまずいたあとの3回目にカンペを出して聞く(カードを作り直す。おてほんはいま流したので自動では流さない) */
   if(G.kick)G.kick()})}))}
 function autoRescue(){
@@ -2213,7 +2278,7 @@ function prRun(job){
  if(PR.busy){PR.wait=job;try{PR.r.abort()}catch(e){}return}
  PR.cur=job;PR.busy=true;PR.t0=Date.now();PR.ev=[];PR.err='';
  if(!PR.r){var r=new SR();PR.r=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
-  r.onstart=function(){PR.ev.push('start')};r.onaudiostart=function(){PR.ev.push('audio')};r.onspeechstart=function(){PR.ev.push('speech')};
+  r.onstart=function(){PR.ev.push('start')};r.onaudiostart=function(){PR.ev.push('audio');var j0=PR.cur;if(j0&&j0.onaudio)j0.onaudio()};r.onspeechstart=function(){PR.ev.push('speech')};
   r.onresult=function(e){var rs=e.results[e.results.length-1],alt=rs[0];PR.ev.push(rs.isFinal?'final':'interim');if(PR.cur)PR.cur.onresult(alt.transcript,rs.isFinal)};
   r.onerror=function(e){PR.err=(e&&e.error)||'error';PR.ev.push('err:'+PR.err)};
   r.onend=function(){PR.ev.push('end');PR.busy=false;PR.r=null;Snd.duck(0);var jb=PR.cur;PR.cur=null;if(jb)jb.onend(PR.err,PR.ev.join(','));var w=PR.wait;PR.wait=null;if(w)setTimeout(function(){prRun(w)},200)}}
@@ -2222,9 +2287,11 @@ function prRun(job){
 function phoListen(){
  stopSay();var act=$m('phoAct');if(PHO)PHO.okOffer=null;
  var me={abort:function(){try{PR.r&&PR.r.abort()}catch(e){}},stop:function(){try{PR.r&&PR.r.stop()}catch(e){}}},got=false,last='';
- PHO.rec=me;PHO.listening=true;act.classList.add('down');act.textContent='きいてます…';phoStat('');phoMsgSet('Your turn!','いま いってね');
+ PHO.rec=me;PHO.listening=true;micPrep(act);phoStat('');
+ var shown=false;function live(){if(shown||!PHO||PHO.rec!==me)return;shown=true;micLive(act);phoMsgSet('Your turn!','いま いってね')}   /* 134: Your turn! は録音が始まってから */
+ me.onaudio=live;setTimeout(live,1500);
  function done(txt,err,evs){
-  if(!PHO||PHO.rec!==me)return;PHO.rec=null;PHO.listening=false;act.classList.remove('down');
+  if(!PHO||PHO.rec!==me)return;PHO.rec=null;PHO.listening=false;act.classList.remove('down','prep');
   if(err==='not-allowed'||err==='service-not-allowed'){phoRender();phoStat('マイクが許可されていません','ng');return}
   if(err==='audio-capture'){phoRender();phoStat('マイクが見つかりません','ng');return}
   if(err==='network'){phoRender();phoStat('ネットワークエラー','ng');return}

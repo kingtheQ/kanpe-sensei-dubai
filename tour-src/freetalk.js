@@ -85,8 +85,8 @@ var FT=(function(){
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(L.open,function(){later(200,listen)})}
  function ui(){
-  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row'),mic=el('button','btn','🎤'),by=el('button','btn sub','Bye');
-  mic.type='button';mic.setAttribute('aria-label','Speak');by.type='button';by.setAttribute('aria-label','Bye');
+  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');
+  mic.type='button';mic.setAttribute('aria-label','Speak');mic.appendChild(MICFAB.icon());MICFAB.bind(mic);by.type='button';by.setAttribute('aria-label','Bye');
   mic.addEventListener('click',function(){if(!alive()||st.closing)return;
    /* 聞いている最中のタップ=「言い終わり」。たまった言葉があればすぐ送る。何も話していなければ聞き直す(最初から) */
    if(st.mode==='listen'){if(!submitNow()){abortRec();clearSil();st.buf='';st.interim='';st.heard.textContent='…';armNo();startRec()}return}

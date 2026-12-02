@@ -86,7 +86,7 @@ with sync_playwright() as pw:
     s = q.evaluate("()=>({seen:__T.save.seen,keep:__T.save.keep,w:__T.save.wrec,m:__T.save.missed,ph:Array.from(window.__ph),txt:window.__txt.join('\\n'),sp:window.__sp.join('\\n'),jp:window.__txt.join('\\n').split('\\n').filter(function(l){return /[぀-ヿ㐀-鿿]/.test(l)}).filter(function(l,i,a){return a.indexOf(l)===i}).slice(0,12),view:__T.G.view})")
     alltxt = '\n'.join(sum(sq, []))
     chk('B1 分かれ目は1か所だけ(日本語の単語カード2枚: お礼はいらない/息子さんへ)。木の飛行機の側は固定文に戻った(カードが2回出ない)', k == 1 and sq == [['お礼はいらない', '息子さんへ']], sq)
-    chk('B2 日本語は選ぶカードの単語だけ(台詞の訳は出ない)・点数/○×/「復習」「テスト」なし', all(l.startswith(('ひさしぶりの羽田', 'カンペ', '🎤', 'ヘルプ', 'きいてます', 'お礼はいらない', '息子さんへ')) for l in s['jp']) and not any(w in s['txt'] for w in ['復習', 'テスト', '点', '○', '×', '正解']), s['jp'])
+    chk('B2 日本語は選ぶカードの単語だけ(台詞の訳は出ない)・点数/○×/「復習」「テスト」なし', all(l.startswith(('ひさしぶりの羽田', 'カンペ', '🎤', 'もういちど', 'ヘルプ', 'きいてます', 'お礼はいらない', '息子さんへ')) for l in s['jp']) and not any(w in s['txt'] for w in ['復習', 'テスト', '点', '○', '×', '正解']), s['jp'])
     chk('B3 Word Battle・Meaning!・3択の答え合わせは出ない', 'words' not in s['ph'] and 'REVEAL' not in s['ph'] and 'CHOICES' not in s['ph'], s['ph'])
     chk('B4 終わると場面の完了(save.seen.hnd_return=1)', s['seen'].get('hnd_return') == 1, s['seen'])
     chk('B5 カードをすぐ押すと語 thank が「即答」(061の forkNote→noteWord)・持ち越しに入らない。airplane の計測は外した(分かれ目が1か所になったため)', s['w'].get('thank', {}).get('o') == 'fast' and 'airplane' not in s['w'] and not s['m'], dict((a, b['o']) for a, b in s['w'].items()))

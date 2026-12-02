@@ -1,10 +1,11 @@
 /* ---- 長いカンペ(宣言・読み上げ確認): 合否で止めない。点・色・音は出さず、最後に「きこえたこと」だけ見せる ---- */
 function diagDone(){if(!G.scene)return;if(G.scene.end&&typeof endAfterRead==='function'){endAfterRead();return}G.phase='pass';G.tries=0;advance()}
 function setupDiag(act,stat,toks,spans,T,card){
- var sid=G.sid,tg=toks.map(function(k){return k.txt}),heardEl=el('div','heard',''),rec=null,listening=false,fin=false,pend=false,got=false,segs=[],alts=[],lastInt='',silent=0,cfSum=0,cfN=0,t0=Date.now(),IDLE='🎤 もういちど';
+ MICFAB.bind(act);
+ var sid=G.sid,tg=toks.map(function(k){return k.txt}),heardEl=el('div','heard',''),rec=null,listening=false,fin=false,pend=false,got=false,segs=[],alts=[],lastInt='',silent=0,cfSum=0,cfN=0,t0=Date.now(),IDLE='もういちど';
  card.appendChild(heardEl);
  function alive(){return G.sid===sid&&G.view==='scene'&&!fin}
- function setIdle(){listening=false;act.classList.remove('down');act.textContent=IDLE}
+ function setIdle(){listening=false;act.classList.remove('down','prep');act.textContent=IDLE}
  function hear(){return segs.join(' ')+(lastInt?' '+lastInt:'')}
  function hl(){var r=analyze(tg,hear()),last=-1;r.words.forEach(function(w,i){if(w.ok&&w.h!=null)last=i});spans.forEach(function(s,i){s.classList.toggle('on',i===last)})}
  function enough(){var r=analyze(tg,segs.join(' ')),n=r.words.length;return r.ratio>=.97||(r.okN>=n*.5&&r.words.slice(-3).every(function(w){return w.ok}))}  /* 最後の3語まで聞こえたら終わり。途中の一息では切らない */
@@ -44,7 +45,8 @@ function setupDiag(act,stat,toks,spans,T,card){
    if(segs.length&&enough()){finish('enough');return}
    if(silent>=(segs.length?2:3)||Date.now()-t0>110000){setIdle();finish(segs.length?'silence':'none');return}
    pend=true;later(150,function(){pend=false;if(alive())start()})};
-  try{Snd.duck(1);r.start();listening=true;act.classList.add('down');act.textContent='きいてます…'}catch(e){Snd.duck(0);fallback('マイクが使えません')}}
+  r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};
+  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)})}catch(e){Snd.duck(0);fallback('マイクが使えません')}}
  G.kick=function(){if(G.phase==='cue'&&alive()&&!listening&&!pend&&!rec&&act.isConnected)start()};
  G.mute=function(){if(typeof DREC!=='undefined')DREC.mute();if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;pend=false;Snd.duck(0);segs=[];alts=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
  act.addEventListener('click',function(){

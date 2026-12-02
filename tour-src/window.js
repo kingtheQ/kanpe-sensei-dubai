@@ -154,6 +154,8 @@ function declMic(act){
 function declMicOff(){var b=G.dmic;if(b){if(b._mo){try{b._mo.disconnect()}catch(e){}}if(b.parentNode)b.parentNode.removeChild(b)}G.dmic=null}
 
 /* ---- 線を引く地図(窓口の壁。絵が使えないときの描き直し用): 1周目の実際のルート16区間(089) 羽田→ナイロビ→ドーハ→…→グアム→羽田。番号の札と数えるカウンターは、絵の側(art.js)と同じ ---- */
+/* タスク134: 航路を自動で描くモンタージュの音。1区間(0.8秒)ごとに、低めのやわらかい2音。区間の数だけ、描く時間(art.js の D)に合わせて鳴らす */
+function winRouteSound(a,b){try{var n=Math.max(0,(b|0)-(a|0));for(var i=0;i<n;i++)later(i*800+250,function(){try{Snd.fx('pen')}catch(e){}})}catch(e){}}
 var WM=/*WMAP*/[];
 var WP={tok:[139.8,35.5,'HANEDA',0,8],nbo:[36.8,-1.3,'',0,0],doh:[51.5,25.3,'',0,0],rov:[25.7,66.5,'',0,0],ath:[23.7,38,'',0,0],rom:[12.5,41.9,'',0,0],zur:[8.5,47.4,'',0,0],fra:[8.7,50.1,'',0,0],lon:[-0.1,51.5,'',0,0],lis:[-9.1,38.7,'',0,0],nyc:[-74,40.7,'',0,0],hon:[-157.9,21.3,'',0,0],syd:[151.2,-33.9,'',0,0],sin:[103.8,1.4,'',0,0],bkk:[100.5,13.7,'',0,0],gum:[144.8,13.5,'',0,0]};
 var WSG=[['tok','nbo',0],['nbo','doh',0],['doh','rov',0],['rov','ath',0],['ath','rom',0],['rom','zur',0],['zur','fra',0],['fra','lon',0],['lon','lis',0],['lis','nyc',0],['nyc','hon',0],['hon','syd',-360],['syd','sin',0],['sin','bkk',0],['bkk','gum',0],['gum','tok',0]];

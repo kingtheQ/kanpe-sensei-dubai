@@ -32,7 +32,7 @@ function sampleThenCue(T){
  G.phase='sample';clearPanel();var sid=G.sid,fired=false;
  var ic=el('div','jsample','🔊');ic.setAttribute('aria-hidden','true');panel.appendChild(ic);
  function go(){if(fired||G.sid!==sid||G.phase!=='sample')return;fired=true;later(350,function(){if(G.phase==='sample')showCue()})}
- say(cueText(T.cue),.9,1,gd(go));
+ sayD(cueText(T.cue),.9,1,gd(go));
  later(cueText(T.cue).length*85+2600,go)}   /* 声が使えない環境でも止まらない保険 */
 /* ---- 3. 間違えたとき(自動おてほん→3回目はルルが代行)は、全場面共通の onFail(土台・タスク074)が受け持つ。この場面だけの失敗の流れは持たない ---- */
 /* ---- 4. 支払いの結果を目に見える形で返す: 選んだ方法で払い(カード・現金・スマホ)、コーヒーとケーキが出てくる ---- */

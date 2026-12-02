@@ -54,8 +54,8 @@
   wd=setInterval(function(){if(!fin&&(G.sid!==sid||G.view!=='scene')){fin=true;clearTimeout(tm);clearInterval(wd);try{Snd.duck(0)}catch(e){}discard()}},400);
   function btn(label,cls,fn){var b=el('button','btn'+(cls?' '+cls:''),label);b.type='button';b.addEventListener('click',fn);row.appendChild(b);return b}
   function show(st){state=st;row.textContent='';
-   if(st==='idle'){btn('おてほん','sub',function(){if(!alive())return;stopSay();say(D.text,.8,1,function(){})});btn('🎤 はなす','',start)}
-   else if(st==='rec'){var b=btn('■ きいてます…','down',stop);b.style.flex='1 1 100%'}
+   if(st==='idle'){btn('おてほん','sub',function(){if(!alive())return;stopSay();say(D.text,.8,1,function(){})});MICFAB.bind(btn('はなす','',start))}
+   else if(st==='rec'){var b=btn('■ きいてます…','down',stop);b.style.flex='1 1 100%';MICFAB.bind(b)}
    else if(st==='review'){btn('もういちど','',function(){if(alive()&&state==='review'){tmp=null;start()}});btn('これでOK','',ok)}}
   function fit(){var ws=[].slice.call(card.querySelectorAll('.pac'));if(!ws.length)return;var f=34;
    function set(){ws.forEach(function(w){w.style.fontSize=f+'px'})}

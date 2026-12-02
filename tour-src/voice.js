@@ -188,7 +188,8 @@ function voiceSetSection(b){
 
 /* ---- Azure で読む長いカンペ(宣言)。見た目と進み方は setupDiag(ブラウザの音声認識)と同じ。使えないときは、そちらにかえる ---- */
 function setupDiagAz(act,stat,toks,spans,T,card){
- var sid=G.sid,tg=toks.map(function(k){return k.txt}),ref=tg.join(' '),heardEl=el('div','heard',''),IDLE='🎤 もういちど',
+ MICFAB.bind(act);
+ var sid=G.sid,tg=toks.map(function(k){return k.txt}),ref=tg.join(' '),heardEl=el('div','heard',''),IDLE='もういちど',
   H=null,listening=false,starting=false,fin=false,segs=[],lastInt='',lastAt=0,silent=0,t0=Date.now(),tick=0;
  card.appendChild(heardEl);
  function alive(){return G.sid===sid&&G.view==='scene'&&!fin}

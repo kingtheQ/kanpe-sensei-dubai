@@ -48,11 +48,11 @@ var AZV=(function(){
   try{var a=audioEl();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
  try{['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})})}catch(e){}
  A.stop=function(){try{A.cur=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
- A.play=function(url,onStart,onEnd,onErr){
+ A.play=function(url,onStart,onEnd,onErr,who){
   var a=audioEl(),tok={};A.cur=tok;
   a.onended=function(){if(A.cur===tok){A.cur=null;onEnd()}};
   a.onerror=function(){if(A.cur===tok){A.cur=null;onErr('audio_error')}};
-  try{a.src=url;a.volume=clamp((+PREF.voice||0)/100,0,1);a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+  try{a.src=url;a.volume=clamp((+PREF.voice||0)/100*(typeof volMul==='function'?volMul(who):1),0,1);   /* 134: 聞こえの音量をそろえる(volMul は本体の VOLX) */a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
    var p=a.play();
    if(p&&p.then)p.then(function(){if(A.cur===tok)onStart()},function(e){if(A.cur===tok){A.cur=null;onErr(String(e&&e.name||e))}});
    else onStart()}
@@ -78,6 +78,7 @@ var AZV=(function(){
    try{fetch(A.preBase()+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).then(function(j){res(j&&typeof j==='object'?j:{})},function(){res({})})}catch(e){res({})}});
   return A.manP};
 
+ A.fmt=function(){try{var m=/[?&]azfmt=(cur|mid|hi)(&|$)/.exec(location.search);return m?m[1]:'cur'}catch(e){return 'cur'}};
  /* ---- ライブ合成(Speech SDK。トークンは中継から) ---- */
  A.live=function(vo,text,rate){
   return Promise.all([voiceToken(),voiceSdk()]).then(function(r){
@@ -85,7 +86,7 @@ var AZV=(function(){
    return new Promise(function(res,rej){
     var syn,done=false,tm;
     try{var cfg=S.SpeechConfig.fromAuthorizationToken(tk.token,tk.region);
-     cfg.speechSynthesisOutputFormat=S.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+     var OF=S.SpeechSynthesisOutputFormat,AF=A.fmt();cfg.speechSynthesisOutputFormat=(AF==='hi'&&OF.Audio48Khz192KBitRateMonoMp3)||(AF==='mid'&&OF.Audio24Khz160KBitRateMonoMp3)||OF.Audio24Khz48KBitRateMonoMp3;   /* タスク134 ⑥: 出力フォーマットの試作。既定(cur)は従来の 24kHz/48kbps。?azfmt=mid → 24kHz/160kbps、?azfmt=hi → 48kHz/192kbps。同じ場面を各URLで開いて聞き比べる(事前生成ファイルは無いのでライブ合成だけが対象) */
      syn=new S.SpeechSynthesizer(cfg,null)}catch(e){rej('init');return}
     function end(){clearTimeout(tm);try{syn.close()}catch(e){}}
     tm=setTimeout(function(){if(done)return;done=true;end();rej('synth_timeout')},9000);
@@ -120,20 +121,20 @@ var AZV=(function(){
 
 /* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
 function say(text,rate,pitch,done,who){
- if(!AZV)return sayNative(text,rate,pitch,done);
+ if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
- if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done)}
+ if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done,who||sp)}
  var my=++sayTok,fired=false,started=false,guard,endT;
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
-  sayNative(text,rate,pitch,done)}
+  sayNative(text,rate,pitch,done,who||sp)}
  guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
  AZV.get(vo,text,rate).then(function(g){
   if(fired||my!==sayTok)return;
   AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);
     endT=setTimeout(fin,text.length*110+8000)},   /* 'ended' が来ないときの保険 */
-   fin,function(e){if(started)fin();else toNative(e)})
+   fin,function(e){if(started)fin();else toNative(e)},who||sp)
  },function(e){toNative(String(e))});
  if(who==='npc')AZV.prefetchNext(text)}
 function sayNpc(text,rate,pitch,done){return say(text,rate,pitch,done,'npc')}

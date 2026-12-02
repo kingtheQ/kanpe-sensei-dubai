@@ -68,7 +68,8 @@ chk('1b Ana はルルだけ', [k for k, v in payload['sp'].items() if v == 'en-U
 chk('1c Thomas は先生だけ', [k for k, v in payload['sp'].items() if v == 'en-GB-ThomasNeural'] == ['eikai_teacher'])
 chk('1d 全部の声が表(正本)にある', all(v in tbl for v in vals), [v for v in vals if v not in tbl][:5])
 nov = [x['key'] for x in rep if not x.get('voice')]
-chk('1f 全部の国の話者に声がある(バンコクを含む。声なしは賢者・合宿と、固定キャラの商人(124)だけ)', [k for k in nov if not k.endswith(':merchant')] == ['sage', 'camp'] and any(k.startswith('bkk:') for k in payload['sp']), nov)
+chk('1f 全部の国の話者に声がある(バンコクを含む。声なしは合宿と、固定キャラの商人(124)だけ。賢者はタスク134で声あり)', [k for k in nov if not k.endswith(':merchant')] == ['camp'] and any(k.startswith('bkk:') for k in payload['sp']), nov)
+chk('1f3 賢者(134)は en-GB-AlfieNeural・先生(Thomas)とは別の声', payload['sp'].get('sage') == 'en-GB-AlfieNeural' and payload['sp'].get('sage') != payload['sp'].get('eikai_teacher'), payload['sp'].get('sage'))
 chk('1f2 商人(124)は6都市とも声なし(固定キャラ。声はPM決定待ち)', len([k for k in nov if k.endswith(':merchant')]) == 6, nov)
 chk('1e ルルのピッチ -6%', payload['pitch'].get('lulu') == '-6%')
 

@@ -154,7 +154,7 @@ with sync_playwright() as pw:
 def dlg(src):
     i = src.index('var TOURDLG='); j = src.index(';\nfor(var _k in TOURDLG)', i)
     def _strip(o):   # タスク117: 時間帯の言い換え(tod)を足したので、比べるときは除く
-        if isinstance(o, dict): return {k: _strip(v) for k, v in o.items() if k != 'tod'}
+        if isinstance(o, dict): return {k: _strip(v) for k, v in o.items() if k not in ('tod', 'win_route')}   # 134: 窓口のルート説明(win_route)は声に出す回数を5回に圧縮したので除く
         if isinstance(o, list): return [_strip(v) for v in o]
         return o
     return _strip(json.loads(src[i + len('var TOURDLG='):j]))

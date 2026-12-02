@@ -18,6 +18,7 @@ DOC = os.path.join(ROOT, 'docs', 'voice-assignment.md')
 LULU = {'voice': 'en-US-AnaNeural', 'pitch': '-6%'}     # キング決定 2026-11-27
 TEACHER = {'voice': 'en-GB-ThomasNeural', 'pitch': ''}  # 同上。話者ID eikai_teacher
 FORBIDDEN = ('en-GB-MaisieNeural', 'en-US-AvaNeural')   # キングがルル候補として却下した声。NPCにも使わない
+SAGE = {'voice': 'en-GB-AlfieNeural', 'pitch': ''}       # 達人賢者(タスク134・PM指定。先生とは別の声)。専用扱いにはしない(表の2行が同じ声を使っているため。docs/voice-assignment.md)
 RESERVED = (LULU['voice'], TEACHER['voice'])            # 本人以外に使わない声
 VOICE_RE = re.compile(r'^en-[A-Z]{2}-[A-Za-z]+Neural$')  # F0無料枠で使える標準Neural声だけ（HD・MAI系は使わない）
 
@@ -191,6 +192,8 @@ def build_map(D, table=None, sp_info=None):
             row.update(key='lulu', voice=LULU['voice'], how='ルル専用（キング決定。ピッチ%s）' % LULU['pitch']); out['lulu'] = LULU['voice']; rep.append(row); continue
         if sp == 'eikai_teacher':
             row.update(key='eikai_teacher', voice=TEACHER['voice'], how='英会話カフェの先生専用（キング決定。加工なし）'); out['eikai_teacher'] = TEACHER['voice']; rep.append(row); continue
+        if sp == 'sage':
+            row.update(key='sage', voice=SAGE['voice'], how='達人賢者（タスク134・PM指定の第一候補。加工なし）'); out['sage'] = SAGE['voice']; rep.append(row); continue
         if sp in NO_AZURE:   # 商人(タスク124)は全世界共通の固定キャラ。国ごとに声が変わらないよう、PMが1つの声を決めるまでは従来の読み上げ(ピッチ固定)のまま
             row['how'] = '全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124）'; rep.append(row); continue
         if not country or not table.get(country):
