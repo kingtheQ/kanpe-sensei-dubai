@@ -70,14 +70,39 @@ function songBeatN(){
 function songBeatPulse(){
  if(!songPlaying())return 0;var B=SONGSC&&SONGSC.beats,n=songBeatN();if(!B||n<1)return 0;
  var ct=SONG.el.currentTime,a=B[n-1],b=n<B.length?B[n]:a+.6;return Math.max(0,Math.min(1,1-(ct-a)/Math.max(.2,b-a)))}
-/* 歌詞(タスク076): 曲の再生位置(SONG.el.currentTime)に連動して、メッセージ欄に1行ずつ出す(行単位・英語のみ)。最初の行の前は「♪」。
-   一時停止(マイク中・タブ非表示の __songSync)では currentTime が止まるので、表示も止まって、戻れば続きから追随する。曲が止まったら(SONG.el=null)何もしない=ほかの表示に任せる */
+/* 歌詞(タスク076→タスク118でカラオケ式に): 曲の再生位置(SONG.el.currentTime)に連動して、歌専用の横長バンド(#msg.kara)に出す(英語のみ)。最初の行の前は「♪」。
+   歌っている行は大きく(33px)、前の行(歌い終えた行)と次の行は小さく薄く添える。行の中は、行の開始〜次の行の開始(最後の行は lyricEnd)を単語の長さに比例配分し、
+   時刻を過ぎた単語から金色+下線にする。タイミングの元は SONGSC.lyrics の秒だけ(直すのもそこだけ)。マイク・採点はない。
+   一時停止(マイク中・タブ非表示の __songSync)では currentTime が止まるので、表示も止まって、戻れば続きから追随する。曲が止まったら(SONG.el=null)バンドをやめて、ほかの表示に任せる */
+var KARA={i:-9,w:null,n:-1,pv:null,nx:null};
+function karaOn(){
+ var m=document.getElementById('msg');if(!m)return;
+ if(!KARA.pv){KARA.pv=document.createElement('div');KARA.pv.className='kprev';KARA.nx=document.createElement('div');KARA.nx.className='knext';
+  m.insertBefore(KARA.pv,msgText);m.appendChild(KARA.nx)}
+ m.classList.add('kara')}
+function karaOff(){
+ var m=document.getElementById('msg');if(!m||!m.classList.contains('kara'))return;
+ m.classList.remove('kara');if(KARA.pv){KARA.pv.remove();KARA.nx.remove();KARA.pv=KARA.nx=null}KARA.i=-9;KARA.w=null;KARA.n=-1}
+/* 行 i の単語ごとの開始秒: 行の長さを、単語の長さ(文字数+1)に比例して配分する */
+function karaWords(i){
+ var L=SONGSC.lyrics,t0=L[i][0],t1=i+1<L.length?L[i+1][0]:(SONGSC.lyricEnd||t0+2),ws=L[i][1].split(' '),tot=0,c=0,out=[],k;
+ for(k=0;k<ws.length;k++)tot+=ws[k].replace(/[^A-Za-z0-9\u2019']/g,'').length+1;
+ for(k=0;k<ws.length;k++){out.push({t:ws[k],s:t0+(t1-t0)*c/tot});c+=ws[k].replace(/[^A-Za-z0-9\u2019']/g,'').length+1}
+ return out}
 function songLyric(){
  var S=G.scene,L=SONGSC&&SONGSC.lyrics;
- if(!L||!SONG.el||SONG.key!=='theme'||G.view!=='scene'||!S||!S.d||S.d.listen!==1||!S.songLyr)return;
+ if(!L||!SONG.el||SONG.key!=='theme'||G.view!=='scene'||!S||!S.d||S.d.listen!==1||!S.songLyr){karaOff();return}
  var ct=SONG.el.currentTime,i=-1,k;for(k=0;k<L.length;k++){if(L[k][0]<=ct)i=k;else break}
- if(i===S.lyrIdx)return;S.lyrIdx=i;who.textContent='';msgText.textContent=i<0?'♪':L[i][1]}
-setInterval(songLyric,100);
+ karaOn();
+ if(i!==S.lyrIdx){S.lyrIdx=i;KARA.i=i;KARA.n=-1;who.textContent='';
+  KARA.pv.textContent=i>0?L[i-1][1]:'';KARA.nx.textContent=i+1<L.length?L[i+1][1]:'';
+  if(i<0){KARA.w=null;msgText.textContent='♪';KARA.nx.textContent=L[0][1]}
+  else{KARA.w=karaWords(i);var sp=document.createElement('span');sp.className='kl';
+   KARA.w.forEach(function(w,j){var e=document.createElement('span');e.className='kw';e.textContent=w.t;w.e=e;sp.appendChild(e);if(j<KARA.w.length-1)sp.appendChild(document.createTextNode(' '))});
+   msgText.textContent='';msgText.appendChild(sp)}}
+ if(KARA.w){var n=0;KARA.w.forEach(function(w){if(w.s<=ct)n++});
+  if(n!==KARA.n){KARA.n=n;KARA.w.forEach(function(w,j){w.e.classList.toggle('kd',j<n)})}}}
+setInterval(songLyric,60);
 /* ---- ホテルのロビー・通常版(タスク066): 受付のスタッフの案内の3択。ショータイム→プールサイドの歌場面。プール・Balcony Bar→スタッフの一言(英文だけ・読み上げ)を出して、選択にもどる ---- */
 window.__lobbyPick=function(vid){
  var pl=G.scene&&G.scene.pl;if(!pl||pl.id!=='hsong'||!SONGSC||!SONGSC.lobby)return false;

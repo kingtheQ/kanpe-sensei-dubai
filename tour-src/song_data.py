@@ -42,6 +42,8 @@ SONG_SCENE = {
         [70.0, 'And have fun every day'],
         [72.5, "Let's go, let's go!"],
     ],
+    # タスク118: カラオケ表示。各行の「終わり」=次の行の開始秒(最後の行だけ曲の終わり=この値)。行の中は単語の長さに比例配分して、時刻を過ぎた単語から色を変える。直すのは lyrics の秒(と、最後の行の終わりのこの秒)だけ
+    'lyricEnd': 74.6,
     'after': [
         {'w': 'singer', 'who': 'ラウンジの歌手', 'en': 'Thank you for listening. Karibu Nairobi. Welcome!'},
         {'w': 'lulu',   'who': 'ルル',           'en': 'That was beautiful. I could listen all night.'},

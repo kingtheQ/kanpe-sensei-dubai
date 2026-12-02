@@ -14,3 +14,8 @@ for name in ('nbo-zakka-keeper', 'rvn-souvenir-keeper'):
     out = im.convert('RGBa').resize((W, h), Image.LANCZOS).convert('RGBA')
     out.save(os.path.join(DST, name + '.png'), optimize=True)
     print(name, im.size, '->', out.size)
+
+# 子連れ客(ロヴァニエミ客4): 131の親子の絵(n131s-rvn-family 65×53)を、この場面の人物の大きさに合わせて2倍(NEAREST・整数倍)にして置く
+fam = Image.open(os.path.join(DST, 'n131s-rvn-family.png')).convert('RGBA')
+fam.resize((fam.width * 2, fam.height * 2), Image.NEAREST).save(os.path.join(DST, 'rvn-family-x2.png'), optimize=True)
+print('rvn-family-x2', fam.size, '->', (fam.width * 2, fam.height * 2))

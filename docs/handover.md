@@ -9,6 +9,10 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/02）タスク122でやったこと（天気の表示と重ね絵）
+- 世界マップの都市に気温・湿度（Open-Meteo の実況・取れなければ「~」つきの典型値）。場面は屋外=色づけ+雨/雪、室内=窓だけ。時間帯は旅の中の時刻（117/032）のまま混ぜない。部品は `tour-src/weather.js`、表は `OUTRE`/`OUTBG`/`WIN`。
+- 報告は `docs/pm/deliverables/122-weather-report-v1.md`。未確認: 実通信・CORS・実機の見え方・典型値の概数の出典。商用化（広告・購読）の前に Open-Meteo の有料プランの要否を判断。出典は世界マップに表示済み。
+
 ## 今回（12/01）タスク127でやったこと（音声のAzure化）
 - 場面のNPC・ルル（Ana −6%）・英会話カフェの先生（Thomas）を Azure Speech で読む。正本は `docs/voice-assignment.md`、話者→声は `tour-src/voice_data.py`（build.py が `AZV_MAP` として埋め込み、`docs/pm/deliverables/127-voice-speakers.md` を自動生成）、再生は `tour-src/azvoice.js`（voice.js のトークン/SDKを共用）。失敗は静かに従来の読み上げ。キングの台詞は Azure にしない。報告は `docs/pm/deliverables/127-azure-voice-report-v1.md`。
 - 未決: 設定画面の文面（外へ送る内容の説明）の承認・事前ファイル生成（`SPEECH_KEY=… python3 tour-src/voice_pregen.py`）・歌い手／放送／賢者の声・実機確認。
