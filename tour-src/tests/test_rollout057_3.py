@@ -62,7 +62,7 @@ LON10 = ['lon_arr1','lon_tube1','lon_info1','lon_luggage1','lon_cafe1','lon_shop
 SIN10 = ['sin_immig1','sin_immig2','sin_customs1','sin_mrt1','sin_hawker1','sin_street1','sin_hotel1','sin_dep_checkin1','sin_dep_board1','sin_dep_gate1']   # タスク103(シンガポール・新形式で作った10場面)
 BKK10 = ['bkk_immig1','bkk_immig2','bkk_taxi1','bkk_rail1','bkk_street1','bkk_cafe1','bkk_hotel1','bkk_dep_checkin1','bkk_dep_tax1','bkk_dep_gate1']   # タスク104(バンコク・新形式で作成)
 NYC10 = ['nyc_immig1','nyc_bag1','nyc_customs1','nyc_taxi1','nyc_cafe1','nyc_shop1','nyc_hotel1','nyc_dep_board1','nyc_dep_ticket1','nyc_dep_gate1']   # タスク100(ニューヨーク・新形式で作成)
-chk('S0 flow2 の場面は nbo_java1 + 第1弾28 + 第2弾11 + 第3弾32 + アテネ10 + ローマ10 + チューリッヒ10 + フランクフルト10 + ホノルル10 + シドニー10 + リスボン10 + ニューヨーク10 + ロンドン10 + バンコク10 + シンガポール10 = 182(イベント・窓口には付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(['nbo_ev_shop1'] + SCN + FIRST + SECOND + ['nbo_java1'] + ATH10 + ROM10 + ZUR10 + FRA10 + HNL10 + SYD10 + LIS10 + NYC10 + LON10 + BKK10 + SIN10), len(cnt_flow2))
+chk('S0 flow2 の場面は nbo_java1 + 第1弾28 + 第2弾11 + 第3弾32 + アテネ10 + ローマ10 + チューリッヒ10 + フランクフルト10 + ホノルル10 + シドニー10 + リスボン10 + ニューヨーク10 + ロンドン10 + バンコク10 + シンガポール10 + カラオケ1(タスク132) = 183(イベント・窓口には付いていない。ロヴァニエミ30場面は第4弾=095でこの一覧の外)', cnt_flow2 == sorted(['nbo_ev_shop1'] + SCN + FIRST + SECOND + ['nbo_java1'] + ATH10 + ROM10 + ZUR10 + FRA10 + HNL10 + SYD10 + LIS10 + NYC10 + LON10 + BKK10 + SIN10 + ['sin_ktv1']), len(cnt_flow2))
 for sid in SCN:
     d_ = dl[sid]; L = d_['lines']; cards = [i for i, l in enumerate(L) if l.get('cards')]
     opts = L[cards[0]]['opts'] if cards else []

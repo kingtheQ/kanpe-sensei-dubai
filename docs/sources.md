@@ -211,3 +211,6 @@
 - ロンドン: https://www.met.police.uk/police-forces/metropolitan-police/areas/campaigns/2022/staying-safe-in-london ・ https://www.uk.emb-japan.go.jp/itpr_ja/anzentaisaku_2026_04_06.html
 - アテネ: https://www.anzen.mofa.go.jp/info/pcsafetymeasure_158.html
 - チューリッヒ: https://www.anzen.mofa.go.jp/info/pcsafetymeasure_159.html
+## タスク132（シンガポール・カラオケ、2026-12-02確認）
+- 室内の下絵(写真): https://mothership.sg/2018/10/kstar-singapore-ktv-themed-rooms (写真 https://static.mothership.sg/1/2018/10/pano-1.jpg 。配置と空気感のみ参考。店名・ロゴは描かない)
+- 曲: Travel Together(作詞・作曲 大川順)。同梱の伴奏と歌詞を使用。

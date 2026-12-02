@@ -55,6 +55,8 @@ def drive(pg, stop_at=None, limit=2500, rec=None):
             if st['view'] == 'map': break
         if st['vid'] == 'win_consent':
             pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}")
+        elif st['vid'] == 'win_desk':   # タスク130: 窓口の前の「世界一周デスク」の1枚。▶ Next で窓口の会話へ
+            pg.evaluate("()=>{var b=document.querySelector('#panel .dq');if(b)b.click()}")
         elif st['ph'] == 'opts' and st['n']:
             pg.evaluate("()=>{document.querySelectorAll('.dq')[0].click()}")
         elif pg.query_selector('.btn.go'):
@@ -93,6 +95,8 @@ with sync_playwright() as pw:
     # 初回: 値段(win_price_star)の場面が出たところで止める(=窓口を途中で出る)
     seq1, st1, _ = drive(pg, stop_at='win_price_star', rec=rec)
     print('   初回の流れ:', ' > '.join(seq1))
+    chk('初回: 最初に世界一周デスクの1枚(win_desk・タスク130)が出る', seq1[:1] == ['win_desk'], seq1)
+    seq1 = [v for v in seq1 if v != 'win_desk']
     chk('初回: 宣言→はじめての人→地図とルール→値段 の順', seq1 == ['win_decl', 'win_c1', 'win_route', 'win_price_star'], seq1)
     chk('初回: c2/c5/c7/c8・おすすめ・旧ルール・旧数え を通らない', not [v for v in seq1 if re.search(r'win_c[2578]|win_rec|win_rules|win_count|win_memo', v)])
     # (2) 宣言
@@ -152,6 +156,7 @@ with sync_playwright() as pw:
     pg3 = newpage()
     pg3.evaluate("()=>{var T=__T;try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){};delete T.save.ticket;delete T.save.win;T.winStart()}")
     seq3, fin3, _ = drive(pg3)
+    seq3 = [v for v in seq3 if v != 'win_desk']
     chk('初回を通しで: %s' % ' > '.join(seq3), seq3 == ['win_decl', 'win_c1', 'win_route', 'win_price_star', 'win_rb_star', 'win_name', 'ticket_star'] and fin3['tk'] == 'star' and fin3['err'] == 0)
     pg3.context.close()
     # ---------- (5) 前の旅のメモ ----------
@@ -159,6 +164,7 @@ with sync_playwright() as pw:
     pm.evaluate("()=>{var T=__T;try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){};delete T.save.ticket;delete T.save.win;T.winStart()}")
     seqm, stm, _ = drive(pm, stop_at='win_c1')
     print('   メモあり:', ' > '.join(seqm))
+    seqm = [v for v in seqm if v != 'win_desk']
     chk('メモあり: 前の旅のメモ(win_memo)が、宣言の前に別の場面として出る', seqm[:2] == ['win_memo', 'win_decl'], seqm)
     mm = pm.evaluate("()=>{var d=__T.DLG.win_memo,ts=[];for(var i=0;i<d.lines.length;i+=2)ts.push(d.lines[i].n);return ts}")
     chk('メモの台詞(%d番): 1文ずつ・Tahiti と Canada を言う' % len(mm), all(sents(x) == 1 for x in mm) and any('Tahiti and Canada' in x for x in mm), mm)

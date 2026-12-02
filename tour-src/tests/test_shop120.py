@@ -26,7 +26,8 @@ JP = re.compile(r"[぀-ヿ㐀-鿿]")
 # 偽の音声認識: 通常はカンペをそのまま返す。window.__fail>0 のあいだは 'zzz'(失敗)を返す
 INITF = INIT.replace("var t=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');",
                      "var t=(window.__fail>0&&(window.__fail--,true))?'zzz':[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');")
-assert INITF != INIT
+INITF = INITF.replace("join(' ');var rs=", "join(' ');if(window.__swap&&t.indexOf(window.__swap[0])>=0){t=t.replace(window.__swap[0],window.__swap[1]);window.__swap=null}var rs=", 1)
+assert INITF != INIT and 'window.__swap' in INITF
 SNAP = ("()=>{var G=__T.G,S=G.scene,T=S&&S.turns&&S.turns[G.ti],p=document.getElementById('panel')||document.querySelector('.panel');"
         "var m=document.getElementById('msgText');var wl=document.querySelector('#msgWho,.who,.msgwho');"
         "return {ti:G.ti,ph:G.phase,view:G.view,cards:document.querySelectorAll('.jcard').length,lv:__T.OUT.lvis,help:!!(p&&p.querySelector('.btn.help')),"
@@ -38,7 +39,7 @@ def tseed(landed, td, day):
 OBS = ("()=>{if(window.__obs)return;window.__obs=1;var t=setInterval(function(){var m=document.getElementById('msgText');if(m){clearInterval(t);new MutationObserver(function(){window.__txt.push(m.textContent)}).observe(m,{childList:true,characterData:true,subtree:true})}},20)}")
 def shown(line, msgs):
     # 文字が1字ずつ出る(次へ進むと途中で切れる)ので、先頭12字以上が出ていれば「出た」とみなす
-    return any(len(m.strip()) >= 12 and line.startswith(m.strip()) for m in msgs)
+    return any(m.strip() == line or (len(m.strip()) >= 12 and line.startswith(m.strip())) for m in msgs)
 def seed(ctx, sv, nbo=True):
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
     tr = tseed(2, 3, 3) if nbo else tseed(5, 11, 11)
@@ -132,6 +133,7 @@ with sync_playwright() as pw:
         pth = _o.path.join(ROOT, 'tour/assets/art/npc', nm + '.png')
         from PIL import Image
         chk('F2 店主の絵 %s が置いてある(幅76)' % nm, _o.path.exists(pth) and Image.open(pth).size[0] == 76, Image.open(pth).size if _o.path.exists(pth) else '')
+    chk('F4 子連れ客(rvn_c4)は子どもに見える絵(131の親子 n131s-rvn-family を2倍)・店主のそばに出る', q.evaluate("()=>JSON.stringify(__T.ART.rsouv.dep.npcS.rvn_c4)") == '{"n":"rvn-family-x2","x":1010,"by":890,"sw":130}' and _o.path.exists(_o.path.join(ROOT, 'tour/assets/art/npc/rvn-family-x2.png')), '')
     q.close()
     # ---------------- E. 詰まったとき(2回目・ルルなし=客4番目 ti=4) ----------------
     q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, nbo=False); rt(q, '/tour/rovaniemi/index.html')
@@ -197,6 +199,29 @@ with sync_playwright() as pw:
     ids = q.evaluate("()=>__T.TOUR_IDS")
     chk('G1 店番イベントは「かいわ n / 全部」の数え(TOUR_IDS)に入れない・既存の場面は残る', 'nbo_ev_shop1' not in ids and 'nbo_market' in ids and 'nbo_java1' in ids, len(ids))
     q.close()
+
+    # ---------------- I. 119(聞き返し)との関係 ----------------
+    def clar_run(again_bad):
+        q = seed(ctx, {'seen': {}, 'ticket': 'ow'}); rt(q, '/tour/index.html')
+        q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); q.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})}")
+        q.evaluate("(a)=>{window.__fail=0;window.__swap=null;window.__txt=[];__T.save.seen={};__T.startVid(__T.PBY.market,'nbo_ev_shop1','ev')}")
+        q.evaluate(OBS); armed = False; res = {}
+        for i in range(500):
+            q.wait_for_timeout(100)
+            q.evaluate("()=>{var b=document.querySelector('.btn.go');if(b&&b.offsetParent)b.click()}")
+            if q.evaluate("()=>document.querySelectorAll('.jcard').length"): q.evaluate("()=>document.querySelectorAll('.jcard')[0].click()"); q.wait_for_timeout(300)
+            s_ = q.evaluate(SNAP)
+            if s_['ti'] == 1 and s_['ph'] == 'cue' and not armed:
+                armed = True; q.evaluate("(b)=>{window.__swap=['blue','blow'];window.__again=b}", again_bad)
+                if again_bad: q.evaluate("()=>{var t=setInterval(function(){if(!window.__swap&&__T.G.phase==='retry'){window.__swap=['blue','blow'];clearInterval(t)}},10)}")
+            if armed and s_['ti'] >= 2: break
+        res['msgs'] = q.evaluate("()=>window.__txt"); res['tries'] = q.evaluate("()=>__T.G.tries"); res['weak'] = q.evaluate("()=>__T.save.weak.length")
+        q.close(); return res
+    r1 = clar_run(False)
+    chk('I1 119: 店番の客の質問で意味のある語(blue)が別の語(blow)に聞こえると、客が「Blow?」と聞き返す(失敗に数えない)', shown('Blow?', r1['msgs']), '')
+    chk('I2 119: 言い直して通じると「Oh, blue!」と合点してから、客の台本の反応(rep)へ進む', shown('Oh, blue!', r1['msgs']) and shown('Oh, nice! Blue is my favorite color.', r1['msgs']) and r1['tries'] == 0, r1['tries'])
+    r2 = clar_run(True)
+    chk('I3 119+slow: 言い直しても通じないときは既存の失敗の流れに合流し、客のゆっくり言い直し(slow 1本目)が出て、先へ進む(その後に通れば119どおり「Oh, blue!」)', shown('Blow?', r2['msgs']) and shown(d1['lines'][2]['slow'][0], r2['msgs']) and shown('Oh, nice! Blue is my favorite color.', r2['msgs']), [(shown('Blow?', r2['msgs']), shown(d1['lines'][2]['slow'][0], r2['msgs']), shown('Oh, blue!', r2['msgs'])), [m for i, m in enumerate(r2['msgs']) if i + 1 == len(r2['msgs']) or not r2['msgs'][i + 1].startswith(m)][:14]])
     chk('H JSエラーなし', not ERR, ERR[:3])
     br.close()
 print('\nNG:', bad if bad else 'なし')

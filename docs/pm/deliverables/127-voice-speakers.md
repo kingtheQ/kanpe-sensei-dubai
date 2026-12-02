@@ -2,7 +2,7 @@
 
 正本は `docs/voice-assignment.md`。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。
 
-- 声が決まった話者: **228人**（全 236人）。割り当て表に行が無い話者は従来の読み上げのままです。
+- 声が決まった話者: **229人**（全 237人）。割り当て表に行が無い話者は従来の読み上げのままです。
 - 「絵の性別（推定）」は、場面データの話者の絵（髪型・声の高さ）から推定した値。表の声の性別と違う人は ⚠ を付けた（表が正本なので声は表のとおり。絵を直すか表を直すかはPM判断）。
 
 ## 国なし（賢者・合宿・ルル・先生）
@@ -217,6 +217,7 @@
 | sg_hawk | 屋台の店員 | en-PH-JamesNeural | 女 ⚠ | 表の役「カフェ店員」 |
 | sg_pass | 通りすがりの人 | en-SG-LunaNeural | 女 | 表の役「空港係員」 |
 | sg_front | フロントの係 | en-PH-RosaNeural | 女 | 表の役「ホテル受付」 |
+| sg_ktv | 受付の係 | en-SG-LunaNeural | 女 | 表の役「空港係員」 |
 | sg_check | チェックインの係 | en-SG-LunaNeural | 女 | 表の役「空港係員」 |
 | sg_board | 案内係 | en-SG-LunaNeural | 男 ⚠ | 表の役「空港係員」（INFO→AIRPORTに寄せた） |
 | sg_gate | 保安検査の係 | en-SG-LunaNeural | 男 ⚠ | 表の役「空港係員」（SECURITY→AIRPORTに寄せた） |
