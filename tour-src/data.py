@@ -550,6 +550,10 @@ lon_data.add(D)
 import bkk_data
 bkk_data.add(D)
 
+# ---- 商人(タスク124 旅の安全・断る練習): 6都市(ニューヨーク・バンコク・ローマ・ロンドン・アテネ・チューリッヒ)の割りこみ場面。出方は確率(商人だけの別枠)。形は event_data の ev() ----
+import merchant_data
+merchant_data.add(D)
+
 # ---- 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで先生と予行練習。チェックモードからだけ入る ----
 import eikaiwa_data
 eikaiwa_data.add(D)

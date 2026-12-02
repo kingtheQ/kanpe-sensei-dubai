@@ -56,7 +56,7 @@ if __name__ == '__main__':
         chk('6日目は合宿ボタンが出て、場所が開く', s['booth'] is False and s['rest'] is False and s['lk'] == [False, False], s); q.close()
         # D. 飽きたサインを休養日は数えない(コードの印)
         h = open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()
-        chk('evNote/evBored/evGate に休養日の除外', "S.d.win||TRIP.restToday())return;var e=evS()" in h and "if(TRIP.restToday())return false;return EVQ==='all'" in h and "if(EVQ==='off'||TRIP.restToday())return false" in h)
+        chk('evNote/evBored/evGate に休養日の除外', "S.d.win||S.d.mr||TRIP.restToday())return;var e=evS()" in h and "if(TRIP.restToday())return false;return EVQ==='all'" in h and "if(EVQ==='off'||TRIP.restToday())return false" in h)
         chk('JSエラーなし', not ERR, ERR)
         br.close()
     print('NG件数', bad); sys.exit(1 if bad else 0)

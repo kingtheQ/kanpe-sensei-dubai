@@ -167,6 +167,7 @@ def speakers_of(D):
     return rows
 
 
+NO_AZURE = ('merchant',)   # 商人(タスク124): 声はPM未決定
 SPECIAL_NBO = (('singer', 'nbo_song'), ('bartender', 'nbo_bar1'))   # 場面の話者としては出ないが、声を出す人（ナイロビのホテル）
 
 
@@ -190,6 +191,8 @@ def build_map(D, table=None, sp_info=None):
             row.update(key='lulu', voice=LULU['voice'], how='ルル専用（キング決定。ピッチ%s）' % LULU['pitch']); out['lulu'] = LULU['voice']; rep.append(row); continue
         if sp == 'eikai_teacher':
             row.update(key='eikai_teacher', voice=TEACHER['voice'], how='英会話カフェの先生専用（キング決定。加工なし）'); out['eikai_teacher'] = TEACHER['voice']; rep.append(row); continue
+        if sp in NO_AZURE:   # 商人(タスク124)は全世界共通の固定キャラ。国ごとに声が変わらないよう、PMが1つの声を決めるまでは従来の読み上げ(ピッチ固定)のまま
+            row['how'] = '全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124）'; rep.append(row); continue
         if not country or not table.get(country):
             row['how'] = '割り当て表に行が無い（従来の読み上げのまま）'; rep.append(row); continue
         rows = table[country]
