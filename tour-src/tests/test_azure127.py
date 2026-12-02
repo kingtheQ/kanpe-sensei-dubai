@@ -67,7 +67,7 @@ chk('1a Maisie/Ava が対応表にない', not any(('Maisie' in v or 'Ava' in v)
 chk('1b Ana はルルだけ', [k for k, v in payload['sp'].items() if v == 'en-US-AnaNeural'] == ['lulu'], [k for k, v in payload['sp'].items() if v == 'en-US-AnaNeural'])
 chk('1c Thomas は先生だけ', [k for k, v in payload['sp'].items() if v == 'en-GB-ThomasNeural'] == ['eikai_teacher'])
 chk('1d 全部の声が表(正本)にある', all(v in tbl for v in vals), [v for v in vals if v not in tbl][:5])
-chk('1f 全部の国の話者に声がある(バンコクを含む。声なしは賢者・合宿だけ)', [x['key'] for x in rep if not x.get('voice')] == ['sage', 'camp'] and any(k.startswith('bkk:') for k in payload['sp']), [x['key'] for x in rep if not x.get('voice')])
+chk('1f 全部の国の話者に声がある(バンコクを含む。声なしは賢者・合宿だけ)', [x['key'] for x in rep if not x.get('voice') and not x['key'].lstrip(':').startswith('fr_') and not x['sp'].startswith('fr_')] == ['sage', 'camp'] and any(k.startswith('bkk:') for k in payload['sp']), [x['key'] for x in rep if not x.get('voice')])
 chk('1e ルルのピッチ -6%', payload['pitch'].get('lulu') == '-6%')
 
 with sync_playwright() as pw:

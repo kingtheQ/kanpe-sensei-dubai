@@ -151,7 +151,8 @@ with sync_playwright() as pw:
 # ---------- F. 既存都市の台詞が変わっていない(HEAD の生成物の TOURDLG と比べる) ----------
 def dlg(src):
     i = src.index('var TOURDLG='); j = src.index(';\nfor(var _k in TOURDLG)', i)
-    return json.loads(src[i + len('var TOURDLG='):j])
+    d = json.loads(src[i + len('var TOURDLG='):j])
+    return dict((k, v) for k, v in d.items() if not k.startswith('fr_'))   # 友達チャット(タスク123)の追加分は除く
 for page in ['tour/index.html', 'tour/doha/index.html', 'tour/rovaniemi/index.html', 'tour/athens/index.html', 'tour/rome/index.html', 'tour/frankfurt/index.html', 'tour/london/index.html', 'tour/sydney/index.html']:
     try:
         old = subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:' + page], capture_output=True, text=True, check=True).stdout

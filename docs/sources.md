@@ -202,3 +202,15 @@
 - 渡し船(ワット・アルンの対岸): https://www.phuket101.net/bangkok/riding-river-boats/ ・ https://thaiest.com/thailand/bangkok/ferry-crossing ・ https://www.khaosanroad.com/articles/bangkok-temple-boat-tour
 - 台詞に金額・率・運賃・タクシー代・手数料・SIMの値段・時刻・便名・航空会社名を出していない(情報源ごとに金額や条件が食い違うため)。
 - 未確認: 実機(マイク・音・見え方)。Rabbitカードの件は二次情報。BKK→羽田の航空会社・便名は未確定なので台詞に出さない。
+
+## タスク123（世界の友達とスマホチャット、2026-12-02確認）
+友達の「さりげない忠告」は、次の定番の注意だけ（台詞に金額・時刻・店名・個人名は入れていない）。
+- シンガポールMRT 飲食禁止（水も。罰金は最大500ドル級）: https://thesmartlocal.com/read/singapore-mrt-rules/ ・ https://www.explore.com/1704342/unexpected-eat-drink-ban-rule-travelers-visiting-asia-singapore-train-public/ （二次情報・確認レベルC。LTA公式ページ本体は未確認）
+- ロンドン地下鉄 エスカレーターは右に立つ（TfL公式）: https://tfl.gov.uk/travel-information/visiting-london/getting-around-london/top-travel-tips
+- バンコク「王宮は今日休み」詐欺（ニュージーランド外務貿易省・タイ観光庁への言及）: https://mfat.govt.nz/en/countries-and-regions/asia/thailand/new-zealand-embassy/living-in-thailand/scams-in-thailand
+- ニューヨーク 空港の白タク客引き(hustler)は違法・タクシーは列から（NYC TLC公式）: https://nyc.gov/site/tlc/passengers/illegal-rides.page ・ https://www.nyc.gov/site/tlc/about/new-cadets-tlc-police-enforcement-hustling-vision-zero.page
+- ローマ 「友情ブレスレット」の押し売り（二次情報・確認レベルC）: https://www.ricksteves.com/travel-tips/theft-scams/tourist-scams ・ https://www.wantedinrome.com/news/why-tourists-in-rome-should-never-accept-free-bracelets-on-the-street.html
+- チューリッヒ 乗る前に切符(ZVV公式): https://www.zvv.ch/en/service/diverse-services/ticketkontrolle/kontrolle.html
+- ドイツ 現金のみの店が多い(二次情報・確認レベルC): https://www.international-office.uni-mainz.de/methods-of-payment ・ https://www.npr.org/2020/08/11/899343670/pandemic-or-not-germans-still-prefer-cash
+- オーストラリア 左側通行・道を渡る前に右→左→右(豪州政府): https://www.infrastructure.gov.au/department/media/publications/travel-safely-australia
+- 未確認（検索で出典を確認できていない）: ロヴァニエミの氷でのすべりやすさ、リスボンの地下鉄カードと改札、ホノルルの日焼け止め。いずれも一般的な注意で、台詞は断定を避けている。実機(マイク・音・見え方)は未確認。
