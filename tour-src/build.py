@@ -1755,7 +1755,7 @@ o = rep(o, "function storeSave(){", "var TOUR_FRESH=(function(){try{return local
 # ---- CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ ----
 # 設定の注意書き(声の扱い)と、マイク画面のカンペの見た目。終わりの場面(o_pre のあと)には入れない
 o = rep(o, SNOTE_NEW, SNOTE_TOUR)
-o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('pa.css') + _rd('cards.css') + _rd('freetalk.css') + _rd('camp.css'))
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('pa.css') + _rd('cards.css') + _rd('freetalk.css') + _rd('camp.css') + _rd('karaoke.css'))
 # ---- 合宿デモ(タスク078): camp_demo1(d.camp78)の時だけ効く差しこみ。ほかの場面は今のまま ----
 o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}if(S.d.hook==='consent'){consentScene(S);return}")
 o = rep(o, "function advance(){\n", "function advance(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}\n")
