@@ -35,10 +35,11 @@ SC = [  # vid, page, art id, 絵, 種類, 足もとの中心x, 足もとy, 座�
  ('doh_city_s2', 'doha', 'dalley', 'n131-doh-cloth', 'A', 1010, 856, False, 'wide'),
  ('doh_city_c2', 'doha', 'dcorn', 'n131-doh-dhow-captain', 'A', 800, 884, False, 'wide'),
  ('rvn_lobby2', 'rovaniemi', 'rvnlobby', 'n131-rvn-staff', 'D', 1010, 890, False, 'back'),
- ('doh_city_h2', 'doha', None, 'n131s-doh-guest-map', 'S', 232, 147, True, 'small'),
- ('doh_dep_orchard', 'doha', None, 'n131s-doh-traveler-suitcase', 'S', 270, 118, True, 'small'),
- ('doh_city_r1', 'doha', None, 'n131s-doh-waiter', 'S', 232, 147, False, 'small'),
- ('doh_city_r3', 'doha', None, 'n131s-doh-waiter', 'S', 232, 147, False, 'small'),
+ # タスク133: h2(ロビー)・orchard(庭)・r1/r3(レストラン)は実画になった。大きな場面用の絵(n131-、頭74px)を、座りは椅子・ベンチの足の底=床の線に、立ちは足もと y=900 に置く
+ ('doh_city_h2', 'doha', 'dlobby', 'n131-doh-guest-map', 'A', 1380, 760, True, 'wide'),
+ ('doh_dep_orchard', 'doha', 'dorch', 'n131-doh-traveler-suitcase', 'A', 900, 945, True, 'wide'),
+ ('doh_city_r1', 'doha', 'drest', 'n131-doh-waiter', 'A', 860, 900, False, 'wide'),
+ ('doh_city_r3', 'doha', 'drest', 'n131-doh-waiter', 'A', 860, 900, False, 'wide'),
  ('rvn_reindeer2', 'rovaniemi', None, 'n131s-rvn-family', 'S', 226, 147, False, 'small'),
  ('rvn_hotel2', 'rovaniemi', None, 'n131s-rvn-blanket', 'S', 230, 147, False, 'small')]
 for vid, page, aid, img, kind, cx, by, sit, base in SC:
@@ -100,11 +101,11 @@ with sync_playwright() as pw:
         chk('D %s 絵(%s)が足もと(%d,%d)に出ている(下半身の一致 %.3f ≥ 0.97)' % (vid, img, cx, by, best), best >= .97)
         if sit:
             # E. 座り: 絵の下端=椅子・ベンチの足の底のライン。c3=背景のベンチの足の底(y 738〜741)・orchard=背景のベンチの足の底 y=118(座面 104〜110 + 足 110〜118)。座りは影なし
-            cfg = pg.evaluate("()=>({c3:((__T.ART.dcorn.npcP||{}).c_student||{}),t2:((__T.ART.dalley.npcP||{}).c_man||{}),or:__T.SP.d_bench,h2:__T.SP.c_guest})")
+            cfg = pg.evaluate("()=>({c3:((__T.ART.dcorn.npcP||{}).c_student||{}),t2:((__T.ART.dalley.npcP||{}).c_man||{}),or:__T.SP.d_bench,h2:__T.SP.c_guest,ao:((__T.ART.dorch.npcP||{}).d_bench||{}),ah:((__T.ART.dlobby.npcP||{}).c_guest||{})})")
             if vid == 'doh_city_c3': chk('E c3 座り: 足の底 y=740(背景ベンチの足の底 738〜741)・sit=1(影なし)', 738 <= cfg['c3'].get('by', 0) <= 741 and cfg['c3'].get('sit') == 1, cfg['c3'])
             if vid == 'doh_city_t2': chk('E t2 座り: sit=1(影なし)・足もとは路地の地面 y=856', cfg['t2'].get('sit') == 1 and by == 856, cfg['t2'])
-            if vid == 'doh_dep_orchard': chk('E orchard 座り: 足の底 y=118(背景ベンチの足の底)・sit=1', cfg['or'].get('pby') == 118 and cfg['or'].get('sit') == 1, (cfg['or'].get('pby'), cfg['or'].get('sit')))
-            if vid == 'doh_city_h2': chk('E h2 座り: 足の底=床 y=147(ソファの絵の下端)・sit=1', cfg['h2'].get('pby') == 147 and cfg['h2'].get('sit') == 1, (cfg['h2'].get('pby'), cfg['h2'].get('sit')))
+            if vid == 'doh_dep_orchard': chk('E orchard 座り(実画): 足の底 y=945(石の広場の床。ベンチは絵についている)・sit=1(影なし)。コード描画の予備は足の底 y=118・sit=1 のまま', cfg['ao'].get('by') == 945 and cfg['ao'].get('sit') == 1 and cfg['or'].get('pby') == 118 and cfg['or'].get('sit') == 1, (cfg['ao'], cfg['or'].get('pby'), cfg['or'].get('sit')))
+            if vid == 'doh_city_h2': chk('E h2 座り(実画): 足の底 y=760(ロビーの床。肘かけ椅子は絵についている。背景のソファには重ねない)・sit=1(影なし)。コード描画の予備は足の底 y=147・sit=1 のまま', cfg['ah'].get('by') == 760 and cfg['ah'].get('sit') == 1 and cfg['h2'].get('pby') == 147 and cfg['h2'].get('sit') == 1, (cfg['ah'], cfg['h2'].get('pby'), cfg['h2'].get('sit')))
         if SHOTS:
             os.makedirs(SHOTS, exist_ok=True); frames[0].save(os.path.join(SHOTS, vid + '.png'))
         ctx.close()
@@ -112,6 +113,6 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.route(re.compile(r'.*/tour/doha/index\.html.*'), hooked); pg.goto(base + '/tour/doha/index.html'); pg.wait_for_timeout(1000)
     d = pg.evaluate("()=>{var f=__T.artIdFor;return ['doh_city_s1','doh_city_s2','doh_city_s3','doh_city_t1','doh_city_c3','doh_city_h2','doh_city_r1'].map(function(v){return f({vid:v})})}")
-    chk('C artIdFor: s1=dsouq・s2=dalley(店内)・s3=dsouq・t1=dalley・c3=dcorn・h2/r1=結ばない', d == ['dsouq', 'dalley', 'dsouq', 'dalley', 'dcorn', None, None], d)
+    chk('C artIdFor: s1=dsouq・s2=dalley(店内)・s3=dsouq・t1=dalley・c3=dcorn。bg の無い呼び出しの h2/r1 は結ばない(実画への結びは bg つきの場面から。タスク133)', d == ['dsouq', 'dalley', 'dsouq', 'dalley', 'dcorn', None, None], d)
     ctx.close(); br.close()
 print('NG: %d' % len(bad) if bad else 'ALL OK'); sys.exit(1 if bad else 0)

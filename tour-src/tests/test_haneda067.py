@@ -64,7 +64,8 @@ with sync_playwright() as pw:
     def fn_line(t): return [l for l in t.split('\n') if l.startswith('function artIdFor(S)')]
     try: base_doha = subprocess.run(['git', '-C', ROOT, 'show', 'origin/main:tour/doha/index.html'], capture_output=True, text=True, check=True).stdout
     except Exception: base_doha = None
-    chk('B1 ドーハ側ビルドの artIdFor は origin/main のものと同じ(結びを足していない)', base_doha is None or fn_line(doha) == fn_line(base_doha), fn_line(doha))
+    def _ext(a, b): return a == b or (len(a) == 1 and len(b) == 1 and a[0].startswith(b[0].rsplit('return null}', 1)[0]))   # タスク133: ドーハの残り場面の結びが「末尾に足された」だけなら、それまでの結びは変わっていない
+    chk('B1 ドーハ側ビルドの artIdFor は origin/main のものと同じ(結びを足していない)。タスク133の追加は、それまでの結びを書き換えず末尾に足しただけ', base_doha is None or _ext(fn_line(doha), fn_line(base_doha)), fn_line(doha))
     chk('B2 ドーハ側ビルドの artIdFor に 羽田の結びは入っていない', not re.search(r"function artIdFor\(S\)\{[^\n]*(hcheckin_ow|hsec|hexit|hcabin_)", doha))
     chk('B3 本編側の artIdFor に結びが入っている', all(('return\'' + x + '\'') in src for x in ('hcheckin_ow', 'hsec', 'hexit', 'hcabin_ow', 'hcabin_st')))
     # ---------------- C. 通常モード ----------------

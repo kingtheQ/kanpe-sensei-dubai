@@ -285,6 +285,19 @@ body.big .cue .w{font-size:30px}body.big .cue .w.s{font-size:52px}
 .phocard .lk{font-style:normal;font-size:24px;font-weight:800;color:#6b7390;align-self:flex-start;margin:0 -6px}
 @media (prefers-reduced-motion:reduce){#phoView.run .pl,#phoView.run .pr,.phostage .hero,.phostage .lulu{animation:none}}
 @media (max-height:700px){.phocard .big b{font-size:44px}.phocard .big>span{font-size:26px}#phoWin p{font-size:16px}.pchip{font-size:19px}}
+/* タスク134: 四角いビット絵のマイクボタン(全発話場面・画面右下に固定)。状態: 待ち=紙色 / じゅんび=金色で点滅 / 聞き取り中=橙の地に音の波が動く(色だけに頼らず、波の形と動きでも分かる) */
+#micFab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:84px;height:84px;padding:0;margin:0;z-index:60;display:none;align-items:center;justify-content:center;background:var(--paper);border:4px solid var(--brown);border-radius:6px;box-shadow:0 4px 0 var(--brown);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#micFab.on{display:flex}
+#micFab canvas{width:64px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+#micFab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brown)}
+#micFab.prep{background:var(--gold);animation:micprep .5s steps(2,end) infinite}
+#micFab.live{background:#ff9a3c;box-shadow:0 4px 0 var(--brown),0 0 0 4px #fff6d8;animation:miclive .6s steps(2,end) infinite}
+@keyframes micprep{0%{background:var(--gold)}50%{background:#fff0a8}}
+@keyframes miclive{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.micico{display:inline-block;width:20px;height:20px;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle}
+.cue .lab .micico{width:22px;height:22px}
+body.micfab #panel .row,body.micfab #phoView .row,body.micfab .ftbox .row{padding-right:96px}
+body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}
 </style>
 
 <div id="app">
@@ -502,7 +515,7 @@ var Snd=(function(){
   if(AC&&AC.state==='running'&&cur){['pointerdown','touchend','click'].forEach(function(n){document.removeEventListener(n,firstTap,true)})}}
  ['pointerdown','touchend','click'].forEach(function(n){document.addEventListener(n,firstTap,true)});
  document.addEventListener('visibilitychange',function(){if(document.hidden)halt();else if(AC&&on)begin(want)});
- function fx(k){try{if(!AC||!on||!kg)return;var t0=AC.currentTime+.02;if(k==='ding')ding(t0);else if(k==='shutter'){noise(t0,.05,.25,3500,'highpass');noise(t0+.07,.05,.18,2500,'highpass')}else if(k==='poof')whoosh(t0,.5,.07,400,3000);else if(k==='sparkle'){tone(1568,t0,.25,'sine',.05);tone(2093,t0+.1,.3,'sine',.04)}}catch(e){}}
+ function fx(k){try{if(!AC||!on||!kg)return;var t0=AC.currentTime+.02;if(k==='ding')ding(t0);else if(k==='shutter'){noise(t0,.05,.25,3500,'highpass');noise(t0+.07,.05,.18,2500,'highpass')}else if(k==='pen'){tone(392,t0,.09,'triangle',.05);tone(523.25,t0+.07,.1,'triangle',.04)}else if(k==='poof')whoosh(t0,.5,.07,400,3000);else if(k==='sparkle'){tone(1568,t0,.25,'sine',.05);tone(2093,t0+.1,.3,'sine',.04)}}catch(e){}}
 
  /* 強化合宿のリズム(2.4秒=1小節。0秒・0.6秒・1.2秒に「フッ・フッ・フード」)。外部の音源なし */
  var bg=null,bTm=null,bNext=0,bStep=0;
@@ -2291,9 +2304,14 @@ function typeText(text,cb){clearInterval(G.typeTimer);var i=0,s=G.sid;G.typeTime
 function setMsg(text,w){who.textContent=w||'';msgText.textContent='';typeText(text)}
 function setMsgInstant(text,w){clearInterval(G.typeTimer);who.textContent=w||'';msgText.textContent=text}
 var sayTok=0;
-function sayNative(text,rate,pitch,done){
+/* タスク134: 聞こえの音量をそろえる。お手本(demo)が大きめだったので下げ、ルル・NPC(声の割り当てのある人)・賢者は基準に近づける。実機の耳で合わせる前提の仮の値。?vol=demo:.6,npc:.9 のように試せる(0〜1の倍率。基準は PREF.voice) */
+var VOLX={demo:.75,lulu:1,npc:1,sage:.95};
+try{var vq=/[?&]vol=([a-z0-9:.,]+)/.exec(location.search);if(vq)vq[1].split(',').forEach(function(kv){var a=kv.split(':'),n=parseFloat(a[1]);if(VOLX.hasOwnProperty(a[0])&&n>=0&&n<=1)VOLX[a[0]]=n})}catch(e){}
+function volMul(who){return who==='demo'?VOLX.demo:who==='lulu'?VOLX.lulu:who==='sage'?VOLX.sage:who?VOLX.npc:1}
+function sayD(text,rate,pitch,done){return say(text,rate,pitch,done,'demo')}   /* お手本(プレイヤーの台詞の見本)の読み上げ。ブラウザの読み上げのまま(タスク114) */
+function sayNative(text,rate,pitch,done,who){
  var my=++sayTok,fired=false;function fin(){if(fired||my!==sayTok)return;fired=true;if(done)done()}
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*PREF.rate;u.pitch=pitch||1;u.volume=PREF.voice/100;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*PREF.rate;u.pitch=pitch||1;u.volume=Math.max(0,Math.min(1,PREF.voice/100*volMul(who)));u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
  setTimeout(fin,text.length*85+2200)}
 function stopSay(){sayTok++;if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
@@ -2410,7 +2428,7 @@ function npcTurn(){
  if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}
  var bv=T.by&&S.pick&&T.by[S.pick];if(bv){T.npc=bv.n;T.npcJp=bv.jp}var cv=T.cueBy&&S.pick&&T.cueBy[S.pick];if(cv){T.cue=cv.y;T.cueJp=cv.jp}
  if((T.todN||T.todY)&&!T.todd){T.todd=1;TOD.turn(T)}
- if(T.route!=null){S.rf=S.rn||0;S.rn=T.route;S.rt=t}
+ if(T.route!=null){var rn0=S.rn||0,rf0=S.rf||0;S.rf=S.rt!=null?Math.min(rn0,rf0+Math.floor((t-S.rt)/.8)):rn0;S.rn=T.route;S.rt=t;if(typeof winRouteSound==='function')winRouteSound(S.rf,S.rn)}
  if(T.stp!=null)S.stp=T.stp;
  if(T.dw&&!T.dts)T.dts=Date.now();
  if(T.ctx)applyCtx(T.ctx);
@@ -2428,14 +2446,14 @@ function fitCue(card){
  for(var i=0;i<20&&over()&&k>.45;i++){k-=.05;ws.forEach(function(w,j){w.style.fontSize=(base[j]*k).toFixed(1)+'px'})}}
 function showCue(){
  G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsOpts:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;
- var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':''));card.appendChild(el('span','lab',blind?'🎤':'カンペ'));
+ var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':''));var lb=el('span','lab',blind?'':'カンペ');if(blind)lb.appendChild(MICFAB.icon());card.appendChild(lb);
  var spans=toks.map(function(k){var s=el('span','w'+(k.s?' s':''),blind?'':k.txt);card.appendChild(s);return s});
  panel.appendChild(card);var stat=el('div','stat','');card.appendChild(stat);
  var row=el('div','row cuerow');var demo=el('button','btn sub',blind?'🔊':'おてほん');demo.type='button';demo.setAttribute('aria-label','おてほん');
- function playDemo(){var sd=G.sid;if(G.mute)G.mute();say(cueText(T.cue),.8,1,function(){later(400,function(){if(G.sid===sd&&G.kick)G.kick()})})}
+ function playDemo(){var sd=G.sid;if(G.mute)G.mute();sayD(cueText(T.cue),.8,1,function(){later(120,function(){if(G.sid===sd&&G.kick)G.kick()})})}
  if(!f2()||blind)row.appendChild(demo);
  demo.addEventListener('click',playDemo);
- var act=el('button','btn','🎤 もういちど');act.type='button';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
+ var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
  setupAction(act,stat,toks,spans,T);
  if(blind&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
  else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});
@@ -2475,6 +2493,21 @@ function kindOf(t,h){
  if(h.length>=2&&t.length>h.length&&t.indexOf(h)===0)return {k:'tail',keep:h.length};
  if(t.length>=2&&h.length>t.length&&h.indexOf(t)===0)return {k:'extra'};
  return {k:'diff'}}
+/* タスク134: 聞こえた語の前処理(目標に「move + 数」があるときだけ働く。ほかの場面の判定は変えない)。
+   規則1: 目標に「move 数」があり、聞こえた「movie(s)」の次が数のとき、movie を move として扱う(認識が Move を movie と聞く)
+   規則2: 数字表記と英単語は、目標側・聞こえた側とも expandTok で同じ単語に直る(13 = thirteen。この関数では何もしない)
+   規則3: 目標に「move teen語」があり、聞こえた「move」のすぐ後が (a) -ty語(thirty など) なら対応する -teen語に、(b) 「thir/four/for/fif/six/seven/eight/nine + teen」の2語なら1語の -teen語にそろえる */
+var NUM134={zero:1,one:1,two:1,three:1,four:1,five:1,six:1,seven:1,eight:1,nine:1,ten:1,eleven:1,twelve:1,thirteen:1,fourteen:1,fifteen:1,sixteen:1,seventeen:1,eighteen:1,nineteen:1,twenty:1,thirty:1,forty:1,fifty:1,sixty:1,seventy:1,eighty:1,ninety:1,hundred:1};
+var TY134={thirty:'thirteen',forty:'fourteen',fifty:'fifteen',sixty:'sixteen',seventy:'seventeen',eighty:'eighteen',ninety:'nineteen'};
+var TEENSTEM134={thir:'thirteen',four:'fourteen','for':'fourteen',fif:'fifteen',six:'sixteen',seven:'seventeen',eight:'eighteen',nine:'nineteen'};
+function normHeard134(tg,hd,hown){
+ var mvNum={},mvTeen={},i,j;
+ for(i=0;i+1<tg.length;i++)if(tg[i]==='move'){if(NUM134[tg[i+1]])mvNum[tg[i+1]]=1;if(/teen$/.test(tg[i+1]))mvTeen[tg[i+1]]=1}
+ if(!Object.keys(mvNum).length)return;
+ for(j=0;j+1<hd.length;j++){if((hd[j]==='movie'||hd[j]==='movies')&&NUM134[hd[j+1]])hd[j]='move'}
+ for(j=1;j<hd.length;j++){if(hd[j-1]!=='move')continue;
+  if(TY134[hd[j]]&&mvTeen[TY134[hd[j]]]){hd[j]=TY134[hd[j]];continue}
+  if(TEENSTEM134[hd[j]]&&hd[j+1]==='teen'&&mvTeen[TEENSTEM134[hd[j]]]){hd[j]=TEENSTEM134[hd[j]];hd.splice(j+1,1);hown.splice(j+1,1)}}}
 /* tgToks: 画面に出ている単語(句読点つき) / heardText: 聞こえた文字 → 単語ごとの結果 */
 function analyze(tgToks,heardText){
  var tg=[],own=[],i;
@@ -2483,6 +2516,7 @@ function analyze(tgToks,heardText){
  var tc={};tgToks.forEach(function(t){var key=String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9']/g,'');if(key.indexOf("'")>0&&CT[key])tc[key.replace(/'/g,'')]=CT[key]});
  var rawH=String(heardText||'').trim().split(/\s+/).filter(Boolean),hd=[],hown=[];
  rawH.forEach(function(t,j){var e=expandTok(t);if(e.length===1&&tc[e[0]])e=tc[e[0]];e.forEach(function(w){hd.push(w);hown.push(j)})});
+ normHeard134(tg,hd,hown);
  var al=alignWords(tg,hd),parts=tgToks.map(function(){return []});
  al.t.forEach(function(r,q){parts[own[q]].push({w:tg[q],ok:r.ok,hj:r.hj})});
  var words=[],n=0,okN=0;
@@ -2521,14 +2555,44 @@ function renderEval(card,spans,toks,res,heardEl){
  heardEl.className='heard';heardEl.textContent='';
  if(!res.heardRaw.length){heardEl.appendChild(document.createTextNode('…'));return}
  res.heardRaw.forEach(function(h,j){var e=document.createElement(res.hflags[j]==='bad'?'b':'span');e.textContent=h+' ';heardEl.appendChild(e)})}
+/* ---- タスク134: 四角いマイクボタン(MICFAB)。いま画面にある「マイクの本物のボタン」(bind したもの)の代わりに押せて、状態(prep=じゅんび / down・ftlisten=聞き取り中)をうつす ---- */
+var MICFAB=(function(){
+ var G0=['......XXXX......','.....XhhggX.....','.....XhgXgX.....','.....XhggXX.....','.....XhgXgX.....','.....XhggmX.....','.X...XgXgmX...X.','.X...XgggmX...X.','.X....XmmX....X.','.XX...XXXX...XX.','..XX.......XX...','...XXXXXXXXXX...','......XmmX......','......XmmX......','....XXXXXXXX....','................'];
+ function draw(cv,st,fr){var c=cv.getContext('2d'),COL={X:'#2a1a10',h:'#ffffff',g:st==='live'?'#ffd36a':'#8ec9f0',m:st==='live'?'#c9730e':'#4a86b8'},y,x;
+  c.clearRect(0,0,16,16);
+  for(y=0;y<16;y++)for(x=0;x<16;x++){var col=COL[G0[y].charAt(x)];if(col){c.fillStyle=col;c.fillRect(x,y,1,1)}}
+  if(st==='live'){c.fillStyle='#2a1a10';var o=fr%2;   /* 音の波: 左右の外側と内側が交互に出る */
+   if(o){c.fillRect(0,4,1,4);c.fillRect(15,4,1,4);c.fillRect(2,5,1,2);c.fillRect(13,5,1,2)}else{c.fillRect(0,3,1,6);c.fillRect(15,3,1,6)}}}
+ var M={t:null,btn:null,fr:0,st:''};
+ M.icon=function(){var cv=document.createElement('canvas');cv.width=16;cv.height=16;cv.className='micico';cv.setAttribute('aria-hidden','true');draw(cv,'idle',0);return cv};
+ M.bind=function(b){M.t=b;try{M.tick()}catch(e){}};
+ function fab(){if(M.btn)return M.btn;var b=document.createElement('button');b.id='micFab';b.type='button';b.setAttribute('aria-label','Speak');
+  var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);
+  b.addEventListener('click',function(e){e.preventDefault();var t=M.tgt();if(t)t.click()});
+  document.body.appendChild(b);M.btn=b;return b}
+ M.tgt=function(){var t=M.t;if(t&&t.isConnected&&t.offsetParent!==null)return t;
+  var pa=document.getElementById('phoAct');if(pa&&pa.offsetParent!==null)return pa;return null};
+ M.tick=function(){var t=M.tgt(),b=fab();
+  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab');M.st='';return}
+  var st=(t.classList.contains('down')||t.classList.contains('ftlisten'))?'live':(t.classList.contains('prep')?'prep':'idle');
+  b.classList.add('on');document.body.classList.add('micfab');
+  if(st!==M.st){M.st=st;b.classList.toggle('prep',st==='prep');b.classList.toggle('live',st==='live');b.setAttribute('data-st',st)}
+  if(st==='live'){M.fr++}else M.fr=0;
+  draw(M.cv,st,M.fr)};
+ setInterval(function(){try{M.tick()}catch(e){}},300);
+ return M})();
+/* タスク134: 「話していい」の表示(ボタンの down・きいてます…・大きなマイク)は、実際に録音が始まってから(onaudiostart)。始める前は prep(…だけ。日本語を足さない)。音声開始イベントが来ない環境でも、1.5秒で表示に切りかえる */
+function micPrep(act){act.classList.remove('down');act.classList.add('prep');act.textContent='…'}
+function micLive(act){act.classList.remove('prep');act.classList.add('down');act.textContent='きいてます…'}
 function setupAction(act,stat,toks,spans,T){
+ MICFAB.bind(act);
  G.mute=null;var card=spans.length?spans[0].parentNode:null;
  if(!SR||!card||PREF.silent){setupActionTimer(act,stat,toks,spans,T);if(card)card.appendChild(el('div','heard nomic',PREF.silent?'こえを ださない モード(時間だけで判定)':'このブラウザは音声認識なし(時間だけで判定)'));return}
  var heardEl=el('div','heard','');card.appendChild(heardEl);
- var tgToks=toks.map(function(k){return k.txt}),sid=G.sid,rec=null,listening=false,got=false,lastInt='',errCode='',mode='say',IDLE='🎤 もういちど';
+ var tgToks=toks.map(function(k){return k.txt}),sid=G.sid,rec=null,listening=false,got=false,lastInt='',errCode='',mode='say',IDLE='もういちど';
  function alive(){return G.sid===sid&&G.view==='scene'}
  function label(){return IDLE}
- function setIdle(){listening=false;act.classList.remove('down');act.textContent=label()}
+ function setIdle(){listening=false;act.classList.remove('down','prep');act.textContent=label()}
  function resetCard(){card.classList.remove('ev');var bl=card.classList.contains('blind');spans.forEach(function(s,i){s.classList.remove('on','bad');s.textContent=bl?'':toks[i].txt})}
  function blocked(msg){/* マイクが使えない: 長押し(時間)判定にもどす */
   listening=false;var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);
@@ -2572,7 +2636,8 @@ function setupAction(act,stat,toks,spans,T){
    if(errCode==='network'){stat.className='stat ng';stat.textContent='ネットワークエラー';return}
    if(lastInt){finish(lastInt,0);return}
    noResult()};
-  try{Snd.duck(1);r.start();listening=true;act.classList.add('down');act.textContent='きいてます…';
+  r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};
+  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)});
    later(15000,function(){if(rec===r){try{r.stop()}catch(e){}}})}
   catch(e){Snd.duck(0);blocked('マイクが使えません')}}
  act.addEventListener('click',function(){
@@ -2652,7 +2717,7 @@ function boothPractice(tokens,key){
   else{var hi=ratio>=0.7;badge=el('span','bd '+(hi?'mid':'ng'),Math.round(ratio*100)+'% '+(hi?'7割以上':'7割未満'))}
   r.appendChild(badge);atts.insertBefore(r,atts.firstChild);pracAdd(key,perfect);upd()}
  function listen(){
-  stopSay();heardEl.className='heard live';heardEl.textContent='…';
+  MICFAB.bind(act);stopSay();heardEl.className='heard live';heardEl.textContent='…';
   var r;try{r=new SR()}catch(e){sum.className='stat ng';sum.textContent='マイクが使えません';return}
   rec=r;listening=true;act.textContent='きいてます…';act.classList.add('down');
   r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
@@ -2737,7 +2802,7 @@ function onFail(){
  G.phase='retry';var sl=slowLine(G.tries),line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());sayNpc(line,sl?.72:.9,G.scene.pitch,gd(function(){later(G.camp?400:300,function(){if(G.camp){if(G.kick)G.kick();return}failDemo()})}))}
 /* 失敗ルール(タスク074・全モード共通): 失敗→相手の聞き返し→おてほんが自動で流れて言い直し(ボタンなし)→3回目の失敗でルルが代わりに言って物語が進む。
    自動救済は save.help を減らさない。救済された文も noteWeak で弱点メモに残る。数字のスコア・失敗回数は出さない。強化合宿(G.camp)だけ従来の流れ */
-function failDemo(){var T=G.scene&&G.scene.turns[G.ti];if(G.phase!=='retry'||!T)return;if(G.mute)G.mute();say(cueText(T.cue),.8,1,gd(function(){later(400,function(){if(G.phase!=='retry')return;
+function failDemo(){var T=G.scene&&G.scene.turns[G.ti];if(G.phase!=='retry'||!T)return;if(G.mute)G.mute();sayD(cueText(T.cue),.8,1,gd(function(){later(120,function(){if(G.phase!=='retry')return;
   if(((PREF.mode===3&&G.tries===2)||(PREF.mode===4&&G.tries>=1))&&!G.camp&&!T.diag){showCue();return}   /* 087: 耳学(サポートカンペ付き)は、2回つまずいたあとの3回目にカンペを出して聞く(カードを作り直す。おてほんはいま流したので自動では流さない) */
   if(G.kick)G.kick()})}))}
 function autoRescue(){
@@ -3143,7 +3208,7 @@ function prRun(job){
  if(PR.busy){PR.wait=job;try{PR.r.abort()}catch(e){}return}
  PR.cur=job;PR.busy=true;PR.t0=Date.now();PR.ev=[];PR.err='';
  if(!PR.r){var r=new SR();PR.r=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;
-  r.onstart=function(){PR.ev.push('start')};r.onaudiostart=function(){PR.ev.push('audio')};r.onspeechstart=function(){PR.ev.push('speech')};
+  r.onstart=function(){PR.ev.push('start')};r.onaudiostart=function(){PR.ev.push('audio');var j0=PR.cur;if(j0&&j0.onaudio)j0.onaudio()};r.onspeechstart=function(){PR.ev.push('speech')};
   r.onresult=function(e){var rs=e.results[e.results.length-1],alt=rs[0];PR.ev.push(rs.isFinal?'final':'interim');if(PR.cur)PR.cur.onresult(alt.transcript,rs.isFinal)};
   r.onerror=function(e){PR.err=(e&&e.error)||'error';PR.ev.push('err:'+PR.err)};
   r.onend=function(){PR.ev.push('end');PR.busy=false;PR.r=null;Snd.duck(0);var jb=PR.cur;PR.cur=null;if(jb)jb.onend(PR.err,PR.ev.join(','));var w=PR.wait;PR.wait=null;if(w)setTimeout(function(){prRun(w)},200)}}
@@ -3152,9 +3217,11 @@ function prRun(job){
 function phoListen(){
  stopSay();var act=$m('phoAct');if(PHO)PHO.okOffer=null;
  var me={abort:function(){try{PR.r&&PR.r.abort()}catch(e){}},stop:function(){try{PR.r&&PR.r.stop()}catch(e){}}},got=false,last='';
- PHO.rec=me;PHO.listening=true;act.classList.add('down');act.textContent='きいてます…';phoStat('');phoMsgSet('Your turn!','いま いってね');
+ PHO.rec=me;PHO.listening=true;micPrep(act);phoStat('');
+ var shown=false;function live(){if(shown||!PHO||PHO.rec!==me)return;shown=true;micLive(act);phoMsgSet('Your turn!','いま いってね')}   /* 134: Your turn! は録音が始まってから */
+ me.onaudio=live;setTimeout(live,1500);
  function done(txt,err,evs){
-  if(!PHO||PHO.rec!==me)return;PHO.rec=null;PHO.listening=false;act.classList.remove('down');
+  if(!PHO||PHO.rec!==me)return;PHO.rec=null;PHO.listening=false;act.classList.remove('down','prep');
   if(err==='not-allowed'||err==='service-not-allowed'){phoRender();phoStat('マイクが許可されていません','ng');return}
   if(err==='audio-capture'){phoRender();phoStat('マイクが見つかりません','ng');return}
   if(err==='network'){phoRender();phoStat('ネットワークエラー','ng');return}
@@ -3704,7 +3771,7 @@ var box=el('div','dqbox'),plh=G.scene&&G.scene.pl;
  function item(label,seen,fn){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',label));if(seen)b.appendChild(el('span','ok','✓'));b.addEventListener('click',fn);box.appendChild(b)}
 if(plh&&plh.menu){
   setMsgInstant(plh.hubMsg||'どうする？','');
-  var he=TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1)}
+  var he=TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1,null,plh.id==='sage'?'sage':undefined)}
   var first=0;
   if(plh.id==='sage'){first=-1;plh.menu.forEach(function(m,i){if(first<0&&!save.seen[m[1]])first=i});if(first<0)first=0}
   plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv],function(){runStory(rv)})});
@@ -3871,9 +3938,9 @@ function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')|
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
-   build.py が "https://relay.example.test" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
+   build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
 var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=2;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
-var RELAY_URL="https://relay.example.test";
+var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
 
@@ -4057,7 +4124,8 @@ function voiceSetSection(b){
 
 /* ---- Azure で読む長いカンペ(宣言)。見た目と進み方は setupDiag(ブラウザの音声認識)と同じ。使えないときは、そちらにかえる ---- */
 function setupDiagAz(act,stat,toks,spans,T,card){
- var sid=G.sid,tg=toks.map(function(k){return k.txt}),ref=tg.join(' '),heardEl=el('div','heard',''),IDLE='🎤 もういちど',
+ MICFAB.bind(act);
+ var sid=G.sid,tg=toks.map(function(k){return k.txt}),ref=tg.join(' '),heardEl=el('div','heard',''),IDLE='もういちど',
   H=null,listening=false,starting=false,fin=false,segs=[],lastInt='',lastAt=0,silent=0,t0=Date.now(),tick=0;
  card.appendChild(heardEl);
  function alive(){return G.sid===sid&&G.view==='scene'&&!fin}
@@ -4124,7 +4192,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    ・声を出す文字(ゲームの台詞)だけを送る。本人の声・個人情報は送らない。URL に ?azv=off を付けると Azure を使わない(確認用)。
    say(text,rate,pitch,done,who): who = 'npc'(いまの場面の話者) / 'lulu' / 'king'(Azureにしない) / 話者ID(例 'singer') / 省略。
      省略のときは、強化合宿(G.camp)の中・ピッチ 1.35/1.75(ルルの印)ならルル、それ以外は従来の読み上げ。 */
-var AZV_MAP={"sp":{"hnd:desk_star":"en-CA-ClaraNeural","hnd:desk_ow":"en-US-JasonNeural","nbo:officer":"en-KE-ChilembaNeural","nbo:officer2":"en-KE-ChilembaNeural","nbo:traveler":"en-KE-ChilembaNeural","nbo:bag_staff2":"en-KE-AsiliaNeural","nbo:sim_staff":"en-TZ-ImaniNeural","nbo:sim_staff2":"en-TZ-ImaniNeural","nbo:taxi_staff":"en-TZ-ElimuNeural","nbo:driver":"en-TZ-ElimuNeural","nbo:cafe_staff":"en-TZ-ImaniNeural","nbo:cafe_staff2":"en-TZ-ElimuNeural","nbo:cafe_staff3":"en-TZ-ImaniNeural","nbo:cafe_staff4":"en-TZ-ImaniNeural","nbo:lounge_staff":"en-KE-AsiliaNeural","nbo:lounge_guest":"en-KE-ChilembaNeural","nbo:duty_staff":"en-TZ-ImaniNeural","nbo:duty_staff2":"en-TZ-ImaniNeural","nbo:gate_agent":"en-KE-AsiliaNeural","nbo:gate_agent2":"en-KE-AsiliaNeural","nbo:qr_checkin":"en-KE-AsiliaNeural","nbo:qr_checkin2":"en-KE-AsiliaNeural","nbo:sec_n1":"en-KE-AsiliaNeural","nbo:sec_n2":"en-KE-AsiliaNeural","nbo:qr_crew":"en-KE-AsiliaNeural","nbo:qr_crew2":"en-KE-AsiliaNeural","doh:d_officer":"en-IN-PrabhatNeural","doh:d_officer2":"en-IN-AnanyaNeural","doh:d_bag":"en-IN-AnanyaNeural","doh:d_traveler":"en-IN-PrabhatNeural","doh:d_sim":"en-IN-ArjunNeural","doh:d_sim2":"en-IN-AnanyaNeural","doh:d_taxi":"en-IN-KunalNeural","doh:d_metrop":"en-IN-KunalNeural","hnd:desk_rtw":"en-CA-ClaraNeural","lulu":"en-US-AnaNeural","nbo:ev_runner":"en-KE-AsiliaNeural","nbo:ev_wet":"en-TZ-ElimuNeural","nbo:ev_phone":"en-KE-AsiliaNeural","nbo:ev_trav3":"en-TZ-ImaniNeural","doh:d_metro":"en-IN-KunalNeural","nbo:ev_ribbon":"en-KE-ChilembaNeural","doh:c_man":"en-IN-ArjunNeural","doh:c_tea":"en-GB-AbbiNeural","doh:c_young":"en-IN-PrabhatNeural","doh:c_front":"en-IN-NeerjaNeural","doh:c_guest":"en-IN-KunalNeural","doh:c_spice":"en-IN-ArjunNeural","doh:c_cloth":"en-IN-ArjunNeural","doh:c_souv":"en-IN-ArjunNeural","doh:c_waiter":"en-GB-AbbiNeural","doh:c_family":"en-IN-NeerjaNeural","doh:c_waiter2":"en-GB-AbbiNeural","doh:c_break":"en-GB-AbbiNeural","doh:c_front2":"en-IN-NeerjaNeural","doh:c_walker":"en-IN-AnanyaNeural","doh:c_boat":"en-IN-KunalNeural","doh:c_student":"en-IN-NeerjaNeural","doh:d_ck":"en-IN-AnanyaNeural","doh:d_exit":"en-IN-PrabhatNeural","doh:d_photo":"en-GB-AbbiNeural","doh:d_trainp":"en-IN-ArjunNeural","doh:d_bench":"en-IN-AnanyaNeural","doh:lounge_guest":"en-IN-PrabhatNeural","doh:d_gate":"en-IN-AnanyaNeural","doh:d_seat":"en-IN-KunalNeural","doh:ev_tourist":"en-IN-NeerjaNeural","hnd:qr_checkin":"en-CA-ClaraNeural","hnd:tk_checkin":"en-CA-ClaraNeural","hnd:sec_n1":"en-US-JasonNeural","hnd:officer":"en-US-GuyNeural","hnd:gate_agent":"en-CA-ClaraNeural","hnd:gate_agent2":"en-US-JasonNeural","hnd:qr_crew":"en-US-AmberNeural","hnd:tk_crew":"en-US-AmberNeural","nbo:safari_guide":"en-TZ-ElimuNeural","nbo:market_vendor":"en-TZ-ImaniNeural","rvn:r_officer":"en-IE-ConnorNeural","rvn:r_officer2":"en-IE-EmilyNeural","rvn:r_bag":"en-IE-ConnorNeural","rvn:r_skier":"en-IE-ConnorNeural","rvn:r_greeter":"en-IE-EmilyNeural","rvn:r_local":"en-IE-ConnorNeural","rvn:r_info":"en-GB-HollieNeural","rvn:r_wifi":"en-GB-AlfieNeural","rvn:r_stop":"en-IE-EmilyNeural","rvn:r_driver":"en-GB-NoahNeural","rvn:r_vguide":"en-GB-HollieNeural","rvn:r_vwoman":"en-GB-HollieNeural","rvn:r_postclerk":"en-GB-AlfieNeural","rvn:r_poststand":"en-GB-NoahNeural","rvn:r_santa":"en-GB-AlfieNeural","rvn:r_herder":"en-GB-AlfieNeural","rvn:r_family":"en-IE-EmilyNeural","rvn:r_hfront":"en-GB-HollieNeural","rvn:r_nguest":"en-IE-ConnorNeural","rvn:r_ck1":"en-IE-EmilyNeural","rvn:r_ck2":"en-IE-ConnorNeural","rvn:r_sec1":"en-IE-ConnorNeural","rvn:r_sec2":"en-IE-EmilyNeural","rvn:r_shop1":"en-GB-HollieNeural","rvn:r_shop2":"en-GB-AlfieNeural","rvn:r_waiter1":"en-GB-NoahNeural","rvn:r_diner":"en-IE-ConnorNeural","rvn:r_gate1":"en-IE-EmilyNeural","rvn:r_gate2":"en-IE-ConnorNeural","nbo:nbo_keeper":"en-TZ-ImaniNeural","rvn:rvn_keeper":"en-IE-EmilyNeural","ath:a_officer":"en-GB-ElliotNeural","ath:a_officer2":"en-GB-MiaNeural","ath:a_tout":"en-GB-AlfieNeural","ath:a_driver":"en-GB-ElliotNeural","ath:a_metro":"en-GB-AlfieNeural","ath:a_waiter":"en-GB-EthanNeural","ath:a_shop":"en-GB-EthanNeural","ath:a_front":"en-GB-OliviaNeural","ath:a_ck":"en-GB-MiaNeural","ath:a_dep":"en-GB-ElliotNeural","ath:a_gate":"en-GB-MiaNeural","fra:f_guide":"en-ZA-LukeNeural","fra:f_baker":"en-IE-EmilyNeural","fra:f_tram":"en-IE-ConnorNeural","fra:f_info":"en-IE-ConnorNeural","fra:f_waiter":"en-IE-EmilyNeural","fra:f_shop":"en-IE-EmilyNeural","fra:f_front":"en-ZA-LeahNeural","fra:f_board":"en-IE-ConnorNeural","fra:f_ticket":"en-IE-ConnorNeural","fra:f_pax":"en-ZA-LeahNeural","fra:f_conductor":"en-ZA-LukeNeural","hnl:h_agri":"en-US-DavisNeural","hnl:h_bagst":"en-US-AriaNeural","hnl:h_lei":"en-US-BrandonNeural","hnl:h_bus":"en-US-RogerNeural","hnl:h_ice":"en-US-BrandonNeural","hnl:h_shop":"en-US-BrandonNeural","hnl:h_front":"en-US-NancyNeural","hnl:h_board":"en-US-DavisNeural","hnl:h_ticket":"en-US-DavisNeural","hnl:h_tsa":"en-US-DavisNeural","syd:s_smart":"en-AU-WilliamNeural","syd:s_abf":"en-AU-WilliamNeural","syd:s_quar":"en-AU-FreyaNeural","syd:s_train":"en-AU-DarrenNeural","syd:s_barista":"en-AU-CarlyNeural","syd:s_shop":"en-AU-ElsieNeural","syd:s_front":"en-AU-JoanneNeural","syd:s_check":"en-AU-DarrenNeural","syd:s_sec":"en-AU-DarrenNeural","syd:s_pcheck":"en-AU-WilliamNeural","syd:s_board":"en-AU-DarrenNeural","sin:sg_guide":"en-SG-LunaNeural","sin:sg_lane":"en-SG-LunaNeural","sin:sg_cust":"en-SG-WayneNeural","sin:sg_mrt":"en-SG-LunaNeural","sin:sg_hawk":"en-PH-JamesNeural","sin:sg_pass":"en-SG-LunaNeural","sin:sg_front":"en-PH-RosaNeural","sin:sg_ktv":"en-SG-LunaNeural","sin:sg_check":"en-SG-LunaNeural","sin:sg_board":"en-SG-LunaNeural","sin:sg_gate":"en-SG-LunaNeural","nyc:n_cbp":"en-US-ChristopherNeural","nyc:n_bagst":"en-US-MichelleNeural","nyc:n_cust":"en-US-MichelleNeural","nyc:n_taxi":"en-US-EricNeural","nyc:n_deli":"en-US-TonyNeural","nyc:n_shop":"en-US-TonyNeural","nyc:n_front":"en-US-CoraNeural","nyc:n_board":"en-US-MichelleNeural","nyc:n_ticket":"en-US-MichelleNeural","nyc:n_tsa":"en-US-SaraNeural","rom:m_bag":"en-GB-BellaNeural","rom:m_tout":"en-GB-RyanNeural","rom:m_info":"en-GB-BellaNeural","rom:m_rank":"en-GB-RyanNeural","rom:m_driver":"en-GB-NoahNeural","rom:m_rail":"en-GB-OliverNeural","rom:m_gelato":"en-GB-NoahNeural","rom:m_shop":"en-GB-NoahNeural","rom:m_front":"en-GB-HollieNeural","rom:m_tk":"en-GB-OliverNeural","rom:m_board":"en-GB-BellaNeural","rom:m_pax":"en-GB-NoahNeural","rom:m_cond":"en-GB-OliverNeural","zur:z_info":"en-IE-ConnorNeural","zur:z_locker":"en-IE-ConnorNeural","zur:z_tram":"en-IE-ConnorNeural","zur:z_info2":"en-GB-SoniaNeural","zur:z_waiter":"en-GB-LibbyNeural","zur:z_shop":"en-GB-LibbyNeural","zur:z_front":"en-GB-ElliotNeural","zur:z_board":"en-IE-ConnorNeural","zur:z_window":"en-GB-SoniaNeural","zur:z_pass":"en-GB-SoniaNeural","zur:z_conductor":"en-IE-ConnorNeural","lon:l_guide":"en-GB-OliverNeural","lon:l_tube":"en-GB-OliverNeural","lon:l_info":"en-GB-OliverNeural","lon:l_lug":"en-GB-SoniaNeural","lon:l_cafe":"en-GB-NoahNeural","lon:l_shop":"en-GB-OliviaNeural","lon:l_front":"en-GB-LibbyNeural","lon:l_board":"en-GB-OliverNeural","lon:l_ck":"en-GB-SoniaNeural","lon:l_sec":"en-GB-SoniaNeural","bkk:b_immig":"en-SG-WayneNeural","bkk:b_guide":"en-HK-YanNeural","bkk:b_tguide":"en-HK-YanNeural","bkk:b_driver":"en-HK-SamNeural","bkk:b_rail":"en-HK-SamNeural","bkk:b_pier":"en-HK-YanNeural","bkk:b_cafe":"en-SG-LunaNeural","bkk:b_front":"en-PH-RosaNeural","bkk:b_ck":"en-HK-YanNeural","bkk:b_tax":"en-SG-WayneNeural","bkk:b_sat":"en-HK-YanNeural","eikai_teacher":"en-GB-ThomasNeural","lis:l_guide":"en-GB-SoniaNeural","lis:l_officer":"en-GB-RyanNeural","lis:l_bag":"en-GB-SoniaNeural","lis:l_metro":"en-GB-ElliotNeural","lis:l_waiter":"en-NZ-MitchellNeural","lis:l_shop":"en-NZ-MitchellNeural","lis:l_front":"en-NZ-MollyNeural","lis:l_ck":"en-GB-SoniaNeural","lis:l_exit":"en-GB-RyanNeural","lis:l_gate":"en-GB-SoniaNeural"},"pitch":{"lulu":"-6%"}};
+var AZV_MAP={"sp":{"sage":"en-GB-AlfieNeural","hnd:desk_star":"en-CA-ClaraNeural","hnd:desk_ow":"en-US-JasonNeural","nbo:officer":"en-KE-ChilembaNeural","nbo:officer2":"en-KE-ChilembaNeural","nbo:traveler":"en-KE-ChilembaNeural","nbo:bag_staff2":"en-KE-AsiliaNeural","nbo:sim_staff":"en-TZ-ImaniNeural","nbo:sim_staff2":"en-TZ-ImaniNeural","nbo:taxi_staff":"en-TZ-ElimuNeural","nbo:driver":"en-TZ-ElimuNeural","nbo:cafe_staff":"en-TZ-ImaniNeural","nbo:cafe_staff2":"en-TZ-ElimuNeural","nbo:cafe_staff3":"en-TZ-ImaniNeural","nbo:cafe_staff4":"en-TZ-ImaniNeural","nbo:lounge_staff":"en-KE-AsiliaNeural","nbo:lounge_guest":"en-KE-ChilembaNeural","nbo:duty_staff":"en-TZ-ImaniNeural","nbo:duty_staff2":"en-TZ-ImaniNeural","nbo:gate_agent":"en-KE-AsiliaNeural","nbo:gate_agent2":"en-KE-AsiliaNeural","nbo:qr_checkin":"en-KE-AsiliaNeural","nbo:qr_checkin2":"en-KE-AsiliaNeural","nbo:sec_n1":"en-KE-AsiliaNeural","nbo:sec_n2":"en-KE-AsiliaNeural","nbo:qr_crew":"en-KE-AsiliaNeural","nbo:qr_crew2":"en-KE-AsiliaNeural","doh:d_officer":"en-IN-PrabhatNeural","doh:d_officer2":"en-IN-AnanyaNeural","doh:d_bag":"en-IN-AnanyaNeural","doh:d_traveler":"en-IN-PrabhatNeural","doh:d_sim":"en-IN-ArjunNeural","doh:d_sim2":"en-IN-AnanyaNeural","doh:d_taxi":"en-IN-KunalNeural","doh:d_metrop":"en-IN-KunalNeural","hnd:desk_rtw":"en-CA-ClaraNeural","lulu":"en-US-AnaNeural","nbo:ev_runner":"en-KE-AsiliaNeural","nbo:ev_wet":"en-TZ-ElimuNeural","nbo:ev_phone":"en-KE-AsiliaNeural","nbo:ev_trav3":"en-TZ-ImaniNeural","doh:d_metro":"en-IN-KunalNeural","nbo:ev_ribbon":"en-KE-ChilembaNeural","doh:c_man":"en-IN-ArjunNeural","doh:c_tea":"en-GB-AbbiNeural","doh:c_young":"en-IN-PrabhatNeural","doh:c_front":"en-IN-NeerjaNeural","doh:c_guest":"en-IN-KunalNeural","doh:c_spice":"en-IN-ArjunNeural","doh:c_cloth":"en-IN-ArjunNeural","doh:c_souv":"en-IN-ArjunNeural","doh:c_waiter":"en-GB-AbbiNeural","doh:c_family":"en-IN-NeerjaNeural","doh:c_waiter2":"en-GB-AbbiNeural","doh:c_break":"en-GB-AbbiNeural","doh:c_front2":"en-IN-NeerjaNeural","doh:c_walker":"en-IN-AnanyaNeural","doh:c_boat":"en-IN-KunalNeural","doh:c_student":"en-IN-NeerjaNeural","doh:d_ck":"en-IN-AnanyaNeural","doh:d_exit":"en-IN-PrabhatNeural","doh:d_photo":"en-GB-AbbiNeural","doh:d_trainp":"en-IN-ArjunNeural","doh:d_bench":"en-IN-AnanyaNeural","doh:lounge_guest":"en-IN-PrabhatNeural","doh:d_gate":"en-IN-AnanyaNeural","doh:d_seat":"en-IN-KunalNeural","doh:ev_tourist":"en-IN-NeerjaNeural","hnd:qr_checkin":"en-CA-ClaraNeural","hnd:tk_checkin":"en-CA-ClaraNeural","hnd:sec_n1":"en-US-JasonNeural","hnd:officer":"en-US-GuyNeural","hnd:gate_agent":"en-CA-ClaraNeural","hnd:gate_agent2":"en-US-JasonNeural","hnd:qr_crew":"en-US-AmberNeural","hnd:tk_crew":"en-US-AmberNeural","nbo:safari_guide":"en-TZ-ElimuNeural","nbo:market_vendor":"en-TZ-ImaniNeural","rvn:r_officer":"en-IE-ConnorNeural","rvn:r_officer2":"en-IE-EmilyNeural","rvn:r_bag":"en-IE-ConnorNeural","rvn:r_skier":"en-IE-ConnorNeural","rvn:r_greeter":"en-IE-EmilyNeural","rvn:r_local":"en-IE-ConnorNeural","rvn:r_info":"en-GB-HollieNeural","rvn:r_wifi":"en-GB-AlfieNeural","rvn:r_stop":"en-IE-EmilyNeural","rvn:r_driver":"en-GB-NoahNeural","rvn:r_vguide":"en-GB-HollieNeural","rvn:r_vwoman":"en-GB-HollieNeural","rvn:r_postclerk":"en-GB-AlfieNeural","rvn:r_poststand":"en-GB-NoahNeural","rvn:r_santa":"en-GB-AlfieNeural","rvn:r_herder":"en-GB-AlfieNeural","rvn:r_family":"en-IE-EmilyNeural","rvn:r_hfront":"en-GB-HollieNeural","rvn:r_nguest":"en-IE-ConnorNeural","rvn:r_ck1":"en-IE-EmilyNeural","rvn:r_ck2":"en-IE-ConnorNeural","rvn:r_sec1":"en-IE-ConnorNeural","rvn:r_sec2":"en-IE-EmilyNeural","rvn:r_shop1":"en-GB-HollieNeural","rvn:r_shop2":"en-GB-AlfieNeural","rvn:r_waiter1":"en-GB-NoahNeural","rvn:r_diner":"en-IE-ConnorNeural","rvn:r_gate1":"en-IE-EmilyNeural","rvn:r_gate2":"en-IE-ConnorNeural","nbo:nbo_keeper":"en-TZ-ImaniNeural","rvn:rvn_keeper":"en-IE-EmilyNeural","ath:a_officer":"en-GB-ElliotNeural","ath:a_officer2":"en-GB-MiaNeural","ath:a_tout":"en-GB-AlfieNeural","ath:a_driver":"en-GB-ElliotNeural","ath:a_metro":"en-GB-AlfieNeural","ath:a_waiter":"en-GB-EthanNeural","ath:a_shop":"en-GB-EthanNeural","ath:a_front":"en-GB-OliviaNeural","ath:a_ck":"en-GB-MiaNeural","ath:a_dep":"en-GB-ElliotNeural","ath:a_gate":"en-GB-MiaNeural","fra:f_guide":"en-ZA-LukeNeural","fra:f_baker":"en-IE-EmilyNeural","fra:f_tram":"en-IE-ConnorNeural","fra:f_info":"en-IE-ConnorNeural","fra:f_waiter":"en-IE-EmilyNeural","fra:f_shop":"en-IE-EmilyNeural","fra:f_front":"en-ZA-LeahNeural","fra:f_board":"en-IE-ConnorNeural","fra:f_ticket":"en-IE-ConnorNeural","fra:f_pax":"en-ZA-LeahNeural","fra:f_conductor":"en-ZA-LukeNeural","hnl:h_agri":"en-US-DavisNeural","hnl:h_bagst":"en-US-AriaNeural","hnl:h_lei":"en-US-BrandonNeural","hnl:h_bus":"en-US-RogerNeural","hnl:h_ice":"en-US-BrandonNeural","hnl:h_shop":"en-US-BrandonNeural","hnl:h_front":"en-US-NancyNeural","hnl:h_board":"en-US-DavisNeural","hnl:h_ticket":"en-US-DavisNeural","hnl:h_tsa":"en-US-DavisNeural","syd:s_smart":"en-AU-WilliamNeural","syd:s_abf":"en-AU-WilliamNeural","syd:s_quar":"en-AU-FreyaNeural","syd:s_train":"en-AU-DarrenNeural","syd:s_barista":"en-AU-CarlyNeural","syd:s_shop":"en-AU-ElsieNeural","syd:s_front":"en-AU-JoanneNeural","syd:s_check":"en-AU-DarrenNeural","syd:s_sec":"en-AU-DarrenNeural","syd:s_pcheck":"en-AU-WilliamNeural","syd:s_board":"en-AU-DarrenNeural","sin:sg_guide":"en-SG-LunaNeural","sin:sg_lane":"en-SG-LunaNeural","sin:sg_cust":"en-SG-WayneNeural","sin:sg_mrt":"en-SG-LunaNeural","sin:sg_hawk":"en-PH-JamesNeural","sin:sg_pass":"en-SG-LunaNeural","sin:sg_front":"en-PH-RosaNeural","sin:sg_ktv":"en-SG-LunaNeural","sin:sg_check":"en-SG-LunaNeural","sin:sg_board":"en-SG-LunaNeural","sin:sg_gate":"en-SG-LunaNeural","nyc:n_cbp":"en-US-ChristopherNeural","nyc:n_bagst":"en-US-MichelleNeural","nyc:n_cust":"en-US-MichelleNeural","nyc:n_taxi":"en-US-EricNeural","nyc:n_deli":"en-US-TonyNeural","nyc:n_shop":"en-US-TonyNeural","nyc:n_front":"en-US-CoraNeural","nyc:n_board":"en-US-MichelleNeural","nyc:n_ticket":"en-US-MichelleNeural","nyc:n_tsa":"en-US-SaraNeural","rom:m_bag":"en-GB-BellaNeural","rom:m_tout":"en-GB-RyanNeural","rom:m_info":"en-GB-BellaNeural","rom:m_rank":"en-GB-RyanNeural","rom:m_driver":"en-GB-NoahNeural","rom:m_rail":"en-GB-OliverNeural","rom:m_gelato":"en-GB-NoahNeural","rom:m_shop":"en-GB-NoahNeural","rom:m_front":"en-GB-HollieNeural","rom:m_tk":"en-GB-OliverNeural","rom:m_board":"en-GB-BellaNeural","rom:m_pax":"en-GB-NoahNeural","rom:m_cond":"en-GB-OliverNeural","zur:z_info":"en-IE-ConnorNeural","zur:z_locker":"en-IE-ConnorNeural","zur:z_tram":"en-IE-ConnorNeural","zur:z_info2":"en-GB-SoniaNeural","zur:z_waiter":"en-GB-LibbyNeural","zur:z_shop":"en-GB-LibbyNeural","zur:z_front":"en-GB-ElliotNeural","zur:z_board":"en-IE-ConnorNeural","zur:z_window":"en-GB-SoniaNeural","zur:z_pass":"en-GB-SoniaNeural","zur:z_conductor":"en-IE-ConnorNeural","lon:l_guide":"en-GB-OliverNeural","lon:l_tube":"en-GB-OliverNeural","lon:l_info":"en-GB-OliverNeural","lon:l_lug":"en-GB-SoniaNeural","lon:l_cafe":"en-GB-NoahNeural","lon:l_shop":"en-GB-OliviaNeural","lon:l_front":"en-GB-LibbyNeural","lon:l_board":"en-GB-OliverNeural","lon:l_ck":"en-GB-SoniaNeural","lon:l_sec":"en-GB-SoniaNeural","bkk:b_immig":"en-SG-WayneNeural","bkk:b_guide":"en-HK-YanNeural","bkk:b_tguide":"en-HK-YanNeural","bkk:b_driver":"en-HK-SamNeural","bkk:b_rail":"en-HK-SamNeural","bkk:b_pier":"en-HK-YanNeural","bkk:b_cafe":"en-SG-LunaNeural","bkk:b_front":"en-PH-RosaNeural","bkk:b_ck":"en-HK-YanNeural","bkk:b_tax":"en-SG-WayneNeural","bkk:b_sat":"en-HK-YanNeural","eikai_teacher":"en-GB-ThomasNeural","lis:l_guide":"en-GB-SoniaNeural","lis:l_officer":"en-GB-RyanNeural","lis:l_bag":"en-GB-SoniaNeural","lis:l_metro":"en-GB-ElliotNeural","lis:l_waiter":"en-NZ-MitchellNeural","lis:l_shop":"en-NZ-MitchellNeural","lis:l_front":"en-NZ-MollyNeural","lis:l_ck":"en-GB-SoniaNeural","lis:l_exit":"en-GB-RyanNeural","lis:l_gate":"en-GB-SoniaNeural"},"pitch":{"lulu":"-6%"}};
 var AZV=(function(){
  var A={map:AZV_MAP,trace:[],cache:{},order:[],man:null,manP:null,audio:null,unlocked:false,fails:0,downUntil:0,
   off:/[?&]azv=off\b/.test(location.search),START_MS:4500,CACHE_MAX:60};
@@ -4163,11 +4231,11 @@ var AZV=(function(){
   try{var a=audioEl();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
  try{['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})})}catch(e){}
  A.stop=function(){try{A.cur=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
- A.play=function(url,onStart,onEnd,onErr){
+ A.play=function(url,onStart,onEnd,onErr,who){
   var a=audioEl(),tok={};A.cur=tok;
   a.onended=function(){if(A.cur===tok){A.cur=null;onEnd()}};
   a.onerror=function(){if(A.cur===tok){A.cur=null;onErr('audio_error')}};
-  try{a.src=url;a.volume=clamp((+PREF.voice||0)/100,0,1);a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+  try{a.src=url;a.volume=clamp((+PREF.voice||0)/100*(typeof volMul==='function'?volMul(who):1),0,1);   /* 134: 聞こえの音量をそろえる(volMul は本体の VOLX) */a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
    var p=a.play();
    if(p&&p.then)p.then(function(){if(A.cur===tok)onStart()},function(e){if(A.cur===tok){A.cur=null;onErr(String(e&&e.name||e))}});
    else onStart()}
@@ -4193,6 +4261,7 @@ var AZV=(function(){
    try{fetch(A.preBase()+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).then(function(j){res(j&&typeof j==='object'?j:{})},function(){res({})})}catch(e){res({})}});
   return A.manP};
 
+ A.fmt=function(){try{var m=/[?&]azfmt=(cur|mid|hi)(&|$)/.exec(location.search);return m?m[1]:'cur'}catch(e){return 'cur'}};
  /* ---- ライブ合成(Speech SDK。トークンは中継から) ---- */
  A.live=function(vo,text,rate){
   return Promise.all([voiceToken(),voiceSdk()]).then(function(r){
@@ -4200,7 +4269,7 @@ var AZV=(function(){
    return new Promise(function(res,rej){
     var syn,done=false,tm;
     try{var cfg=S.SpeechConfig.fromAuthorizationToken(tk.token,tk.region);
-     cfg.speechSynthesisOutputFormat=S.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+     var OF=S.SpeechSynthesisOutputFormat,AF=A.fmt();cfg.speechSynthesisOutputFormat=(AF==='hi'&&OF.Audio48Khz192KBitRateMonoMp3)||(AF==='mid'&&OF.Audio24Khz160KBitRateMonoMp3)||OF.Audio24Khz48KBitRateMonoMp3;   /* タスク134 ⑥: 出力フォーマットの試作。既定(cur)は従来の 24kHz/48kbps。?azfmt=mid → 24kHz/160kbps、?azfmt=hi → 48kHz/192kbps。同じ場面を各URLで開いて聞き比べる(事前生成ファイルは無いのでライブ合成だけが対象) */
      syn=new S.SpeechSynthesizer(cfg,null)}catch(e){rej('init');return}
     function end(){clearTimeout(tm);try{syn.close()}catch(e){}}
     tm=setTimeout(function(){if(done)return;done=true;end();rej('synth_timeout')},9000);
@@ -4235,20 +4304,20 @@ var AZV=(function(){
 
 /* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
 function say(text,rate,pitch,done,who){
- if(!AZV)return sayNative(text,rate,pitch,done);
+ if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
- if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done)}
+ if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done,who||sp)}
  var my=++sayTok,fired=false,started=false,guard,endT;
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
-  sayNative(text,rate,pitch,done)}
+  sayNative(text,rate,pitch,done,who||sp)}
  guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
  AZV.get(vo,text,rate).then(function(g){
   if(fired||my!==sayTok)return;
   AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);
     endT=setTimeout(fin,text.length*110+8000)},   /* 'ended' が来ないときの保険 */
-   fin,function(e){if(started)fin();else toNative(e)})
+   fin,function(e){if(started)fin();else toNative(e)},who||sp)
  },function(e){toNative(String(e))});
  if(who==='npc')AZV.prefetchNext(text)}
 function sayNpc(text,rate,pitch,done){return say(text,rate,pitch,done,'npc')}
@@ -4612,7 +4681,7 @@ function sampleThenCue(T){
  G.phase='sample';clearPanel();var sid=G.sid,fired=false;
  var ic=el('div','jsample','🔊');ic.setAttribute('aria-hidden','true');panel.appendChild(ic);
  function go(){if(fired||G.sid!==sid||G.phase!=='sample')return;fired=true;later(350,function(){if(G.phase==='sample')showCue()})}
- say(cueText(T.cue),.9,1,gd(go));
+ sayD(cueText(T.cue),.9,1,gd(go));
  later(cueText(T.cue).length*85+2600,go)}   /* 声が使えない環境でも止まらない保険 */
 /* ---- 3. 間違えたとき(自動おてほん→3回目はルルが代行)は、全場面共通の onFail(土台・タスク074)が受け持つ。この場面だけの失敗の流れは持たない ---- */
 /* ---- 4. 支払いの結果を目に見える形で返す: 選んだ方法で払い(カード・現金・スマホ)、コーヒーとケーキが出てくる ---- */
@@ -4756,8 +4825,8 @@ var FT=(function(){
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(L.open,function(){later(200,listen)})}
  function ui(){
-  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row'),mic=el('button','btn','🎤'),by=el('button','btn sub','Bye');
-  mic.type='button';mic.setAttribute('aria-label','Speak');by.type='button';by.setAttribute('aria-label','Bye');
+  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');
+  mic.type='button';mic.setAttribute('aria-label','Speak');mic.appendChild(MICFAB.icon());MICFAB.bind(mic);by.type='button';by.setAttribute('aria-label','Bye');
   mic.addEventListener('click',function(){if(!alive()||st.closing)return;
    /* 聞いている最中のタップ=「言い終わり」。たまった言葉があればすぐ送る。何も話していなければ聞き直す(最初から) */
    if(st.mode==='listen'){if(!submitNow()){abortRec();clearSil();st.buf='';st.interim='';st.heard.textContent='…';armNo();startRec()}return}
@@ -5384,6 +5453,29 @@ ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,s
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
 ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',npcS:{c_spice:'n131-doh-spice'},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
+/* ドーハの残り23場面+ハブ2つの実画(タスク133): PM素材ライブラリの描き直し絵(1536×960・人なし・文字は看板だけ)。結びは doha 側 artIdFor だけ(ナイロビ側には入れない)。
+   人物は dalley/dsouq と同じ mode:'wide'(前向きのキング124px・頭70px。相手の頭pxはキング×1.0〜1.1: 絵の相手は74px、ドット絵の相手は頭6行×px:12=72px)。右から歩いて入り(dir:-1)、ルル(左)・キング(右)の順で止まる。
+   base=足もとの高さは、背景ごとに床の範囲(奥の壁・カウンター・ベルトの下端)を測り、足もとの列に床のタイル目しかないことを画素で確かめて決めた。カウンターの向こうの係員は clip=カウンター天板の高さで切り、頭と肩だけ見せる。
+   座り(h2 の肘かけ椅子・庭のベンチ)は、絵に椅子・ベンチがついているので、足裏=絵の下端=その椅子の足の底を床に置く(影なし。背景の家具には重ねない)。
+   dbag=手荷物(床 y≥600。ベルト2つ。ふたりはベルトの手前 y=930)・dsim=Ooredoo(カウンター天板 y=484。dsim2=列のとなりの人は店員ではないので床に立つ)・dtaxi=乗り場(歩道 y≥840)・dmetro=改札(床 y≥670)
+   dlobby=ホテルのロビー(h2。ソファの足の底 y=660。肘かけ椅子の客は右はし)・drest=スークのレストラン(床 y≥660。テーブルは y616〜760)・dbreak=朝食の部屋(h3。床 y≥660)・hotel2=h4 チェックアウトは h1 と同じフロント(hotel-front.png)
+   dcheck=出発カウンター(カウンター上端 y=508・床 y≥604)・dsouth=クマの広場(床 y≥600)・dtrain=列車の乗り場(床 y≥600)・dorch=果樹園の広場(石の広場は x504〜1034・y≥800だけ歩ける)・dlng=ラウンジの前(床 y≥640)・dgate=ゲート(床 y≥660)・dcabin=機内(通路 x566〜970・y=940) */
+ART.dbag={bg:'doha-baggage-v1.png',mode:'wide',base:930,dir:-1,lulu:600,king:710,suit:830,npc:{x:1000,px:12},fx:''};
+ART.dsim={bg:'doha-sim-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,suit:830,npc:{x:770,px:12,top:388,clip:484},fx:''};
+ART.dsim2={bg:'doha-sim-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,suit:830,npc:{x:1010,px:12},fx:''};
+ART.dtaxi={bg:'doha-taxi-v1.png',mode:'wide',base:935,dir:-1,lulu:520,king:630,suit:740,npc:{x:1000,px:12},fx:''};
+ART.dmetro={bg:'doha-metro-v1.png',mode:'wide',base:920,dir:-1,lulu:560,king:670,suit:780,npc:{x:1010,px:12},fx:''};
+ART.dlobby={bg:'doha-hotel-lobby-v1.png',mode:'wide',base:900,dir:-1,lulu:560,king:670,suit:780,npc:{x:1380,px:12},fx:'',npcS:{c_guest:'n131-doh-guest-map'},npcP:{c_guest:{x:1380,by:760,sit:1}}};
+ART.drest={bg:'doha-restaurant-v1.png',mode:'wide',base:900,dir:-1,lulu:460,king:570,nosuit:1,suit:0,npc:{x:860,px:12},fx:'',npcS:{c_waiter:'n131-doh-waiter',c_waiter2:'n131-doh-waiter'}};
+ART.dbreak={bg:'doha-hotel-breakfast-v1.png',mode:'wide',base:900,dir:-1,lulu:430,king:540,nosuit:1,suit:0,npc:{x:860,px:12},fx:''};
+ART.hotel2=Object.assign({},ART.hotel,{npcS:{c_front2:'o-front-woman-blonde-suit'}});   /* h4 のフロント係は h1 と同じ机・同じ大きさの絵(室内の基準273px) */
+ART.dcheck={bg:'doha-checkin-v1.png',mode:'wide',base:880,dir:-1,lulu:600,king:710,suit:830,npc:{x:660,px:12,top:416,clip:512},fx:''};
+ART.dsouth={bg:'doha-lampbear-v1.png',mode:'wide',base:900,dir:-1,lulu:560,king:670,nosuit:1,suit:0,npc:{x:960,px:12},fx:''};
+ART.dtrain={bg:'doha-train-v1.png',mode:'wide',base:900,dir:-1,lulu:620,king:730,nosuit:1,suit:0,npc:{x:1000,px:12},fx:''};
+ART.dorch={bg:'doha-orchard-v1.png',mode:'wide',base:945,dir:-1,lulu:590,king:700,nosuit:1,suit:0,npc:{x:900,px:12},fx:'',npcS:{d_bench:'n131-doh-traveler-suitcase'},npcP:{d_bench:{x:900,by:945,sit:1}}};
+ART.dlng={bg:'doha-lounge-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,nosuit:1,suit:0,npc:{x:1150,px:12},fx:''};
+ART.dgate={bg:'doha-gate-v1.png',mode:'wide',base:890,dir:-1,lulu:600,king:710,suit:820,npc:{x:1000,px:12},fx:''};
+ART.dcabin={bg:'doha-cabin-v1.png',mode:'wide',base:940,dir:-1,lulu:640,king:760,nosuit:1,suit:0,npc:{x:880,px:12},fx:''};
 /* フランクフルト(タスク097): 背景は PM 制作の v1(実写真を下絵に描き直した版。1536×960・人なし・2px粒)。ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836。アテネと同じ)。相手は、ふたりの近くの床に立つ。
    到着=frankfurt-arrival-v1(Hbf大ホール。大発車標 x96〜1442・y224〜410、案内板 y436〜480、ベーカリー x352〜714・y600〜720、KIOSK x840〜1042、床 y≥720)。
    frafbakery の店員はベーカリーの前(x560・足もと y800)、frafinfo は「ReiseZentrum」の案内板の下(x1000)、fraftram・frafarr・frafboard はふたりの右。

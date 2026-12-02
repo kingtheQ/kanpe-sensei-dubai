@@ -118,7 +118,7 @@ with sync_playwright() as pw:
     rd = pg.evaluate("()=>{var d=__T.DLG.win_route,ts=[];for(var i=0;i<d.lines.length;i+=2)ts.push([d.lines[i].n,d.lines[i+1].y,d.lines[i].route,d.lines[i].stp]);return ts}")
     chk('ルールの最初の係員の言葉は「Round-the-world ticket rules!」(%d番)' % len(rd), rd[0][0] == 'Round-the-world ticket rules!', rd[0][0])
     chk('地図とルールの係員の吹き出しは どれも1文まで(最大%d文)' % max(sents(x[0]) for x in rd), all(sents(x[0]) == 1 for x in rd))
-    chk('区間を引く番の route は 1,3,5,8,10,12,14,16 と増え、16で止まる', [x[2] for x in rd if x[2] is not None] == [1, 3, 5, 8, 10, 12, 14, 16], [x[2] for x in rd if x[2] is not None])
+    chk('区間を引く番の route は 1,2,3,8,16 と増え、16で止まる(134: 声に出すのは5回・途中はルルが自動で描く)', [x[2] for x in rd if x[2] is not None] == [1, 2, 3, 8, 16], [x[2] for x in rd if x[2] is not None])
     chk('寄港を数える番の stp は 5,10,15', [x[3] for x in rd if x[3] is not None] == [5, 10, 15])
     alltxt = ' '.join(x[0] for x in rd).lower()
     for w in ['rules!', 'rule one', 'same way', 'come home', 'sixteen moves', 'train', 'fifteen times', 'twenty-four hours', 'thirteen flights', 'three train rides', 'three times', 'ten days at least', 'one year at most', 'thirty-day']:

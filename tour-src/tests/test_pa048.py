@@ -130,7 +130,7 @@ def main():
             chk(ev(p, "()=>document.querySelector('#who,.who')&&document.body.innerText.indexOf('%s')>=0" % pa_data.VARIANTS[tk]['who']), tag + 'CAの名前の札が出る')
             ev(p, "()=>document.querySelectorAll('#panel .dq')[0].click()")
             chk(wait(p, "()=>__T.G.phase==='pa'", 40), tag + '引き受けるとマイクを渡される画面になる')
-            chk(btns(p) == ['おてほん', '🎤 はなす'], tag + 'ボタン: おてほん・はなす', btns(p))
+            chk(btns(p) == ['おてほん', 'はなす'], tag + 'ボタン: おてほん・はなす', btns(p))
             # カンペ: 意味のまとまりで区切る
             rows = ev(p, "()=>[].map.call(document.querySelectorAll('#panel .pacard .pal'),function(l){return [].map.call(l.querySelectorAll('.pac'),function(c){return c.textContent})})")
             chk(rows == pa_data.chunks(tk), tag + 'カンペはPM案の文を、意味のまとまりごとに区切って出す', rows)

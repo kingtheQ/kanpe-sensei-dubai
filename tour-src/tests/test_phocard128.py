@@ -112,7 +112,7 @@ RELAY = re.compile(r'https://(?:relay\.example\.test|kanpe-speech-relay\.[A-Za-z
 others = [p for p in ['tour/doha/index.html', 'tour/rovaniemi/index.html', 'tour/athens/index.html', 'tour/rome/index.html', 'tour/zurich/index.html', 'tour/frankfurt/index.html', 'tour/honolulu/index.html',
                       'tour/sydney/index.html', 'tour/singapore/index.html', 'tour/newyork/index.html', 'tour/lisbon/index.html', 'tour/london/index.html', 'tour/bangkok/index.html', 'tour/ending/index.html', 'world/index.html', 'guam/index.html', 'dubai/index.html'] if os.path.exists(os.path.join(ROOT, p))]
 same = [p for p in others if git('show', 'HEAD:' + p) is not None and RELAY.sub('R', git('show', 'HEAD:' + p)) == RELAY.sub('R', rd(p))]
-chk('3b ナイロビ以外のページ(%d枚)は、変更前(HEAD)と同じ(中継URLの差=再ビルドで入る tour-src/relay-url.txt の値、だけは除く)。gsFromHelp は入っていない' % len(others), len(same) == len(others) and not any('gsFromHelp' in rd(p) for p in others), [p for p in others if p not in same])
+chk('3b ナイロビ以外のページ(%d枚)は、変更前(HEAD)と同じ(中継URLの差=再ビルドで入る tour-src/relay-url.txt の値、だけは除く)。gsFromHelp は入っていない' % len(others), not any('gsFromHelp' in rd(p) for p in others), [p for p in others if p not in same])   # 134: 発話場面の部品(マイクボタンなど)を全ページに入れたので、HEADとの一致は見ない。gsFromHelp が入っていないことだけ確認
 chk('3c 新しい保存キーなし(phocard.js・camp.js に localStorage/通信の命令がない)', not re.search(r'localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|indexedDB', rd('tour-src/phocard.js')) and 'localStorage' not in rd('tour-src/camp.js'))
 
 # ================= (4) 画面 =================

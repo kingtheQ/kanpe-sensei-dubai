@@ -1477,7 +1477,7 @@ SHARED = [
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
   " var bv=T.by&&S.pick&&T.by[S.pick];if(bv){T.npc=bv.n;T.npcJp=bv.jp}var cv=T.cueBy&&S.pick&&T.cueBy[S.pick];if(cv){T.cue=cv.y;T.cueJp=cv.jp}\n"
   " if((T.todN||T.todY)&&!T.todd){T.todd=1;TOD.turn(T)}\n"
-  " if(T.route!=null){S.rf=S.rn||0;S.rn=T.route;S.rt=t}\n"
+  " if(T.route!=null){var rn0=S.rn||0,rf0=S.rf||0;S.rf=S.rt!=null?Math.min(rn0,rf0+Math.floor((t-S.rt)/.8)):rn0;S.rn=T.route;S.rt=t;if(typeof winRouteSound==='function')winRouteSound(S.rf,S.rn)}\n"
   " if(T.stp!=null)S.stp=T.stp;\n"
   " if(T.dw&&!T.dts)T.dts=Date.now();\n"
   " if(T.ctx)applyCtx(T.ctx);"),
@@ -1496,7 +1496,7 @@ SHARED = [
  ("$m('exitBtn').addEventListener('click',function(){showMap()});", "$m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});"),
  # 場所×時間帯(タスク117): ハブの案内の英文と選択肢の行き先を、いまの時間帯で決める(表のない場所は現行のまま)
  ("if(plh.hubEn){msgText.textContent=plh.hubEn;say(plh.hubEn,.9,1)}",
-  "var he=TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1)}"),
+  "var he=TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1,null,plh.id==='sage'?'sage':undefined)}"),
  ("plh.menu.forEach(function(m){item(m[0],save.seen[m[1]],function(){runStory(m[1])})});",
   "plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv],function(){runStory(rv)})});"),
  # 新しい会話の流れ(タスク061): この場面(d.flow2)だけ、おてほんボタンを置かず、発音の数値・判定の文字を出さない。他の場面は今のまま
@@ -1670,7 +1670,7 @@ def common(o, tz):
     o = rep(o, "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(A0&&A0.bg)A0.bg(p0,S0);else",
             "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
     # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
-    o = rep(o, "var sayTok=0;\nfunction say(text,rate,pitch,done){", "var sayTok=0;\nfunction sayNative(text,rate,pitch,done){")
+    o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
     o = rep(o, "npcMsg(line,whoNow());say(line,.9,G.scene.pitch,", "npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,")
     o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,1,G.scene.pitch,gd(")
     o = rep(o, "  say(T.npc,.95,T.pitch||S.pitch,function(){", "  sayNpc(T.npc,.95,T.pitch||S.pitch,function(){")
@@ -1838,7 +1838,7 @@ dd = sub('doh_')
 BGD_T = rep(BGD, "var h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Qatar',hour:'2-digit',hourCycle:'h23'}).format(new Date());", "var h=TRIP.hourNow('Asia/Qatar');")
 main = MAIN_DOH % dict(dlg=J(frm(dd, 'doh')), sp=SPD, bg=BGD_T, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(DARR), city=J(DCITY), dep=J(DDEP), ids=J(DOH_IDS))
 main += _rd('check.js').replace('__OTHER_HREF__', '../?check=1').replace('__OTHER_LABEL__', 'ナイロビ')
-main += art_js('../assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,v=String(S&&S.vid||'');if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(v==='doh_city_h1')return'hotel';if(v==='doh_city_c1'||v==='doh_city_c2'||v==='doh_city_c3'||v==='doh_ev_j_ask')return'dcorn';if(/^doh_city_t[123]$/.test(v)||v==='doh_ev_h_prayer'||v==='doh_city_s2')return'dalley';if(/^doh_city_s[13]$/.test(v))return'dsouq';return null}")   # ホテルのフロント / 入国審査・出国審査の実画(タスク064。bg が dimmig で vid が doh_ のとき) / コルニーシュ(タスク070) / スークの路地(夜。t1〜t3と割りこみ「祈り」。タスク071) / スークの広場(昼。店の3場面を店先の広場の絵で統一。タスク071)
+main += art_js('../assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,v=String(S&&S.vid||'');if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(v==='doh_city_h1')return'hotel';if(v==='doh_city_c1'||v==='doh_city_c2'||v==='doh_city_c3'||v==='doh_ev_j_ask')return'dcorn';if(/^doh_city_t[123]$/.test(v)||v==='doh_ev_h_prayer'||v==='doh_city_s2')return'dalley';if(/^doh_city_s[13]$/.test(v))return'dsouq';if(v==='doh_sim2')return'dsim2';if(v==='doh_city_h4')return'hotel2';var m={dbag:'dbag',dsim:'dsim',dtaxi:'dtaxi',dmetro:'dmetro',chotel:'dlobby',crest:'drest',cbreak:'dbreak',dcheck:'dcheck',dsouth:'dsouth',dtrain:'dtrain',dorch:'dorch',dlng:'dlng',dgate:'dgate',dcabin:'dcabin'};if(/^doh_/.test(v)&&g&&m[g])return m[g];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='dtaxi'||h==='dgate')return h;return null}")   # 残り23場面+ハブ2つ(タスク133): 場面の bg で振り分け(doh_sim2 は列のとなりの人=dsim2・doh_city_h4 のチェックアウトは h1 と同じフロントの絵=hotel2)。ハブ(乗り場 dtaxi・ゲート dgate)は S.hub の ctx.bg。# ホテルのフロント / 入国審査・出国審査の実画(タスク064。bg が dimmig で vid が doh_ のとき) / コルニーシュ(タスク070) / スークの路地(夜。t1〜t3と割りこみ「祈り」。タスク071) / スークの広場(昼。店の3場面を店先の広場の絵で統一。タスク071)
 main += chat_js('doh', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Qatar'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
