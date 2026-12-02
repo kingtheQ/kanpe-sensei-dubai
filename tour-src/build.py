@@ -1611,11 +1611,13 @@ def common(o, tz):
     o = rep(o, '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>',
             '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>\n      <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>')
     o = rep(o, "#scene{display:block;width:100%;aspect-ratio:320/150;image-rendering:pixelated;border:3px solid var(--line);border-radius:6px;background:#222}", FULLBLEED_CSS)
+    # ---- 天気(タスク122): 場面の屋外の絵に 色づけ＋雨/雪の重ね絵、室内は窓だけ。時刻の色づけはしない(旅の中の時刻=タスク117/032 のまま)。置き場所は tour-src/weather.js ----
+    o = rep(o, "function storeSave(){", _rd('weather.js') + "\nWX.setPage('" + tz + "');\nfunction storeSave(){")
     # ---- 場面の環境音の口(対応表は art.js)。ミュート・マイク中の停止は今ある音の設定に合わせる ----
     o = rep(o, " function go(kind){want=kind||null;if(!AC)return;", " function go(kind){want=kind||null;if(window.__ambGo)window.__ambGo(want);if(!AC)return;")
     o = rep(o, "  if(!AC)return;clearTimeout(duckT);", "  if(window.__ambDuck)window.__ambDuck(flag);if(!AC)return;clearTimeout(duckT);")
     o = rep(o, "try{localStorage.setItem('kd_snd',v?'on':'off')}catch(e){}if(v){", "try{localStorage.setItem('kd_snd',v?'on':'off')}catch(e){}if(window.__ambSync)setTimeout(window.__ambSync,0);if(v){")
-    o = rep(o, " var S=G.scene;\n if(d.story){S.turns.forEach(", " var S=G.scene;if(window.__ambScene)window.__ambScene(G.snd,d.bg);\n if(d.story){S.turns.forEach(")
+    o = rep(o, " var S=G.scene;\n if(d.story){S.turns.forEach(", " var S=G.scene;if(window.__ambScene)window.__ambScene(G.snd,d.bg);WX.scene(S);\n if(d.story){S.turns.forEach(")
     # ---- 正式な絵(PNG)の相手(タスク131): 背景がコード描画の場面。speaker.png があって読めたら、その絵を足もと(pby)に描く。読めなければ今までのドット絵 ----
     o = rep(o, "  for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);\n   c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}\n  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;",
             "  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)))pimg=null;\n"
@@ -2293,4 +2295,8 @@ _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*CHANTJS-BEGIN*/'), _w.index('/*CHANTJS-END*/')
 _w = _w[:_i] + '/*CHANTJS-BEGIN*/' + chant_js('../tour/assets/song/') + _w[_j:]
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
-print('world trip.js + chant.js injected')
+_w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
+_i, _j = _w.index('/*WXJS-BEGIN*/'), _w.index('/*WXJS-END*/')
+_w = _w[:_i] + '/*WXJS-BEGIN*/' + _rd('weather.js') + _w[_j:]
+open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
+print('world trip.js + chant.js + weather.js injected')
