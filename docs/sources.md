@@ -202,3 +202,7 @@
 - 渡し船(ワット・アルンの対岸): https://www.phuket101.net/bangkok/riding-river-boats/ ・ https://thaiest.com/thailand/bangkok/ferry-crossing ・ https://www.khaosanroad.com/articles/bangkok-temple-boat-tour
 - 台詞に金額・率・運賃・タクシー代・手数料・SIMの値段・時刻・便名・航空会社名を出していない(情報源ごとに金額や条件が食い違うため)。
 - 未確認: 実機(マイク・音・見え方)。Rabbitカードの件は二次情報。BKK→羽田の航空会社・便名は未確定なので台詞に出さない。
+
+## タスク132（シンガポール・カラオケ、2026-12-02確認）
+- 室内の下絵(写真): https://mothership.sg/2018/10/kstar-singapore-ktv-themed-rooms (写真 https://static.mothership.sg/1/2018/10/pano-1.jpg 。配置と空気感のみ参考。店名・ロゴは描かない)
+- 曲: Travel Together(作詞・作曲 大川順)。同梱の伴奏と歌詞を使用。

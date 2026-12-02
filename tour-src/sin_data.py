@@ -37,7 +37,7 @@ def T(n, njp, y, yjp, **kw):
     return d
 
 
-# 声(SP)は build.py に置く: sg_guide・sg_lane・sg_cust・sg_mrt・sg_hawk・sg_pass・sg_front・sg_check・sg_board・sg_gate
+# 声(SP)は build.py に置く: sg_guide・sg_lane・sg_cust・sg_mrt・sg_hawk・sg_pass・sg_front・sg_ktv・sg_check・sg_board・sg_gate
 def add(D):
     # =================== 到着 ===================
     D.append(dict(
@@ -231,6 +231,35 @@ def add(D):
         conv=1, flow2=1))
 
     # =================== 出発 ===================
+    # ---- タスク132: カラオケ(街の4場面目)。前半=受付で部屋を頼む会話、後半=部屋で Travel Together を歌う(歌は ktv.js・表は ktv_data.py。会話の流れが終わってから始まる)
+    # 店名・チェーン名は台詞にも背景にも出さない。料金・時間・曲数など確認できていない数字は台詞に入れない。係はシンガポールらしく、てきぱき正確・決まりどおり。
+    D.append(dict(
+        id='sin_ktv1', who='受付の係', bg='sgktv', sp='sg_ktv',
+        intro='カラオケの受付。係がてきぱきと、決まりどおりに案内してくれる。部屋に入ったら、ルルと歌おう。',
+        pairs=[
+            T("Good evening. Do you have a booking?",
+              "こんばんは。ご予約はありますか。",
+              "No, we do not. Do you have a room for two?", "いいえ、ありません。二人用の部屋はありますか。"),
+            T("Let me check. Yes, a room is ready. Is this your first time here?",
+              "確認します。はい、お部屋が空いています。ここは初めてですか。",
+              "Yes, it is. How does it work?", "はい、初めてです。どういう仕組みですか。"),
+            OT("It is easy. You pick your songs on the screen in the room. Would you like a microphone each, or one to share?",
+               "かんたんです。お部屋の画面で、曲を選びます。マイクは一人一本にしますか、それとも一本を分けますか。",
+               [O('each', "One each, please.", "一人一本でお願いします。", "一人一本", "🎤",
+                  ("Good. I will bring two microphones.", "わかりました。マイクを二本お持ちします。")),
+                O('share', "One is fine. We will share.", "一本で大丈夫です。分けて使います。", "一本を分ける", "🤝",
+                  ("Okay. I will bring one microphone.", "わかりました。マイクを一本お持ちします。"))],
+               cards=1, fork={'tw': ['microphone']}),
+            T("Would you like drinks in the room?",
+              "お部屋に飲み物はいりますか。",
+              "Yes. Water for us, please.", "はい。私たちには水をお願いします。"),
+            T("Certainly. Your room is down the hall. Please enjoy your singing!",
+              "かしこまりました。お部屋は廊下の先です。歌をお楽しみください！",
+              "Thank you. Let us sing!", "ありがとう。歌おう！"),
+        ],
+        words=[("booking", "予約"), ("room", "部屋"), ("microphone", "マイク"), ("drinks", "飲み物"), ("sing", "歌う")],
+        conv=1, flow2=1))
+
     D.append(dict(
         id='sin_dep_checkin1', who='チェックインの係', bg='sgcheck', sp='sg_check',
         intro='出発ホールのチェックインカウンター。次の行き先はバンコク。世界一周航空券を見せる。',

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-import ipa, data, song_data, pa_data, camp_data
+import ipa, data, song_data, pa_data, camp_data, ktv_data
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 
@@ -290,7 +290,8 @@ SGARR = [
 SGCITY = [
  place('sghawk', 'ホーカーセンター', 'cafe', 24, 18, '🍗', ['ホーカーセンター', 'チキンライスを頼む'], ['sin_hawker1']),
  place('sgstreet', 'マリーナベイ', 'souk', 72, 46, '📸', ['マリーナベイの遊歩道', 'マーライオンの前で写真を頼む'], ['sin_street1']),
- place('sghotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテルのフロント', 'チェックインと、明日の朝食'], ['sin_hotel1'])]
+ place('sghotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテルのフロント', 'チェックインと、明日の朝食'], ['sin_hotel1']),
+ place('sgktv', 'カラオケ', 'hall', 72, 78, '🎤', ['カラオケの受付', '部屋を頼んで、ルルと歌う'], ['sin_ktv1'])]
 SGDEP = [
  place('sgcheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['sin_dep_checkin1'], seq=1),
  place('sgboard', '出発案内', 'hall', 72, 46, '📋', ['出発案内板', 'バンコク行きのゲートを探す'], ['sin_dep_board1'], seq=1),
@@ -1084,6 +1085,7 @@ SP.sg_cust={pitch:.96,m:[[trav({}),P(4,{o:'#3a5a2a',p:'#2b2b33',h:'#3b2a1f'})]]}
 SP.sg_mrt={pitch:1.02,m:[[trav({hair:'cap'}),P(5,{o:'#2a5a8a',p:'#2b2b33',h:'#241a14'})]]};
 SP.sg_hawk={pitch:1.14,m:[[trav({hair:'long'}),P(2,{o:'#d0a020',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_pass={pitch:1.06,m:[[trav({hair:'long'}),P(3,{o:'#2a8a8a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.sg_ktv={pitch:1.05,m:[[trav({}),P(1,{o:'#3a2a5a',p:'#2a2a33',h:'#1c1420'})]]};
 SP.sg_front={pitch:1.08,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_check={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_board={pitch:1.04,m:[[trav({hair:'cap'}),P(5,{o:'#1f3a6a',p:'#2b2b33',h:'#3b2a1f'})]]};
@@ -1099,6 +1101,7 @@ BGS.sgmrt=function(){gFlat('#e4e2da','#b9b7ae','MRT')};
 BGS.sghawk=function(){gFlat('#2a4a7a','#a89a88','HAWKER')};
 BGS.sgstreet=function(){gFlat('#2a4a7a','#a89a88','MARINA BAY')};
 BGS.sghotel=function(){gFlat('#d9c8ae','#b0b0b0','HOTEL')};
+BGS.sgktv=function(){gFlat('#3a2a5a','#3a2850','KARAOKE')};
 BGS.sgcheck=function(){gFlat('#e9e9ec','#d8cdb8','CHECK-IN')};
 BGS.sgboard=function(){gFlat('#e9e9ec','#d8cdb8','DEPARTURE')};
 BGS.sggate=function(){gFlat('#e9e9ec','#d8cdb8','SECURITY')};
@@ -2019,7 +2022,8 @@ main = MAIN_SIN % dict(dlg=J(dg), sp=SPG, bg=BGS_SIN, world=WORLDJS, voice=VOICE
 # チェックモードのリンク: 前はシドニー(102)、次はバンコク(104)
 main += _rd('check.js').replace('__OTHER_HREF__', '../sydney/?check=1').replace('__OTHER_LABEL__', 'シドニー').replace('/*CHKX*/', "var a3=el('a','b','バンコクへ(点検モードのまま)');a3.href='../bangkok/?check=1';r2.appendChild(a3);")
 _GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
-        'sin_hotel1': 'sinhotel', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
+        'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
+main += _rd('ktv.js').replace('/*KTVDATA*/null', J(ktv_data.table()))
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
 o = ev_patches(common(src, 'Asia/Singapore'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2034,7 +2038,7 @@ o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
 o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
 # 最後の場面(搭乗口の保安検査)が終わったら世界マップへ(次の寄港地バンコクへ向かう土台。つなぎはバンコクのタスクのあと)。チェックモードは同じページにもどる
 o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
-        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*SIN_END*/}")
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_ktv1'&&window.__ktvStart){window.__ktvStart(S,function(){showMap()});return}if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*SIN_END*/}")
 # 音: 基本は静か。ゆっくりした、やわらかい つま弾き(五音の音型。シャカシャカした高い音は使わない)。実機の音は未確認
 o = rep(o, KBASE, KBASE +
         "K.sin={bpm:function(){return 60},amb:function(){loopNoise(300,.5,.011,.06,.006,'lowpass')},"
