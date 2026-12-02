@@ -112,7 +112,9 @@ with sync_playwright() as pw:
         spoken = [x['t'] for x in s['sp']]
         chk('C %s: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし' % vid, info['vid'] == vid and info['art'] and not info['fail'] and q.evaluate('window.__errs') == [] and not ERR, (pl, info))
         chk('C %s: カードの画面は1回・場面が終わるとマップへ戻り完了(seen)が付く' % vid, s['cs'] == 1 and s['view'] == 'map' and s['seen'].get(vid) == 1, (s['cs'], s['view'], s['seen']))
-        chk('C %s: 相手の5つの台詞がすべて音声で流れる' % vid, all(n in spoken for n in npc), [n for n in npc if n not in spoken])
+        _g = lambda t: re.sub(r'Good (morning|afternoon|evening)', 'Good X', t)   # タスク117: 挨拶は時間帯で変わる(朝/昼/夕の語だけ無視して比べる)
+        _sp = [_g(t) for t in spoken]
+        chk('C %s: 相手の5つの台詞がすべて音声で流れる' % vid, all(_g(n) in _sp for n in npc), [n for n in npc if _g(n) not in _sp])
         i_s = s['ph'].index('sample') if 'sample' in s['ph'] else -1; i_c = s['ph'].index('cue', i_s) if i_s >= 0 and 'cue' in s['ph'][i_s:] else -1
         chk('C %s: 順番 カード(opts)→ 見本の音声(sample。文字なし)→ カンペ(cue)' % vid, 0 <= s['ph'].index('opts') < i_s < i_c, s['ph'])
         chk('C %s: 選んだカードの見本は、画面にカンペの文字が出る前に音声で流れる' % vid, any(x['ph'] == 'sample' and not x['cue'] for x in s['sp']))
@@ -151,7 +153,11 @@ with sync_playwright() as pw:
 # ---------- F. 既存都市の台詞が変わっていない(HEAD の生成物の TOURDLG と比べる) ----------
 def dlg(src):
     i = src.index('var TOURDLG='); j = src.index(';\nfor(var _k in TOURDLG)', i)
-    return json.loads(src[i + len('var TOURDLG='):j])
+    def _strip(o):   # タスク117: 時間帯の言い換え(tod)を足したので、比べるときは除く
+        if isinstance(o, dict): return {k: _strip(v) for k, v in o.items() if k != 'tod'}
+        if isinstance(o, list): return [_strip(v) for v in o]
+        return o
+    return _strip(json.loads(src[i + len('var TOURDLG='):j]))
 for page in ['tour/index.html', 'tour/doha/index.html', 'tour/rovaniemi/index.html', 'tour/athens/index.html', 'tour/rome/index.html', 'tour/frankfurt/index.html', 'tour/london/index.html', 'tour/sydney/index.html']:
     try:
         old = subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:' + page], capture_output=True, text=True, check=True).stdout

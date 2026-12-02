@@ -37,7 +37,7 @@ var ART={
     ふたりは右の端から歩いて入り、ルル x=1060・キング x=1180(足もと y=884)で止まる(dir:-1)。スーツケースは左どなり。相手は左の広い舗道(ベンチの手前)。
     strips=別素材(背景には舟もきらめきも描いていない): ダウ舟(その場で2コマ揺れる。船体は手すり y=516 より上の水面)・水面のきらめき(4コマ)。
     実画が表示される間は、コード描画(BGS.ccorn)の舟・波は出ない(実画が読めないときだけ、そちらに落ちる) */
- dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:9,slide:1},fx:'',
+ dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:9,slide:1},fx:'',npcS:{c_boat:'n131-doh-dhow-captain',c_student:'n131-doh-student-book'},npcP:{c_student:{x:579,by:740,sit:1}},
   strips:[{img:'doha-corniche-sparkle-strip.png',x:0,y:372,n:4,fw:1536,fh:192,step:.5},{img:'doha-corniche-dhow-strip.png',x:700,y:258,n:2,fw:512,fh:256,step:.8}]},
  /* 賢者の広間(タスク040): 人なしの背景をフルブリード。賢者は壇上の中央(大人の高さ136px)、ルル(左)とキング(右)は絨毯の上に後ろ姿で寄って立つ(広い場面の大きさ)。
     globe=背景の球の位置(球の外わく 312..473×356..517)に、球だけ8コマ(96px。2倍=192px)を重ね、period秒で1回転。人は足と影を固定し、上半身だけ小さく揺れる(タスク037) */
@@ -156,6 +156,14 @@ var ART={
  npoolq:{bg:'nairobi-pool-v2.png',mode:'wide',
   strips:[{img:'nairobi-pool-sparkle-strip-v2.png',x:56,y:484,n:4,fw:1148,fh:206,step:.9},{img:'nairobi-pool-lights-strip.png',x:0,y:0,n:4,fw:1536,fh:960,step:1.6,sync:'beat'}],
   hall:{lulu:{n:'tk-lulu-back',x:712,by:886,rx:60,bx:46},king:{n:'tk-king-back',x:838,by:890,rx:64}}},
+ /* 昼のプール(タスク117): 静かなプール nbo_pool1 の朝・昼版。背景は PM 素材 nairobi-pool-day-v1.png(1536×960・人なし。夜版 nairobi-pool-v2.png と同じ構図)。夜版の照明ストリップ(窓・電飾の明滅)は夜の絵なので昼は使わず、水面のきらめきだけ重ねる。ふたりの足もとは npoolq と同じ。
+    夕・夜は npoolq(夜版)。artIdFor が TOD.isDay()(朝・昼)で npoolD / npoolq を選ぶ。 */
+ npoolD:{bg:'nairobi-pool-day-v1.png',mode:'wide',
+  strips:[{img:'nairobi-pool-sparkle-strip-v2.png',x:56,y:484,n:4,fw:1148,fh:206,step:.9}],
+  hall:{lulu:{n:'tk-lulu-back',x:712,by:886,rx:60,bx:46},king:{n:'tk-king-back',x:838,by:890,rx:64}}},
+ /* 閉まっているバー(タスク117): nbo_bar_q(朝・昼)。背景は nbar と同じ(nairobi-balcony-bar-v1.png)。照明の明滅(夜の明かり)・カーテンの動き・バーテンダーは外す(「アレ、いない？」)。ルル・キングは nbar と同じ位置・大きさ。 */
+ nbarQ:{bg:'nairobi-balcony-bar-v1.png',mode:'wide',
+  hall:{lulu:{n:'tk-lulu-back',x:712,by:908,w:129,h:200},king:{n:'tk-king-back',x:838,by:912,w:148,h:248}}},
  /* バルコニーバル(タスク077・077b確定): 場面 nbo_bar1。背景 nairobi-balcony-bar-v1.png(1536×960・人なし・文字なし)。動くものは背景に描き込まず別ストリップ:
     lights=フェストゥーン・ペンダントの明かりの明滅+窓と星の瞬き(全画面 4コマ・fw1536 fh960・(0,0))／curtain=バーの右の赤いカーテンの揺れ(4コマ・96×490・(1120,88)。背景側には棒だけ)。
     ルル・キングは室内基準の大きさ指定の後ろ姿(ルル129×200・キング148×248。075 の nroom と同じ「素材を拡大して置く」見え方。影なし=同梱プレビューと同じ画素。足もと ルル y=908・キング y=912)。
@@ -236,6 +244,12 @@ ART.nsafari={bg:'nairobi-safari-v1.png',mode:'wide',dep:{shF:1,lulu:{n:'hall-lul
  fx:[FAUNA('giraffe',1090,660,178,.6,3,1060),FAUNA('ostrich',590,690,129,1.3,3),FAUNA('zebra',380,700,233,.9,3),FAUNA('gazelle',830,730,149,1.1,3),FAUNA('rhino',1250,730,237,.45,2),FAUNA('lion',250,760,237,.5,2)]}};
 ART.nmarket={bg:'nairobi-market-v1.png',mode:'wide',dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:716,by:884},king:{n:'hall-king-back',x:800,by:884},
  npcS:{market_vendor:{n:'t-maasai-front',x:900,by:596,sw:79}},
+ fx:[{k:'strip',img:'nairobi-market-cloths-strip.png',x:704,y:326,fw:112,fh:168,n:2,every:1.4}]}};
+/* 店番イベント1回目(タスク120): ナイロビの雑貨屋。背景はマサイマーケットと同じ(nairobi-market-v1)。店主は同梱の専用絵(中央の屋台の中・足もと y=560)、客はふたりの右の床に立つ。
+   ふたり(ルル左・キング右)の位置と布の揺れは nmarket と同じ。ルルは最後までいる。 */
+ART.nzakka={bg:'nairobi-market-v1.png',mode:'wide',dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:716,by:884},king:{n:'hall-king-back',x:800,by:884},
+ npcS:{nbo_keeper:{n:'nbo-zakka-keeper',x:770,by:560,sw:80},nbo_c1:{n:'t-man-dashiki-front',x:1010,by:850,sw:79},nbo_c2:{n:'t-woman-hijab-front',x:1010,by:850,sw:79},
+  nbo_c3:{n:'t-backpacker-front',x:1010,by:850,sw:79},nbo_c4:{n:'t-safari-front',x:1010,by:850,sw:79}},
  fx:[{k:'strip',img:'nairobi-market-cloths-strip.png',x:704,y:326,fw:112,fh:168,n:2,every:1.4}]}};
 /* アテネ(タスク090 到着 / タスク091 街・出発): 人なしの背景(1536×960)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。ロヴァニエミと同じ大きさ)。
    相手の人物は既存の素材の流用(アテネ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGA(コード描画)にもどる。
@@ -318,12 +332,18 @@ ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */
 ART.rvnlobby={bg:'rovaniemi-arrivals-v1.png',mode:'wide',strips:[{img:'rovaniemi-aurora-strip.png',x:80,y:128,n:4,fw:1376,fh:172,step:1.2}],
  dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},
-  npcS:{r_greeter:{n:'t-backpacker-front',x:1010,by:890,sw:79},r_local:{n:'w-front-man-suit-1',x:1010,by:890,sw:70}}}};
+  npcS:{r_greeter:{n:'t-backpacker-front',x:1010,by:890,sw:79},r_local:{n:'n131-rvn-staff',x:1010,by:890,sw:70}}}};
 /* ロヴァニエミの村の広場・郵便局の実画(タスク072): 人なしの背景(1536×960)。ふたりは後ろ姿で足もと y=884(配置の正本は同梱プレビュー rovaniemi-village-preview.png / rovaniemi-postoffice-preview.png)。
    広場: オーロラ(80,16)・煙(328,136)・雪のきらめき(168,660)。郵便局: 暖炉の炎(132,524)。strip は汎用の仕組み(065 の rvnlobby と同じ)。話し相手は、ふたりの右の床に立つ。画像が読めないときは build.py の BGS.rvil / rpost(コード描画)にもどる。 */
 ART.rvillage={bg:'rovaniemi-village-square-v1.png',mode:'wide',strips:[{img:'rovaniemi-aurora-strip.png',x:80,y:16,n:4,fw:1376,fh:172,step:1.2},{img:'rovaniemi-village-smoke-strip.png',x:328,y:136,n:4,fw:160,fh:120,step:.8},{img:'rovaniemi-village-sparkle-strip.png',x:168,y:660,n:4,fw:1200,fh:240,step:.6}],
  dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},
   npcS:{r_vguide:{n:'o-front-woman-blonde-suit',x:1010,by:890,sw:70},r_vwoman:{n:'t-backpacker-front',x:1010,by:890,sw:79}}}};
+/* 店番イベント2回目(タスク120): ロヴァニエミのお土産屋(村の広場の小さな丸太小屋の前)。背景・オーロラ・煙・きらめきは rvillage と同じ。
+   店主は同梱の専用絵(小屋の入口の前・足もと y=600)。客はふたりの右の床。ルルは途中でいなくなる(OUT.lvis=0)ので、キングだけが残る。 */
+ART.rsouv={bg:'rovaniemi-village-square-v1.png',mode:'wide',strips:ART.rvillage.strips,
+ dep:{shF:'rgba(3,10,21,.4)',lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},
+  npcS:{rvn_keeper:{n:'rvn-souvenir-keeper',x:725,by:604,sw:76},rvn_c1:{n:'t-woman-hijab-front',x:1010,by:890,sw:79},rvn_c2:{n:'t-backpacker-front',x:1010,by:890,sw:79},
+   rvn_c3:{n:'o-front-woman-blonde-suit',x:1010,by:890,sw:70},rvn_c4:{n:'rvn-family-x2',x:1010,by:890,sw:130}}}};
 ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rovaniemi-postoffice-flames-strip.png',x:132,y:524,n:4,fw:120,fh:148,step:.35}],
  dep:{shF:'rgba(20,8,2,.35)',lulu:{n:'hall-lulu-back',x:660,by:884},king:{n:'hall-king-back',x:800,by:884},
   npcS:{r_postclerk:{n:'o-front-woman-blonde-suit',x:980,by:890,sw:70},r_poststand:{n:'w-front-man-suit-1',x:980,by:890,sw:70}}}};
@@ -331,9 +351,9 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
    dsouq=スークの広場(昼): doh_city_s1/s2/s3 は店の会話だが「店先の広場」として広場の絵で統一(PM判断)。屋台の日よけ布(0.8秒・(0,452)・1536×176)と空の小鳥(0.4秒・(0,36)・1536×120。その場の羽ばたきだけ)。ルル x=660・キング x=770・足もと y=836 */
-ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:9},fx:'',
+ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:9},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth'},npcP:{c_man:{sit:1},c_cloth:{x:1010}},
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
-ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',
+ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:9},fx:'',npcS:{c_spice:'n131-doh-spice'},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
 /* フランクフルト(タスク097): 背景は PM 制作の v1(実写真を下絵に描き直した版。1536×960・人なし・2px粒)。ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836。アテネと同じ)。相手は、ふたりの近くの床に立つ。
    到着=frankfurt-arrival-v1(Hbf大ホール。大発車標 x96〜1442・y224〜410、案内板 y436〜480、ベーカリー x352〜714・y600〜720、KIOSK x840〜1042、床 y≥720)。
@@ -421,7 +441,13 @@ ART.nychotel={bg:'newyork-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 ART.nycboard={bg:'newyork-departure-v1.png',mode:'wide',strips:[{img:'newyork-board-hnl-strip.png',x:646,y:472,n:2,fw:246,fh:108,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_board:{n:'o2-front-officer-blue',x:1100,by:890,sw:70}}}};
 ART.nycticket={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_ticket:{n:'o-front-woman-blonde-suit',x:1300,by:800,sw:70}}}};
 ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_tsa:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+/* 商人(タスク124): 6都市の街の背景(各都市のカフェ・屋台と同じ背景と、ルル・キングの位置)に、商人(t-merchant-front)を足した場面。ルルが右寄り(x>900)なら商人は左、そうでなければ右 */
+var MRCH={nyc_ev_merchant:'nyccafe',bkk_ev_merchant:'bkkcafe',rom_ev_merchant:'romcafe',lon_ev_merchant:'loncafe',ath_ev_merchant:'athcafe',zur_ev_merchant:'zurcafe'};
+(function(){Object.keys(MRCH).forEach(function(v){var bn=MRCH[v],b=ART[bn];if(!b||!b.dep)return;var d=b.dep,o={},od={};for(var k in b)o[k]=b[k];for(var k2 in d)od[k2]=d[k2];
+ delete od.people;delete od.clerk;delete od.bubble;var lx=od.lulu?od.lulu.x:700,by=od.lulu?od.lulu.by:884;
+ od.npcS={merchant:{n:'t-merchant-front',x:lx>900?420:1120,by:by,sw:90}};o.dep=od;ART['mr_'+v]=o;MRCH[v]='mr_'+v})})();
 /*ARTSEL*/
+if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
 function artShow(on){if(ARTSHOW===on)return;ARTSHOW=on;cv.hidden=!!on;cvA.hidden=!on}
 function artR(col,x,y,w,h){ca.fillStyle=col;ca.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
@@ -497,8 +523,9 @@ function ARTframe(S,A0,dt){
  if(spr&&cf.npc.clip){   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=cf.npc.top+(spSay&&Math.floor(t*6)%2?-3:0),cx3=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
   ca.drawImage(spr,0,0,cw,cf.npc.clip-cy,Math.round(cx3-cw/2),cy,cw,cf.npc.clip-cy);if(spSay)artBubble(cx3+Math.round(cw*.3),cf.npc.top-18)}
- else if(spr){var spw=spr.naturalWidth,spy=B+(Math.floor(t*1.6+.25)%2?-BOB/2:0)+(spSay&&Math.floor(t*6)%2?-3:0),spx=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
-  artShadow(spx,B,spw*.6);artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*.3),spy-spr.naturalHeight-18)}
+ else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(spSay&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
+  /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
+  if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6);artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*.3),spy-spr.naturalHeight-18)}
  else if(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]&&cf.npc){var nm=speaker.m[0][0],np=speaker.m[0][1],px=cf.npc.px,nw=nm[0].length*px,nh=nm.length*px;
   var sway=Math.round(Math.sin(t*1.3)*2),nx=cf.npc.x-nw/2+sway+(cf.npc.slide?spX*2:0);
   if(cf.npc.clip){var cyc=t%7.5,wr=cyc>4&&cyc<6,ny=cf.npc.top,hb=wr?10:0,bob=spSay&&Math.floor(t*6)%2?-3:0;
