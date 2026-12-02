@@ -544,3 +544,8 @@
 - 絵: `ART.nzakka` / `ART.rsouv`、店主は `tour/assets/art/npc/`（原本は `docs/materials/120/`）。客は既存NPCの流用。
 - テスト: `test_shop120.py`（43項目）。詳細は `docs/pm/deliverables/120-shop-event-report-v1.md`。
 - 未確認: 実機のマイク・声・見え方。PMへ: 店名を出すか／客の専用絵／置き場。
+
+## 今回（12/02）タスク116でやったこと（賢者が声を預かる）
+- 宣言の声を端末内にだけ録音（`tour-src/dvoice.js`・IndexedDB `kanpe-decl-rec-v1`）。賢者 `sage_1` の水晶が残響で返し、`dream_1` の夢で「預かる」、エンディングで初日と今を聞きくらべ。
+- **未決**：同意カード（036）の「声は保存されません」との食い違い（案は `docs/pm/deliverables/116-sage-keeps-voice-report-v1.md`）。決まるまで main へ出さない（ブランチ `task116-sage-keeps-voice`）。
+- 未確認：実機のマイク同時使用・Azure経路・9文の自動分割・水晶の絵（仮）。
