@@ -7,7 +7,7 @@
 (5)曲が最後まで鳴ると歌手・ルル・キングの短いやりとり→マップへ。音オフのときは曲なしで先へ進める
 (6)テーマ曲はこの場面でしか鳴らない(オープニング・ほかの場面で song-theme.mp3 は一度も鳴らない)/画面に「勉強・テスト・測定・練習」の言葉がない/保存データに曲の状態を書かない
 マイク・実機の音・実機の見え方は確認できない。"""
-import os, sys, json, threading, http.server, socketserver
+import datetime, os, sys, json, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
@@ -29,6 +29,7 @@ INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__e
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
 bad = []
+EVE = datetime.datetime(2026, 12, 2, 15, 0, 0, tzinfo=datetime.timezone.utc)   # タスク117: ナイロビ18時=夕に固定(ロビーのプールは夕・夜にショーへ行く)
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
@@ -38,7 +39,7 @@ def pauses(p, f): return [a for a in p.evaluate("window.__au") if a[0] == 'pause
 def paused(p): return p.evaluate("(function(){var e=__T.SONG.el;return e?e.paused:null})()")
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 def newpage(br, init=INIT):
-    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1)
+    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); ctx.clock.set_fixed_time(EVE)
     pg = ctx.new_page(); pg.add_init_script(init); pg.route('**/tour/index.html', hooked); return pg
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
