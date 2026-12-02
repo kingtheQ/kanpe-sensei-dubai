@@ -3,12 +3,13 @@
 ショータイムの歌詞をカラオケ式に: (1)歌詞表(21行・文言と順序は076のまま・終わりの秒 lyricEnd=74.6) (2)歌っている間だけ横長バンド(#msg.kara)・文字は会話文の約1.5倍・前後の行を薄く添える
 (3)行の中は単語の長さに比例配分し、時刻を過ぎた単語から色が変わる(行の開始前は0語・行の終わりで全語) (4)曲が止まる/場面を出るとバンドが消え、通常の会話枠に戻る (5)マイク・採点は付かない
 実曲と歌詞の同期の聞こえ方・実機での見え方は確認できない(未確認)。"""
-import os, sys, re, threading, http.server, socketserver
+import datetime, os, sys, re, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import song_data
 bad = []
+EVE = datetime.datetime(2026, 12, 2, 15, 0, 0, tzinfo=datetime.timezone.utc)   # タスク117: ナイロビ18時=夕に固定(ロビーのプールは夕・夜にショーへ行く)
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
@@ -49,7 +50,7 @@ def state(p):
       fsPrev:pv?parseFloat(getComputedStyle(pv).fontSize):0,colDone:ws.length?getComputedStyle(ws[ws.length-1]).color:'',who:document.getElementById('who').innerText.trim()}})()""")
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
-    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route('**/tour/index.html', hooked)
+    ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); ctx.clock.set_fixed_time(EVE); pg = ctx.new_page(); pg.add_init_script(INIT); pg.route('**/tour/index.html', hooked)
     pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500); pg.click('button.dq:nth-child(1)'); pg.wait_for_timeout(1500); pg.click('#songNotice'); pg.wait_for_timeout(500)
