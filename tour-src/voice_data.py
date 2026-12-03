@@ -1,14 +1,23 @@
 # -*- coding: utf-8 -*-
-# タスク127 音声のAzure化: 声の割り当て(話者→Azureの声)を作る。
+# 声の割り当て(話者→Azureの声)。タスク127で作り、タスク135で「割り当てルールv2」にした。
 #
-# 正本は docs/voice-assignment.md（PM作成の割り当て表）。このファイルは、その表を「そのまま」読み込んで、
-# 場面データの話者（場面の国・話者の役柄・性別）から声を引く。場面ごとに声名を直書きしない（声名はこのコードのどこにも書かない。表とルルの2つだけ例外）。
+# 正本は docs/voice-assignment.md（PM作成の割り当て表＝国ごとの声のプール）。このファイルは、その表を「そのまま」読み込んで、
+# 場面データの話者（国・役柄・絵の性別・登場順）から声を引く。場面ごとに声名を直書きしない（声名はこのコードのどこにも書かない。表とルルの2つだけ例外）。
 #
-# 決まりごと（TASK.md・キング決定 2026-11-27）:
-#   - ルル ＝ en-US-AnaNeural・ピッチ −6%。英会話カフェの先生 ＝ en-GB-ThomasNeural。この2つは本人にしか使わない。
+# 決まりごと（キング決定 2026-11-27 / 2026-12-03）:
+#   - ルル ＝ en-US-AnaNeural・ピッチ −6%。英会話カフェの先生 ＝ en-GB-ThomasNeural。この2つは本人にしか使わない。賢者 ＝ en-GB-AlfieNeural。
 #   - en-GB-MaisieNeural と en-US-AvaNeural は全場面で禁止。
 #   - キング(プレイヤー)の台詞は自動で音声化しない（タスク114）。ここには「キング」の声は無い。
-#   - 表に行が無い話者（達人賢者・機内/空港の放送など）は声を決めない＝従来の読み上げのまま。勝手に声を足さない。
+#   - 表に行が無い話者（商人など）は声を決めない＝従来の読み上げのまま。勝手に声を足さない。
+# 割り当てルールv2（タスク135）:
+#   原則1 性別は絵が正本: 話者の性別は speaker_gender.py の登録(絵ごとの性別)。声の性別を必ず合わせる。役の行が1つしか無くても、表の行の性別は優先しない
+#         (同じ国の同じ性別の声のプールから選ぶ)。髪型・pitch からの推測はしない(絵に手がかりが無い話者だけ登録表に「推測」と明記して残る)。
+#   原則2 プロ役は標準の声・通常の速さ: CA・放送・入国審査・検疫・保安検査・空港係員・ホテル・案内・駅員は、標準ロケール(STD_LOCALES)の明瞭な声＋rate 1.0。
+#         「現地風・ゆっくり」(その国のロケール・NPC標準の rate .95)は、地元の人の役(旅行者・地元の人・店主・店員・運転手・ガイド)だけ。CREW の寄せ先でも同じ。
+#   原則3 声の重なり禁止: 同じ場面の中と、前後の場面(play_order.py の登場順)で、異なる話者に同じ声を続けて割り当てない。重なるときは、同じ国・同じ性別の別の声へずらす
+#         (プロ役は標準の声の中でずらす。国のプールに空きが無いときだけ、ほかの国の同じ性別の声へ)。
+#   原則4 友達は1人1声で固定: fr_<国コード>(友達13人)は、出身国のロケール(表の代替ロケールを含む)と絵の性別に合う声を1つ固定し、全場面・チャットで同じ声。
+#         困りごとの相手 fr_n_<国コード> も同じ原則(性別一致・プロ役は原則2)。
 import os, re, json, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,7 +62,7 @@ def parse_table(path=DOC):
             role, voice, meta = cells[0], cells[1], cells[2]
             if not VOICE_RE.match(voice): continue
             g = 'f' if meta.startswith('女') else 'm' if meta.startswith('男') else '?'
-            out[cur].append({'role': role, 'voice': voice, 'gender': g, 'meta': meta, 'roles': row_roles(role)})
+            out[cur].append({'role': role, 'voice': voice, 'gender': g, 'meta': meta, 'roles': row_roles(role), 'locale': voice[:5]})
     return out
 
 
@@ -84,14 +93,14 @@ ROLE_RULES = [
     ('QUAR', r'検疫'),
     ('SECURITY', r'保安検査|TSA'),
     ('IMMIG', r'入国|出国|審査|税関|Customs|SmartGate|CBP'),
-    ('PAX', r'旅行者|乗客|お客さん|Traveler|Customer|家族|散歩|地元|学生|ベンチ|乗りあわせ|手紙を書|親子|持ち主|写真をたのむ|カウンターの列のとなりの人'),
+    ('PAX', r'旅行者|乗客|お客さん|Traveler|Customer|家族|散歩|地元|学生|ベンチ|乗りあわせ|手紙を書|親子|持ち主|写真をたのむ|カウンターの列のとなりの人|通りすがり|Local|Commuter|Friendly|crowd'),
     ('HOTEL', r'ホテル|フロント|Loungeの受付|ラウンジの受付'),
-    ('STATION', r'駅|地下鉄|Metro|改札|トラム|車掌|鉄道|切符'),
-    ('TAXI', r'タクシー|運転手|ライドシェア|バス|トロリー|客引き|Karwa|舟の人|乗り場の係'),
+    ('STATION', r'駅|地下鉄|Metro|改札|トラム|車掌|鉄道|切符|Station staff|Ticket checker'),
+    ('TAXI', r'タクシー|運転手|ライドシェア|バス|トロリー|客引き|Karwa|舟の人|乗り場の係|Tuk-tuk|Man with a car'),
     ('INFO', r'案内|インフォメーション'),
     ('GUIDE', r'ガイド|サンタ|トナカイ|村の|村で働く|郵便'),
-    ('CAFE', r'カフェ|Java House|Artcaffe|バリスタ|デリ|ジェラテリア|タベルナ|レストラン|パン屋|シェイブアイス|お茶|屋台|Ahkio'),
-    ('SHOP', r'みやげ|店の人|店員|ギフトショップ|免税|レイスタンド|Safaricom|Ooredoo|香辛料|布の店|マーケット|店主|Shopkeeper'),
+    ('CAFE', r'カフェ|Java House|Artcaffe|バリスタ|デリ|ジェラテリア|タベルナ|レストラン|パン屋|シェイブアイス|お茶|屋台|Ahkio|Baker'),
+    ('SHOP', r'みやげ|店の人|店員|ギフトショップ|免税|レイスタンド|Safaricom|Ooredoo|香辛料|布の店|マーケット|店主|Shopkeeper|^受付の係'),
     ('AIRPORT', r'空港|チェックイン|搭乗|ゲート|手荷物|荷物|窓口|係員|係官|スタッフ|Qatar Airways|Turkish|農業|検査|職員'),
 ]
 # 表に無い役のときの寄せ先（先に当たったものを使う）
@@ -108,28 +117,24 @@ CHAIN = {
     'GUIDE': ['GUIDE', 'TAXI', 'AIRPORT'],
     'CREW': ['CREW', 'AIRPORT', 'INFO'],
     'AIRPORT': ['AIRPORT', 'INFO', 'STATION', 'IMMIG'],
-    'PAX': [],   # お客さん・旅行者は表に行が無い。その国の声の全体から、性別に合うものを順にあてる
+    'PAX': [],   # お客さん・旅行者は表に行が無い。その国の声の全体から、絵の性別に合うものをあてる
 }
-# 性別の決め方(絵と声の食い違いを減らすため、場面データの話者属性から): 髪が long → 女 / cap → 男 / それ以外は声の高さ(pitch)が1.05以上なら女
-# 表の行が1つしか無い役では、表の性別が優先される（表が正本）。複数の行から選ぶときと、その国の声の全体から選ぶときだけ、この性別を使う。
-
-
-def load_sp_info():
-    """build.py の SP 定義から hair / pitch を拾う（話者の絵の属性）"""
-    src = open(os.path.join(HERE, 'build.py'), encoding='utf-8').read()
-    sp = {}
-    for m in re.finditer(r"SP\.([A-Za-z0-9_]+)=\{([^\n]*?)pitch:([0-9.]+)", src):
-        sp.setdefault(m.group(1), {})['pitch'] = float(m.group(3))
-    for m in re.finditer(r"SP\.([A-Za-z0-9_]+)=\{[^\n]*?hair:'(\w+)'", src):
-        sp.setdefault(m.group(1), {})['hair'] = m.group(2)
-    return sp
-
-
-def guess_gender(spid, info):
-    i = info.get(spid, {})
-    if i.get('hair') == 'long': return 'f'
-    if i.get('hair') == 'cap': return 'm'
-    return 'f' if (i.get('pitch') or 1.0) >= 1.05 else 'm'
+# 原則2: プロ役(標準の声・通常の速さ)。これ以外(旅行者・地元の人・店主・店員・運転手・ガイド)は「地元の人の役」＝その国のロケール・ゆっくり(.95)
+PRO = ('CREW', 'IMMIG', 'QUAR', 'SECURITY', 'AIRPORT', 'HOTEL', 'INFO', 'STATION')
+STD_LOCALES = ('en-US', 'en-GB', 'en-AU', 'en-CA')   # 標準寄りで明瞭なロケール。en-IN/KE/TZ/SG/PH/HK/ZA(地域色が強い)と en-IE/NZ は地元の人の役だけ
+PRO_RATE = 1.0     # プロ役の速さ(通常)。地元の人の役は say() の NPC 標準(.95)のまま
+NPC_RATE = .95
+# プロ役の声が、その国の表の標準ロケールだけでは足りないとき(または国の表に標準ロケールが無いとき)に探す順(標準ロケールの中で)
+STD_PREF = {'nbo': ('en-GB', 'en-AU', 'en-US', 'en-CA'), 'doh': ('en-GB', 'en-US', 'en-AU', 'en-CA'), 'rvn': ('en-GB', 'en-US', 'en-AU', 'en-CA'),
+            'ath': ('en-GB', 'en-US', 'en-AU', 'en-CA'), 'rom': ('en-GB', 'en-US', 'en-AU', 'en-CA'), 'zur': ('en-GB', 'en-US', 'en-AU', 'en-CA'),
+            'fra': ('en-GB', 'en-US', 'en-AU', 'en-CA'), 'lon': ('en-GB', 'en-US', 'en-AU', 'en-CA'), 'lis': ('en-GB', 'en-US', 'en-AU', 'en-CA'),
+            'nyc': ('en-US', 'en-CA', 'en-GB', 'en-AU'), 'hnl': ('en-US', 'en-CA', 'en-GB', 'en-AU'), 'syd': ('en-AU', 'en-GB', 'en-US', 'en-CA'),
+            'sin': ('en-GB', 'en-AU', 'en-US', 'en-CA'), 'bkk': ('en-US', 'en-GB', 'en-AU', 'en-CA'), 'hnd': ('en-US', 'en-CA', 'en-GB', 'en-AU')}
+LOCAL_FAMILY = {'nbo': ('en-KE', 'en-TZ', 'en-GB', 'en-ZA'), 'doh': ('en-IN', 'en-GB', 'en-ZA'), 'rvn': ('en-IE', 'en-GB', 'en-NZ'), 'ath': ('en-GB', 'en-IE', 'en-NZ'),
+                'rom': ('en-GB', 'en-IE', 'en-NZ'), 'zur': ('en-GB', 'en-IE', 'en-NZ'), 'fra': ('en-ZA', 'en-IE', 'en-GB'), 'lon': ('en-GB', 'en-IE', 'en-NZ'),
+                'lis': ('en-GB', 'en-NZ', 'en-IE'), 'nyc': ('en-US', 'en-CA'), 'hnl': ('en-US', 'en-CA'), 'syd': ('en-AU', 'en-NZ', 'en-GB'),
+                'sin': ('en-SG', 'en-PH', 'en-HK', 'en-IN'), 'bkk': ('en-SG', 'en-PH', 'en-HK', 'en-IN'), 'hnd': ('en-US', 'en-CA')}
+EXTRA_VOICE_GENDER = {LULU['voice']: 'f', TEACHER['voice']: 'm'}   # 表に行が無い専用の声(Ana=女 / Thomas=男)。Alfie は表(男)にある
 
 
 def scene_country(vid):
@@ -137,6 +142,14 @@ def scene_country(vid):
     if m: return m.group(1)
     if re.match(r'^(ticket|win)_', vid): return 'hnd'
     return None
+
+
+FIXED_SP = ('lulu', 'eikai_teacher', 'sage')   # 声が固定の話者。どの国の場面に出ても話者IDだけがキー
+
+
+def spkey(country, sp):
+    """話者キー: 国のある場面の話者は '国:話者ID'、国の無い話者(賢者・友達 fr_ ・困りごとの相手 fr_n_ )と、声が固定の話者(ルル・先生・賢者)は話者IDだけ"""
+    return sp if sp in FIXED_SP else (('%s:%s' % (country, sp)) if country else sp)
 
 
 def classify(who, spid):
@@ -168,79 +181,212 @@ def speakers_of(D):
     return rows
 
 
+def scene_speakers(D):
+    """場面ID → [話者キー ...](その場面で声を出す話者。場面の sp と番ごとの cx.sp)"""
+    out = {}
+    for d in D:
+        c = scene_country(d['id']); ks = []
+        for s_ in [d.get('sp')] + [p['cx']['sp'] for p in d.get('pairs', []) if isinstance(p, dict) and isinstance(p.get('cx'), dict) and p['cx'].get('sp')]:
+            if s_ and spkey(c, s_) not in ks: ks.append(spkey(c, s_))
+        out[d['id']] = ks
+    return out
+
+
 NO_AZURE = ('merchant',)   # 商人(タスク124): 声はPM未決定
 SPECIAL_NBO = (('singer', 'nbo_song'), ('bartender', 'nbo_bar1'))   # 場面の話者としては出ないが、声を出す人（ナイロビのホテル）
 
 
-def build_map(D, table=None, sp_info=None):
-    """話者 → 声 の対応表を作る。返す: (map, report)
-       map:    {'国:話者ID': 声名, 'lulu': 声名, 'eikai_teacher': 声名}（声が決まった話者だけ）
-       report: [ {key, sp, country, who, role, gender, voice, how, vids} ... ] 全話者（声なしも含む）"""
+def _std(rows):
+    return [x for x in rows if x['locale'] in STD_LOCALES]
+
+
+def _dedupe(seq):
+    seen, out = set(), []
+    for v in seq:
+        if v not in seen: seen.add(v); out.append(v)
+    return out
+
+
+def pools(table):
+    """全国の表から、性別ごと・標準かどうかの声の一覧(表の順)。専用(Ana/Thomas)と禁止の声は入れない"""
+    allv = collections.OrderedDict()
+    for rows in table.values():
+        for x in rows:
+            if x['voice'] in FORBIDDEN or x['voice'] in RESERVED: continue
+            allv.setdefault(x['voice'], x)
+    return allv
+
+
+FR_TABLE = {'hon': 'hnl'}   # 友達・困りごとの国コード(fr_data) → 表の国コード(ホノルルだけ違う)
+
+
+def friend_voices(table, taken=()):
+    """原則4: 友達13人の声を固定する。出身国(表の国)の同じ性別の声から、友達どうしで重ならないように1人1声。返す: {'fr_<code>': 声}"""
+    import fr_data
+    out, used = {}, set(taken)
+    allv = pools(table)
+    for f in fr_data.FRIENDS:
+        key = 'fr_' + f['code']
+        g = _gender(key)
+        if g is None: continue
+        trows_ = table.get(FR_TABLE.get(f['code'], f['code']), [])
+        cands = [x['voice'] for x in trows_ if x['gender'] == g and x['voice'] in allv]
+        loc = [x['locale'] for x in trows_]
+        cands += [v for v, x in allv.items() if x['gender'] == g and x['locale'] in loc]   # 同じロケールの声(ほかの国の行にあるもの)
+        cands = _dedupe(cands)
+        free = [v for v in cands if v not in used]
+        pick = (free or sorted(cands, key=lambda v: sum(1 for u in out.values() if u == v)))[0]
+        out[key] = pick; used.add(pick)
+    return out
+
+
+_GEN_CACHE = {}
+def _gender(key):
+    import speaker_gender as SG
+    r = SG.gender_of(key)
+    return r[0] if r else None
+
+
+def build_map(D, table=None, sp_info=None, order=None):
+    """話者 → 声 の対応表を作る(v2)。返す: (map, report)
+       map:    {'国:話者ID': 声名, 'lulu': 声名, 'eikai_teacher': 声名, 'sage': 声名, 'fr_<国>': 声名 ...}（声が決まった話者だけ）
+       report: [ {key, sp, country, who, role, gender, basis, voice, rate, pro, how, vids} ... ] 全話者（声なしも含む）
+       order:  (chain, isolated)＝play_order.build の結果。None なら tour-src/play_order.json(build.py が書く)を読む"""
+    import speaker_gender as SG
     table = table or parse_table()
-    sp_info = sp_info or load_sp_info()
+    chain, isolated = order if order else load_order()
     spk = speakers_of(D)
+    sp_info = sp_info or load_sp_info()
     for extra, vid in SPECIAL_NBO:
         if extra in sp_info and ('nbo', extra) not in spk:
             spk[('nbo', extra)] = {'who': collections.Counter({extra: 1}), 'vids': [vid]}
-    out, rep = {}, []
-    rr_n, pax_n = collections.Counter(), collections.Counter()
+    scn = scene_speakers(D)
+    # ---- 話者の一覧(行)を、登場順に並べる ----
+    rows = collections.OrderedDict()
     for (country, sp), r in spk.items():
-        who = ' / '.join(k for k in r['who'] if k)
-        row = {'key': ('%s:%s' % (country, sp)) if country else sp, 'sp': sp, 'country': country, 'who': who, 'vids': r['vids'],
-               'voice': None, 'how': '', 'role': '', 'gender': '', 'sprite': ''}
-        if sp == 'lulu':
-            row.update(key='lulu', voice=LULU['voice'], how='ルル専用（キング決定。ピッチ%s）' % LULU['pitch']); out['lulu'] = LULU['voice']; rep.append(row); continue
-        if sp == 'eikai_teacher':
-            row.update(key='eikai_teacher', voice=TEACHER['voice'], how='英会話カフェの先生専用（キング決定。加工なし）'); out['eikai_teacher'] = TEACHER['voice']; rep.append(row); continue
-        if sp == 'sage':
-            row.update(key='sage', voice=SAGE['voice'], how='達人賢者（タスク134・PM指定の第一候補。加工なし）'); out['sage'] = SAGE['voice']; rep.append(row); continue
-        if sp in NO_AZURE:   # 商人(タスク124)は全世界共通の固定キャラ。国ごとに声が変わらないよう、PMが1つの声を決めるまでは従来の読み上げ(ピッチ固定)のまま
-            row['how'] = '全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124）'; rep.append(row); continue
-        if not country or not table.get(country):
-            row['how'] = '割り当て表に行が無い（従来の読み上げのまま）'; rep.append(row); continue
-        rows = table[country]
-        role = classify(r['who'].most_common(1)[0][0] if r['who'] else '', sp)
-        g = guess_gender(sp, sp_info)
-        row['role'], row['gender'], row['sprite'] = role, g, g
-        pick = None
+        key = spkey(country, sp)
+        if key in rows:   # ルル・先生は国ごとに行が分かれているので、1つにまとめる
+            rows[key]['vids'] += [v for v in r['vids'] if v not in rows[key]['vids']]; continue
+        rows[key] = {'key': key, 'sp': sp, 'country': None if sp in FIXED_SP else country, 'who': ' / '.join(k for k in r['who'] if k), 'vids': list(r['vids']), 'voice': None, 'rate': None, 'pro': False,
+                     'how': '', 'role': '', 'gender': '', 'basis': '', 'memo': '', 'sprite': ''}
+    first = {}
+    for i, (vid, _g) in enumerate(chain):
+        for k in scn.get(vid, []): first.setdefault(k, i)
+    for vid in isolated:
+        for k in scn.get(vid, []): first.setdefault(k, 10 ** 6)
+    order_keys = sorted(rows, key=lambda k: (first.get(k, 10 ** 7), list(rows).index(k)))
+    out = {}
+    # ---- 固定の話者(ルル・先生・賢者) ----
+    fixed = {'lulu': (LULU['voice'], 'ルル専用（キング決定。ピッチ%s）' % LULU['pitch']),
+             'eikai_teacher': (TEACHER['voice'], '英会話カフェの先生専用（キング決定。加工なし）'),
+             'sage': (SAGE['voice'], '達人賢者（タスク134・PM指定の第一候補。加工なし）')}
+    for k, (v, how) in fixed.items():
+        if k in rows:
+            g = SG.gender_of(k)
+            rows[k].update(voice=v, how=how, gender=g[0], basis=g[1], memo=g[2], sprite=g[0]); out[k] = v
+    # ---- 友達(原則4): 1人1声で固定 ----
+    fv = friend_voices(table)
+    for k, v in fv.items():
+        if k in rows:
+            g = SG.gender_of(k)
+            rows[k].update(voice=v, gender=g[0], basis=g[1], memo=g[2], sprite=g[0], role='FRIEND', rate=NPC_RATE,
+                           how='友達は1人1声で固定（出身国=%s・絵の性別に合う声。全場面・チャットで同じ声）' % k[3:]); out[k] = v
+    # ---- ほかの話者: 隣り合う話者の声は避ける(原則3) ----
+    nb, grp = collections.defaultdict(set), collections.defaultdict(set)
+    for vid, ks in scn.items():
+        for a in ks:
+            for b in ks:
+                if a != b: nb[a].add(b)
+    seq = [v for v, _ in chain]
+    for i in range(len(seq) - 1):
+        for a in scn.get(seq[i], []):
+            for b in scn.get(seq[i + 1], []):
+                if a != b: nb[a].add(b); nb[b].add(a)
+    gl = collections.defaultdict(set)
+    for vid, g in chain:
+        for k in scn.get(vid, []): gl[g].add(k)
+    for g, ks in gl.items():
+        for a in ks:
+            for b in ks:
+                if a != b: grp[a].add(b)
+    allv = pools(table)
+    used_n, used_g = collections.Counter(), collections.Counter()
+    for key in order_keys:
+        r = rows[key]; sp, country = r['sp'], r['country']
+        if r['voice'] or sp in NO_AZURE:
+            if sp in NO_AZURE: r['how'] = '全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124）'
+            continue
+        # 絵の性別(登録表)
+        host = country
+        if sp.startswith('fr_n_'): host = FR_TABLE.get(sp[5:], sp[5:])   # 困りごとの相手: その国(host)の表の声
+        if not host or not table.get(host):
+            r['how'] = '割り当て表に行が無い（従来の読み上げのまま）'; continue
+        g = SG.gender_of(key)
+        if g is None:
+            r['how'] = '性別の登録が無い（従来の読み上げのまま。speaker_gender.py に登録する）'; continue
+        r.update(gender=g[0], basis=g[1], memo=g[2], sprite=g[0])
+        role = classify(r['who'].split(' / ')[0] if r['who'] else '', sp)
+        r['role'] = role; pro = role in PRO; r['pro'] = pro
+        trows = table[host]
+        # 候補: 表の役に合う行 → その国のほかの行 → (プロ役) 標準ロケールの声 / (地元の役) 同じ性別の全国の声
+        by_role, seen_r = [], set()
         for rr in CHAIN.get(role, []):
-            cand = [x for x in rows if rr in x['roles']]
-            if not cand: continue
-            use = [x for x in cand if x['gender'] == g] or cand
-            k = rr_n[(country, rr, g)]; rr_n[(country, rr, g)] += 1
-            pick = use[k % len(use)]
-            row['how'] = '表の役「%s」%s' % (pick['role'], '' if rr == role else '（%s→%sに寄せた）' % (role, rr))
-            break
-        if pick is None:   # お客さん・旅行者など: その国の声の全体から、性別に合うものを順にあてる
-            pool = [x for x in rows if x['gender'] == g] or rows
-            k = pax_n[(country, g)]; pax_n[(country, g)] += 1
-            pick = pool[k % len(pool)]
-            row['how'] = 'その国の声から（%s）' % ('お客さん・旅行者など表に行が無い役' if role == 'PAX' else '表に近い役が無い')
-        row['voice'] = pick['voice']
-        out[row['key']] = pick['voice']
-        rep.append(row)
-    # 同じ場面で2人が同じ声にならないように、あとから出る人を同じ国の別の声へ（できる範囲で）
-    rowby = dict((r['key'], r) for r in rep)
-    for d in D:
-        c = scene_country(d['id'])
-        sps = []
-        for s_ in [d.get('sp')] + [p['cx']['sp'] for p in d.get('pairs', []) if isinstance(p, dict) and isinstance(p.get('cx'), dict) and p['cx'].get('sp')]:
-            k = ('%s:%s' % (c, s_)) if c else s_
-            if s_ and k in out and k not in sps: sps.append(k)
-        used = []
-        for k in sps:
-            v = out[k]
-            if v in used and not rowby[k].get('moved'):
-                g = rowby[k]['gender']
-                alts = [x['voice'] for x in table[c] if x['voice'] not in used and x['gender'] == g] or [x['voice'] for x in table[c] if x['voice'] not in used]
-                if alts:
-                    out[k] = alts[0]; rowby[k]['voice'] = alts[0]; rowby[k]['how'] += '／同じ場面で声がかぶるので別の声へ'; rowby[k]['moved'] = True
-                    v = out[k]
-            used.append(v)
-    return out, rep
+            c_ = [x for x in trows if rr in x['roles'] and x['gender'] == g[0] and (not pro or x['locale'] in STD_LOCALES)]
+            if c_: by_role.append((rr, c_)); 
+        rest = [x for x in trows if x['gender'] == g[0] and (not pro or x['locale'] in STD_LOCALES)]
+        pref = STD_PREF.get(host, STD_LOCALES)
+        ext = [x for x in allv.values() if x['gender'] == g[0] and (not pro or x['locale'] in STD_LOCALES) and x['voice'] != SAGE['voice']]   # 賢者の声(Alfie)は、表の行にある場合のほかは使わない
+        fam = pref if pro else LOCAL_FAMILY.get(host, ())
+        ext.sort(key=lambda x: fam.index(x['locale']) if x['locale'] in fam else 99)
+        fam_rank = lambda v, fam=fam: fam.index(allv[v]['locale']) if allv[v]['locale'] in fam else 99
+        tiers = [(('表の役「%s」' % c_[0]['role']) if i == 0 else '表の役「%s」(%s→%sに寄せた)' % (c_[0]['role'], role, rr), [x['voice'] for x in c_]) for i, (rr, c_) in enumerate(by_role)]
+        tiers.append(('その国の声から' + ('(標準ロケール)' if pro else ''), [x['voice'] for x in rest]))
+        tiers.append(('標準ロケールの声から(その国の表の標準の声では足りない・無い)' if pro else '近いロケールの声から(その国の表の声では足りない)', [x['voice'] for x in ext]))
+        hard = set(out[k] for k in nb[key] if k in out)
+        soft = set(out[k] for k in grp[key] if k in out) | set(fv.values())   # 同じ区画の話者と、友達の声(友達だけの声にしておく)
+        pick = None; how = ''
+        for soft_on in (True, False):
+            for lab, vs in tiers:
+                free = [v for v in _dedupe(vs) if v not in hard and (not soft_on or v not in soft)]
+                if free:
+                    if lab.startswith(('その国', '表の役')): pick = min(free, key=lambda v: used_n[(host, v)])
+                    else: pick = min(free, key=lambda v: (fam_rank(v), used_g[v]))   # 近いロケール優先・同じ声が集中しないように、使われた回数の少ない順
+                    how = lab; break
+            if pick: break
+        if pick is None:   # 最後の砦: 隣と重なっても声は付ける(check が報告する)
+            pick = (tiers[-1][1] or tiers[0][1])[0]; how = '空きなし（重なり）'
+        tier_vs = _dedupe([v for lab, vs in tiers if lab == how for v in vs])
+        ideal = min(tier_vs, key=lambda v: used_n[(host, v)]) if tier_vs else pick
+        if ideal != pick and how != '空きなし（重なり）': how += '／隣の話者と声が重ならないよう別の声へ'
+        r['voice'] = pick; r['how'] = how
+        r['rate'] = PRO_RATE if pro else NPC_RATE
+        out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
+    return out, list(rows.values())
 
 
-def check(table, out):
+def adjacency_conflicts(out, D, order):
+    """原則3の検査: 同じ場面と前後の場面で、異なる話者が同じ声になっている箇所。返す: [(場面A, 話者A, 場面B, 話者B, 声)]"""
+    chain, isolated = order
+    scn = scene_speakers(D)
+    bad = []
+    def cmp(va, vb):
+        for a in scn.get(va, []):
+            for b in scn.get(vb, []):
+                if a != b and a in out and b in out and out[a] == out[b] and out[a] not in RESERVED:
+                    bad.append((va, a, vb, b, out[a]))
+    for v in scn: cmp(v, v)
+    seq = [v for v, _ in chain]
+    for i in range(len(seq) - 1): cmp(seq[i], seq[i + 1])
+    return sorted(set(bad))
+
+
+def voice_gender_map(table):
+    g = dict((x['voice'], x['gender']) for rows in table.values() for x in rows)
+    g.update(EXTRA_VOICE_GENDER)
+    return g
+
+
+def check(table, out, D=None, order=None):
     """決まりごとの検査。問題があれば文字列のリストで返す（空なら全部OK）"""
     bad = []
     for c, rows in table.items():
@@ -252,50 +398,75 @@ def check(table, out):
         if v in FORBIDDEN: bad.append('禁止の声が使われた: %s=%s' % (k, v))
         if v in RESERVED and k not in ('lulu', 'eikai_teacher'): bad.append('専用の声が他人に使われた: %s=%s' % (k, v))
         if not VOICE_RE.match(v): bad.append('声名の形が違う: %s=%s' % (k, v))
+    import speaker_gender as SG
+    vg = voice_gender_map(table)
+    for k, v in out.items():
+        g = SG.gender_of(k)
+        if g is None: bad.append('性別の登録が無い話者に声が付いた: %s' % k)
+        elif vg.get(v) != g[0]: bad.append('声の性別が絵の性別と違う: %s 絵=%s 声=%s(%s)' % (k, g[0], v, vg.get(v)))
+    if D is not None and order is not None:
+        for va, a, vb, b, v in adjacency_conflicts(out, D, order):
+            bad.append('隣の場面で声が重なる: %s(%s) と %s(%s) が %s' % (va, a, vb, b, v))
     return bad
 
 
-def azv_payload(D):
-    """ページに差しこむ JSON（声名の対応表）。声名はここだけ。"""
-    out, rep = build_map(D)
-    bad = check(parse_table(), out)
+# ---- 場面の登場順(build.py が play_order.json に書く) ----
+ORDER_JSON = os.path.join(HERE, 'play_order.json')
+def save_order(order):
+    chain, isolated = order
+    json.dump({'chain': [list(x) for x in chain], 'isolated': list(isolated)}, open(ORDER_JSON, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+def load_order():
+    if not os.path.exists(ORDER_JSON): raise SystemExit('tour-src/play_order.json がありません。先に python3 tour-src/build.py を実行してください(場面の登場順を書き出します)')
+    j = json.load(open(ORDER_JSON, encoding='utf-8'))
+    return [tuple(x) for x in j['chain']], j['isolated']
+
+
+def load_sp_info():
+    """build.py の SP 定義から hair / pitch を拾う（コード描画の絵の属性。性別の判定には使わない。報告用）"""
+    src = open(os.path.join(HERE, 'build.py'), encoding='utf-8').read()
+    sp = {}
+    for m in re.finditer(r"SP\.([A-Za-z0-9_]+)=\{([^\n]*?)pitch:([0-9.]+)", src):
+        sp.setdefault(m.group(1), {})['pitch'] = float(m.group(3))
+    for m in re.finditer(r"SP\.([A-Za-z0-9_]+)=\{[^\n]*?hair:'(\w+)'", src):
+        sp.setdefault(m.group(1), {})['hair'] = m.group(2)
+    return sp
+
+
+def azv_payload(D, order=None):
+    """ページに差しこむ JSON（声名の対応表）。声名はここだけ。rate=プロ役だけ通常の速さ(1.0)で読む話者。"""
+    order = order or load_order()
+    out, rep = build_map(D, order=order)
+    bad = check(parse_table(), out, D, order)
     if bad: raise SystemExit('声の割り当てが決まりに合いません:\n  ' + '\n  '.join(bad))
-    return {'sp': out, 'pitch': {'lulu': LULU['pitch']}}, rep
+    rate = dict((r['key'], r['rate']) for r in rep if r['voice'] and r['pro'])
+    return {'sp': out, 'pitch': {'lulu': LULU['pitch']}, 'rate': rate}, rep
 
 
 def report_md(rep):
     """対応した話者の一覧（Markdown）"""
+    import speaker_gender as SG
     names = dict((c, n) for n, c in COUNTRY)
     n_ok = sum(1 for r in rep if r['voice'])
-    mism = [r for r in rep if r['voice'] and r['sprite'] and r['voice'] and _vgender(r) not in ('', r['sprite'])]
-    lines = ['# タスク127 話者→声の対応表（自動生成）', '',
-             '正本は `docs/voice-assignment.md`。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。', '',
-             '- 声が決まった話者: **%d人**（全 %d人）。割り当て表に行が無い話者は従来の読み上げのままです。' % (n_ok, len(rep)),
-             '- 「絵の性別（推定）」は、場面データの話者の絵（髪型・声の高さ）から推定した値。表の声の性別と違う人は ⚠ を付けた（表が正本なので声は表のとおり。絵を直すか表を直すかはPM判断）。',
-             '']
+    guess = [r for r in rep if r['voice'] and r['basis'] in SG.GUESS]
+    lines = ['# 話者→声の対応表（自動生成。割り当てルールv2・タスク135）', '',
+             '正本は `docs/voice-assignment.md`（声のプール）と `tour-src/speaker_gender.py`（絵の性別の登録）。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。', '',
+             '- 声が決まった話者: **%d人**（全 %d人）。表に行が無い話者（商人）は従来の読み上げのままです。' % (n_ok, len(rep)),
+             '- 性別は絵の登録（根拠の記号: n=ファイル名・表示名 / v=絵を見て判断 / g=絵を見て判断(曖昧=推測) / h=コード描画の髪型 / w=表示名 / p=絵に手がかりが無く pitch から推測）。声の性別は全員これに一致。',
+             '- プロ役（CA・入国審査・検疫・保安検査・空港係員・ホテル・案内・駅員）は標準ロケール(en-US/GB/AU/CA)の声＋通常の速さ(rate 1.0)。地元の人の役はその国のロケール・ゆっくり(.95)。',
+             '- 推測で性別を決めた話者（根拠 g / p）: **%d人**' % len(guess), '']
     cc = collections.OrderedDict()
     for r in rep: cc.setdefault(r['country'] or '', []).append(r)
     for c, rs in cc.items():
-        lines.append('## %s' % ('%s（%s）' % (names.get(c, c), c) if c else '国なし（賢者・合宿・ルル・先生）'))
+        lines.append('## %s' % ('%s（%s）' % (names.get(c, c), c) if c else '国なし（賢者・合宿・ルル・先生・友達 fr_・困りごとの相手 fr_n_）'))
         lines.append('')
-        lines.append('| 話者ID | 場面での役 | 声 | 絵の性別（推定） | 決め方 |')
-        lines.append('|---|---|---|---|---|')
+        lines.append('| 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |')
+        lines.append('|---|---|---|---|---|---|')
         for r in rs:
-            vg = _vgender(r)
-            flag = ' ⚠' if (r['voice'] and r['sprite'] and vg and vg != r['sprite']) else ''
-            lines.append('| %s | %s | %s | %s%s | %s |' % (r['sp'], (r['who'] or '-').replace('|', '/'), r['voice'] or '（なし・従来の読み上げ）',
-                                                          {'f': '女', 'm': '男', '': '-'}[r['sprite'] or ''], flag, r['how']))
+            sx = {'f': '女', 'm': '男', '': '-'}[r['gender'] or '']
+            lines.append('| %s | %s | %s | %s | %s%s | %s |' % (r['sp'], (r['who'] or '-').replace('|', '/'), r['voice'] or '（なし・従来の読み上げ）',
+                                                          ('%.2f' % r['rate']) if r['rate'] else '-', sx, ('(%s)' % r['basis']) if r['basis'] else '', r['how']))
         lines.append('')
     return '\n'.join(lines)
-
-
-_TABLE_G = None
-def _vgender(r):
-    """声の性別（表の性別）。表に無い声（ルル・先生）は ''"""
-    global _TABLE_G
-    if _TABLE_G is None:
-        _TABLE_G = dict((x['voice'], x['gender']) for rows in parse_table().values() for x in rows)
-    return _TABLE_G.get(r['voice'], '')
 
 
 if __name__ == '__main__':
@@ -303,6 +474,7 @@ if __name__ == '__main__':
     sys.path.insert(0, HERE)
     sys.dont_write_bytecode = True
     import data
-    out, rep = build_map(data.D)
+    order = load_order()
+    out, rep = build_map(data.D, order=order)
     print(len(out), 'voices assigned;', sum(1 for r in rep if not r['voice']), 'without')
-    print('\n'.join(check(parse_table(), out)) or 'check OK')
+    print('\n'.join(check(parse_table(), out, data.D, order)) or 'check OK')

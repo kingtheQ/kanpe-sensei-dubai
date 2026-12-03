@@ -158,7 +158,7 @@ def dlg(src):
         if isinstance(o, list): return [_strip(v) for v in o]
         return o
     d = _strip(json.loads(src[i + len('var TOURDLG='):j]))
-    return dict((k, v) for k, v in d.items() if not k.startswith('fr_'))   # 友達チャット(タスク123)の追加分は除く
+    return d   # タスク135: 友達チャット(fr_)の場面も含めて比べる
 for page in ['tour/index.html', 'tour/doha/index.html', 'tour/rovaniemi/index.html', 'tour/athens/index.html', 'tour/rome/index.html', 'tour/frankfurt/index.html', 'tour/london/index.html', 'tour/sydney/index.html']:
     try:
         old = subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:' + page], capture_output=True, text=True, check=True).stdout

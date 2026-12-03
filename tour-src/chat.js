@@ -83,7 +83,7 @@ FR.btn=function(show){var n=frCount(),any=FRD.hosts.indexOf(FRPAGE)>=0&&Object.k
 function frAvatar(c){return 'url('+FRBASE+'npc/fr-'+c+'.png)'}
 function frBub(cls,text,speak){
  var u=frUI(),d=document.createElement('div');d.className='frm '+cls;d.textContent=text;
- if(speak){var s=document.createElement('span');s.className='frsp';s.textContent='🔊';s.addEventListener('click',function(e){e.stopPropagation();try{say(text,.9,1,function(){})}catch(x){}});d.appendChild(s)}
+ if(speak){var s=document.createElement('span');s.className='frsp';s.textContent='🔊';s.addEventListener('click',function(e){e.stopPropagation();try{say(text,.9,1,function(){},frCur?'fr_'+frCur.c:undefined)}catch(x){}   /* タスク135: 友達の声はスマホチャットも場面と同じ(話者ID fr_<国コード>) */});d.appendChild(s)}
  u.list.appendChild(d);u.list.scrollTop=u.list.scrollHeight;return d}
 function frFriendSays(arr,done,i){
  i=i||0;if(!frCur)return;if(i>=arr.length){if(done)done();return}

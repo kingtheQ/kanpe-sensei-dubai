@@ -14,15 +14,16 @@ RATE_NPC = .95      # ゲームの NPC の台詞の rate(build の say 呼び出
 FREE_CHARS = 500000  # Azure Speech 無料枠(Neural・月あたり)。目安。最新の値は公式で確認する
 def key(vo, pitch, rate, text): return hashlib.sha256(('%s|%s|%.2f|%s' % (vo, pitch, rate, text)).encode('utf-8')).hexdigest()[:20]
 def items():
-    payload, _ = voice_data.azv_payload(data.D); sp = payload['sp']; out = {}
+    payload, _ = voice_data.azv_payload(data.D); sp = payload['sp']; rt = payload.get('rate', {}); out = {}
     for d in data.D:
         for p in d.get('pairs', []):
             if isinstance(p, tuple): npc, s = p[0], d.get('sp')
             elif isinstance(p, dict): npc, s = p.get('n') or p.get('npc'), (p.get('cx') or {}).get('sp') or d.get('sp')
             else: continue
-            vo = sp.get('%s:%s' % (voice_data.scene_country(d['id']), s))
+            kk = voice_data.spkey(voice_data.scene_country(d['id']), s)
+            vo = sp.get(kk)
             if not npc or not vo or not isinstance(npc, str): continue
-            k = key(vo, '', RATE_NPC, npc); out[k] = (vo, '', npc)
+            k = key(vo, '', rt.get(kk, RATE_NPC), npc); out[k] = (vo, '', npc, rt.get(kk, RATE_NPC))   # タスク135: プロ役は rate 1.0(azvoice.js の A.rate と同じ)
     return out
 def ssml(vo, pitch, rate, text):
     rp = int(round((rate - 1) * 100)); pr = (' rate="%+d%%"' % rp if rp else '') + (' pitch="%s"' % pitch if pitch else '')
@@ -36,9 +37,9 @@ def main():
     if not k: raise SystemExit('SPEECH_KEY がありません(環境変数で渡す。ファイルには書かない)')
     os.makedirs(OUT, exist_ok=True); mf = os.path.join(OUT, 'manifest.json')
     man = json.load(open(mf)) if os.path.exists(mf) else {}
-    for h, (vo, pitch, text) in its.items():
+    for h, (vo, pitch, text, rate) in its.items():
         if h in man and os.path.exists(os.path.join(OUT, man[h])): continue
-        rq = urllib.request.Request('https://%s.tts.speech.microsoft.com/cognitiveservices/v1' % r, data=ssml(vo, pitch, RATE_NPC, text).encode('utf-8'),
+        rq = urllib.request.Request('https://%s.tts.speech.microsoft.com/cognitiveservices/v1' % r, data=ssml(vo, pitch, rate, text).encode('utf-8'),
             headers={'Ocp-Apim-Subscription-Key': k, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'kanpe-pregen'})
         open(os.path.join(OUT, h + '.mp3'), 'wb').write(urllib.request.urlopen(rq, timeout=30).read()); man[h] = h + '.mp3'
     json.dump(man, open(mf, 'w'), ensure_ascii=False, indent=0); print('manifest:', len(man))

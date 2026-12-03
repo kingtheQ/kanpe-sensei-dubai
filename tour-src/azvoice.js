@@ -9,7 +9,7 @@
    ・声を出す文字(ゲームの台詞)だけを送る。本人の声・個人情報は送らない。URL に ?azv=off を付けると Azure を使わない(確認用)。
    say(text,rate,pitch,done,who): who = 'npc'(いまの場面の話者) / 'lulu' / 'king'(Azureにしない) / 話者ID(例 'singer') / 省略。
      省略のときは、強化合宿(G.camp)の中・ピッチ 1.35/1.75(ルルの印)ならルル、それ以外は従来の読み上げ。 */
-var AZV_MAP=/*AZV_MAP*/{sp:{},pitch:{}};
+var AZV_MAP=/*AZV_MAP*/{sp:{},pitch:{},rate:{}};
 var AZV=(function(){
  var A={map:AZV_MAP,trace:[],cache:{},order:[],man:null,manP:null,audio:null,unlocked:false,fails:0,downUntil:0,
   off:/[?&]azv=off\b/.test(location.search),START_MS:4500,CACHE_MAX:60};
@@ -19,11 +19,13 @@ var AZV=(function(){
  A.country=function(vid){vid=String(vid||'');var m=/^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|sin|bkk|hnd)_/.exec(vid);return m?m[1]:(/^(ticket|win)_/.test(vid)?'hnd':null)};
  /* 話者ID → {v:声名, p:ピッチ} (声が決まっていなければ null) */
  A.voiceOf=function(sp){
-  if(!sp)return null;var m=A.map.sp||{},pt=A.map.pitch||{},v=m[sp];
-  if(v)return {v:v,p:pt[sp]||''};
+  if(!sp)return null;var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
+  if(v)return {v:v,p:pt[sp]||'',r:rt[sp]||0};
   var S=(typeof G!=='undefined')?G.scene:null,c=S&&A.country(S.vid);
-  if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:''};
+  if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:'',r:rt[c+':'+sp]||0};
   return null};
+ /* タスク135(原則2): プロ役(CA・入国審査・空港係員・ホテル・案内・駅員など)は通常の速さ(map.rate=1)。NPC標準の .95 で呼ばれたときだけ置きかえる(わざとゆっくり頼む .8 などはそのまま)。地元の人の役は .95 のまま */
+ A.rate=function(vo,rate){return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
  /* だれの声か。null なら Azure にしない */
  A.who=function(text,pitch,who){
   var S=(typeof G!=='undefined')?G.scene:null;
@@ -115,7 +117,7 @@ var AZV=(function(){
   try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!T||T.npc!==text||G.camp)return;
    var N=S.turns[G.ti+1];if(!N||!N.npc||!N.ctx)return;
    var vo=A.voiceOf(N.ctx.sp);if(!vo)return;
-   A.get(vo,N.npc,.95).catch(function(){})}catch(e){}};
+   A.get(vo,N.npc,A.rate(vo,.95)).catch(function(){})}catch(e){}};
  setTimeout(function(){try{A.warm()}catch(e){}},2000);
  return A})();
 
@@ -130,7 +132,7 @@ function say(text,rate,pitch,done,who){
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
   sayNative(text,rate,pitch,done,who||sp)}
  guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
- AZV.get(vo,text,rate).then(function(g){
+ AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;
   AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);
     endT=setTimeout(fin,text.length*110+8000)},   /* 'ended' が来ないときの保険 */

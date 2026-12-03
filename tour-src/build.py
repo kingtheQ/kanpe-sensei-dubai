@@ -138,6 +138,7 @@ HDEP = [
 HRET = [
  place('hreturn', '出発ゲート', 'hall', 40, 74, '🚪', ['羽田空港 出発ゲート', 'もどってきた羽田'], ['hnd_return'])]
 TOUR_IDS = [i for p in HDEP + ARR + STAY + AIR + NDEP for i in p['v']]
+ORDER_GROUPS = {'hnd': [('ticket', SAGE), ('hdep', HDEP)], 'nbo': [('arr', ARR), ('stay', STAY), ('air', AIR), ('ndep', NDEP)]}   # タスク135: 場面の登場順(play_order.py)。羽田の出発(HDEP)は、あとでホノルルの HDEP に上書きされるのでここで控える
 HND_DEP = HDEP   # タスク126: 下のホノルル(タスク101)が同じ名前 HDEP を作り直すため、羽田の出発の場所はここで別名にしておく(これがないと tour/ の羽田タブがホノルルの場所になる)
 DARR = [
  place('dimmig', '入国審査', 'info', 46, 20, '🛂', ['入国審査(Passport Control)', '滞在日数・次の航空券・ホテル'], ['doh_immig1', 'doh_immig2']),
@@ -163,6 +164,7 @@ DCITY = [
  place('cbreak', 'ホテルの朝', 'hotel', 46, 22, '☕', ['ホテル(朝)', '朝ごはんとチェックアウト'], ['doh_city_h3', 'doh_city_h4'], seq=1),
  place('ccorn', 'コルニーシュ', 'beach', 58, 64, '⛵', ['コルニーシュ(湾ぞいの遊歩道)', '写真・木の舟・学生。値段は架空'], ['doh_city_c1', 'doh_city_c2', 'doh_city_c3'])]
 DOH_IDS = [i for p in DARR + DCITY + DDEP for i in p['v']]
+ORDER_GROUPS['doh'] = [('arr', DARR), ('city', DCITY), ('dep', DDEP)]
 
 # ロヴァニエミの到着まわり(タスク065): 5場所×2場面。場所は上から順に開く(trip.js の lockedPlace)。到着ロビーだけ実画(art.js の rvnlobby)。
 # 場所の説明(tip)・名前は日本語(今までと同じ)。看板・店名・料金は確認できたものだけ(rvn_data.py の冒頭)。
@@ -187,6 +189,7 @@ RDEP = [
  place('rahk', 'Ahkio', 'cafe', 64, 36, '🍲', ['Ahkio Kitchen and Bar', '検査のあと・サーモンスープとトナカイバーガー'], ['rvn_ahkio1', 'rvn_ahkio2']),
  place('rgate', 'ゲート', 'hall', 80, 57, '🛫', ['出発ゲート', '雪の窓の前で'], ['rvn_gate1', 'rvn_gate2'])]
 RVN_IDS = [i for p in RARR + RSTAY + RDEP for i in p['v']]
+ORDER_GROUPS['rvn'] = [('arr', RARR), ('stay', RSTAY), ('dep', RDEP)]
 
 # アテネ(タスク090 到着・タスク091 街と出発)。到着は3か所(入国審査は2場面を順に=seq)、街は3か所、出発は3か所(順に開く=seq)。
 # 背景はどれも実画(art.js の athimm1 ほか。到着=athens-arrival / 街=athens-street・athens-hotel / 出発=athens-departure)。
@@ -204,6 +207,7 @@ ADEP = [
  place('adepimm', '出国審査の列', 'info', 53, 70, '🛂', ['出国審査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
  place('agate', '搭乗口', 'hall', 83, 80, '🛫', ['搭乗口', '時刻と搭乗口の変更を確かめる'], ['ath_gate1'], seq=1)]
 ATH_IDS = [i for p in AARR + ACITY + ADEP for i in p['v']]
+ORDER_GROUPS['ath'] = [('arr', AARR), ('city', ACITY), ('dep', ADEP)]
 
 # ローマ(タスク094 到着4・街3・出発3)。到着は4か所(入国審査なし=シェンゲン圏内)、街は3か所、出発は3か所(鉄道。順に開く=seq)。
 # 背景はどれも実画(art.js の romXXX。到着=rome-arrival / 街=rome-street・rome-hotel / 出発=rome-departure。発車標の中身は別素材)。
@@ -222,6 +226,7 @@ MDEP = [
  place('mdplat', '発車標とホーム', 'hall', 71, 51, '📟', ['発車標とホーム', '発車標の見方・ホームの番号'], ['rom_dep_platform1'], seq=1),
  place('mdtrain', '車内', 'hall', 39, 60, '🚄', ['ミラノ行きの電車の中', '席を探す・荷物・車掌'], ['rom_dep_train1'], seq=1)]
 ROM_IDS = [i for p in MARR + MCITY + MDEP for i in p['v']]
+ORDER_GROUPS['rom'] = [('arr', MARR), ('city', MCITY), ('dep', MDEP)]
 # チューリッヒ(タスク096)。到着4か所・街3か所・出発3か所。到着も出発も鉄道(Zürich HB)なので入国審査・出国審査・搭乗口は無い。
 # 背景はどれも実画(art.js の zurarr1 ほか。到着=zurich-arrival / 街=zurich-street・zurich-hotel / 出発=zurich-departure)。発車標の中身は別素材(zurich-board-fra-v1.png)。
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。値段・ホームの番号・正確な発車時刻は台詞にも説明にも出さない。
@@ -239,6 +244,7 @@ ZDEP = [
  place('zticket', '切符の窓口', 'info', 32, 59, '🎫', ['切符の窓口', '時刻と席・直通かどうか'], ['zur_dep_ticket1']),
  place('ztrain', 'ホームと車内', 'hall', 48, 80, '🚆', ['ホームと車内', '席を探して、車掌に切符を見せる'], ['zur_dep_train1'])]
 ZUR_IDS = [i for p in ZARR + ZCITY + ZDEP for i in p['v']]
+ORDER_GROUPS['zur'] = [('arr', ZARR), ('city', ZCITY), ('dep', ZDEP)]
 # フランクフルト(タスク097 到着4場面＋街3場面＋出発3場面)。鉄道の旅(到着=チューリッヒからのICE・出発=ブリュッセル乗りかえでロンドンへ)。入国審査の場面は作らない。
 # 背景は実画4枚(art.js の frafarr ほか)。到着=frankfurt-arrival-v1(ベーカリー・案内所・トラム乗り場・案内係。出発の発車標の場面も同じ背景) / 街=frankfurt-street-v1・frankfurt-hotel-v1 / 出発=frankfurt-departure-v1。
 # ホテル・店の名前は出さない。値段・正確な発車時刻・ホーム番号・トラムの路線番号は台詞にも説明にも出さない。
@@ -256,6 +262,7 @@ FDEP = [
  place('fticket', '窓口', 'info', 63, 56, '🎫', ['窓口(ReiseZentrum)', '切符の鉄道区間・座席・乗りかえ'], ['fra_dep_ticket1'], seq=1),
  place('ftrain', 'ホームと車内', 'hall', 34, 65, '🚆', ['ホームと車内', '席を探す・荷物・車掌に切符を見せる'], ['fra_dep_train1'], seq=1)]
 FRA_IDS = [i for p in FARR + FCITY + FDEP for i in p['v']]
+ORDER_GROUPS['fra'] = [('arr', FARR), ('city', FCITY), ('dep', FDEP)]
 # ホノルル(タスク101 到着4場面＋街3場面＋出発3場面)。到着=ニューヨークからの国内線(入国審査なし・中心は農産物申告書)。出発=シドニー行き国際線(米国の出国審査なし)。
 # 背景は実画4枚(art.js の hon〜)。場所の id は羽田(hboard・hgate など)とぶつからないよう hn〜 にする。店名・ホテル名・航空会社名・便名は出さない。値段・番号・時刻の数字は台詞にも説明にも出さない。
 HARR = [
@@ -272,6 +279,7 @@ HDEP = [
  place('hnticket', 'チェックイン', 'info', 50, 40, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['hnl_dep_ticket1'], seq=1),
  place('hngate', '保安検査', 'hall', 83, 43, '🛃', ['保安検査(TSA)', '靴・パソコン・ポケット'], ['hnl_dep_gate1'], seq=1)]
 HON_IDS = [i for p in HARR + HCITY + HDEP for i in p['v']]
+ORDER_GROUPS['hon'] = [('arr', HARR), ('city', HCITY), ('dep', HDEP)]
 # シドニー(タスク102 到着4場面＋街3場面＋出発3場面)。到着は入国(SmartGate→ゲートと窓口)→検疫→空港の駅。出発は保安→出国の順(実際のT1国際線の並びに合わせた)。
 # 背景は実画4枚(art.js の sydimm1 ほか)。ホテル・店の名前は出さない。値段・時刻・搭乗口の番号は台詞にも説明にも出さない。出発案内板の中身は別素材(sydney-board-sin-strip.png)。探知犬は別素材 sydney-dog-strip.png(タスク129で sydquar に組み込み済み。場面は係員との会話だけでも成立)。
 SARR = [
@@ -288,6 +296,7 @@ SDEP = [
  place('sexit', '保安と出国', 'info', 25, 80, '🛂', ['保安検査と出国の確認', 'トレイ・液体・パスポート'], ['syd_dep_exit1'], seq=1),
  place('sgate', '搭乗口', 'hall', 62, 75, '🛫', ['出発案内板と搭乗口', 'シンガポール行きの行を探す'], ['syd_dep_gate1'], seq=1)]
 SYD_IDS = [i for p in SARR + SCITY + SDEP for i in p['v']]
+ORDER_GROUPS['syd'] = [('arr', SARR), ('city', SCITY), ('dep', SDEP)]
 # シンガポール(タスク103 到着4場面＋街3場面＋出発3場面)。到着は飛行機(チャンギ)。SG Arrival Card→自動ゲート→税関→空港の駅(MRT)。出発はバンコク行き(保安検査は搭乗口)。
 # 背景は実画4枚(art.js の sin〜)。到着=singapore-arrival-v1・街=singapore-street-v1(マリーナベイ。ホーカーも同じ背景) / singapore-hotel-v2(Mandarin Oriental, Singapore)・出発=singapore-departure-v1(案内板は別素材 singapore-board-bkk-strip.png)。
 # 場所の id は他の都市(シドニーの sgate など)とぶつからないよう sg〜(sgimm1 ほか)にする。店名・航空会社名・便名・ターミナル名は出さない。値段・罰金・時刻・搭乗口の番号は台詞にも説明にも出さない。
@@ -306,6 +315,7 @@ SGDEP = [
  place('sgboard', '出発案内', 'hall', 72, 46, '📋', ['出発案内板', 'バンコク行きのゲートを探す'], ['sin_dep_board1'], seq=1),
  place('sggate', '搭乗口の保安検査', 'info', 28, 78, '🛃', ['搭乗口の保安検査', 'パソコン・水筒・ポケット'], ['sin_dep_gate1'], seq=1)]
 SIN_IDS = [i for p in SGARR + SGCITY + SGDEP for i in p['v']]
+ORDER_GROUPS['sin'] = [('arr', SGARR), ('city', SGCITY), ('dep', SGDEP)]
 # ニューヨーク(タスク100 到着4場面＋街3場面＋出発3場面)。到着は飛行機(JFK)で米国の入国審査(CBP)あり。出発はホノルル行きの国内線(出国審査なし)。
 # 背景は実画4枚(art.js の nyc〜)。到着=newyork-arrival-v1(入国審査ホール)・街=newyork-street-v1(タイムズスクエア。タクシー乗り場もこの背景) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。
 # 場所の id は他の都市とぶつからないよう ny〜 にする。店名・ホテル名・航空会社名・便名・ターミナル名は出さない。運賃・タクシー定額・チップの割合・値段・時刻・番号は台詞にも説明にも出さない。
@@ -323,6 +333,7 @@ NYDEP = [
  place('nyticket', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['nyc_dep_ticket1'], seq=1),
  place('nygate', '保安検査', 'hall', 28, 78, '🛃', ['保安検査(TSA)', '靴・パソコン・ボトル'], ['nyc_dep_gate1'], seq=1)]
 NYC_IDS = [i for p in NYARR + NYCITY + NYDEP for i in p['v']]
+ORDER_GROUPS['nyc'] = [('arr', NYARR), ('city', NYCITY), ('dep', NYDEP)]
 
 # リスボン(タスク099 到着4場面＋街3場面＋出発3場面)。飛行機の旅(到着=ロンドンから・出発=ニューヨークへ)。ロンドンはシェンゲン圏外なので、到着は入国審査(EES)がある。
 # 到着は3か所(入国審査は2場面を順に=seq。そのあと荷物・地下鉄)、街は3か所、出発は3か所(チェックイン→出国審査→搭乗口。順に開く=seq)。
@@ -341,6 +352,7 @@ LDEP = [
  place('ldepexit', '出国審査', 'info', 72, 46, '🛂', ['出国審査', 'パスポートを見せる・列の長さ'], ['lis_dep_exit1'], seq=1),
  place('lgate', '搭乗口', 'hall', 28, 78, '🛫', ['搭乗口', 'バスで飛行機まで'], ['lis_dep_gate1'], seq=1)]
 LIS_IDS = [i for p in LARR + LCITY + LDEP for i in p['v']]
+ORDER_GROUPS['lis'] = [('arr', LARR), ('city', LCITY), ('dep', LDEP)]
 # ロンドン(タスク098 到着4・街3・出発3)。到着はユーロスターでセントパンクラス駅(入国審査はブリュッセルで済み=場面なし)、街は3か所、出発は飛行機(ヒースロー第2ターミナル→リスボン。順に開く=seq)。
 # 背景はどれも実画(art.js の lonXXX。到着=london-arrival / 街=london-street・london-hotel / 出発=london-departure。出発案内の中身は別素材)。
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。運賃・時刻・ゲート番号・商品の値段は台詞にも説明にも出さない。
@@ -358,6 +370,7 @@ LNDEP = [
  place('udtick', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン', '世界一周の航空券・荷物はリスボンまで'], ['lon_dep_ticket1'], seq=1),
  place('udgate', '保安検査と搭乗口', 'hall', 28, 78, '🛫', ['保安検査と搭乗口', '液体の決まり・パソコン'], ['lon_dep_gate1'], seq=1)]
 LON_IDS = [i for p in LNARR + LNCITY + LNDEP for i in p['v']]
+ORDER_GROUPS['lon'] = [('arr', LNARR), ('city', LNCITY), ('dep', LNDEP)]
 # バンコク(タスク104 到着4・街3・出発3)。1周目ルート最終の寄港地。到着も出発も飛行機(スワンナプーム空港 BKK。シンガポールから着き、羽田へ帰る。グアムは1周目から外れた)。出発は順に開く(seq)。
 # 出発の順は 税関のスタンプ → チェックイン → 別棟の無人電車と搭乗口(税金の払い戻しは荷物を預ける前にスタンプが要るため、税関を先に置く)。
 # 背景はどれも実画(art.js の bkkXXX。到着=bangkok-arrival / 街=bangkok-street・bangkok-hotel-v2 / 出発=bangkok-departure。出発案内の行と無人電車は別素材)。
@@ -376,6 +389,7 @@ BKDEP = [
  place('kdcheck', 'チェックイン', 'info', 72, 46, '🎫', ['本館のチェックイン', '世界一周の航空券・荷物は羽田まで'], ['bkk_dep_checkin1'], seq=1),
  place('kdgate', '無人電車と搭乗口', 'hall', 28, 78, '🚆', ['別棟SAT-1への無人電車と搭乗口', '出発案内で羽田行きを確かめる'], ['bkk_dep_gate1'], seq=1)]
 BKK_IDS = [i for p in BKARR + BKCITY + BKDEP for i in p['v']]
+ORDER_GROUPS['bkk'] = [('arr', BKARR), ('city', BKCITY), ('dep', BKDEP)]
 
 
 SPJS = r"""
@@ -1377,9 +1391,13 @@ def relay_url():
     u = u.strip().rstrip('/')
     if u and not re.match(r'^https://[A-Za-z0-9._:-]+(/[A-Za-z0-9._~/-]*)?$', u): raise SystemExit('relay-url が https の URL ではありません: ' + u)
     return u
-import voice_data
-AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D)
-VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':'))) + "\n" + _rd('dvoice.js')   # タスク116: 賢者が声を預かる(端末の中だけ)
+def _og():
+    return ORDER_GROUPS.items()
+import voice_data, play_order, fr_data, event_data, doha_data, merchant_data, shop_data
+PLAY_ORDER = play_order.build(dict((c, [g for g in gs]) for c, gs in _og()), fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, [d['id'] for d in data.D])   # タスク135: 場面の登場順(声の重なりの検査と割り当てに使う)
+voice_data.save_order(PLAY_ORDER)
+AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D, PLAY_ORDER)
+VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{},rate:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':'))) + "\n" + _rd('dvoice.js')   # タスク116: 賢者が声を預かる(端末の中だけ)
 _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'pm', 'deliverables'); os.makedirs(_p, exist_ok=True)
 open(os.path.join(_p, '127-voice-speakers.md'), 'w', encoding='utf-8').write(voice_data.report_md(AZV_REP))
 VOICECSS = _rd('voice.css')
