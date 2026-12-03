@@ -1,0 +1,9 @@
+/* タスク138: カンペ画面。「もういちど」ボタンは見せない(要素は残し、大きなマイクがかわりに押す)。マイクはカンペの枠の右下。ヘルプはオレンジ */
+#panel .row.cuerow.microw>.btn:not(.sub){display:none}
+#panel .row.cuerow.microw:not(:has(>.btn.sub)){display:none}
+body.micin #panel .row,body.micin #panel>.btn.help,body.micin #panel>.btn.sub{padding-right:12px;margin-right:0}
+body.micin #panel>.btn.help{padding-left:12px}
+body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:100px}
+.btn.help{background:var(--hot)}
+/* 狭い画面で、右上の「カンペ」の文字に本文が重ならないように */
+#panel>.cue{padding-top:28px}

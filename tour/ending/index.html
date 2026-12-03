@@ -322,6 +322,24 @@ body.big .cue .w{font-size:30px}body.big .cue .w.s{font-size:52px}
 .cue .lab .micico{width:22px;height:22px}
 body.micfab #panel .row,body.micfab #phoView .row,body.micfab .ftbox .row{padding-right:96px}
 body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}
+/* 日本語の単語カード・見本の音声だけの表示(タスク061 / nbo_java1) */
+.jcards{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;flex:none}
+.jcard{flex:1 1 0;min-width:max-content;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;font:inherit;font-weight:800;color:var(--ink);background:var(--paper);border:3px solid var(--brown);border-radius:12px;box-shadow:0 5px 0 var(--brown);cursor:pointer;padding:10px 4px;touch-action:manipulation}
+.jcard .ico{font-size:34px;line-height:1}
+.jcard .lb{font-size:19px;line-height:1.2;text-align:center;white-space:nowrap}
+.jcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--brown)}
+.jsample{display:flex;align-items:center;justify-content:center;min-height:112px;font-size:48px;animation:jsp 1s steps(2) infinite}
+@keyframes jsp{50%{opacity:.35}}
+/* タスク138: カンペ画面。「もういちど」ボタンは見せない(要素は残し、大きなマイクがかわりに押す)。マイクはカンペの枠の右下。ヘルプはオレンジ */
+#panel .row.cuerow.microw>.btn:not(.sub){display:none}
+#panel .row.cuerow.microw:not(:has(>.btn.sub)){display:none}
+body.micin #panel .row,body.micin #panel>.btn.help,body.micin #panel>.btn.sub{padding-right:12px;margin-right:0}
+body.micin #panel>.btn.help{padding-left:12px}
+body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:100px}
+.btn.help{background:var(--hot)}
+/* 狭い画面で、右上の「カンペ」の文字に本文が重ならないように */
+#panel>.cue{padding-top:28px}
+
 </style>
 
 <div id="app">
@@ -2500,7 +2518,7 @@ function showCue(){
  function playDemo(){var sd=G.sid;if(G.mute)G.mute();sayD(cueText(T.cue),.8,1,function(){later(120,function(){if(G.sid===sd&&G.kick)G.kick()})})}
  if(!f2()||blind)row.appendChild(demo);
  demo.addEventListener('click',playDemo);
- var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
+ var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
  setupAction(act,stat,toks,spans,T);
  if(blind&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
  else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});
@@ -2616,17 +2634,23 @@ var MICFAB=(function(){
    if(o){c.fillRect(0,4,1,4);c.fillRect(15,4,1,4);c.fillRect(2,5,1,2);c.fillRect(13,5,1,2)}else{c.fillRect(0,3,1,6);c.fillRect(15,3,1,6)}}}
  var M={t:null,btn:null,fr:0,st:''};
  M.icon=function(){var cv=document.createElement('canvas');cv.width=16;cv.height=16;cv.className='micico';cv.setAttribute('aria-hidden','true');draw(cv,'idle',0);return cv};
- M.bind=function(b){M.t=b;try{M.tick()}catch(e){}};
+ M.bind=function(b){M.t=b;try{M.tick();requestAnimationFrame(M.tick)}catch(e){}};
+ function shown(t){if(t.offsetParent!==null)return true;var r=t.closest&&t.closest('.microw'),p=r&&r.closest('#panel');return !!(p&&p.offsetParent!==null)}
+ function place(t,b){var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue'):null;document.body.classList.toggle('micin',!!c);
+  if(!c){b.style.left=b.style.top=b.style.right=b.style.bottom='';return}
+  var a=document.getElementById('app'),q=c.getBoundingClientRect();if(a&&a.classList.contains('shake')&&b.style.top)return;
+  b.style.left=Math.round(q.right-b.offsetWidth-7)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-11)+'px';b.style.right=b.style.bottom='auto'}
+ window.addEventListener('resize',function(){try{M.tick()}catch(e){}});
  function fab(){if(M.btn)return M.btn;var b=document.createElement('button');b.id='micFab';b.type='button';b.setAttribute('aria-label','Speak');
   var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);
   b.addEventListener('click',function(e){e.preventDefault();var t=M.tgt();if(t)t.click()});
   document.body.appendChild(b);M.btn=b;return b}
- M.tgt=function(){var t=M.t;if(t&&t.isConnected&&t.offsetParent!==null)return t;
+ M.tgt=function(){var t=M.t;if(t&&t.isConnected&&shown(t))return t;
   var pa=document.getElementById('phoAct');if(pa&&pa.offsetParent!==null)return pa;return null};
  M.tick=function(){var t=M.tgt(),b=fab();
-  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab');M.st='';return}
+  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}
   var st=(t.classList.contains('down')||t.classList.contains('ftlisten'))?'live':(t.classList.contains('prep')?'prep':'idle');
-  b.classList.add('on');document.body.classList.add('micfab');
+  b.classList.add('on');document.body.classList.add('micfab');place(t,b);
   if(st!==M.st){M.st=st;b.classList.toggle('prep',st==='prep');b.classList.toggle('live',st==='live');b.setAttribute('data-st',st)}
   if(st==='live'){M.fr++}else M.fr=0;
   draw(M.cv,st,M.fr)};
@@ -2647,8 +2671,8 @@ function setupAction(act,stat,toks,spans,T){
  function setIdle(){listening=false;act.classList.remove('down','prep');act.textContent=label()}
  function resetCard(){card.classList.remove('ev');var bl=card.classList.contains('blind');spans.forEach(function(s,i){s.classList.remove('on','bad');s.textContent=bl?'':toks[i].txt})}
  function blocked(msg){/* マイクが使えない: 長押し(時間)判定にもどす */
-  listening=false;var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);
-  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。長押しにもどします'}
+  listening=false;var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);MICFAB.bind(a2);
+  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。マイクを2回おします'}
  var noHear=0;
  G.kick=function(){if((G.phase==='cue'||G.phase==='retry'||G.phase==='assist')&&alive()&&!listening&&!rec&&act.isConnected)start()};
  /* おてほんの あいだは 聞くのを止める(ルルの声で 合格にならないように) */
@@ -4164,7 +4188,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
   if(heardEl.parentNode)heardEl.parentNode.removeChild(heardEl);
   if(SR){setupDiag(a2,stat,toks,spans,T,card);if(G.kick)later(300,G.kick);return}
   if(G.onBlocked){var ob=G.onBlocked;G.onBlocked=null;ob('azure');return}
-  setupActionTimer(a2,stat,toks,spans,T);card.appendChild(el('div','heard nomic','マイクが使えません'))}
+  MICFAB.bind(a2);setupActionTimer(a2,stat,toks,spans,T);card.appendChild(el('div','heard nomic','マイクが使えません'))}
  function finish(why){
   if(fin)return;fin=true;listening=false;act.disabled=true;clearInterval(tick);var h0=H;H=null;
   function go(){
@@ -4551,7 +4575,7 @@ function setupDiag(act,stat,toks,spans,T,card){
  function fallback(msg){
   if(typeof DREC!=='undefined')DREC.mute();
   if(G.onBlocked){var ob=G.onBlocked;G.onBlocked=null;fin=true;ob(msg);return}  /* 終わりの場面: マイクが使えないときは、ルルが読む形にかえる */
-  var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);listening=false;
+  var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);listening=false;MICFAB.bind(a2);
   setupActionTimer(a2,stat,toks,spans,T);card.appendChild(el('div','heard nomic',msg))}
  function finish(why){
   if(fin)return;fin=true;try{if(rec){var r0=rec;rec=null;r0.abort()}}catch(e){}Snd.duck(0);listening=false;act.disabled=true;

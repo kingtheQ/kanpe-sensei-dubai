@@ -9,7 +9,8 @@ var OTHER_HREF='__OTHER_HREF__',OTHER_LABEL='__OTHER_LABEL__';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
 var css=document.createElement('style');
-css.textContent='#chkBtn{position:fixed;left:0;top:46%;z-index:99990;min-width:48px;min-height:40px;padding:4px 8px;border-left:0!important;border-radius:0 8px 8px 0!important;font:700 13px monospace;color:#10131f;background:#ffc72c;border:2px solid #10131f;opacity:.9}'
+css.textContent='body:has(#panel>*) #chkBtn{top:calc(env(safe-area-inset-top,0px) + 56px)}'   /* タスク138: 会話中は、CHECK を絵の左上へ(下の選ぶカードにかぶせない) */
++'#chkBtn{position:fixed;left:0;top:46%;z-index:99990;min-width:48px;min-height:40px;padding:4px 8px;border-left:0!important;border-radius:0 8px 8px 0!important;font:700 13px monospace;color:#10131f;background:#ffc72c;border:2px solid #10131f;opacity:.9}'
 +'#chkPan{position:fixed;inset:0;z-index:99991;overflow:auto;-webkit-overflow-scrolling:touch;background:#10131f;color:#fff;font:14px/1.45 monospace;padding:12px 12px 80px;box-sizing:border-box}'
 +'#chkPan[hidden]{display:none}#chkPan h2{margin:0 0 4px;font-size:16px;color:#ffc72c}#chkPan h3{margin:14px 0 4px;font-size:14px;color:#9ad0e4;border-bottom:1px solid #3a4260}'
 +'#chkPan .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}#chkPan .pn{flex:0 0 100%;font-size:12px;color:#c9cfe4}'

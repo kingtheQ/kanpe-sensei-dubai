@@ -26,7 +26,7 @@ SMALL = 25
 LARGE = {'desk_star': [114], 'desk_ow': [114], 'officer': [56], 'officer2': [56], 'sec_n1': [114], 'sec_n2': [114], 'qr_checkin': [114], 'qr_checkin2': [114],
          'qr_crew': [114], 'qr_crew2': [114], 'bag_staff2': [56], 'sim_staff': [56], 'sim_staff2': [56], 'cafe_staff': [120], 'cafe_staff3': [120],
          'cafe_staff4': [120], 'duty_staff': [114], 'duty_staff2': [114], 'gate_agent': [114], 'gate_agent2': [114], 'lounge_staff': [114],
-         'taxi_staff': [56], 'driver': [56], 'd_officer': [52], 'd_officer2': [52, 74], 'd_bag': [74], 'd_sim': [74], 'd_taxi': [74]}
+         'taxi_staff': [56], 'driver': [56], 'd_officer': [52], 'd_officer2': [52, 142], 'd_bag': [142], 'd_sim': [74], 'd_taxi': [74]}
 
 
 def cutout(key):

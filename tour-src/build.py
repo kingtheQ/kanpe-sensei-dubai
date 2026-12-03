@@ -1665,6 +1665,26 @@ def ev_patches(o):
     o = rep(o, ".win .tag{position:absolute;", ".win .pa{position:absolute;top:-12px;right:12px;border-radius:4px;padding:0 8px;font-size:12px;font-weight:800;border:2px solid var(--line);background:var(--win);animation:paBlink 1s steps(2) infinite}@keyframes paBlink{50%{opacity:.35}}\n.win .tag{position:absolute;")
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
+    # ---- タスク138: カンペ画面の共通UI(世界一周編の全ページ)と、日本語カードの見た目(以前はナイロビのページにしか入っていなかった) ----
+    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css'))
+    o = rep(o, "var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);",
+            "var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);")
+    # マイク: 押す相手のボタンが隠れた列にいても働く／カンペがある画面では、枠の右下に置く
+    o = rep(o, "M.bind=function(b){M.t=b;try{M.tick()}catch(e){}};",
+            "M.bind=function(b){M.t=b;try{M.tick();requestAnimationFrame(M.tick)}catch(e){}};\n"
+            " function shown(t){if(t.offsetParent!==null)return true;var r=t.closest&&t.closest('.microw'),p=r&&r.closest('#panel');return !!(p&&p.offsetParent!==null)}\n"
+            " function place(t,b){var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue'):null;document.body.classList.toggle('micin',!!c);\n"
+            "  if(!c){b.style.left=b.style.top=b.style.right=b.style.bottom='';return}\n"
+            "  var a=document.getElementById('app'),q=c.getBoundingClientRect();if(a&&a.classList.contains('shake')&&b.style.top)return;\n"
+            "  b.style.left=Math.round(q.right-b.offsetWidth-7)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-11)+'px';b.style.right=b.style.bottom='auto'}\n"
+            " window.addEventListener('resize',function(){try{M.tick()}catch(e){}});")
+    o = rep(o, "if(t&&t.isConnected&&t.offsetParent!==null)return t;", "if(t&&t.isConnected&&shown(t))return t;")
+    o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab');M.st='';return}",
+            "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}")
+    o = rep(o, "b.classList.add('on');document.body.classList.add('micfab');", "b.classList.add('on');document.body.classList.add('micfab');place(t,b);")
+    # マイクが使えないときの長押し判定: ボタンは見えないので、大きなマイクをつなぎ直す(1回押すと始まり、もう1回で終わり)
+    o = rep(o, "a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);\n  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。長押しにもどします'}",
+            "a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);MICFAB.bind(a2);\n  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。マイクを2回おします'}")
     return o
 
 def common(o, tz):
@@ -1820,7 +1840,7 @@ o = rep(o, "function storeSave(){", "var TOUR_FRESH=(function(){try{return local
 # ---- CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ ----
 # 設定の注意書き(声の扱い)と、マイク画面のカンペの見た目。終わりの場面(o_pre のあと)には入れない
 o = rep(o, SNOTE_NEW, SNOTE_TOUR)
-o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('pa.css') + _rd('cards.css') + _rd('freetalk.css') + _rd('camp.css') + _rd('karaoke.css'))
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('pa.css') + _rd('freetalk.css') + _rd('camp.css') + _rd('karaoke.css'))
 # ---- 合宿デモ(タスク078): camp_demo1(d.camp78)の時だけ効く差しこみ。ほかの場面は今のまま ----
 o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}")
 o = rep(o, "function advance(){\n", "function advance(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}\n")
