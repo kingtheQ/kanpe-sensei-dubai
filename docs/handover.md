@@ -582,3 +582,8 @@
 - 決まったこと：声の割り当ては未決のため友達の読み上げは従来のまま（test_azure127・test_bangkok104 は fr_ を除外）。ヨガ（ホノルルの友達）は立ったままの3ポーズ。
 - 未確認：実機のマイク・音・小さい画面での見え方・友達の声。出典未確認の忠告は sources.md に明記。
 - 次の候補：友達13＋困りごと相手12の声の割り当て（PM）／124の商人の `ADVICE` への忠告文の接続／バンコクの友達の置き場／ヨガの公園の絵。
+
+## 今回（12/03）タスク136でやったこと（ルルの声 聞き比べ）
+- `?check=1` →「CHECK」→「ルルの声 聞き比べ」（`tour-src/check.js`）。7候補を同じ台詞で聞ける。ゲーム内のルルは Ana・−6% のまま（キングが選ぶまで変えない）。
+- 確認: `python3 tour-src/tests/test_voicecmp136.py`。報告: `docs/pm/deliverables/136-lulu-voice-compare-report-v1.md`。未確認: 実機の音。
+- 参考にしたURL: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support
