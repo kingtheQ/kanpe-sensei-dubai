@@ -5265,12 +5265,13 @@ var ART={
   dep:{lulu:{n:'tk-lulu-back',x:596,by:896,w:172,h:269,sh:73},king:{n:'tk-king-back',x:712,by:896,w:178,h:300,sh:92},npcS:{qr_crew:{n:'ca-front-274',x:1000,by:896,sw:150}},bubble:{x:1000,y:610}}},
  /* ナイロビのカフェ2軒(タスク085-F): bg javaK=Java House / artK=Artcaffe(vid が nbo_java と nbo_art)。1536×960・人なし。
     店員(t-cafe-java 189×300 / t-cafe-art 192×300)はカウンターの向こう: x=768, top=220 から clip=520(カウンター上面)まで描き、腰から下は描かない(npc 方式=dep の clerk)。
+    タスク139の続き: 3人(cafe_staff・3・4)は絵の腰(上から180px)をカウンター天板の上端 y=508 に合わせ、下半身は描かない(tops=328・clips=508)。
     主人公は hall 方式: ルル x=716・キング x=800、ともに by=884(キング w148 h248 / ルル w140 h234。tk-*-back を拡大)。吹き出しは x=768, y=200。
     pay=支払いの演出(061 の payFg)をカウンター(上面 y≈510)の上に出すための原点と倍率(旧画面の座標×k を足した位置) */
  javaK:{bg:'nairobi-cafe-java-v1.png',mode:'wide',dep:{lulu:{n:'tk-lulu-back',x:716,by:884,w:140,h:234},king:{n:'tk-king-back',x:800,by:884,w:148,h:248},
-  clerk:{x:768,top:220,clip:520,tops:{cafe_staff:275}},npcS:{cafe_staff:'n139h120-cafe_staff',cafe_staff2:'t-cafe-java'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
+  clerk:{x:768,top:220,clip:520,tops:{cafe_staff:328},clips:{cafe_staff:508}},npcS:{cafe_staff:'n139h120-cafe_staff',cafe_staff2:'t-cafe-java'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
  artK:{bg:'nairobi-cafe-art-v1.png',mode:'wide',dep:{lulu:{n:'tk-lulu-back',x:716,by:884,w:140,h:234},king:{n:'tk-king-back',x:800,by:884,w:148,h:248},
-  clerk:{x:768,top:220,clip:520,tops:{cafe_staff3:267,cafe_staff4:264}},npcS:{cafe_staff3:'n139h120-cafe_staff3',cafe_staff4:'n139h120-cafe_staff4'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
+  clerk:{x:768,top:220,clip:520,tops:{cafe_staff3:328,cafe_staff4:328},clips:{cafe_staff3:508,cafe_staff4:508}},npcS:{cafe_staff3:'n139h120-cafe_staff3',cafe_staff4:'n139h120-cafe_staff4'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
  /* ナイロビ便の機内(タスク085-G): bg cabinQ・vid が nbo_ のとき(nbo_plane1/2)。bg は乗客入り haneda-cabin-qatar-pax-v1.png、配置・strips は hcabin_ow と同じ。 */
  cabinQ:{bg:'haneda-cabin-qatar-pax-v1.png',mode:'wide',strips:[{img:'haneda-cabin-lights-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1}],
   dep:{lulu:{n:'tk-lulu-back',x:596,by:896,w:172,h:269,sh:73},king:{n:'tk-king-back',x:712,by:896,w:178,h:300,sh:92},npcS:{qr_crew:{n:'n139h114-qr_crew',x:1000,by:896,sw:150},qr_crew2:{n:'n139h114-qr_crew2',x:1000,by:896,sw:150}},bubble:{x:1000,y:610}}},
@@ -5980,7 +5981,7 @@ function artDep(cf,exi,S,te){
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
  /* 話し相手が カウンター越しの係員 */
  if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(spSay&&Math.floor(t*6)%2?-3:0);
-  artCounterNpc(cl,D.clerk.x,cy,D.clerk.clip,cs);if(spSay&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*.3),ct-18);said=true}
+  artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs);if(spSay&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*.3),ct-18);said=true}
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
  var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,spk:1});
  ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;

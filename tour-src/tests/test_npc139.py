@@ -6,6 +6,7 @@ C. 表示: 28人全員が対象の場面で PNG(n139h…)として描かれる�
 D. 性別: 絵の登録が指示書の表と一致し、声の性別とも一致
 E. 予備: 大きい絵が読めない → コード描画+25pxの絵。両方読めない → ドット絵。どちらもエラーなし
 F. 羽田の同じキーの人は差し替えていない
+G. カフェ3人は下半身がカウンターに隠れる
 マイク・実機の見え方は確認できない。"""
 import os, sys, io, re, base64, threading, http.server, socketserver
 sys.dont_write_bytecode = True
@@ -110,6 +111,18 @@ with sync_playwright() as pw:
         r = run(vid, block=r'.*/npc/n139.*', shot='fb2_' + key)
         ok = not r['art'] and not r['drawn'] and not r['err'] and r['vid'] == vid
         chk('E2 %s: どちらも読めない→ドット絵・エラー0' % key, ok, '' if ok else r)
+    # G. カフェ3人(139の続き): 下半身はカウンターの天板(y=508)より下に描かない
+    from PIL import Image as _I
+    import tempfile
+    prev = SHOTS; SHOTS = prev or tempfile.mkdtemp()
+    for key, vid, bg in [('cafe_staff', 'nbo_java1', 'java'), ('cafe_staff3', 'nbo_art1', 'art'), ('cafe_staff4', 'nbo_art2', 'art')]:
+        run(vid, shot='g_' + key)
+        a = np.array(_I.open(os.path.join(SHOTS, 'g_%s.png' % key)).convert('RGB')).astype(int)
+        b = np.array(_I.open(os.path.join(ROOT, 'tour/assets/art/nairobi-cafe-%s-v1.png' % bg)).convert('RGB')).astype(int)
+        diff = (np.abs(a - b).sum(axis=2) > 30)[:, 640:900]
+        above, below = int(diff[330:508].sum()), int(diff[508:600].sum())
+        chk('G %s: 天板より上に店員が描かれ、天板から下は背景のまま' % key, above > 3000 and below == 0, (above, below))
+    SHOTS = prev
     # F. 羽田の同じキー
     hnd = [d for d in data.D if d['id'].startswith('hnd_') and d['sp'] in SHARED]
     first = {}
