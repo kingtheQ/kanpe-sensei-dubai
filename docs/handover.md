@@ -9,6 +9,11 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/04）タスク139でやったこと（スタッフ28人の絵）
+- 正式な絵に差し替え。下処理は `tour-src/art/prep_npc139.py`、確認は `python3 tour-src/tests/test_npc139.py`。
+- 注意：`test_routes` は中継URLをテスト用に書き換えたページを残す。テストの後は `python3 tour-src/build.py` を回してからコミット。
+- 未決・未確認・PMへの質問は `docs/pm/deliverables/139-staff-art-report-v1.md`。参考にしたURL：なし。
+
 ## 今回（12/02）タスク130でやったこと（世界一周デスク）
 - 賢者のあと・窓口の会話の前に「Round the World Desk」の1枚（`win_desk`）。背景 `tour/assets/art/ticket-place-v1.png`（ART `deskrtw`）。決まり5つ＋eチケットの一言。数字は088の確定値だけ（`window_data.py` の `desk_rows()`）。実装は `tour-src/window.js`（`deskDue`/`winDesk`/`deskScene`）。セーブは `save.win.dk` を足しただけ。
 - 流れ：賢者 → win_desk → 窓口の会話 → 発券（ticket_star）→ 羽田出発。チェックモードは「窓口の流れ」の先頭の `win_desk`。確認：`python3 -I tour-src/tests/test_desk130.py`。報告：`docs/pm/deliverables/130-desk-report-v1.md`。
