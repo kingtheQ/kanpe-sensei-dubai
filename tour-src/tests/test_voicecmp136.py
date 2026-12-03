@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """タスク136「ルルの声 聞き比べ(点検モード限定)」の確認(ヘッドレス)。使い方: python3 tour-src/tests/test_voicecmp136.py
 Azure(トークン・Speech SDK・<audio>)はにせもの(test_azure127 と同じ考え)。実際の声の音・速さの聞こえ方は確認できない(未確認)。
-(a) ?check=1 で聞き比べページが開き、7候補がすべて合成・再生される(点検モードのある全ページ)
+(a) ?check=1 で聞き比べページが開き、9候補(136の7つ＋137の Ana 速め2つ)がすべて合成・再生される(点検モードのある全ページ)
 (b) 通常プレイ(check=1 なし)には、入口もページも出ない
-(c) Aria(速め)は rate +10% で、通常の Aria(rate 指定なし)と違う"""
+(c) Aria(速め)は rate +10% で、通常の Aria(rate 指定なし)と違う
+(137) Ana 速め2つは rate +10% / +15%・ピッチ -6%。ゲーム内のルルは変わっていない(.95 の台詞は -5% のまま)"""
 import os, sys, re, json, glob
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
 from play import serve, ROOT
@@ -12,7 +13,8 @@ from playwright.sync_api import sync_playwright
 SRC = open(os.path.join(ROOT, 'tour-src', 'tests', 'test_azure127.py'), encoding='utf-8').read()
 INIT = re.search(r'\nINIT = """\n(.*?)\n"""\n', SRC, re.S).group(1)
 LINE = 'King, one question before we start. That was beautiful, King.'
-WANT = [('Ana(現行)', 'en-US-AnaNeural', '-6%', None), ('Emma', 'en-US-EmmaNeural', None, None), ('Michelle', 'en-US-MichelleNeural', None, None),
+WANT = [('Ana(現行)', 'en-US-AnaNeural', '-6%', None), ('Ana(速め 1.10)', 'en-US-AnaNeural', '-6%', '+10%'), ('Ana(速め 1.15)', 'en-US-AnaNeural', '-6%', '+15%'),
+        ('Emma', 'en-US-EmmaNeural', None, None), ('Michelle', 'en-US-MichelleNeural', None, None),
         ('Ashley', 'en-US-AshleyNeural', None, None), ('Cora', 'en-US-CoraNeural', None, None), ('Aria', 'en-US-AriaNeural', None, None),
         ('Aria(速め)', 'en-US-AriaNeural', None, '+10%')]
 bad = []
@@ -28,7 +30,7 @@ wd = open(os.path.join(ROOT, 'tour-src', 'window_data.py'), encoding='utf-8').re
 chk('0b 台詞は既存の2文だけ', "'King, one question before we start.'" in w and '"That was beautiful, King."' in wd)
 tour = open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()
 mp = json.loads(re.search(r'var AZV_MAP=(\{.*?\});\n', tour).group(1))
-chk('0c ゲーム内のルルは Ana・-6% のまま', mp['sp']['lulu'] == 'en-US-AnaNeural' and mp['pitch']['lulu'] == '-6%')
+chk('0c ゲーム内のルルは Ana・-6% のまま(話者ごとの rate の指定なし)', mp['sp']['lulu'] == 'en-US-AnaNeural' and mp['pitch']['lulu'] == '-6%' and 'lulu' not in mp['rate'])
 
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 TOKRE = re.compile(r'https://kanpe-speech-relay\..*/token$')
@@ -71,15 +73,17 @@ with sync_playwright() as pw:
             mv = re.search(r'<voice name="([^"]+)"', s); mpi = re.search(r'pitch="([^"]+)"', s); mr = re.search(r'rate="([^"]+)"', s)
             got.append(done and new and mv and mv.group(1) == v and (mpi.group(1) if mpi else None) == pitch and (mr.group(1) if mr else None) == rate
                        and re.sub(r'<[^>]+>', '', s) == LINE)
-        chk('a %s: 7ボタン・7声が指定どおりのピッチ/rateで再生' % path, n == 7 and len(got) == 7 and all(got), (n, got))
+        chk('a %s: 9ボタンが指定どおりの声/ピッチ/rateで再生' % path, n == 9 and len(got) == 9 and all(got), (n, got))
         chk('a %s: 端末の読み上げに置きかえない・エラーなし' % path, p.evaluate("()=>window.__spoken") == [] and p.evaluate("()=>window.__errs") == [], p.evaluate("()=>window.__errs"))
         if path == 'tour/index.html':
             ss = p.evaluate("()=>window.__ssml.slice()")
-            chk('c Aria(速め)は rate +10%、通常の Aria は指定なし', 'rate="+10%"' in ss[6] and 'rate=' not in ss[5] and ss[5] != ss[6])
-            c0 = len(ss); voice_btn(p, 5); p.wait_for_timeout(400)
+            chk('c Aria(速め)は rate +10%、通常の Aria は指定なし', 'rate="+10%"' in ss[8] and 'rate=' not in ss[7] and ss[7] != ss[8])
+            chk('137a Ana 速めは +10% / +15% で、現行(指定なし)と違う', 'rate=' not in ss[0] and 'rate="+10%"' in ss[1] and 'rate="+15%"' in ss[2])
+            chk('137b Ana 3つともピッチ -6%', all('en-US-AnaNeural' in x and 'pitch="-6%"' in x for x in ss[:3]))
+            c0 = len(ss); voice_btn(p, 7); p.wait_for_timeout(400)
             chk('a 同じ声の2回目はキャッシュで鳴る', len(p.evaluate("()=>window.__ssml")) == c0)
             labels = p.evaluate("()=>[].map.call(document.querySelectorAll('#chkVc button:not(.x)'),function(b){return b.textContent})")
-            chk('a ボタンに声名とピッチ/rate', all(v in t and ('ピッチ ' + (pi or '既定')) in t and ('rate ' + ('1.10' if r else '1.00')) in t for t, (_n, v, pi, r) in zip(labels, WANT)), labels)
+            chk('a ボタンに声名とピッチ/rate', all(v in t and ('ピッチ ' + (pi or '既定')) in t and ('rate ' + {None: '1.00', '+10%': '1.10', '+15%': '1.15'}[r]) in t for t, (_n, v, pi, r) in zip(labels, WANT)), labels)
             press(p, '#chkVc button.x'); p.wait_for_timeout(200)
             chk('a 戻ると点検モードの一覧になる', p.evaluate("()=>document.getElementById('chkVc').hidden&&!document.getElementById('chkPan').hidden"))
         close(p)
@@ -88,7 +92,7 @@ with sync_playwright() as pw:
             r = p.evaluate("()=>({el:!!document.getElementById('chkVc')||!!document.getElementById('chkBtn'),txt:document.body.innerText.indexOf('聞き比べ')>=0,errs:window.__errs})")
             chk('b %s%s: 通常プレイに入口もページも無い' % (path, q), not r['el'] and not r['txt'] and r['errs'] == [], r)
             close(p)
-    p = mk(br, 'tour/index.html', '?check=1', tok=tok_503); open_cmp(p); voice_btn(p, 1); p.wait_for_timeout(1500)
+    p = mk(br, 'tour/index.html', '?check=1', tok=tok_503); open_cmp(p); voice_btn(p, 3); p.wait_for_timeout(1500)
     m = p.evaluate("()=>document.getElementById('chkVcMsg').textContent")
     chk('d 合成できないときは理由を出し、別の声で鳴らさない', '鳴らせませんでした' in m and p.evaluate("()=>window.__spoken") == [], m)
     close(p)
@@ -96,6 +100,13 @@ with sync_playwright() as pw:
     r = p.evaluate("()=>{var v=document.getElementById('chkVc');return {sw:v.scrollWidth,cw:v.clientWidth,min:Math.min.apply(null,[].map.call(v.querySelectorAll('button'),function(b){return b.offsetHeight}))}}")
     chk('e 幅320pxで横はみ出しなし・ボタン高さ44px以上', r['sw'] <= r['cw'] and r['min'] >= 44, r)
     p.screenshot(path=os.environ.get('SHOT', '/tmp/voicecmp136.png'))
+    close(p)
+    # 137: ゲーム本体の場面で、ルルの台詞がいま読まれる rate(窓口の宣言のお手本=相手の台詞 .95 → -5%)
+    p = mk(br, 'tour/index.html', '?check=1'); p.mouse.click(215, 450); p.wait_for_timeout(500)
+    press(p, '#chkBtn'); p.wait_for_timeout(150); p.evaluate("()=>{window.__ssml=[]}"); press(p, '#chkPan button', 'win_decl')
+    p.wait_for_timeout(9000)
+    lu = [x for x in p.evaluate("()=>window.__ssml") if 'en-US-AnaNeural' in x]
+    chk('137c ゲーム内の場面のルルは rate -5%(=0.95)・ピッチ -6% のまま', bool(lu) and all('rate="-5%"' in x and 'pitch="-6%"' in x for x in lu), lu[:1])
     close(p)
     br.close()
 print('\nNG %d' % len(bad)); sys.exit(1 if bad else 0)

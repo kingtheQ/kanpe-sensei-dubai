@@ -587,3 +587,8 @@
 - `?check=1` →「CHECK」→「ルルの声 聞き比べ」（`tour-src/check.js`）。7候補を同じ台詞で聞ける。ゲーム内のルルは Ana・−6% のまま（キングが選ぶまで変えない）。
 - 確認: `python3 tour-src/tests/test_voicecmp136.py`。報告: `docs/pm/deliverables/136-lulu-voice-compare-report-v1.md`。未確認: 実機の音。
 - 参考にしたURL: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support
+
+## 今回（12/04）タスク137でやったこと（Ana の速い版の聞き比べ）
+- 聞き比べページに Ana 速め 1.10／1.15 を追加（全9候補）。キングは声は Ana 継続の方向。ゲーム内のルルは変えていない（速さの本番反映はキングの決定後）。
+- 本番反映の方法と、ルルの rate の現状: `docs/pm/deliverables/137-lulu-ana-speed-report-v1.md`。未確認: 実機の音。
+- 参考にしたURL: なし（リポジトリの実物で確認）。
