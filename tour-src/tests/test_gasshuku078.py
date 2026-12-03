@@ -341,15 +341,14 @@ with sync_playwright() as pw:
         if p.evaluate("()=>!!window.__armed"):
             p.evaluate("()=>{window.__armed=false}")
             words = p.evaluate("()=>document.querySelectorAll('#panel .cue .w').length")
-            bb = p.locator('#panel .cuerow .btn:not(.sub)').bounding_box(); x = bb['x'] + bb['width'] / 2; y = bb['y'] + bb['height'] / 2
-            p.mouse.move(x, y); p.mouse.down(); p.wait_for_timeout(1100 if words == 1 else 3000); p.mouse.up()
+            p.locator('#micFab').click(); p.wait_for_timeout(1100 if words == 1 else 3000); p.locator('#micFab').click()   # タスク138: 長押しボタンのかわりに、大きなマイクを2回おす
     for label, kw in (('音声認識なし', dict(noSR=True)), ('こえをださないモード(PREF.silent)', dict(silent=True))):
         pt = mk(br, noSR=kw.get('noSR', False)); open_camp(pt)
         if kw.get('silent'): pt.evaluate("()=>{__T.PREF.silent=1}")
         go(pt)
         fin = wait_map(pt, 150, timer_play)
         e = pt.evaluate("()=>({errs:window.__perr,tts:window.__tts.length,note:[].map.call(document.querySelectorAll('.heard.nomic'),function(x){return x.textContent})})")
-        chk('7 %s: 時間だけの判定(長押し)で止まらず最後まで進み、マップへ戻る' % label, fin and not e['errs'], (fin, e['errs'], e['tts']))
+        chk('7 %s: 時間だけの判定(マイクを2回おす)で止まらず最後まで進み、マップへ戻る' % label, fin and not e['errs'], (fin, e['errs'], e['tts']))
         pt.close()
     pm = mk(br); open_camp(pm); pm.evaluate("()=>{__T.PREF.mode=2}"); go(pm)
     for i in range(200):

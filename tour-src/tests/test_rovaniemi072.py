@@ -213,7 +213,7 @@ with sync_playwright() as pw:
     mask = np.zeros(comps[0].shape[:2], bool)
     for i in range(4):
         for j in range(i + 1, 4): mask |= (np.abs(comps[i] - comps[j]).sum(axis=2) > 0)
-    mask[80:240, 470:740] = False   # ふたり・足もとは人が重なるので外す
+    mask[0:240, 455:745] = False   # ふたり・足もとは人が重なるので外す(タスク138: 村の係員の場面は ふたりが大きい後ろ姿)
     mask[0:240, 770:910] = False    # 話し相手(と吹き出し)も外す
     for i in range(70):
         a = snap(pg)[660:900, 168:1368]
