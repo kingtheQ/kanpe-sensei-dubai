@@ -5,7 +5,7 @@
 - 声が決まった話者: **254人**（全 261人）。表に行が無い話者（商人）は従来の読み上げのままです。
 - 性別は絵の登録（根拠の記号: n=ファイル名・表示名 / v=絵を見て判断 / g=絵を見て判断(曖昧=推測) / h=コード描画の髪型 / w=表示名 / p=絵に手がかりが無く pitch から推測）。声の性別は全員これに一致。
 - プロ役（CA・入国審査・検疫・保安検査・空港係員・ホテル・案内・駅員）は標準ロケール(en-US/GB/AU/CA)の声＋通常の速さ(rate 1.0)。地元の人の役はその国のロケール・ゆっくり(.95)。
-- 推測で性別を決めた話者（根拠 g / p）: **66人**
+- 推測で性別を決めた話者（根拠 g / p）: **63人**
 
 ## 国なし（賢者・合宿・ルル・先生・友達 fr_・困りごとの相手 fr_n_）
 
@@ -45,8 +45,8 @@
 
 | 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |
 |---|---|---|---|---|---|
-| desk_star | スターアライアンスの窓口係 | en-CA-ClaraNeural | 1.00 | 女(h) | 表の役「空港係員」 |
-| desk_ow | ワンワールドの窓口係 | en-US-JasonNeural | 1.00 | 男(h) | 表の役「空港係員」 |
+| desk_star | スターアライアンスの窓口係 | en-CA-ClaraNeural | 1.00 | 女(n) | 表の役「空港係員」 |
+| desk_ow | ワンワールドの窓口係 | en-US-JasonNeural | 1.00 | 男(n) | 表の役「空港係員」 |
 | desk_rtw | 世界一周の窓口係 | en-CA-ClaraNeural | 1.00 | 女(h) | 表の役「空港係員」 |
 | qr_checkin | Qatar Airwaysのチェックイン係 | en-US-JasonNeural | 1.00 | 男(v) | 表の役「空港係員」 |
 | tk_checkin | Turkish Airlinesのチェックイン係 | en-CA-ClaraNeural | 1.00 | 女(g) | 表の役「空港係員」 |
@@ -61,30 +61,30 @@
 
 | 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |
 |---|---|---|---|---|---|
-| officer | 入国審査の係官 | en-GB-NoahNeural | 1.00 | 男(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
-| officer2 | 入国審査の係官 | en-GB-AbbiNeural | 1.00 | 女(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
+| officer | 入国審査の係官 | en-GB-NoahNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
+| officer2 | 入国審査の係官 | en-GB-AbbiNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
 | traveler | 同じ便の旅行者 | en-TZ-ElimuNeural | 0.95 | 男(p) | その国の声から |
-| bag_staff2 | 手荷物受け取りのスタッフ | en-GB-HollieNeural | 1.00 | 女(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
+| bag_staff2 | 手荷物受け取りのスタッフ | en-GB-HollieNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
 | sim_staff | Safaricomの店員 | en-GB-ElliotNeural | 0.95 | 男(n) | 近いロケールの声から(その国の表の声では足りない) |
 | sim_staff2 | Safaricomの店員 | en-GB-EthanNeural | 0.95 | 男(n) | 近いロケールの声から(その国の表の声では足りない) |
 | taxi_staff | タクシー乗り場の係員 | en-GB-OliverNeural | 0.95 | 男(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
 | driver | ライドシェアの運転手 | en-ZA-LukeNeural | 0.95 | 男(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
-| cafe_staff | Java Houseの店員 | en-TZ-ImaniNeural | 0.95 | 女(v) | 表の役「カフェ店員」 |
+| cafe_staff | Java Houseの店員 | en-TZ-ImaniNeural | 0.95 | 女(n) | 表の役「カフェ店員」 |
 | cafe_staff2 | となりのお客さん | en-KE-AsiliaNeural | 0.95 | 女(v) | その国の声から |
-| cafe_staff3 | Artcaffeの店員 | en-GB-OliviaNeural | 0.95 | 女(v) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
-| cafe_staff4 | Artcaffeの店員 | en-GB-LibbyNeural | 0.95 | 女(v) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
+| cafe_staff3 | Artcaffeの店員 | en-GB-OliviaNeural | 0.95 | 女(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
+| cafe_staff4 | Artcaffeの店員 | en-GB-LibbyNeural | 0.95 | 女(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
 | lounge_staff | Pride Loungeの受付 | en-GB-AbbiNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | lounge_guest | ラウンジの隣の席のお客さん | en-KE-ChilembaNeural | 0.95 | 男(p) | その国の声から |
-| duty_staff | 免税店の店員 | en-TZ-ElimuNeural | 0.95 | 男(v) | その国の声から |
+| duty_staff | 免税店の店員 | en-TZ-ElimuNeural | 0.95 | 男(n) | その国の声から |
 | duty_staff2 | 免税店の店員 | en-GB-HollieNeural | 0.95 | 女(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
 | gate_agent | 搭乗ゲートの係員 | en-GB-HollieNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| gate_agent2 | 搭乗ゲートの係員 | en-GB-EthanNeural | 1.00 | 男(v) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| qr_checkin | Qatar Airwaysのチェックイン係 | en-GB-LibbyNeural | 1.00 | 女(g) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| qr_checkin2 | Qatar Airwaysのチェックイン係 | en-GB-NoahNeural | 1.00 | 男(v) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| sec_n1 | 保安検査の係員 | en-GB-ElliotNeural | 1.00 | 男(g) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| sec_n2 | 保安検査の係員 | en-GB-AbbiNeural | 1.00 | 女(v) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| qr_crew | Qatar Airwaysの客室乗務員 | en-AU-FreyaNeural | 1.00 | 女(v) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| qr_crew2 | Qatar Airwaysの客室乗務員 | en-AU-JoanneNeural | 1.00 | 女(v) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| gate_agent2 | 搭乗ゲートの係員 | en-GB-EthanNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| qr_checkin | Qatar Airwaysのチェックイン係 | en-GB-LibbyNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| qr_checkin2 | Qatar Airwaysのチェックイン係 | en-GB-NoahNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| sec_n1 | 保安検査の係員 | en-GB-ElliotNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| sec_n2 | 保安検査の係員 | en-GB-AbbiNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| qr_crew | Qatar Airwaysの客室乗務員 | en-AU-FreyaNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| qr_crew2 | Qatar Airwaysの客室乗務員 | en-AU-JoanneNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | ev_runner | Traveler | en-KE-AsiliaNeural | 0.95 | 女(p) | その国の声から |
 | ev_wet | Traveler | en-KE-ChilembaNeural | 0.95 | 男(p) | その国の声から |
 | ev_phone | Qatar Airways | en-GB-OliviaNeural | 1.00 | 女(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
@@ -98,13 +98,13 @@
 
 | 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |
 |---|---|---|---|---|---|
-| d_officer | 入国審査の係官 | en-GB-OliverNeural | 1.00 | 男(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| d_officer2 | 入国審査の係官 / Customs officer | en-GB-AbbiNeural | 1.00 | 女(h) | その国の声から(標準ロケール) |
-| d_bag | 手荷物受け取りのスタッフ | en-GB-NoahNeural | 1.00 | 男(p) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
+| d_officer | 入国審査の係官 | en-GB-OliverNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| d_officer2 | 入国審査の係官 / Customs officer | en-GB-AbbiNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
+| d_bag | 手荷物受け取りのスタッフ | en-GB-NoahNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
 | d_traveler | となりの旅行者 / Traveler | en-IN-KunalNeural | 0.95 | 男(p) | その国の声から／隣の話者と声が重ならないよう別の声へ |
-| d_sim | Ooredooの店員 | en-IN-AnanyaNeural | 0.95 | 女(h) | 表の役「入国審査官／空港係員」(SHOP→AIRPORTに寄せた) |
+| d_sim | Ooredooの店員 | en-IN-AnanyaNeural | 0.95 | 女(n) | 表の役「入国審査官／空港係員」(SHOP→AIRPORTに寄せた) |
 | d_sim2 | カウンターの列のとなりの人 | en-IN-NeerjaNeural | 0.95 | 女(h) | その国の声から |
-| d_taxi | Karwaタクシーの係員 | en-IN-ArjunNeural | 0.95 | 男(h) | その国の声から／隣の話者と声が重ならないよう別の声へ |
+| d_taxi | Karwaタクシーの係員 | en-IN-ArjunNeural | 0.95 | 男(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
 | d_metrop | 改札の前のとなりの乗客 | en-GB-ElliotNeural | 0.95 | 男(p) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
 | d_metro | Doha Metro | en-GB-OliviaNeural | 1.00 | 女(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | c_man | 地元の男性 | en-IN-KunalNeural | 0.95 | 男(v) | その国の声から／隣の話者と声が重ならないよう別の声へ |

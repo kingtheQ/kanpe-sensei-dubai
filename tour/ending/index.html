@@ -2366,7 +2366,7 @@ function drawFront(){
   if(speaker.ghost){R('#f4f1e8',236,6,72,70);R('#1d2a44',239,9,66,64);sp2r(speaker.m[0][0],speaker.m[0][1],254,14,3,14);T('☎',296,16,9,'#ffd36a');
    if(spSay){R('#05070f',250,60,20,12);R('#f4f1e8',251,61,18,10);T('…',260,66,8,'#05070f')}return}
   var bob=spSay&&Math.floor(t*6)%2?-1:0,n=speaker.m.length,gap=n>1?52:0,baseX=(n>1?150:206)+spX;
-  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)))pimg=null;
+  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;
   if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);
    if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}
    c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}

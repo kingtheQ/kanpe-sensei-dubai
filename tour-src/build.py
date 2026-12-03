@@ -441,6 +441,10 @@ SP.nbo_c1={pitch:.9,m:[[trav({}),P(3,{o:'#d9a441',p:'#2a2a33',h:'#14141a'})]]};
 SP.nbo_c2={pitch:1.1,m:[[trav({hair:'long'}),P(1,{o:'#4a6aa8',p:'#3a3a48',h:'#241a14'})]]};
 SP.nbo_c3={pitch:.98,m:[[trav({}),P(4,{o:'#7a8a3a',p:'#44464f',h:'#5a3a24',pack:1})]]};
 SP.nbo_c4={pitch:.88,m:[[trav({hair:'cap'}),P(2,{o:'#8a6a3a',p:'#4a3a2a',h:'#241a14'})]]};
+/* タスク139: スタッフの正式な絵(作り方 tour-src/art/prep_npc139.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['desk_star','desk_ow','officer','officer2','sec_n1','sec_n2','qr_checkin','qr_checkin2','qr_crew','qr_crew2','bag_staff2','sim_staff','sim_staff2','cafe_staff','cafe_staff3','cafe_staff4','duty_staff','duty_staff2','gate_agent','gate_agent2','lounge_staff','taxi_staff','driver'].forEach(function(k){SP[k].png='n139-'+k;SP[k].pcx=228;SP[k].pby=147});
+/* 次の6人はナイロビ役の絵。同じ話者キーを使う羽田の場面(vid が hnd_)には出さない(羽田の絵は変えない) */
+['officer','sec_n1','qr_checkin','qr_crew','gate_agent','gate_agent2'].forEach(function(k){SP[k].pnh=1});
 """
 SPMER = r"""
 /* 商人(タスク124): 全世界共通の固定キャラ。絵は art.js の merchant(tour/assets/art/npc/t-merchant-front.png)。読めないときはこのドット絵 */
@@ -523,6 +527,8 @@ SP.c_guest.png='n131s-doh-guest-map';SP.c_guest.pcx=232;SP.c_guest.pby=147;SP.c_
 SP.d_bench.png='n131s-doh-traveler-suitcase';SP.d_bench.pcx=270;SP.d_bench.pby=118;SP.d_bench.sit=1;
 SP.c_waiter.png='n131s-doh-waiter';SP.c_waiter.pcx=232;SP.c_waiter.pby=147;
 SP.c_waiter2.png='n131s-doh-waiter';SP.c_waiter2.pcx=232;SP.c_waiter2.pby=147;
+/* タスク139: スタッフの正式な絵(作り方 tour-src/art/prep_npc139.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['d_officer','d_officer2','d_bag','d_sim','d_taxi'].forEach(function(k){SP[k].png='n139-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 BGD = r"""
 /* ハマド国際空港: 砂色の壁・木の波形の天井・えんじ色(カタールの色)の案内 */
@@ -1678,7 +1684,7 @@ def common(o, tz):
     o = rep(o, " var S=G.scene;\n if(d.story){S.turns.forEach(", " var S=G.scene;if(window.__ambScene)window.__ambScene(G.snd,d.bg);WX.scene(S);\n if(d.story){S.turns.forEach(")
     # ---- 正式な絵(PNG)の相手(タスク131): 背景がコード描画の場面。speaker.png があって読めたら、その絵を足もと(pby)に描く。読めなければ今までのドット絵 ----
     o = rep(o, "  for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);\n   c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}\n  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;",
-            "  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)))pimg=null;\n"
+            "  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;\n"
             "  if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);\n"
             "   if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}\n"
             "   c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}\n"

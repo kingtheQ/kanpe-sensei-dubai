@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     chk('nbo_sim1: art id simshop・背景 nairobi-sim-v1.png', cf['id'] == 'simshop' and cf['bg'] == 'nairobi-sim-v1.png' and not cf['fail'], cf['id'])
     bgS = rgb('nairobi-sim-v1.png'); sn = snap(pg)
     chk('SIMの背景の画素が素材と一致(上の天井・看板の帯。人も動きもない領域)', frac_same(sn[0:120, :], bgS[0:120, :]) > .999, frac_same(sn[0:120, :], bgS[0:120, :]))
-    chk('相手(店員)の絵が中央のカウンターの向こうにある(npc 方式。x=768・カウンターの高さ y=500 で切る)', cf['npc']['x'] == 768 and cf['npc']['clip'] == 500 and cf['npcS'] == {'sim_staff': 'w-front-man-suit-1', 'sim_staff2': 'w-front-man-dashiki'}, cf['npc'])
+    chk('相手(店員)の絵が中央のカウンターの向こうにある(npc 方式。x=768・カウンターの高さ y=500 で切る)', cf['npc']['x'] == 768 and cf['npc']['clip'] == 500 and cf['npcS'] == {'sim_staff': 'n139h56-sim_staff', 'sim_staff2': 'n139h56-sim_staff2'}, cf['npc'])   # タスク139: 正式な絵に差し替え
     sx0, sx1 = 768 - 28, 768 + 28
     chk('店員が描かれている(その矩形の画素が背景と変わっている)', frac_same(sn[372:500, sx0:sx1], bgS[372:500, sx0:sx1]) < .9)
     chk('2人と荷物の立つ足もとは y=900・カウンターの手前(ルル700・キング860・荷物965)', (cf['base'], cf['lulu'], cf['king'], cf['suit']) == (900, 700, 860, 965))
@@ -126,7 +126,7 @@ with sync_playwright() as pw:
     chk('nbo_taxi1: art id nairobi・背景 nairobi-taxi-v1.png', ct['id'] == 'nairobi' and ct['bg'] == 'nairobi-taxi-v1.png', ct['id'])
     chk('タクシーの背景の画素が素材と一致(空・ガラスの壁。人のいない領域)', frac_same(sn[0:700, :], bgT[0:700, :]) > .999, frac_same(sn[0:700, :], bgT[0:700, :]))
     chk('fx は無し(朝の屋外の絵なので、夜の星・ガラスのきらめきは出さない)', ct['fx'] == '', ct['fx'])
-    chk('npcS の対応は維持(taxi_staff→ダシキ、driver→スーツ)', ct['npcS'] == {'taxi_staff': 'w-front-man-dashiki', 'driver': 'w-front-man-suit-1'}, ct['npcS'])
+    chk('npcS の対応(タスク139: taxi_staff・driver とも正式な絵)', ct['npcS'] == {'taxi_staff': 'n139h56-taxi_staff', 'driver': 'n139h56-driver'}, ct['npcS'])
     pe = ct['people']; chk('タクシーの旅行者は2人(t-backpacker-front・t-man-thobe-front)', [q['n'] for q in pe] == ['t-backpacker-front', 't-man-thobe-front'], pe)
     others = {'係員': (1060 - 45, 926 - 136, 1060 + 45, 926), 'ルル': (300 - 40, 926 - 124, 300 + 40, 926), 'キング': (470 - 40, 926 - 124, 470 + 40, 926), '荷物': (575 - 30, 926 - 110, 575 + 30, 926)}
     for q in pe:

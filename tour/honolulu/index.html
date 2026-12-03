@@ -2342,7 +2342,7 @@ function drawFront(){
   if(speaker.ghost){R('#f4f1e8',236,6,72,70);R('#1d2a44',239,9,66,64);sp2r(speaker.m[0][0],speaker.m[0][1],254,14,3,14);T('☎',296,16,9,'#ffd36a');
    if(spSay){R('#05070f',250,60,20,12);R('#f4f1e8',251,61,18,10);T('…',260,66,8,'#05070f')}return}
   var bob=spSay&&Math.floor(t*6)%2?-1:0,n=speaker.m.length,gap=n>1?52:0,baseX=(n>1?150:206)+spX;
-  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)))pimg=null;
+  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;
   if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);
    if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}
    c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}
@@ -5186,13 +5186,13 @@ var ART={
    people:[{n:'@teacher-sit-front',x:800,by:706,z:.791,clipY:648,sit:1,spk:1}],bubble:{x:800,y:400},cup:{x:805,by:736}}},
  /* ナイロビのタクシー乗り場(タスク051): 朝の屋外。人なしの背景(1536×960。黄色の公式タクシーが並ぶ到着カーブ)。歩道(y≥775)に立つ。fx は無し(昼の絵なので、夜の星・ガラスのきらめきは出さない)。
     people=縁石の手前の歩道の右はし(係員・ふたりの動線と重ねない)。*/
- nairobi:{bg:'nairobi-taxi-v1.png',mode:'wide',base:926,lulu:300,king:470,suit:575,npc:{x:1060,px:9,slide:1},fx:'',npcS:{taxi_staff:'w-front-man-dashiki',driver:'w-front-man-suit-1'},
+ nairobi:{bg:'nairobi-taxi-v1.png',mode:'wide',base:926,lulu:300,king:470,suit:575,npc:{x:1060,px:9,slide:1},fx:'',npcS:{taxi_staff:'n139h56-taxi_staff',driver:'n139h56-driver'},
   people:[{n:'t-backpacker-front',x:1250,by:890,sw:79},{n:'t-man-thobe-front',x:1450,by:925,sw:79}]},
  /* ナイロビのSIMの店(タスク051): 人なしの背景(JKIA到着ロビー。中央が Safaricom の緑カウンター、左 Telkom・右 airtel)。ふたりはカウンターの手前の床に立つ(足もと y=900)。
     店員は中央のカウンターの向こう(カウンターの高さ y=500 で切る。入国審査・タクシーと同じ npc/npcS の方式)。
     strips=背景の上・人物より奥に重ねる動き(汎用。{img,x,y,n,fw,fh,step}: 左上(x,y)に n コマの横並びの1コマ(fw×fh)を step 秒ごとに切り替える)。回転台=足もと中心(1264,896)、OPEN看板=(704,524)から128×48。
     people=Telkom と airtel の前(背景の床の楕円の位置)。回転台(x 1204..1324)・店員・ふたりと重ねない */
- simshop:{bg:'nairobi-sim-v1.png',mode:'wide',base:900,lulu:700,king:860,suit:965,npc:{x:768,top:372,clip:500},fx:'',npcS:{sim_staff:'w-front-man-suit-1',sim_staff2:'w-front-man-dashiki'},
+ simshop:{bg:'nairobi-sim-v1.png',mode:'wide',base:900,lulu:700,king:860,suit:965,npc:{x:768,top:372,clip:500},fx:'',npcP:{sim_staff:{top:384},sim_staff2:{top:389}},npcS:{sim_staff:'n139h56-sim_staff',sim_staff2:'n139h56-sim_staff2'},
   strips:[{img:'nairobi-sim-spinner-strip.png',x:1204,y:596,n:4,fw:120,fh:300,step:.5},{img:'nairobi-sim-blink-strip.png',x:704,y:524,n:2,fw:128,fh:48,step:1}],
   people:[{n:'t-safari-front',x:218,by:702,sw:85},{n:'t-woman-hijab-front',x:1430,by:712,sw:79}]},
  /* ナイロビのホテルの部屋(タスク051): 到着の夜、部屋で休む場面(nbo_room)。人なしの背景をフルブリード。ふたりは後ろ姿(足もと y=884)。075で室内基準に拡大: キング148×248(旧 68×114)・ルル129×200(旧 66×102)=カフェ eikai の主人公と同値。素材を NEAREST で拡大して置く(artSwayZ)。ルル x=690・キング x=846(拡大後に重ならず絨毯 x396-1100 の上)。影(sh)は拡大に合わせた幅(ルル57・キング78=旧 29/36 を表示倍率にそろえた)。人は置かない。
@@ -5218,7 +5218,7 @@ var ART={
     route=壁の地図に航路を引く場面(窓口の「線を引く」会話 bg:'rtmap')だけの設定。bgFix=アニメが描けなかったときの静止画(089: 旧ルートの絵は実際のルートと食い違うので、航路なしの絵に落とす)。
     cities=地図の上の都市の位置(1536×960の座標。地図の枠の内側は x340..1200, y92..478)。segs=区間(出発,到着,横ずれ)。横ずれ -860 は、地図の左はしから出て右はしに入る西まわり */
  ticket:{bg:'ticket-office-bg-clean-noroute.png',mode:'room',tk:{bgFix:'ticket-office-bg-clean-noroute.png',
-  clerk:{n:'tk-clerk',x:768,top:420,clip:596},clerkS:{n:'tk-clerk-star'},lulu:{n:'tk-lulu-back',x:699,by:920},king:{n:'tk-king-back',x:835,by:920},
+  clerk:{n:'tk-clerk',x:768,top:420,clip:596},clerkS:{n:'tk-clerk-star'},by:{desk_star:'n139h114-desk_star',desk_ow:'n139h114-desk_ow'},lulu:{n:'tk-lulu-back',x:699,by:920},king:{n:'tk-king-back',x:835,by:920},
   route:{x0:340,x1:1200,D:.8,sp:15,
    /* 089: 1周目の実際のルート(16区間)。都市の位置は壁の地図(絵)の大陸の上に置いた目安。tag=区間番号の札の位置(絵の座標)。ヨーロッパは都市が近いので、札を輪のように外へ出して線でつなぐ */
    cities:{tok:[1080,193],nbo:[784,237],doh:[905,204],rov:[808,136],ath:[826,164],rom:[806,160],zur:[790,152],fra:[798,142],lon:[766,140],lis:[760,162],nyc:[532,166],hon:[392,206],syd:[1062,333],sin:[1000,256],bkk:[968,222],gum:[1128,268]},
@@ -5228,7 +5228,7 @@ var ART={
  immig:{bg:'nairobi-immigration.png',mode:'wide',base:690,dir:-1,lulu:1290,king:1360,suit:1250,
   /* 窓口の係官(頭と肩だけ。大人の高さ136pxに縮めた絵)。lead=話し相手の係官の窓口。sw=話し相手が officer2(女性)のとき入れ替わる絵 */
   booths:[{n:'o-front-officer-green-1',x:215,top:395,clip:488},{n:'o-front-officer-blue',x:585,top:395,clip:488,sw:'o-front-officer-green-1'},
-   {n:'o-front-officer-green-2',x:951,top:395,clip:488},{n:'o-front-officer-green-passport',x:1319,top:395,clip:488,lead:1,sw:'o-front-officer-blue'}],
+   {n:'o-front-officer-green-2',x:951,top:395,clip:488},{n:'o-front-officer-green-passport',x:1319,top:395,clip:488,lead:1,sw:'o-front-officer-blue',by:{officer:'n139h56-officer',officer2:'n139h56-officer2'}}],
   /* 並ぶ人(後ろ姿)と歩く人(正面)。x=足もとの中心、by=足もとの高さ。高さは大人=キングの約1.1倍(136px。素材を縮めた w- の絵)。奥の人から順に描く */
   crowd:[['back-family',217,686],['back-man-suit-1',215,789],['back-maasai',216,894],
    ['back-backpacker',585,684],['back-woman-hijab',585,788],['back-man-suit-2',584,892],
@@ -5240,12 +5240,12 @@ var ART={
     表示灯の緑ランプは strips で1秒ごとに点滅(2コマ。背景の上・人物より奥)。キングとルルは右から歩いて入り、行列のロープの右に立つ(ルルが左・キングが右)。ロープの中の並ぶ人は後ろ姿 */
  dimmig:{bg:'doha-immigration-v1.png',mode:'wide',base:818,dir:-1,lulu:1052,king:1151,suit:1253,
   strips:[{img:'doha-immigration-lights-strip.png',x:0,y:300,n:2,fw:1536,fh:64,step:1}],
-  booths:[{n:'o-front-officer-blue',x:320,top:511,clip:600,s:.93},{n:'o-front-officer-blue',x:768,top:511,clip:600,s:.93,lead:1},{n:'o-front-officer-blue',x:1216,top:511,clip:600,s:.93}],
+  booths:[{n:'o-front-officer-blue',x:320,top:511,clip:600,s:.93},{n:'o-front-officer-blue',x:768,top:511,clip:600,s:.93,lead:1,by:{d_officer:'n139h52-d_officer'}},{n:'o-front-officer-blue',x:1216,top:511,clip:600,s:.93}],
   glass:{c:'rgba(190,215,226,.22)',r:[[128,380,385,220],[576,380,385,220],[1024,380,385,220]]},
   crowd:[['back-backpacker',300,845],['back-man-thobe',452,845]]},
  dimmig2:{bg:'doha-immigration-v1.png',mode:'wide',base:818,dir:-1,lulu:1052,king:1151,suit:1253,
   strips:[{img:'doha-immigration-lights-strip.png',x:0,y:300,n:2,fw:1536,fh:64,step:1}],
-  booths:[{n:'o-front-officer-blue',x:320,top:511,clip:600,s:.93},{n:'o-front-officer-blue',x:768,top:511,clip:600,s:.93},{n:'o-front-officer-blue',x:1216,top:511,clip:600,s:.93,lead:1}],
+  booths:[{n:'o-front-officer-blue',x:320,top:511,clip:600,s:.93},{n:'o-front-officer-blue',x:768,top:511,clip:600,s:.93},{n:'o-front-officer-blue',x:1216,top:511,clip:600,s:.93,lead:1,by:{d_officer2:'n139h52-d_officer2'}}],
   glass:{c:'rgba(190,215,226,.22)',r:[[128,380,385,220],[576,380,385,220],[1024,380,385,220]]},
   crowd:[['back-backpacker',300,845],['back-man-thobe',452,845]]},
  /* 羽田の出発ゲート(タスク043): 人なしの背景をフルブリード。券で絵が出し分けられる(oneworld=DOHA・Qatar Airways / Star=ISTANBUL・Turkish Airlines)。
@@ -5282,12 +5282,12 @@ var ART={
     主人公は hall 方式: ルル x=716・キング x=800、ともに by=884(キング w148 h248 / ルル w140 h234。tk-*-back を拡大)。吹き出しは x=768, y=200。
     pay=支払いの演出(061 の payFg)をカウンター(上面 y≈510)の上に出すための原点と倍率(旧画面の座標×k を足した位置) */
  javaK:{bg:'nairobi-cafe-java-v1.png',mode:'wide',dep:{lulu:{n:'tk-lulu-back',x:716,by:884,w:140,h:234},king:{n:'tk-king-back',x:800,by:884,w:148,h:248},
-  clerk:{x:768,top:220,clip:520},npcS:{cafe_staff:'t-cafe-java',cafe_staff2:'t-cafe-java'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
+  clerk:{x:768,top:220,clip:520,tops:{cafe_staff:275}},npcS:{cafe_staff:'n139h120-cafe_staff',cafe_staff2:'t-cafe-java'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
  artK:{bg:'nairobi-cafe-art-v1.png',mode:'wide',dep:{lulu:{n:'tk-lulu-back',x:716,by:884,w:140,h:234},king:{n:'tk-king-back',x:800,by:884,w:148,h:248},
-  clerk:{x:768,top:220,clip:520},npcS:{cafe_staff3:'t-cafe-art',cafe_staff4:'t-cafe-art'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
+  clerk:{x:768,top:220,clip:520,tops:{cafe_staff3:267,cafe_staff4:264}},npcS:{cafe_staff3:'n139h120-cafe_staff3',cafe_staff4:'n139h120-cafe_staff4'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
  /* ナイロビ便の機内(タスク085-G): bg cabinQ・vid が nbo_ のとき(nbo_plane1/2)。bg は乗客入り haneda-cabin-qatar-pax-v1.png、配置・strips は hcabin_ow と同じ。 */
  cabinQ:{bg:'haneda-cabin-qatar-pax-v1.png',mode:'wide',strips:[{img:'haneda-cabin-lights-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1}],
-  dep:{lulu:{n:'tk-lulu-back',x:596,by:896,w:172,h:269,sh:73},king:{n:'tk-king-back',x:712,by:896,w:178,h:300,sh:92},npcS:{qr_crew:{n:'ca-front-274',x:1000,by:896,sw:150},qr_crew2:{n:'ca-front-274',x:1000,by:896,sw:150}},bubble:{x:1000,y:610}}},
+  dep:{lulu:{n:'tk-lulu-back',x:596,by:896,w:172,h:269,sh:73},king:{n:'tk-king-back',x:712,by:896,w:178,h:300,sh:92},npcS:{qr_crew:{n:'n139h114-qr_crew',x:1000,by:896,sw:150},qr_crew2:{n:'n139h114-qr_crew2',x:1000,by:896,sw:150}},bubble:{x:1000,y:610}}},
  hcabin_st:{bg:'haneda-cabin-turkish-pax-v1.png',mode:'wide',strips:[{img:'haneda-cabin-lights-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1}],
   dep:{lulu:{n:'tk-lulu-back',x:596,by:896,w:172,h:269,sh:73},king:{n:'tk-king-back',x:712,by:896,w:178,h:300,sh:92},npcS:{tk_crew:{n:'ca-front-274',x:1000,by:896,sw:150}},bubble:{x:1000,y:610}}},
  /* ナイロビの手荷物受け取り(タスク045): 人なしの背景(主ベルトは荷物も中央の島も描かない版)に、荷物6個が楕円の経路を1周 period 秒でまわる。
@@ -5297,6 +5297,7 @@ var ART={
  bagclaim:{bg:'nairobi-baggage-base.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:716,by:884},king:{n:'hall-king-back',x:800,by:884},bubble:{x:1210,y:540}},
   belt:{isl:'nairobi-baggage-island.png',ix:552,iy:602,bags:'nairobi-baggage-bags.png',cw:112,ch:104,ax:56,ay:92,lv:13,n:6,cx:400,cy:330,rx:178,ry:28,period:24,stopFor:['nbo_ev_b_leak'],hero:{i:1,vid:'nbo_bag1',also:['nbo_ev_b_leak'],line:2,th:1.1,tpre:10,creep:.25,ease:1.2,hide:4}},
   /* 同じ便の旅行者(タスク047): nbo_bag1 の5往復のあいだ、ベルトの右端の横に立ち続ける(出入り・移動なし)。n=縮めた素材(126px)、x=足もとの中心、by=足もとの高さ、sw=影の幅(配置の正本プレビューから測定)。絵が読めないときは SP.traveler のドット絵で描く */
+  staff:{vid:'nbo_bag2',n:'n139h56-bag_staff2',x:1040,by:884,sw:60},
   trav:{vid:'nbo_bag1',n:'t-backpacker-front',x:1065,by:708,sw:79}},
  /* ナイロビのホテルのロビー・歌手のイベント(タスク049): 人なしの背景(夜のロビー。右はしの肘かけ椅子のあるラウンジの隅)をフルブリード。
     歌手(正面・大人の高さ136px)はラウンジの隅の手前に立ち、歌っているあいだ 音符(♪)がのぼる(notes)。ルル(左)とキング(右)は広間と同じ後ろ姿で、歌手のほうを向いて少し離れて立つ。 */
@@ -5356,31 +5357,31 @@ var ART={
 var TLU='tk-lulu-back',TKG='tk-king-back';
 /* チェックイン: 赤いカウンター7〜10番。係員(1)は8番、(2)は「となりのカウンター」の9番。カウンターの上端(濃い灰のふた)は y=528。荷物は8番/9番の右どなりのベルト(x 814〜920 / 1130〜1236, 面は y=604) */
 ART.ncheckin1={bg:'nairobi-checkin-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:690,by:925},king:{n:TKG,x:790,by:925},clerk:{x:709,top:388,clip:528},
- npcS:{qr_checkin:'tk-clerk-star',qr_checkin2:'tk-clerk'},bubble:{x:709,y:372},
+ npcS:{qr_checkin:'n139h114-qr_checkin',qr_checkin2:'n139h114-qr_checkin2'},bubble:{x:709,y:372},
  fx:[{k:'shuttle',img:'nairobi-checkin-belt-bag.png',x0:814,x1:920,w:80,h:96,by:604,v:20,wait:2}],
  people:[{n:'t2-safari-back',x:200,by:940},{n:'t2-man-thobe-back',x:330,by:945},{n:'t2-woman-hijab-front',x:1390,by:940}]}};
 ART.ncheckin2={bg:'nairobi-checkin-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1006,by:925},king:{n:TKG,x:1106,by:925},clerk:{x:1025,top:388,clip:528},
- npcS:{qr_checkin:'tk-clerk-star',qr_checkin2:'tk-clerk'},bubble:{x:1025,y:372},
+ npcS:{qr_checkin:'n139h114-qr_checkin',qr_checkin2:'n139h114-qr_checkin2'},bubble:{x:1025,y:372},
  fx:[{k:'shuttle',img:'nairobi-checkin-belt-bag.png',x0:1130,x1:1236,w:80,h:96,by:604,v:20,wait:2}],
  people:[{n:'t2-maasai-back',x:200,by:940},{n:'t2-backpacker-back',x:330,by:945},{n:'t2-man-dashiki-front',x:1390,by:940}]}};
 
 /* 保安検査: 左の手前のベルト(x 0〜528・面 y=648)は X線の機械へ入り、右のベルト(x 862〜1258)は機械から出てくる。トレイは両はしで切る */
 var SECQ=function(it,it2){return [{k:'queue',img:'nairobi-security-items.png',x0:0,x1:528,by:648,v:14,gap:150,items:it},{k:'queue',img:'nairobi-security-items.png',x0:862,x1:1258,by:648,v:14,gap:150,items:it2}]};
 ART.nsec1={bg:'nairobi-security-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:700,by:930},king:{n:TKG,x:800,by:930},bubble:{x:1215,y:400},
- npcS:{sec_n1:{n:'o2-front-officer-green-1',x:1215,by:730,sw:140},sec_n2:{n:'o2-front-officer-blue',x:1215,by:730,sw:130}},
+ npcS:{sec_n1:{n:'n139h114-sec_n1',x:1215,by:730,sw:140},sec_n2:{n:'n139h114-sec_n2',x:1215,by:730,sw:130}},
  fx:SECQ([{c:2,s:0,x:60},{c:3,s:0,x:260}],[{c:1,s:0,x:900},{c:4,s:0,x:1100}]),
  people:[{n:'t2-safari-back',x:200,by:950},{n:'t2-woman-hijab-back',x:330,by:955}]}};
 ART.nsec2={bg:'nairobi-security-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:700,by:930},king:{n:TKG,x:800,by:930},bubble:{x:1215,y:400},
- npcS:{sec_n1:{n:'o2-front-officer-green-1',x:1215,by:730,sw:140},sec_n2:{n:'o2-front-officer-blue',x:1215,by:730,sw:130}},
+ npcS:{sec_n1:{n:'n139h114-sec_n1',x:1215,by:730,sw:140},sec_n2:{n:'n139h114-sec_n2',x:1215,by:730,sw:130}},
  fx:SECQ([{c:4,s:0,x:80},{c:0,s:0,x:300}],[{c:5,s:0,x:880},{c:2,s:0,x:1120}]),
  people:[{n:'t2-maasai-back',x:200,by:950},{n:'t2-backpacker-back',x:330,by:955}]}};
 /* 免税店: 広告画面は左の棚のテレビ(外枠 x 300〜477 / y 280〜393)。レジのカウンターの上端は y=602(右の棚の下) */
 var DFAD={k:'strip',img:'nairobi-dutyfree-screen-strip.png',x:301,y:281,fw:176,fh:112,n:3,every:2.5};
 ART.nduty1={bg:'nairobi-dutyfree-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1130,by:935},king:{n:TKG,x:1240,by:935},clerk:{x:1280,top:417,clip:602},
- npcS:{duty_staff:'tk-clerk',duty_staff2:'o-front-woman-blonde-suit',ev_trav3:{n:'t2-woman-hijab-front',x:1010,by:900}},bubble:{x:1280,y:400},fx:[DFAD],
+ npcS:{duty_staff:'n139h114-duty_staff',duty_staff2:'n139h114-duty_staff2',ev_trav3:{n:'t2-woman-hijab-front',x:1010,by:900}},bubble:{x:1280,y:400},fx:[DFAD],
  people:[{n:'t2-man-thobe-back',x:170,by:930},{n:'t2-woman-hijab-back',x:300,by:940}]}};
 ART.nduty2={bg:'nairobi-dutyfree-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1130,by:935},king:{n:TKG,x:1240,by:935},clerk:{x:1280,top:417,clip:602},
- npcS:{duty_staff:'tk-clerk',duty_staff2:'o-front-woman-blonde-suit'},bubble:{x:1280,y:400},fx:[{k:'strip',img:'nairobi-dutyfree-screen-strip.png',x:301,y:281,fw:176,fh:112,n:3,every:2.5,ph:2.5}],
+ npcS:{duty_staff:'n139h114-duty_staff',duty_staff2:'n139h114-duty_staff2'},bubble:{x:1280,y:400},fx:[{k:'strip',img:'nairobi-dutyfree-screen-strip.png',x:301,y:281,fw:176,fh:112,n:3,every:2.5,ph:2.5}],
  people:[{n:'t2-safari-back',x:170,by:930},{n:'t2-backpacker-back',x:300,by:940}]}};
 
 /* ラウンジ: 座る人6人の配置・ポーズ・向きは正本プレビュー(nairobi-lounge-v2-preview2.png)から測った値(sit は座面に足が着く全身。影なし)。
@@ -5391,17 +5392,17 @@ var LOUNGEPPL=[{id:'hijab',sit:1,n:'t-woman-hijab-sit-front',x:576,by:720},{id:'
  {id:'maasai',sit:1,n:'t-maasai-sit-front',x:1305,by:882,after:{img:'nairobi-lounge-front-054.png',x:1256,y:667}},{id:'backpacker',sit:1,n:'t-backpacker-sit-front',x:1380,by:950},
  {id:'safari',sit:1,n:'t-safari-sit-front',x:545,by:952},{id:'thobe',sit:1,n:'t-man-thobe-sit-front',x:1051,by:938,after:{img:'lounge-front-thobe-table.png',x:0,y:0}}];
 ART.nlounge1={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
- npcS:{lounge_staff:'o-front-woman-blonde-suit'},bubble:{x:1030,y:310},fx:LOUNGEFX,people:LOUNGEPPL}};
+ npcS:{lounge_staff:'n139h114-lounge_staff'},bubble:{x:1030,y:310},fx:LOUNGEFX,people:LOUNGEPPL}};
 ART.nlounge2={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
  npcS:{lounge_guest:{p:'dashiki'}},bubble:{x:1030,y:310},fx:LOUNGEFX,people:LOUNGEPPL}};
 /* ゲート: 窓の外の飛行機=重ね絵を左へゆっくりタキシング(柱・桟の手前には出ない)。FIDS は (1184,356) に静止。受付の机(14番)の上端は y=660 */
 var GATEFX=[{k:'plane',img:'nairobi-gate-plane.png',dx0:70,span:320,v:8,fade:2.5,pause:3,clip:[22,86,1490,506],front:[[760,86,27,506],[1140,86,26,506],[1218,86,39,506],[380,86,26,506],[280,86,42,506],[0,336,1536,16]]},
  {k:'still',img:'nairobi-gate-fids.png',x:1184,y:356}];
 ART.ngate1={bg:'nairobi-gate-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:700,by:940},king:{n:TKG,x:800,by:940},clerk:{x:1290,top:480,clip:660},
- npcS:{gate_agent:'o-front-woman-blonde-suit',gate_agent2:'tk-clerk'},bubble:{x:1290,y:470},fx:GATEFX,
+ npcS:{gate_agent:'n139h114-gate_agent',gate_agent2:'n139h114-gate_agent2'},bubble:{x:1290,y:470},fx:GATEFX,
  people:[{n:'t2-safari-back',x:140,by:950},{n:'t2-man-thobe-back',x:1440,by:950}]}};
 ART.ngate2={bg:'nairobi-gate-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:700,by:940},king:{n:TKG,x:800,by:940},clerk:{x:1290,top:480,clip:660},
- npcS:{gate_agent:'o-front-woman-blonde-suit',gate_agent2:'tk-clerk'},bubble:{x:1290,y:470},fx:GATEFX,
+ npcS:{gate_agent:'n139h114-gate_agent',gate_agent2:'n139h114-gate_agent2'},bubble:{x:1290,y:470},fx:GATEFX,
  people:[{n:'t2-maasai-back',x:140,by:950},{n:'t2-man-dashiki-back',x:1440,by:950}]}};
 /* ナイロビの滞在(タスク058): サファリ(nbo_safari)とマサイマーケット(nbo_market)。背景は人なし・動物なし・布なし(1536×960 フルブリード)。配置の正本は同梱プレビュー(docs/materials/058/*-preview.png)。
    ルル(左)とキング(右)は広間と同じ後ろ姿(hall-lulu-back x=716・hall-king-back x=800、足もと y=884)。プレビューの画素と一致するまで測った位置(最大一致 100%)。
@@ -5532,10 +5533,10 @@ ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,s
    dbag=手荷物(床 y≥600。ベルト2つ。ふたりはベルトの手前 y=930)・dsim=Ooredoo(カウンター天板 y=484。dsim2=列のとなりの人は店員ではないので床に立つ)・dtaxi=乗り場(歩道 y≥840)・dmetro=改札(床 y≥670)
    dlobby=ホテルのロビー(h2。ソファの足の底 y=660。肘かけ椅子の客は右はし)・drest=スークのレストラン(床 y≥660。テーブルは y616〜760)・dbreak=朝食の部屋(h3。床 y≥660)・hotel2=h4 チェックアウトは h1 と同じフロント(hotel-front.png)
    dcheck=出発カウンター(カウンター上端 y=508・床 y≥604)・dsouth=クマの広場(床 y≥600)・dtrain=列車の乗り場(床 y≥600)・dorch=果樹園の広場(石の広場は x504〜1034・y≥800だけ歩ける)・dlng=ラウンジの前(床 y≥640)・dgate=ゲート(床 y≥660)・dcabin=機内(通路 x566〜970・y=940) */
-ART.dbag={bg:'doha-baggage-v1.png',mode:'wide',base:930,dir:-1,lulu:600,king:710,suit:830,npc:{x:1000,px:12},fx:''};
-ART.dsim={bg:'doha-sim-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,suit:830,npc:{x:770,px:12,top:388,clip:484},fx:''};
+ART.dbag={bg:'doha-baggage-v1.png',mode:'wide',base:930,dir:-1,lulu:600,king:710,suit:830,npc:{x:1000,px:12},fx:'',npcS:{d_bag:'n139h74-d_bag',d_officer2:'n139h74-d_officer2'}};
+ART.dsim={bg:'doha-sim-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,suit:830,npc:{x:770,px:12,top:388,clip:484},fx:'',npcS:{d_sim:'n139h74-d_sim'}};
 ART.dsim2={bg:'doha-sim-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,suit:830,npc:{x:1010,px:12},fx:''};
-ART.dtaxi={bg:'doha-taxi-v1.png',mode:'wide',base:935,dir:-1,lulu:520,king:630,suit:740,npc:{x:1000,px:12},fx:''};
+ART.dtaxi={bg:'doha-taxi-v1.png',mode:'wide',base:935,dir:-1,lulu:520,king:630,suit:740,npc:{x:1000,px:12},fx:'',npcS:{d_taxi:'n139h74-d_taxi'}};
 ART.dmetro={bg:'doha-metro-v1.png',mode:'wide',base:920,dir:-1,lulu:560,king:670,suit:780,npc:{x:1010,px:12},fx:''};
 ART.dlobby={bg:'doha-hotel-lobby-v1.png',mode:'wide',base:900,dir:-1,lulu:560,king:670,suit:780,npc:{x:1380,px:12},fx:'',npcS:{c_guest:'n131-doh-guest-map'},npcP:{c_guest:{x:1380,by:760,sit:1}}};
 ART.drest={bg:'doha-restaurant-v1.png',mode:'wide',base:900,dir:-1,lulu:460,king:570,nosuit:1,suit:0,npc:{x:860,px:12},fx:'',npcS:{c_waiter:'n131-doh-waiter',c_waiter2:'n131-doh-waiter'}};
@@ -5704,8 +5705,8 @@ function ARTframe(S,A0,dt){
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
  /* 窓口の係官(入国審査): 頭と肩だけ見せる(窓口の台の高さで切る)。話し相手の窓口は、話すとき小さくうなずいて「…」を出す。そのほかの窓口もゆっくり小さく動く */
  if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null;
-  cf.booths.forEach(function(b,bi){var im2=exi[(lead&&b.sw)?b.sw:b.n],bw=im2.naturalWidth,bob2=b.lead&&speaker&&spSay?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
-   if(b.s){var dw=Math.round(bw*b.s),dh=Math.round(im2.naturalHeight*b.s),vis=Math.min(b.clip-by0,dh);   /* 倍率つきの窓口(タスク064): 最近傍で縮め、頭と肩だけ(clip の高さで切る) */
+  cf.booths.forEach(function(b,bi){var ov=b.by&&b.by[artSpKey()],im2=exi[ov||((lead&&b.sw)?b.sw:b.n)],bw=im2.naturalWidth,bob2=b.lead&&speaker&&spSay?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
+   if(b.s&&!ov){var dw=Math.round(bw*b.s),dh=Math.round(im2.naturalHeight*b.s),vis=Math.min(b.clip-by0,dh);   /* 倍率つきの窓口(タスク064): 最近傍で縮め、頭と肩だけ(clip の高さで切る) */
     ca.drawImage(im2,0,0,bw,vis/b.s,Math.round(b.x-dw/2),by0,dw,vis);
     if(b.lead&&speaker&&spSay)pb=[b.x+Math.round(dw*.4),b.top-18];return}
    ca.drawImage(im2,0,0,bw,b.clip-by0,x0,by0,bw,b.clip-by0);
@@ -5714,9 +5715,9 @@ function ARTframe(S,A0,dt){
   if(pb)artBubble(pb[0],pb[1])}
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
- if(spr&&cf.npc.clip){   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
-  var cw=spr.naturalWidth,cy=cf.npc.top+(spSay&&Math.floor(t*6)%2?-3:0),cx3=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
-  ca.drawImage(spr,0,0,cw,cf.npc.clip-cy,Math.round(cx3-cw/2),cy,cw,cf.npc.clip-cy);if(spSay)artBubble(cx3+Math.round(cw*.3),cf.npc.top-18)}
+ if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
+  var cw=spr.naturalWidth,cy=ctop+(spSay&&Math.floor(t*6)%2?-3:0),cx3=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0);
+  ca.drawImage(spr,0,0,cw,cf.npc.clip-cy,Math.round(cx3-cw/2),cy,cw,cf.npc.clip-cy);if(spSay)artBubble(cx3+Math.round(cw*.3),ctop-18)}
  else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(spSay&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
   if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6);artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*.3),spy-spr.naturalHeight-18)}
@@ -5777,6 +5778,7 @@ function artBelt(cf,exi,te,S){var B=cf.belt,bi=artImg(B.bags),isl=artImg(B.isl),
    ca.drawImage(bi,lv*B.cw,o.i*B.ch,B.cw,B.ch,o.x-B.ax,o.y-B.ay,B.cw,B.ch)}};
  drawG(true);ca.drawImage(isl,B.ix,B.iy);drawG(false);
  if(cf.trav&&S&&S.vid===cf.trav.vid)artTrav(cf.trav);
+ if(cf.staff&&S&&S.vid===cf.staff.vid)artPeople([cf.staff],exi);   /* タスク139: 手荷物の係員 */
  artHall(cf.hall,exi)}
 /* 場面の人(タスク047)。人は「いる」だけ(会話・採点の対象にしない)。足と影は動かさず、腰から上だけ小さく揺れる(037)。縮小は素材づくりの段階(NEAREST)で済んでいて、ここでは拡大縮小しない。
    影: 正本プレビューの楕円(幅 sw の9行。縦の半径は約4画素)。色 rgba(68,70,82,.62)(床で(196,202,210)→(117,121,131)、ベルトの縁で(128,136,148)→(90,95,107)。正本と同じ) */
@@ -5895,7 +5897,7 @@ function artTicket(H,exi,S){
  if(rt&&!S.rtFail){try{ca.save();artRoute(H.route,S);ca.restore()}catch(e){S.rtFail=1;try{ca.restore()}catch(e2){}ca.globalAlpha=1}}
  if(rt&&S.rtFail){var fb=artImg(H.bgFix);if(artOKimg(fb))ca.drawImage(fb,0,0)}
  var star=!!(S.d&&(artSpKey()==='desk_star'||/_star$/.test(String(S.vid||''))));   /* スター側の場面は女性の係員(タスク044) */
- var cl=exi[star&&H.clerkS?H.clerkS.n:H.clerk.n],lu=exi[H.lulu.n],kg=exi[H.king.n],sd=Math.floor(t*.8)%2?3:0,ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
+ var cl=exi[(H.by&&H.by[artSpKey()])||(star&&H.clerkS?H.clerkS.n:H.clerk.n)],   /* by=話し相手ごとの正式な絵(タスク139) */lu=exi[H.lulu.n],kg=exi[H.king.n],sd=Math.floor(t*.8)%2?3:0,ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  /* 係員: 足もとはカウンターの向こうに隠れる。頭と肩〜カウンターの高さまでを描き、腰より上だけ上へ伸び縮み */
  var cw=cl.naturalWidth,chh=cl.naturalHeight,cx=Math.round(H.clerk.x-cw/2),cut=Math.round(chh*.58),vis=H.clerk.clip-H.clerk.top;   /* vis=見える高さ(カウンターの高さまで) */
  ca.drawImage(cl,0,0,cw,Math.min(cut,vis),cx,H.clerk.top-sd,cw,Math.min(cut,vis)+sd);
@@ -5991,8 +5993,8 @@ function artDep(cf,exi,S,te){
  var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
  /* 話し相手が カウンター越しの係員 */
- if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,cy=D.clerk.top+(spSay&&Math.floor(t*6)%2?-3:0);
-  artCounterNpc(cl,D.clerk.x,cy,D.clerk.clip,cs);if(spSay&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*.3),D.clerk.top-18);said=true}
+ if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(spSay&&Math.floor(t*6)%2?-3:0);
+  artCounterNpc(cl,D.clerk.x,cy,D.clerk.clip,cs);if(spSay&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*.3),ct-18);said=true}
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
  var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,spk:1});
  ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;
@@ -6037,7 +6039,7 @@ function artNpcSrc(n){return n.charAt(0)==='@'?n.slice(1)+'.png':'npc/'+n+'.png'
 function artOKimg(i){return i.complete&&i.naturalWidth>0}
 /* この場面が使う人物の絵の名前(npc/ の中)。ひとつでも読めなければ、場面全体が今までの描画に戻る */
 function artExtra(cf){var a=[],i;if(cf.seat&&cf.seat.ca)a.push(cf.seat.ca.n);if(cf.hall)['sage','lulu','king'].forEach(function(k){if(cf.hall[k])a.push(cf.hall[k].n)});if(cf.hall&&cf.hall.clerk)a.push(cf.hall.clerk.n);if(cf.bartender&&cf.bartender.n)a.push(cf.bartender.n);if(cf.stage){var sg=cf.stage.singer;[sg.f,sg.a,sg.b,cf.stage.lulu.n,cf.stage.king.n].forEach(function(n){a.push(n)});(cf.stage.people||[]).forEach(function(q){a.push(q.n)})}if(cf.tk)['clerk','clerkS','lulu','king'].forEach(function(k){if(cf.tk[k])a.push(cf.tk[k].n)});(cf.crowd||[]).forEach(function(c){a.push('w-'+c[0])});
- (cf.booths||[]).forEach(function(b){a.push(b.n);if(b.sw)a.push(b.sw)});if(cf.suitImg)a.push(cf.suitImg.n);(cf.people||[]).forEach(function(q){a.push(q.n)});
+ (cf.booths||[]).forEach(function(b){a.push(b.n);if(b.sw)a.push(b.sw);if(b.by)for(var bk in b.by)a.push(b.by[bk])});if(cf.tk&&cf.tk.by)for(var tkk in cf.tk.by)a.push(cf.tk.by[tkk]);if(cf.suitImg)a.push(cf.suitImg.n);if(cf.staff)a.push(cf.staff.n);(cf.people||[]).forEach(function(q){a.push(q.n)});
  if(cf.npcS)for(var k in cf.npcS)a.push(cf.npcS[k]);if(cf.dep)a=a.concat(artDepNames(cf.dep));return a}
 function artSpKey(){if(!speaker)return null;for(var k in SP)if(SP[k]===speaker)return k;return null}
 /* ============================================================
