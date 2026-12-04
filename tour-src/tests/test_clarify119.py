@@ -60,7 +60,7 @@ def newctx(br, prefs=None):
     return ctx
 def open_scene(ctx, base):
     q = ctx.new_page(); errs = []; q.on('pageerror', lambda e: errs.append(str(e)[:160])); q.route('**/tour/doha/index.html*', hooked)
-    q.goto(base + '/tour/doha/index.html?check=1'); q.wait_for_timeout(1500); q.mouse.click(4, 450); q.wait_for_timeout(500)
+    q.goto(base + '/tour/doha/index.html?check=1&azv=off'); q.wait_for_timeout(1500); q.mouse.click(4, 450); q.wait_for_timeout(500)
     q.evaluate("()=>document.getElementById('chkBtn').click()"); q.wait_for_timeout(150)
     q.evaluate("(v)=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent===v})[0].click()}", 'doh_immig1'); q.wait_for_timeout(600)
     q.click('.btn.go'); q.errs = errs
@@ -112,10 +112,10 @@ with sync_playwright() as pw:
             if s['clar'] and s['ph'] == 'retry': got = True; break
         srA = q.evaluate("()=>window.__srn")
         chk('D1(m%d) 聞き間違い → 相手が聞き返す(phase=retry・G.clar が立つ・まだ先へ進まない)' % mode, got and s['ti'] == 0, s)
-        line = wrong[:1].upper() + wrong[1:].lower() + '?'
         q.wait_for_timeout(100)
         sp = q.evaluate("()=>window.__sayph")
-        chk('D2(m%d) 相手は聞こえた単語を、そのまま疑問形で返す(「%s」)' % (mode, line), any(x['t'] == line for x in sp), [x['t'] for x in sp][:4])
+        big = q.evaluate("()=>((document.querySelector('#msgText .clw')||{}).textContent||'')")
+        chk('D2(m%d) タスク141: 声は「Sorry?」だけ(聞こえた単語は発音しない)・画面に聞こえた単語が疑問形で出る' % mode, any(x['t'] == 'Sorry?' for x in sp) and not any(x['t'].lower() == wrong.lower() + '?' for x in sp) and big == wrong.lower() + '?', ([x['t'] for x in sp][:4], big))
         st = q.evaluate("()=>({tries:__T.G.tries,j:window.__jingles.slice(),shake:window.__shake,bad:document.querySelectorAll('#panel .cue .w.bad, #panel .cue em').length,stat:(document.querySelector('#panel .stat')||{}).textContent,card:!!document.querySelector('#panel .cue'),cardText:[].map.call(document.querySelectorAll('#panel .cue .w'),function(x){return x.textContent}).join(' '),blind:!!document.querySelector('#panel .cue.blind'),weak:__T.save.weak.length,help:__T.save.help,heard:(document.querySelector('#panel .cue .heard')||{}).textContent})")
         chk('D3(m%d) 失敗扱いにしない: 失敗回数0・ブザーなし・シェイクなし・「間違い」の印なし・判定の文字なし・弱点メモ/ヘルプは変わらない' % mode, st['tries'] == 0 and 'buzz' not in st['j'] and st['shake'] == 0 and st['bad'] == 0 and not st['stat'] and st['weak'] == 0, st)
         if mode == 0: chk('D4(m0) カンペは出したまま(文字がそのまま)', st['card'] and st['cardText'] == info['cue'].replace('*', ''), st)
@@ -151,7 +151,7 @@ with sync_playwright() as pw:
         s = q.evaluate("()=>({ti:__T.G.ti,tries:__T.G.tries,say:window.__sayph.map(function(x){return x.t})})")
         maxtries = max(maxtries, s['tries'])
         if s['ti'] >= 1: adv = True; break
-    cl = wrong[:1].upper() + wrong[1:] + '?'
+    cl = 'Sorry?'
     chk('E1 通じないままでも会話は先へ進む(止まらない。3回目にルルが代行)', adv, s)
     chk('E2 聞き返しは1ターンに1回だけ(「%s」を言うのは1回)' % cl, s['say'].count(cl) == 1, [x for x in s['say'] if x == cl])
     chk('E3 言い直しても通じなかった分は既存の失敗の流れ(失敗回数が進む・ブザー)に合流する', maxtries >= 1 and 'buzz' in q.evaluate("()=>window.__jingles"), (maxtries, q.evaluate("()=>window.__jingles")))

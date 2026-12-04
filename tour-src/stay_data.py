@@ -31,10 +31,10 @@ def add(D):
             OT("Yes, like your fingerprints! And over there, do you see the rhino? It is very rare. Please speak quietly.",
                "そう、指紋みたいに！そして向こう、サイが見えますか。とても珍しいんです。静かに話してくださいね。", [
                 O('photo', "Wow, a rhino! Can I take a picture?", "わあ、サイだ！写真を撮ってもいいですか。", card='写真', ico='📷',
-                  rep=("Yes, please! But no flash, and stay close to me.",
+                  rep=("Sure! But no flash, and stay close to me.",
                        "ええ、どうぞ！ただしフラッシュはなしで、わたしのそばにいてくださいね。")),
                 O('quiet', "I see the rhino. I will be very quiet.", "サイが見えます。とても静かにしますね。", card='静かに見る', ico='🤫',
-                  rep=("Good. The rhino cannot see well, but it hears very well.",
+                  rep=("Great. The rhino cannot see well, but it hears very well.",
                        "いいですね。サイは目があまりよくありませんが、耳はとてもいいんです。"))],
                cards=1, fork={'tw': ['rhino']}),
             ("That is our safari! The lion sleeps most of the day, and the ostrich runs very fast. Did you enjoy it?",

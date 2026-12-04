@@ -20,7 +20,7 @@ def add(D):
              star("Hello! Nice to meet you."), ""),
             ("Nice to meet you, too! What would you like to drink?", "",
              star("I would like a cup of tea, please."), ""),
-            ("Of course. Would you like some milk in it?", "",
+            ("Sure. Would you like some milk in it?", "",
              star("Yes, a little milk, please."), ""),
             ("Here you are, with a little milk. Is this your first time in Nairobi?", "",
              star("Yes. It is our first time."), ""),

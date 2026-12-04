@@ -143,7 +143,7 @@ def add(D):
         T("Many people start that way.", "そう始める人は多いです。",
           "I see. Thank you.", "なるほど。ありがとう。",
           by={'A': ("Many people start that way.", "そう始める人は多いです。"),
-              'B': ("Good. Your places will help us choose the ticket.", "よかった。その場所が、券選びの助けになります。")}),
+              'B': ("All right. Your places will help us choose the ticket.", "よかった。その場所が、券選びの助けになります。")}),
         T("Star Alliance has simple rules.", "スターアライアンスは、決まりが簡単です。",
           "Simple rules. That sounds good.", "簡単な決まり。いいですね。"),
         T("Let me show you the rules on the map.", "地図で、決まりをお見せします。",
@@ -203,7 +203,7 @@ def add(D):
           "A third ticket! I didn't know that.", "3つ目の券！知りませんでした。"),
         OT("Do you want the far islands or Canada on this trip?", "この旅に、遠い島やカナダを入れたいですか。", [
             O('A', "No. Hawaii is enough for me.", "いいえ。ハワイで十分です。",
-              rep=("Good. Hawaii is easy.", "よかった。ハワイは簡単です。")),
+              rep=("Excellent. Hawaii is easy.", "よかった。ハワイは簡単です。")),
             O('B', "Yes. I want to go to Tahiti.", "はい。タヒチに行きたいです。", mt='star', why="You want to see Tahiti.", memo='Tahiti',
               rep=("Tahiti. I'll write it down for your next trip.", "タヒチ。次の旅のためにメモしておきます。")),
             O('C', "Yes. I want to travel across Canada.", "はい。カナダを横断したいです。", mt='star', why="You want to travel across Canada.", memo='Canada',

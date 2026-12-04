@@ -50,7 +50,7 @@ def add(D):
        "Hey, my friend! My own music! Take this CD. Only one hundred dollars!", "やあ、友だち！ぼくの自作の音楽だよ！このCDをどうぞ。たったの100ドル！",
        two('', '', "No, thank you. I don't want a CD.", "いいえ、けっこうです。CDはいりません。",
            "No CD? But it is a present for you, my friend!", "CDいらない？でも君へのプレゼントだよ、友だち！",
-           "Of course! My own music. Only one hundred dollars!", "もちろん！ぼくの自作の音楽。たったの100ドル！",
+           "Sure! My own music. Only one hundred dollars!", "もちろん！ぼくの自作の音楽。たったの100ドル！",
            ra=("Too expensive? It is very good music, my friend!", "高すぎる？とてもいい音楽だよ、友だち！")),
        "Okay, okay! Half price, only fifty dollars! Just for you!", "わかった、わかった！半額、50ドルだけ！君だけ特別に！")
     # ---- バンコク: 宝石(トゥクトゥク経由の宝石詐欺。在タイ大使館: 「日本で高く売れる」。高級品は事前に店を調べ、返金制度を確かめる) ----
@@ -58,7 +58,7 @@ def add(D):
        "Hello, my friend! Look, a beautiful gem! You can sell it in Japan. Only three thousand baht!", "こんにちは、友だち！見て、きれいな宝石だよ！日本で売れるよ。たったの3000バーツ！",
        two('', '', "No, thank you. I don't want a gem.", "いいえ、けっこうです。宝石はいりません。",
            "No gem? Many people in Japan love a gem!", "宝石いらない？日本では宝石が大好きな人が多いよ！",
-           "Of course! A beautiful gem. Only three thousand baht!", "もちろん！きれいな宝石。たったの3000バーツ！",
+           "Sure! A beautiful gem. Only three thousand baht!", "もちろん！きれいな宝石。たったの3000バーツ！",
            ra=("Too expensive? It is a very good gem, my friend!", "高すぎる？とてもいい宝石だよ、友だち！")),
        "Okay, okay! Half price, only fifteen hundred baht! Just for you!", "わかった、わかった！半額、1500バーツだけ！君だけ特別に！")
     # ---- ローマ: ピアノ・バーの誘い(ぼったくりバー。旅行者を名乗って誘う。外務省: 知らない人に勧められたバーに入らない) ----
@@ -79,7 +79,7 @@ def add(D):
        "Hey, my friend! Tickets for the big show tonight! Best seats! Only two hundred pounds!", "やあ、友だち！今夜の大きなショーのチケットだよ！いちばんいい席！たったの200ポンド！",
        two('', '', "No, thank you. I will buy tickets at the box office.", "いいえ、けっこうです。チケットは窓口で買います。",
            "The box office? The line is very long, my friend! Buy here!", "窓口？すごく並ぶよ、友だち！ここで買いなよ！",
-           "Of course! Best seats for the big show. Only two hundred pounds!", "もちろん！大きなショーのいちばんいい席。たったの200ポンド！",
+           "Absolutely! Best seats for the big show. Only two hundred pounds!", "もちろん！大きなショーのいちばんいい席。たったの200ポンド！",
            ra=("Too expensive? These are the best seats, my friend!", "高すぎる？いちばんいい席だよ、友だち！")),
        "Okay, okay! Half price, only one hundred pounds! Last chance!", "わかった、わかった！半額、100ポンドだけ！最後のチャンス！",
        [O('bye', "No, thank you. I will go to the official office. Bye!", "いいえ、けっこうです。公式の窓口に行きます。バイバイ！",
@@ -90,7 +90,7 @@ def add(D):
        "Hello, my friend! A flower for you! Take it, take it! Only twenty euros!", "こんにちは、友だち！君に花をあげる！どうぞ、どうぞ！たったの20ユーロ！",
        two('', '', "No, thank you. I don't want a flower.", "いいえ、けっこうです。花はいりません。",
            "No flower? A flower is a gift of love, my friend!", "花いらない？花は愛のプレゼントだよ、友だち！",
-           "Of course! A flower for you. Only twenty euros!", "もちろん！君に花を。たったの20ユーロ！",
+           "Absolutely! A flower for you. Only twenty euros!", "もちろん！君に花を。たったの20ユーロ！",
            ra=("Too expensive? It is a very fresh flower, my friend!", "高すぎる？とても新しい花だよ、友だち！")),
        "Okay, okay! Half price, only ten euros! Just one flower!", "わかった、わかった！半額、10ユーロだけ！花1本だけ！")
     # ---- チューリッヒ: 荷物運びを装う接近(外務省スイス編: 荷物を運んであげると親切を装う接近に注意) ----
@@ -98,7 +98,7 @@ def add(D):
        "Hello, my friend! Heavy bag! Let me carry it for you. Only twenty francs!", "こんにちは、友だち！重そうなかばんだね！運んであげるよ。たったの20フラン！",
        two('', '', "No, thank you. I can carry it myself.", "いいえ、けっこうです。自分で運べます。",
            "Heavy! You are tired, my friend! Give me the bag!", "重いよ！疲れているでしょう、友だち！かばんをちょうだい！",
-           "Of course! I carry your bag. Only twenty francs!", "もちろん！かばんを運ぶよ。たったの20フラン！",
+           "Absolutely! I carry your bag. Only twenty francs!", "もちろん！かばんを運ぶよ。たったの20フラン！",
            ra=("Too expensive? Very easy for you, my friend!", "高すぎる？君はとても楽になるよ、友だち！")),
        "Okay, okay! Half price, only ten francs! I carry it!", "わかった、わかった！半額、10フランだけ！運ぶよ！",
        [O('bye', "No, thank you. I can carry it myself. Bye!", "いいえ、けっこうです。自分で運べます。バイバイ！",

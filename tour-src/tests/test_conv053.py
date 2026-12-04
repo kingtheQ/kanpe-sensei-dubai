@@ -103,7 +103,7 @@ with sync_playwright() as pw:
     chk('B5 3.2秒で選ぶと「遅い」→持ち越し(shillings)・ms が記録される', why.get('shillings') == '遅い' and 3000 < s['w']['shillings']['ms'] < 5000, s['w'].get('shillings'))
     txt = q.evaluate("()=>window.__txt.join('\\n')"); import re
     chk('B6 画面に「復習」「テスト」「間違い」「Word Battle」「Meaning」「点」が出ない(日本語は選ぶカードの単語だけ)', not any(w in txt for w in ['復習', 'テスト', 'Word Battle', 'Meaning!', '間違い', '点']), '')
-    chk('B7 選んだ方法で相手の反応が変わる(カード→"Card is fine")', 'Of course. Card' in txt)
+    chk('B7 選んだ方法で相手の反応が変わる(カード→"Card is fine")', 'Certainly. Card' in txt)
     f = run_java(1, 5600)   # 時間切れのあと 現金
     s = q.evaluate("()=>({w:__T.save.wrec,m:__T.save.missed,seen:__T.save.seen,view:__T.G.view})"); why = dict((m[0], m[3]) for m in s['m'])
     txt = q.evaluate("()=>window.__txt.join('\\n')")

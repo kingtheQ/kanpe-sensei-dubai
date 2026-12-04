@@ -61,6 +61,7 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .win .tag:empty{display:none}
 .win p{margin:0;font-size:22px;line-height:1.45;font-weight:800;min-height:64px}
 #sceneView:has(.reveal) .win p{font-size:27px}
+.win p .clw{font-size:2em;line-height:1.15;color:#c79bff;overflow-wrap:anywhere}
 .win .tap{position:absolute;right:8px;bottom:4px;font-size:10px;color:var(--mute)}
 #panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
 .cue{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 12px 10px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;align-content:center;flex:1;min-height:0;position:relative}
@@ -594,7 +595,7 @@ var DLG={
   {y:"*Which* *one* do you *like* *best*?",jp:"どれがいちばん好きですか。"},
   {n:"I like the almond one. It's sweet, but not too sweet.",jp:"私はアーモンドのが好き。甘いけど、甘すぎないの。"},
   {y:"*Sounds* *delicious*. *Can* I *sit* *here*?",jp:"おいしそう。ここに座っていいですか。"},
-  {n:"Of course. Take your time. The seats are comfortable.",jp:"もちろん。ゆっくりどうぞ。席は座り心地がいいわよ。"},
+  {n:"Sure. Take your time. The seats are comfortable.",jp:"もちろん。ゆっくりどうぞ。席は座り心地がいいわよ。"},
   {y:"*Thank* you! *I'll* *order* *now*.",jp:"ありがとう。いま注文します。"}],
   words:[["dropped","/drɑːpt/","落とした"],["right away","/raɪt əˈweɪ/","すぐに"],["expensive","/ɪkˈspɛnsɪv/","高い"],["cappuccino","/ˌkæpəˈtʃiːnoʊ/","カプチーノ"],["pastry","/ˈpeɪstri/","ペストリー"],["comfortable","/ˈkʌmftərbəl/","座り心地のよい"]]},
  veranda_bad:{who:'Veranda Cafe & Patisserie',lines:[
@@ -748,7 +749,7 @@ var DLG={
   {y:"*Gate* *B* *twenty-five*. *It's* *this* *way*.",jp:"B25ゲートですね。こちらです。"},
   {n:"Is it far from here?",jp:"ここから遠いですか。"},
   {y:"*Not* *far*. *About* *five* *minutes*.",jp:"遠くないです。5分くらいです。"},
-  {n:"Good. Our flight is in an hour.",jp:"よかった。フライトは1時間後です。"},
+  {n:"Very good. Our flight is in an hour.",jp:"よかった。フライトは1時間後です。"},
   {y:"*Then* you have *time*. *Walk* *slowly*.",jp:"それなら時間がありますね。ゆっくり歩いてください。"},
   {n:"Thank you for your help. Have a good trip.",jp:"助けてくれてありがとう。よい旅を。"},
   {y:"*You're* *welcome*. *Have* a *safe* *flight*!",jp:"どういたしまして。安全なフライトを。"}],
@@ -846,7 +847,7 @@ Object.assign(DLG,{
    {y:"It is so *pretty*. *How* *much* is it?",jp:"とてもきれい。いくらですか。"},
    {n:"Today it is eight hundred dirhams. Do you want a gift box?",jp:"今日は800ディルハムです。ギフトボックスはいりますか。"},
    {y:"*Yes*, *please*. Can I *pay* *by* *card*?",jp:"はい、お願いします。カードで払えますか。"},
-   {n:"Of course! She will love it. Thank you!",jp:"もちろん。きっと気に入ります。ありがとう。"},
+   {n:"Certainly! She will love it. Thank you!",jp:"もちろん。きっと気に入ります。ありがとう。"},
    {y:"I *hope* so. *Thank* you *very* *much*!",jp:"そうだといいな。本当にありがとうございます。"}],
   words:[["kandura","/kænˈduːrə/","カンドゥーラ(白い民族衣装)"],["fitting room","/ˈfɪtɪŋ ruːm/","試着室"],["discount","/ˈdɪskaʊnt/","割引"],["final price","/ˈfaɪnəl praɪs/","最終価格"],["necklace","/ˈnɛkləs/","ネックレス"],["by weight","/baɪ weɪt/","重さで"],["gift box","/ɡɪft bɑːks/","ギフトボックス"],["pay by card","/peɪ baɪ kɑːrd/","カードで払う"]]},
  mosque_story:{who:'モスクの受付スタッフ',story:1,bg:'gate',sp:'gate_staff',hero:'kandura',lulu:'sheer',gold:1,
@@ -859,7 +860,7 @@ Object.assign(DLG,{
   lines:[
    {n:"Welcome to the Sheikh Zayed Grand Mosque. How can I help you?",jp:"シェイク・ザイード・グランド・モスクへようこそ。ご用件は何でしょう。"},
    {y:"We would *like* to *visit* the *mosque*, *please*.",jp:"モスクを見学したいのですが。"},
-   {n:"Of course. But I'm sorry, your friend's clothes are see-through. We cannot let her in.",jp:"もちろん。ですが申し訳ありません、お友だちの服は透けています。入っていただけません。"},
+   {n:"Absolutely. But I'm sorry, your friend's clothes are see-through. We cannot let her in.",jp:"もちろん。ですが申し訳ありません、お友だちの服は透けています。入っていただけません。"},
    {y:"*Oh* *no*! *What* should *she* *wear*?",jp:"そんな。何を着ればいいですか。"},
    {n:"Ladies need a long, loose black abaya and a head scarf. Nothing thin or tight.",jp:"女性は長くてゆったりした黒いアバヤと頭の布が必要です。薄いものやぴったりしたものはだめです。"},
    {y:"I *see*. *Please* *wait* a *moment*.",jp:"わかりました。少しお待ちください。"},
@@ -902,7 +903,7 @@ Object.assign(DLG,{
   lines:[
    {n:"Good evening, and welcome to the JW Marriott Marquis Dubai. How may I help you?",jp:"こんばんは。JWマリオット・マーキス・ドバイへようこそ。ご用件は何でしょう。"},
    {y:"*Hello*. Do you have *any* *recommendations* at this *hotel*?",jp:"こんにちは。このホテルでおすすめの場所はありますか。"},
-   {n:"Of course! We recommend the Vault bar. It is on a high floor in the next tower, with a beautiful night view.",jp:"もちろん。バーの「ヴォルト」がおすすめです。となりのタワーの高い階にあり、夜景がきれいです。"},
+   {n:"Sure! We recommend the Vault bar. It is on a high floor in the next tower, with a beautiful night view.",jp:"もちろん。バーの「ヴォルト」がおすすめです。となりのタワーの高い階にあり、夜景がきれいです。"},
    {y:"A *bar* with a *night* *view*? That *sounds* *great*!",jp:"夜景のきれいなバー？ すてきですね。"},
    {n:"Please go to the next tower and take the elevator up. Smart casual is fine. Enjoy your evening!",jp:"となりのタワーへ行って、エレベーターで上がってください。服装はスマートカジュアルでだいじょうぶです。楽しい夜を。"},
    {y:"*Thank* you. We are a *little* *nervous*, *but* *excited*!",jp:"ありがとう。少し緊張していますが、わくわくしています。"},
@@ -1071,7 +1072,7 @@ Object.assign(DLG,{
    {y:"I'm *looking* for a *gift* for my *family*.",jp:"家族へのおくりものを探しています。"},
    {n:"How about our Arabic dates? They are very popular.",jp:"アラビアのデーツはいかがですか。とても人気です。"},
    {y:"*They* look *delicious*. Can I *try* one?",jp:"おいしそう。1つ味見できますか。"},
-   {n:"Of course! Here you are. Chocolate or plain?",jp:"もちろん。どうぞ。チョコとプレーン、どちらですか。"},
+   {n:"Certainly! Here you are. Chocolate or plain?",jp:"もちろん。どうぞ。チョコとプレーン、どちらですか。"},
    {y:"*Chocolate*, *please*. It is so *sweet*!",jp:"チョコをお願いします。とても甘い。"},
    {n:"They come in a gift box. Twenty-five dirhams.",jp:"ギフトボックスに入っています。25ディルハムです。"},
    {y:"I'll *take* *two* *boxes*. Can I pay by *card*?",jp:"2箱ください。カードで払えますか。"},
@@ -1163,7 +1164,7 @@ Object.assign(DLG,{
    {y:"*Two* *tickets*, *please*. *Can* we *board* *now*?",jp:"2枚お願いします。もう乗れますか。"},
    {n:"Welcome aboard! Please sit down and keep your hands inside the boat.",jp:"ご乗船ありがとうございます。座って、手はボートの中に入れておいてください。"},
    {y:"*Okay*. *Can* you *take* a *photo* of *us*, *please*?",jp:"わかりました。写真を撮っていただけますか。"},
-   {n:"Of course! Say cheese! One, two, three!",jp:"もちろん。はい、チーズ。1、2、3。"},
+   {n:"Absolutely! Say cheese! One, two, three!",jp:"もちろん。はい、チーズ。1、2、3。"},
    {y:"*Thank* you. *Look*! *The* *show* is *starting*!",jp:"ありがとう。見て、ショーが始まる。"},
    {n:"Wow, what a beautiful show! Did you like it?",jp:"なんて美しいショーでしょう。気に入りましたか。"},
    {y:"*It* was *amazing*! *The* *water* *danced* with the *music*.",jp:"すばらしかった。水が音楽にあわせて踊っていました。"},
@@ -1189,7 +1190,7 @@ Object.assign(DLG,{
    {y:"*Yes*, *please*! *It* *sounds* *like* *so* *much* *fun*.",jp:"はい、お願いします。とても楽しそう。"},
    {n:"Welcome to our camp! Please sit down. Would you like some Arabic coffee and dates?",jp:"キャンプへようこそ。おかけください。アラビアコーヒーとデーツはいかがですか。"},
    {y:"*Yes*, *please*. *Do* you *have* a *vegetarian* *dinner*?",jp:"はい、お願いします。ベジタリアン向けの夕食はありますか。"},
-   {n:"Of course! The BBQ buffet has vegetarian dishes. Please help yourself.",jp:"もちろん。BBQビュッフェにはベジタリアン料理もあります。ご自由にどうぞ。"},
+   {n:"Sure! The BBQ buffet has vegetarian dishes. Please help yourself.",jp:"もちろん。BBQビュッフェにはベジタリアン料理もあります。ご自由にどうぞ。"},
    {y:"*Thank* you. *It* *smells* *delicious*!",jp:"ありがとう。おいしそうなにおい。"},
    {n:"Now it is show time! First a belly dancer, then a tanoura dancer, and then a fire show.",jp:"さあ、ショーの時間です。最初はベリーダンス、次はタヌーラ、最後は火のショーです。"},
    {y:"*Wonderful*! *I* *can't* *wait*!",jp:"すばらしい。待ちきれません。"},
@@ -1216,7 +1217,7 @@ Object.assign(DLG,{
    {y:"*Thank* you. *It* is *delicious*!",jp:"ありがとう。おいしい。"},
    {n:"How do you like the view? That is Dubai Marina at night.",jp:"景色はいかがですか。これが夜のドバイ・マリーナです。"},
    {y:"*It* is *like* a *dream*. *Can* you *take* a *photo* of *us*?",jp:"夢みたいです。写真を撮ってもらえますか。"},
-   {n:"Of course. Now it is time for the tanoura show. Please enjoy!",jp:"もちろん。これからタヌーラのショーです。お楽しみください。"},
+   {n:"Certainly. Now it is time for the tanoura show. Please enjoy!",jp:"もちろん。これからタヌーラのショーです。お楽しみください。"},
    {y:"*Thank* you. *This* is a *wonderful* *night*!",jp:"ありがとう。すばらしい夜です。"},
    {n:"Thank you for coming. Please watch your step when you leave the boat.",jp:"ご乗船ありがとうございました。降りるときは足元にご注意ください。"}],
   words:[["reservation","/ˌrɛzərˈveɪʃən/","予約"],["boarding","/ˈbɔːrdɪŋ/","乗船"],["upper deck","/ˈʌpər dɛk/","上のデッキ"],["welcome drink","/ˈwɛlkəm drɪŋk/","ウェルカムドリンク"],["buffet","/bəˈfeɪ/","ビュッフェ"],["vegetable curry","/ˈvɛdʒtəbəl ˈkɜːri/","野菜カレー"],["view","/vjuː/","景色"],["watch your step","/wɑːtʃ jɔːr stɛp/","足元に気をつけて"]]},
@@ -1861,12 +1862,29 @@ function clarCheck(res,T){
   if(w&&w.ok){G.clar=null;return {ack:c.tgt}}
   return {fail:1}}   /* 言い直しても通じない: 聞き返しはもうしない。7割以上でも、既存の流れ(失敗)に合流する → finish が onFail へ */
  var p=clarPick(res);return p?{ask:1,tgt:p.tgt,heard:p.heard}:null}
+/* タスク141: スタッフは聞こえた単語を発音しない(声は「Sorry?」だけ)。画面は「Sorry, cross?」で、聞こえた単語だけ約2倍・紫(.clw)。相手の台詞の文字を出さないモードでも、紫の単語は出す */
+var CLAR_SAY='Sorry?';
+function showClarify(heard){
+ clearInterval(G.typeTimer);who.textContent=whoNow()||'';msgText.textContent='';
+ if(!npcHide())msgText.appendChild(document.createTextNode('Sorry, '));
+ msgText.appendChild(el('span','clw',heard+'?'))}
 function onClarify(heard,tgt,T){
  G.clar={s:G.scene,ti:G.ti,tgt:tgt};G.phase='retry';
- var line=heard.charAt(0).toUpperCase()+heard.slice(1)+'?';npcMsg(line,whoNow());spSay=true;
- say(line,.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
+ showClarify(heard);spSay=true;
+ say(CLAR_SAY,.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
 var RETRY=["Sorry, one more time?","Could you say that again, please?","Pardon? Once more, please."];
-var THANKS=["Okay.","Sure.","I see.","Right.","Got it.","Of course."];
+var THANKS=["Okay.","Sure.","I see.","Right.","Got it.","Of course.","All right.","Understood.","Very well.","Certainly.","Noted."];
+/* タスク141: 相槌は、直前に使った6つと、前後の相手の台詞の言い出しと同じものを選ばない */
+var ACKLAST=[];
+function ackKey(s){var m=/^\s*(?:(?:oh|ah),\s*)?(okay|ok|sure|i see|right|got it|of course|all right|alright|understood|very well|noted|certainly)(?: thing| then)?(?=\s*[.!,])/i.exec(s||'');if(!m)return '';var k=m[1].toLowerCase();return k==='ok'?'okay':k==='alright'?'all right':k}
+function ackNear(){var S=G.scene,T=S&&S.turns&&S.turns[G.ti],N=S&&S.turns&&S.turns[G.ti+1],L=[];
+ if(T){L.push(T.npc);if(T.rep)L.push(T.rep.n)}
+ if(N&&!(T&&T.rep)){L.push(N.npc);var by=N.by||{};Object.keys(by).forEach(function(k){L.push(by[k].n)})}
+ return L.map(ackKey)}
+function pickAck(){
+ var near=ackNear(),c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&ACKLAST.indexOf(k)<0});
+ if(!c.length)c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&k!==ACKLAST[ACKLAST.length-1]});
+ var a=c[Math.floor(Math.random()*c.length)];ACKLAST.push(ackKey(a));if(ACKLAST.length>6)ACKLAST.shift();return a}
 /* 086: 聞き取れなかった(認識結果なし)。失敗に数えず、お手本を1回流してまた聞く。強化合宿(camp78)は専用の流れ */
 function onNoResult(){
  if(G.scene&&G.scene.d&&G.scene.d.camp78){gsNoResult();return}
@@ -1896,7 +1914,7 @@ function advance(){
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)}else npcTurn()})}
 function onPass(){
- Snd.jingle('pass');G.phase='pass';G.tries=0;var th=G.ack||THANKS[Math.floor(Math.random()*THANKS.length)];G.ack=null;G.clar=null;npcMsg(th,whoNow());spSay=true;
+ Snd.jingle('pass');G.phase='pass';G.tries=0;var th=G.ack||pickAck();G.ack=null;G.clar=null;npcMsg(th,whoNow());spSay=true;
  say(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */

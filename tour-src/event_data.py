@@ -28,7 +28,7 @@ def add(D):
             O('no', "No, it's not mine.", "いいえ、私のではありません。",
               rep=("Oh, sorry! Then I will take it to the officer.", "あ、失礼しました。では係官に届けます。")),
             O('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。",
-              rep=("Of course. Is this yours? It was on the floor, near the line.", "もちろん。これはあなたのですか。列の近くの床にありました。"))])],
+              rep=("Certainly. Is this yours? It was on the floor, near the line.", "もちろん。これはあなたのですか。列の近くの床にありました。"))])],
         fx='ding')
 
     # b. 手荷物の入口：雨もり。ぬれた旅行者がとなりにいる（005 #3。NBO #11 の出来事。配役はDの例どおり旅行者）
@@ -50,7 +50,7 @@ def add(D):
             O('board', "What time does boarding start?", "搭乗は何時に始まりますか。",
               rep=("Boarding starts forty minutes before the flight.", "搭乗は出発の40分前に始まります。")),
             O('again', "Could you say that again, please?", "もう一度言っていただけますか。",
-              rep=("Of course. Your flight is on time. Have a good trip!", "もちろん。便は定刻どおりです。よい旅を！"))])],
+              rep=("Absolutely. Your flight is on time. Have a good trip!", "もちろん。便は定刻どおりです。よい旅を！"))])],
         fx='ring')
 
     # d. 免税店のあと：ルルがいない。ルルの助けなしで言う。終わるとルルが布を持って走ってくる（005 #13）
@@ -125,7 +125,7 @@ def add(D):
 VARIANTS = [
     # 005 1-4 の種5つ
     ('nbo_plane2', 1, 'sage_3',
-     "Of course. What polite English! Chicken with rice, or vegetable pasta?", "もちろん。なんて丁寧な英語でしょう。チキンとライス、または野菜のパスタです。", None, None),
+     "Sure. What polite English! Chicken with rice, or vegetable pasta?", "もちろん。なんて丁寧な英語でしょう。チキンとライス、または野菜のパスタです。", None, None),
     ('nbo_taxi1', 1, 'nbo_immig2',
      "Sure. Villa Rosa Kempinski? Nice choice. Please wait in this line. The next car is yours.", "かしこまりました。ヴィラ・ローザ・ケンピンスキー？いいですね。この列でお待ちください。次の車があなたたちのです。", None, None),
     ('nbo_sec2', 3, 'nbo_lounge2',

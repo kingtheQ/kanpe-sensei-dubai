@@ -144,7 +144,7 @@ def add(D):
          "*Wow*, *it* *smells* *good*. *What* *is* *it*?", "わあ、いい香り。何ですか。"),
         ("Cardamom. We put it in coffee and tea.", "カルダモンです。コーヒーや紅茶に入れます。",
          "*Can* *I* *taste* *a* *little*?", "少し味見できますか。"),
-        ("Of course. Try this mix for rice, too.", "もちろん。ごはん用のミックスもどうぞ。",
+        ("Certainly. Try this mix for rice, too.", "もちろん。ごはん用のミックスもどうぞ。",
          "*Mmm*. *It* *is* *a* *little* *spicy*.", "うーん。少しからいです。"),
         OT("Only a little! Which one do you want?", "ほんの少しだけです！どれにしますか。", [
     O('cardamom', "One small bag of cardamom, please.", "カルダモンを小さい袋で1つください。", card='カルダモン', ico='🌱',
@@ -235,7 +235,7 @@ def add(D):
          "*Sorry*, *I* *think* *this* *juice* *is* *not* *ours*.", "すみません、このジュースは私たちのではないと思います。"),
         OT("Oh, you are right. I am sorry. It is eighty riyals.", "あっ、そのとおりです。失礼しました。80リヤルです。", [
     O('card', "No problem. Can I pay by card?", "大丈夫です。カードで払えますか。", card='カード', ico='💳',
-      rep=("Yes, card is fine.", "はい、カードで大丈夫です。")),
+      rep=("Sure, card is fine.", "はい、カードで大丈夫です。")),
     O('cash', "No problem. I will pay in cash.", "大丈夫です。現金で払います。", card='現金', ico='💵',
       rep=("Yes, cash is fine.", "はい、現金で大丈夫です。"))],
    cards=1, fork={'tw': ['pay by card']}),
@@ -254,7 +254,7 @@ def add(D):
     d('doh_city_h3', '朝食のとなりのお客さん', 'cbreak', 'c_break', 'ホテルの朝食の部屋。窓から朝の光。となりの人が、コーヒーを手にほほえんだ。', [
         ("Good morning! Did you sleep well?", "おはようございます！よく眠れましたか。",
          "*Yes*, *very* *well*. *The* *bed* *was* *great*.", "はい、とても。ベッドがよかったです。"),
-        ("Good. Is this your first time in Doha?", "よかった。ドーハは初めてですか。",
+        ("Great. Is this your first time in Doha?", "よかった。ドーハは初めてですか。",
          "*Yes*. *We* *only* *have* *one* *night* *here*.", "はい。ここには1泊だけなんです。"),
         ("One night! Then you must see the sea before you go.", "1泊！それなら出発前に海を見なくちゃ。",
          "*The* *sea*? *Is* *it* *close*?", "海？近いですか。"),
@@ -274,7 +274,7 @@ def add(D):
     d('doh_city_h4', 'ホテルのフロント係', 'cbreak', 'c_front2', 'チェックアウトの時間。フロントの人が、にこやかに顔を上げた。', [
         ("Good morning. How can I help you?", "おはようございます。ご用件は？",
          "*We* *are* *checking* *out* *now*. *Can* *you* *keep* *our* *suitcase*?", "今チェックアウトします。スーツケースをあずかってもらえますか。"),
-        OT("Of course. When will you come back for it? Where are you going?", "もちろんです。いつ取りにもどりますか。どちらへ行きますか。", [
+        OT("Absolutely. When will you come back for it? Where are you going?", "もちろんです。いつ取りにもどりますか。どちらへ行きますか。", [
     O('walk', "Around eleven. We want to walk by the sea.", "11時ごろです。海ぞいを歩きたいので。", card='海ぞいの散歩', ico='🌊',
       rep=("A walk by the sea. Nice.", "海ぞいの散歩ですね。いいですね。")),
     O('boat', "Around eleven. We want to take a boat ride.", "11時ごろです。舟に乗りたいので。", card='舟', ico='⛵',
@@ -291,7 +291,7 @@ def add(D):
     d('doh_city_c1', '散歩中の人', 'ccorn', 'c_walker', 'コルニーシュ。三日月の形の湾にそって、遊歩道がつづく。', [
         ("Good morning! Beautiful day, isn't it?", "おはようございます！いい天気ですね。",
          "*Yes*! *Excuse* *me*, *could* *you* *take* *our* *picture*?", "はい！すみません、私たちの写真をとってもらえますか。"),
-        OT("Of course. With the boats, or with the tall buildings?", "もちろん。舟と？それとも高いビルと？", [
+        OT("Sure. With the boats, or with the tall buildings?", "もちろん。舟と？それとも高いビルと？", [
     O('buildings', "With the buildings, please.", "ビルといっしょにお願いします。", card='ビル', ico='🏙️',
       rep=("The buildings. Okay.", "ビルですね。はい。")),
     O('boats', "With the boats, please.", "舟といっしょにお願いします。", card='舟', ico='⛵',
@@ -318,7 +318,7 @@ def add(D):
          "*Okay*. *Is* *there* *a* *life* *jacket*?", "わかりました。救命胴衣はありますか。"),
         ("Yes, for everyone. Safety first!", "はい、全員分あります。安全が第一！",
          "*Good*. *Can* *we* *see* *the* *tall* *buildings* *from* *the* *boat*?", "よかった。舟から高いビルが見えますか。"),
-        ("Yes, the best view! Here, step in slowly.", "はい、いちばんの景色ですよ！どうぞ、ゆっくり乗って。",
+        ("Absolutely, the best view! Here, step in slowly.", "はい、いちばんの景色ですよ！どうぞ、ゆっくり乗って。",
          "*Thank* *you*. *This* *is* *exciting*!", "ありがとう。わくわくする！")],
         [("boat ride", "舟に乗ること"), ("bay", "湾"), ("next", "次の"), ("life jacket", "救命胴衣"), ("step in", "乗りこむ")], conv=1, flow2=1)
 
@@ -378,7 +378,7 @@ def add(D):
     O('sea', "We saw the sea. We loved it.", "海を見ました。とても気に入りました。", card='海', ico='🌊',
       rep=("The sea. Nice.", "海ですね。いいですね。"))],
    cards=1, fork={'tw': ['loved']}),
-        ("Good. Please look at the camera one more time.", "よろしい。もう一度カメラを見てください。",
+        ("All right. Please look at the camera one more time.", "よろしい。もう一度カメラを見てください。",
          "*One* *more* *time*. *Okay*.", "もう一度ですね。はい。"),
         ("Thank you. Have a safe flight. Come back to Qatar.", "ありがとうございます。よい空の旅を。またカタールへ。",
          "*We* *will*. *Goodbye*!", "また来ます。さようなら！")],
@@ -448,7 +448,7 @@ def add(D):
     O('wear', "Yes, I am wearing it now.", "はい、いま着ています。", card='着ている', ico='🧥',
       rep=("Smart. You are ready.", "かしこいですね。準備ばんたんです。"))],
    cards=1, fork={'tw': ['warm coat']}),
-        ("Good. Here is the door. Safe travels, my friend!", "よかった。ここが入口です。よい旅を、友よ！",
+        ("Excellent. Here is the door. Safe travels, my friend!", "よかった。ここが入口です。よい旅を、友よ！",
          "*Thank* *you* *for* *your* *help*!", "助けてくれてありがとう！")],
         [("lost", "迷った"), ("follow", "ついていく"), ("close", "近い"), ("warm coat", "あたたかい上着"), ("safe travels", "よい旅を")], kind='trav', conv=1, flow2=1)
 
@@ -552,7 +552,7 @@ VARIANTS = [
      "Ha, yes! I fly through Doha a lot. Are you looking for the lounge? This is not the door. Please follow me.",
      "ははは、そう！ドーハはよく通るんです。ラウンジをさがしていますか。ここは入口ではありません。ついてきてください。", None, None),
     ('doh_dep_lounge', 4, 'nbo_lounge2',
-     "Good. Here is the door. Safe travels, my friend!", "よかった。ここが入口です。よい旅を、友よ！",
+     "Excellent. Here is the door. Safe travels, my friend!", "よかった。ここが入口です。よい旅を、友よ！",
      "Thank you. Safari njema to you!", "ありがとう。あなたもサファリ・ンジェマ！"),
 ]
 

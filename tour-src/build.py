@@ -1719,6 +1719,7 @@ def common(o, tz):
     # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
     o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
     o = rep(o, "npcMsg(line,whoNow());say(line,.9,G.scene.pitch,", "npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,")
+    o = rep(o, " say(CLAR_SAY,.9,G.scene.pitch,", " sayNpc(CLAR_SAY,.9,G.scene.pitch,")   # タスク141: 聞き返しも話者本人の声
     o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,1,G.scene.pitch,gd(")
     o = rep(o, "  say(T.npc,.95,T.pitch||S.pitch,function(){", "  sayNpc(T.npc,.95,T.pitch||S.pitch,function(){")
     o = rep(o, "stopSay();say(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}", "stopSay();sayLulu(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}")

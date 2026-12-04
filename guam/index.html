@@ -475,7 +475,15 @@ function resolveTurn(t,tagged){var g=GRT[G.tp],o={};for(var k in t)o[k]=t[k];
  o.npc=f(o.npc);o.npcJp=f(o.npcJp,true);o.cue=f(o.cue);o.cueJp=f(o.cueJp,true);return o}
 
 var RETRY=['Sorry, could you say that again?','Pardon? A little slower, please.'];
-var THANKS=['Thank you!','Great.','Perfect.','No problem.'];
+var THANKS=['Thank you!','Great.','Perfect.','No problem.','Wonderful!','Lovely.','Nice!','Excellent.','Got it.','All right.'];
+/* タスク141: 相槌は、直前に使った6つと、前後の相手の台詞の言い出しと同じものを選ばない */
+var ACKLAST=[];
+function ackKey(s){var m=/^\s*(?:(?:oh|ah),\s*)?(thank you|thanks|great|perfect|no problem|wonderful|lovely|nice|excellent|got it|all right|alright)(?=\s*[.!,]|\s+(?:so|very) much)/i.exec(s||'');if(!m)return '';var k=m[1].toLowerCase();return k==='thanks'?'thank you':k==='alright'?'all right':k}
+function pickAck(){
+ var T=G.scene&&G.scene.turns[G.ti],N=G.scene&&G.scene.turns[G.ti+1],near=[ackKey(T&&T.npc),ackKey(N&&N.npc)];
+ var c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&ACKLAST.indexOf(k)<0});
+ if(!c.length)c=THANKS.filter(function(a){return near.indexOf(ackKey(a))<0&&ackKey(a)!==ACKLAST[ACKLAST.length-1]});
+ var a=c[Math.floor(Math.random()*c.length)];ACKLAST.push(ackKey(a));if(ACKLAST.length>6)ACKLAST.shift();return a}
 function parseCue(c){return c.split(' ').map(function(t){return {txt:t.replace(/\*/g,''),s:t.indexOf('*')>=0}})}
 function cueText(c){return c.replace(/\*/g,'')}
 
@@ -1320,7 +1328,7 @@ function onFail(){
 }
 function onPass(){
  G.phase='pass';sfxOK(2);vib([15,25,40]);A.jump=1;G.stat.turns++;G.tries=0;
- var th=THANKS[Math.floor(Math.random()*THANKS.length)];setMsg(th,curWho());say(th,1,curP(),gd(function(){
+ var th=pickAck();setMsg(th,curWho());say(th,1,curP(),gd(function(){
   later(350,function(){if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave()}G.ti++;if(G.ti>=G.scene.turns.length){if(G.camp)campDone();else startWords()}else npcTurn()})}));
 }
 

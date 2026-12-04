@@ -130,7 +130,7 @@ with sync_playwright() as pw:
             if k >= 1 and q.evaluate("(v)=>__T.save.seen[v]>0", vid): q.wait_for_timeout(700); break
         return k, labels
     # タスク057 第1弾: 分かれ目(英語の返事を選ぶ)は2か所→1か所に減らし、日本語の単語カード(061 の flow2)に作り替えた。もう1か所は固定文(本線の返事をカンペで読む)
-    SC = {'nbo_safari': ('safari', ['rhino'], ['写真', '静かに見る'], ['Yes, please! But', 'Good. The rhino'], ['Yes! Its neck']),
+    SC = {'nbo_safari': ('safari', ['rhino'], ['写真', '静かに見る'], ['Sure! But', 'Great. The rhino'], ['Yes! Its neck']),
           'nbo_market': ('market', ['price'], ['値切る', '買う'], ['Ah, you are', 'Wonderful! You'], ['Good choice! Red'])}
     for vid, (place, tw, labs, reps, fixrep) in SC.items():
         q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4 if place == 'safari' else 3, 4 if place == 'safari' else 3, 'day')); q.route('**/tour/index.html*', hooked)

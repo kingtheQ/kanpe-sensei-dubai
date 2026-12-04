@@ -49,7 +49,7 @@ def add(D):
                   rep=("Wonderful! It is easy. Here is the microphone. Please read this card.",
                        "すばらしい！かんたんですよ。マイクをどうぞ。このカードを読んでください。")),
                 O('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。",
-                  rep=("Of course. Could you make the announcement for me? Here is the microphone, and a card to read.",
+                  rep=("Certainly. Could you make the announcement for me? Here is the microphone, and a card to read.",
                        "もちろん。かわりに放送をお願いできますか。マイクと、読むカードです。"))])],
             fx='ding')
 

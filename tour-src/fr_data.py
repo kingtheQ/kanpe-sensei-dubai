@@ -204,7 +204,7 @@ def add(D):
                "A little, but I am OK.", "少し。でも大丈夫です。")],
      'ath': [T("Welcome! Today we have fresh bread and lemon potatoes. Hungry?", "いらっしゃい！今日は焼きたてのパンとレモンポテトがあります。おなかは空いていますか。",
                "Yes, very hungry!", "はい、とてもおなかが空いています！"),
-             T("Good! In Greece, we always share. Where are you from?", "いいですね！ギリシャでは、いつも分け合います。どちらから？",
+             T("Great! In Greece, we always share. Where are you from?", "いいですね！ギリシャでは、いつも分け合います。どちらから？",
                "We are from Japan.", "日本から来ました。")],
      'rom': [T("Ciao! Gelato for you? The pistachio is very good today.", "チャオ！ジェラートはいかが？今日はピスタチオがとてもおいしいですよ。",
                "Yes, please. It looks so good.", "はい、お願いします。とてもおいしそうです。"),
@@ -212,7 +212,7 @@ def add(D):
                "We are from Japan.", "日本から来ました。")],
      'zur': [T("Good day! Would you like a hot drink? The weather is cold today.", "こんにちは！温かい飲み物はいかがですか。今日は寒いですね。",
                "Yes, a hot chocolate, please.", "はい、ホットチョコレートをお願いします。"),
-             T("Of course. Are you here on holiday?", "もちろん。休暇でいらしたのですか。",
+             T("Certainly. Are you here on holiday?", "もちろん。休暇でいらしたのですか。",
                "Yes, we are traveling around the world.", "はい、世界を旅しています。")],
      'fra': [T("Hello! Fresh pretzels, just out of the oven. Would you like one?", "こんにちは！焼きたてのプレッツェルです。ひとついかがですか。",
                "Yes, please. It smells so good!", "はい、お願いします。いい香りです！"),
@@ -257,7 +257,7 @@ def add(D):
         c = f['code']
         pairs = MEET[c] + [OT("Let us keep in touch! Do you have a phone? I can send you messages.", "連絡を取り合いましょう！スマホはありますか。メッセージを送れますよ。", [
             _opt('yes', "Yes! Here is my phone.", "はい！これが私のスマホです。", "Great! Now we are friends. I will message you soon!", "すてき！これで友だちですね。すぐにメッセージするね！"),
-            _opt('please', "Yes, please. Let us be friends!", "はい、ぜひ。友だちになりましょう！", "Of course! Friends for life. I will message you soon!", "もちろん！ずっと友だち。すぐにメッセージするね！"),
+            _opt('please', "Yes, please. Let us be friends!", "はい、ぜひ。友だちになりましょう！", "Sure! Friends for life. I will message you soon!", "もちろん！ずっと友だち。すぐにメッセージするね！"),
             _opt('nice', MEETOPT[c], "ありがとう。忘れません。", "You are so kind. Here is my contact. See you soon!", "やさしいね。連絡先はここ。またね！")])]
         ev(D, 'fr_%s_meet' % c, f['name'], f['meet']['bg'], 'fr_%s' % c, pairs, fx='ding')
 
@@ -268,7 +268,7 @@ def add(D):
 
     tr('doh', "Oh! Careful, the ice! Are you OK?", "あっ！氷に気をつけて！大丈夫ですか。", [
         _opt('ok', "I am OK, thank you.", "大丈夫です、ありがとう。", "Good. Small steps, and hold the rail. Welcome to Lapland!", "よかった。小さな歩幅で、手すりにつかまってね。ラップランドへようこそ！"),
-        _opt('help', "I slipped. Can you help me?", "すべりました。手伝ってもらえますか。", "Of course. Here is my hand. Stand up slowly.", "もちろん。手をどうぞ。ゆっくり立って。"),
+        _opt('help', "I slipped. Can you help me?", "すべりました。手伝ってもらえますか。", "Sure. Here is my hand. Stand up slowly.", "もちろん。手をどうぞ。ゆっくり立って。"),
         _opt('always', "Is the ice always like this?", "氷はいつもこうですか。", "In winter, yes! Walk slowly, like a penguin!", "冬はそうです！ペンギンみたいにゆっくり歩いて！")])
     tr('rvn', "Sorry, sorry! It is so crowded. Excuse me, excuse me!", "ごめんなさい！すごく混んでいて。すみません！", [
         _opt('step', "Please step back.", "下がってください。", "Oh, sorry! Yes, yes. I step back. Have a nice day.", "あ、失礼！はいはい、下がります。よい一日を。"),
@@ -281,7 +281,7 @@ def add(D):
     tr('rom', "Good day. Tickets, please. This is a ticket check.", "こんにちは。切符を拝見します。切符のチェックです。", [
         _opt('ticket', "Here is my ticket.", "これが私の切符です。", "Thank you. That is fine. Have a nice ride!", "ありがとうございます。問題ありません。よい旅を！"),
         _opt('which', "Which one is it? Here you are.", "どれですか。どうぞ。", "Yes, this one. Good. Enjoy Zurich!", "はい、これです。結構です。チューリッヒを楽しんで！"),
-        _opt('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。", "Of course. Your ticket, please. Just show it to me.", "もちろん。切符を見せてください。")])
+        _opt('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。", "Sure. Your ticket, please. Just show it to me.", "もちろん。切符を見せてください。")])
     tr('zur', "Hello! Five rolls for you? Sorry, cash only here.", "こんにちは！ロールパンですね？すみません、ここは現金だけです。", [
         _opt('cards', "Do you take cards?", "カードは使えますか。", "Sorry, no cards. But there is a cash machine, just around the corner.", "ごめんなさい、カードはだめです。でも角を曲がったところに現金の機械があります。"),
         _opt('cash', "I have some cash. Here you are.", "現金があります。どうぞ。", "Perfect! Here is your bag. Have a nice day!", "完璧！袋をどうぞ。よい一日を！"),
@@ -291,8 +291,8 @@ def add(D):
         _opt('right', "Sorry, I will stand on the right.", "すみません、右に立ちます。", "Perfect. That is the London way. Cheers!", "完璧です。それがロンドン流。ありがとう！"),
         _opt('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。", "Stand on the right, please. The left is for walking.", "右に立ってください。左は歩く人用です。")])
     tr('lon', "Your gate does not open? Do you have your card?", "改札が開かないのですか。カードはお持ちですか。", [
-        _opt('help', "Excuse me, can you help me?", "すみません、手伝ってもらえますか。", "Of course. Touch your card on the reader, like this. Now it opens!", "もちろん。カードを読み取り機にタッチして、こうです。ほら、開きました！"),
-        _opt('card', "Yes, I have my card. Here it is.", "はい、カードはあります。これです。", "Good. Touch it on the reader, and wait for the green light.", "いいですね。読み取り機にタッチして、緑のランプを待ってください。"),
+        _opt('help', "Excuse me, can you help me?", "すみません、手伝ってもらえますか。", "Sure. Touch your card on the reader, like this. Now it opens!", "もちろん。カードを読み取り機にタッチして、こうです。ほら、開きました！"),
+        _opt('card', "Yes, I have my card. Here it is.", "はい、カードはあります。これです。", "All right. Touch it on the reader, and wait for the green light.", "いいですね。読み取り機にタッチして、緑のランプを待ってください。"),
         _opt('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。", "Touch your card on the reader. Then the gate opens.", "カードを読み取り機にタッチ。すると改札が開きます。")])
     tr('lis', "Taxi? Taxi, my friend! I take you to the city. Very easy!", "タクシー？友だち、市内まで乗せますよ。簡単です！", [
         _opt('line', "No, thank you. I will wait in line.", "結構です。列に並んで待ちます。", "Okay, okay. Have a nice day!", "わかりました。よい一日を！"),
@@ -300,8 +300,8 @@ def add(D):
         _opt('official', "Are you an official taxi?", "公式のタクシーですか。", "Ah... no. Okay, goodbye!", "あー…いいえ。じゃあさよなら！")])
     tr('nyc', "Whoa, your face is red! Do you have sunscreen?", "おっと、顔が赤いわよ！日焼け止めはある？", [
         _opt('where', "Where can I buy sunscreen?", "日焼け止めはどこで買えますか。", "Any small shop on the street. Buy some and drink water too!", "道ばたのお店ならどこでも。買って、お水も飲んでね！"),
-        _opt('yes', "Yes, I do. Thank you.", "はい、あります。ありがとう。", "Good. Put on more, every day. The sun is strong!", "よかった。毎日たっぷり塗ってね。日ざしが強いから！"),
-        _opt('water', "It is so hot. I need water.", "とても暑いです。お水がほしいです。", "Of course. There is a water stand right there.", "もちろん。すぐそこに水の売り場があるわ。")])
+        _opt('yes', "Yes, I do. Thank you.", "はい、あります。ありがとう。", "Great. Put on more, every day. The sun is strong!", "よかった。毎日たっぷり塗ってね。日ざしが強いから！"),
+        _opt('water', "It is so hot. I need water.", "とても暑いです。お水がほしいです。", "Sure. There is a water stand right there.", "もちろん。すぐそこに水の売り場があるわ。")])
     tr('hon', "Whoa, watch out! The cars come from the right here!", "うわ、危ない！ここは車が右から来るんだ！", [
         _opt('thanks', "Thank you!", "ありがとう！", "No problem! Look right first, then left. Enjoy Sydney!", "いいってこと！まず右、次に左を見て。シドニーを楽しんで！"),
         _opt('forgot', "Thank you! I forgot.", "ありがとう！忘れていました。", "It happens to everyone. Look right first, okay?", "みんなそうなるよ。まず右を見てね。"),
@@ -319,7 +319,7 @@ def add(D):
     EVT = {
      'doh': [T("It is cold here, so I made hot karak by the fire. Try some!", "ここは寒いから、火のそばで熱いカラクを作ったよ。飲んでみて！", "Thank you! It is so warm.", "ありがとう！とてもあたたかいです。"),
              T("Cardamom and a little sugar. Do you like it?", "カルダモンと少しの砂糖。気に入った？", "I love it. It is sweet and warm.", "大好きです。あまくて温かいです。"),
-             T("Good! Warm tea, warm friends. Come again!", "よかった！温かいお茶、温かい友だち。また来てね！", "Thank you. See you again!", "ありがとう。またね！")],
+             T("Very good! Warm tea, warm friends. Come again!", "よかった！温かいお茶、温かい友だち。また来てね！", "Thank you. See you again!", "ありがとう。またね！")],
      'rvn': [T("Welcome! Hold a lantern, and think of a wish.", "ようこそ！ランタンを持って、願いごとを考えて。", "I have a wish. It is a big one.", "願いごとがあります。大きな願いです。"),
              T("Say it softly. The light carries it up.", "そっと言ってみて。光が運んでくれるよ。", "I wish for a happy trip.", "楽しい旅になりますように。"),
              T("Beautiful. Look at the little lights!", "すてき。小さな光を見て！", "They are so pretty. Thank you!", "とてもきれい。ありがとう！")],

@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     chk('A6 おてほんボタンは、この場面のどの画面にも置かない', 'おてほん' not in ' '.join(s['btn']), s['btn'])
     nums = [p for p in s['pan'] if re.search(r'\d+\s*%|7割|\d+\s*/\s*\d+\s*語|\d+/\d+|Nice|Too ', p)]
     chk('A7 発音の数値(%・語数・7割)や判定の文字は、どの画面にも出ない', not nums, nums[:2])
-    chk('A8 店員の反応で返す(カード→ "Of course. Card is fine." / ふつうの返事の "Okay.")', any('Of course. Card is fine.' in m for m in s['msg']))
+    chk('A8 店員の反応で返す(カード→ "Certainly. Card is fine." / ふつうの返事の "Okay.")', any('Certainly. Card is fine.' in m for m in s['msg']))
     chk('A9 支払い: 選んだ方法=カード。払ったあと、コーヒー(茶色)が出る(画素が変わる)', o['kind'] == 'card' and o['res'] and o['px_before'] != o['px_after'] and o['px_after'][0] < 140, o)
     chk('A10 会話が終わるとマップへ戻り、場面の完了(save.seen)が +1。Word Battle・Meaning! は出ない', s['view'] == 'map' and s['seen'].get('nbo_java1') == 1 and 'words' not in s['ph'] and 'reveal' not in s['ph'], (s['view'], s['seen']))
     txt = ' '.join(s['pan'])

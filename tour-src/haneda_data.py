@@ -77,7 +77,7 @@ def add(D):
     d('hnd_gate_ow', '出発ゲートの係員', 'hgateOW', 'gate_agent', '深夜の出発ゲート。大きな窓のむこうに、Qatar Airwaysの飛行機がとまっている。', [
         ("Good evening. Is this your first time on Qatar Airways?", "こんばんは。カタール航空は、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Doha*?", "はい、はじめてです。ここはドーハ行きのゲートですか。"),
         ("Yes, this is Gate 141. Boarding will start soon.", "はい、141番ゲートです。まもなく搭乗が始まります。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
-        OT("Of course. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
+        OT("Certainly. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
             O('quiet', "It is very quiet tonight.", "今夜はとても静かですね。", card='静か', ico='🤫',
               rep=("Yes, it is quiet at night.", "はい、夜は静かです。")),
             O('sleepy', "I am a little sleepy.", "ちょっと眠いです。", card='眠い', ico='😴',
@@ -89,7 +89,7 @@ def add(D):
     d('hnd_gate_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', '深夜の出発ゲート。大きな窓のむこうに、Turkish Airlinesの飛行機がとまっている。', [
         ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Istanbul*?", "はい、はじめてです。ここはイスタンブール行きのゲートですか。"),
         ("Yes, this is Gate 141. Boarding will start soon.", "はい、141番ゲートです。まもなく搭乗が始まります。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
-        OT("Of course. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
+        OT("Certainly. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
             O('quiet', "It is very quiet tonight.", "今夜はとても静かですね。", card='静か', ico='🤫',
               rep=("Yes, it is quiet at night.", "はい、夜は静かです。")),
             O('sleepy', "I am a little sleepy.", "ちょっと眠いです。", card='眠い', ico='😴',
@@ -131,9 +131,9 @@ def add(D):
         ("Thank you. Your seat is on the left, by the window.", "ありがとうございます。お席は左の窓側です。", "*Thank* *you*. *Where* *can* *I* *put* *my* *bag*?", "ありがとう。かばんはどこに置けますか。"),
         OT("In the overhead bin. Let me help you.", "頭上の荷物入れに。お手伝いします。", [
             O('blanket', "That is very kind. May I have a blanket?", "ご親切にどうも。毛布をいただけますか。", card='毛布', ico='🛏️',
-              rep=("Of course. A soft blanket.", "もちろん。やわらかい毛布ですよ。")),
+              rep=("Absolutely. A soft blanket.", "もちろん。やわらかい毛布ですよ。")),
             O('water', "That is very kind. May I have some water?", "ご親切にどうも。お水をいただけますか。", card='お水', ico='💧',
-              rep=("Of course. Some water.", "もちろん。お水ですね。"))],
+              rep=("Sure. Some water.", "もちろん。お水ですね。"))],
            cards=1, fork={'tw': ['overhead bin']}),
         ("It is a night flight, so we will turn the lights down.", "夜の便ですので、ライトを少し暗くしますね。", "*That* *sounds* *nice*. *Good* *night*.", "いいですね。おやすみなさい。"),
         ("Good night. Sleep well. We will land in Doha in the morning.", "おやすみなさい。ぐっすりどうぞ。ドーハには朝に着きます。", "*Thank* *you*. *See* *you* *in* *Doha*!", "ありがとう。ドーハで会いましょう！")],
@@ -143,9 +143,9 @@ def add(D):
         ("Thank you. Your seat is on the left, by the window.", "ありがとうございます。お席は左の窓側です。", "*Thank* *you*. *Where* *can* *I* *put* *my* *bag*?", "ありがとう。かばんはどこに置けますか。"),
         OT("In the overhead bin. Let me help you.", "頭上の荷物入れに。お手伝いします。", [
             O('blanket', "That is very kind. May I have a blanket?", "ご親切にどうも。毛布をいただけますか。", card='毛布', ico='🛏️',
-              rep=("Of course. A soft blanket.", "もちろん。やわらかい毛布ですよ。")),
+              rep=("Absolutely. A soft blanket.", "もちろん。やわらかい毛布ですよ。")),
             O('water', "That is very kind. May I have some water?", "ご親切にどうも。お水をいただけますか。", card='お水', ico='💧',
-              rep=("Of course. Some water.", "もちろん。お水ですね。"))],
+              rep=("Sure. Some water.", "もちろん。お水ですね。"))],
            cards=1, fork={'tw': ['overhead bin']}),
         ("It is a night flight, so we will turn the lights down.", "夜の便ですので、ライトを少し暗くしますね。", "*That* *sounds* *nice*. *Good* *night*.", "いいですね。おやすみなさい。"),
         ("Good night. Sleep well. We will land in Istanbul in the morning.", "おやすみなさい。ぐっすりどうぞ。イスタンブールには朝に着きます。", "*Thank* *you*. *See* *you* *in* *Istanbul*!", "ありがとう。イスタンブールで会いましょう！")],

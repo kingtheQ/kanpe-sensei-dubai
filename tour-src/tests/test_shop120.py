@@ -218,10 +218,10 @@ with sync_playwright() as pw:
         res['msgs'] = q.evaluate("()=>window.__txt"); res['tries'] = q.evaluate("()=>__T.G.tries"); res['weak'] = q.evaluate("()=>__T.save.weak.length")
         q.close(); return res
     r1 = clar_run(False)
-    chk('I1 119: 店番の客の質問で意味のある語(blue)が別の語(blow)に聞こえると、客が「Blow?」と聞き返す(失敗に数えない)', shown('Blow?', r1['msgs']), '')
+    chk('I1 119: 店番の客の質問で意味のある語(blue)が別の語(blow)に聞こえると、客が「Sorry, blow?」と聞き返す(失敗に数えない)', shown('Sorry, blow?', r1['msgs']), '')
     chk('I2 119: 言い直して通じると「Oh, blue!」と合点してから、客の台本の反応(rep)へ進む', shown('Oh, blue!', r1['msgs']) and shown('Oh, nice! Blue is my favorite color.', r1['msgs']) and r1['tries'] == 0, r1['tries'])
     r2 = clar_run(True)
-    chk('I3 119+slow: 言い直しても通じないときは既存の失敗の流れに合流し、客のゆっくり言い直し(slow 1本目)が出て、先へ進む(その後に通れば119どおり「Oh, blue!」)', shown('Blow?', r2['msgs']) and shown(d1['lines'][2]['slow'][0], r2['msgs']) and shown('Oh, nice! Blue is my favorite color.', r2['msgs']), [(shown('Blow?', r2['msgs']), shown(d1['lines'][2]['slow'][0], r2['msgs']), shown('Oh, blue!', r2['msgs'])), [m for i, m in enumerate(r2['msgs']) if i + 1 == len(r2['msgs']) or not r2['msgs'][i + 1].startswith(m)][:14]])
+    chk('I3 119+slow: 言い直しても通じないときは既存の失敗の流れに合流し、客のゆっくり言い直し(slow 1本目)が出て、先へ進む(その後に通れば119どおり「Oh, blue!」)', shown('Sorry, blow?', r2['msgs']) and shown(d1['lines'][2]['slow'][0], r2['msgs']) and shown('Oh, nice! Blue is my favorite color.', r2['msgs']), [(shown('Sorry, blow?', r2['msgs']), shown(d1['lines'][2]['slow'][0], r2['msgs']), shown('Oh, blue!', r2['msgs'])), [m for i, m in enumerate(r2['msgs']) if i + 1 == len(r2['msgs']) or not r2['msgs'][i + 1].startswith(m)][:14]])
     chk('H JSエラーなし', not ERR, ERR[:3])
     br.close()
 print('\nNG:', bad if bad else 'なし')

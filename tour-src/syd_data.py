@@ -138,7 +138,7 @@ def add(D):
             T("Which stop do you need? Check the screen on the train.",
               "どの駅で降りますか。電車の中の画面で確かめてください。",
               "We need the stop for the city.", "街の駅で降ります。"),
-            T("Good. Stay back from the edge when the train comes. Have a good one!",
+            T("Great. Stay back from the edge when the train comes. Have a good one!",
               "いいですね。電車が来るときは、ホームのはしから下がって。いい一日を！",
               "Thank you. You too.", "ありがとう。あなたも。"),
         ],
