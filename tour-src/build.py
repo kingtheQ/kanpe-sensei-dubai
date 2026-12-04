@@ -1661,7 +1661,7 @@ def ev_patches(o):
             " (paTurn(S,T)?paSay:sayNpc)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}")
     o = rep(o, "if(T){spSay=true;say(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}",
             "if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}")
-    o = rep(o, "function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}}", "function stopSay(){sayTok++;if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}")
+    o = rep(o, "function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}}", "function stopSay(){sayTok++;if(typeof SPK!=='undefined')SPK.off();if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}")
     o = rep(o, ".win .tag{position:absolute;", ".win .pa{position:absolute;top:-12px;right:12px;border-radius:4px;padding:0 8px;font-size:12px;font-weight:800;border:2px solid var(--line);background:var(--win);animation:paBlink 1s steps(2) infinite}@keyframes paBlink{50%{opacity:.35}}\n.win .tag{position:absolute;")
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
@@ -1688,6 +1688,9 @@ def ev_patches(o):
     return o
 
 def common(o, tz):
+    # ---- タスク140: 絵(art.js)が無い場面のドットのルルも、声が出ている間は光る ----
+    o = rep(o, "sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);", "pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);")
+    o = rep(o, "function drawFront(){", "function pxLit(who,map,pal,x,y,px){\n if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;\n var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q;for(q in pal)yl[q]='#ffb300';\n c.save();c.globalAlpha=.55+.45*k;c.shadowColor='#ffb300';c.shadowBlur=6+6*k;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}\nfunction drawFront(){")
     o = rep(o, "timeZone:'Asia/Dubai'", "timeZone:'%s'" % tz)
     o = rep(o, "SAVEKEY='kanpe-dubai-save-v2'", "SAVEKEY='kanpe-tour-save-v1'")
     o = rep(o, "if(s0&&s0.gold)save.gold=1;", "if(s0&&s0.gold)save.gold=1;if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;")

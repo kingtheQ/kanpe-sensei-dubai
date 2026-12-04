@@ -2,7 +2,7 @@
 """タスク075 の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_hotelroom075.py
 ホテルの部屋(nbo_room・art nroom)の主人公を室内基準に拡大: キング 114→248px(148×248)・ルル 102→200px(129×200)=カフェ eikai の主人公と同値。
 (1)art 設定: nroom の hall がキング w148/h248・ルル w129/h200・足もと by=884・eikai の dep と同値 (2)nbo_room→nroom の結び(artIdFor)・背景ファイルが不変(sha256)・台本が不変
-(3)画面: 素材(68×114/66×102)を NEAREST で 148×248/129×200 に拡大した絵が足もと y=884 に描かれている・2人が重ならず絨毯(x500-1210)の上・影が拡大に追随・背景は人の外が不変・スーツケース(164px)との比率
+(3)画面: 素材(68×114/66×102)を NEAREST で 148×248/129×200 に拡大した絵が足もと y=884 に描かれている・2人が重ならず左の床(ベッドの左端 x≈497 より左。タスク140)の上・影が拡大に追随・背景は人の外が不変・スーツケース(164px)との比率
 (4)チェックモード(?check=1)から場所 hroom の nbo_room を開ける (5)他の art(eikai・nbar・ほかの hall)は不変・エラーなし・保存キーを増やさない
 実機(スマホ)の見え方は確認できない(未確認)。"""
 import os, sys, re, json, base64, io, hashlib, threading, http.server, socketserver
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     chk('nroom の大きさは eikai(カフェ)の主人公と同値(w/h が同じ)', (H['king']['w'], H['king']['h'], H['lulu']['w'], H['lulu']['h']) == (eik['king']['w'], eik['king']['h'], eik['lulu']['w'], eik['lulu']['h']), eik)
     chk('足もと by=884 は維持・素材は hall-*-back のまま・人(people)は置かない・TV の矩形も不変', H['king']['by'] == 884 and H['lulu']['by'] == 884 and H['king']['n'] == 'hall-king-back' and H['lulu']['n'] == 'hall-lulu-back' and not cfg.get('people') and cfg['tv'] == {'x': 1448, 'y': 116, 'w': 88, 'h': 162} and cfg['bg'] == 'nairobi-hotel-room-v2.png', cfg)
     kb = (H['king']['x'] - 74, H['king']['x'] + 74); lb = (H['lulu']['x'] - 64.5, H['lulu']['x'] + 64.5)
-    chk('2人が重ならない・絨毯(x500-1210)の上に収まる', lb[1] < kb[0] and lb[0] >= 500 and kb[1] <= 1210, (lb, kb))
+    chk('2人が重ならない・左の床に収まる(ベッドの左端 x≈497 より左。タスク140)', lb[1] < kb[0] and lb[0] >= 0 and kb[1] <= 497, (lb, kb))
     # ---- (2) 結び・場面 ----
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     keys0 = sorted(pg.evaluate("Object.keys(localStorage)")); seen0 = pg.evaluate("JSON.stringify(__T.save.seen)")
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     mlu = match(a, lu, H['lulu']['x'], 884, .6); mkg = match(a, kg, H['king']['x'], 884, .6)
     chk('表示サイズ: ルル 129×200・キング 148×248(腰から下の画素が素材の NEAREST 拡大と 90% 以上一致=その大きさで描かれている)', mlu >= 90 and mkg >= 90, (mlu, mkg))
     old_lu = sprite('hall-lulu-back', 66, 102); old_kg = sprite('hall-king-back', 68, 114)
-    chk('旧サイズ(ルル66×102・キング68×114)では描かれていない(拡大された)', match(a, old_lu, 700, 884, .6) < 60 and match(a, old_kg, 836, 884, .6) < 60, (match(a, old_lu, 700, 884, .6), match(a, old_kg, 836, 884, .6)))
+    chk('旧サイズ(ルル66×102・キング68×114)では描かれていない(拡大された)', match(a, old_lu, 170, 884, .6) < 60 and match(a, old_kg, 340, 884, .6) < 60, (match(a, old_lu, 170, 884, .6), match(a, old_kg, 340, 884, .6)))
     # ぼかし拡大でない: 拡大後の色が素材の色だけ(補間の中間色が出ない)
     cols = lambda sp: {tuple(p[:3]) for p in sp.reshape(-1, 4) if p[3] == 255}
     kreg = a[884 - 248:872, H['king']['x'] - 74:H['king']['x'] + 74]   # 足もとの影(y872〜884。半透明で床と混ざる)は除く。v2の部屋は足もとが暗い絨毯のため; kc = {tuple(p) for p in kreg.reshape(-1, 3).tolist()}
@@ -85,7 +85,7 @@ with sync_playwright() as pw:
     def shadow_w(x0, x1, by):   # 足もとの下(by+1〜by+8)で、背景と違う画素の横の幅(窓 [x0,x1) の中)
         d = (np.abs(a[by + 1:by + 9, x0:x1] - bgp[by + 1:by + 9, x0:x1]).sum(2) > 40).any(0); xs = np.where(d)[0]
         return int(xs.max() - xs.min() + 1) if len(xs) else 0
-    sl, sk = shadow_w(560, 758, 884), shadow_w(758, 980, 884)
+    sl, sk = shadow_w(80, 244, 884), shadow_w(244, 440, 884)
     chk('影が足もとに描かれ、拡大に追随している(幅: ルル 57×2≈114・キング 78×2≈156 / 旧は 58・72。測定窓は±90px)', 100 <= sl <= 120 and 140 <= sk <= 165, (sl, sk))
     # 背景は人の外が不変: キングの頭(y≈636)より上
     same = float((a[0:630, :] == bgp[0:630, :]).all(axis=2).mean())

@@ -5,7 +5,7 @@
 (3)タクシー(nbo_taxi1/2): 背景が nairobi-taxi-v1.png・既存の会話が進む・fx は無し
 (4)旅行者: SIM2人・タクシー2人。相手・ふたり・回転台と重ならない・絵が描かれている
 (5)ホテルの部屋 hroom: 到着タブの hsong の次・v 空(場面の数・完了条件・save.seen に入らない)・タクシーのあとに開く
-(6)nbo_room: 背景 nairobi-hotel-room-v2.png・後ろ姿のふたり(足もと y=884、ルル x=690・キング x=846。075で拡大)・人なし・発音課題/マイク/採点なし・6つの台詞が読み上げ+表示で進む・マップへ戻る
+(6)nbo_room: 背景 nairobi-hotel-room-v2.png・後ろ姿のふたり(足もと y=884、ルル x=170・キング x=340=タスク140で左の床へ。075で拡大)・人なし・発音課題/マイク/採点なし・6つの台詞が表示で進み、読み上げはルルの3つだけ(タスク140: キングは無音)・マップへ戻る
 (7)TV画面の矩形(x1448-1536 / y116-278)が art 設定にあり、画面には何も映っていない
 (8)絵が読めないときは今までのドット描画に落ちる(真っ暗にならない)
 (9)ドーハ側の art 設定の入口(artIdFor)・049/050 の場面は変わらない  (10)画面に「勉強・テスト・測定・練習」の言葉がない
@@ -174,8 +174,8 @@ with sync_playwright() as pw:
     chk('art 設定に TV画面の矩形 tv:{x:1448,y:116,w:88,h:162}(= x1448-1536 / y116-278)が記録されている', tv == {'x': 1448, 'y': 116, 'w': 88, 'h': 162}, tv)
     chk('TVには何も映っていない(その矩形の画素が背景のまま)', frac_same(sn[116:278, 1448:1536], bgR[116:278, 1448:1536]) == 1.0)
     hl = pg.evaluate("(function(){var h=__T.ART.nroom.hall;return [h.lulu.n,h.lulu.x,h.lulu.by,h.king.n,h.king.x,h.king.by,!!h.sage,(__T.ART.nroom.people||[]).length]})()")
-    chk('ふたりは後ろ姿(hall-lulu-back/hall-king-back)・足もと y=884・ルル x=690・キング x=846(075で室内基準に拡大。大きさは test_hotelroom075.py)・人は置かない', hl == ['hall-lulu-back', 690, 884, 'hall-king-back', 846, 884, False, 0], hl)
-    for nm, n, x, w, h in [('ルル', 'hall-lulu-back', 690, 129, 200), ('キング', 'hall-king-back', 846, 148, 248)]:
+    chk('ふたりは後ろ姿(hall-lulu-back/hall-king-back)・足もと y=884・ルル x=170・キング x=340(タスク140。075で室内基準に拡大。大きさは test_hotelroom075.py)・人は置かない', hl == ['hall-lulu-back', 170, 884, 'hall-king-back', 340, 884, False, 0], hl)
+    for nm, n, x, w, h in [('ルル', 'hall-lulu-back', 170, 129, 200), ('キング', 'hall-king-back', 340, 148, 248)]:
         b = (x - w // 2, 884 - h, x - w // 2 + w, 884)
         chk('%s が描かれている(足もと y=884)' % nm, frac_same(sn[b[1]:b[3], b[0]:b[2]], bgR[b[1]:b[3], b[0]:b[2]]) < .85)
     txt = pg.evaluate("document.body.innerText"); chk('部屋の入り: 画面に「勉強・テスト・測定・練習」の言葉がない', not any(w in txt for w in FORBID))
@@ -193,7 +193,7 @@ with sync_playwright() as pw:
     try: pg.wait_for_function("__T.G.view==='map'", timeout=8000)
     except Exception: pass
     chk('やりとりが終わるとマップに戻る', pg.evaluate("__T.G.view") == 'map')
-    say = [x for x in pg.evaluate("window.__say") if x in LINES]; chk('6つの台詞がすべて読み上げられた', say == LINES, say)
+    say = [x for x in pg.evaluate("window.__say") if x in LINES]; chk('読み上げはルルの3つだけ(キングの3つは無音。タスク140)', say == LINES[0::2], say)
     chk('部屋の場面は保存の記録(save.seen)を変えない', pg.evaluate("JSON.stringify(__T.save.seen)") == seen0)
     chk('発音の保存(kanpe-pron-v1)を作っていない', pg.evaluate("localStorage.getItem('kanpe-pron-v1')") is None)
     chk('エラーなし(部屋)', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs')); pg.context.close()

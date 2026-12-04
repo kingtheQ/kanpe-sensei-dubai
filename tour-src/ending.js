@@ -119,7 +119,7 @@ function e3(){
     b.addEventListener('click',function(){
      if(b.disabled)return;b.disabled=true;
      applyCtx(endCtx('king','King'));spX=0;setMsg('We went!','King');
-     say('We went!',1,1,gd(function(){later(900,function(){clearPanel();e4()})}))})})})})}
+     stopSay();spSay=false;later(2100,function(){clearPanel();e4()})   /* タスク140: キングの台詞は文字だけ。間合いは読み上げ(約1.2秒)＋0.9秒のまま */})})})})}
 
 /* ---------- 比べるための組み立て(013 第2・4章) ---------- */
 function endToks(){return DECL_TEXT.split(' ')}

@@ -42,9 +42,9 @@ chk('ズーリッヒ: ルル x960・キング x1096・係員 x1310(足もと y92
 chk('フランクフルト: ルル x520・キング x656・係員 x860(足もと y884のまま。ベッドの左の床)',
     all(s in pos['frafhotel'] for s in ["lulu:{n:'hall-lulu-back',x:520,by:884}", "king:{n:'hall-king-back',x:656,by:884}", "x:860,by:884,sw:70"]))
 # 調整なしの場面は現行の位置のまま
-chk('ホノルル・シドニー・リスボン・ナイロビは人物の位置を変えていない',
+chk('ホノルル・シドニー・リスボンは人物の位置を変えていない・ナイロビはタスク140の左の床',
     all(s in pos['lishotel'] for s in ['x:760,by:936', 'x:896,by:936', 'x:1060,by:936']) and all(s in pos['honhotel'] for s in ['x:470,by:884', 'x:606,by:884', 'x:1010,by:925']) and all(s in pos['sydhotel'] for s in ['x:470,by:925', 'x:606,by:925', 'x:1010,by:925'])
-    and all(s in pos['nroom'] for s in ['x:690,by:884,w:129,h:200', 'x:846,by:884,w:148,h:248']))
+    and all(s in pos['nroom'] for s in ['x:170,by:884,w:129,h:200', 'x:340,by:884,w:148,h:248']))
 # (3) ズーリッヒ・フランクフルト: 足もとの位置が床の色(ベッドの白でない)
 def px(f, x, y): return Image.open(os.path.join(ART, f)).convert('RGB').getpixel((x, y))
 def bedlike(c): return min(c) >= 240 and max(c) - min(c) <= 10   # ベッドのリネン(ほぼ白)

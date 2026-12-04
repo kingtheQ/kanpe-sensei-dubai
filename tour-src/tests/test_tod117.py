@@ -120,7 +120,7 @@ with sync_playwright() as pw:
             said = [t for t in pg.evaluate("window.__say") if t in [l['en'] for l in song_data.BARQ_SCENE['lines']] + ['It is still early. The bar looks closed.']]
             want = [l['en'] for l in song_data.BARQ_SCENE['lines']]
             if s == 'm': want[1] = 'It is still early. The bar looks closed.'
-            chk('[%s] 静かなバーの台詞4つが順に読み上げられた' % s, said == want, said)
+            chk('[%s] 静かなバーはルルの台詞2つが順に読み上げられ、キングの2つは無音(タスク140)' % s, said == want[0::2], said)
         else:
             chk('[%s] Balcony Bar → 会話 nbo_bar1(絵 nbar)' % s, sc == ['nbo_bar1', 'nbar'], sc)
             pg.click('button.btn.go'); pg.wait_for_timeout(500)

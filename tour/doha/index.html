@@ -2331,7 +2331,7 @@ function sayNative(text,rate,pitch,done,who){
  var my=++sayTok,fired=false;function fin(){if(fired||my!==sayTok)return;fired=true;if(done)done()}
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*PREF.rate;u.pitch=pitch||1;u.volume=Math.max(0,Math.min(1,PREF.voice/100*volMul(who)));u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
  setTimeout(fin,text.length*85+2200)}
-function stopSay(){sayTok++;if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
+function stopSay(){sayTok++;if(typeof SPK!=='undefined')SPK.off();if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
 function parseCue(c){return c.split(' ').map(function(k){return {txt:k.replace(/\*/g,''),s:k.indexOf('*')>=0}})}
 function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod});i+=2}else i++}return T}
@@ -2345,13 +2345,17 @@ function drawCrowd(){
   var moving=Math.abs(Math.cos(t*n.sp+n.ph))>.15,m=moving&&Math.floor(t*5+n.ph)%2?n.map2:n.map;
   c.globalAlpha=.18;R('#000',x+3,n.y-2,30,3);c.globalAlpha=1;
   sp2(m,n.pal,x,n.y-m.length*3,3)})}
+function pxLit(who,map,pal,x,y,px){
+ if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;
+ var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q;for(q in pal)yl[q]='#ffb300';
+ c.save();c.globalAlpha=.55+.45*k;c.shadowColor='#ffb300';c.shadowBlur=6+6*k;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}
 function drawFront(){
  var S=G.scene,an=S&&S.anim;
  var hx=76,hk=OUT.hero==='kandura',hm=hk?HKMAP:HEROMAP,hpal=hk?HKPAL:HPAL,hh=hm.length*4;
  if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}
  if(OUT.lvis){
   var lx=24+OUT.ldx,ab=OUT.lulu==='abaya',lb=(luHelp&&Math.floor(t*7)%2)?-3:((luTalk&&spSay&&Math.floor(t*6)%2)?-2:0),by=147-BUDDYMAP.length*4+(Math.floor(t*2)%2?0:1)+OUT.ldy+lb;
-  c.globalAlpha=.22;R('#000',lx+2,145,36,4);c.globalAlpha=1;sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);
+  c.globalAlpha=.22;R('#000',lx+2,145,36,4);c.globalAlpha=1;pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);
   if(OUT.lulu==='sheer'){c.globalAlpha=.5;R('#ffc9e0',lx+4,by+12,32,16);c.globalAlpha=.85;for(var q=0;q<6;q++)R('#fff',lx+6+q*5,by+14+(q%2)*6,2,2);c.globalAlpha=1}
   if(OUT.gold){R('#ffe27a',lx+16,by+24,8,4);R('#fff',lx+16,by+24,2,2)}
   if(luHelp){var kk=Math.floor(t*8)%3,bb=by-4;for(var q=0;q<3;q++){var hq=5+q*4;R(q<=kk?'#e8452c':'#7a2a1c',lx+4+q*5,bb-hq,3,hq)}T('♪',lx+22,bb-10,10,'#e8452c')}
@@ -4457,7 +4461,21 @@ var AZV=(function(){
  return A})();
 
 /* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
+/* ===== 話者ハイライトの土台(タスク140): いま声を出している人の絵を光らせる =====
+   TARGETS にある話者だけが光る(いまはルルだけ)。ほかの話者へ広げるときは TARGETS に足し、その人を描く所を artLit(art.js)で包む。
+   say() が始めたら点き、読み終わり・stopSay()・次の発話で消える。st=その発話の sayTok(別の経路の読み上げに割りこまれたら消える)。body には spk-話者 のクラス(DOM の絵は CSS で光らせる)。 */
+var SPK={TARGETS:{lulu:1},who:null,k:0,st:0,
+ start:function(w){this.k++;this.who=this.TARGETS[w]?w:null;this.st=-1;this.sync();return this.k},
+ end:function(k){if(k===this.k){this.who=null;this.sync()}},
+ off:function(){this.k++;this.who=null;this.sync()},
+ lit:function(w){return this.who===w&&(this.st===-1||this.st===sayTok)},
+ sync:function(){try{var s=this;Object.keys(s.TARGETS).forEach(function(w){document.body.classList.toggle('spk-'+w,s.lit(w))})}catch(e){}}};
+setInterval(function(){if(SPK.who)SPK.sync()},150);
 function say(text,rate,pitch,done,who){
+ var k=SPK.start(AZV?AZV.who(text,pitch,who):null);
+ sayVoiced(text,rate,pitch,function(){SPK.end(k);if(done)done()},who);
+ if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
+function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
  if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done,who||sp)}
@@ -4465,7 +4483,7 @@ function say(text,rate,pitch,done,who){
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
-  sayNative(text,rate,pitch,done,who||sp)}
+  var k=SPK.k;sayNative(text,rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
  guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
  AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;
@@ -5330,9 +5348,9 @@ var ART={
  simshop:{bg:'nairobi-sim-v1.png',mode:'wide',base:900,lulu:700,king:860,suit:965,npc:{x:768,top:372,clip:500},fx:'',npcP:{sim_staff:{top:384},sim_staff2:{top:389}},npcS:{sim_staff:'n139h56-sim_staff',sim_staff2:'n139h56-sim_staff2'},
   strips:[{img:'nairobi-sim-spinner-strip.png',x:1204,y:596,n:4,fw:120,fh:300,step:.5},{img:'nairobi-sim-blink-strip.png',x:704,y:524,n:2,fw:128,fh:48,step:1}],
   people:[{n:'t-safari-front',x:218,by:702,sw:85},{n:'t-woman-hijab-front',x:1430,by:712,sw:79}]},
- /* ナイロビのホテルの部屋(タスク051): 到着の夜、部屋で休む場面(nbo_room)。人なしの背景をフルブリード。ふたりは後ろ姿(足もと y=884)。075で室内基準に拡大: キング148×248(旧 68×114)・ルル129×200(旧 66×102)=カフェ eikai の主人公と同値。素材を NEAREST で拡大して置く(artSwayZ)。ルル x=690・キング x=846(拡大後に重ならず絨毯 x396-1100 の上)。影(sh)は拡大に合わせた幅(ルル57・キング78=旧 29/36 を表示倍率にそろえた)。人は置かない。
+ /* ナイロビのホテルの部屋(タスク051): 到着の夜、部屋で休む場面(nbo_room)。人なしの背景をフルブリード。ふたりは後ろ姿(足もと y=884)。075で室内基準に拡大: キング148×248(旧 68×114)・ルル129×200(旧 66×102)=カフェ eikai の主人公と同値。素材を NEAREST で拡大して置く(artSwayZ)。タスク140: ベッドの上に見えていたので、部屋の左側の床へ(ルル x=170・キング x=340。ベッドの左端は y=884 で x≈497)。影(sh)は拡大に合わせた幅(ルル57・キング78=旧 29/36 を表示倍率にそろえた)。人は置かない。
     tv=壁のTV画面の矩形(1536×960座標)。今回は何も映さない。将来の映画場面のために名前つきで記録しておく */
- nroom:{bg:'nairobi-hotel-room-v2.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:690,by:884,w:129,h:200,sh:57},king:{n:'hall-king-back',x:846,by:884,w:148,h:248,sh:78}},tv:{x:1448,y:116,w:88,h:162}},
+ nroom:{bg:'nairobi-hotel-room-v2.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:170,by:884,w:129,h:200,sh:57},king:{n:'hall-king-back',x:340,by:884,w:148,h:248,sh:78}},tv:{x:1448,y:116,w:88,h:162}},
  hotel:{bg:'hotel-front.png',mode:'room',base:895,lulu:250,king:450,suit:560,npc:{x:1290,px:15,top:262,clip:412},fx:'hotel',npcS:{c_front:'o-front-woman-blonde-suit'}},
  /* ドーハのコルニーシュ(タスク070): 朝・人なしの背景(1536×960)。絵に文字は一切なし。対象は bg ccorn の4場面(doh_city_c1/c2/c3・doh_ev_j_ask。結びは doha 側 artIdFor だけ)。
     ふたりは右の端から歩いて入り、ルル x=1060・キング x=1180(足もと y=884)で止まる(dir:-1)。スーツケースは左どなり。相手は左の広い舗道(ベンチの手前)。
@@ -5784,6 +5802,33 @@ if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
 function artShow(on){if(ARTSHOW===on)return;ARTSHOW=on;cv.hidden=!!on;cvA.hidden=!on}
 function artR(col,x,y,w,h){ca.fillStyle=col;ca.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+/* 話者ハイライト(タスク140): draw() が描く絵の形をうすい板に写し、その形の明るいふち＋ぼんやりした光を先に描いて、上に絵をそのまま描く(絵はぼかさない)。ゆっくり明滅(1.6秒)。
+   (cx,by,w,h)=絵の足もとの中心と大きさ。光っていないときは draw() だけ。 */
+var ARTLITCV=null,ARTLIT={n:0};
+function artLit(who,cx,by,w,h,draw){
+ if(!(typeof SPK!=='undefined'&&SPK.lit(who))){draw();return}
+ var P=48,x0=Math.round(cx-w/2)-P,y0=Math.round(by-h)-P,W=Math.ceil(w)+P*2,H=Math.ceil(h)+P*2;
+ var o=ARTLITCV||(ARTLITCV=document.createElement('canvas'));o.width=W;o.height=H;
+ var g=o.getContext('2d'),real=ca;g.imageSmoothingEnabled=false;g.translate(-x0,-y0);
+ ca=g;try{draw()}finally{ca=real}
+ g.setTransform(1,0,0,1,0,0);
+ function tint(col){g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,W,H)}
+ function ring(r){for(var i=0;i<8;i++){var a=i*Math.PI/4;ca.drawImage(o,x0+Math.round(Math.cos(a)*r),y0+Math.round(Math.sin(a)*r))}}
+ var k=.5+.5*Math.sin(t*6.2832/1.6);ARTLIT.n++;
+ ca.save();ca.globalAlpha=.55+.45*k;
+ tint('#ffb300');ca.shadowColor='#ffb300';ca.shadowBlur=24+20*k;ca.drawImage(o,x0,y0);ca.drawImage(o,x0,y0);ca.shadowBlur=0;ca.shadowColor='transparent';ring(9);
+ tint('#fff6a8');ring(4);
+ ca.restore();
+ draw()}
+/* 機内食の絵(ルルは背景に描きこみ)用: ルルの形の外側だけに光を描く */
+var ARTMEALLULU=[[456,520],[456,422],[478,420],[478,362],[455,360],[445,340],[445,298],[455,282],[478,282],[478,240],[498,222],[525,203],[662,203],[695,224],[710,242],[710,270],[730,282],[742,300],[742,340],[730,358],[710,362],[710,422],[730,445],[730,520]];
+function artLitPoly(who,pts){
+ if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;
+ function path(){pts.forEach(function(p,i){if(i)ca.lineTo(p[0],p[1]);else ca.moveTo(p[0],p[1])});ca.closePath()}
+ var k=.5+.5*Math.sin(t*6.2832/1.6);ARTLIT.n++;
+ ca.save();ca.beginPath();ca.rect(0,0,AW,520);path();ca.clip('evenodd');
+ ca.beginPath();path();ca.lineJoin='round';ca.globalAlpha=.55+.45*k;
+ ca.shadowColor='#ffb300';ca.shadowBlur=24+20*k;ca.strokeStyle='#ffb300';ca.lineWidth=18;ca.stroke();ca.shadowBlur=0;ca.strokeStyle='#fff6a8';ca.lineWidth=8;ca.stroke();ca.restore()}
 function artSprH(img,cx,by,h,flip){var w=Math.round(img.naturalWidth*h/img.naturalHeight),x=Math.round(cx-w/2),y=Math.round(by-h);   /* 表示の高さ h にそろえる(縦横比は素材のまま・NEAREST) */
  if(flip){ca.save();ca.translate(x+w,y);ca.scale(-1,1);ca.drawImage(img,0,0,w,h);ca.restore()}else ca.drawImage(img,x,y,w,h)}
 function artSpr(img,cx,by,flip){var w=img.naturalWidth,h=img.naturalHeight,x=Math.round(cx-w/2),y=Math.round(by-h);
@@ -5882,7 +5927,7 @@ function ARTframe(S,A0,dt){
   if(walking){var lf=Math.floor(te/.2)%4;limg=im[['lulu-walk-a','lulu-walk-b','lulu-walk-c','lulu-walk-b'][lf]];ly=lf%2?-BOB:0}
   else{limg=im['lulu-idle'];ly=Math.floor(t*1.6+.5)%2?-BOB:0}
   if(luHelp&&!walking)ly-=Math.floor(t*7)%2?10:0;
-  var lk=cf.lh?cf.lh/limg.naturalHeight:1;artShadow(lx,B,shw*.8*lk);if(cf.lh)artSprH(limg,lx,B+ly,cf.lh,walking&&dir<0);else artSpr(limg,lx,B+ly,walking&&dir<0);   /* ルルの歩きのコマは右向き。左へ歩くときだけ反転。lh=表示の高さ(085-I) */
+  var lk=cf.lh?cf.lh/limg.naturalHeight:1;artShadow(lx,B,shw*.8*lk);artLit('lulu',lx,B+ly,limg.naturalWidth*(cf.lh?cf.lh/limg.naturalHeight:1),cf.lh||limg.naturalHeight,function(){if(cf.lh)artSprH(limg,lx,B+ly,cf.lh,walking&&dir<0);else artSpr(limg,lx,B+ly,walking&&dir<0)});   /* ルルの歩きのコマは右向き。左へ歩くときだけ反転。lh=表示の高さ(085-I) */
   if(luTalk&&spSay&&!walking)artBubble(lx+20,B-(cf.lh||limg.naturalHeight)-26);
   if(luHelp&&!walking){ca.fillStyle='#e8452c';ca.font='800 26px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('♪',lx+(cf.lh?cf.lh/limg.naturalHeight:1)*limg.naturalWidth*.5,B-(cf.lh||limg.naturalHeight)-12)}}});
  if(OUT.hvis)L.push({by:B,f:function(){var ky=0,kimg;
@@ -5938,14 +5983,14 @@ function artPeople(list,exi){for(var i=0;i<(list||[]).length;i++){var P=list[i],
 function artSeat(H,im,exi,S){
  var ki=im['king-idle'],li=im['lulu-idle'],kd=Math.floor(t*1.1)%2?3:0,ld=Math.floor(t*1.1+.5)%2?3:0;
  ca.save();ca.beginPath();ca.rect(0,0,AW,H.clip);ca.clip();
- ca.drawImage(li,Math.round(H.lulu.x),Math.round(H.lulu.y-ld),Math.round(li.naturalWidth*H.lulu.s),Math.round(li.naturalHeight*H.lulu.s));
+ (function(){var x=Math.round(H.lulu.x),y=Math.round(H.lulu.y-ld),w=Math.round(li.naturalWidth*H.lulu.s),h=Math.round(li.naturalHeight*H.lulu.s);artLit('lulu',x+w/2,y+h,w,h,function(){ca.drawImage(li,x,y,w,h)})})();
  ca.drawImage(ki,Math.round(H.king.x),Math.round(H.king.y-kd),Math.round(ki.naturalWidth*H.king.s),Math.round(ki.naturalHeight*H.king.s));
  ca.restore();
  var ci=exi[H.ca.n];if(!ci)return;var cw=Math.round(ci.naturalWidth*H.ca.s),chh=Math.round(ci.naturalHeight*H.ca.s),hop=spSay&&Math.floor(t*6)%2?-4:0,cx=Math.round(H.ca.x-cw/2),cy=H.ca.by-chh+hop+(Math.floor(t*1.3)%2?-2:0);
  ca.drawImage(ci,cx,cy,cw,chh);
  if(spSay)artBubble(cx+Math.round(cw*.2),cy-20)}
 /* 機内食の場面(タスク048): 背景の絵そのまま。ルルが話しているとき、ルルの頭の上に「…」 */
-function artMeal(M){if(luTalk&&spSay)artBubble(M.bubble.x,M.bubble.y)}
+function artMeal(M){artLitPoly('lulu',ARTMEALLULU);if(luTalk&&spSay)artBubble(M.bubble.x,M.bubble.y)}
 /* 賢者の広間を描く(タスク040)。歩かない。足と影は動かさず、上半身だけ小さく揺れる(タスク037)。話しているとき「…」を出す */
 function artSway(img,cx,by,d){var w=img.naturalWidth,h=img.naturalHeight,x=Math.round(cx-w/2),y=by-h,cut=Math.round(h*.58);
  ca.drawImage(img,0,0,w,cut,x,y-d,w,cut+d);   /* 上半身: 上へd画素のばす(足側は動かない) */
@@ -5966,7 +6011,7 @@ function artStage(H,exi){var L=[],sg=H.singer,fi=exi[sg.f],ai=exi[sg.a],bi=exi[s
   if(sg.notes&&pl){for(var nq=0;nq<3;nq++){var np2=(t*.45+nq/3)%1;ca.globalAlpha=np2<.65?1:(1-np2)/.35;ca.font='800 44px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.lineJoin='round';ca.lineWidth=7;ca.strokeStyle='#05070f';ca.fillStyle='#ffe9a8';
    var nx2=sg.x+28+nq*30+Math.round(Math.sin(t*2+nq*2)*8),ny2=sg.by-sim.naturalHeight-16-np2*70,nc=nq%2?'♫':'♪';ca.strokeText(nc,nx2,ny2);ca.fillText(nc,nx2,ny2)}ca.globalAlpha=1}}});
  var lu=exi[H.lulu.n],kg=exi[H.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
- if(OUT.lvis&&lu&&!lu.bad)L.push({by:H.lulu.by,f:function(){artShadow(H.lulu.x,H.lulu.by,H.lulu.rx||29);artSway(lu,H.lulu.x,H.lulu.by,ld);if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-lu.naturalHeight-26)}});
+ if(OUT.lvis&&lu&&!lu.bad)L.push({by:H.lulu.by,f:function(){artShadow(H.lulu.x,H.lulu.by,H.lulu.rx||29);artLit('lulu',H.lulu.x,H.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,H.lulu.x,H.lulu.by,ld)});if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-lu.naturalHeight-26)}});
  if(OUT.hvis&&kg&&!kg.bad)L.push({by:H.king.by,f:function(){artShadow(H.king.x,H.king.by,H.king.rx||36);artSway(kg,H.king.x,H.king.by,kd)}});
  if(H.spot)artSpot(sg,1);   /* 光の円錐と足もとの光だまり: 人物より先(下)に描く → 観客・ルル・キング・歌手を隠さない */
  L.sort(function(a,b){return a.by-b.by});for(i=0;i<L.length;i++)L[i].f();
@@ -6023,9 +6068,9 @@ function artHall(H,exi){var g=H.globe,gi=g&&artImg(g.img);
    var nx2=H.sage.x+28+nq*30+Math.round(Math.sin(t*2+nq*2)*8),ny2=H.sage.by-sg.naturalHeight-16-np2*70,nc=nq%2?'♫':'♪';ca.strokeText(nc,nx2,ny2);ca.fillText(nc,nx2,ny2)}ca.globalAlpha=1}}
  else if(H.clerk)artClerk(H.clerk,exi);
  else if(H.bubble&&spSay&&speaker)artBubble(H.bubble.x,H.bubble.y);   /* 相手を絵に出さない場面(羽田のゲート): 声のぬしの場所に「…」 */
- if(OUT.lvis){if(H.lulu.h){if(H.lulu.sh)artShadow(H.lulu.x,H.lulu.by,H.lulu.sh);artSwayZ(lu,H.lulu.x,H.lulu.by,ld,H.lulu.w,H.lulu.h);   /* 大きさ指定の後ろ姿(077b): 影なし・素材を拡大して置く(dep の w/h と同じ作法) */
+ if(OUT.lvis){if(H.lulu.h){if(H.lulu.sh)artShadow(H.lulu.x,H.lulu.by,H.lulu.sh);artLit('lulu',H.lulu.x,H.lulu.by,H.lulu.w,H.lulu.h+3,function(){artSwayZ(lu,H.lulu.x,H.lulu.by,ld,H.lulu.w,H.lulu.h)});   /* 大きさ指定の後ろ姿(077b): 影なし・素材を拡大して置く(dep の w/h と同じ作法) */
    if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-H.lulu.h-26)}
-  else{artShadow(H.lulu.x,H.lulu.by,H.lulu.rx||29);artSway(lu,H.lulu.x,H.lulu.by,ld);
+  else{artShadow(H.lulu.x,H.lulu.by,H.lulu.rx||29);artLit('lulu',H.lulu.x,H.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,H.lulu.x,H.lulu.by,ld)});
   if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-lu.naturalHeight-26)}}
  if(OUT.hvis){if(H.king.h){if(H.king.sh)artShadow(H.king.x,H.king.by,H.king.sh);artSwayZ(kg,H.king.x,H.king.by,kd,H.king.w,H.king.h)}
   else{artShadow(H.king.x,H.king.by,H.king.rx||36);artSway(kg,H.king.x,H.king.by,kd)}}}
@@ -6042,7 +6087,7 @@ function artTicket(H,exi,S){
  ca.drawImage(cl,0,0,cw,Math.min(cut,vis),cx,H.clerk.top-sd,cw,Math.min(cut,vis)+sd);
  if(vis>cut)ca.drawImage(cl,0,cut,cw,vis-cut,cx,H.clerk.top+cut,cw,vis-cut);
  if(spSay&&speaker)artBubble(H.clerk.x+Math.round(cw*.3),H.clerk.top-18);
- if(OUT.lvis){artShadow(H.lulu.x,H.lulu.by,56);artSway(lu,H.lulu.x,H.lulu.by,ld);
+ if(OUT.lvis){artShadow(H.lulu.x,H.lulu.by,56);artLit('lulu',H.lulu.x,H.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,H.lulu.x,H.lulu.by,ld)});
   if(luTalk&&spSay)artBubble(H.lulu.x+20,H.lulu.by-lu.naturalHeight-26);
   if(luHelp){ca.fillStyle='#e8452c';ca.font='800 26px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('♪',H.lulu.x+Math.round(lu.naturalWidth*.5),H.lulu.by-lu.naturalHeight-12)}}
  if(OUT.hvis){artShadow(H.king.x,H.king.by,70);artSway(kg,H.king.x,H.king.by,kd)}}
@@ -6146,9 +6191,9 @@ function artDep(cf,exi,S,te){
    if(q.after){var ai=artImg(q.after.img);if(artOKimg(ai))ca.drawImage(ai,q.after.x,q.after.y)}
    if(spSay&&speaker&&(q.spk||(sv&&sv.p&&sv.p===q.id))){artBubble(q.x+Math.round(im.naturalWidth*(q.z||1)*.3),q.by-Math.round(im.naturalHeight*(q.z||1))-18);said=true}}})});
  var big=artDepBig(D,sv),lu=D.lulu&&exi[big?TLU:D.lulu.n],kg=D.king&&exi[big?TKG:D.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
- if(lu&&OUT.lvis)L.push({by:D.lulu.by,f:function(){if(D.lulu.h){if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artSwayZ(lu,D.lulu.x,D.lulu.by,ld,D.lulu.w,D.lulu.h);   /* 大きさ指定の後ろ姿(068): 影は描かない(同梱プレビューと同じ) */
+ if(lu&&OUT.lvis)L.push({by:D.lulu.by,f:function(){if(D.lulu.h){if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,D.lulu.w,D.lulu.h+3,function(){artSwayZ(lu,D.lulu.x,D.lulu.by,ld,D.lulu.w,D.lulu.h)});   /* 大きさ指定の後ろ姿(068): 影は描かない(同梱プレビューと同じ) */
    if(luTalk&&spSay)artBubble(D.lulu.x+20,D.lulu.by-D.lulu.h-26);return}
-  if(D.shF)artShadowF(D.lulu.x,D.lulu.by-7,84,D.shF);else artShadow(D.lulu.x,D.lulu.by,56);artSway(lu,D.lulu.x,D.lulu.by,ld);
+  if(D.shF)artShadowF(D.lulu.x,D.lulu.by-7,84,D.shF);else artShadow(D.lulu.x,D.lulu.by,56);artLit('lulu',D.lulu.x,D.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,D.lulu.x,D.lulu.by,ld)});
   if(luTalk&&spSay)artBubble(D.lulu.x+20,D.lulu.by-lu.naturalHeight-26);
   if(luHelp){ca.fillStyle='#e8452c';ca.font='800 26px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('♪',D.lulu.x+Math.round(lu.naturalWidth*.5),D.lulu.by-lu.naturalHeight-12)}}});
  if(kg&&OUT.hvis)L.push({by:D.king.by,f:function(){if(D.king.h){if(D.king.sh)artShadow(D.king.x,D.king.by,D.king.sh);artSwayZ(kg,D.king.x,D.king.by,kd,D.king.w,D.king.h);return}

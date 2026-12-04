@@ -9,6 +9,11 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/04）タスク140でやったこと（ルルの光・部屋の配置・キングの無音化）
+- ルルの音声中の光は `azvoice.js` の `SPK`＋`art.js` の `artLit`。ホテルの部屋は左の床。キングの台詞は無音。確認は `tour-src/tests/test_task140.py`。
+- 報告と未決・PMへの質問：`docs/pm/deliverables/140-lulu-glow-room-kingvoice-report-v1.md`。実機は未確認。参考にした外部URL：なし。
+- キングのルール（今回の決定）は `docs/pm/DECISIONS.md` のタスク140。
+
 ## 今回（12/04）タスク138でやったこと（大きさ・カンペ枠・カードの切れ）
 - 報告と大きさの棚卸し：`docs/pm/deliverables/138-size-cue-chips-report-v1.md`。確認は `tour-src/tests/test_task138.py`。
 - 共通UIは `tour-src/ui138.css` と `build.py` の `ev_patches`。大きさは `art.js` の `cast:'room'`・`walkH`・`ART_BIG`。

@@ -111,7 +111,7 @@ with sync_playwright() as pw:
     except Exception: pass
     chk('やりとりが終わるとマップに戻る', pg.evaluate("__T.G.view") == 'map')
     say = [x for x in pg.evaluate("window.__say") if x.startswith(('Thank you for', 'That was', 'Asante'))]
-    chk('台詞は読み上げられた(4つ)', len(say) == 4, say)
+    chk('歌手とルルの台詞3つが読み上げられ、キングの1つは無音(タスク140)', len(say) == 3 and not any(x.startswith('Asante!') for x in say), say)
     chk('歌手の場面でマイク・発音の保存(kanpe-pron-v1)を作っていない', pg.evaluate("localStorage.getItem('kanpe-pron-v1')") is None)
     keys = pg.evaluate("Object.keys(localStorage)")
     chk('曲の状態を保存データに書いていない(保存キーに song の名前がない)', not any('song' in k.lower() for k in keys), keys)

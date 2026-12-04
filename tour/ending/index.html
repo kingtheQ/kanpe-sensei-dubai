@@ -2355,7 +2355,7 @@ function sayNative(text,rate,pitch,done,who){
  var my=++sayTok,fired=false;function fin(){if(fired||my!==sayTok)return;fired=true;if(done)done()}
  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*PREF.rate;u.pitch=pitch||1;u.volume=Math.max(0,Math.min(1,PREF.voice/100*volMul(who)));u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
  setTimeout(fin,text.length*85+2200)}
-function stopSay(){sayTok++;if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
+function stopSay(){sayTok++;if(typeof SPK!=='undefined')SPK.off();if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
 function parseCue(c){return c.split(' ').map(function(k){return {txt:k.replace(/\*/g,''),s:k.indexOf('*')>=0}})}
 function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod});i+=2}else i++}return T}
@@ -2369,13 +2369,17 @@ function drawCrowd(){
   var moving=Math.abs(Math.cos(t*n.sp+n.ph))>.15,m=moving&&Math.floor(t*5+n.ph)%2?n.map2:n.map;
   c.globalAlpha=.18;R('#000',x+3,n.y-2,30,3);c.globalAlpha=1;
   sp2(m,n.pal,x,n.y-m.length*3,3)})}
+function pxLit(who,map,pal,x,y,px){
+ if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;
+ var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q;for(q in pal)yl[q]='#ffb300';
+ c.save();c.globalAlpha=.55+.45*k;c.shadowColor='#ffb300';c.shadowBlur=6+6*k;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}
 function drawFront(){
  var S=G.scene,an=S&&S.anim;
  var hx=76,hk=OUT.hero==='kandura',hm=hk?HKMAP:HEROMAP,hpal=hk?HKPAL:HPAL,hh=hm.length*4;
  if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}
  if(OUT.lvis){
   var lx=24+OUT.ldx,ab=OUT.lulu==='abaya',lb=(luHelp&&Math.floor(t*7)%2)?-3:((luTalk&&spSay&&Math.floor(t*6)%2)?-2:0),by=147-BUDDYMAP.length*4+(Math.floor(t*2)%2?0:1)+OUT.ldy+lb;
-  c.globalAlpha=.22;R('#000',lx+2,145,36,4);c.globalAlpha=1;sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);
+  c.globalAlpha=.22;R('#000',lx+2,145,36,4);c.globalAlpha=1;pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);
   if(OUT.lulu==='sheer'){c.globalAlpha=.5;R('#ffc9e0',lx+4,by+12,32,16);c.globalAlpha=.85;for(var q=0;q<6;q++)R('#fff',lx+6+q*5,by+14+(q%2)*6,2,2);c.globalAlpha=1}
   if(OUT.gold){R('#ffe27a',lx+16,by+24,8,4);R('#fff',lx+16,by+24,2,2)}
   if(luHelp){var kk=Math.floor(t*8)%3,bb=by-4;for(var q=0;q<3;q++){var hq=5+q*4;R(q<=kk?'#e8452c':'#7a2a1c',lx+4+q*5,bb-hq,3,hq)}T('♪',lx+22,bb-10,10,'#e8452c')}
@@ -4352,7 +4356,21 @@ var AZV=(function(){
  return A})();
 
 /* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
+/* ===== 話者ハイライトの土台(タスク140): いま声を出している人の絵を光らせる =====
+   TARGETS にある話者だけが光る(いまはルルだけ)。ほかの話者へ広げるときは TARGETS に足し、その人を描く所を artLit(art.js)で包む。
+   say() が始めたら点き、読み終わり・stopSay()・次の発話で消える。st=その発話の sayTok(別の経路の読み上げに割りこまれたら消える)。body には spk-話者 のクラス(DOM の絵は CSS で光らせる)。 */
+var SPK={TARGETS:{lulu:1},who:null,k:0,st:0,
+ start:function(w){this.k++;this.who=this.TARGETS[w]?w:null;this.st=-1;this.sync();return this.k},
+ end:function(k){if(k===this.k){this.who=null;this.sync()}},
+ off:function(){this.k++;this.who=null;this.sync()},
+ lit:function(w){return this.who===w&&(this.st===-1||this.st===sayTok)},
+ sync:function(){try{var s=this;Object.keys(s.TARGETS).forEach(function(w){document.body.classList.toggle('spk-'+w,s.lit(w))})}catch(e){}}};
+setInterval(function(){if(SPK.who)SPK.sync()},150);
 function say(text,rate,pitch,done,who){
+ var k=SPK.start(AZV?AZV.who(text,pitch,who):null);
+ sayVoiced(text,rate,pitch,function(){SPK.end(k);if(done)done()},who);
+ if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
+function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
  if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done,who||sp)}
@@ -4360,7 +4378,7 @@ function say(text,rate,pitch,done,who){
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
-  sayNative(text,rate,pitch,done,who||sp)}
+  var k=SPK.k;sayNative(text,rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
  guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
  AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;
@@ -5225,7 +5243,7 @@ function e3(){
     b.addEventListener('click',function(){
      if(b.disabled)return;b.disabled=true;
      applyCtx(endCtx('king','King'));spX=0;setMsg('We went!','King');
-     say('We went!',1,1,gd(function(){later(900,function(){clearPanel();e4()})}))})})})})}
+     stopSay();spSay=false;later(2100,function(){clearPanel();e4()})   /* タスク140: キングの台詞は文字だけ。間合いは読み上げ(約1.2秒)＋0.9秒のまま */})})})})}
 
 /* ---------- 比べるための組み立て(013 第2・4章) ---------- */
 function endToks(){return DECL_TEXT.split(' ')}

@@ -122,7 +122,21 @@ var AZV=(function(){
  return A})();
 
 /* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
+/* ===== 話者ハイライトの土台(タスク140): いま声を出している人の絵を光らせる =====
+   TARGETS にある話者だけが光る(いまはルルだけ)。ほかの話者へ広げるときは TARGETS に足し、その人を描く所を artLit(art.js)で包む。
+   say() が始めたら点き、読み終わり・stopSay()・次の発話で消える。st=その発話の sayTok(別の経路の読み上げに割りこまれたら消える)。body には spk-話者 のクラス(DOM の絵は CSS で光らせる)。 */
+var SPK={TARGETS:{lulu:1},who:null,k:0,st:0,
+ start:function(w){this.k++;this.who=this.TARGETS[w]?w:null;this.st=-1;this.sync();return this.k},
+ end:function(k){if(k===this.k){this.who=null;this.sync()}},
+ off:function(){this.k++;this.who=null;this.sync()},
+ lit:function(w){return this.who===w&&(this.st===-1||this.st===sayTok)},
+ sync:function(){try{var s=this;Object.keys(s.TARGETS).forEach(function(w){document.body.classList.toggle('spk-'+w,s.lit(w))})}catch(e){}}};
+setInterval(function(){if(SPK.who)SPK.sync()},150);
 function say(text,rate,pitch,done,who){
+ var k=SPK.start(AZV?AZV.who(text,pitch,who):null);
+ sayVoiced(text,rate,pitch,function(){SPK.end(k);if(done)done()},who);
+ if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
+function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
  if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done,who||sp)}
@@ -130,7 +144,7 @@ function say(text,rate,pitch,done,who){
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
-  sayNative(text,rate,pitch,done,who||sp)}
+  var k=SPK.k;sayNative(text,rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
  guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
  AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;

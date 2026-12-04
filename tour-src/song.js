@@ -112,6 +112,8 @@ window.__lobbyPick=function(vid){
  if(vid==='nbo_bbar'&&BARSC&&SONGSC.barReady){hearScene(pl,BARSC);return true}   /* ★バーの切り替えの口: song_data.py の BAR_READY=True(先に art.js の ART.nbar の PLACEHOLDER 座標を確定し、placeholder:1 の印を外しておく)で場面 nbo_bar1 へ。素材待ちの間は下の一言→メニューに戻る(壊れた場面には行かない) */
  var en=SONGSC.lobby[vid];if(!en)return false;
  hubMenu('main');stopSay();speaker=null;msgText.textContent=en;say(en,.9,1);return true};
+/* タスク140: キングの台詞は読み上げない。自動で次へ進む間合いは、読み上げていたときに近い長さ(0.6秒＋1文字0.08秒)だけ待つ */
+function kingQuiet(text,cb){stopSay();later(Math.min(9000,600+text.length*80),cb)}
 /* ---- ホテルのロビーの「聴く」イベント ---- */
 function songListen(pl){
  var d=SONGSC;
@@ -171,6 +173,7 @@ function songListen(pl){
   setMsgInstant(L.en,L.who);
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();songLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
+  if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
   spSay=true;say(L.en,.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
 /* ---- ホテルの部屋(タスク051): 到着の夜、部屋で休む場面 nbo_room。読み上げて表示するだけ(マイク・発音の課題・採点・単語バトルなし)。曲は鳴らさない。
@@ -196,6 +199,7 @@ function roomRest(pl){
   setMsgInstant(L.en,L.who);
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();roomLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
+  if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
   spSay=true;say(L.en,.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
 /* ---- ロビーの案内から入る、聞くだけの場面(タスク077): 静かなプール nbo_pool1・バルコニーバル nbo_bar1。nbo_room(051)と同じ型: 入りの1行(日本語)→GO！→英語の台詞を表示+読み上げ(つぎへ/自動で進む)→終わったらマップに戻る。
@@ -219,4 +223,5 @@ function hearScene(pl,d){
   setMsgInstant(L.en,L.who);
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();hearLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
+  if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
   spSay=true;say(L.en,.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
