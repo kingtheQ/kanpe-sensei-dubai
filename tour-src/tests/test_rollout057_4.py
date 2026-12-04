@@ -27,6 +27,9 @@ SECOND = """hnd_checkin_ow hnd_checkin_star hnd_sec hnd_exit hnd_gate_ow hnd_gat
 OLD = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'rollout057_4_old.json'), encoding='utf-8'))   # 変換前(56b8d04)の台本の基準
 CARD_AT = {'rvn_immig1': 1, 'rvn_immig2': 1, 'rvn_bag1': 3, 'rvn_bag2': 1, 'rvn_lobby1': 3, 'rvn_lobby2': 3, 'rvn_wifi1': 3, 'rvn_wifi2': 3, 'rvn_bus1': 1, 'rvn_bus2': 3, 'rvn_village1': 1, 'rvn_village2': 3, 'rvn_post1': 3, 'rvn_post2': 3, 'rvn_santa1': 3, 'rvn_santa2': 3, 'rvn_reindeer1': 3, 'rvn_reindeer2': 3, 'rvn_hotel1': 3, 'rvn_hotel2': 3, 'rvn_checkin1': 3, 'rvn_checkin2': 1, 'rvn_sec1': 3, 'rvn_sec2': 3, 'rvn_shop1': 1, 'rvn_shop2': 1, 'rvn_ahkio1': 1, 'rvn_ahkio2': 1, 'rvn_gate1': 1, 'rvn_gate2': 1}   # カードにしたターン(0始まり)。もう1か所の分かれ目は固定文に戻した
 LOCAL = {}   # 現地カード(then 付き)はロヴァニエミでは作っていない(自然に入る場面がなく、台本にない事実を足さないため)
+# タスク141: 相槌の言い換え(fixtures/ack141.json の旧→新)は「整えた分」に数える。比べるのは頭の24字
+P141 = set((k[:24], v[:24]) for k, v in __import__('json').load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'fixtures', 'ack141.json'), encoding='utf-8')).items())
+def A141(h, n): return n if (h, n) in P141 else h
 ADJ = {}   # 相手の台詞はすべて旧台本のまま(整えたターンなし)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 bad = []; ERR = []
@@ -71,7 +74,7 @@ for sid in SCN:
     o_ = OLD[sid]; d_ = dl[sid]; L = d_['lines']
     npcs = [l['n'][:24] for l in L if 'n' in l]; cl = [i for i, l in enumerate(L) if l.get('cards')]
     ci_ = CARD_AT[sid]
-    chk('S3 %s: ターンの数(5)と相手の台詞の順番が元の台本のまま(整えた分を除く)・カードは %d 番目のターン(0始まり)' % (sid, ci_), len(npcs) == 5 and len(npcs) == 5 and all((n_.startswith(ADJ[(sid, i)]) if (sid, i) in ADJ else n_ == h) for i, (n_, h) in enumerate(zip(npcs, o_['npc']))) and cl == [2 * ci_ + 1], (npcs, cl))
+    chk('S3 %s: ターンの数(5)と相手の台詞の順番が元の台本のまま(整えた分を除く)・カードは %d 番目のターン(0始まり)' % (sid, ci_), len(npcs) == 5 and len(npcs) == 5 and all((n_.startswith(ADJ[(sid, i)]) if (sid, i) in ADJ else n_ == A141(h, n_)) for i, (n_, h) in enumerate(zip(npcs, o_['npc']))) and cl == [2 * ci_ + 1], (npcs, cl))
     chk('S3b %s: 既存の属性(who・bg・sp・intro・kind・lvis・nohelp・inter・keep)と単語5語は旧台本のまま' % sid,
         (d_['who'], d_['bg'], d_['sp'], d_['intro'], d_.get('kind'), d_.get('lvis'), d_.get('nohelp'), d_.get('inter'), d_.get('keep')) == (o_['who'], o_['bg'], o_['sp'], o_['intro'], o_['kind'], o_['lvis'], o_['nohelp'], o_['inter'], o_['keep'])
         and [w[0] for w in d_['words']] == o_['words'], (d_.get('kind'), o_['kind']))

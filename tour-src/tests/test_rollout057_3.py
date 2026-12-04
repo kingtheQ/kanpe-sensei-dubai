@@ -25,6 +25,9 @@ CARD_AT = {'doh_immig1': 2, 'doh_immig2': 3, 'doh_bag1': 2, 'doh_bag2': 0, 'doh_
            'doh_dep_checkin': 3, 'doh_dep_passport': 2, 'doh_dep_bear': 1, 'doh_dep_train': 1, 'doh_dep_orchard': 2, 'doh_dep_lounge': 3, 'doh_dep_gate': 2, 'doh_dep_plane': 2}   # カードにしたターン(0始まり)
 LOCAL = {'doh_city_t1': 'カラク', 'doh_city_r1': 'ハムール', 'doh_city_h3': 'ダウ'}   # 現地カード(then 付き)がある場面
 # 旧台本から相手の台詞の頭(24字)が変わった(最小限だけ整えた)ターン。ここに無いターンの頭は旧台本と一致していなければならない
+# タスク141: 相槌の言い換え(fixtures/ack141.json の旧→新)は「整えた分」に数える。比べるのは頭の24字
+P141 = set((k[:24], v[:24]) for k, v in __import__('json').load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'fixtures', 'ack141.json'), encoding='utf-8')).items())
+def A141(h, n): return n if (h, n) in P141 else h
 ADJ = {('doh_bag1', 3): 'Please wait by the belt', ('doh_sim1', 3): 'Thank you. I will set it u', ('doh_taxi', 3): 'Please take the next ta',
        ('doh_metro', 3): 'At this machine. Which t', ('doh_city_h1', 4): 'The breakfast room is on', ('doh_city_h3', 3): 'Yes. You can walk along ',
        ('doh_city_s3', 3): 'Okay, twenty-two. Last p', ('doh_city_r1', 3): 'Anything to drink?', ('doh_city_r2', 3): 'Here, please try some of',
@@ -78,7 +81,7 @@ for sid in SCN:
     o_ = OLD[sid]; d_ = dl[sid]; L = d_['lines']
     npcs = [l['n'][:24] for l in L if 'n' in l]; cl = [i for i, l in enumerate(L) if l.get('cards')]
     ci_ = CARD_AT[sid]
-    chk('S3 %s: ターンの数(5)と相手の台詞の順番が元の台本のまま(整えた分を除く)・カードは %d 番目のターン(0始まり)' % (sid, ci_), len(npcs) == 5 and len(npcs) == 5 and all((n_.startswith(ADJ[(sid, i)]) if (sid, i) in ADJ else n_ == h) for i, (n_, h) in enumerate(zip(npcs, o_['npc']))) and cl == [2 * ci_ + 1], (npcs, cl))
+    chk('S3 %s: ターンの数(5)と相手の台詞の順番が元の台本のまま(整えた分を除く)・カードは %d 番目のターン(0始まり)' % (sid, ci_), len(npcs) == 5 and len(npcs) == 5 and all((n_.startswith(ADJ[(sid, i)]) if (sid, i) in ADJ else n_ == A141(h, n_)) for i, (n_, h) in enumerate(zip(npcs, o_['npc']))) and cl == [2 * ci_ + 1], (npcs, cl))
     chk('S3b %s: 既存の属性(who・bg・sp・intro・kind・lvis・nohelp・inter・keep)と単語5語は旧台本のまま' % sid,
         (d_['who'], d_['bg'], d_['sp'], d_['intro'], d_.get('kind'), d_.get('lvis'), d_.get('nohelp'), d_.get('inter'), d_.get('keep')) == (o_['who'], o_['bg'], o_['sp'], o_['intro'], o_['kind'], o_['lvis'], o_['nohelp'], o_['inter'], o_['keep'])
         and [w[0] for w in d_['words']] == o_['words'], (d_.get('kind'), o_['kind']))
