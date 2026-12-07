@@ -608,3 +608,10 @@
 - 聞き比べページに Ana 速め 1.10／1.15 を追加（全9候補）。キングは声は Ana 継続の方向。ゲーム内のルルは変えていない（速さの本番反映はキングの決定後）。
 - 本番反映の方法と、ルルの rate の現状: `docs/pm/deliverables/137-lulu-ana-speed-report-v1.md`。未確認: 実機の音。
 - 参考にしたURL: なし（リポジトリの実物で確認）。
+
+## 今回（12/07）タスク143でやったこと（CAの声＋相槌の二重防止）
+- 羽田のマイク画面のCA台詞2行（×2場面）を本人の声に（`tour-src/pa.js` の crew()）。吹き出しタップは現行mainですでに本人の声（307組すべて）で、修正なし。端末の声のままなのは放送の行（`nbo_gate2` など。放送の声は127から未決）と、単語バトル・お手本。
+- 発音後の相槌は、直後の台詞が相槌で始まるとき省く（`dubai/index.html`・`guam/index.html` の `ackSkip`。世界一周編・ドバイ編282番、グアム38番。一覧 `docs/pm/deliverables/143-ack-skips.md`）。Yes・Thank you・「Oh, close!」は対象外。
+- 確認：`python3 -I tour-src/tests/test_task143.py`（`--list` で一覧を再生成）。報告：`docs/pm/deliverables/143-ack-voice-report-v1.md`。
+- 未確認：実機（CAの声・相槌を省いたときの間）。参考にしたURL：なし（リポジトリの実物で確認）。
+- 次の候補：放送の声の決定（nbo_gate2・機内放送）／Yes・Thank you の前の扱い。
