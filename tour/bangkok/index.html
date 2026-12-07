@@ -4336,17 +4336,32 @@ var AZV=(function(){
  A.ok=function(){A.fails=0};
 
  /* ---- ひとつの再生用の <audio>。最初のタップで無音を鳴らして「再生してよい」状態にする(iOS対策) ---- */
+ /* タスク153: Azure側の再生だけ、お手本(端末TTS)と同程度に聞こえるよう小さなゲインを足す。audio.volume は上限1.0なので WebAudio の GainNode で持ち上げる。
+    ここ1か所(AZ_GAIN)で調整する。目安 1.2〜1.3(歪みが出ない範囲)。1.0 にすれば従来どおり。SSMLには焼き込まない(キャッシュキーが変わらない)。
+    iOSでは AudioContext が止まったままだと無音になるので、動いている(running)と確認できたときだけ <audio> をつなぐ。つながらなければ従来どおり素のまま鳴らす。 */
+ var AZ_GAIN=1.25;
  function audioEl(){if(!A.audio){A.audio=new Audio();A.audio.preload='auto'}return A.audio}
+ function gainCtx(){
+  try{if(!A.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;A.ctx=new AC()}
+   if(A.ctx.state==='suspended'&&A.ctx.resume){var rp=A.ctx.resume();if(rp&&rp.catch)rp.catch(function(){})}
+   return A.ctx}catch(e){return null}}
+ function wireGain(a){
+  if(A.gainNode||A.gainTried||AZ_GAIN<=1)return;
+  var c=gainCtx();
+  if(!c||c.state!=='running'||!c.createMediaElementSource||!c.createGain)return;   /* まだ動いていなければ次の再生でもう一度試す */
+  A.gainTried=true;
+  try{var src=c.createMediaElementSource(a),g=c.createGain();g.gain.value=AZ_GAIN;src.connect(g);g.connect(c.destination);A.gainNode=g}
+  catch(e){A.gainNode=null}}
  function unlock(){
   if(A.unlocked||A.cur)return;
-  try{var a=audioEl();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
+  try{var a=audioEl();gainCtx();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
  try{['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})})}catch(e){}
  A.stop=function(){try{A.cur=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
  A.play=function(url,onStart,onEnd,onErr,who){
   var a=audioEl(),tok={};A.cur=tok;
   a.onended=function(){if(A.cur===tok){A.cur=null;onEnd()}};
   a.onerror=function(){if(A.cur===tok){A.cur=null;onErr('audio_error')}};
-  try{a.src=url;a.volume=clamp((+PREF.voice||0)/100*(typeof volMul==='function'?volMul(who):1),0,1);   /* 134: 聞こえの音量をそろえる(volMul は本体の VOLX) */a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+  try{wireGain(a);a.src=url;a.volume=clamp((+PREF.voice||0)/100*(typeof volMul==='function'?volMul(who):1),0,1);   /* 134: 聞こえの音量をそろえる(volMul は本体の VOLX) */a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
    var p=a.play();
    if(p&&p.then)p.then(function(){if(A.cur===tok)onStart()},function(e){if(A.cur===tok){A.cur=null;onErr(String(e&&e.name||e))}});
    else onStart()}
@@ -4372,7 +4387,7 @@ var AZV=(function(){
    try{fetch(A.preBase()+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).then(function(j){res(j&&typeof j==='object'?j:{})},function(){res({})})}catch(e){res({})}});
   return A.manP};
 
- A.fmt=function(){try{var m=/[?&]azfmt=(cur|mid|hi)(&|$)/.exec(location.search);return m?m[1]:'cur'}catch(e){return 'cur'}};
+ A.fmt=function(){try{var m=/[?&]azfmt=(cur|mid|hi)(&|$)/.exec(location.search);return m?m[1]:'hi'}catch(e){return 'hi'}};   /* タスク153: 既定を hi(48kHz/192kbps)に。?azfmt=mid／cur は比較用に残す */
  /* ---- ライブ合成(Speech SDK。トークンは中継から) ---- */
  A.live=function(vo,text,rate){
   return Promise.all([voiceToken(),voiceSdk()]).then(function(r){
@@ -4380,7 +4395,7 @@ var AZV=(function(){
    return new Promise(function(res,rej){
     var syn,done=false,tm;
     try{var cfg=S.SpeechConfig.fromAuthorizationToken(tk.token,tk.region);
-     var OF=S.SpeechSynthesisOutputFormat,AF=A.fmt();cfg.speechSynthesisOutputFormat=(AF==='hi'&&OF.Audio48Khz192KBitRateMonoMp3)||(AF==='mid'&&OF.Audio24Khz160KBitRateMonoMp3)||OF.Audio24Khz48KBitRateMonoMp3;   /* タスク134 ⑥: 出力フォーマットの試作。既定(cur)は従来の 24kHz/48kbps。?azfmt=mid → 24kHz/160kbps、?azfmt=hi → 48kHz/192kbps。同じ場面を各URLで開いて聞き比べる(事前生成ファイルは無いのでライブ合成だけが対象) */
+     var OF=S.SpeechSynthesisOutputFormat,AF=A.fmt();cfg.speechSynthesisOutputFormat=(AF==='hi'&&OF.Audio48Khz192KBitRateMonoMp3)||(AF==='mid'&&OF.Audio24Khz160KBitRateMonoMp3)||OF.Audio24Khz48KBitRateMonoMp3;   /* タスク134 ⑥: 出力フォーマットの試作。従来の既定(cur)は 24kHz/48kbps(タスク153で既定は hi に変更)。?azfmt=mid → 24kHz/160kbps、?azfmt=hi → 48kHz/192kbps。同じ場面を各URLで開いて聞き比べる(事前生成ファイルは無いのでライブ合成だけが対象) */
      syn=new S.SpeechSynthesizer(cfg,null)}catch(e){rej('init');return}
     function end(){clearTimeout(tm);try{syn.close()}catch(e){}}
     tm=setTimeout(function(){if(done)return;done=true;end();rej('synth_timeout')},9000);
