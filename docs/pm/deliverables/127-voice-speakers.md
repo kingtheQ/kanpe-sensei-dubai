@@ -103,7 +103,7 @@
 | d_bag | 手荷物受け取りのスタッフ | en-GB-NoahNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |
 | d_traveler | となりの旅行者 / Traveler | en-IN-KunalNeural | 0.95 | 男(p) | その国の声から／隣の話者と声が重ならないよう別の声へ |
 | d_sim | Ooredooの店員 | en-IN-AnanyaNeural | 0.95 | 女(n) | 表の役「入国審査官／空港係員」(SHOP→AIRPORTに寄せた) |
-| d_sim2 | カウンターの列のとなりの人 | en-IN-NeerjaNeural | 0.95 | 女(h) | その国の声から |
+| d_sim2 | カウンターの列のとなりの人 | en-IN-NeerjaNeural | 0.95 | 女(n) | その国の声から |
 | d_taxi | Karwaタクシーの係員 | en-IN-ArjunNeural | 0.95 | 男(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
 | d_metrop | 改札の前のとなりの乗客 | en-GB-ElliotNeural | 0.95 | 男(p) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
 | d_metro | Doha Metro | en-GB-OliviaNeural | 1.00 | 女(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |

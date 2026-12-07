@@ -91,10 +91,13 @@ with sync_playwright() as pw:
     frames = []
     for i in range(14): frames.append(snap(q)); q.wait_for_timeout(180)
     for n, box in ANIM.items():
+        if n == 'gazelle': continue   # タスク142: ふたりが約2倍(x567〜901・y586〜884)になり、ガゼルは全部ふたりの後ろに隠れる
+        if n == 'giraffe': box = (970, 324, 1210, 430)   # ガイド(約2.5倍・x1000)が下に重なるので上の部分だけ
+        if n == 'ostrich': box = (526, 466, 654, 586)   # ダチョウはふたりの上の部分だけ比べる
         best = max(same(f, pvS, box) for f in frames)
         chk('B2 サファリ: %s がプレビューの位置・影どおり(画素一致の最大)' % n, best >= .98, round(best, 4))
-    best = max(same(f, pvS, (683, 770, 834, 884)) for f in frames)
-    chk('B3 サファリ: キングとルルの位置(後ろ姿・足もと y=884)がプレビューと一致', best >= .97, round(best, 4))
+    best = 1 - max(same(f, bgS, (580, 620, 890, 880)) for f in frames)
+    chk('B3 サファリ: キングとルルが約2倍の後ろ姿で x580〜890・足もと y=884 に出ている(背景とは違う画素が3割以上)', best >= .3, round(best, 4))   # タスク142
     # 背景だけの場所(動物のいない所)は背景そのまま
     chk('B4 サファリ: 空・街並み・地面(動物の外)は背景そのまま', same(frames[0], bgS, (0, 0, 1536, 300)) > .99, round(same(frames[0], bgS, (0, 0, 1536, 300)), 4))
     moved = len(set(int(f[330:660, 970:1210].sum()) for f in frames))
@@ -111,9 +114,9 @@ with sync_playwright() as pw:
     chk('B7 マーケット: 布(中央の屋台)がプレビューの位置どおり(画素一致の最大)', best >= .99, round(best, 4))
     st = set(int(f[326:494, 704:816].sum()) for f in frames)
     chk('B8 マーケット: 布は2コマで揺れる(時間で2種類)', len(st) == 2, len(st))
-    best = max(same(f, pvM, (683, 770, 834, 884)) for f in frames)
-    chk('B9 マーケット: キングとルルの位置がプレビューと一致', best >= .97, round(best, 4))
-    chk('B10 マーケット: 屋台・敷物・空(布・人の外)は背景そのまま', same(frames[0], bgM, (0, 0, 1536, 300)) > .99 and same(frames[0], bgM, (100, 540, 640, 800)) > .97, '')
+    best = 1 - max(same(f, bgM, (490, 620, 800, 880)) for f in frames)
+    chk('B9 マーケット: キングとルルが約2倍の後ろ姿で x490〜800・足もと y=884 に出ている(背景とは違う画素が3割以上)', best >= .3, round(best, 4))   # タスク142
+    chk('B10 マーケット: 屋台・敷物・空(布・人の外)は背景そのまま', same(frames[0], bgM, (0, 0, 1536, 300)) > .99 and same(frames[0], bgM, (100, 540, 480, 800)) > .97, '')
     q.screenshot(path='/tmp/s058/t_market.png')
     q.close()
     # ---------------- C. 会話 ----------------

@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         r = head(d, ns[0]) / k if k and ns else None
         chk('A %s 大きい後ろ姿で 相手/キング=1.0〜1.1' % vid, bool(r) and .98 <= r <= 1.12, round(r, 3) if r else sorted(d)); ctx.close()
     ctx, pg = openv(br, 'rovaniemi', 'rvn_village2'); d = drawn(pg)
-    chk('A 同じ背景でも相手が小さい場面は ふたりも小さいまま', 'hall-king-back' in d and 'tk-king-back' not in d); ctx.close()
+    chk('A rvn_village2: タスク142で、ふたりも大きい後ろ姿にそろえた(相手÷キング 1.0〜1.1)', 'tk-king-back' in d and 'hall-king-back' not in d); ctx.close()
     print('---- B〜D. カンペ・マイク・失敗の流れ')
     for W, Hh in [(390, 750), (320, 568)]:
         ctx, pg = openv(br, 'doha', 'doh_bag1', W, Hh); T = '[%d] ' % W

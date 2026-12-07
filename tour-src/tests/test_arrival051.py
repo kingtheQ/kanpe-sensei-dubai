@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     chk('相手(店員)の絵が中央のカウンターの向こうにある(npc 方式。x=768・カウンターの高さ y=500 で切る)', cf['npc']['x'] == 768 and cf['npc']['clip'] == 500 and cf['npcS'] == {'sim_staff': 'n139h56-sim_staff', 'sim_staff2': 'n139h56-sim_staff2'}, cf['npc'])   # タスク139: 正式な絵に差し替え
     sx0, sx1 = 768 - 28, 768 + 28
     chk('店員が描かれている(その矩形の画素が背景と変わっている)', frac_same(sn[372:500, sx0:sx1], bgS[372:500, sx0:sx1]) < .9)
-    chk('2人と荷物の立つ足もとは y=900・カウンターの手前(ルル700・キング860・荷物965)', (cf['base'], cf['lulu'], cf['king'], cf['suit']) == (900, 700, 860, 965))
+    chk('2人と荷物の立つ足もとは y=900・カウンターの手前(ルル710・キング870・荷物980。タスク142で+10)', (cf['base'], cf['lulu'], cf['king'], cf['suit']) == (900, 710, 870, 980))   # タスク142: ふたりと店員が約2倍(+10)
     # 回転台・OPEN の位置と数値
     st = {s['img']: s for s in cf['strips']}
     sp, bl = st['nairobi-sim-spinner-strip.png'], st['nairobi-sim-blink-strip.png']
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     def box(q):
         w, h = Image.open(os.path.join(ART, 'npc', q['n'] + '.png')).size; return (q['x'] - w // 2, q['by'] - h, q['x'] + w - w // 2, q['by'])
     def hit(a, b): return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
-    others = {'店員': (768 - 41, 372, 768 + 41, 500), 'ルル': (700 - 40, 900 - 124, 700 + 40, 900), 'キング': (860 - 40, 900 - 124, 860 + 40, 900), '荷物': (965 - 30, 900 - 110, 965 + 30, 900), '回転台': (1204, 596, 1324, 896)}
+    others = {'店員': (768 - 41, 372, 768 + 41, 500), 'ルル': (710 - 70, 900 - 190, 710 + 70, 900), 'キング': (870 - 70, 900 - 250, 870 + 70, 900), '荷物': (980 - 45, 900 - 140, 980 + 45, 900), '回転台': (1204, 596, 1324, 896)}
     for q in pe:
         for nm, ob in others.items(): chk('SIM旅行者 %s は %s と重ならない' % (q['n'], nm), not hit(box(q), ob), (box(q), ob))
         b = box(q); chk('SIM旅行者 %s が描かれている' % q['n'], frac_same(sn[b[1]:b[3], b[0]:b[2]], bgS[b[1]:b[3], b[0]:b[2]]) < .85)
@@ -124,7 +124,7 @@ with sync_playwright() as pw:
     pg = boot(br); play(pg, 'taxi', 'nbo_taxi1'); pg.wait_for_timeout(8500)
     ct = pg.evaluate("(function(){var T=__T,c=T.ART.nairobi;return {id:T.artIdFor(T.G.scene),bg:c.bg,fx:c.fx,people:c.people,npcS:c.npcS,base:c.base,lulu:c.lulu,king:c.king,suit:c.suit,npc:c.npc}})()"); sn = snap(pg)
     chk('nbo_taxi1: art id nairobi・背景 nairobi-taxi-v1.png', ct['id'] == 'nairobi' and ct['bg'] == 'nairobi-taxi-v1.png', ct['id'])
-    chk('タクシーの背景の画素が素材と一致(空・ガラスの壁。人のいない領域)', frac_same(sn[0:700, :], bgT[0:700, :]) > .999, frac_same(sn[0:700, :], bgT[0:700, :]))
+    chk('タクシーの背景の画素が素材と一致(空・ガラスの壁。人のいない領域)', frac_same(sn[0:500, :], bgT[0:500, :]) > .999, frac_same(sn[0:500, :], bgT[0:500, :]))   # タスク142: スタッフが約2.6倍で頭が y500 付近まで届く
     chk('fx は無し(朝の屋外の絵なので、夜の星・ガラスのきらめきは出さない)', ct['fx'] == '', ct['fx'])
     chk('npcS の対応(タスク139: taxi_staff・driver とも正式な絵)', ct['npcS'] == {'taxi_staff': 'n139h56-taxi_staff', 'driver': 'n139h56-driver'}, ct['npcS'])
     pe = ct['people']; chk('タクシーの旅行者は2人(t-backpacker-front・t-man-thobe-front)', [q['n'] for q in pe] == ['t-backpacker-front', 't-man-thobe-front'], pe)
@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     txt = pg.evaluate("document.body.innerText"); chk('タクシー: 画面に「勉強・テスト・測定・練習」の言葉がない', not any(w in txt for w in FORBID))
     chk('タクシー: エラーなし', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs')); pg.context.close()
     pg = boot(br); play(pg, 'taxi', 'nbo_taxi2'); pg.wait_for_timeout(8500); c2 = pg.evaluate("[__T.artIdFor(__T.G.scene),__T.G.scene.vid]"); s2 = snap(pg)
-    chk('nbo_taxi2 も art id nairobi・背景は新しい絵', c2 == ['nairobi', 'nbo_taxi2'] and frac_same(s2[0:700, :], bgT[0:700, :]) > .999, c2)
+    chk('nbo_taxi2 も art id nairobi・背景は新しい絵', c2 == ['nairobi', 'nbo_taxi2'] and frac_same(s2[0:500, :], bgT[0:500, :]) > .999, c2)
     chk('nbo_taxi2: エラーなし', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs')); pg.context.close()
     # ---------------- (5) ホテルの部屋(場所) ----------------
     pg = boot(br)
