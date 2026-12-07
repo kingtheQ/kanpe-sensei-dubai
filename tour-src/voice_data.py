@@ -240,8 +240,13 @@ def friend_voices(table, taken=()):
     return out
 
 
-# タスク150: 絵の性別と声の性別が食い違う既知の話者。声の選び方だけ、ここの性別のまま(=変更前と同じ声)にする。絵の性別は speaker_gender.py が正本で、PMが声の性別を決めるまでの据え置き
-VOICE_HOLD = {'hnl:h_bagst': 'm'}
+# 絵の性別と声の性別が食い違う既知の話者を据え置くときだけ、ここに '国:話者ID': 声の性別 を書く(声の選び方だけ、書いた性別のままになる。絵の性別は speaker_gender.py が正本)。
+# タスク150で 'hnl:h_bagst': 'm' を据え置いたが、PM決定により外した(声は絵＝女性に追従する)。いまは据え置きなし
+VOICE_HOLD = {}
+# 絵の性別に合わせて声を差し替えたとき、ほかの話者の声が玉突きで動かないようにするための指定。
+# 1周目は従来の性別(ここに書いた性別)で全員の声を決め、そのあと2周目でこの話者だけ絵の性別に合う声へ選び直す(ほかの話者の声は1周目のまま)。
+# タスク150の質問1のPM決定で 'hnl:h_bagst'(絵＝女性)を男声(Brandon)から女声へ。1周目を男のままにしないと、ホノルル3人とバンコク7人の声が玉突きで変わる
+VOICE_PASS1 = {'hnl:h_bagst': 'm'}
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
@@ -313,9 +318,10 @@ def build_map(D, table=None, sp_info=None, order=None):
                 if a != b: grp[a].add(b)
     allv = pools(table)
     used_n, used_g = collections.Counter(), collections.Counter()
-    for key in order_keys:
+    for key, final in [(k, False) for k in order_keys] + [(k, True) for k in order_keys if k in VOICE_PASS1]:
         r = rows[key]; sp, country = r['sp'], r['country']
-        if r['voice'] or sp in NO_AZURE:
+        if final and key not in out: continue
+        if (r['voice'] and not final) or sp in NO_AZURE:
             if sp in NO_AZURE: r['how'] = '全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124）'
             continue
         # 絵の性別(登録表)
@@ -328,6 +334,8 @@ def build_map(D, table=None, sp_info=None, order=None):
             r['how'] = '性別の登録が無い（従来の読み上げのまま。speaker_gender.py に登録する）'; continue
         r.update(gender=g[0], basis=g[1], memo=g[2], sprite=g[0])
         gv = VOICE_HOLD.get(key, g[0])   # 声の選び方に使う性別(通常は絵の性別と同じ)
+        if key in VOICE_PASS1 and not final: gv = VOICE_PASS1[key]   # 1周目だけ従来の性別
+        if final: old = out[key]; used_n[(host, old)] -= 1; used_g[old] -= 1   # 2周目: 1周目で付けた声を外して選び直す
         role = classify(r['who'].split(' / ')[0] if r['who'] else '', sp)
         r['role'] = role; pro = role in PRO; r['pro'] = pro
         trows = table[host]
@@ -361,6 +369,7 @@ def build_map(D, table=None, sp_info=None, order=None):
         tier_vs = _dedupe([v for lab, vs in tiers if lab == how for v in vs])
         ideal = min(tier_vs, key=lambda v: used_n[(host, v)]) if tier_vs else pick
         if ideal != pick and how != '空きなし（重なり）': how += '／隣の話者と声が重ならないよう別の声へ'
+        if final: how += '／【声を絵の性別(女性)に差し替え(タスク150の質問1・PM決定)】従来は%s(男声)。ほかの話者の声は動かさない' % old
         r['voice'] = pick; r['how'] = how + ('／【据え置き(タスク150)】絵は%s・声は%sのまま。PMの判断待ち' % ('女性' if g[0] == 'f' else '男性', '男' if gv == 'm' else '女') if key in VOICE_HOLD else '')
         r['rate'] = PRO_RATE if pro else NPC_RATE
         out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1

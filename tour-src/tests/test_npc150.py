@@ -2,7 +2,7 @@
 A. 素材: 元絵(tour-src/art/npc150-src)→ 切り抜き+3ゾーン整形+NEAREST縮小の結果が、出力の絵と画素まで一致
 B. 頭px・頭身: 小は25px(キングの頭24pxの1.04倍)、大は差し替え前の汎用の絵の頭の高さ。整形後はどの1人も約1.9頭身(1.85〜1.95)。頭(上端〜あご)は整形前と画素まで一致(無加工)
 C. 表示: 10人全員が対象の場面で PNG(n150h…)として描かれる・エラーなし・読み込み失敗なし
-D. 性別: 絵の登録が指示書の表と一致。声の性別とも一致(h_bagst だけは既知の食い違い=絵は女性・声は男で据え置き。落とさない)。声は変更前と同じ
+D. 性別: 絵の登録が指示書の表と一致。声の性別とも一致(10人とも例外なし。h_bagst は絵＝女性に合わせて女声。PM決定)。h_bagst 以外の9人の声は変更前と同じ
 E. 予備: 大きい絵が読めない → コード描画+25pxの絵。両方読めない → ドット絵。どちらもエラーなし
 F. 他の国の同じ汎用の絵は差し替えていない(n150 が他の場面に出ない)
 マイク・実機の見え方は確認できない。"""
@@ -21,7 +21,6 @@ def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
 TABLE = dict(x.split(':') for x in 'h_agri:m h_bagst:f h_lei:f h_bus:m h_ice:m h_shop:f h_front:f h_board:f h_ticket:m h_tsa:f'.split())
-HOLD = {'hnl:h_bagst': ('f', 'm')}   # 既知の食い違い: 絵は女性・声は男のまま据え置き(PMの判断待ち。落とさない)
 chk('A0 対象は10人', len(TABLE) == 10, len(TABLE))
 # ---- A・B ----
 jobs = list(P.jobs()); shp = {}
@@ -50,19 +49,16 @@ chk('B 大きい版の頭px ÷ キングの頭 = 1.0〜1.1(10人。実測 %.3f�
 # ---- D ----
 payload, rep = V.azv_payload(data.D, V.load_order()); vg = V.voice_gender_map(V.parse_table())
 R = dict((r['key'], r) for r in rep)
-mis, known = [], []
+mis = []
 for k, g in TABLE.items():
     sk = 'hnl:' + k
     r = R.get(sk)
     ok_art = SG.gender_of(sk) and SG.gender_of(sk)[0] == g and k in SG.SPEAKER_ART.get(sk, '')
     vgn = vg.get(r['voice']) if r and r['voice'] else None
     if not ok_art or not vgn: mis.append((sk, SG.gender_of(sk), r and r['voice'])); continue
-    if vgn != g:
-        if HOLD.get(sk) == (g, vgn): known.append((sk, '絵', g, '声', vgn, r['voice']))
-        else: mis.append((sk, g, vgn))
-chk('D 10人の性別: 指示書の表 = 絵の登録(h_bagst は表どおり女性)。声の性別とも一致(既知の食い違いを除く)', not mis, mis[:4])
-chk('D 声の性別との食い違いは、既知の h_bagst だけ(絵=女・声=男で据え置き)', [x[0] for x in known] == ['hnl:h_bagst'], known)
-chk('D h_bagst の声は変更前と同じ(en-US-BrandonNeural・rate1.00)', R['hnl:h_bagst']['voice'] == 'en-US-BrandonNeural' and R['hnl:h_bagst']['rate'] == 1.0, R['hnl:h_bagst']['voice'])
+    if vgn != g: mis.append((sk, g, vgn))
+chk('D 10人の性別: 指示書の表 = 絵の登録(h_bagst は表どおり女性)。声の性別とも10人全員一致(例外なし)', not mis, mis[:4])
+chk('D h_bagst の声は女声に替わった(en-US-AmberNeural・rate1.00。変更前は en-US-BrandonNeural)', R['hnl:h_bagst']['voice'] == 'en-US-AmberNeural' and vg.get(R['hnl:h_bagst']['voice']) == 'f' and R['hnl:h_bagst']['rate'] == 1.0, R['hnl:h_bagst']['voice'])
 chk('D h_bagst の根拠(声の性別を決めた根拠 g)ではなく絵の登録は n・メモは指示書150の表', SG.SPRITE_GENDER['n150-h_bagst'] == ('f', 'n', '指示書150の表'))
 mis2 = [n for k, t, n in jobs if SG.SPRITE_GENDER.get(n, ('',))[0] != TABLE[k] or SG.SPRITE_GENDER[n][1:] != ('n', '指示書150の表')]
 chk('D 絵%d点すべてが SPRITE_GENDER に表の性別・根拠 n・メモ「指示書150の表」で登録' % len(jobs), not mis2, mis2)
