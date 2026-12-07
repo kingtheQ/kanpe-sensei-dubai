@@ -9,7 +9,7 @@ var GS=null;
    人物・動くものは描かない(ルルは上に重ねる別の部品。meal は人物を描かない形で、バブルの位置は画面の外) */
 ART.camp={bg:'camp.png',mode:'wide',meal:{bubble:{x:-200,y:-200}}};
 function gsOff(){
- gsRecDrop();gsOwnStop();
+ gsRecDrop();gsOwnStop();if(typeof rhyOff==='function')rhyOff();
  if(GS&&GS.tm){clearInterval(GS.tm);GS.tm=0}
  var sv=$m('sceneView');if(sv)sv.classList.remove('gs');
  var s=document.getElementById('gsStage');if(s&&s.parentNode)s.parentNode.removeChild(s);
@@ -169,10 +169,12 @@ function gsEnd(){
 function gsReady(){
  var S=G.scene;S.pitch=1.35;S.turns=[];G.ti=0;G.tries=0;
  $m('sceneView').classList.add('gs');
- GS={ci:0,after:null,cur:null};gsBuild();gsSetCard(GSD.cards[0]);
+ var rhy=(typeof rhyTake==='function')&&rhyTake();   /* タスク155: チェックモードの「リズムタップ」から入ったときだけ。通常は false */
+ GS={ci:0,after:null,cur:null,rhy:rhy};gsBuild();gsSetCard(GSD.cards[0]);
+ if(rhy)rhyCardInit();
  clearPanel();setMsgInstant(GSD.ready,'Lulu');$m('tapHint').textContent='';
  var b=el('button','btn go','GO！');b.type='button';panel.appendChild(b);
- b.addEventListener('click',function(){b.disabled=true;clearPanel();gsCard()})}
+ b.addEventListener('click',function(){b.disabled=true;clearPanel();if(rhy)rhyRun();else gsCard()})}
 
 /* ===== ルルのヘルプを使い切ったとき(タスク128): 「強化合宿へ」を押すと、マッチョルルの合宿が始まる。カードは1枚だけ・直前に失敗した音のカード ===== */
 /* 失敗した語の候補(新しい順のグループ)。①いちばん新しい失敗(発音の記録 kanpe-pron-v1 の miss＝聞き取りで外れた語と聞こえた語。同じ場面のもの)
