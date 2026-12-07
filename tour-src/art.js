@@ -323,16 +323,16 @@ ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-b
    ホテル(bangkok-hotel-v2): 下半分はベッド(x168〜730・y≥560)なので、ふたりは窓の手前の床(x=520・656)に立ち、フロント係は右(x=860)。
    出発(bangkok-departure-v1・夜): 出発ホールの床(y≥712)。右の案内柱「P」の行の枠(x1370〜1440・y488〜628)は中身を描いていないので、別素材 bangkok-departure-board-strip.png(70×140・2コマ・1秒ごと。羽田の行が点滅・時刻とゲート番号は出さない)を (1370,488) に重ねる。
    SAT-1行きの無人電車は動くものなので背景に描かず、別素材 bangkok-sat1-train-strip.png(496×44・3両つなぎ)を、窓ガラスの帯(y286〜330)に左から右へ走らせる(fx shuttle。x0=0〜x1=1536・v=140px/秒・走り終えて5秒あく)。どちらも bkk_dep_gate1 だけ。作り方: tour-src/art/prep_bangkok_overlays.py。 */
-ART.bkkimm1={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_immig:{n:'o-front-officer-blue',x:1380,by:890,sw:70}}}};
-ART.bkkimm2={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_guide:{n:'o-front-officer-green-1',x:1380,by:890,sw:70}}}};
-ART.bkktaxi={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tguide:{n:'w-front-pilot-fa',x:1380,by:890,sw:80},b_driver:{n:'w-front-man-suit-1',x:1380,by:890,sw:70}}}};
-ART.bkkrail={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_rail:{n:'o2-front-officer-blue',x:1380,by:890,sw:70}}}};
-ART.bkkpier={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_pier:{n:'o2-front-officer-blue',x:1030,by:930,sw:70}}}};
-ART.bkkcafe={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_cafe:{n:'w-front-man-dashiki',x:1030,by:930,sw:90}}}};
-ART.bkkhotel={bg:'bangkok-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{b_front:{n:'w-front-pilot-fa',x:860,by:884,sw:80}}}};
-ART.bkkdcheck={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
-ART.bkkdtax={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tax:{n:'o2-front-officer-blue',x:1000,by:900,sw:70}}}};
-ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'bangkok-departure-board-strip.png',x:1370,y:488,fw:70,fh:140,n:2,every:1},{k:'shuttle',img:'bangkok-sat1-train-strip.png',x0:0,x1:1536,w:496,h:44,by:330,v:140,wait:5}],npcS:{b_sat:{n:'o-front-officer-green-1',x:1000,by:900,sw:70}}}};
+ART.bkkimm1={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_immig:{n:'n152h56-immig',x:1380,by:890,sw:70}}}};
+ART.bkkimm2={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_guide:{n:'n152h56-guide',x:1380,by:890,sw:70}}}};
+ART.bkktaxi={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tguide:{n:'n152h56-tguide',x:1380,by:890,sw:80},b_driver:{n:'n152h56-driver',x:1380,by:890,sw:70}}}};
+ART.bkkrail={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_rail:{n:'n152h114-rail',x:1380,by:890,sw:70}}}};
+ART.bkkpier={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_pier:{n:'n152h114-pier',x:1030,by:930,sw:70}}}};
+ART.bkkcafe={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_cafe:{n:'n152h56-cafe',x:1030,by:930,sw:90}}}};
+ART.bkkhotel={bg:'bangkok-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{b_front:{n:'n152h56-front',x:860,by:884,sw:80}}}};
+ART.bkkdcheck={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_ck:{n:'n152h56-ck',x:1000,by:900,sw:80}}}};
+ART.bkkdtax={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tax:{n:'n152h114-tax',x:1000,by:900,sw:70}}}};
+ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'bangkok-departure-board-strip.png',x:1370,y:488,fw:70,fh:140,n:2,every:1},{k:'shuttle',img:'bangkok-sat1-train-strip.png',x0:0,x1:1536,w:496,h:44,by:330,v:140,wait:5}],npcS:{b_sat:{n:'n152h56-sat',x:1000,by:900,sw:70}}}};
 /* ロヴァニエミの到着ロビー(タスク065): 人なしの背景(1536×960。天窓の光が床に描く北極圏ラインが主役)に、オーロラの別素材(4コマ。1コマ1376×172)を左上(80,128)=窓帯の空の部分に重ねる。
    ふたりは後ろ姿で足もと y=884(ルルが左 x=700・キングが右 x=836。ラインの手前。配置の正本は同梱の rovaniemi-arrivals-preview.png)。
    話し相手(rvn_lobby1/2)は、ふたりの右(トロリーとウェルカム看板のあいだの床)に立つ。キャンバスの上から2番目の重ね(背景→オーロラ→人)。 */
@@ -849,7 +849,7 @@ function artRoute(R,S){
    - 相手を絵に出さない声だけの場面(電話・アナウンス)は bubble の位置に「…」 */
 function artDepImgs(D){var a=[];(D.fx||[]).forEach(function(f){if(f.img)a.push(f.img)});(D.people||[]).forEach(function(q){if(q.after)a.push(q.after.img)});return a}
 /* タスク138: 室内の大きさ(×2)の相手が立つ場面では、ふたりも室内の大きさの後ろ姿(tk-)で出す(以前は ×1 のままで、相手の頭がキングの約2倍だった)。相手の絵はそのまま */
-var ART_BIG={'o2-front-officer-blue':1,'o2-front-officer-green-1':1,'o-front-woman-blonde-suit':1,'n145h114-z_info2':1,'n145h114-z_shop':1,'n145h114-z_window':1,'n145h114-z_board':1,'n147h114-cust':1,'n147h114-board':1,'n147h114-ticket':1};   /* タスク147: ニューヨークの専用絵(頭114px)も同じ扱い。差し替え前の汎用(o2-/blonde-suit)と頭の高さが同じなので、ふたりも大きい後ろ姿のまま */
+var ART_BIG={'o2-front-officer-blue':1,'o2-front-officer-green-1':1,'o-front-woman-blonde-suit':1,'n145h114-z_info2':1,'n145h114-z_shop':1,'n145h114-z_window':1,'n145h114-z_board':1,'n147h114-cust':1,'n147h114-board':1,'n147h114-ticket':1,'n152h114-rail':1,'n152h114-pier':1,'n152h114-tax':1};   /* タスク147: ニューヨークの専用絵(頭114px)も同じ扱い。差し替え前の汎用(o2-/blonde-suit)と頭の高さが同じなので、ふたりも大きい後ろ姿のまま */
 function artDepBig(D,v){return !!(v&&typeof v==='object'&&ART_BIG[v.n]&&D.king&&D.king.n==='hall-king-back'&&!D.king.h)}
 function artDepNames(D){var a=[];for(var bk0 in (D.npcS||{}))if(artDepBig(D,D.npcS[bk0])){a.push(TLU,TKG);break}
  ['lulu','king'].forEach(function(k){if(D[k])a.push(D[k].n)});(D.people||[]).forEach(function(q){a.push(q.n)});
@@ -878,7 +878,7 @@ function artFx(f,te,bg){var im=f.img?artImg(f.img):null,i,k;
 function artCounterNpc(img,x,top,clip,d){var w=img.naturalWidth,h=img.naturalHeight,cx=Math.round(x-w/2),cut=Math.round(h*.58),vis=clip-top;
  ca.drawImage(img,0,0,w,Math.min(cut,vis),cx,top-d,w,Math.min(cut,vis)+d);if(vis>cut)ca.drawImage(img,0,cut,w,vis-cut,cx,top+cut,w,vis-cut)}
 /* タスク142: 頭が約140pxになる倍率。素材の頭の高さは約56px(w-・t-・o-front-officer 系)、o2-系は118px、o-front-woman-blonde-suit は112px */
-function artHeadZ(n){var m=/^n1(?:39|45|46|47)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:n==='o-front-woman-blonde-suit'?1.25:2.5}
+function artHeadZ(n){var m=/^n1(?:39|45|46|47|52)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:n==='o-front-woman-blonde-suit'?1.25:2.5}
 function artDep(cf,exi,S,te){
  var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
