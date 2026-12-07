@@ -963,6 +963,8 @@ SP.z_board={pitch:1.04,m:[[trav({hair:'cap'}),P(4,{o:'#1b3a6a',p:'#2b2b33',h:'#2
 SP.z_window={pitch:1.14,m:[[trav({hair:'long'}),P(5,{o:'#c8182a',p:'#2a2a33',h:'#241a14'})]]};
 SP.z_pass={pitch:1.08,m:[[trav({hair:'curly'}),P(3,{o:'#6a8a5a',p:'#2a2a33',h:'#a07a4a'})]]};
 SP.z_conductor={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#c8182a',p:'#2b2b33',h:'#3b2a1f'})]]};
+/* タスク145: スタッフの正式な絵(作り方 tour-src/art/prep_npc145.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['z_info','z_locker','z_tram','z_info2','z_waiter','z_shop','z_front','z_board','z_window','z_pass','z_conductor'].forEach(function(k){SP[k].png='n145-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGZ = r"""
@@ -1011,6 +1013,8 @@ SP.f_board={pitch:1.02,m:[[trav({hair:'cap'}),P(5,{o:'#8a1f2a',p:'#2b2b33',h:'#5
 SP.f_ticket={pitch:.92,m:[[trav({}),P(4,{o:'#8a1f2a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.f_conductor={pitch:.88,m:[[trav({hair:'cap'}),P(5,{o:'#8a1f2a',p:'#2b2b33',h:'#241a14'})]]};
 SP.f_pax={pitch:1.14,m:[[trav({hair:'curly'}),P(2,{o:'#3a6a4a',p:'#2a2a33',h:'#a07a4a'})]]};
+/* タスク145: スタッフの正式な絵(作り方 tour-src/art/prep_npc145.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['f_guide','f_baker','f_tram','f_info','f_waiter','f_shop','f_front','f_board','f_ticket','f_pax','f_conductor'].forEach(function(k){SP[k].png='n145-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGF = r"""
