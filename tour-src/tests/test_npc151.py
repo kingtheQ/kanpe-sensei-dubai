@@ -130,8 +130,8 @@ with sync_playwright() as pw:
         r = run(vid, block=r'.*/npc/n151.*', shot='fb2_' + key, cx=CX.get(key))
         ok = not r['art'] and not [n for n in r['drawn'] if n.startswith('n151')] and not r['err'] and r['vid'] == vid
         chk('E2 %s: どちらも読めない→ドット絵・エラー0' % key, ok, '' if ok else r)
-    # F. 同じ汎用PNGを使う他の都市は今までのまま(シンガポールの sg_lane=o-front-officer-blue・sg_hawk=t-woman-hijab-front)
-    for vid, page, gen in [('sin_immig2', 'tour/singapore', 'o-front-officer-blue'), ('sin_hawker1', 'tour/singapore', 't-woman-hijab-front')]:
+    # F. 同じ汎用PNGを使う他の都市は今までのまま(アテネの a_metro=o-front-officer-blue・a_shop=t-woman-hijab-front。シンガポールは153で専用絵になった)
+    for vid, page, gen in [('ath_transit1', 'tour/athens', 'o-front-officer-blue'), ('ath_shop1', 'tour/athens', 't-woman-hijab-front')]:
         r = run(vid, page=page, shot='f_' + vid)
         ok = r['found'] and gen in r['drawn'] and not [n for n in r['drawn'] if n.startswith('n151')] and not r['err']
         chk('F %s の相手は汎用(%s)のまま・n151は出ない' % (vid, gen), ok, '' if ok else r)

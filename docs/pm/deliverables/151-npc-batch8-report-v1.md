@@ -1,6 +1,6 @@
 # タスク151 報告：スタッフ絵バッチ8（シドニー11人）の配線
 
-作成: 2026-12-07 / 対象: kingtheQ/kanpe-sensei-dubai（着手時 main = f2f35fe。プッシュ前に最新 main = 1c0352e を取り込み済み）
+作成: 2026-12-07 / 対象: kingtheQ/kanpe-sensei-dubai（着手時 main = f2f35fe。プッシュ前に最新 main = d7cdae7（タスク150・152・153・154まで）を取り込み済み）
 
 ## 結論
 - シドニーのスタッフ11人を、汎用PNGから専用絵（キング作画・バッチ8）に差し替えた。11人すべてが対象の10場面で専用絵のPNGで表示される（新設チェック test_npc151 全項目OK）。
@@ -22,6 +22,7 @@
 | tour-src/build.py | SPS ブロックの直後で SP.s_<キー>.png='n151-<キー>'（pcx=228・pby=147＝今までのドット絵と同じ足もと。予備のドット絵は維持） |
 | tour-src/art.js | ART の syd* 11話者の絵名だけ差し替え（x・by・sw は元のまま）／ART_BIG に3人追加／artHeadZ に n151 を追加 |
 | tour-src/tests/test_npc151.py | 新設チェック（A素材一致・B頭px/頭身・C表示・C2頭の比・D性別・E予備表示・F他都市・G s_pcheck の cx・H配置の値） |
+| tour-src/tests/test_npc147・152・153.py | F項目（他の都市は汎用のまま）は、これまでシドニーを「汎用が残る都市」として使っていたため、151で専用絵になったシドニーからアテネ（a_metro・a_shop）に差し替えた（検査の中身は同じ） |
 | tour-src/tests/test_task138.py | 期待値を更新（頭114pxの3人の絵名と、検疫・チェックインの2場面を検査対象に追加） |
 | tour/*/index.html・docs/pm/deliverables/127-voice-speakers.md | build.py の再生成（推測の性別の話者が減った表ほか） |
 
@@ -98,4 +99,5 @@ smart・sec＝56（o-front-officer-green-1）／abf・pcheck＝56（o-front-offi
 3. 同じ声を2人が使っている組（s_barista/s_sec、s_abf/s_pcheck、s_quar/s_board）は変更前からのもの。出国の係 s_pcheck は同じ場面の s_sec と別の声（Freya と Darren）なので耳では区別できるが、そのままでよいか（声の割り当てはタスク135の範囲で、本タスクでは変えていない）。
 
 ## プッシュ
-（プッシュ後に記入）
+取り込み後に再実行：test_npc131・139・144・145・146・147・150・151・152・153、task138・140・141・142・143、voice135、sydney102、newyork100・honolulu101・bangkok104・singapore103、azure127、azgain153、check149 はすべて OK（NG 0）。test_npc152 は取り込み前に1回だけ「C-cx driver」が不合格になったが、同じ状態で再実行2回とも合格（変更前mainでも合格）で、実行の揺れ。取り込み後は build.py を回し直してtour/と声の一覧を再生成した。
+（コミットID・プッシュ結果は完了報告に記載）

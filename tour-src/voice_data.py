@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOC = os.path.join(ROOT, 'docs', 'voice-assignment.md')
 
-LULU = {'voice': 'en-US-AnaNeural', 'pitch': '-6%'}     # キング決定 2026-11-27
+LULU = {'voice': 'en-US-AnaNeural', 'pitch': '-6%', 'rate': 1.15}     # キング決定 2026-11-27(声・ピッチ) / 2026-12-07(速さ 1.15。NPC標準の .95 で呼ばれた台詞だけ置きかえ。AZV.rate)
 TEACHER = {'voice': 'en-GB-ThomasNeural', 'pitch': ''}  # 同上。話者ID eikai_teacher
 FORBIDDEN = ('en-GB-MaisieNeural', 'en-US-AvaNeural')   # キングがルル候補として却下した声。NPCにも使わない
 SAGE = {'voice': 'en-GB-AlfieNeural', 'pitch': ''}       # 達人賢者(タスク134・PM指定。先生とは別の声)。専用扱いにはしない(表の2行が同じ声を使っているため。docs/voice-assignment.md)
@@ -442,6 +442,7 @@ def azv_payload(D, order=None):
     bad = check(parse_table(), out, D, order)
     if bad: raise SystemExit('声の割り当てが決まりに合いません:\n  ' + '\n  '.join(bad))
     rate = dict((r['key'], r['rate']) for r in rep if r['voice'] and r['pro'])
+    rate['lulu'] = LULU['rate']   # タスク154: ルルの .95 の台詞を 1.15 に(check.js の聞き比べ「Ana 速め 1.15」と同じ SSML rate +15%)
     return {'sp': out, 'pitch': {'lulu': LULU['pitch']}, 'rate': rate}, rep
 
 
