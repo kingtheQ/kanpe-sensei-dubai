@@ -17,6 +17,11 @@
 - そろえていない14場面（nbo_immig1・2、ath_immig2、nbo_bag1・2、sage_1〜3、羽田の搭乗口5、lon_hotel1）の理由は報告にある。実機は未確認。
 - 既存テストの期待値を新しい大きさ・位置に更新したもの：arrival065, rovaniemi072, doha064, souq071, npc131, task138, eikaiwa068, gasshuku078。参考にした外部URL：なし。
 
+## 今回（12/07）タスク146でやったこと（スタッフ絵 ロンドン10人・リスボン10人）
+- 専用絵20人を配線。元絵は `tour-src/art/npc146-src/`（`lon_`／`lis_` の接頭辞つき。ロンドンとリスボンは話者コードが同じ l_ 始まりで同名が4点あるため）。下処理は `tour-src/art/prep_npc146.py`（切り抜き→3ゾーンで約1.9頭身→2サイズ）。確認は `python3 tour-src/tests/test_npc146.py`。
+- 表示は `art.js` の `ART.lon*`／`ART.lis*` の `npcS`（大 `n146h56-…`）と `build.py` の SP.png（小 `n146-…`）。性別の登録は `speaker_gender.py`（値は変えていない）。
+- 未決：新しい絵の見た目と登録の性別が合わない人（報告のPMへの質問1）。バッチ1の頭身の遡及は未着手。報告：`docs/pm/deliverables/146-staff-art-batch45-report-v1.md`。参考にした外部URL：なし。
+
 ## 今回（12/04）タスク140でやったこと（ルルの光・部屋の配置・キングの無音化）
 - ルルの音声中の光は `azvoice.js` の `SPK`＋`art.js` の `artLit`。ホテルの部屋は左の床。キングの台詞は無音。確認は `tour-src/tests/test_task140.py`。
 - 報告と未決・PMへの質問：`docs/pm/deliverables/140-lulu-glow-room-kingvoice-report-v1.md`。実機は未確認。参考にした外部URL：なし。

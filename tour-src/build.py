@@ -1196,6 +1196,8 @@ SP.l_front={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#2b2b3a',p:'#2a2a33',h:'#
 SP.l_board={pitch:.92,m:[[trav({}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#14141a'})]]};
 SP.l_ck={pitch:1.2,m:[[trav({hair:'long'}),P(3,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
 SP.l_sec={pitch:.82,m:[[trav({hair:'cap'}),P(5,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+/* タスク146: スタッフの正式な絵(ロンドン10人。作り方 tour-src/art/prep_npc146.py)。png=コード描画の画面用(頭25px。名前に lon を含める=リスボンの同名と取り違えない)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['l_guide','l_tube','l_info','l_lug','l_cafe','l_shop','l_front','l_board','l_ck','l_sec'].forEach(function(k){SP[k].png='n146-lon_'+k.slice(2);SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGLN = r"""
@@ -1318,6 +1320,8 @@ SP.l_front={pitch:1.06,m:[[trav({hair:'long'}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#
 SP.l_ck={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#1b5a3a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.l_exit={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.l_gate={pitch:1.0,m:[[trav({}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
+/* タスク146: スタッフの正式な絵(リスボン10人。作り方 tour-src/art/prep_npc146.py)。png=コード描画の画面用(頭25px。名前に lis を含める=ロンドンの同名と取り違えない) */
+['l_guide','l_officer','l_bag','l_metro','l_waiter','l_shop','l_front','l_ck','l_exit','l_gate'].forEach(function(k){SP[k].png='n146-lis_'+k.slice(2);SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGL = r"""
