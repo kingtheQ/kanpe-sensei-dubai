@@ -1043,6 +1043,8 @@ SP.h_front={pitch:1.04,m:[[trav({hair:'long'}),P(3,{o:'#e8e2d0',p:'#2a2a33',h:'#
 SP.h_board={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#1f5a8a',p:'#2b2b33',h:'#3b2a1f'})]]};
 SP.h_ticket={pitch:.98,m:[[trav({}),P(4,{o:'#1f5a8a',p:'#2a2a33',h:'#241a14'})]]};
 SP.h_tsa={pitch:.92,m:[[trav({hair:'cap'}),P(5,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
+/* タスク150: ホノルルのスタッフ10人の正式な絵(作り方 tour-src/art/prep_npc150.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['h_agri','h_bagst','h_lei','h_bus','h_ice','h_shop','h_front','h_board','h_ticket','h_tsa'].forEach(function(k){SP[k].png='n150-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGH = r"""
@@ -1255,6 +1257,8 @@ SP.b_front={pitch:1.16,m:[[trav({hair:'long'}),P(5,{o:'#2b2b3a',p:'#2a2a33',h:'#
 SP.b_ck={pitch:1.12,m:[[trav({hair:'long'}),P(3,{o:'#5a2a8a',p:'#2a2a33',h:'#241a14'})]]};
 SP.b_tax={pitch:.88,m:[[trav({}),P(4,{o:'#3a4a2a',p:'#2b2b33',h:'#14141a'})]]};
 SP.b_sat={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+/* タスク152: バンコク11人の専用絵(作り方 tour-src/art/prep_npc152.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['immig','guide','tguide','driver','rail','pier','cafe','front','ck','tax','sat'].forEach(function(k){SP['b_'+k].png='n152-'+k;SP['b_'+k].pcx=228;SP['b_'+k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGBK = r"""
