@@ -4,7 +4,7 @@ Azure(トークン・Speech SDK・<audio>)はにせもの(test_azure127 と同�
 (a) ?check=1 で聞き比べページが開き、9候補(136の7つ＋137の Ana 速め2つ)がすべて合成・再生される(点検モードのある全ページ)
 (b) 通常プレイ(check=1 なし)には、入口もページも出ない
 (c) Aria(速め)は rate +10% で、通常の Aria(rate 指定なし)と違う
-(137) Ana 速め2つは rate +10% / +15%・ピッチ -6%。ゲーム内のルルは変わっていない(.95 の台詞は -5% のまま)"""
+(137) Ana 速め2つは rate +10% / +15%・ピッチ -6%。(154) ゲーム内のルルは rate 1.15(.95 の台詞は +15%)"""
 import os, sys, re, json, glob
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
 from play import serve, ROOT
@@ -30,7 +30,7 @@ wd = open(os.path.join(ROOT, 'tour-src', 'window_data.py'), encoding='utf-8').re
 chk('0b 台詞は既存の2文だけ', "'King, one question before we start.'" in w and '"That was beautiful, King."' in wd)
 tour = open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()
 mp = json.loads(re.search(r'var AZV_MAP=(\{.*?\});\n', tour).group(1))
-chk('0c ゲーム内のルルは Ana・-6% のまま(話者ごとの rate の指定なし)', mp['sp']['lulu'] == 'en-US-AnaNeural' and mp['pitch']['lulu'] == '-6%' and 'lulu' not in mp['rate'])
+chk('0c ゲーム内のルルは Ana・-6%・rate 1.15(154: 話者ごとの rate = ページの Ana 速め 1.15 と同じ)', mp['sp']['lulu'] == 'en-US-AnaNeural' and mp['pitch']['lulu'] == '-6%' and mp['rate'].get('lulu') == 1.15)
 
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 TOKRE = re.compile(r'https://kanpe-speech-relay\..*/token$')
@@ -101,12 +101,12 @@ with sync_playwright() as pw:
     chk('e 幅320pxで横はみ出しなし・ボタン高さ44px以上', r['sw'] <= r['cw'] and r['min'] >= 44, r)
     p.screenshot(path=os.environ.get('SHOT', '/tmp/voicecmp136.png'))
     close(p)
-    # 137: ゲーム本体の場面で、ルルの台詞がいま読まれる rate(窓口の宣言のお手本=相手の台詞 .95 → -5%)
+    # 137/154: ゲーム本体の場面で、ルルの台詞がいま読まれる rate(窓口の宣言のお手本=相手の台詞 .95 → 1.15 → +15%)
     p = mk(br, 'tour/index.html', '?check=1'); p.mouse.click(215, 450); p.wait_for_timeout(500)
     press(p, '#chkBtn'); p.wait_for_timeout(150); p.evaluate("()=>{window.__ssml=[]}"); press(p, '#chkPan button', 'win_decl')
     p.wait_for_timeout(9000)
     lu = [x for x in p.evaluate("()=>window.__ssml") if 'en-US-AnaNeural' in x]
-    chk('137c ゲーム内の場面のルルは rate -5%(=0.95)・ピッチ -6% のまま', bool(lu) and all('rate="-5%"' in x and 'pitch="-6%"' in x for x in lu), lu[:1])
+    chk('137c/154 ゲーム内の場面のルルは rate +15%(=1.15)・ピッチ -6%', bool(lu) and all('rate="+15%"' in x and 'pitch="-6%"' in x for x in lu), lu[:1])
     close(p)
     br.close()
 print('\nNG %d' % len(bad)); sys.exit(1 if bad else 0)
