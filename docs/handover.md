@@ -9,6 +9,12 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/07）タスク155でやったこと（合宿リズムタップ・テスト版／チェックモード限定）
+- 点検パネル「リズムタップ(合宿)」からだけ入る（通常プレイに入口なし）。5語（about／cake／child／elevator／from）：リズム譜 → 手拍子2周（強1.0・弱0.45）→ タップでなぞる（裏側のゆるい判定だけ・表示なし・うなずきだけ）→ お手本 → 発音（合宿の既存の経路）。
+- 部品は `tour-src/rhythm.js`（camp.js の `GS` を使う）。手拍子の音源は `RHY_CLAP`（`tour/assets/snd/clap.mp3`、仮音源）の1か所だけ。判定の値は `RHY.tol`（間隔の差 ≦ max(140ms, 手本の60%)）。確認は `python3 -I tour-src/tests/test_rhythm155.py`（19項目）。報告：`docs/pm/deliverables/155-rhythm-tap-report-v1.md`。
+- 未確認：実機（指の感触・音の遅れ・iPhone の消音スイッチ）。未決：elevator の4つ目の強弱・判定のゆるさ・通常プレイへ出す入口。参考にしたURL：なし（本の資料はリポジトリに無い）。
+- 注意：この作業では cmudict が入れられず、tour/ の再生成は「変更前後の一時ビルドの差分を当てる」方法にした（報告書の「ビルドについて」）。次に build.py を回すときは `pip install cmudict` を先に。
+
 ## 今回（12/07）タスク148でやったこと（無声モード＝単語タップ・友達からの手紙）
 - 無声（PREF.silent）の発話ターンは、おてほん自動再生のあと「単語チップを正しい順にタップ」で合格（`setupChips`・`dubai/index.html`）。間違いは戻るだけ、3回続くと既存の失敗ルール（おてほん→もう一度→ルル代行・noteWeak）。長押し（`setupActionTimer`）は全撤去。音声認識なし・マイク拒否も単語タップ。診断ターン（宣言）は録音せず単語タップ。無声でも Azure の声は止めない（`A.enabled` から silent を外した）。
 - 友達からの手紙：Worker `POST /letter`（`relay/worker.js`・契約は `relay/SETUP.md`）＋クライアント `tour-src/letters.js`・データ `letter_data.py`・`country_facts.py`。ホテル初入場でフロント場面（`<国>_ltfront`）→手紙の画面。保存は新キー `kanpe-letters-v1` だけ。失敗は静かに、通算3回で友達の一言（`fb:1`）。**Worker はデプロイしていない（PMが Cloudflare API で行う）。**
