@@ -5115,6 +5115,324 @@ worldAt('zurich');
    (4) 進行は専用の記録(chk1:)へ。通常のセーブは変わらない(check_shim.js)。旅の骨組み(TRIP: DAY・お金・場所の鍵)は動かさない */
 (function(){
 if(!window.__CHK)return;
+/* ===== 変更点チェック(タスク149)のデータ。チェックモード(?check=1)の check.js にだけ組みこまれる(build.py の _rd)。通常モードでは使われない =====
+   各タスクの st(状態): "done"=反映済み / "pend"=反映待ち(まだ変更前の姿が見える)。タスクが main に入ったら、そのタスクの st を "done" に直し、src を報告書の名前にする(1か所)。
+   rows=そのタスクで変わった場面 / all=全場面に効く変更(代表場面だけ並べる)。行: v=場面ID c=都市ページ n=場面の名前 w=何が変わったか。
+   k(開き方・省略時は一覧の場面を start): place=場所を開く(p) / hub=場所を開いて聞くだけの場面を出す(p と a) / pa=CAアナウンス / none=直接は開けない(why に理由) */
+var C149={"cities":{"nbo":"ナイロビ・羽田(本編)","doha":"ドーハ","athens":"アテネ","bangkok":"バンコク","frankfurt":"フランクフルト","honolulu":"ホノルル","lisbon":"リスボン","london":"ロンドン","newyork":"ニューヨーク","rome":"ローマ","rovaniemi":"ロヴァニエミ","singapore":"シンガポール","sydney":"シドニー","zurich":"チューリッヒ"},"tasks":[
+{"n":138,"t":"人物の大きさ／カンペ枠／選択肢カード","st":"done","src":"docs/pm/deliverables/138-size-cue-chips-report-v1.md(報告書と、タスク138の実装 art.js のbig判定を実際に描画して実測)","all":[{"t":"カンペ枠(「もういちど」を出さず、枠のマイクで聞き直す)・ヘルプはオレンジ","r":[{"v":"doh_bag1","c":"doha","n":"手荷物受け取り"},
+{"v":"nbo_immig1","c":"nbo","n":"入国審査"}]},{"t":"選択肢カード(日本語カードの左端切れ)","r":[{"v":"zur_arr1","c":"zurich","n":"駅に着く"},
+{"v":"ath_cafe1","c":"athens","n":"タベルナ"}]}],"rows":[{"v":"doh_bag1","c":"doha","n":"手荷物受け取り","w":"人物の大きさ: 頭の比 約2倍→1.00〜1.10(ドーハ手荷物・SIMの列は ふたりと相手を約2倍に)"},
+{"v":"doh_bag2","c":"doha","n":"手荷物受け取り","w":"人物の大きさ: 頭の比 約2倍→1.00〜1.10(ドーハ手荷物・SIMの列は ふたりと相手を約2倍に)"},
+{"v":"doh_sim2","c":"doha","n":"Ooredoo SIM","w":"人物の大きさ: 頭の比 約2倍→1.00〜1.10(ドーハ手荷物・SIMの列は ふたりと相手を約2倍に)"},
+{"v":"bkk_rail1","c":"bangkok","n":"空港の電車","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"bkk_street1","c":"bangkok","n":"船着き場","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"bkk_dep_tax1","c":"bangkok","n":"税関の検査所","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"hnl_hotel1","c":"honolulu","n":"ホテル","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"nyc_customs1","c":"newyork","n":"税関","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"nyc_dep_board1","c":"newyork","n":"出発案内","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"nyc_dep_ticket1","c":"newyork","n":"チェックイン","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"rvn_village1","c":"rovaniemi","n":"村の広場","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"rvn_post1","c":"rovaniemi","n":"郵便局","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"sin_immig1","c":"singapore","n":"入国審査場","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"sin_hotel1","c":"singapore","n":"ホテル","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"sin_dep_checkin1","c":"singapore","n":"チェックイン","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"syd_quarantine1","c":"sydney","n":"検疫","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"syd_dep_checkin1","c":"sydney","n":"チェックイン","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"syd_dep_gate1","c":"sydney","n":"搭乗口","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_info1","c":"zurich","n":"案内所","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_shop1","c":"zurich","n":"おみやげ屋","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_dep_board1","c":"zurich","n":"発車標","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_dep_ticket1","c":"zurich","n":"切符の窓口","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"}]},
+{"n":139,"t":"スタッフ28人の正式な絵","st":"done","src":"docs/pm/deliverables/139-staff-art-report-v1.md と tour-src/tests/test_npc139.py の28組(羽田の同じキー6役は差し替えなし=PM回答)","all":[],"rows":[{"v":"ticket_star","c":"nbo","n":"チケットをえらぶ","w":"スタッフの絵の差し替え(desk_star)"},
+{"v":"ticket_ow","c":"nbo","n":"チケットをえらぶ","w":"スタッフの絵の差し替え(desk_ow)","k":"hub","p":"ticket","a":"ticket_ow"},
+{"v":"nbo_immig1","c":"nbo","n":"入国審査","w":"スタッフの絵の差し替え(officer)"},
+{"v":"nbo_immig2","c":"nbo","n":"入国審査","w":"スタッフの絵の差し替え(officer2)"},
+{"v":"nbo_bag2","c":"nbo","n":"手荷物受け取り","w":"スタッフの絵の差し替え(bag_staff2) / 配置も変更: 係員の姿を追加(ルル・キングと同じ床の線)"},
+{"v":"nbo_sim1","c":"nbo","n":"Safaricom SIM","w":"スタッフの絵の差し替え(sim_staff) / 配置も変更: カウンターから出る上端を話者ごとに"},
+{"v":"nbo_sim2","c":"nbo","n":"Safaricom SIM","w":"スタッフの絵の差し替え(sim_staff2) / 配置も変更: カウンターから出る上端を話者ごとに"},
+{"v":"nbo_taxi1","c":"nbo","n":"タクシー・Uber","w":"スタッフの絵の差し替え(taxi_staff)"},
+{"v":"nbo_taxi2","c":"nbo","n":"タクシー・Uber","w":"スタッフの絵の差し替え(driver)"},
+{"v":"nbo_java1","c":"nbo","n":"Java House","w":"スタッフの絵の差し替え(cafe_staff) / 配置も変更: 腰をカウンター天板に合わせ下半身なし"},
+{"v":"nbo_art1","c":"nbo","n":"Artcaffe","w":"スタッフの絵の差し替え(cafe_staff3) / 配置も変更: 腰をカウンター天板に合わせ下半身なし"},
+{"v":"nbo_art2","c":"nbo","n":"Artcaffe","w":"スタッフの絵の差し替え(cafe_staff4) / 配置も変更: 腰をカウンター天板に合わせ下半身なし"},
+{"v":"nbo_lounge1","c":"nbo","n":"Pride Lounge","w":"スタッフの絵の差し替え(lounge_staff)"},
+{"v":"nbo_duty1","c":"nbo","n":"Duty Free","w":"スタッフの絵の差し替え(duty_staff)"},
+{"v":"nbo_duty2","c":"nbo","n":"Duty Free","w":"スタッフの絵の差し替え(duty_staff2)"},
+{"v":"nbo_gate1","c":"nbo","n":"搭乗ゲート","w":"スタッフの絵の差し替え(gate_agent)"},
+{"v":"nbo_gate2","c":"nbo","n":"搭乗ゲート","w":"スタッフの絵の差し替え(gate_agent2)"},
+{"v":"nbo_checkin1","c":"nbo","n":"Qatar Airways","w":"スタッフの絵の差し替え(qr_checkin)"},
+{"v":"nbo_checkin2","c":"nbo","n":"Qatar Airways","w":"スタッフの絵の差し替え(qr_checkin2)"},
+{"v":"nbo_sec1","c":"nbo","n":"保安検査","w":"スタッフの絵の差し替え(sec_n1)"},
+{"v":"nbo_sec2","c":"nbo","n":"保安検査","w":"スタッフの絵の差し替え(sec_n2)"},
+{"v":"nbo_plane1","c":"nbo","n":"機内(Qatar Airways)","w":"スタッフの絵の差し替え(qr_crew)"},
+{"v":"nbo_plane2","c":"nbo","n":"機内(Qatar Airways)","w":"スタッフの絵の差し替え(qr_crew2)"},
+{"v":"doh_immig1","c":"doha","n":"入国審査","w":"スタッフの絵の差し替え(d_officer)"},
+{"v":"doh_immig2","c":"doha","n":"入国審査","w":"スタッフの絵の差し替え(d_officer2)"},
+{"v":"doh_bag1","c":"doha","n":"手荷物受け取り","w":"スタッフの絵の差し替え(d_bag)"},
+{"v":"doh_sim1","c":"doha","n":"Ooredoo SIM","w":"スタッフの絵の差し替え(d_sim)"},
+{"v":"doh_taxi","c":"doha","n":"タクシー・Doha Metro","w":"スタッフの絵の差し替え(d_taxi)"}]},
+{"n":140,"t":"ルルの光・ホテルの部屋の配置・キングの無音化","st":"done","src":"docs/pm/deliverables/140-lulu-glow-room-kingvoice-report-v1.md","all":[{"t":"ルルの話者ハイライト(声の再生中だけ光る)","r":[{"v":"ticket_star","c":"nbo","n":"チケットをえらぶ"},
+{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","k":"place","p":"hroom"}]}],"rows":[{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","w":"配置: ホテルの部屋は左の床へ(ルル左・キング右) / キングの台詞は文字のみ(無音)","k":"place","p":"hroom"},
+{"v":"nbo_pool1","c":"nbo","n":"静かなプール","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_pool"},
+{"v":"nbo_bar_q","c":"nbo","n":"バー(朝・昼は閉まっている)","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bar_q"},
+{"v":"nbo_bar1","c":"nbo","n":"バルコニーバル","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bbar"},
+{"v":"nbo_song","c":"nbo","n":"ショータイム(歌)","w":"音声: 歌のあとのキングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_show"},
+{"v":"ending","c":"nbo","n":"エンディング","w":"音声: キングの台詞は文字のみ(無音)","k":"none","why":"エンディングのページは点検モード非対応(専用の記録に向け替えが無く、通常のセーブに触れるため開かない)。本編から通しで確認する"}]},
+{"n":141,"t":"聞き返しの声・聞こえた単語・相槌","st":"done","src":"docs/pm/deliverables/141-clarify-ack-report-v1.md・141-clarify-voices.md(場面×話者)・141-ack-changes.md","all":[{"t":"聞き返し(Sorry?)が話者本人の声に・聞こえた単語が約2倍・紫(293行。都市ごとに1場面を代表に)","r":[{"v":"nbo_art1","c":"nbo","n":"Artcaffe"},
+{"v":"doh_bag1","c":"doha","n":"手荷物受け取り"},
+{"v":"ath_cafe1","c":"athens","n":"タベルナ"},
+{"v":"bkk_cafe1","c":"bangkok","n":"屋台"},
+{"v":"fra_arr1","c":"frankfurt","n":"駅に着く"},
+{"v":"hnl_bag1","c":"honolulu","n":"荷物受取"},
+{"v":"lis_bag1","c":"lisbon","n":"荷物受取"},
+{"v":"lon_arr1","c":"london","n":"駅に着く"},
+{"v":"nyc_bag1","c":"newyork","n":"荷物受取"},
+{"v":"rom_bag1","c":"rome","n":"手荷物の窓口"},
+{"v":"rvn_ahkio1","c":"rovaniemi","n":"Ahkio"},
+{"v":"sin_customs1","c":"singapore","n":"税関"},
+{"v":"syd_cafe1","c":"sydney","n":"カフェ"},
+{"v":"zur_arr1","c":"zurich","n":"駅に着く"}]},{"t":"相槌の分散(言い換え129本。言い換えの多い場面を代表に)","r":[{"v":"rvn_wifi1","c":"rovaniemi","n":"無料Wi-Fi"},
+{"v":"lis_metro1","c":"lisbon","n":"地下鉄"},
+{"v":"nyc_customs1","c":"newyork","n":"税関"},
+{"v":"fra_dep_train1","c":"frankfurt","n":"ホームと車内"}]}],"rows":[]},
+{"n":142,"t":"人物の大きさ(基準外24・歩行28・そろえた129・doh_sim2)","st":"done","src":"docs/pm/deliverables/142-size-followup-report-v1.md(基準外24・歩行28・doh_sim2は報告書の表。そろえた129場面は報告書に場面IDが無いので、全場面の描画を前後で比べて実測=報告書の98+31と一致。据え置き14場面は対象外)","all":[],"rows":[{"v":"hnd_exit","c":"nbo","n":"出国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"hnd_plane_ow","c":"nbo","n":"機内(深夜便)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"hnd_plane_star","c":"nbo","n":"機内(深夜便)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_immig1","c":"nbo","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_immig2","c":"nbo","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_lounge2","c":"nbo","n":"Pride Lounge","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_plane1","c":"nbo","n":"機内(Qatar Airways)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_plane2","c":"nbo","n":"機内(Qatar Airways)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_sim1","c":"nbo","n":"Safaricom SIM","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_sim2","c":"nbo","n":"Safaricom SIM","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_taxi1","c":"nbo","n":"タクシー・Uber","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_taxi2","c":"nbo","n":"タクシー・Uber","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_safari","c":"nbo","n":"サファリ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_market","c":"nbo","n":"マサイマーケット","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_c1","c":"doha","n":"コルニーシュ","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_s3","c":"doha","n":"スークの店","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_t3","c":"doha","n":"スークの路地","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_h1","c":"doha","n":"ホテル","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"doh_city_h4","c":"doha","n":"ホテルの朝","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"doh_dep_passport","c":"doha","n":"カウンター・出国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_immig1","c":"doha","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_immig2","c":"doha","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_sim1","c":"doha","n":"Ooredoo SIM","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_taxi","c":"doha","n":"タクシー・Doha Metro","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_metro","c":"doha","n":"タクシー・Doha Metro","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_t2","c":"doha","n":"スークの路地","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_t1","c":"doha","n":"スークの路地","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_h2","c":"doha","n":"ホテル","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_s1","c":"doha","n":"スークの店","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_s2","c":"doha","n":"スークの店","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_r1","c":"doha","n":"レストラン","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_r2","c":"doha","n":"レストラン","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_r3","c":"doha","n":"レストラン","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_h3","c":"doha","n":"ホテルの朝","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_c2","c":"doha","n":"コルニーシュ","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_c3","c":"doha","n":"コルニーシュ","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_checkin","c":"doha","n":"カウンター・出国審査","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_bear","c":"doha","n":"南の広場","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_train","c":"doha","n":"空港の列車","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_orchard","c":"doha","n":"北の広場","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_lounge","c":"doha","n":"北の広場","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_gate","c":"doha","n":"ゲート・機内","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_plane","c":"doha","n":"ゲート・機内","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_sim2","c":"doha","n":"Ooredoo SIM","w":"人物の大きさ: 相手をドット人形から正式な絵(t2-woman-hijab-front)へ"},
+{"v":"ath_checkin1","c":"athens","n":"チェックイン","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_immig1","c":"athens","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_taxi1","c":"athens","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_transit1","c":"athens","n":"地下鉄の切符","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_cafe1","c":"athens","n":"タベルナ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_shop1","c":"athens","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_hotel1","c":"athens","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_depimmig1","c":"athens","n":"出国審査の列","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_gate1","c":"athens","n":"搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_immig1","c":"bangkok","n":"入国審査場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_immig2","c":"bangkok","n":"入国審査の列","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_taxi1","c":"bangkok","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_cafe1","c":"bangkok","n":"屋台","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_hotel1","c":"bangkok","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_dep_checkin1","c":"bangkok","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_dep_gate1","c":"bangkok","n":"無人電車と搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_arr1","c":"frankfurt","n":"駅に着く","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_bakery1","c":"frankfurt","n":"ベーカリー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_tram1","c":"frankfurt","n":"市内切符","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_info1","c":"frankfurt","n":"案内所","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_cafe1","c":"frankfurt","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_shop1","c":"frankfurt","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_hotel1","c":"frankfurt","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_dep_board1","c":"frankfurt","n":"発車標","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_dep_ticket1","c":"frankfurt","n":"窓口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_dep_train1","c":"frankfurt","n":"ホームと車内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_form1","c":"honolulu","n":"農業検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_bag1","c":"honolulu","n":"荷物受取","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_lei1","c":"honolulu","n":"レイスタンド","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_trolley1","c":"honolulu","n":"ワイキキへ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_cafe1","c":"honolulu","n":"シェイブアイス","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_shop1","c":"honolulu","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_dep_board1","c":"honolulu","n":"出発案内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_dep_ticket1","c":"honolulu","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_dep_gate1","c":"honolulu","n":"保安検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_immig1","c":"lisbon","n":"入国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_immig2","c":"lisbon","n":"入国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_bag1","c":"lisbon","n":"荷物受取","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_metro1","c":"lisbon","n":"地下鉄","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_cafe1","c":"lisbon","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_shop1","c":"lisbon","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_hotel1","c":"lisbon","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_dep_checkin1","c":"lisbon","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_dep_exit1","c":"lisbon","n":"出国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_dep_gate1","c":"lisbon","n":"搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_arr1","c":"london","n":"駅に着く","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_tube1","c":"london","n":"地下鉄の乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_info1","c":"london","n":"案内所","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_luggage1","c":"london","n":"荷物預かり","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_cafe1","c":"london","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_shop1","c":"london","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_dep_board1","c":"london","n":"出発案内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_dep_ticket1","c":"london","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_dep_gate1","c":"london","n":"保安検査と搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_immig1","c":"newyork","n":"入国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_bag1","c":"newyork","n":"荷物受取","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_taxi1","c":"newyork","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_cafe1","c":"newyork","n":"デリ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_shop1","c":"newyork","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_hotel1","c":"newyork","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_dep_gate1","c":"newyork","n":"保安検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_bag1","c":"rome","n":"手荷物の窓口","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_dep_ticket1","c":"rome","n":"切符の窓口","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_info1","c":"rome","n":"到着ロビー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_taxi1","c":"rome","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_train1","c":"rome","n":"空港駅の窓口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_cafe1","c":"rome","n":"ジェラテリア","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_shop1","c":"rome","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_hotel1","c":"rome","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_dep_platform1","c":"rome","n":"発車標とホーム","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_dep_train1","c":"rome","n":"車内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_lobby1","c":"rovaniemi","n":"到着ロビー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_lobby2","c":"rovaniemi","n":"到着ロビー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_village2","c":"rovaniemi","n":"村の広場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_post2","c":"rovaniemi","n":"郵便局","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_immig2","c":"singapore","n":"自動ゲートの列","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_customs1","c":"singapore","n":"税関","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_mrt1","c":"singapore","n":"空港の駅","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_hawker1","c":"singapore","n":"ホーカーセンター","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_street1","c":"singapore","n":"マリーナベイ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_ktv1","c":"singapore","n":"カラオケ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_dep_board1","c":"singapore","n":"出発案内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_dep_gate1","c":"singapore","n":"搭乗口の保安検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_immig1","c":"sydney","n":"SmartGate","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_immig2","c":"sydney","n":"ゲートと窓口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_train1","c":"sydney","n":"空港の駅","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_cafe1","c":"sydney","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_shop1","c":"sydney","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_hotel1","c":"sydney","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_dep_exit1","c":"sydney","n":"保安と出国","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_arr1","c":"zurich","n":"駅に着く","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_locker1","c":"zurich","n":"コインロッカー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_tram1","c":"zurich","n":"トラムの切符","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_cafe1","c":"zurich","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_hotel1","c":"zurich","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_dep_train1","c":"zurich","n":"ホームと車内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"}]},
+{"n":143,"t":"CAの声・相槌の二重防止","st":"done","src":"docs/pm/deliverables/143-ack-voice-report-v1.md・143-ack-skips.md。(a)吹き出しタップの聞き直しは再現せず修正なし(報告書)なので行を置かない。(b)CAの台詞4行=startPA。(c)相槌を省く番は一覧143-ack-skips.mdの282番(代表3場面)","all":[{"t":"(c) 相槌の二重防止(相槌の直後に台詞が続く場面。羽田の機内は指示書の例)","r":[{"v":"hnd_plane_ow","c":"nbo","n":"機内(深夜便)"},
+{"v":"hnd_plane_star","c":"nbo","n":"機内(深夜便)"},
+{"v":"ath_checkin1","c":"athens","n":"チェックイン"}]}],"rows":[{"v":"PA","c":"nbo","n":"CAアナウンス(羽田の機内)","w":"音声: 機内アナウンス(CA)の台詞が本人の声に(マイク画面。hnd_ev_ca_ow・hnd_ev_ca_star)","k":"pa"}]},
+{"n":144,"t":"ロヴァニエミ・アテネ・ローマのスタッフの絵","st":"pend","src":"docs/pm/deliverables/144-*(まだ無い)。指示書の対象話者の一覧(ロヴァニエミ21人・アテネ2人・ローマ6人)が手元に無いため、3都市の全場面を仮置き","all":[],"rows":[{"v":"ath_cafe1","c":"athens","n":"タベルナ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_checkin1","c":"athens","n":"チェックイン","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_depimmig1","c":"athens","n":"出国審査の列","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_ev_merchant","c":"athens","n":"タベルナ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_gate1","c":"athens","n":"搭乗口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_hotel1","c":"athens","n":"ホテル","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_immig1","c":"athens","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_immig2","c":"athens","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_shop1","c":"athens","n":"おみやげ屋","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_taxi1","c":"athens","n":"タクシー乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_transit1","c":"athens","n":"地下鉄の切符","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_bag1","c":"rome","n":"手荷物の窓口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_cafe1","c":"rome","n":"ジェラテリア","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_dep_platform1","c":"rome","n":"発車標とホーム","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_dep_ticket1","c":"rome","n":"切符の窓口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_dep_train1","c":"rome","n":"車内","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_ev_merchant","c":"rome","n":"ジェラテリア","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_hotel1","c":"rome","n":"ホテル","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_info1","c":"rome","n":"到着ロビー","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_shop1","c":"rome","n":"おみやげ屋","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_taxi1","c":"rome","n":"タクシー乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_train1","c":"rome","n":"空港駅の窓口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_ahkio1","c":"rovaniemi","n":"Ahkio","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_ahkio2","c":"rovaniemi","n":"Ahkio","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bag1","c":"rovaniemi","n":"手荷物受け取り","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bag2","c":"rovaniemi","n":"手荷物受け取り","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bus1","c":"rovaniemi","n":"バス乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bus2","c":"rovaniemi","n":"バス乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_checkin1","c":"rovaniemi","n":"チェックイン","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_checkin2","c":"rovaniemi","n":"チェックイン","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_ev_shop2","c":"rovaniemi","n":"村の広場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_gate1","c":"rovaniemi","n":"ゲート","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_gate2","c":"rovaniemi","n":"ゲート","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_hotel1","c":"rovaniemi","n":"ホテルの夜","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_hotel2","c":"rovaniemi","n":"ホテルの夜","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_immig1","c":"rovaniemi","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_immig2","c":"rovaniemi","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_lobby1","c":"rovaniemi","n":"到着ロビー","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_lobby2","c":"rovaniemi","n":"到着ロビー","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_post1","c":"rovaniemi","n":"郵便局","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_post2","c":"rovaniemi","n":"郵便局","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_reindeer1","c":"rovaniemi","n":"トナカイ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_reindeer2","c":"rovaniemi","n":"トナカイ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_santa1","c":"rovaniemi","n":"サンタに会う","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_santa2","c":"rovaniemi","n":"サンタに会う","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_sec1","c":"rovaniemi","n":"保安検査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_sec2","c":"rovaniemi","n":"保安検査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_shop1","c":"rovaniemi","n":"ギフトショップ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_shop2","c":"rovaniemi","n":"ギフトショップ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_village1","c":"rovaniemi","n":"村の広場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_village2","c":"rovaniemi","n":"村の広場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_wifi1","c":"rovaniemi","n":"無料Wi-Fi","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_wifi2","c":"rovaniemi","n":"無料Wi-Fi","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"}]},
+{"n":145,"t":"チューリッヒ・フランクフルトのスタッフの絵","st":"done","src":"docs/pm/deliverables/145-staff-art3-report-v1.md(22人=20場面。話者は zur_data.py・fra_data.py の11人ずつで、報告書の場面の表と一致)","all":[],"rows":[{"v":"zur_arr1","c":"zurich","n":"駅に着く","w":"スタッフの絵の差し替え"},
+{"v":"zur_cafe1","c":"zurich","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"zur_dep_board1","c":"zurich","n":"発車標","w":"スタッフの絵の差し替え"},
+{"v":"zur_dep_ticket1","c":"zurich","n":"切符の窓口","w":"スタッフの絵の差し替え"},
+{"v":"zur_dep_train1","c":"zurich","n":"ホームと車内","w":"スタッフの絵の差し替え"},
+{"v":"zur_hotel1","c":"zurich","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"zur_info1","c":"zurich","n":"案内所","w":"スタッフの絵の差し替え"},
+{"v":"zur_locker1","c":"zurich","n":"コインロッカー","w":"スタッフの絵の差し替え"},
+{"v":"zur_shop1","c":"zurich","n":"おみやげ屋","w":"スタッフの絵の差し替え"},
+{"v":"zur_tram1","c":"zurich","n":"トラムの切符","w":"スタッフの絵の差し替え"},
+{"v":"fra_arr1","c":"frankfurt","n":"駅に着く","w":"スタッフの絵の差し替え"},
+{"v":"fra_bakery1","c":"frankfurt","n":"ベーカリー","w":"スタッフの絵の差し替え"},
+{"v":"fra_cafe1","c":"frankfurt","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"fra_dep_board1","c":"frankfurt","n":"発車標","w":"スタッフの絵の差し替え"},
+{"v":"fra_dep_ticket1","c":"frankfurt","n":"窓口","w":"スタッフの絵の差し替え"},
+{"v":"fra_dep_train1","c":"frankfurt","n":"ホームと車内","w":"スタッフの絵の差し替え"},
+{"v":"fra_hotel1","c":"frankfurt","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"fra_info1","c":"frankfurt","n":"案内所","w":"スタッフの絵の差し替え"},
+{"v":"fra_shop1","c":"frankfurt","n":"おみやげ屋","w":"スタッフの絵の差し替え"},
+{"v":"fra_tram1","c":"frankfurt","n":"市内切符","w":"スタッフの絵の差し替え"}]},
+{"n":146,"t":"ロンドン・リスボンのスタッフの絵","st":"pend","src":"docs/pm/deliverables/146-*(まだ無い)。lon_data.py・lis_data.py の話者10人ずつから導出","all":[],"rows":[{"v":"lon_arr1","c":"london","n":"駅に着く","w":"スタッフの絵の差し替え"},
+{"v":"lon_cafe1","c":"london","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"lon_dep_board1","c":"london","n":"出発案内","w":"スタッフの絵の差し替え"},
+{"v":"lon_dep_gate1","c":"london","n":"保安検査と搭乗口","w":"スタッフの絵の差し替え"},
+{"v":"lon_dep_ticket1","c":"london","n":"チェックイン","w":"スタッフの絵の差し替え"},
+{"v":"lon_hotel1","c":"london","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"lon_info1","c":"london","n":"案内所","w":"スタッフの絵の差し替え"},
+{"v":"lon_luggage1","c":"london","n":"荷物預かり","w":"スタッフの絵の差し替え"},
+{"v":"lon_shop1","c":"london","n":"おみやげ屋","w":"スタッフの絵の差し替え"},
+{"v":"lon_tube1","c":"london","n":"地下鉄の乗り場","w":"スタッフの絵の差し替え"},
+{"v":"lis_bag1","c":"lisbon","n":"荷物受取","w":"スタッフの絵の差し替え"},
+{"v":"lis_cafe1","c":"lisbon","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"lis_dep_checkin1","c":"lisbon","n":"チェックイン","w":"スタッフの絵の差し替え"},
+{"v":"lis_dep_exit1","c":"lisbon","n":"出国審査","w":"スタッフの絵の差し替え"},
+{"v":"lis_dep_gate1","c":"lisbon","n":"搭乗口","w":"スタッフの絵の差し替え"},
+{"v":"lis_hotel1","c":"lisbon","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"lis_immig1","c":"lisbon","n":"入国審査","w":"スタッフの絵の差し替え"},
+{"v":"lis_immig2","c":"lisbon","n":"入国審査","w":"スタッフの絵の差し替え"},
+{"v":"lis_metro1","c":"lisbon","n":"地下鉄","w":"スタッフの絵の差し替え"},
+{"v":"lis_shop1","c":"lisbon","n":"おみやげ屋","w":"スタッフの絵の差し替え"}]}]};
+
 var OTHER_HREF='../rome/?check=1',OTHER_LABEL='ローマ';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
@@ -5126,6 +5444,11 @@ css.textContent='body:has(#panel>*) #chkBtn{top:calc(env(safe-area-inset-top,0px
 +'#chkPan .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}#chkPan .pn{flex:0 0 100%;font-size:12px;color:#c9cfe4}'
 +'#chkPan button,#chkPan a.b{min-height:40px;padding:6px 10px;font:13px monospace;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center}'
 +'#chkPan button.on{background:#ffc72c;color:#10131f;border-color:#fff}#chkPan .x{position:sticky;top:0;float:right;background:#8a1538;border-color:#fff}#chkPan p{margin:4px 0;font-size:12px;color:#c9cfe4}'
++'#chkPan .c149{margin:6px 0 0}#chkPan .c149 details{margin:6px 0;border:1px solid #3a4260;border-radius:6px}#chkPan .c149 summary{min-height:40px;padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#fff}'
++'#chkPan .c149 .tg{padding:1px 6px;border-radius:4px;font-size:11px;background:#2f6b3a;color:#fff}#chkPan .c149 .tg.pend{background:#b8741a}#chkPan .c149 .cn{margin-left:auto;color:#ffc72c}'
++'#chkPan .c149 .in{padding:4px 8px 8px}#chkPan .c149 .ct{margin:8px 0 2px;font-size:12px;color:#9ad0e4}#chkPan .c149 .rw{margin:6px 0;padding:6px 0;border-top:1px dashed #3a4260;min-width:0}'
++'#chkPan .c149 .rw .pn{font-size:13px;color:#fff;word-break:break-all}#chkPan .c149 .rw .wh{font-size:12px;color:#c9cfe4;margin:2px 0;word-break:break-all}#chkPan .c149 .rw .row{margin:4px 0}'
++'#chkPan .c149 .rw button{flex:1 1 130px;justify-content:center;min-width:0}#chkPan .c149 .rw button.dn{background:#2f6b3a;border-color:#fff}#chkPan .c149 .pd{color:#ffb84d}#chkPan .c149 .sr{font-size:11px;color:#8d96bd;word-break:break-all}'
 +'#chkVc{position:fixed;inset:0;z-index:99992;overflow:auto;-webkit-overflow-scrolling:touch;background:#10131f;color:#fff;font:14px/1.45 monospace;padding:12px 12px 80px;box-sizing:border-box}#chkVc[hidden]{display:none}'
 +'#chkVc h2{margin:10px 0 6px;font-size:16px;color:#ffc72c}#chkVc p{margin:6px 0;font-size:13px;color:#c9cfe4}'
 +'#chkVc button{display:block;width:100%;min-height:52px;margin:8px 0;padding:8px 10px;font:13px/1.5 monospace;text-align:left;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px}'
@@ -5204,11 +5527,78 @@ function openPlace(pl){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk)
 var SLOTS4=['m','d','e','n'];
 function vids(p){var a=[],add=function(v){if(v&&a.indexOf(v)<0&&DLG[v])a.push(v)};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(m){add(m[1])});return a}
 function sbtn(t,fn,on){var b=el('button',on?'on':'',t);b.type='button';b.addEventListener('click',fn);return b}
+/* ===== タスク149: 変更点チェック(タスク138〜146で変わった場面だけを確認する。C149 = chk149_data.js) =====
+   確認済みは localStorage の kanpe-chk149-done。?check=1 では check_shim が chk1: へ向けるので、通常のセーブには触れない。
+   別都市の場面は、その都市のページへ ?check=1&chk149=場面ID で移り、着いた先でここ(下の c149auto)が開く */
+var C149K='kanpe-chk149-done',C149M=(location.pathname.match(/\/tour\/([a-z]+)\//)||[])[1]||'nbo',C149R=C149M==='nbo'?'./':'../';
+function c149done(){try{return JSON.parse(localStorage.getItem(C149K)||'{}')||{}}catch(e){return {}}}
+function c149set(k,on){var d=c149done();if(on)d[k]=1;else delete d[k];try{localStorage.setItem(C149K,JSON.stringify(d))}catch(e){}}
+function c149items(t){var a=[];t.all.forEach(function(g,i){a.push({key:t.n+':all'+i,g:g})});t.rows.forEach(function(r){a.push({key:t.n+':'+r.v,r:r})});return a}
+function c149find(v){var f=null;C149.tasks.forEach(function(t){c149items(t).forEach(function(it){var rs=it.r?[it.r]:it.g.r;rs.forEach(function(r){if(!f&&r.v===v)f=r})})});return f}
+function c149open(r){
+ var k=r.k||'s',v=r.v,pl,f=null;
+ if(k==='none')return false;
+ if(k==='pa'){startPA('ca');return true}
+ if(k==='place'||k==='hub'){pl=PBY[r.p];if(!pl)return false;close();var m0=modeOf(pl.id);if(m0&&MODE!==m0)setMode(m0);G.at=pl.id;showMap();
+  if(k==='place'){enterPlace(pl.id);return true}
+  enterPlace(pl.id);runStory(r.a||v);return true}
+ Object.keys(MODES).forEach(function(m){MODES[m].p.forEach(function(p){if(!f&&vids(p).indexOf(v)>=0)f=p})});
+ if(f){start(f,v,f.hub?'hub':null);return true}
+ var sl=null;(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(!sl&&s.vid===v&&DLG[v])sl=s});
+ if(sl){start(PBY[sl.key]||PBY[Object.keys(PBY)[0]],v,'ev');return true}
+ Object.keys(MODES).forEach(function(m){MODES[m].p.forEach(function(p){if(!f&&p.hub&&p.tbl&&Object.keys(p.tbl).some(function(k2){return SLOTS4.some(function(s2){return p.tbl[k2][s2]===v})}))f=p})});
+ if(f){close();var m1=modeOf(f.id);if(m1&&MODE!==m1)setMode(m1);G.at=f.id;showMap();enterPlace(f.id);runStory(v);return true}
+ return false}
+function c149go(r){
+ if(r.c===C149M||(r.k==='pa')){if(!c149open(r)){build();pan.hidden=false;var w=el('p','pd','この場面はここから直接は開けませんでした: '+r.v);pan.insertBefore(w,pan.children[2])}return}
+ location.href=C149R+(r.c==='nbo'?'':r.c+'/')+'?check=1&chk149='+encodeURIComponent(r.v)}
+function c149auto(){
+ var m=location.search.match(/[?&]chk149=([^&#]*)/);if(!m)return;
+ var v=decodeURIComponent(m[1]);try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}
+ var r=c149find(v)||{v:v,c:C149M};
+ setTimeout(function(){if(!c149open(r)){build();pan.hidden=false;pan.insertBefore(el('p','pd','自動で開けませんでした: '+v+'。下の一覧から開いてください。'),pan.children[2])}},900)}
+function c149tog(key,tg,n){
+ var on=!c149done()[key];c149set(key,on);tg.className=on?'dn':'';tg.textContent=(on?'☑':'☐')+' 確認済み';tg.setAttribute('aria-pressed',on?'true':'false');
+ var D=c149done(),tot=0,dn=0,per={};C149.tasks.forEach(function(t){var it=c149items(t),d=0;it.forEach(function(x){tot++;if(D[x.key]){dn++;d++}});per[t.n]=d+'/'+it.length});
+ var a=document.getElementById('c149all');if(a)a.textContent='全体 '+dn+'/'+tot+'件 確認済み';
+ [].forEach.call(document.querySelectorAll('#chkPan .c149 .cn'),function(e){if(per[e.dataset.t])e.textContent=per[e.dataset.t]})}
+function c149sec(){
+ var D=c149done(),tot=0,dn=0,box=el('div','c149');
+ C149.tasks.forEach(function(t){c149items(t).forEach(function(it){tot++;if(D[it.key])dn++})});
+ box.appendChild(el('h3','','変更点チェック(タスク138〜146)'));
+ var pr=el('p','','全体 '+dn+'/'+tot+'件 確認済み');pr.id='c149all';pr.style.cssText='font-size:14px;color:#ffc72c;font-weight:700';box.appendChild(pr);
+ box.appendChild(el('p','','確認済みは専用の記録(chk1:)に保存。「専用の記録を消す」で確認済みも一緒に消えます。ジャンプは別の都市なら、その都市へ移って自動で開きます。'));
+ C149.tasks.forEach(function(t){
+  var its=c149items(t),d1=0;its.forEach(function(it){if(D[it.key])d1++});
+  var det=el('details',''),sm=el('summary','');det.appendChild(sm);
+  sm.appendChild(el('b','',String(t.n)));sm.appendChild(el('span','',t.t));
+  sm.appendChild(el('span','tg'+(t.st==='pend'?' pend':''),t.st==='pend'?'反映待ち':'反映済み'));
+  var cn=el('span','cn',d1+'/'+its.length);cn.dataset.t=t.n;sm.appendChild(cn);
+  var inn=el('div','in');det.appendChild(inn);
+  if(t.st==='pend')inn.appendChild(el('p','pd','反映待ち: まだ変更前の姿が見えます(場面は開けます)。'));
+  inn.appendChild(el('p','sr','出典: '+t.src));
+  function line(it,r,head){
+   var rw=el('div','rw'),done=!!D[it.key];
+   rw.appendChild(el('div','pn',(r.n||r.v)+'  ['+r.v+']  ・'+t.n+(t.st==='pend'?'(反映待ち)':'')));
+   rw.appendChild(el('div','wh',head));
+   if(r.why)rw.appendChild(el('div','wh pd',r.why));
+   var bt=el('div','row');
+   if(!r.why&&r.k!=='none'){var j=el('button','',(r.c===C149M||r.k==='pa')?'ここで開く':(C149.cities[r.c]||r.c)+'へ移って開く');j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)}
+   var tg=el('button',done?'dn':'',(done?'☑':'☐')+' 確認済み');tg.type='button';tg.setAttribute('aria-pressed',done?'true':'false');
+   tg.addEventListener('click',function(){c149tog(it.key,tg,t.n)});
+   bt.appendChild(tg);rw.appendChild(bt);return rw}
+  t.all.forEach(function(g,i){var it=its[i],D2=D[it.key];var rw=el('div','rw');rw.appendChild(el('div','pn','全場面: '+g.t));
+   var bt=el('div','row');g.r.forEach(function(r){var j=el('button','',(r.n||r.v)+' ['+r.v+']'+(r.c===C149M?'':' →'+(C149.cities[r.c]||r.c)));j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)});
+   var tg=el('button',D2?'dn':'',(D2?'☑':'☐')+' 確認済み');tg.type='button';tg.setAttribute('aria-pressed',D2?'true':'false');tg.addEventListener('click',function(){c149tog(it.key,tg,t.n)});bt.appendChild(tg);rw.appendChild(bt);inn.appendChild(rw)});
+  var last=null;t.rows.forEach(function(r){var it={key:t.n+':'+r.v};if(r.c!==last){last=r.c;inn.appendChild(el('div','ct',C149.cities[r.c]||r.c))}inn.appendChild(line(it,r,r.w))});
+  box.appendChild(det)});
+ return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
+ pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
@@ -5251,6 +5641,7 @@ function build(){
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
+c149auto();
 })();
 /* =====================================================   場面の絵(タスク028): 枠なし・フルブリードの新しい絵の場面
    - 新しい背景(1536×960)を #sceneA に描く。古い背景(320×150のドット)の場面は今までどおり #scene に描く
