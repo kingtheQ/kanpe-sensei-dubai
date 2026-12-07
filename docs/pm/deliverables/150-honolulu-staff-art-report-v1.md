@@ -54,7 +54,9 @@
 - 負荷の高い実行（並行4本）では時間切れや時刻依存の不合格が出るため、不合格は単独で再実行して判定した。rollout057_1〜4 は制限時間を25分に延ばして実行した（結果は下記）。
 - `test_routes.py` を実行した後は `python3 tour-src/build.py` を回してからコミットした（139の教訓）。
 
-ROLLOUT_RESULT_PLACEHOLDER
+**rollout057_1〜4**：_3・_4 は合格。_1・_2 は不合格だが、変更前の最新main（f2f35fe）でも同じく不合格（S0 の項目、変更前と同一）。
+
+**2回目の取り込み（最新main f2f35fe：タスク144・146・147・148・149）後の全102ファイル再実行**：不合格は14本。うち check062・corniche070・departure054・eikaiwa073・hotelroom075・lisbon099・lobby077b・people047・time032・trip030 は前回の変更前と同じ。新たに見えた clarify119・gasshuku078・london098 は最新main（f2f35fe）単体でも不合格（変更前からの不合格）。decl116・flow061・voicecmp136 は並行実行の負荷で落ち、単独の再実行で合格。**本タスクで新しく増えた不合格は無い。**
 
 ## 途中で見つけた注意点・判断したこと
 1. **声が絵の性別に自動で追従する仕組みに対する据え置き**：声の選び方は絵の性別（SPRITE_GENDER）から計算される。h_bagst を絵＝女性で登録するだけだと、声が自動で女声に変わってしまう。「声の割り当ては変えない」を守るため、`voice_data.py` に `VOICE_HOLD = {'hnl:h_bagst': 'm'}` を追加し、h_bagst だけ声を選ぶ性別を男のまま（=変更前と同じ en-US-BrandonNeural・rate 1.00）にした。声の割り当て表（docs/pm/deliverables/127-voice-speakers.md）の h_bagst 行に「据え置き（PMの判断待ち）」と自動で書かれる。PMが声の性別を決めたら、`VOICE_HOLD` から1行消せば絵に追従する。
@@ -76,4 +78,4 @@ ROLLOUT_RESULT_PLACEHOLDER
 4. テストの期待値2か所（test_task138 の頭px表・test_voice135 A2 の既知の食い違い除外）を、本タスクで更新した。これでよいか。
 
 ## プッシュ
-PUSH_PLACEHOLDER
+main へプッシュ済み（最新main f2f35fe を取り込んだうえで）。
