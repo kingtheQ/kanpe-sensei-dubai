@@ -740,6 +740,8 @@ SP.r_gate2={pitch:.93,m:[[trav({hair:'cap'}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#5a
 /* タスク131: 正式な絵に差し替えた相手(意味は SPD の同じ箇所を参照) */
 SP.r_family.png='n131s-rvn-family';SP.r_family.pcx=226;SP.r_family.pby=147;
 SP.r_nguest.png='n131s-rvn-blanket';SP.r_nguest.pcx=230;SP.r_nguest.pby=147;
+/* タスク144: スタッフ絵バッチ2(ロヴァニエミ21人)。絵が読めないときは、今までのドット絵のまま。足もとは139と同じ(pcx=228・pby=147) */
+['r_officer','r_officer2','r_bag','r_skier','r_info','r_wifi','r_stop','r_driver','r_santa','r_herder','r_hfront','r_ck1','r_ck2','r_sec1','r_sec2','r_shop1','r_shop2','r_waiter1','r_diner','r_gate1','r_gate2'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景: 夜の群青・雪の青白・灯りの橙。オーロラの緑は 到着ロビーの実画(art.js の rvnlobby)にだけ出る。
 # 看板の文言は確認済みのものだけ(ロビー: ROVANIEMI / Arrivals / Welcome to Rovaniemi Airport、Wi-Fi名、バスの 8 と AIRPORT EXPRESS)。それ以外の文字は置かない。
@@ -853,6 +855,8 @@ SP.a_officer={pitch:.86,m:[[trav({hair:'cap'}),P(5,{o:'#2b3a5a',p:'#2b2b33',h:'#
 SP.a_officer2={pitch:1.14,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.a_tout={pitch:.82,m:[[trav({hair:'curly'}),P(3,{o:'#d06a2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.a_driver={pitch:.9,m:[[trav({hair:'cap'}),P(5,{o:'#e0a21a',p:'#14141a',h:'#3b2a1f'})]]};
+/* タスク144: スタッフ絵バッチ2(アテネ2人)。絵が読めないときは、今までのドット絵のまま */
+['a_tout','a_driver'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 SP.a_metro={pitch:1.06,m:[[trav({hair:'long'}),P(4,{o:'#1f5a8a',p:'#2a2a33',h:'#a07a4a'})]]};
 SP.a_waiter={pitch:.93,m:[[trav({}),P(1,{o:'#e8e4d8',p:'#2a2a33',h:'#241a14'})]]};
 SP.a_shop={pitch:1.12,m:[[trav({hair:'curly'}),P(2,{o:'#a02a2a',p:'#2a2a33',h:'#5a3a24'})]]};
@@ -909,6 +913,8 @@ SP.m_tk={pitch:.92,m:[[trav({hair:'cap'}),P(4,{o:'#c8182a',p:'#2a2a33',h:'#241a1
 SP.m_board={pitch:1.18,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
 SP.m_pax={pitch:.98,m:[[trav({}),P(2,{o:'#3a5a8a',p:'#2a2a33',h:'#14141a',pack:1})]]};
 SP.m_cond={pitch:.88,m:[[trav({hair:'cap'}),P(5,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
+/* タスク144: スタッフ絵バッチ2(ローマ6人)。絵が読めないときは、今までのドット絵のまま */
+['m_tout','m_info','m_rank','m_driver','m_pax','m_cond'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGM = r"""
@@ -1198,6 +1204,8 @@ SP.l_front={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#2b2b3a',p:'#2a2a33',h:'#
 SP.l_board={pitch:.92,m:[[trav({}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#14141a'})]]};
 SP.l_ck={pitch:1.2,m:[[trav({hair:'long'}),P(3,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
 SP.l_sec={pitch:.82,m:[[trav({hair:'cap'}),P(5,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+/* タスク146: スタッフの正式な絵(ロンドン10人。作り方 tour-src/art/prep_npc146.py)。png=コード描画の画面用(頭25px。名前に lon を含める=リスボンの同名と取り違えない)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['l_guide','l_tube','l_info','l_lug','l_cafe','l_shop','l_front','l_board','l_ck','l_sec'].forEach(function(k){SP[k].png='n146-lon_'+k.slice(2);SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGLN = r"""
@@ -1295,6 +1303,8 @@ SP.n_front={pitch:1.06,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#3b2a1f'})]]
 SP.n_board={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#1f4a8a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.n_ticket={pitch:1.08,m:[[trav({hair:'long'}),P(5,{o:'#1f4a8a',p:'#2a2a33',h:'#c9a45a'})]]};
 SP.n_tsa={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
+/* タスク147: ニューヨーク10人の専用絵(作り方 tour-src/art/prep_npc147.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['cbp','bagst','cust','taxi','deli','shop','front','board','ticket','tsa'].forEach(function(k){SP['n_'+k].png='n147-'+k;SP['n_'+k].pcx=228;SP['n_'+k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGNYC = r"""
@@ -1320,6 +1330,8 @@ SP.l_front={pitch:1.06,m:[[trav({hair:'long'}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#
 SP.l_ck={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#1b5a3a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.l_exit={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.l_gate={pitch:1.0,m:[[trav({}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
+/* タスク146: スタッフの正式な絵(リスボン10人。作り方 tour-src/art/prep_npc146.py)。png=コード描画の画面用(頭25px。名前に lis を含める=ロンドンの同名と取り違えない) */
+['l_guide','l_officer','l_bag','l_metro','l_waiter','l_shop','l_front','l_ck','l_exit','l_gate'].forEach(function(k){SP[k].png='n146-lis_'+k.slice(2);SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGL = r"""
@@ -1390,7 +1402,11 @@ def wmap_rows():
 WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET))
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
-def _rd(n): return open(os.path.join(HERE, n), encoding='utf-8').read()
+def _rd(n):
+    t = open(os.path.join(HERE, n), encoding='utf-8').read()
+    # タスク149: 変更点チェックのデータ(chk149_data.js)は check.js の中だけに組みこむ(通常モードでは check.js の先頭で return するので何も出ない)
+    if n == 'check.js': t = t.replace('/*C149DATA*/', open(os.path.join(HERE, 'chk149_data.js'), encoding='utf-8').read())
+    return t
 TRIPJS = None  # trip.js は _rd のあとで読む
 def relay_url():
     # 中継のURLはここ1か所(tour-src/relay-url.txt)。空なら Azure は使わない。環境変数 KANPE_RELAY_URL はヘッドレス確認用
@@ -1405,7 +1421,7 @@ def relay_url():
     return u
 def _og():
     return ORDER_GROUPS.items()
-import voice_data, play_order, fr_data, event_data, doha_data, merchant_data, shop_data
+import voice_data, play_order, fr_data, event_data, doha_data, merchant_data, shop_data, letter_data
 PLAY_ORDER = play_order.build(dict((c, [g for g in gs]) for c, gs in _og()), fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, [d['id'] for d in data.D])   # タスク135: 場面の登場順(声の重なりの検査と割り当てに使う)
 voice_data.save_order(PLAY_ORDER)
 AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D, PLAY_ORDER)
@@ -1486,9 +1502,11 @@ def trip_patches(o, page):
 
 def chat_js(code, base):
     # 世界の友達とスマホチャット(タスク123)。art_js の後ろ(artIdFor が定義されたあと)に置く
-    return _rd('chat.js').replace('FRDATA_JSON', json.dumps(fr_data.chat_data(), ensure_ascii=False)).replace('FRPAGE_ID', code).replace('FRBASE_PATH', base)
+    o = _rd('chat.js').replace('FRDATA_JSON', json.dumps(fr_data.chat_data(), ensure_ascii=False)).replace('FRPAGE_ID', code).replace('FRBASE_PATH', base)
+    lp = letter_data.payload(); lp['hotel'] = dict((letter_data.vid(pg), h[1]) for pg, h in letter_data.HOTEL.items())
+    return o + "\n" + _rd('letters.js').replace('LETTERS_JSON', json.dumps(lp, ensure_ascii=False, separators=(',', ':')))   # タスク148: 友達からの手紙(chat.js のあと。FR・FRD・FRPAGE を使う)
 def frm(d, code):
-    d = dict(d); d.update(fr_data.page_scenes(dl, code)); return d
+    d = dict(d); d.update(fr_data.page_scenes(dl, code)); d.update(letter_data.page_scenes(dl, code)); return d
 
 def sub(pref): return dict((k, v) for k, v in dl.items() if k.startswith(pref))
 KBASE = "K.fountain=K.hall;K.safari=K.ahlan;K.marina=K.s34;K.beach=K.costa;"
@@ -1533,9 +1551,6 @@ SHARED = [
  ("row.appendChild(demo);\n demo.addEventListener('click',", "if(!f2()||blind)row.appendChild(demo);\n demo.addEventListener('click',"),
  ("stat.className='stat ok';stat.textContent=(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=hideNum()?'':cnt+'  7割未満';onFail()}",
   "stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=f2()?'':hideNum()?'':cnt+'  7割未満';onFail()}"),
- ("stat.textContent='Too short';onFail()", "stat.textContent=f2()?'':'Too short';onFail()"),
- ("stat.textContent='Too long';onFail()", "stat.textContent=f2()?'':'Too long';onFail()"),
- ("stat.className='stat ok';stat.textContent='Nice!';onPass()}}", "stat.className='stat ok';stat.textContent=f2()?'':'Nice!';onPass()}}"),
  ("drawFront();if(A0&&A0.fg)A0.fg(p0,S0)}", "drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}"),
  (" setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';\n var b=el('button','btn go','GO！');",
   " setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';\n if(S.d.auto){if(S.d.fx)evFx(S.d.fx);if(S.d.frmus){try{Snd.go(S.d.frmus)}catch(e){}}later(700,function(){playInter(-1,npcTurn)});return}\n var b=el('button','btn go','GO！');"),
@@ -1630,7 +1645,14 @@ function shopRescue(){
  return true}
 """
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
-EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
+EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(letter_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
+# タスク148: 友達からの手紙。evGate は lt スロット(保存された手紙があるときだけ通す)・evFinish はフロント場面のあとに手紙の画面を開く
+_o1 = "  if(x.fr&&!(window.FR&&FR.ok(x,e.fired)))continue;\n"
+assert EVJS.count(_o1) == 1
+EVJS = EVJS.replace(_o1, _o1 + "  if(x.lt&&!(window.LT&&LT.ok(x)))continue;\n", 1)
+_o2 = " var c=G.evCont;G.evCont=null;if(c)c();else showMap()}"
+assert EVJS.count(_o2) == 1
+EVJS = EVJS.replace(_o2, " var c=G.evCont;G.evCont=null;if(window.LT&&LT.isFront(String(S.vid))){LT.show(c);return}if(c)c();else showMap()}", 1)
 
 
 FRK = {'fr_oud': (56, [57,58,61,62,64,62,61,58]), 'fr_bell': (52, [72,76,79,76,74,72,69,67]), 'fr_bouz': (60, [62,64,65,67,69,67,65,64]), 'fr_mando': (64, [64,67,71,72,71,67,64,62]),
@@ -1688,9 +1710,7 @@ def ev_patches(o):
     o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab');M.st='';return}",
             "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}")
     o = rep(o, "b.classList.add('on');document.body.classList.add('micfab');", "b.classList.add('on');document.body.classList.add('micfab');place(t,b);")
-    # マイクが使えないときの長押し判定: ボタンは見えないので、大きなマイクをつなぎ直す(1回押すと始まり、もう1回で終わり)
-    o = rep(o, "a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);\n  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。長押しにもどします'}",
-            "a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);MICFAB.bind(a2);\n  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。マイクを2回おします'}")
+    # タスク148: マイクが使えないとき(拒否・音声認識なし)は単語タップ(setupChips)に落ちる。長押し判定は撤去したので、大きなマイクのつなぎ直しは要らない
     return o
 
 def common(o, tz):
@@ -1779,7 +1799,7 @@ o = rep(o, " if(!G.camp&&!T.diag&&!G.scene.d.nohelp)addHelp(T)}", " if(!G.camp&&
 o = rep(o, "function clearPanel(){panel.textContent=''}", "function clearPanel(){panel.textContent='';if(typeof declMicOff==='function')declMicOff()}")
 o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
 o = rep(o, " G.mute=null;var card=spans.length?spans[0].parentNode:null;",
-        " G.mute=null;var card=spans.length?spans[0].parentNode:null;\n if(T.diag&&!PREF.silent&&card){var AZ=(T.diag==='decl'||T.diag==='decl_end'||T.diag==='readback')&&voiceAzureOn();if(AZ||SR){(AZ?setupDiagAz:setupDiag)(act,stat,toks,spans,T,card);return}}")
+        " G.mute=null;var card=spans.length?spans[0].parentNode:null;\n if(T.diag&&PREF.silent&&card){setupChips(act,stat,toks,spans,T);return}\n if(T.diag&&!PREF.silent&&card){var AZ=(T.diag==='decl'||T.diag==='decl_end'||T.diag==='readback')&&voiceAzureOn();if(AZ||SR){(AZ?setupDiagAz:setupDiag)(act,stat,toks,spans,T,card);return}}")
 # 長いカンペは、ブザーも合格音もなく、いつも先へ進む
 o = rep(o, "function onFail(){\n Snd.jingle('buzz');", "function onFail(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n Snd.jingle('buzz');")
 o = rep(o, "function onPass(){\n Snd.jingle('pass');", "function onPass(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n Snd.jingle('pass');")

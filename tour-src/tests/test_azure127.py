@@ -5,7 +5,7 @@ Azure(トークン・Speech SDK・<audio>)は全部にせもの(モック)。実
 (2) 場面の話者: ナイロビの場面で、NPCの台詞が「その国の表の声」で合成される。キングのカンペ・おてほんは Azure に送らない(従来の読み上げ)
 (3) ルル/先生: ルル=Ana + pitch -6%・先生=Thomas(ピッチ加工なし)・rate が SSML に入る
 (4) 事前ファイル: manifest にある台詞は事前ファイルを使い、SDK を呼ばない
-(5) 失敗: トークン503・SDKの失敗・合成の失敗・再生の拒否・時間切れ・オフライン・?azv=off・PREF.silent で、静かに従来の読み上げへ。done が1回だけ呼ばれる・エラーが出ない・日本語/エラー文が画面に出ない
+(5) 失敗: トークン503・SDKの失敗・合成の失敗・再生の拒否・時間切れ・オフライン・?azv=offで、静かに従来の読み上げへ。done が1回だけ呼ばれる・エラーが出ない・日本語/エラー文が画面に出ない
 (6) 鍵: ページに鍵・Ocp-Apim・subscription key の文字が無い"""
 import os, sys, re, json, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
@@ -129,7 +129,7 @@ with sync_playwright() as pw:
     fall('合成が返らない(時間切れ)', mode='hang')
     fall('再生の拒否', aud='deny')
     fall('?azv=off', query='?check=1&azv=off')
-    fall('PREF.silent', setup="window.__T.PREF.silent=1;")
+    # タスク148: PREF.silent は Azure の声を止めない(A.enabled に silent の条件なし)。確認は test_silent148.py (S6/H7)
     fall('オフライン', pre="Object.defineProperty(navigator,'onLine',{get:function(){return false}});")
     # 2回続けて失敗 → 60秒は試さない
     p = mk(br, tokh=tok_503); p.wait_for_function("()=>window.__T&&window.__T.AZV")

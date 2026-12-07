@@ -171,7 +171,7 @@ with sync_playwright() as pw:
 # ---------- F. 既存都市の台詞が変わっていない(HEAD の生成物の TOURDLG と比べる) ----------
 def dlg(src):
     i = src.index('var TOURDLG='); j = src.index(';\nfor(var _k in TOURDLG)', i)
-    return json.loads(src[i + len('var TOURDLG='):j])
+    return {k: v for k, v in json.loads(src[i + len('var TOURDLG='):j]).items() if not str(k).endswith('_ltfront')}   # タスク148: 友達の手紙のフロント場面(<国>_ltfront)は新規追加なので除く
 for page in ['tour/index.html', 'tour/doha/index.html', 'tour/rovaniemi/index.html', 'tour/athens/index.html', 'tour/rome/index.html', 'tour/frankfurt/index.html']:
     try:
         old = subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:' + page], capture_output=True, text=True, check=True).stdout

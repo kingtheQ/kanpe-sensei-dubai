@@ -90,6 +90,7 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .cue .w{font-weight:800;font-size:28px;color:#6b6552;transition:transform .12s,color .12s}
 .cue .w.s{font-size:52px;line-height:1.15;font-weight:900;color:var(--strong)}
 .cue .w.on{transform:scale(1.15);color:#0a7c4a}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 6px}.wchip{font:inherit;font-weight:800;font-size:20px;min-height:46px;padding:8px 14px;border:3px solid var(--line);border-radius:8px;background:var(--navy);color:var(--line);cursor:pointer;touch-action:manipulation}.wchip.used{visibility:hidden}.wchip.back{animation:wchipback .28s steps(4)}@keyframes wchipback{0%{transform:translateY(-8px)}50%{transform:translateY(4px)}100%{transform:none}}
 .cue .lab{position:absolute;top:5px;right:10px;font-size:11px;color:#8a7b55;font-weight:800;letter-spacing:.06em}
 .row{display:flex;gap:8px;flex:none}
 .btn{font:inherit;font-weight:800;color:#fff;background:var(--hot);border:3px solid var(--brown);border-radius:14px;padding:12px;box-shadow:0 5px 0 var(--brown);cursor:pointer;min-height:56px;font-size:20px;flex:1;touch-action:none}
@@ -2500,6 +2501,7 @@ function showCue(){
  var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
  setupAction(act,stat,toks,spans,T);
  if(blind&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
+ else if(PREF.silent&&!blind&&!G.camp&&!T.diag&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* タスク148: 無声(単語タップ)は、自動再生のおてほんのあとに並べる */
  else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});
  if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}
 /* ---------- 発音チェック: 目標の文と「聞こえた文字」を単語ごとに比べる ---------- */
@@ -2637,16 +2639,16 @@ function micLive(act){act.classList.remove('prep');act.classList.add('down');act
 function setupAction(act,stat,toks,spans,T){
  MICFAB.bind(act);
  G.mute=null;var card=spans.length?spans[0].parentNode:null;
- if(!SR||!card||PREF.silent){setupActionTimer(act,stat,toks,spans,T);if(card)card.appendChild(el('div','heard nomic',PREF.silent?'こえを ださない モード(時間だけで判定)':'このブラウザは音声認識なし(時間だけで判定)'));return}
+ if(!SR||!card||PREF.silent){if(card)setupChips(act,stat,toks,spans,T);return}   /* タスク148: マイクを使わない(無声・音声認識なし)ときは単語タップ。長押し(時間判定)は撤去 */
  var heardEl=el('div','heard','');card.appendChild(heardEl);
  var tgToks=toks.map(function(k){return k.txt}),sid=G.sid,rec=null,listening=false,got=false,lastInt='',errCode='',mode='say',IDLE='もういちど';
  function alive(){return G.sid===sid&&G.view==='scene'}
  function label(){return IDLE}
  function setIdle(){listening=false;act.classList.remove('down','prep');act.textContent=label()}
  function resetCard(){card.classList.remove('ev');var bl=card.classList.contains('blind');spans.forEach(function(s,i){s.classList.remove('on','bad');s.textContent=bl?'':toks[i].txt})}
- function blocked(msg){/* マイクが使えない: 長押し(時間)判定にもどす */
-  listening=false;var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);MICFAB.bind(a2);
-  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。マイクを2回おします'}
+ function blocked(msg){/* マイクが使えない: 単語タップにもどす(タスク148) */
+  listening=false;var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);
+  setupChips(a2,stat,toks,spans,T)}   /* タスク148: マイクが使えない → 単語タップ(長押しは撤去) */
  var noHear=0;
  G.kick=function(){if((G.phase==='cue'||G.phase==='retry'||G.phase==='assist')&&alive()&&!listening&&!rec&&act.isConnected)start()};
  /* おてほんの あいだは 聞くのを止める(ルルの声で 合格にならないように) */
@@ -2793,24 +2795,61 @@ $m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()
 $m('worldBtn').addEventListener('click',function(){if(G.view==='map')location.href='../../world/?map=1'});
 $m('boothBack').addEventListener('click',function(){showMap()});
 
-function syl(w){return Math.max(1,(w.match(/[aeiouy]+/gi)||[]).length)}
-function setupActionTimer(act,stat,toks,spans,T){
- var sy=toks.map(function(k){return syl(k.txt.replace(/[^A-Za-z']/g,''))}),tot=sy.reduce(function(a,b){return a+b},0),Tm=tot*0.26+0.7;
- var cum=[0];sy.forEach(function(n,i){cum.push(cum[i]+n)});
- var raf=0,t0=0,pressed=false;
- function loop(){if(!pressed)return;var e0=(performance.now()-t0)/1000,f=e0/Tm,idx=-1;for(var i=0;i<toks.length;i++){if(f*tot>=cum[i])idx=i}
-  spans.forEach(function(s,i){s.classList.toggle('on',i===idx)});raf=requestAnimationFrame(loop)}
- function down(e){e.preventDefault();if(pressed)return;try{act.setPointerCapture(e.pointerId)}catch(x){}pressed=true;t0=performance.now();act.classList.add('down');stat.className='stat';stat.textContent='よんで…';stopSay();raf=requestAnimationFrame(loop)}
- function up(e){if(!pressed)return;e.preventDefault();pressed=false;cancelAnimationFrame(raf);act.classList.remove('down');spans.forEach(function(s){s.classList.remove('on')});
-  var d=(performance.now()-t0)/1000;
-  if(d<Tm*0.6){stat.className='stat ng';stat.textContent=f2()?'':'Too short';onFail()}
-  else if(d>Tm*2.4){stat.className='stat ng';stat.textContent=f2()?'':'Too long';onFail()}
-  else{stat.className='stat ok';stat.textContent=f2()?'':'Nice!';onPass()}}
- var lastUp=0,fake={preventDefault:function(){},pointerId:0};
- act.addEventListener('click',function(){if(Date.now()-lastUp<500)return;if(!pressed)down(fake);else up(fake)});
+/* ---------- 単語タップ(タスク148): マイクを使わない発話ターン(無声・音声認識なし・マイク拒否)の返し方 ----------
+   ・カンペ(T.cue)を単語チップに分けて順番を混ぜて並べる。タップした順が正しければ進み、全部そろったら onPass(合格)へ合流する。
+   ・違うチップは、そのチップが元にもどるだけ。ブザー・失敗の数・「間違い」の印は出さない。ただし違うタップが続いたら(CHIP_WRONG回)、ブザーなしで onFail と同じ流れに入る(おてほん自動→もう一度→3回目はルルが代行・noteWeak)。
+   ・チップを出す条件は、カンペを見せる条件と同じ(cueBlind でないとき)。耳学で文字を出さない番にはチップも出さず、「もういちど」を押すとつまずき1回として数える(3回目でルルが代行。モード3・4は途中からカンペとチップが出る)。
+   ・診断ターン(T.diag)は合否で止めない。声の記録(plog・宣言の声)は残さない。ボタン長押しの旧式は撤去した。 */
+var CHIP_WRONG=3;
+function chipKey(t){return String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9']/g,'')}
+function chipShuffle(n,keys){
+ var ord=[],i,j,t,k;for(i=0;i<n;i++)ord.push(i);
+ for(k=0;k<6;k++){for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=ord[i];ord[i]=ord[j];ord[j]=t}
+  var same=true;for(i=0;i<n;i++){if(keys[ord[i]]!==keys[i]){same=false;break}}
+  if(!same)break}
+ return ord}
+/* ブザー・シェイクなしの失敗(onFail と同じ流れ)。onFail の中身は変えず、この間だけ buzz とシェイクを止める */
+function chipFail(){
+ var sj=Snd.jingle,sh=A_shake;
+ Snd.jingle=function(n){if(n==='buzz')return;return sj.apply(Snd,arguments)};A_shake=function(){};
+ try{onFail()}finally{Snd.jingle=sj;A_shake=sh}}
+function setupChips(act,stat,toks,spans,T){
+ MICFAB.bind(null);G.mute=null;G.kick=null;
+ var card=spans.length?spans[0].parentNode:null;if(!card)return;
+ var sid=G.sid,blind=card.classList.contains('blind'),diag=!!(T&&T.diag);
+ function alive(){return G.sid===sid&&G.view==='scene'}
  stat.className='stat';stat.textContent='';
- act.addEventListener('pointerdown',down);act.addEventListener('pointerup',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointercancel',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointerleave',function(e){if(pressed)up(e)});
- act.addEventListener('contextmenu',function(e){e.preventDefault()})}
+ if(blind){   /* カンペを出さない番: チップも出さない。聞いて、わからなければ「もういちど」(つまずき1回) */
+  var bw=act.parentNode;if(bw)bw.classList.remove('microw');act.style.display='';act.textContent='もういちど';
+  var bb=false;
+  G.kick=function(){bb=false};
+  act.addEventListener('click',function(){if(bb||!alive()||(G.phase!=='cue'&&G.phase!=='retry'))return;bb=true;chipFail()});
+  return}
+ act.style.display='none';
+ var keys=toks.map(function(k){return chipKey(k.txt)}),n=toks.length,pos=0,wrong=0,busy=false,tray=el('div','wchips'),btns=[];
+ tray.setAttribute('role','group');
+ function skip(){while(pos<n&&!keys[pos]){spans[pos].classList.add('on');pos++}}
+ function build(){
+  tray.textContent='';btns=[];pos=0;wrong=0;busy=false;spans.forEach(function(s){s.classList.remove('on','bad')});skip();
+  var idx=[];keys.forEach(function(k,i){if(k)idx.push(i)});
+  var sub=idx.map(function(i){return keys[i]}),ord=chipShuffle(idx.length,sub);
+  ord.forEach(function(o){var i=idx[o],b=el('button','wchip',toks[i].txt);b.type='button';b.setAttribute('data-k',keys[i]);
+   b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)});
+  if(pos>=n&&!diag)done()}
+ function done(){busy=true;stat.className='stat ok';later(300,function(){if(alive())onPass()})}
+ function tap(b){
+  if(busy||!alive()||b.classList.contains('used'))return;
+  if(G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='npc')return;
+  if(b.getAttribute('data-k')===keys[pos]){   /* 正しい順: 枠(カンペ)の単語が点く */
+   b.classList.add('used');spans[pos].classList.add('on');pos++;skip();
+   if(pos>=n){done();return}
+   return}
+  /* 違うチップ: 元にもどるだけ(音・印・数字なし) */
+  b.classList.remove('back');void b.offsetWidth;b.classList.add('back');wrong++;
+  if(wrong>=CHIP_WRONG&&!diag){busy=true;later(250,function(){if(alive())chipFail()})}}
+ G.kick=function(){if(busy&&G.phase!=='pass'&&G.phase!=='help')build()};   /* つまずいたあとの言い直し(おてほんのあと)で、並べ直す。ふつうのおてほん再生では何もしない */
+ card.parentNode.insertBefore(tray,card.nextSibling);
+ build()}
 /* ---------- 聞き返し(タスク119) ----------
    発話ターンで、意味を担う単語が「別の単語」に聞こえたとき(例: close→cross)、相手は肯定して通り過ぎず、聞こえた単語を疑問形で聞き返す(「Cross?」)。
    ・聞き返しは失敗ではない: ブザー・シェイク・失敗回数(G.tries)・「間違い」の印なし。カンペは出したまま、マイクがまた開く。会話を止めるためでなく続けるためのもの。
@@ -2970,7 +3009,7 @@ function openSettings(){
  MODEHELP.forEach(function(x){mp.appendChild(el('div','tt',x[0]));mp.appendChild(el('div','dd',x[1]))});var mc=el('button','btn sub','とじる');mc.type='button';mp.appendChild(mc);
  mh.addEventListener('click',function(){mp.hidden=false;mh.hidden=true;mh.setAttribute('aria-expanded','true')});mc.addEventListener('click',function(){mp.hidden=true;mh.hidden=false;mh.setAttribute('aria-expanded','false');mh.focus()});s0.appendChild(mh);s0.appendChild(mp);b.appendChild(s0);
  function mdSync(){md.textContent=MODES74[PREF.mode]?MODES74[PREF.mode][1]:''}mdSync();[].forEach.call(mg.querySelectorAll('button'),function(x){x.addEventListener('click',mdSync)});
- var s1=sSec('こえ');s1.appendChild(sToggle('こえを ださない モード','マイクを つかわず、ボタンで すすむ。電車や お店の中でも あそべる','silent'));b.appendChild(s1);
+ var s1=sSec('こえ');s1.appendChild(sToggle('こえを ださない モード','マイクを つかわず、聞いて・読んで・タップで すすむ。電車や お店の中でも あそべる','silent'));b.appendChild(s1);
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sSlider('リズムの おと(強化合宿)','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));b.appendChild(s4);voiceSetSection(b);
@@ -3988,7 +4027,7 @@ window.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});
 if(/[?&]camp=1/.test(location.search))setTimeout(function(){if(G.view==='map')startCamp()},400);
 
 /* ===== 世界一周編: ローマ(到着4場面・街3場面・出発3場面=タスク094。入国審査なし・出発は鉄道) ===== */
-var TOURDLG={"rom_bag1": {"who": "手荷物の窓口の係員", "story": 1, "bg": "mbag", "sp": "m_bag", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "ローマ空港の荷物受取ホール。ベルトの番号は「12」。荷物が1個、いつまでも出てこない。係員は声が大きく、身ぶりが大きい。", "lines": [{"n": "Ciao, ciao! Waiting for your bags? Look at the sign, my friends. Belt twelve is yours!", "jp": "チャオ、チャオ！荷物を待っているの？看板を見て。12番のベルトがあなたたちのですよ！"}, {"y": "*Thank* *you*. *Belt* *twelve*. *We* *will* *wait* *here*.", "jp": "ありがとう。12番ですね。ここで待ちます。"}, {"n": "Good, good! Watch the belt. When your bag comes, take it quickly!", "jp": "いいですね！ベルトを見ていて。荷物が来たら、すぐ取って！"}, {"y": "Our *suitcase* is *blue*, with a *yellow* *tag*.", "jp": "うちのスーツケースは青で、黄色い札がついています。"}, {"n": "Hmm... The belt is almost empty now. Is your bag here, my friends?", "jp": "うーん…ベルトはもうほとんど空っぽです。荷物はありましたか？"}, {"y": "", "jp": "", "opts": [{"k": "one", "y": "*Excuse* *me*, my *bag* *has* *not* *come* *out*.", "jp": "すみません、荷物が出てきません。", "card": "出てこない", "ico": "🧳", "rep": {"n": "Oh, not come out? Don't worry, don't worry! You are at the right place.", "jp": "おや、出てこない？心配いりません、心配いりません！ちょうどいい所に来ましたよ。"}}, {"k": "blue", "y": "*Excuse* *me*, our *blue* *suitcase* is *not* *here*.", "jp": "すみません、うちの青いスーツケースがありません。", "card": "青いやつ", "ico": "🔵", "rep": {"n": "Blue, with a yellow tag? I remember! Don't worry, I help you.", "jp": "青に、黄色い札ですね？覚えてますよ！心配いりません、手伝います。"}}], "fork": {"tw": ["bag"]}, "cards": 1}, {"n": "This is the baggage desk. Before you leave the hall, you tell us. Your baggage tag, please!", "jp": "ここは手荷物の窓口です。ホールを出る前に、私たちに言ってください。荷物の札をどうぞ！"}, {"y": "*Here* is the *tag*. *Please* *find* our *bag*.", "jp": "これが札です。荷物を探してください。"}, {"n": "Perfect! I write everything. We find it, I promise! Where do you stay in Rome?", "jp": "完璧！全部書きます。きっと見つけます、約束します！ローマではどこに泊まるの？"}, {"y": "*We* *stay* in a *hotel* in the *city* *center*. *Thank* *you*!", "jp": "市の中心部のホテルです。ありがとう！"}], "words": [["belt", "/belt/", "ベルト"], ["baggage tag", "/baggage tag/", "荷物の札"], ["suitcase", "/suitcase/", "スーツケース"], ["desk", "/desk/", "窓口"], ["wait", "/wait/", "待つ"]], "conv": 1, "flow2": 1}, "rom_info1": {"who": "客引きの男", "story": 1, "bg": "minfo", "sp": "m_tout", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "到着ロビーを出ると、首から札をさげた男が声をかけてくる。正規のタクシー乗り場は、案内係が知っている。", "lines": [{"n": "Taxi, taxi, my friends! Special price! Forty euros, fixed! Come, come with me!", "jp": "タクシー、タクシー！特別な値段！40ユーロの定額！さあ、さあ、こっちへ！"}, {"y": "", "jp": "", "opts": [{"k": "rank", "y": "*No*, *thank* *you*. *We* *will* *go* to the *official* *taxi* *rank*.", "jp": "いいえ、けっこうです。正規のタクシー乗り場に行きます。", "card": "正規の乗り場へ", "ico": "🚖", "rep": {"n": "Okay, okay, no problem! The information desk is over there!", "jp": "わかった、わかった！案内所はあっちだよ！"}}, {"k": "where", "y": "*No*, *thank* *you*. *Where* is the *taxi* *rank*, *please*?", "jp": "いいえ、けっこうです。タクシー乗り場はどこですか。", "card": "場所を聞く", "ico": "🗺️", "rep": {"n": "Okay, okay! Ask the lady at the information desk. Ciao!", "jp": "わかった、わかった！案内所のお姉さんに聞いてね。チャオ！"}}], "fork": {"tw": ["official"]}, "cards": 1}, {"n": "Ciao! Buongiorno! The man with the card on his neck? Many people say no to him. How can I help?", "jp": "チャオ！ブォンジョルノ！首から札をさげた男の人？みんな断りますよ。どうしましたか。", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*We* *want* a *taxi* to the *city* *center*. *Where* is the *official* *taxi* *rank*?", "jp": "市の中心部までタクシーに乗りたいです。正規の乗り場はどこですか。"}, {"n": "Good question! Go out of this hall, and follow the taxi signs. The official taxis are white, with the word Roma on the door.", "jp": "いい質問です！このホールを出て、タクシーの案内表示について行って。正規のタクシーは白い車で、ドアに「Roma」と書いてあります。", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*White* *taxis*, with *Roma* on the *door*. *Thank* *you*.", "jp": "白い車で、ドアにRoma。ありがとう。"}, {"n": "Exactly! And ask the price before you get in. Always, always!", "jp": "そのとおり！それから、乗る前に値段を聞いてね。いつでも、いつでも！", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*We* *will* *ask* *first*. Is it *far* from *here*?", "jp": "先に聞きます。ここから遠いですか。"}, {"n": "No, no, not far! Walk, walk, and you see them. Easy! Enjoy Rome, my friends!", "jp": "いえいえ、遠くないですよ！歩いて、歩いて、見えてきます。簡単！ローマを楽しんで！", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*Thank* *you* *very* *much*. *Grazie*!", "jp": "本当にありがとう。グラーツィエ！"}], "words": [["fixed price", "/fixed price/", "定額"], ["official", "/official/", "正規の"], ["taxi rank", "/taxi rank/", "タクシー乗り場"], ["information desk", "/information desk/", "案内所"], ["door", "/door/", "ドア"]], "conv": 1, "flow2": 1}, "rom_taxi1": {"who": "乗り場の係", "story": 1, "bg": "mtaxi", "sp": "m_rank", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "正規のタクシー乗り場。白い車がずらりと並ぶ。乗る前に、定額かどうかを確かめる。", "lines": [{"n": "Ciao! Welcome to the taxi rank, the real one! Where to, my friends?", "jp": "チャオ！タクシー乗り場へようこそ、ほんものです！どちらまで？"}, {"y": "To the *city* *center*, *please*.", "jp": "市の中心部までお願いします。"}, {"n": "Bene, bene! Come, come. This white car is yours. Let me take your suitcase!", "jp": "いいね、いいね！さあ、さあ。この白い車です。スーツケースをお預かりします！", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "*Thank* *you*. *Careful*, *please*. It is *heavy*.", "jp": "ありがとう。気をつけてください。重いんです。"}, {"n": "No problem! I am very careful. All good? Any question before we go?", "jp": "お安いご用です！とても慎重にやりますよ。大丈夫？出発の前に何か質問は？", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "", "jp": "", "opts": [{"k": "price", "y": "It is a *fixed* *price* of *fifty-five* *euros* to the *center*, *right*?", "jp": "中心部まで55ユーロの定額ですよね？", "card": "55ユーロ？", "ico": "💶", "rep": {"n": "Yes, yes, correct! Fifty-five euros, fixed price, inside the old city walls.", "jp": "そう、そのとおり！55ユーロの定額、古い城壁の内側までです。"}}, {"k": "fixed", "y": "Is the *fixed* *price* *fifty-five* *euros*? *We* *do* *not* *want* *surprises*.", "jp": "定額は55ユーロですか。びっくりしたくないので。", "card": "びっくり回避", "ico": "😅", "rep": {"n": "No surprises, my friend! Fifty-five euros, fixed price, to the center.", "jp": "びっくりはなし！中心部まで55ユーロの定額です。"}}], "fork": {"tw": ["fixed"]}, "cards": 1}, {"n": "Bene! Now sit back and relax. Rome is beautiful today. Is this your first time here?", "jp": "よし！さあ、ゆったり座って。今日のローマはきれいですよ。ローマは初めて？", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "*Yes*, our *first* *time*. *We* are *very* *excited*!", "jp": "はい、初めてです。とてもわくわくしています！"}, {"n": "Ah, then you will love it! Ask me anything. Let's go, let's go!", "jp": "おお、じゃあきっと気に入りますよ！何でも聞いてください。さあ、出発、出発！", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "*Thank* *you*. *Let's* *go*!", "jp": "ありがとう。出発しましょう！"}], "words": [["taxi", "/taxi/", "タクシー"], ["fixed price", "/fixed price/", "定額"], ["city center", "/city center/", "市の中心部"], ["euro", "/euro/", "ユーロ"], ["surprise", "/surprise/", "びっくり"]], "conv": 1, "flow2": 1}, "rom_train1": {"who": "空港駅の窓口の係員", "story": 1, "bg": "mtrain", "sp": "m_rail", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "空港駅の切符売り場。レオナルド・エクスプレスで、テルミニ駅へ。係員はよくしゃべる。", "lines": [{"n": "Buongiorno, my friends! Tickets for the train? Tell me, tell me. Where do you go?", "jp": "ブォンジョルノ！電車の切符ですか？教えて、教えて。どちらまで？"}, {"y": "To *Termini* *station*, *please*. *We* *would* *like* *two* *tickets*.", "jp": "テルミニ駅までお願いします。切符を2枚ください。"}, {"n": "Ah, Termini! The Leonardo Express goes there. Do you have a question?", "jp": "ああ、テルミニ駅！レオナルド・エクスプレスが行きますよ。何か質問はありますか。"}, {"y": "", "jp": "", "opts": [{"k": "direct", "y": "*Does* it *go* *straight* to *Termini*?", "jp": "テルミニ駅まで直行ですか。", "card": "直行？", "ico": "🚆", "rep": {"n": "Yes, yes! Straight to Termini, no stops. About thirty minutes!", "jp": "はい、はい！テルミニ駅まで直行、止まりません。約30分です！"}}, {"k": "time", "y": "*How* *long* *does* it *take*?", "jp": "何分かかりますか。", "card": "何分？", "ico": "⏱️", "rep": {"n": "About thirty minutes, and straight to Termini! Very quick, my friend!", "jp": "約30分、しかもテルミニ駅まで直行！とても速いですよ！"}}], "fork": {"tw": ["straight"]}, "cards": 1}, {"n": "Perfect! Two tickets, then. How do you pay, by card or in cash?", "jp": "完璧！では切符を2枚。お支払いは、カードですか、現金ですか。"}, {"y": "*By* *card*, *please*.", "jp": "カードでお願いします。"}, {"n": "Bene! Here are your tickets. The train is just there. Look for the sign: Leonardo Express!", "jp": "よし！切符です。電車はすぐそこ。案内表示を探して：レオナルド・エクスプレス！"}, {"y": "*Thank* *you*. *Which* *way* is the *train*?", "jp": "ありがとう。電車はどちらですか。"}, {"n": "Follow the signs, and you see it! Have a wonderful time in Rome!", "jp": "案内表示について行けば、見えますよ！ローマで素敵な時間を！"}, {"y": "*Thank* *you* *very* *much*. *Grazie*!", "jp": "本当にありがとう。グラーツィエ！"}], "words": [["ticket", "/ticket/", "切符"], ["straight", "/straight/", "まっすぐ"], ["minutes", "/minutes/", "分"], ["card", "/card/", "カード"], ["sign", "/sign/", "案内表示"]], "conv": 1, "flow2": 1}, "rom_cafe1": {"who": "ジェラテリアの店員", "story": 1, "bg": "mcafe", "sp": "m_gelato", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "コロッセオが見える通りのジェラテリア。店員は身ぶりたっぷりで、客を呼びこむ。", "lines": [{"n": "Ciao, ciao! Welcome! Gelato is happiness, my friends!", "jp": "チャオ、チャオ！ようこそ！ジェラートは幸せそのものですよ！"}, {"y": "It *looks* *great*. *We* *would* *like* *some* *gelato*.", "jp": "おいしそうですね。ジェラートをいただきたいです。"}, {"n": "Certainly! First, cone or cup?", "jp": "もちろん！まず、コーンですか、カップですか。"}, {"y": "", "jp": "", "opts": [{"k": "cone", "y": "A *cone*, *please*.", "jp": "コーンでお願いします。", "card": "コーン", "ico": "🍦", "rep": {"n": "Cone! Crunchy and happy! Perfect for walking.", "jp": "コーン！サクサクで幸せ！歩きながら食べるのにぴったり。"}}, {"k": "cup", "y": "A *cup*, *please*.", "jp": "カップでお願いします。", "card": "カップ", "ico": "🥣", "rep": {"n": "Cup! Clean and easy. Very smart!", "jp": "カップ！汚れなくて食べやすい。かしこい選択！"}}], "fork": {"tw": ["cone"]}, "cards": 1}, {"n": "Now the flavors: chocolate, pistachio, lemon, strawberry... so many!", "jp": "さあ、味です：チョコ、ピスタチオ、レモン、いちご…たくさんあるでしょう！"}, {"y": "*Could* *I* *have* *two* *flavors*, *half* and *half*?", "jp": "2つの味を半分ずつにできますか。"}, {"n": "Half and half? Of course, no problem! Which two?", "jp": "半分ずつ？もちろん、お安いご用！どの2つにしますか。"}, {"y": "*Pistachio* and *lemon*, *please*.", "jp": "ピスタチオとレモンをお願いします。"}, {"n": "Bellissimo! Here you go. Buon appetito!", "jp": "ベリッシモ！はい、どうぞ。ボナペティート！"}, {"y": "*Grazie*! It *looks* *delicious*.", "jp": "グラーツィエ！おいしそう。"}], "words": [["gelato", "/dʒəˈlɑːtoʊ/", "ジェラート"], ["cone", "/cone/", "コーン"], ["cup", "/cup/", "カップ"], ["flavor", "/flavor/", "味"], ["half", "/half/", "半分"]], "conv": 1, "flow2": 1}, "rom_shop1": {"who": "おみやげ屋の店主", "story": 1, "bg": "mshop", "sp": "m_shop", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "コロッセオの近くのおみやげ屋。店主はよく話し、商品をどんどん見せてくれる。", "lines": [{"n": "Ciao, ciao! Come in, come in! Look, touch, choose! Rome is in every little thing!", "jp": "チャオ、チャオ！入って、入って！見て、さわって、選んで！小さな物ひとつひとつにローマが詰まってます！"}, {"y": "*Thank* *you*. *We* *would* *like* a *small* *souvenir* of *Rome*.", "jp": "ありがとう。ローマの小さなおみやげがほしいです。"}, {"n": "Wonderful! A magnet, a mug, the Colosseum in miniature... What do you like?", "jp": "すばらしい！マグネット、マグカップ、コロッセオのミニチュア…どれがお好き？"}, {"y": "", "jp": "", "opts": [{"k": "colo", "y": "*I* *like* the *little* *Colosseum*. *How* *much* is it?", "jp": "小さなコロッセオがいいです。いくらですか。", "card": "コロッセオ", "ico": "🏛️", "rep": {"n": "Good eye, my friend! The price is on the little tag. Look, look!", "jp": "お目が高い！値段は小さな札に書いてあります。ほら、ほら！"}}, {"k": "mug", "y": "*I* *like* the *mug*. *How* *much* is it?", "jp": "マグカップがいいです。いくらですか。", "card": "マグカップ", "ico": "☕", "rep": {"n": "Ah, nice mug! The price is on the bottom. Turn it, turn it!", "jp": "おお、いいマグカップ！値段は底に書いてあります。ひっくり返して、ひっくり返して！"}}], "fork": {"tw": ["price"]}, "cards": 1}, {"n": "Look at this one: big, beautiful, no? Everybody loves the big one!", "jp": "これを見て：大きくて、きれいでしょう？みんな大きいのが大好きなんです！"}, {"y": "It is *beautiful*. *Do* *you* *have* a *smaller* *one*, *please*?", "jp": "きれいですね。もう少し小さいのはありますか。"}, {"n": "Smaller? Sure, sure! Look: a medium one, and a tiny one. Which one?", "jp": "小さいの？もちろん！ほら：中くらいのと、ちっちゃいの。どっちにします？"}, {"y": "The *tiny* *one*, *please*. It *fits* in our *bag*.", "jp": "ちっちゃいのをお願いします。かばんに入ります。"}, {"n": "Perfect! I wrap it with love. Is it a gift for a friend?", "jp": "完璧！愛をこめて包みます。お友だちへの贈り物ですか。"}, {"y": "*Yes*, a *gift* for a *friend* at *home*. *Thank* *you*!", "jp": "はい、家にいる友だちへの贈り物です。ありがとう！"}], "words": [["souvenir", "/souvenir/", "おみやげ"], ["small", "/small/", "小さい"], ["tag", "/tag/", "値札"], ["wrap", "/wrap/", "包む"], ["gift", "/gift/", "贈り物"]], "conv": 1, "flow2": 1}, "rom_hotel1": {"who": "ホテルのフロント", "story": 1, "bg": "mhotel", "sp": "m_front", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "ローマのホテル。夕方の窓の向こうに、屋根の波とドームが見える。フロントの人は元気いっぱい。", "lines": [{"n": "Buonasera, and welcome to Rome! Do you have a reservation?", "jp": "ブォナセーラ、ローマへようこそ！ご予約はありますか。"}, {"y": "*Yes*, *we* *do*. *Here* are our *passports*.", "jp": "はい、あります。パスポートです。"}, {"n": "Passports, please! I check you in, one moment. Please sign here.", "jp": "パスポートをどうぞ！チェックインしますね、少々お待ちを。ここにサインを。"}, {"y": "*Here* *you* are. *Thank* *you*.", "jp": "どうぞ。ありがとう。"}, {"n": "Done! Your room is on the top floor. Look out of the window: the roofs of Rome, and a beautiful dome!", "jp": "できました！お部屋は最上階です。窓の外をどうぞ：ローマの屋根と、きれいなドームが見えますよ！"}, {"y": "*Wonderful*! *What* *time* is *breakfast* *tomorrow*?", "jp": "すてき！明日の朝食は何時ですか。"}, {"n": "Breakfast starts early in the morning, on the ground floor. Do you want it in the dining room, or in your room?", "jp": "朝食は朝早くから、1階です。食堂と、お部屋と、どちらがいいですか。"}, {"y": "", "jp": "", "opts": [{"k": "dining", "y": "*We* *will* *have* *breakfast* in the *dining* *room*.", "jp": "朝食は食堂でいただきます。", "card": "食堂で", "ico": "🍳", "rep": {"n": "Wonderful! Fresh bread, fruit, and a real Italian cappuccino!", "jp": "すばらしい！焼きたてのパンと果物、本物のイタリアのカプチーノがありますよ！"}}, {"k": "room", "y": "*Could* *we* *have* *breakfast* in our *room*?", "jp": "朝食を部屋でとれますか。", "card": "部屋で", "ico": "🛏️", "rep": {"n": "Absolutely! Tell me tonight, and a cornetto and cappuccino come to your door!", "jp": "もちろん！今夜のうちに言ってくれれば、コルネットとカプチーノをお部屋までお届けします！"}}], "fork": {"tw": ["breakfast"]}, "cards": 1}, {"n": "Enjoy your stay, my friends! If you need anything, call me. Now, go and rest!", "jp": "ごゆっくり！何かあれば呼んでくださいね。さあ、休んで！"}, {"y": "*Thank* *you*. *Buonanotte*!", "jp": "ありがとう。ブォナノッテ！"}], "words": [["reservation", "/reservation/", "予約"], ["passport", "/passport/", "パスポート"], ["sign", "/sign/", "サインする"], ["breakfast", "/breakfast/", "朝食"], ["dome", "/dome/", "ドーム"]], "conv": 1, "flow2": 1}, "rom_dep_ticket1": {"who": "窓口の駅員", "story": 1, "bg": "mdtick", "sp": "m_tk", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "テルミニ駅の切符の窓口。世界一周の切符の、鉄道の区間を見せる。駅員は陽気で、話が早い。", "lines": [{"n": "Buongiorno! Welcome to Termini station. Tickets, information? Tell me, tell me!", "jp": "ブォンジョルノ！テルミニ駅へようこそ。切符ですか、案内ですか。教えて、教えて！"}, {"y": "*Hello*. *We* *have* a *world* *ticket* with a *train* *part*. *Here* it is.", "jp": "こんにちは。世界一周の切符で、鉄道の区間があります。これです。"}, {"n": "Oh, a world ticket! Wonderful. Where are you going?", "jp": "おお、世界一周の切符！すばらしい。どちらまで？"}, {"y": "To *Zurich*, in *Switzerland*. *By* *train*.", "jp": "スイスのチューリッヒまで。電車で行きます。"}, {"n": "Zurich! Let me look at your ticket... Hmm, interesting. What do you want to know?", "jp": "チューリッヒ！切符を見せてください…うーん、おもしろい。何が知りたいですか。"}, {"y": "", "jp": "", "opts": [{"k": "use", "y": "*Can* *we* *use* this *ticket* for the *train*?", "jp": "この切符で乗れますか。", "card": "乗れる？", "ico": "🎫", "rep": {"n": "Yes, yes! This ticket works for the train part. But there is no direct train to Zurich, my friend!", "jp": "はい、はい！この切符は鉄道の区間に使えます。でも、チューリッヒへの直通列車はないんです！"}}, {"k": "seat", "y": "*What* *time* is the *train*, and *where* is our *seat*?", "jp": "電車は何時ですか。座席はどこですか。", "card": "時刻と座席", "ico": "💺", "rep": {"n": "I check, I check! The seat is on your ticket. But there is no direct train to Zurich, my friend!", "jp": "調べますね！座席は切符に書いてあります。でも、チューリッヒへの直通列車はないんです！"}}], "fork": {"tw": ["ticket"]}, "cards": 1}, {"n": "You change in Milan! The first train goes from Rome to Milan, about three hours. Then you take another train to Zurich.", "jp": "ミラノで乗り換えです！最初の電車はローマからミラノまで、約3時間。それから別の電車でチューリッヒへ行きます。"}, {"y": "*Change* in *Milan*. *Got* it. Is our *seat* on the *ticket*?", "jp": "ミラノで乗り換え。わかりました。座席は切符に書いてありますか。"}, {"n": "Yes, yes! Look: the carriage and the seat are here. Keep it with you. Safe trip, my friends!", "jp": "はい、はい！ほら：車両と座席がここに。持っていてくださいね。いい旅を！"}, {"y": "*Thank* *you* *very* *much*. *Grazie*!", "jp": "本当にありがとう。グラーツィエ！"}], "words": [["ticket", "/ticket/", "切符"], ["window", "/window/", "窓口"], ["change", "/change/", "乗り換える"], ["seat", "/seat/", "座席"], ["direct", "/direct/", "直通の"]], "conv": 1, "flow2": 1}, "rom_dep_platform1": {"who": "案内係", "story": 1, "bg": "mdplat", "sp": "m_board", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "テルミニ駅の大きな発車標の前。右の半分が「Partenze(出発)」。ミラノ行きの行だけ光っているが、ホームの番号はまだ出ていない。", "lines": [{"n": "Ciao! You look at the big board? Very good. It is the departure board: Partenze!", "jp": "チャオ！大きな発車標を見ていますね？いいですよ。出発の案内板：パルテンツェ！"}, {"y": "*Yes*. *Can* *you* *tell* *us* *how* to *read* it?", "jp": "はい。見方を教えてもらえますか。"}, {"n": "Easy, easy! Left side, arrivals. Right side, departures. Find your city, then look at the last box: Binario, the platform!", "jp": "簡単、簡単！左が到着、右が出発。行き先の町を見つけて、いちばん右の枠を見て：ビナーリオ、ホームです！"}, {"y": "*Binario* *means* *platform*. *Okay*.", "jp": "ビナーリオはホームのことですね。わかりました。"}, {"n": "And you? Where do you go, my friends?", "jp": "それで、あなたたちは？どちらへ行くの？"}, {"y": "", "jp": "", "opts": [{"k": "zurich", "y": "*Which* *platform* is the *train* to *Zurich*?", "jp": "チューリッヒ行きは何番ホームですか。", "card": "チューリッヒ行き", "ico": "🇨🇭", "rep": {"n": "Zurich? No, no, no direct train! First you take the train to Milan. Look, Milano Centrale is here!", "jp": "チューリッヒ？いえいえ、直通はありません！まずミラノ行きに乗るんです。ほら、ミラノ・チェントラーレはここ！"}}, {"k": "milan", "y": "*Which* *platform* is the *train* to *Milan*?", "jp": "ミラノ行きは何番ホームですか。", "card": "ミラノ行き", "ico": "🚄", "rep": {"n": "Milano! Yes! The line is here, look. This is your first train to Zurich!", "jp": "ミラノ！そう！行はここ、ほら。これがチューリッヒへの最初の電車です！"}}], "fork": {"tw": ["platform"]}, "cards": 1}, {"n": "Wait, wait. The platform number is not on the board yet. It shows a little before the train leaves. Look: two dashes!", "jp": "待って、待って。ホームの番号はまだ板に出ていません。電車が出る少し前に出ます。ほら：横線が2本！"}, {"y": "*I* *see*. So *we* *wait* *here* and *watch* the *board*.", "jp": "なるほど。ここで待って、板を見ていればいいんですね。"}, {"n": "Exactly! When the number comes, go to the platform. Be quick, but not crazy! Safe trip, my friends!", "jp": "そのとおり！番号が出たら、ホームへ。急いで、でも慌てすぎないで！いい旅を！"}, {"y": "*Thank* *you*. *Grazie* *mille*!", "jp": "ありがとう。グラーツィエ・ミッレ！"}], "words": [["board", "/board/", "発車標"], ["departures", "/departures/", "出発"], ["platform", "/platform/", "ホーム"], ["number", "/number/", "番号"], ["wait", "/wait/", "待つ"]], "conv": 1, "flow2": 1}, "rom_dep_train1": {"who": "となりの乗客", "story": 1, "bg": "mdtrain", "sp": "m_pax", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "ミラノ行きの電車の中。席を探す。となりの乗客はおしゃべりで、車掌は陽気。", "lines": [{"n": "Ciao! You look for your seats? Check your ticket: carriage and seat.", "jp": "チャオ！席を探してる？切符を見て：車両と座席ですよ。"}, {"y": "*Yes*. *Excuse* *me*, is this my *seat*?", "jp": "はい。すみません、この席ですか。"}, {"n": "Let me see your ticket... Yes, yes, it is! And the seat next to it is for your friend.", "jp": "切符を見せて…そう、そうです！そのとなりがお友だちの席。"}, {"y": "*Great*. It is a *long* *trip*, so *I* am *happy*.", "jp": "よかった。長い旅なので、ほっとしました。"}, {"n": "Welcome, welcome! Is your suitcase heavy? There is a rack above the seats, my friend.", "jp": "ようこそ、ようこそ！スーツケースは重い？席の上に荷物棚がありますよ。"}, {"y": "", "jp": "", "opts": [{"k": "up", "y": "*May* *I* *put* my *luggage* *up* *there*?", "jp": "荷物を上に置いてもいいですか。", "card": "上に置く", "ico": "🧳", "rep": {"n": "Sure! Careful, careful. You are strong!", "jp": "もちろん、もちろん！気をつけて。力持ちですね！"}}, {"k": "help", "y": "*Could* *you* *help* *me* *put* it *up* *there*?", "jp": "上に置くのを手伝ってもらえますか。", "card": "手伝って", "ico": "💪", "rep": {"n": "Sure, sure! One, two, three, up! Bellissimo!", "jp": "まかせて！せーの、よいしょ！ベリッシモ！"}}], "fork": {"tw": ["luggage"]}, "cards": 1}, {"n": "Buongiorno! Tickets, please. Show me, show me!", "jp": "ブォンジョルノ！切符を拝見します。見せて、見せて！", "cx": {"sp": "m_cond", "who": "車掌"}}, {"y": "*Here* is our *ticket*. *Thank* *you*.", "jp": "切符です。ありがとう。"}, {"n": "Perfect! Remember: you change in Milan. Check the board there. Safe trip, my friends!", "jp": "完璧！覚えておいて：ミラノで乗り換えです。あちらでも発車標を見てね。いい旅を！", "cx": {"sp": "m_cond", "who": "車掌"}}, {"y": "*Thank* *you*. *We* *will*. *Grazie*!", "jp": "ありがとう。そうします。グラーツィエ！"}], "words": [["seat", "/seat/", "席"], ["luggage", "/luggage/", "荷物"], ["rack", "/rack/", "荷物棚"], ["carriage", "/carriage/", "車両"], ["conductor", "/conductor/", "車掌"]], "conv": 1, "flow2": 1}, "rom_ev_merchant": {"who": "Merchant", "story": 1, "bg": "mcafe", "sp": "merchant", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Hello, my friend! I am a traveler too. Come with me! I know a nice piano bar. Just one drink!", "jp": "こんにちは、友だち！ぼくも旅行者さ。いっしょに来て！いいピアノ・バーを知っているんだ。1杯だけ！"}, {"y": "", "jp": "", "opts": [{"k": "exp", "y": "*No*, *thank* *you*. *I* *don't* *want* to *go*.", "jp": "いいえ、けっこうです。行きたくありません。", "rep": {"n": "Why not? It is a very nice bar, my friend!", "jp": "どうして？とてもいいバーだよ、友だち！"}}, {"k": "busy", "y": "*Sorry*, *I* am *busy* *now*.", "jp": "ごめんなさい、いま忙しいです。", "rep": {"n": "Busy? Just one small drink, my friend!", "jp": "忙しい？小さい1杯だけだよ、友だち！"}}, {"k": "again", "y": "*Sorry*, *could* *you* *say* that *again*?", "jp": "すみません、もう一度言ってもらえますか。", "rep": {"n": "Sure! A nice piano bar. Just one drink!", "jp": "いいよ！いいピアノ・バー。1杯だけ！"}}]}, {"n": "Okay, okay! Special price for you. Half price drinks!", "jp": "わかった、わかった！君だけ特別価格。ドリンク半額！"}, {"y": "", "jp": "", "opts": [{"k": "bye", "y": "*No*, *thank* *you*. *I* *don't* *go* to *bars* with *strangers*. *Bye*!", "jp": "いいえ、けっこうです。知らない人とバーには行きません。バイバイ！", "rep": {"n": "Ha ha, okay, okay! See you again, my friend!", "jp": "あはは、わかったよ！また会おうね、友だち！"}}, {"k": "need", "y": "*I* *don't* *need* it. *Bye-bye*!", "jp": "必要ありません。バイバイ！", "rep": {"n": "No problem! I will see you in the next city!", "jp": "問題なし！次の街でまた会おう！"}}, {"k": "sorry", "y": "*Sorry*, *no*. *Have* a *nice* *day*!", "jp": "ごめんなさい、いりません。よい一日を！", "rep": {"n": "You too, my friend! I will see you again!", "jp": "君もね、友だち！またきっと会うよ！"}}]}], "words": [], "ev": 1, "auto": 1, "fx": "ding", "mr": 1, "kind": "ev"}, "fr_ath_trouble": {"who": "Friendly man", "story": 1, "bg": "mtrain", "sp": "fr_n_rom", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Hello, friend! Welcome to Rome! A gift for you. Give me your hand!", "jp": "こんにちは、友だち！ローマへようこそ！プレゼントです。手を出して！"}, {"y": "", "jp": "", "opts": [{"k": "no", "y": "*No*, *thank* *you*.", "jp": "いいえ、結構です。", "rep": {"n": "Oh, okay. Have a nice day, my friend!", "jp": "あ、そうですか。よい一日を！"}}, {"k": "hands", "y": "*No*, *thank* *you*. *Please* *do* *not* *touch* *me*.", "jp": "結構です。触らないでください。", "rep": {"n": "Okay, okay. No problem. Goodbye!", "jp": "わかったわかった。ではまた！"}}, {"k": "how", "y": "Is it *free*?", "jp": "無料ですか。", "rep": {"n": "Ah... for friends, a small donation. Hmm, no? Okay, goodbye!", "jp": "あー…友だちなら少しだけ寄付を。え、だめ？じゃあさよなら！"}}]}], "words": [], "ev": 1, "auto": 1, "fx": "ding", "kind": "ev"}, "fr_ath_event": {"who": "Taverna", "story": 1, "bg": "mshop", "sp": "fr_ath", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Welcome! Here, take a little plate. We share everything.", "jp": "ようこそ！さあ、小皿をどうぞ。みんなで分けるのよ。"}, {"y": "*Thank* *you*. It *looks* *delicious*.", "jp": "ありがとう。おいしそうです。"}, {"n": "Try the olives and the bread. Do you like them?", "jp": "オリーブとパンを食べてみて。好き？"}, {"y": "*Yes*, *they* are *very* *good*.", "jp": "はい、とてもおいしいです。"}, {"n": "Now we say it together: Opa! Cheers!", "jp": "さあ、みんなで言おう。オパ！乾杯！"}, {"y": "*Opa*! *Cheers*!", "jp": "オパ！乾杯！"}], "words": [], "ev": 1, "auto": 1, "frmus": "fr_bouz", "kind": "short"}, "fr_rom_meet": {"who": "Gelato", "story": 1, "bg": "mcafe", "sp": "fr_rom", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Ciao! Gelato for you? The pistachio is very good today.", "jp": "チャオ！ジェラートはいかが？今日はピスタチオがとてもおいしいですよ。"}, {"y": "*Yes*, *please*. It *looks* so *good*.", "jp": "はい、お願いします。とてもおいしそうです。"}, {"n": "Here you are! Where are you from, my friend?", "jp": "どうぞ！お友だち、どちらから？"}, {"y": "*We* are from *Japan*.", "jp": "日本から来ました。"}, {"n": "Let us keep in touch! Do you have a phone? I can send you messages.", "jp": "連絡を取り合いましょう！スマホはありますか。メッセージを送れますよ。"}, {"y": "", "jp": "", "opts": [{"k": "yes", "y": "*Yes*! *Here* is my *phone*.", "jp": "はい！これが私のスマホです。", "rep": {"n": "Great! Now we are friends. I will message you soon!", "jp": "すてき！これで友だちですね。すぐにメッセージするね！"}}, {"k": "please", "y": "*Yes*, *please*. *Let* *us* be *friends*!", "jp": "はい、ぜひ。友だちになりましょう！", "rep": {"n": "Sure! Friends for life. I will message you soon!", "jp": "もちろん！ずっと友だち。すぐにメッセージするね！"}}, {"k": "nice", "y": "*Thank* *you*. *I* *will* *remember* your *gelato*.", "jp": "ありがとう。忘れません。", "rep": {"n": "You are so kind. Here is my contact. See you soon!", "jp": "やさしいね。連絡先はここ。またね！"}}]}], "words": [], "ev": 1, "auto": 1, "fx": "ding", "kind": "ev"}};
+var TOURDLG={"rom_bag1": {"who": "手荷物の窓口の係員", "story": 1, "bg": "mbag", "sp": "m_bag", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "ローマ空港の荷物受取ホール。ベルトの番号は「12」。荷物が1個、いつまでも出てこない。係員は声が大きく、身ぶりが大きい。", "lines": [{"n": "Ciao, ciao! Waiting for your bags? Look at the sign, my friends. Belt twelve is yours!", "jp": "チャオ、チャオ！荷物を待っているの？看板を見て。12番のベルトがあなたたちのですよ！"}, {"y": "*Thank* *you*. *Belt* *twelve*. *We* *will* *wait* *here*.", "jp": "ありがとう。12番ですね。ここで待ちます。"}, {"n": "Good, good! Watch the belt. When your bag comes, take it quickly!", "jp": "いいですね！ベルトを見ていて。荷物が来たら、すぐ取って！"}, {"y": "Our *suitcase* is *blue*, with a *yellow* *tag*.", "jp": "うちのスーツケースは青で、黄色い札がついています。"}, {"n": "Hmm... The belt is almost empty now. Is your bag here, my friends?", "jp": "うーん…ベルトはもうほとんど空っぽです。荷物はありましたか？"}, {"y": "", "jp": "", "opts": [{"k": "one", "y": "*Excuse* *me*, my *bag* *has* *not* *come* *out*.", "jp": "すみません、荷物が出てきません。", "card": "出てこない", "ico": "🧳", "rep": {"n": "Oh, not come out? Don't worry, don't worry! You are at the right place.", "jp": "おや、出てこない？心配いりません、心配いりません！ちょうどいい所に来ましたよ。"}}, {"k": "blue", "y": "*Excuse* *me*, our *blue* *suitcase* is *not* *here*.", "jp": "すみません、うちの青いスーツケースがありません。", "card": "青いやつ", "ico": "🔵", "rep": {"n": "Blue, with a yellow tag? I remember! Don't worry, I help you.", "jp": "青に、黄色い札ですね？覚えてますよ！心配いりません、手伝います。"}}], "fork": {"tw": ["bag"]}, "cards": 1}, {"n": "This is the baggage desk. Before you leave the hall, you tell us. Your baggage tag, please!", "jp": "ここは手荷物の窓口です。ホールを出る前に、私たちに言ってください。荷物の札をどうぞ！"}, {"y": "*Here* is the *tag*. *Please* *find* our *bag*.", "jp": "これが札です。荷物を探してください。"}, {"n": "Perfect! I write everything. We find it, I promise! Where do you stay in Rome?", "jp": "完璧！全部書きます。きっと見つけます、約束します！ローマではどこに泊まるの？"}, {"y": "*We* *stay* in a *hotel* in the *city* *center*. *Thank* *you*!", "jp": "市の中心部のホテルです。ありがとう！"}], "words": [["belt", "/belt/", "ベルト"], ["baggage tag", "/baggage tag/", "荷物の札"], ["suitcase", "/suitcase/", "スーツケース"], ["desk", "/desk/", "窓口"], ["wait", "/wait/", "待つ"]], "conv": 1, "flow2": 1}, "rom_info1": {"who": "客引きの男", "story": 1, "bg": "minfo", "sp": "m_tout", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "到着ロビーを出ると、首から札をさげた男が声をかけてくる。正規のタクシー乗り場は、案内係が知っている。", "lines": [{"n": "Taxi, taxi, my friends! Special price! Forty euros, fixed! Come, come with me!", "jp": "タクシー、タクシー！特別な値段！40ユーロの定額！さあ、さあ、こっちへ！"}, {"y": "", "jp": "", "opts": [{"k": "rank", "y": "*No*, *thank* *you*. *We* *will* *go* to the *official* *taxi* *rank*.", "jp": "いいえ、けっこうです。正規のタクシー乗り場に行きます。", "card": "正規の乗り場へ", "ico": "🚖", "rep": {"n": "Okay, okay, no problem! The information desk is over there!", "jp": "わかった、わかった！案内所はあっちだよ！"}}, {"k": "where", "y": "*No*, *thank* *you*. *Where* is the *taxi* *rank*, *please*?", "jp": "いいえ、けっこうです。タクシー乗り場はどこですか。", "card": "場所を聞く", "ico": "🗺️", "rep": {"n": "Okay, okay! Ask the lady at the information desk. Ciao!", "jp": "わかった、わかった！案内所のお姉さんに聞いてね。チャオ！"}}], "fork": {"tw": ["official"]}, "cards": 1}, {"n": "Ciao! Buongiorno! The man with the card on his neck? Many people say no to him. How can I help?", "jp": "チャオ！ブォンジョルノ！首から札をさげた男の人？みんな断りますよ。どうしましたか。", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*We* *want* a *taxi* to the *city* *center*. *Where* is the *official* *taxi* *rank*?", "jp": "市の中心部までタクシーに乗りたいです。正規の乗り場はどこですか。"}, {"n": "Good question! Go out of this hall, and follow the taxi signs. The official taxis are white, with the word Roma on the door.", "jp": "いい質問です！このホールを出て、タクシーの案内表示について行って。正規のタクシーは白い車で、ドアに「Roma」と書いてあります。", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*White* *taxis*, with *Roma* on the *door*. *Thank* *you*.", "jp": "白い車で、ドアにRoma。ありがとう。"}, {"n": "Exactly! And ask the price before you get in. Always, always!", "jp": "そのとおり！それから、乗る前に値段を聞いてね。いつでも、いつでも！", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*We* *will* *ask* *first*. Is it *far* from *here*?", "jp": "先に聞きます。ここから遠いですか。"}, {"n": "No, no, not far! Walk, walk, and you see them. Easy! Enjoy Rome, my friends!", "jp": "いえいえ、遠くないですよ！歩いて、歩いて、見えてきます。簡単！ローマを楽しんで！", "cx": {"sp": "m_info", "who": "案内係"}}, {"y": "*Thank* *you* *very* *much*. *Grazie*!", "jp": "本当にありがとう。グラーツィエ！"}], "words": [["fixed price", "/fixed price/", "定額"], ["official", "/official/", "正規の"], ["taxi rank", "/taxi rank/", "タクシー乗り場"], ["information desk", "/information desk/", "案内所"], ["door", "/door/", "ドア"]], "conv": 1, "flow2": 1}, "rom_taxi1": {"who": "乗り場の係", "story": 1, "bg": "mtaxi", "sp": "m_rank", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "正規のタクシー乗り場。白い車がずらりと並ぶ。乗る前に、定額かどうかを確かめる。", "lines": [{"n": "Ciao! Welcome to the taxi rank, the real one! Where to, my friends?", "jp": "チャオ！タクシー乗り場へようこそ、ほんものです！どちらまで？"}, {"y": "To the *city* *center*, *please*.", "jp": "市の中心部までお願いします。"}, {"n": "Bene, bene! Come, come. This white car is yours. Let me take your suitcase!", "jp": "いいね、いいね！さあ、さあ。この白い車です。スーツケースをお預かりします！", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "*Thank* *you*. *Careful*, *please*. It is *heavy*.", "jp": "ありがとう。気をつけてください。重いんです。"}, {"n": "No problem! I am very careful. All good? Any question before we go?", "jp": "お安いご用です！とても慎重にやりますよ。大丈夫？出発の前に何か質問は？", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "", "jp": "", "opts": [{"k": "price", "y": "It is a *fixed* *price* of *fifty-five* *euros* to the *center*, *right*?", "jp": "中心部まで55ユーロの定額ですよね？", "card": "55ユーロ？", "ico": "💶", "rep": {"n": "Yes, yes, correct! Fifty-five euros, fixed price, inside the old city walls.", "jp": "そう、そのとおり！55ユーロの定額、古い城壁の内側までです。"}}, {"k": "fixed", "y": "Is the *fixed* *price* *fifty-five* *euros*? *We* *do* *not* *want* *surprises*.", "jp": "定額は55ユーロですか。びっくりしたくないので。", "card": "びっくり回避", "ico": "😅", "rep": {"n": "No surprises, my friend! Fifty-five euros, fixed price, to the center.", "jp": "びっくりはなし！中心部まで55ユーロの定額です。"}}], "fork": {"tw": ["fixed"]}, "cards": 1}, {"n": "Bene! Now sit back and relax. Rome is beautiful today. Is this your first time here?", "jp": "よし！さあ、ゆったり座って。今日のローマはきれいですよ。ローマは初めて？", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "*Yes*, our *first* *time*. *We* are *very* *excited*!", "jp": "はい、初めてです。とてもわくわくしています！"}, {"n": "Ah, then you will love it! Ask me anything. Let's go, let's go!", "jp": "おお、じゃあきっと気に入りますよ！何でも聞いてください。さあ、出発、出発！", "cx": {"sp": "m_driver", "who": "タクシーの運転手"}}, {"y": "*Thank* *you*. *Let's* *go*!", "jp": "ありがとう。出発しましょう！"}], "words": [["taxi", "/taxi/", "タクシー"], ["fixed price", "/fixed price/", "定額"], ["city center", "/city center/", "市の中心部"], ["euro", "/euro/", "ユーロ"], ["surprise", "/surprise/", "びっくり"]], "conv": 1, "flow2": 1}, "rom_train1": {"who": "空港駅の窓口の係員", "story": 1, "bg": "mtrain", "sp": "m_rail", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "空港駅の切符売り場。レオナルド・エクスプレスで、テルミニ駅へ。係員はよくしゃべる。", "lines": [{"n": "Buongiorno, my friends! Tickets for the train? Tell me, tell me. Where do you go?", "jp": "ブォンジョルノ！電車の切符ですか？教えて、教えて。どちらまで？"}, {"y": "To *Termini* *station*, *please*. *We* *would* *like* *two* *tickets*.", "jp": "テルミニ駅までお願いします。切符を2枚ください。"}, {"n": "Ah, Termini! The Leonardo Express goes there. Do you have a question?", "jp": "ああ、テルミニ駅！レオナルド・エクスプレスが行きますよ。何か質問はありますか。"}, {"y": "", "jp": "", "opts": [{"k": "direct", "y": "*Does* it *go* *straight* to *Termini*?", "jp": "テルミニ駅まで直行ですか。", "card": "直行？", "ico": "🚆", "rep": {"n": "Yes, yes! Straight to Termini, no stops. About thirty minutes!", "jp": "はい、はい！テルミニ駅まで直行、止まりません。約30分です！"}}, {"k": "time", "y": "*How* *long* *does* it *take*?", "jp": "何分かかりますか。", "card": "何分？", "ico": "⏱️", "rep": {"n": "About thirty minutes, and straight to Termini! Very quick, my friend!", "jp": "約30分、しかもテルミニ駅まで直行！とても速いですよ！"}}], "fork": {"tw": ["straight"]}, "cards": 1}, {"n": "Perfect! Two tickets, then. How do you pay, by card or in cash?", "jp": "完璧！では切符を2枚。お支払いは、カードですか、現金ですか。"}, {"y": "*By* *card*, *please*.", "jp": "カードでお願いします。"}, {"n": "Bene! Here are your tickets. The train is just there. Look for the sign: Leonardo Express!", "jp": "よし！切符です。電車はすぐそこ。案内表示を探して：レオナルド・エクスプレス！"}, {"y": "*Thank* *you*. *Which* *way* is the *train*?", "jp": "ありがとう。電車はどちらですか。"}, {"n": "Follow the signs, and you see it! Have a wonderful time in Rome!", "jp": "案内表示について行けば、見えますよ！ローマで素敵な時間を！"}, {"y": "*Thank* *you* *very* *much*. *Grazie*!", "jp": "本当にありがとう。グラーツィエ！"}], "words": [["ticket", "/ticket/", "切符"], ["straight", "/straight/", "まっすぐ"], ["minutes", "/minutes/", "分"], ["card", "/card/", "カード"], ["sign", "/sign/", "案内表示"]], "conv": 1, "flow2": 1}, "rom_cafe1": {"who": "ジェラテリアの店員", "story": 1, "bg": "mcafe", "sp": "m_gelato", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "コロッセオが見える通りのジェラテリア。店員は身ぶりたっぷりで、客を呼びこむ。", "lines": [{"n": "Ciao, ciao! Welcome! Gelato is happiness, my friends!", "jp": "チャオ、チャオ！ようこそ！ジェラートは幸せそのものですよ！"}, {"y": "It *looks* *great*. *We* *would* *like* *some* *gelato*.", "jp": "おいしそうですね。ジェラートをいただきたいです。"}, {"n": "Certainly! First, cone or cup?", "jp": "もちろん！まず、コーンですか、カップですか。"}, {"y": "", "jp": "", "opts": [{"k": "cone", "y": "A *cone*, *please*.", "jp": "コーンでお願いします。", "card": "コーン", "ico": "🍦", "rep": {"n": "Cone! Crunchy and happy! Perfect for walking.", "jp": "コーン！サクサクで幸せ！歩きながら食べるのにぴったり。"}}, {"k": "cup", "y": "A *cup*, *please*.", "jp": "カップでお願いします。", "card": "カップ", "ico": "🥣", "rep": {"n": "Cup! Clean and easy. Very smart!", "jp": "カップ！汚れなくて食べやすい。かしこい選択！"}}], "fork": {"tw": ["cone"]}, "cards": 1}, {"n": "Now the flavors: chocolate, pistachio, lemon, strawberry... so many!", "jp": "さあ、味です：チョコ、ピスタチオ、レモン、いちご…たくさんあるでしょう！"}, {"y": "*Could* *I* *have* *two* *flavors*, *half* and *half*?", "jp": "2つの味を半分ずつにできますか。"}, {"n": "Half and half? Of course, no problem! Which two?", "jp": "半分ずつ？もちろん、お安いご用！どの2つにしますか。"}, {"y": "*Pistachio* and *lemon*, *please*.", "jp": "ピスタチオとレモンをお願いします。"}, {"n": "Bellissimo! Here you go. Buon appetito!", "jp": "ベリッシモ！はい、どうぞ。ボナペティート！"}, {"y": "*Grazie*! It *looks* *delicious*.", "jp": "グラーツィエ！おいしそう。"}], "words": [["gelato", "/dʒəˈlɑːtoʊ/", "ジェラート"], ["cone", "/cone/", "コーン"], ["cup", "/cup/", "カップ"], ["flavor", "/flavor/", "味"], ["half", "/half/", "半分"]], "conv": 1, "flow2": 1}, "rom_shop1": {"who": "おみやげ屋の店主", "story": 1, "bg": "mshop", "sp": "m_shop", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "コロッセオの近くのおみやげ屋。店主はよく話し、商品をどんどん見せてくれる。", "lines": [{"n": "Ciao, ciao! Come in, come in! Look, touch, choose! Rome is in every little thing!", "jp": "チャオ、チャオ！入って、入って！見て、さわって、選んで！小さな物ひとつひとつにローマが詰まってます！"}, {"y": "*Thank* *you*. *We* *would* *like* a *small* *souvenir* of *Rome*.", "jp": "ありがとう。ローマの小さなおみやげがほしいです。"}, {"n": "Wonderful! A magnet, a mug, the Colosseum in miniature... What do you like?", "jp": "すばらしい！マグネット、マグカップ、コロッセオのミニチュア…どれがお好き？"}, {"y": "", "jp": "", "opts": [{"k": "colo", "y": "*I* *like* the *little* *Colosseum*. *How* *much* is it?", "jp": "小さなコロッセオがいいです。いくらですか。", "card": "コロッセオ", "ico": "🏛️", "rep": {"n": "Good eye, my friend! The price is on the little tag. Look, look!", "jp": "お目が高い！値段は小さな札に書いてあります。ほら、ほら！"}}, {"k": "mug", "y": "*I* *like* the *mug*. *How* *much* is it?", "jp": "マグカップがいいです。いくらですか。", "card": "マグカップ", "ico": "☕", "rep": {"n": "Ah, nice mug! The price is on the bottom. Turn it, turn it!", "jp": "おお、いいマグカップ！値段は底に書いてあります。ひっくり返して、ひっくり返して！"}}], "fork": {"tw": ["price"]}, "cards": 1}, {"n": "Look at this one: big, beautiful, no? Everybody loves the big one!", "jp": "これを見て：大きくて、きれいでしょう？みんな大きいのが大好きなんです！"}, {"y": "It is *beautiful*. *Do* *you* *have* a *smaller* *one*, *please*?", "jp": "きれいですね。もう少し小さいのはありますか。"}, {"n": "Smaller? Sure, sure! Look: a medium one, and a tiny one. Which one?", "jp": "小さいの？もちろん！ほら：中くらいのと、ちっちゃいの。どっちにします？"}, {"y": "The *tiny* *one*, *please*. It *fits* in our *bag*.", "jp": "ちっちゃいのをお願いします。かばんに入ります。"}, {"n": "Perfect! I wrap it with love. Is it a gift for a friend?", "jp": "完璧！愛をこめて包みます。お友だちへの贈り物ですか。"}, {"y": "*Yes*, a *gift* for a *friend* at *home*. *Thank* *you*!", "jp": "はい、家にいる友だちへの贈り物です。ありがとう！"}], "words": [["souvenir", "/souvenir/", "おみやげ"], ["small", "/small/", "小さい"], ["tag", "/tag/", "値札"], ["wrap", "/wrap/", "包む"], ["gift", "/gift/", "贈り物"]], "conv": 1, "flow2": 1}, "rom_hotel1": {"who": "ホテルのフロント", "story": 1, "bg": "mhotel", "sp": "m_front", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "ローマのホテル。夕方の窓の向こうに、屋根の波とドームが見える。フロントの人は元気いっぱい。", "lines": [{"n": "Buonasera, and welcome to Rome! Do you have a reservation?", "jp": "ブォナセーラ、ローマへようこそ！ご予約はありますか。"}, {"y": "*Yes*, *we* *do*. *Here* are our *passports*.", "jp": "はい、あります。パスポートです。"}, {"n": "Passports, please! I check you in, one moment. Please sign here.", "jp": "パスポートをどうぞ！チェックインしますね、少々お待ちを。ここにサインを。"}, {"y": "*Here* *you* are. *Thank* *you*.", "jp": "どうぞ。ありがとう。"}, {"n": "Done! Your room is on the top floor. Look out of the window: the roofs of Rome, and a beautiful dome!", "jp": "できました！お部屋は最上階です。窓の外をどうぞ：ローマの屋根と、きれいなドームが見えますよ！"}, {"y": "*Wonderful*! *What* *time* is *breakfast* *tomorrow*?", "jp": "すてき！明日の朝食は何時ですか。"}, {"n": "Breakfast starts early in the morning, on the ground floor. Do you want it in the dining room, or in your room?", "jp": "朝食は朝早くから、1階です。食堂と、お部屋と、どちらがいいですか。"}, {"y": "", "jp": "", "opts": [{"k": "dining", "y": "*We* *will* *have* *breakfast* in the *dining* *room*.", "jp": "朝食は食堂でいただきます。", "card": "食堂で", "ico": "🍳", "rep": {"n": "Wonderful! Fresh bread, fruit, and a real Italian cappuccino!", "jp": "すばらしい！焼きたてのパンと果物、本物のイタリアのカプチーノがありますよ！"}}, {"k": "room", "y": "*Could* *we* *have* *breakfast* in our *room*?", "jp": "朝食を部屋でとれますか。", "card": "部屋で", "ico": "🛏️", "rep": {"n": "Absolutely! Tell me tonight, and a cornetto and cappuccino come to your door!", "jp": "もちろん！今夜のうちに言ってくれれば、コルネットとカプチーノをお部屋までお届けします！"}}], "fork": {"tw": ["breakfast"]}, "cards": 1}, {"n": "Enjoy your stay, my friends! If you need anything, call me. Now, go and rest!", "jp": "ごゆっくり！何かあれば呼んでくださいね。さあ、休んで！"}, {"y": "*Thank* *you*. *Buonanotte*!", "jp": "ありがとう。ブォナノッテ！"}], "words": [["reservation", "/reservation/", "予約"], ["passport", "/passport/", "パスポート"], ["sign", "/sign/", "サインする"], ["breakfast", "/breakfast/", "朝食"], ["dome", "/dome/", "ドーム"]], "conv": 1, "flow2": 1}, "rom_dep_ticket1": {"who": "窓口の駅員", "story": 1, "bg": "mdtick", "sp": "m_tk", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "テルミニ駅の切符の窓口。世界一周の切符の、鉄道の区間を見せる。駅員は陽気で、話が早い。", "lines": [{"n": "Buongiorno! Welcome to Termini station. Tickets, information? Tell me, tell me!", "jp": "ブォンジョルノ！テルミニ駅へようこそ。切符ですか、案内ですか。教えて、教えて！"}, {"y": "*Hello*. *We* *have* a *world* *ticket* with a *train* *part*. *Here* it is.", "jp": "こんにちは。世界一周の切符で、鉄道の区間があります。これです。"}, {"n": "Oh, a world ticket! Wonderful. Where are you going?", "jp": "おお、世界一周の切符！すばらしい。どちらまで？"}, {"y": "To *Zurich*, in *Switzerland*. *By* *train*.", "jp": "スイスのチューリッヒまで。電車で行きます。"}, {"n": "Zurich! Let me look at your ticket... Hmm, interesting. What do you want to know?", "jp": "チューリッヒ！切符を見せてください…うーん、おもしろい。何が知りたいですか。"}, {"y": "", "jp": "", "opts": [{"k": "use", "y": "*Can* *we* *use* this *ticket* for the *train*?", "jp": "この切符で乗れますか。", "card": "乗れる？", "ico": "🎫", "rep": {"n": "Yes, yes! This ticket works for the train part. But there is no direct train to Zurich, my friend!", "jp": "はい、はい！この切符は鉄道の区間に使えます。でも、チューリッヒへの直通列車はないんです！"}}, {"k": "seat", "y": "*What* *time* is the *train*, and *where* is our *seat*?", "jp": "電車は何時ですか。座席はどこですか。", "card": "時刻と座席", "ico": "💺", "rep": {"n": "I check, I check! The seat is on your ticket. But there is no direct train to Zurich, my friend!", "jp": "調べますね！座席は切符に書いてあります。でも、チューリッヒへの直通列車はないんです！"}}], "fork": {"tw": ["ticket"]}, "cards": 1}, {"n": "You change in Milan! The first train goes from Rome to Milan, about three hours. Then you take another train to Zurich.", "jp": "ミラノで乗り換えです！最初の電車はローマからミラノまで、約3時間。それから別の電車でチューリッヒへ行きます。"}, {"y": "*Change* in *Milan*. *Got* it. Is our *seat* on the *ticket*?", "jp": "ミラノで乗り換え。わかりました。座席は切符に書いてありますか。"}, {"n": "Yes, yes! Look: the carriage and the seat are here. Keep it with you. Safe trip, my friends!", "jp": "はい、はい！ほら：車両と座席がここに。持っていてくださいね。いい旅を！"}, {"y": "*Thank* *you* *very* *much*. *Grazie*!", "jp": "本当にありがとう。グラーツィエ！"}], "words": [["ticket", "/ticket/", "切符"], ["window", "/window/", "窓口"], ["change", "/change/", "乗り換える"], ["seat", "/seat/", "座席"], ["direct", "/direct/", "直通の"]], "conv": 1, "flow2": 1}, "rom_dep_platform1": {"who": "案内係", "story": 1, "bg": "mdplat", "sp": "m_board", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "テルミニ駅の大きな発車標の前。右の半分が「Partenze(出発)」。ミラノ行きの行だけ光っているが、ホームの番号はまだ出ていない。", "lines": [{"n": "Ciao! You look at the big board? Very good. It is the departure board: Partenze!", "jp": "チャオ！大きな発車標を見ていますね？いいですよ。出発の案内板：パルテンツェ！"}, {"y": "*Yes*. *Can* *you* *tell* *us* *how* to *read* it?", "jp": "はい。見方を教えてもらえますか。"}, {"n": "Easy, easy! Left side, arrivals. Right side, departures. Find your city, then look at the last box: Binario, the platform!", "jp": "簡単、簡単！左が到着、右が出発。行き先の町を見つけて、いちばん右の枠を見て：ビナーリオ、ホームです！"}, {"y": "*Binario* *means* *platform*. *Okay*.", "jp": "ビナーリオはホームのことですね。わかりました。"}, {"n": "And you? Where do you go, my friends?", "jp": "それで、あなたたちは？どちらへ行くの？"}, {"y": "", "jp": "", "opts": [{"k": "zurich", "y": "*Which* *platform* is the *train* to *Zurich*?", "jp": "チューリッヒ行きは何番ホームですか。", "card": "チューリッヒ行き", "ico": "🇨🇭", "rep": {"n": "Zurich? No, no, no direct train! First you take the train to Milan. Look, Milano Centrale is here!", "jp": "チューリッヒ？いえいえ、直通はありません！まずミラノ行きに乗るんです。ほら、ミラノ・チェントラーレはここ！"}}, {"k": "milan", "y": "*Which* *platform* is the *train* to *Milan*?", "jp": "ミラノ行きは何番ホームですか。", "card": "ミラノ行き", "ico": "🚄", "rep": {"n": "Milano! Yes! The line is here, look. This is your first train to Zurich!", "jp": "ミラノ！そう！行はここ、ほら。これがチューリッヒへの最初の電車です！"}}], "fork": {"tw": ["platform"]}, "cards": 1}, {"n": "Wait, wait. The platform number is not on the board yet. It shows a little before the train leaves. Look: two dashes!", "jp": "待って、待って。ホームの番号はまだ板に出ていません。電車が出る少し前に出ます。ほら：横線が2本！"}, {"y": "*I* *see*. So *we* *wait* *here* and *watch* the *board*.", "jp": "なるほど。ここで待って、板を見ていればいいんですね。"}, {"n": "Exactly! When the number comes, go to the platform. Be quick, but not crazy! Safe trip, my friends!", "jp": "そのとおり！番号が出たら、ホームへ。急いで、でも慌てすぎないで！いい旅を！"}, {"y": "*Thank* *you*. *Grazie* *mille*!", "jp": "ありがとう。グラーツィエ・ミッレ！"}], "words": [["board", "/board/", "発車標"], ["departures", "/departures/", "出発"], ["platform", "/platform/", "ホーム"], ["number", "/number/", "番号"], ["wait", "/wait/", "待つ"]], "conv": 1, "flow2": 1}, "rom_dep_train1": {"who": "となりの乗客", "story": 1, "bg": "mdtrain", "sp": "m_pax", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "ミラノ行きの電車の中。席を探す。となりの乗客はおしゃべりで、車掌は陽気。", "lines": [{"n": "Ciao! You look for your seats? Check your ticket: carriage and seat.", "jp": "チャオ！席を探してる？切符を見て：車両と座席ですよ。"}, {"y": "*Yes*. *Excuse* *me*, is this my *seat*?", "jp": "はい。すみません、この席ですか。"}, {"n": "Let me see your ticket... Yes, yes, it is! And the seat next to it is for your friend.", "jp": "切符を見せて…そう、そうです！そのとなりがお友だちの席。"}, {"y": "*Great*. It is a *long* *trip*, so *I* am *happy*.", "jp": "よかった。長い旅なので、ほっとしました。"}, {"n": "Welcome, welcome! Is your suitcase heavy? There is a rack above the seats, my friend.", "jp": "ようこそ、ようこそ！スーツケースは重い？席の上に荷物棚がありますよ。"}, {"y": "", "jp": "", "opts": [{"k": "up", "y": "*May* *I* *put* my *luggage* *up* *there*?", "jp": "荷物を上に置いてもいいですか。", "card": "上に置く", "ico": "🧳", "rep": {"n": "Sure! Careful, careful. You are strong!", "jp": "もちろん、もちろん！気をつけて。力持ちですね！"}}, {"k": "help", "y": "*Could* *you* *help* *me* *put* it *up* *there*?", "jp": "上に置くのを手伝ってもらえますか。", "card": "手伝って", "ico": "💪", "rep": {"n": "Sure, sure! One, two, three, up! Bellissimo!", "jp": "まかせて！せーの、よいしょ！ベリッシモ！"}}], "fork": {"tw": ["luggage"]}, "cards": 1}, {"n": "Buongiorno! Tickets, please. Show me, show me!", "jp": "ブォンジョルノ！切符を拝見します。見せて、見せて！", "cx": {"sp": "m_cond", "who": "車掌"}}, {"y": "*Here* is our *ticket*. *Thank* *you*.", "jp": "切符です。ありがとう。"}, {"n": "Perfect! Remember: you change in Milan. Check the board there. Safe trip, my friends!", "jp": "完璧！覚えておいて：ミラノで乗り換えです。あちらでも発車標を見てね。いい旅を！", "cx": {"sp": "m_cond", "who": "車掌"}}, {"y": "*Thank* *you*. *We* *will*. *Grazie*!", "jp": "ありがとう。そうします。グラーツィエ！"}], "words": [["seat", "/seat/", "席"], ["luggage", "/luggage/", "荷物"], ["rack", "/rack/", "荷物棚"], ["carriage", "/carriage/", "車両"], ["conductor", "/conductor/", "車掌"]], "conv": 1, "flow2": 1}, "rom_ev_merchant": {"who": "Merchant", "story": 1, "bg": "mcafe", "sp": "merchant", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Hello, my friend! I am a traveler too. Come with me! I know a nice piano bar. Just one drink!", "jp": "こんにちは、友だち！ぼくも旅行者さ。いっしょに来て！いいピアノ・バーを知っているんだ。1杯だけ！"}, {"y": "", "jp": "", "opts": [{"k": "exp", "y": "*No*, *thank* *you*. *I* *don't* *want* to *go*.", "jp": "いいえ、けっこうです。行きたくありません。", "rep": {"n": "Why not? It is a very nice bar, my friend!", "jp": "どうして？とてもいいバーだよ、友だち！"}}, {"k": "busy", "y": "*Sorry*, *I* am *busy* *now*.", "jp": "ごめんなさい、いま忙しいです。", "rep": {"n": "Busy? Just one small drink, my friend!", "jp": "忙しい？小さい1杯だけだよ、友だち！"}}, {"k": "again", "y": "*Sorry*, *could* *you* *say* that *again*?", "jp": "すみません、もう一度言ってもらえますか。", "rep": {"n": "Sure! A nice piano bar. Just one drink!", "jp": "いいよ！いいピアノ・バー。1杯だけ！"}}]}, {"n": "Okay, okay! Special price for you. Half price drinks!", "jp": "わかった、わかった！君だけ特別価格。ドリンク半額！"}, {"y": "", "jp": "", "opts": [{"k": "bye", "y": "*No*, *thank* *you*. *I* *don't* *go* to *bars* with *strangers*. *Bye*!", "jp": "いいえ、けっこうです。知らない人とバーには行きません。バイバイ！", "rep": {"n": "Ha ha, okay, okay! See you again, my friend!", "jp": "あはは、わかったよ！また会おうね、友だち！"}}, {"k": "need", "y": "*I* *don't* *need* it. *Bye-bye*!", "jp": "必要ありません。バイバイ！", "rep": {"n": "No problem! I will see you in the next city!", "jp": "問題なし！次の街でまた会おう！"}}, {"k": "sorry", "y": "*Sorry*, *no*. *Have* a *nice* *day*!", "jp": "ごめんなさい、いりません。よい一日を！", "rep": {"n": "You too, my friend! I will see you again!", "jp": "君もね、友だち！またきっと会うよ！"}}]}], "words": [], "ev": 1, "auto": 1, "fx": "ding", "mr": 1, "kind": "ev"}, "rom_ltfront": {"who": "Front desk", "story": 1, "bg": "mhotel", "sp": "m_front", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "A letter has come for you.", "jp": "お手紙が届いていますよ。"}, {"y": "", "jp": "", "opts": [{"k": "thanks", "y": "*Thank* *you*!", "jp": "ありがとう！", "rep": {"n": "You are welcome. Here you are.", "jp": "どういたしまして。どうぞ。"}}]}], "words": [], "ev": 1, "auto": 1, "fx": "ding", "kind": "short"}, "fr_ath_trouble": {"who": "Friendly man", "story": 1, "bg": "mtrain", "sp": "fr_n_rom", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Hello, friend! Welcome to Rome! A gift for you. Give me your hand!", "jp": "こんにちは、友だち！ローマへようこそ！プレゼントです。手を出して！"}, {"y": "", "jp": "", "opts": [{"k": "no", "y": "*No*, *thank* *you*.", "jp": "いいえ、結構です。", "rep": {"n": "Oh, okay. Have a nice day, my friend!", "jp": "あ、そうですか。よい一日を！"}}, {"k": "hands", "y": "*No*, *thank* *you*. *Please* *do* *not* *touch* *me*.", "jp": "結構です。触らないでください。", "rep": {"n": "Okay, okay. No problem. Goodbye!", "jp": "わかったわかった。ではまた！"}}, {"k": "how", "y": "Is it *free*?", "jp": "無料ですか。", "rep": {"n": "Ah... for friends, a small donation. Hmm, no? Okay, goodbye!", "jp": "あー…友だちなら少しだけ寄付を。え、だめ？じゃあさよなら！"}}]}], "words": [], "ev": 1, "auto": 1, "fx": "ding", "kind": "ev"}, "fr_ath_event": {"who": "Taverna", "story": 1, "bg": "mshop", "sp": "fr_ath", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Welcome! Here, take a little plate. We share everything.", "jp": "ようこそ！さあ、小皿をどうぞ。みんなで分けるのよ。"}, {"y": "*Thank* *you*. It *looks* *delicious*.", "jp": "ありがとう。おいしそうです。"}, {"n": "Try the olives and the bread. Do you like them?", "jp": "オリーブとパンを食べてみて。好き？"}, {"y": "*Yes*, *they* are *very* *good*.", "jp": "はい、とてもおいしいです。"}, {"n": "Now we say it together: Opa! Cheers!", "jp": "さあ、みんなで言おう。オパ！乾杯！"}, {"y": "*Opa*! *Cheers*!", "jp": "オパ！乾杯！"}], "words": [], "ev": 1, "auto": 1, "frmus": "fr_bouz", "kind": "short"}, "fr_rom_meet": {"who": "Gelato", "story": 1, "bg": "mcafe", "sp": "fr_rom", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [{"n": "Ciao! Gelato for you? The pistachio is very good today.", "jp": "チャオ！ジェラートはいかが？今日はピスタチオがとてもおいしいですよ。"}, {"y": "*Yes*, *please*. It *looks* so *good*.", "jp": "はい、お願いします。とてもおいしそうです。"}, {"n": "Here you are! Where are you from, my friend?", "jp": "どうぞ！お友だち、どちらから？"}, {"y": "*We* are from *Japan*.", "jp": "日本から来ました。"}, {"n": "Let us keep in touch! Do you have a phone? I can send you messages.", "jp": "連絡を取り合いましょう！スマホはありますか。メッセージを送れますよ。"}, {"y": "", "jp": "", "opts": [{"k": "yes", "y": "*Yes*! *Here* is my *phone*.", "jp": "はい！これが私のスマホです。", "rep": {"n": "Great! Now we are friends. I will message you soon!", "jp": "すてき！これで友だちですね。すぐにメッセージするね！"}}, {"k": "please", "y": "*Yes*, *please*. *Let* *us* be *friends*!", "jp": "はい、ぜひ。友だちになりましょう！", "rep": {"n": "Sure! Friends for life. I will message you soon!", "jp": "もちろん！ずっと友だち。すぐにメッセージするね！"}}, {"k": "nice", "y": "*Thank* *you*. *I* *will* *remember* your *gelato*.", "jp": "ありがとう。忘れません。", "rep": {"n": "You are so kind. Here is my contact. See you soon!", "jp": "やさしいね。連絡先はここ。またね！"}}]}], "words": [], "ev": 1, "auto": 1, "fx": "ding", "kind": "ev"}};
 for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 
 SP.m_bag={pitch:1,m:[[trav({hair:'cap'}),P(5,{o:'#2f6a4a',p:'#2a2a33',h:'#241a14'})]]};
@@ -4004,6 +4043,8 @@ SP.m_tk={pitch:.92,m:[[trav({hair:'cap'}),P(4,{o:'#c8182a',p:'#2a2a33',h:'#241a1
 SP.m_board={pitch:1.18,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
 SP.m_pax={pitch:.98,m:[[trav({}),P(2,{o:'#3a5a8a',p:'#2a2a33',h:'#14141a',pack:1})]]};
 SP.m_cond={pitch:.88,m:[[trav({hair:'cap'}),P(5,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
+/* タスク144: スタッフ絵バッチ2(ローマ6人)。絵が読めないときは、今までのドット絵のまま */
+['m_tout','m_info','m_rank','m_driver','m_pax','m_cond'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 
 /* 商人(タスク124): 全世界共通の固定キャラ。絵は art.js の merchant(tour/assets/art/npc/t-merchant-front.png)。読めないときはこのドット絵 */
 SP.merchant={pitch:.9,m:[[trav({hair:'curly'}),P(1,{o:'#e0602a',p:'#5a5a3a',h:'#14101a'})]]};
@@ -4232,7 +4273,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
   if(heardEl.parentNode)heardEl.parentNode.removeChild(heardEl);
   if(SR){setupDiag(a2,stat,toks,spans,T,card);if(G.kick)later(300,G.kick);return}
   if(G.onBlocked){var ob=G.onBlocked;G.onBlocked=null;ob('azure');return}
-  MICFAB.bind(a2);setupActionTimer(a2,stat,toks,spans,T);card.appendChild(el('div','heard nomic','マイクが使えません'))}
+  setupChips(a2,stat,toks,spans,T)}   /* タスク148: 録れないときは単語タップ(長押しは撤去) */
  function finish(why){
   if(fin)return;fin=true;listening=false;act.disabled=true;clearInterval(tick);var h0=H;H=null;
   function go(){
@@ -4312,7 +4353,7 @@ var AZV=(function(){
   if(Math.abs(pitch-1.35)<.01||Math.abs(pitch-1.75)<.01)return 'lulu';
   return null};
  A.enabled=function(){
-  try{return !A.off&&voiceRelayOn()&&!PREF.silent&&PREF.voice>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
+  try{return !A.off&&voiceRelayOn()&&PREF.voice>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
  A.note=function(sp,vo,text,src){A.trace.push({sp:sp||'',v:vo?vo.v:'',t:String(text).slice(0,80),src:src});if(A.trace.length>300)A.trace.shift()};
  A.fail=function(e){A.fails++;if(A.fails>=2){A.fails=0;A.downUntil=Date.now()+60000}};
  A.ok=function(){A.fails=0};
@@ -4622,7 +4663,7 @@ try{window.DREC=DREC}catch(e){}
 
 /* ===== 割りこみ・持ち越し・顔なじみ(タスク014 / 005案 A+B+F) =====
    save.ev = {fired:{枠:1}, streak, last}。「飽きのサイン」は未決定(決定005-3)。いまの仮の定義は EVC.sameN だけ。 */
-var EVSLOTS=[{"id": "frm_doh", "vid": "fr_doh_meet", "at": "after", "key": "calley", "sign": 0, "fr": "doh", "k": "m"}, {"id": "frt_doh", "vid": "fr_doh_trouble", "at": "enter", "key": "rimmig", "keys": ["rimmig", "rbag", "rlobby", "rwifi", "rbus"], "sign": 0, "fr": "doh", "k": "t"}, {"id": "fre_doh", "vid": "fr_doh_event", "at": "enter", "key": "rvil", "keys": ["rvil", "rpost", "rsanta", "rrein", "rhotel"], "sign": 0, "fr": "doh", "k": "e"}, {"id": "frm_rvn", "vid": "fr_rvn_meet", "at": "after", "key": "rvil", "sign": 0, "fr": "rvn", "k": "m"}, {"id": "frt_rvn", "vid": "fr_rvn_trouble", "at": "enter", "key": "aimmig", "keys": ["aimmig", "ataxi", "ametro"], "sign": 0, "fr": "rvn", "k": "t"}, {"id": "fre_rvn", "vid": "fr_rvn_event", "at": "enter", "key": "acafe", "keys": ["acafe", "ashop", "ahotel"], "sign": 0, "fr": "rvn", "k": "e"}, {"id": "frm_ath", "vid": "fr_ath_meet", "at": "after", "key": "acafe", "sign": 0, "fr": "ath", "k": "m"}, {"id": "frt_ath", "vid": "fr_ath_trouble", "at": "enter", "key": "mbag", "keys": ["mbag", "minfo", "mtaxi", "mtrain"], "sign": 0, "fr": "ath", "k": "t"}, {"id": "fre_ath", "vid": "fr_ath_event", "at": "enter", "key": "mcafe", "keys": ["mcafe", "mshop", "mhotel"], "sign": 0, "fr": "ath", "k": "e"}, {"id": "frm_rom", "vid": "fr_rom_meet", "at": "after", "key": "mcafe", "sign": 0, "fr": "rom", "k": "m"}, {"id": "frt_rom", "vid": "fr_rom_trouble", "at": "enter", "key": "zarr", "keys": ["zarr", "zlock", "ztram", "zinfo"], "sign": 0, "fr": "rom", "k": "t"}, {"id": "fre_rom", "vid": "fr_rom_event", "at": "enter", "key": "zcafe", "keys": ["zcafe", "zshop", "zhotel"], "sign": 0, "fr": "rom", "k": "e"}, {"id": "frm_zur", "vid": "fr_zur_meet", "at": "after", "key": "zcafe", "sign": 0, "fr": "zur", "k": "m"}, {"id": "frt_zur", "vid": "fr_zur_trouble", "at": "enter", "key": "farr", "keys": ["farr", "fbakery", "ftram", "finfo"], "sign": 0, "fr": "zur", "k": "t"}, {"id": "fre_zur", "vid": "fr_zur_event", "at": "enter", "key": "fcafe", "keys": ["fcafe", "fshop", "fhotel"], "sign": 0, "fr": "zur", "k": "e"}, {"id": "frm_fra", "vid": "fr_fra_meet", "at": "after", "key": "fbakery", "sign": 0, "fr": "fra", "k": "m"}, {"id": "frt_fra", "vid": "fr_fra_trouble", "at": "enter", "key": "uarr", "keys": ["uarr", "utube", "uinfo", "ubag"], "sign": 0, "fr": "fra", "k": "t"}, {"id": "fre_fra", "vid": "fr_fra_event", "at": "enter", "key": "ucafe", "keys": ["ucafe", "ushop", "uhotel"], "sign": 0, "fr": "fra", "k": "e"}, {"id": "frm_lon", "vid": "fr_lon_meet", "at": "after", "key": "ucafe", "sign": 0, "fr": "lon", "k": "m"}, {"id": "frt_lon", "vid": "fr_lon_trouble", "at": "enter", "key": "limmig", "keys": ["limmig", "lbag", "lmetro"], "sign": 0, "fr": "lon", "k": "t"}, {"id": "fre_lon", "vid": "fr_lon_event", "at": "enter", "key": "lcafe", "keys": ["lcafe", "lshop", "lhotel"], "sign": 0, "fr": "lon", "k": "e"}, {"id": "frm_lis", "vid": "fr_lis_meet", "at": "after", "key": "lcafe", "sign": 0, "fr": "lis", "k": "m"}, {"id": "frt_lis", "vid": "fr_lis_trouble", "at": "enter", "key": "nyimmig", "keys": ["nyimmig", "nybag", "nycust", "nytaxi"], "sign": 0, "fr": "lis", "k": "t"}, {"id": "fre_lis", "vid": "fr_lis_event", "at": "enter", "key": "nycafe", "keys": ["nycafe", "nyshop", "nyhotel"], "sign": 0, "fr": "lis", "k": "e"}, {"id": "frm_nyc", "vid": "fr_nyc_meet", "at": "after", "key": "nycafe", "sign": 0, "fr": "nyc", "k": "m"}, {"id": "frt_nyc", "vid": "fr_nyc_trouble", "at": "enter", "key": "hnform", "keys": ["hnform", "hnbag", "hnlei", "hntrolley"], "sign": 0, "fr": "nyc", "k": "t"}, {"id": "fre_nyc", "vid": "fr_nyc_event", "at": "enter", "key": "hncafe", "keys": ["hncafe", "hnshop", "hnhotel"], "sign": 0, "fr": "nyc", "k": "e"}, {"id": "frm_hon", "vid": "fr_hon_meet", "at": "after", "key": "hncafe", "sign": 0, "fr": "hon", "k": "m"}, {"id": "frt_hon", "vid": "fr_hon_trouble", "at": "enter", "key": "simmig1", "keys": ["simmig1", "simmig2", "squar", "strain"], "sign": 0, "fr": "hon", "k": "t"}, {"id": "fre_hon", "vid": "fr_hon_event", "at": "enter", "key": "scafe", "keys": ["scafe", "sshop", "shotel"], "sign": 0, "fr": "hon", "k": "e"}, {"id": "frm_syd", "vid": "fr_syd_meet", "at": "after", "key": "scafe", "sign": 0, "fr": "syd", "k": "m"}, {"id": "frt_syd", "vid": "fr_syd_trouble", "at": "enter", "key": "sgimm1", "keys": ["sgimm1", "sgimm2", "sgcust", "sgmrt"], "sign": 0, "fr": "syd", "k": "t"}, {"id": "fre_syd", "vid": "fr_syd_event", "at": "enter", "key": "sghawk", "keys": ["sghawk", "sgstreet", "sghotel"], "sign": 0, "fr": "syd", "k": "e"}, {"id": "frm_sin", "vid": "fr_sin_meet", "at": "after", "key": "sghawk", "sign": 0, "fr": "sin", "k": "m"}, {"id": "frt_sin", "vid": "fr_sin_trouble", "at": "enter", "key": "kimm1", "keys": ["kimm1", "kimm2", "ktaxi", "krail"], "sign": 0, "fr": "sin", "k": "t"}, {"id": "fre_sin", "vid": "fr_sin_event", "at": "enter", "key": "kpier", "keys": ["kpier", "kcafe", "khotel"], "sign": 0, "fr": "sin", "k": "e"}, {"id": "frm_bkk", "vid": "fr_bkk_meet", "at": "after", "key": "kpier", "sign": 0, "fr": "bkk", "k": "m"}, {"id": "a", "vid": "nbo_ev_a_dropped", "at": "after", "key": "immig", "sign": 1}, {"id": "b", "vid": "nbo_ev_b_leak", "at": "enter", "key": "bag", "sign": 1}, {"id": "c", "vid": "nbo_ev_c_phone", "at": "enter", "key": "qcheckin", "sign": 1}, {"id": "d", "vid": "nbo_ev_d_lulu", "at": "after", "key": "duty", "sign": 1}, {"id": "e", "vid": "nbo_ev_e_gate", "at": "enter", "key": "gate", "sign": 1}, {"id": "f", "vid": "nbo_ev_f_captain", "at": "after", "key": "qplane", "sign": 1}, {"id": "g", "vid": "doh_ev_g_card", "at": "vid", "key": "doh_metro", "sign": 1}, {"id": "f1", "vid": "nbo_ev_f1_ribbon", "at": "enter", "key": "qplane", "sign": 0}, {"id": "f2", "vid": "doh_ev_f2_customs", "at": "after", "key": "dbag", "sign": 0, "need": "nbo_sec2"}, {"id": "h", "vid": "doh_ev_h_prayer", "at": "enter", "key": "calley", "sign": 1}, {"id": "j", "vid": "doh_ev_j_ask", "at": "enter", "key": "ccorn", "sign": 1}, {"id": "k", "vid": "doh_ev_k_ribbon", "at": "enter", "key": "dgate", "sign": 0, "need": "doh_bag2"}, {"id": "i", "vid": "doh_ev_i_board", "at": "enter", "key": "dgate", "sign": 1}, {"id": "mr_nyc_1", "vid": "nyc_ev_merchant", "at": "enter", "key": "nycafe", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_nyc_2", "vid": "nyc_ev_merchant", "at": "enter", "key": "nyshop", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_bkk_1", "vid": "bkk_ev_merchant", "at": "enter", "key": "kpier", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_bkk_2", "vid": "bkk_ev_merchant", "at": "enter", "key": "kcafe", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_rom_1", "vid": "rom_ev_merchant", "at": "enter", "key": "mcafe", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_rom_2", "vid": "rom_ev_merchant", "at": "enter", "key": "mshop", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_lon_1", "vid": "lon_ev_merchant", "at": "enter", "key": "ucafe", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_lon_2", "vid": "lon_ev_merchant", "at": "enter", "key": "ushop", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_ath_1", "vid": "ath_ev_merchant", "at": "enter", "key": "acafe", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_ath_2", "vid": "ath_ev_merchant", "at": "enter", "key": "ashop", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_zur_1", "vid": "zur_ev_merchant", "at": "enter", "key": "zcafe", "p": 0.3, "city": "zur", "advice": ""}, {"id": "mr_zur_2", "vid": "zur_ev_merchant", "at": "enter", "key": "zshop", "p": 0.3, "city": "zur", "advice": ""}, {"id": "sh1", "vid": "nbo_ev_shop1", "at": "after", "key": "market", "sign": 0}, {"id": "sh2", "vid": "rvn_ev_shop2", "at": "after", "key": "rvil", "sign": 0}];
+var EVSLOTS=[{"id": "lt_ath", "vid": "zur_ltfront", "at": "enter", "key": "zhotel", "sign": 0, "lt": "ath"}, {"id": "lt_doh", "vid": "ath_ltfront", "at": "enter", "key": "ahotel", "sign": 0, "lt": "doh"}, {"id": "lt_fra", "vid": "lis_ltfront", "at": "enter", "key": "lhotel", "sign": 0, "lt": "fra"}, {"id": "lt_hon", "vid": "sin_ltfront", "at": "enter", "key": "sghotel", "sign": 0, "lt": "hon"}, {"id": "lt_lis", "vid": "hnl_ltfront", "at": "enter", "key": "hnhotel", "sign": 0, "lt": "lis"}, {"id": "lt_lon", "vid": "nyc_ltfront", "at": "enter", "key": "nyhotel", "sign": 0, "lt": "lon"}, {"id": "lt_nyc", "vid": "syd_ltfront", "at": "enter", "key": "shotel", "sign": 0, "lt": "nyc"}, {"id": "lt_rom", "vid": "fra_ltfront", "at": "enter", "key": "fhotel", "sign": 0, "lt": "rom"}, {"id": "lt_rvn", "vid": "rom_ltfront", "at": "enter", "key": "mhotel", "sign": 0, "lt": "rvn"}, {"id": "lt_syd", "vid": "bkk_ltfront", "at": "enter", "key": "khotel", "sign": 0, "lt": "syd"}, {"id": "lt_zur", "vid": "lon_ltfront", "at": "enter", "key": "uhotel", "sign": 0, "lt": "zur"}, {"id": "frm_doh", "vid": "fr_doh_meet", "at": "after", "key": "calley", "sign": 0, "fr": "doh", "k": "m"}, {"id": "frt_doh", "vid": "fr_doh_trouble", "at": "enter", "key": "rimmig", "keys": ["rimmig", "rbag", "rlobby", "rwifi", "rbus"], "sign": 0, "fr": "doh", "k": "t"}, {"id": "fre_doh", "vid": "fr_doh_event", "at": "enter", "key": "rvil", "keys": ["rvil", "rpost", "rsanta", "rrein", "rhotel"], "sign": 0, "fr": "doh", "k": "e"}, {"id": "frm_rvn", "vid": "fr_rvn_meet", "at": "after", "key": "rvil", "sign": 0, "fr": "rvn", "k": "m"}, {"id": "frt_rvn", "vid": "fr_rvn_trouble", "at": "enter", "key": "aimmig", "keys": ["aimmig", "ataxi", "ametro"], "sign": 0, "fr": "rvn", "k": "t"}, {"id": "fre_rvn", "vid": "fr_rvn_event", "at": "enter", "key": "acafe", "keys": ["acafe", "ashop", "ahotel"], "sign": 0, "fr": "rvn", "k": "e"}, {"id": "frm_ath", "vid": "fr_ath_meet", "at": "after", "key": "acafe", "sign": 0, "fr": "ath", "k": "m"}, {"id": "frt_ath", "vid": "fr_ath_trouble", "at": "enter", "key": "mbag", "keys": ["mbag", "minfo", "mtaxi", "mtrain"], "sign": 0, "fr": "ath", "k": "t"}, {"id": "fre_ath", "vid": "fr_ath_event", "at": "enter", "key": "mcafe", "keys": ["mcafe", "mshop", "mhotel"], "sign": 0, "fr": "ath", "k": "e"}, {"id": "frm_rom", "vid": "fr_rom_meet", "at": "after", "key": "mcafe", "sign": 0, "fr": "rom", "k": "m"}, {"id": "frt_rom", "vid": "fr_rom_trouble", "at": "enter", "key": "zarr", "keys": ["zarr", "zlock", "ztram", "zinfo"], "sign": 0, "fr": "rom", "k": "t"}, {"id": "fre_rom", "vid": "fr_rom_event", "at": "enter", "key": "zcafe", "keys": ["zcafe", "zshop", "zhotel"], "sign": 0, "fr": "rom", "k": "e"}, {"id": "frm_zur", "vid": "fr_zur_meet", "at": "after", "key": "zcafe", "sign": 0, "fr": "zur", "k": "m"}, {"id": "frt_zur", "vid": "fr_zur_trouble", "at": "enter", "key": "farr", "keys": ["farr", "fbakery", "ftram", "finfo"], "sign": 0, "fr": "zur", "k": "t"}, {"id": "fre_zur", "vid": "fr_zur_event", "at": "enter", "key": "fcafe", "keys": ["fcafe", "fshop", "fhotel"], "sign": 0, "fr": "zur", "k": "e"}, {"id": "frm_fra", "vid": "fr_fra_meet", "at": "after", "key": "fbakery", "sign": 0, "fr": "fra", "k": "m"}, {"id": "frt_fra", "vid": "fr_fra_trouble", "at": "enter", "key": "uarr", "keys": ["uarr", "utube", "uinfo", "ubag"], "sign": 0, "fr": "fra", "k": "t"}, {"id": "fre_fra", "vid": "fr_fra_event", "at": "enter", "key": "ucafe", "keys": ["ucafe", "ushop", "uhotel"], "sign": 0, "fr": "fra", "k": "e"}, {"id": "frm_lon", "vid": "fr_lon_meet", "at": "after", "key": "ucafe", "sign": 0, "fr": "lon", "k": "m"}, {"id": "frt_lon", "vid": "fr_lon_trouble", "at": "enter", "key": "limmig", "keys": ["limmig", "lbag", "lmetro"], "sign": 0, "fr": "lon", "k": "t"}, {"id": "fre_lon", "vid": "fr_lon_event", "at": "enter", "key": "lcafe", "keys": ["lcafe", "lshop", "lhotel"], "sign": 0, "fr": "lon", "k": "e"}, {"id": "frm_lis", "vid": "fr_lis_meet", "at": "after", "key": "lcafe", "sign": 0, "fr": "lis", "k": "m"}, {"id": "frt_lis", "vid": "fr_lis_trouble", "at": "enter", "key": "nyimmig", "keys": ["nyimmig", "nybag", "nycust", "nytaxi"], "sign": 0, "fr": "lis", "k": "t"}, {"id": "fre_lis", "vid": "fr_lis_event", "at": "enter", "key": "nycafe", "keys": ["nycafe", "nyshop", "nyhotel"], "sign": 0, "fr": "lis", "k": "e"}, {"id": "frm_nyc", "vid": "fr_nyc_meet", "at": "after", "key": "nycafe", "sign": 0, "fr": "nyc", "k": "m"}, {"id": "frt_nyc", "vid": "fr_nyc_trouble", "at": "enter", "key": "hnform", "keys": ["hnform", "hnbag", "hnlei", "hntrolley"], "sign": 0, "fr": "nyc", "k": "t"}, {"id": "fre_nyc", "vid": "fr_nyc_event", "at": "enter", "key": "hncafe", "keys": ["hncafe", "hnshop", "hnhotel"], "sign": 0, "fr": "nyc", "k": "e"}, {"id": "frm_hon", "vid": "fr_hon_meet", "at": "after", "key": "hncafe", "sign": 0, "fr": "hon", "k": "m"}, {"id": "frt_hon", "vid": "fr_hon_trouble", "at": "enter", "key": "simmig1", "keys": ["simmig1", "simmig2", "squar", "strain"], "sign": 0, "fr": "hon", "k": "t"}, {"id": "fre_hon", "vid": "fr_hon_event", "at": "enter", "key": "scafe", "keys": ["scafe", "sshop", "shotel"], "sign": 0, "fr": "hon", "k": "e"}, {"id": "frm_syd", "vid": "fr_syd_meet", "at": "after", "key": "scafe", "sign": 0, "fr": "syd", "k": "m"}, {"id": "frt_syd", "vid": "fr_syd_trouble", "at": "enter", "key": "sgimm1", "keys": ["sgimm1", "sgimm2", "sgcust", "sgmrt"], "sign": 0, "fr": "syd", "k": "t"}, {"id": "fre_syd", "vid": "fr_syd_event", "at": "enter", "key": "sghawk", "keys": ["sghawk", "sgstreet", "sghotel"], "sign": 0, "fr": "syd", "k": "e"}, {"id": "frm_sin", "vid": "fr_sin_meet", "at": "after", "key": "sghawk", "sign": 0, "fr": "sin", "k": "m"}, {"id": "frt_sin", "vid": "fr_sin_trouble", "at": "enter", "key": "kimm1", "keys": ["kimm1", "kimm2", "ktaxi", "krail"], "sign": 0, "fr": "sin", "k": "t"}, {"id": "fre_sin", "vid": "fr_sin_event", "at": "enter", "key": "kpier", "keys": ["kpier", "kcafe", "khotel"], "sign": 0, "fr": "sin", "k": "e"}, {"id": "frm_bkk", "vid": "fr_bkk_meet", "at": "after", "key": "kpier", "sign": 0, "fr": "bkk", "k": "m"}, {"id": "a", "vid": "nbo_ev_a_dropped", "at": "after", "key": "immig", "sign": 1}, {"id": "b", "vid": "nbo_ev_b_leak", "at": "enter", "key": "bag", "sign": 1}, {"id": "c", "vid": "nbo_ev_c_phone", "at": "enter", "key": "qcheckin", "sign": 1}, {"id": "d", "vid": "nbo_ev_d_lulu", "at": "after", "key": "duty", "sign": 1}, {"id": "e", "vid": "nbo_ev_e_gate", "at": "enter", "key": "gate", "sign": 1}, {"id": "f", "vid": "nbo_ev_f_captain", "at": "after", "key": "qplane", "sign": 1}, {"id": "g", "vid": "doh_ev_g_card", "at": "vid", "key": "doh_metro", "sign": 1}, {"id": "f1", "vid": "nbo_ev_f1_ribbon", "at": "enter", "key": "qplane", "sign": 0}, {"id": "f2", "vid": "doh_ev_f2_customs", "at": "after", "key": "dbag", "sign": 0, "need": "nbo_sec2"}, {"id": "h", "vid": "doh_ev_h_prayer", "at": "enter", "key": "calley", "sign": 1}, {"id": "j", "vid": "doh_ev_j_ask", "at": "enter", "key": "ccorn", "sign": 1}, {"id": "k", "vid": "doh_ev_k_ribbon", "at": "enter", "key": "dgate", "sign": 0, "need": "doh_bag2"}, {"id": "i", "vid": "doh_ev_i_board", "at": "enter", "key": "dgate", "sign": 1}, {"id": "mr_nyc_1", "vid": "nyc_ev_merchant", "at": "enter", "key": "nycafe", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_nyc_2", "vid": "nyc_ev_merchant", "at": "enter", "key": "nyshop", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_bkk_1", "vid": "bkk_ev_merchant", "at": "enter", "key": "kpier", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_bkk_2", "vid": "bkk_ev_merchant", "at": "enter", "key": "kcafe", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_rom_1", "vid": "rom_ev_merchant", "at": "enter", "key": "mcafe", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_rom_2", "vid": "rom_ev_merchant", "at": "enter", "key": "mshop", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_lon_1", "vid": "lon_ev_merchant", "at": "enter", "key": "ucafe", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_lon_2", "vid": "lon_ev_merchant", "at": "enter", "key": "ushop", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_ath_1", "vid": "ath_ev_merchant", "at": "enter", "key": "acafe", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_ath_2", "vid": "ath_ev_merchant", "at": "enter", "key": "ashop", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_zur_1", "vid": "zur_ev_merchant", "at": "enter", "key": "zcafe", "p": 0.3, "city": "zur", "advice": ""}, {"id": "mr_zur_2", "vid": "zur_ev_merchant", "at": "enter", "key": "zshop", "p": 0.3, "city": "zur", "advice": ""}, {"id": "sh1", "vid": "nbo_ev_shop1", "at": "after", "key": "market", "sign": 0}, {"id": "sh2", "vid": "rvn_ev_shop2", "at": "after", "key": "rvil", "sign": 0}];
 var EVC={sameN:2};   /* 未決定: 同じ型の場面が何回つづいたら「飽き」とみなすか(仮に2) */
 var EVQ=(location.search.match(/[?&]ev=(\w+)/)||[])[1]||(window.__CHK?'off':'');
 var EVM=(location.search.match(/[?&]mr=([01])/)||[])[1]||'';   /* 商人(タスク124): 1=必ず出す／0=出さない／なし=確率 */
@@ -4639,6 +4680,7 @@ function evGate(at,key,cont){
  for(var i=0;i<EVSLOTS.length;i++){var x=EVSLOTS[i];
   if(x.at!==at||(x.key!==key&&!(x.keys&&x.keys.indexOf(key)>=0))||e.fired[x.id]||!DLG[x.vid])continue;
   if(x.fr&&!(window.FR&&FR.ok(x,e.fired)))continue;
+  if(x.lt&&!(window.LT&&LT.ok(x)))continue;
   if(x.need&&!(save.seen[x.need]>0))continue;
   if(x.sign&&!evBored())continue;
   if(x.p!=null){   /* 商人(タスク124)だけ確率の別枠。置き場ごとに1回だけ抽選して記録。都市ごとに会うのは最大1回。?mr=1 で必ず／?mr=0 で出さない。飽きたサイン(streak/last)には触らない */
@@ -4654,7 +4696,7 @@ function evGate(at,key,cont){
 function evFinish(S){
  if(window.FR&&/^fr_/.test(String(S.vid)))FR.fin(S.vid);
  save.seen[S.vid]=(save.seen[S.vid]||0)+1;storeSave();
- var c=G.evCont;G.evCont=null;if(c)c();else showMap()}
+ var c=G.evCont;G.evCont=null;if(window.LT&&LT.isFront(String(S.vid))){LT.show(c);return}if(c)c();else showMap()}
 function evOpts(T){
  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var S=G.scene,sid=G.sid;
  var box=el('div','dqbox'),bs=[];
@@ -5115,6 +5157,324 @@ worldAt('rome');
    (4) 進行は専用の記録(chk1:)へ。通常のセーブは変わらない(check_shim.js)。旅の骨組み(TRIP: DAY・お金・場所の鍵)は動かさない */
 (function(){
 if(!window.__CHK)return;
+/* ===== 変更点チェック(タスク149)のデータ。チェックモード(?check=1)の check.js にだけ組みこまれる(build.py の _rd)。通常モードでは使われない =====
+   各タスクの st(状態): "done"=反映済み / "pend"=反映待ち(まだ変更前の姿が見える)。タスクが main に入ったら、そのタスクの st を "done" に直し、src を報告書の名前にする(1か所)。
+   rows=そのタスクで変わった場面 / all=全場面に効く変更(代表場面だけ並べる)。行: v=場面ID c=都市ページ n=場面の名前 w=何が変わったか。
+   k(開き方・省略時は一覧の場面を start): place=場所を開く(p) / hub=場所を開いて聞くだけの場面を出す(p と a) / pa=CAアナウンス / none=直接は開けない(why に理由) */
+var C149={"cities":{"nbo":"ナイロビ・羽田(本編)","doha":"ドーハ","athens":"アテネ","bangkok":"バンコク","frankfurt":"フランクフルト","honolulu":"ホノルル","lisbon":"リスボン","london":"ロンドン","newyork":"ニューヨーク","rome":"ローマ","rovaniemi":"ロヴァニエミ","singapore":"シンガポール","sydney":"シドニー","zurich":"チューリッヒ"},"tasks":[
+{"n":138,"t":"人物の大きさ／カンペ枠／選択肢カード","st":"done","src":"docs/pm/deliverables/138-size-cue-chips-report-v1.md(報告書と、タスク138の実装 art.js のbig判定を実際に描画して実測)","all":[{"t":"カンペ枠(「もういちど」を出さず、枠のマイクで聞き直す)・ヘルプはオレンジ","r":[{"v":"doh_bag1","c":"doha","n":"手荷物受け取り"},
+{"v":"nbo_immig1","c":"nbo","n":"入国審査"}]},{"t":"選択肢カード(日本語カードの左端切れ)","r":[{"v":"zur_arr1","c":"zurich","n":"駅に着く"},
+{"v":"ath_cafe1","c":"athens","n":"タベルナ"}]}],"rows":[{"v":"doh_bag1","c":"doha","n":"手荷物受け取り","w":"人物の大きさ: 頭の比 約2倍→1.00〜1.10(ドーハ手荷物・SIMの列は ふたりと相手を約2倍に)"},
+{"v":"doh_bag2","c":"doha","n":"手荷物受け取り","w":"人物の大きさ: 頭の比 約2倍→1.00〜1.10(ドーハ手荷物・SIMの列は ふたりと相手を約2倍に)"},
+{"v":"doh_sim2","c":"doha","n":"Ooredoo SIM","w":"人物の大きさ: 頭の比 約2倍→1.00〜1.10(ドーハ手荷物・SIMの列は ふたりと相手を約2倍に)"},
+{"v":"bkk_rail1","c":"bangkok","n":"空港の電車","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"bkk_street1","c":"bangkok","n":"船着き場","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"bkk_dep_tax1","c":"bangkok","n":"税関の検査所","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"hnl_hotel1","c":"honolulu","n":"ホテル","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"nyc_customs1","c":"newyork","n":"税関","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"nyc_dep_board1","c":"newyork","n":"出発案内","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"nyc_dep_ticket1","c":"newyork","n":"チェックイン","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"rvn_village1","c":"rovaniemi","n":"村の広場","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"rvn_post1","c":"rovaniemi","n":"郵便局","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"sin_immig1","c":"singapore","n":"入国審査場","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"sin_hotel1","c":"singapore","n":"ホテル","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"sin_dep_checkin1","c":"singapore","n":"チェックイン","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"syd_quarantine1","c":"sydney","n":"検疫","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"syd_dep_checkin1","c":"sydney","n":"チェックイン","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"syd_dep_gate1","c":"sydney","n":"搭乗口","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_info1","c":"zurich","n":"案内所","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_shop1","c":"zurich","n":"おみやげ屋","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_dep_board1","c":"zurich","n":"発車標","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"},
+{"v":"zur_dep_ticket1","c":"zurich","n":"切符の窓口","w":"人物の大きさ: ふたりを大きい後ろ姿に(相手の頭が約2倍→1.04〜1.09倍)"}]},
+{"n":139,"t":"スタッフ28人の正式な絵","st":"done","src":"docs/pm/deliverables/139-staff-art-report-v1.md と tour-src/tests/test_npc139.py の28組(羽田の同じキー6役は差し替えなし=PM回答)","all":[],"rows":[{"v":"ticket_star","c":"nbo","n":"チケットをえらぶ","w":"スタッフの絵の差し替え(desk_star)"},
+{"v":"ticket_ow","c":"nbo","n":"チケットをえらぶ","w":"スタッフの絵の差し替え(desk_ow)","k":"hub","p":"ticket","a":"ticket_ow"},
+{"v":"nbo_immig1","c":"nbo","n":"入国審査","w":"スタッフの絵の差し替え(officer)"},
+{"v":"nbo_immig2","c":"nbo","n":"入国審査","w":"スタッフの絵の差し替え(officer2)"},
+{"v":"nbo_bag2","c":"nbo","n":"手荷物受け取り","w":"スタッフの絵の差し替え(bag_staff2) / 配置も変更: 係員の姿を追加(ルル・キングと同じ床の線)"},
+{"v":"nbo_sim1","c":"nbo","n":"Safaricom SIM","w":"スタッフの絵の差し替え(sim_staff) / 配置も変更: カウンターから出る上端を話者ごとに"},
+{"v":"nbo_sim2","c":"nbo","n":"Safaricom SIM","w":"スタッフの絵の差し替え(sim_staff2) / 配置も変更: カウンターから出る上端を話者ごとに"},
+{"v":"nbo_taxi1","c":"nbo","n":"タクシー・Uber","w":"スタッフの絵の差し替え(taxi_staff)"},
+{"v":"nbo_taxi2","c":"nbo","n":"タクシー・Uber","w":"スタッフの絵の差し替え(driver)"},
+{"v":"nbo_java1","c":"nbo","n":"Java House","w":"スタッフの絵の差し替え(cafe_staff) / 配置も変更: 腰をカウンター天板に合わせ下半身なし"},
+{"v":"nbo_art1","c":"nbo","n":"Artcaffe","w":"スタッフの絵の差し替え(cafe_staff3) / 配置も変更: 腰をカウンター天板に合わせ下半身なし"},
+{"v":"nbo_art2","c":"nbo","n":"Artcaffe","w":"スタッフの絵の差し替え(cafe_staff4) / 配置も変更: 腰をカウンター天板に合わせ下半身なし"},
+{"v":"nbo_lounge1","c":"nbo","n":"Pride Lounge","w":"スタッフの絵の差し替え(lounge_staff)"},
+{"v":"nbo_duty1","c":"nbo","n":"Duty Free","w":"スタッフの絵の差し替え(duty_staff)"},
+{"v":"nbo_duty2","c":"nbo","n":"Duty Free","w":"スタッフの絵の差し替え(duty_staff2)"},
+{"v":"nbo_gate1","c":"nbo","n":"搭乗ゲート","w":"スタッフの絵の差し替え(gate_agent)"},
+{"v":"nbo_gate2","c":"nbo","n":"搭乗ゲート","w":"スタッフの絵の差し替え(gate_agent2)"},
+{"v":"nbo_checkin1","c":"nbo","n":"Qatar Airways","w":"スタッフの絵の差し替え(qr_checkin)"},
+{"v":"nbo_checkin2","c":"nbo","n":"Qatar Airways","w":"スタッフの絵の差し替え(qr_checkin2)"},
+{"v":"nbo_sec1","c":"nbo","n":"保安検査","w":"スタッフの絵の差し替え(sec_n1)"},
+{"v":"nbo_sec2","c":"nbo","n":"保安検査","w":"スタッフの絵の差し替え(sec_n2)"},
+{"v":"nbo_plane1","c":"nbo","n":"機内(Qatar Airways)","w":"スタッフの絵の差し替え(qr_crew)"},
+{"v":"nbo_plane2","c":"nbo","n":"機内(Qatar Airways)","w":"スタッフの絵の差し替え(qr_crew2)"},
+{"v":"doh_immig1","c":"doha","n":"入国審査","w":"スタッフの絵の差し替え(d_officer)"},
+{"v":"doh_immig2","c":"doha","n":"入国審査","w":"スタッフの絵の差し替え(d_officer2)"},
+{"v":"doh_bag1","c":"doha","n":"手荷物受け取り","w":"スタッフの絵の差し替え(d_bag)"},
+{"v":"doh_sim1","c":"doha","n":"Ooredoo SIM","w":"スタッフの絵の差し替え(d_sim)"},
+{"v":"doh_taxi","c":"doha","n":"タクシー・Doha Metro","w":"スタッフの絵の差し替え(d_taxi)"}]},
+{"n":140,"t":"ルルの光・ホテルの部屋の配置・キングの無音化","st":"done","src":"docs/pm/deliverables/140-lulu-glow-room-kingvoice-report-v1.md","all":[{"t":"ルルの話者ハイライト(声の再生中だけ光る)","r":[{"v":"ticket_star","c":"nbo","n":"チケットをえらぶ"},
+{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","k":"place","p":"hroom"}]}],"rows":[{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","w":"配置: ホテルの部屋は左の床へ(ルル左・キング右) / キングの台詞は文字のみ(無音)","k":"place","p":"hroom"},
+{"v":"nbo_pool1","c":"nbo","n":"静かなプール","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_pool"},
+{"v":"nbo_bar_q","c":"nbo","n":"バー(朝・昼は閉まっている)","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bar_q"},
+{"v":"nbo_bar1","c":"nbo","n":"バルコニーバル","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bbar"},
+{"v":"nbo_song","c":"nbo","n":"ショータイム(歌)","w":"音声: 歌のあとのキングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_show"},
+{"v":"ending","c":"nbo","n":"エンディング","w":"音声: キングの台詞は文字のみ(無音)","k":"none","why":"エンディングのページは点検モード非対応(専用の記録に向け替えが無く、通常のセーブに触れるため開かない)。本編から通しで確認する"}]},
+{"n":141,"t":"聞き返しの声・聞こえた単語・相槌","st":"done","src":"docs/pm/deliverables/141-clarify-ack-report-v1.md・141-clarify-voices.md(場面×話者)・141-ack-changes.md","all":[{"t":"聞き返し(Sorry?)が話者本人の声に・聞こえた単語が約2倍・紫(293行。都市ごとに1場面を代表に)","r":[{"v":"nbo_art1","c":"nbo","n":"Artcaffe"},
+{"v":"doh_bag1","c":"doha","n":"手荷物受け取り"},
+{"v":"ath_cafe1","c":"athens","n":"タベルナ"},
+{"v":"bkk_cafe1","c":"bangkok","n":"屋台"},
+{"v":"fra_arr1","c":"frankfurt","n":"駅に着く"},
+{"v":"hnl_bag1","c":"honolulu","n":"荷物受取"},
+{"v":"lis_bag1","c":"lisbon","n":"荷物受取"},
+{"v":"lon_arr1","c":"london","n":"駅に着く"},
+{"v":"nyc_bag1","c":"newyork","n":"荷物受取"},
+{"v":"rom_bag1","c":"rome","n":"手荷物の窓口"},
+{"v":"rvn_ahkio1","c":"rovaniemi","n":"Ahkio"},
+{"v":"sin_customs1","c":"singapore","n":"税関"},
+{"v":"syd_cafe1","c":"sydney","n":"カフェ"},
+{"v":"zur_arr1","c":"zurich","n":"駅に着く"}]},{"t":"相槌の分散(言い換え129本。言い換えの多い場面を代表に)","r":[{"v":"rvn_wifi1","c":"rovaniemi","n":"無料Wi-Fi"},
+{"v":"lis_metro1","c":"lisbon","n":"地下鉄"},
+{"v":"nyc_customs1","c":"newyork","n":"税関"},
+{"v":"fra_dep_train1","c":"frankfurt","n":"ホームと車内"}]}],"rows":[]},
+{"n":142,"t":"人物の大きさ(基準外24・歩行28・そろえた129・doh_sim2)","st":"done","src":"docs/pm/deliverables/142-size-followup-report-v1.md(基準外24・歩行28・doh_sim2は報告書の表。そろえた129場面は報告書に場面IDが無いので、全場面の描画を前後で比べて実測=報告書の98+31と一致。据え置き14場面は対象外)","all":[],"rows":[{"v":"hnd_exit","c":"nbo","n":"出国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"hnd_plane_ow","c":"nbo","n":"機内(深夜便)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"hnd_plane_star","c":"nbo","n":"機内(深夜便)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_immig1","c":"nbo","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_immig2","c":"nbo","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_lounge2","c":"nbo","n":"Pride Lounge","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_plane1","c":"nbo","n":"機内(Qatar Airways)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_plane2","c":"nbo","n":"機内(Qatar Airways)","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"nbo_sim1","c":"nbo","n":"Safaricom SIM","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_sim2","c":"nbo","n":"Safaricom SIM","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_taxi1","c":"nbo","n":"タクシー・Uber","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_taxi2","c":"nbo","n":"タクシー・Uber","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_safari","c":"nbo","n":"サファリ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nbo_market","c":"nbo","n":"マサイマーケット","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_c1","c":"doha","n":"コルニーシュ","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_s3","c":"doha","n":"スークの店","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_t3","c":"doha","n":"スークの路地","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_h1","c":"doha","n":"ホテル","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"doh_city_h4","c":"doha","n":"ホテルの朝","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ"},
+{"v":"doh_dep_passport","c":"doha","n":"カウンター・出国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_immig1","c":"doha","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_immig2","c":"doha","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_sim1","c":"doha","n":"Ooredoo SIM","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_taxi","c":"doha","n":"タクシー・Doha Metro","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_metro","c":"doha","n":"タクシー・Doha Metro","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_t2","c":"doha","n":"スークの路地","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_t1","c":"doha","n":"スークの路地","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_h2","c":"doha","n":"ホテル","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_s1","c":"doha","n":"スークの店","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_s2","c":"doha","n":"スークの店","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_r1","c":"doha","n":"レストラン","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_r2","c":"doha","n":"レストラン","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_r3","c":"doha","n":"レストラン","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_h3","c":"doha","n":"ホテルの朝","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_c2","c":"doha","n":"コルニーシュ","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_city_c3","c":"doha","n":"コルニーシュ","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_checkin","c":"doha","n":"カウンター・出国審査","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_bear","c":"doha","n":"南の広場","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_train","c":"doha","n":"空港の列車","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_orchard","c":"doha","n":"北の広場","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_lounge","c":"doha","n":"北の広場","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_gate","c":"doha","n":"ゲート・機内","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_dep_plane","c":"doha","n":"ゲート・機内","w":"人物の大きさ: 歩いて入るあいだの頭の比(51→139px) / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"doh_sim2","c":"doha","n":"Ooredoo SIM","w":"人物の大きさ: 相手をドット人形から正式な絵(t2-woman-hijab-front)へ"},
+{"v":"ath_checkin1","c":"athens","n":"チェックイン","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_immig1","c":"athens","n":"入国審査","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_taxi1","c":"athens","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_transit1","c":"athens","n":"地下鉄の切符","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_cafe1","c":"athens","n":"タベルナ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_shop1","c":"athens","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_hotel1","c":"athens","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_depimmig1","c":"athens","n":"出国審査の列","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"ath_gate1","c":"athens","n":"搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_immig1","c":"bangkok","n":"入国審査場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_immig2","c":"bangkok","n":"入国審査の列","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_taxi1","c":"bangkok","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_cafe1","c":"bangkok","n":"屋台","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_hotel1","c":"bangkok","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_dep_checkin1","c":"bangkok","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"bkk_dep_gate1","c":"bangkok","n":"無人電車と搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_arr1","c":"frankfurt","n":"駅に着く","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_bakery1","c":"frankfurt","n":"ベーカリー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_tram1","c":"frankfurt","n":"市内切符","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_info1","c":"frankfurt","n":"案内所","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_cafe1","c":"frankfurt","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_shop1","c":"frankfurt","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_hotel1","c":"frankfurt","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_dep_board1","c":"frankfurt","n":"発車標","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_dep_ticket1","c":"frankfurt","n":"窓口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"fra_dep_train1","c":"frankfurt","n":"ホームと車内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_form1","c":"honolulu","n":"農業検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_bag1","c":"honolulu","n":"荷物受取","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_lei1","c":"honolulu","n":"レイスタンド","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_trolley1","c":"honolulu","n":"ワイキキへ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_cafe1","c":"honolulu","n":"シェイブアイス","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_shop1","c":"honolulu","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_dep_board1","c":"honolulu","n":"出発案内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_dep_ticket1","c":"honolulu","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"hnl_dep_gate1","c":"honolulu","n":"保安検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_immig1","c":"lisbon","n":"入国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_immig2","c":"lisbon","n":"入国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_bag1","c":"lisbon","n":"荷物受取","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_metro1","c":"lisbon","n":"地下鉄","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_cafe1","c":"lisbon","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_shop1","c":"lisbon","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_hotel1","c":"lisbon","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_dep_checkin1","c":"lisbon","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_dep_exit1","c":"lisbon","n":"出国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lis_dep_gate1","c":"lisbon","n":"搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_arr1","c":"london","n":"駅に着く","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_tube1","c":"london","n":"地下鉄の乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_info1","c":"london","n":"案内所","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_luggage1","c":"london","n":"荷物預かり","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_cafe1","c":"london","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_shop1","c":"london","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_dep_board1","c":"london","n":"出発案内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_dep_ticket1","c":"london","n":"チェックイン","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"lon_dep_gate1","c":"london","n":"保安検査と搭乗口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_immig1","c":"newyork","n":"入国審査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_bag1","c":"newyork","n":"荷物受取","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_taxi1","c":"newyork","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_cafe1","c":"newyork","n":"デリ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_shop1","c":"newyork","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_hotel1","c":"newyork","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"nyc_dep_gate1","c":"newyork","n":"保安検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_bag1","c":"rome","n":"手荷物の窓口","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_dep_ticket1","c":"rome","n":"切符の窓口","w":"人物の大きさ: 頭の比を基準(1.00〜1.10)へ / 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_info1","c":"rome","n":"到着ロビー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_taxi1","c":"rome","n":"タクシー乗り場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_train1","c":"rome","n":"空港駅の窓口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_cafe1","c":"rome","n":"ジェラテリア","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_shop1","c":"rome","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_hotel1","c":"rome","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_dep_platform1","c":"rome","n":"発車標とホーム","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rom_dep_train1","c":"rome","n":"車内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_lobby1","c":"rovaniemi","n":"到着ロビー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_lobby2","c":"rovaniemi","n":"到着ロビー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_village2","c":"rovaniemi","n":"村の広場","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"rvn_post2","c":"rovaniemi","n":"郵便局","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_immig2","c":"singapore","n":"自動ゲートの列","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_customs1","c":"singapore","n":"税関","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_mrt1","c":"singapore","n":"空港の駅","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_hawker1","c":"singapore","n":"ホーカーセンター","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_street1","c":"singapore","n":"マリーナベイ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_ktv1","c":"singapore","n":"カラオケ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_dep_board1","c":"singapore","n":"出発案内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"sin_dep_gate1","c":"singapore","n":"搭乗口の保安検査","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_immig1","c":"sydney","n":"SmartGate","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_immig2","c":"sydney","n":"ゲートと窓口","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_train1","c":"sydney","n":"空港の駅","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_cafe1","c":"sydney","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_shop1","c":"sydney","n":"おみやげ屋","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_hotel1","c":"sydney","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"syd_dep_exit1","c":"sydney","n":"保安と出国","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_arr1","c":"zurich","n":"駅に着く","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_locker1","c":"zurich","n":"コインロッカー","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_tram1","c":"zurich","n":"トラムの切符","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_cafe1","c":"zurich","n":"カフェ","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_hotel1","c":"zurich","n":"ホテル","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"},
+{"v":"zur_dep_train1","c":"zurich","n":"ホームと車内","w":"人物の大きさ: 小さいままだったふたりを大きい絵へそろえた(頭140px前後)"}]},
+{"n":143,"t":"CAの声・相槌の二重防止","st":"done","src":"docs/pm/deliverables/143-ack-voice-report-v1.md・143-ack-skips.md。(a)吹き出しタップの聞き直しは再現せず修正なし(報告書)なので行を置かない。(b)CAの台詞4行=startPA。(c)相槌を省く番は一覧143-ack-skips.mdの282番(代表3場面)","all":[{"t":"(c) 相槌の二重防止(相槌の直後に台詞が続く場面。羽田の機内は指示書の例)","r":[{"v":"hnd_plane_ow","c":"nbo","n":"機内(深夜便)"},
+{"v":"hnd_plane_star","c":"nbo","n":"機内(深夜便)"},
+{"v":"ath_checkin1","c":"athens","n":"チェックイン"}]}],"rows":[{"v":"PA","c":"nbo","n":"CAアナウンス(羽田の機内)","w":"音声: 機内アナウンス(CA)の台詞が本人の声に(マイク画面。hnd_ev_ca_ow・hnd_ev_ca_star)","k":"pa"}]},
+{"n":144,"t":"ロヴァニエミ・アテネ・ローマのスタッフの絵","st":"pend","src":"docs/pm/deliverables/144-*(まだ無い)。指示書の対象話者の一覧(ロヴァニエミ21人・アテネ2人・ローマ6人)が手元に無いため、3都市の全場面を仮置き","all":[],"rows":[{"v":"ath_cafe1","c":"athens","n":"タベルナ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_checkin1","c":"athens","n":"チェックイン","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_depimmig1","c":"athens","n":"出国審査の列","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_ev_merchant","c":"athens","n":"タベルナ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_gate1","c":"athens","n":"搭乗口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_hotel1","c":"athens","n":"ホテル","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_immig1","c":"athens","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_immig2","c":"athens","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_shop1","c":"athens","n":"おみやげ屋","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_taxi1","c":"athens","n":"タクシー乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"ath_transit1","c":"athens","n":"地下鉄の切符","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_bag1","c":"rome","n":"手荷物の窓口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_cafe1","c":"rome","n":"ジェラテリア","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_dep_platform1","c":"rome","n":"発車標とホーム","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_dep_ticket1","c":"rome","n":"切符の窓口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_dep_train1","c":"rome","n":"車内","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_ev_merchant","c":"rome","n":"ジェラテリア","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_hotel1","c":"rome","n":"ホテル","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_info1","c":"rome","n":"到着ロビー","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_shop1","c":"rome","n":"おみやげ屋","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_taxi1","c":"rome","n":"タクシー乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rom_train1","c":"rome","n":"空港駅の窓口","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_ahkio1","c":"rovaniemi","n":"Ahkio","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_ahkio2","c":"rovaniemi","n":"Ahkio","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bag1","c":"rovaniemi","n":"手荷物受け取り","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bag2","c":"rovaniemi","n":"手荷物受け取り","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bus1","c":"rovaniemi","n":"バス乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_bus2","c":"rovaniemi","n":"バス乗り場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_checkin1","c":"rovaniemi","n":"チェックイン","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_checkin2","c":"rovaniemi","n":"チェックイン","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_ev_shop2","c":"rovaniemi","n":"村の広場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_gate1","c":"rovaniemi","n":"ゲート","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_gate2","c":"rovaniemi","n":"ゲート","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_hotel1","c":"rovaniemi","n":"ホテルの夜","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_hotel2","c":"rovaniemi","n":"ホテルの夜","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_immig1","c":"rovaniemi","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_immig2","c":"rovaniemi","n":"入国審査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_lobby1","c":"rovaniemi","n":"到着ロビー","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_lobby2","c":"rovaniemi","n":"到着ロビー","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_post1","c":"rovaniemi","n":"郵便局","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_post2","c":"rovaniemi","n":"郵便局","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_reindeer1","c":"rovaniemi","n":"トナカイ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_reindeer2","c":"rovaniemi","n":"トナカイ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_santa1","c":"rovaniemi","n":"サンタに会う","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_santa2","c":"rovaniemi","n":"サンタに会う","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_sec1","c":"rovaniemi","n":"保安検査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_sec2","c":"rovaniemi","n":"保安検査","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_shop1","c":"rovaniemi","n":"ギフトショップ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_shop2","c":"rovaniemi","n":"ギフトショップ","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_village1","c":"rovaniemi","n":"村の広場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_village2","c":"rovaniemi","n":"村の広場","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_wifi1","c":"rovaniemi","n":"無料Wi-Fi","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"},
+{"v":"rvn_wifi2","c":"rovaniemi","n":"無料Wi-Fi","w":"スタッフの絵の差し替え(対象話者の一覧は144指示書が正本。ここは仮置き)"}]},
+{"n":145,"t":"チューリッヒ・フランクフルトのスタッフの絵","st":"done","src":"docs/pm/deliverables/145-staff-art3-report-v1.md(22人=20場面。話者は zur_data.py・fra_data.py の11人ずつで、報告書の場面の表と一致)","all":[],"rows":[{"v":"zur_arr1","c":"zurich","n":"駅に着く","w":"スタッフの絵の差し替え"},
+{"v":"zur_cafe1","c":"zurich","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"zur_dep_board1","c":"zurich","n":"発車標","w":"スタッフの絵の差し替え"},
+{"v":"zur_dep_ticket1","c":"zurich","n":"切符の窓口","w":"スタッフの絵の差し替え"},
+{"v":"zur_dep_train1","c":"zurich","n":"ホームと車内","w":"スタッフの絵の差し替え"},
+{"v":"zur_hotel1","c":"zurich","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"zur_info1","c":"zurich","n":"案内所","w":"スタッフの絵の差し替え"},
+{"v":"zur_locker1","c":"zurich","n":"コインロッカー","w":"スタッフの絵の差し替え"},
+{"v":"zur_shop1","c":"zurich","n":"おみやげ屋","w":"スタッフの絵の差し替え"},
+{"v":"zur_tram1","c":"zurich","n":"トラムの切符","w":"スタッフの絵の差し替え"},
+{"v":"fra_arr1","c":"frankfurt","n":"駅に着く","w":"スタッフの絵の差し替え"},
+{"v":"fra_bakery1","c":"frankfurt","n":"ベーカリー","w":"スタッフの絵の差し替え"},
+{"v":"fra_cafe1","c":"frankfurt","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"fra_dep_board1","c":"frankfurt","n":"発車標","w":"スタッフの絵の差し替え"},
+{"v":"fra_dep_ticket1","c":"frankfurt","n":"窓口","w":"スタッフの絵の差し替え"},
+{"v":"fra_dep_train1","c":"frankfurt","n":"ホームと車内","w":"スタッフの絵の差し替え"},
+{"v":"fra_hotel1","c":"frankfurt","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"fra_info1","c":"frankfurt","n":"案内所","w":"スタッフの絵の差し替え"},
+{"v":"fra_shop1","c":"frankfurt","n":"おみやげ屋","w":"スタッフの絵の差し替え"},
+{"v":"fra_tram1","c":"frankfurt","n":"市内切符","w":"スタッフの絵の差し替え"}]},
+{"n":146,"t":"ロンドン・リスボンのスタッフの絵","st":"pend","src":"docs/pm/deliverables/146-*(まだ無い)。lon_data.py・lis_data.py の話者10人ずつから導出","all":[],"rows":[{"v":"lon_arr1","c":"london","n":"駅に着く","w":"スタッフの絵の差し替え"},
+{"v":"lon_cafe1","c":"london","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"lon_dep_board1","c":"london","n":"出発案内","w":"スタッフの絵の差し替え"},
+{"v":"lon_dep_gate1","c":"london","n":"保安検査と搭乗口","w":"スタッフの絵の差し替え"},
+{"v":"lon_dep_ticket1","c":"london","n":"チェックイン","w":"スタッフの絵の差し替え"},
+{"v":"lon_hotel1","c":"london","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"lon_info1","c":"london","n":"案内所","w":"スタッフの絵の差し替え"},
+{"v":"lon_luggage1","c":"london","n":"荷物預かり","w":"スタッフの絵の差し替え"},
+{"v":"lon_shop1","c":"london","n":"おみやげ屋","w":"スタッフの絵の差し替え"},
+{"v":"lon_tube1","c":"london","n":"地下鉄の乗り場","w":"スタッフの絵の差し替え"},
+{"v":"lis_bag1","c":"lisbon","n":"荷物受取","w":"スタッフの絵の差し替え"},
+{"v":"lis_cafe1","c":"lisbon","n":"カフェ","w":"スタッフの絵の差し替え"},
+{"v":"lis_dep_checkin1","c":"lisbon","n":"チェックイン","w":"スタッフの絵の差し替え"},
+{"v":"lis_dep_exit1","c":"lisbon","n":"出国審査","w":"スタッフの絵の差し替え"},
+{"v":"lis_dep_gate1","c":"lisbon","n":"搭乗口","w":"スタッフの絵の差し替え"},
+{"v":"lis_hotel1","c":"lisbon","n":"ホテル","w":"スタッフの絵の差し替え"},
+{"v":"lis_immig1","c":"lisbon","n":"入国審査","w":"スタッフの絵の差し替え"},
+{"v":"lis_immig2","c":"lisbon","n":"入国審査","w":"スタッフの絵の差し替え"},
+{"v":"lis_metro1","c":"lisbon","n":"地下鉄","w":"スタッフの絵の差し替え"},
+{"v":"lis_shop1","c":"lisbon","n":"おみやげ屋","w":"スタッフの絵の差し替え"}]}]};
+
 var OTHER_HREF='../athens/?check=1',OTHER_LABEL='アテネ';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
@@ -5126,6 +5486,11 @@ css.textContent='body:has(#panel>*) #chkBtn{top:calc(env(safe-area-inset-top,0px
 +'#chkPan .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}#chkPan .pn{flex:0 0 100%;font-size:12px;color:#c9cfe4}'
 +'#chkPan button,#chkPan a.b{min-height:40px;padding:6px 10px;font:13px monospace;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center}'
 +'#chkPan button.on{background:#ffc72c;color:#10131f;border-color:#fff}#chkPan .x{position:sticky;top:0;float:right;background:#8a1538;border-color:#fff}#chkPan p{margin:4px 0;font-size:12px;color:#c9cfe4}'
++'#chkPan .c149{margin:6px 0 0}#chkPan .c149 details{margin:6px 0;border:1px solid #3a4260;border-radius:6px}#chkPan .c149 summary{min-height:40px;padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#fff}'
++'#chkPan .c149 .tg{padding:1px 6px;border-radius:4px;font-size:11px;background:#2f6b3a;color:#fff}#chkPan .c149 .tg.pend{background:#b8741a}#chkPan .c149 .cn{margin-left:auto;color:#ffc72c}'
++'#chkPan .c149 .in{padding:4px 8px 8px}#chkPan .c149 .ct{margin:8px 0 2px;font-size:12px;color:#9ad0e4}#chkPan .c149 .rw{margin:6px 0;padding:6px 0;border-top:1px dashed #3a4260;min-width:0}'
++'#chkPan .c149 .rw .pn{font-size:13px;color:#fff;word-break:break-all}#chkPan .c149 .rw .wh{font-size:12px;color:#c9cfe4;margin:2px 0;word-break:break-all}#chkPan .c149 .rw .row{margin:4px 0}'
++'#chkPan .c149 .rw button{flex:1 1 130px;justify-content:center;min-width:0}#chkPan .c149 .rw button.dn{background:#2f6b3a;border-color:#fff}#chkPan .c149 .pd{color:#ffb84d}#chkPan .c149 .sr{font-size:11px;color:#8d96bd;word-break:break-all}'
 +'#chkVc{position:fixed;inset:0;z-index:99992;overflow:auto;-webkit-overflow-scrolling:touch;background:#10131f;color:#fff;font:14px/1.45 monospace;padding:12px 12px 80px;box-sizing:border-box}#chkVc[hidden]{display:none}'
 +'#chkVc h2{margin:10px 0 6px;font-size:16px;color:#ffc72c}#chkVc p{margin:6px 0;font-size:13px;color:#c9cfe4}'
 +'#chkVc button{display:block;width:100%;min-height:52px;margin:8px 0;padding:8px 10px;font:13px/1.5 monospace;text-align:left;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px}'
@@ -5204,11 +5569,78 @@ function openPlace(pl){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk)
 var SLOTS4=['m','d','e','n'];
 function vids(p){var a=[],add=function(v){if(v&&a.indexOf(v)<0&&DLG[v])a.push(v)};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(m){add(m[1])});return a}
 function sbtn(t,fn,on){var b=el('button',on?'on':'',t);b.type='button';b.addEventListener('click',fn);return b}
+/* ===== タスク149: 変更点チェック(タスク138〜146で変わった場面だけを確認する。C149 = chk149_data.js) =====
+   確認済みは localStorage の kanpe-chk149-done。?check=1 では check_shim が chk1: へ向けるので、通常のセーブには触れない。
+   別都市の場面は、その都市のページへ ?check=1&chk149=場面ID で移り、着いた先でここ(下の c149auto)が開く */
+var C149K='kanpe-chk149-done',C149M=(location.pathname.match(/\/tour\/([a-z]+)\//)||[])[1]||'nbo',C149R=C149M==='nbo'?'./':'../';
+function c149done(){try{return JSON.parse(localStorage.getItem(C149K)||'{}')||{}}catch(e){return {}}}
+function c149set(k,on){var d=c149done();if(on)d[k]=1;else delete d[k];try{localStorage.setItem(C149K,JSON.stringify(d))}catch(e){}}
+function c149items(t){var a=[];t.all.forEach(function(g,i){a.push({key:t.n+':all'+i,g:g})});t.rows.forEach(function(r){a.push({key:t.n+':'+r.v,r:r})});return a}
+function c149find(v){var f=null;C149.tasks.forEach(function(t){c149items(t).forEach(function(it){var rs=it.r?[it.r]:it.g.r;rs.forEach(function(r){if(!f&&r.v===v)f=r})})});return f}
+function c149open(r){
+ var k=r.k||'s',v=r.v,pl,f=null;
+ if(k==='none')return false;
+ if(k==='pa'){startPA('ca');return true}
+ if(k==='place'||k==='hub'){pl=PBY[r.p];if(!pl)return false;close();var m0=modeOf(pl.id);if(m0&&MODE!==m0)setMode(m0);G.at=pl.id;showMap();
+  if(k==='place'){enterPlace(pl.id);return true}
+  enterPlace(pl.id);runStory(r.a||v);return true}
+ Object.keys(MODES).forEach(function(m){MODES[m].p.forEach(function(p){if(!f&&vids(p).indexOf(v)>=0)f=p})});
+ if(f){start(f,v,f.hub?'hub':null);return true}
+ var sl=null;(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(!sl&&s.vid===v&&DLG[v])sl=s});
+ if(sl){start(PBY[sl.key]||PBY[Object.keys(PBY)[0]],v,'ev');return true}
+ Object.keys(MODES).forEach(function(m){MODES[m].p.forEach(function(p){if(!f&&p.hub&&p.tbl&&Object.keys(p.tbl).some(function(k2){return SLOTS4.some(function(s2){return p.tbl[k2][s2]===v})}))f=p})});
+ if(f){close();var m1=modeOf(f.id);if(m1&&MODE!==m1)setMode(m1);G.at=f.id;showMap();enterPlace(f.id);runStory(v);return true}
+ return false}
+function c149go(r){
+ if(r.c===C149M||(r.k==='pa')){if(!c149open(r)){build();pan.hidden=false;var w=el('p','pd','この場面はここから直接は開けませんでした: '+r.v);pan.insertBefore(w,pan.children[2])}return}
+ location.href=C149R+(r.c==='nbo'?'':r.c+'/')+'?check=1&chk149='+encodeURIComponent(r.v)}
+function c149auto(){
+ var m=location.search.match(/[?&]chk149=([^&#]*)/);if(!m)return;
+ var v=decodeURIComponent(m[1]);try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}
+ var r=c149find(v)||{v:v,c:C149M};
+ setTimeout(function(){if(!c149open(r)){build();pan.hidden=false;pan.insertBefore(el('p','pd','自動で開けませんでした: '+v+'。下の一覧から開いてください。'),pan.children[2])}},900)}
+function c149tog(key,tg,n){
+ var on=!c149done()[key];c149set(key,on);tg.className=on?'dn':'';tg.textContent=(on?'☑':'☐')+' 確認済み';tg.setAttribute('aria-pressed',on?'true':'false');
+ var D=c149done(),tot=0,dn=0,per={};C149.tasks.forEach(function(t){var it=c149items(t),d=0;it.forEach(function(x){tot++;if(D[x.key]){dn++;d++}});per[t.n]=d+'/'+it.length});
+ var a=document.getElementById('c149all');if(a)a.textContent='全体 '+dn+'/'+tot+'件 確認済み';
+ [].forEach.call(document.querySelectorAll('#chkPan .c149 .cn'),function(e){if(per[e.dataset.t])e.textContent=per[e.dataset.t]})}
+function c149sec(){
+ var D=c149done(),tot=0,dn=0,box=el('div','c149');
+ C149.tasks.forEach(function(t){c149items(t).forEach(function(it){tot++;if(D[it.key])dn++})});
+ box.appendChild(el('h3','','変更点チェック(タスク138〜146)'));
+ var pr=el('p','','全体 '+dn+'/'+tot+'件 確認済み');pr.id='c149all';pr.style.cssText='font-size:14px;color:#ffc72c;font-weight:700';box.appendChild(pr);
+ box.appendChild(el('p','','確認済みは専用の記録(chk1:)に保存。「専用の記録を消す」で確認済みも一緒に消えます。ジャンプは別の都市なら、その都市へ移って自動で開きます。'));
+ C149.tasks.forEach(function(t){
+  var its=c149items(t),d1=0;its.forEach(function(it){if(D[it.key])d1++});
+  var det=el('details',''),sm=el('summary','');det.appendChild(sm);
+  sm.appendChild(el('b','',String(t.n)));sm.appendChild(el('span','',t.t));
+  sm.appendChild(el('span','tg'+(t.st==='pend'?' pend':''),t.st==='pend'?'反映待ち':'反映済み'));
+  var cn=el('span','cn',d1+'/'+its.length);cn.dataset.t=t.n;sm.appendChild(cn);
+  var inn=el('div','in');det.appendChild(inn);
+  if(t.st==='pend')inn.appendChild(el('p','pd','反映待ち: まだ変更前の姿が見えます(場面は開けます)。'));
+  inn.appendChild(el('p','sr','出典: '+t.src));
+  function line(it,r,head){
+   var rw=el('div','rw'),done=!!D[it.key];
+   rw.appendChild(el('div','pn',(r.n||r.v)+'  ['+r.v+']  ・'+t.n+(t.st==='pend'?'(反映待ち)':'')));
+   rw.appendChild(el('div','wh',head));
+   if(r.why)rw.appendChild(el('div','wh pd',r.why));
+   var bt=el('div','row');
+   if(!r.why&&r.k!=='none'){var j=el('button','',(r.c===C149M||r.k==='pa')?'ここで開く':(C149.cities[r.c]||r.c)+'へ移って開く');j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)}
+   var tg=el('button',done?'dn':'',(done?'☑':'☐')+' 確認済み');tg.type='button';tg.setAttribute('aria-pressed',done?'true':'false');
+   tg.addEventListener('click',function(){c149tog(it.key,tg,t.n)});
+   bt.appendChild(tg);rw.appendChild(bt);return rw}
+  t.all.forEach(function(g,i){var it=its[i],D2=D[it.key];var rw=el('div','rw');rw.appendChild(el('div','pn','全場面: '+g.t));
+   var bt=el('div','row');g.r.forEach(function(r){var j=el('button','',(r.n||r.v)+' ['+r.v+']'+(r.c===C149M?'':' →'+(C149.cities[r.c]||r.c)));j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)});
+   var tg=el('button',D2?'dn':'',(D2?'☑':'☐')+' 確認済み');tg.type='button';tg.setAttribute('aria-pressed',D2?'true':'false');tg.addEventListener('click',function(){c149tog(it.key,tg,t.n)});bt.appendChild(tg);rw.appendChild(bt);inn.appendChild(rw)});
+  var last=null;t.rows.forEach(function(r){var it={key:t.n+':'+r.v};if(r.c!==last){last=r.c;inn.appendChild(el('div','ct',C149.cities[r.c]||r.c))}inn.appendChild(line(it,r,r.w))});
+  box.appendChild(det)});
+ return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
+ pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
@@ -5251,6 +5683,7 @@ function build(){
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
+c149auto();
 })();
 /* =====================================================   場面の絵(タスク028): 枠なし・フルブリードの新しい絵の場面
    - 新しい背景(1536×960)を #sceneA に描く。古い背景(320×150のドット)の場面は今までどおり #scene に描く
@@ -5518,7 +5951,7 @@ ART.nzakka={bg:'nairobi-market-v1.png',mode:'wide',dep:{shF:'rgba(3,10,21,.4)',l
    出発(athens-departure-v2): 受付は1本(カウンター上面 y=595・看板の隙間 x=775)。チェックインの係員は看板「123」と「eTicket」の間でカウンターの向こう(y=595 で切る)。出国審査の列と搭乗口の係員は、ふたりの右に立つ。 */
 ART.athimm1={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:688,by:884,w:138,h:215,sh:84},king:{n:TKG,x:846,by:884,w:143,h:240,sh:98},clerk:{x:769,top:459,clip:585},npcS:{a_officer:'hexit-officer'},bubble:{x:769,y:417}}};
 ART.athimm2={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},clerk:{x:769,top:449,clip:585},npcS:{a_officer2:'o-front-officer-blue'},bubble:{x:769,y:417}}};
-ART.athtaxi={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'tout',n:'w-front-safari',x:1040,by:890,sw:90},{id:'drv',n:'w-front-man-suit-1',x:1250,by:850,sw:70}],npcS:{a_tout:{p:'tout'},a_driver:{p:'drv'}}}};
+ART.athtaxi={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'tout',n:'n144h56-a_tout',x:1040,by:890,sw:90},{id:'drv',n:'n144h56-a_driver',x:1250,by:850,sw:70}],npcS:{a_tout:{p:'tout',n:'n144h56-a_tout'},a_driver:{p:'drv',n:'n144h56-a_driver'}}}};
 ART.athmetro={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_metro:{n:'o-front-officer-blue',x:1040,by:890,sw:70}}}};
 ART.athcafe={bg:'athens-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_waiter:{n:'w-front-man-dashiki',x:150,by:775,sw:90}}}};
 ART.athshop={bg:'athens-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_shop:{n:'t-woman-hijab-front',x:1140,by:915,sw:79}}}};
@@ -5531,15 +5964,15 @@ ART.athdep={bg:'athens-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-bac
    出発(rome-departure-v2): 切符の窓口「Biglietti · TICKETS」(x678〜1025・窓の中の暗い面 y622〜745)に駅員が立つ(y=745 で切る・x=765)。発車標(x96〜1154・y52〜420)の右半分「Partenze」の中身は背景に描いていないので、別素材 rome-departure-board-strip.png(420×240・2コマ・1秒ごと)を (714,142) に重ねる(fx strip。行き先だけ・時刻は「--:--」・ホーム番号は出ない=テルミニでは発車の少し前に出る)。
    車内の場面(rom_dep_train1)は、右のホーム(x≥1180・y≥690)に停まった電車のそばで、ふたりが乗客・車掌と話す。 */
 ART.rombag={bg:'rome-arrival-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:688,by:884,w:138,h:215,sh:84},king:{n:TKG,x:846,by:884,w:143,h:240,sh:98},clerk:{x:229,top:402,clip:530},npcS:{m_bag:'hexit-officer'},bubble:{x:229,y:370}}};
-ART.rominfo={bg:'rome-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'tout',n:'w-front-safari',x:1040,by:890,sw:90},{id:'info',n:'o-front-officer-blue',x:1250,by:880,sw:70}],npcS:{m_tout:{p:'tout'},m_info:{p:'info'}}}};
-ART.romtaxi={bg:'rome-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'rank',n:'o-front-officer-blue',x:1040,by:890,sw:70},{id:'drv',n:'w-front-man-suit-1',x:1250,by:880,sw:70}],npcS:{m_rank:{p:'rank'},m_driver:{p:'drv'}}}};
+ART.rominfo={bg:'rome-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'tout',n:'n144h56-m_tout',x:1040,by:890,sw:90},{id:'info',n:'n144h56-m_info',x:1250,by:880,sw:70}],npcS:{m_tout:{p:'tout',n:'n144h56-m_tout'},m_info:{p:'info',n:'n144h56-m_info'}}}};
+ART.romtaxi={bg:'rome-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'rank',n:'n144h56-m_rank',x:1040,by:890,sw:70},{id:'drv',n:'n144h56-m_driver',x:1250,by:880,sw:70}],npcS:{m_rank:{p:'rank',n:'n144h56-m_rank'},m_driver:{p:'drv',n:'n144h56-m_driver'}}}};
 ART.romtrain={bg:'rome-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{m_rail:{n:'o-front-officer-green-1',x:1100,by:890,sw:70}}}};
 ART.romcafe={bg:'rome-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{m_gelato:{n:'w-front-man-dashiki',x:300,by:860,sw:90}}}};
 ART.romshop={bg:'rome-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{m_shop:{n:'t-woman-hijab-front',x:1180,by:940,sw:79}}}};
 ART.romhotel={bg:'rome-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:900},king:{n:'hall-king-back',x:776,by:900},npcS:{m_front:{n:'w-front-man-suit-1',x:1010,by:900,sw:70}}}};
 ART.romdtick={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:900,by:884,w:138,h:215,sh:84},king:{n:TKG,x:1058,by:884,w:143,h:240,sh:98},clerk:{x:765,top:620,clip:745},npcS:{m_tk:'hexit-officer'},bubble:{x:765,y:588}}};
 ART.romdplat={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'rome-departure-board-strip.png',x:714,y:142,fw:420,fh:240,n:2,every:1}],npcS:{m_board:{n:'o-front-officer-blue',x:1010,by:900,sw:70}}}};
-ART.romdtrain={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1020,by:900},king:{n:'hall-king-back',x:1150,by:900},people:[{id:'pax',n:'t-backpacker-front',x:1290,by:905,sw:79},{id:'cond',n:'w-front-pilot-fa',x:1410,by:905,sw:80}],npcS:{m_pax:{p:'pax'},m_cond:{p:'cond'}}}};
+ART.romdtrain={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1020,by:900},king:{n:'hall-king-back',x:1150,by:900},people:[{id:'pax',n:'n144h52-m_pax',x:1290,by:905,sw:79},{id:'cond',n:'n144h54-m_cond',x:1410,by:905,sw:80}],npcS:{m_pax:{p:'pax',n:'n144h52-m_pax'},m_cond:{p:'cond',n:'n144h54-m_cond'}}}};
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -5561,16 +5994,16 @@ ART.zurtrain={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-b
    ホテル(london-hotel-v1): 下半分はベッド(x120〜1120・y≥760)なので、ふたりは右のカーペット(x≥1120)に立つ(x=1190・1326・足もと y=940)。フロントの人はさらに右(x=1455)。
    出発(london-departure-v1): 出発ホールの床(y≥688)。右の案内板2枚(x1060〜1510・y428〜602)の中身は背景に描いていないので、別素材 london-departure-board-strip.png(460×180・2コマ・1秒ごと)を (1055,422) に重ねる(fx strip。
    行き先だけ・時刻は「--:--」・ゲートは「Wait in lounge」=ヒースローは搭乗口を出発の少し前に出す)。相手は x=1000(ふたりの右・案内板の左)。 */
-ART.lonarr={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'o-front-officer-blue',x:1380,by:890,sw:70}}}};
-ART.lontube={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_tube:{n:'o-front-officer-green-1',x:1380,by:890,sw:70}}}};
-ART.loninfo={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_info:{n:'w-front-pilot-fa',x:1380,by:890,sw:80}}}};
-ART.lonbag={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_lug:{n:'w-front-man-suit-1',x:230,by:890,sw:70}}}};
-ART.loncafe={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_cafe:{n:'w-front-pilot-fa',x:1010,by:890,sw:80}}}};
-ART.lonshop={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'w-front-man-suit-1',x:1250,by:930,sw:70}}}};
-ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1190,by:940},king:{n:'hall-king-back',x:1326,by:940},npcS:{l_front:{n:'w-front-pilot-fa',x:1455,by:945,sw:80}}}};
-ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'w-front-man-suit-1',x:1000,by:900,sw:70}}}};
-ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'w-front-pilot-fa',x:1000,by:900,sw:80}}}};
-ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'o-front-officer-blue',x:1000,by:900,sw:70}}}};
+ART.lonarr={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'n146h56-lon_guide',x:1380,by:890,sw:66}}}};
+ART.lontube={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_tube:{n:'n146h56-lon_tube',x:1380,by:890,sw:70}}}};
+ART.loninfo={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_info:{n:'n146h56-lon_info',x:1380,by:890,sw:80}}}};
+ART.lonbag={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_lug:{n:'n146h56-lon_lug',x:230,by:890,sw:72}}}};
+ART.loncafe={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_cafe:{n:'n146h56-lon_cafe',x:1010,by:890,sw:73}}}};
+ART.lonshop={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'n146h56-lon_shop',x:1250,by:930,sw:83}}}};
+ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1190,by:940},king:{n:'hall-king-back',x:1326,by:940},npcS:{l_front:{n:'n146h56-lon_front',x:1455,by:945,sw:76}}}};
+ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'n146h56-lon_board',x:1000,by:900,sw:62}}}};
+ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'n146h56-lon_ck',x:1000,by:900,sw:68}}}};
+ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'n146h56-lon_sec',x:1000,by:900,sw:66}}}};
 /* バンコク(タスク104 到着4・街3・出発3): 人なしの背景(1536×960・v1。PM制作の実写真を下絵に描き直した版。ホテルだけ v2=Avani+ Riverside Bangkok Hotel の Panorama River View Room)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836)。相手の人物は既存の素材の流用。画像が読めないときは build.py の BGBK(コード描画)にもどる。
    到着(bangkok-arrival-v1): 入国審査ホール。ブース(y450〜660)の手前の床(y≥660)にふたりが立つ。相手は右の床(x=1380)。入国審査・列の案内・タクシー乗り場の案内・空港の電車の場面で同じ背景を使う(乗り場・駅の絵は無く、ホールのまま。ロンドンの到着と同じ扱い)。
    街(bangkok-street-v1): ヤオワラートの通りの路面(y≥580)。右にパッタイの屋台(x1080〜1500・y420〜900)。相手は屋台の左(x=1030・足もと y=930)。船着き場は「通りの先」の扱いで、同じ背景に係員が立つ(川とワット・アルンを見せる場面はこのタスクでは作らない)。
@@ -5675,16 +6108,16 @@ ART.fraftrain={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lu
    入国審査の場面(limm)は、案内係(l_guide)とのやりとり=EES柱の左(x1040)、審査官(l_officer)=EES柱の前(x1290)。荷物・地下鉄の係員もふたりの右の床に立つ。
    街=lisbon-street-v1(坂道・トラム28番が中央 x672〜866・右の手前に白い丸テーブル x1150〜1400 y720〜810・左の建物は y〜660 まで)。カフェの店員は右のテーブルのそば、おみやげ屋の店員は左の石畳。
    ホテル=lisbon-hotel-v1(窓 x452〜1086・ベッド x88〜662 y712〜904・右のキャビネット x1200〜1400 y660〜904。床は y904〜960 の細い帯なので、3人は y=936 に立つ)。出発=lisbon-departure-v1(赤いチェックインのひさし 左 x0〜500・右 x1036〜1536・円柱・床 y≥660)。 */
-ART.lisimm1={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'t-woman-hijab-front',x:1060,by:890,sw:79}}}};
-ART.lisimm2={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_officer:{n:'o-front-officer-blue',x:1060,by:890,sw:70}}}};
-ART.lisbag={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_bag:{n:'w-front-man-suit-1',x:1060,by:890,sw:70}}}};
-ART.lismetro={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_metro:{n:'t-man-dashiki-front',x:1060,by:890,sw:79}}}};
-ART.liscafe={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_waiter:{n:'w-front-man-suit-1',x:1060,by:850,sw:70}}}};
-ART.lisshop={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'t-woman-hijab-front',x:400,by:850,sw:79}}}};
-ART.lishotel={bg:'lisbon-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:760,by:936},king:{n:'hall-king-back',x:896,by:936},npcS:{l_front:{n:'w-front-man-suit-1',x:1060,by:936,sw:70}}}};
-ART.lisck={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'t-woman-hijab-front',x:1060,by:890,sw:79}}}};
-ART.lisexit={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_exit:{n:'o-front-officer-blue',x:1060,by:890,sw:70}}}};
-ART.lisgate={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_gate:{n:'t-man-dashiki-front',x:1060,by:890,sw:79}}}};
+ART.lisimm1={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'n146h56-lis_guide',x:1060,by:890,sw:84}}}};
+ART.lisimm2={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_officer:{n:'n146h56-lis_officer',x:1060,by:890,sw:71}}}};
+ART.lisbag={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_bag:{n:'n146h56-lis_bag',x:1060,by:890,sw:79}}}};
+ART.lismetro={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_metro:{n:'n146h56-lis_metro',x:1060,by:890,sw:76}}}};
+ART.liscafe={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_waiter:{n:'n146h56-lis_waiter',x:1060,by:850,sw:72}}}};
+ART.lisshop={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'n146h56-lis_shop',x:400,by:850,sw:89}}}};
+ART.lishotel={bg:'lisbon-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:760,by:936},king:{n:'hall-king-back',x:896,by:936},npcS:{l_front:{n:'n146h56-lis_front',x:1060,by:936,sw:79}}}};
+ART.lisck={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'n146h56-lis_ck',x:1060,by:890,sw:92}}}};
+ART.lisexit={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_exit:{n:'n146h56-lis_exit',x:1060,by:890,sw:74}}}};
+ART.lisgate={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_gate:{n:'n146h56-lis_gate',x:1060,by:890,sw:73}}}};
 /* ホノルル(タスク101): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=honolulu-arrival-v1(レイスタンド x1130〜1290・Aloha 看板 x980〜1095・床 y≥660)・街=honolulu-street-v1(歩道 y≥855)・honolulu-hotel-v1(床 y≥776)・出発=honolulu-departure-v1(青い「WAIT TIMES」板 x72〜538・y112〜374・SECURITY x552〜786・Check-In 案内 x826〜1048・カウンター x1040〜1536・床 y≥660)。
    honboard=青い板は保安検査の待ち時間板で行き先の欄がないので、板の中を「DEPARTURES」の表に描き直した別素材 honolulu-board-rows-strip.png(2コマ・1秒ごと。時刻とゲートは「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_honolulu101.py)を重ねる。 */
 ART.honform={bg:'honolulu-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_agri:{n:'n150h56-h_agri',x:1100,by:890,sw:70}}}};
@@ -5732,16 +6165,16 @@ ART.singate={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu
    街=newyork-street-v1(タイムズスクエア。中央は車道で黄色いタクシー。歩道は左 x<430 と右 x>1150(y≥700)なので、デリ=左の歩道・おみやげ屋と タクシー乗り場=右の歩道に立つ)・newyork-hotel-v1(窓が左・床は右の x>1090・y≥760。ふたりと係は右の床に並ぶ)・
    出発=newyork-departure-v1(中央に出発案内板 x632〜906・y412〜586。床は y≥680)。
    nycboard=出発案内板の行の中身は背景に描いていないので、別素材 newyork-board-hnl-strip.png(2コマ・246×108・(646,472)・1秒ごと。Los Angeles / Honolulu / San Francisco / Miami の4行、Honolulu の行が2コマ目で光る。時刻は「--:--」・ゲートは「-」)を重ねる(作り方 tour-src/art/prep_newyork100.py)。 */
-ART.nycimm={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_cbp:{n:'o-front-officer-blue',x:1100,by:890,sw:70}}}};
-ART.nycbag={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_bagst:{n:'o-front-officer-green-2',x:1100,by:890,sw:70}}}};
-ART.nyccust={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_cust:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
-ART.nyctaxi={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_taxi:{n:'t-safari-front',x:1440,by:900,sw:79}}}};
-ART.nyccafe={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:70,by:900},king:{n:'hall-king-back',x:206,by:900},npcS:{n_deli:{n:'t-backpacker-front',x:350,by:880,sw:79}}}};
-ART.nycshop={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_shop:{n:'t-woman-hijab-front',x:1440,by:900,sw:79}}}};
-ART.nychotel={bg:'newyork-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1130,by:930},king:{n:'hall-king-back',x:1266,by:930},npcS:{n_front:{n:'w-front-man-suit-1',x:1420,by:930,sw:70}}}};
-ART.nycboard={bg:'newyork-departure-v1.png',mode:'wide',strips:[{img:'newyork-board-hnl-strip.png',x:646,y:472,n:2,fw:246,fh:108,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_board:{n:'o2-front-officer-blue',x:1100,by:890,sw:70}}}};
-ART.nycticket={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_ticket:{n:'o-front-woman-blonde-suit',x:1300,by:800,sw:70}}}};
-ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_tsa:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.nycimm={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_cbp:{n:'n147h56-cbp',x:1100,by:890,sw:70}}}};
+ART.nycbag={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_bagst:{n:'n147h56-bagst',x:1100,by:890,sw:70}}}};
+ART.nyccust={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_cust:{n:'n147h114-cust',x:1040,by:890,sw:70}}}};
+ART.nyctaxi={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_taxi:{n:'n147h56-taxi',x:1440,by:900,sw:79}}}};
+ART.nyccafe={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:70,by:900},king:{n:'hall-king-back',x:206,by:900},npcS:{n_deli:{n:'n147h56-deli',x:350,by:880,sw:79}}}};
+ART.nycshop={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_shop:{n:'n147h56-shop',x:1440,by:900,sw:79}}}};
+ART.nychotel={bg:'newyork-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1130,by:930},king:{n:'hall-king-back',x:1266,by:930},npcS:{n_front:{n:'n147h56-front',x:1420,by:930,sw:70}}}};
+ART.nycboard={bg:'newyork-departure-v1.png',mode:'wide',strips:[{img:'newyork-board-hnl-strip.png',x:646,y:472,n:2,fw:246,fh:108,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_board:{n:'n147h114-board',x:1100,by:890,sw:70}}}};
+ART.nycticket={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_ticket:{n:'n147h114-ticket',x:1300,by:800,sw:70}}}};
+ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_tsa:{n:'n147h56-tsa',x:1000,by:890,sw:70}}}};
 /* タスク142: 歩いて入らない立ち絵の場面(dep)で、ふたりの頭が54pxのまま(hall-*)の場面は、ふたりを大きい後ろ姿(tk-、既存の絵)×1.3(頭140px)にし、話し相手も頭140pxの倍率にする。並びはキング+12・ルル=キング−160 */
 Object.keys(ART).forEach(function(id){var c=ART[id],D=c&&c.dep;if(!D||!D.king||D.king.n!=='hall-king-back'||D.king.h||D.clerk||ART_NOBIG142[id])return;
  D.big2=1;var kx=D.king.x+12,by=D.king.by;D.king={n:TKG,x:kx,by:by,w:177,h:298,sh:100};D.lulu={n:TLU,x:kx-160,by:by,w:170,h:267,sh:84};artBigLay(D)});
@@ -6103,7 +6536,7 @@ function artRoute(R,S){
    - 相手を絵に出さない声だけの場面(電話・アナウンス)は bubble の位置に「…」 */
 function artDepImgs(D){var a=[];(D.fx||[]).forEach(function(f){if(f.img)a.push(f.img)});(D.people||[]).forEach(function(q){if(q.after)a.push(q.after.img)});return a}
 /* タスク138: 室内の大きさ(×2)の相手が立つ場面では、ふたりも室内の大きさの後ろ姿(tk-)で出す(以前は ×1 のままで、相手の頭がキングの約2倍だった)。相手の絵はそのまま */
-var ART_BIG={'o2-front-officer-blue':1,'o2-front-officer-green-1':1,'o-front-woman-blonde-suit':1,'n145h114-z_info2':1,'n145h114-z_shop':1,'n145h114-z_window':1,'n145h114-z_board':1,'n150h114-h_front':1};
+var ART_BIG={'o2-front-officer-blue':1,'o2-front-officer-green-1':1,'o-front-woman-blonde-suit':1,'n145h114-z_info2':1,'n145h114-z_shop':1,'n145h114-z_window':1,'n145h114-z_board':1,'n147h114-cust':1,'n147h114-board':1,'n147h114-ticket':1,'n150h114-h_front':1};   /* タスク147: ニューヨークの専用絵(頭114px)も同じ扱い。差し替え前の汎用(o2-/blonde-suit)と頭の高さが同じなので、ふたりも大きい後ろ姿のまま */
 function artDepBig(D,v){return !!(v&&typeof v==='object'&&ART_BIG[v.n]&&D.king&&D.king.n==='hall-king-back'&&!D.king.h)}
 function artDepNames(D){var a=[];for(var bk0 in (D.npcS||{}))if(artDepBig(D,D.npcS[bk0])){a.push(TLU,TKG);break}
  ['lulu','king'].forEach(function(k){if(D[k])a.push(D[k].n)});(D.people||[]).forEach(function(q){a.push(q.n)});
@@ -6132,7 +6565,7 @@ function artFx(f,te,bg){var im=f.img?artImg(f.img):null,i,k;
 function artCounterNpc(img,x,top,clip,d){var w=img.naturalWidth,h=img.naturalHeight,cx=Math.round(x-w/2),cut=Math.round(h*.58),vis=clip-top;
  ca.drawImage(img,0,0,w,Math.min(cut,vis),cx,top-d,w,Math.min(cut,vis)+d);if(vis>cut)ca.drawImage(img,0,cut,w,vis-cut,cx,top+cut,w,vis-cut)}
 /* タスク142: 頭が約140pxになる倍率。素材の頭の高さは約56px(w-・t-・o-front-officer 系)、o2-系は118px、o-front-woman-blonde-suit は112px */
-function artHeadZ(n){var m=/^n1(?:39|45|50)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:n==='o-front-woman-blonde-suit'?1.25:2.5}
+function artHeadZ(n){var m=/^n1(?:39|45|46|47|50)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:n==='o-front-woman-blonde-suit'?1.25:2.5}
 function artDep(cf,exi,S,te){
  var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
@@ -6140,7 +6573,7 @@ function artDep(cf,exi,S,te){
  if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(spSay&&Math.floor(t*6)%2?-3:0);
   artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs);if(spSay&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*.3),ct-18);said=true}
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
- var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,z:sv.z,spk:1});
+ var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n&&!sv.p)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,z:sv.z,spk:1});
  ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;
   var qz=q.z||((D.big2&&(q.spk||(sv&&sv.p&&sv.p===q.id)))?artHeadZ(q.n):0);   /* タスク142: big2=ふたりを約140pxの見え方(tk-×1.3)にした場面では、話し相手も頭が140pxになる倍率(artHeadZ)で出す */
   L.push({by:q.by,f:function(){if(!q.sit)artShadowP(q.x,q.by,(q.sw||Math.round(im.naturalWidth*1.15))*(qz||1));
@@ -6265,7 +6698,7 @@ FR.ok=function(x,fired){
 var FRCSS='.frb{position:fixed;left:10px;bottom:10px;z-index:60;width:52px;height:52px;border-radius:12px;border:3px solid var(--line,#222);background:var(--win,#fffdf3);font-size:26px;line-height:1;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.35)}.frb[hidden]{display:none}.frb i{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;background:#2f6fde;color:#fff;font:800 12px/20px sans-serif;font-style:normal;text-align:center;border:2px solid #fff}'
 +'.frp{position:fixed;inset:0;z-index:9000;background:rgba(10,14,28,.62);display:flex;align-items:flex-end;justify-content:center}.frp[hidden]{display:none}'
 +'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#e9eef7;display:flex;flex-direction:column;border:3px solid #1b2236;border-radius:14px 14px 0 0;overflow:hidden;font-family:inherit;color:#1b2236}'
-+'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2a4b8d;color:#fff;border-bottom:3px solid #1b2236}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
++'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2a4b8d;color:#fff;border-bottom:3px solid #1b2236}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
 +'.frl{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}'
 +'.frm{color:#1b2236;max-width:80%;padding:9px 12px;border-radius:14px;font-size:16px;line-height:1.4;word-break:break-word;border:2px solid #1b2236;position:relative}.frm.f{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}.frm.p{align-self:flex-end;background:#9be39b;border-bottom-right-radius:4px}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
 +'.frm.t{opacity:.8;letter-spacing:3px}.frm.t b{animation:frdot 1s steps(3) infinite;font-weight:800}@keyframes frdot{50%{opacity:.3}}'
@@ -6278,12 +6711,13 @@ function frUI(){
  var st=document.createElement('style');st.textContent=FRCSS;document.head.appendChild(st);
  var b=document.createElement('button');b.type='button';b.className='frb';b.hidden=true;b.setAttribute('aria-label','Messages');b.innerHTML='📱<i hidden></i>';document.body.appendChild(b);
  var p=document.createElement('div');p.className='frp';p.hidden=true;
- p.innerHTML='<div class="frph"><div class="frh"><div class="frav"></div><div class="frnm"></div><button type="button" class="frx" aria-label="Close">✕</button></div><div class="frl"></div>'
+ p.innerHTML='<div class="frph"><div class="frh"><div class="frav"></div><div class="frnm"></div><button type="button" class="frlt" aria-label="Letters" hidden>✉</button><button type="button" class="frx" aria-label="Close">✕</button></div><div class="frl"></div>'
   +'<div class="frr" hidden><div class="frc"></div><div class="frin"><input type="text" maxlength="120" placeholder="Type here" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="button" class="frsnd" aria-label="Send">➤</button><button type="button" class="frmic" aria-label="Speak">🎤</button></div></div></div>';
  document.body.appendChild(p);
- var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),inp:p.querySelector('input'),mic:p.querySelector('.frmic'),snd:p.querySelector('.frsnd'),x:p.querySelector('.frx')};
+ var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),inp:p.querySelector('input'),mic:p.querySelector('.frmic'),snd:p.querySelector('.frsnd'),x:p.querySelector('.frx'),lt:p.querySelector('.frlt')};
  FR.ui=u;
  u.x.addEventListener('click',frClose);
+ u.lt.addEventListener('click',function(){frClose();frLetters()});   /* タスク148: 手紙入れ */
  p.addEventListener('click',function(e){if(e.target===p)frClose()});
  u.btn.addEventListener('click',function(){frOpenNext(true)});
  u.snd.addEventListener('click',function(){frSend(u.inp.value)});
@@ -6298,8 +6732,8 @@ function frQueue(){
  var q=[];FRD.hosts.indexOf(FRPAGE)>=0&&Object.keys(FRD.f).forEach(function(c){var d=FRD.f[c];if(d.host===FRPAGE&&FRS.met[c]&&!FRS.read[c])q.push({c:c,k:'C'})});
  FRS.fu.forEach(function(x){if(FRD.f[x.c]&&FRD.f[x.c].host===FRPAGE)q.push({c:x.c,k:x.k,fu:1})});
  return q}
-function frCount(){return frQueue().length}
-FR.btn=function(show){var n=frCount(),any=FRD.hosts.indexOf(FRPAGE)>=0&&Object.keys(FRD.f).some(function(c){return FRD.f[c].host===FRPAGE&&FRS.met[c]});
+function frCount(){return frQueue().length+(window.LT?LT.unread():0)}   /* タスク148: 未読の手紙もバッジに足す */
+FR.btn=function(show){var n=frCount(),any=(FRD.hosts.indexOf(FRPAGE)>=0&&Object.keys(FRD.f).some(function(c){return FRD.f[c].host===FRPAGE&&FRS.met[c]}))||!!(window.LT&&LT.has());
  if(!FR.ui&&!(show&&(any||n>0)))return;var u=frUI();
  u.btn.hidden=!(show&&(any||n>0));u.badge.hidden=!n;u.badge.textContent=n||''};
 function frAvatar(c){return 'url('+FRBASE+'npc/fr-'+c+'.png)'}
@@ -6313,11 +6747,17 @@ function frFriendSays(arr,done,i){
  frT(function(){if(!frCur)return;t.remove();frBub('f',arr[i],true);try{Snd.fx('ding')}catch(e){}frT(function(){frFriendSays(arr,done,i+1)},500)},Math.min(1700,500+arr[i].length*16))}
 function frOpenNext(manual){
  if(frCur)return;var q=frQueue(),it=q[0];
+ if(!it&&manual&&window.LT&&LT.unread()>0){frLetters();return}   /* タスク148: 新しいチャットが無く、未読の手紙があるとき */
  if(!it){if(manual){var c=Object.keys(FRD.f).filter(function(c){return FRD.f[c].host===FRPAGE&&FRS.met[c]})[0];if(c)it={c:c,k:'C',again:1}}}
+ if(!it&&manual&&window.LT&&LT.has()){frLetters();return}
  if(!it)return;frOpen(it)}
+/* タスク148: 手紙入れ(一覧は letters.js の LT.render) */
+function frLetters(){
+ if(frCur)return;var u=frUI();frCur={k:'L',c:''};frClear();u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';u.pan.hidden=false;u.btn.hidden=true;u.lt.hidden=true;LT.render(u,frAvatar)}
 function frOpen(it){
  var u=frUI(),d=FRD.f[it.c];frCur=it;frClear();u.list.innerHTML='';u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';
  u.av.style.backgroundImage=frAvatar(it.c);u.nm.textContent=d.name;u.pan.hidden=false;u.btn.hidden=true;
+ u.mic.hidden=!!PREF.silent;u.lt.hidden=!(window.LT&&LT.has());   /* タスク148: 無声のときはマイクボタンを出さない(候補・文字入力はそのまま) */
  if(it.k==='C'){
   FRS.read[it.c]=1;frSave();
   if(it.again){/* 読み直し: 一度届いたぶんを一気に出す */
@@ -6365,6 +6805,138 @@ FR.onMap=function(){
 var __frSM=showMap;showMap=function(){var r=__frSM.apply(this,arguments);try{FR.onMap()}catch(e){}return r};
 var __frSV=startVid;startVid=function(){try{if(FR.ui)FR.ui.btn.hidden=true}catch(e){}return __frSV.apply(this,arguments)};
 setTimeout(function(){try{if(typeof G!=='undefined'&&G.view==='map')FR.onMap()}catch(e){}},1400);
+
+/* ===== 友達からの手紙(タスク148) =====
+   全モード共通の旅の出来事(PREF.silent に依存しない)。
+   条件: 友達A(kanpe-friends-v1 の met 成立)の host 国の「次の国」C(LTD.pages[A].pg)に着いて、C のホテルの場所に初めて入ったとき、1人1通。
+   生成は事前生成が本命: A の host 国のページか C のページを開いた(地図を見た)ときに、裏で中継の POST /letter へ頼み、保存する。間に合わないときは、ホテルに入った時点の地図でまた頼む。
+   受け取り: ホテルの場所に入るときの割りこみ(EVSLOTS/evGate の lt スロット)で、フロントの1行の場面 → 手紙の画面。生成が無い・失敗した入場では何も起きない。
+   保存: localStorage 'kanpe-letters-v1' = {gen:{A:1}, try:{A:n}, list:[{c, at, text, read, ts, fb?}]}。
+     gen=生成は1回だけ(印がついたら二度と頼まない。保存した本文が正本) / try=失敗した回数(通算。3回で代替) / at=渡した時刻(0=まだ) / ts=保存した時刻 / read=読んだ(1) / fb=内部フラグ(代替の一言。画面は同じ)。
+   材料: 性格(persona)＋国の事実1〜2件＋行動ダイジェスト(met・read・fu、seen の国ごとの大づかみな数、weak の英語文を最大2件)。日本語・個人情報・音声データは送らない。
+   失敗(オフライン・中継なし・通信エラー・日本語混じり・形が悪い)は、gen に印を付けず try を1つ増やす。エラーは出さず、ゲームは止めない。
+   通算3回失敗した友達は、その友達の CHAT の afterE(無ければ bye)を短い手紙として保存し、同じ形で届ける(fb:1)。事実が1つも無い町も、この代替で届ける。
+   読み返し: スマホ(chat.js)の「手紙入れ」。未読は 📱 のバッジに足す。🔊 で友達の声(話者ID fr_<国コード>)。
+   チェックモード(?check=1)の保存は check_shim.js が chk1: へ分ける(通常のセーブは触らない)。 */
+var LTD={"route":["doh","rvn","ath","rom","zur","fra","lon","lis","nyc","hon","syd","sin","bkk","hnd"],"city":{"doh":"Doha","rvn":"Rovaniemi","ath":"Athens","rom":"Rome","zur":"Zurich","fra":"Frankfurt","lon":"London","lis":"Lisbon","nyc":"New York","hon":"Honolulu","syd":"Sydney","sin":"Singapore","bkk":"Bangkok","hnd":"Haneda"},"persona":{"doh":"Warm and generous. Loves making hot karak tea and inviting friends to get warm. Calls people 'my friend'.","rvn":"Gentle and hopeful. Loves lighting little lanterns and making wishes. Cares about friends in a crowd.","ath":"Jolly and food-loving. Loves sharing little plates and says 'Opa!'. Gives friendly practical tips.","rom":"Sweet and upbeat. Loves gelato by the lake and picking flavors. Says 'Ciao' and 'Bellissimo'.","zur":"Calm and cozy. Loves hot chocolate and long talks. Saves seats for friends and gives careful tips.","fra":"Friendly and cheerful. Loves warm pretzels and polite manners. Likes to bring extra for friends.","lon":"Easygoing and kind. Plays the guitar for people and says 'Brilliant!'. Always ready to help.","lis":"Sweet and kind. Loves little custard tarts in the park. Says 'Ola' and 'Obrigado'.","nyc":"Laid-back and cool. Plays the saxophone at sunset and loves to chill. Says 'Hey' a lot.","hon":"Calm and gentle. Teaches slow outdoor yoga and loves deep breaths. Says 'Aloha'.","syd":"Easygoing and playful. Loves making coffee hearts. Says \"G'day\" and 'No worries'.","sin":"Hearty and hospitable. Loves chicken rice and eating together. Always says 'Come hungry!'.","bkk":"Kind and a little sentimental. Makes flower garlands and says goodbye with a big smile."},"pages":{"doh":{"pg":"ath","key":"ahotel"},"rvn":{"pg":"rom","key":"mhotel"},"ath":{"pg":"zur","key":"zhotel"},"rom":{"pg":"fra","key":"fhotel"},"zur":{"pg":"lon","key":"uhotel"},"fra":{"pg":"lis","key":"lhotel"},"lon":{"pg":"nyc","key":"nyhotel"},"lis":{"pg":"hon","key":"hnhotel"},"nyc":{"pg":"syd","key":"shotel"},"hon":{"pg":"sin","key":"sghotel"},"syd":{"pg":"bkk","key":"khotel"},"sin":{"pg":null,"key":""},"bkk":{"pg":null,"key":""}},"facts":{"rvn":["At Rovaniemi Airport there is a skylight, and a line that shows where the Arctic Circle is.","Rovaniemi Airport has an airport bus called Airport Express."],"ath":["In Greece, the EU entry system takes your face photo and fingerprints at the border. It took the place of the passport stamp in April 2026.","At Athens Airport, travelers take off their hats and sunglasses at passport control."],"rom":["At Rome Termini station, the platform number shows on the board a little before the train leaves.","Frecciarossa high-speed trains need a seat reservation, and Rome to Milan takes about three hours.","There is no direct train from Rome to Zurich. You change trains in Milan."],"zur":["In Zurich, you buy your ticket before you get on the tram.","A direct ICE train goes from Zurich to Frankfurt in about four hours."],"fra":["From Frankfurt, the ICE train goes to Brussels, and there you change to the Eurostar for London.","In Frankfurt, apple wine is served in a special jug called a Bembel.","Frankfurt has souvenir shops around the Romerberg square."],"lon":["In London, you can pay for the Tube by tapping a contactless card or a phone. You tap in and you tap out.","On the Tube escalators, people stand on the right."],"lis":["From Lisbon Airport, you can take the metro red line from Aeroporto station.","The Lisbon metro card can be recharged. You buy it from a machine at the station, one card for each person."],"nyc":["At JFK Airport, the official taxi to Manhattan has a flat fare. The tolls and the tip are extra.","A ride from someone who comes up to you at the airport is not allowed in New York. Take a taxi from the official line."],"hon":["A city bus called the W Line runs from Honolulu Airport to Waikiki.","The Waikiki Trolley is a sightseeing bus where you can get on and off. It does not go to the airport.","Honolulu's Skyline train has an airport station. It opened in October 2025.","In Hawaii, you declare plants, animals and farm products. The form is handed out on the plane."],"syd":["At Sydney Airport, SmartGate reads your passport at a kiosk first. Then the gate checks your face.","In Australia, you declare all food, plants and wood products when you arrive.","In Sydney, you can use an Opal card or a contactless card on the trains."],"sin":["The SG Arrival Card for Singapore is free. You fill it in online in the three days before you arrive.","You cannot bring chewing gum into Singapore, except special dental or medical gum.","At Changi Airport, every visitor can use the automatic immigration gates without signing up first."],"bkk":["Thailand's digital arrival card, called TDAC, is free. You can fill it in before you reach immigration.","At Suvarnabhumi Airport, the official taxi stand is between Gate 4 and Gate 7, and a machine gives you a number slip.","Suvarnabhumi Airport has an automated train that goes to the SAT-1 building."]},"seenLabel":{"nbo":"nairobi","doh":"doha","rvn":"rovaniemi","ath":"athens","rom":"rome","zur":"zurich","fra":"frankfurt","lon":"london","lis":"lisbon","nyc":"new_york","hnl":"honolulu","syd":"sydney","sin":"singapore","bkk":"bangkok","hnd":"haneda"},"max_try":3,"hotel":{"ath_ltfront":"ath_hotel1","rom_ltfront":"rom_hotel1","zur_ltfront":"zur_hotel1","fra_ltfront":"fra_hotel1","lon_ltfront":"lon_hotel1","lis_ltfront":"lis_hotel1","nyc_ltfront":"nyc_hotel1","hnl_ltfront":"hnl_hotel1","syd_ltfront":"syd_hotel1","sin_ltfront":"sin_hotel1","bkk_ltfront":"bkk_hotel1"}},LTKEY='kanpe-letters-v1';
+var LT=window.LT={busy:{},tried:{}};
+function ltLoad(){
+ var o={gen:{},try:{},list:[]};
+ try{var s=JSON.parse(localStorage.getItem(LTKEY)||'null');
+  if(s&&typeof s==='object'){
+   if(s.gen&&typeof s.gen==='object')o.gen=s.gen;
+   if(s.try&&typeof s.try==='object')o.try=s.try;
+   if(Array.isArray(s.list))o.list=s.list.filter(function(x){return x&&typeof x==='object'&&typeof x.c==='string'&&LTD.persona[x.c]&&typeof x.text==='string'&&x.text})}}catch(e){}
+ return o}
+var LTS=LT.S=ltLoad();
+function ltSave(){try{localStorage.setItem(LTKEY,JSON.stringify(LTS))}catch(e){}}
+function ltRec(c){for(var i=0;i<LTS.list.length;i++){if(LTS.list[i].c===c)return LTS.list[i]}return null}
+function ltWant(c){var p=LTD.pages[c];return !!(p&&p.pg&&FRS.met[c]&&!LTS.gen[c])}
+/* ---- 材料 ---- */
+var LT_ASCII=/^[\x20-\x7e‘’“”–—…]+$/;
+function ltPick(arr,n){var a=arr.slice(),o=[];while(a.length&&o.length<n){o.push(a.splice(Math.floor(Math.random()*a.length),1)[0])}return o}
+function ltDigest(c){
+ var sv=(typeof save!=='undefined'&&save)||{},seen=sv.seen||{},a={met:FRS.met[c]?1:0,read:FRS.read[c]?1:0,fu:(seen['fr_'+c+'_trouble']>0?1:0)+(seen['fr_'+c+'_event']>0?1:0)},cnt={},n=0;
+ Object.keys(seen).forEach(function(v){var m=/^([a-z]+)_/.exec(v),lb=m&&LTD.seenLabel[m[1]];if(lb&&seen[v]>0)cnt[lb]=(cnt[lb]||0)+Math.min(seen[v],9)});
+ var ks=Object.keys(cnt).sort(function(x,y){return cnt[y]-cnt[x]}).slice(0,8);
+ if(ks.length){a.seen={};ks.forEach(function(k){a.seen[k]=cnt[k]})}
+ var w=(sv.weak||[]).map(function(x){return String(x&&x.c||'').replace(/\*/g,'').replace(/\s+/g,' ').trim()}).filter(function(t){return t&&t.length<=140&&LT_ASCII.test(t)}).slice(0,2);
+ if(w.length)a.weak=w;
+ return a}
+function ltBody(c){
+ var p=LTD.pages[c],f=FRD.f[c];
+ return JSON.stringify({friend:{name:f.name,city:LTD.city[c],persona:LTD.persona[c]},facts:ltPick(LTD.facts[c]||[],Math.random()<.5?1:2),actions:ltDigest(c),place:'the hotel in '+LTD.city[p.pg]})}
+function ltUrl(){return (typeof RELAY_URL==='string'&&/^https:\/\//.test(RELAY_URL))?RELAY_URL.replace(/\/+$/,'')+'/letter':''}
+/* 返ってきた手紙が使えるか: 英語だけ(日本語混じりは捨てる)・40〜700字 */
+function ltClean(t){
+ if(typeof t!=='string')return '';t=t.replace(/\r/g,'').trim();
+ if(t.length<40||t.length>700||!LT_ASCII.test(t.replace(/\n/g,' ')))return '';
+ return t}
+function ltAdd(c,text,fb){
+ if(LTS.gen[c]||ltRec(c))return;
+ var r={c:c,at:0,text:text,read:0,ts:Date.now()};if(fb)r.fb=1;
+ LTS.list.push(r);LTS.gen[c]=1;ltSave()}
+function ltFallback(c){var f=FRD.f[c]||{},t=String(f.afterE||f.bye||'').trim();if(t)ltAdd(c,t,1)}
+function ltFail(c){
+ LTS.try[c]=(LTS.try[c]||0)+1;
+ if(LTS.try[c]>=LTD.max_try)ltFallback(c);
+ ltSave()}
+function ltGen(c){
+ if(LT.busy[c]||LTS.gen[c])return;LT.busy[c]=1;LT.tried[c]=1;
+ function end(){LT.busy[c]=0}
+ if(!(LTD.facts[c]||[]).length){ltFallback(c);end();return}   /* 事実が1つも無い町: 作らずに、友達の一言で届ける */
+ var url=ltUrl();
+ if(!url||navigator.onLine===false){ltFail(c);end();return}
+ var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){try{if(ac)ac.abort()}catch(e){}},14000),body;
+ try{body=ltBody(c)}catch(e){ltFail(c);end();return}
+ try{
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:body,cache:'no-store',signal:ac?ac.signal:undefined})
+   .then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(j){clearTimeout(to);var t=ltClean(j&&j.letter);if(!t)throw 0;ltAdd(c,t,0);end()})
+   .catch(function(){clearTimeout(to);ltFail(c);end()})}
+ catch(e){clearTimeout(to);ltFail(c);end()}}
+/* 地図を見たとき・ページを開いたとき: 事前生成。1ページの読み込みにつき、友達ごとに1回だけ頼む */
+LT.tick=function(){
+ Object.keys(LTD.pages).forEach(function(c){
+  if(!ltWant(c)||LT.tried[c])return;
+  var host=(FRD.f[c]||{}).host,pg=LTD.pages[c].pg;
+  if(FRPAGE===host||FRPAGE===pg)ltGen(c)})};
+/* 割りこみが始まったのに渡せていないもの(途中で閉じた等): 手紙入れに入れる */
+LT.repair=function(){
+ var f=(typeof save!=='undefined'&&save&&save.ev&&save.ev.fired)||{},ch=0;
+ LTS.list.forEach(function(r){if(!r.at&&f['lt_'+r.c]){r.at=Date.now();ch=1}});
+ if(ch)ltSave()};
+LT.isFront=function(v){return Object.prototype.hasOwnProperty.call(LTD.hotel,v)};
+LT.has=function(){return LTS.list.some(function(r){return r.at>0})};
+LT.unread=function(){var n=0;LTS.list.forEach(function(r){if(r.at>0&&!r.read)n++});return n};
+/* ---- 割りこみ(evGate): 保存された手紙があって、まだ渡していないときだけ通す ---- */
+LT.ok=function(x){var r=ltRec(x.lt);if(r&&!r.at)return true;if(!r)LT.tick();return false};
+LT.friendHere=function(){var o='';Object.keys(LTD.pages).forEach(function(c){if(LTD.pages[c].pg===FRPAGE)o=c});return o};
+/* フロント場面が終わったとき(evFinish): 手紙の画面を開き、閉じたら続きへ */
+LT.show=function(cont){
+ var c=LT.friendHere(),r=c&&ltRec(c);
+ function go(){if(cont)cont();else showMap()}
+ if(!r){go();return}
+ if(!r.at)r.at=Date.now();r.read=1;ltSave();
+ ltOverlay(r,go)};
+/* ---- 画面 ---- */
+var LTCSS='.ltv{position:fixed;inset:0;z-index:9100;background:rgba(10,14,28,.7);display:flex;align-items:center;justify-content:center;padding:12px}.ltv[hidden]{display:none}'
++'.ltp{width:100%;max-width:420px;max-height:92%;display:flex;flex-direction:column;background:#fff6d8;color:#2a1a10;border:4px solid #2a1a10;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.4)}'
++'.ltp .lth{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:3px solid #2a1a10;background:#f4e3b0}.ltp .lta{width:44px;height:44px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #2a1a10;flex:none}.ltp .ltn{flex:1;font-weight:800;font-size:17px}'
++'.ltp button{border:3px solid #2a1a10;border-radius:8px;background:#fff;font-size:20px;min-width:44px;min-height:44px;cursor:pointer;padding:0 8px;font-family:inherit;color:#2a1a10}'
++'.ltp .ltt{padding:14px 14px 16px;overflow-y:auto;white-space:pre-wrap;font-size:18px;line-height:1.5;word-break:break-word;-webkit-overflow-scrolling:touch}';
+function ltStyle(){if(LT.css)return;LT.css=1;var st=document.createElement('style');st.textContent=LTCSS;document.head.appendChild(st)}
+function ltSpeak(r){try{stopSay()}catch(e){}try{say(r.text,.9,1,function(){},'fr_'+r.c)}catch(e){}}
+function ltOverlay(r,done){
+ ltStyle();var f=FRD.f[r.c]||{},v=document.createElement('div');v.className='ltv';
+ v.innerHTML='<div class="ltp"><div class="lth"><div class="lta"></div><div class="ltn"></div><button type="button" class="ltsp" aria-label="Listen">🔊</button><button type="button" class="ltx" aria-label="Close">✕</button></div><div class="ltt"></div></div>';
+ v.querySelector('.lta').style.backgroundImage=frAvatar(r.c);v.querySelector('.ltn').textContent=f.name||'';v.querySelector('.ltt').textContent=r.text;
+ document.body.appendChild(v);
+ var closed=false;function close(){if(closed)return;closed=true;try{stopSay()}catch(e){}if(v.parentNode)v.parentNode.removeChild(v);if(FR.btn)try{FR.btn(1)}catch(e){}done()}
+ v.querySelector('.ltsp').addEventListener('click',function(){ltSpeak(r)});
+ v.querySelector('.ltx').addEventListener('click',close)}
+/* 手紙入れ(スマホの画面。chat.js の frLetters から): 一覧 → 1通を開く(🔊つき)。未読の印は読むと消える */
+LT.render=function(u,avatar){
+ var list=u.list;list.innerHTML='';u.nm.textContent='✉';
+ var rs=LTS.list.filter(function(r){return r.at>0}).sort(function(a,b){return b.at-a.at});
+ function row(r){
+  var d=document.createElement('button');d.type='button';d.className='frm f ltrow';var f=FRD.f[r.c]||{};
+  d.textContent=(f.name||'')+(r.read?'':'  ●');d.addEventListener('click',function(){open(r)});list.appendChild(d)}
+ function open(r){
+  list.innerHTML='';r.read=1;ltSave();try{FR.btn(1)}catch(e){}
+  u.av.style.backgroundImage=avatar(r.c);u.nm.textContent=(FRD.f[r.c]||{}).name||'';
+  var b=document.createElement('div');b.className='frm f';b.style.whiteSpace='pre-wrap';b.style.maxWidth='92%';b.textContent=r.text;
+  var s=document.createElement('span');s.className='frsp';s.textContent='🔊';s.addEventListener('click',function(e){e.stopPropagation();ltSpeak(r)});b.appendChild(s);list.appendChild(b);
+  var back=document.createElement('button');back.type='button';back.className='frm p';back.textContent='✉';back.addEventListener('click',function(){u.av.style.backgroundImage='none';LT.render(u,avatar)});list.appendChild(back)}
+ u.av.style.backgroundImage='none';
+ rs.forEach(row)};
+/* ---- つなぎ: 絵(フロントの場面はホテルの絵を借りる)・地図に戻ったとき ---- */
+var __ltAI=artIdFor;artIdFor=function(S){
+ var v=String(S&&S.vid||'');
+ if(LT.isFront(v)){var hv=LTD.hotel[v],rv=hv&&DLG[hv];if(rv){try{return __ltAI({vid:hv,d:rv,hub:null,ctx:null})}catch(e){}}return null}
+ return __ltAI(S)};
+var __ltSM=showMap;showMap=function(){var r=__ltSM.apply(this,arguments);try{LT.repair();LT.tick();if(window.FR&&FR.btn&&!window.__CHK&&!/[?&]fr=off/.test(location.search))FR.btn(1)}catch(e){}return r};
+setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
 
 setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rome');
 var phoQ=/[?&]pho=(\d)/.exec(location.search);if(phoQ){var PLAN={fw:["fine","fountain","flight"],mw:[{w:"fine",h:"hine"},{w:"flight",h:"hlight"},{w:"food",h:"hood"}],ss:["That is fine. Please bring it to the room."]};var sn=+phoQ[1],sq=/[&?]snd=(\w+)/.exec(location.search),sd=sq&&SND[sq[1]]?sq[1]:'f';if(sd!=='f')PLAN.fw=SND[sd].def.slice();showPho({fw:PLAN.fw,snd:sd,mw:PLAN.mw,ss:PLAN.ss,stages:sn===1?[1,2,3]:[sn]},true)}

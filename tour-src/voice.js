@@ -205,7 +205,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
   if(heardEl.parentNode)heardEl.parentNode.removeChild(heardEl);
   if(SR){setupDiag(a2,stat,toks,spans,T,card);if(G.kick)later(300,G.kick);return}
   if(G.onBlocked){var ob=G.onBlocked;G.onBlocked=null;ob('azure');return}
-  MICFAB.bind(a2);setupActionTimer(a2,stat,toks,spans,T);card.appendChild(el('div','heard nomic','マイクが使えません'))}
+  setupChips(a2,stat,toks,spans,T)}   /* タスク148: 録れないときは単語タップ(長押しは撤去) */
  function finish(why){
   if(fin)return;fin=true;listening=false;act.disabled=true;clearInterval(tick);var h0=H;H=null;
   function go(){

@@ -42,8 +42,9 @@ def drawn(pg):
 # 素材の頭px(キャップ・帽子の上端〜あご。後ろ向きはえりまで)
 HEAD = {'room-king-idle': 140, 'room-king-walk-a': 102, 'room-king-walk-b': 102, 'tk-king-back': 108, 'hall-king-back': 54,
         'n139h142-d_bag': 142, 'n139h142-d_officer2': 142, 'o2-front-officer-blue': 118, 'o2-front-officer-green-1': 118, 'o-front-woman-blonde-suit': 112,
-        'n145h114-z_info2': 114, 'n145h114-z_shop': 114, 'n145h114-z_window': 114, 'n145h114-z_board': 114,
-        'n150h114-h_front': 114}   # タスク145: 大きい場面のチューリッヒの係員(差し替え前は 112・118)／タスク150: ホノルルのホテルのフロント(差し替え前は blonde-suit の112)
+        'n145h114-z_info2': 114, 'n145h114-z_shop': 114, 'n145h114-z_window': 114, 'n145h114-z_board': 114,   # タスク145: 大きい場面のチューリッヒの係員(差し替え前は 112・118)
+        'n147h114-cust': 114, 'n147h114-board': 114, 'n147h114-ticket': 114,
+        'n150h114-h_front': 114}   # タスク147: ニューヨークの専用絵(頭114px=差し替え前の汎用と同じ高さ)／タスク150: ホノルルのホテルのフロント(差し替え前は blonde-suit の112)
 def head(d, key):
     return HEAD[key] * d[key] if key in d else None
 def say(pg, text):
@@ -61,11 +62,11 @@ with sync_playwright() as pw:
     ctx, pg = openv(br, 'doha', 'doh_bag1', walk=True); pg.wait_for_timeout(400); d = drawn(pg)
     w = [x for x in d if x.startswith('room-king-walk')]
     chk('A 歩いているあいだも 相手/キング=1.0〜1.1', bool(w) and .98 <= 142 / (102 * d[w[0]]) <= 1.12, round(142 / (102 * d[w[0]]), 3) if w else d); ctx.close()
-    for page, vid in [('zurich', 'zur_info1'), ('zurich', 'zur_shop1'), ('zurich', 'zur_board_x'), ('singapore', 'sin_immig1'), ('bangkok', 'bkk_dep_tax1'), ('newyork', 'nyc_dep_board1'),
+    for page, vid in [('zurich', 'zur_info1'), ('zurich', 'zur_shop1'), ('zurich', 'zur_board_x'), ('singapore', 'sin_immig1'), ('bangkok', 'bkk_dep_tax1'), ('newyork', 'nyc_dep_board1'), ('newyork', 'nyc_customs1'), ('newyork', 'nyc_dep_ticket1'),
                       ('sydney', 'syd_dep_gate1'), ('honolulu', 'hnl_hotel1'), ('rovaniemi', 'rvn_post1'), ('rovaniemi', 'rvn_village1')]:
         if vid == 'zur_board_x': vid = 'zur_dep_board1'
         ctx, pg = openv(br, page, vid); d = drawn(pg); k = head(d, 'tk-king-back')
-        ns = [x for x in ('o2-front-officer-blue', 'o2-front-officer-green-1', 'o-front-woman-blonde-suit', 'n145h114-z_info2', 'n145h114-z_shop', 'n145h114-z_board', 'n150h114-h_front') if x in d]
+        ns = [x for x in ('o2-front-officer-blue', 'o2-front-officer-green-1', 'o-front-woman-blonde-suit', 'n145h114-z_info2', 'n145h114-z_shop', 'n145h114-z_board', 'n147h114-cust', 'n147h114-board', 'n147h114-ticket', 'n150h114-h_front') if x in d]
         r = head(d, ns[0]) / k if k and ns else None
         chk('A %s 大きい後ろ姿で 相手/キング=1.0〜1.1' % vid, bool(r) and .98 <= r <= 1.12, round(r, 3) if r else sorted(d)); ctx.close()
     ctx, pg = openv(br, 'rovaniemi', 'rvn_village2'); d = drawn(pg)

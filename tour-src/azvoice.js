@@ -38,7 +38,7 @@ var AZV=(function(){
   if(Math.abs(pitch-1.35)<.01||Math.abs(pitch-1.75)<.01)return 'lulu';
   return null};
  A.enabled=function(){
-  try{return !A.off&&voiceRelayOn()&&!PREF.silent&&PREF.voice>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
+  try{return !A.off&&voiceRelayOn()&&PREF.voice>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
  A.note=function(sp,vo,text,src){A.trace.push({sp:sp||'',v:vo?vo.v:'',t:String(text).slice(0,80),src:src});if(A.trace.length>300)A.trace.shift()};
  A.fail=function(e){A.fails++;if(A.fails>=2){A.fails=0;A.downUntil=Date.now()+60000}};
  A.ok=function(){A.fails=0};

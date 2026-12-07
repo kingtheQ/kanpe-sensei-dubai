@@ -5,6 +5,7 @@
    (4) 進行は専用の記録(chk1:)へ。通常のセーブは変わらない(check_shim.js)。旅の骨組み(TRIP: DAY・お金・場所の鍵)は動かさない */
 (function(){
 if(!window.__CHK)return;
+/*C149DATA*/
 var OTHER_HREF='__OTHER_HREF__',OTHER_LABEL='__OTHER_LABEL__';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
@@ -16,6 +17,11 @@ css.textContent='body:has(#panel>*) #chkBtn{top:calc(env(safe-area-inset-top,0px
 +'#chkPan .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}#chkPan .pn{flex:0 0 100%;font-size:12px;color:#c9cfe4}'
 +'#chkPan button,#chkPan a.b{min-height:40px;padding:6px 10px;font:13px monospace;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px;text-decoration:none;display:inline-flex;align-items:center}'
 +'#chkPan button.on{background:#ffc72c;color:#10131f;border-color:#fff}#chkPan .x{position:sticky;top:0;float:right;background:#8a1538;border-color:#fff}#chkPan p{margin:4px 0;font-size:12px;color:#c9cfe4}'
++'#chkPan .c149{margin:6px 0 0}#chkPan .c149 details{margin:6px 0;border:1px solid #3a4260;border-radius:6px}#chkPan .c149 summary{min-height:40px;padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#fff}'
++'#chkPan .c149 .tg{padding:1px 6px;border-radius:4px;font-size:11px;background:#2f6b3a;color:#fff}#chkPan .c149 .tg.pend{background:#b8741a}#chkPan .c149 .cn{margin-left:auto;color:#ffc72c}'
++'#chkPan .c149 .in{padding:4px 8px 8px}#chkPan .c149 .ct{margin:8px 0 2px;font-size:12px;color:#9ad0e4}#chkPan .c149 .rw{margin:6px 0;padding:6px 0;border-top:1px dashed #3a4260;min-width:0}'
++'#chkPan .c149 .rw .pn{font-size:13px;color:#fff;word-break:break-all}#chkPan .c149 .rw .wh{font-size:12px;color:#c9cfe4;margin:2px 0;word-break:break-all}#chkPan .c149 .rw .row{margin:4px 0}'
++'#chkPan .c149 .rw button{flex:1 1 130px;justify-content:center;min-width:0}#chkPan .c149 .rw button.dn{background:#2f6b3a;border-color:#fff}#chkPan .c149 .pd{color:#ffb84d}#chkPan .c149 .sr{font-size:11px;color:#8d96bd;word-break:break-all}'
 +'#chkVc{position:fixed;inset:0;z-index:99992;overflow:auto;-webkit-overflow-scrolling:touch;background:#10131f;color:#fff;font:14px/1.45 monospace;padding:12px 12px 80px;box-sizing:border-box}#chkVc[hidden]{display:none}'
 +'#chkVc h2{margin:10px 0 6px;font-size:16px;color:#ffc72c}#chkVc p{margin:6px 0;font-size:13px;color:#c9cfe4}'
 +'#chkVc button{display:block;width:100%;min-height:52px;margin:8px 0;padding:8px 10px;font:13px/1.5 monospace;text-align:left;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px}'
@@ -94,11 +100,78 @@ function openPlace(pl){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk)
 var SLOTS4=['m','d','e','n'];
 function vids(p){var a=[],add=function(v){if(v&&a.indexOf(v)<0&&DLG[v])a.push(v)};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(m){add(m[1])});return a}
 function sbtn(t,fn,on){var b=el('button',on?'on':'',t);b.type='button';b.addEventListener('click',fn);return b}
+/* ===== タスク149: 変更点チェック(タスク138〜146で変わった場面だけを確認する。C149 = chk149_data.js) =====
+   確認済みは localStorage の kanpe-chk149-done。?check=1 では check_shim が chk1: へ向けるので、通常のセーブには触れない。
+   別都市の場面は、その都市のページへ ?check=1&chk149=場面ID で移り、着いた先でここ(下の c149auto)が開く */
+var C149K='kanpe-chk149-done',C149M=(location.pathname.match(/\/tour\/([a-z]+)\//)||[])[1]||'nbo',C149R=C149M==='nbo'?'./':'../';
+function c149done(){try{return JSON.parse(localStorage.getItem(C149K)||'{}')||{}}catch(e){return {}}}
+function c149set(k,on){var d=c149done();if(on)d[k]=1;else delete d[k];try{localStorage.setItem(C149K,JSON.stringify(d))}catch(e){}}
+function c149items(t){var a=[];t.all.forEach(function(g,i){a.push({key:t.n+':all'+i,g:g})});t.rows.forEach(function(r){a.push({key:t.n+':'+r.v,r:r})});return a}
+function c149find(v){var f=null;C149.tasks.forEach(function(t){c149items(t).forEach(function(it){var rs=it.r?[it.r]:it.g.r;rs.forEach(function(r){if(!f&&r.v===v)f=r})})});return f}
+function c149open(r){
+ var k=r.k||'s',v=r.v,pl,f=null;
+ if(k==='none')return false;
+ if(k==='pa'){startPA('ca');return true}
+ if(k==='place'||k==='hub'){pl=PBY[r.p];if(!pl)return false;close();var m0=modeOf(pl.id);if(m0&&MODE!==m0)setMode(m0);G.at=pl.id;showMap();
+  if(k==='place'){enterPlace(pl.id);return true}
+  enterPlace(pl.id);runStory(r.a||v);return true}
+ Object.keys(MODES).forEach(function(m){MODES[m].p.forEach(function(p){if(!f&&vids(p).indexOf(v)>=0)f=p})});
+ if(f){start(f,v,f.hub?'hub':null);return true}
+ var sl=null;(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(!sl&&s.vid===v&&DLG[v])sl=s});
+ if(sl){start(PBY[sl.key]||PBY[Object.keys(PBY)[0]],v,'ev');return true}
+ Object.keys(MODES).forEach(function(m){MODES[m].p.forEach(function(p){if(!f&&p.hub&&p.tbl&&Object.keys(p.tbl).some(function(k2){return SLOTS4.some(function(s2){return p.tbl[k2][s2]===v})}))f=p})});
+ if(f){close();var m1=modeOf(f.id);if(m1&&MODE!==m1)setMode(m1);G.at=f.id;showMap();enterPlace(f.id);runStory(v);return true}
+ return false}
+function c149go(r){
+ if(r.c===C149M||(r.k==='pa')){if(!c149open(r)){build();pan.hidden=false;var w=el('p','pd','この場面はここから直接は開けませんでした: '+r.v);pan.insertBefore(w,pan.children[2])}return}
+ location.href=C149R+(r.c==='nbo'?'':r.c+'/')+'?check=1&chk149='+encodeURIComponent(r.v)}
+function c149auto(){
+ var m=location.search.match(/[?&]chk149=([^&#]*)/);if(!m)return;
+ var v=decodeURIComponent(m[1]);try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}
+ var r=c149find(v)||{v:v,c:C149M};
+ setTimeout(function(){if(!c149open(r)){build();pan.hidden=false;pan.insertBefore(el('p','pd','自動で開けませんでした: '+v+'。下の一覧から開いてください。'),pan.children[2])}},900)}
+function c149tog(key,tg,n){
+ var on=!c149done()[key];c149set(key,on);tg.className=on?'dn':'';tg.textContent=(on?'☑':'☐')+' 確認済み';tg.setAttribute('aria-pressed',on?'true':'false');
+ var D=c149done(),tot=0,dn=0,per={};C149.tasks.forEach(function(t){var it=c149items(t),d=0;it.forEach(function(x){tot++;if(D[x.key]){dn++;d++}});per[t.n]=d+'/'+it.length});
+ var a=document.getElementById('c149all');if(a)a.textContent='全体 '+dn+'/'+tot+'件 確認済み';
+ [].forEach.call(document.querySelectorAll('#chkPan .c149 .cn'),function(e){if(per[e.dataset.t])e.textContent=per[e.dataset.t]})}
+function c149sec(){
+ var D=c149done(),tot=0,dn=0,box=el('div','c149');
+ C149.tasks.forEach(function(t){c149items(t).forEach(function(it){tot++;if(D[it.key])dn++})});
+ box.appendChild(el('h3','','変更点チェック(タスク138〜146)'));
+ var pr=el('p','','全体 '+dn+'/'+tot+'件 確認済み');pr.id='c149all';pr.style.cssText='font-size:14px;color:#ffc72c;font-weight:700';box.appendChild(pr);
+ box.appendChild(el('p','','確認済みは専用の記録(chk1:)に保存。「専用の記録を消す」で確認済みも一緒に消えます。ジャンプは別の都市なら、その都市へ移って自動で開きます。'));
+ C149.tasks.forEach(function(t){
+  var its=c149items(t),d1=0;its.forEach(function(it){if(D[it.key])d1++});
+  var det=el('details',''),sm=el('summary','');det.appendChild(sm);
+  sm.appendChild(el('b','',String(t.n)));sm.appendChild(el('span','',t.t));
+  sm.appendChild(el('span','tg'+(t.st==='pend'?' pend':''),t.st==='pend'?'反映待ち':'反映済み'));
+  var cn=el('span','cn',d1+'/'+its.length);cn.dataset.t=t.n;sm.appendChild(cn);
+  var inn=el('div','in');det.appendChild(inn);
+  if(t.st==='pend')inn.appendChild(el('p','pd','反映待ち: まだ変更前の姿が見えます(場面は開けます)。'));
+  inn.appendChild(el('p','sr','出典: '+t.src));
+  function line(it,r,head){
+   var rw=el('div','rw'),done=!!D[it.key];
+   rw.appendChild(el('div','pn',(r.n||r.v)+'  ['+r.v+']  ・'+t.n+(t.st==='pend'?'(反映待ち)':'')));
+   rw.appendChild(el('div','wh',head));
+   if(r.why)rw.appendChild(el('div','wh pd',r.why));
+   var bt=el('div','row');
+   if(!r.why&&r.k!=='none'){var j=el('button','',(r.c===C149M||r.k==='pa')?'ここで開く':(C149.cities[r.c]||r.c)+'へ移って開く');j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)}
+   var tg=el('button',done?'dn':'',(done?'☑':'☐')+' 確認済み');tg.type='button';tg.setAttribute('aria-pressed',done?'true':'false');
+   tg.addEventListener('click',function(){c149tog(it.key,tg,t.n)});
+   bt.appendChild(tg);rw.appendChild(bt);return rw}
+  t.all.forEach(function(g,i){var it=its[i],D2=D[it.key];var rw=el('div','rw');rw.appendChild(el('div','pn','全場面: '+g.t));
+   var bt=el('div','row');g.r.forEach(function(r){var j=el('button','',(r.n||r.v)+' ['+r.v+']'+(r.c===C149M?'':' →'+(C149.cities[r.c]||r.c)));j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)});
+   var tg=el('button',D2?'dn':'',(D2?'☑':'☐')+' 確認済み');tg.type='button';tg.setAttribute('aria-pressed',D2?'true':'false');tg.addEventListener('click',function(){c149tog(it.key,tg,t.n)});bt.appendChild(tg);rw.appendChild(bt);inn.appendChild(rw)});
+  var last=null;t.rows.forEach(function(r){var it={key:t.n+':'+r.v};if(r.c!==last){last=r.c;inn.appendChild(el('div','ct',C149.cities[r.c]||r.c))}inn.appendChild(line(it,r,r.w))});
+  box.appendChild(det)});
+ return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
+ pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
@@ -141,4 +214,5 @@ function build(){
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
+c149auto();
 })();

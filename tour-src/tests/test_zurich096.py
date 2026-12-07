@@ -38,7 +38,7 @@ chk('発車標の別素材: 明るい字の画素がある(行き先と番号)�
 import data
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('場面は10本', sorted(SC) == sorted(ALL), len(SC))
-chk('入国審査・出国審査・搭乗口の場面を作っていない(ID に immig/depimmig/gate が無い・zur_ は10本だけ)', len([x for x in data.D if x['id'].startswith('zur_') and not x['id'].endswith('_ev_merchant')]) == 10 and not any(re.search('immig|gate|passport', i) for i in ALL))
+chk('入国審査・出国審査・搭乗口の場面を作っていない(ID に immig/depimmig/gate が無い・zur_ は10本だけ)', len([x for x in data.D if x['id'].startswith('zur_') and not x['id'].endswith('_ev_merchant') and not x['id'].endswith('_ltfront')]) == 10 and not any(re.search('immig|gate|passport', i) for i in ALL))
 txt = {}
 for i, x in SC.items():
     ps = x['pairs']

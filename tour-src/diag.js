@@ -12,8 +12,8 @@ function setupDiag(act,stat,toks,spans,T,card){
  function fallback(msg){
   if(typeof DREC!=='undefined')DREC.mute();
   if(G.onBlocked){var ob=G.onBlocked;G.onBlocked=null;fin=true;ob(msg);return}  /* 終わりの場面: マイクが使えないときは、ルルが読む形にかえる */
-  var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);listening=false;MICFAB.bind(a2);
-  setupActionTimer(a2,stat,toks,spans,T);card.appendChild(el('div','heard nomic',msg))}
+  var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);listening=false;
+  setupChips(a2,stat,toks,spans,T)}   /* タスク148: 録れないときは単語タップ(長押しは撤去) */
  function finish(why){
   if(fin)return;fin=true;try{if(rec){var r0=rec;rec=null;r0.abort()}}catch(e){}Snd.duck(0);listening=false;act.disabled=true;
   var txt=segs.join(' ').trim(),res=analyze(tg,txt);
