@@ -240,6 +240,8 @@ def friend_voices(table, taken=()):
     return out
 
 
+# タスク150: 絵の性別と声の性別が食い違う既知の話者。声の選び方だけ、ここの性別のまま(=変更前と同じ声)にする。絵の性別は speaker_gender.py が正本で、PMが声の性別を決めるまでの据え置き
+VOICE_HOLD = {'hnl:h_bagst': 'm'}
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
@@ -325,17 +327,18 @@ def build_map(D, table=None, sp_info=None, order=None):
         if g is None:
             r['how'] = '性別の登録が無い（従来の読み上げのまま。speaker_gender.py に登録する）'; continue
         r.update(gender=g[0], basis=g[1], memo=g[2], sprite=g[0])
+        gv = VOICE_HOLD.get(key, g[0])   # 声の選び方に使う性別(通常は絵の性別と同じ)
         role = classify(r['who'].split(' / ')[0] if r['who'] else '', sp)
         r['role'] = role; pro = role in PRO; r['pro'] = pro
         trows = table[host]
         # 候補: 表の役に合う行 → その国のほかの行 → (プロ役) 標準ロケールの声 / (地元の役) 同じ性別の全国の声
         by_role, seen_r = [], set()
         for rr in CHAIN.get(role, []):
-            c_ = [x for x in trows if rr in x['roles'] and x['gender'] == g[0] and (not pro or x['locale'] in STD_LOCALES)]
+            c_ = [x for x in trows if rr in x['roles'] and x['gender'] == gv and (not pro or x['locale'] in STD_LOCALES)]
             if c_: by_role.append((rr, c_)); 
-        rest = [x for x in trows if x['gender'] == g[0] and (not pro or x['locale'] in STD_LOCALES)]
+        rest = [x for x in trows if x['gender'] == gv and (not pro or x['locale'] in STD_LOCALES)]
         pref = STD_PREF.get(host, STD_LOCALES)
-        ext = [x for x in allv.values() if x['gender'] == g[0] and (not pro or x['locale'] in STD_LOCALES) and x['voice'] != SAGE['voice']]   # 賢者の声(Alfie)は、表の行にある場合のほかは使わない
+        ext = [x for x in allv.values() if x['gender'] == gv and (not pro or x['locale'] in STD_LOCALES) and x['voice'] != SAGE['voice']]   # 賢者の声(Alfie)は、表の行にある場合のほかは使わない
         fam = pref if pro else LOCAL_FAMILY.get(host, ())
         ext.sort(key=lambda x: fam.index(x['locale']) if x['locale'] in fam else 99)
         fam_rank = lambda v, fam=fam: fam.index(allv[v]['locale']) if allv[v]['locale'] in fam else 99
@@ -358,7 +361,7 @@ def build_map(D, table=None, sp_info=None, order=None):
         tier_vs = _dedupe([v for lab, vs in tiers if lab == how for v in vs])
         ideal = min(tier_vs, key=lambda v: used_n[(host, v)]) if tier_vs else pick
         if ideal != pick and how != '空きなし（重なり）': how += '／隣の話者と声が重ならないよう別の声へ'
-        r['voice'] = pick; r['how'] = how
+        r['voice'] = pick; r['how'] = how + ('／【据え置き(タスク150)】絵は%s・声は%sのまま。PMの判断待ち' % ('女性' if g[0] == 'f' else '男性', '男' if gv == 'm' else '女') if key in VOICE_HOLD else '')
         r['rate'] = PRO_RATE if pro else NPC_RATE
         out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
     return out, list(rows.values())
@@ -403,7 +406,7 @@ def check(table, out, D=None, order=None):
     for k, v in out.items():
         g = SG.gender_of(k)
         if g is None: bad.append('性別の登録が無い話者に声が付いた: %s' % k)
-        elif vg.get(v) != g[0]: bad.append('声の性別が絵の性別と違う: %s 絵=%s 声=%s(%s)' % (k, g[0], v, vg.get(v)))
+        elif vg.get(v) != VOICE_HOLD.get(k, g[0]): bad.append('声の性別が絵の性別と違う: %s 絵=%s 声=%s(%s)' % (k, g[0], v, vg.get(v)))
     if D is not None and order is not None:
         for va, a, vb, b, v in adjacency_conflicts(out, D, order):
             bad.append('隣の場面で声が重なる: %s(%s) と %s(%s) が %s' % (va, a, vb, b, v))
