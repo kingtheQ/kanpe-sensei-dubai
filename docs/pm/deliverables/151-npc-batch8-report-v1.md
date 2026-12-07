@@ -100,4 +100,4 @@ smart・sec＝56（o-front-officer-green-1）／abf・pcheck＝56（o-front-offi
 
 ## プッシュ
 取り込み後に再実行：test_npc131・139・144・145・146・147・150・151・152・153、task138・140・141・142・143、voice135、sydney102、newyork100・honolulu101・bangkok104・singapore103、azure127、azgain153、check149 はすべて OK（NG 0）。test_npc152 は取り込み前に1回だけ「C-cx driver」が不合格になったが、同じ状態で再実行2回とも合格（変更前mainでも合格）で、実行の揺れ。取り込み後は build.py を回し直してtour/と声の一覧を再生成した。
-（コミットID・プッシュ結果は完了報告に記載）
+mainへプッシュした（d7cdae7..14b98cc）。
