@@ -1156,6 +1156,8 @@ SP.sg_front={pitch:1.08,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]
 SP.sg_check={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_board={pitch:1.04,m:[[trav({hair:'cap'}),P(5,{o:'#1f3a6a',p:'#2b2b33',h:'#3b2a1f'})]]};
 SP.sg_gate={pitch:1.0,m:[[trav({hair:'cap'}),P(4,{o:'#2a5a3a',p:'#2b2b33',h:'#241a14'})]]};
+/* タスク153: シンガポール11人の専用絵(作り方 tour-src/art/prep_npc153.py)。png=コード描画の画面用(頭25px)。足もとは139・147と同じ(pcx=228・pby=147。表示の既定値と同じ)。読めないときはドット絵のまま */
+['guide','lane','cust','mrt','hawk','pass','front','ktv','check','board','gate'].forEach(function(k){SP['sg_'+k].png='n153-'+k;SP['sg_'+k].pcx=228;SP['sg_'+k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGS_SIN = r"""
