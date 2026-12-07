@@ -1106,6 +1106,8 @@ SP.s_check={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#e0a020',p:'#2a2a33',h:'#c
 SP.s_sec={pitch:.98,m:[[trav({hair:'cap'}),P(4,{o:'#2a5a8a',p:'#2b2b33',h:'#241a14'})]]};
 SP.s_pcheck={pitch:1.02,m:[[trav({}),P(5,{o:'#1f3a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.s_board={pitch:1.06,m:[[trav({hair:'cap'}),P(5,{o:'#2a5a8a',p:'#2b2b33',h:'#5a3a24'})]]};
+/* タスク151: シドニー11人の専用絵(作り方 tour-src/art/prep_npc151.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
+['smart','abf','quar','train','barista','shop','front','check','sec','pcheck','board'].forEach(function(k){SP['s_'+k].png='n151-'+k;SP['s_'+k].pcx=228;SP['s_'+k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGS_SYD = r"""
