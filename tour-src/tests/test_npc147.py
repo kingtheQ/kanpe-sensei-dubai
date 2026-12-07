@@ -82,8 +82,8 @@ def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ARTFAIL:ARTFAIL,SP:SP};" + HOOK, 1))
 INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
-        "window.__drawn={};(function(){var o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i){"
-        "if(i&&i.src){var m=i.src.match(/npc\\/([^\\/]+)\\.png/);if(m)window.__drawn[m[1]]=this.canvas.id}return o.apply(this,arguments)}})();"
+        "window.__drawn={};window.__sc={};(function(){var o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i){"
+        "if(i&&i.src){var m=i.src.match(/npc\\/([^\\/]+)\\.png/);if(m)window.__drawn[m[1]]=this.canvas.id;var a=arguments,k=a.length===5?a[3]/i.naturalWidth:a.length===9?a[7]/a[3]:1;var m2=i.src.match(/\\/([^\\/]+)\\.png/);if(m2&&i.naturalWidth)window.__sc[m2[1]]=k}return o.apply(this,arguments)}})();"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
@@ -98,7 +98,7 @@ with sync_playwright() as pw:
         pg.goto('%s/%s/index.html?check=1' % (base, page)); pg.wait_for_timeout(1000)
         found = pg.evaluate("(v)=>{var T=window.__T,pl=null;for(var k in T.PBY){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=k}if(!pl)return false;T.startVid(T.PBY[pl],v,'ev');return true}", vid)
         pg.wait_for_timeout(3500)
-        r = pg.evaluate("()=>{var a=document.getElementById('sceneA');return {drawn:window.__drawn,err:window.__errs,fail:Object.keys(__T.ARTFAIL),art:!!a&&!a.hidden,vid:__T.G.scene&&__T.G.scene.vid}}")
+        r = pg.evaluate("()=>{var a=document.getElementById('sceneA');return {drawn:window.__drawn,sc:window.__sc,err:window.__errs,fail:Object.keys(__T.ARTFAIL),art:!!a&&!a.hidden,vid:__T.G.scene&&__T.G.scene.vid}}")
         r['found'] = found
         if shot and SHOTS:
             os.makedirs(SHOTS, exist_ok=True)
@@ -113,13 +113,12 @@ with sync_playwright() as pw:
         if ok: shown.append(key)
         chk('C %s(%s): n147h%d-%s のPNGで表示・汎用(%s)は出ない・エラー0・読み込み失敗0' % (key, vid, hp, key, old), ok, '' if ok else r)
     chk('C 10人中 %d人が表示' % len(shown), len(shown) == 10)
-    # C2. 頭の大きさの基準(タスク138): 相手の頭が114pxの3人は、ルル・キングも大きい後ろ姿(tk-)。56pxの7人は今までの後ろ姿(hall-)
+    # C2. 頭の大きさの基準(タスク138・142): ふたりは大きい後ろ姿(tk-。キングの頭108px×画面の縮尺)で、相手の頭(素材の頭px×画面の縮尺)÷キングの頭 = 0.98〜1.12
     for key, (g, vid, old, hp) in TABLE.items():
-        r = run(vid)
-        want = ('tk-lulu-back', 'tk-king-back') if hp == 114 else ('hall-lulu-back', 'hall-king-back')
-        other = ('hall-lulu-back', 'hall-king-back') if hp == 114 else ('tk-lulu-back', 'tk-king-back')
-        ok = all(w in r['drawn'] for w in want) and not any(o in r['drawn'] for o in other)
-        chk('C2 %s(頭%d): ルル・キングは %s' % (key, hp, want[0][:2]), ok, '' if ok else sorted(r['drawn']))
+        r = run(vid); sc = r['sc']; nm = 'n147h%d-%s' % (hp, key)
+        ok = all(w in r['drawn'] for w in ('tk-lulu-back', 'tk-king-back')) and not any(o in r['drawn'] for o in ('hall-lulu-back', 'hall-king-back')) and nm in sc and 'tk-king-back' in sc
+        ratio = hp * sc[nm] / (108 * sc['tk-king-back']) if ok else None
+        chk('C2 %s(頭%d): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = %s(0.98〜1.12)' % (key, hp, ratio and round(ratio, 3)), bool(ratio) and .98 <= ratio <= 1.12, '' if ok else sorted(r['drawn']))
     for key, (g, vid, old, hp) in TABLE.items():
         r = run(vid, block=r'.*/npc/n147h\d+-.*', shot='fb1_' + key)
         ok = not r['art'] and r['drawn'].get('n147-' + key) == 'scene' and not r['err']
