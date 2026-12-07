@@ -72,11 +72,11 @@ for k, (g, vid, old, hp) in TABLE.items():
     if not (SG.gender_of(sk) and SG.gender_of(sk)[0] == g and r and r['voice'] and vg[r['voice']] == g and SG.SPEAKER_ART.get(sk) == 'n152h%d-%s' % (hp, k)):
         mis.append((k, SG.gender_of(sk), r and r['voice'] and vg[r['voice']], SG.SPEAKER_ART.get(sk)))
 chk('D 絵の登録 = 指示書の表(11人)・SPEAKER_ART が n152h<頭px>-<キー>', all(SG.gender_of('bkk:b_' + k) and SG.gender_of('bkk:b_' + k)[0] == TABLE[k][0] and SG.SPEAKER_ART.get('bkk:b_' + k) == 'n152h%d-%s' % (TABLE[k][3], k) for k in TABLE))
-# 声の割り当ては変えていない(タスク135。本タスクでは一切変えない): 差し替え前(main f2f35fe・895037c)の声と同じ
-BEFORE = {'immig': 'en-US-JaneNeural', 'guide': 'en-US-JasonNeural', 'tguide': 'en-US-GuyNeural', 'driver': 'en-SG-WayneNeural', 'rail': 'en-US-AmberNeural',
+# 声の割り当て: 絵の性別と合わなかった guide だけを女性の声(Nancy)に付け替えた(タスク156。PM判断。付け替え前は en-US-JasonNeural)。ほかの10人は差し替え前(main f2f35fe・895037c)の声と同じ
+BEFORE = {'immig': 'en-US-JaneNeural', 'guide': 'en-US-NancyNeural', 'tguide': 'en-US-GuyNeural', 'driver': 'en-SG-WayneNeural', 'rail': 'en-US-AmberNeural',
           'pier': 'en-US-CoraNeural', 'cafe': 'en-SG-WayneNeural', 'front': 'en-US-RogerNeural', 'ck': 'en-US-JasonNeural', 'tax': 'en-US-SaraNeural', 'sat': 'en-US-GuyNeural'}
-chk('D 11人の声の割り当ては差し替え前と同じ(声は変えていない)', all(R['bkk:b_' + k]['voice'] == v for k, v in BEFORE.items()), {k: R['bkk:b_' + k]['voice'] for k, v in BEFORE.items() if R['bkk:b_' + k]['voice'] != v})
-chk('D 絵の性別と声の性別の食い違いは b_guide の1人だけ(絵=女・声=男。VOICE_HOLD で据え置き。PMへの確認事項)', sorted(m[0] for m in mis) == ['guide'] and 'bkk:b_guide' in V.VOICE_HOLD and mis[0][1][0] == 'f' and mis[0][2] == 'm', mis)
+chk('D 11人の声の割り当て: guide は付け替え後の女性の声・ほかの10人は差し替え前と同じ', all(R['bkk:b_' + k]['voice'] == v for k, v in BEFORE.items()), {k: R['bkk:b_' + k]['voice'] for k, v in BEFORE.items() if R['bkk:b_' + k]['voice'] != v})
+chk('D 絵の性別と声の性別の食い違いは0人(b_guide は絵=女・声=女に付け替え済み。VOICE_HOLD は空)', not mis and V.VOICE_HOLD == {} and vg[R['bkk:b_guide']['voice']] == 'f', mis)
 mis2 = [n for k, t, n in jobs if SG.SPRITE_GENDER.get(n, ('',))[0] != TABLE[k][0] or SG.SPRITE_GENDER[n][1] != 'n']
 chk('D 絵%d点すべてが SPRITE_GENDER に表の性別・根拠 n で登録' % len(jobs), not mis2, mis2)
 # ---- C・E・F ----

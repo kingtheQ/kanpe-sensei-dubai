@@ -241,12 +241,13 @@ def friend_voices(table, taken=()):
 
 
 # 絵の性別と声の性別が食い違う既知の話者を据え置くときだけ、ここに '国:話者ID': 声の性別 を書く(声の選び方だけ、書いた性別のままになる。絵の性別は speaker_gender.py が正本。PMが声の性別を決めるまでの据え置き)。
-# タスク152: 'bkk:b_guide': 'm' を据え置き中。タスク150の 'hnl:h_bagst': 'm' は、PM決定(150の質問1)により外した(声は絵＝女性に追従する)
-VOICE_HOLD = {'bkk:b_guide': 'm'}
+# いま据え置き中の話者はいない(空)。タスク150の 'hnl:h_bagst': 'm' はPM決定(150の質問1)で、タスク152の 'bkk:b_guide': 'm' はPM決定(絵に合わせて女性の声へ。タスク156)で外した(声は絵＝女性に追従する)
+VOICE_HOLD = {}
 # 絵の性別に合わせて声を差し替えたとき、ほかの話者の声が玉突きで動かないようにするための指定。
 # 1周目は従来の性別(ここに書いた性別)で全員の声を決め、そのあと2周目でこの話者だけ絵の性別に合う声へ選び直す(ほかの話者の声は1周目のまま)。
 # タスク150の質問1のPM決定で 'hnl:h_bagst'(絵＝女性)を男声(Brandon)から女声へ。1周目を男のままにしないと、ホノルル3人とバンコク7人の声が玉突きで変わる
-VOICE_PASS1 = {'hnl:h_bagst': 'm'}
+# タスク156: 'bkk:b_guide'(絵＝女性)も同じく、男声(Jason)から女声へ。1周目を男のままにしないと、ほかの話者の声が玉突きで動く
+VOICE_PASS1 = {'hnl:h_bagst': 'm', 'bkk:b_guide': 'm'}
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
@@ -369,7 +370,7 @@ def build_map(D, table=None, sp_info=None, order=None):
         tier_vs = _dedupe([v for lab, vs in tiers if lab == how for v in vs])
         ideal = min(tier_vs, key=lambda v: used_n[(host, v)]) if tier_vs else pick
         if ideal != pick and how != '空きなし（重なり）': how += '／隣の話者と声が重ならないよう別の声へ'
-        if final: how += '／【声を絵の性別(女性)に差し替え(タスク150の質問1・PM決定)】従来は%s(男声)。ほかの話者の声は動かさない' % old
+        if final: how += '／【声を絵の性別(女性)に差し替え(PM決定。h_bagst=タスク150の質問1・b_guide=タスク156)】従来は%s(男声)。ほかの話者の声は動かさない' % old
         r['voice'] = pick; r['how'] = how + ('／【据え置き(タスク150)】絵は%s・声は%sのまま。PMの判断待ち' % ('女性' if g[0] == 'f' else '男性', '男' if gv == 'm' else '女') if key in VOICE_HOLD else '')
         r['rate'] = PRO_RATE if pro else NPC_RATE
         out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
