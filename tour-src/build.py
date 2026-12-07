@@ -740,6 +740,8 @@ SP.r_gate2={pitch:.93,m:[[trav({hair:'cap'}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#5a
 /* タスク131: 正式な絵に差し替えた相手(意味は SPD の同じ箇所を参照) */
 SP.r_family.png='n131s-rvn-family';SP.r_family.pcx=226;SP.r_family.pby=147;
 SP.r_nguest.png='n131s-rvn-blanket';SP.r_nguest.pcx=230;SP.r_nguest.pby=147;
+/* タスク144: スタッフ絵バッチ2(ロヴァニエミ21人)。絵が読めないときは、今までのドット絵のまま。足もとは139と同じ(pcx=228・pby=147) */
+['r_officer','r_officer2','r_bag','r_skier','r_info','r_wifi','r_stop','r_driver','r_santa','r_herder','r_hfront','r_ck1','r_ck2','r_sec1','r_sec2','r_shop1','r_shop2','r_waiter1','r_diner','r_gate1','r_gate2'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景: 夜の群青・雪の青白・灯りの橙。オーロラの緑は 到着ロビーの実画(art.js の rvnlobby)にだけ出る。
 # 看板の文言は確認済みのものだけ(ロビー: ROVANIEMI / Arrivals / Welcome to Rovaniemi Airport、Wi-Fi名、バスの 8 と AIRPORT EXPRESS)。それ以外の文字は置かない。
@@ -853,6 +855,8 @@ SP.a_officer={pitch:.86,m:[[trav({hair:'cap'}),P(5,{o:'#2b3a5a',p:'#2b2b33',h:'#
 SP.a_officer2={pitch:1.14,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.a_tout={pitch:.82,m:[[trav({hair:'curly'}),P(3,{o:'#d06a2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.a_driver={pitch:.9,m:[[trav({hair:'cap'}),P(5,{o:'#e0a21a',p:'#14141a',h:'#3b2a1f'})]]};
+/* タスク144: スタッフ絵バッチ2(アテネ2人)。絵が読めないときは、今までのドット絵のまま */
+['a_tout','a_driver'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 SP.a_metro={pitch:1.06,m:[[trav({hair:'long'}),P(4,{o:'#1f5a8a',p:'#2a2a33',h:'#a07a4a'})]]};
 SP.a_waiter={pitch:.93,m:[[trav({}),P(1,{o:'#e8e4d8',p:'#2a2a33',h:'#241a14'})]]};
 SP.a_shop={pitch:1.12,m:[[trav({hair:'curly'}),P(2,{o:'#a02a2a',p:'#2a2a33',h:'#5a3a24'})]]};
@@ -909,6 +913,8 @@ SP.m_tk={pitch:.92,m:[[trav({hair:'cap'}),P(4,{o:'#c8182a',p:'#2a2a33',h:'#241a1
 SP.m_board={pitch:1.18,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
 SP.m_pax={pitch:.98,m:[[trav({}),P(2,{o:'#3a5a8a',p:'#2a2a33',h:'#14141a',pack:1})]]};
 SP.m_cond={pitch:.88,m:[[trav({hair:'cap'}),P(5,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
+/* タスク144: スタッフ絵バッチ2(ローマ6人)。絵が読めないときは、今までのドット絵のまま */
+['m_tout','m_info','m_rank','m_driver','m_pax','m_cond'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGM = r"""
