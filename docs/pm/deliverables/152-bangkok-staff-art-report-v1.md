@@ -101,4 +101,5 @@ immig・guide・sat＝56（o-front-officer-blue／green-1）／tguide・front・
 2. タスク139の28人の大きい版は頭身そろえの対象外のまま（指示書どおり）。そろえる場合は別タスクとして依頼してほしい。
 
 ## プッシュ
-（完了報告の下に追記）
+最新のmain（895037c＝タスク150）を取り込み済み。衝突は art.js の ART_BIG・artHeadZ の1行ずつと test_task138 の頭px表（どちらも足し算型なので両方残した）。統合後に再実行：test_npc152・npc131/139/144/145/146/147/150・task138/140/141/142/143・voice135・bangkok104・newyork100・honolulu101・check149 はすべて全項目OK（変更前に無い不合格は無い）。`python3 tour-src/build.py` で tour/ と声の一覧を作り直してからコミットした。
+mainへプッシュした：コミット b0b2355（895037c..b0b2355、2026-12-07）。
