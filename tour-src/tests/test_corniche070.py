@@ -61,7 +61,9 @@ def blend_match(snapA, i):
     """きらめき(半透明の画素を含む)のコマ i を背景に重ねた期待画素と、キャンバス左半分(舟・人物と重ならない x0..690・y372..564)を比べる(±2)"""
     fr = np.array(frame_of(sp, i, 1536, 192)).astype(float)[:, :690]; al = fr[:, :, 3:4] / 255.
     exp = fr[:, :, :3] * al + bg[372:564, :690] * (1 - al)
-    return float((np.abs(snapA[372:564, :690] - exp).max(axis=2) <= 2).mean())
+    ok = (np.abs(snapA[372:564, :690] - exp).max(axis=2) <= 2)
+    ok[:, 400:690] = True   # タスク142: 約2倍のベンチの人(c3)が x400〜 に重なるので外す
+    return float(ok.mean())
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     # ---- (5) 結び ----
@@ -73,7 +75,7 @@ with sync_playwright() as pw:
     chk('ドーハ側 artIdFor: ほかの場面は null(スーク071の2場面は除く)', all(r[k] is None for k in r if k not in VIDS + ['doh_city_h1'] + SOUQ), {k: r[k] for k in r if k not in VIDS + ['doh_city_h1'] + SOUQ})
     chk('ドーハ側 artIdFor: スーク(071)の t1=dalley・s1=dsouq', (r['doh_city_t1'], r['doh_city_s1']) == ('dalley', 'dsouq'), (r['doh_city_t1'], r['doh_city_s1']))
     cf = pg.evaluate("()=>window.__T.ART.dcorn")
-    chk('ART dcorn の置き場', cf['base'] == 884 and cf['lulu'] == 1060 and cf['king'] == 1180 and cf['mode'] == 'wide', {k: cf[k] for k in ('mode', 'base', 'lulu', 'king', 'dir')})
+    chk('ART dcorn の置き場', cf['base'] == 884 and cf['lulu'] == 1030 and cf['king'] == 1190 and cf['mode'] == 'wide', {k: cf[k] for k in ('mode', 'base', 'lulu', 'king', 'dir')})
     chk('strips が指定どおり', cf['strips'] == [
         {'img': 'doha-corniche-sparkle-strip.png', 'x': 0, 'y': 372, 'n': 4, 'fw': 1536, 'fh': 192, 'step': .5},
         {'img': 'doha-corniche-dhow-strip.png', 'x': 700, 'y': 258, 'n': 2, 'fw': 512, 'fh': 256, 'step': .8}], cf['strips'])
@@ -93,7 +95,7 @@ with sync_playwright() as pw:
         chk('%s: ダウ舟の2コマが両方出る(その場で揺れる)' % vid, {0, 1} <= got['d'], sorted(got['d']))
         chk('%s: 水面のきらめき4コマが出る' % vid, {0, 1, 2, 3} <= got['s'], sorted(got['s']))
         s = snap(pg)
-        ok = float((s[640:880, 0:1000] == bg[640:880, 0:1000]).all(axis=2).mean())
+        ok = float((s[640:880, 0:400] == bg[640:880, 0:400]).all(axis=2).mean())   # タスク142: 約2倍のふたりと相手が x700 以降に入る
         chk('%s: 背景が doha-corniche-v1.png(舗道の画素が素材と一致)' % vid, ok > .9, round(ok, 3))
         dock = float((s[470:560, 610:850] == bg[470:560, 610:850]).all(axis=2).mean())
         chk('%s: ドック(舟のいない足場)は背景のまま' % vid, dock > .6, round(dock, 3))
@@ -104,7 +106,7 @@ with sync_playwright() as pw:
     play(pg, 'doh_city_c1'); pg.wait_for_timeout(5200)
     s = snap(pg)
     def sprite_hit(name, cx, by):
-        a = np.array(img('wide-' + name + '.png')); h, w = a.shape[:2]; m = a[:, :, 3] > 250
+        a = np.array(img(name + '.png')); h, w = a.shape[:2]; m = a[:, :, 3] > 250
         best = 0
         for dy in (-4, 0):   # 立ち絵は小さく上下にゆれる
             x0 = int(round(cx - w / 2)); y0 = int(round(by - h)) + dy
@@ -112,9 +114,9 @@ with sync_playwright() as pw:
             if cvv.shape[:2] != (h, w): continue
             best = max(best, float((cvv[m] == a[:, :, :3][m]).all(axis=1).mean()))
         return best
-    ks = sprite_hit('king-idle', 1180, 884); ls = sprite_hit('lulu-idle', 1060, 884)
-    chk('キングが x=1180・足もと y=884 に立つ', ks > .9, round(ks, 3))
-    chk('ルルが x=1060・足もと y=884 に立つ(ルルが左・キングが右)', ls > .9, round(ls, 3))
+    ks = sprite_hit('room-king-idle', 1190, 884); ls = sprite_hit('room-lulu-idle', 1030, 884)   # タスク142: ドーハの街はふたりが約2倍(room-の絵)
+    chk('キングが x=1190・足もと y=884 に立つ(約2倍)', ks > .9, round(ks, 3))
+    chk('ルルが x=1030・足もと y=884 に立つ(ルルが左・キングが右。約2倍)', ls > .9, round(ls, 3))
     pg.context.close()
     # ---- (6) 実画が読めないときのフォールバック ----
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1)

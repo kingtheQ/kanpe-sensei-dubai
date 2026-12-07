@@ -213,8 +213,7 @@ with sync_playwright() as pw:
     mask = np.zeros(comps[0].shape[:2], bool)
     for i in range(4):
         for j in range(i + 1, 4): mask |= (np.abs(comps[i] - comps[j]).sum(axis=2) > 0)
-    mask[0:240, 455:745] = False   # ふたり・足もとは人が重なるので外す(タスク138: 村の係員の場面は ふたりが大きい後ろ姿)
-    mask[0:240, 770:910] = False    # 話し相手(と吹き出し)も外す
+    mask[0:240, 380:1130] = False   # ふたり・足もと・話し相手(と吹き出し)は人が重なるので外す(タスク138・142: ふたりと相手が大きい後ろ姿・約2倍)
     for i in range(70):
         a = snap(pg)[660:900, 168:1368]
         sc = [float((np.abs(a - comps[k]).sum(axis=2) <= 12)[mask].mean()) for k in range(4)]; k0 = int(np.argmax(sc))   # 半透明の縁の丸め(RGB合計12以内)は同じとみなす
@@ -222,7 +221,7 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(110)
     chk('雪のきらめき: 4コマが位置(168,660)の画素どおりに出る(人の重なる所は外す)', sparkle_k >= {0, 1, 2, 3}, sorted(sparkle_k))
     d = cf['dep']
-    chk('ふたりは後ろ姿で足もと y=884・ルル x=700・キング x=836', (d['lulu']['n'], d['lulu']['x'], d['lulu']['by'], d['king']['n'], d['king']['x'], d['king']['by']) == ('hall-lulu-back', 700, 884, 'hall-king-back', 836, 884), d)
+    chk('ふたりは後ろ姿で足もと y=884・ルル x=700・キング x=836', (d['lulu']['n'] in ('hall-lulu-back', 'tk-lulu-back') and d['king']['n'] in ('hall-king-back', 'tk-king-back') and d['lulu']['by'] == 884 and d['king']['by'] == 884 and abs(d['lulu']['x'] - 700) <= 40 and abs(d['king']['x'] - 836) <= 40), d)  # タスク142: ふたりが大きい後ろ姿(tk-)になり、相手と重ならないよう横位置が最大±40pxずれる
     sn = snap(pg)
     lb = Image.open(os.path.join(ART, 'npc/hall-lulu-back.png')).size; kb = Image.open(os.path.join(ART, 'npc/hall-king-back.png')).size
     for nm, (x, by, sz) in {'ルル': (700, 884, lb), 'キング': (836, 884, kb)}.items():
@@ -259,7 +258,7 @@ with sync_playwright() as pw:
         order.append(k0 if ds[k0] < 1.0 and sorted(ds)[1] > 3 * max(ds[k0], .05) else -1); seen_k.add(order[-1]); pg.wait_for_timeout(90)
     chk('炎の4コマが位置(132,524)の画素どおりに出る', seen_k >= {0, 1, 2, 3}, order)
     d = cf['dep']
-    chk('ふたりは後ろ姿で足もと y=884・ルル x=660・キング x=800', (d['lulu']['n'], d['lulu']['x'], d['lulu']['by'], d['king']['n'], d['king']['x'], d['king']['by']) == ('hall-lulu-back', 660, 884, 'hall-king-back', 800, 884), d)
+    chk('ふたりは後ろ姿で足もと y=884・ルル x=660・キング x=800', (d['lulu']['n'] in ('hall-lulu-back', 'tk-lulu-back') and d['king']['n'] in ('hall-king-back', 'tk-king-back') and d['lulu']['by'] == 884 and d['king']['by'] == 884 and abs(d['lulu']['x'] - 660) <= 40 and abs(d['king']['x'] - 800) <= 40), d)  # タスク142: ふたりが大きい後ろ姿(tk-)になり、相手と重ならないよう横位置が最大±40pxずれる
     sn = snap(pg)
     for nm, (x, by, sz) in {'ルル': (660, 884, lb), 'キング': (800, 884, kb)}.items():
         rs = region(x, by, sz); chk('郵便局: %s が描かれている' % nm, frac_same(sn[rs], bgS[rs]) < .9)

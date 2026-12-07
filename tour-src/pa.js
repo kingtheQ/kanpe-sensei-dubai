@@ -48,7 +48,7 @@
  function rec(S,done){
   var sid=G.sid,k=kOf(S.vid),D=DATA[k],who0=S.d.who,fin=false,state='idle',tmp=null,card,row,tm=null,wd=null;
   function alive(){return G.sid===sid&&G.view==='scene'&&!fin}
-  function crew(t,cb){spSay=true;setMsg(t,who0);say(t,.95,(S.pitch||1.2),gd(function(){spSay=false;if(cb)cb()}))}
+  function crew(t,cb){spSay=true;setMsg(t,who0);sayAs(S.lastSp||(S.d&&S.d.sp),t,.95,(S.pitch||1.2),gd(function(){spSay=false;if(cb)cb()}))}   /* タスク143: CA本人の声(135の割り当て)で読む。話者を指定しないと端末の声になっていた */
   function leave(ok){if(fin)return;fin=true;clearTimeout(tm);clearInterval(wd);try{Snd.duck(0)}catch(e){}if(!ok)discard();done(ok)}
   /* 中断(✕で地図へ・別の場面へ)したら、マイクを閉じて声を消す */
   wd=setInterval(function(){if(!fin&&(G.sid!==sid||G.view!=='scene')){fin=true;clearTimeout(tm);clearInterval(wd);try{Snd.duck(0)}catch(e){}discard()}},400);
