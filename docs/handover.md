@@ -616,3 +616,16 @@
 - 聞き比べページに Ana 速め 1.10／1.15 を追加（全9候補）。キングは声は Ana 継続の方向。ゲーム内のルルは変えていない（速さの本番反映はキングの決定後）。
 - 本番反映の方法と、ルルの rate の現状: `docs/pm/deliverables/137-lulu-ana-speed-report-v1.md`。未確認: 実機の音。
 - 参考にしたURL: なし（リポジトリの実物で確認）。
+
+## 今回（12/07）タスク143でやったこと（CAの声＋相槌の二重防止）
+- 羽田のマイク画面のCA台詞2行（×2場面）を本人の声に（`tour-src/pa.js` の crew()）。吹き出しタップは現行mainですでに本人の声（307組すべて）で、修正なし。端末の声のままなのは放送の行（`nbo_gate2` など。放送の声は127から未決）と、単語バトル・お手本。
+- 発音後の相槌は、直後の台詞が相槌で始まるとき省く（`dubai/index.html`・`guam/index.html` の `ackSkip`。世界一周編・ドバイ編282番、グアム38番。一覧 `docs/pm/deliverables/143-ack-skips.md`）。Yes・Thank you・「Oh, close!」は対象外。
+- 確認：`python3 -I tour-src/tests/test_task143.py`（`--list` で一覧を再生成）。報告：`docs/pm/deliverables/143-ack-voice-report-v1.md`。
+- 未確認：実機（CAの声・相槌を省いたときの間）。参考にしたURL：なし（リポジトリの実物で確認）。
+- 次の候補：放送の声の決定（nbo_gate2・機内放送）／Yes・Thank you の前の扱い。
+
+## 今回（12/07）タスク145でやったこと（スタッフ絵バッチ3：チューリッヒ11人・フランクフルト11人）
+- 専用絵22点を 3ゾーン法（頭は無加工・胴×0.9・足は一人ずつ解く。f_info のみ腰68%・胴×0.60）で約1.9頭身に整形。作り方 `tour-src/art/prep_npc145.py`、元絵 `tour-src/art/npc145-src/`、出力 `tour/assets/art/npc/n145-*`（頭25px）と `n145h56-*`／`n145h114-*`（場面用。114 は ART_BIG の4人 z_info2・z_shop・z_window・z_board）。
+- 配線：`art.js` の ART.zur～・ART.fraf～、`build.py` の SPZ・SPF（`SP[k].png`）、`speaker_gender.py`（SPRITE_GENDER 44点・SPEAKER_ART 22話者）。声の性別との食い違いは0人。
+- 確認：`python3 -B tour-src/tests/test_npc145.py`（頭身の実測一覧つき）。報告：`docs/pm/deliverables/145-staff-art3-report-v1.md`。作り直しには `pip install cmudict` が要る（無いと全ページの発音データが欠ける）。
+- 未確認：実機の見え方・マイク。参考にしたURL：なし（リポジトリの実物で確認）。

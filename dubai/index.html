@@ -1885,6 +1885,21 @@ function pickAck(){
  var near=ackNear(),c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&ACKLAST.indexOf(k)<0});
  if(!c.length)c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&k!==ACKLAST[ACKLAST.length-1]});
  var a=c[Math.floor(Math.random()*c.length)];ACKLAST.push(ackKey(a));if(ACKLAST.length>6)ACKLAST.shift();return a}
+/* タスク143: 発音後の相槌の直後の台詞が相槌で始まるとき(例「Okay.」→「Sure. Some water.」)は、前側(発音後の相槌)を省く。台詞の本文は変えない。
+   「直後の台詞」= 相手の一言(rep)があればそれ、なければ次の番の相手の台詞(言い分け by・vr・時間帯 tod は、その番が始まるときと同じ決め方で先に引く)。間に演出(inter)が入る・強化合宿・最後の番は、省かない。
+   相槌の言葉は「応じる・ほめる」ものだけ(Yes・Thank you は返事・お礼なので含めない)。「Oh, close!」(言い直して通じた)は省かない。 */
+var ACKHEAD=/^\s*(?:(?:oh|ah),\s*)?(?:okay|ok|sure thing|sure|certainly|absolutely|of course|all right|alright|right|i see|got it|understood|very well|very good|good|great|excellent|perfect|wonderful|lovely|nice|noted|no problem|no worries|that's right|all set|with pleasure)(?=\s*[.!,]|\s+(?:then|so much|very much)[.!,])/i;
+function ackFollow(){
+ var S=G.scene,T=S&&S.turns&&S.turns[G.ti],N=S&&S.turns&&S.turns[G.ti+1];
+ if(!T||G.camp)return null;
+ if(T.rep&&!T.repd)return T.rep.n;
+ if(!N||((S.d&&S.d.inter)||[]).some(function(x){return x.after===G.ti}))return null;
+ var n=N.npc;
+ if(N.vr&&!N.vd){for(var i=0;i<N.vr.length;i++){var v=N.vr[i];if(window.__CHK||(typeof save!=='undefined'&&save.seen&&save.seen[v.s]>0)){n=v.n;break}}}
+ var bv=N.by&&S.pick&&N.by[S.pick];if(bv)n=bv.n;
+ if(typeof TOD!=='undefined'&&N.todN&&!N.todd){var a=N.todN[TOD.now()];if(a)n=a.n}
+ return n}
+function ackSkip(){return ACKHEAD.test(ackFollow()||'')}
 /* 086: 聞き取れなかった(認識結果なし)。失敗に数えず、お手本を1回流してまた聞く。強化合宿(camp78)は専用の流れ */
 function onNoResult(){
  if(G.scene&&G.scene.d&&G.scene.d.camp78){gsNoResult();return}
@@ -1914,7 +1929,9 @@ function advance(){
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)}else npcTurn()})}
 function onPass(){
- Snd.jingle('pass');G.phase='pass';G.tries=0;var th=G.ack||pickAck();G.ack=null;G.clar=null;npcMsg(th,whoNow());spSay=true;
+ Snd.jingle('pass');G.phase='pass';G.tries=0;var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
+ if(!th){later(350,advance);return}   /* 143: 次の台詞が相槌で始まるので、発音後の相槌は省く */
+ npcMsg(th,whoNow());spSay=true;
  say(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */

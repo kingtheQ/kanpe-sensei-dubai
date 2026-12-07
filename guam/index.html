@@ -484,6 +484,9 @@ function pickAck(){
  var c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&ACKLAST.indexOf(k)<0});
  if(!c.length)c=THANKS.filter(function(a){return near.indexOf(ackKey(a))<0&&ackKey(a)!==ACKLAST[ACKLAST.length-1]});
  var a=c[Math.floor(Math.random()*c.length)];ACKLAST.push(ackKey(a));if(ACKLAST.length>6)ACKLAST.shift();return a}
+/* タスク143: 発音後の相槌の直後の台詞が相槌で始まるとき(例「Okay.」→「Sure. Some water.」)は、前側(発音後の相槌)を省く。台詞の本文は変えない。Yes・Thank you は返事・お礼なので含めない。 */
+var ACKHEAD=/^\s*(?:(?:oh|ah),\s*)?(?:okay|ok|sure thing|sure|certainly|absolutely|of course|all right|alright|right|i see|got it|understood|very well|very good|good|great|excellent|perfect|wonderful|lovely|nice|noted|no problem|no worries|that's right|all set|with pleasure)(?=\s*[.!,]|\s+(?:then|so much|very much)[.!,])/i;
+function ackSkip(){var S=G.scene,N=S&&S.turns&&S.turns[G.ti+1];return !G.camp&&!!N&&ACKHEAD.test(N.npc||'')}
 function parseCue(c){return c.split(' ').map(function(t){return {txt:t.replace(/\*/g,''),s:t.indexOf('*')>=0}})}
 function cueText(c){return c.replace(/\*/g,'')}
 
@@ -1328,8 +1331,9 @@ function onFail(){
 }
 function onPass(){
  G.phase='pass';sfxOK(2);vib([15,25,40]);A.jump=1;G.stat.turns++;G.tries=0;
- var th=pickAck();setMsg(th,curWho());say(th,1,curP(),gd(function(){
-  later(350,function(){if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave()}G.ti++;if(G.ti>=G.scene.turns.length){if(G.camp)campDone();else startWords()}else npcTurn()})}));
+ function nx(){later(350,function(){if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave()}G.ti++;if(G.ti>=G.scene.turns.length){if(G.camp)campDone();else startWords()}else npcTurn()})}
+ if(ackSkip()){nx();return}   /* 143: 次の台詞が相槌で始まるので、発音後の相槌は省く */
+ var th=pickAck();setMsg(th,curWho());say(th,1,curP(),gd(nx));
 }
 
 /* ---------- 単語バトル（英語＋発音記号 → 日本語を3択） ---------- */
