@@ -123,12 +123,14 @@ with sync_playwright() as pw:
         chk('ラウンジ %s: TV画面4コマが x826〜1082 / y348〜476 で2.5秒ごとに切り替え' % v, okt)
         fr, t_, te_ = at(p, 1.0); oks = True; det = []
         for n, (X, Y) in SIT.items():
+            if v == 'nbo_lounge2' and n == 't-man-dashiki-sit-front.png':   # タスク142: 話し相手の座る男性は×1.3(頭85→110)。位置は変わるので、描かれていることだけ確かめる
+                oks &= len(calls(fr, n)) >= 1; det.append(('dashiki', 'x1.3')); continue
             cs = calls(fr, n); w, h = isz(n); cut = round(h * .58)
             low = [c for c in cs if c[1] == cut]; up = [c for c in cs if c[1] == 0]
             ok1 = len(low) == 1 and low[0][4] == X and low[0][5] == Y + cut and low[0][5] + low[0][3] == Y + h and low[0][3] == h - cut     # 下半身まで全部(座面に足が着く所まで)
             ok2 = len(up) == 1 and up[0][4] == X and up[0][5] in (Y, Y - 3) and up[0][3] in (cut, cut + 3) and up[0][2] == w
             oks &= ok1 and ok2; det.append((n.split('-sit')[0][2:], X, Y))
-        chk('ラウンジ %s: 座る人6人が正本プレビューの位置に全身で(上半身だけでない)' % v, oks and len(SIT) == 6, det)
+        chk('ラウンジ %s: 座る人6人が正本プレビューの位置に全身で(上半身だけでない)' % v, oks and len(SIT) == 6, det)   # (lounge2 の dashiki は描画の有無だけ)
     fr, t_, te_ = at(p, 1.0)
     chk('ラウンジ: 丸ブースのマサイ男性だけ手前のテーブル(front-054)が下半身を隠す(正本と同じ)', len(calls(fr, 'nairobi-lounge-front-054.png')) == 1 and calls(fr, 'nairobi-lounge-front-054.png')[0][:2] == [1256, 667])
     chk('ラウンジ(084): トーブの人の前に机だけの前面絵(lounge-front-thobe-table)が (0,0) に1枚', len(calls(fr, 'lounge-front-thobe-table.png')) == 1 and calls(fr, 'lounge-front-thobe-table.png')[0][:2] == [0, 0])

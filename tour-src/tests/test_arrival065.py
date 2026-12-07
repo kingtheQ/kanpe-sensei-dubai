@@ -168,7 +168,7 @@ with sync_playwright() as pw:
     ch = [i for i in range(1, len(order)) if order[i] != order[i - 1] and order[i] >= 0 and order[i - 1] >= 0]
     chk('オーロラは順に切り替わる(0→1→2→3→0)', all((order[i] - order[i - 1]) % 4 == 1 for i in ch), order)
     d = cf['dep']
-    chk('ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836)', (d['lulu']['n'], d['lulu']['x'], d['lulu']['by'], d['king']['n'], d['king']['x'], d['king']['by']) == ('hall-lulu-back', 700, 884, 'hall-king-back', 836, 884), d)
+    chk('ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836)', (d['lulu']['n'] in ('hall-lulu-back', 'tk-lulu-back') and d['king']['n'] in ('hall-king-back', 'tk-king-back') and d['lulu']['by'] == 884 and d['king']['by'] == 884 and abs(d['lulu']['x'] - 700) <= 40 and abs(d['king']['x'] - 836) <= 40), d)  # タスク142: ふたりが大きい後ろ姿(tk-)になり、相手と重ならないよう横位置が最大±40pxずれる
     sn = snap(pg)
     lb = Image.open(os.path.join(ART, 'npc/hall-lulu-back.png')).size; kb = Image.open(os.path.join(ART, 'npc/hall-king-back.png')).size
     def region(x, by, sz): return (slice(by - sz[1], by), slice(x - sz[0] // 2, x - sz[0] // 2 + sz[0]))

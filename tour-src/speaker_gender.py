@@ -147,6 +147,7 @@ SPEAKER_ART = {
     'nbo:qr_crew': 'n139h114-qr_crew',
     'nbo:qr_crew2': 'n139h114-qr_crew2',
     'nbo:ev_trav3': 't2-woman-hijab-front',
+    'doh:d_sim2': 't2-woman-hijab-front',   # タスク142: コード人形から正式な絵へ。声(f)は変えない
     'doh:c_man': 'n131-doh-student-book',
     'doh:c_tea': 'n131-doh-karak',
     'doh:c_front': 'o-front-woman-blonde-suit',

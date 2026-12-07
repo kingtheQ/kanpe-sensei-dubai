@@ -67,10 +67,10 @@ with sync_playwright() as pw:
     # ---------------- B. 置き場 ----------------
     art = p.evaluate("()=>JSON.parse(JSON.stringify({a:__T.ART.dalley,s:__T.ART.dsouq}))")
     a, s = art['a'], art['s']
-    chk('B1 路地 背景・ルル700・キング806・足もと856', (a['bg'], a['lulu'], a['king'], a['base'], a['mode']) == (ALLEY['bg'], 700, 806, 856, 'wide'), (a['bg'], a['lulu'], a['king'], a['base']))
+    chk('B1 路地 背景・ルル656・キング816(タスク142で約2倍)・足もと856', (a['bg'], a['lulu'], a['king'], a['base'], a['mode']) == (ALLEY['bg'], 656, 816, 856, 'wide'), (a['bg'], a['lulu'], a['king'], a['base']))
     chk('B2 路地 ランタン {0,0,n2,1536x960,step1}', a['strips'][0] == {'img': ALLEY['lan'], 'x': 0, 'y': 0, 'n': 2, 'fw': 1536, 'fh': 960, 'step': 1}, a['strips'][0])
     chk('B3 路地 吊り布 {0,0,n2,1536x960,step0.8}', a['strips'][1] == {'img': ALLEY['clo'], 'x': 0, 'y': 0, 'n': 2, 'fw': 1536, 'fh': 960, 'step': .8}, a['strips'][1])
-    chk('B4 広場 背景・ルル660・キング770・足もと836', (s['bg'], s['lulu'], s['king'], s['base'], s['mode']) == (SQ['bg'], 660, 770, 836, 'wide'), (s['bg'], s['lulu'], s['king'], s['base']))
+    chk('B4 広場 背景・ルル620・キング780(タスク142で約2倍)・足もと836', (s['bg'], s['lulu'], s['king'], s['base'], s['mode']) == (SQ['bg'], 620, 780, 836, 'wide'), (s['bg'], s['lulu'], s['king'], s['base']))
     chk('B5 広場 屋台布 {0,452,n2,1536x176,step0.8}', s['strips'][0] == {'img': SQ['clo'], 'x': 0, 'y': 452, 'n': 2, 'fw': 1536, 'fh': 176, 'step': .8}, s['strips'][0])
     chk('B6 広場 鳥 {0,36,n2,1536x120,step0.4}(横スクロールなし=stripsだけ)', s['strips'][1] == {'img': SQ['bird'], 'x': 0, 'y': 36, 'n': 2, 'fw': 1536, 'fh': 120, 'step': .4}, s['strips'][1])
 
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
         m = match(s0[bot[1]:bot[3], bot[0]:bot[2]], ref[bot[1]:bot[3], bot[0]:bot[2]])
         chk('C2 %s: 背景が素材と画素一致(下の帯 %s)' % (vid, str(bot)), m >= .999, round(m, 4))
         # D 人物: ルルの箱(足もと中心 ±45・高さ110)が背景のままか。キングの箱
-        B = 856 if aid == 'dalley' else 836; lx = 700 if aid == 'dalley' else 660; kx = 806 if aid == 'dalley' else 770
+        B = 856 if aid == 'dalley' else 836; lx = 656 if aid == 'dalley' else 620; kx = 816 if aid == 'dalley' else 780
         lb = (lx - 40, B - 100, lx + 40, B - 6); kb = (kx - 40, B - 100, kx + 40, B - 6)
         lm = match(s0[lb[1]:lb[3], lb[0]:lb[2]], ref[lb[1]:lb[3], lb[0]:lb[2]]); km = match(s0[kb[1]:kb[3], kb[0]:kb[2]], ref[kb[1]:kb[3], kb[0]:kb[2]])
         chk('D1 %s: キングが右に出ている(背景とは違う)' % vid, km < .8, round(km, 3))
@@ -105,8 +105,10 @@ with sync_playwright() as pw:
             chk('D2 doh_city_t3: ルルがいない(ルルの位置は背景のまま。出し分け lvis=0 を保つ)', lm >= .999 and cur['lvis'] == 0, (round(lm, 4), cur['lvis']))
         else:
             chk('D3 %s: ルルが左に出ている(背景とは違う)' % vid, lm < .8 and cur['lvis'] == 1, (round(lm, 3), cur['lvis']))
-        # C 動き: 2コマとも 背景+ストリップの合成と画素一致(人物の上=y<680の帯)
+        # C 動き: 2コマとも 背景+ストリップの合成と画素一致(人物の上=y<680の帯。タスク142でふたりと相手が約2倍になり頭がy480まで届くので、y480〜680・x80〜1200は人が重なるため比べない)
         box = (0, 0, 1536, 680)
+        def mm(sn, e):
+            sm = sn.copy(); sm[480:680, 80:1200] = e[480:680, 80:1200]; return match(sm, e)
         seen = {'lan': set(), 'clo': set(), 'bird': set()}; best = []
         for k in range(10):
             sn = snap(pg)[box[1]:box[3], box[0]:box[2]]
@@ -114,12 +116,12 @@ with sync_playwright() as pw:
                 for fl in (0, 1):
                     for fc in (0, 1):
                         e = comp(bgI, [(frame(lanS, fl, 1536), 0, 0), (frame(cloA, fc, 1536), 0, 0)], box)
-                        if match(sn, e) >= .999: seen['lan'].add(fl); seen['clo'].add(fc)
+                        if mm(sn, e) >= .999: seen['lan'].add(fl); seen['clo'].add(fc)
             else:
                 for fc in (0, 1):
                     for fb in (0, 1):
                         e = comp(bgI, [(frame(cloS, fc, 1536), 0, 452), (frame(birdS, fb, 1536), 0, 36)], box)
-                        if match(sn, e) >= .999: seen['clo'].add(fc); seen['bird'].add(fb)
+                        if mm(sn, e) >= .999: seen['clo'].add(fc); seen['bird'].add(fb)
             pg.wait_for_timeout(430)
         if aid == 'dalley':
             chk('C3 %s: ランタンの明滅 2コマとも合成と一致' % vid, seen['lan'] == {0, 1}, sorted(seen['lan']))

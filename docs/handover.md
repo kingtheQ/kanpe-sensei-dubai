@@ -9,6 +9,14 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/07）タスク142でやったこと（大きさの残り：24場面・歩行中28場面・小さいままの場面・doh_sim2）
+- 報告：`docs/pm/deliverables/142-size-followup-report-v1.md`。確認は `tour-src/tests/test_task142.py`（(a)24場面の頭の比 (b)歩行中28場面の頭px (c)100px未満だった場面の一覧 (d)doh_sim2）。
+- 仕組みは `art.js`：`big2`（約2倍の大きい版。ドーハ・ナイロビの横長の場面と、各都市の大きい後ろ姿の場面に一括で付く）・`npcZ`（相手の拡大）・窓口の `s`/`so`・歩行中の頭 `walkH`・自動配置 `artBigLay`。大きくしない場面は `ART_NOBIG142`（いまは lon_hotel1 の `lonhotel`）。
+- 138の訂正：hexit-officer の頭は65でなく約117（ath/rom は相手が大きかった＝2.17、hnd_exit は0.78）。
+- doh_sim2 の相手は既存の `t2-woman-hijab-front`（×1.3）に差し替えた。新しい絵は作っていない。
+- そろえていない14場面（nbo_immig1・2、ath_immig2、nbo_bag1・2、sage_1〜3、羽田の搭乗口5、lon_hotel1）の理由は報告にある。実機は未確認。
+- 既存テストの期待値を新しい大きさ・位置に更新したもの：arrival065, rovaniemi072, doha064, souq071, npc131, task138, eikaiwa068, gasshuku078。参考にした外部URL：なし。
+
 ## 今回（12/04）タスク140でやったこと（ルルの光・部屋の配置・キングの無音化）
 - ルルの音声中の光は `azvoice.js` の `SPK`＋`art.js` の `artLit`。ホテルの部屋は左の床。キングの台詞は無音。確認は `tour-src/tests/test_task140.py`。
 - 報告と未決・PMへの質問：`docs/pm/deliverables/140-lulu-glow-room-kingvoice-report-v1.md`。実機は未確認。参考にした外部URL：なし。
