@@ -9,6 +9,13 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/07）タスク148でやったこと（無声モード＝単語タップ・友達からの手紙）
+- 無声（PREF.silent）の発話ターンは、おてほん自動再生のあと「単語チップを正しい順にタップ」で合格（`setupChips`・`dubai/index.html`）。間違いは戻るだけ、3回続くと既存の失敗ルール（おてほん→もう一度→ルル代行・noteWeak）。長押し（`setupActionTimer`）は全撤去。音声認識なし・マイク拒否も単語タップ。診断ターン（宣言）は録音せず単語タップ。無声でも Azure の声は止めない（`A.enabled` から silent を外した）。
+- 友達からの手紙：Worker `POST /letter`（`relay/worker.js`・契約は `relay/SETUP.md`）＋クライアント `tour-src/letters.js`・データ `letter_data.py`・`country_facts.py`。ホテル初入場でフロント場面（`<国>_ltfront`）→手紙の画面。保存は新キー `kanpe-letters-v1` だけ。失敗は静かに、通算3回で友達の一言（`fb:1`）。**Worker はデプロイしていない（PMが Cloudflare API で行う）。**
+- 確認：`python3 tour-src/tests/test_silent148.py`・`test_letters148.py`、Worker は `node relay/test/worker.test.mjs`。報告：`docs/pm/deliverables/148-silent-mode-letters-report-v1.md`。
+- 未確認：実機（マイク・指の感触・声）、本物の Worker／AI の手紙。国の事実は各町2件（ドーハは0件→友達の一言）。pm-kit はリポジトリに無い。参考にしたURL：`docs/sources.md` の各都市の出典。
+- 次の候補：チャレンジ手紙（フェーズ2）・フォニックスの「聞くカード」・ドーハの町の事実の出典・シンガポール／バンコクの友達の手紙の渡し場所。
+
 ## 今回（12/07）タスク142でやったこと（大きさの残り：24場面・歩行中28場面・小さいままの場面・doh_sim2）
 - 報告：`docs/pm/deliverables/142-size-followup-report-v1.md`。確認は `tour-src/tests/test_task142.py`（(a)24場面の頭の比 (b)歩行中28場面の頭px (c)100px未満だった場面の一覧 (d)doh_sim2）。
 - 仕組みは `art.js`：`big2`（約2倍の大きい版。ドーハ・ナイロビの横長の場面と、各都市の大きい後ろ姿の場面に一括で付く）・`npcZ`（相手の拡大）・窓口の `s`/`so`・歩行中の頭 `walkH`・自動配置 `artBigLay`。大きくしない場面は `ART_NOBIG142`（いまは lon_hotel1 の `lonhotel`）。
