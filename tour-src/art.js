@@ -447,16 +447,16 @@ ART.hongate={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
    街=sydney-street-v1(左の遊歩道だけが地面。右は海なので、ふたりは x520/656 に寄せる。カフェ=左下の赤白の日よけ x20〜260)・sydney-hotel-v1(窓・テーブル・右の木の壁。床の足もとは y925)。出発=sydney-departure-v1(左=出発案内板 x192〜528・y336〜516、右=チェックインの列 x620〜1500・y520〜640。床 y≥650)。
    syddgate=出発案内板の行の中身は背景に描いていないので、別素材 sydney-board-sin-strip.png(2コマ・620×114・(206,396)・1秒ごと。メルボルン/シンガポール/オークランド/ロサンゼルスの4行。シンガポール行きの行が2コマ目で光る。時刻と搭乗口は「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_sydney102.py)を重ねる。
    探知犬(別素材・タスク129で組み込み済み): 検疫の場面 sydquar の strips に sydney-dog-strip.png(8コマ・1コマ178×140・背の高さ84px=中サイズで確定、変更しない。嗅ぐ×6→座る合図×2・step 0.6秒のループ)を (862,758) に置く。足裏オフセット132px=影の下端が係員の足もと y=890。strips は絵が読めなくても場面を落とさない(ARTFAIL にならない)。台詞は犬の絵に頼らない。 */
-ART.sydimm1={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_smart:{n:'o-front-officer-green-1',x:1100,by:890,sw:70}}}};
-ART.sydimm2={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_abf:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
-ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',strips:[{img:'sydney-dog-strip.png',x:862,y:758,n:8,fw:178,fh:140,step:0.6}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'o2-front-officer-blue',x:1040,by:890,sw:70}}}};
-ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'t-man-dashiki-front',x:1100,by:890,sw:79}}}};
-ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'t-backpacker-front',x:230,by:790,sw:79}}}};
-ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'t-woman-hijab-front',x:380,by:790,sw:79}}}};
-ART.sydhotel={bg:'sydney-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{s_front:{n:'w-front-man-suit-1',x:1010,by:925,sw:70}}}};
-ART.sydcheck={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_check:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:70}}}};
-ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'o-front-officer-green-1',x:1000,by:890,sw:70},s_pcheck:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
-ART.syddgate={bg:'sydney-departure-v1.png',mode:'wide',strips:[{img:'sydney-board-sin-strip.png',x:206,y:396,n:2,fw:310,fh:114,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_board:{n:'o2-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.sydimm1={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_smart:{n:'n151h56-smart',x:1100,by:890,sw:70}}}};
+ART.sydimm2={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_abf:{n:'n151h56-abf',x:1000,by:890,sw:70}}}};
+ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',strips:[{img:'sydney-dog-strip.png',x:862,y:758,n:8,fw:178,fh:140,step:0.6}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'n151h114-quar',x:1040,by:890,sw:70}}}};
+ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'n151h56-train',x:1100,by:890,sw:79}}}};
+ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'n151h56-barista',x:230,by:790,sw:79}}}};
+ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'n151h56-shop',x:380,by:790,sw:79}}}};
+ART.sydhotel={bg:'sydney-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{s_front:{n:'n151h56-front',x:1010,by:925,sw:70}}}};
+ART.sydcheck={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_check:{n:'n151h114-check',x:1000,by:890,sw:70}}}};
+ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'n151h56-sec',x:1000,by:890,sw:70},s_pcheck:{n:'n151h56-pcheck',x:1000,by:890,sw:70}}}};
+ART.syddgate={bg:'sydney-departure-v1.png',mode:'wide',strips:[{img:'sydney-board-sin-strip.png',x:206,y:396,n:2,fw:310,fh:114,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_board:{n:'n151h114-board',x:1000,by:890,sw:70}}}};
 /* シンガポール(タスク103): 背景は PM 制作(到着・街・出発=v1・ホテル=v2。1536×960・人なし・2px粒)。ふたりは後ろ姿(ルル左・キング右)。
    到着=singapore-arrival-v1(入国審査場。大看板 y100〜170・レーン札 y236〜318・自動ゲート x28〜422・y392〜500・カウンター x600〜1490・y366〜494。床 y≥500)。ふたりは足もと y=884(ルル x=700・キング x=836。シドニーと同じ)、相手は右の床(x1000前後)。
    街=singapore-street-v1(マリーナベイの夕景。遊歩道 y≥808。右の台座とマーライオン x1120〜1520・y260〜808、左の桟橋 x0〜340・y574〜690)。ふたりは遊歩道に足もと y=884(ルル x=520・キング x=656)、相手は右(x900前後)。ホーカー(sinhawk)も同じ背景。
@@ -849,7 +849,7 @@ function artRoute(R,S){
    - 相手を絵に出さない声だけの場面(電話・アナウンス)は bubble の位置に「…」 */
 function artDepImgs(D){var a=[];(D.fx||[]).forEach(function(f){if(f.img)a.push(f.img)});(D.people||[]).forEach(function(q){if(q.after)a.push(q.after.img)});return a}
 /* タスク138: 室内の大きさ(×2)の相手が立つ場面では、ふたりも室内の大きさの後ろ姿(tk-)で出す(以前は ×1 のままで、相手の頭がキングの約2倍だった)。相手の絵はそのまま */
-var ART_BIG={'o2-front-officer-blue':1,'o2-front-officer-green-1':1,'o-front-woman-blonde-suit':1,'n145h114-z_info2':1,'n145h114-z_shop':1,'n145h114-z_window':1,'n145h114-z_board':1,'n147h114-cust':1,'n147h114-board':1,'n147h114-ticket':1,'n153h114-guide':1,'n153h114-front':1,'n153h114-check':1,'n150h114-h_front':1,'n152h114-rail':1,'n152h114-pier':1,'n152h114-tax':1};   /* タスク147: ニューヨークの専用絵(頭114px)も同じ扱い。差し替え前の汎用(o2-/blonde-suit)と頭の高さが同じなので、ふたりも大きい後ろ姿のまま */
+var ART_BIG={'o2-front-officer-blue':1,'o2-front-officer-green-1':1,'o-front-woman-blonde-suit':1,'n145h114-z_info2':1,'n145h114-z_shop':1,'n145h114-z_window':1,'n145h114-z_board':1,'n147h114-cust':1,'n147h114-board':1,'n147h114-ticket':1,'n153h114-guide':1,'n153h114-front':1,'n153h114-check':1,'n150h114-h_front':1,'n152h114-rail':1,'n152h114-pier':1,'n152h114-tax':1,'n151h114-quar':1,'n151h114-check':1,'n151h114-board':1};   /* タスク147: ニューヨークの専用絵(頭114px)も同じ扱い。差し替え前の汎用(o2-/blonde-suit)と頭の高さが同じなので、ふたりも大きい後ろ姿のまま */
 function artDepBig(D,v){return !!(v&&typeof v==='object'&&ART_BIG[v.n]&&D.king&&D.king.n==='hall-king-back'&&!D.king.h)}
 function artDepNames(D){var a=[];for(var bk0 in (D.npcS||{}))if(artDepBig(D,D.npcS[bk0])){a.push(TLU,TKG);break}
  ['lulu','king'].forEach(function(k){if(D[k])a.push(D[k].n)});(D.people||[]).forEach(function(q){a.push(q.n)});
@@ -878,7 +878,7 @@ function artFx(f,te,bg){var im=f.img?artImg(f.img):null,i,k;
 function artCounterNpc(img,x,top,clip,d){var w=img.naturalWidth,h=img.naturalHeight,cx=Math.round(x-w/2),cut=Math.round(h*.58),vis=clip-top;
  ca.drawImage(img,0,0,w,Math.min(cut,vis),cx,top-d,w,Math.min(cut,vis)+d);if(vis>cut)ca.drawImage(img,0,cut,w,vis-cut,cx,top+cut,w,vis-cut)}
 /* タスク142: 頭が約140pxになる倍率。素材の頭の高さは約56px(w-・t-・o-front-officer 系)、o2-系は118px、o-front-woman-blonde-suit は112px */
-function artHeadZ(n){var m=/^n1(?:39|45|46|47|50|52|53)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:n==='o-front-woman-blonde-suit'?1.25:2.5}
+function artHeadZ(n){var m=/^n1(?:39|45|46|47|50|52|53|51)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:n==='o-front-woman-blonde-suit'?1.25:2.5}
 function artDep(cf,exi,S,te){
  var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
