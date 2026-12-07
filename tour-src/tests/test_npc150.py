@@ -43,6 +43,10 @@ for k in P.KEYS:
     if not np.array_equal(np.array(im.crop((0, 0, im.width, chin))), np.array(shp[k][0].crop((0, 0, im.width, chin)))): okH.append(k)
 chk('B 頭(上端〜あご)は整形前と画素まで一致(無加工)', not okH, okH)
 chk('B 小さい版は10人・頭25px(キングの頭24pxの%.2f倍)' % (25 / 24), len([1 for k, t, n in jobs if t == P.SMALL]) == 10 and P.SMALL == 25)
+# タスク138の基準: 相手の頭 = キングの頭の 1.0〜1.1 倍。ホノルルの9人はキングの後ろ姿 hall-king-back(頭54px)の場面、ホテルのフロントだけ大きい後ろ姿 tk-king-back(頭108px)の場面
+KING = {k: (108 if k == 'h_front' else 54) for k in P.KEYS}
+rat = {k: round(P.LARGE[k] / KING[k], 3) for k in P.KEYS}
+chk('B 大きい版の頭px ÷ キングの頭 = 1.0〜1.1(10人。実測 %.3f〜%.3f)' % (min(rat.values()), max(rat.values())), all(1.0 <= v <= 1.1 for v in rat.values()), rat)
 # ---- D ----
 payload, rep = V.azv_payload(data.D, V.load_order()); vg = V.voice_gender_map(V.parse_table())
 R = dict((r['key'], r) for r in rep)
