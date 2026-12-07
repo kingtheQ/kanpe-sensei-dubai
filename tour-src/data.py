@@ -568,3 +568,5 @@ lis_data.add(D)
 # ---- 世界の友達とスマホチャット(タスク123): 友達になる場面・困りごと・イベント。各国ページに fr_ の場面だけ build.py が足す ----
 import fr_data
 fr_data.add(D)
+import letter_data
+letter_data.add(D)   # タスク148: 友達からの手紙を受け取るフロント場面(各国のホテル)

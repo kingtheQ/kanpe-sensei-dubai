@@ -1417,7 +1417,7 @@ def relay_url():
     return u
 def _og():
     return ORDER_GROUPS.items()
-import voice_data, play_order, fr_data, event_data, doha_data, merchant_data, shop_data
+import voice_data, play_order, fr_data, event_data, doha_data, merchant_data, shop_data, letter_data
 PLAY_ORDER = play_order.build(dict((c, [g for g in gs]) for c, gs in _og()), fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, [d['id'] for d in data.D])   # タスク135: 場面の登場順(声の重なりの検査と割り当てに使う)
 voice_data.save_order(PLAY_ORDER)
 AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D, PLAY_ORDER)
@@ -1498,9 +1498,11 @@ def trip_patches(o, page):
 
 def chat_js(code, base):
     # 世界の友達とスマホチャット(タスク123)。art_js の後ろ(artIdFor が定義されたあと)に置く
-    return _rd('chat.js').replace('FRDATA_JSON', json.dumps(fr_data.chat_data(), ensure_ascii=False)).replace('FRPAGE_ID', code).replace('FRBASE_PATH', base)
+    o = _rd('chat.js').replace('FRDATA_JSON', json.dumps(fr_data.chat_data(), ensure_ascii=False)).replace('FRPAGE_ID', code).replace('FRBASE_PATH', base)
+    lp = letter_data.payload(); lp['hotel'] = dict((letter_data.vid(pg), h[1]) for pg, h in letter_data.HOTEL.items())
+    return o + "\n" + _rd('letters.js').replace('LETTERS_JSON', json.dumps(lp, ensure_ascii=False, separators=(',', ':')))   # タスク148: 友達からの手紙(chat.js のあと。FR・FRD・FRPAGE を使う)
 def frm(d, code):
-    d = dict(d); d.update(fr_data.page_scenes(dl, code)); return d
+    d = dict(d); d.update(fr_data.page_scenes(dl, code)); d.update(letter_data.page_scenes(dl, code)); return d
 
 def sub(pref): return dict((k, v) for k, v in dl.items() if k.startswith(pref))
 KBASE = "K.fountain=K.hall;K.safari=K.ahlan;K.marina=K.s34;K.beach=K.costa;"
@@ -1545,9 +1547,6 @@ SHARED = [
  ("row.appendChild(demo);\n demo.addEventListener('click',", "if(!f2()||blind)row.appendChild(demo);\n demo.addEventListener('click',"),
  ("stat.className='stat ok';stat.textContent=(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=hideNum()?'':cnt+'  7割未満';onFail()}",
   "stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=f2()?'':hideNum()?'':cnt+'  7割未満';onFail()}"),
- ("stat.textContent='Too short';onFail()", "stat.textContent=f2()?'':'Too short';onFail()"),
- ("stat.textContent='Too long';onFail()", "stat.textContent=f2()?'':'Too long';onFail()"),
- ("stat.className='stat ok';stat.textContent='Nice!';onPass()}}", "stat.className='stat ok';stat.textContent=f2()?'':'Nice!';onPass()}}"),
  ("drawFront();if(A0&&A0.fg)A0.fg(p0,S0)}", "drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}"),
  (" setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';\n var b=el('button','btn go','GO！');",
   " setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';\n if(S.d.auto){if(S.d.fx)evFx(S.d.fx);if(S.d.frmus){try{Snd.go(S.d.frmus)}catch(e){}}later(700,function(){playInter(-1,npcTurn)});return}\n var b=el('button','btn go','GO！');"),
@@ -1642,7 +1641,14 @@ function shopRescue(){
  return true}
 """
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
-EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
+EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', json.dumps(letter_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, ensure_ascii=False)).replace('\\\\w', '\\w')
+# タスク148: 友達からの手紙。evGate は lt スロット(保存された手紙があるときだけ通す)・evFinish はフロント場面のあとに手紙の画面を開く
+_o1 = "  if(x.fr&&!(window.FR&&FR.ok(x,e.fired)))continue;\n"
+assert EVJS.count(_o1) == 1
+EVJS = EVJS.replace(_o1, _o1 + "  if(x.lt&&!(window.LT&&LT.ok(x)))continue;\n", 1)
+_o2 = " var c=G.evCont;G.evCont=null;if(c)c();else showMap()}"
+assert EVJS.count(_o2) == 1
+EVJS = EVJS.replace(_o2, " var c=G.evCont;G.evCont=null;if(window.LT&&LT.isFront(String(S.vid))){LT.show(c);return}if(c)c();else showMap()}", 1)
 
 
 FRK = {'fr_oud': (56, [57,58,61,62,64,62,61,58]), 'fr_bell': (52, [72,76,79,76,74,72,69,67]), 'fr_bouz': (60, [62,64,65,67,69,67,65,64]), 'fr_mando': (64, [64,67,71,72,71,67,64,62]),
@@ -1700,9 +1706,7 @@ def ev_patches(o):
     o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab');M.st='';return}",
             "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}")
     o = rep(o, "b.classList.add('on');document.body.classList.add('micfab');", "b.classList.add('on');document.body.classList.add('micfab');place(t,b);")
-    # マイクが使えないときの長押し判定: ボタンは見えないので、大きなマイクをつなぎ直す(1回押すと始まり、もう1回で終わり)
-    o = rep(o, "a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);\n  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。長押しにもどします'}",
-            "a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);MICFAB.bind(a2);\n  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。マイクを2回おします'}")
+    # タスク148: マイクが使えないとき(拒否・音声認識なし)は単語タップ(setupChips)に落ちる。長押し判定は撤去したので、大きなマイクのつなぎ直しは要らない
     return o
 
 def common(o, tz):
@@ -1791,7 +1795,7 @@ o = rep(o, " if(!G.camp&&!T.diag&&!G.scene.d.nohelp)addHelp(T)}", " if(!G.camp&&
 o = rep(o, "function clearPanel(){panel.textContent=''}", "function clearPanel(){panel.textContent='';if(typeof declMicOff==='function')declMicOff()}")
 o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
 o = rep(o, " G.mute=null;var card=spans.length?spans[0].parentNode:null;",
-        " G.mute=null;var card=spans.length?spans[0].parentNode:null;\n if(T.diag&&!PREF.silent&&card){var AZ=(T.diag==='decl'||T.diag==='decl_end'||T.diag==='readback')&&voiceAzureOn();if(AZ||SR){(AZ?setupDiagAz:setupDiag)(act,stat,toks,spans,T,card);return}}")
+        " G.mute=null;var card=spans.length?spans[0].parentNode:null;\n if(T.diag&&PREF.silent&&card){setupChips(act,stat,toks,spans,T);return}\n if(T.diag&&!PREF.silent&&card){var AZ=(T.diag==='decl'||T.diag==='decl_end'||T.diag==='readback')&&voiceAzureOn();if(AZ||SR){(AZ?setupDiagAz:setupDiag)(act,stat,toks,spans,T,card);return}}")
 # 長いカンペは、ブザーも合格音もなく、いつも先へ進む
 o = rep(o, "function onFail(){\n Snd.jingle('buzz');", "function onFail(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n Snd.jingle('buzz');")
 o = rep(o, "function onPass(){\n Snd.jingle('pass');", "function onPass(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n Snd.jingle('pass');")

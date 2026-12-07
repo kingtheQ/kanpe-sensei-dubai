@@ -43,7 +43,7 @@ FR.ok=function(x,fired){
 var FRCSS='.frb{position:fixed;left:10px;bottom:10px;z-index:60;width:52px;height:52px;border-radius:12px;border:3px solid var(--line,#222);background:var(--win,#fffdf3);font-size:26px;line-height:1;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.35)}.frb[hidden]{display:none}.frb i{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;background:#2f6fde;color:#fff;font:800 12px/20px sans-serif;font-style:normal;text-align:center;border:2px solid #fff}'
 +'.frp{position:fixed;inset:0;z-index:9000;background:rgba(10,14,28,.62);display:flex;align-items:flex-end;justify-content:center}.frp[hidden]{display:none}'
 +'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#e9eef7;display:flex;flex-direction:column;border:3px solid #1b2236;border-radius:14px 14px 0 0;overflow:hidden;font-family:inherit;color:#1b2236}'
-+'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2a4b8d;color:#fff;border-bottom:3px solid #1b2236}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
++'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2a4b8d;color:#fff;border-bottom:3px solid #1b2236}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
 +'.frl{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}'
 +'.frm{color:#1b2236;max-width:80%;padding:9px 12px;border-radius:14px;font-size:16px;line-height:1.4;word-break:break-word;border:2px solid #1b2236;position:relative}.frm.f{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}.frm.p{align-self:flex-end;background:#9be39b;border-bottom-right-radius:4px}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
 +'.frm.t{opacity:.8;letter-spacing:3px}.frm.t b{animation:frdot 1s steps(3) infinite;font-weight:800}@keyframes frdot{50%{opacity:.3}}'
@@ -56,12 +56,13 @@ function frUI(){
  var st=document.createElement('style');st.textContent=FRCSS;document.head.appendChild(st);
  var b=document.createElement('button');b.type='button';b.className='frb';b.hidden=true;b.setAttribute('aria-label','Messages');b.innerHTML='📱<i hidden></i>';document.body.appendChild(b);
  var p=document.createElement('div');p.className='frp';p.hidden=true;
- p.innerHTML='<div class="frph"><div class="frh"><div class="frav"></div><div class="frnm"></div><button type="button" class="frx" aria-label="Close">✕</button></div><div class="frl"></div>'
+ p.innerHTML='<div class="frph"><div class="frh"><div class="frav"></div><div class="frnm"></div><button type="button" class="frlt" aria-label="Letters" hidden>✉</button><button type="button" class="frx" aria-label="Close">✕</button></div><div class="frl"></div>'
   +'<div class="frr" hidden><div class="frc"></div><div class="frin"><input type="text" maxlength="120" placeholder="Type here" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="button" class="frsnd" aria-label="Send">➤</button><button type="button" class="frmic" aria-label="Speak">🎤</button></div></div></div>';
  document.body.appendChild(p);
- var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),inp:p.querySelector('input'),mic:p.querySelector('.frmic'),snd:p.querySelector('.frsnd'),x:p.querySelector('.frx')};
+ var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),inp:p.querySelector('input'),mic:p.querySelector('.frmic'),snd:p.querySelector('.frsnd'),x:p.querySelector('.frx'),lt:p.querySelector('.frlt')};
  FR.ui=u;
  u.x.addEventListener('click',frClose);
+ u.lt.addEventListener('click',function(){frClose();frLetters()});   /* タスク148: 手紙入れ */
  p.addEventListener('click',function(e){if(e.target===p)frClose()});
  u.btn.addEventListener('click',function(){frOpenNext(true)});
  u.snd.addEventListener('click',function(){frSend(u.inp.value)});
@@ -76,8 +77,8 @@ function frQueue(){
  var q=[];FRD.hosts.indexOf(FRPAGE)>=0&&Object.keys(FRD.f).forEach(function(c){var d=FRD.f[c];if(d.host===FRPAGE&&FRS.met[c]&&!FRS.read[c])q.push({c:c,k:'C'})});
  FRS.fu.forEach(function(x){if(FRD.f[x.c]&&FRD.f[x.c].host===FRPAGE)q.push({c:x.c,k:x.k,fu:1})});
  return q}
-function frCount(){return frQueue().length}
-FR.btn=function(show){var n=frCount(),any=FRD.hosts.indexOf(FRPAGE)>=0&&Object.keys(FRD.f).some(function(c){return FRD.f[c].host===FRPAGE&&FRS.met[c]});
+function frCount(){return frQueue().length+(window.LT?LT.unread():0)}   /* タスク148: 未読の手紙もバッジに足す */
+FR.btn=function(show){var n=frCount(),any=(FRD.hosts.indexOf(FRPAGE)>=0&&Object.keys(FRD.f).some(function(c){return FRD.f[c].host===FRPAGE&&FRS.met[c]}))||!!(window.LT&&LT.has());
  if(!FR.ui&&!(show&&(any||n>0)))return;var u=frUI();
  u.btn.hidden=!(show&&(any||n>0));u.badge.hidden=!n;u.badge.textContent=n||''};
 function frAvatar(c){return 'url('+FRBASE+'npc/fr-'+c+'.png)'}
@@ -91,11 +92,17 @@ function frFriendSays(arr,done,i){
  frT(function(){if(!frCur)return;t.remove();frBub('f',arr[i],true);try{Snd.fx('ding')}catch(e){}frT(function(){frFriendSays(arr,done,i+1)},500)},Math.min(1700,500+arr[i].length*16))}
 function frOpenNext(manual){
  if(frCur)return;var q=frQueue(),it=q[0];
+ if(!it&&manual&&window.LT&&LT.unread()>0){frLetters();return}   /* タスク148: 新しいチャットが無く、未読の手紙があるとき */
  if(!it){if(manual){var c=Object.keys(FRD.f).filter(function(c){return FRD.f[c].host===FRPAGE&&FRS.met[c]})[0];if(c)it={c:c,k:'C',again:1}}}
+ if(!it&&manual&&window.LT&&LT.has()){frLetters();return}
  if(!it)return;frOpen(it)}
+/* タスク148: 手紙入れ(一覧は letters.js の LT.render) */
+function frLetters(){
+ if(frCur)return;var u=frUI();frCur={k:'L',c:''};frClear();u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';u.pan.hidden=false;u.btn.hidden=true;u.lt.hidden=true;LT.render(u,frAvatar)}
 function frOpen(it){
  var u=frUI(),d=FRD.f[it.c];frCur=it;frClear();u.list.innerHTML='';u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';
  u.av.style.backgroundImage=frAvatar(it.c);u.nm.textContent=d.name;u.pan.hidden=false;u.btn.hidden=true;
+ u.mic.hidden=!!PREF.silent;u.lt.hidden=!(window.LT&&LT.has());   /* タスク148: 無声のときはマイクボタンを出さない(候補・文字入力はそのまま) */
  if(it.k==='C'){
   FRS.read[it.c]=1;frSave();
   if(it.again){/* 読み直し: 一度届いたぶんを一気に出す */

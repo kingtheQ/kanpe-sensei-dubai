@@ -68,6 +68,7 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .cue .w{font-weight:800;font-size:28px;color:#6b6552;transition:transform .12s,color .12s}
 .cue .w.s{font-size:52px;line-height:1.15;font-weight:900;color:var(--strong)}
 .cue .w.on{transform:scale(1.15);color:#0a7c4a}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 6px}.wchip{font:inherit;font-weight:800;font-size:20px;min-height:46px;padding:8px 14px;border:3px solid var(--line);border-radius:8px;background:var(--navy);color:var(--line);cursor:pointer;touch-action:manipulation}.wchip.used{visibility:hidden}.wchip.back{animation:wchipback .28s steps(4)}@keyframes wchipback{0%{transform:translateY(-8px)}50%{transform:translateY(4px)}100%{transform:none}}
 .cue .lab{position:absolute;top:5px;right:10px;font-size:11px;color:#8a7b55;font-weight:800;letter-spacing:.06em}
 .row{display:flex;gap:8px;flex:none}
 .btn{font:inherit;font-weight:800;color:#fff;background:var(--hot);border:3px solid var(--brown);border-radius:14px;padding:12px;box-shadow:0 5px 0 var(--brown);cursor:pointer;min-height:56px;font-size:20px;flex:1;touch-action:none}
@@ -1534,6 +1535,7 @@ function showCue(){
  var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
  setupAction(act,stat,toks,spans,T);
  if(blind&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
+ else if(PREF.silent&&!blind&&!G.camp&&!T.diag&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* タスク148: 無声(単語タップ)は、自動再生のおてほんのあとに並べる */
  else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});
  if(!G.camp)addHelp(T)}
 /* ---------- 発音チェック: 目標の文と「聞こえた文字」を単語ごとに比べる ---------- */
@@ -1665,16 +1667,16 @@ function micLive(act){act.classList.remove('prep');act.classList.add('down');act
 function setupAction(act,stat,toks,spans,T){
  MICFAB.bind(act);
  G.mute=null;var card=spans.length?spans[0].parentNode:null;
- if(!SR||!card||PREF.silent){setupActionTimer(act,stat,toks,spans,T);if(card)card.appendChild(el('div','heard nomic',PREF.silent?'こえを ださない モード(時間だけで判定)':'このブラウザは音声認識なし(時間だけで判定)'));return}
+ if(!SR||!card||PREF.silent){if(card)setupChips(act,stat,toks,spans,T);return}   /* タスク148: マイクを使わない(無声・音声認識なし)ときは単語タップ。長押し(時間判定)は撤去 */
  var heardEl=el('div','heard','');card.appendChild(heardEl);
  var tgToks=toks.map(function(k){return k.txt}),sid=G.sid,rec=null,listening=false,got=false,lastInt='',errCode='',mode='say',IDLE='もういちど';
  function alive(){return G.sid===sid&&G.view==='scene'}
  function label(){return IDLE}
  function setIdle(){listening=false;act.classList.remove('down','prep');act.textContent=label()}
  function resetCard(){card.classList.remove('ev');var bl=card.classList.contains('blind');spans.forEach(function(s,i){s.classList.remove('on','bad');s.textContent=bl?'':toks[i].txt})}
- function blocked(msg){/* マイクが使えない: 長押し(時間)判定にもどす */
+ function blocked(msg){/* マイクが使えない: 単語タップにもどす(タスク148) */
   listening=false;var a2=act.cloneNode(false);a2.className='btn';a2.textContent=IDLE;act.parentNode.replaceChild(a2,act);
-  setupActionTimer(a2,stat,toks,spans,T);stat.className='stat ng';stat.textContent=msg+'。長押しにもどします'}
+  setupChips(a2,stat,toks,spans,T)}   /* タスク148: マイクが使えない → 単語タップ(長押しは撤去) */
  var noHear=0;
  G.kick=function(){if((G.phase==='cue'||G.phase==='retry'||G.phase==='assist')&&alive()&&!listening&&!rec&&act.isConnected)start()};
  /* おてほんの あいだは 聞くのを止める(ルルの声で 合格にならないように) */
@@ -1821,24 +1823,61 @@ $m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()
 $m('worldBtn').addEventListener('click',function(){if(G.view==='map')location.href='../world/?map=1'});
 $m('boothBack').addEventListener('click',function(){showMap()});
 
-function syl(w){return Math.max(1,(w.match(/[aeiouy]+/gi)||[]).length)}
-function setupActionTimer(act,stat,toks,spans,T){
- var sy=toks.map(function(k){return syl(k.txt.replace(/[^A-Za-z']/g,''))}),tot=sy.reduce(function(a,b){return a+b},0),Tm=tot*0.26+0.7;
- var cum=[0];sy.forEach(function(n,i){cum.push(cum[i]+n)});
- var raf=0,t0=0,pressed=false;
- function loop(){if(!pressed)return;var e0=(performance.now()-t0)/1000,f=e0/Tm,idx=-1;for(var i=0;i<toks.length;i++){if(f*tot>=cum[i])idx=i}
-  spans.forEach(function(s,i){s.classList.toggle('on',i===idx)});raf=requestAnimationFrame(loop)}
- function down(e){e.preventDefault();if(pressed)return;try{act.setPointerCapture(e.pointerId)}catch(x){}pressed=true;t0=performance.now();act.classList.add('down');stat.className='stat';stat.textContent='よんで…';stopSay();raf=requestAnimationFrame(loop)}
- function up(e){if(!pressed)return;e.preventDefault();pressed=false;cancelAnimationFrame(raf);act.classList.remove('down');spans.forEach(function(s){s.classList.remove('on')});
-  var d=(performance.now()-t0)/1000;
-  if(d<Tm*0.6){stat.className='stat ng';stat.textContent='Too short';onFail()}
-  else if(d>Tm*2.4){stat.className='stat ng';stat.textContent='Too long';onFail()}
-  else{stat.className='stat ok';stat.textContent='Nice!';onPass()}}
- var lastUp=0,fake={preventDefault:function(){},pointerId:0};
- act.addEventListener('click',function(){if(Date.now()-lastUp<500)return;if(!pressed)down(fake);else up(fake)});
+/* ---------- 単語タップ(タスク148): マイクを使わない発話ターン(無声・音声認識なし・マイク拒否)の返し方 ----------
+   ・カンペ(T.cue)を単語チップに分けて順番を混ぜて並べる。タップした順が正しければ進み、全部そろったら onPass(合格)へ合流する。
+   ・違うチップは、そのチップが元にもどるだけ。ブザー・失敗の数・「間違い」の印は出さない。ただし違うタップが続いたら(CHIP_WRONG回)、ブザーなしで onFail と同じ流れに入る(おてほん自動→もう一度→3回目はルルが代行・noteWeak)。
+   ・チップを出す条件は、カンペを見せる条件と同じ(cueBlind でないとき)。耳学で文字を出さない番にはチップも出さず、「もういちど」を押すとつまずき1回として数える(3回目でルルが代行。モード3・4は途中からカンペとチップが出る)。
+   ・診断ターン(T.diag)は合否で止めない。声の記録(plog・宣言の声)は残さない。ボタン長押しの旧式は撤去した。 */
+var CHIP_WRONG=3;
+function chipKey(t){return String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9']/g,'')}
+function chipShuffle(n,keys){
+ var ord=[],i,j,t,k;for(i=0;i<n;i++)ord.push(i);
+ for(k=0;k<6;k++){for(i=n-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=ord[i];ord[i]=ord[j];ord[j]=t}
+  var same=true;for(i=0;i<n;i++){if(keys[ord[i]]!==keys[i]){same=false;break}}
+  if(!same)break}
+ return ord}
+/* ブザー・シェイクなしの失敗(onFail と同じ流れ)。onFail の中身は変えず、この間だけ buzz とシェイクを止める */
+function chipFail(){
+ var sj=Snd.jingle,sh=A_shake;
+ Snd.jingle=function(n){if(n==='buzz')return;return sj.apply(Snd,arguments)};A_shake=function(){};
+ try{onFail()}finally{Snd.jingle=sj;A_shake=sh}}
+function setupChips(act,stat,toks,spans,T){
+ MICFAB.bind(null);G.mute=null;G.kick=null;
+ var card=spans.length?spans[0].parentNode:null;if(!card)return;
+ var sid=G.sid,blind=card.classList.contains('blind'),diag=!!(T&&T.diag);
+ function alive(){return G.sid===sid&&G.view==='scene'}
  stat.className='stat';stat.textContent='';
- act.addEventListener('pointerdown',down);act.addEventListener('pointerup',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointercancel',function(e){lastUp=Date.now();up(e)});act.addEventListener('pointerleave',function(e){if(pressed)up(e)});
- act.addEventListener('contextmenu',function(e){e.preventDefault()})}
+ if(blind){   /* カンペを出さない番: チップも出さない。聞いて、わからなければ「もういちど」(つまずき1回) */
+  var bw=act.parentNode;if(bw)bw.classList.remove('microw');act.style.display='';act.textContent='もういちど';
+  var bb=false;
+  G.kick=function(){bb=false};
+  act.addEventListener('click',function(){if(bb||!alive()||(G.phase!=='cue'&&G.phase!=='retry'))return;bb=true;chipFail()});
+  return}
+ act.style.display='none';
+ var keys=toks.map(function(k){return chipKey(k.txt)}),n=toks.length,pos=0,wrong=0,busy=false,tray=el('div','wchips'),btns=[];
+ tray.setAttribute('role','group');
+ function skip(){while(pos<n&&!keys[pos]){spans[pos].classList.add('on');pos++}}
+ function build(){
+  tray.textContent='';btns=[];pos=0;wrong=0;busy=false;spans.forEach(function(s){s.classList.remove('on','bad')});skip();
+  var idx=[];keys.forEach(function(k,i){if(k)idx.push(i)});
+  var sub=idx.map(function(i){return keys[i]}),ord=chipShuffle(idx.length,sub);
+  ord.forEach(function(o){var i=idx[o],b=el('button','wchip',toks[i].txt);b.type='button';b.setAttribute('data-k',keys[i]);
+   b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)});
+  if(pos>=n&&!diag)done()}
+ function done(){busy=true;stat.className='stat ok';later(300,function(){if(alive())onPass()})}
+ function tap(b){
+  if(busy||!alive()||b.classList.contains('used'))return;
+  if(G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='npc')return;
+  if(b.getAttribute('data-k')===keys[pos]){   /* 正しい順: 枠(カンペ)の単語が点く */
+   b.classList.add('used');spans[pos].classList.add('on');pos++;skip();
+   if(pos>=n){done();return}
+   return}
+  /* 違うチップ: 元にもどるだけ(音・印・数字なし) */
+  b.classList.remove('back');void b.offsetWidth;b.classList.add('back');wrong++;
+  if(wrong>=CHIP_WRONG&&!diag){busy=true;later(250,function(){if(alive())chipFail()})}}
+ G.kick=function(){if(busy&&G.phase!=='pass'&&G.phase!=='help')build()};   /* つまずいたあとの言い直し(おてほんのあと)で、並べ直す。ふつうのおてほん再生では何もしない */
+ card.parentNode.insertBefore(tray,card.nextSibling);
+ build()}
 /* ---------- 聞き返し(タスク119) ----------
    発話ターンで、意味を担う単語が「別の単語」に聞こえたとき(例: close→cross)、相手は肯定して通り過ぎず、聞こえた単語を疑問形で聞き返す(「Cross?」)。
    ・聞き返しは失敗ではない: ブザー・シェイク・失敗回数(G.tries)・「間違い」の印なし。カンペは出したまま、マイクがまた開く。会話を止めるためでなく続けるためのもの。
@@ -1993,7 +2032,7 @@ function openSettings(){
  MODEHELP.forEach(function(x){mp.appendChild(el('div','tt',x[0]));mp.appendChild(el('div','dd',x[1]))});var mc=el('button','btn sub','とじる');mc.type='button';mp.appendChild(mc);
  mh.addEventListener('click',function(){mp.hidden=false;mh.hidden=true;mh.setAttribute('aria-expanded','true')});mc.addEventListener('click',function(){mp.hidden=true;mh.hidden=false;mh.setAttribute('aria-expanded','false');mh.focus()});s0.appendChild(mh);s0.appendChild(mp);b.appendChild(s0);
  function mdSync(){md.textContent=MODES74[PREF.mode]?MODES74[PREF.mode][1]:''}mdSync();[].forEach.call(mg.querySelectorAll('button'),function(x){x.addEventListener('click',mdSync)});
- var s1=sSec('こえ');s1.appendChild(sToggle('こえを ださない モード','マイクを つかわず、ボタンで すすむ。電車や お店の中でも あそべる','silent'));b.appendChild(s1);
+ var s1=sSec('こえ');s1.appendChild(sToggle('こえを ださない モード','マイクを つかわず、聞いて・読んで・タップで すすむ。電車や お店の中でも あそべる','silent'));b.appendChild(s1);
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sSlider('リズムの おと(強化合宿)','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));b.appendChild(s4);
