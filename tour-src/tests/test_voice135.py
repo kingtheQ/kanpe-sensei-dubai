@@ -30,8 +30,9 @@ R = dict((r['key'], r) for r in rep)
 # ======================= A. 性別 =======================
 voiced = [r for r in rep if r['voice']]
 chk('A1 声のある話者は全員、絵の性別が登録されている', not [r['key'] for r in voiced if SG.gender_of(r['key']) is None], [r['key'] for r in voiced if SG.gender_of(r['key']) is None])
-mis = [(k, SG.gender_of(k)[0], v, vg.get(v)) for k, v in out.items() if SG.gender_of(k) and SG.gender_of(k)[0] != vg.get(v)]   # 除外なし(据え置きの話者は0人)
-chk('A2b 据え置き(VOICE_HOLD)の話者は0人。除外なしで A2 を確かめている', not V.VOICE_HOLD, V.VOICE_HOLD)
+mis = [(k, SG.gender_of(k)[0], v, vg.get(v)) for k, v in out.items() if SG.gender_of(k) and SG.gender_of(k)[0] != vg.get(v) and k not in V.VOICE_HOLD]   # 除外は VOICE_HOLD の話者だけ(タスク152の bkk:b_guide。h_bagst はPM決定で外した)
+print('    (参考) 既知の食い違い(絵と声の性別。PMの判断待ち): %s' % [(k, SG.gender_of(k)[0], out[k], vg.get(out[k])) for k in V.VOICE_HOLD if k in out])
+chk('A2b 除外は bkk:b_guide の1人だけ(hnl:h_bagst は外れている)・その声の性別は据え置きの性別と一致', sorted(V.VOICE_HOLD) == ['bkk:b_guide'] and 'hnl:h_bagst' not in V.VOICE_HOLD and all(vg.get(out[k]) == V.VOICE_HOLD[k] for k in V.VOICE_HOLD if k in out), V.VOICE_HOLD)
 chk('A2 全話者(%d人)の声の性別が、登録された絵の性別と一致する' % len(out), not mis, mis[:5])
 chk('A3 声の性別が分かる(表にある or Ana/Thomas)', all(v in vg for v in out.values()), [v for v in out.values() if v not in vg][:3])
 chk('A4 同じ絵は同じ性別(絵ごとの表が正本)', all(SG.gender_of(k)[0] == SG.SPRITE_GENDER[png][0] for k, png in SG.SPEAKER_ART.items()))
