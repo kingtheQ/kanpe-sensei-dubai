@@ -142,7 +142,7 @@ chk('旅の表: MODEGRP に singapore の arr/dep/city がある', all(("singapo
 sy = open(os.path.join(ROOT, 'tour/sydney/index.html'), encoding='utf-8').read()
 chk('チェックモード: シドニーからシンガポールへのリンク(102と接続)', 'singapore/?check=1' in sy)
 chk('世界マップ: シドニー⇄シンガポールの道がある(102と接続)', "sydney:['honolulu','singapore']" in wd and "singapore:['sydney','bangkok']" in wd)
-chk('世界マップ: シンガポール⇄バンコクの道がある(104と接続)', "bangkok:['singapore']" in wd)
+chk('世界マップ: シンガポール⇄バンコクの道がある(104と接続)', "bangkok:['singapore','haneda']" in wd)   # タスク162(B10): バンコクの道に帰国便の羽田を足した
 chk('チェックモード: シンガポール→バンコク・バンコク→シンガポールのリンク(104と接続)', 'bangkok/?check=1' in sg and 'singapore/?check=1' in open(os.path.join(ROOT, 'tour/bangkok/index.html'), encoding='utf-8').read())
 chk('最後の場面(sin_dep_gate1)が終わると世界マップへ戻る', "S.vid==='sin_dep_gate1'" in sg and "worldMark('singapore')" in sg)
 chk('シドニーの最後の場面(syd_dep_gate1)から世界マップへ(つなぎは世界マップの道で行う)', "S.vid==='syd_dep_gate1'" in sy)
