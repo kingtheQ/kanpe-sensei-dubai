@@ -1700,14 +1700,14 @@ def ev_patches(o):
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
     # ---- タスク138: カンペ画面の共通UI(世界一周編の全ページ)と、日本語カードの見た目(以前はナイロビのページにしか入っていなかった) ----
-    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css'))
+    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css'))   # タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
     o = rep(o, "var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);",
             "var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);")
     # マイク: 押す相手のボタンが隠れた列にいても働く／カンペがある画面では、枠の右下に置く
     o = rep(o, "M.bind=function(b){M.t=b;try{M.tick()}catch(e){}};",
             "M.bind=function(b){M.t=b;try{M.tick();requestAnimationFrame(M.tick)}catch(e){}};\n"
             " function shown(t){if(t.offsetParent!==null)return true;var r=t.closest&&t.closest('.microw'),p=r&&r.closest('#panel');return !!(p&&p.offsetParent!==null)}\n"
-            " function place(t,b){var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue'):null;document.body.classList.toggle('micin',!!c);\n"
+            " function place(t,b){var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);\n"   # タスク158: スクロールする長いカンペ(.ovf)の番は、マイクをカードに重ねず、画面の右下(おてほんの列の横)に置く
             "  if(!c){b.style.left=b.style.top=b.style.right=b.style.bottom='';return}\n"
             "  var a=document.getElementById('app'),q=c.getBoundingClientRect();if(a&&a.classList.contains('shake')&&b.style.top)return;\n"
             "  b.style.left=Math.round(q.right-b.offsetWidth-7)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-11)+'px';b.style.right=b.style.bottom='auto'}\n"
@@ -1717,6 +1717,48 @@ def ev_patches(o):
             "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}")
     o = rep(o, "b.classList.add('on');document.body.classList.add('micfab');", "b.classList.add('on');document.body.classList.add('micfab');place(t,b);")
     # タスク148: マイクが使えないとき(拒否・音声認識なし)は単語タップ(setupChips)に落ちる。長押し判定は撤去したので、大きなマイクのつなぎ直しは要らない
+    # ---- タスク158: カンペの文字表示(B2・B3・B8)。元の fitCue(0.45倍まで縮めるだけ・中央ぞろえのまま)を fit158.js に置きかえる ----
+    o = rep(o, "function fitCue(card){", "function fitCueOld(card){")
+    o = rep(o, "function showCue(){", _rd('fit158.js') + "\nfunction showCue(){")
+    o = rep(o, "b.classList.add('used');spans[pos].classList.add('on');pos++;skip();", "b.classList.add('used');spans[pos].classList.add('on');fitShow(spans[pos]);pos++;skip();")
+    # ---- タスク158: 単語チップが多すぎて画面に入らない長い文(窓口の読み上げ win_rb_star など)は、文の区切りごとにチップを出す(カンペの全文は、カードにそのまま出す) ----
+    o = rep(o, """  var idx=[];keys.forEach(function(k,i){if(k)idx.push(i)});
+  var sub=idx.map(function(i){return keys[i]}),ord=chipShuffle(idx.length,sub);
+  ord.forEach(function(o){var i=idx[o],b=el('button','wchip',toks[i].txt);b.type='button';b.setAttribute('data-k',keys[i]);
+   b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)});
+  if(pos>=n&&!diag)done()}""", """  chipFill(pos);
+  if(pos>=n&&!diag)done()}
+ var PGE=null;   /* タスク158: チップを区切って出すときの、各ページの終わりの位置(null=全部いっしょに出す) */
+ function chipFill(lo){
+  tray.textContent='';btns=[];var hi=n;if(PGE){for(var p=0;p<PGE.length;p++)if(PGE[p]>lo){hi=PGE[p];break}}tray.__hi=hi;
+  var idx=[];keys.forEach(function(k,i){if(k&&i>=lo&&i<hi)idx.push(i)});
+  var sub=idx.map(function(i){return keys[i]}),ord=chipShuffle(idx.length,sub);
+  ord.forEach(function(o){var i=idx[o],b=el('button','wchip',toks[i].txt);b.type='button';b.setAttribute('data-k',keys[i]);
+   b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)})}
+ function chipPager(){
+  var pn=card.parentNode;if(!pn||!card.isConnected||PGE)return;
+  function over(){return pn.scrollHeight>pn.clientHeight+1||card.clientHeight<CHIP_MINC}
+  tray.classList.add('t1','t2');
+  if(!over()){fitCue(card);return}
+  var ends=[],i,j;for(i=0;i<n;i++)if(/[.!?]['")\]]*$/.test(toks[i].txt)||i===n-1)ends.push(i+1);
+  var pages=[],lo=0;
+  while(lo<n){
+   var cand=ends.filter(function(e){return e>lo}),best=0;
+   for(j=0;j<cand.length;j++){PGE=[cand[j]];chipFill(lo);if(over())break;best=cand[j]}
+   if(!best){var a=lo+1,b=cand[0];while(a<b){var m=Math.ceil((a+b)/2);PGE=[m];chipFill(lo);if(over())b=m-1;else a=m}best=a}
+   pages.push(best);lo=best}
+  PGE=pages.length>1?pages:null;
+  chipFill(pos);fitCue(card)}""")
+    o = rep(o, """   b.classList.add('used');spans[pos].classList.add('on');fitShow(spans[pos]);pos++;skip();
+   if(pos>=n){done();return}""", """   b.classList.add('used');spans[pos].classList.add('on');fitShow(spans[pos]);pos++;skip();
+   if(pos>=n){done();return}
+   if(PGE&&pos>=tray.__hi){chipFill(pos);fitCue(card);fitShow(spans[Math.max(0,pos-1)])}""")
+    o = rep(o, """ card.parentNode.insertBefore(tray,card.nextSibling);
+ build()}""", """ card.parentNode.insertBefore(tray,card.nextSibling);
+ build();requestAnimationFrame(function(){if(alive())chipPager()})}""")
+    # ---- タスク158: 強化合宿の「たんご」(段階2)のカードの本文が空だった(単語と発音記号を上のボードにしか出していなかった)。フォニックス(段階1)と同じく、カードにも単語と発音記号を出す ----
+    o = rep(o, "  }else{\n   var al=el('div','atts');",
+            "  }else{\n   var b2=el('div','big w2'),bb2=el('b');bb2.appendChild(el('i',null,w));b2.appendChild(bb2);var ip3=ipaOf(w);if(ip3)b2.appendChild(el('span',null,ip3));card.appendChild(b2);\n   var al=el('div','atts');")
     return o
 
 def common(o, tz):

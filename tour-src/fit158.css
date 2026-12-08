@@ -1,0 +1,24 @@
+/* タスク158: カンペの文字表示(B2・B3・B8)。fit158.js と組で使う */
+/* 右上の「カンペ」の字(11px・上から5px)の下から本文を始める */
+#panel>.cue{padding-top:24px}
+/* 単語タップ(無声)の番は「聞こえた文字」を出さないので、下の余白は結果の1行ぶんだけ */
+#panel>.cue.chipm{padding-bottom:26px}
+/* 下限の大きさでも入らない文: 1行目を上にそろえ、カードの中だけを縦にスクロール(上が切れない) */
+#panel>.cue.ovf{align-content:flex-start;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cue .fitmore{display:none}
+.cue.ovf.ovfm .fitmore{display:block;flex:0 0 100%;height:0;position:sticky;bottom:-13px;text-align:center;font-size:14px;line-height:0;color:var(--brown);pointer-events:none;animation:fitblink 1s steps(2) infinite}
+@keyframes fitblink{50%{opacity:0}}
+/* 単語チップの箱を詰める(押す大きさは40px以上を保つ) */
+.wchips.t1{gap:6px;margin:6px 0 4px}
+.wchips.t1 .wchip{font-size:18px;min-height:42px;padding:6px 11px}
+.wchips.t2{gap:5px;margin:4px 0 2px}
+.wchips.t2 .wchip{font-size:17px;min-height:40px;padding:4px 9px;border-width:2px}
+/* B8: 灯った語は一瞬だけ大きくなって、もとの大きさにもどる(拡大したままだと、となりの語と空白がつぶれて重なる) */
+.cue .w.on{transform:none;animation:w158pop .32s ease-out}
+@keyframes w158pop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cue .w.on{animation:none}}
+/* 長いカンペ(宣言・読み上げ)の番も、大きなマイク(カードの右下・84px)に本文が重ならないように、下をあける */
+#panel>.cue.diag:not(.chipm):not(.ovf){padding-bottom:100px}   /* マイクが出るかどうか(body.micin)は少し遅れて決まるので、それに頼らずカードの種類で決める。スクロールするカードではマイクをカードの外へ出すので、余白は元の12px */
+/* 強化合宿の「たんご」のカード: 単語と発音記号を本文に出す(フォニックスのカードと同じ形)。まだ言っていないときは、言った記録の欄を場所ごと消す */
+.phocard .atts:empty{display:none}
+.phocard .big.w2{padding-top:6px}
