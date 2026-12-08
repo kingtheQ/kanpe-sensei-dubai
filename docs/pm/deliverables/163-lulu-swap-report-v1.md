@@ -78,4 +78,7 @@
 | docs/pm/deliverables/163-lulu-swap-report-v1.md | この報告書 |
 
 ## プッシュ
-（プッシュ後に記入）
+**main にプッシュ済み**（プッシュ直前に main を再取得し、34feae0＝タスク162 から動いていないことを確認）。
+- 取り込み: 着手時の main（85f7e05）の上で作ったあと、main に入っていたタスク162を取り込んだ（衝突なし）。取り込み後に `python3 tour-src/build.py` を回し直して、tour/index.html に差分が出ないこと（生成物が最新）を確認した。
+- 取り込み後の再確認（最新 main 34feae0 の上）: test_mouth161 **34 OK／NG 0**、test_camp158 **18 OK**、test_rhythm155 **19 OK**、test_check056 **35 OK**、test_silent148 **202 OK**、test_task159 **356 OK**、test_modes074 **終了コード 0**。すべて NG 0。
+- 他のページ（tour/doha 以外の都市ページ）は触っていない（再生成しても差分なし）。
