@@ -77,7 +77,7 @@ S24 = {'ath_checkin1': (54, 2.17, ['hexit-officer']), 'ath_immig1': (54, 2.17, [
     'nbo_plane1': (141, 0.81, ['n139h114-qr_crew']), 'nbo_plane2': (141, 0.81, ['n139h114-qr_crew2']), 'nbo_sim1': (70, 0.80, ['n139h56-sim_staff']),
     'nbo_sim2': (70, 0.80, ['n139h56-sim_staff2']), 'nbo_taxi1': (70, 0.80, ['n139h56-taxi_staff']), 'nbo_taxi2': (70, 0.80, ['n139h56-driver'])}
 # (c) そろえなかった14場面(止まった状態のキングの頭が100px未満のまま)
-NOT_ALIGNED = {'nbo_immig1', 'nbo_immig2', 'nbo_bag1', 'nbo_bag2', 'sage_1', 'sage_2', 'sage_3', 'hnd_gate_ow', 'hnd_gate_star', 'hnd_board_ow', 'hnd_board_star', 'hnd_return', 'ath_immig2', 'lon_hotel1'}
+NOT_ALIGNED = {'nbo_immig1', 'nbo_immig2', 'nbo_bag1', 'nbo_bag2', 'sage_1', 'sage_2', 'sage_3', 'hnd_gate_ow', 'hnd_gate_star', 'hnd_board_ow', 'hnd_board_star', 'hnd_return', 'ath_immig2'}   # タスク159: lon_hotel1 は他都市のフロントと同じ大きさにそろえたので一覧から外した(13場面)
 PAGES = ['', 'doha', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok', 'rovaniemi']
 idle = {}; walkd = {}
 with sync_playwright() as pw:
@@ -111,7 +111,7 @@ with sync_playwright() as pw:
     # ---- (c)
     print('---- (c) 止まった状態のキングの頭が100px未満だった場面の一覧')
     sm = {v: x for v, x in idle.items() if x[0] is not None and x[0] < 100}
-    chk('c 100px未満のまま残った場面 = 一覧の14場面ちょうど', set(sm) == NOT_ALIGNED, sorted(set(sm) ^ NOT_ALIGNED) or len(sm))
+    chk('c 100px未満のまま残った場面 = 一覧の%d場面ちょうど' % len(NOT_ALIGNED), set(sm) == NOT_ALIGNED, sorted(set(sm) ^ NOT_ALIGNED) or len(sm))
     for v in sorted(sm): print('     そろえていない', v, '頭%dpx' % round(sm[v][0]), sm[v][1])
     big = [v for v, x in idle.items() if x[0] is not None and x[0] >= 100]
     chk('c そろえた場面の数(100px以上) ≥ 129', len(big) >= 129, len(big))

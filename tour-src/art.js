@@ -6,7 +6,7 @@
    ============================================================ */
 var ARTBASE='/*ARTBASE*/';
 var cvA=$('sceneA'),ca=cvA.getContext('2d');ca.imageSmoothingEnabled=false;
-var ARTI={},ARTFAIL={},ARTSHOW=0,AW=1536,AH=960;
+var ARTI={},ARTFAIL={},ARTSHOW=0,AW=1536,AH=960,ARTWALK=180;
 /* 場面の置き場。mode: wide=ワイド(人物は小さめ、キング124px) / room=室内(背景も人物も2倍、キング248px)
    base=足もとの高さ、lulu/king/suit=立つ位置(ルルが左・キングが右。グアムと同じ)、npc=相手(いつもの顔のドット)の位置と大きさ */
 var ART={
@@ -313,7 +313,7 @@ ART.loninfo={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 ART.lonbag={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_lug:{n:'n146h56-lon_lug',x:230,by:890,sw:72}}}};
 ART.loncafe={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_cafe:{n:'n146h56-lon_cafe',x:1010,by:890,sw:73}}}};
 ART.lonshop={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'n146h56-lon_shop',x:1250,by:930,sw:83}}}};
-ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1190,by:940},king:{n:'hall-king-back',x:1326,by:940},npcS:{l_front:{n:'n146h56-lon_front',x:1455,by:945,sw:76}}}};
+ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1006,by:940},king:{n:'hall-king-back',x:1142,by:940},npcS:{l_front:{n:'n146h56-lon_front',x:1380,by:945,sw:76,z:2.6}}}};   /* タスク159: 大きい見え方(142の big2)にするため、ふたりをベッドの足もとの手前(x1006/1142)・フロントの人を右のカーペット(x1380)へ。フロントの人は頭56px×2.6=146px(キングの頭140pxの1.04倍) */
 ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'n146h56-lon_board',x:1000,by:900,sw:62}}}};
 ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'n146h56-lon_ck',x:1000,by:900,sw:68}}}};
 ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'n146h56-lon_sec',x:1000,by:900,sw:66}}}};
@@ -359,7 +359,7 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
    dsouq=スークの広場(昼): doh_city_s1/s2/s3 は店の会話だが「店先の広場」として広場の絵で統一(PM判断)。屋台の日よけ布(0.8秒・(0,452)・1536×176)と空の小鳥(0.4秒・(0,36)・1536×120。その場の羽ばたきだけ)。ルル x=660・キング x=770・足もと y=836 */
 ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:12},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth'},npcP:{c_man:{sit:1},c_cloth:{x:1010}},
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
-ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:12},fx:'',npcS:{c_spice:'n131-doh-spice'},
+ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:12},fx:'',npcS:{c_spice:'n131-doh-spice'},npcP:{c_souv:{x:1005}},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
 /* ドーハの残り23場面+ハブ2つの実画(タスク133): PM素材ライブラリの描き直し絵(1536×960・人なし・文字は看板だけ)。結びは doha 側 artIdFor だけ(ナイロビ側には入れない)。
    人物は dalley/dsouq と同じ mode:'wide'(前向きのキング124px・頭70px。相手の頭pxはキング×1.0〜1.1: 絵の相手は74px、ドット絵の相手は頭6行×px:12=72px)。右から歩いて入り(dir:-1)、ルル(左)・キング(右)の順で止まる。
@@ -383,14 +383,18 @@ ART.hotel2=Object.assign({},ART.hotel,{npcS:{c_front2:'o-front-woman-blonde-suit
 ART.dcheck={bg:'doha-checkin-v1.png',mode:'wide',base:880,dir:-1,lulu:600,king:710,suit:830,npc:{x:660,px:12,top:336,clip:512},fx:''};
 ART.dsouth={bg:'doha-lampbear-v1.png',mode:'wide',base:900,dir:-1,lulu:560,king:670,nosuit:1,suit:0,npc:{x:960,px:12},fx:''};
 ART.dtrain={bg:'doha-train-v1.png',mode:'wide',base:900,dir:-1,lulu:620,king:730,nosuit:1,suit:0,npc:{x:1000,px:12},fx:''};
-ART.dorch={bg:'doha-orchard-v1.png',mode:'wide',base:945,dir:-1,lulu:590,king:700,nosuit:1,suit:0,npc:{x:900,px:12},fx:'',npcS:{d_bench:'n131-doh-traveler-suitcase'},npcP:{d_bench:{x:900,by:945,sit:1}}};
+ART.dorch={bg:'doha-orchard-v1.png',mode:'wide',base:945,dir:-1,lulu:590,king:700,nosuit:1,suit:0,npc:{x:900,px:12},fx:'',npcS:{d_bench:'n131-doh-traveler-suitcase'},npcP:{d_bench:{x:930,by:945,sit:1}}};   /* タスク159: ベンチの人(x900→930)。キングの右ひじとベンチが31px重なっていた */
+/* タスク159: dsouq の npcP.c_souv = s3 のみやげ物の店の人(ドット人形)だけ x980→1005(大きくしたあとキングと13px重なっていた。s1 のスパイス屋は980のまま) */
 ART.dlng={bg:'doha-lounge-v1.png',mode:'wide',base:900,dir:-1,lulu:600,king:710,nosuit:1,suit:0,npc:{x:1150,px:12},fx:''};
 ART.dgate={bg:'doha-gate-v1.png',mode:'wide',base:890,dir:-1,lulu:600,king:710,suit:820,npc:{x:1000,px:12},fx:''};
-ART.dcabin={bg:'doha-cabin-v1.png',mode:'wide',base:940,dir:-1,lulu:640,king:760,nosuit:1,suit:0,npc:{x:880,px:12},fx:''};
+ART.dcabin={bg:'doha-cabin-v1.png',mode:'wide',base:940,dir:-1,lulu:640,king:760,nosuit:1,suit:0,npc:{x:1000,px:12},fx:''};   /* タスク159: 相手(x880→1000)。142で大きくしたあと、キングと103px重なっていた */
 /* タスク142: ドーハの歩いて入る場面(キングの頭70px)を、138のドーハ2場面と同じ約140pxの見え方にそろえる。big2=ふたりを室内の大きさの絵(room-*)で出し、相手(ドット人形・係員・立つ人の絵)も2倍(NEAREST)。
    ふたりの並びは138と同じ式(キング+10、ルル=キング−160、スーツケース=キング+110) */
 ['dsim','dtaxi','dmetro','dalley','dsouq','dcorn','dlobby','drest','dbreak','dcheck','dsouth','dtrain','dorch','dlng','dgate','dcabin','dimmig','dimmig2','nairobi','simshop'].forEach(function(id){var c=ART[id];if(!c)return;c.big2=1;c.king+=10;c.lulu=c.king-160;if(c.suit)c.suit=c.king+110});
-var ART_NOBIG142={lonhotel:1};
+/* タスク159: ロンドンのホテル(lonhotel)も他都市のフロントと同じ大きい見え方にする(142では右端につまるので外していた。立ち位置をベッドの足もとの手前へ移して入れた) */
+var ART_NOBIG142={};
+/* タスク159: ドーハのドット人形の相手を3ゾーンで1.9頭身に(頭は無加工=キングの頭140pxの1.03倍のまま) */
+['dbag','dsim','dsim2','dtaxi','dmetro','dalley','dsouq','dcorn','dlobby','drest','dbreak','dcheck','dsouth','dtrain','dorch','dlng','dgate','dcabin'].forEach(function(id){if(ART[id])ART[id].z3=1});
 /* タスク142: 素材の幅(w-・t-・o-・o2- の正面絵)。ふたりと話し相手が重ならないよう並びを決めるのに使う */
 var ARTW={"o-front-officer-blue":55,"o-front-officer-green-1":59,"o-front-officer-green-2":64,"o-front-officer-green-passport":64,"o-front-woman-blonde-suit":105,"o2-front-officer-blue":110,"o2-front-officer-green-1":118,"o2-front-officer-green-2":128,"t-backpacker-front":66,"t-backpacker-sit-front":104,"t-maasai-front":68,"t-maasai-sit-front":108,"t-man-dashiki-front":66,"t-man-dashiki-sit-front":104,"t-man-thobe-front":66,"t-man-thobe-sit-front":104,"t-merchant-front":101,"t-safari-front":71,"t-safari-sit-front":112,"t-woman-hijab-front":66,"t-woman-hijab-sit-front":104,"w-front-man-dashiki":83,"w-front-man-suit-1":55,"w-front-pilot-fa":92,"w-front-safari":92};
 function artBigLay(D){var K=D.king,Lu=D.lulu,sp=[],k,v;
@@ -538,6 +542,9 @@ function artSuit(cx,by,room){var w=room?58:30,bh=room?96:52,yh=room?18:10,hw=roo
  artR('#8c9098',cx-hw/2,by-bh-yh-hh,hw,hh+2);artR('#facd28',x,by-bh-yh,w,yh);artR('#265496',x,by-bh,w,bh)}
 function artSpA(map,pal,x,y,px,clipY){for(var r=0;r<map.length;r++){var yy=y+r*px;if(clipY&&yy>=clipY)break;var row=map[r];
   for(var k=0;k<row.length;k++){var ch=row.charAt(k);if(ch!=='.'){ca.fillStyle=pal[ch]||'#f0f';var hh=clipY?Math.min(px,clipY-yy):px;ca.fillRect(Math.round(x+k*px),Math.round(yy),px,hh)}}}}
+/* タスク159: ドット人形(頭6行・胴4行・足)の3ゾーン。行ごとの上端 y(相対)を返す。頭=6行×px(無加工)、胴(6〜9行)=px×0.9、足(10行〜)=全体が1.9頭身(頭px×1.9)になる高さを行数で割る */
+function artZ3(n,px){var hd=6*px,tot=Math.round(hd*1.9),y=[0],i,tb=Math.round(4*px*.9),lg=tot-hd-tb,nl=n-10;for(i=1;i<=n;i++){y.push(i<=6?i*px:i<=10?hd+Math.round((i-6)*tb/4):hd+tb+Math.round((i-10)*lg/nl))}return {y:y,h:tot}}
+function artSpZ(map,pal,x,y,px,ry){for(var r=0;r<map.length;r++){var y0=y+ry[r],h=ry[r+1]-ry[r],row=map[r];if(h<=0)continue;for(var k=0;k<row.length;k++){var ch=row.charAt(k);if(ch!=='.'){ca.fillStyle=pal[ch]||'#f0f';ca.fillRect(Math.round(x+k*px),y0,px,h)}}}}
 function artBubble(cx,cy){artR('#05070f',cx-16,cy-3,36,24);artR('#f4f1e8',cx-14,cy-1,32,20);ca.fillStyle='#05070f';ca.font='800 18px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('…',cx+2,cy+8)}
 /* ---- 小さな動き(場面ごと) ---- */
 var ARTR=(function(){var s=12345;return function(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff}})();
@@ -612,10 +619,13 @@ function ARTframe(S,A0,dt){
    artSpA(body,np,nx,ny+6*px,px,cf.npc.clip);artSpA(head,np,nx,ny+hb+bob,px,0);
    if(wr){ca.fillStyle='#4a4a52';ca.fillRect(1140+Math.round((t*38)%36),399,14,3)}
    if(spSay)artBubble(nx+nw*.8,ny-18)}
+  else if(cf.z3&&nm.length>8){var nb3=Math.floor(t*1.6+.25)%2?-BOB/2:0,zr=artZ3(nm.length,px),ny2=B-zr.h+nb3+(spSay&&Math.floor(t*6)%2?-3:0);if(cf.npcP&&cf.npcP[artSpKey()]&&cf.npcP[artSpKey()].x!=null)nx=cf.npcP[artSpKey()].x-nw/2+sway+(cf.npc.slide?spX*2:0);artShadow(nx+nw/2,B,nw*.6);artSpZ(nm,np,nx,ny2,px,zr.y);   /* タスク159: ドット人形も3ゾーン(頭6行は無加工・胴×0.9・足で全体1.9頭身) */
+   if(spSay)artBubble(nx+nw*.8,ny2-18)}
   else{var nb=Math.floor(t*1.6+.25)%2?-BOB/2:0,ny2=B-nh+nb+(spSay&&Math.floor(t*6)%2?-3:0);artShadow(nx+nw/2,B,nw*.6);artSpA(nm,np,nx,ny2,px,0);
    if(spSay)artBubble(nx+nw*.8,ny2-18)}}
  /* 歩いて入ってくる(ゆっくり一定の速さ)。ルルが左・キングが右でそろって止まる。人物は足もとの高さの順に重ねて描く(奥から手前) */
- var dir=cf.dir||1,sp=room?260:150,dist=cf.dist||(dir>0?cf.king+150:AW+150-cf.king),walked=Math.min(dist,sp*te),walking=walked<dist-.5,sh=dist-walked;
+ /* タスク159: 歩いて入る距離は最大 ARTWALK(180px)。画面の外から長く歩くと、最初の発話ターンでもまだ端で切れていた(156の要確認。PM判定=意図した配置ではない)。止まる位置は今までどおり */
+ var dir=cf.dir||1,sp=room?260:150,dist=cf.dist||Math.min(dir>0?cf.king+150:AW+150-cf.king,ARTWALK),walked=Math.min(dist,sp*te),walking=walked<dist-.5,sh=dist-walked;
  var kx=cf.king-dir*sh,lx=cf.lulu-dir*sh,shw=big?70:36,L=[];
  /* 並ぶ人・歩く人: 小さく上下にゆれる(ふたりより小さく、ゆっくり。人ごとに周期をずらす)。歩く人は少し速く */
  (cf.people||[]).forEach(function(q,qi){L.push({by:q.by,f:function(){artPeople([q],exi)}})});

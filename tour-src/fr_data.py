@@ -72,6 +72,14 @@ FRIENDS = [
       tr=None, evt=None),
 ]
 BY = dict((f['code'], f) for f in FRIENDS)
+# タスク159: 場面の友達の絵は3ゾーン法で約1.9頭身にした fr19h<頭px>-<国>.png(作り方 tour-src/art/prep_friends159.py)。チャットのアイコンは元の fr-<国>.png のまま。
+# FR19_CHIN = 元絵(高さ210)の上端〜あごの線の下端の画素数(=頭px。整形後も頭は無加工なので同じ)。場面での大きさは chat.js の frArt が「キングの頭×1.04」にそろえる
+FR19_CHIN = {'ath': 92, 'bkk': 95, 'doh': 96, 'fra': 92, 'hon': 90, 'lis': 92, 'lon': 95, 'nyc': 95, 'rom': 91, 'rvn': 84, 'sin': 94, 'syd': 92, 'zur': 92}
+def fr19(c): return 'fr19h%d-%s' % (FR19_CHIN[c], c)
+def fr19w(c):   # 絵の横幅(PNG の IHDR から読む)。frArt が、ふたりと重ならない立ち位置を決めるのに使う
+    import os, struct
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tour', 'assets', 'art', 'npc', fr19(c) + '.png'), 'rb') as f:
+        return struct.unpack('>I', f.read(24)[16:20])[0]
 HOSTS = ['rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis', 'nyc', 'hon', 'syd', 'sin', 'bkk', 'hnd']
 
 # ---- チャット(host国で届く)。msgs=友達の吹き出し(最後の1つが「さりげない忠告」)。cands=返信の候補(タップ可。声が基本)。
@@ -392,10 +400,10 @@ def chat_data():
         d = CHAT[c]
         f[c] = dict(name=x['name'], host=(x['host'] if x['tr'] else 'hnd') if c != 'bkk' else 'hnd', msgs=d['msgs'], cands=d['cands'], react=[[k, t] for k, t in d['react']],
                     dflt=d['dflt'], bye=d['bye'], afterT=d['afterT'], afterE=d['afterE'])
-        scn['fr_%s_meet' % c] = dict(art=x['meet']['art'], png='fr-' + c, sp='fr_' + c, sw=90)
+        scn['fr_%s_meet' % c] = dict(art=x['meet']['art'], png=fr19(c), hd=FR19_CHIN[c], w=fr19w(c), sp='fr_' + c, sw=90)
         if x['tr']:
             scn['fr_%s_trouble' % c] = dict(art=x['tr']['art'], png=x['tr']['png'], sp='fr_n_' + x['host'], sw=80)
-            scn['fr_%s_event' % c] = dict(art=x['evt']['art'], png='fr-' + c, sp='fr_' + c, sw=90)
+            scn['fr_%s_event' % c] = dict(art=x['evt']['art'], png=fr19(c), hd=FR19_CHIN[c], w=fr19w(c), sp='fr_' + c, sw=90)
     return dict(f=f, hosts=HOSTS, scn=scn)
 
 

@@ -37,7 +37,7 @@ SC = [  # vid, page, art id, 絵, 種類, 足もとの中心x, 足もとy, 座�
  ('rvn_lobby2', 'rovaniemi', 'rvnlobby', 'n131-rvn-staff', 'D', 1010, 890, False, 'back'),
  # タスク133: h2(ロビー)・orchard(庭)・r1/r3(レストラン)は実画になった。大きな場面用の絵(n131-、頭74px)を、座りは椅子・ベンチの足の底=床の線に、立ちは足もと y=900 に置く
  ('doh_city_h2', 'doha', 'dlobby', 'n131-doh-guest-map', 'A', 1340, 760, True, 'wide'),
- ('doh_dep_orchard', 'doha', 'dorch', 'n131-doh-traveler-suitcase', 'A', 900, 945, True, 'wide'),
+ ('doh_dep_orchard', 'doha', 'dorch', 'n131-doh-traveler-suitcase', 'A', 930, 945, True, 'wide'),   # タスク159: ベンチの人を x900→930(キングと31px重なっていた)
  ('doh_city_r1', 'doha', 'drest', 'n131-doh-waiter', 'A', 860, 900, False, 'wide'),
  ('doh_city_r3', 'doha', 'drest', 'n131-doh-waiter', 'A', 860, 900, False, 'wide'),
  ('rvn_reindeer2', 'rovaniemi', None, 'n131s-rvn-family', 'S', 226, 147, False, 'small'),
