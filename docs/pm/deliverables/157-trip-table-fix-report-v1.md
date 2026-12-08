@@ -171,3 +171,6 @@
 - `docs/world-tour-design.md` の「便の確認状況」の表
 - `tour-src/window_data.py` の `ROUTE_STOPS`・`ROUTE_RAIL`
 - タスク156の報告 `docs/pm/deliverables/156-e2e-playthrough-report-v1.md`（B1・静的層の基準）
+
+## プッシュ
+- main へプッシュ済み（0353e62..5632b53。取り込んだ最新 main はタスク159・160 まで）。GitHub Pages に反映される。
