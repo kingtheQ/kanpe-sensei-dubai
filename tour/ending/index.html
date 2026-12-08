@@ -1689,7 +1689,8 @@ var TRIP=(function(){
   LON:{id:'london',n:'ロンドン',en:'London',lon:-0.13,lat:51.53},   /* 098: ロンドン(フランクフルトの次。到着はユーロスターでセントパンクラス、出発はヒースロー第2ターミナル→リスボン) */
   LIS:{id:'lisbon',n:'リスボン',en:'Lisbon',lon:-9.13,lat:38.77},
   BKK:{id:'bangkok',n:'バンコク',en:'Bangkok',lon:100.75,lat:13.69},   /* 104: バンコク(スワンナプーム空港。1周目ルートの最終の寄港地。シンガポール(103)の次。到着も出発も飛行機で、出発先は羽田(帰国便)。グアムは1周目から外れた) */
-  JFK:{id:'newyork',n:'ニューヨーク',en:'New York',lon:-73.78,lat:40.64}};   /* 099: リスボン(1周目ルートのロンドンの次。飛行機の旅) */   /* 096: チューリッヒ(中央駅。ローマからミラノ乗り換えの鉄道で着き、フランクフルトへ直通ICE) */   /* 097: フランクフルト(1周目ルートのチューリッヒの次。鉄道の旅。座標は中央駅付近の公開座標) */   /* 090: アテネ(1周目ルートのロヴァニエミの次。窓口の地図 window_data.ROUTE_STOPS と同じ) */   /* 100: ニューヨーク(JFK。リスボンの次・ホノルルの前。到着も出発も飛行機) */
+  JFK:{id:'newyork',n:'ニューヨーク',en:'New York',lon:-73.78,lat:40.64},
+  AKL:{id:'auckland',n:'オークランド',en:'Auckland',lon:174.79,lat:-37.01}};   /* 157: オークランドは乗り継ぎだけ(ホノルル→シドニーの間。場面なし・IMPL に入れない。ow のヘルシンキと同じ扱い) */   /* 099: リスボン(1周目ルートのロンドンの次。飛行機の旅) */   /* 096: チューリッヒ(中央駅。ローマからミラノ乗り換えの鉄道で着き、フランクフルトへ直通ICE) */   /* 097: フランクフルト(1周目ルートのチューリッヒの次。鉄道の旅。座標は中央駅付近の公開座標) */   /* 090: アテネ(1周目ルートのロヴァニエミの次。窓口の地図 window_data.ROUTE_STOPS と同じ) */   /* 100: ニューヨーク(JFK。リスボンの次・ホノルルの前。到着も出発も飛行機) */
  var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,HNL:1,SYD:1,SIN:1,LIS:1,LON:1,BKK:1,JFK:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
  function codeOf(apId){for(var k in AIRP)if(AIRP[k].id===apId)return k;return null}
  /* ---------- 券ごとの区間(会社は docs/world-tour-design.md の便の表。別切符は会社を書かない)。[出発,到着,会社,表の日,別切符] ---------- */
@@ -1697,9 +1698,12 @@ var TRIP=(function(){
   ow:[['HND','DOH','Qatar Airways',1],['DOH','NBO','Qatar Airways',2],['NBO','DOH','Qatar Airways',6],['DOH','HEL','Qatar Airways',9],
       ['HEL','RVN','Finnair',10],['RVN','MAD','Iberia',13],['MAD','LIM','Iberia',15],['LIM','CUZ','',17,1],['CUZ','LIM','',21,1],
       ['LIM','MIA','American Airlines',21],['MIA','DFW','American Airlines',22],['DFW','HNL','American Airlines',22],['HNL','HND','Japan Airlines',27]],
-  star:[['HND','IST','Turkish Airlines',1],['IST','NBO','Turkish Airlines',2],['NBO','ADD','Ethiopian Airlines',6],['ADD','IST','Ethiopian Airlines',7],
-      ['IST','RVN','Turkish Airlines',9],['RVN','IST','Turkish Airlines',12],['IST','BOG','Turkish Airlines',13],['BOG','CUZ','Avianca',15],
-      ['CUZ','BOG','Avianca',19],['BOG','IAH','United',19],['IAH','HNL','United',20],['HNL','GUM','United',25],['GUM','NRT','United',28]]};
+  /* 157: スター券の16区間(DECISIONS 2026-11-27 の正本ルート。グアムは1周目に入れない)。鉄道3区間(FCO→ZRH・ZRH→FRA・FRA→LON)は世界一周券の区間(別切符ではない)で、会社の欄は鉄道会社。
+     オークランド(AKL)は乗り継ぎだけ: HNL→AKL と AKL→SYD を続けた日にして、世界マップの1回の移動でシドニーまで飛ぶ(chain) */
+  star:[['HND','NBO','Turkish Airlines',1],['NBO','DOH','Qatar Airways',5],['DOH','RVN','Turkish Airlines',7],['RVN','ATH','Turkish Airlines',10],
+      ['ATH','FCO','Aegean Airlines',12],['FCO','ZRH','Trenitalia',13],['ZRH','FRA','Deutsche Bahn',14],['FRA','LON','Eurostar',15],
+      ['LON','LIS','TAP Air Portugal',17],['LIS','JFK','TAP Air Portugal',18],['JFK','HNL','United',20],['HNL','AKL','Air New Zealand',23],
+      ['AKL','SYD','Air New Zealand',24],['SYD','SIN','Singapore Airlines',25],['SIN','BKK','Thai Airways',26],['BKK','HND','ANA',27]]};
  /* ---------- 30日の表(020 第2章。場所・日の種類・山・ルルの朝のひとこと・その日に載せる既存の場面) ----------
     [表の日, 朝にいる空港, 種類(air/move/city/rest/home), 山(0なし 1☆ 2★), 英語のひとこと, [載せる場面のまとまり]]
     場面のまとまり(GROUPS)が空の日は、まだ作っていない日。休養日(rest)は、場面なしで夜へ進む日。 */
@@ -1723,27 +1727,40 @@ var TRIP=(function(){
    [24,'HNL','city',2,'Honolulu. Lulu has a plan for us.',[]],[25,'HNL','city',1,"Honolulu. Let's go around the island.",[]],
    [26,'HNL','city',0,'Honolulu. Time to pack.',[]],[27,'HNL','air',2,'Honolulu. We are going home.',[]],
    [28,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],[29,'HND','home',0,'Home. The receipts are on the table.',[]],[30,'HND','home',2,'One month later.',[]]],
+  /* 157: スター券の30日の表(正本ルートの順。各都市の 到着・街・出発 を最低1回ずつ。出発の日に次の都市の到着を載せる=ow の6日目と同じ型) */
   star:[[1,'HND','air',1,'Tokyo. Today our trip begins.',['hnd','hnd_dep']],
-   [2,'IST','move',1,'Istanbul. A long wait between flights.',[]],
-   [3,'NBO','air',1,'Nairobi. We landed in the middle of the night.',['nbo_arr']],
-   [4,'NBO','city',2,"Nairobi. Let's go on a safari.",['nbo_market','nbo_safari']],[5,'NBO','rest',0,'Nairobi. A slow morning.',[]],
-   [6,'NBO','air',1,'Nairobi. Our flight to Addis Ababa is today.',['nbo_air']],
-   [7,'ADD','move',1,'Addis Ababa. Fog this morning.',[]],[8,'IST','city',1,'Istanbul. The old city and the bazaar.',[]],
-   [9,'IST','air',2,'Istanbul. We fly north today.',[]],[10,'RVN','city',1,'Lapland. Dogs and reindeer.',['rvn_arr']],
-   [11,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_stay']],[12,'RVN','move',1,'Rovaniemi. Back to Istanbul.',['rvn_dep']],
-   [13,'IST','move',0,'Istanbul. A very long flight today.',[]],[14,'BOG','rest',0,'Bogota. A slow morning.',[]],
-   [15,'BOG','air',1,'Bogota. We go up into the mountains.',[]],[16,'CUZ','city',0,"The Sacred Valley. Let's take the train.",[]],
-   [17,'CUZ','city',2,'Machu Picchu. We are really here.',[]],[18,'CUZ','rest',0,'Cusco. A slow morning.',[]],
-   [19,'CUZ','move',0,'Cusco. A long way to Houston today.',[]],[20,'IAH','air',1,'Houston. Hawaii is next.',[]],
-   [21,'HNL','rest',0,'Honolulu. A slow morning.',[]],[22,'HNL','city',2,'Honolulu. Lulu has a plan for us.',[]],
-   [23,'HNL','city',1,"Honolulu. Let's go around the island.",[]],[24,'HNL','city',0,'Honolulu. Time to pack.',[]],
-   [25,'HNL','move',0,'Honolulu. Today the date changes.',[]],[26,'GUM','air',2,'Guam. We have been here before.',[]],
-   [27,'GUM','city',0,'Guam. The beach and the hotel.',[]],[28,'GUM','air',0,'Guam. We are going home.',[]],
-   [29,'NRT','home',0,'Home. The receipts are on the table.',[]],[30,'NRT','home',2,'One month later.',[]]]};
+   [2,'NBO','air',1,'Nairobi. We landed in the middle of the night.',['nbo_arr']],
+   [3,'NBO','city',2,"Nairobi. Let's go on a safari.",['nbo_market','nbo_safari']],
+   [4,'NBO','rest',0,'Nairobi. A slow morning.',[]],
+   [5,'NBO','air',1,'Nairobi. Our flight to Doha is today.',['nbo_air','nbo_dep','doh_arr']],
+   [6,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
+   [7,'DOH','air',1,'Doha. Our flight to Rovaniemi is today.',['doh_dep','rvn_arr']],
+   [8,'RVN','city',1,'Lapland. Dogs and reindeer.',['rvn_stay']],
+   [9,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']],
+   [10,'RVN','air',0,'Rovaniemi. Athens is next.',['rvn_dep','ath_arr']],
+   [11,'ATH','city',1,'Athens. The old city and the hill.',['ath_city']],
+   [12,'ATH','air',1,'Athens. Our flight to Rome is today.',['ath_dep','rom_arr','rom_city']],
+   [13,'FCO','move',1,'Rome. We take the train north today.',['rom_dep','zur_arr','zur_city']],
+   [14,'ZRH','move',0,'Zurich. One more train to Frankfurt.',['zur_dep','fra_arr','fra_city']],
+   [15,'FRA','move',1,'Frankfurt. The train to London is today.',['fra_dep','lon_arr','lon_city']],
+   [16,'LON','rest',0,'London. A slow morning.',[]],
+   [17,'LON','air',1,'London. Our flight to Lisbon is today.',['lon_dep','lis_arr','lis_city']],
+   [18,'LIS','air',1,'Lisbon. We fly over the ocean today.',['lis_dep','nyc_arr']],
+   [19,'JFK','city',2,'New York. The big city.',['nyc_city']],
+   [20,'JFK','air',1,'New York. Hawaii is next.',['nyc_dep','hnl_arr','hnl_city']],
+   [21,'HNL','rest',0,'Honolulu. A slow morning.',[]],
+   [22,'HNL','city',2,'Honolulu. Lulu has a plan for us.',[]],
+   [23,'HNL','move',0,'Honolulu. Today the date changes.',['hnl_dep']],
+   [24,'SYD','air',1,'Sydney. We lost a day over the ocean.',['syd_arr','syd_city']],
+   [25,'SYD','air',1,'Sydney. Our flight to Singapore is today.',['syd_dep','sin_arr','sin_city']],
+   [26,'SIN','air',0,'Singapore. Bangkok is next.',['sin_dep','bkk_arr']],
+   [27,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
+   [28,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],
+   [29,'HND','home',0,'Home. The receipts are on the table.',[]],[30,'HND','home',2,'One month later.',[]]]};
  /* スパルタ時間の置き場所(タスク032 / 020-8 案1)。休養の翌日の★(ホノルルの着いた翌々日)に、ルルのスパルタ時間(強化合宿)を1回置く。
     ここは枠だけ: 発生の置き方(表のどの日か)・入口(朝の1枚のあと 強化合宿が開く)・終わり(合宿を終えたら その日が終わり、夜の1枚へ)。
     中身は いまある強化合宿(startCamp)をそのまま使う。合宿の作り直しは別タスク(017)。表の日は ROWS の「前の日が rest・この日が山★(2)」の行 */
- var SPARTA={ow:24,star:22};
+ var SPARTA={ow:24,star:22};   /* 157: スターは新しい表でも22日目(21日目=ホノルルの休養日の翌日の★)。ow は2周目用で触らない */
  function isSparta(td){var t=S().tk;return !!t&&SPARTA[t]===td}
  /* 発生の置き方が表と合っているか(前の日が休養日・この日が★)。テストが使う */
  function spartaRule(){var o={};['ow','star'].forEach(function(k){var d=SPARTA[k],r=ROWS[k][d-1],q=ROWS[k][d-2];o[k]=!!r&&!!q&&r[0]===d&&r[3]===2&&q[2]==='rest'});return o}
@@ -1751,14 +1768,14 @@ var TRIP=(function(){
     キー = 券の種類 + 表の日。休養日(ROWS の種類が rest)の日だけ */
  var NOTICES={ow5:'Airport staff are on strike today. Some flights may be late.',ow8:'Hot and windy this afternoon. Some outdoor tours may change.',
   ow16:'Morning fog at the airport. Some flights may be late.',ow20:"Tomorrow's train leaves one hour earlier.",ow23:'Light rain this morning. It will clear by noon.',
-  star5:'Airport staff are on strike today. Some flights may be late.',star14:'Rain in the city this afternoon.',star18:"Tomorrow's train leaves one hour earlier.",star21:'Light rain this morning. It will clear by noon.'};
+  star4:'Airport staff are on strike today. Some flights may be late.',star16:'Rain in the city this afternoon.',star21:'Light rain this morning. It will clear by noon.'};   /* 157: スター券の休養日(4・16・21日目)に付け替え */
  /* 場面のまとまり: 各行 = 1つの場所の場面の名前。全部の場所で、どれか1本あそんでいたら、そのまとまりは終わり(いまのクリアと同じ決まり) */
  var GROUPS={
   hnd:[['ticket_ow','ticket_star']],
   hnd_ret:[['hnd_return']],   /* 059: 28日目(oneworld)の羽田。1日目に拾った落とし物を持ち主に返す。保存の keep.hnd1 があるセーブだけ(GCOND) */
   hnd_dep:[['hnd_checkin_ow','hnd_checkin_star'],['hnd_sec'],['hnd_exit'],['hnd_gate_ow','hnd_gate_star'],['hnd_board_ow','hnd_board_star'],['hnd_plane_ow','hnd_plane_star']],   /* 1日目の羽田(タスク043): 券ごとに場面がちがう。どちらか1本あそべば、その場所は終わり */
   nbo_arr:[['nbo_immig1','nbo_immig2'],['nbo_bag1','nbo_bag2'],['nbo_sim1','nbo_sim2'],['nbo_taxi1','nbo_taxi2']],
-  nbo_market:[['nbo_market']],nbo_safari:[['nbo_safari']],   /* 058: ナイロビの滞在。市場=3日目(スターは4日目)・サファリ=4日目 */
+  nbo_market:[['nbo_market']],nbo_safari:[['nbo_safari']],   /* 058: ナイロビの滞在。市場=3日目・サファリ=4日目(157: スターは2つとも3日目) */
   nbo_air:[['nbo_java1','nbo_java2'],['nbo_art1','nbo_art2'],['nbo_lounge1','nbo_lounge2'],['nbo_duty1','nbo_duty2']],
   nbo_dep:[['nbo_checkin1','nbo_checkin2'],['nbo_sec1','nbo_sec2'],['nbo_gate1','nbo_gate2'],['nbo_plane1','nbo_plane2']],
   doh_arr:[['doh_immig1','doh_immig2'],['doh_bag1','doh_bag2'],['doh_sim1','doh_sim2'],['doh_taxi','doh_metro']],
@@ -1766,7 +1783,7 @@ var TRIP=(function(){
   doh_hotel_am:[['doh_city_h3','doh_city_h4']],
   rvn_arr:[['rvn_immig1','rvn_immig2'],['rvn_bag1','rvn_bag2'],['rvn_lobby1','rvn_lobby2'],['rvn_wifi1','rvn_wifi2'],['rvn_bus1','rvn_bus2']],
   rvn_stay:[['rvn_village1','rvn_village2'],['rvn_post1','rvn_post2'],['rvn_santa1','rvn_santa2'],['rvn_reindeer1','rvn_reindeer2']],   /* 072: ロヴァニエミの滞在(両ルートとも11日目) */
-  rvn_night:[['rvn_hotel1','rvn_hotel2']],   /* 072: 夜のオーロラ待ち(oneworld編12日目。スター編は旅程に入らず、チェックモードから入る) */
+  rvn_night:[['rvn_hotel1','rvn_hotel2']],   /* 072: 夜のオーロラ待ち(oneworld編12日目)。157: スター編も9日目に載せた(全都市の GROUPS をルート順に1回ずつ) */
   rvn_dep:[['rvn_checkin1','rvn_checkin2'],['rvn_sec1','rvn_sec2'],['rvn_shop1','rvn_shop2'],['rvn_ahkio1','rvn_ahkio2'],['rvn_gate1','rvn_gate2']],   /* 072: ロヴァニエミの出発(oneworld編13日目・スター編12日目)。 065: ロヴァニエミの到着(両方の券とも10日目。ドーハの次の到着枠) */
   ath_arr:[['ath_immig1','ath_immig2'],['ath_taxi1'],['ath_transit1']],   /* 090: アテネ到着(入国審査は2場面を順に。どちらか1本で場所は終わり) */
   ath_city:[['ath_cafe1'],['ath_shop1'],['ath_hotel1']],   /* 091: アテネの街(タベルナ・おみやげ屋・ホテル) */
