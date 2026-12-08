@@ -174,6 +174,7 @@ function build(){
  pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
+ if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));

@@ -13,7 +13,7 @@
  var IDBX=null;try{var F=IDBFactory.prototype,io=F.open,idd=F.deleteDatabase;IDBX={del:function(n){try{idd.call(window.indexedDB,P+n)}catch(e){}}};
   F.open=function(n){return io.apply(this,[P+String(n)].concat([].slice.call(arguments,1)))};F.deleteDatabase=function(n){return idd.call(this,P+String(n))}}catch(e){}
  /* 専用の記録だけを消す(通常のセーブは消さない) */
- window.__chkReset=function(){var ks=[],i,L=window.localStorage;for(i=0;i<L.length;i++){var k=L.key(i);if(k&&k.indexOf(P)===0)ks.push(k)}ks.forEach(function(k){r.call(L,k)});if(IDBX)IDBX.del('kanpe-pa-rec-v1')};
+ window.__chkReset=function(){var ks=[],i,L=window.localStorage;for(i=0;i<L.length;i++){var k=L.key(i);if(k&&k.indexOf(P)===0)ks.push(k)}ks.forEach(function(k){r.call(L,k)});if(IDBX){IDBX.del('kanpe-pa-rec-v1');IDBX.del('kanpe-mouth161-v1')}};
 })();
 </script><meta charset=utf8><meta name="google" content="notranslate"><meta http-equiv="content-language" content="ja"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .node.lock{opacity:.38;filter:grayscale(1)}
@@ -197,6 +197,22 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 #gsLulu.nod{animation:rhNod .55s ease-out}
 @keyframes rhNod{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}60%{transform:translateY(2px)}}
 @media (prefers-reduced-motion:reduce){#gsLulu.nod{animation:none}}
+
+/* ===== タスク161: 口の形 u-e(チェックモード限定)。#sceneView.mth の時だけ効く ===== */
+#sceneView.mth #gsCard,#sceneView.mth #gsHi{display:none!important}
+#mtCard{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;box-sizing:border-box;padding:0 10px;background:#fff8ea}
+#mtCard .ms{font-weight:700;color:#2a2f55;font-size:26px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+#mtCard .mw{font-weight:700;color:#2a2f55;letter-spacing:1px;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+/* 口のパネル: 4コマを同じ固定の箱に重ねる(contain・中央寄せ)。箱の縦横比は いちばん横長のコマ(イ 712×314)に合わせ、どのコマも高さで収まる=唇の高さがそろう */
+.mtM{position:relative;aspect-ratio:712/314;box-sizing:border-box;background:#fff;border:3px solid #5b6690;border-radius:10px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;pointer-events:auto}
+.mtM img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;object-position:50% 50%;opacity:0;pointer-events:none}   /* コマはパッと切りかえる(重ねると2枚の絵が透けて見えるため) */
+.mtM img.on{opacity:1}
+#mtCard .mtM.sm{width:88%}
+#panel .mtM.big{width:100%;max-width:460px;margin:auto;align-self:center}
+#panel .mtCmp{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#panel .mtCmp .row{display:flex;gap:10px}
+#panel .mtCmp .row .btn{flex:1 1 0;min-height:64px;font-size:20px}
+#panel .mtCmp .btn.on{background:#ffb300;color:#10131f}
 /* ショータイムのカラオケ歌詞(タスク118): 歌っているあいだだけ、メッセージ欄を歌専用の横長バンドにする(#msg に .kara)。
    歌っている行が主役(会話文22pxの約1.5倍=33px・行間広め・中央)。前の行(歌い終えた行)と次の行は小さく薄く添える。
    歌った単語は金色+下線(赤と緑は使わない)。マイク・採点の表示は足さない。 */
@@ -3172,7 +3188,7 @@ function advance(){
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
 function onPass(){
  if(typeof DREC!=='undefined'&&DREC.echoPass(onPass))return;
- if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');G.phase='pass';G.tries=0;later(450,advance);return}
+ if(G.scene&&G.scene.d&&G.scene.d.camp78){if(GS&&GS.cur&&GS.cur.take&&typeof mthTakeEnd==='function'){mthTakeEnd(GS.cur);return}gsRecDrop();Snd.jingle('pass');G.phase='pass';G.tries=0;later(450,advance);return}
  var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
  if(!th){later(350,advance);return}   /* 143: 次の台詞が相槌で始まるので、発音後の相槌は省く */
@@ -6223,6 +6239,7 @@ function build(){
  pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
+ if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
@@ -7606,7 +7623,7 @@ var GS=null;
    人物・動くものは描かない(ルルは上に重ねる別の部品。meal は人物を描かない形で、バブルの位置は画面の外) */
 ART.camp={bg:'camp.png',mode:'wide',meal:{bubble:{x:-200,y:-200}}};
 function gsOff(){
- gsRecDrop();gsOwnStop();if(typeof rhyOff==='function')rhyOff();
+ gsRecDrop();gsOwnStop();if(typeof rhyOff==='function')rhyOff();if(typeof mthOff==='function')mthOff();
  if(GS&&GS.tm){clearInterval(GS.tm);GS.tm=0}
  var sv=$m('sceneView');if(sv)sv.classList.remove('gs');
  var s=document.getElementById('gsStage');if(s&&s.parentNode)s.parentNode.removeChild(s);
@@ -7722,12 +7739,13 @@ function gsPlayList(list,done){
   GS.cur=it;gsHi(it.i);who.textContent='Lulu';
   if(it.pre)gsModelOnce(it.text,function(){gsAsk(it)});else gsAsk(it)})(0)}
 function gsAsk(it){
- var S=G.scene;S.turns=[{npc:GSD.repeat,npcJp:'',cue:it.cue,cueJp:'',pitch:1.35}];G.ti=0;G.tries=0;
+ var S=G.scene;S.turns=[{npc:it.npc||GSD.repeat,npcJp:'',cue:it.cue,cueJp:'',pitch:1.35}];G.ti=0;G.tries=0;
  gsHi(it.i);who.textContent='Lulu';showCue()}
 /* 言えなかったとき(onFail から。083): 自分の声→お手本(自動・ふつうの速さ)→言い直し。短まとまりは2回続けて外れたら、お手本をもう一度流して次へ。
    単語・全文は3回続けて外れたらルルが代わりに言って次へ(074と同じ)。数字・失敗回数は画面に出さない */
 function gsFail(){
- var it=GS&&GS.cur;if(!it)return;var sd=G.sid;it.fails++;G.phase='gsfail';G.tries=0;
+ var it=GS&&GS.cur;if(!it)return;if(it.take&&typeof mthTakeEnd==='function'){mthTakeEnd(it);return}   /* タスク161: ビフォー/アフターの録音は合否を見せずに先へ */
+ var sd=G.sid;it.fails++;G.phase='gsfail';G.tries=0;
  Snd.jingle('buzz');A_shake();if(G.mute)G.mute();
  var chunk=it.kind==='chunk';
  gsRecTake(function(r){
@@ -7738,7 +7756,8 @@ function gsFail(){
 /* 聞き取れなかったとき(onNoResult から。086): 認識結果が出なかった=「言えなかった」ではない。失敗に数えない(it.fails・G.tries を進めない)・ブザー・シェイク・自分の声の再生はしない。
    その回の録音は捨てて、同じ項目ではもう録らない(判定を優先)。お手本を1回流して、また聞く(回数の上限なし)。録音を試みたうえで聞き取れなかったことが合計2回になったら、合宿の残りは録らない */
 function gsNoResult(){
- var it=GS&&GS.cur;if(!it)return;var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute)G.mute();
+ var it=GS&&GS.cur;if(!it)return;if(it.take&&typeof mthNoRes==='function'){mthNoRes(it);return}   /* タスク161 */
+ var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute)G.mute();
  gsRecDrop();gsOwnStop();
  if(GS.recTried){GS.nrN=(GS.nrN||0)+1;if(GS.nrN>=2)GS.recOff=1}
  GS.noRec=1;GS.recTried=0;
@@ -7767,11 +7786,12 @@ function gsReady(){
  var S=G.scene;S.pitch=1.35;S.turns=[];G.ti=0;G.tries=0;
  $m('sceneView').classList.add('gs');
  var rhy=(typeof rhyTake==='function')&&rhyTake();   /* タスク155: チェックモードの「リズムタップ」から入ったときだけ。通常は false */
- GS={ci:0,after:null,cur:null,rhy:rhy};gsBuild();gsSetCard(GSD.cards[0]);
- if(rhy)rhyCardInit();
+ var mth=!rhy&&(typeof mthTake==='function')&&mthTake();   /* タスク161: チェックモードの「口の形」から入ったときだけ。通常は false */
+ GS={ci:0,after:null,cur:null,rhy:rhy,mth:mth};gsBuild();gsSetCard(GSD.cards[0]);
+ if(rhy)rhyCardInit();if(mth){mthCardInit();mthCardSent()}
  clearPanel();setMsgInstant(GSD.ready,'Lulu');$m('tapHint').textContent='';
  var b=el('button','btn go','GO！');b.type='button';panel.appendChild(b);
- b.addEventListener('click',function(){b.disabled=true;clearPanel();if(rhy)rhyRun();else gsCard()})}
+ b.addEventListener('click',function(){b.disabled=true;clearPanel();if(rhy)rhyRun();else if(mth)mthRun();else gsCard()})}
 
 /* ===== ルルのヘルプを使い切ったとき(タスク128): 「強化合宿へ」を押すと、マッチョルルの合宿が始まる。カードは1枚だけ・直前に失敗した音のカード ===== */
 /* 失敗した語の候補(新しい順のグループ)。①いちばん新しい失敗(発音の記録 kanpe-pron-v1 の miss＝聞き取りで外れた語と聞こえた語。同じ場面のもの)
@@ -7958,6 +7978,175 @@ function rhyMiss(){   /* 合わなかった・止まった: 何も表示せず�
  rhyAt(performance.now()+450,function(){
   if(RH.tries>=RHY.maxTry){rhyDemo(1,function(){RH.done=null;if(d)d()})}
   else rhyDemo(RHY.lapsAgain,function(){rhyInput(d)})})}
+/* ===== フォニックス体験(タスク161・試作版): 口の形のアニメーション＋ルルの実演。チェックモード(?check=1)の「口の形 u-e(合宿)」からだけ入る =====
+   ・通常プレイには入口も表示もない。入口は check.js のパネルだけ(mthEnter)。camp.js の gsReady が mthTake() で入口の合図を1回だけ受けとる。
+   ・対象音は [juː](u-e)だけ。教材は1セット: 仕上げの文 MTH.sent と、その単語列 MTH.words。口のアニメは [juː] のある語(MTH.anim)だけ。
+   ・流れ(文→単語→文): ①ビフォー録音(文) → ②口の形の実演(大きな口のパネル＋お手本 "you") → ③ "you" の口まね → ④1語ずつ(カード＋お手本＋口まね)
+     → ⑤アフター録音(文) → ⑥聞き比べ(ビフォー→アフターを続けて再生。各再生ボタンつき)。
+   ・画面に日本語の説明文・点数・合否は出さない。ルルの台詞は短い英語だけ(MTH.lines)。
+   ・発音は合宿の「聞く→言う」(gsPlayList)をそのまま使う。録音は合宿の自分の声の仕組み(gsRecOn/gsRecTake)をそのまま使い、
+     ビフォー/アフターの項目(take)だけ、合否のどちらでも録れた声を受けとって先へ進む(ブザー・お手本・言い直しはしない)。
+   ・ビフォー/アフターの声はメモリと、チェックモードの専用の置き場(IndexedDB。check_shim.js が chk1: の名前へ向ける)だけ。通常のセーブには書かない。
+   ・口のアニメとお手本の声の同期: say() を呼んだあと、声が実際に鳴り始めた瞬間を見張る(Azure の声=AZV.audio が再生中で currentTime>0 /
+     ブラウザの読み上げ=speechSynthesis.speaking)。鳴り始めたらコマ送りを始め、Azure の声のときは音声の再生位置(currentTime)でコマを決める。
+     鳴り始めが分からないとき(声なしなど)は1.5秒でコマ送りだけ始める。 */
+var MTH={
+ sent:'You put a cube of sugar in my coffee.',
+ words:['you','put','a','cube','of','sugar','in','my','coffee'],
+ anim:{you:{at:0},cube:{at:.2}},                    /* 口のアニメを出す語と、声のどこから [juː] が始まるか(声の長さに対する割合) */
+ dir:'assets/art/mouth161/',
+ frames:['mouth-anim-1.png','mouth-anim-2.png','mouth-anim-3.png','mouth-anim-4.png'],   /* 1=イ 2・3=途中 4=ウ */
+ key:[0,.15,.35,.55],                               /* 各コマに切りかわる位置(アニメの長さに対する割合) */
+ dur:[800,1200],durDef:1000,                        /* イ→ウのアニメの長さ(ミリ秒): 声の長さに合わせて、この範囲に収める */
+ waitMs:1500,
+ idleMs:2500,                                       /* ②の実演のあと、口のパネルを見ていられる時間(ミリ秒)。タップするとそのたびに待ち直す */                                       /* 声が鳴り始めたのが分からないときに、アニメだけ始めるまでの時間 */
+ rateDemo:.7,rateWord:.75,
+ lines:{before:'Try this one.',show:'Watch my mouth.',again:'One more time.',you:'Your turn!',words:'Now, word by word.',
+        after:'Now, the whole sentence.',cmp:'Listen. Before...',cmp2:'And after!',react:'Wow! Great job!',react0:'Great job!'}};
+var MTHQ=0,MT=null;
+function mthEnter(go){MTHQ=Date.now();go()}
+function mthTake(){var q=MTHQ;MTHQ=0;return !!q&&Date.now()-q<4000}
+/* ---- 口のパネル(同じ固定の箱に4コマを重ね、contain・中央寄せ。表示するコマだけ不透明にする) ---- */
+function mthMouth(cls){
+ var b=el('div','mtM '+(cls||''));b.setAttribute('role','img');b.setAttribute('aria-label','mouth');
+ var ims=MTH.frames.map(function(f,i){var im=gsImgEl(MTH.dir+f,'');if(i===0)im.className='on';b.appendChild(im);return im});
+ var m={el:b,ims:ims,f:0,tok:0};b.__m=m;return m}
+function mthFrame(m,i){if(m.f===i)return;m.f=i;m.ims.forEach(function(im,k){im.className=k===i?'on':''});if(MT)MT.log.push({f:i,t:performance.now(),src:m.src||''})}
+/* お手本の声を鳴らし、鳴り始めに合わせて口を イ→ウ と動かす。cb は声が終わってから */
+function mthSay(m,text,rate,cb,voice){
+ var a=MTH.anim[text],tok=++m.tok,t0=performance.now(),st=0,D=MTH.durDef,from=0,src='',au=null,aDur=0;
+ mthFrame(m,0);
+ if(MT)MT.sync.push({w:text,t0:t0});
+ function begin(s,dur){
+  st=performance.now();src=s;m.src=s;
+  if(dur>0){D=Math.max(MTH.dur[0],Math.min(MTH.dur[1],dur*(1-(a?a.at:0))));from=(a?a.at:0)*dur}else{D=MTH.durDef;from=0}
+  if(MT)MT.sync[MT.sync.length-1]=Object.assign(MT.sync[MT.sync.length-1],{src:s,lag:Math.round(st-t0),D:Math.round(D),from:Math.round(from)})}
+ function pos(){   /* アニメの先頭からのミリ秒 */
+  if(src==='azure'&&au&&!au.paused)return au.currentTime*1000/(au.playbackRate||1)-from;
+  return performance.now()-st-from}
+ (function tick(){
+  if(m.tok!==tok||!document.body.contains(m.el))return;
+  if(!st){
+   var az=(voice!==false)&&typeof AZV!=='undefined'&&AZV&&AZV.cur&&AZV.audio&&!AZV.audio.paused&&AZV.audio.currentTime>0;
+   var nat=false;try{nat=(voice!==false)&&!(typeof AZV!=='undefined'&&AZV&&AZV.cur)&&speechSynthesis.speaking}catch(e){}
+   if(az){au=AZV.audio;aDur=isFinite(au.duration)?au.duration*1000/(au.playbackRate||1):0;begin('azure',aDur)}
+   else if(nat)begin('native',0);
+   else if(performance.now()-t0>(voice===false?0:MTH.waitMs))begin('timer',0)}
+  if(st){
+   var p=pos()/D,i=0;for(var k=0;k<MTH.key.length;k++)if(p>=MTH.key[k])i=k;
+   if(p<0)i=0;mthFrame(m,i);if(p>=1&&(src!=='azure'||!au||au.paused||au.ended)){mthFrame(m,3);return}
+   if(p>=1.05){mthFrame(m,3);return}}
+  requestAnimationFrame(tick)})();
+ if(voice===false){if(cb)later(D+300,cb);return}
+ spSay=true;say(text,rate||MTH.rateDemo,1.35,gd(function(){spSay=false;later(350,function(){if(cb)cb()})}))}
+/* パネルをタップ: 口のアニメとお手本をもう一度。聞き取り中(カンペが出ている)は声を出さず、口だけ動かす(マイクがお手本を拾わないように) */
+function mthTap(m,text){
+ m.el.addEventListener('pointerdown',function(e){if(e.preventDefault)e.preventDefault();
+  if(!MT||MT.busy)return;var quiet=G.phase==='cue';MT.taps=(MT.taps||0)+1;
+  if(quiet){mthSay(m,text,0,null,false);return}
+  var w=MT.wait;MT.wait=null;if(w)clearTimeout(w.id);   /* ②の待ち時間中なら、再生が終わってから待ち直す */
+  MT.busy=1;stopSay();mthSay(m,text,MTH.rateDemo,function(){if(!MT)return;MT.busy=0;if(w)mthWait(w.fn)})})}
+/* ②のあと、少し待ってから先へ(待っているあいだに口のパネルをタップすると、もう一度見せてから待ち直す) */
+function mthWait(fn){var sd=G.sid,w={fn:fn};w.id=setTimeout(function(){if(MT&&MT.wait===w&&G.sid===sd){MT.wait=null;fn()}},MTH.idleMs);MT.wait=w}
+/* ---- カード(黒板の上の合宿のカードの位置に、文 / 単語＋小さい口 を出す) ---- */
+function mthCardInit(){
+ $m('sceneView').classList.add('mth');
+ var old=document.getElementById('mtCard');if(old&&old.parentNode)old.parentNode.removeChild(old);
+ var c=el('div','');c.id='mtCard';GS.cardBox.appendChild(c);GS.mtCard=c}
+function mthCardSent(){var c=GS.mtCard;c.className='sent';c.textContent='';c.appendChild(el('div','ms',MTH.sent))}
+function mthCardWord(w,noMouth){
+ var c=GS.mtCard;c.className='word';c.textContent='';var t=el('div','mw',w);c.appendChild(t);
+ t.style.fontSize=(w.length>5?34:42)+'px';
+ if(MTH.anim[w]&&!noMouth){var m=mthMouth('sm');c.appendChild(m.el);mthTap(m,w);GS.mtSmall=m;return m}
+ GS.mtSmall=null;return null}
+/* ---- 録音(ビフォー/アフター)。メモリ＋チェックモードの専用の置き場(IndexedDB)だけ ---- */
+var MTH_DB='kanpe-mouth161-v1',MTH_ST='rec';
+function mthIdb(fn){if(!window.__CHK)return;try{var q=indexedDB.open(MTH_DB,1);q.onupgradeneeded=function(){try{q.result.createObjectStore(MTH_ST)}catch(e){}};
+ q.onsuccess=function(){var db=q.result;try{fn(db,function(){try{db.close()}catch(e){}})}catch(e){try{db.close()}catch(e2){}}};q.onerror=function(){}}catch(e){}}
+function mthStore(k,r){
+ MT.rec[k]=r&&r.blob?r:null;if(!MT.rec[k])return;
+ var ty=r.blob.type||'audio/mp4',ms=r.ms;
+ try{r.blob.arrayBuffer().then(function(buf){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).put({buf:buf,type:ty,ms:ms,ts:Date.now()},k);tx.oncomplete=function(){if(MT)MT.saved[k]=1;done()};tx.onerror=tx.onabort=done})},function(){})}catch(e){}}
+function mthLoad(cb){   /* 聞き比べは専用の置き場から読む(読めなければメモリの声) */
+ var out={},n=0,fin=false;function end(){if(fin)return;fin=true;cb(out)}
+ if(!window.__CHK){out=MT.rec;end();return}
+ mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readonly'),st=tx.objectStore(MTH_ST);
+  ['before','after'].forEach(function(k){var q=st.get(k);q.onsuccess=function(){var v=q.result;if(v&&v.buf)out[k]={blob:new Blob([v.buf],{type:v.type}),ms:v.ms,from:'idb'};else if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()};q.onerror=function(){if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()}});
+  tx.oncomplete=tx.onerror=tx.onabort=done});
+ setTimeout(function(){if(!fin){out={before:MT.rec.before,after:MT.rec.after};end()}},2500)}
+function mthClear(){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).clear();tx.oncomplete=tx.onerror=tx.onabort=done})}
+var MTAU=null;
+function mthStopPlay(){var o=MTAU;MTAU=null;if(!o)return;try{o.au.onended=o.au.onerror=null;o.au.pause()}catch(e){}try{URL.revokeObjectURL(o.url)}catch(e){}}
+function mthPlay(r,btn,cb){   /* 自分の声を鳴らす(声は捨てない。聞き比べで何度でも) */
+ mthStopPlay();if(!r||!r.blob){if(cb)later(200,cb);return}
+ var o={url:null,au:null},fin=false,sd=G.sid;MTAU=o;if(btn)btn.classList.add('on');
+ function end(){if(fin)return;fin=true;if(btn)btn.classList.remove('on');if(MTAU===o)mthStopPlay();if(MT)MT.played.push(btn?btn.getAttribute('data-k'):'');if(cb&&G.sid===sd)later(350,cb)}
+ try{o.url=URL.createObjectURL(r.blob);o.au=new Audio(o.url);o.au.volume=Math.max(0,Math.min(1,(PREF.voice==null?100:PREF.voice)/100));
+  o.au.onended=end;o.au.onerror=end;var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(15000,(r.ms||5000)+2500))}catch(e){end()}}
+/* ---- 流れ ---- */
+function mthTakeItem(k,npc){return {cue:gsStar(MTH.sent),i:null,text:MTH.sent,kind:'whole',npc:npc,take:function(r){mthStore(k,r)}}}
+function mthRun(){
+ MT={gs:GS,rec:{},saved:{},played:[],log:[],sync:[],step:'',busy:0};
+ if(!GS.mtCard)mthCardInit();
+ mthStep1()}
+function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
+function mthStep1(){   /* ① ビフォー録音 */
+ mthStep('before');mthCardSent();
+ gsLine(MTH.lines.before,function(){gsPlayList([mthTakeItem('before',MTH.lines.before)],mthStep2)})}
+function mthStep2(){   /* ② 口の形の実演: 大きな口のパネル(下の枠)。カードには "you" */
+ mthStep('show');mthCardWord('you',true);   /* 実演のあいだ、カードは語だけ(口は下の大きいパネルだけ) */
+ clearPanel();
+ var m=mthMouth('big');panel.appendChild(m.el);mthTap(m,'you');GS.mtBig=m;
+ gsLine(MTH.lines.show,function(){
+  MT.busy=1;mthSay(m,'you',MTH.rateDemo,function(){
+   later(300,function(){who.textContent='Lulu';setMsgInstant(MTH.lines.again,'Lulu');
+    mthSay(m,'you',MTH.rateDemo,function(){MT.busy=0;mthWait(mthStep3)})})})})}
+function mthStep3(){   /* ③ "you" の口まね(合宿の発音の流れ。点数は出ない) */
+ mthStep('you');GS.mtBig=null;mthCardWord('you');   /* カードの語に小さい口(タップで口をもう一度) */
+ gsPlayList([{cue:'*you*',i:null,text:'you',kind:'word',npc:MTH.lines.you}],function(){later(300,mthStep4)})}
+function mthStep4(){   /* ④ 1語ずつ: カード＋お手本(you・cube は小さい口も)＋口まね */
+ mthStep('words');
+ gsLine(MTH.lines.words,function(){
+  (function next(k){
+   if(k>=MTH.words.length){later(300,mthStep5);return}
+   var w=MTH.words[k],m=mthCardWord(w);MT.wi=k;clearPanel();gsBig(w);
+   var go=function(){gsPlayList([{cue:'*'+w+'*',i:null,text:w,kind:'word'}],function(){later(250,function(){next(k+1)})})};
+   if(m)mthSay(m,w,MTH.rateWord,go);
+   else{spSay=true;say(w,MTH.rateWord,1.35,gd(function(){spSay=false;later(350,go)}))}})(0)})}
+function mthStep5(){   /* ⑤ アフター録音 */
+ mthStep('after');mthCardSent();clearPanel();
+ gsLine(MTH.lines.after,function(){gsPlayList([mthTakeItem('after',MTH.lines.after)],mthStep6)})}
+function mthStep6(){   /* ⑥ 聞き比べ: ビフォー→アフターを続けて再生。ボタンでいつでも聞き直せる。点数・合否は出さない */
+ mthStep('cmp');mthCardSent();clearPanel();
+ mthLoad(function(rec){
+  if(!MT)return;MT.cmp=rec;
+  var box=el('div','mtCmp'),bb=el('button','btn sub','▶ Before'),ba=el('button','btn sub','▶ After'),ok=el('button','btn go','OK');
+  [bb,ba,ok].forEach(function(b){b.type='button'});bb.setAttribute('data-k','before');ba.setAttribute('data-k','after');
+  if(!rec.before)bb.disabled=true;if(!rec.after)ba.disabled=true;
+  var row=el('div','row');row.appendChild(bb);row.appendChild(ba);box.appendChild(row);ok.hidden=true;box.appendChild(ok);panel.appendChild(box);
+  var auto=true;
+  bb.addEventListener('click',function(){if(auto)return;stopSay();mthPlay(rec.before,bb)});
+  ba.addEventListener('click',function(){if(auto)return;stopSay();mthPlay(rec.after,ba)});
+  ok.addEventListener('click',function(){ok.disabled=true;mthStopPlay();gsEnd()});
+  function done(){auto=false;ok.hidden=false}
+  if(!rec.before&&!rec.after){gsLine(MTH.lines.react0,done);return}
+  gsLine(MTH.lines.cmp,function(){mthPlay(rec.before,bb,function(){
+   gsLine(MTH.lines.cmp2,function(){mthPlay(rec.after,ba,function(){
+    gsLine(MTH.lines.react,done)})})})})})}
+/* camp.js から: ビフォー/アフターの項目(take)が判定を終えたら、録れた声を受けとって先へ(合否は見せない) */
+function mthTakeEnd(it){
+ G.phase='idle';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
+ var f=it.take;it.take=null;
+ gsRecTake(function(r){if(f)f(r);later(300,gsAfter)})}
+/* camp.js から: ビフォー/アフターで聞き取れなかったとき。録れた声があれば(Android でマイクの取り合いが起きたとき)それを受けとって先へ。
+   なければもう一度聞く(2回目も聞き取れなければ、録れた声がなくても先へ。止まらない) */
+function mthNoRes(it){
+ G.phase='gsfail';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
+ MT.nr=(MT.nr||0)+1;var sd=G.sid;
+ gsRecTake(function(r){if(G.sid!==sd)return;
+  if((r&&r.blob&&r.blob.size>2000)||MT.nr>=2){var f=it.take;it.take=null;MT.nr=0;if(f)f(r);later(300,gsAfter)}
+  else gsAsk(it)})}
+function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}
 /* ============================================================
    タイトル(スタート)画面の掛け声チャント(タスク050)。world/(タイトル)と tour/(賢者の広間)の両方にビルドが入れる。チャントの再生はこの1か所だけ。
    - song-chant.mp3(51秒)。音量 0.2。タイトル画面のどこかを最初にタッチしたとき、先頭から鳴らす(自動再生の制限のため、起動直後の無操作では鳴らさない・エラーにもしない)。

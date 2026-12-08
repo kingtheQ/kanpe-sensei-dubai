@@ -13,7 +13,7 @@
  var IDBX=null;try{var F=IDBFactory.prototype,io=F.open,idd=F.deleteDatabase;IDBX={del:function(n){try{idd.call(window.indexedDB,P+n)}catch(e){}}};
   F.open=function(n){return io.apply(this,[P+String(n)].concat([].slice.call(arguments,1)))};F.deleteDatabase=function(n){return idd.call(this,P+String(n))}}catch(e){}
  /* 専用の記録だけを消す(通常のセーブは消さない) */
- window.__chkReset=function(){var ks=[],i,L=window.localStorage;for(i=0;i<L.length;i++){var k=L.key(i);if(k&&k.indexOf(P)===0)ks.push(k)}ks.forEach(function(k){r.call(L,k)});if(IDBX)IDBX.del('kanpe-pa-rec-v1')};
+ window.__chkReset=function(){var ks=[],i,L=window.localStorage;for(i=0;i<L.length;i++){var k=L.key(i);if(k&&k.indexOf(P)===0)ks.push(k)}ks.forEach(function(k){r.call(L,k)});if(IDBX){IDBX.del('kanpe-pa-rec-v1');IDBX.del('kanpe-mouth161-v1')}};
 })();
 </script><meta charset=utf8><meta name="google" content="notranslate"><meta http-equiv="content-language" content="ja"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .node.lock{opacity:.38;filter:grayscale(1)}
@@ -5747,6 +5747,7 @@ function build(){
  pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
+ if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
