@@ -740,7 +740,7 @@
  "doh_dep_checkin": {
   "npc": [
    "Good afternoon. Where ar",
-   "Helsinki. May I see your",
+   "Rovaniemi. May I see you",
    "Thank you. Is this suitc",
    "It is a little heavy, bu",
    "Very good. Here are your"
@@ -882,7 +882,7 @@
    "Hello. You look a little",
    "Many people cannot find ",
    "No, it is close. Where a",
-   "Helsinki! It is cold the",
+   "Rovaniemi! It is cold th",
    "Good. Here is the door. "
   ],
   "who": "ラウンジの前の旅行者",
@@ -958,7 +958,7 @@
    "It is the aisle seat. Lo",
    "No problem. Are you goin",
    "Around the world! Where ",
-   "Lovely. Helsinki will be"
+   "Lovely. Rovaniemi will b"
   ],
   "who": "となりの席のお客さん",
   "bg": "dcabin",

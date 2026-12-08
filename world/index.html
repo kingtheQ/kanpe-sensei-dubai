@@ -864,8 +864,27 @@ var TRIP=(function(){
   say('Good night, King.');return true}
  /* 夢(タスク053): 夜の1枚のあと、持ち越しの語があれば、寝る場面で夢の会話に出す。ページが夢のしくみ(hooks.dream)を持たないとき(世界マップ・終わりの場面)・語がないときは何も起きない */
  function dream(k){var h=hooks.dream,done=false;function go(){if(done)return;done=true;k()}if(!h){go();return}try{h(go)}catch(e){go()}}
- function after(cb){   /* 夜のあと: 次の日を、いる場所で開けるなら続けて朝の1枚 */
-  if(morningInfo()){morning(cb)}else if(cb)cb()}
+ function after(cb){   /* 夜のあと: 次の日を、いる場所で開けるなら続けて朝の1枚。開く日がなくて羽田に帰り着いているなら、エンディングの入口(162) */
+  if(morningInfo()){morning(cb)}else if(homeInfo()){homeCard(cb)}else if(cb)cb()}
+ /* ---- 帰国のあと: エンディングの入口(タスク162・B11) ----
+    旅の区間を全部着き終えて羽田にいて、開ける日がもう無いとき(28日目の夜のあと、または hnd_ret の無いセーブで羽田に着いたとき)に出す。
+    1枚目＝29日目の行の英語(Home. The receipts are on the table.)。▶ でエンディングへ。開いたら表の日を30へ進める(新しい保存キーは作らない)。
+    開き直したら2枚目＝30日目の行の英語(One month later.)。▶ でやはりエンディングへ(取りこぼし防止)。29・30日目の行は表に残る。 */
+ function homeInfo(){
+  var s=S();if(!s.tk||!exists()||(s.ph!=='wait'&&s.ph!=='morning'))return null;
+  if(total()<1||landed()<total()||here()!=='HND')return null;
+  if(morningInfo())return null;
+  var r=rowOf(s.td>=30?30:29);return r?{td:r[0],en:r[4]}:null}
+ function endingUrl(){
+  var p=location.pathname.replace(/index\.html$/,''),i=p.indexOf('/tour/');
+  if(i<0)return '../tour/ending/';
+  var rest=p.slice(i+6);if(/^ending(\/|$)/.test(rest))return null;
+  var d=rest.split('/').filter(Boolean).length,u='';while(d-->0)u+='../';return u+'ending/'}
+ function homeCard(cb){
+  var h=homeInfo(),u=h&&endingUrl();if(!h||!u){if(cb)cb();return false}
+  var o=overlay('mor',function(){o.close();var s=S();if(s.td<30){s.td=30;save();syncUI()}location.href=u});
+  o.appendChild(E('div','trip-sub',h.en));o.appendChild(E('div','trip-hint','▶'));
+  say(h.en);fx('page');return true}
  /* ---- ちぎる ---- */
  function tear(i,cb){
   var o=overlay('',null);o.busy=true;
@@ -912,6 +931,7 @@ var TRIP=(function(){
   if(s.ph==='night'){night(cb);return}
   if(s.ph==='day'&&isRest(s.td)){night(cb);return}   /* 休養日は 場面がない。朝の1枚のあと閉じて開き直したら そのまま夜へ */
   if(morningInfo()){morning(cb);return}
+  if(homeInfo()){homeCard(cb);return}
   if(cb)cb()}
  /* 記録帳: 数える言葉 */
  function stamps(){var w;try{w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null')}catch(e){}var n=0;if(w&&w.cleared)Object.keys(w.cleared).forEach(function(k){if(k!=='haneda'&&w.cleared[k])n++});return n}
@@ -950,7 +970,7 @@ var TRIP=(function(){
   lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,mini:mini,passEl:passEl,
   restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
-  migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth}
+  migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard}
 })();
 
 try{window.TRIP=TRIP}catch(e){}
@@ -1261,7 +1281,7 @@ var AP={
 };
 /* 第1版: 羽田-グアム、グアム-ドバイ(臨時の線。20か所が揃ったら見本の地図に直す) */
 /* 世界一周編: 羽田-ナイロビ-ドーハ(oneworld の順)。mx/my は地図の上だけの位置(ドバイとドーハの札が重ならないように少しずらす。距離は lon/lat で計算) */
-var NEI={haneda:['guam','nairobi'],guam:['haneda','dubai'],dubai:['guam','doha'],nairobi:['haneda','doha'],doha:['nairobi','dubai','rovaniemi'],rovaniemi:['doha','athens'],athens:['rovaniemi','rome'],rome:['athens','zurich'],zurich:['rome','frankfurt'],frankfurt:['zurich','london'],honolulu:['newyork','sydney'],sydney:['honolulu','singapore'],singapore:['sydney','bangkok'],lisbon:['london','newyork'],newyork:['lisbon','honolulu'],london:['frankfurt','lisbon'],bangkok:['singapore']};
+var NEI={haneda:['guam','nairobi'],guam:['haneda','dubai'],dubai:['guam','doha'],nairobi:['haneda','doha'],doha:['nairobi','dubai','rovaniemi'],rovaniemi:['doha','athens'],athens:['rovaniemi','rome'],rome:['athens','zurich'],zurich:['rome','frankfurt'],frankfurt:['zurich','london'],honolulu:['newyork','sydney'],sydney:['honolulu','singapore'],singapore:['sydney','bangkok'],lisbon:['london','newyork'],newyork:['lisbon','honolulu'],london:['frankfurt','lisbon'],bangkok:['singapore','haneda']};   /* タスク162(B10): バンコクから羽田(帰国便)。旅の最中だけ TRIP.canFly が通すので、旅の外では出ない */
 var has=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
 var TOTAL=20;   /* 旧: クリア n / 20。いまは数えに使わない(タスク030) */
 Object.keys(TRIP.AIRP).forEach(function(code){var a=TRIP.AIRP[code];if(!has(AP,a.id)){AP[a.id]={n:a.n,en:a.en,lon:a.lon,lat:a.lat,url:null,soon:1};NEI[a.id]=[]}});
@@ -1644,9 +1664,11 @@ function openGate(){
 
 /* ---------- 飛行中 ---------- */
 var flyTimer=0;
+/* 着いたあとに開くページ。空港に場面がある所はその空港。羽田は、旅の最中(帰国便で着いたとき)だけ世界一周編(28日目の朝の1枚・エンディングの入口)へ。タスク162(B10) */
+function landUrl(id){var u=AP[id].url;if(u&&u.indexOf('../tour/')===0)return u;if(id==='haneda'&&tripOn())return '../tour/';return null}
 function fly(to){
  if(!bought()||needTicket(to)){noTicket();return}
- if(tripOn()&&AP[to].url&&AP[to].url.indexOf('../tour/')===0){var r=TRIP.fly(to);if(!r){renderMap();show('sMap');return}if(r.tear.length){TRIP.tearAll(r.tear,function(){fly2(to)});return}}
+ if(tripOn()&&landUrl(to)){var r=TRIP.fly(to);if(!r){renderMap();show('sMap');return}if(r.tear.length){TRIP.tearAll(r.tear,function(){fly2(to)});return}}
  fly2(to)}
 function fly2(to){
  S=load();
@@ -1678,7 +1700,7 @@ function fly2(to){
   inner.setAttribute('transform',flip?'translate('+PW+' 0) scale(-1 1)':'');
   fill.style.width=(p*100)+'%';bar.setAttribute('aria-valuenow',Math.round(p*100));
   if(p<1){flyTimer=requestAnimationFrame(step);return}
-  if(AP[to].url){location.href=AP[to].url+'#w=1'}else{renderMap();show('sMap')}}
+  var lu=AP[to].url||(to==='haneda'&&tripOn()?'../tour/':null);if(lu){location.href=lu+'#w=1'}else{renderMap();show('sMap')}}
  flyTimer=requestAnimationFrame(step)}
 
 $('mGate').addEventListener('click',function(){blip();openGate()});

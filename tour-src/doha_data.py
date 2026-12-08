@@ -352,10 +352,10 @@ def add(D):
     # =====================================================================================
     d('doh_dep_checkin', 'チェックインの係員', 'dcheck', 'd_ck', 'ハマド国際空港の出発カウンター。天井が高く、しずかで広い。', [
         ("Good afternoon. Where are you flying today?", "こんにちは。今日はどちらへ？",
-         "*We* *are* *flying* *to* *Helsinki*.", "ヘルシンキへ行きます。"),
-        ("Helsinki. May I see your passports, please?", "ヘルシンキですね。パスポートを拝見できますか。",
+         "*We* *are* *flying* *to* *Rovaniemi*.", "ロヴァニエミへ行きます。"),
+        ("Rovaniemi. May I see your passports, please?", "ロヴァニエミですね。パスポートを拝見できますか。",
          "*Here* *you* *are*. *Two* *passports*.", "どうぞ。2冊です。"),
-        ("Thank you. Is this suitcase going to Helsinki too?", "ありがとうございます。このスーツケースもヘルシンキまでですか。",
+        ("Thank you. Is this suitcase going to Rovaniemi too?", "ありがとうございます。このスーツケースもロヴァニエミまでですか。",
          "*Yes*. *Just* *one* *suitcase*.", "はい。スーツケース1つだけです。"),
         OT("It is a little heavy, but it is fine. Did you pack it yourself? Window or aisle seat?", "少し重いですが、大丈夫です。ご自分で荷造りしましたか。席は窓側と通路側、どちらですか。", [
     O('window', "Yes, I did. A window seat, please.", "はい、自分でしました。窓側をお願いします。", card='窓側', ico='🪟',
@@ -398,7 +398,7 @@ def add(D):
         ("Thank you! Let me see. Oh, it is perfect!", "ありがとう！見せて。わあ、ばっちり！",
          "*I'm* *glad*. *Where* *are* *you* *going*?", "よかった。どちらへ行くんですか。"),
         ("We are going home. And you?", "家に帰るところです。あなたは？",
-         "*We* *are* *going* *to* *Helsinki*. *Have* *a* *safe* *trip*!", "ヘルシンキへ行きます。気をつけて！")],
+         "*We* *are* *going* *to* *Rovaniemi*. *Have* *a* *safe* *trip*!", "ロヴァニエミへ行きます。気をつけて！")],
         [("take a photo", "写真をとる"), ("closer", "もっと近くに"), ("all of us", "私たち全員"), ("perfect", "完ぺきな"), ("going home", "家に帰る")], kind='trav', conv=1, flow2=1)
 
     d('doh_dep_train', '乗りあわせた人', 'dtrain', 'd_trainp', '空港の中の列車の乗り場。となりの人が、案内の表示を見上げている。', [
@@ -441,8 +441,8 @@ def add(D):
         ("Many people cannot find the door here. This is not the door. Please follow me.", "ここでは入口を見つけられない人が多いんです。ここは入口ではありません。ついてきてください。",
          "*Thank* *you*. *Is* *it* *far*?", "ありがとう。遠いですか。"),
         ("No, it is close. Where are you flying next?", "いいえ、近いです。次はどこへ飛びますか。",
-         "*We* *are* *flying* *to* *Helsinki* *today*.", "今日、ヘルシンキへ飛びます。"),
-        OT("Helsinki! It is cold there in winter. Do you have a warm coat?", "ヘルシンキ！冬は寒いですよ。あたたかい上着はありますか。", [
+         "*We* *are* *flying* *to* *Rovaniemi* *today*.", "今日、ロヴァニエミへ飛びます。"),
+        OT("Rovaniemi! It is cold there in winter. Do you have a warm coat?", "ロヴァニエミ！冬は寒いですよ。あたたかい上着はありますか。", [
     O('bag', "Yes, it is in my bag.", "はい、かばんに入っています。", card='かばんの中', ico='🎒',
       rep=("Smart. Keep it close.", "かしこいですね。すぐ出せるように。")),
     O('wear', "Yes, I am wearing it now.", "はい、いま着ています。", card='着ている', ico='🧥',
@@ -453,7 +453,7 @@ def add(D):
         [("lost", "迷った"), ("follow", "ついていく"), ("close", "近い"), ("warm coat", "あたたかい上着"), ("safe travels", "よい旅を")], kind='trav', conv=1, flow2=1)
 
     d('doh_dep_gate', '搭乗ゲートの係員', 'dgate', 'd_gate', 'ヘルシンキ行きのゲート。大きな窓の外に、飛行機が見える。', [
-        ("Good afternoon. This is the gate for Helsinki. May I see your boarding pass?", "こんにちは。こちらはヘルシンキ行きのゲートです。搭乗券を見せていただけますか。",
+        ("Good afternoon. This is the gate for Rovaniemi. May I see your boarding pass?", "こんにちは。こちらはロヴァニエミ行きのゲートです。搭乗券を見せていただけますか。",
          "*Here* *it* *is*. *Are* *we* *on* *time*?", "どうぞ。定刻どおりですか。"),
         ("There is a small change. Boarding will start fifteen minutes later.", "少し変更があります。搭乗は15分おそく始まります。",
          "*Fifteen* *minutes* *later*. *No* *problem*.", "15分おそくですね。問題ありません。"),
@@ -474,14 +474,14 @@ def add(D):
          "*Oh*, *sorry*! *What* *is* *your* *seat* *number*?", "あっ、すみません！あなたの席番号は？"),
         ("It is the aisle seat. Look, here is my boarding pass.", "通路側の席です。ほら、これが私の搭乗券です。",
          "*You* *are* *right*. *My* *seat* *is* *the* *middle* *one*. *Sorry*!", "そのとおりです。私の席はまん中でした。すみません！"),
-        OT("No problem. Are you going to Helsinki for a holiday?", "大丈夫ですよ。ヘルシンキへは休暇ですか。", [
+        OT("No problem. Are you going to Rovaniemi for a holiday?", "大丈夫ですよ。ロヴァニエミへは休暇ですか。", [
     O('world', "Yes. We are traveling around the world.", "はい。世界一周の旅の途中です。", card='世界一周', ico='🌏',
       rep=("Around the world? Wow.", "世界一周？わあ。")),
     O('holiday', "Yes. We are on holiday.", "はい。休暇です。", card='休暇', ico='🏖️',
       rep=("A holiday. Great.", "休暇ですね。いいですね。"))],
    cards=1, fork={'tw': ['holiday']}),
         ("Nice! Where was your last stop?", "いいですね！前はどこにいたのですか。", "*Doha*. *We* *stayed* *one* *night* *near* *the* *old* *market*.", "ドーハです。古い市場の近くに1泊しました。"),
-        ("Lovely. Helsinki will be cold, but you will like it. Enjoy!", "すてきですね。ヘルシンキは寒いけど、きっと気に入りますよ。楽しんで！",
+        ("Lovely. Rovaniemi will be cold, but you will like it. Enjoy!", "すてきですね。ロヴァニエミは寒いけど、きっと気に入りますよ。楽しんで！",
          "*Thank* *you*. *Goodbye*, *Doha*!", "ありがとう。さよなら、ドーハ！")],
         [("seat number", "座席番号"), ("middle", "まん中の"), ("holiday", "休暇"), ("last stop", "前の立ち寄り先"), ("stayed", "泊まった")], kind='trav', conv=1, flow2=1)
 
@@ -505,14 +505,14 @@ def add(D):
         fx='ding')
     # 割りこみ#2 ゲート：館内放送。理由は「予定の変更」だけ（018 §3.2 #3。国名・情勢にはふれない）
     ev('doh_ev_i_board', 'Announcement', 'dgate', '', [
-        OT("Attention, please. Passengers to Helsinki. Because of a schedule change, boarding will start at a new time. Please check the screen.",
-           "お知らせします。ヘルシンキへ行くお客さまへ。予定の変更により、搭乗の時刻が変わります。画面をご確認ください。", [
+        OT("Attention, please. Passengers to Rovaniemi. Because of a schedule change, boarding will start at a new time. Please check the screen.",
+           "お知らせします。ロヴァニエミへ行くお客さまへ。予定の変更により、搭乗の時刻が変わります。画面をご確認ください。", [
             O('screen', "Let's check the screen.", "画面を見てみよう。",
               rep=("Thank you for waiting. Boarding will start fifteen minutes later.", "お待たせしております。搭乗は15分おそく始まります。", 'Announcement')),
             O('late', "Are we late?", "私たち、おくれてる？",
               rep=("No, you are not late. We just have more time to wait.", "いいえ、おくれていませんよ。待つ時間が少しふえただけです。", 'Traveler')),
             O('again', "Could you say that again, please?", "もう一度言っていただけますか。",
-              rep=("Passengers to Helsinki. Please check the screen for the new boarding time.", "ヘルシンキへ行くお客さま。新しい搭乗時刻は画面でご確認ください。", 'Announcement'))])],
+              rep=("Passengers to Rovaniemi. Please check the screen for the new boarding time.", "ロヴァニエミへ行くお客さま。新しい搭乗時刻は画面でご確認ください。", 'Announcement'))])],
         fx='pa')
     # 顔なじみ：赤いリボンの旅行者（doh_bag2・014 の f1）。ドーハに住み、仕事で飛ぶ。doh_bag2 を遊んだ人だけ、ゲートで1回
     ev('doh_ev_k_ribbon', 'Traveler', 'dgate', 'd_traveler', [

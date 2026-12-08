@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     chk('D: 出発案内の2コマは違う(羽田の枠が点滅)', list(st.crop((0, 0, 70, 140)).getdata()) != list(st.crop((70, 0, 140, 140)).getdata()))
     # ---------- E. 世界マップ・チェックモード ----------
     wm = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
-    chk('E: 世界マップ: バンコクの点(url ../tour/bangkok/)・道(NEI)はシンガポールだけ(103が入ったので足した)', "bangkok:{n:'バンコク'" in wm and "url:'../tour/bangkok/'" in wm and "bangkok:['singapore']" in wm and "singapore:['sydney','bangkok']" in wm)
+    chk('E: 世界マップ: バンコクの点(url ../tour/bangkok/)・道(NEI)はシンガポールと羽田(103でシンガポール・162で帰国便の羽田を足した)', "bangkok:{n:'バンコク'" in wm and "url:'../tour/bangkok/'" in wm and "bangkok:['singapore','haneda']" in wm and "singapore:['sydney','bangkok']" in wm)
     chk('E: 旅の骨組み: BKK は場面のある空港・3つのまとまり', "BKK:1," in wm and 'bkk_arr:[[' in wm and 'bkk_city:[[' in wm and 'bkk_dep:[[' in wm and "bangkok:'bkk_arr'" in wm and "bangkok:'bkk_dep'" in wm)
     lt = open(os.path.join(ROOT, 'tour/bangkok/index.html'), encoding='utf-8').read()
     chk('E: 最後の場面(bkk_dep_gate1)は世界マップへ戻る', "if(S.vid==='bkk_dep_gate1'){worldMark('bangkok')" in lt)

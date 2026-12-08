@@ -75,7 +75,7 @@ def main():
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         cases = [('/tour/', 'nbo_ev_e_gate', 0, "Attention, please. Qatar Airways"), ('/tour/', 'nbo_ev_f_captain', 0, "Ladies and gentlemen, this is your captain"),
-                 ('/tour/doha/', 'doh_ev_i_board', 0, "Attention, please. Passengers to Helsinki")]
+                 ('/tour/doha/', 'doh_ev_i_board', 0, "Attention, please. Passengers to Rovaniemi")]
         for path, vid, pick, head in cases:
             r = run(base, br, path, vid, 'on', pick)
             sp0 = r['sp'][0] if r['sp'] else {}
