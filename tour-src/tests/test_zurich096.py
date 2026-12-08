@@ -103,7 +103,8 @@ chk('旅の骨組み: ZRH を空港に・IMPL に入れた', "ZRH:{id:'zurich'" 
 chk('旅の骨組み: まとまり zur_arr/zur_city/zur_dep が10場面すべて', all("'%s'" % v in tj for v in ALL) and "zur_arr:[['zur_arr1'],['zur_locker1'],['zur_tram1'],['zur_info1']]" in tj)
 chk('旅の骨組み: 場所10か所が PLACEGRP・THEME・HOUR に入っている', all(re.search(r'\b%s:' % p, tj) for p in ['zarr', 'zlock', 'ztram', 'zinfo', 'zcafe', 'zshop', 'zhotel', 'zboard', 'zticket', 'ztrain']) and tj.count('zboard:') >= 3)
 chk('旅の骨組み: MODEGRP の arr/dep/city に zurich', "zurich:'zur_arr'" in tj and "zurich:'zur_dep'" in tj and "zurich:'zur_city'" in tj)
-chk('旅の骨組み: LEGS/ROWS は変えていない(アテネ・ローマの便は PM確認待ち)', 'ZRH' not in re.search(r"var LEGS=\{.*?\n var ROWS", tj, re.S).group(0))
+# 157: 「LEGS/ROWS は変えていない」は 096 当時の未決(PM確認待ち)の見張りだった。157 で正本ルートの表に差し替えたので、スター券の表に ローマ→チューリッヒ→フランクフルト の鉄道2区間が順にあることを見る
+chk('旅の骨組み(157): スター券の LEGS に FCO→ZRH・ZRH→FRA の鉄道区間が続けてある', re.search(r"\['FCO','ZRH','[^']+',\d+\],\['ZRH','FRA','[^']+',\d+\]", re.search(r"var LEGS=\{.*?\n var ROWS", tj, re.S).group(0)) is not None)
 chk('チェックモード: ローマのページからチューリッヒへ・チューリッヒのページからローマへ', "zurich/?check=1" in open(os.path.join(ROOT, 'tour/rome/index.html'), encoding='utf-8').read() and "rome/?check=1" in zu)
 chk('つなぎ: ローマの出発(rom_dep_*)の次にチューリッヒ到着(旅の骨組みの IMPL に FCO と ZRH・まとまり rom_dep と zur_arr が両方ある)', re.search(r"var IMPL=\{[^}]*FCO:1[^}]*ZRH:1", tj) is not None and 'rom_dep:' in tj and 'zur_arr:' in tj)
 chk('トラム・カフェ・おみやげ・ホテルの環境音の対応(AMBBG)と snd zur', "ztram:'outdoor'" in zu and "zur:'airport'" in zu and "snd:'zur'" in zu)

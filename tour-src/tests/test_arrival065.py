@@ -123,10 +123,11 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     # ---------------- (5) 旅の骨組み(ロヴァニエミのページ。10日目・ヘルシンキまで着いた) ----------------
     pg = newpage(br, seed(5, 10, 10)); dismiss(pg)
-    r = pg.evaluate("(function(){var T=TRIP;return {impl:T.IMPL.RVN,ow:T.ROWS.ow[9][5],star:T.ROWS.star[9][5],grp:T.GROUPS.rvn_arr,pg:T.PLACEGRP.rimmig+T.PLACEGRP.rbus,"
+    r = pg.evaluate("(function(){var T=TRIP;return {impl:T.IMPL.RVN,ow:T.ROWS.ow[9][5],star:T.ROWS.star[6][5],grp:T.GROUPS.rvn_arr,pg:T.PLACEGRP.rimmig+T.PLACEGRP.rbus,"
                     "lock:['rimmig','rbag','rlobby','rwifi','rbus'].map(function(i){return __T.lockedPlace(i)}),tot:__T.TOUR_IDS.length,places:__T.PLACES_RARR.map(function(p){return p.id}),hour:T.HOUR.rbus}})()")
     chk('IMPL に RVN', r['impl'] == 1)
-    chk('oneworld 10日目・Star 10日目とも rvn_arr を載せている', r['ow'] == ['rvn_arr'] and r['star'] == ['rvn_arr'], (r['ow'], r['star']))
+    # 157: スター券の表を正本ルートに差し替え。ロヴァニエミ着はドーハ出発と同じ7日目(出発の日に次の都市の到着を載せる型)
+    chk('oneworld 10日目・Star 7日目(157)に rvn_arr を載せている', r['ow'] == ['rvn_arr'] and r['star'] == ['doh_dep', 'rvn_arr'], (r['ow'], r['star']))
     chk('rvn_arr は5場所×2場面(場所ごとにどちらか1本あそべば終わり)', r['grp'] == [['rvn_immig1', 'rvn_immig2'], ['rvn_bag1', 'rvn_bag2'], ['rvn_lobby1', 'rvn_lobby2'], ['rvn_wifi1', 'rvn_wifi2'], ['rvn_bus1', 'rvn_bus2']])
     chk('場所の並び: 入国審査→手荷物→到着ロビー→無料Wi-Fi→バス乗り場', r['places'] == ['rimmig', 'rbag', 'rlobby', 'rwifi', 'rbus'], r['places'])
     chk('場所の鍵: 入国審査だけ開き、あとは上から順に閉じている', r['lock'] == [False, True, True, True, True], r['lock'])

@@ -126,12 +126,13 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     # ---------------- (5) 旅の骨組み ----------------
     pg = newpage(br, seed(5, 11, 11)); dismiss(pg)
-    r = pg.evaluate("(function(){var T=TRIP;return {ow:[T.ROWS.ow[10][5],T.ROWS.ow[11][5],T.ROWS.ow[12][5]],star:[T.ROWS.star[9][5],T.ROWS.star[10][5],T.ROWS.star[11][5]],"
+    r = pg.evaluate("(function(){var T=TRIP;return {ow:[T.ROWS.ow[10][5],T.ROWS.ow[11][5],T.ROWS.ow[12][5]],star:[T.ROWS.star[6][5],T.ROWS.star[7][5],T.ROWS.star[8][5],T.ROWS.star[9][5]],"
                     "cap:[T.ROWS.ow[10][4],T.ROWS.ow[11][4],T.ROWS.ow[12][4],T.ROWS.star[10][4],T.ROWS.star[11][4]],g:T.GROUPS,pg:T.PLACEGRP,mg:{stay:[T.lockedMode('stay'),T.modeHidden('stay')],dep:[T.lockedMode('dep'),T.modeHidden('dep')],arr:[T.lockedMode('arr'),T.modeHidden('arr')]},"
                     "stay:__T.PLACES_RSTAY.map(function(p){return [p.id,p.x,p.y]}),dep:__T.PLACES_RDEP.map(function(p){return [p.id,p.x,p.y]}),arr:__T.PLACES_RARR.map(function(p){return [p.id,p.x,p.y]}),tot:__T.TOUR_IDS.length,hour:T.HOUR}})()")
     chk('oneworld: 11日目=rvn_stay・12日目=rvn_night・13日目=rvn_dep', r['ow'] == [['rvn_stay'], ['rvn_night'], ['rvn_dep']], r['ow'])
-    chk('Star: 10日目=rvn_arr・11日目=rvn_stay・12日目=rvn_dep(12日目に滞在行はない=rvn_night は旅程に入れない)', r['star'] == [['rvn_arr'], ['rvn_stay'], ['rvn_dep']], r['star'])
-    chk('Star の旅程のどこにも rvn_night はない(チェックモードから入る)', 'rvn_night' not in json.dumps(pg.evaluate("TRIP.ROWS.star")))
+    # 157: スター券の表を正本ルートに差し替え(全都市の GROUPS をルート順に最低1回ずつ載せる指示のため、rvn_night もスターの9日目に入った)
+    chk('Star(157): 7日目=doh_dep+rvn_arr・8日目=rvn_stay・9日目=rvn_night・10日目=rvn_dep+ath_arr', r['star'] == [['doh_dep', 'rvn_arr'], ['rvn_stay'], ['rvn_night'], ['rvn_dep', 'ath_arr']], r['star'])
+    chk('Star の旅程に rvn_night は1回だけ(157)', json.dumps(pg.evaluate("TRIP.ROWS.star")).count('rvn_night') == 1)
     chk('rvn_stay は4場所×2場面', r['g']['rvn_stay'] == [['rvn_village1', 'rvn_village2'], ['rvn_post1', 'rvn_post2'], ['rvn_santa1', 'rvn_santa2'], ['rvn_reindeer1', 'rvn_reindeer2']])
     chk('rvn_night は1場所×2場面', r['g']['rvn_night'] == [['rvn_hotel1', 'rvn_hotel2']])
     chk('rvn_dep は5場所×2場面', r['g']['rvn_dep'] == [['rvn_checkin1', 'rvn_checkin2'], ['rvn_sec1', 'rvn_sec2'], ['rvn_shop1', 'rvn_shop2'], ['rvn_ahkio1', 'rvn_ahkio2'], ['rvn_gate1', 'rvn_gate2']])
@@ -170,12 +171,12 @@ with sync_playwright() as pw:
     w0 = pg.evaluate("JSON.parse(localStorage.getItem('kanpe-world-v1')||'{}').cleared||{}")
     chk('出発を全部あそんでも、世界マップのクリアの印は 到着の場所だけで決まる(今回は変えない)', 'rovaniemi' not in w0, w0)
     pg.context.close()
-    # Star: 11日目=滞在・12日目=出発
-    pg = newpage(br, seed(5, 11, 11, 'star'), tk='star'); dismiss(pg)
-    lk = pg.evaluate(LK + "('stay',['rvil','rpost','rsanta','rrein','rhotel'])"); lkd = pg.evaluate(LK + "('dep',['rchk'])"); chk('Star 11日目: 滞在の4場所が開き、(旅程に入らない)ホテルと出発は閉じている', lk == [False, False, False, False, True] and lkd == [True], (lk, lkd))
+    # Star: 157 の新しい表では 8日目=滞在・9日目=夜のホテル(rvn_night)・10日目=出発
+    pg = newpage(br, seed(5, 8, 8, 'star'), tk='star'); dismiss(pg)
+    lk = pg.evaluate(LK + "('stay',['rvil','rpost','rsanta','rrein','rhotel'])"); lkd = pg.evaluate(LK + "('dep',['rchk'])"); chk('Star 8日目(157): 滞在の4場所が開き、ホテル(9日目)と出発(10日目)はまだ閉じている', lk == [False, False, False, False, True] and lkd == [True], (lk, lkd))
     pg.context.close()
-    pg = newpage(br, seed(5, 12, 12, 'star'), tk='star'); dismiss(pg)
-    lk = pg.evaluate(LK + "('dep',['rchk','rsec','rgate'])"); lkh = pg.evaluate(LK + "('stay',['rhotel'])"); chk('Star 12日目: 出発はチェックインだけ開く。ホテルは旅程にないので閉じたまま(チェックモードから入る)', lk == [False, True, True] and lkh == [False] or lk == [False, True, True], (lk, lkh))
+    pg = newpage(br, seed(5, 10, 10, 'star'), tk='star'); dismiss(pg)
+    lk = pg.evaluate(LK + "('dep',['rchk','rsec','rgate'])"); lkh = pg.evaluate(LK + "('stay',['rhotel'])"); chk('Star 10日目(157): 出発はチェックインだけ開く(上から順)。ホテル(9日目)はもう開いている', lk == [False, True, True] and lkh == [False], (lk, lkh))
     pg.context.close()
 
     # ---------------- (3) 実画: 村の広場 ----------------
