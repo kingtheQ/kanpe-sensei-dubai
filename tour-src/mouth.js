@@ -4,6 +4,8 @@
    ・流れ(文→単語→文): ①ビフォー録音(文) → ②口の形の実演(大きな口のパネル＋お手本 "you") → ③ "you" の口まね → ④1語ずつ(カード＋お手本＋口まね)
      → ⑤アフター録音(文) → ⑥聞き比べ(ビフォー→アフターを続けて再生。各再生ボタンつき)。
    ・画面に日本語の説明文・点数・合否は出さない。ルルの台詞は短い英語だけ(MTH.lines)。
+   ・舞台(タスク163): 案内役は合宿ルル＝先生ルル(メガネ＋指し棒)、背景は黒板の教室。どちらも強化合宿・フォニックス画面(#phoView)の既存の絵(SVG)を複製して使う(新しい絵は作らない)。
+     この画面(.mth の間)だけ。ジムのマッスルルル・ジムの背景・合宿の本体には触らない(mthOff で元に戻る)。
    ・発音は合宿の「聞く→言う」(gsPlayList)をそのまま使う。録音は合宿の自分の声の仕組み(gsRecOn/gsRecTake)をそのまま使い、
      ビフォー/アフターの項目(take)だけ、合否のどちらでも録れた声を受けとって先へ進む(ブザー・お手本・言い直しはしない)。
    ・ビフォー/アフターの声はメモリと、チェックモードの専用の置き場(IndexedDB。check_shim.js が chk1: の名前へ向ける)だけ。通常のセーブには書かない。
@@ -72,7 +74,25 @@ function mthWait(fn){var sd=G.sid,w={fn:fn};w.id=setTimeout(function(){if(MT&&MT
 function mthCardInit(){
  $m('sceneView').classList.add('mth');
  var old=document.getElementById('mtCard');if(old&&old.parentNode)old.parentNode.removeChild(old);
- var c=el('div','');c.id='mtCard';GS.cardBox.appendChild(c);GS.mtCard=c}
+ var c=el('div','');c.id='mtCard';GS.cardBox.appendChild(c);GS.mtCard=c;
+ mthTeach()}
+/* ---- 舞台(タスク163): 強化合宿・フォニックス画面(#phoView)の教室の絵と先生ルルを、そのまま複製して161の舞台に使う ----
+   背景 = 教室のSVG(黒板・チョーク受け・木の床)から、人物のグループ(キング・ルル・影)を除いたもの。
+   ルル = 同じSVGの g.lulu(メガネ＋指し棒＋「…」の吹き出し)と、その足もとの影。ルルは左・カードは右なので、指し棒がカードのほうを向くよう左右を反転して置く。
+   CSS は .mth の間だけ(camp.css)。ジムの背景の canvas とマッスルルルのコマは隠すだけで、mthOff で元の表示に戻る。 */
+function mthTeach(){
+ var NS='http://www.w3.org/2000/svg',src=document.querySelector('#phoView .phostage > svg:not(#phoLips)');
+ var lu=src&&src.querySelector('.lulu');if(!lu||!lu.parentNode||!GS||!GS.lulu)return false;
+ var st=document.querySelector('#sceneView .stage');if(!st)return false;
+ ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});
+ var bg=src.cloneNode(true);bg.id='mtBg';bg.setAttribute('aria-hidden','true');
+ var bl=bg.querySelector('.lulu');if(bl&&bl.parentNode&&bl.parentNode.parentNode)bl.parentNode.parentNode.removeChild(bl.parentNode);   /* 人物(キング・ルル・影)のグループを除く */
+ st.insertBefore(bg,GS.box);
+ var t=document.createElementNS(NS,'svg');t.id='mtTch';t.setAttribute('class','fr on');t.setAttribute('viewBox','224 99 68 51');
+ t.setAttribute('preserveAspectRatio','xMidYMax meet');t.setAttribute('shape-rendering','crispEdges');t.setAttribute('aria-hidden','true');
+ var sh=lu.previousElementSibling;if(sh&&sh.tagName.toLowerCase()==='path')t.appendChild(sh.cloneNode(true));
+ t.appendChild(lu.cloneNode(true));
+ GS.lulu.appendChild(t);GS.mtTch=t;return true}
 function mthCardSent(){var c=GS.mtCard;c.className='sent';c.textContent='';c.appendChild(el('div','ms',MTH.sent))}
 function mthCardWord(w,noMouth){
  var c=GS.mtCard;c.className='word';c.textContent='';var t=el('div','mw',w);c.appendChild(t);
@@ -166,4 +186,5 @@ function mthNoRes(it){
  gsRecTake(function(r){if(G.sid!==sd)return;
   if((r&&r.blob&&r.blob.size>2000)||MT.nr>=2){var f=it.take;it.take=null;MT.nr=0;if(f)f(r);later(300,gsAfter)}
   else gsAsk(it)})}
-function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}
+function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;
+ ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}

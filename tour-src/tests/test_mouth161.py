@@ -8,6 +8,8 @@
 (6) ビフォー/アフターは合否を見せない: 言い違えても ブザーも お手本も言い直しもなく先へ進み、声は録られる
 (7) 禁止: ゲーム画面の文字に日本語の説明・数字・点数・合否が出ない(既存の「カンペ」ラベルを除く)
 (8) 保存: localStorage は専用の記録(chk1:)の外が変わらない・声は IndexedDB の chk1:kanpe-mouth161-v1 にだけ置かれる・「専用の記録を消す」で消える
+(9) タスク163: 161セッションの4画面(ビフォー録音／口の実演／単語練習／聞き比べ)すべてで、案内役が先生ルル(強化合宿・フォニックス画面の絵の複製)・背景が黒板の教室で、
+    マッスルルルとジムの背景が出ない。161のあとに合宿(camp_demo1)へ入ると、マッスルルル・ジムの背景が従来どおり出る(巻き添えで消えていない)。元の絵(#phoView)は変わらない
 マイク・実際の声・実機の音の遅れは確認できない(このテストの音声認識・マイク・声は偽物)。"""
 import os, sys, re, io, json, math, struct, wave, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
@@ -71,6 +73,29 @@ def wait_map(p, sec=120):
         if p.evaluate("()=>__T.G.view") == 'map': return True
     return False
 
+# ---- タスク163: 舞台の確認(先生ルル＋黒板の教室 / マッスルルル・ジム背景なし) ----
+STAGE163 = """()=>{
+ var out={}, st=document.querySelector('#sceneView .stage'), sr=st.getBoundingClientRect();
+ var t=document.getElementById('mtTch'), src=document.querySelector('#phoView .phostage > svg:not(#phoLips) .lulu');
+ var tr=t&&t.getBoundingClientRect(), cs=t&&getComputedStyle(t);
+ out.teacher=!!t&&!!t.closest('#gsLulu')&&tr.width>60&&tr.height>40&&cs.visibility==='visible'&&cs.display!=='none';
+ out.same=!!t&&!!src&&t.querySelector('.lulu').innerHTML===src.innerHTML;   /* 先生ルルは、ドリル側の絵そのものの複製 */
+ out.glasses=!!t&&!!t.querySelector('.lulu path[fill="#f4f1e8"]');
+ var imgs=[].slice.call(document.querySelectorAll('#gsLulu img.fr'));
+ out.macho=imgs.length>0&&imgs.every(function(i){var r=i.getBoundingClientRect();return getComputedStyle(i).display==='none'||(r.width===0&&r.height===0)});
+ out.noMachoAnywhere=![].slice.call(document.querySelectorAll('img')).some(function(i){var r=i.getBoundingClientRect();return /macho/.test(i.getAttribute('src')||'')&&getComputedStyle(i).display!=='none'&&r.width>0&&r.height>0});
+ var b=document.getElementById('mtBg'), br=b&&b.getBoundingClientRect();
+ out.bg=!!b&&b.parentNode===st&&Math.abs(br.width-sr.width)<2&&Math.abs(br.height-sr.height)<2;
+ out.bgRoom=!!b&&!b.querySelector('.lulu')&&!b.querySelector('.hero')&&!!b.querySelector('path[fill="#f4f1e8"]')&&!!b.querySelector('path[fill="#8a5a34"]');   /* 黒板と木の床があり、人物はいない */
+ var cv=st.querySelector('canvas'); out.gymHidden=!!cv&&getComputedStyle(cv).visibility==='hidden';
+ out.srcKept=!!document.querySelector('#phoView .phostage > svg:not(#phoLips) .lulu')&&!!document.querySelector('#phoView .phostage > svg:not(#phoLips) .hero');
+ out.n=[t&&1,b&&1].length;
+ return out}"""
+def stage163(p, tag):
+    o = p.evaluate(STAGE163)
+    ok = all(o[k] for k in ('teacher', 'same', 'glasses', 'macho', 'noMachoAnywhere', 'bg', 'bgRoom', 'gymHidden', 'srcKept'))
+    chk('9 %s: 案内役=先生ルル(ドリル側の絵の複製・メガネ)・背景=黒板の教室・マッスルルルとジム背景は出ない' % tag, ok, o)
+
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 src = open(os.path.join(ROOT, 'tour-src/mouth.js'), encoding='utf-8').read()
 # ---------- (2) 素材 ----------
@@ -114,7 +139,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('#panel .cue', timeout=20000); p.wait_for_timeout(250)
     st = p.evaluate("()=>({cue:[].map.call(document.querySelectorAll('#panel .cue .w'),function(x){return x.textContent}).join(' '),msg:document.getElementById('msg')?document.getElementById('msg').innerText:''})")
     chk('3b ① ビフォー: 文のカード＋カンペ(文)が出て、マイクで録る', st['cue'] == SENT, st)
-    p.screenshot(path=SHOTS + '/a_before.png')
+    p.screenshot(path=SHOTS + '/a_before.png'); stage163(p, '(a) ビフォー録音')
     wait_step(p, 'show', 30)
     p.wait_for_timeout(150); p.screenshot(path=SHOTS + '/b_mouth_i.png')
     chk('3d0 ② 実演のあいだ、カードは語(you)だけ・口は下の大きいパネルだけ', p.evaluate("()=>!document.querySelector('#mtCard .mtM')&&!!document.querySelector('#panel .mtM.big')&&document.querySelector('#mtCard .mw').textContent==='you'"))
@@ -122,7 +147,7 @@ with sync_playwright() as pw:
     p.wait_for_function("()=>__T.MT.log.some(function(x){return x.f===2})", timeout=10000)
     p.screenshot(path=SHOTS + '/b_mouth_mid.png')
     p.wait_for_function("()=>__T.MT.log.some(function(x){return x.f===3})", timeout=10000)
-    p.wait_for_timeout(150); p.screenshot(path=SHOTS + '/b_mouth_u.png')
+    p.wait_for_timeout(150); p.screenshot(path=SHOTS + '/b_mouth_u.png'); stage163(p, '(b) 口の実演')
     rec = p.evaluate("()=>({saved:Object.assign({},__T.MT.saved),rec:Object.keys(__T.MT.rec).filter(function(k){return __T.MT.rec[k]})})")
     chk('3c ① ビフォーの声が録れて、専用の置き場に入った', rec['rec'] == ['before'] and rec['saved'].get('before') == 1, rec)
     big = p.evaluate("()=>{var b=document.querySelector('#panel .mtM.big'),r=b&&b.getBoundingClientRect(),ims=b?[].map.call(b.querySelectorAll('img'),function(i){var q=i.getBoundingClientRect();return [i.getAttribute('src'),Math.round(q.width),Math.round(q.height),Math.round(q.left+q.width/2),Math.round(q.top+q.height/2),getComputedStyle(i).objectFit]}):[];return {w:r&&Math.round(r.width),h:r&&Math.round(r.height),ims:ims}}")
@@ -162,7 +187,7 @@ with sync_playwright() as pw:
         c = p.evaluate("()=>{var w=document.querySelector('#mtCard .mw');return w?[w.textContent,!!document.querySelector('#mtCard .mtM.sm'),__T.MT.step]:null}")
         if c and c[2] == 'words' and (not cards or cards[-1][0] != c[0]): cards.append(c[:2])
         if c and c[0] == 'cube' and not shot and p.evaluate("()=>__T.MT.log.length&&__T.MT.log[__T.MT.log.length-1].f===2"):
-            p.screenshot(path=SHOTS + '/c_words_cube.png'); shot = True
+            p.screenshot(path=SHOTS + '/c_words_cube.png'); shot = True; stage163(p, '(c) 単語練習')
         if step(p) != 'words': break
         p.wait_for_timeout(50)
     chk('3f ④ 1語ずつ: %s・小さい口は you と cube だけ' % [c[0] for c in cards], [c[0] for c in cards] == WORDS and [c[0] for c in cards if c[1]] == ['you', 'cube'], cards)
@@ -176,7 +201,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('#panel .mtCmp .btn.go:not([hidden])', timeout=20000)
     cm = p.evaluate("()=>({played:__T.MT.played.slice(),from:[__T.MT.cmp.before&&__T.MT.cmp.before.from,__T.MT.cmp.after&&__T.MT.cmp.after.from],btn:[].map.call(document.querySelectorAll('#panel .mtCmp button'),function(b){return [b.textContent,b.disabled]}),panel:document.getElementById('panel').innerText})")
     chk('3h ⑥ 聞き比べ: ビフォー→アフターの順に続けて再生(専用の置き場から読んだ声)・ボタン ▶ Before / ▶ After / OK・数字なし', cm['played'][:2] == ['before', 'after'] and cm['from'] == ['idb', 'idb'] and [b[0] for b in cm['btn']] == ['▶ Before', '▶ After', 'OK'] and not re.search(r'\d', cm['panel']), cm)
-    p.screenshot(path=SHOTS + '/d_compare.png')
+    p.screenshot(path=SHOTS + '/d_compare.png'); stage163(p, '(d) 聞き比べ')
     p.click('#panel .mtCmp button[data-k=before]'); p.wait_for_function("()=>__T.MT.played.length>=3", timeout=15000)
     chk('3i ⑥ ▶ Before を押すと、もう一度ビフォーが鳴る', p.evaluate("()=>__T.MT.played[2]") == 'before')
     jg = p.evaluate("()=>window.__jing")
@@ -195,6 +220,16 @@ with sync_playwright() as pw:
     p.evaluate("()=>window.__chkReset()"); p.wait_for_timeout(500)
     dbs2 = p.evaluate("()=>indexedDB.databases().then(function(d){return d.map(function(x){return x.name}).sort()})")
     chk('8c 「専用の記録を消す」で声の置き場も消える', 'chk1:kanpe-mouth161-v1' not in dbs2, dbs2)
+    # ---- タスク163: 161のあとで合宿(ジム)へ入ると、マッスルルルとジムの背景が従来どおり出る(巻き添えで消えていない) ----
+    pho0 = p.evaluate("()=>document.querySelector('#phoView').innerHTML.length")
+    p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
+    p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='camp_demo1'})[0].click()}"); p.wait_for_timeout(1200)
+    gy = p.evaluate("""()=>{var st=document.querySelector('#sceneView .stage'),cv=st.querySelector('canvas'),on=[].slice.call(document.querySelectorAll('#gsLulu img.fr.on')),r=on[0]&&on[0].getBoundingClientRect();
+      return {gs:document.getElementById('sceneView').classList.contains('gs'),mth:document.getElementById('sceneView').classList.contains('mth'),
+        macho:on.length===1&&/macho-dumbbell/.test(on[0].getAttribute('src'))&&r.width>100&&r.height>100&&getComputedStyle(on[0]).display!=='none',
+        noTeacher:!document.getElementById('mtTch')&&!document.getElementById('mtBg'),canvas:getComputedStyle(cv).visibility==='visible',phoLen:document.querySelector('#phoView').innerHTML.length}}""")
+    p.screenshot(path=SHOTS + '/e_gym_macho.png')
+    chk('9 ジム(合宿 camp_demo1): マッスルルル(macho-dumbbell)・ジムの背景が従来どおり出る・先生ルルと教室背景は出ない・ドリル側の元の絵は変わらない', gy['gs'] and not gy['mth'] and gy['macho'] and gy['noTeacher'] and gy['canvas'] and gy['phoLen'] == pho0, gy)
     p.close()
     # ---------- (6) 言い違えても(ビフォー/アフター) ----------
     p = mk(br); open_mouth(p, base)
