@@ -9,7 +9,7 @@ var GS=null;
    人物・動くものは描かない(ルルは上に重ねる別の部品。meal は人物を描かない形で、バブルの位置は画面の外) */
 ART.camp={bg:'camp.png',mode:'wide',meal:{bubble:{x:-200,y:-200}}};
 function gsOff(){
- gsRecDrop();gsOwnStop();if(typeof rhyOff==='function')rhyOff();
+ gsRecDrop();gsOwnStop();if(typeof rhyOff==='function')rhyOff();if(typeof mthOff==='function')mthOff();
  if(GS&&GS.tm){clearInterval(GS.tm);GS.tm=0}
  var sv=$m('sceneView');if(sv)sv.classList.remove('gs');
  var s=document.getElementById('gsStage');if(s&&s.parentNode)s.parentNode.removeChild(s);
@@ -125,12 +125,13 @@ function gsPlayList(list,done){
   GS.cur=it;gsHi(it.i);who.textContent='Lulu';
   if(it.pre)gsModelOnce(it.text,function(){gsAsk(it)});else gsAsk(it)})(0)}
 function gsAsk(it){
- var S=G.scene;S.turns=[{npc:GSD.repeat,npcJp:'',cue:it.cue,cueJp:'',pitch:1.35}];G.ti=0;G.tries=0;
+ var S=G.scene;S.turns=[{npc:it.npc||GSD.repeat,npcJp:'',cue:it.cue,cueJp:'',pitch:1.35}];G.ti=0;G.tries=0;
  gsHi(it.i);who.textContent='Lulu';showCue()}
 /* 言えなかったとき(onFail から。083): 自分の声→お手本(自動・ふつうの速さ)→言い直し。短まとまりは2回続けて外れたら、お手本をもう一度流して次へ。
    単語・全文は3回続けて外れたらルルが代わりに言って次へ(074と同じ)。数字・失敗回数は画面に出さない */
 function gsFail(){
- var it=GS&&GS.cur;if(!it)return;var sd=G.sid;it.fails++;G.phase='gsfail';G.tries=0;
+ var it=GS&&GS.cur;if(!it)return;if(it.take&&typeof mthTakeEnd==='function'){mthTakeEnd(it);return}   /* タスク161: ビフォー/アフターの録音は合否を見せずに先へ */
+ var sd=G.sid;it.fails++;G.phase='gsfail';G.tries=0;
  Snd.jingle('buzz');A_shake();if(G.mute)G.mute();
  var chunk=it.kind==='chunk';
  gsRecTake(function(r){
@@ -141,7 +142,8 @@ function gsFail(){
 /* 聞き取れなかったとき(onNoResult から。086): 認識結果が出なかった=「言えなかった」ではない。失敗に数えない(it.fails・G.tries を進めない)・ブザー・シェイク・自分の声の再生はしない。
    その回の録音は捨てて、同じ項目ではもう録らない(判定を優先)。お手本を1回流して、また聞く(回数の上限なし)。録音を試みたうえで聞き取れなかったことが合計2回になったら、合宿の残りは録らない */
 function gsNoResult(){
- var it=GS&&GS.cur;if(!it)return;var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute)G.mute();
+ var it=GS&&GS.cur;if(!it)return;if(it.take&&typeof mthNoRes==='function'){mthNoRes(it);return}   /* タスク161 */
+ var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute)G.mute();
  gsRecDrop();gsOwnStop();
  if(GS.recTried){GS.nrN=(GS.nrN||0)+1;if(GS.nrN>=2)GS.recOff=1}
  GS.noRec=1;GS.recTried=0;
@@ -170,11 +172,12 @@ function gsReady(){
  var S=G.scene;S.pitch=1.35;S.turns=[];G.ti=0;G.tries=0;
  $m('sceneView').classList.add('gs');
  var rhy=(typeof rhyTake==='function')&&rhyTake();   /* タスク155: チェックモードの「リズムタップ」から入ったときだけ。通常は false */
- GS={ci:0,after:null,cur:null,rhy:rhy};gsBuild();gsSetCard(GSD.cards[0]);
- if(rhy)rhyCardInit();
+ var mth=!rhy&&(typeof mthTake==='function')&&mthTake();   /* タスク161: チェックモードの「口の形」から入ったときだけ。通常は false */
+ GS={ci:0,after:null,cur:null,rhy:rhy,mth:mth};gsBuild();gsSetCard(GSD.cards[0]);
+ if(rhy)rhyCardInit();if(mth){mthCardInit();mthCardSent()}
  clearPanel();setMsgInstant(GSD.ready,'Lulu');$m('tapHint').textContent='';
  var b=el('button','btn go','GO！');b.type='button';panel.appendChild(b);
- b.addEventListener('click',function(){b.disabled=true;clearPanel();if(rhy)rhyRun();else gsCard()})}
+ b.addEventListener('click',function(){b.disabled=true;clearPanel();if(rhy)rhyRun();else if(mth)mthRun();else gsCard()})}
 
 /* ===== ルルのヘルプを使い切ったとき(タスク128): 「強化合宿へ」を押すと、マッチョルルの合宿が始まる。カードは1枚だけ・直前に失敗した音のカード ===== */
 /* 失敗した語の候補(新しい順のグループ)。①いちばん新しい失敗(発音の記録 kanpe-pron-v1 の miss＝聞き取りで外れた語と聞こえた語。同じ場面のもの)

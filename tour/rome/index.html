@@ -13,7 +13,7 @@
  var IDBX=null;try{var F=IDBFactory.prototype,io=F.open,idd=F.deleteDatabase;IDBX={del:function(n){try{idd.call(window.indexedDB,P+n)}catch(e){}}};
   F.open=function(n){return io.apply(this,[P+String(n)].concat([].slice.call(arguments,1)))};F.deleteDatabase=function(n){return idd.call(this,P+String(n))}}catch(e){}
  /* 専用の記録だけを消す(通常のセーブは消さない) */
- window.__chkReset=function(){var ks=[],i,L=window.localStorage;for(i=0;i<L.length;i++){var k=L.key(i);if(k&&k.indexOf(P)===0)ks.push(k)}ks.forEach(function(k){r.call(L,k)});if(IDBX)IDBX.del('kanpe-pa-rec-v1')};
+ window.__chkReset=function(){var ks=[],i,L=window.localStorage;for(i=0;i<L.length;i++){var k=L.key(i);if(k&&k.indexOf(P)===0)ks.push(k)}ks.forEach(function(k){r.call(L,k)});if(IDBX){IDBX.del('kanpe-pa-rec-v1');IDBX.del('kanpe-mouth161-v1')}};
 })();
 </script><meta charset=utf8><meta name="google" content="notranslate"><meta http-equiv="content-language" content="ja"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .node.lock{opacity:.38;filter:grayscale(1)}
@@ -317,6 +317,30 @@ body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:100px}
 .btn.help{background:var(--hot)}
 /* 狭い画面で、右上の「カンペ」の文字に本文が重ならないように */
 #panel>.cue{padding-top:28px}
+/* タスク158: カンペの文字表示(B2・B3・B8)。fit158.js と組で使う */
+/* 右上の「カンペ」の字(11px・上から5px)の下から本文を始める */
+#panel>.cue{padding-top:24px}
+/* 単語タップ(無声)の番は「聞こえた文字」を出さないので、下の余白は結果の1行ぶんだけ */
+#panel>.cue.chipm{padding-bottom:26px}
+/* 下限の大きさでも入らない文: 1行目を上にそろえ、カードの中だけを縦にスクロール(上が切れない) */
+#panel>.cue.ovf{align-content:flex-start;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cue .fitmore{display:none}
+.cue.ovf.ovfm .fitmore{display:block;flex:0 0 100%;height:0;position:sticky;bottom:-13px;text-align:center;font-size:14px;line-height:0;color:var(--brown);pointer-events:none;animation:fitblink 1s steps(2) infinite}
+@keyframes fitblink{50%{opacity:0}}
+/* 単語チップの箱を詰める(押す大きさは40px以上を保つ) */
+.wchips.t1{gap:6px;margin:6px 0 4px}
+.wchips.t1 .wchip{font-size:18px;min-height:42px;padding:6px 11px}
+.wchips.t2{gap:5px;margin:4px 0 2px}
+.wchips.t2 .wchip{font-size:17px;min-height:40px;padding:4px 9px;border-width:2px}
+/* B8: 灯った語は一瞬だけ大きくなって、もとの大きさにもどる(拡大したままだと、となりの語と空白がつぶれて重なる) */
+.cue .w.on{transform:none;animation:w158pop .32s ease-out}
+@keyframes w158pop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cue .w.on{animation:none}}
+/* 長いカンペ(宣言・読み上げ)の番も、大きなマイク(カードの右下・84px)に本文が重ならないように、下をあける */
+#panel>.cue.diag:not(.chipm):not(.ovf){padding-bottom:100px}   /* マイクが出るかどうか(body.micin)は少し遅れて決まるので、それに頼らずカードの種類で決める。スクロールするカードではマイクをカードの外へ出すので、余白は元の12px */
+/* 強化合宿の「たんご」のカード: 単語と発音記号を本文に出す(フォニックスのカードと同じ形)。まだ言っていないときは、言った記録の欄を場所ごと消す */
+.phocard .atts:empty{display:none}
+.phocard .big.w2{padding-top:6px}
 
 </style>
 
@@ -2520,12 +2544,63 @@ function npcTurn(){
  (paTurn(S,T)?paSay:sayNpc)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}
 $m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
 $m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});
-function fitCue(card){
+function fitCueOld(card){
  if(!card||!card.isConnected)return;var ws=[].slice.call(card.querySelectorAll('.w'));if(!ws.length)return;
  var base=ws.map(function(w){w.style.fontSize='';return parseFloat(getComputedStyle(w).fontSize)}),cs=getComputedStyle(card),k=1;
  function over(){var top=1e9,bot=-1e9;ws.forEach(function(w){var r=w.getBoundingClientRect();top=Math.min(top,r.top);bot=Math.max(bot,r.bottom)});
   var cr=card.getBoundingClientRect(),av=cr.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);return (bot-top)>av}
  for(var i=0;i<20&&over()&&k>.45;i++){k-=.05;ws.forEach(function(w,j){w.style.fontSize=(base[j]*k).toFixed(1)+'px'})}}
+/* ===== タスク158: カンペの文字をカードに収める(B2・B3)。build.py が元の fitCue を fitCueOld に改名し、これを showCue の前に入れる =====
+   決まり(結果の指定): 全場面・全ての発話ターンで、カンペ全文が読める大きさのままカード内に収まり、ヘルプと単語チップが最初から画面内にあること。
+   ・文字の下限: 強調の語(.w.s)は FIT_MIN_S、ふつうの語は FIT_MIN_W(px)。これより小さくしない(元は 0.45 倍まで縮めて 12.6px になっていた)。
+   ・縮める順: (1) 単語チップの箱を少し詰める(t1→t2。押す大きさは 40px 以上を保つ) (2) カンペの文字を下限まで縮める
+     (3) 下限でも収まらない文は、カードの中だけを縦にスクロールできるようにする(1行目を上端にそろえて、上が切れないようにする)。
+   ・元の作りで1行目が上で切れたのは、カードが中央ぞろえ(align-content:center)のまま中身があふれていたため。あふれるときは上ぞろえにする。
+   ・台詞の文面・カンペの出し方(どの語を強調するか・チップの並び)は変えない。 */
+var FIT_MIN_S=20,FIT_MIN_W=16;
+function fitCue(card){
+ if(!card||!card.isConnected)return;
+ var ws=[].slice.call(card.querySelectorAll('.w'));
+ var pn=card.parentNode,tray=pn&&pn.querySelector?pn.querySelector('.wchips'):null;
+ card.classList.toggle('chipm',!!tray);   /* 単語タップ(無声)の番: 下の「聞こえた文字」の場所は使わないので、下の余白を小さくする */
+ card.classList.remove('ovf','ovfm');card.scrollTop=0;
+ if(tray)tray.classList.remove('t1','t2');
+ if(!ws.length||card.classList.contains('blind'))return;
+ var base=ws.map(function(w){w.style.fontSize='';return parseFloat(getComputedStyle(w).fontSize)});
+ var flo=ws.map(function(w,j){return Math.min(base[j],w.classList.contains('s')?FIT_MIN_S:FIT_MIN_W)});
+ function avail(){var cs=getComputedStyle(card);return card.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
+ function need(){var top=1e9,bot=-1e9;ws.forEach(function(w){var r=w.getBoundingClientRect();if(r.height){top=Math.min(top,r.top);bot=Math.max(bot,r.bottom)}});return bot>top?bot-top:0}
+ function over(){return need()>avail()+.5}
+ function setK(k){ws.forEach(function(w,j){w.style.fontSize=Math.max(flo[j],base[j]*k).toFixed(1)+'px'})}
+ function atFloor(k){return ws.every(function(w,j){return base[j]*k<=flo[j]+.05})}
+ /* (1) チップの箱を詰める: 下限の文字で2行ぶん入る高さがカードにないとき */
+ var two=2*Math.ceil(FIT_MIN_S*1.2)+2;
+ if(tray&&avail()<two){tray.classList.add('t1');if(avail()<two)tray.classList.add('t2')}
+ /* (2) 文字を下限まで縮める */
+ var k=1;for(var i=0;i<40&&over()&&!atFloor(k);i++){k=Math.max(.2,k-.05);setK(k)}
+ /* (3) それでも入らない文は、カードの中だけスクロール。チップも詰めていなければ詰めて、もう一度試す */
+ if(over()&&tray&&!tray.classList.contains('t2')){tray.classList.add('t1','t2');k=1;setK(1);for(i=0;i<40&&over()&&!atFloor(k);i++){k=Math.max(.2,k-.05);setK(k)}}
+ if(over()){card.classList.add('ovf');fitMore(card)}
+ if(typeof MICFAB!=='undefined'&&MICFAB&&MICFAB.tick){try{MICFAB.tick()}catch(e){}}}   /* スクロールするカードでは、マイクをカードの外(画面の右下)へ */
+/* スクロールできるカードの下に「▼」(まだ下に続く印)。いちばん下まで見たら消す */
+function fitMore(card){
+ var m=card.querySelector('.fitmore');if(!m){m=el('span','fitmore','▼');m.setAttribute('aria-hidden','true');card.appendChild(m)}
+ function upd(){   /* 最後の語がカードの見えている所の下に切れているときだけ出す(下の余白に少し入っているだけなら出さない) */
+  var ws=card.querySelectorAll('.w'),l=ws[ws.length-1];if(!l){card.classList.remove('ovfm');return}
+  var cr=card.getBoundingClientRect(),bb=parseFloat(getComputedStyle(card).borderBottomWidth)||0;
+  card.classList.toggle('ovfm',l.getBoundingClientRect().bottom>cr.bottom-bb-1)}
+ if(!card.__fitS){card.__fitS=1;card.addEventListener('scroll',upd,{passive:true})}
+ upd()}
+/* 灯った語(単語タップ)がスクロールの外にあるときは、カードの中だけを動かして見せる(ページは動かさない) */
+function fitShow(w){
+ var card=w&&w.parentNode;if(!card||!card.classList||!card.classList.contains('ovf'))return;
+ var cr=card.getBoundingClientRect(),r=w.getBoundingClientRect(),cs=getComputedStyle(card),pt=parseFloat(cs.paddingTop),pb=parseFloat(cs.paddingBottom);
+ if(r.bottom>cr.bottom-pb)card.scrollTop+=r.bottom-(cr.bottom-pb)+4;else if(r.top<cr.top+pt)card.scrollTop-=(cr.top+pt)-r.top+4}
+/* 画面の向き・大きさが変わったら、いまのカードを測り直す */
+window.addEventListener('resize',function(){clearTimeout(window.__fitT);window.__fitT=setTimeout(function(){var c=document.querySelector('#panel>.cue');if(c)fitCue(c)},120)});
+/* 単語チップを区切って出すかどうかの目安: カードに、下限の文字で2行ぶん(＋上下の余白)が残ること */
+var CHIP_MINC=2*Math.ceil(FIT_MIN_S*1.2)+2+56;
+
 function showCue(){
  G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsOpts:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;
  var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':''));var lb=el('span','lab',blind?'':'カンペ');if(blind)lb.appendChild(MICFAB.icon());card.appendChild(lb);
@@ -2650,7 +2725,7 @@ var MICFAB=(function(){
  M.icon=function(){var cv=document.createElement('canvas');cv.width=16;cv.height=16;cv.className='micico';cv.setAttribute('aria-hidden','true');draw(cv,'idle',0);return cv};
  M.bind=function(b){M.t=b;try{M.tick();requestAnimationFrame(M.tick)}catch(e){}};
  function shown(t){if(t.offsetParent!==null)return true;var r=t.closest&&t.closest('.microw'),p=r&&r.closest('#panel');return !!(p&&p.offsetParent!==null)}
- function place(t,b){var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue'):null;document.body.classList.toggle('micin',!!c);
+ function place(t,b){var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);
   if(!c){b.style.left=b.style.top=b.style.right=b.style.bottom='';return}
   var a=document.getElementById('app'),q=c.getBoundingClientRect();if(a&&a.classList.contains('shake')&&b.style.top)return;
   b.style.left=Math.round(q.right-b.offsetWidth-7)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-11)+'px';b.style.right=b.style.bottom='auto'}
@@ -2868,25 +2943,44 @@ function setupChips(act,stat,toks,spans,T){
  function skip(){while(pos<n&&!keys[pos]){spans[pos].classList.add('on');pos++}}
  function build(){
   tray.textContent='';btns=[];pos=0;wrong=0;busy=false;spans.forEach(function(s){s.classList.remove('on','bad')});skip();
-  var idx=[];keys.forEach(function(k,i){if(k)idx.push(i)});
+  chipFill(pos);
+  if(pos>=n&&!diag)done()}
+ var PGE=null;   /* タスク158: チップを区切って出すときの、各ページの終わりの位置(null=全部いっしょに出す) */
+ function chipFill(lo){
+  tray.textContent='';btns=[];var hi=n;if(PGE){for(var p=0;p<PGE.length;p++)if(PGE[p]>lo){hi=PGE[p];break}}tray.__hi=hi;
+  var idx=[];keys.forEach(function(k,i){if(k&&i>=lo&&i<hi)idx.push(i)});
   var sub=idx.map(function(i){return keys[i]}),ord=chipShuffle(idx.length,sub);
   ord.forEach(function(o){var i=idx[o],b=el('button','wchip',toks[i].txt);b.type='button';b.setAttribute('data-k',keys[i]);
-   b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)});
-  if(pos>=n&&!diag)done()}
+   b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)})}
+ function chipPager(){
+  var pn=card.parentNode;if(!pn||!card.isConnected||PGE)return;
+  function over(){return pn.scrollHeight>pn.clientHeight+1||card.clientHeight<CHIP_MINC}
+  tray.classList.add('t1','t2');
+  if(!over()){fitCue(card);return}
+  var ends=[],i,j;for(i=0;i<n;i++)if(/[.!?]['")\]]*$/.test(toks[i].txt)||i===n-1)ends.push(i+1);
+  var pages=[],lo=0;
+  while(lo<n){
+   var cand=ends.filter(function(e){return e>lo}),best=0;
+   for(j=0;j<cand.length;j++){PGE=[cand[j]];chipFill(lo);if(over())break;best=cand[j]}
+   if(!best){var a=lo+1,b=cand[0];while(a<b){var m=Math.ceil((a+b)/2);PGE=[m];chipFill(lo);if(over())b=m-1;else a=m}best=a}
+   pages.push(best);lo=best}
+  PGE=pages.length>1?pages:null;
+  chipFill(pos);fitCue(card)}
  function done(){busy=true;stat.className='stat ok';later(300,function(){if(alive())onPass()})}
  function tap(b){
   if(busy||!alive()||b.classList.contains('used'))return;
   if(G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='npc')return;
   if(b.getAttribute('data-k')===keys[pos]){   /* 正しい順: 枠(カンペ)の単語が点く */
-   b.classList.add('used');spans[pos].classList.add('on');pos++;skip();
+   b.classList.add('used');spans[pos].classList.add('on');fitShow(spans[pos]);pos++;skip();
    if(pos>=n){done();return}
+   if(PGE&&pos>=tray.__hi){chipFill(pos);fitCue(card);fitShow(spans[Math.max(0,pos-1)])}
    return}
   /* 違うチップ: 元にもどるだけ(音・印・数字なし) */
   b.classList.remove('back');void b.offsetWidth;b.classList.add('back');wrong++;
   if(wrong>=CHIP_WRONG&&!diag){busy=true;later(250,function(){if(alive())chipFail()})}}
  G.kick=function(){if(busy&&G.phase!=='pass'&&G.phase!=='help')build()};   /* つまずいたあとの言い直し(おてほんのあと)で、並べ直す。ふつうのおてほん再生では何もしない */
  card.parentNode.insertBefore(tray,card.nextSibling);
- build()}
+ build();requestAnimationFrame(function(){if(alive())chipPager()})}
 /* ---------- 聞き返し(タスク119) ----------
    発話ターンで、意味を担う単語が「別の単語」に聞こえたとき(例: close→cross)、相手は肯定して通り過ぎず、聞こえた単語を疑問形で聞き返す(「Cross?」)。
    ・聞き返しは失敗ではない: ブザー・シェイク・失敗回数(G.tries)・「間違い」の印なし。カンペは出したまま、マイクがまた開く。会話を止めるためでなく続けるためのもの。
@@ -3289,6 +3383,7 @@ function phoRender(){
   if(PHO.stage===1){
    var ip=ipaOf(w),big=el('div','big'),b=el('b'),mm=SND[PHO.snd||'f'].re.exec(w)||{index:0,0:w.charAt(0)};if(mm.index)b.appendChild(el('i',null,w.slice(0,mm.index)));b.appendChild(el('span',null,mm[0]));if(w.length>mm.index+mm[0].length)b.appendChild(el('i',null,w.slice(mm.index+mm[0].length)));big.appendChild(b);if(ip)big.appendChild(el('span',null,ip));card.appendChild(big);
   }else{
+   var b2=el('div','big w2'),bb2=el('b');bb2.appendChild(el('i',null,w));b2.appendChild(bb2);var ip3=ipaOf(w);if(ip3)b2.appendChild(el('span',null,ip3));card.appendChild(b2);
    var al=el('div','atts');PHO.atts.filter(function(x){return x.w===w}).slice(-3).reverse().forEach(function(x){var r=el('div','att'+(x.ok?' good':''));r.appendChild(el('span','an','#'+x.n));var h=el('span','ah');h.appendChild(x.ok?document.createTextNode(x.h):el('b',null,x.h||'…'));r.appendChild(h);r.appendChild(el('span','bd '+(x.ok?'ok':(x.p>=70?'mid':'ng')),x.ok?'✓ つたわった':(x.p+'% '+(x.p>=70?'7わり以上':'7わり未満'))));al.appendChild(r)});card.appendChild(al)}
   var st=el('div','stat','');st.id='phoStat';card.appendChild(st);
   card.appendChild(el('div','cnt','ルルが てほんを いうよ → きみが くりかえす → '+PHO.need+'かい できたら つぎへ'));
@@ -4107,9 +4202,9 @@ function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')|
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
-   build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
+   build.py が "https://relay.example.test" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
 var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=2;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
-var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
+var RELAY_URL="https://relay.example.test";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
 
@@ -5695,6 +5790,7 @@ function build(){
  pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
+ if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
