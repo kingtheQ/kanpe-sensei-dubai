@@ -130,4 +130,4 @@
 - 取り込み後の再確認：check162 15項目すべて合格／バンコク→羽田→hnd_return→エンディング→Close the album の順次プレイ（play157）JSエラー0・読み込み失敗0／再実行したテスト12本（test_camp158・kanpefit158・mouth161・wordspace158・routes・pa034・bangkok104・singapore103・rollout057_3・trip030_doha・trip030_ending・doha064）すべて合格。158・161で増えたテスト4本も合格のため、静的テストの合格は 97、不合格は上の15のまま（新規の不合格0）。
 
 ## プッシュ
-- main へプッシュ（結果はこの下の行に記入）。
+- main へプッシュ済み（85f7e05..f9dd997。取り込んだ最新 main はタスク158・161 まで）。GitHub Pages に反映される。
