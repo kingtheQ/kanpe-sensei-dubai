@@ -2331,7 +2331,7 @@ var TOD=(function(){
  }
 })();
 
-TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
+TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
 function storeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify(save))}catch(e){}}
 /* 世界マップへ「クリア」を伝える: 6つの場所を、それぞれ1回以上あそんだら */
 function worldMark(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};w.seen[k]=1;w.cleared[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
@@ -4397,7 +4397,7 @@ var AZV=(function(){
   try{if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return Promise.resolve('');
    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){var h='',u=new Uint8Array(b);for(var i=0;i<u.length;i++)h+=('0'+u[i].toString(16)).slice(-2);return h.slice(0,20)},function(){return ''})}
   catch(e){return Promise.resolve('')}};
- A.preBase=function(){try{return (typeof ARTBASE==='string'&&ARTBASE?ARTBASE.replace(/art\/$/,'voice/'):'assets/voice/')}catch(e){return 'assets/voice/'}};
+ A.preBase=function(){try{return (typeof ARTBASE==='string'&&ARTBASE?ARTBASE.replace(/art\/$/,'voice/'):'../assets/voice/')}catch(e){return '../assets/voice/'}};
  A.loadMan=function(){
   if(A.manP)return A.manP;
   A.manP=new Promise(function(res){

@@ -12,3 +12,8 @@
 #msg.kara .kw.kd{color:var(--gold);border-bottom-color:var(--gold)}
 #msg.kara .tap{display:none}
 @media (max-height:700px){#msg.kara{min-height:150px}#msg.kara p{font-size:28px;min-height:88px}}
+
+/* タスク160: ナイロビのショー(song.js が .kshow を足す)は、歌詞の箱を #panel より前(絵のすぐ下)に置く。
+   order:3 のままだと、歌のあいだ空の #panel(flex:1)が残りの高さを取り、歌詞の箱が画面の下端まで押し下げられて絵との間が大きく空いていた。
+   歌の終わりの「つぎへ」は歌詞の箱の下に出る。シンガポールのカラオケ(ktv.js。.kshow なし)は今までどおり */
+#msg.kara.kshow{order:0}

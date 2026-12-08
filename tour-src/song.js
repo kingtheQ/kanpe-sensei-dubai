@@ -79,10 +79,10 @@ function karaOn(){
  var m=document.getElementById('msg');if(!m)return;
  if(!KARA.pv){KARA.pv=document.createElement('div');KARA.pv.className='kprev';KARA.nx=document.createElement('div');KARA.nx.className='knext';
   m.insertBefore(KARA.pv,msgText);m.appendChild(KARA.nx)}
- m.classList.add('kara')}
+ m.classList.add('kara','kshow')}   /* タスク160: kshow=ナイロビのショーの歌詞(karaoke.css で絵のすぐ下に置く) */
 function karaOff(){
  var m=document.getElementById('msg');if(!m||!m.classList.contains('kara'))return;
- m.classList.remove('kara');if(KARA.pv){KARA.pv.remove();KARA.nx.remove();KARA.pv=KARA.nx=null}KARA.i=-9;KARA.w=null;KARA.n=-1}
+ m.classList.remove('kara','kshow');if(KARA.pv){KARA.pv.remove();KARA.nx.remove();KARA.pv=KARA.nx=null}KARA.i=-9;KARA.w=null;KARA.n=-1}
 /* 行 i の単語ごとの開始秒: 行の長さを、単語の長さ(文字数+1)に比例して配分する */
 function karaWords(i){
  var L=SONGSC.lyrics,t0=L[i][0],t1=i+1<L.length?L[i+1][0]:(SONGSC.lyricEnd||t0+2),ws=L[i][1].split(' '),tot=0,c=0,out=[],k;
