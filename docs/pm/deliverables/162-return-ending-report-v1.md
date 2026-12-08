@@ -124,5 +124,10 @@
 - `tour-src/ending.js`（Close the album の戻り先・精算と30日目の1枚）
 - `tour-src/trip.js`（`reachable`・`closeNight`・`after`・`enter`・`oneMonth`）
 
+## 最新 main の取り込み（プッシュ前）
+着手後に main へ入ったタスク158（カンペの文字表示）・161（口の形アニメ）を取り込み（競合なし）、`build.py` で作り直した。
+- 作り直しで、都市ページ10本（athens・frankfurt・honolulu・lisbon・london・newyork・rome・rovaniemi・singapore・sydney・zurich ほか計12ファイル）の `RELAY_URL` が仮の値（relay.example.test）から `tour-src/relay-url.txt` の値に変わった（1行ずつ。`handover.md` の注意書きどおり、コミット済みの版が古い仮の値だったため）。Worker は変えていない。
+- 取り込み後の再確認：check162 15項目すべて合格／バンコク→羽田→hnd_return→エンディング→Close the album の順次プレイ（play157）JSエラー0・読み込み失敗0／再実行したテスト12本（test_camp158・kanpefit158・mouth161・wordspace158・routes・pa034・bangkok104・singapore103・rollout057_3・trip030_doha・trip030_ending・doha064）すべて合格。158・161で増えたテスト4本も合格のため、静的テストの合格は 97、不合格は上の15のまま（新規の不合格0）。
+
 ## プッシュ
-（プッシュ後に記入）
+- main へプッシュ（結果はこの下の行に記入）。
