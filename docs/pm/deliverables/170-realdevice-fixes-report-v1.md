@@ -409,4 +409,4 @@
 `tour-src/azvoice.js`・`camp.js`・`mouth.js`・`ending.js`・`song.js`・`build.py`・`art.js`・`chat.js`、新規 `tests/test_task170.py`・`tests/t170/*`、更新したテスト4本、`tour/` 生成物（ビルド）、`docs/pm/deliverables/170-shots/*.png`。
 
 ## 9. プッシュ
-（下に追記）
+最新 main（2a0c2fa・タスク169）を取り込み（衝突なし）→ `python3 tour-src/build.py` で作り直し（`tour/` に差分なし）→ test_task170（全OK）・test_check165（70 OK）を再確認 → `main` へプッシュ。
