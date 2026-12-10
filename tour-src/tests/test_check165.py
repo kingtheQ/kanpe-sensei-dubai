@@ -4,7 +4,7 @@
 (a) 全14ページ(tour/ と tour/<都市>/)に、パネルの先頭(変更点チェックより上)にインデックスがあり、都市14個のボタンと各都市の件数が出る
 (b) 一覧が各ページの実際の場面を取りこぼしていない(ページの実行時の MODES・DLG・出来事から数えた場面が全部、一覧にある)。tour/ の実ディレクトリと都市の一覧が一致する(新しい都市ページを足したら気づける)
 (c) 総当たり: 全14ページの全行の「開く」を押して、実際に場面が開くことを確かめる(開けなかった件数と理由を出す。endingは仕様でボタンなし)
-(d) 都市の移動: 全14ページから他の13都市のボタンを押して、その都市のページへ ?check=1 付きで移動し、パネルが開いた状態で、いま居る都市が入れ替わる。クエリ chkidx は使ったら消える
+(d) 都市の移動(タスク169で仕様変更): 全14ページから他の13都市のボタンを押して、その都市のページへ ?check=1 付きで移動し、点検パネルは自動で開かず(閉じたまま・CHECKボタンあり)、CHECKで開くといま居る都市が入れ替わっている。クエリ chkidx は使ったら消える
 (e) 通常モード(?check=1 なし)では何も出ず・chkidx を付けても動かず・保存も増えない。タスク149の変更点チェックは残っている
 (f) スマホ幅(390・320)で横にはみ出さず、ボタンは高さ40px以上
 マイク・実機の見え方は確認できない。リポジトリの生成物(tour/)は書き換えない。"""
@@ -122,15 +122,17 @@ with sync_playwright() as p:
         if not href: badj.append((a, c, 'nolink')); continue
         pg.evaluate("(h)=>{var l=[].slice.call(document.querySelectorAll('#chkPan .cix .cs a')).filter(function(x){return x.getAttribute('href')===h})[0];l.click()}", href)
         try:
-            pg.wait_for_function("()=>!!document.getElementById('chkPan')&&!document.getElementById('chkPan').hidden&&!!document.querySelector('#chkPan .cix .cs span.cur')", timeout=8000)
-            r = pg.evaluate("()=>[location.pathname,location.search,document.querySelector('#chkPan .cix .cs span.cur').textContent]")
-            want = ('/tour/index.html' if c == 'nbo' else '/tour/%s/' % c)
+            pg.wait_for_function("()=>!!document.getElementById('chkBtn')&&location.search.indexOf('chkidx')<0", timeout=8000)
+            pg.wait_for_timeout(900)  # 旧仕様なら0.4秒後に開く。それより長く待って閉じたままを確認
+            closed = pg.evaluate("()=>{var p=document.getElementById('chkPan');return !!p&&p.hidden}")
+            open_panel()
+            r = pg.evaluate("()=>[location.pathname,location.search,(document.querySelector('#chkPan .cix .cs span.cur')||{}).textContent||'']")
             ok = (r[0].endswith('/tour/') or r[0].endswith('/tour/index.html')) if c == 'nbo' else ('/tour/%s/' % c in r[0])
-            ok = ok and 'check=1' in r[1] and 'chkidx' not in r[1] and r[2].startswith(dict(_m.CITIES)[c])
-            if not ok: badj.append((a, c, r))
+            ok = ok and closed and 'check=1' in r[1] and 'chkidx' not in r[1] and r[2].startswith(dict(_m.CITIES)[c])
+            if not ok: badj.append((a, c, r, 'closed=%s' % closed))
         except Exception as e:
             badj.append((a, c, 'timeout'))
-    chk('(d) 都市の移動 %d通り: 移動先が ?check=1 でパネルが開き、いまの都市が入れ替わる・chkidx は消える' % len(pairs), not badj, badj[:3])
+    chk('(d) 都市の移動 %d通り: 移動先が ?check=1 でパネルは自動で開かず、CHECKで開くといまの都市が入れ替わる・chkidx は消える' % len(pairs), not badj, badj[:3])
     # ---------- (e) 149 が残る・保存は増えない ----------
     go('tour/index.html?check=1'); open_panel()
     chk('(e) タスク149の変更点チェックが残っている(9タスク)', pg.evaluate("()=>document.querySelectorAll('#chkPan .c149 details').length")== 9)
