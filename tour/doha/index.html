@@ -132,6 +132,111 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .cue .heard{position:absolute;left:12px;right:12px;bottom:30px;font-size:22px;font-weight:800;line-height:1.3;color:#5a5340;max-height:66px;overflow:hidden}
 .cue .heard.nomic::before{content:none}
 .cue .heard.live{color:#8a7b55}
+/* ===== 合宿(マッチョルル教室)デモ版(タスク078): #sceneView.gs の時だけ効く。ほかの場面には影響しない ===== */
+#sceneView.gs .stage{background:#1d2440}
+/* 背景(082)=場面の canvas(背景画 camp.png。出せないときはコード描画の campK)を、ステージいっぱいに敷く(ステージより横長なので、左寄せで切る) */
+#sceneView.gs .stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:18% 100%}
+#sceneView.gs .stage #tip{display:none}
+#sceneView.gs .stage #exitBtn{left:6px;right:auto}
+#sceneView.gs .stage .setbtn{left:50px;right:auto}
+#sceneView.gs .stage #exitBtn,#sceneView.gs .stage .setbtn{z-index:3}
+#gsStage{position:relative;pointer-events:none;display:flex;justify-content:flex-end;align-items:flex-start;height:clamp(360px,47dvh,540px);padding:0 6px 0 6px;box-sizing:border-box}
+/* ルルは左下に固定(081)。口パーツはルルの頭の上に重ねる(口の出入りでルルは動かさない)。コマは全部重ねて置き、visibility だけで切り替える */
+#gsLulu{position:absolute;left:0;bottom:8px;pointer-events:none}
+#gsLulu .sh{position:absolute;background:rgba(0,0,0,.28);border-radius:50%}
+#gsLulu .fr{position:absolute;display:block;max-width:none;visibility:hidden}
+#gsLulu .fr.on{visibility:visible}
+#gsCardBox{flex:none;position:relative;z-index:1;background:#fff8ea;border-radius:8px;overflow:hidden;border:2px solid #5b6690;box-sizing:border-box}
+#gsCard{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#gsHi{position:absolute;box-sizing:border-box;border:3px solid #2d6cdf;border-radius:6px;box-shadow:0 0 0 2px #fff8ea;pointer-events:none;display:none}
+#panel .cue.gsm{justify-content:center;text-align:center;padding-bottom:12px}
+#panel .cue.gsm .w.s{font-size:56px}
+#sceneView.gs .cue .w.s{overflow-wrap:anywhere}
+@media (max-height:700px){#panel .cue.gsm .w.s{font-size:40px}}
+
+/* タスク140: ルルの声が出ている間、合宿のルルのまわりを光らせる(絵そのものはぼかさない。drop-shadow はまわりだけ) */
+body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
+@keyframes spkLulu{0%,100%{filter:drop-shadow(2px 0 0 #ffb300) drop-shadow(-2px 0 0 #ffb300) drop-shadow(0 2px 0 #ffb300) drop-shadow(0 -2px 0 #ffb300) drop-shadow(0 0 4px #ffb300)}
+ 50%{filter:drop-shadow(2px 0 0 #fff6a8) drop-shadow(-2px 0 0 #fff6a8) drop-shadow(0 2px 0 #fff6a8) drop-shadow(0 -2px 0 #fff6a8) drop-shadow(0 0 14px #ffb300)}}
+
+/* ===== タスク155: リズムタップ(チェックモード限定)。#sceneView.rhy の時だけ効く ===== */
+#sceneView.rhy #gsCard,#sceneView.rhy #gsHi{display:none!important}
+#sceneView.rhy #gsCardBox{pointer-events:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#rhCard{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;box-sizing:border-box;padding:0 8px;background:#fff8ea}
+#rhCard .rw{font-weight:700;color:#2a2f55;letter-spacing:1px;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+#rhCard .rl{position:relative;width:86%;height:44px}
+#rhCard .rt{position:absolute;top:50%;display:flex;align-items:center;gap:4px;transform:translateY(-50%)}
+#rhCard .rt i{display:block;border-radius:50%;background:#2d6cdf;transition:transform .08s}
+#rhCard .rt.s i{width:30px;height:30px}
+#rhCard .rt.w i{width:11px;height:11px;background:#5b6690}
+#rhCard .rt b{display:block;width:22px;height:6px;border-radius:3px;background:#2d6cdf}
+#rhCard .rt.on i{background:#ffb300;transform:scale(1.35);box-shadow:0 0 0 4px rgba(255,179,0,.35)}
+#rhCard .rt.on b{background:#ffb300}
+#panel #rhPad{flex:1;min-height:96px;display:flex;align-items:center;justify-content:center;background:#fff8ea;border:3px solid #5b6690;border-radius:10px;box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+#panel #rhPad i{display:block;width:56px;height:56px;border-radius:50%;background:#5b6690;transition:transform .08s}
+#panel #rhPad.input{border-color:#2d6cdf;box-shadow:0 0 0 3px rgba(45,108,223,.35)}
+#panel #rhPad.input i{background:#2d6cdf}
+#panel #rhPad.hit i{background:#ffb300;transform:scale(1.25)}
+#gsLulu.nod{animation:rhNod .55s ease-out}
+@keyframes rhNod{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}60%{transform:translateY(2px)}}
+@media (prefers-reduced-motion:reduce){#gsLulu.nod{animation:none}}
+
+/* ===== タスク161: 口の形 u-e(チェックモード限定)。#sceneView.mth の時だけ効く ===== */
+#sceneView.mth #gsCard,#sceneView.mth #gsHi{display:none!important}
+#mtCard{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;box-sizing:border-box;padding:0 10px;background:#fff8ea}
+#mtCard .ms{font-weight:700;color:#2a2f55;font-size:26px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+#mtCard .mw{font-weight:700;color:#2a2f55;letter-spacing:1px;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+/* 口のパネル: 4コマを同じ固定の箱に重ねる(contain・中央寄せ)。箱の縦横比は いちばん横長のコマ(イ 712×314)に合わせ、どのコマも高さで収まる=唇の高さがそろう */
+.mtM{position:relative;overflow:hidden;aspect-ratio:712/314;box-sizing:border-box;background:#fff;border:3px solid #5b6690;border-radius:10px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;pointer-events:auto}
+.mtM img{position:absolute;left:50%;top:50%;height:calc((100% - 16px)*704/338);width:auto;aspect-ratio:1;max-width:none;transform:translate(-50%,-50.85%);opacity:0;pointer-events:none}   /* タスク166: 本番素材は704×704の固定キャンバス(コマごとに唇の位置が動かない)。5コマの唇の外接(全コマの和: 横92〜612・縦189〜527、中心=(352,358)、縦338px)の高さが箱の内側(上下8pxずつあける)にちょうど入るように拡大し、その中心を箱の中心に置く。従来の仮コマ(contain)も「いちばん高いコマが箱の高さに収まる」見た目で、同じ。コマはパッと切りかえる(重ねると2枚の絵が透けて見えるため) */
+.mtM img.on{opacity:1}
+#mtCard .mtM.sm{width:88%}
+#panel .mtM.big{width:100%;max-width:460px;margin:auto;align-self:center}
+#panel .mtCmp{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#panel .mtCmp .row{display:flex;gap:10px}
+#panel .mtCmp .row .btn{flex:1 1 0;min-height:64px;font-size:20px}
+#panel .mtCmp .btn.on{background:#ffb300;color:#10131f}
+
+/* ===== タスク163: 161の舞台=先生ルル＋黒板の教室。#sceneView.mth の時だけ効く(ジムのマッスルルル・背景は隠すだけ。mthOff で元に戻る) ===== */
+#sceneView.mth .stage canvas{visibility:hidden}
+#mtBg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+#sceneView.mth .stage #exitBtn,#sceneView.mth .stage .setbtn{z-index:3}
+#sceneView.mth #gsLulu .fr:not(#mtTch),#sceneView.mth #gsLulu .sh{display:none!important}
+#gsLulu #mtTch{position:absolute;left:0;bottom:0;width:100%;height:100%;max-width:none;transform:scaleX(-1);visibility:visible}
+#mtTch .lulu{animation:phbob .6s steps(1,end) infinite}
+#mtTch .dot{animation:phdot .9s ease-in-out infinite}#mtTch .d2{animation-delay:.3s}#mtTch .d3{animation-delay:.6s}
+@media (prefers-reduced-motion:reduce){#mtTch .lulu,#mtTch .dot{animation:none}}
+/* タスク167 カールおじさんの遭遇の画面(#carlEnc の中だけに効く)。ピクセル風・グラデーションなし */
+#carlEnc{position:fixed;inset:0;z-index:9000;color:#fff;display:flex;justify-content:center;background:transparent}
+#carlEnc.on{background:#05070f}
+#carlEnc .ceIn{width:100%;max-width:512px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;visibility:hidden;
+ padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+#carlEnc.on .ceIn{visibility:visible}
+#carlEnc .ceWin{flex:1;min-height:0;border:5px double #f4f1e8;border-radius:6px;background:#0a0e22;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
+#carlEnc .ceFig{position:relative;width:min(70vw,300px);max-height:100%;aspect-ratio:1/1}
+#carlEnc .ceFig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none}
+#carlEnc .ceFig img.on{opacity:1}
+#carlEnc .ceFig.pop{animation:cePop .2s steps(2,end)}
+@keyframes cePop{0%{transform:translateY(8px)}100%{transform:none}}
+#carlEnc .ceSay{position:relative;background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:16px 14px 14px;box-shadow:0 0 0 2px #05070f,0 0 0 4px #5b6690;cursor:pointer}
+#carlEnc .ceSay .who{position:absolute;top:-12px;left:12px;background:#05070f;border:2px solid #f4f1e8;border-radius:4px;padding:0 8px;font-size:13px;letter-spacing:.06em}
+#carlEnc .ceSay .en{margin:0;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:19px;line-height:1.5;min-height:3em}
+#carlEnc .ceSay .nx{position:absolute;right:10px;bottom:4px;font-size:12px;visibility:hidden}
+#carlEnc .ceSay .nx.on{visibility:visible;animation:ceBlink 1.1s steps(1,end) infinite}
+#carlEnc .ceOpts{background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+#carlEnc .ceOpts[hidden]{display:none}
+#carlEnc .ceOpt{background:none;border:0;text-align:left;min-height:56px;padding:8px 6px 8px 32px;position:relative;display:flex;align-items:center;color:#fff;font:inherit;cursor:pointer}
+#carlEnc .ceOpt .cur{position:absolute;left:8px;font-size:20px;visibility:hidden;color:#fff}
+#carlEnc .ceOpt.sel .cur{visibility:visible;animation:ceBlink 1.1s steps(1,end) infinite}
+#carlEnc .ceOpt .nm{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:21px}
+#carlEnc .ceOpt:focus-visible{outline:none}
+@keyframes ceBlink{50%{visibility:hidden}}
+/* 現れる瞬間: 地図の上を、黒い帯が上下から順に閉じていく(画面全体の点滅はしない) */
+#carlEnc .ceBars{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none}
+#carlEnc .ceBars i{flex:1;background:#05070f;transform:scaleX(0)}
+#carlEnc.flash .ceBars i{animation:ceBar .5s steps(5,end) forwards}
+#carlEnc.on .ceBars{display:none}
+@keyframes ceBar{to{transform:scaleX(1)}}
 /* 声(タスク016): 同意の1枚・せっていの注記 */
 .vcons{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto;font-size:15px;line-height:1.55;font-weight:700}
 .vcons .vh{font-size:22px;font-weight:900;margin-bottom:6px}
@@ -2503,6 +2608,7 @@ function refreshMap(){
   p.v.forEach(function(v,i){var on=(save.seen[v]||0)>0;dots[i].classList.toggle('on',on);if(on)c0++});n.classList.toggle('done',c0===p.v.length);n.classList.toggle('lock',lockedPlace(p.id))});
  var pips=$m('pips');pips.textContent='';var d=0;PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d++})});for(var i=0;i<TOTALV;i++)pips.appendChild(el('i',i<d?'on':''))}
 function showMap(){
+ if(typeof gsOff==='function')gsOff();
  G.view='map';Snd.go(MODES[MODE].snd);G.sid++;clearTimers();stopSay();G.scene=null;G.camp=null;luHelp=false;luTalk=false;G.phase='idle';speaker=null;
  $m('sceneView').hidden=true;$m('boothView').hidden=true;$m('mapView').hidden=false;refreshBoothBtn();refreshCityBtn();
  if(!heroEl||!heroEl.isConnected)buildMap();refreshMap();drawMapBg();placeWalkers(G.at,true)}
@@ -2533,7 +2639,7 @@ function startVid(pl,vid,from){
  G.view='scene';G.ti=0;G.tries=0;$m('mapView').hidden=true;$m('sceneView').hidden=false;
  startScene()}
 function startScene(){
- clearPanel();var S=G.scene;
+ clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}
  if(S.d.story)applyCtx(S.turns[0].ctx);
  setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';
  if(S.d.auto){if(S.d.fx)evFx(S.d.fx);if(S.d.frmus){try{Snd.go(S.d.frmus)}catch(e){}}later(700,function(){playInter(-1,npcTurn)});return}
@@ -2542,8 +2648,8 @@ function startScene(){
 /* ---------- 3つのモード(タスク074): 会話の文字の出し方だけを変える。台本データは3モード共通 ----------
    PREF.mode 0=カンペ(現行) / 1=耳学＆カンペ(相手の台詞の文字を出さない) / 2=耳学(自分のカンペも出さず、お手本が先に流れる) / 3=耳学(サポートカンペ付き。087: 2回つまずいたら3回目だけカンペを出す) / 4=耳学(サポートカンペ付き)2(106: 1回つまずいたら2回目からカンペ、3回目も出したまま)
    対象外: 宣言・読み返しの診断ターン(T.diag)、強化合宿(G.camp)。単語パート・場面の導入文は npcTurn/showCue を通らない */
-function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene)return false;var T=G.scene.turns&&G.scene.turns[G.ti];return !(T&&T.diag)}
-function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(T&&T.diag)}   /* 087: 3=耳学(サポートカンペ付き)。2回つまずいたあとの3回目(G.tries===2)だけカンペを出す。106: 4=耳学(サポートカンペ付き)2。1回つまずいたあとの2回目・3回目(G.tries>=1)はカンペを出したまま */
+function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene||(G.scene.d&&G.scene.d.camp78))return false;var T=G.scene.turns&&G.scene.turns[G.ti];return !(T&&T.diag)}
+function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(G.scene&&G.scene.d&&G.scene.d.camp78)&&!(T&&T.diag)}   /* 087: 3=耳学(サポートカンペ付き)。2回つまずいたあとの3回目(G.tries===2)だけカンペを出す。106: 4=耳学(サポートカンペ付き)2。1回つまずいたあとの2回目・3回目(G.tries>=1)はカンペを出したまま */
 function npcMsg(text,w){if(npcHide()){clearInterval(G.typeTimer);who.textContent=w||'';msgText.textContent='';return}setMsg(text,w)}
 function hideNum(){return !G.camp}   /* 数字のスコア・失敗回数は出さない(タスク074)。強化合宿だけ従来どおり */
 function npcTurn(){
@@ -2801,12 +2907,17 @@ function setupAction(act,stat,toks,spans,T){
  function noResult(){noHear=0;heardEl.textContent='…';stat.className='stat ng';stat.textContent='きこえませんでした';onNoResult()}
  function start(){
   stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';
+  if(typeof mthOn==='function'&&mthOn()){
+   if(mthMicWait(start))return;   /* 直前の声が鳴りやんでから、少し空けてマイクを開く */
+   if(mthRecNow()){   /* ビフォー/アフター: 認識を使わず録音だけ(同時にマイクを2つ開かない) */
+    var q=mthRecListen(function(){if(rec===q&&listening)micLive(act)},function(res){if(rec!==q)return;rec=null;listening=false;Snd.duck(0);if(!alive())return;setIdle();mthTakeDone(GS.cur,res)});
+    if(q){rec=q;listening=true;micPrep(act);Snd.duck(1);later(1500,function(){if(rec===q&&listening&&act.classList.contains('prep'))micLive(act)});return}}}
   var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}
   rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;got=false;lastInt='';errCode='';
   r.onresult=function(ev){
    if(rec!==r)return;if(!alive()){try{r.abort()}catch(e){}return}
    var rs=ev.results[ev.results.length-1],alt=rs[0];
-   if(rs.isFinal){got=true;finish(alt.transcript,alt.confidence)}
+   if(rs.isFinal){got=true;if(typeof mthAlt==='function')alt=mthAlt(rs,tgToks)||alt;finish(alt.transcript,alt.confidence)}
    else{lastInt=alt.transcript;heardEl.textContent=lastInt}};
   r.onerror=function(ev){errCode=(ev&&ev.error)||'error'};
   r.onend=function(){Snd.duck(0);
@@ -2814,11 +2925,12 @@ function setupAction(act,stat,toks,spans,T){
    if(errCode==='not-allowed'||errCode==='service-not-allowed'){blocked('マイクが許可されていません');return}
    if(errCode==='audio-capture'){blocked('マイクが見つかりません');return}
    setIdle();if(got)return;
+   if(!lastInt&&!r.__aud&&(!errCode||errCode==='no-speech'||errCode==='aborted')&&typeof mthGhost==='function'&&mthGhost()){later(300,function(){if(alive()&&!rec&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist'))start()});return}   /* 164: 認識が始まらないまま終わったときは、黙って聞き直す */
    if(errCode==='network'){stat.className='stat ng';stat.textContent='ネットワークエラー';return}
    if(lastInt){finish(lastInt,0);return}
    noResult()};
-  r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};
-  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)});
+  r.onaudiostart=function(){r.__aud=1;if(rec===r&&listening)micLive(act)};
+  try{Snd.duck(1);if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)});
    later(15000,function(){if(rec===r){try{r.stop()}catch(e){}}})}
   catch(e){Snd.duck(0);blocked('マイクが使えません')}}
  act.addEventListener('click',function(){
@@ -3065,6 +3177,7 @@ function onNoResult(){
  var T=G.scene&&G.scene.turns[G.ti];if(!T)return;
  G.phase='retry';failDemo()}
 function onFail(){
+ if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}
  Snd.jingle('buzz');A_shake();G.tries++;
  if(dreamGiveUp())return;
  if(G.tries>=3){if(G.camp){G.phase='assist';var T=G.scene.turns[G.ti];noteWeak(T);setMsgInstant('Listen, then try again.',whoNow());say(cueText(T.cue),AZV.luStd,1,gd(function(){G.tries=0;later(300,function(){var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}})}));return}autoRescue();return}
@@ -3088,18 +3201,20 @@ function luSayCue(T){
   say(cueText(T.cue),AZV.luStd,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0)),function(){luHelp=false;later(450,advance)})}))})}
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 function advance(){
+ if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}
  if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:sayNpc)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
 function onPass(){
+ if(G.scene&&G.scene.d&&G.scene.d.camp78){if(GS&&GS.cur&&GS.cur.take&&typeof mthTakeEnd==='function'){mthTakeEnd(GS.cur);return}gsRecDrop();Snd.jingle('pass');G.phase='pass';G.tries=0;later(450,advance);return}
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
  if(!th){later(350,advance);return}   /* 143: 次の台詞が相槌で始まるので、発音後の相槌は省く */
  npcMsg(th,whoNow());spSay=true;
  sayNpc(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */
-function noteWeak(T){if(!T||G.camp)return;var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
+function noteWeak(T){if(!T||G.camp)return;try{G.pcLast={cue:T.cue,ts:Date.now(),v:G.scene&&G.scene.vid}}catch(e){}var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
 function addHelp(T){
  if(T&&T.nh)return;
  var h=el('button','btn help'),left=save.help;h.type='button';if(!window.__CHK){h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});panel.appendChild(h);return}
@@ -7301,6 +7416,756 @@ var __ltSM=showMap;showMap=function(){var r=__ltSM.apply(this,arguments);try{LT.
 setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
 
 setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'doha');
+/* ===== タスク168: 161の練習＋カールの遭遇(tour/ と同じ部品。build.py が配る) ===== */
+DLG.camp_demo1={"who": "Lulu", "story": 1, "bg": "campK", "sp": "camp", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [], "words": [], "nohelp": 1, "conv": 1, "camp78": {"lulu": {"dir": "camp/", "frames": [{"img": "macho-dumbbell-1.png", "w": 334, "h": 360, "foot_y": 352, "foot_x": 167.0}, {"img": "macho-dumbbell-2.png", "w": 380, "h": 360, "foot_y": 352, "foot_x": 185.0}, {"img": "macho-dumbbell-3.png", "w": 392, "h": 357, "foot_y": 346, "foot_x": 195.0}, {"img": "macho-dumbbell-4.png", "w": 368, "h": 358, "foot_y": 346, "foot_x": 184.5}], "seq": [0, 1, 2, 1], "sec": 0.45, "scale": 0.66, "refH": 340, "old": [138, 184]}, "cardShare": 0.55, "dir": "camp/", "repeat": "Repeat after me!", "all": "Now the whole sentence!", "ready": "Ready?", "outro": "Great work! Your mouth is getting strong. See you at camp!", "cell": {"x": [64, 556], "y": [380, 708, 1036], "w": 460, "h": 300}, "sent": [66, 1488, 948, 272], "cardW": 1080, "cardH": 1920, "cards": [{"id": "ill", "img": "card-ill-v3.png", "words": ["skill", "drill", "grill", "chill", "mill", "pill"], "sentence": "Can I take this pill after lunch?", "chunks": ["Can I take this pill", "after lunch?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "thr", "img": "card-thr-v3.png", "words": ["three", "thrill", "thriller", "throw", "through", "three-point"], "sentence": "Can I go through here?", "chunks": ["Can I go", "through here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "a", "img": "card-a-v3.png", "words": ["cat", "map", "hat", "bat", "battery", "glasses"], "sentence": "Can I take this battery on the plane?", "chunks": ["Can I take this battery", "on the plane?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "e", "img": "card-e-v3.png", "words": ["bed", "red", "pen", "menu", "escalator", "ten"], "sentence": "Does this menu have photos?", "chunks": ["Does this menu", "have photos?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "i", "img": "card-i-v3.png", "words": ["ship", "Christmas", "milk", "pink", "sit", "pig"], "sentence": "Can I sit here?", "chunks": ["Can I sit", "here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "o", "img": "card-o-v3.png", "words": ["dog", "hot", "box", "coffee", "shop", "McDonald's"], "sentence": "Is the soup hot?", "chunks": ["Is the soup", "hot?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "u", "img": "card-u-v3.png", "words": ["cut", "bus", "cup", "umbrella", "duck", "butter"], "sentence": "Does this bus go to the airport?", "chunks": ["Does this bus", "go to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ae", "img": "card-ae-v3.png", "words": ["cake", "grape", "name", "plate", "toothpaste", "complaint"], "sentence": "Is there sugar in this cake?", "chunks": ["Is there sugar", "in this cake?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ie", "img": "card-ie-v3.png", "words": ["rice", "ice", "fries", "time", "Nike", "nice"], "sentence": "What time is breakfast?", "chunks": ["What time", "is breakfast?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oe", "img": "card-oe-v3.png", "words": ["home", "nose", "rose", "phone", "notebook", "Costco"], "sentence": "Can I use my phone here?", "chunks": ["Can I use", "my phone here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ee", "img": "card-ee-v3.png", "words": ["three", "cheese", "IKEA", "tree", "see", "Peanuts"], "sentence": "Is there cheese in this?", "chunks": ["Is there cheese", "in this?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ea", "img": "card-ea-v3.png", "words": ["beach", "seat", "tea", "eat", "please", "Adidas"], "sentence": "Is this seat free?", "chunks": ["Is this seat", "free?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oo1", "img": "card-oo1-v3.png", "words": ["moon", "room", "food", "computer", "shampoo", "juice"], "sentence": "Is there shampoo in the room?", "chunks": ["Is there shampoo", "in the room?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oo2", "img": "card-oo2-v3.png", "words": ["book", "look", "good", "cook", "foot", "buffet"], "sentence": "Can I book a room for tonight?", "chunks": ["Can I book", "a room for tonight?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ou", "img": "card-ou-v3.png", "words": ["house", "mouse", "out", "outlet", "now", "towel"], "sentence": "Can I check out now?", "chunks": ["Can I check out", "now?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oa", "img": "card-oa-v3.png", "words": ["snow", "Oreo", "coat", "window", "stroller", "road"], "sentence": "Can I sit by the window?", "chunks": ["Can I sit", "by the window?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ay", "img": "card-ay-v3.png", "words": ["day", "train", "rain", "latte", "paper", "say"], "sentence": "Does this train go to the airport?", "chunks": ["Does this train", "go to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oy", "img": "card-oy-v3.png", "words": ["boy", "toy", "coin", "join", "point", "toilet"], "sentence": "Can I pay with coins?", "chunks": ["Can I pay", "with coins?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ar", "img": "card-ar-v3.png", "words": ["car", "park", "star", "card", "Starbucks", "apartment"], "sentence": "Can I pay by card?", "chunks": ["Can I pay", "by card?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "er", "img": "card-er-v3.png", "words": ["bird", "girl", "world", "shirt", "first", "worker"], "sentence": "Do you have this shirt in a bigger size?", "chunks": ["Do you have this shirt", "in a bigger size?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "or", "img": "card-or-v3.png", "words": ["fork", "corn", "Porsche", "water", "floor", "morning"], "sentence": "What floor is breakfast on?", "chunks": ["What floor", "is breakfast on?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "air", "img": "card-air-v3.png", "words": ["hair", "chair", "airport", "stairs", "pair", "bear"], "sentence": "Is there a bus to the airport?", "chunks": ["Is there a bus", "to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "th1", "img": "card-th1-v3.png", "words": ["think", "thing", "thank", "bath", "month", "toothbrush"], "sentence": "Is there a bath in my room?", "chunks": ["Is there a bath", "in my room?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "th2", "img": "card-th2-v3.png", "words": ["this", "that", "mother", "father", "brother", "weather"], "sentence": "How is the weather today?", "chunks": ["How is the weather", "today?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "sh", "img": "card-sh-v3.png", "words": ["sheep", "shop", "shoes", "wash", "tissue", "Chevrolet"], "sentence": "Can I have a tissue, please?", "chunks": ["Can I have a tissue,", "please?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ch", "img": "card-ch-v3.png", "words": ["cheese", "beach", "chicken", "lunch", "keychain", "Chipotle"], "sentence": "What time is lunch?", "chunks": ["What time", "is lunch?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "tch", "img": "card-tch-v3.png", "words": ["kitchen", "catch", "match", "switch", "pitch", "watch"], "sentence": "Can I switch rooms?", "chunks": ["Can I switch", "rooms?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ph", "img": "card-ph-v3.png", "words": ["photo", "elephant", "dolphin", "alphabet", "furniture", "trophy"], "sentence": "Can I take a photo here?", "chunks": ["Can I take a photo", "here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "wh", "img": "card-wh-v3.png", "words": ["white", "where", "when", "what", "wheel", "whale"], "sentence": "Where is the station?", "chunks": ["Where is", "the station?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ck", "img": "card-ck-v3.png", "words": ["black", "ticket", "back", "sticker", "neck", "rock"], "sentence": "How much is the ticket?", "chunks": ["How much", "is the ticket?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ng", "img": "card-ng-v3.png", "words": ["sing", "king", "ring", "song", "long", "wing"], "sentence": "How long is the flight?", "chunks": ["How long", "is the flight?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "nk", "img": "card-nk-v3.png", "words": ["sink", "drink", "bank", "pink", "trunk", "monkey"], "sentence": "Can I drink this water?", "chunks": ["Can I drink", "this water?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "qu", "img": "card-qu-v3.png", "words": ["queen", "quick", "question", "quiet", "quiz", "square"], "sentence": "Is this room quiet at night?", "chunks": ["Is this room", "quiet at night?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ight", "img": "card-ight-v3.png", "words": ["right", "light", "night", "flight", "bright", "sight"], "sentence": "Is this the right gate?", "chunks": ["Is this", "the right gate?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "all", "img": "card-all-v3.png", "words": ["ball", "call", "small", "tall", "wall", "fall"], "sentence": "Can I call a taxi?", "chunks": ["Can I call", "a taxi?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "old", "img": "card-old-v3.png", "words": ["cold", "gold", "old", "hold", "sold", "told"], "sentence": "Is this sold out?", "chunks": ["Is this", "sold out?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "v", "img": "card-v-v3.png", "words": ["very", "visa", "love", "river", "elevator", "every"], "sentence": "Do I need a visa here?", "chunks": ["Do I need", "a visa here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "aw", "img": "card-aw-v3.png", "words": ["sauce", "draw", "saw", "paw", "orange", "august"], "sentence": "Is the sauce very spicy?", "chunks": ["Is the sauce", "very spicy?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "kn", "img": "card-kn-v3.png", "words": ["knife", "knee", "know", "write", "wrist", "wrap"], "sentence": "Can you write it down for me?", "chunks": ["Can you write it", "down for me?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-rl", "img": "card-pair-rl-v3.png", "words": ["rice", "lice", "right", "light", "road", "load"], "sentence": "Is this the right road to the hotel?", "chunks": ["Is this the right road", "to the hotel?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-ee", "img": "card-pair-ee-v3.png", "words": ["beach", "bitch", "sheet", "shit", "sheep", "ship"], "sentence": "What time does the ship leave?", "chunks": ["What time", "does the ship leave?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-th", "img": "card-pair-th-v3.png", "words": ["three", "free", "think", "sink", "sing", "thing"], "sentence": "Is the Wi-Fi free here?", "chunks": ["Is the Wi-Fi", "free here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-vowel", "img": "card-pair-vowel-v3.png", "words": ["cat", "cut", "bed", "bad", "hat", "heart"], "sentence": "Can I have an extra bed?", "chunks": ["Can I have", "an extra bed?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}]}};PBY.camp={"id": "camp", "name": "合宿(マッチョルル教室)", "snd": "hall", "x": 50, "y": 50, "ico": "💪", "tip": ["合宿", "マッチョルルの教室(デモ)"], "v": ["camp_demo1"]};if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var g=S&&S.d&&S.d.bg;return g==='campK'?'camp':o(S)}})();if(!BGS.campK)BGS.campK=function(){airWall('#243050');floorAir('#3a4a78','#2f3e68')};
+/* ===== フォニックスカード v3(43枚)の「失敗した音 → カード」の選び方(タスク128) =====
+   画面にも通信にも保存にも触らない部品(語のリスト → カードのid を返すだけ)。ナイロビ(tour/)の合宿(camp.js)から呼ぶ。
+   データは phocard_data.py(docs/materials/phonics-cards-v3 の表から生成)。優先順位は対応表どおり:
+   紛らわしいペア(tier0) > 個別の音(tier1) > 母音(tier2) > #1・#2(tier3)。ただし #1・#2 は、そのカードの6語そのものが失敗したときだけ tier0.5(動かないカードにならないための例外。phocard_data.py の EXACT_TIER)。同じ段階なら、
+   (1)ペアの入れ替わりで見つかった > (2)代表語に完全一致 > (3)綴りパターン(当たった長さが長い順) > (4)語の順 > (5)カードの番号。
+   検出は綴りの簡易マッチ。完全な音声解析はしない。どれにも当たらないときは、まだ出していないカードを番号順に(フォールバック)。 */
+var PCD=[{"n": 1, "id": "ill", "tier": 3, "xt": 0.5, "pos": ["ill$", "^full$"], "neg": [], "ex": ["chill", "drill", "grill", "mill", "pill", "skill"], "pair": ""}, {"n": 2, "id": "thr", "tier": 3, "xt": 0.5, "pos": ["^thr"], "neg": [], "ex": ["point", "three", "threepoint", "thrill", "thriller", "through", "throw"], "pair": ""}, {"n": 3, "id": "a", "tier": 2, "xt": null, "pos": ["[^aeiou]a(?=[^aeiouyrlw])", "^a(?=[^aeiouyrlw])"], "neg": ["a[^aeiouywlr]e(?:s|d|r)?$", "a[^aeiouywlr]ing$", "tion", "ange", "aste", "^(?:are|was|what|want|watch|wash)$"], "ex": ["bat", "battery", "cat", "glasses", "hat", "map"], "pair": ""}, {"n": 4, "id": "e", "tier": 2, "xt": null, "pos": ["[^aeiou]e(?=[^aeiouyrw])", "^e(?=[^aeiouyrw])"], "neg": ["e[^aeiouyrw]e$", "ee", "ea", "ew", "^(?:the|he|she|we|me|be)$"], "ex": ["bed", "escalator", "menu", "pen", "red", "ten"], "pair": ""}, {"n": 5, "id": "i", "tier": 2, "xt": null, "pos": ["[^aeiou]i(?=[^aeiouyr])", "^i(?=[^aeiou])"], "neg": ["i[^aeiouyr]e(?:s|d)?$", "igh", "ie", "ind$", "ild$", "i[^aeiouy]ing$"], "ex": ["christmas", "milk", "pig", "pink", "ship", "sit"], "pair": ""}, {"n": 6, "id": "o", "tier": 2, "xt": null, "pos": ["[^aeiou]o(?=[^aeiouyrlwu])", "^o(?=[^aeiouyrlw])"], "neg": ["o[^aeiouyrlw]e(?:s|d)?$", "old", "^(?:to|do|who|of|one|once|other|mother|brother|money|month|monkey|come|some|love|done|none|front|son|ton)$"], "ex": ["box", "coffee", "dog", "hot", "mcdonalds", "shop"], "pair": ""}, {"n": 7, "id": "u", "tier": 2, "xt": null, "pos": ["[^aeiou]u(?=[^aeiouyrw])", "^u(?=[^aeiouyrw])"], "neg": ["u[^aeiouyrw]e(?:s|d)?$", "qu", "ue", "ui", "^(?:put|push|pull|full|sugar|bull|bush|busy|business|usual|use|used|unit|union|university|uniform)$"], "ex": ["bus", "butter", "cup", "cut", "duck", "umbrella"], "pair": ""}, {"n": 8, "id": "ae", "tier": 2, "xt": null, "pos": ["a[^aeiouyw]e$", "a[^aeiouyw]e(?:s|d)$"], "neg": ["^(?:have|are|care|share|square|spare|aware|compare|prepare|rare)$"], "ex": ["cake", "complaint", "grape", "name", "plate", "toothpaste"], "pair": ""}, {"n": 9, "id": "ie", "tier": 2, "xt": null, "pos": ["i[^aeiouyw]e$", "i[^aeiouyw]e(?:s|d)$"], "neg": ["^(?:give|live|active|office|police|practice|engine|machine)$"], "ex": ["fries", "ice", "nice", "nike", "rice", "time"], "pair": ""}, {"n": 10, "id": "oe", "tier": 2, "xt": null, "pos": ["o[^aeiouyw]e$", "o[^aeiouyw]e(?:s|d)$"], "neg": ["^(?:come|some|done|love|move|prove|above|dove|glove|gone|none|lose|whose|more|store|before|shore|core|sore|floor|score|wore|bore|ignore)$"], "ex": ["costco", "home", "nose", "notebook", "phone", "rose"], "pair": ""}, {"n": 11, "id": "ee", "tier": 2, "xt": null, "pos": ["ee"], "neg": ["eer"], "ex": ["cheese", "ikea", "peanuts", "see", "three", "tree"], "pair": ""}, {"n": 12, "id": "ea", "tier": 2, "xt": null, "pos": ["ea(?=ch|t|se|k|m|n|p|l)", "ea$"], "neg": ["^(?:break|breakfast|great|steak|bear|wear|pear|ear|year|hear|near|heart|early|learn|search|health|heavy|dead|head|bread|ready|weather|meant|feather|leather|pleasant|measure|treasure)$"], "ex": ["adidas", "beach", "eat", "please", "seat", "tea"], "pair": ""}, {"n": 13, "id": "oo1", "tier": 2, "xt": null, "pos": ["oo(?![kr])", "ui(?=ce|se)", "ue$", "ew$"], "neg": ["^(?:good|wood|stood|hood|foot)$", "oor", "ook"], "ex": ["computer", "food", "juice", "moon", "room", "shampoo"], "pair": ""}, {"n": 14, "id": "oo2", "tier": 2, "xt": null, "pos": ["ook", "^(?:good|wood|stood|hood|foot|wool|could|would|should|put|push|pull|sugar|woman|bush|bull)$"], "neg": [], "ex": ["book", "buffet", "cook", "foot", "good", "look"], "pair": ""}, {"n": 15, "id": "ou", "tier": 2, "xt": null, "pos": ["ou(?=t|se$|nd|ch|r$|ntry|nt)", "^(?:now|how|cow|wow|town|down|brown|crown|crowd|flower|power|shower|tower|towel|allow|owl|ow|around|about|mountain|house|mouse|out|outlet)$"], "neg": ["^(?:four|your|tour|pour|course|court|soup|group|route|trouble|double|young)$"], "ex": ["house", "mouse", "now", "out", "outlet", "towel"], "pair": ""}, {"n": 16, "id": "oa", "tier": 2, "xt": null, "pos": ["oa(?=[^r])", "ow$", "ow(?=n$|ing$|s$|ed$)", "^(?:go|no|so|ago|hello|photo|radio)$"], "neg": ["^(?:now|how|cow|wow|brow|vow|allow|town|down|brown|crown)$", "oar"], "ex": ["coat", "oreo", "road", "snow", "stroller", "window"], "pair": ""}, {"n": 17, "id": "ay", "tier": 2, "xt": null, "pos": ["ay$", "ay(?=[^aeiou])", "ai(?=[^r])"], "neg": ["^(?:said|again|against|aisle)$", "air"], "ex": ["day", "latte", "paper", "rain", "say", "train"], "pair": ""}, {"n": 18, "id": "oy", "tier": 2, "xt": null, "pos": ["oy", "oi"], "neg": [], "ex": ["boy", "coin", "join", "point", "toilet", "toy"], "pair": ""}, {"n": 19, "id": "ar", "tier": 2, "xt": null, "pos": ["ar(?![aeiouyr])"], "neg": ["war", "quar", "^(?:are|dollar|sugar|popular|similar|particular|calendar)$", "ar$"], "ex": ["apartment", "car", "card", "park", "star", "starbucks"], "pair": ""}, {"n": 20, "id": "er", "tier": 2, "xt": null, "pos": ["^[^aeiouy]*(?:er|ir|ur|ear)(?![aeiouy])", "^[^aeiouy]*wor(?=ld|k|th|st|se)"], "neg": ["^(?:here|there|where|were|ear|year|hear|near|dear|clear)$"], "ex": ["bird", "first", "girl", "shirt", "worker", "world"], "pair": ""}, {"n": 21, "id": "or", "tier": 2, "xt": null, "pos": ["^[^aeiouy]*or(?![aeiouy])", "oor", "oar", "[^aeiou]ore$"], "neg": ["^[^aeiouy]*wor(?=ld|k|th|st|se)"], "ex": ["corn", "floor", "fork", "morning", "porsche", "water"], "pair": ""}, {"n": 22, "id": "air", "tier": 2, "xt": null, "pos": ["air", "[^aeiou]are$", "^(?:bear|wear|pear|there|where|their|anywhere|somewhere|everywhere|nowhere)$"], "neg": ["^(?:are|were)$"], "ex": ["airport", "bear", "chair", "hair", "pair", "stairs"], "pair": ""}, {"n": 23, "id": "th1", "tier": 1, "xt": null, "pos": ["th"], "neg": ["^(?:the|this|that|these|those|they|them|then|there|than|though|thus|their|theirs|themselves)$", "(?:^|[aeiou])ther", "the$", "^(?:breathe|bathe|clothe)$"], "ex": ["bath", "month", "thank", "thing", "think", "toothbrush"], "pair": ""}, {"n": 24, "id": "th2", "tier": 1, "xt": null, "pos": ["^(?:the|this|that|these|those|they|them|then|there|than|though|thus|their|theirs|themselves)$", "(?:^|[aeiou])ther", "[^h]the$", "^(?:breathe|bathe|clothe|smooth|with)$"], "neg": [], "ex": ["brother", "father", "mother", "that", "this", "weather"], "pair": ""}, {"n": 25, "id": "sh", "tier": 1, "xt": null, "pos": ["sh", "tion", "sion", "ssion", "ssure", "ssue", "cial", "tial", "^(?:machine|chef|chevrolet|chute|champagne|brochure|moustache)$"], "neg": [], "ex": ["chevrolet", "sheep", "shoes", "shop", "tissue", "wash"], "pair": ""}, {"n": 26, "id": "ch", "tier": 1, "xt": null, "pos": ["ch"], "neg": ["^(?:christmas|christ|school|chorus|chemical|chaos|character|mechanic|technology|architect|stomach|ache|headache|orchestra)$", "^ch(?:r|em|or|ao)", "^(?:machine|chef|chevrolet|chute|champagne|brochure)$", "tch", "sch"], "ex": ["beach", "cheese", "chicken", "chipotle", "keychain", "lunch"], "pair": ""}, {"n": 27, "id": "tch", "tier": 1, "xt": null, "pos": ["tch"], "neg": [], "ex": ["catch", "kitchen", "match", "pitch", "switch", "watch"], "pair": ""}, {"n": 28, "id": "ph", "tier": 1, "xt": null, "pos": ["ph", "f"], "neg": ["^(?:of)$"], "ex": ["alphabet", "dolphin", "elephant", "furniture", "photo", "trophy"], "pair": ""}, {"n": 29, "id": "wh", "tier": 1, "xt": null, "pos": ["^wh"], "neg": ["^(?:who|whom|whose|whole)$"], "ex": ["whale", "what", "wheel", "when", "where", "white"], "pair": ""}, {"n": 30, "id": "ck", "tier": 1, "xt": null, "pos": ["ck", "[^aeiou]?k$"], "neg": ["nk$"], "ex": ["back", "black", "neck", "rock", "sticker", "ticket"], "pair": ""}, {"n": 31, "id": "ng", "tier": 1, "xt": null, "pos": ["ng"], "neg": [], "ex": ["king", "long", "ring", "sing", "song", "wing"], "pair": ""}, {"n": 32, "id": "nk", "tier": 1, "xt": null, "pos": ["nk"], "neg": [], "ex": ["bank", "drink", "monkey", "pink", "sink", "trunk"], "pair": ""}, {"n": 33, "id": "qu", "tier": 1, "xt": null, "pos": ["qu"], "neg": [], "ex": ["queen", "question", "quick", "quiet", "quiz", "square"], "pair": ""}, {"n": 34, "id": "ight", "tier": 1, "xt": null, "pos": ["igh"], "neg": [], "ex": ["bright", "flight", "light", "night", "right", "sight"], "pair": ""}, {"n": 35, "id": "all", "tier": 1, "xt": null, "pos": ["all$", "^(?:talk|walk|always|already|also|although)$"], "neg": [], "ex": ["ball", "call", "fall", "small", "tall", "wall"], "pair": ""}, {"n": 36, "id": "old", "tier": 1, "xt": null, "pos": ["old"], "neg": [], "ex": ["cold", "gold", "hold", "old", "sold", "told"], "pair": ""}, {"n": 37, "id": "v", "tier": 1, "xt": null, "pos": ["v"], "neg": [], "ex": ["elevator", "every", "love", "river", "very", "visa"], "pair": ""}, {"n": 38, "id": "aw", "tier": 1, "xt": null, "pos": ["aw", "au", "ought", "aught", "^(?:orange|august|talk|walk)$"], "neg": ["^(?:aunt|laugh)$"], "ex": ["august", "draw", "orange", "paw", "sauce", "saw"], "pair": ""}, {"n": 39, "id": "kn", "tier": 1, "xt": null, "pos": ["^kn", "^wr"], "neg": [], "ex": ["knee", "knife", "know", "wrap", "wrist", "write"], "pair": ""}, {"n": 40, "id": "pair-rl", "tier": 0, "xt": null, "pos": [], "neg": [], "ex": ["lice", "light", "load", "rice", "right", "road"], "pair": "rl"}, {"n": 41, "id": "pair-ee", "tier": 0, "xt": null, "pos": [], "neg": [], "ex": ["beach", "bitch", "sheep", "sheet", "ship", "shit"], "pair": "ee"}, {"n": 42, "id": "pair-th", "tier": 0, "xt": null, "pos": [], "neg": [], "ex": ["free", "sing", "sink", "thing", "think", "three"], "pair": "th"}, {"n": 43, "id": "pair-vowel", "tier": 0, "xt": null, "pos": [], "neg": [], "ex": ["bad", "bed", "cat", "cut", "hat", "heart"], "pair": "vowel"}];
+function pcNorm(w){return String(w==null?'':w).toLowerCase().replace(/[^a-z]/g,'')}
+function pcRx(c){
+ if(!c.R){c.R={pos:c.pos.map(function(s){return new RegExp(s)}),neg:c.neg.map(function(s){return new RegExp(s)})}}
+ return c.R}
+function pcExact(c,w){
+ if(c.ex.indexOf(w)>=0)return true;
+ return w.length>3&&/s$/.test(w)&&c.ex.indexOf(w.slice(0,-1))>=0}
+/* 綴りパターンで当たった長さ(0=当たらない)。neg に当たったら 0 */
+function pcSpell(c,w){
+ var R=pcRx(c),i,m,best=0;
+ for(i=0;i<R.neg.length;i++)if(R.neg[i].test(w))return 0;
+ for(i=0;i<R.pos.length;i++){m=R.pos[i].exec(w);if(m&&m[0].length+1>best)best=m[0].length+1}   /* 長さ0の当たり(前向き検索だけのパターン)も「当たった」(1) */
+ return best}
+/* 失敗した語(exp)と聞こえた語(hd)が、ペアの入れ替わりか。返す値=ペアの種類('rl'|'ee'|'th'|'vowel')か ''。 */
+function pcPairSub(exp,hd){
+ var a=pcNorm(exp),b=pcNorm(hd),i,d;
+ if(!a||!b||a===b)return '';
+ if(a.length===b.length){
+  d=[];for(i=0;i<a.length;i++)if(a.charAt(i)!==b.charAt(i))d.push([a.charAt(i),b.charAt(i)]);
+  if(d.length&&d.every(function(p){return (p[0]==='r'&&p[1]==='l')||(p[0]==='l'&&p[1]==='r')}))return 'rl';
+  if(d.length===1&&'aue'.indexOf(d[0][0])>=0&&'aue'.indexOf(d[0][1])>=0)return 'vowel'}
+ if(a.replace(/th/g,'s')===b||a.replace(/th/g,'f')===b||b.replace(/th/g,'s')===a||b.replace(/th/g,'f')===a)return 'th';
+ var sk=function(x){return x.replace(/[aeiouy]/g,'')},lg=/ee|ea/,sh=/^[^aeiouy]*i[^aeiouy]*$/;
+ if(sk(a)===sk(b)&&((lg.test(a)&&sh.test(b))||(lg.test(b)&&sh.test(a))))return 'ee';
+ return ''}
+/* 語のリスト(list=[{t:失敗した語, h:聞こえた語(なくてもよい)}…])から1枚選ぶ。見つからなければ null */
+function pcPickFrom(list){
+ var best=null,i,j,k;
+ for(i=0;i<list.length;i++){
+  var raw=String(list[i].t==null?'':list[i].t),hd=list[i].h||'',toks=[pcNorm(raw)];
+  raw.split(/[-‐-―]+/).forEach(function(p){var n=pcNorm(p);if(n&&n!==toks[0])toks.push(n)});
+  var pk=pcPairSub(raw,hd);
+  for(j=0;j<toks.length;j++){
+   var w=toks[j];if(!w)continue;
+   for(k=0;k<PCD.length;k++){
+    var c=PCD[k],spec=0,len=0;
+    if(c.pair){if(pk&&pk===c.pair&&j===0){spec=3;len=99}else if(pcExact(c,w)){spec=2;len=99}}
+    else if(pcExact(c,w)){spec=2;len=99}
+    else{len=pcSpell(c,w);if(len)spec=1}
+    if(!spec)continue;
+    var tr=(spec===2&&c.xt!=null&&c.xt!==undefined)?c.xt:c.tier;   /* #1・#2 は、そのカードの6語そのものが失敗したときだけ段階を上げる(phocard_data.py の EXACT_TIER) */
+    var key=[tr,-spec,-len,i,c.n];
+    if(!best||pcLess(key,best.key))best={key:key,card:c.id,word:w,tier:tr,spec:spec,i:i}}}}
+ return best}
+function pcLess(a,b){for(var i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]<b[i]}return false}
+/* groups=[list,list,…](新しい失敗 → 古い失敗 → いまのセリフ)。最初に見つかったグループの結果を返す。used=すでに出したカードのid配列(フォールバック用) */
+function pcPick(groups,used){
+ for(var g=0;g<groups.length;g++){var r=pcPickFrom(groups[g]);if(r){r.group=g;return r}}
+ used=used||[];
+ for(var k=0;k<PCD.length;k++)if(used.indexOf(PCD[k].id)<0)return {card:PCD[k].id,word:'',tier:PCD[k].tier,spec:0,group:-1,fallback:'unused'};
+ return {card:PCD[0].id,word:'',tier:PCD[0].tier,spec:0,group:-1,fallback:'first'}}
+/* セリフ(*で強調したカンペ文字)を語に分ける */
+function pcWordsOf(cue){return String(cue||'').replace(/\*/g,'').split(/\s+/).map(function(t){return {t:t.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,''),h:''}}).filter(function(x){return x.t})}
+/* ===== 合宿(マッチョルル教室)デモ版(タスク078): ナイロビ(tour/)だけ。チェックモード(?check=1)の一覧からだけ入る独立場面 camp_demo1 =====
+   ・本編の進行・セーブ・完了の数えには入れない(save.seen にも書かない)。新しい保存キーは作らない。
+   ・発音判定・失敗ルール(074)は既存の「聞く→言う」(showCue / setupAction / onFail / autoRescue)をそのまま使う。新しい採点・中継は作らない。
+   ・ルルの絵は GSD.lulu.frames の1か所(データは camp_data.py の LULU_FRAMES)。マッチョルルのダンベル・アニメ(081)。口パーツは083から画面に出さない(素材は残す)。ルルは左下に固定。
+   ・画面に数値スコア・失敗回数・点数は出さない。「復習」「テスト」「測定」「練習」の文字も出さない。 */
+var GSD={"lulu": {"dir": "camp/", "frames": [{"img": "macho-dumbbell-1.png", "w": 334, "h": 360, "foot_y": 352, "foot_x": 167.0}, {"img": "macho-dumbbell-2.png", "w": 380, "h": 360, "foot_y": 352, "foot_x": 185.0}, {"img": "macho-dumbbell-3.png", "w": 392, "h": 357, "foot_y": 346, "foot_x": 195.0}, {"img": "macho-dumbbell-4.png", "w": 368, "h": 358, "foot_y": 346, "foot_x": 184.5}], "seq": [0, 1, 2, 1], "sec": 0.45, "scale": 0.66, "refH": 340, "old": [138, 184]}, "cardShare": 0.55, "dir": "camp/", "repeat": "Repeat after me!", "all": "Now the whole sentence!", "ready": "Ready?", "outro": "Great work! Your mouth is getting strong. See you at camp!", "cell": {"x": [64, 556], "y": [380, 708, 1036], "w": 460, "h": 300}, "sent": [66, 1488, 948, 272], "cardW": 1080, "cardH": 1920, "cards": [{"id": "ill", "img": "card-ill-v3.png", "words": ["skill", "drill", "grill", "chill", "mill", "pill"], "sentence": "Can I take this pill after lunch?", "chunks": ["Can I take this pill", "after lunch?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "thr", "img": "card-thr-v3.png", "words": ["three", "thrill", "thriller", "throw", "through", "three-point"], "sentence": "Can I go through here?", "chunks": ["Can I go", "through here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "a", "img": "card-a-v3.png", "words": ["cat", "map", "hat", "bat", "battery", "glasses"], "sentence": "Can I take this battery on the plane?", "chunks": ["Can I take this battery", "on the plane?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "e", "img": "card-e-v3.png", "words": ["bed", "red", "pen", "menu", "escalator", "ten"], "sentence": "Does this menu have photos?", "chunks": ["Does this menu", "have photos?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "i", "img": "card-i-v3.png", "words": ["ship", "Christmas", "milk", "pink", "sit", "pig"], "sentence": "Can I sit here?", "chunks": ["Can I sit", "here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "o", "img": "card-o-v3.png", "words": ["dog", "hot", "box", "coffee", "shop", "McDonald's"], "sentence": "Is the soup hot?", "chunks": ["Is the soup", "hot?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "u", "img": "card-u-v3.png", "words": ["cut", "bus", "cup", "umbrella", "duck", "butter"], "sentence": "Does this bus go to the airport?", "chunks": ["Does this bus", "go to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ae", "img": "card-ae-v3.png", "words": ["cake", "grape", "name", "plate", "toothpaste", "complaint"], "sentence": "Is there sugar in this cake?", "chunks": ["Is there sugar", "in this cake?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ie", "img": "card-ie-v3.png", "words": ["rice", "ice", "fries", "time", "Nike", "nice"], "sentence": "What time is breakfast?", "chunks": ["What time", "is breakfast?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oe", "img": "card-oe-v3.png", "words": ["home", "nose", "rose", "phone", "notebook", "Costco"], "sentence": "Can I use my phone here?", "chunks": ["Can I use", "my phone here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ee", "img": "card-ee-v3.png", "words": ["three", "cheese", "IKEA", "tree", "see", "Peanuts"], "sentence": "Is there cheese in this?", "chunks": ["Is there cheese", "in this?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ea", "img": "card-ea-v3.png", "words": ["beach", "seat", "tea", "eat", "please", "Adidas"], "sentence": "Is this seat free?", "chunks": ["Is this seat", "free?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oo1", "img": "card-oo1-v3.png", "words": ["moon", "room", "food", "computer", "shampoo", "juice"], "sentence": "Is there shampoo in the room?", "chunks": ["Is there shampoo", "in the room?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oo2", "img": "card-oo2-v3.png", "words": ["book", "look", "good", "cook", "foot", "buffet"], "sentence": "Can I book a room for tonight?", "chunks": ["Can I book", "a room for tonight?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ou", "img": "card-ou-v3.png", "words": ["house", "mouse", "out", "outlet", "now", "towel"], "sentence": "Can I check out now?", "chunks": ["Can I check out", "now?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oa", "img": "card-oa-v3.png", "words": ["snow", "Oreo", "coat", "window", "stroller", "road"], "sentence": "Can I sit by the window?", "chunks": ["Can I sit", "by the window?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ay", "img": "card-ay-v3.png", "words": ["day", "train", "rain", "latte", "paper", "say"], "sentence": "Does this train go to the airport?", "chunks": ["Does this train", "go to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oy", "img": "card-oy-v3.png", "words": ["boy", "toy", "coin", "join", "point", "toilet"], "sentence": "Can I pay with coins?", "chunks": ["Can I pay", "with coins?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ar", "img": "card-ar-v3.png", "words": ["car", "park", "star", "card", "Starbucks", "apartment"], "sentence": "Can I pay by card?", "chunks": ["Can I pay", "by card?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "er", "img": "card-er-v3.png", "words": ["bird", "girl", "world", "shirt", "first", "worker"], "sentence": "Do you have this shirt in a bigger size?", "chunks": ["Do you have this shirt", "in a bigger size?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "or", "img": "card-or-v3.png", "words": ["fork", "corn", "Porsche", "water", "floor", "morning"], "sentence": "What floor is breakfast on?", "chunks": ["What floor", "is breakfast on?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "air", "img": "card-air-v3.png", "words": ["hair", "chair", "airport", "stairs", "pair", "bear"], "sentence": "Is there a bus to the airport?", "chunks": ["Is there a bus", "to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "th1", "img": "card-th1-v3.png", "words": ["think", "thing", "thank", "bath", "month", "toothbrush"], "sentence": "Is there a bath in my room?", "chunks": ["Is there a bath", "in my room?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "th2", "img": "card-th2-v3.png", "words": ["this", "that", "mother", "father", "brother", "weather"], "sentence": "How is the weather today?", "chunks": ["How is the weather", "today?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "sh", "img": "card-sh-v3.png", "words": ["sheep", "shop", "shoes", "wash", "tissue", "Chevrolet"], "sentence": "Can I have a tissue, please?", "chunks": ["Can I have a tissue,", "please?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ch", "img": "card-ch-v3.png", "words": ["cheese", "beach", "chicken", "lunch", "keychain", "Chipotle"], "sentence": "What time is lunch?", "chunks": ["What time", "is lunch?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "tch", "img": "card-tch-v3.png", "words": ["kitchen", "catch", "match", "switch", "pitch", "watch"], "sentence": "Can I switch rooms?", "chunks": ["Can I switch", "rooms?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ph", "img": "card-ph-v3.png", "words": ["photo", "elephant", "dolphin", "alphabet", "furniture", "trophy"], "sentence": "Can I take a photo here?", "chunks": ["Can I take a photo", "here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "wh", "img": "card-wh-v3.png", "words": ["white", "where", "when", "what", "wheel", "whale"], "sentence": "Where is the station?", "chunks": ["Where is", "the station?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ck", "img": "card-ck-v3.png", "words": ["black", "ticket", "back", "sticker", "neck", "rock"], "sentence": "How much is the ticket?", "chunks": ["How much", "is the ticket?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ng", "img": "card-ng-v3.png", "words": ["sing", "king", "ring", "song", "long", "wing"], "sentence": "How long is the flight?", "chunks": ["How long", "is the flight?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "nk", "img": "card-nk-v3.png", "words": ["sink", "drink", "bank", "pink", "trunk", "monkey"], "sentence": "Can I drink this water?", "chunks": ["Can I drink", "this water?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "qu", "img": "card-qu-v3.png", "words": ["queen", "quick", "question", "quiet", "quiz", "square"], "sentence": "Is this room quiet at night?", "chunks": ["Is this room", "quiet at night?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ight", "img": "card-ight-v3.png", "words": ["right", "light", "night", "flight", "bright", "sight"], "sentence": "Is this the right gate?", "chunks": ["Is this", "the right gate?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "all", "img": "card-all-v3.png", "words": ["ball", "call", "small", "tall", "wall", "fall"], "sentence": "Can I call a taxi?", "chunks": ["Can I call", "a taxi?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "old", "img": "card-old-v3.png", "words": ["cold", "gold", "old", "hold", "sold", "told"], "sentence": "Is this sold out?", "chunks": ["Is this", "sold out?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "v", "img": "card-v-v3.png", "words": ["very", "visa", "love", "river", "elevator", "every"], "sentence": "Do I need a visa here?", "chunks": ["Do I need", "a visa here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "aw", "img": "card-aw-v3.png", "words": ["sauce", "draw", "saw", "paw", "orange", "august"], "sentence": "Is the sauce very spicy?", "chunks": ["Is the sauce", "very spicy?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "kn", "img": "card-kn-v3.png", "words": ["knife", "knee", "know", "write", "wrist", "wrap"], "sentence": "Can you write it down for me?", "chunks": ["Can you write it", "down for me?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-rl", "img": "card-pair-rl-v3.png", "words": ["rice", "lice", "right", "light", "road", "load"], "sentence": "Is this the right road to the hotel?", "chunks": ["Is this the right road", "to the hotel?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-ee", "img": "card-pair-ee-v3.png", "words": ["beach", "bitch", "sheet", "shit", "sheep", "ship"], "sentence": "What time does the ship leave?", "chunks": ["What time", "does the ship leave?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-th", "img": "card-pair-th-v3.png", "words": ["three", "free", "think", "sink", "sing", "thing"], "sentence": "Is the Wi-Fi free here?", "chunks": ["Is the Wi-Fi", "free here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-vowel", "img": "card-pair-vowel-v3.png", "words": ["cat", "cut", "bed", "bad", "hat", "heart"], "sentence": "Can I have an extra bed?", "chunks": ["Can I have", "an extra bed?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}]};
+var GS=null;
+/* 背景(082): ジムの背景画 camp.png(1536×960・人なし)。場面の絵の仕組み(art.js の ART と artIdFor。bg='campK' → 'camp')にそのまま乗せる。
+   人物・動くものは描かない(ルルは上に重ねる別の部品。meal は人物を描かない形で、バブルの位置は画面の外) */
+ART.camp={bg:'camp.png',mode:'wide',meal:{bubble:{x:-200,y:-200}}};
+function gsOff(){
+ gsRecDrop();gsOwnStop();if(typeof rhyOff==='function')rhyOff();if(typeof mthOff==='function')mthOff();
+ if(GS&&GS.tm){clearInterval(GS.tm);GS.tm=0}
+ var sv=$m('sceneView');if(sv)sv.classList.remove('gs');
+ var s=document.getElementById('gsStage');if(s&&s.parentNode)s.parentNode.removeChild(s);
+ window.removeEventListener('resize',gsSize);GS=null}
+function gsImgEl(src,cls){var i=new Image();i.className=cls||'';i.alt='';i.draggable=false;i.src=src;return i}
+/* 大きさ(081): ルルは左下に固定。口パーツの表示・非表示で、ルルの位置も大きさも変えない(口はルルの頭の上に重ねる)。
+   ・ルルの大きさ = 従来の表示の高さ(refH) × GSD.lulu.scale。従来=カラムの高さをルルと口で分け合って出していた大きさ(下の計算を、倍率の基準としてだけ残してある)
+   ・カードの幅 = ステージの幅(SW) × GSD.cardShare(高さが足りなければ高さに合わせて縮める) */
+function gsSize(){
+ if(!GS||!GS.box)return;
+ var L=GSD.lulu,app=$m('app'),W=Math.min(app.clientWidth||window.innerWidth,480),vh=app.clientHeight||window.innerHeight;
+ var sH0=Math.max(340,Math.min(580,Math.round(vh*.52)));                   /* 従来のステージの高さ */
+ var cH0=Math.round(sH0*.76),cW0=Math.round((cH0-4)*9/16)+4,colW0=Math.max(96,W-12-8-cW0),mW0=Math.min(150,Math.round(colW0*.78)),mH0=Math.round(mW0*.8);
+ var refH=Math.min(sH0-36-6-mH0,Math.round(colW0*L.old[1]/L.old[0]));         /* 従来のルルの表示の高さ(px) */
+ var SW=(GS.box.parentNode&&GS.box.parentNode.clientWidth)||W;                 /* ステージの幅(画面いっぱい) */
+ var cW=Math.round(SW*GSD.cardShare),cH=Math.round((cW-4)*16/9)+4;
+ var sH=Math.min(Math.max(sH0,cH),Math.max(sH0,Math.round(vh*.58)));          /* 背の低い画面は、ステージを少しだけ(画面の高さの58%まで)高くして、カードの幅を確保する */
+ if(cH>sH){cH=sH;cW=Math.round((cH-4)*9/16)+4}
+ var colW=Math.max(96,SW-12-8-cW),k=refH*L.scale/L.refH;                        /* k=素材の1pxが画面で何pxか(全コマ共通) */
+ var fr=L.frames,used=GS.used,i,f,mL=0,mR=0,mU=0,ks={},ki;
+ /* 083: コマごとに倍率を変えて、頭のてっぺん(y=12)→足の裏(foot_y)の高さを全コマで同じにする(画面で refH×scale)。足もとの線と中心もそろえる */
+ for(i=0;i<used.length;i++){f=fr[used[i]];ki=k*L.refH/(f.foot_y-12);ks[used[i]]=ki;mL=Math.max(mL,f.foot_x*ki);mR=Math.max(mR,(f.w-f.foot_x)*ki);mU=Math.max(mU,f.foot_y*ki)}
+ var bw=Math.round(mL+mR),bh=Math.round(mU),fx0=Math.round(mL);
+ var cx=6+colW/2,left=Math.round(cx-fx0);left=Math.min(left,SW-cW-6-bw);   /* 箱の右端はカードの左端まで(コマ3の腕で箱が数px広がっても、カードに重ねない。余白は透明) */
+ GS.box.style.height=sH+'px';
+ GS.cardBox.style.height=cH+'px';GS.cardBox.style.width=cW+'px';
+ GS.lulu.style.width=bw+'px';GS.lulu.style.height=bh+'px';GS.lulu.style.left=left+'px';
+ for(i=0;i<used.length;i++){f=fr[used[i]];var im=GS.frs[used[i]];
+  ki=ks[used[i]];im.style.width=(f.w*ki).toFixed(2)+'px';im.style.height=(f.h*ki).toFixed(2)+'px';
+  im.style.left=(mL-f.foot_x*ki).toFixed(2)+'px';im.style.top=(mU-f.foot_y*ki).toFixed(2)+'px'}
+ var sw=Math.round(170*k);GS.sh.style.width=sw+'px';GS.sh.style.height=Math.max(4,Math.round(22*k))+'px';GS.sh.style.left=Math.round(fx0-sw/2)+'px';GS.sh.style.bottom=Math.round(-8*k)+'px';
+ GS.dim={sH:sH,cH:cH,cW:cW,W:W,SW:SW,refH:refH,k:k,lW:bw,lH:bh,lCharH:Math.round(L.refH*k),colW:colW}}
+var LB=8;   /* ルルの足もとの下の余白(px) */
+function gsBuild(){
+ var st=document.querySelector('#sceneView .stage'),old=document.getElementById('gsStage');if(old)old.parentNode.removeChild(old);
+ var L=GSD.lulu,box=el('div','');box.id='gsStage';
+ var lu=el('div','');lu.id='gsLulu';lu.style.bottom=LB+'px';
+ var sh=el('div','sh');lu.appendChild(sh);
+ var used=[],frs={};L.seq.forEach(function(i){if(used.indexOf(i)<0)used.push(i)});
+ used.forEach(function(i){var im=gsImgEl('../assets/art/'+L.dir+L.frames[i].img,'fr');lu.appendChild(im);frs[i]=im});   /* 使うコマは全部先に置いて読み込む(切り替えは visibility だけ) */
+ var cb=el('div','');cb.id='gsCardBox';var ci=gsImgEl('','');ci.id='gsCard';var hi=el('div','');hi.id='gsHi';cb.appendChild(ci);cb.appendChild(hi);
+ box.appendChild(lu);box.appendChild(cb);
+ st.appendChild(box);
+ GS.box=box;GS.lulu=lu;GS.sh=sh;GS.frs=frs;GS.used=used;GS.cardBox=cb;GS.cardImg=ci;GS.hi=hi;
+ window.addEventListener('resize',gsSize);gsSize();gsLuluGo()}
+/* カール運動のコマ送り(1→2→3→2→1…。1コマ GSD.lulu.sec 秒)。時間だけで動く。読み上げ中も続ける(合宿=筋トレの場)。動きを減らす設定のときは1コマ目で止める */
+function gsLuluShow(n){var L=GSD.lulu,idx=L.seq[n%L.seq.length];GS.si=n%L.seq.length;GS.lulu.setAttribute('data-f',String(idx+1));
+ for(var k in GS.frs)GS.frs[k].classList.toggle('on',+k===idx)}
+function gsLuluGo(){
+ gsLuluShow(0);
+ var red=false;try{red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ if(red||GSD.lulu.seq.length<2)return;
+ var me=GS;GS.tm=setInterval(function(){if(GS!==me){clearInterval(me.tm);return}gsLuluShow(GS.si+1)},Math.round(GSD.lulu.sec*1000))}
+function gsSetCard(c){GS.cardImg.src=GSD.dir?'../assets/art/'+GSD.dir+c.img:c.img;gsHi(null)}
+/* 今の単語(i=0..5)か短文(i=-1)のところに、青い枠を出す(カードのどこを言うか分かるように)。赤は使わない */
+function gsHi(i){
+ var h=GS&&GS.hi;if(!h)return;if(i==null){h.style.display='none';return}
+ var r;if(i<0)r=GSD.sent;else{r=[GSD.cell.x[i%2],GSD.cell.y[Math.floor(i/2)],GSD.cell.w,GSD.cell.h]}
+ h.style.left=(r[0]/GSD.cardW*100)+'%';h.style.top=(r[1]/GSD.cardH*100)+'%';h.style.width=(r[2]/GSD.cardW*100)+'%';h.style.height=(r[3]/GSD.cardH*100)+'%';h.style.display='block'}
+function gsBig(txt){
+ clearPanel();var card=el('div','cue gsm'),s=el('span','w s',txt);card.appendChild(s);panel.appendChild(card);
+ try{fitCue(card);requestAnimationFrame(function(){fitCue(card)})}catch(e){}}
+/* ルルが言う(画面の台詞＋ say())。口の絵は、モデルの読み上げのときだけ別に出す */
+function gsLine(text,cb,rate){
+ who.textContent='Lulu';setMsgInstant(text,'Lulu');spSay=true;
+ say(text,rate||AZV.luStd,1.35,gd(function(){spSay=false;later(350,cb)}))}
+/* ---- 自分の声(083): 端末の中だけ。メモリに置いて、1回鳴らしたら捨てる。サーバーへ送らない・どこにも保存しない(ブラウザの保存領域にも、ファイルにも書かない)。
+   発音を調べる Azure の中継(voice.js)とは別系統で、このファイルは voice.js の関数・保存キーを呼ばない・書かない。通信の命令(ネットワークへ出す呼び出し)も一切使わない。
+   使えない(マイク不許可・MediaRecorderなし・こえを出さないモード)ときは、自分の声の再生だけ静かに飛ばす。
+   086: 音声認識(判定)とは別に同じマイクを開く(getUserMedia)ので、Android では取り合って「言ったのに聞こえない」が起きうる。判定を最優先にする:
+   聞き取れなかった(認識結果なし)ときは、その回の録音を捨て、同じ項目ではもう録らない(GS.noRec)。録音を試みたうえで聞き取れなかったことが合計2回になったら、合宿の残りは録らない(GS.recOff)。
+   音声認識に録音と同じ音を渡す方法(SpeechRecognition.start に音声トラックを渡す)は、実機で使えるか確認できないので使わない ---- */
+var GR=null,GRN=0,GOWN=null;
+function gsRecOK(){try{return typeof MediaRecorder!=='undefined'&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!PREF.silent}catch(e){return false}}
+function gsRecTy(){var L=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];try{for(var i=0;i<L.length;i++)if(MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}return ''}
+function gsRecRel(r){try{if(r&&r.stream)r.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
+function gsRecDrop(){GRN++;var r=GR;GR=null;if(!r)return;try{r.mr.ondataavailable=null;r.mr.onstop=null;if(r.mr.state!=='inactive')r.mr.stop()}catch(e){}gsRecRel(r);r.parts=null}
+function gsRecOn(){   /* 判定の聞き取りが始まるたびに呼ばれる(build.py の差しこみ)。前の録音は捨てて録り直す */
+ gsRecDrop();if(!GS||!gsRecOK()||GS.noRec||GS.recOff)return;
+ if(GS.mth&&!(GS.cur&&GS.cur.take)&&!(typeof MTH!=='undefined'&&MTH.recWords))return;   /* タスク164: 口の形の流れ(mth)の単語練習は、音声認識だけを使う(認識と同時に録音用のマイクを開かない)。録るのはビフォー/アフターだけ(そちらは認識を使わない) */
+ var n=GRN;GS.recTried=1;
+ try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  if(n!==GRN||!GS){gsRecRel({stream:stream});return}
+  try{var ty=gsRecTy(),mr=ty?new MediaRecorder(stream,{mimeType:ty}):new MediaRecorder(stream),r={stream:stream,mr:mr,parts:[],ty:mr.mimeType||ty||'audio/mp4',t0:Date.now()};
+   mr.ondataavailable=function(e){if(e.data&&e.data.size&&r.parts)r.parts.push(e.data)};GR=r;mr.start(100)}catch(e){gsRecRel({stream:stream});GR=null}
+ },function(){})}catch(e){}}
+function gsRecTake(cb){   /* 録音を止めて {blob,ms} を返す(なければ null)。マイクはここで閉じる。086: 判定からあまり待たない(100ミリ秒ごとにたまったデータがあれば、止まりの合図を待っても最大120ミリ秒。なければ最大600ミリ秒) */
+ var r=GR;GRN++;GR=null;if(!r){cb(null);return}
+ var fin=false;
+ function done(){if(fin)return;fin=true;gsRecRel(r);var b=null;try{if(r.parts&&r.parts.length)b=new Blob(r.parts,{type:r.ty})}catch(e){}r.parts=null;cb(b&&b.size?{blob:b,ms:Date.now()-r.t0}:null)}
+ r.mr.onstop=done;try{if(r.mr.state!=='inactive')r.mr.stop();else done()}catch(e){done()}
+ setTimeout(done,r.parts&&r.parts.length?120:600)}
+function gsOwnStop(){var o=GOWN;GOWN=null;if(!o)return;try{if(o.au)o.au.pause()}catch(e){}try{if(o.url)URL.revokeObjectURL(o.url)}catch(e){}o.blob=null}
+function gsPlayOwn(r,cb){   /* 自分の声を1回だけ鳴らして捨てる */
+ if(!r||!r.blob){cb();return}
+ var sd=G.sid,o={blob:r.blob,url:null,au:null},fin=false;GOWN=o;
+ function end(){if(fin)return;fin=true;if(GOWN===o)gsOwnStop();else{try{if(o.au)o.au.pause()}catch(e){}try{if(o.url)URL.revokeObjectURL(o.url)}catch(e){}}if(G.sid===sd)later(350,cb)}
+ try{o.url=URL.createObjectURL(r.blob);o.au=new Audio(o.url);o.au.volume=Math.max(0,Math.min(1,(PREF.voice==null?100:PREF.voice)/100));
+  o.au.onended=end;o.au.onerror=end;var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(9000,(r.ms||4000)+2500))}catch(e){end()}}
+/* ---- ルルの読み上げ ---- */
+function gsModelList(items,hiOf,done,rate){   /* rate: 読む速さ(省略=0.75)。例文は1(ふつうの速さ。ゆっくり再生はしない=タスク128 決定) */
+ var seq=[];items.forEach(function(w,i){seq.push({t:w,i:hiOf(i)});seq.push({t:w,i:hiOf(i)})});   /* 1語(1文)ずつ2回ずつ */
+ (function step(k){
+  if(k>=seq.length){later(250,done);return}
+  var q=seq[k];gsHi(q.i);gsBig(q.t);spSay=true;
+  say(q.t,rate||AZV.luStd,1.35,gd(function(){spSay=false;later(k%2?500:380,function(){step(k+1)})}))})(0)}
+/* お手本をふつうの速さで1回、自動で流す(言えなかったあと。ボタンは押さない) */
+function gsModelOnce(text,cb){spSay=true;say(text,AZV.luStd,1.35,gd(function(){spSay=false;later(300,cb)}),'lulu')}   /* タスク170: 声は Azure のルル(話者を明示)・端末の声に落ちたときもルルの高さ(1.35)にそろえる */
+/* 1項目を言わせる。it={cue,i,text,kind:'word'|'chunk'|'whole',pre:言う前にお手本を流す}。言えたら advance()→gsAfter()で次へ */
+function gsPlayList(list,done){
+ (function step(i){
+  if(i>=list.length){done();return}
+  var it=list[i];it.fails=0;GS.noRec=0;GS.recTried=0;
+  GS.after=function(){later(250,function(){step(i+1)})};
+  GS.cur=it;gsHi(it.i);who.textContent='Lulu';
+  if(it.pre)gsModelOnce(it.text,function(){gsAsk(it)});else gsAsk(it)})(0)}
+function gsAsk(it){
+ var S=G.scene;S.turns=[{npc:it.npc||GSD.repeat,npcJp:'',cue:it.cue,cueJp:'',pitch:1.35}];G.ti=0;G.tries=0;
+ gsHi(it.i);who.textContent='Lulu';showCue()}
+/* 言えなかったとき(onFail から。083): 自分の声→お手本(自動・ふつうの速さ)→言い直し。短まとまりは2回続けて外れたら、お手本をもう一度流して次へ。
+   単語・全文は3回続けて外れたらルルが代わりに言って次へ(074と同じ)。数字・失敗回数は画面に出さない */
+function gsFail(){
+ var it=GS&&GS.cur;if(!it)return;if(it.take&&typeof mthTakeEnd==='function'){mthTakeEnd(it);return}   /* タスク161: ビフォー/アフターの録音は合否を見せずに先へ */
+ var sd=G.sid;it.fails++;G.phase='gsfail';G.tries=0;
+ Snd.jingle('buzz');A_shake();if(G.mute)G.mute();
+ var chunk=it.kind==='chunk';
+ gsRecTake(function(r){
+  if(G.sid!==sd)return;
+  if(chunk&&it.fails>=2){gsOwnStop();gsModelOnce(it.text,function(){gsAfter()});return}
+  if(!chunk&&it.fails>=3){gsOwnStop();setMsgInstant(it.text,'Lulu');spSay=true;say(it.text,AZV.luStd,1.75,gd(function(){spSay=false;later(900,function(){gsAfter()})}));return}
+  gsPlayOwn(r,function(){gsModelOnce(it.text,function(){gsAsk(it)})})})}
+/* 聞き取れなかったとき(onNoResult から。086): 認識結果が出なかった=「言えなかった」ではない。失敗に数えない(it.fails・G.tries を進めない)・ブザー・シェイク・自分の声の再生はしない。
+   その回の録音は捨てて、同じ項目ではもう録らない(判定を優先)。お手本を1回流して、また聞く(回数の上限なし)。録音を試みたうえで聞き取れなかったことが合計2回になったら、合宿の残りは録らない */
+function gsNoResult(){
+ var it=GS&&GS.cur;if(!it)return;if(it.take&&typeof mthNoRes==='function'){mthNoRes(it);return}   /* タスク161 */
+ if(GS.mth&&typeof mthNoWord==='function'&&mthNoWord(it))return;   /* タスク164: 口の形の単語は、聞き取れなかったのが続いたら止まらず先へ */
+ var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute)G.mute();
+ gsRecDrop();gsOwnStop();
+ if(GS.recTried){GS.nrN=(GS.nrN||0)+1;if(GS.nrN>=2)GS.recOff=1}
+ GS.noRec=1;GS.recTried=0;
+ gsModelOnce(it.text,function(){if(G.sid===sd)gsAsk(it)})}
+/* advance() から呼ばれる(合格・ルルの救済のあと) */
+function gsAfter(){var f=GS&&GS.after;GS&&(GS.after=null);if(f)f()}
+function gsStar(s){return s.split(' ').map(function(w){return '*'+w+'*'}).join(' ')}
+/* 1回の合宿=カード1枚(083: 先頭の1枚。選ぶ画面なし。ほかのカードのデータは camp_data.py に残してある) */
+function gsCard(){
+ var c=(GS&&GS.pick)||GSD.cards[0];gsSetCard(c);
+ gsLine(c.intro,function(){
+  gsModelList(c.words,function(i){return i},function(){
+   gsLine(GSD.repeat,function(){
+    gsPlayList(c.words.map(function(w,i){return {cue:gsStar(w),i:i,text:w,kind:'word'}}),function(){
+     gsModelList([c.sentence],function(){return -1},function(){   /* 短文: gsModelList は1項目を2回読む(ふつうの速さ) */
+      gsLine(GSD.repeat,function(){
+       gsPlayList(c.chunks.map(function(t){return {cue:gsStar(t),i:-1,text:t,kind:'chunk',pre:true}}),function(){
+        gsLine(GSD.all,function(){
+         gsPlayList([{cue:gsStar(c.sentence),i:-1,text:c.sentence,kind:'whole'}],function(){gsEnd()})})})})},AZV.luStd)})})})})}
+function gsEnd(){
+ gsHi(null);
+ gsLine(GSD.outro,function(){
+  G.phase='clear';Snd.jingle('clear');later(1600,function(){if(GS&&GS.back)gsBack();else showMap()})})}
+/* startScene() の入口(build.py が差しこむ): GO を押すと始まる */
+function gsReady(){
+ var S=G.scene;S.pitch=1.35;S.turns=[];G.ti=0;G.tries=0;
+ $m('sceneView').classList.add('gs');
+ var rhy=(typeof rhyTake==='function')&&rhyTake();   /* タスク155: チェックモードの「リズムタップ」から入ったときだけ。通常は false */
+ var mth=!rhy&&(typeof mthTake==='function')&&mthTake();   /* タスク161: チェックモードの「口の形」から入ったときだけ。通常は false */
+ GS={ci:0,after:null,cur:null,rhy:rhy,mth:mth};gsBuild();gsSetCard(GSD.cards[0]);
+ if(rhy)rhyCardInit();if(mth){mthCardInit();mthCardSent()}
+ clearPanel();setMsgInstant(GSD.ready,'Lulu');$m('tapHint').textContent='';
+ var b=el('button','btn go','GO！');b.type='button';panel.appendChild(b);
+ b.addEventListener('click',function(){b.disabled=true;clearPanel();if(rhy)rhyRun();else if(mth)mthRun();else gsCard()})}
+
+/* ===== ルルのヘルプを使い切ったとき(タスク128): 「強化合宿へ」を押すと、マッチョルルの合宿が始まる。カードは1枚だけ・直前に失敗した音のカード ===== */
+/* 失敗した語の候補(新しい順のグループ)。①いちばん新しい失敗(発音の記録 kanpe-pron-v1 の miss＝聞き取りで外れた語と聞こえた語。同じ場面のもの)
+   ②ヘルプ・自動救済で弱点メモに入ったセリフ(G.pcLast。聞き取りの記録がないとき・そちらのほうが新しいとき)③いまのセリフの語(失敗の記録が何もないとき) */
+function gsCands(){
+ var S=G.scene,T=S&&S.turns&&S.turns[G.ti],lastP=null,lw=null,g=[],i,a,cueNorm=function(c){return pcNorm(String(c||''))};
+ try{a=plogLoad();for(i=a.length-1;i>=0&&i>a.length-60;i--){var r=a[i];if(r&&S&&r.v===S.vid&&r.miss&&r.miss.length){lastP=r;break}}}catch(e){lastP=null}
+ if(G.pcLast&&S&&G.pcLast.v===S.vid)lw=G.pcLast;
+ var pm=lastP?lastP.miss.map(function(m){return {t:m.t,h:m.h||''}}):[],lm=lw?pcWordsOf(lw.cue):[];
+ if(lastP&&(!lw||lastP.ts>=lw.ts||cueNorm(lastP.tg)===cueNorm(lw.cue))){g.push(pm);if(lm.length)g.push(lm)}
+ else{if(lm.length)g.push(lm);if(pm.length)g.push(pm)}
+ if(T)g.push(pcWordsOf(T.cue));
+ return g}
+var GSUSED=[];   /* このページを開いてから出したカード(フォールバックで「まだ出していないカード」を選ぶため。保存はしない) */
+function gsPickCard(){
+ var r=pcPick(gsCands(),GSUSED),c=null,i;
+ for(i=0;i<GSD.cards.length;i++)if(GSD.cards[i].id===r.card)c=GSD.cards[i];
+ if(!c)c=GSD.cards[0];
+ GSUSED.push(c.id);if(GSUSED.length>=GSD.cards.length)GSUSED=[c.id];
+ return {card:c,why:r}}
+function gsFromHelp(){
+ var S0=G.scene;
+ if(!S0||G.view!=='scene'||G.camp||!GSD||typeof PCD==='undefined'||!PCD||!(S0.turns&&S0.turns[G.ti])){startCamp();return}
+ var pk=gsPickCard(),d=DLG.camp_demo1;
+ if(!d||!PBY.camp){startCamp();return}
+ var back={scene:S0,ti:G.ti,sp:speaker,lt:luTalk};
+ G.sid++;clearTimers();stopSay();if(G.mute){try{G.mute()}catch(e){}}G.mute=null;G.kick=null;luHelp=false;
+ G.scene={id:'camp',vid:'camp_demo1',pl:PBY.camp,d:d,turns:[],words:[],pitch:1.35,from:null,anim:null,lastSp:null,tables:null};
+ G.pcWhy=pk.why;speaker=null;luTalk=false;spSay=false;G.ti=0;G.tries=0;G.phase='idle';
+ $m('sceneView').classList.add('gs');
+ GS={ci:0,after:null,cur:null,pick:pk.card,back:back};gsBuild();gsSetCard(pk.card);
+ clearPanel();$m('tapHint').textContent='';
+ gsCard()}
+/* 合宿が終わったら、もとの場面のもとのセリフ(ヘルプを使い切ったところ)にもどる。ヘルプは満タンにもどる(従来の強化合宿と同じ) */
+function gsBack(){
+ var b=GS&&GS.back;if(!b){showMap();return}
+ gsOff();G.sid++;clearTimers();stopSay();
+ save.help=HELPMAX;storeSave();
+ G.scene=b.scene;G.ti=b.ti;G.tries=0;G.view='scene';speaker=b.sp;luTalk=b.lt;spSay=false;
+ var T=G.scene.turns[G.ti];if(T.ctx)applyCtx(T.ctx);else spX=360;
+ setMsgInstant(T.npc,T.ctx?T.ctx.who:G.scene.d.who);
+ showCue()}
+/* ===== フォニックス体験(タスク161・試作版): 口の形のアニメーション＋ルルの実演。チェックモード(?check=1)の「口の形 u-e(合宿)」からだけ入る =====
+   ・通常プレイには入口も表示もない。入口は check.js のパネルだけ(mthEnter)。camp.js の gsReady が mthTake() で入口の合図を1回だけ受けとる。
+   ・対象音は [juː](u-e)だけ。教材は1セット: 仕上げの文 MTH.sent と、その単語列 MTH.words。口のアニメは [juː] のある語(MTH.anim)だけ。
+   ・流れ(文→単語→文): ①ビフォー録音(文) → ②口の形の実演(大きな口のパネル＋お手本 "you") → ③ "you" の口まね → ④1語ずつ(カード＋お手本＋口まね)
+     → ⑤アフター録音(文) → ⑥聞き比べ(ビフォー→アフターを続けて再生。各再生ボタンつき)。
+   ・画面に日本語の説明文・点数・合否は出さない。ルルの台詞は短い英語だけ(MTH.lines)。
+   ・舞台(タスク163): 案内役は合宿ルル＝先生ルル(メガネ＋指し棒)、背景は黒板の教室。どちらも強化合宿・フォニックス画面(#phoView)の既存の絵(SVG)を複製して使う(新しい絵は作らない)。
+     この画面(.mth の間)だけ。ジムのマッスルルル・ジムの背景・合宿の本体には触らない(mthOff で元に戻る)。
+   ・発音は合宿の「聞く→言う」(gsPlayList)をそのまま使う。録音は合宿の自分の声の仕組み(gsRecOn/gsRecTake)をそのまま使い、
+     ビフォー/アフターの項目(take)だけ、合否のどちらでも録れた声を受けとって先へ進む(ブザー・お手本・言い直しはしない)。
+   ・ビフォー/アフターの声はメモリと、チェックモードの専用の置き場(IndexedDB。check_shim.js が chk1: の名前へ向ける)だけ。通常のセーブには書かない。
+   ・口のアニメとお手本の声の同期: say() を呼んだあと、声が実際に鳴り始めた瞬間を見張る(Azure の声=AZV.audio が再生中で currentTime>0 /
+     ブラウザの読み上げ=speechSynthesis.speaking)。鳴り始めたらコマ送りを始め、Azure の声のときは音声の再生位置(currentTime)でコマを決める。
+     鳴り始めが分からないとき(声なしなど)は1.5秒でコマ送りだけ始める。 */
+var MTH={
+ sent:'You put a cube of sugar in my coffee.',
+ words:['you','put','a','cube','of','sugar','in','my','coffee'],
+ anim:{you:{at:0},cube:{at:.2}},                    /* 口のアニメを出す語と、声のどこから [juː] が始まるか(声の長さに対する割合) */
+ dir:'../assets/art/mouth161/',
+ frames:['mouth-v2-ju-f1.png','mouth-v2-ju-f2.png','mouth-v2-ju-f3.png','mouth-v2-ju-f4.png','mouth-v2-ju-f5.png'],   /* タスク166: 本番素材(写真忠実版v2・[juː]・704×704固定キャンバス・透明背景)。1・2=イ 3=途中 4=ウ 5=ウ(保持) */
+ key:[0,.12,.28,.42,.55],                           /* 各コマに切りかわる位置(アニメの長さに対する割合)。最後のコマ(ウ)に着く位置は従来どおり .55 */
+ dur:[800,1200],durDef:1000,                        /* イ→ウのアニメの長さ(ミリ秒): 声の長さに合わせて、この範囲に収める */
+ waitMs:1500,
+ idleMs:1500,                                       /* ②の実演のあと、口のパネルを見ていられる時間(ミリ秒)。タップするとそのたびに待ち直す */                                       /* 声が鳴り始めたのが分からないときに、アニメだけ始めるまでの時間 */
+ rateDemo:.85,rateWord:.95,rateLine:.95,               /* タスク164: ルルの速さ。rateLine=.95 は本編の「NPC標準」で、Azure のルルでは決定値の 1.15 に置きかわる(AZV.rate)。以前の .85 は置きかわらず遅かった。rateDemo=口の実演(ゆっくり見せる)・rateWord=1語ずつのお手本 */
+ gapMs:150,                                         /* ルルの台詞のあと次へ進むまでの間(以前は gsLine の 350) */
+ recWords:false,                                    /* 単語練習で自分の声を録る(認識と同時にマイクを開く)。false=認識だけ(タスク164)。録るのはビフォー/アフターだけ */
+ maxRetake:2,                                       /* ビフォー/アフターが空のときの録り直しの上限 */
+ recSilenceMs:1200,recNoVoiceMs:6000,recMaxMs:10000,recMinBytes:2000,   /* 録音だけの聞き取り: 話し終えて静かになったら終わる／話し出さなければ終わる／上限 */
+ micGapMs:300,                                      /* 直前の声(読み上げ)が鳴りやんでから、マイクを開くまで空ける間 */
+ noResCap:3,                                        /* 単語で「聞き取れなかった」が続いたら、この回数で止まらず先へ */
+ weak:{a:'ə',of:'əv'},                              /* 弱形(文中の音)で練習する語。Azure の IPA。端末の読み上げは azvoice.js の weakNat */
+ lines:{before:'Try this one.',show:'Watch my mouth.',again:'One more time.',skip:'See you next time.',you:'Your turn!',words:'Now, word by word.',
+        after:'Now, the whole sentence.',cmp:'Listen. Before...',cmp2:'And after!',react:'Wow! Great job!'}};
+var MTHQ=0,MT=null;
+function mthEnter(go){MTHQ=Date.now();go()}
+function mthTake(){var q=MTHQ;MTHQ=0;return !!q&&Date.now()-q<4000}
+/* ---- 口のパネル(同じ固定の箱に4コマを重ね、contain・中央寄せ。表示するコマだけ不透明にする) ---- */
+function mthMouth(cls){
+ var b=el('div','mtM '+(cls||''));b.setAttribute('role','img');b.setAttribute('aria-label','mouth');
+ var ims=MTH.frames.map(function(f,i){var im=gsImgEl(MTH.dir+f,'');if(i===0)im.className='on';b.appendChild(im);return im});
+ var m={el:b,ims:ims,f:0,tok:0};b.__m=m;return m}
+function mthFrame(m,i){if(m.f===i)return;m.f=i;m.ims.forEach(function(im,k){im.className=k===i?'on':''});if(MT)MT.log.push({f:i,t:performance.now(),src:m.src||''})}
+/* お手本の声を鳴らし、鳴り始めに合わせて口を イ→ウ と動かす。cb は声が終わってから */
+function mthSay(m,text,rate,cb,voice){
+ var a=MTH.anim[text],tok=++m.tok,t0=performance.now(),st=0,D=MTH.durDef,from=0,src='',au=null,aDur=0;
+ mthFrame(m,0);
+ if(MT)MT.sync.push({w:text,t0:t0});
+ function begin(s,dur){
+  st=performance.now();src=s;m.src=s;
+  if(dur>0){D=Math.max(MTH.dur[0],Math.min(MTH.dur[1],dur*(1-(a?a.at:0))));from=(a?a.at:0)*dur}else{D=MTH.durDef;from=0}
+  if(MT)MT.sync[MT.sync.length-1]=Object.assign(MT.sync[MT.sync.length-1],{src:s,lag:Math.round(st-t0),D:Math.round(D),from:Math.round(from)})}
+ function pos(){   /* アニメの先頭からのミリ秒 */
+  if(src==='azure'&&au&&!au.paused)return au.currentTime*1000/(au.playbackRate||1)-from;
+  return performance.now()-st-from}
+ (function tick(){
+  if(m.tok!==tok||!document.body.contains(m.el))return;
+  if(!st){
+   var az=(voice!==false)&&typeof AZV!=='undefined'&&AZV&&AZV.cur&&AZV.audio&&!AZV.audio.paused&&AZV.audio.currentTime>0;
+   var nat=false;try{nat=(voice!==false)&&!(typeof AZV!=='undefined'&&AZV&&AZV.cur)&&speechSynthesis.speaking}catch(e){}
+   if(az){au=AZV.audio;aDur=isFinite(au.duration)?au.duration*1000/(au.playbackRate||1):0;begin('azure',aDur)}
+   else if(nat)begin('native',0);
+   else if(performance.now()-t0>(voice===false?0:MTH.waitMs))begin('timer',0)}
+  if(st){
+   var p=pos()/D,i=0;for(var k=0;k<MTH.key.length;k++)if(p>=MTH.key[k])i=k;
+   if(p<0)i=0;mthFrame(m,i);if(p>=1&&(src!=='azure'||!au||au.paused||au.ended)){mthFrame(m,MTH.frames.length-1);return}
+   if(p>=1.05){mthFrame(m,MTH.frames.length-1);return}}
+  requestAnimationFrame(tick)})();
+ if(voice===false){if(cb)later(D+300,cb);return}
+ spSay=true;say(text,rate||MTH.rateDemo,1.35,gd(function(){spSay=false;later(MTH.gapMs+50,function(){if(cb)cb()})}))}
+/* パネルをタップ: 口のアニメとお手本をもう一度。聞き取り中(カンペが出ている)は声を出さず、口だけ動かす(マイクがお手本を拾わないように) */
+function mthTap(m,text){
+ m.el.addEventListener('pointerdown',function(e){if(e.preventDefault)e.preventDefault();
+  if(!MT||MT.busy)return;var quiet=G.phase==='cue';MT.taps=(MT.taps||0)+1;
+  if(quiet){mthSay(m,text,0,null,false);return}
+  var w=MT.wait;MT.wait=null;if(w)clearTimeout(w.id);   /* ②の待ち時間中なら、再生が終わってから待ち直す */
+  MT.busy=1;stopSay();mthSay(m,text,MTH.rateDemo,function(){if(!MT)return;MT.busy=0;if(w)mthWait(w.fn)})})}
+/* ②のあと、少し待ってから先へ(待っているあいだに口のパネルをタップすると、もう一度見せてから待ち直す) */
+function mthWait(fn){var sd=G.sid,w={fn:fn};w.id=setTimeout(function(){if(MT&&MT.wait===w&&G.sid===sd){MT.wait=null;fn()}},MTH.idleMs);MT.wait=w}
+/* ---- カード(黒板の上の合宿のカードの位置に、文 / 単語＋小さい口 を出す) ---- */
+function mthCardInit(){
+ $m('sceneView').classList.add('mth');
+ var old=document.getElementById('mtCard');if(old&&old.parentNode)old.parentNode.removeChild(old);
+ var c=el('div','');c.id='mtCard';GS.cardBox.appendChild(c);GS.mtCard=c;
+ mthTeach()}
+/* ---- 舞台(タスク163): 強化合宿・フォニックス画面(#phoView)の教室の絵と先生ルルを、そのまま複製して161の舞台に使う ----
+   背景 = 教室のSVG(黒板・チョーク受け・木の床)から、人物のグループ(キング・ルル・影)を除いたもの。
+   ルル = 同じSVGの g.lulu(メガネ＋指し棒＋「…」の吹き出し)と、その足もとの影。ルルは左・カードは右なので、指し棒がカードのほうを向くよう左右を反転して置く。
+   CSS は .mth の間だけ(camp.css)。ジムの背景の canvas とマッスルルルのコマは隠すだけで、mthOff で元の表示に戻る。 */
+function mthTeach(){
+ var NS='http://www.w3.org/2000/svg',src=document.querySelector('#phoView .phostage > svg:not(#phoLips)');
+ var lu=src&&src.querySelector('.lulu');if(!lu||!lu.parentNode||!GS||!GS.lulu)return false;
+ var st=document.querySelector('#sceneView .stage');if(!st)return false;
+ ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});
+ var bg=src.cloneNode(true);bg.id='mtBg';bg.setAttribute('aria-hidden','true');
+ var bl=bg.querySelector('.lulu');if(bl&&bl.parentNode&&bl.parentNode.parentNode)bl.parentNode.parentNode.removeChild(bl.parentNode);   /* 人物(キング・ルル・影)のグループを除く */
+ st.insertBefore(bg,GS.box);
+ var t=document.createElementNS(NS,'svg');t.id='mtTch';t.setAttribute('class','fr on');t.setAttribute('viewBox','224 99 68 51');
+ t.setAttribute('preserveAspectRatio','xMidYMax meet');t.setAttribute('shape-rendering','crispEdges');t.setAttribute('aria-hidden','true');
+ var sh=lu.previousElementSibling;if(sh&&sh.tagName.toLowerCase()==='path')t.appendChild(sh.cloneNode(true));
+ t.appendChild(lu.cloneNode(true));
+ GS.lulu.appendChild(t);GS.mtTch=t;return true}
+function mthCardSent(){var c=GS.mtCard;c.className='sent';c.textContent='';c.appendChild(el('div','ms',MTH.sent))}
+function mthCardWord(w,noMouth){
+ var c=GS.mtCard;c.className='word';c.textContent='';var t=el('div','mw',w);c.appendChild(t);
+ t.style.fontSize=(w.length>5?34:42)+'px';
+ if(MTH.anim[w]&&!noMouth){var m=mthMouth('sm');c.appendChild(m.el);mthTap(m,w);GS.mtSmall=m;return m}
+ GS.mtSmall=null;return null}
+/* ---- 録音(ビフォー/アフター)。メモリ＋チェックモードの専用の置き場(IndexedDB)だけ ---- */
+var MTH_DB='kanpe-mouth161-v1',MTH_ST='rec';
+function mthIdb(fn){if(!window.__CHK)return;try{var q=indexedDB.open(MTH_DB,1);q.onupgradeneeded=function(){try{q.result.createObjectStore(MTH_ST)}catch(e){}};
+ q.onsuccess=function(){var db=q.result;try{fn(db,function(){try{db.close()}catch(e){}})}catch(e){try{db.close()}catch(e2){}}};q.onerror=function(){}}catch(e){}}
+function mthStore(k,r){
+ MT.rec[k]=r&&r.blob?r:null;
+ if(!MT.rec[k]){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).delete(k);tx.oncomplete=tx.onerror=tx.onabort=done});return}   /* 164: 空(無音)の録音は残さない。前の回の声が聞き比べに出ないよう消す */
+ var ty=r.blob.type||'audio/mp4',ms=r.ms,vc=r.voiced;
+ try{r.blob.arrayBuffer().then(function(buf){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).put({buf:buf,type:ty,ms:ms,voiced:vc,ts:Date.now()},k);tx.oncomplete=function(){if(MT)MT.saved[k]=1;done()};tx.onerror=tx.onabort=done})},function(){})}catch(e){}}
+function mthLoad(cb){   /* 聞き比べは専用の置き場から読む(読めなければメモリの声) */
+ var out={},n=0,fin=false;function end(){if(fin)return;fin=true;cb(out)}
+ if(!window.__CHK){out=MT.rec;end();return}
+ mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readonly'),st=tx.objectStore(MTH_ST);
+  ['before','after'].forEach(function(k){var q=st.get(k);q.onsuccess=function(){var v=q.result,own=MT.rec.hasOwnProperty(k);if(own&&!MT.rec[k]){}else if(v&&v.buf)out[k]={blob:new Blob([v.buf],{type:v.type}),ms:v.ms,voiced:v.voiced,from:'idb'};else if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()};q.onerror=function(){if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()}});
+  tx.oncomplete=tx.onerror=tx.onabort=done});
+ setTimeout(function(){if(!fin){out={before:MT.rec.before,after:MT.rec.after};end()}},2500)}
+function mthClear(){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).clear();tx.oncomplete=tx.onerror=tx.onabort=done})}
+var MTAU=null;
+function mthStopPlay(){var o=MTAU;MTAU=null;if(!o)return;try{o.au.onended=o.au.onerror=null;o.au.pause()}catch(e){}try{URL.revokeObjectURL(o.url)}catch(e){}}
+function mthPlay(r,btn,cb){   /* 自分の声を鳴らす(声は捨てない。聞き比べで何度でも) */
+ mthStopPlay();if(!r||!r.blob){if(cb)later(200,cb);return}
+ var o={url:null,au:null},fin=false,sd=G.sid;MTAU=o;if(btn)btn.classList.add('on');
+ function end(){if(fin)return;fin=true;if(btn)btn.classList.remove('on');if(MTAU===o)mthStopPlay();if(MT)MT.played.push(btn?btn.getAttribute('data-k'):'');if(cb&&G.sid===sd)later(350,cb)}
+ try{o.url=URL.createObjectURL(r.blob);o.au=new Audio(o.url);o.au.volume=Math.max(0,Math.min(1,(PREF.voice==null?100:PREF.voice)/100));
+  o.au.onended=end;o.au.onerror=end;var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(15000,(r.ms||5000)+2500))}catch(e){end()}}
+/* ---- タスク164: ルルの台詞(速さを本編の決定値に合わせる)と、声の先読み ----
+   gsLine は rate を省略すると .85 で、これは AZV.rate が 1.15 に置きかえる値(.95)ではない。口の形の流れのルルの台詞は MTH.rateLine(.95)で読んで、本編と同じ 1.15 にする。台詞のあとの間も短くする */
+function mthLine(text,cb){who.textContent='Lulu';setMsgInstant(text,'Lulu');spSay=true;say(text,MTH.rateLine,1.35,gd(function(){spSay=false;later(MTH.gapMs,cb)}))}
+/* 流れで使う声(台詞・お手本)を、GO を押した直後に先に作っておく。Azure のライブ合成は1本ごとに待ちが出るため(事前に作った声のファイルは無い)。使えないとき(声なし・オフライン・Azure オフ)は何もしない */
+function mthWarm(){
+ try{if(typeof AZV==='undefined'||!AZV||!AZV.prep)return;
+  var L=[],seen={};function add(t,r){var k=t+'|'+r;if(!seen[k]){seen[k]=1;L.push([t,r])}}
+  Object.keys(MTH.lines).forEach(function(k){add(MTH.lines[k],MTH.rateLine)});
+  add('you',MTH.rateDemo);MTH.words.forEach(function(w){add(w,MTH.anim[w]?MTH.rateDemo:MTH.rateWord)});
+  var i=0,N=2;function nxt(){
+   if(!MT||i>=L.length)return;var q=L[i++],pr=AZV.prep(q[0],q[1],1.35,'lulu');
+   if(!pr){nxt();return}
+   AZV.get(pr.vo,q[0],pr.rate).then(nxt,nxt)}
+  for(var k=0;k<N;k++)nxt();
+  if(MT)MT.warm=L.length}catch(e){}}
+/* ---- タスク164: マイクを開く前の間・聞き取れなかったときの扱い・認識の補助(setupAction の start/onend/onresult から呼ばれる。口の形の流れのときだけ) ---- */
+function mthOn(){return !!(MT&&GS&&GS.mth)}
+function mthBusy(){try{return !!((typeof AZV!=='undefined'&&AZV&&AZV.cur&&AZV.audio&&!AZV.audio.paused&&!AZV.audio.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)))}catch(e){return false}}
+function mthMicWait(fn){   /* 直前の声が鳴り終わってから micGapMs あけて、マイクを開く(Android は読み上げの直後にマイクを開くと音を取りこぼす)。true=いったん待った(あとで fn を呼ぶ) */
+ if(!mthOn())return false;
+ if(MT.micOk){MT.micOk=0;return false}
+ if(MT.micPend)return true;MT.micPend=1;var sd=G.sid;
+ (function chk(){setTimeout(function(){
+  if(!MT||G.sid!==sd){if(MT)MT.micPend=0;return}
+  if(mthBusy()){chk();return}
+  MT.micPend=0;if(!(G.phase==='cue'||G.phase==='retry'||G.phase==='assist'))return;
+  MT.micOk=1;fn()},MTH.micGapMs)})();return true}
+function mthGhost(it){   /* 認識が始まらないまま(onaudiostart なし)終わったとき、2回までは同じ項目の聞き取りを黙ってやり直す */
+ if(!mthOn()||!GS.cur||GS.cur.take)return false;GS.cur.ghost=(GS.cur.ghost||0)+1;if(MT)MT.ghosts=(MT.ghosts||0)+1;return GS.cur.ghost<=2}
+function mthNoWord(it){   /* 単語で聞き取れなかったのが noResCap 回続いたら、ルルが言って先へ(止まらない)。true=先へ進めた */
+ if(!mthOn()||it.take)return false;it.nrc=(it.nrc||0)+1;if(it.nrc<MTH.noResCap)return false;
+ var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}gsRecDrop();
+ MT.skipped=(MT.skipped||0)+1;
+ gsModelOnce(it.text,function(){if(G.sid===sd)gsAfter()});return true}
+var MTH_ALT={a:['a','uh','ah','eh','er','ay','huh','uhh']};
+function mthAlt(rs,tg){   /* 1語の練習: 候補(maxAlternatives)のどれかに目標の語があれば、それを聞こえた語にする。弱形の「a」は uh なども通す */
+ if(!mthOn()||!tg||tg.length!==1||!rs)return null;
+ var t=String(tg[0]).toLowerCase().replace(/[^a-z']/g,''),ok=MTH_ALT[t]||[t],i,j;
+ for(i=0;i<rs.length;i++){var a=rs[i],ws=String(a&&a.transcript||'').toLowerCase().split(/[^a-z']+/).filter(Boolean);
+  for(j=0;j<ws.length;j++)if(ok.indexOf(ws[j])>=0)return {transcript:t,confidence:a.confidence||0}}
+ return null}
+/* ---- タスク164: ビフォー/アフターは「録音だけ」(音声認識と同時にマイクを開かない)。話し終えて静かになったら終わる。声が入ったかも音量で見る ---- */
+function mthRecNow(){return mthOn()&&!!(GS.cur&&GS.cur.take)&&gsRecOK()}
+function mthRecListen(onLive,onDone){
+ var st={fin:false,stream:null,mr:null,parts:[],ty:'',t0:0,ctx:null,tm:0},voiced=null,frames=0,lastV=0,floor=null,thr=.02,ana=null,buf=null;
+ function rel(){try{if(st.tm)clearInterval(st.tm)}catch(e){}st.tm=0;try{if(st.stream)st.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}st.stream=null;try{if(st.ctx&&st.ctx.close)st.ctx.close()}catch(e){}st.ctx=null}
+ function finish(report){
+  if(st.fin)return;st.fin=true;var mr=st.mr,parts=st.parts,ty=st.ty,ms=Date.now()-st.t0;
+  function out(){rel();if(!report)return;var b=null;try{if(parts.length)b=new Blob(parts,{type:ty})}catch(e){}
+   onDone({blob:b&&b.size?b:null,ms:ms,voiced:voiced,peak:Math.round((st.peak||0)*1000)/1000})}
+  if(!mr||mr.state==='inactive'){out();return}
+  var d=false;function once(){if(d)return;d=true;out()}
+  mr.onstop=once;try{mr.stop()}catch(e){once()}setTimeout(once,parts.length?150:700)}
+ st.abort=function(){st.fin=true;try{if(st.mr){st.mr.ondataavailable=null;st.mr.onstop=null;if(st.mr.state!=='inactive')st.mr.stop()}}catch(e){}st.parts=[];rel()};
+ st.stop=function(){finish(true)};
+ try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  if(st.fin){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}return}
+  st.stream=stream;
+  try{var ty=gsRecTy(),mr=ty?new MediaRecorder(stream,{mimeType:ty}):new MediaRecorder(stream);st.mr=mr;st.ty=mr.mimeType||ty||'audio/mp4';
+   mr.ondataavailable=function(e){if(e.data&&e.data.size)st.parts.push(e.data)};st.t0=Date.now();mr.start(100)}
+  catch(e){rel();st.fin=true;onDone({blob:null,ms:0,voiced:null,err:'rec'});return}
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){var cx=new AC();st.ctx=cx;if(cx.state==='suspended'&&cx.resume)cx.resume();
+   ana=cx.createAnalyser();ana.fftSize=1024;cx.createMediaStreamSource(stream).connect(ana);buf=new Float32Array(ana.fftSize)}}catch(e){ana=null}
+  st.peak=0;var t0=Date.now(),calib=[];
+  st.tm=setInterval(function(){
+   if(st.fin)return;var now=Date.now(),el0=now-t0,rms=-1;
+   if(ana&&st.ctx&&st.ctx.state==='running'){try{ana.getFloatTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++)sum+=buf[i]*buf[i];rms=Math.sqrt(sum/buf.length)}catch(e){rms=-1}}
+   if(rms>=0){
+    if(rms>st.peak)st.peak=rms;
+    if(el0<400){calib.push(rms)}else{
+     if(floor===null){floor=calib.length?Math.min.apply(null,calib):0;thr=Math.max(.02,floor*3)}
+     if(rms>thr){frames++;lastV=now;if(frames>=4)voiced=true}}
+    if(voiced===true&&now-lastV>MTH.recSilenceMs){finish(true);return}
+    if(voiced!==true&&el0>MTH.recNoVoiceMs){voiced=false;finish(true);return}
+   }else if(el0>4000){finish(true);return}          /* 音量が測れない(解析が動かない)ときは、決めた長さ(4秒)で終わる。声が入ったかは分からない(voiced=null) */
+   if(el0>MTH.recMaxMs){if(voiced===null&&rms>=0)voiced=false;finish(true)}},50);
+  if(onLive)onLive()
+ },function(){st.fin=true;onDone({blob:null,ms:0,voiced:false,err:'mic'})})}catch(e){return null}
+ return st}
+function mthValid(r){return !!(r&&r.blob&&r.blob.size>=MTH.recMinBytes&&r.voiced!==false)}
+/* 録れた声を受けとる。空(無音・録れていない)なら、褒めずに「One more time.」で録り直し(上限 maxRetake 回)。上限を超えたら先へ(その声は使わない) */
+function mthTakeDone(it,r){
+ if(!MT)return;
+ G.phase='idle';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
+ var k=it.key||'',ok=mthValid(r),sd=G.sid;
+ MT.tries=MT.tries||{};MT.tries[k]=(MT.tries[k]||0)+1;
+ if(MT.log)MT.log.push({take:k,ok:ok,n:MT.tries[k],size:r&&r.blob?r.blob.size:0,voiced:r?r.voiced:null,peak:r&&r.peak});
+ if(!ok&&!(r&&r.err==='mic')&&MT.tries[k]<=MTH.maxRetake){   /* マイクが許可されていないとき(err=mic)は、録り直しを繰り返さず先へ */
+ mthLine(MTH.lines.again,function(){if(G.sid===sd&&MT)gsAsk(it)});return}
+ var f=it.take;it.take=null;if(f)f(ok?r:null);later(300,gsAfter)}
+function mthTakeItem(k,npc){return {cue:gsStar(MTH.sent),i:null,text:MTH.sent,kind:'whole',npc:npc,key:k,take:function(r){mthStore(k,r)}}}
+function mthRun(){
+ MT={gs:GS,rec:{},saved:{},played:[],log:[],sync:[],step:'',busy:0};
+ try{if(typeof AZV!=='undefined'&&AZV){AZV.weak=MTH.weak;AZV.weakOn=true}}catch(e){}   /* 164: 1語の a・of は文中の弱形で読む */
+ if(!GS.mtCard)mthCardInit();
+ mthWarm();mthStep1()}
+function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
+function mthStep1(){   /* ① ビフォー録音 */
+ mthStep('before');mthCardSent();
+ mthLine(MTH.lines.before,function(){gsPlayList([mthTakeItem('before',MTH.lines.before)],mthStep2)})}
+function mthStep2(){   /* ② 口の形の実演: 大きな口のパネル(下の枠)。カードには "you" */
+ mthStep('show');mthCardWord('you',true);   /* 実演のあいだ、カードは語だけ(口は下の大きいパネルだけ) */
+ clearPanel();
+ var m=mthMouth('big');panel.appendChild(m.el);mthTap(m,'you');GS.mtBig=m;
+ mthLine(MTH.lines.show,function(){
+  MT.busy=1;mthSay(m,'you',MTH.rateDemo,function(){
+   later(300,function(){who.textContent='Lulu';setMsgInstant(MTH.lines.again,'Lulu');
+    mthSay(m,'you',MTH.rateDemo,function(){MT.busy=0;mthWait(mthStep3)})})})})}
+function mthStep3(){   /* ③ "you" の口まね(合宿の発音の流れ。点数は出ない) */
+ mthStep('you');GS.mtBig=null;mthCardWord('you');   /* カードの語に小さい口(タップで口をもう一度) */
+ gsPlayList([{cue:'*you*',i:null,text:'you',kind:'word',npc:MTH.lines.you}],function(){later(300,mthStep4)})}
+function mthStep4(){   /* ④ 1語ずつ: カード＋お手本(you・cube は小さい口も)＋口まね */
+ mthStep('words');
+ mthLine(MTH.lines.words,function(){
+  (function next(k){
+   if(k>=MTH.words.length){later(300,mthStep5);return}
+   var w=MTH.words[k],m=mthCardWord(w);MT.wi=k;clearPanel();gsBig(w);
+   var go=function(){gsPlayList([{cue:'*'+w+'*',i:null,text:w,kind:'word'}],function(){later(250,function(){next(k+1)})})};
+   if(m)mthSay(m,w,MTH.rateWord,go);
+   else{spSay=true;say(w,MTH.rateWord,1.35,gd(function(){spSay=false;later(MTH.gapMs+50,go)}))}})(0)})}
+function mthStep5(){   /* ⑤ アフター録音 */
+ mthStep('after');mthCardSent();clearPanel();
+ mthLine(MTH.lines.after,function(){gsPlayList([mthTakeItem('after',MTH.lines.after)],mthStep6)})}
+function mthStep6(){   /* ⑥ 聞き比べ: ビフォー→アフターを続けて再生。ボタンでいつでも聞き直せる。点数・合否は出さない。アフターが録れていない(空)ときは褒めない */
+ mthStep('cmp');mthCardSent();clearPanel();
+ mthLoad(function(rec){
+  if(!MT)return;
+  if(!mthValid(rec.before))rec.before=null;if(!mthValid(rec.after))rec.after=null;
+  MT.cmp=rec;
+  var box=el('div','mtCmp'),bb=el('button','btn sub','▶ Before'),ba=el('button','btn sub','▶ After'),ok=el('button','btn go','OK');
+  [bb,ba,ok].forEach(function(b){b.type='button'});bb.setAttribute('data-k','before');ba.setAttribute('data-k','after');
+  if(!rec.before)bb.disabled=true;if(!rec.after)ba.disabled=true;
+  var row=el('div','row');row.appendChild(bb);row.appendChild(ba);box.appendChild(row);ok.hidden=true;box.appendChild(ok);panel.appendChild(box);
+  var auto=true;
+  bb.addEventListener('click',function(){if(auto)return;stopSay();mthPlay(rec.before,bb)});
+  ba.addEventListener('click',function(){if(auto)return;stopSay();mthPlay(rec.after,ba)});
+  ok.addEventListener('click',function(){ok.disabled=true;mthStopPlay();gsEnd()});
+  function done(){auto=false;ok.hidden=false}
+  if(!rec.after){   /* アフターが無い: 褒めない。ビフォーだけ聞けるようにして、先へ */
+   MT.noPraise=1;mthLine(MTH.lines.skip,function(){if(rec.before)mthLine(MTH.lines.cmp,function(){mthPlay(rec.before,bb,done)});else done()});return}
+  if(!rec.before){mthLine(MTH.lines.cmp2,function(){mthPlay(rec.after,ba,function(){mthLine(MTH.lines.react,done)})});return}
+  mthLine(MTH.lines.cmp,function(){mthPlay(rec.before,bb,function(){
+   mthLine(MTH.lines.cmp2,function(){mthPlay(rec.after,ba,function(){
+    mthLine(MTH.lines.react,done)})})})})})}
+/* camp.js から: ビフォー/アフターの項目(take)が判定を終えたら、録れた声を受けとって先へ(合否は見せない) */
+function mthTakeEnd(it){
+ G.phase='idle';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
+ gsRecTake(function(r){mthTakeDone(it,r&&r.blob?{blob:r.blob,ms:r.ms,voiced:null}:null)})}
+/* camp.js から(認識を使う経路のとき=録音だけの聞き取りが使えない端末): ビフォー/アフターで聞き取れなかったとき。録れた声があればそれを受けとる。
+   なければもう一度聞く(2回目も聞き取れなければ受けとって、空なら録り直しの上限まで) */
+function mthNoRes(it){
+ G.phase='gsfail';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
+ MT.nr=(MT.nr||0)+1;var sd=G.sid;
+ gsRecTake(function(r){if(G.sid!==sd)return;
+  if((r&&r.blob&&r.blob.size>2000)||MT.nr>=2){MT.nr=0;mthTakeDone(it,r&&r.blob?{blob:r.blob,ms:r.ms,voiced:null}:null)}
+  else gsAsk(it)})}
+function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;try{if(typeof AZV!=='undefined'&&AZV)AZV.weakOn=false}catch(e){}
+ ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}
+/* ===== カールおじさんのテーマ(タスク167): 登場のたびに毎回同じ短いモチーフを鳴らす。差し替えはこのファイルだけ =====
+   ・ゲームの流儀(少ない音数・チップ音・ドライ。残響なし)。音は既存の効果音の部品(Snd.notes。四角波/三角波・強化合宿のクリア音と同じ作り)で鳴らす。
+   ・音の ON/OFF・BGM の音量(せってい)に従う(BGM と同じ出口 master を通る)。音がオフなら鳴らない。
+   ・差し替え方:
+     (1) 音を変える  … 下の CARL_THEME.notes を書きかえる。1行 = [始まり(秒), 音の高さ(MIDI番号 60=ド4), 長さ(秒), 波形, 音量]
+     (2) 録音や作曲ファイルにする … tour/assets/audio/ などに mp3 を置き、CARL_THEME.file にそのパス(ページからの相対)を入れる。
+         file があれば notes は使わない(読めなかったときだけ notes で鳴らす)。
+   ・初版: メロディ8音(四角波)＋低音3音(三角波)＝11音・約1.7秒。
+     「タタタ・ターン」と上がって目の前に現れ、「トッ・トッ・トッ」と杖で下りてきて「ポーン」と落ち着く。 */
+var CARL_THEME={
+ file:'',
+ vol:.08,
+ notes:[
+  [0.00,67,.09,'square'],[0.10,72,.09,'square'],[0.20,76,.09,'square'],[0.30,79,.20,'square'],   /* ソ・ド・ミ・ソ(上がって現れる) */
+  [0.62,77,.11,'square'],[0.80,74,.11,'square'],[0.98,71,.11,'square'],                          /* ファ・レ・シ(杖でとことこ) */
+  [1.20,72,.50,'square'],                                                                         /* ド(落ち着く) */
+  [0.30,48,.26,'triangle',.11],[0.98,43,.18,'triangle',.11],[1.20,48,.50,'triangle',.11]           /* 低音 */
+ ]};
+/* 鳴らす。鳴らせたら true */
+function carlTheme(){
+ var T=CARL_THEME;
+ if(T.file){try{var on=localStorage.getItem('kd_snd')!=='off';if(on){var a=new Audio(T.file);a.volume=Math.max(0,Math.min(1,(PREF.bgm==null?70:PREF.bgm)/100));
+  var p=a.play();if(p&&p.catch)p.catch(function(){carlThemeChip()});carlTheme.last={src:'file'};return true}}catch(e){}}
+ return carlThemeChip()}
+function carlThemeChip(){
+ var T=CARL_THEME,L=T.notes.map(function(n){return [n[0],440*Math.pow(2,(n[1]-69)/12),n[2],n[3]||'square',n[4]||T.vol]});
+ var ok=false;try{ok=!!(typeof Snd!=='undefined'&&Snd.notes&&Snd.notes(L))}catch(e){}
+ carlTheme.last={src:'chip',n:L.length,ok:ok,len:Math.max.apply(null,T.notes.map(function(n){return n[0]+n[2]}))};
+ return ok}
+/* ===== カールおじさんの突然登場(タスク167・2026-12-10 キング決定) =====
+   ・旧「ルル5回で合宿」(ヘルプを使い切ると強化合宿)の代わり。裏で数えた「ルルに発音させた回数」(carl_count.js)が目安(1回目5・以後4〜6)に届くと、
+     次の「場所の移動」(地図で別の場所へ歩いたとき。onNode の歩きのあと)で、ドラクエの敵のように画面が切り替わってカールが現れる。
+   ・登場のたびに同じテーマ(carl_theme.js の1か所)。老眼で読めないものを「読んでくれんか」と差し出す。
+     ▶ 読む → タスク161の練習(文→単語→文＋ビフォーアフター・先生ルル・口の形)をそのまま使い、読む文だけ差しかえる(MTH.sent / MTH.words)。新しい練習の仕組みは作らない。
+     ▶ あとで → 罰なし。行こうとしていた場所へそのまま入る。数えた回数はそのままなので、後の移動でまた来る。
+   ・名前: はじめは「おじいさん」。3回目の遭遇で本人が名乗り、以後「カール」。遭遇スクリプトは3回分(手紙／チケット／伝言メモ)。4回目以降は3つを順に使い回す。
+   ・この画面に出す言葉: カールの台詞と選択肢は英語(場面の台詞・選択肢を英語だけにする決まり)。話し手の札だけ日本語(既存の場面の札と同じ)。数・点数は出さない。
+   ・カールの声は声の割り当て表に行がないので、従来の読み上げ(低め・ゆっくり)。表に足すかは PM が決める。
+   ・この画面は tour/(161の練習の部品があるページ)だけで起きる。チェックモードの点検パネルから直接呼べる(carlTest)。 */
+var CARL={
+ dir:'../assets/art/carl/',
+ img:{base:'carl-base.png',offer:'carl-offer.png',smile:'carl-smile.png',surprise:'carl-surprise.png',dazed:'carl-dazed.png'},
+ who:{anon:'おじいさん',named:'カール'},
+ rate:.85,pitch:.7,          /* カールの声(従来の読み上げ) */
+ gapMs:700,                  /* 台詞を言い終えてから次の台詞までの間(タップで早送り) */
+ choice:{read:"Sure! I'll read it.",later:'Sorry, maybe later.'},
+ later:[['base','Oh, all right. Maybe next time.']],
+ /* 台詞 = [顔, 英語, {name:1 = この台詞から名前の札にかわる}] */
+ scripts:[
+  {item:'letter',
+   meet:[['surprise','Oh! Hello there!'],['base',"Hmm... I can't read this letter. My eyes are too old."],['offer','Could you read it for me?']],
+   sent:'Thank you for the tea. See you soon.',
+   thanks:[['smile',"Ah, it's from my old friend! Thank you!"]]},
+  {item:'ticket',
+   meet:[['surprise',"Oh! It's you again!"],['base',"I have a ticket, but I can't read it."],['offer','Where do I go? Could you read it for me?']],
+   sent:'Your gate is twelve. Thank you!',
+   thanks:[['dazed','Twelve? ...Or was it twenty?'],['smile','Ha ha! Gate twelve. Thank you, my friend!']]},
+  {item:'memo',
+   meet:[['surprise','Oh! There you are!'],['base',"Someone gave me this note. I can't read it."],['offer','Would you read it for me?']],
+   sent:'You left your reading glasses at the front desk.',
+   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
+ /* 4回目以降(名前が分かったあと): 3つを順に使い回す。文は1つずつだけ別のもの(量産は別タスク) */
+ again:[
+  {item:'letter',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. Another letter came, but I can't read it."],['offer','Could you read it for me?']],
+   sent:'Thank you for the flowers. See you on Sunday.',
+   thanks:[['smile','Flowers! How nice. Thank you!']]},
+  {item:'ticket',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my ticket again."],['offer','Could you read it for me?']],
+   sent:'Your bus leaves at nine. Thank you!',
+   thanks:[['dazed','Nine... in the morning? Or at night?'],['smile','Ha ha! Thank you, my friend!']]},
+  {item:'memo',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
+   sent:'Thank you for the cake. You are so kind.',
+   thanks:[['smile',"Cake? I don't remember any cake! Ha ha! Thank you!"]]}]};
+var CE=null,CARL_RUN=null,CARL_MTH0=null;
+/* 読む文 → 1語ずつの語(小文字・記号なし・同じ語は1回) */
+function carlWords(s){var o=[];String(s).toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).forEach(function(w){if(w&&o.indexOf(w)<0)o.push(w)});return o}
+function carlScript(n){return n<CARL.scripts.length?CARL.scripts[n]:CARL.again[(n-CARL.scripts.length)%CARL.again.length]}
+/* 遭遇できるページ・状態か(161の部品・合宿の場面があり、旅が始まっていて、賢者の広間でも合宿のタブでもない。声を出さないモードでは来ない) */
+function carlReady(){
+ try{return typeof mthEnter==='function'&&typeof gsReady==='function'&&!!PBY.camp&&!!DLG.camp_demo1&&(!!save.ticket||!!window.__CHK)&&MODE!=='sage'&&MODE!=='camp'&&!PREF.silent&&!G.camp&&!CE}catch(e){return false}}
+/* onNode の歩きのあと(build.py の差しこみ)。現れたら true(行き先には、カールのあとで入る) */
+function carlMove(id){if(!carlReady()||!carlDue())return false;carlMeet(carlSv().n,id);return true}
+/* ---- 画面 ---- */
+function carlImg(f){var i=new Image();i.alt='';i.draggable=false;i.src=CARL.dir+CARL.img[f];return i}
+function carlBuild(){
+ var o=document.getElementById('carlEnc');if(o&&o.parentNode)o.parentNode.removeChild(o);
+ var r=el('div','');r.id='carlEnc';r.setAttribute('role','dialog');r.setAttribute('aria-label','encounter');
+ var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
+ Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
+ win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
+ inn.appendChild(win);inn.appendChild(say);inn.appendChild(opts);r.appendChild(inn);
+ var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
+ return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts}}
+function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
+ CE.ui.fig.classList.remove('pop');void CE.ui.fig.offsetWidth;CE.ui.fig.classList.add('pop')}
+function carlWho(){var c=carlSv();return c.named?CARL.who.named:CARL.who.anon}
+/* 台詞を順に。各台詞は文字を出してカールの声で読み、言い終えて少し待つかタップで次へ */
+function carlLines(list,done){
+ var tok=CE.tok=(CE.tok||0)+1;
+ (function step(i){
+  if(!CE||CE.tok!==tok)return;
+  if(i>=list.length){CE.ui.nx.classList.remove('on');CE.tap=null;done();return}
+  var L=list[i],moved=false;
+  if(L[2]&&L[2].name){var c=carlSv();c.named=1;storeSave()}
+  carlFace(L[0]);CE.ui.who.textContent=carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent});
+  function go(){if(moved||!CE||CE.tok!==tok)return;moved=true;clearTimeout(CE.tm);CE.tap=null;stopSay();step(i+1)}
+  CE.tap=go;   /* 読み上げ中でもタップで次へ */
+  say(L[1],CARL.rate,CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},'carl')})(0)}
+/* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出して読み上げる */
+function carlChoose(){
+ var box=CE.ui.opts;box.textContent='';box.hidden=false;var btns=[],cur=0;
+ function sel(i){cur=i;btns.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+ [['read',CARL.choice.read],['later',CARL.choice.later]].forEach(function(q,i){
+  var b=el('button','ceOpt');b.type='button';b.setAttribute('data-k',q[0]);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','nm',q[1]));
+  ['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})});
+  b.addEventListener('click',function(){if(CE.picked)return;CE.picked=q[0];stopSay();btns.forEach(function(x){x.disabled=true});if(q[0]==='read')carlRead();else carlLater()});
+  btns.push(b);box.appendChild(b)});
+ box.onkeydown=function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=(cur+1)%btns.length;sel(n);btns[n].focus({preventScroll:true})}};
+ sel(0);
+ say(CARL.choice.read,1,1,function(){if(CE&&!CE.picked)say(CARL.choice.later,1,1,null,'king')},'king')}
+/* 遭遇の始まり: 地図の音を止め、テーマを鳴らし、黒い帯が閉じて(約0.5秒)、驚いた顔で現れる */
+function carlMeet(n,dest){
+ var sc=carlScript(n);
+ G.sid++;clearTimers();stopSay();try{Snd.go(null)}catch(e){}
+ CE={n:n,sc:sc,dest:dest||null,ui:carlBuild(),log:[],tok:0,picked:null,t0:Date.now()};
+ G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('flash');ui.say.hidden=true;
+ ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ CE.theme=carlTheme();
+ setTimeout(function(){if(!CE||CE.sc!==sc)return;ui.root.classList.remove('flash');ui.root.classList.add('on');ui.say.hidden=false;
+  carlLines(sc.meet,carlChoose)},560)}
+function carlClose(){var c=CE;CE=null;if(c&&c.tm)clearTimeout(c.tm);stopSay();var r=document.getElementById('carlEnc');if(r&&r.parentNode)r.parentNode.removeChild(r);if(G.view==='carl')G.view='map';return c}
+/* 行こうとしていた場所へ(チェックモードから直接呼んだときは地図へ) */
+function carlGo(dest){if(dest&&PBY[dest]){G.view='map';enterPlace(dest)}else showMap()}
+/* ▶ あとで: 罰なし。数えた回数はそのまま(後の移動でまた来る) */
+function carlLater(){CE.ui.opts.hidden=true;carlLines(CARL.later,function(){var c=carlClose();carlGo(c&&c.dest)})}
+/* ▶ 読む: 161の練習へ。読む文だけ差しかえる(GO の画面の黒板の文も、この文になる) */
+function carlRead(){
+ var c=carlClose(),sc=c.sc;
+ CARL_RUN={n:c.n,sc:sc,dest:c.dest};carlMth(sc);
+ mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})}
+function carlMth(sc){if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
+ if(sc){MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
+/* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
+function carlDone(){
+ var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
+ var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);storeSave();
+ showMap();try{Snd.go(null)}catch(e){}
+ CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('on');
+ ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ carlLines(r.sc.thanks,function(){var e=carlClose();carlGo(e&&e.dest)})}
+/* 161 の部品への差しこみ(161 のファイルは変えない。ここで包む) */
+(function(){
+ if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
+ var end0=gsEnd,off0=mthOff,ent0=mthEnter;
+ gsEnd=function(){if(!CARL_RUN||!GS||!GS.mth)return end0.apply(this,arguments);
+  gsHi(null);G.phase='clear';Snd.jingle('clear');later(1600,carlDone)};
+ /* 練習の画面を閉じたら(読み終わり・途中で ✕): 文を161の元に戻す。途中でやめたときは読んだことにならない(数えた回数はそのまま=後の移動でまた来る) */
+ mthOff=function(){var r=off0.apply(this,arguments);CARL_RUN=null;carlMth(null);return r};
+ mthEnter=function(go){if(!CARL_RUN)carlMth(null);return ent0.apply(this,arguments)};
+})();
+/* チェックモードの確認(点検パネル): k回目の遭遇をすぐ出す(k=0,1,2…)。名前の札は k に合わせる(3回目=名前不明から始まって名乗る) */
+function carlTest(k){var c=carlSv();c.n=k;c.named=k>=CARL.scripts.length?1:0;storeSave();if(G.view!=='map')showMap();carlMeet(k,null)}
+/* チェックモード: 次の移動で出るようにする(回数を目安まで進める) */
+function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);storeSave()}
+
+
 var phoQ=/[?&]pho=(\d)/.exec(location.search);if(phoQ){var PLAN={fw:["fine","fountain","flight"],mw:[{w:"fine",h:"hine"},{w:"flight",h:"hlight"},{w:"food",h:"hood"}],ss:["That is fine. Please bring it to the room."]};var sn=+phoQ[1],sq=/[&?]snd=(\w+)/.exec(location.search),sd=sq&&SND[sq[1]]?sq[1]:'f';if(sd!=='f')PLAN.fw=SND[sd].def.slice();showPho({fw:PLAN.fw,snd:sd,mw:PLAN.mw,ss:PLAN.ss,stages:sn===1?[1,2,3]:[sn]},true)}
 requestAnimationFrame(frame);
 })();
