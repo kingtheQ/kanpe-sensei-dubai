@@ -1937,6 +1937,20 @@ o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listenin
 o = rep(o, "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){", "function onPass(){\n if(typeof DREC!=='undefined'&&DREC.echoPass(onPass))return;\n if(G.scene&&G.scene.d&&G.scene.d.camp78){")
 o = rep(o, "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n", "function onFail(){\n if(typeof DREC!=='undefined')DREC.echoFail();\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
 o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');", "if(G.scene&&G.scene.d&&G.scene.d.camp78){if(GS&&GS.cur&&GS.cur.take&&typeof mthTakeEnd==='function'){mthTakeEnd(GS.cur);return}gsRecDrop();Snd.jingle('pass');")   # タスク161: ビフォー/アフターの録音(チェックモード限定)は、合否の音を鳴らさず、録れた声を受けとって先へ
+# ---- タスク164: 口の形の流れ(mth)の聞き取り。どれも mthOn()(口の形の流れの最中)のときだけ働く。通常の場面・ジムの合宿は今のまま ----
+o = rep(o, "  stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';\n  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n",
+ "  stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';\n"
+ "  if(typeof mthOn==='function'&&mthOn()){\n"
+ "   if(mthMicWait(start))return;   /* 直前の声が鳴りやんでから、少し空けてマイクを開く */\n"
+ "   if(mthRecNow()){   /* ビフォー/アフター: 認識を使わず録音だけ(同時にマイクを2つ開かない) */\n"
+ "    var q=mthRecListen(function(){if(rec===q&&listening)micLive(act)},function(res){if(rec!==q)return;rec=null;listening=false;Snd.duck(0);if(!alive())return;setIdle();mthTakeDone(GS.cur,res)});\n"
+ "    if(q){rec=q;listening=true;micPrep(act);Snd.duck(1);later(1500,function(){if(rec===q&&listening&&act.classList.contains('prep'))micLive(act)});return}}}\n"
+ "  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n")
+o = rep(o, "   if(rs.isFinal){got=true;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};",
+ "   if(rs.isFinal){got=true;if(typeof mthAlt==='function')alt=mthAlt(rs,tgToks)||alt;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};")
+o = rep(o, "   setIdle();if(got)return;\n   if(errCode==='network')",
+ "   setIdle();if(got)return;\n   if(!lastInt&&!r.__aud&&(!errCode||errCode==='no-speech'||errCode==='aborted')&&typeof mthGhost==='function'&&mthGhost()){later(300,function(){if(alive()&&!rec&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist'))start()});return}   /* 164: 認識が始まらないまま終わったときは、黙って聞き直す */\n   if(errCode==='network')")
+o = rep(o, "r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};", "r.onaudiostart=function(){r.__aud=1;if(rec===r&&listening)micLive(act)};")
 # ---- 合宿のカード(タスク128): ルルのヘルプを使い切ったあとの「強化合宿へ」(addHelp のボタン)だけ、マッチョルルの合宿(カード1枚)につなぐ。
 #      マップのボタン(言えなかった単語)・スパルタの日の入口は今までの強化合宿のまま(カードが出るのは「ヘルプを使い切ったとき」だけ)。ナイロビ(tour/)だけ
 o = rep(o, "h.textContent='\\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){startCamp()})}", "h.textContent='\\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){gsFromHelp()})}")

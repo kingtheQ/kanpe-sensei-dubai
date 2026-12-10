@@ -21,10 +21,17 @@ var MTH={
  key:[0,.15,.35,.55],                               /* 各コマに切りかわる位置(アニメの長さに対する割合) */
  dur:[800,1200],durDef:1000,                        /* イ→ウのアニメの長さ(ミリ秒): 声の長さに合わせて、この範囲に収める */
  waitMs:1500,
- idleMs:2500,                                       /* ②の実演のあと、口のパネルを見ていられる時間(ミリ秒)。タップするとそのたびに待ち直す */                                       /* 声が鳴り始めたのが分からないときに、アニメだけ始めるまでの時間 */
- rateDemo:.7,rateWord:.75,
- lines:{before:'Try this one.',show:'Watch my mouth.',again:'One more time.',you:'Your turn!',words:'Now, word by word.',
-        after:'Now, the whole sentence.',cmp:'Listen. Before...',cmp2:'And after!',react:'Wow! Great job!',react0:'Great job!'}};
+ idleMs:1500,                                       /* ②の実演のあと、口のパネルを見ていられる時間(ミリ秒)。タップするとそのたびに待ち直す */                                       /* 声が鳴り始めたのが分からないときに、アニメだけ始めるまでの時間 */
+ rateDemo:.85,rateWord:1,rateLine:.95,               /* タスク164: ルルの速さ。rateLine=.95 は本編の「NPC標準」で、Azure のルルでは決定値の 1.15 に置きかわる(AZV.rate)。以前の .85 は置きかわらず遅かった。rateDemo=口の実演(ゆっくり見せる)・rateWord=1語ずつのお手本 */
+ gapMs:150,                                         /* ルルの台詞のあと次へ進むまでの間(以前は gsLine の 350) */
+ recWords:false,                                    /* 単語練習で自分の声を録る(認識と同時にマイクを開く)。false=認識だけ(タスク164)。録るのはビフォー/アフターだけ */
+ maxRetake:2,                                       /* ビフォー/アフターが空のときの録り直しの上限 */
+ recSilenceMs:1200,recNoVoiceMs:6000,recMaxMs:10000,recMinBytes:2000,   /* 録音だけの聞き取り: 話し終えて静かになったら終わる／話し出さなければ終わる／上限 */
+ micGapMs:300,                                      /* 直前の声(読み上げ)が鳴りやんでから、マイクを開くまで空ける間 */
+ noResCap:3,                                        /* 単語で「聞き取れなかった」が続いたら、この回数で止まらず先へ */
+ weak:{a:'ə',of:'əv'},                              /* 弱形(文中の音)で練習する語。Azure の IPA。端末の読み上げは azvoice.js の weakNat */
+ lines:{before:'Try this one.',show:'Watch my mouth.',again:'One more time.',skip:'See you next time.',you:'Your turn!',words:'Now, word by word.',
+        after:'Now, the whole sentence.',cmp:'Listen. Before...',cmp2:'And after!',react:'Wow! Great job!'}};
 var MTHQ=0,MT=null;
 function mthEnter(go){MTHQ=Date.now();go()}
 function mthTake(){var q=MTHQ;MTHQ=0;return !!q&&Date.now()-q<4000}
@@ -60,7 +67,7 @@ function mthSay(m,text,rate,cb,voice){
    if(p>=1.05){mthFrame(m,3);return}}
   requestAnimationFrame(tick)})();
  if(voice===false){if(cb)later(D+300,cb);return}
- spSay=true;say(text,rate||MTH.rateDemo,1.35,gd(function(){spSay=false;later(350,function(){if(cb)cb()})}))}
+ spSay=true;say(text,rate||MTH.rateDemo,1.35,gd(function(){spSay=false;later(MTH.gapMs+50,function(){if(cb)cb()})}))}
 /* パネルをタップ: 口のアニメとお手本をもう一度。聞き取り中(カンペが出ている)は声を出さず、口だけ動かす(マイクがお手本を拾わないように) */
 function mthTap(m,text){
  m.el.addEventListener('pointerdown',function(e){if(e.preventDefault)e.preventDefault();
@@ -104,14 +111,15 @@ var MTH_DB='kanpe-mouth161-v1',MTH_ST='rec';
 function mthIdb(fn){if(!window.__CHK)return;try{var q=indexedDB.open(MTH_DB,1);q.onupgradeneeded=function(){try{q.result.createObjectStore(MTH_ST)}catch(e){}};
  q.onsuccess=function(){var db=q.result;try{fn(db,function(){try{db.close()}catch(e){}})}catch(e){try{db.close()}catch(e2){}}};q.onerror=function(){}}catch(e){}}
 function mthStore(k,r){
- MT.rec[k]=r&&r.blob?r:null;if(!MT.rec[k])return;
- var ty=r.blob.type||'audio/mp4',ms=r.ms;
- try{r.blob.arrayBuffer().then(function(buf){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).put({buf:buf,type:ty,ms:ms,ts:Date.now()},k);tx.oncomplete=function(){if(MT)MT.saved[k]=1;done()};tx.onerror=tx.onabort=done})},function(){})}catch(e){}}
+ MT.rec[k]=r&&r.blob?r:null;
+ if(!MT.rec[k]){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).delete(k);tx.oncomplete=tx.onerror=tx.onabort=done});return}   /* 164: 空(無音)の録音は残さない。前の回の声が聞き比べに出ないよう消す */
+ var ty=r.blob.type||'audio/mp4',ms=r.ms,vc=r.voiced;
+ try{r.blob.arrayBuffer().then(function(buf){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).put({buf:buf,type:ty,ms:ms,voiced:vc,ts:Date.now()},k);tx.oncomplete=function(){if(MT)MT.saved[k]=1;done()};tx.onerror=tx.onabort=done})},function(){})}catch(e){}}
 function mthLoad(cb){   /* 聞き比べは専用の置き場から読む(読めなければメモリの声) */
  var out={},n=0,fin=false;function end(){if(fin)return;fin=true;cb(out)}
  if(!window.__CHK){out=MT.rec;end();return}
  mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readonly'),st=tx.objectStore(MTH_ST);
-  ['before','after'].forEach(function(k){var q=st.get(k);q.onsuccess=function(){var v=q.result;if(v&&v.buf)out[k]={blob:new Blob([v.buf],{type:v.type}),ms:v.ms,from:'idb'};else if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()};q.onerror=function(){if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()}});
+  ['before','after'].forEach(function(k){var q=st.get(k);q.onsuccess=function(){var v=q.result,own=MT.rec.hasOwnProperty(k);if(own&&!MT.rec[k]){}else if(v&&v.buf)out[k]={blob:new Blob([v.buf],{type:v.type}),ms:v.ms,voiced:v.voiced,from:'idb'};else if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()};q.onerror=function(){if(MT.rec[k])out[k]=MT.rec[k];if(++n>=2)end()}});
   tx.oncomplete=tx.onerror=tx.onabort=done});
  setTimeout(function(){if(!fin){out={before:MT.rec.before,after:MT.rec.after};end()}},2500)}
 function mthClear(){mthIdb(function(db,done){var tx=db.transaction(MTH_ST,'readwrite');tx.objectStore(MTH_ST).clear();tx.oncomplete=tx.onerror=tx.onabort=done})}
@@ -123,21 +131,111 @@ function mthPlay(r,btn,cb){   /* 自分の声を鳴らす(声は捨てない。�
  function end(){if(fin)return;fin=true;if(btn)btn.classList.remove('on');if(MTAU===o)mthStopPlay();if(MT)MT.played.push(btn?btn.getAttribute('data-k'):'');if(cb&&G.sid===sd)later(350,cb)}
  try{o.url=URL.createObjectURL(r.blob);o.au=new Audio(o.url);o.au.volume=Math.max(0,Math.min(1,(PREF.voice==null?100:PREF.voice)/100));
   o.au.onended=end;o.au.onerror=end;var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(15000,(r.ms||5000)+2500))}catch(e){end()}}
-/* ---- 流れ ---- */
-function mthTakeItem(k,npc){return {cue:gsStar(MTH.sent),i:null,text:MTH.sent,kind:'whole',npc:npc,take:function(r){mthStore(k,r)}}}
+/* ---- タスク164: ルルの台詞(速さを本編の決定値に合わせる)と、声の先読み ----
+   gsLine は rate を省略すると .85 で、これは AZV.rate が 1.15 に置きかえる値(.95)ではない。口の形の流れのルルの台詞は MTH.rateLine(.95)で読んで、本編と同じ 1.15 にする。台詞のあとの間も短くする */
+function mthLine(text,cb){who.textContent='Lulu';setMsgInstant(text,'Lulu');spSay=true;say(text,MTH.rateLine,1.35,gd(function(){spSay=false;later(MTH.gapMs,cb)}))}
+/* 流れで使う声(台詞・お手本)を、GO を押した直後に先に作っておく。Azure のライブ合成は1本ごとに待ちが出るため(事前に作った声のファイルは無い)。使えないとき(声なし・オフライン・Azure オフ)は何もしない */
+function mthWarm(){
+ try{if(typeof AZV==='undefined'||!AZV||!AZV.prep)return;
+  var L=[],seen={};function add(t,r){var k=t+'|'+r;if(!seen[k]){seen[k]=1;L.push([t,r])}}
+  Object.keys(MTH.lines).forEach(function(k){add(MTH.lines[k],MTH.rateLine)});
+  add('you',MTH.rateDemo);MTH.words.forEach(function(w){add(w,MTH.anim[w]?MTH.rateDemo:MTH.rateWord)});
+  var i=0,N=2;function nxt(){
+   if(!MT||i>=L.length)return;var q=L[i++],pr=AZV.prep(q[0],q[1],1.35,'lulu');
+   if(!pr){nxt();return}
+   AZV.get(pr.vo,q[0],pr.rate).then(nxt,nxt)}
+  for(var k=0;k<N;k++)nxt();
+  if(MT)MT.warm=L.length}catch(e){}}
+/* ---- タスク164: マイクを開く前の間・聞き取れなかったときの扱い・認識の補助(setupAction の start/onend/onresult から呼ばれる。口の形の流れのときだけ) ---- */
+function mthOn(){return !!(MT&&GS&&GS.mth)}
+function mthBusy(){try{return !!((typeof AZV!=='undefined'&&AZV&&AZV.cur&&AZV.audio&&!AZV.audio.paused&&!AZV.audio.ended)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)))}catch(e){return false}}
+function mthMicWait(fn){   /* 直前の声が鳴り終わってから micGapMs あけて、マイクを開く(Android は読み上げの直後にマイクを開くと音を取りこぼす)。true=いったん待った(あとで fn を呼ぶ) */
+ if(!mthOn())return false;
+ if(MT.micOk){MT.micOk=0;return false}
+ if(MT.micPend)return true;MT.micPend=1;var sd=G.sid;
+ (function chk(){setTimeout(function(){
+  if(!MT||G.sid!==sd){if(MT)MT.micPend=0;return}
+  if(mthBusy()){chk();return}
+  MT.micPend=0;if(!(G.phase==='cue'||G.phase==='retry'||G.phase==='assist'))return;
+  MT.micOk=1;fn()},MTH.micGapMs)})();return true}
+function mthGhost(it){   /* 認識が始まらないまま(onaudiostart なし)終わったとき、2回までは同じ項目の聞き取りを黙ってやり直す */
+ if(!mthOn()||!GS.cur||GS.cur.take)return false;GS.cur.ghost=(GS.cur.ghost||0)+1;if(MT)MT.ghosts=(MT.ghosts||0)+1;return GS.cur.ghost<=2}
+function mthNoWord(it){   /* 単語で聞き取れなかったのが noResCap 回続いたら、ルルが言って先へ(止まらない)。true=先へ進めた */
+ if(!mthOn()||it.take)return false;it.nrc=(it.nrc||0)+1;if(it.nrc<MTH.noResCap)return false;
+ var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}gsRecDrop();
+ MT.skipped=(MT.skipped||0)+1;
+ gsModelOnce(it.text,function(){if(G.sid===sd)gsAfter()});return true}
+var MTH_ALT={a:['a','uh','ah','eh','er','ay','huh','uhh']};
+function mthAlt(rs,tg){   /* 1語の練習: 候補(maxAlternatives)のどれかに目標の語があれば、それを聞こえた語にする。弱形の「a」は uh なども通す */
+ if(!mthOn()||!tg||tg.length!==1||!rs)return null;
+ var t=String(tg[0]).toLowerCase().replace(/[^a-z']/g,''),ok=MTH_ALT[t]||[t],i,j;
+ for(i=0;i<rs.length;i++){var a=rs[i],ws=String(a&&a.transcript||'').toLowerCase().split(/[^a-z']+/).filter(Boolean);
+  for(j=0;j<ws.length;j++)if(ok.indexOf(ws[j])>=0)return {transcript:t,confidence:a.confidence||0}}
+ return null}
+/* ---- タスク164: ビフォー/アフターは「録音だけ」(音声認識と同時にマイクを開かない)。話し終えて静かになったら終わる。声が入ったかも音量で見る ---- */
+function mthRecNow(){return mthOn()&&!!(GS.cur&&GS.cur.take)&&gsRecOK()}
+function mthRecListen(onLive,onDone){
+ var st={fin:false,stream:null,mr:null,parts:[],ty:'',t0:0,ctx:null,tm:0},voiced=null,frames=0,lastV=0,floor=null,thr=.02,ana=null,buf=null;
+ function rel(){try{if(st.tm)clearInterval(st.tm)}catch(e){}st.tm=0;try{if(st.stream)st.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}st.stream=null;try{if(st.ctx&&st.ctx.close)st.ctx.close()}catch(e){}st.ctx=null}
+ function finish(report){
+  if(st.fin)return;st.fin=true;var mr=st.mr,parts=st.parts,ty=st.ty,ms=Date.now()-st.t0;
+  function out(){rel();if(!report)return;var b=null;try{if(parts.length)b=new Blob(parts,{type:ty})}catch(e){}
+   onDone({blob:b&&b.size?b:null,ms:ms,voiced:voiced,peak:Math.round((st.peak||0)*1000)/1000})}
+  if(!mr||mr.state==='inactive'){out();return}
+  var d=false;function once(){if(d)return;d=true;out()}
+  mr.onstop=once;try{mr.stop()}catch(e){once()}setTimeout(once,parts.length?150:700)}
+ st.abort=function(){st.fin=true;try{if(st.mr){st.mr.ondataavailable=null;st.mr.onstop=null;if(st.mr.state!=='inactive')st.mr.stop()}}catch(e){}st.parts=[];rel()};
+ st.stop=function(){finish(true)};
+ try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  if(st.fin){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}return}
+  st.stream=stream;
+  try{var ty=gsRecTy(),mr=ty?new MediaRecorder(stream,{mimeType:ty}):new MediaRecorder(stream);st.mr=mr;st.ty=mr.mimeType||ty||'audio/mp4';
+   mr.ondataavailable=function(e){if(e.data&&e.data.size)st.parts.push(e.data)};st.t0=Date.now();mr.start(100)}
+  catch(e){rel();st.fin=true;onDone({blob:null,ms:0,voiced:null,err:'rec'});return}
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){var cx=new AC();st.ctx=cx;if(cx.state==='suspended'&&cx.resume)cx.resume();
+   ana=cx.createAnalyser();ana.fftSize=1024;cx.createMediaStreamSource(stream).connect(ana);buf=new Float32Array(ana.fftSize)}}catch(e){ana=null}
+  st.peak=0;var t0=Date.now(),calib=[];
+  st.tm=setInterval(function(){
+   if(st.fin)return;var now=Date.now(),el0=now-t0,rms=-1;
+   if(ana&&st.ctx&&st.ctx.state==='running'){try{ana.getFloatTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++)sum+=buf[i]*buf[i];rms=Math.sqrt(sum/buf.length)}catch(e){rms=-1}}
+   if(rms>=0){
+    if(rms>st.peak)st.peak=rms;
+    if(el0<400){calib.push(rms)}else{
+     if(floor===null){floor=calib.length?Math.min.apply(null,calib):0;thr=Math.max(.02,floor*3)}
+     if(rms>thr){frames++;lastV=now;if(frames>=4)voiced=true}}
+    if(voiced===true&&now-lastV>MTH.recSilenceMs){finish(true);return}
+    if(voiced!==true&&el0>MTH.recNoVoiceMs){voiced=false;finish(true);return}
+   }else if(el0>4000){finish(true);return}          /* 音量が測れない(解析が動かない)ときは、決めた長さ(4秒)で終わる。声が入ったかは分からない(voiced=null) */
+   if(el0>MTH.recMaxMs){if(voiced===null&&rms>=0)voiced=false;finish(true)}},50);
+  if(onLive)onLive()
+ },function(){st.fin=true;onDone({blob:null,ms:0,voiced:false,err:'mic'})})}catch(e){return null}
+ return st}
+function mthValid(r){return !!(r&&r.blob&&r.blob.size>=MTH.recMinBytes&&r.voiced!==false)}
+/* 録れた声を受けとる。空(無音・録れていない)なら、褒めずに「One more time.」で録り直し(上限 maxRetake 回)。上限を超えたら先へ(その声は使わない) */
+function mthTakeDone(it,r){
+ if(!MT)return;
+ G.phase='idle';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
+ var k=it.key||'',ok=mthValid(r),sd=G.sid;
+ MT.tries=MT.tries||{};MT.tries[k]=(MT.tries[k]||0)+1;
+ if(MT.log)MT.log.push({take:k,ok:ok,n:MT.tries[k],size:r&&r.blob?r.blob.size:0,voiced:r?r.voiced:null,peak:r&&r.peak});
+ if(!ok&&!(r&&r.err==='mic')&&MT.tries[k]<=MTH.maxRetake){   /* マイクが許可されていないとき(err=mic)は、録り直しを繰り返さず先へ */
+ mthLine(MTH.lines.again,function(){if(G.sid===sd&&MT)gsAsk(it)});return}
+ var f=it.take;it.take=null;if(f)f(ok?r:null);later(300,gsAfter)}
+function mthTakeItem(k,npc){return {cue:gsStar(MTH.sent),i:null,text:MTH.sent,kind:'whole',npc:npc,key:k,take:function(r){mthStore(k,r)}}}
 function mthRun(){
  MT={gs:GS,rec:{},saved:{},played:[],log:[],sync:[],step:'',busy:0};
+ try{if(typeof AZV!=='undefined'&&AZV){AZV.weak=MTH.weak;AZV.weakOn=true}}catch(e){}   /* 164: 1語の a・of は文中の弱形で読む */
  if(!GS.mtCard)mthCardInit();
- mthStep1()}
+ mthWarm();mthStep1()}
 function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
 function mthStep1(){   /* ① ビフォー録音 */
  mthStep('before');mthCardSent();
- gsLine(MTH.lines.before,function(){gsPlayList([mthTakeItem('before',MTH.lines.before)],mthStep2)})}
+ mthLine(MTH.lines.before,function(){gsPlayList([mthTakeItem('before',MTH.lines.before)],mthStep2)})}
 function mthStep2(){   /* ② 口の形の実演: 大きな口のパネル(下の枠)。カードには "you" */
  mthStep('show');mthCardWord('you',true);   /* 実演のあいだ、カードは語だけ(口は下の大きいパネルだけ) */
  clearPanel();
  var m=mthMouth('big');panel.appendChild(m.el);mthTap(m,'you');GS.mtBig=m;
- gsLine(MTH.lines.show,function(){
+ mthLine(MTH.lines.show,function(){
   MT.busy=1;mthSay(m,'you',MTH.rateDemo,function(){
    later(300,function(){who.textContent='Lulu';setMsgInstant(MTH.lines.again,'Lulu');
     mthSay(m,'you',MTH.rateDemo,function(){MT.busy=0;mthWait(mthStep3)})})})})}
@@ -146,20 +244,22 @@ function mthStep3(){   /* ③ "you" の口まね(合宿の発音の流れ。点�
  gsPlayList([{cue:'*you*',i:null,text:'you',kind:'word',npc:MTH.lines.you}],function(){later(300,mthStep4)})}
 function mthStep4(){   /* ④ 1語ずつ: カード＋お手本(you・cube は小さい口も)＋口まね */
  mthStep('words');
- gsLine(MTH.lines.words,function(){
+ mthLine(MTH.lines.words,function(){
   (function next(k){
    if(k>=MTH.words.length){later(300,mthStep5);return}
    var w=MTH.words[k],m=mthCardWord(w);MT.wi=k;clearPanel();gsBig(w);
    var go=function(){gsPlayList([{cue:'*'+w+'*',i:null,text:w,kind:'word'}],function(){later(250,function(){next(k+1)})})};
    if(m)mthSay(m,w,MTH.rateWord,go);
-   else{spSay=true;say(w,MTH.rateWord,1.35,gd(function(){spSay=false;later(350,go)}))}})(0)})}
+   else{spSay=true;say(w,MTH.rateWord,1.35,gd(function(){spSay=false;later(MTH.gapMs+50,go)}))}})(0)})}
 function mthStep5(){   /* ⑤ アフター録音 */
  mthStep('after');mthCardSent();clearPanel();
- gsLine(MTH.lines.after,function(){gsPlayList([mthTakeItem('after',MTH.lines.after)],mthStep6)})}
-function mthStep6(){   /* ⑥ 聞き比べ: ビフォー→アフターを続けて再生。ボタンでいつでも聞き直せる。点数・合否は出さない */
+ mthLine(MTH.lines.after,function(){gsPlayList([mthTakeItem('after',MTH.lines.after)],mthStep6)})}
+function mthStep6(){   /* ⑥ 聞き比べ: ビフォー→アフターを続けて再生。ボタンでいつでも聞き直せる。点数・合否は出さない。アフターが録れていない(空)ときは褒めない */
  mthStep('cmp');mthCardSent();clearPanel();
  mthLoad(function(rec){
-  if(!MT)return;MT.cmp=rec;
+  if(!MT)return;
+  if(!mthValid(rec.before))rec.before=null;if(!mthValid(rec.after))rec.after=null;
+  MT.cmp=rec;
   var box=el('div','mtCmp'),bb=el('button','btn sub','▶ Before'),ba=el('button','btn sub','▶ After'),ok=el('button','btn go','OK');
   [bb,ba,ok].forEach(function(b){b.type='button'});bb.setAttribute('data-k','before');ba.setAttribute('data-k','after');
   if(!rec.before)bb.disabled=true;if(!rec.after)ba.disabled=true;
@@ -169,22 +269,23 @@ function mthStep6(){   /* ⑥ 聞き比べ: ビフォー→アフターを続け
   ba.addEventListener('click',function(){if(auto)return;stopSay();mthPlay(rec.after,ba)});
   ok.addEventListener('click',function(){ok.disabled=true;mthStopPlay();gsEnd()});
   function done(){auto=false;ok.hidden=false}
-  if(!rec.before&&!rec.after){gsLine(MTH.lines.react0,done);return}
-  gsLine(MTH.lines.cmp,function(){mthPlay(rec.before,bb,function(){
-   gsLine(MTH.lines.cmp2,function(){mthPlay(rec.after,ba,function(){
-    gsLine(MTH.lines.react,done)})})})})})}
+  if(!rec.after){   /* アフターが無い: 褒めない。ビフォーだけ聞けるようにして、先へ */
+   MT.noPraise=1;mthLine(MTH.lines.skip,function(){if(rec.before)mthLine(MTH.lines.cmp,function(){mthPlay(rec.before,bb,done)});else done()});return}
+  if(!rec.before){mthLine(MTH.lines.cmp2,function(){mthPlay(rec.after,ba,function(){mthLine(MTH.lines.react,done)})});return}
+  mthLine(MTH.lines.cmp,function(){mthPlay(rec.before,bb,function(){
+   mthLine(MTH.lines.cmp2,function(){mthPlay(rec.after,ba,function(){
+    mthLine(MTH.lines.react,done)})})})})})}
 /* camp.js から: ビフォー/アフターの項目(take)が判定を終えたら、録れた声を受けとって先へ(合否は見せない) */
 function mthTakeEnd(it){
  G.phase='idle';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
- var f=it.take;it.take=null;
- gsRecTake(function(r){if(f)f(r);later(300,gsAfter)})}
-/* camp.js から: ビフォー/アフターで聞き取れなかったとき。録れた声があれば(Android でマイクの取り合いが起きたとき)それを受けとって先へ。
-   なければもう一度聞く(2回目も聞き取れなければ、録れた声がなくても先へ。止まらない) */
+ gsRecTake(function(r){mthTakeDone(it,r&&r.blob?{blob:r.blob,ms:r.ms,voiced:null}:null)})}
+/* camp.js から(認識を使う経路のとき=録音だけの聞き取りが使えない端末): ビフォー/アフターで聞き取れなかったとき。録れた声があればそれを受けとる。
+   なければもう一度聞く(2回目も聞き取れなければ受けとって、空なら録り直しの上限まで) */
 function mthNoRes(it){
  G.phase='gsfail';G.tries=0;if(G.mute){try{G.mute()}catch(e){}}
  MT.nr=(MT.nr||0)+1;var sd=G.sid;
  gsRecTake(function(r){if(G.sid!==sd)return;
-  if((r&&r.blob&&r.blob.size>2000)||MT.nr>=2){var f=it.take;it.take=null;MT.nr=0;if(f)f(r);later(300,gsAfter)}
+  if((r&&r.blob&&r.blob.size>2000)||MT.nr>=2){MT.nr=0;mthTakeDone(it,r&&r.blob?{blob:r.blob,ms:r.ms,voiced:null}:null)}
   else gsAsk(it)})}
-function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;
+function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;try{if(typeof AZV!=='undefined'&&AZV)AZV.weakOn=false}catch(e){}
  ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}

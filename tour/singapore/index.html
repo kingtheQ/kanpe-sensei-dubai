@@ -4459,6 +4459,13 @@ var AZV=(function(){
   if(typeof G!=='undefined'&&G.camp)return 'lulu';
   if(Math.abs(pitch-1.35)<.01||Math.abs(pitch-1.75)<.01)return 'lulu';
   return null};
+ /* タスク164: 弱形。weakOn のあいだ(口の形の流れ=mouth.js が入れる/切る)だけ、1語だけの「a」「of」を文中の音で読む。Azure は IPA(ph)、端末の読み上げは置きかえ語(nat)。本編・ほかの画面は weakOn=false のまま */
+ A.weakOn=false;A.weak={a:'ə',of:'əv'};A.weakNat={a:'uh'};
+ A.weakKey=function(text){var t=String(text==null?'':text).trim();return /^[A-Za-z]+$/.test(t)?t.toLowerCase():''};
+ A.withWeak=function(vo,text){var k=A.weakKey(text);return(vo&&A.weakOn&&k&&A.weak[k])?{v:vo.v,p:vo.p,r:vo.r,ph:A.weak[k]}:vo};
+ A.natText=function(text){var k=A.weakKey(text);return(A.weakOn&&k&&A.weakNat[k])?A.weakNat[k]:text};
+ /* 先読み用: say() が実際に使う(声・速さ)を同じ式で返す。使えないときは null */
+ A.prep=function(text,rate,pitch,who){var sp=A.who(text,pitch,who),vo=sp?A.voiceOf(sp):null;if(!vo||!A.enabled())return null;return {vo:A.withWeak(vo,text),rate:A.rate(vo,rate)}};
  A.enabled=function(){
   try{return !A.off&&voiceRelayOn()&&PREF.voice>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
  A.note=function(sp,vo,text,src){A.trace.push({sp:sp||'',v:vo?vo.v:'',t:String(text).slice(0,80),src:src});if(A.trace.length>300)A.trace.shift()};
@@ -4502,10 +4509,11 @@ var AZV=(function(){
   var rp=Math.round(((+rate||1)-1)*100),pr='';
   if(rp)pr+=' rate="'+(rp>0?'+':'')+rp+'%"';
   if(vo.p)pr+=' pitch="'+vo.p+'"';
-  var body=pr?'<prosody'+pr+'>'+esc(text)+'</prosody>':esc(text);
+  var tx=vo.ph?'<phoneme alphabet="ipa" ph="'+esc(vo.ph)+'">'+esc(text)+'</phoneme>':esc(text);   /* タスク164: 文中の弱形(a=ə など)で読ませる語だけ。vo.ph が無ければ従来どおり */
+  var body=pr?'<prosody'+pr+'>'+tx+'</prosody>':tx;
   return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+vo.v.slice(0,5)+'"><voice name="'+vo.v+'">'+body+'</voice></speak>'};
  /* 事前に作った音声ファイルを探すキー(voice_pregen.py と同じ式): sha256(声|ピッチ|rate(小数2桁)|文) の先頭20文字 */
- A.keyStr=function(vo,text,rate){return vo.v+'|'+(vo.p||'')+'|'+(+rate||1).toFixed(2)+'|'+text};
+ A.keyStr=function(vo,text,rate){return vo.v+'|'+(vo.p||'')+'|'+(+rate||1).toFixed(2)+'|'+text+(vo.ph?'|ph:'+vo.ph:'')};   /* ph(弱形)つきは別のキー。無ければ従来と同じ式 */
  A.hash=function(s){
   try{if(!(window.crypto&&crypto.subtle&&window.TextEncoder))return Promise.resolve('');
    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){var h='',u=new Uint8Array(b);for(var i=0;i<u.length;i++)h+=('0'+u[i].toString(16)).slice(-2);return h.slice(0,20)},function(){return ''})}
@@ -4576,12 +4584,13 @@ function say(text,rate,pitch,done,who){
 function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
- if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(text,rate,pitch,done,who||sp)}
+ if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(AZV.natText(text),rate,pitch,done,who||sp)}
+ vo=AZV.withWeak(vo,text);
  var my=++sayTok,fired=false,started=false,guard,endT;
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
-  var k=SPK.k;sayNative(text,rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
+  var k=SPK.k;sayNative(AZV.natText(text),rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
  guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
  AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;

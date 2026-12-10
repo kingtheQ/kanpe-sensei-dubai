@@ -10,6 +10,12 @@
 (8) 保存: localStorage は専用の記録(chk1:)の外が変わらない・声は IndexedDB の chk1:kanpe-mouth161-v1 にだけ置かれる・「専用の記録を消す」で消える
 (9) タスク163: 161セッションの4画面(ビフォー録音／口の実演／単語練習／聞き比べ)すべてで、案内役が先生ルル(強化合宿・フォニックス画面の絵の複製)・背景が黒板の教室で、
     マッスルルルとジムの背景が出ない。161のあとに合宿(camp_demo1)へ入ると、マッスルルル・ジムの背景が従来どおり出る(巻き添えで消えていない)。元の絵(#phoView)は変わらない
+(10) タスク164: マイクの点検・空のアフター・速さ・弱形
+    10a ビフォー/アフターは録音だけ(認識を使わない)・単語は認識だけ(録音のマイクを同時に開かない)・マイクを開くのは声が鳴りやんでから
+    10b 認識が始まらないまま終わったら黙って聞き直す(2回まで)・候補のどれかに目標の語があれば通る・単語で聞き取れないのが続いても止まらない
+    10c アフターが無音(空)なら 録り直し(上限3回)→褒めない・アフターのボタンは押せない・空の声は残さない
+    10d ルルの台詞は rate .95(本編で 1.15 に置きかわる値)・声の先読み・間の短縮
+    10e 弱形: 1語の a / of は文中の音(IPA)・端末の読み上げは uh。ほかの語・weakOn=false では変わらない
 マイク・実際の声・実機の音の遅れは確認できない(このテストの音声認識・マイク・声は偽物)。"""
 import os, sys, re, io, json, math, struct, wave, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
@@ -19,7 +25,7 @@ from playwright.sync_api import sync_playwright
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else '/tmp/m161'
 os.makedirs(SHOTS, exist_ok=True)
 HOOK = "requestAnimationFrame(frame);\n})();"
-EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,PREF:PREF,Snd:Snd,MTH:MTH,"
+EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,PREF:PREF,Snd:Snd,MTH:MTH,say:say,"
           "get GS(){return typeof GS!=='undefined'?GS:null},get MT(){return typeof MT!=='undefined'?MT:null},get AZV(){return typeof AZV!=='undefined'?AZV:null}};")
 bad = []
 def chk(name, ok, val=''):
@@ -40,16 +46,31 @@ SETUP = """
 window.__perr=[];window.addEventListener('error',function(e){window.__perr.push(String(e.message))});
 localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));
 window.__trs=[];window.__texts=[];window.__jing=[];window.__wrong=0;
-(function(){function FS(){}FS.prototype.start=function(){var me=this;setTimeout(function(){
+(function(){function FS(){}FS.prototype.start=function(){var me=this,plan=(window.__srplan&&window.__srplan.length)?window.__srplan.shift():'normal';
+  window.__srLive=me;window.__srn=(window.__srn||0)+1;window.__srBusy=window.__srBusy||[];window.__srplans=window.__srplans||[];window.__srplans.push(plan);
+  window.__srBusy.push(!!((window.AZV&&AZV.audio&&!AZV.audio.paused&&!AZV.audio.ended)||speechSynthesis.speaking));
+  function end(){if(window.__srLive===me)window.__srLive=null;if(me.onend)me.onend({})}
+  setTimeout(function(){
+  if(me.dead)return;
+  if(plan==='ghost'){end();return}
+  if(me.onaudiostart)me.onaudiostart();
+  if(plan==='silent'){setTimeout(end,100);return}
   var t=[].map.call(document.querySelectorAll('#panel .cue .w'),function(x){return x.textContent}).join(' ');
   if(window.__wrong&&/sugar/.test(t))t='banana';   /* ビフォー/アフターで言い違えたとき */
-  window.__trs.push(t);var rs=[{transcript:t,confidence:.9}];rs.isFinal=true;
-  if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},700)};
- FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
+  window.__trs.push(t);var rs=[{transcript:t,confidence:.9}];
+  if(plan==='alts')rs=[{transcript:'ewe',confidence:.4},{transcript:t,confidence:.6}];
+  rs.isFinal=true;
+  if(me.onresult)me.onresult({results:[rs]});setTimeout(end,20)},700)};
+ FS.prototype.abort=FS.prototype.stop=function(){this.dead=true;if(window.__srLive===this)window.__srLive=null};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
+/* マイク取得の記録(同時に認識が動いていたか)と、無音のマイク(window.__silent=1 のとき) */
+(function(){var md=navigator.mediaDevices,g=md.getUserMedia.bind(md);window.__gum=[];
+ md.getUserMedia=function(c){window.__gum.push([window.__T&&__T.MT?__T.MT.step:'',window.__srLive?1:0,window.__T&&__T.GS&&__T.GS.cur?(__T.GS.cur.take?'take':'word'):'']);
+  if(window.__silent){var ac=new AudioContext(),d=ac.createMediaStreamDestination(),o=ac.createOscillator(),gn=ac.createGain();gn.gain.value=0;o.connect(gn);gn.connect(d);o.start();return Promise.resolve(d.stream)}
+  return g(c)}})();
 setInterval(function(){try{var s=document.getElementById('sceneView');if(s&&!s.hidden)window.__texts.push([s.innerText||'',(document.getElementById('panel')||{}).innerText||''].join('\\n'))}catch(e){}},80);
 /* 声: Azure の声の経路を、テスト用の 0.9秒の音(/__you.wav)で鳴らす(実際の audio 要素の再生位置で同期を確かめるため) */
-window.__fakeAz=function(){var A=__T.AZV;if(!A)return false;A.who=function(){return 'lulu'};A.voiceOf=function(){return {v:'en-US-Test',p:''}};A.enabled=function(){return true};
- A.get=function(vo,text){window.__said=(window.__said||[]);window.__said.push(text);return Promise.resolve({url:'/__you.wav?'+encodeURIComponent(text),src:'pre'})};A.note=function(){};return true};
+window.__fakeAz=function(){var A=__T.AZV;if(!A)return false;A.who=function(){return 'lulu'};A.voiceOf=function(){return {v:'en-US-Test',p:'',r:1.15}};A.enabled=function(){return true};
+ A.get=function(vo,text,rate){window.__said=(window.__said||[]);window.__said.push(text);window.__aget=(window.__aget||[]);window.__aget.push([text,rate,vo.ph||'']);return Promise.resolve({url:'/__you.wav?'+encodeURIComponent(text),src:'pre'})};A.note=function(){};return true};
 /* ブラウザの読み上げの経路: speaking が 900ms 立つ偽物 */
 window.__fakeNative=function(){var sp=false;try{Object.defineProperty(speechSynthesis,'speaking',{configurable:true,get:function(){return sp}})}catch(e){}
  speechSynthesis.speak=function(u){window.__said=(window.__said||[]);window.__said.push(u.text);setTimeout(function(){sp=true;window.__natStart=performance.now()},120);setTimeout(function(){sp=false;if(u.onend)u.onend({})},1020)}};
@@ -236,7 +257,7 @@ with sync_playwright() as pw:
     p.evaluate("()=>{window.__wrong=1;var o=__T.Snd.jingle;__T.Snd.jingle=function(n){window.__jing.push([n,__T.MT&&__T.MT.step]);return o.apply(this,arguments)}}")
     p.click('.btn.go'); wait_step(p, 'show', 40)
     q = p.evaluate("()=>({trs:window.__trs.slice(),jing:window.__jing.slice(),rec:!!__T.MT.rec.before,said:(window.__said||[]).slice()})")
-    chk('6b ビフォーで言い違えても(聞こえた=banana): ブザー・お手本・言い直しなしで実演へ進み、声は録れている', q['trs'] == ['banana'] and not [j for j in q['jing'] if j[0] in ('buzz', 'pass')] and q['rec'] and SENT not in q['said'], q)
+    chk('6b ビフォーは認識を使わず録音だけ(言い違いの判定がない): ブザー・お手本・言い直しなしで実演へ進み、声は録れている', q['trs'] == [] and not [j for j in q['jing'] if j[0] in ('buzz', 'pass')] and q['rec'] and SENT not in q['said'], q)
     p.close()
     # ---------- (4) ブラウザの読み上げの経路 ----------
     p = mk(br); open_mouth(p, base, native=True)
@@ -244,6 +265,56 @@ with sync_playwright() as pw:
     p.wait_for_function("()=>__T.MT.sync.length>=1&&__T.MT.sync[0].src", timeout=20000)
     sy = p.evaluate("()=>__T.MT.sync[0]")
     chk('4d ブラウザの読み上げの経路: 鳴り始め(speaking、テストでは120ms後)を見てからコマ送り(待った %sms・長さ %sms)' % (sy.get('lag'), sy.get('D')), sy.get('src') == 'native' and 100 <= sy.get('lag', 0) <= 250, sy)
+    p.close()
+
+    # ---------- (10) タスク164 ----------
+    p = mk(br); open_mouth(p, base)
+    p.evaluate("()=>{var M=__T.MTH;M.recSilenceMs=500;M.recNoVoiceMs=2500;M.recMaxMs=6000;window.__srplan=['ghost','ghost','alts','silent','silent','silent'];var o=__T.Snd.jingle;__T.Snd.jingle=function(n){window.__jing.push([n,__T.MT&&__T.MT.step]);return o.apply(this,arguments)}}")
+    chk('10d0 定数: 台詞の速さ=.95(本編で1.15に置きかわる値)・台詞のあとの間≦200ms・実演のあとの待ち≦1500ms', p.evaluate("()=>[__T.MTH.rateLine,__T.MTH.gapMs,__T.MTH.idleMs]") [0] == .95 and p.evaluate("()=>__T.MTH.gapMs<=200&&__T.MTH.idleMs<=1500"))
+    p.click('.btn.go'); wait_step(p, 'before', 30); p.wait_for_timeout(1800)
+    ag = p.evaluate("()=>(window.__aget||[]).map(function(x){return x.join('|')})")
+    warm_ok = all(any(x.startswith(t + '|') for x in ag) for t in ('And after!', 'See you next time.', 'Watch my mouth.', 'Your turn!', 'coffee', 'a', 'of'))
+    chk('10d1 声の先読み: ビフォーの録音のあいだに、あとで使う台詞・語の声を先に作っている(%d本)' % len(ag), warm_ok and p.evaluate("()=>__T.MT.warm") >= 18, ag[:6])
+    wait_step(p, 'you', 90)
+    p.wait_for_function("()=>__T.MT.ghosts>=2", timeout=30000)
+    wait_step(p, 'words', 60)
+    wait_step(p, 'after', 200)
+    q = p.evaluate("()=>({ghosts:__T.MT.ghosts,skipped:__T.MT.skipped,plans:window.__srplans.slice(0,7),busy:window.__srBusy.slice(),gum:window.__gum.slice(),jing:window.__jing.slice(),aget:window.__aget.map(function(x){return x.slice()})})")
+    chk('10b1 認識が始まらないまま終わったら(onaudiostart なし)黙って聞き直す(2回)・3回目の候補(ewe, you)で "you" が通る', q['ghosts'] == 2 and q['plans'][:3] == ['ghost', 'ghost', 'alts'] and [j for j in q['jing'] if j[1] == 'you' and j[0] == 'pass'], {k: q[k] for k in ('ghosts', 'plans')})
+    chk('10b2 単語で聞き取れなかったのが3回続いたら止まらず先へ(その単語はルルが言って次へ)', q['skipped'] == 1 and q['plans'][3:6] == ['silent'] * 3, {k: q[k] for k in ('skipped', 'plans')})
+    gm = q['gum']
+    chk('10a1 マイクの取得は ビフォー/アフターの録音のときだけ・認識と同時には開かない(単語では1回も開かない) %s' % gm, gm and all(x[2] == 'take' and x[1] == 0 for x in gm) and not [x for x in gm if x[0] in ('you', 'words')], gm)
+    chk('10a2 認識(単語)を始めるとき、直前の声は鳴りやんでいる(マイクは声の直後に開かない)', q['busy'] and not any(q['busy']), q['busy'])
+    ag = q['aget']
+    lines_at = [x for x in ag if x[0] in ('Try this one.', 'Watch my mouth.', 'Your turn!', 'Now, word by word.', 'Now, the whole sentence.')]
+    chk('10d2 ルルの台詞は rate .95 → 本編の 1.15(.85 では呼ばれない)', lines_at and all(abs(x[1] - 1.15) < 1e-6 for x in lines_at) and not [x for x in ag if abs(x[1] - .85) < 1e-6 and x[0] not in ('you', 'cube')], [x for x in ag if x[1] != 1.15][:10])
+    chk('10e1 Azure に渡す語: a=ə・of=əv(弱形)。ほか(cube・put)は弱形なし', {x[0]: x[2] for x in ag if x[0] in ('a', 'of', 'cube', 'put')} == {'a': 'ə', 'of': 'əv', 'cube': '', 'put': ''}, [x for x in ag if x[0] in ('a', 'of', 'cube', 'put')])
+    # アフターが無音(空)
+    p.evaluate("()=>{window.__silent=1}")
+    wait_step(p, 'cmp', 120)
+    p.wait_for_selector('#panel .mtCmp .btn.go:not([hidden])', timeout=30000)
+    r = p.evaluate("""()=>({tries:__T.MT.tries,log:__T.MT.log.filter(function(x){return x.take}),recAfter:!!__T.MT.rec.after,recBefore:!!__T.MT.rec.before,
+      btn:[].map.call(document.querySelectorAll('#panel .mtCmp button'),function(b){return [b.textContent,b.disabled]}),noPraise:__T.MT.noPraise,
+      txt:window.__texts.join('\\n')})""")
+    chk('10c1 アフターが無音: 録り直しの声かけ(One more time.)で2回やり直し、3回目で先へ(上限)', r['tries'].get('after') == 3 and [x['ok'] for x in r['log'] if x['take'] == 'after'] == [False, False, False] and r['txt'].count('One more time.') >= 2, {k: r[k] for k in ('tries', 'log')})
+    chk('10c2 無音のアフターのとき、褒めない(Wow! Great job! も Great job! も出ない)・See you next time. が出る・アフターのボタンは押せない', 'Wow! Great job!' not in r['txt'] and 'And after!' not in r['txt'].split('Listen. Before...')[-1] and 'See you next time.' in r['txt'] and r['btn'] == [['▶ Before', False], ['▶ After', True], ['OK', False]] and r['noPraise'], {k: r[k] for k in ('btn', 'noPraise')})
+    chk('10c3 空の録音は残さない: 専用の置き場に after がない(ビフォーはある)', p.evaluate("()=>new Promise(function(res){var q=indexedDB.open('kanpe-mouth161-v1',1);q.onsuccess=function(){var db=q.result,t=db.transaction('rec','readonly').objectStore('rec'),o={};var a=t.get('after'),b=t.get('before');a.onsuccess=function(){o.after=!!a.result;if('before' in o)res(o)};b.onsuccess=function(){o.before=!!b.result;if('after' in o)res(o)}};q.onerror=function(){res('err')}})") == {'before': True, 'after': False})
+    chk('10c4 ビフォーは声が入っている(音量の判定: voiced=True・ピークあり)', [x for x in r['log'] if x['take'] == 'before'][0]['ok'] and [x for x in r['log'] if x['take'] == 'before'][0]['voiced'] is True, [x for x in r['log'] if x['take'] == 'before'])
+    p.click('#panel .mtCmp .btn.go'); wait_map(p, 30)
+    p.close()
+    # ---------- 弱形(10e) ----------
+    p = mk(br); open_mouth(p, base, native=True)
+    p.click('.btn.go'); wait_step(p, 'before', 30)
+    w = p.evaluate("""()=>{var A=__T.AZV,vo={v:'en-US-AnaNeural',p:'-6%',r:1.15},o={};
+      o.on=A.weakOn;var wa=A.withWeak(vo,'a');o.ssmlA=A.ssml(wa,'a',1.15);o.ssmlOf=A.ssml(A.withWeak(vo,'of'),'of',1.15);o.ssmlCube=A.ssml(A.withWeak(vo,'cube'),'cube',1.15);o.ssmlPhrase=A.ssml(A.withWeak(vo,'a cube'),'a cube',1.15);
+      o.keyA=A.keyStr(wa,'a',1.15);o.keyPlain=A.keyStr(vo,'a',1.15);o.nat=[A.natText('a'),A.natText('of'),A.natText('cube')];
+      window.__said=[];__T.say('a',1,1,function(){},'demo');o.said=window.__said.slice();
+      return o}""")
+    chk('10e2 弱形(Azure): 1語の a → <phoneme ph="ə">・of → əv・cube や 2語の "a cube" は変えない・キーは別(従来の式のまま)', w['on'] and '<phoneme alphabet="ipa" ph="ə">a</phoneme>' in w['ssmlA'] and 'ph="əv">of<' in w['ssmlOf'] and 'phoneme' not in w['ssmlCube'] and 'phoneme' not in w['ssmlPhrase'] and w['keyA'] != w['keyPlain'] and w['keyPlain'] == 'en-US-AnaNeural|-6%|1.15|a', w)
+    chk('10e3 弱形(端末の読み上げ・おてほんボタンの経路): 1語の a は uh で読む(文字名のエイにならない)・of・cube はそのまま', w['nat'] == ['uh', 'of', 'cube'] and w['said'] == ['uh'], w)
+    off = p.evaluate("()=>{var A=__T.AZV;A.weakOn=false;var vo={v:'x',p:'',r:1};return [A.natText('a'),A.withWeak(vo,'a')===vo]}")
+    chk('10e4 weakOn=false(本編・ほかの画面)では a も変わらない', off == ['a', True], off)
+    p.evaluate("()=>{var gs=__T.GS;}")
     p.close()
     br.close()
 print('\n' + ('すべて OK' if not bad else 'NG: %s' % bad)); sys.exit(1 if bad else 0)

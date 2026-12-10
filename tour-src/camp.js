@@ -88,7 +88,9 @@ function gsRecTy(){var L=['audio/mp4','audio/webm;codecs=opus','audio/webm','aud
 function gsRecRel(r){try{if(r&&r.stream)r.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
 function gsRecDrop(){GRN++;var r=GR;GR=null;if(!r)return;try{r.mr.ondataavailable=null;r.mr.onstop=null;if(r.mr.state!=='inactive')r.mr.stop()}catch(e){}gsRecRel(r);r.parts=null}
 function gsRecOn(){   /* 判定の聞き取りが始まるたびに呼ばれる(build.py の差しこみ)。前の録音は捨てて録り直す */
- gsRecDrop();if(!GS||!gsRecOK()||GS.noRec||GS.recOff)return;var n=GRN;GS.recTried=1;
+ gsRecDrop();if(!GS||!gsRecOK()||GS.noRec||GS.recOff)return;
+ if(GS.mth&&!(GS.cur&&GS.cur.take)&&!(typeof MTH!=='undefined'&&MTH.recWords))return;   /* タスク164: 口の形の流れ(mth)の単語練習は、音声認識だけを使う(認識と同時に録音用のマイクを開かない)。録るのはビフォー/アフターだけ(そちらは認識を使わない) */
+ var n=GRN;GS.recTried=1;
  try{navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
   if(n!==GRN||!GS){gsRecRel({stream:stream});return}
   try{var ty=gsRecTy(),mr=ty?new MediaRecorder(stream,{mimeType:ty}):new MediaRecorder(stream),r={stream:stream,mr:mr,parts:[],ty:mr.mimeType||ty||'audio/mp4',t0:Date.now()};
@@ -143,6 +145,7 @@ function gsFail(){
    その回の録音は捨てて、同じ項目ではもう録らない(判定を優先)。お手本を1回流して、また聞く(回数の上限なし)。録音を試みたうえで聞き取れなかったことが合計2回になったら、合宿の残りは録らない */
 function gsNoResult(){
  var it=GS&&GS.cur;if(!it)return;if(it.take&&typeof mthNoRes==='function'){mthNoRes(it);return}   /* タスク161 */
+ if(GS.mth&&typeof mthNoWord==='function'&&mthNoWord(it))return;   /* タスク164: 口の形の単語は、聞き取れなかったのが続いたら止まらず先へ */
  var sd=G.sid;G.phase='gsfail';G.tries=0;if(G.mute)G.mute();
  gsRecDrop();gsOwnStop();
  if(GS.recTried){GS.nrN=(GS.nrN||0)+1;if(GS.nrN>=2)GS.recOff=1}
