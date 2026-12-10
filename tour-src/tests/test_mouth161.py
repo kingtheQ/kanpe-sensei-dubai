@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク161(口の形 u-e・ルルの実演・テスト版)の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_mouth161.py [スクショの出力先]
 (1) 入口: 通常モードに CHECK も入口もない・チェックモードの tour/ だけに「口の形 u-e(合宿)」があり、他の都市ページ(ドーハ)にはない
-(2) 素材: 4コマ(mouth-anim-1〜4.png)が tour/assets/art/mouth161/ にあり、同梱の素材と同じ
+(2) 素材: 本番5コマ(mouth-v2-ju-f1〜f5.png)が tour/assets/art/mouth161/ にあり、同梱の素材と同じ
 (3) 通し: ビフォー録音 → 口の実演(イ→途中→途中→ウ を声に合わせて) → "you" の口まね → 9語(you/put/a/cube/of/sugar/in/my/coffee) → アフター録音 → 聞き比べ(ビフォー→アフター自動再生・ボタン) → OK で地図
 (4) 同期: 声(テストでは 0.9秒の音)が実際に鳴り始めてからコマ送りが始まり、各コマが音声の再生位置どおりの時刻に切りかわる。ブラウザの読み上げの経路(speaking)でも、鳴り始めから動く
 (5) タップで再生し直せる(大きいパネル・小さいパネル)
@@ -17,7 +17,7 @@
     10d ルルの台詞は rate .95(本編で 1.15 に置きかわる値)・声の先読み・間の短縮
     10e 弱形: 1語の a / of は文中の音(IPA)・端末の読み上げは uh。ほかの語・weakOn=false では変わらない
 マイク・実際の声・実機の音の遅れは確認できない(このテストの音声認識・マイク・声は偽物)。"""
-import os, sys, re, io, json, math, struct, wave, hashlib
+import glob, os, sys, re, io, json, math, struct, wave, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
 from play import serve, INIT as FAKE_INIT, ROOT
 from playwright.sync_api import sync_playwright
@@ -120,13 +120,13 @@ def stage163(p, tag):
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 src = open(os.path.join(ROOT, 'tour-src/mouth.js'), encoding='utf-8').read()
 # ---------- (2) 素材 ----------
-PACK = os.environ.get('PACK161', '/home/claude/t161/pack161/assets')
+PACK = os.environ.get('PACK166', '/home/claude/t166/pack166/assets')
 same = []
-for i in range(1, 5):
-    f = os.path.join(ROOT, 'tour/assets/art/mouth161/mouth-anim-%d.png' % i)
-    g = os.path.join(PACK, 'mouth-anim-%d.png' % i)
+for i in range(1, 6):
+    f = os.path.join(ROOT, 'tour/assets/art/mouth161/mouth-v2-ju-f%d.png' % i)
+    g = os.path.join(PACK, 'mouth-v2-ju-f%d.png' % i)
     same.append(os.path.exists(f) and (not os.path.exists(g) or hashlib.md5(open(f, 'rb').read()).digest() == hashlib.md5(open(g, 'rb').read()).digest()))
-chk('2a 4コマ(mouth-anim-1〜4.png)が tour/assets/art/mouth161/ にあり、同梱の素材と同じ', all(same), same)
+chk('2a 本番5コマ(mouth-v2-ju-f1〜f5.png・704×704)が tour/assets/art/mouth161/ にあり、同梱の素材と同じ(仮コマは無い)', all(same) and not glob.glob(os.path.join(ROOT, 'tour/assets/art/mouth161/mouth-anim-*')), same)
 chk('2b mouth.js に localStorage への書きこみがない(声は IndexedDB の専用の置き場だけ。チェックモードでないときは書かない)', not re.search(r'localStorage|sessionStorage', src) and 'if(!window.__CHK)return' in src)
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
@@ -167,13 +167,26 @@ with sync_playwright() as pw:
     p.wait_for_function("()=>__T.MT.sync.length>=1&&__T.MT.sync[0].src", timeout=20000)
     p.wait_for_function("()=>__T.MT.log.some(function(x){return x.f===2})", timeout=10000)
     p.screenshot(path=SHOTS + '/b_mouth_mid.png')
-    p.wait_for_function("()=>__T.MT.log.some(function(x){return x.f===3})", timeout=10000)
+    p.wait_for_function("()=>__T.MT.log.some(function(x){return x.f===4})", timeout=10000)
     p.wait_for_timeout(150); p.screenshot(path=SHOTS + '/b_mouth_u.png'); stage163(p, '(b) 口の実演')
     rec = p.evaluate("()=>({saved:Object.assign({},__T.MT.saved),rec:Object.keys(__T.MT.rec).filter(function(k){return __T.MT.rec[k]})})")
     chk('3c ① ビフォーの声が録れて、専用の置き場に入った', rec['rec'] == ['before'] and rec['saved'].get('before') == 1, rec)
     big = p.evaluate("()=>{var b=document.querySelector('#panel .mtM.big'),r=b&&b.getBoundingClientRect(),ims=b?[].map.call(b.querySelectorAll('img'),function(i){var q=i.getBoundingClientRect();return [i.getAttribute('src'),Math.round(q.width),Math.round(q.height),Math.round(q.left+q.width/2),Math.round(q.top+q.height/2),getComputedStyle(i).objectFit]}):[];return {w:r&&Math.round(r.width),h:r&&Math.round(r.height),ims:ims}}")
-    sameBox = len(big['ims']) == 4 and len(set((x[1], x[2], x[3], x[4]) for x in big['ims'])) == 1 and all(x[5] == 'contain' for x in big['ims'])
-    chk('3d ② 大きな口のパネル(%sx%s px): 4コマ(1→4)を同じ固定の箱に重ね、contain・中央寄せ' % (big['w'], big['h']), sameBox and [x[0].split('/')[-1] for x in big['ims']] == ['mouth-anim-%d.png' % i for i in range(1, 5)], big)
+    sameBox = len(big['ims']) == 5 and len(set((x[1], x[2], x[3], x[4]) for x in big['ims'])) == 1
+    chk('3d ② 大きな口のパネル(%sx%s px): 5コマ(f1→f5)を同じ固定の箱・同じ位置と大きさに重ねる(704×704の固定キャンバス)' % (big['w'], big['h']), sameBox and [x[0].split('/')[-1] for x in big['ims']] == ['mouth-v2-ju-f%d.png' % i for i in range(1, 6)], big)
+    # タスク166: 固定キャンバスの表示位置・大きさ(唇の外接を実寸の画素で計って、箱に入っているか・中心がそろうか)
+    from PIL import Image
+    bx = p.evaluate("()=>{var b=document.querySelector('#panel .mtM.big'),r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height,il:i.left,it:i.top,iw:i.width,ih:i.height}}")
+    sc = bx['iw'] / 704.0; rows = []
+    for i in range(1, 6):
+        bb = Image.open(os.path.join(ROOT, 'tour/assets/art/mouth161/mouth-v2-ju-f%d.png' % i)).getchannel('A').getbbox()
+        rows.append((bx['il'] + bb[0] * sc, bx['it'] + bb[1] * sc, bx['il'] + bb[2] * sc, bx['it'] + bb[3] * sc))
+    in_l, in_t, in_r, in_b = bx['l'] + 3 + 8, bx['t'] + 3 + 8, bx['l'] + bx['w'] - 3 - 8, bx['t'] + bx['h'] - 3 - 8
+    fit = all(r[0] >= in_l - .6 and r[1] >= in_t - .6 and r[2] <= in_r + .6 and r[3] <= in_b + .6 for r in rows)
+    ucx = (min(r[0] for r in rows) + max(r[2] for r in rows)) / 2; ucy = (min(r[1] for r in rows) + max(r[3] for r in rows)) / 2
+    bcx = (in_l + in_r) / 2; bcy = (in_t + in_b) / 2
+    maxh = max(r[3] - r[1] for r in rows)
+    chk('3d2 (タスク166) 唇の外接は全5コマとも箱の内側(上下左右8px)に収まり、全コマの和の中心が箱の中心(ずれ %.1f,%.1f px ≦ 1.5)・いちばん高いコマが内側の高さの %d%%' % (ucx - bcx, ucy - bcy, round(100 * maxh / (in_b - in_t))), fit and abs(ucx - bcx) <= 1.5 and abs(ucy - bcy) <= 1.5 and maxh / (in_b - in_t) >= .97, {'rows': [[round(v, 1) for v in r] for r in rows], 'inner': [in_l, in_t, in_r, in_b]})
     # 同期: 1回目の実演の記録
     p.wait_for_function("()=>__T.MT.sync.length>=2&&__T.MT.sync[1].src", timeout=20000)
     sy = p.evaluate("()=>__T.MT.sync.slice(0,2)")
@@ -183,14 +196,14 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{window.__fl=[];var m=__T.GS.mtBig,o=new MutationObserver(function(){var i=[].findIndex.call(m.el.querySelectorAll('img'),function(x){return x.className==='on'});var a=__T.AZV.audio;window.__fl.push([i,a?Math.round(a.currentTime*1000):-1,a?a.paused:true,performance.now()])});
       [].forEach.call(m.el.querySelectorAll('img'),function(x){o.observe(x,{attributes:true})});window.__said=[];}""")
     p.locator('#panel .mtM.big').dispatch_event('pointerdown')
-    p.wait_for_function("()=>window.__fl.some(function(x){return x[0]===3})", timeout=10000)
+    p.wait_for_function("()=>window.__fl.some(function(x){return x[0]===4})", timeout=10000)
     p.wait_for_timeout(200)
     fl = p.evaluate("()=>{var o=[],l=-1;window.__fl.forEach(function(x){if(x[0]!==l){o.push(x);l=x[0]}});return o}")
     D = p.evaluate("()=>__T.MT.sync[__T.MT.sync.length-1].D")
-    exp = [round(k * D) for k in (0, .15, .35, .55)]
+    exp = [round(k * D) for k in (0, .12, .28, .42, .55)]
     seq = [x[0] for x in fl]
     errs = [abs(x[1] - exp[x[0]]) for x in fl if x[0] > 0]
-    chk('5a 大きいパネルをタップ: もう一度お手本 "you" が鳴り、口が 1→2→3→4 と動く(声 %s)' % p.evaluate("()=>window.__said"), seq[-4:] == [0, 1, 2, 3] and p.evaluate("()=>window.__said.indexOf('you')>=0"), fl)
+    chk('5a 大きいパネルをタップ: もう一度お手本 "you" が鳴り、口が 1→2→3→4→5 と動く(声 %s)' % p.evaluate("()=>window.__said"), seq[-5:] == [0, 1, 2, 3, 4] and p.evaluate("()=>window.__said.indexOf('you')>=0"), fl)
     chk('4b 同期: 各コマは音声の再生位置どおりに切りかわる(予定 %s ms / 実際 %s ms・誤差 最大 %s ms ≦ 40ms)' % (exp[1:], [x[1] for x in fl if x[0] > 0], max(errs) if errs else None), errs and max(errs) <= 40, fl)
     wait_step(p, 'you', 30)
     p.wait_for_selector('#panel .cue', timeout=20000)

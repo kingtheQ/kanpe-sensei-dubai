@@ -17,8 +17,8 @@ var MTH={
  words:['you','put','a','cube','of','sugar','in','my','coffee'],
  anim:{you:{at:0},cube:{at:.2}},                    /* 口のアニメを出す語と、声のどこから [juː] が始まるか(声の長さに対する割合) */
  dir:'assets/art/mouth161/',
- frames:['mouth-anim-1.png','mouth-anim-2.png','mouth-anim-3.png','mouth-anim-4.png'],   /* 1=イ 2・3=途中 4=ウ */
- key:[0,.15,.35,.55],                               /* 各コマに切りかわる位置(アニメの長さに対する割合) */
+ frames:['mouth-v2-ju-f1.png','mouth-v2-ju-f2.png','mouth-v2-ju-f3.png','mouth-v2-ju-f4.png','mouth-v2-ju-f5.png'],   /* タスク166: 本番素材(写真忠実版v2・[juː]・704×704固定キャンバス・透明背景)。1・2=イ 3=途中 4=ウ 5=ウ(保持) */
+ key:[0,.12,.28,.42,.55],                           /* 各コマに切りかわる位置(アニメの長さに対する割合)。最後のコマ(ウ)に着く位置は従来どおり .55 */
  dur:[800,1200],durDef:1000,                        /* イ→ウのアニメの長さ(ミリ秒): 声の長さに合わせて、この範囲に収める */
  waitMs:1500,
  idleMs:1500,                                       /* ②の実演のあと、口のパネルを見ていられる時間(ミリ秒)。タップするとそのたびに待ち直す */                                       /* 声が鳴り始めたのが分からないときに、アニメだけ始めるまでの時間 */
@@ -63,8 +63,8 @@ function mthSay(m,text,rate,cb,voice){
    else if(performance.now()-t0>(voice===false?0:MTH.waitMs))begin('timer',0)}
   if(st){
    var p=pos()/D,i=0;for(var k=0;k<MTH.key.length;k++)if(p>=MTH.key[k])i=k;
-   if(p<0)i=0;mthFrame(m,i);if(p>=1&&(src!=='azure'||!au||au.paused||au.ended)){mthFrame(m,3);return}
-   if(p>=1.05){mthFrame(m,3);return}}
+   if(p<0)i=0;mthFrame(m,i);if(p>=1&&(src!=='azure'||!au||au.paused||au.ended)){mthFrame(m,MTH.frames.length-1);return}
+   if(p>=1.05){mthFrame(m,MTH.frames.length-1);return}}
   requestAnimationFrame(tick)})();
  if(voice===false){if(cb)later(D+300,cb);return}
  spSay=true;say(text,rate||MTH.rateDemo,1.35,gd(function(){spSay=false;later(MTH.gapMs+50,function(){if(cb)cb()})}))}
