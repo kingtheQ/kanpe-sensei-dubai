@@ -70,7 +70,7 @@ with sync_playwright() as pw:
         ctx, pg = openv(br, page, vid); d = drawn(pg); k = head(d, 'tk-king-back')
         ns = [x for x in ('o2-front-officer-blue', 'o2-front-officer-green-1', 'o-front-woman-blonde-suit', 'n145h114-z_info2', 'n145h114-z_shop', 'n145h114-z_board', 'n147h114-cust', 'n147h114-board', 'n147h114-ticket', 'n150h114-h_front', 'n152h114-rail', 'n152h114-pier', 'n152h114-tax', 'n153h114-guide', 'n153h114-front', 'n153h114-check', 'n151h114-quar', 'n151h114-check', 'n151h114-board') if x in d]
         r = head(d, ns[0]) / k if k and ns else None
-        chk('A %s 大きい後ろ姿で 相手/キング=1.0〜1.1' % vid, bool(r) and .98 <= r <= 1.12, round(r, 3) if r else sorted(d)); ctx.close()
+        chk('A %s 大きい後ろ姿で 相手/キング(頭px)=1.0〜1.2(タスク170: 全身でキング以上にそろえたため頭pxは1.16前後まで上がる)' % vid, bool(r) and .98 <= r <= 1.20, round(r, 3) if r else sorted(d)); ctx.close()
     ctx, pg = openv(br, 'rovaniemi', 'rvn_village2'); d = drawn(pg)
     chk('A rvn_village2: タスク142で、ふたりも大きい後ろ姿にそろえた(相手÷キング 1.0〜1.1)', 'tk-king-back' in d and 'hall-king-back' not in d); ctx.close()
     print('---- B〜D. カンペ・マイク・失敗の流れ')

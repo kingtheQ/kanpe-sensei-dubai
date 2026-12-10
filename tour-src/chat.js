@@ -27,9 +27,9 @@ function frArt(v){
  function kHead(){if(c.dep){var K=c.dep.king||{},tk=K.n==='tk-king-back';return (tk?108:54)*(K.h?K.h/(tk?229:114):1)}return (c.mode==='room'||c.cast==='room'||c.big2)?140:70}
  var fz=m.hd?Math.round(kHead()*1.04/m.hd*1000)/1000:0;
  if(c.dep){var D=c.dep,ks=D.npcS?Object.keys(D.npcS):[],f=ks.length?D.npcS[ks[0]]:null,pos=(f&&typeof f==='object')?{x:f.x,by:f.by}:{x:1010,by:890},ns={};
-  if(fz&&m.w&&D.king&&D.lulu){var hw=Math.round(m.w*fz/2),kr=D.king.x+Math.round((D.king.w||(D.king.n==='tk-king-back'?136:68))/2)+8,ll=D.lulu.x-Math.round((D.lulu.w||(D.lulu.n==='tk-lulu-back'?131:66))/2)-8;   /* タスク159: 友達の絵(持ち物も含む幅)がふたりに重ならないよう、右側なら右へ・左側なら左へずらす(画面の中に収まる範囲で) */
+  if(fz&&m.w&&D.king&&D.lulu){var hw=Math.round(m.w*fz*1.12/2),kr=D.king.x+Math.round((D.king.w||(D.king.n==='tk-king-back'?136:68))/2)+8,ll=D.lulu.x-Math.round((D.lulu.w||(D.lulu.n==='tk-lulu-back'?131:66))/2)-8;   /* タスク159: 友達の絵(持ち物も含む幅)がふたりに重ならないよう、右側なら右へ・左側なら左へずらす(画面の中に収まる範囲で) */
    if(pos.x>=D.king.x){if(pos.x-hw<kr)pos.x=Math.min(kr+hw,1530-hw)}else if(pos.x<=D.lulu.x){if(pos.x+hw>ll)pos.x=Math.max(ll-hw,6+hw)}else pos.x=Math.max(pos.x,6+hw)}
-  if(fz&&m.w)pos.x=Math.max(6+Math.round(m.w*fz/2),Math.min(1530-Math.round(m.w*fz/2),pos.x));
+  if(fz&&m.w)pos.x=Math.max(6+Math.round(m.w*fz*1.12/2),Math.min(1530-Math.round(m.w*fz*1.12/2),pos.x));   /* タスク170: 友達も実表示の高さをキングにそろえる拡大(約1.12倍。art.js の artFitZ)ぶんの横幅を見込む */
   ns[m.sp]={n:m.png,x:pos.x,by:pos.by,sw:Math.round(m.sw||90)};if(fz)ns[m.sp].z=fz;D.npcS=ns}
  else{c.npcS={};c.npcS[m.sp]=m.png;if(fz){c.npcZ=c.npcZ||{};c.npcZ[m.sp]=fz}}
  ART[key]=c;return key}

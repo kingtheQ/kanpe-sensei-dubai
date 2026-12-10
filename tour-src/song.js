@@ -128,7 +128,7 @@ function songListen(pl){
  nx.addEventListener('click',function(){if(G.sid!==sid||S.songNotice)return;S.songNotice=1;noticeLine()});
  function noticeLine(){
   clearPanel();G.phase='listen';speaker=null;luTalk=true;S.pitch=1.35;
-  if(d.notice){setMsgInstant(d.notice.en,d.notice.who);spSay=true;say(d.notice.en,.9,1.35,gd(function(){spSay=false}))}
+  if(d.notice){setMsgInstant(d.notice.en,d.notice.who);spSay=true;say(d.notice.en,AZV.luStd,1.35,gd(function(){spSay=false}))}
   var go=el('button','btn go','GO！');go.type='button';panel.appendChild(go);
   go.addEventListener('click',function(){stopSay();spSay=false;luTalk=false;onGo()})}
  function onGo(){
@@ -174,7 +174,7 @@ function songListen(pl){
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();songLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
   if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
-  spSay=true;say(L.en,.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
+  spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
 /* ---- ホテルの部屋(タスク051): 到着の夜、部屋で休む場面 nbo_room。読み上げて表示するだけ(マイク・発音の課題・採点・単語バトルなし)。曲は鳴らさない。
    v が空の場所なので、保存の記録(save.seen)・到着の完了条件・場面の数には何も足さない。タップ(つぎへ)で早送りできる ---- */
@@ -200,7 +200,7 @@ function roomRest(pl){
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();roomLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
   if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
-  spSay=true;say(L.en,.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
+  spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
 /* ---- ロビーの案内から入る、聞くだけの場面(タスク077): 静かなプール nbo_pool1・バルコニーバル nbo_bar1。nbo_room(051)と同じ型: 入りの1行(日本語)→GO！→英語の台詞を表示+読み上げ(つぎへ/自動で進む)→終わったらマップに戻る。
    マイク・発音採点・単語バトルなし。保存の記録(save.seen)・新しい保存キーは何も足さない。d = POOLSC / BARSC。w = 話す人(lulu / king / bartender) ---- */
@@ -224,4 +224,4 @@ function hearScene(pl,d){
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();hearLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
   if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
-  spSay=true;say(L.en,.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
+  spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}

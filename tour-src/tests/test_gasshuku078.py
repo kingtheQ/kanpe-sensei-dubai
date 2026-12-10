@@ -309,8 +309,8 @@ with sync_playwright() as pw:
     ri = [i for i, e in enumerate(ev) if e['k'] == 'say' and e['t'] == REPEAT][0]
     w0 = c0['words'][0]; w1 = c0['words'][1]
     seg_w = ev[ri + 1:ri + 6]
-    chk('6a 単語が言えない(1〜2回目): お手本が自動(ふつうの速さ rate 1・pitch 1・ボタンなし)→自分の声→お手本→言い直し。3回目は自分の声なしでルルが代わりに言う(pitch 1.75)=順に %s' % sq(seg_w),
-        sq(seg_w) == ['OWN', w0, 'OWN', w0, w0] and all(abs(e['r'] - 1) < .01 and abs(e['p'] - 1) < .01 for e in seg_w[1:4:2]) and abs(seg_w[4]['p'] - 1.75) < .01, seg_w)
+    chk('6a 単語が言えない(1〜2回目): お手本が自動(ルルの基準の速さ rate .95=Azure 換算 1.15・pitch 1.35・ボタンなし。タスク170で rate 1・pitch 1 から変更)→自分の声→お手本→言い直し。3回目は自分の声なしでルルが代わりに言う(pitch 1.75)=順に %s' % sq(seg_w),
+        sq(seg_w) == ['OWN', w0, 'OWN', w0, w0] and all(abs(e['r'] - .95) < .01 and abs(e['p'] - 1.35) < .01 for e in seg_w[1:4:2]) and abs(seg_w[4]['p'] - 1.75) < .01, seg_w)
     chk('6b 言い直しは自動(ボタンを押さずにマイクが再び開く): 失敗3回分の聞き取り(banana×3)のあと、次の単語に進んでいる', f['trs'][:3] == ['banana'] * 3 and f['trs'][3] == w1, f['trs'][:5])
     chk('6c 救済はヘルプ回数を消費しない(save.help が変わらない)・ヘルプのボタンは出ない・弱点メモ(save.weak)にも入れない', f['help'] == 5 and not f['weak'], (f['help'], f['weak']))
     alltxt = '\n'.join(f['texts'])
@@ -318,11 +318,11 @@ with sync_playwright() as pw:
     k0 = [i for i, e in enumerate(ev) if e['k'] == 'say' and e['t'] == c0['chunks'][0]]
     segc = ev[k0[0]:k0[0] + 5]
     chk('6e 短文のまとまり(1つ目): お手本が自動→言う→外れたら 自分の声→お手本→言い直し→2回続けて外れたら、お手本をもう一度流して次のまとまりへ(自分の声は流さない)=順に %s' % sq(segc),
-        sq(segc) == [c0['chunks'][0], 'OWN', c0['chunks'][0], c0['chunks'][0], c0['chunks'][1]] and all(abs(e['p'] - 1) < .01 and abs(e['r'] - 1) < .01 for e in segc[:5] if e['k'] == 'say'), segc)
+        sq(segc) == [c0['chunks'][0], 'OWN', c0['chunks'][0], c0['chunks'][0], c0['chunks'][1]] and all(abs(e['p'] - 1.35) < .01 and abs(e['r'] - .95) < .01 for e in segc[:5] if e['k'] == 'say'), segc)
     wi = [i for i, e in enumerate(ev) if e['k'] == 'say' and e['t'] == ALL][0]
     segw = ev[wi + 1:wi + 6]
     chk('6f 全文で止まったとき(074の失敗ルール): 自分の声→お手本→言い直し→…→3回目でルルが代わりに言って(pitch 1.75)先へ=順に %s' % sq(segw),
-        sq(segw) == ['OWN', c0['sentence'], 'OWN', c0['sentence'], c0['sentence']] and abs(segw[4]['p'] - 1.75) < .01 and segw[1]['r'] == 1, segw)
+        sq(segw) == ['OWN', c0['sentence'], 'OWN', c0['sentence'], c0['sentence']] and abs(segw[4]['p'] - 1.75) < .01 and abs(segw[1]['r'] - .95) < .01, segw)   # タスク170: rate 1・pitch 1 → .95(Azure 1.15)・pitch 1.35
     chk('6g 失敗の音(ブッ)は 単語3+まとまり2+全文3=8回・最後まで進んでマップへ戻る(エラーなし)', f['jin'].count('buzz') == 8 and fin6 and not f['errs'], (f['jin'].count('buzz'), fin6, f['errs']))
     own6 = len([e for e in ev if e['k'] == 'own'])
     chk('6h 自分の声の再生は 単語2+まとまり1+全文2=5回(言えた回は流れない)。再生はどれも blob: の端末内URL(%d件)・再生後に全部手放す(作った%d・手放した%d)・マイクは聞くたびに閉じる(開いた%d・止めた%d)' % (own6, len(f['rec']['made']), len(f['rec']['revoked']), f['rec']['gum'], f['rec']['trk']),

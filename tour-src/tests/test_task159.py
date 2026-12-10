@@ -55,7 +55,7 @@ print('---- A. 友達')
 for v in FR:
     r, P, q, k = ratio(v)
     chk('A %s 友達は fr19 の絵' % v, bool(q) and q[1].startswith('fr19h'), q and q[1])
-    chk('A %s 頭/キング 1.0〜1.1' % v, r is not None and 1.0 <= r <= 1.1, round(r, 3) if r else r)
+    chk('A %s 頭/キング 1.0〜1.2(タスク170: 全身でキング以上にそろえたので頭pxは1.16前後)' % v, r is not None and 1.0 <= r <= 1.20, round(r, 3) if r else r)
 print('---- B. ドーハの汎用の相手')
 for v in DOH:
     r, P, q, k = ratio(v)

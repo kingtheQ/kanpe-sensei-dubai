@@ -59,7 +59,7 @@ BGS.album=function(ctx,S){
 function endSay(who,sp,text,cb){
  applyCtx(endCtx(sp,who));spX=0;G.phase='endsay';
  setMsg(text,who);spSay=true;
- say(text,.92,sp==='lulu'?1.35:1,gd(function(){spSay=false;if(cb)later(750,cb)}))}
+ say(text,sp==='lulu'?AZV.luStd:.92,sp==='lulu'?1.35:1,gd(function(){spSay=false;if(cb)later(750,cb)}))}
 function endMicOK(){return !PREF.silent&&(!!SR||voiceAzureOn())}
 function endingStart(){
  if(!TRIP.exists()||!TRIP.state().days.length){endingStart0();return}
@@ -106,7 +106,7 @@ function endLuluReads(){                                              /* d: ル�
  END.mic=false;clearPanel();
  var card=el('div','vcons');card.appendChild(el('p','',DECL_TEXT));panel.appendChild(card);
  applyCtx(endCtx('lulu','Lulu'));setMsgInstant("I'll read it first. Listen.",'Lulu');spSay=true;
- say(DECL_TEXT,.9,1.35,gd(function(){spSay=false;later(700,function(){clearPanel();e3()})}))}
+ say(DECL_TEXT,AZV.luStd,1.35,gd(function(){spSay=false;later(700,function(){clearPanel();e3()})}))}
 function endAfterRead(){G.onBlocked=null;clearPanel();e3()}          /* diag.js の diagDone から呼ばれる(合格音・クリア音は鳴らさない) */
 /* E3: 現像(白いページに今日の写真がゆっくり現れる)→ キングの最後の一言(採点に入れない) */
 function e3(){
