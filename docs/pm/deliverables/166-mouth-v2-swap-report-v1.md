@@ -77,4 +77,4 @@
 - なし（同梱の指示書・素材のみ）。
 
 ## プッシュ
-（下に記入）
+main にプッシュ済み（adc001c＝タスク167 の上に 2 コミット: 8bc49ec 素材・表示・テスト、b46ec47 tour/index.html の再生成と報告書。push 先 b46ec47）。プッシュ前に最新の main（adc001c）を取り込み、`build.py` で tour/index.html を作り直した。
