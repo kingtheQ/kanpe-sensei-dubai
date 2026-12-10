@@ -1487,7 +1487,7 @@ def trip_patches(o, page):
     tj = _rd('trip.js')
     _tz = re.search(r"timeZone:'([A-Za-z/_]+)',hour:'2-digit'", o).group(1)   # タスク117: 場所×時間帯(tod.js)も、その国の現地時刻で判定する
     tj += "\n" + _rd('tod.js').replace('__TZ__', _tz)
-    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
+    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(window.__CHK){if(G.view==='map')startCamp()}else TRIP.spartaDone(function(){})}catch(e){}};   /* 174: 通常モードはスパルタの日にフォニックス画面を開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。チェックモードは点検用に従来どおり */TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
     # 場面の昼夜は 旅の中の現地時刻(タスク032 / 020-3)。nightNow(音)と dohNight(ドーハの外の絵)の「いまの時」を TRIP.hourNow に通す。旅の外は本当の時計のまま
     o, n = re.subn(r"var h=\+new Intl\.DateTimeFormat\('en-GB',\{timeZone:'([A-Za-z/_]+)',hour:'2-digit',hourCycle:'h23'\}\)\.format\(new Date\(\)\);",
                    lambda m: "var h=TRIP.hourNow('" + m.group(1) + "');", o)
@@ -1790,6 +1790,10 @@ def common(o, tz):
     o = rep(o, "if(v==='pho')return '強化合宿 ① フォニックス';if(v==='scene')return G.camp?'強化合宿':'会話の場面';",
             "if(v==='pho')return window.__CHK?'強化合宿 ① フォニックス':'フォニックス';if(v==='scene')return G.camp?(window.__CHK?'強化合宿':'会話の場面'):'会話の場面';")
     o = rep(o, "sSlider('リズムの おと(強化合宿)','beat')", "sSlider('リズムの おと','beat')")
+    # ---- タスク174: 発音練習の入口はカールの遭遇だけ(通常モード)。土台(ドバイ編)から来た「?camp=1 で合宿をすぐ始める」口は、世界一周編では
+    #      チェックモードだけにする(グアム編のボタンの行き先は dubai/ で、tour/ へのリンクは無い。URL を打った時だけの入口だった)。土台を持たないページは何もしない
+    a174 = "if(/[?&]camp=1/.test(location.search))setTimeout("
+    if a174 in o: o = rep(o, a174, "if(window.__CHK&&/[?&]camp=1/.test(location.search))setTimeout(")
     o = rep(o, "setMsgInstant('強化合宿 '+list.length+'もん','Lulu 先生');", "setMsgInstant((window.__CHK?'強化合宿 ':'')+list.length+'もん','Lulu 先生');")
     o = rep(o, "st.textContent='強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ'", "st.textContent=window.__CHK?'強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ':'おわり！'")
     # 場所の移動(地図で別の場所へ歩いたあと)に、カールが現れるか聞く(carl.js があるページだけ)

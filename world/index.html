@@ -369,7 +369,7 @@ var TRIP=(function(){
    [18,'CUZ','city',0,"The Sacred Valley. Let's take the train.",[]],[19,'CUZ','city',2,'Machu Picchu. We are really here.',[]],
    [20,'CUZ','rest',0,'Cusco. A slow morning.',[]],[21,'CUZ','move',0,'Cusco. A long way to Miami today.',[]],
    [22,'MIA','move',1,'Miami. Three airports in one day.',[]],[23,'HNL','rest',0,'Honolulu. A slow morning.',[]],
-   [24,'HNL','city',2,'Honolulu. Lulu has a plan for us.',[]],[25,'HNL','city',1,"Honolulu. Let's go around the island.",[]],
+   [24,'HNL','city',2,'Honolulu. A day by the sea.',[]],[25,'HNL','city',1,"Honolulu. Let's go around the island.",[]],
    [26,'HNL','city',0,'Honolulu. Time to pack.',[]],[27,'HNL','air',2,'Honolulu. We are going home.',[]],
    [28,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],[29,'HND','home',0,'Home. The receipts are on the table.',[]],[30,'HND','home',2,'One month later.',[]]],
   /* 157: スター券の30日の表(正本ルートの順。各都市の 到着・街・出発 を最低1回ずつ。出発の日に次の都市の到着を載せる=ow の6日目と同じ型) */
@@ -394,7 +394,7 @@ var TRIP=(function(){
    [19,'JFK','city',2,'New York. The big city.',['nyc_city']],
    [20,'JFK','air',1,'New York. Hawaii is next.',['nyc_dep','hnl_arr','hnl_city']],
    [21,'HNL','rest',0,'Honolulu. A slow morning.',[]],
-   [22,'HNL','city',2,'Honolulu. Lulu has a plan for us.',[]],
+   [22,'HNL','city',2,'Honolulu. A day by the sea.',[]],
    [23,'HNL','move',0,'Honolulu. Today the date changes.',['hnl_dep']],
    [24,'SYD','air',1,'Sydney. We lost a day over the ocean.',['syd_arr','syd_city']],
    [25,'SYD','air',1,'Sydney. Our flight to Singapore is today.',['syd_dep','sin_arr','sin_city']],
@@ -402,6 +402,10 @@ var TRIP=(function(){
    [27,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
    [28,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],
    [29,'HND','home',0,'Home. The receipts are on the table.',[]],[30,'HND','home',2,'One month later.',[]]]};
+ /* 174(2026-12-11 キング決定): 通常モードでは、スパルタの日にフォニックス画面(旧・強化合宿)を開く入口を廃止した。発音練習の入口はカールの遭遇だけ。
+    ★の置き方(SPARTA・spartaRule)と休養日の仕組みは変えない。通常モードのスパルタの日は、朝の1枚を閉じると spartaDone でその日が終わる(夜の1枚へ)。
+    朝の1枚の文は「ルルの計画」を予告しない文にした。チェックモードは build.py の hooks.sparta で従来どおり合宿が開く(点検用)。
+    以下は032当時の説明。 */
  /* スパルタ時間の置き場所(タスク032 / 020-8 案1)。休養の翌日の★(ホノルルの着いた翌々日)に、ルルのスパルタ時間(強化合宿)を1回置く。
     ここは枠だけ: 発生の置き方(表のどの日か)・入口(朝の1枚のあと 強化合宿が開く)・終わり(合宿を終えたら その日が終わり、夜の1枚へ)。
     中身は いまある強化合宿(startCamp)をそのまま使う。合宿の作り直しは別タスク(017)。表の日は ROWS の「前の日が rest・この日が山★(2)」の行 */
@@ -843,7 +847,7 @@ var TRIP=(function(){
  /* ---- 朝の1枚 ---- */
  function morning(cb){
   var m=openMorning();if(!m){if(cb)cb();return false}
-  var o=overlay('mor',function(){o.close();if(m.rest){night(cb);return}if(cb)cb();if(m.sparta)try{if(hooks.sparta)hooks.sparta()}catch(e){}});
+  var o=overlay('mor',function(){o.close();if(m.rest){night(cb);return}if(cb)cb();if(m.sparta)try{if(hooks.sparta)hooks.sparta();else spartaDone(function(){})}catch(e){}});   /* 174: 入口(hooks.sparta)を持たないページでも、スパルタの日は止まらずに終わる */
   o.appendChild(E('div','trip-sun'));
   o.appendChild(E('div','trip-day','DAY '+m.day));
   var row=rowOf(m.td);o.appendChild(E('div','trip-sub',row[4]));
