@@ -5617,6 +5617,7 @@ var C149={"cities":{"nbo":"ナイロビ・羽田(本編)","doha":"ドーハ","at
 {"v":"lis_metro1","c":"lisbon","n":"地下鉄","w":"スタッフの絵の差し替え"},
 {"v":"lis_shop1","c":"lisbon","n":"おみやげ屋","w":"スタッフの絵の差し替え"}]}]};
 
+var CIDX={"city":"sydney","cities":[{"id":"nbo","n":"羽田・ナイロビ"},{"id":"doha","n":"ドーハ"},{"id":"rovaniemi","n":"ロヴァニエミ"},{"id":"athens","n":"アテネ"},{"id":"rome","n":"ローマ"},{"id":"zurich","n":"チューリッヒ"},{"id":"frankfurt","n":"フランクフルト"},{"id":"honolulu","n":"ホノルル"},{"id":"sydney","n":"シドニー"},{"id":"singapore","n":"シンガポール"},{"id":"newyork","n":"ニューヨーク"},{"id":"lisbon","n":"リスボン"},{"id":"london","n":"ロンドン"},{"id":"bangkok","n":"バンコク"}],"groups":[{"t":"🛬 到着","r":[{"v":"syd_immig1","p":"simmig1","n":"SmartGate"},{"v":"syd_immig2","p":"simmig2","n":"ゲートと窓口"},{"v":"syd_quarantine1","p":"squar","n":"検疫"},{"v":"syd_train1","p":"strain","n":"空港の駅"}]},{"t":"🏛 街","r":[{"v":"syd_cafe1","p":"scafe","n":"カフェ"},{"v":"syd_shop1","p":"sshop","n":"おみやげ屋"},{"v":"syd_hotel1","p":"shotel","n":"ホテル"}]},{"t":"🛫 出発","r":[{"v":"syd_dep_checkin1","p":"scheck","n":"チェックイン"},{"v":"syd_dep_exit1","p":"sexit","n":"保安と出国"},{"v":"syd_dep_gate1","p":"sgate","n":"搭乗口"}]},{"t":"割りこみ・顔なじみ(出来事の場面)","r":[{"v":"syd_ltfront","p":"shotel","n":"出来事","k":"ev"},{"v":"fr_hon_trouble","p":"simmig1","n":"出来事","k":"ev"},{"v":"fr_hon_event","p":"scafe","n":"出来事","k":"ev"},{"v":"fr_syd_meet","p":"scafe","n":"出来事","k":"ev"}]}]};var CIDXCNT={"nbo":70,"doha":39,"rovaniemi":34,"athens":15,"rome":15,"zurich":15,"frankfurt":14,"honolulu":14,"sydney":14,"singapore":15,"newyork":15,"lisbon":14,"london":15,"bangkok":15};
 var OTHER_HREF='../honolulu/?check=1',OTHER_LABEL='ホノルル';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
@@ -5633,6 +5634,10 @@ css.textContent='body:has(#panel>*) #chkBtn{top:calc(env(safe-area-inset-top,0px
 +'#chkPan .c149 .in{padding:4px 8px 8px}#chkPan .c149 .ct{margin:8px 0 2px;font-size:12px;color:#9ad0e4}#chkPan .c149 .rw{margin:6px 0;padding:6px 0;border-top:1px dashed #3a4260;min-width:0}'
 +'#chkPan .c149 .rw .pn{font-size:13px;color:#fff;word-break:break-all}#chkPan .c149 .rw .wh{font-size:12px;color:#c9cfe4;margin:2px 0;word-break:break-all}#chkPan .c149 .rw .row{margin:4px 0}'
 +'#chkPan .c149 .rw button{flex:1 1 130px;justify-content:center;min-width:0}#chkPan .c149 .rw button.dn{background:#2f6b3a;border-color:#fff}#chkPan .c149 .pd{color:#ffb84d}#chkPan .c149 .sr{font-size:11px;color:#8d96bd;word-break:break-all}'
++'#chkPan .cix{margin:6px 0 0}#chkPan .cix .cs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#chkPan .cix .cs a.b,#chkPan .cix .cs span.cur{flex:1 1 140px;justify-content:space-between;min-width:0;box-sizing:border-box}'
++'#chkPan .cix .cs span.cur{min-height:40px;padding:6px 10px;display:inline-flex;align-items:center;font:700 13px monospace;color:#10131f;background:#ffc72c;border:2px solid #fff;border-radius:6px}#chkPan .cix .cs .ct2{margin-left:8px;color:#9ad0e4}#chkPan .cix .cs span.cur .ct2{color:#10131f}'
++'#chkPan .cix details{margin:6px 0;border:1px solid #3a4260;border-radius:6px}#chkPan .cix summary{min-height:40px;padding:6px 8px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#fff}#chkPan .cix .cn{margin-left:auto;color:#ffc72c}'
++'#chkPan .cix .in{padding:2px 8px 8px}#chkPan .cix .rw{display:flex;align-items:center;gap:8px;margin:4px 0;padding:4px 0;border-top:1px dashed #3a4260;min-width:0}#chkPan .cix .rw .pn{flex:1 1 auto;min-width:0;font-size:13px;color:#fff;word-break:break-all}#chkPan .cix .rw button{flex:0 0 auto;min-width:72px;justify-content:center}#chkPan .cix .rw .pd{flex:1 1 100%;color:#ffb84d;font-size:12px}#chkPan .cix .rw.nx{flex-wrap:wrap}'
 +'#chkVc{position:fixed;inset:0;z-index:99992;overflow:auto;-webkit-overflow-scrolling:touch;background:#10131f;color:#fff;font:14px/1.45 monospace;padding:12px 12px 80px;box-sizing:border-box}#chkVc[hidden]{display:none}'
 +'#chkVc h2{margin:10px 0 6px;font-size:16px;color:#ffc72c}#chkVc p{margin:6px 0;font-size:13px;color:#c9cfe4}'
 +'#chkVc button{display:block;width:100%;min-height:52px;margin:8px 0;padding:8px 10px;font:13px/1.5 monospace;text-align:left;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px}'
@@ -5777,11 +5782,48 @@ function c149sec(){
   var last=null;t.rows.forEach(function(r){var it={key:t.n+':'+r.v};if(r.c!==last){last=r.c;inn.appendChild(el('div','ct',C149.cities[r.c]||r.c))}inn.appendChild(line(it,r,r.w))});
   box.appendChild(det)});
  return box}
+/* ===== タスク165: 全都市・全場面インデックス(CIDX = build.py が各ページの場所・台詞・出来事から機械的に作る。手書きの一覧はない) =====
+   今いる都市は全場面を「開く」ボタンつきで並べる(開き方は上の start/startPA/startWin/openPlace と、タスク149の c149open と同じ)。
+   他の都市は、その都市のページへ ?check=1&chkidx=1 で移り、着いた先でパネルが開いた状態になる。保存は何もしない(chk1: へも書かない) */
+function cidxOpen(r){
+ var k=r.k||'s',v=r.v,pl=PBY[r.p];
+ if(k==='none')return false;
+ if(k==='pa'){if(!(window.PA&&PA.chk&&PBY.hplane))return false;if(r.a==='meal')startPA('meal');else startPA('ca');return true}
+ if(k==='win'){if(typeof WSTEP==='undefined'||!MODES.sage||WSTEP.indexOf(v)<0)return false;startWin(v);return true}
+ if(k==='desk'){if(typeof winDesk!=='function')return false;startDesk();return true}
+ if(k==='ev'){var sl=null;(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(!sl&&s.vid===v&&DLG[v])sl=s});if(!sl)return false;start(PBY[sl.key]||pl||PBY[Object.keys(PBY)[0]],v,'ev');return true}
+ if(!pl)return false;
+ if(k==='place'){openPlace(pl);return true}
+ if(k==='hl'){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk);G.at=pl.id;showMap();enterPlace(pl.id);runStory(v);return true}
+ if(!DLG[v])return false;
+ start(pl,v,pl.hub?'hub':null);return true}
+function cidxSec(){
+ var box=el('div','cix');box.appendChild(el('h3','','全都市・全場面インデックス(タスク165)'));
+ box.appendChild(el('p','','都市をタップ: 別の都市はそのページへ移って、このパネルが開いた状態になります。今いる都市は全場面を「開く」で開けます。'));
+ var cs=el('div','cs');
+ CIDX.cities.forEach(function(c){
+  var cnt=CIDXCNT[c.id],t=c.n+(typeof cnt==='number'?'':'');
+  if(c.id===CIDX.city){var sp=el('span','cur',t);sp.appendChild(el('span','ct2',(typeof cnt==='number'?cnt:'')+'件・いま'));cs.appendChild(sp)}
+  else{var a=el('a','b',t);a.appendChild(el('span','ct2',typeof cnt==='number'?cnt+'件':''));a.href=(C149M==='nbo'?'./':'../')+(c.id==='nbo'?'':c.id+'/')+'?check=1&chkidx=1';cs.appendChild(a)}});
+ box.appendChild(cs);
+ var tot=0;CIDX.groups.forEach(function(g){tot+=g.r.length});
+ box.appendChild(el('p','','いまの都市の場面: '+tot+'件(開けるもの+理由つき)'));
+ CIDX.groups.forEach(function(g){
+  var det=el('details',''),sm=el('summary','');det.appendChild(sm);sm.appendChild(el('b','',g.t));sm.appendChild(el('span','cn',String(g.r.length)));
+  var inn=el('div','in');det.appendChild(inn);
+  g.r.forEach(function(r){
+   var rw=el('div','rw'+(r.why?' nx':''));rw.dataset.v=r.v;rw.dataset.p=r.p||'';rw.dataset.k=r.k||'s';rw.appendChild(el('div','pn',(r.n||r.p)+'  ['+r.v+']'));
+   if(r.why)rw.appendChild(el('div','pd',r.why));
+   else{var b=el('button','','開く');b.type='button';b.addEventListener('click',function(){if(!cidxOpen(r)){build();pan.hidden=false;pan.insertBefore(el('p','pd','この場面はここから直接は開けませんでした: '+r.v),pan.children[2])}});rw.appendChild(b)}
+   inn.appendChild(rw)});
+  box.appendChild(det)});
+ return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
+ pan.appendChild(cidxSec());
  pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
@@ -5828,6 +5870,8 @@ function build(){
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
 c149auto();
+/* タスク165: 他の都市から ?check=1&chkidx=1 で来たら、パネルを開いた状態にする(クエリは使ったら消す) */
+if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}setTimeout(function(){build();pan.hidden=false;pan.scrollTop=0},400)}
 })();
 /* =====================================================   場面の絵(タスク028): 枠なし・フルブリードの新しい絵の場面
    - 新しい背景(1536×960)を #sceneA に描く。古い背景(320×150のドット)の場面は今までどおり #scene に描く
