@@ -585,7 +585,8 @@ var Snd=(function(){
  function setBgm(v){mv=.85*v/70;if(AC&&master)master.gain.value=mv}
  function setBeat(v){bvol=v/100;if(bg)bg.gain.value=bvol}
  document.addEventListener('visibilitychange',function(){if(document.hidden)beatStop()});
- return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat};
+ function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}
+ return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};
 })();
 
 function R(col,x,y,w,h){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
@@ -1450,7 +1451,22 @@ var G={view:'map',at:'info',scene:null,ti:0,tries:0,phase:'idle',sid:0,timers:[]
 /* 語ごとの記録(タスク053): fast=即答 / slow=遅い / wrong=間違い / timeout=時間切れ / dream=夢で通じた */
 var WREC_OK={fast:1,slow:1,wrong:1,timeout:1,dream:1};
 var HELPMAX=5,save={seen:{},help:HELPMAX,weak:[],missed:[],wrec:{}},SAVEKEY='kanpe-tour-save-v1';
-try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
+try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
+/* ===== カールおじさん(タスク167)の裏の数え: 世界一周編の全ページに入る =====
+   ・「ルルに発音させた回数」= ルルが代わりに言った回数(ヘルプのボタン・3回目の失敗の自動救済。どちらも luSayCue を通る)。強化合宿の中は数えない。
+   ・数は画面に出さない。通常のセーブ(kanpe-tour-save-v1)の save.carl に置く。チェックモードでは check_shim が chk1: 側へ向ける(従来の作法)。
+     save.carl = {lu:ルルが言った回数(前の遭遇のあとから), th:次の遭遇までの目安(4〜6。1回目は5), n:読んであげた回数(=遭遇の済んだ数), named:名前が分かったか}
+   ・目安に届いたら「次の移動で現れる資格」。遭遇そのもの(carl.js)は、161の練習の部品があるページ(tour/)で起きる。 */
+var CARLC={first:5,min:4,max:6};
+function carlTh(n){return n?CARLC.min+Math.floor(Math.random()*(CARLC.max-CARLC.min+1)):CARLC.first}
+function carlSv(){
+ var c=save.carl;if(!c||typeof c!=='object'||Array.isArray(c))c=save.carl={};
+ c.lu=Math.max(0,Math.floor(+c.lu||0));c.n=Math.max(0,Math.floor(+c.n||0));c.named=c.named?1:0;
+ if(!(c.th>=CARLC.min&&c.th<=CARLC.max))c.th=carlTh(c.n);
+ return c}
+function carlCount(){try{if(G.camp||(G.scene&&G.scene.d&&G.scene.d.camp78))return;var c=carlSv();c.lu++;storeSave()}catch(e){}}
+function carlDue(){try{var c=carlSv();return c.lu>=c.th}catch(e){return false}}
+
 /* ===== 天気(タスク122): 実況の取得・地図の気温と湿度・場面の色づけと雨/雪の重ね絵 =====
  * データ: Open-Meteo(キー不要・CC-BY 4.0・非営利の無料枠)。送るのは「都市の固定の座標」だけ。端末の位置・個人情報・記録は送らない。
  * 失敗(オフライン・時間切れ・形がちがう)のときは、その都市の典型値(月ごとの平年の概数)にもどる。
@@ -2368,7 +2384,7 @@ var TOD=(function(){
  }
 })();
 
-TRIP.setPage('frankfurt');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
+TRIP.setPage('frankfurt');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
 function storeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify(save))}catch(e){}}
 /* 世界マップへ「クリア」を伝える: 6つの場所を、それぞれ1回以上あそんだら */
 function worldMark(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};w.seen[k]=1;w.cleared[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
@@ -2495,7 +2511,7 @@ function onNode(id){
  if(G.view!=='map')return;
  if(lockedPlace(id)){try{Snd.jingle('buzz')}catch(e){}return}
  if(G.at===id){enterPlace(id);return}
- G.view='walk';G.at=id;placeWalkers(id,false);setTimeout(function(){enterPlace(id)},800)}
+ G.view='walk';G.at=id;placeWalkers(id,false);setTimeout(function(){if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)},800)}
 
 /* ---------- 場面の進行(グアム編と同じ: すすむ → 相手 → カンペ → 単語バトル → 日本語で答え合わせ) ---------- */
 function pickV(pl){
@@ -2902,7 +2918,7 @@ function boothPractice(tokens,key){
   if(listening){try{if(rec)rec.stop()}catch(e){}return}
   listen()});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
-function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday();$m('boothBtn').textContent='✈ 強化合宿 ・ 言えなかった単語 '+n+'語'}
+function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent='✈ 強化合宿 ・ 言えなかった単語 '+n+'語'}
 $m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()});
 $m('worldBtn').addEventListener('click',function(){if(G.view==='map')location.href='../../world/?map=1'});
 $m('boothBack').addEventListener('click',function(){showMap()});
@@ -3066,6 +3082,7 @@ function autoRescue(){
  luSayCue(T)}
 /* るるが かわりに 言う(手動ヘルプ useHelp と自動救済 autoRescue で共通)。087: 耳学モード(2・3)でも、ルルが言う英文だけは黒い吹き出しに出す(音と文字を結びつけるため) */
 function luSayCue(T){
+ carlCount();
  later(450,function(){clearInterval(G.typeTimer);setMsgInstant(cueText(T.cue),'Lulu');luHelp=true;spSay=false;var t0=Date.now();
   say(cueText(T.cue),.85,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0)),function(){luHelp=false;later(450,advance)})}))})}
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
@@ -3084,17 +3101,17 @@ function onPass(){
 function noteWeak(T){if(!T||G.camp)return;var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
 function addHelp(T){
  if(T&&T.nh)return;
- var h=el('button','btn help'),left=save.help;h.type='button';
+ var h=el('button','btn help'),left=save.help;h.type='button';if(!window.__CHK){h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});panel.appendChild(h);return}
  if(left>0){h.textContent='ヘルプ\u3000残り'+left+'回';h.addEventListener('click',function(){useHelp(T)})}
  else{h.classList.add('camp');h.textContent='\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){startCamp()})}
  panel.appendChild(h)}
 function useHelp(T){
- if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||save.help<=0)return;
- G.phase='help';save.help--;noteWeak(T);storeSave();
+ var NH=!window.__CHK;if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||(!NH&&save.help<=0))return;
+ G.phase='help';if(!NH)save.help--;noteWeak(T);storeSave();
  G.sid++;clearTimers();stopSay();
  Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.disabled=true});
- var hb=panel.querySelector('.btn.help');if(hb)hb.textContent=save.help>0?'ヘルプ\u3000残り'+save.help+'回':'ヘルプ\u3000つかいきった';
- var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent='るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'}
+ var hb=panel.querySelector('.btn.help');if(hb)hb.textContent=NH?'ヘルプ':save.help>0?'ヘルプ\u3000残り'+save.help+'回':'ヘルプ\u3000つかいきった';
+ var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=NH?'るるが かわりに いうよ':'るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'}
  G.tries=0;luSayCue(T)}
 function startCampCore(){
  var S0=G.scene,cur=S0.turns[G.ti],list=save.weak.slice();if(!list.length&&cur)list=[{c:cur.cue,j:cur.cueJp||''}];
@@ -5837,6 +5854,7 @@ function build(){
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
  if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
+ if(typeof carlTest==='function'){pan.appendChild(el('h3','','カールおじさん(遭遇をすぐ出す)'));var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク167: tour/ だけ出る。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));

@@ -1487,7 +1487,7 @@ def trip_patches(o, page):
     tj = _rd('trip.js')
     _tz = re.search(r"timeZone:'([A-Za-z/_]+)',hour:'2-digit'", o).group(1)   # タスク117: 場所×時間帯(tod.js)も、その国の現地時刻で判定する
     tj += "\n" + _rd('tod.js').replace('__TZ__', _tz)
-    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
+    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
     # 場面の昼夜は 旅の中の現地時刻(タスク032 / 020-3)。nightNow(音)と dohNight(ドーハの外の絵)の「いまの時」を TRIP.hourNow に通す。旅の外は本当の時計のまま
     o, n = re.subn(r"var h=\+new Intl\.DateTimeFormat\('en-GB',\{timeZone:'([A-Za-z/_]+)',hour:'2-digit',hourCycle:'h23'\}\)\.format\(new Date\(\)\);",
                    lambda m: "var h=TRIP.hourNow('" + m.group(1) + "');", o)
@@ -1502,7 +1502,7 @@ def trip_patches(o, page):
             "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){try{Snd.jingle('buzz')}catch(e){}return}")
     # 休養日は 強化合宿の入口(マップのボタン・合宿の開始)を出さない(タスク032 / 020-7)。単語バトルは場面の中にあり、休養日は場所が全部閉じるので入口がない
     o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent=",
-            "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday();$m('boothBtn').textContent=")
+            "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent=")
     o = rep(o, "function startCamp(){\n var fromMap=", "function startCamp(){\n if(TRIP.restToday())return;\n var fromMap=")
     # スパルタ時間(タスク032 / 020-8): 強化合宿(マップから入るもの)を終えたら、スパルタの日はその日が終わる。ふつうの日は何も起きない
     o = rep(o, "location.href='../guam/#w=1';return}showMap();return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}",
@@ -1773,6 +1773,21 @@ def common(o, tz):
     o = rep(o, "timeZone:'Asia/Dubai'", "timeZone:'%s'" % tz)
     o = rep(o, "SAVEKEY='kanpe-dubai-save-v2'", "SAVEKEY='kanpe-tour-save-v1'")
     o = rep(o, "if(s0&&s0.gold)save.gold=1;", "if(s0&&s0.gold)save.gold=1;if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;")
+    # ---- タスク167: カールおじさん。裏の数え(carl_count.js)は全ページ。遭遇そのもの(carl.js)は tour/ だけ(161の練習の部品があるページ) ----
+    o = rep(o, "if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;", "if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;")
+    o = rep(o, "function storeSave(){", _rd('carl_count.js') + "\nfunction storeSave(){")
+    o = rep(o, "function luSayCue(T){\n later(450,", "function luSayCue(T){\n carlCount();\n later(450,")   # ルルが代わりに言った(ヘルプ・自動救済)を裏で数える
+    # 旧「ルル5回で合宿」をやめる(通常モード): ヘルプは回数なし・使い切りなし(「強化合宿へ」に変わらない)。チェックモードは従来のまま(点検用)
+    o = rep(o, "var h=el('button','btn help'),left=save.help;h.type='button';", "var h=el('button','btn help'),left=save.help;h.type='button';if(!window.__CHK){h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});panel.appendChild(h);return}")
+    o = rep(o, "if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||save.help<=0)return;\n G.phase='help';save.help--;", "var NH=!window.__CHK;if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||(!NH&&save.help<=0))return;\n G.phase='help';if(!NH)save.help--;")
+    o = rep(o, "if(hb)hb.textContent=save.help>0?", "if(hb)hb.textContent=NH?'ヘルプ':save.help>0?")
+    o = rep(o, "st.textContent='るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'", "st.textContent=NH?'るるが かわりに いうよ':'るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'")
+    # 場所の移動(地図で別の場所へ歩いたあと)に、カールが現れるか聞く(carl.js があるページだけ)
+    o = rep(o, "setTimeout(function(){enterPlace(id)},800)}", "setTimeout(function(){if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)},800)}")
+    # 短い音の並びを鳴らす口(カールのテーマ carl_theme.js が使う。効果音と同じ部品・BGM と同じ出口・音オフなら鳴らない)
+    o = rep(o, "return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat};",
+            "function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}\n"
+            " return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};")
     # ---- 場面の絵は枠なし・フルブリード(タスク028): 画面の横と上にぴったり。会話欄とカンペは下のまま ----
     o = rep(o, '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>',
             '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>\n      <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>')
@@ -1830,7 +1845,7 @@ main += chat_js('hnd', 'assets/art/')   # タスク123: 世界の友達とスマ
 main += _rd('phocard.js').replace('/*PCDATA*/null', J(phocard_data.pick_payload()))   # タスク128: 失敗した音→フォニックスカード(43枚)の選び方(画面・通信・保存に触らない部品。camp.js が使う)
 main += _rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload()))   # タスク078: 合宿デモ(ナイロビ tour/ だけ)
 main += _rd('rhythm.js')   # タスク155: 合宿リズムタップ(チェックモード限定のテスト版。camp.js の GS を使う)
-main += _rd('mouth.js')   # タスク161: 口の形アニメ＋ルルの実演(チェックモード限定の試作版。camp.js の GS を使う)
+main += _rd('mouth.js') + _rd('carl_theme.js') + _rd('carl.js')   # タスク167: カールおじさんの突然登場(161の練習を包む。mouth.js のあと)。タスク161: 口の形アニメ＋ルルの実演(チェックモード限定の試作版。camp.js の GS を使う)
 main += chant_js('assets/song/') + song_js() + pa_js()   # 宣言文ソング(タスク049): テーマ(ホテルのロビーの歌手イベント)。チャントはタイトルの曲(タスク050)で再生は chant.js だけ。ナイロビ(tour/)だけ
 o = ev_patches(common(src, 'Africa/Nairobi'))
 o = rep(o, "(S.d.inter||[]).forEach(function(n){if(n.set&&n.set.gold)save.gold=1});storeSave();worldSync();",
@@ -1925,7 +1940,7 @@ o = rep(o, "function storeSave(){", "var TOUR_FRESH=(function(){try{return local
 # ---- CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ ----
 # 設定の注意書き(声の扱い)と、マイク画面のカンペの見た目。終わりの場面(o_pre のあと)には入れない
 o = rep(o, SNOTE_NEW, SNOTE_TOUR)
-o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('pa.css') + _rd('freetalk.css') + _rd('camp.css') + _rd('karaoke.css'))
+o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('pa.css') + _rd('freetalk.css') + _rd('camp.css') + _rd('carl.css') + _rd('karaoke.css'))
 # ---- 合宿デモ(タスク078): camp_demo1(d.camp78)の時だけ効く差しこみ。ほかの場面は今のまま ----
 o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}")
 o = rep(o, "function advance(){\n", "function advance(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}\n")

@@ -33,7 +33,7 @@ if __name__ == '__main__':
         o = q.evaluate(OV); print('夜', o); chk('朝のあと夜の1枚(DAY 5 / Good night)', bool(o) and 'DAY 5' in o and 'Good night' in o, o)
         q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(900)
         o = q.evaluate(OV); print('次の朝', o); chk('夜のあと 6日目の朝(DAY 6、知らせなし)', bool(o) and 'DAY 6' in o and 'NOTICE' not in o, o)
-        chk('夜を閉じたあと 合宿ボタンが戻る', q.evaluate("()=>document.getElementById('boothBtn').hidden") is False)
+        chk('夜を閉じたあと 合宿ボタンは通常モードでは出ないまま(タスク167: マップの強化合宿の入口は廃止)', q.evaluate("()=>document.getElementById('boothBtn').hidden") is True)
         t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))")
         chk('記録: 5日目が日の記録に入り、その日の写真は 素の瞬間(昼寝か変顔か寝顔かおやつ)', any(d['d'] == 5 and d['ph']['k'] in ('nap','face','sleep','snack') for d in t['days']), json.dumps(t['days'])[:200]); q.close()
         # B. 休養日の途中(朝の1枚のあと閉じて開き直し=ph が day): 場面に入らず夜の1枚へ。マップのボタンは隠れ、場所は全部閉じ、合宿は始まらない
@@ -53,7 +53,7 @@ if __name__ == '__main__':
         # C. 休養日でない日(6日目)は今までどおり: ボタンが出て、その日の場所が開く
         q = page(ctx, base, seed('ow', 6, 6, 'day'))
         s = q.evaluate("()=>({booth:document.getElementById('boothBtn').hidden,rest:TRIP.restToday(),lk:['java','qcheckin'].map(function(i){return TRIP.lockedPlace(i)})})")
-        chk('6日目は合宿ボタンが出て、場所が開く', s['booth'] is False and s['rest'] is False and s['lk'] == [False, False], s); q.close()
+        chk('6日目は場所が開く(合宿ボタンはタスク167で通常モードでは出さない)', s['booth'] is True and s['rest'] is False and s['lk'] == [False, False], s); q.close()
         # D. 飽きたサインを休養日は数えない(コードの印)
         h = open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()
         chk('evNote/evBored/evGate に休養日の除外', "S.d.win||S.d.mr||TRIP.restToday())return;var e=evS()" in h and "if(TRIP.restToday())return false;return EVQ==='all'" in h and "if(EVQ==='off'||TRIP.restToday())return false" in h)

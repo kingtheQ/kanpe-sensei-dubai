@@ -1,0 +1,31 @@
+/* タスク167 カールおじさんの遭遇の画面(#carlEnc の中だけに効く)。ピクセル風・グラデーションなし */
+#carlEnc{position:fixed;inset:0;z-index:9000;color:#fff;display:flex;justify-content:center;background:transparent}
+#carlEnc.on{background:#05070f}
+#carlEnc .ceIn{width:100%;max-width:512px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;visibility:hidden;
+ padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+#carlEnc.on .ceIn{visibility:visible}
+#carlEnc .ceWin{flex:1;min-height:0;border:5px double #f4f1e8;border-radius:6px;background:#0a0e22;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
+#carlEnc .ceFig{position:relative;width:min(70vw,300px);max-height:100%;aspect-ratio:1/1}
+#carlEnc .ceFig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none}
+#carlEnc .ceFig img.on{opacity:1}
+#carlEnc .ceFig.pop{animation:cePop .2s steps(2,end)}
+@keyframes cePop{0%{transform:translateY(8px)}100%{transform:none}}
+#carlEnc .ceSay{position:relative;background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:16px 14px 14px;box-shadow:0 0 0 2px #05070f,0 0 0 4px #5b6690;cursor:pointer}
+#carlEnc .ceSay .who{position:absolute;top:-12px;left:12px;background:#05070f;border:2px solid #f4f1e8;border-radius:4px;padding:0 8px;font-size:13px;letter-spacing:.06em}
+#carlEnc .ceSay .en{margin:0;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:19px;line-height:1.5;min-height:3em}
+#carlEnc .ceSay .nx{position:absolute;right:10px;bottom:4px;font-size:12px;visibility:hidden}
+#carlEnc .ceSay .nx.on{visibility:visible;animation:ceBlink 1.1s steps(1,end) infinite}
+#carlEnc .ceOpts{background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+#carlEnc .ceOpts[hidden]{display:none}
+#carlEnc .ceOpt{background:none;border:0;text-align:left;min-height:56px;padding:8px 6px 8px 32px;position:relative;display:flex;align-items:center;color:#fff;font:inherit;cursor:pointer}
+#carlEnc .ceOpt .cur{position:absolute;left:8px;font-size:20px;visibility:hidden;color:#fff}
+#carlEnc .ceOpt.sel .cur{visibility:visible;animation:ceBlink 1.1s steps(1,end) infinite}
+#carlEnc .ceOpt .nm{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:21px}
+#carlEnc .ceOpt:focus-visible{outline:none}
+@keyframes ceBlink{50%{visibility:hidden}}
+/* 現れる瞬間: 地図の上を、黒い帯が上下から順に閉じていく(画面全体の点滅はしない) */
+#carlEnc .ceBars{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none}
+#carlEnc .ceBars i{flex:1;background:#05070f;transform:scaleX(0)}
+#carlEnc.flash .ceBars i{animation:ceBar .5s steps(5,end) forwards}
+#carlEnc.on .ceBars{display:none}
+@keyframes ceBar{to{transform:scaleX(1)}}

@@ -1,0 +1,141 @@
+/* ===== カールおじさんの突然登場(タスク167・2026-12-10 キング決定) =====
+   ・旧「ルル5回で合宿」(ヘルプを使い切ると強化合宿)の代わり。裏で数えた「ルルに発音させた回数」(carl_count.js)が目安(1回目5・以後4〜6)に届くと、
+     次の「場所の移動」(地図で別の場所へ歩いたとき。onNode の歩きのあと)で、ドラクエの敵のように画面が切り替わってカールが現れる。
+   ・登場のたびに同じテーマ(carl_theme.js の1か所)。老眼で読めないものを「読んでくれんか」と差し出す。
+     ▶ 読む → タスク161の練習(文→単語→文＋ビフォーアフター・先生ルル・口の形)をそのまま使い、読む文だけ差しかえる(MTH.sent / MTH.words)。新しい練習の仕組みは作らない。
+     ▶ あとで → 罰なし。行こうとしていた場所へそのまま入る。数えた回数はそのままなので、後の移動でまた来る。
+   ・名前: はじめは「おじいさん」。3回目の遭遇で本人が名乗り、以後「カール」。遭遇スクリプトは3回分(手紙／チケット／伝言メモ)。4回目以降は3つを順に使い回す。
+   ・この画面に出す言葉: カールの台詞と選択肢は英語(場面の台詞・選択肢を英語だけにする決まり)。話し手の札だけ日本語(既存の場面の札と同じ)。数・点数は出さない。
+   ・カールの声は声の割り当て表に行がないので、従来の読み上げ(低め・ゆっくり)。表に足すかは PM が決める。
+   ・この画面は tour/(161の練習の部品があるページ)だけで起きる。チェックモードの点検パネルから直接呼べる(carlTest)。 */
+var CARL={
+ dir:'assets/art/carl/',
+ img:{base:'carl-base.png',offer:'carl-offer.png',smile:'carl-smile.png',surprise:'carl-surprise.png',dazed:'carl-dazed.png'},
+ who:{anon:'おじいさん',named:'カール'},
+ rate:.85,pitch:.7,          /* カールの声(従来の読み上げ) */
+ gapMs:700,                  /* 台詞を言い終えてから次の台詞までの間(タップで早送り) */
+ choice:{read:"Sure! I'll read it.",later:'Sorry, maybe later.'},
+ later:[['base','Oh, all right. Maybe next time.']],
+ /* 台詞 = [顔, 英語, {name:1 = この台詞から名前の札にかわる}] */
+ scripts:[
+  {item:'letter',
+   meet:[['surprise','Oh! Hello there!'],['base',"Hmm... I can't read this letter. My eyes are too old."],['offer','Could you read it for me?']],
+   sent:'Thank you for the tea. See you soon.',
+   thanks:[['smile',"Ah, it's from my old friend! Thank you!"]]},
+  {item:'ticket',
+   meet:[['surprise',"Oh! It's you again!"],['base',"I have a ticket, but I can't read it."],['offer','Where do I go? Could you read it for me?']],
+   sent:'Your gate is twelve. Thank you!',
+   thanks:[['dazed','Twelve? ...Or was it twenty?'],['smile','Ha ha! Gate twelve. Thank you, my friend!']]},
+  {item:'memo',
+   meet:[['surprise','Oh! There you are!'],['base',"Someone gave me this note. I can't read it."],['offer','Would you read it for me?']],
+   sent:'You left your reading glasses at the front desk.',
+   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
+ /* 4回目以降(名前が分かったあと): 3つを順に使い回す。文は1つずつだけ別のもの(量産は別タスク) */
+ again:[
+  {item:'letter',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. Another letter came, but I can't read it."],['offer','Could you read it for me?']],
+   sent:'Thank you for the flowers. See you on Sunday.',
+   thanks:[['smile','Flowers! How nice. Thank you!']]},
+  {item:'ticket',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my ticket again."],['offer','Could you read it for me?']],
+   sent:'Your bus leaves at nine. Thank you!',
+   thanks:[['dazed','Nine... in the morning? Or at night?'],['smile','Ha ha! Thank you, my friend!']]},
+  {item:'memo',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
+   sent:'Thank you for the cake. You are so kind.',
+   thanks:[['smile',"Cake? I don't remember any cake! Ha ha! Thank you!"]]}]};
+var CE=null,CARL_RUN=null,CARL_MTH0=null;
+/* 読む文 → 1語ずつの語(小文字・記号なし・同じ語は1回) */
+function carlWords(s){var o=[];String(s).toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).forEach(function(w){if(w&&o.indexOf(w)<0)o.push(w)});return o}
+function carlScript(n){return n<CARL.scripts.length?CARL.scripts[n]:CARL.again[(n-CARL.scripts.length)%CARL.again.length]}
+/* 遭遇できるページ・状態か(161の部品・合宿の場面があり、旅が始まっていて、賢者の広間でも合宿のタブでもない。声を出さないモードでは来ない) */
+function carlReady(){
+ try{return typeof mthEnter==='function'&&typeof gsReady==='function'&&!!PBY.camp&&!!DLG.camp_demo1&&(!!save.ticket||!!window.__CHK)&&MODE!=='sage'&&MODE!=='camp'&&!PREF.silent&&!G.camp&&!CE}catch(e){return false}}
+/* onNode の歩きのあと(build.py の差しこみ)。現れたら true(行き先には、カールのあとで入る) */
+function carlMove(id){if(!carlReady()||!carlDue())return false;carlMeet(carlSv().n,id);return true}
+/* ---- 画面 ---- */
+function carlImg(f){var i=new Image();i.alt='';i.draggable=false;i.src=CARL.dir+CARL.img[f];return i}
+function carlBuild(){
+ var o=document.getElementById('carlEnc');if(o&&o.parentNode)o.parentNode.removeChild(o);
+ var r=el('div','');r.id='carlEnc';r.setAttribute('role','dialog');r.setAttribute('aria-label','encounter');
+ var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
+ Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
+ win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
+ inn.appendChild(win);inn.appendChild(say);inn.appendChild(opts);r.appendChild(inn);
+ var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
+ return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts}}
+function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
+ CE.ui.fig.classList.remove('pop');void CE.ui.fig.offsetWidth;CE.ui.fig.classList.add('pop')}
+function carlWho(){var c=carlSv();return c.named?CARL.who.named:CARL.who.anon}
+/* 台詞を順に。各台詞は文字を出してカールの声で読み、言い終えて少し待つかタップで次へ */
+function carlLines(list,done){
+ var tok=CE.tok=(CE.tok||0)+1;
+ (function step(i){
+  if(!CE||CE.tok!==tok)return;
+  if(i>=list.length){CE.ui.nx.classList.remove('on');CE.tap=null;done();return}
+  var L=list[i],moved=false;
+  if(L[2]&&L[2].name){var c=carlSv();c.named=1;storeSave()}
+  carlFace(L[0]);CE.ui.who.textContent=carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent});
+  function go(){if(moved||!CE||CE.tok!==tok)return;moved=true;clearTimeout(CE.tm);CE.tap=null;stopSay();step(i+1)}
+  CE.tap=go;   /* 読み上げ中でもタップで次へ */
+  say(L[1],CARL.rate,CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},'carl')})(0)}
+/* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出して読み上げる */
+function carlChoose(){
+ var box=CE.ui.opts;box.textContent='';box.hidden=false;var btns=[],cur=0;
+ function sel(i){cur=i;btns.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+ [['read',CARL.choice.read],['later',CARL.choice.later]].forEach(function(q,i){
+  var b=el('button','ceOpt');b.type='button';b.setAttribute('data-k',q[0]);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','nm',q[1]));
+  ['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})});
+  b.addEventListener('click',function(){if(CE.picked)return;CE.picked=q[0];stopSay();btns.forEach(function(x){x.disabled=true});if(q[0]==='read')carlRead();else carlLater()});
+  btns.push(b);box.appendChild(b)});
+ box.onkeydown=function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=(cur+1)%btns.length;sel(n);btns[n].focus({preventScroll:true})}};
+ sel(0);
+ say(CARL.choice.read,1,1,function(){if(CE&&!CE.picked)say(CARL.choice.later,1,1,null,'king')},'king')}
+/* 遭遇の始まり: 地図の音を止め、テーマを鳴らし、黒い帯が閉じて(約0.5秒)、驚いた顔で現れる */
+function carlMeet(n,dest){
+ var sc=carlScript(n);
+ G.sid++;clearTimers();stopSay();try{Snd.go(null)}catch(e){}
+ CE={n:n,sc:sc,dest:dest||null,ui:carlBuild(),log:[],tok:0,picked:null,t0:Date.now()};
+ G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('flash');ui.say.hidden=true;
+ ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ CE.theme=carlTheme();
+ setTimeout(function(){if(!CE||CE.sc!==sc)return;ui.root.classList.remove('flash');ui.root.classList.add('on');ui.say.hidden=false;
+  carlLines(sc.meet,carlChoose)},560)}
+function carlClose(){var c=CE;CE=null;if(c&&c.tm)clearTimeout(c.tm);stopSay();var r=document.getElementById('carlEnc');if(r&&r.parentNode)r.parentNode.removeChild(r);if(G.view==='carl')G.view='map';return c}
+/* 行こうとしていた場所へ(チェックモードから直接呼んだときは地図へ) */
+function carlGo(dest){if(dest&&PBY[dest]){G.view='map';enterPlace(dest)}else showMap()}
+/* ▶ あとで: 罰なし。数えた回数はそのまま(後の移動でまた来る) */
+function carlLater(){CE.ui.opts.hidden=true;carlLines(CARL.later,function(){var c=carlClose();carlGo(c&&c.dest)})}
+/* ▶ 読む: 161の練習へ。読む文だけ差しかえる(GO の画面の黒板の文も、この文になる) */
+function carlRead(){
+ var c=carlClose(),sc=c.sc;
+ CARL_RUN={n:c.n,sc:sc,dest:c.dest};carlMth(sc);
+ mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})}
+function carlMth(sc){if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
+ if(sc){MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
+/* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
+function carlDone(){
+ var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
+ var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);storeSave();
+ showMap();try{Snd.go(null)}catch(e){}
+ CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('on');
+ ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ carlLines(r.sc.thanks,function(){var e=carlClose();carlGo(e&&e.dest)})}
+/* 161 の部品への差しこみ(161 のファイルは変えない。ここで包む) */
+(function(){
+ if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
+ var end0=gsEnd,off0=mthOff,ent0=mthEnter;
+ gsEnd=function(){if(!CARL_RUN||!GS||!GS.mth)return end0.apply(this,arguments);
+  gsHi(null);G.phase='clear';Snd.jingle('clear');later(1600,carlDone)};
+ /* 練習の画面を閉じたら(読み終わり・途中で ✕): 文を161の元に戻す。途中でやめたときは読んだことにならない(数えた回数はそのまま=後の移動でまた来る) */
+ mthOff=function(){var r=off0.apply(this,arguments);CARL_RUN=null;carlMth(null);return r};
+ mthEnter=function(go){if(!CARL_RUN)carlMth(null);return ent0.apply(this,arguments)};
+})();
+/* チェックモードの確認(点検パネル): k回目の遭遇をすぐ出す(k=0,1,2…)。名前の札は k に合わせる(3回目=名前不明から始まって名乗る) */
+function carlTest(k){var c=carlSv();c.n=k;c.named=k>=CARL.scripts.length?1:0;storeSave();if(G.view!=='map')showMap();carlMeet(k,null)}
+/* チェックモード: 次の移動で出るようにする(回数を目安まで進める) */
+function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);storeSave()}

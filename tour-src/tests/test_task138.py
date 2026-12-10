@@ -107,7 +107,7 @@ with sync_playwright() as pw:
         say(pg, 'banana purple window'); pg.wait_for_timeout(150)
         chk(T + 'C 3回目でルルが代わりに言う', pg.evaluate('__T.G.phase') == 'help', pg.evaluate('__T.G.phase'))
         pg.wait_for_function("()=>__T.G.ti>=1", timeout=40000)
-        chk(T + 'C 物語が進む(次のせりふへ)・ヘルプ残りは減らない', h0.endswith('残り5回') and pg.evaluate('(__T.save().help)') in (5, None), (h0, pg.evaluate('__T.save().help')))
+        chk(T + 'C 物語が進む(次のせりふへ)・ヘルプは減らない(167: 通常モードは回数なしの「ヘルプ」)', h0 == 'ヘルプ' and pg.evaluate('(__T.save().help)') in (5, None), (h0, pg.evaluate('__T.save().help')))
         for i in range(120):   # カードが出るまで、カンペを正しく読んで進める
             if pg.locator('.jcard').count(): break
             if pg.evaluate("()=>!!document.querySelector('#panel>.cue')&&document.getElementById('micFab').classList.contains('live')"):

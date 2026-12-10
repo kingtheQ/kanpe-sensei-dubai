@@ -135,7 +135,8 @@ with sync_playwright() as pw:
         if not used and q.evaluate("()=>{var c=document.querySelector('#panel .cue'),h=document.querySelector('#panel .btn.help');return !!(c&&h&&[].map.call(c.querySelectorAll('.w'),function(x){return x.textContent}).join(' ').indexOf('Can I pay')>=0)}"):
             q.wait_for_timeout(400); q.evaluate("()=>{window.__bad=0;var b=document.querySelector('#panel .btn.help');b&&b.click()}"); used = True
         if q.evaluate("()=>__T.G.view") == 'map': break
-    chk('F1 詰んだとき: ヘルプ(ルルが代わりに言う)を使うと、残り回数が減り、そのまま支払いまで進んで終わる(今までのヘルプのまま)', used and q.evaluate("()=>__T.save.help") == 4 and q.evaluate("()=>__T.G.view") == 'map' and 'pay' in q.evaluate("()=>window.__ph"), (used, q.evaluate("()=>__T.save.help"), q.evaluate("()=>window.__ph")))
+    # タスク167: 通常モードのヘルプは回数なし(旧「ルル5回で合宿」の廃止)。ヘルプを使っても save.help は減らない
+    chk('F1 詰んだとき: ヘルプ(ルルが代わりに言う)を使うと、そのまま支払いまで進んで終わる(167: 通常モードは回数が減らない)', used and q.evaluate("()=>__T.save.help") == 5 and q.evaluate("()=>__T.G.view") == 'map' and 'pay' in q.evaluate("()=>window.__ph"), (used, q.evaluate("()=>__T.save.help"), q.evaluate("()=>window.__ph")))
     # ---------- G. ほかの場面は今のまま(タスク057 第1弾・第2弾でナイロビ・賢者・羽田にも広げたので、まだ変えていないドーハの doh_immig1 で確かめる) ----------
     q.close(); q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))   # 第2弾で羽田も新しい流れになったので、まだ変えていないドーハ(tour/doha/)の doh_immig1 で確かめる
     q.add_init_script("localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kanpe-trip-v1',%s);" % (json.dumps(json.dumps({'seen': {}, 'ticket': 'ow'})), json.dumps(json.dumps(tseed()))))

@@ -223,6 +223,37 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 #mtTch .lulu{animation:phbob .6s steps(1,end) infinite}
 #mtTch .dot{animation:phdot .9s ease-in-out infinite}#mtTch .d2{animation-delay:.3s}#mtTch .d3{animation-delay:.6s}
 @media (prefers-reduced-motion:reduce){#mtTch .lulu,#mtTch .dot{animation:none}}
+/* タスク167 カールおじさんの遭遇の画面(#carlEnc の中だけに効く)。ピクセル風・グラデーションなし */
+#carlEnc{position:fixed;inset:0;z-index:9000;color:#fff;display:flex;justify-content:center;background:transparent}
+#carlEnc.on{background:#05070f}
+#carlEnc .ceIn{width:100%;max-width:512px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;visibility:hidden;
+ padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+#carlEnc.on .ceIn{visibility:visible}
+#carlEnc .ceWin{flex:1;min-height:0;border:5px double #f4f1e8;border-radius:6px;background:#0a0e22;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
+#carlEnc .ceFig{position:relative;width:min(70vw,300px);max-height:100%;aspect-ratio:1/1}
+#carlEnc .ceFig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none}
+#carlEnc .ceFig img.on{opacity:1}
+#carlEnc .ceFig.pop{animation:cePop .2s steps(2,end)}
+@keyframes cePop{0%{transform:translateY(8px)}100%{transform:none}}
+#carlEnc .ceSay{position:relative;background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:16px 14px 14px;box-shadow:0 0 0 2px #05070f,0 0 0 4px #5b6690;cursor:pointer}
+#carlEnc .ceSay .who{position:absolute;top:-12px;left:12px;background:#05070f;border:2px solid #f4f1e8;border-radius:4px;padding:0 8px;font-size:13px;letter-spacing:.06em}
+#carlEnc .ceSay .en{margin:0;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:19px;line-height:1.5;min-height:3em}
+#carlEnc .ceSay .nx{position:absolute;right:10px;bottom:4px;font-size:12px;visibility:hidden}
+#carlEnc .ceSay .nx.on{visibility:visible;animation:ceBlink 1.1s steps(1,end) infinite}
+#carlEnc .ceOpts{background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+#carlEnc .ceOpts[hidden]{display:none}
+#carlEnc .ceOpt{background:none;border:0;text-align:left;min-height:56px;padding:8px 6px 8px 32px;position:relative;display:flex;align-items:center;color:#fff;font:inherit;cursor:pointer}
+#carlEnc .ceOpt .cur{position:absolute;left:8px;font-size:20px;visibility:hidden;color:#fff}
+#carlEnc .ceOpt.sel .cur{visibility:visible;animation:ceBlink 1.1s steps(1,end) infinite}
+#carlEnc .ceOpt .nm{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:21px}
+#carlEnc .ceOpt:focus-visible{outline:none}
+@keyframes ceBlink{50%{visibility:hidden}}
+/* 現れる瞬間: 地図の上を、黒い帯が上下から順に閉じていく(画面全体の点滅はしない) */
+#carlEnc .ceBars{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none}
+#carlEnc .ceBars i{flex:1;background:#05070f;transform:scaleX(0)}
+#carlEnc.flash .ceBars i{animation:ceBar .5s steps(5,end) forwards}
+#carlEnc.on .ceBars{display:none}
+@keyframes ceBar{to{transform:scaleX(1)}}
 /* ショータイムのカラオケ歌詞(タスク118): 歌っているあいだだけ、メッセージ欄を歌専用の横長バンドにする(#msg に .kara)。
    歌っている行が主役(会話文22pxの約1.5倍=33px・行間広め・中央)。前の行(歌い終えた行)と次の行は小さく薄く添える。
    歌った単語は金色+下線(赤と緑は使わない)。マイク・採点の表示は足さない。 */
@@ -713,7 +744,8 @@ var Snd=(function(){
  function setBgm(v){mv=.85*v/70;if(AC&&master)master.gain.value=mv}
  function setBeat(v){bvol=v/100;if(bg)bg.gain.value=bvol}
  document.addEventListener('visibilitychange',function(){if(document.hidden)beatStop()});
- return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat};
+ function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}
+ return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};
 })();
 
 function R(col,x,y,w,h){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
@@ -1578,7 +1610,22 @@ var G={view:'map',at:'info',scene:null,ti:0,tries:0,phase:'idle',sid:0,timers:[]
 /* 語ごとの記録(タスク053): fast=即答 / slow=遅い / wrong=間違い / timeout=時間切れ / dream=夢で通じた */
 var WREC_OK={fast:1,slow:1,wrong:1,timeout:1,dream:1};
 var HELPMAX=5,save={seen:{},help:HELPMAX,weak:[],missed:[],wrec:{}},SAVEKEY='kanpe-tour-save-v1';
-try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.win&&typeof s0.win==='object')save.win=s0.win;if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
+try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.win&&typeof s0.win==='object')save.win=s0.win;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
+/* ===== カールおじさん(タスク167)の裏の数え: 世界一周編の全ページに入る =====
+   ・「ルルに発音させた回数」= ルルが代わりに言った回数(ヘルプのボタン・3回目の失敗の自動救済。どちらも luSayCue を通る)。強化合宿の中は数えない。
+   ・数は画面に出さない。通常のセーブ(kanpe-tour-save-v1)の save.carl に置く。チェックモードでは check_shim が chk1: 側へ向ける(従来の作法)。
+     save.carl = {lu:ルルが言った回数(前の遭遇のあとから), th:次の遭遇までの目安(4〜6。1回目は5), n:読んであげた回数(=遭遇の済んだ数), named:名前が分かったか}
+   ・目安に届いたら「次の移動で現れる資格」。遭遇そのもの(carl.js)は、161の練習の部品があるページ(tour/)で起きる。 */
+var CARLC={first:5,min:4,max:6};
+function carlTh(n){return n?CARLC.min+Math.floor(Math.random()*(CARLC.max-CARLC.min+1)):CARLC.first}
+function carlSv(){
+ var c=save.carl;if(!c||typeof c!=='object'||Array.isArray(c))c=save.carl={};
+ c.lu=Math.max(0,Math.floor(+c.lu||0));c.n=Math.max(0,Math.floor(+c.n||0));c.named=c.named?1:0;
+ if(!(c.th>=CARLC.min&&c.th<=CARLC.max))c.th=carlTh(c.n);
+ return c}
+function carlCount(){try{if(G.camp||(G.scene&&G.scene.d&&G.scene.d.camp78))return;var c=carlSv();c.lu++;storeSave()}catch(e){}}
+function carlDue(){try{var c=carlSv();return c.lu>=c.th}catch(e){return false}}
+
 /* ===== 天気(タスク122): 実況の取得・地図の気温と湿度・場面の色づけと雨/雪の重ね絵 =====
  * データ: Open-Meteo(キー不要・CC-BY 4.0・非営利の無料枠)。送るのは「都市の固定の座標」だけ。端末の位置・個人情報・記録は送らない。
  * 失敗(オフライン・時間切れ・形がちがう)のときは、その都市の典型値(月ごとの平年の概数)にもどる。
@@ -2496,7 +2543,7 @@ var TOD=(function(){
  }
 })();
 
-TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
+TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(G.view==='map')startCamp()}catch(e){}};TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
 var TOUR_FRESH=(function(){try{return localStorage.getItem(SAVEKEY)===null}catch(e){return false}})();
 function storeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify(save))}catch(e){}}
 /* 世界マップへ「クリア」を伝える: 6つの場所を、それぞれ1回以上あそんだら */
@@ -2627,7 +2674,7 @@ function onNode(id){
  if(G.view!=='map')return;
  if(lockedPlace(id)){try{Snd.jingle('buzz')}catch(e){}return}
  if(G.at===id){enterPlace(id);return}
- G.view='walk';G.at=id;placeWalkers(id,false);setTimeout(function(){enterPlace(id)},800)}
+ G.view='walk';G.at=id;placeWalkers(id,false);setTimeout(function(){if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)},800)}
 
 /* ---------- 場面の進行(グアム編と同じ: すすむ → 相手 → カンペ → 単語バトル → 日本語で答え合わせ) ---------- */
 function pickV(pl){
@@ -3046,7 +3093,7 @@ function boothPractice(tokens,key){
   if(listening){try{if(rec)rec.stop()}catch(e){}return}
   listen()});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
-function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday();$m('boothBtn').textContent='✈ 強化合宿 ・ 言えなかった単語 '+n+'語'}
+function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent='✈ 強化合宿 ・ 言えなかった単語 '+n+'語'}
 $m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()});
 $m('worldBtn').addEventListener('click',function(){if(G.view==='map')location.href='../world/?map=1'});
 $m('boothBack').addEventListener('click',function(){showMap()});
@@ -3213,6 +3260,7 @@ function autoRescue(){
  luSayCue(T)}
 /* るるが かわりに 言う(手動ヘルプ useHelp と自動救済 autoRescue で共通)。087: 耳学モード(2・3)でも、ルルが言う英文だけは黒い吹き出しに出す(音と文字を結びつけるため) */
 function luSayCue(T){
+ carlCount();
  later(450,function(){clearInterval(G.typeTimer);setMsgInstant(cueText(T.cue),'Lulu');luHelp=true;spSay=false;var t0=Date.now();
   say(cueText(T.cue),.85,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0)),function(){luHelp=false;later(450,advance)})}))})}
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
@@ -3235,17 +3283,17 @@ function onPass(){
 function noteWeak(T){if(!T||G.camp)return;try{G.pcLast={cue:T.cue,ts:Date.now(),v:G.scene&&G.scene.vid}}catch(e){}var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
 function addHelp(T){
  if(T&&T.nh)return;
- var h=el('button','btn help'),left=save.help;h.type='button';
+ var h=el('button','btn help'),left=save.help;h.type='button';if(!window.__CHK){h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});panel.appendChild(h);return}
  if(left>0){h.textContent='ヘルプ\u3000残り'+left+'回';h.addEventListener('click',function(){useHelp(T)})}
  else{h.classList.add('camp');h.textContent='\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){gsFromHelp()})}
  panel.appendChild(h)}
 function useHelp(T){
- if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||save.help<=0)return;
- G.phase='help';save.help--;noteWeak(T);storeSave();
+ var NH=!window.__CHK;if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||(!NH&&save.help<=0))return;
+ G.phase='help';if(!NH)save.help--;noteWeak(T);storeSave();
  G.sid++;clearTimers();stopSay();
  Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.disabled=true});
- var hb=panel.querySelector('.btn.help');if(hb)hb.textContent=save.help>0?'ヘルプ\u3000残り'+save.help+'回':'ヘルプ\u3000つかいきった';
- var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent='るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'}
+ var hb=panel.querySelector('.btn.help');if(hb)hb.textContent=NH?'ヘルプ':save.help>0?'ヘルプ\u3000残り'+save.help+'回':'ヘルプ\u3000つかいきった';
+ var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=NH?'るるが かわりに いうよ':'るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'}
  G.tries=0;luSayCue(T)}
 function startCampCore(){
  var S0=G.scene,cur=S0.turns[G.ti],list=save.weak.slice();if(!list.length&&cur)list=[{c:cur.cue,j:cur.cueJp||''}];
@@ -6327,6 +6375,7 @@ function build(){
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
  if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
+ if(typeof carlTest==='function'){pan.appendChild(el('h3','','カールおじさん(遭遇をすぐ出す)'));var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク167: tour/ だけ出る。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
@@ -8361,6 +8410,176 @@ function mthNoRes(it){
   else gsAsk(it)})}
 function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;try{if(typeof AZV!=='undefined'&&AZV)AZV.weakOn=false}catch(e){}
  ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}
+/* ===== カールおじさんのテーマ(タスク167): 登場のたびに毎回同じ短いモチーフを鳴らす。差し替えはこのファイルだけ =====
+   ・ゲームの流儀(少ない音数・チップ音・ドライ。残響なし)。音は既存の効果音の部品(Snd.notes。四角波/三角波・強化合宿のクリア音と同じ作り)で鳴らす。
+   ・音の ON/OFF・BGM の音量(せってい)に従う(BGM と同じ出口 master を通る)。音がオフなら鳴らない。
+   ・差し替え方:
+     (1) 音を変える  … 下の CARL_THEME.notes を書きかえる。1行 = [始まり(秒), 音の高さ(MIDI番号 60=ド4), 長さ(秒), 波形, 音量]
+     (2) 録音や作曲ファイルにする … tour/assets/audio/ などに mp3 を置き、CARL_THEME.file にそのパス(ページからの相対)を入れる。
+         file があれば notes は使わない(読めなかったときだけ notes で鳴らす)。
+   ・初版: メロディ8音(四角波)＋低音3音(三角波)＝11音・約1.7秒。
+     「タタタ・ターン」と上がって目の前に現れ、「トッ・トッ・トッ」と杖で下りてきて「ポーン」と落ち着く。 */
+var CARL_THEME={
+ file:'',
+ vol:.08,
+ notes:[
+  [0.00,67,.09,'square'],[0.10,72,.09,'square'],[0.20,76,.09,'square'],[0.30,79,.20,'square'],   /* ソ・ド・ミ・ソ(上がって現れる) */
+  [0.62,77,.11,'square'],[0.80,74,.11,'square'],[0.98,71,.11,'square'],                          /* ファ・レ・シ(杖でとことこ) */
+  [1.20,72,.50,'square'],                                                                         /* ド(落ち着く) */
+  [0.30,48,.26,'triangle',.11],[0.98,43,.18,'triangle',.11],[1.20,48,.50,'triangle',.11]           /* 低音 */
+ ]};
+/* 鳴らす。鳴らせたら true */
+function carlTheme(){
+ var T=CARL_THEME;
+ if(T.file){try{var on=localStorage.getItem('kd_snd')!=='off';if(on){var a=new Audio(T.file);a.volume=Math.max(0,Math.min(1,(PREF.bgm==null?70:PREF.bgm)/100));
+  var p=a.play();if(p&&p.catch)p.catch(function(){carlThemeChip()});carlTheme.last={src:'file'};return true}}catch(e){}}
+ return carlThemeChip()}
+function carlThemeChip(){
+ var T=CARL_THEME,L=T.notes.map(function(n){return [n[0],440*Math.pow(2,(n[1]-69)/12),n[2],n[3]||'square',n[4]||T.vol]});
+ var ok=false;try{ok=!!(typeof Snd!=='undefined'&&Snd.notes&&Snd.notes(L))}catch(e){}
+ carlTheme.last={src:'chip',n:L.length,ok:ok,len:Math.max.apply(null,T.notes.map(function(n){return n[0]+n[2]}))};
+ return ok}
+/* ===== カールおじさんの突然登場(タスク167・2026-12-10 キング決定) =====
+   ・旧「ルル5回で合宿」(ヘルプを使い切ると強化合宿)の代わり。裏で数えた「ルルに発音させた回数」(carl_count.js)が目安(1回目5・以後4〜6)に届くと、
+     次の「場所の移動」(地図で別の場所へ歩いたとき。onNode の歩きのあと)で、ドラクエの敵のように画面が切り替わってカールが現れる。
+   ・登場のたびに同じテーマ(carl_theme.js の1か所)。老眼で読めないものを「読んでくれんか」と差し出す。
+     ▶ 読む → タスク161の練習(文→単語→文＋ビフォーアフター・先生ルル・口の形)をそのまま使い、読む文だけ差しかえる(MTH.sent / MTH.words)。新しい練習の仕組みは作らない。
+     ▶ あとで → 罰なし。行こうとしていた場所へそのまま入る。数えた回数はそのままなので、後の移動でまた来る。
+   ・名前: はじめは「おじいさん」。3回目の遭遇で本人が名乗り、以後「カール」。遭遇スクリプトは3回分(手紙／チケット／伝言メモ)。4回目以降は3つを順に使い回す。
+   ・この画面に出す言葉: カールの台詞と選択肢は英語(場面の台詞・選択肢を英語だけにする決まり)。話し手の札だけ日本語(既存の場面の札と同じ)。数・点数は出さない。
+   ・カールの声は声の割り当て表に行がないので、従来の読み上げ(低め・ゆっくり)。表に足すかは PM が決める。
+   ・この画面は tour/(161の練習の部品があるページ)だけで起きる。チェックモードの点検パネルから直接呼べる(carlTest)。 */
+var CARL={
+ dir:'assets/art/carl/',
+ img:{base:'carl-base.png',offer:'carl-offer.png',smile:'carl-smile.png',surprise:'carl-surprise.png',dazed:'carl-dazed.png'},
+ who:{anon:'おじいさん',named:'カール'},
+ rate:.85,pitch:.7,          /* カールの声(従来の読み上げ) */
+ gapMs:700,                  /* 台詞を言い終えてから次の台詞までの間(タップで早送り) */
+ choice:{read:"Sure! I'll read it.",later:'Sorry, maybe later.'},
+ later:[['base','Oh, all right. Maybe next time.']],
+ /* 台詞 = [顔, 英語, {name:1 = この台詞から名前の札にかわる}] */
+ scripts:[
+  {item:'letter',
+   meet:[['surprise','Oh! Hello there!'],['base',"Hmm... I can't read this letter. My eyes are too old."],['offer','Could you read it for me?']],
+   sent:'Thank you for the tea. See you soon.',
+   thanks:[['smile',"Ah, it's from my old friend! Thank you!"]]},
+  {item:'ticket',
+   meet:[['surprise',"Oh! It's you again!"],['base',"I have a ticket, but I can't read it."],['offer','Where do I go? Could you read it for me?']],
+   sent:'Your gate is twelve. Thank you!',
+   thanks:[['dazed','Twelve? ...Or was it twenty?'],['smile','Ha ha! Gate twelve. Thank you, my friend!']]},
+  {item:'memo',
+   meet:[['surprise','Oh! There you are!'],['base',"Someone gave me this note. I can't read it."],['offer','Would you read it for me?']],
+   sent:'You left your reading glasses at the front desk.',
+   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
+ /* 4回目以降(名前が分かったあと): 3つを順に使い回す。文は1つずつだけ別のもの(量産は別タスク) */
+ again:[
+  {item:'letter',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. Another letter came, but I can't read it."],['offer','Could you read it for me?']],
+   sent:'Thank you for the flowers. See you on Sunday.',
+   thanks:[['smile','Flowers! How nice. Thank you!']]},
+  {item:'ticket',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my ticket again."],['offer','Could you read it for me?']],
+   sent:'Your bus leaves at nine. Thank you!',
+   thanks:[['dazed','Nine... in the morning? Or at night?'],['smile','Ha ha! Thank you, my friend!']]},
+  {item:'memo',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
+   sent:'Thank you for the cake. You are so kind.',
+   thanks:[['smile',"Cake? I don't remember any cake! Ha ha! Thank you!"]]}]};
+var CE=null,CARL_RUN=null,CARL_MTH0=null;
+/* 読む文 → 1語ずつの語(小文字・記号なし・同じ語は1回) */
+function carlWords(s){var o=[];String(s).toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).forEach(function(w){if(w&&o.indexOf(w)<0)o.push(w)});return o}
+function carlScript(n){return n<CARL.scripts.length?CARL.scripts[n]:CARL.again[(n-CARL.scripts.length)%CARL.again.length]}
+/* 遭遇できるページ・状態か(161の部品・合宿の場面があり、旅が始まっていて、賢者の広間でも合宿のタブでもない。声を出さないモードでは来ない) */
+function carlReady(){
+ try{return typeof mthEnter==='function'&&typeof gsReady==='function'&&!!PBY.camp&&!!DLG.camp_demo1&&(!!save.ticket||!!window.__CHK)&&MODE!=='sage'&&MODE!=='camp'&&!PREF.silent&&!G.camp&&!CE}catch(e){return false}}
+/* onNode の歩きのあと(build.py の差しこみ)。現れたら true(行き先には、カールのあとで入る) */
+function carlMove(id){if(!carlReady()||!carlDue())return false;carlMeet(carlSv().n,id);return true}
+/* ---- 画面 ---- */
+function carlImg(f){var i=new Image();i.alt='';i.draggable=false;i.src=CARL.dir+CARL.img[f];return i}
+function carlBuild(){
+ var o=document.getElementById('carlEnc');if(o&&o.parentNode)o.parentNode.removeChild(o);
+ var r=el('div','');r.id='carlEnc';r.setAttribute('role','dialog');r.setAttribute('aria-label','encounter');
+ var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
+ Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
+ win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
+ inn.appendChild(win);inn.appendChild(say);inn.appendChild(opts);r.appendChild(inn);
+ var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
+ return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts}}
+function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
+ CE.ui.fig.classList.remove('pop');void CE.ui.fig.offsetWidth;CE.ui.fig.classList.add('pop')}
+function carlWho(){var c=carlSv();return c.named?CARL.who.named:CARL.who.anon}
+/* 台詞を順に。各台詞は文字を出してカールの声で読み、言い終えて少し待つかタップで次へ */
+function carlLines(list,done){
+ var tok=CE.tok=(CE.tok||0)+1;
+ (function step(i){
+  if(!CE||CE.tok!==tok)return;
+  if(i>=list.length){CE.ui.nx.classList.remove('on');CE.tap=null;done();return}
+  var L=list[i],moved=false;
+  if(L[2]&&L[2].name){var c=carlSv();c.named=1;storeSave()}
+  carlFace(L[0]);CE.ui.who.textContent=carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent});
+  function go(){if(moved||!CE||CE.tok!==tok)return;moved=true;clearTimeout(CE.tm);CE.tap=null;stopSay();step(i+1)}
+  CE.tap=go;   /* 読み上げ中でもタップで次へ */
+  say(L[1],CARL.rate,CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},'carl')})(0)}
+/* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出して読み上げる */
+function carlChoose(){
+ var box=CE.ui.opts;box.textContent='';box.hidden=false;var btns=[],cur=0;
+ function sel(i){cur=i;btns.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+ [['read',CARL.choice.read],['later',CARL.choice.later]].forEach(function(q,i){
+  var b=el('button','ceOpt');b.type='button';b.setAttribute('data-k',q[0]);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','nm',q[1]));
+  ['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})});
+  b.addEventListener('click',function(){if(CE.picked)return;CE.picked=q[0];stopSay();btns.forEach(function(x){x.disabled=true});if(q[0]==='read')carlRead();else carlLater()});
+  btns.push(b);box.appendChild(b)});
+ box.onkeydown=function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=(cur+1)%btns.length;sel(n);btns[n].focus({preventScroll:true})}};
+ sel(0);
+ say(CARL.choice.read,1,1,function(){if(CE&&!CE.picked)say(CARL.choice.later,1,1,null,'king')},'king')}
+/* 遭遇の始まり: 地図の音を止め、テーマを鳴らし、黒い帯が閉じて(約0.5秒)、驚いた顔で現れる */
+function carlMeet(n,dest){
+ var sc=carlScript(n);
+ G.sid++;clearTimers();stopSay();try{Snd.go(null)}catch(e){}
+ CE={n:n,sc:sc,dest:dest||null,ui:carlBuild(),log:[],tok:0,picked:null,t0:Date.now()};
+ G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('flash');ui.say.hidden=true;
+ ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ CE.theme=carlTheme();
+ setTimeout(function(){if(!CE||CE.sc!==sc)return;ui.root.classList.remove('flash');ui.root.classList.add('on');ui.say.hidden=false;
+  carlLines(sc.meet,carlChoose)},560)}
+function carlClose(){var c=CE;CE=null;if(c&&c.tm)clearTimeout(c.tm);stopSay();var r=document.getElementById('carlEnc');if(r&&r.parentNode)r.parentNode.removeChild(r);if(G.view==='carl')G.view='map';return c}
+/* 行こうとしていた場所へ(チェックモードから直接呼んだときは地図へ) */
+function carlGo(dest){if(dest&&PBY[dest]){G.view='map';enterPlace(dest)}else showMap()}
+/* ▶ あとで: 罰なし。数えた回数はそのまま(後の移動でまた来る) */
+function carlLater(){CE.ui.opts.hidden=true;carlLines(CARL.later,function(){var c=carlClose();carlGo(c&&c.dest)})}
+/* ▶ 読む: 161の練習へ。読む文だけ差しかえる(GO の画面の黒板の文も、この文になる) */
+function carlRead(){
+ var c=carlClose(),sc=c.sc;
+ CARL_RUN={n:c.n,sc:sc,dest:c.dest};carlMth(sc);
+ mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})}
+function carlMth(sc){if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
+ if(sc){MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
+/* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
+function carlDone(){
+ var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
+ var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);storeSave();
+ showMap();try{Snd.go(null)}catch(e){}
+ CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('on');
+ ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
+ carlLines(r.sc.thanks,function(){var e=carlClose();carlGo(e&&e.dest)})}
+/* 161 の部品への差しこみ(161 のファイルは変えない。ここで包む) */
+(function(){
+ if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
+ var end0=gsEnd,off0=mthOff,ent0=mthEnter;
+ gsEnd=function(){if(!CARL_RUN||!GS||!GS.mth)return end0.apply(this,arguments);
+  gsHi(null);G.phase='clear';Snd.jingle('clear');later(1600,carlDone)};
+ /* 練習の画面を閉じたら(読み終わり・途中で ✕): 文を161の元に戻す。途中でやめたときは読んだことにならない(数えた回数はそのまま=後の移動でまた来る) */
+ mthOff=function(){var r=off0.apply(this,arguments);CARL_RUN=null;carlMth(null);return r};
+ mthEnter=function(go){if(!CARL_RUN)carlMth(null);return ent0.apply(this,arguments)};
+})();
+/* チェックモードの確認(点検パネル): k回目の遭遇をすぐ出す(k=0,1,2…)。名前の札は k に合わせる(3回目=名前不明から始まって名乗る) */
+function carlTest(k){var c=carlSv();c.n=k;c.named=k>=CARL.scripts.length?1:0;storeSave();if(G.view!=='map')showMap();carlMeet(k,null)}
+/* チェックモード: 次の移動で出るようにする(回数を目安まで進める) */
+function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);storeSave()}
 /* ============================================================
    タイトル(スタート)画面の掛け声チャント(タスク050)。world/(タイトル)と tour/(賢者の広間)の両方にビルドが入れる。チャントの再生はこの1か所だけ。
    - song-chant.mp3(51秒)。音量 0.2。タイトル画面のどこかを最初にタッチしたとき、先頭から鳴らす(自動再生の制限のため、起動直後の無操作では鳴らさない・エラーにもしない)。
