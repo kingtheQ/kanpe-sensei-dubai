@@ -5815,7 +5815,7 @@ function c149sec(){
  return box}
 /* ===== タスク165: 全都市・全場面インデックス(CIDX = build.py が各ページの場所・台詞・出来事から機械的に作る。手書きの一覧はない) =====
    今いる都市は全場面を「開く」ボタンつきで並べる(開き方は上の start/startPA/startWin/openPlace と、タスク149の c149open と同じ)。
-   他の都市は、その都市のページへ ?check=1&chkidx=1 で移り、着いた先でパネルが開いた状態になる。保存は何もしない(chk1: へも書かない) */
+   他の都市は、その都市のページへ ?check=1&chkidx=1 で移り、着いた先ではその都市の画面に着地する(タスク169: パネルは自動で開かない)。保存は何もしない(chk1: へも書かない) */
 function cidxOpen(r){
  var k=r.k||'s',v=r.v,pl=PBY[r.p];
  if(k==='none')return false;
@@ -5902,8 +5902,8 @@ function build(){
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
 c149auto();
-/* タスク165: 他の都市から ?check=1&chkidx=1 で来たら、パネルを開いた状態にする(クエリは使ったら消す) */
-if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}setTimeout(function(){build();pan.hidden=false;pan.scrollTop=0},400)}
+/* タスク165: 他の都市から ?check=1&chkidx=1 で来る。タスク169: 着いた先ではパネルを自動で開かず、その都市の画面にそのまま着地する(クエリは使ったら消す。点検パネルは CHECK ボタンで開く) */
+if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}}
 })();
 /* =====================================================   場面の絵(タスク028): 枠なし・フルブリードの新しい絵の場面
    - 新しい背景(1536×960)を #sceneA に描く。古い背景(320×150のドット)の場面は今までどおり #scene に描く
