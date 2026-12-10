@@ -24,7 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOC = os.path.join(ROOT, 'docs', 'voice-assignment.md')
 
-LULU = {'voice': 'en-US-AnaNeural', 'pitch': '-6%', 'rate': 1.15}     # キング決定 2026-11-27(声・ピッチ) / 2026-12-07(速さ 1.15。NPC標準の .95 で呼ばれた台詞だけ置きかえ。AZV.rate)
+# ==== ルルの声の決定値(タスク171: ここ1か所。ページへは azv_payload の 'dec' で入り、azvoice.js の AZV.dec だけが読む) ====
+#  voice/pitch: キング決定 2026-11-27 ／ rate: 2026-12-07(本編の .95 の台詞を 1.15。タスク154)
+#  base: 本編の台詞の基準の速さ(NPC標準 .95)。ページでは AZV.luStd。ルルを読む経路はこの速さで呼び(タスク170)、AZV.rate が rate(1.15)に置きかえる
+#  fmt/gain: Azure の出力形式と再生ゲイン(タスク153。hi=48kHz/192kbps・1.25)。ルル以外の Azure の声にも同じ値が効く
+LULU = {'voice': 'en-US-AnaNeural', 'pitch': '-6%', 'rate': 1.15, 'base': 0.95}
+AZ_OUT = {'fmt': 'hi', 'gain': 1.25}
 TEACHER = {'voice': 'en-GB-ThomasNeural', 'pitch': ''}  # 同上。話者ID eikai_teacher
 FORBIDDEN = ('en-GB-MaisieNeural', 'en-US-AvaNeural')   # キングがルル候補として却下した声。NPCにも使わない
 SAGE = {'voice': 'en-GB-AlfieNeural', 'pitch': ''}       # 達人賢者(タスク134・PM指定。先生とは別の声)。専用扱いにはしない(表の2行が同じ声を使っているため。docs/voice-assignment.md)
@@ -453,7 +458,9 @@ def azv_payload(D, order=None):
     if bad: raise SystemExit('声の割り当てが決まりに合いません:\n  ' + '\n  '.join(bad))
     rate = dict((r['key'], r['rate']) for r in rep if r['voice'] and r['pro'])
     rate['lulu'] = LULU['rate']   # タスク154: ルルの .95 の台詞を 1.15 に(check.js の聞き比べ「Ana 速め 1.15」と同じ SSML rate +15%)
-    return {'sp': out, 'pitch': {'lulu': LULU['pitch']}, 'rate': rate}, rep
+    dec = {'lulu': {'v': LULU['voice'], 'p': LULU['pitch'], 'r': LULU['rate'], 'base': LULU['base']}, 'fmt': AZ_OUT['fmt'], 'gain': AZ_OUT['gain']}   # タスク171: 決定値の1か所
+    assert out.get('lulu') == LULU['voice'], 'ルルの声が決定値と違う'
+    return {'sp': out, 'pitch': {'lulu': LULU['pitch']}, 'rate': rate, 'dec': dec}, rep
 
 
 def report_md(rep):

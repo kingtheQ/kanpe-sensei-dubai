@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     after = [e for e in ev[i_sr + 1:i_sr + 4]]
     w0 = s['txt']
     chk('1a 聞き取れなかった: ブザーなし・自分の声の再生なし・失敗に数えない(fails=0・G.tries=0)', 'buzz' not in s['jin'] and s['rec']['own'] == 0 and s['fails'] in (0, None) and s['tries'] == 0, [s['jin'], s['rec'], s['fails'], s['tries']])
-    chk('1b 聞き取れなかったあと、お手本が1回(ふつうの速さ rate 1)流れて、また聞く(認識が2回目に入る)', after and after[0]['k'] == 'say' and abs(after[0]['r'] - 1) < .01 and s['srn'] >= 2 and (len(after) < 2 or after[1]['k'] != 'say' or after[1]['t'] != after[0]['t']), after)
+    chk('1b 聞き取れなかったあと、お手本が1回(ふつうの速さ。タスク171: 本編と同じ rate .95→Azure では 1.15)流れて、また聞く(認識が2回目に入る)', after and after[0]['k'] == 'say' and abs(after[0]['r'] - .95) < .01 and s['srn'] >= 2 and (len(after) < 2 or after[1]['k'] != 'say' or after[1]['t'] != after[0]['t']), after)
     chk('1d エラーなし', s['errs'] == [], s['errs'])
     p.close()
     # ---- (1b) 聞き取れなかったが何回続いても、数えず・止まらず続く(上限なし) ----

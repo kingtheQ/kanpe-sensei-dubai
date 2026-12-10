@@ -11,7 +11,9 @@
      省略のときは、強化合宿(G.camp)の中・ピッチ 1.35/1.75(ルルの印)ならルル、それ以外は従来の読み上げ。 */
 var AZV_MAP=/*AZV_MAP*/{sp:{},pitch:{},rate:{}};
 var AZV=(function(){
- var A={map:AZV_MAP,trace:[],cache:{},order:[],man:null,manP:null,audio:null,unlocked:false,fails:0,downUntil:0,
+ /* タスク171: ルルの声・ピッチ・速さ・出力形式・ゲインの決定値は voice_data.py の LULU/AZ_OUT の1か所。ページには AZV_MAP.dec で入り、ここ(A.dec)だけが読む。ルルの全経路は voiceOf('lulu') と rate() を通る */
+ var DEC=AZV_MAP.dec||{lulu:{},fmt:'',gain:1};   /* dec が無いページ(無いはず)では、ルルは声なし(従来の読み上げ)・ゲインなし */
+ var A={map:AZV_MAP,dec:DEC,trace:[],cache:{},order:[],man:null,manP:null,audio:null,unlocked:false,fails:0,downUntil:0,
   off:/[?&]azv=off\b/.test(location.search),START_MS:4500,CACHE_MAX:60};
  var SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
@@ -19,15 +21,19 @@ var AZV=(function(){
  A.country=function(vid){vid=String(vid||'');var m=/^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|sin|bkk|hnd)_/.exec(vid);return m?m[1]:(/^(ticket|win)_/.test(vid)?'hnd':null)};
  /* 話者ID → {v:声名, p:ピッチ} (声が決まっていなければ null) */
  A.voiceOf=function(sp){
-  if(!sp)return null;var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
+  if(!sp)return null;if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
+  var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
   if(v)return {v:v,p:pt[sp]||'',r:rt[sp]||0};
   var S=(typeof G!=='undefined')?G.scene:null,c=S&&A.country(S.vid);
   if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:'',r:rt[c+':'+sp]||0};
   return null};
  /* タスク135(原則2): プロ役(CA・入国審査・空港係員・ホテル・案内・駅員など)は通常の速さ(map.rate=1)。NPC標準の .95 で呼ばれたときだけ置きかえる(わざとゆっくり頼む .8 などはそのまま)。地元の人の役は .95 のまま */
- /* タスク170: ルルのおてほん・台詞の「基準の速さ」。本編のNPC標準 .95 と同じ値で、ルルでは上の rate 表により決定値 1.15 に置きかえられる。ルルを読む経路は、わざとゆっくりにする所(口の実演 rateDemo など)以外、この値で呼ぶ */
- A.luStd=.95;
- A.rate=function(vo,rate){return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
+ /* タスク170: ルルのおてほん・台詞の「基準の速さ」。本編のNPC標準 .95 と同じ値で、ルルでは決定値 1.15 に置きかえられる。ルルを読む経路は、わざとゆっくりにする所(口の実演 rateDemo など)以外、この値で呼ぶ。
+    タスク171: 値は voice_data.py の LULU.base(1か所)から */
+ A.luStd=+A.dec.lulu.base||.95;
+ A.rate=function(vo,rate){
+  if(vo&&vo.lu){var L=A.dec.lulu;return Math.abs((+rate||1)-A.luStd)<.001?L.r:rate}   /* タスク171: ルルは決定値(dec)から。基準 .95 で呼ばれた台詞が 1.15。ほかの速さ(口の実演 .85・ゆっくり言い直し)はそのまま */
+  return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
  /* だれの声か。null なら Azure にしない */
  A.who=function(text,pitch,who){
   var S=(typeof G!=='undefined')?G.scene:null;
@@ -42,7 +48,7 @@ var AZV=(function(){
  /* タスク164: 弱形。weakOn のあいだ(口の形の流れ=mouth.js が入れる/切る)だけ、1語だけの「a」「of」を文中の音で読む。Azure は IPA(ph)、端末の読み上げは置きかえ語(nat)。本編・ほかの画面は weakOn=false のまま */
  A.weakOn=false;A.weak={a:'ə',of:'əv'};A.weakNat={a:'uh'};
  A.weakKey=function(text){var t=String(text==null?'':text).trim();return /^[A-Za-z]+$/.test(t)?t.toLowerCase():''};
- A.withWeak=function(vo,text){var k=A.weakKey(text);return(vo&&A.weakOn&&k&&A.weak[k])?{v:vo.v,p:vo.p,r:vo.r,ph:A.weak[k]}:vo};
+ A.withWeak=function(vo,text){var k=A.weakKey(text);return(vo&&A.weakOn&&k&&A.weak[k])?{v:vo.v,p:vo.p,r:vo.r,lu:vo.lu,ph:A.weak[k]}:vo};
  A.natText=function(text){var k=A.weakKey(text);return(A.weakOn&&k&&A.weakNat[k])?A.weakNat[k]:text};
  /* 先読み用: say() が実際に使う(声・速さ)を同じ式で返す。使えないときは null */
  A.prep=function(text,rate,pitch,who){var sp=A.who(text,pitch,who),vo=sp?A.voiceOf(sp):null;if(!vo||!A.enabled())return null;return {vo:A.withWeak(vo,text),rate:A.rate(vo,rate)}};
@@ -56,7 +62,7 @@ var AZV=(function(){
  /* タスク153: Azure側の再生だけ、お手本(端末TTS)と同程度に聞こえるよう小さなゲインを足す。audio.volume は上限1.0なので WebAudio の GainNode で持ち上げる。
     ここ1か所(AZ_GAIN)で調整する。目安 1.2〜1.3(歪みが出ない範囲)。1.0 にすれば従来どおり。SSMLには焼き込まない(キャッシュキーが変わらない)。
     iOSでは AudioContext が止まったままだと無音になるので、動いている(running)と確認できたときだけ <audio> をつなぐ。つながらなければ従来どおり素のまま鳴らす。 */
- var AZ_GAIN=1.25;
+ var AZ_GAIN=+A.dec.gain||1;   /* タスク171: 値は voice_data.py の AZ_OUT.gain(1か所) */
  function audioEl(){if(!A.audio){A.audio=new Audio();A.audio.preload='auto'}return A.audio}
  function gainCtx(){
   try{if(!A.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;A.ctx=new AC()}
@@ -105,7 +111,7 @@ var AZV=(function(){
    try{fetch(A.preBase()+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).then(function(j){res(j&&typeof j==='object'?j:{})},function(){res({})})}catch(e){res({})}});
   return A.manP};
 
- A.fmt=function(){try{var m=/[?&]azfmt=(cur|mid|hi)(&|$)/.exec(location.search);return m?m[1]:'hi'}catch(e){return 'hi'}};   /* タスク153: 既定を hi(48kHz/192kbps)に。?azfmt=mid／cur は比較用に残す */
+ A.fmt=function(){try{var m=/[?&]azfmt=(cur|mid|hi)(&|$)/.exec(location.search);return m?m[1]:A.dec.fmt}catch(e){return A.dec.fmt}};   /* タスク171: 既定は voice_data.py の AZ_OUT.fmt */   /* タスク153: 既定を hi(48kHz/192kbps)に。?azfmt=mid／cur は比較用に残す */
  /* ---- ライブ合成(Speech SDK。トークンは中継から) ---- */
  A.live=function(vo,text,rate){
   return Promise.all([voiceToken(),voiceSdk()]).then(function(r){

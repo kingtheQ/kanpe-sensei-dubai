@@ -1,0 +1,2598 @@
+{
+"athens:ahlan_bad": null,
+"athens:ahlan_good": null,
+"athens:arr_bag": null,
+"athens:arr_immig": null,
+"athens:arr_metro": null,
+"athens:arr_sim": null,
+"athens:arr_taxi": null,
+"athens:ath_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"athens:ath_checkin1": {
+"kfull": 240,
+"kh": 113.2,
+"king": "tk-king-back",
+"npc": {
+"hexit-officer": {
+"full": null,
+"r": 1.076
+}
+}
+},
+"athens:ath_depimmig1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"o-front-officer-blue": {
+"full": null,
+"r": 0.978
+}
+}
+},
+"athens:ath_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"athens:ath_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"athens:ath_immig1": {
+"kfull": 240,
+"kh": 113.2,
+"king": "tk-king-back",
+"npc": {
+"hexit-officer": {
+"full": null,
+"r": 1.034
+}
+}
+},
+"athens:ath_immig2": {
+"kfull": null,
+"kh": 56.5,
+"king": "hall-king-back",
+"npc": {
+"o-front-officer-blue": {
+"full": null,
+"r": 0.993
+}
+}
+},
+"athens:ath_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {}
+},
+"athens:ath_taxi1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n144h56-a_driver": {
+"full": null,
+"r": 0.418
+},
+"n144h56-a_tout": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"athens:ath_transit1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"o-front-officer-blue": {
+"full": null,
+"r": 0.961
+}
+}
+},
+"athens:atop_story": null,
+"athens:beach_story": null,
+"athens:costa_bad": null,
+"athens:costa_bad2": null,
+"athens:costa_good": null,
+"athens:dep_checkin": null,
+"athens:dep_duty": null,
+"athens:dep_gate": null,
+"athens:dep_lost": null,
+"athens:dep_plane": null,
+"athens:dep_security": null,
+"athens:fountain_story": null,
+"athens:greet1": null,
+"athens:greet2": null,
+"athens:group": null,
+"athens:mall_aq": null,
+"athens:mall_food": null,
+"athens:mall_info": null,
+"athens:mall_rink": null,
+"athens:marina_story": null,
+"athens:mosque_story": null,
+"athens:room_service": null,
+"athens:s34_bad": null,
+"athens:s34_good": null,
+"athens:safari_story": null,
+"athens:souk_story": null,
+"athens:staff": null,
+"athens:t3_bus": null,
+"athens:t3_good": null,
+"athens:t3_metro": null,
+"athens:t3_queue": null,
+"athens:tv_aje": null,
+"athens:tv_bbc": null,
+"athens:tv_nhk": null,
+"athens:vault_story": null,
+"athens:veranda_bad": null,
+"athens:veranda_good": null,
+"bangkok:ahlan_bad": null,
+"bangkok:ahlan_good": null,
+"bangkok:arr_bag": null,
+"bangkok:arr_immig": null,
+"bangkok:arr_metro": null,
+"bangkok:arr_sim": null,
+"bangkok:arr_taxi": null,
+"bangkok:atop_story": null,
+"bangkok:beach_story": null,
+"bangkok:bkk_cafe1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n152h56-cafe": {
+"full": null,
+"r": 1.146
+}
+}
+},
+"bangkok:bkk_dep_checkin1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n152h56-ck": {
+"full": null,
+"r": 1.182
+}
+}
+},
+"bangkok:bkk_dep_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n152h56-sat": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"bangkok:bkk_dep_tax1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n152h114-tax": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"bangkok:bkk_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n152h56-front": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"bangkok:bkk_immig1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n152h56-immig": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"bangkok:bkk_immig2": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n152h56-guide": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"bangkok:bkk_rail1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n152h114-rail": {
+"full": null,
+"r": 1.159
+}
+}
+},
+"bangkok:bkk_street1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n152h114-pier": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"bangkok:bkk_taxi1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n152h56-tguide": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"bangkok:costa_bad": null,
+"bangkok:costa_bad2": null,
+"bangkok:costa_good": null,
+"bangkok:dep_checkin": null,
+"bangkok:dep_duty": null,
+"bangkok:dep_gate": null,
+"bangkok:dep_lost": null,
+"bangkok:dep_plane": null,
+"bangkok:dep_security": null,
+"bangkok:fountain_story": null,
+"bangkok:greet1": null,
+"bangkok:greet2": null,
+"bangkok:group": null,
+"bangkok:mall_aq": null,
+"bangkok:mall_food": null,
+"bangkok:mall_info": null,
+"bangkok:mall_rink": null,
+"bangkok:marina_story": null,
+"bangkok:mosque_story": null,
+"bangkok:room_service": null,
+"bangkok:s34_bad": null,
+"bangkok:s34_good": null,
+"bangkok:safari_story": null,
+"bangkok:souk_story": null,
+"bangkok:staff": null,
+"bangkok:t3_bus": null,
+"bangkok:t3_good": null,
+"bangkok:t3_metro": null,
+"bangkok:t3_queue": null,
+"bangkok:tv_aje": null,
+"bangkok:tv_bbc": null,
+"bangkok:tv_nhk": null,
+"bangkok:vault_story": null,
+"bangkok:veranda_bad": null,
+"bangkok:veranda_good": null,
+"doha:ahlan_bad": null,
+"doha:ahlan_good": null,
+"doha:arr_bag": null,
+"doha:arr_immig": null,
+"doha:arr_metro": null,
+"doha:arr_sim": null,
+"doha:arr_taxi": null,
+"doha:atop_story": null,
+"doha:beach_story": null,
+"doha:costa_bad": null,
+"doha:costa_bad2": null,
+"doha:costa_good": null,
+"doha:dep_checkin": null,
+"doha:dep_duty": null,
+"doha:dep_gate": null,
+"doha:dep_lost": null,
+"doha:dep_plane": null,
+"doha:dep_security": null,
+"doha:doh_bag1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h142-d_bag": {
+"full": 1.306,
+"r": 1.014
+}
+}
+},
+"doha:doh_bag2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_city_c1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_city_c2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-dhow-captain": {
+"full": 1.218,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_c3": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-student-book": {
+"full": 1.274,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_h1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"o-front-woman-blonde-suit": {
+"full": null,
+"r": 1.04
+}
+}
+},
+"doha:doh_city_h2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-guest-map": {
+"full": 1.274,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_h3": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_city_h4": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"o-front-woman-blonde-suit": {
+"full": null,
+"r": 1.04
+}
+}
+},
+"doha:doh_city_r1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-waiter": {
+"full": 1.274,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_r2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_city_r3": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-waiter": {
+"full": 1.274,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_s1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-spice": {
+"full": 1.218,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_s2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-cloth": {
+"full": 1.202,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_s3": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_city_t1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-karak": {
+"full": 1.274,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_t2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-student-book": {
+"full": 1.274,
+"r": 1.0
+}
+}
+},
+"doha:doh_city_t3": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_dep_bear": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_dep_checkin": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_dep_gate": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_dep_lounge": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_dep_orchard": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n131-doh-traveler-suitcase": {
+"full": 1.274,
+"r": 1.0
+}
+}
+},
+"doha:doh_dep_passport": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"o-front-officer-blue": {
+"full": null,
+"r": 1.003
+}
+}
+},
+"doha:doh_dep_plane": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_dep_train": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_immig1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h52-d_officer": {
+"full": null,
+"r": 1.04
+},
+"o-front-officer-blue": {
+"full": null,
+"r": 1.003
+}
+}
+},
+"doha:doh_immig2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h52-d_officer2": {
+"full": null,
+"r": 1.04
+},
+"o-front-officer-blue": {
+"full": null,
+"r": 1.003
+}
+}
+},
+"doha:doh_metro": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {}
+},
+"doha:doh_sim1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h74-d_sim": {
+"full": null,
+"r": 1.057
+}
+}
+},
+"doha:doh_sim2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"t2-woman-hijab-front": {
+"full": 1.323,
+"r": 1.023
+}
+}
+},
+"doha:doh_taxi": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h74-d_taxi": {
+"full": 1.218,
+"r": 1.057
+}
+}
+},
+"doha:fountain_story": null,
+"doha:greet1": null,
+"doha:greet2": null,
+"doha:group": null,
+"doha:mall_aq": null,
+"doha:mall_food": null,
+"doha:mall_info": null,
+"doha:mall_rink": null,
+"doha:marina_story": null,
+"doha:mosque_story": null,
+"doha:room_service": null,
+"doha:s34_bad": null,
+"doha:s34_good": null,
+"doha:safari_story": null,
+"doha:souk_story": null,
+"doha:staff": null,
+"doha:t3_bus": null,
+"doha:t3_good": null,
+"doha:t3_metro": null,
+"doha:t3_queue": null,
+"doha:tv_aje": null,
+"doha:tv_bbc": null,
+"doha:tv_nhk": null,
+"doha:vault_story": null,
+"doha:veranda_bad": null,
+"doha:veranda_good": null,
+"frankfurt:ahlan_bad": null,
+"frankfurt:ahlan_good": null,
+"frankfurt:arr_bag": null,
+"frankfurt:arr_immig": null,
+"frankfurt:arr_metro": null,
+"frankfurt:arr_sim": null,
+"frankfurt:arr_taxi": null,
+"frankfurt:atop_story": null,
+"frankfurt:beach_story": null,
+"frankfurt:costa_bad": null,
+"frankfurt:costa_bad2": null,
+"frankfurt:costa_good": null,
+"frankfurt:dep_checkin": null,
+"frankfurt:dep_duty": null,
+"frankfurt:dep_gate": null,
+"frankfurt:dep_lost": null,
+"frankfurt:dep_plane": null,
+"frankfurt:dep_security": null,
+"frankfurt:fountain_story": null,
+"frankfurt:fra_arr1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_guide": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"frankfurt:fra_bakery1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_baker": {
+"full": null,
+"r": 0.999
+}
+}
+},
+"frankfurt:fra_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_waiter": {
+"full": 0.889,
+"r": 0.996
+}
+}
+},
+"frankfurt:fra_dep_board1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_board": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"frankfurt:fra_dep_ticket1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_ticket": {
+"full": null,
+"r": 1.182
+}
+}
+},
+"frankfurt:fra_dep_train1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_pax": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"frankfurt:fra_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_front": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"frankfurt:fra_info1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_info": {
+"full": null,
+"r": 1.157
+}
+}
+},
+"frankfurt:fra_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_shop": {
+"full": null,
+"r": 0.98
+}
+}
+},
+"frankfurt:fra_tram1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-f_tram": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"frankfurt:greet1": null,
+"frankfurt:greet2": null,
+"frankfurt:group": null,
+"frankfurt:mall_aq": null,
+"frankfurt:mall_food": null,
+"frankfurt:mall_info": null,
+"frankfurt:mall_rink": null,
+"frankfurt:marina_story": null,
+"frankfurt:mosque_story": null,
+"frankfurt:room_service": null,
+"frankfurt:s34_bad": null,
+"frankfurt:s34_good": null,
+"frankfurt:safari_story": null,
+"frankfurt:souk_story": null,
+"frankfurt:staff": null,
+"frankfurt:t3_bus": null,
+"frankfurt:t3_good": null,
+"frankfurt:t3_metro": null,
+"frankfurt:t3_queue": null,
+"frankfurt:tv_aje": null,
+"frankfurt:tv_bbc": null,
+"frankfurt:tv_nhk": null,
+"frankfurt:vault_story": null,
+"frankfurt:veranda_bad": null,
+"frankfurt:veranda_good": null,
+"honolulu:ahlan_bad": null,
+"honolulu:ahlan_good": null,
+"honolulu:arr_bag": null,
+"honolulu:arr_immig": null,
+"honolulu:arr_metro": null,
+"honolulu:arr_sim": null,
+"honolulu:arr_taxi": null,
+"honolulu:atop_story": null,
+"honolulu:beach_story": null,
+"honolulu:costa_bad": null,
+"honolulu:costa_bad2": null,
+"honolulu:costa_good": null,
+"honolulu:dep_checkin": null,
+"honolulu:dep_duty": null,
+"honolulu:dep_gate": null,
+"honolulu:dep_lost": null,
+"honolulu:dep_plane": null,
+"honolulu:dep_security": null,
+"honolulu:fountain_story": null,
+"honolulu:greet1": null,
+"honolulu:greet2": null,
+"honolulu:group": null,
+"honolulu:hnl_bag1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_bagst": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"honolulu:hnl_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_ice": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"honolulu:hnl_dep_board1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_board": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"honolulu:hnl_dep_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_tsa": {
+"full": 0.889,
+"r": 0.996
+}
+}
+},
+"honolulu:hnl_dep_ticket1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_ticket": {
+"full": null,
+"r": 1.019
+}
+}
+},
+"honolulu:hnl_form1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_agri": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"honolulu:hnl_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n150h114-h_front": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"honolulu:hnl_lei1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_lei": {
+"full": 0.889,
+"r": 0.996
+}
+}
+},
+"honolulu:hnl_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_shop": {
+"full": null,
+"r": 1.146
+}
+}
+},
+"honolulu:hnl_trolley1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n150h56-h_bus": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"honolulu:mall_aq": null,
+"honolulu:mall_food": null,
+"honolulu:mall_info": null,
+"honolulu:mall_rink": null,
+"honolulu:marina_story": null,
+"honolulu:mosque_story": null,
+"honolulu:room_service": null,
+"honolulu:s34_bad": null,
+"honolulu:s34_good": null,
+"honolulu:safari_story": null,
+"honolulu:souk_story": null,
+"honolulu:staff": null,
+"honolulu:t3_bus": null,
+"honolulu:t3_good": null,
+"honolulu:t3_metro": null,
+"honolulu:t3_queue": null,
+"honolulu:tv_aje": null,
+"honolulu:tv_bbc": null,
+"honolulu:tv_nhk": null,
+"honolulu:vault_story": null,
+"honolulu:veranda_bad": null,
+"honolulu:veranda_good": null,
+"lisbon:ahlan_bad": null,
+"lisbon:ahlan_good": null,
+"lisbon:arr_bag": null,
+"lisbon:arr_immig": null,
+"lisbon:arr_metro": null,
+"lisbon:arr_sim": null,
+"lisbon:arr_taxi": null,
+"lisbon:atop_story": null,
+"lisbon:beach_story": null,
+"lisbon:costa_bad": null,
+"lisbon:costa_bad2": null,
+"lisbon:costa_good": null,
+"lisbon:dep_checkin": null,
+"lisbon:dep_duty": null,
+"lisbon:dep_gate": null,
+"lisbon:dep_lost": null,
+"lisbon:dep_plane": null,
+"lisbon:dep_security": null,
+"lisbon:fountain_story": null,
+"lisbon:greet1": null,
+"lisbon:greet2": null,
+"lisbon:group": null,
+"lisbon:lis_bag1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_bag": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"lisbon:lis_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_waiter": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"lisbon:lis_dep_checkin1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_ck": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"lisbon:lis_dep_exit1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_exit": {
+"full": null,
+"r": 1.182
+}
+}
+},
+"lisbon:lis_dep_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_gate": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"lisbon:lis_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_front": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"lisbon:lis_immig1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_guide": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"lisbon:lis_immig2": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_officer": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"lisbon:lis_metro1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_metro": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"lisbon:lis_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lis_shop": {
+"full": null,
+"r": 1.146
+}
+}
+},
+"lisbon:mall_aq": null,
+"lisbon:mall_food": null,
+"lisbon:mall_info": null,
+"lisbon:mall_rink": null,
+"lisbon:marina_story": null,
+"lisbon:mosque_story": null,
+"lisbon:room_service": null,
+"lisbon:s34_bad": null,
+"lisbon:s34_good": null,
+"lisbon:safari_story": null,
+"lisbon:souk_story": null,
+"lisbon:staff": null,
+"lisbon:t3_bus": null,
+"lisbon:t3_good": null,
+"lisbon:t3_metro": null,
+"lisbon:t3_queue": null,
+"lisbon:tv_aje": null,
+"lisbon:tv_bbc": null,
+"lisbon:tv_nhk": null,
+"lisbon:vault_story": null,
+"lisbon:veranda_bad": null,
+"lisbon:veranda_good": null,
+"london:ahlan_bad": null,
+"london:ahlan_good": null,
+"london:arr_bag": null,
+"london:arr_immig": null,
+"london:arr_metro": null,
+"london:arr_sim": null,
+"london:arr_taxi": null,
+"london:atop_story": null,
+"london:beach_story": null,
+"london:costa_bad": null,
+"london:costa_bad2": null,
+"london:costa_good": null,
+"london:dep_checkin": null,
+"london:dep_duty": null,
+"london:dep_gate": null,
+"london:dep_lost": null,
+"london:dep_plane": null,
+"london:dep_security": null,
+"london:fountain_story": null,
+"london:greet1": null,
+"london:greet2": null,
+"london:group": null,
+"london:lon_arr1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_guide": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"london:lon_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_cafe": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"london:lon_dep_board1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_board": {
+"full": null,
+"r": 1.146
+}
+}
+},
+"london:lon_dep_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_sec": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"london:lon_dep_ticket1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_ck": {
+"full": null,
+"r": 1.182
+}
+}
+},
+"london:lon_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_front": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"london:lon_info1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_info": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"london:lon_luggage1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_lug": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"london:lon_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_shop": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"london:lon_tube1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n146h56-lon_tube": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"london:mall_aq": null,
+"london:mall_food": null,
+"london:mall_info": null,
+"london:mall_rink": null,
+"london:marina_story": null,
+"london:mosque_story": null,
+"london:room_service": null,
+"london:s34_bad": null,
+"london:s34_good": null,
+"london:safari_story": null,
+"london:souk_story": null,
+"london:staff": null,
+"london:t3_bus": null,
+"london:t3_good": null,
+"london:t3_metro": null,
+"london:t3_queue": null,
+"london:tv_aje": null,
+"london:tv_bbc": null,
+"london:tv_nhk": null,
+"london:vault_story": null,
+"london:veranda_bad": null,
+"london:veranda_good": null,
+"nbo:ahlan_bad": null,
+"nbo:ahlan_good": null,
+"nbo:atop_story": null,
+"nbo:beach_story": null,
+"nbo:camp_demo1": null,
+"nbo:costa_bad": null,
+"nbo:costa_bad2": null,
+"nbo:costa_good": null,
+"nbo:dep_checkin": null,
+"nbo:dep_lost": null,
+"nbo:dep_plane": null,
+"nbo:dep_security": null,
+"nbo:fountain_story": null,
+"nbo:greet1": null,
+"nbo:greet2": null,
+"nbo:group": null,
+"nbo:hnd_board_ow": {
+"kfull": null,
+"kh": 56.5,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:hnd_board_star": {
+"kfull": null,
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:hnd_checkin_ow": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {}
+},
+"nbo:hnd_checkin_star": {
+"kfull": null,
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {}
+},
+"nbo:hnd_exit": {
+"kfull": 264,
+"kh": 149.0,
+"king": "wide-king-idle",
+"npc": {
+"hexit-officer": {
+"full": 0.644,
+"r": 1.06
+}
+}
+},
+"nbo:hnd_gate_ow": {
+"kfull": null,
+"kh": 56.5,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:hnd_gate_star": {
+"kfull": null,
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:hnd_plane_ow": {
+"kfull": null,
+"kh": 143.7,
+"king": "tk-king-back",
+"npc": {
+"ca-front-274": {
+"full": null,
+"r": 1.031
+}
+}
+},
+"nbo:hnd_plane_star": {
+"kfull": 300,
+"kh": 141.5,
+"king": "tk-king-back",
+"npc": {
+"ca-front-274": {
+"full": 1.187,
+"r": 1.047
+}
+}
+},
+"nbo:hnd_return": {
+"kfull": null,
+"kh": 56.5,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:hnd_sec": {
+"kfull": null,
+"kh": 127.6,
+"king": "hall-king-back",
+"npc": {
+"o2-front-officer-blue": {
+"full": null,
+"r": 0.942
+}
+}
+},
+"nbo:mall_aq": null,
+"nbo:mall_food": null,
+"nbo:mall_info": null,
+"nbo:mall_rink": null,
+"nbo:marina_story": null,
+"nbo:mosque_story": null,
+"nbo:nbo_art1": {
+"kfull": 248,
+"kh": 117.0,
+"king": "tk-king-back",
+"npc": {
+"n139h120-cafe_staff3": {
+"full": null,
+"r": 1.047
+}
+}
+},
+"nbo:nbo_art2": {
+"kfull": null,
+"kh": 119.4,
+"king": "tk-king-back",
+"npc": {
+"n139h120-cafe_staff4": {
+"full": null,
+"r": 1.026
+}
+}
+},
+"nbo:nbo_bag1": {
+"kfull": null,
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:nbo_bag2": {
+"kfull": null,
+"kh": 56.5,
+"king": "hall-king-back",
+"npc": {
+"n139h56-bag_staff2": {
+"full": null,
+"r": 0.992
+}
+}
+},
+"nbo:nbo_checkin1": {
+"kfull": null,
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {
+"n139h114-qr_checkin": {
+"full": null,
+"r": 1.08
+},
+"t2-woman-hijab-front": {
+"full": null,
+"r": 1.039
+}
+}
+},
+"nbo:nbo_checkin2": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {
+"n139h114-qr_checkin2": {
+"full": null,
+"r": 1.032
+}
+}
+},
+"nbo:nbo_duty1": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {
+"n139h114-duty_staff": {
+"full": null,
+"r": 1.032
+}
+}
+},
+"nbo:nbo_duty2": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {
+"n139h114-duty_staff2": {
+"full": null,
+"r": 1.054
+}
+}
+},
+"nbo:nbo_eikaiwa1": {
+"kfull": 248,
+"kh": 117.5,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:nbo_gate1": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {
+"n139h114-gate_agent": {
+"full": null,
+"r": 1.051
+}
+}
+},
+"nbo:nbo_gate2": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {
+"n139h114-gate_agent2": {
+"full": null,
+"r": 1.032
+}
+}
+},
+"nbo:nbo_immig1": {
+"kfull": 124,
+"kh": 70.0,
+"king": "wide-king-idle",
+"npc": {
+"n139h56-officer": {
+"full": null,
+"r": 1.04
+},
+"o-front-officer-blue": {
+"full": null,
+"r": 0.964
+},
+"o-front-officer-green-1": {
+"full": null,
+"r": 1.036
+},
+"o-front-officer-green-2": {
+"full": null,
+"r": 1.036
+}
+}
+},
+"nbo:nbo_immig2": {
+"kfull": 124,
+"kh": 70.0,
+"king": "wide-king-idle",
+"npc": {
+"n139h56-officer2": {
+"full": null,
+"r": 1.04
+},
+"o-front-officer-green-1": {
+"full": null,
+"r": 1.036
+},
+"o-front-officer-green-2": {
+"full": null,
+"r": 1.036
+}
+}
+},
+"nbo:nbo_java1": {
+"kfull": 248,
+"kh": 117.0,
+"king": "tk-king-back",
+"npc": {
+"n139h120-cafe_staff": {
+"full": null,
+"r": 1.048
+}
+}
+},
+"nbo:nbo_java2": {
+"kfull": null,
+"kh": 119.4,
+"king": "tk-king-back",
+"npc": {}
+},
+"nbo:nbo_lounge1": {
+"kfull": null,
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {
+"n139h114-lounge_staff": {
+"full": null,
+"r": 1.056
+},
+"t-man-dashiki-sit-front": {
+"full": null,
+"r": 0.808
+}
+}
+},
+"nbo:nbo_lounge2": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {
+"t-man-dashiki-sit-front": {
+"full": null,
+"r": 0.999
+}
+}
+},
+"nbo:nbo_market": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"nbo:nbo_plane1": {
+"kfull": 300,
+"kh": 141.5,
+"king": "tk-king-back",
+"npc": {
+"n139h114-qr_crew": {
+"full": 1.02,
+"r": 1.049
+}
+}
+},
+"nbo:nbo_plane2": {
+"kfull": null,
+"kh": 143.7,
+"king": "tk-king-back",
+"npc": {
+"n139h114-qr_crew2": {
+"full": null,
+"r": 1.03
+}
+}
+},
+"nbo:nbo_safari": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"nbo:nbo_sec1": {
+"kfull": null,
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {
+"n139h114-sec_n1": {
+"full": null,
+"r": 1.08
+}
+}
+},
+"nbo:nbo_sec2": {
+"kfull": null,
+"kh": 110.4,
+"king": "tk-king-back",
+"npc": {
+"n139h114-sec_n2": {
+"full": null,
+"r": 1.05
+}
+}
+},
+"nbo:nbo_sim1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h56-sim_staff": {
+"full": null,
+"r": 1.04
+}
+}
+},
+"nbo:nbo_sim2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h56-sim_staff2": {
+"full": null,
+"r": 1.04
+}
+}
+},
+"nbo:nbo_taxi1": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h56-taxi_staff": {
+"full": 1.113,
+"r": 1.042
+}
+}
+},
+"nbo:nbo_taxi2": {
+"kfull": 248,
+"kh": 140.0,
+"king": "room-king-idle",
+"npc": {
+"n139h56-driver": {
+"full": 1.173,
+"r": 1.039
+}
+}
+},
+"nbo:room_service": null,
+"nbo:s34_bad": null,
+"nbo:s34_good": null,
+"nbo:sage_1": {
+"kfull": null,
+"kh": 56.5,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:sage_2": {
+"kfull": null,
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:sage_3": {
+"kfull": null,
+"kh": 56.5,
+"king": "hall-king-back",
+"npc": {}
+},
+"nbo:souk_story": null,
+"nbo:staff": null,
+"nbo:t3_bus": null,
+"nbo:t3_good": null,
+"nbo:t3_metro": null,
+"nbo:t3_queue": null,
+"nbo:ticket_star": {
+"kfull": null,
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {
+"n139h114-desk_star": {
+"full": null,
+"r": 1.056
+}
+}
+},
+"nbo:tv_aje": null,
+"nbo:tv_bbc": null,
+"nbo:tv_nhk": null,
+"nbo:vault_story": null,
+"nbo:veranda_bad": null,
+"nbo:veranda_good": null,
+"newyork:ahlan_bad": null,
+"newyork:ahlan_good": null,
+"newyork:arr_bag": null,
+"newyork:arr_immig": null,
+"newyork:arr_metro": null,
+"newyork:arr_sim": null,
+"newyork:arr_taxi": null,
+"newyork:atop_story": null,
+"newyork:beach_story": null,
+"newyork:costa_bad": null,
+"newyork:costa_bad2": null,
+"newyork:costa_good": null,
+"newyork:dep_checkin": null,
+"newyork:dep_duty": null,
+"newyork:dep_gate": null,
+"newyork:dep_lost": null,
+"newyork:dep_plane": null,
+"newyork:dep_security": null,
+"newyork:fountain_story": null,
+"newyork:greet1": null,
+"newyork:greet2": null,
+"newyork:group": null,
+"newyork:mall_aq": null,
+"newyork:mall_food": null,
+"newyork:mall_info": null,
+"newyork:mall_rink": null,
+"newyork:marina_story": null,
+"newyork:mosque_story": null,
+"newyork:nyc_bag1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n147h56-bagst": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"newyork:nyc_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n147h56-deli": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"newyork:nyc_customs1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n147h114-cust": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"newyork:nyc_dep_board1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n147h114-board": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"newyork:nyc_dep_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n147h56-tsa": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"newyork:nyc_dep_ticket1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n147h114-ticket": {
+"full": null,
+"r": 1.019
+}
+}
+},
+"newyork:nyc_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n147h56-front": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"newyork:nyc_immig1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n147h56-cbp": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"newyork:nyc_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n147h56-shop": {
+"full": null,
+"r": 1.146
+}
+}
+},
+"newyork:nyc_taxi1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n147h56-taxi": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"newyork:room_service": null,
+"newyork:s34_bad": null,
+"newyork:s34_good": null,
+"newyork:safari_story": null,
+"newyork:souk_story": null,
+"newyork:staff": null,
+"newyork:t3_bus": null,
+"newyork:t3_good": null,
+"newyork:t3_metro": null,
+"newyork:t3_queue": null,
+"newyork:tv_aje": null,
+"newyork:tv_bbc": null,
+"newyork:tv_nhk": null,
+"newyork:vault_story": null,
+"newyork:veranda_bad": null,
+"newyork:veranda_good": null,
+"rome:ahlan_bad": null,
+"rome:ahlan_good": null,
+"rome:arr_bag": null,
+"rome:arr_immig": null,
+"rome:arr_metro": null,
+"rome:arr_sim": null,
+"rome:arr_taxi": null,
+"rome:atop_story": null,
+"rome:beach_story": null,
+"rome:costa_bad": null,
+"rome:costa_bad2": null,
+"rome:costa_good": null,
+"rome:dep_checkin": null,
+"rome:dep_duty": null,
+"rome:dep_gate": null,
+"rome:dep_lost": null,
+"rome:dep_plane": null,
+"rome:dep_security": null,
+"rome:fountain_story": null,
+"rome:greet1": null,
+"rome:greet2": null,
+"rome:group": null,
+"rome:mall_aq": null,
+"rome:mall_food": null,
+"rome:mall_info": null,
+"rome:mall_rink": null,
+"rome:marina_story": null,
+"rome:mosque_story": null,
+"rome:rom_bag1": {
+"kfull": 240,
+"kh": 113.2,
+"king": "tk-king-back",
+"npc": {
+"hexit-officer": {
+"full": null,
+"r": 1.034
+}
+}
+},
+"rome:rom_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"rome:rom_dep_platform1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"o-front-officer-blue": {
+"full": null,
+"r": 0.978
+}
+}
+},
+"rome:rom_dep_ticket1": {
+"kfull": 240,
+"kh": 113.2,
+"king": "tk-king-back",
+"npc": {
+"hexit-officer": {
+"full": null,
+"r": 1.076
+}
+}
+},
+"rome:rom_dep_train1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n144h52-m_pax": {
+"full": 1.04,
+"r": 1.159
+},
+"n144h54-m_cond": {
+"full": null,
+"r": 0.403
+}
+}
+},
+"rome:rom_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"rome:rom_info1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n144h56-m_info": {
+"full": null,
+"r": 0.411
+},
+"n144h56-m_tout": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"rome:rom_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {}
+},
+"rome:rom_taxi1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n144h56-m_driver": {
+"full": null,
+"r": 0.398
+},
+"n144h56-m_rank": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"rome:rom_train1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"o-front-officer-green-1": {
+"full": null,
+"r": 1.033
+}
+}
+},
+"rome:room_service": null,
+"rome:s34_bad": null,
+"rome:s34_good": null,
+"rome:safari_story": null,
+"rome:souk_story": null,
+"rome:staff": null,
+"rome:t3_bus": null,
+"rome:t3_good": null,
+"rome:t3_metro": null,
+"rome:t3_queue": null,
+"rome:tv_aje": null,
+"rome:tv_bbc": null,
+"rome:tv_nhk": null,
+"rome:vault_story": null,
+"rome:veranda_bad": null,
+"rome:veranda_good": null,
+"rovaniemi:ahlan_bad": null,
+"rovaniemi:ahlan_good": null,
+"rovaniemi:arr_bag": null,
+"rovaniemi:arr_immig": null,
+"rovaniemi:arr_metro": null,
+"rovaniemi:arr_sim": null,
+"rovaniemi:arr_taxi": null,
+"rovaniemi:atop_story": null,
+"rovaniemi:beach_story": null,
+"rovaniemi:costa_bad": null,
+"rovaniemi:costa_bad2": null,
+"rovaniemi:costa_good": null,
+"rovaniemi:dep_checkin": null,
+"rovaniemi:dep_duty": null,
+"rovaniemi:dep_gate": null,
+"rovaniemi:dep_lost": null,
+"rovaniemi:dep_plane": null,
+"rovaniemi:dep_security": null,
+"rovaniemi:fountain_story": null,
+"rovaniemi:greet1": null,
+"rovaniemi:greet2": null,
+"rovaniemi:group": null,
+"rovaniemi:mall_aq": null,
+"rovaniemi:mall_food": null,
+"rovaniemi:mall_info": null,
+"rovaniemi:mall_rink": null,
+"rovaniemi:marina_story": null,
+"rovaniemi:mosque_story": null,
+"rovaniemi:room_service": null,
+"rovaniemi:rvn_ahkio1": null,
+"rovaniemi:rvn_ahkio2": null,
+"rovaniemi:rvn_bag1": null,
+"rovaniemi:rvn_bag2": null,
+"rovaniemi:rvn_bus1": null,
+"rovaniemi:rvn_bus2": null,
+"rovaniemi:rvn_checkin1": null,
+"rovaniemi:rvn_checkin2": null,
+"rovaniemi:rvn_gate1": null,
+"rovaniemi:rvn_gate2": null,
+"rovaniemi:rvn_hotel1": null,
+"rovaniemi:rvn_hotel2": null,
+"rovaniemi:rvn_immig1": null,
+"rovaniemi:rvn_immig2": null,
+"rovaniemi:rvn_lobby1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"rovaniemi:rvn_lobby2": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n131-rvn-staff": {
+"full": 1.04,
+"r": 1.354
+}
+}
+},
+"rovaniemi:rvn_post1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"o-front-woman-blonde-suit": {
+"full": null,
+"r": 0.979
+}
+}
+},
+"rovaniemi:rvn_post2": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"rovaniemi:rvn_reindeer1": null,
+"rovaniemi:rvn_reindeer2": null,
+"rovaniemi:rvn_santa1": null,
+"rovaniemi:rvn_santa2": null,
+"rovaniemi:rvn_sec1": null,
+"rovaniemi:rvn_sec2": null,
+"rovaniemi:rvn_shop1": null,
+"rovaniemi:rvn_shop2": null,
+"rovaniemi:rvn_village1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"o-front-woman-blonde-suit": {
+"full": null,
+"r": 0.992
+}
+}
+},
+"rovaniemi:rvn_village2": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {}
+},
+"rovaniemi:rvn_wifi1": null,
+"rovaniemi:rvn_wifi2": null,
+"rovaniemi:s34_bad": null,
+"rovaniemi:s34_good": null,
+"rovaniemi:safari_story": null,
+"rovaniemi:souk_story": null,
+"rovaniemi:staff": null,
+"rovaniemi:t3_bus": null,
+"rovaniemi:t3_good": null,
+"rovaniemi:t3_metro": null,
+"rovaniemi:t3_queue": null,
+"rovaniemi:tv_aje": null,
+"rovaniemi:tv_bbc": null,
+"rovaniemi:tv_nhk": null,
+"rovaniemi:vault_story": null,
+"rovaniemi:veranda_bad": null,
+"rovaniemi:veranda_good": null,
+"singapore:ahlan_bad": null,
+"singapore:ahlan_good": null,
+"singapore:arr_bag": null,
+"singapore:arr_immig": null,
+"singapore:arr_metro": null,
+"singapore:arr_sim": null,
+"singapore:arr_taxi": null,
+"singapore:atop_story": null,
+"singapore:beach_story": null,
+"singapore:costa_bad": null,
+"singapore:costa_bad2": null,
+"singapore:costa_good": null,
+"singapore:dep_checkin": null,
+"singapore:dep_duty": null,
+"singapore:dep_gate": null,
+"singapore:dep_lost": null,
+"singapore:dep_plane": null,
+"singapore:dep_security": null,
+"singapore:fountain_story": null,
+"singapore:greet1": null,
+"singapore:greet2": null,
+"singapore:group": null,
+"singapore:mall_aq": null,
+"singapore:mall_food": null,
+"singapore:mall_info": null,
+"singapore:mall_rink": null,
+"singapore:marina_story": null,
+"singapore:mosque_story": null,
+"singapore:room_service": null,
+"singapore:s34_bad": null,
+"singapore:s34_good": null,
+"singapore:safari_story": null,
+"singapore:sin_customs1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h56-cust": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"singapore:sin_dep_board1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h56-board": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"singapore:sin_dep_checkin1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h114-check": {
+"full": null,
+"r": 1.178
+}
+}
+},
+"singapore:sin_dep_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h56-gate": {
+"full": null,
+"r": 1.182
+}
+}
+},
+"singapore:sin_hawker1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h56-hawk": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"singapore:sin_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h114-front": {
+"full": 1.04,
+"r": 1.164
+}
+}
+},
+"singapore:sin_immig1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h114-guide": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"singapore:sin_immig2": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n153h56-lane": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"singapore:sin_ktv1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n153h56-ktv": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"singapore:sin_mrt1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n153h56-mrt": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"singapore:sin_street1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n153h56-pass": {
+"full": null,
+"r": 1.146
+}
+}
+},
+"singapore:souk_story": null,
+"singapore:staff": null,
+"singapore:t3_bus": null,
+"singapore:t3_good": null,
+"singapore:t3_metro": null,
+"singapore:t3_queue": null,
+"singapore:tv_aje": null,
+"singapore:tv_bbc": null,
+"singapore:tv_nhk": null,
+"singapore:vault_story": null,
+"singapore:veranda_bad": null,
+"singapore:veranda_good": null,
+"sydney:ahlan_bad": null,
+"sydney:ahlan_good": null,
+"sydney:arr_bag": null,
+"sydney:arr_immig": null,
+"sydney:arr_metro": null,
+"sydney:arr_sim": null,
+"sydney:arr_taxi": null,
+"sydney:atop_story": null,
+"sydney:beach_story": null,
+"sydney:costa_bad": null,
+"sydney:costa_bad2": null,
+"sydney:costa_good": null,
+"sydney:dep_checkin": null,
+"sydney:dep_duty": null,
+"sydney:dep_gate": null,
+"sydney:dep_lost": null,
+"sydney:dep_plane": null,
+"sydney:dep_security": null,
+"sydney:fountain_story": null,
+"sydney:greet1": null,
+"sydney:greet2": null,
+"sydney:group": null,
+"sydney:mall_aq": null,
+"sydney:mall_food": null,
+"sydney:mall_info": null,
+"sydney:mall_rink": null,
+"sydney:marina_story": null,
+"sydney:mosque_story": null,
+"sydney:room_service": null,
+"sydney:s34_bad": null,
+"sydney:s34_good": null,
+"sydney:safari_story": null,
+"sydney:souk_story": null,
+"sydney:staff": null,
+"sydney:syd_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n151h56-barista": {
+"full": 0.889,
+"r": 0.996
+}
+}
+},
+"sydney:syd_dep_checkin1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n151h114-check": {
+"full": null,
+"r": 1.14
+}
+}
+},
+"sydney:syd_dep_exit1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n151h56-sec": {
+"full": null,
+"r": 1.182
+}
+}
+},
+"sydney:syd_dep_gate1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n151h114-board": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"sydney:syd_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n151h56-front": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"sydney:syd_immig1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n151h56-smart": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"sydney:syd_immig2": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n151h56-abf": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"sydney:syd_quarantine1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n151h114-quar": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"sydney:syd_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n151h56-shop": {
+"full": null,
+"r": 1.002
+}
+}
+},
+"sydney:syd_train1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n151h56-train": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"sydney:t3_bus": null,
+"sydney:t3_good": null,
+"sydney:t3_metro": null,
+"sydney:t3_queue": null,
+"sydney:tv_aje": null,
+"sydney:tv_bbc": null,
+"sydney:tv_nhk": null,
+"sydney:vault_story": null,
+"sydney:veranda_bad": null,
+"sydney:veranda_good": null,
+"zurich:ahlan_bad": null,
+"zurich:ahlan_good": null,
+"zurich:arr_bag": null,
+"zurich:arr_immig": null,
+"zurich:arr_metro": null,
+"zurich:arr_sim": null,
+"zurich:arr_taxi": null,
+"zurich:atop_story": null,
+"zurich:beach_story": null,
+"zurich:costa_bad": null,
+"zurich:costa_bad2": null,
+"zurich:costa_good": null,
+"zurich:dep_checkin": null,
+"zurich:dep_duty": null,
+"zurich:dep_gate": null,
+"zurich:dep_lost": null,
+"zurich:dep_plane": null,
+"zurich:dep_security": null,
+"zurich:fountain_story": null,
+"zurich:greet1": null,
+"zurich:greet2": null,
+"zurich:group": null,
+"zurich:mall_aq": null,
+"zurich:mall_food": null,
+"zurich:mall_info": null,
+"zurich:mall_rink": null,
+"zurich:marina_story": null,
+"zurich:mosque_story": null,
+"zurich:room_service": null,
+"zurich:s34_bad": null,
+"zurich:s34_good": null,
+"zurich:safari_story": null,
+"zurich:souk_story": null,
+"zurich:staff": null,
+"zurich:t3_bus": null,
+"zurich:t3_good": null,
+"zurich:t3_metro": null,
+"zurich:t3_queue": null,
+"zurich:tv_aje": null,
+"zurich:tv_bbc": null,
+"zurich:tv_nhk": null,
+"zurich:vault_story": null,
+"zurich:veranda_bad": null,
+"zurich:veranda_good": null,
+"zurich:zur_arr1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-z_info": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"zurich:zur_cafe1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-z_waiter": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"zurich:zur_dep_board1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h114-z_board": {
+"full": 1.04,
+"r": 1.159
+}
+}
+},
+"zurich:zur_dep_ticket1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h114-z_window": {
+"full": null,
+"r": 1.178
+}
+}
+},
+"zurich:zur_dep_train1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-z_pass": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"zurich:zur_hotel1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-z_front": {
+"full": 1.04,
+"r": 1.165
+}
+}
+},
+"zurich:zur_info1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n145h114-z_info2": {
+"full": null,
+"r": 1.159
+}
+}
+},
+"zurich:zur_locker1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n145h56-z_locker": {
+"full": null,
+"r": 1.163
+}
+}
+},
+"zurich:zur_shop1": {
+"kfull": null,
+"kh": 142.9,
+"king": "tk-king-back",
+"npc": {
+"n145h114-z_shop": {
+"full": null,
+"r": 0.981
+}
+}
+},
+"zurich:zur_tram1": {
+"kfull": 298,
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"n145h56-z_tram": {
+"full": 1.04,
+"r": 1.165
+}
+}
+}
+}
