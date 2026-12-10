@@ -149,4 +149,4 @@
 - リポジトリ内：docs/pm/DECISIONS.md（タスク131・137・140・153・154・164・167）、docs/pm/deliverables/140・154・161・163・164・166・167・170 の報告、tour-src/tests/test_task142.py（頭px の実測表）・test_task170.py
 
 ## プッシュ
-（下に記入）
+main へプッシュした（e948a09）。プッシュ直前に最新 main（21f9a1f＝タスク170）を取り込み済みで、取り込み後に `python3 tour-src/build.py` で作り直してから回し直した。
