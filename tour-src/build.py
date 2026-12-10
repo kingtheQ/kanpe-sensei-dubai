@@ -1782,6 +1782,16 @@ def common(o, tz):
     o = rep(o, "if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||save.help<=0)return;\n G.phase='help';save.help--;", "var NH=!window.__CHK;if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||(!NH&&save.help<=0))return;\n G.phase='help';if(!NH)save.help--;")
     o = rep(o, "if(hb)hb.textContent=save.help>0?", "if(hb)hb.textContent=NH?'ヘルプ':save.help>0?")
     o = rep(o, "st.textContent='るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'", "st.textContent=NH?'るるが かわりに いうよ':'るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'")
+    # ---- タスク171: 通常モード(?check=1 なし)のプレイヤー向けの画面に「合宿」の語・ヘルプの回数を出さない(チェックモードは点検用に従来どおり) ----
+    #      通常モードで残っていた入口: スパルタの日(trip.js の hooks.sparta → startCamp)のフォニックス画面・設定の音量の名前・設定の「いま ひらいている ところ」
+    o = rep(o, "function phoTitleFor(){return PHO.stage===1?'強化合宿 ・ フォニックス':(PHO.stage===2?'強化合宿 ・ たんご':'強化合宿 ・ ぶん')}",
+            "function phoTitleFor(){var c=window.__CHK?'強化合宿 ・ ':'';return c+(PHO.stage===1?'フォニックス':(PHO.stage===2?'たんご':'ぶん'))}")
+    o = rep(o, '<span id="phoTitle">強化合宿 ・ フォニックス</span>', '<span id="phoTitle">フォニックス</span>')
+    o = rep(o, "if(v==='pho')return '強化合宿 ① フォニックス';if(v==='scene')return G.camp?'強化合宿':'会話の場面';",
+            "if(v==='pho')return window.__CHK?'強化合宿 ① フォニックス':'フォニックス';if(v==='scene')return G.camp?(window.__CHK?'強化合宿':'会話の場面'):'会話の場面';")
+    o = rep(o, "sSlider('リズムの おと(強化合宿)','beat')", "sSlider('リズムの おと','beat')")
+    o = rep(o, "setMsgInstant('強化合宿 '+list.length+'もん','Lulu 先生');", "setMsgInstant((window.__CHK?'強化合宿 ':'')+list.length+'もん','Lulu 先生');")
+    o = rep(o, "st.textContent='強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ'", "st.textContent=window.__CHK?'強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ':'おわり！'")
     # 場所の移動(地図で別の場所へ歩いたあと)に、カールが現れるか聞く(carl.js があるページだけ)
     o = rep(o, "setTimeout(function(){enterPlace(id)},800)}", "setTimeout(function(){if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)},800)}")
     # 短い音の並びを鳴らす口(カールのテーマ carl_theme.js が使う。効果音と同じ部品・BGM と同じ出口・音オフなら鳴らない)
