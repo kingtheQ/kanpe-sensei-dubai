@@ -3099,7 +3099,7 @@ function onFail(){
  var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}
  Snd.jingle('buzz');A_shake();G.tries++;
  if(dreamGiveUp())return;
- if(G.tries>=3){if(G.camp){G.phase='assist';var T=G.scene.turns[G.ti];noteWeak(T);setMsgInstant('Listen, then try again.',whoNow());say(cueText(T.cue),.6,1,gd(function(){G.tries=0;later(300,function(){var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}})}));return}autoRescue();return}
+ if(G.tries>=3){if(G.camp){G.phase='assist';var T=G.scene.turns[G.ti];noteWeak(T);setMsgInstant('Listen, then try again.',whoNow());say(cueText(T.cue),AZV.luStd,1,gd(function(){G.tries=0;later(300,function(){var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}})}));return}autoRescue();return}
  G.phase='retry';var sl=slowLine(G.tries),line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)];npcMsg(line,whoNow());sayNpc(line,sl?.72:.9,G.scene.pitch,gd(function(){later(G.camp?400:300,function(){if(G.camp){if(G.kick)G.kick();return}failDemo()})}))}
 /* 失敗ルール(タスク074・全モード共通): 失敗→相手の聞き返し→おてほんが自動で流れて言い直し(ボタンなし)→3回目の失敗でルルが代わりに言って物語が進む。
    自動救済は save.help を減らさない。救済された文も noteWeak で弱点メモに残る。数字のスコア・失敗回数は出さない。強化合宿(G.camp)だけ従来の流れ */
@@ -3117,7 +3117,7 @@ function autoRescue(){
 function luSayCue(T){
  carlCount();
  later(450,function(){clearInterval(G.typeTimer);setMsgInstant(cueText(T.cue),'Lulu');luHelp=true;spSay=false;var t0=Date.now();
-  say(cueText(T.cue),.85,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0)),function(){luHelp=false;later(450,advance)})}))})}
+  say(cueText(T.cue),AZV.luStd,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0)),function(){luHelp=false;later(450,advance)})}))})}
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 function advance(){
  if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:sayNpc)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}
@@ -3451,7 +3451,7 @@ function phoStage(){
  phoItemStart()}
 /* ルルの おてほん(自動) → Repeat after me → きみが くりかえす(自動でマイク) */
 function phoGuard(){var t=PHO.tk;return function(fn){return function(){if(PHO&&PHO.tk===t)fn.apply(this,arguments)}}}
-function phoSpeak(text,rate,cb){var g=phoGuard();stopSay();sayLulu(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}
+function phoSpeak(text,rate,cb){var g=phoGuard();stopSay();sayLulu(text,AZV.luStd,Math.min(2,PREF.pitch),cb?g(cb):null)}
 function phoItemStart(){
  var P=PHO;P.okOffer=null;P.tk++;P.retried=0;P.rep=0;P.fails=0;P.res=null;P.auto=0;if(P.listening){try{P.rec&&P.rec.abort()}catch(e){}P.rec=null;P.listening=false}
  phoBeatOff();phoRender();phoStat('');
@@ -3469,7 +3469,7 @@ function phoDemoBeat(cb){
  var syl=SNDSAY[P.snd||'f'];
  var bar=function(){if(!PHO||!PHO.beat)return;if(syl){P.bt.push(setTimeout(function(){if(PHO&&PHO.beat)luSayRaw(syl,.9)},80));P.bt.push(setTimeout(function(){if(PHO&&PHO.beat)luSayRaw(syl,.9)},640))}P.bt.push(setTimeout(function(){if(PHO&&PHO.beat)luSayRaw(phoCur(),.8)},1250));P.bt.push(setTimeout(bar,2400))};bar();
  P.bt.push(setTimeout(function(){if(!PHO||!PHO.beat)return;phoBeatOff();if(cb)cb()},4900))}
-function luSayRaw(text,rate){sayLulu(text,rate||.8,Math.min(2,PREF.pitch))}
+function luSayRaw(text,rate){sayLulu(text,AZV.luStd,Math.min(2,PREF.pitch))}
 function phoListenAuto(){if(!PHO||PREF.silent||!SR||PHO.listening)return;phoListen()}
 /* 合宿で言えた結果を発音の記録に戻す(real=本当に声で言えたときだけ)。ボタンの数字・言えなかった一覧から外れる */
 function phoRecordOk(){
@@ -4483,6 +4483,8 @@ var AZV=(function(){
   if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:'',r:rt[c+':'+sp]||0};
   return null};
  /* タスク135(原則2): プロ役(CA・入国審査・空港係員・ホテル・案内・駅員など)は通常の速さ(map.rate=1)。NPC標準の .95 で呼ばれたときだけ置きかえる(わざとゆっくり頼む .8 などはそのまま)。地元の人の役は .95 のまま */
+ /* タスク170: ルルのおてほん・台詞の「基準の速さ」。本編のNPC標準 .95 と同じ値で、ルルでは上の rate 表により決定値 1.15 に置きかえられる。ルルを読む経路は、わざとゆっくりにする所(口の実演 rateDemo など)以外、この値で呼ぶ */
+ A.luStd=.95;
  A.rate=function(vo,rate){return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
  /* だれの声か。null なら Azure にしない */
  A.who=function(text,pitch,who){
@@ -5432,7 +5434,7 @@ BGS.album=function(ctx,S){
 function endSay(who,sp,text,cb){
  applyCtx(endCtx(sp,who));spX=0;G.phase='endsay';
  setMsg(text,who);spSay=true;
- say(text,.92,sp==='lulu'?1.35:1,gd(function(){spSay=false;if(cb)later(750,cb)}))}
+ say(text,sp==='lulu'?AZV.luStd:.92,sp==='lulu'?1.35:1,gd(function(){spSay=false;if(cb)later(750,cb)}))}
 function endMicOK(){return !PREF.silent&&(!!SR||voiceAzureOn())}
 function endingStart(){
  if(!TRIP.exists()||!TRIP.state().days.length){endingStart0();return}
@@ -5479,7 +5481,7 @@ function endLuluReads(){                                              /* d: ル�
  END.mic=false;clearPanel();
  var card=el('div','vcons');card.appendChild(el('p','',DECL_TEXT));panel.appendChild(card);
  applyCtx(endCtx('lulu','Lulu'));setMsgInstant("I'll read it first. Listen.",'Lulu');spSay=true;
- say(DECL_TEXT,.9,1.35,gd(function(){spSay=false;later(700,function(){clearPanel();e3()})}))}
+ say(DECL_TEXT,AZV.luStd,1.35,gd(function(){spSay=false;later(700,function(){clearPanel();e3()})}))}
 function endAfterRead(){G.onBlocked=null;clearPanel();e3()}          /* diag.js の diagDone から呼ばれる(合格音・クリア音は鳴らさない) */
 /* E3: 現像(白いページに今日の写真がゆっくり現れる)→ キングの最後の一言(採点に入れない) */
 function e3(){

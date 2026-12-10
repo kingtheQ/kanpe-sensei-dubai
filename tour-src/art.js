@@ -400,7 +400,7 @@ var ARTW={"o-front-officer-blue":55,"o-front-officer-green-1":59,"o-front-office
 function artBigLay(D){var K=D.king,Lu=D.lulu,sp=[],k,v;
  for(k in (D.npcS||{})){v=D.npcS[k];if(v&&typeof v==='object'){if(v.n)sp.push({x:v.x,n:v.n});else if(v.p)(D.people||[]).forEach(function(q){if(q.id===v.p)sp.push({x:q.x,n:q.n})})}}
  var shL=0,shR=0;
- sp.forEach(function(q){var hw=Math.round((ARTW[q.n]||70)*artHeadZ(q.n)/2)+6;
+ sp.forEach(function(q){var hw=Math.round((ARTW[q.n]||70)*artHeadZ(q.n)*(/^n1(?:45|46|47|50|51|52|53)h/.test(q.n)?1.17:1)/2)+6;   /* タスク170: 実表示の高さをキングにそろえる拡大(約1.17倍)ぶんの横幅も見込む */
   if(q.x>=K.x){shL=Math.max(shL,(K.x+89)-(q.x-hw))}else if(q.x<=Lu.x){shR=Math.max(shR,(q.x+hw)-(Lu.x-85))}});
  var d=0;if(shL>0&&shR<=0)d=-shL;else if(shR>0&&shL<=0)d=shR;
  if(Lu.x-85+d<6)d=6-(Lu.x-85);if(K.x+89+d>1530)d=1530-(K.x+89);
@@ -508,19 +508,26 @@ function artR(col,x,y,w,h){ca.fillStyle=col;ca.fillRect(Math.round(x),Math.round
 /* 話者ハイライト(タスク140): draw() が描く絵の形をうすい板に写し、その形の明るいふち＋ぼんやりした光を先に描いて、上に絵をそのまま描く(絵はぼかさない)。ゆっくり明滅(1.6秒)。
    (cx,by,w,h)=絵の足もとの中心と大きさ。光っていないときは draw() だけ。 */
 var ARTLITCV=null,ARTLIT={n:0};
+var ARTLITBACK=/(?:lulu-back|lulu-side|lulu-walk)/;   /* タスク170: 後ろ向き(hall-/tk- lulu-back)・横向き(walk)の絵の名前 */
 function artLit(who,cx,by,w,h,draw){
  if(!(typeof SPK!=='undefined'&&SPK.lit(who))){draw();return}
  var P=48,x0=Math.round(cx-w/2)-P,y0=Math.round(by-h)-P,W=Math.ceil(w)+P*2,H=Math.ceil(h)+P*2;
  var o=ARTLITCV||(ARTLITCV=document.createElement('canvas'));o.width=W;o.height=H;
  var g=o.getContext('2d'),real=ca;g.imageSmoothingEnabled=false;g.translate(-x0,-y0);
- ca=g;try{draw()}finally{ca=real}
+ var di=g.drawImage,srcN='';g.drawImage=function(im){if(!srcN&&im&&im.src)srcN=im.src;return di.apply(g,arguments)};   /* タスク170: 描いた絵の名前を控える(後ろ向き・横向きかを見分ける) */
+ ca=g;try{draw()}finally{ca=real;g.drawImage=di}
  g.setTransform(1,0,0,1,0,0);
+ var bk=ARTLITBACK.test(srcN);   /* 後ろ向き・横向きのルル: 正面と同じ太さだと、黒い髪・ヘルメットの外側で光が太く平たい帯に見える。ふちを細く・弱くして、ぼんやりした光を足す */
  function tint(col){g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,W,H)}
  function ring(r){for(var i=0;i<8;i++){var a=i*Math.PI/4;ca.drawImage(o,x0+Math.round(Math.cos(a)*r),y0+Math.round(Math.sin(a)*r))}}
  var k=.5+.5*Math.sin(t*6.2832/1.6);ARTLIT.n++;
- ca.save();ca.globalAlpha=.55+.45*k;
+ ca.save();
+ if(bk){   /* 後ろ向き・横向き(タスク170): 太いふち(r=9)をやめ、r=4 のうすいふち＋広くやわらかい光。正面(下の else)は変えない */
+  ca.globalAlpha=.55+.45*k;tint('#ffb300');ca.shadowColor='#ffb300';ca.shadowBlur=34+22*k;ca.drawImage(o,x0,y0);ca.drawImage(o,x0,y0);ca.drawImage(o,x0,y0);ca.shadowBlur=0;ca.shadowColor='transparent';
+  ca.globalAlpha=(.55+.45*k)*.5;ring(4);tint('#fff6a8');ca.globalAlpha=(.55+.45*k)*.8;ring(2)}
+ else{ca.globalAlpha=.55+.45*k;
  tint('#ffb300');ca.shadowColor='#ffb300';ca.shadowBlur=24+20*k;ca.drawImage(o,x0,y0);ca.drawImage(o,x0,y0);ca.shadowBlur=0;ca.shadowColor='transparent';ring(9);
- tint('#fff6a8');ring(4);
+ tint('#fff6a8');ring(4)}
  ca.restore();
  draw()}
 /* 機内食の絵(ルルは背景に描きこみ)用: ルルの形の外側だけに光を描く */
@@ -889,6 +896,22 @@ function artCounterNpc(img,x,top,clip,d){var w=img.naturalWidth,h=img.naturalHei
  ca.drawImage(img,0,0,w,Math.min(cut,vis),cx,top-d,w,Math.min(cut,vis)+d);if(vis>cut)ca.drawImage(img,0,cut,w,vis-cut,cx,top+cut,w,vis-cut)}
 /* タスク142: 頭が約140pxになる倍率。素材の頭の高さは約56px(w-・t-・o-front-officer 系)、o2-系は118px、o-front-woman-blonde-suit は112px */
 function artHeadZ(n){var m=/^n1(?:39|45|46|47|50|52|53|51)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:n==='o-front-woman-blonde-suit'?1.25:2.5}
+/* タスク170: スタッフ(話し相手)の実表示の高さ。頭の大きさ(頭px)でそろえる従来の方式だと、約1.9頭身のスタッフは全身でキング(約2.8頭身)の約0.89〜0.93倍になり、ならんで立つと「キングより小さい」。
+   そこで、キングと同じ足もとの線(|足もとの差|≤ARTFIT.dy)に立つ話し相手で、頭〜足(不透明な画素の上端〜下端)がキングの高さ未満になる人だけを、キングの ARTFIT.r 倍(1.04)に拡大する。
+   すでにキング以上の人・カウンター越し(clerk)・座る人・奥に立つ人(遠近で小さくてよい)・キングの高さ指定(h)が無い場面は、今までどおり。絵を作り直さない(倍率だけ)。 */
+var ARTFIT={r:1.04,dy:60};
+function artOH(im){   /* 絵の不透明な画素の高さ(素材のpx)。1回だけ数える。読めなければ 0 */
+ if(im.__oh!==undefined)return im.__oh;var r=0;
+ try{var w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(im,0,0);var d=g.getImageData(0,0,w,h).data,y0=-1,y1=-1;
+  for(var y2=0;y2<h;y2++){for(var x=0;x<w;x++){if(d[(y2*w+x)*4+3]>40){if(y0<0)y0=y2;y1=y2;break}}}
+  r=y0<0?0:y1-y0+1}catch(e){r=0}
+ im.__oh=r;return r}
+function artFitZ(D,q,im,qz,isP,kimg){
+ if(!D.king||!isP||q.sit||Math.abs((q.by||0)-(D.king.by||0))>ARTFIT.dy)return qz;
+ var kh=D.king.h||(kimg&&!kimg.bad?artOH(kimg)*(D.king.s||1):0);   /* キングの表示の高さ: 大きさ指定(h)があればそれ、なければ素材の大きさのまま */
+ var oh=artOH(im);if(!oh||!kh)return qz;
+ var cur=oh*(qz||1);if(cur>=kh)return qz;
+ return Math.round(kh*ARTFIT.r/oh*1000)/1000}
 function artDep(cf,exi,S,te){
  var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
@@ -899,6 +922,8 @@ function artDep(cf,exi,S,te){
  var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n&&!sv.p)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,z:sv.z,spk:1});
  ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;
   var qz=q.z||((D.big2&&(q.spk||(sv&&sv.p&&sv.p===q.id)))?artHeadZ(q.n):0);   /* タスク142: big2=ふたりを約140pxの見え方(tk-×1.3)にした場面では、話し相手も頭が140pxになる倍率(artHeadZ)で出す */
+  var qz0=qz;qz=artFitZ(D,q,im,qz,q.spk||(sv&&sv.p&&sv.p===q.id),D.king&&exi[D.king.n]);
+  if(qz!==qz0){var fhw=Math.round(im.naturalWidth*qz/2);q=Object.assign({},q,{x:Math.max(6+fhw,Math.min(1530-fhw,q.x))})}   /* 拡大したぶん画面の端からはみ出さないよう中心をずらす */   /* タスク170: 話し相手がキングより低いままなら、頭〜足の実表示の高さをキングの1.04倍にそろえる */
   L.push({by:q.by,f:function(){if(!q.sit)artShadowP(q.x,q.by,(q.sw||Math.round(im.naturalWidth*1.15))*(qz||1));
    if(qz)artSwayZ(im,q.x,q.by,artSwayD(qi*.37+.2,1),Math.round(im.naturalWidth*qz),Math.round(im.naturalHeight*qz),q.clipY);else artSway(im,q.x,q.by,artSwayD(qi*.37+.2,1));
    if(q.after){var ai=artImg(q.after.img);if(artOKimg(ai))ca.drawImage(ai,q.after.x,q.after.y)}

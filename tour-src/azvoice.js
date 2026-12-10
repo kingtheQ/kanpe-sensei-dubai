@@ -25,6 +25,8 @@ var AZV=(function(){
   if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:'',r:rt[c+':'+sp]||0};
   return null};
  /* タスク135(原則2): プロ役(CA・入国審査・空港係員・ホテル・案内・駅員など)は通常の速さ(map.rate=1)。NPC標準の .95 で呼ばれたときだけ置きかえる(わざとゆっくり頼む .8 などはそのまま)。地元の人の役は .95 のまま */
+ /* タスク170: ルルのおてほん・台詞の「基準の速さ」。本編のNPC標準 .95 と同じ値で、ルルでは上の rate 表により決定値 1.15 に置きかえられる。ルルを読む経路は、わざとゆっくりにする所(口の実演 rateDemo など)以外、この値で呼ぶ */
+ A.luStd=.95;
  A.rate=function(vo,rate){return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
  /* だれの声か。null なら Azure にしない */
  A.who=function(text,pitch,who){

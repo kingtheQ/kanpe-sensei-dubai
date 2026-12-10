@@ -75,7 +75,7 @@ function gsBig(txt){
 /* ルルが言う(画面の台詞＋ say())。口の絵は、モデルの読み上げのときだけ別に出す */
 function gsLine(text,cb,rate){
  who.textContent='Lulu';setMsgInstant(text,'Lulu');spSay=true;
- say(text,rate||.85,1.35,gd(function(){spSay=false;later(350,cb)}))}
+ say(text,rate||AZV.luStd,1.35,gd(function(){spSay=false;later(350,cb)}))}
 /* ---- 自分の声(083): 端末の中だけ。メモリに置いて、1回鳴らしたら捨てる。サーバーへ送らない・どこにも保存しない(ブラウザの保存領域にも、ファイルにも書かない)。
    発音を調べる Azure の中継(voice.js)とは別系統で、このファイルは voice.js の関数・保存キーを呼ばない・書かない。通信の命令(ネットワークへ出す呼び出し)も一切使わない。
    使えない(マイク不許可・MediaRecorderなし・こえを出さないモード)ときは、自分の声の再生だけ静かに飛ばす。
@@ -115,9 +115,9 @@ function gsModelList(items,hiOf,done,rate){   /* rate: 読む速さ(省略=0.75)
  (function step(k){
   if(k>=seq.length){later(250,done);return}
   var q=seq[k];gsHi(q.i);gsBig(q.t);spSay=true;
-  say(q.t,rate||.75,1.35,gd(function(){spSay=false;later(k%2?500:380,function(){step(k+1)})}))})(0)}
+  say(q.t,rate||AZV.luStd,1.35,gd(function(){spSay=false;later(k%2?500:380,function(){step(k+1)})}))})(0)}
 /* お手本をふつうの速さで1回、自動で流す(言えなかったあと。ボタンは押さない) */
-function gsModelOnce(text,cb){spSay=true;say(text,1,1,gd(function(){spSay=false;later(300,cb)}))}
+function gsModelOnce(text,cb){spSay=true;say(text,AZV.luStd,1.35,gd(function(){spSay=false;later(300,cb)}),'lulu')}   /* タスク170: 声は Azure のルル(話者を明示)・端末の声に落ちたときもルルの高さ(1.35)にそろえる */
 /* 1項目を言わせる。it={cue,i,text,kind:'word'|'chunk'|'whole',pre:言う前にお手本を流す}。言えたら advance()→gsAfter()で次へ */
 function gsPlayList(list,done){
  (function step(i){
@@ -139,7 +139,7 @@ function gsFail(){
  gsRecTake(function(r){
   if(G.sid!==sd)return;
   if(chunk&&it.fails>=2){gsOwnStop();gsModelOnce(it.text,function(){gsAfter()});return}
-  if(!chunk&&it.fails>=3){gsOwnStop();setMsgInstant(it.text,'Lulu');spSay=true;say(it.text,.85,1.75,gd(function(){spSay=false;later(900,function(){gsAfter()})}));return}
+  if(!chunk&&it.fails>=3){gsOwnStop();setMsgInstant(it.text,'Lulu');spSay=true;say(it.text,AZV.luStd,1.75,gd(function(){spSay=false;later(900,function(){gsAfter()})}));return}
   gsPlayOwn(r,function(){gsModelOnce(it.text,function(){gsAsk(it)})})})}
 /* 聞き取れなかったとき(onNoResult から。086): 認識結果が出なかった=「言えなかった」ではない。失敗に数えない(it.fails・G.tries を進めない)・ブザー・シェイク・自分の声の再生はしない。
    その回の録音は捨てて、同じ項目ではもう録らない(判定を優先)。お手本を1回流して、また聞く(回数の上限なし)。録音を試みたうえで聞き取れなかったことが合計2回になったら、合宿の残りは録らない */
@@ -165,7 +165,7 @@ function gsCard(){
       gsLine(GSD.repeat,function(){
        gsPlayList(c.chunks.map(function(t){return {cue:gsStar(t),i:-1,text:t,kind:'chunk',pre:true}}),function(){
         gsLine(GSD.all,function(){
-         gsPlayList([{cue:gsStar(c.sentence),i:-1,text:c.sentence,kind:'whole'}],function(){gsEnd()})})})})},1)})})})})}
+         gsPlayList([{cue:gsStar(c.sentence),i:-1,text:c.sentence,kind:'whole'}],function(){gsEnd()})})})})},AZV.luStd)})})})})}
 function gsEnd(){
  gsHi(null);
  gsLine(GSD.outro,function(){

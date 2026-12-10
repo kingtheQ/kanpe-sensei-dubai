@@ -1816,8 +1816,10 @@ def common(o, tz):
     o = rep(o, " say(CLAR_SAY,.9,G.scene.pitch,", " sayNpc(CLAR_SAY,.9,G.scene.pitch,")   # タスク141: 聞き返しも話者本人の声
     o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,1,G.scene.pitch,gd(")
     o = rep(o, "  say(T.npc,.95,T.pitch||S.pitch,function(){", "  sayNpc(T.npc,.95,T.pitch||S.pitch,function(){")
-    o = rep(o, "stopSay();say(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}", "stopSay();sayLulu(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}")
-    o = rep(o, "function luSayRaw(text,rate){say(text,rate||.8,Math.min(2,PREF.pitch))}", "function luSayRaw(text,rate){sayLulu(text,rate||.8,Math.min(2,PREF.pitch))}")
+    o = rep(o, "stopSay();say(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}", "stopSay();sayLulu(text,AZV.luStd,Math.min(2,PREF.pitch),cb?g(cb):null)}")   # タスク170: フォニックス(PHO)のルルは .65/.7/.8/.9 の古い速さだった。決定値(.95→1.15)にそろえる(rate 引数は無視)
+    o = rep(o, "function luSayRaw(text,rate){say(text,rate||.8,Math.min(2,PREF.pitch))}", "function luSayRaw(text,rate){sayLulu(text,AZV.luStd,Math.min(2,PREF.pitch))}")   # タスク170: 同上(拍に合わせて鳴らす音節・語もルルの決定値の速さ)
+    o = rep(o, "say(cueText(T.cue),.85,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0))", "say(cueText(T.cue),AZV.luStd,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0))")   # タスク170: ルルが代わりに言う(ヘルプ・自動救済)も .85 のままだった。本編の決定値(.95→1.15)にそろえる
+    o = rep(o, "say(cueText(T.cue),.6,1,gd(function(){G.tries=0;", "say(cueText(T.cue),AZV.luStd,1,gd(function(){G.tries=0;")   # タスク170: 旧合宿の「Listen, then try again.」のおてほん(.6)も同様
     return o
 FULLBLEED_CSS = (
  ".stage{margin:calc(-8px - env(safe-area-inset-top,0px)) calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}\n"

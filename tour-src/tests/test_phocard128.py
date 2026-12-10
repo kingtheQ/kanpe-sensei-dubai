@@ -196,7 +196,7 @@ with sync_playwright() as pw:
     says = [x for x in st['tts']]
     sent = [x for x in says if x['t'] == card['sentence']]
     wsay = [x for x in says if x['t'] in card['words']]
-    chk('4g 例文の読み上げは rate 1(ゆっくり再生しない)で2回・単語の読み上げは rate 0.75・pitch 1.35', len(sent) >= 2 and all(abs(x['r'] - 1) < .01 for x in sent[:2]) and all(abs(x['p'] - 1.35) < .01 for x in sent[:2]) and all(abs(x['r'] - .75) < .01 for x in wsay[:12]) and len(wsay) >= 12, ([(x['t'], x['r']) for x in sent[:2]], len(wsay)))
+    chk('4g 例文の読み上げは ルルの基準の速さ rate .95(Azure 換算 1.15。ゆっくり再生しない)で2回・単語の読み上げも同じ .95・pitch 1.35(タスク170: 例文 1・単語 .75 から変更)', len(sent) >= 2 and all(abs(x['r'] - .95) < .01 for x in sent[:2]) and all(abs(x['p'] - 1.35) < .01 for x in sent[:2]) and all(abs(x['r'] - .95) < .01 for x in wsay[:12]) and len(wsay) >= 12, ([(x['t'], x['r']) for x in sent[:2]], len(wsay)))
     chk('4h ここまでエラーなし', not p.errs and not st['errs'], p.errs + st['errs'])
     p.context.close()
 
