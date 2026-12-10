@@ -9,7 +9,7 @@
 (6) ▶ 読む: 161の練習(ビフォー→口の実演→1語ずつ→アフター→聞き比べ)が、カールの文で通る → クリア音 → カールが喜ぶ → 行こうとしていた場所へ。
     save.carl: n=1・lu=0・th は4〜6
 (7) チェックモード: 点検パネルの「カール 1〜4回目」で直接呼べる。2回目=チケット(ボケ顔をはさむ)・3回目=伝言メモで名乗る(札がおじいさん→カール)。
-    記録は chk1: 側だけ。161の「口の形」から入ると元の文のまま。ドーハのページにはカールの入口がない
+    記録は chk1: 側だけ。161の「口の形」から入ると元の文のまま。ドーハのページにもカールの入口がある(タスク168で全都市へ広げた)
 (8) 画面の文字: 遭遇の画面に数字・点数・旧ルールの言葉(残り・回・合宿)が出ない
 マイク・実際の声・実機の音は確認できない(音声認識・声は偽物)。"""
 import os, sys, re, json
@@ -233,7 +233,7 @@ with sync_playwright() as pw:
     DOHA = open(os.path.join(ROOT, 'tour/doha/index.html'), encoding='utf-8').read()
     pd = mk(br, normal=False); pd.goto(base + '/tour/doha/index.html?check=1'); pd.wait_for_timeout(1500); pd.mouse.click(4, 450); pd.wait_for_timeout(500)
     pd.evaluate("()=>document.getElementById('chkBtn').click()"); pd.wait_for_timeout(200)
-    chk('7n ドーハのページ: 点検パネルにカールの入口はない(遭遇は tour/ だけ)・数えの部品はある', pd.evaluate("()=>!/カール/.test(document.getElementById('chkPan').innerText)") and 'function carlCount(' in DOHA and 'function carlMove(' not in DOHA)
+    chk('7n ドーハのページ: 点検パネルにカールの入口がある・数えの部品と遭遇の部品がある(タスク168で全都市へ。以前は「入口がない」を確かめていた)', pd.evaluate("()=>/カール 1回目/.test(document.getElementById('chkPan').innerText)") and 'function carlCount(' in DOHA and 'function carlMove(' in DOHA)
     pd.close()
     br.close()
 print('\n%d NG' % len(bad), bad)

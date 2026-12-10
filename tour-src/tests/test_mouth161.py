@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """タスク161(口の形 u-e・ルルの実演・テスト版)の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_mouth161.py [スクショの出力先]
-(1) 入口: 通常モードに CHECK も入口もない・チェックモードの tour/ だけに「口の形 u-e(合宿)」があり、他の都市ページ(ドーハ)にはない
+(1) 入口: 通常モードに CHECK も入口もない・チェックモードの tour/ に「口の形 u-e(合宿)」がある(タスク168から他の都市ページ・ドーハにもある)
 (2) 素材: 本番5コマ(mouth-v2-ju-f1〜f5.png)が tour/assets/art/mouth161/ にあり、同梱の素材と同じ
 (3) 通し: ビフォー録音 → 口の実演(イ→途中→途中→ウ を声に合わせて) → "you" の口まね → 9語(you/put/a/cube/of/sugar/in/my/coffee) → アフター録音 → 聞き比べ(ビフォー→アフター自動再生・ボタン) → OK で地図
 (4) 同期: 声(テストでは 0.9秒の音)が実際に鳴り始めてからコマ送りが始まり、各コマが音声の再生位置どおりの時刻に切りかわる。ブラウザの読み上げの経路(speaking)でも、鳴り始めから動く
@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     chk('1a 通常モード: CHECK ボタンも入口もない・口のパネル・カードがない', pn.evaluate("()=>!document.getElementById('chkBtn')&&!/口の形/.test(document.body.innerText)&&!document.querySelector('.mtM')&&!document.getElementById('mtCard')"))
     pd = mk(br); pd.goto(base + '/tour/doha/index.html?check=1'); pd.wait_for_timeout(1500); pd.mouse.click(4, 450); pd.wait_for_timeout(500)
     pd.evaluate("()=>document.getElementById('chkBtn').click()"); pd.wait_for_timeout(200)
-    chk('1b 他の都市ページ(ドーハ)の点検パネルには入口が出ない', pd.evaluate("()=>!/口の形/.test(document.getElementById('chkPan').innerText)"))
+    chk('1b 他の都市ページ(ドーハ)の点検パネルにも入口が出る(タスク168でカールの遭遇と一緒に161の部品を全都市へ。以前は「出ない」を確かめていた)', pd.evaluate("()=>/口の形 u-e\\(合宿\\)/.test(document.getElementById('chkPan').innerText)"))
     pd.close(); pn.close()
     p = mk(br); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)

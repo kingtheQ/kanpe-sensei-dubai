@@ -82,8 +82,12 @@ with sync_playwright() as pw:
         if pg == 'tour/' or pg == PAGES[0]:
             q.screenshot(path='/tmp/t158_camp_stage3_%s.png' % pg.strip('/').replace('/', '_'))
         chk('%s: 合宿の画面でエラーなし' % pg, not pr.pageerr, [e[1] for e in pr.pageerr][:2])
-        # (2) マッチョルルの合宿(tour/ だけにある)
-        if q.evaluate("()=>!!__T.GSD"):
+        # (2) マッチョルルの合宿(合宿のタブ＝点検パネルの camp_demo1 があるのは tour/ だけ)。
+        #     タスク168で合宿の部品(GSD)は13都市にも入ったが、都市に合宿のタブは無い。カードは全ページ同じデータ(camp_data.payload)なので tour/ で確かめる
+        q.evaluate("()=>document.getElementById('chkBtn').click()"); q.wait_for_timeout(200)
+        has_tab = q.evaluate("()=>[].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent.trim()==='camp_demo1'})")
+        q.evaluate("()=>{document.getElementById('chkPan').hidden=true}")
+        if q.evaluate("()=>!!__T.GSD") and has_tab:
             q.evaluate("()=>{__T.stopAll();document.getElementById('phoView').hidden=true;__T.G.view='map'}")
             q.evaluate("()=>document.getElementById('chkBtn').click()"); q.wait_for_timeout(200)
             q.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent.trim()==='camp_demo1'})[0];b.click()}")

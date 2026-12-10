@@ -1836,6 +1836,36 @@ def pa_js():   # CAアナウンス・イベント(タスク048): ナイロビ(to
 def chant_js(base): return _rd('chant.js').replace('/*CHANTBASE*/', base)   # タイトルのチャント(タスク050): world/(開始・ループ)と tour/(続きから)に同じものを入れる
 def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel)
 
+# ---- タスク168: 161の練習(合宿の場面 camp_demo1 と口の形 mth)を動かすための差しこみ。tour/ と13都市ページの両方で使う(同じ文字列を機械的に配る) ----
+def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差しこみ consent/desk が無い形の startScene)
+    if not hub: o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;\n", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}\n")
+    else: o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}")
+    o = rep(o, "function advance(){\n", "function advance(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}\n")
+    if not hub: o = rep(o, "function onPass(){\n", "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');G.phase='pass';G.tries=0;later(450,advance);return}\n")   # 都市の onPass には diag の行が無い。入れる一文は hub と同じ
+    else: o = rep(o, "function onPass(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n", "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');G.phase='pass';G.tries=0;later(450,advance);return}\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n")
+    o = rep(o, "function onFail(){\n", "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 合宿の失敗は専用の流れ(自分の声→お手本→言い直し)
+    o = rep(o, "try{Snd.duck(1);r.start();listening=true;", "try{Snd.duck(1);if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
+    o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');", "if(G.scene&&G.scene.d&&G.scene.d.camp78){if(GS&&GS.cur&&GS.cur.take&&typeof mthTakeEnd==='function'){mthTakeEnd(GS.cur);return}gsRecDrop();Snd.jingle('pass');")   # タスク161: ビフォー/アフターの録音(チェックモード限定)は、合否の音を鳴らさず、録れた声を受けとって先へ
+    # ---- タスク164: 口の形の流れ(mth)の聞き取り。どれも mthOn()(口の形の流れの最中)のときだけ働く。通常の場面・ジムの合宿は今のまま ----
+    o = rep(o, "  stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';\n  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n",
+     "  stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';\n"
+     "  if(typeof mthOn==='function'&&mthOn()){\n"
+     "   if(mthMicWait(start))return;   /* 直前の声が鳴りやんでから、少し空けてマイクを開く */\n"
+     "   if(mthRecNow()){   /* ビフォー/アフター: 認識を使わず録音だけ(同時にマイクを2つ開かない) */\n"
+     "    var q=mthRecListen(function(){if(rec===q&&listening)micLive(act)},function(res){if(rec!==q)return;rec=null;listening=false;Snd.duck(0);if(!alive())return;setIdle();mthTakeDone(GS.cur,res)});\n"
+     "    if(q){rec=q;listening=true;micPrep(act);Snd.duck(1);later(1500,function(){if(rec===q&&listening&&act.classList.contains('prep'))micLive(act)});return}}}\n"
+     "  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n")
+    o = rep(o, "   if(rs.isFinal){got=true;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};",
+     "   if(rs.isFinal){got=true;if(typeof mthAlt==='function')alt=mthAlt(rs,tgToks)||alt;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};")
+    o = rep(o, "   setIdle();if(got)return;\n   if(errCode==='network')",
+     "   setIdle();if(got)return;\n   if(!lastInt&&!r.__aud&&(!errCode||errCode==='no-speech'||errCode==='aborted')&&typeof mthGhost==='function'&&mthGhost()){later(300,function(){if(alive()&&!rec&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist'))start()});return}   /* 164: 認識が始まらないまま終わったときは、黙って聞き直す */\n   if(errCode==='network')")
+    o = rep(o, "r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};", "r.onaudiostart=function(){r.__aud=1;if(rec===r&&listening)micLive(act)};")
+    o = rep(o, "function noteWeak(T){if(!T||G.camp)return;var c=T.cue;", "function noteWeak(T){if(!T||G.camp)return;try{G.pcLast={cue:T.cue,ts:Date.now(),v:G.scene&&G.scene.vid}}catch(e){}var c=T.cue;")
+    o = rep(o, "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene)return false;", "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene||(G.scene.d&&G.scene.d.camp78))return false;")
+    o = rep(o, "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&", "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(G.scene&&G.scene.d&&G.scene.d.camp78)&&")
+    o = rep(o, "function showMap(){\n G.view='map';", "function showMap(){\n if(typeof gsOff==='function')gsOff();\n G.view='map';")
+    return o
+
 # ---------- ナイロビ(tour/index.html) ----------
 dn = dict(sub('sage_')); dn.update(sub('ticket_')); dn.update(sub('win_')); dn.update(sub('nbo_')); dn.update(sub('hnd_')); dn.update(sub('camp_'))
 main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HND_DEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), ids=J(TOUR_IDS))
@@ -1941,38 +1971,14 @@ o = rep(o, "function storeSave(){", "var TOUR_FRESH=(function(){try{return local
 # 設定の注意書き(声の扱い)と、マイク画面のカンペの見た目。終わりの場面(o_pre のあと)には入れない
 o = rep(o, SNOTE_NEW, SNOTE_TOUR)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('pa.css') + _rd('freetalk.css') + _rd('camp.css') + _rd('carl.css') + _rd('karaoke.css'))
-# ---- 合宿デモ(タスク078): camp_demo1(d.camp78)の時だけ効く差しこみ。ほかの場面は今のまま ----
-o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}")
-o = rep(o, "function advance(){\n", "function advance(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}\n")
-o = rep(o, "function onPass(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n", "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');G.phase='pass';G.tries=0;later(450,advance);return}\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n")
-o = rep(o, "function onFail(){\n", "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 合宿の失敗は専用の流れ(自分の声→お手本→言い直し)
-o = rep(o, "try{Snd.duck(1);r.start();listening=true;", "try{Snd.duck(1);if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
+o = camp161_patches(o)   # タスク078・083・161・164 の差しこみ(タスク168で関数にまとめた。中身は変えていない)
 # ---- タスク116: 賢者が声を預かる(賢者の水晶の残響)。sage_1 の d.echo の番だけ効く。声は端末のメモリにだけ置き、保存しない ----
 o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;", "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();if(typeof DREC!=='undefined')DREC.echoArm();r.start();listening=true;")
 o = rep(o, "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){", "function onPass(){\n if(typeof DREC!=='undefined'&&DREC.echoPass(onPass))return;\n if(G.scene&&G.scene.d&&G.scene.d.camp78){")
 o = rep(o, "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n", "function onFail(){\n if(typeof DREC!=='undefined')DREC.echoFail();\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
-o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78){gsRecDrop();Snd.jingle('pass');", "if(G.scene&&G.scene.d&&G.scene.d.camp78){if(GS&&GS.cur&&GS.cur.take&&typeof mthTakeEnd==='function'){mthTakeEnd(GS.cur);return}gsRecDrop();Snd.jingle('pass');")   # タスク161: ビフォー/アフターの録音(チェックモード限定)は、合否の音を鳴らさず、録れた声を受けとって先へ
-# ---- タスク164: 口の形の流れ(mth)の聞き取り。どれも mthOn()(口の形の流れの最中)のときだけ働く。通常の場面・ジムの合宿は今のまま ----
-o = rep(o, "  stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';\n  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n",
- "  stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';\n"
- "  if(typeof mthOn==='function'&&mthOn()){\n"
- "   if(mthMicWait(start))return;   /* 直前の声が鳴りやんでから、少し空けてマイクを開く */\n"
- "   if(mthRecNow()){   /* ビフォー/アフター: 認識を使わず録音だけ(同時にマイクを2つ開かない) */\n"
- "    var q=mthRecListen(function(){if(rec===q&&listening)micLive(act)},function(res){if(rec!==q)return;rec=null;listening=false;Snd.duck(0);if(!alive())return;setIdle();mthTakeDone(GS.cur,res)});\n"
- "    if(q){rec=q;listening=true;micPrep(act);Snd.duck(1);later(1500,function(){if(rec===q&&listening&&act.classList.contains('prep'))micLive(act)});return}}}\n"
- "  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n")
-o = rep(o, "   if(rs.isFinal){got=true;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};",
- "   if(rs.isFinal){got=true;if(typeof mthAlt==='function')alt=mthAlt(rs,tgToks)||alt;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};")
-o = rep(o, "   setIdle();if(got)return;\n   if(errCode==='network')",
- "   setIdle();if(got)return;\n   if(!lastInt&&!r.__aud&&(!errCode||errCode==='no-speech'||errCode==='aborted')&&typeof mthGhost==='function'&&mthGhost()){later(300,function(){if(alive()&&!rec&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist'))start()});return}   /* 164: 認識が始まらないまま終わったときは、黙って聞き直す */\n   if(errCode==='network')")
-o = rep(o, "r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};", "r.onaudiostart=function(){r.__aud=1;if(rec===r&&listening)micLive(act)};")
 # ---- 合宿のカード(タスク128): ルルのヘルプを使い切ったあとの「強化合宿へ」(addHelp のボタン)だけ、マッチョルルの合宿(カード1枚)につなぐ。
 #      マップのボタン(言えなかった単語)・スパルタの日の入口は今までの強化合宿のまま(カードが出るのは「ヘルプを使い切ったとき」だけ)。ナイロビ(tour/)だけ
 o = rep(o, "h.textContent='\\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){startCamp()})}", "h.textContent='\\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){gsFromHelp()})}")
-o = rep(o, "function noteWeak(T){if(!T||G.camp)return;var c=T.cue;", "function noteWeak(T){if(!T||G.camp)return;try{G.pcLast={cue:T.cue,ts:Date.now(),v:G.scene&&G.scene.vid}}catch(e){}var c=T.cue;")
-o = rep(o, "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene)return false;", "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene||(G.scene.d&&G.scene.d.camp78))return false;")
-o = rep(o, "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&", "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(G.scene&&G.scene.d&&G.scene.d.camp78)&&")
-o = rep(o, "function showMap(){\n G.view='map';", "function showMap(){\n if(typeof gsOff==='function')gsOff();\n G.view='map';")
 o = rep(o, "if(typeof gsOff==='function')gsOff();\n G.view='map';", "if(typeof gsOff==='function')gsOff();if(typeof DREC!=='undefined')DREC.off();\n G.view='map';")   # 116: 地図に出るとき、録音と再生をやめる
 # 羽田の機内の会話が終わったとき、ほかの出来事より先に差しこむ(最初の長距離便で1回)
 o = rep(o, "if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}",
@@ -2527,6 +2533,34 @@ for _c, _n in chk165_index.CITIES:
     assert _t.count('/*CIDXCNT*/{}') == 1, _f
     open(_f, 'w', encoding='utf-8').write(_t.replace('/*CIDXCNT*/{}', _cnt))
 print('chk165 index counts', _cnt)
+
+# ---------- タスク168: カールおじさんの遭遇(167)と161の練習の部品を、13都市のページにも配る ----------
+# tour/ と同じ部品(phocard.js・camp.js・mouth.js・carl_theme.js・carl.js・camp.css・carl.css)と、同じ差しこみ(camp161_patches)を、
+# 全ページを作ったあとで各都市のページへ機械的に入れる(手で書き写さない・部品の中身は変えない)。
+# 都市のページは tour/<都市>/ にあるので、部品の中の 'assets/ だけを '../assets/ に読みかえる(絵の置き場は tour/assets/ の1か所のまま)。
+# 都市には合宿のタブを足さない: 練習の場面(camp_demo1)と、その場所(PBY.camp)を、地図に出さずに引けるようにするだけ。
+# チェックモードから練習を出す入口(強化合宿へ→合宿のカード gsFromHelp)はつながない(都市のチェックモードは従来のまま。点検パネルの「口の形」「カール」は check.js が部品を見つけて出す)。
+CARL168_CITIES = [c for c, _n in chk165_index.CITIES if c != 'nbo']
+def carl168_kit(base):
+    def rb(js): return js.replace("'assets/", "'" + base + "assets/")
+    art = ("if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var g=S&&S.d&&S.d.bg;return g==='campK'?'camp':o(S)}})();"   # 練習の場面の背景(campK)は tour/ と同じ camp.png
+           "if(!BGS.campK)BGS.campK=function(){airWall('#243050');floorAir('#3a4a78','#2f3e68')};")   # 背景画が出せないときの保険(tour/ と同じ)
+    return ("\n/* ===== タスク168: 161の練習＋カールの遭遇(tour/ と同じ部品。build.py が配る) ===== */\n"
+            "DLG.camp_demo1=" + J(dl['camp_demo1']) + ";PBY.camp=" + J(CAMP[0]) + ";" + art + "\n"
+            + _rd('phocard.js').replace('/*PCDATA*/null', J(phocard_data.pick_payload()))
+            + rb(_rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload())))
+            + rb(_rd('mouth.js')) + rb(_rd('carl_theme.js')) + rb(_rd('carl.js')) + "\n")
+def carl168_city(t):
+    if 'function mthEnter' in t: raise SystemExit('carl168: already has 161 parts')
+    t = camp161_patches(t, hub=False)
+    t = rep(t, ".cue .heard.live{color:#8a7b55}\n", ".cue .heard.live{color:#8a7b55}\n" + _rd('camp.css') + _rd('carl.css'))
+    t = rep(t, "\nvar phoQ", carl168_kit('../') + "\nvar phoQ")
+    return t
+for _c in CARL168_CITIES:
+    _f = os.path.join(ROOT, 'tour', _c, 'index.html')
+    _t = carl168_city(open(_f, encoding='utf-8').read())
+    open(_f, 'w', encoding='utf-8').write(_t)
+print('carl168 parts ->', len(CARL168_CITIES), 'city pages')
 
 # ---------- 世界マップ(world/index.html は手書き。trip.js だけ マーカーの間に入れる) ----------
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
