@@ -2,8 +2,8 @@
 """タスク181 常設テスト: 夜の1枚が「その日の写真＋ルルの一言1行」になっているか。python3 tour-src/tests/test_night181.py
 決定(2026-12-11 指示書181・177レビュー優先6位): 夜の1枚の主役を写真＋ルルの一言に。出費の行と「Good night, King.」は出さない。
 写真の暗いかぶせ(明るさ .35 から 3.4秒かけて戻す)を外す。出費の記録(led)は残り、29日目の精算・アルバムが今までどおり読む。朝の1枚は変えない。
- (a) スター券の全28日(休養日・DAY 22を含む)で、夜の1枚の中身が「DAY n」と英語1行(と▶)だけ。出費・「Good night, King.」・日本語が出ない
- (b) 場面のない日(スター4・16・21・22日目)は、翌日への予告(Tomorrow …)
+ (a) スター券の全28日(休養日を含む)で、夜の1枚の中身が「DAY n」と英語1行(と▶)だけ。出費・「Good night, King.」・日本語が出ない
+ (b) 場面のない日(スター4・16・21日目=休養日)は、翌日への予告(Tomorrow …)。22日目はタスク185で海の出来事が入ったので、その日の一言
  (c) 同じ日に性質のちがう場面がある日(スター3日目: 市場とサファリ)は、写真の場面で言い分ける
  (d) 写真に明るさのかぶせ(CSS filter)がなく、1.5秒の時点で、落ち着いたあとの明るさと同じ(≒かぶせなし)・平均の明るさが 70 以上(390px幅)
  (e) 一言が声に渡る(hooks.say)。夜の1枚を閉じると日の記録が1つ増えて朝へ進む
@@ -27,10 +27,10 @@ def chk(n, ok, v=''):
 STAR = {1: ('cabinT', ''), 2: ('taxi', ''), 3: ('safariK', ''), 4: (None, ''), 5: ('dmetro', 'doha'), 6: ('cbreak', 'doha'), 7: ('rbus', 'rovaniemi'),
         8: ('rrein', 'rovaniemi'), 9: ('rhotel', 'rovaniemi'), 10: ('ametro', 'athens'), 11: ('ahotel', 'athens'), 12: ('mhotel', 'rome'),
         13: ('zhotel', 'zurich'), 14: ('fhotel', 'frankfurt'), 15: ('uhotel', 'london'), 16: (None, 'london'), 17: ('lhotel', 'lisbon'),
-        18: ('nytaxi', 'newyork'), 19: ('nyhotel', 'newyork'), 20: ('hnhotel', 'honolulu'), 21: (None, 'honolulu'), 22: (None, 'honolulu'),
+        18: ('nytaxi', 'newyork'), 19: ('nyhotel', 'newyork'), 20: ('hnhotel', 'honolulu'), 21: (None, 'honolulu'), 22: ('hnhotel', 'honolulu'),
         23: ('hngate', 'honolulu'), 24: ('shotel', 'sydney'), 25: ('sgktv', 'singapore'), 26: ('krail', 'bangkok'), 27: ('kdgate', 'bangkok'),
         28: ('hgateOW', '')}
-REST = [4, 16, 21, 22]
+REST = [4, 16, 21]
 OW_BUILT = list(range(1, 14)) + [28]
 INIT = ("try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")

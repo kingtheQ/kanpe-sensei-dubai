@@ -400,7 +400,7 @@ var TRIP=(function(){
    12:'Athens, then Rome. And gelato!',13:'We rode the train all day. Hello, Zurich!',14:'One more train. Now we are in Frankfurt.',
    15:'Two trains today. Hello, London!',16:'Tomorrow we fly to Lisbon.',17:'Lisbon was sweet. We ate so many tarts.',
    18:'We flew over the ocean. Hello, New York!',19:'The city lights never go out.',20:'Today we flew to Hawaii. Aloha!',
-   21:'Tomorrow, a day by the sea.',22:'Tomorrow, the date changes.',23:'Tonight, we cross the date line.',24:'We lost a day. But we found Sydney!',
+   21:'Tomorrow, a day by the sea.',22:'The sea heard our promise.',23:'Tonight, we cross the date line.',24:'We lost a day. But we found Sydney!',
    25:'Chicken rice, the Merlion, and karaoke!',26:'The airport in Bangkok was so long!',27:'Our last night. Home is next!',
    28:'Tokyo is quiet. We are home.'},
   ow:{1:'We have our ticket. Our trip begins!',2:'We are really in Kenya!',3:'The market was full of colors.',4:'The giraffe looked at us.',
