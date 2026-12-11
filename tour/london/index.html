@@ -1823,10 +1823,11 @@ var TRIP=(function(){
       ['LIM','MIA','American Airlines',21],['MIA','DFW','American Airlines',22],['DFW','HNL','American Airlines',22],['HNL','HND','Japan Airlines',27]],
   /* 157: スター券の16区間(DECISIONS 2026-11-27 の正本ルート。グアムは1周目に入れない)。鉄道3区間(FCO→ZRH・ZRH→FRA・FRA→LON)は世界一周券の区間(別切符ではない)で、会社の欄は鉄道会社。
      オークランド(AKL)は乗り継ぎだけ: HNL→AKL と AKL→SYD を続けた日にして、世界マップの1回の移動でシドニーまで飛ぶ(chain) */
-  star:[['HND','NBO','Turkish Airlines',1],['NBO','DOH','Qatar Airways',5],['DOH','RVN','Turkish Airlines',7],['RVN','ATH','Turkish Airlines',10],
-      ['ATH','FCO','Aegean Airlines',12],['FCO','ZRH','Trenitalia',13],['ZRH','FRA','Deutsche Bahn',14],['FRA','LON','Eurostar',15],
-      ['LON','LIS','TAP Air Portugal',17],['LIS','JFK','TAP Air Portugal',18],['JFK','HNL','United',20],['HNL','AKL','Air New Zealand',23],
-      ['AKL','SYD','Air New Zealand',24],['SYD','SIN','Singapore Airlines',25],['SIN','BKK','Thai Airways',26],['BKK','HND','ANA',27]]};
+  /* 187: DAY 5 を2日に分けた(5=ナイロビの空港・6=出発とドーハ到着)ので、ナイロビ→ドーハ以降の表の日が1日ずつ後ろへ(旧→新: 5→6・7→8・10→11・12→13・13→14・14→15・15→16・17→18・18→19・20→21・23→24・24→25・25→26・26→27・27→28) */
+  star:[['HND','NBO','Turkish Airlines',1],['NBO','DOH','Qatar Airways',6],['DOH','RVN','Turkish Airlines',8],['RVN','ATH','Turkish Airlines',11],
+      ['ATH','FCO','Aegean Airlines',13],['FCO','ZRH','Trenitalia',14],['ZRH','FRA','Deutsche Bahn',15],['FRA','LON','Eurostar',16],
+      ['LON','LIS','TAP Air Portugal',18],['LIS','JFK','TAP Air Portugal',19],['JFK','HNL','United',21],['HNL','AKL','Air New Zealand',24],
+      ['AKL','SYD','Air New Zealand',25],['SYD','SIN','Singapore Airlines',26],['SIN','BKK','Thai Airways',27],['BKK','HND','ANA',28]]};
  /* ---------- 30日の表(020 第2章。場所・日の種類・山・ルルの朝のひとこと・その日に載せる既存の場面) ----------
     [表の日, 朝にいる空港, 種類(air/move/city/rest/home), 山(0なし 1☆ 2★), 英語のひとこと, [載せる場面のまとまり]]
     場面のまとまり(GROUPS)が空の日は、まだ作っていない日。休養日(rest)は、場面なしで夜へ進む日。 */
@@ -1855,31 +1856,32 @@ var TRIP=(function(){
    [2,'NBO','air',1,'Nairobi. We landed in the middle of the night.',['nbo_arr']],
    [3,'NBO','city',2,"Nairobi. Let's go on a safari.",['nbo_market','nbo_safari']],
    [4,'NBO','rest',0,'Nairobi. A slow morning.',[]],
-   [5,'NBO','air',1,'Nairobi. Our flight to Doha is today.',['nbo_air','nbo_dep','doh_arr']],
-   [6,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
-   [7,'DOH','air',1,'Doha. Our flight to Rovaniemi is today.',['doh_dep','rvn_arr']],
-   [8,'RVN','city',1,'Lapland. Dogs and reindeer.',['rvn_stay']],
-   [9,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']],
-   [10,'RVN','air',0,'Rovaniemi. Athens is next.',['rvn_dep','ath_arr']],
-   [11,'ATH','city',1,'Athens. The old city and the hill.',['ath_city']],
-   [12,'ATH','air',1,'Athens. Our flight to Rome is today.',['ath_dep','rom_arr','rom_city']],
-   [13,'FCO','move',1,'Rome. We take the train north today.',['rom_dep','zur_arr','zur_city']],
-   [14,'ZRH','move',0,'Zurich. One more train to Frankfurt.',['zur_dep','fra_arr','fra_city']],
-   [15,'FRA','move',1,'Frankfurt. The train to London is today.',['fra_dep','lon_arr','lon_city']],
-   [16,'LON','rest',0,'London. A slow morning.',[]],
-   [17,'LON','air',1,'London. Our flight to Lisbon is today.',['lon_dep','lis_arr','lis_city']],
-   [18,'LIS','air',1,'Lisbon. We fly over the ocean today.',['lis_dep','nyc_arr']],
-   [19,'JFK','city',2,'New York. The big city.',['nyc_city']],
-   [20,'JFK','air',1,'New York. Hawaii is next.',['nyc_dep','hnl_arr','hnl_city']],
-   [21,'HNL','rest',0,'Honolulu. A slow morning.',[]],
-   [22,'HNL','city',2,'Honolulu. A day by the sea.',[]],
-   [23,'HNL','move',0,'Honolulu. Today the date changes.',['hnl_dep']],
-   [24,'SYD','air',1,'Sydney. We lost a day over the ocean.',['syd_arr','syd_city']],
-   [25,'SYD','air',1,'Sydney. Our flight to Singapore is today.',['syd_dep','sin_arr','sin_city']],
-   [26,'SIN','air',0,'Singapore. Bangkok is next.',['sin_dep','bkk_arr']],
-   [27,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
-   [28,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],
-   [29,'HND','home',0,'Home. The receipts are on the table.',[]],[30,'HND','home',2,'One month later.',[]]]};
+   [5,'NBO','air',1,'Nairobi. Our flight is delayed.',['nbo_air']],   /* 187: 旧5日目を2つに分けた前半=ナイロビの空港の日(4日目の休養日の知らせ=ストライキとつなぐ) */
+   [6,'NBO','air',1,'Nairobi. Our flight to Doha is today.',['nbo_dep','doh_arr']],   /* 187: 後半=出発とドーハ到着の日 */
+   [7,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
+   [8,'DOH','air',1,'Doha. Our flight to Rovaniemi is today.',['doh_dep','rvn_arr']],
+   [9,'RVN','city',1,'Lapland. Dogs and reindeer.',['rvn_stay']],
+   [10,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']],
+   [11,'RVN','air',0,'Rovaniemi. Athens is next.',['rvn_dep','ath_arr']],
+   [12,'ATH','city',1,'Athens. The old city and the hill.',['ath_city']],
+   [13,'ATH','air',1,'Athens. Our flight to Rome is today.',['ath_dep','rom_arr','rom_city']],
+   [14,'FCO','move',1,'Rome. We take the train north today.',['rom_dep','zur_arr','zur_city']],
+   [15,'ZRH','move',0,'Zurich. One more train to Frankfurt.',['zur_dep','fra_arr','fra_city']],
+   [16,'FRA','move',1,'Frankfurt. The train to London is today.',['fra_dep','lon_arr','lon_city']],
+   [17,'LON','rest',0,'London. A slow morning.',[]],
+   [18,'LON','air',1,'London. Our flight to Lisbon is today.',['lon_dep','lis_arr','lis_city']],
+   [19,'LIS','air',1,'Lisbon. We fly over the ocean today.',['lis_dep','nyc_arr']],
+   [20,'JFK','city',2,'New York. The big city.',['nyc_city']],
+   [21,'JFK','air',1,'New York. Hawaii is next.',['nyc_dep','hnl_arr','hnl_city']],
+   [22,'HNL','rest',0,'Honolulu. A slow morning.',[]],
+   [23,'HNL','city',2,'Honolulu. A day by the sea.',[]],
+   [24,'HNL','move',0,'Honolulu. Today the date changes.',['hnl_dep']],
+   [25,'SYD','air',1,'Sydney. We lost a day over the ocean.',['syd_arr','syd_city']],
+   [26,'SYD','air',1,'Sydney. Our flight to Singapore is today.',['syd_dep','sin_arr','sin_city']],
+   [27,'SIN','air',0,'Singapore. Bangkok is next.',['sin_dep','bkk_arr']],
+   [28,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
+   [29,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],
+   [30,'HND','home',0,'Home. The receipts are on the table.',[]],[31,'HND','home',2,'One month later.',[]]]};
  /* 174(2026-12-11 キング決定): 通常モードでは、スパルタの日にフォニックス画面(旧・強化合宿)を開く入口を廃止した。発音練習の入口はカールの遭遇だけ。
     ★の置き方(SPARTA・spartaRule)と休養日の仕組みは変えない。通常モードのスパルタの日は、朝の1枚を閉じると spartaDone でその日が終わる(夜の1枚へ)。
     朝の1枚の文は「ルルの計画」を予告しない文にした。チェックモードは build.py の hooks.sparta で従来どおり合宿が開く(点検用)。
@@ -1887,7 +1889,7 @@ var TRIP=(function(){
  /* スパルタ時間の置き場所(タスク032 / 020-8 案1)。休養の翌日の★(ホノルルの着いた翌々日)に、ルルのスパルタ時間(強化合宿)を1回置く。
     ここは枠だけ: 発生の置き方(表のどの日か)・入口(朝の1枚のあと 強化合宿が開く)・終わり(合宿を終えたら その日が終わり、夜の1枚へ)。
     中身は いまある強化合宿(startCamp)をそのまま使う。合宿の作り直しは別タスク(017)。表の日は ROWS の「前の日が rest・この日が山★(2)」の行 */
- var SPARTA={ow:24,star:22};   /* 157: スターは新しい表でも22日目(21日目=ホノルルの休養日の翌日の★)。ow は2周目用で触らない */
+ var SPARTA={ow:24,star:23};   /* 157: スターは22日目(休養日の翌日の★)。187: DAY 5 を2日に分けたので23日目(22日目=ホノルルの休養日・23日目=ホノルルの海の日)。ow は2周目用で触らない */
  function isSparta(td){var t=S().tk;return !!t&&SPARTA[t]===td}
  /* 発生の置き方が表と合っているか(前の日が休養日・この日が★)。テストが使う */
  function spartaRule(){var o={};['ow','star'].forEach(function(k){var d=SPARTA[k],r=ROWS[k][d-1],q=ROWS[k][d-2];o[k]=!!r&&!!q&&r[0]===d&&r[3]===2&&q[2]==='rest'});return o}
@@ -1895,7 +1897,7 @@ var TRIP=(function(){
     キー = 券の種類 + 表の日。休養日(ROWS の種類が rest)の日だけ */
  var NOTICES={ow5:'Airport staff are on strike today. Some flights may be late.',ow8:'Hot and windy this afternoon. Some outdoor tours may change.',
   ow16:'Morning fog at the airport. Some flights may be late.',ow20:"Tomorrow's train leaves one hour earlier.",ow23:'Light rain this morning. It will clear by noon.',
-  star4:'Airport staff are on strike today. Some flights may be late.',star16:'Rain in the city this afternoon.',star21:'Light rain this morning. It will clear by noon.'};   /* 157: スター券の休養日(4・16・21日目)に付け替え */
+  star4:'Airport staff are on strike today. Some flights may be late.',star17:'Rain in the city this afternoon.',star22:'Light rain this morning. It will clear by noon.'};   /* 157: スター券の休養日(4・16・21日目)に付け替え。187: DAY 5 を2日に分けたので 16→17・21→22 */
  /* 場面のまとまり: 各行 = 1つの場所の場面の名前。全部の場所で、どれか1本あそんでいたら、そのまとまりは終わり(いまのクリアと同じ決まり) */
  var GROUPS={
   hnd:[['ticket_ow','ticket_star']],
@@ -2031,9 +2033,29 @@ var TRIP=(function(){
  var st=null,PAGE='',hooks={};
  function readTour(){try{var t=JSON.parse(localStorage.getItem(TKEY)||'null');return t&&typeof t==='object'?t:{}}catch(e){return {}}}
  function seen(v){var t=readTour();return !!(t.seen&&t.seen[v]>0)}
- function blank(){return {v:1,trip:1,tk:null,day:0,td:1,ph:'morning',legs:[],days:[],cur:{led:[],pick:[]},bun:0}}
+ var REV=187;   /* 187: 旅の表の版。DAY 5 を2日に分けたとき(スター券)に表の日が1日ずれたので、版のない/古い保存は clean() の中で shift187() が新しい表へ写す */
+ function blank(){return {v:1,trip:1,rev:REV,tk:null,day:0,td:1,ph:'morning',legs:[],days:[],cur:{led:[],pick:[]},bun:0}}
+ /* 187: 旧スター表(30日)の保存を、新スター表(31日)へ写す。表の日(td)だけが対象。DAY n(s.day・days[].d・legs[].d)は「朝の1枚を開いた回数」なので変えない。
+    旧5日目(nbo_air・nbo_dep・doh_arr を1日で通す)は、新5日目(nbo_air)と新6日目(nbo_dep・doh_arr)に分かれた。
+    旧6日目以降は +1。旧5日目は、どこまで遊んだかで新5日目か新6日目に置く(下のコメント)。場面を遊んだかは kanpe-tour-save-v1 の seen で見る(保存の正本) */
+ function shift187(s){
+  var o=s.td;
+  var airDone=groupDone('nbo_air'),depSeen=false,rest=groupDone('nbo_dep')&&groupDone('doh_arr');
+  ['nbo_dep','doh_arr'].forEach(function(g){(GROUPS[g]||[]).forEach(function(row){row.forEach(function(v){if(seen(v))depSeen=true})})});
+  if(o>=6)s.td=o+1;
+  else if(o===5){
+   if(s.ph==='morning')s.td=5;                       /* まだ旧5日目の朝の1枚を開いていない → 新5日目(空港の日)から */
+   else if(s.ph==='night'){s.td=rest?6:5}            /* 旧5日目の夜: 全部あそび終えていれば新6日目まで済み(夜のあと新6日目は空っぽにならないよう、日の記録を6日目へ)。空港だけなら5日目の夜 */
+   else if(s.ph==='day'){
+    if(rest){s.td=6;s.ph='night'}                    /* 旧5日目を全部あそび終えて、夜の1枚の前 → 6日目の夜へ */
+    else if(depSeen)s.td=6;                          /* 出発(または到着)の場面に入っている → 新6日目として続ける */
+    else if(airDone){s.td=5;s.ph='night'}            /* 空港だけ終えた → 新5日目の夜の1枚へ(あしたは新6日目の朝) */
+    else s.td=5}                                     /* まだ空港の途中 → 新5日目として続ける */
+   else s.td=6}                                      /* wait: 旧5日目の次が決まっていない形はない。保険で6 */
+  s.days.forEach(function(d){if(d.td>=6)d.td=d.td+1;else if(d.td===5)d.td=6})}
  function clean(r){
   var s=blank();if(!r||typeof r!=='object')return s;
+  s.rev=typeof r.rev==='number'?(r.rev|0):0;
   if(r.tk==='ow'||r.tk==='star')s.tk=r.tk;
   ['day','td'].forEach(function(k){if(typeof r[k]==='number'&&r[k]>=0&&r[k]<=40)s[k]=Math.floor(r[k])});
   if(r.ph==='morning'||r.ph==='day'||r.ph==='night'||r.ph==='wait')s.ph=r.ph;
@@ -2047,9 +2069,13 @@ var TRIP=(function(){
   if(r.cur&&typeof r.cur==='object'){s.cur={led:Array.isArray(r.cur.led)?r.cur.led.filter(function(x){return Array.isArray(x)&&x.length===3}).slice(0,24):[],
    pick:Array.isArray(r.cur.pick)?r.cur.pick.filter(function(x){return typeof x==='string'}).slice(0,12):[]};
    if(r.cur.sp)s.cur.sp=1;
+   if(r.cur.cs)s.cur.cs=1;   /* 187: その日の「話さなくてよい1場面」は済み */
+   if(r.cur.cph&&typeof r.cur.cph==='object'&&typeof r.cur.cph.s==='string')s.cur.cph={s:r.cur.cph.s.slice(0,20),k:String(r.cur.cph.k||'day').slice(0,10),f:r.cur.cph.f?1:0};   /* 187: その場面で選んだ・撮った写真(夜の1枚に出る) */
    if(typeof r.cur.bg==='string')s.cur.bg=r.cur.bg.slice(0,20);if(typeof r.cur.ev==='string')s.cur.ev=r.cur.ev.slice(0,20);if(r.cur.n>0)s.cur.n=Math.min(99,r.cur.n|0)}
+  if(s.tk==='star'&&s.rev<REV)shift187(s);
+  s.rev=REV;
   return s}
- function load(){try{st=clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){st=blank()}return st}
+ function load(){try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');st=clean(raw);if(raw&&typeof raw==='object'&&!(raw.rev>=REV)&&st.tk){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e2){}}}catch(e){st=blank()}return st}   /* 187: 版が古い保存は、写したあとすぐ書き戻す */
  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
  function S(){return st||load()}
  function exists(){try{return localStorage.getItem(KEY)!==null}catch(e){return false}}
@@ -2067,7 +2093,8 @@ var TRIP=(function(){
  function dayDone(td){if(isSparta(td)){var s0=S();return td===s0.td&&!!(s0.cur&&s0.cur.sp)}var gs=groupsOf(td),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!groupDone(gs[i]))return false;return true}
  function isRest(td){var r=rowOf(td);return !!r&&r[2]==='rest'}
  /* その日は 作ってある日か: 場面があるか、場面のある日のあいだにはさまる休養日 */
- function reachable(td){var r=rowOf(td);if(!r||td>=29)return false;if(rg(r).length||isSparta(td))return true;return r[2]==='rest'&&td<maxTd()}
+ function lastTd(){return rows().length}   /* 187: 表の最後の日(oneworld=30・スター=31)。精算の日=その1つ前 */
+ function reachable(td){var r=rowOf(td);if(!r||td>=lastTd()-1)return false;if(rg(r).length||isSparta(td))return true;return r[2]==='rest'&&td<maxTd()}
  function nextTd(td){var n,m=maxTd();for(n=td+1;n<=m;n++)if(reachable(n))return n;return 0}
  /* ---------- 券の束 ---------- */
  function today(){var d=new Date(),z=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
@@ -2131,13 +2158,14 @@ var TRIP=(function(){
   save()}
  function pickPhoto(td){
   var s=S(),r=rowOf(td),c=s.cur||{};
+  if(c.cph)return c.cph;   /* 187: 休養日・海の日の場面で選んだ/撮った写真 */
   if(r&&r[2]==='rest')return rawPhoto();
   if(c.ev)return {s:c.ev,k:'ev',f:0};
   if(c.bg)return {s:c.bg,k:(r&&r[3])?'peak':'day',f:0};
   return rawPhoto()}
  /* 何もなかった日・休養日の写真(020-9): 素の瞬間を、いままでの何もない日の数だけ順に(変顔→寝顔→おやつ→昼寝)。毎回おなじ並びで、読み込み直しても変わらない */
  function rawPhoto(){
-  var s=S(),n=0,i;for(i=0;i<s.days.length;i++){var p=s.days[i].ph;if(p&&(p.s==='raw'||p.k==='nap'))n++}
+  var s=S(),n=0,i;for(i=0;i<s.days.length;i++){var p=s.days[i].ph;if(p&&((p.s==='raw'&&RAWORDER.indexOf(p.k)>=0)||p.k==='nap'))n++}   /* 187: 休養日の場面で作った写真(letter・sea)は、素の瞬間の順番には数えない */
   var k=RAWORDER[n%RAWORDER.length];return k==='nap'?{s:'nap',k:'nap',f:0}:{s:'raw',k:k,f:0}}
  /* ---------- 日の進み ---------- */
  function migrate(){   /* 旅の記録(kanpe-trip-v1)がなく、券だけある古い記録: あそんだぶんの日を作る */
@@ -2296,7 +2324,28 @@ var TRIP=(function(){
    spr(g,HEROMINI,RP,50,46,5);spr(g,BUDDYMINI,RP,216,56,5);
    rect(g,'#8a6238',0,112,320,4);rect(g,'#b98a58',0,116,320,34);
    rect(g,'#fffdf4',112,108,96,6);cookie(g,124,102,0);cookie(g,142,100,0);cookie(g,160,102,1);cookie(g,178,100,1);
-   rect(g,'#c98a3a',60,128,2,2);rect(g,'#c98a3a',230,132,2,2);rect(g,'#5a3a1a',104,124,2,2)}};
+   rect(g,'#c98a3a',60,128,2,2);rect(g,'#c98a3a',230,132,2,2);rect(g,'#5a3a1a',104,124,2,2)},
+  /* 187: 休養日の手紙の日の写真(雨の窓と机の上の封筒)。グラデーションなし */
+  letter:function(g){
+   rect(g,'#e8dcc4',0,0,320,150);rect(g,'#7a95b8',200,14,86,64);rect(g,'#e8dcc4',241,14,4,64);rect(g,'#e8dcc4',200,44,86,4);
+   for(var i=0;i<14;i++)rect(g,'#cfe0f2',204+(i*29)%78,18+(i*17)%52,1,5);
+   rect(g,'#8a6238',0,104,320,46);rect(g,'#6a4a28',0,104,320,3);
+   rect(g,'#fffdf4',104,84,112,56);rect(g,'#e4d8bc',104,84,112,2);
+   for(var k=0;k<5;k++){rect(g,'#c9a878',108+k*20,86+k*3,2,2);rect(g,'#c9a878',212-k*20,86+k*3,2,2)}
+   rect(g,'#143fb0',190,122,18,12);rect(g,'#f2b705',193,125,12,6);
+   rect(g,'#c9a878',120,118,52,2);rect(g,'#c9a878',120,126,40,2)},
+  /* 187: ホノルルの海の日の写真(2人が砂浜にすわって、海を見ている後ろ姿)。t(秒)があれば波が動く。グラデーションなし */
+  sea:function(g,t){
+   t=t||0;rect(g,'#bfe4f2',0,0,320,58);rect(g,'#ffd36a',246,14,22,22);rect(g,'#ffe9a8',250,18,14,14);
+   rect(g,'#f4f2ec',40,22,40,8);rect(g,'#f4f2ec',52,16,26,8);rect(g,'#f4f2ec',150,30,34,6);
+   rect(g,'#4aa0c8',0,58,320,18);rect(g,'#3a8cb8',0,76,320,18);rect(g,'#2f78a4',0,94,320,18);
+   for(var i=0;i<9;i++){var wx=((i*47+t*14*(1+i%3*.4))%340)-12,wy=62+(i%3)*18+((i*5)%7);rect(g,'#8ad0ea',wx,wy,16+(i%3)*6,2)}
+   var sh=Math.round(Math.sin(t*1.3)*3);rect(g,'#f4f2ec',0,108+sh,320,4);rect(g,'#bfe4f2',0,112+sh,320,2);
+   rect(g,'#e2d6bc',0,114,320,36);rect(g,'#cfc2a4',0,114,320,2);
+   rect(g,'#6a4a28',282,66,5,52);rect(g,'#3a8f6a',262,56,22,6);rect(g,'#3a8f6a',284,50,26,6);rect(g,'#3a8f6a',272,44,20,6);
+   spr(g,KBACK,RP,92,86,5);spr(g,LBACK,RP,170,92,5)}};
+ var KBACK=['...hhhhhh...','..hhhhhhhh..','..hhhhhhhh..','...hhhhhh...','..bbbbbbbb..','.bbbbbbbbbb.','.bbbbbbbbbb.','..bbbbbbbb..'];
+ var LBACK=['.tt....tt.','tttttttttt','tttttttttt','.tttttttt.','aaaaaaaaaa','.tttttttt.','.tttttttt.'];
  function setRaw(k,fn){if(typeof fn==='function')RAW[k]=fn}
  function setRawImage(k,url){var im=new Image();im.onload=function(){RAW[k]=function(g){g.imageSmoothingEnabled=false;g.drawImage(im,0,0,320,150)}};im.src=url}
  function mini(g,ph){
@@ -2322,10 +2371,14 @@ var TRIP=(function(){
      g.restore()}finally{c=oc}
     return}}catch(e){}
   mini(g,ph)}
+ function spartaGo(){try{if(hooks.sparta)hooks.sparta();else spartaDone(function(){})}catch(e){}}   /* 174: 入口(hooks.sparta)を持たないページでも、スパルタの日は止まらずに終わる */
  /* ---- 朝の1枚 ---- */
  function morning(cb){
   var m=openMorning();if(!m){if(cb)cb();return false}
-  var o=overlay('mor',function(){o.close();if(m.rest){night(cb);return}if(cb)cb();if(m.sparta)try{if(hooks.sparta)hooks.sparta();else spartaDone(function(){})}catch(e){}});   /* 174: 入口(hooks.sparta)を持たないページでも、スパルタの日は止まらずに終わる */
+  var o=overlay('mor',function(){o.close();
+   if(m.rest){calm(m.td,function(){night(cb)});return}   /* 187: 休養日は、朝の1枚のあと「話さなくてよい1場面」(あれば)→夜の1枚 */
+   if(m.sparta&&calmKind(m.td)){calm(m.td,function(){if(cb)cb();spartaGo()});return}   /* 187: ホノルルの海の日(スター23日目)は、海の場面のあとでその日が終わる */
+   if(cb)cb();if(m.sparta)spartaGo()});
   o.appendChild(E('div','trip-sun'));
   o.appendChild(E('div','trip-day','DAY '+m.day));
   var row=rowOf(m.td);o.appendChild(E('div','trip-sub',row[4]));
@@ -2344,19 +2397,88 @@ var TRIP=(function(){
   o.appendChild(E('div','trip-hint','▶'));
   o.busy=true;setTimeout(function(){cv.classList.add('on');fx('develop')},120);setTimeout(function(){o.busy=false},1400);
   say('Good night, King.');return true}
+ /* ---- 187: 休養日・海の日の「話さなくてよい1場面」(朝の1枚のあと・夜の1枚のまえ。マイクも発音もない・知らせだけの決定020-7と両立: 場所の入口は出さず、鍵も閉じたまま) ----
+    star4=写真を1枚選ぶ(ストライキの知らせ)・star17=ルルと変顔を撮る(雨の知らせ)・star22=友達の手紙を読む(小雨の知らせ)・star23=ホノルルの海。
+    終わると s.cur.cs=1(同じ日にもう1度出さない)。選んだ/撮った写真は s.cur.cph に持ち、夜の1枚にそのまま出る。英語だけ(日本語なし)。 */
+
+ var CALM={star4:'pick',star17:'face',star22:'letter',star23:'sea'};
+ function calmKind(td){var s=S();return s.tk&&has(CALM,s.tk+td)?CALM[s.tk+td]:null}
+ var SNDLOG=[];   /* 187: 点検用。場面が頼んだ音楽の名前の記録(Snd はページの中だけにあるので、外からは見えない)。ok=Snd が使えたか */
+ function sndGo(k){var ok=false;try{if(typeof Snd!=='undefined'&&Snd.go){Snd.go(k);ok=true}}catch(e){}SNDLOG.push([k,ok]);if(SNDLOG.length>40)SNDLOG.shift()}
+ function sndFx(n){try{if(typeof Snd!=='undefined'&&Snd.fx)Snd.fx(n)}catch(e){}}
+ function calmEnd(ph,k){var s=S();if(!s.cur)s.cur={led:[],pick:[]};s.cur.cs=1;if(ph&&typeof ph.s==='string')s.cur.cph={s:ph.s.slice(0,20),k:String(ph.k||'day').slice(0,10),f:ph.f?1:0};save();if(k)k()}
+ function calm(td,k){var kind=calmKind(td),s=S();if(!kind||(s.cur&&s.cur.cs)){if(k)k();return false}
+  ({pick:calmPick,face:calmFace,letter:calmLetter,sea:calmSea})[kind](k);return true}
+ /* 4日目: 写真を1枚選ぶ。これまでの日の写真(新しい順に最大3枚。足りなければ素の瞬間の絵で埋める)から1枚。選んだ写真が夜の1枚になる */
+ function calmPick(k){
+  var s=S(),c=[],i,chosen=null;
+  for(i=s.days.length-1;i>=0&&c.length<3;i--){var d=s.days[i];if(d&&d.ph&&d.ph.s)c.push({ph:d.ph,lab:'DAY '+d.d})}
+  ['face','snack','sleep'].forEach(function(n){if(c.length<3)c.push({ph:{s:'raw',k:n,f:0},lab:'Photo'})});
+  var o=overlay('mor',function(){if(chosen){o.close();calmEnd(chosen,k)}});
+  o.appendChild(E('div','trip-sub','Pick one photo.'));
+  o.appendChild(E('div','trip-say','Some flights are late today. Which one do you like?'));say('Some flights are late today. Which one do you like?');
+  var list=E('div','trip-list');
+  c.forEach(function(it){var r=E('div','trip-row calm-opt'),cv=E('canvas'),t=E('div');cv.width=320;cv.height=150;r.appendChild(cv);t.appendChild(E('b','',it.lab));r.appendChild(t);drawPhoto(cv,it.ph);
+   r.style.cursor='pointer';r.setAttribute('role','button');r.tabIndex=0;
+   function pick(ev){if(ev)ev.stopPropagation();if(chosen)return;chosen={s:it.ph.s,k:it.ph.k,f:it.ph.f||0};
+    list.remove();var big=E('canvas','trip-photo on');big.width=320;big.height=150;drawPhoto(big,it.ph);o.insertBefore(big,hint);
+    o.insertBefore(E('div','trip-line','Nice one!'),hint);say('Nice one!');sndFx('ding');hint.style.visibility='visible'}
+   r.addEventListener('click',pick);r.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.stopPropagation();ev.preventDefault();pick(ev)}});
+   list.appendChild(r)});
+  o.appendChild(list);
+  var hint=E('div','trip-hint','▶');hint.style.visibility='hidden';o.appendChild(hint)}
+ /* 17日目: ルルと変顔を撮る。タップ→3・2・1→シャッター(写真がぱっと光る)→「Look at us!」→タップで夜の1枚 */
+ function calmFace(k){
+  var phase='ready',o=overlay('mor',function(){if(phase==='ready')snap();else if(phase==='shot'){o.close();calmEnd({s:'raw',k:'face',f:0},k)}});
+  o.appendChild(E('div','trip-sub',"Rain today. Let's make silly faces!"));
+  var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;drawPhoto(cv,{s:'raw',k:'face'});cv.style.filter='brightness(.5)';o.appendChild(cv);
+  var line=E('div','trip-line','');o.appendChild(line);
+  var hint=E('div','trip-hint','▶');o.appendChild(hint);say("Rain today. Let's make silly faces!");
+  function snap(){phase='count';o.busy=true;hint.style.visibility='hidden';var n=3;
+   (function tick(){if(n>0){line.textContent=String(n);say(String(n));sndFx('pen');n--;setTimeout(tick,750)}
+    else{line.textContent='Cheese!';say('Cheese!');sndFx('shutter');cv.style.transition='none';cv.style.filter='brightness(2.4)';
+     setTimeout(function(){cv.style.transition='filter .6s steps(6)';cv.style.filter='none';line.textContent='Ha ha! Look at us!';say('Ha ha! Look at us!');sndFx('sparkle');phase='shot';o.busy=false;hint.style.visibility='visible'},160)}})()}}
+ /* 22日目: 友達の手紙を読む。端末にある手紙(kanpe-letters-v1。未読を先、なければいちばん新しいもの。読むだけ=既読は変えない)。無いときは、差出人を決めない短いお手紙 */
+ var FCITY={doh:'Doha',rvn:'Rovaniemi',ath:'Athens',rom:'Rome',zur:'Zurich',fra:'Frankfurt',lon:'London',lis:'Lisbon',nyc:'New York',hon:'Honolulu',syd:'Sydney',sin:'Singapore',bkk:'Bangkok'};
+ var LETTER0='Dear King and Lulu,\nHello from the road! I hope you are warm and dry today.\nEat well, sleep well, and say hello to the sea for me.\nSee you soon!\nYour friend';
+ function letterText(){
+  try{var j=JSON.parse(localStorage.getItem('kanpe-letters-v1')||'null'),a=j&&Array.isArray(j.list)?j.list:[],L=null,i;
+   for(i=a.length-1;i>=0&&!L;i--){var x=a[i];if(x&&typeof x.text==='string'&&x.text&&!x.read)L=x}
+   for(i=a.length-1;i>=0&&!L;i--){var y=a[i];if(y&&typeof y.text==='string'&&y.text)L=y}
+   if(L)return {from:has(FCITY,L.c)?'From '+FCITY[L.c]:'From a friend',text:L.text.replace(/\r/g,'').slice(0,700)}}catch(e){}
+  return {from:'From a friend',text:LETTER0}}
+ function calmLetter(k){
+  var step=0,o=overlay('mor',function(){if(step===0){open()}else if(step===1){o.close();calmEnd({s:'raw',k:'letter',f:0},k)}});
+  o.appendChild(E('div','trip-sub','A letter for you.'));
+  var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;drawPhoto(cv,{s:'raw',k:'letter'});o.appendChild(cv);
+  var hint=E('div','trip-hint','▶');o.appendChild(hint);say('Look! A letter came for you.');
+  function open(){step=1;var L=letterText(),n=E('div','trip-note');n.style.maxHeight='42vh';n.style.overflow='auto';n.style.whiteSpace='pre-wrap';
+   n.appendChild(E('b','',L.from.toUpperCase()));n.appendChild(E('span','',L.text));
+   o.insertBefore(n,hint);sndFx('pen');say('Read it, King.')}}
+ /* 23日目: ホノルルの海。波が動く1枚。3回タップで終わり(話さなくてよい)。海の音楽は ほかの場所と同じ仕組み(Snd.go('beach'))。終わったら、いまの画面の音楽に戻す(hooks.sndBack) */
+ function calmSea(k){
+  var n=0,L=['Look, King. The sea.','No plans today. Only waves.','Aloha, ocean.'],raf=0,t0=Date.now(),alive=true;
+  var o=overlay('mor',function(){if(n<L.length-1){n++;show()}else{finish()}});
+  var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;o.appendChild(cv);
+  var line=E('div','trip-sub','');o.appendChild(line);o.appendChild(E('div','trip-hint','▶'));
+  function paint(){if(!alive)return;try{var g=cv.getContext('2d');g.imageSmoothingEnabled=false;RAW.sea(g,(Date.now()-t0)/1000)}catch(e){}raf=setTimeout(paint,125)}
+  function show(){line.textContent=L[n];say(L[n])}
+  function finish(){alive=false;clearTimeout(raf);o.close();try{sndGo(hooks.sndBack?hooks.sndBack():null)}catch(e){}calmEnd({s:'raw',k:'sea',f:0},k)}
+  sndGo('beach');paint();show()}
+
  /* 夢(タスク053): 夜の1枚のあと、持ち越しの語があれば、寝る場面で夢の会話に出す。ページが夢のしくみ(hooks.dream)を持たないとき(世界マップ・終わりの場面)・語がないときは何も起きない */
  function dream(k){var h=hooks.dream,done=false;function go(){if(done)return;done=true;k()}if(!h){go();return}try{h(go)}catch(e){go()}}
  function after(cb){   /* 夜のあと: 次の日を、いる場所で開けるなら続けて朝の1枚。開く日がなくて羽田に帰り着いているなら、エンディングの入口(162) */
   if(morningInfo()){morning(cb)}else if(homeInfo()){homeCard(cb)}else if(cb)cb()}
  /* ---- 帰国のあと: エンディングの入口(タスク162・B11) ----
     旅の区間を全部着き終えて羽田にいて、開ける日がもう無いとき(28日目の夜のあと、または hnd_ret の無いセーブで羽田に着いたとき)に出す。
-    1枚目＝29日目の行の英語(Home. The receipts are on the table.)。▶ でエンディングへ。開いたら表の日を30へ進める(新しい保存キーは作らない)。
-    開き直したら2枚目＝30日目の行の英語(One month later.)。▶ でやはりエンディングへ(取りこぼし防止)。29・30日目の行は表に残る。 */
+    1枚目＝最後から2つ目の行の英語(Home. The receipts are on the table.)。▶ でエンディングへ。開いたら表の日を最後の行へ進める(新しい保存キーは作らない)。
+    開き直したら2枚目＝最後の行の英語(One month later.)。▶ でやはりエンディングへ(取りこぼし防止)。最後の2行は表に残る。(187: oneworld は29・30日目、スターは30・31日目。lastTd() で数える) */
  function homeInfo(){
   var s=S();if(!s.tk||!exists()||(s.ph!=='wait'&&s.ph!=='morning'))return null;
   if(total()<1||landed()<total()||here()!=='HND')return null;
   if(morningInfo())return null;
-  var r=rowOf(s.td>=30?30:29);return r?{td:r[0],en:r[4]}:null}
+  var r=rowOf(s.td>=lastTd()?lastTd():lastTd()-1);return r?{td:r[0],en:r[4]}:null}
  function endingUrl(){
   var p=location.pathname.replace(/index\.html$/,''),i=p.indexOf('/tour/');
   if(i<0)return '../tour/ending/';
@@ -2364,7 +2486,7 @@ var TRIP=(function(){
   var d=rest.split('/').filter(Boolean).length,u='';while(d-->0)u+='../';return u+'ending/'}
  function homeCard(cb){
   var h=homeInfo(),u=h&&endingUrl();if(!h||!u){if(cb)cb();return false}
-  var o=overlay('mor',function(){o.close();var s=S();if(s.td<30){s.td=30;save();syncUI()}location.href=u});
+  var o=overlay('mor',function(){o.close();var s=S();if(s.td<lastTd()){s.td=lastTd();save();syncUI()}location.href=u});
   o.appendChild(E('div','trip-sub',h.en));o.appendChild(E('div','trip-hint','▶'));
   say(h.en);fx('page');return true}
  /* ---- ちぎる ---- */
@@ -2411,7 +2533,8 @@ var TRIP=(function(){
   try{sync()}catch(e){}
   var s=S();syncUI();
   if(s.ph==='night'){night(cb);return}
-  if(s.ph==='day'&&isRest(s.td)){night(cb);return}   /* 休養日は 場面がない。朝の1枚のあと閉じて開き直したら そのまま夜へ */
+  if(s.ph==='day'&&isRest(s.td)){calm(s.td,function(){night(cb)});return}   /* 休養日は 入口がない。朝の1枚のあと閉じて開き直したら、1場面(187。済みなら飛ばす)→夜へ */
+  if(s.ph==='day'&&isSparta(s.td)&&calmKind(s.td)&&!(s.cur&&s.cur.sp)){calm(s.td,function(){if(cb)cb();spartaGo()});return}   /* 187: 海の日の途中で閉じて開き直したときも、海の場面から */
   if(morningInfo()){morning(cb);return}
   if(homeInfo()){homeCard(cb);return}
   if(cb)cb()}
@@ -2450,7 +2573,7 @@ var TRIP=(function(){
   setTicket:setTicket,rowOf:rowOf,groupTd:groupTd,groupDone:groupDone,dayDone:dayDone,reachable:reachable,nextTd:nextTd,maxTd:maxTd,
   morning:morning,night:night,bundle:bundle,afterScene:afterScene,enter:enter,morningInfo:morningInfo,nightInfo:nightInfo,
   lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,mini:mini,passEl:passEl,
-  restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
+  calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard}
 })();
@@ -2495,7 +2618,7 @@ var TOD=(function(){
  }
 })();
 
-TRIP.setPage('london');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(window.__CHK){if(G.view==='map')startCamp()}else TRIP.spartaDone(function(){})}catch(e){}};   /* 174: 通常モードはスパルタの日にフォニックス画面を開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。チェックモードは点検用に従来どおり */TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
+TRIP.setPage('london');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(window.__CHK){if(G.view==='map')startCamp()}else TRIP.spartaDone(function(){})}catch(e){}};   /* 174: 通常モードはスパルタの日にフォニックス画面を開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。チェックモードは点検用に従来どおり */TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
 function storeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify(save))}catch(e){}}
 /* 世界マップへ「クリア」を伝える: 6つの場所を、それぞれ1回以上あそんだら */
 function worldMark(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};w.seen[k]=1;w.cleared[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
