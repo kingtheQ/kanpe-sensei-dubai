@@ -3129,7 +3129,7 @@ function onPass(){
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
  if(!th){later(350,advance);return}   /* 143: 次の台詞が相槌で始まるので、発音後の相槌は省く */
  npcMsg(th,whoNow());spSay=true;
- sayNpc(th,1,G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
+ sayNpc(th,(typeof AZV!=='undefined'&&AZV?AZV.ackRate(th,G.scene.pitch):1),G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */
 function noteWeak(T){if(!T||G.camp)return;var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
@@ -4489,6 +4489,9 @@ var AZV=(function(){
  /* タスク170: ルルのおてほん・台詞の「基準の速さ」。本編のNPC標準 .95 と同じ値で、ルルでは決定値 1.15 に置きかえられる。ルルを読む経路は、わざとゆっくりにする所(口の実演 rateDemo など)以外、この値で呼ぶ。
     タスク171: 値は voice_data.py の LULU.base(1か所)から */
  A.luStd=+A.dec.lulu.base||.95;
+ /* タスク173: 相槌(発音のあとの「Understood.」「Oh, close!」。say(th,…) の経路)の速さ。話し相手がルルのときは基準 A.luStd(→ A.rate が決定値 1.15 に置きかえる)で、
+    ふつうの台詞と同じ速さにする(ルルの声は元がゆっくりで、相槌だけ遅いと会話のリズムが崩れる。キング決定 2026-12-11)。人間のNPC(スタッフなど)は従来どおり 1.0。値の直書きはせず voice_data.py の LULU(決定値)だけを参照 */
+ A.ackRate=function(text,pitch){var sp=A.who(text,pitch,'npc'),vo=sp?A.voiceOf(sp):null;return(vo&&vo.lu)?A.luStd:1};
  A.rate=function(vo,rate){
   if(vo&&vo.lu){var L=A.dec.lulu;return Math.abs((+rate||1)-A.luStd)<.001?L.r:rate}   /* タスク171: ルルは決定値(dec)から。基準 .95 で呼ばれた台詞が 1.15。ほかの速さ(口の実演 .85・ゆっくり言い直し)はそのまま */
   return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
