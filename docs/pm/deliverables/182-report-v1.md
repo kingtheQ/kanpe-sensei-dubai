@@ -88,4 +88,6 @@
 - 変更後に実行したときの時点のコミットは `edb2974`。
 
 ## プッシュ
-（下に追記）
+- 着手時の main：26b35c8。プッシュ前に最新の main（8b31e3a・タスク179〜187を含む）を取り込み、ソースの衝突（`build.py` の持ち越しの1行・`data.py`・docs 2点）は両方残して統合、生成物（`tour/*`・`play_order.json`）は main 側を採って `python3 tour-src/build.py` で作り直した。
+- **取り込み後に確かめたもの**：`test_lostbag182`（27項目）・`test_rome094`・`test_newyork100`・`test_honolulu101`・`test_letters148`・`test_merchant124` はすべて NG 0。**上の全123本の実行は取り込み前の状態で行った**（取り込み後に全件を回し直してはいない）。
+- 結果：取り込み後にプッシュした（コミットは台帳に記録）。
