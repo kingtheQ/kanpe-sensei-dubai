@@ -1479,17 +1479,27 @@ try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typ
 /* ===== カールおじさん(タスク167)の裏の数え: 世界一周編の全ページに入る =====
    ・「ルルに発音させた回数」= ルルが代わりに言った回数(ヘルプのボタン・3回目の失敗の自動救済。どちらも luSayCue を通る)。強化合宿の中は数えない。
    ・数は画面に出さない。通常のセーブ(kanpe-tour-save-v1)の save.carl に置く。チェックモードでは check_shim が chk1: 側へ向ける(従来の作法)。
-     save.carl = {lu:ルルが言った回数(前の遭遇のあとから), th:次の遭遇までの目安(4〜6。1回目は5), n:読んであげた回数(=遭遇の済んだ数), named:名前が分かったか}
-   ・目安に届いたら「次の移動で現れる資格」。遭遇そのもの(carl.js)は、161の練習の部品があるページ(tour/)で起きる。 */
-var CARLC={first:5,min:4,max:6};
+     save.carl = {lu:ルルが言った回数(前の遭遇のあとから), th:次の遭遇までの目安(4〜6。1回目は5), sc:終えた場面の数(前の遭遇のあとから・タスク183), sth:その目安(50〜60。1回目は45), n:読んであげた回数(=遭遇の済んだ数), named:名前が分かったか}
+   ・目安に届いたら「次の移動で現れる資格」。遭遇そのもの(carl.js)は、161の練習の部品があるページ(tour/)で起きる。
+   ・タスク183: 失敗が少ない人(ルルに言わせない人)にも現れるよう、「場面を進めた数」(save.carl.sc＝前の遭遇のあとに終えた場面の数。camp・カールの練習は数えない)も条件に足した。
+     どちらか一方が目安(lu>=th または sc>=sth)に届けば、次の移動で現れる。失敗ベースの出方は従来どおり。遭遇のあと(読み終わり)に両方0へ戻す。
+     場面の目安: 1回目 sfirst(45)・以後 smin〜smax(50〜60)。1周(最短238場面)で失敗ゼロでも 4回前後=3回目の名乗り(おじいさん→カール)に必ず届く(165場面までに3回目)。 */
+var CARLC={first:5,min:4,max:6,sfirst:45,smin:50,smax:60};
 function carlTh(n){return n?CARLC.min+Math.floor(Math.random()*(CARLC.max-CARLC.min+1)):CARLC.first}
+function carlSth(n){return n?CARLC.smin+Math.floor(Math.random()*(CARLC.smax-CARLC.smin+1)):CARLC.sfirst}
 function carlSv(){
  var c=save.carl;if(!c||typeof c!=='object'||Array.isArray(c))c=save.carl={};
- c.lu=Math.max(0,Math.floor(+c.lu||0));c.n=Math.max(0,Math.floor(+c.n||0));c.named=c.named?1:0;
+ c.lu=Math.max(0,Math.floor(+c.lu||0));c.n=Math.max(0,Math.floor(+c.n||0));c.named=c.named?1:0;c.sc=Math.max(0,Math.floor(+c.sc||0));
  if(!(c.th>=CARLC.min&&c.th<=CARLC.max))c.th=carlTh(c.n);
+ if(!(c.sth>=CARLC.sfirst&&c.sth<=CARLC.smax))c.sth=carlSth(c.n);
  return c}
 function carlCount(){try{if(G.camp||(G.scene&&G.scene.d&&G.scene.d.camp78))return;var c=carlSv();c.lu++;storeSave()}catch(e){}}
-function carlDue(){try{var c=carlSv();return c.lu>=c.th}catch(e){return false}}
+/* 場面を1つ終えた(finishScene の頭。同じ場面は1回だけ。合宿・カールの練習・遭遇の最中は数えない) */
+function carlScene(S){try{
+ if(!S||S.cn||G.camp||(typeof CARL_RUN!=='undefined'&&CARL_RUN)||(typeof CE!=='undefined'&&CE))return;
+ var d=S.d||{};if(d.camp78||/^camp_/.test(String(S.vid||'')))return;
+ S.cn=1;var c=carlSv();c.sc++;storeSave()}catch(e){}}
+function carlDue(){try{var c=carlSv();return c.lu>=c.th||c.sc>=c.sth}catch(e){return false}}
 
 /* ===== 天気(タスク122): 実況の取得・地図の気温と湿度・場面の色づけと雨/雪の重ね絵 =====
  * データ: Open-Meteo(キー不要・CC-BY 4.0・非営利の無料枠)。送るのは「都市の固定の座標」だけ。端末の位置・個人情報・記録は送らない。
@@ -1740,10 +1750,11 @@ var TRIP=(function(){
       ['LIM','MIA','American Airlines',21],['MIA','DFW','American Airlines',22],['DFW','HNL','American Airlines',22],['HNL','HND','Japan Airlines',27]],
   /* 157: スター券の16区間(DECISIONS 2026-11-27 の正本ルート。グアムは1周目に入れない)。鉄道3区間(FCO→ZRH・ZRH→FRA・FRA→LON)は世界一周券の区間(別切符ではない)で、会社の欄は鉄道会社。
      オークランド(AKL)は乗り継ぎだけ: HNL→AKL と AKL→SYD を続けた日にして、世界マップの1回の移動でシドニーまで飛ぶ(chain) */
-  star:[['HND','NBO','Turkish Airlines',1],['NBO','DOH','Qatar Airways',5],['DOH','RVN','Turkish Airlines',7],['RVN','ATH','Turkish Airlines',10],
-      ['ATH','FCO','Aegean Airlines',12],['FCO','ZRH','Trenitalia',13],['ZRH','FRA','Deutsche Bahn',14],['FRA','LON','Eurostar',15],
-      ['LON','LIS','TAP Air Portugal',17],['LIS','JFK','TAP Air Portugal',18],['JFK','HNL','United',20],['HNL','AKL','Air New Zealand',23],
-      ['AKL','SYD','Air New Zealand',24],['SYD','SIN','Singapore Airlines',25],['SIN','BKK','Thai Airways',26],['BKK','HND','ANA',27]]};
+  /* 187: DAY 5 を2日に分けた(5=ナイロビの空港・6=出発とドーハ到着)ので、ナイロビ→ドーハ以降の表の日が1日ずつ後ろへ(旧→新: 5→6・7→8・10→11・12→13・13→14・14→15・15→16・17→18・18→19・20→21・23→24・24→25・25→26・26→27・27→28) */
+  star:[['HND','NBO','Turkish Airlines',1],['NBO','DOH','Qatar Airways',6],['DOH','RVN','Turkish Airlines',8],['RVN','ATH','Turkish Airlines',11],
+      ['ATH','FCO','Aegean Airlines',13],['FCO','ZRH','Trenitalia',14],['ZRH','FRA','Deutsche Bahn',15],['FRA','LON','Eurostar',16],
+      ['LON','LIS','TAP Air Portugal',18],['LIS','JFK','TAP Air Portugal',19],['JFK','HNL','United',21],['HNL','AKL','Air New Zealand',24],
+      ['AKL','SYD','Air New Zealand',25],['SYD','SIN','Singapore Airlines',26],['SIN','BKK','Thai Airways',27],['BKK','HND','ANA',28]]};
  /* ---------- 30日の表(020 第2章。場所・日の種類・山・ルルの朝のひとこと・その日に載せる既存の場面) ----------
     [表の日, 朝にいる空港, 種類(air/move/city/rest/home), 山(0なし 1☆ 2★), 英語のひとこと, [載せる場面のまとまり]]
     場面のまとまり(GROUPS)が空の日は、まだ作っていない日。休養日(rest)は、場面なしで夜へ進む日。 */
@@ -1772,31 +1783,32 @@ var TRIP=(function(){
    [2,'NBO','air',1,'Nairobi. We landed in the middle of the night.',['nbo_arr']],
    [3,'NBO','city',2,"Nairobi. Let's go on a safari.",['nbo_market','nbo_safari']],
    [4,'NBO','rest',0,'Nairobi. A slow morning.',[]],
-   [5,'NBO','air',1,'Nairobi. Our flight to Doha is today.',['nbo_air','nbo_dep','doh_arr']],
-   [6,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
-   [7,'DOH','air',1,'Doha. Our flight to Rovaniemi is today.',['doh_dep','rvn_arr']],
-   [8,'RVN','city',1,'Lapland. Santa, and reindeer.',['rvn_stay']],
-   [9,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']],
-   [10,'RVN','air',0,'Rovaniemi. Athens is next.',['rvn_dep','ath_arr']],
-   [11,'ATH','city',1,'Athens. Old streets, and a hill in the window.',['ath_city']],
-   [12,'ATH','air',1,'Athens. Our flight to Rome is today.',['ath_dep','rom_arr','rom_city']],
-   [13,'FCO','move',1,'Rome. We take the train north today.',['rom_dep','zur_arr','zur_city']],
-   [14,'ZRH','move',0,'Zurich. One more train to Frankfurt.',['zur_dep','fra_arr','fra_city']],
-   [15,'FRA','move',1,'Frankfurt. The train to London is today.',['fra_dep','lon_arr','lon_city']],
-   [16,'LON','rest',0,'London. A slow morning.',[]],
-   [17,'LON','air',1,'London. Our flight to Lisbon is today.',['lon_dep','lis_arr','lis_city']],
-   [18,'LIS','air',1,'Lisbon. We fly over the ocean today.',['lis_dep','nyc_arr']],
-   [19,'JFK','city',2,'New York. The big city.',['nyc_city']],
-   [20,'JFK','air',1,'New York. Hawaii is next.',['nyc_dep','hnl_arr','hnl_city']],
-   [21,'HNL','rest',0,'Honolulu. A slow morning.',[]],
-   [22,'HNL','city',2,'Honolulu. A day by the sea.',[]],
-   [23,'HNL','move',0,'Honolulu. Today the date changes.',['hnl_dep']],
-   [24,'SYD','air',1,'Sydney. We lost a day over the ocean.',['syd_arr','syd_city']],
-   [25,'SYD','air',1,'Sydney. Our flight to Singapore is today.',['syd_dep','sin_arr','sin_city']],
-   [26,'SIN','air',0,'Singapore. Bangkok is next.',['sin_dep','bkk_arr']],
-   [27,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
-   [28,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],
-   [29,'HND','home',0,'Home. The receipts are on the table.',[]],[30,'HND','home',2,'One month later.',[]]]};
+   [5,'NBO','air',1,'Nairobi. Our flight is delayed.',['nbo_air']],   /* 187: 旧5日目を2つに分けた前半=ナイロビの空港の日(4日目の休養日の知らせ=ストライキとつなぐ) */
+   [6,'NBO','air',1,'Nairobi. Our flight to Doha is today.',['nbo_dep','doh_arr']],   /* 187: 後半=出発とドーハ到着の日 */
+   [7,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
+   [8,'DOH','air',1,'Doha. Our flight to Rovaniemi is today.',['doh_dep','rvn_arr']],
+   [9,'RVN','city',1,'Lapland. Santa, and reindeer.',['rvn_stay']],
+   [10,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']],
+   [11,'RVN','air',0,'Rovaniemi. Athens is next.',['rvn_dep','ath_arr']],
+   [12,'ATH','city',1,'Athens. Old streets, and a hill in the window.',['ath_city']],
+   [13,'ATH','air',1,'Athens. Our flight to Rome is today.',['ath_dep','rom_arr','rom_city']],
+   [14,'FCO','move',1,'Rome. We take the train north today.',['rom_dep','zur_arr','zur_city']],
+   [15,'ZRH','move',0,'Zurich. One more train to Frankfurt.',['zur_dep','fra_arr','fra_city']],
+   [16,'FRA','move',1,'Frankfurt. The train to London is today.',['fra_dep','lon_arr','lon_city']],
+   [17,'LON','rest',0,'London. A slow morning.',[]],
+   [18,'LON','air',1,'London. Our flight to Lisbon is today.',['lon_dep','lis_arr','lis_city']],
+   [19,'LIS','air',1,'Lisbon. We fly over the ocean today.',['lis_dep','nyc_arr']],
+   [20,'JFK','city',2,'New York. The big city.',['nyc_city']],
+   [21,'JFK','air',1,'New York. Hawaii is next.',['nyc_dep','hnl_arr','hnl_city']],
+   [22,'HNL','rest',0,'Honolulu. A slow morning.',[]],
+   [23,'HNL','city',2,'Honolulu. A day by the sea.',[]],
+   [24,'HNL','move',0,'Honolulu. Today the date changes.',['hnl_dep']],
+   [25,'SYD','air',1,'Sydney. We lost a day over the ocean.',['syd_arr','syd_city']],
+   [26,'SYD','air',1,'Sydney. Our flight to Singapore is today.',['syd_dep','sin_arr','sin_city']],
+   [27,'SIN','air',0,'Singapore. Bangkok is next.',['sin_dep','bkk_arr']],
+   [28,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
+   [29,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],
+   [30,'HND','home',0,'Home. The receipts are on the table.',[]],[31,'HND','home',2,'One month later.',[]]]};
  /* 174(2026-12-11 キング決定): 通常モードでは、スパルタの日にフォニックス画面(旧・強化合宿)を開く入口を廃止した。発音練習の入口はカールの遭遇だけ。
     ★の置き方(SPARTA・spartaRule)と休養日の仕組みは変えない。通常モードのスパルタの日は、朝の1枚を閉じると spartaDone でその日が終わる(夜の1枚へ)。
     朝の1枚の文は「ルルの計画」を予告しない文にした。チェックモードは build.py の hooks.sparta で従来どおり合宿が開く(点検用)。
@@ -1804,17 +1816,15 @@ var TRIP=(function(){
  /* スパルタ時間の置き場所(タスク032 / 020-8 案1)。休養の翌日の★(ホノルルの着いた翌々日)に、ルルのスパルタ時間(強化合宿)を1回置く。
     ここは枠だけ: 発生の置き方(表のどの日か)・入口(朝の1枚のあと 強化合宿が開く)・終わり(合宿を終えたら その日が終わり、夜の1枚へ)。
     中身は いまある強化合宿(startCamp)をそのまま使う。合宿の作り直しは別タスク(017)。表の日は ROWS の「前の日が rest・この日が山★(2)」の行 */
- var SPARTA={ow:24,star:22};   /* 157: スターは新しい表でも22日目(21日目=ホノルルの休養日の翌日の★)。ow は2周目用で触らない */
+ var SPARTA={ow:24,star:23};   /* 157: スターは22日目(休養日の翌日の★)。187: DAY 5 を2日に分けたので23日目(22日目=ホノルルの休養日・23日目=ホノルルの海の日)。ow は2周目用で触らない */
  function isSparta(td){var t=S().tk;return !!t&&SPARTA[t]===td}
  /* 発生の置き方が表と合っているか(前の日が休養日・この日が★)。テストが使う */
  function spartaRule(){var o={};['ow','star'].forEach(function(k){var d=SPARTA[k],r=ROWS[k][d-1],q=ROWS[k][d-2];o[k]=!!r&&!!q&&r[0]===d&&r[3]===2&&q[2]==='rest'});return o}
  /* 休養日の「知らせ」(タスク032 / 020-7)。休養日に来るのはこれだけ。答えなくてよい。英文1行(日本語なし)。出来事の内容・数字は物語の中の架空(実在の運行情報ではない)。
     キー = 券の種類 + 表の日。休養日(ROWS の種類が rest)の日だけ */
- /* 186(177報告 #20): 夜の1枚の行は、その日いちばんの瞬間の一言にする(出費ではなく)。ここに書いた日だけ差しかえ、ない日は従来どおり出費。残りの日の一言はPMが選ぶ(報告の判断待ち) */
- var MOMENTS={star3:'The giraffe looked at us.',ow4:'The giraffe looked at us.'};
  var NOTICES={ow5:'Airport staff are on strike today. Some flights may be late.',ow8:'Hot and windy this afternoon. Some outdoor tours may change.',
   ow16:'Morning fog at the airport. Some flights may be late.',ow20:"Tomorrow's train leaves one hour earlier.",ow23:'Light rain this morning. It will clear by noon.',
-  star4:'Airport staff are on strike today. Some flights may be late.',star16:'Rain in the city this afternoon.',star21:'Light rain this morning. It will clear by noon.'};   /* 157: スター券の休養日(4・16・21日目)に付け替え */
+  star4:'Airport staff are on strike today. Some flights may be late.',star17:'Rain in the city this afternoon.',star22:'Light rain this morning. It will clear by noon.'};   /* 157: スター券の休養日(4・16・21日目)に付け替え。187: DAY 5 を2日に分けたので 16→17・21→22 */
  /* 場面のまとまり: 各行 = 1つの場所の場面の名前。全部の場所で、どれか1本あそんでいたら、そのまとまりは終わり(いまのクリアと同じ決まり) */
  var GROUPS={
   hnd:[['ticket_ow','ticket_star']],
@@ -1950,9 +1960,29 @@ var TRIP=(function(){
  var st=null,PAGE='',hooks={};
  function readTour(){try{var t=JSON.parse(localStorage.getItem(TKEY)||'null');return t&&typeof t==='object'?t:{}}catch(e){return {}}}
  function seen(v){var t=readTour();return !!(t.seen&&t.seen[v]>0)}
- function blank(){return {v:1,trip:1,tk:null,day:0,td:1,ph:'morning',legs:[],days:[],cur:{led:[],pick:[]},bun:0}}
+ var REV=187;   /* 187: 旅の表の版。DAY 5 を2日に分けたとき(スター券)に表の日が1日ずれたので、版のない/古い保存は clean() の中で shift187() が新しい表へ写す */
+ function blank(){return {v:1,trip:1,rev:REV,tk:null,day:0,td:1,ph:'morning',legs:[],days:[],cur:{led:[],pick:[]},bun:0}}
+ /* 187: 旧スター表(30日)の保存を、新スター表(31日)へ写す。表の日(td)だけが対象。DAY n(s.day・days[].d・legs[].d)は「朝の1枚を開いた回数」なので変えない。
+    旧5日目(nbo_air・nbo_dep・doh_arr を1日で通す)は、新5日目(nbo_air)と新6日目(nbo_dep・doh_arr)に分かれた。
+    旧6日目以降は +1。旧5日目は、どこまで遊んだかで新5日目か新6日目に置く(下のコメント)。場面を遊んだかは kanpe-tour-save-v1 の seen で見る(保存の正本) */
+ function shift187(s){
+  var o=s.td;
+  var airDone=groupDone('nbo_air'),depSeen=false,rest=groupDone('nbo_dep')&&groupDone('doh_arr');
+  ['nbo_dep','doh_arr'].forEach(function(g){(GROUPS[g]||[]).forEach(function(row){row.forEach(function(v){if(seen(v))depSeen=true})})});
+  if(o>=6)s.td=o+1;
+  else if(o===5){
+   if(s.ph==='morning')s.td=5;                       /* まだ旧5日目の朝の1枚を開いていない → 新5日目(空港の日)から */
+   else if(s.ph==='night'){s.td=rest?6:5}            /* 旧5日目の夜: 全部あそび終えていれば新6日目まで済み(夜のあと新6日目は空っぽにならないよう、日の記録を6日目へ)。空港だけなら5日目の夜 */
+   else if(s.ph==='day'){
+    if(rest){s.td=6;s.ph='night'}                    /* 旧5日目を全部あそび終えて、夜の1枚の前 → 6日目の夜へ */
+    else if(depSeen)s.td=6;                          /* 出発(または到着)の場面に入っている → 新6日目として続ける */
+    else if(airDone){s.td=5;s.ph='night'}            /* 空港だけ終えた → 新5日目の夜の1枚へ(あしたは新6日目の朝) */
+    else s.td=5}                                     /* まだ空港の途中 → 新5日目として続ける */
+   else s.td=6}                                      /* wait: 旧5日目の次が決まっていない形はない。保険で6 */
+  s.days.forEach(function(d){if(d.td>=6)d.td=d.td+1;else if(d.td===5)d.td=6})}
  function clean(r){
   var s=blank();if(!r||typeof r!=='object')return s;
+  s.rev=typeof r.rev==='number'?(r.rev|0):0;
   if(r.tk==='ow'||r.tk==='star')s.tk=r.tk;
   ['day','td'].forEach(function(k){if(typeof r[k]==='number'&&r[k]>=0&&r[k]<=40)s[k]=Math.floor(r[k])});
   if(r.ph==='morning'||r.ph==='day'||r.ph==='night'||r.ph==='wait')s.ph=r.ph;
@@ -1966,9 +1996,13 @@ var TRIP=(function(){
   if(r.cur&&typeof r.cur==='object'){s.cur={led:Array.isArray(r.cur.led)?r.cur.led.filter(function(x){return Array.isArray(x)&&x.length===3}).slice(0,24):[],
    pick:Array.isArray(r.cur.pick)?r.cur.pick.filter(function(x){return typeof x==='string'}).slice(0,12):[]};
    if(r.cur.sp)s.cur.sp=1;
+   if(r.cur.cs)s.cur.cs=1;   /* 187: その日の「話さなくてよい1場面」は済み */
+   if(r.cur.cph&&typeof r.cur.cph==='object'&&typeof r.cur.cph.s==='string')s.cur.cph={s:r.cur.cph.s.slice(0,20),k:String(r.cur.cph.k||'day').slice(0,10),f:r.cur.cph.f?1:0};   /* 187: その場面で選んだ・撮った写真(夜の1枚に出る) */
    if(typeof r.cur.bg==='string')s.cur.bg=r.cur.bg.slice(0,20);if(typeof r.cur.ev==='string')s.cur.ev=r.cur.ev.slice(0,20);if(r.cur.n>0)s.cur.n=Math.min(99,r.cur.n|0)}
+  if(s.tk==='star'&&s.rev<REV)shift187(s);
+  s.rev=REV;
   return s}
- function load(){try{st=clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){st=blank()}return st}
+ function load(){try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');st=clean(raw);if(raw&&typeof raw==='object'&&!(raw.rev>=REV)&&st.tk){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e2){}}}catch(e){st=blank()}return st}   /* 187: 版が古い保存は、写したあとすぐ書き戻す */
  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
  function S(){return st||load()}
  function exists(){try{return localStorage.getItem(KEY)!==null}catch(e){return false}}
@@ -1986,7 +2020,8 @@ var TRIP=(function(){
  function dayDone(td){if(isSparta(td)){var s0=S();return td===s0.td&&!!(s0.cur&&s0.cur.sp)}var gs=groupsOf(td),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!groupDone(gs[i]))return false;return true}
  function isRest(td){var r=rowOf(td);return !!r&&r[2]==='rest'}
  /* その日は 作ってある日か: 場面があるか、場面のある日のあいだにはさまる休養日 */
- function reachable(td){var r=rowOf(td);if(!r||td>=29)return false;if(rg(r).length||isSparta(td))return true;return r[2]==='rest'&&td<maxTd()}
+ function lastTd(){return rows().length}   /* 187: 表の最後の日(oneworld=30・スター=31)。精算の日=その1つ前 */
+ function reachable(td){var r=rowOf(td);if(!r||td>=lastTd()-1)return false;if(rg(r).length||isSparta(td))return true;return r[2]==='rest'&&td<maxTd()}
  function nextTd(td){var n,m=maxTd();for(n=td+1;n<=m;n++)if(reachable(n))return n;return 0}
  /* ---------- 券の束 ---------- */
  function today(){var d=new Date(),z=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
@@ -2050,13 +2085,14 @@ var TRIP=(function(){
   save()}
  function pickPhoto(td){
   var s=S(),r=rowOf(td),c=s.cur||{};
+  if(c.cph)return c.cph;   /* 187: 休養日・海の日の場面で選んだ/撮った写真 */
   if(r&&r[2]==='rest')return rawPhoto();
   if(c.ev)return {s:c.ev,k:'ev',f:0};
   if(c.bg)return {s:c.bg,k:(r&&r[3])?'peak':'day',f:0};
   return rawPhoto()}
  /* 何もなかった日・休養日の写真(020-9): 素の瞬間を、いままでの何もない日の数だけ順に(変顔→寝顔→おやつ→昼寝)。毎回おなじ並びで、読み込み直しても変わらない */
  function rawPhoto(){
-  var s=S(),n=0,i;for(i=0;i<s.days.length;i++){var p=s.days[i].ph;if(p&&(p.s==='raw'||p.k==='nap'))n++}
+  var s=S(),n=0,i;for(i=0;i<s.days.length;i++){var p=s.days[i].ph;if(p&&((p.s==='raw'&&RAWORDER.indexOf(p.k)>=0)||p.k==='nap'))n++}   /* 187: 休養日の場面で作った写真(letter・sea)は、素の瞬間の順番には数えない */
   var k=RAWORDER[n%RAWORDER.length];return k==='nap'?{s:'nap',k:'nap',f:0}:{s:'raw',k:k,f:0}}
  /* ---------- 日の進み ---------- */
  function migrate(){   /* 旅の記録(kanpe-trip-v1)がなく、券だけある古い記録: あそんだぶんの日を作る */
@@ -2093,11 +2129,28 @@ var TRIP=(function(){
   var r=rowOf(td);return {td:td,day:s.day+1,en:'Day '+(s.day+1)+'. '+r[4],rest:r[2]==='rest',note:r[2]==='rest'&&has(NOTICES,s.tk+td)?NOTICES[s.tk+td]:'',sparta:isSparta(td),fly:legsOnDay(td)}}
  function legsOnDay(td){var s=S(),o=[],i;for(i=0;i<s.legs.length;i++)if(legInfo(i).td===td&&!s.legs[i].l)o.push(i);return o}
  function openMorning(){var m=morningInfo();if(!m)return null;var s=S();s.day=m.day;s.td=m.td;s.ph='day';s.cur={led:[],pick:[]};fillD();save();syncUI();try{var tm=todayMode();if(tm&&hooks.mode)hooks.mode(tm)}catch(e){}return m}
+ /* ---------- 夜の1枚の一言(タスク181・177レビュー優先6位) ----------
+    夜の1枚の主役は「その日の写真＋ルルの一言1行」。出費は夜の1枚に出さない(お金の記録 led は残る=29日目の精算・アルバムが読む)。
+    一言は、その日の出来事に即した英語1文(日本語・説明なし)。キー = 券の種類 + 表の日(NOTICES と同じ)。
+    場面のない日(休養日・スター22日目)は、翌日への予告1行。表に行がない日は、翌日の朝のひとこと(ROWS)を予告に使う。
+    NIGHTBG: 同じ日に性質のちがう場面がある日だけ、写真の場面(ph.s)で言い分ける(ナイロビの市場とサファリ)。 */
+ var NIGHTLINE={
+  star:{1:'We have our ticket. Our trip begins!',2:'We are really in Kenya!',3:'The giraffe looked at us.',4:'Tomorrow we go to the airport.',5:'The flight is late. We fly tomorrow!',6:'Kenya to Doha. What a long day!',7:'The old market smelled so good.',8:'Doha was warm. Now it is snowing!',9:'We met Santa and the reindeer.',10:'We waited, and the lights came.',11:'Goodbye, snow. Hello, Athens!',12:'We saw the old temple on the hill.',13:'Athens, then Rome. And gelato!',14:'We rode the train all day. Hello, Zurich!',15:'One more train. Now we are in Frankfurt.',16:'Two trains today. Hello, London!',17:'Tomorrow we fly to Lisbon.',18:'Lisbon was sweet. We ate so many tarts.',19:'We flew over the ocean. Hello, New York!',20:'The city lights never go out.',21:'Today we flew to Hawaii. Aloha!',22:'Tomorrow, a day by the sea.',23:'The sea heard our promise.',24:'Tonight, we cross the date line.',25:'We lost a day. But we found Sydney!',26:'Chicken rice, the Merlion, and karaoke!',27:'The airport in Bangkok was so long!',28:'Our last night. Home is next!',29:'Tokyo is quiet. We are home.'},
+  ow:{1:'We have our ticket. Our trip begins!',2:'We are really in Kenya!',3:'The market was full of colors.',4:'The giraffe looked at us.',
+   5:'Tomorrow we fly to Doha.',6:'Kenya to Doha. What a long day!',7:'The old market smelled so good.',8:'Tomorrow we fly to Helsinki.',
+   9:'Goodbye, Doha. The north is next.',10:'It is snowing. We are in Lapland!',11:'We met Santa and the reindeer.',
+   12:'We waited, and the lights came.',13:'Goodbye, snow. Madrid is next.',28:'Tokyo is quiet. We are home.'}};
+ var NIGHTBG={star:{3:{marketK:'The market was full of colors.',safariK:'The giraffe looked at us.'},7:{cbreak:'We had breakfast by the sunny window.'}},ow:{7:{cbreak:'We had breakfast by the sunny window.'}}};
+ function nightLine(tk,td,ph){
+  var b=NIGHTBG[tk]&&NIGHTBG[tk][td],ln=b&&ph&&has(b,ph.s)?b[ph.s]:'';
+  if(!ln&&NIGHTLINE[tk]&&has(NIGHTLINE[tk],td))ln=NIGHTLINE[tk][td];
+  if(!ln){var r=rows()[td];ln=r?r[4]:''}   /* 表にない日: 翌日の朝のひとこと */
+  return ln}
  function nightInfo(){
   var s=S();if(s.ph!=='night'&&!(s.ph==='day'&&(dayDone(s.td)||isRest(s.td))))return null;
   if(s.ph==='day'){s.ph='night';s.nph=pickPhoto(s.td);save();syncUI()}
   var ph=s.nph||pickPhoto(s.td),b=big(s.cur&&s.cur.led);
-  return {day:s.day,td:s.td,photo:ph,line:has(MOMENTS,(s.tk||'ow')+s.td)?MOMENTS[(s.tk||'ow')+s.td]:(b?money(b):''),rest:isRest(s.td)}}
+  return {day:s.day,td:s.td,photo:ph,line:b?money(b):'',lulu:nightLine(s.tk,s.td,ph),rest:isRest(s.td)}}   /* line=その日のお金の1行(精算用に残す。夜の1枚には出さない) */
  function closeNight(){
   var s=S();if(s.ph!=='night')return;
   var ph=s.nph||pickPhoto(s.td);
@@ -2133,8 +2186,9 @@ var TRIP=(function(){
  +'.trip-sub{font-size:clamp(17px,5.2vw,23px);font-weight:800;max-width:20em;line-height:1.4}'
  +'.trip-say{font-size:clamp(14px,4.2vw,18px);color:#cfd6ee;max-width:22em;line-height:1.5}'
  +'.trip-hint{font-size:12px;color:#9aa6c4;animation:tripbl 1.2s steps(2) infinite}@keyframes tripbl{50%{opacity:.25}}'
- +'.trip-photo{display:block;width:min(86vw,360px);aspect-ratio:320/150;image-rendering:pixelated;border:6px solid #fffdf4;box-shadow:0 0 0 3px #2a1a10;background:#222;opacity:0;filter:brightness(.6)}'
- +'.trip-photo.on{opacity:1;filter:none;transition:opacity 3.4s steps(8),filter 3.4s steps(8)}'
+ +'.trip-photo{display:block;width:min(92vw,400px);aspect-ratio:320/150;image-rendering:pixelated;border:6px solid #fffdf4;box-shadow:0 0 0 3px #2a1a10;background:#222;opacity:0}'   /* 181: 暗いかぶせ(brightness .35→1 を3.4秒)を外した。浮かぶのは不透明度だけ */
+ +'.trip-photo.on{opacity:1;transition:opacity .8s steps(4)}'
+ +'.trip-lulu{font-size:clamp(17px,5.2vw,22px);font-weight:800;color:#5fd6c3;max-width:20em;line-height:1.4;min-height:1.4em}'
  +'.trip-line{font-size:clamp(15px,4.4vw,19px);font-weight:800;color:#ffd36a;min-height:1.4em}'
  +'.tp{position:relative;box-sizing:border-box;width:min(86vw,330px);padding:10px 14px 8px;border:3px solid #2a1a10;border-radius:6px;background:#fff6d8;color:#10131f;text-align:left;box-shadow:0 4px 0 #2a1a10}'
  +'.tp.tp-ow{border-top:14px solid #143fb0}.tp.tp-star{border-top:14px solid #c8182a}.tp.tp-sep{border-top:14px solid #2d8f8a;background:#eaf6f1}'
@@ -2216,7 +2270,28 @@ var TRIP=(function(){
    spr(g,HEROMINI,RP,50,46,5);spr(g,BUDDYMINI,RP,216,56,5);
    rect(g,'#8a6238',0,112,320,4);rect(g,'#b98a58',0,116,320,34);
    rect(g,'#fffdf4',112,108,96,6);cookie(g,124,102,0);cookie(g,142,100,0);cookie(g,160,102,1);cookie(g,178,100,1);
-   rect(g,'#c98a3a',60,128,2,2);rect(g,'#c98a3a',230,132,2,2);rect(g,'#5a3a1a',104,124,2,2)}};
+   rect(g,'#c98a3a',60,128,2,2);rect(g,'#c98a3a',230,132,2,2);rect(g,'#5a3a1a',104,124,2,2)},
+  /* 187: 休養日の手紙の日の写真(雨の窓と机の上の封筒)。グラデーションなし */
+  letter:function(g){
+   rect(g,'#e8dcc4',0,0,320,150);rect(g,'#7a95b8',200,14,86,64);rect(g,'#e8dcc4',241,14,4,64);rect(g,'#e8dcc4',200,44,86,4);
+   for(var i=0;i<14;i++)rect(g,'#cfe0f2',204+(i*29)%78,18+(i*17)%52,1,5);
+   rect(g,'#8a6238',0,104,320,46);rect(g,'#6a4a28',0,104,320,3);
+   rect(g,'#fffdf4',104,84,112,56);rect(g,'#e4d8bc',104,84,112,2);
+   for(var k=0;k<5;k++){rect(g,'#c9a878',108+k*20,86+k*3,2,2);rect(g,'#c9a878',212-k*20,86+k*3,2,2)}
+   rect(g,'#143fb0',190,122,18,12);rect(g,'#f2b705',193,125,12,6);
+   rect(g,'#c9a878',120,118,52,2);rect(g,'#c9a878',120,126,40,2)},
+  /* 187: ホノルルの海の日の写真(2人が砂浜にすわって、海を見ている後ろ姿)。t(秒)があれば波が動く。グラデーションなし */
+  sea:function(g,t){
+   t=t||0;rect(g,'#bfe4f2',0,0,320,58);rect(g,'#ffd36a',246,14,22,22);rect(g,'#ffe9a8',250,18,14,14);
+   rect(g,'#f4f2ec',40,22,40,8);rect(g,'#f4f2ec',52,16,26,8);rect(g,'#f4f2ec',150,30,34,6);
+   rect(g,'#4aa0c8',0,58,320,18);rect(g,'#3a8cb8',0,76,320,18);rect(g,'#2f78a4',0,94,320,18);
+   for(var i=0;i<9;i++){var wx=((i*47+t*14*(1+i%3*.4))%340)-12,wy=62+(i%3)*18+((i*5)%7);rect(g,'#8ad0ea',wx,wy,16+(i%3)*6,2)}
+   var sh=Math.round(Math.sin(t*1.3)*3);rect(g,'#f4f2ec',0,108+sh,320,4);rect(g,'#bfe4f2',0,112+sh,320,2);
+   rect(g,'#e2d6bc',0,114,320,36);rect(g,'#cfc2a4',0,114,320,2);
+   rect(g,'#6a4a28',282,66,5,52);rect(g,'#3a8f6a',262,56,22,6);rect(g,'#3a8f6a',284,50,26,6);rect(g,'#3a8f6a',272,44,20,6);
+   spr(g,KBACK,RP,92,86,5);spr(g,LBACK,RP,170,92,5)}};
+ var KBACK=['...hhhhhh...','..hhhhhhhh..','..hhhhhhhh..','...hhhhhh...','..bbbbbbbb..','.bbbbbbbbbb.','.bbbbbbbbbb.','..bbbbbbbb..'];
+ var LBACK=['.tt....tt.','tttttttttt','tttttttttt','.tttttttt.','aaaaaaaaaa','.tttttttt.','.tttttttt.'];
  function setRaw(k,fn){if(typeof fn==='function')RAW[k]=fn}
  function setRawImage(k,url){var im=new Image();im.onload=function(){RAW[k]=function(g){g.imageSmoothingEnabled=false;g.drawImage(im,0,0,320,150)}};im.src=url}
  function mini(g,ph){
@@ -2242,10 +2317,14 @@ var TRIP=(function(){
      g.restore()}finally{c=oc}
     return}}catch(e){}
   mini(g,ph)}
+ function spartaGo(){try{if(hooks.sparta)hooks.sparta();else spartaDone(function(){})}catch(e){}}   /* 174: 入口(hooks.sparta)を持たないページでも、スパルタの日は止まらずに終わる */
  /* ---- 朝の1枚 ---- */
  function morning(cb){
   var m=openMorning();if(!m){if(cb)cb();return false}
-  var o=overlay('mor',function(){o.close();if(m.rest){night(cb);return}if(cb)cb();if(m.sparta)try{if(hooks.sparta)hooks.sparta();else spartaDone(function(){})}catch(e){}});   /* 174: 入口(hooks.sparta)を持たないページでも、スパルタの日は止まらずに終わる */
+  var o=overlay('mor',function(){o.close();
+   if(m.rest){calm(m.td,function(){night(cb)});return}   /* 187: 休養日は、朝の1枚のあと「話さなくてよい1場面」(あれば)→夜の1枚 */
+   if(m.sparta&&calmKind(m.td)){calm(m.td,function(){if(cb)cb();spartaGo()});return}   /* 187: ホノルルの海の日(スター23日目)は、海の場面のあとでその日が終わる */
+   if(cb)cb();if(m.sparta)spartaGo()});
   o.appendChild(E('div','trip-sun'));
   o.appendChild(E('div','trip-day','DAY '+m.day));
   var row=rowOf(m.td);o.appendChild(E('div','trip-sub',row[4]));
@@ -2259,24 +2338,92 @@ var TRIP=(function(){
   var o=overlay('',function(){o.close();closeNight();dream(function(){after(cb)})});
   o.appendChild(E('div','trip-sub','DAY '+n.day));
   var cv=E('canvas','trip-photo');cv.width=320;cv.height=150;o.appendChild(cv);drawPhoto(cv,n.photo);
-  o.appendChild(E('div','trip-line',n.line));
-  o.appendChild(E('div','trip-say','Good night, King.'));
+  o.appendChild(E('div','trip-lulu',n.lulu));   /* 181: 出費の行と「Good night, King.」をやめ、ルルの一言1行にした */
   o.appendChild(E('div','trip-hint','▶'));
   o.busy=true;setTimeout(function(){cv.classList.add('on');fx('develop')},120);setTimeout(function(){o.busy=false},1400);
-  say('Good night, King.');return true}
+  if(n.lulu)say(n.lulu);return true}
+ /* ---- 187: 休養日・海の日の「話さなくてよい1場面」(朝の1枚のあと・夜の1枚のまえ。マイクも発音もない・知らせだけの決定020-7と両立: 場所の入口は出さず、鍵も閉じたまま) ----
+    star4=写真を1枚選ぶ(ストライキの知らせ)・star17=ルルと変顔を撮る(雨の知らせ)・star22=友達の手紙を読む(小雨の知らせ)・star23=ホノルルの海。
+    終わると s.cur.cs=1(同じ日にもう1度出さない)。選んだ/撮った写真は s.cur.cph に持ち、夜の1枚にそのまま出る。英語だけ(日本語なし)。 */
+
+ var CALM={star4:'pick',star17:'face',star22:'letter',star23:'sea'};
+ function calmKind(td){var s=S();return s.tk&&has(CALM,s.tk+td)?CALM[s.tk+td]:null}
+ var SNDLOG=[];   /* 187: 点検用。場面が頼んだ音楽の名前の記録(Snd はページの中だけにあるので、外からは見えない)。ok=Snd が使えたか */
+ function sndGo(k){var ok=false;try{if(typeof Snd!=='undefined'&&Snd.go){Snd.go(k);ok=true}}catch(e){}SNDLOG.push([k,ok]);if(SNDLOG.length>40)SNDLOG.shift()}
+ function sndFx(n){try{if(typeof Snd!=='undefined'&&Snd.fx)Snd.fx(n)}catch(e){}}
+ function calmEnd(ph,k){var s=S();if(!s.cur)s.cur={led:[],pick:[]};s.cur.cs=1;if(ph&&typeof ph.s==='string')s.cur.cph={s:ph.s.slice(0,20),k:String(ph.k||'day').slice(0,10),f:ph.f?1:0};save();if(k)k()}
+ function calm(td,k){var kind=calmKind(td),s=S();if(!kind||(s.cur&&s.cur.cs)){if(k)k();return false}
+  ({pick:calmPick,face:calmFace,letter:calmLetter,sea:calmSea})[kind](k);return true}
+ /* 4日目: 写真を1枚選ぶ。これまでの日の写真(新しい順に最大3枚。足りなければ素の瞬間の絵で埋める)から1枚。選んだ写真が夜の1枚になる */
+ function calmPick(k){
+  var s=S(),c=[],i,chosen=null;
+  for(i=s.days.length-1;i>=0&&c.length<3;i--){var d=s.days[i];if(d&&d.ph&&d.ph.s)c.push({ph:d.ph,lab:'DAY '+d.d})}
+  ['face','snack','sleep'].forEach(function(n){if(c.length<3)c.push({ph:{s:'raw',k:n,f:0},lab:'Photo'})});
+  var o=overlay('mor',function(){if(chosen){o.close();calmEnd(chosen,k)}});
+  o.appendChild(E('div','trip-sub','Pick one photo.'));
+  o.appendChild(E('div','trip-say','Some flights are late today. Which one do you like?'));say('Some flights are late today. Which one do you like?');
+  var list=E('div','trip-list');
+  c.forEach(function(it){var r=E('div','trip-row calm-opt'),cv=E('canvas'),t=E('div');cv.width=320;cv.height=150;r.appendChild(cv);t.appendChild(E('b','',it.lab));r.appendChild(t);drawPhoto(cv,it.ph);
+   r.style.cursor='pointer';r.setAttribute('role','button');r.tabIndex=0;
+   function pick(ev){if(ev)ev.stopPropagation();if(chosen)return;chosen={s:it.ph.s,k:it.ph.k,f:it.ph.f||0};
+    list.remove();var big=E('canvas','trip-photo on');big.width=320;big.height=150;drawPhoto(big,it.ph);o.insertBefore(big,hint);
+    o.insertBefore(E('div','trip-line','Nice one!'),hint);say('Nice one!');sndFx('ding');hint.style.visibility='visible'}
+   r.addEventListener('click',pick);r.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.stopPropagation();ev.preventDefault();pick(ev)}});
+   list.appendChild(r)});
+  o.appendChild(list);
+  var hint=E('div','trip-hint','▶');hint.style.visibility='hidden';o.appendChild(hint)}
+ /* 17日目: ルルと変顔を撮る。タップ→3・2・1→シャッター(写真がぱっと光る)→「Look at us!」→タップで夜の1枚 */
+ function calmFace(k){
+  var phase='ready',o=overlay('mor',function(){if(phase==='ready')snap();else if(phase==='shot'){o.close();calmEnd({s:'raw',k:'face',f:0},k)}});
+  o.appendChild(E('div','trip-sub',"Rain today. Let's make silly faces!"));
+  var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;drawPhoto(cv,{s:'raw',k:'face'});cv.style.filter='brightness(.5)';o.appendChild(cv);
+  var line=E('div','trip-line','');o.appendChild(line);
+  var hint=E('div','trip-hint','▶');o.appendChild(hint);say("Rain today. Let's make silly faces!");
+  function snap(){phase='count';o.busy=true;hint.style.visibility='hidden';var n=3;
+   (function tick(){if(n>0){line.textContent=String(n);say(String(n));sndFx('pen');n--;setTimeout(tick,750)}
+    else{line.textContent='Cheese!';say('Cheese!');sndFx('shutter');cv.style.transition='none';cv.style.filter='brightness(2.4)';
+     setTimeout(function(){cv.style.transition='filter .6s steps(6)';cv.style.filter='none';line.textContent='Ha ha! Look at us!';say('Ha ha! Look at us!');sndFx('sparkle');phase='shot';o.busy=false;hint.style.visibility='visible'},160)}})()}}
+ /* 22日目: 友達の手紙を読む。端末にある手紙(kanpe-letters-v1。未読を先、なければいちばん新しいもの。読むだけ=既読は変えない)。無いときは、差出人を決めない短いお手紙 */
+ var FCITY={doh:'Doha',rvn:'Rovaniemi',ath:'Athens',rom:'Rome',zur:'Zurich',fra:'Frankfurt',lon:'London',lis:'Lisbon',nyc:'New York',hon:'Honolulu',syd:'Sydney',sin:'Singapore',bkk:'Bangkok'};
+ var LETTER0='Dear King and Lulu,\nHello from the road! I hope you are warm and dry today.\nEat well, sleep well, and say hello to the sea for me.\nSee you soon!\nYour friend';
+ function letterText(){
+  try{var j=JSON.parse(localStorage.getItem('kanpe-letters-v1')||'null'),a=j&&Array.isArray(j.list)?j.list:[],L=null,i;
+   for(i=a.length-1;i>=0&&!L;i--){var x=a[i];if(x&&typeof x.text==='string'&&x.text&&!x.read)L=x}
+   for(i=a.length-1;i>=0&&!L;i--){var y=a[i];if(y&&typeof y.text==='string'&&y.text)L=y}
+   if(L)return {from:has(FCITY,L.c)?'From '+FCITY[L.c]:'From a friend',text:L.text.replace(/\r/g,'').slice(0,700)}}catch(e){}
+  return {from:'From a friend',text:LETTER0}}
+ function calmLetter(k){
+  var step=0,o=overlay('mor',function(){if(step===0){open()}else if(step===1){o.close();calmEnd({s:'raw',k:'letter',f:0},k)}});
+  o.appendChild(E('div','trip-sub','A letter for you.'));
+  var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;drawPhoto(cv,{s:'raw',k:'letter'});o.appendChild(cv);
+  var hint=E('div','trip-hint','▶');o.appendChild(hint);say('Look! A letter came for you.');
+  function open(){step=1;var L=letterText(),n=E('div','trip-note');n.style.maxHeight='42vh';n.style.overflow='auto';n.style.whiteSpace='pre-wrap';
+   n.appendChild(E('b','',L.from.toUpperCase()));n.appendChild(E('span','',L.text));
+   o.insertBefore(n,hint);sndFx('pen');say('Read it, King.')}}
+ /* 23日目: ホノルルの海。波が動く1枚。3回タップで終わり(話さなくてよい)。海の音楽は ほかの場所と同じ仕組み(Snd.go('beach'))。終わったら、いまの画面の音楽に戻す(hooks.sndBack) */
+ function calmSea(k){
+  var n=0,L=['Look, King. The sea.','No plans today. Only waves.','Aloha, ocean.'],raf=0,t0=Date.now(),alive=true;
+  var o=overlay('mor',function(){if(n<L.length-1){n++;show()}else{finish()}});
+  var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;o.appendChild(cv);
+  var line=E('div','trip-sub','');o.appendChild(line);o.appendChild(E('div','trip-hint','▶'));
+  function paint(){if(!alive)return;try{var g=cv.getContext('2d');g.imageSmoothingEnabled=false;RAW.sea(g,(Date.now()-t0)/1000)}catch(e){}raf=setTimeout(paint,125)}
+  function show(){line.textContent=L[n];say(L[n])}
+  function finish(){alive=false;clearTimeout(raf);o.close();try{sndGo(hooks.sndBack?hooks.sndBack():null)}catch(e){}calmEnd({s:'raw',k:'sea',f:0},k)}
+  sndGo('beach');paint();show()}
+
  /* 夢(タスク053): 夜の1枚のあと、持ち越しの語があれば、寝る場面で夢の会話に出す。ページが夢のしくみ(hooks.dream)を持たないとき(世界マップ・終わりの場面)・語がないときは何も起きない */
  function dream(k){var h=hooks.dream,done=false;function go(){if(done)return;done=true;k()}if(!h){go();return}try{h(go)}catch(e){go()}}
  function after(cb){   /* 夜のあと: 次の日を、いる場所で開けるなら続けて朝の1枚。開く日がなくて羽田に帰り着いているなら、エンディングの入口(162) */
   if(morningInfo()){morning(cb)}else if(homeInfo()){homeCard(cb)}else if(cb)cb()}
  /* ---- 帰国のあと: エンディングの入口(タスク162・B11) ----
     旅の区間を全部着き終えて羽田にいて、開ける日がもう無いとき(28日目の夜のあと、または hnd_ret の無いセーブで羽田に着いたとき)に出す。
-    1枚目＝29日目の行の英語(Home. The receipts are on the table.)。▶ でエンディングへ。開いたら表の日を30へ進める(新しい保存キーは作らない)。
-    開き直したら2枚目＝30日目の行の英語(One month later.)。▶ でやはりエンディングへ(取りこぼし防止)。29・30日目の行は表に残る。 */
+    1枚目＝最後から2つ目の行の英語(Home. The receipts are on the table.)。▶ でエンディングへ。開いたら表の日を最後の行へ進める(新しい保存キーは作らない)。
+    開き直したら2枚目＝最後の行の英語(One month later.)。▶ でやはりエンディングへ(取りこぼし防止)。最後の2行は表に残る。(187: oneworld は29・30日目、スターは30・31日目。lastTd() で数える) */
  function homeInfo(){
   var s=S();if(!s.tk||!exists()||(s.ph!=='wait'&&s.ph!=='morning'))return null;
   if(total()<1||landed()<total()||here()!=='HND')return null;
   if(morningInfo())return null;
-  var r=rowOf(s.td>=30?30:29);return r?{td:r[0],en:r[4]}:null}
+  var r=rowOf(s.td>=lastTd()?lastTd():lastTd()-1);return r?{td:r[0],en:r[4]}:null}
  function endingUrl(){
   var p=location.pathname.replace(/index\.html$/,''),i=p.indexOf('/tour/');
   if(i<0)return '../tour/ending/';
@@ -2284,7 +2431,7 @@ var TRIP=(function(){
   var d=rest.split('/').filter(Boolean).length,u='';while(d-->0)u+='../';return u+'ending/'}
  function homeCard(cb){
   var h=homeInfo(),u=h&&endingUrl();if(!h||!u){if(cb)cb();return false}
-  var o=overlay('mor',function(){o.close();var s=S();if(s.td<30){s.td=30;save();syncUI()}location.href=u});
+  var o=overlay('mor',function(){o.close();var s=S();if(s.td<lastTd()){s.td=lastTd();save();syncUI()}location.href=u});
   o.appendChild(E('div','trip-sub',h.en));o.appendChild(E('div','trip-hint','▶'));
   say(h.en);fx('page');return true}
  /* ---- ちぎる ---- */
@@ -2331,7 +2478,8 @@ var TRIP=(function(){
   try{sync()}catch(e){}
   var s=S();syncUI();
   if(s.ph==='night'){night(cb);return}
-  if(s.ph==='day'&&isRest(s.td)){night(cb);return}   /* 休養日は 場面がない。朝の1枚のあと閉じて開き直したら そのまま夜へ */
+  if(s.ph==='day'&&isRest(s.td)){calm(s.td,function(){night(cb)});return}   /* 休養日は 入口がない。朝の1枚のあと閉じて開き直したら、1場面(187。済みなら飛ばす)→夜へ */
+  if(s.ph==='day'&&isSparta(s.td)&&calmKind(s.td)&&!(s.cur&&s.cur.sp)){calm(s.td,function(){if(cb)cb();spartaGo()});return}   /* 187: 海の日の途中で閉じて開き直したときも、海の場面から */   /* 185: ホノルルの海の出来事(hnl_ev_sea)は hooks.sparta が出す。海の場面(187)のあと spartaGo→hooks.sparta で続く。出来事が済みなら hooks.sparta は夜へ進めるだけ */
   if(morningInfo()){morning(cb);return}
   if(homeInfo()){homeCard(cb);return}
   if(cb)cb()}
@@ -2359,19 +2507,29 @@ var TRIP=(function(){
   var tx=R0.picks.taxi||0,mt=R0.picks.metro||0;
   if(tx+mt>0)out.push('Taxi '+tx+(tx===1?' time':' times')+', metro '+mt+(mt===1?' time':' times')+'.');
   return out}
- function albumPages(){   /* 2日目から。1ページ目は 出発の日(013 E1)。写真と控えと、お金の1行 */
+ /* アルバムの「思い出の1文」(タスク185 / 177 優先12b)。表の日(td)ごとに1文。その日に必ず通る場面(GROUPS の各場所)か、朝の1枚の見出しに書いてあることだけを使う。
+    条件つきの出来事(飽きたサインで出る割りこみ・羽田の落とし物のない旅)は根拠にしない。数字・記号は入れない(ルルが読み上げ、ページに手書きで出る)。
+    キーは 券の種類 → 表の日。ow は 2周目用で、場面のある日(2〜13・28)だけ。どの日にも文があるかは test_ending185.py が確かめる */
+ var MEM={
+  star:{2:'We landed in Kenya in the middle of the night.',3:'We went on safari, and the lion was asleep.',4:'A slow day in Nairobi. We picked our favorite photo.',5:'Our flight was late, so we waited at the airport.',6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'We left warm Doha and landed in snowy Lapland.',9:'We visited Santa and the reindeer.',10:'We waited for the northern lights.',11:'We said goodbye to Lapland and landed in Athens.',12:'From our hotel in Athens, we saw the old hill.',13:'We flew to Rome, and the gelato was happiness.',14:'We took the train north, and it left on time.',15:'In Frankfurt, we read the big board: time, place, platform.',16:"In London, everyone said, 'Next, please!'",17:'A rainy day in London. We made silly faces.',18:"Lisbon said, 'No hurry,' and we did not hurry.",19:'We crossed the ocean and told the truth at customs.',20:'New York was big, and everyone talked fast.',21:'We landed in Hawaii and bought a flower lei.',22:'Light rain, then sunshine. We read a letter from a friend.',23:'We said our promise to the sea.',24:'We crossed the date line, and a day went missing.',25:"We lost a day over the ocean, and Sydney said, 'No worries.'",26:'We sang karaoke in Singapore.',27:'We left Singapore and landed in Bangkok.',28:'Our last night in Bangkok: a boat, and pad thai.',29:'We gave the little wooden airplane back.'},
+  ow:{2:'We landed in Kenya.',3:'We went to the Maasai Market.',4:'We went on safari, and the lion was asleep.',5:'A slow day in Nairobi. We rested, and it was good.',
+   6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'A slow, windy day in Doha. We rested.',
+   9:'We left Doha for Helsinki.',10:'We landed in Lapland. The north, at last.',11:'We visited Santa and the reindeer.',12:'We waited for the northern lights.',
+   13:'We said goodbye to Lapland.',28:'We gave the little wooden airplane back.'}};
+ function memOf(tk,td,rest){var m=MEM[tk]||MEM.star,v=m&&m[td];return v||(rest?'A slow day. It was good.':'Another day on the road.')}
+ function albumPages(){   /* 2日目から。1ページ目は 出発の日(013 E1)。写真と控えと、お金の1行。mem は思い出の1文(タスク185。ルルが読み、ページに手書きで出る) */
   var s=sync();return s.days.filter(function(d){return d.d>=2}).map(function(d){
    var b=big(d.led),leg=null,i;for(i=0;i<s.legs.length;i++)if(s.legs[i].d===d.d&&s.legs[i].f){leg=legInfo(i)}
-   return {d:d.d,ph:d.ph,line:b?money(b):'',stub:leg?(leg.fr+' → '+leg.to):''}})}
+   return {d:d.d,ph:d.ph,line:b?money(b):'',stub:leg?(leg.fr+' → '+leg.to):'',mem:memOf(s.tk,d.td,isRest(d.td))}})}
  function yenText(n){return n.toLocaleString('en-US')+' yen'}
  return {KEY:KEY,AIRP:AIRP,IMPL:IMPL,LEGS:LEGS,ROWS:ROWS,GROUPS:GROUPS,PLACEGRP:PLACEGRP,MONEY:MONEY,
   hooks:hooks,setPage:function(p){PAGE=p},load:load,sync:sync,begin:begin,reset:reset,exists:exists,save:save,state:S,
   codeOf:codeOf,canFly:canFly,departPending:departPending,fly:fly,chain:chain,here:here,landed:landed,total:total,legInfo:legInfo,nextLegTo:nextLegTo,tearAll:tearAll,tear:tear,
   setTicket:setTicket,rowOf:rowOf,groupTd:groupTd,groupDone:groupDone,dayDone:dayDone,reachable:reachable,nextTd:nextTd,maxTd:maxTd,
-  morning:morning,night:night,bundle:bundle,afterScene:afterScene,enter:enter,morningInfo:morningInfo,nightInfo:nightInfo,
+  morning:morning,night:night,nightLine:nightLine,NIGHTLINE:NIGHTLINE,NIGHTBG:NIGHTBG,bundle:bundle,afterScene:afterScene,enter:enter,morningInfo:morningInfo,nightInfo:nightInfo,
   lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,mini:mini,passEl:passEl,
-  restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
-  tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
+  calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
+  tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard}
 })();
 
@@ -2415,7 +2573,7 @@ var TOD=(function(){
  }
 })();
 
-TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sparta=function(){try{if(window.__CHK){if(G.view==='map')startCamp()}else TRIP.spartaDone(function(){})}catch(e){}};   /* 174: 通常モードはスパルタの日にフォニックス画面を開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。チェックモードは点検用に従来どおり */TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
+TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(window.__CHK){if(G.view==='map')startCamp()}else TRIP.spartaDone(function(){})}catch(e){}};   /* 174: 通常モードはスパルタの日にフォニックス画面を開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。チェックモードは点検用に従来どおり */TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
 function storeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify(save))}catch(e){}}
 /* 世界マップへ「クリア」を伝える: 6つの場所を、それぞれ1回以上あそんだら */
 function worldMark(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};w.seen[k]=1;w.cleared[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
@@ -2444,7 +2602,7 @@ function sayNative(text,rate,pitch,done,who){
 function stopSay(){sayTok++;if(typeof SPK!=='undefined')SPK.off();if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
 function parseCue(c){return c.split(' ').map(function(k){return {txt:k.replace(/\*/g,''),s:k.indexOf('*')>=0}})}
-function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod});i+=2}else i++}return T}
+function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}else i++}return T}
 
 /* ---------- 描く(場面) ---------- */
 function sp2(map,pal,x,y,px){for(var r=0;r<map.length;r++){var row=map[r];for(var k=0;k<row.length;k++){var ch=row.charAt(k);if(ch!=='.'){c.fillStyle=pal[ch]||'#f0f';c.fillRect(Math.round(x+k*px),Math.round(y+r*px),px,px)}}}}
@@ -2590,7 +2748,7 @@ function npcTurn(){
  who.textContent=T.ctx?T.ctx.who:S.d.who;
  msgText.textContent='';if(!npcHide())typeText(T.npc);
  spSay=true;panel.appendChild(el('div','stat',''));
- (paTurn(S,T)?paSay:sayNpc)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}
+ (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}
 $m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
 $m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});
 function fitCueOld(card){
@@ -3631,7 +3789,7 @@ function startReveal(){
   skip.addEventListener('click',function(){tok++;i++;one()})}
  one()}
 function finishScene(){
- var S=G.scene;if(S.d&&S.d.win){save.seen[S.vid]=(save.seen[S.vid]||0)+1;storeSave();winAfter(S);return}if(S.d&&S.d.ev){evFinish(S);return}if(!S.evd){S.evd=1;evNote(S);if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}save.seen[S.vid]=(save.seen[S.vid]||0)+1;(S.d.inter||[]).forEach(function(n){if(n.set&&n.set.gold)save.gold=1});if(S.d.keep&&/^[a-z0-9_]{1,16}$/.test(S.d.keep)){if(!save.keep||typeof save.keep!=='object')save.keep={};save.keep[S.d.keep]=1}storeSave();worldSync();
+ var S=G.scene;if(S.d&&S.d.win){save.seen[S.vid]=(save.seen[S.vid]||0)+1;storeSave();winAfter(S);return}if(typeof carlScene==='function')carlScene(S);if(S.d&&S.d.ev){evFinish(S);return}if(!S.evd){S.evd=1;evNote(S);if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}save.seen[S.vid]=(save.seen[S.vid]||0)+1;(S.d.inter||[]).forEach(function(n){if(n.set&&n.set.gold)save.gold=1});if(S.d.keep&&/^[a-z0-9_]{1,16}$/.test(S.d.keep)){if(!save.keep||typeof save.keep!=='object')save.keep={};save.keep[S.d.keep]=1}storeSave();worldSync();
  (window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.pl.id==='qplane'){worldAt('nairobi');Snd.go(null);location.href=window.__CHK?'doha/?check=1':'../world/?fly=doha';return}if(S.pl.id==='hplane'){worldAt('haneda');Snd.go(null);location.href=window.__CHK?'./?check=1':'../world/?fly=nairobi';return}if(S.pl.id==='ticket'&&save.ticket){setMode('hdep');showMap();return}showMap();})}
 
 /* ---------- お店の中(Veranda・S34・Costa・Ahlan): 入るたびに、食べている人と相手がかわる ---------- */
@@ -4474,7 +4632,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    ・声を出す文字(ゲームの台詞)だけを送る。本人の声・個人情報は送らない。URL に ?azv=off を付けると Azure を使わない(確認用)。
    say(text,rate,pitch,done,who): who = 'npc'(いまの場面の話者) / 'lulu' / 'king'(Azureにしない) / 話者ID(例 'singer') / 省略。
      省略のときは、強化合宿(G.camp)の中・ピッチ 1.35/1.75(ルルの印)ならルル、それ以外は従来の読み上げ。 */
-var AZV_MAP={"sp":{"lulu":"en-US-AnaNeural","eikai_teacher":"en-GB-ThomasNeural","sage":"en-GB-AlfieNeural","fr_doh":"en-IN-PrabhatNeural","fr_rvn":"en-IE-EmilyNeural","fr_ath":"en-GB-MiaNeural","fr_rom":"en-GB-BellaNeural","fr_zur":"en-GB-SoniaNeural","fr_fra":"en-ZA-LeahNeural","fr_lon":"en-GB-RyanNeural","fr_lis":"en-NZ-MitchellNeural","fr_nyc":"en-US-ChristopherNeural","fr_hon":"en-US-AriaNeural","fr_syd":"en-AU-WilliamNeural","fr_sin":"en-SG-LunaNeural","fr_bkk":"en-HK-YanNeural","hnd:desk_star":"en-CA-ClaraNeural","hnd:qr_checkin":"en-US-JasonNeural","hnd:tk_checkin":"en-CA-ClaraNeural","hnd:sec_n1":"en-US-JaneNeural","hnd:officer":"en-US-GuyNeural","hnd:gate_agent":"en-US-AmberNeural","hnd:gate_agent2":"en-US-TonyNeural","hnd:qr_crew":"en-US-MichelleNeural","hnd:tk_crew":"en-US-CoraNeural","nbo:officer":"en-GB-NoahNeural","nbo:officer2":"en-GB-AbbiNeural","nbo:ev_runner":"en-KE-AsiliaNeural","nbo:ev_wet":"en-KE-ChilembaNeural","nbo:traveler":"en-TZ-ElimuNeural","nbo:bag_staff2":"en-GB-HollieNeural","nbo:sim_staff":"en-GB-ElliotNeural","nbo:sim_staff2":"en-GB-EthanNeural","nbo:taxi_staff":"en-GB-OliverNeural","nbo:driver":"en-ZA-LukeNeural","nbo:market_vendor":"en-KE-ChilembaNeural","nbo:nbo_keeper":"en-TZ-ImaniNeural","nbo:safari_guide":"en-TZ-ElimuNeural","nbo:cafe_staff":"en-TZ-ImaniNeural","nbo:cafe_staff2":"en-KE-AsiliaNeural","nbo:cafe_staff3":"en-GB-OliviaNeural","nbo:cafe_staff4":"en-GB-LibbyNeural","nbo:lounge_staff":"en-GB-AbbiNeural","nbo:lounge_guest":"en-KE-ChilembaNeural","nbo:duty_staff":"en-TZ-ElimuNeural","nbo:duty_staff2":"en-GB-HollieNeural","nbo:ev_trav3":"en-IN-AnanyaNeural","nbo:ev_phone":"en-GB-OliviaNeural","nbo:qr_checkin":"en-GB-LibbyNeural","nbo:qr_checkin2":"en-GB-NoahNeural","nbo:sec_n1":"en-GB-ElliotNeural","nbo:sec_n2":"en-GB-AbbiNeural","nbo:gate_agent":"en-GB-HollieNeural","nbo:gate_agent2":"en-GB-EthanNeural","nbo:ev_ribbon":"en-KE-ChilembaNeural","nbo:qr_crew":"en-AU-FreyaNeural","nbo:qr_crew2":"en-AU-JoanneNeural","doh:d_officer":"en-GB-OliverNeural","doh:d_officer2":"en-GB-AbbiNeural","doh:d_bag":"en-GB-NoahNeural","doh:d_traveler":"en-IN-KunalNeural","doh:d_sim":"en-IN-AnanyaNeural","doh:d_sim2":"en-IN-NeerjaNeural","doh:d_taxi":"en-IN-ArjunNeural","doh:d_metrop":"en-GB-ElliotNeural","doh:d_metro":"en-GB-OliviaNeural","doh:c_man":"en-IN-KunalNeural","doh:c_tea":"en-IN-ArjunNeural","doh:c_young":"en-GB-EthanNeural","doh:c_front":"en-GB-AbbiNeural","doh:c_guest":"en-GB-OliverNeural","doh:c_spice":"en-GB-NoahNeural","doh:c_cloth":"en-GB-ElliotNeural","doh:c_souv":"en-ZA-LukeNeural","doh:c_waiter":"en-IE-ConnorNeural","doh:c_family":"en-IN-AnanyaNeural","doh:c_waiter2":"en-US-EricNeural","doh:c_break":"en-IN-NeerjaNeural","doh:c_front2":"en-GB-LibbyNeural","doh:ev_tourist":"en-GB-HollieNeural","doh:c_walker":"en-GB-OliviaNeural","doh:c_boat":"en-US-DavisNeural","doh:c_student":"en-US-BrandonNeural","doh:d_ck":"en-GB-AbbiNeural","doh:d_exit":"en-GB-EthanNeural","doh:d_photo":"en-IN-AnanyaNeural","doh:d_trainp":"en-IN-ArjunNeural","doh:d_bench":"en-GB-OliverNeural","doh:lounge_guest":"en-GB-NoahNeural","doh:d_gate":"en-GB-LibbyNeural","doh:d_seat":"en-GB-ElliotNeural","fr_n_rvn":"en-GB-HollieNeural","rvn:r_officer":"en-GB-AlfieNeural","rvn:r_officer2":"en-GB-OliviaNeural","rvn:r_bag":"en-GB-NoahNeural","rvn:r_skier":"en-IE-ConnorNeural","rvn:r_greeter":"en-GB-EthanNeural","rvn:r_local":"en-GB-OliverNeural","rvn:r_info":"en-GB-LibbyNeural","rvn:r_wifi":"en-GB-ElliotNeural","rvn:r_stop":"en-GB-AbbiNeural","rvn:r_driver":"en-US-RogerNeural","rvn:r_vguide":"en-GB-HollieNeural","rvn:r_vwoman":"en-GB-AlfieNeural","rvn:rvn_keeper":"en-GB-OliviaNeural","rvn:r_postclerk":"en-GB-LibbyNeural","rvn:r_poststand":"en-IE-ConnorNeural","rvn:r_santa":"en-GB-NoahNeural","rvn:r_herder":"en-GB-EthanNeural","rvn:r_family":"en-GB-AbbiNeural","rvn:r_hfront":"en-US-SaraNeural","rvn:r_nguest":"en-GB-OliverNeural","rvn:r_ck1":"en-GB-HollieNeural","rvn:r_ck2":"en-GB-AlfieNeural","rvn:r_sec1":"en-GB-NoahNeural","rvn:r_sec2":"en-GB-OliviaNeural","rvn:r_shop1":"en-GB-LibbyNeural","rvn:r_shop2":"en-IE-ConnorNeural","rvn:r_waiter1":"en-GB-ElliotNeural","rvn:r_diner":"en-GB-EthanNeural","rvn:r_gate1":"en-GB-AbbiNeural","rvn:r_gate2":"en-GB-OliverNeural","fr_n_ath":"en-GB-ElliotNeural","ath:a_officer":"en-GB-OliviaNeural","ath:a_officer2":"en-GB-HollieNeural","ath:a_tout":"en-GB-AlfieNeural","ath:a_driver":"en-GB-EthanNeural","ath:a_metro":"en-GB-LibbyNeural","ath:a_waiter":"en-GB-EthanNeural","ath:a_shop":"en-GB-OliviaNeural","ath:a_front":"en-GB-ElliotNeural","ath:a_ck":"en-GB-OliviaNeural","ath:a_dep":"en-GB-HollieNeural","ath:a_gate":"en-GB-ElliotNeural","fr_n_rom":"en-GB-NoahNeural","rom:m_bag":"en-GB-HollieNeural","rom:m_tout":"en-GB-OliverNeural","rom:m_info":"en-GB-LibbyNeural","rom:m_rank":"en-GB-EthanNeural","rom:m_driver":"en-GB-ElliotNeural","rom:m_rail":"en-US-TonyNeural","rom:m_gelato":"en-GB-NoahNeural","rom:m_shop":"en-GB-HollieNeural","rom:m_front":"en-GB-OliverNeural","rom:m_tk":"en-GB-HollieNeural","rom:m_board":"en-GB-AbbiNeural","rom:m_pax":"en-GB-NoahNeural","rom:m_cond":"en-GB-OliverNeural","fr_n_zur":"en-GB-ElliotNeural","zur:z_info":"en-GB-LibbyNeural","zur:z_locker":"en-GB-EthanNeural","zur:z_tram":"en-GB-AbbiNeural","zur:z_info2":"en-GB-OliviaNeural","zur:z_waiter":"en-IE-ConnorNeural","zur:z_shop":"en-GB-LibbyNeural","zur:z_front":"en-GB-ElliotNeural","zur:z_board":"en-GB-LibbyNeural","zur:z_window":"en-GB-AbbiNeural","zur:z_pass":"en-IE-ConnorNeural","zur:z_conductor":"en-GB-ElliotNeural","fr_n_fra":"en-GB-OliviaNeural","fra:f_guide":"en-GB-AbbiNeural","fra:f_baker":"en-GB-HollieNeural","fra:f_tram":"en-ZA-LukeNeural","fra:f_info":"en-GB-OliverNeural","fra:f_waiter":"en-IE-ConnorNeural","fra:f_shop":"en-GB-OliviaNeural","fra:f_front":"en-GB-NoahNeural","fra:f_board":"en-GB-LibbyNeural","fra:f_ticket":"en-GB-EthanNeural","fra:f_pax":"en-ZA-LukeNeural","fra:f_conductor":"en-GB-OliverNeural","fr_n_lon":"en-GB-NoahNeural","lon:l_guide":"en-GB-LibbyNeural","lon:l_tube":"en-GB-OliverNeural","lon:l_info":"en-GB-EthanNeural","lon:l_lug":"en-GB-ElliotNeural","lon:l_cafe":"en-GB-NoahNeural","lon:l_shop":"en-GB-OliverNeural","lon:l_front":"en-GB-EthanNeural","lon:l_board":"en-GB-OliverNeural","lon:l_ck":"en-GB-NoahNeural","lon:l_sec":"en-GB-OliviaNeural","fr_n_lis":"en-GB-ElliotNeural","lis:l_guide":"en-GB-AbbiNeural","lis:l_officer":"en-GB-HollieNeural","lis:l_bag":"en-GB-EthanNeural","lis:l_metro":"en-GB-NoahNeural","lis:l_waiter":"en-GB-ElliotNeural","lis:l_shop":"en-NZ-MollyNeural","lis:l_front":"en-GB-EthanNeural","lis:l_ck":"en-GB-AbbiNeural","lis:l_exit":"en-GB-HollieNeural","lis:l_gate":"en-GB-ElliotNeural","fr_n_nyc":"en-US-EricNeural","nyc:n_cbp":"en-US-MichelleNeural","nyc:n_bagst":"en-US-TonyNeural","nyc:n_cust":"en-US-CoraNeural","nyc:n_taxi":"en-US-DavisNeural","nyc:n_deli":"en-US-TonyNeural","nyc:n_shop":"en-US-MichelleNeural","nyc:n_front":"en-US-EricNeural","nyc:n_board":"en-US-MichelleNeural","nyc:n_ticket":"en-US-SaraNeural","nyc:n_tsa":"en-US-CoraNeural","fr_n_hon":"en-US-NancyNeural","hnl:h_agri":"en-US-DavisNeural","hnl:h_bagst":"en-US-AmberNeural","hnl:h_lei":"en-US-JaneNeural","hnl:h_bus":"en-US-RogerNeural","hnl:h_ice":"en-US-BrandonNeural","hnl:h_shop":"en-US-NancyNeural","hnl:h_front":"en-US-AmberNeural","hnl:h_board":"en-US-NancyNeural","hnl:h_ticket":"en-US-DavisNeural","hnl:h_tsa":"en-US-SaraNeural","fr_n_syd":"en-AU-DarrenNeural","syd:s_smart":"en-GB-OliverNeural","syd:s_abf":"en-AU-FreyaNeural","syd:s_quar":"en-AU-JoanneNeural","syd:s_train":"en-GB-NoahNeural","syd:s_barista":"en-AU-DarrenNeural","syd:s_shop":"en-AU-ElsieNeural","syd:s_front":"en-GB-EthanNeural","syd:s_check":"en-AU-CarlyNeural","syd:s_sec":"en-AU-DarrenNeural","syd:s_pcheck":"en-AU-FreyaNeural","syd:s_board":"en-AU-JoanneNeural","fr_n_sin":"en-GB-OliverNeural","sin:sg_guide":"en-GB-NoahNeural","sin:sg_lane":"en-GB-OliviaNeural","sin:sg_cust":"en-GB-EthanNeural","sin:sg_mrt":"en-GB-ElliotNeural","sin:sg_hawk":"en-PH-RosaNeural","sin:sg_pass":"en-SG-WayneNeural","sin:sg_front":"en-GB-LibbyNeural","sin:sg_ktv":"en-IN-NeerjaNeural","sin:sg_check":"en-GB-AbbiNeural","sin:sg_board":"en-GB-HollieNeural","sin:sg_gate":"en-GB-OliverNeural","fr_n_bkk":"en-HK-SamNeural","bkk:b_immig":"en-US-JaneNeural","bkk:b_guide":"en-US-NancyNeural","bkk:b_tguide":"en-US-GuyNeural","bkk:b_driver":"en-SG-WayneNeural","bkk:b_rail":"en-US-AmberNeural","bkk:b_pier":"en-US-CoraNeural","bkk:b_cafe":"en-SG-WayneNeural","bkk:b_front":"en-US-RogerNeural","bkk:b_tax":"en-US-SaraNeural","bkk:b_ck":"en-US-JasonNeural","bkk:b_sat":"en-US-GuyNeural","hnd:desk_ow":"en-US-JasonNeural","hnd:desk_rtw":"en-CA-ClaraNeural"},"pitch":{"lulu":"-6%"},"rate":{"hnd:desk_star":1.0,"hnd:desk_ow":1.0,"nbo:officer":1.0,"nbo:officer2":1.0,"nbo:bag_staff2":1.0,"nbo:lounge_staff":1.0,"nbo:gate_agent":1.0,"nbo:gate_agent2":1.0,"nbo:qr_checkin":1.0,"nbo:qr_checkin2":1.0,"nbo:sec_n1":1.0,"nbo:sec_n2":1.0,"nbo:qr_crew":1.0,"nbo:qr_crew2":1.0,"doh:d_officer":1.0,"doh:d_officer2":1.0,"doh:d_bag":1.0,"hnd:desk_rtw":1.0,"nbo:ev_phone":1.0,"doh:d_metro":1.0,"doh:c_front":1.0,"doh:c_front2":1.0,"doh:d_ck":1.0,"doh:d_exit":1.0,"doh:d_gate":1.0,"hnd:qr_checkin":1.0,"hnd:tk_checkin":1.0,"hnd:sec_n1":1.0,"hnd:officer":1.0,"hnd:gate_agent":1.0,"hnd:gate_agent2":1.0,"hnd:qr_crew":1.0,"hnd:tk_crew":1.0,"rvn:r_officer":1.0,"rvn:r_officer2":1.0,"rvn:r_bag":1.0,"rvn:r_local":1.0,"rvn:r_info":1.0,"rvn:r_vguide":1.0,"rvn:r_hfront":1.0,"rvn:r_ck1":1.0,"rvn:r_ck2":1.0,"rvn:r_sec1":1.0,"rvn:r_sec2":1.0,"rvn:r_gate1":1.0,"rvn:r_gate2":1.0,"ath:a_officer":1.0,"ath:a_officer2":1.0,"ath:a_metro":1.0,"ath:a_front":1.0,"ath:a_ck":1.0,"ath:a_dep":1.0,"ath:a_gate":1.0,"fra:f_guide":1.0,"fra:f_info":1.0,"fra:f_front":1.0,"fra:f_board":1.0,"fra:f_ticket":1.0,"fra:f_conductor":1.0,"hnl:h_agri":1.0,"hnl:h_bagst":1.0,"hnl:h_front":1.0,"hnl:h_board":1.0,"hnl:h_ticket":1.0,"hnl:h_tsa":1.0,"syd:s_smart":1.0,"syd:s_abf":1.0,"syd:s_quar":1.0,"syd:s_train":1.0,"syd:s_front":1.0,"syd:s_check":1.0,"syd:s_sec":1.0,"syd:s_pcheck":1.0,"syd:s_board":1.0,"sin:sg_guide":1.0,"sin:sg_lane":1.0,"sin:sg_cust":1.0,"sin:sg_mrt":1.0,"sin:sg_front":1.0,"sin:sg_check":1.0,"sin:sg_board":1.0,"sin:sg_gate":1.0,"nyc:n_cbp":1.0,"nyc:n_bagst":1.0,"nyc:n_cust":1.0,"nyc:n_front":1.0,"nyc:n_board":1.0,"nyc:n_ticket":1.0,"nyc:n_tsa":1.0,"rom:m_bag":1.0,"rom:m_info":1.0,"rom:m_rail":1.0,"rom:m_front":1.0,"rom:m_tk":1.0,"rom:m_board":1.0,"rom:m_cond":1.0,"zur:z_info":1.0,"zur:z_locker":1.0,"zur:z_tram":1.0,"zur:z_info2":1.0,"zur:z_front":1.0,"zur:z_board":1.0,"zur:z_window":1.0,"zur:z_conductor":1.0,"lon:l_guide":1.0,"lon:l_tube":1.0,"lon:l_info":1.0,"lon:l_lug":1.0,"lon:l_front":1.0,"lon:l_board":1.0,"lon:l_ck":1.0,"lon:l_sec":1.0,"bkk:b_immig":1.0,"bkk:b_guide":1.0,"bkk:b_tguide":1.0,"bkk:b_rail":1.0,"bkk:b_pier":1.0,"bkk:b_front":1.0,"bkk:b_ck":1.0,"bkk:b_tax":1.0,"bkk:b_sat":1.0,"lis:l_guide":1.0,"lis:l_officer":1.0,"lis:l_bag":1.0,"lis:l_metro":1.0,"lis:l_front":1.0,"lis:l_ck":1.0,"lis:l_exit":1.0,"lis:l_gate":1.0,"fr_n_zur":1.0,"fr_n_lis":1.0,"fr_n_sin":1.0,"lulu":1.15},"dec":{"lulu":{"v":"en-US-AnaNeural","p":"-6%","r":1.15,"base":0.95},"fmt":"hi","gain":1.25}};
+var AZV_MAP={"sp":{"lulu":"en-US-AnaNeural","eikai_teacher":"en-GB-ThomasNeural","sage":"en-GB-AlfieNeural","fr_doh":"en-IN-PrabhatNeural","fr_rvn":"en-IE-EmilyNeural","fr_ath":"en-GB-MiaNeural","fr_rom":"en-GB-BellaNeural","fr_zur":"en-GB-SoniaNeural","fr_fra":"en-ZA-LeahNeural","fr_lon":"en-GB-RyanNeural","fr_lis":"en-NZ-MitchellNeural","fr_nyc":"en-US-ChristopherNeural","fr_hon":"en-US-AriaNeural","fr_syd":"en-AU-WilliamNeural","fr_sin":"en-SG-LunaNeural","fr_bkk":"en-HK-YanNeural","hnd:desk_star":"en-CA-ClaraNeural","hnd:qr_checkin":"en-US-JasonNeural","hnd:tk_checkin":"en-CA-ClaraNeural","hnd:sec_n1":"en-US-JaneNeural","hnd:officer":"en-US-GuyNeural","hnd:gate_agent":"en-US-AmberNeural","hnd:gate_agent2":"en-US-TonyNeural","hnd:qr_crew":"en-US-MichelleNeural","hnd:tk_crew":"en-US-CoraNeural","nbo:officer":"en-GB-NoahNeural","nbo:officer2":"en-GB-AbbiNeural","nbo:ev_runner":"en-KE-AsiliaNeural","nbo:ev_wet":"en-KE-ChilembaNeural","nbo:traveler":"en-TZ-ElimuNeural","nbo:bag_staff2":"en-GB-HollieNeural","nbo:sim_staff":"en-GB-ElliotNeural","nbo:sim_staff2":"en-GB-EthanNeural","nbo:taxi_staff":"en-GB-OliverNeural","nbo:driver":"en-ZA-LukeNeural","nbo:market_vendor":"en-KE-ChilembaNeural","nbo:nbo_keeper":"en-TZ-ImaniNeural","nbo:safari_guide":"en-TZ-ElimuNeural","nbo:cafe_staff":"en-TZ-ImaniNeural","nbo:cafe_staff2":"en-KE-AsiliaNeural","nbo:cafe_staff3":"en-GB-OliviaNeural","nbo:cafe_staff4":"en-GB-LibbyNeural","nbo:lounge_staff":"en-GB-AbbiNeural","nbo:lounge_guest":"en-KE-ChilembaNeural","nbo:duty_staff":"en-TZ-ElimuNeural","nbo:duty_staff2":"en-GB-HollieNeural","nbo:ev_trav3":"en-IN-AnanyaNeural","nbo:ev_phone":"en-GB-OliviaNeural","nbo:qr_checkin":"en-GB-LibbyNeural","nbo:qr_checkin2":"en-GB-NoahNeural","nbo:sec_n1":"en-GB-ElliotNeural","nbo:sec_n2":"en-GB-AbbiNeural","nbo:gate_agent":"en-GB-HollieNeural","nbo:gate_agent2":"en-GB-EthanNeural","nbo:ev_ribbon":"en-KE-ChilembaNeural","nbo:qr_crew":"en-AU-FreyaNeural","nbo:qr_crew2":"en-AU-JoanneNeural","doh:d_officer":"en-GB-OliverNeural","doh:d_officer2":"en-GB-AbbiNeural","doh:d_bag":"en-GB-NoahNeural","doh:d_traveler":"en-IN-KunalNeural","doh:d_sim":"en-IN-AnanyaNeural","doh:d_sim2":"en-IN-NeerjaNeural","doh:d_taxi":"en-IN-ArjunNeural","doh:d_metrop":"en-GB-ElliotNeural","doh:d_metro":"en-GB-OliviaNeural","doh:c_man":"en-IN-KunalNeural","doh:c_tea":"en-IN-ArjunNeural","doh:c_young":"en-GB-EthanNeural","doh:c_front":"en-GB-AbbiNeural","doh:c_guest":"en-GB-OliverNeural","doh:c_spice":"en-GB-NoahNeural","doh:c_cloth":"en-GB-ElliotNeural","doh:c_souv":"en-ZA-LukeNeural","doh:c_waiter":"en-IE-ConnorNeural","doh:c_family":"en-IN-AnanyaNeural","doh:c_waiter2":"en-US-EricNeural","doh:c_break":"en-IN-NeerjaNeural","doh:c_front2":"en-GB-LibbyNeural","doh:ev_tourist":"en-GB-HollieNeural","doh:c_walker":"en-GB-OliviaNeural","doh:c_boat":"en-US-DavisNeural","doh:c_student":"en-US-BrandonNeural","doh:d_ck":"en-GB-AbbiNeural","doh:d_exit":"en-GB-EthanNeural","doh:d_photo":"en-IN-AnanyaNeural","doh:d_trainp":"en-IN-ArjunNeural","doh:d_bench":"en-GB-OliverNeural","doh:lounge_guest":"en-GB-NoahNeural","doh:d_gate":"en-GB-LibbyNeural","doh:d_seat":"en-GB-ElliotNeural","fr_n_rvn":"en-GB-HollieNeural","rvn:r_officer":"en-GB-AlfieNeural","rvn:r_officer2":"en-GB-OliviaNeural","rvn:r_bag":"en-GB-NoahNeural","rvn:r_skier":"en-IE-ConnorNeural","rvn:r_greeter":"en-GB-EthanNeural","rvn:r_local":"en-GB-OliverNeural","rvn:r_info":"en-GB-LibbyNeural","rvn:r_wifi":"en-GB-ElliotNeural","rvn:r_stop":"en-GB-AbbiNeural","rvn:r_driver":"en-US-RogerNeural","rvn:r_vguide":"en-GB-HollieNeural","rvn:r_vwoman":"en-GB-AlfieNeural","rvn:rvn_keeper":"en-GB-OliviaNeural","rvn:r_postclerk":"en-GB-LibbyNeural","rvn:r_poststand":"en-IE-ConnorNeural","rvn:r_santa":"en-GB-NoahNeural","rvn:r_herder":"en-GB-EthanNeural","rvn:r_family":"en-GB-AbbiNeural","rvn:r_hfront":"en-US-SaraNeural","rvn:r_nguest":"en-GB-OliverNeural","rvn:r_ck1":"en-GB-HollieNeural","rvn:r_ck2":"en-GB-AlfieNeural","rvn:r_sec1":"en-GB-NoahNeural","rvn:r_sec2":"en-GB-OliviaNeural","rvn:r_shop1":"en-GB-LibbyNeural","rvn:r_shop2":"en-IE-ConnorNeural","rvn:r_waiter1":"en-GB-ElliotNeural","rvn:r_diner":"en-GB-EthanNeural","rvn:r_gate1":"en-GB-AbbiNeural","rvn:r_gate2":"en-GB-OliverNeural","fr_n_ath":"en-GB-ElliotNeural","ath:a_officer":"en-GB-OliviaNeural","ath:a_officer2":"en-GB-HollieNeural","ath:a_tout":"en-GB-AlfieNeural","ath:a_driver":"en-GB-EthanNeural","ath:a_metro":"en-GB-LibbyNeural","ath:a_waiter":"en-GB-EthanNeural","ath:a_shop":"en-GB-OliviaNeural","ath:a_front":"en-GB-ElliotNeural","ath:a_ck":"en-GB-OliviaNeural","ath:a_dep":"en-GB-HollieNeural","ath:a_gate":"en-GB-ElliotNeural","fr_n_rom":"en-GB-NoahNeural","rom:m_bag":"en-GB-HollieNeural","rom:m_tout":"en-GB-OliverNeural","rom:m_info":"en-GB-LibbyNeural","rom:m_rank":"en-GB-EthanNeural","rom:m_driver":"en-GB-ElliotNeural","rom:m_rail":"en-US-TonyNeural","rom:m_gelato":"en-GB-NoahNeural","rom:m_shop":"en-GB-HollieNeural","rom:m_front":"en-GB-OliverNeural","rom:m_tk":"en-GB-HollieNeural","rom:m_board":"en-GB-AbbiNeural","rom:m_pax":"en-GB-NoahNeural","rom:m_cond":"en-GB-OliverNeural","fr_n_zur":"en-GB-ElliotNeural","zur:z_info":"en-GB-LibbyNeural","zur:z_locker":"en-GB-EthanNeural","zur:z_tram":"en-GB-AbbiNeural","zur:z_info2":"en-GB-OliviaNeural","zur:z_waiter":"en-IE-ConnorNeural","zur:z_shop":"en-GB-LibbyNeural","zur:z_front":"en-GB-ElliotNeural","zur:z_board":"en-GB-LibbyNeural","zur:z_window":"en-GB-AbbiNeural","zur:z_pass":"en-IE-ConnorNeural","zur:z_conductor":"en-GB-ElliotNeural","fr_n_fra":"en-GB-OliviaNeural","fra:f_guide":"en-GB-AbbiNeural","fra:f_baker":"en-GB-HollieNeural","fra:f_tram":"en-ZA-LukeNeural","fra:f_info":"en-GB-OliverNeural","fra:f_waiter":"en-IE-ConnorNeural","fra:f_shop":"en-GB-OliviaNeural","fra:f_front":"en-GB-NoahNeural","fra:f_board":"en-GB-LibbyNeural","fra:f_ticket":"en-GB-EthanNeural","fra:f_pax":"en-ZA-LukeNeural","fra:f_conductor":"en-GB-OliverNeural","fr_n_lon":"en-GB-NoahNeural","lon:l_guide":"en-GB-LibbyNeural","lon:l_tube":"en-GB-OliverNeural","lon:l_info":"en-GB-EthanNeural","lon:l_lug":"en-GB-ElliotNeural","lon:l_cafe":"en-GB-NoahNeural","lon:l_shop":"en-GB-OliverNeural","lon:l_front":"en-GB-EthanNeural","lon:l_board":"en-GB-OliverNeural","lon:l_ck":"en-GB-NoahNeural","lon:l_sec":"en-GB-OliviaNeural","fr_n_lis":"en-GB-ElliotNeural","lis:l_guide":"en-GB-AbbiNeural","lis:l_officer":"en-GB-HollieNeural","lis:l_bag":"en-GB-EthanNeural","lis:l_metro":"en-GB-NoahNeural","lis:l_waiter":"en-GB-ElliotNeural","lis:l_shop":"en-NZ-MollyNeural","lis:l_front":"en-GB-EthanNeural","lis:l_ck":"en-GB-AbbiNeural","lis:l_exit":"en-GB-HollieNeural","lis:l_gate":"en-GB-ElliotNeural","fr_n_nyc":"en-US-EricNeural","nyc:n_cbp":"en-US-MichelleNeural","nyc:n_bagst":"en-US-TonyNeural","nyc:n_cust":"en-US-CoraNeural","nyc:n_taxi":"en-US-DavisNeural","nyc:n_deli":"en-US-TonyNeural","nyc:n_shop":"en-US-MichelleNeural","nyc:n_front":"en-US-EricNeural","nyc:n_board":"en-US-MichelleNeural","nyc:n_ticket":"en-US-SaraNeural","nyc:n_tsa":"en-US-CoraNeural","fr_n_hon":"en-US-NancyNeural","hnl:h_agri":"en-US-DavisNeural","hnl:h_bagst":"en-US-AmberNeural","hnl:h_lei":"en-US-JaneNeural","hnl:h_bus":"en-US-RogerNeural","hnl:h_ice":"en-US-BrandonNeural","hnl:h_shop":"en-US-NancyNeural","hnl:h_front":"en-US-AmberNeural","hnl:h_board":"en-US-NancyNeural","hnl:h_ticket":"en-US-DavisNeural","hnl:h_tsa":"en-US-SaraNeural","fr_n_syd":"en-AU-DarrenNeural","syd:s_smart":"en-GB-OliverNeural","syd:s_abf":"en-AU-FreyaNeural","syd:s_quar":"en-AU-JoanneNeural","syd:s_train":"en-GB-NoahNeural","syd:s_barista":"en-AU-DarrenNeural","syd:s_shop":"en-AU-ElsieNeural","syd:s_front":"en-GB-EthanNeural","syd:s_check":"en-AU-CarlyNeural","syd:s_sec":"en-AU-DarrenNeural","syd:s_pcheck":"en-AU-FreyaNeural","syd:s_board":"en-AU-JoanneNeural","fr_n_sin":"en-GB-OliverNeural","sin:sg_guide":"en-GB-NoahNeural","sin:sg_lane":"en-GB-OliviaNeural","sin:sg_cust":"en-GB-EthanNeural","sin:sg_mrt":"en-GB-ElliotNeural","sin:sg_hawk":"en-PH-RosaNeural","sin:sg_pass":"en-SG-WayneNeural","sin:sg_front":"en-GB-LibbyNeural","sin:sg_ktv":"en-IN-NeerjaNeural","sin:sg_check":"en-GB-AbbiNeural","sin:sg_board":"en-GB-HollieNeural","sin:sg_gate":"en-GB-OliverNeural","fr_n_bkk":"en-HK-SamNeural","bkk:b_immig":"en-US-JaneNeural","bkk:b_guide":"en-US-NancyNeural","bkk:b_tguide":"en-US-GuyNeural","bkk:b_driver":"en-SG-WayneNeural","bkk:b_rail":"en-US-AmberNeural","bkk:b_pier":"en-US-CoraNeural","bkk:b_cafe":"en-SG-WayneNeural","bkk:b_front":"en-US-RogerNeural","bkk:b_tax":"en-US-SaraNeural","bkk:b_ck":"en-US-JasonNeural","bkk:b_sat":"en-US-GuyNeural","hnd:desk_ow":"en-US-JasonNeural","hnd:desk_rtw":"en-CA-ClaraNeural"},"pitch":{"lulu":"-6%"},"rate":{"hnd:desk_star":1.0,"hnd:desk_ow":1.0,"nbo:officer":1.0,"nbo:officer2":1.0,"nbo:bag_staff2":1.0,"nbo:lounge_staff":1.0,"nbo:gate_agent":1.0,"nbo:gate_agent2":1.0,"nbo:qr_checkin":1.0,"nbo:qr_checkin2":1.0,"nbo:sec_n1":1.0,"nbo:sec_n2":1.0,"nbo:qr_crew":1.0,"nbo:qr_crew2":1.0,"doh:d_officer":1.0,"doh:d_officer2":1.0,"doh:d_bag":1.0,"hnd:desk_rtw":1.0,"nbo:ev_phone":1.0,"doh:d_metro":1.0,"syd:s_smart":1.0,"doh:c_front":1.0,"doh:c_front2":1.0,"doh:d_ck":1.0,"doh:d_exit":1.0,"doh:d_gate":1.0,"hnd:qr_checkin":1.0,"hnd:tk_checkin":1.0,"hnd:sec_n1":1.0,"hnd:officer":1.0,"hnd:gate_agent":1.0,"hnd:gate_agent2":1.0,"hnd:qr_crew":1.0,"hnd:tk_crew":1.0,"rvn:r_officer":1.0,"rvn:r_officer2":1.0,"rvn:r_bag":1.0,"rvn:r_local":1.0,"rvn:r_info":1.0,"rvn:r_vguide":1.0,"rvn:r_hfront":1.0,"rvn:r_ck1":1.0,"rvn:r_ck2":1.0,"rvn:r_sec1":1.0,"rvn:r_sec2":1.0,"rvn:r_gate1":1.0,"rvn:r_gate2":1.0,"ath:a_officer":1.0,"ath:a_officer2":1.0,"ath:a_metro":1.0,"ath:a_front":1.0,"ath:a_ck":1.0,"ath:a_dep":1.0,"ath:a_gate":1.0,"fra:f_guide":1.0,"fra:f_info":1.0,"fra:f_front":1.0,"fra:f_board":1.0,"fra:f_ticket":1.0,"fra:f_conductor":1.0,"hnl:h_agri":1.0,"hnl:h_bagst":1.0,"hnl:h_front":1.0,"hnl:h_board":1.0,"hnl:h_ticket":1.0,"hnl:h_tsa":1.0,"syd:s_abf":1.0,"syd:s_quar":1.0,"syd:s_train":1.0,"syd:s_front":1.0,"syd:s_check":1.0,"syd:s_sec":1.0,"syd:s_pcheck":1.0,"syd:s_board":1.0,"sin:sg_guide":1.0,"sin:sg_lane":1.0,"sin:sg_cust":1.0,"sin:sg_mrt":1.0,"sin:sg_front":1.0,"sin:sg_check":1.0,"sin:sg_board":1.0,"sin:sg_gate":1.0,"nyc:n_cbp":1.0,"nyc:n_bagst":1.0,"nyc:n_cust":1.0,"nyc:n_front":1.0,"nyc:n_board":1.0,"nyc:n_ticket":1.0,"nyc:n_tsa":1.0,"rom:m_bag":1.0,"rom:m_info":1.0,"rom:m_rail":1.0,"rom:m_front":1.0,"rom:m_tk":1.0,"rom:m_board":1.0,"rom:m_cond":1.0,"zur:z_info":1.0,"zur:z_locker":1.0,"zur:z_tram":1.0,"zur:z_info2":1.0,"zur:z_front":1.0,"zur:z_board":1.0,"zur:z_window":1.0,"zur:z_conductor":1.0,"lon:l_guide":1.0,"lon:l_tube":1.0,"lon:l_info":1.0,"lon:l_lug":1.0,"lon:l_front":1.0,"lon:l_board":1.0,"lon:l_ck":1.0,"lon:l_sec":1.0,"bkk:b_immig":1.0,"bkk:b_guide":1.0,"bkk:b_tguide":1.0,"bkk:b_rail":1.0,"bkk:b_pier":1.0,"bkk:b_front":1.0,"bkk:b_ck":1.0,"bkk:b_tax":1.0,"bkk:b_sat":1.0,"lis:l_guide":1.0,"lis:l_officer":1.0,"lis:l_bag":1.0,"lis:l_metro":1.0,"lis:l_front":1.0,"lis:l_ck":1.0,"lis:l_exit":1.0,"lis:l_gate":1.0,"fr_n_zur":1.0,"fr_n_lis":1.0,"fr_n_sin":1.0,"lulu":1.15},"dec":{"lulu":{"v":"en-US-AnaNeural","p":"-6%","r":1.15,"base":0.95},"fmt":"hi","gain":1.25}};
 var AZV=(function(){
  /* タスク171: ルルの声・ピッチ・速さ・出力形式・ゲインの決定値は voice_data.py の LULU/AZ_OUT の1か所。ページには AZV_MAP.dec で入り、ここ(A.dec)だけが読む。ルルの全経路は voiceOf('lulu') と rate() を通る */
  var DEC=AZV_MAP.dec||{lulu:{},fmt:'',gain:1};   /* dec が無いページ(無いはず)では、ルルは声なし(従来の読み上げ)・ゲインなし */
@@ -4616,7 +4774,7 @@ var AZV=(function(){
   try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!T||T.npc!==text||G.camp)return;
    var N=S.turns[G.ti+1];if(!N||!N.npc||!N.ctx)return;
    var vo=A.voiceOf(N.ctx.sp);if(!vo)return;
-   A.get(vo,N.npc,A.rate(vo,.95)).catch(function(){})}catch(e){}};
+   A.get(vo,N.npc,A.rate(vo,N.fast||.95)).catch(function(){})}catch(e){}};   /* タスク184: 早口の番は、その速さで作っておく */
  setTimeout(function(){try{A.warm()}catch(e){}},2000);
  return A})();
 
@@ -4910,7 +5068,7 @@ function setupDiag(act,stat,toks,spans,T,card){
 
 /* ===== 割りこみ・持ち越し・顔なじみ(タスク014 / 005案 A+B+F) =====
    save.ev = {fired:{枠:1}, streak, last}。「飽きのサイン」は未決定(決定005-3)。いまの仮の定義は EVC.sameN だけ。 */
-var EVSLOTS=[{"id": "lt_ath", "vid": "zur_ltfront", "at": "enter", "key": "zhotel", "sign": 0, "lt": "ath"}, {"id": "lt_doh", "vid": "ath_ltfront", "at": "enter", "key": "ahotel", "sign": 0, "lt": "doh"}, {"id": "lt_fra", "vid": "lis_ltfront", "at": "enter", "key": "lhotel", "sign": 0, "lt": "fra"}, {"id": "lt_hon", "vid": "sin_ltfront", "at": "enter", "key": "sghotel", "sign": 0, "lt": "hon"}, {"id": "lt_lis", "vid": "hnl_ltfront", "at": "enter", "key": "hnhotel", "sign": 0, "lt": "lis"}, {"id": "lt_lon", "vid": "nyc_ltfront", "at": "enter", "key": "nyhotel", "sign": 0, "lt": "lon"}, {"id": "lt_nyc", "vid": "syd_ltfront", "at": "enter", "key": "shotel", "sign": 0, "lt": "nyc"}, {"id": "lt_rom", "vid": "fra_ltfront", "at": "enter", "key": "fhotel", "sign": 0, "lt": "rom"}, {"id": "lt_rvn", "vid": "rom_ltfront", "at": "enter", "key": "mhotel", "sign": 0, "lt": "rvn"}, {"id": "lt_syd", "vid": "bkk_ltfront", "at": "enter", "key": "khotel", "sign": 0, "lt": "syd"}, {"id": "lt_zur", "vid": "lon_ltfront", "at": "enter", "key": "uhotel", "sign": 0, "lt": "zur"}, {"id": "frm_doh", "vid": "fr_doh_meet", "at": "after", "key": "calley", "sign": 0, "fr": "doh", "k": "m"}, {"id": "frt_doh", "vid": "fr_doh_trouble", "at": "enter", "key": "rimmig", "keys": ["rimmig", "rbag", "rlobby", "rwifi", "rbus"], "sign": 0, "fr": "doh", "k": "t"}, {"id": "fre_doh", "vid": "fr_doh_event", "at": "enter", "key": "rvil", "keys": ["rvil", "rpost", "rsanta", "rrein", "rhotel"], "sign": 0, "fr": "doh", "k": "e"}, {"id": "frm_rvn", "vid": "fr_rvn_meet", "at": "after", "key": "rvil", "sign": 0, "fr": "rvn", "k": "m"}, {"id": "frt_rvn", "vid": "fr_rvn_trouble", "at": "enter", "key": "aimmig", "keys": ["aimmig", "ataxi", "ametro"], "sign": 0, "fr": "rvn", "k": "t"}, {"id": "fre_rvn", "vid": "fr_rvn_event", "at": "enter", "key": "acafe", "keys": ["acafe", "ashop", "ahotel"], "sign": 0, "fr": "rvn", "k": "e"}, {"id": "frm_ath", "vid": "fr_ath_meet", "at": "after", "key": "acafe", "sign": 0, "fr": "ath", "k": "m"}, {"id": "frt_ath", "vid": "fr_ath_trouble", "at": "enter", "key": "mbag", "keys": ["mbag", "minfo", "mtaxi", "mtrain"], "sign": 0, "fr": "ath", "k": "t"}, {"id": "fre_ath", "vid": "fr_ath_event", "at": "enter", "key": "mcafe", "keys": ["mcafe", "mshop", "mhotel"], "sign": 0, "fr": "ath", "k": "e"}, {"id": "frm_rom", "vid": "fr_rom_meet", "at": "after", "key": "mcafe", "sign": 0, "fr": "rom", "k": "m"}, {"id": "frt_rom", "vid": "fr_rom_trouble", "at": "enter", "key": "zarr", "keys": ["zarr", "zlock", "ztram", "zinfo"], "sign": 0, "fr": "rom", "k": "t"}, {"id": "fre_rom", "vid": "fr_rom_event", "at": "enter", "key": "zcafe", "keys": ["zcafe", "zshop", "zhotel"], "sign": 0, "fr": "rom", "k": "e"}, {"id": "frm_zur", "vid": "fr_zur_meet", "at": "after", "key": "zcafe", "sign": 0, "fr": "zur", "k": "m"}, {"id": "frt_zur", "vid": "fr_zur_trouble", "at": "enter", "key": "farr", "keys": ["farr", "fbakery", "ftram", "finfo"], "sign": 0, "fr": "zur", "k": "t"}, {"id": "fre_zur", "vid": "fr_zur_event", "at": "enter", "key": "fcafe", "keys": ["fcafe", "fshop", "fhotel"], "sign": 0, "fr": "zur", "k": "e"}, {"id": "frm_fra", "vid": "fr_fra_meet", "at": "after", "key": "fbakery", "sign": 0, "fr": "fra", "k": "m"}, {"id": "frt_fra", "vid": "fr_fra_trouble", "at": "enter", "key": "uarr", "keys": ["uarr", "utube", "uinfo", "ubag"], "sign": 0, "fr": "fra", "k": "t"}, {"id": "fre_fra", "vid": "fr_fra_event", "at": "enter", "key": "ucafe", "keys": ["ucafe", "ushop", "uhotel"], "sign": 0, "fr": "fra", "k": "e"}, {"id": "frm_lon", "vid": "fr_lon_meet", "at": "after", "key": "ucafe", "sign": 0, "fr": "lon", "k": "m"}, {"id": "frt_lon", "vid": "fr_lon_trouble", "at": "enter", "key": "limmig", "keys": ["limmig", "lbag", "lmetro"], "sign": 0, "fr": "lon", "k": "t"}, {"id": "fre_lon", "vid": "fr_lon_event", "at": "enter", "key": "lcafe", "keys": ["lcafe", "lshop", "lhotel"], "sign": 0, "fr": "lon", "k": "e"}, {"id": "frm_lis", "vid": "fr_lis_meet", "at": "after", "key": "lcafe", "sign": 0, "fr": "lis", "k": "m"}, {"id": "frt_lis", "vid": "fr_lis_trouble", "at": "enter", "key": "nyimmig", "keys": ["nyimmig", "nybag", "nycust", "nytaxi"], "sign": 0, "fr": "lis", "k": "t"}, {"id": "fre_lis", "vid": "fr_lis_event", "at": "enter", "key": "nycafe", "keys": ["nycafe", "nyshop", "nyhotel"], "sign": 0, "fr": "lis", "k": "e"}, {"id": "frm_nyc", "vid": "fr_nyc_meet", "at": "after", "key": "nycafe", "sign": 0, "fr": "nyc", "k": "m"}, {"id": "frt_nyc", "vid": "fr_nyc_trouble", "at": "enter", "key": "hnform", "keys": ["hnform", "hnbag", "hnlei", "hntrolley"], "sign": 0, "fr": "nyc", "k": "t"}, {"id": "fre_nyc", "vid": "fr_nyc_event", "at": "enter", "key": "hncafe", "keys": ["hncafe", "hnshop", "hnhotel"], "sign": 0, "fr": "nyc", "k": "e"}, {"id": "frm_hon", "vid": "fr_hon_meet", "at": "after", "key": "hncafe", "sign": 0, "fr": "hon", "k": "m"}, {"id": "frt_hon", "vid": "fr_hon_trouble", "at": "enter", "key": "simmig1", "keys": ["simmig1", "simmig2", "squar", "strain"], "sign": 0, "fr": "hon", "k": "t"}, {"id": "fre_hon", "vid": "fr_hon_event", "at": "enter", "key": "scafe", "keys": ["scafe", "sshop", "shotel"], "sign": 0, "fr": "hon", "k": "e"}, {"id": "frm_syd", "vid": "fr_syd_meet", "at": "after", "key": "scafe", "sign": 0, "fr": "syd", "k": "m"}, {"id": "frt_syd", "vid": "fr_syd_trouble", "at": "enter", "key": "sgimm1", "keys": ["sgimm1", "sgimm2", "sgcust", "sgmrt"], "sign": 0, "fr": "syd", "k": "t"}, {"id": "fre_syd", "vid": "fr_syd_event", "at": "enter", "key": "sghawk", "keys": ["sghawk", "sgstreet", "sghotel"], "sign": 0, "fr": "syd", "k": "e"}, {"id": "frm_sin", "vid": "fr_sin_meet", "at": "after", "key": "sghawk", "sign": 0, "fr": "sin", "k": "m"}, {"id": "frt_sin", "vid": "fr_sin_trouble", "at": "enter", "key": "kimm1", "keys": ["kimm1", "kimm2", "ktaxi", "krail"], "sign": 0, "fr": "sin", "k": "t"}, {"id": "fre_sin", "vid": "fr_sin_event", "at": "enter", "key": "kpier", "keys": ["kpier", "kcafe", "khotel"], "sign": 0, "fr": "sin", "k": "e"}, {"id": "frm_bkk", "vid": "fr_bkk_meet", "at": "after", "key": "kpier", "sign": 0, "fr": "bkk", "k": "m"}, {"id": "a", "vid": "nbo_ev_a_dropped", "at": "after", "key": "immig", "sign": 1}, {"id": "b", "vid": "nbo_ev_b_leak", "at": "enter", "key": "bag", "sign": 1}, {"id": "c", "vid": "nbo_ev_c_phone", "at": "enter", "key": "qcheckin", "sign": 1}, {"id": "d", "vid": "nbo_ev_d_lulu", "at": "after", "key": "duty", "sign": 1}, {"id": "e", "vid": "nbo_ev_e_gate", "at": "enter", "key": "gate", "sign": 1}, {"id": "f", "vid": "nbo_ev_f_captain", "at": "after", "key": "qplane", "sign": 1}, {"id": "g", "vid": "doh_ev_g_card", "at": "vid", "key": "doh_metro", "sign": 1}, {"id": "f1", "vid": "nbo_ev_f1_ribbon", "at": "enter", "key": "qplane", "sign": 0}, {"id": "f2", "vid": "doh_ev_f2_customs", "at": "after", "key": "dbag", "sign": 0, "need": "nbo_sec2"}, {"id": "h", "vid": "doh_ev_h_prayer", "at": "enter", "key": "calley", "sign": 1}, {"id": "j", "vid": "doh_ev_j_ask", "at": "enter", "key": "ccorn", "sign": 1}, {"id": "k", "vid": "doh_ev_k_ribbon", "at": "enter", "key": "dgate", "sign": 0, "need": "doh_bag2"}, {"id": "i", "vid": "doh_ev_i_board", "at": "enter", "key": "dgate", "sign": 1}, {"id": "mr_nyc_1", "vid": "nyc_ev_merchant", "at": "enter", "key": "nycafe", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_nyc_2", "vid": "nyc_ev_merchant", "at": "enter", "key": "nyshop", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_bkk_1", "vid": "bkk_ev_merchant", "at": "enter", "key": "kpier", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_bkk_2", "vid": "bkk_ev_merchant", "at": "enter", "key": "kcafe", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_rom_1", "vid": "rom_ev_merchant", "at": "enter", "key": "mcafe", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_rom_2", "vid": "rom_ev_merchant", "at": "enter", "key": "mshop", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_lon_1", "vid": "lon_ev_merchant", "at": "enter", "key": "ucafe", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_lon_2", "vid": "lon_ev_merchant", "at": "enter", "key": "ushop", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_ath_1", "vid": "ath_ev_merchant", "at": "enter", "key": "acafe", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_ath_2", "vid": "ath_ev_merchant", "at": "enter", "key": "ashop", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_zur_1", "vid": "zur_ev_merchant", "at": "enter", "key": "zcafe", "p": 0.3, "city": "zur", "advice": ""}, {"id": "mr_zur_2", "vid": "zur_ev_merchant", "at": "enter", "key": "zshop", "p": 0.3, "city": "zur", "advice": ""}, {"id": "sh1", "vid": "nbo_ev_shop1", "at": "after", "key": "market", "sign": 0}, {"id": "sh2", "vid": "rvn_ev_shop2", "at": "after", "key": "rvil", "sign": 0}];
+var EVSLOTS=[{"id": "bagback", "vid": "hnl_ev_bag", "at": "enter", "key": "hnhotel", "sign": 0, "need": "nyc_bag1"}, {"id": "lt_ath", "vid": "zur_ltfront", "at": "enter", "key": "zhotel", "sign": 0, "lt": "ath"}, {"id": "lt_doh", "vid": "ath_ltfront", "at": "enter", "key": "ahotel", "sign": 0, "lt": "doh"}, {"id": "lt_fra", "vid": "lis_ltfront", "at": "enter", "key": "lhotel", "sign": 0, "lt": "fra"}, {"id": "lt_hon", "vid": "sin_ltfront", "at": "enter", "key": "sghotel", "sign": 0, "lt": "hon"}, {"id": "lt_lis", "vid": "hnl_ltfront", "at": "enter", "key": "hnhotel", "sign": 0, "lt": "lis"}, {"id": "lt_lon", "vid": "nyc_ltfront", "at": "enter", "key": "nyhotel", "sign": 0, "lt": "lon"}, {"id": "lt_nyc", "vid": "syd_ltfront", "at": "enter", "key": "shotel", "sign": 0, "lt": "nyc"}, {"id": "lt_rom", "vid": "fra_ltfront", "at": "enter", "key": "fhotel", "sign": 0, "lt": "rom"}, {"id": "lt_rvn", "vid": "rom_ltfront", "at": "enter", "key": "mhotel", "sign": 0, "lt": "rvn"}, {"id": "lt_syd", "vid": "bkk_ltfront", "at": "enter", "key": "khotel", "sign": 0, "lt": "syd"}, {"id": "lt_zur", "vid": "lon_ltfront", "at": "enter", "key": "uhotel", "sign": 0, "lt": "zur"}, {"id": "frm_doh", "vid": "fr_doh_meet", "at": "after", "key": "calley", "sign": 0, "fr": "doh", "k": "m"}, {"id": "frt_doh", "vid": "fr_doh_trouble", "at": "enter", "key": "rimmig", "keys": ["rimmig", "rbag", "rlobby", "rwifi", "rbus"], "sign": 0, "fr": "doh", "k": "t"}, {"id": "fre_doh", "vid": "fr_doh_event", "at": "enter", "key": "rvil", "keys": ["rvil", "rpost", "rsanta", "rrein", "rhotel"], "sign": 0, "fr": "doh", "k": "e"}, {"id": "frm_rvn", "vid": "fr_rvn_meet", "at": "after", "key": "rvil", "sign": 0, "fr": "rvn", "k": "m"}, {"id": "frt_rvn", "vid": "fr_rvn_trouble", "at": "enter", "key": "aimmig", "keys": ["aimmig", "ataxi", "ametro"], "sign": 0, "fr": "rvn", "k": "t"}, {"id": "fre_rvn", "vid": "fr_rvn_event", "at": "enter", "key": "acafe", "keys": ["acafe", "ashop", "ahotel"], "sign": 0, "fr": "rvn", "k": "e"}, {"id": "frm_ath", "vid": "fr_ath_meet", "at": "after", "key": "acafe", "sign": 0, "fr": "ath", "k": "m"}, {"id": "frt_ath", "vid": "fr_ath_trouble", "at": "enter", "key": "mbag", "keys": ["mbag", "minfo", "mtaxi", "mtrain"], "sign": 0, "fr": "ath", "k": "t"}, {"id": "fre_ath", "vid": "fr_ath_event", "at": "enter", "key": "mcafe", "keys": ["mcafe", "mshop", "mhotel"], "sign": 0, "fr": "ath", "k": "e"}, {"id": "frm_rom", "vid": "fr_rom_meet", "at": "after", "key": "mcafe", "sign": 0, "fr": "rom", "k": "m"}, {"id": "frt_rom", "vid": "fr_rom_trouble", "at": "enter", "key": "zarr", "keys": ["zarr", "zlock", "ztram", "zinfo"], "sign": 0, "fr": "rom", "k": "t"}, {"id": "fre_rom", "vid": "fr_rom_event", "at": "enter", "key": "zcafe", "keys": ["zcafe", "zshop", "zhotel"], "sign": 0, "fr": "rom", "k": "e"}, {"id": "frm_zur", "vid": "fr_zur_meet", "at": "after", "key": "zcafe", "sign": 0, "fr": "zur", "k": "m"}, {"id": "frt_zur", "vid": "fr_zur_trouble", "at": "enter", "key": "farr", "keys": ["farr", "fbakery", "ftram", "finfo"], "sign": 0, "fr": "zur", "k": "t"}, {"id": "fre_zur", "vid": "fr_zur_event", "at": "enter", "key": "fcafe", "keys": ["fcafe", "fshop", "fhotel"], "sign": 0, "fr": "zur", "k": "e"}, {"id": "frm_fra", "vid": "fr_fra_meet", "at": "after", "key": "fbakery", "sign": 0, "fr": "fra", "k": "m"}, {"id": "frt_fra", "vid": "fr_fra_trouble", "at": "enter", "key": "uarr", "keys": ["uarr", "utube", "uinfo", "ubag"], "sign": 0, "fr": "fra", "k": "t"}, {"id": "fre_fra", "vid": "fr_fra_event", "at": "enter", "key": "ucafe", "keys": ["ucafe", "ushop", "uhotel"], "sign": 0, "fr": "fra", "k": "e"}, {"id": "frm_lon", "vid": "fr_lon_meet", "at": "after", "key": "ucafe", "sign": 0, "fr": "lon", "k": "m"}, {"id": "frt_lon", "vid": "fr_lon_trouble", "at": "enter", "key": "limmig", "keys": ["limmig", "lbag", "lmetro"], "sign": 0, "fr": "lon", "k": "t"}, {"id": "fre_lon", "vid": "fr_lon_event", "at": "enter", "key": "lcafe", "keys": ["lcafe", "lshop", "lhotel"], "sign": 0, "fr": "lon", "k": "e"}, {"id": "frm_lis", "vid": "fr_lis_meet", "at": "after", "key": "lcafe", "sign": 0, "fr": "lis", "k": "m"}, {"id": "frt_lis", "vid": "fr_lis_trouble", "at": "enter", "key": "nyimmig", "keys": ["nyimmig", "nybag", "nycust", "nytaxi"], "sign": 0, "fr": "lis", "k": "t"}, {"id": "fre_lis", "vid": "fr_lis_event", "at": "enter", "key": "nycafe", "keys": ["nycafe", "nyshop", "nyhotel"], "sign": 0, "fr": "lis", "k": "e"}, {"id": "frm_nyc", "vid": "fr_nyc_meet", "at": "after", "key": "nycafe", "sign": 0, "fr": "nyc", "k": "m"}, {"id": "frt_nyc", "vid": "fr_nyc_trouble", "at": "enter", "key": "hnform", "keys": ["hnform", "hnbag", "hnlei", "hntrolley"], "sign": 0, "fr": "nyc", "k": "t"}, {"id": "fre_nyc", "vid": "fr_nyc_event", "at": "enter", "key": "hncafe", "keys": ["hncafe", "hnshop", "hnhotel"], "sign": 0, "fr": "nyc", "k": "e"}, {"id": "frm_hon", "vid": "fr_hon_meet", "at": "after", "key": "hncafe", "sign": 0, "fr": "hon", "k": "m"}, {"id": "frt_hon", "vid": "fr_hon_trouble", "at": "enter", "key": "simmig1", "keys": ["simmig1", "simmig2", "squar", "strain"], "sign": 0, "fr": "hon", "k": "t"}, {"id": "fre_hon", "vid": "fr_hon_event", "at": "enter", "key": "scafe", "keys": ["scafe", "sshop", "shotel"], "sign": 0, "fr": "hon", "k": "e"}, {"id": "frm_syd", "vid": "fr_syd_meet", "at": "after", "key": "scafe", "sign": 0, "fr": "syd", "k": "m"}, {"id": "frt_syd", "vid": "fr_syd_trouble", "at": "enter", "key": "sgimm1", "keys": ["sgimm1", "sgimm2", "sgcust", "sgmrt"], "sign": 0, "fr": "syd", "k": "t"}, {"id": "fre_syd", "vid": "fr_syd_event", "at": "enter", "key": "sghawk", "keys": ["sghawk", "sgstreet", "sghotel"], "sign": 0, "fr": "syd", "k": "e"}, {"id": "frm_sin", "vid": "fr_sin_meet", "at": "after", "key": "sghawk", "sign": 0, "fr": "sin", "k": "m"}, {"id": "frt_sin", "vid": "fr_sin_trouble", "at": "enter", "key": "kimm1", "keys": ["kimm1", "kimm2", "ktaxi", "krail"], "sign": 0, "fr": "sin", "k": "t"}, {"id": "fre_sin", "vid": "fr_sin_event", "at": "enter", "key": "kpier", "keys": ["kpier", "kcafe", "khotel"], "sign": 0, "fr": "sin", "k": "e"}, {"id": "frm_bkk", "vid": "fr_bkk_meet", "at": "after", "key": "kpier", "sign": 0, "fr": "bkk", "k": "m"}, {"id": "a", "vid": "nbo_ev_a_dropped", "at": "after", "key": "immig", "sign": 1}, {"id": "b", "vid": "nbo_ev_b_leak", "at": "enter", "key": "bag", "sign": 1}, {"id": "c", "vid": "nbo_ev_c_phone", "at": "enter", "key": "qcheckin", "sign": 1}, {"id": "d", "vid": "nbo_ev_d_lulu", "at": "after", "key": "duty", "sign": 1}, {"id": "e", "vid": "nbo_ev_e_gate", "at": "enter", "key": "gate", "sign": 1}, {"id": "f", "vid": "nbo_ev_f_captain", "at": "after", "key": "qplane", "sign": 1}, {"id": "g", "vid": "doh_ev_g_card", "at": "vid", "key": "doh_metro", "sign": 1}, {"id": "f1", "vid": "nbo_ev_f1_ribbon", "at": "enter", "key": "qplane", "sign": 0}, {"id": "f2", "vid": "doh_ev_f2_customs", "at": "after", "key": "dbag", "sign": 0, "need": "nbo_sec2"}, {"id": "dl", "vid": "syd_ev_dateline", "at": "enter", "key": "simmig1", "sign": 0}, {"id": "h", "vid": "doh_ev_h_prayer", "at": "enter", "key": "calley", "sign": 1}, {"id": "j", "vid": "doh_ev_j_ask", "at": "enter", "key": "ccorn", "sign": 1}, {"id": "k", "vid": "doh_ev_k_ribbon", "at": "enter", "key": "dgate", "sign": 0, "need": "doh_bag2"}, {"id": "i", "vid": "doh_ev_i_board", "at": "enter", "key": "dgate", "sign": 1}, {"id": "mr_nyc_1", "vid": "nyc_ev_merchant", "at": "enter", "key": "nycafe", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_nyc_2", "vid": "nyc_ev_merchant", "at": "enter", "key": "nyshop", "p": 0.3, "city": "nyc", "advice": ""}, {"id": "mr_bkk_1", "vid": "bkk_ev_merchant", "at": "enter", "key": "kpier", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_bkk_2", "vid": "bkk_ev_merchant", "at": "enter", "key": "kcafe", "p": 0.3, "city": "bkk", "advice": ""}, {"id": "mr_rom_1", "vid": "rom_ev_merchant", "at": "enter", "key": "mcafe", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_rom_2", "vid": "rom_ev_merchant", "at": "enter", "key": "mshop", "p": 0.3, "city": "rom", "advice": ""}, {"id": "mr_lon_1", "vid": "lon_ev_merchant", "at": "enter", "key": "ucafe", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_lon_2", "vid": "lon_ev_merchant", "at": "enter", "key": "ushop", "p": 0.3, "city": "lon", "advice": ""}, {"id": "mr_ath_1", "vid": "ath_ev_merchant", "at": "enter", "key": "acafe", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_ath_2", "vid": "ath_ev_merchant", "at": "enter", "key": "ashop", "p": 0.3, "city": "ath", "advice": ""}, {"id": "mr_zur_1", "vid": "zur_ev_merchant", "at": "enter", "key": "zcafe", "p": 0.3, "city": "zur", "advice": ""}, {"id": "mr_zur_2", "vid": "zur_ev_merchant", "at": "enter", "key": "zshop", "p": 0.3, "city": "zur", "advice": ""}, {"id": "sh1", "vid": "nbo_ev_shop1", "at": "after", "key": "market", "sign": 0}, {"id": "sh2", "vid": "rvn_ev_shop2", "at": "after", "key": "rvil", "sign": 0}];
 var EVC={sameN:2};   /* 未決定: 同じ型の場面が何回つづいたら「飽き」とみなすか(仮に2) */
 var EVQ=(location.search.match(/[?&]ev=(\w+)/)||[])[1]||(window.__CHK?'off':'');
 var EVM=(location.search.match(/[?&]mr=([01])/)||[])[1]||'';   /* 商人(タスク124): 1=必ず出す／0=出さない／なし=確率 */
@@ -5399,14 +5557,13 @@ var END=null;
 function endCtx(sp,who){return {bg:'album',who:who,sp:sp,hero:'blue',lulu:'plain',gold:0}}
 
 /* ---------- 絵: リビング・アルバム・写真(ドット絵。グラデーションなし・赤と緑は使わない) ---------- */
+/* タスク185: アルバムを大きくするため、この場面だけ画面を縦に伸ばす(320x150 → 320x264)。キングとルルは drawFront を下へずらして、床に立たせる */
+var ALBTOP=34,ALBH=264+ALBTOP,ALBDY=ALBH-150,ALBFLOOR=176+ALBTOP;   /* ALBTOP: 右上の設定・✕ボタンが写真に重ならないよう、アルバムを下へずらす余白 */
 function homeRoom(){
- R('#3b2f4a',0,0,VW,98);for(var x=0;x<VW;x+=20)R('#43365a',x,0,2,98);
- R('#2a1f36',0,92,VW,6);R('#6a4a34',0,98,VW,52);for(var y=106;y<150;y+=12)R('#5a3e2a',0,y,VW,1);
- R('#d9cfb0',10,6,48,54);R('#0e1630',14,10,40,46);R('#d9cfb0',33,10,2,46);R('#d9cfb0',14,31,40,2);
- for(var i=0;i<7;i++){if((i*5+Math.floor(t*2+i))%4)R('#fff',[18,24,40,46,20,44,28][i],[14,22,16,24,40,46,36][i],1,1)}
- for(i=0;i<6;i++)R('#ffcf6a',16+i*6,50+(i%2)*2,2,2);
- R('#8a7a60',300,4,2,36);R('#ffd36a',292,40,18,10);R('#fff3c0',296,42,10,4);
- c.globalAlpha=.1;R('#ffd36a',262,28,58,56);c.globalAlpha=1}
+ R('#3b2f4a',0,0,VW,ALBFLOOR);for(var x=0;x<VW;x+=20)R('#43365a',x,0,2,ALBFLOOR);
+ R('#2a1f36',0,ALBFLOOR-6,VW,6);R('#6a4a34',0,ALBFLOOR,VW,ALBH-ALBFLOOR);for(var y=ALBFLOOR+8;y<ALBH;y+=12)R('#5a3e2a',0,y,VW,1);
+ R('#8a7a60',300,150,2,36);R('#ffd36a',292,186,18,10);R('#fff3c0',296,188,10,4);
+ c.globalAlpha=.1;R('#ffd36a',262,170,58,56);c.globalAlpha=1}
 function pg(x,y,w,h){R('#cdbf9a',x-1,y-1,w+2,h+2);R('#f6efdc',x,y,w,h)}
 function photoDep(x,y,w,h){
  var sk=Math.floor(h*.6);R('#8fd0f0',x,y,w,sk);R('#cdeaf7',x,y+sk,w,h-sk);R('#ffd36a',x+w-Math.floor(w*.2),y+3,Math.max(4,Math.floor(w*.09)),Math.max(4,Math.floor(w*.09)));
@@ -5418,33 +5575,46 @@ function photoHome(x,y,w,h){
  R('#7a5a3a',x+w-Math.floor(w*.3),y+3,Math.floor(w*.25),Math.floor(h*.45));R('#0e1630',x+w-Math.floor(w*.3)+2,y+5,Math.floor(w*.25)-4,Math.floor(h*.45)-4);
  c.globalAlpha=.25;R('#ffe9a8',x+3,y+3,Math.floor(w*.22),Math.floor(h*.32));c.globalAlpha=1;
  if(w>60){sp2(BUDDYMAP,BPAL,x+Math.floor(w*.22),y+h-Math.floor(h*.2)-16,2);sp2(HEROMAP,HPAL,x+Math.floor(w*.46),y+h-Math.floor(h*.2)-24,2)}}
-function polaroid(x,y,w,h,fn,cap,al){
+function polaroid(x,y,w,h,fn,cap,al,csz){
  R('#cfc3a0',x-1,y-1,w+2,h+2);R('#fffdf4',x,y,w,h);
  if(al!=null&&al<1)c.globalAlpha=Math.max(0,al);fn(x+4,y+4,w-8,h-15);c.globalAlpha=1;
- if(cap)T(cap,x+w/2,y+h-6,6.5,'#6a5a3a')}
+ if(cap)T(cap,x+w/2,y+h-6,csz||6.5,'#6a5a3a')}
 function corners(x,y,w,h){[[x,y,1,1],[x+w-5,y,-1,1],[x,y+h-5,1,-1],[x+w-5,y+h-5,-1,-1]].forEach(function(q){R('#3a2a1c',q[0],q[1],5,2);R('#3a2a1c',q[0]+(q[2]>0?0:3),q[1],2,5*q[3]>0?5:5)})}
 var DAYCV={};
 function dayShot(ph,x,y,w,h){var k=ph?ph.s+'|'+ph.k:'none';if(!DAYCV[k]){var o=document.createElement('canvas');o.width=320;o.height=150;TRIP.mini(o.getContext('2d'),ph||{s:'night',k:'night'});DAYCV[k]=o}
  c.imageSmoothingEnabled=false;c.drawImage(DAYCV[k],x,y,w,h)}
 function albumCover(){
- R('#2a1c10',88,6,144,94);R('#6a4428',91,9,138,88);R('#d9a441',96,14,128,1);R('#d9a441',96,91,128,1);R('#d9a441',96,14,1,78);R('#d9a441',223,14,1,78);
- R('#c8452c',204,9,9,88);R('#a83a24',204,9,2,88);
- T('KING & LULU',150,38,11,'#ffd36a');T('WORLD JOURNEY',150,54,8,'#ffd36a');T('✈',150,74,13,'#ffd36a')}
+ R('#2a1c10',44,14,232,176);R('#6a4428',48,18,224,168);R('#d9a441',56,26,208,2);R('#d9a441',56,176,208,2);R('#d9a441',56,26,2,152);R('#d9a441',262,26,2,152);
+ R('#c8452c',228,18,14,168);R('#a83a24',228,18,3,168);
+ T('KING & LULU',150,70,17,'#ffd36a');T('WORLD JOURNEY',150,96,12,'#ffd36a');T('✈',150,134,24,'#ffd36a')}
+/* 手書きの1文: 幅に合わせて折り返す(最大2行。はみ出すときは字を小さくする) */
+function albWrap(txt,maxW,sz){
+ for(;sz>=5;sz-=.5){c.font='800 '+sz+'px '+FONT;var ws=String(txt).split(' '),ln=[],cur='';
+  ws.forEach(function(w){var t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){ln.push(cur);cur=w}else cur=t});ln.push(cur);
+  if(ln.length<=2)return {sz:sz,ln:ln}}
+ return {sz:5,ln:[String(txt)]}}
+function albNote(x,y,w,h,txt,head){
+ R('#cdbf80',x,y,w,h);R('#fff3b0',x+1,y+1,w-2,h-2);R('#e8d98a',x+4,y-3,16,6);R('#e8d98a',x+w-20,y-3,16,6);
+ if(head)T(head,x+w/2,y+7,6.5,'#8a7a50');
+ var W0=albWrap(txt,w-16,9.5),n=W0.ln.length,y0=y+(head?h/2+5:h/2)-(n-1)*W0.sz*.7;
+ W0.ln.forEach(function(l,i){T(l,x+w/2,y0+i*W0.sz*1.4,W0.sz,'#4a3a22')})}
 BGS.album=function(ctx,S){
  homeRoom();var E=(S&&S.end)||{view:'one'},v=E.view;
- if(v==='cover'){albumCover();return}
- R('#2a1c10',38,8,244,90);R('#5a3a22',40,10,240,86);pg(46,15,112,76);pg(162,15,112,76);R('#b8a982',158,15,4,76);
+ c.save();c.translate(0,ALBTOP);
+ if(v==='cover'){albumCover();c.restore();return}
+ R('#2a1c10',4,6,312,204);R('#5a3a22',6,8,308,200);
  if(v==='one'){
-  polaroid(52,19,100,68,photoDep,'Departure');
-  R('#fff3b0',172,22,92,58);R('#cdbf80',172,22,92,1);R('#e8d98a',176,19,14,5);R('#e8d98a',246,19,14,5);
-  T('PROMISE',218,31,7,'#6a5a3a');for(var i=0;i<6;i++)R('#b9ad82',178,38+i*6,78-(i%3)*10,2)}
- else if(v==='day'){var G0=E.dayPg||{};polaroid(52,19,100,68,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},'DAY '+G0.d);
-  R('#fff3b0',172,22,92,58);R('#cdbf80',172,22,92,1);T(G0.stub||'',218,34,8,'#4a3a22');R('#b9ad82',178,42,80,1);T(G0.line||'',218,56,6,'#4a3a22')}
- else if(v==='both'){polaroid(52,19,100,68,photoDep,'Departure');polaroid(168,19,100,68,photoHome,'Home')}
- else{ /* blank / develop: ひだりは旅の写真、みぎは まっ白なページ */
-  polaroid(50,21,48,40,photoDep,null);polaroid(102,31,48,40,photoHome,null);R('#cfc3a0',60,70,34,1);R('#cfc3a0',110,78,30,1);
-  corners(176,22,88,64);
-  if(v==='develop'){var dv=Math.max(0,Math.min(1,(t-(E.devT||0))/5));polaroid(172,19,96,68,photoHome,'Home',dv)}}}
+  polaroid(12,14,296,150,photoDep,'Departure',null,8);
+  R('#fff3b0',12,170,296,34);R('#cdbf80',12,170,296,1);T('PROMISE',160,180,7,'#6a5a3a');for(var i=0;i<2;i++)R('#b9ad82',24,188+i*6,272-(i%2)*60,2)}
+ else if(v==='day'){var G0=E.dayPg||{};polaroid(12,14,296,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
+  albNote(12,170,296,34,G0.mem||'',G0.note||'')}
+ else if(v==='both'){polaroid(12,30,144,126,photoDep,'Departure',null,7.5);polaroid(164,30,144,126,photoHome,'Home',null,7.5)}
+ else{ /* blank / develop: ひだりのページは旅の写真、みぎは まっ白なページ */
+  R('#f6efdc',12,14,142,190);R('#f6efdc',166,14,142,190);R('#b8a982',158,14,4,190);
+  polaroid(18,20,130,86,photoDep,null);polaroid(18,112,130,86,photoHome,null);
+  corners(174,24,126,170);
+  if(v==='develop'){var dv=Math.max(0,Math.min(1,(t-(E.devT||0))/5));polaroid(172,50,130,110,photoHome,'Home',dv,7.5)}}
+ c.restore()}
 
 /* ---------- 進行 ---------- */
 function endSay(who,sp,text,cb){
@@ -5455,26 +5625,27 @@ function endMicOK(){return !PREF.silent&&(!!SR||voiceAzureOn())}
 function endingStart(){
  if(!TRIP.exists()||!TRIP.state().days.length){endingStart0();return}
  endingStart0(true)}
+var drawFront0=null;
+function albumTall(){   /* タスク185: 画面を縦に伸ばし、キングとルルを床の高さへ(この場面だけ。ページを出れば元に戻る) */
+ cv.height=ALBH;cv.style.aspectRatio='320/'+ALBH;VH=ALBH;
+ if(!drawFront0){drawFront0=drawFront;drawFront=function(){c.save();c.translate(0,ALBDY);drawFront0();c.restore()}}}
 function endingStart0(trip){
- G.sid++;clearTimers();stopSay();G.camp=null;luHelp=false;resetOUT();speaker=null;spSay=false;
+ albumTall();G.sid++;clearTimers();stopSay();G.camp=null;luHelp=false;resetOUT();speaker=null;spSay=false;
  G.view='scene';$m('mapView').hidden=true;$m('boothView').hidden=true;$m('sceneView').hidden=false;
  END={view:'one',devT:0,mic:true,plan:null,sndRows:null};
  G.scene={id:'end',vid:'end',pl:{id:'end',snd:'home',tip:['']},d:{who:'Lulu',story:0,words:[],lines:[],inter:[]},turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null,end:END,ctx:endCtx('lulu','Lulu')};
  applyCtx(G.scene.ctx);clearPanel();setMsgInstant('','');Snd.go('home');
  later(700,trip?settleStart:e1)}
-/* 精算(29日目): その日の写真を添えて、旅のお金を読み上げる。点数や発音の結果は出さない */
+/* 精算(29日目): 読み上げは1行だけ(タスク185 / 177 優先12b)。いちばん高かった日の写真と控えは、紙(ページ)に出す。点数や発音の結果は出さない。
+   これまでの5項目(合計・いちばん高い日・メトロで得した額・手数料と別切符・タクシーとメトロの回数)は、読み上げない。数字の元は TRIP.settle()・TRIP.settleExtra() に残してある */
 function settleStart(){
- var R0=TRIP.settle(),best=R0.best,lines=[];
- lines.push('Day twenty-nine. The receipts are on the table.');
- lines.push('We spent '+TRIP.yenText(R0.total)+' on this trip.');
- if(best){END.view='day';END.dayPg={d:best.d,ph:best.ph,stub:'DAY '+best.d,line:TRIP.big(best.led)?TRIP.money(TRIP.big(best.led)):''};lines.push('The biggest day was day '+best.d+'.')}
- if(R0.save&&R0.save.yen>0)lines.push('The metro saved us '+TRIP.yenText(R0.save.yen)+' that day.');
- TRIP.settleExtra(R0).forEach(function(x){lines.push(x)});   /* 4: 手数料・別切符 5: 選んだ重さ(タスク032 / 020-10) */
- var i=0;(function nx(){if(i>=lines.length){later(500,function(){TRIP.oneMonth(e1)});return}endSay('Lulu','lulu',lines[i++],nx)})()}
+ var R0=TRIP.settle(),best=R0.best;
+ if(best){var bg=TRIP.big(best.led);END.view='day';END.dayPg={d:best.d,ph:best.ph,cap:'DAY '+best.d,mem:bg?TRIP.money(bg):'',note:'The biggest day'}}
+ endSay('Lulu','lulu','We spent '+TRIP.yenText(R0.total)+'. It was worth it.',function(){later(500,function(){TRIP.oneMonth(e1)})})}
 /* 30日目のアルバム: 1日1ページ(写真+控え+レシートの1行)を、2日目から順にめくる */
 function dayPages(done){
  var pg=TRIP.albumPages(),i=0;
- (function nx(){if(i>=pg.length){done();return}var P=pg[i++];END.view='day';END.dayPg=P;Snd.fx('page');endSay('Lulu','lulu','Day '+P.d+'.',nx)})()}
+ (function nx(){if(i>=pg.length){done();return}var P=pg[i++];END.view='day';END.dayPg=P;Snd.fx('page');endSay('Lulu','lulu','Day '+P.d+'. '+P.mem,nx)})()}
 /* E1: 1ページ目(出発の日の写真と約束の紙)→ ページをめくって、最後の白いページ */
 function e1(){
  END.view='one';

@@ -1,4 +1,5 @@
 /* ===== カールおじさんの突然登場(タスク167・2026-12-10 キング決定) =====
+   ・タスク183: 「場面を進めた数」(carl_count.js の sc)でも現れる(失敗が少ない人にも。どちらか一方が目安に届けば次の移動で)。無声モードは従来どおり来ない。
    ・旧「ルル5回で合宿」(ヘルプを使い切ると強化合宿)の代わり。裏で数えた「ルルに発音させた回数」(carl_count.js)が目安(1回目5・以後4〜6)に届くと、
      次の「場所の移動」(地図で別の場所へ歩いたとき。onNode の歩きのあと)で、ドラクエの敵のように画面が切り替わってカールが現れる。
    ・登場のたびに同じテーマ(carl_theme.js の1か所)。老眼で読めないものを「読んでくれんか」と差し出す。
@@ -118,7 +119,7 @@ function carlMth(sc){if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slic
 /* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
 function carlDone(){
  var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
- var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);storeSave();
+ var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);c.sc=0;c.sth=carlSth(c.n);storeSave();
  showMap();try{Snd.go(null)}catch(e){}
  CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
  var ui=CE.ui;ui.root.classList.add('on');

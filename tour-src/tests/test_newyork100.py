@@ -48,7 +48,7 @@ chk('税関の第一声は "Do you have anything to declare?"', 'do you have any
 chk('税関: 食べ物は必ず申告・隠さない', 'always declare' in txt['nyc_customs1'].lower() and 'hiding' in txt['nyc_customs1'].lower())
 chk('荷物: ベルト・画面・荷物窓口・タグ・"出てきません"', all(s in txt['nyc_bag1'].lower() for s in ['belt', 'screen', 'baggage office', 'tag', 'not coming out']))
 chk('タクシー: 定額(flat rate)を聞く・金額は言わない・電車(train)に1行触れる', 'is there a flat rate' in txt['nyc_taxi1'].lower() and 'airtrain' in txt['nyc_taxi1'].lower() and 'manhattan' in txt['nyc_taxi1'].lower())
-chk('デリ: いちばん人気・持ち帰り・チップの払い方(割合なし)', all(s in txt['nyc_cafe1'].lower() for s in ['most popular', 'to go, please', 'how do we pay the tip']))
+chk('デリ(タスク184で差し替え): 今夜のショー・赤い階段の下の売り場・当日券・持ち帰り(店名と金額なし)', all(s in txt['nyc_cafe1'].lower() for s in ['broadway show', 'under the red steps', 'same-day', 'to go, please']) and 'tkts' not in txt['nyc_cafe1'].lower())
 chk('おみやげ屋: 自由の女神・マグネット・もう少し小さいの', all(s in txt['nyc_shop1'].lower() for s in ['statue of liberty', 'magnet', 'do you have a smaller one']))
 chk('ホテル: チェックインと明日の朝食(時間・場所)', all(s in txt['nyc_hotel1'].lower() for s in ['checking in', 'what time is breakfast tomorrow', 'where do you want to eat']))
 chk('出発案内: ホノルル行きは何番ゲートですか', 'which gate is the flight to honolulu' in txt['nyc_dep_board1'].lower())

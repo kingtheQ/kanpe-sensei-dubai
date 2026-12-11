@@ -79,7 +79,7 @@ chk('チェックイン: この切符で乗れますか・荷物はバンコク�
 bd = txt['sin_dep_board1'].lower()
 chk('出発案内: バンコク行きのゲートを聞く・案内板でバンコクを探す・チャンギは搭乗口で保安検査', all(w in bd for w in ['which gate is the flight to bangkok', 'find bangkok', 'security check is at the gate']))
 gt = txt['sin_dep_gate1'].lower()
-chk('搭乗口の保安検査: パソコンは別のトレイ・水筒は空に(空のボトルは大丈夫)・液体は透明な袋に別に見せる', all(w in gt for w in ['do we take the computer out of the bag', 'separate tray', 'empty this water bottle', 'empty bottle is fine', 'one clear bag']))
+chk('搭乗口の保安検査: パソコンは別のトレイ・水筒は空に(空のボトルは大丈夫)・液体は透明な袋に別に見せる', all(w in gt for w in ['laptop goes in a separate tray', 'separate tray', 'empty this water bottle', 'empty bottle is fine', 'one clear bag']))   # タスク184: パソコンのことは、聞かれる前にこちらから確かめる言い方に変えた(旧: do we take the computer out of the bag)
 chk('シンガポールらしい言い回し(Can! の返事)・てきぱきした短い文', 'can!' in h)
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 class H(http.server.SimpleHTTPRequestHandler):

@@ -120,6 +120,27 @@ def add(D):
         kind='short')
 
 
+    # ---- 終盤の山(タスク185 / 177 優先13)。旅の最初の約束を、終盤の3都市で使う。3つ目(バンコクの最後のゲート)は bkk_data.py の bkk_dep_gate1 の最後の1往復 ----
+    # ① ホノルル(スター券 22日目「A day by the sea.」): 宣言の1文を、海に向かって言う。ルルが相手。宣言文の前後測定(diag の decl_*・kanpe-voice-v1)には入れない、ふつうの発話
+    #    キングの1文は window_data.DECL の2文目そのまま(テストが一致を確かめる)
+    ev(D, 'hnl_ev_sea', 'Lulu', 'hnhotel', 'lulu', [
+        T("Look, King. This is the Pacific Ocean. We came so far!", "見て、キング。これは太平洋だよ。ずいぶん遠くまで来たね！",
+          "It is so big and so blue. I love it.", "とても大きくて、とても青い。大好き。"),
+        T("Let's say our promise to the sea. Just one sentence. I will listen.", "海に、わたしたちの約束を言おう。1文だけ。わたしが聞いてるよ。",
+          "We will travel around the world together, and have fun every day.", "ふたりで世界じゅうを旅して、毎日、楽しもう。"),
+        T("The sea heard you. Mahalo, King!", "海が聞いたよ。ありがとう、キング！",
+          "Mahalo, Lulu. Let's keep going!", "ありがとう、ルル。進もう！")],
+        kind='short')
+
+    # ② シドニー(スター券 24日目「We lost a day over the ocean.」): 日付変更線の短い出来事。曜日・日付の数字は言わない(搭乗券の日付は遊んだ日の本物の日付なので食い違う)
+    ev(D, 'syd_ev_dateline', 'SmartGateの係員', 'simmig1', 's_smart', [
+        T("G'day! Welcome to Sydney. Did you sleep well on the plane?", "グッダイ！シドニーへようこそ。機内はよく眠れましたか。",
+          "A little. But the date is strange. Where did yesterday go?", "少しだけ。でも日付が変です。昨日はどこへ行ったのですか。"),
+        T("Ha! You crossed the date line. A whole day is still in the Pacific.", "はは！日付変更線をこえましたね。まる1日、まだ太平洋にありますよ。",
+          "We lost a day over the ocean! No worries.", "海の上で1日なくしました！気にしません。")],
+        kind='short')
+
+
 # ---- 持ち越し（B）：(場面, 何番目の相手のセリフか(0から), 種の場面, 相手のセリフ, 日本語, キングのセリフ(なければNone), 日本語) ----
 # 種の場面を遊んでいたときだけ返る（遊んでいなければ元のセリフ）。相手が「キングが言ったこと」を質問にして返す形。
 VARIANTS = [
@@ -160,4 +181,5 @@ SLOTS = [
     dict(id='g', vid='doh_ev_g_card', at='vid', key='doh_metro', sign=1),
     dict(id='f1', vid='nbo_ev_f1_ribbon', at='enter', key='qplane', sign=0),
     dict(id='f2', vid='doh_ev_f2_customs', at='after', key='dbag', sign=0, need='nbo_sec2'),
+    dict(id='dl', vid='syd_ev_dateline', at='enter', key='simmig1', sign=0),   # タスク185: シドニー到着の最初の場所に入るとき。1回だけ(固定の出会い)
 ]

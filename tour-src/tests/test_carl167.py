@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     p = mk(br); p.add_init_script("window.__holdSR=1"); p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(900); spy(p)
     s = p.evaluate("()=>({mode:__T.MODE,view:__T.G.view,booth:document.getElementById('boothBtn').hidden,chk:!!document.getElementById('chkBtn'),carl:__T.carlSv()})")
     chk('2a 通常モード(ナイロビ到着の地図): 強化合宿のマップのボタンは出ない・点検ボタンなし', s['mode'] == 'arr' and s['view'] == 'map' and s['booth'] and not s['chk'], s)
-    chk('3a 最初の save.carl: lu=0・目安 th=5・n=0・名前不明', s['carl'] == {'lu': 0, 'n': 0, 'named': 0, 'th': 5}, s['carl'])
+    chk('3a 最初の save.carl: lu=0・目安 th=5・n=0・名前不明(タスク183: 場面の数 sc=0・目安 sth=45 が加わった)', s['carl'] == {'lu': 0, 'n': 0, 'named': 0, 'th': 5, 'sc': 0, 'sth': 45}, s['carl'])
     # 入国審査の場面でヘルプを押す(ルルが代わりに言う)
     p.evaluate("()=>{__T.save.help=5;__T.storeSave()}")
     p.click('.node[data-id="immig"]') if p.query_selector('.node[data-id="immig"]') else p.evaluate("()=>__T.onNode('immig')")

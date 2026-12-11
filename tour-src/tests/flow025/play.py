@@ -9,9 +9,10 @@ def serve(d):
     srv=Q(('127.0.0.1',0),H); threading.Thread(target=srv.serve_forever,daemon=True).start(); return srv
 INIT="""
 window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
-try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
+try{speechSynthesis.speak=function(u){window.__lastSay=u.text;setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 (function(){function FS(){}
 FS.prototype.start=function(){var me=this;setTimeout(function(){var t=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');var rs=[{transcript:t,confidence:.9}];rs.isFinal=true;
+ try{if(!t.trim()&&document.querySelector('.cue.nk')){var ls=window.__lastSay;if(!ls&&window.__sp&&window.__sp.length)ls=window.__sp[window.__sp.length-1].t;if(ls)rs[0].transcript=String(ls)}}catch(e){}   /* タスク184: カンペの出ない番(カードに class nk)は、直前に流れたお手本を聞いて言えたものとして、その文を返す */
  if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},60)};
 FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
 """

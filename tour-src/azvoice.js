@@ -151,7 +151,7 @@ var AZV=(function(){
   try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!T||T.npc!==text||G.camp)return;
    var N=S.turns[G.ti+1];if(!N||!N.npc||!N.ctx)return;
    var vo=A.voiceOf(N.ctx.sp);if(!vo)return;
-   A.get(vo,N.npc,A.rate(vo,.95)).catch(function(){})}catch(e){}};
+   A.get(vo,N.npc,A.rate(vo,N.fast||.95)).catch(function(){})}catch(e){}};   /* タスク184: 早口の番は、その速さで作っておく */
  setTimeout(function(){try{A.warm()}catch(e){}},2000);
  return A})();
 

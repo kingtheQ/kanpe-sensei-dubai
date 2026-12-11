@@ -116,12 +116,12 @@ with sync_playwright() as pw:
     chk('宣言のほかの話す番(導入の返事・窓口の会話)では、マイクは出ない', mic_log['cue_other'] and not any(mic_log['cue_other']))
     # (3) 地図とルール
     rd = pg.evaluate("()=>{var d=__T.DLG.win_route,ts=[];for(var i=0;i<d.lines.length;i+=2)ts.push([d.lines[i].n,d.lines[i+1].y,d.lines[i].route,d.lines[i].stp]);return ts}")
-    chk('ルールの最初の係員の言葉は「Round-the-world ticket rules!」(%d番)' % len(rd), rd[0][0] == 'Round-the-world ticket rules!', rd[0][0])
+    chk('ルールの最初の係員の言葉は「Rule one: …」(%d番。180で19→5)' % len(rd), rd[0][0].startswith('Rule one'), rd[0][0])   # 180: 5往復の最初は『Rule one: …』(旧『Round-the-world ticket rules!』は win_route_full に残る)
     chk('地図とルールの係員の吹き出しは どれも1文まで(最大%d文)' % max(sents(x[0]) for x in rd), all(sents(x[0]) == 1 for x in rd))
-    chk('区間を引く番の route は 1,2,3,8,16 と増え、16で止まる(134: 声に出すのは5回・途中はルルが自動で描く)', [x[2] for x in rd if x[2] is not None] == [1, 2, 3, 8, 16], [x[2] for x in rd if x[2] is not None])
-    chk('寄港を数える番の stp は 5,10,15', [x[3] for x in rd if x[3] is not None] == [5, 10, 15])
-    alltxt = ' '.join(x[0] for x in rd).lower()
-    for w in ['rules!', 'rule one', 'same way', 'come home', 'sixteen moves', 'train', 'fifteen times', 'twenty-four hours', 'thirteen flights', 'three train rides', 'three times', 'ten days at least', 'one year at most', 'thirty-day']:
+    chk('区間を引く番の route は 16(180: 1回で1/16→16/16 と順に引く。旧は 1,2,3,8,16)', [x[2] for x in rd if x[2] is not None] == [16], [x[2] for x in rd if x[2] is not None])   # 180: 航路は route=16 の1回(1/16→16/16 と順に引く)
+    chk('寄港を数える番の stp は 15(180: 旧は 5,10,15)', [x[3] for x in rd if x[3] is not None] == [15])
+    alltxt = ' '.join(x[0] + ' ' + x[1] for x in rd).lower().replace('*', '')   # 180: 数は自分の台詞(x[1])にも入る
+    for w in ['rule one', 'same way', 'come home', 'sixteen moves', 'train', 'fifteen times', 'thirteen flights', 'thirty-day']:   # 180: 24時間・同じ国3回・10日〜1年は世界一周デスクのカードにある(test_opening180 が確認)
         chk('ルール説明の台詞に「%s」がある' % w, w in alltxt)
     # 描画: 番号の札 1〜16 と カウンター を、ルールの場面を最後まで流して集める
     pg2 = newpage()
@@ -133,6 +133,10 @@ with sync_playwright() as pw:
         if st['vid'] == 'win_route' and st['ph'] in ('cue', 'npc', 'cuing', 'listen', 'rep'):
             pg2.wait_for_timeout(700)   # 線を引く動きを待つ
             drawn |= set(pg2.evaluate("()=>Object.keys(window.__txt)"))
+            if st['rn'] == 16 and '16/16' not in drawn:   # 180: 航路は1回で16区間(12.8秒)引く。終わるまで押さずに待つ
+                for _w in range(30):
+                    pg2.wait_for_timeout(500); drawn |= set(pg2.evaluate("()=>Object.keys(window.__txt)"))
+                    if '16/16' in drawn: break
         if st['vid'] == 'win_price_star': break
         if st['ph'] == 'opts' and st['n']: pg2.evaluate("()=>{document.querySelectorAll('.dq')[0].click()}")
         elif pg2.query_selector('.btn.go'): pg2.click('.btn.go')
@@ -140,7 +144,7 @@ with sync_playwright() as pw:
     nums = sorted(int(x) for x in drawn if re.fullmatch(r'\d{1,2}', x))
     chk('地図に区間の番号 1〜16 が すべて描かれた %s' % nums, nums == list(range(1, 17)))
     chk('地図に「MOVES」「STOPS」と 16/16・15/15 が描かれた', {'MOVES', 'STOPS', '16/16', '15/15'} <= drawn)
-    chk('ルールの途中の数 1/16 … も数えている(例: 8/16, 5/15)', {'1/16', '8/16', '5/15', '10/15'} <= drawn)
+    chk('ルールの途中の数 1/16 … も数えている(例: 1/16, 8/16)。寄港は 0→15 の1回(180)', {'1/16', '8/16', '15/15'} <= drawn)
     pg2.context.close()
     # (4) 2回目: 窓口を出て、また来る
     pg.evaluate("()=>{__T.showMap()}"); pg.wait_for_timeout(400)

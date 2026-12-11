@@ -157,14 +157,14 @@ with sync_playwright() as pw:
     q = seed(ctx, 'kanpe-tour-save-v1', sv, tseed('ow', 5, 5, 'night')); q.route('**/tour/index.html', hooked)
     q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800)
     OV = "()=>{var o=document.querySelector('.trip-ov');return o?o.innerText.replace(/\\s+/g,' ').slice(0,120):null}"
-    o = q.evaluate(OV); chk('C8 夜の1枚(Good night)が出る', bool(o) and 'Good night' in o, o)
+    o = q.evaluate(OV); chk('C8 夜の1枚(181: ルルの一言 Tomorrow we fly to Doha.)が出る', bool(o) and 'DAY 5' in o and 'Tomorrow we fly to Doha.' in o, o)
     q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(1200)
     v = q.evaluate("()=>({sc:__T.G.scene&&__T.G.scene.vid,view:__T.G.view})"); chk('C9 夜の1枚を閉じると、夢の場面が始まる(持ち越しの語があるとき)', v['sc'] == 'dream_1' and v['view'] == 'scene', v)
     q.screenshot(path='/tmp/t053_night_dream.png')
     for i in range(60):
         q.wait_for_timeout(500)
         o = q.evaluate(OV)
-        if o and 'DAY' in o and 'Good night' not in o: break
+        if o and 'DAY' in o and 'Tomorrow we fly to Doha.' not in o: break
     chk('C10 夢のあと、次の日の朝の1枚(DAY)へ続く', bool(o) and 'DAY' in o, o)
     chk('C11 夢で通じた語が持ち越しから外れている', q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-tour-save-v1')).missed.length") == 0)
     q.close()

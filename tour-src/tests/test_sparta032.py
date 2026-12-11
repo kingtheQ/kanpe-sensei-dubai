@@ -36,7 +36,7 @@ if __name__ == '__main__':
         q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(1800)
         v = q.evaluate(VIEWS); chk('174: タップのあと フォニックス画面(phoView)は開かない', 'phoView' not in v and 'campView' not in v, v)
         night = q.evaluate(OV)
-        print('朝のあと', night, v); chk('174: 朝の1枚を閉じると夜の1枚(DAY 24)', bool(night) and 'DAY 24' in night and 'Good night' in night, night)
+        print('朝のあと', night, v); chk('174: 朝の1枚を閉じると夜の1枚(DAY 24)', bool(night) and 'DAY 24' in night and "Let's go around the island." in night, night)   # 181
         t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))"); chk('夜のあいだ ph=night・cur.sp=1', t['ph'] == 'night' and t['cur'].get('sp') == 1, [t['ph'], t['cur']])
         q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(900)
         t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))"); d = t['days'][-1] if t['days'] else {}

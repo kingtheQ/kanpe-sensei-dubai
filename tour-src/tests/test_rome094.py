@@ -59,7 +59,7 @@ chk('B: 出発は鉄道: flight / plane / gate / boarding / airport を使わな
 chk('B: チューリッヒは直通でなく、ミラノで乗り換え(no direct train・change in Milan が出る。「直通」と言わない)', 'no direct train' in txt['rom_dep_ticket1'].lower() and 'change in milan' in txt['rom_dep_ticket1'].lower() and 'no direct train' in txt['rom_dep_platform1'].lower() and 'change in milan' in txt['rom_dep_train1'].lower() and 'direct train to zurich' not in re.sub(r'no direct train to zurich', '', dep))
 chk('B: 発車標の場面で、ホーム番号がまだ出ていない(two dashes)と教える', 'not on the board yet' in txt['rom_dep_platform1'].lower() and 'two dashes' in txt['rom_dep_platform1'].lower())
 chk('B: 乗り場・空港駅の窓口の場面の語(rom_taxi1)に 55 ユーロ・正規(white / Roma)', 'roma' in txt['rom_info1'].lower() and 'white' in txt['rom_info1'].lower())
-chk('B: 荷物が出てこない場面は、受取所を出る前に窓口へ(Before you leave the hall)', 'before you leave the hall' in txt['rom_bag1'].lower())
+chk('B: ローマの荷物の場面は「ベルトの番号が急に変わる」小さな困りごと。荷物ロストは全編でニューヨーク1回だけ(タスク182)なので、届け出の言葉(not come out・Before you leave the hall)は出さない', all(w in txt['rom_bag1'].lower() for w in ['screen', 'belt seven', 'changed']) and not re.search(r'not come out|before you leave the hall|baggage desk|missing', txt['rom_bag1'].lower()))
 chk('B: 個人名を入れていない(Mr / Ms / Sig / Marco など)', not re.search(r"\b(mr|mrs|ms|sig|signor|signora|marco|giulia|luca)\b", TL))
 chk('B: 台本の話者は 13 の声(m_*)で、build の SP に全部ある', all(re.search(r"SP\.%s=" % s, rom) for s in ['m_bag', 'm_tout', 'm_info', 'm_rank', 'm_driver', 'm_rail', 'm_gelato', 'm_shop', 'm_front', 'm_tk', 'm_board', 'm_pax', 'm_cond']))
 # ---------- C. ブラウザで10場面 ----------

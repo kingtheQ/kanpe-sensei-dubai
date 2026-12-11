@@ -51,8 +51,16 @@ function winRun(){
  if(k==='win_rec')winRecBuild();
  if(k==='win_back'){W.bk=1;storeSave()}
  var vid=winVid(k),pl=PBY.ticket;
- if(k==='win_pass'){save.ticket='star';W.pick='star';W.done=1;storeSave();startVid(pl,vid,'hub');return}
+ if(k==='win_pass'){save.ticket='star';W.pick='star';W.done=1;storeSave();
+  if(window.__CHK){startVid(pl,vid,'hub');return}   /* チェックモードは ticket_star の会話を従来どおり見られる */
+  ticketSilent(pl);return}   /* タスク180: 通常の流れでは ticket_star の会話(5往復)を飛ばし、場面の終わりの処理だけ行う */
  startVid(pl,vid,'win')}
+/* タスク180: ticket_star の会話を飛ばして「場面が終わった」処理だけ行う。券(setTicket)・費用の記録(note の ticket)・見たしるし(save.seen)・搭乗券の束(bundle)・羽田への切りかえは、
+   会話を遊んだときと同じ finishScene を通るので変わらない。羽田のチェックインで搭乗券をもらうのは hnd_checkin_star(従来どおり) */
+function ticketSilent(pl){
+ var d=DLG.ticket_star;G.sid++;clearTimers();stopSay();
+ G.scene={id:pl.id,vid:'ticket_star',pl:pl,d:d,turns:[],words:d.words,pitch:1,from:'hub',anim:null,lastSp:null,tables:null};
+ finishScene()}
 function winAfter(S){var W=save.win,k=WSTEP[W.step];
  if(W.gh===2){W.gh=0;storeSave();winRun();return}
 

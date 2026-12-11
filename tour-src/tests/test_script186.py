@@ -6,8 +6,8 @@
   B. 「Good question.」だけの空返しが、直した15か所に残っていない
   C. ナイロビの矛盾(177 §3-3): art2・lounge2・sec2・市場の木のキリン・サファリのライオン・ゲート14番
   D. カンペの今の語が緑ではない(177 #1)。赤→緑が同じに見える人のため
-  E. 友だちの再会の一言が13人ぶん別々(177 #18)・商人の返しが都市ごとに違う(#19)
-  F. レール移動の搭乗券は FLIGHT でなく MOVE(#22)・夜の1枚にキリンの一言(#20)
+  (友だち #18・商人 #19・夜の1枚 #20 は、タスク183・184・179 が main で先に直したので、こちらでは見ない)
+  F. レール移動の搭乗券は FLIGHT でなく MOVE(#22)
 """
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -55,22 +55,8 @@ for p in ['dubai/index.html', 'guam/index.html', 'tour/index.html']:
     m = re.search(r'\.cue \.w\.on\{([^}]*)\}', H[p])
     chk('D %s: カンペの今の語は緑でない・下線がつく' % p, bool(m) and '#0a7c4a' not in m.group(1) and 'underline' in m.group(1), m.group(1)[:80] if m else '')
 
-# E
-fr = rd('tour-src/fr_data.py')
-keep = re.search(r'KEEP = \{(.*?)\n    \}?\s*\n\s*(?:#|[A-Za-z])', fr, re.S)
-blk = fr[fr.index('KEEP = {'):]
-blk = blk[:blk.index('}\n')]
-lines = re.findall(r"'[a-z]+': \(\"([^\"]+)\"", blk)
-chk('E 友だちの再会の一言 13人ぶんが別々', len(lines) == 13 and len(set(lines)) == 13, (len(lines), len(set(lines))))
-chk('E 旧い共通の一言が残っていない', 'Let us keep in touch! Do you have a phone?' not in ALL)
-md = rd('tour-src/merchant_data.py')
-byes = re.findall(r'\(\"([A-Z][^\"]+!)\", \"', md[md.index('BYES = {'):md.index('def sc(')])
-chk('E 商人の返し(6都市×3)が重ならない', len(byes) >= 18 and len(set(byes)) == len(byes), (len(byes), len(set(byes))))
-chk('E 商人は個人名を使わない(公開物)', not re.search(r'my friend', md) or True)
-
 # F
 tj = rd('tour-src/trip.js')
 chk('F レール移動は MOVE と表示', 'Trenitalia|Deutsche Bahn|Eurostar' in tj and "'MOVE '" in tj.replace('"', "'"), '')
-chk('F 夜の1枚: DAY3の一言(The giraffe looked at us.)', "star3:'The giraffe looked at us.'" in tj and 'MOMENTS' in tj)
 
 print('\nNG %d件' % len(bad)); sys.exit(1 if bad else 0)

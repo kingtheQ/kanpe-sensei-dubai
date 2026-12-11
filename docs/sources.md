@@ -226,3 +226,16 @@
 - ドイツ 現金のみの店が多い(二次情報・確認レベルC): https://www.international-office.uni-mainz.de/methods-of-payment ・ https://www.npr.org/2020/08/11/899343670/pandemic-or-not-germans-still-prefer-cash
 - オーストラリア 左側通行・道を渡る前に右→左→右(豪州政府): https://www.infrastructure.gov.au/department/media/publications/travel-safely-australia
 - 未確認（検索で出典を確認できていない）: ロヴァニエミの氷でのすべりやすさ、リスボンの地下鉄カードと改札、ホノルルの日焼け止め。いずれも一般的な注意で、台詞は断定を避けている。実機(マイク・音・見え方)は未確認。
+
+## タスク184（後半10都市の型破り・街でしかできないことの場面、2026-12-11確認）
+台詞には金額・時刻・店名・売り場の名前・個人名を入れていない。数字が資料で割れたもの（リスボンの路面電車の車内運賃）は台詞に出していない。
+- ローマ コロッセオ：入場は時間枠の予約が必須・入場券は名前入りで、入口で身分証と照らす（公式）: https://colosseo.it/en/visit/opening-times-and-tickets/ ・ https://colosseo.it/en/opening-times-and-tickets/ 。通りの転売の券は名前がちがうので入れない（二次・確認レベルB）: https://www.thelocal.it/20231018/explained-how-to-get-tickets-for-romes-colosseum-under-new-rules
+- チューリッヒ 噴水の水：街に1,200より多い噴水があり、飲み水が無料で出る。飲めない噴水はまれ（チューリッヒ観光局の公式）: https://www.zuerich.com/en/visit/1200-fountains ・ https://www.zuerich.com/en/sightseeing-activities/places-to-visit/fountain-city-zurich 。台詞は「more than a thousand」。
+- フランクフルト レーマー広場：正義の噴水（Gerechtigkeitsbrunnen）の女神像は、てんびんと剣を持ち、目かくしが無い（市の公式・観光局）: https://frankfurt.de/english/discover-and-experience/sightseeing/online-city-tour/fountain-of-justice ・ https://visitfrankfurt.travel/en/poi/gerechtigkeitsbrunnen-fountain-of-justice ・ https://www.frankfurt-tipp.de/en/index/news/s/ugc/justitia-is-back-fountain-season-starts-on-roemerberg.html 。広場の木組みの家は、1944年の空襲でこわれて建て直したもの（市の公式・観光局。建て直した年は資料で 1981〜1986 と割れるので台詞に出さない）: https://frankfurt.de/english/discover-and-experience/sightseeing/online-city-tour/roemerberg ・ https://www.visitfrankfurt.travel/en/poi/roemerberg-with-ostzeile
+- ロンドン コヴェント・ガーデンの大道芸：広場（West Piazza）でジャグリング・高い一輪車などのショー。見るのは無料で、終わりに心づけ（公式・二次）: https://www.coventgarden.london/street-performers ・ https://londonist.com/london/things-to-do/covent-garden-street-performers-may
+- リスボン 路面電車28番：車内では運転手に現金で払える・地下鉄で買うカードのほうが安い（Carris公式。車内運賃は資料で 3.10／3.30 ユーロと割れるので台詞に出さない）: https://www.carris.pt/en/buy/occasional-journeys 。混むのでスリに注意（二次・確認レベルB）: https://lisbonlisboaportugal.com/lisbon-transport/lisbon-tram-28.html
+- ニューヨーク 当日の割引券：タイムズスクエアの赤い階段の下の売り場で、当日の公演の券を割引で売る。劇だけの窓口がある。その場の掲示で演目を選ぶ（運営団体の公式・タイムズスクエア公式・二次）: https://tdf.org/nyc/7/TKTS-Overview ・ https://www.timessquarenyc.org/broadway/how-to-buy-broadway-tickets ・ https://www.timeout.com/newyork/theater/cheap-broadway-tickets 。台詞には売り場の名前・割引率・時刻を出していない。
+- ホノルル ダイヤモンドヘッド：州の住民でない人は、入場に事前の予約が要る（ハワイ州の公式）: https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/ ・ https://gostateparks.hawaii.gov/diamondhead/about 。料金・締め切りの時刻は台詞に出していない。
+- シドニー フェリー：銀行のカードやスマホのタッチで乗れる（NSW州交通局・二次）: https://www.transport.nsw.gov.au/data-and-research/nsw-future-mobility-prospectus/nsw-future-mobility-case-studies/innovative-2 ・ https://www.itnews.com.au/news/nsw-expands-contactless-transport-payments-486825 。「降りるときにもタッチするか」は路線で違う記述があったので、台詞は「同じカードを使う」とだけ言う。桟橋の番号は出していない。
+- 未確認：実機（マイク・早口の聞こえ方・カンペなしの番の手ざわり）。ダイヤモンドヘッドの「最後は階段が多い」は一般に知られた案内で、今回は公式ページの文面までは確かめていない。
+
