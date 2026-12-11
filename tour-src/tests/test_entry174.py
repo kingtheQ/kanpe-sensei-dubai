@@ -82,12 +82,12 @@ with sync_playwright() as pw:
         ctx.close()
         # (c) スパルタの日
         sd = json.dumps(json.dumps(sparta_seed()))
-        ctx, pg = openp(page, '', "localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1','{\"seen\":{},\"ticket\":\"ow\"}');" % sd)
+        ctx, pg = openp(page, '', "localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1','{\"seen\":{\"hnl_ev_sea\":1},\"ticket\":\"ow\"}');" % sd)   # タスク185: ホノルルのスパルタの日には「海の出来事」(hnl_ev_sea)を1回だけ足した。ここは練習画面の入口の点検なので 見たことにして 従来どおりの動きを確かめる(出来事そのものは test_ending185)
         pg.wait_for_timeout(1000); o = pg.evaluate(OV)
         if o and 'DAY 24' in o:
             pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(1800)
             p = pg.evaluate(PRACTICE); n = pg.evaluate(OV); ph = pg.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1')).ph")
-            okc = 'plan' not in o and none_open(p) and bool(n) and 'Good night' in n and ph == 'night'
+            okc = 'plan' not in o and none_open(p) and bool(n) and "Let's go around the island." in n and ph == 'night'   # 181: 夜の1枚は ルルの一言(表にない日は翌日の朝のひとこと)
             chk('%s (c) スパルタの日: 朝の1枚のあと練習の画面なし・夜の1枚で終わる' % name, okc, [o, p, n, ph])
         else:
             okc = None; print('--  %s (c) このページでは朝の1枚が出ない(旅の記録を読まないページ)' % name, o)

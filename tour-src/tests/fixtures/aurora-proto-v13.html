@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>オーロラ試作 v2</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}
+  canvas{display:block;width:100%;height:100%}
+  #kl{position:fixed;left:50%;bottom:9.5%;transform:translateX(-50%);height:11%;pointer-events:none;
+      filter:drop-shadow(0 0 6px rgba(120,255,170,.25))}
+  #cap{position:fixed;left:0;right:0;bottom:16px;text-align:center;color:#cfe8d8;
+       font-family:sans-serif;font-size:14px;letter-spacing:.18em;opacity:.8;pointer-events:none}
+</style></head><body>
+<canvas id="gl"></canvas>
+<img id="kl" src="king-lulu-t.png" alt="">
+<div id="cap">出はじめ ― かすかな光</div>
+<script>
+const cv=document.getElementById('gl'), gl=cv.getContext('webgl');
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;} addEventListener('resize',rs); rs();
+const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const fs=`precision highp float;uniform vec2 R;uniform float T;uniform float S;uniform float GROW;uniform float COR;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.55;}return v;}
+void main(){
+ vec2 uv=gl_FragCoord.xy/R; float t=T*.028;
+ vec3 col=mix(vec3(.006,.012,.034),vec3(.001,.002,.010),uv.y);
+ vec2 sp=uv*vec2(R.x/R.y,1.)*90.;
+ float st=step(.9975,h(floor(sp)))*(0.55+0.45*sin(T*.9+h(floor(sp))*40.));
+ col+=vec3(st)*smoothstep(.22,.6,uv.y)*.85;
+ vec3 acol=vec3(0.);
+ float edge=smoothstep(0.,.20,uv.x)*smoothstep(1.,.80,uv.x);
+ for(int i=0;i<2;i++){
+   float fi=float(i);
+   // presence: large-scale only, and it never breaks the sheet's lower edge
+   float seed=fbm(vec2(uv.x*1.4+fi*9.3, fi*5.1+t*.16));
+   float patch=smoothstep(1.02-GROW*.8, 1.5-GROW*.8, seed+GROW*.3);
+   // the sheet: ONE coherent lower border (low frequency only), shared by every ray
+   float arc=(uv.x-.5)*.20*sin(t*.35+fi)+(fbm(vec2(uv.x*1.1+fi*3.,t*.18))-.5)*.26*GROW;
+   float fold=fbm(vec2(uv.x*2.4+fi*7.,t*.35+fi*3.))*.13*GROW;
+   float border=.57-fi*.02-GROW*.04+arc+fold;
+   float hgt=uv.y-border;
+   // brightness peaks AT the border, decays upward; below the border a short clean cut (no rays, no spikes)
+   float prof=smoothstep(-.05,.005,hgt)*exp(-max(hgt,0.)*3.2);
+   // fold shading: parts of the sheet facing us are brighter (slow variation, same scale as the folds)
+   float shade=.75+.5*fbm(vec2(uv.x*2.4+fi*7.+.37,t*.35+fi*3.));
+   // rays live only in the body above the border, bend with the drape, fade with height
+   float wx=uv.x+(arc+fold)*1.3+hgt*.10*sin(uv.x*5.+t*.5+fi*2.);
+   float ang=atan(uv.x-.5,1.38-uv.y);
+   float rays=.5+.5*fbm(vec2(mix(wx*(20.+GROW*14.),ang*46.,COR*.7)+fi*13.,t*.8));
+   float raymix=mix(1.,rays,.55*exp(-max(hgt,0.)*1.4))*step(0.,hgt)+step(hgt,0.)*1.;
+   float gain=mix(.45,1.,patch);
+   float inten=prof*shade*raymix*S*gain*(i==0?.9:.35)*(.25+.75*edge);
+   float region=fbm(vec2(uv.x*1.3+fi*2.7, fi*8.));
+   vec3 c=mix(vec3(.36,.92,.52),vec3(.30,.85,.75),region*.8);
+   c=mix(c,vec3(.85,.55,.95),smoothstep(.22,.55,hgt)*patch*.8);
+   c=mix(c,vec3(.95,.45,.75),smoothstep(.62,.85,region)*patch*.5);
+   c=mix(c,vec3(.75,.95,.45),exp(-abs(hgt-.01)*16.)*.55);
+   float lum=dot(c,vec3(.35,.5,.15));
+   c=mix(vec3(lum)*vec3(.92,1.05,.95),c,clamp(.30+inten*1.6,0.,1.));
+   acol+=c*inten;
+   float core=pow(patch*rays,3.5)*prof*S*(i==0?.30:.10);
+   acol+=vec3(.08,.95,.42)*core;
+ }
+ acol=mix(vec3(dot(acol,vec3(.35,.5,.15))),acol,1.3);
+ acol+=vec3(.30,.85,.55)*COR*.10*exp(-abs(uv.x-.5)*2.5)*smoothstep(.55,.95,uv.y)*S;
+ acol=min(acol,vec3(.72));
+ col+=acol*.6;
+ col+=vec3(.03,.10,.06)*exp(-abs(uv.y-.50)*6.)*S*.4;
+ float hill=.20+.045*fbm(vec2(uv.x*3.,7.));
+ float snow=smoothstep(hill,hill-.012,uv.y);
+ vec3 scol=mix(vec3(.05,.08,.13),vec3(.10,.16,.22),fbm(uv*14.));
+ scol+=acol*.18*snow;
+ col=mix(col,scol,snow);
+ float tree=smoothstep(hill+.055,hill+.045,uv.y)*(1.-snow);
+ col=mix(col,vec3(.01,.02,.03),tree*.85);
+ gl_FragColor=vec4(col,1.);
+}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));
+gl.linkProgram(pr);gl.useProgram(pr);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uS=gl.getUniformLocation(pr,'S'),uG=gl.getUniformLocation(pr,'GROW'),uC=gl.getUniformLocation(pr,'COR');
+const cap=document.getElementById('cap');
+const CYCLE=105; let start=performance.now();
+addEventListener('pointerdown',()=>{start=performance.now();});
+function ss(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);}
+function envelope(p){
+  // 0-18% faint appear, 18-48% grow to curtains, 48-66% peak, 66-92% fade, 92-100% quiet
+  let s;
+  if(p<.18) s=.04+.20*ss(0,.18,p);
+  else if(p<.48) s=.24+.76*ss(.18,.48,p);
+  else if(p<.66) s=1.0;
+  else if(p<.92) s=1.0-.96*ss(.66,.92,p);
+  else s=.04*(1-ss(.92,1,p));
+  return s;
+}
+let lastPhase='';
+(function loop(ms){
+ const p=((ms-start)/1000%CYCLE)/CYCLE;
+ const S=envelope(p), G=ss(.10,.55,p);
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(uR,cv.width,cv.height);
+ gl.uniform1f(uT,ms/1000);gl.uniform1f(uS,S);gl.uniform1f(uG,G);gl.uniform1f(uC,ss(.46,.55,p)*(1-ss(.64,.72,p)));
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ const ph=p<.18?'出はじめ ― かすかな光':p<.48?'そらに広がっていく':p<.66?'カーテンの最盛期':p<.92?'ゆっくり消えていく':'静かな星空 ― また始まります（タップで最初から）';
+ if(ph!==lastPhase){cap.textContent=ph;lastPhase=ph;}
+ requestAnimationFrame(loop);
+})(0);
+</script></body></html>

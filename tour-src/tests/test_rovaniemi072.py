@@ -126,12 +126,12 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     # ---------------- (5) 旅の骨組み ----------------
     pg = newpage(br, seed(5, 11, 11)); dismiss(pg)
-    r = pg.evaluate("(function(){var T=TRIP;return {ow:[T.ROWS.ow[10][5],T.ROWS.ow[11][5],T.ROWS.ow[12][5]],star:[T.ROWS.star[6][5],T.ROWS.star[7][5],T.ROWS.star[8][5],T.ROWS.star[9][5]],"
+    r = pg.evaluate("(function(){var T=TRIP;return {ow:[T.ROWS.ow[10][5],T.ROWS.ow[11][5],T.ROWS.ow[12][5]],star:[T.ROWS.star[7][5],T.ROWS.star[8][5],T.ROWS.star[9][5],T.ROWS.star[10][5]],"
                     "cap:[T.ROWS.ow[10][4],T.ROWS.ow[11][4],T.ROWS.ow[12][4],T.ROWS.star[10][4],T.ROWS.star[11][4]],g:T.GROUPS,pg:T.PLACEGRP,mg:{stay:[T.lockedMode('stay'),T.modeHidden('stay')],dep:[T.lockedMode('dep'),T.modeHidden('dep')],arr:[T.lockedMode('arr'),T.modeHidden('arr')]},"
                     "stay:__T.PLACES_RSTAY.map(function(p){return [p.id,p.x,p.y]}),dep:__T.PLACES_RDEP.map(function(p){return [p.id,p.x,p.y]}),arr:__T.PLACES_RARR.map(function(p){return [p.id,p.x,p.y]}),tot:__T.TOUR_IDS.length,hour:T.HOUR}})()")
     chk('oneworld: 11日目=rvn_stay・12日目=rvn_night・13日目=rvn_dep', r['ow'] == [['rvn_stay'], ['rvn_night'], ['rvn_dep']], r['ow'])
     # 157: スター券の表を正本ルートに差し替え(全都市の GROUPS をルート順に最低1回ずつ載せる指示のため、rvn_night もスターの9日目に入った)
-    chk('Star(157): 7日目=doh_dep+rvn_arr・8日目=rvn_stay・9日目=rvn_night・10日目=rvn_dep+ath_arr', r['star'] == [['doh_dep', 'rvn_arr'], ['rvn_stay'], ['rvn_night'], ['rvn_dep', 'ath_arr']], r['star'])
+    chk('Star(157・187でDAY 5を2日に分けたので +1): 8日目=doh_dep+rvn_arr・9日目=rvn_stay・10日目=rvn_night・11日目=rvn_dep+ath_arr【旧表記→】7日目=doh_dep+rvn_arr・8日目=rvn_stay・9日目=rvn_night・10日目=rvn_dep+ath_arr', r['star'] == [['doh_dep', 'rvn_arr'], ['rvn_stay'], ['rvn_night'], ['rvn_dep', 'ath_arr']], r['star'])
     chk('Star の旅程に rvn_night は1回だけ(157)', json.dumps(pg.evaluate("TRIP.ROWS.star")).count('rvn_night') == 1)
     chk('rvn_stay は4場所×2場面', r['g']['rvn_stay'] == [['rvn_village1', 'rvn_village2'], ['rvn_post1', 'rvn_post2'], ['rvn_santa1', 'rvn_santa2'], ['rvn_reindeer1', 'rvn_reindeer2']])
     chk('rvn_night は1場所×2場面', r['g']['rvn_night'] == [['rvn_hotel1', 'rvn_hotel2']])
