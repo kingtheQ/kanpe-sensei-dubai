@@ -91,7 +91,7 @@ def build_index(main, city, ev_slots, ending=False):
                                                               {'v': 'PA meal', 'p': 'hplane', 'n': '機内食の場面だけ', 'k': 'pa', 'a': 'meal'}]})
         m = re.search(r"var WSTEP=\[([^\]]*)\]", main)
         ws = re.findall(r"'([^']+)'", m.group(1)) if m else []
-        if ws: groups.append({'t': '窓口の流れ(選んだ段から先へ進む)', 'r': [{'v': 'win_desk', 'p': 'ticket', 'n': '世界一周デスク', 'k': 'desk'}] + [{'v': w, 'p': 'ticket', 'n': '窓口', 'k': 'win'} for w in ws]})
+        if ws: groups.append({'t': '窓口の流れ(選んだ段から先へ進む)', 'r': [{'v': 'sage_rev', 'p': 'sage', 'n': '賢者(逆再生・188)', 'k': 's'}, {'v': 'win_desk', 'p': 'ticket', 'n': '世界一周デスク', 'k': 'desk'}] + [{'v': w, 'p': 'ticket', 'n': '窓口', 'k': 'win'} for w in ws]})
         groups.append({'t': 'エンディング', 'r': [{'v': 'ending', 'p': '', 'n': 'エンディング', 'k': 'none', 'why': ENDING_WHY}]})
     COUNTS[city] = sum(len(g['r']) for g in groups)
     return json.dumps({'city': city, 'cities': [{'id': c, 'n': n} for c, n in CITIES], 'groups': groups}, ensure_ascii=False, separators=(',', ':'))

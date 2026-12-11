@@ -41,7 +41,8 @@ def add(D):
             O('aisle', "Can I have an aisle seat, please?", "通路側の席をお願いできますか。", card='通路側', ico='🚶',
               rep=("Yes, an aisle seat.", "はい、通路側です。"))],
            cards=1, fork={'tw': ['window seat']}),
-        ("Your flight leaves late tonight.", "便は今夜おそくに出発します。", "*What* *time* *does* *boarding* *start*?", "搭乗は何時からですか。"),
+        ("Your ticket starts tonight, and your trip can be ten days to one year.", "券は今夜から使います。旅は10日から1年までです。",   # タスク188: 決まり(10日〜1年)は、券を初めて使うここで初めて言う(window_data.RULE_JIT)
+         "*What* *time* *does* *boarding* *start*?", "搭乗は何時からですか。"),
         ("About forty minutes before. Here are your boarding passes. Have a good trip!", "出発の約40分前です。こちらが搭乗券です。よい旅を！", "*Thank* *you*. *See* *you* *later*!", "ありがとう。またあとで！")],
         [("check in", "チェックインする"), ("suitcase", "スーツケース"), ("window seat", "窓側の席"), ("boarding pass", "搭乗券"), ("tonight", "今夜")], conv=1, flow2=1)
 

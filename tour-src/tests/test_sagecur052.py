@@ -3,6 +3,7 @@
 賢者の質問リストを開いた時の▶初期位置を、完了(✓)の組み合わせごとに確認する。
  - 180で賢者の項目は2つ(sage_1・sage_3)。1つ完了→2番目 / 全部完了→1番目 / 完了なし→1番目 / 2番目だけ完了→1番目
  - 「マップに もどる」は初期位置にならない / ✓表示・項目・並びは変わらない
+ - 188: 通常モードではメニューを出さない(逆再生の賢者)ので、チェックモードのメニューで確かめる
 リポジトリの生成物は書き換えない。マイク・実機は確認できない。"""
 import os, sys, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
@@ -36,7 +37,11 @@ srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
-    p = ctx.new_page(); p.route('**/tour/index.html', hooked); p.goto(base + '/tour/index.html'); p.wait_for_timeout(2000)
+    # タスク188: 通常モードの賢者の広間はメニューを出さず、逆再生の4行(test_opening188)。メニューと▶の初期位置の決まりはチェックモードに残るので、そこで確かめる。
+    #           チェックモードで先頭に足した「(188) Sage: reverse voice」(sage_rev)は、ここでは外して従来の2項目で見る
+    import re as _re
+    p = ctx.new_page(); p.route(_re.compile(r'/tour/index\.html'), hooked); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(2000)
+    p.evaluate("()=>{var pl=__T.PBY.sage;pl.menu=pl.menu.filter(function(m){return m[1]!=='sage_rev'})}")
     for name, done, want in CASES:
         r = p.evaluate("""([done])=>{var T=window.__T;T.save.seen={};done.forEach(function(v){T.save.seen[v]=1});
           T.enterHub(T.PBY.sage);var bs=[].slice.call(document.querySelectorAll('.dqbox .dq'));

@@ -1415,7 +1415,7 @@ def wmap_rows():
             row += '#' if any(inside(lon, lat, pg) for pg in polys) else '.'
         rows.append(row)
     return rows
-WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET))
+WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False))   # タスク188: 逆再生の賢者の字幕と音声ファイル名
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chk165_index
@@ -1974,6 +1974,10 @@ o = rep(o, KBASE, KBASE + "K.sage=K.hall;K.tdesk=K.info;K.rtdesk=K.info;"
 o = rep(o, "if(G.view==='map'&&MODE!==k)setMode(k)",
         "if(G.view==='map'&&MODE!==k){if(k!=='sage'&&!save.ticket&&!window.__CHK){setMode('sage');G.at='ticket';placeWalkers('ticket',true);return}setMode(k)}")
 o = rep(o, REC, record('ナイロビ', True))
+# ---- タスク188: 冒頭の再構成。最初の賢者は逆再生の固定音声＋日本語字幕(window.js の revScene)。チケットはプレイヤーが選ぶ(pickScene)。
+#      通常モードで賢者の広間に入ると、メニュー(英語の会話 sage_1・sage_3 と英語の呼びかけ)ではなく、逆再生の4行から。チェックモードは従来のメニュー＋「188」の入口 ----
+o = rep(o, "if(S.d.hook==='desk'){deskScene(S);return}", "if(S.d.hook==='desk'){deskScene(S);return}if(S.d.hook==='rev'){revScene(S);return}if(S.d.hook==='pick'){pickScene(S);return}")
+o = rep(o, "function enterHub(pl){\n", "function enterHub(pl){\n if(pl&&pl.id==='sage'&&!window.__CHK&&!save.ticket){revStart();return}\n")
 o = trip_patches(o, 'tour')
 o = rep(o, "if(MODE!=='arr'&&MODE!=='dep')return false;", "if(MODE!=='arr'&&MODE!=='dep'&&MODE!=='hdep')return false;")   # 羽田の出発も、上から順に開く
 o = rep(o, "setMode('hdep');showMap();return}showMap();", "setMode('hdep');showMap();return}showMap();})")
@@ -2037,7 +2041,7 @@ o = rep(o, "else if(k==='sparkle'){tone(1568", "else if(k==='pachime'){chime(t0,
 o = rep(o, "if(S.pl.id==='qplane'){worldAt('nairobi');", "if(S.pl.id==='qplane'){if(window.PA)PA.discard();worldAt('nairobi');")
 o = rep(o, "if(S.pl.id==='hplane'){worldAt('haneda');", "if(S.pl.id==='hplane'){if(window.PA)PA.discard();worldAt('haneda');")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode(save.ticket?(hdepOn()?'hdep':(hretOn()?'hret':'arr')):'sage');\n"
-        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){enterHub(PBY.sage);runStory('sage_1')}},'tour')}\nvar phoQ")
+        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){revStart()}},'tour')}if(window.__CHK){try{PBY.sage.menu.unshift(['(188) Sage: reverse voice','sage_rev'])}catch(e){}}\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056: ?check=1 のときだけ効く(専用の記録)
 os.makedirs(os.path.join(ROOT, 'tour'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'index.html'), 'w', encoding='utf-8').write(o)

@@ -173,6 +173,16 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 /* 世界一周デスク(タスク130): 決まりのカード。voice.css の .vcons(同意の1枚)と同じ紙。番号つきの5行と、eチケットの一言 */
 .vdesk{padding:10px 12px}.vdesk ol{margin:0 0 6px;padding-left:1.4em}.vdesk li{margin-bottom:5px;font-size:14px;line-height:1.4}
 .vdesk .vet{margin:4px 0 0;padding-top:6px;border-top:2px solid var(--brown);font-size:14px}
+
+/* タスク188: チケットを選ぶ(物としての券2枚)。色は搭乗券(trip.js の .tp-star/.tp-ow)と同じ。英文だけ */
+.tkpick{display:flex;gap:10px;justify-content:center;align-items:stretch;padding:6px 4px}
+.tkc{flex:1 1 0;max-width:170px;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 10px 10px 12px;font:inherit;color:#10131f;background:#fff6d8;border:3px solid #2a1a10;border-radius:6px;box-shadow:0 4px 0 #2a1a10;cursor:pointer;text-align:left;position:relative;transition:transform .35s steps(4),opacity .35s steps(4)}
+.tkc-star{border-top:14px solid #c8182a}.tkc-ow{border-top:14px solid #143fb0}
+.tkc .tkn{font-size:15px;font-weight:800;line-height:1.2}
+.tkc .tkr{font-size:12px;letter-spacing:.06em;color:#5a4a2c}
+.tkc .tkl{font-size:14px;font-weight:700;margin-top:auto}
+.tkc:focus-visible,.tkc:hover{transform:translateY(-4px)}
+.tkpick.took .tkc{opacity:.25}.tkpick.took .tkc.take{opacity:1;transform:translateY(-14px)}
 /* 声(タスク016): 同意の1枚・せっていの注記 */
 .vcons{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto;font-size:15px;line-height:1.55;font-weight:700}
 .vcons .vh{font-size:22px;font-weight:900;margin-bottom:6px}
@@ -2871,7 +2881,7 @@ function startVid(pl,vid,from){
  G.view='scene';G.ti=0;G.tries=0;$m('mapView').hidden=true;$m('sceneView').hidden=false;
  startScene()}
 function startScene(){
- clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}
+ clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}if(S.d.hook==='rev'){revScene(S);return}if(S.d.hook==='pick'){pickScene(S);return}
  if(S.d.story)applyCtx(S.turns[0].ctx);
  setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';
  if(S.d.auto){if(S.d.fx)evFx(S.d.fx);if(S.d.frmus){try{Snd.go(S.d.frmus)}catch(e){}}later(700,function(){playInter(-1,npcTurn)});return}
@@ -4379,6 +4389,7 @@ ANIM.show={
 
 /* ---------- ホテルの部屋(ドラクエ風メニュー) ---------- */
 function enterHub(pl){
+ if(pl&&pl.id==='sage'&&!window.__CHK&&!save.ticket){revStart();return}
  G.sid++;clearTimers();stopSay();Snd.go(G.snd=pl.snd||pl.id);
  G.scene={id:pl.id,vid:null,pl:pl,d:{who:''},turns:[],words:[],pitch:1,hub:true,anim:null,lastSp:null};
  resetOUT();speaker=null;applyCtx({bg:pl.hubBg||'room',who:'',sp:null,hero:pl.hubHero||'kandura',lulu:'plain',gold:1});
