@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, ktv_data, box_data
+import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 
@@ -310,15 +310,16 @@ SGCITY = [
  place('sghawk', 'ホーカーセンター', 'cafe', 24, 18, '🍗', ['ホーカーセンター', 'チキンライスを頼む'], ['sin_hawker1']),
  place('sgstreet', 'マリーナベイ', 'souk', 72, 46, '📸', ['マリーナベイの遊歩道', 'マーライオンの前で写真を頼む'], ['sin_street1']),
  place('sghotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテルのフロント', 'チェックインと、明日の朝食'], ['sin_hotel1']),
- place('sgktv', 'カラオケ', 'hall', 72, 78, '🎤', ['カラオケの受付', '部屋を頼んで、ルルと歌う'], ['sin_ktv1']),
- # タスク176: カラオケボックス(寄り道。曲を選んでテロップつきで歌う。採点なし・保存なし)。SIN_IDS と trip.js の GROUPS/PLACEGRP には入れない
- place('sgbox', 'カラオケボックス', 'hall', 28, 47, '🎶', ['カラオケボックス', 'ルルと曲を選んで、テロップを見ながら歌う'], ['sin_box1'])]
+ place('sgktv', 'カラオケ', 'hall', 72, 78, '🎤', ['カラオケの受付', '部屋を頼んで、ルルと歌う'], ['sin_ktv1'])]
+# タスク178: カラオケの入口は受付(sgktv / sin_ktv1)ひとつだけ。タスク176 の部屋 sin_box1 は、地図のスポットを持たず、受付の会話が終わったあとにだけ進む先(finishScene → startVid)。
+# 旧プレイヤー(タスク132 の ktv.js)は撤去した。sin_box1 は SGCITY に入れない(地図・チェックモードの場所・SIN_IDS・保存・進行・日に入らない)。登場順(play_order)にだけ、受付のすぐ後ろに置く
+SGROOM = [dict(id='sgktv_room', v=['sin_box1'])]
 SGDEP = [
  place('sgcheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['sin_dep_checkin1'], seq=1),
  place('sgboard', '出発案内', 'hall', 72, 46, '📋', ['出発案内板', 'バンコク行きのゲートを探す'], ['sin_dep_board1'], seq=1),
  place('sggate', '搭乗口の保安検査', 'info', 28, 78, '🛃', ['搭乗口の保安検査', 'パソコン・水筒・ポケット'], ['sin_dep_gate1'], seq=1)]
-SIN_IDS = [i for p in SGARR + SGCITY + SGDEP for i in p['v'] if i != 'sin_box1']   # タスク176: カラオケボックスは「かいわ n / N」の数・保存の記録に入れない寄り道
-ORDER_GROUPS['sin'] = [('arr', SGARR), ('city', SGCITY), ('dep', SGDEP)]
+SIN_IDS = [i for p in SGARR + SGCITY + SGDEP for i in p['v']]   # sin_box1 は場所に入っていないので、「かいわ n / N」の数・保存の記録に入らない(タスク176・178)
+ORDER_GROUPS['sin'] = [('arr', SGARR), ('city', SGCITY + SGROOM), ('dep', SGDEP)]   # 登場順だけ: 受付(sin_ktv1)のすぐ後ろに部屋(sin_box1)
 # ニューヨーク(タスク100 到着4場面＋街3場面＋出発3場面)。到着は飛行機(JFK)で米国の入国審査(CBP)あり。出発はホノルル行きの国内線(出国審査なし)。
 # 背景は実画4枚(art.js の nyc〜)。到着=newyork-arrival-v1(入国審査ホール)・街=newyork-street-v1(タイムズスクエア。タクシー乗り場もこの背景) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。
 # 場所の id は他の都市とぶつからないよう ny〜 にする。店名・ホテル名・航空会社名・便名・ターミナル名は出さない。運賃・タクシー定額・チップの割合・値段・時刻・番号は台詞にも説明にも出さない。
@@ -2340,7 +2341,6 @@ main = MAIN_SIN % dict(dlg=J(frm(dg, 'sin')), sp=SPG, bg=BGS_SIN, world=WORLDJS,
 main += _rd('check.js', main, 'singapore').replace('__OTHER_HREF__', '../sydney/?check=1').replace('__OTHER_LABEL__', 'シドニー').replace('/*CHKX*/', "var a3=el('a','b','バンコクへ(点検モードのまま)');a3.href='../bangkok/?check=1';r2.appendChild(a3);")
 _GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
         'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_box1': 'sinbox', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
-main += _rd('ktv.js').replace('/*KTVDATA*/null', J(ktv_data.table())).replace("/*KARACSS*/''", J(_rd('karaoke.css')))
 main += _rd('box.js').replace('/*BOXDATA*/null', J(box_data.table()))   # タスク176: カラオケボックス(選曲・動画と音源の同期再生・掛け合い)
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
 main += chat_js('sin', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
@@ -2361,7 +2361,7 @@ o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
 o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
 # 最後の場面(搭乗口の保安検査)が終わったら世界マップへ(次の寄港地バンコクへ向かう土台。つなぎはバンコクのタスクのあと)。チェックモードは同じページにもどる
 o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
-        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_ktv1'&&window.__ktvStart){window.__ktvStart(S,function(){showMap()});return}if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*SIN_END*/}")
+        "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_ktv1'&&window.__boxStart){startVid(S.pl,'sin_box1','ev');return}/*タスク178: 受付のあとは部屋(sin_box1)へ。'ev'=友達の割りこみの門(evGate)を通さず、受付から部屋へそのままつなぐ*/if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*SIN_END*/}")
 # 音: 基本は静か。ゆっくりした、やわらかい つま弾き(五音の音型。シャカシャカした高い音は使わない)。実機の音は未確認
 o = rep(o, KBASE, KBASE +
         "K.sin={bpm:function(){return 60},amb:function(){loopNoise(300,.5,.011,.06,.006,'lowpass')},"
