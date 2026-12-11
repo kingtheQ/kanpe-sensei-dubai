@@ -12,12 +12,13 @@
 | 着手 | 2026-12-12 08:0x（JST） |
 
 ## いまの状態
-- 着手直後。note() の記録・drawPhoto・アルバムの現状の実装を読んでいる。
+- 実装・新規テスト（test_photo195 全OK）・報告（195-report-v1.md）まで作成済み。回帰（night181・settle032・balance187・raw032・rest032・bangkok104・star088・entry174・trip030_ending）NG 0。
+- 残り：最新 main を取り込んで生成ページを作り直し → push。
 
 ## 次にやること
-1. 現状の実物を読む（note()・drawPhoto・アルバム・実画 tour/assets/art の命名と場面との対応）。
-2. 実装（実画名の記録・夜の1枚・アルバム・枠比率1.6・古いセーブのフォールバック）。
-3. テスト追加・回帰確認・報告(195-report-v1.md)・最新 main 取り込み→作り直し→プッシュ。
+1. `git fetch` で最新 main を取り込み、`python3 tour-src/build.py` で生成ページを作り直す（cmudict が要る）。
+2. test_photo195 と test_night181 を再実行して push。
+3. 報告の「判断待ち」にキングが答えたら反映する。
 
 ## 前提・メモ
 - 着手前の確認（クレジット残量）：未確認。完成基準と範囲は BRIEF-195 に書かれている。

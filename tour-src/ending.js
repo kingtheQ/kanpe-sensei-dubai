@@ -32,7 +32,8 @@ function polaroid(x,y,w,h,fn,cap,al,csz){
  if(cap)T(cap,x+w/2,y+h-6,csz||6.5,'#6a5a3a')}
 function corners(x,y,w,h){[[x,y,1,1],[x+w-5,y,-1,1],[x,y+h-5,1,-1],[x+w-5,y+h-5,-1,-1]].forEach(function(q){R('#3a2a1c',q[0],q[1],5,2);R('#3a2a1c',q[0]+(q[2]>0?0:3),q[1],2,5*q[3]>0?5:5)})}
 var DAYCV={};
-function dayShot(ph,x,y,w,h){var k=ph?ph.s+'|'+ph.k:'none';if(!DAYCV[k]){var o=document.createElement('canvas');o.width=320;o.height=150;TRIP.mini(o.getContext('2d'),ph||{s:'night',k:'night'});DAYCV[k]=o}
+function dayShot(ph,x,y,w,h){var ar=!!(ph&&ph.a&&TRIP.artReady(ph)),k=ph?ph.s+'|'+ph.k+(ar?'|'+ph.a:''):'none';   /* 195: 実画が読めている写真は 320×200(比率1.6)で作る。読めていない間は今までの絵(キーを分けて、読めたら描き直す) */
+ if(!DAYCV[k]){var o=document.createElement('canvas');o.width=320;o.height=150;if(!(ar&&TRIP.artPhoto(o.getContext('2d'),ph)))TRIP.mini(o.getContext('2d'),ph||{s:'night',k:'night'});DAYCV[k]=o}
  c.imageSmoothingEnabled=false;c.drawImage(DAYCV[k],x,y,w,h)}
 function albumCover(){
  R('#2a1c10',44,14,232,176);R('#6a4428',48,18,224,168);R('#d9a441',56,26,208,2);R('#d9a441',56,176,208,2);R('#d9a441',56,26,2,152);R('#d9a441',262,26,2,152);
@@ -57,7 +58,10 @@ BGS.album=function(ctx,S){
  if(v==='one'){
   polaroid(12,14,296,150,photoDep,'Departure',null,8);
   R('#fff3b0',12,170,296,34);R('#cdbf80',12,170,296,1);T('PROMISE',160,180,7,'#6a5a3a');for(var i=0;i<2;i++)R('#b9ad82',24,188+i*6,272-(i%2)*60,2)}
- else if(v==='day'){var G0=E.dayPg||{};polaroid(12,14,296,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
+ else if(v==='day'){var G0=E.dayPg||{},ar0=!!(G0.ph&&G0.ph.a&&TRIP.artReady(G0.ph));
+  /* 195: 実画(比率1.6)の日は、写真の高さ(135)はそのまま・幅を216にして比率を合わせ、枠を224幅に細くして中央に置く。実画でない日は今までの296幅 */
+  if(ar0)polaroid(48,14,224,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
+  else polaroid(12,14,296,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
   if(!E.noNote)albNote(12,170,296,34,G0.mem||'',G0.note||'')}   /* タスク189: 内訳ページのあいだだけ、写真の下の手書きメモは出さない(アルバム側のメモは185のまま) */
  else if(v==='both'){polaroid(12,30,144,126,photoDep,'Departure',null,7.5);polaroid(164,30,144,126,photoHome,'Home',null,7.5)}
  else{ /* blank / develop: ひだりのページは旅の写真、みぎは まっ白なページ */
@@ -136,6 +140,7 @@ function moneyPage(R0,ST,fwd){
 /* 30日目のアルバム: 1日1ページ(写真+控え+レシートの1行)を、2日目から順にめくる */
 function dayPages(done){
  var pg=TRIP.albumPages(),i=0;
+ pg.forEach(function(P){try{if(P.ph&&P.ph.a)TRIP.artReady(P.ph)}catch(e){}});   /* 195: アルバムの実画を、ページをめくる前に読み込みはじめる */
  (function nx(){if(i>=pg.length){done();return}var P=pg[i++];END.view='day';END.dayPg=P;Snd.fx('page');endSay('Lulu','lulu','Day '+P.d+'. '+P.mem,nx)})()}
 /* E1: 1ページ目(出発の日の写真と約束の紙)→ ページをめくって、最後の白いページ */
 function e1(){
