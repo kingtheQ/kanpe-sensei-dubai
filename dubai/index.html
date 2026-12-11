@@ -67,7 +67,7 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .cue{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 12px 10px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;align-content:center;flex:1;min-height:0;position:relative}
 .cue .w{font-weight:800;font-size:28px;color:#6b6552;transition:transform .12s,color .12s}
 .cue .w.s{font-size:52px;line-height:1.15;font-weight:900;color:var(--strong)}
-.cue .w.on{transform:scale(1.15);color:#0a7c4a}
+.cue .w.on{transform:scale(1.15);color:var(--ink);font-weight:900;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}
 .wchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 6px}.wchip{font:inherit;font-weight:800;font-size:20px;min-height:46px;padding:8px 14px;border:3px solid var(--line);border-radius:8px;background:var(--navy);color:var(--line);cursor:pointer;touch-action:manipulation}.wchip.used{visibility:hidden}.wchip.back{animation:wchipback .28s steps(4)}@keyframes wchipback{0%{transform:translateY(-8px)}50%{transform:translateY(4px)}100%{transform:none}}
 .cue .lab{position:absolute;top:5px;right:10px;font-size:11px;color:#8a7b55;font-weight:800;letter-spacing:.06em}
 .row{display:flex;gap:8px;flex:none}
@@ -551,7 +551,7 @@ function walkB(map){var m=map.slice();for(var i=m.length-2;i<m.length;i++){m[i]=
 /* ---------- 会話(口コミの内容を自作の英文で再現・創作でふくらませた。1本=5往復) ---------- */
 /* n=相手 y=キング(*強く読む語*) */
 var DLG={
- staff:{who:'空港スタッフ',lines:[
+ staff:{who:'Airport staff',lines:[
   {n:"Hello! Can I help you?",jp:"こんにちは。お手伝いしましょうか。"},
   {y:"*Yes*. *How* do I *get* to *Gates* *A*?",jp:"はい。Aゲートへはどう行きますか。"},
   {n:"Take the airport train. It's a short ride. Gates B and C are connected by a walking path.",jp:"空港の電車に乗ってください。短い乗車です。BゲートとCゲートは歩いて行けます。"},
@@ -563,7 +563,7 @@ var DLG={
   {n:"Yes, you have plenty of time. Have a good flight!",jp:"はい、たっぷりあります。よいフライトを。"},
   {y:"*Thank* you *so* *much*. *Have* a *nice* *day*!",jp:"ありがとうございます。よい一日を。"}],
   words:[["train","/treɪn/","電車"],["short ride","/ʃɔːrt raɪd/","短い乗車"],["connected","/kəˈnɛktɪd/","つながっている"],["follow","/ˈfɑːloʊ/","従う"],["often","/ˈɔːfən/","よく・たびたび"],["plenty of","/ˈplɛnti əv/","たくさんの"]]},
- greet1:{who:'旅行者',lines:[
+ greet1:{who:'Traveler',lines:[
   {n:"Welcome to Dubai! Is this your first time here?",jp:"ドバイへようこそ。ここは初めてですか。"},
   {y:"*Yes*, it *is*. It's *so* *big*!",jp:"はい。とても大きいですね。"},
   {n:"Yes, it is very big. Where are you flying to?",jp:"ええ、とても大きいです。どちらへ飛びますか。"},
@@ -575,7 +575,7 @@ var DLG={
   {n:"Some places are quiet. Enjoy your trip, my friend.",jp:"静かな場所もありますよ。よい旅を、友よ。"},
   {y:"*Thank* you. *Have* a *wonderful* *day*!",jp:"ありがとう。すてきな一日を。"}],
   words:[["welcome","/ˈwɛlkəm/","ようこそ"],["first time","/fɜːrst taɪm/","初めて"],["wait","/weɪt/","待ち時間・待つ"],["quiet","/ˈkwaɪət/","静かな"],["enjoy","/ɪnˈdʒɔɪ/","楽しむ"]]},
- greet2:{who:'旅行者',lines:[
+ greet2:{who:'Traveler',lines:[
   {n:"Hey! Nice scarf on your green friend.",jp:"やあ！緑の友だち、すてきなスカーフだね。"},
   {y:"*Thanks*! *Her* *name* is *Lulu*.",jp:"ありがとう。名前はルルです。"},
   {n:"Lulu! Cool name. Is she traveling with you?",jp:"ルル！いい名前。いっしょに旅行してるの？"},
@@ -695,7 +695,7 @@ var DLG={
   {n:"A little, but I made it. Reserve early next time!",jp:"少しね、でも間に合った。次は早めに予約してね！"},
   {y:"*Good* *advice*. *Thank* you!",jp:"いい助言です。ありがとう。"}],
   words:[["reservation","/ˌrɛzərˈveɪʃən/","予約"],["front desk","/frʌnt dɛsk/","受付"],["shower","/ˈʃaʊər/","シャワー"],["turn","/tɜːrn/","順番"],["make it","/meɪk ɪt/","間に合う"],["advice","/ədˈvaɪs/","助言"]]},
- t3_good:{who:'ターミナル3の旅行者',lines:[
+ t3_good:{who:'Traveler',lines:[
   {n:"This terminal is huge, but it's clean and well organized. The signs are clear!",jp:"このターミナルは巨大だけど、清潔でよく整理されているの。案内表示も分かりやすい。"},
   {y:"*Great*! I was *nervous*.",jp:"よかった。緊張していたんです。"},
   {n:"Don't worry. There are lots of chairs, and the staff are helpful.",jp:"大丈夫。椅子もたくさんあるし、スタッフも親切よ。"},
@@ -707,7 +707,7 @@ var DLG={
   {n:"Yes! Those are easy to find. Enjoy Dubai!",jp:"そう！見つけやすいでしょ。ドバイを楽しんでね。"},
   {y:"*Thank* you. *I'll* *walk* *there*.",jp:"ありがとう。そこまで歩きます。"}],
   words:[["organized","/ˈɔːrɡənaɪzd/","整理された"],["signs","/saɪnz/","案内表示"],["helpful","/ˈhɛlpfəl/","親切な"],["nervous","/ˈnɜːrvəs/","緊張した"],["pillar","/ˈpɪlər/","柱"],["on foot","/ɑːn fʊt/","徒歩で"]]},
- t3_queue:{who:'ターミナル3の旅行者',lines:[
+ t3_queue:{who:'Traveler',lines:[
   {n:"Earlier, at check-in, only three of the twenty counters were open. People waited in line for hours.",jp:"さっきのチェックインで、20あるカウンターのうち3つしか開いてなかった。みんな何時間も並んでたよ。"},
   {y:"*Hours*? That's *crazy*!",jp:"何時間も？ひどい。"},
   {n:"I know. The airport is wonderful, but that day the service was bad.",jp:"そうなんだ。空港は素晴らしいのに、その日はサービスが最悪だった。"},
@@ -719,7 +719,7 @@ var DLG={
   {n:"Good idea. Arrive three hours before. Good luck!",jp:"いい考え。3時間前に着くといいよ。がんばって！"},
   {y:"*Thank* you. *Have* a *safe* *trip*!",jp:"ありがとう。気をつけて旅してください。"}],
   words:[["counter","/ˈkaʊntər/","カウンター"],["line","/laɪn/","列"],["crazy","/ˈkreɪzi/","ひどい"],["almost","/ˈɔːlmoʊst/","もう少しで"],["hurt","/hɜːrt/","痛む"],["warning","/ˈwɔːrnɪŋ/","警告"]]},
- t3_bus:{who:'ターミナル3の旅行者',lines:[
+ t3_bus:{who:'Traveler',lines:[
   {n:"From my gate, I had to take a bus to the plane. It was packed and slow.",jp:"ゲートから飛行機まではバスだったの。ぎゅうぎゅうで、のろのろだった。"},
   {y:"*Packed*? I *hope* I *get* a *seat*.",jp:"ぎゅうぎゅう？座れるといいな。"},
   {n:"Probably not. I stood for fifteen minutes.",jp:"たぶん無理ね。私は15分立っていたわ。"},
@@ -731,7 +731,7 @@ var DLG={
   {n:"See you on the plane. Have a good flight!",jp:"飛行機でね。よいフライトを！"},
   {y:"*You* *too*. *See* *you*!",jp:"あなたも。またね。"}],
   words:[["packed","/pækt/","ぎゅうぎゅうの"],["slow","/sloʊ/","遅い"],["seat","/siːt/","席"],["heavy","/ˈhɛvi/","重い"],["pole","/poʊl/","ポール・棒"],["tightly","/ˈtaɪtli/","しっかり"]]},
- t3_metro:{who:'ターミナル3の旅行者',lines:[
+ t3_metro:{who:'Traveler',lines:[
   {n:"A tip for Friday: a traveler wrote that the metro didn't run in the morning. Check the time first.",jp:"金曜日のヒント。旅行者の話では、午前中はメトロが動いていなかった。先に時間を確認してね。"},
   {y:"*Thanks*! *I'll* *check* the *time*.",jp:"ありがとう。時間を確認します。"},
   {n:"And on Sunday, the metro starts at eight. The cards are sold from eight too.",jp:"それと日曜日は、メトロが8時から。カードの販売も8時からだよ。"},
@@ -743,7 +743,7 @@ var DLG={
   {n:"Yes, follow the signs. Enjoy the city!",jp:"うん、案内に従って。街を楽しんでね。"},
   {y:"*Thank* you. *Have* a *nice* *day*!",jp:"ありがとう。よい一日を。"}],
   words:[["metro","/ˈmɛtroʊ/","地下鉄"],["Friday","/ˈfraɪdeɪ/","金曜日"],["check","/tʃɛk/","確認する"],["ticket machine","/ˈtɪkɪt məˈʃiːn/","券売機"],["price","/praɪs/","値段"],["station","/ˈsteɪʃən/","駅"]]},
- group:{who:'黒い服の一団',lines:[
+ group:{who:'Group in black',lines:[
   {n:"Excuse me. Is this the way to the gates?",jp:"すみません。搭乗口はこちらですか。"},
   {y:"*Sorry*, I'm *not* *sure*. *Let's* *check* the *sign*.",jp:"すみません、わかりません。案内板を見ましょう。"},
   {n:"Thank you. We are looking for Gate B twenty-five.",jp:"ありがとう。B25ゲートを探しています。"},
@@ -825,11 +825,11 @@ var BPALAB={t:'#5fd6c3',e:'#10131f',p:'#ff9aa8',a:'#ffc72c',f:'#2f8f82',k:'#1414
 /* ---------- 会話(街編): 1つの物語に場面転換(inter)を入れる。実在の場所・店・放送局の名前を使い、値段と店員の会話は創作 ---------- */
 /* d.start=最初の状態 / inter=[{after:n,anim,ms,cap:[{at,t,say}],set:{...},swapAt}] n番目の会話のあと(-1=最初) */
 Object.assign(DLG,{
- souk_story:{who:'お土産通りの店員',story:1,bg:'souk',sign:'Textile Souk',sp:'kan_shop',hero:'blue',lulu:'sheer',
+ souk_story:{who:'Shop clerk',story:1,bg:'souk',sign:'Textile Souk',sp:'kan_shop',hero:'blue',lulu:'sheer',
   intro:'モスクへ行く前に、バス通りのお土産通りで買い物。キングはカンドゥーラがほしい。',
   inter:[
    {after:1,anim:'dress',ms:3800,cap:[{at:0,t:'キングは試着室へ…'},{at:2200,t:'じゃーん！ カンドゥーラに着がえた！'}],set:{hero:'kandura'}},
-   {after:4,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'つぎは、ルルのおくりものを買いに ゴールドスークへ…'}],set:{bg:'souk',sign:'Gold Souk',who:'ゴールドスークの店員',sp:'gold_shop'}},
+   {after:4,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'つぎは、ルルのおくりものを買いに ゴールドスークへ…'}],set:{bg:'souk',sign:'Gold Souk',who:'Gold Souk clerk',sp:'gold_shop'}},
    {after:7,anim:'sparkle',ms:3600,cap:[{at:0,t:'キングは ルルに 金のネックレスをかけてあげた！'},{at:1900,t:'ルル「Thank you, King!」',say:'Thank you, King!'}],set:{gold:1}}],
   lines:[
    {n:"Hello, my friend! Are you looking for something special?",jp:"こんにちは、お客さん。何かお探しですか。"},
@@ -851,12 +851,12 @@ Object.assign(DLG,{
    {n:"Certainly! She will love it. Thank you!",jp:"もちろん。きっと気に入ります。ありがとう。"},
    {y:"I *hope* so. *Thank* you *very* *much*!",jp:"そうだといいな。本当にありがとうございます。"}],
   words:[["kandura","/kænˈduːrə/","カンドゥーラ(白い民族衣装)"],["fitting room","/ˈfɪtɪŋ ruːm/","試着室"],["discount","/ˈdɪskaʊnt/","割引"],["final price","/ˈfaɪnəl praɪs/","最終価格"],["necklace","/ˈnɛkləs/","ネックレス"],["by weight","/baɪ weɪt/","重さで"],["gift box","/ɡɪft bɑːks/","ギフトボックス"],["pay by card","/peɪ baɪ kɑːrd/","カードで払う"]]},
- mosque_story:{who:'モスクの受付スタッフ',story:1,bg:'gate',sp:'gate_staff',hero:'kandura',lulu:'sheer',gold:1,
+ mosque_story:{who:'Mosque staff',story:1,bg:'gate',sp:'gate_staff',hero:'kandura',lulu:'sheer',gold:1,
   intro:'ドバイから観光バスでアブダビへ。シェイク・ザイード・グランド・モスクの入口に着いた。',
   inter:[
    {after:-1,anim:'bus',ms:4200,cap:[{at:0,t:'ドバイから観光バスで、アブダビへ…'},{at:2600,t:'シェイク・ザイード・グランド・モスクが見えてきた！'}]},
    {after:2,anim:'abaya',ms:6200,cap:[{at:0,t:'ルル「ちょっと待ってて！」'},{at:1700,t:'…'},{at:4000,t:'ルル「I changed on the bus!」（バスの中で着がえてきたよ！）',say:'I changed on the bus!'}],set:{lulu:'abaya'}},
-   {after:3,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'モスクの中庭へ…'}],set:{bg:'yard',who:'モスクのガイド',sp:'guide'}},
+   {after:3,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'モスクの中庭へ…'}],set:{bg:'yard',who:'Mosque guide',sp:'guide'}},
    {after:5,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'礼拝堂へ…（くつをぬいで 静かに）'}],set:{bg:'hall'}}],
   lines:[
    {n:"Welcome to the Sheikh Zayed Grand Mosque. How can I help you?",jp:"シェイク・ザイード・グランド・モスクへようこそ。ご用件は何でしょう。"},
@@ -876,11 +876,11 @@ Object.assign(DLG,{
    {n:"The carpet is one of the largest hand-made carpets in the world. Please take your time and enjoy the peace.",jp:"このカーペットは世界でも最大級の手作りカーペットです。ゆっくり、静けさを楽しんでください。"},
    {y:"*Thank* you. This is a *wonderful* *memory*!",jp:"ありがとう。すてきな思い出になります。"}],
   words:[["see-through","/ˈsiː θruː/","透けている"],["abaya","/əˈbaɪə/","アバヤ(長い黒い服)"],["head scarf","/hɛd skɑːrf/","頭にかける布"],["loose","/luːs/","ゆったりした"],["courtyard","/ˈkɔːrtjɑːrd/","中庭"],["marble","/ˈmɑːrbəl/","大理石"],["dome","/doʊm/","ドーム"],["chandelier","/ˌʃændəˈlɪr/","シャンデリア"],["crystal","/ˈkrɪstəl/","クリスタル"],["hand-made","/ˌhændˈmeɪd/","手作りの"]]},
- atop_story:{who:'フォトスタッフ',story:1,bg:'atop',sp:'photo_staff',hero:'kandura',lulu:'plain',gold:1,
+ atop_story:{who:'Photo staff',story:1,bg:'atop',sp:'photo_staff',hero:'kandura',lulu:'plain',gold:1,
   intro:'ブルジュ・ハリファの展望台「At the Top」。景色と写真サービスを楽しもう。',
   inter:[
    {after:1,anim:'photo',ms:8200,cap:[{at:0,t:'ポーズ1／8：ならんでにっこり'},{at:1000,t:'ポーズ2／8：せーので ジャンプ！'},{at:2000,t:'ポーズ3／8：ぴったり寄りそって'},{at:3000,t:'ポーズ4／8：キングが大ジャンプ！'},{at:4000,t:'ポーズ5／8：ルルがくるっと一回転'},{at:5000,t:'ポーズ6／8：かわりばんこにジャンプ'},{at:6000,t:'ポーズ7／8：背中あわせでキメ'},{at:7000,t:'ポーズ8／8：最後は2人で大ジャンプ！'}]},
-   {after:2,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'写真を選んだら、お会計へ…'}],set:{bg:'atopdesk',who:'受付スタッフ',sp:'pay_staff'}}],
+   {after:2,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'写真を選んだら、お会計へ…'}],set:{bg:'atopdesk',who:'Reception staff',sp:'pay_staff'}}],
   lines:[
    {n:"Welcome to At the Top! Would you like our photo package?",jp:"アット・ザ・トップへようこそ。写真パッケージはいかがですか。"},
    {y:"*Yes*, *please*. *What* does it *include*?",jp:"はい。何が含まれていますか。"},
@@ -895,12 +895,12 @@ Object.assign(DLG,{
    {n:"I'm sorry, the price is fixed. But I can add a free photo frame.",jp:"申し訳ありません、値段は決まっています。でも無料の写真立てを付けられます。"},
    {y:"*Okay*, I'll *take* it. *Card*, *please*. It *was* *worth* it!",jp:"わかりました。カードでお願いします。それだけの価値がありました。"}],
   words:[["pose","/poʊz/","ポーズ"],["package","/ˈpækɪdʒ/","パッケージ"],["include","/ɪnˈkluːd/","含む"],["digital","/ˈdɪdʒɪtəl/","デジタルの"],["total","/ˈtoʊtəl/","合計"],["expensive","/ɪkˈspɛnsɪv/","高い"],["fixed","/fɪkst/","決まっている"],["worth it","/wɜːrθ ɪt/","それだけの価値がある"]]},
- vault_story:{who:'フロントスタッフ',story:1,bg:'lobby',sp:'front_staff',hero:'kandura',lulu:'plain',gold:1,
+ vault_story:{who:'Front desk',story:1,bg:'lobby',sp:'front_staff',hero:'kandura',lulu:'plain',gold:1,
   intro:'ここは JW Marriott Marquis Dubai のフロント。おすすめの場所を聞いてみよう。',
   inter:[
    {after:2,anim:'walk',ms:4600,cap:[{at:0,t:'となりのタワーへ…'},{at:2300,t:'ルル「ドキドキするね…」'}]},
-   {after:2,anim:'lift',ms:7200,swapAt:5200,cap:[{at:0,t:'エレベーターに乗った。ボタンは 最上階ちかく…'},{at:1800,t:'ぐんぐん上がっていく…！'},{at:3600,t:'ルル「耳がキーンとする…」'},{at:5100,t:'チン！ ドアが開く…'}],set:{bg:'bar',who:'バー Vault のウェイター',sp:'waiter'}},
-   {after:4,anim:'wait',ms:2000,cap:[{at:0,t:'ウェイターが去っていった。ルルが そっとささやく…'}],set:{who:'ルル（ささやき）',sp:'lulu'}}],
+   {after:2,anim:'lift',ms:7200,swapAt:5200,cap:[{at:0,t:'エレベーターに乗った。ボタンは 最上階ちかく…'},{at:1800,t:'ぐんぐん上がっていく…！'},{at:3600,t:'ルル「耳がキーンとする…」'},{at:5100,t:'チン！ ドアが開く…'}],set:{bg:'bar',who:'Waiter',sp:'waiter'}},
+   {after:4,anim:'wait',ms:2000,cap:[{at:0,t:'ウェイターが去っていった。ルルが そっとささやく…'}],set:{who:'Lulu (whisper)',sp:'lulu'}}],
   lines:[
    {n:"Good evening, and welcome to the JW Marriott Marquis Dubai. How may I help you?",jp:"こんばんは。JWマリオット・マーキス・ドバイへようこそ。ご用件は何でしょう。"},
    {y:"*Hello*. Do you have *any* *recommendations* at this *hotel*?",jp:"こんにちは。このホテルでおすすめの場所はありますか。"},
@@ -919,7 +919,7 @@ Object.assign(DLG,{
    {n:"Cheers to our first night in Dubai!",jp:"ドバイの最初の夜に、かんぱい。"},
    {y:"*Cheers*! Here's to a *wonderful* *trip*!",jp:"かんぱい。すばらしい旅に。"}],
   words:[["recommendation","/ˌrɛkəmɛnˈdeɪʃən/","おすすめ"],["night view","/naɪt vjuː/","夜景"],["tower","/ˈtaʊər/","塔・タワー"],["smart casual","/smɑːrt ˈkæʒuəl/","きれいめカジュアル"],["signature","/ˈsɪɡnətʃər/","看板の・代表的な"],["nervous","/ˈnɜːrvəs/","緊張した"],["elegant","/ˈɛləɡənt/","上品な"],["cheers","/tʃɪrz/","かんぱい"]]},
- room_service:{who:'ルームサービス',story:1,bg:'room',sp:'phone_staff',hero:'kandura',lulu:'plain',gold:1,
+ room_service:{who:'Room service',story:1,bg:'room',sp:'phone_staff',hero:'kandura',lulu:'plain',gold:1,
   intro:'ルル「おなかすいた〜…」 キング「よし、ルームサービスに電話しよう。かるい食事をたのむよ」',
   inter:[],
   lines:[
@@ -976,7 +976,7 @@ Object.assign(DLG,{
    空港の続き: 到着編(入国〜タクシー)・出発編(チェックイン〜機内)。実在の名前(Emirates・Dubai Duty Free・du・e&・Dubai Metro)を使い、値段と会話は創作
    ==================================================================== */
 Object.assign(DLG,{
- arr_immig:{who:'入国審査の係官',story:1,bg:'immig',sp:'officer',hero:'blue',lulu:'plain',nogold:1,inter:[],
+ arr_immig:{who:'Immigration officer',story:1,bg:'immig',sp:'officer',hero:'blue',lulu:'plain',nogold:1,inter:[],
   intro:'ドバイ到着。入国審査の列にならんだ。順番がきた。',
   lines:[
    {n:"Good morning. Passport, please.",jp:"おはようございます。パスポートをお願いします。"},
@@ -990,7 +990,7 @@ Object.assign(DLG,{
    {n:"Please look at the camera. Welcome to Dubai!",jp:"カメラを見てください。ドバイへようこそ。"},
    {y:"*Thank* you. Have a *nice* *day*!",jp:"ありがとう。よい一日を。"}],
   words:[["passport","/ˈpæspɔːrt/","パスポート"],["purpose","/ˈpɜːrpəs/","目的"],["sightseeing","/ˈsaɪtsiːɪŋ/","観光"],["tourist","/ˈtʊrɪst/","旅行者"],["stay","/steɪ/","泊まる・滞在する"],["camera","/ˈkæmrə/","カメラ"]]},
- arr_bag:{who:'手荷物カウンターのスタッフ',story:1,bg:'baggage',sp:'bag_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
+ arr_bag:{who:'Baggage staff',story:1,bg:'baggage',sp:'bag_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
   intro:'ターンテーブルを何周も見たのに、キングのスーツケースが出てこない…。カウンターで相談しよう。',
   lines:[
    {n:"Hello. How can I help you?",jp:"こんにちは。どうなさいましたか。"},
@@ -1004,7 +1004,7 @@ Object.assign(DLG,{
    {n:"Of course. We will call you when it arrives.",jp:"もちろんです。届いたらお電話します。"},
    {y:"*Thank* you. I will *wait* for your *call*.",jp:"ありがとう。お電話を待っています。"}],
   words:[["suitcase","/ˈsuːtkeɪs/","スーツケース"],["come out","/kʌm aʊt/","出てくる"],["flight","/flaɪt/","フライト・便"],["tag","/tæɡ/","タグ・荷札"],["deliver","/dɪˈlɪvər/","届ける"],["form","/fɔːrm/","用紙"]]},
- arr_sim:{who:'SIMカードの売り場の店員',story:1,bg:'sim',sp:'sim_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
+ arr_sim:{who:'SIM shop clerk',story:1,bg:'sim',sp:'sim_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
   intro:'スマホが使えないと地図も見られない。到着ロビーのSIM売り場へ（du と e& の看板が出ている）。',
   lines:[
    {n:"Hello! Do you need a SIM card?",jp:"こんにちは。SIMカードが必要ですか。"},
@@ -1016,7 +1016,7 @@ Object.assign(DLG,{
    {n:"Sure. Please show me your passport. I need it to register the SIM.",jp:"もちろん。パスポートを見せてください。SIMの登録に必要です。"},
    {y:"*Here* you are. *Thank* you *very* *much*!",jp:"どうぞ。ありがとうございます。"}],
   words:[["SIM card","/sɪm kɑːrd/","SIMカード"],["data","/ˈdeɪtə/","データ"],["gigabyte","/ˈɡɪɡəbaɪt/","ギガバイト"],["set up","/sɛt ʌp/","設定する"],["register","/ˈrɛdʒɪstər/","登録する"]]},
- arr_taxi:{who:'タクシー乗り場の係員',story:1,bg:'taxi',sp:'taxi_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
+ arr_taxi:{who:'Taxi staff',story:1,bg:'taxi',sp:'taxi_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
   intro:'外に出ると、あたたかい風。タクシー乗り場に、係員が立っている。',
   lines:[
    {n:"Hello! Do you need a taxi?",jp:"こんにちは。タクシーが必要ですか。"},
@@ -1026,7 +1026,7 @@ Object.assign(DLG,{
    {n:"Please get in. Do you have any luggage?",jp:"どうぞ乗ってください。荷物はありますか。"},
    {y:"*Only* a *backpack*. *Please* *take* us to the *hotel*.",jp:"リュックだけです。ホテルまでお願いします。"}],
   words:[["taxi","/ˈtæksi/","タクシー"],["dirham","/dɪrˈhæm/","ディルハム"],["hotel","/hoʊˈtɛl/","ホテル"],["get in","/ɡɛt ɪn/","乗る"],["luggage","/ˈlʌɡɪdʒ/","荷物"]]},
- arr_metro:{who:'メトロ駅の係員',story:1,bg:'metro',sp:'metro_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
+ arr_metro:{who:'Metro staff',story:1,bg:'metro',sp:'metro_staff',hero:'blue',lulu:'plain',nogold:1,inter:[],
   intro:'Dubai Metro の駅。券売機とゲートが見える。係員に声をかけよう。料金は RTA(ドバイ道路交通局)の公式ページの数字を参考にした目安。',
   lines:[
    {n:"Hello! Do you need help with the metro?",jp:"こんにちは。メトロのことでお手伝いしましょうか。"},
@@ -1038,7 +1038,7 @@ Object.assign(DLG,{
    {n:"Follow the red signs. The train comes every few minutes.",jp:"赤い案内に従ってください。電車は数分おきに来ます。"},
    {y:"*Thank* you *very* much. *Have* a *nice* *day*!",jp:"ありがとうございます。よい一日を！"}],
   words:[["metro","/ˈmɛtroʊ/","地下鉄"],["Nol card","/noʊl kɑːrd/","ノルカード"],["ticket machine","/ˈtɪkɪt məˈʃiːn/","券売機"],["platform","/ˈplætfɔːrm/","ホーム"],["cheaper","/ˈtʃiːpər/","より安い"]]},
- dep_checkin:{who:'Emirates のチェックイン係',story:1,bg:'checkin',sp:'checkin_staff',hero:'kandura',lulu:'plain',inter:[],
+ dep_checkin:{who:'Check-in staff',story:1,bg:'checkin',sp:'checkin_staff',hero:'kandura',lulu:'plain',inter:[],
   intro:'帰りの日。ターミナル3のチェックインカウンターで、Emirates の係員に声をかけよう。',
   lines:[
    {n:"Good evening. Passport and booking, please.",jp:"こんばんは。パスポートと予約情報をお願いします。"},
@@ -1052,7 +1052,7 @@ Object.assign(DLG,{
    {n:"Here is your boarding pass. Your gate is B25. Boarding starts at ten forty.",jp:"搭乗券です。ゲートはB25で、搭乗は10時40分からです。"},
    {y:"*Gate* *B25*. *Thank* you. *See* you *later*!",jp:"B25ですね。ありがとう。またあとで。"}],
   words:[["booking","/ˈbʊkɪŋ/","予約"],["window seat","/ˈwɪndoʊ siːt/","窓側の席"],["aisle seat","/aɪl siːt/","通路側の席"],["carry-on","/ˈkæri ɑːn/","機内持ちこみ"],["scale","/skeɪl/","はかり"],["boarding pass","/ˈbɔːrdɪŋ pæs/","搭乗券"]]},
- dep_security:{who:'保安検査の係官',story:1,bg:'security',sp:'security_staff',hero:'kandura',lulu:'plain',inter:[],
+ dep_security:{who:'Security officer',story:1,bg:'security',sp:'security_staff',hero:'kandura',lulu:'plain',inter:[],
   intro:'手荷物検査の列。前の人のまねをして、トレーに荷物をのせよう。',
   lines:[
    {n:"Please put your bags and laptop in the tray.",jp:"かばんとパソコンをトレーに入れてください。"},
@@ -1066,7 +1066,7 @@ Object.assign(DLG,{
    {n:"Thank you. You can pick up your bags.",jp:"ありがとうございます。荷物を受け取ってください。"},
    {y:"*Thank* you. Have a *good* *day*!",jp:"ありがとう。よい一日を。"}],
   words:[["tray","/treɪ/","トレー"],["laptop","/ˈlæptɑːp/","ノートパソコン"],["belt","/bɛlt/","ベルト"],["liquid","/ˈlɪkwɪd/","液体"],["step through","/stɛp θruː/","通りぬける"],["pick up","/pɪk ʌp/","受け取る"]]},
- dep_duty:{who:'Dubai Duty Free の店員',story:1,bg:'duty',sp:'duty_staff',hero:'kandura',lulu:'plain',inter:[],
+ dep_duty:{who:'Duty Free clerk',story:1,bg:'duty',sp:'duty_staff',hero:'kandura',lulu:'plain',inter:[],
   intro:'出発前に Dubai Duty Free へ。家族へのお土産を選ぼう。',
   lines:[
    {n:"Welcome to Dubai Duty Free! May I help you?",jp:"ドバイ・デューティー・フリーへようこそ。お手伝いしましょうか。"},
@@ -1080,7 +1080,7 @@ Object.assign(DLG,{
    {n:"Yes. Please show me your boarding pass.",jp:"はい。搭乗券を見せてください。"},
    {y:"*Here* it is. *Thank* you!",jp:"これです。ありがとう。"}],
   words:[["gift","/ɡɪft/","おくりもの"],["dates","/deɪts/","デーツ(なつめやし)"],["delicious","/dɪˈlɪʃəs/","おいしい"],["sweet","/swiːt/","甘い"],["gift box","/ɡɪft bɑːks/","ギフトボックス"],["boarding pass","/ˈbɔːrdɪŋ pæs/","搭乗券"]]},
- dep_gate:{who:'ゲートの係員',story:1,bg:'gate',sp:'gate_agent',hero:'kandura',lulu:'plain',inter:[],
+ dep_gate:{who:'Gate staff',story:1,bg:'gate',sp:'gate_agent',hero:'kandura',lulu:'plain',inter:[],
   intro:'ゲート B25。窓の外には Emirates の飛行機。アナウンスが流れた。',
   lines:[
    {n:"Attention, passengers. Your flight is now boarding at gate B25.",jp:"お客様にご案内です。ご搭乗の便は、B25ゲートで搭乗中です。"},
@@ -1092,7 +1092,7 @@ Object.assign(DLG,{
    {n:"Walk down the jet bridge and turn left.",jp:"搭乗橋を進んで、左に曲がってください。"},
    {y:"*Thank* you. Have a *nice* *day*!",jp:"ありがとう。よい一日を。"}],
   words:[["attention","/əˈtɛnʃən/","ご注意・ご案内"],["passengers","/ˈpæsɪndʒərz/","乗客"],["boarding","/ˈbɔːrdɪŋ/","搭乗"],["gate","/ɡeɪt/","ゲート"],["jet bridge","/dʒɛt brɪdʒ/","搭乗橋"],["turn left","/tɜːrn lɛft/","左に曲がる"]]},
- dep_plane:{who:'客室乗務員',story:1,bg:'cabin',sp:'cabin_crew',hero:'kandura',lulu:'plain',inter:[],
+ dep_plane:{who:'Cabin crew',story:1,bg:'cabin',sp:'cabin_crew',hero:'kandura',lulu:'plain',inter:[],
   intro:'ついに機内へ。笑顔の客室乗務員が出迎えてくれた。',
   lines:[
    {n:"Welcome aboard! May I see your boarding pass?",jp:"ご搭乗ありがとうございます。搭乗券を見せていただけますか。"},
@@ -1104,7 +1104,7 @@ Object.assign(DLG,{
    {n:"Here you are. We will take off soon. Please fasten your seat belt.",jp:"どうぞ。まもなく離陸します。シートベルトをお締めください。"},
    {y:"*Okay*. *Goodbye*, *Dubai*!",jp:"わかりました。さよなら、ドバイ。"}],
   words:[["aboard","/əˈbɔːrd/","搭乗して"],["overhead","/ˌoʊvərˈhɛd/","頭上の"],["blanket","/ˈblæŋkɪt/","ブランケット"],["take off","/teɪk ɔːf/","離陸する"],["fasten","/ˈfæsən/","締める"],["seat belt","/siːt bɛlt/","シートベルト"]]},
- dep_lost:{who:'忘れ物カウンターのスタッフ',story:1,bg:'lost',sp:'lost_staff',hero:'kandura',lulu:'plain',inter:[],
+ dep_lost:{who:'Lost and found',story:1,bg:'lost',sp:'lost_staff',hero:'kandura',lulu:'plain',inter:[],
   intro:'あれ、カメラがない！ 忘れ物カウンターに行ってみよう。',
   lines:[
    {n:"Hello. Can I help you?",jp:"こんにちは。どうなさいましたか。"},
@@ -1122,12 +1122,12 @@ Object.assign(DLG,{
 
 /* ---------- 街編の続き(会話): ザ・ドバイモール／ドバイ噴水／砂漠サファリ／マリーナのダウ船クルーズ／ブルジュ・アル・アラブとビーチ。実在の場所の名前を使い、値段と相手の会話は創作 ---------- */
 Object.assign(DLG,{
- mall_story:{who:'インフォメーションのスタッフ',story:1,bg:'mall',sp:'mall_info',hero:'kandura',lulu:'plain',gold:1,
+ mall_story:{who:'Information desk',story:1,bg:'mall',sp:'mall_info',hero:'kandura',lulu:'plain',gold:1,
   intro:'ブルジュ・ハリファのとなりの「ザ・ドバイモール」。まずはインフォメーションで水族館の場所を聞こう。',
   inter:[
-   {after:1,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'エスカレーターをのりついで、水族館へ…'}],set:{bg:'aquarium',who:'アクアリウムの受付',sp:'aq_staff'}},
-   {after:4,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'つぎは、アイスリンクへ…'}],set:{bg:'rink',who:'リンクのスタッフ',sp:'rink_staff'}},
-   {after:6,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'遊んだら、おなかぺこぺこ…フードコートへ！'}],set:{bg:'food',who:'フードコートの店員',sp:'food_staff'}}],
+   {after:1,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'エスカレーターをのりついで、水族館へ…'}],set:{bg:'aquarium',who:'Aquarium staff',sp:'aq_staff'}},
+   {after:4,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'つぎは、アイスリンクへ…'}],set:{bg:'rink',who:'Rink staff',sp:'rink_staff'}},
+   {after:6,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'遊んだら、おなかぺこぺこ…フードコートへ！'}],set:{bg:'food',who:'Food court clerk',sp:'food_staff'}}],
   lines:[
    {n:"Welcome to The Dubai Mall. How can I help you?",jp:"ザ・ドバイモールへようこそ。ご用件は何でしょう。"},
    {y:"*Hello*. *Where* is the *aquarium*, *please*?",jp:"こんにちは。水族館はどこですか。"},
@@ -1149,10 +1149,10 @@ Object.assign(DLG,{
    {y:"*Eat* *in*, *please*. *How* *much* is it?",jp:"店内でお願いします。いくらですか。"},
    {n:"Forty-five dirhams. Please take this number. We will bring it to your table.",jp:"45ディルハムです。この番号札をどうぞ。お席までお持ちします。"}],
   words:[["escalator","/ˈɛskəleɪtər/","エスカレーター"],["aquarium","/əˈkwɛriəm/","水族館"],["flash","/flæʃ/","フラッシュ"],["ice rink","/aɪs rɪŋk/","アイスリンク"],["skates","/skeɪts/","スケート靴"],["slippery","/ˈslɪpəri/","すべりやすい"],["beginner","/bɪˈɡɪnər/","初心者"],["shawarma","/ʃəˈwɑːrmə/","シャワルマ(肉のサンド)"],["take away","/teɪk əˈweɪ/","持ち帰り"]]},
- fountain_story:{who:'ファウンテンのスタッフ',story:1,bg:'fountain',sp:'fn_staff',hero:'kandura',lulu:'plain',gold:1,
+ fountain_story:{who:'Fountain staff',story:1,bg:'fountain',sp:'fn_staff',hero:'kandura',lulu:'plain',gold:1,
   intro:'ブルジュ・ハリファのふもと。夜の「ドバイ・ファウンテン」のショーを見にきた。',
   inter:[
-   {after:3,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'チケットを買って、ボートにのりこむ…'}],set:{bg:'lake',who:'ボートのスタッフ',sp:'boat_staff'}},
+   {after:3,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'チケットを買って、ボートにのりこむ…'}],set:{bg:'lake',who:'Boat staff',sp:'boat_staff'}},
    {after:5,anim:'show',ms:8200,cap:[{at:0,t:'そのとき…ドバイ・ファウンテンのショーがはじまった！'},{at:2600,t:'音楽にあわせて、水が高く高くおどる！'},{at:5400,t:'ルル「Wow! It is so beautiful!」',say:'Wow! It is so beautiful!'}]}],
   lines:[
    {n:"Good evening! Are you here for the fountain show?",jp:"こんばんは。噴水ショーを見にいらしたのですか。"},
@@ -1172,11 +1172,11 @@ Object.assign(DLG,{
    {n:"I am glad you enjoyed it. Would you like to see one more show?",jp:"楽しんでもらえてうれしいです。もう1回ショーを見ますか。"},
    {y:"*Yes*, *let's* *see* *one* *more*. *Thank* you *very* *much*!",jp:"はい、もう1回見ましょう。ありがとうございました。"}],
   words:[["fountain","/ˈfaʊntən/","噴水"],["every thirty minutes","/ˈɛvri ˈθɜːrti ˈmɪnɪts/","30分ごとに"],["free","/friː/","無料の"],["railing","/ˈreɪlɪŋ/","手すり"],["boat ride","/boʊt raɪd/","ボートに乗ること"],["board","/bɔːrd/","乗りこむ"],["keep your hands inside","/kiːp jɔːr hændz ɪnˈsaɪd/","手を中に入れておく"],["amazing","/əˈmeɪzɪŋ/","すばらしい"]]},
- safari_story:{who:'サファリのドライバー',story:1,bg:'lobby',sp:'safari_driver',hero:'kandura',lulu:'plain',gold:1,
+ safari_story:{who:'Safari driver',story:1,bg:'lobby',sp:'safari_driver',hero:'kandura',lulu:'plain',gold:1,
   intro:'夕方、JW マリオットのロビーに砂漠サファリのむかえが来た。ドライバーにあいさつしよう。',
   inter:[
    {after:2,anim:'dune',ms:6400,cap:[{at:0,t:'4WDで砂漠へ！ ぐんぐん砂丘をのぼる…'},{at:3000,t:'ゆれる、ゆれる！'},{at:4800,t:'ルル「Whoa! This is fun!」',say:'Whoa! This is fun!'}],set:{bg:'desert'}},
-   {after:4,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'ラクダにゆられて、キャンプへ…'}],set:{bg:'camp',who:'キャンプのスタッフ',sp:'camp_host'}},
+   {after:4,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'ラクダにゆられて、キャンプへ…'}],set:{bg:'camp',who:'Camp staff',sp:'camp_host'}},
    {after:7,anim:'fire',ms:8400,cap:[{at:0,t:'まずは、ベリーダンス…'},{at:2800,t:'つぎは、タヌーラの回転ダンス…'},{at:5600,t:'そして、火のショー！'}]}],
   lines:[
    {n:"Good afternoon! Are you Mr. King? I am your driver for the desert safari.",jp:"こんにちは。キングさんですか。砂漠サファリのドライバーです。"},
@@ -1198,10 +1198,10 @@ Object.assign(DLG,{
    {n:"Did you enjoy the show? Would you like a photo with the dancer?",jp:"ショーはいかがでしたか。ダンサーといっしょに写真はいかがですか。"},
    {y:"*Yes*, *please*! *Thank* you *for* a *wonderful* *night*!",jp:"はい、お願いします。すてきな夜をありがとうございました。"}],
   words:[["safari","/səˈfɑːri/","サファリ"],["dune","/duːn/","砂丘"],["bumpy","/ˈbʌmpi/","ゆれの多い"],["seat belt","/siːt bɛlt/","シートベルト"],["sunset","/ˈsʌnsɛt/","夕日"],["camel","/ˈkæməl/","ラクダ"],["vegetarian","/ˌvɛdʒəˈtɛriən/","ベジタリアンの"],["help yourself","/hɛlp jɔːrˈsɛlf/","ご自由にどうぞ"],["tanoura","/tɑːˈnuːrə/","タヌーラ(回転ダンス)"]]},
- marina_story:{who:'乗り場のスタッフ',story:1,bg:'pier',sp:'pier_staff',hero:'kandura',lulu:'plain',gold:1,
+ marina_story:{who:'Boarding staff',story:1,bg:'pier',sp:'pier_staff',hero:'kandura',lulu:'plain',gold:1,
   intro:'ドバイ・マリーナの夜。木でできた伝統の船「ダウ船」でディナークルーズ。まずは乗り場で受付をしよう。',
   inter:[
-   {after:2,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'ダウ船にのりこむ…'}],set:{bg:'dhow',who:'ダウ船のスタッフ',sp:'dhow_waiter'}},
+   {after:2,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'ダウ船にのりこむ…'}],set:{bg:'dhow',who:'Dhow staff',sp:'dhow_waiter'}},
    {after:5,anim:'cruise',ms:7000,cap:[{at:0,t:'ダウ船が、ゆっくり動きだした…'},{at:3200,t:'マリーナの高層ビルが、きらきらと流れていく'}]}],
   lines:[
    {n:"Good evening! Do you have a reservation?",jp:"こんばんは。ご予約はありますか。"},
@@ -1222,11 +1222,11 @@ Object.assign(DLG,{
    {y:"*Thank* you. *This* is a *wonderful* *night*!",jp:"ありがとう。すばらしい夜です。"},
    {n:"Thank you for coming. Please watch your step when you leave the boat.",jp:"ご乗船ありがとうございました。降りるときは足元にご注意ください。"}],
   words:[["reservation","/ˌrɛzərˈveɪʃən/","予約"],["boarding","/ˈbɔːrdɪŋ/","乗船"],["upper deck","/ˈʌpər dɛk/","上のデッキ"],["welcome drink","/ˈwɛlkəm drɪŋk/","ウェルカムドリンク"],["buffet","/bəˈfeɪ/","ビュッフェ"],["vegetable curry","/ˈvɛdʒtəbəl ˈkɜːri/","野菜カレー"],["view","/vjuː/","景色"],["watch your step","/wɑːtʃ jɔːr stɛp/","足元に気をつけて"]]},
- beach_story:{who:'ビーチにいた人',story:1,bg:'beach',sp:'beach_walker',hero:'kandura',lulu:'plain',gold:1,
+ beach_story:{who:'Beach visitor',story:1,bg:'beach',sp:'beach_walker',hero:'kandura',lulu:'plain',gold:1,
   intro:'ジュメイラのビーチの夕ぐれ。海のむこうに、帆のかたちのホテル「ブルジュ・アル・アラブ」が見える。',
   inter:[
-   {after:2,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'ホテルの入口のゲートへ…'}],set:{bg:'babgate',who:'ゲートのスタッフ',sp:'bab_guard'}},
-   {after:5,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'予約カウンターへ…'}],set:{who:'予約カウンターのスタッフ',sp:'bab_concierge'}}],
+   {after:2,anim:'fade',ms:2600,swapAt:1300,cap:[{at:0,t:'ホテルの入口のゲートへ…'}],set:{bg:'babgate',who:'Gate staff',sp:'bab_guard'}},
+   {after:5,anim:'fade',ms:2400,swapAt:1200,cap:[{at:0,t:'予約カウンターへ…'}],set:{who:'Booking staff',sp:'bab_concierge'}}],
   lines:[
    {n:"Hi! What a beautiful sunset, isn't it? Are you taking photos?",jp:"こんにちは。きれいな夕日ですね。写真を撮っていますか。"},
    {y:"*Yes*. *Could* you *take* a *photo* of *us*, *please*?",jp:"はい。私たちの写真を撮っていただけますか。"},
@@ -1991,7 +1991,7 @@ function useHelp(T){
 function startCampCore(){
  var S0=G.scene,cur=S0.turns[G.ti],list=save.weak.slice();if(!list.length&&cur)list=[{c:cur.cue,j:cur.cueJp||''}];
  G.sid++;clearTimers();stopSay();luHelp=false;
- var cx=Object.assign({},S0.ctx||{hero:OUT.hero,lulu:OUT.lulu,gold:OUT.gold},{who:'Lulu 先生',sp:'lulu'});
+ var cx=Object.assign({},S0.ctx||{hero:OUT.hero,lulu:OUT.lulu,gold:OUT.gold},{who:'Lulu',sp:'lulu'});
  G.camp={scene:S0,ti:G.ti,sp:speaker,lt:luTalk};
  G.scene=Object.assign({},S0,{anim:null,camp:1,pitch:1.35,turns:list.map(function(w){var o={npc:'Say it again. Slowly, and clearly.',npcJp:'もういちど。ゆっくり、はっきり。',cue:w.c,cueJp:w.j,pitch:1.35};o.ctx=cx;return o})});
  G.ti=0;G.tries=0;clearPanel();speaker=null;luTalk=true;setMsgInstant('強化合宿 '+list.length+'もん','Lulu 先生');

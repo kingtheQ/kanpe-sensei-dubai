@@ -261,9 +261,25 @@ def add(D):
      'lon': "Thank you. I will remember your song.", 'lis': "Thank you. I will remember this tart.", 'nyc': "Thank you. I will remember your sax.",
      'hon': "Thank you. I will remember this shave ice.", 'syd': "Thank you. I will remember this coffee.", 'sin': "Thank you. I will remember this rice.",
      'bkk': "Thank you. I will remember your flowers."}
+    # タスク186(177報告 #18): 出会いの決め台詞を13人とも同じ文にしない。その人の役に合わせた1〜2文＋「スマホはありますか」の誘い(返しの3択は共通)
+    KEEP = {
+     'doh': ("Karak is better with friends! Do you have a phone? I will send you a message.", "カラクは友だちといっしょのほうがおいしい！スマホはありますか。メッセージを送りますよ。"),
+     'rvn': ("The north is quiet. When the lights come, I will tell you. Do you have a phone?", "北は静かです。光が出たら、知らせますよ。スマホはありますか。"),
+     'ath': ("Opa! A friend in Athens never goes hungry. Give me your phone. I will send you a good place to eat.", "オパ！アテネの友だちは、おなかをすかせません。スマホをください。おいしいお店を送りますよ。"),
+     'rom': ("Come back tomorrow! No? Then give me your phone. I will send you a photo of the new flavor.", "あしたも来て！だめ？ならスマホをください。新しい味の写真を送ります。"),
+     'zur': ("Please give me your phone. I will send one message. Only one. That is the Swiss way.", "スマホをください。メッセージは1通だけ送ります。1通だけ。スイス流です。"),
+     'fra': ("Fresh pretzels are best in the morning! Do you have a phone? I will send you a photo.", "焼きたてのプレッツェルは朝がいちばん！スマホはありますか。写真を送りますよ。"),
+     'lon': ("Thank you for listening! Do you have a phone? I will send you my next song.", "聞いてくれてありがとう！スマホはありますか。次の曲を送りますよ。"),
+     'lis': ("A pastel is best when it is warm. Do you have a phone? I will tell you when it is fresh.", "パステルは温かいうちがいちばん。スマホはありますか。焼きたてを知らせますよ。"),
+     'nyc': ("Hey, nice to meet you. Give me your phone. I will send you a song for the road.", "やあ、会えてよかった。スマホをちょうだい。旅のお供の曲を送るよ。"),
+     'hon': ("Breathe in, breathe out. Do you have a phone? I will send you one calm message a day.", "吸って、吐いて。スマホはありますか。毎日、おだやかなメッセージを送りますよ。"),
+     'syd': ("No worries! Do you have a phone? I will send you a good coffee spot.", "ノー・ウォリーズ！スマホはありますか。いいコーヒーの店を送りますよ。"),
+     'sin': ("Can! Do you have a phone? I send you the good food place.", "オッケー！スマホはありますか。おいしい店を送るよ。"),
+     'bkk': ("A garland is for good luck. Do you have a phone? I will send you some luck.", "花輪は幸運のしるし。スマホはありますか。幸運を送りますよ。"),
+    }
     for f in FRIENDS:
         c = f['code']
-        pairs = MEET[c] + [OT("Let us keep in touch! Do you have a phone? I can send you messages.", "連絡を取り合いましょう！スマホはありますか。メッセージを送れますよ。", [
+        pairs = MEET[c] + [OT(KEEP[c][0], KEEP[c][1], [
             _opt('yes', "Yes! Here is my phone.", "はい！これが私のスマホです。", "Great! Now we are friends. I will message you soon!", "すてき！これで友だちですね。すぐにメッセージするね！"),
             _opt('please', "Yes, please. Let us be friends!", "はい、ぜひ。友だちになりましょう！", "Sure! Friends for life. I will message you soon!", "もちろん！ずっと友だち。すぐにメッセージするね！"),
             _opt('nice', MEETOPT[c], "ありがとう。忘れません。", "You are so kind. Here is my contact. See you soon!", "やさしいね。連絡先はここ。またね！")])]

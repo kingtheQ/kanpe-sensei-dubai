@@ -74,7 +74,7 @@ def add(D):
             O('go', "Let's go to gate fourteen.", "14番ゲートへ行こう。",
               rep=("Thank you. Boarding will begin soon.", "ありがとうございます。まもなく搭乗が始まります。", 'Announcement')),
             O('forty', "Gate forty?", "40番ゲート？",
-              rep=("Gate fourteen, not forty! Run, run!", "14番です、40番じゃありません！急いで！", 'Traveler')),
+              rep=("No, no. Fourteen. One, four. This way!", "いえいえ。14番です。1、4。こちらへ！", 'Gate staff')),
             O('again', "Could you say that again, please?", "もう一度言っていただけますか。",
               rep=("Attention, please. Your gate has changed. Please go to gate fourteen.", "お知らせします。ゲートが変わりました。14番ゲートへお進みください。", 'Announcement'))])],
         fx='pa')
@@ -141,7 +141,7 @@ VARIANTS = [
      "Three days in Nairobi? Then you must see the giraffes. Sit back and enjoy the ride!", "ナイロビに3日？それならキリンを見なくちゃ。ゆったり座って、ドライブを楽しんで！", None, None),
     # 005 #14 に理由がつく／#3 雨もりが出来事の理由になる／#21 再会
     ('nbo_gate1', 2, 'nbo_ev_e_gate',
-     "Yes, this is the new gate. Gate fourteen. Please wait over there.", "はい、新しいゲートです。14番ゲートです。あちらでお待ちください。", None, None),
+     "Yes, this is the new gate. Please wait over there. I will call your group.", "はい、新しいゲートです。あちらでお待ちください。グループをお呼びします。", None, None),
     ('nbo_bag1', 0, 'nbo_ev_b_leak',
      "Excuse me. The belt stopped for a while because of the rain. Is this the belt for the flight from Tokyo?", "すみません。雨でベルトがしばらく止まっていました。ここは東京からの便のベルトですか。", None, None),
     ('doh_bag2', 0, 'nbo_ev_f1_ribbon',

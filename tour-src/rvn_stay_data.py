@@ -488,7 +488,7 @@ def add(D):
             ("You are all set. Please walk through the door, and follow the people to the plane.", E,
              star("Thank you. We will."), E),
             T("One more thing. Did you see the northern lights?", E,
-              "We saw something green. We are so lucky!", E,
+              "Yes. We waited, and they came.", E,
               rep=("Then you are very lucky. Not everyone sees them.", E)),
             ("Safe flight! And remember, the north will wait for you.", E,
              star("Thank you. Goodbye, Lapland!"), E),

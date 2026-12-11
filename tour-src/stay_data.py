@@ -37,11 +37,11 @@ def add(D):
                   rep=("Great. The rhino cannot see well, but it hears very well.",
                        "いいですね。サイは目があまりよくありませんが、耳はとてもいいんです。"))],
                cards=1, fork={'tw': ['rhino']}),
-            ("That is our safari! The lion sleeps most of the day, and the ostrich runs very fast. Did you enjoy it?",
-             "これでサファリはおしまい！ライオンは1日のほとんどを寝て過ごし、ダチョウはとても速く走ります。楽しめましたか。",
-             star("Yes, it was wonderful. Asante sana!"), "はい、すばらしかったです。どうもありがとう！"),
+            ("Shh. Look under that tree. A lion, sleeping. That is our safari!",
+             "しーっ。あの木の下を見て。ライオンがねています。これでサファリはおしまい！",
+             star("A real lion! He is so big. Asante sana!"), "本物のライオン！すごく大きい。ありがとう！"),
         ],
-        words=[("giraffe", "キリン"), ("zebra", "シマウマ"), ("rhino", "サイ"), ("lion", "ライオン"), ("ostrich", "ダチョウ")],
+        words=[("giraffe", "キリン"), ("zebra", "シマウマ"), ("rhino", "サイ"), ("lion", "ライオン"), ("sleeping", "ねむっている")],
         conv=1, flow2=1))
 
     D.append(dict(
@@ -55,9 +55,9 @@ def add(D):
               "この布を見て。ケニアのものです。赤いのが好きですか、それとも青いの？",
               "I like the red cloth.", "赤い布が好きです。",
               rep=("Good choice! Red is very popular here.", "いい選択！赤はここでとても人気があるんですよ。")),
-            ("And look at this basket and this mask. Our family made them by hand.",
-             "それから、このかごとこのお面も見て。うちの家族が手で作ったんです。",
-             star("They are beautiful. How much is the basket?"), "きれいですね。かごはいくらですか。"),
+            ("And look at this wooden giraffe and this mask. Our family made them by hand.",
+             "それから、この木のキリンとお面も見て。うちの家族が手で作ったんです。",
+             star("They are beautiful. How much is the giraffe?"), "きれいですね。キリンはいくらですか。"),
             OT("For you, my friend, a good price. Two thousand shillings.",
                "あなたには、いい値段で。2000シリングです。", [
                 O('cheaper', "That is a little expensive. Can you make it cheaper?", "ちょっと高いですね。もう少し安くなりますか。", card='値切る', ico='🪙',
@@ -67,9 +67,9 @@ def add(D):
                   rep=("Wonderful! You are kind, so I make it one thousand five hundred shillings.",
                        "すばらしい！やさしい方だから、1500シリングにしますね。"))],
                cards=1, fork={'tw': ['price']}),
-            ("Here is your basket, wrapped in paper. Asante sana! Come back soon.",
-             "かごです、紙でつつみました。ありがとう！また来てくださいね。",
+            ("Here is your giraffe, wrapped in paper. Asante sana! Come back soon.",
+             "木のキリンです、紙でつつみました。ありがとう！また来てくださいね。",
              star("Thank you! I love the Maasai Market."), "ありがとう！マサイマーケットが大好きです。"),
         ],
-        words=[("cloth", "布"), ("mask", "お面"), ("basket", "かご"), ("price", "値段"), ("cheaper", "もっと安い")],
+        words=[("cloth", "布"), ("mask", "お面"), ("giraffe", "キリン"), ("price", "値段"), ("cheaper", "もっと安い")],
         conv=1, flow2=1))

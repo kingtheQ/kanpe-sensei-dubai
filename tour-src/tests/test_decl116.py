@@ -294,7 +294,7 @@ def main():
         ev(p, "()=>{window.__d1=0;__T.dreamStart(function(){window.__d1++})}")
         chk(wait(p, "()=>__T.G.scene&&__T.G.scene.vid==='dream_1'", 6), 'D 声が残っていれば、最初の夢(dream_1)が始まる')
         d = ev(p, "()=>{var D=__T.DLG.dream_1;return {n0:D.lines[0].n,y1:D.lines[1].y,intro:D.intro,who:D.who,bg:D.bg,len:D.lines.length}}")
-        chk(d['n0'] == 'I will keep this voice. One day, you will hear it again.' and d['who'] == '達人賢者' and d['bg'] == 'dream', 'D 夢の最初は賢者の一言だけ(説明しない)', d['n0'])
+        chk(d['n0'] == 'I will keep this voice. One day, you will hear it again.' and d['who'] == 'Sage' and d['bg'] == 'dream', 'D 夢の最初は賢者の一言だけ(説明しない)', d['n0'])
         chk(d['intro'] == 'ルル「声は、この端末の中だけに残るよ。」' and d['len'] == 2, 'D 導入はルルの日本語1行(声は端末の中だけ)で、夢はこの1往復だけ', d['intro'])
         chk(ev(p, "()=>__T.save.seal") == 1, 'D 1回きり(save.seal)を記録')
         wait(p, "()=>__T.G.ti>=1||__T.G.view!=='scene'", 40)

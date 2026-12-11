@@ -105,7 +105,7 @@ def add(D):
         ("May I see your boarding passes and passports?", "搭乗券とパスポートを見せていただけますか。", "*Here* *they* *are*.", "どうぞ。"),
         OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。ブリッジを通って飛行機へどうぞ。", [
             O('length', "How long is the flight?", "フライトはどのくらいですか。", card='飛行時間', ico='⏱️',
-              rep=("Good question.", "いい質問です。")),
+              rep=("More than twelve hours.", "12時間より少し長いです。")),
             O('sleep', "Can we sleep on the plane?", "機内で眠れますか。", card='眠れる？', ico='😴',
               rep=("Of course you can.", "もちろん眠れますよ。"))],
            cards=1, fork={'tw': ['bridge']}),
@@ -117,7 +117,7 @@ def add(D):
         ("May I see your boarding passes and passports?", "搭乗券とパスポートを見せていただけますか。", "*Here* *they* *are*.", "どうぞ。"),
         OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。ブリッジを通って飛行機へどうぞ。", [
             O('length', "How long is the flight?", "フライトはどのくらいですか。", card='飛行時間', ico='⏱️',
-              rep=("Good question.", "いい質問です。")),
+              rep=("More than twelve hours.", "12時間より少し長いです。")),
             O('sleep', "Can we sleep on the plane?", "機内で眠れますか。", card='眠れる？', ico='😴',
               rep=("Of course you can.", "もちろん眠れますよ。"))],
            cards=1, fork={'tw': ['bridge']}),
@@ -148,7 +148,7 @@ def add(D):
               rep=("Sure. Some water.", "もちろん。お水ですね。"))],
            cards=1, fork={'tw': ['overhead bin']}),
         ("It is a night flight, so we will turn the lights down.", "夜の便ですので、ライトを少し暗くしますね。", "*That* *sounds* *nice*. *Good* *night*.", "いいですね。おやすみなさい。"),
-        ("Good night. Sleep well. We will land in Istanbul in the morning.", "おやすみなさい。ぐっすりどうぞ。イスタンブールには朝に着きます。", "*Thank* *you*. *See* *you* *in* *Istanbul*!", "ありがとう。イスタンブールで会いましょう！")],
+        ("Good night. Sleep well. We will land in Nairobi tomorrow night.", "おやすみなさい。ぐっすりどうぞ。ナイロビには明日の夜に着きます。", "*Thank* *you*. *See* *you* *in* *Nairobi*!", "ありがとう。ナイロビで会いましょう！")],
         [("aboard", "搭乗して"), ("overhead bin", "頭上の荷物入れ"), ("blanket", "毛布"), ("night flight", "夜の便"), ("land", "着陸する")], conv=1, flow2=1)
 
     # ---- 28日目 羽田に戻った場面: 初日に拾った落とし物(木のおもちゃの飛行機)を持ち主に返す(タスク059・oneworld の28日目だけ) ----

@@ -33,6 +33,35 @@ BYE = [
       rep=("You too, my friend! I will see you again!", "君もね、友だち！またきっと会うよ！"))]
 
 
+def _byes(btxt, bjp, r1, r2, r3):
+    """2段目の「断る」3択。自分の言い方は同じ型、商人の返しは都市ごとに変える(タスク186・177報告 #19)"""
+    return [O('bye', btxt, bjp, rep=r1),
+            O('need', "I don't need it. Bye-bye!", "必要ありません。バイバイ！", rep=r2),
+            O('sorry', "Sorry, no. Have a nice day!", "ごめんなさい、いりません。よい一日を！", rep=r3)]
+
+
+_BDEF = ("No, thank you. I don't want it. Bye!", "いいえ、けっこうです。いりません。バイバイ！")
+# 都市の並び(アテネ→ローマ→チューリッヒ→ロンドン→ニューヨーク→バンコク)で、返しを1つずつ変える。最後のバンコクだけ、何も売らずに手をふる。
+BYES = {
+    'ath': _byes(_BDEF[0], _BDEF[1], ("Ha ha, okay, okay! See you again, my friend!", "あはは、わかったよ！また会おうね、友だち！"),
+                 ("No problem! Enjoy Athens, my friend!", "問題なし！アテネを楽しんでね、友だち！"), ("You too, my friend! Have a nice day!", "君もね、友だち！よい一日を！")),
+    'rom': _byes("No, thank you. I don't go to bars with strangers. Bye!", "いいえ、けっこうです。知らない人とバーには行きません。バイバイ！",
+                 ("Ha ha, okay, okay! A careful traveler, my friend!", "あはは、わかったよ！用心深い旅人だね、友だち！"),
+                 ("No problem! Another street, another bar. Ciao!", "問題なし！別の通りに、別のバー。チャオ！"), ("Ciao, my friend! Enjoy Rome without me!", "チャオ、友だち！ぼくなしでローマを楽しんで！")),
+    'zur': _byes("No, thank you. I can carry it myself. Bye!", "いいえ、けっこうです。自分で運べます。バイバイ！",
+                 ("Ha ha, okay, okay! You are a hard customer, my friend!", "あはは、わかったよ！手ごわいお客さんだね、友だち！"),
+                 ("No problem! A strong traveler. Goodbye!", "問題なし！力もちの旅人だね。さよなら！"), ("You too, my friend! Careful on the stairs!", "君もね、友だち！階段に気をつけて！")),
+    'lon': _byes("No, thank you. I will go to the official office. Bye!", "いいえ、けっこうです。公式の窓口に行きます。バイバイ！",
+                 ("Ha ha, okay, okay! You know the rules, my friend!", "あはは、わかったよ！ルールをよく知っているね、友だち！"),
+                 ("No problem! The official line is long, but it is safe. Goodbye!", "問題なし！公式の列は長いけど、安全だよ。さよなら！"), ("You too, my friend! Enjoy the show!", "君もね、友だち！ショーを楽しんでね！")),
+    'nyc': _byes(_BDEF[0], _BDEF[1], ("Ha ha, okay, okay! No CD, no problem, my friend!", "あはは、わかったよ！CDなしでも問題なし、友だち！"),
+                 ("No problem! New York is full of music. Goodbye!", "問題なし！ニューヨークは音楽でいっぱいだよ。さよなら！"), ("You too, my friend! Enjoy the city!", "君もね、友だち！街を楽しんでね！")),
+    'bkk': [O('bye', "No gem, thank you. Goodbye!", "宝石はけっこうです。さようなら！", rep=("Ha ha, goodbye, my friend! Safe trip home!", "あはは、さようなら、友だち！気をつけて帰ってね！")),
+            O('need', "I don't need it. Bye-bye!", "必要ありません。バイバイ！", rep=("No problem! Bangkok was good, yes? Goodbye!", "問題なし！バンコクはよかったでしょう？さよなら！")),
+            O('sorry', "Sorry, no. Take care!", "ごめんなさい、いりません。お元気で！", rep=("You too, my friend! Take care on the road!", "君もね、友だち！道中、気をつけて！"))],
+}
+
+
 def sc(D, cid, bg, t1, t1jp, opts1, t2, t2jp, bye=None):
     E.ev(D, cid, 'Merchant', bg, 'merchant', [OT(t1, t1jp, opts1), OT(t2, t2jp, bye or BYE)], fx='ding', mr=1)
 
@@ -52,7 +81,7 @@ def add(D):
            "No CD? But it is a present for you, my friend!", "CDいらない？でも君へのプレゼントだよ、友だち！",
            "Sure! My own music. Only one hundred dollars!", "もちろん！ぼくの自作の音楽。たったの100ドル！",
            ra=("Too expensive? It is very good music, my friend!", "高すぎる？とてもいい音楽だよ、友だち！")),
-       "Okay, okay! Half price, only fifty dollars! Just for you!", "わかった、わかった！半額、50ドルだけ！君だけ特別に！")
+       "Okay, okay! Half price, only fifty dollars! Just for you!", "わかった、わかった！半額、50ドルだけ！君だけ特別に！", bye=BYES['nyc'])
     # ---- バンコク: 宝石(トゥクトゥク経由の宝石詐欺。在タイ大使館: 「日本で高く売れる」。高級品は事前に店を調べ、返金制度を確かめる) ----
     sc(D, 'bkk_ev_merchant', 'kcafe',
        "Hello, my friend! Look, a beautiful gem! You can sell it in Japan. Only three thousand baht!", "こんにちは、友だち！見て、きれいな宝石だよ！日本で売れるよ。たったの3000バーツ！",
@@ -60,7 +89,7 @@ def add(D):
            "No gem? Many people in Japan love a gem!", "宝石いらない？日本では宝石が大好きな人が多いよ！",
            "Sure! A beautiful gem. Only three thousand baht!", "もちろん！きれいな宝石。たったの3000バーツ！",
            ra=("Too expensive? It is a very good gem, my friend!", "高すぎる？とてもいい宝石だよ、友だち！")),
-       "Okay, okay! Half price, only fifteen hundred baht! Just for you!", "わかった、わかった！半額、1500バーツだけ！君だけ特別に！")
+       "Okay, okay! No gem today. Only a wave! Goodbye, my friend!", "わかった、わかった！今日は宝石なし。手をふるだけ！さよなら、友だち！", bye=BYES['bkk'])
     # ---- ローマ: ピアノ・バーの誘い(ぼったくりバー。旅行者を名乗って誘う。外務省: 知らない人に勧められたバーに入らない) ----
     sc(D, 'rom_ev_merchant', 'mcafe',
        "Hello, my friend! I am a traveler too. Come with me! I know a nice piano bar. Just one drink!", "こんにちは、友だち！ぼくも旅行者さ。いっしょに来て！いいピアノ・バーを知っているんだ。1杯だけ！",
@@ -71,9 +100,7 @@ def add(D):
         O('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。",
           rep=("Sure! A nice piano bar. Just one drink!", "いいよ！いいピアノ・バー。1杯だけ！"))],
        "Okay, okay! Special price for you. Half price drinks!", "わかった、わかった！君だけ特別価格。ドリンク半額！",
-       [O('bye', "No, thank you. I don't go to bars with strangers. Bye!", "いいえ、けっこうです。知らない人とバーには行きません。バイバイ！",
-          rep=("Ha ha, okay, okay! See you again, my friend!", "あはは、わかったよ！また会おうね、友だち！")),
-        BYE[1], BYE[2]])
+       bye=BYES['rom'])
     # ---- ロンドン: 路上の劇場チケット(ロンドン警視庁: 劇場チケットは公式窓口以外=路上売りで買わない) ----
     sc(D, 'lon_ev_merchant', 'ucafe',
        "Hey, my friend! Tickets for the big show tonight! Best seats! Only two hundred pounds!", "やあ、友だち！今夜の大きなショーのチケットだよ！いちばんいい席！たったの200ポンド！",
@@ -82,9 +109,7 @@ def add(D):
            "Absolutely! Best seats for the big show. Only two hundred pounds!", "もちろん！大きなショーのいちばんいい席。たったの200ポンド！",
            ra=("Too expensive? These are the best seats, my friend!", "高すぎる？いちばんいい席だよ、友だち！")),
        "Okay, okay! Half price, only one hundred pounds! Last chance!", "わかった、わかった！半額、100ポンドだけ！最後のチャンス！",
-       [O('bye', "No, thank you. I will go to the official office. Bye!", "いいえ、けっこうです。公式の窓口に行きます。バイバイ！",
-          rep=("Ha ha, okay, okay! See you again, my friend!", "あはは、わかったよ！また会おうね、友だち！")),
-        BYE[1], BYE[2]])
+       bye=BYES['lon'])
     # ---- アテネ: 押しつけの花(外務省: 花の売り子が花を押しつけているあいだに貴重品を盗む手口。ここでは「断る」練習だけ) ----
     sc(D, 'ath_ev_merchant', 'acafe',
        "Hello, my friend! A flower for you! Take it, take it! Only twenty euros!", "こんにちは、友だち！君に花をあげる！どうぞ、どうぞ！たったの20ユーロ！",
@@ -92,7 +117,7 @@ def add(D):
            "No flower? A flower is a gift of love, my friend!", "花いらない？花は愛のプレゼントだよ、友だち！",
            "Absolutely! A flower for you. Only twenty euros!", "もちろん！君に花を。たったの20ユーロ！",
            ra=("Too expensive? It is a very fresh flower, my friend!", "高すぎる？とても新しい花だよ、友だち！")),
-       "Okay, okay! Half price, only ten euros! Just one flower!", "わかった、わかった！半額、10ユーロだけ！花1本だけ！")
+       "Okay, okay! Half price, only ten euros! Just one flower!", "わかった、わかった！半額、10ユーロだけ！花1本だけ！", bye=BYES['ath'])
     # ---- チューリッヒ: 荷物運びを装う接近(外務省スイス編: 荷物を運んであげると親切を装う接近に注意) ----
     sc(D, 'zur_ev_merchant', 'zcafe',
        "Hello, my friend! Heavy bag! Let me carry it for you. Only twenty francs!", "こんにちは、友だち！重そうなかばんだね！運んであげるよ。たったの20フラン！",
@@ -101,9 +126,7 @@ def add(D):
            "Absolutely! I carry your bag. Only twenty francs!", "もちろん！かばんを運ぶよ。たったの20フラン！",
            ra=("Too expensive? Very easy for you, my friend!", "高すぎる？君はとても楽になるよ、友だち！")),
        "Okay, okay! Half price, only ten francs! I carry it!", "わかった、わかった！半額、10フランだけ！運ぶよ！",
-       [O('bye', "No, thank you. I can carry it myself. Bye!", "いいえ、けっこうです。自分で運べます。バイバイ！",
-          rep=("Ha ha, okay, okay! See you again, my friend!", "あはは、わかったよ！また会おうね、友だち！")),
-        BYE[1], BYE[2]])
+       bye=BYES['zur'])
 
 
 # ---- 置き場(event_data.SLOTS と同じ形＋p＝出る確率・city＝都市・advice＝友達の忠告の欄)。at=enter: その場所に入るとき ----

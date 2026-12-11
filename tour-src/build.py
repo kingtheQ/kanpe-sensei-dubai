@@ -2,6 +2,7 @@
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data
+import who_en   # タスク186: 話者の札を英語にそろえる(177報告 UI #10)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 
@@ -30,7 +31,9 @@ for x in data.D:
             if 'by' in p: nl['by'] = dict((k, {'n': v[0], 'jp': v[1]}) for k, v in p['by'].items())
             if 'route' in p: nl['route'] = p['route']
             if 'stp' in p: nl['stp'] = p['stp']   # 窓口の地図: 寄港を何か所まで数えたか(タスク089)
-            if 'cx' in p: nl['cx'] = p['cx']   # この番だけ話す人を替える(宣言のルルのお手本。タスク089)
+            if 'cx' in p:   # この番だけ話す人を替える(宣言のルルのお手本。タスク089)。札は英語(タスク186)
+                nl['cx'] = dict(p['cx'])
+                if 'who' in nl['cx']: nl['cx']['who'] = who_en.en(nl['cx']['who'])
             yl = {'y': p.get('y', ''), 'jp': p.get('yjp', '')}
             if 'opts' in p: yl['opts'] = [dict((k2, v2) if k2 != 'rep' else (k2, repo(v2)) for k2, v2 in o.items()) for o in p['opts']]
             if 'cueBy' in p: yl['cueBy'] = dict((k, {'y': v[0], 'jp': v[1]}) for k, v in p['cueBy'].items())
@@ -48,7 +51,7 @@ for x in data.D:
         else:
             (n, njp, y, yjp) = p
             lines.append({'n': n, 'jp': njp}); lines.append({'y': y, 'jp': yjp})
-    dl[x['id']] = {'who': x['who'], 'story': 1, 'bg': bgfor(x), 'sp': x['sp'], 'hero': 'blue', 'lulu': 'plain', 'nogold': 1,
+    dl[x['id']] = {'who': who_en.en(x['who']), 'story': 1, 'bg': bgfor(x), 'sp': x['sp'], 'hero': 'blue', 'lulu': 'plain', 'nogold': 1,
                    'inter': x.get('inter', []), 'intro': x['intro'], 'lines': lines, 'words': [wd(a, b) for a, b in x['words']]}
     if x.get('win'): dl[x['id']]['win'] = 1; dl[x['id']]['auto'] = x.get('auto', 1)
     if x.get('ev'):   # 割りこみ・ひとこと場面(タスク014)。自動で始まり、単語バトルに入らず、終わると元の流れにもどる
@@ -68,6 +71,7 @@ for x in data.D:
     if x.get('flow2'): dl[x['id']]['flow2'] = 1   # 新しい会話の流れ(タスク061): おてほんボタンなし・自動おてほん・発音の数値なし・日本語カード・支払いの演出
     if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
     if x.get('keep'): dl[x['id']]['keep'] = x['keep']   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
+print('who_en missing (日本語のまま残る札):', who_en.MISSING)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
 import event_data, window_data, doha_data, shop_data
 for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS:
@@ -1846,11 +1850,11 @@ FULLBLEED_CSS = (
  "#scene{aspect-ratio:320/150;image-rendering:pixelated}#sceneA{aspect-ratio:1536/960}\n"
  "#sceneView .stage #exitBtn,#sceneView .stage #tip,#sceneView .stage .setbtn{top:calc(6px + env(safe-area-inset-top,0px))}")
 def song_js():
-    sc = dict(song_data.SONG_SCENE); sc['listen'] = 1; sc['lobby'] = song_data.LOBBY_HUB['lines']
-    rm = dict(song_data.ROOM_SCENE); rm['rest'] = 1   # ホテルの部屋(タスク051)
-    pool = dict(song_data.POOL_SCENE); bar = dict(song_data.BAR_SCENE)   # タスク077: プール(実在)・バー(枠組みのみ。有効化は BAR_READY の1か所)
+    sc = dict(who_en.deep(song_data.SONG_SCENE)); sc['listen'] = 1; sc['lobby'] = who_en.deep(song_data.LOBBY_HUB['lines'])
+    rm = dict(who_en.deep(song_data.ROOM_SCENE)); rm['rest'] = 1   # ホテルの部屋(タスク051)
+    pool = dict(who_en.deep(song_data.POOL_SCENE)); bar = dict(who_en.deep(song_data.BAR_SCENE))   # タスク077: プール(実在)・バー(枠組みのみ。有効化は BAR_READY の1か所)
     sc['barReady'] = 1 if song_data.BAR_READY else 0
-    return _rd('song.js').replace('/*SONGDATA*/null', J(sc)).replace('/*ROOMDATA*/null', J(rm)).replace('/*POOLDATA*/null', J(pool)).replace('/*BARDATA*/null', J(bar)).replace('/*BARQDATA*/null', J(dict(song_data.BARQ_SCENE)))   # タスク117: 閉まっているバー(朝・昼)
+    return _rd('song.js').replace('/*SONGDATA*/null', J(sc)).replace('/*ROOMDATA*/null', J(rm)).replace('/*POOLDATA*/null', J(pool)).replace('/*BARDATA*/null', J(bar)).replace('/*BARQDATA*/null', J(dict(who_en.deep(song_data.BARQ_SCENE))))   # タスク117: 閉まっているバー(朝・昼)
 def pa_js():   # CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ。声は端末の中だけ(外へ送るコードなし)
     return _rd('pa.js').replace('/*PADATA*/null', J(dict((k, {'chunks': pa_data.chunks(k), 'text': pa_data.text(k)}) for k in pa_data.VARIANTS)))
 def chant_js(base): return _rd('chant.js').replace('/*CHANTBASE*/', base)   # タイトルのチャント(タスク050): world/(開始・ループ)と tour/(続きから)に同じものを入れる

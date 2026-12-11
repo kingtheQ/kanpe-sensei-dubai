@@ -54,7 +54,7 @@ var TRIP=(function(){
    [7,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
    [8,'DOH','rest',0,'Doha. A slow morning.',[]],
    [9,'DOH','air',1,'Doha. Our flight to Helsinki is today.',['doh_dep']],
-   [10,'HEL','air',2,'Rovaniemi. The north, at last.',['rvn_arr']],[11,'RVN','city',1,'Lapland. Dogs and reindeer.',['rvn_stay']],
+   [10,'HEL','air',2,'Rovaniemi. The north, at last.',['rvn_arr']],[11,'RVN','city',1,'Lapland. Santa, and reindeer.',['rvn_stay']],
    [12,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']],[13,'RVN','air',0,'Rovaniemi. Madrid is next.',['rvn_dep']],
    [14,'MAD','city',1,'Madrid. Art and a long lunch.',[]],[15,'MAD','move',0,'Madrid. A very long flight today.',[]],
    [16,'LIM','rest',0,'Lima. A slow morning.',[]],[17,'LIM','air',1,'Lima. We go up into the mountains.',[]],
@@ -72,10 +72,10 @@ var TRIP=(function(){
    [5,'NBO','air',1,'Nairobi. Our flight to Doha is today.',['nbo_air','nbo_dep','doh_arr']],
    [6,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
    [7,'DOH','air',1,'Doha. Our flight to Rovaniemi is today.',['doh_dep','rvn_arr']],
-   [8,'RVN','city',1,'Lapland. Dogs and reindeer.',['rvn_stay']],
+   [8,'RVN','city',1,'Lapland. Santa, and reindeer.',['rvn_stay']],
    [9,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']],
    [10,'RVN','air',0,'Rovaniemi. Athens is next.',['rvn_dep','ath_arr']],
-   [11,'ATH','city',1,'Athens. The old city and the hill.',['ath_city']],
+   [11,'ATH','city',1,'Athens. Old streets, and a hill in the window.',['ath_city']],
    [12,'ATH','air',1,'Athens. Our flight to Rome is today.',['ath_dep','rom_arr','rom_city']],
    [13,'FCO','move',1,'Rome. We take the train north today.',['rom_dep','zur_arr','zur_city']],
    [14,'ZRH','move',0,'Zurich. One more train to Frankfurt.',['zur_dep','fra_arr','fra_city']],
@@ -107,6 +107,8 @@ var TRIP=(function(){
  function spartaRule(){var o={};['ow','star'].forEach(function(k){var d=SPARTA[k],r=ROWS[k][d-1],q=ROWS[k][d-2];o[k]=!!r&&!!q&&r[0]===d&&r[3]===2&&q[2]==='rest'});return o}
  /* 休養日の「知らせ」(タスク032 / 020-7)。休養日に来るのはこれだけ。答えなくてよい。英文1行(日本語なし)。出来事の内容・数字は物語の中の架空(実在の運行情報ではない)。
     キー = 券の種類 + 表の日。休養日(ROWS の種類が rest)の日だけ */
+ /* 186(177報告 #20): 夜の1枚の行は、その日いちばんの瞬間の一言にする(出費ではなく)。ここに書いた日だけ差しかえ、ない日は従来どおり出費。残りの日の一言はPMが選ぶ(報告の判断待ち) */
+ var MOMENTS={star3:'The giraffe looked at us.',ow4:'The giraffe looked at us.'};
  var NOTICES={ow5:'Airport staff are on strike today. Some flights may be late.',ow8:'Hot and windy this afternoon. Some outdoor tours may change.',
   ow16:'Morning fog at the airport. Some flights may be late.',ow20:"Tomorrow's train leaves one hour earlier.",ow23:'Light rain this morning. It will clear by noon.',
   star4:'Airport staff are on strike today. Some flights may be late.',star16:'Rain in the city this afternoon.',star21:'Light rain this morning. It will clear by noon.'};   /* 157: スター券の休養日(4・16・21日目)に付け替え */
@@ -392,7 +394,7 @@ var TRIP=(function(){
   var s=S();if(s.ph!=='night'&&!(s.ph==='day'&&(dayDone(s.td)||isRest(s.td))))return null;
   if(s.ph==='day'){s.ph='night';s.nph=pickPhoto(s.td);save();syncUI()}
   var ph=s.nph||pickPhoto(s.td),b=big(s.cur&&s.cur.led);
-  return {day:s.day,td:s.td,photo:ph,line:b?money(b):'',rest:isRest(s.td)}}
+  return {day:s.day,td:s.td,photo:ph,line:has(MOMENTS,(s.tk||'ow')+s.td)?MOMENTS[(s.tk||'ow')+s.td]:(b?money(b):''),rest:isRest(s.td)}}
  function closeNight(){
   var s=S();if(s.ph!=='night')return;
   var ph=s.nph||pickPhoto(s.td);
@@ -428,7 +430,7 @@ var TRIP=(function(){
  +'.trip-sub{font-size:clamp(17px,5.2vw,23px);font-weight:800;max-width:20em;line-height:1.4}'
  +'.trip-say{font-size:clamp(14px,4.2vw,18px);color:#cfd6ee;max-width:22em;line-height:1.5}'
  +'.trip-hint{font-size:12px;color:#9aa6c4;animation:tripbl 1.2s steps(2) infinite}@keyframes tripbl{50%{opacity:.25}}'
- +'.trip-photo{display:block;width:min(86vw,360px);aspect-ratio:320/150;image-rendering:pixelated;border:6px solid #fffdf4;box-shadow:0 0 0 3px #2a1a10;background:#222;opacity:0;filter:brightness(.35)}'
+ +'.trip-photo{display:block;width:min(86vw,360px);aspect-ratio:320/150;image-rendering:pixelated;border:6px solid #fffdf4;box-shadow:0 0 0 3px #2a1a10;background:#222;opacity:0;filter:brightness(.6)}'
  +'.trip-photo.on{opacity:1;filter:none;transition:opacity 3.4s steps(8),filter 3.4s steps(8)}'
  +'.trip-line{font-size:clamp(15px,4.4vw,19px);font-weight:800;color:#ffd36a;min-height:1.4em}'
  +'.tp{position:relative;box-sizing:border-box;width:min(86vw,330px);padding:10px 14px 8px;border:3px solid #2a1a10;border-radius:6px;background:#fff6d8;color:#10131f;text-align:left;box-shadow:0 4px 0 #2a1a10}'
@@ -466,8 +468,9 @@ var TRIP=(function(){
  function passEl(i,cls){
   var l=legInfo(i),s=S(),a=AIRP[l.fr],b=AIRP[l.to],d=E('div','tp tp-'+(l.sep?'sep':(s.tk||'ow'))+(cls?' tp-'+cls:''));
   d.appendChild(E('div','al',l.sep?'SEPARATE TICKET':l.al.toUpperCase()));
-  d.appendChild(E('div','nn','FLIGHT '+(i+1)+' / '+total()));
-  var rt=E('div','rt');rt.appendChild(E('b','',l.fr));rt.appendChild(E('i','','→'));rt.appendChild(E('b','',l.to));d.appendChild(rt);
+  var rail=/^(Trenitalia|Deutsche Bahn|Eurostar)$/.test(l.al||'');   /* 186: 列車の区間は FLIGHT でなく MOVE、空港コードでなく街の3文字(177報告 #22) */
+  d.appendChild(E('div','nn',(rail?'MOVE ':'FLIGHT ')+(i+1)+' / '+total()));
+  var rt=E('div','rt');rt.appendChild(E('b','',rail?a.en.slice(0,3).toUpperCase():l.fr));rt.appendChild(E('i','','→'));rt.appendChild(E('b','',rail?b.en.slice(0,3).toUpperCase():l.to));d.appendChild(rt);
   d.appendChild(E('div','cy',a.en+' → '+b.en));var lg0=s.legs[i];d.appendChild(E('div','cy',dtText((lg0&&lg0.dt)||today())));d.appendChild(E('div','cut'));
   var lg=s.legs[i],stub=E('div','stub');
   if(lg&&lg.f){stub.textContent=lg.d?('DAY '+lg.d):'';}else stub.textContent='';

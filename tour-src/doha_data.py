@@ -324,7 +324,7 @@ def add(D):
 
     d('doh_city_c3', '英語を練習している学生', 'ccorn', 'c_student', 'ベンチの学生が、ノートを閉じて話しかけてきた。', [
         ("Hello! May I practice my English with you?", "こんにちは！英語の練習をさせてもらってもいいですか。",
-         "*Sure*! *My* *English* *is* *not* *perfect*, *too*.", "もちろん！私の英語も完ぺきじゃないけど。"),
+         "*Sure*! *My* *English* *is* *not* *perfect*, *either*.", "もちろん！私の英語も完ぺきじゃないけど。"),
         ("That's okay! Where are you from?", "大丈夫！どちらから？",
          "*I'm* *from* *Japan*. *I'm* *traveling* *around* *the* *world*.", "日本からです。世界一周の旅をしています。"),
         ("Wow! How long is your trip?", "わあ！旅はどのくらいの長さですか。",

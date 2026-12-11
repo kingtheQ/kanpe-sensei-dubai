@@ -314,7 +314,7 @@ def add(D):
               "Gates can change. We will check again.", "ゲートは変わることがある。もう一度、確かめます。"),
             T("Very good. Enjoy the ride, and have a safe flight home!",
               "いいですね。電車を楽しんで、無事に家まで帰ってください！",
-              "Thank you. Goodbye, Bangkok!", "ありがとう。さようなら、バンコク！"),
+              "Thank you. One more flight. Then home.", "ありがとう。あと1便。そして、わが家へ。"),
         ],
         words=[("gate", "ゲート"), ("departure board", "出発案内の板"), ("underground", "地下の"), ("building", "建物"), ("safe", "安全な")],
         conv=1, flow2=1))

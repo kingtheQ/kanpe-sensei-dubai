@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     # (1) 会話文
     d = p.evaluate("()=>{var d=__T.DLG.nbo_bag1;return {who:d.who,sp:d.sp,bg:d.bg,n:d.lines.filter(function(l){return l.n}).length,l2:d.lines.filter(function(l){return l.n})[2].n,w:d.words.map(function(w){return w[0]})}}")
     print(d)
-    chk('nbo_bag1 は旅行者との5往復・背景baggage', d['sp'] == 'traveler' and d['n'] == 5 and d['bg'] == 'baggage' and '旅行者' in d['who'], d)
+    chk('nbo_bag1 は旅行者との5往復・背景baggage', d['sp'] == 'traveler' and d['n'] == 5 and d['bg'] == 'baggage' and 'Traveler' in d['who'], d)
     chk('3番目の台詞に「緑の板のとなりの青いの」', 'next to the green board' in d['l2'])
     chk('単語5つ(belt/suitcase/tag/heavy/help)', d['w'] == ['belt', 'suitcase', 'tag', 'heavy', 'help'], d['w'])
     # (2) 並び(入国審査→荷物受取→SIM)と場面の数

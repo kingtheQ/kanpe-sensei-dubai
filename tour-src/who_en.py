@@ -1,0 +1,103 @@
+# -*- coding: utf-8 -*-
+# 話者の札(画面の上の「だれが話しているか」の名札)を英語にそろえる対応表(タスク186・177報告 UI #10)。
+# 台本データ(*_data.py)の who は日本語のまま残し、build.py が出力するときに英語へ置きかえる(日本語の台本を探す手がかりを残すため)。
+# 画面に出す日本語を増やさない決まりに合わせ、ここにない日本語の札は build.py が警告を出す(→ 常設テスト test_who186.py)。
+WHO_EN = {
+    'キング': 'King',
+    'ルル': 'Lulu',
+    'バルコニーバル': 'Balcony bar',
+    'バーテンダー': 'Bartender',
+    'ホテルのプール': 'Hotel pool',
+    'ホテルの部屋': 'Hotel room',
+    'ラウンジの歌手': 'Lounge singer',
+
+    'Dubai Duty Free の店員': 'Duty Free clerk',
+    'Emirates のチェックイン係': 'Check-in staff',
+    'Lulu 先生': 'Lulu',
+    'SIMカードの売り場の店員': 'SIM shop clerk',
+    'お土産通りの店員': 'Shop clerk',
+    'アクアリウムの受付': 'Aquarium staff',
+    'インフォメーションのスタッフ': 'Information desk',
+    'キャンプのスタッフ': 'Camp staff',
+    'ゲートのスタッフ': 'Gate staff',
+    'ゴールドスークの店員': 'Gold Souk clerk',
+    'サファリのドライバー': 'Safari driver',
+    'ターミナル3の旅行者': 'Traveler',
+    'ダウ船のスタッフ': 'Dhow staff',
+    'バー Vault のウェイター': 'Waiter',
+    'ビーチにいた人': 'Beach visitor',
+    'ファウンテンのスタッフ': 'Fountain staff',
+    'フォトスタッフ': 'Photo staff',
+    'フロントスタッフ': 'Front desk',
+    'フードコートの店員': 'Food court clerk',
+    'ボートのスタッフ': 'Boat staff',
+    'メトロ駅の係員': 'Metro staff',
+    'モスクのガイド': 'Mosque guide',
+    'モスクの受付スタッフ': 'Mosque staff',
+    'リンクのスタッフ': 'Rink staff',
+    'ルル（ささやき）': 'Lulu (whisper)',
+    'ルームサービス': 'Room service',
+    '乗り場のスタッフ': 'Boarding staff',
+    '予約カウンターのスタッフ': 'Booking staff',
+    '受付スタッフ': 'Reception staff',
+    '客室乗務員': 'Cabin crew',
+    '忘れ物カウンターのスタッフ': 'Lost and found',
+    '手荷物カウンターのスタッフ': 'Baggage staff',
+    '旅行者': 'Traveler',
+    '空港スタッフ': 'Airport staff',
+    '黒い服の一団': 'Group in black',
+
+ '世界一周の窓口係': 'Desk agent', 'スターアライアンスの窓口係': 'Star Alliance desk', 'ワンワールドの窓口係': 'oneworld desk',
+ '達人賢者': 'Sage',
+ '入国審査の係官': 'Immigration officer', '入国審査官': 'Immigration officer', '出国審査の係官': 'Immigration officer', '出国審査の係員': 'Immigration officer',
+ '出国審査官': 'Immigration officer', '入国の係員': 'Immigration officer', '出国の係': 'Immigration officer', '入国審査官(CBP)': 'CBP officer',
+ '検疫の係員': 'Quarantine officer', '農業検査の係員': 'Agriculture inspector', 'SmartGateの係員': 'SmartGate staff', '税関職員': 'Customs officer',
+ '案内係': 'Information staff', '案内の係': 'Information staff', '案内所の係員': 'Information desk', '案内所の係': 'Information desk', '案内カウンターの係員': 'Information desk',
+ '荷物の案内係': 'Baggage staff', '手荷物受け取りのスタッフ': 'Baggage staff', '手荷物の係員': 'Baggage staff', '荷物預かりの係員': 'Baggage staff',
+ '手荷物の窓口の係員': 'Baggage desk', '荷物の窓口の係員': 'Baggage desk', '手荷物の窓口の係': 'Baggage desk',
+ 'ホテルのフロント': 'Front desk', 'ホテルのフロント係': 'Front desk', 'フロントの係': 'Front desk', 'フロント係': 'Front desk', 'ホテルのフロントの人': 'Front desk',
+ 'おみやげ屋の店員': 'Shop clerk', 'おみやげ屋の店主': 'Shop owner', 'ギフトショップの店員': 'Gift shop clerk', '免税店の店員': 'Duty-free clerk', 'みやげ物の店の人': 'Shopkeeper',
+ 'チェックインの係員': 'Check-in staff', 'チェックインの係': 'Check-in staff', '航空会社のチェックイン係': 'Check-in staff', 'Qatar Airwaysのチェックイン係': 'Qatar Airways check-in',
+ 'Turkish Airlinesのチェックイン係': 'Turkish Airlines check-in', 'となりのカウンターの係員': 'Airline staff', '航空会社の係員': 'Airline staff',
+ '保安検査の係員': 'Security officer', '保安検査の係': 'Security officer', '保安検査の係官': 'Security officer', '保安検査の係員(TSA)': 'TSA officer',
+ '出発ゲートの係員': 'Gate staff', '搭乗ゲートの係員': 'Gate staff', 'ゲートの係員': 'Gate staff', '搭乗口の係員': 'Gate staff',
+ 'Qatar Airwaysの客室乗務員': 'Qatar Airways crew', 'Turkish Airlinesの客室乗務員': 'Turkish Airlines crew',
+ '駅の案内係': 'Station staff', '駅の係員': 'Station staff', '駅員': 'Station staff', '乗り場の係員': 'Platform staff', '乗り場の係': 'Platform staff', '乗り場の案内係': 'Platform staff',
+ '駅の窓口の係': 'Ticket staff', '空港駅の窓口の係員': 'Ticket staff', '窓口の駅員': 'Ticket staff', '切符の窓口の係員': 'Ticket staff', '窓口の係員': 'Ticket staff',
+ 'トラム乗り場の係員': 'Tram staff', '地下鉄の係員': 'Metro staff', '無人電車の係員': 'Train staff', '船着き場の係員': 'Pier staff', '車掌': 'Conductor',
+ 'カフェの店員': 'Cafe staff', 'Artcaffeの店員': 'Artcaffe staff', 'Java Houseの店員': 'Java House staff', 'バリスタ': 'Barista', 'パン屋の店員': 'Baker',
+ 'レストランの店員': 'Restaurant staff', 'タベルナの店員': 'Taverna staff', 'デリの店員': 'Deli staff', 'ジェラテリアの店員': 'Gelateria staff',
+ 'レイスタンドの店員': 'Lei stand staff', 'シェイブアイスの店員': 'Shave ice staff', '屋台の店員': 'Stall vendor', 'お茶の屋台の人': 'Tea seller',
+ '香辛料の店の人': 'Spice seller', '布の店の人': 'Cloth seller', 'マーケットの店の人': 'Market vendor',
+ 'Safaricomの店員': 'Safaricom staff', 'Ooredooの店員': 'Ooredoo staff',
+ 'タクシー乗り場の係員': 'Taxi staff', 'Karwaタクシーの係員': 'Taxi staff', 'ライドシェアの運転手': 'Rideshare driver', 'タクシーの運転手': 'Taxi driver', 'バスの運転手': 'Bus driver',
+ 'Pride Loungeの受付': 'Lounge staff', '受付の係': 'Receptionist', '列の案内係': 'Queue staff', '空港の職員': 'Airport staff',
+ 'となりの乗客': 'Passenger', '改札の前のとなりの乗客': 'Passenger', '乗りあわせた人': 'Passenger',
+ '同じ便の旅行者': 'Traveler', 'となりの旅行者': 'Traveler', 'カウンターの列のとなりの人': 'Traveler', '写真をたのむ旅行者': 'Traveler', 'ベンチの旅行者': 'Traveler',
+ 'ラウンジの前の旅行者': 'Traveler', '到着ロビーの旅行者': 'Traveler', 'バス乗り場の旅行者': 'Traveler', '手紙を書いている旅行者': 'Traveler', '親子連れの旅行者': 'Traveler',
+ '夜のロビーの旅行者': 'Traveler', 'となりの席の旅行者': 'Traveler',
+ 'となりのお客さん': 'Guest', 'となりの席のお客さん': 'Guest', 'ラウンジの隣の席のお客さん': 'Lounge guest', '同じホテルのお客さん': 'Hotel guest', '朝食のとなりのお客さん': 'Hotel guest',
+ 'となりの席の家族': 'Family',
+ '地元の男性': 'Local man', '地元の若者': 'Young local', '散歩中の人': 'Passerby', '通りすがりの人': 'Passerby', '客引きの男': 'Man on the street',
+ '舟の人': 'Boatman', '英語を練習している学生': 'Student', '英会話カフェの先生': 'Teacher', '落とし物の持ち主': 'Owner',
+ 'サファリのガイド': 'Safari guide', 'サンタクロース': 'Santa Claus', '村の案内の人': 'Village guide', '村で働く人': 'Villager', '郵便局の係員': 'Post office clerk',
+ 'トナカイの世話をする人': 'Reindeer keeper',
+}
+import re
+_JP = re.compile(r'[ぁ-んァ-ヶ一-龥]')
+MISSING = []
+def en(label):
+    """日本語の札を英語へ。対応表にない日本語はそのまま返し、MISSING に積む(build.py が警告→常設テストが検出)。"""
+    if not label or not _JP.search(label): return label
+    if label in WHO_EN: return WHO_EN[label]
+    if label not in MISSING: MISSING.append(label)
+    return label
+
+
+def deep(o):
+    """入れ子のデータの中の 'who' の値を英語にする(曲・部屋・プール・バーの場面用)。コピーを返す"""
+    if isinstance(o, dict):
+        return dict((k, en(v) if k == 'who' and isinstance(v, str) else deep(v)) for k, v in o.items())
+    if isinstance(o, list):
+        return [deep(x) for x in o]
+    return o

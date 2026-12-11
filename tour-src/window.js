@@ -99,7 +99,7 @@ function winMemoBuild(){
  if(k){
   L.push({n:"Last time, the \""+k+"\" sound was a little hard.",jp:'前回は、「'+k+'」の音が少しむずかしかったですね。'},{y:wst("Yes, it was."),jp:'はい、そうでした。'});
   L.push({n:"Let's meet it again on the road.",jp:'旅の途中で、また会いましょう。'},{y:wst("Okay!"),jp:'はい！'})}
- DLG.win_memo={who:'世界一周の窓口係',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],lines:L};
+ DLG.win_memo={who:'Desk agent',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],lines:L};
  return true}
 
 /* 分かれ目(▶): 英文だけを出して読み上げる。選んだ文をそのまま言う */
@@ -130,7 +130,7 @@ function winRecBuild(){
  if(cnt.star===0&&cnt.ow===0)intro="You are still deciding, so I recommend Star Alliance. The rules are simple, and it has the most routes.";
  else if(cnt.star>cnt.ow)intro="Let me look at your answers. "+why.star.slice(0,2).join(' ')+" So I recommend Star Alliance.";
  else intro="Let me look at your answers. "+why.ow.slice(0,1).join(' ')+" oneworld is a good ticket for another trip. But your route goes one way, around the world, and home. Star Alliance fits your route best, and its rules are simple.";
- DLG.win_rec={who:'世界一周の窓口係',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],
+ DLG.win_rec={who:'Desk agent',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],
   lines:[{n:intro,jp:''},{y:wst("Thank you. That makes sense."),jp:'ありがとうございます。なるほど。'},
    {n:"Shall I prepare the Star Alliance ticket for you?",jp:'スターアライアンスの券を用意しましょうか。'},
    {y:wst("Yes, please. I'll take Star Alliance."),jp:'はい、お願いします。スターアライアンスにします。'}]}}

@@ -47,7 +47,7 @@ function dreamStart(done,fromRoom){
  var ws=dreamWords();if(!ws.length&&!seal){done();return}
  if(fromRoom)DREAMED=1;
  var lines=seal?seal.slice():[];ws.forEach(function(r){var b=dreamLine(r);lines.push({n:b[0],jp:b[1],dw:r[0]});lines.push({y:b[2],jp:b[3]})});
- DLG.dream_1={who:'達人賢者',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:lines,
+ DLG.dream_1={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:lines,
   words:ws.map(function(r){return [r[0],r[1],r[2]]}),ev:1,auto:1,kind:'ev',dream:1};
  if(seal){DLG.dream_1.intro=DREC.SEALINTRO;DLG.dream_1.idelay=3400}
  var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
