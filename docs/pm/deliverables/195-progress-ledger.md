@@ -13,12 +13,10 @@
 
 ## いまの状態
 - 実装・新規テスト（test_photo195 全OK）・報告（195-report-v1.md）まで作成済み。回帰（night181・settle032・balance187・raw032・rest032・bangkok104・star088・entry174・trip030_ending）NG 0。
-- 残り：最新 main を取り込んで生成ページを作り直し → push。
+- 最新 main（930f31f・タスク189/191）を取り込み、ending.js の重なりを統合、生成ページを作り直し済み。取り込み後のテストもすべてNG 0。push して完了。
 
 ## 次にやること
-1. `git fetch` で最新 main を取り込み、`python3 tour-src/build.py` で生成ページを作り直す（cmudict が要る）。
-2. test_photo195 と test_night181 を再実行して push。
-3. 報告の「判断待ち」にキングが答えたら反映する。
+1. 報告の「判断待ち」にキングが答えたら反映する。
 
 ## 前提・メモ
 - 着手前の確認（クレジット残量）：未確認。完成基準と範囲は BRIEF-195 に書かれている。
