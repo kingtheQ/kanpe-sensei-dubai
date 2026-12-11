@@ -1,6 +1,6 @@
 # タスク181 報告：夜の1枚の改修（写真＋ルルの一言）
 
-2026-12-11。指示書：BRIEF-181.md（177レビュー優先6位＋175所見）。開始時点の main：`26b35c8`（台帳：`181-progress-ledger.md`）。
+2026-12-11。指示書：BRIEF-181.md（177レビュー優先6位＋175所見）。開始時点の main：`26b35c8`（台帳：`181-progress-ledger.md`）。push 時点では、最新の main `91b2a38`（タスク184・185・180）を取り込んで、生成ページを作り直してある。
 
 ## 結論
 - 夜の1枚は「DAY n ＋ その日の写真 ＋ ルルの一言1行」だけになった。出費の行と「Good night, King.」は外した。全28日（休養日を含む）に一言を用意した。
@@ -84,6 +84,7 @@
 - 既存テストで「Good night」を見ていた6本（`test_conv053`・`test_entry174`・`test_rest032`・`test_sparta032`・`test_stay058`・`e2e162/check162`）は、指示書で中身を変えたため、新しい一言に合わせて期待値を直した（それ以外は触っていない）。
 - **既存テストの回帰（取り込んだ main `e0d31c1` のうえで）**：123本のうち、夜の1枚・朝夜の流れ・精算・休養日・スパルタ・世界マップ・各都市に触れる44本を回した（全部は回していない。下の「未実施」）。
   - 合格：`test_night181`（新規）・`test_settle032`・`test_sparta032`・`test_rest032`・`test_entry174`・`test_conv053`・`test_raw032`・`test_stay058`・`test_trip030_ending`・`test_bangkok104`・`test_honolulu101`・`test_sydney102`・`e2e162/check162`（15/15）、ほか、取り込み前の自分のツリーで夜の1枚に触れる32本のうちの26本と、先頭の9本（`test_arrival051` 〜 `test_carl167`）。
+  - push 直前に main が `91b2a38`（タスク180）まで進んだので、もう一度取り込んで作り直し、主要8本（`test_night181`・`test_settle032`・`test_sparta032`・`test_rest032`・`test_entry174`・`test_conv053`・`test_stay058`・`test_opening180`）を回し直して、全部合格。
   - 失敗した5本は、改修前の main（`26b35c8`）でも同じ失敗：`test_check062`（4件）・`test_time032`（空の昼夜）・`test_trip030`（窓口→world の遷移）・`test_rollout057_2`（場面数 72≠124）。
   - `test_pa048` は、並列で重くしたときだけ2件落ちた（端末内の声が消えるまでの待ち時間）。単独では合格（改修前の main も合格）。
   - 注意：この環境は外部ホスト（cdn.jsdelivr.net・音声サーバー・天気）に出られないため、通信まわりの失敗が出る。
