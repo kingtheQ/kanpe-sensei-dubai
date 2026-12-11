@@ -30,7 +30,7 @@ if __name__ == '__main__':
         chk('朝の1枚に DAY 5 と NOTICE と知らせの文', bool(o) and 'DAY 5' in o and 'NOTICE' in o and 'strike' in o, o)
         chk('休養日の知らせのあいだ restToday が true', q.evaluate("()=>TRIP.restToday()") is True)
         q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(700)
-        o = q.evaluate(OV); print('夜', o); chk('朝のあと夜の1枚(DAY 5 / Good night)', bool(o) and 'DAY 5' in o and 'Good night' in o, o)
+        o = q.evaluate(OV); print('夜', o); chk('朝のあと夜の1枚(DAY 5 / 181: 翌日への予告)', bool(o) and 'DAY 5' in o and 'Tomorrow we fly to Doha.' in o, o)
         q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(900)
         o = q.evaluate(OV); print('次の朝', o); chk('夜のあと 6日目の朝(DAY 6、知らせなし)', bool(o) and 'DAY 6' in o and 'NOTICE' not in o, o)
         chk('夜を閉じたあと 合宿ボタンは通常モードでは出ないまま(タスク167: マップの強化合宿の入口は廃止)', q.evaluate("()=>document.getElementById('boothBtn').hidden") is True)
@@ -38,7 +38,7 @@ if __name__ == '__main__':
         chk('記録: 5日目が日の記録に入り、その日の写真は 素の瞬間(昼寝か変顔か寝顔かおやつ)', any(d['d'] == 5 and d['ph']['k'] in ('nap','face','sleep','snack') for d in t['days']), json.dumps(t['days'])[:200]); q.close()
         # B. 休養日の途中(朝の1枚のあと閉じて開き直し=ph が day): 場面に入らず夜の1枚へ。マップのボタンは隠れ、場所は全部閉じ、合宿は始まらない
         q = page(ctx, base, seed('ow', 5, 5, 'day'))
-        o = q.evaluate(OV); chk('開き直し: 夜の1枚(DAY 5)', bool(o) and 'DAY 5' in o and 'Good night' in o, o)
+        o = q.evaluate(OV); chk('開き直し: 夜の1枚(DAY 5)', bool(o) and 'DAY 5' in o and 'Tomorrow we fly to Doha.' in o, o)
         s = q.evaluate("""()=>({booth:document.getElementById('boothBtn').hidden,rest:TRIP.restToday(),
           locks:['immig','bag','java','qcheckin'].map(function(i){return TRIP.lockedPlace(i)}),
           tabs:[].map.call(document.querySelectorAll('.mbtn'),function(b){return b.dataset.m+':'+TRIP.lockedMode(b.dataset.m)})})""")
