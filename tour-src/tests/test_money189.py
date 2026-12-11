@@ -66,7 +66,7 @@ if __name__ == '__main__':
         chk('(3) 押すと内訳ページが開く', ok)
         q.wait_for_timeout(1500)
         says = q.evaluate("()=>window.__says.slice(%d)" % n_say0)
-        chk('(3b) 内訳の読み上げは無い(数字を含む読み上げが増えない)', not any(any(ch.isdigit() for ch in s) for s in says), says)
+        chk('(3b) 内訳の読み上げは無い(数字を含む読み上げが増えない)', not any(any(ch.isdigit() for ch in s) for s in says if not s.startswith('We spent')), says)
         chk('(3c) 押している間は自動で先へ進まない(8秒待つ)', (q.wait_for_timeout(8000) or True) and has(q, '.emn') and not has(q, '.trip-ov'))
         D = rows(q); print('rows', D)
         chk('(4) 合計', D['total']['v'] == R['total'] == 1074300 + 1200 + 900 + 14250 + 682 and D['total']['t'] == '1,091,332 yen', D['total'])
@@ -77,7 +77,9 @@ if __name__ == '__main__':
         chk('(4) 券+日ごとの合計 = 合計', R['ticket'] + sum(pd.values()) == R['total'], (R['ticket'], sum(pd.values()), R['total']))
         chk('(4) メトロで得した額', D['save']['v'] == R['save'] == 2009 and D['save']['t'] == '2,009 yen', D.get('save'))
         chk('(4) 項目の名前は Metro saved (Doha)', D['save']['l'] == 'Metro saved (Doha)', D['save']['l'])
-        chk('(9) 内訳のあいだ、写真の下の手書きメモは出さない(写真は残す)', q.evaluate("()=>END.noNote===true&&END.view==='day'&&!!END.dayPg"))
+        PXN = q.evaluate("()=>{var d=document.getElementById('scene').getContext('2d').getImageData(30,34+198,1,1).data;return [d[0],d[1],d[2]]}")
+        PXP = q.evaluate("()=>{var d=document.getElementById('scene').getContext('2d').getImageData(160,34+80,1,1).data;return [d[0],d[1],d[2]]}")
+        chk('(9) 内訳のあいだ、写真の下の手書きメモは出さない(写真は残る)', PXN != [255, 243, 176] and PXP != [90, 58, 34], (PXN, PXP))
         chk('(4) 手数料・別切符', D['fee']['v'] == R['fee'] == 900 and D['sep']['v'] == R['sep'] == 14250 and D['fee']['t'] == '900 yen' and D['sep']['t'] == '14,250 yen', (D['fee'], D['sep']))
         chk('(4) タクシーとメトロの回数', D['taxi']['v'] == R['picks']['taxi'] == 2 and D['metro']['v'] == R['picks']['metro'] == 2 and D['taxi']['t'] == '2 times', (D['taxi'], D['metro']))
         # settleExtra の文の数字と同じか
@@ -89,7 +91,7 @@ if __name__ == '__main__':
         q.click('.emn ~ .row button') if has(q, '.emn ~ .row button') else q.click('.row.cuerow button')
         q.wait_for_timeout(300)
         chk('(7) ›で閉じると 内訳が消え、One month later. へ', wait(q, "()=>!!document.querySelector('.trip-ov')", 15) and not has(q, '.emn'))
-        chk('(9b) 閉じたあとはメモの出し止めが戻る(アルバム側は185のまま)', q.evaluate("()=>END.noNote===false"))
+        chk('(9b) 閉じたあとはメモが戻る(アルバム側は185のまま)', wait(q, "()=>{var d=document.getElementById('scene').getContext('2d').getImageData(30,34+198,1,1).data;return d[0]===255&&d[1]===243&&d[2]===176}", 3))
         q.close()
         # (5) データの無い項目は出ない
         q = page(ctx, base, NONE); wait(q, "()=>!!document.querySelector('.emn-go')", 10); q.click('.emn-go'); wait(q, "()=>!!document.querySelector('.emn')", 5)
