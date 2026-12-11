@@ -21,3 +21,20 @@
 .evs .erh b{opacity:.45}.evs .erh b.on{opacity:1;background:var(--gold);color:var(--ink)}   /* 116: いま鳴っている声の札(色だけに頼らず、明るさも変える) */
 .emem{align-items:center;justify-content:center;text-align:center}
 .emem .esk{font-size:54px;font-weight:900;line-height:1.1;font-family:"Noto Sans","Segoe UI",system-ui,sans-serif}
+/* タスク189: 旅の内訳ページ(旅の記録の紙。アルバムの手書きメモと同じ黄色い紙)。赤と緑は使わない。棒の長さが金額・数字は目で見る */
+.emn-go{font-weight:800}
+.eres.emn{background:#fff3b0;border-color:#cdbf80;gap:6px}
+.emn-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:800;color:#4a3a22}
+.emn-r .emn-v{font-size:14px;font-weight:900;color:var(--ink);white-space:nowrap}
+.emn-tot{font-size:15px;border-bottom:2px dashed #d9cba0;padding-bottom:4px}
+.emn-tot .emn-v{font-size:20px}
+.emn-best .emn-v{background:var(--gold);border-radius:4px;padding:0 6px}
+.emn-days{display:flex;flex-direction:column;gap:3px;border-top:2px dashed #d9cba0;border-bottom:2px dashed #d9cba0;padding:5px 0}
+.emn-d{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:#4a3a22}
+.emn-dl{width:50px;flex:none}
+.emn-bar{flex:1;height:10px;background:#e8dfc4;border-radius:5px;overflow:hidden}
+.emn-bar i{display:block;height:100%;background:#8a7a60}
+.emn-d.on .emn-bar i{background:var(--gold)}
+.emn-d.on .emn-dl{color:var(--ink)}
+.emn-dv{width:92px;flex:none;text-align:right;font-size:11px;white-space:nowrap}
+.emn-items{display:flex;flex-direction:column;gap:2px}

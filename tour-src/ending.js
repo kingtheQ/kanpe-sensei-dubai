@@ -92,7 +92,47 @@ function endingStart0(trip){
 function settleStart(){
  var R0=TRIP.settle(),best=R0.best;
  if(best){var bg=TRIP.big(best.led);END.view='day';END.dayPg={d:best.d,ph:best.ph,cap:'DAY '+best.d,mem:bg?TRIP.money(bg):'',note:'The biggest day'}}
- endSay('Lulu','lulu','We spent '+TRIP.yenText(R0.total)+'. It was worth it.',function(){later(500,function(){TRIP.oneMonth(e1)})})}
+ var fwd=function(){later(500,function(){TRIP.oneMonth(e1)})};
+ var line='We spent '+TRIP.yenText(R0.total)+'. It was worth it.';
+ if(!(R0.total>0)){endSay('Lulu','lulu',line,fwd);return}      /* 記録が1円もないときは、内訳に出すものがない: 入口を出さず従来どおり */
+ /* タスク189: 内訳を見る入口(ボタン1つ・任意)。押さなければ、1文を言い終えて少し待ってから、これまでどおり先へ進む。押したら、閉じるまで待つ */
+ var ST={n:'hold'};
+ clearPanel();var b=el('button','btn sub emn-go','See the trip money');b.type='button';panel.appendChild(b);
+ b.addEventListener('click',function(){if(ST.n!=='hold')return;ST.n='page';stopSay();spSay=false;moneyPage(R0,ST,fwd)});
+ endSay('Lulu','lulu',line,function(){later(MONEYHOLD,function(){if(ST.n!=='hold')return;ST.n='gone';clearPanel();fwd()})})}
+var MONEYHOLD=6000;   /* 入口を押さなかったとき、1文のあとに入口を出しておく時間(ms) */
+/* 旅の内訳ページ(タスク189): 読み上げない・数字は目で見る。数字は TRIP.settle()/settleExtra() の値をそのまま(新しい計算なし)。データの無い項目は出さない。
+   アルバムの写真(いちばん高かった日)はそのまま上に残り、下に「旅の記録」の紙を出す。赤と緑は使わない */
+function moneyRow(lab,txt,k,v,cls){
+ var r=el('div','emn-r'+(cls?' '+cls:'')),a=el('span','emn-l',lab),b=el('b','emn-v',txt);
+ r.setAttribute('data-k',k);if(v!=null)r.setAttribute('data-v',v);r.appendChild(a);r.appendChild(b);return r}
+function moneyMsg(on){var m=document.getElementById('msg');if(m)m.style.display=on?'':'none'}
+function moneyTimes(n){return n+(n===1?' time':' times')}
+function moneyPage(R0,ST,fwd){
+ Snd.fx('page');clearPanel();moneyMsg(false);   /* 吹き出しは隠して、内訳の紙に場所を譲る(小さい画面で下まで見えるように) */
+ var box=el('div','eres emn'),top=moneyRow('Total',TRIP.yenText(R0.total),'total',R0.total,'emn-tot');box.appendChild(top);
+ if(R0.ticket>0)box.appendChild(moneyRow('Ticket',TRIP.yenText(R0.ticket),'ticket',R0.ticket));
+ if(R0.best&&R0.bestSum>0)box.appendChild(moneyRow('Biggest day  ✦ DAY '+R0.best.d,TRIP.yenText(R0.bestSum),'best',R0.bestSum,'emn-best'));
+ var days=(R0.perDay||[]).filter(function(x){return x.sum>0}),mx=0;days.forEach(function(x){if(x.sum>mx)mx=x.sum});
+ if(days.length){
+  var list=el('div','emn-days');
+  days.forEach(function(x){
+   var r=el('div','emn-d'+(R0.best&&x.d===R0.best.d?' on':'')),bar=el('div','emn-bar'),i=el('i');
+   i.style.width=Math.max(4,Math.round(x.sum*100/mx))+'%';bar.appendChild(i);
+   r.setAttribute('data-k','day');r.setAttribute('data-day',x.d);r.setAttribute('data-v',x.sum);
+   r.appendChild(el('span','emn-dl','DAY '+x.d));r.appendChild(bar);r.appendChild(el('b','emn-dv',TRIP.yenText(x.sum)));list.appendChild(r)});
+  box.appendChild(list)}
+ var tx=R0.picks.taxi||0,mt=R0.picks.metro||0,it=[];
+ if(R0.save&&R0.save.yen>0)it.push(moneyRow('Metro saved',TRIP.yenText(R0.save.yen),'save',R0.save.yen));
+ if(R0.fee>0)it.push(moneyRow('Fees',TRIP.yenText(R0.fee),'fee',R0.fee));
+ if(R0.sep>0)it.push(moneyRow('Separate tickets',TRIP.yenText(R0.sep),'sep',R0.sep));
+ if(tx>0)it.push(moneyRow('Taxi',moneyTimes(tx),'taxi',tx));
+ if(mt>0)it.push(moneyRow('Metro',moneyTimes(mt),'metro',mt));
+ if(it.length){var ws=el('div','emn-items');it.forEach(function(r){ws.appendChild(r)});box.appendChild(ws)}
+ panel.appendChild(box);
+ var row=el('div','row cuerow'),f=el('button','btn sub','\u203A');f.type='button';f.setAttribute('aria-label','next');
+ f.addEventListener('click',function(){if(ST.n!=='page')return;ST.n='gone';Snd.fx('page');clearPanel();moneyMsg(true);endSay('Lulu','lulu','That was our whole trip.',fwd)});
+ row.appendChild(f);panel.appendChild(row)}
 /* 30日目のアルバム: 1日1ページ(写真+控え+レシートの1行)を、2日目から順にめくる */
 function dayPages(done){
  var pg=TRIP.albumPages(),i=0;

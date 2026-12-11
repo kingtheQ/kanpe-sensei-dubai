@@ -777,12 +777,13 @@ var TRIP=(function(){
  function oneMonth(cb){var o=overlay('mor',function(){o.close();if(cb)cb()});o.appendChild(E('div','trip-sub','One month later.'));o.appendChild(E('div','trip-hint','▶'));say('One month later.');return true}
  /* ---------- 精算と、アルバムの1日1ページ ---------- */
  function settle(){
-  var s=sync(),tot=0,best=null,bestSum=0,picks={},fee=0,sep=0,sv=null;
-  s.days.forEach(function(d){var sum=0;d.led.forEach(function(e){var y=yen(e);tot+=y;if(e[0]!=='ticket')sum+=y;if(e[0]==='fee')fee+=y;if(e[0]==='sep')sep+=y});
+  var s=sync(),tot=0,best=null,bestSum=0,picks={},fee=0,sep=0,sv=null,tkt=0,per=[];
+  s.days.forEach(function(d){var sum=0;d.led.forEach(function(e){var y=yen(e);tot+=y;if(e[0]!=='ticket')sum+=y;else tkt+=y;if(e[0]==='fee')fee+=y;if(e[0]==='sep')sep+=y});
+   per.push({d:d.d,sum:sum});   /* タスク189: 旅の内訳ページ用に、同じ足し算の途中経過(日ごとの合計・券の合計)をそのまま返すだけ。計算は変えていない */
    if(sum>bestSum){bestSum=sum;best=d}
    d.pick.forEach(function(p){picks[p]=(picks[p]||0)+1})});
   if(picks.metro&&MONEY.doh_taxi&&MONEY.doh_metro){sv={what:'metro',yen:yen(MONEY.doh_taxi)-yen(MONEY.doh_metro)}}
-  return {total:tot,best:best,bestSum:bestSum,picks:picks,fee:fee,sep:sep,save:sv,days:s.days.length}}
+  return {total:tot,best:best,bestSum:bestSum,picks:picks,fee:fee,sep:sep,save:sv,days:s.days.length,ticket:tkt,perDay:per}}
  /* 精算(29日目)の読み上げ5項目のうち 4(手数料・別切符)と 5(選んだ重さ)。1〜3 は ending.js(合計・いちばん高い日・いちばん得した選択)。
     手数料・別切符が1円もないときは「なかった」と読む(記録がないのは、使ってないから)。選んだ重さ(タクシーとメトロ)は、選んだ記録があるときだけ読む */
  function settleExtra(R0){
