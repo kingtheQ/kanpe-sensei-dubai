@@ -2283,7 +2283,7 @@ print('missing IPA (frankfurt):', missing)
 dh = sub('hnl_')
 main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), ids=J(HON_IDS))
 main += _rd('check.js', main, 'honolulu').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト').replace('/*CHKX*/', "var a3=el('a','b','シドニーへ(点検モードのまま)');a3.href='../sydney/?check=1';r2.appendChild(a3);var a4=el('a','b','ニューヨークへ(点検モードのまま)');a4.href='../newyork/?check=1';r2.appendChild(a4);")
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={hnl_form1:'honform',hnl_bag1:'honbag',hnl_lei1:'honlei',hnl_trolley1:'hontrolley',hnl_cafe1:'honcafe',hnl_shop1:'honshop',hnl_hotel1:'honhotel',hnl_dep_board1:'honboard',hnl_dep_ticket1:'honticket',hnl_dep_gate1:'hongate'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={hnl_form1:'honform',hnl_bag1:'honbag',hnl_lei1:'honlei',hnl_trolley1:'hontrolley',hnl_cafe1:'honcafe',hnl_shop1:'honshop',hnl_hotel1:'honhotel',hnl_dep_board1:'honboard',hnl_dep_ticket1:'honticket',hnl_dep_gate1:'hongate',hnl_ev_sea:'honhotel'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Pacific/Honolulu'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2307,7 +2307,11 @@ o = rep(o, REC, record('ホノルルの'))
 o = trip_patches(o, 'honolulu')
 o = rep(o, "showMap();/*HON_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f8a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
-o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
+SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"   # タスク185: ホノルル22日目(スパルタの日=強化合宿の入口は174で廃止済み)。朝の1枚のあと、海の出来事を1回だけ出してから、いつもどおり夜へ
+          "try{if(!window.__CHK&&TRIP.isSparta(TRIP.state().td)&&DLG.hnl_ev_sea&&!(save.seen&&save.seen.hnl_ev_sea>0)){var pl=PBY.hnhotel||PBY[Object.keys(PBY)[0]];"
+          "G.evCont=function(){TRIP.spartaDone(function(){})};startVid(pl,'hnl_ev_sea','ev');return}}catch(e){}"
+          "h0()}})();")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 os.makedirs(os.path.join(ROOT, 'tour', 'honolulu'), exist_ok=True)
 o = citymap_patch(o, 'honolulu-map-bg-v1.png')   # タスク126
@@ -2318,7 +2322,7 @@ print('missing IPA (honolulu):', missing)
 ds = sub('syd_')
 main = MAIN_SYD % dict(dlg=J(frm(ds, 'syd')), sp=SPS, bg=BGS_SYD, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SARR), city=J(SCITY), dep=J(SDEP), ids=J(SYD_IDS))
 main += _rd('check.js', main, 'sydney').replace('__OTHER_HREF__', '../honolulu/?check=1').replace('__OTHER_LABEL__', 'ホノルル').replace('/*CHKX*/', "var a3=el('a','b','シンガポールへ(点検モードのまま)');a3.href='../singapore/?check=1';r2.appendChild(a3);")
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={syd_immig1:'sydimm1',syd_immig2:'sydimm2',syd_quarantine1:'sydquar',syd_train1:'sydtrain',syd_cafe1:'sydcafe',syd_shop1:'sydshop',syd_hotel1:'sydhotel',syd_dep_checkin1:'sydcheck',syd_dep_exit1:'sydexit',syd_dep_gate1:'syddgate'};return m[v]||null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={syd_immig1:'sydimm1',syd_immig2:'sydimm2',syd_quarantine1:'sydquar',syd_train1:'sydtrain',syd_cafe1:'sydcafe',syd_shop1:'sydshop',syd_hotel1:'sydhotel',syd_dep_checkin1:'sydcheck',syd_dep_exit1:'sydexit',syd_dep_gate1:'syddgate',syd_ev_dateline:'sydimm1'};return m[v]||null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
 main += chat_js('syd', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Australia/Sydney'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
