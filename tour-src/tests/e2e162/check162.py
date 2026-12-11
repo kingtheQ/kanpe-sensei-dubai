@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     p.click('.trip-ov'); p.wait_for_timeout(600)
     p.evaluate("()=>{var s=JSON.parse(localStorage.getItem('kanpe-tour-save-v1'));s.seen.hnd_return=1;localStorage.setItem('kanpe-tour-save-v1',JSON.stringify(s));window.__done=0;TRIP.afterScene({vid:'hnd_return',d:{}},function(){window.__done=1})}")
     p.wait_for_timeout(600)
-    ov = p.evaluate(OVT); ok('28日目の夜の1枚', any('DAY 28' in t and 'Good night' in t for t in ov), ov)
+    ov = p.evaluate(OVT); ok('28日目の夜の1枚', any('DAY 28' in t and 'Tokyo is quiet. We are home.' in t for t in ov), ov)
     p.wait_for_timeout(1700); p.click('.trip-ov'); p.wait_for_timeout(1800)
     ov = p.evaluate(OVT)
     ok('B11 帰国場面のあとにエンディングの入口(29日目の1枚)が出る', any('Home. The receipts are on the table.' in t for t in ov), ov)

@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     q = seed(ctx, sv, tseed('ow', 2, 2, 'night')); q.route('**/tour/index.html*', hooked)
     q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
     OV = "()=>{var o=document.querySelector('.trip-ov');return o?o.innerText.replace(/\\s+/g,' ').slice(0,140):null}"
-    o = q.evaluate(OV); chk('A9 到着の日の夜の1枚が出る', bool(o) and 'Good night' in o, o)
+    o = q.evaluate(OV); chk('A9 到着の日の夜の1枚が出る(181: ルルの一言)', bool(o) and 'DAY 2' in o and 'We are really in Kenya!' in o, o)
     q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()")
     for i in range(30):
         q.wait_for_timeout(400); o = q.evaluate(OV)
