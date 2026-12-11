@@ -22,8 +22,9 @@
 
 /* タスク140: ルルの声が出ている間、合宿のルルのまわりを光らせる(絵そのものはぼかさない。drop-shadow はまわりだけ) */
 body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
-@keyframes spkLulu{0%,100%{filter:drop-shadow(2px 0 0 #ffb300) drop-shadow(-2px 0 0 #ffb300) drop-shadow(0 2px 0 #ffb300) drop-shadow(0 -2px 0 #ffb300) drop-shadow(0 0 4px #ffb300)}
- 50%{filter:drop-shadow(2px 0 0 #fff6a8) drop-shadow(-2px 0 0 #fff6a8) drop-shadow(0 2px 0 #fff6a8) drop-shadow(0 -2px 0 #fff6a8) drop-shadow(0 0 14px #ffb300)}}
+/* タスク172: 色は art.js の ARTLITC(決定値の1か所)が --litc / --lithi に入れる。下の値は読めないときの予備(同じ値) */
+@keyframes spkLulu{0%,100%{filter:drop-shadow(2px 0 0 var(--litc,#ffe600)) drop-shadow(-2px 0 0 var(--litc,#ffe600)) drop-shadow(0 2px 0 var(--litc,#ffe600)) drop-shadow(0 -2px 0 var(--litc,#ffe600)) drop-shadow(0 0 5px var(--litc,#ffe600))}
+ 50%{filter:drop-shadow(2px 0 0 var(--lithi,#fff6a8)) drop-shadow(-2px 0 0 var(--lithi,#fff6a8)) drop-shadow(0 2px 0 var(--lithi,#fff6a8)) drop-shadow(0 -2px 0 var(--lithi,#fff6a8)) drop-shadow(0 0 18px var(--litc,#ffe600))}}
 
 /* ===== タスク155: リズムタップ(チェックモード限定)。#sceneView.rhy の時だけ効く ===== */
 #sceneView.rhy #gsCard,#sceneView.rhy #gsHi{display:none!important}

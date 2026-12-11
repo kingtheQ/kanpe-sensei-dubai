@@ -1769,7 +1769,7 @@ def ev_patches(o):
 def common(o, tz):
     # ---- タスク140: 絵(art.js)が無い場面のドットのルルも、声が出ている間は光る ----
     o = rep(o, "sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);", "pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);")
-    o = rep(o, "function drawFront(){", "function pxLit(who,map,pal,x,y,px){\n if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;\n var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q;for(q in pal)yl[q]='#ffb300';\n c.save();c.globalAlpha=.55+.45*k;c.shadowColor='#ffb300';c.shadowBlur=6+6*k;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}\nfunction drawFront(){")
+    o = rep(o, "function drawFront(){", "function pxLit(who,map,pal,x,y,px){\n if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;\n var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q,LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};for(q in pal)yl[q]=LC.col;\n c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}\nfunction drawFront(){")
     o = rep(o, "timeZone:'Asia/Dubai'", "timeZone:'%s'" % tz)
     o = rep(o, "SAVEKEY='kanpe-dubai-save-v2'", "SAVEKEY='kanpe-tour-save-v1'")
     o = rep(o, "if(s0&&s0.gold)save.gold=1;", "if(s0&&s0.gold)save.gold=1;if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;")
@@ -2087,8 +2087,8 @@ o = rep(o, REC, record('ロヴァニエミの'))
 o = rep(o, "function drawFront(){",
         "function cdImg(n){var i=typeof artImg==='function'?artImg('npc/cd159-'+n+'.png'):null;return i&&!i.bad&&artOKimg(i)?i:null}\n"
         "function cdLit(img,x,y){if(!(typeof SPK!=='undefined'&&SPK.lit('lulu')))return;var k=.5+.5*Math.sin(t*6.2832/1.6),o=cdLit.o||(cdLit.o=document.createElement('canvas'));o.width=img.naturalWidth;o.height=img.naturalHeight;"
-        "var g=o.getContext('2d');g.clearRect(0,0,o.width,o.height);g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffb300';g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='source-over';"
-        "c.save();c.globalAlpha=.55+.45*k;c.shadowColor='#ffb300';c.shadowBlur=6+6*k;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){c.drawImage(o,x+d[0],y+d[1])});c.restore()}\n"
+        "var g=o.getContext('2d');g.clearRect(0,0,o.width,o.height);g.drawImage(img,0,0);g.globalCompositeOperation='source-in';var LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};g.fillStyle=LC.col;g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='source-over';"
+        "c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){c.drawImage(o,x+d[0],y+d[1])});c.restore()}\n"
         "function drawFront(){")
 o = rep(o, "if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}",
         "if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;var cdK=hk?null:cdImg('king');if(cdK)c.drawImage(cdK,Math.round(hx+24-cdK.naturalWidth/2+OUT.hdx),147-cdK.naturalHeight+OUT.hdy);else sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}")

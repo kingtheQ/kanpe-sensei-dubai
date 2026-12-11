@@ -2450,8 +2450,8 @@ function drawCrowd(){
   sp2(m,n.pal,x,n.y-m.length*3,3)})}
 function pxLit(who,map,pal,x,y,px){
  if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;
- var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q;for(q in pal)yl[q]='#ffb300';
- c.save();c.globalAlpha=.55+.45*k;c.shadowColor='#ffb300';c.shadowBlur=6+6*k;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}
+ var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q,LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};for(q in pal)yl[q]=LC.col;
+ c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}
 function drawFront(){
  var S=G.scene,an=S&&S.anim;
  var hx=76,hk=OUT.hero==='kandura',hm=hk?HKMAP:HEROMAP,hpal=hk?HKPAL:HPAL,hh=hm.length*4;

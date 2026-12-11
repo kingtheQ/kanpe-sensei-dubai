@@ -1,0 +1,49 @@
+# -*- coding: utf-8 -*-
+"""タスク172 監査の道具: measure172.py の記録から、頭の比(相手÷キング)を全組出し、基準(1.0〜1.1)の外を分類する。
+使い方: python3 tour-src/tests/audit172/sizes172.py 記録.json [記録.json ...] [--md]
+分類: same=キングと同じ足もとの線(|足もとの差|≤60px) / back=60〜150px奥 / counter=150px以上奥(カウンター・窓口の向こう) / front=60px超手前 / sit=座る。話し相手=その場面の npcS に入っている人"""
+import re, sys, json
+KING = {'room-king-idle': 140, 'room-king-walk-a': 102, 'room-king-walk-b': 102, 'tk-king-back': 108, 'hall-king-back': 54, 'wide-king-idle': 70,
+        'wide-king-walk-a': 51, 'wide-king-walk-b': 51}
+NPC = {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58, 'o-front-officer-green-2': 58, 'o2-front-officer-blue': 118, 'o-front-woman-blonde-suit': 112,
+       'hexit-officer': 117, 'ca-front-274': 114, 't-man-dashiki-sit-front': 85, 't2-woman-hijab-front': 110}
+LO, HI, DY = 1.0, 1.1, 60
+def nhead(n):
+    m = re.match(r'(?:n\d+|fr19)h(\d+)-', n)
+    if m: return int(m.group(1))
+    if n in NPC: return NPC[n]
+    if n.startswith('n131-rvn-'): return 56            # prep_npc131.py の目標(ロヴァニエミの係員)
+    if n.startswith('n131-'): return 74                # prep_npc131.py の目標(ドーハ)。タスク171の表は 70 で、ずれていた
+    if n.startswith('n131s-'): return 25
+    if re.match(r'^(?:t|w)-(?!.*-sit-)(?!.*back).*front', n) or n.endswith('-keeper'): return 56   # 汎用の前向きの立ち絵(146〜153の h56 差し替え版と同じ頭)
+    return None
+def pairs(M):
+    out = []
+    for key, rec in sorted(M.items()):
+        figs = rec['figs'] if isinstance(rec, dict) else rec; cfg = rec.get('cfg', {}) if isinstance(rec, dict) else {}
+        pt = set(n.split('/')[-1].replace('.png', '') for n in cfg.get('pt', [])); sit = set(n.split('/')[-1].replace('.png', '') for n in cfg.get('sit', []))
+        kg = [f for f in figs if f['n'] in KING]
+        if not kg: continue
+        K = max(kg, key=lambda f: f['vis']); kh = KING[K['n']] * K.get('kmin', K['k'])   # 息の拡大が入らない縮尺
+        for f in figs:
+            h = nhead(f['n'])
+            if not h or f['n'] in KING or 'lulu' in f['n']: continue
+            dy = f['bot'] - K['bot']
+            cls = 'sit' if ('sit' in f['n'] or f['n'] in sit) else 'same' if abs(dy) <= DY else 'counter' if dy <= -150 else 'back' if dy < 0 else 'front'
+            out.append({'partner': f['n'] in pt, 'cutfig': f['cut'], 'scene': key, 'king': K['n'], 'kh': round(kh, 1), 'npc': f['n'], 'r': round(h * f.get('kmin', f['k']) / kh, 3), 'dy': round(dy), 'cls': cls,
+                        'full': None if f['cut'] or K['cut'] else round(f['vis'] / K['vis'], 3)})
+    return out
+if __name__ == '__main__':
+    M = {}
+    for a in sys.argv[1:]:
+        if a.endswith('.json'): M.update(json.load(open(a, encoding='utf-8'))['M'])
+    P = pairs(M)
+    print('場面 %d・キングが描かれた場面 %d・組 %d' % (len(M), sum(1 for v in M.values() if any(f['n'] in KING for f in v['figs'])), len(P)))
+    from collections import Counter
+    print('分類', Counter(p['cls'] for p in P))
+    for c in ('same', 'back', 'counter', 'front', 'sit'):
+        rs = sorted(p['r'] for p in P if p['cls'] == c)
+        if rs: print(c, len(rs), '最小 %.3f 中央 %.3f 最大 %.3f 範囲外 %d' % (rs[0], rs[len(rs) // 2], rs[-1], sum(1 for r in rs if not (LO <= r <= HI))))
+    print('--- 範囲外(全分類)')
+    for p in P:
+        if not (LO <= p['r'] <= HI): print('%-34s %-28s %-16s r=%.3f dy=%4d %-7s %s%s' % (p['scene'], p['npc'], p['king'], p['r'], p['dy'], p['cls'], '話し相手' if p['partner'] else '背景', ' 切れ' if p['cutfig'] else ''))
