@@ -5,6 +5,8 @@
 出力形式 hi(48kHz/192kbps)・再生ゲイン 1.25。
 (s1) 決定値は voice_data.py の1か所だけ。tour-src の JS(聞き比べページ check.js を除く)に声名・ピッチ・ゲイン・形式の数値の直書きがない。azvoice.js は AZV_MAP.dec だけを読む
 (s2) 全15ページ(tour/ の14ページ＋ending)に、決定値と同じ dec が入っている
+(r3) タスク173 相槌の経路(発音のあとの相槌 onPass → say(th,…)): ルルが話し相手(場面の話者がルル・合宿の中)のときは基準 .95 で呼ばれ、実際の合成は +15%(決定値 1.15)。人間のNPCは 1.0 のまま(rate 指定なし)。
+     呼び出し側の直書き(sayNpc(th,1,)が残っていない・15ページ全部が AZV.ackRate を通る)。Understood. / Oh, close! の両方
 (r1) 14ページそれぞれで: AZV.voiceOf('lulu')・AZV.luStd・AZV.rate が決定値どおり(基準 .95 → 1.15、口の実演 .85 などはそのまま)。形式 hi・ゲイン 1.25
 (r2) ルルの台詞の実際の合成(偽の Azure SDK が受けた SSML): 本編の窓口・ロビーと部屋の聞くだけの場面・合宿ジム・口の形(161)・リズムタップ・カール・エンディング(カラオケ sin_ktv1 は曲の途中で話すので開くだけ)
      で、ルルの札の台詞が全部 Ana・-6%・48kHz で合成され、速さは +15%(口の実演だけ -15%)。ルルの札なのに Azure を通らない(端末の古い読み上げ)台詞が 0
@@ -53,7 +55,7 @@ chk('s2 tour/ の15ページ(14＋ending)すべてに決定値と同じ dec', le
 
 # ---- r: 実行時 ----
 HOOK = "requestAnimationFrame(frame);\n})();"
-EXPOSE = r"""window.__T={get G(){return G},get AZV(){return AZV},get PBY(){return PBY},startVid:startVid};
+EXPOSE = r"""window.__T={get G(){return G},get AZV(){return AZV},get PBY(){return PBY},startVid:startVid,onPass:onPass};
 window.__says=[];say=(function(o){return function(text,rate,pitch,done,who){try{var A=AZV,sp=A.who(text,pitch,who),w=document.getElementById('who');
  window.__says.push({t:String(text).slice(0,80),rate:rate,pitch:pitch,sp:sp,who:who===undefined?null:String(who),carl:!!document.querySelector('#carlEnc:not([hidden])'),lab:w?w.textContent:'',on:A.enabled()})}catch(e){}return o.apply(this,arguments)}})(say);"""
 INIT = r"""
@@ -137,6 +139,38 @@ with sync_playwright() as pw:
     for i in range(40):
         p.wait_for_timeout(250); p.evaluate("()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&!x.disabled})[0];if(b&&/(つぎへ|OK|GO|送らない|ひらく)/.test(b.textContent))b.click()}")
     harvest(p, 'ending'); p.context.close()
+    # r3 は同じブラウザで続ける
+    # ---- r3 相槌(タスク173) ----
+    def ack_probe(p, case):
+        return p.evaluate("""(cs)=>{var T=__T,G=T.G,A=T.AZV,o={};window.__says=[];window.__ssml=[];
+          var sc=G.scene,keep={sp:sc.lastSp,camp:G.camp};
+          if(cs==='lulu'){sc.lastSp='lulu';G.camp=false}
+          else if(cs==='camp'){sc.lastSp='x';G.camp={}}
+          else{var ks=Object.keys(A.map.sp||{}).filter(function(k){return k!=='lulu'&&k.indexOf(':')<0})[0];sc.lastSp=ks;G.camp=false;o.npcSp=ks}
+          G.ack=cs==='lulu'?'Oh, close!':'Understood.';
+          try{T.onPass()}catch(e){o.err=String(e)}
+          o.says=window.__says.slice();o.ssml=window.__ssml.slice();sc.lastSp=keep.sp;G.camp=keep.camp;o.ackRate=A.ackRate;return o}""", case)
+    p = mk(br, '/tour/?check=1&mr=0')
+    for lb in ('win_decl',):
+        p.evaluate("()=>{if(document.getElementById('chkPan').hidden)document.getElementById('chkBtn').click()}"); p.wait_for_timeout(150)
+        p.evaluate("(lb)=>{document.querySelectorAll('#chkPan details').forEach(function(d){d.open=true});var r=[].slice.call(document.querySelectorAll('#chkPan .cix .rw')).filter(function(x){return x.dataset.v===lb})[0];if(r)r.querySelector('button').click()}", lb)
+        p.evaluate("()=>{var P=document.getElementById('chkPan');if(P)P.hidden=true}"); p.wait_for_timeout(2500)
+    for case in ('lulu', 'camp', 'human'):
+        o = ack_probe(p, case); p.wait_for_timeout(1500); o['ssml'] = p.evaluate('()=>window.__ssml.slice()')   # 合成(SSML)は非同期で届く
+        sy = [y for y in o.get('says', []) if y['t'] in ('Oh, close!', 'Understood.')]
+        ss = o.get('ssml', [])
+        if case in ('lulu', 'camp'):
+            chk('r3 相槌 ルルが話し相手(%s): 基準 .95 で呼ばれ(sayNpc(th))、合成は Ana・+15%%' % case, len(sy) == 1 and abs(sy[0]['rate'] - .95) < .001 and sy[0]['sp'] == 'lulu'
+                and any('AnaNeural' in x and 'rate="+15%"' in x for x in ss), (sy, [x[-120:] for x in ss]))
+        else:
+            chk('r3 相槌 人間のNPC(%s): 速さ 1.0 のまま(rate 指定なし・Ana でない)' % o.get('npcSp'), len(sy) == 1 and sy[0]['rate'] == 1 and sy[0]['sp'] != 'lulu'
+                and ss and all('AnaNeural' not in x and 'rate="' not in x for x in ss), (sy, [x[-120:] for x in ss]))
+    p.context.close()
+    bsrc2 = open(os.path.join(ROOT, 'tour-src', 'build.py'), encoding='utf-8').read()
+    chk('r3 build.py の相槌の呼び出しは AZV.ackRate 経由(直書きの sayNpc(th,1, に戻っていない)', "sayNpc(th,(typeof AZV!=='undefined'&&AZV?AZV.ackRate(th,G.scene.pitch):1),G.scene.pitch,gd(" in bsrc2)
+    chk('r3 azvoice.js の ackRate は決定値(A.luStd)を返し、数値の直書きがない', 'A.ackRate=function' in az and 'A.luStd:1' in az and not re.search(r'ackRate=function[^\n]*1\.15', az))
+    pg = [open(f, encoding='utf-8').read() for f in pages]
+    chk('r3 全15ページ: 相槌は AZV.ackRate 経由で、sayNpc(th,1, が残っていない', len(pg) == 15 and all('AZV.ackRate(th,' in t and 'sayNpc(th,1,' not in t for t in pg), [os.path.relpath(f, ROOT) for f, t in zip(pages, pg) if 'AZV.ackRate(th,' not in t or 'sayNpc(th,1,' in t])
     br.close()
 
 tags = sorted(set(':'.join(t.split(':')[:2]) for t, _, _ in LUSSML))

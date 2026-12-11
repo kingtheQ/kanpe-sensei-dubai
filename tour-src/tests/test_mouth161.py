@@ -100,8 +100,14 @@ STAGE163 = """()=>{
  var t=document.getElementById('mtTch'), src=document.querySelector('#phoView .phostage > svg:not(#phoLips) .lulu');
  var tr=t&&t.getBoundingClientRect(), cs=t&&getComputedStyle(t);
  out.teacher=!!t&&!!t.closest('#gsLulu')&&tr.width>60&&tr.height>40&&cs.visibility==='visible'&&cs.display!=='none';
- out.same=!!t&&!!src&&t.querySelector('.lulu').innerHTML===src.innerHTML;   /* 先生ルルは、ドリル側の絵そのものの複製 */
- out.glasses=!!t&&!!t.querySelector('.lulu path[fill="#f4f1e8"]');
+ /* タスク173: 先生ルルは新デザイン(キング作画 2026-12-11)のドット画 PNG(84×87)。旧SVG(ドリル側の絵の複製)ではない */
+ var ti=t&&t.querySelector('img'),px=null;
+ if(ti&&ti.complete&&ti.naturalWidth){var cv0=document.createElement('canvas');cv0.width=ti.naturalWidth;cv0.height=ti.naturalHeight;var x0=cv0.getContext('2d');x0.drawImage(ti,0,0);var d0=x0.getImageData(0,0,cv0.width,cv0.height).data,nv=0,tl=0,og=0,tp=0;
+  for(var k=0;k<d0.length;k+=4){if(d0[k+3]<128){tp++;continue}var r=d0[k],g=d0[k+1],b2=d0[k+2];if(r<40&&g<40&&b2<70)nv++;else if(Math.abs(r-13)<20&&Math.abs(g-192)<20&&Math.abs(b2-173)<20)tl++;else if(Math.abs(r-248)<20&&Math.abs(g-115)<25&&b2<40)og++}
+  px={w:ti.naturalWidth,h:ti.naturalHeight,navy:nv,teal:tl,orange:og,clear:tp}}
+ out.px=px;
+ out.same=!!ti&&/assets\/art\/teacher-lulu-v1\.png$/.test(ti.getAttribute('src')||'')&&!!px&&px.w===84&&px.h===87&&px.navy>300&&px.teal>400&&px.orange>100&&px.clear>1000&&!t.querySelector('svg');   /* 新デザインの絵(輪郭・ティール・オレンジのマフラー・透明の背景)で、旧SVGは残っていない */
+ out.glasses=!!ti&&(function(){var r=ti.getBoundingClientRect();return r.width>60&&r.height>60&&getComputedStyle(ti).imageRendering==='pixelated'})();   /* ドット画のまま拡大(ぼやけない) */
  var imgs=[].slice.call(document.querySelectorAll('#gsLulu img.fr'));
  out.macho=imgs.length>0&&imgs.every(function(i){var r=i.getBoundingClientRect();return getComputedStyle(i).display==='none'||(r.width===0&&r.height===0)});
  out.noMachoAnywhere=![].slice.call(document.querySelectorAll('img')).some(function(i){var r=i.getBoundingClientRect();return /macho/.test(i.getAttribute('src')||'')&&getComputedStyle(i).display!=='none'&&r.width>0&&r.height>0});
@@ -115,7 +121,7 @@ STAGE163 = """()=>{
 def stage163(p, tag):
     o = p.evaluate(STAGE163)
     ok = all(o[k] for k in ('teacher', 'same', 'glasses', 'macho', 'noMachoAnywhere', 'bg', 'bgRoom', 'gymHidden', 'srcKept'))
-    chk('9 %s: 案内役=先生ルル(ドリル側の絵の複製・メガネ)・背景=黒板の教室・マッスルルルとジム背景は出ない' % tag, ok, o)
+    chk('9 %s: 案内役=先生ルル(新デザインのドット画PNG・メガネと指し棒つき)・背景=黒板の教室・マッスルルルとジム背景は出ない' % tag, ok, o)
 
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 src = open(os.path.join(ROOT, 'tour-src/mouth.js'), encoding='utf-8').read()

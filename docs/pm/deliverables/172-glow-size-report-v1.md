@@ -8,7 +8,7 @@
 - 範囲の外に残したのは**演出上の例外36組だけ**（奥の人・座る人・背景の人。下に理由つきの一覧）。
 - 再測定を常設テスト `test_size171.py` にした（頭基準に作り直し）。**全部 OK**（例外以外の範囲外 0・基準ファイルからの変化なし・全場面が開けた）。
 - 指示書（task172-brief.md）は、同梱ファイル自体が「実施 1.」の途中で切れていた（ファイルの中に `truncated` の文字）。足りない部分は PROMPT.md の要点（例外の3種・再測定・テストの作り直し・DECISIONS の更新・報告）で進めた。
-- テスト：TESTSUMMARY
+- テスト：`tour-src/tests/test_*.py` **119本**のうち **合格104・既存の失敗15・今回の変更で増えた失敗 0**（下に実数）。
 
 ## 1. ルルの光
 ### 直したこと
@@ -241,7 +241,18 @@
 - 監査の道具：`tour-src/tests/audit172/`（measure172.py・sizes172.py・run_all.sh・glowshot172.py）。
 
 ## 4. テスト全本の実数
-TESTTABLE
+`tour-src/tests/test_*.py` **119本**（新しいテストファイルは無し。test_size171 は作り直し）。6本ずつ並列で全本を回したあと、落ちたものを1本ずつ単独で回し直した。
+
+| | 本数 |
+|---|---|
+| 合格 | **104** |
+| 失敗（既存） | **15** |
+| 今回の変更で増えた失敗 | **0** |
+
+- 既存の失敗15本：test_check062・test_corniche070・test_departure054・test_eikaiwa073・test_gasshuku078・test_hotelroom075・test_lisbon099・test_lobby077b・test_people047・test_rollout057_1〜4（_1・_3・_4 は900秒の時間切れ）・test_time032。どれもタスク171の報告の「変更前の main でも失敗」の一覧にあるもの。NG の中身は台詞・音声・場面の数・地図の入口・空の昼夜などで、光・大きさに関わるものは無い（今回、変更前の main では回し直していない）。
+- 並列のときだけ落ちて、単独で回すと合格したもの：test_shop120・test_stay058・test_mouth161（口の絵の切りかえの時刻の誤差）・test_kanpefit158（時間切れ）・test_task140（光の明滅の数え方。マージ後の並列で1回）・test_task170（全場面の監査で時間切れ）。shop120・stay058 は変更前の main でも単独で合格。
+- 直したテスト：test_npc131 の D（ロヴァニエミのロビーの係員の絵が足もとに出ているかを、新しい倍率 2.63 の絵でも照合する。直す前は 0.431 で NG→直したあと 0.987 で OK）。test_task170 の C（全身の判定を外した。単独で回して全部 OK）。test_size171（頭基準に作り直し。OK）。
+- **最新の main（タスク173・175・177）を取り込んだあと**、`python3 tour-src/build.py` で作り直してから test_size171・test_task140・test_npc131・test_mouth161・test_voice171・test_words171 を回し直して全部合格（task140・mouth161 は単独で）。タスク173 の先生ルルも合宿の光（spkLulu）を使うので、同じ黄色になる。
 
 ## PMへの確認
 1. ナイロビのタクシー乗り場の通行人（t-man-thobe-front・頭0.40倍・キングと同じ線）は「背景の人」として残した。合わせるか。
@@ -266,4 +277,4 @@ TESTTABLE
 - 同梱：refs/glow-target-mock-v3.png・king-shot-bangkok.png・king-shot-honolulu.png
 
 ## プッシュ
-PUSHLINE
+main へプッシュした。プッシュ直前に最新の main（89ac532＝タスク173・175・177）を取り込み、DECISIONS.md の衝突（両側が行を足しただけ）は両方を残して統合し、`python3 tour-src/build.py` で作り直してから関わるテストを回し直した。

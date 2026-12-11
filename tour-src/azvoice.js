@@ -31,6 +31,9 @@ var AZV=(function(){
  /* タスク170: ルルのおてほん・台詞の「基準の速さ」。本編のNPC標準 .95 と同じ値で、ルルでは決定値 1.15 に置きかえられる。ルルを読む経路は、わざとゆっくりにする所(口の実演 rateDemo など)以外、この値で呼ぶ。
     タスク171: 値は voice_data.py の LULU.base(1か所)から */
  A.luStd=+A.dec.lulu.base||.95;
+ /* タスク173: 相槌(発音のあとの「Understood.」「Oh, close!」。say(th,…) の経路)の速さ。話し相手がルルのときは基準 A.luStd(→ A.rate が決定値 1.15 に置きかえる)で、
+    ふつうの台詞と同じ速さにする(ルルの声は元がゆっくりで、相槌だけ遅いと会話のリズムが崩れる。キング決定 2026-12-11)。人間のNPC(スタッフなど)は従来どおり 1.0。値の直書きはせず voice_data.py の LULU(決定値)だけを参照 */
+ A.ackRate=function(text,pitch){var sp=A.who(text,pitch,'npc'),vo=sp?A.voiceOf(sp):null;return(vo&&vo.lu)?A.luStd:1};
  A.rate=function(vo,rate){
   if(vo&&vo.lu){var L=A.dec.lulu;return Math.abs((+rate||1)-A.luStd)<.001?L.r:rate}   /* タスク171: ルルは決定値(dec)から。基準 .95 で呼ばれた台詞が 1.15。ほかの速さ(口の実演 .85・ゆっくり言い直し)はそのまま */
   return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
