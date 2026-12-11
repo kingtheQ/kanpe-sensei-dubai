@@ -2016,7 +2016,7 @@ var TRIP=(function(){
   zarr:14,zlock:14,ztram:15,zinfo:15,zcafe:16,zshop:17,zhotel:19,zboard:9,zticket:9,ztrain:10,
   simmig1:7,simmig2:7,squar:8,strain:8,scafe:10,sshop:14,shotel:16,scheck:10,sexit:10,sgate:11,
   nyimmig:15,nybag:15,nycust:16,nytaxi:16,nycafe:13,nyshop:15,nyhotel:18,nyboard:9,nyticket:9,nygate:10,
-  sgimm1:14,sgimm2:14,sgcust:15,sgmrt:15,sghawk:19,sgstreet:20,sghotel:21,sgktv:22,sgbox:22,sgcheck:9,sgboard:9,sggate:10,
+  sgimm1:14,sgimm2:14,sgcust:15,sgmrt:15,sghawk:19,sgstreet:20,sghotel:21,sgktv:22,sgcheck:9,sgboard:9,sggate:10,
   kimm1:14,kimm2:14,ktaxi:15,krail:15,kpier:10,kcafe:12,khotel:17,kdtax:20,kdcheck:20,kdgate:21};   /* バンコク(104。物語の時刻で、実在の便の時刻ではない。到着は午後・街は昼・ホテルは夕方・出発は夜(背景が夜の出発ホール)) */   /* ニューヨーク(100。物語の時刻で、実在の便の時刻ではない。到着は午後・ホテルは夕方(背景は夕景)・出発は翌朝) */   /* シドニー(102。物語の時刻で、実在の便の時刻ではない) */   /* チューリッヒ(096。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */   /* ローマ(094。物語の時刻で、実在の便・電車の時刻ではない。ホテルは夕方(台本: Buonasera)・出発は翌朝) */   /* アテネ(090・091。物語の時刻で、実在の便の時刻ではない。ホテルは夕方(台本: Good evening)・出発は翌朝) */
  //                  /* ロヴァニエミの出発(072。台本: Good afternoon) */      /* ロヴァニエミ到着(065。物語の時刻で、実在の便の時刻ではない。夜の便・深夜の到着=021 の R1〜R4) */ /* ドーハ出発(台本: Good afternoon) */
  /* 券ごとの上書き: スターのナイロビ着は 01:25(夜)。台本のあいさつは朝のまま(夜版の台本は未作成) */
@@ -3692,7 +3692,7 @@ function startReveal(){
  one()}
 function finishScene(){
  var S=G.scene;if(S.d&&S.d.ev){evFinish(S);return}if(!S.evd){S.evd=1;evNote(S);if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}save.seen[S.vid]=(save.seen[S.vid]||0)+1;(S.d.inter||[]).forEach(function(n){if(n.set&&n.set.gold)save.gold=1});storeSave();worldSync();
- (window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_ktv1'&&window.__ktvStart){window.__ktvStart(S,function(){showMap()});return}if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap()})}
+ (window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_ktv1'&&window.__boxStart){startVid(S.pl,'sin_box1','ev');return}/*タスク178: 受付のあとは部屋(sin_box1)へ。'ev'=友達の割りこみの門(evGate)を通さず、受付から部屋へそのままつなぐ*/if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap()})}
 
 /* ---------- お店の中(Veranda・S34・Costa・Ahlan): 入るたびに、食べている人と相手がかわる ---------- */
 var INSIDE={cafe:1,s34:1,costa:1,ahlan:1};
@@ -5423,7 +5423,7 @@ var FT=(function(){
  self.exit=function(){if(alive()&&st.on&&!st.closing){byeFlow();return true}return false};
  return self})();
 
-var PLACES_GARR=[{"id": "sgimm1", "name": "入国審査場", "snd": "info", "x": 24, "y": 16, "ico": "📱", "tip": ["SG Arrival Card", "カードを出さずに来てしまったとき"], "v": ["sin_immig1"], "seq": 1}, {"id": "sgimm2", "name": "自動ゲートの列", "snd": "info", "x": 72, "y": 30, "ico": "🚪", "tip": ["自動ゲートの列", "All Passports の列でいいか聞く"], "v": ["sin_immig2"]}, {"id": "sgcust", "name": "税関", "snd": "hall", "x": 28, "y": 56, "ico": "🛃", "tip": ["税関の検査台", "電子タバコとガムのこと。正直に答える"], "v": ["sin_customs1"]}, {"id": "sgmrt", "name": "空港の駅", "snd": "info", "x": 72, "y": 78, "ico": "🚆", "tip": ["空港の駅(MRT)", "市内への電車と、交通カード"], "v": ["sin_mrt1"]}],PLACES_GCITY=[{"id": "sghawk", "name": "ホーカーセンター", "snd": "cafe", "x": 24, "y": 18, "ico": "🍗", "tip": ["ホーカーセンター", "チキンライスを頼む"], "v": ["sin_hawker1"]}, {"id": "sgstreet", "name": "マリーナベイ", "snd": "souk", "x": 72, "y": 46, "ico": "📸", "tip": ["マリーナベイの遊歩道", "マーライオンの前で写真を頼む"], "v": ["sin_street1"]}, {"id": "sghotel", "name": "ホテル", "snd": "hotel", "x": 28, "y": 76, "ico": "🏨", "tip": ["ホテルのフロント", "チェックインと、明日の朝食"], "v": ["sin_hotel1"]}, {"id": "sgktv", "name": "カラオケ", "snd": "hall", "x": 72, "y": 78, "ico": "🎤", "tip": ["カラオケの受付", "部屋を頼んで、ルルと歌う"], "v": ["sin_ktv1"]}, {"id": "sgbox", "name": "カラオケボックス", "snd": "hall", "x": 28, "y": 47, "ico": "🎶", "tip": ["カラオケボックス", "ルルと曲を選んで、テロップを見ながら歌う"], "v": ["sin_box1"]}],PLACES_GDEP=[{"id": "sgcheck", "name": "チェックイン", "snd": "info", "x": 24, "y": 16, "ico": "🎫", "tip": ["チェックイン・カウンター", "世界一周航空券と、預ける荷物"], "v": ["sin_dep_checkin1"], "seq": 1}, {"id": "sgboard", "name": "出発案内", "snd": "hall", "x": 72, "y": 46, "ico": "📋", "tip": ["出発案内板", "バンコク行きのゲートを探す"], "v": ["sin_dep_board1"], "seq": 1}, {"id": "sggate", "name": "搭乗口の保安検査", "snd": "info", "x": 28, "y": 78, "ico": "🛃", "tip": ["搭乗口の保安検査", "パソコン・水筒・ポケット"], "v": ["sin_dep_gate1"], "seq": 1}];
+var PLACES_GARR=[{"id": "sgimm1", "name": "入国審査場", "snd": "info", "x": 24, "y": 16, "ico": "📱", "tip": ["SG Arrival Card", "カードを出さずに来てしまったとき"], "v": ["sin_immig1"], "seq": 1}, {"id": "sgimm2", "name": "自動ゲートの列", "snd": "info", "x": 72, "y": 30, "ico": "🚪", "tip": ["自動ゲートの列", "All Passports の列でいいか聞く"], "v": ["sin_immig2"]}, {"id": "sgcust", "name": "税関", "snd": "hall", "x": 28, "y": 56, "ico": "🛃", "tip": ["税関の検査台", "電子タバコとガムのこと。正直に答える"], "v": ["sin_customs1"]}, {"id": "sgmrt", "name": "空港の駅", "snd": "info", "x": 72, "y": 78, "ico": "🚆", "tip": ["空港の駅(MRT)", "市内への電車と、交通カード"], "v": ["sin_mrt1"]}],PLACES_GCITY=[{"id": "sghawk", "name": "ホーカーセンター", "snd": "cafe", "x": 24, "y": 18, "ico": "🍗", "tip": ["ホーカーセンター", "チキンライスを頼む"], "v": ["sin_hawker1"]}, {"id": "sgstreet", "name": "マリーナベイ", "snd": "souk", "x": 72, "y": 46, "ico": "📸", "tip": ["マリーナベイの遊歩道", "マーライオンの前で写真を頼む"], "v": ["sin_street1"]}, {"id": "sghotel", "name": "ホテル", "snd": "hotel", "x": 28, "y": 76, "ico": "🏨", "tip": ["ホテルのフロント", "チェックインと、明日の朝食"], "v": ["sin_hotel1"]}, {"id": "sgktv", "name": "カラオケ", "snd": "hall", "x": 72, "y": 78, "ico": "🎤", "tip": ["カラオケの受付", "部屋を頼んで、ルルと歌う"], "v": ["sin_ktv1"]}],PLACES_GDEP=[{"id": "sgcheck", "name": "チェックイン", "snd": "info", "x": 24, "y": 16, "ico": "🎫", "tip": ["チェックイン・カウンター", "世界一周航空券と、預ける荷物"], "v": ["sin_dep_checkin1"], "seq": 1}, {"id": "sgboard", "name": "出発案内", "snd": "hall", "x": 72, "y": 46, "ico": "📋", "tip": ["出発案内板", "バンコク行きのゲートを探す"], "v": ["sin_dep_board1"], "seq": 1}, {"id": "sggate", "name": "搭乗口の保安検査", "snd": "info", "x": 28, "y": 78, "ico": "🛃", "tip": ["搭乗口の保安検査", "パソコン・水筒・ポケット"], "v": ["sin_dep_gate1"], "seq": 1}];
 PLACES_AIR=PLACES_GARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
 PLACES_GARR.concat(PLACES_GCITY,PLACES_GDEP).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=["sin_immig1", "sin_immig2", "sin_customs1", "sin_mrt1", "sin_hawker1", "sin_street1", "sin_hotel1", "sin_ktv1", "sin_dep_checkin1", "sin_dep_board1", "sin_dep_gate1"];
@@ -5756,7 +5756,7 @@ var C149={"cities":{"nbo":"ナイロビ・羽田(本編)","doha":"ドーハ","at
 {"v":"lis_metro1","c":"lisbon","n":"地下鉄","w":"スタッフの絵の差し替え"},
 {"v":"lis_shop1","c":"lisbon","n":"おみやげ屋","w":"スタッフの絵の差し替え"}]}]};
 
-var CIDX={"city":"singapore","cities":[{"id":"nbo","n":"羽田・ナイロビ"},{"id":"doha","n":"ドーハ"},{"id":"rovaniemi","n":"ロヴァニエミ"},{"id":"athens","n":"アテネ"},{"id":"rome","n":"ローマ"},{"id":"zurich","n":"チューリッヒ"},{"id":"frankfurt","n":"フランクフルト"},{"id":"honolulu","n":"ホノルル"},{"id":"sydney","n":"シドニー"},{"id":"singapore","n":"シンガポール"},{"id":"newyork","n":"ニューヨーク"},{"id":"lisbon","n":"リスボン"},{"id":"london","n":"ロンドン"},{"id":"bangkok","n":"バンコク"}],"groups":[{"t":"🛬 到着","r":[{"v":"sin_immig1","p":"sgimm1","n":"入国審査場"},{"v":"sin_immig2","p":"sgimm2","n":"自動ゲートの列"},{"v":"sin_customs1","p":"sgcust","n":"税関"},{"v":"sin_mrt1","p":"sgmrt","n":"空港の駅"}]},{"t":"🏛 街","r":[{"v":"sin_hawker1","p":"sghawk","n":"ホーカーセンター"},{"v":"sin_street1","p":"sgstreet","n":"マリーナベイ"},{"v":"sin_hotel1","p":"sghotel","n":"ホテル"},{"v":"sin_ktv1","p":"sgktv","n":"カラオケ"},{"v":"sin_box1","p":"sgbox","n":"カラオケボックス"}]},{"t":"🛫 出発","r":[{"v":"sin_dep_checkin1","p":"sgcheck","n":"チェックイン"},{"v":"sin_dep_board1","p":"sgboard","n":"出発案内"},{"v":"sin_dep_gate1","p":"sggate","n":"搭乗口の保安検査"}]},{"t":"割りこみ・顔なじみ(出来事の場面)","r":[{"v":"sin_ltfront","p":"sghotel","n":"出来事","k":"ev"},{"v":"fr_syd_trouble","p":"sgimm1","n":"出来事","k":"ev"},{"v":"fr_syd_event","p":"sghawk","n":"出来事","k":"ev"},{"v":"fr_sin_meet","p":"sghawk","n":"出来事","k":"ev"}]}]};var CIDXCNT={"nbo":70,"doha":39,"rovaniemi":34,"athens":15,"rome":15,"zurich":15,"frankfurt":14,"honolulu":14,"sydney":14,"singapore":16,"newyork":15,"lisbon":14,"london":15,"bangkok":15};
+var CIDX={"city":"singapore","cities":[{"id":"nbo","n":"羽田・ナイロビ"},{"id":"doha","n":"ドーハ"},{"id":"rovaniemi","n":"ロヴァニエミ"},{"id":"athens","n":"アテネ"},{"id":"rome","n":"ローマ"},{"id":"zurich","n":"チューリッヒ"},{"id":"frankfurt","n":"フランクフルト"},{"id":"honolulu","n":"ホノルル"},{"id":"sydney","n":"シドニー"},{"id":"singapore","n":"シンガポール"},{"id":"newyork","n":"ニューヨーク"},{"id":"lisbon","n":"リスボン"},{"id":"london","n":"ロンドン"},{"id":"bangkok","n":"バンコク"}],"groups":[{"t":"🛬 到着","r":[{"v":"sin_immig1","p":"sgimm1","n":"入国審査場"},{"v":"sin_immig2","p":"sgimm2","n":"自動ゲートの列"},{"v":"sin_customs1","p":"sgcust","n":"税関"},{"v":"sin_mrt1","p":"sgmrt","n":"空港の駅"}]},{"t":"🏛 街","r":[{"v":"sin_hawker1","p":"sghawk","n":"ホーカーセンター"},{"v":"sin_street1","p":"sgstreet","n":"マリーナベイ"},{"v":"sin_hotel1","p":"sghotel","n":"ホテル"},{"v":"sin_ktv1","p":"sgktv","n":"カラオケ"}]},{"t":"🛫 出発","r":[{"v":"sin_dep_checkin1","p":"sgcheck","n":"チェックイン"},{"v":"sin_dep_board1","p":"sgboard","n":"出発案内"},{"v":"sin_dep_gate1","p":"sggate","n":"搭乗口の保安検査"}]},{"t":"割りこみ・顔なじみ(出来事の場面)","r":[{"v":"sin_ltfront","p":"sghotel","n":"出来事","k":"ev"},{"v":"fr_syd_trouble","p":"sgimm1","n":"出来事","k":"ev"},{"v":"fr_syd_event","p":"sghawk","n":"出来事","k":"ev"},{"v":"fr_sin_meet","p":"sghawk","n":"出来事","k":"ev"}]}]};var CIDXCNT={"nbo":70,"doha":39,"rovaniemi":34,"athens":15,"rome":15,"zurich":15,"frankfurt":14,"honolulu":14,"sydney":14,"singapore":15,"newyork":15,"lisbon":14,"london":15,"bangkok":15};
 var OTHER_HREF='../sydney/?check=1',OTHER_LABEL='シドニー';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
@@ -6014,65 +6014,13 @@ c149auto();
 if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}}
 })();
 /* ============================================================
-   カラオケ場面 sin_ktv1 の歌のパート(タスク132)。シンガポール(tour/singapore/)だけに入る。
-   - 受付の会話が終わったあと(finishScene のなか)に __ktvStart(S, done) が呼ばれる。歌い終わる/「おわる」を押すと done() でマップにもどる。
-   - 歌詞の見せ方は、タスク118のカラオケ式の部品(karaoke.css の #msg.kara=横長バンド・会話より大きい文字・歌った単語が金色+下線)をそのまま使う。
-     行の中の配分は song.js の karaWords と同じ考え方。表(KTV)は ktv_data.py(この曲専用・初版の概算)。
-   - マイクの判定・採点・点数はない。曲(伴奏)は「うたう」ボタンを押してから鳴らす(自動再生の制限)。鳴らせなかったときは歌詞だけ進める。
-   - ルルは、丸かっこの答えの部分を、声(say)で答える。保存データには何も書かない。
-   ============================================================ */
-var KTV={"file": "travel-together-instrumental.mp3", "end": 51.2, "lines": [{"t": 1.75, "king": "Hey, Lulu!", "lulu": "Hey, Lulu!"}, {"t": 3.6, "king": "Are you ready?", "lulu": "I am ready!"}, {"t": 4.5, "king": "One, two, three, go!", "lulu": ""}, {"t": 6.7, "king": "Pack my bag", "lulu": "Pack my bag!"}, {"t": 8.8, "king": "Sky is blue", "lulu": "Sky is blue!"}, {"t": 10.8, "king": "Every airport", "lulu": "Every airport!"}, {"t": 13.0, "king": "Waits for you", "lulu": "Waits for you!"}, {"t": 15.6, "king": "This is my promise, Lulu", "lulu": ""}, {"t": 17.6, "king": "We will travel around the world together", "lulu": ""}, {"t": 19.6, "king": "And have fun every day", "lulu": ""}, {"t": 21.3, "king": "My body is healthy, my mind is calm", "lulu": ""}, {"t": 24.5, "king": "I eat good food, sleep well", "lulu": ""}, {"t": 26.2, "king": "And never push too hard", "lulu": ""}, {"t": 28.7, "king": "When I feel afraid", "lulu": ""}, {"t": 30.0, "king": "I breathe and think of you", "lulu": ""}, {"t": 33.7, "king": "We both help each other", "lulu": ""}, {"t": 36.8, "king": "Let's see every village", "lulu": ""}, {"t": 39.5, "king": "Hear every voice", "lulu": ""}, {"t": 42.2, "king": "Share every little treasure", "lulu": ""}, {"t": 45.0, "king": "Thank you for being here", "lulu": ""}, {"t": 47.8, "king": "Let's go, let's go, let's go!", "lulu": ""}]},KARACSS="/* ショータイムのカラオケ歌詞(タスク118): 歌っているあいだだけ、メッセージ欄を歌専用の横長バンドにする(#msg に .kara)。\n   歌っている行が主役(会話文22pxの約1.5倍=33px・行間広め・中央)。前の行(歌い終えた行)と次の行は小さく薄く添える。\n   歌った単語は金色+下線(赤と緑は使わない)。マイク・採点の表示は足さない。 */\n#sceneView #panel{order:2}\n#msg.kara{order:3;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px 12px 12px;min-height:190px;text-align:center;border-width:4px}\n#msg.kara .kprev,#msg.kara .knext{font-size:15px;font-weight:700;line-height:1.5;min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#msg.kara .kprev{color:#8a7b55}\n#msg.kara .knext{color:#7482ad}\n#msg.kara p{display:grid;place-items:center;min-height:106px;font-size:33px;line-height:1.55;font-weight:800;letter-spacing:.01em}\n#msg.kara p .kl{display:block;text-align:center}\n#msg.kara .kw{color:#f4f1e8;border-bottom:4px solid transparent}\n#msg.kara .kw.kd{color:var(--gold);border-bottom-color:var(--gold)}\n#msg.kara .tap{display:none}\n@media (max-height:700px){#msg.kara{min-height:150px}#msg.kara p{font-size:28px;min-height:88px}}\n\n/* タスク160: ナイロビのショー(song.js が .kshow を足す)は、歌詞の箱を #panel より前(絵のすぐ下)に置く。\n   order:3 のままだと、歌のあいだ空の #panel(flex:1)が残りの高さを取り、歌詞の箱が画面の下端まで押し下げられて絵との間が大きく空いていた。\n   歌の終わりの「つぎへ」は歌詞の箱の下に出る。シンガポールのカラオケ(ktv.js。.kshow なし)は今までどおり */\n#msg.kara.kshow{order:0}\n";
-(function(){
- var SB=(typeof ARTBASE!=='undefined'?ARTBASE:'../assets/art/').replace(/art\/$/,'song/'),au=null,raf=0,spoken={},fin=null,stopped=false;
- function $(i){return document.getElementById(i)}
- function css(){if($('ktvcss'))return;var s=document.createElement('style');s.id='ktvcss';
-  s.textContent=KARACSS+'#ktv{display:flex;flex-direction:column;gap:10px;padding-top:6px}#ktv .row{display:flex;gap:10px}#ktv .row button{flex:1;min-height:52px;font-size:20px}'
-  +'#msg.kara .kw.lu{color:#b9c8ff}#msg.kara .kw.lu.kd{color:var(--gold)}';   /* KARACSS=118の karaoke.css(シンガポールのページには入っていないので、ここで足す) */
-  document.head.appendChild(s)}
- var KR={i:-9,w:null,n:-1,pv:null,nx:null};
- function karaOn(){var m=$('msg');if(!m)return;if(!KR.pv){KR.pv=document.createElement('div');KR.pv.className='kprev';KR.nx=document.createElement('div');KR.nx.className='knext';m.insertBefore(KR.pv,$('msgText'));m.appendChild(KR.nx)}m.classList.add('kara')}
- function karaOff(){var m=$('msg');if(!m)return;m.classList.remove('kara');if(KR.pv){KR.pv.remove();KR.nx.remove();KR.pv=KR.nx=null}KR.i=-9;KR.w=null;KR.n=-1}
- function lt(L){return L.king+(L.lulu?' ('+L.lulu+')':'')}
- function words(i){   /* 行 i の単語ごとの開始秒: 行の長さを単語の長さ(文字数+1)に比例配分。かっこの中=ルル */
-  var L=KTV.lines[i],t0=L.t,t1=i+1<KTV.lines.length?KTV.lines[i+1].t:KTV.end,ws=lt(L).split(' '),tot=0,c=0,out=[],k,lu=0;
-  var cl=function(w){return w.replace(/[^A-Za-z0-9’']/g,'').length+1};
-  for(k=0;k<ws.length;k++)tot+=cl(ws[k]);
-  for(k=0;k<ws.length;k++){if(ws[k].charAt(0)==='(')lu=1;out.push({t:ws[k],s:t0+(t1-t0)*.88*c/tot,lu:lu});c+=cl(ws[k])}
-  return out}
- function show(t){
-  var i=-1,k,L=KTV.lines;for(k=0;k<L.length;k++){if(L[k].t<=t)i=k;else break}
-  karaOn();var tx=$('msgText');
-  if(i!==KR.i){KR.i=i;KR.n=-1;KR.pv.textContent=i>0?lt(L[i-1]):'';KR.nx.textContent=i+1<L.length?lt(L[i+1]):'';
-   if(i<0){KR.w=null;tx.textContent='♪';KR.nx.textContent=lt(L[0])}
-   else{KR.w=words(i);var sp=document.createElement('span');sp.className='kl';
-    KR.w.forEach(function(w,j){var e=document.createElement('span');e.className='kw'+(w.lu?' lu':'');e.textContent=w.t;w.e=e;sp.appendChild(e);if(j<KR.w.length-1)sp.appendChild(document.createTextNode(' '))});
-    tx.textContent='';tx.appendChild(sp)}}
-  if(KR.w){var n=0;KR.w.forEach(function(w){if(w.s<=t)n++});if(n!==KR.n){KR.n=n;KR.w.forEach(function(w,j){w.e.classList.toggle('kd',j<n)})}}
-  return i}
- function stop(){cancelAnimationFrame(raf);raf=0;if(au){try{au.pause();au.removeAttribute('src');au.load()}catch(e){}au=null}}
- function leave(){if(stopped)return;stopped=true;stop();karaOff();var p=$('panel');if(p)p.innerHTML='';var f=fin;fin=null;if(f)f()}
- function frame(t0,useAudio){
-  var t=useAudio&&au?au.currentTime:(performance.now()-t0)/1000,i=show(t);
-  if(i>=0){var L=KTV.lines[i];if(L.lulu&&!spoken[i]){var lw=0;KR.w.forEach(function(w){if(w.lu&&!lw)lw=w.s});if(t>=lw){spoken[i]=1;try{if(typeof say==='function')say(L.lulu,.95,1.2,function(){},'lulu')}catch(e){}}}}
-  if(t>=KTV.end+.8){window.__ktvDone=1;setTimeout(leave,600);return}
-  raf=requestAnimationFrame(function(){frame(t0,useAudio)})}
- window.__ktvStart=function(S,done){
-  css();stopped=false;fin=done;spoken={};window.__ktvDone=0;
-  $('panel').innerHTML='<div id="ktv"><div class="row"><button type="button" class="btn" id="ktvGo">▶ うたう</button><button type="button" class="btn sub" id="ktvEnd">おわる</button></div></div>';
-  try{$('who').textContent=''}catch(e){}try{Snd.go(null)}catch(e){}show(0);
-  $('ktvEnd').addEventListener('click',leave);
-  $('ktvGo').addEventListener('click',function(){
-   $('ktvGo').disabled=true;$('ktvGo').style.opacity=.5;var t0=performance.now(),on=false;
-   try{if(localStorage.getItem('kd_snd')!=='off'){au=new Audio(SB+KTV.file);au.preload='auto';au.volume=.7;var pr=au.play();on=true;
-     if(pr&&pr.catch)pr.catch(function(){au=null;t0=performance.now()})}}catch(e){au=null}
-   frame(t0,!!on)})};
-})();
-/* ============================================================
-   カラオケボックス sin_box1 (タスク176)。シンガポール(tour/singapore/)だけに入る。街の寄り道スポット sgbox。
+   カラオケボックス sin_box1 (タスク176・178)。シンガポール(tour/singapore/)だけに入る。入口は受付 sin_ktv1 ひとつだけ(タスク178で、地図から部屋へ直接入るスポットは廃止)。
+   - 受付の会話とSpeak練習が終わったあと(finishScene のなか)に startVid(…,'sin_box1','ev') で入る。旧プレイヤー(タスク132 の ktv.js)は撤去済み。
+   - 画面のボタンは英語: 「Stop」(再生中) / 「Next ▶」(掛け合い)。
    - 入るとルルが "What will you sing?" と聞き、▶の選択肢(3曲＋Leave)を出す。選択肢は英文だけ。
    - 曲を選ぶと、テロップ動画(音なし)とフルミックス音源を同時に始める。基準の時計は音源(音が出ないときは動画)。動画が 0.15 秒以上ずれたら音源に合わせる。
-   - 採点・点数・マイク・発音カウント(カール)には接続しない(SpeechRecognition も carl の関数も呼ばない)。「■ やめる」でいつでも選択にもどれる。
-   - 曲を最後まで流したあと、ルル→キングの宣伝の掛け合い(「つぎへ ▶」で飛ばせる)。表示は「入るたびに、最初の1曲が終わったあとだけ」(この端末に何も保存しない)。
+   - 採点・点数・マイク・発音カウント(カール)には接続しない(SpeechRecognition も carl の関数も呼ばない)。「Stop」でいつでも選択にもどれる。
+   - 曲を最後まで流したあと、ルル→キングの宣伝の掛け合い(「Next ▶」で飛ばせる)。表示は「入るたびに、最初の1曲が終わったあとだけ」(この端末に何も保存しない)。
    - 保存・進行度・日の進行には何も書かない(save・localStorage・storeSave・finishScene を呼ばない)。何度でも入れる。
    - 部屋の背景は art.js の ART.sinbox(いまは既存のカラオケの室内の仮置き)。差し替えはそこだけ。
    ============================================================ */
@@ -6128,7 +6076,7 @@ var BOX={"dir": "karaoke-box/", "songs": [{"k": "travel", "name": "Travel Togeth
   fs.style.cssText='position:fixed;z-index:9999;overflow:hidden;background:#7678f0;left:'+r.l+'px;top:'+r.t+'px;width:'+r.w+'px;height:'+r.h+'px';
   var v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.controls=false;v.src=SB+song.video;
   v.style.cssText='width:100%;height:100%;object-fit:contain;display:block;background:#000';
-  var stop=document.createElement('button');stop.type='button';stop.className='btn sub';stop.id='boxStop';stop.textContent='■ やめる';
+  var stop=document.createElement('button');stop.type='button';stop.className='btn sub';stop.id='boxStop';stop.textContent='Stop';
   stop.style.cssText='position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:160px;min-height:52px;font-size:20px;opacity:0;transition:opacity .3s';
   fs.appendChild(v);fs.appendChild(stop);document.body.appendChild(fs);st.fs=fs;
   var au=null,snd=true;try{snd=localStorage.getItem('kd_snd')!=='off'}catch(e){}
@@ -6163,11 +6111,11 @@ var BOX={"dir": "karaoke-box/", "songs": [{"k": "travel", "name": "Travel Togeth
   if(!st)return;cancelAnimationFrame(st.raf);st.raf=0;
   if(st.au){try{st.au.pause();st.au.removeAttribute('src');st.au.load()}catch(e){}st.au=null}
   if(st.v){try{st.v.pause();st.v.removeAttribute('src');st.v.load()}catch(e){}st.v=null}}
- /* ---------- 宣伝の掛け合い(ルル→キング)。入るたびに最初の1曲のあとだけ。「つぎへ ▶」で飛ばせる ---------- */
+ /* ---------- 宣伝の掛け合い(ルル→キング)。入るたびに最初の1曲のあとだけ。「Next ▶」で飛ばせる ---------- */
  function ad(){
   if(st.adShown){menu(false);return}
   st.adShown=true;var my=st.my,p=$('panel');p.innerHTML='';st.ph='ad';
-  var nx=document.createElement('button');nx.type='button';nx.className='btn sub';nx.id='boxAdNext';nx.textContent='つぎへ ▶';p.appendChild(nx);
+  var nx=document.createElement('button');nx.type='button';nx.className='btn sub';nx.id='boxAdNext';nx.textContent='Next ▶';p.appendChild(nx);
   var moved=false;
   function out(){if(moved||!alive(my))return;moved=true;quiet();menu(false)}
   nx.addEventListener('click',out);

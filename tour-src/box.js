@@ -1,9 +1,11 @@
 /* ============================================================
-   カラオケボックス sin_box1 (タスク176)。シンガポール(tour/singapore/)だけに入る。街の寄り道スポット sgbox。
+   カラオケボックス sin_box1 (タスク176・178)。シンガポール(tour/singapore/)だけに入る。入口は受付 sin_ktv1 ひとつだけ(タスク178で、地図から部屋へ直接入るスポットは廃止)。
+   - 受付の会話とSpeak練習が終わったあと(finishScene のなか)に startVid(…,'sin_box1','ev') で入る。旧プレイヤー(タスク132 の ktv.js)は撤去済み。
+   - 画面のボタンは英語: 「Stop」(再生中) / 「Next ▶」(掛け合い)。
    - 入るとルルが "What will you sing?" と聞き、▶の選択肢(3曲＋Leave)を出す。選択肢は英文だけ。
    - 曲を選ぶと、テロップ動画(音なし)とフルミックス音源を同時に始める。基準の時計は音源(音が出ないときは動画)。動画が 0.15 秒以上ずれたら音源に合わせる。
-   - 採点・点数・マイク・発音カウント(カール)には接続しない(SpeechRecognition も carl の関数も呼ばない)。「■ やめる」でいつでも選択にもどれる。
-   - 曲を最後まで流したあと、ルル→キングの宣伝の掛け合い(「つぎへ ▶」で飛ばせる)。表示は「入るたびに、最初の1曲が終わったあとだけ」(この端末に何も保存しない)。
+   - 採点・点数・マイク・発音カウント(カール)には接続しない(SpeechRecognition も carl の関数も呼ばない)。「Stop」でいつでも選択にもどれる。
+   - 曲を最後まで流したあと、ルル→キングの宣伝の掛け合い(「Next ▶」で飛ばせる)。表示は「入るたびに、最初の1曲が終わったあとだけ」(この端末に何も保存しない)。
    - 保存・進行度・日の進行には何も書かない(save・localStorage・storeSave・finishScene を呼ばない)。何度でも入れる。
    - 部屋の背景は art.js の ART.sinbox(いまは既存のカラオケの室内の仮置き)。差し替えはそこだけ。
    ============================================================ */
@@ -59,7 +61,7 @@ var BOX=/*BOXDATA*/null;
   fs.style.cssText='position:fixed;z-index:9999;overflow:hidden;background:#7678f0;left:'+r.l+'px;top:'+r.t+'px;width:'+r.w+'px;height:'+r.h+'px';
   var v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.controls=false;v.src=SB+song.video;
   v.style.cssText='width:100%;height:100%;object-fit:contain;display:block;background:#000';
-  var stop=document.createElement('button');stop.type='button';stop.className='btn sub';stop.id='boxStop';stop.textContent='■ やめる';
+  var stop=document.createElement('button');stop.type='button';stop.className='btn sub';stop.id='boxStop';stop.textContent='Stop';
   stop.style.cssText='position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:160px;min-height:52px;font-size:20px;opacity:0;transition:opacity .3s';
   fs.appendChild(v);fs.appendChild(stop);document.body.appendChild(fs);st.fs=fs;
   var au=null,snd=true;try{snd=localStorage.getItem('kd_snd')!=='off'}catch(e){}
@@ -94,11 +96,11 @@ var BOX=/*BOXDATA*/null;
   if(!st)return;cancelAnimationFrame(st.raf);st.raf=0;
   if(st.au){try{st.au.pause();st.au.removeAttribute('src');st.au.load()}catch(e){}st.au=null}
   if(st.v){try{st.v.pause();st.v.removeAttribute('src');st.v.load()}catch(e){}st.v=null}}
- /* ---------- 宣伝の掛け合い(ルル→キング)。入るたびに最初の1曲のあとだけ。「つぎへ ▶」で飛ばせる ---------- */
+ /* ---------- 宣伝の掛け合い(ルル→キング)。入るたびに最初の1曲のあとだけ。「Next ▶」で飛ばせる ---------- */
  function ad(){
   if(st.adShown){menu(false);return}
   st.adShown=true;var my=st.my,p=$('panel');p.innerHTML='';st.ph='ad';
-  var nx=document.createElement('button');nx.type='button';nx.className='btn sub';nx.id='boxAdNext';nx.textContent='つぎへ ▶';p.appendChild(nx);
+  var nx=document.createElement('button');nx.type='button';nx.className='btn sub';nx.id='boxAdNext';nx.textContent='Next ▶';p.appendChild(nx);
   var moved=false;
   function out(){if(moved||!alive(my))return;moved=true;quiet();menu(false)}
   nx.addEventListener('click',out);

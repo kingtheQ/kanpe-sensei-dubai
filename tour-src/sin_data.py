@@ -230,12 +230,12 @@ def add(D):
         words=[("reservation", "予約"), ("check in", "チェックインする"), ("bags", "荷物"), ("key card", "カードキー"), ("breakfast", "朝食")],
         conv=1, flow2=1))
 
-    # ---- タスク176: カラオケボックス(街の5場面目。寄り道スポット)。会話の台本はなく、入るとルルが曲を聞く(box.js・表は box_data.py)。
-    # 保存・進行度・日の進行には入れない(SIN_IDS・trip.js の GROUPS/PLACEGRP に入れない)。背景は既存のカラオケの室内(sgktv)の仮置き。
+    # ---- タスク176・178: カラオケボックス(受付 sin_ktv1 の会話のあとにだけ進む先の部屋)。会話の台本はなく、入るとルルが曲を聞く(box.js・表は box_data.py)。
+    # 地図のスポットは持たない(タスク178)。保存・進行度・日の進行には入れない(SIN_IDS・trip.js の GROUPS/PLACEGRP に入れない)。
     D.append(dict(id='sin_box1', who='受付の係', bg='sgktv', sp='sg_ktv', intro='', pairs=[], words=[], conv=1, nohelp=1, box=1))
 
     # =================== 出発 ===================
-    # ---- タスク132: カラオケ(街の4場面目)。前半=受付で部屋を頼む会話、後半=部屋で Travel Together を歌う(歌は ktv.js・表は ktv_data.py。会話の流れが終わってから始まる)
+    # ---- タスク132: カラオケ(街の4場面目)。前半=受付で部屋を頼む会話、後半=部屋へ進む(タスク178: 歌は部屋 sin_box1 の box.js。旧プレイヤー ktv.js・ktv_data.py は撤去。会話の流れが終わってから始まる)
     # 店名・チェーン名は台詞にも背景にも出さない。料金・時間・曲数など確認できていない数字は台詞に入れない。係はシンガポールらしく、てきぱき正確・決まりどおり。
     D.append(dict(
         id='sin_ktv1', who='受付の係', bg='sgktv', sp='sg_ktv',

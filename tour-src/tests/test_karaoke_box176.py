@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""タスク176(シンガポール sin_box1: カラオケボックス)の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_karaoke_box176.py
+"""タスク176・178(シンガポール sin_box1: カラオケボックス。178で入口を受付 sin_ktv1 ひとつに統合)の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_karaoke_box176.py
 確認できないこと: 実機の音・指の感触・iPhone の自動再生制限・マイク(このタスクはマイクに接続しない)。"""
 import os, sys, re, json, shutil, subprocess, threading, http.server, socketserver
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -48,7 +48,7 @@ srv = Q(('127.0.0.1', 0), Hh); threading.Thread(target=srv.serve_forever, daemon
 HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
-    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,ARTFAIL:ARTFAIL,artIdFor:artIdFor,MODES:MODES,TOUR_IDS:TOUR_IDS,showMap:showMap};\n" + HOOK))
+    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,ARTFAIL:ARTFAIL,artIdFor:artIdFor,MODES:MODES,TOUR_IDS:TOUR_IDS,showMap:showMap,finishScene:finishScene};\n" + HOOK))
 STUB = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "window.__said=[];try{speechSynthesis.speak=function(u){window.__said.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},window.__sd||8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "window.__sr=0;try{window.SpeechRecognition=window.webkitSpeechRecognition=function(){window.__sr++}}catch(e){}"
@@ -60,13 +60,15 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(STUB)
     pg = ctx.new_page(); pg.route(URL, hooked); pg.goto(base + '/tour/singapore/index.html?check=1'); pg.wait_for_timeout(1200)
     T = lambda js: pg.evaluate(js)
-    pl = T("(function(){var p=window.__T.PBY.sgbox;return p?{id:p.id,v:p.v,name:p.name}:null})()")
-    chk('地図の街のスポットに「カラオケボックス」(sgbox)がある・場面は sin_box1', pl and pl['v'] == ['sin_box1'] and pl['name'] == 'カラオケボックス', pl)
+    pl = T("(function(){var p=window.__T.PBY.sgbox;return p?{id:p.id}:null})()")
+    chk('地図に sgbox(部屋への直接スポット)はない(タスク178: 入口は受付だけ)', pl is None, pl)
     city = T("window.__T.MODES.city.p.map(function(p){return p.id})")
-    chk('街のスポットは5つ(ホーカー・マリーナベイ・ホテル・カラオケ・カラオケボックス)', city == ['sghawk', 'sgstreet', 'sghotel', 'sgktv', 'sgbox'], city)
+    chk('街のスポットは4つ(ホーカー・マリーナベイ・ホテル・カラオケ受付)', city == ['sghawk', 'sgstreet', 'sghotel', 'sgktv'], city)
     chk('場面の数え TOUR_IDS には入らない(10+カラオケ132=11のまま)', 'sin_box1' not in T("window.__T.TOUR_IDS") and len(T("window.__T.TOUR_IDS")) == 11, len(T("window.__T.TOUR_IDS")))
-    before = T(SNAP)
-    T("(function(){var T=window.__T;T.startVid(T.PBY.sgbox,'sin_box1','ev')})()"); pg.wait_for_timeout(800)
+    T("(function(){var T=window.__T;T.startVid(T.PBY.sgktv,'sin_ktv1','ev')})()"); pg.wait_for_timeout(800)
+    T("window.__T.finishScene()"); pg.wait_for_timeout(1000)   # 受付の会話が終わる → 部屋(sin_box1)へ(178)
+    chk('受付(sin_ktv1)が終わると部屋(sin_box1)に入る・場所は受付のまま(sgktv)', T("window.__T.G.scene.vid") == 'sin_box1' and T("window.__T.G.scene.pl.id") == 'sgktv', T("window.__T.G.scene.vid"))
+    before = T(SNAP)   # 部屋に入った時点(受付の「見た」記録は132のまま書かれる)から、部屋の中では何も書かない
     i = T("(function(){var T=window.__T;return {art:T.artIdFor(T.G.scene),fail:Object.keys(T.ARTFAIL),vid:T.G.scene.vid}})()")
     chk('入ると実画の室内(sinbox)・読み込み失敗なし・エラーなし', i['art'] == 'sinbox' and not i['fail'] and T('window.__errs') == [], i)
     chk('ルルが "What will you sing?" と聞く(表示と読み上げ)', T("document.getElementById('msgText').textContent") == 'What will you sing?' and T("document.getElementById('who').textContent") == 'Lulu' and 'What will you sing?' in T('window.__said'))
@@ -102,7 +104,7 @@ with sync_playwright() as pw:
     T("window.__cur=window.__song()"); T("document.getElementById('exitBtn').click()"); pg.wait_for_timeout(500)
     chk('✕で地図へ出ると、音源が止まり動画もなくなる', T("window.__cur.paused&&!document.querySelector('#bxfs')") and T("window.__T.G.view") == 'map', T("window.__T.G.view"))
     # ---- 最後まで: 宣伝の掛け合い(入るたびに最初の1曲のあとだけ)・スキップ・2曲目は出ない ----
-    T("(function(){var T=window.__T;T.startVid(T.PBY.sgbox,'sin_box1','ev')})()"); pg.wait_for_timeout(800)
+    T("(function(){var T=window.__T;T.startVid(T.PBY.sgktv,'sin_box1','ev')})()"); pg.wait_for_timeout(800)
     n0 = len(T('window.__said'))
     pg.click('.dq[data-k=travel]'); pg.wait_for_timeout(2000)
     T("(function(){window.__song().currentTime=%f})()" % (box_data.SONGS[0]['dur'] - 1.0)); pg.wait_for_timeout(3400)
@@ -114,10 +116,10 @@ with sync_playwright() as pw:
     pg.click('.dq[data-k=promise]'); pg.wait_for_timeout(2000)
     T("(function(){window.__song().currentTime=%f})()" % (box_data.SONGS[1]['dur'] - 1.0)); pg.wait_for_timeout(3800)
     chk('同じ入室の2曲目のあとは、掛け合いを出さずに選曲にもどる', T("document.querySelectorAll('.dqbox .dq').length")==4 and T("!document.getElementById('boxAdNext')"))
-    # スキップ: 入りなおして1曲目の終わり→「つぎへ」で飛ばせる
+    # スキップ: 入りなおして1曲目の終わり→「Next ▶」で飛ばせる
     pg.click('.dq[data-k=leave]'); pg.wait_for_timeout(600)
     chk('Leave で地図にもどる', T("window.__T.G.view") == 'map')
-    T("(function(){var T=window.__T;T.startVid(T.PBY.sgbox,'sin_box1','ev')})()"); pg.wait_for_timeout(800)
+    T("(function(){var T=window.__T;T.startVid(T.PBY.sgktv,'sin_box1','ev')})()"); pg.wait_for_timeout(800)
     T('window.__sd=3000'); pg.click('.dq[data-k=cafes]'); pg.wait_for_timeout(2000)
     T("(function(){window.__song().currentTime=%f})()" % (box_data.SONGS[2]['dur'] - 1.0)); pg.wait_for_timeout(3400)
     chk('入りなおすと、最初の1曲のあとにまた掛け合いが出る(「つぎへ ▶」つき)', T("!!document.getElementById('boxAdNext')"))
