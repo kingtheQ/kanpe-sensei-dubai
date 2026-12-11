@@ -69,8 +69,8 @@ for x in data.D:
     if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
     if x.get('keep'): dl[x['id']]['keep'] = x['keep']   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
-import event_data, window_data, doha_data, shop_data
-for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS:
+import event_data, window_data, doha_data, shop_data, lost_bag_data
+for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS + lost_bag_data.VARIANTS:
     ln = dl[sc]['lines'][2 * ti]
     assert 'n' in ln, (sc, ti)
     v = {'s': seed, 'n': nn, 'jp': njp}
@@ -1436,7 +1436,7 @@ def relay_url():
 def _og():
     return ORDER_GROUPS.items()
 import voice_data, play_order, fr_data, event_data, doha_data, merchant_data, shop_data, letter_data
-PLAY_ORDER = play_order.build(dict((c, [g for g in gs]) for c, gs in _og()), fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, [d['id'] for d in data.D])   # タスク135: 場面の登場順(声の重なりの検査と割り当てに使う)
+PLAY_ORDER = play_order.build(dict((c, [g for g in gs]) for c, gs in _og()), lost_bag_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, [d['id'] for d in data.D])   # タスク135: 場面の登場順(声の重なりの検査と割り当てに使う)
 voice_data.save_order(PLAY_ORDER)
 AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D, PLAY_ORDER)
 VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{},rate:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':'))) + "\n" + _rd('dvoice.js')   # タスク116: 賢者が声を預かる(端末の中だけ)
@@ -1659,7 +1659,7 @@ function shopRescue(){
  return true}
 """
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
-EVSLOTS_ALL = json.dumps(letter_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, ensure_ascii=False)   # タスク165: 全都市インデックスも同じ出来事の一覧を使う
+EVSLOTS_ALL = json.dumps(lost_bag_data.SLOTS + letter_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS, ensure_ascii=False)   # タスク165: 全都市インデックスも同じ出来事の一覧を使う
 EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', EVSLOTS_ALL).replace('\\\\w', '\\w')
 # タスク148: 友達からの手紙。evGate は lt スロット(保存された手紙があるときだけ通す)・evFinish はフロント場面のあとに手紙の画面を開く
 _o1 = "  if(x.fr&&!(window.FR&&FR.ok(x,e.fired)))continue;\n"

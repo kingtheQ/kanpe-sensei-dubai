@@ -41,7 +41,7 @@ chk('B 個人名を入れていない', not re.search(r"\b(mr|mrs|ms|senhor|senh
 chk('B immig1: 日本のパスポートの自動ゲートは断定しない(I cannot say / the machine decides)', 'japanese passport' in txt['lis_immig1'].lower() and 'cannot say' in txt['lis_immig1'].lower() and 'machine decides' in txt['lis_immig1'].lower())
 chk('B immig1: 登録は パスポート・写真・指 の機械', all(w in txt['lis_immig1'].lower() for w in ['passport', 'photo', 'fingers', 'registration machine']))
 chk('B immig2: 目的(purpose)・滞在(one week)・スタンプでなく記録', all(w in txt['lis_immig2'].lower() for w in ['purpose', 'sightseeing', 'one week', 'no stamp', 'record']))
-chk('B bag1: 出てきません(did not come out)・荷物の札', 'did not come out' in txt['lis_bag1'].lower() and 'baggage tag' in txt['lis_bag1'].lower())
+chk('B bag1: 似た青いスーツケースを札で確かめる小さな困りごと(baggage tag・not our suitcase)。荷物ロストは全編でニューヨーク1回だけ(タスク182)なので did not come out / missing は出さない', 'baggage tag' in txt['lis_bag1'].lower() and 'not our suitcase' in txt['lis_bag1'].lower() and not re.search(r'did not come out|missing', txt['lis_bag1'].lower()))
 chk('B metro1: カードの買い方・チャージ・中心部(city center)・運賃を言わない', all(w in txt['lis_metro1'].lower() for w in ['rechargeable', 'city center', 'card']) and 'euro' not in txt['lis_metro1'].lower())
 chk('B cafe1: まだ温かい・2つ(Two, please)・カウンターで立つ', all(w in txt['lis_cafe1'].lower() for w in ['still warm', 'two, please', 'stand at the counter']))
 chk('B shop1: コルクとアズレージョ・もう少し小さいの', all(w in txt['lis_shop1'].lower() for w in ['cork', 'azulejos', 'smaller one']))

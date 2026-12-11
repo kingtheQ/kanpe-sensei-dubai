@@ -90,9 +90,9 @@ def add(D):
             T("Go to the baggage office of your airline. It is right over there. Show your bag tag.",
               "航空会社の荷物窓口へ行ってください。すぐそこです。荷物のタグを見せて。",
               "I have the tag. Is it okay?", "タグはあります。これでいいですか。"),
-            T("Perfect. With the tag, they can trace your bag. If it comes later, they can send it to your hotel. Give them the address. Don't worry, they will find it.",
-              "完ぺきです。タグがあれば、荷物をたどれます。あとから出てきたら、ホテルに送ってもらえます。住所を伝えてください。心配しないで、きっと見つかりますよ。",
-              "Thank you. I will tell them our hotel.", "ありがとう。ホテルを伝えます。"),
+            T("Perfect. With the tag, they can trace your bag. If it comes later, they can send it to your next hotel. Give them the address. Don't worry, they will find it.",
+              "完ぺきです。タグがあれば、荷物をたどれます。あとから出てきたら、次のホテルに送ってもらえます。住所を伝えてください。心配しないで、きっと見つかりますよ。",
+              "Thank you. We fly to Hawaii soon. I will tell them our hotel there.", "ありがとう。もうすぐハワイへ飛びます。そこのホテルを伝えます。"),
         ],
         words=[("belt", "ベルト"), ("screen", "画面"), ("missing", "見つからない"), ("baggage office", "荷物窓口"), ("tag", "タグ")],
         conv=1, flow2=1))

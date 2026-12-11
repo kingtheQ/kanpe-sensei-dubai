@@ -570,3 +570,5 @@ import fr_data
 fr_data.add(D)
 import letter_data
 letter_data.add(D)   # タスク148: 友達からの手紙を受け取るフロント場面(各国のホテル)
+import lost_bag_data
+lost_bag_data.add(D)   # タスク182: 荷物ロストの回収(ホノルルのホテルで届く)
