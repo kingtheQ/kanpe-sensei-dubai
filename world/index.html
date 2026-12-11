@@ -1835,8 +1835,21 @@ function noTicket(){
  box.appendChild(b);box.onkeydown=null;
  $('gateNote').style.display='none';
  show('sGate');buildGate();gateOn();b.focus({preventScroll:true})}
+/* 滞在日・到着日に ゲートへ来たとき(タスク196): 飛ばさず、ゲートの係員が24時間ルールを理由に断る。旅の記録・日・お金には触れない。本当の出発日には出ない(trip.js の gateRefusal) */
+function noFlyToday(line){
+ var box=$('opts');box.textContent='';
+ setGateSay(line,'');
+ var b=document.createElement('button');b.type='button';b.className='opt sel';
+ var c=document.createElement('span');c.className='cur';c.textContent='▶';b.appendChild(c);
+ var nm=document.createElement('span');nm.className='nm';nm.textContent='やめる';b.appendChild(nm);
+ b.addEventListener('click',function(){blip();renderMap();show('sMap')});
+ box.appendChild(b);box.onkeydown=null;
+ $('gateNote').style.display='none';
+ show('sGate');buildGate();gateOn();b.focus({preventScroll:true})}
 function openGate(){
- S=load();if(!bought()){noTicket();return}setGateSay(GATE_EN_DEF,GATE_JP_DEF);
+ S=load();if(!bought()){noTicket();return}
+ if(tripOn()&&TRIP.gateRefusal){var rf=TRIP.gateRefusal();if(rf){noFlyToday(rf);return}}
+ setGateSay(GATE_EN_DEF,GATE_JP_DEF);
  var box=$('opts');box.textContent='';var anyQ=false,btns=[],cur=0;
  function sel(i){cur=i;btns.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  function mk(cls,name){
