@@ -35,6 +35,10 @@ PERSONA = {
  'bkk': "Kind and a little sentimental. Makes flower garlands and says goodbye with a big smile.",
 }
 
+# タスク183: 友達ごとの決め台詞(fr_data.SIG)を性格メモの最後に足す。手紙(中継のAI)がこの一文を1回だけ入れる材料。上限(worker の LETTER_MAX_PERSONA=300字)の内側。
+for _c in PERSONA:
+    PERSONA[_c] += ' Signature line, to say once: "%s"' % fr_data.SIG[_c][0]
+
 # 手紙を受け取る国C(ページ)のホテル: (場所の鍵, ホテルの場面ID, フロントの話者)。build.py の place(...,'hotel',...) と各国の data にある実物。
 HOTEL = {
  'ath': ('ahotel', 'ath_hotel1', 'a_front'), 'rom': ('mhotel', 'rom_hotel1', 'm_front'), 'zur': ('zhotel', 'zur_hotel1', 'z_front'),
