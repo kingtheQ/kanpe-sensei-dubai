@@ -15,6 +15,8 @@
 - 新規 `test_money189.py` 24項目OK。`test_settle032` 12／`test_decl116` 94／`test_trip030_ending`／`test_rest032` 13 は回帰0。
 - 判断待ち8件は報告に記載。`test_ending185.py` は main に存在しない（報告に記載）。
 
+## プッシュの結果
+- main へ push 済み（直前に fetch して main 先頭 881b5e7＝タスク191 を取り込み・作り直し・再テスト後。push 後の main 先頭 66e1f29）。
+
 ## 次にやること
-1. push（直前にもう一度 `git fetch` で main が動いていないか確認。動いていれば取り込み→作り直し→再テスト）。
-2. PM（おちゃ）が報告の判断待ちを見る。
+1. PM（おちゃ）が報告の判断待ちを見る。
