@@ -188,6 +188,14 @@ if __name__ == '__main__':
         q = page(ctx, base, seed('star', 29, 28, 'wait', 16), tour={'seen': {}, 'ticket': 'star'})
         r = q.evaluate("()=>[TRIP.reachable(29),TRIP.reachable(30),TRIP.reachable(31),TRIP.reachable(28)]"); chk('スター: 30・31日目は遊べる日ではない(場所なし)', r[1] is False and r[2] is False, r); q.close()
 
+        # ---------- 185との両立: ホノルルのページでは 海の場面のあと 海の出来事(hnl_ev_sea)→夜 ----------
+        q = page(ctx, base, seed('star', 23, 22, 'morning', 11, days=days_ph((21, 'dimmig'), (22, 'dimmig'))), url='/tour/honolulu/')
+        click(q); o = q.evaluate(OV); chk('ホノルルのページ: 朝のあと 海の場面から', bool(o) and 'Look, King. The sea.' in o, o)
+        click(q); click(q); click(q, 1500)
+        t = trip(q); chk('ホノルルのページ: 海の場面のあと すぐ夜にならず 185の海の出来事へ進む(ph=day・cs=1・カードは閉じている)', t['ph'] == 'day' and t['cur'].get('cs') == 1 and q.evaluate(OV) is None, [t['ph'], t['cur'], q.evaluate(OV)]); q.close()
+        q = page(ctx, base, seed('star', 23, 23, 'day', 11, days=days_ph((22, 'dimmig')), cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'raw', 'k': 'sea', 'f': 0}}), url='/tour/honolulu/'); o = q.evaluate(OV)
+        chk('ホノルルのページ: 海の場面が済みなら 開き直しで海の場面は2度出ない(出来事へ)', not (o and 'Look, King. The sea.' in o), o); q.close()
+
         # ---------- ほかのページが新しい保存で壊れない ----------
         for u in ('/world/', '/tour/ending/', '/tour/honolulu/'):
             q = page(ctx, base, seed('star', 23, 22, 'morning', 11, days=days_ph((21, 'dimmig'))), url=u); q.wait_for_timeout(600)

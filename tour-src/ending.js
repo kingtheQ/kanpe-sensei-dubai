@@ -8,14 +8,13 @@ var END=null;
 function endCtx(sp,who){return {bg:'album',who:who,sp:sp,hero:'blue',lulu:'plain',gold:0}}
 
 /* ---------- 絵: リビング・アルバム・写真(ドット絵。グラデーションなし・赤と緑は使わない) ---------- */
+/* タスク185: アルバムを大きくするため、この場面だけ画面を縦に伸ばす(320x150 → 320x264)。キングとルルは drawFront を下へずらして、床に立たせる */
+var ALBTOP=34,ALBH=264+ALBTOP,ALBDY=ALBH-150,ALBFLOOR=176+ALBTOP;   /* ALBTOP: 右上の設定・✕ボタンが写真に重ならないよう、アルバムを下へずらす余白 */
 function homeRoom(){
- R('#3b2f4a',0,0,VW,98);for(var x=0;x<VW;x+=20)R('#43365a',x,0,2,98);
- R('#2a1f36',0,92,VW,6);R('#6a4a34',0,98,VW,52);for(var y=106;y<150;y+=12)R('#5a3e2a',0,y,VW,1);
- R('#d9cfb0',10,6,48,54);R('#0e1630',14,10,40,46);R('#d9cfb0',33,10,2,46);R('#d9cfb0',14,31,40,2);
- for(var i=0;i<7;i++){if((i*5+Math.floor(t*2+i))%4)R('#fff',[18,24,40,46,20,44,28][i],[14,22,16,24,40,46,36][i],1,1)}
- for(i=0;i<6;i++)R('#ffcf6a',16+i*6,50+(i%2)*2,2,2);
- R('#8a7a60',300,4,2,36);R('#ffd36a',292,40,18,10);R('#fff3c0',296,42,10,4);
- c.globalAlpha=.1;R('#ffd36a',262,28,58,56);c.globalAlpha=1}
+ R('#3b2f4a',0,0,VW,ALBFLOOR);for(var x=0;x<VW;x+=20)R('#43365a',x,0,2,ALBFLOOR);
+ R('#2a1f36',0,ALBFLOOR-6,VW,6);R('#6a4a34',0,ALBFLOOR,VW,ALBH-ALBFLOOR);for(var y=ALBFLOOR+8;y<ALBH;y+=12)R('#5a3e2a',0,y,VW,1);
+ R('#8a7a60',300,150,2,36);R('#ffd36a',292,186,18,10);R('#fff3c0',296,188,10,4);
+ c.globalAlpha=.1;R('#ffd36a',262,170,58,56);c.globalAlpha=1}
 function pg(x,y,w,h){R('#cdbf9a',x-1,y-1,w+2,h+2);R('#f6efdc',x,y,w,h)}
 function photoDep(x,y,w,h){
  var sk=Math.floor(h*.6);R('#8fd0f0',x,y,w,sk);R('#cdeaf7',x,y+sk,w,h-sk);R('#ffd36a',x+w-Math.floor(w*.2),y+3,Math.max(4,Math.floor(w*.09)),Math.max(4,Math.floor(w*.09)));
@@ -27,33 +26,46 @@ function photoHome(x,y,w,h){
  R('#7a5a3a',x+w-Math.floor(w*.3),y+3,Math.floor(w*.25),Math.floor(h*.45));R('#0e1630',x+w-Math.floor(w*.3)+2,y+5,Math.floor(w*.25)-4,Math.floor(h*.45)-4);
  c.globalAlpha=.25;R('#ffe9a8',x+3,y+3,Math.floor(w*.22),Math.floor(h*.32));c.globalAlpha=1;
  if(w>60){sp2(BUDDYMAP,BPAL,x+Math.floor(w*.22),y+h-Math.floor(h*.2)-16,2);sp2(HEROMAP,HPAL,x+Math.floor(w*.46),y+h-Math.floor(h*.2)-24,2)}}
-function polaroid(x,y,w,h,fn,cap,al){
+function polaroid(x,y,w,h,fn,cap,al,csz){
  R('#cfc3a0',x-1,y-1,w+2,h+2);R('#fffdf4',x,y,w,h);
  if(al!=null&&al<1)c.globalAlpha=Math.max(0,al);fn(x+4,y+4,w-8,h-15);c.globalAlpha=1;
- if(cap)T(cap,x+w/2,y+h-6,6.5,'#6a5a3a')}
+ if(cap)T(cap,x+w/2,y+h-6,csz||6.5,'#6a5a3a')}
 function corners(x,y,w,h){[[x,y,1,1],[x+w-5,y,-1,1],[x,y+h-5,1,-1],[x+w-5,y+h-5,-1,-1]].forEach(function(q){R('#3a2a1c',q[0],q[1],5,2);R('#3a2a1c',q[0]+(q[2]>0?0:3),q[1],2,5*q[3]>0?5:5)})}
 var DAYCV={};
 function dayShot(ph,x,y,w,h){var k=ph?ph.s+'|'+ph.k:'none';if(!DAYCV[k]){var o=document.createElement('canvas');o.width=320;o.height=150;TRIP.mini(o.getContext('2d'),ph||{s:'night',k:'night'});DAYCV[k]=o}
  c.imageSmoothingEnabled=false;c.drawImage(DAYCV[k],x,y,w,h)}
 function albumCover(){
- R('#2a1c10',88,6,144,94);R('#6a4428',91,9,138,88);R('#d9a441',96,14,128,1);R('#d9a441',96,91,128,1);R('#d9a441',96,14,1,78);R('#d9a441',223,14,1,78);
- R('#c8452c',204,9,9,88);R('#a83a24',204,9,2,88);
- T('KING & LULU',150,38,11,'#ffd36a');T('WORLD JOURNEY',150,54,8,'#ffd36a');T('✈',150,74,13,'#ffd36a')}
+ R('#2a1c10',44,14,232,176);R('#6a4428',48,18,224,168);R('#d9a441',56,26,208,2);R('#d9a441',56,176,208,2);R('#d9a441',56,26,2,152);R('#d9a441',262,26,2,152);
+ R('#c8452c',228,18,14,168);R('#a83a24',228,18,3,168);
+ T('KING & LULU',150,70,17,'#ffd36a');T('WORLD JOURNEY',150,96,12,'#ffd36a');T('✈',150,134,24,'#ffd36a')}
+/* 手書きの1文: 幅に合わせて折り返す(最大2行。はみ出すときは字を小さくする) */
+function albWrap(txt,maxW,sz){
+ for(;sz>=5;sz-=.5){c.font='800 '+sz+'px '+FONT;var ws=String(txt).split(' '),ln=[],cur='';
+  ws.forEach(function(w){var t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){ln.push(cur);cur=w}else cur=t});ln.push(cur);
+  if(ln.length<=2)return {sz:sz,ln:ln}}
+ return {sz:5,ln:[String(txt)]}}
+function albNote(x,y,w,h,txt,head){
+ R('#cdbf80',x,y,w,h);R('#fff3b0',x+1,y+1,w-2,h-2);R('#e8d98a',x+4,y-3,16,6);R('#e8d98a',x+w-20,y-3,16,6);
+ if(head)T(head,x+w/2,y+7,6.5,'#8a7a50');
+ var W0=albWrap(txt,w-16,9.5),n=W0.ln.length,y0=y+(head?h/2+5:h/2)-(n-1)*W0.sz*.7;
+ W0.ln.forEach(function(l,i){T(l,x+w/2,y0+i*W0.sz*1.4,W0.sz,'#4a3a22')})}
 BGS.album=function(ctx,S){
  homeRoom();var E=(S&&S.end)||{view:'one'},v=E.view;
- if(v==='cover'){albumCover();return}
- R('#2a1c10',38,8,244,90);R('#5a3a22',40,10,240,86);pg(46,15,112,76);pg(162,15,112,76);R('#b8a982',158,15,4,76);
+ c.save();c.translate(0,ALBTOP);
+ if(v==='cover'){albumCover();c.restore();return}
+ R('#2a1c10',4,6,312,204);R('#5a3a22',6,8,308,200);
  if(v==='one'){
-  polaroid(52,19,100,68,photoDep,'Departure');
-  R('#fff3b0',172,22,92,58);R('#cdbf80',172,22,92,1);R('#e8d98a',176,19,14,5);R('#e8d98a',246,19,14,5);
-  T('PROMISE',218,31,7,'#6a5a3a');for(var i=0;i<6;i++)R('#b9ad82',178,38+i*6,78-(i%3)*10,2)}
- else if(v==='day'){var G0=E.dayPg||{};polaroid(52,19,100,68,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},'DAY '+G0.d);
-  R('#fff3b0',172,22,92,58);R('#cdbf80',172,22,92,1);T(G0.stub||'',218,34,8,'#4a3a22');R('#b9ad82',178,42,80,1);T(G0.line||'',218,56,6,'#4a3a22')}
- else if(v==='both'){polaroid(52,19,100,68,photoDep,'Departure');polaroid(168,19,100,68,photoHome,'Home')}
- else{ /* blank / develop: ひだりは旅の写真、みぎは まっ白なページ */
-  polaroid(50,21,48,40,photoDep,null);polaroid(102,31,48,40,photoHome,null);R('#cfc3a0',60,70,34,1);R('#cfc3a0',110,78,30,1);
-  corners(176,22,88,64);
-  if(v==='develop'){var dv=Math.max(0,Math.min(1,(t-(E.devT||0))/5));polaroid(172,19,96,68,photoHome,'Home',dv)}}}
+  polaroid(12,14,296,150,photoDep,'Departure',null,8);
+  R('#fff3b0',12,170,296,34);R('#cdbf80',12,170,296,1);T('PROMISE',160,180,7,'#6a5a3a');for(var i=0;i<2;i++)R('#b9ad82',24,188+i*6,272-(i%2)*60,2)}
+ else if(v==='day'){var G0=E.dayPg||{};polaroid(12,14,296,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
+  albNote(12,170,296,34,G0.mem||'',G0.note||'')}
+ else if(v==='both'){polaroid(12,30,144,126,photoDep,'Departure',null,7.5);polaroid(164,30,144,126,photoHome,'Home',null,7.5)}
+ else{ /* blank / develop: ひだりのページは旅の写真、みぎは まっ白なページ */
+  R('#f6efdc',12,14,142,190);R('#f6efdc',166,14,142,190);R('#b8a982',158,14,4,190);
+  polaroid(18,20,130,86,photoDep,null);polaroid(18,112,130,86,photoHome,null);
+  corners(174,24,126,170);
+  if(v==='develop'){var dv=Math.max(0,Math.min(1,(t-(E.devT||0))/5));polaroid(172,50,130,110,photoHome,'Home',dv,7.5)}}
+ c.restore()}
 
 /* ---------- 進行 ---------- */
 function endSay(who,sp,text,cb){
@@ -64,26 +76,27 @@ function endMicOK(){return !PREF.silent&&(!!SR||voiceAzureOn())}
 function endingStart(){
  if(!TRIP.exists()||!TRIP.state().days.length){endingStart0();return}
  endingStart0(true)}
+var drawFront0=null;
+function albumTall(){   /* タスク185: 画面を縦に伸ばし、キングとルルを床の高さへ(この場面だけ。ページを出れば元に戻る) */
+ cv.height=ALBH;cv.style.aspectRatio='320/'+ALBH;VH=ALBH;
+ if(!drawFront0){drawFront0=drawFront;drawFront=function(){c.save();c.translate(0,ALBDY);drawFront0();c.restore()}}}
 function endingStart0(trip){
- G.sid++;clearTimers();stopSay();G.camp=null;luHelp=false;resetOUT();speaker=null;spSay=false;
+ albumTall();G.sid++;clearTimers();stopSay();G.camp=null;luHelp=false;resetOUT();speaker=null;spSay=false;
  G.view='scene';$m('mapView').hidden=true;$m('boothView').hidden=true;$m('sceneView').hidden=false;
  END={view:'one',devT:0,mic:true,plan:null,sndRows:null};
  G.scene={id:'end',vid:'end',pl:{id:'end',snd:'home',tip:['']},d:{who:'Lulu',story:0,words:[],lines:[],inter:[]},turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null,end:END,ctx:endCtx('lulu','Lulu')};
  applyCtx(G.scene.ctx);clearPanel();setMsgInstant('','');Snd.go('home');
  later(700,trip?settleStart:e1)}
-/* 精算(29日目): その日の写真を添えて、旅のお金を読み上げる。点数や発音の結果は出さない */
+/* 精算(29日目): 読み上げは1行だけ(タスク185 / 177 優先12b)。いちばん高かった日の写真と控えは、紙(ページ)に出す。点数や発音の結果は出さない。
+   これまでの5項目(合計・いちばん高い日・メトロで得した額・手数料と別切符・タクシーとメトロの回数)は、読み上げない。数字の元は TRIP.settle()・TRIP.settleExtra() に残してある */
 function settleStart(){
- var R0=TRIP.settle(),best=R0.best,lines=[];
- lines.push('Day twenty-nine. The receipts are on the table.');
- lines.push('We spent '+TRIP.yenText(R0.total)+' on this trip.');
- if(best){END.view='day';END.dayPg={d:best.d,ph:best.ph,stub:'DAY '+best.d,line:TRIP.big(best.led)?TRIP.money(TRIP.big(best.led)):''};lines.push('The biggest day was day '+best.d+'.')}
- if(R0.save&&R0.save.yen>0)lines.push('The metro saved us '+TRIP.yenText(R0.save.yen)+' that day.');
- TRIP.settleExtra(R0).forEach(function(x){lines.push(x)});   /* 4: 手数料・別切符 5: 選んだ重さ(タスク032 / 020-10) */
- var i=0;(function nx(){if(i>=lines.length){later(500,function(){TRIP.oneMonth(e1)});return}endSay('Lulu','lulu',lines[i++],nx)})()}
+ var R0=TRIP.settle(),best=R0.best;
+ if(best){var bg=TRIP.big(best.led);END.view='day';END.dayPg={d:best.d,ph:best.ph,cap:'DAY '+best.d,mem:bg?TRIP.money(bg):'',note:'The biggest day'}}
+ endSay('Lulu','lulu','We spent '+TRIP.yenText(R0.total)+'. It was worth it.',function(){later(500,function(){TRIP.oneMonth(e1)})})}
 /* 30日目のアルバム: 1日1ページ(写真+控え+レシートの1行)を、2日目から順にめくる */
 function dayPages(done){
  var pg=TRIP.albumPages(),i=0;
- (function nx(){if(i>=pg.length){done();return}var P=pg[i++];END.view='day';END.dayPg=P;Snd.fx('page');endSay('Lulu','lulu','Day '+P.d+'.',nx)})()}
+ (function nx(){if(i>=pg.length){done();return}var P=pg[i++];END.view='day';END.dayPg=P;Snd.fx('page');endSay('Lulu','lulu','Day '+P.d+'. '+P.mem,nx)})()}
 /* E1: 1ページ目(出発の日の写真と約束の紙)→ ページをめくって、最後の白いページ */
 function e1(){
  END.view='one';

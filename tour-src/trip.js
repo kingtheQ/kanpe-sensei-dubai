@@ -748,7 +748,7 @@ var TRIP=(function(){
   var s=S();syncUI();
   if(s.ph==='night'){night(cb);return}
   if(s.ph==='day'&&isRest(s.td)){calm(s.td,function(){night(cb)});return}   /* 休養日は 入口がない。朝の1枚のあと閉じて開き直したら、1場面(187。済みなら飛ばす)→夜へ */
-  if(s.ph==='day'&&isSparta(s.td)&&calmKind(s.td)&&!(s.cur&&s.cur.sp)){calm(s.td,function(){if(cb)cb();spartaGo()});return}   /* 187: 海の日の途中で閉じて開き直したときも、海の場面から */
+  if(s.ph==='day'&&isSparta(s.td)&&calmKind(s.td)&&!(s.cur&&s.cur.sp)){calm(s.td,function(){if(cb)cb();spartaGo()});return}   /* 187: 海の日の途中で閉じて開き直したときも、海の場面から */   /* 185: ホノルルの海の出来事(hnl_ev_sea)は hooks.sparta が出す。海の場面(187)のあと spartaGo→hooks.sparta で続く。出来事が済みなら hooks.sparta は夜へ進めるだけ */
   if(morningInfo()){morning(cb);return}
   if(homeInfo()){homeCard(cb);return}
   if(cb)cb()}
@@ -776,10 +776,20 @@ var TRIP=(function(){
   var tx=R0.picks.taxi||0,mt=R0.picks.metro||0;
   if(tx+mt>0)out.push('Taxi '+tx+(tx===1?' time':' times')+', metro '+mt+(mt===1?' time':' times')+'.');
   return out}
- function albumPages(){   /* 2日目から。1ページ目は 出発の日(013 E1)。写真と控えと、お金の1行 */
+ /* アルバムの「思い出の1文」(タスク185 / 177 優先12b)。表の日(td)ごとに1文。その日に必ず通る場面(GROUPS の各場所)か、朝の1枚の見出しに書いてあることだけを使う。
+    条件つきの出来事(飽きたサインで出る割りこみ・羽田の落とし物のない旅)は根拠にしない。数字・記号は入れない(ルルが読み上げ、ページに手書きで出る)。
+    キーは 券の種類 → 表の日。ow は 2周目用で、場面のある日(2〜13・28)だけ。どの日にも文があるかは test_ending185.py が確かめる */
+ var MEM={
+  star:{2:'We landed in Kenya in the middle of the night.',3:'We went on safari, and the lion was asleep.',4:'A slow day in Nairobi. We picked our favorite photo.',5:'Our flight was late, so we waited at the airport.',6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'We left warm Doha and landed in snowy Lapland.',9:'We visited Santa and the reindeer.',10:'We waited for the northern lights.',11:'We said goodbye to Lapland and landed in Athens.',12:'From our hotel in Athens, we saw the old hill.',13:'We flew to Rome, and the gelato was happiness.',14:'We took the train north, and it left on time.',15:'In Frankfurt, we read the big board: time, place, platform.',16:"In London, everyone said, 'Next, please!'",17:'A rainy day in London. We made silly faces.',18:"Lisbon said, 'No hurry,' and we did not hurry.",19:'We crossed the ocean and told the truth at customs.',20:'New York was big, and everyone talked fast.',21:'We landed in Hawaii and bought a flower lei.',22:'Light rain, then sunshine. We read a letter from a friend.',23:'We said our promise to the sea.',24:'We crossed the date line, and a day went missing.',25:"We lost a day over the ocean, and Sydney said, 'No worries.'",26:'We sang karaoke in Singapore.',27:'We left Singapore and landed in Bangkok.',28:'Our last night in Bangkok: a boat, and pad thai.',29:'We gave the little wooden airplane back.'},
+  ow:{2:'We landed in Kenya.',3:'We went to the Maasai Market.',4:'We went on safari, and the lion was asleep.',5:'A slow day in Nairobi. We rested, and it was good.',
+   6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'A slow, windy day in Doha. We rested.',
+   9:'We left Doha for Helsinki.',10:'We landed in Lapland. The north, at last.',11:'We visited Santa and the reindeer.',12:'We waited for the northern lights.',
+   13:'We said goodbye to Lapland.',28:'We gave the little wooden airplane back.'}};
+ function memOf(tk,td,rest){var m=MEM[tk]||MEM.star,v=m&&m[td];return v||(rest?'A slow day. It was good.':'Another day on the road.')}
+ function albumPages(){   /* 2日目から。1ページ目は 出発の日(013 E1)。写真と控えと、お金の1行。mem は思い出の1文(タスク185。ルルが読み、ページに手書きで出る) */
   var s=sync();return s.days.filter(function(d){return d.d>=2}).map(function(d){
    var b=big(d.led),leg=null,i;for(i=0;i<s.legs.length;i++)if(s.legs[i].d===d.d&&s.legs[i].f){leg=legInfo(i)}
-   return {d:d.d,ph:d.ph,line:b?money(b):'',stub:leg?(leg.fr+' → '+leg.to):''}})}
+   return {d:d.d,ph:d.ph,line:b?money(b):'',stub:leg?(leg.fr+' → '+leg.to):'',mem:memOf(s.tk,d.td,isRest(d.td))}})}
  function yenText(n){return n.toLocaleString('en-US')+' yen'}
  return {KEY:KEY,AIRP:AIRP,IMPL:IMPL,LEGS:LEGS,ROWS:ROWS,GROUPS:GROUPS,PLACEGRP:PLACEGRP,MONEY:MONEY,
   hooks:hooks,setPage:function(p){PAGE=p},load:load,sync:sync,begin:begin,reset:reset,exists:exists,save:save,state:S,
@@ -788,7 +798,7 @@ var TRIP=(function(){
   morning:morning,night:night,bundle:bundle,afterScene:afterScene,enter:enter,morningInfo:morningInfo,nightInfo:nightInfo,
   lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,mini:mini,passEl:passEl,
   calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
-  tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
+  tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard}
 })();
 

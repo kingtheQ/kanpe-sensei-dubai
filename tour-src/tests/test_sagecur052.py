@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク052 の動作確認(ヘッドレス)。使い方: python3 tour-src/tests/test_sagecur052.py [ベースURLの代わりに--ROOT=別ディレクトリ]
 賢者の質問リストを開いた時の▶初期位置を、完了(✓)の組み合わせごとに確認する。
- - 1つ完了→2番目 / 2つ完了→3番目 / 全部完了→1番目 / 完了なし→1番目 / 1番目だけ未完了(2,3完了)→1番目
+ - 180で賢者の項目は2つ(sage_1・sage_3)。1つ完了→2番目 / 全部完了→1番目 / 完了なし→1番目 / 2番目だけ完了→1番目
  - 「マップに もどる」は初期位置にならない / ✓表示・項目・並びは変わらない
 リポジトリの生成物は書き換えない。マイク・実機は確認できない。"""
 import os, sys, threading, http.server, socketserver
@@ -27,10 +27,11 @@ bad = []
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
-IDS = ['sage_1', 'sage_2', 'sage_3']
+# タスク180: 賢者のメニューは sage_1・sage_3 の2項目(sage_2 は通常の流れから外した)。項目 + 「マップに もどる」= 3つ
+IDS = ['sage_1', 'sage_3']
 CASES = [  # 完了の組み合わせ → 期待する初期位置(0始まり)
-    ('完了なし', [], 0), ('1つ完了(1番目)', ['sage_1'], 1), ('2つ完了(1,2番目)', ['sage_1', 'sage_2'], 2),
-    ('全部完了', IDS, 0), ('2,3番目だけ完了', ['sage_2', 'sage_3'], 0), ('1,3番目だけ完了', ['sage_1', 'sage_3'], 1)]
+    ('完了なし', [], 0), ('1つ完了(1番目)', ['sage_1'], 1), ('2番目だけ完了', ['sage_3'], 0), ('全部完了(1,2番目)', IDS, 0),
+    ('sage_2 だけ完了(メニューに無い。チェックモードの名残)', ['sage_2'], 0)]
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
@@ -44,8 +45,8 @@ with sync_playwright() as pw:
                   labels:bs.map(function(b){return b.children[1].textContent}),
                   ok:bs.map(function(b){return !!b.querySelector('.ok')}),err:window.__errs.length}}""", [done])
         chk('%s → ▶は%d番目(実測 %d番目 / 選択中%d個)' % (name, want + 1, r['sel'] + 1, r['nsel']), r['sel'] == want and r['nsel'] == 1 and r['err'] == 0)
-        chk('  項目4つ・最後は「マップに もどる」・✓表示が完了と一致', r['n'] == 4 and r['labels'][3] == 'マップに もどる' and r['ok'] == [v in done for v in IDS] + [False], str(r['ok']))
-        chk('  「マップに もどる」が初期位置ではない', r['sel'] != 3)
+        chk('  項目3つ(180: 賢者2つ＋もどる)・最後は「マップに もどる」・✓表示が完了と一致', r['n'] == 3 and r['labels'][2] == 'マップに もどる' and r['ok'] == [v in done for v in IDS] + [False], str(r['ok']))
+        chk('  「マップに もどる」が初期位置ではない', r['sel'] != 2)
     # 他のメニュー(ドバイの部屋)は従来どおり先頭
     r = p.evaluate("""()=>{var T=window.__T;T.save.seen={};var pl=T.PBY.sage;var m=pl.menu;pl.menu=null;try{T.hubMenu('main')}catch(e){}
           var bs=[].slice.call(document.querySelectorAll('.dqbox .dq'));pl.menu=m;return bs.map(function(b){return b.classList.contains('sel')}).indexOf(true)}""")
