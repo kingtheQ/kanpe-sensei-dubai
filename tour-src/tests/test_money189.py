@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """タスク189: エンディングの「旅の内訳ページ」。python3 tour-src/tests/test_money189.py
-(1) 精算の1文のあいだに入口ボタン(See the trip money)が出る  (2) 押さなければ、そのまま One month later. → アルバム(Page one.)へ進み、入口も内訳も残らない
+(1) 精算の1文のあいだに入口ボタン(Where did it go?)が出る  (2) 押さなければ、そのまま One month later. → アルバム(Page one.)へ進み、入口も内訳も残らない
 (3) 押すと内訳ページが開く。読み上げは増えない(数字を含む読み上げが無い)  (4) 表示された数字が TRIP.settle() の値と一致(合計・券・いちばん使った日・日ごとの一覧・メトロで得した額・手数料・別切符・タクシー/メトロの回数)
 (5) データの無い項目(手数料・別切符・選んだ記録・メトロで得した額・0円の日)は出ない  (6) 記録が1円もないときは入口を出さず従来どおり  (7) ›で閉じると 締めの1文のあと One month later. へ。JSエラーなし。ヘッドレス。"""
 import os, sys, json, time
@@ -49,7 +49,7 @@ if __name__ == '__main__':
         # (1)(2) 押さない: 入口が出て、そのまま先へ進む
         q = page(ctx, base, FULL)
         ok = wait(q, "()=>!!document.querySelector('.emn-go')", 10)
-        chk('(1) 精算のあいだに入口ボタンが出る', ok and q.evaluate("()=>document.querySelector('.emn-go').textContent") == 'See the trip money')
+        chk('(1) 精算のあいだに入口ボタンが出る', ok and q.evaluate("()=>document.querySelector('.emn-go').textContent") == 'Where did it go?')
         chk('(1b) 入口はボタン1つ', q.evaluate("()=>document.querySelectorAll('.emn-go').length") == 1)
         t0 = time.time(); ok = wait(q, "()=>!!document.querySelector('.trip-ov')", 25)
         chk('(2) 押さなくても One month later. へ進む', ok, round(time.time() - t0, 1))
@@ -76,6 +76,8 @@ if __name__ == '__main__':
         chk('(4) 日ごとの一覧が settle の perDay と一致(0円の日は出ない)', {k: v['v'] for k, v in D['days'].items()} == pd and all(v['t'] == '{:,} yen'.format(v['v']) for v in D['days'].values()), (D['days'], pd))
         chk('(4) 券+日ごとの合計 = 合計', R['ticket'] + sum(pd.values()) == R['total'], (R['ticket'], sum(pd.values()), R['total']))
         chk('(4) メトロで得した額', D['save']['v'] == R['save'] == 2009 and D['save']['t'] == '2,009 yen', D.get('save'))
+        chk('(4) 項目の名前は Metro saved (Doha)', D['save']['l'] == 'Metro saved (Doha)', D['save']['l'])
+        chk('(9) 内訳のあいだ、写真の下の手書きメモは出さない(写真は残す)', q.evaluate("()=>END.noNote===true&&END.view==='day'&&!!END.dayPg"))
         chk('(4) 手数料・別切符', D['fee']['v'] == R['fee'] == 900 and D['sep']['v'] == R['sep'] == 14250 and D['fee']['t'] == '900 yen' and D['sep']['t'] == '14,250 yen', (D['fee'], D['sep']))
         chk('(4) タクシーとメトロの回数', D['taxi']['v'] == R['picks']['taxi'] == 2 and D['metro']['v'] == R['picks']['metro'] == 2 and D['taxi']['t'] == '2 times', (D['taxi'], D['metro']))
         # settleExtra の文の数字と同じか
@@ -85,7 +87,9 @@ if __name__ == '__main__':
         q.screenshot(path='/tmp/t189_page_390.png')
         # (7) › で閉じる
         q.click('.emn ~ .row button') if has(q, '.emn ~ .row button') else q.click('.row.cuerow button')
+        q.wait_for_timeout(300)
         chk('(7) ›で閉じると 内訳が消え、One month later. へ', wait(q, "()=>!!document.querySelector('.trip-ov')", 15) and not has(q, '.emn'))
+        chk('(9b) 閉じたあとはメモの出し止めが戻る(アルバム側は185のまま)', q.evaluate("()=>END.noNote===false"))
         q.close()
         # (5) データの無い項目は出ない
         q = page(ctx, base, NONE); wait(q, "()=>!!document.querySelector('.emn-go')", 10); q.click('.emn-go'); wait(q, "()=>!!document.querySelector('.emn')", 5)
