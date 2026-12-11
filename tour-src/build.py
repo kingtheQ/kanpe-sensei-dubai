@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, ktv_data
+import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, ktv_data, box_data
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 
@@ -59,6 +59,7 @@ for x in data.D:
         for k in ('lvis', 'nohelp'):
             if x.get(k) is not None: dl[x['id']][k] = x[k]
     if x.get('kind'): dl[x['id']]['kind'] = x['kind']
+    if x.get('box'): dl[x['id']]['box'] = 1   # タスク176: カラオケボックス。startScene が box.js(__boxStart)へ渡す(会話の台本なし)
     if x.get('shop'): dl[x['id']]['shop'] = 1   # 店番イベント(タスク120): ルルがいない間は、失敗の3回目を客が受ける
     if x.get('reveal'): dl[x['id']]['reveal'] = 1   # タスク085-E: Word Battle を挟まず Meaning!(日本語訳つき答え合わせ)だけ出す(賢者・チケット窓口の5場面)
     if x.get('conv'): dl[x['id']]['conv'] = 1   # 会話に溶かした場面(タスク053): Word Battle と Meaning! を出さない
@@ -309,12 +310,14 @@ SGCITY = [
  place('sghawk', 'ホーカーセンター', 'cafe', 24, 18, '🍗', ['ホーカーセンター', 'チキンライスを頼む'], ['sin_hawker1']),
  place('sgstreet', 'マリーナベイ', 'souk', 72, 46, '📸', ['マリーナベイの遊歩道', 'マーライオンの前で写真を頼む'], ['sin_street1']),
  place('sghotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテルのフロント', 'チェックインと、明日の朝食'], ['sin_hotel1']),
- place('sgktv', 'カラオケ', 'hall', 72, 78, '🎤', ['カラオケの受付', '部屋を頼んで、ルルと歌う'], ['sin_ktv1'])]
+ place('sgktv', 'カラオケ', 'hall', 72, 78, '🎤', ['カラオケの受付', '部屋を頼んで、ルルと歌う'], ['sin_ktv1']),
+ # タスク176: カラオケボックス(寄り道。曲を選んでテロップつきで歌う。採点なし・保存なし)。SIN_IDS と trip.js の GROUPS/PLACEGRP には入れない
+ place('sgbox', 'カラオケボックス', 'hall', 28, 47, '🎶', ['カラオケボックス', 'ルルと曲を選んで、テロップを見ながら歌う'], ['sin_box1'])]
 SGDEP = [
  place('sgcheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['sin_dep_checkin1'], seq=1),
  place('sgboard', '出発案内', 'hall', 72, 46, '📋', ['出発案内板', 'バンコク行きのゲートを探す'], ['sin_dep_board1'], seq=1),
  place('sggate', '搭乗口の保安検査', 'info', 28, 78, '🛃', ['搭乗口の保安検査', 'パソコン・水筒・ポケット'], ['sin_dep_gate1'], seq=1)]
-SIN_IDS = [i for p in SGARR + SGCITY + SGDEP for i in p['v']]
+SIN_IDS = [i for p in SGARR + SGCITY + SGDEP for i in p['v'] if i != 'sin_box1']   # タスク176: カラオケボックスは「かいわ n / N」の数・保存の記録に入れない寄り道
 ORDER_GROUPS['sin'] = [('arr', SGARR), ('city', SGCITY), ('dep', SGDEP)]
 # ニューヨーク(タスク100 到着4場面＋街3場面＋出発3場面)。到着は飛行機(JFK)で米国の入国審査(CBP)あり。出発はホノルル行きの国内線(出国審査なし)。
 # 背景は実画4枚(art.js の nyc〜)。到着=newyork-arrival-v1(入国審査ホール)・街=newyork-street-v1(タイムズスクエア。タクシー乗り場もこの背景) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。
@@ -2336,8 +2339,9 @@ main = MAIN_SIN % dict(dlg=J(frm(dg, 'sin')), sp=SPG, bg=BGS_SIN, world=WORLDJS,
 # チェックモードのリンク: 前はシドニー(102)、次はバンコク(104)
 main += _rd('check.js', main, 'singapore').replace('__OTHER_HREF__', '../sydney/?check=1').replace('__OTHER_LABEL__', 'シドニー').replace('/*CHKX*/', "var a3=el('a','b','バンコクへ(点検モードのまま)');a3.href='../bangkok/?check=1';r2.appendChild(a3);")
 _GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
-        'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
+        'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_box1': 'sinbox', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
 main += _rd('ktv.js').replace('/*KTVDATA*/null', J(ktv_data.table())).replace("/*KARACSS*/''", J(_rd('karaoke.css')))
+main += _rd('box.js').replace('/*BOXDATA*/null', J(box_data.table()))   # タスク176: カラオケボックス(選曲・動画と音源の同期再生・掛け合い)
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
 main += chat_js('sin', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Singapore'))
@@ -2347,6 +2351,10 @@ o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えい�
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
+# タスク176: カラオケボックス。入ると会話でなく box.js(選曲)へ。地図へ出るときは動画と音源を止める
+o = rep(o, "$m('sceneView').hidden=false;\n startScene()}", "$m('sceneView').hidden=false;\n if(S.d.box&&window.__boxStart){clearPanel();window.__boxStart(S,function(){showMap()});return}\n startScene()}")
+o = rep(o, "$m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});", "$m('exitBtn').addEventListener('click',function(){if(typeof boxOff==='function')boxOff();if(typeof FT!=='undefined'&&FT.exit())return;showMap()});")
+o = rep(o, "var d=DLG[vid];lastId=vid;G.sid++;", "if(typeof boxOff==='function')boxOff();var d=DLG[vid];lastId=vid;G.sid++;")
 o = rep(o, "worldMark('dubai')", "worldMark('singapore')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_GARR)
 o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
 # 番ごとに話す人を替える(T.cx。シンガポールでは使わないが、ほかのページと同じ部品をそろえる)
