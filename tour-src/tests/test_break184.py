@@ -189,9 +189,10 @@ def open_page(br, page, sr=True):
     q.route(re.compile(r'/tour/%s/(index\.html)?(\?.*)?$' % page), hooked); q.goto('%s/tour/%s/index.html?check=1' % (base, page)); q.wait_for_timeout(1500); q.evaluate(REC)
     return ctx, q
 def start(q, vid):
-    q.evaluate("()=>{window.__sp.length=0;window.__cue.length=0;window.__cuek=''}")
     q.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});T.save.seen={};T.startVid(pl,v,'ev')}", vid)
-    q.wait_for_timeout(900); q.click('.btn.go')
+    q.wait_for_timeout(900)
+    q.evaluate("()=>{window.__sp.length=0;window.__cue.length=0;window.__cuek=''}")   # 前の場面のカードの記録が混ざらないように、場面を開いてから記録を空にする
+    q.click('.btn.go')
 def run(q, vid, stop=None, limit=900):
     for i in range(limit):
         q.wait_for_timeout(50)
