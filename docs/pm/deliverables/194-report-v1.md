@@ -95,3 +95,7 @@
 ## 7. 参考にしたURL・資料
 
 - `docs/pm/deliverables/186-report-v1.md`（判断待ち5・6）、`docs/pm/DECISIONS.md`、`docs/world-tour-design.md`（スター券・oneworld のルート）、`docs/pm/deliverables/127-voice-speakers.md`（絵と声の性別）。外部のURLは今回なし。
+
+## 8. プッシュ
+
+`551a974..eb7ddac` を main にプッシュした（直前に最新 main `551a974` を取り込み済み・生成ページは作り直して差分ゼロ）。公開は main への push で GitHub Pages に反映される。
