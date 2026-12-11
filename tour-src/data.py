@@ -445,7 +445,7 @@ W.OT("It is thirty riyals. Card or cash?", "30リヤルです。カードです�
       rep=("Sure, card is fine.", "はい、カードで大丈夫です。")),
     W.O('cash', "Cash, please. Here is my passport.", "現金でお願いします。パスポートです。", card='現金', ico='💵',
       rep=("Cash is fine, too.", "現金も大丈夫ですよ。"))],
-   cards=1, fork={'tw': ['passport']}),
+   cards=1, fork={'tw': ['pay by card']}),
 ("Thank you. I will set it up for you.", "ありがとうございます。こちらで設定します。", "*Thank* *you*. *Does* *it* *work* *now*?", "ありがとう。もう使えますか。"),
 ("Yes, it is ready. Enjoy your stay in Doha.","はい、準備できました。ドーハでの滞在を楽しんで。","*That* *was* *fast*! *Thank* *you*.","はやい！ありがとう。")],
 [("visitor","訪問者"),("riyal","リヤル(カタールのお金)"),("pay by card","カードで払う"),("set up","設定する"),("ready","準備ができた")], conv=1, flow2=1)

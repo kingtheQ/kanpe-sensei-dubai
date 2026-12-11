@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flo
 from play import serve, ROOT
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import pa_data
+import pa_data, who_en
 
 HOOK = "requestAnimationFrame(frame);\n})();"
 BANNED = ['録音', 'テスト', '測定', '練習', '復習']
@@ -127,7 +127,7 @@ def main():
             wait(p, "()=>document.querySelectorAll('#panel .dq').length>0", 15)
             ca_line = ev(p, "()=>document.getElementById('msgText').textContent")
             chk('announcement' in ca_line and 'voice' in ca_line, tag + 'CAが声の不調と放送を頼む', ca_line[:50])
-            chk(ev(p, "()=>document.querySelector('#who,.who')&&document.body.innerText.indexOf('%s')>=0" % pa_data.VARIANTS[tk]['who']), tag + 'CAの名前の札が出る')
+            chk(ev(p, "()=>document.querySelector('#who,.who')&&document.body.innerText.indexOf('%s')>=0" % who_en.en(pa_data.VARIANTS[tk]['who'])), tag + 'CAの名前の札が出る(タスク186: 札は英語。表は who_en)')
             ev(p, "()=>document.querySelectorAll('#panel .dq')[0].click()")
             chk(wait(p, "()=>__T.G.phase==='pa'", 40), tag + '引き受けるとマイクを渡される画面になる')
             chk(btns(p) == ['おてほん', 'はなす'], tag + 'ボタン: おてほん・はなす', btns(p))

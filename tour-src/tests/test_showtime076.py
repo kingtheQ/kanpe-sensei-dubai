@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     # ---- 呼びかけ → 読み終わってから曲 ----
     pg = newpage(br, INIT_HOLD); go(pg)
     pg.evaluate("window.__hold=1"); pg.click('button.btn.go'); pg.wait_for_timeout(700)
-    chk('「GO！」のあと、歌手の呼びかけが表示される(話者=ラウンジの歌手)', msg(pg) == C['en'] and pg.evaluate("document.querySelector('#who').innerText").strip() == 'ラウンジの歌手', msg(pg))
+    chk('「GO！」のあと、歌手の呼びかけが表示される(話者=Lounge singer(タスク186で英語札))', msg(pg) == C['en'] and pg.evaluate("document.querySelector('#who').innerText").strip() == 'Lounge singer', msg(pg))
     chk('呼びかけが say() で読み上げられた', C['en'] in pg.evaluate("window.__say"))
     chk('読み上げのあいだ(読み終わる前)は曲が始まっていない', plays(pg) == [] and pg.evaluate("__T.SONG.el") is None)
     pg.evaluate("(function(){window.__hold=0;var h=window.__held.splice(0);h.forEach(function(u){if(u.onend)u.onend({})})})()"); pg.wait_for_timeout(600)
