@@ -101,6 +101,8 @@
 - 上の4本を除く残りは回帰ゼロ（NG 0 または既知のまま）。
 - main の最新（タスク180・185）を取り込んだあとに再実行：`test_balance187`・`test_entry174`・`test_trip030_ending`・`test_opening180`・`test_settle032` は NG 0。
 
+**タスク181（夜の1枚を写真＋ルルの一言に）の取り込み**：夜の1枚の一言（`NIGHTLINE`・`NIGHTBG`）もスター券の表の日で書かれていたので、同じく +1 し、新5日目「The flight is late. We fly tomorrow!」・4日目「Tomorrow we go to the airport.」（翌日の予告）に直した。`test_night181` の表（スター29日ぶん・休養日4/17/22）と、`test_balance187` の夜の1枚の確認（「Good night」→英語1行＋▶）も合わせた。取り込み後：`test_night181`・`test_balance187`・`test_stay058`・`test_conv053`・`test_rest032`・`test_sparta032`・`test_entry174`・`test_hnd059` は NG 0。
+
 **取り込みで合わせたこと**（185の「アルバムの思い出の1文」`MEM` はスター券の表の日で書かれていた）：新しい番号に合わせて星の分を +1 し、新5日目「Our flight was late, so we waited at the airport.」・4日目「…We picked our favorite photo.」・17日目「A rainy day in London. We made silly faces.」・22日目「Light rain, then sunshine. We read a letter from a friend.」に直した（その日の場面に実際にあることだけ）。
 
 ## 最後の点検（お金・健康・診断・個人情報・権利）

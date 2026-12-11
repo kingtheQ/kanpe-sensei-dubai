@@ -83,7 +83,7 @@ if __name__ == '__main__':
         click(q, 300); o = q.evaluate(OV); chk('写真を選ぶ前にタップしても 先へ進まない', bool(o) and 'Pick one photo' in o, o)
         q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt')[1].click()"); q.wait_for_timeout(300)
         o = q.evaluate(OV); chk('1枚選ぶと「Nice one!」', bool(o) and 'Nice one' in o, o)
-        click(q); o = q.evaluate(OV); chk('そのあと夜の1枚(DAY 4・Good night)', bool(o) and 'DAY 4' in o and 'Good night' in o, o)
+        click(q); o = q.evaluate(OV); chk('そのあと夜の1枚(DAY 4・Good night)', bool(o) and 'DAY 4' in o and ('▶' in o and 'Good night' not in o), o)
         t = trip(q); chk('選んだ写真(新しい順の2枚目=DAY 2 の写真)が cur.cph に入り cs=1', t['cur'].get('cs') == 1 and t['cur'].get('cph', {}).get('s') == 'dimmig', t['cur'])
         q.wait_for_timeout(1500); click(q, 900)
         t = trip(q); d = [x for x in t['days'] if x['d'] == 4]
@@ -93,7 +93,7 @@ if __name__ == '__main__':
         q = page(ctx, base, seed('star', 4, 4, 'day', 1, days=days4)); o = q.evaluate(OV)
         chk('開き直し(場面の前): 休養日の場面から(夜の1枚ではない)', bool(o) and 'Pick one photo' in o, o); q.close()
         q = page(ctx, base, seed('star', 4, 4, 'day', 1, days=days4, cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'dimmig', 'k': 'day', 'f': 0}})); o = q.evaluate(OV)
-        chk('開き直し(場面のあと): 済みの場面は出さず 夜の1枚', bool(o) and 'Good night' in o and 'DAY 4' in o, o); q.close()
+        chk('開き直し(場面のあと): 済みの場面は出さず 夜の1枚', bool(o) and ('▶' in o and 'Good night' not in o) and 'DAY 4' in o, o); q.close()
         # 写真がまだ少ない(0日分)でも 3枚そろう
         q = page(ctx, base, seed('star', 4, 1, 'morning', 1)); click(q)
         n = q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt').length"); chk('これまでの写真が無くても 3枚(素の瞬間で埋める)', n == 3, n); q.close()
@@ -104,7 +104,7 @@ if __name__ == '__main__':
         click(q); o = q.evaluate(OV); chk('朝のあと 変顔の場面', bool(o) and 'silly faces' in o, o)
         click(q, 3300); o = q.evaluate(OV); chk('タップ→3・2・1→Cheese!→「Look at us!」', bool(o) and 'Look at us' in o, o)
         t = trip(q); chk('シャッターのあとは まだ cs なし(夜へは もう1タップ)', t['cur'].get('cs') is None, t['cur'])
-        click(q); o = q.evaluate(OV); chk('夜の1枚(DAY 17)', bool(o) and 'DAY 17' in o and 'Good night' in o, o)
+        click(q); o = q.evaluate(OV); chk('夜の1枚(DAY 17)', bool(o) and 'DAY 17' in o and ('▶' in o and 'Good night' not in o), o)
         q.wait_for_timeout(1500); click(q, 900); t = trip(q); d = [x for x in t['days'] if x['d'] == 17]
         chk('17日目の記録: 写真は素の瞬間の変顔(raw/face)', bool(d) and d[0]['ph']['s'] == 'raw' and d[0]['ph']['k'] == 'face', d); q.close()
 
@@ -113,7 +113,7 @@ if __name__ == '__main__':
         o = q.evaluate(OV); chk('22日目の朝の1枚: DAY 22・小雨の知らせ', bool(o) and 'DAY 22' in o and 'NOTICE' in o and 'Light rain' in o, o)
         click(q); o = q.evaluate(OV); chk('朝のあと 手紙の場面(A letter for you.)', bool(o) and 'A letter for you' in o, o)
         click(q); o = q.evaluate(OV); chk('開くと手紙の文(手紙が無い端末: 差出人を決めない短い手紙)', bool(o) and 'Dear King and Lulu' in o and 'FROM A FRIEND' in o.upper(), o)
-        click(q); o = q.evaluate(OV); chk('夜の1枚(DAY 22)', bool(o) and 'DAY 22' in o and 'Good night' in o, o)
+        click(q); o = q.evaluate(OV); chk('夜の1枚(DAY 22)', bool(o) and 'DAY 22' in o and ('▶' in o and 'Good night' not in o), o)
         q.wait_for_timeout(1500); click(q, 900); t = trip(q); d = [x for x in t['days'] if x['d'] == 22]
         chk('22日目の記録: 写真は raw/letter', bool(d) and d[0]['ph']['s'] == 'raw' and d[0]['ph']['k'] == 'letter', d); q.close()
         # 手紙が端末にあるとき(未読を先に読む。既読にはしない)
@@ -134,7 +134,7 @@ if __name__ == '__main__':
         a = q.evaluate("()=>{var c=document.querySelector('.trip-ov canvas');return c.toDataURL().length}"); q.wait_for_timeout(1300)
         b = q.evaluate("()=>{var c=document.querySelector('.trip-ov canvas');return c.toDataURL().length}"); chk('波が動く(絵が時間で変わる)', a != b, [a, b])
         click(q); o = q.evaluate(OV); chk('3行目(Aloha, ocean.)', bool(o) and 'Aloha, ocean.' in o, o)
-        click(q, 1200); o = q.evaluate(OV); chk('終わると その日が終わり 夜の1枚(DAY 23)', bool(o) and 'DAY 23' in o and 'Good night' in o, o)
+        click(q, 1200); o = q.evaluate(OV); chk('終わると その日が終わり 夜の1枚(DAY 23)', bool(o) and 'DAY 23' in o and ('▶' in o and 'Good night' not in o), o)
         chk('終わったあと 音楽を いまの画面の音楽へ戻す(最後に頼んだのが beach ではない)', q.evaluate("()=>TRIP.SNDLOG[TRIP.SNDLOG.length-1][0]!=='beach'") is True, q.evaluate("()=>TRIP.SNDLOG"))
         t = trip(q); chk('夜のあいだ cur.sp=1・cs=1・cph=raw/sea', t['ph'] == 'night' and t['cur'].get('sp') == 1 and t['cur'].get('cs') == 1 and t['cur'].get('cph', {}).get('k') == 'sea', [t['ph'], t['cur']])
         q.wait_for_timeout(1500); click(q, 900); t = trip(q); d = [x for x in t['days'] if x['d'] == 23]
@@ -145,10 +145,10 @@ if __name__ == '__main__':
         chk('開き直し(海の場面の前): 海の場面から', bool(o) and 'Look, King. The sea.' in o, o); q.close()
         # oneworld の海の日(24日目)は変えない: 場面なしで夜へ
         q = page(ctx, base, seed('ow', 24, 23, 'morning', 12, days=[]), tour={'seen': {}, 'ticket': 'ow'})
-        click(q, 1800); o = q.evaluate(OV); chk('oneworld 24日目: 海の場面は出さず 今までどおり夜の1枚', bool(o) and 'Good night' in o, o); q.close()
+        click(q, 1800); o = q.evaluate(OV); chk('oneworld 24日目: 海の場面は出さず 今までどおり夜の1枚', bool(o) and ('▶' in o and 'Good night' not in o), o); q.close()
         # oneworld の休養日(5日目)も変えない: 知らせ→夜の1枚
         q = page(ctx, base, seed('ow', 5, 4, 'morning', 2), tour={'seen': {}, 'ticket': 'ow'}); click(q); o = q.evaluate(OV)
-        chk('oneworld 5日目(休養日): 場面なしで夜の1枚', bool(o) and 'Good night' in o and 'DAY 5' in o, o); q.close()
+        chk('oneworld 5日目(休養日): 場面なしで夜の1枚', bool(o) and ('▶' in o and 'Good night' not in o) and 'DAY 5' in o, o); q.close()
 
         # ---------- (5) 保存の移行(版のない旧スター保存) ----------
         def mig(sd, tour=None):
