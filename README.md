@@ -22,7 +22,7 @@
 - `dubai/` : ドバイ編(以前はトップにあった)。世界一周編の元になる本体。
 - `tour/` : 世界一周編 賢者・窓口・ナイロビ(到着・空港・出発)。機内の会話を終えると、世界マップの飛ぶ画面をはさんでドーハへ。
 - `tour/doha/` : 世界一周編 ドーハ(到着)。
-- `tour/rovaniemi/` : 世界一周編 ロヴァニエミ(到着)。
+- `tour/rovaniemi/` : 世界一周編 ロヴァニエミ(到着)。オーロラの夜(タスク179): ホテルの夜(`rhotel`)の場面がその日(DAY 9。oneworld 編は12日目)を終えるとき、夜の1枚の前に全画面のオーロラ(約105秒・タップで次の段階・✕で抜ける・保存なし)。本体は `tour-src/aurora.js`(WebGL。使えないときは静止画)、テスト `tour-src/tests/test_aurora179.py`。点検用の直行口は `?check=1&aurora=1`(静止画は `aurora=fb`)。
 - `tour/honolulu/` : 世界一周編 ホノルル(到着4・街3・出発3の10場面。到着は国内線で入国審査なし・出発はシドニー行き)。`tour/frankfurt/` の次(ニューヨーク100との接続は未)。
 - `tour/frankfurt/` : 世界一周編 フランクフルト(鉄道の到着・街・出発の10場面。入国審査なし)。`tour/athens/` の次。
 - `tour/sydney/` : 世界一周編 シドニー(到着4=SmartGate・ゲートと窓口・検疫・空港の駅／街3／出発3の10場面)。出発案内板の中身は別素材(`tour/assets/art/sydney-board-sin-strip.png`、作り方 `tour-src/art/prep_sydney102.py`)。探知犬は別素材(`tour/assets/art/sydney-dog-strip.png`・8コマ・背84px・タスク129)を検疫 `sydquar` の strips で(862,758)に重ねた。ホノルル(101)の次。

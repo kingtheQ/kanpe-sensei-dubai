@@ -7633,6 +7633,7 @@ setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
   st.cv.width=Math.max(2,Math.round(w*k));st.cv.height=Math.max(2,Math.round(h*k))}
  function toFallback(why){
   if(!st||st.mode==='fb')return;
+  try{if(st.g&&st.g.gl.isContextLost())why='lost'}catch(e){}   /* 失われた直後に 描画や段の切りかえで気づいたときも、理由は「失われた」 */
   st.mode='fb';st.why=why||'';st.fbT=0;
   var z=size(),cv=document.createElement('canvas');
   try{fallbackDraw(cv,Math.round(z.w),Math.round(z.h))}catch(e){try{cv.width=2;cv.height=2;var g=cv.getContext('2d');g.fillStyle='#01020a';g.fillRect(0,0,2,2)}catch(e2){}}
