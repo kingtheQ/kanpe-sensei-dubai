@@ -69,8 +69,8 @@ for x in data.D:
     if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
     if x.get('keep'): dl[x['id']]['keep'] = x['keep']   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
-import event_data, window_data, doha_data, shop_data
-for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS:
+import event_data, window_data, doha_data, shop_data, merchant_data
+for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS + merchant_data.VARIANTS:   # タスク183: 商人(チューリッヒの「You again!」)も持ち越し
     ln = dl[sc]['lines'][2 * ti]
     assert 'n' in ln, (sc, ti)
     v = {'s': seed, 'n': nn, 'jp': njp}
@@ -1697,7 +1697,7 @@ def ev_patches(o):
     o = rep(o, "function autoRescue(){\n var T=G.scene.turns[G.ti];", "function autoRescue(){\n if(shopRescue())return;\n var T=G.scene.turns[G.ti];")
     o = rep(o, "OUT.gold=ctx.gold?1:0;OUT.hvis=1;OUT.lvis=1;", "OUT.gold=ctx.gold?1:0;OUT.hvis=1;OUT.lvis=ctx.lvis===0?0:1;")
     o = rep(o, "function finishScene(){\n var S=G.scene;",
-            "function finishScene(){\n var S=G.scene;if(S.d&&S.d.ev){evFinish(S);return}"
+            "function finishScene(){\n var S=G.scene;if(typeof carlScene==='function')carlScene(S);if(S.d&&S.d.ev){evFinish(S);return}"
             "if(!S.evd){S.evd=1;evNote(S);if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}")
     # ---- 放送の読み上げ(タスク034) ----
     o = rep(o, " say(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}",
