@@ -3,7 +3,8 @@
 A. ルルの声: ルルが喋る各経路を実際に呼び、Azure に渡る(声・ピッチ・速さ)を記録して、決定値(Ana・-6%・本編換算 1.15)かを確かめる。
    わざとゆっくりにしている経路(口の実演 rateDemo・NPCの聞き返し・ゆっくり頼むセリフ)は対象外(報告書に一覧)。
 B. ルルの光: 後ろ向き(hall-/tk- lulu-back)・横向き(lulu-walk)は細いふち+やわらかい光、正面は従来の太さのまま(画素で数える)。
-C. スタッフの実表示の高さ: 全場面を最初の発話ターンまで進め、キングと同じ足もとの線に立つ話し相手の頭〜足(不透明画素)がキング以上かを確かめる(audit.py)。
+C. スタッフの実表示: 全場面を最初の発話ターンまで進め、話し相手が画面からはみ出さない・ふたりと重ならないことを確かめる(audit.py)。
+   大きさの基準(全身でキング以上)はタスク172で廃止。頭の比の判定は test_size171.py。
    実機の見え方・マイク・実際の声の聞こえ方は確認できない。"""
 import os, sys, re, json, glob, threading, subprocess
 sys.dont_write_bytecode = True
@@ -94,25 +95,14 @@ sys.path.insert(0, os.path.join(HERE, 't170'))
 from classify import classify
 rows = classify(R)
 fix = [r for r in rows if r['cls'] == 'same_line']
-low = [r for r in fix if r['ratio'] < 1.0]
-EXC = {'nbo_bag2'}   # ナイロビの手荷物受け取り(専用の描き方・hall の小さい絵。0.97〜0.98 で差は2px以下)。報告書の「直していない場面」
-low = [r for r in fix if r['ratio'] < 1.0 and r['vid'] not in EXC]
-chk('(C) キングと同じ足もとの線に立つ話し相手 %d 場面(例外 %s を除く)のうち、キング未満は 0' % (len(fix), sorted(EXC)), len(low) == 0, [(r['vid'], r['ratio']) for r in low][:10])
-BIGOK = {'doh_bag1', 'doh_sim2'}   # ドーハの室内の大きい相手(タスク138/142の決定。変更前から同じ大きさ=今回は触っていない)
-big = [r for r in fix if r['ratio'] > 1.30 and r['vid'] not in BIGOK]
-chk('(C) 同じ線の話し相手は キングの 1.30 倍以下(今回拡大した人は 1.0〜1.1)', not big, [(r['vid'], r['ratio']) for r in big][:10])
-if os.path.exists('/tmp/base_all.json') and not os.environ.get('T170_NOBASE'):
-    from classify import classify as _c
-    rb = {r['vid']: r for r in _c(json.load(open('/tmp/base_all.json')))}
-    lifted = [r for r in fix if r['vid'] in rb and rb[r['vid']]['ratio'] < 1.0 and r['vid'] not in EXC]
-    chk('(C) 今回拡大した %d 場面は 1.0〜1.1 倍に入った' % len(lifted), all(1.0 <= r['ratio'] <= 1.1 for r in lifted), [(r['vid'], r['ratio']) for r in lifted if not (1.0 <= r['ratio'] <= 1.1)][:10])
+# タスク172(キングの決定 2026-12-11): 「全身でキング以上(1.04倍)」の基準は廃止し、タスク131の「頭でキングの1.0〜1.1倍」に戻した。
+# 大きさの判定は test_size171.py(頭の比)が行う。ここでは、全身の比を参考に表示するだけ(判定しない)。はみ出し・重なりの確認は残す
+fr = sorted(r['ratio'] for r in fix)
+if fr: print('     参考 同じ線の話し相手 %d 場面の全身の比(相手÷キング): 最小 %.2f・中央 %.2f・最大 %.2f(頭基準のため1未満が普通)' % (len(fr), fr[0], fr[len(fr) // 2], fr[-1]))
 oob = [r['vid'] for r in rows if r['oob']]
 chk('(C) 画面からはみ出す話し相手は 0', not oob, oob[:10])
 PREEX = {'nyc_cafe1'}   # 今回の前から重なっていた(キングの絵の左端と店員の絵の幅が接する。不透明な画素は重ならない)
 ov = [r['vid'] for r in rows if r['overlap'] and r['vid'] not in PREEX]
 chk('(C) 同じ線に立つ話し相手がキング・ルルと横に重ならない', not ov, ov[:10])
-for k in ('hnl_form1', 'bkk_dep_gate1'):
-    r = [x for x in rows if x['vid'] == k]
-    chk('(C) %s の話し相手/キング = 1.0〜1.1' % k, bool(r) and 1.0 <= r[0]['ratio'] <= 1.1, r[0]['ratio'] if r else None)
 chk('(C) JSエラーなし', not [v for v, x in R.items() if 'err' in x], [v for v, x in R.items() if 'err' in x][:5])
 print('\nFAIL:', bad if bad else 'なし'); sys.exit(1 if bad else 0)
