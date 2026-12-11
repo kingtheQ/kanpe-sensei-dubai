@@ -32,7 +32,8 @@ function polaroid(x,y,w,h,fn,cap,al,csz){
  if(cap)T(cap,x+w/2,y+h-6,csz||6.5,'#6a5a3a')}
 function corners(x,y,w,h){[[x,y,1,1],[x+w-5,y,-1,1],[x,y+h-5,1,-1],[x+w-5,y+h-5,-1,-1]].forEach(function(q){R('#3a2a1c',q[0],q[1],5,2);R('#3a2a1c',q[0]+(q[2]>0?0:3),q[1],2,5*q[3]>0?5:5)})}
 var DAYCV={};
-function dayShot(ph,x,y,w,h){var k=ph?ph.s+'|'+ph.k:'none';if(!DAYCV[k]){var o=document.createElement('canvas');o.width=320;o.height=150;TRIP.mini(o.getContext('2d'),ph||{s:'night',k:'night'});DAYCV[k]=o}
+function dayShot(ph,x,y,w,h){var ar=!!(ph&&ph.a&&TRIP.artReady(ph)),k=ph?ph.s+'|'+ph.k+(ar?'|'+ph.a:''):'none';   /* 195: 実画が読めている写真は 320×200(比率1.6)で作る。読めていない間は今までの絵(キーを分けて、読めたら描き直す) */
+ if(!DAYCV[k]){var o=document.createElement('canvas');o.width=320;o.height=150;if(!(ar&&TRIP.artPhoto(o.getContext('2d'),ph)))TRIP.mini(o.getContext('2d'),ph||{s:'night',k:'night'});DAYCV[k]=o}
  c.imageSmoothingEnabled=false;c.drawImage(DAYCV[k],x,y,w,h)}
 function albumCover(){
  R('#2a1c10',44,14,232,176);R('#6a4428',48,18,224,168);R('#d9a441',56,26,208,2);R('#d9a441',56,176,208,2);R('#d9a441',56,26,2,152);R('#d9a441',262,26,2,152);
@@ -57,8 +58,11 @@ BGS.album=function(ctx,S){
  if(v==='one'){
   polaroid(12,14,296,150,photoDep,'Departure',null,8);
   R('#fff3b0',12,170,296,34);R('#cdbf80',12,170,296,1);T('PROMISE',160,180,7,'#6a5a3a');for(var i=0;i<2;i++)R('#b9ad82',24,188+i*6,272-(i%2)*60,2)}
- else if(v==='day'){var G0=E.dayPg||{};polaroid(12,14,296,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
-  albNote(12,170,296,34,G0.mem||'',G0.note||'')}
+ else if(v==='day'){var G0=E.dayPg||{},ar0=!!(G0.ph&&G0.ph.a&&TRIP.artReady(G0.ph));
+  /* 195: 実画(比率1.6)の日は、写真の高さ(135)はそのまま・幅を216にして比率を合わせ、枠を224幅に細くして中央に置く。実画でない日は今までの296幅 */
+  if(ar0)polaroid(48,14,224,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
+  else polaroid(12,14,296,150,function(x,y,w,h){dayShot(G0.ph,x,y,w,h)},G0.cap||('DAY '+G0.d),null,8);
+  if(!E.noNote)albNote(12,170,296,34,G0.mem||'',G0.note||'')}   /* タスク189: 内訳ページのあいだだけ、写真の下の手書きメモは出さない(アルバム側のメモは185のまま) */
  else if(v==='both'){polaroid(12,30,144,126,photoDep,'Departure',null,7.5);polaroid(164,30,144,126,photoHome,'Home',null,7.5)}
  else{ /* blank / develop: ひだりのページは旅の写真、みぎは まっ白なページ */
   R('#f6efdc',12,14,142,190);R('#f6efdc',166,14,142,190);R('#b8a982',158,14,4,190);
@@ -92,10 +96,51 @@ function endingStart0(trip){
 function settleStart(){
  var R0=TRIP.settle(),best=R0.best;
  if(best){var bg=TRIP.big(best.led);END.view='day';END.dayPg={d:best.d,ph:best.ph,cap:'DAY '+best.d,mem:bg?TRIP.money(bg):'',note:'The biggest day'}}
- endSay('Lulu','lulu','We spent '+TRIP.yenText(R0.total)+'. It was worth it.',function(){later(500,function(){TRIP.oneMonth(e1)})})}
+ var fwd=function(){later(500,function(){TRIP.oneMonth(e1)})};
+ var line='We spent '+TRIP.yenText(R0.total)+'. It was worth it.';
+ if(!(R0.total>0)){endSay('Lulu','lulu',line,fwd);return}      /* 記録が1円もないときは、内訳に出すものがない: 入口を出さず従来どおり */
+ /* タスク189: 内訳を見る入口(ボタン1つ・任意)。押さなければ、1文を言い終えて少し待ってから、これまでどおり先へ進む。押したら、閉じるまで待つ */
+ var ST={n:'hold'};
+ clearPanel();var b=el('button','btn sub emn-go','Where did it go?');b.type='button';panel.appendChild(b);
+ b.addEventListener('click',function(){if(ST.n!=='hold')return;ST.n='page';stopSay();spSay=false;moneyPage(R0,ST,fwd)});
+ endSay('Lulu','lulu',line,function(){later(MONEYHOLD,function(){if(ST.n!=='hold')return;ST.n='gone';clearPanel();fwd()})})}
+var MONEYHOLD=6000;   /* 入口を押さなかったとき、1文のあとに入口を出しておく時間(ms) */
+/* 旅の内訳ページ(タスク189): 読み上げない・数字は目で見る。数字は TRIP.settle()/settleExtra() の値をそのまま(新しい計算なし)。データの無い項目は出さない。
+   アルバムの写真(いちばん高かった日)はそのまま上に残り、下に「旅の記録」の紙を出す。赤と緑は使わない */
+function moneyRow(lab,txt,k,v,cls){
+ var r=el('div','emn-r'+(cls?' '+cls:'')),a=el('span','emn-l',lab),b=el('b','emn-v',txt);
+ r.setAttribute('data-k',k);if(v!=null)r.setAttribute('data-v',v);r.appendChild(a);r.appendChild(b);return r}
+function moneyMsg(on){var m=document.getElementById('msg');if(m)m.style.display=on?'':'none'}
+function moneyTimes(n){return n+(n===1?' time':' times')}
+function moneyPage(R0,ST,fwd){
+ Snd.fx('page');clearPanel();moneyMsg(false);END.noNote=true;   /* 吹き出しは隠して、内訳の紙に場所を譲る(小さい画面で下まで見えるように) */
+ var box=el('div','eres emn'),top=moneyRow('Total',TRIP.yenText(R0.total),'total',R0.total,'emn-tot');box.appendChild(top);
+ if(R0.ticket>0)box.appendChild(moneyRow('Ticket',TRIP.yenText(R0.ticket),'ticket',R0.ticket));
+ if(R0.best&&R0.bestSum>0)box.appendChild(moneyRow('Biggest day  ✦ DAY '+R0.best.d,TRIP.yenText(R0.bestSum),'best',R0.bestSum,'emn-best'));
+ var days=(R0.perDay||[]).filter(function(x){return x.sum>0}),mx=0;days.forEach(function(x){if(x.sum>mx)mx=x.sum});
+ if(days.length){
+  var list=el('div','emn-days');
+  days.forEach(function(x){
+   var r=el('div','emn-d'+(R0.best&&x.d===R0.best.d?' on':'')),bar=el('div','emn-bar'),i=el('i');
+   i.style.width=Math.max(4,Math.round(x.sum*100/mx))+'%';bar.appendChild(i);
+   r.setAttribute('data-k','day');r.setAttribute('data-day',x.d);r.setAttribute('data-v',x.sum);
+   r.appendChild(el('span','emn-dl','DAY '+x.d));r.appendChild(bar);r.appendChild(el('b','emn-dv',TRIP.yenText(x.sum)));list.appendChild(r)});
+  box.appendChild(list)}
+ var tx=R0.picks.taxi||0,mt=R0.picks.metro||0,it=[];
+ if(R0.save&&R0.save.yen>0)it.push(moneyRow('Metro saved (Doha)',TRIP.yenText(R0.save.yen),'save',R0.save.yen));
+ if(R0.fee>0)it.push(moneyRow('Fees',TRIP.yenText(R0.fee),'fee',R0.fee));
+ if(R0.sep>0)it.push(moneyRow('Separate tickets',TRIP.yenText(R0.sep),'sep',R0.sep));
+ if(tx>0)it.push(moneyRow('Taxi',moneyTimes(tx),'taxi',tx));
+ if(mt>0)it.push(moneyRow('Metro',moneyTimes(mt),'metro',mt));
+ if(it.length){var ws=el('div','emn-items');it.forEach(function(r){ws.appendChild(r)});box.appendChild(ws)}
+ panel.appendChild(box);
+ var row=el('div','row cuerow'),f=el('button','btn sub','\u203A');f.type='button';f.setAttribute('aria-label','next');
+ f.addEventListener('click',function(){if(ST.n!=='page')return;ST.n='gone';Snd.fx('page');clearPanel();moneyMsg(true);END.noNote=false;endSay('Lulu','lulu','That was our whole trip.',fwd)});
+ row.appendChild(f);panel.appendChild(row)}
 /* 30日目のアルバム: 1日1ページ(写真+控え+レシートの1行)を、2日目から順にめくる */
 function dayPages(done){
  var pg=TRIP.albumPages(),i=0;
+ pg.forEach(function(P){try{if(P.ph&&P.ph.a)TRIP.artReady(P.ph)}catch(e){}});   /* 195: アルバムの実画を、ページをめくる前に読み込みはじめる */
  (function nx(){if(i>=pg.length){done();return}var P=pg[i++];END.view='day';END.dayPg=P;Snd.fx('page');endSay('Lulu','lulu','Day '+P.d+'. '+P.mem,nx)})()}
 /* E1: 1ページ目(出発の日の写真と約束の紙)→ ページをめくって、最後の白いページ */
 function e1(){

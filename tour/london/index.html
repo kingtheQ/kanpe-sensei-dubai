@@ -2063,6 +2063,8 @@ var TRIP=(function(){
     else s.td=5}                                     /* まだ空港の途中 → 新5日目として続ける */
    else s.td=6}                                      /* wait: 旧5日目の次が決まっていない形はない。保険で6 */
   s.days.forEach(function(d){if(d.td>=6)d.td=d.td+1;else if(d.td===5)d.td=6})}
+ function okArt(a){return typeof a==='string'&&/^[A-Za-z0-9_.\-]{1,60}\.png$/.test(a)}
+ function cleanPh(p){var o={s:String(p.s||'night').slice(0,20),k:String(p.k||'night').slice(0,10),f:p.f?1:0};if(okArt(p.a)){o.a=p.a;if(okPos(p.p))o.p=p.p}return o}   /* 195: a=実画の名前。無い古い記録は今までどおり */
  function clean(r){
   var s=blank();if(!r||typeof r!=='object')return s;
   s.rev=typeof r.rev==='number'?(r.rev|0):0;
@@ -2073,15 +2075,16 @@ var TRIP=(function(){
   if(Array.isArray(r.legs))s.legs=r.legs.filter(function(l){return l&&typeof l.i==='number'}).slice(0,16).map(function(l){return {i:l.i,fr:String(l.fr||''),to:String(l.to||''),d:typeof l.d==='number'?l.d:null,f:l.f?1:0,l:l.l?1:0,dt:/^\d{4}-\d\d-\d\d$/.test(l.dt||'')?l.dt:''}});
   if(Array.isArray(r.days))s.days=r.days.filter(function(d){return d&&typeof d.d==='number'}).slice(0,32).map(function(d){
    var p=d.ph&&typeof d.ph==='object'?d.ph:{};
-   return {d:d.d,td:typeof d.td==='number'?d.td:d.d,ph:{s:String(p.s||'night').slice(0,20),k:String(p.k||'night').slice(0,10),f:p.f?1:0},
+   return {d:d.d,td:typeof d.td==='number'?d.td:d.d,ph:cleanPh(p),
     led:Array.isArray(d.led)?d.led.filter(function(x){return Array.isArray(x)&&x.length===3&&typeof x[1]==='number'}).slice(0,24):[],
     pick:Array.isArray(d.pick)?d.pick.filter(function(x){return typeof x==='string'}).slice(0,12):[],sp:d.sp?1:0}});
   if(r.cur&&typeof r.cur==='object'){s.cur={led:Array.isArray(r.cur.led)?r.cur.led.filter(function(x){return Array.isArray(x)&&x.length===3}).slice(0,24):[],
    pick:Array.isArray(r.cur.pick)?r.cur.pick.filter(function(x){return typeof x==='string'}).slice(0,12):[]};
    if(r.cur.sp)s.cur.sp=1;
    if(r.cur.cs)s.cur.cs=1;   /* 187: その日の「話さなくてよい1場面」は済み */
-   if(r.cur.cph&&typeof r.cur.cph==='object'&&typeof r.cur.cph.s==='string')s.cur.cph={s:r.cur.cph.s.slice(0,20),k:String(r.cur.cph.k||'day').slice(0,10),f:r.cur.cph.f?1:0};   /* 187: その場面で選んだ・撮った写真(夜の1枚に出る) */
-   if(typeof r.cur.bg==='string')s.cur.bg=r.cur.bg.slice(0,20);if(typeof r.cur.ev==='string')s.cur.ev=r.cur.ev.slice(0,20);if(r.cur.n>0)s.cur.n=Math.min(99,r.cur.n|0)}
+   if(r.cur.cph&&typeof r.cur.cph==='object'&&typeof r.cur.cph.s==='string')s.cur.cph=withArt({s:r.cur.cph.s.slice(0,20),k:String(r.cur.cph.k||'day').slice(0,10),f:r.cur.cph.f?1:0},okArt(r.cur.cph.a)?r.cur.cph.a:'',r.cur.cph.p);   /* 187: その場面で選んだ・撮った写真(夜の1枚に出る) */
+   if(typeof r.cur.bg==='string')s.cur.bg=r.cur.bg.slice(0,20);if(typeof r.cur.ev==='string')s.cur.ev=r.cur.ev.slice(0,20);
+   if(okArt(r.cur.art)){s.cur.art=r.cur.art;if(okPos(r.cur.apos))s.cur.apos=r.cur.apos}if(okArt(r.cur.eart)){s.cur.eart=r.cur.eart;if(okPos(r.cur.epos))s.cur.epos=r.cur.epos}   /* 195 */if(r.cur.n>0)s.cur.n=Math.min(99,r.cur.n|0)}
   if(s.tk==='star'&&s.rev<REV)shift187(s);
   s.rev=REV;
   return s}
@@ -2153,12 +2156,18 @@ var TRIP=(function(){
  function money(e){return (LBL[e[0]]||e[0])+' · '+e[1].toLocaleString('en-US')+' '+e[2]}
  function big(led){var b=null;(led||[]).forEach(function(e){if(!b||yen(e)>yen(b))b=e});return b}
  function dayRec(d){var s=S(),k;for(k=0;k<s.days.length;k++)if(s.days[k].d===d)return s.days[k];return null}
+ /* 195: 場面が使っている実画のファイル名(ART[artIdFor(場面)].bg)。実画が無ければ ''。名前の形が違うものは捨てる */
+ function artOf(S0){var f='';
+  try{if(typeof artIdFor==='function'&&typeof ART!=='undefined'){var id=artIdFor(S0);if(id&&ART[id]&&typeof ART[id].bg==='string')f=ART[id].bg}}catch(e){}
+  if(!/^[A-Za-z0-9_.\-]{1,60}\.png$/.test(f))return '';
+  try{phImg(f);var q=posOf(artCfgOf(f));phImg(q.l[0]);phImg(q.k[0])}catch(e){}   /* 夜の1枚までに、絵と人物を読み込んでおく */
+  return f}
  function note(S0){   /* 場面が終わるたび: お金の1行・選んだもの・写真の元(その日で最後に遊んだ場面の絵) */
   var s=S();if(!S0||s.ph!=='day')return;
   var vid=S0.vid,d=S0.d||{},first=seen(vid);
   s.cur.n=(s.cur.n||0)+1;
-  if(!d.win&&d.bg)s.cur.bg=d.bg;
-  if(d.ev&&d.bg)s.cur.ev=d.bg;
+  if(!d.win&&d.bg){s.cur.bg=d.bg;s.cur.art=artOf(S0);s.cur.apos=s.cur.art?artPosOf(s.cur.art):null}   /* 195: 写真の元の実画(tour/assets/art/ の絵の名前)。実画のない場面は '' = 今までの描き方 */
+  if(d.ev&&d.bg){s.cur.ev=d.bg;s.cur.eart=artOf(S0);s.cur.epos=s.cur.eart?artPosOf(s.cur.eart):null}
   if(vid==='ticket_ow'||vid==='ticket_star'){
    var W=readTour().win||{},p=vid==='ticket_star'?TICKETPRICE.star:(W.cont===4?TICKETPRICE.ow4:TICKETPRICE.ow5);
    s.cur.led.push(['ticket',p,'JPY'])}
@@ -2166,12 +2175,13 @@ var TRIP=(function(){
   if(has(PICK,vid))s.cur.pick.push(PICK[vid]);
   if(!s.cur.seenv)s.cur.seenv={};s.cur.seenv[vid]=1;
   save()}
+ function withArt(p,a,q){if(a){p.a=a;if(okPos(q))p.p=q}return p}   /* 195: 実画の名前(a)は、あるときだけ足す */
  function pickPhoto(td){
   var s=S(),r=rowOf(td),c=s.cur||{};
   if(c.cph)return c.cph;   /* 187: 休養日・海の日の場面で選んだ/撮った写真 */
   if(r&&r[2]==='rest')return rawPhoto();
-  if(c.ev)return {s:c.ev,k:'ev',f:0};
-  if(c.bg)return {s:c.bg,k:(r&&r[3])?'peak':'day',f:0};
+  if(c.ev)return withArt({s:c.ev,k:'ev',f:0},c.eart,c.epos);
+  if(c.bg)return withArt({s:c.bg,k:(r&&r[3])?'peak':'day',f:0},c.art,c.apos);
   return rawPhoto()}
  /* 何もなかった日・休養日の写真(020-9): 素の瞬間を、いままでの何もない日の数だけ順に(変顔→寝顔→おやつ→昼寝)。毎回おなじ並びで、読み込み直しても変わらない */
  function rawPhoto(){
@@ -2390,7 +2400,44 @@ var TRIP=(function(){
   if(th==='souq'||th==='hotel'){rect(g,P[2],200,50,70,48)}
   if(k==='nap'){rect(g,'#5a3a2a',90,118,150,16);rect(g,'#f4f2ec',96,112,60,10);spr(g,TB,TPB,170,106,4);return}
   spr(g,TB,TPB,96,147-TB.length*4,4);spr(g,TH,TPH,150,147-TH.length*4,4)}
+ /* ---------- 195: 実画の写真 ----------
+    写真の元になる実画(1536×960・比率1.6)を、全体のまま 320×200 に縮めて入れる(切り抜きなし=人物の頭も足も切れない)。
+    人物(ルル・キング)は、場面が終わるとき(note)に記録した置き場(ph.p)に、場面と同じ絵で立てる。置き場の記録が無いときは中央の床に並べる。
+    絵が読めない・名前の無い古い記録は、今までの描き方(BGS・mini)に落ちる。エンディングのページには art.js が無いので、読み込みはここで持つ。 */
+ var PHW=320,PHH=200,PHIM={};
+ function phBase(){try{if(typeof ARTBASE!=='undefined'&&ARTBASE)return ARTBASE}catch(e){}
+  return /\/world\//.test(String(location.pathname))?'../tour/assets/art/':'../assets/art/'}
+ function phImg(f){var i=PHIM[f];if(!i){i=PHIM[f]=new Image();i.onerror=function(){i.bad=1};i.src=phBase()+f}return i}
+ function npcFile(n){return n.charAt(0)==='@'?n.slice(1)+'.png':'npc/'+n+'.png'}   /* art.js の artNpcSrc と同じ決まり(@=art/ 直下・それ以外=npc/) */
+ function okFile(f){return typeof f==='string'&&/^[A-Za-z0-9_.\-\/]{1,70}\.png$/.test(f)&&f.indexOf('..')<0}
+ function artCfgOf(f){try{if(typeof ART!=='undefined')for(var k in ART)if(ART[k]&&ART[k].bg===f)return ART[k]}catch(e){}return null}
+ function posOf(cf){   /* {l:[絵,x,足もと],k:[絵,x,足もと]}(1536×960座標)。置き場の無い場面は、中央の床に並べる */
+  var big=cf&&(cf.mode==='room'||cf.cast==='room'||cf.big2),pre=big?'room-':'wide-',L=[npcFile('@'+pre+'lulu-idle'),700,900],K=[npcFile('@'+pre+'king-idle'),830,900];
+  var H=cf&&(cf.hall||cf.dep||cf.tk);   /* 後ろ姿で立つ場面(賢者の広間・出発まわり・チケット売り場)は、その置き場と絵を使う */
+  if(H&&H.lulu&&H.king&&H.lulu.n&&H.king.n&&H.lulu.x!=null&&H.king.x!=null){L=[npcFile(H.lulu.n),H.lulu.x,H.lulu.by];K=[npcFile(H.king.n),H.king.x,H.king.by]}
+  else if(cf&&typeof cf.lulu==='number'&&typeof cf.king==='number'&&cf.base){L[1]=cf.lulu;K[1]=cf.king;L[2]=K[2]=cf.base}
+  return {l:L,k:K}}
+ function okPos(q){function one(a){return Array.isArray(a)&&a.length===3&&okFile(a[0])&&typeof a[1]==='number'&&typeof a[2]==='number'&&a[1]>=-200&&a[1]<=1800&&a[2]>=0&&a[2]<=1100}
+  return !!q&&typeof q==='object'&&one(q.l)&&one(q.k)}
+ function artPosOf(f){return posOf(artCfgOf(f))}
+ function posFor(ph){return okPos(ph.p)?ph.p:posOf(null)}
+ function artFiles(ph){var q=posFor(ph);return [ph.a,q.l[0],q.k[0]]}
+ function artReady(ph){
+  if(!ph||!okArt(ph.a))return false;
+  try{return artFiles(ph).every(function(f){var im=phImg(f);return !!(im&&!im.bad&&im.complete&&im.naturalWidth>0)})}catch(e){return false}}
+ function artWait(ph,fn){try{artFiles(ph).forEach(function(f){var im=phImg(f);if(im&&!im.bad&&!(im.complete&&im.naturalWidth>0))im.addEventListener('load',fn,{once:true})})}catch(e){}}
+ function artPhoto(g,ph){   /* 実画で g(の canvas)に描く。描けたら true。canvas は 320×200 になる */
+  if(!artReady(ph))return false;
+  var cv=g.canvas,k=PHW/1536,q=posFor(ph);cv.width=PHW;cv.height=PHH;
+  try{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(phImg(ph.a),0,0,PHW,PHH);
+   [q.l,q.k].forEach(function(o){var im=phImg(o[0]),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);g.drawImage(im,Math.round(o[1]*k-w/2),Math.round(o[2]*k-h),w,h)})}catch(e){return false}
+  return true}
  function drawPhoto(cv,ph){
+  if(ph&&ph.a){
+   if(artPhoto(cv.getContext('2d'),ph)){cv.style.aspectRatio=PHW+'/'+PHH;return}
+   artWait(ph,function(){drawPhoto(cv,ph)})}   /* 読み込み中は今までの絵を出し、読めたら実画に描き直す */
+  cv.style.aspectRatio='';drawPhoto0(cv,ph)}
+ function drawPhoto0(cv,ph){
   var g=cv.getContext('2d');g.imageSmoothingEnabled=false;cv.width=320;cv.height=150;
   try{
    if(typeof BGS!=='undefined'&&typeof R==='function'&&typeof c!=='undefined'&&ph&&BGS[ph.s]&&ph.k!=='nap'){
@@ -2434,7 +2481,7 @@ var TRIP=(function(){
  var SNDLOG=[];   /* 187: 点検用。場面が頼んだ音楽の名前の記録(Snd はページの中だけにあるので、外からは見えない)。ok=Snd が使えたか */
  function sndGo(k){var ok=false;try{if(typeof Snd!=='undefined'&&Snd.go){Snd.go(k);ok=true}}catch(e){}SNDLOG.push([k,ok]);if(SNDLOG.length>40)SNDLOG.shift()}
  function sndFx(n){try{if(typeof Snd!=='undefined'&&Snd.fx)Snd.fx(n)}catch(e){}}
- function calmEnd(ph,k){var s=S();if(!s.cur)s.cur={led:[],pick:[]};s.cur.cs=1;if(ph&&typeof ph.s==='string')s.cur.cph={s:ph.s.slice(0,20),k:String(ph.k||'day').slice(0,10),f:ph.f?1:0};save();if(k)k()}
+ function calmEnd(ph,k){var s=S();if(!s.cur)s.cur={led:[],pick:[]};s.cur.cs=1;if(ph&&typeof ph.s==='string')s.cur.cph=withArt({s:ph.s.slice(0,20),k:String(ph.k||'day').slice(0,10),f:ph.f?1:0},okArt(ph.a)?ph.a:'',ph.p);save();if(k)k()}
  function calm(td,k){var kind=calmKind(td),s=S();if(!kind||(s.cur&&s.cur.cs)){if(k)k();return false}
   ({pick:calmPick,face:calmFace,letter:calmLetter,sea:calmSea})[kind](k);return true}
  /* 4日目: 写真を1枚選ぶ。これまでの日の写真(新しい順に最大3枚。足りなければ素の瞬間の絵で埋める)から1枚。選んだ写真が夜の1枚になる */
@@ -2573,12 +2620,13 @@ var TRIP=(function(){
  function oneMonth(cb){var o=overlay('mor',function(){o.close();if(cb)cb()});o.appendChild(E('div','trip-sub','One month later.'));o.appendChild(E('div','trip-hint','▶'));say('One month later.');return true}
  /* ---------- 精算と、アルバムの1日1ページ ---------- */
  function settle(){
-  var s=sync(),tot=0,best=null,bestSum=0,picks={},fee=0,sep=0,sv=null;
-  s.days.forEach(function(d){var sum=0;d.led.forEach(function(e){var y=yen(e);tot+=y;if(e[0]!=='ticket')sum+=y;if(e[0]==='fee')fee+=y;if(e[0]==='sep')sep+=y});
+  var s=sync(),tot=0,best=null,bestSum=0,picks={},fee=0,sep=0,sv=null,tkt=0,per=[];
+  s.days.forEach(function(d){var sum=0;d.led.forEach(function(e){var y=yen(e);tot+=y;if(e[0]!=='ticket')sum+=y;else tkt+=y;if(e[0]==='fee')fee+=y;if(e[0]==='sep')sep+=y});
+   per.push({d:d.d,sum:sum});   /* タスク189: 旅の内訳ページ用に、同じ足し算の途中経過(日ごとの合計・券の合計)をそのまま返すだけ。計算は変えていない */
    if(sum>bestSum){bestSum=sum;best=d}
    d.pick.forEach(function(p){picks[p]=(picks[p]||0)+1})});
   if(picks.metro&&MONEY.doh_taxi&&MONEY.doh_metro){sv={what:'metro',yen:yen(MONEY.doh_taxi)-yen(MONEY.doh_metro)}}
-  return {total:tot,best:best,bestSum:bestSum,picks:picks,fee:fee,sep:sep,save:sv,days:s.days.length}}
+  return {total:tot,best:best,bestSum:bestSum,picks:picks,fee:fee,sep:sep,save:sv,days:s.days.length,ticket:tkt,perDay:per}}
  /* 精算(29日目)の読み上げ5項目のうち 4(手数料・別切符)と 5(選んだ重さ)。1〜3 は ending.js(合計・いちばん高い日・いちばん得した選択)。
     手数料・別切符が1円もないときは「なかった」と読む(記録がないのは、使ってないから)。選んだ重さ(タクシーとメトロ)は、選んだ記録があるときだけ読む */
  function settleExtra(R0){
@@ -2610,7 +2658,7 @@ var TRIP=(function(){
   codeOf:codeOf,canFly:canFly,departPending:departPending,fly:fly,chain:chain,here:here,landed:landed,total:total,legInfo:legInfo,nextLegTo:nextLegTo,tearAll:tearAll,tear:tear,
   setTicket:setTicket,rowOf:rowOf,groupTd:groupTd,groupDone:groupDone,dayDone:dayDone,reachable:reachable,nextTd:nextTd,maxTd:maxTd,
   morning:morning,night:night,nightLine:nightLine,NIGHTLINE:NIGHTLINE,NIGHTBG:NIGHTBG,bundle:bundle,afterScene:afterScene,enter:enter,morningInfo:morningInfo,nightInfo:nightInfo,
-  lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,mini:mini,passEl:passEl,
+  lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,artOf:artOf,artReady:artReady,artPhoto:artPhoto,PHW:PHW,PHH:PHH,mini:mini,passEl:passEl,
   calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard}
@@ -7194,7 +7242,7 @@ document.addEventListener('visibilitychange',ambApply);
 /* ===== 世界の友達とスマホチャット(タスク123。設計の正本: TASK.md 2026-11-29) =====
    友達A(A国で友達になる)から、次の国Bに着いたときにチャットが届く。チャットは「イベントの誘い＋最後にさりげない一言の忠告」。
    そのあとBで本当に困りごとが起き(チャットを読んだあと)、最後にAの友達のイベントへ行く。場面そのものは fr_data.py(fr_<A>_meet/_trouble/_event)。
-   返信は声が主(ブラウザ標準の SpeechRecognition)。打つのは任意。候補のタップでも返せる。詰まっても進む(✕でいつでも閉じられる。読んだ時点で困りごとの条件は満たす)。
+   返信は声が主(ブラウザ標準の SpeechRecognition)。候補(英文チップ)のタップでも返せる。文字を打つ入力は無い(2026-11-15の決定・タスク191)。マイクが使えない・聞き取れないときは候補だけで続く。詰まっても進む(✕でいつでも閉じられる。読んだ時点で困りごとの条件は満たす)。
    友達の返事はゆるいキーワード反応で、間違いの指摘はしない。画面に日本語は出さない。
    保存: localStorage 'kanpe-friends-v1' = {met:{A:1}, read:{A:1}, rep:{A:1}, fu:[{c,k}]}。 */
 var FRD={"f": {"doh": {"name": "Khalid", "host": "rvn", "msgs": ["Hello, my friend! It is Khalid from Doha. I came to Rovaniemi too!", "Tonight I make hot karak tea by the village fire. Come and get warm!", "Oh, and the ice here is slippery. Walk with small steps. If people ask, say: I am OK, thank you!"], "cands": ["Thank you! I will come.", "That sounds great!", "I am OK, thank you!"], "react": [[["time", "when"], "After dark. Just look for the fire!"], [["cold", "warm"], "Yes! Hot tea is the answer."], [["thank", "thanks"], "You are welcome!"], [["come", "sure", "great", "yes", "ok", "okay", "sound"], "Wonderful! I am so happy!"]], "dflt": "Come, my friend, the karak is always hot!", "bye": "I will keep a hot cup for you.", "afterT": "You were careful on the ice, right? Good job!", "afterE": "Thank you for coming! It was so warm and fun."}, "rvn": {"name": "Aino", "host": "ath", "msgs": ["Hi, it is Aino from Rovaniemi. I am in Athens now!", "Tonight we light little lanterns and make a wish. Come and join us!", "Oh, the metro is crowded. Keep your bag in front. If someone stands too close, say: Please step back!"], "cands": ["I would love to come!", "Thank you! See you tonight.", "Please step back!"], "react": [[["wish"], "A wish is a good thing to bring!"], [["love", "come", "sure", "yes", "ok", "okay", "great"], "Yay! I am so happy!"], [["thank", "thanks"], "You are welcome!"]], "dflt": "Hold your wish gently, and the lantern will carry it.", "bye": "Bring a good wish!", "afterT": "You kept your bag safe. Well done!", "afterE": "Did you make a wish? Mine will come true, I think!"}, "ath": {"name": "Eleni", "host": "rom", "msgs": ["Hello from Eleni in Athens! I am in Rome now, with a big plate.", "Tonight we share little plates and say Opa! Come and eat with us!", "A tip: some people put a bracelet on your hand, then want money. Keep your hands free and say: No, thank you!"], "cands": ["That sounds delicious!", "Thank you! I will come.", "No, thank you!"], "react": [[["delicious", "hungry", "eat", "food"], "Good, because there is a lot!"], [["come", "sure", "yes", "ok", "okay", "great"], "Opa! See you there!"], [["no"], "Yes, just like that. Strong and friendly!"]], "dflt": "In Greece, nobody eats alone. Opa!", "bye": "Opa! The table is waiting.", "afterT": "Did you say no, thank you? Great!", "afterE": "Opa! Thank you for coming."}, "rom": {"name": "Giulia", "host": "zur", "msgs": ["Ciao! It is Giulia from Rome. I am in Zurich now!", "Tonight we taste gelato by the lake. Come and pick your favorite flavor!", "One more thing: buy your tram ticket before you get on. If a checker asks, say: Here is my ticket!"], "cands": ["I would love to come!", "Which flavor do you have?", "Here is my ticket!"], "react": [[["flavor", "flavour", "which"], "So many! Lemon, chocolate, strawberry..."], [["love", "come", "sure", "yes", "ok", "okay", "great"], "Bellissimo! See you there!"], [["ticket"], "Yes, exactly. Easy!"]], "dflt": "One scoop is never enough, my friend!", "bye": "Save room for dessert!", "afterT": "Did the checker smile? I knew you had a ticket!", "afterE": "Thank you for coming. What was your favorite flavor?"}, "zur": {"name": "Lena", "host": "fra", "msgs": ["Hello! It is Lena from Zurich. I am in Frankfurt now!", "Tonight we drink hot chocolate and talk. Come and sit with us!", "Many small shops here take cash only. If you are not sure, ask: Do you take cards?"], "cands": ["That sounds lovely!", "Thank you! I will come.", "Do you take cards?"], "react": [[["lovely", "nice", "great", "come", "sure", "yes", "ok", "okay"], "Lovely! It will be warm and cozy."], [["card", "cards"], "Yes, that is the question to ask!"], [["thank", "thanks"], "You are welcome!"]], "dflt": "Sit down, relax, and let the hot chocolate do the talking.", "bye": "I will save you a seat.", "afterT": "Good question for the baker, right?", "afterE": "Thank you for the nice evening!"}, "fra": {"name": "Katja", "host": "lon", "msgs": ["Hi! It is Katja from Frankfurt. I am in London now!", "Today we taste warm pretzels in the street. Come and have one!", "In the Underground, stand on the right on the escalator. If people say Excuse me, say: Sorry! Go ahead!"], "cands": ["Yes, I will come!", "That sounds yummy!", "Sorry! Go ahead!"], "react": [[["yummy", "delicious", "hungry"], "They are warm and salty. So good!"], [["come", "sure", "yes", "ok", "okay", "great"], "Super! See you there!"], [["sorry", "ahead"], "Ha ha, perfect London manners!"]], "dflt": "A warm pretzel in one hand, and a friend in the other!", "bye": "I will bring extra pretzels.", "afterT": "Right side, right? You are a real Londoner now!", "afterE": "Thank you for coming! The pretzels are all gone."}, "lon": {"name": "Oliver", "host": "lis", "msgs": ["Hello, it is Oliver from London. I am in Lisbon now!", "Tonight I play my guitar in the old square near you. Come and listen!", "Buy a rechargeable metro card and tap it every time. If the gate will not open, ask: Excuse me, can you help me?"], "cands": ["I would love to listen!", "Thank you! I will come.", "Excuse me, can you help me?"], "react": [[["song", "sing", "play"], "I will play a new one tonight!"], [["love", "listen", "come", "sure", "yes", "ok", "okay", "great"], "Brilliant! See you there!"], [["help"], "Yes, that is a very useful sentence!"]], "dflt": "If you can hum it, you can sing it. Brilliant!", "bye": "I will play one for you.", "afterT": "Did the gate open? Good, you asked for help!", "afterE": "Thank you for listening. You were a great audience!"}, "lis": {"name": "Tiago", "host": "nyc", "msgs": ["Ola! It is Tiago from Lisbon. I am in New York now!", "This evening we eat little custard tarts in the park. Come and try one!", "At the airport, take only a yellow taxi from the official line. If a man offers a ride, say: No, thank you. I will wait in line!"], "cands": ["That sounds sweet!", "Thank you! I will come.", "No, thank you. I will wait in line!"], "react": [[["sweet", "tart", "custard", "yummy"], "They are warm and sweet. You will love them!"], [["come", "sure", "yes", "ok", "okay", "great"], "Obrigado! See you there!"], [["wait", "line", "no"], "Yes! Clear and friendly!"]], "dflt": "Everything is better with a warm tart and no hurry.", "bye": "I will save the best one.", "afterT": "Good, you waited in line. Smart!", "afterE": "Thank you for coming! Sweet times!"}, "nyc": {"name": "Marcus", "host": "hon", "msgs": ["Hey! It is Marcus from New York. I am in Honolulu now!", "At sunset I play my saxophone on the beach. Come and chill!", "The sun is strong here. Use sunscreen and drink water. If you need some, ask: Where can I buy sunscreen?"], "cands": ["That sounds cool!", "Thank you! I will come.", "Where can I buy sunscreen?"], "react": [[["cool", "chill", "relax"], "Yeah, very relaxed. Just the sea and the music."], [["come", "sure", "yes", "ok", "okay", "great"], "Nice! See you at sunset!"], [["sunscreen", "where", "buy"], "Good question! Ask any shop."]], "dflt": "Slow down, my friend. The sunset is not going anywhere.", "bye": "I will play a slow one for you.", "afterT": "Did you find sunscreen? Your skin says thank you!", "afterE": "Thanks for coming! The sunset was great."}, "hon": {"name": "Leilani", "host": "syd", "msgs": ["Aloha! It is Leilani from Honolulu. I am in Sydney now!", "Today we do outdoor yoga in the park. Easy, slow, and fun. Come and join us!", "When you cross the street here, look right first. Cars drive on the left. If someone says Watch out, say: Thank you!"], "cands": ["I would love to join!", "Thank you! I will come.", "Thank you!"], "react": [[["easy", "slow", "fun", "relax"], "Yes. Just breathe and move a little."], [["love", "join", "come", "sure", "yes", "ok", "okay", "great"], "Wonderful! See you in the park!"], [["thank", "thanks"], "You are welcome!"]], "dflt": "Breathe in, breathe out, and the day gets softer.", "bye": "Bring a deep breath!", "afterT": "You looked right first. Safe and smart!", "afterE": "Thank you for breathing with me. Deep breaths every day!"}, "syd": {"name": "Liam", "host": "sin", "msgs": ["G'day! It is Liam from Sydney. I am in Singapore now!", "Tonight I show you latte art. Come and make a coffee heart!", "Remember: no eating or drinking on the MRT, even water. If the staff say so, say: Sorry! I will put it away!"], "cands": ["That sounds fun!", "Thank you! I will come.", "Sorry! I will put it away!"], "react": [[["fun", "heart", "art", "coffee"], "Yes! A little heart in the cup."], [["come", "sure", "yes", "ok", "okay", "great"], "No worries! See you there!"], [["sorry", "away"], "Ha ha, that is the polite way!"]], "dflt": "No worries, mate. The next coffee is on me!", "bye": "I will make you a heart.", "afterT": "Water away, right? Perfect!", "afterE": "Thank you for coming! Your coffee heart was cute."}, "sin": {"name": "Mei Ling", "host": "bkk", "msgs": ["Hello! It is Mei Ling from Singapore. I am in Bangkok now!", "Tonight we eat chicken rice together by the river. Come and eat with us!", "A tip: if a tuk-tuk driver says the palace is closed today, do not believe it. Say: No, thank you. I will check myself!"], "cands": ["That sounds delicious!", "Thank you! I will come.", "No, thank you. I will check myself!"], "react": [[["delicious", "hungry", "rice", "eat"], "Good! There will be plenty."], [["come", "sure", "yes", "ok", "okay", "great"], "Great! See you at the river!"], [["check", "myself", "no"], "Yes! Smile and walk on."]], "dflt": "Come hungry, and we will do the rest!", "bye": "The rice will be hot!", "afterT": "You checked it yourself? Very smart!", "afterE": "Thank you for coming! The rice was great, right?"}, "bkk": {"name": "Malee", "host": "hnd", "msgs": ["Hello, my friend! It is Malee from Bangkok.", "You are going home to Japan now. What a long trip! Have a safe flight home.", "Come back to Thailand again. I will make you a garland. Bye bye!"], "cands": ["Thank you for everything!", "I will come back!", "See you again!"], "react": [[["thank", "thanks"], "You are so welcome!"], [["back", "again", "see", "come"], "I will wait for you with a big smile!"]], "dflt": "A garland is for luck, so wear it all the way home.", "bye": "Safe flight, my friend!", "afterT": "", "afterE": ""}}, "hosts": ["rvn", "ath", "rom", "zur", "fra", "lon", "lis", "nyc", "hon", "syd", "sin", "bkk", "hnd"], "scn": {"fr_doh_meet": {"art": "doh_city_t1", "png": "fr19h96-doh", "hd": 96, "w": 208, "sp": "fr_doh", "sw": 90}, "fr_doh_trouble": {"art": "rvn_bus1", "png": "o-front-woman-blonde-suit", "sp": "fr_n_rvn", "sw": 80}, "fr_doh_event": {"art": "rvn_village1", "png": "fr19h96-doh", "hd": 96, "w": 208, "sp": "fr_doh", "sw": 90}, "fr_rvn_meet": {"art": "rvn_village1", "png": "fr19h84-rvn", "hd": 84, "w": 136, "sp": "fr_rvn", "sw": 90}, "fr_rvn_trouble": {"art": "ath_transit1", "png": "w-front-man-suit-1", "sp": "fr_n_ath", "sw": 80}, "fr_rvn_event": {"art": "ath_shop1", "png": "fr19h84-rvn", "hd": 84, "w": 136, "sp": "fr_rvn", "sw": 90}, "fr_ath_meet": {"art": "ath_cafe1", "png": "fr19h92-ath", "hd": 92, "w": 165, "sp": "fr_ath", "sw": 90}, "fr_ath_trouble": {"art": "rom_train1", "png": "t-man-dashiki-front", "sp": "fr_n_rom", "sw": 80}, "fr_ath_event": {"art": "rom_shop1", "png": "fr19h92-ath", "hd": 92, "w": 165, "sp": "fr_ath", "sw": 90}, "fr_rom_meet": {"art": "rom_cafe1", "png": "fr19h91-rom", "hd": 91, "w": 154, "sp": "fr_rom", "sw": 90}, "fr_rom_trouble": {"art": "zur_tram1", "png": "o-front-officer-green-1", "sp": "fr_n_zur", "sw": 80}, "fr_rom_event": {"art": "zur_cafe1", "png": "fr19h91-rom", "hd": 91, "w": 154, "sp": "fr_rom", "sw": 90}, "fr_zur_meet": {"art": "zur_cafe1", "png": "fr19h92-zur", "hd": 92, "w": 149, "sp": "fr_zur", "sw": 90}, "fr_zur_trouble": {"art": "fra_bakery1", "png": "t-woman-hijab-front", "sp": "fr_n_fra", "sw": 80}, "fr_zur_event": {"art": "fra_shop1", "png": "fr19h92-zur", "hd": 92, "w": 149, "sp": "fr_zur", "sw": 90}, "fr_fra_meet": {"art": "fra_bakery1", "png": "fr19h92-fra", "hd": 92, "w": 166, "sp": "fr_fra", "sw": 90}, "fr_fra_trouble": {"art": "lon_tube1", "png": "w-front-man-suit-1", "sp": "fr_n_lon", "sw": 80}, "fr_fra_event": {"art": "lon_cafe1", "png": "fr19h92-fra", "hd": 92, "w": 166, "sp": "fr_fra", "sw": 90}, "fr_lon_meet": {"art": "lon_cafe1", "png": "fr19h95-lon", "hd": 95, "w": 164, "sp": "fr_lon", "sw": 90}, "fr_lon_trouble": {"art": "lis_metro1", "png": "t-man-dashiki-front", "sp": "fr_n_lis", "sw": 80}, "fr_lon_event": {"art": "lis_cafe1", "png": "fr19h95-lon", "hd": 95, "w": 164, "sp": "fr_lon", "sw": 90}, "fr_lis_meet": {"art": "lis_cafe1", "png": "fr19h92-lis", "hd": 92, "w": 159, "sp": "fr_lis", "sw": 90}, "fr_lis_trouble": {"art": "nyc_taxi1", "png": "t-safari-front", "sp": "fr_n_nyc", "sw": 80}, "fr_lis_event": {"art": "nyc_cafe1", "png": "fr19h92-lis", "hd": 92, "w": 159, "sp": "fr_lis", "sw": 90}, "fr_nyc_meet": {"art": "nyc_cafe1", "png": "fr19h95-nyc", "hd": 95, "w": 195, "sp": "fr_nyc", "sw": 90}, "fr_nyc_trouble": {"art": "hnl_trolley1", "png": "t-woman-hijab-front", "sp": "fr_n_hon", "sw": 80}, "fr_nyc_event": {"art": "hnl_cafe1", "png": "fr19h95-nyc", "hd": 95, "w": 195, "sp": "fr_nyc", "sw": 90}, "fr_hon_meet": {"art": "hnl_cafe1", "png": "fr19h90-hon", "hd": 90, "w": 127, "sp": "fr_hon", "sw": 90}, "fr_hon_trouble": {"art": "syd_cafe1", "png": "t-man-dashiki-front", "sp": "fr_n_syd", "sw": 80}, "fr_hon_event": {"art": "syd_shop1", "png": "fr19h90-hon", "hd": 90, "w": 127, "sp": "fr_hon", "sw": 90}, "fr_syd_meet": {"art": "syd_cafe1", "png": "fr19h92-syd", "hd": 92, "w": 143, "sp": "fr_syd", "sw": 90}, "fr_syd_trouble": {"art": "sin_mrt1", "png": "w-front-man-suit-1", "sp": "fr_n_sin", "sw": 80}, "fr_syd_event": {"art": "sin_street1", "png": "fr19h92-syd", "hd": 92, "w": 143, "sp": "fr_syd", "sw": 90}, "fr_sin_meet": {"art": "sin_hawker1", "png": "fr19h94-sin", "hd": 94, "w": 178, "sp": "fr_sin", "sw": 90}, "fr_sin_trouble": {"art": "bkk_taxi1", "png": "t-safari-front", "sp": "fr_n_bkk", "sw": 80}, "fr_sin_event": {"art": "bkk_street1", "png": "fr19h94-sin", "hd": 94, "w": 178, "sp": "fr_sin", "sw": 90}, "fr_bkk_meet": {"art": "bkk_street1", "png": "fr19h95-bkk", "hd": 95, "w": 145, "sp": "fr_bkk", "sw": 90}}},FRPAGE='lon',FRBASE='../assets/art/';
@@ -7247,26 +7295,24 @@ var FRCSS='.frb{position:fixed;left:10px;bottom:10px;z-index:60;width:52px;heigh
 +'.frl{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}'
 +'.frm{color:#1b2236;max-width:80%;padding:9px 12px;border-radius:14px;font-size:16px;line-height:1.4;word-break:break-word;border:2px solid #1b2236;position:relative}.frm.f{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}.frm.p{align-self:flex-end;background:#9be39b;border-bottom-right-radius:4px}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
 +'.frm.t{opacity:.8;letter-spacing:3px}.frm.t b{animation:frdot 1s steps(3) infinite;font-weight:800}@keyframes frdot{50%{opacity:.3}}'
-+'.frr{padding:8px 10px 12px;background:#d8e0ee;border-top:3px solid #1b2236;display:flex;flex-direction:column;gap:8px}.frr[hidden]{display:none}'
-+'.frc{display:flex;flex-wrap:wrap;gap:6px}.frc button{border:2px solid #1b2236;border-radius:16px;background:#fff;padding:7px 12px;font-size:15px;cursor:pointer;font-family:inherit}'
-+'.frin{display:flex;gap:8px;align-items:center}.frin input{flex:1;min-width:0;border:2px solid #1b2236;border-radius:10px;padding:9px 10px;font-size:16px;font-family:inherit;background:#fff}'
-+'.frin button{width:46px;height:46px;border:2px solid #1b2236;border-radius:50%;background:#fff;font-size:20px;cursor:pointer;flex:none;padding:0}.frin .frmic{width:56px;height:56px;font-size:26px;background:#2f6fde;color:#fff}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 6px rgba(232,69,44,.35)}}';
++'.frr{padding:8px 10px 12px;background:#d8e0ee;border-top:3px solid #1b2236;display:flex;flex-direction:column;align-items:center;gap:10px}.frr[hidden]{display:none}'
++'.frc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.frc button{border:2px solid #7d8aa6;border-radius:14px;background:#eef3fb;color:#34405c;padding:5px 10px;font-size:14px;cursor:pointer;font-family:inherit}'
++'.frin{display:flex;justify-content:center}.frin[hidden]{display:none}.frin .frmic{width:76px;height:76px;border:3px solid #1b2236;border-radius:50%;background:#2f6fde;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 8px rgba(232,69,44,.35)}}'
++'.frm.p.live{opacity:.65}';
 function frUI(){
  if(FR.ui)return FR.ui;
  var st=document.createElement('style');st.textContent=FRCSS;document.head.appendChild(st);
  var b=document.createElement('button');b.type='button';b.className='frb';b.hidden=true;b.setAttribute('aria-label','Messages');b.innerHTML='📱<i hidden></i>';document.body.appendChild(b);
  var p=document.createElement('div');p.className='frp';p.hidden=true;
  p.innerHTML='<div class="frph"><div class="frh"><div class="frav"></div><div class="frnm"></div><button type="button" class="frlt" aria-label="Letters" hidden>✉</button><button type="button" class="frx" aria-label="Close">✕</button></div><div class="frl"></div>'
-  +'<div class="frr" hidden><div class="frc"></div><div class="frin"><input type="text" maxlength="120" placeholder="Type here" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="button" class="frsnd" aria-label="Send">➤</button><button type="button" class="frmic" aria-label="Speak">🎤</button></div></div></div>';
+  +'<div class="frr" hidden><div class="frc"></div><div class="frin"><button type="button" class="frmic" aria-label="Speak">🎤</button></div></div></div>';
  document.body.appendChild(p);
- var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),inp:p.querySelector('input'),mic:p.querySelector('.frmic'),snd:p.querySelector('.frsnd'),x:p.querySelector('.frx'),lt:p.querySelector('.frlt')};
+ var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),row:p.querySelector('.frin'),mic:p.querySelector('.frmic'),x:p.querySelector('.frx'),lt:p.querySelector('.frlt')};
  FR.ui=u;
  u.x.addEventListener('click',frClose);
  u.lt.addEventListener('click',function(){frClose();frLetters()});   /* タスク148: 手紙入れ */
  p.addEventListener('click',function(e){if(e.target===p)frClose()});
  u.btn.addEventListener('click',function(){frOpenNext(true)});
- u.snd.addEventListener('click',function(){frSend(u.inp.value)});
- u.inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();frSend(u.inp.value)}});
  u.mic.addEventListener('click',frMic);
  return u}
 var frCur=null,frTm=[],frRec=null;
@@ -7298,11 +7344,11 @@ function frOpenNext(manual){
  if(!it)return;frOpen(it)}
 /* タスク148: 手紙入れ(一覧は letters.js の LT.render) */
 function frLetters(){
- if(frCur)return;var u=frUI();frCur={k:'L',c:''};frClear();u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';u.pan.hidden=false;u.btn.hidden=true;u.lt.hidden=true;LT.render(u,frAvatar)}
+ if(frCur)return;var u=frUI();frCur={k:'L',c:''};frClear();frStopRec();u.rep.hidden=true;u.chips.innerHTML='';u.pan.hidden=false;u.btn.hidden=true;u.lt.hidden=true;LT.render(u,frAvatar)}
 function frOpen(it){
- var u=frUI(),d=FRD.f[it.c];frCur=it;frClear();u.list.innerHTML='';u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';
+ var u=frUI(),d=FRD.f[it.c];frCur=it;frClear();u.list.innerHTML='';u.rep.hidden=true;u.chips.innerHTML='';
  u.av.style.backgroundImage=frAvatar(it.c);u.nm.textContent=d.name;u.pan.hidden=false;u.btn.hidden=true;
- u.mic.hidden=!!PREF.silent;u.lt.hidden=!(window.LT&&LT.has());   /* タスク148: 無声のときはマイクボタンを出さない(候補・文字入力はそのまま) */
+ u.row.hidden=!frMicOK();u.lt.hidden=!(window.LT&&LT.has());   /* タスク148: 無声のときはマイクを出さない。タスク191: マイクが使えない環境・拒否されたあとも同じ(候補だけで続く) */
  if(it.k==='C'){
   FRS.read[it.c]=1;frSave();
   if(it.again){/* 読み直し: 一度届いたぶんを一気に出す */
@@ -7321,22 +7367,29 @@ function frReact(c,text){
  return d.dflt}
 function frSend(text){
  text=String(text||'').replace(/\s+/g,' ').trim();if(!text||!frCur)return;
- var u=frUI(),it=frCur;frStopRec();u.rep.hidden=true;u.inp.value='';frBub('p',text,false);
+ var u=frUI(),it=frCur;frStopRec();u.rep.hidden=true;frBub('p',text,false);
  if(it.k==='C'){if(!FRS.rep[it.c]){FRS.rep[it.c]=1;frSave()}frT(function(){frFriendSays([frReact(it.c,text),FRD.f[it.c].bye],function(){})},500)}
  else frT(function(){frFriendSays(["Ha ha, anytime!"],function(){})},500)}
-/* ---- マイク(声が主)。途中経過を入力欄に出し、話し終えたら送る。使えない・聞き取れないときは何も起きず、候補か文字で続けられる ---- */
-function frStopRec(){if(frRec){var r=frRec;frRec=null;try{r.abort()}catch(e){}}var u=FR.ui;if(u)u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}}
+/* ---- マイク(声が主)。話している途中の言葉は薄い吹き出しで見せ、話し終えたら送る。
+   使えない(音声認識が無い・無声)・拒否された・聞き取れないときは、マイクを静かに引っこめるか何も起こさず、候補のボタンだけで続けられる(文字を打つ入力は無い) ---- */
+var frMicDead=false,frLive=null;
+function frSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function frMicOK(){return !!frSR()&&!PREF.silent&&!frMicDead}
+function frLiveOff(){if(frLive){try{frLive.remove()}catch(e){}frLive=null}}
+function frStopRec(){if(frRec){var r=frRec;frRec=null;try{r.abort()}catch(e){}}frLiveOff();var u=FR.ui;if(u)u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}}
+function frMicGone(){frMicDead=true;frStopRec();var u=FR.ui;if(u)u.row.hidden=true}   /* 使えないとわかったら、このあとはマイクを出さない(候補は残る) */
 function frMic(){
  var u=frUI();if(frRec){frStopRec();return}
- var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){u.inp.focus();return}
+ var SR=frSR();if(!SR||PREF.silent){frMicGone();return}
  try{stopSay()}catch(e){}
- var r;try{r=new SR()}catch(e){u.inp.focus();return}
+ var r;try{r=new SR()}catch(e){frMicGone();return}
  frRec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
  var got='',my=r;u.mic.classList.add('on');try{window.__ambDuck&&window.__ambDuck(true)}catch(e){}
- r.onresult=function(ev){if(frRec!==my)return;var t='',i;for(i=0;i<ev.results.length;i++)t+=(t?' ':'')+String(ev.results[i][0]&&ev.results[i][0].transcript||'');got=t.replace(/\s+/g,' ').trim();u.inp.value=got};
- r.onerror=function(){};
- r.onend=function(){if(frRec!==my)return;frRec=null;u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}if(/[A-Za-z0-9]/.test(got))frSend(got)};
- try{r.start()}catch(e){frStopRec();u.inp.focus()}}
+ r.onresult=function(ev){if(frRec!==my)return;var t='',i;for(i=0;i<ev.results.length;i++)t+=(t?' ':'')+String(ev.results[i][0]&&ev.results[i][0].transcript||'');got=t.replace(/\s+/g,' ').trim();
+  if(got){if(!frLive)frLive=frBub('p live','',false);frLive.textContent=got}}
+ r.onerror=function(ev){if(frRec!==my)return;var e=ev&&ev.error;if(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture'||e==='language-not-supported')frMicGone()}
+ r.onend=function(){if(frRec!==my)return;frRec=null;u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}frLiveOff();if(/[A-Za-z0-9]/.test(got))frSend(got)};
+ try{r.start()}catch(e){frMicGone()}}
 function frClose(){
  var u=FR.ui;if(!u)return;frClear();frStopRec();try{stopSay()}catch(e){}
  u.pan.hidden=true;frCur=null;

@@ -72,6 +72,7 @@
   - 合格 17本：azure127・balance187・carl167・carl168・familiar183・haneda067・hnd043・hnd059・lostbag182・letters148・opening180・merchant124・script186・silent148・singapore103・task159・voice135。
   - 時間切れ(280秒)だが、それまでに失敗なし 3本：rollout057_3(354項目OK)・rollout057_4(350項目OK)・rovaniemi072(155項目OK)。
   - **変更前の main でも同じ失敗(私の変更とは無関係)7本**：check062(4件。「入口の欄」「ネットワーク送信なし」)・departure054(1件＋`KeyError 'people'`)・friends123(1件。`C hon: チャットを読む前は困りごとが起きない`)・rollout057_1・rollout057_2(`S0 flow2 の場面の数`＝期待72に対して実際124。古い期待値)・gasshuku078(同じクリックで止まる。53項目OKまで同じ)・task142(変更前でも時間切れで項目なし)。
+  - **最新 main(`551a974`＝タスク189・191・195)の取り込み後**：生成ページを作り直すと、取り込み結果と差分ゼロ（衝突は `DECISIONS.md` の追記の重なりだけで、両方残した）。取り込み後に再実行：test_task194(全部OK・136項目)・chatinput191(46 OK)・letters148(14 OK)・haneda067(32 OK)・silent148(202 OK)は失敗なし。friends123 は取り込み前と同じ1件(`C hon`)だけで、変更前の main と同じ。
   - 実行していない：上の27本以外の約115本。変更は fr_data の名前・haneda_data の2行・看板の絵だけで、ほかのファイルは変えていないため。全部を回すと1本1〜4分かかり、このセッションの時間に収まらなかった。
   - このセッションの注意：外部の通信（中継・CDN・天気）が許可されておらず、点検や出来事のテストには通信エラーが混ざる。マイク・実機の声は未確認。
 
