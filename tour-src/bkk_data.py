@@ -312,9 +312,11 @@ def add(D):
             T("Gates can change, so check the board again before you walk.",
               "ゲートは変わることがあるので、歩き出す前にもう一度、案内板を見てください。",
               "Gates can change. We will check again.", "ゲートは変わることがある。もう一度、確かめます。"),
-            T("Very good. Enjoy the ride, and have a safe flight home!",
-              "いいですね。電車を楽しんで、無事に家まで帰ってください！",
-              "Thank you. Goodbye, Bangkok!", "ありがとう。さようなら、バンコク！"),
+            # タスク185(177 優先13): 旅の最後の搭乗。1日目の羽田の出発ゲートの係員(hnd_gate_*)と同じ問い「Is this your first time on …?」に、旅の最後の1行で返す。
+            #   航空会社名は未確認なので言わない(上の前提)。「Haneda」は前の場面で出ているので、ここでは「this airline」で足りる
+            T("Very good. Have a safe flight! One last question. Is this your first time on this airline?",
+              "いいですね。安全な空の旅を！最後にひとつ。この航空会社は、はじめてですか。",
+              "No. It is our last flight.", "いいえ。これが最後のフライトです。"),
         ],
         words=[("gate", "ゲート"), ("departure board", "出発案内の板"), ("underground", "地下の"), ("building", "建物"), ("safe", "安全な")],
         conv=1, flow2=1))
