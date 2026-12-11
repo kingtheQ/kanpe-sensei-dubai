@@ -88,7 +88,7 @@ def main():
         chk(any(t.startswith('Thank you. Boarding will begin soon') and m for t, m in ts), 'あとの一言(Announcement)も放送の声と印')
         r = run(base, br, '/tour/', 'nbo_ev_e_gate', 'on', 1)
         ts = [(x['t'], x['mid']) for x in r['sp']]
-        chk(any(t.startswith('Gate fourteen, not forty') for t, m in ts) and not any(t.startswith('Gate fourteen, not forty') and m for t, m in ts), 'あとの一言(Traveler)はふつうの声・印なし')
+        chk(any(t.startswith('No, no. Fourteen. One, four.') for t, m in ts) and not any(t.startswith('No, no. Fourteen. One, four.') and m for t, m in ts), 'あとの一言(Gate staff。タスク186で話者と文面を直した)はふつうの声・印なし')
         r = run(base, br, '/tour/', 'nbo_ev_e_gate', 'on', 2)
         chk(any(x['t'].startswith('Attention, please. Your gate has changed') and x['mid'] for x in r['sp']), '「もう一度」で放送がもう一度流れる')
         # 音オフ
