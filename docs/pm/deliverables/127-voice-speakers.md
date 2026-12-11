@@ -15,19 +15,19 @@
 | lulu | Lulu | en-US-AnaNeural | - | 女(n) | ルル専用（キング決定。ピッチ-6%） |
 | eikai_teacher | 英会話カフェの先生 | en-GB-ThomasNeural | - | 男(n) | 英会話カフェの先生専用（キング決定。加工なし） |
 | camp | Lulu | （なし・従来の読み上げ） | - | - | 割り当て表に行が無い（従来の読み上げのまま） |
-| fr_doh | Karak Tea | en-IN-PrabhatNeural | 0.95 | 男(v) | 友達は1人1声で固定（出身国=doh・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_rvn | Lantern | en-IE-EmilyNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=rvn・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_ath | Taverna | en-GB-MiaNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=ath・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_rom | Gelato | en-GB-BellaNeural | 0.95 | 女(g) | 友達は1人1声で固定（出身国=rom・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_zur | Cafe | en-GB-SoniaNeural | 0.95 | 女(g) | 友達は1人1声で固定（出身国=zur・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_fra | Pretzel | en-ZA-LeahNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=fra・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_lon | Busker | en-GB-RyanNeural | 0.95 | 男(v) | 友達は1人1声で固定（出身国=lon・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_lis | Pastel | en-NZ-MitchellNeural | 0.95 | 男(g) | 友達は1人1声で固定（出身国=lis・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_nyc | Sax | en-US-ChristopherNeural | 0.95 | 男(v) | 友達は1人1声で固定（出身国=nyc・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_hon | Yoga Teacher | en-US-AriaNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=hon・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_syd | Barista | en-AU-WilliamNeural | 0.95 | 男(g) | 友達は1人1声で固定（出身国=syd・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_sin | Hawker | en-SG-LunaNeural | 0.95 | 女(g) | 友達は1人1声で固定（出身国=sin・絵の性別に合う声。全場面・チャットで同じ声） |
-| fr_bkk | Garland | en-HK-YanNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=bkk・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_doh | Khalid | en-IN-PrabhatNeural | 0.95 | 男(v) | 友達は1人1声で固定（出身国=doh・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_rvn | Aino | en-IE-EmilyNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=rvn・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_ath | Eleni | en-GB-MiaNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=ath・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_rom | Giulia | en-GB-BellaNeural | 0.95 | 女(g) | 友達は1人1声で固定（出身国=rom・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_zur | Lena | en-GB-SoniaNeural | 0.95 | 女(g) | 友達は1人1声で固定（出身国=zur・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_fra | Katja | en-ZA-LeahNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=fra・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_lon | Oliver | en-GB-RyanNeural | 0.95 | 男(v) | 友達は1人1声で固定（出身国=lon・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_lis | Tiago | en-NZ-MitchellNeural | 0.95 | 男(g) | 友達は1人1声で固定（出身国=lis・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_nyc | Marcus | en-US-ChristopherNeural | 0.95 | 男(v) | 友達は1人1声で固定（出身国=nyc・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_hon | Leilani | en-US-AriaNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=hon・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_syd | Liam | en-AU-WilliamNeural | 0.95 | 男(g) | 友達は1人1声で固定（出身国=syd・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_sin | Mei Ling | en-SG-LunaNeural | 0.95 | 女(g) | 友達は1人1声で固定（出身国=sin・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_bkk | Malee | en-HK-YanNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=bkk・絵の性別に合う声。全場面・チャットで同じ声） |
 | fr_n_rvn | Local woman | en-GB-HollieNeural | 0.95 | 女(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
 | fr_n_ath | Man in the crowd | en-GB-ElliotNeural | 0.95 | 男(n) | その国の声から |
 | fr_n_rom | Friendly man | en-GB-NoahNeural | 0.95 | 男(n) | その国の声から |
