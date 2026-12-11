@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     chk('A1 keep あり(oneworld): 28日目に hnd_ret が載り、朝の1枚で日が開く(ph=day・td=28・Day 28)', k['gt'] == 28 and k['reach'] and k['st'] == ['day', 28, 28], (k['gt'], k['reach'], k['st']))
     chk('A2 keep なし: 28日目は今までどおり「まだ作っていない日」(載らない・開かない・朝のまま・最終日=27のまま)', n['gt'] == 0 and not n['reach'] and n['st'][0] != 'day' and n['max'] != 28, (n['gt'], n['reach'], n['st'], n['max']))
     # 157: スター券の表を正本ルート(グアムは1周目に入れない・バンコク→羽田で帰国)に差し替えたので、スター券も28日目は羽田で hnd_ret が載る(keep があるとき)
-    chk('A3 スター券(157): 28日目は羽田。keep があれば hnd_ret が載り、朝の1枚で日が開く', st['gt'] == 28 and st['reach'] and st['st'] == ['day', 28, 28], (st['gt'], st['reach'], st['st']))
+    chk('A3 スター券(157・187): 羽田の日は表の29日目(187でDAY 5を2日に分けたので+1。旧セーブ td=28 は移行で29)。DAY は28のまま。keep があれば hnd_ret が載り、朝の1枚で日が開く', st['gt'] == 29 and st['reach'] and st['st'] == ['day', 29, 28], (st['gt'], st['reach'], st['st']))
     chk('A4 「羽田」タブ(hret)は keep ありの28日目をあそぶ最中だけ出て、朝の1枚のあとそのタブへ移る(157: スター券も同じ)。keep なしでは出ない・移らない', k['hret'] and k['mode'] == 'hret' and not n['hret'] and n['mode'] != 'hret' and st['hret'] and st['mode'] == 'hret', (k['hret'], k['mode'], n['hret'], n['mode'], st['hret'], st['mode']))
     chk('A5 モードの並び: hret は hdep のあと・arr の前(タスク068の eikai・タスク078の camp は末尾のチェックモード専用タブなので除く)', [m for m in k['modes'] if m not in ('eikai', 'camp')] == ['sage', 'hdep', 'hret', 'arr', 'stay', 'air', 'dep'], k['modes'])
     chk('A6 既存の日の並びは変わらない(1・2・3・27日目)', k['rest'] == n['rest'] and k['rest'][0] == 'hnd+hnd_dep' and k['rest'][1] == 'nbo_arr', k['rest'])

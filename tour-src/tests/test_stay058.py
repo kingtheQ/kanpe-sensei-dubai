@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     chk('A2 滞在タブの場所は サファリ・マサイマーケット(場面は各1本)', sorted(x[0] for x in r['sp']) == ['market', 'safari'] and sorted(x[1] for x in r['sp']) == ['nbo_market', 'nbo_safari'], r['sp'])
     chk('A3 oneworld: 3日目=市場・4日目=サファリ・5日目=休養(場面なし)・6日目=空港', r['owg'] == ['nbo_market', 'nbo_safari', '', 'nbo_air+nbo_dep+doh_arr'], r['owg'])
     # 157: スター券の表を正本ルートに差し替え(羽田→ナイロビ直の区間になり、ナイロビ着が2日目に1日早まった。空港の日にナイロビ出発とドーハ到着も載る)
-    chk('A4 スター(157): 3日目=市場+サファリ(2日目は到着の夜)・4日目=休養・5日目=空港+出発+ドーハ到着', r['stg'] == ['nbo_market+nbo_safari', '', 'nbo_air+nbo_dep+doh_arr', 'doh_city+doh_hotel_am'], r['stg'])
+    chk('A4 スター(157・187): 3日目=市場+サファリ(2日目は到着の夜)・4日目=休養・5日目=空港(187で分割)・6日目=出発+ドーハ到着', r['stg'] == ['nbo_market+nbo_safari', '', 'nbo_air', 'nbo_dep+doh_arr'], r['stg'])
     chk('A5 日の並び: 2→3→4→5→6(oneworld)。以前は 2→5 と飛んでいた日が、場面のある日になった', r['nx'] == [3, 4, 5, 6], r['nx'])
     chk('A6 空港のクリア判定(PLACES_AIR)に滞在の場所は入らない(世界マップの印は今までどおり)', 'safari' not in r['air'] and 'market' not in r['air'], r['air'])
     chk('A7 朝のひとこと(ルル)が場面に合っている', 'Maasai Market' in r['rowtxt'][0] and 'safari' in r['rowtxt'][1], r['rowtxt'])
@@ -170,8 +170,8 @@ with sync_playwright() as pw:
     q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800); q.evaluate(POLL)
     run(q, 'nbo_safari', 'safari', 0, 200); q.wait_for_timeout(1500)
     keys = q.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('kanpe-trip-v1'))).sort()")
-    okk = ['bun', 'cur', 'day', 'days', 'legs', 'nph', 'ph', 'td', 'tk', 'trip', 'v']
-    chk('D1 旅の記録(kanpe-trip-v1)のキーは今までと同じ(新しいキーなし)', set(keys) <= set(okk), keys)
+    okk = ['bun', 'cur', 'day', 'days', 'legs', 'nph', 'ph', 'rev', 'td', 'tk', 'trip', 'v']   # 187: 保存の版 rev を足した
+    chk('D1 旅の記録(kanpe-trip-v1)のキーは今までと同じ(新しいキーは187の版 rev だけ)', set(keys) <= set(okk), keys)
     tk = q.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('kanpe-tour-save-v1'))).sort()")
     chk('D2 場面の記録(kanpe-tour-save-v1)に新しいキーなし(seen/missed/wrec など既存だけ)', set(tk) <= {'seen', 'ticket', 'missed', 'wrec', 'keep', 'gold', 'ev', 'win', 'v', 'voice', 'pron', 'plog'} | set(tk) and 'stay' not in tk, tk)
     q.close()
