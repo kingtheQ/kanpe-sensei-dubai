@@ -62,9 +62,9 @@ if __name__ == '__main__':
             if m and (not seen or seen[-1] != m): seen.append(m); print('  say:', m)
             if q.evaluate("()=>!!document.querySelector('.trip-ov')"): break
             q.wait_for_timeout(250)
-        want = ['We spent 1,090,650 yen on this trip.', 'The biggest day was day 2.', 'The metro saved us 2,009 yen that day.', 'Fees and separate tickets cost us 15,150 yen.', 'Taxi 2 times, metro 2 times.']
+        want = ['We spent 1,090,650 yen. It was worth it.']   # タスク185: 精算の読み上げは1行にした(5項目は記録として TRIP.settle/settleExtra に残る・(1)〜(3)で確認)
         # 文字は1字ずつ出るので、途中の文字列でも 7字以上なら その文の先頭と一致で数える
         idx = [next((i for i, m in enumerate(seen) if len(m) >= 7 and w.startswith(m)), -1) for w in want]
-        chk('読み上げ5項目が この順で出る', all(i >= 0 for i in idx) and idx == sorted(idx), idx)
+        chk('読み上げは1行だけ(合計+It was worth it.)で、続けて One month later.', all(i >= 0 for i in idx) and not any(m.startswith('The biggest day') or m.startswith('Fees and') or m.startswith('Taxi ') for m in seen) and any(m.startswith('One month') for m in seen), idx)
         chk('JSエラーなし', not ERR, ERR); q.close(); br.close()
     print('NG件数', bad); sys.exit(1 if bad else 0)
