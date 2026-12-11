@@ -85,7 +85,7 @@ def place(id, name, snd, x, y, ico, tip, v, **kw):
 SAGE = [
  place('sage', '達人賢者', 'sage', 30, 28, '🧙', ['達人賢者', '旅のはじまりを聞く'], ['sage_1', 'sage_2', 'sage_3'],
        hub=True, hubBg='sage', hubHero='blue', hubEn='Welcome, travelers. What would you like to ask?',
-       hubMsg='達人賢者の広間。', menu=[['Why go around the world?', 'sage_1'], ['Which ticket should we choose?', 'sage_2'], ['Tips for travel English', 'sage_3']], tbl=tod_data.HUB_TABLES['sage']),
+       hubMsg='達人賢者の広間。', menu=[['Why go around the world?', 'sage_1'], ['Tips for travel English', 'sage_3']], tbl=tod_data.HUB_TABLES['sage']),   # タスク180: sage_2(Which ticket should we choose?)は通常の流れから外した。v には残す＝チェックモードの一覧には出る。台本は data.py に残っている
  place('ticket', 'チケットをえらぶ', 'tdesk', 70, 72, '🎫', ['航空券の窓口', '世界一周の窓口で相談して、券をえらぶ'], ['ticket_star'],
        hubMap=1, win=1)]   # 窓口フロー(winStart)へ。088: 券はスターに統一(ticket_ow のデータは2周目用に残し、ここからは行かない)
 ARR = [
