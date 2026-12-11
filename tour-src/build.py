@@ -44,6 +44,8 @@ for x in data.D:
                 if len(p['rep']) > 2: yl['rep']['who'] = p['rep'][2]   # 反応を言う人が別のとき(店番イベント120: ルルの一言)
             if 'slow' in p: nl['slow'] = p['slow']   # 詰まったとき客がゆっくり言い直す(タスク120): [1回目, 2回目, 3回目で「わかりました」]
             if p.get('nh'): nl['nh'] = 1   # この番はルルがいない=ヘルプボタンなし(タスク120)
+            if p.get('fast'): nl['fast'] = p['fast']   # タスク184: この番の相手は早口(読み上げの速さ。ふつうは .95)。吹き出しを押して聞き直すと、ふつうの速さ
+            if p.get('nk'): yl['nk'] = 1   # タスク184: この番はカンペを出さない(耳学のカードと同じ見た目。1回つまずくとカンペが出る)
             lines.append(nl); lines.append(yl)
         else:
             (n, njp, y, yjp) = p
@@ -219,7 +221,7 @@ MARR = [
  place('mtaxi', 'タクシー乗り場', 'hall', 55, 84, '🚕', ['正規のタクシー乗り場', '定額かどうかを確かめて乗る'], ['rom_taxi1']),
  place('mtrain', '空港駅の窓口', 'info', 23, 76, '🚆', ['空港駅の切符売り場', 'レオナルド・エクスプレスの切符'], ['rom_train1'])]
 MCITY = [
- place('mcafe', 'ジェラテリア', 'cafe', 44, 38, '🍦', ['ジェラテリア', 'コーンかカップか・2つの味'], ['rom_cafe1']),
+ place('mcafe', 'ジェラテリア', 'cafe', 44, 38, '🍦', ['ジェラテリア', 'コロッセオの入場券・時間と名前'], ['rom_cafe1']),
  place('mshop', 'おみやげ屋', 'souk', 36, 55, '🛍️', ['おみやげ屋', '値段と大きさを聞く'], ['rom_shop1']),
  place('mhotel', 'ホテル', 'hotel', 68, 50, '🏨', ['ホテル', 'チェックインと朝食'], ['rom_hotel1'])]
 MDEP = [
@@ -237,7 +239,7 @@ ZARR = [
  place('ztram', 'トラムの切符', 'hall', 31, 64, '🚋', ['トラム乗り場', '切符の買い方と、ホテルへ行くトラム'], ['zur_tram1']),
  place('zinfo', '案内所', 'info', 62, 77, 'ℹ️', ['案内所', '明日のホームと駅の出口をたずねる'], ['zur_info1'])]
 ZCITY = [
- place('zcafe', 'カフェ', 'cafe', 69, 60, '☕', ['バンホフ通りのカフェ', 'エスプレッソと水・高さにびっくり'], ['zur_cafe1']),
+ place('zcafe', 'カフェ', 'cafe', 69, 60, '☕', ['バンホフ通りのカフェ', '高さにびっくり・噴水の水は無料'], ['zur_cafe1']),
  place('zshop', 'おみやげ屋', 'souk', 47, 66, '🍫', ['おみやげ屋', 'スイスチョコと小さい時計'], ['zur_shop1']),
  place('zhotel', 'ホテル', 'hotel', 25, 60, '🏨', ['ホテル', 'チェックインと朝食'], ['zur_hotel1'])]
 ZDEP = [
@@ -255,7 +257,7 @@ FARR = [
  place('ftram', '市内切符', 'info', 63, 71, '🚋', ['トラム乗り場', '市内切符の買い方と、トラムの選び方'], ['fra_tram1']),
  place('finfo', '案内所', 'info', 32, 65, 'ℹ️', ['案内所(ReiseZentrum)', 'ロンドン行きの確かめ方・出口の場所'], ['fra_info1'])]
 FCITY = [
- place('fcafe', 'カフェ', 'cafe', 20, 55, '🌭', ['レーマー広場のカフェ', 'フランクフルターとりんごジュース'], ['fra_cafe1']),
+ place('fcafe', 'カフェ', 'cafe', 20, 55, '🍎', ['レーマー広場のカフェ', '正義の女神の像・りんごジュース'], ['fra_cafe1']),
  place('fshop', 'おみやげ屋', 'souk', 48, 55, '🏺', ['おみやげ屋', 'りんご酒用の水差し「ベンペル」'], ['fra_shop1']),
  place('fhotel', 'ホテル', 'hotel', 38, 71, '🏨', ['ホテル', 'チェックインと朝食'], ['fra_hotel1'])]
 FDEP = [
@@ -272,7 +274,7 @@ HARR = [
  place('hnlei', 'レイスタンド', 'cafe', 50, 40, '🌺', ['レイスタンド', '生花のレイを買う'], ['hnl_lei1']),
  place('hntrolley', 'ワイキキへ', 'info', 83, 43, '🚌', ['乗り場', 'バスとシャトルでワイキキへ'], ['hnl_trolley1'])]
 HCITY = [
- place('hncafe', 'シェイブアイス', 'cafe', 30, 40, '🍧', ['シェイブアイスの店', 'レインボーとスノーキャップ'], ['hnl_cafe1']),
+ place('hncafe', 'シェイブアイス', 'cafe', 30, 40, '🍧', ['シェイブアイスの店', 'ダイヤモンドヘッドの予約・レインボー'], ['hnl_cafe1']),
  place('hnshop', 'おみやげ屋', 'souk', 72, 40, '🎁', ['おみやげ屋', 'マカダミアナッツと小さいウクレレ'], ['hnl_shop1']),
  place('hnhotel', 'ホテル', 'hotel', 52, 58, '🏨', ['ホテル', 'チェックインとラナイ'], ['hnl_hotel1'])]
 HDEP = [
@@ -289,7 +291,7 @@ SARR = [
  place('squar', '検疫', 'hall', 24, 83, '🧳', ['検疫の申告', '食べ物は全部ことばで伝える'], ['syd_quarantine1']),
  place('strain', '空港の駅', 'info', 29, 60, '🚆', ['空港の駅', '街への電車・カードでタッチ'], ['syd_train1'])]
 SCITY = [
- place('scafe', 'カフェ', 'cafe', 74, 56, '☕', ['街角のカフェ', 'フラット・ホワイトとホットチョコレート'], ['syd_cafe1']),
+ place('scafe', 'カフェ', 'cafe', 74, 56, '☕', ['港のカフェ', 'フェリーの乗り方・フラット・ホワイト'], ['syd_cafe1']),
  place('sshop', 'おみやげ屋', 'souk', 52, 63, '🐨', ['おみやげ屋', 'コアラとカンガルーのぬいぐるみ'], ['syd_shop1']),
  place('shotel', 'ホテル', 'hotel', 29, 57, '🏨', ['ホテル', 'チェックインと部屋えらび'], ['syd_hotel1'])]
 SDEP = [
@@ -329,7 +331,7 @@ NYARR = [
  place('nycust', '税関', 'info', 28, 56, '🛃', ['税関の出口', '申告と、日本のお菓子'], ['nyc_customs1']),
  place('nytaxi', 'タクシー乗り場', 'info', 72, 78, '🚕', ['タクシー乗り場', '黄色いタクシーと、定額かどうか'], ['nyc_taxi1'])]
 NYCITY = [
- place('nycafe', 'デリ', 'cafe', 24, 18, '🥪', ['タイムズスクエアのデリ', 'サンドイッチとコーヒー・持ち帰り'], ['nyc_cafe1']),
+ place('nycafe', 'デリ', 'cafe', 24, 18, '🥪', ['タイムズスクエアのデリ', '今夜のショーの当日券・パストラミ'], ['nyc_cafe1']),
  place('nyshop', 'おみやげ屋', 'souk', 72, 46, '🗽', ['おみやげ屋', '小さい自由の女神とマグネット'], ['nyc_shop1']),
  place('nyhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['nyc_hotel1'])]
 NYDEP = [
@@ -348,7 +350,7 @@ LARR = [
  place('lbag', '荷物受取', 'hall', 72, 46, '🧳', ['荷物受取エリア', 'ベルトの番号・出てこない荷物'], ['lis_bag1']),
  place('lmetro', '地下鉄', 'info', 28, 78, '🚇', ['空港の地下鉄の駅', 'カードの買い方とチャージ'], ['lis_metro1'])]
 LCITY = [
- place('lcafe', 'カフェ', 'cafe', 24, 18, '🥐', ['坂道のカフェ', 'パステル・デ・ナタとコーヒー'], ['lis_cafe1']),
+ place('lcafe', 'カフェ', 'cafe', 24, 18, '🥐', ['坂道のカフェ', '黄色い路面電車の乗り方・パステル・デ・ナタ'], ['lis_cafe1']),
  place('lshop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', 'コルク製品とアズレージョ'], ['lis_shop1']),
  place('lhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['lis_hotel1'])]
 LDEP = [
@@ -366,7 +368,7 @@ LNARR = [
  place('uinfo', '案内所', 'info', 28, 58, '💁', ['駅の案内所', '明日のヒースロー行き・出口とタクシー乗り場'], ['lon_info1']),
  place('ubag', '荷物預かり', 'hall', 72, 80, '🧳', ['荷物預かり(Left Luggage)', '大きい荷物を預ける'], ['lon_luggage1'])]
 LNCITY = [
- place('ucafe', 'カフェ', 'cafe', 24, 18, '🍟', ['コヴェント・ガーデンのカフェ', 'フィッシュ&チップスと紅茶'], ['lon_cafe1']),
+ place('ucafe', 'カフェ', 'cafe', 24, 18, '🤹', ['コヴェント・ガーデンのカフェ', '大道芸のショー・紅茶'], ['lon_cafe1']),
  place('ushop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', '小さなビッグ・ベン・値段を聞く'], ['lon_shop1']),
  place('uhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['lon_hotel1'])]
 LNDEP = [
@@ -1533,7 +1535,7 @@ def record(label, memo=False):
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -1701,7 +1703,7 @@ def ev_patches(o):
             "if(!S.evd){S.evd=1;evNote(S);if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}")
     # ---- 放送の読み上げ(タスク034) ----
     o = rep(o, " say(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}",
-            " (paTurn(S,T)?paSay:sayNpc)(T.npc,.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}")
+            " (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}")
     o = rep(o, "if(T){spSay=true;say(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}",
             "if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}")
     o = rep(o, "function stopSay(){sayTok++;try{speechSynthesis.cancel()}catch(e){}}", "function stopSay(){sayTok++;if(typeof SPK!=='undefined')SPK.off();if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}")
@@ -1857,6 +1859,20 @@ def chant_js(base): return _rd('chant.js').replace('/*CHANTBASE*/', base)   # �
 def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel)
 
 # ---- タスク168: 161の練習(合宿の場面 camp_demo1 と口の形 mth)を動かすための差しこみ。tour/ と13都市ページの両方で使う(同じ文字列を機械的に配る) ----
+def break184_patches(o):
+    # タスク184(後半10都市の型破り): 番ごとの条件 nk=カンペを出さない。耳学モードのカード(cueBlind)を、その番だけ使う。
+    #   ・出るのは最初の1回だけ。1回つまずくと(失敗ルールのおてほんのあと)カンペを出して聞き直す=耳学(サポートカンペ付き)2 と同じ流れ。
+    #   ・「こえを ださない モード」(単語タップ)と、音声認識のないブラウザ(SR なし=単語タップになる)では使わない(カンペが無いと押す単語が出せないため)。合宿・宣言(diag)でも使わない。
+    #   ・耳学モード(2・3・4)では、もともとカンペが出ない番なので何も変わらない。
+    o = rep(o, "function npcMsg(text,w){if(npcHide()){",
+            "function nkOn(T){return !!(T&&T.nk&&SR&&!PREF.silent&&G.tries<1&&!G.camp&&G.scene&&G.scene.d&&!G.scene.d.camp78&&!T.diag)}\n"
+            "var cueBlind0=cueBlind;cueBlind=function(T){return cueBlind0(T)||nkOn(T)};\n"
+            "function npcMsg(text,w){if(npcHide()){")
+    o = rep(o, "if(((PREF.mode===3&&G.tries===2)||(PREF.mode===4&&G.tries>=1))&&!G.camp&&!T.diag){showCue();return}",
+            "if(((PREF.mode===3&&G.tries===2)||(PREF.mode===4&&G.tries>=1)||(T.nk&&SR&&!PREF.silent&&PREF.mode<2&&G.tries===1))&&!G.camp&&!T.diag){showCue();return}")
+    o = rep(o, "var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':'')", "var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':'')+(blind&&nkOn(T)?' nk':'')")   # nk の番のカードに印(class nk)。見た目は耳学のカードと同じ
+    return o
+
 def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差しこみ consent/desk が無い形の startScene)
     if not hub: o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;\n", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}\n")
     else: o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}", "function startScene(){\n clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}if(S.d.hook==='consent'){consentScene(S);return}if(S.d.hook==='desk'){deskScene(S);return}")
@@ -1884,6 +1900,7 @@ def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差
     o = rep(o, "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene)return false;", "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene||(G.scene.d&&G.scene.d.camp78))return false;")
     o = rep(o, "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&", "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(G.scene&&G.scene.d&&G.scene.d.camp78)&&")
     o = rep(o, "function showMap(){\n G.view='map';", "function showMap(){\n if(typeof gsOff==='function')gsOff();\n G.view='map';")
+    o = break184_patches(o)
     return o
 
 # ---------- ナイロビ(tour/index.html) ----------

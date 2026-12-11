@@ -570,3 +570,7 @@ import fr_data
 fr_data.add(D)
 import letter_data
 letter_data.add(D)   # タスク148: 友達からの手紙を受け取るフロント場面(各国のホテル)
+
+# ---- タスク184(後半10都市の型破り): 同じ型の場面に、条件(早口・カンペが見えない番)の印をつける。表は break184_data.py の1か所 ----
+import break184_data
+break184_data.apply(D)
