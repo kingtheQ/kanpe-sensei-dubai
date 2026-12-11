@@ -40,6 +40,12 @@
 - 写真の暗いかぶせ（明るさ .35 → 3.4秒で戻す）を外し、0.8秒の不透明度だけで浮かぶ。写真の幅 `min(86vw,360px)` → `min(92vw,400px)`。出費の記録（`led`）は残り、29日目の精算・アルバム（`albumPages`）は今までどおり。朝の1枚は変えていない。
 - **未決（PMへ）**：アテネ〜バンコクの夜の写真16日ぶんが、実画の場面ではなく代用の絵（「HOTEL」の字だけの平らな背景）になっている。詳細・提案は報告の判断待ち1。
 - 確認：`python3 -I tour-src/tests/test_night181.py`（常設）。「Good night」を見ていた既存テスト6本（conv053・entry174・rest032・sparta032・stay058・e2e162/check162）は新しい一言に合わせて期待値を直した。報告：`docs/pm/deliverables/181-report-v1.md`。
+## 今回（12/11〜12）タスク179でやったこと（オーロラの夜：DAY 9・ロヴァニエミ）
+- ホテルの夜（`rhotel`＝rvn_hotel1／rvn_hotel2）の場面がオーロラの夜（`rvn_night` の日。指示書の「DAY 9」は187でずれて、いまはスター10日目。oneworld は12日目）を終えるとき、夜の1枚の前に全画面のオーロラをはさむ。ルル「Look.」→ オーロラ（約105秒。タップで次の段階・✕で抜ける）→ いつもの夜の1枚。保存・進行・日数には何も書かない。旅程・台本・夜の1枚のしくみは変えていない。夜の1枚の一言（181の `NIGHTLINE` のスター10・oneworld 12）だけ、「…The sky was full of stars.」→ 仮の「We waited, and the lights came.」に差し替えた（オーロラを見せた直後に食い違うため。文面は判断待ち）。
+- 本体は `tour-src/aurora.js`（ロヴァニエミのページだけ。`build.py` で `finishScene` に `__aurGate` を通す）。シェーダは承認済みの試作v13のまま（`tour-src/tests/fixtures/aurora-proto-v13.html`）。描く画素は最大90万・遅いと自動で軽くする・WebGL が使えないときは静止画。二人は既存の後ろ姿（同梱の確定画は使っていない）。
+- キングの決定（12/11）：入口は「DAY 9 を終える場面のあと」（指示書の「rvn_hotel2 から」は、DAY 9 に出る版が無作為なので変更）。`docs/pm/DECISIONS.md` に記録。
+- 確認：`python3 -I tour-src/tests/test_aurora179.py`（常設37項目）。実機で見る直行口：`tour/rovaniemi/?check=1&aurora=1`（静止画は `aurora=fb`）。報告：`docs/pm/deliverables/179-aurora-report-v1.md`（判断待ち11件は第8章）。
+- 未確認：実機の速さ・音・指の感触（GPUのない環境で作った）。参考にしたURL：なし。
 
 ## 今回（12/11）タスク178でやったこと（カラオケ統合：受付132＋ボックス176・ボタン英語化）
 - シンガポールのカラオケの入口は受付（`sgktv`／`sin_ktv1`）ひとつ。受付の会話とSpeak練習は132のまま、終わると部屋 `sin_box1`（176：選曲→ズーム→全画面テロップ再生）へ進む（`build.py` の `finishScene` 差し替え。`startVid(S.pl,'sin_box1','ev')`）。地図スポット `sgbox` は廃止、`sin_box1` はどの場所にも属さない（登場順だけ `SGROOM` で受付の後ろ）。
