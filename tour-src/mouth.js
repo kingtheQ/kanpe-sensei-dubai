@@ -4,7 +4,7 @@
    ・流れ(文→単語→文): ①ビフォー録音(文) → ②口の形の実演(大きな口のパネル＋お手本 "you") → ③ "you" の口まね → ④1語ずつ(カード＋お手本＋口まね)
      → ⑤アフター録音(文) → ⑥聞き比べ(ビフォー→アフターを続けて再生。各再生ボタンつき)。
    ・画面に日本語の説明文・点数・合否は出さない。ルルの台詞は短い英語だけ(MTH.lines)。
-   ・舞台(タスク163): 案内役は合宿ルル＝先生ルル(メガネ＋指し棒)、背景は黒板の教室。どちらも強化合宿・フォニックス画面(#phoView)の既存の絵(SVG)を複製して使う(新しい絵は作らない)。
+   ・舞台(タスク163): 案内役は合宿ルル＝先生ルル(メガネ＋指し棒)、背景は黒板の教室。背景は強化合宿・フォニックス画面(#phoView)の既存の絵(SVG)の複製、先生ルルはタスク173で新デザインのPNGに差し替え(背景の新しい絵は作らない)。
      この画面(.mth の間)だけ。ジムのマッスルルル・ジムの背景・合宿の本体には触らない(mthOff で元に戻る)。
    ・発音は合宿の「聞く→言う」(gsPlayList)をそのまま使う。録音は合宿の自分の声の仕組み(gsRecOn/gsRecTake)をそのまま使い、
      ビフォー/アフターの項目(take)だけ、合否のどちらでも録れた声を受けとって先へ進む(ブザー・お手本・言い直しはしない)。
@@ -17,6 +17,7 @@ var MTH={
  words:['you','put','a','cube','of','sugar','in','my','coffee'],
  anim:{you:{at:0},cube:{at:.2}},                    /* 口のアニメを出す語と、声のどこから [juː] が始まるか(声の長さに対する割合) */
  dir:'assets/art/mouth161/',
+ teacher:'assets/art/teacher-lulu-v1.png',   /* タスク173: 先生ルルの新デザイン(ドット画。原画は docs/pm/deliverables/173-assets/) */
  frames:['mouth-v2-ju-f1.png','mouth-v2-ju-f2.png','mouth-v2-ju-f3.png','mouth-v2-ju-f4.png','mouth-v2-ju-f5.png'],   /* タスク166: 本番素材(写真忠実版v2・[juː]・704×704固定キャンバス・透明背景)。1・2=イ 3=途中 4=ウ 5=ウ(保持) */
  key:[0,.12,.28,.42,.55],                           /* 各コマに切りかわる位置(アニメの長さに対する割合)。最後のコマ(ウ)に着く位置は従来どおり .55 */
  dur:[800,1200],durDef:1000,                        /* イ→ウのアニメの長さ(ミリ秒): 声の長さに合わせて、この範囲に収める */
@@ -85,20 +86,20 @@ function mthCardInit(){
  mthTeach()}
 /* ---- 舞台(タスク163): 強化合宿・フォニックス画面(#phoView)の教室の絵と先生ルルを、そのまま複製して161の舞台に使う ----
    背景 = 教室のSVG(黒板・チョーク受け・木の床)から、人物のグループ(キング・ルル・影)を除いたもの。
-   ルル = 同じSVGの g.lulu(メガネ＋指し棒＋「…」の吹き出し)と、その足もとの影。ルルは左・カードは右なので、指し棒がカードのほうを向くよう左右を反転して置く。
+   ルル(タスク173で差し替え) = キング作画の新デザイン(ドット画PNG・メガネ＋指し棒)。以前は同じSVGの g.lulu の複製だった。ルルは左・カードは右なので、指し棒がカードのほうを向くよう左右を反転して置く。
    CSS は .mth の間だけ(camp.css)。ジムの背景の canvas とマッスルルルのコマは隠すだけで、mthOff で元の表示に戻る。 */
 function mthTeach(){
- var NS='http://www.w3.org/2000/svg',src=document.querySelector('#phoView .phostage > svg:not(#phoLips)');
- var lu=src&&src.querySelector('.lulu');if(!lu||!lu.parentNode||!GS||!GS.lulu)return false;
+ var src=document.querySelector('#phoView .phostage > svg:not(#phoLips)');
+ var lu=src&&src.querySelector('.lulu');if(!lu||!lu.parentNode||!GS||!GS.lulu)return false;   /* 背景の複製元(黒板の教室)があるときだけ */
  var st=document.querySelector('#sceneView .stage');if(!st)return false;
  ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});
  var bg=src.cloneNode(true);bg.id='mtBg';bg.setAttribute('aria-hidden','true');
  var bl=bg.querySelector('.lulu');if(bl&&bl.parentNode&&bl.parentNode.parentNode)bl.parentNode.parentNode.removeChild(bl.parentNode);   /* 人物(キング・ルル・影)のグループを除く */
  st.insertBefore(bg,GS.box);
- var t=document.createElementNS(NS,'svg');t.id='mtTch';t.setAttribute('class','fr on');t.setAttribute('viewBox','224 99 68 51');
- t.setAttribute('preserveAspectRatio','xMidYMax meet');t.setAttribute('shape-rendering','crispEdges');t.setAttribute('aria-hidden','true');
- var sh=lu.previousElementSibling;if(sh&&sh.tagName.toLowerCase()==='path')t.appendChild(sh.cloneNode(true));
- t.appendChild(lu.cloneNode(true));
+ /* タスク173: 先生ルルは新デザイン(キング作画 2026-12-11・メガネ＋指し棒)のドット画 PNG(84×87・透明背景)。以前は #phoView の SVG(g.lulu)の複製だった。
+    #phoView の絵は背景(黒板の教室)の複製元としてだけ読む。単体のフォニックス画面の先生は変えない。 */
+ var t=el('div','fr on');t.id='mtTch';t.setAttribute('aria-hidden','true');   /* 外側=金色の光(.fr.on の spkLulu)・左右反転。内側のimg=上下のゆれ */
+ var im=new Image();im.alt='';im.draggable=false;im.src=MTH.teacher;t.appendChild(im);
  GS.lulu.appendChild(t);GS.mtTch=t;return true}
 function mthCardSent(){var c=GS.mtCard;c.className='sent';c.textContent='';c.appendChild(el('div','ms',MTH.sent))}
 function mthCardWord(w,noMouth){

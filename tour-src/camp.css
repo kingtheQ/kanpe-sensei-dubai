@@ -68,7 +68,8 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 #mtBg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 #sceneView.mth .stage #exitBtn,#sceneView.mth .stage .setbtn{z-index:3}
 #sceneView.mth #gsLulu .fr:not(#mtTch),#sceneView.mth #gsLulu .sh{display:none!important}
+/* タスク173: 先生ルルは新デザイン(ドット画PNG)。外側 #mtTch(div)=左右反転(指し棒がカード側を向く)＋金色の光(.fr.on)、内側 img=ドット画のまま拡大＋上下のゆれ(旧SVGの phbob と同じ周期) */
 #gsLulu #mtTch{position:absolute;left:0;bottom:0;width:100%;height:100%;max-width:none;transform:scaleX(-1);visibility:visible}
-#mtTch .lulu{animation:phbob .6s steps(1,end) infinite}
-#mtTch .dot{animation:phdot .9s ease-in-out infinite}#mtTch .d2{animation-delay:.3s}#mtTch .d3{animation-delay:.6s}
-@media (prefers-reduced-motion:reduce){#mtTch .lulu,#mtTch .dot{animation:none}}
+#mtTch img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;animation:phbob173 .6s steps(1,end) infinite}
+@keyframes phbob173{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){#mtTch img{animation:none}}

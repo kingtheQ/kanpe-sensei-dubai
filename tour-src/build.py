@@ -1828,7 +1828,7 @@ def common(o, tz):
     o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
     o = rep(o, "npcMsg(line,whoNow());say(line,.9,G.scene.pitch,", "npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,")
     o = rep(o, " say(CLAR_SAY,.9,G.scene.pitch,", " sayNpc(CLAR_SAY,.9,G.scene.pitch,")   # タスク141: 聞き返しも話者本人の声
-    o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,1,G.scene.pitch,gd(")
+    o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,(typeof AZV!=='undefined'&&AZV?AZV.ackRate(th,G.scene.pitch):1),G.scene.pitch,gd(")   # タスク173: 相槌。ルルが話し相手のときだけ決定値(1.15)、人間のNPCは1.0のまま
     o = rep(o, "  say(T.npc,.95,T.pitch||S.pitch,function(){", "  sayNpc(T.npc,.95,T.pitch||S.pitch,function(){")
     o = rep(o, "stopSay();say(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}", "stopSay();sayLulu(text,AZV.luStd,Math.min(2,PREF.pitch),cb?g(cb):null)}")   # タスク170: フォニックス(PHO)のルルは .65/.7/.8/.9 の古い速さだった。決定値(.95→1.15)にそろえる(rate 引数は無視)
     o = rep(o, "function luSayRaw(text,rate){say(text,rate||.8,Math.min(2,PREF.pitch))}", "function luSayRaw(text,rate){sayLulu(text,AZV.luStd,Math.min(2,PREF.pitch))}")   # タスク170: 同上(拍に合わせて鳴らす音節・語もルルの決定値の速さ)
