@@ -99,14 +99,22 @@ DECL_SENT_JP = ["これがわたしの約束だよ、ルル。", "ふたりで�
 assert ' '.join(DECL_SENT) == DECL and ''.join(DECL_SENT_JP) == DECL_JP and len(DECL_SENT) == len(DECL_SENT_JP) == 9, DECL_SENT
 
 # ---- 読み上げ確認（004 の S3。券で値段・大陸の数だけ変わる） ----
-def readback(price, cont):
+def readback_full(price, cont):   # 旧い読み上げ(58語・9文)。タスク180 で流れから外した。消さずに残す
     return ("Let me read it back. Round the world, business class. %s continents in thirty days. "
             "We leave from Haneda on the fifth, and my first destination is Nairobi. "
             "I have one large bag and a small one. The price is %s yen. "
             "Everything is right. I will take it. Please issue the ticket." % (cont, price))
-def readback_jp(price_jp, cont_jp):
+def readback_jp_full(price_jp, cont_jp):
     return ("読み上げます。世界一周、ビジネスクラス。30日で%s大陸。5日に羽田を出て、最初の目的地はナイロビ。"
             "大きいカバンが1つと小さいのが1つ。値段は%s円。すべて合っています。これにします。発券してください。" % (cont_jp, price_jp))
+# タスク180: 読み上げは3文(約34語)。券の中身(世界一周・クラス・大陸数と日数・出発日と行き先・値段)は残し、「読みます」「荷物」「合っています」は外す
+def readback(price, cont):
+    return ("Round the world, business class, %s continents in thirty days. "
+            "We leave Haneda on the fifth for Nairobi. "
+            "The price is %s yen, so please issue the ticket." % (cont.lower(), price))
+def readback_jp(price_jp, cont_jp):
+    return ("世界一周、ビジネスクラス、30日で%s大陸。5日に羽田を出て、ナイロビへ。"
+            "値段は%s円なので、発券してください。" % (cont_jp, price_jp))
 
 # 値段（素材集の数字。確認レベルB・確認日2026-11-12・公式未確認）
 PRICE = {
@@ -233,7 +241,24 @@ def add(D):
     assert F['moves'] == 16 and F['rail'] == 3 and F['flights'] == 13 and F['stops'] == 15 and len(ROUTE_STOPS) == 15
     assert [c for c, _ in ROUTE_STOPS][:2] == ['Nairobi', 'Doha'] and ROUTE_RAIL[0] == ('Rome', 'Zurich')
     stops = [c for c, _ in ROUTE_STOPS]
+    # ---- タスク180: 冒頭を半分にする。通常の流れの win_route は5往復。旧い19往復は win_route_full に残す(消さない。流れからは行かない)。
+    #      089の決まり「係員の吹き出しは1文まで」を守る(5往復とも1文)。規則4(同じ国3回)・5(10日〜1年)は、直前の世界一周デスクのカード(desk_rows)に全文が出ているので、ここでは言わない。
+    #      MOVES/STOPS の進行表示は残す: 航路は route=16 の1回で 1/16→16/16 と順に引く(1区間0.8秒)。寄港は stp=15。 ----
     scene(D, 'win_route', [
+        T("Rule one: you go the same way, and you come home to Japan.", "ルール1：同じ向きに進んで、日本に帰ってきます。",
+          "The same way, and home to Japan.", "同じ向きに進んで、日本に帰ります。"),
+        T("Rule two: a flight is one move, and a train ride is one move.", "ルール2：飛行機は1回、鉄道も1回と数えます。",
+          "A flight is one move. A train is one move, too.", "飛行機で1回。鉄道も1回。"),
+        T("Let's draw your trip around the world, and home to Japan.", "旅を地図に描きましょう。世界をまわって、日本へ。",
+          "%s flights and %s trains. %s moves." % (N[F['flights']].capitalize(), N[F['rail']], N[F['moves']]),
+          "飛行機が%d回と鉄道が%d回。移動は%d回です。" % (F['flights'], F['rail'], F['moves']), route=16),
+        T("Rule three: you can stop %s times at most." % N[RULE['stops']], "ルール3：寄港は%d回までです。" % RULE['stops'],
+          "%s stops. That is the limit." % N[F['stops']].capitalize(), "寄港は%dか所。上限ぴったりです。" % F['stops'], stp=15),
+        T("Your thirty-day trip fits every rule!", "あなたの旅は30日。すべてのルールに合っています！",
+          "Everything fits. Thank you!", "すべて合っています。ありがとう！"),
+    ], bg='rtmap', intro='Round-the-world ticket rules!')
+    assert F['flights'] == 13 and F['rail'] == 3 and F['moves'] == 16 and F['stops'] == 15 and RULE['stops'] == 15 and RULE['trip_days'] == 30
+    scene(D, 'win_route_full', [
         T("Round-the-world ticket rules!", "世界一周券のルールです！",
           "Rules! I'm ready.", "ルール！ いいですよ。"),
         T("Rule one: you go the same way, and you come home to Japan.", "ルール1：同じ向きに進んで、日本に帰ってきます。",

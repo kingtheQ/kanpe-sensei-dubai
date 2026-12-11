@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""タスク179(ロヴァニエミ DAY 9: オーロラの夜)の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_aurora179.py  (画面も撮る: 末尾に shots)
-見るもの: DAY 9 の流れから場面に入れる／タップで段階が進む／✕と自然終了の両方で夜の1枚へ戻る／WebGL なしでも開く(静止画)／進行データに影響しない。
+"""タスク179(ロヴァニエミ: オーロラの夜。指示書の「DAY 9」。タスク187で表の日がずれ、いまはスター10日目・oneworld 12日目)の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_aurora179.py  (画面も撮る: 末尾に shots)
+見るもの: その日の流れから場面に入れる／タップで段階が進む／✕と自然終了の両方で夜の1枚へ戻る／WebGL なしでも開く(静止画)／進行データに影響しない。
 確認できないこと: 実機の速さ(ここの描画はGPUなしのソフトウェア描画)・実機の音・指の感触。"""
 import os, re, sys, json, io
 sys.dont_write_bytecode = True
@@ -24,9 +24,10 @@ chk('aurora.js は保存・進行・マイクに触れない(localStorage・save
     not re.search(r'localStorage|sessionStorage|indexedDB|storeSave|finishScene|worldMark|\bsave\.|SpeechRecognition|fetch\(|XMLHttpRequest', code))
 trip_calls = sorted(set(re.findall(r'TRIP\.(\w+)', code)))
 chk('aurora.js が TRIP で呼ぶのは読むだけの3つ(state・rowOf・dayDone)', trip_calls == ['dayDone', 'rowOf', 'state'], trip_calls)
-tj = rd('tour-src/trip.js')
-chk('旅程は変えていない(スター9日目・oneworld12日目が rvn_night、まとまりは [rvn_hotel1, rvn_hotel2] のどちらか1本)',
-    "[9,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']]" in tj and "[12,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']]" in tj and "rvn_night:[['rvn_hotel1','rvn_hotel2']]" in tj)
+tj = rd('tour-src/trip.js'); NL0 = 'We waited, and the lights came.'
+chk('夜の1枚の一言は「見えた」側(星だけだった、とは言わない)', tj.count(NL0) == 2 and 'The sky was full of stars' not in tj)
+chk('旅程は変えていない(スター10日目・oneworld12日目が rvn_night、まとまりは [rvn_hotel1, rvn_hotel2] のどちらか1本)',
+    "[10,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']]" in tj and "[12,'RVN','city',2,'Lapland. Tonight we wait for the lights.',['rvn_night']]" in tj and "rvn_night:[['rvn_hotel1','rvn_hotel2']]" in tj)
 pages = ['tour/index.html'] + ['tour/%s/index.html' % d for d in sorted(os.listdir(os.path.join(ROOT, 'tour'))) if os.path.isfile(os.path.join(ROOT, 'tour', d, 'index.html'))]
 have = [p for p in pages if '__aurGate' in rd(p)]
 chk('オーロラが入るのはロヴァニエミのページだけ(横展開なし)', have == ['tour/rovaniemi/index.html'], have)
@@ -49,13 +50,14 @@ try{if(!localStorage.getItem('kd_prefs_v1'))localStorage.setItem('kd_prefs_v1',J
 """
 NOGL = "(function(){var g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t){if(/webgl/.test(String(t)))return null;return g.apply(this,arguments)}})();"
 STAR = [('HND', 'NBO'), ('NBO', 'DOH'), ('DOH', 'RVN'), ('RVN', 'ATH'), ('ATH', 'FCO'), ('FCO', 'ZRH'), ('ZRH', 'FRA'), ('FRA', 'LON'), ('LON', 'LIS'), ('LIS', 'JFK'), ('JFK', 'HNL'), ('HNL', 'AKL'), ('AKL', 'SYD'), ('SYD', 'SIN'), ('SIN', 'BKK'), ('BKK', 'HND')]
-def seed():   # スター編・8日目まで終えて、9日目の朝(ロヴァニエミ)
-    trip = {'v': 1, 'trip': 1, 'tk': 'star', 'day': 8, 'td': 9, 'ph': 'morning', 'bun': 1,
+def seed():   # スター編・9日目まで終えて、10日目の朝(ロヴァニエミ)。187 で表の日が1日ずれた(指示書179の「DAY 9」は、いまの DAY 10)
+    trip = {'v': 1, 'trip': 1, 'rev': 187, 'tk': 'star', 'day': 9, 'td': 10, 'ph': 'morning', 'bun': 1,
             'legs': [{'i': i, 'fr': a, 'to': b, 'd': None, 'f': 1 if i < 3 else 0, 'l': 1 if i < 3 else 0} for i, (a, b) in enumerate(STAR)], 'days': [], 'cur': {'led': [], 'pick': []}}
     seen = dict((v, 1) for v in ['rvn_immig1', 'rvn_bag1', 'rvn_lobby1', 'rvn_wifi1', 'rvn_bus1', 'rvn_village1', 'rvn_post1', 'rvn_santa1', 'rvn_reindeer1'])
     return ("if(!localStorage.getItem('kanpe-trip-v1')){localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1',%s)}"
             % (json.dumps(json.dumps(trip)), json.dumps(json.dumps({'seen': seen, 'ticket': 'star'}))))
 SNAP = "()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k)}return JSON.stringify(o)}"
+NL = 'We waited, and the lights came.'   # 夜の1枚のルルの一言(trip.js の NIGHTLINE。オーロラを見せたので「星だけ」とは言わない)
 OV = "()=>{var o=document.querySelector('.trip-ov');return o?o.innerText.replace(/\\s+/g,' ').slice(0,160):null}"
 INFO = "()=>window.__aurora.info()"
 srv = serve(ROOT); BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
@@ -76,8 +78,8 @@ with sync_playwright() as pw:
         pg.goto('%s/tour/rovaniemi/index.html?mr=0&fr=quiet%s' % (BASE, q)); pg.wait_for_function('!!window.__T'); pg.wait_for_timeout(700)
         return ctx, pg
     def to_aurora(pg, gate=True):
-        """DAY 9 の朝の1枚を閉じ、地図でホテルの夜に入り、場面を最後まで遊ぶ。オーロラ(か "Look.")が出たら止まる。gate=False はオーロラなしの比較用(夜の1枚で止まる)"""
-        o = pg.evaluate(OV); assert o and 'DAY 9' in o, o
+        """オーロラの夜の朝の1枚を閉じ、地図でホテルの夜に入り、場面を最後まで遊ぶ。オーロラ(か "Look.")が出たら止まる。gate=False はオーロラなしの比較用(夜の1枚で止まる)"""
+        o = pg.evaluate(OV); assert o and 'DAY 10' in o, o
         pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(500)
         if not gate: pg.evaluate("()=>{window.__aurGate=null}")
         pg.evaluate("()=>{window.__snd=[];var g=window.__ambGo;window.__ambGo=function(k){window.__snd.push(k);if(g)g(k)}}")
@@ -91,13 +93,13 @@ with sync_playwright() as pw:
             a = drive.step(pg); log.append(a); pg.wait_for_timeout(140)
         return vid, None, log
 
-    # ===== 1. ふつうのモード: DAY 9 → ホテルの夜 → "Look." → オーロラ → タップで段階 → 夜の1枚 =====
+    # ===== 1. ふつうのモード: オーロラの夜の朝 → ホテルの夜 → "Look." → オーロラ → タップで段階 → 夜の1枚 =====
     ctx, pg = openp('', seed())
     fs5 = pg.evaluate("()=>window.__aurora._fs(5)")
     a = norm(pfs); b = norm(fs5.replace('for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.55;}return v*1.;}', 'for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.55;}return v;}'))
     chk('シェーダは試作v13と同じ(コメントと空白を除いて一致。違いは fbm の末尾「*1.」だけ)', a == b, (len(a), len(b)))
     vid, s, log = to_aurora(pg)
-    chk('DAY 9: 地図の「ホテルの夜」から場面に入り、最後まで遊べる(場面は rvn_hotel1 か rvn_hotel2)', vid in ('rvn_hotel1', 'rvn_hotel2') and s is not None, (vid, s, log[-5:]))
+    chk('オーロラの夜(スター10日目): 地図の「ホテルの夜」から場面に入り、最後まで遊べる(場面は rvn_hotel1 か rvn_hotel2)', vid in ('rvn_hotel1', 'rvn_hotel2') and s is not None, (vid, s, log[-5:]))
     chk('場面のあと、夜の1枚の前に ルルの "Look." が出る(声も)', bool(s) and not s['ov'] and pg.evaluate("()=>window.__tts.indexOf('Look.')>=0||!!document.getElementById('aur')"), s)
     snap0 = pg.evaluate(SNAP)
     pg.wait_for_function("()=>window.__aurora.info().on", timeout=6000); pg.wait_for_timeout(1500)
@@ -125,16 +127,16 @@ with sync_playwright() as pw:
     chk('見ているあいだ・タップしても、保存データは1文字も変わらない', pg.evaluate(SNAP) == snap0)
     pg.mouse.click(195, 400); pg.wait_for_timeout(1500)
     n = pg.evaluate(OV); i = pg.evaluate(INFO)
-    chk('最後の星空でタップすると終わり、いつもの夜の1枚("Good night, King.")へ', (not i['on']) and i['last']['how'] == 'tap' and bool(n) and 'Good night' in n and 'DAY 9' in n, (i, n))
+    chk('最後の星空でタップすると終わり、いつもの夜の1枚(写真＋ルルの一言)へ', (not i['on']) and i['last']['how'] == 'tap' and bool(n) and NL in n and 'DAY 10' in n, (i, n))
     chk('終わったら音は場面の音へもどる', pg.evaluate("()=>window.__snd[window.__snd.length-1]") == 'hotel', pg.evaluate("()=>window.__snd.slice(-3)"))
     shot(pg, '06-night-card')
     end_a = json.loads(pg.evaluate(SNAP)); vid_a = vid
     pg.wait_for_timeout(1600); pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(2600)
     m = pg.evaluate(OV); st = json.loads(pg.evaluate("()=>localStorage.getItem('kanpe-trip-v1')"))
-    chk('夜の1枚を閉じると DAY 10 の朝(日数は今までどおり進む)', bool(m) and 'DAY 10' in m and st['day'] == 10 and st['td'] == 10, (m, st['day'], st['td'], st['ph']))
+    chk('夜の1枚を閉じると DAY 11 の朝(日数は今までどおり進む)', bool(m) and 'DAY 11' in m and st['day'] == 11 and st['td'] == 11, (m, st['day'], st['td'], st['ph']))
     pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(400)
     d2 = pg.evaluate("()=>[window.__aurora.due({pl:{id:'rhotel'},d:{}}),window.__aurora.due({pl:{id:'rvil'},d:{}})]")
-    chk('次の日にホテルへ入り直しても出ない・ほかの場所では出ない(DAY 9 の夜だけ)', d2 == [False, False], d2)
+    chk('次の日にホテルへ入り直しても出ない・ほかの場所では出ない(オーロラの夜だけ)', d2 == [False, False], d2)
     ctx.close()
 
     # ===== 2. 比較: オーロラなし(今までの流れ)と、保存データが同じになるか =====
@@ -150,7 +152,7 @@ with sync_playwright() as pw:
     # ===== 3. ✕ で抜ける =====
     ctx, pg = openp('', seed()); to_aurora(pg); pg.wait_for_function("()=>window.__aurora.info().on", timeout=6000); pg.wait_for_timeout(900)
     pg.click('#aurX'); pg.wait_for_timeout(900); n = pg.evaluate(OV); i = pg.evaluate(INFO)
-    chk('✕ で途中でも抜けて、夜の1枚へ', (not i['on']) and i['last']['how'] == 'x' and bool(n) and 'Good night' in n, (i, n))
+    chk('✕ で途中でも抜けて、夜の1枚へ', (not i['on']) and i['last']['how'] == 'x' and bool(n) and NL in n, (i, n))
     ctx.close()
 
     # ===== 4. 何もしないで最後まで(自然な終わり)。時間だけ早回し =====
@@ -161,7 +163,7 @@ with sync_playwright() as pw:
         if not i['on']: break
         ph.add(i['phase']); pg.wait_for_timeout(100)
     pg.wait_for_timeout(500); n = pg.evaluate(OV); i = pg.evaluate(INFO)
-    chk('触らなくても 出はじめ→広がる→最盛期→消える→星空 を通って自然に終わり、夜の1枚へ', (not i['on']) and i['last']['how'] == 'end' and ph == {0, 1, 2, 3, 4} and bool(n) and 'Good night' in n, (i, sorted(ph), n))
+    chk('触らなくても 出はじめ→広がる→最盛期→消える→星空 を通って自然に終わり、夜の1枚へ', (not i['on']) and i['last']['how'] == 'end' and ph == {0, 1, 2, 3, 4} and bool(n) and NL in n, (i, sorted(ph), n))
     ctx.close()
 
     # ===== 5. WebGL が使えない端末: 静止画で開く =====
@@ -174,11 +176,11 @@ with sync_playwright() as pw:
     NUM['fb_band_rgb'] = [round(x, 1) for x in col['band']]
     shot(pg, '07-fallback-still')
     pg.mouse.click(195, 400); pg.wait_for_timeout(1500); n = pg.evaluate(OV)
-    chk('静止画はタップで終わり、夜の1枚へ', bool(n) and 'Good night' in n and not pg.evaluate(INFO)['on'], n)
+    chk('静止画はタップで終わり、夜の1枚へ', bool(n) and NL in n and not pg.evaluate(INFO)['on'], n)
     ctx.close()
     ctx, pg = openp('', seed() + NOGL); to_aurora(pg); pg.wait_for_function("()=>window.__aurora.info().on", timeout=6000)
     pg.evaluate("()=>{window.__aurora._st().speed=25}"); pg.wait_for_timeout(2600); n = pg.evaluate(OV); i = pg.evaluate(INFO)
-    chk('静止画は触らなくても自然に終わり(20秒)、夜の1枚へ／✕でも抜けられる部品は同じ', (not i['on']) and i['last']['how'] == 'end' and bool(n) and 'Good night' in n, (i, n))
+    chk('静止画は触らなくても自然に終わり(20秒)、夜の1枚へ／✕でも抜けられる部品は同じ', (not i['on']) and i['last']['how'] == 'end' and bool(n) and NL in n, (i, n))
     ctx.close()
 
     # ===== 6. チェックモード: 直行口・途中で WebGL が失われたとき・重い端末のまね =====
@@ -193,7 +195,7 @@ with sync_playwright() as pw:
     ctx, pg = openp('&check=1&aurora=fb'); pg.wait_for_function("()=>window.__aurora.info().on", timeout=6000); i = pg.evaluate(INFO)
     chk('点検用 ?check=1&aurora=fb で静止画のほうを開ける', i['mode'] == 'fb' and i['why'] == 'forced', i); ctx.close()
     ctx, pg = openp('&aurora=1'); pg.wait_for_timeout(1500)
-    chk('ふつうのモードでは ?aurora=1 を打っても開かない(入口は DAY 9 の夜だけ)', not pg.evaluate(INFO)['on']); ctx.close()
+    chk('ふつうのモードでは ?aurora=1 を打っても開かない(入口はオーロラの夜だけ)', not pg.evaluate(INFO)['on']); ctx.close()
     ctx, pg = openp('&check=1&aurora=1'); pg.wait_for_function("()=>window.__aurora.info().on", timeout=6000); pg.wait_for_timeout(600)
     i0 = pg.evaluate(INFO); pg.evaluate("()=>{window.__fakeDt=60}"); lv = []
     for k in range(40):

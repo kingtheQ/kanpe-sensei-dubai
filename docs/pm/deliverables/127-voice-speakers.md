@@ -133,6 +133,22 @@
 | d_seat | となりの席のお客さん | en-GB-ElliotNeural | 0.95 | 男(p) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
 | ev_tourist | Traveler | en-GB-HollieNeural | 0.95 | 女(h) | 近いロケールの声から(その国の表の声では足りない) |
 
+## オーストラリア（syd）
+
+| 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |
+|---|---|---|---|---|---|
+| s_smart | SmartGateの係員 | en-GB-OliverNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| s_abf | 入国の係員 | en-AU-FreyaNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
+| s_quar | 検疫の係員 | en-AU-JoanneNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
+| s_train | 駅の係員 | en-GB-NoahNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| s_barista | バリスタ | en-AU-DarrenNeural | 0.95 | 男(n) | 表の役「駅・空港係員」 |
+| s_shop | おみやげ屋の店員 | en-AU-ElsieNeural | 0.95 | 女(n) | 表の役「店員」 |
+| s_front | フロントの係 / Front desk | en-GB-EthanNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| s_check | チェックインの係 | en-AU-CarlyNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
+| s_sec | 保安検査の係 | en-AU-DarrenNeural | 1.00 | 男(n) | 表の役「駅・空港係員」 |
+| s_pcheck | 出国の係 | en-AU-FreyaNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
+| s_board | 案内の係 | en-AU-JoanneNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
+
 ## フィンランド（rvn）
 
 | 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |
@@ -215,22 +231,6 @@
 | h_board | 案内係 | en-US-NancyNeural | 1.00 | 女(n) | その国の声から(標準ロケール)／隣の話者と声が重ならないよう別の声へ |
 | h_ticket | チェックインの係員 | en-US-DavisNeural | 1.00 | 男(n) | 表の役「農業申告・係員」 |
 | h_tsa | 保安検査の係員(TSA) | en-US-SaraNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-
-## オーストラリア（syd）
-
-| 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |
-|---|---|---|---|---|---|
-| s_smart | SmartGateの係員 | en-GB-OliverNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| s_abf | 入国の係員 | en-AU-FreyaNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
-| s_quar | 検疫の係員 | en-AU-JoanneNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
-| s_train | 駅の係員 | en-GB-NoahNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| s_barista | バリスタ | en-AU-DarrenNeural | 0.95 | 男(n) | 表の役「駅・空港係員」 |
-| s_shop | おみやげ屋の店員 | en-AU-ElsieNeural | 0.95 | 女(n) | 表の役「店員」 |
-| s_front | フロントの係 / Front desk | en-GB-EthanNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| s_check | チェックインの係 | en-AU-CarlyNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
-| s_sec | 保安検査の係 | en-AU-DarrenNeural | 1.00 | 男(n) | 表の役「駅・空港係員」 |
-| s_pcheck | 出国の係 | en-AU-FreyaNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
-| s_board | 案内の係 | en-AU-JoanneNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
 
 ## シンガポール（sin）
 

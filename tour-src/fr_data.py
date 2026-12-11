@@ -72,6 +72,47 @@ FRIENDS = [
       tr=None, evt=None),
 ]
 BY = dict((f['code'], f) for f in FRIENDS)
+
+# ---- タスク183: 友達13人の決め台詞(1人1文)。国・仕事・困りごとに即した、その人だけの一文。 ----
+# 使う所: ①友達になる場面の最後の友達の台詞(SIG＋連絡先を聞く一言 ASK。旧「Let us keep in touch! ...」13人同文をやめた) ②チャットの返しの既定(CHAT の dflt。旧「Ha ha, nice! ...」の同文をやめた)
+#        ③手紙の性格メモ(letter_data.PERSONA に「決め台詞」として足し、手紙にも1回入れる) ④友達になる場面の返し(あいさつ＋CHAT の bye。bye の日本語は BYE_JP)
+# 決まり: 個人名・店名・値段・時刻・数字を入れない(英文に数字なし)。13人ぜんぶ別の文。日本語は場面データの訳にだけ置く。
+SIG = {
+ 'doh': ("Come, my friend, the karak is always hot!", "おいで、友だち。カラクはいつも熱いよ！"),
+ 'rvn': ("Hold your wish gently, and the lantern will carry it.", "願いごとをそっと持って。ランタンが運んでくれるよ。"),
+ 'ath': ("In Greece, nobody eats alone. Opa!", "ギリシャでは、ひとりでは食べないの。オパ！"),
+ 'rom': ("One scoop is never enough, my friend!", "ひとすくいじゃ足りないよ、友だち！"),
+ 'zur': ("Sit down, relax, and let the hot chocolate do the talking.", "座って、ゆっくり。話はホットチョコレートにまかせよう。"),
+ 'fra': ("A warm pretzel in one hand, and a friend in the other!", "片手に温かいプレッツェル、もう片手に友だち！"),
+ 'lon': ("If you can hum it, you can sing it. Brilliant!", "ハミングできれば、歌える。すばらしい！"),
+ 'lis': ("Everything is better with a warm tart and no hurry.", "温かいタルトとのんびり。それだけで全部うまくいくの。"),
+ 'nyc': ("Slow down, my friend. The sunset is not going anywhere.", "ゆっくりね、友だち。夕日は逃げないよ。"),
+ 'hon': ("Breathe in, breathe out, and the day gets softer.", "吸って、吐いて。一日がやわらかくなるよ。"),
+ 'syd': ("No worries, mate. The next coffee is on me!", "気にしないで。次のコーヒーはおごるよ！"),
+ 'sin': ("Come hungry, and we will do the rest!", "おなかを空かせて来て。あとは任せて！"),
+ 'bkk': ("A garland is for luck, so wear it all the way home.", "花飾りは幸運のおまもり。家に着くまで着けていてね。"),
+}
+# 連絡先を聞く一言(その人の仕事に即した。「スマホはありますか」の13人同文をやめた)
+ASK = {
+ 'doh': ("Can I message you when the next pot is ready?", "次のポットができたら、メッセージしてもいい？"),
+ 'rvn': ("May I send you a little light by message, on a long night?", "長い夜には、小さな光をメッセージで送ってもいい？"),
+ 'ath': ("Give me your number, and I will message you when the table is full.", "番号を教えて。食卓がにぎやかになったら、メッセージするね。"),
+ 'rom': ("Do you have a phone? I will tell you the best flavor of the day.", "スマホはある？今日いちばんの味を教えるよ。"),
+ 'zur': ("Shall I message you when a seat by the window is free?", "窓ぎわの席が空いたら、メッセージしようか。"),
+ 'fra': ("Do you have a phone? I will message you before the next batch.", "スマホはある？次の焼きあがりの前にメッセージするよ。"),
+ 'lon': ("Can I message you the name of my next song?", "次の曲の名前を、メッセージしてもいい？"),
+ 'lis': ("Would you like a message when the tarts come out?", "タルトが焼けたら、メッセージしましょうか。"),
+ 'nyc': ("Want a message when the sun is almost down?", "日がしずむ前に、メッセージしようか？"),
+ 'hon': ("May I send you a message to remember to breathe?", "息をするのを思い出すメッセージを送ってもいい？"),
+ 'syd': ("Got a phone? I will message you a coffee heart.", "スマホある？コーヒーのハートをメッセージで送るよ。"),
+ 'sin': ("Can I message you when the chicken rice is hot?", "チキンライスが熱々になったら、メッセージしていい？"),
+ 'bkk': ("Shall I message you when you are back in Japan?", "日本にもどったら、メッセージしようか。"),
+}
+# チャットの最後の一言 bye(CHAT)の日本語。友達になる場面の返しの後ろにつく
+BYE_JP = {
+ 'doh': "あなたのために、熱いカップを取っておくよ。", 'rvn': "いい願いごとを持ってきてね！", 'ath': "オパ！食卓が待っているよ。", 'rom': "デザートの分も空けておいてね！",
+ 'zur': "席を取っておくよ。", 'fra': "プレッツェルを多めに持っていくよ。", 'lon': "君のために1曲弾くよ。", 'lis': "いちばんおいしいのを取っておくよ。",
+ 'nyc': "君のために、ゆっくりした曲を吹くよ。", 'hon': "深い呼吸を持ってきてね！", 'syd': "君にハートを作るよ。", 'sin': "ごはんは熱々だよ！", 'bkk': "よい空の旅を、友だち！"}
 # タスク159: 場面の友達の絵は3ゾーン法で約1.9頭身にした fr19h<頭px>-<国>.png(作り方 tour-src/art/prep_friends159.py)。チャットのアイコンは元の fr-<国>.png のまま。
 # FR19_CHIN = 元絵(高さ210)の上端〜あごの線の下端の画素数(=頭px。整形後も頭は無加工なので同じ)。場面での大きさは chat.js の frArt が「キングの頭×1.04」にそろえる
 FR19_CHIN = {'ath': 92, 'bkk': 95, 'doh': 96, 'fra': 92, 'hon': 90, 'lis': 92, 'lon': 95, 'nyc': 95, 'rom': 91, 'rvn': 84, 'sin': 94, 'syd': 92, 'zur': 92}
@@ -108,7 +149,7 @@ CHAT = {
         "A tip: some people put a bracelet on your hand, then want money. Keep your hands free and say: No, thank you!"],
   cands=["That sounds delicious!", "Thank you! I will come.", "No, thank you!"],
   react=[(['delicious', 'hungry', 'eat', 'food'], "Good, because there is a lot!"), (['come', 'sure', 'yes', 'ok', 'okay', 'great'], "Opa! See you there!"), (['no'], "Yes, just like that. Strong and friendly!")],
-  dflt="Ha ha, nice! Opa!", bye="Come hungry!",
+  dflt="Ha ha, nice! Opa!", bye="Opa! The table is waiting.",
   afterT="Did you say no, thank you? Great!", afterE="Opa! Thank you for coming."),
  'rom': dict(
   msgs=["Ciao! It is Gelato from Rome. I am in Zurich now!",
@@ -180,7 +221,7 @@ CHAT = {
         "A tip: if a tuk-tuk driver says the palace is closed today, do not believe it. Say: No, thank you. I will check myself!"],
   cands=["That sounds delicious!", "Thank you! I will come.", "No, thank you. I will check myself!"],
   react=[(['delicious', 'hungry', 'rice', 'eat'], "Good! There will be plenty."), (['come', 'sure', 'yes', 'ok', 'okay', 'great'], "Great! See you at the river!"), (['check', 'myself', 'no'], "Yes! Smile and walk on.")],
-  dflt="Ha ha, nice! See you tonight!", bye="Come hungry!",
+  dflt="Ha ha, nice! See you tonight!", bye="The rice will be hot!",
   afterT="You checked it yourself? Very smart!", afterE="Thank you for coming! The rice was great, right?"),
  'bkk': dict(
   msgs=["Hello, my friend! It is Garland from Bangkok.",
@@ -190,6 +231,10 @@ CHAT = {
   react=[(['thank', 'thanks'], "You are so welcome!"), (['back', 'again', 'see', 'come'], "I will wait for you with a big smile!")],
   dflt="Ha ha, nice! Take care!", bye="Safe flight, my friend!", afterT="", afterE=""),
 }
+
+# タスク183: チャットの返しの既定(キーワードに当たらなかった返事への一言)は、友達ごとの決め台詞にする(旧は「Ha ha, nice! See you ...!」の同文)
+for _c in CHAT:
+    CHAT[_c]['dflt'] = SIG[_c][0]
 
 # ---- 場面 ----
 # 友達の話者は fr_<code>、困りごとの相手は fr_n_<host>。声(SP)と絵(ART)は chat.js が組み立てる。
@@ -263,10 +308,12 @@ def add(D):
      'bkk': "Thank you. I will remember your flowers."}
     for f in FRIENDS:
         c = f['code']
-        pairs = MEET[c] + [OT("Let us keep in touch! Do you have a phone? I can send you messages.", "連絡を取り合いましょう！スマホはありますか。メッセージを送れますよ。", [
-            _opt('yes', "Yes! Here is my phone.", "はい！これが私のスマホです。", "Great! Now we are friends. I will message you soon!", "すてき！これで友だちですね。すぐにメッセージするね！"),
-            _opt('please', "Yes, please. Let us be friends!", "はい、ぜひ。友だちになりましょう！", "Sure! Friends for life. I will message you soon!", "もちろん！ずっと友だち。すぐにメッセージするね！"),
-            _opt('nice', MEETOPT[c], "ありがとう。忘れません。", "You are so kind. Here is my contact. See you soon!", "やさしいね。連絡先はここ。またね！")])]
+        # タスク183: 最後の友達の台詞は、その人の決め台詞(SIG)＋連絡先を聞く一言(ASK)。返しは、あいさつ＋その人の bye(旧13人同文の「I will message you soon!」をやめた)
+        bye, byejp = CHAT[c]['bye'], BYE_JP[c]
+        pairs = MEET[c] + [OT(SIG[c][0] + " " + ASK[c][0], SIG[c][1] + ASK[c][1], [
+            _opt('yes', "Yes! Here is my phone.", "はい！これが私のスマホです。", "Great! Now we are friends. " + bye, "すてき！これで友だちですね。" + byejp),
+            _opt('please', "Yes, please. Let us be friends!", "はい、ぜひ。友だちになりましょう！", "Sure! Friends for life. " + bye, "もちろん！ずっと友だち。" + byejp),
+            _opt('nice', MEETOPT[c], "ありがとう。忘れません。", "You are so kind. Here is my contact. " + bye, "やさしいね。連絡先はここ。" + byejp)])]
         ev(D, 'fr_%s_meet' % c, f['name'], f['meet']['bg'], 'fr_%s' % c, pairs, fx='ding')
 
     # ---------------- 困りごと(host国のページ。1往復+反応) ----------------

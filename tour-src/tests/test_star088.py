@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         seq, fin = run_flow(pg, strat, pk, ct)
         print('   流れ:', ' > '.join(seq))
         chk('[%s] 発券はスター(ticket=%s)' % (name, fin['tk']), fin['tk'] == 'star' and fin['done'] and not fin['err'], fin['err'])
-        chk('[%s] ow の値段・読み上げ・券の場面に入らない' % name, not [v for v in seq if re.search(r'ow[45]|ticket_ow', v)] and seq[-1] == 'ticket_star', seq[-4:])
+        chk('[%s] ow の値段・読み上げ・券の場面に入らない' % name, not [v for v in seq if re.search(r'ow[45]|ticket_ow', v)] and seq[-1] in ('win_name', 'ticket_star'), seq[-4:])   # 180: ticket_star の会話は飛ばす(終わり処理だけ)。最後は win_name か、そのあとの ticket_star(会話0往復)
         chk('[%s] 値段=star・読み上げ=star' % name, 'win_price_star' in seq and 'win_rb_star' in seq)
         i = {v: (seq.index(v) if v in seq else -1) for v in ['win_c1', 'win_route', 'win_price_star']}
         chk('[%s] 地図とルール(win_route。089で合体)が、はじめての人のあと・値段の前 %s' % (name, i), 0 <= i['win_c1'] < i['win_route'] < i['win_price_star'])
