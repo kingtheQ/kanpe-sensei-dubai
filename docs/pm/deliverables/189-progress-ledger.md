@@ -11,9 +11,10 @@
 | 着手 | 2026-12-12 07:4x（JST） |
 
 ## いまの状態
-- 着手直後。エンディング（tour-src/ending.js・trip.js）と test_ending185 / test_settle032 を読んでいる。
+- 実装・テスト・報告（`189-report-v1.md`）まで完了。push前に最新 main（7f0fef8＝タスク190・195の台帳のみ）を取り込み、`build.py` で全ページを作り直して再テスト済み。
+- 新規 `test_money189.py` 24項目OK。`test_settle032` 12／`test_decl116` 94／`test_trip030_ending`／`test_rest032` 13 は回帰0。
+- 判断待ち8件は報告に記載。`test_ending185.py` は main に存在しない（報告に記載）。
 
 ## 次にやること
-1. 現状のエンディングの流れ（精算→アルバム）と TRIP.settle()/settleExtra() の実データを確認。
-2. 内訳ページ（入口ボタン1つ・任意・読み上げなし）を実装。
-3. テスト追加・回帰確認・報告（189-report-v1.md）・最新 main 取り込み→作り直し→プッシュ。
+1. push（直前にもう一度 `git fetch` で main が動いていないか確認。動いていれば取り込み→作り直し→再テスト）。
+2. PM（おちゃ）が報告の判断待ちを見る。
