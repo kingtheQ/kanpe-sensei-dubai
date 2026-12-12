@@ -7,7 +7,6 @@
 if(!window.__CHK)return;
 /*C149DATA*/
 /*CIDXDATA*/
-var OTHER_HREF='__OTHER_HREF__',OTHER_LABEL='__OTHER_LABEL__';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
 var css=document.createElement('style');
@@ -127,8 +126,10 @@ function c149open(r){
  Object.keys(MODES).forEach(function(m){MODES[m].p.forEach(function(p){if(!f&&p.hub&&p.tbl&&Object.keys(p.tbl).some(function(k2){return SLOTS4.some(function(s2){return p.tbl[k2][s2]===v})}))f=p})});
  if(f){close();var m1=modeOf(f.id);if(m1&&MODE!==m1)setMode(m1);G.at=f.id;showMap();enterPlace(f.id);runStory(v);return true}
  return false}
+/* タスク199: 「CAアナウンス(羽田の機内)」は羽田の機内の場面(PBY.hplane と PA)があるページ(tour/)だけで開ける。ほかの都市ページでは、開けないボタンではなく tour/ へ移って開く */
+function c149here(r){return r.c===C149M||(r.k==='pa'&&!!PBY.hplane&&!!window.PA&&!!PA.chk)}
 function c149go(r){
- if(r.c===C149M||(r.k==='pa')){if(!c149open(r)){build();pan.hidden=false;var w=el('p','pd','この場面はここから直接は開けませんでした: '+r.v);pan.insertBefore(w,pan.children[2])}return}
+ if(c149here(r)){if(!c149open(r)){build();pan.hidden=false;var w=el('p','pd','この場面はここから直接は開けませんでした: '+r.v);pan.insertBefore(w,pan.children[2])}return}
  location.href=C149R+(r.c==='nbo'?'':r.c+'/')+'?check=1&chk149='+encodeURIComponent(r.v)}
 function c149auto(){
  var m=location.search.match(/[?&]chk149=([^&#]*)/);if(!m)return;
@@ -161,7 +162,7 @@ function c149sec(){
    rw.appendChild(el('div','wh',head));
    if(r.why)rw.appendChild(el('div','wh pd',r.why));
    var bt=el('div','row');
-   if(!r.why&&r.k!=='none'){var j=el('button','',(r.c===C149M||r.k==='pa')?'ここで開く':(C149.cities[r.c]||r.c)+'へ移って開く');j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)}
+   if(!r.why&&r.k!=='none'){var j=el('button','',c149here(r)?'ここで開く':(C149.cities[r.c]||r.c)+'へ移って開く');j.type='button';j.addEventListener('click',function(){c149go(r)});bt.appendChild(j)}
    var tg=el('button',done?'dn':'',(done?'☑':'☐')+' 確認済み');tg.type='button';tg.setAttribute('aria-pressed',done?'true':'false');
    tg.addEventListener('click',function(){c149tog(it.key,tg,t.n)});
    bt.appendChild(tg);rw.appendChild(bt);return rw}
@@ -212,12 +213,12 @@ function build(){
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
+ if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルの先頭(都市インデックスの前)に出す。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(cidxSec());
  pan.appendChild(c149sec());
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
- if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
- if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
- if(typeof carlTest==='function'){pan.appendChild(el('h3','','カールおじさん(遭遇をすぐ出す)'));var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク167: tour/ だけ出る。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
+ if(typeof rhyEnter==='function'){var rr=el('div','row');rr.appendChild(sbtn('【旧デモ】リズムタップ(合宿)',function(){rhyEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rr)}   /* タスク155: tour/(合宿のあるページ)だけ出る */
+ if(typeof mthEnter==='function'){var rm=el('div','row');rm.appendChild(sbtn('【旧デモ】口の形 u-e(合宿)',function(){mthEnter(function(){start(PBY.camp,'camp_demo1')})}));pan.appendChild(rm)}   /* タスク161: tour/(合宿のあるページ)だけ出る */
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
@@ -231,9 +232,10 @@ function build(){
   [['m','朝 5-10時'],['d','昼 11-16時'],['e','夕 17-20時'],['n','夜 21-4時']].forEach(function(q){rt.appendChild(sbtn(q[1],function(){TOD.set(q[0]);build()},cur===q[0]))});
   pan.appendChild(rt);pan.appendChild(el('p','','いまの時間帯: '+TOD.now()+'(現地 '+TOD.hour()+'時'+(cur?'・選択中':'・自動')+')。背景は 朝・昼=昼版 / 夕・夜=夜版。'))}
  pan.appendChild(el('h3','','ページ'));
- var r2=el('div','row'),a=el('a','b',OTHER_LABEL+'へ(点検モードのまま)');a.href=OTHER_HREF;r2.appendChild(a);
+ var r2=el('div','row');
+ (function(){var cs=CIDX.cities,i=-1,k;for(k=0;k<cs.length;k++)if(cs[k].id===CIDX.city)i=k;   /* タスク199: 前後の都市は全都市インデックス(CIDX)の並びから作る。手書きの隣り合わせはない */
+  [[i-1,'前の都市'],[i+1,'次の都市']].forEach(function(q){var c=cs[q[0]];if(!c)return;var a=el('a','b',q[1]+': '+c.n+'(点検モードのまま)');a.href=C149R+(c.id==='nbo'?'':c.id+'/')+'?check=1';r2.appendChild(a)})})();
  var a2=el('a','b','通常モードで開く');a2.href=location.pathname;r2.appendChild(a2);
- /*CHKX*/
  r2.appendChild(sbtn('専用の記録を消す',function(){if(window.__chkReset)window.__chkReset();location.reload()}));
  pan.appendChild(r2);
  Object.keys(MODES).forEach(function(k){

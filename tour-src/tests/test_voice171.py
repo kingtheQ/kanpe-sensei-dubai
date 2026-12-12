@@ -129,7 +129,7 @@ with sync_playwright() as pw:
             harvest(p, tag + ':' + lb)
             p.evaluate("()=>{try{__T.G.sid++}catch(e){}}")
     p = mk(br, '/tour/?check=1&mr=0')
-    run_rows(p, 'nbo', ['win_decl', 'nbo_pool', 'nbo_show', 'hroom', 'camp_demo1', '口の形 u-e(合宿)', 'リズムタップ(合宿)'], 9)
+    run_rows(p, 'nbo', ['win_decl', 'nbo_pool', 'nbo_show', 'hroom', 'camp_demo1', '【旧デモ】口の形 u-e(合宿)', '【旧デモ】リズムタップ(合宿)'], 9)
     run_rows(p, 'nbo', ['カール 1回目'], 22)
     p.context.close()
     p = mk(br, '/tour/singapore/?check=1&mr=0')
@@ -175,7 +175,7 @@ with sync_playwright() as pw:
 
 tags = sorted(set(':'.join(t.split(':')[:2]) for t, _, _ in LUSSML))
 print('     ルルの合成があった経路:', tags)
-for want in ('nbo:win_decl', 'nbo:nbo_pool', 'nbo:camp_demo1', 'nbo:口の形 u-e(合宿)', 'nbo:カール 1回目'):
+for want in ('nbo:win_decl', 'nbo:nbo_pool', 'nbo:camp_demo1', 'nbo:【旧デモ】口の形 u-e(合宿)', 'nbo:カール 1回目'):
     chk('r2 %s でルルが Azure の声で話した' % want, any(t.startswith(want) for t, _, _ in LUSSML))
 allok = all('pitch="-6%"' in x and 'en-US-AnaNeural' in x and f == 3 for _, x, f in LUSSML)
 chk('r2 ルルの合成は全部 Ana・ピッチ -6%%・48kHz/192kbps(%d件)' % len(LUSSML), bool(LUSSML) and allok, [(t, x[-160:], f) for t, x, f in LUSSML if not ('pitch="-6%"' in x and f == 3)][:3])

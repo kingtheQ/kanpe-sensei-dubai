@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     ctx, pg = openp('', '&check=1')
     pg.evaluate("()=>__T.showMap()"); pg.evaluate("()=>{try{__T.startCamp()}catch(e){}}"); pg.wait_for_timeout(900)
     t = pg.evaluate("()=>(document.getElementById('phoTitle')||{}).textContent||''")
-    chk('チェックモードのフォニックスの題は従来どおり「強化合宿 ・ …」', t.startswith('強化合宿'), t)
+    chk('チェックモードのフォニックスの題も通常と同じ「フォニックス」(タスク199: 「強化合宿 ・」を外した)', t.startswith('フォニックス') and '強化合宿' not in t, t)
     ctx.close(); br.close()
 print('\n失敗', len(bad), bad)
 sys.exit(1 if bad else 0)

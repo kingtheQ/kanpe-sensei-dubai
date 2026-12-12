@@ -118,7 +118,7 @@ EIKAI = [
 # 合宿(マッチョルル教室)デモ版(タスク078): チェックモード(?check=1)からだけ入る独立場面。TOUR_IDS・到着/空港の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない。
 # 入口の仕組み(失敗ポイントが尽きると強制的に発音教室へ=案B第4項)は未決定なので作らない
 CAMP = [
- place('camp', '合宿(マッチョルル教室)', 'hall', 50, 50, '💪', ['合宿', 'マッチョルルの教室(デモ)'], ['camp_demo1'])]
+ place('camp', '【旧デモ】合宿(マッチョルル教室)', 'hall', 50, 50, '💪', ['合宿', 'マッチョルルの教室(デモ)'], ['camp_demo1'])]
 AIR = [
  place('java', 'Java House', 'cafe', 71, 39, '☕', ['Java House', 'ラテとケーキ・値段は架空'], ['nbo_java1', 'nbo_java2']),
  place('art', 'Artcaffe', 'cafe', 31, 55, '🥐', ['Artcaffe', 'パンとジュース・値段は架空'], ['nbo_art1', 'nbo_art2']),
@@ -689,7 +689,7 @@ MODES={sage:{p:PLACES_SAGE,b:'🧙 賢者',h:'達人賢者の広間<small>世界
  air:{p:PLACES_NAIR,b:'✈ 空港',h:'ナイロビの空港<small>出発までの時間</small>',snd:'nbo'},
  dep:{p:PLACES_NDEP,b:'🛫 出発',h:'ナイロビから出発<small>チェックインから機内まで</small>',snd:'nbo'},
  eikai:{p:PLACES_EIKAI,b:'☕ 英会話',h:'英会話カフェ<small>ナイロビの小さなカフェ</small>',snd:'cafe'},   /* 068: チェックモードだけ(タブは通常は隠す) */
- camp:{p:PLACES_CAMP,b:'💪 合宿',h:'合宿<small>マッチョルルの教室(デモ)</small>',snd:'hall'}};   /* 078: チェックモードだけ(タブは通常は隠す) */
+ camp:{p:PLACES_CAMP,b:'💪 旧デモ:合宿',h:'旧デモ:合宿<small>マッチョルルの教室</small>',snd:'hall'}};   /* 078: チェックモードだけ(タブは通常は隠す) */
 """
 MAIN_DOH = r"""
 /* ===== 世界一周編: ドーハ(到着・街・出発。タスク023 で街と出発を追加) ===== */
@@ -1530,6 +1530,8 @@ def trip_patches(o, page):
     o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent=",
             "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent=")
     o = rep(o, "function startCamp(){\n var fromMap=", "function startCamp(){\n if(TRIP.restToday())return;\n var fromMap=")
+    o = rep(o, "'✈ 強化合宿 ・ 言えなかった単語 '+n+'語'", "'【旧デモ】強化合宿 ・ 言えなかった単語 '+n+'語'")
+    o = rep(o, '<button id="boothBtn" class="boothbtn" type="button">✈ 強化合宿</button>', '<button id="boothBtn" class="boothbtn" type="button">【旧デモ】強化合宿</button>')   # タスク199: 通常プレイにない入口(チェックモードだけ)は「旧デモ」と明示
     # スパルタ時間(タスク032 / 020-8): 強化合宿(マップから入るもの)を終えたら、スパルタの日はその日が終わる。ふつうの日は何も起きない
     o = rep(o, "location.href='../guam/#w=1';return}showMap();return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}",
             "location.href='../guam/#w=1';return}showMap();if(!P.sample)TRIP.spartaDone(function(){});return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}")
@@ -1830,25 +1832,31 @@ def common(o, tz):
     o = rep(o, "save.carl=s0.carl;", "save.carl=s0.carl;if(s0&&s0.ck&&typeof s0.ck==='object'&&!Array.isArray(s0.ck)){var ck0={};Object.keys(s0.ck).slice(0,40).forEach(function(k){if(/^[a-z]{1,12}$/.test(k)&&s0.ck[k]===1)ck0[k]=1});save.ck=ck0}")
     o = rep(o, "function storeSave(){", _rd('carl_count.js') + "\nfunction storeSave(){")
     o = rep(o, "function luSayCue(T){\n later(450,", "function luSayCue(T){\n carlCount();\n later(450,")   # ルルが代わりに言った(ヘルプ・自動救済)を裏で数える
-    # 旧「ルル5回で合宿」をやめる(通常モード): ヘルプは回数なし・使い切りなし(「強化合宿へ」に変わらない)。チェックモードは従来のまま(点検用)
-    o = rep(o, "var h=el('button','btn help'),left=save.help;h.type='button';", "var h=el('button','btn help'),left=save.help;h.type='button';if(!window.__CHK){h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});panel.appendChild(h);return}")
-    o = rep(o, "if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||save.help<=0)return;\n G.phase='help';save.help--;", "var NH=!window.__CHK;if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||(!NH&&save.help<=0))return;\n G.phase='help';if(!NH)save.help--;")
-    o = rep(o, "if(hb)hb.textContent=save.help>0?", "if(hb)hb.textContent=NH?'ヘルプ':save.help>0?")
-    o = rep(o, "st.textContent='るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'", "st.textContent=NH?'るるが かわりに いうよ':'るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'")
+    # 旧「ルル5回で合宿」をやめる: ヘルプは回数なし・使い切りなし(「強化合宿へ」に変わらない)。タスク199: チェックモードも通常と同じ(「残り○回」を出さない。分岐なし)
+    o = rep(o, r"""function addHelp(T){
+ var h=el('button','btn help'),left=save.help;h.type='button';
+ if(left>0){h.textContent='ヘルプ\u3000残り'+left+'回';h.addEventListener('click',function(){useHelp(T)})}
+ else{h.classList.add('camp');h.textContent='\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){startCamp()})}
+ panel.appendChild(h)}""", r"""function addHelp(T){
+ var h=el('button','btn help');h.type='button';h.textContent='ヘルプ';h.addEventListener('click',function(){useHelp(T)});
+ panel.appendChild(h)}""")
+    o = rep(o, "if((G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')||save.help<=0)return;\n G.phase='help';save.help--;", "if(G.phase!=='cue'&&G.phase!=='retry'&&G.phase!=='assist')return;\n G.phase='help';")
+    o = rep(o, r"""var hb=panel.querySelector('.btn.help');if(hb)hb.textContent=save.help>0?'ヘルプ\u3000残り'+save.help+'回':'ヘルプ\u3000つかいきった';""", "")
+    o = rep(o, "st.textContent='るるが かわりに いうよ(ヘルプ のこり '+save.help+'回)'", "st.textContent='るるが かわりに いうよ'")
     # ---- タスク171: 通常モード(?check=1 なし)のプレイヤー向けの画面に「合宿」の語・ヘルプの回数を出さない(チェックモードは点検用に従来どおり) ----
     #      通常モードで残っていた入口: スパルタの日(trip.js の hooks.sparta → startCamp)のフォニックス画面・設定の音量の名前・設定の「いま ひらいている ところ」
     o = rep(o, "function phoTitleFor(){return PHO.stage===1?'強化合宿 ・ フォニックス':(PHO.stage===2?'強化合宿 ・ たんご':'強化合宿 ・ ぶん')}",
-            "function phoTitleFor(){var c=window.__CHK?'強化合宿 ・ ':'';return c+(PHO.stage===1?'フォニックス':(PHO.stage===2?'たんご':'ぶん'))}")
+            "function phoTitleFor(){return (PHO.stage===1?'フォニックス':(PHO.stage===2?'たんご':'ぶん'))}")
     o = rep(o, '<span id="phoTitle">強化合宿 ・ フォニックス</span>', '<span id="phoTitle">フォニックス</span>')
     o = rep(o, "if(v==='pho')return '強化合宿 ① フォニックス';if(v==='scene')return G.camp?'強化合宿':'会話の場面';",
-            "if(v==='pho')return window.__CHK?'強化合宿 ① フォニックス':'フォニックス';if(v==='scene')return G.camp?(window.__CHK?'強化合宿':'会話の場面'):'会話の場面';")
+            "if(v==='pho')return 'フォニックス';if(v==='scene')return '会話の場面';")
     o = rep(o, "sSlider('リズムの おと(強化合宿)','beat')", "sSlider('リズムの おと','beat')")
     # ---- タスク174: 発音練習の入口はカールの遭遇だけ(通常モード)。土台(ドバイ編)から来た「?camp=1 で合宿をすぐ始める」口は、世界一周編では
     #      チェックモードだけにする(グアム編のボタンの行き先は dubai/ で、tour/ へのリンクは無い。URL を打った時だけの入口だった)。土台を持たないページは何もしない
     a174 = "if(/[?&]camp=1/.test(location.search))setTimeout("
     if a174 in o: o = rep(o, a174, "if(window.__CHK&&/[?&]camp=1/.test(location.search))setTimeout(")
-    o = rep(o, "setMsgInstant('強化合宿 '+list.length+'もん','Lulu 先生');", "setMsgInstant((window.__CHK?'強化合宿 ':'')+list.length+'もん','Lulu 先生');")
-    o = rep(o, "st.textContent='強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ'", "st.textContent=window.__CHK?'強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ':'おわり！'")
+    o = rep(o, "setMsgInstant('強化合宿 '+list.length+'もん','Lulu 先生');", "setMsgInstant(list.length+'もん','Lulu 先生');")
+    o = rep(o, "st.textContent='強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ'", "st.textContent='おわり！'")
     # 場所の移動(地図で別の場所へ歩いたあと)に、カールが現れるか聞く(carl.js があるページだけ)
     o = rep(o, "setTimeout(function(){enterPlace(id)},800)}", "setTimeout(function(){if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)},800)}")
     # 短い音の並びを鳴らす口(カールのテーマ carl_theme.js が使う。効果音と同じ部品・BGM と同じ出口・音オフなら鳴らない)
@@ -1953,7 +1961,7 @@ def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差
 # ---------- ナイロビ(tour/index.html) ----------
 dn = dict(sub('sage_')); dn.update(sub('ticket_')); dn.update(sub('win_')); dn.update(sub('nbo_')); dn.update(sub('hnd_')); dn.update(sub('camp_'))
 main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HND_DEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), ids=J(TOUR_IDS))
-main += _rd('check.js', main, 'nbo').replace('__OTHER_HREF__', 'doha/?check=1').replace('__OTHER_LABEL__', 'ドーハ')
+main += _rd('check.js', main, 'nbo')
 main += art_js('assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,h=S&&S.hub&&S.ctx&&S.ctx.bg,v=String(S&&S.vid||''),k=/2$/.test(v)?'2':'1';if(g==='rtdesk')return'deskrtw';if(v==='nbo_ev_shop1')return'nzakka';if(/^nbo_/.test(v)){if(g==='checkinQ')return'ncheckin'+k;if(g==='security')return'nsec'+k;if(g==='duty')return'nduty'+k;if(g==='lounge')return'nlounge'+k;if(g==='gate')return'ngate'+k;if(g==='cabinQ')return'cabinQ';if(g==='javaK')return'javaK';if(g==='artK')return'artK'}if(/^hnd_/.test(v)){if(g==='checkinT')return'hcheckin_st';if(g==='checkinQ')return'hcheckin_ow';if(g==='security')return'hsec';if(g==='immigH')return'hexit';if(/^hnd_plane_/.test(v)){if(g==='cabinQ')return'hcabin_ow';if(g==='cabinT')return'hcabin_st'}}if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(/^hnd_ev_ca_/.test(v))return 'cabinseat';if(/^hnd_ev_meal_/.test(v))return 'cabinmeal';if(g==='eikaiK')return'eikai';if(g==='campK')return'camp';return g==='npool'?'npool':g==='npoolq'?(TOD.isDay()?'npoolD':'npoolq'):g==='nbar'?'nbar':g==='nbarq'?'nbarQ':(h==='nlobby'||g==='nlobby')?'nlobby':g==='nsong'?'nsong':g==='safariK'?'nsafari':g==='marketK'?'nmarket':g==='nroom'?'nroom':g==='sim'?'simshop':(g==='sage'||h==='sage')?'sage':((g==='tdesk'||g==='rtmap')?'ticket':(g==='taxi'?'nairobi':(g==='immig'?'immig':(g==='baggage'?'bagclaim':(g==='hgateOW'?'hgate_ow':(g==='hgateST'?'hgate_st':null))))))}")   # 羽田の出発(タスク067): vid が hnd_ のとき bg checkinQ→hcheckin_ow・security→hsec・immigH→hexit、機内の会話(hnd_plane_)は cabinQ→hcabin_ow・cabinT→hcabin_st(hnd_ev_ca_/hnd_ev_meal_ の cabinseat・cabinmeal は従来どおり)。本編側だけ。# ナイロビ出発まわり(タスク054: bg が checkinQ/security/duty/lounge/gate で vid が nbo_ のとき。羽田・ドーハの同名の bg は対象外。末尾の 2 で2つ目の配置)・羽田の出発ゲート(タスク043。券で絵が出し分け)・賢者の広間(sage_1〜3の会話・賢者のメニュー)・チケット売り場(窓口の全場面 ticket_*・win_*。bg が tdesk か rtmap。タスク041)・ナイロビ到着(タクシー乗り場)・入国審査・手荷物受け取り(bg が baggage。ナイロビだけ。タスク045)
 main += chat_js('hnd', 'assets/art/')   # タスク123: 世界の友達とスマホチャット
 main += _rd('phocard.js').replace('/*PCDATA*/null', J(phocard_data.pick_payload()))   # タスク128: 失敗した音→フォニックスカード(43枚)の選び方(画面・通信・保存に触らない部品。camp.js が使う)
@@ -2064,9 +2072,7 @@ o = camp161_patches(o)   # タスク078・083・161・164 の差しこみ(タス
 o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;", "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();if(typeof DREC!=='undefined')DREC.echoArm();r.start();listening=true;")
 o = rep(o, "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){", "function onPass(){\n if(typeof DREC!=='undefined'&&DREC.echoPass(onPass))return;\n if(G.scene&&G.scene.d&&G.scene.d.camp78){")
 o = rep(o, "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n", "function onFail(){\n if(typeof DREC!=='undefined')DREC.echoFail();\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
-# ---- 合宿のカード(タスク128): ルルのヘルプを使い切ったあとの「強化合宿へ」(addHelp のボタン)だけ、マッチョルルの合宿(カード1枚)につなぐ。
-#      マップのボタン(言えなかった単語)・スパルタの日の入口は今までの強化合宿のまま(カードが出るのは「ヘルプを使い切ったとき」だけ)。ナイロビ(tour/)だけ
-o = rep(o, "h.textContent='\\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){startCamp()})}", "h.textContent='\\u2708 強化合宿へ(ヘルプが もどる)';h.addEventListener('click',function(){gsFromHelp()})}")
+# ---- 合宿のカード(タスク128): 「ヘルプを使い切ったあとの強化合宿へ」の入口は、タスク199で ヘルプの回数ごと無くなった(addHelp はいつも『ヘルプ』。camp.js の gsFromHelp は呼ばれない)。
 o = rep(o, "if(typeof gsOff==='function')gsOff();\n G.view='map';", "if(typeof gsOff==='function')gsOff();if(typeof DREC!=='undefined')DREC.off();\n G.view='map';")   # 116: 地図に出るとき、録音と再生をやめる
 # 羽田の機内の会話が終わったとき、ほかの出来事より先に差しこむ(最初の長距離便で1回)
 o = rep(o, "if(evGate('after',S.pl.id,function(){G.scene=S;finishScene()}))return}",
@@ -2091,7 +2097,7 @@ dd = sub('doh_')
 # ドーハの外の絵の昼夜(dohNight)も 旅の中の現地時刻(タスク032 / 020-3)
 BGD_T = rep(BGD, "var h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Qatar',hour:'2-digit',hourCycle:'h23'}).format(new Date());", "var h=TRIP.hourNow('Asia/Qatar');")
 main = MAIN_DOH % dict(dlg=J(frm(dd, 'doh')), sp=SPD, bg=BGD_T, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(DARR), city=J(DCITY), dep=J(DDEP), ids=J(DOH_IDS))
-main += _rd('check.js', main, 'doha').replace('__OTHER_HREF__', '../?check=1').replace('__OTHER_LABEL__', 'ナイロビ')
+main += _rd('check.js', main, 'doha')
 main += art_js('../assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,v=String(S&&S.vid||'');if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(v==='doh_city_h1')return'hotel';if(v==='doh_city_c1'||v==='doh_city_c2'||v==='doh_city_c3'||v==='doh_ev_j_ask')return'dcorn';if(/^doh_city_t[123]$/.test(v)||v==='doh_ev_h_prayer'||v==='doh_city_s2')return'dalley';if(/^doh_city_s[13]$/.test(v))return'dsouq';if(v==='doh_sim2')return'dsim2';if(v==='doh_city_h4')return'hotel2';var m={dbag:'dbag',dsim:'dsim',dtaxi:'dtaxi',dmetro:'dmetro',chotel:'dlobby',crest:'drest',cbreak:'dbreak',dcheck:'dcheck',dsouth:'dsouth',dtrain:'dtrain',dorch:'dorch',dlng:'dlng',dgate:'dgate',dcabin:'dcabin'};if(/^doh_/.test(v)&&g&&m[g])return m[g];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='dtaxi'||h==='dgate')return h;return null}")   # 残り23場面+ハブ2つ(タスク133): 場面の bg で振り分け(doh_sim2 は列のとなりの人=dsim2・doh_city_h4 のチェックアウトは h1 と同じフロントの絵=hotel2)。ハブ(乗り場 dtaxi・ゲート dgate)は S.hub の ctx.bg。# ホテルのフロント / 入国審査・出国審査の実画(タスク064。bg が dimmig で vid が doh_ のとき) / コルニーシュ(タスク070) / スークの路地(夜。t1〜t3と割りこみ「祈り」。タスク071) / スークの広場(昼。店の3場面を店先の広場の絵で統一。タスク071)
 main += chat_js('doh', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Qatar'))
@@ -2139,7 +2145,7 @@ print('missing IPA:', missing)
 # ---------- ロヴァニエミ(tour/rovaniemi/index.html。タスク065) ----------
 dr = sub('rvn_')
 main = MAIN_RVN % dict(dlg=J(frm(dr, 'rvn')), sp=SPR, bg=BGR, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(RARR), stay=J(RSTAY), dep=J(RDEP), ids=J(RVN_IDS))
-main += _rd('check.js', main, 'rovaniemi').replace('__OTHER_HREF__', '../doha/?check=1').replace('__OTHER_LABEL__', 'ドーハ').replace('/*CHKX*/', "var a3=el('a','b','アテネへ(点検モードのまま)');a3.href='../athens/?check=1';r2.appendChild(a3);")
+main += _rd('check.js', main, 'rovaniemi')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='rvn_ev_shop2')return'rsouv';return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':null}")   # 実画: 到着ロビー(rovaniemi-arrivals-v1.png＋オーロラ strip)・村の広場(072。オーロラ・煙・きらめき)・郵便局(072。暖炉の炎)。ほかはコード描画
 main += chat_js('rvn', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 main += _rd('aurora.js')   # タスク179: オーロラの夜(DAY 9。ホテルの夜の場面がその日を終えるとき、夜の1枚の前に全画面で。WebGL。使えないときは静止画)
@@ -2191,7 +2197,7 @@ print('missing IPA (all):', missing)
 # ---------- アテネ(tour/athens/index.html。タスク090 到着・タスク091 街と出発) ----------
 da = sub('ath_')
 main = MAIN_ATH % dict(dlg=J(frm(da, 'ath')), sp=SPA + SPMER, bg=BGA, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(AARR), city=J(ACITY), dep=J(ADEP), ids=J(ATH_IDS))
-main += _rd('check.js', main, 'athens').replace('__OTHER_HREF__', '../rovaniemi/?check=1').replace('__OTHER_LABEL__', 'ロヴァニエミ').replace('/*CHKX*/', "var a3=el('a','b','ローマへ(点検モードのまま)');a3.href='../rome/?check=1';r2.appendChild(a3);")
+main += _rd('check.js', main, 'athens')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1')return'athmetro';if(v==='ath_cafe1')return'athcafe';if(v==='ath_shop1')return'athshop';if(v==='ath_hotel1')return'athhotel';if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
 main += chat_js('ath', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Athens'))
@@ -2229,7 +2235,7 @@ print('missing IPA (athens):', missing)
 # ---------- ローマ(tour/rome/index.html。タスク094 到着4・街3・出発3) ----------
 dm = sub('rom_')
 main = MAIN_ROM % dict(dlg=J(frm(dm, 'rom')), sp=SPM + SPMER, bg=BGM, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(MARR), city=J(MCITY), dep=J(MDEP), ids=J(ROM_IDS))
-main += _rd('check.js', main, 'rome').replace('__OTHER_HREF__', '../athens/?check=1').replace('__OTHER_LABEL__', 'アテネ').replace('/*CHKX*/', "var a3=el('a','b','チューリッヒへ(点検モードのまま)');a3.href='../zurich/?check=1';r2.appendChild(a3);")
+main += _rd('check.js', main, 'rome')
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
         'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
@@ -2268,7 +2274,7 @@ print('missing IPA (rome):', missing)
 # ---------- チューリッヒ(tour/zurich/index.html。タスク096 到着・街・出発。アテネの作りと同じ) ----------
 dz = sub('zur_')
 main = MAIN_ZUR % dict(dlg=J(frm(dz, 'zur')), sp=SPZ + SPMER, bg=BGZ, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(ZARR), city=J(ZCITY), dep=J(ZDEP), ids=J(ZUR_IDS))
-main += _rd('check.js', main, 'zurich').replace('__OTHER_HREF__', '../rome/?check=1').replace('__OTHER_LABEL__', 'ローマ').replace('/*CHKX*/', "var a3=el('a','b','フランクフルトへ(点検モードのまま)');a3.href='../frankfurt/?check=1';r2.appendChild(a3);")
+main += _rd('check.js', main, 'zurich')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={zur_arr1:'zurarr1',zur_locker1:'zurlock',zur_tram1:'zurtram',zur_info1:'zurinfo',zur_cafe1:'zurcafe',zur_shop1:'zurshop',zur_hotel1:'zurhotel',zur_dep_board1:'zurboard',zur_dep_ticket1:'zurticket',zur_dep_train1:'zurtrain'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(zurich-arrival)・街(zurich-street / zurich-hotel)・出発(zurich-departure)。発車標は zurich-board-fra-v1.png を重ねる。読めないときは BGZ(コード描画)にもどる
 main += chat_js('zur', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Zurich'))
@@ -2306,7 +2312,7 @@ print('missing IPA (zurich):', missing)
 # ---------- フランクフルト(tour/frankfurt/index.html。タスク097 到着・街・出発) ----------
 df = sub('fra_')
 main = MAIN_FRA % dict(dlg=J(frm(df, 'fra')), sp=SPF, bg=BGF, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(FARR), city=J(FCITY), dep=J(FDEP), ids=J(FRA_IDS))
-main += _rd('check.js', main, 'frankfurt').replace('__OTHER_HREF__', '../zurich/?check=1').replace('__OTHER_LABEL__', 'チューリッヒ').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);var a4=el('a','b','リスボンへ(点検モードのまま)');a4.href='../lisbon/?check=1';r2.appendChild(a4);var a5=el('a','b','ロンドンへ(点検モードのまま)');a5.href='../london/?check=1';r2.appendChild(a5);")
+main += _rd('check.js', main, 'frankfurt')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={fra_arr1:'frafarr',fra_bakery1:'frafbakery',fra_tram1:'fraftram',fra_info1:'frafinfo',fra_cafe1:'frafcafe',fra_shop1:'frafshop',fra_hotel1:'frafhotel',fra_dep_board1:'frafboard',fra_dep_ticket1:'frafticket',fra_dep_train1:'fraftrain'};return m[v]||null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
 main += chat_js('fra', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Berlin'))
@@ -2344,7 +2350,7 @@ print('missing IPA (frankfurt):', missing)
 # ---------- ホノルル(tour/honolulu/index.html。タスク101 到着・街・出発。フランクフルトの作りと同じ) ----------
 dh = sub('hnl_')
 main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), ids=J(HON_IDS))
-main += _rd('check.js', main, 'honolulu').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト').replace('/*CHKX*/', "var a3=el('a','b','シドニーへ(点検モードのまま)');a3.href='../sydney/?check=1';r2.appendChild(a3);var a4=el('a','b','ニューヨークへ(点検モードのまま)');a4.href='../newyork/?check=1';r2.appendChild(a4);")
+main += _rd('check.js', main, 'honolulu')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={hnl_form1:'honform',hnl_bag1:'honbag',hnl_lei1:'honlei',hnl_trolley1:'hontrolley',hnl_cafe1:'honcafe',hnl_shop1:'honshop',hnl_hotel1:'honhotel',hnl_dep_board1:'honboard',hnl_dep_ticket1:'honticket',hnl_dep_gate1:'hongate',hnl_ev_sea:'honhotel'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Pacific/Honolulu'))
@@ -2384,7 +2390,7 @@ print('missing IPA (honolulu):', missing)
 # ---------- シドニー(tour/sydney/index.html。タスク102 到着・街・出発) ----------
 ds = sub('syd_')
 main = MAIN_SYD % dict(dlg=J(frm(ds, 'syd')), sp=SPS, bg=BGS_SYD, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SARR), city=J(SCITY), dep=J(SDEP), ids=J(SYD_IDS))
-main += _rd('check.js', main, 'sydney').replace('__OTHER_HREF__', '../honolulu/?check=1').replace('__OTHER_LABEL__', 'ホノルル').replace('/*CHKX*/', "var a3=el('a','b','シンガポールへ(点検モードのまま)');a3.href='../singapore/?check=1';r2.appendChild(a3);")
+main += _rd('check.js', main, 'sydney')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={syd_immig1:'sydimm1',syd_immig2:'sydimm2',syd_quarantine1:'sydquar',syd_train1:'sydtrain',syd_cafe1:'sydcafe',syd_shop1:'sydshop',syd_hotel1:'sydhotel',syd_dep_checkin1:'sydcheck',syd_dep_exit1:'sydexit',syd_dep_gate1:'syddgate',syd_ev_dateline:'sydimm1'};return m[v]||null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
 main += chat_js('syd', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Australia/Sydney'))
@@ -2423,7 +2429,7 @@ print('missing IPA (sydney):', missing)
 dg = sub('sin_')
 main = MAIN_SIN % dict(dlg=J(frm(dg, 'sin')), sp=SPG, bg=BGS_SIN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SGARR), city=J(SGCITY), dep=J(SGDEP), ids=J(SIN_IDS))
 # チェックモードのリンク: 前はシドニー(102)、次はバンコク(104)
-main += _rd('check.js', main, 'singapore').replace('__OTHER_HREF__', '../sydney/?check=1').replace('__OTHER_LABEL__', 'シドニー').replace('/*CHKX*/', "var a3=el('a','b','バンコクへ(点検モードのまま)');a3.href='../bangkok/?check=1';r2.appendChild(a3);")
+main += _rd('check.js', main, 'singapore')
 _GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
         'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_box1': 'sinbox', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
 main += _rd('box.js').replace('/*BOXDATA*/null', J(box_data.table()))   # タスク176: カラオケボックス(選曲・動画と音源の同期再生・掛け合い)
@@ -2468,7 +2474,7 @@ print('missing IPA (singapore):', missing)
 dn = sub('nyc_')
 main = MAIN_NYC % dict(dlg=J(frm(dn, 'nyc')), sp=SPN + SPMER, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), ids=J(NYC_IDS))
 # チェックモードのリンク: 前はリスボン(099)、次はホノルル
-main += _rd('check.js', main, 'newyork').replace('__OTHER_HREF__', '../lisbon/?check=1').replace('__OTHER_LABEL__', 'リスボン').replace('/*CHKX*/', "var a3=el('a','b','ホノルルへ(点検モードのまま)');a3.href='../honolulu/?check=1';r2.appendChild(a3);")
+main += _rd('check.js', main, 'newyork')
 _NID = {'nyc_immig1': 'nycimm', 'nyc_bag1': 'nycbag', 'nyc_customs1': 'nyccust', 'nyc_taxi1': 'nyctaxi', 'nyc_cafe1': 'nyccafe', 'nyc_shop1': 'nycshop',
         'nyc_hotel1': 'nychotel', 'nyc_dep_board1': 'nycboard', 'nyc_dep_ticket1': 'nycticket', 'nyc_dep_gate1': 'nycgate'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_NID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=newyork-arrival-v1・街=newyork-street-v1(タクシー乗り場も) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。読めないときは BGNYC(コード描画)にもどる
@@ -2507,7 +2513,7 @@ print('missing IPA (newyork):', missing)
 # ---------- リスボン(tour/lisbon/index.html。タスク099 到着・街・出発) ----------
 dl_ = sub('lis_')
 main = MAIN_LIS % dict(dlg=J(frm(dl_, 'lis')), sp=SPL, bg=BGL, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LARR), city=J(LCITY), dep=J(LDEP), ids=J(LIS_IDS))
-main += _rd('check.js', main, 'lisbon').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト').replace('/*CHKX*/', "var a3=el('a','b','ニューヨークへ(点検モードのまま)');a3.href='../newyork/?check=1';r2.appendChild(a3)")
+main += _rd('check.js', main, 'lisbon')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={lis_immig1:'lisimm1',lis_immig2:'lisimm2',lis_bag1:'lisbag',lis_metro1:'lismetro',lis_cafe1:'liscafe',lis_shop1:'lisshop',lis_hotel1:'lishotel',lis_dep_checkin1:'lisck',lis_dep_exit1:'lisexit',lis_dep_gate1:'lisgate'};return m[v]||null}")   # 実画: 到着=lisbon-arrival-v1・街=lisbon-street-v1 / lisbon-hotel-v1・出発=lisbon-departure-v1。読めないときは BGL(コード描画)にもどる
 main += chat_js('lis', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Lisbon'))
@@ -2545,7 +2551,7 @@ print('missing IPA (lisbon):', missing)
 # ---------- ロンドン(tour/london/index.html。タスク098 到着4・街3・出発3) ----------
 dn = sub('lon_')
 main = MAIN_LON % dict(dlg=J(frm(dn, 'lon')), sp=SPLN + SPMER, bg=BGLN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LNARR), city=J(LNCITY), dep=J(LNDEP), ids=J(LON_IDS))
-main += _rd('check.js', main, 'london').replace('__OTHER_HREF__', '../frankfurt/?check=1').replace('__OTHER_LABEL__', 'フランクフルト')
+main += _rd('check.js', main, 'london')
 _LID = {'lon_arr1': 'lonarr', 'lon_tube1': 'lontube', 'lon_info1': 'loninfo', 'lon_luggage1': 'lonbag', 'lon_cafe1': 'loncafe', 'lon_shop1': 'lonshop',
         'lon_hotel1': 'lonhotel', 'lon_dep_board1': 'londboard', 'lon_dep_ticket1': 'londtick', 'lon_dep_gate1': 'londgate'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_LID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(london-arrival)・街(london-street / london-hotel)・出発(london-departure＋出発案内の別素材)。読めないときは BGLN(コード描画)にもどる
@@ -2584,7 +2590,7 @@ print('missing IPA (london):', missing)
 # ---------- バンコク(tour/bangkok/index.html。タスク104 到着4・街3・出発3) ----------
 dn = sub('bkk_')
 main = MAIN_BKK % dict(dlg=J(frm(dn, 'bkk')), sp=SPBK + SPMER, bg=BGBK, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(BKARR), city=J(BKCITY), dep=J(BKDEP), ids=J(BKK_IDS))
-main += _rd('check.js', main, 'bangkok').replace('__OTHER_HREF__', '../singapore/?check=1').replace('__OTHER_LABEL__', 'シンガポール')   # タスク103が入ったので、前の寄港地(シンガポール)への点検リンクにした
+main += _rd('check.js', main, 'bangkok')   # タスク103が入ったので、前の寄港地(シンガポール)への点検リンクにした
 _BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi', 'bkk_rail1': 'bkkrail', 'bkk_street1': 'bkkpier', 'bkk_cafe1': 'bkkcafe',
         'bkk_hotel1': 'bkkhotel', 'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(bangkok-arrival)・街(bangkok-street / bangkok-hotel-v2)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)。読めないときは BGBK(コード描画)にもどる

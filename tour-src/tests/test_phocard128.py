@@ -107,7 +107,7 @@ def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 def git(*a):
     r = subprocess.run(['git', '-C', ROOT] + list(a), capture_output=True, text=True); return r.stdout if r.returncode == 0 else None
 tour = rd('tour/index.html')
-chk('3a tour/index.html: ヘルプ使い切りのボタンが gsFromHelp につながり、マップの入口(boothBtn)は今までの startCamp のまま', "h.addEventListener('click',function(){gsFromHelp()})" in tour and "$m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()})" in tour)
+chk('3a tour/index.html: (タスク199)ヘルプはいつも「ヘルプ」で使い切りがないので、addHelp のボタンは gsFromHelp につながらない(部品 gsFromHelp は残る)。マップの入口(boothBtn)は今までの startCamp のまま', "h.addEventListener('click',function(){gsFromHelp()})" not in tour and 'function gsFromHelp(' in tour and "$m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()})" in tour)
 RELAY = re.compile(r'https://(?:relay\.example\.test|kanpe-speech-relay\.[A-Za-z0-9.-]+)')
 others = [p for p in ['tour/doha/index.html', 'tour/rovaniemi/index.html', 'tour/athens/index.html', 'tour/rome/index.html', 'tour/zurich/index.html', 'tour/frankfurt/index.html', 'tour/honolulu/index.html',
                       'tour/sydney/index.html', 'tour/singapore/index.html', 'tour/newyork/index.html', 'tour/lisbon/index.html', 'tour/london/index.html', 'tour/bangkok/index.html', 'tour/ending/index.html', 'world/index.html', 'guam/index.html', 'dubai/index.html'] if os.path.exists(os.path.join(ROOT, p))]
@@ -117,7 +117,7 @@ chk('3c 新しい保存キーなし(phocard.js・camp.js に localStorage/通信
 
 # ================= (4) 画面 =================
 HOOK = "requestAnimationFrame(frame);\n})();"
-EXPOSE = ("window.__T={G:G,save:save,PREF:PREF,DLG:DLG,PBY:PBY,startVid:startVid,showCue:showCue,plogLoad:plogLoad,pcPickFrom:pcPickFrom,pcPick:pcPick,gsCands:gsCands,"
+EXPOSE = ("window.__T={G:G,save:save,PREF:PREF,DLG:DLG,PBY:PBY,startVid:startVid,showCue:showCue,gsFromHelp:gsFromHelp,plogLoad:plogLoad,pcPickFrom:pcPickFrom,pcPick:pcPick,gsCands:gsCands,"
           "get GS(){return typeof GS!=='undefined'?GS:null},get GSD(){return typeof GSD!=='undefined'?GSD:null},get PCD(){return PCD},HELPMAX:HELPMAX};")
 def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
@@ -158,7 +158,7 @@ def exhaust(p):   # ヘルプを使い切った状態にして、いまのセリ
     p.evaluate("()=>{__T.save.help=0;__T.showCue()}"); p.wait_for_timeout(300)
 def camp_btn(p): return p.evaluate("()=>{var b=document.querySelector('#panel .btn.help');return b?{t:b.textContent,camp:b.classList.contains('camp')}:null}")
 def cue_words(p): return p.evaluate("()=>__T.G.scene.turns[__T.G.ti].cue.replace(/\\*/g,'')")
-def press_camp(p): p.evaluate("()=>document.querySelector('#panel .btn.help').click()"); p.wait_for_timeout(500)
+def press_camp(p): p.evaluate("()=>__T.gsFromHelp()"); p.wait_for_timeout(500)   # タスク199: 「強化合宿へ」のボタンは無くなったので、合宿(カード)の部品を直接呼ぶ
 
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
@@ -166,10 +166,10 @@ with sync_playwright() as pw:
     # ---- 4a: ヘルプが残っているうちはカードは出ない(ボタンはヘルプ・合宿に入らない) ----
     p = newpage(br); to_cue(p)
     b = camp_btn(p)
-    chk('4a ヘルプが残っているうちは「ヘルプ 残り5回」のボタンで、合宿(カード)は出ない', b and 'ヘルプ' in b['t'] and not b['camp'] and p.evaluate("()=>!__T.GS&&__T.G.view==='scene'"), b)
+    chk('4a ヘルプは回数なしの「ヘルプ」ボタンで、合宿(カード)は出ない', b and 'ヘルプ' in b['t'] and not b['camp'] and p.evaluate("()=>!__T.GS&&__T.G.view==='scene'"), b)
     p.evaluate("()=>{window.__hear='zzz';window.__stopAfter=1;window.__nomic=0}")   # ヘルプを使い切ってから、1回だけ言えなかった(聞こえた語が合わない)
     exhaust(p); b = camp_btn(p)
-    chk('4b ヘルプを使い切ると、ボタンは「強化合宿へ」になる(従来どおり・文言は変えていない)', b and b['camp'] and '強化合宿へ' in b['t'], b)
+    chk('4b (タスク199)旧仕様の使い切り状態(save.help=0)にしても、ボタンは「ヘルプ」のまま(「強化合宿へ」にならない)', b and not b['camp'] and b['t'] == 'ヘルプ', b)
     # ---- 4c: 実際の失敗(聞き取りで外れた語→発音の記録 kanpe-pron-v1)から、カードが1枚選ばれる ----
     p.wait_for_timeout(1800)
     log = p.evaluate("()=>__T.plogLoad().slice(-1)[0]")
@@ -181,7 +181,7 @@ with sync_playwright() as pw:
     p.evaluate("()=>{window.__nomic=0}")
     press_camp(p)
     gs = p.evaluate("()=>({on:!!__T.GS,pick:__T.GS&&__T.GS.pick&&__T.GS.pick.id,img:__T.GS&&__T.GS.pick&&__T.GS.pick.img,view:__T.G.view,vid:__T.G.scene&&__T.G.scene.vid,cls:document.getElementById('sceneView').classList.contains('gs'),why:__T.G.pcWhy})")
-    chk('4d 「強化合宿へ」を押すと、マッチョルルの合宿(場面 camp_demo1)に入り、カードは直前に失敗した音の1枚(%s)・phocard.js の単独の結果と一致' % gs['pick'], gs['on'] and gs['vid'] == 'camp_demo1' and gs['cls'] and gs['pick'] == exp['card'], (gs, exp))
+    chk('4d gsFromHelp を呼ぶと、マッチョルルの合宿(場面 camp_demo1)に入り、カードは直前に失敗した音の1枚(%s)・phocard.js の単独の結果と一致' % gs['pick'], gs['on'] and gs['vid'] == 'camp_demo1' and gs['cls'] and gs['pick'] == exp['card'], (gs, exp))
     # 合宿を最後まで(偽の声は8ms・マイクはカードの語をそのまま答える)。失敗ルールも1回確認する(最初の単語を1回だけ外す)
     p.evaluate("()=>{window.__nomic=0;window.__srFail=0}")
     for _ in range(1500):

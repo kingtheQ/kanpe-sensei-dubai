@@ -176,7 +176,7 @@ with sync_playwright() as pw:
     keys0 = p.evaluate("()=>Object.keys(localStorage).filter(function(k){return k.indexOf('chk1:')!==0}).sort().map(function(k){return [k,localStorage.getItem(k)]})")
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
     labels = p.evaluate("()=>[].map.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent}).filter(function(t){return /カール|次の移動|口の形/.test(t)})")
-    chk('7a 点検パネルに「カール 1〜4回目」「次の移動で出す」があり、161の「口の形」も残る', labels == ['口の形 u-e(合宿)', 'カール 1回目', 'カール 2回目', 'カール 3回目', 'カール 4回目', '次の移動で出す'], labels)
+    chk('7a 点検パネルに「カール 1〜4回目」「次の移動で出す」があり、161の「口の形」も残る', labels == ['カール 1回目', 'カール 2回目', 'カール 3回目', 'カール 4回目', '次の移動で出す', '【旧デモ】口の形 u-e(合宿)'], labels)
     def via_panel(label):
         p.evaluate("()=>{if(document.getElementById('chkPan').hidden)document.getElementById('chkBtn').click()}"); p.wait_for_timeout(150)
         p.evaluate("(l)=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent===l})[0].click()}", label)
@@ -219,7 +219,7 @@ with sync_playwright() as pw:
     chk('7i 「次の移動で出す」のあと、地図で別の場所へ歩くとカールが来る', p.evaluate("()=>!!__T.CE&&!!document.getElementById('carlEnc')"))
     p.evaluate("()=>{__T.carlClose();__T.showMap()}"); p.wait_for_timeout(300)
     # 161 の「口の形」は元の文のまま
-    via_panel('口の形 u-e(合宿)'); p.wait_for_timeout(900)
+    via_panel('【旧デモ】口の形 u-e(合宿)'); p.wait_for_timeout(900)
     m = p.evaluate("()=>{var x=document.querySelector('#mtCard .ms');return x?x.textContent:''}")
     chk('7j 点検パネルの「口の形」(161)から入ると元の文のまま', m == 'You put a cube of sugar in my coffee.', m)
     keys1 = p.evaluate("()=>Object.keys(localStorage).filter(function(k){return k.indexOf('chk1:')!==0}).sort().map(function(k){return [k,localStorage.getItem(k)]})")
