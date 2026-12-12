@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     q.evaluate("()=>{for(var i=0;i<20;i++)__T.noteWord(['w'+i,'/w/','わ'],'wrong',100)}")
     n = q.evaluate("()=>[__T.save.missed.length,Object.keys(__T.save.wrec).length,__T.save.missed[0][0]]")
     chk('A4 持ち越しの上限16・新しい順', n[0] == 16 and n[2] == 'w19', n)
-    q.evaluate("()=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={}}")
+    q.evaluate("()=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={}}")
     # 実際の Word Battle(今の画面のまま)で、即答・遅い・間違い・時間切れを起こす
     vid = q.evaluate("()=>{var L=[];__T.PLACES.forEach(function(p){p.v.forEach(function(v){if(__T.DLG[v]&&__T.DLG[v].words.length>=6)L.push(v)})});return L[0]}")
     q.evaluate("(v)=>{var T=__T,pl=T.PLACES.filter(function(p){return p.v.indexOf(v)>=0})[0];T.startVid(pl,v,null);T.startWords()}", vid)
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); q.evaluate(POLL)
     # タスク061: nbo_java1 は新しい流れ(日本語カードで選ぶのは1回だけ)に作り替えた。裏の計測と持ち越しは同じ仕組み。詳しい確認は test_flow061.py
     def run_java(pick, wait):
-        q.evaluate("()=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};window.__ph.clear();window.__txt.length=0;T.startVid(T.PBY.java,'nbo_java1',null)}")
+        q.evaluate("()=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={};window.__ph.clear();window.__txt.length=0;T.startVid(T.PBY.java,'nbo_java1',null)}")
         q.wait_for_timeout(500); q.click('.btn.go'); forks = 0
         for step in range(120):
             q.wait_for_timeout(250)

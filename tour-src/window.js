@@ -32,17 +32,22 @@ function winStart(){
  if(W.rr&&W.vis>(W.rrv||0)&&!W.bk&&W.step>WSTEP.indexOf('win_back'))W.gh=1;   /* 説明のあと、値段などへ進んだ状態で出た人も、戻ったら挨拶から */
  storeSave();winRun()}
 function winVid(k){
- /* 088: どの分岐でも券はスター。save.win.pick が ow でも(古いセーブ・点検モード)、ここで無視する */
- if(k==='win_price')return 'win_price_star';if(k==='win_rb')return 'win_rb_star';if(k==='win_pass')return 'ticket_star';return k}
+ /* 088: 券はスター。save.win.pick が ow でも(古いセーブ・点検モード)、ここで無視する。
+    188: 賢者のところでプレイヤーが選んだ券(save.win.tk)だけを見る。ow は oneworld Explorer の5大陸(ow5。値段・読み上げ・券の会話は既存のデータ) */
+ var ow=tkNow()==='ow';
+ if(k==='win_route')return ow?'win_route_ow':'win_route';
+ if(k==='win_price')return ow?'win_price_ow5':'win_price_star';if(k==='win_rb')return ow?'win_rb_ow5':'win_rb_star';if(k==='win_pass')return ow?'ticket_ow':'ticket_star';return k}
 /* 089: 済んだ部分は飛ばす。前の旅のメモは中身があるときだけ。再訪の挨拶は「説明したのとは別の回に来たとき」だけ */
 function winSkip(W,k){
  if(k==='win_memo')return !!W.dd||!winMemoBuild();
  if(k==='win_decl')return !!W.dd;
- if(k==='win_c1'||k==='win_route')return !!W.rr;
+ if(k==='win_c1')return true;   /* 188: 窓口は取引とルート数えだけ。はじめての人の相談(win_c1)は通常の流れから外した(データは残す・チェックモードで見られる) */
+ if(k==='win_route')return !!W.rr;
  if(k==='win_back')return !(W.rr&&(W.vis||0)>(W.rrv||0)&&!W.bk);
  return false}
 function winRun(){
  var W=save.win;
+ if(pickDue()&&!window.__CHK){startVid(PBY.ticket,'win_pick','win');return}   /* 188: 券をまだ選んでいない人(古いセーブで賢者のあと・窓口の前)は、窓口で選ぶ */
  if(deskDue(W)){winDesk();return}   /* タスク130: 窓口の会話の前に、デスクの1枚(初回だけ) */
  if(W.gh===1&&!W.bk){W.bk=1;W.gh=2;storeSave();startVid(PBY.ticket,'win_back','win');return}   /* 挨拶だけ。終わったら同じ段にもどる */
  while(WSTEP[W.step]&&winSkip(W,WSTEP[W.step]))W.step++;
@@ -51,15 +56,15 @@ function winRun(){
  if(k==='win_rec')winRecBuild();
  if(k==='win_back'){W.bk=1;storeSave()}
  var vid=winVid(k),pl=PBY.ticket;
- if(k==='win_pass'){save.ticket='star';W.pick='star';W.done=1;storeSave();
+ if(k==='win_pass'){var tk=tkNow();save.ticket=tk;W.pick=tk;W.done=1;storeSave();
   if(window.__CHK){startVid(pl,vid,'hub');return}   /* チェックモードは ticket_star の会話を従来どおり見られる */
-  ticketSilent(pl);return}   /* タスク180: 通常の流れでは ticket_star の会話(5往復)を飛ばし、場面の終わりの処理だけ行う */
+  ticketSilent(pl,vid);return}   /* タスク180: 通常の流れでは ticket_star の会話(5往復)を飛ばし、場面の終わりの処理だけ行う */
  startVid(pl,vid,'win')}
 /* タスク180: ticket_star の会話を飛ばして「場面が終わった」処理だけ行う。券(setTicket)・費用の記録(note の ticket)・見たしるし(save.seen)・搭乗券の束(bundle)・羽田への切りかえは、
    会話を遊んだときと同じ finishScene を通るので変わらない。羽田のチェックインで搭乗券をもらうのは hnd_checkin_star(従来どおり) */
-function ticketSilent(pl){
- var d=DLG.ticket_star;G.sid++;clearTimers();stopSay();
- G.scene={id:pl.id,vid:'ticket_star',pl:pl,d:d,turns:[],words:d.words,pitch:1,from:'hub',anim:null,lastSp:null,tables:null};
+function ticketSilent(pl,vid){
+ vid=vid==='ticket_ow'?'ticket_ow':'ticket_star';var d=DLG[vid];G.sid++;clearTimers();stopSay();
+ G.scene={id:pl.id,vid:vid,pl:pl,d:d,turns:[],words:d.words,pitch:1,from:'hub',anim:null,lastSp:null,tables:null};
  finishScene()}
 function winAfter(S){var W=save.win,k=WSTEP[W.step];
  if(W.gh===2){W.gh=0;storeSave();winRun();return}
@@ -73,7 +78,7 @@ function winAfter(S){var W=save.win,k=WSTEP[W.step];
    終わりは ▶ Next の1つだけ。押すと save.win.dk=1 を残して、窓口の会話(winRun)へ進む。途中で閉じたら、次に来たときまた出る。 ---- */
 var DESKROWS=/*DESKROWS*/[],DESKET=/*DESKET*/'';
 /* 出す人: 窓口の最初の段(step 0)で、宣言・説明がまだの人だけ。古いセーブで途中の人・済んだ人には出さない */
-function deskDue(W){return !W.dk&&!(W.step>0||W.dd||W.rr)}
+function deskDue(W){return !!window.__CHK&&!W.dk&&!(W.step>0||W.dd||W.rr)}   /* 188: 決まりのカードは、ルールを旅の途中(初めて効く場面)へ移したので通常の流れから外した。チェックモードだけ */
 function winDesk(){
  DLG.win_desk=DLG.win_desk||{who:'',story:0,bg:'rtdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'desk'};
  startVid(PBY.ticket,'win_desk','win')}
@@ -180,3 +185,68 @@ BGS.rtmap=function(ctx,S){
  Object.keys(WP).forEach(function(k){var p=WP[k],x=wmx(p[0]),y=wmy(p[1]);R('#0b1d33',x-2,y-2,4,4);R('#ffd36a',x-1,y-1,2,2);if(p[2])T(p[2],x+p[3],y+p[4],5,'#fff')});
  if(mv>0)T('MOVES '+mv+'/16',60,98,6,'#ffd36a');
  if(S&&S.stp>0)T('STOPS '+S.stp+'/15',250,98,6,'#ffd36a')};
+
+/* ===== タスク188: 冒頭の再構成 =====
+   最初の賢者は英語を話さない。逆再生の固定音声(assets/snd/sage_rev_1〜4.mp3。TTS にはかけない)＋日本語字幕だけ。1行ごとにタップで進む。
+   音声が鳴らない(読めない・自動再生の制限・音オフ)ときも、字幕だけで進む(場面は止まらない)。この4行のあいだ、キングとルルは応答しない。
+   4行のあと、プレイヤーがチケットを本当に選ぶ(物としてのチケット2枚から1枚。star=スターアライアンス / ow=oneworld Explorer)。
+   選んだ券は save.win.tk に置く(新しい鍵。古いセーブには無い＝従来どおりスター)。発券(win_pass)で save.ticket になり、旅の表(TRIP.setTicket)もそれになる。
+   流れ: 賢者(逆再生4行) → チケットを選ぶ → 窓口へ(同意の1枚・宣言 win_decl・ルート数え・値段・読み上げ・名前) → 発券。
+   夢の中の賢者(dream_1)は通常の英語のまま(ここでは触らない)。 */
+var REVLINES=/*REVLINES*/[],REVBASE='assets/snd/';
+function revDlg(){DLG.sage_rev=DLG.sage_rev||{who:'Sage',story:0,bg:'sage',sp:'sage',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'rev'};
+ DLG.win_pick=DLG.win_pick||{who:'Lulu',story:0,bg:'tdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick'}}
+revDlg();
+/* 券を選んでよいか: まだ発券前で、窓口の会話(宣言・説明・段)に入っていない人だけ。古いセーブで窓口の途中の人には出さない(券は従来どおりスター) */
+function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)return true;return !(W.step>0||W.dd||W.rr)}
+function pickDue(){var W=save.win;return pickOpen()&&!(W&&!W.done&&(W.tk==='star'||W.tk==='ow'))}
+function tkNow(){var W=save.win;return (W&&W.tk==='ow')?'ow':'star'}
+function revStart(){startVid(PBY.sage,'sage_rev','hub')}
+var REV={a:null};
+function revStop(){var a=REV.a;REV.a=null;if(a){try{a.onended=null;a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}}}
+function revPlay(i){revStop();var ok=false;
+ try{if(localStorage.getItem('kd_snd')==='off')return false}catch(e){}
+ try{var a=new Audio(REVBASE+REVLINES[i].f);a.preload='auto';REV.a=a;
+  a.onended=function(){if(REV.a===a){spSay=false}};a.onerror=function(){if(REV.a===a){spSay=false}};
+  var p=a.play();ok=true;if(p&&p.catch)p.catch(function(){if(REV.a===a)spSay=false})}catch(e){spSay=false}
+ return ok}
+function revScene(S){
+ try{if(typeof CHANT!=='undefined')CHANT.stop()}catch(e){}   /* 最初の会話が始まったときと同じく、オープニングのチャントは止める(050) */
+ var sid=G.sid,i=0;G.phase='rev';clearPanel();$m('tapHint').textContent='';
+ function show(){
+  if(G.sid!==sid)return;
+  applyCtx({bg:'sage',who:'Sage',sp:'sage',hero:'blue',lulu:'plain',gold:0});
+  setMsgInstant(REVLINES[i].jp,'Sage');spSay=true;stopSay();revPlay(i);
+  clearPanel();var box=el('div','dqbox'),b=el('button','dq sel rvnext');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','','Next'));box.appendChild(b);panel.appendChild(box);
+  b.addEventListener('click',next)}
+ var busy=false;
+ function next(){if(G.sid!==sid||G.phase!=='rev'||busy)return;busy=true;setTimeout(function(){busy=false},250);
+  revStop();spSay=false;i++;
+  if(i<REVLINES.length){show();return}
+  G.phase='revdone';clearPanel();
+  if(window.__CHK&&!pickOpen()){showMap();return}
+  if(pickOpen()){pickRun(S);return}
+  winStart()}
+ S.revNext=next;show()}
+/* 字幕の枠をタップしても次へ(1行ごとにタップで進む) */
+try{$m('msg').addEventListener('click',function(){var S=G.scene;if(G.phase==='rev'&&S&&S.revNext)S.revNext()})}catch(e){}
+/* ---- チケットを選ぶ(物としての券2枚から1枚を取る)。画面は英文だけ。説明文は置かない ---- */
+function pickLeg(tk){try{var L=TRIP.LEGS[tk][0];return L[0]+' → '+L[1]}catch(e){return tk==='star'?'HND → NBO':'HND → DOH'}}
+var PICKCARDS=[['star','STAR ALLIANCE'],['ow','oneworld Explorer']];
+function pickRun(S){
+ var sid=G.sid;G.phase='pick';
+ applyCtx({bg:S&&S.d&&S.d.bg||'sage',who:'Lulu',sp:'lulu',hero:'blue',lulu:'plain',gold:0});
+ var en='Which ticket, King?';setMsgInstant(en,'Lulu');spSay=true;say(en,.95,1.35,function(){spSay=false});
+ clearPanel();var box=el('div','tkpick'),used=false;
+ PICKCARDS.forEach(function(c){var b=el('button','tkc tkc-'+c[0]);b.type='button';b.dataset.tk=c[0];
+  b.appendChild(el('span','tkn',c[1]));b.appendChild(el('span','tkr','Round the World'));b.appendChild(el('span','tkl',pickLeg(c[0])));
+  b.addEventListener('click',function(){if(used||G.sid!==sid||G.phase!=='pick')return;used=true;stopSay();spSay=false;
+   box.classList.add('took');b.classList.add('take');
+   var W=save.win;if(!W||typeof W!=='object'||W.done){W=save.win={step:0,m:{},cont:5,pick:null,ver:2,vis:0,dd:(W&&W.dd)?1:0,dk:(W&&W.dk)?1:0,rr:(W&&W.rr)?1:0,rrv:(W&&W.rrv)||0}}
+   W.tk=c[0];storeSave();try{Snd.fx('sparkle')}catch(e){}
+   later(900,function(){if(G.sid!==sid)return;G.phase='picked';
+    if(S&&S.vid==='win_pick'){winRun();return}   /* 窓口で選んだ(古いセーブ): そのまま窓口の流れへ */
+    winStart()})});
+  box.appendChild(b)});
+ panel.appendChild(box)}
+function pickScene(S){pickRun(S)}

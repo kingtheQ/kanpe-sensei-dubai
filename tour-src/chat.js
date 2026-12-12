@@ -49,14 +49,14 @@ FR.ok=function(x,fired){
 /* ---- 画面 ---- */
 var FRCSS='.frb{position:fixed;left:10px;bottom:10px;z-index:60;width:52px;height:52px;border-radius:12px;border:3px solid var(--line,#222);background:var(--win,#fffdf3);font-size:26px;line-height:1;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.35)}.frb[hidden]{display:none}.frb i{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;background:#2f6fde;color:#fff;font:800 12px/20px sans-serif;font-style:normal;text-align:center;border:2px solid #fff}'
 +'.frp{position:fixed;inset:0;z-index:9000;background:rgba(10,14,28,.62);display:flex;align-items:flex-end;justify-content:center}.frp[hidden]{display:none}'
-+'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#e9eef7;display:flex;flex-direction:column;border:3px solid #1b2236;border-radius:14px 14px 0 0;overflow:hidden;font-family:inherit;color:#1b2236}'
-+'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2a4b8d;color:#fff;border-bottom:3px solid #1b2236}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
++'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#05070f;display:flex;flex-direction:column;border:5px double #f4f1e8;border-radius:6px 6px 0 0;overflow:hidden;font-family:inherit;color:#fff}'
++'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#27325a;color:#f4f1e8;border-bottom:3px solid #f4f1e8}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
 +'.frl{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}'
-+'.frm{color:#1b2236;max-width:80%;padding:9px 12px;border-radius:14px;font-size:16px;line-height:1.4;word-break:break-word;border:2px solid #1b2236;position:relative}.frm.f{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}.frm.p{align-self:flex-end;background:#9be39b;border-bottom-right-radius:4px}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
++'.frm{color:#fff;max-width:80%;padding:9px 12px;border-radius:6px;font-size:17px;font-weight:800;line-height:1.4;word-break:break-word;border:3px solid #f4f1e8;position:relative}.frm.f{align-self:flex-start;background:#05070f}.frm.p{align-self:flex-end;background:#27325a;border-color:#ffc72c}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
 +'.frm.t{opacity:.8;letter-spacing:3px}.frm.t b{animation:frdot 1s steps(3) infinite;font-weight:800}@keyframes frdot{50%{opacity:.3}}'
-+'.frr{padding:8px 10px 12px;background:#d8e0ee;border-top:3px solid #1b2236;display:flex;flex-direction:column;align-items:center;gap:10px}.frr[hidden]{display:none}'
-+'.frc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.frc button{border:2px solid #7d8aa6;border-radius:14px;background:#eef3fb;color:#34405c;padding:5px 10px;font-size:14px;cursor:pointer;font-family:inherit}'
-+'.frin{display:flex;justify-content:center}.frin[hidden]{display:none}.frin .frmic{width:76px;height:76px;border:3px solid #1b2236;border-radius:50%;background:#2f6fde;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 8px rgba(232,69,44,.35)}}'
++'.frr{padding:8px 10px 12px;background:#05070f;border-top:5px double #f4f1e8;display:flex;flex-direction:column;align-items:center;gap:10px}.frr[hidden]{display:none}'
++'.frc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.frc button{border:2px solid #f4f1e8;border-radius:6px;background:#05070f;color:#f4f1e8;padding:5px 10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
++'.frin{display:flex;justify-content:center}.frin[hidden]{display:none}.frin .frmic{width:76px;height:76px;border:3px solid #f4f1e8;border-radius:50%;background:#27325a;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 8px rgba(232,69,44,.35)}}'
 +'.frm.p.live{opacity:.65}';
 function frUI(){
  if(FR.ui)return FR.ui;
@@ -158,7 +158,8 @@ function frClose(){
 FR.onMap=function(){
  if(window.__CHK||/[?&]fr=off/.test(location.search))return;
  if(frCur){return}
- FR.btn(1);var q=frQueue();if(q.length&&!/[?&]fr=quiet/.test(location.search))frT(function(){if(!frCur&&G.view==='map'&&G.phase!=='opts')frOpenNext(false)},700)};
+ FR.btn(1);var q=frQueue(),sid0=G.sid;   /* タスク197: 自動で開くのは「地図のまま・場面が1つも始まっていない」ときだけ。場面の再生の途中で上に重なって開かない */
+ if(q.length&&!/[?&]fr=quiet/.test(location.search))frT(function(){if(!frCur&&G.view==='map'&&G.phase!=='opts'&&G.sid===sid0)frOpenNext(false)},700)};
 var __frSM=showMap;showMap=function(){var r=__frSM.apply(this,arguments);try{FR.onMap()}catch(e){}return r};
-var __frSV=startVid;startVid=function(){try{if(FR.ui)FR.ui.btn.hidden=true}catch(e){}return __frSV.apply(this,arguments)};
+var __frSV=startVid;startVid=function(){try{if(FR.ui){if(frCur)frClose();FR.ui.btn.hidden=true}}catch(e){}return __frSV.apply(this,arguments)};   /* タスク197: 場面が始まったら、開いていたチャットは閉じる(読んだ記録はそのまま) */
 setTimeout(function(){try{if(typeof G!=='undefined'&&G.view==='map')FR.onMap()}catch(e){}},1400);

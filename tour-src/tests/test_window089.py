@@ -47,7 +47,7 @@ def drive(pg, stop_at=None, limit=2500, rec=None):
         st = pg.evaluate(SNAP)
         if st['vid'] and st['vid'] != last:
             last = st['vid']
-            if st['vid'] != 'win_consent': seq.append(st['vid'])
+            if st['vid'] not in ('win_consent', 'win_pick'): seq.append(st['vid'])
             if stop_at and st['vid'] == stop_at: return seq, st, log
         if rec: rec(st, log)
         if st['tk'] and st['done'] and i > 5: break
@@ -55,6 +55,8 @@ def drive(pg, stop_at=None, limit=2500, rec=None):
             if st['view'] == 'map': break
         if st['vid'] == 'win_consent':
             pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}")
+        elif st['vid'] == 'win_pick':   # タスク188: 券をまだ選んでいない人は、窓口で券を選ぶ(2枚)。ここではスターを取る
+            pg.evaluate("()=>{var b=document.querySelector('.tkc-star');if(b)b.click()}"); pg.wait_for_timeout(1000)
         elif st['vid'] == 'win_desk':   # タスク130: 窓口の前の「世界一周デスク」の1枚。▶ Next で窓口の会話へ
             pg.evaluate("()=>{var b=document.querySelector('#panel .dq');if(b)b.click()}")
         elif st['ph'] == 'opts' and st['n']:
@@ -95,9 +97,9 @@ with sync_playwright() as pw:
     # 初回: 値段(win_price_star)の場面が出たところで止める(=窓口を途中で出る)
     seq1, st1, _ = drive(pg, stop_at='win_price_star', rec=rec)
     print('   初回の流れ:', ' > '.join(seq1))
-    chk('初回: 最初に世界一周デスクの1枚(win_desk・タスク130)が出る', seq1[:1] == ['win_desk'], seq1)
+    chk('初回: 決まりのカード(win_desk・タスク130)は通常の流れに出ない(188: ルールは旅の途中の効く場面へ)', 'win_desk' not in seq1, seq1)
     seq1 = [v for v in seq1 if v != 'win_desk']
-    chk('初回: 宣言→はじめての人→地図とルール→値段 の順', seq1 == ['win_decl', 'win_c1', 'win_route', 'win_price_star'], seq1)
+    chk('初回: 宣言→地図(ルート数え)→値段 の順(188: はじめての人 win_c1 は外した)', seq1 == ['win_decl', 'win_route', 'win_price_star'], seq1)
     chk('初回: c2/c5/c7/c8・おすすめ・旧ルール・旧数え を通らない', not [v for v in seq1 if re.search(r'win_c[2578]|win_rec|win_rules|win_count|win_memo', v)])
     # (2) 宣言
     d = pg.evaluate("()=>{var d=__T.DLG.win_decl,ts=[];for(var i=0;i<d.lines.length;i+=2)ts.push([d.lines[i].n,d.lines[i+1].y,d.lines[i+1].dp||0]);return ts}")
@@ -116,12 +118,12 @@ with sync_playwright() as pw:
     chk('宣言のほかの話す番(導入の返事・窓口の会話)では、マイクは出ない', mic_log['cue_other'] and not any(mic_log['cue_other']))
     # (3) 地図とルール
     rd = pg.evaluate("()=>{var d=__T.DLG.win_route,ts=[];for(var i=0;i<d.lines.length;i+=2)ts.push([d.lines[i].n,d.lines[i+1].y,d.lines[i].route,d.lines[i].stp]);return ts}")
-    chk('ルールの最初の係員の言葉は「Rule one: …」(%d番。180で19→5)' % len(rd), rd[0][0].startswith('Rule one'), rd[0][0])   # 180: 5往復の最初は『Rule one: …』(旧『Round-the-world ticket rules!』は win_route_full に残る)
+    chk('地図の最初の係員の言葉は線を引く誘い(%d番。180で19→5、188で→4。ルールの説明は外した)' % len(rd), rd[0][0] == "Let's draw your trip on the map." and len(rd) == 4, rd[0][0])   # 180: 5往復の最初は『Rule one: …』(旧『Round-the-world ticket rules!』は win_route_full に残る)
     chk('地図とルールの係員の吹き出しは どれも1文まで(最大%d文)' % max(sents(x[0]) for x in rd), all(sents(x[0]) == 1 for x in rd))
     chk('区間を引く番の route は 16(180: 1回で1/16→16/16 と順に引く。旧は 1,2,3,8,16)', [x[2] for x in rd if x[2] is not None] == [16], [x[2] for x in rd if x[2] is not None])   # 180: 航路は route=16 の1回(1/16→16/16 と順に引く)
     chk('寄港を数える番の stp は 15(180: 旧は 5,10,15)', [x[3] for x in rd if x[3] is not None] == [15])
     alltxt = ' '.join(x[0] + ' ' + x[1] for x in rd).lower().replace('*', '')   # 180: 数は自分の台詞(x[1])にも入る
-    for w in ['rule one', 'same way', 'come home', 'sixteen moves', 'train', 'fifteen times', 'thirteen flights', 'thirty-day']:   # 180: 24時間・同じ国3回・10日〜1年は世界一周デスクのカードにある(test_opening180 が確認)
+    for w in ['sixteen moves', 'train', 'fifteen stops', 'thirteen flights', 'limit']:   # 188: 数え遊びだけ(ルール1〜3の説明・30日は外した。win_route_v180 に残る)   # 180: 24時間・同じ国3回・10日〜1年は世界一周デスクのカードにある(test_opening180 が確認)
         chk('ルール説明の台詞に「%s」がある' % w, w in alltxt)
     # 描画: 番号の札 1〜16 と カウンター を、ルールの場面を最後まで流して集める
     pg2 = newpage()
@@ -155,18 +157,18 @@ with sync_playwright() as pw:
     print('   2回目の流れ:', ' > '.join(seq2))
     chk('2回目: 挨拶(win_back)→値段→読み上げ→名前→発券。宣言・はじめての人・地図とルールは飛ばす', seq2 == ['win_back', 'win_price_star', 'win_rb_star', 'win_name', 'ticket_star'], seq2)
     chk('2回目も 発券はスター(ticket=%s)・エラーなし' % fin2['tk'], fin2['tk'] == 'star' and fin2['done'] and fin2['err'] == 0)
-    chk('初回と2回目で流れが変わる(初回 %d 場面 / 2回目 %d 場面)' % (len(seq1) + 4, len(seq2)), seq1[:3] == ['win_decl', 'win_c1', 'win_route'] and seq2[0] == 'win_back')
+    chk('初回と2回目で流れが変わる(初回 %d 場面 / 2回目 %d 場面)' % (len(seq1) + 3, len(seq2)), seq1[:2] == ['win_decl', 'win_route'] and seq2[0] == 'win_back')
     # 続けて最後まで通した初回(窓口を出ずに)も 発券まで通る
     pg3 = newpage()
     pg3.evaluate("()=>{var T=__T;try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){};delete T.save.ticket;delete T.save.win;T.winStart()}")
     seq3, fin3, _ = drive(pg3)
     seq3 = [v for v in seq3 if v != 'win_desk']
-    chk('初回を通しで: %s' % ' > '.join(seq3), seq3 == ['win_decl', 'win_c1', 'win_route', 'win_price_star', 'win_rb_star', 'win_name', 'ticket_star'] and fin3['tk'] == 'star' and fin3['err'] == 0)
+    chk('初回を通しで: %s' % ' > '.join(seq3), seq3 == ['win_decl', 'win_route', 'win_price_star', 'win_rb_star', 'win_name', 'ticket_star'] and fin3['tk'] == 'star' and fin3['err'] == 0)
     pg3.context.close()
     # ---------- (5) 前の旅のメモ ----------
     pm = newpage(memo=['Tahiti', 'Canada'])
     pm.evaluate("()=>{var T=__T;try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){};delete T.save.ticket;delete T.save.win;T.winStart()}")
-    seqm, stm, _ = drive(pm, stop_at='win_c1')
+    seqm, stm, _ = drive(pm, stop_at='win_route')   # 188: win_c1 は通常の流れから外した
     print('   メモあり:', ' > '.join(seqm))
     seqm = [v for v in seqm if v != 'win_desk']
     chk('メモあり: 前の旅のメモ(win_memo)が、宣言の前に別の場面として出る', seqm[:2] == ['win_memo', 'win_decl'], seqm)

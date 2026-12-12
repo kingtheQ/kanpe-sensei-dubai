@@ -79,7 +79,7 @@ with sync_playwright() as pw:
         pg.route(re.compile(r'/tour/%s(index\.html)?(\?.*)?$' % path.replace('/', r'\/')), hooked)
         pg.goto(base + '/tour/%sindex.html?check=1' % path); pg.wait_for_timeout(1200)
         pg.evaluate(seed({tz_city: rec}, age)); pg.evaluate("()=>window.__T.WX.drop()")
-        pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", vid)
+        pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", vid)
         pg.wait_for_timeout(900)
         return pg
     def reseed(pg, rec):
@@ -114,11 +114,11 @@ with sync_playwright() as pw:
     chk('C: 雪は 明るい色づけ(normal)+雪の粒', s['show'] and len(s['tints']) == 1 and s['tints'][0]['blend'] == 'normal' and s['px'] > 20, s)
     # C5: ロンドンのホテル(室内・窓)
     reseed(pg, {'london': ['7', 85, 'rain', 1]})
-    pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", 'lon_hotel1'); pg.wait_for_timeout(900)
+    pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", 'lon_hotel1'); pg.wait_for_timeout(900)
     s = state(pg); pg.screenshot(path=OUT + '/london-hotel-window-rain.png')
     chk('C: 室内(ホテルの部屋)+雨: 窓の部分だけ(1つの窓の枠・全面ではない)・雨の粒', s['show'] and len(s['tints']) == 1 and s['tints'][0]['w'] != '100%' and abs(float(s['tints'][0]['l'].rstrip('%')) - 180 / 1536 * 100) < .1 and s['px'] > 10, s)
     # C6: 窓のない室内(到着)
-    pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", 'lon_arr1'); pg.wait_for_timeout(900)
+    pg.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(a)>=0)pl=T.PBY[k]});T.startVid(pl,a,'ev')}", 'lon_arr1'); pg.wait_for_timeout(900)
     s = state(pg)
     chk('C: 窓のない室内(到着)は 何も出ない', not s['show'], s)
     # C7: 窓が複数(フランクフルトのホテル)

@@ -1,0 +1,22 @@
+/* ===== タスク197: クリエイターレビュー177のUI指摘の残り(build.py が全ページに差しこむ) ===== */
+/* #2 地図の札: 文字・余白を約1.3倍(11→14.3px / dense 10→13px)。進捗ドットは札の下へ押し下げ。鍵の場所は「絵と枠」だけ薄くし、札は濃いまま */
+.node .nm{font-size:14.3px;line-height:18px;padding:2px 9px 3px}
+#map.dense .node .nm{font-size:12px;line-height:15px;padding:1px 5px 2px}
+@media (max-width:380px),(max-height:760px){.node .nm{font-size:12px;line-height:15px;padding:1px 5px 2px}}
+.node.lock{opacity:1;filter:none;background:#bdb8a4;border-color:#6b6552;box-shadow:0 5px 0 #6b6552}
+.node.lock .ico{opacity:.45;filter:grayscale(1)}
+.node.lock .dots{opacity:.6}
+/* #3 地図の上の□□□□の横に「3 / 8」(搭乗券の MOVE 3 / 8 と同じ書き方。数字だけ) */
+#pips{align-items:center}
+#pips .pn{margin-left:6px;font-size:14px;font-weight:800;line-height:16px;color:var(--line);letter-spacing:.04em}
+/* #5 短い出来事: 聞き返しは▶の行にせず、小さい専用ボタンへ */
+.dqagain{align-self:flex-end;flex:none;font:inherit;font-weight:800;font-size:14px;line-height:1;min-height:44px;padding:6px 14px;color:var(--line);background:var(--win);border:3px solid var(--line);border-radius:10px;cursor:pointer}
+.dqagain:active{transform:translateY(2px)}
+/* #7 設定・✕・🌏 は舞台(絵)の外へ。名札(.who)の行の右端、メッセージ枠の上辺に並べる。枠は絵から離す */
+#msg{margin-top:20px}
+#msg>#exitBtn,#msg>.setbtn{position:absolute;top:-25px;width:34px;height:34px;z-index:3;border:2px solid var(--line);border-radius:8px;background:var(--win);color:var(--line);font-size:16px;padding:0;left:auto}
+#msg>#exitBtn{right:8px}
+#msg>.setbtn{right:48px}
+#msg>.setbtn.wb{right:88px}
+#msg>.setbtn svg{width:20px;height:20px}
+.win .tag,.win .pa{right:130px}

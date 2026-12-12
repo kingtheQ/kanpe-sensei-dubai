@@ -156,6 +156,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .settl{margin:0;font-weight:400;font-size:26px;color:#ffc72c;letter-spacing:.06em;text-align:center}
 .setsub{margin:0;font-size:13px;line-height:1.7;color:#9aa6c4;text-align:center}
 .setwin{gap:14px;padding:14px 12px}
+.setmain{display:flex;flex-direction:column;gap:16px}
+.setplay{gap:2px;padding:8px 12px}.setplay .msec{border-top:0;margin-top:0;padding-top:0}   /* タスク190: モード・説明・歌をタイトルから移した枠 */
+.tgear{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:6;width:44px;height:44px;border-radius:6px;background:#05070f;border:4px double #f4f1e8;display:flex;align-items:center;justify-content:center;padding:0}
+.tgear:focus-visible{outline:2px solid #ffc72c;outline-offset:2px}
 .sgrp .sl{font-size:14px;color:#9aa6c4;margin:0 0 6px 4px}
 .sg{display:flex;flex-wrap:wrap;gap:6px}
 .sg button{flex:1 1 auto;min-height:48px;padding:6px 12px;background:#0d1226;border:2px solid #5b6690;border-radius:6px;font-size:17px;color:#f4f1e8}
@@ -179,41 +183,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p>ルルと 20の空港で えいごを はなそう</p>
  </div>
  <button type="button" class="startbtn" id="startBtn" aria-label="はじめる"><span>▶ タップして はじめる</span></button>
+ <button type="button" class="tgear" id="tSet" aria-label="せってい"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg></button>
  <div class="cmd" id="cmd" hidden>
   <div class="cmdwin" id="cmdMain">
    <div class="cinfo" id="cInfo" hidden></div>
    <button type="button" class="copt" id="cNew"><span class="cur">▶</span>はじめから</button>
    <button type="button" class="copt" id="cCont"><span class="cur">▶</span>つづきから</button>
-   <button type="button" class="copt" id="cNarr"><span class="cur">▶</span>せつめいを きく</button>
-   <button type="button" class="copt" id="cSong"><span class="cur">▶</span>うたを うたう</button>
-   <div class="msec" id="mSel" role="radiogroup" aria-label="あそびかた">
-    <div class="cinfo">あそびかた</div>
-    <button type="button" class="mopt" role="radio" data-m="0"><span class="cur">▶</span><span><b>カンペモード</b><small>文字のカンペを見て言う</small></span></button>
-    <button type="button" class="mopt" role="radio" data-m="1"><span class="cur">▶</span><span><b>耳学＆カンペモード</b><small>相手は音だけ。自分の答えはカンペあり</small></span></button>
-    <button type="button" class="mopt" role="radio" data-m="2"><span class="cur">▶</span><span><b>耳学モード</b><small>全部、音だけ。耳と口だけで旅する</small></span></button>
-    <button type="button" class="mopt" role="radio" data-m="3"><span class="cur">▶</span><span><b>耳学（サポートカンペ付き）</b><small>耳学モード。2回つまずいたら、3回目だけ文字</small></span></button>
-    <button type="button" class="mopt" role="radio" data-m="4"><span class="cur">▶</span><span><b>耳学（サポートカンペ付き）2</b><small>耳学モード。1回つまずいたら、2回目から文字</small></span></button>
-    <button type="button" class="mhbtn" id="mHelpBtn" aria-expanded="false" aria-controls="mHelp">モードの説明</button>
-    <div class="mhelp" id="mHelp" hidden>
-     <dl>
-      <dt>カンペモード</dt><dd>相手の言葉も、自分の言葉も、文字を見ながら言えます。</dd>
-      <dt>耳学＆カンペモード</dt><dd>相手の言葉は音だけ。自分の言葉は文字を見て言えます。</dd>
-      <dt>耳学モード</dt><dd>ぜんぶ音だけ。文字は出ません。ルルが代わりに言うときだけ、文字が出ます。</dd>
-      <dt>耳学（サポートカンペ付き）</dt><dd>基本は耳学モード。2回つまずいたら、3回目だけ文字が出ます。</dd>
-      <dt>耳学（サポートカンペ付き）2</dt><dd>基本は耳学モード。1回つまずいたら、2回目から文字が出ます。</dd>
-     </dl>
-     <button type="button" class="mhbtn" id="mHelpClose">とじる</button>
-    </div>
-   </div>
   </div>
   <div class="cmdwin" id="cmdNarr" hidden>
    <div class="cinfo" aria-hidden="true">🔊</div>
    <button type="button" class="copt" id="cGo"><span class="cur">▶</span>すすむ</button>
-  </div>
-  <div class="cmdwin" id="cmdSong" hidden>
-   <div class="cinfo" aria-hidden="true">♪</div>
-   <div class="sbox" id="sBox"></div>
-   <button type="button" class="copt" id="cSongClose"><span class="cur">▶</span>とじる</button>
   </div>
   <div class="cmdwin" id="cmdAsk" hidden>
    <div class="ask">せかいマップと せかいいっしゅうの きろくを けして、はじめます。いいですか？</div>
@@ -258,13 +237,43 @@ button{font:inherit;color:inherit;cursor:pointer}
 <!-- 1b しゅっぱつ準備 -->
 <main class="screen" id="sSet" hidden>
  <div class="setwrap">
-  <h2 class="settl">しゅっぱつ準備をしよう</h2>
-  <p class="setsub">きめた ことは、どの空港でも つかわれます。</p>
-  <div class="cmdwin setwin" id="setWin"></div>
-  <div class="cmdwin cmdmap">
-   <button type="button" class="copt sub" id="setWorld" hidden><span class="cur">▶</span>せかいマップ（ほかの空港へ）</button>
-   <button type="button" class="copt sub" id="setInfo" hidden><span class="cur">▶</span>グアムの アイテム・時間・メモ</button>
-   <button type="button" class="copt" id="setBack"><span class="cur">▶</span>もどる</button>
+  <div id="setMain" class="setmain">
+   <h2 class="settl">しゅっぱつ準備をしよう</h2>
+   <p class="setsub">きめた ことは、どの空港でも つかわれます。</p>
+   <div class="cmdwin setwin" id="setWin"></div>
+   <div class="cmdwin setwin setplay" id="setPlay">
+   <div class="msec" id="mSel" role="radiogroup" aria-label="あそびかた">
+    <div class="cinfo">あそびかた</div>
+    <button type="button" class="mopt" role="radio" data-m="0"><span class="cur">▶</span><span><b>カンペモード</b><small>文字のカンペを見て言う</small></span></button>
+    <button type="button" class="mopt" role="radio" data-m="1"><span class="cur">▶</span><span><b>耳学＆カンペモード</b><small>相手は音だけ。自分の答えはカンペあり</small></span></button>
+    <button type="button" class="mopt" role="radio" data-m="2"><span class="cur">▶</span><span><b>耳学モード</b><small>全部、音だけ。耳と口だけで旅する</small></span></button>
+    <button type="button" class="mopt" role="radio" data-m="3"><span class="cur">▶</span><span><b>耳学（サポートカンペ付き）</b><small>耳学モード。2回つまずいたら、3回目だけ文字</small></span></button>
+    <button type="button" class="mopt" role="radio" data-m="4"><span class="cur">▶</span><span><b>耳学（サポートカンペ付き）2</b><small>耳学モード。1回つまずいたら、2回目から文字</small></span></button>
+    <button type="button" class="mhbtn" id="mHelpBtn" aria-expanded="false" aria-controls="mHelp">モードの説明</button>
+    <div class="mhelp" id="mHelp" hidden>
+     <dl>
+      <dt>カンペモード</dt><dd>相手の言葉も、自分の言葉も、文字を見ながら言えます。</dd>
+      <dt>耳学＆カンペモード</dt><dd>相手の言葉は音だけ。自分の言葉は文字を見て言えます。</dd>
+      <dt>耳学モード</dt><dd>ぜんぶ音だけ。文字は出ません。ルルが代わりに言うときだけ、文字が出ます。</dd>
+      <dt>耳学（サポートカンペ付き）</dt><dd>基本は耳学モード。2回つまずいたら、3回目だけ文字が出ます。</dd>
+      <dt>耳学（サポートカンペ付き）2</dt><dd>基本は耳学モード。1回つまずいたら、2回目から文字が出ます。</dd>
+     </dl>
+     <button type="button" class="mhbtn" id="mHelpClose">とじる</button>
+    </div>
+   </div>
+    <button type="button" class="copt" id="cNarr"><span class="cur">▶</span>せつめいを きく</button>
+    <button type="button" class="copt" id="cSong"><span class="cur">▶</span>うたを うたう</button>
+   </div>
+   <div class="cmdwin cmdmap">
+    <button type="button" class="copt sub" id="setWorld" hidden><span class="cur">▶</span>せかいマップ（ほかの空港へ）</button>
+    <button type="button" class="copt sub" id="setInfo" hidden><span class="cur">▶</span>グアムの アイテム・時間・メモ</button>
+    <button type="button" class="copt" id="setBack"><span class="cur">▶</span><span id="setBackT">もどる</span></button>
+   </div>
+  </div>
+  <div class="cmdwin" id="cmdSong" hidden>
+   <div class="cinfo" aria-hidden="true">♪</div>
+   <div class="sbox" id="sBox"></div>
+   <button type="button" class="copt" id="cSongClose"><span class="cur">▶</span>とじる</button>
   </div>
  </div>
 </main>
@@ -298,10 +307,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="say">
    <span class="who">Captain</span>
    <p class="en">Fasten your seat belts. We will land soon.</p>
-   <p class="jp">シートベルトを しめて ください。まもなく とうちゃくです。</p>
   </div>
   <div class="bar" role="progressbar" aria-label="飛行の進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="flBar"><i id="flFill"></i></div>
-  <div class="note">着くと、到着場面から はじまります。</div>
  </div>
 </main>
 
@@ -1746,7 +1753,7 @@ function wxLabels(ids){
   for(var i=0;i<el.length;i++){var id=el[i].getAttribute('data-wx'),r=m[id];if(!r)continue;el[i].textContent=WX.label(r);el[i].setAttribute('class','nwx'+(r.typ?' typ':''))}})}
 
 /* ---------- 画面の切りかえ ---------- */
-function show(id){['sTitle','sMap','sSet','sGate','sFlight'].forEach(function(k){$(k).hidden=(k!==id)});window.scrollTo(0,0);if(id!=='sGate')gateOff();if(id==='sMap')mapMusicOn();else mapMusicOff();titleCtl(id==='sTitle');if(id==='sTitle')CHANT.arm();else{CHANT.leave();stopOpeningNarration()}}   /* タイトルのチャント(タスク050): タイトルに出たら最初のタッチを待つ・離れたら止める */
+function show(id){var fromTitle=!$('sTitle').hidden;['sTitle','sMap','sSet','sGate','sFlight'].forEach(function(k){$(k).hidden=(k!==id)});window.scrollTo(0,0);if(id!=='sGate')gateOff();if(id==='sMap')mapMusicOn();else mapMusicOff();titleCtl(id==='sTitle');if(id==='sTitle')CHANT.arm();else if(id==='sSet'&&(fromTitle||SETTITLE)){/* タスク190: タイトルから設定を開いたときは、タイトルのチャントを止めない */}else{CHANT.leave();stopOpeningNarration()}}   /* タイトルのチャント(タスク050): タイトルに出たら最初のタッチを待つ・離れたら止める */
 
 /* ---------- 搭乗ゲート ---------- */
 var GATE_EN='Where would you like to fly next?';
@@ -2014,7 +2021,13 @@ $('setInfo').hidden=!FROMG;
 $('setWorld').hidden=!FROMG;
 $('setWorld').addEventListener('click',function(){blip();renderMap();show('sMap')});
 $('setInfo').addEventListener('click',function(){blip();location.href='../guam/#w=1&info=1'});
-$('setBack').addEventListener('click',function(){blip();if(FROMG){location.href='../guam/#w=1';return}renderMap();show('sMap')});
+/* タスク190: しゅっぱつ準備の出口。タイトルで はじめから／つづきから を選んだ直後の1回は「すすむ」(そのまま旅へ)、タイトルの ⚙ からは「もどる」(タイトルへ) */
+var SETAFTER=null,SETTITLE=false;
+$('setBack').addEventListener('click',function(){blip();
+ stopOpeningNarration();if(SONGP.on)songClose();
+ if(SETAFTER){var f=SETAFTER;SETAFTER=null;SETTITLE=false;f();return}
+ if(SETTITLE){SETTITLE=false;show('sTitle');return}
+ if(FROMG){location.href='../guam/#w=1';return}renderMap();show('sMap')});
 
 /* ---------- しゅっぱつ準備(環境せってい。どの空港のゲームも、ここの記録を読みます) ---------- */
 var SKEY='kanpe-set-v1';
@@ -2027,7 +2040,10 @@ var SETDEF=[
 function setLoad(){var d={v:1};SETDEF.forEach(function(g){d[g.k]=g.o[0][0]});
  try{var x=JSON.parse(localStorage.getItem(SKEY)||'null');if(x&&typeof x==='object')SETDEF.forEach(function(g){if(g.o.some(function(o){return o[0]===x[g.k]}))d[g.k]=x[g.k]})}catch(e){}return d}
 function setStore(d){try{localStorage.setItem(SKEY,JSON.stringify(d))}catch(e){}}
-function openSet(){
+function openSet(opt){
+ opt=opt||{};SETAFTER=opt.after||null;SETTITLE=!!opt.title;
+ $('setBackT').textContent=SETAFTER?'すすむ':'もどる';
+ $('setMain').hidden=false;$('cmdSong').hidden=true;modeShow();
  var d=setLoad(),w=$('setWin');w.textContent='';
  SETDEF.forEach(function(g){
   var grp=document.createElement('div');grp.className='sgrp';
@@ -2037,6 +2053,13 @@ function openSet(){
    b.addEventListener('click',function(){d[g.k]=o[0];setStore(d);blip();Array.prototype.forEach.call(sg.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')})});
    sg.appendChild(b)});
   grp.appendChild(sg);w.appendChild(grp)});
+ /* タスク190: 場面の説明(場面の入りの日本語の地の文)。保存は kd_prefs_v1 の数値 intro だけ(0=日本語 1=英語だけ)。旅の中の ⚙ と同じ値 */
+ var ig=document.createElement('div');ig.className='sgrp';
+ var il=document.createElement('p');il.className='sl';il.textContent='場面の説明';ig.appendChild(il);
+ var isg=document.createElement('div');isg.className='sg';
+ [['日本語',0],['英語だけ',1]].forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[0];b.setAttribute('aria-pressed',introLoad()===o[1]?'true':'false');
+  b.addEventListener('click',function(){prefPut('intro',o[1]);blip();Array.prototype.forEach.call(isg.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')})});isg.appendChild(b)});
+ ig.appendChild(isg);w.appendChild(ig);
  show('sSet')}
 
 /* ---------- オープニング: 昼の空港(すべて、このページの中で描いています) ---------- */
@@ -2161,6 +2184,10 @@ var PREFKEY='kd_prefs_v1';
 function modeLoad(){try{var p=JSON.parse(localStorage.getItem(PREFKEY)||'null');var m=(p&&typeof p==='object')?p.mode:0;return (m===1||m===2||m===3||m===4)?m:0}catch(e){return 0}}
 function modeSave(m){var p=null;try{p=JSON.parse(localStorage.getItem(PREFKEY)||'null')}catch(e){}
  if(!p||typeof p!=='object'||Array.isArray(p))p={};p.mode=m;try{localStorage.setItem(PREFKEY,JSON.stringify(p))}catch(e){}}
+function prefGet(k){try{var p=JSON.parse(localStorage.getItem(PREFKEY)||'null');var v=(p&&typeof p==='object')?p[k]:0;return v===1?1:0}catch(e){return 0}}
+function prefPut(k,v){var p=null;try{p=JSON.parse(localStorage.getItem(PREFKEY)||'null')}catch(e){}
+ if(!p||typeof p!=='object'||Array.isArray(p))p={};p[k]=v;try{localStorage.setItem(PREFKEY,JSON.stringify(p))}catch(e){}}
+function introLoad(){return prefGet('intro')}
 function modeShow(){var m=modeLoad();[].forEach.call(document.querySelectorAll('#mSel .mopt'),function(b){b.setAttribute('aria-checked',+b.getAttribute('data-m')===m?'true':'false')})}
 [].forEach.call(document.querySelectorAll('#mSel .mopt'),function(b){b.addEventListener('click',function(){blip();modeSave(+b.getAttribute('data-m'));modeShow()})});
 modeShow();
@@ -2215,10 +2242,10 @@ function songTick(){var k=songIdx(CHANT.time());if(k===SONGP.cur)return;SONGP.cu
  var ls=$('sBox').children;for(var i=0;i<ls.length;i++){ls[i].className=i===k?'sl on':'sl'}
  if(k>=0){var e=ls[k],b=$('sBox'),er=e.getBoundingClientRect(),br=b.getBoundingClientRect();b.scrollTop=Math.max(0,b.scrollTop+(er.top-br.top)-(b.clientHeight-er.height)/2)}}   /* 134: 位置は画面上の座標から出す(offsetTop の親の取り違えでずれない) */
 function songOpen(){var b=$('sBox');b.textContent='';SONG_LYRICS.forEach(function(r){var d=document.createElement('div');d.className='sl';d.textContent=r[1];b.appendChild(d)});
- SONGP.cur=-2;$('cmdMain').hidden=true;$('cmdSong').hidden=false;$('cSongClose').focus({preventScroll:true});
+ SONGP.cur=-2;$('setMain').hidden=true;$('cmdSong').hidden=false;$('cSongClose').focus({preventScroll:true});
  if(!CHANT.has()){try{CHANT.start(0,true)}catch(e){}}   /* まだ鳴っていないとき(最初のタッチ前)は、このタッチをきっかけに先頭から始める。鳴っていれば何もしない(止めない・頭出ししない) */
  SONGP.on=1;clearInterval(SONGP.timer);SONGP.timer=setInterval(songTick,50);songTick()}
-function songClose(){SONGP.on=0;clearInterval(SONGP.timer);$('cmdSong').hidden=true;$('cmdMain').hidden=false;$('cSong').focus({preventScroll:true})}
+function songClose(){SONGP.on=0;clearInterval(SONGP.timer);$('cmdSong').hidden=true;$('setMain').hidden=false;$('cSong').focus({preventScroll:true})}
 window.addEventListener('pagehide',function(){clearInterval(SONGP.timer)});
 
 /* ---------- はじめから / つづきから ---------- */
@@ -2231,6 +2258,7 @@ function beginNew(){if(NARR.heard){enterTour();return}
  $('cmdMain').hidden=true;$('cmdAsk').hidden=true;$('cmdNarr').hidden=false;$('cGo').focus({preventScroll:true});
  if(NARR.on){NARR.cb=enterTour;return}
  playOpeningNarration(enterTour)}
+function beginNewFromSet(){show('sTitle');beginNew()}   /* 設定のあと、タイトルへ戻って はじめから(語り→旅)へ */
 function enterMap(){try{sessionStorage.setItem('kw-started',String(Date.now()))}catch(e){}renderMap();show('sMap')}
 function openCmd(){
  NARR.heard=false;S=load();var hs=hasSave(S);
@@ -2241,13 +2269,17 @@ function openCmd(){
  (hs?cc:$('cNew')).focus({preventScroll:true})}
 $('startBtn').addEventListener('click',function(){jingle();openCmd()});
 function hasTour(){try{return localStorage.getItem('kanpe-tour-save-v1')!==null}catch(e){return false}}
-$('cNew').addEventListener('click',function(){blip();S=load();if(hasSave(S)||hasTour()){$('cmdMain').hidden=true;$('cmdAsk').hidden=false;$('cNo').focus({preventScroll:true})}else beginNew()});
-$('cCont').addEventListener('click',function(){if($('cCont').getAttribute('aria-disabled')==='true')return;blip();enterMap()});
+$('cNew').addEventListener('click',function(){blip();S=load();if(hasSave(S)||hasTour()){$('cmdMain').hidden=true;$('cmdAsk').hidden=false;$('cNo').focus({preventScroll:true})}else viaSet(beginNewFromSet)});
+/* タスク190: はじめから／つづきから を選んだ直後に、しゅっぱつ準備(設定)を端末で1回だけ見せる(設定の存在を知らせるため)。
+   見たかどうかは kd_prefs_v1 の数値 setSeen。見せたあとは出さない(再び行くときは、タイトルの隅の ⚙)。「すすむ」で、選んだ続きへ */
+function viaSet(go){if(prefGet('setSeen')===1){go();return}prefPut('setSeen',1);openSet({after:go})}
+$('cCont').addEventListener('click',function(){if($('cCont').getAttribute('aria-disabled')==='true')return;blip();viaSet(enterMap)});
+$('tSet').addEventListener('click',function(){blip();openSet({title:true})});
 $('cNarr').addEventListener('click',function(){blip();playOpeningNarration()});
 $('cSong').addEventListener('click',function(){blip();songOpen()});$('cSongClose').addEventListener('click',function(){blip();songClose()});
 $('cGo').addEventListener('click',function(){blip();enterTour()});
 $('cNo').addEventListener('click',function(){blip();$('cmdAsk').hidden=true;$('cmdMain').hidden=false;$('cNew').focus({preventScroll:true})});
-$('cYes').addEventListener('click',function(){blip();try{localStorage.removeItem(KEY)}catch(e){}try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){}TRIP.reset();beginNew()});  /* 世界一周編の記録も消す(タスク022)。旅のメモ kanpe-tour-memo-v1 と 声の記録 kanpe-voice-v1 は残す */
+$('cYes').addEventListener('click',function(){blip();try{localStorage.removeItem(KEY)}catch(e){}try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){}TRIP.reset();viaSet(beginNewFromSet)});  /* 世界一周編の記録も消す(タスク022)。旅のメモ kanpe-tour-memo-v1 と 声の記録 kanpe-voice-v1 は残す */
 window.addEventListener('pageshow',function(e){cancelAnimationFrame(flyTimer);if(e.persisted){renderMap();show('sMap')}});
 renderMap();
 var skipTitle=/(^|[?&])map=1(&|$)/.test(location.search);

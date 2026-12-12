@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
 /* 構図: 夜の空港の暗い窓(カンペ先生グアム編と同じ作り)。場所マップ → 場所の絵+黒い会話窓 → 大きなカンペ → 単語3択 → 日本語で答え合わせ。1つの見た目に決め打ち(単一テーマ) */
-:root{--bg:#0d1226;--win:#05070f;--line:#f4f1e8;--ink:#10131f;--paper:#fff6d8;--gold:#ffc72c;--hot:#ff5a3c;--ok:#34d27b;--mute:#9aa6c4;--strong:#d6362a;--navy:#27325a;--brown:#2a1a10;--info:#6cc0f5;--bad:#7db4ff;color-scheme:dark}
+:root{--bg:#0d1226;--win:#05070f;--line:#f4f1e8;--ink:#10131f;--paper:#fff6d8;--gold:#ffc72c;--hot:#ff5a3c;--ok:#34d27b;--mute:#9aa6c4;--strong:#6b6552;--navy:#27325a;--brown:#2a1a10;--info:#6cc0f5;--bad:#7db4ff;color-scheme:dark}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-size:14px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -247,7 +247,7 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 .sset .dd2{font-size:12px;font-weight:500;line-height:1.4;color:var(--mute)}
 
 .cue .heard b{color:#1d4ed8}
-.cue.ev .w,.cue.ev .w.s{color:#0a7c4a}
+.cue.ev .w,.cue.ev .w.s{color:#10131f;font-weight:900}   /* 197: 言えた語は緑でなく、濃さ(灰→黒)と太さで示す。間違いは青のまま */
 .cue.ev .w.bad,.cue.ev .w.s.bad{color:#1d4ed8}
 .cue.ev .w em{font-style:normal;color:#1d4ed8}
 /* 羽田 発音教室 */
@@ -448,6 +448,28 @@ body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:100px}
 /* 強化合宿の「たんご」のカード: 単語と発音記号を本文に出す(フォニックスのカードと同じ形)。まだ言っていないときは、言った記録の欄を場所ごと消す */
 .phocard .atts:empty{display:none}
 .phocard .big.w2{padding-top:6px}
+/* ===== タスク197: クリエイターレビュー177のUI指摘の残り(build.py が全ページに差しこむ) ===== */
+/* #2 地図の札: 文字・余白を約1.3倍(11→14.3px / dense 10→13px)。進捗ドットは札の下へ押し下げ。鍵の場所は「絵と枠」だけ薄くし、札は濃いまま */
+.node .nm{font-size:14.3px;line-height:18px;padding:2px 9px 3px}
+#map.dense .node .nm{font-size:12px;line-height:15px;padding:1px 5px 2px}
+@media (max-width:380px),(max-height:760px){.node .nm{font-size:12px;line-height:15px;padding:1px 5px 2px}}
+.node.lock{opacity:1;filter:none;background:#bdb8a4;border-color:#6b6552;box-shadow:0 5px 0 #6b6552}
+.node.lock .ico{opacity:.45;filter:grayscale(1)}
+.node.lock .dots{opacity:.6}
+/* #3 地図の上の□□□□の横に「3 / 8」(搭乗券の MOVE 3 / 8 と同じ書き方。数字だけ) */
+#pips{align-items:center}
+#pips .pn{margin-left:6px;font-size:14px;font-weight:800;line-height:16px;color:var(--line);letter-spacing:.04em}
+/* #5 短い出来事: 聞き返しは▶の行にせず、小さい専用ボタンへ */
+.dqagain{align-self:flex-end;flex:none;font:inherit;font-weight:800;font-size:14px;line-height:1;min-height:44px;padding:6px 14px;color:var(--line);background:var(--win);border:3px solid var(--line);border-radius:10px;cursor:pointer}
+.dqagain:active{transform:translateY(2px)}
+/* #7 設定・✕・🌏 は舞台(絵)の外へ。名札(.who)の行の右端、メッセージ枠の上辺に並べる。枠は絵から離す */
+#msg{margin-top:20px}
+#msg>#exitBtn,#msg>.setbtn{position:absolute;top:-25px;width:34px;height:34px;z-index:3;border:2px solid var(--line);border-radius:8px;background:var(--win);color:var(--line);font-size:16px;padding:0;left:auto}
+#msg>#exitBtn{right:8px}
+#msg>.setbtn{right:48px}
+#msg>.setbtn.wb{right:88px}
+#msg>.setbtn svg{width:20px;height:20px}
+.win .tag,.win .pa{right:130px}
 
 </style>
 
@@ -1558,7 +1580,7 @@ var G={view:'map',at:'info',scene:null,ti:0,tries:0,phase:'idle',sid:0,timers:[]
 /* 語ごとの記録(タスク053): fast=即答 / slow=遅い / wrong=間違い / timeout=時間切れ / dream=夢で通じた */
 var WREC_OK={fast:1,slow:1,wrong:1,timeout:1,dream:1};
 var HELPMAX=5,save={seen:{},help:HELPMAX,weak:[],missed:[],wrec:{}},SAVEKEY='kanpe-tour-save-v1';
-try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;if(s0&&s0.ck&&typeof s0.ck==='object'&&!Array.isArray(s0.ck)){var ck0={};Object.keys(s0.ck).slice(0,40).forEach(function(k){if(/^[a-z]{1,12}$/.test(k)&&s0.ck[k]===1)ck0[k]=1});save.ck=ck0}if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
+try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.go&&typeof s0.go==='object'){var g190={};Object.keys(s0.go).slice(0,400).forEach(function(k){if(s0.go[k]===1&&k.length<60)g190[k]=1});save.go=g190}if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;if(s0&&s0.ck&&typeof s0.ck==='object'&&!Array.isArray(s0.ck)){var ck0={};Object.keys(s0.ck).slice(0,40).forEach(function(k){if(/^[a-z]{1,12}$/.test(k)&&s0.ck[k]===1)ck0[k]=1});save.ck=ck0}if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
 /* ===== カールおじさん(タスク167)の裏の数え: 世界一周編の全ページに入る =====
    ・「ルルに発音させた回数」= ルルが代わりに言った回数(ヘルプのボタン・3回目の失敗の自動救済。どちらも luSayCue を通る)。強化合宿の中は数えない。
    ・数は画面に出さない。通常のセーブ(kanpe-tour-save-v1)の save.carl に置く。チェックモードでは check_shim が chk1: 側へ向ける(従来の作法)。
@@ -2904,7 +2926,7 @@ function placeWalkers(id,instant){var p=PBY[id];[heroEl,buddyEl].forEach(functio
 function refreshMap(){
  PLACES.forEach(function(p){var n=nodeEls[p.id],dots=n.querySelectorAll('.dots i'),c0=0;
   p.v.forEach(function(v,i){var on=(save.seen[v]||0)>0;dots[i].classList.toggle('on',on);if(on)c0++});n.classList.toggle('done',c0===p.v.length);n.classList.toggle('lock',lockedPlace(p.id))});
- var pips=$m('pips');pips.textContent='';var d=0;PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d++})});for(var i=0;i<TOTALV;i++)pips.appendChild(el('i',i<d?'on':''))}
+ var pips=$m('pips');pips.textContent='';var d=0;PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d++})});for(var i=0;i<TOTALV;i++)pips.appendChild(el('i',i<d?'on':''));pips.appendChild(el('span','pn',d+' / '+TOTALV))}   /* 197: 何の数か分かるよう「3 / 8」を添える(搭乗券の MOVE 3 / 8 と同じ書き方) */
 function showMap(){
  if(typeof gsOff==='function')gsOff();
  G.view='map';Snd.go(MODES[MODE].snd);G.sid++;clearTimers();stopSay();G.scene=null;G.camp=null;luHelp=false;luTalk=false;G.phase='idle';speaker=null;
@@ -2938,10 +2960,10 @@ function startVid(pl,vid,from){
 function startScene(){
  clearPanel();var S=G.scene;if(S.d.camp78){gsReady();return}
  if(S.d.story)applyCtx(S.turns[0].ctx);
- setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';
+ setMsgInstant(INTRO190(S.d.intro||S.pl.tip[0]),'');$m('tapHint').textContent='';
  if(S.d.auto){if(S.d.fx)evFx(S.d.fx);if(S.d.frmus){try{Snd.go(S.d.frmus)}catch(e){}}later(700,function(){playInter(-1,npcTurn)});return}
- var b=el('button','btn go','GO！');b.type='button';panel.appendChild(b);setTimeout(function(){if(b.isConnected)b.classList.add('shake')},3000);
- b.addEventListener('click',function(){if(S.d.story)playInter(-1,npcTurn);else npcTurn()})}
+ var b=el('button','btn go','GO！');b.type='button';var sk190=GO190.skip(S);if(!sk190){panel.appendChild(b);setTimeout(function(){if(b.isConnected)b.classList.add('shake')},3000);intro190On(S.d.intro||S.pl.tip[0])}
+ b.addEventListener('click',function(){GO190.mark(S);intro190Off();if(S.d.story)playInter(-1,npcTurn);else npcTurn()});if(sk190)b.click()}
 /* ---------- 3つのモード(タスク074): 会話の文字の出し方だけを変える。台本データは3モード共通 ----------
    PREF.mode 0=カンペ(現行) / 1=耳学＆カンペ(相手の台詞の文字を出さない) / 2=耳学(自分のカンペも出さず、お手本が先に流れる) / 3=耳学(サポートカンペ付き。087: 2回つまずいたら3回目だけカンペを出す) / 4=耳学(サポートカンペ付き)2(106: 1回つまずいたら2回目からカンペ、3回目も出したまま)
    対象外: 宣言・読み返しの診断ターン(T.diag)、強化合宿(G.camp)。単語パート・場面の導入文は npcTurn/showCue を通らない */
@@ -3030,7 +3052,7 @@ function showCue(){
  panel.appendChild(card);var stat=el('div','stat','');card.appendChild(stat);
  var row=el('div','row cuerow');var demo=el('button','btn sub',blind?'🔊':'おてほん');demo.type='button';demo.setAttribute('aria-label','おてほん');
  function playDemo(){var sd=G.sid;if(G.mute)G.mute();sayD(cueText(T.cue),.8,1,function(){later(120,function(){if(G.sid===sd&&G.kick)G.kick()})})}
- if(!f2()||blind)row.appendChild(demo);
+ if(blind)row.appendChild(demo);
  demo.addEventListener('click',playDemo);
  var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
  setupAction(act,stat,toks,spans,T);
@@ -3501,7 +3523,7 @@ function luSayCue(T){
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 function advance(){
  if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}
- if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:sayNpc)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}
+ if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(450,advance)});return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
@@ -3544,11 +3566,22 @@ function campDone(){
  showCue();var st=panel.querySelector('.stat');if(st){st.className='stat ok';st.textContent=window.__CHK?'強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ':'おわり！'}}
 
 /* ---------- せってい(どのページからでも ひらける) ---------- */
-var PREF={bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) 4=耳学(サポートカンペ付き)2(106) */
+var PREF={bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0,intro:0,setSeen:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) 4=耳学(サポートカンペ付き)2(106) */
 try{var p0=JSON.parse(localStorage.getItem(PREFKEY)||'null');if(p0&&typeof p0==='object')Object.keys(PREF).forEach(function(k){if(typeof p0[k]==='number'&&isFinite(p0[k]))PREF[k]=p0[k]})}catch(e){}
 if(PREF.mode!==1&&PREF.mode!==2&&PREF.mode!==3&&PREF.mode!==4)PREF.mode=0;
 function prefSave(){try{localStorage.setItem(PREFKEY,JSON.stringify(PREF))}catch(e){}}
-function prefApply(){Snd.setBgm(PREF.bgm);Snd.setBeat(PREF.beat);document.body.classList.toggle('big',!!PREF.big)}
+function prefApply(){Snd.setBgm(PREF.bgm);Snd.setBeat(PREF.beat);document.body.classList.toggle('big',!!PREF.big);if(typeof intro190Refresh==='function')intro190Refresh()}
+/* タスク190 */
+var C190=(function(){var m=/\/tour\/([a-z]+)\//.exec(location.pathname);return m?m[1]:'nbo'})();   /* 都市ページごと(同じ場所の id が別の都市でも使われるため、都市を頭につける)。tour/ はナイロビ */
+var GO190={key:function(S){var k=S&&(S.goKey||(S.pl&&S.pl.id));return k?C190+':'+k:''},
+ skip:function(S){try{var k=GO190.key(S);return !!(k&&save.go&&save.go[k]===1)}catch(e){return false}},
+ mark:function(S){try{var k=GO190.key(S);if(!k)return;if(!save.go||typeof save.go!=='object')save.go={};if(save.go[k]!==1){save.go[k]=1;storeSave()}}catch(e){}}};
+if(PREF.intro!==1)PREF.intro=0;
+var JP190=/[぀-ヿ㐀-鿿]/,I190=null;
+function INTRO190(t){return (PREF.intro===1&&t&&JP190.test(t))?'':t}
+function intro190On(raw){I190={sid:G.sid,raw:raw}}
+function intro190Off(){I190=null}
+function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}
 var SETICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg>';
 function mkWorldBtn(){var b=el('button','setbtn','🌏');b.type='button';b.setAttribute('aria-label','世界マップへ');b.style.fontSize='18px';b.addEventListener('click',function(){location.href='../../world/?map=1'});return b}
 function mkSetBtn(id){var b=id?$m(id):el('button','setbtn');b.type='button';b.setAttribute('aria-label','せってい');b.innerHTML=SETICON;b.addEventListener('click',openSettings);return b}
@@ -3575,7 +3608,7 @@ function openSettings(){
  var s1=sSec('こえ');s1.appendChild(sToggle('こえを ださない モード','マイクを つかわず、聞いて・読んで・タップで すすむ。電車や お店の中でも あそべる','silent'));b.appendChild(s1);
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
- var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));b.appendChild(s4);voiceSetSection(b);
+ var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
  var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' もの：ちいさな わすれもの'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','チューリッヒのの かいわ：'+dn+' / '+TOUR_IDS.length));b.appendChild(s5);
  $m('setView').hidden=false;$m('setBack').focus()}
 function closeSettings(){$m('setView').hidden=true;
@@ -3587,7 +3620,7 @@ $m('setBack').addEventListener('click',closeSettings);
  mkSetBtn('phoSet');var ps=$m('phoSet');if(ps&&ps.parentNode)ps.parentNode.insertBefore(mkWorldBtn(),ps.nextSibling)})();
 /* タスク042: 場面の再生中(会話中・強化合宿の場面)は 🌏 を出さない。賢者の広間などのメニュー画面と、場面の外(マップ・発音教室・フォニックス)は従来どおり */
 var wbHid=null;
-function wbSync(){var b=document.querySelector('#sceneView .stage .setbtn.wb');if(!b)return;var hide=!(G.scene&&G.scene.hub&&!G.camp);if(hide!==wbHid){wbHid=hide;b.style.display=hide?'none':''}}
+function wbSync(){var b=document.querySelector('#sceneView .setbtn.wb');if(!b)return;var hide=!(G.scene&&G.scene.hub&&!G.camp);if(hide!==wbHid){wbHid=hide;b.style.display=hide?'none':''}}
 prefApply();
 
 /* ---------- 強化合宿(ルル先生): ①フォニックス → ②たんご → ③ぶん(発音記号つき) ---------- */
@@ -5297,13 +5330,16 @@ function evFinish(S){
 function evOpts(T){
  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var S=G.scene,sid=G.sid;
  var box=el('div','dqbox'),bs=[];
- T.opts.forEach(function(o){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',cueText(o.y)));
+ /* タスク197: 聞き返し(k='again')は▶の行にせず、小さい専用ボタンへ。▶の行は聞き返しを除いた選択肢だけ(3行目が毎回「Sorry, could you say that again?」にならない)。聞き返しだけの場面は今までどおり */
+ var AG=T.opts.filter(function(o){return o.k==='again'})[0]||null,MAIN=T.opts.filter(function(o){return o!==AG});if(!MAIN.length){MAIN=T.opts;AG=null}
+ MAIN.forEach(function(o){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',cueText(o.y)));
   b.addEventListener('click',function(){evPick(T,o)});box.appendChild(b);bs.push(b)});
  panel.appendChild(box);
+ if(AG){var ab=el('button','dqagain','↻ Again');ab.type='button';ab.setAttribute('aria-label','Say that again');ab.addEventListener('click',function(){evPick(T,AG)});panel.appendChild(ab)}
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=MAIN.length)return;sel(i);say(cueText(MAIN[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function evPick(T,o){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  S.pick=o.k;T.pk=o.k;T.cue=o.y;T.cueJp=o.jp;if(o.rep)T.rep=o.rep;
@@ -5393,6 +5429,36 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
  R('#d9d2f0',0,98,VW,52);for(var x=0;x<VW;x+=22)R('#c7bee6',x+((x/22)%2)*8,104+((x/22)%3)*12,16,3);R('#bdb2e0',0,98,VW,2);
  for(i=0;i<7;i++){var by=96-((t*12+i*23)%70),bx=24+i*42+Math.sin(t+i)*6;c.globalAlpha=.5;R('#e8e2ff',bx,by,5,5);R('#fff',bx+1,by+1,2,2);c.globalAlpha=1}
  R('#9a8ad0',120,96,80,6);R('#7a6ab0',124,102,6,14);R('#7a6ab0',190,102,6,14);R('#fff',150,88,10,8);R('#caa06a',152,90,6,4)};
+/* ===== タスク197: UI指摘の残り(177 の 第5・6章) =====
+   #7 設定・✕・🌏 を舞台(.stage)から メッセージ枠(#msg)の上辺へ移す(舞台の絵に重ならない)。
+   #9 窓口(d.win)の係員の吹き出しは1文まで(089)。複数文の台詞(T.npc と あとの一言 T.rep)は、1文ずつ出して・読み上げる。 */
+(function(){
+ function move(){var m=document.getElementById('msg');if(!m)return;
+  var els=[].slice.call(document.querySelectorAll('#sceneView .stage #exitBtn,#sceneView .stage .setbtn'));
+  els.forEach(function(b){m.appendChild(b)})}
+ move();setTimeout(move,0);window.addEventListener('load',move);   /* ボタンを作る初期化より先に走っても、あとで必ず移る(何度呼んでも同じ) */
+ window.sents197=function(t){return String(t||'').trim().split(/(?<=[.!?])\s+/).filter(Boolean)};
+ /* 窓口の場面の台詞を1文ずつ。speak(文, 終わったとき) は呼び出し側の読み上げ(sayNpc / paSay)。1文しかないときは今までと同じ1回 */
+ window.stg197=function(text,w,speak,done){
+  var S=G.scene,parts=(S&&S.d&&S.d.win)?sents197(text):[String(text||'')],sid=G.sid;if(!parts.length)parts=[String(text||'')];
+  (function one(i){
+   if(G.sid!==sid)return;
+   npcMsg(parts[i],w);spSay=true;
+   speak(parts[i],gd(function(){spSay=false;if(G.sid!==sid)return;if(i<parts.length-1)later(350,function(){if(G.sid===sid)one(i+1)});else done()}))})(0)};
+ /* 話す番(カンペ・分かれ目)のあいだも、窓口の係員の吹き出しは1文まで: いま問いかけている最後の1文だけを残す */
+ function last1(){var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!S||!S.d||!S.d.win||!T||!T.npc||npcHide())return;
+  var p=sents197(T.npc);if(p.length>1){clearInterval(G.typeTimer);msgText.textContent=p[p.length-1]}}
+ var __sc197=showCue;showCue=function(){var r=__sc197.apply(this,arguments);last1();return r};
+ function wrapWO(){if(typeof winOpts==='function'&&!winOpts.w197){var o=winOpts;winOpts=function(){var r=o.apply(this,arguments);last1();return r};winOpts.w197=1}}
+ wrapWO();setTimeout(wrapWO,0);window.addEventListener('load',wrapWO);
+ var __n197=npcTurn;
+ npcTurn=function(){
+  var S=G.scene,T=S&&S.turns&&S.turns[G.ti];
+  if(!S||!S.d||!S.d.win||!T||!T.npc||sents197(T.npc).length<2)return __n197.apply(this,arguments);
+  clearPanel();G.phase='npc';if(T.ctx)applyCtx(T.ctx);
+  who.textContent=T.ctx?T.ctx.who:S.d.who;spSay=true;panel.appendChild(el('div','stat',''));
+  stg197(T.npc,who.textContent,function(t,cb){(paTurn(S,T)?paSay:sayNpc)(t,T.fast||.95,S.pitch,cb)},function(){if(G.phase==='npc')later(250,showCue)})};
+})();
 /* ===== 新しい会話の流れ(タスク061 → 057 第1弾でナイロビ＋賢者の28場面へ展開)。対象は d.flow2 の場面だけ。他の場面は今のまま =====
    流れ: 店員が英語で話す → 選ぶのは1場面に1回(英語の短い単語カード。タスク192:「初めての種類の選択」のときだけ) → 見本の英語が音声だけで流れる(文字なし) → カンペ(文字)が出て声に出す
         → 間違えたら、ボタンなしで自動でおてほんが流れて言い直し → 発音の数値は出さず、通じたかは店員の反応で返す → 支払いは目に見える形で返す。
@@ -6090,7 +6156,7 @@ var C149={"cities":{"nbo":"ナイロビ・羽田(本編)","doha":"ドーハ","at
 {"v":"lis_metro1","c":"lisbon","n":"地下鉄","w":"スタッフの絵の差し替え"},
 {"v":"lis_shop1","c":"lisbon","n":"おみやげ屋","w":"スタッフの絵の差し替え"}]}]};
 
-var CIDX={"city":"zurich","cities":[{"id":"nbo","n":"羽田・ナイロビ"},{"id":"doha","n":"ドーハ"},{"id":"rovaniemi","n":"ロヴァニエミ"},{"id":"athens","n":"アテネ"},{"id":"rome","n":"ローマ"},{"id":"zurich","n":"チューリッヒ"},{"id":"frankfurt","n":"フランクフルト"},{"id":"honolulu","n":"ホノルル"},{"id":"sydney","n":"シドニー"},{"id":"singapore","n":"シンガポール"},{"id":"newyork","n":"ニューヨーク"},{"id":"lisbon","n":"リスボン"},{"id":"london","n":"ロンドン"},{"id":"bangkok","n":"バンコク"}],"groups":[{"t":"🚉 到着","r":[{"v":"zur_arr1","p":"zarr","n":"駅に着く"},{"v":"zur_locker1","p":"zlock","n":"コインロッカー"},{"v":"zur_tram1","p":"ztram","n":"トラムの切符"},{"v":"zur_info1","p":"zinfo","n":"案内所"}]},{"t":"🏙 街","r":[{"v":"zur_cafe1","p":"zcafe","n":"カフェ"},{"v":"zur_shop1","p":"zshop","n":"おみやげ屋"},{"v":"zur_hotel1","p":"zhotel","n":"ホテル"}]},{"t":"🚆 出発","r":[{"v":"zur_dep_board1","p":"zboard","n":"発車標"},{"v":"zur_dep_ticket1","p":"zticket","n":"切符の窓口"},{"v":"zur_dep_train1","p":"ztrain","n":"ホームと車内"}]},{"t":"割りこみ・顔なじみ(出来事の場面)","r":[{"v":"zur_ltfront","p":"zhotel","n":"出来事","k":"ev"},{"v":"fr_rom_trouble","p":"zarr","n":"出来事","k":"ev"},{"v":"fr_rom_event","p":"zcafe","n":"出来事","k":"ev"},{"v":"fr_zur_meet","p":"zcafe","n":"出来事","k":"ev"},{"v":"zur_ev_merchant","p":"zcafe","n":"出来事","k":"ev"}]}]};var CIDXCNT={"nbo":70,"doha":39,"rovaniemi":34,"athens":15,"rome":15,"zurich":15,"frankfurt":14,"honolulu":15,"sydney":15,"singapore":15,"newyork":15,"lisbon":14,"london":15,"bangkok":15};
+var CIDX={"city":"zurich","cities":[{"id":"nbo","n":"羽田・ナイロビ"},{"id":"doha","n":"ドーハ"},{"id":"rovaniemi","n":"ロヴァニエミ"},{"id":"athens","n":"アテネ"},{"id":"rome","n":"ローマ"},{"id":"zurich","n":"チューリッヒ"},{"id":"frankfurt","n":"フランクフルト"},{"id":"honolulu","n":"ホノルル"},{"id":"sydney","n":"シドニー"},{"id":"singapore","n":"シンガポール"},{"id":"newyork","n":"ニューヨーク"},{"id":"lisbon","n":"リスボン"},{"id":"london","n":"ロンドン"},{"id":"bangkok","n":"バンコク"}],"groups":[{"t":"🚉 到着","r":[{"v":"zur_arr1","p":"zarr","n":"駅に着く"},{"v":"zur_locker1","p":"zlock","n":"コインロッカー"},{"v":"zur_tram1","p":"ztram","n":"トラムの切符"},{"v":"zur_info1","p":"zinfo","n":"案内所"}]},{"t":"🏙 街","r":[{"v":"zur_cafe1","p":"zcafe","n":"カフェ"},{"v":"zur_shop1","p":"zshop","n":"おみやげ屋"},{"v":"zur_hotel1","p":"zhotel","n":"ホテル"}]},{"t":"🚆 出発","r":[{"v":"zur_dep_board1","p":"zboard","n":"発車標"},{"v":"zur_dep_ticket1","p":"zticket","n":"切符の窓口"},{"v":"zur_dep_train1","p":"ztrain","n":"ホームと車内"}]},{"t":"割りこみ・顔なじみ(出来事の場面)","r":[{"v":"zur_ltfront","p":"zhotel","n":"出来事","k":"ev"},{"v":"fr_rom_trouble","p":"zarr","n":"出来事","k":"ev"},{"v":"fr_rom_event","p":"zcafe","n":"出来事","k":"ev"},{"v":"fr_zur_meet","p":"zcafe","n":"出来事","k":"ev"},{"v":"zur_ev_merchant","p":"zcafe","n":"出来事","k":"ev"}]}]};var CIDXCNT={"nbo":71,"doha":39,"rovaniemi":34,"athens":15,"rome":15,"zurich":15,"frankfurt":14,"honolulu":15,"sydney":15,"singapore":15,"newyork":15,"lisbon":14,"london":15,"bangkok":15};
 var OTHER_HREF='../rome/?check=1',OTHER_LABEL='ローマ';
 if(save.ticket!=='star'&&save.ticket!=='ow')save.ticket='ow';
 try{document.title='[CHECK] '+document.title}catch(e){}
@@ -7413,14 +7479,14 @@ FR.ok=function(x,fired){
 /* ---- 画面 ---- */
 var FRCSS='.frb{position:fixed;left:10px;bottom:10px;z-index:60;width:52px;height:52px;border-radius:12px;border:3px solid var(--line,#222);background:var(--win,#fffdf3);font-size:26px;line-height:1;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.35)}.frb[hidden]{display:none}.frb i{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;background:#2f6fde;color:#fff;font:800 12px/20px sans-serif;font-style:normal;text-align:center;border:2px solid #fff}'
 +'.frp{position:fixed;inset:0;z-index:9000;background:rgba(10,14,28,.62);display:flex;align-items:flex-end;justify-content:center}.frp[hidden]{display:none}'
-+'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#e9eef7;display:flex;flex-direction:column;border:3px solid #1b2236;border-radius:14px 14px 0 0;overflow:hidden;font-family:inherit;color:#1b2236}'
-+'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2a4b8d;color:#fff;border-bottom:3px solid #1b2236}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
++'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#05070f;display:flex;flex-direction:column;border:5px double #f4f1e8;border-radius:6px 6px 0 0;overflow:hidden;font-family:inherit;color:#fff}'
++'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#27325a;color:#f4f1e8;border-bottom:3px solid #f4f1e8}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
 +'.frl{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}'
-+'.frm{color:#1b2236;max-width:80%;padding:9px 12px;border-radius:14px;font-size:16px;line-height:1.4;word-break:break-word;border:2px solid #1b2236;position:relative}.frm.f{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}.frm.p{align-self:flex-end;background:#9be39b;border-bottom-right-radius:4px}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
++'.frm{color:#fff;max-width:80%;padding:9px 12px;border-radius:6px;font-size:17px;font-weight:800;line-height:1.4;word-break:break-word;border:3px solid #f4f1e8;position:relative}.frm.f{align-self:flex-start;background:#05070f}.frm.p{align-self:flex-end;background:#27325a;border-color:#ffc72c}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
 +'.frm.t{opacity:.8;letter-spacing:3px}.frm.t b{animation:frdot 1s steps(3) infinite;font-weight:800}@keyframes frdot{50%{opacity:.3}}'
-+'.frr{padding:8px 10px 12px;background:#d8e0ee;border-top:3px solid #1b2236;display:flex;flex-direction:column;align-items:center;gap:10px}.frr[hidden]{display:none}'
-+'.frc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.frc button{border:2px solid #7d8aa6;border-radius:14px;background:#eef3fb;color:#34405c;padding:5px 10px;font-size:14px;cursor:pointer;font-family:inherit}'
-+'.frin{display:flex;justify-content:center}.frin[hidden]{display:none}.frin .frmic{width:76px;height:76px;border:3px solid #1b2236;border-radius:50%;background:#2f6fde;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 8px rgba(232,69,44,.35)}}'
++'.frr{padding:8px 10px 12px;background:#05070f;border-top:5px double #f4f1e8;display:flex;flex-direction:column;align-items:center;gap:10px}.frr[hidden]{display:none}'
++'.frc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.frc button{border:2px solid #f4f1e8;border-radius:6px;background:#05070f;color:#f4f1e8;padding:5px 10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
++'.frin{display:flex;justify-content:center}.frin[hidden]{display:none}.frin .frmic{width:76px;height:76px;border:3px solid #f4f1e8;border-radius:50%;background:#27325a;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 8px rgba(232,69,44,.35)}}'
 +'.frm.p.live{opacity:.65}';
 function frUI(){
  if(FR.ui)return FR.ui;
@@ -7522,9 +7588,10 @@ function frClose(){
 FR.onMap=function(){
  if(window.__CHK||/[?&]fr=off/.test(location.search))return;
  if(frCur){return}
- FR.btn(1);var q=frQueue();if(q.length&&!/[?&]fr=quiet/.test(location.search))frT(function(){if(!frCur&&G.view==='map'&&G.phase!=='opts')frOpenNext(false)},700)};
+ FR.btn(1);var q=frQueue(),sid0=G.sid;   /* タスク197: 自動で開くのは「地図のまま・場面が1つも始まっていない」ときだけ。場面の再生の途中で上に重なって開かない */
+ if(q.length&&!/[?&]fr=quiet/.test(location.search))frT(function(){if(!frCur&&G.view==='map'&&G.phase!=='opts'&&G.sid===sid0)frOpenNext(false)},700)};
 var __frSM=showMap;showMap=function(){var r=__frSM.apply(this,arguments);try{FR.onMap()}catch(e){}return r};
-var __frSV=startVid;startVid=function(){try{if(FR.ui)FR.ui.btn.hidden=true}catch(e){}return __frSV.apply(this,arguments)};
+var __frSV=startVid;startVid=function(){try{if(FR.ui){if(frCur)frClose();FR.ui.btn.hidden=true}}catch(e){}return __frSV.apply(this,arguments)};   /* タスク197: 場面が始まったら、開いていたチャットは閉じる(読んだ記録はそのまま) */
 setTimeout(function(){try{if(typeof G!=='undefined'&&G.view==='map')FR.onMap()}catch(e){}},1400);
 
 /* ===== 友達からの手紙(タスク148) =====

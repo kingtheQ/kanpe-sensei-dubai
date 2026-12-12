@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
 /* 構図: 夜の空港の暗い窓(カンペ先生グアム編と同じ作り)。場所マップ → 場所の絵+黒い会話窓 → 大きなカンペ → 単語3択 → 日本語で答え合わせ。1つの見た目に決め打ち(単一テーマ) */
-:root{--bg:#0d1226;--win:#05070f;--line:#f4f1e8;--ink:#10131f;--paper:#fff6d8;--gold:#ffc72c;--hot:#ff5a3c;--ok:#34d27b;--mute:#9aa6c4;--strong:#d6362a;--navy:#27325a;--brown:#2a1a10;--info:#6cc0f5;--bad:#7db4ff;color-scheme:dark}
+:root{--bg:#0d1226;--win:#05070f;--line:#f4f1e8;--ink:#10131f;--paper:#fff6d8;--gold:#ffc72c;--hot:#ff5a3c;--ok:#34d27b;--mute:#9aa6c4;--strong:#6b6552;--navy:#27325a;--brown:#2a1a10;--info:#6cc0f5;--bad:#7db4ff;color-scheme:dark}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-size:14px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -111,7 +111,7 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .cue .heard.nomic::before{content:none}
 .cue .heard.live{color:#8a7b55}
 .cue .heard b{color:#1d4ed8}
-.cue.ev .w,.cue.ev .w.s{color:#0a7c4a}
+.cue.ev .w,.cue.ev .w.s{color:#10131f;font-weight:900}   /* 197: 言えた語は緑でなく、濃さ(灰→黒)と太さで示す。間違いは青のまま */
 .cue.ev .w.bad,.cue.ev .w.s.bad{color:#1d4ed8}
 .cue.ev .w em{font-style:normal;color:#1d4ed8}
 /* 羽田 発音教室 */
@@ -1466,7 +1466,7 @@ function placeWalkers(id,instant){var p=PBY[id];[heroEl,buddyEl].forEach(functio
 function refreshMap(){
  PLACES.forEach(function(p){var n=nodeEls[p.id],dots=n.querySelectorAll('.dots i'),c0=0;
   p.v.forEach(function(v,i){var on=(save.seen[v]||0)>0;dots[i].classList.toggle('on',on);if(on)c0++});n.classList.toggle('done',c0===p.v.length);n.classList.toggle('lock',lockedPlace(p.id))});
- var pips=$m('pips');pips.textContent='';var d=0;PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d++})});for(var i=0;i<TOTALV;i++)pips.appendChild(el('i',i<d?'on':''))}
+ var pips=$m('pips');pips.textContent='';var d=0;PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d++})});for(var i=0;i<TOTALV;i++)pips.appendChild(el('i',i<d?'on':''));pips.appendChild(el('span','pn',d+' / '+TOTALV))}   /* 197: 何の数か分かるよう「3 / 8」を添える(搭乗券の MOVE 3 / 8 と同じ書き方) */
 function showMap(){
  G.view='map';Snd.go(MODE==='city'?'city':'map');G.sid++;clearTimers();stopSay();G.scene=null;G.camp=null;luHelp=false;luTalk=false;G.phase='idle';speaker=null;
  $m('sceneView').hidden=true;$m('boothView').hidden=true;$m('mapView').hidden=false;refreshBoothBtn();refreshCityBtn();
@@ -2004,7 +2004,7 @@ function campDone(){
  showCue();var st=panel.querySelector('.stat');if(st){st.className='stat ok';st.textContent='強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ'}}
 
 /* ---------- せってい(どのページからでも ひらける) ---------- */
-var PREF={bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) 4=耳学(サポートカンペ付き)2(106) */
+var PREF={bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0,intro:0,setSeen:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) 4=耳学(サポートカンペ付き)2(106) */
 try{var p0=JSON.parse(localStorage.getItem(PREFKEY)||'null');if(p0&&typeof p0==='object')Object.keys(PREF).forEach(function(k){if(typeof p0[k]==='number'&&isFinite(p0[k]))PREF[k]=p0[k]})}catch(e){}
 if(PREF.mode!==1&&PREF.mode!==2&&PREF.mode!==3&&PREF.mode!==4)PREF.mode=0;
 function prefSave(){try{localStorage.setItem(PREFKEY,JSON.stringify(PREF))}catch(e){}}
@@ -2046,7 +2046,7 @@ $m('setBack').addEventListener('click',closeSettings);
  mkSetBtn('phoSet');var ps=$m('phoSet');if(ps&&ps.parentNode)ps.parentNode.insertBefore(mkWorldBtn(),ps.nextSibling)})();
 /* タスク042: 場面の再生中(会話中・強化合宿の場面)は 🌏 を出さない。賢者の広間などのメニュー画面と、場面の外(マップ・発音教室・フォニックス)は従来どおり */
 var wbHid=null;
-function wbSync(){var b=document.querySelector('#sceneView .stage .setbtn.wb');if(!b)return;var hide=!(G.scene&&G.scene.hub&&!G.camp);if(hide!==wbHid){wbHid=hide;b.style.display=hide?'none':''}}
+function wbSync(){var b=document.querySelector('#sceneView .setbtn.wb');if(!b)return;var hide=!(G.scene&&G.scene.hub&&!G.camp);if(hide!==wbHid){wbHid=hide;b.style.display=hide?'none':''}}
 prefApply();
 
 /* ---------- 強化合宿(ルル先生): ①フォニックス → ②たんご → ③ぶん(発音記号つき) ---------- */

@@ -124,6 +124,28 @@ PRICE = {
 }
 TICKET_NAME = {'star': 'Star Alliance', 'ow5': 'oneworld Explorer', 'ow4': 'oneworld Explorer'}
 
+# ---- タスク188: 最初の賢者の4行(キング確定 2026-12-12)。賢者は「この世に存在しない言葉」を話す: 固定音声(逆再生。tour/assets/snd/<f>)＋日本語字幕だけ。
+#      英文(en)は画面に出さず、TTS にもかけない(意味は字幕だけが運ぶ)。英文は記録と音声の作り直しのために残す ----
+SAGE_REV = [
+    dict(en="If they do not understand, that is where talking begins.", jp="伝わらないところから、会話は始まる。", f='sage_rev_1.mp3'),
+    dict(en="Enjoy every conversation.", jp="コミュニケーションを、楽しみなさい。", f='sage_rev_2.mp3'),
+    dict(en="What matters is the heart that tries to reach them.", jp="大切なのは、大きな声で伝えようとする、その気持ちだ。", f='sage_rev_3.mp3'),
+    dict(en="Words are for reaching people.", jp="言葉は、伝えるためにある。", f='sage_rev_4.mp3'),
+]
+def rev_js():   # ページへは字幕と音声のファイル名だけを渡す(英文は渡さない)
+    return [dict(jp=x['jp'], f=x['f']) for x in SAGE_REV]
+
+# ---- タスク188: ルールはジャストインタイム。賢者・窓口・デスクのカードから外した決まりを、旅の途中で「初めて効く場面」でスタッフが1行で言う。
+#      (決まり, 場面ID, 何番目の相手の台詞か(0から), 台詞に必ず入る語(テストで確かめる), 理由)。どれもスター券の旅の場面(ow の旅には無い場面)。 ----
+RULE_JIT = [
+    ('days', 'hnd_checkin_star', 3, 'ten days to one year',
+     '券を初めて使う(1区間目に乗る)夜。有効期間はこの便から数える'),
+    ('same_country', 'nyc_dep_ticket1', 1, 'three at most',
+     'ニューヨーク→ホノルル。アメリカに2回目に寄る便のチェックインで、同じ国の回数が初めて問題になる'),
+    ('stop24', 'hnl_dep_ticket1', 2, 'twenty-four hours',
+     'ホノルル→オークランド→シドニー。旅の表で唯一の乗り継ぎ(オークランドは寄港に数えない)'),
+]
+
 def add(D):
     # ---------- 宣言(089) ----------
     # 係員の短い一言 → ルルがお手本(1文) → プレイヤーが言う(マイクの大きい絵)、を9文ぶん。前の旅のメモは win_memo(window.js が組む)に分けた。
@@ -244,7 +266,7 @@ def add(D):
     # ---- タスク180: 冒頭を半分にする。通常の流れの win_route は5往復。旧い19往復は win_route_full に残す(消さない。流れからは行かない)。
     #      089の決まり「係員の吹き出しは1文まで」を守る(5往復とも1文)。規則4(同じ国3回)・5(10日〜1年)は、直前の世界一周デスクのカード(desk_rows)に全文が出ているので、ここでは言わない。
     #      MOVES/STOPS の進行表示は残す: 航路は route=16 の1回で 1/16→16/16 と順に引く(1区間0.8秒)。寄港は stp=15。 ----
-    scene(D, 'win_route', [
+    scene(D, 'win_route_v180', [
         T("Rule one: you go the same way, and you come home to Japan.", "ルール1：同じ向きに進んで、日本に帰ってきます。",
           "The same way, and home to Japan.", "同じ向きに進んで、日本に帰ります。"),
         T("Rule two: a flight is one move, and a train ride is one move.", "ルール2：飛行機は1回、鉄道も1回と数えます。",
@@ -258,6 +280,35 @@ def add(D):
           "Everything fits. Thank you!", "すべて合っています。ありがとう！"),
     ], bg='rtmap', intro='Round-the-world ticket rules!')
     assert F['flights'] == 13 and F['rail'] == 3 and F['moves'] == 16 and F['stops'] == 15 and RULE['stops'] == 15 and RULE['trip_days'] == 30
+    # ---- タスク188: 窓口は取引とルート数えだけ。ルールの説明(1〜5)と復唱を外し、地図に引いて数える遊びにする(4往復。係員の吹き出しは1文・089)。
+    #      180の5往復は win_route_v180 に残す(消さない)。MOVES/STOPS の数え上げ表示(route=16・stp=15)は180のまま(判断待ちbは保留)。
+    #      同じ国3回・10日〜1年・24時間の定義は、旅の途中の「初めて効く場面」でスタッフが1行で言う(RULE_JIT)。 ----
+    scene(D, 'win_route', [
+        T("Let's draw your trip on the map.", "旅を地図に描きましょう。",
+          "%s flights and %s trains. %s moves." % (N[F['flights']].capitalize(), N[F['rail']], N[F['moves']]),
+          "飛行機が%d回と鉄道が%d回。移動は%d回です。" % (F['flights'], F['rail'], F['moves']), route=16),
+        T("%s moves is the limit, and you are right on it." % N[F['moves']].capitalize(), "移動は%d回まで。ちょうど上限です。" % RULE['moves'],
+          "Right on the limit!", "ぴったり！"),
+        T("Now let's count your stops.", "次は、寄港地を数えましょう。",
+          "%s stops." % N[F['stops']].capitalize(), "寄港は%dか所。" % F['stops'], stp=15),
+        T("%s stops is the limit too, so your trip fits!" % N[RULE['stops']].capitalize(), "寄港も%dか所まで。あなたの旅は、ぴったり合っています！" % RULE['stops'],
+          "Everything fits. Thank you!", "すべて合っています。ありがとう！"),
+    ], bg='rtmap', intro='Round the World ticket. Your route.')
+    assert F['moves'] == RULE['moves'] and F['stops'] == RULE['stops']
+    # ---- タスク188: oneworld Explorer を選んだ人のルート数え。数え方は2周目用の相談(win_c2)と同じ「大陸を数える」(値段が大陸の数で決まる券)。
+    #      数字は旅の表(trip.js の LEGS.ow: 羽田→ドーハ→ナイロビ→ヘルシンキ・ロヴァニエミ→マドリード→リマ・クスコ→マイアミ→ホノルル→羽田)と PRICE['ow5'] の Five。
+    #      oneworld の公式の決まり(区間の上限など)は確認していないので言わない(報告の判断待ち)。壁の地図の航路はスターの絵しかないので、ow は航路を引かない(bg は窓口のまま) ----
+    scene(D, 'win_route_ow', [
+        T("Let's count your continents, and Asia is one, because you start in Japan.", "大陸を数えましょう。日本から出発するので、アジアで1つ。",
+          "Asia is one.", "アジアで1つ。"),
+        T("Then Africa, and Europe.", "それから、アフリカとヨーロッパ。",
+          "Two, three.", "2つ、3つ。"),
+        T("Then South America, and North America with Hawaii.", "それから南米と、ハワイのある北米。",
+          "Four, five. Five continents!", "4つ、5つ。5大陸！"),
+        T("Five continents, so your ticket is the five-continent oneworld Explorer.", "5大陸なので、券は5大陸の oneworld Explorer です。",
+          "Five continents. Thank you!", "5大陸。ありがとう！"),
+    ], intro='The Round the World desk. Your route.')
+    assert PRICE['ow5'][2] == 'Five'
     scene(D, 'win_route_full', [
         T("Round-the-world ticket rules!", "世界一周券のルールです！",
           "Rules! I'm ready.", "ルール！ いいですよ。"),
@@ -353,9 +404,14 @@ def add(D):
     ], intro='The Round the World desk. Your route.')
 
     # ---------- 値段（3通り。発券で使うのは star だけ。ow は2周目用に残す） ----------
+    # タスク188: 値段は1往復(180の判断待ちaの候補)。2往復の版は win_price_<券>_v180 に残す
     for key in ('star', 'ow5', 'ow4'):
         words, num, _ = PRICE[key]
         scene(D, 'win_price_' + key, [
+            T("The ticket is %s yen, and fuel and taxes are extra." % words, "券は%s円で、燃油と税は別です。" % num,
+              (words[0].upper() + words[1:]) + " yen. I'll take it.", "%s円。これにします。" % num),
+        ])
+        scene(D, 'win_price_' + key + '_v180', [
             T("The ticket is %s yen." % words, "券は%s円です。" % num,
               (words[0].upper() + words[1:]) + " yen.", "%s円。" % num),
             T("Fuel and taxes are extra. Do you want to buy it?", "燃油と税は別です。買いますか。",

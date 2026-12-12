@@ -269,11 +269,11 @@ def add(D):
             T("Aloha! Passport and ticket, please. Where are you flying today?",
               "アロハ！パスポートと切符をお願いします。今日はどちらへ？",
               "Aloha. We are flying to Sydney. Here is our round the world ticket.", "アロハ。シドニーへ行きます。世界一周航空券です。"),
-            T("Thank you. This is the Australia counter, so you are in the right place. Let me check your trip.",
-              "ありがとうございます。ここはオーストラリア行きのカウンターなので、正しい場所です。旅程を確認しますね。",
+            T("Thank you. This is the Australia counter, and you change planes in Auckland.",
+              "ありがとうございます。ここはオーストラリア行きのカウンターです。オークランドで乗り継ぎます。",   # タスク188: 次の台詞の前ふり(乗り継ぎ)
               "Can we fly with this ticket?", "この切符で乗れますか。"),
-            OT("Yes, your ticket is fine. Would you like a window seat or an aisle seat?",
-               "はい、切符は大丈夫です。窓側の席と通路側の席、どちらがいいですか。",
+            OT("Yes, your ticket is fine, because under twenty-four hours in Auckland is not a stop. Would you like a window seat or an aisle seat?",
+               "はい、切符は大丈夫です。オークランドは24時間より短いので、寄港には数えません。窓側の席と通路側の席、どちらがいいですか。",   # タスク188: 決まり(寄港=24時間以上)は、旅の表で唯一の乗り継ぎのここで初めて言う(window_data.RULE_JIT)
                [O('window', "A window seat, please.", "窓側をお願いします。", "窓側", "🪟",
                   ("A window seat. You can see the ocean from the sky.", "窓側ですね。空から海が見えますよ。")),
                 O('aisle', "An aisle seat, please.", "通路側をお願いします。", "通路側", "🚶",

@@ -42,6 +42,8 @@ INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',fun
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}")
 def hl(pg):
     return pg.evaluate("()=>{var a=[].map.call(document.querySelectorAll('#sBox .sl'),function(d){return d.classList.contains('on')});var i=a.indexOf(true);return {n:a.length,on:a.filter(Boolean).length,i:i}}")
+def open_set190(pg):   # タスク190: うた・せつめい・モードは設定(しゅっぱつ準備)へ移った。タイトルの隅の ⚙ から開く
+    pg.click('#tSet'); pg.wait_for_timeout(250)
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
@@ -49,9 +51,11 @@ with sync_playwright() as pw:
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
     pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
     pg.click('#startBtn'); pg.wait_for_timeout(500)
+    t190 = pg.evaluate("()=>[].filter.call(document.querySelectorAll('#cmdMain > button'),function(b){return !b.hidden&&b.id!=='cInfo'}).map(function(b){return b.id})")
+    open_set190(pg)
     # ---- ボタンの位置と文言 ----
-    order = pg.evaluate("()=>[].map.call(document.querySelectorAll('#cmdMain > button'),function(b){return b.id+':'+b.textContent.replace('▶','')})")
-    chk('A1 「せつめいを きく」の直下に「うたを うたう」(はじめから・つづきから・せつめいを きく・うたを うたう の順)', order[:4] == ['cNew:はじめから', 'cCont:つづきから', 'cNarr:せつめいを きく', 'cSong:うたを うたう'], order)
+    order = pg.evaluate("()=>[].map.call(document.querySelectorAll('#setPlay button'),function(b){return b.id+':'+b.textContent.replace('▶','')})")
+    chk('A1 設定の中で「せつめいを きく」の直下に「うたを うたう」・タイトルは はじめから／つづきから の2つだけ(190)', 'cNarr:せつめいを きく' in order and order.index('cSong:うたを うたう') == order.index('cNarr:せつめいを きく') + 1 and t190[:2] == ['cNew', 'cCont'] and len(t190) == 2, (order, t190))
     # ---- 歌詞表(データ) ----
     T = pg.evaluate("()=>window.SONG_LYRICS")
     ts = [r[0] for r in T]
@@ -65,7 +69,7 @@ with sync_playwright() as pw:
     # ---- パネルを開く ----
     pg.evaluate("()=>{var e=[...document.querySelectorAll('audio')]}")
     pg.click('#cSong'); pg.wait_for_timeout(400)
-    st = pg.evaluate("()=>({song:!document.getElementById('cmdSong').hidden,main:document.getElementById('cmdMain').hidden,txt:document.getElementById('cmdSong').innerText,close:document.getElementById('cSongClose').textContent.replace('▶','').trim()})")
+    st = pg.evaluate("()=>({song:!document.getElementById('cmdSong').hidden,main:document.getElementById('setMain').hidden,txt:document.getElementById('cmdSong').innerText,close:document.getElementById('cSongClose').textContent.replace('▶','').trim()})")
     chk('A4 押すと歌詞パネルが開く(ほかの項目は隠れる)・「とじる」ボタンがある', st['song'] and st['main'] and st['close'] == 'とじる', st['close'])
     body = pg.evaluate("()=>[].map.call(document.querySelectorAll('#sBox .sl'),function(d){return d.textContent})")
     chk('A5 パネルの歌詞は21行の英文だけ(日本語・説明・見出しなし)・発音課題/採点/マイクの部品なし', body == LYR and not re.search(r'[぀-ヿ一-鿿]', ''.join(body)) and not pg.evaluate("()=>!!document.querySelector('#cmdSong .mic,#cmdSong .stat,#cmdSong .cue,#cmdSong [data-mic]')"), len(body))
@@ -98,7 +102,7 @@ with sync_playwright() as pw:
     # ---- 閉じる ----
     pg.evaluate("()=>{CHANT.time=window.__ot}")
     pg.click('#cSongClose'); pg.wait_for_timeout(300)
-    st = pg.evaluate("()=>({song:document.getElementById('cmdSong').hidden,main:document.getElementById('cmdMain').hidden})")
+    st = pg.evaluate("()=>({song:document.getElementById('cmdSong').hidden,main:document.getElementById('setMain').hidden})")
     after2 = pg.evaluate("()=>window.__au")[n_before:]
     chk('A11 「とじる」で元のメニューに戻る・チャントは流れ続ける(止めない)', st['song'] and not st['main'] and not any(a[0] == 'pause' for a in after2) and pg.evaluate("()=>CHANT.has()"), after2)
     chk('A12 エラーなし', not errs and not pg.evaluate("()=>window.__errs"), errs)
@@ -108,7 +112,7 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 375, 'height': 667}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
     pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
-    pg.evaluate("()=>{document.getElementById('startBtn').hidden=true;document.getElementById('cmd').hidden=false}")   # タッチなしでメニューを出す(自動再生制限の再現)
+    pg.evaluate("()=>{document.getElementById('startBtn').hidden=true;document.getElementById('cmd').hidden=false;document.getElementById('sTitle').hidden=true;document.getElementById('sSet').hidden=false;document.getElementById('setMain').hidden=false}")   # タッチなしでメニュー(設定)を出す(自動再生制限の再現)
     pg.wait_for_timeout(200)
     pre = pg.evaluate("()=>[window.__au.length,CHANT.has()]")
     pg.click('#cSong'); pg.wait_for_timeout(500)
@@ -119,12 +123,12 @@ with sync_playwright() as pw:
     # ---- 音オフのとき: 鳴らさない(既存の扱いを壊さない)・パネルは開ける ----
     ctx = br.new_context(viewport={'width': 375, 'height': 667}); ctx.add_init_script(INIT + "localStorage.setItem('kd_snd','off');")
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
-    pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); pg.click('#cSong'); pg.wait_for_timeout(400)
+    pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg); pg.click('#cSong'); pg.wait_for_timeout(400)
     chk('B4 音オフ: パネルは開くが、チャントは鳴らさない・どの行も強調しない・エラーなし', not pg.evaluate("()=>document.getElementById('cmdSong').hidden") and not any(a[0] == 'play' for a in pg.evaluate("()=>window.__au")) and hl(pg)['on'] == 0 and not errs, errs)
     ctx.close()
     # ---- 既存の動き: 「せつめいを きく」・モード選択は変わらない ----
     ctx = br.new_context(viewport={'width': 375, 'height': 667}); ctx.add_init_script(INIT)
-    pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300)
+    pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg)
     pg.click('#cNarr'); pg.wait_for_timeout(400)
     chk('B5 「せつめいを きく」は従来どおり語りが流れる(歌詞パネルは開かない)', pg.evaluate("()=>window.__say.length>0") and pg.evaluate("()=>document.getElementById('cmdSong').hidden"))
     ctx.close()

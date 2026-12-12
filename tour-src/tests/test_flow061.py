@@ -45,7 +45,7 @@ def newpage(ctx, base, vid='nbo_java1'):
 PX = "(xy)=>{var cv=document.getElementById('sceneA'),g=cv.getContext('2d'),d=g.getImageData(380+xy[0]*3,324+xy[1]*3,1,1).data;return [d[0],d[1],d[2]]}"
 def play(q, pick, wait_tap=150, vid='nbo_java1', cap=None):
     """場面を始め、カードの画面が出たら wait_tap ミリ秒おいて pick 番目を押し、マップに戻るまで進める。cap: 'pay' の最中の画素を調べる"""
-    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};window.__sp.length=0;window.__ph.length=0;window.__pan.length=0;window.__btn.clear();window.__cs=0;window.__srn=0;window.__msg.length=0;T.startVid(T.PBY.java,v,null)}", vid)
+    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={};window.__sp.length=0;window.__ph.length=0;window.__pan.length=0;window.__btn.clear();window.__cs=0;window.__srn=0;window.__msg.length=0;T.startVid(T.PBY.java,v,null)}", vid)
     q.wait_for_timeout(500); q.click('.btn.go'); tapped = False; out = {'px_before': None, 'px_after': None, 'kind': None}
     out['px_before'] = q.evaluate(PX, [176, 50])
     for i in range(500):
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     chk('E1 すぐ押すと shillings は即答(fast・持ち越しに入らない)・msが記録される', w['w'].get('shillings', {}).get('o') == 'fast' and w['w']['shillings']['ms'] < 2500 and not w['m'], w)
     play(q, 0, 3200); w = q.evaluate("()=>({w:__T.save.wrec,m:__T.save.missed})"); why = dict((m[0], m[3]) for m in w['m'])
     chk('E2 3.2秒かかると「遅い」→ 持ち越し(夢の材料)に入る', why.get('shillings') == '遅い' and 3000 < w['w']['shillings']['ms'] < 5000, w['w'].get('shillings'))
-    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.startVid(T.PBY.java,v,null)}", 'nbo_java1'); q.wait_for_timeout(500); q.click('.btn.go')
+    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={};T.startVid(T.PBY.java,v,null)}", 'nbo_java1'); q.wait_for_timeout(500); q.click('.btn.go')
     for i in range(200):
         q.wait_for_timeout(100)
         if q.evaluate("()=>document.querySelectorAll('.jcard').length"): break
@@ -127,7 +127,7 @@ with sync_playwright() as pw:
     chk('E4 時間切れのあと押しても、物語は先へ進んで終わる(記録は時間切れのまま)', q.evaluate("()=>__T.G.view") == 'map' and q.evaluate("()=>__T.save.wrec.shillings.o") == 'timeout')
     # ---------- F. 詰んだときは今までのヘルプ(ルルの代行)のまま ----------
     q.evaluate("()=>{__T.save.help=5;window.__bad=0}")
-    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};window.__ph.length=0;T.startVid(T.PBY.java,v,null)}", 'nbo_java1'); q.wait_for_timeout(500); q.click('.btn.go'); used = False
+    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={};window.__ph.length=0;T.startVid(T.PBY.java,v,null)}", 'nbo_java1'); q.wait_for_timeout(500); q.click('.btn.go'); used = False
     for i in range(400):
         q.wait_for_timeout(100)
         if q.evaluate("()=>document.querySelectorAll('.jcard').length"):
@@ -142,14 +142,14 @@ with sync_playwright() as pw:
     q.add_init_script("localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kanpe-trip-v1',%s);" % (json.dumps(json.dumps({'seen': {}, 'ticket': 'ow'})), json.dumps(json.dumps(tseed()))))
     q.route('**/tour/doha/index.html', hooked); q.goto(base + '/tour/doha/index.html'); q.wait_for_timeout(1700); q.evaluate(POLL)
     q.evaluate("()=>{window.__bad=0}")
-    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};window.__btn.clear();window.__pan.length=0;var pl=null;for(var k in T.PBY){var p=T.PBY[k];if(p&&p.v&&p.v.indexOf(v)>=0){pl=p;break}} var o=JSON.parse(JSON.stringify(T.DLG[v]));delete o.conv;delete o.flow2;o.lines.forEach(function(l,i){if(i%2&&l.opts){l.y=l.opts[0].y;l.jp=l.opts[0].jp;delete l.opts;delete l.fork;delete l.cards}});T.DLG['zz_old_fmt']=o;T.startVid(pl,'zz_old_fmt',null)}", 'doh_immig1'); q.wait_for_timeout(500); q.click('.btn.go')
+    q.evaluate("(v)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={};window.__btn.clear();window.__pan.length=0;var pl=null;for(var k in T.PBY){var p=T.PBY[k];if(p&&p.v&&p.v.indexOf(v)>=0){pl=p;break}} var o=JSON.parse(JSON.stringify(T.DLG[v]));delete o.conv;delete o.flow2;o.lines.forEach(function(l,i){if(i%2&&l.opts){l.y=l.opts[0].y;l.jp=l.opts[0].jp;delete l.opts;delete l.fork;delete l.cards}});T.DLG['zz_old_fmt']=o;T.startVid(pl,'zz_old_fmt',null)}", 'doh_immig1'); q.wait_for_timeout(500); q.click('.btn.go')
     for i in range(60):
         q.wait_for_timeout(150)
         if q.evaluate("()=>__T.G.phase") == 'cue': break
     q.wait_for_timeout(1600)
     s = q.evaluate("()=>({btn:Array.from(window.__btn),pan:window.__pan.join('\\n')})")
     # タスク074: 数字のスコア(語数・%)は全場面で出さない(キング決定)。おてほんボタンは新しい流れではない場面に今までどおり残る
-    chk('G1 doh_immig1(新しい流れではない場面)は、おてほんボタンが今までどおり出る。発音の数値(語数・%)は出ない(タスク074で全場面共通になった)', 'おてほん' in ' '.join(s['btn']) and re.search(r'\d+/\d+語', s['pan']) is None, (s['btn'], re.findall(r'\d+/\d+語[^\n]{0,12}', s['pan'])[:1]))
+    chk('G1 doh_immig1(新しい流れではない場面)も、おてほんボタンは出ない(タスク197で決定061に統一。ヘルプだけ)。発音の数値(語数・%)は出ない(タスク074で全場面共通になった)', 'おてほん' not in ' '.join(s['btn']) and re.search(r'\d+/\d+語', s['pan']) is None, (s['btn'], re.findall(r'\d+/\d+語[^\n]{0,12}', s['pan'])[:1]))
     for i in range(150):
         q.wait_for_timeout(200)
         if 'words' in q.evaluate("()=>window.__ph"): break

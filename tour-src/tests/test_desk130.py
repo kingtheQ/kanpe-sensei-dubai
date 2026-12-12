@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク130「世界一周デスク」の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_desk130.py
-(1) 流れ: 賢者(sage_1) → [ticket の窓口に入る] → win_desk(世界一周デスク) → 窓口の会話(win_decl…) → 発券(ticket_star)。羽田出発(hdep)のタブが出る
+(1) 流れ: 188 で win_desk は通常の流れから外した。賢者(逆再生 sage_rev) → [窓口] → 券選び(win_pick) → 窓口の会話(win_decl…) → 発券。win_desk は出ない。羽田出発(hdep)のタブが出る
+    (2)(3)のカードの中身は(5)チェックモードで確かめる
 (2) 画面: 題は "Round the World Desk"・背景は ticket-place-v1.png(ART.deskrtw)・カードは決まり5つ＋eチケット。日本語は出さない
 (3) 数字: カードの数字はタスク088の確定値(RULE・win_rules の台詞)だけ。新しい数字がない
 (4) セーブ: 既存の鍵は変えない。足したのは save.win.dk だけ。Next で dk=1、途中で出たら次もまた出る。途中の古いセーブ(step>0・宣言済み・説明済み)には出さない
@@ -58,85 +59,19 @@ with sync_playwright() as pw:
         pg = ctx.new_page(); pg.route(re.compile(r'/tour/(index\.html)?(\?.*)?$'), hooked)
         pg.goto(base + url); pg.wait_for_function("window.__T"); dismiss(pg); return pg
 
-    # ---------- (1) 流れ: 賢者 → デスク → 窓口 ----------
-    pg = newpage()
-    ok = wait_vid(pg, 'sage_1')
-    chk('はじめから: 最初は賢者の広間の会話(sage_1)', ok, snap(pg)['vid'])
-    order = ['sage_1']
-    enter_desk_place(pg)
-    ok = wait_vid(pg, 'win_desk'); order.append(snap(pg)['vid'])
-    chk('賢者のあと、窓口に入ると最初に win_desk(世界一周デスク)が出る', ok, snap(pg))
-    chk('win_desk は画面の段階 desk', snap(pg)['ph'] == 'desk')
-    # ---------- (2) 画面の中身 ----------
-    card = pg.evaluate("()=>{var c=document.querySelector('#panel .vdesk');if(!c)return null;return {head:(c.querySelector('.vh')||{}).textContent,rows:[].map.call(c.querySelectorAll('li'),function(x){return x.textContent}),et:(c.querySelector('.vet')||{}).textContent,"
-                       "btn:[].map.call(document.querySelectorAll('#panel .dq'),function(b){return b.textContent}),msg:document.getElementById('msgText')?document.getElementById('msgText').textContent:''}}")
-    chk('カードがある', bool(card), card)
-    chk('題は英語で "Round the World Desk"(上のメッセージ枠に1回だけ。カードには重ねない)', card and card['head'] is None and card['msg'] == 'Round the World Desk', (card or {}).get('msg'))
-    chk('決まりは5つ・088の台詞と同じ並び(window_data.desk_rows)', card and card['rows'] == WD.desk_rows() and len(card['rows']) == 5, card and card['rows'])
-    chk('eチケットの一言(紙の受け取りはない)', card and card['et'] == WD.DESK_ETICKET and 'e-ticket' in card['et'] and 'no paper ticket' in card['et'], card and card['et'])
-    chk('ボタンは ▶ Next の1つだけ', card and len(card['btn']) == 1 and card['btn'][0].replace('▶', '').strip() == 'Next', card and card['btn'])
-    chk('日本語は画面に出ない(題・決まり・eチケット・ボタン)', card and not JP.search(' '.join([' '.join(card['rows']), card['et'] or '', ' '.join(card['btn']), card['msg'] or ''])))
-    # 背景
-    pg.wait_for_timeout(800)
-    aid = pg.evaluate("()=>__T.artIdFor(__T.G.scene)")
-    chk('背景の絵は deskrtw(ticket-place-v1.png)', aid == 'deskrtw', aid)
-    ld = pg.evaluate("()=>{var im=__T.ARTI&&__T.ARTI['ticket-place-v1.png'];return im?{src:im.src.split('/').pop(),w:im.naturalWidth,h:im.naturalHeight,bad:!!im.bad}:null}")
-    chk('背景の画像が読めている(1536×960)', isinstance(ld, dict) and ld.get('src') == 'ticket-place-v1.png' and ld.get('w') == 1536 and ld.get('h') == 960 and not ld.get('bad'), ld)
-    os.makedirs('/tmp/desk130', exist_ok=True)
-    pg.screenshot(path='/tmp/desk130/desk-390x780.png')
-    # ---------- (3) 数字は088の確定値だけ ----------
-    nums = set(int(x) for x in re.findall(r'\d+', ' '.join(card['rows']))) if card else set()
-    allowed = {WD.RULE['stops'], WD.RULE['moves'], WD.RULE['same_country'], WD.RULE['days_min'], WD.STOP_HOURS}
-    chk('カードの数字は088の確定値(15・16・3・10・24)だけ: %s' % sorted(nums), nums == allowed, nums ^ allowed)
-    lines = pg.evaluate("()=>(__T.DLG.win_rules.lines||[]).map(function(l){return (l.n||'')}).join(' ').toLowerCase()") or ''
-    if not lines:
-        lines = pg.evaluate("()=>JSON.stringify(__T.DLG.win_rules).toLowerCase()")
-    miss = [w for k, w in NUMW.items() if k in allowed and w not in lines.replace('twenty four', 'twenty-four')]
-    chk('その数字は win_rules(088の台詞)にも同じ数で出ている', not miss, miss)
-    # ---------- (4) Next → 窓口の会話へ。セーブの鍵 ----------
-    keys_before = set(pg.evaluate("()=>Object.keys(localStorage)"))
-    pg.evaluate("()=>document.querySelector('#panel .dq').click()")   # 朝の1枚(trip-ov)が重なっていても押せるよう JS で押す
-    nxt = None
-    for _ in range(80):
-        pg.wait_for_timeout(100); s = snap(pg)
-        if s['vid'] and s['vid'] != 'win_desk': nxt = s; break
-    order.append(nxt['vid'] if nxt else None)
-    chk('Next のあとは窓口の会話(win_decl。声の同意の1枚はそのあいだに入ってよい)', nxt and nxt['vid'] in ('win_consent', 'win_decl', 'win_memo'), nxt)
-    chk('Next で save.win.dk=1', snap(pg)['dk'] == 1)
-    saved = pg.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-tour-save-v1')||'{}')")
-    chk('既存の鍵は壊れていない: ticket が無いまま・win に step/m/cont/ver がある', 'ticket' not in saved and all(k in saved.get('win', {}) for k in ('step', 'm', 'cont', 'ver')) and saved['win'].get('dk') == 1, sorted(saved.get('win', {}).keys()))
-    chk('新しい localStorage の鍵は増えていない(キー名の追加なし)', set(pg.evaluate("()=>Object.keys(localStorage)")) <= keys_before | {'kanpe-tour-save-v1'}, set(pg.evaluate("()=>Object.keys(localStorage)")) - keys_before)
-    # 同じセーブでもう一度窓口に入る: デスクは出ない
-    pg.reload(); pg.wait_for_function("window.__T"); pg.wait_for_timeout(1500)
-    pg.evaluate("()=>{var T=__T;T.G.view==='scene'&&0;T.winStart()}")
-    pg.wait_for_timeout(1200)
-    chk('dk=1 のセーブで窓口に入り直しても、デスクはもう出ない', snap(pg)['vid'] != 'win_desk', snap(pg)['vid'])
-    chk('エラーなし', snap(pg)['err'] == 0, snap(pg)['err'])
-    # 通しで発券まで: デスクの Next のあと(窓口の会話)→ ticket_star → 羽田出発のタブ
-    def drive_to_ticket(pg):
-        last = None
-        for i in range(2500):
-            pg.wait_for_timeout(50); s = snap(pg)
-            if s['vid'] and s['vid'] != last: last = s['vid']
-            if s['tk'] and s['done'] and i > 5: return True
-            v = s['vid']
-            if v == 'win_consent':
-                pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}")
-            elif v == 'win_desk':
-                pg.evaluate("()=>{var b=document.querySelector('#panel .dq');if(b)b.click()}")
-            elif s['ph'] == 'opts':
-                pg.evaluate("()=>{var b=document.querySelector('.dq');if(b)b.click()}")
-            elif pg.query_selector('.btn.go'): pg.evaluate("()=>document.querySelector('.btn.go').click()")
-            elif s['ph'] == 'cue': pg.evaluate("()=>__T.onPass()")
-        return False
+    # ---------- タスク188: 決まりのカード(win_desk)は通常の流れから外した(ルールは旅の途中の「効く場面」で初めて言う)。
+    #            通常モードでは「出ない」ことを確かめ、カードの中身(2)(3)はチェックモード(5)で確かめる ----------
+    # ---------- (1) 流れ(通常モード): 賢者(逆再生) → 券を選ぶ → 窓口(デスクは出ない) → 発券 → 羽田出発 ----------
     pf = newpage()
-    wait_vid(pf, 'sage_1')
-    seen = ['sage_1']
+    chk('はじめから: 最初は逆再生の賢者(sage_rev。188)', wait_vid(pf, 'sage_rev'), snap(pf)['vid'])
+    enter_desk_place(pf)
+    chk('窓口に入ると、券をまだ選んでいなければ券選び(win_pick)。win_desk は出ない', wait_vid(pf, 'win_pick', 60) and snap(pf)['vid'] != 'win_desk', snap(pf))
+    pf.evaluate("()=>document.querySelector('.tkc-star').click()")
+    seen = ['win_pick']
     def note():
         v = snap(pf)['vid']
         if v and (not seen or seen[-1] != v): seen.append(v)
-    enter_desk_place(pf)
-    last = None; fin = False
+    fin = False
     for i in range(3000):
         pf.wait_for_timeout(50); s = snap(pf); note()
         if s['tk'] and s['done'] and i > 5: fin = True; break
@@ -149,8 +84,7 @@ with sync_playwright() as pw:
         elif s['ph'] == 'cue': pf.evaluate("()=>__T.onPass()")
     seen = [v for v in seen if v != 'win_consent']
     print('   通しの流れ:', ' > '.join(seen))
-    chk('通し: 賢者 → win_desk → 窓口(win_decl…) → ticket_star の順', fin and seen[:3] == ['sage_1', 'win_desk', 'win_decl'] and seen[-1] == 'ticket_star' and seen.count('win_desk') == 1, seen)
-    # ticket_star(搭乗券)の場面を終えるまで進める。終えると旅の骨組みが「羽田で出発待ち」(departPending)になる
+    chk('通し: 券選び → 窓口(win_decl…) → ticket_star。win_desk は1回も出ない', fin and seen[:2] == ['win_pick', 'win_decl'] and seen[-1] == 'ticket_star' and 'win_desk' not in seen, seen)
     dp = False
     for i in range(3000):
         pf.wait_for_timeout(50)
@@ -166,20 +100,17 @@ with sync_playwright() as pw:
     tabs = pf.evaluate("()=>[].map.call(document.querySelectorAll('[data-m]'),function(b){return [b.dataset.m,!!b.hidden]})")
     hd = [t for t in tabs if t[0] == 'hdep']; sg = [t for t in tabs if t[0] == 'sage']
     chk('羽田出発(hdep)のタブが出て、賢者のタブは隠れる', hd and not hd[0][1] and sg and sg[0][1], tabs)
+    saved = pf.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-tour-save-v1')||'{}')")
+    chk('セーブの鍵: dk は付かない(デスクを通らない)・券は star・win.tk に選んだ券', saved.get('ticket') == 'star' and not saved.get('win', {}).get('dk') and saved.get('win', {}).get('tk') == 'star', saved.get('win'))
     chk('通しでエラーなし', snap(pf)['err'] == 0, snap(pf)['err'])
-
-    # ---------- (4b) 途中で閉じたら次もまた出る / 古いセーブには出さない ----------
-    pa = newpage(); wait_vid(pa, 'sage_1'); enter_desk_place(pa); wait_vid(pa, 'win_desk')
-    pa.evaluate("()=>{var T=__T;T.G.view='map'}")   # Next を押さずに離れた
-    pa.reload(); pa.wait_for_function("window.__T"); pa.wait_for_timeout(1200)
-    enter_desk_place(pa)
-    chk('Next を押さずに離れたら、次に来たときも win_desk が出る', wait_vid(pa, 'win_desk', 60), snap(pa)['vid'])
+    # ---------- (4b) 古いセーブにも出さない ----------
     for label, win in [('窓口の途中(step 3・説明済み)', {'step': 3, 'm': {}, 'cont': 5, 'pick': 'star', 'ver': 2, 'dd': 1, 'rr': 1, 'vis': 1}),
                        ('宣言だけ済んだ(step 0・dd=1)', {'step': 0, 'm': {}, 'cont': 5, 'pick': None, 'ver': 2, 'dd': 1, 'vis': 1}),
-                       ('旧形式のセーブ(step 6・ver なし)', {'step': 6, 'm': {}, 'cont': 5, 'pick': 'star'})]:
-        px = newpage(); wait_vid(px, 'sage_1')
+                       ('旧形式のセーブ(step 6・ver なし)', {'step': 6, 'm': {}, 'cont': 5, 'pick': 'star'}),
+                       ('デスク前の古いセーブ(step 0・dk なし)', {'step': 0, 'm': {}, 'cont': 5, 'pick': None, 'ver': 2, 'vis': 1})]:
+        px = newpage(); wait_vid(px, 'sage_rev')
         px.evaluate("(w)=>{var T=__T;delete T.save.ticket;T.save.win=w;T.winStart()}", win); px.wait_for_timeout(1500)
-        chk('古いセーブ: %s には出さない' % label, snap(px)['vid'] != 'win_desk', snap(px)['vid'])
+        chk('通常モード: %s には win_desk を出さない' % label, snap(px)['vid'] != 'win_desk', snap(px)['vid'])
         px.context.close()
 
     # ---------- (5) チェックモード ----------
@@ -194,6 +125,18 @@ with sync_playwright() as pw:
     chk('チェックモード: win_desk を押すと世界一周デスクの1枚が出る', wait_vid(pc, 'win_desk', 60), snap(pc)['vid'])
     cc = pc.evaluate("()=>{var c=document.querySelector('#panel .vdesk');return c?[].map.call(c.querySelectorAll('li'),function(x){return x.textContent}):null}")
     chk('チェックモードでも同じカード(5つの決まり)', cc == WD.desk_rows(), cc)
+    # (2)(3) カードの中身(188: 通常の流れから外したので、ここで確かめる)
+    card = pc.evaluate("()=>{var c=document.querySelector('#panel .vdesk');if(!c)return null;return {head:(c.querySelector('.vh')||{}).textContent,rows:[].map.call(c.querySelectorAll('li'),function(x){return x.textContent}),et:(c.querySelector('.vet')||{}).textContent,"
+                       "btn:[].map.call(document.querySelectorAll('#panel .dq'),function(b){return b.textContent}),msg:document.getElementById('msgText')?document.getElementById('msgText').textContent:''}}")
+    chk('題は英語で "Round the World Desk"(上のメッセージ枠に1回だけ。カードには重ねない)', card and card['head'] is None and card['msg'] == 'Round the World Desk', (card or {}).get('msg'))
+    chk('eチケットの一言(紙の受け取りはない)', card and card['et'] == WD.DESK_ETICKET, card and card['et'])
+    chk('ボタンは ▶ Next の1つだけ', card and len(card['btn']) == 1 and card['btn'][0].replace('▶', '').strip() == 'Next', card and card['btn'])
+    chk('日本語は画面に出ない(題・決まり・eチケット・ボタン)', card and not JP.search(' '.join([' '.join(card['rows']), card['et'] or '', ' '.join(card['btn']), card['msg'] or ''])))
+    pc.wait_for_timeout(800)
+    chk('背景の絵は deskrtw(ticket-place-v1.png)', pc.evaluate("()=>__T.artIdFor(__T.G.scene)") == 'deskrtw')
+    nums = set(int(x) for x in re.findall(r'\d+', ' '.join(card['rows']))) if card else set()
+    allowed = {WD.RULE['stops'], WD.RULE['moves'], WD.RULE['same_country'], WD.RULE['days_min'], WD.STOP_HOURS}
+    chk('カードの数字は088の確定値(15・16・3・10・24)だけ: %s' % sorted(nums), nums == allowed, nums ^ allowed)
     pc.evaluate("()=>document.querySelector('#panel .dq').click()")
     ok2 = False
     for _ in range(60):

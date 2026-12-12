@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     # (3) 線を引く: 1区間ずつ
     start(p, 6, 'win_route'); marks = []
     p.wait_for_timeout(1200)
-    for _ in range(2):   # 180: 地図の場面は『ルール1・ルール2』から始まる(5往復)。線を引く番(route=16・3番目)まで進める。以降の2ターン(寄港・まとめ)でも航路は伸び続ける
+    for _ in range(0):   # 188: 地図の場面は最初の番から線を引く(route=16・1番目。4往復)。以前(180)は『ルール1・ルール2』の2つ進めていた。180: 地図の場面は『ルール1・ルール2』から始まる(5往復)。線を引く番(route=16・3番目)まで進める。以降の2ターン(寄港・まとめ)でも航路は伸び続ける
         p.evaluate("()=>__T.onPass()"); p.wait_for_timeout(500)
     for k in range(3):
         p.wait_for_timeout(300); s0 = grab(p); p.wait_for_timeout(1000); s1 = grab(p); p.wait_for_timeout(3500); s2 = grab(p)

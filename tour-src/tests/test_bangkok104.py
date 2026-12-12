@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     for vid in ALL:
         pl = q.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});return pl&&pl.id}", vid)
         q.evaluate("()=>{window.__sp.length=0;window.__ph.length=0;window.__btn.clear();window.__cs=0;window.__msg.length=0}")
-        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid])
+        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid])
         q.wait_for_timeout(900)
         info = q.evaluate("(function(){var T=window.__T;return {art:T.artIdFor(T.G.scene),fail:Object.keys(T.ARTFAIL),vid:T.G.scene&&T.G.scene.vid}})()")
         q.screenshot(path='/tmp/bangkok104/%s-a.png' % vid)
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     # ---------- C2. 選ばない(どちらのカードでも進む)・失敗ルールは共通部品なので代表1場面で ----------
     q.evaluate("()=>{window.__sp.length=0;window.__ph.length=0;window.__cs=0}")
     pl = q.evaluate("()=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf('bkk_rail1')>=0)pl=T.PBY[k]});return pl.id}")
-    q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, 'bkk_rail1']); q.wait_for_timeout(500); q.click('.btn.go'); tapped = False
+    q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, 'bkk_rail1']); q.wait_for_timeout(500); q.click('.btn.go'); tapped = False
     for i in range(600):
         q.wait_for_timeout(50)
         if not tapped and q.evaluate("()=>document.querySelectorAll('.jcard').length"): q.evaluate("()=>document.querySelectorAll('.jcard')[1].click()"); tapped = True
@@ -131,7 +131,7 @@ with sync_playwright() as pw:
     # ---------- D. 重ね絵(無人電車の場面だけ描かれる) ----------
     def blue_px(vid):
         pl = q.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});return pl.id}", vid)
-        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid]); q.wait_for_timeout(1500)
+        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid]); q.wait_for_timeout(1500)
         return q.evaluate("()=>{var cv=document.getElementById('sceneA'),g=cv.getContext('2d');var d=g.getImageData(1370,488,70,140).data,hi=0;for(var i=0;i<d.length;i+=4){if(d[i]>200&&d[i+1]>160&&d[i+2]<120)hi++}return hi}")
     b1 = blue_px('bkk_dep_gate1'); q.screenshot(path='/tmp/bangkok104/gate.png'); b2 = blue_px('bkk_dep_checkin1')
     chk('D: 出発案内の行(強調の枠)は無人電車の場面で描かれ、チェックインの場面では描かれない', b1 > 20 and b2 < b1, (b1, b2))

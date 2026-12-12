@@ -27,6 +27,11 @@ def chk(name, ok, val=''):
 def plays(p): return [a for a in p.evaluate("JSON.parse(sessionStorage.getItem('__au')||'[]')") if a[0] == 'play' and a[1].startswith('song-chant')]
 def newpage(br):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); pg = ctx.new_page(); pg.add_init_script(INIT); return pg
+def open_set190(pg):   # タスク190: せつめい・うた・モードは設定(しゅっぱつ準備)へ移った。タイトルの隅の ⚙ から開く
+    pg.click('#tSet'); pg.wait_for_timeout(250)
+def pass_set190(pg):   # はじめから／つづきから を選んだ直後に、設定が端末で1回出る。「すすむ」で先へ
+    pg.wait_for_timeout(250)
+    if pg.evaluate("()=>!document.getElementById('sSet').hidden"): pg.click('#setBack')
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 w = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
 m = re.search(r"var OPENING_NARRATION='([^']*)'", w)
@@ -38,49 +43,48 @@ with sync_playwright() as pw:
     pg = newpage(br); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
     pg.mouse.click(215, 300); pg.wait_for_timeout(800)
     n0 = len(plays(pg)); chk('A0 タイトルでチャントが鳴っている', n0 == 1, plays(pg))
-    pg.click('#cNew'); pg.wait_for_url('**/tour/**', timeout=10000); pg.wait_for_timeout(1200)
+    pg.click('#cNew'); pass_set190(pg); pg.wait_for_url('**/tour/**', timeout=10000); pg.wait_for_timeout(1200)
     say = pg.evaluate("window.__say")   # tour/ では新しいページ(聞き取りの発話は別)
     chk('A1 tour/ に進んだあと、チャントは鳴らない・kw-chant を残さない', len(plays(pg)) == n0 and pg.evaluate("!!(window.CHANT&&CHANT.has())") is False and pg.evaluate("sessionStorage.getItem('kw-chant')") is None, plays(pg))
     pg.close()
     # --- シナリオ2: 「せつめいを きく」→ 聞き終わる → 「はじめから」: 二重に流さない ---
     pg = newpage(br); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
     pg.mouse.click(215, 300); pg.wait_for_timeout(500)
-    pg.click('#cNarr'); pg.wait_for_timeout(1500)   # 600ms で語り終わる
+    open_set190(pg); pg.click('#cNarr'); pg.wait_for_timeout(1500)   # 600ms で語り終わる(設定の画面で聞く)
     s1 = pg.evaluate("window.__say")
     chk('B1 「せつめいを きく」で説明が1回流れる(ja-JP・速さ1.12・高さ1.05)', len(s1) == 1 and s1[0]['l'] == 'ja-JP' and abs(s1[0]['r'] - 1.12) < 0.001 and abs(s1[0]['p'] - 1.05) < 0.001 and s1[0]['t'] == C_TEXT, s1[:1] and {k: s1[0][k] for k in 'rpl'})
-    pg.click('#cGo') if pg.evaluate("!document.getElementById('cmdNarr').hidden") else None
-    pg.wait_for_timeout(300)
-    pg.click('#cNew'); pg.wait_for_url('**/tour/**', timeout=6000)
+    pg.click('#setBack'); pg.wait_for_timeout(300)   # 設定を閉じてタイトルへ(190)
+    pg.click('#cNew'); pass_set190(pg); pg.wait_for_url('**/tour/**', timeout=6000)
     chk('B2 聞いたあとの「はじめから」では説明を流さず、すぐ tour/ へ(二重再生なし・発話は通しで1回のまま)', pg.evaluate("sessionStorage.getItem('__sc')") == '1', pg.evaluate("sessionStorage.getItem('__sc')"))
     pg.close()
     pg = newpage(br); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
     pg.mouse.click(215, 300); pg.wait_for_timeout(500)
-    pg.click('#cNarr'); pg.wait_for_timeout(1500)
+    open_set190(pg); pg.click('#cNarr'); pg.wait_for_timeout(1500)
     pg.evaluate("window.SLOW=60000")
+    pg.click('#setBack'); pg.wait_for_timeout(300)
     pg.click('#cNew') if pg.evaluate("!document.getElementById('cmdMain').hidden") else None
-    pg.wait_for_timeout(500)
+    pass_set190(pg); pg.wait_for_timeout(500)
     cnt = int(pg.evaluate("sessionStorage.getItem('__sc')"))
     chk('B2b 聞いたあとの「はじめから」で、説明をもう一度は流さない(発話の数が増えない・URLは tour/)', cnt == 1 and '/tour/' in pg.url, [cnt, pg.url])
     pg.close()
     # --- シナリオ3: ボタンから何度でも ---
     pg = newpage(br); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
     pg.mouse.click(215, 300); pg.wait_for_timeout(500)
+    open_set190(pg)
     for i in range(3):
         pg.click('#cNarr'); pg.wait_for_timeout(1200)
-        if pg.evaluate("!document.getElementById('cmdNarr').hidden"): pg.click('#cGo'); pg.wait_for_timeout(200)
     chk('B3 「せつめいを きく」は何度でも聞ける(3回押して3回流れる)', pg.evaluate("window.__say.length") == 3, pg.evaluate("window.__say.length"))
     pg.close()
-    # --- シナリオ4: 流れている最中に「はじめから」→ 二重に始めず、語り終えてから進む ---
+    # --- シナリオ4(190で置きかえ): 説明は設定へ移ったので、流れている最中に「はじめから」は押せない。設定を閉じる(もどる)と語りは止まり、ゲームは始まらない ---
     pg = newpage(br); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
     pg.mouse.click(215, 300); pg.wait_for_timeout(500)
-    pg.evaluate("window.SLOW=1500"); pg.click('#cNarr'); pg.wait_for_timeout(300)
-    pg.evaluate("document.getElementById('cmdMain').hidden=false"); pg.click('#cNew'); pg.wait_for_timeout(300)
-    chk('B4 流れている最中の「はじめから」は説明をもう一度始めない(発話1つ)・まだ tour/ に進まない', pg.evaluate("window.__say.length") == 1 and '/tour/' not in pg.url, [pg.evaluate("window.__say.length"), pg.url])
-    pg.wait_for_url('**/tour/**', timeout=6000)
-    chk('B4b 語り終えたあとに tour/ へ進み、発話は通しで1回のまま', pg.evaluate("sessionStorage.getItem('__sc')") == '1', pg.evaluate("sessionStorage.getItem('__sc')"))
+    pg.evaluate("window.SLOW=1500"); open_set190(pg); pg.click('#cNarr'); pg.wait_for_timeout(300)
+    c0 = pg.evaluate("window.__sc||0")
+    pg.click('#setBack'); pg.wait_for_timeout(2000)
+    chk('B4 流れている最中に設定を閉じると語りは止まる(speechSynthesis.cancel)・tour/ へは進まない・発話は1つのまま', pg.evaluate("window.__say.length") == 1 and '/tour/' not in pg.url and pg.evaluate("!document.getElementById('sTitle').hidden"), [pg.evaluate("window.__say.length"), pg.url])
     pg.close()
     pg = newpage(br); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800)
-    pg.mouse.click(215, 300); pg.wait_for_timeout(500); pg.click('#cNarr'); pg.wait_for_timeout(1200)
+    pg.mouse.click(215, 300); pg.wait_for_timeout(500); open_set190(pg); pg.click('#cNarr'); pg.wait_for_timeout(1200)
     ks = pg.evaluate("JSON.stringify(Object.keys(localStorage))+JSON.stringify(Object.keys(sessionStorage))")
     chk('B5 保存データ・セッションに説明の既聴を書かない', 'narr' not in ks.lower() and 'heard' not in ks.lower(), ks)
     chk('Z エラーなし', pg.evaluate("window.__errs") == [], pg.evaluate("window.__errs"))
