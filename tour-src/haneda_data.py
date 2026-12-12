@@ -41,7 +41,8 @@ def add(D):
             O('aisle', "Can I have an aisle seat, please?", "通路側の席をお願いできますか。", card='通路側', ico='🚶',
               rep=("Yes, an aisle seat.", "はい、通路側です。"))],
            cards=1, fork={'tw': ['window seat']}),
-        ("Your flight leaves late tonight.", "便は今夜おそくに出発します。", "*What* *time* *does* *boarding* *start*?", "搭乗は何時からですか。"),
+        ("Your ticket starts tonight, and your trip can be ten days to one year.", "券は今夜から使います。旅は10日から1年までです。",   # タスク188: 決まり(10日〜1年)は、券を初めて使うここで初めて言う(window_data.RULE_JIT)
+         "*What* *time* *does* *boarding* *start*?", "搭乗は何時からですか。"),
         ("About forty minutes before. Here are your boarding passes. Have a good trip!", "出発の約40分前です。こちらが搭乗券です。よい旅を！", "*Thank* *you*. *See* *you* *later*!", "ありがとう。またあとで！")],
         [("check in", "チェックインする"), ("suitcase", "スーツケース"), ("window seat", "窓側の席"), ("boarding pass", "搭乗券"), ("tonight", "今夜")], conv=1, flow2=1)
 
@@ -87,7 +88,7 @@ def add(D):
         ("Good idea. I will call you when it is time.", "いい考えです。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
         [("gate", "ゲート"), ("bench", "ベンチ"), ("quiet", "静かな"), ("late", "おそい"), ("asleep", "眠っている")], keep='hnd1', conv=1, flow2=1)
     d('hnd_gate_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', '深夜の出発ゲート。大きな窓のむこうに、Turkish Airlinesの飛行機がとまっている。', [
-        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Istanbul*?", "はい、はじめてです。ここはイスタンブール行きのゲートですか。"),
+        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Nairobi*?", "はい、はじめてです。ここはナイロビ行きのゲートですか。"),
         ("Yes, this is Gate 141. Boarding will start soon.", "はい、141番ゲートです。まもなく搭乗が始まります。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
         OT("Certainly. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
             O('quiet', "It is very quiet tonight.", "今夜はとても静かですね。", card='静か', ico='🤫',
@@ -113,7 +114,7 @@ def add(D):
         ("My pleasure. Have a safe flight!", "どういたしまして。よい空の旅を！", "*Goodbye*, *Tokyo*!", "さよなら、東京！")],
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
     d('hnd_board_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', 'アナウンスが流れた。搭乗がはじまる。', [
-        ("Attention, please. Flight to Istanbul is now boarding.", "お知らせします。イスタンブール行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
+        ("Attention, please. Flight to Nairobi is now boarding.", "お知らせします。ナイロビ行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
         ("May I see your boarding passes and passports?", "搭乗券とパスポートを見せていただけますか。", "*Here* *they* *are*.", "どうぞ。"),
         OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。ブリッジを通って飛行機へどうぞ。", [
             O('length', "How long is the flight?", "フライトはどのくらいですか。", card='飛行時間', ico='⏱️',

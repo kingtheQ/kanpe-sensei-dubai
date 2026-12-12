@@ -166,10 +166,10 @@ DDEP = [
 DCITY = [
  place('calley', 'スークの路地', 'souk', 24, 50, '🏮', ['スーク・ワキーフの路地', '夜・道をきく・お茶'], ['doh_city_t2', 'doh_city_t1', 'doh_city_t3'], seq=1),
  place('chotel', 'ホテル', 'hotel', 24, 30, '🏨', ['ホテル(夜)', 'チェックインと夕食の相談'], ['doh_city_h1', 'doh_city_h2'], seq=1),
- place('csouq', 'スークの店', 'souk', 48, 44, '🧺', ['スーク・ワキーフの店', '香辛料・布・みやげ。値段は架空'], ['doh_city_s1', 'doh_city_s2', 'doh_city_s3']),
+ place('csouq', 'スークの店', 'souk', 50, 44, '🧺', ['スーク・ワキーフの店', '香辛料・布・みやげ。値段は架空'], ['doh_city_s1', 'doh_city_s2', 'doh_city_s3']),
  place('crest', 'レストラン', 'cafe', 30, 68, '🍽️', ['スークの中のレストラン', '注文・となりの家族・会計'], ['doh_city_r1', 'doh_city_r2', 'doh_city_r3'], seq=1),
- place('cbreak', 'ホテルの朝', 'hotel', 46, 22, '☕', ['ホテル(朝)', '朝ごはんとチェックアウト'], ['doh_city_h3', 'doh_city_h4'], seq=1),
- place('ccorn', 'コルニーシュ', 'beach', 58, 64, '⛵', ['コルニーシュ(湾ぞいの遊歩道)', '写真・木の舟・学生。値段は架空'], ['doh_city_c1', 'doh_city_c2', 'doh_city_c3'])]
+ place('cbreak', 'ホテルの朝', 'hotel', 50, 22, '☕', ['ホテル(朝)', '朝ごはんとチェックアウト'], ['doh_city_h3', 'doh_city_h4'], seq=1),
+ place('ccorn', 'コルニーシュ', 'beach', 61, 64, '⛵', ['コルニーシュ(湾ぞいの遊歩道)', '写真・木の舟・学生。値段は架空'], ['doh_city_c1', 'doh_city_c2', 'doh_city_c3'])]
 DOH_IDS = [i for p in DARR + DCITY + DDEP for i in p['v']]
 ORDER_GROUPS['doh'] = [('arr', DARR), ('city', DCITY), ('dep', DDEP)]
 
@@ -1415,7 +1415,7 @@ def wmap_rows():
             row += '#' if any(inside(lon, lat, pg) for pg in polys) else '.'
         rows.append(row)
     return rows
-WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET))
+WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False))   # タスク188: 逆再生の賢者の字幕と音声ファイル名
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chk165_index
@@ -1423,6 +1423,11 @@ def _rd(n, main=None, city=None):
     t = open(os.path.join(HERE, n), encoding='utf-8').read()
     # タスク149: 変更点チェックのデータ(chk149_data.js)は check.js の中だけに組みこむ(通常モードでは check.js の先頭で return するので何も出ない)
     if n == 'check.js': t = t.replace('/*C149DATA*/', open(os.path.join(HERE, 'chk149_data.js'), encoding='utf-8').read())
+    # タスク196: 滞在日・到着日の出発を断る場面の台詞・絵・声の対応(stayref_data.py)。trip.js の /*STAYREF_JSON*/null の1か所だけ
+    if n == 'trip.js':
+        import stayref_data
+        assert t.count('/*STAYREF_JSON*/null') == 1
+        t = t.replace('/*STAYREF_JSON*/null', json.dumps(stayref_data.payload(), ensure_ascii=False, separators=(',', ':')))
     # タスク165: 全都市・全場面インデックスのデータ(そのページの場所・台詞・出来事から機械的に作る。手書きの場面リストはない)
     if n == 'check.js' and main is not None:
         t = t.replace('/*CIDXDATA*/', 'var CIDX=' + chk165_index.build_index(main, city, json.loads(EVSLOTS_ALL)) + ';var CIDXCNT=/*CIDXCNT*/{};')
@@ -1509,7 +1514,7 @@ def trip_patches(o, page):
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
     o = rep(o, "b.dataset.m=k;b.addEventListener('click',function(){",
-            "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){try{Snd.jingle('buzz')}catch(e){}return}")
+            "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}")
     # 休養日は 強化合宿の入口(マップのボタン・合宿の開始)を出さない(タスク032 / 020-7)。単語バトルは場面の中にあり、休養日は場所が全部閉じるので入口がない
     o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent=",
             "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent=")
@@ -1566,7 +1571,7 @@ SHARED = [
  ("var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;",
   "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsOpts:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
  ("function advance(){\n",
-  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:sayNpc)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}\n"
+  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(450,advance)});return}\n"
   " if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}\n"),
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
@@ -1582,7 +1587,7 @@ SHARED = [
  ("plh.menu.forEach(function(m){item(m[0],save.seen[m[1]],function(){runStory(m[1])})});",
   "plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv],function(){runStory(rv)})});"),
  # 新しい会話の流れ(タスク061): この場面(d.flow2)だけ、おてほんボタンを置かず、発音の数値・判定の文字を出さない。他の場面は今のまま
- ("row.appendChild(demo);\n demo.addEventListener('click',", "if(!f2()||blind)row.appendChild(demo);\n demo.addEventListener('click',"),
+ ("row.appendChild(demo);\n demo.addEventListener('click',", "if(blind)row.appendChild(demo);\n demo.addEventListener('click',"),   # タスク197: おてほんボタンは全場面で置かない(決定061)。耳学モードの🔊(文字なしで聞き直す唯一の手段)だけ残す
  ("stat.className='stat ok';stat.textContent=(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=hideNum()?'':cnt+'  7割未満';onFail()}",
   "stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=f2()?'':hideNum()?'':cnt+'  7割未満';onFail()}"),
  ("drawFront();if(A0&&A0.fg)A0.fg(p0,S0)}", "drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}"),
@@ -1636,13 +1641,16 @@ function evFinish(S){
 function evOpts(T){
  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var S=G.scene,sid=G.sid;
  var box=el('div','dqbox'),bs=[];
- T.opts.forEach(function(o){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',cueText(o.y)));
+ /* タスク197: 聞き返し(k='again')は▶の行にせず、小さい専用ボタンへ。▶の行は聞き返しを除いた選択肢だけ(3行目が毎回「Sorry, could you say that again?」にならない)。聞き返しだけの場面は今までどおり */
+ var AG=T.opts.filter(function(o){return o.k==='again'})[0]||null,MAIN=T.opts.filter(function(o){return o!==AG});if(!MAIN.length){MAIN=T.opts;AG=null}
+ MAIN.forEach(function(o){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',cueText(o.y)));
   b.addEventListener('click',function(){evPick(T,o)});box.appendChild(b);bs.push(b)});
  panel.appendChild(box);
+ if(AG){var ab=el('button','dqagain','↻ Again');ab.type='button';ab.setAttribute('aria-label','Say that again');ab.addEventListener('click',function(){evPick(T,AG)});panel.appendChild(ab)}
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=MAIN.length)return;sel(i);say(cueText(MAIN[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function evPick(T,o){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  S.pick=o.k;T.pk=o.k;T.cue=o.y;T.cueJp=o.jp;if(o.rep)T.rep=o.rep;
@@ -1671,6 +1679,7 @@ function paSay(text,rate,pitch,done){
 import fr_data
 import conv_data, merchant_data
 EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False))
+EVJS += _rd('ui197.js')   # タスク197: 設定・✕の位置・窓口の吹き出し1文ずつ
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
 EVJS += r"""
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
@@ -1736,7 +1745,7 @@ def ev_patches(o):
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
     # ---- タスク138: カンペ画面の共通UI(世界一周編の全ページ)と、日本語カードの見た目(以前はナイロビのページにしか入っていなかった) ----
-    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css'))   # タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
+    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css') + _rd('ui197.css'))   # タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
     o = rep(o, "var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);",
             "var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);")
     # マイク: 押す相手のボタンが隠れた列にいても働く／カンペがある画面では、枠の右下に置く
@@ -1990,6 +1999,10 @@ o = rep(o, KBASE, KBASE + "K.sage=K.hall;K.tdesk=K.info;K.rtdesk=K.info;"
 o = rep(o, "if(G.view==='map'&&MODE!==k)setMode(k)",
         "if(G.view==='map'&&MODE!==k){if(k!=='sage'&&!save.ticket&&!window.__CHK){setMode('sage');G.at='ticket';placeWalkers('ticket',true);return}setMode(k)}")
 o = rep(o, REC, record('ナイロビ', True))
+# ---- タスク188: 冒頭の再構成。最初の賢者は逆再生の固定音声＋日本語字幕(window.js の revScene)。チケットはプレイヤーが選ぶ(pickScene)。
+#      通常モードで賢者の広間に入ると、メニュー(英語の会話 sage_1・sage_3 と英語の呼びかけ)ではなく、逆再生の4行から。チェックモードは従来のメニュー＋「188」の入口 ----
+o = rep(o, "if(S.d.hook==='desk'){deskScene(S);return}", "if(S.d.hook==='desk'){deskScene(S);return}if(S.d.hook==='rev'){revScene(S);return}if(S.d.hook==='pick'){pickScene(S);return}")
+o = rep(o, "function enterHub(pl){\n", "function enterHub(pl){\n if(pl&&pl.id==='sage'&&!window.__CHK&&!save.ticket){revStart();return}\n")
 o = trip_patches(o, 'tour')
 o = rep(o, "if(MODE!=='arr'&&MODE!=='dep')return false;", "if(MODE!=='arr'&&MODE!=='dep'&&MODE!=='hdep')return false;")   # 羽田の出発も、上から順に開く
 o = rep(o, "setMode('hdep');showMap();return}showMap();", "setMode('hdep');showMap();return}showMap();})")
@@ -2053,7 +2066,7 @@ o = rep(o, "else if(k==='sparkle'){tone(1568", "else if(k==='pachime'){chime(t0,
 o = rep(o, "if(S.pl.id==='qplane'){worldAt('nairobi');", "if(S.pl.id==='qplane'){if(window.PA)PA.discard();worldAt('nairobi');")
 o = rep(o, "if(S.pl.id==='hplane'){worldAt('haneda');", "if(S.pl.id==='hplane'){if(window.PA)PA.discard();worldAt('haneda');")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode(save.ticket?(hdepOn()?'hdep':(hretOn()?'hret':'arr')):'sage');\n"
-        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){enterHub(PBY.sage);runStory('sage_1')}},'tour')}\nvar phoQ")
+        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){revStart()}},'tour')}if(window.__CHK){try{PBY.sage.menu.unshift(['(188) Sage: reverse voice','sage_rev'])}catch(e){}}\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056: ?check=1 のときだけ効く(専用の記録)
 os.makedirs(os.path.join(ROOT, 'tour'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'index.html'), 'w', encoding='utf-8').write(o)

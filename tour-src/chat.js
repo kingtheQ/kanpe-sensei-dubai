@@ -1,7 +1,7 @@
 /* ===== 世界の友達とスマホチャット(タスク123。設計の正本: TASK.md 2026-11-29) =====
    友達A(A国で友達になる)から、次の国Bに着いたときにチャットが届く。チャットは「イベントの誘い＋最後にさりげない一言の忠告」。
    そのあとBで本当に困りごとが起き(チャットを読んだあと)、最後にAの友達のイベントへ行く。場面そのものは fr_data.py(fr_<A>_meet/_trouble/_event)。
-   返信は声が主(ブラウザ標準の SpeechRecognition)。打つのは任意。候補のタップでも返せる。詰まっても進む(✕でいつでも閉じられる。読んだ時点で困りごとの条件は満たす)。
+   返信は声が主(ブラウザ標準の SpeechRecognition)。候補(英文チップ)のタップでも返せる。文字を打つ入力は無い(2026-11-15の決定・タスク191)。マイクが使えない・聞き取れないときは候補だけで続く。詰まっても進む(✕でいつでも閉じられる。読んだ時点で困りごとの条件は満たす)。
    友達の返事はゆるいキーワード反応で、間違いの指摘はしない。画面に日本語は出さない。
    保存: localStorage 'kanpe-friends-v1' = {met:{A:1}, read:{A:1}, rep:{A:1}, fu:[{c,k}]}。 */
 var FRD=FRDATA_JSON,FRPAGE='FRPAGE_ID',FRBASE='FRBASE_PATH';
@@ -49,31 +49,29 @@ FR.ok=function(x,fired){
 /* ---- 画面 ---- */
 var FRCSS='.frb{position:fixed;left:10px;bottom:10px;z-index:60;width:52px;height:52px;border-radius:12px;border:3px solid var(--line,#222);background:var(--win,#fffdf3);font-size:26px;line-height:1;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.35)}.frb[hidden]{display:none}.frb i{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;background:#2f6fde;color:#fff;font:800 12px/20px sans-serif;font-style:normal;text-align:center;border:2px solid #fff}'
 +'.frp{position:fixed;inset:0;z-index:9000;background:rgba(10,14,28,.62);display:flex;align-items:flex-end;justify-content:center}.frp[hidden]{display:none}'
-+'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#e9eef7;display:flex;flex-direction:column;border:3px solid #1b2236;border-radius:14px 14px 0 0;overflow:hidden;font-family:inherit;color:#1b2236}'
-+'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2a4b8d;color:#fff;border-bottom:3px solid #1b2236}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
++'.frph{width:100%;max-width:440px;height:100%;max-height:760px;background:#05070f;display:flex;flex-direction:column;border:5px double #f4f1e8;border-radius:6px 6px 0 0;overflow:hidden;font-family:inherit;color:#fff}'
++'.frh{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#27325a;color:#f4f1e8;border-bottom:3px solid #f4f1e8}.frh .frav{width:40px;height:40px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #fff;flex:none}.frh .frnm{font-weight:800;font-size:16px;flex:1}.frh .frlt{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer;padding:0}.frh .frlt[hidden]{display:none}.frh .frx{width:36px;height:36px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:18px;cursor:pointer}'
 +'.frl{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}'
-+'.frm{color:#1b2236;max-width:80%;padding:9px 12px;border-radius:14px;font-size:16px;line-height:1.4;word-break:break-word;border:2px solid #1b2236;position:relative}.frm.f{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}.frm.p{align-self:flex-end;background:#9be39b;border-bottom-right-radius:4px}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
++'.frm{color:#fff;max-width:80%;padding:9px 12px;border-radius:6px;font-size:17px;font-weight:800;line-height:1.4;word-break:break-word;border:3px solid #f4f1e8;position:relative}.frm.f{align-self:flex-start;background:#05070f}.frm.p{align-self:flex-end;background:#27325a;border-color:#ffc72c}.frm .frsp{margin-left:6px;font-size:13px;opacity:.6;cursor:pointer}'
 +'.frm.t{opacity:.8;letter-spacing:3px}.frm.t b{animation:frdot 1s steps(3) infinite;font-weight:800}@keyframes frdot{50%{opacity:.3}}'
-+'.frr{padding:8px 10px 12px;background:#d8e0ee;border-top:3px solid #1b2236;display:flex;flex-direction:column;gap:8px}.frr[hidden]{display:none}'
-+'.frc{display:flex;flex-wrap:wrap;gap:6px}.frc button{border:2px solid #1b2236;border-radius:16px;background:#fff;padding:7px 12px;font-size:15px;cursor:pointer;font-family:inherit}'
-+'.frin{display:flex;gap:8px;align-items:center}.frin input{flex:1;min-width:0;border:2px solid #1b2236;border-radius:10px;padding:9px 10px;font-size:16px;font-family:inherit;background:#fff}'
-+'.frin button{width:46px;height:46px;border:2px solid #1b2236;border-radius:50%;background:#fff;font-size:20px;cursor:pointer;flex:none;padding:0}.frin .frmic{width:56px;height:56px;font-size:26px;background:#2f6fde;color:#fff}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 6px rgba(232,69,44,.35)}}';
++'.frr{padding:8px 10px 12px;background:#05070f;border-top:5px double #f4f1e8;display:flex;flex-direction:column;align-items:center;gap:10px}.frr[hidden]{display:none}'
++'.frc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.frc button{border:2px solid #f4f1e8;border-radius:6px;background:#05070f;color:#f4f1e8;padding:5px 10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
++'.frin{display:flex;justify-content:center}.frin[hidden]{display:none}.frin .frmic{width:76px;height:76px;border:3px solid #f4f1e8;border-radius:50%;background:#27325a;color:#fff;font-size:34px;line-height:1;cursor:pointer;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.35)}.frin .frmic.on{background:#e8452c;animation:frmic 1s steps(2) infinite}@keyframes frmic{50%{box-shadow:0 0 0 8px rgba(232,69,44,.35)}}'
++'.frm.p.live{opacity:.65}';
 function frUI(){
  if(FR.ui)return FR.ui;
  var st=document.createElement('style');st.textContent=FRCSS;document.head.appendChild(st);
  var b=document.createElement('button');b.type='button';b.className='frb';b.hidden=true;b.setAttribute('aria-label','Messages');b.innerHTML='📱<i hidden></i>';document.body.appendChild(b);
  var p=document.createElement('div');p.className='frp';p.hidden=true;
  p.innerHTML='<div class="frph"><div class="frh"><div class="frav"></div><div class="frnm"></div><button type="button" class="frlt" aria-label="Letters" hidden>✉</button><button type="button" class="frx" aria-label="Close">✕</button></div><div class="frl"></div>'
-  +'<div class="frr" hidden><div class="frc"></div><div class="frin"><input type="text" maxlength="120" placeholder="Type here" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="button" class="frsnd" aria-label="Send">➤</button><button type="button" class="frmic" aria-label="Speak">🎤</button></div></div></div>';
+  +'<div class="frr" hidden><div class="frc"></div><div class="frin"><button type="button" class="frmic" aria-label="Speak">🎤</button></div></div></div>';
  document.body.appendChild(p);
- var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),inp:p.querySelector('input'),mic:p.querySelector('.frmic'),snd:p.querySelector('.frsnd'),x:p.querySelector('.frx'),lt:p.querySelector('.frlt')};
+ var u={btn:b,badge:b.querySelector('i'),pan:p,av:p.querySelector('.frav'),nm:p.querySelector('.frnm'),list:p.querySelector('.frl'),rep:p.querySelector('.frr'),chips:p.querySelector('.frc'),row:p.querySelector('.frin'),mic:p.querySelector('.frmic'),x:p.querySelector('.frx'),lt:p.querySelector('.frlt')};
  FR.ui=u;
  u.x.addEventListener('click',frClose);
  u.lt.addEventListener('click',function(){frClose();frLetters()});   /* タスク148: 手紙入れ */
  p.addEventListener('click',function(e){if(e.target===p)frClose()});
  u.btn.addEventListener('click',function(){frOpenNext(true)});
- u.snd.addEventListener('click',function(){frSend(u.inp.value)});
- u.inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();frSend(u.inp.value)}});
  u.mic.addEventListener('click',frMic);
  return u}
 var frCur=null,frTm=[],frRec=null;
@@ -105,11 +103,11 @@ function frOpenNext(manual){
  if(!it)return;frOpen(it)}
 /* タスク148: 手紙入れ(一覧は letters.js の LT.render) */
 function frLetters(){
- if(frCur)return;var u=frUI();frCur={k:'L',c:''};frClear();u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';u.pan.hidden=false;u.btn.hidden=true;u.lt.hidden=true;LT.render(u,frAvatar)}
+ if(frCur)return;var u=frUI();frCur={k:'L',c:''};frClear();frStopRec();u.rep.hidden=true;u.chips.innerHTML='';u.pan.hidden=false;u.btn.hidden=true;u.lt.hidden=true;LT.render(u,frAvatar)}
 function frOpen(it){
- var u=frUI(),d=FRD.f[it.c];frCur=it;frClear();u.list.innerHTML='';u.rep.hidden=true;u.chips.innerHTML='';u.inp.value='';
+ var u=frUI(),d=FRD.f[it.c];frCur=it;frClear();u.list.innerHTML='';u.rep.hidden=true;u.chips.innerHTML='';
  u.av.style.backgroundImage=frAvatar(it.c);u.nm.textContent=d.name;u.pan.hidden=false;u.btn.hidden=true;
- u.mic.hidden=!!PREF.silent;u.lt.hidden=!(window.LT&&LT.has());   /* タスク148: 無声のときはマイクボタンを出さない(候補・文字入力はそのまま) */
+ u.row.hidden=!frMicOK();u.lt.hidden=!(window.LT&&LT.has());   /* タスク148: 無声のときはマイクを出さない。タスク191: マイクが使えない環境・拒否されたあとも同じ(候補だけで続く) */
  if(it.k==='C'){
   FRS.read[it.c]=1;frSave();
   if(it.again){/* 読み直し: 一度届いたぶんを一気に出す */
@@ -128,22 +126,29 @@ function frReact(c,text){
  return d.dflt}
 function frSend(text){
  text=String(text||'').replace(/\s+/g,' ').trim();if(!text||!frCur)return;
- var u=frUI(),it=frCur;frStopRec();u.rep.hidden=true;u.inp.value='';frBub('p',text,false);
+ var u=frUI(),it=frCur;frStopRec();u.rep.hidden=true;frBub('p',text,false);
  if(it.k==='C'){if(!FRS.rep[it.c]){FRS.rep[it.c]=1;frSave()}frT(function(){frFriendSays([frReact(it.c,text),FRD.f[it.c].bye],function(){})},500)}
  else frT(function(){frFriendSays(["Ha ha, anytime!"],function(){})},500)}
-/* ---- マイク(声が主)。途中経過を入力欄に出し、話し終えたら送る。使えない・聞き取れないときは何も起きず、候補か文字で続けられる ---- */
-function frStopRec(){if(frRec){var r=frRec;frRec=null;try{r.abort()}catch(e){}}var u=FR.ui;if(u)u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}}
+/* ---- マイク(声が主)。話している途中の言葉は薄い吹き出しで見せ、話し終えたら送る。
+   使えない(音声認識が無い・無声)・拒否された・聞き取れないときは、マイクを静かに引っこめるか何も起こさず、候補のボタンだけで続けられる(文字を打つ入力は無い) ---- */
+var frMicDead=false,frLive=null;
+function frSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function frMicOK(){return !!frSR()&&!PREF.silent&&!frMicDead}
+function frLiveOff(){if(frLive){try{frLive.remove()}catch(e){}frLive=null}}
+function frStopRec(){if(frRec){var r=frRec;frRec=null;try{r.abort()}catch(e){}}frLiveOff();var u=FR.ui;if(u)u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}}
+function frMicGone(){frMicDead=true;frStopRec();var u=FR.ui;if(u)u.row.hidden=true}   /* 使えないとわかったら、このあとはマイクを出さない(候補は残る) */
 function frMic(){
  var u=frUI();if(frRec){frStopRec();return}
- var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){u.inp.focus();return}
+ var SR=frSR();if(!SR||PREF.silent){frMicGone();return}
  try{stopSay()}catch(e){}
- var r;try{r=new SR()}catch(e){u.inp.focus();return}
+ var r;try{r=new SR()}catch(e){frMicGone();return}
  frRec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
  var got='',my=r;u.mic.classList.add('on');try{window.__ambDuck&&window.__ambDuck(true)}catch(e){}
- r.onresult=function(ev){if(frRec!==my)return;var t='',i;for(i=0;i<ev.results.length;i++)t+=(t?' ':'')+String(ev.results[i][0]&&ev.results[i][0].transcript||'');got=t.replace(/\s+/g,' ').trim();u.inp.value=got};
- r.onerror=function(){};
- r.onend=function(){if(frRec!==my)return;frRec=null;u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}if(/[A-Za-z0-9]/.test(got))frSend(got)};
- try{r.start()}catch(e){frStopRec();u.inp.focus()}}
+ r.onresult=function(ev){if(frRec!==my)return;var t='',i;for(i=0;i<ev.results.length;i++)t+=(t?' ':'')+String(ev.results[i][0]&&ev.results[i][0].transcript||'');got=t.replace(/\s+/g,' ').trim();
+  if(got){if(!frLive)frLive=frBub('p live','',false);frLive.textContent=got}}
+ r.onerror=function(ev){if(frRec!==my)return;var e=ev&&ev.error;if(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture'||e==='language-not-supported')frMicGone()}
+ r.onend=function(){if(frRec!==my)return;frRec=null;u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}frLiveOff();if(/[A-Za-z0-9]/.test(got))frSend(got)};
+ try{r.start()}catch(e){frMicGone()}}
 function frClose(){
  var u=FR.ui;if(!u)return;frClear();frStopRec();try{stopSay()}catch(e){}
  u.pan.hidden=true;frCur=null;
@@ -153,7 +158,8 @@ function frClose(){
 FR.onMap=function(){
  if(window.__CHK||/[?&]fr=off/.test(location.search))return;
  if(frCur){return}
- FR.btn(1);var q=frQueue();if(q.length&&!/[?&]fr=quiet/.test(location.search))frT(function(){if(!frCur&&G.view==='map'&&G.phase!=='opts')frOpenNext(false)},700)};
+ FR.btn(1);var q=frQueue(),sid0=G.sid;   /* タスク197: 自動で開くのは「地図のまま・場面が1つも始まっていない」ときだけ。場面の再生の途中で上に重なって開かない */
+ if(q.length&&!/[?&]fr=quiet/.test(location.search))frT(function(){if(!frCur&&G.view==='map'&&G.phase!=='opts'&&G.sid===sid0)frOpenNext(false)},700)};
 var __frSM=showMap;showMap=function(){var r=__frSM.apply(this,arguments);try{FR.onMap()}catch(e){}return r};
-var __frSV=startVid;startVid=function(){try{if(FR.ui)FR.ui.btn.hidden=true}catch(e){}return __frSV.apply(this,arguments)};
+var __frSV=startVid;startVid=function(){try{if(FR.ui){if(frCur)frClose();FR.ui.btn.hidden=true}}catch(e){}return __frSV.apply(this,arguments)};   /* タスク197: 場面が始まったら、開いていたチャットは閉じる(読んだ記録はそのまま) */
 setTimeout(function(){try{if(typeof G!=='undefined'&&G.view==='map')FR.onMap()}catch(e){}},1400);

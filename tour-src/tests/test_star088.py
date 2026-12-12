@@ -61,7 +61,7 @@ with sync_playwright() as pw:
         chk('[%s] ow の値段・読み上げ・券の場面に入らない' % name, not [v for v in seq if re.search(r'ow[45]|ticket_ow', v)] and seq[-1] in ('win_name', 'ticket_star'), seq[-4:])   # 180: ticket_star の会話は飛ばす(終わり処理だけ)。最後は win_name か、そのあとの ticket_star(会話0往復)
         chk('[%s] 値段=star・読み上げ=star' % name, 'win_price_star' in seq and 'win_rb_star' in seq)
         i = {v: (seq.index(v) if v in seq else -1) for v in ['win_c1', 'win_route', 'win_price_star']}
-        chk('[%s] 地図とルール(win_route。089で合体)が、はじめての人のあと・値段の前 %s' % (name, i), 0 <= i['win_c1'] < i['win_route'] < i['win_price_star'])
+        chk('[%s] 地図(win_route)が値段の前。はじめての人(win_c1)は188で通常の流れから外した %s' % (name, i), i['win_c1'] == -1 and 0 <= i['win_route'] < i['win_price_star'])
         chk('[%s] 旧ルール(win_rules)・旧数え(win_count)・おすすめ(win_rec)・c2/c5/c7/c8 には入らない(089)' % name, not [v for v in seq if re.search(r'win_rules|win_count|win_rec|win_c[2578]', v)])
     # (4) ow のデータが残っている
     r = pg.evaluate("()=>({t:!!__T.DLG.ticket_ow,p5:!!__T.DLG.win_price_ow5,p4:!!__T.DLG.win_price_ow4,r5:!!__T.DLG.win_rb_ow5,r4:!!__T.DLG.win_rb_ow4})")

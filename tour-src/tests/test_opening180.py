@@ -34,7 +34,7 @@ old_rb = WD.readback_full(WD.PRICE['star'][0], 'Five')
 chk('(1) 旧い読み上げ(58語)は readback_full として残っている(%d語)' % len(old_rb.split()), len(old_rb.split()) == 58 and old_rb.startswith('Let me read it back.'))
 chk('(1) 2周目用の窓口(win_rules・win_count・win_c2…)も残っている', all(k in WS for k in ['win_rules', 'win_count', 'win_c2', 'win_c5', 'win_c7', 'win_c8', 'win_price_ow5', 'win_rb_ow4']))
 
-wr = WS['win_route']['pairs']
+wr = WS['win_route_v180']['pairs']   # 188: 180の5往復は win_route_v180 に残した(通常の流れは188の4往復。test_opening188 が見る)
 chk('(2) win_route は5往復(旧 19 → 新 %d)' % len(wr), len(wr) == 5)
 chk('(2) 地図の route は 16 の1回(1/16→16/16 と順に引く)、寄港の stp は 15(MOVES/STOPS の進行表示は残す)',
     [t['route'] for t in wr if 'route' in t] == [16] and [t['stp'] for t in wr if 'stp' in t] == [15])
@@ -112,8 +112,8 @@ with sync_playwright() as pw:
             # 搭乗券の束などの「▶」「つぎへ」「閉じる」を押す
             pg.mouse.click(195, 486)
     print('   流れ:', ' > '.join(seq))
-    chk('(4) 窓口の流れ = c1 > route > price > rb > name(宣言は window089 が見る)。そのあと ticket_star は「会話0往復」の終わり処理だけ',
-        seq == ['win_c1', 'win_route', 'win_price_star', 'win_rb_star', 'win_name', 'ticket_star'] and turns_of.get('ticket_star') == 0 and turns_of.get('win_route') == 5, (seq, turns_of))
+    chk('(4) 窓口の流れ = route > price(188: c1 は外した) > rb > name(宣言は window089 が見る)。そのあと ticket_star は「会話0往復」の終わり処理だけ',
+        seq == ['win_route', 'win_price_star', 'win_rb_star', 'win_name', 'ticket_star'] and turns_of.get('ticket_star') == 0 and turns_of.get('win_route') == 4, (seq, turns_of))   # 188: win_c1 を外し、win_route は4往復
     fin = pg.evaluate("""()=>{var t={};try{t=JSON.parse(localStorage.getItem('kanpe-trip-v1')||'{}')}catch(e){}
       var led=[];function walk(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){if(o.length===3&&o[0]==='ticket')led.push(o.slice());else o.forEach(walk)}else Object.keys(o).forEach(function(k){walk(o[k])})}walk(t);
       return {tk:__T.save.ticket||null,pick:(__T.save.win||{}).pick,done:!!(__T.save.win&&__T.save.win.done),seen:(__T.save.seen||{}).ticket_star||0,led:led,bun:t.bun||0,mode:__T.getMode(),err:window.__errs}}""")
@@ -138,8 +138,8 @@ with sync_playwright() as pw:
     chk('(5) 賢者の場所の場面一覧(v)には sage_2 が残る・場面データも残る', r['v'] == ['sage_1', 'sage_2', 'sage_3'] and r['have'], r)
     def rows(ids): return pg.evaluate("(ids)=>ids.map(function(v){var d=__T.DLG[v];return d&&d.lines?d.lines.length/2:null})", ids)
     HND = ['hnd_checkin_star', 'hnd_sec', 'hnd_exit', 'hnd_gate_star', 'hnd_board_star', 'hnd_plane_star']
-    before_ids = ['sage_1', 'sage_2', 'sage_3', 'win_decl', 'win_c1', 'win_route_full', 'win_price_star', 'win_rb_star', 'win_name', 'ticket_star'] + HND
-    after_ids = ['sage_1', 'sage_3', 'win_decl', 'win_c1', 'win_route', 'win_price_star', 'win_rb_star', 'win_name'] + HND
+    before_ids = ['sage_1', 'sage_2', 'sage_3', 'win_decl', 'win_c1', 'win_route_full', 'win_price_star_v180', 'win_rb_star', 'win_name', 'ticket_star'] + HND   # 188: 180当時の版(_v180)で数える
+    after_ids = ['sage_1', 'sage_3', 'win_decl', 'win_c1', 'win_route_v180', 'win_price_star_v180', 'win_rb_star', 'win_name'] + HND
     rb_, ra_ = rows(before_ids), rows(after_ids)
     chk('(7) 全場面の台本が読めた', None not in rb_ and None not in ra_, (rb_, ra_))
     sb, sa = sum(rb_), sum(ra_)

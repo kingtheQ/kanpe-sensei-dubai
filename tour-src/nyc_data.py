@@ -268,8 +268,8 @@ def add(D):
             T("Hi. Passport and ticket, please. Where are you flying today?",
               "こんにちは。パスポートと切符をお願いします。今日はどちらへ？",
               "To Honolulu. Here is our round the world ticket.", "ホノルルへ。これが世界一周航空券です。"),
-            T("Round the world! Nice. Let me look at your trip.",
-              "世界一周！いいですね。旅程を見てみますね。",
+            T("Round the world! Hawaii is your second stop in America, and one country is three at most.",
+              "世界一周！ハワイはアメリカで2回目の寄港です。1つの国には3回までです。",   # タスク188: 決まり(同じ国3回まで)は、アメリカに2回目に寄るここで初めて言う(window_data.RULE_JIT)
               "Can we fly with this ticket?", "この切符で乗れますか。"),
             OT("Yes, you are all set. Do you want a paper boarding pass, or one on your phone?",
                "はい、大丈夫です。搭乗券は紙にしますか、スマホにしますか。",

@@ -6,7 +6,7 @@
 #   お別れのチャットだけ(困りごと・イベントなし)。国の順は旅の骨組み(ドーハ→ロヴァニエミ→アテネ→ローマ→チューリッヒ→フランクフルト→ロンドン→
 #   リスボン→ニューヨーク→ホノルル→シドニー→シンガポール→バンコク→羽田)。「どの国で何が起きるか」は FRIENDS の host/place/art だけ変えれば切り替わる。
 #
-# 台詞の決まり: 個人名・店名・値段・時刻・数字を入れない。日本語は画面に出さない(訳は場面データにだけ置く)。チャットの英文は短く、やさしく。
+# 台詞の決まり: 店名・値段・時刻・数字を入れない。個人名は入れない(例外: 友達13人の名前だけ。タスク194・PM決定 2026-12-12。札・チャット・手紙の名前は FRIENDS の name 1か所が正本で、チャットの最初の吹き出し(CHAT の msgs[0])だけ名前を直書きしている)。日本語は画面に出さない(訳は場面データにだけ置く)。チャットの英文は短く、やさしく。
 # 忠告は「安全講座」にしない: 誘いのついでの一言。実在の定番の注意だけ(下の出典は docs/sources.md「タスク123」)。
 import window_data as W
 from window_data import OT
@@ -19,55 +19,55 @@ T, O = W.T, W.O
 # tr:   困りごと(host国のページ)。keys=その国の「到着」の場所どれかに入るとき(チャットを読んだあと)。art=借りる場面ID
 # evt:  友達のイベント(host国のページ)。keys=その国の「街/滞在」の場所に入るとき(困りごとのあと)。mus=音楽の名前(FRK)
 FRIENDS = [
- dict(code='doh', name='Karak Tea', city='Doha', img='doh-karak', host='rvn', mus='fr_oud',
+ dict(code='doh', name='Khalid', city='Doha', img='doh-karak', host='rvn', mus='fr_oud',
       meet=dict(key='calley', art='doh_city_t1', bg='calley', x=800),
       tr=dict(keys=['rimmig', 'rbag', 'rlobby', 'rwifi', 'rbus'], art='rvn_bus1', bg='rbus', who='Local woman', png='o-front-woman-blonde-suit'),
       evt=dict(keys=['rvil', 'rpost', 'rsanta', 'rrein', 'rhotel'], art='rvn_village1', bg='rvil', x=1010)),
- dict(code='rvn', name='Lantern', city='Rovaniemi', img='friend-rovaniemi', host='ath', mus='fr_bell',
+ dict(code='rvn', name='Aino', city='Rovaniemi', img='friend-rovaniemi', host='ath', mus='fr_bell',
       meet=dict(key='rvil', art='rvn_village1', bg='rvil', x=1010),
       tr=dict(keys=['aimmig', 'ataxi', 'ametro'], art='ath_transit1', bg='ametro', who='Man in the crowd', png='w-front-man-suit-1'),
       evt=dict(keys=['acafe', 'ashop', 'ahotel'], art='ath_shop1', bg='ashop', x=1140)),
- dict(code='ath', name='Taverna', city='Athens', img='friend-athens', host='rom', mus='fr_bouz',
+ dict(code='ath', name='Eleni', city='Athens', img='friend-athens', host='rom', mus='fr_bouz',
       meet=dict(key='acafe', art='ath_cafe1', bg='acafe', x=300),
       tr=dict(keys=['mbag', 'minfo', 'mtaxi', 'mtrain'], art='rom_train1', bg='mtrain', who='Friendly man', png='t-man-dashiki-front'),
       evt=dict(keys=['mcafe', 'mshop', 'mhotel'], art='rom_shop1', bg='mshop', x=1180)),
- dict(code='rom', name='Gelato', city='Rome', img='friend-rome', host='zur', mus='fr_mando',
+ dict(code='rom', name='Giulia', city='Rome', img='friend-rome', host='zur', mus='fr_mando',
       meet=dict(key='mcafe', art='rom_cafe1', bg='mcafe', x=420),
       tr=dict(keys=['zarr', 'zlock', 'ztram', 'zinfo'], art='zur_tram1', bg='ztram', who='Ticket checker', png='o-front-officer-green-1'),
       evt=dict(keys=['zcafe', 'zshop', 'zhotel'], art='zur_cafe1', bg='zcafe', x=1130)),
- dict(code='zur', name='Cafe', city='Zurich', img='friend-zurich', host='fra', mus='fr_box',
+ dict(code='zur', name='Lena', city='Zurich', img='friend-zurich', host='fra', mus='fr_box',
       meet=dict(key='zcafe', art='zur_cafe1', bg='zcafe', x=1130),
       tr=dict(keys=['farr', 'fbakery', 'ftram', 'finfo'], art='fra_bakery1', bg='fbakery', who='Baker', png='t-woman-hijab-front'),
       evt=dict(keys=['fcafe', 'fshop', 'fhotel'], art='fra_shop1', bg='fshop', x=560)),
- dict(code='fra', name='Pretzel', city='Frankfurt', img='friend-frankfurt', host='lon', mus='fr_polka',
+ dict(code='fra', name='Katja', city='Frankfurt', img='friend-frankfurt', host='lon', mus='fr_polka',
       meet=dict(key='fbakery', art='fra_bakery1', bg='fbakery', x=560),
       tr=dict(keys=['uarr', 'utube', 'uinfo', 'ubag'], art='lon_tube1', bg='utube', who='Commuter', png='w-front-man-suit-1'),
       evt=dict(keys=['ucafe', 'ushop', 'uhotel'], art='lon_cafe1', bg='ucafe', x=1010)),
- dict(code='lon', name='Busker', city='London', img='friend-london', host='lis', mus='fr_guitar',
+ dict(code='lon', name='Oliver', city='London', img='friend-london', host='lis', mus='fr_guitar',
       meet=dict(key='ucafe', art='lon_cafe1', bg='ucafe', x=1010),
       tr=dict(keys=['limmig', 'lbag', 'lmetro'], art='lis_metro1', bg='lmetro', who='Metro staff', png='t-man-dashiki-front'),
       evt=dict(keys=['lcafe', 'lshop', 'lhotel'], art='lis_cafe1', bg='lcafe', x=1060)),
- dict(code='lis', name='Pastel', city='Lisbon', img='friend-lisbon', host='nyc', mus='fr_fado',
+ dict(code='lis', name='Tiago', city='Lisbon', img='friend-lisbon', host='nyc', mus='fr_fado',
       meet=dict(key='lcafe', art='lis_cafe1', bg='lcafe', x=1060),
       tr=dict(keys=['nyimmig', 'nybag', 'nycust', 'nytaxi'], art='nyc_taxi1', bg='nytaxi', who='Man with a car', png='t-safari-front'),
       evt=dict(keys=['nycafe', 'nyshop', 'nyhotel'], art='nyc_cafe1', bg='nycafe', x=350)),
- dict(code='nyc', name='Sax', city='New York', img='friend-newyork', host='hon', mus='fr_jazz',
+ dict(code='nyc', name='Marcus', city='New York', img='friend-newyork', host='hon', mus='fr_jazz',
       meet=dict(key='nycafe', art='nyc_cafe1', bg='nycafe', x=350),
       tr=dict(keys=['hnform', 'hnbag', 'hnlei', 'hntrolley'], art='hnl_trolley1', bg='hntrolley', who='Local aunty', png='t-woman-hijab-front'),
       evt=dict(keys=['hncafe', 'hnshop', 'hnhotel'], art='hnl_cafe1', bg='hncafe', x=1030)),
- dict(code='hon', name='Yoga Teacher', city='Honolulu', img='friend-honolulu-yoga', host='syd', mus='fr_calm',
+ dict(code='hon', name='Leilani', city='Honolulu', img='friend-honolulu-yoga', host='syd', mus='fr_calm',
       meet=dict(key='hncafe', art='hnl_cafe1', bg='hncafe', x=1030),
       tr=dict(keys=['simmig1', 'simmig2', 'squar', 'strain'], art='syd_cafe1', bg='scafe', who='Local man', png='t-man-dashiki-front'),
       evt=dict(keys=['scafe', 'sshop', 'shotel'], art='syd_shop1', bg='sshop', x=380)),
- dict(code='syd', name='Barista', city='Sydney', img='friend-sydney', host='sin', mus='fr_cool',
+ dict(code='syd', name='Liam', city='Sydney', img='friend-sydney', host='sin', mus='fr_cool',
       meet=dict(key='scafe', art='syd_cafe1', bg='scafe', x=230),
       tr=dict(keys=['sgimm1', 'sgimm2', 'sgcust', 'sgmrt'], art='sin_mrt1', bg='sgmrt', who='Station staff', png='w-front-man-suit-1'),
       evt=dict(keys=['sghawk', 'sgstreet', 'sghotel'], art='sin_street1', bg='sgstreet', x=900)),
- dict(code='sin', name='Hawker', city='Singapore', img='friend-singapore', host='bkk', mus='fr_penta',
+ dict(code='sin', name='Mei Ling', city='Singapore', img='friend-singapore', host='bkk', mus='fr_penta',
       meet=dict(key='sghawk', art='sin_hawker1', bg='sghawk', x=900),
       tr=dict(keys=['kimm1', 'kimm2', 'ktaxi', 'krail'], art='bkk_taxi1', bg='ktaxi', who='Tuk-tuk driver', png='t-safari-front'),
       evt=dict(keys=['kpier', 'kcafe', 'khotel'], art='bkk_street1', bg='kpier', x=1030)),
- dict(code='bkk', name='Garland', city='Bangkok', img='friend-bangkok', host='hnd', mus='fr_bell',
+ dict(code='bkk', name='Malee', city='Bangkok', img='friend-bangkok', host='hnd', mus='fr_bell',
       meet=dict(key='kpier', art='bkk_street1', bg='kpier', x=1030),
       tr=None, evt=None),
 ]
@@ -127,7 +127,7 @@ HOSTS = ['rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis', 'nyc', 'hon', 'syd', '
 #      react=ゆるいキーワード反応(間違いの指摘はしない)。bye=最後の一言。afterT/afterE=困りごとのあと・イベントのあとに届く一言 ----
 CHAT = {
  'doh': dict(
-  msgs=["Hello, my friend! It is Karak Tea from Doha. I came to Rovaniemi too!",
+  msgs=["Hello, my friend! It is Khalid from Doha. I came to Rovaniemi too!",
         "Tonight I make hot karak tea by the village fire. Come and get warm!",
         "Oh, and the ice here is slippery. Walk with small steps. If people ask, say: I am OK, thank you!"],
   cands=["Thank you! I will come.", "That sounds great!", "I am OK, thank you!"],
@@ -136,7 +136,7 @@ CHAT = {
   dflt="Ha ha, nice! See you soon!", bye="I will keep a hot cup for you.",
   afterT="You were careful on the ice, right? Good job!", afterE="Thank you for coming! It was so warm and fun."),
  'rvn': dict(
-  msgs=["Hi, it is Lantern from Rovaniemi. I am in Athens now!",
+  msgs=["Hi, it is Aino from Rovaniemi. I am in Athens now!",
         "Tonight we light little lanterns and make a wish. Come and join us!",
         "Oh, the metro is crowded. Keep your bag in front. If someone stands too close, say: Please step back!"],
   cands=["I would love to come!", "Thank you! See you tonight.", "Please step back!"],
@@ -144,7 +144,7 @@ CHAT = {
   dflt="Ha ha, nice! See you tonight!", bye="Bring a good wish!",
   afterT="You kept your bag safe. Well done!", afterE="Did you make a wish? Mine will come true, I think!"),
  'ath': dict(
-  msgs=["Hello from Taverna in Athens! I am in Rome now, with a big plate.",
+  msgs=["Hello from Eleni in Athens! I am in Rome now, with a big plate.",
         "Tonight we share little plates and say Opa! Come and eat with us!",
         "A tip: some people put a bracelet on your hand, then want money. Keep your hands free and say: No, thank you!"],
   cands=["That sounds delicious!", "Thank you! I will come.", "No, thank you!"],
@@ -152,7 +152,7 @@ CHAT = {
   dflt="Ha ha, nice! Opa!", bye="Opa! The table is waiting.",
   afterT="Did you say no, thank you? Great!", afterE="Opa! Thank you for coming."),
  'rom': dict(
-  msgs=["Ciao! It is Gelato from Rome. I am in Zurich now!",
+  msgs=["Ciao! It is Giulia from Rome. I am in Zurich now!",
         "Tonight we taste gelato by the lake. Come and pick your favorite flavor!",
         "One more thing: buy your tram ticket before you get on. If a checker asks, say: Here is my ticket!"],
   cands=["I would love to come!", "Which flavor do you have?", "Here is my ticket!"],
@@ -160,7 +160,7 @@ CHAT = {
   dflt="Ha ha, nice! See you at the lake!", bye="Save room for dessert!",
   afterT="Did the checker smile? I knew you had a ticket!", afterE="Thank you for coming. What was your favorite flavor?"),
  'zur': dict(
-  msgs=["Hello! It is Cafe from Zurich. I am in Frankfurt now!",
+  msgs=["Hello! It is Lena from Zurich. I am in Frankfurt now!",
         "Tonight we drink hot chocolate and talk. Come and sit with us!",
         "Many small shops here take cash only. If you are not sure, ask: Do you take cards?"],
   cands=["That sounds lovely!", "Thank you! I will come.", "Do you take cards?"],
@@ -168,7 +168,7 @@ CHAT = {
   dflt="Ha ha, nice! See you tonight!", bye="I will save you a seat.",
   afterT="Good question for the baker, right?", afterE="Thank you for the nice evening!"),
  'fra': dict(
-  msgs=["Hi! It is Pretzel from Frankfurt. I am in London now!",
+  msgs=["Hi! It is Katja from Frankfurt. I am in London now!",
         "Today we taste warm pretzels in the street. Come and have one!",
         "In the Underground, stand on the right on the escalator. If people say Excuse me, say: Sorry! Go ahead!"],
   cands=["Yes, I will come!", "That sounds yummy!", "Sorry! Go ahead!"],
@@ -176,7 +176,7 @@ CHAT = {
   dflt="Ha ha, nice! See you soon!", bye="I will bring extra pretzels.",
   afterT="Right side, right? You are a real Londoner now!", afterE="Thank you for coming! The pretzels are all gone."),
  'lon': dict(
-  msgs=["Hello, it is Busker from London. I am in Lisbon now!",
+  msgs=["Hello, it is Oliver from London. I am in Lisbon now!",
         "Tonight I play my guitar in the old square near you. Come and listen!",
         "Buy a rechargeable metro card and tap it every time. If the gate will not open, ask: Excuse me, can you help me?"],
   cands=["I would love to listen!", "Thank you! I will come.", "Excuse me, can you help me?"],
@@ -184,7 +184,7 @@ CHAT = {
   dflt="Ha ha, nice! See you tonight!", bye="I will play one for you.",
   afterT="Did the gate open? Good, you asked for help!", afterE="Thank you for listening. You were a great audience!"),
  'lis': dict(
-  msgs=["Ola! It is Pastel from Lisbon. I am in New York now!",
+  msgs=["Ola! It is Tiago from Lisbon. I am in New York now!",
         "This evening we eat little custard tarts in the park. Come and try one!",
         "At the airport, take only a yellow taxi from the official line. If a man offers a ride, say: No, thank you. I will wait in line!"],
   cands=["That sounds sweet!", "Thank you! I will come.", "No, thank you. I will wait in line!"],
@@ -192,7 +192,7 @@ CHAT = {
   dflt="Ha ha, nice! See you soon!", bye="I will save the best one.",
   afterT="Good, you waited in line. Smart!", afterE="Thank you for coming! Sweet times!"),
  'nyc': dict(
-  msgs=["Hey! It is Sax from New York. I am in Honolulu now!",
+  msgs=["Hey! It is Marcus from New York. I am in Honolulu now!",
         "At sunset I play my saxophone on the beach. Come and chill!",
         "The sun is strong here. Use sunscreen and drink water. If you need some, ask: Where can I buy sunscreen?"],
   cands=["That sounds cool!", "Thank you! I will come.", "Where can I buy sunscreen?"],
@@ -200,7 +200,7 @@ CHAT = {
   dflt="Ha ha, nice! See you at sunset!", bye="I will play a slow one for you.",
   afterT="Did you find sunscreen? Your skin says thank you!", afterE="Thanks for coming! The sunset was great."),
  'hon': dict(
-  msgs=["Aloha! It is Yoga Teacher from Honolulu. I am in Sydney now!",
+  msgs=["Aloha! It is Leilani from Honolulu. I am in Sydney now!",
         "Today we do outdoor yoga in the park. Easy, slow, and fun. Come and join us!",
         "When you cross the street here, look right first. Cars drive on the left. If someone says Watch out, say: Thank you!"],
   cands=["I would love to join!", "Thank you! I will come.", "Thank you!"],
@@ -208,7 +208,7 @@ CHAT = {
   dflt="Ha ha, nice! See you in the park!", bye="Bring a deep breath!",
   afterT="You looked right first. Safe and smart!", afterE="Thank you for breathing with me. Deep breaths every day!"),
  'syd': dict(
-  msgs=["G'day! It is Barista from Sydney. I am in Singapore now!",
+  msgs=["G'day! It is Liam from Sydney. I am in Singapore now!",
         "Tonight I show you latte art. Come and make a coffee heart!",
         "Remember: no eating or drinking on the MRT, even water. If the staff say so, say: Sorry! I will put it away!"],
   cands=["That sounds fun!", "Thank you! I will come.", "Sorry! I will put it away!"],
@@ -216,7 +216,7 @@ CHAT = {
   dflt="Ha ha, nice! See you tonight!", bye="I will make you a heart.",
   afterT="Water away, right? Perfect!", afterE="Thank you for coming! Your coffee heart was cute."),
  'sin': dict(
-  msgs=["Hello! It is Hawker from Singapore. I am in Bangkok now!",
+  msgs=["Hello! It is Mei Ling from Singapore. I am in Bangkok now!",
         "Tonight we eat chicken rice together by the river. Come and eat with us!",
         "A tip: if a tuk-tuk driver says the palace is closed today, do not believe it. Say: No, thank you. I will check myself!"],
   cands=["That sounds delicious!", "Thank you! I will come.", "No, thank you. I will check myself!"],
@@ -224,7 +224,7 @@ CHAT = {
   dflt="Ha ha, nice! See you tonight!", bye="The rice will be hot!",
   afterT="You checked it yourself? Very smart!", afterE="Thank you for coming! The rice was great, right?"),
  'bkk': dict(
-  msgs=["Hello, my friend! It is Garland from Bangkok.",
+  msgs=["Hello, my friend! It is Malee from Bangkok.",
         "You are going home to Japan now. What a long trip! Have a safe flight home.",
         "Come back to Thailand again. I will make you a garland. Bye bye!"],
   cands=["Thank you for everything!", "I will come back!", "See you again!"],
@@ -426,7 +426,7 @@ def add(D):
      T("Third pose. Come back up. Hands together.", "みっつめのポーズ。体を起こして。手を合わせて。", "Hands together.", "手を合わせる。"),
      T("Beautiful. One last deep breath. Thank you for breathing with me.", "すてき。最後に深呼吸。いっしょに呼吸してくれてありがとう。", "Thank you. I feel calm.", "ありがとう。落ち着きました。"),
     ]
-    ev(D, 'fr_hon_event', 'Yoga Teacher', 'sshop', 'fr_hon', yoga, kind='short', frmus='fr_calm')
+    ev(D, 'fr_hon_event', BY['hon']['name'], 'sshop', 'fr_hon', yoga, kind='short', frmus='fr_calm')
 
 
 # ---- ビルド用: 画面に渡すデータ(英文だけ。日本語は渡さない)と、割りこみの置き場 ----

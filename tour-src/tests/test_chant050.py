@@ -3,7 +3,7 @@
 (1)タイトル(world/): 起動直後(無操作)は鳴らない・エラーなし。最初のタッチで song-chant.mp3 が先頭から・音量0.2で鳴る(ユーザー操作の中)。
     最初のタッチが「はじめる」ボタンでも同じ。タッチを何回しても1つだけ(二重に鳴らない)。タイトルにいるあいだはループ
 (2)「はじめから」で tour/ へ進んでも先頭に戻らず続きから鳴る→DAY 1→賢者の広間(sage_1)でも同じ再生が続く→最初の会話(GO！)で止まり、そのあと再開しない
-(3)sage_1 の「GO！」ではチャントが新たに始まらない(タイトルを通らずに広間へ来た場合は、最初から鳴らない)
+(3)賢者の広間の最初の操作(188: 逆再生の賢者の Next。以前は sage_1 の「GO！」)ではチャントが新たに始まらない(タイトルを通らずに広間へ来た場合は、最初から鳴らない)
 (4)マイク中(duck)は止まり、終わると続きから(最初の会話の前だけ)。音オフなら鳴らさない
 (5)「つづきから」(地図)ではチャントが止まる。タイトルを通らない開き方(?map=1)では鳴らない
 (6)049の歌手イベントとテーマ曲に変更なし: タイトル・広間でテーマ曲は鳴らない。画面に「勉強・テスト・測定・練習」の言葉がない。保存データにチャントの状態を書かない
@@ -73,12 +73,12 @@ with sync_playwright() as pw:
     chk('継続用の一時メモ(kw-chant)は残らない', pg.evaluate("sessionStorage.getItem('kw-chant')") is None)
     # DAY 1 → 賢者の広間
     pg.mouse.click(215, 450); pg.wait_for_timeout(1500)
-    sc = pg.evaluate("[document.querySelector('button.btn.go')!==null, window.CHANT.has()]")
-    chk('DAY 1 のあと賢者の広間(最初の会話の「GO！」の前)でも、チャントは鳴っていない(場面の音に切り替わる)', sc == [True, False] and len(plays(pg)) == n0, [sc, plays(pg)])
+    sc = pg.evaluate("[document.querySelector('.rvnext')!==null, window.CHANT.has()]")   # 188: 賢者の広間は逆再生の賢者(▶ Next)から。GO！は無い
+    chk('DAY 1 のあと賢者の広間(逆再生の賢者・188)でも、チャントは鳴っていない(場面の音に切り替わる)', sc == [True, False] and len(plays(pg)) == n0, [sc, plays(pg)])
     pg.evaluate("window.__ambDuck(true)"); pg.evaluate("window.__ambDuck(false)"); pg.wait_for_timeout(500)
     chk('マイクの出入りでも、チャントは再開しない', has(pg) is False and len(plays(pg)) == n0, plays(pg))
-    pg.click('button.btn.go'); pg.wait_for_timeout(800)
-    chk('最初の会話(GO！)が始まってもチャントは鳴らない', has(pg) is False)
+    pg.click('.rvnext'); pg.wait_for_timeout(800)
+    chk('最初の会話(188: 逆再生の賢者の Next)が進んでもチャントは鳴らない', has(pg) is False)
     n = len(plays(pg))
     pg.evaluate("window.__ambDuck(true)"); pg.evaluate("window.__ambDuck(false)"); pg.wait_for_timeout(800)
     chk('止まったあと、マイク終了で再開しない', has(pg) is False and len(plays(pg)) == n)
@@ -97,9 +97,9 @@ with sync_playwright() as pw:
     pg = newpage(br); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200)
     chk('タイトルを通らない tour/ では、開いた直後も鳴らない', plays(pg) == [] and not has(pg))
     pg.mouse.click(215, 450); pg.wait_for_timeout(900)
-    chk('賢者の広間 sage_1 が開いても鳴らない', pg.evaluate("document.querySelector('button.btn.go')!==null") and plays(pg) == [])
-    pg.click('button.btn.go'); pg.wait_for_timeout(1500)
-    chk('sage_1 の「GO！」でもチャントは新たに始まらない(旧トリガーは外した)', plays(pg) == [] and not has(pg), plays(pg))
+    chk('賢者の広間(188: 逆再生の賢者)が開いても鳴らない', pg.evaluate("document.querySelector('.rvnext')!==null") and plays(pg) == [])
+    pg.click('.rvnext'); pg.wait_for_timeout(1500)
+    chk('賢者の Next でもチャントは新たに始まらない(旧トリガーは外した)', plays(pg) == [] and not has(pg), plays(pg))
     chk('エラーなし', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
     pg.context.close()
     # ---------------- (4) 音オフ・古い引き継ぎ・つづきから・?map=1 ----------------

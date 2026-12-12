@@ -23,6 +23,13 @@
 - 自分の台詞の長さの坂：街3＋出発3の平均音節が、ローマ 9.4 → バンコク 12.3 と旅の順に下がらない（アテネは 7.3）。
 - 確認：`python3 tour-src/tests/test_break184.py`（常設）。テストの偽の音声認識 `tests/flow025/play.py` は、カンペなしのカード（class `nk`）で直前のお手本を返すようにした。報告：`docs/pm/deliverables/184-report-v1.md`（判断待ち・絵が要る場面もここ）。
 - 未確認：実機（早口の速さがちょうどよいか・カンペなしの番の手ざわり・マイク）。
+## 今回（12/12）タスク189でやったこと（エンディングに旅の内訳ページを足す）
+- 精算の1文「We spent ◯◯ yen. It was worth it.」は金額入りのまま確定（変えていない）。そのあいだ、パネルに入口ボタン「Where did it go?」（1つ・サブボタンの見た目）を出す。**押さなければ、1文のあと6秒（`MONEYHOLD`）待って、これまでどおり One month later. → アルバムへ進む**（`test_settle032` (4) の自動進行を保つため）。押すと内訳の紙（アルバムのメモと同じ黄色い紙）が開き、›で閉じるまで待つ。閉じるとき1文「That was our whole trip.」だけ言う。内訳は読み上げない。
+- 内訳の中身（`tour-src/ending.js` の `moneyPage`）：合計・券・いちばん使った日と金額・日ごとの金額（棒の長さ＝金額。0円の日は出さない）・メトロで得した額・手数料・別切符・タクシー／メトロの回数。データの無い項目は出ない。記録が1円もないときは入口自体を出さない。写真はアルバムの「いちばん高かった日」のまま上に残る。
+- `TRIP.settle()` の返り値に `ticket`（券の合計）と `perDay`（日ごとの合計）を**足しただけ**（計算は同じ足し算の途中経過を返すだけ。既存の項目は不変）。
+- 確認：`python3 tour-src/tests/test_money189.py`（常設）。宣言のビフォーアフター（E4／E4v／E5／E6）・流れの順番は未変更。報告：`docs/pm/deliverables/189-report-v1.md`（判断待ちあり）。
+- 注意：指示書にある `test_ending185.py` は main に存在しない（185の報告には「新規追加」とあるが、履歴にも無い）。
+
 ## 今回（12/11）タスク187でやったこと（1日の量のむらを直す：DAY 5 の分割・休養日の1場面・ホノルルの海の日）
 - **スター券の表は31日になった**（`tour-src/trip.js` の `ROWS.star`）。旧5日目を、5日目＝ナイロビの空港（`nbo_air`。朝の1文「Nairobi. Our flight is delayed.」＝4日目の知らせ「ストライキ」とつながる）と、6日目＝出発とドーハ到着（`nbo_dep`＋`doh_arr`。「Our flight to Doha is today.」）に分けた。旧6日目以降は +1（区間 `LEGS.star` の表の日・`SPARTA.star`＝23・`NOTICES` の star17／star22 も付け替え）。**oneworld は触っていない（30日のまま）**。
 - 表の最後の2日（精算の日・One month later）は、券ごとに末尾から数える（`lastTd()`）。スター＝30・31日目、oneworld＝29・30日目。
@@ -708,3 +715,8 @@
 - 配線：`art.js` の ART.zur～・ART.fraf～、`build.py` の SPZ・SPF（`SP[k].png`）、`speaker_gender.py`（SPRITE_GENDER 44点・SPEAKER_ART 22話者）。声の性別との食い違いは0人。
 - 確認：`python3 -B tour-src/tests/test_npc145.py`（頭身の実測一覧つき）。報告：`docs/pm/deliverables/145-staff-art3-report-v1.md`。作り直しには `pip install cmudict` が要る（無いと全ページの発音データが欠ける）。
 - 未確認：実機の見え方・マイク。参考にしたURL：なし（リポジトリの実物で確認）。
+
+## 今回（12/12）タスク196でやったこと（滞在日の出発を断る場面）
+- `tour-src/trip.js` に `stayRefusal/refuseTab/gateRefusal`、台詞データは `tour-src/stayref_data.py`（14都市×4本＋ルル）。出発タブとワールドマップのゲートで断る。保存は `kanpe-stay196-v1` のみ。
+- 確認：`python3 -B tour-src/tests/test_stayref196.py`（183 OK）。報告：`docs/pm/deliverables/196-report-v1.md`（判断待ち5件）。
+- 未確認：実機の声・見え方、事前生成MP3（Azureの鍵が必要）。参考にしたURL：なし（リポジトリの実物で確認）。

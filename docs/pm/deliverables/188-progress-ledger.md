@@ -10,10 +10,19 @@
 | 確認方法 | clone 直後の `git rev-parse HEAD` と `git ls-remote origin main` が一致 |
 | 着手 | 2026-12-12 07:3x（JST） |
 
-## いまの状態
-- 着手直後。現状の冒頭（賢者・窓口）の実装を読んでいる。
+## いまの状態（2026-12-12 08:2x）
+- 実装済み：window.js（revScene・pickScene・券ごとの窓口・win_c1/win_desk を通常の流れから外す）、window_data.py（SAGE_REV・RULE_JIT・win_route 4往復・win_route_ow・値段1往復）、build.py（賢者の広間の入口・フック）、
+  haneda_data/nyc_data/hon_data（ルールの1行）、音声 tour/assets/snd/sage_rev_1〜4.mp3。ビルド済み。
+- 新テスト test_opening188 は NG 0。期待値を直した既存テスト：opening180・window089・star088・ticket041・sagecur052・desk130（全部 OK）。
+- 報告の下書き：docs/pm/deliverables/188-report-v1.md（付表の回帰の結果を追記中）。数字は 188-measure.py。
+- 比較用の変更前の木：/home/claude/base188（bf3a495 の worktree）。
 
 ## 次にやること
-1. 現状の冒頭の流れ・発話数を実物で数える（変更前の基準）。
-2. 賢者の逆再生4行・チケット選択・ルールの移設・窓口の整理を実装。
-3. テスト追加・回帰確認・報告・最新 main 取り込み→作り直し→プッシュ。
+1. 残りの回帰テストの結果を付表に書く。
+2. `git fetch origin main` → 取り込み → `python3 tour-src/build.py` → test_opening188 を再実行 → プッシュ。
+
+## 完了時点（12/12 09:3x）
+- 実装・テスト・報告まで完了。最新 main 2746da0（タスク189・191・194・195）を取り込み、作り直してテストを再実行（OK）。DECISIONS は足し算の衝突を両方残して統合。
+- 報告：docs/pm/deliverables/188-report-v1.md
+- さらに main 0f6205c（タスク196）を取り込み、作り直し（差分ゼロ）・test_opening188/window089 OK。
+- プッシュ：main へ（このコミット）。
