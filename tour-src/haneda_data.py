@@ -87,7 +87,7 @@ def add(D):
         ("Good idea. I will call you when it is time.", "いい考えです。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
         [("gate", "ゲート"), ("bench", "ベンチ"), ("quiet", "静かな"), ("late", "おそい"), ("asleep", "眠っている")], keep='hnd1', conv=1, flow2=1)
     d('hnd_gate_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', '深夜の出発ゲート。大きな窓のむこうに、Turkish Airlinesの飛行機がとまっている。', [
-        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Istanbul*?", "はい、はじめてです。ここはイスタンブール行きのゲートですか。"),
+        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Nairobi*?", "はい、はじめてです。ここはナイロビ行きのゲートですか。"),
         ("Yes, this is Gate 141. Boarding will start soon.", "はい、141番ゲートです。まもなく搭乗が始まります。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
         OT("Certainly. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
             O('quiet', "It is very quiet tonight.", "今夜はとても静かですね。", card='静か', ico='🤫',
@@ -113,7 +113,7 @@ def add(D):
         ("My pleasure. Have a safe flight!", "どういたしまして。よい空の旅を！", "*Goodbye*, *Tokyo*!", "さよなら、東京！")],
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
     d('hnd_board_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', 'アナウンスが流れた。搭乗がはじまる。', [
-        ("Attention, please. Flight to Istanbul is now boarding.", "お知らせします。イスタンブール行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
+        ("Attention, please. Flight to Nairobi is now boarding.", "お知らせします。ナイロビ行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
         ("May I see your boarding passes and passports?", "搭乗券とパスポートを見せていただけますか。", "*Here* *they* *are*.", "どうぞ。"),
         OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。ブリッジを通って飛行機へどうぞ。", [
             O('length', "How long is the flight?", "フライトはどのくらいですか。", card='飛行時間', ico='⏱️',

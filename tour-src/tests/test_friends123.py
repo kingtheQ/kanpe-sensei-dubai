@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク123(世界の友達とスマホチャット: 13人)の動作確認(ヘッドレス)。使い方: python3 tour-src/tests/test_friends123.py
  A. 素材と台本の決まり(友達の絵13枚・場面37本・チャットは英語だけ・数字なし・忠告は最後の1通・ヨガは呼吸が先で床のポーズなし)
- B. 12の国で: 友達になる→(保存)→次の国に着く→チャットが届いて自動で開く→返信(候補タップ・文字・声の偽物)→✕で閉じても進む→困りごとが起きる(チャットを読んだあと)→イベント(困りごとのあと)
+ B. 12の国で: 友達になる→(保存)→次の国に着く→チャットが届いて自動で開く→返信(候補タップ・声の偽物。文字入力は無い)→✕で閉じても進む→困りごとが起きる(チャットを読んだあと)→イベント(困りごとのあと)
  C. 順番の決まり: 読む前は困りごとが起きない・困りごとの前にイベントは起きない・一度きり
  D. 13ページでエラーなし・既存の割りこみ枠(EVSLOTS)が残っている
 マイク・実機の見え方・実機の音は確認できない(このテストの音声認識と声は偽物)。"""
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
         chk('B %s: %s からチャット3通が届く(英語・最後が忠告)' % (c, f['name']), msgs == F.CHAT[c]['msgs'], msgs[:1])
         chk('B %s: チャットを開いたら「読んだ」になる(困りごとの条件)' % c, stat(q).get('read', {}).get(c) == 1)
         q.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=6000)
-        chk('B %s: 返信の欄(候補3・マイク・文字入力)が出る' % c, q.evaluate("()=>[document.querySelectorAll('.frc button').length,!!document.querySelector('.frmic'),!!document.querySelector('.frr input')]") == [3, True, True])
+        chk('B %s: 返信の欄(候補3・マイク。文字入力はない=タスク191)が出る' % c, q.evaluate("()=>[document.querySelectorAll('.frc button').length,!!document.querySelector('.frmic'),!!document.querySelector('.frp input,.frp textarea')]") == [3, True, False])
         # 声(偽物のマイク): 話した文がそのまま自分の吹き出しになる
         q.evaluate("()=>{document.querySelector('.frmic').click()}"); settle(q, 700)
         mine = q.evaluate("()=>[].map.call(document.querySelectorAll('.frm.p'),x=>x.textContent)")
@@ -139,10 +139,10 @@ with sync_playwright() as pw:
     ctx.add_init_script("try{if(!localStorage.getItem('kanpe-friends-v1'))localStorage.setItem('kanpe-friends-v1',JSON.stringify({met:{doh:1},read:{},rep:{},fu:[]}))}catch(e){}")
     q = newpage(ctx, 'rvn', ''); q.goto(base + '/tour/rovaniemi/index.html?mr=0'); settle(q, 2000)
     q.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=12000)
-    q.fill('.frr input', 'Thank you, I am cold'); q.click('.frsnd'); settle(q, 500)
+    cand = q.evaluate("()=>document.querySelector('.frc button').textContent"); q.click('.frc button'); settle(q, 500)   # タスク191: 文字入力は無い。候補のタップで返す
     q.wait_for_function("()=>document.querySelectorAll('.frm.f:not(.t)').length>=5", timeout=8000)
     last = q.evaluate("()=>[].map.call(document.querySelectorAll('.frm.f:not(.t)'),x=>x.textContent.replace('🔊',''))")
-    chk('B: 文字で返してもよい(ゆるいキーワード反応: cold→Yes! Hot tea is the answer.)', last[3] == 'You are welcome!' or last[3] == 'Yes! Hot tea is the answer.', last[3:])
+    chk('B: 候補のタップで返せる(自分の吹き出し=その候補・友達が返す)', q.evaluate("()=>[].map.call(document.querySelectorAll('.frm.p'),x=>x.textContent)") == [cand] and len(last) == 5, (cand, last[3:]))
     q.evaluate("()=>{document.querySelector('.frx').click()}"); settle(q, 300)
     ctx.close()
     # D. 13ページでエラーなし・既存の枠が残る

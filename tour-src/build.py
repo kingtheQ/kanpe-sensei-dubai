@@ -1424,6 +1424,11 @@ def _rd(n, main=None, city=None):
     t = open(os.path.join(HERE, n), encoding='utf-8').read()
     # タスク149: 変更点チェックのデータ(chk149_data.js)は check.js の中だけに組みこむ(通常モードでは check.js の先頭で return するので何も出ない)
     if n == 'check.js': t = t.replace('/*C149DATA*/', open(os.path.join(HERE, 'chk149_data.js'), encoding='utf-8').read())
+    # タスク196: 滞在日・到着日の出発を断る場面の台詞・絵・声の対応(stayref_data.py)。trip.js の /*STAYREF_JSON*/null の1か所だけ
+    if n == 'trip.js':
+        import stayref_data
+        assert t.count('/*STAYREF_JSON*/null') == 1
+        t = t.replace('/*STAYREF_JSON*/null', json.dumps(stayref_data.payload(), ensure_ascii=False, separators=(',', ':')))
     # タスク165: 全都市・全場面インデックスのデータ(そのページの場所・台詞・出来事から機械的に作る。手書きの場面リストはない)
     if n == 'check.js' and main is not None:
         t = t.replace('/*CIDXDATA*/', 'var CIDX=' + chk165_index.build_index(main, city, json.loads(EVSLOTS_ALL)) + ';var CIDXCNT=/*CIDXCNT*/{};')
@@ -1510,7 +1515,7 @@ def trip_patches(o, page):
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
     o = rep(o, "b.dataset.m=k;b.addEventListener('click',function(){",
-            "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){try{Snd.jingle('buzz')}catch(e){}return}")
+            "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}")
     # 休養日は 強化合宿の入口(マップのボタン・合宿の開始)を出さない(タスク032 / 020-7)。単語バトルは場面の中にあり、休養日は場所が全部閉じるので入口がない
     o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent=",
             "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent=")

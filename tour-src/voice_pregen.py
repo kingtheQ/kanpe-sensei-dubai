@@ -24,6 +24,13 @@ def items():
             vo = sp.get(kk)
             if not npc or not vo or not isinstance(npc, str): continue
             k = key(vo, '', rt.get(kk, RATE_NPC), npc); out[k] = (vo, '', npc, rt.get(kk, RATE_NPC))   # タスク135: プロ役は rate 1.0(azvoice.js の A.rate と同じ)
+    # タスク196: 滞在日・到着日の出発を断る場面のスタッフの台詞(stayref_data.py)。trip.js の srSay が sayAs(話者キー, 文, 1, pitch) で読む=NPCの標準の速さ(rate は話者の決まり)
+    import stayref_data
+    for code, c in stayref_data.payload()['c'].items():
+        vo = sp.get(c['sp'])
+        if not vo: continue
+        for kd in ('arr', 'tom', 'later', 'again'):
+            k = key(vo, '', rt.get(c['sp'], RATE_NPC), c[kd]); out[k] = (vo, '', c[kd], rt.get(c['sp'], RATE_NPC))
     return out
 def ssml(vo, pitch, rate, text):
     rp = int(round((rate - 1) * 100)); pr = (' rate="%+d%%"' % rp if rp else '') + (' pitch="%s"' % pitch if pitch else '')
