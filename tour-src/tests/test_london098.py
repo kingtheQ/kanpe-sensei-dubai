@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     for vid in ALL:
         pl = q.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});return pl&&pl.id}", vid)
         q.evaluate("()=>{window.__sp.length=0;window.__ph.length=0;window.__btn.clear();window.__cs=0;window.__msg.length=0}")
-        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid])
+        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid])
         q.wait_for_timeout(900)
         info = q.evaluate("(function(){var T=window.__T;return {art:T.artIdFor(T.G.scene),fail:Object.keys(T.ARTFAIL),vid:T.G.scene&&T.G.scene.vid}})()")
         q.screenshot(path='/tmp/london098/%s-a.png' % vid)
@@ -126,7 +126,7 @@ with sync_playwright() as pw:
     # ---------- C2. 選ばない(どちらのカードでも進む)・失敗ルールは共通部品なので代表1場面で ----------
     q.evaluate("()=>{window.__sp.length=0;window.__ph.length=0;window.__cs=0}")
     pl = q.evaluate("()=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf('lon_tube1')>=0)pl=T.PBY[k]});return pl.id}")
-    q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, 'lon_tube1']); q.wait_for_timeout(500); q.click('.btn.go'); tapped = False
+    q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, 'lon_tube1']); q.wait_for_timeout(500); q.click('.btn.go'); tapped = False
     for i in range(600):
         q.wait_for_timeout(50)
         if not tapped and q.evaluate("()=>document.querySelectorAll('.jcard').length"): q.evaluate("()=>document.querySelectorAll('.jcard')[1].click()"); tapped = True
@@ -135,7 +135,7 @@ with sync_playwright() as pw:
     # ---------- D. 出発案内の重ね絵 ----------
     def board_px(vid):
         pl = q.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});return pl.id}", vid)
-        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid]); q.wait_for_timeout(1200)
+        q.evaluate("(a)=>{var T=window.__T;T.save.seen={};T.save.go={};T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid]); q.wait_for_timeout(1200)
         return q.evaluate("()=>{var cv=document.getElementById('sceneA'),g=cv.getContext('2d');var d=g.getImageData(1055,422,460,180).data,amber=0;for(var i=0;i<d.length;i+=4){if(d[i]>180&&d[i+1]>130&&d[i+2]<110)amber++}return {w:cv.width,h:cv.height,amber:amber}}")
     board = board_px('lon_dep_board1'); q.screenshot(path='/tmp/london098/lon_dep_board1-board.png')
     tick = board_px('lon_dep_ticket1')

@@ -121,7 +121,7 @@ function songListen(pl){
  G.scene={id:pl.id,vid:null,pl:pl,d:d,turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null};
  speaker=null;applyCtx({bg:d.bg,who:d.who,sp:d.sp,hero:'blue',lulu:'plain',gold:0});
  cam=0;spX=360;spSay=false;luTalk=false;G.view='scene';G.ti=0;G.tries=0;$m('mapView').hidden=true;$m('sceneView').hidden=false;
- clearPanel();G.phase='listen';setMsgInstant(d.intro,'');$m('tapHint').textContent='';
+ clearPanel();G.phase='listen';setMsgInstant(INTRO190(d.intro),'');$m('tapHint').textContent='';
  var S=G.scene,sid=G.sid;
  /* タスク060: 入りは、観客が集まった絵を見せ(入りの1行)、「つぎへ」でルルが歌手に気づく一言(英語だけ・読み上げ)→「GO！」で歌が始まる。曲はユーザー操作(GO！)の中だけで始める */
  var nx=el('button','btn sub','つぎへ ▶');nx.type='button';nx.id='songNotice';panel.appendChild(nx);
@@ -186,10 +186,10 @@ function roomRest(pl){
  G.scene={id:pl.id,vid:null,pl:pl,d:d,turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null};
  speaker=null;applyCtx({bg:d.bg,who:d.who,sp:null,hero:'blue',lulu:'plain',gold:0});
  cam=0;spX=360;spSay=false;luTalk=false;G.view='scene';G.ti=0;G.tries=0;$m('mapView').hidden=true;$m('sceneView').hidden=false;
- clearPanel();G.phase='listen';setMsgInstant(d.intro,'');$m('tapHint').textContent='';
+ clearPanel();G.phase='listen';setMsgInstant(INTRO190(d.intro),'');$m('tapHint').textContent='';
  var S=G.scene,sid=G.sid;
- var go=el('button','btn go','GO！');go.type='button';panel.appendChild(go);
- go.addEventListener('click',function(){if(G.sid!==sid||S.roomGo)return;S.roomGo=1;Snd.go('hotel');roomLine(0)});
+ var go=el('button','btn go','GO！');go.type='button';var sk190=GO190.skip(S);if(!sk190){panel.appendChild(go);intro190On(d.intro)}   /* タスク190: 2回目以降は GO！なしで入る */
+ go.addEventListener('click',function(){if(G.sid!==sid||S.roomGo)return;S.roomGo=1;GO190.mark(S);intro190Off();Snd.go('hotel');roomLine(0)});if(sk190)go.click();
  function roomLine(i){
   var L=d.lines[i];
   if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){try{if(window.__dreamRoom){window.__dreamRoom(function(){if(G.view==='scene'&&G.scene&&G.scene.id===pl.id)showMap()});return}}catch(e){}showMap()});return}
@@ -210,10 +210,10 @@ function hearScene(pl,d){
  G.scene={id:pl.id,vid:null,pl:pl,d:d,turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null};
  speaker=null;applyCtx({bg:d.bg,who:d.who,sp:null,hero:'blue',lulu:'plain',gold:0});
  cam=0;spX=360;spSay=false;luTalk=false;G.view='scene';G.ti=0;G.tries=0;$m('mapView').hidden=true;$m('sceneView').hidden=false;
- clearPanel();G.phase='listen';setMsgInstant(d.intro,'');$m('tapHint').textContent='';
- var S=G.scene,sid=G.sid;
- var go=el('button','btn go','GO！');go.type='button';panel.appendChild(go);
- go.addEventListener('click',function(){if(G.sid!==sid||S.hearGo)return;S.hearGo=1;Snd.go('hotel');hearLine(0)});
+ clearPanel();G.phase='listen';setMsgInstant(INTRO190(d.intro),'');$m('tapHint').textContent='';
+ var S=G.scene,sid=G.sid;S.goKey=pl.id+':'+(d0.id||'');
+ var go=el('button','btn go','GO！');go.type='button';var sk190=GO190.skip(S);if(!sk190){panel.appendChild(go);intro190On(d.intro)}   /* タスク190: 2回目以降は GO！なしで入る */
+ go.addEventListener('click',function(){if(G.sid!==sid||S.hearGo)return;S.hearGo=1;GO190.mark(S);intro190Off();Snd.go('hotel');hearLine(0)});if(sk190)go.click();
  function hearLine(i){
   var L=d.lines[i];if(L)L=TOD.line(L);
   if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){if(G.sid===sid)showMap()});return}

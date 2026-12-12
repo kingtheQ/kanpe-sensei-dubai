@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
     p = ctx.new_page(); p.route('**/tour/index.html', hooked); p.goto(base + '/tour/index.html'); p.wait_for_timeout(2000)
     for name, done, want in CASES:
-        r = p.evaluate("""([done])=>{var T=window.__T;T.save.seen={};done.forEach(function(v){T.save.seen[v]=1});
+        r = p.evaluate("""([done])=>{var T=window.__T;T.save.seen={};T.save.go={};done.forEach(function(v){T.save.seen[v]=1});
           T.enterHub(T.PBY.sage);var bs=[].slice.call(document.querySelectorAll('.dqbox .dq'));
           return {n:bs.length,sel:bs.map(function(b){return b.classList.contains('sel')}).indexOf(true),
                   nsel:bs.filter(function(b){return b.classList.contains('sel')}).length,
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         chk('  項目3つ(180: 賢者2つ＋もどる)・最後は「マップに もどる」・✓表示が完了と一致', r['n'] == 3 and r['labels'][2] == 'マップに もどる' and r['ok'] == [v in done for v in IDS] + [False], str(r['ok']))
         chk('  「マップに もどる」が初期位置ではない', r['sel'] != 2)
     # 他のメニュー(ドバイの部屋)は従来どおり先頭
-    r = p.evaluate("""()=>{var T=window.__T;T.save.seen={};var pl=T.PBY.sage;var m=pl.menu;pl.menu=null;try{T.hubMenu('main')}catch(e){}
+    r = p.evaluate("""()=>{var T=window.__T;T.save.seen={};T.save.go={};var pl=T.PBY.sage;var m=pl.menu;pl.menu=null;try{T.hubMenu('main')}catch(e){}
           var bs=[].slice.call(document.querySelectorAll('.dqbox .dq'));pl.menu=m;return bs.map(function(b){return b.classList.contains('sel')}).indexOf(true)}""")
     chk('menu無しのハブは従来どおり先頭(0番目)', r == 0, r)
     br.close()

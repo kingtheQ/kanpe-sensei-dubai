@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     chk('nbar: バーテンダーの確定値(tk-bartender・x784・top350・clip500)', nb['bartender'] == {'n': 'tk-bartender', 'x': 784, 'top': 350, 'clip': 500}, nb['bartender'])
     chk('nbar: ルル 129×200(x712・足もと908)・キング 148×248(x838・足もと912)・placeholder の印なし・背景名', nb['hall']['lulu'] == {'n': 'tk-lulu-back', 'x': 712, 'by': 908, 'w': 129, 'h': 200} and nb['hall']['king'] == {'n': 'tk-king-back', 'x': 838, 'by': 912, 'w': 148, 'h': 248} and 'placeholder' not in nb and nb['bg'] == 'nairobi-balcony-bar-v1.png', nb['hall'])
     keys0 = sorted(pg.evaluate("Object.keys(localStorage)")); seen0 = pg.evaluate("JSON.stringify(__T.save.seen)")
-    pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1200)
+    pg.evaluate("()=>{__T.save.go={}}"); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1200)
     chk('ロビーでバーを選ぶと場面 nbo_bar1(絵 nbar・hub ではない)に入る', pg.evaluate("[__T.G.view,__T.G.scene.d.id,__T.G.scene.d.bg,!!__T.G.scene.hub,__T.artIdFor(__T.G.scene)]") == ['scene', 'nbo_bar1', 'nbar', False, 'nbar'])
     # ---- 画素: 背景・ストリップ・バーテンダー・ルル・キング ----
     bgp = np.array(Image.open(os.path.join(ART, 'nairobi-balcony-bar-v1.png')).convert('RGB')).astype(int)
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     chk('場面が終わるとマップに戻る', wait_map(pg))
     said = [s_ for s_ in pg.evaluate("window.__say") if s_ in [l['en'] for l in song_data.BAR_SCENE['lines']]]
     chk('キング以外の台詞が順に読み上げられ、キングの台詞は無音(タスク140)', said == [l['en'] for l in song_data.BAR_SCENE['lines'] if l['w'] != 'king'], said)
-    chk('エラーなし・保存の記録(save.seen)と保存キーを増やさない', pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage)")) == keys0, (seen0, keys0))
+    chk('エラーなし・保存の記録(save.seen)と保存キーを増やさない', pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], (seen0, keys0))
     pg.context.close()
     # ---- チェックモード ----
     pg = newpage(br); pg.goto(base + '/tour/index.html?check=1'); pg.wait_for_timeout(1500)
@@ -114,17 +114,17 @@ with sync_playwright() as pw:
     pg.click('#chkBtn'); pg.wait_for_timeout(400)
     ok = pg.evaluate("(function(){var rows=document.querySelectorAll('#chkPan .row');for(var i=0;i<rows.length;i++){var pn=rows[i].querySelector('.pn');if(pn&&pn.textContent.indexOf('[hsong]')>=0){var bs=rows[i].querySelectorAll('button');for(var j=0;j<bs.length;j++)if(bs[j].textContent==='開く'){bs[j].click();return true}}}return false})()")
     pg.wait_for_timeout(1700)
-    pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1200)
+    pg.evaluate("()=>{__T.save.go={}}"); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1200)
     chk('チェックモード: ロビー(hsong)からバーを選ぶと nbo_bar1(絵 nbar)に入る', ok and pg.evaluate("[__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]") == ['nbo_bar1', 'nbar'])
     pg.click('button.btn.go'); pg.wait_for_timeout(400)
     chk('チェックモード: 台詞も進む・終わるとマップ・エラーなし', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close()
     # ---- 背景が読めなくても詰まらない(いつものドットのロビーに戻る保険) ----
-    pg = newpage(br); pg.route('**/nairobi-balcony-bar-v1.png', lambda r: r.abort()); go(pg); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
+    pg = newpage(br); pg.route('**/nairobi-balcony-bar-v1.png', lambda r: r.abort()); go(pg); pg.evaluate("()=>{__T.save.go={}}"); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
     chk('バーの背景が読めなくても、台詞が出て最後まで進みマップに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close()
     # ---- バーテンダーの絵だけ読めなくても詰まらない ----
-    pg = newpage(br); pg.route('**/tk-bartender.png', lambda r: r.abort()); go(pg); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
+    pg = newpage(br); pg.route('**/tk-bartender.png', lambda r: r.abort()); go(pg); pg.evaluate("()=>{__T.save.go={}}"); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
     chk('バーテンダーの絵が読めなくても、台詞が出て最後まで進みマップに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close(); br.close()
 print('FAILED: %s' % bad if bad else 'ALL OK')

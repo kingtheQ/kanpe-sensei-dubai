@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     # ---------------- C. 会話 ----------------
     def run(q, vid, place, pick, wait):
         """pick=日本語カードで押す番号, wait=カードが出てから押すまでの ms"""
-        q.evaluate("(a)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};window.__ph.clear();window.__txt.length=0;window.__dq.length=0;T.startVid(T.PBY[a[0]],a[1],null)}", [place, vid])
+        q.evaluate("(a)=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={};window.__ph.clear();window.__txt.length=0;window.__dq.length=0;T.startVid(T.PBY[a[0]],a[1],null)}", [place, vid])
         q.wait_for_timeout(500); q.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})}"); q.click('.btn.go', force=True); k = 0; labels = []
         for step in range(260):
             q.wait_for_timeout(200)

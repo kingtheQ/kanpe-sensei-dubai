@@ -38,6 +38,10 @@ def newpage(br):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1)
     pg = ctx.new_page(); pg.add_init_script(INIT); return pg
 STORE = "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}))"
+def pass_set190(pg):   # タスク190: はじめから／つづきから を選んだ直後に設定が1回出る(端末で最初)。「すすむ」で先へ
+    pg.wait_for_timeout(250)
+    if pg.evaluate("()=>!document.getElementById('sSet').hidden"): pg.click('#setBack')
+
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
     # ---------------- (1) タイトル ----------------
@@ -62,7 +66,7 @@ with sync_playwright() as pw:
     # ---------------- (2) はじめから→tour/ へ ----------------
     pg.wait_for_timeout(2500)   # タイトルで少し鳴らしてから進む(続きから鳴る位置が0でないことを見るため)
     n0 = len(plays(pg))
-    pg.click('#cNew'); pg.wait_for_url('**/tour/**', timeout=8000); pg.wait_for_timeout(1500)
+    pg.click('#cNew'); pass_set190(pg); pg.wait_for_url('**/tour/**', timeout=8000); pg.wait_for_timeout(1500)
     pc = plays(pg)
     chk('tour/ に進んだあと、チャントは鳴らない(ゲーム開始でタイトルの曲は止まる・085)', len(pc) == n0, pc)
     chk('tour/ に進んだ直後、チャントは再生されていない(広間の前も)', has(pg) is False)
@@ -117,7 +121,7 @@ with sync_playwright() as pw:
     ok1 = has(pg)
     pg.evaluate("sessionStorage.removeItem('kw-started')")
     cc = pg.evaluate("document.getElementById('cCont').getAttribute('aria-disabled')")
-    pg.click('#cCont'); pg.wait_for_timeout(600)
+    pg.click('#cCont'); pass_set190(pg); pg.wait_for_timeout(600)
     chk('つづきから(地図へ)でチャントが止まる', ok1 is True and cc == 'false' and has(pg) is False, [ok1, cc])
     chk('エラーなし(つづきから)', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
     ctx.close()

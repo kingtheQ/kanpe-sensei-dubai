@@ -37,7 +37,9 @@ if __name__ == '__main__':
         ctx.add_init_script("try{if(!localStorage.getItem('kanpe-set-v1'))localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}))}catch(e){}")
         p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)[:160]))
         p.goto(base + '/world/'); p.wait_for_timeout(700)
-        p.click('#startBtn'); p.click('#cNew'); p.wait_for_timeout(1500)
+        p.click('#startBtn'); p.click('#cNew'); p.wait_for_timeout(400)
+        if ev(p, "()=>!document.getElementById('sSet').hidden"): p.click('#setBack')   # タスク190: 設定が1回出る
+        p.wait_for_timeout(1500)
         print('1 URL', p.url.replace(base, ''))
         ov = ev(p, OV); print('1 朝の1枚', ov); p.screenshot(path='/tmp/t030/a_day1.png')
         hub = lambda q: ev(q, "()=>[].slice.call(document.querySelectorAll('button')).some(function(x){return x.offsetParent&&x.textContent.indexOf('マップに もどる')>=0})")

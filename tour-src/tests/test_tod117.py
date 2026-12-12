@@ -125,7 +125,7 @@ with sync_playwright() as pw:
             chk('[%s] Balcony Bar → 会話 nbo_bar1(絵 nbar)' % s, sc == ['nbo_bar1', 'nbar'], sc)
             pg.click('button.btn.go'); pg.wait_for_timeout(500)
             chk('[%s] バーテンダーの挨拶 Good evening(夕・夜に合う)・終わるとマップ' % s, msgt(pg) == 'Good evening. What can I get you?' and wait_map(pg))
-        chk('[%s] エラーなし・保存の記録(save.seen)と保存キーを増やさない' % s, pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage)")) == keys0, pg.evaluate('window.__errs'))
+        chk('[%s] エラーなし・保存の記録(save.seen)と保存キーを増やさない' % s, pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], pg.evaluate('window.__errs'))
         pg.context.close()
     # ---- (5) 到達不能ゼロ: ロビーで実際に入れた場面の和集合 ----
     got = set(reached.values())

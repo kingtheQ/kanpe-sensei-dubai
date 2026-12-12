@@ -1537,6 +1537,20 @@ def record(label, memo=False):
             "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' もの：ちいさな わすれもの'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);\n $m('setView').hidden=false;")
 # ---- 場面の部品(ナイロビ・ドーハ共通) ----
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
+# ---- タスク190: GO！(同じ場所の2回目以降は出さない)と、場面の入りの地の文(設定で日本語／英語だけ) ----
+#   save.go = {場所の id: 1}(旅のセーブへの足し算。「はじめから」でセーブごと消える)。設定 PREF.intro = 0 日本語 / 1 英語だけ(kd_prefs_v1 の数値1つ)。
+#   英語だけ: 日本語の字を含む地の文は出さない(英語の地の文・看板・台詞はそのまま)。看板の無い場面も、代わりの英語は足さず、無言で始める。
+GO190_JS = r"""/* タスク190 */
+var C190=(function(){var m=/\/tour\/([a-z]+)\//.exec(location.pathname);return m?m[1]:'nbo'})();   /* 都市ページごと(同じ場所の id が別の都市でも使われるため、都市を頭につける)。tour/ はナイロビ */
+var GO190={key:function(S){var k=S&&(S.goKey||(S.pl&&S.pl.id));return k?C190+':'+k:''},
+ skip:function(S){try{var k=GO190.key(S);return !!(k&&save.go&&save.go[k]===1)}catch(e){return false}},
+ mark:function(S){try{var k=GO190.key(S);if(!k)return;if(!save.go||typeof save.go!=='object')save.go={};if(save.go[k]!==1){save.go[k]=1;storeSave()}}catch(e){}}};
+if(PREF.intro!==1)PREF.intro=0;
+var JP190=/[぀-ヿ㐀-鿿]/,I190=null;
+function INTRO190(t){return (PREF.intro===1&&t&&JP190.test(t))?'':t}
+function intro190On(raw){I190={sid:G.sid,raw:raw}}
+function intro190Off(){I190=null}
+function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}"""
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
   "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}"),
@@ -1573,7 +1587,14 @@ SHARED = [
   "stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=f2()?'':hideNum()?'':cnt+'  7割未満';onFail()}"),
  ("drawFront();if(A0&&A0.fg)A0.fg(p0,S0)}", "drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}"),
  (" setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';\n var b=el('button','btn go','GO！');",
-  " setMsgInstant(S.d.intro||S.pl.tip[0],'');$m('tapHint').textContent='';\n if(S.d.auto){if(S.d.fx)evFx(S.d.fx);if(S.d.frmus){try{Snd.go(S.d.frmus)}catch(e){}}later(700,function(){playInter(-1,npcTurn)});return}\n var b=el('button','btn go','GO！');"),
+  " setMsgInstant(INTRO190(S.d.intro||S.pl.tip[0]),'');$m('tapHint').textContent='';\n if(S.d.auto){if(S.d.fx)evFx(S.d.fx);if(S.d.frmus){try{Snd.go(S.d.frmus)}catch(e){}}later(700,function(){playInter(-1,npcTurn)});return}\n var b=el('button','btn go','GO！');"),
+ # ---- タスク190: GO！は同じ場所の2回目以降は出さない(1回目は現行どおり)。場面の入りの日本語の地の文は、設定「場面の説明」で英語だけにできる ----
+ ("b.type='button';panel.appendChild(b);setTimeout(function(){if(b.isConnected)b.classList.add('shake')},3000);\n b.addEventListener('click',function(){if(S.d.story)playInter(-1,npcTurn);else npcTurn()})}",
+  "b.type='button';var sk190=GO190.skip(S);if(!sk190){panel.appendChild(b);setTimeout(function(){if(b.isConnected)b.classList.add('shake')},3000);intro190On(S.d.intro||S.pl.tip[0])}\n b.addEventListener('click',function(){GO190.mark(S);intro190Off();if(S.d.story)playInter(-1,npcTurn);else npcTurn()});if(sk190)b.click()}"),
+ ("function prefApply(){Snd.setBgm(PREF.bgm);Snd.setBeat(PREF.beat);document.body.classList.toggle('big',!!PREF.big)}",
+  "function prefApply(){Snd.setBgm(PREF.bgm);Snd.setBeat(PREF.beat);document.body.classList.toggle('big',!!PREF.big);if(typeof intro190Refresh==='function')intro190Refresh()}\n" + GO190_JS),
+ ("sSeg([['ふつう',0],['おおきい',1]],'big'));", "sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));"),
+ ("if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;", "if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.go&&typeof s0.go==='object'){var g190={};Object.keys(s0.go).slice(0,400).forEach(function(k){if(s0.go[k]===1&&k.length<60)g190[k]=1});save.go=g190}"),
 ]
 
 EVJS = r"""
@@ -2001,7 +2022,7 @@ o = rep(o, "function enterPlace(id){var pl=PBY[id];if(evGate(", "function enterP
 # 場所を上から順に開く決まり: 場面の数が空の場所(ホテルのロビー・ホテルの部屋。任意)は「遊んだか」の数に入れず、飛ばして次の場所を開く(タスク051)
 o = rep(o, "if(!PLACES[k].v.some(function(v){return save.seen[v]>0}))return true}return false}", "if(PLACES[k].v.length&&!PLACES[k].v.some(function(v){return save.seen[v]>0}))return true}return false}")
 # オープニングのチャント: 賢者の広間の最初の会話の「GO！」(最初の操作)を押したあとに鳴らす
-o = rep(o, "b.addEventListener('click',function(){if(S.d.story)playInter(-1,npcTurn);else npcTurn()})}", "b.addEventListener('click',function(){if(window.__songGo)window.__songGo(S);if(S.d.story)playInter(-1,npcTurn);else npcTurn()})}")
+o = rep(o, "b.addEventListener('click',function(){GO190.mark(S);intro190Off();if(S.d.story)playInter(-1,npcTurn);else npcTurn()});if(sk190)b.click()}", "b.addEventListener('click',function(){GO190.mark(S);intro190Off();if(window.__songGo)window.__songGo(S);if(S.d.story)playInter(-1,npcTurn);else npcTurn()});if(sk190)b.click()}")
 # 場面が変わったら、曲を鳴らしてよい場面にいるかを確かめる(離れたらすぐ止める)
 o = rep(o, "function clearTimers(){G.timers.forEach(clearTimeout);G.timers=[];clearInterval(G.typeTimer)}", "function clearTimers(){G.timers.forEach(clearTimeout);G.timers=[];clearInterval(G.typeTimer);if(window.__songWatch)setTimeout(window.__songWatch,0)}")
 # 場面の数が空の場所(ホテルのロビー)に「済」の印を出さない

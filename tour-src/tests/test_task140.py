@@ -39,7 +39,7 @@ def newpage(br, path='/tour/index.html?azv=off'):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}, device_scale_factor=1); pg = ctx.new_page(); pg.add_init_script(INIT)
     pg.route(re.compile(r'/index\.html'), hooked); pg.goto(base + path); pg.wait_for_timeout(1200); pg.mouse.click(4, 450); pg.wait_for_timeout(700); return pg
 def go(pg, js):
-    pg.evaluate("(function(){var T=__T;T.save.ticket='ow';T.setMode&&T.setMode('arr');T.showMap();%s})()" % js); pg.wait_for_timeout(500)
+    pg.evaluate("(function(){var T=__T;T.save.ticket='ow';T.save.go={};T.setMode&&T.setMode('arr');T.showMap();%s})()" % js); pg.wait_for_timeout(500)
 def press(pg, text):
     pg.locator('#panel button', has_text=text).first.click()
 KING = []   # (場面, 台詞)

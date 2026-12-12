@@ -29,6 +29,9 @@ def trace(q, n=260):
         if s['ti'] >= 1: break
     return out
 
+def open_set190(pg):   # タスク190: モード選択は設定(しゅっぱつ準備)へ移った。タイトルの隅の ⚙ から開く
+    pg.click('#tSet'); pg.wait_for_timeout(250)
+
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
@@ -89,7 +92,7 @@ with sync_playwright() as pw:
     chk('C1 設定に4つのモード名(4つ目=耳学（サポートカンペ付き）)', seg == ['カンペモード', '耳学＆カンペモード', '耳学モード', '耳学（サポートカンペ付き）', '耳学（サポートカンペ付き）2'], seg)
     q.evaluate("()=>document.querySelectorAll('#setBody .sseg')[0].querySelectorAll('button')[3].click()"); q.wait_for_timeout(200)
     saved = q.evaluate("()=>JSON.parse(localStorage.getItem('kd_prefs_v1'))")
-    chk('C2 4つ目を選ぶと kd_prefs_v1 に mode:3 が保存され、ほかのキーはそのまま', saved.get('mode') == 3 and saved.get('bgm') == 70 and set(saved) <= {'bgm', 'beat', 'voice', 'rate', 'silent', 'big', 'pitch', 'mode'}, saved)
+    chk('C2 4つ目を選ぶと kd_prefs_v1 に mode:3 が保存され、ほかのキーはそのまま', saved.get('mode') == 3 and saved.get('bgm') == 70 and set(saved) <= {'bgm', 'beat', 'voice', 'rate', 'silent', 'big', 'pitch', 'mode', 'intro', 'setSeen'}, saved)   # 190: 数値 intro・setSeen を足した
     # 説明ボタン(設定)
     hb = q.evaluate("()=>[].filter.call(document.querySelectorAll('#setBody button'),function(b){return b.textContent==='モードの説明'}).length")
     q.evaluate("()=>[].filter.call(document.querySelectorAll('#setBody button'),function(b){return b.textContent==='モードの説明'})[0].click()"); q.wait_for_timeout(150)
@@ -104,20 +107,20 @@ with sync_playwright() as pw:
     ctx.close()
     # ---- タイトル画面(world) ----
     ctx = br.new_context(viewport={'width': 375, 'height': 667}); ctx.add_init_script("try{if(!sessionStorage.getItem('__pf')){sessionStorage.setItem('__pf','1');localStorage.setItem('kd_prefs_v1',JSON.stringify({bgm:55,silent:1,mode:2}))}}catch(e){}")
-    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160])); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300)
+    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160])); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg)
     st = pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.querySelector('b').textContent+':'+b.getAttribute('aria-checked')})")
     chk('T1 タイトル: 4つのモード名・前回(耳学=2)が選ばれている', st == ['カンペモード:false', '耳学＆カンペモード:false', '耳学モード:true', '耳学（サポートカンペ付き）:false', '耳学（サポートカンペ付き）2:false'], st)
     pg.click('#mSel .mopt[data-m="3"]'); pg.wait_for_timeout(200)
     sv = pg.evaluate("()=>JSON.parse(localStorage.getItem('kd_prefs_v1'))")
     chk('T2 4つ目を選ぶと kd_prefs_v1 に mode:3 だけ足される(bgm・silent は壊さない)', sv == {'bgm': 55, 'silent': 1, 'mode': 3}, sv)
-    pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200)
+    pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200); open_set190(pg)
     chk('T3 再訪時も4つ目が選ばれている(引き継ぎ)', pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.getAttribute('aria-checked')})") == ['false', 'false', 'false', 'true', 'false'])
     chk('T4 説明ボタン(モードの説明)があり、はじめは説明が閉じている', pg.evaluate("()=>document.getElementById('mHelpBtn').textContent==='モードの説明'&&document.getElementById('mHelp').hidden"))
     pg.click('#mHelpBtn'); pg.wait_for_timeout(150)
     ht = pg.evaluate("()=>document.getElementById('mHelp').innerText")
     chk('T5 押すと4つの説明が、そのままの文言で出る・禁止語なし', all(k in ht and v in ht for k, v in HELP.items()) and not any(w in ht for w in FORBID), ht)
-    r = pg.evaluate("()=>{var b=document.getElementById('mHelpClose').getBoundingClientRect(),w=document.getElementById('cmdMain').getBoundingClientRect();return {cb:Math.round(b.bottom),wb:Math.round(w.bottom),H:innerHeight,top:Math.round(w.top),sh:document.getElementById('cmdMain').scrollHeight,ch:document.getElementById('cmdMain').clientHeight}}")
-    chk('T5b 説明を開いても、ウィンドウ全体(はじめから〜とじる)が画面の中に収まる(375×667。説明中は4つの選択肢を隠す)', r['top'] >= 0 and r['wb'] <= r['H'] and pg.evaluate("()=>[].every.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.hidden})"), r)
+    r = pg.evaluate("()=>{var b=document.getElementById('mHelpClose').getBoundingClientRect();return {l:Math.round(b.left),r:Math.round(b.right),W:innerWidth}}")
+    chk('T5b 説明を開いても「とじる」が画面の幅の中に収まる(375×667)・説明中は5つの選択肢を隠す(190で設定の画面へ移った。縦はスクロールで見る)', r['l'] >= 0 and r['r'] <= r['W'] and pg.evaluate("()=>[].every.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.hidden})"), r)
     pg.screenshot(path='/home/claude/shots/title087.png')
     pg.click('#mHelpClose'); pg.wait_for_timeout(100)
     chk('T6 「とじる」で閉じる・モードの選択は変わらない', pg.evaluate("()=>document.getElementById('mHelp').hidden&&document.querySelector('#mSel .mopt[data-m=\"3\"]').getAttribute('aria-checked')==='true'"))

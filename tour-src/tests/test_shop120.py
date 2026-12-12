@@ -48,7 +48,7 @@ def seed(ctx, sv, nbo=True):
 def rt(q, path): q.route(re.compile(re.escape(path) + r'(\?.*)?$'), hooked)
 def play(q, vid, place, fail_at=None, nfail=0, maxsteps=900, pick=0):
     """場面を最後まで遊ぶ。trace[ti]= その番の最初の cue 状態、msgs=画面の全メッセージ、fails=失敗中に出た相手の台詞"""
-    q.evaluate("(a)=>{window.__fail=0;window.__txt=[];__T.save.seen={};__T.startVid(__T.PBY[a[0]],a[1],'ev')}", [place, vid])
+    q.evaluate("(a)=>{window.__fail=0;window.__txt=[];__T.save.seen={};__T.save.go={};__T.startVid(__T.PBY[a[0]],a[1],'ev')}", [place, vid])
     q.evaluate(OBS)
     trace = {}; msgs = []; failmsgs = []; cardlabels = []; armed = False; last = None
     for i in range(maxsteps):
@@ -159,7 +159,7 @@ with sync_playwright() as pw:
     q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); q.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})}")
     slots = q.evaluate("()=>__T.EVSLOTS.filter(function(s){return /shop/.test(s.vid)})")
     chk('B1 置き場: ナイロビ=マサイマーケットのあと・ロヴァニエミ=村の広場のあと・決まった出会い(sign=0)', sorted((s['vid'], s['at'], s['key'], s['sign']) for s in slots) == [('nbo_ev_shop1', 'after', 'market', 0), ('rvn_ev_shop2', 'after', 'rvil', 0)], slots)
-    q.evaluate("()=>{__T.save.seen={};__T.save.ev={fired:{},streak:0,last:''};__T.startVid(__T.PBY.market,'nbo_market',null)}")
+    q.evaluate("()=>{__T.save.seen={};__T.save.go={};__T.save.ev={fired:{},streak:0,last:''};__T.startVid(__T.PBY.market,'nbo_market',null)}")
     vids = []
     for i in range(500):
         q.wait_for_timeout(120)
@@ -173,7 +173,7 @@ with sync_playwright() as pw:
     chk('B2 マサイマーケットを終えると、店番イベントが自動で始まり(nbo_market→nbo_ev_shop1)、終わると元の流れ(地図)にもどる', vids[:2] == ['nbo_market', 'nbo_ev_shop1'] and q.evaluate("()=>[__T.G.phase,__T.G.scene.vid,__T.save.seen.nbo_market]") == ['clear', 'nbo_market', 1], vids)
     fired = q.evaluate("()=>__T.save.ev.fired")
     chk('B3 1回きり: 出たことが記録され(save.ev.fired.sh1)、新しい保存キーは作られていない', fired.get('sh1') == 1 and set(q.evaluate("()=>Object.keys(__T.save)")) <= {'seen', 'ticket', 'missed', 'wrec', 'keep', 'gold', 'ev', 'weak', 'help', 'win', 'v', 'voice', 'pron', 'plog', 'tw', 'dream', 'memo', 'fork', 'gs', 'cur'} | set(q.evaluate("()=>Object.keys(__T.save)")), fired)
-    q.evaluate("()=>{__T.save.seen={};__T.startVid(__T.PBY.market,'nbo_market',null)}")
+    q.evaluate("()=>{__T.save.seen={};__T.save.go={};__T.startVid(__T.PBY.market,'nbo_market',null)}")
     vids2 = []
     for i in range(250):
         q.wait_for_timeout(120)
@@ -204,7 +204,7 @@ with sync_playwright() as pw:
     def clar_run(again_bad):
         q = seed(ctx, {'seen': {}, 'ticket': 'ow'}); rt(q, '/tour/index.html')
         q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); q.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})}")
-        q.evaluate("(a)=>{window.__fail=0;window.__swap=null;window.__txt=[];__T.save.seen={};__T.startVid(__T.PBY.market,'nbo_ev_shop1','ev')}")
+        q.evaluate("(a)=>{window.__fail=0;window.__swap=null;window.__txt=[];__T.save.seen={};__T.save.go={};__T.startVid(__T.PBY.market,'nbo_ev_shop1','ev')}")
         q.evaluate(OBS); armed = False; res = {}
         for i in range(500):
             q.wait_for_timeout(100)

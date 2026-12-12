@@ -33,7 +33,7 @@ def fn_src(src, name):
 # ---------------- 静的 ----------------
 for pg in PAGES:
     s = rd(pg)
-    chk('S1 %s: PREF の既定値に数値キー mode:0 があり、0/1/2/3/4 以外は 0 に直す(087で3・106で4を追加)' % pg, 'pitch:1.6,mode:0}' in s and 'if(PREF.mode!==1&&PREF.mode!==2&&PREF.mode!==3&&PREF.mode!==4)PREF.mode=0;' in s)
+    chk('S1 %s: PREF の既定値に数値キー mode:0 があり、0/1/2/3/4 以外は 0 に直す(087で3・106で4を追加)' % pg, 'pitch:1.6,mode:0,intro:0,setSeen:0}' in s and 'if(PREF.mode!==1&&PREF.mode!==2&&PREF.mode!==3&&PREF.mode!==4)PREF.mode=0;' in s)
     chk('S2 %s: 設定に3モードのセグメント(sSeg・mode)と同じ3つの名前' % pg, "'mode')" in s and all(w in s for w in ['カンペモード', '耳学＆カンペモード', '耳学モード', '文字のカンペを見て言う', '相手は音だけ。自分の答えはカンペあり', '全部、音だけ。耳と口だけで旅する']))
     chk('S3 %s: 出し分けの分岐(相手の台詞の文字を出さない／カンペを出さない／耳学で見本が自動再生)' % pg,
         'function npcHide(){if(!(PREF.mode>=1)' in s and 'function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))' in s and 'later(400,playDemo)' in s and "if(!npcHide())typeText(T.npc)" in s)
@@ -64,7 +64,7 @@ for pg in PAGES + ['world/index.html']:
     old = git('show', 'HEAD:' + pg)
     if old is None: continue
     chk('K1 %s: localStorage/sessionStorage の文字列キーの一覧が従来から増えていない' % pg, set(keys(rd(pg))) - {'kw-chant'} <= set(keys(old)), sorted(set(keys(rd(pg))) - set(keys(old))))   # kw-chant は050からある sessionStorage の合図(085で removeItem を足しただけ・新しいキーではない)
-chk('K2 kd_prefs_v1 の中身は mode の+1キーだけ(PREF の既定キー)', re.search(r"var PREF=\{bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1\.6,mode:0\}", rd('dubai/index.html')) is not None)
+chk('K2 kd_prefs_v1 の中身は PREF の既定キーだけ(mode・190で intro・setSeen の数値を足した)', re.search(r"var PREF=\{bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1\.6,mode:0,intro:0,setSeen:0\}", rd('dubai/index.html')) is not None)
 d = git('diff', '--stat', 'HEAD', '--', 'tour-src/data.py', 'tour-src/doha_data.py', 'tour-src/eikaiwa_data.py', 'tour-src/haneda_data.py', 'tour-src/event_data.py', 'tour-src/conv_data.py', 'tour-src/stay_data.py', 'tour-src/rvn_data.py', 'tour-src/window_data.py', 'tour-src/pa_data.py', 'tour-src/song_data.py')
 # D1: タスク057 第1弾でナイロビの台本データを変えたため、この確認は外した(3モードの動作は下のM系で見る)
 
@@ -110,6 +110,12 @@ SNAP = """()=>{var T=__T.G.scene.turns[__T.G.ti],c=document.querySelector('#pane
  who:document.getElementById('who').textContent,cardText:c?[].map.call(c.querySelectorAll('.w'),function(x){return x.textContent}).join(' '):null,cardBlind:c?c.classList.contains('blind'):null,
  cardAll:c?c.innerText:null,btns:[].map.call(document.querySelectorAll('#panel button'),function(b){return b.textContent.trim()}),
  demo:!!document.querySelector('#panel .btn.sub'),help:__T.save.help,weak:__T.save.weak.length}}"""
+
+def open_set190(pg):   # タスク190: モード・せつめい・うたは設定(しゅっぱつ準備)へ移った。タイトルの隅の ⚙ から開く
+    pg.click('#tSet'); pg.wait_for_timeout(250)
+def pass_set190(pg):   # はじめから／つづきから を選んだ直後に、設定が端末で1回出る。「すすむ」で先へ
+    pg.wait_for_timeout(250)
+    if pg.evaluate("()=>!document.getElementById('sSet').hidden"): pg.click('#setBack')
 
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
@@ -210,46 +216,44 @@ with sync_playwright() as pw:
     NARR_INIT = "window.__ssp=[];window.__aud=[];try{speechSynthesis.speak=function(u){window.__ssp.push({t:u.text,lang:u.lang});setTimeout(function(){if(u.onend)u.onend({})},__NARRMS)};speechSynthesis.cancel=function(){window.__ssc=(window.__ssc||0)+1}}catch(e){}window.__NARRMS=8;"
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT)
     ctx.add_init_script("try{if(!sessionStorage.getItem('__pf')){sessionStorage.setItem('__pf','1');localStorage.setItem('kd_prefs_v1',JSON.stringify({bgm:55,silent:1}))}}catch(e){}")
-    pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300)
+    pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg)
     st = pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.querySelector('b').textContent+'|'+b.querySelector('small').textContent+'|'+b.getAttribute('aria-checked')})")
     chk('T1 タイトル: 3つの名前＋1行説明が出て、保存が無い(modeなし)ときはカンペモード(0)が選ばれている', st == ['カンペモード|文字のカンペを見て言う|true', '耳学＆カンペモード|相手は音だけ。自分の答えはカンペあり|false', '耳学モード|全部、音だけ。耳と口だけで旅する|false', '耳学（サポートカンペ付き）|耳学モード。2回つまずいたら、3回目だけ文字|false', '耳学（サポートカンペ付き）2|耳学モード。1回つまずいたら、2回目から文字|false'], st)
     pg.click('#mSel .mopt[data-m="2"]'); pg.wait_for_timeout(200)
     sv = pg.evaluate("()=>JSON.parse(localStorage.getItem('kd_prefs_v1'))")
     chk('T2 選ぶと即 kd_prefs_v1 に保存(既存の bgm・silent を壊さず mode:2 だけ足す)', sv == {'bgm': 55, 'silent': 1, 'mode': 2}, sv)
-    pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200)
+    pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200); open_set190(pg)
     st = pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.getAttribute('aria-checked')})")
     chk('T3 再訪時は前回のモードを引き継ぐ(耳学が選ばれている)', st == ['false', 'false', 'true', 'false', 'false'], st)
-    pg.evaluate("()=>localStorage.setItem('kd_prefs_v1','{broken')"); pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200)
+    pg.evaluate("()=>localStorage.setItem('kd_prefs_v1','{broken')"); pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200); open_set190(pg)
     st = pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.getAttribute('aria-checked')})")
     chk('T4 保存が壊れていてもカンペモード(0)を既定として扱い、エラーにならない', st == ['true', 'false', 'false', 'false', 'false'], st)
     # せつめいを きく
     pg.evaluate("()=>{window.__ssp.length=0}"); pg.click('#cNarr'); pg.wait_for_timeout(300)
     ssp = pg.evaluate("()=>window.__ssp")
     chk('N1 「せつめいを きく」で日本語(ja-JP)のナレーションが流れる・文案はキングの下書き(句読点を除いて一致)', len(ssp) == 1 and ssp[0]['lang'] == 'ja-JP' and strip_p(ssp[0]['t']) == strip_p(KING), ssp)
-    chk('N2 聞き直しではゲームは始まらない(タイトルのまま)', pg.url.endswith('/world/index.html') and pg.evaluate("()=>!document.getElementById('sTitle').hidden"))
+    chk('N2 聞き直しではゲームは始まらない(設定の画面のまま)', pg.url.endswith('/world/index.html') and pg.evaluate("()=>!document.getElementById('sSet').hidden"))
     chk('N3 語りの文字は画面に出ていない', '空港えいご物語へ' not in pg.evaluate("()=>document.body.innerText").replace('空港えいご物語\n', ''))
     ctx.close()
     # 語りのあいだ、タイトルのチャント(050)は一時停止し、語りが終わったら続きから(まだタイトルにいる場合)
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT.replace('window.__NARRMS=8', 'window.__NARRMS=2500'))
     pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(1200)
     was = pg.evaluate("()=>!!(window.CHANT&&CHANT.playing())")
-    pg.click('#cNarr'); pg.wait_for_timeout(600)
-    during = pg.evaluate("()=>!!(window.CHANT&&CHANT.playing())"); held = pg.evaluate("()=>!!(window.CHANT&&CHANT.has())")
-    pg.wait_for_timeout(3200)
-    after = pg.evaluate("()=>!!(window.CHANT&&CHANT.playing())")
-    chk('N8 語りのあいだチャントは一時停止し(止まっている)、語りが終わったら続きから鳴る(タイトルにいる間)', was and (not during) and held and after, (was, during, held, after))
+    pg.click('#cNew'); pass_set190(pg); pg.wait_for_timeout(700)   # タスク190: せつめいは設定へ移った。タイトルで語りが流れるのは はじめから のとき(設定のあと)
+    during = pg.evaluate("()=>!!(window.CHANT&&CHANT.playing())")
+    chk('N8 はじめから の語りのあいだ、タイトルのチャントは一時停止している(設定の画面ではチャントは鳴らない・190)', was and (not during), (was, during))
     ctx.close()
     # はじめから(保存なし)→語り→語り終えたら世界一周編へ
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT.replace('window.__NARRMS=8', 'window.__NARRMS=1200'))
     pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200)
-    pg.click('#cNew'); pg.wait_for_timeout(400)
+    pg.click('#cNew'); pass_set190(pg); pg.wait_for_timeout(400)
     ssp = pg.evaluate("()=>window.__ssp")
     chk('N4 「はじめから」を押すと語りが始まる(語りの最中はまだタイトルにいて「すすむ」だけが出る)', len(ssp) == 1 and '/world/' in pg.url and pg.evaluate("()=>!document.getElementById('cmdNarr').hidden"), (ssp[:1] and ssp[0]['lang'], pg.url))
     pg.wait_for_url('**/tour/**', timeout=8000)
     chk('N5 語りを聞き終えたら世界一周編(tour/)へ進む', '/tour/' in pg.url)
     ctx.close()
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT.replace('window.__NARRMS=8', 'window.__NARRMS=30000'))
-    pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.click('#cNew'); pg.wait_for_timeout(300)
+    pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.click('#cNew'); pass_set190(pg); pg.wait_for_timeout(300)
     c0 = pg.evaluate("()=>window.__ssc||0"); pg.click('#cGo'); pg.wait_for_url('**/tour/**', timeout=8000)
     chk('N6 語りの途中で「すすむ」を押すと、語りは止まって(speechSynthesis.cancel)ゲームが始まる', pg.url.count('/tour/') == 1)
     ctx.close()
@@ -258,7 +262,7 @@ with sync_playwright() as pw:
     ctx.add_init_script("try{localStorage.setItem('kanpe-world-v1',JSON.stringify({v:1,at:'doha',cleared:{haneda:1,doha:1},seen:{haneda:1,doha:1}}));localStorage.setItem('kanpe-tour-save-v1','{\"seen\":{}}')}catch(e){}")
     pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200)
     pg.evaluate("()=>{window.__ssp.length=0}");
-    if pg.evaluate("()=>document.getElementById('cCont').getAttribute('aria-disabled')") != 'true': pg.click('#cCont'); pg.wait_for_timeout(500)
+    if pg.evaluate("()=>document.getElementById('cCont').getAttribute('aria-disabled')") != 'true': pg.click('#cCont'); pass_set190(pg); pg.wait_for_timeout(500)
     chk('N7 「つづきから」では語りを自動再生しない', pg.evaluate("()=>window.__ssp.length") == 0)
     ctx.close()
     br.close()

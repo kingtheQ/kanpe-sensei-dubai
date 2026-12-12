@@ -33,6 +33,9 @@ def run(br, base, mode, nbad):
 def shown(tr, tries, cue0):   # その失敗回数のときに、カンペ(英文)が出ていたか(言えたあとの pass は数えない)
     return [x['txt'] for x in tr if x['txt'] is not None and x['ph'] in ('cue', 'retry') and x['tries'] == tries]
 
+def open_set190(pg):   # タスク190: モード選択は設定(しゅっぱつ準備)へ移った。タイトルの隅の ⚙ から開く
+    pg.click('#tSet'); pg.wait_for_timeout(250)
+
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
@@ -78,7 +81,7 @@ with sync_playwright() as pw:
     chk('C1 設定に5つのモード名(5つ目=%s)' % NAME4, len(seg) == 5 and seg[4] == NAME4 and seg[:4] == ['カンペモード', '耳学＆カンペモード', '耳学モード', '耳学（サポートカンペ付き）'], seg)
     q.evaluate("()=>document.querySelectorAll('#setBody .sseg')[0].querySelectorAll('button')[4].click()"); q.wait_for_timeout(200)
     saved = q.evaluate("()=>JSON.parse(localStorage.getItem('kd_prefs_v1'))")
-    chk('C2 5つ目を選ぶと kd_prefs_v1 に mode:4 が保存され、ほかのキーはそのまま(新しい保存キーなし)', saved.get('mode') == 4 and saved.get('bgm') == 70 and set(saved) <= {'bgm', 'beat', 'voice', 'rate', 'silent', 'big', 'pitch', 'mode'}, saved)
+    chk('C2 5つ目を選ぶと kd_prefs_v1 に mode:4 が保存され、ほかのキーはそのまま(新しい保存キーなし)', saved.get('mode') == 4 and saved.get('bgm') == 70 and set(saved) <= {'bgm', 'beat', 'voice', 'rate', 'silent', 'big', 'pitch', 'mode', 'intro', 'setSeen'}, saved)   # 190: 数値 intro・setSeen を足した
     q.evaluate("()=>[].filter.call(document.querySelectorAll('#setBody button'),function(b){return b.textContent==='モードの説明'})[0].click()"); q.wait_for_timeout(150)
     txt = q.evaluate("()=>{var p=document.querySelector('#setBody .mhelp');return p&&!p.hidden?p.innerText:null}")
     chk('C3 設定の「モードの説明」に、見出し・説明が指示書どおりの文言で1項目増えている・既存の4つはそのまま・禁止語なし', txt is not None and NAME4 in txt and DESC4 in txt and '基本は耳学モード。2回つまずいたら、3回目だけ文字が出ます。' in txt and not any(w in txt for w in FORBID), txt)
@@ -90,13 +93,13 @@ with sync_playwright() as pw:
     ctx.close()
     # ---- タイトル画面(world) ----
     ctx = br.new_context(viewport={'width': 375, 'height': 667}); ctx.add_init_script("try{if(!sessionStorage.getItem('__pf')){sessionStorage.setItem('__pf','1');localStorage.setItem('kd_prefs_v1',JSON.stringify({bgm:55,silent:1,mode:2}))}}catch(e){}")
-    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160])); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300)
+    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160])); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg)
     st = pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.querySelector('b').textContent+':'+b.getAttribute('aria-checked')})")
     chk('T1 タイトル: 5つのモード名(5つ目=%s)・前回(耳学=2)が選ばれている' % NAME4, st == ['カンペモード:false', '耳学＆カンペモード:false', '耳学モード:true', '耳学（サポートカンペ付き）:false', NAME4 + ':false'], st)
     pg.click('#mSel .mopt[data-m="4"]'); pg.wait_for_timeout(200)
     sv = pg.evaluate("()=>JSON.parse(localStorage.getItem('kd_prefs_v1'))")
     chk('T2 5つ目を選ぶと kd_prefs_v1 に mode:4 だけ足される(bgm・silent は壊さない)', sv == {'bgm': 55, 'silent': 1, 'mode': 4}, sv)
-    pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200)
+    pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200); open_set190(pg)
     chk('T3 再訪時も5つ目が選ばれている(引き継ぎ)', pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.getAttribute('aria-checked')})") == ['false', 'false', 'false', 'false', 'true'])
     pg.click('#mHelpBtn'); pg.wait_for_timeout(150)
     ht = pg.evaluate("()=>document.getElementById('mHelp').innerText")

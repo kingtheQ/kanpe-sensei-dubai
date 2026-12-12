@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     chk('場面が終わるとマップに戻る', wait_map(pg))
     said = [s_ for s_ in pg.evaluate("window.__say") if s_ in [l['en'] for l in P['lines']]]
     chk('キング以外の台詞が順に読み上げられ、キングの台詞は無音(タスク140)', said == [l['en'] for l in P['lines'] if l['w'] != 'king'], said)
-    chk('曲は鳴らない・エラーなし・保存の記録(save.seen)と保存キーを増やさない', [a for a in pg.evaluate("window.__au") if a[1].startswith('song')] == [] and pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage)")) == keys0, (seen0, keys0))
+    chk('曲は鳴らない・エラーなし・保存の記録(save.seen)と保存キーを増やさない', [a for a in pg.evaluate("window.__au") if a[1].startswith('song')] == [] and pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], (seen0, keys0))
     # ---- もう一度ロビーに入り、メニュー・もどる・ショーは従来どおり ----
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500)
     chk('ロビーにもどれる(3ボタン)', nbtn(pg) == 3)

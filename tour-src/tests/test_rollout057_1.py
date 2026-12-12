@@ -90,7 +90,7 @@ def newpage(ctx, base):
     q.route('**/tour/index.html*', hooked); q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1500); q.evaluate(POLL)
     return q
 def reset(q):
-    q.evaluate("()=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};window.__sp.length=0;window.__ph.length=0;window.__pan.length=0;window.__btn.clear();window.__cs=0;window.__srn=0;window.__msg.length=0;window.__lb=[];window.__dq=0;window.__bad=0;window.__nomic=0;window.__h0=T.save.help}")
+    q.evaluate("()=>{var T=__T;T.save.missed=[];T.save.wrec={};T.save.seen={};T.save.go={};window.__sp.length=0;window.__ph.length=0;window.__pan.length=0;window.__btn.clear();window.__cs=0;window.__srn=0;window.__msg.length=0;window.__lb=[];window.__dq=0;window.__bad=0;window.__nomic=0;window.__h0=T.save.help}")
 def run(q, vid, pick, wait_tap=150, bad_after=0, maxit=700):
     """場面を始め、カードの画面が出たら wait_tap ミリ秒おいて pick 番目を押し、マップへ戻るまで進める"""
     reset(q)
