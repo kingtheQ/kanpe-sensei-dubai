@@ -243,15 +243,15 @@ W.OT("It is on the card. Please connect to the lounge network.","カードに書
 d('nbo_lounge2','ラウンジの隣の席のお客さん','lounge','lounge_guest','ラウンジのソファ。隣のお客さんが笑顔であいさつしてくれた。',[
 ("Hello! Are you leaving Kenya today?","こんにちは！今日ケニアを出発しますか。","*Yes*. *We* *fly* *to* *Doha* *soon*.","はい。もうすぐドーハへ飛びます。"),
 ("Safe travels! Did you enjoy your time here?","気をつけて！ここでの時間は楽しめましたか。","*Yes*. *We* *saw* *the* *giraffes*.","はい。キリンを見ました。"),
-W.OT("Wonderful! Did you feed them?","すばらしい！えさをあげましたか。",[
-    W.O("fed","Yes! They were very gentle.","はい！とてもおだやかでした。",card="あげた",ico="🥕",
+W.OT("Wonderful! Did you see them up close?","すばらしい！近くで見られましたか。",[
+    W.O("close","Yes! They were very gentle.","はい！とてもおだやかでした。",card="近くで見た",ico="🦒",
         rep=("Great! They are gentle animals.","いいですね！おだやかな動物です。")),
-    W.O("watched","No, I only watched them.","いいえ、見ただけです。",card="見ただけ",ico="👀",
-        rep=("That is fine. Watching is fun, too.","それでもいいですよ。見るのも楽しいです。"))],
-    cards=1, fork={'tw':['feed']}),
+    W.O("watched","Not so close, but I took many pictures.","そんなに近くではないけれど、たくさん写真を撮りました。",card="写真を撮った",ico="📷",
+        rep=("That is fine. Pictures are good memories.","それでもいいですよ。写真もいい思い出になります。"))],
+    cards=1, fork={'tw':['close']}),
 ("Were they tall?","背は高かったですか。","*So* *tall*! *I* *looked* *up* *and* *up*.","とても高かった！見上げても見上げても。"),
 ("Enjoy! Safari njema! That means good journey.","楽しんで！サファリ・ンジェマ！「よい旅を」という意味です。","*Safari* *njema*! *Thank* *you*!","サファリ・ンジェマ！ありがとう！")],
-[("giraffe","キリン"),("feed","えさをあげる"),("safe","安全な"),("gentle","おだやかな"),("journey","旅")],kind='trav',conv=1,flow2=1)
+[("giraffe","キリン"),("close","近くに"),("safe","安全な"),("gentle","おだやかな"),("journey","旅")],kind='trav',conv=1,flow2=1)
 d('nbo_duty1','免税店の店員','duty','duty_staff','免税店で、ケニアのコーヒーを見つけた。',[
 ("Welcome! Are you looking for something special?","いらっしゃいませ！何かお探しですか。","*Yes*. *I* *want* *Kenyan* *coffee* *for* *my* *family*.","はい。家族にケニアのコーヒーをおみやげにしたいです。"),
 ("Good choice. This one is from the mountains. It is very smooth.","いい選択です。これは山で育ったコーヒーです。とてもまろやかですよ。","*How* *much* *is* *it*?","いくらですか。"),
