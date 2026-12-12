@@ -149,7 +149,7 @@ with sync_playwright() as pw:
     q.wait_for_timeout(1600)
     s = q.evaluate("()=>({btn:Array.from(window.__btn),pan:window.__pan.join('\\n')})")
     # タスク074: 数字のスコア(語数・%)は全場面で出さない(キング決定)。おてほんボタンは新しい流れではない場面に今までどおり残る
-    chk('G1 doh_immig1(新しい流れではない場面)は、おてほんボタンが今までどおり出る。発音の数値(語数・%)は出ない(タスク074で全場面共通になった)', 'おてほん' in ' '.join(s['btn']) and re.search(r'\d+/\d+語', s['pan']) is None, (s['btn'], re.findall(r'\d+/\d+語[^\n]{0,12}', s['pan'])[:1]))
+    chk('G1 doh_immig1(新しい流れではない場面)も、おてほんボタンは出ない(タスク197で決定061に統一。ヘルプだけ)。発音の数値(語数・%)は出ない(タスク074で全場面共通になった)', 'おてほん' not in ' '.join(s['btn']) and re.search(r'\d+/\d+語', s['pan']) is None, (s['btn'], re.findall(r'\d+/\d+語[^\n]{0,12}', s['pan'])[:1]))
     for i in range(150):
         q.wait_for_timeout(200)
         if 'words' in q.evaluate("()=>window.__ph"): break
