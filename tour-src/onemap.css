@@ -12,6 +12,7 @@
 #omap .om-disc{fill:#fbf1d6;stroke:#6b4527}
 #omap .om-ico{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none}
 #omap .om-plate{fill:#fbf1d6;stroke:#6b4527}
+#omap .om-lead{stroke:#6b4527;stroke-linecap:round}
 #omap .om-txt{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}
 #omap .om-lock{display:none}
 #omap .om-spot.lock .om-lock{display:inline}

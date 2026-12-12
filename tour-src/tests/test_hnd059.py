@@ -123,10 +123,10 @@ with sync_playwright() as pw:
     q.close(); c.close()
     # D. 28日目の途中(day)で「羽田」タブが出る・初期のタブが hret
     q, c = go(SV_KEEP)
-    d = q.evaluate("()=>({on:__T.hretOn(),mode:__T.MODE(),tab:[].map.call(document.querySelectorAll('[data-m]'),function(b){return [b.dataset.m,b.hidden]})})")
-    hv = dict(d['tab'])
-    chk('D1 28日目をあそぶ最中は「羽田」タブが出て、そのタブへ移る(朝の1枚を開いたあと)', d['on'] and d['mode'] == 'hret' and hv.get('hret') is False, d)
-    chk('D2 同じ日、ほかのタブの出し隠しは今までどおり(hdep は隠れる)', hv.get('hdep') is True, hv)
+    # タスク198: タブは廃止。28日目は羽田(東京)の1枚地図に「出発ゲート(hreturn)」のスポットが出て、MODE が hret になる。羽田の出発(hdep)のスポットは出ない
+    d = q.evaluate("()=>({on:__T.hretOn(),mode:__T.MODE(),ids:[].map.call(document.querySelectorAll('#omap .om-spot'),function(g){return g.dataset.id}),tabs:[].filter.call(document.querySelectorAll('.mbtn'),function(b){return b.getClientRects().length}).length})")
+    chk('D1 28日目をあそぶ最中は 羽田の地図に「出発ゲート(hreturn)」が出て、そこが今の区分(MODE=hret)。タブはない(198)', d['on'] and d['mode'] == 'hret' and 'hreturn' in d['ids'] and d['tabs'] == 0, d)
+    chk('D2 同じ日、羽田の出発(hdep)のスポットは出ない', not any(i in d['ids'] for i in ['hcheckin', 'hsec', 'hexit', 'hgate', 'hboard', 'hplane']), d['ids'])
     q.close(); c.close()
     # E. 世界マップ: 羽田の「くうこうに もどる」
     c = br.new_context(viewport={'width': 430, 'height': 900}); c.add_init_script(INIT)

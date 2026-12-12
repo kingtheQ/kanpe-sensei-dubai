@@ -13,7 +13,7 @@ var OM198=(function(){
  var NS='http://www.w3.org/2000/svg',IW=920,IH=1610;
  (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent=/*OMCSS*/'';document.head.appendChild(c)})();
  /* 画面px での大きさ(端末の大きさが変わっても同じ見た目) */
- var PX={R:15,f:13,lh:19,pad:5,gap:5,king:46,lulu:36,road:11,veh:30};
+ var PX={R:15,f:14.3,lh:21,pad:5,gap:5,far:22,king:46,lulu:36,road:11,veh:30};   /* 札の文字 14.3px = タスク197 の「地図の札1.3倍」(小さい画面は fitPx で約12px) */
  var st={m:null,svg:null,built:'',pos:null,lastAt:null,walking:false,done:{},k:1,vb:null,spots:[],segs:[],wx:null,first:true};
  function E(n,a,p){var e=document.createElementNS(NS,n);if(a)for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
  function chk(){return !!window.__CHK}
@@ -94,11 +94,12 @@ var OM198=(function(){
   if(x0>x1){x0=0;x1=IW;y0=0;y1=IH}
   var k0=cw/w,mx=(PX.R+14)*k0;   /* 横はマーカー＋14px、上は天気のチップの分、下は2人の分を空ける */
   var bx0=x0-mx,bx1=x1+mx,by0=y0-(PX.R+46)*k0,by1=y1+(PX.R+36)*k0;
+  if(st.m&&st.m.padr)bx1+=st.m.padr*IW/100;if(st.m&&st.m.padl)bx0-=st.m.padl*IW/100;   /* 札を外側に出す都市は、その分だけ窓を広げる */
   var bw=bx1-bx0,bh=by1-by0,s=1;
   if(bw>cw||bh>ch){s=Math.max(bw/cw,bh/ch)}   /* 入りきらないときは引く(はみ出しは鏡写しで埋める) */
   else{
    /* スポットが地図の一部に集まっているときは寄る(最大 ZMAX 倍)。寄るとマーカーどうしの間が広がって札が読みやすい */
-   var z=Math.min(cw/bw,ch/bh,CFG.zmax||1.9);if(z>1){var mx2=(PX.R+14)*k0/z,bx2=x1-x0+2*mx2,by2=y1-y0+((PX.R+46)+(PX.R+36))*k0/z;z=Math.min(cw/bx2,ch/by2,CFG.zmax||1.9)}
+   var z=Math.min(cw/bw,ch/bh,CFG.zmax||2.3);if(z>1){var mx2=(PX.R+14)*k0/z,bx2=x1-x0+2*mx2+((st.m.padr||0)+(st.m.padl||0))*IW/100,by2=y1-y0+((PX.R+46)+(PX.R+36))*k0/z;z=Math.min(cw/bx2,ch/by2,CFG.zmax||2.3)}
    if(z>1)s=1/z}
   cw*=s;ch*=s;
   var cx=(bx0+bx1)/2,cy=(by0+by1)/2,vx=cx-cw/2,vy=cy-ch/2;
@@ -115,8 +116,8 @@ var OM198=(function(){
  function clear(g){while(g.firstChild)g.removeChild(g.firstChild)}
  var PX0=JSON.parse(JSON.stringify(PX));
  function fitPx(){
-  /* 小さい画面(地図の高さが 600px 未満)は、マーカー・札・2人を少し小さく(最小 0.85 倍) */
-  var h=mapEl.clientHeight||600,f=Math.max(.85,Math.min(1,h/600));
+  /* 小さい画面(地図の高さが 600px 未満)は、マーカー・札・2人を少し小さく(最小 0.77 倍) */
+  var h=mapEl.clientHeight||600,f=Math.max(.77,Math.min(1,h/600));   /* 0.77 倍で札の文字は約11px = タスク197 の「小さい画面は約1.1倍」 */
   for(var k in PX0)PX[k]=PX0[k]*f}
  function build(force){
   var map=mapOf(MODE);if(!map)return false;
@@ -171,10 +172,11 @@ var OM198=(function(){
    E('circle',{cx:s.X,cy:s.Y,r:R+1.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(1*k).toFixed(1),'stroke-dasharray':(2.5*k).toFixed(1)+' '+(2*k).toFixed(1),opacity:.85},s.stamp);
    E('rect',{x:s.X-2.5*k,y:s.Y-R-8*k,width:5*k,height:5*k,fill:'#d23a2e',transform:'rotate(45 '+s.X+' '+(s.Y-R-5.5*k)+')'},s.stamp);
    /* 名前札は別の層(スポットの g の大きさ=丸だけ。押す所の中心が丸になる)。札を押してもそのスポット */
-   var lg=E('g',{'class':'om-lbl','data-for':s.id},gLb);s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
+   var lg=E('g',{'class':'om-lbl','data-for':s.id},gLb);s.lead=E('line',{'class':'om-lead','stroke-width':(1.6*k).toFixed(1)},lg);s.lead.style.display='none';s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
    s.t=E('text',{'class':'om-txt','font-size':(PX.f*k).toFixed(1),'stroke-width':(3*k).toFixed(1)},lg);s.t.textContent=s.p.name;s.lg=lg;
    g.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
    lg.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
+   if(typeof g.click!=='function')g.click=function(){onNode(s.id)};   /* SVG の要素には click() がないので足す(今までのボタンと同じに押せる) */
    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onNode(s.id)}})});
   st.lpos=-2;
   /* キングとルル・乗り物 */
@@ -187,29 +189,34 @@ var OM198=(function(){
  /* ---------- 名前札の置き場所: 右・左・下・上・斜めから、重なりの一番少ない所 ---------- */
  function ov(a,b){var w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return (w>0&&h>0)?w*h:0}
  function placeAll(extra){
-  /* 札を貪欲に置く。extra=キングとルルの箱(置かない所)。戻り値: 合計の重なりと、各スポットの札の位置 */
-  var k=st.k,R=st.R,v=st.vb,pad=PX.pad*k,h=PX.lh*k,gap=PX.gap*k+R*.28,boxes=[],ring=R+6*k,n=st.spots.length;
+  /* 札の置き場所。候補=右・左・下・上・斜め(＋右左は少し上下にずらす)と、それぞれ少し離した所(細い線でマーカーとつなぐ)。
+     重なり(札どうし・札と丸・2人の箱・画面の外・天気のチップ)の少ない所を、3回見直して選ぶ。extra=キングとルルの箱 */
+  var k=st.k,R=st.R,v=st.vb,pad=PX.pad*k,h=PX.lh*k,gap=PX.gap*k+R*.28,boxes=[],ring=R+6*k,n=st.spots.length,k2=k*k;
   st.spots.forEach(function(s){boxes.push([s.X-ring,s.Y-ring-6*k,s.X+ring,s.Y+ring])});
   if(extra)boxes.push(extra);
   var edge=[v.x+4*k,v.y+4*k,v.x+v.w-4*k,v.y+v.h-4*k];
   var chip=[v.x+v.w-235*k,v.y,v.x+v.w,v.y+42*k];   /* 右上の天気チップ */
-  var placed=[],res=[],tot=0;
+  var far=PX.far*k,cands=[];
   st.spots.forEach(function(s,i){
    var tw=s.tw;if(!tw){try{tw=s.t.getComputedTextLength()}catch(e){}if(!tw)tw=(s.p.name.length*PX.f*.95)*k;s.tw=tw}
    var w=tw+pad*2,x=s.X,y=s.Y,c=[
-    ['R',x+R+gap,y-h/2],['L',x-R-gap-w,y-h/2],['B',x-w/2,y+R+gap+2*k],['T',x-w/2,y-R-gap-h-6*k],
-    ['RD',x+R*.55+gap,y+R*.35],['LD',x-R*.55-gap-w,y+R*.35],['RU',x+R*.55+gap,y-R*.35-h],['LU',x-R*.55-gap-w,y-R*.35-h]];
-   var best=null;
-   c.forEach(function(q,ci){
-    var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=ci*8*k*k;
-    if(s.side&&q[0]===s.side)sc-=4000*k*k;
-    boxes.forEach(function(o,j){if(j!==i)sc+=ov(bb,o)*(j>=n?30:6)});
-    placed.forEach(function(o){sc+=ov(bb,o)*10});
+    ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],
+    ['RD',x+R*.55+gap,y+R*.35,.7,.7],['LD',x-R*.55-gap-w,y+R*.35,-.7,.7],['RU',x+R*.55+gap,y-R*.35-h,.7,-.7],['LU',x-R*.55-gap-w,y-R*.35-h,-.7,-.7],
+    ['R',x+R+gap,y-h*.95,1,0],['R',x+R+gap,y-h*.05,1,0],['L',x-R-gap-w,y-h*.95,-1,0],['L',x-R-gap-w,y-h*.05,-1,0]];
+   c=c.concat(c.slice(0,8).map(function(q){return [q[0],q[1]+q[3]*far,q[2]+q[4]*far*.8,q[3],q[4],1]}));
+   cands.push(c.map(function(q,ci){
+    var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=(ci%8)*8*k2+(ci>=8&&ci<12?60*k2:0)+(q[5]?500*k2:0);
+    if(s.side&&q[0]===s.side)sc-=4000*k2;
+    boxes.forEach(function(o,j){if(j!==i)sc+=ov(bb,o)*(j>=n?30:12)});
     sc+=ov(bb,chip)*8;
-    var out=(bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge);sc+=out*40;
-    if(!best||sc<best.sc)best={sc:sc,b:bb,q:q[0],w:w}});
-   placed.push(best.b);res.push(best);tot+=Math.max(0,best.sc)});
-  return {tot:tot,res:res,h:h,pad:pad}}
+    sc+=((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))*40;
+    return {b:bb,q:q[0],w:w,far:!!q[5],base:sc}}))});
+  var pick=[];
+  function cost(i,c){var sc=c.base;for(var j=0;j<n;j++)if(j!==i&&pick[j])sc+=ov(c.b,pick[j].b)*14;return sc}
+  for(var pass=0;pass<3;pass++){
+   for(var i=0;i<n;i++){var best=null,bs=0;for(var ci=0;ci<cands[i].length;ci++){var cc=cands[i][ci],sc=cost(i,cc);if(!best||sc<bs){best=cc;bs=sc}}pick[i]=best}}
+  var tot=0;for(var i2=0;i2<n;i2++)tot+=Math.max(0,cost(i2,pick[i2]));
+  return {tot:tot,res:pick,h:h,pad:pad}}
  function layoutLabels(pi){
   var cs=(pi>=0&&st.spots[pi])?standCands(pi).slice(0,9):[null],best=null;
   cs.forEach(function(c){var r=placeAll(c?c.box:null),sc=r.tot+(c?c.sc:0);if(!best||sc<best.sc)best={sc:sc,r:r,c:c}});
@@ -217,7 +224,11 @@ var OM198=(function(){
   var r=best.r;
   st.spots.forEach(function(s,i){var q=r.res[i];s.lb=q.b;s.lside=q.q;
    s.plate.setAttribute('x',q.b[0].toFixed(1));s.plate.setAttribute('y',q.b[1].toFixed(1));s.plate.setAttribute('width',q.w.toFixed(1));s.plate.setAttribute('height',r.h.toFixed(1));
-   s.t.setAttribute('x',(q.b[0]+r.pad).toFixed(1));s.t.setAttribute('y',(q.b[1]+r.h/2).toFixed(1));s.t.setAttribute('dominant-baseline','central')});
+   s.t.setAttribute('x',(q.b[0]+r.pad).toFixed(1));s.t.setAttribute('y',(q.b[1]+r.h/2).toFixed(1));s.t.setAttribute('dominant-baseline','central');
+   /* 少し離して置いた札は、札の近い所からマーカーの縁まで細い線でつなぐ(どの札がどのスポットか分かるように) */
+   if(q.far){var cx=Math.max(q.b[0],Math.min(s.X,q.b[2])),cy=Math.max(q.b[1],Math.min(s.Y,q.b[3])),dx=cx-s.X,dy=cy-s.Y,dl=Math.sqrt(dx*dx+dy*dy)||1;
+    s.lead.setAttribute('x1',(s.X+dx/dl*st.R).toFixed(1));s.lead.setAttribute('y1',(s.Y+dy/dl*st.R).toFixed(1));s.lead.setAttribute('x2',cx.toFixed(1));s.lead.setAttribute('y2',cy.toFixed(1));s.lead.style.display=''}
+   else s.lead.style.display='none'});
   st.lboxes=r.res.map(function(q){return q.b})}
 
  /* ---------- キングとルルの立ち位置: 札と反対側で、マーカー・札に重ならない所 ---------- */
@@ -347,6 +358,7 @@ var OM198=(function(){
  /* ---------- 今までの関数に差しこむ ---------- */
  function sync(){
   /* G.at が外から変わったら(場面のあと・チェックモードなど)、2人の位置もそこへ */
+  if(!st.init){st.init=1;st.lastAt=G.at;st.pos=null}   /* ページを開いた直後の G.at は「最初の場所」なので使わない(進み具合から決める) */
   if(G.at!==st.lastAt){st.lastAt=G.at;if(idx(G.at)>=0)st.pos=G.at}
   if(!st.pos||idx(st.pos)<0){
    /* 最初: 最後に済んだスポット(今のスポットの手前)に立つ */
@@ -377,7 +389,7 @@ var OM198=(function(){
  var _build=buildMap,_refresh=refreshMap,_place=placeWalkers,_bg=drawMapBg,_node=onNode,_rcb=refreshCityBtn,_set=setMode;
  buildMap=function(){if(on()){render(false);return}hide();return _build.apply(this,arguments)};
  refreshMap=function(){if(on()){render(false);pips();return}return _refresh.apply(this,arguments)};
- placeWalkers=function(id,instant){if(on()){if(!st.walking&&idx(id)>=0){st.pos=id;st.lastAt=G.at;stand(id)}return}return _place.apply(this,arguments)};
+ placeWalkers=function(id,instant){if(on()){if(!st.walking&&st.spots.length&&st.spots[0].g){if(id!==G.at&&idx(id)>=0)st.pos=id;sync();stand(st.pos)}return}return _place.apply(this,arguments)};
  drawMapBg=function(){if(on()){render(false);return}hide();return _bg.apply(this,arguments)};
  onNode=function(id){if(on()&&idx(id)>=0){tap(id);return}return _node.apply(this,arguments)};
  refreshCityBtn=function(){
