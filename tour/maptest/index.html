@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEW YORK map test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#ece0c2;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#map{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+#map image{image-rendering:pixelated}
+.road-edge{fill:none;stroke:#6b4527;stroke-width:26;stroke-linecap:round;stroke-linejoin:round}
+.road-body{fill:none;stroke:#fbf1d6;stroke-width:18;stroke-linecap:round;stroke-linejoin:round}
+.road-mid{fill:none;stroke:#c9a46c;stroke-width:3;stroke-dasharray:9 11;stroke-linecap:butt}
+.seg.future{opacity:.55}
+.seg.future .road-body{stroke:#f4e9cc}
+.seg.ride .road-mid{stroke:#e0b43a;stroke-dasharray:4 6;stroke-width:4}
+.spot .lbl text{font:800 32px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;fill:#3b2a1e}
+.spot .plate{fill:#fbf1d6;stroke:#6b4527;stroke-width:3}
+.spot.future .plate{fill:#f4ecd6;stroke:#a68866}
+.spot.future text{fill:#8d7b64}
+.spot.future .disc,.spot.future .icon{opacity:.6}
+.spot.future .icon{filter:saturate(.3)}
+.spot.cur .plate{fill:#ffd95a;stroke:#6b4527}
+.spot.cur .disc{stroke:#e8a21a}
+.glow{fill:none;stroke:#ffcf3a;stroke-width:7;transform-box:fill-box;transform-origin:center;animation:pulse 1.4s ease-out infinite}
+.glow2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:breath 1.4s ease-in-out infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}
+@keyframes breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}
+.stamp{transform-box:fill-box;transform-origin:center}
+.stamp.hit{animation:stampin .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampin{0%{transform:scale(2.3) rotate(var(--r));opacity:0}55%{transform:scale(.92) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:1}}
+.cloud{animation:drift 70s linear infinite}
+.cloud.b{animation-duration:95s;animation-delay:-40s}
+@keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(1100px)}}
+#wx{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 14px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#3b2a1e;pointer-events:none;image-rendering:pixelated}
+#wx svg{width:20px;height:20px;shape-rendering:crispEdges}
+</style>
+</head>
+<body>
+<svg id="map" viewBox="0 0 920 1610" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <image href="../assets/art/newyork-map-bg-v1.png" x="0" y="0" width="920" height="1610"/>
+  <g id="decor"></g>
+  <g id="roads"></g>
+  <g id="spots"></g>
+  <g id="actors"></g>
+  <g id="clouds"></g>
+</svg>
+<div id="wx" aria-label="weather"><svg viewBox="0 0 10 10"><rect x="3" y="3" width="4" height="4" fill="#f2b62a"/><rect x="4" y="2" width="2" height="6" fill="#f2b62a"/><rect x="2" y="4" width="6" height="2" fill="#f2b62a"/><rect x="4" y="0" width="2" height="1" fill="#f2b62a"/><rect x="4" y="9" width="2" height="1" fill="#f2b62a"/><rect x="0" y="4" width="1" height="2" fill="#f2b62a"/><rect x="9" y="4" width="1" height="2" fill="#f2b62a"/><rect x="1" y="1" width="1" height="1" fill="#f2b62a"/><rect x="8" y="1" width="1" height="1" fill="#f2b62a"/><rect x="1" y="8" width="1" height="1" fill="#f2b62a"/><rect x="8" y="8" width="1" height="1" fill="#f2b62a"/></svg><span>7°C・湿度50%・晴れ</span></div>
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var ART='../assets/art/';
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+
+/* ---- ドット絵の色 ---- */
+var PAL={k:'#3b2a1e',b:'#2f5fb3',B:'#8cc0e8',y:'#f2c230',Y:'#c99a1a',w:'#fffaf0',r:'#cf3b2c',R:'#8e2219',n:'#8a5a32',N:'#c98f55',g:'#4f9a4a',G:'#9a9a9a',p:'#e88aa0',d:'#2b3150',o:'#e8862a',s:'#f0c8a0',L:'#6aa84f',l:'#9ccc65',W:'#ffffff'};
+
+/* ---- 10スポットのアイコン(14x14) ---- */
+var ICON={
+pass:[
+'...kkkkkkkk...',
+'...kbbbbbbk...',
+'...kbbyybbk...',
+'...kbyYYybk...',
+'...kbyYYybk...',
+'...kbbyybbk...',
+'...kbbbbbbk...',
+'...kbyyyybk...',
+'...kbbbbbbk...',
+'...kbyyyybk...',
+'...kbbbbbbk...',
+'...kkkkkkkk...'],
+bag:[
+'.....kkkk.....',
+'.....k..k.....',
+'..kkkkkkkkkk..',
+'..krrrrrrrrk..',
+'..krRrrrrRrk..',
+'..krRrrrrRrk..',
+'..kkkkkkkkkk..',
+'..krRrrrrRrk..',
+'..krRrrrrRrk..',
+'..krrrrrrrrk..',
+'..kkkkkkkkkk..',
+'...kk....kk...'],
+form:[
+'....kkkkkk....',
+'..kkkNNNNkkk..',
+'..kwwkkkkwwk..',
+'..kwGGGGGwwk..',
+'..kwwwwwwwwk..',
+'..kwGGGGwwwk..',
+'..kwwwwwwwwk..',
+'..kwGGGGGwwk..',
+'..kwwwwwwwgk..',
+'..kwGGwwwggk..',
+'..kwwwgwggwk..',
+'..kwwwwggwwk..',
+'..kkkkkkkkkk..'],
+taxi:[
+'.....kkkk.....',
+'.....kyyk.....',
+'...kkkkkkkk...',
+'..kBBBkkBBBk..',
+'.kBBBBkkBBBBk.',
+'kyyyyyyyyyyyyk',
+'kywyyyyyyyywyk',
+'kkykykykykykkk',
+'kyyyyyyyyyyyyk',
+'kkkkkkkkkkkkkk',
+'.kGGk....kGGk.',
+'..kk......kk..'],
+deli:[
+'...kkkkkkkk...',
+'..kNNNNNNNNk..',
+'.kNNnNNNnNNNk.',
+'.kkkkkkkkkkkk.',
+'.kggggggggggk.',
+'.kpppppppppkk.',
+'.kyyyyyyyyyyk.',
+'.kkkkkkkkkkkk.',
+'.kNNNNNNNNNNk.',
+'..kkkkkkkkkk..'],
+gift:[
+'...kkk..kkk...',
+'..kpppkkpppk..',
+'...kkppppkk...',
+'.kkkkkppkkkkk.',
+'.kBBBBppBBBBk.',
+'.kkkkkppkkkkk.',
+'..kBBBppBBBk..',
+'..kBBBppBBBk..',
+'..kBBBppBBBk..',
+'..kBBBppBBBk..',
+'..kkkkkkkkkk..'],
+bed:[
+'kk............',
+'kk............',
+'kk.kkkk.......',
+'kkkwwwwkkkkkkk',
+'kkkwwwwkBBBBBk',
+'kkkkkkkkBBBBBk',
+'knnnnnnnnnnnnk',
+'kNNNNNNNNNNNNk',
+'kkkkkkkkkkkkkk',
+'kk..........kk'],
+board:[
+'kkkkkkkkkkkkkk',
+'kddddddddddddk',
+'kdyyydyyyydddk',
+'kddddddddddddk',
+'kdyydyyyyyyddk',
+'kddddddddddddk',
+'kdyyyydyyyyddk',
+'kddddddddddddk',
+'kkkkkkkkkkkkkk',
+'.....kkkk.....',
+'.....kkkk.....'],
+ticket:[
+'kkkkkkkkkkkkkk',
+'kbbbbbbbbkbbbk',
+'kwwwwwwwwGwwwk',
+'kwGGGwwwwwwGwk',
+'kwwwwbwwwGwwwk',
+'kwwwbbbwwwwGwk',
+'kwwwwbwwwGwwwk',
+'kwGGGGwwwwwGwk',
+'kwwwwwwwwGwwwk',
+'kkkkkkkkkkkkkk'],
+scan:[
+'...kkkkk......',
+'..kBBBBBk.....',
+'.kBWBBBBBk....',
+'.kBWBBBBBk....',
+'.kBBBBBBBk....',
+'.kBBBBBBBk....',
+'..kBBBBBk.....',
+'...kkkkkNk....',
+'........kNk...',
+'.........kNk..',
+'..........kNk.',
+'...........kk.']
+};
+var TAXI_BIG=ICON.taxi;
+var TREE=[
+'..kkk..',
+'.kLlLk.',
+'kLlLLLk',
+'kLLLlLk',
+'.kLLLk.',
+'..knk..',
+'..knk..'];
+var CLOUD=[
+'....wwww.......',
+'..wwwwwwww.www.',
+'.wwwwwwwwwwwwww',
+'wwwwwwwwwwwwwww',
+'.wwwwwwwwwwwww.'];
+var BOAT=[
+'....k....',
+'...kWk...',
+'..kWWk...',
+'.kWWWk...',
+'kkkkkkkkk',
+'.knnnnnk.'];
+
+function pix(g,rows,ox,oy,s){
+  var h=rows.length,w=rows[0].length;
+  for(var y=0;y<h;y++){var row=rows[y];for(var x=0;x<w;x++){var c=row.charAt(x);if(c==='.'||!PAL[c])continue;
+    var run=1;while(x+run<w&&row.charAt(x+run)===c)run++;
+    el('rect',{x:ox+x*s,y:oy+y*s,width:run*s+0.3,height:s+0.3,fill:PAL[c]},g);x+=run-1;}}
+  return g;
+}
+function pixC(g,rows,cx,cy,s){var w=rows[0].length*s,h=rows.length*s;return pix(g,rows,cx-w/2,cy-h/2,s)}
+
+/* ---- スポット(画像座標 920x1610) ----
+   side: 名前ラベルの向き(L/R)。キャラは反対側に立つ */
+var SPOTS=[
+ {n:'入国審査',     i:'pass',  x:740,y:1052,side:'L'},
+ {n:'荷物受取',     i:'bag',   x:578,y:996, side:'L'},
+ {n:'税関',         i:'form',  x:412,y:1060,side:'L'},
+ {n:'タクシー乗り場',i:'taxi',  x:482,y:884, side:'R'},
+ {n:'デリ',         i:'deli',  x:200,y:712, side:'R',st:{k:[-48,100],l:[-4,104]}},
+ {n:'おみやげ屋',   i:'gift',  x:330,y:468, side:'R'},
+ {n:'ホテル',       i:'bed',   x:205,y:316, side:'R',st:{k:[42,-48],l:[-4,-44]}},
+ {n:'出発案内',     i:'board', x:730,y:556, side:'L',st:{k:[30,-36],l:[-16,-32]}},
+ {n:'チェックイン', i:'ticket',x:652,y:700, side:'L'},
+ {n:'保安検査',     i:'scan',  x:772,y:806, side:'L',st:{k:[18,-36],l:[-28,-32]}}
+];
+/* 区間ごとの曲がり角(道をうねらせる中継点)。ride=タクシーで移動 */
+var VIA=[
+ {v:[[680,1046],[630,1028]]},
+ {v:[[505,1000],[460,1046]]},
+ {v:[[395,985],[440,925]]},
+ {v:[[420,800],[330,770],[260,770]],ride:1},
+ {v:[[250,630],[300,560]]},
+ {v:[[300,400],[250,350]]},
+ {v:[[320,250],[470,300],[600,400],[690,470]],ride:1},
+ {v:[[700,640]]},
+ {v:[[690,770],[730,760]]}
+];
+
+/* Catmull-Rom → 3次ベジェ */
+function smooth(pts){
+  var d='M'+pts[0][0]+' '+pts[0][1];
+  for(var i=0;i<pts.length-1;i++){
+    var p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2,t=0.5/1.0;
+    var c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=' C'+c1[0].toFixed(1)+' '+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+' '+c2[1].toFixed(1)+' '+p2[0]+' '+p2[1];
+  }
+  return d;
+}
+function segPts(i){var a=SPOTS[i],b=SPOTS[i+1];return [[a.x,a.y]].concat(VIA[i].v,[[b.x,b.y]])}
+
+var svg=document.getElementById('map');
+var gRoads=document.getElementById('roads'),gSpots=document.getElementById('spots'),gAct=document.getElementById('actors'),gDec=document.getElementById('decor'),gCl=document.getElementById('clouds');
+
+/* ---- 飾り(木・船・雲) ---- */
+[[160,470],[272,520],[150,615],[560,642],[680,392],[330,880],[640,940],[790,700],[300,180],[360,610],[440,560]].forEach(function(p){pixC(el('g',{opacity:.95},gDec),TREE,p[0],p[1],4)});
+[[640,1300,1],[300,1450,0],[560,180,0]].forEach(function(p){var g=pixC(el('g',{},gDec),BOAT,p[0],p[1],4);if(p[2])g.setAttribute('transform','translate('+(2*p[0])+' 0) scale(-1 1)')});
+var c1=el('g',{'class':'cloud',opacity:.9},gCl);pixC(c1,CLOUD,120,150,7);
+var c2=el('g',{'class':'cloud b',opacity:.85},gCl);pixC(c2,CLOUD,100,1230,6);
+
+/* ---- 道 ---- */
+var SEG=[];
+for(var i=0;i<SPOTS.length-1;i++){
+  var g=el('g',{'class':'seg'+(VIA[i].ride?' ride':'')},gRoads),d=smooth(segPts(i));
+  el('path',{d:d,'class':'road-edge'},g);el('path',{d:d,'class':'road-body'},g);el('path',{d:d,'class':'road-mid'},g);
+  SEG.push({g:g,d:d});
+}
+
+/* ---- スポット ---- */
+var R=34;
+SPOTS.forEach(function(s,i){
+  var g=el('g',{'class':'spot'},gSpots);
+  s.g=g;
+  s.glow=el('g',{},g);
+  el('circle',{cx:s.x+3,cy:s.y+5,r:R,fill:'#6b452755'},g);
+  s.disc=el('circle',{cx:s.x,cy:s.y,r:R,fill:'#fbf1d6',stroke:'#6b4527','stroke-width':5,'class':'disc'},g);
+  var ic=el('g',{'class':'icon','shape-rendering':'crispEdges'},g);pixC(ic,ICON[s.i],s.x,s.y,3.4);
+  var lg=el('g',{'class':'lbl'},g);
+  var plate=el('rect',{'class':'plate',rx:2},lg);
+  var t=el('text',{y:s.y+12},lg);t.textContent=s.n;
+  s.lbl={g:lg,plate:plate,t:t};
+  s.stamp=el('g',{'class':'stamp',opacity:0},g);
+  var rot=((i*37)%24)-12;s.stamp.style.setProperty('--r',rot+'deg');
+  el('circle',{cx:s.x,cy:s.y,r:R+9,fill:'none',stroke:'#d23a2e','stroke-width':6,opacity:.92},s.stamp);
+  el('circle',{cx:s.x,cy:s.y,r:R+3,fill:'none',stroke:'#d23a2e','stroke-width':2,'stroke-dasharray':'5 4',opacity:.85},s.stamp);
+  el('rect',{x:s.x-5,y:s.y-R-14,width:10,height:10,fill:'#d23a2e',transform:'rotate(45 '+s.x+' '+(s.y-R-9)+')'},s.stamp);
+});
+function layoutLabels(){
+  SPOTS.forEach(function(s){
+    var w=s.lbl.t.getComputedTextLength(),pad=10,h=44;
+    var x=s.side==='R'?s.x+R+14:s.x-R-14-w-pad*2;
+    s.lbl.t.setAttribute('x',x+pad);
+    s.lbl.plate.setAttribute('x',x);s.lbl.plate.setAttribute('y',s.y-h/2);
+    s.lbl.plate.setAttribute('width',w+pad*2);s.lbl.plate.setAttribute('height',h);
+  });
+}
+
+/* ---- キングとルル ---- */
+var SPR={ki:'wide-king-idle.png',kw:['wide-king-walk-a.png','wide-king-walk-b.png'],li:'wide-lulu-idle.png',lw:['wide-lulu-walk-a.png','wide-lulu-walk-b.png','wide-lulu-walk-c.png']};
+var SZ={ki:[69,124],kw:[66,102],li:[69,92],lw:[58,94]};
+var SC=0.9;
+function actor(){var g=el('g',{},gAct),im=el('image',{},g);return {g:g,im:im}}
+var lulu=actor(),king=actor();
+var taxi=el('g',{opacity:0},gAct);var taxiIn=el('g',{'shape-rendering':'crispEdges'},taxi);pixC(taxiIn,TAXI_BIG,0,0,5);
+function setSpr(a,key,sz,x,y,flip){
+  var w=sz[0]*SC,h=sz[1]*SC;
+  a.im.setAttribute('href',ART+key);a.im.setAttribute('width',w);a.im.setAttribute('height',h);
+  a.im.setAttribute('x',-w/2);a.im.setAttribute('y',-h);
+  a.g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')'+(flip?' scale(-1 1)':''));
+}
+function standPos(s){if(s.st)return {k:[s.x+s.st.k[0],s.y+s.st.k[1]],l:[s.x+s.st.l[0],s.y+s.st.l[1]]};var dir=s.side==='L'?1:-1;return {k:[s.x+dir*108,s.y+32],l:[s.x+dir*62,s.y+38]}}
+function stand(i){var p=standPos(SPOTS[i]);setSpr(king,SPR.ki,SZ.ki,p.k[0],p.k[1],0);setSpr(lulu,SPR.li,SZ.li,p.l[0],p.l[1],0);king.g.style.opacity=1;lulu.g.style.opacity=1}
+
+/* ---- 状態 ---- */
+var DONE0=3,cur=3,busy=false;
+var done=[];
+function paint(){
+  SPOTS.forEach(function(s,i){
+    var st=done[i]?'done':(i===cur?'cur':(i>cur?'future':'done'));
+    s.g.setAttribute('class','spot '+st);
+    s.stamp.setAttribute('opacity',done[i]?1:0);
+    while(s.glow.firstChild)s.glow.removeChild(s.glow.firstChild);
+    if(i===cur&&!done[i]){el('circle',{cx:s.x,cy:s.y,r:R+12,'class':'glow2'},s.glow);el('circle',{cx:s.x,cy:s.y,r:R+4,'class':'glow'},s.glow)}
+  });
+  SEG.forEach(function(sg,i){sg.g.setAttribute('class','seg'+(VIA[i].ride?' ride':'')+(i>=cur?' future':''))});
+}
+function reset(){done=[];for(var i=0;i<DONE0;i++)done[i]=1;cur=DONE0;paint();stand(cur)}
+
+/* ---- 音(小さく) ---- */
+var AC=null;
+function tone(f,dur,type,vol,slide){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02)}catch(e){}}
+function sStamp(){tone(150,0.12,'square',0.07,60);setTimeout(function(){tone(880,0.08,'square',0.035)},90)}
+function sStep(){tone(520,0.03,'square',0.012)}
+function sArrive(){tone(660,0.07,'square',0.03);setTimeout(function(){tone(990,0.1,'square',0.03)},80)}
+
+function stampAt(i,cb){
+  var s=SPOTS[i];done[i]=1;paint();
+  s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');
+  sStamp();setTimeout(cb,520);
+}
+
+/* 歩く: 立ち位置 → マーカー → 道 → 次のマーカー → 立ち位置 */
+function walk(i,cb){
+  var a=SPOTS[i],b=SPOTS[i+1],pa=standPos(a),pb=standPos(b),ride=!!VIA[i].ride;
+  var pts=[[pa.k[0],pa.k[1]-30]].concat(segPts(i),[[pb.k[0],pb.k[1]-30]]);
+  var path=el('path',{d:smooth(pts),fill:'none',stroke:'none'},gAct);
+  var L=path.getTotalLength(),speed=ride?520:240,T=Math.max(1100,L/speed*1000),t0=null,lag=ride?0:46,lastStep=0;
+  if(ride){king.g.style.opacity=0;lulu.g.style.opacity=0;taxi.setAttribute('opacity',1)}
+  function at(len){len=Math.max(0,Math.min(L,len));return path.getPointAtLength(len)}
+  function frame(ts){
+    if(t0===null)t0=ts;var u=Math.min(1,(ts-t0)/T),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,len=e*L;
+    var p=at(len),q=at(len+4),dx=q.x-p.x,flip=dx>0.01;
+    if(ride){var bob=Math.round(Math.sin(ts/60))*2;taxi.setAttribute('transform','translate('+p.x.toFixed(1)+' '+(p.y-10+bob).toFixed(1)+')'+(flip?' scale(-1 1)':''))}
+    else{
+      var fk=Math.floor(ts/150)%2,fl=Math.floor(ts/130)%3;
+      setSpr(king,SPR.kw[fk],SZ.kw,p.x,p.y+30,flip);
+      var pl=at(len-lag),ql=at(len-lag+4);setSpr(lulu,SPR.lw[fl],SZ.lw,pl.x,pl.y+34,(ql.x-pl.x)>0.01);
+      if(ts-lastStep>300){sStep();lastStep=ts}
+    }
+    if(u<1)requestAnimationFrame(frame);
+    else{path.remove();taxi.setAttribute('opacity',0);cur=i+1;paint();stand(cur);sArrive();cb&&cb()}
+  }
+  requestAnimationFrame(frame);
+}
+
+function next(){
+  if(busy)return;busy=true;
+  if(cur>=SPOTS.length-1&&done[SPOTS.length-1]){reset();busy=false;return}
+  stampAt(cur,function(){
+    if(cur>=SPOTS.length-1){busy=false;return}
+    walk(cur,function(){busy=false});
+  });
+}
+svg.addEventListener('pointerup',next);
+
+function start(){layoutLabels();reset()}
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',layoutLabels);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start);else start();
+window.__mt={next:next,reset:reset,state:function(){return {cur:cur,done:done.slice(),busy:busy}}};
+})();
+</script>
+</body>
+</html>
