@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data
+import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data, cardlabel_data
 import who_en   # タスク186: 話者の札を英語にそろえる(177報告 UI #10)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
@@ -22,6 +22,7 @@ def repo(v):   # 会話のあとの一言 (n, jp[, 話す人])
     r = {'n': v[0], 'jp': v[1]}
     if len(v) > 2: r['who'] = v[2]
     return r
+cardlabel_data.apply(data.D)   # タスク192: カードの種類(ck)と英語ラベル(en)を足す。足りなければここで止まる
 dl = {}
 for x in data.D:
     lines = []
@@ -41,7 +42,7 @@ for x in data.D:
             for _k in ('dp', 'df', 'dl', 'di'):   # 宣言を文ごとに区切る印(タスク089): dp=区切りの1文 / df=最初 / dl=最後 / di=何文目か(タスク116。声を文ごとに端末へ残す番号)
                 if _k in p: yl[_k] = p[_k]
             if 'fork' in p: yl['fork'] = p['fork']   # 分かれ目(タスク053): 選ぶまでの時間を測る語
-            if 'cards' in p: yl['cards'] = 1   # 日本語の単語カードで選ぶ分かれ目(タスク061)
+            if 'cards' in p: yl['cards'] = 1; yl['ck'] = p['ck']   # 単語カードで選ぶ分かれ目(タスク061)。タスク192: カードの文字は英語(opts の en)、初めての種類(ck)だけカードを出す
             if 'rep' in p:
                 yl['rep'] = {'n': p['rep'][0], 'jp': p['rep'][1]}
                 if len(p['rep']) > 2: yl['rep']['who'] = p['rep'][2]   # 反応を言う人が別のとき(店番イベント120: ルルの一言)
@@ -1539,7 +1540,7 @@ def record(label, memo=False):
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -1550,7 +1551,7 @@ SHARED = [
   " if(T.dw&&!T.dts)T.dts=Date.now();\n"
   " if(T.ctx)applyCtx(T.ctx);"),
  ("var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;",
-  "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsOpts:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
+  "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
  ("function advance(){\n",
   "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';npcMsg(D0.rep.n,D0.rep.who||whoNow());spSay=true;(paRep(G.scene,D0.rep)?paSay:sayNpc)(D0.rep.n,.95,G.scene.pitch,gd(function(){spSay=false;later(450,advance)}));return}\n"
   " if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}\n"),
@@ -1785,6 +1786,8 @@ def common(o, tz):
     o = rep(o, "if(s0&&s0.gold)save.gold=1;", "if(s0&&s0.gold)save.gold=1;if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;")
     # ---- タスク167: カールおじさん。裏の数え(carl_count.js)は全ページ。遭遇そのもの(carl.js)は tour/ だけ(161の練習の部品があるページ) ----
     o = rep(o, "if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;", "if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;")
+    # ---- タスク192: 単語カードを出した「選択の種類」の記録(save.ck)を読み戻す。種類の名前は英小文字だけ・上限40 ----
+    o = rep(o, "save.carl=s0.carl;", "save.carl=s0.carl;if(s0&&s0.ck&&typeof s0.ck==='object'&&!Array.isArray(s0.ck)){var ck0={};Object.keys(s0.ck).slice(0,40).forEach(function(k){if(/^[a-z]{1,12}$/.test(k)&&s0.ck[k]===1)ck0[k]=1});save.ck=ck0}")
     o = rep(o, "function storeSave(){", _rd('carl_count.js') + "\nfunction storeSave(){")
     o = rep(o, "function luSayCue(T){\n later(450,", "function luSayCue(T){\n carlCount();\n later(450,")   # ルルが代わりに言った(ヘルプ・自動救済)を裏で数える
     # 旧「ルル5回で合宿」をやめる(通常モード): ヘルプは回数なし・使い切りなし(「強化合宿へ」に変わらない)。チェックモードは従来のまま(点検用)

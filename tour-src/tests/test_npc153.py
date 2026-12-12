@@ -82,7 +82,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ARTFAIL:ARTFAIL,SP:SP};" + HOOK, 1))
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "window.__drawn={};window.__sc={};(function(){var o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i){"
         "if(i&&i.src){var m=i.src.match(/npc\\/([^\\/]+)\\.png/);if(m)window.__drawn[m[1]]=this.canvas.id;var a=arguments,k=a.length===5?a[3]/i.naturalWidth:a.length===9?a[7]/a[3]:1;var m2=i.src.match(/\\/([^\\/]+)\\.png/);if(m2&&i.naturalWidth)window.__sc[m2[1]]=k}return o.apply(this,arguments)}})();"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"

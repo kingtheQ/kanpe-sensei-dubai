@@ -16,7 +16,7 @@ def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
     route.fulfill(response=r, body=body.replace(HOOK, "window.__T={G:G,save:save,startVid:startVid,PBY:PBY,DLG:DLG};" + HOOK, 1))
 INIT = """
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__ph=[];window.__rv=[];
 try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},6)};speechSynthesis.cancel=function(){}}catch(e){}
 (function(){function FS(){}

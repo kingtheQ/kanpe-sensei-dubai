@@ -17,7 +17,7 @@ PORT = srv.server_address[1]
 HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,save:save,MODES:MODES,PBY:PBY,DLG:DLG,TRIP:TRIP,finishScene:finishScene,lockedPlace:lockedPlace,"
           "get MODE(){return MODE},EVSLOTS:typeof EVSLOTS!=='undefined'?EVSLOTS:[],WSTEP:typeof WSTEP!=='undefined'?WSTEP:[]};")
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         # 通常のセーブの見本(点検中に変わってはいけない)。ページ読み込みのたびに入れ直さないよう、1度だけ

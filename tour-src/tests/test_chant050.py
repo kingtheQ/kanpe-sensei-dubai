@@ -17,7 +17,7 @@ def serve(d):
         def __init__(s, *a, **k): super().__init__(*a, directory=d, **k)
         def log_message(s, *a): pass
     srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); return srv
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "(function(){var P=HTMLMediaElement.prototype,pl=P.play,pa=P.pause;var L=JSON.parse(sessionStorage.getItem('__au')||'[]');window.__au=L;"
         "function sv(){try{sessionStorage.setItem('__au',JSON.stringify(L))}catch(e){}}"
         "P.play=function(){L.push(['play',(this.src||'').split('/').pop().slice(0,22),+this.volume.toFixed(2),!!(navigator.userActivation&&navigator.userActivation.isActive),+this.currentTime.toFixed(2),!!this.loop]);sv();return pl.apply(this,arguments)};"

@@ -10,7 +10,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 
 INIT = r"""
 (function(){
- window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+ window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
  window.__sp=[];var MODE=%s;
  setInterval(function(){var o=document.querySelector('.trip-ov');if(o&&!o.busy)o.click()},400);
  if(MODE==='novoice'){try{delete window.speechSynthesis}catch(e){}}

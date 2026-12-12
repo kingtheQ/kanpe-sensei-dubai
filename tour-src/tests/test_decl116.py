@@ -40,7 +40,7 @@ def hooked_end(route):
 INIT = r"""
 (function(){
  var MODE=%s;
- window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+ window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
  window.__net=[];window.__sp=[];window.__plays=[];window.__srcs=[];window.__conv=0;
  try{var of=window.fetch;window.fetch=function(){var u=String(arguments[0]&&arguments[0].url||arguments[0]),i=arguments[1]||{};if(u.indexOf('blob:')!==0)window.__net.push('fetch '+u+((i.body||(i.method&&i.method!=='GET'))?' +BODY':''));return of.apply(this,arguments)}}catch(e){}
  try{var xo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){window.__net.push('xhr '+m+' '+u);return xo.apply(this,arguments)}}catch(e){}

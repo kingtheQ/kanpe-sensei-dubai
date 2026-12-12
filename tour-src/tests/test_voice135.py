@@ -44,7 +44,7 @@ print('    (参考) 推測で性別を決めた話者: %d人' % len(guess))
 HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,PREF:PREF,DLG:DLG,ART:ART,SP:SP,artIdFor:artIdFor,say:say,sayAs:sayAs,AZV:AZV,startVid:startVid,evGate:evGate,evFinish:evFinish,PBY:PBY};")
 INIT = """
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__spoken=[];window.__ssml=[];window.__played=[];
 try{speechSynthesis.speak=function(u){window.__spoken.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 window.SpeechSDK={SpeechConfig:{fromAuthorizationToken:function(){return {}}},SpeechSynthesisOutputFormat:{Audio24Khz48KBitRateMonoMp3:1},ResultReason:{SynthesizingAudioCompleted:9,Canceled:1},

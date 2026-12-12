@@ -28,7 +28,7 @@ EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,setMode:setMode,startVid:startVid,A
 def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
     route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + HOOK, 1))
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "window.__say=[];try{speechSynthesis.speak=function(u){window.__say.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")

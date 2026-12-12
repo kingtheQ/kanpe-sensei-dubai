@@ -33,7 +33,7 @@ DECL = ''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', DECL.group(1)))
 INIT = r"""
 (function(){
  var cfg=%s;
- window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+ window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
  window.addEventListener('unhandledrejection',function(e){window.__errs.push('rej:'+String(e.reason))});
  try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
  if(cfg.sr){

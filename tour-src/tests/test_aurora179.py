@@ -41,7 +41,7 @@ EXPOSE = ("window.__T={get G(){return G},get save(){return save},get MODE(){try{
           "get MODES(){return MODES},PBY:PBY,setMode:function(m){setMode(m)},startVid:startVid,showMap:function(){showMap()},vv:function(p){return p.v||[]},"
           "lockedPlace:function(i){return lockedPlace(i)},snd:function(){try{return G.snd}catch(e){return null}}};")
 INIT = r"""
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__tts=[];try{speechSynthesis.speak=function(u){window.__tts.push(u.text);setTimeout(function(){try{if(u.onstart)u.onstart({})}catch(e){}try{if(u.onend)u.onend({})}catch(e){}},8)};speechSynthesis.cancel=function(){}}catch(e){}
 window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;
 try{if(!localStorage.getItem('kd_prefs_v1'))localStorage.setItem('kd_prefs_v1',JSON.stringify({bgm:70,beat:80,voice:100,rate:1,silent:1,big:0,pitch:1.6,mode:0}))}catch(e){}

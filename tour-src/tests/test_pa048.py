@@ -21,7 +21,7 @@ BANNED = ['録音', 'テスト', '測定', '練習', '復習']
 
 INIT = r"""
 (function(){
- window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+ window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
  window.__sp=[];window.__net=[];window.__au=[];window.__osc=0;var MODE=%s;
  setInterval(function(){var o=document.querySelector('.trip-ov');if(o&&!o.busy)o.click()},400);
  /* ネットワークに出る口を全部見張る(あれば記録) */

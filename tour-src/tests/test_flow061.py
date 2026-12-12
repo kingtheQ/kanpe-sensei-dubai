@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     chk('A1b 英語の選択肢(▶の枠 .dq)は出ない', not any('dq' in p for p in []) and q.evaluate("()=>document.querySelectorAll('.dq').length") == 0)
     cards = [p.split('|', 1)[1] for p in s['pan'] if '|' in p and p.startswith('opts|')]
     ctxt = cards[0] if cards else ''
-    chk('A2 カードは日本語の短い単語(カード払い・現金・M-Pesa)', all(w in ctxt for w in ['カード払い', '現金', 'M-Pesa']) and len(ctxt) < 30, ctxt)
+    chk('A2 カードは英語の短い単語(Card・Cash・M-Pesa。タスク192で日本語から英語に)', all(w in ctxt for w in ['Card', 'Cash', 'M-Pesa']) and len(ctxt) < 30 and not re.search(JP, ctxt), ctxt)
     chk('A3 店員が先に英語で話す(支払いをたずねる文が、カードの画面の上に出ている)', any('How would you like to pay' in m for m in s['msg']))
     sm = [x for x in s['sp'] if x['t'] == 'Can I pay by card?']
     chk('A4 カードを押すと見本の英語(Can I pay by card?)が声で流れる。そのとき画面にカンペ(文字)はない', bool(sm) and sm[0]['ph'] == 'sample' and not sm[0]['cue'] and 'Can I pay' not in sm[0]['pan'], sm[:1])

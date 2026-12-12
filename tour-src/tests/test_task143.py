@@ -20,7 +20,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,DLG:DLG,PREF:PREF,PBY:PBY,AZV:(typeof AZV!=='undefined'?AZV:null),startVid:startVid,applyCtx:applyCtx,"
           "ackSkip:(typeof ackSkip==='function'?ackSkip:function(){return false}),pickAck:pickAck,onPass:onPass,paTurn:(typeof paTurn==='function'?paTurn:function(){return false})};")
 INIT = """
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__spoken=[];try{speechSynthesis.speak=function(u){window.__spoken.push(u.text)};speechSynthesis.cancel=function(){}}catch(e){}
 window.SpeechSDK={SpeechConfig:{fromAuthorizationToken:function(){return {}}},SpeechSynthesisOutputFormat:{Audio24Khz48KBitRateMonoMp3:1},ResultReason:{SynthesizingAudioCompleted:9},
  SpeechSynthesizer:function(){this.speakSsmlAsync=function(s,ok){setTimeout(function(){ok({reason:9,audioData:new ArrayBuffer(64)})},1)};this.close=function(){}}};

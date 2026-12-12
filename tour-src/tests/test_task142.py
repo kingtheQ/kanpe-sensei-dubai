@@ -22,7 +22,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = "window.__T={G:G,PBY:PBY,startVid:startVid,ART:(typeof ART!=='undefined'?ART:null),aid:(typeof artIdFor==='function'?artIdFor:null)};"
 def route(r):
     x = r.fetch(); r.fulfill(response=x, body=x.text().replace(HOOK, EXPOSE + HOOK, 1))
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
  "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
  "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));"
  "window.__rec=[];function FR(){this.start=function(){window.__rec.push(this)};this.stop=function(){};this.abort=this.stop}"

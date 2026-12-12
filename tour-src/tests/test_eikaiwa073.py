@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,save:save,DLG:DLG,PREF:PREF,FT:FT,SP:SP,setSR:function(v){SR=v},get spSay(){return spSay}};")
 INIT = """
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__spoken=[];window.__sayMs=8;window.__sr=[];window.__srStarts=0;window.__txt=[];
 try{speechSynthesis.speak=function(u){window.__spoken.push(u.text);(window.__pitch=window.__pitch||[]).push([u.text,u.pitch]);setTimeout(function(){if(u.onend)u.onend({})},window.__sayMs)};speechSynthesis.cancel=function(){}}catch(e){}
 (function(){function FS(){}

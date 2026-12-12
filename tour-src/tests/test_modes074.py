@@ -75,7 +75,7 @@ def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
     route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + HOOK, 1))
 INIT = """
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__say=[];window.__sayph=[];
 try{speechSynthesis.speak=function(u){window.__say.push(u.text);window.__sayph.push({t:u.text,lang:u.lang,ph:(window.__T&&__T.G.phase)||null,msg:(document.getElementById('msgText')||{}).textContent||'',who:(document.getElementById('who')||{}).textContent||''});setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 (function(){function FS(){}

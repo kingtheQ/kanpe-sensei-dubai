@@ -1,0 +1,275 @@
+# -*- coding: utf-8 -*-
+# タスク192: 単語カードは「初めての選択」だけ出し、文字は英語の短い単語にする。
+#   ここに、カードを出す全215か所(各 *_data.py の cards=1 の番)について、
+#     (1) 選択の「種類」(kind)  … 同じ種類の2回目以降の場面ではカードを出さない(cards.js が端末に「見た種類」を記録して判定する)
+#     (2) 各選択肢の英語ラベル  … 1語、長くても2〜3語。答えの文(y/cue)そのものではなく、意味の見出しになる単語
+#   を書く。台本(*_data.py)のカード文字(card=…)と答えの文(y)は変えない。
+#   build.py が data.D に読み込む(apply)。ここに無いカードの番が1つでもあればビルドを止める(足し忘れ防止)。
+# 書式: 「場面ID:番の番号 種類 | 選択肢キー=英語ラベル | …」。番の番号は台本の pairs の位置(0始まり)。
+KINDS = {   # 種類の一覧(報告用の日本語の説明。画面には出さない)
+    'seat':    '座席の希望を言う（窓側／通路側／いっしょ・となり）',
+    'pay':     '支払い方法を選ぶ（カード／現金／M-Pesa）',
+    'purpose': '旅の目的を答える（観光／世界一周／休暇／友だち）',
+    'doc':     '書類・予約の見せ方を選ぶ（スマホ／紙／アプリ）',
+    'help':    '手伝いを頼むか、自分でやるかを選ぶ',
+    'status':  '状況を答える（見えた／まだ・どこ？／電波・列・知っている）',
+    'declare': '持ち込み・液体・税関の「ある／ない」を答える',
+    'carry':   '手荷物・身につけている物を答える（検査・持ち物）',
+    'luggage': '荷物の置き場所を選ぶ（上の棚／足もと）',
+    'order':   '注文するものを選ぶ（飲み物・食べ物）',
+    'shop':    '買うもの・大きさ・色を選ぶ（買い物）',
+    'price':   '値段の交渉・たずねる',
+    'transit': '交通手段・切符・乗り場を選ぶ',
+    'ask':     '何をたずねるかを選ぶ（質問）',
+    'dine':    '食べる場所・食べ方を選ぶ（レストラン／部屋／ここで／持ち帰り）',
+    'hotel':   'ホテルのサービス・部屋を選ぶ',
+    'comfort': '快適さを頼む（空調・毛布・手袋）',
+    'plan':    'どこへ行く・何をするかを選ぶ',
+    'chat':    '雑談の返事を選ぶ（感想・体験・願い）',
+    'time':    '時間・タイミングを選ぶ',
+}
+_RAW = """
+sage_1:2 ask | start=Start | airline=Airline
+sage_2:1 ask | diff=Difference | pop=Popular
+sage_3:1 ask | dont=Confused | polite=Polite
+hnd_checkin_ow:2 seat | window=Window | aisle=Aisle
+hnd_checkin_star:2 seat | window=Window | aisle=Aisle
+hnd_sec:2 declare | bottle=Bottle | none=No liquids
+hnd_exit:2 purpose | world=World trip | vacation=Vacation
+hnd_gate_ow:2 chat | quiet=Quiet | sleepy=Sleepy
+hnd_gate_star:2 chat | quiet=Quiet | sleepy=Sleepy
+hnd_board_ow:2 ask | length=Flight time | sleep=Sleep
+hnd_board_star:2 ask | length=Flight time | sleep=Sleep
+hnd_plane_ow:2 order | blanket=Blanket | water=Water
+hnd_plane_star:2 order | blanket=Blanket | water=Water
+hnd_return:3 chat | home=No thanks | son=His son
+nbo_immig1:1 doc | phone=Phone | paper=Paper
+nbo_immig2:0 purpose | tour=Tourist | world=World trip
+nbo_bag1:3 help | no=No thanks | yes=Help me
+nbo_bag2:0 declare | none=None | why=Why?
+nbo_sim1:3 pay | card=Card | cash=Cash | mpesa=M-Pesa
+nbo_sim2:2 status | four=Four bars | one=One bar
+nbo_taxi1:2 pay | card=Card | cash=Cash
+nbo_taxi2:3 comfort | on=Air-con | off=Window
+nbo_market:3 price | cheaper=Cheaper | take=Buy it
+nbo_ev_shop1:7 shop | basket=Basket | cloth=Cloth
+nbo_safari:3 plan | photo=Photo | quiet=Quiet
+nbo_java1:3 pay | card=Card | cash=Cash | mpesa=M-Pesa
+nbo_java2:3 ask | try=Try it | nyama=What is it?
+nbo_art1:2 order | juice=Juice | bread=Bread | both=Both
+nbo_art2:3 chat | saw=Giraffe | lion=Lion
+nbo_lounge1:2 ask | drink=Drink | food=Food
+nbo_lounge2:2 chat | fed=Fed them | watched=Watched
+nbo_duty1:3 shop | gift=Gift | plain=Plain
+nbo_duty2:3 shop | blue=Blue | red=Red | kikoi=Kikoi
+nbo_checkin1:3 ask | time=Time | gate=Gate
+nbo_checkin2:1 seat | together=Together | next=Next to
+nbo_sec1:0 carry | laptop=Laptop | tablet=Tablet
+nbo_sec2:1 ask | go=Go ahead | why=Why?
+nbo_gate1:1 ask | right=Gate | doha=Doha
+nbo_gate2:1 status | two=Group two | three=Group three
+nbo_plane1:3 order | water=Water | juice=Juice | blanket=Water, blanket
+nbo_plane2:1 order | chicken=Chicken | pasta=Pasta
+doh_immig1:2 doc | phone=Phone | paper=Paper
+doh_immig2:3 purpose | sight=Sightseeing | holiday=Holiday
+doh_bag1:2 help | trolley=Trolley | no=No thanks
+doh_bag2:0 help | tag=Name tag | together=Together
+doh_sim1:2 pay | card=Card | cash=Cash
+doh_sim2:0 status | net=Internet | map=Map
+doh_taxi:2 pay | card=Card | cash=Cash
+doh_metro:3 transit | day=Day pass | single=Single
+doh_city_t2:2 doc | booking=Booking | map=Map
+doh_city_t1:1 order | milk=Milk tea | mint=Mint tea | karak=Karak
+doh_city_t3:3 plan | go=Go | wait=Wait
+doh_city_h1:3 hotel | call=Wake-up call | no=No thanks
+doh_city_h2:1 chat | very=Hungry | little=A little
+doh_city_s1:3 shop | cardamom=Cardamom | mix=Rice mix
+doh_city_s2:2 shop | light=Light | soft=Soft
+doh_city_s3:2 price | twenty=Twenty | fifteen=Fifteen
+doh_city_r1:2 order | fish=Fish | lamb=Lamb | hammour=Hammour
+doh_city_r2:3 order | bread=Bread | dates=Dates
+doh_city_r3:3 pay | card=Card | cash=Cash
+doh_city_h3:3 plan | walk=Walk | dhow=Dhow
+doh_city_h4:1 plan | walk=Walk | boat=Boat
+doh_city_c1:1 plan | buildings=Buildings | boats=Boats
+doh_city_c2:1 time | next=Next boat | now=Now
+doh_city_c3:3 chat | fish=Fish | tea=Sweet tea | dates=Dates
+doh_dep_checkin:3 seat | window=Window | aisle=Aisle
+doh_dep_passport:2 chat | market=Market | sea=Sea
+doh_dep_bear:1 plan | closer=Closer | back=Back
+doh_dep_train:1 status | far=Far | unsure=Not sure
+doh_dep_orchard:2 time | one=One hour | two=Two hours
+doh_dep_lounge:3 carry | bag=In my bag | wear=Wearing
+doh_dep_gate:2 ask | restroom=Restroom | water=Water
+doh_dep_plane:2 purpose | world=World trip | holiday=Holiday
+rvn_immig1:1 purpose | sight=Aurora | trip=World trip
+rvn_immig2:1 doc | next=Ticket | phone=Phone
+rvn_bag1:3 carry | boots=Boots | buy=Buy boots
+rvn_bag2:1 carry | hat=Hat | cold=No hat
+rvn_lobby1:3 ask | year=Every year | cross=Cross it
+rvn_lobby2:3 plan | sky=Sky | camera=Photo
+rvn_wifi1:3 status | connect=Connected | message=Message
+rvn_wifi2:3 plan | hotel=Hotel | santa=Santa
+rvn_bus1:1 transit | eight=Bus eight | express=Express
+rvn_bus2:3 seat | seat=Sit here | window=Window
+rvn_village1:1 plan | step=Step over | photo=Photo
+rvn_village2:3 plan | mail=Postcard | santa=Santa
+rvn_ev_shop2:1 shop | gloves=Gloves | hat=Hat
+rvn_post1:3 ask | postmark=Stamp | christmas=Christmas
+rvn_post2:3 chat | thank=Thanks | wish=Wish
+rvn_santa1:3 chat | health=Health | safe=Safe trip
+rvn_santa2:3 chat | lights=Aurora | promise=Promise
+rvn_reindeer1:3 chat | sleigh=Never | ride=Ride
+rvn_reindeer2:3 plan | tonight=Hotel | wait=Wait
+rvn_hotel1:3 plan | window=Window | outside=Outside
+rvn_hotel2:3 comfort | blanket=Blanket | gloves=Gloves
+rvn_checkin1:3 carry | glass=No glass | gift=Gift
+rvn_checkin2:1 seat | aisle=Aisle | window=Window
+rvn_sec1:3 declare | bottle=Bottle | none=No liquids
+rvn_sec2:3 carry | metal=Belt off | soft=No metal
+rvn_shop1:1 shop | small=Small | reindeer=Reindeer
+rvn_shop2:1 shop | cards=Cards | friend=Send
+rvn_ahkio1:1 order | soup=Soup | what=Ingredients
+rvn_ahkio2:1 order | meat=Try it | strong=Strong?
+rvn_gate1:1 plan | board=Board | sit=Sit
+rvn_gate2:1 ask | passport=Passport | seat=Seat
+ath_immig1:2 purpose | sight=Sightseeing | world=World trip
+ath_immig2:2 status | no=No | yes=Yes
+ath_taxi1:0 transit | rank=Taxi rank | official=Official
+ath_transit1:1 transit | air=Airport | cheap=Cheapest
+ath_cafe1:1 dine | here=Eat here | go=Take away
+ath_shop1:1 shop | fit=Fits | tight=Too tight
+ath_hotel1:3 dine | rest=Restaurant | room=Room
+ath_checkin1:2 seat | win=Window | aisle=Aisle
+ath_depimmig1:1 help | prio=Priority | hurry=Hurry
+ath_gate1:2 help | show=Show us | self=Myself
+fra_arr1:2 transit | exit=Exit | center=Travel center
+fra_bakery1:2 order | coffee=Coffee | tea=Tea
+fra_tram1:2 ask | map=Map | name=Landmark
+fra_info1:2 doc | paper=Paper | app=App
+fra_cafe1:2 plan | photo=Photo | look=Just look
+fra_shop1:2 shop | small=Smaller | big=Bigger
+fra_hotel1:3 dine | rest=Restaurant | room=Room
+fra_dep_board1:2 status | yes=Found it | where=Where?
+fra_dep_ticket1:2 seat | yes=Reserve | no=No
+fra_dep_train1:2 luggage | up=Overhead | keep=Feet
+hnl_form1:2 declare | no=None | yes=Some
+hnl_bag1:2 help | cart=Cart | heavy=Heavy
+hnl_lei1:2 shop | orchid=Orchid | plumeria=Plumeria
+hnl_trolley1:2 transit | bus=Bus | shuttle=Shuttle
+hnl_cafe1:2 time | morning=Tomorrow | today=Today
+hnl_shop1:2 shop | smaller=Smaller | normal=Regular
+hnl_hotel1:3 dine | rest=Restaurant | lanai=Lanai
+hnl_dep_board1:2 status | line=Same line | status=Status
+hnl_dep_ticket1:2 seat | window=Window | aisle=Aisle
+hnl_dep_gate1:3 carry | yes=Phone, keys | no=Empty
+syd_immig1:2 help | ok=No thanks | help=Help me
+syd_immig2:2 purpose | holiday=Holiday | friend=Friend
+syd_quarantine1:2 declare | persimmon=Persimmons | none=Chocolate
+syd_train1:2 transit | card=Card | opal=Opal card
+syd_cafe1:2 plan | manly=Manly | short=Short ride
+syd_shop1:2 shop | koala=Koala | kangaroo=Kangaroo
+syd_hotel1:2 hotel | view=View | quiet=Quiet
+syd_dep_checkin1:2 seat | window=Window | aisle=Aisle
+syd_dep_exit1:2 declare | yes=Yes | no=No
+syd_dep_gate1:2 plan | eat=Eat | gate=Gate
+sin_immig1:2 help | phone=Phone | help=Help me
+sin_immig2:2 status | ready=Ready | bag=In my bag
+sin_customs1:2 declare | none=No gum | have=Gum
+sin_mrt1:2 transit | tap=Card | ezlink=EZ-Link
+sin_hawker1:2 dine | here=Eat here | take=Take away
+sin_street1:2 plan | merlion=Merlion | sands=Marina Bay
+sin_hotel1:2 help | help=Help me | self=Myself
+sin_ktv1:2 order | each=One each | share=Share
+sin_dep_checkin1:2 doc | paper=Paper | phone=Phone
+sin_dep_board1:2 plan | wait=Wait | shops=Shops
+sin_dep_gate1:2 declare | yes=Yes | no=No
+nyc_immig1:2 doc | paper=Ticket | phone=Phone
+nyc_bag1:2 status | none=None | one=One missing
+nyc_customs1:2 declare | sealed=Sealed | open=Opened
+nyc_taxi1:2 transit | taxi=Taxi | train=Train
+nyc_cafe1:2 plan | musical=Musical | play=Play
+nyc_shop1:2 shop | smaller=Smaller | magnet=Magnet
+nyc_hotel1:3 dine | rest=Restaurant | room=Room
+nyc_dep_board1:2 status | yes=Found it | no=Not yet
+nyc_dep_ticket1:2 doc | paper=Paper | phone=Phone
+nyc_dep_gate1:2 declare | empty=Empty bottle | none=None
+rom_bag1:2 status | see=Found it | where=Where?
+rom_info1:0 transit | rank=Taxi rank | where=Where?
+rom_taxi1:2 price | price=Fixed price | fixed=No surprises
+rom_train1:1 ask | direct=Direct? | time=How long?
+rom_cafe1:2 carry | have=Have it | hotel=At hotel
+rom_shop1:1 shop | colo=Colosseum | mug=Mug
+rom_hotel1:3 dine | dining=Dining room | room=Room
+rom_dep_ticket1:2 ask | use=Use it? | seat=Seat
+rom_dep_platform1:2 transit | zurich=Zurich | milan=Milan
+rom_dep_train1:2 luggage | up=Overhead | help=Help me
+zur_arr1:3 transit | stop=Tram stop | machine=Ticket machine
+zur_locker1:2 shop | large=Large | medium=Medium
+zur_tram1:2 doc | here=Machine | app=Phone
+zur_info1:2 transit | exit=Exit | taxi=Taxi
+zur_cafe1:3 declare | have=Bottle | none=None
+zur_shop1:1 shop | milk=Milk | dark=Dark
+zur_hotel1:3 hotel | call=Wake-up call | alarm=Alarm
+zur_dep_board1:2 status | see=Found it | help=Help me
+zur_dep_ticket1:2 seat | window=Window | aisle=Aisle
+zur_dep_train1:2 luggage | rack=Rack | feet=Feet
+lon_arr1:2 transit | hotel=Underground | sign=Signs
+lon_tube1:2 transit | touch=Touch in | out=Touch out
+lon_info1:2 transit | taxi=Taxi | heathrow=Heathrow
+lon_luggage1:2 ask | big=Big bags | safe=Safe?
+lon_cafe1:2 plan | front=Front | back=Back
+lon_shop1:2 price | howmuch=How much? | price=Price tag
+lon_hotel1:2 ask | time=Time | where=Where
+lon_dep_board1:2 ask | gate=Gate | wait=Wait
+lon_dep_ticket1:2 ask | together=Together | ontime=On time
+lon_dep_gate1:2 declare | bottle=Bottle | full=Full
+lis_immig1:2 ask | where=Where | how=How
+lis_immig2:1 purpose | tour=Tourist | world=World trip
+lis_bag1:2 status | sure=Not sure | tag=Check tag
+lis_metro1:2 help | show=Show us | self=Myself
+lis_cafe1:2 pay | card=Card | cash=Cash
+lis_shop1:3 shop | small=Smaller | cork=Cork
+lis_hotel1:3 dine | rest=Restaurant | room=Room
+lis_dep_checkin1:2 seat | win=Window | aisle=Aisle
+lis_dep_exit1:2 time | time=Enough time | short=No time
+lis_dep_gate1:2 ask | which=Which plane | stand=Stand?
+bkk_immig1:2 ask | qr=QR code | slow=Slow net
+bkk_immig2:2 ask | foreign=Foreign | faster=Faster
+bkk_taxi1:2 transit | meter=Meter | nofixed=No fixed price
+bkk_rail1:2 transit | rabbit=Rabbit card | machine=Machine
+bkk_street1:2 transit | gate=Entrance | pay=Pay
+bkk_cafe1:2 order | reco=Recommend | mild=Less spicy
+bkk_hotel1:2 ask | time=Time | where=Where
+bkk_dep_tax1:2 ask | late=After check-in | money=Money
+bkk_dep_checkin1:2 ask | bag=Bag | sat=SAT-1
+bkk_dep_gate1:2 ask | haneda=Haneda | main=Main building
+"""
+CARD = {}   # {'場面ID:番号': (種類, {選択肢キー: 英語ラベル})}
+for _ln in _RAW.strip().splitlines():
+    _p = [x.strip() for x in _ln.split('|')]
+    _id, _kind = _p[0].split()
+    CARD[_id] = (_kind, dict(x.split('=', 1) for x in _p[1:]))
+
+
+def apply(D):
+    """data.D の cards=1 の番すべてに、種類(ck)と各選択肢の英語ラベル(en)を足す。足りなければ例外(ビルドを止める)。"""
+    import re
+    seen = set()
+    for x in D:
+        for i, p in enumerate(x['pairs']):
+            if not (isinstance(p, dict) and p.get('cards')): continue
+            key = '%s:%d' % (x['id'], i)
+            if key not in CARD: raise SystemExit('cardlabel_data.py に無いカードの番: ' + key)
+            kind, lab = CARD[key]
+            if kind not in KINDS: raise SystemExit('種類が未定義: %s %s' % (key, kind))
+            ks = [o['k'] for o in p['opts']]
+            if sorted(ks) != sorted(lab): raise SystemExit('英語ラベルの選択肢キーが合わない: %s %s≠%s' % (key, sorted(ks), sorted(lab)))
+            for k, v in lab.items():
+                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ,'?!.+-]*", v) or len(v.split()) > 3:
+                    raise SystemExit('英語ラベルは英字の1〜3語: %s %s=%r' % (key, k, v))
+            p['ck'] = kind
+            for o in p['opts']: o['en'] = lab[o['k']]
+            seen.add(key)
+    extra = set(CARD) - seen
+    if extra: raise SystemExit('cardlabel_data.py にあるが台本に無い番: ' + ', '.join(sorted(extra)))

@@ -1,5 +1,5 @@
 /* ===== 新しい会話の流れ(タスク061 → 057 第1弾でナイロビ＋賢者の28場面へ展開)。対象は d.flow2 の場面だけ。他の場面は今のまま =====
-   流れ: 店員が英語で話す → 選ぶのは1場面に1回(日本語の短い単語カード) → 見本の英語が音声だけで流れる(文字なし) → カンペ(文字)が出て声に出す
+   流れ: 店員が英語で話す → 選ぶのは1場面に1回(英語の短い単語カード。タスク192:「初めての種類の選択」のときだけ) → 見本の英語が音声だけで流れる(文字なし) → カンペ(文字)が出て声に出す
         → 間違えたら、ボタンなしで自動でおてほんが流れて言い直し → 発音の数値は出さず、通じたかは店員の反応で返す → 支払いは目に見える形で返す。
    M-Pesa(知らない現地のカード): タップしたら、プレイヤーが店員に「What is M-Pesa?」と聞く → 短い説明 → 支払い(分からないまま進ませない)。
    裏の反応時間(カードが出てからタップするまで)の測定と持ち越し→夢(053)は、conv.js の forkNote/noteWord をそのまま使う。画面には出さない。
@@ -9,18 +9,36 @@
 function f2(){var S=G.scene;return !!(S&&S.d&&S.d.flow2&&!G.camp)}
 if(typeof CT!=='undefined'){CT.mpesa=['m','pesa'];CT.empesa=['m','pesa']}   /* 音声認識が M-Pesa を1語に聞く場合の保険(実機で未確認) */
 var CARDICO={card:'💳',cash:'💵',mpesa:'📱'};
-/* ---- 1. 日本語の単語カード(選ぶのは1場面に1回)。読み上げない。出た時からタップまでの時間を裏で測る ---- */
+/* ---- 0. タスク192: カードは「初めての種類の選択」だけ。種類(T.ck)は台本の cardlabel_data.py で決める(支払い・座席・注文など約20種)。
+   カードを出して選んだ種類は端末(save.ck)に記録し、同じ種類の2回目以降は、カードを出さずに既存の▶選択(英文だけ・読み上げ)で選ぶ。
+   裏の反応時間の測定(forkNote)は、カードを出す場面だけ従来どおり。▶の場面では測らない。 ---- */
+function ckSeen(k){if(window.__CARDALL)return false;return !!(k&&save.ck&&typeof save.ck==='object'&&save.ck[k]===1)}   /* __CARDALL=1: 点検・テスト用。いつもカードを出す(window.__CHK と同じ位置づけ。ふつうの遊びでは立たない) */
+function ckMark(k){if(!k)return;if(!save.ck||typeof save.ck!=='object'||Array.isArray(save.ck))save.ck={};if(save.ck[k]!==1){save.ck[k]=1;storeSave()}}
+function cardsTurn(T){return ckSeen(T.ck)?arrowOpts(T):cardsOpts(T)}
+/* ---- 1. 英語の単語カード(選ぶのは1場面に1回・初めての種類だけ)。読み上げない。出た時からタップまでの時間を裏で測る ---- */
 function cardsOpts(T){
  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var sid=G.sid;
- var box=el('div','jcards'),t0=performance.now();
+ T.cs=1;var box=el('div','jcards'),t0=performance.now();
  T.opts.forEach(function(o){var b=el('button','jcard');b.type='button';b.setAttribute('data-pay',o.pay||o.k||'');
-  b.appendChild(el('span','ico',o.ico||CARDICO[o.pay]||''));b.appendChild(el('span','lb',o.card));
+  b.appendChild(el('span','ico',o.ico||CARDICO[o.pay]||''));b.appendChild(el('span','lb',o.en||''));
   b.addEventListener('click',function(){cardPick(T,o,performance.now()-t0)});box.appendChild(b)});
  panel.appendChild(box);
  later(LIMIT,function(){if(G.sid===sid&&G.phase==='opts'&&!T.fk){T.fk=1;forkNote(T,'timeout',LIMIT)}})}
+/* ---- 1b. 2回目以降の同じ種類: カードを出さず、既存の▶選択(世界マップの搭乗ゲートと同じ表示。英文だけ・順に読み上げ・日本語なし)。
+   選んだあとは今までと同じ(見本の音声→カンペ→声に出す)。M-Pesa・支払いの演出も同じ cardPick が受け持つ。反応時間は測らない。 ---- */
+function arrowOpts(T){
+ G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var sid=G.sid;
+ var box=el('div','dqbox'),bs=[],t0=performance.now();
+ T.opts.forEach(function(o){var b=el('button','dq');b.type='button';b.setAttribute('data-pay',o.pay||o.k||'');b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',cueText(o.y)));
+  b.addEventListener('click',function(){cardPick(T,o,performance.now()-t0)});box.appendChild(b);bs.push(b)});
+ panel.appendChild(box);
+ function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+ bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
+ sel(0);
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function cardPick(T,o,ms){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
- if(!T.fk){T.fk=1;forkNote(T,ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout'),ms)}
+ if(T.cs){ckMark(T.ck);if(!T.fk){T.fk=1;forkNote(T,ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout'),ms)}}
  S.pick=o.pay||o.k;T.pk=o.pay||o.k;T.cue=o.y;T.cueJp=o.jp;
  if(o.then){   /* 知らない現地のカード: まず店員に聞く → 短い説明 → 支払い */
   T.rep=null;var T2={npc:o.then.n,npcJp:o.then.jp,cue:o.then.y,cueJp:o.then.yjp,rep:o.then.rep,pay:o.pay,ctx:T.ctx,pitch:T.pitch};

@@ -21,7 +21,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
     route.fulfill(response=r, body=body.replace(HOOK, "window.__T={G:G,save:save,SONG:SONG,songBeatN:songBeatN,PBY:PBY,ART:ART,setMode:setMode,showMap:showMap,artIdFor:artIdFor};" + HOOK, 1))
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "window.__au=[];(function(){var P=HTMLMediaElement.prototype,pl=P.play;"
         "P.play=function(){window.__au.push(['play',(this.src||'').split('/').pop().slice(0,22),+this.currentTime.toFixed(2),!!(navigator.userActivation&&navigator.userActivation.isActive)]);return pl.apply(this,arguments)}})();"
         "window.__say=[];try{speechSynthesis.speak=function(u){window.__say.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"

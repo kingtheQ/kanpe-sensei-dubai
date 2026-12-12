@@ -8,6 +8,7 @@ def serve(d):
         def log_message(s,*a): pass
     srv=Q(('127.0.0.1',0),H); threading.Thread(target=srv.serve_forever,daemon=True).start(); return srv
 INIT="""
+window.__CARDALL=1;   /* タスク192: 単語カードは初めての種類だけ出る。既存テストは場面ごとにカードの流れを確かめるので、いつもカードを出す(種類ごとの出し分けは test_cards192.py) */
 window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 try{speechSynthesis.speak=function(u){window.__lastSay=u.text;setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 (function(){function FS(){}

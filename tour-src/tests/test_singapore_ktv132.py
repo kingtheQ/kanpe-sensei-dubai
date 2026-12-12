@@ -43,7 +43,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,ARTFAIL:ARTFAIL,artIdFor:artIdFor,MODES:MODES,finishScene:finishScene};\n" + HOOK))
-STUB = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+STUB = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "window.__said=[];try{speechSynthesis.speak=function(u){window.__said.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));"
         "window.__au=null;window.Audio=function(src){var o={src:src,currentTime:0,paused:true,volume:1,play:function(){o.paused=false;return Promise.resolve()},pause:function(){o.paused=true},load:function(){},removeAttribute:function(){}};window.__au=o;return o};")
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     chk('Leave で地図にもどる', pg.evaluate("window.__T.G.view") == 'map')
     chk('エラーなし', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
     for path in ['/tour/singapore/index.html', '/world/index.html', '/tour/index.html']:
-        c2 = br.new_context(viewport={'width': 430, 'height': 900}); c2.add_init_script("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))})")
+        c2 = br.new_context(viewport={'width': 430, 'height': 900}); c2.add_init_script("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))})")
         p2 = c2.new_page(); p2.goto(base + path); p2.wait_for_timeout(900); chk('%s: エラーなし' % path, p2.evaluate('window.__errs') == [])
     br.close()
 print('\nNG:', bad if bad else 'なし'); sys.exit(1 if bad else 0)

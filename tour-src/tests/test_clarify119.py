@@ -44,7 +44,7 @@ def hooked(route):
     route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + HOOK, 1))
 # 偽の音声認識: __heardq に文字列が入っていれば、先頭から1つずつ「聞こえた文字」として返す。空なら、いまの台本どおり(完璧)に返す
 INIT = """
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__sayph=[];window.__heardq=[];window.__jingles=[];window.__srn=0;
 try{speechSynthesis.speak=function(u){window.__sayph.push({t:u.text,ph:(window.__T&&__T.G.phase)||null,msg:(document.getElementById('msgText')||{}).textContent||''});setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 (function(){function FS(){}

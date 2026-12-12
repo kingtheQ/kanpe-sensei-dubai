@@ -166,7 +166,7 @@ with sync_playwright() as pw:
             ph = r['ph']; sp = r['sp']
             ok_flow = r['view'] == 'map' and r['seen'].get(sid) == 1
             chk('A1 %s: 最後まで通り、マップへ戻る(save.seen=1)' % tag, ok_flow, (r['view'], r['seen']))
-            chk('A2 %s: 日本語カードの画面は1回だけ・カードの文字は台本どおり' % tag, r['cs'] == 1 and r['lb'] == [x['card'] for x in opts], (r['cs'], r['lb']))
+            chk('A2 %s: 英語カードの画面は1回だけ・カードの文字は台本どおり' % tag, r['cs'] == 1 and r['lb'] == [x['en'] for x in opts], (r['cs'], r['lb']))
             chk('A3 %s: 英語の選択肢(▶の枠)・Word Battle・Meaning!・おてほんボタンは出ない' % tag, r['dq'] == 0 and 'words' not in ph and 'reveal' not in ph and 'おてほん' not in ' '.join(r['btn']), (r['dq'], ph, r['btn']))
             sm = [x for x in sp if x['t'] == strip(o['y'])]
             i_s = ph.index('sample') if 'sample' in ph else -1
@@ -232,8 +232,8 @@ with sync_playwright() as pw:
             modes[(sid, mode)] = dict(a=a, smp=smp, b=b, say_cue=say_cue, srn=srn, end=end)
             ctx2.close()
         m0, m1, m2 = modes[(sid, 0)], modes[(sid, 1)], modes[(sid, 2)]
-        labs = [x['card'] for x in T['opts']]
-        chk('D1 %s: 3モードとも、カード(日本語の単語)は同じように出る・英語の選択肢は出ない' % sid, all(modes[(sid, m)]['a']['cards'] == labs for m in (0, 1, 2)), [modes[(sid, m)]['a']['cards'] for m in (0, 1, 2)])
+        labs = [x['en'] for x in T['opts']]
+        chk('D1 %s: 3モードとも、カード(英語の単語)は同じように出る・英語の選択肢は出ない' % sid, all(modes[(sid, m)]['a']['cards'] == labs for m in (0, 1, 2)), [modes[(sid, m)]['a']['cards'] for m in (0, 1, 2)])
         chk('D2 %s: カンペモード(0)は相手の台詞の文字が出る / 耳学＆カンペ(1)・耳学(2)は相手の台詞の文字が出ない(声だけ)' % sid, m0['a']['msg'] != '' and m1['a']['msg'] == '' and m2['a']['msg'] == '', (m0['a']['msg'][:25], m1['a']['msg'], m2['a']['msg']))
         chk('D3 %s: 全モードで、カードを押した直後の見本は音声だけ(🔊・文字なし)' % sid, all(modes[(sid, m)]['smp'] and '🔊' in modes[(sid, m)]['smp']['pan'] and cue not in modes[(sid, m)]['smp']['pan'] for m in (0, 1, 2)), [modes[(sid, m)]['smp'] for m in (0, 1, 2)])
         chk('D4 %s: カンペ(0)・耳学＆カンペ(1)は、見本のあとカンペ(文字)が出る' % sid, (m0['b']['ctext'] == cue or (o.get('then') and m0['b']['ctext'] == strip(o['then']['y']))) and (m1['b']['ctext'] == cue or (o.get('then') and m1['b']['ctext'] == strip(o['then']['y']))) and not m0['b']['blind'] and not m1['b']['blind'], (m0['b']['ctext'], m1['b']['ctext']))

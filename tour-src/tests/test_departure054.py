@@ -22,7 +22,7 @@ def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
     route.fulfill(response=r, body=body.replace(HOOK, "window.__T={G:G,save:save,startVid:startVid,PBY:PBY,DLG:DLG,gt:function(){return t},st:function(v){t=v},artIdFor:typeof artIdFor==='function'?artIdFor:null,ART:typeof ART==='undefined'?null:ART,OUT:OUT};" + HOOK, 1))
 BGS = ['nairobi-checkin-v1.png', 'nairobi-security-v1.png', 'nairobi-dutyfree-v1.png', 'nairobi-lounge-v2.png', 'nairobi-gate-v1.png']
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));"

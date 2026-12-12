@@ -22,7 +22,7 @@ BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
 HOOK = "requestAnimationFrame(frame);\n})();"
 def route(r):
     x = r.fetch(); r.fulfill(response=x, body=x.text().replace(HOOK, "window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,save:function(){return save}};" + HOOK, 1))
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
  "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
  "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));"
  "window.__rec=[];function FR(){this.start=function(){var s=this;window.__rec.push(s);setTimeout(function(){s.onaudiostart&&s.onaudiostart()},50)};this.stop=function(){var s=this;setTimeout(function(){s.onend&&s.onend()},10)};this.abort=this.stop}"
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
     for page in ['', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok']:
         ctx, pg = openv(br, page, 'doh_bag1' if page == 'doha' else '-', 320, 568, walk=True)
         res = pg.evaluate("""()=>{var sets={},seen=new Set();(function w(o){if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
-          if(Array.isArray(o.opts)&&o.opts.some(function(q){return q&&q.card}))sets[JSON.stringify(o.opts.map(function(q){return [q.ico||'',q.card||'']}))]=1;for(var k in o)w(o[k])})(__T.DLG);
+          if(Array.isArray(o.opts)&&o.opts.some(function(q){return q&&q.card}))sets[JSON.stringify(o.opts.map(function(q){return [q.ico||'',q.en||'']}))]=1;for(var k in o)w(o[k])})(__T.DLG);
           var p=document.getElementById('panel'),sc=p.closest('[hidden]'),out={n:0,bad:[]};
           document.querySelectorAll('.view,#app>*').forEach(function(){});
           var host=document.createElement('div');host.id='panel';host.style.cssText='position:fixed;left:16px;width:288px;top:300px;display:flex;flex-direction:column';p.id='panel_x';document.body.appendChild(host);

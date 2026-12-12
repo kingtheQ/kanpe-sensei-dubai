@@ -49,7 +49,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,ART:ART,ARTFAIL:ARTFAIL,artIdFor:artIdFor,MODES:MODES,TOUR_IDS:TOUR_IDS,showMap:showMap,finishScene:finishScene};\n" + HOOK))
-STUB = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+STUB = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "window.__said=[];try{speechSynthesis.speak=function(u){window.__said.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},window.__sd||8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "window.__sr=0;try{window.SpeechRecognition=window.webkitSpeechRecognition=function(){window.__sr++}}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")

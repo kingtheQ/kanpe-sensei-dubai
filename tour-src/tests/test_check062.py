@@ -20,7 +20,7 @@ EXPOSE = "window.__T={G:G,PBY:PBY,save:save,DLG:DLG,finishScene:finishScene,star
 BANNED = ['録音', 'テスト', '測定', '練習', '復習']
 INIT = r"""
 (function(){
- window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+ window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
  window.__au=[];window.__osc=0;window.__net=[];
  setInterval(function(){var o=document.querySelector('.trip-ov');if(o)o.click()},400);
  try{var of=window.fetch;window.fetch=function(){window.__net.push('fetch '+String(arguments[0]&&arguments[0].url||arguments[0]));return of.apply(this,arguments)}}catch(e){}

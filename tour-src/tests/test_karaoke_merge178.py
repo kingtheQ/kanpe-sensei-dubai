@@ -57,7 +57,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,PLACES:PLACES,startVid:startVid,enterPlace:enterPlace,pickV:pickV,MODES:MODES,finishScene:finishScene,showMap:showMap,save:save};\n" + HOOK))
-STUB = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+STUB = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "window.__said=[];try{speechSynthesis.speak=function(u){window.__said.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},window.__sd||8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "window.__sr=0;try{window.SpeechRecognition=window.webkitSpeechRecognition=function(){window.__sr++}}catch(e){}"
         "window.__au=[];(function(){var A=window.Audio;window.Audio=function(s){var a=new A(s);window.__au.push(a);return a};window.Audio.prototype=A.prototype})();"

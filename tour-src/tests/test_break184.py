@@ -168,7 +168,7 @@ def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,save:save,PREF:PREF};" + HOOK, 1))
 def init(sr=True):
-    s = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});window.__sp=[];window.__bad=0;"
+    s = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});window.__sp=[];window.__bad=0;"
          "try{speechSynthesis.speak=function(u){try{var c=document.querySelector('#panel .cue');window.__sp.push({t:u.text,r:Math.round(u.rate*100)/100,ph:(window.__T&&__T.G.phase)||null,"
          "blind:!!(c&&c.classList.contains('blind'))})}catch(e){}setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}")
     if not sr: return s + "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"

@@ -59,7 +59,7 @@ EXPOSE = r"""window.__T={get G(){return G},get AZV(){return AZV},get PBY(){retur
 window.__says=[];say=(function(o){return function(text,rate,pitch,done,who){try{var A=AZV,sp=A.who(text,pitch,who),w=document.getElementById('who');
  window.__says.push({t:String(text).slice(0,80),rate:rate,pitch:pitch,sp:sp,who:who===undefined?null:String(who),carl:!!document.querySelector('#carlEnc:not([hidden])'),lab:w?w.textContent:'',on:A.enabled()})}catch(e){}return o.apply(this,arguments)}})(say);"""
 INIT = r"""
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__ssml=[];window.__fmt=[];
 try{speechSynthesis.speak=function(u){setTimeout(function(){try{if(u.onstart)u.onstart({})}catch(e){}if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;

@@ -34,7 +34,7 @@ Share every little treasure
 Thank you for being here
 Let's go, let's go, let's go!""".split('\n')
 # 再生を記録し、currentTime を外から動かせる偽の再生(本物のmp3のデコードに頼らない)
-INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "(function(){var P=HTMLMediaElement.prototype,pl=P.play,pa=P.pause;var L=[];window.__au=L;"
         "P.play=function(){L.push(['play',(this.src||'').split('/').pop().slice(0,22),+this.currentTime.toFixed(2),!!this.loop]);return pl.apply(this,arguments)};"
         "P.pause=function(){L.push(['pause',(this.src||'').split('/').pop().slice(0,22)]);return pa.apply(this,arguments)}})();"

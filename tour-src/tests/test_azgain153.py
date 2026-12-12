@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = "window.__T={G:G,PREF:PREF,say:say,sayLulu:sayLulu,AZV:AZV};"
 INIT = """
-window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
+window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 window.__spoken=[];window.__fmts=[];window.__played=[];window.__gain=[];window.__src=[];window.__ctxMode='running';
 try{speechSynthesis.speak=function(u){window.__spoken.push(u.text);setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 window.SpeechSDK={SpeechConfig:{fromAuthorizationToken:function(){var c={};return c}},

@@ -1475,7 +1475,7 @@ var G={view:'map',at:'info',scene:null,ti:0,tries:0,phase:'idle',sid:0,timers:[]
 /* 語ごとの記録(タスク053): fast=即答 / slow=遅い / wrong=間違い / timeout=時間切れ / dream=夢で通じた */
 var WREC_OK={fast:1,slow:1,wrong:1,timeout:1,dream:1};
 var HELPMAX=5,save={seen:{},help:HELPMAX,weak:[],missed:[],wrec:{}},SAVEKEY='kanpe-tour-save-v1';
-try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.win&&typeof s0.win==='object')save.win=s0.win;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
+try{var s0=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s0&&s0.seen&&typeof s0.seen==='object')save.seen=s0.seen;if(s0&&s0.gold)save.gold=1;if(s0&&s0.ev&&typeof s0.ev==='object')save.ev=s0.ev;if(s0&&s0.keep&&typeof s0.keep==='object'){var kp={};Object.keys(s0.keep).forEach(function(k){if(/^[a-z0-9_]{1,16}$/.test(k)&&s0.keep[k])kp[k]=1});save.keep=kp}if(s0&&(s0.ticket==='star'||s0.ticket==='ow'))save.ticket=s0.ticket;if(s0&&s0.win&&typeof s0.win==='object')save.win=s0.win;if(s0&&s0.carl&&typeof s0.carl==='object'&&!Array.isArray(s0.carl))save.carl=s0.carl;if(s0&&s0.ck&&typeof s0.ck==='object'&&!Array.isArray(s0.ck)){var ck0={};Object.keys(s0.ck).slice(0,40).forEach(function(k){if(/^[a-z]{1,12}$/.test(k)&&s0.ck[k]===1)ck0[k]=1});save.ck=ck0}if(s0&&typeof s0.help==='number'&&s0.help>=0&&s0.help<=HELPMAX)save.help=Math.floor(s0.help);if(s0&&Array.isArray(s0.weak))save.weak=s0.weak.filter(function(w){return w&&typeof w.c==='string'}).slice(0,8);if(s0&&Array.isArray(s0.missed))save.missed=s0.missed.filter(function(w){return Array.isArray(w)&&typeof w[0]==='string'}).slice(0,16);if(s0&&s0.wrec&&typeof s0.wrec==='object'){var wr={};Object.keys(s0.wrec).slice(0,200).forEach(function(k){var r=s0.wrec[k];if(r&&typeof r==='object'&&WREC_OK[r.o]===1)wr[k]={o:r.o,ms:Math.max(0,Math.min(60000,Math.round(+r.ms||0))),n:Math.max(1,Math.min(999,Math.floor(+r.n||1))),t:+r.t||0}});save.wrec=wr}}catch(e){}
 /* ===== カールおじさん(タスク167)の裏の数え: 世界一周編の全ページに入る =====
    ・「ルルに発音させた回数」= ルルが代わりに言った回数(ヘルプのボタン・3回目の失敗の自動救済。どちらも luSayCue を通る)。強化合宿の中は数えない。
    ・数は画面に出さない。通常のセーブ(kanpe-tour-save-v1)の save.carl に置く。チェックモードでは check_shim が chk1: 側へ向ける(従来の作法)。
@@ -2602,7 +2602,7 @@ function sayNative(text,rate,pitch,done,who){
 function stopSay(){sayTok++;if(typeof SPK!=='undefined')SPK.off();if(typeof AZV!=='undefined')AZV.stop();paMark(0);try{speechSynthesis.cancel()}catch(e){}}
 function cueText(c){return c.replace(/\*/g,'')}
 function parseCue(c){return c.split(' ').map(function(k){return {txt:k.replace(/\*/g,''),s:k.indexOf('*')>=0}})}
-function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}else i++}return T}
+function turnsOf(id){var L=DLG[id].lines,T=[],i=0;while(i<L.length){var n=L[i];if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}else i++}return T}
 
 /* ---------- 描く(場面) ---------- */
 function sp2(map,pal,x,y,px){for(var r=0;r<map.length;r++){var row=map[r];for(var k=0;k<row.length;k++){var ch=row.charAt(k);if(ch!=='.'){c.fillStyle=pal[ch]||'#f0f';c.fillRect(Math.round(x+k*px),Math.round(y+r*px),px,px)}}}}
@@ -2809,7 +2809,7 @@ window.addEventListener('resize',function(){clearTimeout(window.__fitT);window._
 var CHIP_MINC=2*Math.ceil(FIT_MIN_S*1.2)+2+56;
 
 function showCue(){
- G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsOpts:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;
+ G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;
  var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':'')+(T.diag?' diag':''));var lb=el('span','lab',blind?'':'カンペ');if(blind)lb.appendChild(MICFAB.icon());card.appendChild(lb);
  var spans=toks.map(function(k){var s=el('span','w'+(k.s?' s':''),blind?'':k.txt);card.appendChild(s);return s});
  panel.appendChild(card);var stat=el('div','stat','');card.appendChild(stat);
@@ -5202,7 +5202,7 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
  for(i=0;i<7;i++){var by=96-((t*12+i*23)%70),bx=24+i*42+Math.sin(t+i)*6;c.globalAlpha=.5;R('#e8e2ff',bx,by,5,5);R('#fff',bx+1,by+1,2,2);c.globalAlpha=1}
  R('#9a8ad0',120,96,80,6);R('#7a6ab0',124,102,6,14);R('#7a6ab0',190,102,6,14);R('#fff',150,88,10,8);R('#caa06a',152,90,6,4)};
 /* ===== 新しい会話の流れ(タスク061 → 057 第1弾でナイロビ＋賢者の28場面へ展開)。対象は d.flow2 の場面だけ。他の場面は今のまま =====
-   流れ: 店員が英語で話す → 選ぶのは1場面に1回(日本語の短い単語カード) → 見本の英語が音声だけで流れる(文字なし) → カンペ(文字)が出て声に出す
+   流れ: 店員が英語で話す → 選ぶのは1場面に1回(英語の短い単語カード。タスク192:「初めての種類の選択」のときだけ) → 見本の英語が音声だけで流れる(文字なし) → カンペ(文字)が出て声に出す
         → 間違えたら、ボタンなしで自動でおてほんが流れて言い直し → 発音の数値は出さず、通じたかは店員の反応で返す → 支払いは目に見える形で返す。
    M-Pesa(知らない現地のカード): タップしたら、プレイヤーが店員に「What is M-Pesa?」と聞く → 短い説明 → 支払い(分からないまま進ませない)。
    裏の反応時間(カードが出てからタップするまで)の測定と持ち越し→夢(053)は、conv.js の forkNote/noteWord をそのまま使う。画面には出さない。
@@ -5212,18 +5212,36 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
 function f2(){var S=G.scene;return !!(S&&S.d&&S.d.flow2&&!G.camp)}
 if(typeof CT!=='undefined'){CT.mpesa=['m','pesa'];CT.empesa=['m','pesa']}   /* 音声認識が M-Pesa を1語に聞く場合の保険(実機で未確認) */
 var CARDICO={card:'💳',cash:'💵',mpesa:'📱'};
-/* ---- 1. 日本語の単語カード(選ぶのは1場面に1回)。読み上げない。出た時からタップまでの時間を裏で測る ---- */
+/* ---- 0. タスク192: カードは「初めての種類の選択」だけ。種類(T.ck)は台本の cardlabel_data.py で決める(支払い・座席・注文など約20種)。
+   カードを出して選んだ種類は端末(save.ck)に記録し、同じ種類の2回目以降は、カードを出さずに既存の▶選択(英文だけ・読み上げ)で選ぶ。
+   裏の反応時間の測定(forkNote)は、カードを出す場面だけ従来どおり。▶の場面では測らない。 ---- */
+function ckSeen(k){if(window.__CARDALL)return false;return !!(k&&save.ck&&typeof save.ck==='object'&&save.ck[k]===1)}   /* __CARDALL=1: 点検・テスト用。いつもカードを出す(window.__CHK と同じ位置づけ。ふつうの遊びでは立たない) */
+function ckMark(k){if(!k)return;if(!save.ck||typeof save.ck!=='object'||Array.isArray(save.ck))save.ck={};if(save.ck[k]!==1){save.ck[k]=1;storeSave()}}
+function cardsTurn(T){return ckSeen(T.ck)?arrowOpts(T):cardsOpts(T)}
+/* ---- 1. 英語の単語カード(選ぶのは1場面に1回・初めての種類だけ)。読み上げない。出た時からタップまでの時間を裏で測る ---- */
 function cardsOpts(T){
  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var sid=G.sid;
- var box=el('div','jcards'),t0=performance.now();
+ T.cs=1;var box=el('div','jcards'),t0=performance.now();
  T.opts.forEach(function(o){var b=el('button','jcard');b.type='button';b.setAttribute('data-pay',o.pay||o.k||'');
-  b.appendChild(el('span','ico',o.ico||CARDICO[o.pay]||''));b.appendChild(el('span','lb',o.card));
+  b.appendChild(el('span','ico',o.ico||CARDICO[o.pay]||''));b.appendChild(el('span','lb',o.en||''));
   b.addEventListener('click',function(){cardPick(T,o,performance.now()-t0)});box.appendChild(b)});
  panel.appendChild(box);
  later(LIMIT,function(){if(G.sid===sid&&G.phase==='opts'&&!T.fk){T.fk=1;forkNote(T,'timeout',LIMIT)}})}
+/* ---- 1b. 2回目以降の同じ種類: カードを出さず、既存の▶選択(世界マップの搭乗ゲートと同じ表示。英文だけ・順に読み上げ・日本語なし)。
+   選んだあとは今までと同じ(見本の音声→カンペ→声に出す)。M-Pesa・支払いの演出も同じ cardPick が受け持つ。反応時間は測らない。 ---- */
+function arrowOpts(T){
+ G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var sid=G.sid;
+ var box=el('div','dqbox'),bs=[],t0=performance.now();
+ T.opts.forEach(function(o){var b=el('button','dq');b.type='button';b.setAttribute('data-pay',o.pay||o.k||'');b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',cueText(o.y)));
+  b.addEventListener('click',function(){cardPick(T,o,performance.now()-t0)});box.appendChild(b);bs.push(b)});
+ panel.appendChild(box);
+ function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+ bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
+ sel(0);
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function cardPick(T,o,ms){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
- if(!T.fk){T.fk=1;forkNote(T,ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout'),ms)}
+ if(T.cs){ckMark(T.ck);if(!T.fk){T.fk=1;forkNote(T,ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout'),ms)}}
  S.pick=o.pay||o.k;T.pk=o.pay||o.k;T.cue=o.y;T.cueJp=o.jp;
  if(o.then){   /* 知らない現地のカード: まず店員に聞く → 短い説明 → 支払い */
   T.rep=null;var T2={npc:o.then.n,npcJp:o.then.jp,cue:o.then.y,cueJp:o.then.yjp,rep:o.then.rep,pay:o.pay,ctx:T.ctx,pitch:T.pitch};
