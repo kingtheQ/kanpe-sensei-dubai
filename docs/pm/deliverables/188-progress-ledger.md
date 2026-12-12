@@ -20,3 +20,8 @@
 ## 次にやること
 1. 残りの回帰テストの結果を付表に書く。
 2. `git fetch origin main` → 取り込み → `python3 tour-src/build.py` → test_opening188 を再実行 → プッシュ。
+
+## 完了時点（12/12 09:3x）
+- 実装・テスト・報告まで完了。最新 main 2746da0（タスク189・191・194・195）を取り込み、作り直してテストを再実行（OK）。DECISIONS は足し算の衝突を両方残して統合。
+- 報告：docs/pm/deliverables/188-report-v1.md
+- プッシュ：完了報告のとおり。

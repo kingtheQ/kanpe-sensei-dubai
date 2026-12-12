@@ -124,4 +124,28 @@
 - 次の候補：判断待ち1（oneworld の空白）・3・4。
 
 ## 付表：回帰の確認
-（下に追記）
+最新 main（2746da0。タスク189・191・194・195 を含む）を取り込み、作り直した木で、最後に test_opening188・opening180・window089・desk130・honolulu101・script186・check165・voice135 を再実行して全部 OK。
+そのほかは取り込み前の188の木で実行（ヘッドレス・390×780）。
+
+| テスト | 結果 | 備考 |
+|---|---|---|
+| test_opening188（新） | OK | NG 0 |
+| test_opening180 | OK | 期待値を直した（第6章） |
+| test_window089 | OK | 同上 |
+| test_star088 | OK | 同上 |
+| test_ticket041 | OK | 同上 |
+| test_sagecur052 | OK | 同上（チェックモードで確かめる） |
+| test_desk130 | OK | 同上（通常モードでは出ないことを確かめる） |
+| test_decl116 | OK | 窓口で券を選ぶ番（win_pick）を押すように直した。宣言の記録 s0〜s8・start は従来どおり |
+| test_chant050 | OK | 賢者の広間の最初の操作を「GO！」→逆再生の Next に読みかえ（チャントが鳴らないことは同じ） |
+| test_honolulu101 | OK | ホノルルの台詞は Australia の札の一文を残し、24時間の決まりは次の係員の台詞へ（テストの条件に合わせて置き直した） |
+| test_script186 | OK | 逆再生の場面の話者札を英語（Sage）にした |
+| test_check165 | OK | 全都市インデックスに sage_rev を足した（nbo 70→71件） |
+| test_voice135・test_voice171・test_words171 | OK | 声の割り当て（254人）は不変 |
+| test_check149・test_check056・test_hnd059・test_hnd043・test_flow061・test_reveal085・test_task138・test_bundle033 | OK | hnd043 は ow の羽田→ドーハ→ナイロビの飛行が通る |
+| test_newyork100・test_haneda067・test_balance187・test_entry174・test_lostbag182・test_familiar183 | OK | |
+| test_settle032・test_playtest134・test_readback024・test_mode087・test_tod117 | OK | |
+| test_check062 | NG 4件 | 変更前（bf3a495）でも同じ4件（差分なし） |
+| test_trip030 | 失敗 | 変更前でも「窓口→世界マップ」で進まず失敗（180の報告と同じ既存の失敗）。賢者のメニューを前提にした最初の手順だけ、メニューが無いときは飛ばすように直した |
+
+- **全テスト（約140本）は実行していない**。冒頭・窓口・羽田・ルールを置いた3都市・声・点検モードに関わるものを選んだ。
