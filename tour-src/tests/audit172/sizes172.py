@@ -8,6 +8,8 @@ KING = {'room-king-idle': 140, 'room-king-walk-a': 102, 'room-king-walk-b': 102,
 NPC = {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58, 'o-front-officer-green-2': 58, 'o2-front-officer-blue': 118, 'o-front-woman-blonde-suit': 112,
        'hexit-officer': 117, 'ca-front-274': 114, 't-man-dashiki-sit-front': 85, 't2-woman-hijab-front': 110}
 LO, HI, DY = 1.0, 1.1, 60
+EPS = .005      # 測定の丸め(NEAREST の整数拡大・息の上下)で頭の比・全身比が最大 ±0.005 ぶれるため、判定の端にだけ許す(タスク201)
+FULL_MIN = .97  # タスク201(キング決定 2026-12-12): 後ろ姿ペアでは、大人NPCの全身(見えている高さ)がキングの全身の 0.97 倍以上
 def nhead(n):
     m = re.match(r'(?:n\d+|fr19)h(\d+)-', n)
     if m: return int(m.group(1))
@@ -25,13 +27,15 @@ def pairs(M):
         kg = [f for f in figs if f['n'] in KING]
         if not kg: continue
         K = max(kg, key=lambda f: f['vis']); kh = KING[K['n']] * K.get('kmin', K['k'])   # 息の拡大が入らない縮尺
+        LL = [f for f in figs if 'lulu' in f['n']]; L = max(LL, key=lambda f: f['vis']) if LL else None
         for f in figs:
             h = nhead(f['n'])
             if not h or f['n'] in KING or 'lulu' in f['n']: continue
             dy = f['bot'] - K['bot']
             cls = 'sit' if ('sit' in f['n'] or f['n'] in sit) else 'same' if abs(dy) <= DY else 'counter' if dy <= -150 else 'back' if dy < 0 else 'front'
             out.append({'partner': f['n'] in pt, 'cutfig': f['cut'], 'scene': key, 'king': K['n'], 'kh': round(kh, 1), 'npc': f['n'], 'r': round(h * f.get('kmin', f['k']) / kh, 3), 'dy': round(dy), 'cls': cls,
-                        'full': None if f['cut'] or K['cut'] else round(f['vis'] / K['vis'], 3)})
+                        'full': None if f['cut'] or K['cut'] else round(f['vis'] / K['vis'], 3),
+                        'lfull': None if f['cut'] or not L or L['cut'] else round(f['vis'] / L['vis'], 3), 'back': K['n'].endswith('-back')})
     return out
 if __name__ == '__main__':
     M = {}
@@ -43,7 +47,7 @@ if __name__ == '__main__':
     print('分類', Counter(p['cls'] for p in P))
     for c in ('same', 'back', 'counter', 'front', 'sit'):
         rs = sorted(p['r'] for p in P if p['cls'] == c)
-        if rs: print(c, len(rs), '最小 %.3f 中央 %.3f 最大 %.3f 範囲外 %d' % (rs[0], rs[len(rs) // 2], rs[-1], sum(1 for r in rs if not (LO <= r <= HI))))
+        if rs: print(c, len(rs), '最小 %.3f 中央 %.3f 最大 %.3f 範囲外 %d' % (rs[0], rs[len(rs) // 2], rs[-1], sum(1 for r in rs if not (LO - EPS <= r <= HI + EPS))))
     print('--- 範囲外(全分類)')
     for p in P:
-        if not (LO <= p['r'] <= HI): print('%-34s %-28s %-16s r=%.3f dy=%4d %-7s %s%s' % (p['scene'], p['npc'], p['king'], p['r'], p['dy'], p['cls'], '話し相手' if p['partner'] else '背景', ' 切れ' if p['cutfig'] else ''))
+        if not (LO - EPS <= p['r'] <= HI + EPS): print('%-34s %-28s %-16s r=%.3f dy=%4d %-7s %s%s' % (p['scene'], p['npc'], p['king'], p['r'], p['dy'], p['cls'], '話し相手' if p['partner'] else '背景', ' 切れ' if p['cutfig'] else ''))

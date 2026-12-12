@@ -101,7 +101,7 @@ with sync_playwright() as pw:
                 a2 = asset.resize((asset.width * 2, asset.height * 2), Image.NEAREST)
                 best = max(best, best_match(fr, a2, cx, by, range(-3, 4), range(-4, 2)) / (1 if vid != 'doh_dep_orchard' else .99))
                 if bs == 'back':   # 各都市の大きい後ろ姿の場面: 相手は約1.2〜2.5倍・ふたりと重ならないよう横位置が自動でずれる(artBigLay)
-                    for zz in (2.5, 2, 1.2, round(108 * 298 / 229 * 1.05 / 56, 3)):   # タスク172: 頭でキングの1.05倍(artFitZ。ロヴァニエミの係員は頭56px)
+                    for zz in (2.5, 2, 1.2, round(108 * 298 / 229 * 1.098 / 56, 3)):   # タスク172: 頭でキングの ARTFIT.r 倍(タスク201で1.05→1.098)(artFitZ。ロヴァニエミの係員は頭56px)
                         a3 = asset.resize((round(asset.width * zz), round(asset.height * zz)), Image.NEAREST)
                         best = max(best, best_match(fr, a3, cx, by, range(-200, 201, 2), range(-4, 2)))
             else: best = max(best, best_match(fr, asset, cx, by, range(-1, 2), range(-1, 2)))
