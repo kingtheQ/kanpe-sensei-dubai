@@ -48,7 +48,7 @@
 
 - 新規:`tour-src/cardlabel_data.py`(種類の一覧と、215か所の英語ラベル。足りない・食い違いがあれば作り直しで止まる)、`tour-src/tests/test_cards192.py`。
 - 変更:`tour-src/cards.js`(最初の種類だけカード、2回目以降は▶の英文選択、記録 `save.ck`)、`tour-src/build.py`(ラベルと種類をデータに入れる・記録の読み込み)、生成ページ(`tour/**`)、文書(`docs/rules.md`・`docs/pm/DECISIONS.md`・`docs/handover.md`)、台帳(`192-progress-ledger.md`)。
-- 開始時点の main 先頭:`8fa877c991a6f3ba72eccc4332cf86cb95d67216`。取り込んだ最新 main:`0f6205c`。
+- 開始時点の main 先頭:`8fa877c991a6f3ba72eccc4332cf86cb95d67216`。取り込んだ最新 main:`41043ce`(タスク193まで)。
 
 ## 付録
 
@@ -112,7 +112,7 @@
 | `nbo_art1` | 3 | order | Juice / Bread / Both | ▶ |
 | `nbo_art2` | 4 | chat | Giraffe / Lion | ▶ |
 | `nbo_lounge1` | 3 | ask | Drink / Food | ▶ |
-| `nbo_lounge2` | 3 | chat | Fed them / Watched | ▶ |
+| `nbo_lounge2` | 3 | chat | Up close / Pictures | ▶ |
 | `nbo_duty1` | 4 | shop | Gift / Plain | ▶ |
 | `nbo_duty2` | 4 | shop | Blue / Red / Kikoi | ▶ |
 | `nbo_checkin1` | 4 | ask | Time / Gate | ▶ |

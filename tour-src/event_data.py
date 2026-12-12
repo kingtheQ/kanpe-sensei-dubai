@@ -102,6 +102,52 @@ def add(D):
               rep=("Your friend is already inside. Please come this way.", "お友だちはもう中にいますよ。こちらへどうぞ。"))])],
         fx='ding', lvis=0)
 
+    # h. サファリのあと：餌やりの出来事（タスク193。186 判断待ち4 へのキング決定 2026-12-12）。「規則と誘惑と選択」。
+    #    流れ：レンジャーが先に断る(規則は本当のこと) → ルルが餌やりたがる → キングが▶で3つから選ぶ → 選んだ枝の続き(レンジャー→ルル)。
+    #    ・どの枝も同じ4つの番で最後まで進み、詰まらない。枝は by/cueBy(その場面の中だけの出し分け)で、次の場面へは何も持ち越さない。
+    #    ・進行・セーブ・お金は枝で変わらない(罰も報酬も作らない。追加の保存キーもなし)。
+    #    ・餌やりを「普通にできること」としては描かない。「秘密裏に今回だけ」は、ゲームならではの規格外としてレンジャーが特別に出す。
+    #    ・2番目の枝(餌やりしたい)は、ルルが小さな葉を1枚あげるだけ。3番目の枝(勝手にやる)の叱り方は怖くしない。
+    ev(D, 'nbo_ev_feed', 'Park ranger', 'safariK', 'safari_guide', [
+        T("Look, the giraffes are coming close! But please remember one rule. We cannot feed the animals here.",
+          "見て、キリンたちが近づいてきますよ！でも、ひとつだけ決まりを覚えておいてください。ここでは動物に餌をあげられません。",
+          "I understand. Thank you for telling us.", "わかりました。教えてくれてありがとう。"),
+        OT("King, look at her big eyes! I have a green leaf here. What should we do?",
+           "キング、あの大きな目を見て！ここに緑の葉っぱがあるよ。どうしよう？", [
+            O('giveup', "Let's not feed her. Just watching is enough.", "餌はやめよう。見ているだけで十分だよ。",
+              rep=("Okay. You are right. A rule is a rule.", "うん。そのとおりだね。決まりは決まりだもんね。")),
+            O('ask', "Excuse me, could we feed her, just a little?", "すみません、ほんの少しだけ、餌をあげてもいいですか。",
+              rep=("Please, please, Mr. Ranger!", "お願い、お願い、レンジャーさん！")),
+            O('sneak', "Quick, Lulu! Give her the leaf!", "ルル、急いで！葉っぱをあげて！",
+              rep=("Okay! Here you go, giraffe!", "うん！はい、どうぞ、キリンさん！"))]),
+        T("Thank you for understanding. The animals stay wild and healthy. Now, let's enjoy the view.",
+          "わかってくれてありがとう。動物たちは野生のまま、元気でいられます。さあ、景色を楽しみましょう。",
+          "Yes. This is a nice view.", "はい。すてきな景色ですね。",
+          by={'giveup': ("Thank you for understanding. The animals stay wild and healthy. Now, let's enjoy the view.",
+                         "わかってくれてありがとう。動物たちは野生のまま、元気でいられます。さあ、景色を楽しみましょう。"),
+              'ask': ("Hmm... A rule is a rule. But today is special. Shh! Just this once. It is our secret. One small leaf only.",
+                      "うーん……決まりは決まりです。でも、今日は特別。しーっ！今回だけです。ふたりだけの秘密ですよ。小さな葉っぱ1枚だけ。"),
+              'sneak': ("Hey, stop! Please do not feed the animals. It is the rule. You are not in big trouble. But please remember.",
+                        "あっ、やめて！動物に餌をあげないでください。決まりなんです。大ごとにはしません。でも、覚えておいてくださいね。")},
+          cueBy={'giveup': ("Yes. This is a nice view.", "はい。すてきな景色ですね。"),
+                 'ask': ("Thank you! We will keep the secret.", "ありがとう！秘密にします。"),
+                 'sneak': ("I am sorry. We will not do it again.", "ごめんなさい。もうしません。")}),
+        T("Look, she is looking at us. Watching is nice, too.",
+          "見て、あの子がこっちを見てるよ。見ているだけでも、すてきだね。",
+          "Yes. It is a good memory.", "うん。いい思い出だね。",
+          by={'giveup': ("Look, she is looking at us. Watching is nice, too.",
+                         "見て、あの子がこっちを見てるよ。見ているだけでも、すてきだね。"),
+              'ask': ("She took the leaf! Her tongue is so long and so soft! It is our special secret, King.",
+                      "葉っぱを取った！舌がすごく長くて、やわらかい！ふたりの特別な秘密だね、キング。"),
+              'sneak': ("Oh no... I am sorry, Mr. Ranger. But her tongue was so long!",
+                        "あーあ……ごめんなさい、レンジャーさん。でも、あの子の舌、すごく長かったの！")},
+          cueBy={'giveup': ("Yes. It is a good memory.", "うん。いい思い出だね。"),
+                 'ask': ("Yes. I will never forget it.", "うん。ずっと忘れないよ。"),
+                 'sneak': ("It is okay, Lulu. Let's remember the rule next time.", "だいじょうぶだよ、ルル。次は決まりを覚えておこう。")})],
+        inter=[{'after': 0, 'anim': 'fade', 'ms': 1200, 'swapAt': 600, 'set': {'sp': 'lulu', 'who': 'Lulu'}},
+               {'after': 1, 'anim': 'fade', 'ms': 1200, 'swapAt': 600, 'set': {'sp': 'safari_guide', 'who': 'Park ranger'}},
+               {'after': 2, 'anim': 'fade', 'ms': 1200, 'swapAt': 600, 'set': {'sp': 'lulu', 'who': 'Lulu'}}])
+
     # ---- 顔なじみ（F）。ひとこと場面（1〜2往復）。赤いリボンの旅行者は、ナイロビの列→機内→ドーハのベルトで会う ----
     # 005 #16：機内。通路の向こうの旅行者。「ドーハに1泊」と「スーク・ワキーフ」を、旅行者の口から先に聞く
     ev(D, 'nbo_ev_f1_ribbon', 'Traveler', 'cabinQ', 'ev_ribbon', [
@@ -181,5 +227,6 @@ SLOTS = [
     dict(id='g', vid='doh_ev_g_card', at='vid', key='doh_metro', sign=1),
     dict(id='f1', vid='nbo_ev_f1_ribbon', at='enter', key='qplane', sign=0),
     dict(id='f2', vid='doh_ev_f2_customs', at='after', key='dbag', sign=0, need='nbo_sec2'),
+    dict(id='feed', vid='nbo_ev_feed', at='after', key='safari', sign=0),   # タスク193: サファリが終わったとき。固定の出会い(1回だけ)
     dict(id='dl', vid='syd_ev_dateline', at='enter', key='simmig1', sign=0),   # タスク185: シドニー到着の最初の場所に入るとき。1回だけ(固定の出会い)
 ]
