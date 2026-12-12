@@ -124,9 +124,10 @@ var OM198=(function(){
   var svg=ensureSvg();
   if(!force&&st.built===key&&st.m===map)return true;
   if(st.walking)return true;
+  if(!mapEl.clientWidth||!mapEl.clientHeight)return false;   /* 地図が隠れている間(場面の画面)は組み立てない。地図に戻ったときに組み立てる */
   st.m=map;st.built=key;fitPx();
   st.spots=sp.map(function(s){return {id:s.id,m:s.m,X:s.x*IW/100,Y:s.y*IH/100,ride:s.ride||'',via:s.via||null,side:s.side||'',p:PBY[s.id]}});
-  var v=view();if(!v){st.built='';return true}
+  var v=view();if(!v){st.built='';st.spots=[];return false}
   st.vb=v;var k=st.k=v.k;
   svg.setAttribute('viewBox',v.x.toFixed(1)+' '+v.y.toFixed(1)+' '+v.w.toFixed(1)+' '+v.h.toFixed(1));
   clear(svg);
@@ -142,8 +143,8 @@ var OM198=(function(){
    if(tx!==0||ty!==0)tg.setAttribute('transform',tr)}
   /* 右下の都市名(画像の文字)は、天気のチップと二重になるので隠す */
 
-  var gDec=E('g',{'class':'om-dec'},svg),gRd=E('g',{'class':'om-roads'},svg),gSp=E('g',{'class':'om-spots'},svg),gAct=E('g',{'class':'om-act'},svg),gFx=E('g',{'class':'om-fx'},svg);
-  st.g={bg:gBg,dec:gDec,rd:gRd,sp:gSp,act:gAct,fx:gFx};
+  var gDec=E('g',{'class':'om-dec'},svg),gRd=E('g',{'class':'om-roads'},svg),gSp=E('g',{'class':'om-spots'},svg),gLb=E('g',{'class':'om-lbls'},svg),gAct=E('g',{'class':'om-act'},svg),gFx=E('g',{'class':'om-fx'},svg);
+  st.g={bg:gBg,dec:gDec,rd:gRd,sp:gSp,lb:gLb,act:gAct,fx:gFx};
   /* 雲(少し) */
   [[.18,.12,1],[.72,.86,0]].forEach(function(c,i){var g=E('g',{'class':'om-cloud'+(i?' b':''),opacity:.8},gDec);pixC(g,CLOUD,v.x+v.w*c[0],v.y+v.h*c[1],5.5*k*.55)});
   /* 道 */
@@ -169,9 +170,11 @@ var OM198=(function(){
    E('circle',{cx:s.X,cy:s.Y,r:R+4.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(3*k).toFixed(1),opacity:.92},s.stamp);
    E('circle',{cx:s.X,cy:s.Y,r:R+1.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(1*k).toFixed(1),'stroke-dasharray':(2.5*k).toFixed(1)+' '+(2*k).toFixed(1),opacity:.85},s.stamp);
    E('rect',{x:s.X-2.5*k,y:s.Y-R-8*k,width:5*k,height:5*k,fill:'#d23a2e',transform:'rotate(45 '+s.X+' '+(s.Y-R-5.5*k)+')'},s.stamp);
-   var lg=E('g',{'class':'om-lbl'},g);s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
+   /* 名前札は別の層(スポットの g の大きさ=丸だけ。押す所の中心が丸になる)。札を押してもそのスポット */
+   var lg=E('g',{'class':'om-lbl','data-for':s.id},gLb);s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
    s.t=E('text',{'class':'om-txt','font-size':(PX.f*k).toFixed(1),'stroke-width':(3*k).toFixed(1)},lg);s.t.textContent=s.p.name;s.lg=lg;
    g.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
+   lg.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onNode(s.id)}})});
   st.lpos=-2;
   /* キングとルル・乗り物 */
@@ -254,7 +257,7 @@ var OM198=(function(){
   var S=states(),k=st.k,R=st.R;st.cur=S.cur;
   st.spots.forEach(function(s,i){
    var a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(i===S.cur?' cur':'')+(!a.done&&!a.lock&&i!==S.cur?' open':'')+(!a.done&&i!==S.cur?' future':'');
-   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');
+   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    var was=st.done[s.id];st.done[s.id]=a.done;
    s.stamp.setAttribute('opacity',a.done?1:0);
    if(a.done&&was===false){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
@@ -366,8 +369,7 @@ var OM198=(function(){
   if(!on()){hide();return false}
   show();
   var prevM=st.m;
-  build(force);
-  if(!st.spots.length)return true;
+  if(!build(force)||!st.spots.length||!st.spots[0].g)return true;
   sync();paint();if(!st.walking)stand(st.pos);
   if(prevM!==st.m||!st.wx.firstChild)weather();
   return true}

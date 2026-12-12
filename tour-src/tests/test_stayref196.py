@@ -44,11 +44,13 @@ def page(ctx, base, url, sd, tour=None, extra=''):
 OVT = "()=>{var o=document.querySelector('.sr-ov');return o?{staff:(o.querySelector('.sr-staff')||{}).textContent,lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):null,pic:!!o.querySelector('.sr-pic img,.sr-pic canvas'),all:o.innerText}:null}"
 def ov(q): return q.evaluate(OVT)
 def dep(q):
-    q.evaluate("()=>document.querySelector('.mbtn[data-m=dep]').click()"); q.wait_for_timeout(500)
+    # タスク198: タブは廃止。地図の「出発」の最初のスポットを押す(鍵の日は 196 の断る場面)
+    q.evaluate("()=>{var s=OM198.st.spots.filter(function(x){return x.m==='dep'})[0];OM198.tap(s.id)}"); q.wait_for_timeout(500)
+    if not q.evaluate("()=>!!document.querySelector('.sr-ov')"): q.wait_for_timeout(1500)   # 断られないときは、2人が道を歩いて出発のスポットへ(198)
 def tap(q):
     q.evaluate("()=>{var o=document.querySelector('.sr-ov');if(o)o.click()}"); q.wait_for_timeout(300)
 def store(q): return q.evaluate("()=>[localStorage.getItem('kanpe-trip-v1'),localStorage.getItem('kanpe-tour-save-v1')]")
-def on_tab(q): return q.evaluate("()=>{var b=document.querySelector('.mbtn.on');return b?b.dataset.m:null}")
+def on_tab(q): return q.evaluate("()=>OM198.mode()")   # タスク198: タブの代わりに、いまの MODE(押したスポットの区分)
 def say_log(q): return q.evaluate("()=>window.__lastSay||null")
 PAY = SR.payload()['c']
 
@@ -91,7 +93,7 @@ with sync_playwright() as pw:
     q.close()
     # ---------- (3) 断られたあともその日が続く ----------
     q = page(ctx, base, '/tour/doha/', seed('star', 7, 7, 'day', 2)); s0 = store(q); dep(q); tap(q); tap(q)
-    q.evaluate("()=>document.querySelector('.mbtn[data-m=city]').click()"); q.wait_for_timeout(500)
+    q.evaluate("()=>{var s=OM198.st.spots.filter(function(x){return x.m==='city'})[0];OM198.tap(s.id)}"); q.wait_for_timeout(2200)
     chk('(3) 断られたあと、その日の場所(市内)のタブが開く', on_tab(q) == 'city', on_tab(q))
     chk('(3) その日の場所に入れる(場所の絵が出ている)', q.evaluate("()=>document.querySelectorAll('#mapView .node, #mapView [data-id]').length>0 || !document.getElementById('mapView').hidden"))
     chk('(3) 記録は変わらない', store(q) == s0)

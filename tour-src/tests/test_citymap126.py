@@ -31,6 +31,12 @@ with sync_playwright() as p:
             pg.goto(f'http://127.0.0.1:{port}/{page}?check=1'); pg.wait_for_timeout(1300)
             for m in modes:
                 pg.evaluate("(m)=>{__M().setMode(m)}",m); pg.wait_for_timeout(350)
+                if pg.evaluate("()=>!!(window.OM198&&OM198.on())"):
+                    # タスク198(2026-12-12 キング決定): 都市の地図は「1枚の地図(道型UI)」。背景は svg#omap の画像で、#map いっぱいに敷く(126 の「全体が入る箱」は廃止)。
+                    # 重なり・はみ出し・余白の検査は tour-src/tests/test_onemap198.py が受け持つ。ここでは背景の絵があることだけ確かめる
+                    h=pg.evaluate("()=>{var i=document.querySelector('#omap .om-bg image');return i?i.getAttribute('href'):''}")
+                    if 'map-bg' not in h: print(vw,vh,page,m,'背景の絵なし(198)'); tot+=1
+                    continue
                 r=pg.evaluate(JS)
                 if 'map-bg' not in r['bg']: print(vw,vh,page,m,'背景の絵なし'); tot+=1
                 if abs(r['asp']-(0.625 if m=='sage' else 0.5714))>0.01: print(vw,vh,page,m,'縦横比がずれ',round(r['asp'],4)); tot+=1

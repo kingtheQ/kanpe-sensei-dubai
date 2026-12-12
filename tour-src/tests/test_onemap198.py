@@ -38,7 +38,7 @@ GEOM = r"""(at)=>{
  function R(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}
  function ov(a,b,t){t=t||1;return Math.min(a[2],b[2])-Math.max(a[0],b[0])>t&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>t}
  if(at){OM198.st.pos=at;OM198.render(true)}
- var sp=[].slice.call(document.querySelectorAll('#omap .om-spot')).map(function(g){return {id:g.dataset.id,lb:R(g.querySelector('.om-plate')),d:R(g.querySelector('.om-disc')),ic:R(g.querySelector('.om-ico'))}});
+ var sp=[].slice.call(document.querySelectorAll('#omap .om-spot')).map(function(g){return {id:g.dataset.id,lb:R(document.querySelector('#omap .om-lbl[data-for="'+g.dataset.id+'"] .om-plate')),d:R(g.querySelector('.om-disc')),ic:R(g.querySelector('.om-ico'))}});
  var ch=R(document.getElementById('omwx'));
  var ac=[].slice.call(document.querySelectorAll('#omap .om-actor image')).map(R);
  sp.forEach(function(a,i){

@@ -18,9 +18,10 @@
 #omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}
 #omap .om-spot.future .om-ico{opacity:.55}
 #omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}
-#omap .om-spot.future .om-plate{fill:#f3ead2;stroke:#8a6a48}
-#omap .om-spot.future .om-txt{fill:#4a3a2a}
-#omap .om-spot.cur .om-plate{fill:#ffd95a;stroke:#6b4527}
+#omap .om-lbl{cursor:pointer}
+#omap .om-lbl.future .om-plate{fill:#f3ead2;stroke:#8a6a48}
+#omap .om-lbl.future .om-txt{fill:#4a3a2a}
+#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}
 #omap .om-spot.cur .om-disc{stroke:#e8a21a}
 #omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}
 #omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}

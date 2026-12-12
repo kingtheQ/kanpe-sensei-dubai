@@ -7719,7 +7719,7 @@ var OM198=(function(){
  var CFG={"maps":[{"k":"bangkok","img":"bangkok-map-bg-v1.png","city":"バンコク","wx":"bangkok","modes":["arr","city","dep"],"spots":[{"id":"kimm1","x":83,"y":36,"m":"arr"},{"id":"kimm2","x":74,"y":40,"m":"arr"},{"id":"ktaxi","x":83,"y":44,"m":"arr"},{"id":"krail","x":74,"y":48,"ride":"train","m":"arr"},{"id":"kpier","x":44,"y":22.5,"m":"city"},{"id":"kcafe","x":49,"y":28,"m":"city"},{"id":"khotel","x":37,"y":31.5,"ride":"taxi","m":"city"},{"id":"kdtax","x":83,"y":20,"m":"dep"},{"id":"kdcheck","x":74,"y":24,"m":"dep"},{"id":"kdgate","x":83,"y":28,"m":"dep"}],"nm":{"x":726,"y":1560,"w":175,"h":39,"bg":"#ece0c2"}}]};
  if(!CFG||!CFG.maps||!CFG.maps.length)return null;
  var NS='http://www.w3.org/2000/svg',IW=920,IH=1610;
- (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n#omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}\n#omap .om-spot.future .om-ico{opacity:.55}\n#omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}\n#omap .om-spot.future .om-plate{fill:#f3ead2;stroke:#8a6a48}\n#omap .om-spot.future .om-txt{fill:#4a3a2a}\n#omap .om-spot.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-stamp{transform-box:fill-box;transform-origin:center;transform:rotate(var(--r))}\n#omap .om-stamp.hit{animation:om-stampin .42s cubic-bezier(.2,1.6,.4,1) both}\n@keyframes om-stampin{0%{transform:scale(2.3) rotate(var(--r));opacity:0}55%{transform:scale(.92) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:1}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n";document.head.appendChild(c)})();
+ (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n#omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}\n#omap .om-spot.future .om-ico{opacity:.55}\n#omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}\n#omap .om-lbl{cursor:pointer}\n#omap .om-lbl.future .om-plate{fill:#f3ead2;stroke:#8a6a48}\n#omap .om-lbl.future .om-txt{fill:#4a3a2a}\n#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-stamp{transform-box:fill-box;transform-origin:center;transform:rotate(var(--r))}\n#omap .om-stamp.hit{animation:om-stampin .42s cubic-bezier(.2,1.6,.4,1) both}\n@keyframes om-stampin{0%{transform:scale(2.3) rotate(var(--r));opacity:0}55%{transform:scale(.92) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:1}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n";document.head.appendChild(c)})();
  /* 画面px での大きさ(端末の大きさが変わっても同じ見た目) */
  var PX={R:15,f:13,lh:19,pad:5,gap:5,king:46,lulu:36,road:11,veh:30};
  var st={m:null,svg:null,built:'',pos:null,lastAt:null,walking:false,done:{},k:1,vb:null,spots:[],segs:[],wx:null,first:true};
@@ -7832,9 +7832,10 @@ var OM198=(function(){
   var svg=ensureSvg();
   if(!force&&st.built===key&&st.m===map)return true;
   if(st.walking)return true;
+  if(!mapEl.clientWidth||!mapEl.clientHeight)return false;   /* 地図が隠れている間(場面の画面)は組み立てない。地図に戻ったときに組み立てる */
   st.m=map;st.built=key;fitPx();
   st.spots=sp.map(function(s){return {id:s.id,m:s.m,X:s.x*IW/100,Y:s.y*IH/100,ride:s.ride||'',via:s.via||null,side:s.side||'',p:PBY[s.id]}});
-  var v=view();if(!v){st.built='';return true}
+  var v=view();if(!v){st.built='';st.spots=[];return false}
   st.vb=v;var k=st.k=v.k;
   svg.setAttribute('viewBox',v.x.toFixed(1)+' '+v.y.toFixed(1)+' '+v.w.toFixed(1)+' '+v.h.toFixed(1));
   clear(svg);
@@ -7850,8 +7851,8 @@ var OM198=(function(){
    if(tx!==0||ty!==0)tg.setAttribute('transform',tr)}
   /* 右下の都市名(画像の文字)は、天気のチップと二重になるので隠す */
 
-  var gDec=E('g',{'class':'om-dec'},svg),gRd=E('g',{'class':'om-roads'},svg),gSp=E('g',{'class':'om-spots'},svg),gAct=E('g',{'class':'om-act'},svg),gFx=E('g',{'class':'om-fx'},svg);
-  st.g={bg:gBg,dec:gDec,rd:gRd,sp:gSp,act:gAct,fx:gFx};
+  var gDec=E('g',{'class':'om-dec'},svg),gRd=E('g',{'class':'om-roads'},svg),gSp=E('g',{'class':'om-spots'},svg),gLb=E('g',{'class':'om-lbls'},svg),gAct=E('g',{'class':'om-act'},svg),gFx=E('g',{'class':'om-fx'},svg);
+  st.g={bg:gBg,dec:gDec,rd:gRd,sp:gSp,lb:gLb,act:gAct,fx:gFx};
   /* 雲(少し) */
   [[.18,.12,1],[.72,.86,0]].forEach(function(c,i){var g=E('g',{'class':'om-cloud'+(i?' b':''),opacity:.8},gDec);pixC(g,CLOUD,v.x+v.w*c[0],v.y+v.h*c[1],5.5*k*.55)});
   /* 道 */
@@ -7877,9 +7878,11 @@ var OM198=(function(){
    E('circle',{cx:s.X,cy:s.Y,r:R+4.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(3*k).toFixed(1),opacity:.92},s.stamp);
    E('circle',{cx:s.X,cy:s.Y,r:R+1.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(1*k).toFixed(1),'stroke-dasharray':(2.5*k).toFixed(1)+' '+(2*k).toFixed(1),opacity:.85},s.stamp);
    E('rect',{x:s.X-2.5*k,y:s.Y-R-8*k,width:5*k,height:5*k,fill:'#d23a2e',transform:'rotate(45 '+s.X+' '+(s.Y-R-5.5*k)+')'},s.stamp);
-   var lg=E('g',{'class':'om-lbl'},g);s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
+   /* 名前札は別の層(スポットの g の大きさ=丸だけ。押す所の中心が丸になる)。札を押してもそのスポット */
+   var lg=E('g',{'class':'om-lbl','data-for':s.id},gLb);s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
    s.t=E('text',{'class':'om-txt','font-size':(PX.f*k).toFixed(1),'stroke-width':(3*k).toFixed(1)},lg);s.t.textContent=s.p.name;s.lg=lg;
    g.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
+   lg.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onNode(s.id)}})});
   st.lpos=-2;
   /* キングとルル・乗り物 */
@@ -7962,7 +7965,7 @@ var OM198=(function(){
   var S=states(),k=st.k,R=st.R;st.cur=S.cur;
   st.spots.forEach(function(s,i){
    var a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(i===S.cur?' cur':'')+(!a.done&&!a.lock&&i!==S.cur?' open':'')+(!a.done&&i!==S.cur?' future':'');
-   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');
+   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    var was=st.done[s.id];st.done[s.id]=a.done;
    s.stamp.setAttribute('opacity',a.done?1:0);
    if(a.done&&was===false){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
@@ -8074,8 +8077,7 @@ var OM198=(function(){
   if(!on()){hide();return false}
   show();
   var prevM=st.m;
-  build(force);
-  if(!st.spots.length)return true;
+  if(!build(force)||!st.spots.length||!st.spots[0].g)return true;
   sync();paint();if(!st.walking)stand(st.pos);
   if(prevM!==st.m||!st.wx.firstChild)weather();
   return true}
