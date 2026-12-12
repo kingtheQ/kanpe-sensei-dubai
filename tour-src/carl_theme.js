@@ -27,3 +27,12 @@ function carlThemeChip(){
  var ok=false;try{ok=!!(typeof Snd!=='undefined'&&Snd.notes&&Snd.notes(L))}catch(e){}
  carlTheme.last={src:'chip',n:L.length,ok:ok,len:Math.max.apply(null,T.notes.map(function(n){return n[0]+n[2]}))};
  return ok}
+
+/* ===== タスク200: 先生ルルが現れる合図の音(短いチャイム・3音・約0.5秒)。差し替えはここだけ =====
+   カールのテーマと同じ作り(Snd.notes・音の ON/OFF とBGM の出口に従う)。1行 = [始まり(秒), 音の高さ(MIDI番号), 長さ(秒), 波形, 音量] */
+var CARL_TEACH_CHIME={vol:.09,notes:[[0,79,.09,'triangle'],[.10,83,.09,'triangle'],[.20,88,.30,'triangle']]};   /* ソ・シ・ミ(上がって「ピロリン」) */
+function carlTeachChime(){
+ var T=CARL_TEACH_CHIME,L=T.notes.map(function(n){return [n[0],440*Math.pow(2,(n[1]-69)/12),n[2],n[3]||'triangle',n[4]||T.vol]});
+ var ok=false;try{ok=!!(typeof Snd!=='undefined'&&Snd.notes&&Snd.notes(L))}catch(e){}
+ carlTeachChime.last={n:L.length,ok:ok,len:Math.max.apply(null,T.notes.map(function(n){return n[0]+n[2]}))};
+ return ok}

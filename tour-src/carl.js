@@ -62,7 +62,8 @@ function carlBuild(){
  var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
  Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
  win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
- inn.appendChild(win);inn.appendChild(say);inn.appendChild(opts);r.appendChild(inn);
+ var bot=el('div','ceBot');bot.appendChild(say);bot.appendChild(opts);   /* タスク200: 会話枠(say)は下の固定位置。選択肢(opts)はその上に重ねて出す(枠は動かさない) */
+ inn.appendChild(win);inn.appendChild(bot);r.appendChild(inn);
  var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
  return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts}}
 function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
@@ -114,7 +115,7 @@ function carlRead(){
  var c=carlClose(),sc=c.sc;
  CARL_RUN={n:c.n,sc:sc,dest:c.dest};carlMth(sc);
  mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})}
-function carlMth(sc){if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
+function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
  if(sc){MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
 /* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
 function carlDone(){
@@ -127,14 +128,33 @@ function carlDone(){
  ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
  carlLines(r.sc.thanks,function(){var e=carlClose();carlGo(e&&e.dest)})}
 /* 161 の部品への差しこみ(161 のファイルは変えない。ここで包む) */
+/* ---- タスク200: 先生ルルの登場の音・手紙の見た目(161の部品は変えず、ここで包む) ---- */
+var CARL_FONT_ON=0;
+/* 手紙の書体(手書き風。Google Fonts は他の書体と同じ読み込み方。読めなければ明朝系のセリフ体になる) */
+function carlFont(){if(CARL_FONT_ON)return;CARL_FONT_ON=1;try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap';document.head.appendChild(l)}catch(e){}}
+/* 手紙の枠: カンペ(発音する文)の縦長の白いカードではなく、横長の便箋(手紙・チケット・メモで紙の色がかわる) */
+function carlLetterCard(){
+ var c=GS&&GS.mtCard;if(!c||!CARL_RUN)return;
+ var it=(CARL_RUN.sc&&CARL_RUN.sc.item)||'letter',t=c.textContent;
+ c.className='sent letter lt-'+it;c.textContent='';
+ var pa=el('div','lp');pa.appendChild(el('div','lt ms',t));
+ pa.appendChild(el('i','lstamp'));pa.appendChild(el('i','lseal'));
+ c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter')}
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;
  gsEnd=function(){if(!CARL_RUN||!GS||!GS.mth)return end0.apply(this,arguments);
   gsHi(null);G.phase='clear';Snd.jingle('clear');later(1600,carlDone)};
  /* 練習の画面を閉じたら(読み終わり・途中で ✕): 文を161の元に戻す。途中でやめたときは読んだことにならない(数えた回数はそのまま=後の移動でまた来る) */
- mthOff=function(){var r=off0.apply(this,arguments);CARL_RUN=null;carlMth(null);return r};
+ mthOff=function(){var r=off0.apply(this,arguments);CARL_RUN=null;carlMth(null);var sv=document.getElementById('sceneView');if(sv)sv.classList.remove('mtLetter');return r};
  mthEnter=function(go){if(!CARL_RUN)carlMth(null);return ent0.apply(this,arguments)};
+ /* 手紙の読み(カールの練習)のときだけ: 文のカードを便箋に・単語のカードでは元に戻す */
+ if(typeof mthCardSent==='function'&&typeof mthCardWord==='function'){
+  var cs0=mthCardSent,cw0=mthCardWord;
+  mthCardSent=function(){var r=cs0.apply(this,arguments);carlLetterCard();return r};
+  mthCardWord=function(){var sv=document.getElementById('sceneView');if(sv)sv.classList.remove('mtLetter');return cw0.apply(this,arguments)}}
+ /* 先生ルルが現れたとき、練習の画面ごとに1回だけ短い合図の音を鳴らす */
+ if(typeof mthTeach==='function'){var te0=mthTeach;mthTeach=function(){var r=te0.apply(this,arguments);if(r&&CARL_RUN&&!CARL_RUN.chimed){CARL_RUN.chimed=1;carlTeachChime()}return r}}
 })();
 /* チェックモードの確認(点検パネル): k回目の遭遇をすぐ出す(k=0,1,2…)。名前の札は k に合わせる(3回目=名前不明から始まって名乗る) */
 function carlTest(k){var c=carlSv();c.n=k;c.named=k>=CARL.scripts.length?1:0;storeSave();if(G.view!=='map')showMap();carlMeet(k,null)}
