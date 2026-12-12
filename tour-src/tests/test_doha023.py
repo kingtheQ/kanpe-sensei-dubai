@@ -102,7 +102,7 @@ def main():
                     for (v, msg) in lines: out['npc_lines'].setdefault(v, []).append(msg)
                     out['order'] += sorted(set(x[0] for x in lines if x[0]), key=[x[0] for x in lines].index)
                     if m == 'arr' and p['id'] == 'dride':
-                        out['mode_after_ride'] = page.evaluate("()=>window.__T.MODES&&document.querySelector('.mbtn.on').dataset.m")
+                        out['mode_after_ride'] = page.evaluate("()=>window.__T.MODES&&OM198.mode()")   # タスク198: タブの代わりに、いまの MODE
                         page.evaluate("()=>window.__T.setMode('arr')")
         out['errors'] += page.evaluate("()=>window.__errs||[]") if 'world' not in page.url else []
         br.close()

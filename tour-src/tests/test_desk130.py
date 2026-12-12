@@ -97,9 +97,10 @@ with sync_playwright() as pw:
     chk('ticket_star のあと: 旅の骨組みが「羽田で出発待ち」(departPending)になり、羽田出発(hdep)へ進める', dp and pf.evaluate("()=>!!__T.hdepOn()"), dp)
     pf.evaluate("()=>__T.setMode('hdep')"); pf.wait_for_timeout(800)
     chk('羽田出発のモード(hdep)に入れる', snap(pf)['mode'] == 'hdep', snap(pf)['mode'])
-    tabs = pf.evaluate("()=>[].map.call(document.querySelectorAll('[data-m]'),function(b){return [b.dataset.m,!!b.hidden]})")
-    hd = [t for t in tabs if t[0] == 'hdep']; sg = [t for t in tabs if t[0] == 'sage']
-    chk('羽田出発(hdep)のタブが出て、賢者のタブは隠れる', hd and not hd[0][1] and sg and sg[0][1], tabs)
+    # タスク198: タブは廃止。羽田の1枚地図に 羽田出発(hdep)のスポットが出て、賢者のスポット・タブは出ない
+    pf.evaluate("()=>{if(__T.G.view!=='map')OM198.showMap()}"); pf.wait_for_timeout(500)
+    tabs = pf.evaluate("()=>({ids:[].map.call(document.querySelectorAll('#omap .om-spot'),function(g){return g.dataset.id}),tabs:[].filter.call(document.querySelectorAll('.mbtn'),function(b){return b.getClientRects().length}).length})")
+    chk('羽田出発(hdep)のスポットが地図に出て、賢者は出ない(タブなし・198)', 'hcheckin' in tabs['ids'] and 'sage' not in tabs['ids'] and tabs['tabs'] == 0, tabs)
     saved = pf.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-tour-save-v1')||'{}')")
     chk('セーブの鍵: dk は付かない(デスクを通らない)・券は star・win.tk に選んだ券', saved.get('ticket') == 'star' and not saved.get('win', {}).get('dk') and saved.get('win', {}).get('tk') == 'star', saved.get('win'))
     chk('通しでエラーなし', snap(pf)['err'] == 0, snap(pf)['err'])

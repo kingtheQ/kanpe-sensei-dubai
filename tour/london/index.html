@@ -8055,11 +8055,13 @@ var OM198=(function(){
  function tap(id){
   if(G.view!=='map'||st.walking)return;
   var i=idx(id);if(i<0)return false;
+  sync();
   var s=st.spots[i];
   if(lockedMode(s.m)){if(MODE!==s.m&&typeof TRIP!=='undefined'&&TRIP.refuseTab&&TRIP.refuseTab(s.m))return true;try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
   if(lockedIn(id,s.m)){try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
   if(st.pos===id){modeTo(s.m,id);enterPlace(id);return true}
-  travel(st.pos,id,function(){st.pos=id;modeTo(s.m,id);enterPlace(id)});
+  /* 場所を移動したときは、今までの onNode と同じく カール(タスク167)の出番を先に見る */
+  travel(st.pos,id,function(){st.pos=id;modeTo(s.m,id);if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)});
   return true}
 
  /* ---------- 今までの関数に差しこむ ---------- */
