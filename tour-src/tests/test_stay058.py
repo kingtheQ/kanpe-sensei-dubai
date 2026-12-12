@@ -3,7 +3,7 @@
 ナイロビの滞在(観光): サファリ nbo_safari ・マサイマーケット nbo_market(タスク057 第1弾で新しい流れ=061 の flow2 に統一: 選ぶのは1か所だけ・日本語の単語カード)。
 A. 配置: 滞在3日の中(oneworld: 3日目=市場・4日目=サファリ・5日目=休養・6日目=空港／スター: 4日目=市場+サファリ)・「滞在」タブ・場所の鍵・既存の日の並びは変えない
 B. 絵: 背景が素材と一致・動物6点/布が配置の正本プレビューどおり(画素一致)・布が2コマで揺れる・影の色
-C. 会話: 選ぶのは1か所(日本語の単語カード2枚)・選び方で相手の反応が変わる・Word Battle/Meaning なし・点数/○×/「復習」「テスト」なし・
+C. 会話: 選ぶのは1か所(英語の単語カード2枚)・選び方で相手の反応が変わる・Word Battle/Meaning なし・点数/○×/「復習」「テスト」なし・
    語ごとの記録(即答/間違い/時間切れ)と持ち越し・完了(save.seen)とマップへの戻り・お金の1行
 D. 既存を壊さない: セーブ形式(kanpe-trip-v1 のキー)・既存の場面(nbo_java1 など)・空港のクリア判定(PLACES_AIR)に入らない
 マイク・実機の見え方・実機の音は確認できない(このテストの音声認識は、カンペの文をそのまま返す偽物)。"""
@@ -134,15 +134,15 @@ with sync_playwright() as pw:
             if k >= 1 and q.evaluate("(v)=>__T.save.seen[v]>0", vid): q.wait_for_timeout(700); break
         return k, labels
     # タスク057 第1弾: 分かれ目(英語の返事を選ぶ)は2か所→1か所に減らし、日本語の単語カード(061 の flow2)に作り替えた。もう1か所は固定文(本線の返事をカンペで読む)
-    SC = {'nbo_safari': ('safari', ['rhino'], ['写真', '静かに見る'], ['Sure! But', 'Great. The rhino'], ['Yes! Its neck']),
-          'nbo_market': ('market', ['price'], ['値切る', '買う'], ['Ah, you are', 'Wonderful! You'], ['Good choice! Red'])}
+    SC = {'nbo_safari': ('safari', ['rhino'], ['Photo', 'Quiet'], ['Sure! But', 'Great. The rhino'], ['Yes! Its neck']),
+          'nbo_market': ('market', ['price'], ['Cheaper', 'Buy it'], ['Ah, you are', 'Wonderful! You'], ['Good choice! Red'])}
     for vid, (place, tw, labs, reps, fixrep) in SC.items():
         q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 4 if place == 'safari' else 3, 4 if place == 'safari' else 3, 'day')); q.route('**/tour/index.html*', hooked)
         q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800); q.evaluate(POLL)
         k, lb = run(q, vid, place, 0, 200)
         s = q.evaluate("()=>({w:__T.save.wrec,m:__T.save.missed,seen:__T.save.seen,view:__T.G.view,ph:Array.from(window.__ph),dq:window.__dq,txt:window.__txt.join('\\n'),led:__T.TRIP.state().cur.led})")
         print('  %s card0: wrec=%s' % (vid, json.dumps(dict((a, (b['o'], b['ms'])) for a, b in s['w'].items()), ensure_ascii=False)))
-        chk('C1 %s: 選ぶのは1か所だけ(日本語の単語カード2枚: %s)・英語の▶の選択肢は出ない' % (vid, '／'.join(labs)), k == 1 and lb == labs and not s['dq'], (k, lb))
+        chk('C1 %s: 選ぶのは1か所だけ(英語の単語カード2枚: %s)・英語の▶の選択肢は出ない' % (vid, '／'.join(labs)), k == 1 and lb == labs and not s['dq'], (k, lb))
         chk('C2 %s: 点数/○×/「復習」「テスト」なし' % vid, not any(w in s['txt'] for w in ['復習', 'テスト', '点', '○', '×', '正解']), '')
         chk('C3 %s: Word Battle・Meaning!・3択の答え合わせは出ない(phase に words/reveal なし)' % vid, 'words' not in s['ph'] and 'reveal' not in s['ph'] and 'CHOICES' not in s['ph'] and 'REVEAL' not in s['ph'], s['ph'])
         chk('C4 %s: 終わると場面の完了(save.seen)が +1・その日の最後なら夜の1枚(それ以外はマップ)へ' % vid, s['seen'].get(vid) == 1 and (s['view'] == 'map' or q.evaluate("()=>!!document.querySelector('.trip-ov')")), (s['view'], s['seen']))

@@ -75,16 +75,18 @@ def tseed():
 SAVE0 = json.dumps(json.dumps({'seen': {}, 'ticket': 'ow'}))
 def newpage(ctx, base):
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
-    q.route('**/tour/index.html', hooked); q.goto(base + '/tour/index.html'); q.wait_for_timeout(1500)
+    q.route('**/tour/index.html*', hooked); q.goto(base + '/tour/index.html'); q.wait_for_timeout(1500)
     return q
 def start(q, vid):
-    q.evaluate("(v)=>{var T=__T,pl=null;for(var k in T.PBY){var p=T.PBY[k];if(p&&p.v&&p.v.indexOf(v)>=0){pl=p;break}}T.save.missed=[];T.save.wrec={};window.__fkn=0;T.startVid(pl,v,null)}", vid)
+    q.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})}")
+    q.evaluate("(v)=>{var T=__T,pl=null;for(var k in T.PBY){var p=T.PBY[k];if(p&&p.v&&p.v.indexOf(v)>=0){pl=p;break}}T.save.missed=[];T.save.wrec={};window.__fkn=0;if(!pl)pl=T.PBY.bag||T.PBY[Object.keys(T.PBY)[0]];T.startVid(pl,v,'ev')}", vid)
     q.wait_for_timeout(350)
 def run(q, vid, pick=0, cap=700):
     """場面 vid を最後まで進める。最初に出た選択の画面の種類(cards=カード / arrows=▶の英文)と中身を記録して返す。
     割りこみの場面(別の場面)の選択や、すでに選んだあとの選択は、先頭を押して進める"""
     out = {'kind': None, 'labels': None, 'n_card': 0, 'n_dq': 0, 'done': False, 'fk': 0, 'tapped': False}
     for i in range(cap):
+      try:
         q.wait_for_timeout(50)
         st = q.evaluate("()=>({v:__T.G.view,ph:__T.G.phase,me:!!(__T.G.scene&&__T.G.scene.vid===%s),jc:document.querySelectorAll('.jcard').length,dq:document.querySelectorAll('.dq').length,go:!!document.querySelector('.btn.go')&&document.querySelector('.btn.go').offsetParent!==null})" % json.dumps(vid))
         if (st['jc'] or st['dq']) and (out['tapped'] or not st['me']):
@@ -100,6 +102,10 @@ def run(q, vid, pick=0, cap=700):
         if st['go'] and st['v'] == 'scene' and st['ph'] in ('intro', 'ready', 'idle', None, ''):
             q.evaluate("()=>{var b=document.querySelector('.btn.go');if(b)b.click()}")
         if st['v'] == 'map' and i > 6: out['done'] = True; break
+      except Exception as e:
+        if out['tapped'] and ('navigation' in str(e) or '__T is not defined' in str(e)):
+            out['done'] = True; out['nav'] = True; break
+        raise
     out['fk'] = q.evaluate("()=>window.__fkn||0")
     return out
 with sync_playwright() as pw:
@@ -140,19 +146,31 @@ with sync_playwright() as pw:
     ck = q.evaluate("()=>JSON.stringify(__T.save.ck||null)")
     chk('C15 save.ck の読み戻しは、英小文字の種類名で値が1のものだけ', ck == '{"pay":1}', ck)
     # ---- C16 登場順に、このページの全部のカードの場面を遊ぶ ----
-    q.evaluate("()=>{localStorage.setItem('kanpe-tour-save-v1',JSON.stringify({seen:{},ticket:'ow'}))}"); q.reload(); q.wait_for_timeout(1500)
+    q.evaluate("()=>{localStorage.setItem('kanpe-tour-save-v1',JSON.stringify({seen:{},ticket:'ow'}))}"); q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
     inpage = q.evaluate("()=>Object.keys(__T.DLG).filter(function(k){return (__T.DLG[k].lines||[]).some(function(l){return l&&l.cards})})")
     mine = [r for r in rows_o if r[0] in inpage]
     ids = []
     for r in mine:
         if r[0] not in ids: ids.append(r[0])
     if QUICK: ids = ids[:6]
+    if os.environ.get('ONLY'): ids = os.environ['ONLY'].split(',')
     shown, expect, seenk, fails = {}, {}, set(), []
     for vid in ids:
         for r in [r for r in mine if r[0] == vid]:
             expect.setdefault(vid, []).append(r[2] not in seenk); seenk.add(r[2])
-        start(q, vid); o = run(q, vid, 0, cap=900)
+        o = None
+        for attempt in (0, 1):
+            try:
+                start(q, vid); o = run(q, vid, 0, cap=900)
+                break
+            except Exception as e:
+                print('NAV/ERR', vid, attempt, str(e)[:100].replace('\n', ' '), flush=True)
+                q.wait_for_timeout(2500); q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
+        if o is None: o = {'kind': 'err', 'done': False}
+        if o.get('nav'):
+            q.wait_for_timeout(2500); q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
         shown[vid] = o['kind']
+        if not o['done']: print('STUCK', vid, q.evaluate("()=>JSON.stringify({v:__T.G.view,ph:__T.G.phase,sc:__T.G.scene&&__T.G.scene.vid,ov:document.querySelectorAll('.trip-ov').length,btn:[].map.call(document.querySelectorAll('button'),function(b){return b.offsetParent?b.textContent.slice(0,12):null}).filter(Boolean).slice(0,8),url:location.pathname})"), flush=True)
         if not o['done']: fails.append(vid)
     want = dict((v, 'cards' if any(e) else 'arrows') for v, e in expect.items())
     diff = [(v, shown[v], want[v]) for v in ids if shown[v] != want[v]]

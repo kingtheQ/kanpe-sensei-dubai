@@ -106,7 +106,7 @@ with sync_playwright() as pw:
     sv = q.evaluate("()=>({seen:__T.save.seen,view:__T.G.view,keys:Object.keys(__T.save).sort(),ev:__T.save.ev})")
     chk('C1 1回目: 最後まで遊べて save.seen[nbo_ev_shop1]=1・終わると地図へもどる', sv['seen'].get('nbo_ev_shop1') == 1 and sv['view'] == 'map', sv['seen'])
     chk('C2 1回目: 10ターン全部に到達(カンペの状態を10回通った)', sorted(tr.keys()) == list(range(10)), sorted(tr.keys()))
-    chk('C3 1回目: 画面に出た日本語はカードの単語だけ(%s)' % '／'.join(cl), cl == ['小さなかご', 'カラフルな布'] and not any(JP.search(m) for m in msgs if m != 'マサイマーケット。布やかごのお店がならんでいる。'), [m for m in msgs if JP.search(m)][:2])
+    chk('C3 1回目: 画面に出た日本語はカードの単語だけ(%s)' % '／'.join(cl), cl == ['Basket', 'Cloth'] and not any(JP.search(m) for m in msgs if m != 'マサイマーケット。布やかごのお店がならんでいる。'), [m for m in msgs if JP.search(m)][:2])
     chk('D1 1回目: ルルは最後までいて(OUT.lvis=1)、全ターンでヘルプが出る', all(tr[i]['lv'] == 1 and tr[i]['help'] for i in range(10)), [(i, tr[i]['lv'], tr[i]['help']) for i in range(10) if not (tr[i]['lv'] == 1 and tr[i]['help'])])
     chk('D2 1回目: 話者の入れかわり 店主→客1→客1→客2→客2→客3→客3→客4→客4→店主', [tr[i]['sp'] for i in range(10)] == ['nbo_keeper', 'nbo_c1', 'nbo_c1', 'nbo_c2', 'nbo_c2', 'nbo_c3', 'nbo_c3', 'nbo_c4', 'nbo_c4', 'nbo_keeper'], [tr[i]['sp'] for i in range(10)])
     chk('C4 1回目: 店主の最後の一言(ごほうび)まで出た', shown('Wonderful! Please take this little basket. It is my thank-you gift.', msgs) and shown('Thank you! Every basket and cloth has a price tag. We take cash and M-Pesa. I will be back soon!', msgs), '')
@@ -119,7 +119,7 @@ with sync_playwright() as pw:
     sv = q.evaluate("()=>({seen:__T.save.seen,view:__T.G.view})")
     chk('C5 2回目: 最後まで遊べて save.seen[rvn_ev_shop2]=1・終わると地図へもどる', sv['seen'].get('rvn_ev_shop2') == 1 and sv['view'] == 'map', sv['seen'])
     chk('C6 2回目: 12ターン全部に到達', sorted(tr.keys()) == list(range(12)), sorted(tr.keys()))
-    chk('C7 2回目: 画面に出た日本語はカードの単語だけ(%s)' % '／'.join(cl), cl == ['手袋', 'ぼうし'] and not any(JP.search(m) for m in msgs if not m.startswith('サンタクロース村')), [m for m in msgs if JP.search(m)][:2])
+    chk('C7 2回目: 画面に出た日本語はカードの単語だけ(%s)' % '／'.join(cl), cl == ['Gloves', 'Hat'] and not any(JP.search(m) for m in msgs if not m.startswith('サンタクロース村')), [m for m in msgs if JP.search(m)][:2])
     lv = [tr[i]['lv'] for i in range(12)]; hp = [tr[i]['help'] for i in range(12)]
     chk('D3 2回目: ルルは 0〜3番目はいて、4〜10番目はいない(OUT.lvis=0)、11番目で戻る', lv == [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1], lv)
     chk('D4 2回目: ヘルプは ルルがいる間(0〜3・11)だけ出て、いない間(4〜10)は出ない', hp == [True] * 4 + [False] * 7 + [True], hp)
