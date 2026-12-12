@@ -95,4 +95,4 @@ balance187・carl167・carl168・check056・check165・entry174・phocard128・r
 
 ## プッシュ
 
-プッシュ前に origin/main を取り直し、先頭が着手時と同じ 11dc3c3 のままであることを確認した（取り込む差分なし）。mainへプッシュする。
+プッシュ前に origin/main を取り直し、先頭が着手時と同じ 11dc3c3 のままであることを確認した（取り込む差分なし）。mainへプッシュした（f135bfb）。
