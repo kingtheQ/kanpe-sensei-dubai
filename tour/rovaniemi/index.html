@@ -2314,6 +2314,88 @@ var TRIP=(function(){
  function say(text){try{if(hooks.say)hooks.say(text)}catch(e){}}
  function syncUI(){try{if(hooks.ui)hooks.ui()}catch(e){}}   /* 休養日の入口(合宿ボタン)の出し入れを、ページに知らせる */
  function fx(n){try{if(hooks.fx)hooks.fx(n)}catch(e){}}
+ /* ---------- 滞在日・到着日の出発を、スタッフが断る場面(タスク196) ----------
+    出る場所: 各都市の「出発」タブ(refuseTab)と、世界マップの搭乗ゲート(gateRefusal)。次の区間の出発日(LEGS の表の日)が今日より先のときだけ。本当の出発日には出ない。
+    断られても日は続く: 旅の記録(kanpe-trip-v1)・場面の記録(kanpe-tour-save-v1)・お金・DAY・夜の1枚には一切触れない。繰り返しの数だけ別のキー kanpe-stay196-v1 に持つ。
+    台詞・絵・声の対応は tour-src/stayref_data.py(ビルドが STAYREF_JSON に入れる)。 */
+ var SREF={"c":{"NBO":{"sp":"nbo:qr_checkin","img":"n139h114-qr_checkin","spid":"qr_checkin","pg":"tour","how":"flight","arr":"Welcome to Nairobi! But you have just landed. Your ticket needs one full day here.","tom":"Not today, my friend! Your flight is tomorrow. Please enjoy Nairobi first.","later":"Too early, my friend! Your flight is not today. Enjoy Nairobi!","again":"Not yet, my friend. Another day!"},"DOH":{"sp":"doh:d_ck","img":null,"spid":"d_ck","pg":"doha","how":"flight","arr":"Welcome to Doha, sir. You arrived today. Your ticket needs one full day here.","tom":"I am sorry, sir. Your flight is tomorrow. Today, please enjoy Doha.","later":"I am sorry, sir. Today is not your flight day. Please enjoy Doha.","again":"Not today, sir. Thank you for waiting."},"RVN":{"sp":"rvn:r_ck1","img":null,"spid":"r_ck1","pg":"rovaniemi","how":"flight","arr":"You just arrived. One full day here first. That is your ticket.","tom":"Not today. Your flight is tomorrow. Go and see the snow.","later":"Not today. It is too early for your flight. Enjoy Lapland.","again":"Still no. Another day."},"ATH":{"sp":"ath:a_ck","img":"hexit-officer","spid":"a_ck","pg":"athens","how":"flight","arr":"Welcome to Athens! Already leaving? No, no. Your ticket needs one full day first.","tom":"Ah, not today, my friend! Your flight is tomorrow. Go and see the old temple!","later":"Not yet, my friend! This is not your flight day. Take it slowly!","again":"Again? Ha! Not today, my friend."},"FCO":{"sp":"rom:m_tk","img":"hexit-officer","spid":"m_tk","pg":"rome","how":"train","arr":"Eh, you just arrived! Your ticket needs one full day in Rome, my friend.","tom":"Not today! Your train is tomorrow. Today, gelato!","later":"Not today! This is not your train day. Enjoy Rome first!","again":"Again? No, no, no. Not today!"},"ZRH":{"sp":"zur:z_window","img":"n145h114-z_window","spid":"z_window","pg":"zurich","how":"train","arr":"Welcome to Zurich. You arrived today. Your ticket needs one full day here.","tom":"Sorry, not today. Your train is tomorrow. Please come back then.","later":"Sorry, it is too early. This is not your train day.","again":"Not today. Thank you."},"FRA":{"sp":"fra:f_ticket","img":"n145h56-f_ticket","spid":"f_ticket","pg":"frankfurt","how":"train","arr":"You just arrived. The rule is clear: one full day here first.","tom":"No. Your train is tomorrow. Please come back tomorrow.","later":"No. This is not your train day. Please check your ticket.","again":"Same answer. Not today."},"LON":{"sp":"lon:l_ck","img":"n146h56-lon_ck","spid":"l_ck","pg":"london","how":"flight","arr":"Sorry, I am afraid you have only just arrived. Your ticket needs one full day in London.","tom":"Sorry, not today, I am afraid. Your flight is tomorrow. A lovely day for a walk, though.","later":"Sorry, I am afraid it is too early. This is not your flight day.","again":"Sorry, still not today. Thank you for understanding."},"LIS":{"sp":"lis:l_ck","img":"n146h56-lis_ck","spid":"l_ck","pg":"lisbon","how":"flight","arr":"Welcome to Lisbon! Please, slowly. Your ticket needs one full day here first.","tom":"Not today, my dear. Your flight is tomorrow. Today, enjoy the city.","later":"Not yet. This is not your flight day. Lisbon is waiting for you!","again":"Slowly, slowly. Not today."},"JFK":{"sp":"nyc:n_ticket","img":"n147h114-ticket","spid":"n_ticket","pg":"newyork","how":"flight","arr":"Whoa, you just landed! One full day in New York first. That is the ticket.","tom":"Not today! Your flight is tomorrow. Go see the city!","later":"Not today, buddy! Wrong day. Go see the city!","again":"Still not today, buddy. Next!"},"HNL":{"sp":"hnl:h_ticket","img":"n150h56-h_ticket","spid":"h_ticket","pg":"honolulu","how":"flight","arr":"Aloha! You just arrived. Your ticket needs one full day here. Relax!","tom":"Not today, friend. Your flight is tomorrow. Go enjoy the beach!","later":"Not today, friend. Too early for your flight. Beach time!","again":"Not today, friend. No hurry!"},"SYD":{"sp":"syd:s_check","img":"n151h114-check","spid":"s_check","pg":"sydney","how":"flight","arr":"G'day! You only just landed. Your ticket needs one full day here, mate.","tom":"Not today, mate. Your flight is tomorrow. No worries!","later":"Not today, mate. Too early for your flight. Take it easy!","again":"Still not today, mate."},"SIN":{"sp":"sin:sg_check","img":"n153h114-check","spid":"sg_check","pg":"singapore","how":"flight","arr":"You have just arrived. The rule: this ticket needs one full day here.","tom":"Not today. Your flight is tomorrow. Please check your ticket.","later":"Sorry, too early. This is not your flight day. Please check the date on your ticket.","again":"Not today. Please check the date again."},"BKK":{"sp":"bkk:b_ck","img":"n152h56-ck","spid":"b_ck","pg":"bangkok","how":"flight","arr":"Welcome to Bangkok! Please stay one full day first. That is your ticket.","tom":"Not today, sir. Your flight is tomorrow. Please enjoy Bangkok!","later":"Not yet, sir. This is not your flight day. Please enjoy Bangkok!","again":"Not yet, sir. No hurry. Please enjoy Bangkok."}},"lulu":{"first":"A stop is a stay of twenty-four hours or more. That is our ticket's rule.","arr":["Oops! We just got here.","Oh! Let's look around first."],"tom":["Okay, tomorrow, then!","One more night here."],"later":["We have time. Let's look around.","Not yet. Let's explore!"]}},SRKEY='kanpe-stay196-v1';
+ var PGCODE={tour:'NBO',doha:'DOH',rovaniemi:'RVN',athens:'ATH',rome:'FCO',zurich:'ZRH',frankfurt:'FRA',london:'LON',lisbon:'LIS',newyork:'JFK',honolulu:'HNL',sydney:'SYD',singapore:'SIN',bangkok:'BKK'};
+ var ARRGRP={NBO:'nbo_arr',DOH:'doh_arr',RVN:'rvn_arr',ATH:'ath_arr',FCO:'rom_arr',ZRH:'zur_arr',FRA:'fra_arr',LON:'lon_arr',LIS:'lis_arr',JFK:'nyc_arr',HNL:'hnl_arr',SYD:'syd_arr',SIN:'sin_arr',BKK:'bkk_arr'};
+ /* 断る場面を出すか。出すなら {code:いる都市, kind:'arr'(到着した日)|'tom'(滞在日・出発は明日)|'later'(滞在日・出発はもっと先), day, td}。出さないなら null。
+    条件: 旅の最中・その日を遊んでいる間(ph==='day')・いる都市から出る次の区間があり、その出発日が今日(表の日 td)より先 */
+ function stayRefusal(){
+  try{
+   var s=S();if(!SREF||!s.tk||!exists()||s.ph!=='day')return null;
+   var i=firstOpen();if(i<0)return null;
+   var l=s.legs[i],li=legInfo(i);
+   if(!l||!li||l.fr!==here()||!has(SREF.c,l.fr)||!(li.td>s.td))return null;
+   var arr=has(ARRGRP,l.fr)&&groupTd(ARRGRP[l.fr])===s.td;
+   return {code:l.fr,kind:arr?'arr':(li.td-s.td===1?'tom':'later'),day:s.day,td:s.td}
+  }catch(e){return null}}
+ function srRead(){var o=null;try{o=JSON.parse(localStorage.getItem(SRKEY)||'null')}catch(e){}return o&&typeof o==='object'?o:{}}
+ function srWrite(o){try{localStorage.setItem(SRKEY,JSON.stringify(o))}catch(e){}}
+ /* 今回の版を決めて数える。同じ日(DAY)の2回目からは短い1行(again)。旅で初めて(f が無い)のフルの版だけ、ルルが24時間ルールの言葉を言う。
+    gate=世界マップのゲート(ルルがいない)。ゲートでは f を使わない=ルールの言葉は、次に出るタブの場面まで取っておく。DAY が戻っていたら新しい旅なので数え直す。 */
+ function srPlan(ref,gate){
+  var s=S(),r=srRead(),c=SREF.c[ref.code];
+  if(typeof r.d==='number'&&r.d>s.day)r={};
+  var same=r.d===s.day&&(r.n|0)>=1,mode=same?'short':'full',first=!r.f,lulu='';
+  if(mode==='full'&&!gate){
+   if(first)lulu=SREF.lulu.first;
+   else{var pool=SREF.lulu[ref.kind]||[];if(pool.length)lulu=pool[(s.day+ref.code.charCodeAt(0))%pool.length]}}
+  r.d=s.day;r.n=same?(r.n|0)+1:1;r.a=(r.a|0)+1;if(mode==='full'&&!gate)r.f=1;srWrite(r);
+  return {mode:mode,line:mode==='short'?c.again:c[ref.kind],lulu:lulu,c:c,ref:ref}}
+ function gateRefusal(){var ref=stayRefusal();if(!ref)return null;var p=srPlan(ref,true);return p.line}
+ function srSay(who,text,pitch,cb){
+  try{
+   if(who==='lulu'&&typeof sayLulu==='function')sayLulu(text,(typeof AZV!=='undefined'&&AZV&&AZV.luStd)||1,(typeof PREF!=='undefined'&&PREF.pitch)?Math.min(2,PREF.pitch):1,cb);
+   else if(typeof sayAs==='function')sayAs(who,text,1,pitch||1,cb);
+   else if(cb)cb()
+  }catch(e){if(cb)cb()}}
+ var SRCSS='.sr-ov{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-end;justify-content:center;padding:0 0 14px;box-sizing:border-box;cursor:pointer;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif}'
+ +'.sr-card{display:flex;align-items:flex-end;gap:10px;width:min(94vw,430px);box-sizing:border-box;padding:10px 12px;border:4px solid #2a1a10;border-radius:8px;background:#fff6d8;color:#10131f;box-shadow:0 5px 0 #2a1a10;text-align:left}'
+ +'.sr-pic{flex:none;width:76px;height:96px;display:flex;align-items:flex-end;justify-content:center}'
+ +'.sr-pic img,.sr-pic canvas{max-width:100%;max-height:100%;width:auto;height:auto;image-rendering:pixelated;display:block}'
+ +'.sr-txt{flex:1;min-width:0}.sr-staff{margin:0;font-size:clamp(15px,4.4vw,18px);font-weight:800;line-height:1.45}'
+ +'.sr-lulu{margin:8px 0 0;font-size:clamp(14px,4.1vw,17px);font-weight:800;line-height:1.4;color:#136a5e}.sr-lulu b{display:block;font-size:10px;letter-spacing:.14em;color:#136a5e}'
+ +'.sr-hint{margin-top:4px;font-size:12px;color:#7a6a40;text-align:right;animation:tripbl 1.2s steps(2) infinite}';
+ function srPic(box,c){
+  var showSP=function(){
+   try{var sp=typeof SP!=='undefined'&&SP[c.spid];if(!sp||!sp.m||!sp.m[0])return false;
+    var map=sp.m[0][0],pal=sp.m[0][1],px=4,cv=document.createElement('canvas');cv.width=map[0].length*px;cv.height=map.length*px;var g=cv.getContext('2d');
+    for(var r=0;r<map.length;r++)for(var k=0;k<map[r].length;k++){var ch=map[r].charAt(k);if(ch!=='.'){g.fillStyle=pal[ch]||'#f0f';g.fillRect(k*px,r*px,px,px)}}
+    box.textContent='';box.appendChild(cv);return true}catch(e){return false}};
+  if(c.img&&typeof ARTBASE!=='undefined'){var im=new Image();im.alt='';im.onerror=function(){if(!showSP())box.textContent=''};im.src=ARTBASE+'npc/'+c.img+'.png';box.appendChild(im);return}
+  showSP()}
+ /* 場面: スタッフの1言(+ルルの1言)。タップで進む。短い版は1言だけで、読み終わると少しして自分で閉じる */
+ function showRef(ref){
+  if(document.querySelector('.sr-ov'))return true;
+  var p=srPlan(ref,false);
+  if(!document.getElementById('srcss')){var st0=document.createElement('style');st0.id='srcss';st0.textContent=SRCSS;document.head.appendChild(st0)}
+  var o=document.createElement('div');o.className='sr-ov';o.setAttribute('role','dialog');o.tabIndex=-1;
+  var card=E('div','sr-card'),pic=E('div','sr-pic'),tx=E('div','sr-txt'),sl=E('p','sr-staff',p.line),hint=E('div','sr-hint','▶');
+  card.appendChild(pic);tx.appendChild(sl);tx.appendChild(hint);card.appendChild(tx);o.appendChild(card);document.body.appendChild(o);
+  srPic(pic,p.c);
+  var step=0,done=false,tm=0;
+  function stop(){try{if(typeof stopSay==='function')stopSay()}catch(e){}}
+  function close(){if(done)return;done=true;clearTimeout(tm);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true)}
+  function next(){
+   if(done)return;clearTimeout(tm);
+   if(step===0&&p.lulu){
+    step=1;stop();var lu=E('p','sr-lulu');lu.appendChild(E('b','','LULU'));lu.appendChild(document.createTextNode(p.lulu));tx.insertBefore(lu,hint);
+    srSay('lulu',p.lulu,1,null);return}
+   close()}
+  function kd(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();next()}else if(ev.key==='Escape'){ev.preventDefault();close()}}
+  o.addEventListener('click',next);document.addEventListener('keydown',kd,true);
+  try{o.focus({preventScroll:true})}catch(e){}
+  var pitch=(typeof SP!=='undefined'&&SP[p.c.spid]&&SP[p.c.spid].pitch)||1;
+  srSay(p.c.sp,p.line,pitch,function(){if(p.mode==='short'&&!done&&step===0)tm=setTimeout(close,700)});
+  return true}
+ /* 「出発」タブを押したとき(build.py が、鍵のかかったタブのブザーの前に呼ぶ)。出したら true(ブザーは鳴らさない) */
+ function refuseTab(mode){
+  if(mode!=='dep')return false;
+  var ref=stayRefusal();if(!ref||PGCODE[PAGE]!==ref.code)return false;
+  return showRef(ref)}
  /* ---- 搭乗券 ---- */
  function passEl(i,cls){
   var l=legInfo(i),s=S(),a=AIRP[l.fr],b=AIRP[l.to],d=E('div','tp tp-'+(l.sep?'sep':(s.tk||'ow'))+(cls?' tp-'+cls:''));
@@ -2661,7 +2743,8 @@ var TRIP=(function(){
   lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,artOf:artOf,artReady:artReady,artPhoto:artPhoto,PHW:PHW,PHH:PHH,mini:mini,passEl:passEl,
   calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
-  migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard}
+  migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
+  stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,STAYREF:SREF,SRKEY:SRKEY}
 })();
 
 try{window.TRIP=TRIP}catch(e){}
@@ -4486,7 +4569,7 @@ var MODES={arr:{p:PLACES_ARR,b:'🛬 到着',h:'ドバイに到着<small>入国�
  city:{p:PLACES_CITY,b:'🏙 街',h:'ドバイの街<small>バスで出かけよう・実在の場所</small>',snd:'city'},
  dep:{p:PLACES_DEP,b:'🛫 出発',h:'ドバイから出発<small>チェックインから機内まで</small>',snd:'map'}};
 function refreshCityBtn(){
- var bar=$m('modeBar');if(!bar.childNodes.length){Object.keys(MODES).forEach(function(k){var b=el('button','mbtn',MODES[k].b);b.type='button';b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){try{Snd.jingle('buzz')}catch(e){}return}if(G.view==='map'&&MODE!==k)setMode(k)});bar.appendChild(b)})}
+ var bar=$m('modeBar');if(!bar.childNodes.length){Object.keys(MODES).forEach(function(k){var b=el('button','mbtn',MODES[k].b);b.type='button';b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}if(G.view==='map'&&MODE!==k)setMode(k)});bar.appendChild(b)})}
  bar.querySelectorAll('.mbtn').forEach(function(b){b.classList.toggle('on',b.dataset.m===MODE)});
  var h=document.querySelector('#mapView .mapbar h1');if(h)h.innerHTML=MODES[MODE].h;
  mapEl.classList.toggle('dense',MODE==='city')}

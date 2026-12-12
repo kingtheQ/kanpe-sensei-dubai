@@ -708,3 +708,8 @@
 - 配線：`art.js` の ART.zur～・ART.fraf～、`build.py` の SPZ・SPF（`SP[k].png`）、`speaker_gender.py`（SPRITE_GENDER 44点・SPEAKER_ART 22話者）。声の性別との食い違いは0人。
 - 確認：`python3 -B tour-src/tests/test_npc145.py`（頭身の実測一覧つき）。報告：`docs/pm/deliverables/145-staff-art3-report-v1.md`。作り直しには `pip install cmudict` が要る（無いと全ページの発音データが欠ける）。
 - 未確認：実機の見え方・マイク。参考にしたURL：なし（リポジトリの実物で確認）。
+
+## 今回（12/12）タスク196でやったこと（滞在日の出発を断る場面）
+- `tour-src/trip.js` に `stayRefusal/refuseTab/gateRefusal`、台詞データは `tour-src/stayref_data.py`（14都市×4本＋ルル）。出発タブとワールドマップのゲートで断る。保存は `kanpe-stay196-v1` のみ。
+- 確認：`python3 -B tour-src/tests/test_stayref196.py`（183 OK）。報告：`docs/pm/deliverables/196-report-v1.md`（判断待ち5件）。
+- 未確認：実機の声・見え方、事前生成MP3（Azureの鍵が必要）。参考にしたURL：なし（リポジトリの実物で確認）。
