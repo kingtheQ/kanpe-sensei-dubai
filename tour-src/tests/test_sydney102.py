@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     chk('モードごとの場面数 到着4・街3・出発3', sorted(cnt.values()) == [3, 3, 4], cnt)
     pg.click('#chkBtn'); pg.wait_for_timeout(300); panel = pg.inner_text('#chkPan')
     chk('チェックモードの場面一覧に10場面すべてが出る', all(v in panel for v in ALL), [v for v in ALL if v not in panel])
-    chk('チェックモード: ホノルル(101)へ戻れるリンクがある', 'ホノルルへ' in panel)
+    chk('チェックモード: ホノルル(101)へ戻れるリンクがある', '前の都市: ホノルル' in panel)   # タスク199: 前の都市/次の都市(全都市インデックスの並び)
     ctx.close()
     for path in ['/tour/index.html', '/tour/frankfurt/index.html', '/tour/sydney/index.html', '/world/index.html']:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + path); pg.wait_for_timeout(900)
@@ -102,7 +102,13 @@ wd = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
 chk('世界地図: シドニーの点がある', "sydney:{n:'シドニー'" in wd and "../tour/sydney/" in wd)
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の表: SYD・syd_arr/syd_city/syd_dep', all(s in tj for s in ['SYD:{id:\'sydney\'', 'syd_arr', 'syd_city', 'syd_dep']))
-chk('チェックモード: ホノルルからシドニーへのリンク(101と接続)', 'sydney/?check=1' in open(os.path.join(ROOT, 'tour/honolulu/index.html'), encoding='utf-8').read())
+def _cidx_order():   # タスク199: 前の都市/次の都市は手書きでなく、全都市インデックス(CIDX。旅の順)の並びから作る
+    import json as _j
+    _t = open(os.path.join(ROOT, 'tour/index.html'), encoding='utf-8').read()
+    return [c['id'] for c in _j.loads(re.search(r'var CIDX=(\{.*?\});var CIDXCNT', _t, re.S).group(1))['cities']]
+def _adjacent(a, b):
+    o = _cidx_order(); return abs(o.index(a) - o.index(b)) == 1
+chk('チェックモード: ホノルルからシドニーへのリンク(101と接続)', _adjacent('honolulu', 'sydney'))
 chk('世界マップ: ホノルル⇄シドニーの道がある(101と接続)', ("honolulu:['sydney']" in wd or "honolulu:['newyork','sydney']" in wd) and ("sydney:['honolulu']" in wd or "sydney:['honolulu','singapore']" in wd))
 chk('旅の表: ホノルルの出発先がシドニー(HNL・SYD とも IMPL)', 'HNL:1' in tj and 'SYD:1' in tj)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)

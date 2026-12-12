@@ -119,7 +119,7 @@ with sync_playwright() as pw:
     chk('モードごとの場面数 到着4・街4(132でカラオケ受付が加わった。178でカラオケボックスは街の場所から外れた)・出発3', sorted(cnt.values()) == [3, 4, 4], cnt)
     pg.click('#chkBtn'); pg.wait_for_timeout(300); panel = pg.inner_text('#chkPan')
     chk('チェックモードの場面一覧に10場面すべてが出る', all(v in panel for v in ALL), [v for v in ALL if v not in panel])
-    chk('チェックモード: シドニー(102)へ戻れるリンクがある', 'シドニーへ' in panel)
+    chk('チェックモード: シドニー(102)へ戻れるリンクがある', '前の都市: シドニー' in panel)   # タスク199: 前の都市/次の都市(全都市インデックスの並び)
     ctx.close()
     for path in ['/tour/index.html', '/tour/sydney/index.html', '/tour/singapore/index.html', '/world/index.html']:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + path); pg.wait_for_timeout(900)
@@ -140,10 +140,16 @@ chk('旅の表: SIN・sin_arr/sin_city/sin_dep・場所の鍵・時刻', all(s i
 chk('旅の表: SIN が IMPL(場面のある空港)に入っている', re.search(r"var IMPL=\{[^}]*SIN:1", tj) is not None)
 chk('旅の表: MODEGRP に singapore の arr/dep/city がある', all(("singapore:'sin_%s'" % k) in tj for k in ['arr', 'dep', 'city']))
 sy = open(os.path.join(ROOT, 'tour/sydney/index.html'), encoding='utf-8').read()
-chk('チェックモード: シドニーからシンガポールへのリンク(102と接続)', 'singapore/?check=1' in sy)
+def _cidx_order():   # タスク199: 前の都市/次の都市は手書きでなく、全都市インデックス(CIDX。旅の順)の並びから作る
+    import json as _j
+    _t = open(os.path.join(ROOT, 'tour/index.html'), encoding='utf-8').read()
+    return [c['id'] for c in _j.loads(re.search(r'var CIDX=(\{.*?\});var CIDXCNT', _t, re.S).group(1))['cities']]
+def _adjacent(a, b):
+    o = _cidx_order(); return abs(o.index(a) - o.index(b)) == 1
+chk('チェックモード: シドニーからシンガポールへのリンク(102と接続)', _adjacent('sydney', 'singapore'))
 chk('世界マップ: シドニー⇄シンガポールの道がある(102と接続)', "sydney:['honolulu','singapore']" in wd and "singapore:['sydney','bangkok']" in wd)
 chk('世界マップ: シンガポール⇄バンコクの道がある(104と接続)', "bangkok:['singapore','haneda']" in wd)   # タスク162(B10): バンコクの道に帰国便の羽田を足した
-chk('チェックモード: シンガポール→バンコク・バンコク→シンガポールのリンク(104と接続)', 'bangkok/?check=1' in sg and 'singapore/?check=1' in open(os.path.join(ROOT, 'tour/bangkok/index.html'), encoding='utf-8').read())
+chk('チェックモード: シンガポール→バンコク・バンコク→シンガポールのリンク(104と接続)', _adjacent('singapore', 'bangkok'))
 chk('最後の場面(sin_dep_gate1)が終わると世界マップへ戻る', "S.vid==='sin_dep_gate1'" in sg and "worldMark('singapore')" in sg)
 chk('シドニーの最後の場面(syd_dep_gate1)から世界マップへ(つなぎは世界マップの道で行う)', "S.vid==='syd_dep_gate1'" in sy)
 vs = open(os.path.join(ROOT, 'docs/pm/deliverables/127-voice-speakers.md'), encoding='utf-8').read()

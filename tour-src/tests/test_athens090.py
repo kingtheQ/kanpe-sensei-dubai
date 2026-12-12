@@ -29,6 +29,15 @@ chk('093: 出発の係員はカウンター上面(y=595)で切る', 'clip:595}' 
 chk('093: タベルナの店員は左(戸口 x30〜240)・おみやげ屋は右の壁ぎわ(x>1100)', re.search(r"a_waiter:\{[^}]*x:150,", art('athcafe')) is not None and re.search(r"a_shop:\{[^}]*x:1140,", art('athshop')) is not None)
 chk('093: ホテルの3人は一面のベッド(y745〜)の奥の縁(足もと y=752)', len(re.findall(r"by:752", art('athhotel'))) == 3)
 import data
+
+def _cidx_order(rel):   # タスク199: 前の都市/次の都市は手書きでなく、ページの全都市インデックス(CIDX)の並びから作る
+    import json as _j
+    t = open(os.path.join(ROOT, rel), encoding='utf-8').read()
+    m = re.search(r'var CIDX=(\{.*?\});var CIDXCNT', t, re.S)
+    return [c['id'] for c in _j.loads(m.group(1))['cities']]
+def _adjacent(a, b):
+    o = _cidx_order('tour/%s/index.html' % a if a != 'nbo' else 'tour/index.html')
+    return abs(o.index(a) - o.index(b)) == 1
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('場面は10本', sorted(SC) == sorted(ALL), len(SC))
 txt = []
@@ -85,5 +94,5 @@ chk('マイク: MICBIG_IMG が mic-large-v1.png', "MICBIG_IMG='assets/art/mic-la
 chk('マイク: 箱の大きさ84x119は変えていない', re.search(r'\.declmic\{[^}]*width:84px', w) is not None or '84' in w)
 wd = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
 chk('世界地図: アテネの点とロヴァニエミからの道', "athens:{n:'アテネ'" in wd and "rovaniemi:['doha','athens']" in wd)
-chk('チェックモード: ロヴァニエミからアテネへのリンク', "athens/?check=1" in open(os.path.join(ROOT, 'tour/rovaniemi/index.html'), encoding='utf-8').read())
+chk('チェックモード: ロヴァニエミからアテネへのリンク(タスク199: 全都市インデックスの並びで隣り合う=前の都市/次の都市のリンクになる)', _adjacent('rovaniemi', 'athens') and "'次の都市'" in open(os.path.join(ROOT, 'tour/rovaniemi/index.html'), encoding='utf-8').read())
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)

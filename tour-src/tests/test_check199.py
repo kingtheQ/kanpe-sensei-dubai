@@ -5,7 +5,7 @@
 (2) 全インデックス・変更点チェックの「開く」を全部押して、「開けませんでした」が出ない(どのページも)
 (3) ヘルプの「残り○回」「のこり」「つかいきった」「ふっかつ」「強化合宿おわり」「強化合宿へ」が、チェックモード(画面・点検パネル・場面・ヘルプを押した後)にも、全ページのソースにも存在しない。
     ヘルプは通常プレイと同じ「ヘルプ」ボタンで、押しても save.help は動かない
-(4) カールおじさんのテスト入口(カール 1〜4回目・次の移動で出す)が、全14ページの点検パネルの先頭(都市インデックスより前)にある。都市ページで押すと遭遇が始まる
+(4) カールおじさんのテスト入口(カール 1〜4回目・次の移動で出す)が、全14ページの点検パネルの上のほう(都市インデックスのすぐ下・変更点チェックより上)にある。都市ページで押すと遭遇が始まる
 (5) 点検パネルと地図に「合宿」を含む表示は、必ず「旧デモ」と明示されている。ヘルプの回数・強化合宿の語は通常と同じ(出さない)
 (6) セーブ分離: 点検の記録は chk1: だけ。通常のセーブ(見本)は読みも書きも消しもしない
 マイク・実際の声は確認できない(偽物)。"""
@@ -32,6 +32,21 @@ ck = rd('tour-src/check.js')
 chk('1a check.js: 手書きの隣りの都市(OTHER_HREF)・CHKX が無い', 'OTHER_HREF' not in ck and 'CHKX' not in ck)
 bp = rd('tour-src/build.py')
 chk('1b build.py: 手書きの隣りの都市の差しこみ(__OTHER_HREF__・CHKX)が無い', '__OTHER_HREF__' not in bp and '/*CHKX*/' not in bp)
+
+# ---------- (1f) 都市インデックスの並び = 旅の順(スター券の正本ルート trip.js の LEGS.star) ----------
+_tj = rd('tour-src/trip.js')
+_star = re.search(r"star:\[(\[\[.*?\]\])\]\};", _tj, re.S) or re.search(r"star:(\[\[.*?\]\]\])", _tj, re.S)
+_codes = re.findall(r"\['([A-Z]{3})','([A-Z]{3})','[^']*',\d+\]", _tj[_tj.index('star:[['):])
+_ids = dict(re.findall(r"([A-Z]{3}):\{id:'([a-z]+)'", _tj)); _ids['HND'] = 'nbo'; _ids['NBO'] = 'nbo'
+_seq = []
+for _a, _b in _codes:
+    for _c in (_a, _b):
+        _i = _ids.get(_c)
+        if _i and (not _seq or _seq[-1] != _i): _seq.append(_i)
+_seq = [i for n, i in enumerate(_seq) if (i == 'nbo' or i in CITIES) and i not in _seq[:n]]   # 最初に出た順・帰りの羽田(nbo のページ)と乗り継ぎだけの都市(オークランド)は数えない   # 乗り継ぎだけの都市(オークランド)はページがない
+_t = rd('tour/index.html'); _m = re.search(r'var CIDX=(\{.*?\});var CIDXCNT', _t, re.S)
+_order = [c['id'] for c in json.loads(_m.group(1))['cities']]
+chk('1f 全都市インデックスの並びが旅の順(スター券 LEGS.star: %s)と一致' % ' → '.join(_seq), _order == _seq, (_order, _seq))
 
 HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = "window.__T={G:G,save:save,showCue:showCue};"
@@ -60,9 +75,9 @@ with sync_playwright() as pw:
           var cs=[].map.call(cix.querySelectorAll('.cs a.b'),function(a){return a.getAttribute('href')});
           var cur=cix.querySelector('.cs span.cur');
           var all=[].map.call(pan.querySelectorAll('a'),function(a){return {h:a.getAttribute('href'),t:a.textContent}});
-          var carl=pan.querySelector('#chkCarl');
+          var carl=pan.querySelector('#chkCarl'),c149=pan.querySelector('.c149');
           var cb=[].filter.call(pan.querySelectorAll('button'),function(b){return /^カール /.test(b.textContent)||b.textContent==='次の移動で出す'}).map(function(b){return b.textContent});
-          return {cs:cs,cur:cur?cur.textContent:'',all:all,carlFirst:!!carl&&!!(carl.compareDocumentPosition(cix)&Node.DOCUMENT_POSITION_FOLLOWING),cb:cb,
+          return {cs:cs,cur:cur?cur.textContent:'',all:all,carlFirst:!!carl&&!!c149&&!!(carl.compareDocumentPosition(cix)&Node.DOCUMENT_POSITION_PRECEDING)&&!!(carl.compareDocumentPosition(c149)&Node.DOCUMENT_POSITION_FOLLOWING),cb:cb,
                   text:pan.innerText,nidx:cix.querySelectorAll('.rw button').length}}""")
         # (1) リンク: 全部存在する
         miss = []
@@ -95,7 +110,7 @@ with sync_playwright() as pw:
             got.append((a['t'].split(':')[0], tgt))
         chk('1d %s: 前の都市/次の都市がインデックスの並びの隣と一致 %s' % (pg, want), got == want, got)
         # (4) カールの入口
-        chk('4a %s: カールの入口(カール 1〜4回目+次の移動で出す)が点検パネルにあり、都市インデックスより前(先頭側)にある' % pg,
+        chk('4a %s: カールの入口(カール 1〜4回目+次の移動で出す)が点検パネルにあり、都市インデックスのすぐ下・変更点チェックより上にある' % pg,
             info['cb'] == ['カール 1回目', 'カール 2回目', 'カール 3回目', 'カール 4回目', '次の移動で出す'] and info['carlFirst'], info['cb'])
         # (3)(5) 画面の文字
         chk('3b %s: 点検パネルに「残り○回」等の旧表示が無い' % pg, not OLDRE.search(info['text']), OLDRE.findall(info['text'])[:3])

@@ -9,10 +9,10 @@
 場所そのもの=enterPlace / 出来事=start(…,'ev') / CAアナウンス=startPA。"""
 import json, re
 
-# 都市ページ(tour/ 直下=羽田・ナイロビ、tour/<id>/=各都市)。順番は旅の順。ページが増えたらここに1行足す(テストが tour/ の実ディレクトリと突き合わせる)
+# 都市ページ(tour/ 直下=羽田・ナイロビ、tour/<id>/=各都市)。順番は旅の順(スター券の正本ルート=trip.js の LEGS.star: …FRA→LON→LIS→JFK→HNL→SYD→SIN→BKK)。点検パネルの「前の都市／次の都市」もこの並びから作る(タスク199)。ページが増えたらここに1行足す(テストが tour/ の実ディレクトリと突き合わせる)
 CITIES = [('nbo', '羽田・ナイロビ'), ('doha', 'ドーハ'), ('rovaniemi', 'ロヴァニエミ'), ('athens', 'アテネ'), ('rome', 'ローマ'),
-          ('zurich', 'チューリッヒ'), ('frankfurt', 'フランクフルト'), ('honolulu', 'ホノルル'), ('sydney', 'シドニー'),
-          ('singapore', 'シンガポール'), ('newyork', 'ニューヨーク'), ('lisbon', 'リスボン'), ('london', 'ロンドン'), ('bangkok', 'バンコク')]
+          ('zurich', 'チューリッヒ'), ('frankfurt', 'フランクフルト'), ('london', 'ロンドン'), ('lisbon', 'リスボン'),
+          ('newyork', 'ニューヨーク'), ('honolulu', 'ホノルル'), ('sydney', 'シドニー'), ('singapore', 'シンガポール'), ('bangkok', 'バンコク')]
 
 ENDING_WHY = 'エンディングのページは点検モード非対応(開くと通常のセーブに触れる)。本編から通しで確認する'
 _D = json.JSONDecoder()

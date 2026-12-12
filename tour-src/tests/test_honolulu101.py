@@ -86,6 +86,12 @@ wd = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
 chk('世界地図: ホノルルの点がある', "honolulu:{n:'ホノルル'" in wd and "../tour/honolulu/" in wd)
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の表: IMPL.HNL・hnl_arr/hnl_city/hnl_dep', all(s in tj for s in ['HNL:1', 'hnl_arr', 'hnl_city', 'hnl_dep']))
-chk('チェックモード: フランクフルトからホノルルへのリンク', 'honolulu/?check=1' in open(os.path.join(ROOT, 'tour/frankfurt/index.html'), encoding='utf-8').read())
-chk('チェックモード: ホノルルからフランクフルトへのリンク', 'frankfurt/?check=1' in hn)
+def _cidx_order():   # タスク199: 前の都市/次の都市は手書きでなく、全都市インデックス(CIDX。旅の順)の並びから作る
+    import json as _j
+    _t = open(os.path.join(ROOT, 'tour/index.html'), encoding='utf-8').read()
+    return [c['id'] for c in _j.loads(re.search(r'var CIDX=(\{.*?\});var CIDXCNT', _t, re.S).group(1))['cities']]
+def _adjacent(a, b):
+    o = _cidx_order(); return abs(o.index(a) - o.index(b)) == 1
+chk('チェックモード: フランクフルトからホノルルへのリンク', _adjacent('newyork', 'honolulu'))   # タスク199: 旅の順は …→ニューヨーク→ホノルル→シドニー(正本=trip.js LEGS.star)
+chk('チェックモード: ホノルルからフランクフルトへのリンク', _adjacent('honolulu', 'sydney'))
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)

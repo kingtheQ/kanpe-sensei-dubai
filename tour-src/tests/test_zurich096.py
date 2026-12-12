@@ -36,6 +36,15 @@ chk('発車標の別素材: 重ね先(232,226)の背景は発車標の青の中(
 bright = [(x, y) for y in range(44) for x in range(432) if sum(ov.getpixel((x, y))) > 600]
 chk('発車標の別素材: 明るい字の画素がある(行き先と番号)・右端(Hinweis欄 x>=380)には字がない=時刻などを出していない', len(bright) > 100 and not any(x >= 380 for x, y in bright), (len(bright), max(x for x, y in bright)))
 import data
+
+def _cidx_order(rel):   # タスク199: 前の都市/次の都市は手書きでなく、ページの全都市インデックス(CIDX)の並びから作る
+    import json as _j
+    t = open(os.path.join(ROOT, rel), encoding='utf-8').read()
+    m = re.search(r'var CIDX=(\{.*?\});var CIDXCNT', t, re.S)
+    return [c['id'] for c in _j.loads(m.group(1))['cities']]
+def _adjacent(a, b):
+    o = _cidx_order('tour/%s/index.html' % a if a != 'nbo' else 'tour/index.html')
+    return abs(o.index(a) - o.index(b)) == 1
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('場面は10本', sorted(SC) == sorted(ALL), len(SC))
 chk('入国審査・出国審査・搭乗口の場面を作っていない(ID に immig/depimmig/gate が無い・zur_ は10本だけ)', len([x for x in data.D if x['id'].startswith('zur_') and not x['id'].endswith('_ev_merchant') and not x['id'].endswith('_ltfront')]) == 10 and not any(re.search('immig|gate|passport', i) for i in ALL))
@@ -105,7 +114,7 @@ chk('旅の骨組み: 場所10か所が PLACEGRP・THEME・HOUR に入ってい�
 chk('旅の骨組み: MODEGRP の arr/dep/city に zurich', "zurich:'zur_arr'" in tj and "zurich:'zur_dep'" in tj and "zurich:'zur_city'" in tj)
 # 157: 「LEGS/ROWS は変えていない」は 096 当時の未決(PM確認待ち)の見張りだった。157 で正本ルートの表に差し替えたので、スター券の表に ローマ→チューリッヒ→フランクフルト の鉄道2区間が順にあることを見る
 chk('旅の骨組み(157): スター券の LEGS に FCO→ZRH・ZRH→FRA の鉄道区間が続けてある', re.search(r"\['FCO','ZRH','[^']+',\d+\],\['ZRH','FRA','[^']+',\d+\]", re.search(r"var LEGS=\{.*?\n var ROWS", tj, re.S).group(0)) is not None)
-chk('チェックモード: ローマのページからチューリッヒへ・チューリッヒのページからローマへ', "zurich/?check=1" in open(os.path.join(ROOT, 'tour/rome/index.html'), encoding='utf-8').read() and "rome/?check=1" in zu)
+chk('チェックモード: ローマのページからチューリッヒへ・チューリッヒのページからローマへ(タスク199: 全都市インデックスの並びで隣り合う)', _adjacent('rome', 'zurich') and "'次の都市'" in open(os.path.join(ROOT, 'tour/rome/index.html'), encoding='utf-8').read() and "'前の都市'" in zu)
 chk('つなぎ: ローマの出発(rom_dep_*)の次にチューリッヒ到着(旅の骨組みの IMPL に FCO と ZRH・まとまり rom_dep と zur_arr が両方ある)', re.search(r"var IMPL=\{[^}]*FCO:1[^}]*ZRH:1", tj) is not None and 'rom_dep:' in tj and 'zur_arr:' in tj)
 chk('トラム・カフェ・おみやげ・ホテルの環境音の対応(AMBBG)と snd zur', "ztram:'outdoor'" in zu and "zur:'airport'" in zu and "snd:'zur'" in zu)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)

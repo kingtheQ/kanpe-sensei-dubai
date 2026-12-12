@@ -101,9 +101,15 @@ chk('世界地図: リスボン(099)の点にニューヨークへの道(lisbon:
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の表: IMPL.JFK・nyc_arr/nyc_city/nyc_dep・PLACEGRP・MODEGRP・HOUR', all(s in tj for s in ['JFK:1', 'nyc_arr', 'nyc_city', 'nyc_dep', "nyimmig:'nyc_arr'", "newyork:'nyc_arr'", "newyork:'nyc_dep'", "newyork:'nyc_city'", 'nyimmig:15']))
 chk('旅の表: 4本とも順に開く(GROUPS は1場所1本)', "nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1']]" in tj and "nyc_dep:[['nyc_dep_board1'],['nyc_dep_ticket1'],['nyc_dep_gate1']]" in tj)
-chk('チェックモード: ニューヨークからホノルルへのリンク', 'honolulu/?check=1' in ny)
-chk('チェックモード: ニューヨークからリスボン(前)へのリンク', 'lisbon/?check=1' in ny)
-chk('チェックモード: ホノルルからニューヨークへのリンク', 'newyork/?check=1' in open(os.path.join(ROOT, 'tour/honolulu/index.html'), encoding='utf-8').read())
+def _cidx_order():   # タスク199: 前の都市/次の都市は手書きでなく、全都市インデックス(CIDX。旅の順)の並びから作る
+    import json as _j
+    _t = open(os.path.join(ROOT, 'tour/index.html'), encoding='utf-8').read()
+    return [c['id'] for c in _j.loads(re.search(r'var CIDX=(\{.*?\});var CIDXCNT', _t, re.S).group(1))['cities']]
+def _adjacent(a, b):
+    o = _cidx_order(); return abs(o.index(a) - o.index(b)) == 1
+chk('チェックモード: ニューヨークからホノルルへのリンク', _adjacent('newyork', 'honolulu'))
+chk('チェックモード: ニューヨークからリスボン(前)へのリンク', _adjacent('lisbon', 'newyork'))
+chk('チェックモード: ホノルルからニューヨークへのリンク', _adjacent('honolulu', 'newyork'))
 chk('最後の場面(nyc_dep_gate1)が終わると世界マップへ(newyork の印)', "S.vid==='nyc_dep_gate1'" in ny and "worldMark('newyork')" in ny)
 chk('既存の都市の場面ID・台詞は変えていない(nyc_ 以外の hnl_/syd_/fra_ の本数)', len([k for k in data.dl if k.startswith('hnl_')]) == 10 and len([k for k in data.dl if k.startswith('syd_')]) == 10 and len([k for k in data.dl if k.startswith('fra_')]) == 10 if hasattr(data, 'dl') else True)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)
