@@ -1487,6 +1487,16 @@ function cityMapBg(){
  cv.style.imageRendering=(w*(window.devicePixelRatio||1)>=im.naturalWidth)?'pixelated':'auto';
  return true}
 """
+# ---------- タスク198: 都市ごとの1枚の地図(道型UI)。到着/街/出発のタブをやめ、全スポットを1枚の地図に置く(tour-src/onemap.js・onemap_data.py) ----------
+import onemap_data
+def onemap_patch(o, page, modes_of):
+    mo = dict((k, [p['id'] for p in v if 'x' in p]) for k, v in modes_of.items())
+    cfg = onemap_data.config(page, mo)
+    js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))
+    js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
+    return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
+OM_CODE = {'doha': 'doh', 'rovaniemi': 'rvn', 'athens': 'ath', 'rome': 'rom', 'zurich': 'zur', 'frankfurt': 'fra', 'honolulu': 'hon', 'sydney': 'syd',
+           'singapore': 'sin', 'newyork': 'nyc', 'lisbon': 'lis', 'london': 'lon', 'bangkok': 'bkk'}
 def citymap_patch(o, spec):
     """spec: 画像のファイル名(全モード共通)か、{MODE: ファイル名}。ファイルがないモードは今までの描画"""
     if isinstance(spec, str): spec = {'*': spec}
@@ -2071,6 +2081,7 @@ o = rep(o, "if(S.pl.id==='hplane'){worldAt('haneda');", "if(S.pl.id==='hplane'){
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode(save.ticket?(hdepOn()?'hdep':(hretOn()?'hret':'arr')):'sage');\n"
         "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){revStart()}},'tour')}if(window.__CHK){try{PBY.sage.menu.unshift(['(188) Sage: reverse voice','sage_rev'])}catch(e){}}\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056: ?check=1 のときだけ効く(専用の記録)
+o = onemap_patch(o, 'tour', {'hdep': HND_DEP, 'hret': HRET, 'arr': ARR, 'stay': STAY, 'air': AIR, 'dep': NDEP, 'eikai': EIKAI})   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'index.html'), 'w', encoding='utf-8').write(o)
 print('nairobi built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))
@@ -2118,6 +2129,7 @@ o = rep(o, "showMap();if(S.pl.id==='dride')setMode('city')}", "showMap();if(S.pl
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1538';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'doha');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'doha', dict(ORDER_GROUPS[OM_CODE['doha']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'doha'), exist_ok=True)
 o = citymap_patch(o, 'doha-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'doha', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2169,6 +2181,7 @@ o = rep(o, _AUR_OLD, "var aurK=function(){" + _AUR_OLD[:-1] + "};if(window.__aur
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2a5a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rovaniemi');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'rovaniemi', dict(ORDER_GROUPS[OM_CODE['rovaniemi']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'rovaniemi'), exist_ok=True)
 o = citymap_patch(o, 'rovaniemi-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'rovaniemi', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2206,6 +2219,7 @@ o = rep(o, "showMap();/*ATH_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f5aa8';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'athens');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'athens', dict(ORDER_GROUPS[OM_CODE['athens']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'athens'), exist_ok=True)
 o = citymap_patch(o, 'athens-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'athens', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2245,6 +2259,7 @@ o = rep(o, "showMap();/*ROM_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1538';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rome');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'rome', dict(ORDER_GROUPS[OM_CODE['rome']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'rome'), exist_ok=True)
 o = citymap_patch(o, 'rome-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'rome', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2281,6 +2296,7 @@ o = rep(o, "showMap();/*ZUR_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#d8202a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: スイスの赤
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'zurich');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'zurich', dict(ORDER_GROUPS[OM_CODE['zurich']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'zurich'), exist_ok=True)
 o = citymap_patch(o, 'zurich-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'zurich', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2318,6 +2334,7 @@ o = rep(o, "showMap();/*FRA_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1f2a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'frankfurt');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'frankfurt', dict(ORDER_GROUPS[OM_CODE['frankfurt']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'frankfurt'), exist_ok=True)
 o = citymap_patch(o, 'frankfurt-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'frankfurt', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2358,6 +2375,7 @@ SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"  
           "h0()}})();")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'honolulu', dict(ORDER_GROUPS[OM_CODE['honolulu']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'honolulu'), exist_ok=True)
 o = citymap_patch(o, 'honolulu-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'honolulu', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2394,6 +2412,7 @@ o = rep(o, "showMap();/*SYD_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1a6a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'sydney');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'sydney', dict(ORDER_GROUPS[OM_CODE['sydney']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'sydney'), exist_ok=True)
 o = citymap_patch(o, 'sydney-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'sydney', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2439,6 +2458,7 @@ o = rep(o, "showMap();/*SIN_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#a01c28';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: 国旗の赤
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'singapore');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'singapore', dict(ORDER_GROUPS[OM_CODE['singapore']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'singapore'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'singapore', 'index.html'), 'w', encoding='utf-8').write(o)
 print('singapore built', len(o), 'bytes; dialogues', len(dg), 'words', sum(len(v['words']) for v in dg.values()))
@@ -2478,6 +2498,7 @@ o = rep(o, "showMap();/*NYC_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#c28a12';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: タクシーの黄色
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'newyork');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'newyork', dict(ORDER_GROUPS[OM_CODE['newyork']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'newyork'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'newyork', 'index.html'), 'w', encoding='utf-8').write(o)
 print('newyork built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))
@@ -2514,6 +2535,7 @@ o = rep(o, "showMap();/*LIS_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f6a4a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'lisbon');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'lisbon', dict(ORDER_GROUPS[OM_CODE['lisbon']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'lisbon'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'lisbon', 'index.html'), 'w', encoding='utf-8').write(o)
 print('lisbon built', len(o), 'bytes; dialogues', len(dl_), 'words', sum(len(v['words']) for v in dl_.values()))
@@ -2553,6 +2575,7 @@ o = rep(o, "showMap();/*LON_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f2f55';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'london');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'london', dict(ORDER_GROUPS[OM_CODE['london']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'london'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'london', 'index.html'), 'w', encoding='utf-8').write(o)
 print('london built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))
@@ -2591,6 +2614,7 @@ o = rep(o, "showMap();/*BKK_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2d2a6e';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'bangkok');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
+o = onemap_patch(o, 'bangkok', dict(ORDER_GROUPS[OM_CODE['bangkok']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'bangkok'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'bangkok', 'index.html'), 'w', encoding='utf-8').write(o)
 print('bangkok built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))

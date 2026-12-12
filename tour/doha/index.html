@@ -7827,6 +7827,403 @@ var __ltSM=showMap;showMap=function(){var r=__ltSM.apply(this,arguments);try{LT.
 setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
 
 setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'doha');
+/* ===== タスク198: 都市ごとの1枚の地図(道型UI) =====
+ * 到着／街／出発のタブをやめ、その都市の全スポットを1枚の地図(tour/assets/art/<city>-map-bg-v1.png)に置く。
+ * スポット=小さい丸マーカー＋絵文字＋横の名前札。物語順(ORDER_GROUPS)にうねる道でつなぐ。済=赤いスタンプの輪／今=光って脈打つ／先=少し霞む／鍵=錠前。
+ * 進行・鍵・セーブは今までの仕組み(MODE・PLACES・lockedPlace・TRIP.lockedMode・save.seen)をそのまま使う。
+ *   - スポットを押す → (鍵なら揺れてブザー。出発の鍵は 196 の「断る場面」) → 道を歩く(乗り物の区間は乗り物) → そのスポットの MODE に切り替えて enterPlace。
+ *   - 地図の表示: #map いっぱいに敷く(左右に黒い余白を出さない)。スポットの範囲が入るように窓を動かし、画像の外にはみ出すときは画像を鏡写しにつないで埋める。
+ * 設定(OMCFG)は build.py が tour-src/onemap_data.py から作る。座標は画像(920×1610)の%。
+ * 賢者(sage)・合宿(camp)など、地図に入っていない MODE は今までの盤面のまま。
+ */
+var OM198=(function(){
+ var CFG={"maps":[{"k":"doha","img":"doha-map-bg-v1.png","city":"ドーハ","wx":"doha","modes":["arr","city","dep"],"spots":[{"id":"dimmig","x":84,"y":41,"m":"arr"},{"id":"dbag","x":76,"y":44,"m":"arr"},{"id":"dsim","x":84,"y":47,"m":"arr"},{"id":"dride","x":76,"y":50.5,"ride":"taxi","m":"arr"},{"id":"calley","x":61,"y":52,"m":"city"},{"id":"chotel","x":52,"y":60,"m":"city"},{"id":"csouq","x":56,"y":50,"m":"city"},{"id":"crest","x":48,"y":52,"m":"city"},{"id":"cbreak","x":44,"y":46,"m":"city"},{"id":"ccorn","x":61,"y":42,"ride":"taxi","m":"city"},{"id":"dcounter","x":84,"y":56.5,"m":"dep"},{"id":"dsouth","x":76,"y":61,"m":"dep"},{"id":"dtrain","x":84,"y":65.5,"ride":"train","m":"dep"},{"id":"dnorth","x":76,"y":70,"m":"dep"},{"id":"dgate","x":84,"y":74.5,"m":"dep"}],"nm":{"x":798,"y":1560,"w":103,"h":39,"bg":"#a9cde0"}}]};
+ if(!CFG||!CFG.maps||!CFG.maps.length)return null;
+ var NS='http://www.w3.org/2000/svg',IW=920,IH=1610;
+ (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n#omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}\n#omap .om-spot.future .om-ico{opacity:.55}\n#omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}\n#omap .om-spot.future .om-plate{fill:#f3ead2;stroke:#8a6a48}\n#omap .om-spot.future .om-txt{fill:#4a3a2a}\n#omap .om-spot.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-stamp{transform-box:fill-box;transform-origin:center;transform:rotate(var(--r))}\n#omap .om-stamp.hit{animation:om-stampin .42s cubic-bezier(.2,1.6,.4,1) both}\n@keyframes om-stampin{0%{transform:scale(2.3) rotate(var(--r));opacity:0}55%{transform:scale(.92) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:1}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n";document.head.appendChild(c)})();
+ /* 画面px での大きさ(端末の大きさが変わっても同じ見た目) */
+ var PX={R:15,f:13,lh:19,pad:5,gap:5,king:46,lulu:36,road:11,veh:30};
+ var st={m:null,svg:null,built:'',pos:null,lastAt:null,walking:false,done:{},k:1,vb:null,spots:[],segs:[],wx:null,first:true};
+ function E(n,a,p){var e=document.createElementNS(NS,n);if(a)for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+ function chk(){return !!window.__CHK}
+ function mapOf(m){for(var i=0;i<CFG.maps.length;i++)if(CFG.maps[i].modes.indexOf(m)>=0)return CFG.maps[i];return null}
+ function on(){try{return !!mapOf(MODE)}catch(e){return false}}
+ /* その MODE のスポットを見せるか(入口ページ: 羽田の出発は券を買って羽田にいる間・28日目の羽田はその日・英会話カフェはチェックモードだけ) */
+ function modeVis(m){
+  if(chk())return true;
+  try{if(m==='hdep'&&typeof hdepOn==='function')return hdepOn()}catch(e){}
+  try{if(m==='hret'&&typeof hretOn==='function')return hretOn()}catch(e){}
+  if(m==='eikai'||m==='camp')return false;
+  return true}
+ function vlist(p){return (p&&p.tkv&&save.ticket&&p.tkv[save.ticket])||(p&&p.v)||[]}
+ function anySeen(p){return vlist(p).some(function(v){return (save.seen[v]||0)>0})}
+ function lockedMode(m){if(chk())return false;try{return typeof TRIP!=='undefined'&&TRIP.lockedMode?!!TRIP.lockedMode(m):false}catch(e){return false}}
+ /* 今までの lockedPlace を、その MODE の盤面だったとして呼ぶ(解放順序は現行のまま) */
+ function lockedIn(id,m){
+  if(chk())return false;
+  if(lockedMode(m))return true;
+  var sm=MODE,sp=PLACES;
+  try{MODE=m;PLACES=MODES[m].p;return !!lockedPlace(id)}catch(e){return false}finally{MODE=sm;PLACES=sp}}
+ function spotsOf(map){
+  return map.spots.filter(function(s){return PBY[s.id]&&MODES[s.m]&&modeVis(s.m)})}
+ function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
+ /* 済: 場面のある場所は1つでも遊んだら。場面のない場所(ホテルのロビー・部屋など)は、後ろのスポットを遊んでいたら */
+ function isDone(i){
+  var p=PBY[st.spots[i].id];if(vlist(p).length)return anySeen(p);
+  for(var j=i+1;j<st.spots.length;j++){var q=PBY[st.spots[j].id];if(vlist(q).length&&anySeen(q))return true}
+  return false}
+ function states(){
+  var out=[],cur=-1;
+  st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l});if(cur<0&&!d&&!l)cur=i});
+  return {a:out,cur:cur}}
+
+ /* ---------- 絵: 乗り物(ドット) ---------- */
+ var PAL={k:'#3b2a1e',y:'#f2c230',Y:'#c99a1a',B:'#8cc0e8',w:'#fffaf0',G:'#9a9a9a',r:'#cf3b2c',R:'#8e2219',b:'#2f5fb3',g:'#4f9a4a',n:'#8a5a32',W:'#ffffff',d:'#2b3150',o:'#e8862a'};
+ var VEH={
+  taxi:['.....kkkk.....','.....kyyk.....','...kkkkkkkk...','..kBBBkkBBBk..','.kBBBBkkBBBBk.','kyyyyyyyyyyyyk','kywyyyyyyyywyk','kkykykykykykkk','kyyyyyyyyyyyyk','kkkkkkkkkkkkkk','.kGGk....kGGk.','..kk......kk..'],
+  train:['..kkkkkkkkkkkkkk..','.kwwwwwwwwwwwwwwk.','kwBBwBBwBBwBBwBBwk','kwBBwBBwBBwBBwBBwk','kwwwwwwwwwwwwwwwwk','krrrrrrrrrrrrrrrrk','kwwwwwwwwwwwwwwwwk','kkkkkkkkkkkkkkkkkk','.kGk.kGk..kGk.kGk.','..k...k....k...k..'],
+  tram:['......kk......','.....kGGk.....','..kkkkkkkkkk..','.kbbbbbbbbbbk.','kbBBbBBbBBbBbk','kbBBbBBbBBbBbk','kbbbbbbbbbbbbk','kwwwwwwwwwwwwk','kbbbbbbbbbbbbk','kkkkkkkkkkkkkk','.kGk.....kGk..','..k.......k...'],
+  bus:['.kkkkkkkkkkkkkk.','kggggggggggggggk','kgBBgBBgBBgBBBgk','kgBBgBBgBBgBBBgk','kggggggggggggggk','kwwwwwwwwwwwwwwk','kggggggggggggggk','kkkkkkkkkkkkkkkk','..kGGk.....kGGk.','...kk.......kk..'],
+  boat:['......k.......','.....kWk......','....kWWk......','...kWWWk......','..kWWWWk......','kkkkkkkkkkkkkk','.knnnnnnnnnnk.','..kkkkkkkkkk..']};
+ var CLOUD=['....wwww.......','..wwwwwwww.www.','.wwwwwwwwwwwwww','wwwwwwwwwwwwwww','.wwwwwwwwwwwww.'];
+ var LOCK=['.kkk.','k...k','k...k','kkkkk','kyyyk','kykyk','kkkkk'];
+ function pix(g,rows,ox,oy,s){
+  var h=rows.length,w=rows[0].length;
+  for(var y=0;y<h;y++){var row=rows[y];for(var x=0;x<w;x++){var c=row.charAt(x);if(c==='.'||!PAL[c])continue;
+   var run=1;while(x+run<w&&row.charAt(x+run)===c)run++;
+   E('rect',{x:ox+x*s,y:oy+y*s,width:run*s+s*.08,height:s*1.08,fill:PAL[c]},g);x+=run-1}}
+  return g}
+ function pixC(g,rows,cx,cy,s){return pix(g,rows,cx-rows[0].length*s/2,cy-rows.length*s/2,s)}
+
+ /* ---------- 道: 中継点を自動で作ってうねらせる(設定に via があればそれ) ---------- */
+ function smooth(pts){
+  var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(var i=0;i<pts.length-1;i++){
+   var p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+   var c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+   d+=' C'+c1[0].toFixed(1)+' '+c1[1].toFixed(1)+' '+c2[0].toFixed(1)+' '+c2[1].toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}
+  return d}
+ function segPts(a,b,i,ride,via){
+  var A=[a.X,a.Y],B=[b.X,b.Y];
+  if(via&&via.length)return [A].concat(via.map(function(v){return [v[0]*IW/100,v[1]*IH/100]}),[B]);
+  var dx=B[0]-A[0],dy=B[1]-A[1],L=Math.sqrt(dx*dx+dy*dy)||1,nx=-dy/L,ny=dx/L;
+  var n=ride?Math.max(1,Math.min(3,Math.round(L/360))):Math.max(1,Math.min(3,Math.round(L/150)));
+  var amp=Math.min(ride?70:46,L*(ride?.12:.2)),sg=(i%2?1:-1),pts=[A];
+  for(var j=1;j<=n;j++){var t=j/(n+1),w=Math.sin(t*Math.PI)*amp*sg*(j%2?1:-.6);pts.push([A[0]+dx*t+nx*w,A[1]+dy*t+ny*w])}
+  pts.push(B);return pts}
+
+ /* ---------- 表示の窓(viewBox) ---------- */
+ function view(){
+  var mp=mapEl,w=mp.clientWidth,h=mp.clientHeight;if(!w||!h)return null;
+  var a=w/h,cw,ch;
+  if(a<IW/IH){ch=IH;cw=IH*a}else{cw=IW;ch=IW/a}
+  /* スポットの範囲(札の分だけ横に余白) */
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  st.spots.forEach(function(s){x0=Math.min(x0,s.X);x1=Math.max(x1,s.X);y0=Math.min(y0,s.Y);y1=Math.max(y1,s.Y)});
+  if(x0>x1){x0=0;x1=IW;y0=0;y1=IH}
+  var k0=cw/w,mx=(PX.R+14)*k0;   /* 横はマーカー＋14px、上は天気のチップの分、下は2人の分を空ける */
+  var bx0=x0-mx,bx1=x1+mx,by0=y0-(PX.R+46)*k0,by1=y1+(PX.R+36)*k0;
+  var bw=bx1-bx0,bh=by1-by0,s=1;
+  if(bw>cw||bh>ch){s=Math.max(bw/cw,bh/ch)}   /* 入りきらないときは引く(はみ出しは鏡写しで埋める) */
+  else{
+   /* スポットが地図の一部に集まっているときは寄る(最大 ZMAX 倍)。寄るとマーカーどうしの間が広がって札が読みやすい */
+   var z=Math.min(cw/bw,ch/bh,CFG.zmax||1.9);if(z>1){var mx2=(PX.R+14)*k0/z,bx2=x1-x0+2*mx2,by2=y1-y0+((PX.R+46)+(PX.R+36))*k0/z;z=Math.min(cw/bx2,ch/by2,CFG.zmax||1.9)}
+   if(z>1)s=1/z}
+  cw*=s;ch*=s;
+  var cx=(bx0+bx1)/2,cy=(by0+by1)/2,vx=cx-cw/2,vy=cy-ch/2;
+  if(s<=1){vx=Math.max(0,Math.min(IW-cw,vx));vy=Math.max(0,Math.min(IH-ch,vy))}
+  return {x:vx,y:vy,w:cw,h:ch,k:cw/w,sw:w,sh:h}}
+
+ /* ---------- 組み立て ---------- */
+ function ensureSvg(){
+  if(st.svg&&st.svg.isConnected)return st.svg;
+  var s=E('svg',{id:'omap','class':'omap',xmlns:NS,preserveAspectRatio:'none','aria-label':'map'});
+  mapEl.appendChild(s);st.svg=s;
+  var wx=document.createElement('div');wx.id='omwx';wx.className='omwx';wx.setAttribute('aria-label','weather');mapEl.appendChild(wx);st.wx=wx;
+  return s}
+ function clear(g){while(g.firstChild)g.removeChild(g.firstChild)}
+ var PX0=JSON.parse(JSON.stringify(PX));
+ function fitPx(){
+  /* 小さい画面(地図の高さが 600px 未満)は、マーカー・札・2人を少し小さく(最小 0.85 倍) */
+  var h=mapEl.clientHeight||600,f=Math.max(.85,Math.min(1,h/600));
+  for(var k in PX0)PX[k]=PX0[k]*f}
+ function build(force){
+  var map=mapOf(MODE);if(!map)return false;
+  var sp=spotsOf(map),key=map.k+'|'+sp.map(function(s){return s.id}).join(',')+'|'+mapEl.clientWidth+'x'+mapEl.clientHeight;
+  var svg=ensureSvg();
+  if(!force&&st.built===key&&st.m===map)return true;
+  if(st.walking)return true;
+  st.m=map;st.built=key;fitPx();
+  st.spots=sp.map(function(s){return {id:s.id,m:s.m,X:s.x*IW/100,Y:s.y*IH/100,ride:s.ride||'',via:s.via||null,side:s.side||'',p:PBY[s.id]}});
+  var v=view();if(!v){st.built='';return true}
+  st.vb=v;var k=st.k=v.k;
+  svg.setAttribute('viewBox',v.x.toFixed(1)+' '+v.y.toFixed(1)+' '+v.w.toFixed(1)+' '+v.h.toFixed(1));
+  clear(svg);
+  var R=PX.R*k;st.R=R;
+  /* 背景: 画像(はみ出す分は鏡写しでつなぐ) */
+  var gBg=E('g',{'class':'om-bg'},svg),href=ARTBASE+map.img;
+  for(var tx=-1;tx<=1;tx++)for(var ty=-1;ty<=1;ty++){
+   var X0=tx*IW,Y0=ty*IH;if(X0+IW<v.x||X0>v.x+v.w||Y0+IH<v.y||Y0>v.y+v.h)continue;
+   var tg=E('g',{},gBg),im=E('image',{x:0,y:0,width:IW,height:IH,preserveAspectRatio:'none'},tg);im.setAttribute('href',href);
+   /* 右下の都市名(画像の中の文字)は、天気のチップ(都市名入り)と二重になるので隠す */
+   if(map.nm)E('rect',{x:map.nm.x,y:map.nm.y,width:map.nm.w,height:map.nm.h,fill:map.nm.bg,'class':'om-nm'},tg);
+   var tr='translate('+(X0+(tx!==0?IW:0))+' '+(Y0+(ty!==0?IH:0))+') scale('+(tx!==0?-1:1)+' '+(ty!==0?-1:1)+')';
+   if(tx!==0||ty!==0)tg.setAttribute('transform',tr)}
+  /* 右下の都市名(画像の文字)は、天気のチップと二重になるので隠す */
+
+  var gDec=E('g',{'class':'om-dec'},svg),gRd=E('g',{'class':'om-roads'},svg),gSp=E('g',{'class':'om-spots'},svg),gAct=E('g',{'class':'om-act'},svg),gFx=E('g',{'class':'om-fx'},svg);
+  st.g={bg:gBg,dec:gDec,rd:gRd,sp:gSp,act:gAct,fx:gFx};
+  /* 雲(少し) */
+  [[.18,.12,1],[.72,.86,0]].forEach(function(c,i){var g=E('g',{'class':'om-cloud'+(i?' b':''),opacity:.8},gDec);pixC(g,CLOUD,v.x+v.w*c[0],v.y+v.h*c[1],5.5*k*.55)});
+  /* 道 */
+  st.segs=[];
+  for(var i=0;i<st.spots.length-1;i++){
+   var a=st.spots[i],b=st.spots[i+1],pts=segPts(a,b,i,a.ride,a.via),d=smooth(pts);
+   var g=E('g',{'class':'om-seg'+(a.ride?' ride':'')},gRd);
+   E('path',{d:d,'class':'om-re','stroke-width':(PX.road*k).toFixed(1)},g);
+   E('path',{d:d,'class':'om-rb','stroke-width':(PX.road*.62*k).toFixed(1)},g);
+   E('path',{d:d,'class':'om-rm','stroke-width':(1.6*k).toFixed(1),'stroke-dasharray':(a.ride?(3*k).toFixed(1)+' '+(5*k).toFixed(1):(6*k).toFixed(1)+' '+(7*k).toFixed(1))},g);
+   st.segs.push({g:g,d:d,ride:a.ride,path:g.firstChild})}
+  /* スポット */
+  st.spots.forEach(function(s,i){
+   var g=E('g',{'class':'node om-spot','data-id':s.id,'data-m':s.m,role:'button',tabindex:'0','aria-label':s.p.name},gSp);s.g=g;
+   s.glow=E('g',{'class':'om-glow'},g);
+   E('circle',{cx:s.X,cy:s.Y,r:R+9*k,fill:'transparent','class':'om-hit'},g);
+   E('circle',{cx:s.X+1.5*k,cy:s.Y+2.5*k,r:R,fill:'#6b452755'},g);
+   s.disc=E('circle',{cx:s.X,cy:s.Y,r:R,'class':'om-disc','stroke-width':(2.6*k).toFixed(1)},g);
+   var ic=E('text',{x:s.X,y:s.Y,'class':'om-ico','font-size':(R*1.02).toFixed(1),'text-anchor':'middle','dominant-baseline':'central'},g);ic.textContent=s.p.ico||'•';s.ic=ic;
+   s.lockG=E('g',{'class':'om-lock'},g);pix(s.lockG,LOCK,s.X+R*.45,s.Y-R*1.15,1.9*k);
+   s.stamp=E('g',{'class':'om-stamp',opacity:0},g);
+   var rot=((i*37)%24)-12;s.stamp.style.setProperty('--r',rot+'deg');
+   E('circle',{cx:s.X,cy:s.Y,r:R+4.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(3*k).toFixed(1),opacity:.92},s.stamp);
+   E('circle',{cx:s.X,cy:s.Y,r:R+1.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(1*k).toFixed(1),'stroke-dasharray':(2.5*k).toFixed(1)+' '+(2*k).toFixed(1),opacity:.85},s.stamp);
+   E('rect',{x:s.X-2.5*k,y:s.Y-R-8*k,width:5*k,height:5*k,fill:'#d23a2e',transform:'rotate(45 '+s.X+' '+(s.Y-R-5.5*k)+')'},s.stamp);
+   var lg=E('g',{'class':'om-lbl'},g);s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
+   s.t=E('text',{'class':'om-txt','font-size':(PX.f*k).toFixed(1),'stroke-width':(3*k).toFixed(1)},lg);s.t.textContent=s.p.name;s.lg=lg;
+   g.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
+   g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onNode(s.id)}})});
+  st.lpos=-2;
+  /* キングとルル・乗り物 */
+  st.king=actor(gAct);st.lulu=actor(gAct);
+  st.veh=E('g',{'class':'om-veh',opacity:0},gAct);
+  st.first=false;
+  return true}
+ function actor(p){var g=E('g',{'class':'om-actor'},p),im=E('image',{preserveAspectRatio:'xMidYMax meet'},g);return {g:g,im:im}}
+
+ /* ---------- 名前札の置き場所: 右・左・下・上・斜めから、重なりの一番少ない所 ---------- */
+ function ov(a,b){var w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return (w>0&&h>0)?w*h:0}
+ function placeAll(extra){
+  /* 札を貪欲に置く。extra=キングとルルの箱(置かない所)。戻り値: 合計の重なりと、各スポットの札の位置 */
+  var k=st.k,R=st.R,v=st.vb,pad=PX.pad*k,h=PX.lh*k,gap=PX.gap*k+R*.28,boxes=[],ring=R+6*k,n=st.spots.length;
+  st.spots.forEach(function(s){boxes.push([s.X-ring,s.Y-ring-6*k,s.X+ring,s.Y+ring])});
+  if(extra)boxes.push(extra);
+  var edge=[v.x+4*k,v.y+4*k,v.x+v.w-4*k,v.y+v.h-4*k];
+  var chip=[v.x+v.w-235*k,v.y,v.x+v.w,v.y+42*k];   /* 右上の天気チップ */
+  var placed=[],res=[],tot=0;
+  st.spots.forEach(function(s,i){
+   var tw=s.tw;if(!tw){try{tw=s.t.getComputedTextLength()}catch(e){}if(!tw)tw=(s.p.name.length*PX.f*.95)*k;s.tw=tw}
+   var w=tw+pad*2,x=s.X,y=s.Y,c=[
+    ['R',x+R+gap,y-h/2],['L',x-R-gap-w,y-h/2],['B',x-w/2,y+R+gap+2*k],['T',x-w/2,y-R-gap-h-6*k],
+    ['RD',x+R*.55+gap,y+R*.35],['LD',x-R*.55-gap-w,y+R*.35],['RU',x+R*.55+gap,y-R*.35-h],['LU',x-R*.55-gap-w,y-R*.35-h]];
+   var best=null;
+   c.forEach(function(q,ci){
+    var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=ci*8*k*k;
+    if(s.side&&q[0]===s.side)sc-=4000*k*k;
+    boxes.forEach(function(o,j){if(j!==i)sc+=ov(bb,o)*(j>=n?30:6)});
+    placed.forEach(function(o){sc+=ov(bb,o)*10});
+    sc+=ov(bb,chip)*8;
+    var out=(bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge);sc+=out*40;
+    if(!best||sc<best.sc)best={sc:sc,b:bb,q:q[0],w:w}});
+   placed.push(best.b);res.push(best);tot+=Math.max(0,best.sc)});
+  return {tot:tot,res:res,h:h,pad:pad}}
+ function layoutLabels(pi){
+  var cs=(pi>=0&&st.spots[pi])?standCands(pi).slice(0,9):[null],best=null;
+  cs.forEach(function(c){var r=placeAll(c?c.box:null),sc=r.tot+(c?c.sc:0);if(!best||sc<best.sc)best={sc:sc,r:r,c:c}});
+  st.stand=best.c?{i:pi,c:best.c}:null;
+  var r=best.r;
+  st.spots.forEach(function(s,i){var q=r.res[i];s.lb=q.b;s.lside=q.q;
+   s.plate.setAttribute('x',q.b[0].toFixed(1));s.plate.setAttribute('y',q.b[1].toFixed(1));s.plate.setAttribute('width',q.w.toFixed(1));s.plate.setAttribute('height',r.h.toFixed(1));
+   s.t.setAttribute('x',(q.b[0]+r.pad).toFixed(1));s.t.setAttribute('y',(q.b[1]+r.h/2).toFixed(1));s.t.setAttribute('dominant-baseline','central')});
+  st.lboxes=r.res.map(function(q){return q.b})}
+
+ /* ---------- キングとルルの立ち位置: 札と反対側で、マーカー・札に重ならない所 ---------- */
+ var SPR={ki:'wide-king-idle.png',kw:['wide-king-walk-a.png','wide-king-walk-b.png'],li:'wide-lulu-idle.png',lw:['wide-lulu-walk-a.png','wide-lulu-walk-b.png','wide-lulu-walk-c.png']};
+ var ASP={ki:69/124,kw:66/102,li:69/92,lw:58/94};
+ function setSpr(a,key,asp,hpx,x,y,flip){
+  var k=st.k,h=hpx*k,w=h*asp;
+  a.im.setAttribute('href',ARTBASE+key);a.im.setAttribute('width',w.toFixed(1));a.im.setAttribute('height',h.toFixed(1));
+  a.im.setAttribute('x',(-w/2).toFixed(1));a.im.setAttribute('y',(-h).toFixed(1));
+  a.g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')'+(flip?' scale(-1 1)':''))}
+ function standCands(i){
+  var s=st.spots[i],k=st.k,R=st.R;if(!s)return [];
+  var kw=PX.king*ASP.ki*k,lw=PX.lulu*ASP.li*k,hh=PX.king*k,v=st.vb,out=[];
+  var c=[[1,0],[-1,0],[1,1],[-1,1],[0,1],[1,-1],[-1,-1],[0,-1],[1,0,1],[-1,0,1],[1,1,1],[-1,1,1],[0,1,1]];
+  c.forEach(function(q){
+   var kx,lx,fy=s.Y+R*.85,far=q[2]?16*k:0;
+   if(q[0]===0){kx=s.X+kw*.55;lx=s.X-lw*.6;fy=q[1]>0?s.Y+R+hh+4*k+far:s.Y-R-8*k}
+   else{var d=R+6*k+far;kx=s.X+q[0]*(d+lw+kw*.5+2*k);lx=s.X+q[0]*(d+lw*.5);if(q[1]>0)fy=s.Y+R+hh*.55+far*.5;if(q[1]<0)fy=s.Y-R*.2}
+   var box=[Math.min(kx-kw/2,lx-lw/2),fy-hh,Math.max(kx+kw/2,lx+lw/2),fy];
+   var sc=0;
+   st.spots.forEach(function(o){var r2=R+5*k;sc+=ov(box,[o.X-r2,o.Y-r2,o.X+r2,o.Y+r2])*(o===s?20:8)});
+   var edge=[v.x+2*k,v.y+44*k,v.x+v.w-2*k,v.y+v.h-2*k];sc+=((box[2]-box[0])*(box[3]-box[1])-ov(box,edge))*30;
+   sc+=far*far*2;   /* 離れて立つのは、近くが空いていないときだけ */
+   out.push({sc:sc,k:[kx,fy],l:[lx,fy-1*k],dir:q[0]||1,box:box})});
+  out.sort(function(a,b){return a.sc-b.sc});return out}
+ function standPos(i){if(st.stand&&st.stand.i===i)return st.stand.c;var c=standCands(i);return c[0]||null}
+ function stand(id){
+  var i=idx(id);if(i<0)i=0;if(st.lpos!==i){layoutLabels(i);st.lpos=i}var p=standPos(i);if(!p)return;
+  st.pos=st.spots[i].id;
+  setSpr(st.king,SPR.ki,ASP.ki,PX.king,p.k[0],p.k[1],p.dir<0);
+  setSpr(st.lulu,SPR.li,ASP.li,PX.lulu,p.l[0],p.l[1],p.dir<0);
+  st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;st.veh.setAttribute('opacity',0)}
+
+ /* ---------- 状態の反映 ---------- */
+ function paint(){
+  if(!st.spots.length)return;
+  var S=states(),k=st.k,R=st.R;st.cur=S.cur;
+  st.spots.forEach(function(s,i){
+   var a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(i===S.cur?' cur':'')+(!a.done&&!a.lock&&i!==S.cur?' open':'')+(!a.done&&i!==S.cur?' future':'');
+   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');
+   var was=st.done[s.id];st.done[s.id]=a.done;
+   s.stamp.setAttribute('opacity',a.done?1:0);
+   if(a.done&&was===false){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
+   clear(s.glow);
+   if(i===S.cur){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
+  st.segs.forEach(function(sg,i){var fut=!(S.a[i]&&S.a[i].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(fut?' future':''))})}
+ function pips(){
+  var pe=document.getElementById('pips');if(!pe)return;pe.textContent='';var d=0;
+  PLACES.forEach(function(p){vlist(p).forEach(function(v){if(save.seen[v])d++})});
+  for(var i=0;i<TOTALV;i++)pe.appendChild(el('i',i<d?'on':''));pe.appendChild(el('span','pn',d+' / '+TOTALV))}
+
+ /* ---------- 天気のチップ: 都市名＋気温・湿度・天気(タスク122 の WX を使う。取れないときは平年値) ---------- */
+ var WJP={clear:'晴れ',cloudy:'くもり',rain:'雨',snow:'雪'};
+ var WIC={clear:'<rect x="3" y="3" width="4" height="4" fill="#f2b62a"/><rect x="4" y="1" width="2" height="8" fill="#f2b62a"/><rect x="1" y="4" width="8" height="2" fill="#f2b62a"/>',
+  cloudy:'<rect x="2" y="4" width="7" height="3" fill="#9aa4b4"/><rect x="3" y="3" width="3" height="1" fill="#9aa4b4"/><rect x="1" y="5" width="1" height="2" fill="#9aa4b4"/>',
+  rain:'<rect x="2" y="2" width="7" height="3" fill="#8a94a6"/><rect x="3" y="6" width="1" height="2" fill="#3f7fd0"/><rect x="6" y="6" width="1" height="2" fill="#3f7fd0"/><rect x="4" y="8" width="1" height="1" fill="#3f7fd0"/>',
+  snow:'<rect x="4" y="1" width="2" height="8" fill="#7fb0e0"/><rect x="1" y="4" width="8" height="2" fill="#7fb0e0"/><rect x="2" y="2" width="1" height="1" fill="#7fb0e0"/><rect x="7" y="7" width="1" height="1" fill="#7fb0e0"/>',
+  typ:'<rect x="2" y="2" width="6" height="6" fill="#c9b48a"/><rect x="4" y="3" width="2" height="3" fill="#fbf1d6"/><rect x="4" y="7" width="2" height="1" fill="#fbf1d6"/>'};
+ function wxText(r){
+  var c=st.m?st.m.city:'';if(!r)return c;
+  return c+' '+r.T+'℃・湿度'+r.H+'%・'+(r.typ?'平年値':WJP[r.C]||'')}
+ function weather(){
+  var map=st.m,w=st.wx;if(!map||!w)return;
+  w.hidden=false;
+  function put(r){if(st.m!==map)return;w.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true">'+WIC[r&&r.typ?'typ':(r&&r.C)||'clear']+'</svg>';var sp=document.createElement('span');sp.textContent=wxText(r);w.appendChild(sp);w.setAttribute('data-city',map.city);w.setAttribute('data-typ',r&&r.typ?'1':'0')}
+  put(null);
+  try{if(typeof WX!=='undefined'&&WX.get&&map.wx){WX.get([map.wx],function(m){put(m[map.wx])});return}}catch(e){}
+  put(null)}
+
+ /* ---------- 移動: 道を歩く(乗り物の区間は乗り物) ---------- */
+ function route(i0,i1){
+  /* 道の点列 [x,y,ride] を作る。逆向きのときは区間を逆からたどる */
+  var out=[],dir=i1>i0?1:-1;
+  for(var i=i0;i!==i1;i+=dir){
+   var si=dir>0?i:i-1,sg=st.segs[si],p=sg.path,L=p.getTotalLength(),n=Math.max(2,Math.ceil(L/(4*st.k)));
+   for(var j=0;j<=n;j++){var t=dir>0?j/n:1-j/n,q=p.getPointAtLength(t*L);out.push([q.x,q.y,sg.ride||''])}}
+  return out}
+ function travel(fromId,toId,cb){
+  var i0=idx(fromId),i1=idx(toId);
+  if(i0<0||i1<0||i0===i1||!st.segs.length){stand(toId);cb();return}
+  var pts=route(i0,i1),k=st.k,R=st.R;
+  /* 長さ(画面px)と、歩き/乗り物の時間 */
+  var acc=[0],tw=0,tr=0;
+  for(var j=1;j<pts.length;j++){var dx=pts[j][0]-pts[j-1][0],dy=pts[j][1]-pts[j-1][1],l=Math.sqrt(dx*dx+dy*dy);acc.push(acc[j-1]+l);if(pts[j][2])tr+=l/k;else tw+=l/k}
+  var Tw=tw/190,Tr=tr/430,T=Tw+Tr;var sc=1;
+  if(T>1.45)sc=1.45/T;if(T<.45&&T>0)sc=.45/T;
+  /* 各点に「その点までの時間」を割り当てる */
+  var tm=[0];for(j=1;j<pts.length;j++){var dl=(acc[j]-acc[j-1])/k;tm.push(tm[j-1]+(pts[j][2]?dl/430:dl/190)*sc)}
+  var TT=tm[tm.length-1]*1000||1;
+  var endS=standPos(i1),t0=null,lastRide=null;
+  st.walking=true;G.view='walk';
+  var veh=st.veh;
+  /* 乗り物は、目的地のマーカーの手前(半径+18px)で止める＝マーカーを覆わない */
+  var stopR=R+18*k,bx=st.spots[i1].X,by=st.spots[i1].Y;
+  function at(ms){var lo=0,hi=tm.length-1;var s=ms/1000;while(lo<hi){var m=(lo+hi)>>1;if(tm[m]<s)lo=m+1;else hi=m}var j=Math.max(1,lo),a=pts[j-1],b=pts[j],sp=(tm[j]-tm[j-1])||1,u=Math.max(0,Math.min(1,(s-tm[j-1])/sp));return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,b[2]||a[2],j]}
+  function frame(ts){
+   if(!st.walking)return;
+   if(t0===null)t0=ts;var e=ts-t0,u=Math.min(1,e/TT);
+   var p=at(e),q=at(Math.min(TT,e+40)),flip=(q[0]-p[0])<-.01;
+   var near=Math.sqrt((p[0]-bx)*(p[0]-bx)+(p[1]-by)*(p[1]-by))<stopR;
+   if(p[2]&&!near){
+    if(lastRide!==p[2]){clear(veh);var rows=VEH[p[2]]||VEH.taxi;pixC(veh,rows,0,0,PX.veh*k/rows[0].length);lastRide=p[2]}
+    veh.setAttribute('opacity',1);veh.setAttribute('transform','translate('+p[0].toFixed(1)+' '+(p[1]-6*k+(Math.round(ts/70)%2)*k).toFixed(1)+')'+(flip?' scale(-1 1)':''));
+    st.king.g.style.opacity=0;st.lulu.g.style.opacity=0}
+   else{
+    veh.setAttribute('opacity',0);st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;
+    var fk=Math.floor(ts/150)%2,fl=Math.floor(ts/130)%3,lp=at(Math.max(0,e-170));
+    setSpr(st.king,SPR.kw[fk],ASP.kw,PX.king*.9,p[0],p[1]+R*.55,flip);
+    setSpr(st.lulu,SPR.lw[fl],ASP.lw,PX.lulu*1.05,lp[0],lp[1]+R*.6,(p[0]-lp[0])<-.01)}
+   if(u<1)requestAnimationFrame(frame);
+   else{st.walking=false;veh.setAttribute('opacity',0);stand(toId);cb()}}
+  requestAnimationFrame(frame)}
+
+ /* ---------- 押したとき ---------- */
+ function shake(id){var i=idx(id);if(i<0)return;var g=st.spots[i].g;g.classList.remove('shake');void g.getBBox();g.classList.add('shake');setTimeout(function(){g.classList.remove('shake')},500)}
+ function modeTo(m,id){if(MODE!==m)setMode(m);G.at=id;st.lastAt=id}
+ function tap(id){
+  if(G.view!=='map'||st.walking)return;
+  var i=idx(id);if(i<0)return false;
+  var s=st.spots[i];
+  if(lockedMode(s.m)){if(MODE!==s.m&&typeof TRIP!=='undefined'&&TRIP.refuseTab&&TRIP.refuseTab(s.m))return true;try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
+  if(lockedIn(id,s.m)){try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
+  if(st.pos===id){modeTo(s.m,id);enterPlace(id);return true}
+  travel(st.pos,id,function(){st.pos=id;modeTo(s.m,id);enterPlace(id)});
+  return true}
+
+ /* ---------- 今までの関数に差しこむ ---------- */
+ function sync(){
+  /* G.at が外から変わったら(場面のあと・チェックモードなど)、2人の位置もそこへ */
+  if(G.at!==st.lastAt){st.lastAt=G.at;if(idx(G.at)>=0)st.pos=G.at}
+  if(!st.pos||idx(st.pos)<0){
+   /* 最初: 最後に済んだスポット(今のスポットの手前)に立つ */
+   var S=states(),p=0;if(S.cur>0)p=S.cur-1;else if(S.cur<0){for(var i=st.spots.length-1;i>=0;i--)if(S.a[i].done){p=i;break}}
+   st.pos=st.spots[p]?st.spots[p].id:null}}
+ function show(){
+  var bar=document.getElementById('modeBar');if(bar)bar.hidden=true;
+  mapEl.classList.add('om');
+  var ms=mapEl.style;ms.flex='';ms.width='';ms.height='';ms.alignSelf='';ms.marginTop='';ms.boxSizing='';
+  var cv=document.getElementById('mapbg');if(cv)cv.style.display='none';
+  var ps=document.getElementById('paths');if(ps)ps.style.display='none';
+  mapEl.querySelectorAll('.node:not(.om-spot),.walker').forEach(function(n){n.remove()});
+  if(st.svg)st.svg.style.display='';if(st.wx)st.wx.hidden=false}
+ function hide(){
+  mapEl.classList.remove('om');
+  if(st.svg)st.svg.style.display='none';if(st.wx)st.wx.hidden=true;
+  var cv=document.getElementById('mapbg');if(cv)cv.style.display='';
+  var ps=document.getElementById('paths');if(ps)ps.style.display=''}
+ function render(force){
+  if(!on()){hide();return false}
+  show();
+  var prevM=st.m;
+  build(force);
+  if(!st.spots.length)return true;
+  sync();paint();if(!st.walking)stand(st.pos);
+  if(prevM!==st.m||!st.wx.firstChild)weather();
+  return true}
+
+ var _build=buildMap,_refresh=refreshMap,_place=placeWalkers,_bg=drawMapBg,_node=onNode,_rcb=refreshCityBtn,_set=setMode;
+ buildMap=function(){if(on()){render(false);return}hide();return _build.apply(this,arguments)};
+ refreshMap=function(){if(on()){render(false);pips();return}return _refresh.apply(this,arguments)};
+ placeWalkers=function(id,instant){if(on()){if(!st.walking&&idx(id)>=0){st.pos=id;st.lastAt=G.at;stand(id)}return}return _place.apply(this,arguments)};
+ drawMapBg=function(){if(on()){render(false);return}hide();return _bg.apply(this,arguments)};
+ onNode=function(id){if(on()&&idx(id)>=0){tap(id);return}return _node.apply(this,arguments)};
+ refreshCityBtn=function(){
+  var bar=document.getElementById('modeBar');
+  if(bar){bar.hidden=true;bar.textContent=''}
+  var h=document.querySelector('#mapView .mapbar h1');if(h&&MODES[MODE])h.innerHTML=MODES[MODE].h;
+  mapEl.classList.toggle('dense',MODE==='city')};
+ /* 同じ地図の中で MODE を替えるときは、2人の位置をそのままにする(setMode は G.at を最初の場所にする) */
+ setMode=function(m){var keep=on()&&mapOf(m)===mapOf(MODE)?G.at:null,kp=st.pos;var r=_set.apply(this,arguments);if(keep&&idx(keep)>=0){G.at=keep;st.lastAt=keep;st.pos=kp;if(G.view==='map')render(false)}return r};
+ window.addEventListener('resize',function(){if(G.view==='map'&&on()&&!st.walking){st.built='';render(true)}});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(G.view==='map'&&on()&&!st.walking){st.built='';render(true)}});
+ var api={st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,
+  setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
+  seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save}};
+ try{window.OM198=api}catch(e){}
+ return api
+})();
+
+if(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}
 /* ===== タスク168: 161の練習＋カールの遭遇(tour/ と同じ部品。build.py が配る) ===== */
 DLG.camp_demo1={"who": "Lulu", "story": 1, "bg": "campK", "sp": "camp", "hero": "blue", "lulu": "plain", "nogold": 1, "inter": [], "intro": "", "lines": [], "words": [], "nohelp": 1, "conv": 1, "camp78": {"lulu": {"dir": "camp/", "frames": [{"img": "macho-dumbbell-1.png", "w": 334, "h": 360, "foot_y": 352, "foot_x": 167.0}, {"img": "macho-dumbbell-2.png", "w": 380, "h": 360, "foot_y": 352, "foot_x": 185.0}, {"img": "macho-dumbbell-3.png", "w": 392, "h": 357, "foot_y": 346, "foot_x": 195.0}, {"img": "macho-dumbbell-4.png", "w": 368, "h": 358, "foot_y": 346, "foot_x": 184.5}], "seq": [0, 1, 2, 1], "sec": 0.45, "scale": 0.66, "refH": 340, "old": [138, 184]}, "cardShare": 0.55, "dir": "camp/", "repeat": "Repeat after me!", "all": "Now the whole sentence!", "ready": "Ready?", "outro": "Great work! Your mouth is getting strong. See you at camp!", "cell": {"x": [64, 556], "y": [380, 708, 1036], "w": 460, "h": 300}, "sent": [66, 1488, 948, 272], "cardW": 1080, "cardH": 1920, "cards": [{"id": "ill", "img": "card-ill-v3.png", "words": ["skill", "drill", "grill", "chill", "mill", "pill"], "sentence": "Can I take this pill after lunch?", "chunks": ["Can I take this pill", "after lunch?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "thr", "img": "card-thr-v3.png", "words": ["three", "thrill", "thriller", "throw", "through", "three-point"], "sentence": "Can I go through here?", "chunks": ["Can I go", "through here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "a", "img": "card-a-v3.png", "words": ["cat", "map", "hat", "bat", "battery", "glasses"], "sentence": "Can I take this battery on the plane?", "chunks": ["Can I take this battery", "on the plane?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "e", "img": "card-e-v3.png", "words": ["bed", "red", "pen", "menu", "escalator", "ten"], "sentence": "Does this menu have photos?", "chunks": ["Does this menu", "have photos?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "i", "img": "card-i-v3.png", "words": ["ship", "Christmas", "milk", "pink", "sit", "pig"], "sentence": "Can I sit here?", "chunks": ["Can I sit", "here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "o", "img": "card-o-v3.png", "words": ["dog", "hot", "box", "coffee", "shop", "McDonald's"], "sentence": "Is the soup hot?", "chunks": ["Is the soup", "hot?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "u", "img": "card-u-v3.png", "words": ["cut", "bus", "cup", "umbrella", "duck", "butter"], "sentence": "Does this bus go to the airport?", "chunks": ["Does this bus", "go to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ae", "img": "card-ae-v3.png", "words": ["cake", "grape", "name", "plate", "toothpaste", "complaint"], "sentence": "Is there sugar in this cake?", "chunks": ["Is there sugar", "in this cake?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ie", "img": "card-ie-v3.png", "words": ["rice", "ice", "fries", "time", "Nike", "nice"], "sentence": "What time is breakfast?", "chunks": ["What time", "is breakfast?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oe", "img": "card-oe-v3.png", "words": ["home", "nose", "rose", "phone", "notebook", "Costco"], "sentence": "Can I use my phone here?", "chunks": ["Can I use", "my phone here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ee", "img": "card-ee-v3.png", "words": ["three", "cheese", "IKEA", "tree", "see", "Peanuts"], "sentence": "Is there cheese in this?", "chunks": ["Is there cheese", "in this?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ea", "img": "card-ea-v3.png", "words": ["beach", "seat", "tea", "eat", "please", "Adidas"], "sentence": "Is this seat free?", "chunks": ["Is this seat", "free?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oo1", "img": "card-oo1-v3.png", "words": ["moon", "room", "food", "computer", "shampoo", "juice"], "sentence": "Is there shampoo in the room?", "chunks": ["Is there shampoo", "in the room?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oo2", "img": "card-oo2-v3.png", "words": ["book", "look", "good", "cook", "foot", "buffet"], "sentence": "Can I book a room for tonight?", "chunks": ["Can I book", "a room for tonight?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ou", "img": "card-ou-v3.png", "words": ["house", "mouse", "out", "outlet", "now", "towel"], "sentence": "Can I check out now?", "chunks": ["Can I check out", "now?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oa", "img": "card-oa-v3.png", "words": ["snow", "Oreo", "coat", "window", "stroller", "road"], "sentence": "Can I sit by the window?", "chunks": ["Can I sit", "by the window?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ay", "img": "card-ay-v3.png", "words": ["day", "train", "rain", "latte", "paper", "say"], "sentence": "Does this train go to the airport?", "chunks": ["Does this train", "go to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "oy", "img": "card-oy-v3.png", "words": ["boy", "toy", "coin", "join", "point", "toilet"], "sentence": "Can I pay with coins?", "chunks": ["Can I pay", "with coins?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ar", "img": "card-ar-v3.png", "words": ["car", "park", "star", "card", "Starbucks", "apartment"], "sentence": "Can I pay by card?", "chunks": ["Can I pay", "by card?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "er", "img": "card-er-v3.png", "words": ["bird", "girl", "world", "shirt", "first", "worker"], "sentence": "Do you have this shirt in a bigger size?", "chunks": ["Do you have this shirt", "in a bigger size?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "or", "img": "card-or-v3.png", "words": ["fork", "corn", "Porsche", "water", "floor", "morning"], "sentence": "What floor is breakfast on?", "chunks": ["What floor", "is breakfast on?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "air", "img": "card-air-v3.png", "words": ["hair", "chair", "airport", "stairs", "pair", "bear"], "sentence": "Is there a bus to the airport?", "chunks": ["Is there a bus", "to the airport?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "th1", "img": "card-th1-v3.png", "words": ["think", "thing", "thank", "bath", "month", "toothbrush"], "sentence": "Is there a bath in my room?", "chunks": ["Is there a bath", "in my room?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "th2", "img": "card-th2-v3.png", "words": ["this", "that", "mother", "father", "brother", "weather"], "sentence": "How is the weather today?", "chunks": ["How is the weather", "today?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "sh", "img": "card-sh-v3.png", "words": ["sheep", "shop", "shoes", "wash", "tissue", "Chevrolet"], "sentence": "Can I have a tissue, please?", "chunks": ["Can I have a tissue,", "please?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ch", "img": "card-ch-v3.png", "words": ["cheese", "beach", "chicken", "lunch", "keychain", "Chipotle"], "sentence": "What time is lunch?", "chunks": ["What time", "is lunch?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "tch", "img": "card-tch-v3.png", "words": ["kitchen", "catch", "match", "switch", "pitch", "watch"], "sentence": "Can I switch rooms?", "chunks": ["Can I switch", "rooms?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ph", "img": "card-ph-v3.png", "words": ["photo", "elephant", "dolphin", "alphabet", "furniture", "trophy"], "sentence": "Can I take a photo here?", "chunks": ["Can I take a photo", "here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "wh", "img": "card-wh-v3.png", "words": ["white", "where", "when", "what", "wheel", "whale"], "sentence": "Where is the station?", "chunks": ["Where is", "the station?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ck", "img": "card-ck-v3.png", "words": ["black", "ticket", "back", "sticker", "neck", "rock"], "sentence": "How much is the ticket?", "chunks": ["How much", "is the ticket?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ng", "img": "card-ng-v3.png", "words": ["sing", "king", "ring", "song", "long", "wing"], "sentence": "How long is the flight?", "chunks": ["How long", "is the flight?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "nk", "img": "card-nk-v3.png", "words": ["sink", "drink", "bank", "pink", "trunk", "monkey"], "sentence": "Can I drink this water?", "chunks": ["Can I drink", "this water?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "qu", "img": "card-qu-v3.png", "words": ["queen", "quick", "question", "quiet", "quiz", "square"], "sentence": "Is this room quiet at night?", "chunks": ["Is this room", "quiet at night?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "ight", "img": "card-ight-v3.png", "words": ["right", "light", "night", "flight", "bright", "sight"], "sentence": "Is this the right gate?", "chunks": ["Is this", "the right gate?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "all", "img": "card-all-v3.png", "words": ["ball", "call", "small", "tall", "wall", "fall"], "sentence": "Can I call a taxi?", "chunks": ["Can I call", "a taxi?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "old", "img": "card-old-v3.png", "words": ["cold", "gold", "old", "hold", "sold", "told"], "sentence": "Is this sold out?", "chunks": ["Is this", "sold out?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "v", "img": "card-v-v3.png", "words": ["very", "visa", "love", "river", "elevator", "every"], "sentence": "Do I need a visa here?", "chunks": ["Do I need", "a visa here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "aw", "img": "card-aw-v3.png", "words": ["sauce", "draw", "saw", "paw", "orange", "august"], "sentence": "Is the sauce very spicy?", "chunks": ["Is the sauce", "very spicy?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "kn", "img": "card-kn-v3.png", "words": ["knife", "knee", "know", "write", "wrist", "wrap"], "sentence": "Can you write it down for me?", "chunks": ["Can you write it", "down for me?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-rl", "img": "card-pair-rl-v3.png", "words": ["rice", "lice", "right", "light", "road", "load"], "sentence": "Is this the right road to the hotel?", "chunks": ["Is this the right road", "to the hotel?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-ee", "img": "card-pair-ee-v3.png", "words": ["beach", "bitch", "sheet", "shit", "sheep", "ship"], "sentence": "What time does the ship leave?", "chunks": ["What time", "does the ship leave?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-th", "img": "card-pair-th-v3.png", "words": ["three", "free", "think", "sink", "sing", "thing"], "sentence": "Is the Wi-Fi free here?", "chunks": ["Is the Wi-Fi", "free here?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}, {"id": "pair-vowel", "img": "card-pair-vowel-v3.png", "words": ["cat", "cut", "bed", "bad", "hat", "heart"], "sentence": "Can I have an extra bed?", "chunks": ["Can I have", "an extra bed?"], "intro": "Welcome to camp! I'm Macho Lulu. Let's make our mouths strong!"}]}};PBY.camp={"id": "camp", "name": "合宿(マッチョルル教室)", "snd": "hall", "x": 50, "y": 50, "ico": "💪", "tip": ["合宿", "マッチョルルの教室(デモ)"], "v": ["camp_demo1"]};if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var g=S&&S.d&&S.d.bg;return g==='campK'?'camp':o(S)}})();if(!BGS.campK)BGS.campK=function(){airWall('#243050');floorAir('#3a4a78','#2f3e68')};
 /* ===== フォニックスカード v3(43枚)の「失敗した音 → カード」の選び方(タスク128) =====

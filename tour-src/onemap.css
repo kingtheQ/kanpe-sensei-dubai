@@ -1,0 +1,42 @@
+/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */
+#map.om{background:#ece0c2}
+#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#omap image{image-rendering:pixelated}
+#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}
+#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}
+#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}
+#omap .om-seg.ride .om-rm{stroke:#e0b43a}
+#omap .om-seg.future{opacity:.6}
+#omap .om-seg.future .om-rb{stroke:#f4e9cc}
+#omap .om-spot{cursor:pointer;outline:none}
+#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}
+#omap .om-ico{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none}
+#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}
+#omap .om-txt{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}
+#omap .om-lock{display:none}
+#omap .om-spot.lock .om-lock{display:inline}
+#omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}
+#omap .om-spot.future .om-ico{opacity:.55}
+#omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}
+#omap .om-spot.future .om-plate{fill:#f3ead2;stroke:#8a6a48}
+#omap .om-spot.future .om-txt{fill:#4a3a2a}
+#omap .om-spot.cur .om-plate{fill:#ffd95a;stroke:#6b4527}
+#omap .om-spot.cur .om-disc{stroke:#e8a21a}
+#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}
+#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}
+@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}
+@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}
+#omap .om-stamp{transform-box:fill-box;transform-origin:center;transform:rotate(var(--r))}
+#omap .om-stamp.hit{animation:om-stampin .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes om-stampin{0%{transform:scale(2.3) rotate(var(--r));opacity:0}55%{transform:scale(.92) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:1}}
+#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}
+@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+#omap .om-actor,#omap .om-veh{pointer-events:none}
+#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}
+#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}
+@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}
+#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}
+#omwx[hidden]{display:none}
+#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}
+#omwx span{overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}
