@@ -118,7 +118,7 @@ EIKAI = [
 # 合宿(マッチョルル教室)デモ版(タスク078): チェックモード(?check=1)からだけ入る独立場面。TOUR_IDS・到着/空港の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない。
 # 入口の仕組み(失敗ポイントが尽きると強制的に発音教室へ=案B第4項)は未決定なので作らない
 CAMP = [
- place('camp', '【旧デモ】合宿(マッチョルル教室)', 'hall', 50, 50, '💪', ['合宿', 'マッチョルルの教室(デモ)'], ['camp_demo1'])]
+ place('camp', '合宿(マッチョルル教室)', 'hall', 50, 50, '💪', ['合宿', 'マッチョルルの教室(デモ)'], ['camp_demo1'])]
 AIR = [
  place('java', 'Java House', 'cafe', 71, 39, '☕', ['Java House', 'ラテとケーキ・値段は架空'], ['nbo_java1', 'nbo_java2']),
  place('art', 'Artcaffe', 'cafe', 31, 55, '🥐', ['Artcaffe', 'パンとジュース・値段は架空'], ['nbo_art1', 'nbo_art2']),
@@ -689,7 +689,7 @@ MODES={sage:{p:PLACES_SAGE,b:'🧙 賢者',h:'達人賢者の広間<small>世界
  air:{p:PLACES_NAIR,b:'✈ 空港',h:'ナイロビの空港<small>出発までの時間</small>',snd:'nbo'},
  dep:{p:PLACES_NDEP,b:'🛫 出発',h:'ナイロビから出発<small>チェックインから機内まで</small>',snd:'nbo'},
  eikai:{p:PLACES_EIKAI,b:'☕ 英会話',h:'英会話カフェ<small>ナイロビの小さなカフェ</small>',snd:'cafe'},   /* 068: チェックモードだけ(タブは通常は隠す) */
- camp:{p:PLACES_CAMP,b:'💪 旧デモ:合宿',h:'旧デモ:合宿<small>マッチョルルの教室</small>',snd:'hall'}};   /* 078: チェックモードだけ(タブは通常は隠す) */
+ camp:{p:PLACES_CAMP,b:'💪 合宿',h:'合宿<small>マッチョルルの教室</small>',snd:'hall'}};   /* 078: 合宿の場所・場面を引くための裏の部品(カールの練習が使う)。202: タブ・地図・一覧・インデックスのどこにも出さない */
 """
 MAIN_DOH = r"""
 /* ===== 世界一周編: ドーハ(到着・街・出発。タスク023 で街と出発を追加) ===== */
@@ -1513,7 +1513,7 @@ def trip_patches(o, page):
     tj = _rd('trip.js')
     _tz = re.search(r"timeZone:'([A-Za-z/_]+)',hour:'2-digit'", o).group(1)   # タスク117: 場所×時間帯(tod.js)も、その国の現地時刻で判定する
     tj += "\n" + _rd('tod.js').replace('__TZ__', _tz)
-    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(window.__CHK){if(G.view==='map')startCamp()}else TRIP.spartaDone(function(){})}catch(e){}};   /* 174: 通常モードはスパルタの日にフォニックス画面を開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。チェックモードは点検用に従来どおり */TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
+    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(!window.__CHK)TRIP.spartaDone(function(){})}catch(e){}};   /* 174: スパルタの日にフォニックス画面(旧・強化合宿)は開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。202: チェックモードからも合宿を呼ばない(チェックモードは旅の骨組みを動かさないので何もしない) */TRIP.hooks.ui=function(){try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
     # 場面の昼夜は 旅の中の現地時刻(タスク032 / 020-3)。nightNow(音)と dohNight(ドーハの外の絵)の「いまの時」を TRIP.hourNow に通す。旅の外は本当の時計のまま
     o, n = re.subn(r"var h=\+new Intl\.DateTimeFormat\('en-GB',\{timeZone:'([A-Za-z/_]+)',hour:'2-digit',hourCycle:'h23'\}\)\.format\(new Date\(\)\);",
                    lambda m: "var h=TRIP.hourNow('" + m.group(1) + "');", o)
@@ -1527,11 +1527,11 @@ def trip_patches(o, page):
     o = rep(o, "b.dataset.m=k;b.addEventListener('click',function(){",
             "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}")
     # 休養日は 強化合宿の入口(マップのボタン・合宿の開始)を出さない(タスク032 / 020-7)。単語バトルは場面の中にあり、休養日は場所が全部閉じるので入口がない
-    o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent=",
-            "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent=")
+    # タスク202(キング決定 2026-12-12「消してほしい、テストは本番の見た目をみたいから」): 地図の下の大きな合宿ボタン(boothBtn)は、チェックモードにも出さない。ボタンの絵(HTML)・更新・クリックを全部外す
+    o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent='✈ 強化合宿 ・ 言えなかった単語 '+n+'語'}\n$m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()});",
+            "function refreshBoothBtn(){}   /* 202: 地図の合宿ボタンは無い */")
+    o = rep(o, '    <button id="boothBtn" class="boothbtn" type="button">✈ 強化合宿</button>\n', '')
     o = rep(o, "function startCamp(){\n var fromMap=", "function startCamp(){\n if(TRIP.restToday())return;\n var fromMap=")
-    o = rep(o, "'✈ 強化合宿 ・ 言えなかった単語 '+n+'語'", "'【旧デモ】強化合宿 ・ 言えなかった単語 '+n+'語'")
-    o = rep(o, '<button id="boothBtn" class="boothbtn" type="button">✈ 強化合宿</button>', '<button id="boothBtn" class="boothbtn" type="button">【旧デモ】強化合宿</button>')   # タスク199: 通常プレイにない入口(チェックモードだけ)は「旧デモ」と明示
     # スパルタ時間(タスク032 / 020-8): 強化合宿(マップから入るもの)を終えたら、スパルタの日はその日が終わる。ふつうの日は何も起きない
     o = rep(o, "location.href='../guam/#w=1';return}showMap();return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}",
             "location.href='../guam/#w=1';return}showMap();if(!P.sample)TRIP.spartaDone(function(){});return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}")
@@ -1854,7 +1854,7 @@ def common(o, tz):
     # ---- タスク174: 発音練習の入口はカールの遭遇だけ(通常モード)。土台(ドバイ編)から来た「?camp=1 で合宿をすぐ始める」口は、世界一周編では
     #      チェックモードだけにする(グアム編のボタンの行き先は dubai/ で、tour/ へのリンクは無い。URL を打った時だけの入口だった)。土台を持たないページは何もしない
     a174 = "if(/[?&]camp=1/.test(location.search))setTimeout("
-    if a174 in o: o = rep(o, a174, "if(window.__CHK&&/[?&]camp=1/.test(location.search))setTimeout(")
+    if a174 in o: o = rep(o, a174 + "function(){if(G.view===\'map\')startCamp()},400);", "")   # タスク202: チェックモードの ?camp=1 の口も廃止(合宿を始める入口は無い)
     o = rep(o, "setMsgInstant('強化合宿 '+list.length+'もん','Lulu 先生');", "setMsgInstant(list.length+'もん','Lulu 先生');")
     o = rep(o, "st.textContent='強化合宿おわり！ ヘルプが '+HELPMAX+'回 ふっかつ'", "st.textContent='おわり！'")
     # 場所の移動(地図で別の場所へ歩いたあと)に、カールが現れるか聞く(carl.js があるページだけ)
@@ -2036,7 +2036,7 @@ o = rep(o, "PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d
 o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;", "function pickV(pl){\n var ids=(pl.tkv&&pl.tkv[save.ticket])||pl.v,min=1e9;")
 # 羽田の出発のタブ: 券を買って、まだ羽田にいるあいだだけ出す。最初の画面も、そのあいだは羽田の出発
 # 券を買ったあとは 賢者のタブを出さない(賢者と窓口は 出発前の場面)
-o = rep(o, "b.classList.toggle('on',b.dataset.m===MODE)});", "b.classList.toggle('on',b.dataset.m===MODE);if(b.dataset.m==='sage')b.hidden=!!save.ticket&&!window.__CHK;if(b.dataset.m==='hdep')b.hidden=!hdepOn()&&!window.__CHK;if(b.dataset.m==='hret')b.hidden=!hretOn()&&!window.__CHK;if(b.dataset.m==='eikai')b.hidden=!window.__CHK;if(b.dataset.m==='camp')b.hidden=!window.__CHK});")
+o = rep(o, "b.classList.toggle('on',b.dataset.m===MODE)});", "b.classList.toggle('on',b.dataset.m===MODE);if(b.dataset.m==='sage')b.hidden=!!save.ticket&&!window.__CHK;if(b.dataset.m==='hdep')b.hidden=!hdepOn()&&!window.__CHK;if(b.dataset.m==='hret')b.hidden=!hretOn()&&!window.__CHK;if(b.dataset.m==='eikai')b.hidden=!window.__CHK;if(b.dataset.m==='camp')b.hidden=true});")
 o = rep(o, "dep:['#e9e2f2','#d9d0e8','#8a7ac0']}[MODE]", "dep:['#e9e2f2','#d9d0e8','#8a7ac0'],sage:['#e4dff2','#d3cbe8','#8a7ac0'],hdep:['#dfe6f2','#cdd7ea','#8a98c0'],hret:['#dfe6f2','#cdd7ea','#8a98c0'],stay:['#efe4c4','#e2d3a6','#c9a05a'],eikai:['#efe4c4','#e2d3a6','#c9a05a'],camp:['#efe4c4','#e2d3a6','#c9a05a']}[MODE]")   # 058: 滞在タブの地図の色(明るい砂色。暗くしない)
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2f7a4a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 # タスク126: 賢者・羽田・ナイロビの地図は実地理の背景(sage / haneda / nairobi。920×1610)。賢者は 055 の引き伸ばし(960×1536・100%×100%)をやめ、全体が入る盤面にそろえる(下の citymap_patch)。

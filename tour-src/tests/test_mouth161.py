@@ -25,6 +25,8 @@ from playwright.sync_api import sync_playwright
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else '/tmp/m161'
 os.makedirs(SHOTS, exist_ok=True)
 HOOK = "requestAnimationFrame(frame);\n})();"
+CAMPJS = ("window.__campOpen=function(v){if(MODE!=='camp')setMode('camp');G.at='camp';showMap();G.evCont=null;startVid(PBY.camp,v||'camp_demo1',null)};"   # タスク202: 点検パネルの旧デモ入口を消したので、テストだけが合宿の場面・部品(カールの練習が使う)を直接開く
+          "window.__rhyOpen=function(){rhyEnter(function(){window.__campOpen()})};window.__mthOpen=function(){mthEnter(function(){window.__campOpen()})};")
 EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,PREF:PREF,Snd:Snd,MTH:MTH,say:say,"
           "get GS(){return typeof GS!=='undefined'?GS:null},get MT(){return typeof MT!=='undefined'?MT:null},get AZV(){return typeof AZV!=='undefined'?AZV:null}};")
 bad = []
@@ -33,7 +35,7 @@ def chk(name, ok, val=''):
     if not ok: bad.append(name)
 def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
-    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + HOOK, 1))
+    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + CAMPJS + HOOK, 1))
 def tone(ms=900, sr=22050):
     b = io.BytesIO(); w = wave.open(b, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
     w.writeframes(b''.join(struct.pack('<h', int(6000 * math.sin(2 * math.pi * 330 * i / sr))) for i in range(int(sr * ms / 1000)))); w.close()
@@ -85,7 +87,7 @@ def open_mouth(p, base, native=False):
     p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>window.__fakeNative()" if native else "()=>window.__fakeAz()")
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return /口の形/.test(b.textContent)})[0].click()}"); p.wait_for_timeout(900)
+    p.evaluate("()=>{document.getElementById('chkPan').hidden=true;window.__mthOpen()}"); p.wait_for_timeout(900)
 def step(p): return p.evaluate("()=>__T.MT&&__T.MT.step")
 def wait_step(p, s, sec=60): p.wait_for_function("(s)=>__T.MT&&__T.MT.step===s", arg=s, timeout=sec * 1000)
 def wait_map(p, sec=120):
@@ -141,13 +143,13 @@ with sync_playwright() as pw:
     chk('1a 通常モード: CHECK ボタンも入口もない・口のパネル・カードがない', pn.evaluate("()=>!document.getElementById('chkBtn')&&!/口の形/.test(document.body.innerText)&&!document.querySelector('.mtM')&&!document.getElementById('mtCard')"))
     pd = mk(br); pd.goto(base + '/tour/doha/index.html?check=1'); pd.wait_for_timeout(1500); pd.mouse.click(4, 450); pd.wait_for_timeout(500)
     pd.evaluate("()=>document.getElementById('chkBtn').click()"); pd.wait_for_timeout(200)
-    chk('1b 他の都市ページ(ドーハ)の点検パネルにも入口が出る(タスク168でカールの遭遇と一緒に161の部品を全都市へ。以前は「出ない」を確かめていた)', pd.evaluate("()=>/口の形 u-e\\(合宿\\)/.test(document.getElementById('chkPan').innerText)"))
+    chk('1b 他の都市ページ(ドーハ)の点検パネルにも「口の形(合宿)」の入口は無い(タスク202。入口はカールの遭遇だけ)', pd.evaluate("()=>!/口の形|旧デモ/.test(document.getElementById('chkPan').innerText)"))
     pd.close(); pn.close()
     p = mk(br); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    chk('1c チェックモードの tour/ には「口の形 u-e(合宿)」がある', p.evaluate("()=>/口の形 u-e\\(合宿\\)/.test(document.getElementById('chkPan').innerText)"))
+    chk('1c チェックモードの tour/ にも「口の形 u-e(合宿)」の入口は無い(タスク202)', p.evaluate("()=>!/口の形|旧デモ/.test(document.getElementById('chkPan').innerText)"))
     # 合宿の通常の入口(場面一覧の camp_demo1)からは、口の流れにならない
-    p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='camp_demo1'})[0].click()}"); p.wait_for_timeout(900)
+    p.evaluate("()=>{document.getElementById('chkPan').hidden=true;window.__campOpen()}"); p.wait_for_timeout(900)
     s = p.evaluate("()=>({mth:!!(__T.GS&&__T.GS.mth),card:!!document.getElementById('mtCard'),cls:document.getElementById('sceneView').classList.contains('mth')})")
     chk('1d 合宿の通常の入口(camp_demo1)からは口の流れにならない(合宿はいつもどおり)', s == {'mth': False, 'card': False, 'cls': False}, s)
     p.close()
@@ -158,7 +160,7 @@ with sync_playwright() as pw:
     p.evaluate("()=>window.__fakeAz()")
     p.evaluate("()=>{var o=__T.Snd.jingle;__T.Snd.jingle=function(n){window.__jing.push([n,__T.MT&&__T.MT.step]);return o.apply(this,arguments)}}")
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return /口の形/.test(b.textContent)})[0].click()}"); p.wait_for_timeout(900)
+    p.evaluate("()=>{document.getElementById('chkPan').hidden=true;window.__mthOpen()}"); p.wait_for_timeout(900)
     s = p.evaluate("()=>({view:__T.G.view,gs:document.getElementById('sceneView').classList.contains('gs'),mth:!!(__T.GS&&__T.GS.mth),card:document.querySelector('#mtCard .ms')&&document.querySelector('#mtCard .ms').textContent})")
     chk('3a 入口から合宿の場面に入り、文のカードが出る', s == {'view': 'scene', 'gs': True, 'mth': True, 'card': SENT}, s)
     p.click('.btn.go')
@@ -263,7 +265,7 @@ with sync_playwright() as pw:
     # ---- タスク163: 161のあとで合宿(ジム)へ入ると、マッスルルルとジムの背景が従来どおり出る(巻き添えで消えていない) ----
     pho0 = p.evaluate("()=>document.querySelector('#phoView').innerHTML.length")
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='camp_demo1'})[0].click()}"); p.wait_for_timeout(1200)
+    p.evaluate("()=>{document.getElementById('chkPan').hidden=true;window.__campOpen()}"); p.wait_for_timeout(1200)
     gy = p.evaluate("""()=>{var st=document.querySelector('#sceneView .stage'),cv=st.querySelector('canvas'),on=[].slice.call(document.querySelectorAll('#gsLulu img.fr.on')),r=on[0]&&on[0].getBoundingClientRect();
       return {gs:document.getElementById('sceneView').classList.contains('gs'),mth:document.getElementById('sceneView').classList.contains('mth'),
         macho:on.length===1&&/macho-dumbbell/.test(on[0].getAttribute('src'))&&r.width>100&&r.height>100&&getComputedStyle(on[0]).display!=='none',

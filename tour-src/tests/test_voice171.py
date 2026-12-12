@@ -55,6 +55,8 @@ chk('s2 tour/ の15ページ(14＋ending)すべてに決定値と同じ dec', le
 
 # ---- r: 実行時 ----
 HOOK = "requestAnimationFrame(frame);\n})();"
+CAMPJS = ("window.__campOpen=function(v){if(MODE!=='camp')setMode('camp');G.at='camp';showMap();G.evCont=null;startVid(PBY.camp,v||'camp_demo1',null)};"   # タスク202: 点検パネルの旧デモ入口を消したので、テストだけが合宿の場面・部品(カールの練習が使う)を直接開く
+          "window.__rhyOpen=function(){rhyEnter(function(){window.__campOpen()})};window.__mthOpen=function(){mthEnter(function(){window.__campOpen()})};")
 EXPOSE = r"""window.__T={get G(){return G},get AZV(){return AZV},get PBY(){return PBY},startVid:startVid,onPass:onPass};
 window.__says=[];say=(function(o){return function(text,rate,pitch,done,who){try{var A=AZV,sp=A.who(text,pitch,who),w=document.getElementById('who');
  window.__says.push({t:String(text).slice(0,80),rate:rate,pitch:pitch,sp:sp,who:who===undefined?null:String(who),carl:!!document.querySelector('#carlEnc:not([hidden])'),lab:w?w.textContent:'',on:A.enabled()})}catch(e){}return o.apply(this,arguments)}})(say);"""
@@ -83,7 +85,7 @@ def mk(br, path):
     ctx.route(re.compile(r'https?://(?!127\.0\.0\.1).*'), ext)
     ctx.route('**/assets/voice/manifest.json', lambda r: r.fulfill(status=404, body=''))
     def hk(route):
-        r = route.fetch(); b = r.text(); route.fulfill(response=r, body=b.replace(HOOK, EXPOSE + HOOK, 1) if HOOK in b else b)
+        r = route.fetch(); b = r.text(); route.fulfill(response=r, body=b.replace(HOOK, EXPOSE + CAMPJS + HOOK, 1) if HOOK in b else b)
     ctx.route(re.compile(r'.*127\.0\.0\.1.*/tour/(?:[a-z]+/)?(?:index\.html)?(?:\?.*)?$'), hk)
     p = ctx.new_page(); p.goto(base + path); p.wait_for_function('!!window.__T', timeout=20000); p.wait_for_timeout(600); p.mouse.click(4, 375); p.wait_for_timeout(200)
     return p
@@ -117,9 +119,12 @@ with sync_playwright() as pw:
     # ---- r2 経路ごとの実際の合成 ----
     def run_rows(p, tag, labels, secs=7):
         p.evaluate("()=>{if(document.getElementById('chkPan').hidden)document.getElementById('chkBtn').click()}"); p.wait_for_timeout(150)
+        DIRECT = {'camp_demo1': '__campOpen()', '【旧デモ】口の形 u-e(合宿)': '__mthOpen()', '【旧デモ】リズムタップ(合宿)': '__rhyOpen()'}   # タスク202: 合宿の部品は点検パネルから消えたので、テスト用の直接の呼び出しで開く(名前は経路のラベルとして残す)
         for lb in labels:
             p.evaluate("()=>{if(document.getElementById('chkPan').hidden)document.getElementById('chkBtn').click()}")
-            okc = p.evaluate("(lb)=>{document.querySelectorAll('#chkPan details').forEach(function(d){d.open=true});var r=[].slice.call(document.querySelectorAll('#chkPan .cix .rw')).filter(function(x){return x.dataset.v===lb})[0];if(r){r.querySelector('button').click();return 1}"
+            if lb in DIRECT:
+                p.evaluate("()=>{document.getElementById('chkPan').hidden=true;window.%s}" % DIRECT[lb]); okc = 3
+            else: okc = p.evaluate("(lb)=>{document.querySelectorAll('#chkPan details').forEach(function(d){d.open=true});var r=[].slice.call(document.querySelectorAll('#chkPan .cix .rw')).filter(function(x){return x.dataset.v===lb})[0];if(r){r.querySelector('button').click();return 1}"
                              "var b=[].slice.call(document.querySelectorAll('#chkPan button')).filter(function(x){return x.textContent.trim()===lb})[0];if(b){b.click();return 2}return 0}", lb)
             if not okc: chk('r2 %s: 入口 %s がある' % (tag, lb), False); continue
             p.evaluate("()=>{var P=document.getElementById('chkPan');if(P)P.hidden=true}")

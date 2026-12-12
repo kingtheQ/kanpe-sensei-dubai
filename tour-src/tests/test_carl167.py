@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
     # ---------- (2)(3) 通常モード ----------
     p = mk(br); p.add_init_script("window.__holdSR=1"); p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(900); spy(p)
-    s = p.evaluate("()=>({mode:__T.MODE,view:__T.G.view,booth:document.getElementById('boothBtn').hidden,chk:!!document.getElementById('chkBtn'),carl:__T.carlSv()})")
+    s = p.evaluate("()=>({mode:__T.MODE,view:__T.G.view,booth:!document.getElementById('boothBtn'),chk:!!document.getElementById('chkBtn'),carl:__T.carlSv()})")
     chk('2a 通常モード(ナイロビ到着の地図): 強化合宿のマップのボタンは出ない・点検ボタンなし', s['mode'] == 'arr' and s['view'] == 'map' and s['booth'] and not s['chk'], s)
     chk('3a 最初の save.carl: lu=0・目安 th=5・n=0・名前不明(タスク183: 場面の数 sc=0・目安 sth=45 が加わった)', s['carl'] == {'lu': 0, 'n': 0, 'named': 0, 'th': 5, 'sc': 0, 'sth': 45}, s['carl'])
     # 入国審査の場面でヘルプを押す(ルルが代わりに言う)
@@ -176,7 +176,7 @@ with sync_playwright() as pw:
     keys0 = p.evaluate("()=>Object.keys(localStorage).filter(function(k){return k.indexOf('chk1:')!==0}).sort().map(function(k){return [k,localStorage.getItem(k)]})")
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
     labels = p.evaluate("()=>[].map.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent}).filter(function(t){return /カール|次の移動|口の形/.test(t)})")
-    chk('7a 点検パネルに「カール 1〜4回目」「次の移動で出す」があり、161の「口の形」も残る', labels == ['カール 1回目', 'カール 2回目', 'カール 3回目', 'カール 4回目', '次の移動で出す', '【旧デモ】口の形 u-e(合宿)'], labels)
+    chk('7a 点検パネルに「カール 1〜4回目」「次の移動で出す」がある(旧デモの「口の形」入口は無い。タスク202)', labels == ['カール 1回目', 'カール 2回目', 'カール 3回目', 'カール 4回目', '次の移動で出す'], labels)
     def via_panel(label):
         p.evaluate("()=>{if(document.getElementById('chkPan').hidden)document.getElementById('chkBtn').click()}"); p.wait_for_timeout(150)
         p.evaluate("(l)=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent===l})[0].click()}", label)
@@ -218,10 +218,11 @@ with sync_playwright() as pw:
     p.evaluate("()=>__T.onNode('bag')"); p.wait_for_timeout(1100)
     chk('7i 「次の移動で出す」のあと、地図で別の場所へ歩くとカールが来る', p.evaluate("()=>!!__T.CE&&!!document.getElementById('carlEnc')"))
     p.evaluate("()=>{__T.carlClose();__T.showMap()}"); p.wait_for_timeout(300)
-    # 161 の「口の形」は元の文のまま
-    via_panel('【旧デモ】口の形 u-e(合宿)'); p.wait_for_timeout(900)
-    m = p.evaluate("()=>{var x=document.querySelector('#mtCard .ms');return x?x.textContent:''}")
-    chk('7j 点検パネルの「口の形」(161)から入ると元の文のまま', m == 'You put a cube of sugar in my coffee.', m)
+    # タスク202: 点検パネルの「口の形」「リズムタップ」(旧デモ)の入口は無い(161の練習の入口はカールの遭遇だけ)
+    p.evaluate("()=>{var pn=document.getElementById('chkPan');if(pn.hidden)document.getElementById('chkBtn').click()}"); p.wait_for_timeout(200)
+    pb = p.evaluate("()=>[].map.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent}).filter(function(t){return /口の形|リズム|旧デモ|合宿/.test(t)})")
+    chk('7j 点検パネルに「口の形」「リズムタップ」「旧デモ」「合宿」のボタンは無い(タスク202)', pb == [], pb)
+    p.evaluate("()=>{document.getElementById('chkPan').hidden=true}")
     keys1 = p.evaluate("()=>Object.keys(localStorage).filter(function(k){return k.indexOf('chk1:')!==0}).sort().map(function(k){return [k,localStorage.getItem(k)]})")
     chk('7k チェックモード: 専用の記録(chk1:)の外は変わらない', keys0 == keys1)
     chk('7l チェックモード: carl は chk1: の記録にだけ', p.evaluate("()=>{var a=JSON.parse(localStorage.getItem('kanpe-tour-save-v1')||'{}');return !!a.carl}"))

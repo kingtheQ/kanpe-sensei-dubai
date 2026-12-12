@@ -107,7 +107,7 @@ def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 def git(*a):
     r = subprocess.run(['git', '-C', ROOT] + list(a), capture_output=True, text=True); return r.stdout if r.returncode == 0 else None
 tour = rd('tour/index.html')
-chk('3a tour/index.html: (タスク199)ヘルプはいつも「ヘルプ」で使い切りがないので、addHelp のボタンは gsFromHelp につながらない(部品 gsFromHelp は残る)。マップの入口(boothBtn)は今までの startCamp のまま', "h.addEventListener('click',function(){gsFromHelp()})" not in tour and 'function gsFromHelp(' in tour and "$m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()})" in tour)
+chk('3a tour/index.html: (タスク199)ヘルプはいつも「ヘルプ」で使い切りがないので、addHelp のボタンは gsFromHelp につながらない(部品 gsFromHelp は残る)。マップの入口(boothBtn)はタスク202で無くなった', "h.addEventListener('click',function(){gsFromHelp()})" not in tour and 'function gsFromHelp(' in tour and 'boothBtn' not in tour)
 RELAY = re.compile(r'https://(?:relay\.example\.test|kanpe-speech-relay\.[A-Za-z0-9.-]+)')
 others = [p for p in ['tour/doha/index.html', 'tour/rovaniemi/index.html', 'tour/athens/index.html', 'tour/rome/index.html', 'tour/zurich/index.html', 'tour/frankfurt/index.html', 'tour/honolulu/index.html',
                       'tour/sydney/index.html', 'tour/singapore/index.html', 'tour/newyork/index.html', 'tour/lisbon/index.html', 'tour/london/index.html', 'tour/bangkok/index.html', 'tour/ending/index.html', 'world/index.html', 'guam/index.html', 'dubai/index.html'] if os.path.exists(os.path.join(ROOT, p))]
@@ -223,7 +223,7 @@ with sync_playwright() as pw:
     q = newpage(br); q.goto(base + '/tour/index.html'); q.wait_for_timeout(1500)
     q.evaluate("()=>{try{var b=document.getElementById('boothBtn');b.hidden=false;b.click()}catch(e){}}"); q.wait_for_timeout(800)
     v = q.evaluate("()=>({view:__T.G.view,gs:!!__T.GS,sc:document.getElementById('sceneView').classList.contains('gs')})")
-    chk('4l マップの強化合宿の入口は今までのまま(マッチョルルの合宿にならない・カードも出ない)', not v['gs'] and not v['sc'], v)
+    chk('4l マップに強化合宿の入口は無い(タスク202。boothBtn が無いので何も始まらず、マッチョルルの合宿にもカードにもならない)', not v['gs'] and not v['sc'], v)
     q.context.close()
     br.close()
 print('ALL OK' if not bad else 'NG: %d件 %s' % (len(bad), bad))

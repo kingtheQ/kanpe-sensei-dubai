@@ -423,7 +423,6 @@ body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:100px}
     <div id="pips" aria-label="進み具合"></div>
     <div id="map"><svg id="paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
     <div id="modeBar" class="modebar"></div>
-    <button id="boothBtn" class="boothbtn" type="button">【旧デモ】強化合宿</button>
   </div>
   <div id="boothView" hidden>
     <div class="mapbar"><h1>羽田空港 発音教室<small id="boothSub"></small></h1><button id="boothBack" class="btn sub" type="button" aria-label="マップにもどる">✕</button></div>
@@ -2753,7 +2752,7 @@ var TOD=(function(){
  }
 })();
 
-TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(window.__CHK){if(G.view==='map')startCamp()}else TRIP.spartaDone(function(){})}catch(e){}};   /* 174: 通常モードはスパルタの日にフォニックス画面を開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。チェックモードは点検用に従来どおり */TRIP.hooks.ui=function(){try{var b=document.getElementById('boothBtn');if(b)b.hidden=TRIP.restToday()||!window.__CHK}catch(e){}try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
+TRIP.setPage('tour');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(!window.__CHK)TRIP.spartaDone(function(){})}catch(e){}};   /* 174: スパルタの日にフォニックス画面(旧・強化合宿)は開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。202: チェックモードからも合宿を呼ばない(チェックモードは旅の骨組みを動かさないので何もしない) */TRIP.hooks.ui=function(){try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */
 function storeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify(save))}catch(e){}}
 /* 世界マップへ「クリア」を伝える: 6つの場所を、それぞれ1回以上あそんだら */
 function worldMark(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};w.seen[k]=1;w.cleared[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
@@ -3295,8 +3294,7 @@ function boothPractice(tokens,key){
   if(listening){try{if(rec)rec.stop()}catch(e){}return}
   listen()});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
-function refreshBoothBtn(){var n=boothCount();$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK;$m('boothBtn').textContent='【旧デモ】強化合宿 ・ 言えなかった単語 '+n+'語'}
-$m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()});
+function refreshBoothBtn(){}   /* 202: 地図の合宿ボタンは無い */
 $m('worldBtn').addEventListener('click',function(){if(G.view==='map')location.href='../../world/?map=1'});
 $m('boothBack').addEventListener('click',function(){showMap()});
 
@@ -4542,7 +4540,7 @@ var MODES={arr:{p:PLACES_ARR,b:'🛬 到着',h:'ドバイに到着<small>入国�
  dep:{p:PLACES_DEP,b:'🛫 出発',h:'ドバイから出発<small>チェックインから機内まで</small>',snd:'map'}};
 function refreshCityBtn(){
  var bar=$m('modeBar');if(!bar.childNodes.length){Object.keys(MODES).forEach(function(k){var b=el('button','mbtn',MODES[k].b);b.type='button';b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}if(G.view==='map'&&MODE!==k){if(k!=='sage'&&!save.ticket&&!window.__CHK){setMode('sage');G.at='ticket';placeWalkers('ticket',true);return}setMode(k)}});bar.appendChild(b)})}
- bar.querySelectorAll('.mbtn').forEach(function(b){b.classList.toggle('on',b.dataset.m===MODE);if(b.dataset.m==='sage')b.hidden=!!save.ticket&&!window.__CHK;if(b.dataset.m==='hdep')b.hidden=!hdepOn()&&!window.__CHK;if(b.dataset.m==='hret')b.hidden=!hretOn()&&!window.__CHK;if(b.dataset.m==='eikai')b.hidden=!window.__CHK;if(b.dataset.m==='camp')b.hidden=!window.__CHK});
+ bar.querySelectorAll('.mbtn').forEach(function(b){b.classList.toggle('on',b.dataset.m===MODE);if(b.dataset.m==='sage')b.hidden=!!save.ticket&&!window.__CHK;if(b.dataset.m==='hdep')b.hidden=!hdepOn()&&!window.__CHK;if(b.dataset.m==='hret')b.hidden=!hretOn()&&!window.__CHK;if(b.dataset.m==='eikai')b.hidden=!window.__CHK;if(b.dataset.m==='camp')b.hidden=true});
  var h=document.querySelector('#mapView .mapbar h1');if(h)h.innerHTML=MODES[MODE].h;
  mapEl.classList.toggle('dense',MODE==='city')}
 function setMode(m){
@@ -4562,7 +4560,7 @@ function frame(ts){
  requestAnimationFrame(frame)}
 window.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});
 /* グアム編の「強化合宿」から来たとき(?camp=1&back=guam): すぐ合宿を始め、終わったらグアムへ戻る */
-if(window.__CHK&&/[?&]camp=1/.test(location.search))setTimeout(function(){if(G.view==='map')startCamp()},400);
+
 
 /* ===== 声(タスク016): 同意・記録(kanpe-voice-v1)・Azure 発音評価・設定 =====
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md

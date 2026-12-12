@@ -48,8 +48,8 @@ chk('A1 全14ページに 161の部品(mthEnter・gsReady・pcPick)と167の遭�
 chk('A2 部品の中身は元のファイルと同じ(都市は \'assets/ → \'../assets/ の読みかえだけ)', not same_ng, same_ng)
 chk('A3 絵の置き場: tour/ は assets/・都市は ../assets/(どちらも tour/assets/art/ の同じ絵)', not path_ng, path_ng)
 chk('A4 都市のページは合宿のタブを足していない(MODES に camp なし)', all("camp:{p:PLACES_CAMP" not in rd(f) for c, f in PAGES if c != 'nbo'))
-old_rule = [c for c, f in PAGES if rd(f).count("var h=el('button','btn help');h.type='button';h.textContent='ヘルプ';") != 1 or (c != 'nbo' and rd(f).count("$m('boothBtn').hidden=TRIP.restToday()||!window.__CHK") != 1)]
-chk('A5 旧「ルル5回で合宿」の扱いが全ページで167と同じ(通常モードのヘルプは回数なし・都市のマップの強化合宿ボタンは通常モードで隠す)', not old_rule, old_rule)
+old_rule = [c for c, f in PAGES if rd(f).count("var h=el('button','btn help');h.type='button';h.textContent='ヘルプ';") != 1 or 'boothBtn' in rd(f)]
+chk('A5 旧「ルル5回で合宿」の扱いが全ページで167と同じ(通常モードのヘルプは回数なし・マップの強化合宿ボタン(boothBtn)は全ページに無い。タスク202)', not old_rule, old_rule)
 
 LEGS = [('HND', 'DOH'), ('DOH', 'NBO')] + [('X', 'Y')] * 11
 TRIPSEED = {'v': 1, 'trip': 1, 'tk': 'ow', 'day': 2, 'td': 2, 'ph': 'day', 'bun': 1,
@@ -143,9 +143,9 @@ with sync_playwright() as pw:
         resB.append((c, labels, ok_enc, ok_mth, len(imgs), badimg, errs, net, art))
         print('   ', c, 'imgs', len(imgs), 'bad', badimg, 'errs', errs, 'net', net[:3], 'art', len(art))
         ctx.close()
-    WANT = ['カール 1回目', 'カール 2回目', 'カール 3回目', 'カール 4回目', '次の移動で出す', '【旧デモ】口の形 u-e(合宿)']   # タスク199: カールの入口を点検パネルの先頭へ・合宿の部品は「旧デモ」と明示
+    WANT = ['カール 1回目', 'カール 2回目', 'カール 3回目', 'カール 4回目', '次の移動で出す']   # タスク199: カールの入口を点検パネルの先頭へ。タスク202: 点検パネルの「口の形(合宿)」入口は廃止(カールの遭遇が入口)の部品は「旧デモ」と明示
     chk('B1 全14ページ: 読み込みエラー0・取りこぼし(404・失敗)0', all(not r[6] and not r[7] for r in resB), [(r[0], r[6], r[7]) for r in resB if r[6] or r[7]])
-    chk('B2 全14ページ: 点検パネルに「口の形」「カール 1〜4回目」「次の移動で出す」', all(r[1] == WANT for r in resB), [(r[0], r[1]) for r in resB if r[1] != WANT])
+    chk('B2 全14ページ: 点検パネルに「カール 1〜4回目」「次の移動で出す」(旧デモの「口の形(合宿)」入口は無い。タスク202)', all(r[1] == WANT for r in resB), [(r[0], r[1]) for r in resB if r[1] != WANT])
     chk('B3 全14ページ: カール1回目 → ▶ 読む → 161の練習の黒板にカールの文', all(r[2] and r[3] for r in resB), [(r[0], r[2], r[3]) for r in resB if not (r[2] and r[3])])
     A0 = resB[0][8]
     chk('B4 全14ページ: 画面の絵(カール・ルル・カード)が読める', all(r[4] >= 8 and not r[5] for r in resB), [(r[0], r[4], r[5]) for r in resB if r[4] < 8 or r[5]])

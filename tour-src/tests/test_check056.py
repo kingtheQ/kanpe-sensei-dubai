@@ -70,7 +70,7 @@ with sync_playwright() as p:
     nb = pg.evaluate("()=>document.querySelectorAll('#chkPan button').length")
     chk('点検: 場面一覧のボタンが出る', nb > 60, nb)
     # 一覧の全場面を、1つずつ直接始める(前提なし)
-    allv = pg.evaluate("""()=>{var T=window.__T,a=[];Object.keys(T.MODES).forEach(function(k){T.MODES[k].p.forEach(function(p){
+    allv = pg.evaluate("""()=>{var T=window.__T,a=[];Object.keys(T.MODES).forEach(function(k){if(k==='camp')return;T.MODES[k].p.forEach(function(p){
         var s=[];(p.v||[]).forEach(function(v){s.push(v)});if(p.tkv)Object.keys(p.tkv).forEach(function(t){p.tkv[t].forEach(function(v){if(s.indexOf(v)<0)s.push(v)})});
         if(p.menu)p.menu.forEach(function(m){if(s.indexOf(m[1])<0)s.push(m[1])});s.forEach(function(v){if(T.DLG[v])a.push([p.id,v])})})});return a}""")
     chk('点検: 一覧の場面を数えた', len(allv) >= 35, len(allv))

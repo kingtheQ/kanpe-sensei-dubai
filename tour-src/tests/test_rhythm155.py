@@ -15,6 +15,8 @@ from play import serve, INIT as FAKE_INIT, ROOT
 from playwright.sync_api import sync_playwright
 
 HOOK = "requestAnimationFrame(frame);\n})();"
+CAMPJS = ("window.__campOpen=function(v){if(MODE!=='camp')setMode('camp');G.at='camp';showMap();G.evCont=null;startVid(PBY.camp,v||'camp_demo1',null)};"   # タスク202: 点検パネルの旧デモ入口を消したので、テストだけが合宿の場面・部品(カールの練習が使う)を直接開く
+          "window.__rhyOpen=function(){rhyEnter(function(){window.__campOpen()})};window.__mthOpen=function(){mthEnter(function(){window.__campOpen()})};")
 EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,DLG:DLG,PREF:PREF,"
           "get GS(){return typeof GS!=='undefined'?GS:null},get RH(){return typeof RH!=='undefined'?RH:null},get RHY(){return RHY},rhyJudge:function(a,b){return rhyJudge(a,b)},rhyWordOf:function(r){return rhyWordOf(r)}};")
 bad = []
@@ -23,7 +25,7 @@ def chk(name, ok, val=''):
     if not ok: bad.append(name)
 def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
-    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + HOOK, 1))
+    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + CAMPJS + HOOK, 1))
 
 SPEC = [('about', [(0, 0, .5), (.5, 1, 1)]), ('cake', [(0, 1, 1.5)]), ('child', [(0, 1, 1.5)]),
         ('elevator', [(0, 1, .5), (.5, 0, .5), (1, 1, 1), (2, 1, 1.5)]), ('from', [(0, 0, .5), (.5, 1, 1)])]
@@ -59,7 +61,7 @@ def open_rhythm(p, base, silent=False, nosnd=False):
     if silent: p.evaluate("()=>{__T.PREF.silent=true}")
     if nosnd: p.evaluate("()=>localStorage.setItem('kd_snd','off')")
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return /リズムタップ/.test(b.textContent)})[0].click()}"); p.wait_for_timeout(900)
+    p.evaluate("()=>{document.getElementById('chkPan').hidden=true;window.__rhyOpen()}"); p.wait_for_timeout(900)
 def wait_input(p, sec=30):
     p.wait_for_function("()=>__T.RH&&__T.RH.ph==='input'", timeout=sec * 1000)
 def wait_map(p, sec=120):
@@ -95,7 +97,7 @@ with sync_playwright() as pw:
     chk('1c 他の都市ページ(ドーハ)の点検パネルには入口が出ない', pd.evaluate("()=>!/リズムタップ/.test(document.getElementById('chkPan').innerText)"))
     p = mk(br); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    chk('1d チェックモードの tour/ には「リズムタップ(合宿)」がある', p.evaluate("()=>/リズムタップ\\(合宿\\)/.test(document.getElementById('chkPan').innerText)"))
+    chk('1d チェックモードの tour/ にも「リズムタップ(合宿)」の入口は無い(タスク202。部品としてだけ残る)', p.evaluate("()=>!/リズムタップ|旧デモ/.test(document.getElementById('chkPan').innerText)"))
     # ---------- (3)(4) データ・判定 ----------
     data = p.evaluate("()=>__T.RHY.words.map(function(r){var w=__T.rhyWordOf(r);return [w.t,w.n.map(function(x){return [x.o,x.s?1:0,x.l,x.v]})]})")
     okd = [d[0] for d in data] == [s[0] for s in SPEC] and all([[a[0], a[1], a[2]] for a in d[1]] == [list(x) for x in s[1]] for d, s in zip(data, SPEC))
@@ -107,7 +109,7 @@ with sync_playwright() as pw:
     chk('4a 判定(about: 手本の間隔210ms。70〜350msは合格・60/360msは不合格・拍の数がちがえば不合格): %s' % r, r == [True, True, True, False, False, False, False, True, True, True, True, False, False])
     # ---------- (5) 通し ----------
     keys0 = p.evaluate("()=>Object.keys(localStorage).filter(function(k){return k.indexOf('chk1:')!==0}).sort().map(function(k){return [k,localStorage.getItem(k)]})")
-    p.evaluate("()=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return /リズムタップ/.test(b.textContent)})[0].click()}"); p.wait_for_timeout(900)
+    p.evaluate("()=>{document.getElementById('chkPan').hidden=true;window.__rhyOpen()}"); p.wait_for_timeout(900)
     s = p.evaluate("()=>({view:__T.G.view,gs:document.getElementById('sceneView').classList.contains('gs'),rhy:!!(__T.GS&&__T.GS.rhy)})")
     chk('5a 入口から合宿の場面に入り、リズムタップの流れになる', s == {'view': 'scene', 'gs': True, 'rhy': True}, s)
     p.screenshot(path='/tmp/r155_ready.png')

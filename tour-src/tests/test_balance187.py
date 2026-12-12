@@ -79,7 +79,7 @@ if __name__ == '__main__':
         o = q.evaluate(OV); chk('4日目の朝の1枚: DAY 4・NOTICE・ストライキの知らせ', bool(o) and 'DAY 4' in o and 'NOTICE' in o and 'strike' in o, o)
         click(q); o = q.evaluate(OV); chk('朝のあと 写真を選ぶ場面(Pick one photo.)', bool(o) and 'Pick one photo' in o and 'Some flights are late' in o, o)
         n = q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt').length"); chk('選べる写真は3枚(これまでの日の写真)', n == 3, n)
-        chk('場面のあいだ 休養日のまま(restToday)・合宿ボタンは隠れる・場所は全部閉じる', q.evaluate("()=>[TRIP.restToday(),document.getElementById('boothBtn').hidden,TRIP.lockedPlace('java'),TRIP.lockedPlace('qcheckin')]") == [True, True, True, True])
+        chk('場面のあいだ 休養日のまま(restToday)・合宿ボタンは隠れる・場所は全部閉じる', q.evaluate("()=>[TRIP.restToday(),!document.getElementById('boothBtn'),TRIP.lockedPlace('java'),TRIP.lockedPlace('qcheckin')]") == [True, True, True, True])
         click(q, 300); o = q.evaluate(OV); chk('写真を選ぶ前にタップしても 先へ進まない', bool(o) and 'Pick one photo' in o, o)
         q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt')[1].click()"); q.wait_for_timeout(300)
         o = q.evaluate(OV); chk('1枚選ぶと「Nice one!」', bool(o) and 'Nice one' in o, o)

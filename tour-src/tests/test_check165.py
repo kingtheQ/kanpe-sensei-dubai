@@ -79,7 +79,7 @@ with sync_playwright() as p:
         counts[city] = info['rows']
         # ---- (b) 取りこぼしなし ----
         miss = pg.evaluate("""()=>{var T=__T,SL=['m','d','e','n'],want={},ids={};
-          Object.keys(T.MODES).forEach(function(m){T.MODES[m].p.forEach(function(p){
+          Object.keys(T.MODES).forEach(function(m){if(m==='camp')return;/* タスク202: 合宿(カールの練習の裏の部品)は一覧・インデックスに出さない */T.MODES[m].p.forEach(function(p){
             var add=function(v){if(v&&T.DLG[v])want[v]=1};(p.v||[]).forEach(add);if(p.tkv)Object.keys(p.tkv).forEach(function(k){p.tkv[k].forEach(add)});if(p.menu)p.menu.forEach(function(x){add(x[1])});
             if(p.hub&&p.tbl)Object.keys(p.tbl).forEach(function(k){SL.forEach(function(s){var v=p.tbl[k][s];if(v)want[v]=1})})})});
           T.EV.forEach(function(s){if(T.DLG[s.vid])want[s.vid]=1});

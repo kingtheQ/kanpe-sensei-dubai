@@ -21,6 +21,7 @@ var OM198=(function(){
  function on(){try{return !!mapOf(MODE)}catch(e){return false}}
  /* その MODE のスポットを見せるか(入口ページ: 羽田の出発は券を買って羽田にいる間・28日目の羽田はその日・英会話カフェはチェックモードだけ) */
  function modeVis(m){
+  if(m==='camp')return false;   /* 202: 合宿はチェックモードでも地図に出さない */
   if(chk())return true;
   try{if(m==='hdep'&&typeof hdepOn==='function')return hdepOn()}catch(e){}
   try{if(m==='hret'&&typeof hretOn==='function')return hretOn()}catch(e){}

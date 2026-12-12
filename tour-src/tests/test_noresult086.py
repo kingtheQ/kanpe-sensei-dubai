@@ -11,6 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flo
 from play import serve, INIT as FAKE_INIT, ROOT
 from playwright.sync_api import sync_playwright
 HOOK = "requestAnimationFrame(frame);\n})();"
+CAMPJS = ("window.__campOpen=function(v){if(MODE!=='camp')setMode('camp');G.at='camp';showMap();G.evCont=null;startVid(PBY.camp,v||'camp_demo1',null)};"   # タスク202: 点検パネルの旧デモ入口を消したので、テストだけが合宿の場面・部品(カールの練習が使う)を直接開く
+          "window.__rhyOpen=function(){rhyEnter(function(){window.__campOpen()})};window.__mthOpen=function(){mthEnter(function(){window.__campOpen()})};")
 EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,DLG:DLG,PREF:PREF,Snd:Snd,"
           "get GS(){return typeof GS!=='undefined'?GS:null},startVid:startVid};")
 bad = []
@@ -19,7 +21,7 @@ def chk(name, ok, val=''):
     if not ok: bad.append(name)
 def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
-    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + HOOK, 1))
+    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + CAMPJS + HOOK, 1))
 SETUP = """
 window.__perr=[];window.addEventListener('error',function(e){window.__perr.push(String(e.message))});
 localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));
@@ -52,7 +54,7 @@ def mk(br):
 def open_camp(p):
     p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    p.evaluate("(v)=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent===v})[0].click()}", 'camp_demo1'); p.wait_for_timeout(900)
+    p.evaluate("(v)=>{document.getElementById('chkPan').hidden=true;window.__campOpen(v)}", 'camp_demo1'); p.wait_for_timeout(900)
 def first_turn(p, q):
     """GO のあと、最初のプレイヤーの番(1語目)に入る直前に、偽の認識の結果の順番 q を入れる"""
     p.evaluate("(q)=>{window.__srq=q}", q); p.click('.btn.go')

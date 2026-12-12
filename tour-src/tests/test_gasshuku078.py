@@ -21,6 +21,8 @@ from PIL import Image
 import camp_data
 
 HOOK = "requestAnimationFrame(frame);\n})();"
+CAMPJS = ("window.__campOpen=function(v){if(MODE!=='camp')setMode('camp');G.at='camp';showMap();G.evCont=null;startVid(PBY.camp,v||'camp_demo1',null)};"   # タスク202: 点検パネルの旧デモ入口を消したので、テストだけが合宿の場面・部品(カールの練習が使う)を直接開く
+          "window.__rhyOpen=function(){rhyEnter(function(){window.__campOpen()})};window.__mthOpen=function(){mthEnter(function(){window.__campOpen()})};")
 EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,DLG:DLG,MODES:MODES,ART:ART,TOUR_IDS:TOUR_IDS,PREF:PREF,Snd:Snd,"
           "get GS(){return typeof GS!=='undefined'?GS:null},get GSD(){return typeof GSD!=='undefined'?GSD:null},gsHi:function(i){return gsHi(i)}};")
 def azok(u):   # タスク127: ルルの声(Azure)のための取得(GETのみ)。トークン・SDK(固定版)・事前音声の目録/ファイル。録音・POSTは出ない
@@ -32,11 +34,11 @@ def chk(name, ok, val=''):
     if not ok: bad.append(name)
 def hooked(route):
     r = route.fetch(); body = r.text(); assert HOOK in body
-    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + HOOK, 1))
+    route.fulfill(response=r, body=body.replace(HOOK, EXPOSE + CAMPJS + HOOK, 1))
 def hooked_head(route):   # 変更前(HEAD)の tour/index.html。既存の場面が変わっていないことの比較用
     body = subprocess.check_output(['git', '-C', ROOT, 'show', 'HEAD:tour/index.html']).decode('utf-8')
     assert HOOK in body
-    route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body.replace(HOOK, EXPOSE + HOOK, 1))
+    route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body.replace(HOOK, EXPOSE + CAMPJS + HOOK, 1))
 
 ART = os.path.join(ROOT, 'tour/assets/art')
 CAMP = os.path.join(ART, 'camp')
@@ -146,7 +148,7 @@ def mk(br, route=hooked, vp=(430, 900), noSR=False):
 def open_camp(p, vid='camp_demo1'):
     p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    p.evaluate("(v)=>{[].filter.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent===v})[0].click()}", vid); p.wait_for_timeout(900)
+    p.evaluate("(v)=>{document.getElementById('chkPan').hidden=true;window.__campOpen(v)}", vid); p.wait_for_timeout(900)
 def go(p):
     p.evaluate("()=>{window.__jlog();window.__net.length=0}")   # 起動時の読みこみ(既存の機内放送の声のDB)は数えず、GO のあとだけ監視する
     p.click('.btn.go')
@@ -174,7 +176,7 @@ with sync_playwright() as pw:
     # ---------- (3) チェックモード ----------
     p = mk(br); p.goto(base + '/tour/index.html?check=1'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(600)
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(200)
-    chk('3e チェックモードの一覧に camp_demo1 のボタンがある(場所 camp・場面一覧に「合宿」)', p.evaluate("()=>[].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='camp_demo1'})") and p.evaluate("()=>/\\[camp\\]/.test(document.getElementById('chkPan').innerText)&&/合宿/.test(document.getElementById('chkPan').innerText)"))
+    chk('3e チェックモードの一覧に camp_demo1 のボタン・場所 camp・「合宿」は無い(タスク202: 旧デモの入口は全部消した。場面データはカールの練習の部品として残る)', p.evaluate("()=>![].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent==='camp_demo1'})") and p.evaluate("()=>!/\\[camp\\]/.test(document.getElementById('chkPan').innerText)&&!/合宿/.test(document.getElementById('chkPan').innerText)"))
     d = p.evaluate("()=>__T.DLG.camp_demo1")
     dw = [c['words'] for c in d['camp78']['cards']]
     chk('2c 台本データ(DLG.camp_demo1.camp78)の単語・短文・口パーツ・画像がカードの指示と一致', dw[:2] == [SPEC_WORDS['ill'], SPEC_WORDS['thr']] and [c['sentence'] for c in d['camp78']['cards'][:2]] == [SPEC_SENT['ill'], SPEC_SENT['thr']]

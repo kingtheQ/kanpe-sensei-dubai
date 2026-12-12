@@ -61,6 +61,7 @@ def build_index(main, city, ev_slots, ending=False):
     pls = _places(main)
     groups, seen_pl = [], set()
     for key, pk, label in _modes(main):
+        if key == 'camp': continue   # タスク202: 合宿(旧デモ)は全インデックスに出さない(部品としては残る)
         rows = []
         for p in pls.get(pk, []):
             if p['id'] in seen_pl: continue
