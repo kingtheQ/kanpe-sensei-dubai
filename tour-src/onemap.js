@@ -116,6 +116,8 @@ var OM198=(function(){
   if(st.svg&&st.svg.isConnected)return st.svg;
   var s=E('svg',{id:'omap','class':'omap',xmlns:NS,preserveAspectRatio:'none','aria-label':'map'});
   mapEl.appendChild(s);st.svg=s;
+  /* 地図の夜と天気(2026-12-13): 雨・雪のつぶの層(地図の上・天気のチップの下。押せない) */
+  var fd=document.createElement('div');fd.id='omfx';fd.setAttribute('aria-hidden','true');fd.hidden=true;var fc=document.createElement('canvas');fd.appendChild(fc);mapEl.appendChild(fd);st.fx=fd;st.fc=fc;
   var wx=document.createElement('div');wx.id='omwx';wx.className='omwx';wx.setAttribute('aria-label','weather');mapEl.appendChild(wx);st.wx=wx;
   return s}
  function clear(g){while(g.firstChild)g.removeChild(g.firstChild)}
@@ -150,8 +152,11 @@ var OM198=(function(){
    if(tx!==0||ty!==0)tg.setAttribute('transform',tr)}
   /* 右下の都市名(画像の文字)は、天気のチップと二重になるので隠す */
 
-  var gDec=E('g',{'class':'om-dec'},svg),gRd=E('g',{'class':'om-roads'},svg),gSp=E('g',{'class':'om-spots'},svg),gLb=E('g',{'class':'om-lbls'},svg),gAct=E('g',{'class':'om-act'},svg),gFx=E('g',{'class':'om-fx'},svg);
-  st.g={bg:gBg,dec:gDec,rd:gRd,sp:gSp,lb:gLb,act:gAct,fx:gFx};
+  var gDec=E('g',{'class':'om-dec'},svg),gRd=E('g',{'class':'om-roads'},svg),gTn=E('g',{'class':'om-tint'},svg),gSp=E('g',{'class':'om-spots'},svg),gLb=E('g',{'class':'om-lbls'},svg),gAct=E('g',{'class':'om-act'},svg),gFx=E('g',{'class':'om-fx'},svg);
+  st.g={bg:gBg,dec:gDec,rd:gRd,tn:gTn,sp:gSp,lb:gLb,act:gAct,fx:gFx};
+  /* 地図の夜と天気(2026-12-13): 夜の色づけと、雨・雪の色づけ。背景・雲・道だけにかける(スポット・札・2人・チップはそのまま=読める・押せる) */
+  st.wt=E('rect',{x:v.x,y:v.y,width:v.w,height:v.h,'class':'om-wt',fill:'none'},gTn);
+  st.nt=E('rect',{x:v.x,y:v.y,width:v.w,height:v.h,'class':'om-nt',fill:'none'},gTn);
   /* 雲(少し) */
   [[.18,.12,1],[.72,.86,0]].forEach(function(c,i){var g=E('g',{'class':'om-cloud'+(i?' b':''),opacity:.8},gDec);pixC(g,CLOUD,v.x+v.w*c[0],v.y+v.h*c[1],5.5*k*.55)});
   /* 道 */
@@ -302,16 +307,49 @@ var OM198=(function(){
   var w=st.wx;if(!w)return;var ck=w.querySelector('.omck'),un=w.querySelector('.omun');if(!ck)return;
   var t='',u='',soon=false;
   try{if(typeof TRIP!=='undefined'&&TRIP.cityClock){t=TRIP.cityClock();var si=!chk()&&TRIP.stayInfo?TRIP.stayInfo():null;if(si&&si.wait){u='✈ '+si.untilText+' から';soon=si.soon}}}catch(e){}
-  ck.textContent=t;ck.hidden=!t;un.textContent=u;un.hidden=!u;w.classList.toggle('two',!!u);un.classList.toggle('soon',soon);w.setAttribute('data-clock',t);w.setAttribute('data-until',u)}
+  ck.textContent=t;ck.hidden=!t;un.textContent=u;un.hidden=!u;w.classList.toggle('two',!!u);un.classList.toggle('soon',soon);w.setAttribute('data-clock',t);w.setAttribute('data-until',u);night()}
  setInterval(function(){try{if(st.wx&&!st.wx.hidden&&G.view==='map')clock()}catch(e){}},15000);
  function weather(){
   var map=st.m,w=st.wx;if(!map||!w)return;
   w.hidden=false;
   function put(r){if(st.m!==map)return;w.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true">'+WIC[r&&r.typ?'typ':(r&&r.C)||'clear']+'</svg>';var sp=document.createElement('span');sp.textContent=wxText(r);w.appendChild(sp);w.setAttribute('data-city',map.city);w.setAttribute('data-typ',r&&r.typ?'1':'0');
-   var ck=document.createElement('b');ck.className='omck';w.appendChild(ck);var un=document.createElement('i');un.className='omun';w.appendChild(un);clock()}
+   var ck=document.createElement('b');ck.className='omck';w.appendChild(ck);var un=document.createElement('i');un.className='omun';w.appendChild(un);st.wxr=r;clock();wxFx()}
   put(null);
   try{if(typeof WX!=='undefined'&&WX.get&&map.wx){WX.get([map.wx],function(m){put(m[map.wx])});return}}catch(e){}
   put(null)}
+
+ /* ---------- 地図の夜と天気(2026-12-13): 夜の色づけ・雨/雪の重ね絵 ----------
+  夜: チップの時計と同じ都市・同じ時刻(TRIP.cityHour)を、場面と同じ時間帯の分け方(TOD.slotOf: 夕17〜20時・夜21〜4時)で見て、場面と同じ色(TOD.TINT)を背景にかける。
+      チェックモードで時間帯を選んでいれば(TOD.forced)それに合わせる。朝・昼は何もかけない。
+  天気: チップと同じ天気(WX.get の都市)で、雨・雪のときだけ、場面と同じ色を軽く(WX.mapLook)＋場面と同じつぶ(WX.seed/drawParts)。晴れ・くもり・平年値は何もしない */
+ function slotNow(){
+  try{if(typeof TOD==='undefined'||!TOD.slotOf)return null;var f=TOD.forced&&TOD.forced();if(f)return f;
+   var h=(typeof TRIP!=='undefined'&&TRIP.cityHour)?TRIP.cityHour():-1;return h>=0?TOD.slotOf(h):null}catch(e){return null}}
+ function night(){
+  if(!st.nt)return;var sl=slotNow(),c=(sl==='e'||sl==='n')&&TOD.TINT?TOD.TINT[sl]:null;
+  st.nt.setAttribute('fill',c||'none');mapEl.setAttribute('data-slot',sl||'');mapEl.setAttribute('data-night',c?sl:'')}
+ var fx={k:null,f:1,parts:[],raf:0,last:0,key:''};
+ function fxSize(){
+  var r=st.fx,cv=st.fc,w=r.clientWidth,h=r.clientHeight;if(!w||!h)return false;
+  var vh=Math.max(60,Math.round(240*h/w));
+  if(cv.width!==240||cv.height!==vh||!fx.parts.length){cv.width=240;cv.height=vh;fx.parts=WX.seed(fx.k,fx.f,240,vh)}
+  return true}
+ function fxDraw(dt){WX.drawParts(st.fc.getContext('2d'),st.fc.width,st.fc.height,fx.parts,fx.k,dt,[[0,0,1,1]],WX.MAP.pal)}
+ function fxFrame(t){
+  fx.raf=0;if(!fx.k||!st.fx||st.fx.hidden||!st.fx.offsetParent)return;   /* 地図が見えなくなったら止める。地図に戻ったとき(render)に動かし直す */
+  if(!document.hidden&&fxSize()){var dt=fx.last?Math.min(.1,(t-fx.last)/1000):.016;fx.last=t;fxDraw(dt)}else fx.last=0;
+  fx.raf=requestAnimationFrame(fxFrame)}
+ function fxStop(){if(fx.raf){cancelAnimationFrame(fx.raf);fx.raf=0}}
+ function wxFx(){
+  if(!st.fx||!st.wt)return;
+  var L=null;try{if(typeof WX!=='undefined'&&WX.mapLook)L=WX.mapLook(st.wxr)}catch(e){}
+  mapEl.setAttribute('data-wx',L?L.k:'');
+  if(!L){fx.k=null;fx.key='';st.wt.setAttribute('fill','none');st.wt.removeAttribute('style');st.fx.hidden=true;fxStop();return}
+  st.wt.setAttribute('fill',L.c);st.wt.setAttribute('style','opacity:'+L.a+';mix-blend-mode:'+L.b);
+  var key=L.k+'|'+L.f;if(key!==fx.key){fx.key=key;fx.k=L.k;fx.f=L.f;fx.parts=[];st.fc.width=0}
+  st.fx.hidden=!mapEl.classList.contains('om');if(st.fx.hidden){fxStop();return}
+  var rm=false;try{rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(rm){fxStop();if(fxSize())fxDraw(0)}else if(!fx.raf){fx.last=0;fx.raf=requestAnimationFrame(fxFrame)}}
 
  /* ---------- 移動: 道を歩く(乗り物の区間は乗り物) ---------- */
  function route(i0,i1){
@@ -406,10 +444,10 @@ var OM198=(function(){
   var cv=document.getElementById('mapbg');if(cv)cv.style.display='none';
   var ps=document.getElementById('paths');if(ps)ps.style.display='none';
   mapEl.querySelectorAll('.node:not(.om-spot),.walker').forEach(function(n){n.remove()});
-  if(st.svg)st.svg.style.display='';if(st.wx)st.wx.hidden=false}
+  if(st.svg)st.svg.style.display='';if(st.wx)st.wx.hidden=false;if(st.fx)st.fx.hidden=!fx.k}
  function hide(){
   mapEl.classList.remove('om');
-  if(st.svg)st.svg.style.display='none';if(st.wx)st.wx.hidden=true;
+  if(st.svg)st.svg.style.display='none';if(st.wx)st.wx.hidden=true;if(st.fx)st.fx.hidden=true;fxStop();
   var cv=document.getElementById('mapbg');if(cv)cv.style.display='';
   var ps=document.getElementById('paths');if(ps)ps.style.display=''}
  function render(force){
@@ -419,7 +457,7 @@ var OM198=(function(){
   var prevM=st.m;
   if(!build(force)||!st.spots.length||!st.spots[0].g)return true;
   sync();paint();if(!st.walking)stand(st.pos);
-  if(prevM!==st.m||!st.wx.firstChild)weather();
+  if(prevM!==st.m||!st.wx.firstChild)weather();else{night();wxFx()}   /* 1213: 地図を組み直したとき(色の四角は作り直し)・場面から戻ったとき(つぶを動かし直す) */
   return true}
 
  var _build=buildMap,_refresh=refreshMap,_place=placeWalkers,_bg=drawMapBg,_node=onNode,_rcb=refreshCityBtn,_set=setMode;
@@ -439,7 +477,8 @@ var OM198=(function(){
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(G.view==='map'&&on()&&!st.walking){st.built='';render(true)}});
  var api={st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
-  seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY};
+  seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
+  night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx};
  try{window.OM198=api}catch(e){}
  return api
 })();

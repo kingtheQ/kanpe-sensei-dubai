@@ -945,7 +945,10 @@ var TRIP=(function(){
  function clockText(code,ms){try{return fmt210(TZ210[code]||'Asia/Tokyo','t').format(new Date(ms)).replace(/[  ]/g,' ')}catch(e){return ''}}
  function untilText(code,ms){return clockText(code,ms)+(cityYmd(code,ms)===cityYmd(code,now210())?' today':' tomorrow')}
  /* いまのページの都市の時刻(地図のチップ用)。旅の外・チェックモードでも出る */
- function cityClock(){var code=has(PGCODE,PAGE)?PGCODE[PAGE]:null;try{var s=S();if(s.tk&&exists()&&has(TZ210,here())&&(PAGE==='tour'||PGCODE[PAGE]===here()))code=here()}catch(e){}return code?clockText(code,now210()):''}
+ function clockCode(){var code=has(PGCODE,PAGE)?PGCODE[PAGE]:null;try{var s=S();if(s.tk&&exists()&&has(TZ210,here())&&(PAGE==='tour'||PGCODE[PAGE]===here()))code=here()}catch(e){}return code}
+ function cityClock(){var code=clockCode();return code?clockText(code,now210()):''}
+ /* 地図の夜と天気(2026-12-13): チップの時計と同じ都市・同じ時刻の「時(0〜23)」。都市の地図の夜の色づけに使う。分からないときは -1 */
+ function cityHour(){var code=clockCode();if(!code)return -1;try{return +new Intl.DateTimeFormat('en-GB',{timeZone:TZ210[code]||'Asia/Tokyo',hour:'2-digit',hourCycle:'h23'}).format(new Date(now210()))}catch(e){return -1}}
  function stayOn(){try{var s=S();if(s.tk!=='star'||!s.c)return false;if(typeof window!=='undefined'&&window.__CHK)return false;return exists()&&s.c.code===here()}catch(e){return false}}
  /* 滞在の記録がまだ無い(210より前の記録・飛んだ直後): いる都市で作る。古い記録は、開いた時が着いた時(開かなかった日は数えない)。もう出発の日だった記録は、そのまま出発できる(lg) */
  function stayEnsure(){
@@ -1159,7 +1162,7 @@ var TRIP=(function(){
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,STAYREF:SREF,SRKEY:SRKEY,
-  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE}
+  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE}
 })();
 
 try{window.TRIP=TRIP}catch(e){}

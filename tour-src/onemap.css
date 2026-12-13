@@ -52,3 +52,8 @@
 @media (max-width:359px){#omwx{display:flex;flex-wrap:wrap;width:calc(100% - 12px)}#omwx span{flex:1 0 calc(100% - 24px);font-size:12px}#omwx .omck{margin-left:0}#omwx .omun{flex:1 1 auto;margin-left:8px}}
 #omwx .omun.soon{animation:omsoon 1.2s steps(2) infinite}
 @keyframes omsoon{50%{opacity:.35}}
+/* 地図の夜と天気(2026-12-13): 夜の色づけ(背景・雲・道だけ)と、雨・雪のつぶの層。どちらも押せない(下のスポット・札がそのまま押せる) */
+#omap .om-tint,#omap .om-tint rect{pointer-events:none}
+#omfx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#omfx[hidden]{display:none}
+#omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}

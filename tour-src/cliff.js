@@ -182,7 +182,7 @@ var CLIFF205=(function(){
   if(s==='fell'){drawSpr(spr.king,Math.round(kx),Math.round(ky),1.4);ctx.fillStyle='rgba(240,240,240,.85)';ctx.fillRect(Math.round(kx)-14,H-8,5,4);ctx.fillRect(Math.round(kx)+10,H-9,5,5)}
   else drawSpr(spr.king,kx,ky,st.rot);
   /* 夜は暗く(現地時刻。ゲームの他の場面と同じ isDay) */
-  try{if(typeof TOD!=='undefined'&&TOD.now&&TOD.isDay&&!TOD.isDay()){ctx.fillStyle=TOD.now()==='e'?'rgba(60,30,70,.22)':'rgba(8,18,56,.45)';ctx.fillRect(0,0,W,H)}}catch(e){}}
+  try{if(typeof TOD!=='undefined'&&TOD.now&&TOD.isDay&&!TOD.isDay()){ctx.fillStyle=(TOD.TINT&&TOD.TINT[TOD.now()==='e'?'e':'n'])||(TOD.now()==='e'?'rgba(60,30,70,.22)':'rgba(8,18,56,.45)');ctx.fillRect(0,0,W,H)}}catch(e){}}
 
  function loop(ts){
   if(!st.on){raf=0;return}

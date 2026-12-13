@@ -160,20 +160,24 @@ var WX=(function(){
   var vh=Math.max(60,Math.round(VW*h/w));
   if(ov.cv.width!==VW||ov.cv.height!==vh){ov.cv.width=VW;ov.cv.height=vh;parts=seed(pk,pf,VW,vh)}
   return true}
- function draw(dt){
-  var c=ov.ctx,w=ov.cv.width,h=ov.cv.height,i,p;
+ /* 雨/雪のつぶを1コマ描く(場面と都市の地図で共通。c=canvas の 2d・ps=seed() のつぶ・k=rain/snow・rects=描く範囲) */
+ function drawParts(c,w,h,ps,kd,dt,rects,pal){
+  var i,p,j,rc=pal&&pal.rain||'225,238,255',sc=pal&&pal.snow||'255,255,255',sh=pal&&pal.sh;   /* pal: 地図用の色(明るい地図でも見えるように。場面は今までの色) */
   c.clearRect(0,0,w,h);c.save();c.beginPath();
-  cur.rects.forEach(function(q){c.rect(q[0]*w,q[1]*h,q[2]*w,q[3]*h)});c.clip();
-  for(i=0;i<parts.length;i++){p=parts[i];
-   if(pk==='rain'){
+  rects.forEach(function(q){c.rect(q[0]*w,q[1]*h,q[2]*w,q[3]*h)});c.clip();
+  for(i=0;i<ps.length;i++){p=ps[i];
+   if(kd==='rain'){
     p.y+=p.v*dt*(1);p.x-=p.v*dt*.18;if(p.y>1.05){p.y=-.05;p.x=rnd()*1.2}if(p.x<-.05)p.x+=1.1;
-    c.fillStyle='rgba(225,238,255,'+p.a+')';
-    var x=p.x*w,y=p.y*h,k;for(k=0;k<p.l;k++)c.fillRect(Math.round(x+k*.25),Math.round(y-k),1,1)
+    c.fillStyle='rgba('+rc+','+p.a+')';
+    var x=p.x*w,y=p.y*h;for(j=0;j<p.l;j++)c.fillRect(Math.round(x+j*.25),Math.round(y-j),1,1)
    }else{
     p.y+=p.v*dt;p.p+=dt*1.4;if(p.y>1.03){p.y=-.03;p.x=rnd()}
-    c.fillStyle='rgba(255,255,255,'+p.a+')';
-    c.fillRect(Math.round((p.x+Math.sin(p.p)*p.w)*w),Math.round(p.y*h),p.s,p.s)}}
+    var fx=Math.round((p.x+Math.sin(p.p)*p.w)*w),fy=Math.round(p.y*h);
+    if(sh){c.fillStyle='rgba('+sh+','+(p.a*.6)+')';c.fillRect(fx+1,fy+1,p.s,p.s)}
+    c.fillStyle='rgba('+sc+','+p.a+')';
+    c.fillRect(fx,fy,p.s,p.s)}}
   c.restore()}
+ function draw(dt){drawParts(ov.ctx,ov.cv.width,ov.cv.height,parts,pk,dt,cur.rects)}
  function frame(t){
   raf=0;if(!ov||!cur||!cur.kind)return;
   if(!ov.root.offsetParent)return;   /* 場面の画面でなくなったら止める。次の場面の始まりで動かし直す */
@@ -204,5 +208,11 @@ var WX=(function(){
    get([city],function(m){if(cur===c)apply(m[city])})
   }catch(e){hide()}}
  function setPage(tz){pageTz=tz;pageCity=TZCITY[tz]||null}
- return {drop:function(){mem=null;failAt=0},CITY:CITY,kind:kind,force:force,typical:typical,peek:peek,get:get,label:label,scene:scene,setPage:setPage,hide:hide,cfgOf:cfgOf,KEY:KEY,WIN:WIN,url:url}
+ /* 都市の地図(地図の夜と天気(2026-12-13)): 場面と同じ天気の決まり(kind)・同じ色(TINT)・同じつぶ(seed/drawParts)を、地図では軽く(MAP の倍率)。
+    look(r): r=peek/get の1都市分 → 雨・雪のときだけ {k,f,c,a,b}(c=色・a=濃さ・b=重ね方・f=つぶの量)。晴れ・くもり・典型値は null(地図には何も重ねない) */
+ var MAP={a:.5,f:.6,pal:{rain:'52,96,160',snow:'255,255,255',sh:'40,58,92'}};
+ function mapLook(r){
+  if(!r||r.typ)return null;var k=r.C;if(k!=='rain'&&k!=='snow')return null;
+  var T=TINT[k];return {k:k,f:Math.max(.3,(r.F||1)*MAP.f),c:T[0],a:+(T[1]*MAP.a).toFixed(3),b:T[2]}}
+ return {drop:function(){mem=null;failAt=0},TINT:TINT,MAP:MAP,mapLook:mapLook,seed:seed,drawParts:drawParts,CITY:CITY,kind:kind,force:force,typical:typical,peek:peek,get:get,label:label,scene:scene,setPage:setPage,hide:hide,cfgOf:cfgOf,KEY:KEY,WIN:WIN,url:url}
 })();

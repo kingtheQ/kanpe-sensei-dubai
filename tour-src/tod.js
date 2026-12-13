@@ -17,8 +17,10 @@ var TOD=(function(){
   return TRIP.hourNow(TZ)}
  var C={at:null,t:0,s:null};   /* 絵は毎フレーム isDay() を聞く: 同じ場所なら1秒だけ前の答えを使う(時刻計算を毎フレームしない) */
  function now(){if(force)return force;var at=null;try{at=G.at}catch(e){}var t=Date.now();if(C.s&&C.at===at&&t-C.t<1000)return C.s;C.s=slotOf(hour());C.at=at;C.t=t;return C.s}
+ /* 夜の色づけ(夕・夜)。場面(崖のミニゲーム cliff.js)と都市の地図(onemap.js・地図の夜と天気(2026-12-13))で同じ色を使う。朝・昼はなし */
+ var TINT={e:'rgba(60,30,70,.22)',n:'rgba(8,18,56,.45)'};
  return {
-  SL:SL,TZ:TZ,slotOf:slotOf,hour:hour,now:now,
+  SL:SL,TZ:TZ,slotOf:slotOf,hour:hour,now:now,TINT:TINT,
   isDay:function(){var s=now();return s==='m'||s==='d'},
   forced:function(){return force},
   /* チェックモード用: 時間帯を選ぶ(null=自動) */
