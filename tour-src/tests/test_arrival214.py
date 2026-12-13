@@ -13,6 +13,9 @@
     C6 チェックモード(__CHK): 214 は何も閉じない(全開放はページ側の lockedPlace・onemap の lockedIn が __CHK で先に外す)
     C7 oneworld(2周目用)・券を買う前・羽田: 214 は何も変えない(羽田の窓口・賢者・羽田のスクールは開いたまま)
     C8 タブの鍵(lockedMode): ドーハの「街」タブは到着が残る間は鍵、終えたら開く
+  E 地図の光り(キング決定 2026-12-14「光る＝行ける場所」。onemap.js の states() を取り出して作り物の地図で動かす):
+    到着の手続き中は次の手続きの場所だけ光り、街は光らない／到着を終えたら街の行ける場所(寄り道も)が全部光る／済んだ場所は赤いスタンプで光らない(光が減る)／
+    2人が立っている場所は光らない(ただし行ける場所がそこしかないときは光る)／鍵の場所は霞む／チェックモード(鍵なし)は済んでいない場所が全部光る。全ページに入っている
   D 画面に「復習」「テスト」「測定」を出さない(214 で足した文に画面の文はない=台詞・札の追加なし)
   実行: python3 -I -B tour-src/tests/test_arrival214.py(先に python3 tour-src/build.py)"""
 import json, os, re, subprocess, sys
@@ -118,6 +121,43 @@ h = R['hnd']
 ok(h['here'] == 'HND' and not h['sage'] and not h['ticket'] and not h['hschool'] and not h['hcheckin'], 'C7c 羽田: 賢者・券の窓口・羽田のスクール・チェックインは 214 で閉じない', h)
 ok(h['eikai'] and h['pend'], 'C7d 羽田にいる間、ナイロビの英会話カフェ(ナイロビの街)は閉じている(ナイロビの到着がまだ)', h)
 ok(R['tab0'] is True and R['tab1'] is False, 'C8 ドーハの「街」タブ: 到着が残る間は鍵・終えたら開く', (R['tab0'], R['tab1']))
+
+# ---- E 地図の光り ----
+OMJS = open(os.path.join(ROOT, 'tour-src', 'onemap.js'), encoding='utf-8').read()
+m = re.search(r' function states\(\)\{.*?return \{a:out,cur:cur,glow:glow\}\}', OMJS, re.S)
+ok(bool(m), 'E0 onemap.js の states() に光る場所の一覧(glow)がある')
+if m:
+    EJS = r'''
+var st={spots:[],pos:null},DONE={},LOCK={},BR={};
+function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
+function isDone(i){return !!DONE[st.spots[i].id]}function lockedIn(id){return !!LOCK[id]}function isBr(i){return !!BR[st.spots[i].id]}
+''' + m.group(0) + r'''
+var IDS=['immig','bag','sim','taxi','market','safari','eikai','lounge','duty'];st.spots=IDS.map(function(x){return {id:x,m:'x'}});BR={eikai:1};
+function run(pos,done,lock){st.pos=pos;DONE={};LOCK={};done.forEach(function(x){DONE[x]=1});lock.forEach(function(x){LOCK[x]=1});var S=states();return S.glow.map(function(i){return IDS[i]})}
+var R={};
+R.start=run('immig',[],['bag','sim','taxi','market','safari','eikai','lounge','duty']);
+R.mid=run('immig',['immig'],['sim','taxi','market','safari','eikai','lounge','duty']);
+R.last=run('sim',['immig','bag','sim'],['market','safari','eikai','lounge','duty']);
+R.town=run('taxi',['immig','bag','sim','taxi'],['lounge','duty']);
+R.one=run('market',['immig','bag','sim','taxi','market'],['lounge','duty']);
+R.standOpen=run('safari',['immig','bag','sim','taxi'],['lounge','duty']);
+R.dep=run('safari',['immig','bag','sim','taxi','market','safari','eikai'],['duty']);
+R.chk=run('immig',[],[]);
+console.log(JSON.stringify(R));
+'''
+    E = json.loads(node(EJS).strip())
+    ok(E['start'] == ['immig'], 'E1 着いた直後: 光るのは最初の手続き(入国審査)だけ。2人がそこに立っていても、行ける場所がそこしかないので光る', E['start'])
+    ok(E['mid'] == ['bag'], 'E2 手続きの途中: 次の手続き(荷物)だけ光る。街は光らない。立っている場所(済み)は光らない', E['mid'])
+    ok(E['last'] == ['taxi'], 'E3 最後の手続きの前: 光るのは最後の手続きだけ', E['last'])
+    ok(E['town'] == ['market', 'safari', 'eikai'], 'E4 到着の手続きを終えた: 街の行ける場所が全部光る(寄り道の英会話カフェも)。出発(鍵)は光らない', E['town'])
+    ok(E['one'] == ['safari', 'eikai'], 'E5 街を1つ終えた: そこは赤いスタンプで光らず、光が1つ減る', E['one'])
+    ok(E['standOpen'] == ['market', 'eikai'], 'E6 2人が立っている場所(まだ済んでいない)は光らせず、次に行く場所が光る', E['standOpen'])
+    ok(E['dep'] == ['lounge'], 'E7 必須を全部終えた: 出発の最初の場所だけ光る(出発の中は順番)', E['dep'])
+    ok(E['chk'] == ['bag', 'sim', 'taxi', 'market', 'safari', 'eikai', 'lounge', 'duty'], 'E8 鍵がないとき(チェックモード): 立っている場所以外の済んでいない場所が全部光る', E['chk'])
+ok("(gl?' cur':'')" in OMJS and "if(gl){E('circle'" in OMJS and "(!a.done&&a.lock&&!a.br?' future':'')" in OMJS, 'E9 光の輪と黄色い札は光る場所全部に付く。霞むのは鍵の場所だけ')
+for c in CODES:
+    h = open(HTML[c], encoding='utf-8').read()
+    ok('return {a:out,cur:cur,glow:glow}}' in h and "if(gl){E('circle'" in h, 'E10 %s: 新しい光り方が入っている' % PAGE[c])
 
 # ---- D 画面の文 ----
 blk = TRIPJS[TRIPJS.index('タスク214: 到着の手続きの順番'):TRIPJS.index('function xtra214(')]

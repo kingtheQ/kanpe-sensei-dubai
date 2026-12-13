@@ -8281,7 +8281,7 @@ var SCH208=(function(){
 try{SCH208.init()}catch(e){}
 /* ===== タスク198: 都市ごとの1枚の地図(道型UI) =====
  * 到着／街／出発のタブをやめ、その都市の全スポットを1枚の地図(tour/assets/art/<city>-map-bg-v1.png)に置く。
- * スポット=小さい丸マーカー＋絵文字＋横の名前札。物語順(ORDER_GROUPS)にうねる道でつなぐ。済=赤いスタンプの輪／今=光って脈打つ／先=少し霞む／鍵=錠前。
+ * スポット=小さい丸マーカー＋絵文字＋横の名前札。物語順(ORDER_GROUPS)にうねる道でつなぐ。済=赤いスタンプの輪／行ける=光って脈打つ(214: 行ける場所は全部。2人が立つ場所は除く)／鍵=少し霞んで錠前。
  * 進行・鍵・セーブは今までの仕組み(MODE・PLACES・lockedPlace・TRIP.lockedMode・save.seen)をそのまま使う。
  *   - スポットを押す → (鍵なら揺れてブザー。出発の鍵は 196 の「断る場面」) → 道を歩く(乗り物の区間は乗り物) → そのスポットの MODE に切り替えて enterPlace。
  *   - 地図の表示: #map いっぱいに敷く(左右に黒い余白を出さない)。スポットの範囲が入るように窓を動かし、画像の外にはみ出すときは画像を鏡写しにつないで埋める。
@@ -8330,7 +8330,13 @@ var OM198=(function(){
  function states(){
   var out=[],cur=-1;
   st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
-  return {a:out,cur:cur}}
+  /* タスク214(キング決定 2026-12-14): 光る＝行ける場所。済んでいない・鍵のないスポットは全部光る(寄り道も)。済めば赤いスタンプになり光は減る。
+     鍵のスポット(到着の手続き中の街・出発など)は光らない。2人が立っている場所は光らせない(次に行く場所を目立たせる)。
+     ただし行ける場所がそこしかないとき(最初のスポットに立っているときなど)は、そこを光らせる */
+  var pi=st.pos?idx(st.pos):-1,glow=[],other=false;
+  out.forEach(function(a,i){if(!a.done&&!a.lock&&i!==pi)other=true});
+  out.forEach(function(a,i){if(!a.done&&!a.lock&&(i!==pi||!other))glow.push(i)});
+  return {a:out,cur:cur,glow:glow}}
 
  /* ---------- 絵: 乗り物(ドット) ---------- */
  var PAL={k:'#3b2a1e',y:'#f2c230',Y:'#c99a1a',B:'#8cc0e8',w:'#fffaf0',G:'#9a9a9a',r:'#cf3b2c',R:'#8e2219',b:'#2f5fb3',g:'#4f9a4a',n:'#8a5a32',W:'#ffffff',d:'#2b3150',o:'#e8862a'};
@@ -8560,13 +8566,13 @@ var OM198=(function(){
   if(!st.spots.length)return;
   var S=states(),k=st.k,R=st.R;st.cur=S.cur;
   st.spots.forEach(function(s,i){
-   var a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(i===S.cur?' cur':'')+(!a.done&&!a.lock&&i!==S.cur?' open':'')+(!a.done&&i!==S.cur&&!a.br?' future':'');
+   var gl=S.glow.indexOf(i)>=0,a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':'');   /* 214: cur=光る(行ける場所。いくつでも)。future=鍵で霞む */
    s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    var was=st.done[s.id];st.done[s.id]=a.done;
    s.stamp.setAttribute('opacity',a.done?1:0);
    if(a.done&&was===false){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
    clear(s.glow);
-   if(i===S.cur){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
+   if(gl){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
   st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
  function pips(){
   var pe=document.getElementById('pips');if(!pe)return;pe.textContent='';var d=0;
@@ -8744,7 +8750,7 @@ var OM198=(function(){
  var _build=buildMap,_refresh=refreshMap,_place=placeWalkers,_bg=drawMapBg,_node=onNode,_rcb=refreshCityBtn,_set=setMode;
  buildMap=function(){if(on()){render(false);return}hide();return _build.apply(this,arguments)};
  refreshMap=function(){if(on()){render(false);pips();return}return _refresh.apply(this,arguments)};
- placeWalkers=function(id,instant){if(on()){if(!st.walking&&st.spots.length&&st.spots[0].g){if(id!==G.at&&idx(id)>=0)st.pos=id;sync();stand(st.pos)}return}return _place.apply(this,arguments)};
+ placeWalkers=function(id,instant){if(on()){if(!st.walking&&st.spots.length&&st.spots[0].g){if(id!==G.at&&idx(id)>=0)st.pos=id;sync();paint();stand(st.pos)}return}   /* 214: 立つ場所が変わったら光り直す */return _place.apply(this,arguments)};
  drawMapBg=function(){if(on()){render(false);return}hide();return _bg.apply(this,arguments)};
  onNode=function(id){if(on()&&idx(id)>=0){tap(id);return}return _node.apply(this,arguments)};
  refreshCityBtn=function(){
