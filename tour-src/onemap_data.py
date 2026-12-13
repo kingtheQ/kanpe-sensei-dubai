@@ -139,17 +139,29 @@ SPOTS = {
   S('kdtax', 83, 20, 'スワンナプーム空港'), S('kdcheck', 74, 24, 'スワンナプーム空港'), S('kdgate', 83, 28, 'スワンナプーム空港(SAT-1)')],
 }
 
+
+# 英語スクール(タスク208): 各都市の「先生さがし」の寄り道。親スポット(カフェなど)から枝分かれ(branch)。ナイロビは既存の英会話カフェ(eikai)を使うので足さない。
+# 座標は、親から7%ほど離し、ほかのスポットと重ならない所を自動で探した値(teacher_data.CITIES の親スポット)
+SCHOOL_XY = {'hnd': (69.8, 60.2), 'doh': (40.6, 34.7), 'rvn': (63.0, 58.0), 'ath': (33.0, 48.0), 'rom': (59.0, 64.5), 'zur': (46.0, 70.5), 'fra': (42.0, 58.5),
+             'lon': (54.2, 63.8), 'lis': (53.0, 58.5), 'nyc': (9.3, 30.8), 'hnl': (46.0, 55.0), 'syd': (57.0, 52.5), 'sin': (53.0, 68.5), 'bkk': (49.0, 35.0)}
+def _school_spots():
+    import teacher_data
+    for c in teacher_data.CITIES:
+        if c[0] not in SCHOOL_XY: continue
+        SPOTS[c[1]].append(S(c[0] + 'school', SCHOOL_XY[c[0]][0], SCHOOL_XY[c[0]][1], 'なし:英語スクール(店名なし)。寄り道(タスク208)', branch=c[7]))
+_school_spots()
+
 # 札を外側(右/左)に出すため、表示の窓をその分(画像の幅の%)広げる地図
 PAD = {}
 
 # ページ → 地図の並び。modes はその地図に入る MODE(タブ)。spots の順は物語順
 PAGES = {
- 'tour': [('haneda', ['hdep', 'hret']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
- 'doha': [('doha', ['arr', 'city', 'dep'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep'])], 'athens': [('athens', ['arr', 'city', 'dep'])],
- 'rome': [('rome', ['arr', 'city', 'dep'])], 'zurich': [('zurich', ['arr', 'city', 'dep'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep'])],
- 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff'])], 'sydney': [('sydney', ['arr', 'city', 'dep'])], 'singapore': [('singapore', ['arr', 'city', 'dep'])],
- 'newyork': [('newyork', ['arr', 'city', 'dep'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep'])], 'london': [('london', ['arr', 'city', 'dep'])],
- 'bangkok': [('bangkok', ['arr', 'city', 'dep'])]}
+ 'tour': [('haneda', ['hdep', 'hret', 'sch']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
+ 'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'sch'])],
+ 'rome': [('rome', ['arr', 'city', 'dep', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'sch'])],
+ 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
+ 'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'sch'])],
+ 'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}
 
 def config(page, modes_of):
     """modes_of: {MODE: [place id, ...]}(そのページの MODES の中身)。スポットの MODE を決め、地図にない場所は止める"""

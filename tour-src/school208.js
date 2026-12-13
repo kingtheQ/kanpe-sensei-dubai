@@ -1,0 +1,107 @@
+/* ===== タスク208: 先生チェンジ(英語スクール) =====
+ * 各都市の地図の寄り道に「英語スクール」(ナイロビは既存の英会話カフェを使う)。教室の先生(女性1人・男性1人)と短く話せる。
+ *  - 入口(enterPlace): 先生を▶で選ぶ(英語だけ・読み上げ)→ 先生の場面(あいさつ・自己紹介・ひとこと)。何度でも入れる。進行・日付・お金・セーブの「済み」に何も足さない(trip.js の afterScene は素通し)。
+ *  - 自由時間の最後(夜の1枚のまえ。trip.js の night)に、スクールに行ったなら「Change teacher? ▶Yes ▶No」を一度だけ聞く。
+ *    Yes=その都市で最後に話した先生(話していなければ、2人から選ぶ)の声が、これ以降のカール場面の重ね聞きの左耳と、宣言の相手になる。No=前の声のまま。
+ *  - 選ぶまでは、これまでどおり先生ルル。声の割り当ては voice_data.py(AZV_MAP.tch)。
+ *  - 画面は英語だけ(日本語と、指示書の禁止語3つは出さない)。保存は端末の中だけ(localStorage kanpe-teacher-v1。声そのものは保存しない)。
+ *  - チェックモード: 地図にスクールが出る(通常と同じ)＋画面の左下に「先生チェンジ(点検)」のボタン(問いの画面を開く・選びなおす) */
+var SCH208=(function(){
+ var D=/*SCH208DATA*/null;
+ var KEY='kanpe-teacher-v1';
+ var mem=(function(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')return {sel:typeof o.sel==='string'?o.sel:null,last:o.last||{},vis:o.vis||{},asked:o.asked||{}}}catch(e){}return {sel:null,last:{},vis:{},asked:{}}})();
+ function sv(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+ function base(){try{return ARTBASE}catch(e){return '../assets/art/'}}
+ function codes(){return Object.keys(D.c).filter(function(c){return D.here.indexOf(c)>=0})}
+ function tname(id){return D.t[id]?D.t[id].n:''}
+ function say2(t){try{if(typeof say==='function')say(t,.95,1.35,null,'lulu')}catch(e){}}
+ function stop2(){try{if(typeof stopSay==='function')stopSay()}catch(e){}}
+ var CSS='#sch208{position:fixed;inset:0;z-index:3000;background:#10131f;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;user-select:none}'
+ +'#sch208[hidden]{display:none}'
+ +'#sch208 .sw{position:absolute;inset:0;background-size:cover;background-position:center bottom;image-rendering:pixelated;overflow:hidden}'
+ +'#sch208 .sw.dim:after{content:"";position:absolute;inset:0;background:rgba(16,19,31,.3)}'
+ +'#sch208 .tp{position:absolute;bottom:30%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;height:min(36%,60vw);z-index:1}'
+ +'#sch208 .tp.hl{filter:drop-shadow(0 0 6px #ffc72c) drop-shadow(0 0 2px #fff)}'
+ +'#sch208 .q{position:absolute;z-index:3;left:4%;top:3%;max-width:70%;padding:6px 12px;font:800 clamp(14px,3.6vw,20px)/1.3 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:#fffaf0;border:3px solid #10131f;border-radius:6px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
+ +'#sch208 .opt{position:absolute;z-index:3;left:5%;right:5%;bottom:3%;display:flex;flex-direction:column;padding:5px 10px;background:#fffaf0;border:3px double #10131f;border-radius:4px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
+ +'#sch208 .opt button{min-height:44px;text-align:left;padding:3px 6px 3px 26px;position:relative;font:800 clamp(16px,4.2vw,22px)/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:transparent;border:0;cursor:pointer}'
+ +'#sch208 .opt button small{font-weight:700;opacity:.7;margin-left:8px;font-size:.75em}'
+ +'#sch208 .opt button.sel:before{content:"\\25B6";position:absolute;left:4px;top:50%;transform:translateY(-50%);animation:sch208b .5s steps(2) infinite}'
+ +'@keyframes sch208b{50%{opacity:0}}'
+ +'#sch208chk{position:fixed;left:6px;bottom:6px;z-index:2900;font:700 12px/1.2 system-ui,sans-serif;padding:6px 8px;border:2px solid #fff;border-radius:6px;background:rgba(16,19,31,.85);color:#fff}';
+ var root=null,cur=null;
+ function ensure(){
+  if(root)return root;
+  var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+  root=document.createElement('div');root.id='sch208';root.hidden=true;root.setAttribute('role','dialog');document.body.appendChild(root);
+  document.addEventListener('keydown',function(e){if(!cur||root.hidden)return;
+   if(e.key==='ArrowDown'||e.key==='ArrowRight'){cur.mv(1);e.preventDefault()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){cur.mv(-1);e.preventDefault()}
+   else if(e.key==='Enter'||e.key===' '){cur.go();e.preventDefault()}else if(e.key==='Escape'&&cur.esc){cur.esc();e.preventDefault()}});
+  return root}
+ /* 画面を出す。cfg: {bg, q(英文), people:[tid...], rows:[{t:ラベル,s:小さい字,hl:tid,f:fn}], esc:fn} */
+ function show(cfg){
+  var r=ensure();r.innerHTML='';r.hidden=false;
+  var w=document.createElement('div');w.className='sw dim';w.style.backgroundImage='url("'+base()+cfg.bg+'")';r.appendChild(w);
+  var n=cfg.people.length,pimg={};
+  cfg.people.forEach(function(id,i){var im=document.createElement('img');im.className='tp';im.alt='';im.src=base()+D.t[id].a+'.png';im.style.left=(n===1?50:(28+44*i/(n-1)))+'%';w.appendChild(im);pimg[id]=im});
+  var q=document.createElement('div');q.className='q';q.textContent=cfg.q;w.appendChild(q);
+  var o=document.createElement('div');o.className='opt';w.appendChild(o);
+  var btns=[],sel=0;
+  function paint(){btns.forEach(function(b,i){b.className=i===sel?'sel':''});Object.keys(pimg).forEach(function(k){pimg[k].className='tp'+(cfg.rows[sel]&&cfg.rows[sel].hl===k?' hl':'')})}
+  var used=false;
+  function go(){if(used)return;used=true;var f=cfg.rows[sel].f;hide();try{f()}catch(e){}}
+  cfg.rows.forEach(function(rw,i){var b=document.createElement('button');b.type='button';b.appendChild(document.createTextNode(rw.t));if(rw.s){var sm=document.createElement('small');sm.textContent=rw.s;b.appendChild(sm)}
+   b.addEventListener('click',function(){sel=i;paint();go()});b.addEventListener('pointerenter',function(){sel=i;paint()});o.appendChild(b);btns.push(b)});
+  cur={mv:function(d){sel=(sel+d+btns.length)%btns.length;paint()},go:go,esc:cfg.esc?function(){if(used)return;used=true;hide();cfg.esc()}:null};
+  paint();stop2();if(cfg.q)say2(cfg.q)}
+ function hide(){if(root)root.hidden=true;cur=null;stop2()}
+ /* ---------- スクールの入口 ---------- */
+ function open(pl){
+  var code=pl.code,c=D.c[code];if(!c){return}
+  mem.vis[code]=1;delete mem.asked[code];sv();
+  var rows=c.t.map(function(id){return {t:D.t[id].n,s:D.t[id].w,hl:id,f:function(){talk(pl,code,id,c.v[c.t.indexOf(id)])}}});
+  if(pl.extra)pl.extra.forEach(function(x){rows.push({t:x.t,s:'',f:function(){mem.last[code]=null;sv();startVid(pl,x.v,'sch')}})});
+  rows.push({t:'Back',s:'',f:function(){}});
+  show({bg:c.bg,q:'Who would you like to talk to?',people:c.t,rows:rows,esc:function(){}})}
+ function talk(pl,code,tid,vid){mem.last[code]=tid;sv();startVid(pl,vid,'sch')}
+ /* ---------- 自由時間の最後の問い ---------- */
+ function pendCode(){var a=codes();for(var i=0;i<a.length;i++)if(mem.vis[a[i]]&&!mem.asked[a[i]])return a[i];return null}
+ function wantAsk(){return !!pendCode()&&!window.__SCH_OFF}
+ function pick(code,cb){   /* 話していないとき: 2人から選ぶ */
+  var c=D.c[code];
+  show({bg:c.bg,q:'Who is your voice teacher?',people:c.t,rows:c.t.map(function(id){return {t:D.t[id].n,s:D.t[id].w,hl:id,f:function(){choose(id);cb()}}}),esc:cb})}
+ function choose(id){mem.sel=id;sv()}
+ function ask(cb,force){
+  var code=force||pendCode();if(!code){cb&&cb();return}
+  var c=D.c[code];mem.asked[code]=1;sv();
+  var last=mem.last[code]&&D.t[mem.last[code]]?mem.last[code]:null;
+  show({bg:c.bg,q:'Change teacher?',people:last?[last]:c.t,rows:[
+   {t:'Yes',s:last?D.t[last].n:'',f:function(){if(last){choose(last);cb&&cb()}else pick(code,function(){cb&&cb()})}},
+   {t:'No',s:'',f:function(){cb&&cb()}}],esc:function(){cb&&cb()}})}
+ /* ---------- 地図・場所 ---------- */
+ function install(){
+  var here=D.here,pls=[];
+  here.forEach(function(code){
+   var c=D.c[code];
+   if(code==='nbo'&&typeof PBY!=='undefined'&&PBY.eikai){var e=PBY.eikai;e.school=1;e.code='nbo';e.extra=[{t:'Cafe teacher',v:'nbo_eikaiwa1'}];e.v=e.v.concat(c.v.filter(function(v){return e.v.indexOf(v)<0}));return}
+   pls.push({id:code+'school',name:'英語スクール',snd:D.snd,x:50,y:50,ico:'🏫',tip:['英語スクール','先生と、ちょっと話す'],v:c.v.slice(),school:1,code:code})});
+  if(pls.length){pls.forEach(function(p){PBY[p.id]=p});MODES.sch={p:pls,b:'🏫',h:'英語スクール<small>先生と、ちょっと話す</small>',snd:D.snd}}}
+ /* シーンごとの背景画(教室)・先生の立ち絵。キングとルルは後ろ姿。ルルが左・キングが右・先生はキングの右 */
+ function art(){
+  if(typeof ART==='undefined')return;
+  Object.keys(D.c).forEach(function(code){var c=D.c[code];c.t.forEach(function(tid,i){var T=D.t[tid];
+   ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:936,w:129,h:200},king:{n:'hall-king-back',x:560,by:936,w:148,h:248},
+    people:[{n:'@'+T.a,x:880,by:936,z:T.z,spk:1}],bubble:{x:880,y:360}}}})});
+  if(typeof artIdFor==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^[a-z]{3}_sch_[fm]\d\d$/.test(v)&&ART['sch_'+v])return 'sch_'+v;return a0(S)}}}
+ function checkBtn(){
+  if(!window.__CHK)return;ensure();
+  var b=document.createElement('button');b.id='sch208chk';b.type='button';b.textContent='先生チェンジ(点検)';
+  b.addEventListener('click',function(){var c=codes()[0];if(!c)return;mem.vis[c]=1;delete mem.asked[c];sv();ask(function(){},c)});
+  document.body.appendChild(b)}
+ function init(){
+  D.snd=(MODES.city||MODES.arr||{}).snd||'cafe';install();
+  if(typeof BGS!=='undefined'&&!BGS.schoolK)BGS.schoolK=function(){try{airWall('#e8dcc4');floorAir('#c98a5a','#b07646')}catch(e){}};
+  art();
+  if(document.body)checkBtn();else document.addEventListener('DOMContentLoaded',checkBtn)}
+ return {init:init,open:open,ask:ask,wantAsk:wantAsk,sp:function(){return mem.sel&&D.t[mem.sel]?D.t[mem.sel].sp:null},sel:function(){return mem.sel},
+  reset:function(){mem={sel:null,last:{},vis:{},asked:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();

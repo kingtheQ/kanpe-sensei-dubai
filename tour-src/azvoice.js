@@ -20,8 +20,13 @@ var AZV=(function(){
  function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
  A.country=function(vid){vid=String(vid||'');var m=/^(nbo|doh|rvn|ath|rom|zur|fra|lon|lis|nyc|hnl|syd|sin|bkk|hnd)_/.exec(vid);return m?m[1]:(/^(ticket|win)_/.test(vid)?'hnd':null)};
  /* 話者ID → {v:声名, p:ピッチ} (声が決まっていなければ null) */
+ /* タスク208(先生チェンジ): 選んだ先生の話者ID(tch_xxx)。未選択は null(=先生ルルのまま)。カールの重ね聞き(overlay.js)の左耳と、宣言の相手が使う */
+ A.tsp=function(){try{return (typeof SCH208!=='undefined'&&SCH208.sp&&SCH208.sp())||null}catch(e){return null}};
+ A.declT=function(){try{var t=A.tsp();if(!t)return null;var S=(typeof G!=='undefined')?G.scene:null;if(!S)return null;var T=S.turns&&S.turns[G.ti];
+  return(S.vid==='win_decl'||(T&&(T.diag==='decl'||T.diag==='decl_end')))?t:null}catch(e){return null}};
  A.voiceOf=function(sp){
-  if(!sp)return null;if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
+  if(!sp)return null;if(sp==='lulu'&&A.declT()){sp=A.declT()}   /* タスク208: 宣言の相手は、選んだ先生の声(未選択ならルルのまま) */
+  if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
   var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
   if(v)return {v:v,p:pt[sp]||'',r:rt[sp]||0};
   var S=(typeof G!=='undefined')?G.scene:null,c=S&&A.country(S.vid);

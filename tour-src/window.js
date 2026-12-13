@@ -204,7 +204,7 @@ function tkNow(){var W=save.win;return (W&&W.tk==='ow')?'ow':'star'}
 function revStart(){startVid(PBY.sage,'sage_rev','hub')}
 var REV={a:null};
 function revStop(){var a=REV.a;REV.a=null;if(a){try{a.onended=null;a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}}}
-function revPlay(i){revStop();var ok=false;
+function revPlay(i){revStop();var ok=false;if(!REVLINES[i].f){spSay=false;return false}   /* 208: 音のない行は字幕だけ */
  try{if(localStorage.getItem('kd_snd')==='off')return false}catch(e){}
  try{var a=new Audio(REVBASE+REVLINES[i].f);a.preload='auto';REV.a=a;
   a.onended=function(){if(REV.a===a){spSay=false}};a.onerror=function(){if(REV.a===a){spSay=false}};

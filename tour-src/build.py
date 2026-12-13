@@ -1494,7 +1494,20 @@ function cityMapBg(){
 """
 # ---------- タスク198: 都市ごとの1枚の地図(道型UI)。到着/街/出発のタブをやめ、全スポットを1枚の地図に置く(tour-src/onemap.js・onemap_data.py) ----------
 import onemap_data
+def school_patch(o, page, modes_of):
+    """タスク208: 英語スクール(先生チェンジ)。そのページの都市に、スクールの場所・先生の場面の絵・入口(enterPlace)・夜の問いを足す。ナイロビは既存の英会話カフェ(eikai)を使う"""
+    import teacher_data
+    here = [c[0] for c in teacher_data.CITIES if c[2] == page]
+    pay = teacher_data.payload(ROOT)
+    pay['here'] = here
+    modes_of['sch'] = [place('%sschool' % c, '英語スクール', 'cafe', 50, 50, '🏫', [], []) for c in here if c != 'nbo']
+    js = _rd('school208.js').replace('/*SCH208DATA*/null', json.dumps(pay, ensure_ascii=False, separators=(',', ':')))
+    js += "\ntry{SCH208.init()}catch(e){}"
+    o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")   # タスク208: スクールの入口(先生を選ぶ)
+    return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
+    modes_of = dict(modes_of)
+    o = school_patch(o, page, modes_of)
     mo = dict((k, [p['id'] for p in v if 'x' in p]) for k, v in modes_of.items())
     cfg = onemap_data.config(page, mo)
     js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))

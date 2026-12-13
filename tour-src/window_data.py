@@ -131,9 +131,11 @@ SAGE_REV = [
     dict(en="Enjoy every conversation.", jp="コミュニケーションを、楽しみなさい。", f='sage_rev_2.mp3'),
     dict(en="What matters is the heart that tries to reach them.", jp="大切なのは、大きな声で伝えようとする、その気持ちだ。", f='sage_rev_3.mp3'),
     dict(en="Words are for reaching people.", jp="言葉は、伝えるためにある。", f='sage_rev_4.mp3'),
+    # タスク208: 先生さがしの目的の一言(提案。キング確認待ち)。逆再生の音声ファイルはまだ無い(声の合成が使えない環境で作った)ので、字幕だけ(f=None)。音は後から sage_rev_5.mp3 を足せばよい
+    dict(en="On your journey, find the teacher of your own voice.", jp="旅の中で、自分の声の先生を見つけなさい。", f=None),
 ]
 def rev_js():   # ページへは字幕と音声のファイル名だけを渡す(英文は渡さない)
-    return [dict(jp=x['jp'], f=x['f']) for x in SAGE_REV]
+    return [dict(jp=x['jp'], f=x['f']) for x in SAGE_REV]   # f=None は字幕だけ(タスク208)
 
 # ---- タスク188: ルールはジャストインタイム。賢者・窓口・デスクのカードから外した決まりを、旅の途中で「初めて効く場面」でスタッフが1行で言う。
 #      (決まり, 場面ID, 何番目の相手の台詞か(0から), 台詞に必ず入る語(テストで確かめる), 理由)。どれもスター券の旅の場面(ow の旅には無い場面)。 ----

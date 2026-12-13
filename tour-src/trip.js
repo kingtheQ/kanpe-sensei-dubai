@@ -749,7 +749,10 @@ var TRIP=(function(){
   o.appendChild(E('div','trip-hint','▶'));
   say(m.en);fx('page');return true}
  /* ---- 夜の1枚(今日の写真がゆっくり浮かぶ) ---- */
- function night(cb){
+ function night(cb){   /* タスク208: 自由時間の最後(夜の1枚のまえ)に、先生スクールに行ったなら「Change teacher?」を一度だけ聞く。進行・日付・お金に何も足さない */
+  try{if(typeof SCH208!=='undefined'&&SCH208.wantAsk&&SCH208.wantAsk()){SCH208.ask(function(){night2(cb)});return true}}catch(e){}
+  return night2(cb)}
+ function night2(cb){
   var n=nightInfo();if(!n){if(cb)cb();return false}
   var o=overlay('',function(){o.close();closeNight();dream(function(){after(cb)})});
   o.appendChild(E('div','trip-sub','DAY '+n.day));
@@ -879,7 +882,8 @@ var TRIP=(function(){
  var GATEVID={nbo_gate1:1,nbo_gate2:1,hnd_board_ow:1,hnd_board_star:1};
  function afterScene(S0,cont){
   var steps=[];
-  if(S0&&S0.vid==='nbo_eikaiwa1'){cont();return}   /* タスク203: 英会話カフェは寄り道。夜の1枚・日付・お金の記録・券に何も足さず、地図へ戻るだけ(チェックモードと同じ) */
+  if(S0&&(S0.vid==='nbo_eikaiwa1'||/^[a-z]{3}_sch_[fm]\d\d$/.test(S0.vid||''))){cont();return}   /* 208: 英語スクールの先生も寄り道(同じ) */
+   /* タスク203: 英会話カフェは寄り道。夜の1枚・日付・お金の記録・券に何も足さず、地図へ戻るだけ(チェックモードと同じ) */
   try{
    sync();var s=S();
    if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&!s.tk){setTicket(S0.vid==='ticket_star'?'star':'ow')}

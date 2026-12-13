@@ -29,8 +29,8 @@ KING = [("If they do not understand, that is where talking begins.", "伝わら�
         ("Enjoy every conversation.", "コミュニケーションを、楽しみなさい。"),
         ("What matters is the heart that tries to reach them.", "大切なのは、大きな声で伝えようとする、その気持ちだ。"),
         ("Words are for reaching people.", "言葉は、伝えるためにある。")]
-chk('(1) 賢者の4行はキング確定の英文と字幕のとおり', [(x['en'], x['jp']) for x in WD.SAGE_REV] == KING)
-for i, x in enumerate(WD.SAGE_REV):
+chk('(1) 賢者の4行はキング確定の英文と字幕のとおり', [(x['en'], x['jp']) for x in WD.SAGE_REV[:4]] == KING and len(WD.SAGE_REV) == 5 and WD.SAGE_REV[4]['f'] is None and '先生' in WD.SAGE_REV[4]['jp'])   # 208: 5行目=先生さがしの一言(字幕だけ)
+for i, x in enumerate(WD.SAGE_REV[:4]):
     p = os.path.join(ROOT, 'tour', 'assets', 'snd', x['f'])
     chk('(1) 音声 %s が実在し mp3(%d バイト)' % (x['f'], os.path.getsize(p) if os.path.exists(p) else 0),
         x['f'] == 'sage_rev_%d.mp3' % (i + 1) and os.path.exists(p) and os.path.getsize(p) > 10000 and open(p, 'rb').read(3) in (b'ID3', b'\xff\xfb', b'\xff\xf3'))
@@ -84,7 +84,7 @@ def opening(pg, tk, rev_log):
         st = pg.evaluate(SNAP)
         if st['vid'] == 'sage_rev': break
         pg.mouse.click(195, 486); pg.wait_for_timeout(350)   # 旅の1日目カードを閉じる
-    for i in range(4):
+    for i in range(5):
         pg.wait_for_timeout(500)
         st = pg.evaluate(SNAP); rev_log.append(st)
         if i % 2: pg.click('#msg')   # 字幕の枠のタップでも進む
@@ -142,7 +142,7 @@ with sync_playwright() as pw:
         aud = pg.evaluate("()=>window.__aud")
         revs = [a.split('/')[-1] for a in aud if 'sage_rev_' in a]
         chk('(1)[%s] 4つの音声を順に鳴らした(%s)・どれも 200 で届いた' % (tk, revs), revs == ['sage_rev_%d.mp3' % i for i in (1, 2, 3, 4)] and all(resp.get('sage_rev_%d.mp3' % i) in (200, 206) for i in (1, 2, 3, 4)), resp)
-        chk('(2)[%s] 4行のあと、券が2枚出る(Lulu: Which ticket, King?)' % tk, rv[4]['ph'] == 'pick' and rv[4]['tkc'] == 2 and rv[4]['msg'] == 'Which ticket, King?', rv[4])
+        chk('(2)[%s] 5行(4行+先生さがしの一言)のあと、券が2枚出る(Lulu: Which ticket, King?)' % tk, rv[5]['ph'] == 'pick' and rv[5]['tkc'] == 2 and rv[5]['msg'] == 'Which ticket, King?', rv[5])
         cards = pg.evaluate("()=>1")
         chk('(2)[%s] 流れ = %s' % (tk, ' > '.join(FLOW[tk])), seq == FLOW[tk], seq)
         fin = pg.evaluate("""()=>{var t={};try{t=JSON.parse(localStorage.getItem('kanpe-trip-v1')||'{}')}catch(e){}
