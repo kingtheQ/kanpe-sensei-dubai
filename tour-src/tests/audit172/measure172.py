@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク172 監査の道具: 全14ページの全場面を開き、場面の絵に実際に描かれた人物(drawImage)を全部記録して JSON に書く。
 test_size171 と同じ測り方(歩き入りを飛ばした止まった状態・1536×960 の場面の絵)。判定はしない(判定は sizes172.py / test_size171.py)。
+話し相手(pt)= npcS に入っている人と、people の spk:1 の人(人物サイズ再点検 2026-12-13で追加。先生の場面は npcS が無く spk で話す。art.js の artFitZ も spk を話し相手として扱う)。
 使い方: python3 tour-src/tests/audit172/measure172.py 出力.json [ページ名 ...]   (ページ名を省くと14ページ全部。'' は tour/=羽田・ナイロビ)"""
 import os, re, sys, json
 sys.dont_write_bytecode = True
@@ -14,7 +15,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,PBY:PBY,startVid:startVid,DLG:DLG,pt:function(){var r={id:null,pt:[],sit:[],clerk:0};try{var id=artIdFor(G.scene),cf=id&&ART[id];r.id=id||null;if(!cf)return r;"
           "var D=cf.dep,ns=(D?D.npcS:cf.npcS)||{},pp=(D&&D.people)||[];r.clerk=D&&D.clerk?1:0;"
           "for(var k in ns){var v=ns[k];if(typeof v==='string')r.pt.push(v);else if(v&&v.n)r.pt.push(v.n);else if(v&&v.p)pp.forEach(function(q){if(q.id===v.p)r.pt.push(q.n)})}"
-          "pp.forEach(function(q){if(q.sit)r.sit.push(q.n)})}catch(e){r.err=String(e)}return r}};")
+          "pp.forEach(function(q){if(q.sit)r.sit.push(q.n);if(q.spk&&r.pt.indexOf(q.n)<0)r.pt.push(q.n)})}catch(e){r.err=String(e)}return r}};")
 INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));"

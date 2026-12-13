@@ -111,6 +111,18 @@ for _g, _rows in (('f', F), ('m', M)):
         TEACHERS.append(dict(id=_id, g=_g, n=_n, name=_name, voice=_voice, rate=_rate, trait=_trait, origin=_from,
                              sp='tch_' + _id, art='teacher/' + _art(_g, _n, _name), line=LINE[_id]))
 TBY = dict((t['id'], t) for t in TEACHERS)
+
+# ---- 人物サイズ再点検 2026-12-13(人物サイズの再点検): 先生の絵の頭の高さ(素材の粒。髪の上端〜あご＋輪郭1粒。ひげの人はひげの下端まで)。
+#      prep_npc145.py の chin_line と同じ決め方で測り、30人とも拡大した絵を目で確かめた(白っぽい肌・ひげで自動の値がずれた4人は手で直した)。
+#      教室の場面ではキング(hall-king-back を 148×248 に拡大。頭54粒→117.5px)の隣に同じ足もとで立つ話し相手なので、
+#      頭がキングの ARTFIT.r(art.js。1.098 倍。1.0〜1.1の基準内・タスク201)になる倍率 z で描く。208の「絵の高さの半分が頭・キングの頭108px」の見込みは、
+#      実際のキング(117.5px)・実際の頭(絵の高さの0.37〜0.56)と合わず、頭の比 0.72〜1.08・全身 0.911 だった。 ----
+HEAD = dict(f01=41, f02=38, f03=51, f04=39, f05=47, f06=53, f07=37, f08=43, f09=49, f10=43, f11=51, f12=44, f13=49, f14=57, f15=47,
+            m01=43, m02=57, m03=51, m04=52, m05=50, m06=42, m07=46, m08=46, m09=43, m10=45, m11=44, m12=45, m13=42, m14=47, m15=46)
+KING_HEAD = 54 * 248 / 114.0   # art.js ARTKHEAD['hall-king-back']=54 × 場面の高さ248 ÷ 素材の高さ114 (school208.js の art())
+ARTFIT_R = 1.098                # art.js の ARTFIT.r と同じ(テストで突き合わせる)
+def zoom(tid): return round(KING_HEAD * ARTFIT_R / HEAD[tid], 3)
+assert sorted(HEAD) == sorted(TBY)
 CITY_TEACHERS = dict((c[0], ('f%02d' % c[5], 'm%02d' % c[6])) for c in CITIES)
 assert len(TEACHERS) == 30 and sorted(i for v in CITY_TEACHERS.values() for i in v) == sorted(TBY), '30人が15都市に1人ずつ割り当たっていない'
 assert CITY_TEACHERS['nbo'][1] != 'm06' and CITY_TEACHERS['nyc'][1] != 'm03'
@@ -192,13 +204,12 @@ TW = dict(f01='Warm', f02='Cool', f03='Sunny', f04='Lively', f05='Calm', f06='El
 assert sorted(TW) == sorted(TBY)
 
 def payload(root):
-    """ページへ渡す先生・都市の表(school208.js が読む)。画面に出すのは名前と英語1語だけ。先生の絵の高さは実ファイルから測る(頭が約半分の絵を、キングの頭108pxの約1.05倍で立たせる倍率 z を出す)"""
+    """ページへ渡す先生・都市の表(school208.js が読む)。画面に出すのは名前と英語1語だけ。先生の倍率 z は頭の高さ(HEAD)から出す(頭がキングの ARTFIT.r 倍。人物サイズ再点検 2026-12-13)"""
     import os
-    from PIL import Image
     t = {}
     for x in TEACHERS:
-        h = Image.open(os.path.join(root, 'tour', 'assets', 'art', x['art'] + '.png')).height
-        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=round(113.0 / (0.5 * h), 2))
+        assert os.path.exists(os.path.join(root, 'tour', 'assets', 'art', x['art'] + '.png')), x['art']
+        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=zoom(x['id']))
     c = {}
     for cc in CITIES:
         code, key, page, jp, en, f, m, par, bgf = cc

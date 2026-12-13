@@ -7,6 +7,10 @@ KING = {'room-king-idle': 140, 'room-king-walk-a': 102, 'room-king-walk-b': 102,
         'wide-king-walk-a': 51, 'wide-king-walk-b': 51}
 NPC = {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58, 'o-front-officer-green-2': 58, 'o2-front-officer-blue': 118, 'o-front-woman-blonde-suit': 112,
        'hexit-officer': 117, 'ca-front-274': 114, 't-man-dashiki-sit-front': 85, 't2-woman-hijab-front': 110}
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))))
+import teacher_data as _TD   # 人物サイズ再点検 2026-12-13: 英語スクールの先生(@teacher/…)の頭px。表に無いと先生の場面(208)が黙って測定から外れていた
+NPC.update((_t['art'].split('/')[-1], _TD.HEAD[_t['id']]) for _t in _TD.TEACHERS)
 LO, HI, DY = 1.0, 1.1, 60
 EPS = .005      # 測定の丸め(NEAREST の整数拡大・息の上下)で頭の比・全身比が最大 ±0.005 ぶれるため、判定の端にだけ許す(タスク201)
 FULL_MIN = .97  # タスク201(キング決定 2026-12-12): 後ろ姿ペアでは、大人NPCの全身(見えている高さ)がキングの全身の 0.97 倍以上
