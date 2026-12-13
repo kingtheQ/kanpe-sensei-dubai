@@ -2711,6 +2711,7 @@ var TRIP=(function(){
  var GATEVID={nbo_gate1:1,nbo_gate2:1,hnd_board_ow:1,hnd_board_star:1};
  function afterScene(S0,cont){
   var steps=[];
+  if(S0&&S0.vid==='nbo_eikaiwa1'){cont();return}   /* タスク203: 英会話カフェは寄り道。夜の1枚・日付・お金の記録・券に何も足さず、地図へ戻るだけ(チェックモードと同じ) */
   try{
    sync();var s=S();
    if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&!s.tk){setTicket(S0.vid==='ticket_star'?'star':'ow')}
@@ -6416,7 +6417,7 @@ var ARTI={},ARTFAIL={},ARTSHOW=0,AW=1536,AH=960,ARTWALK=180;
 /* 場面の置き場。mode: wide=ワイド(人物は小さめ、キング124px) / room=室内(背景も人物も2倍、キング248px)
    base=足もとの高さ、lulu/king/suit=立つ位置(ルルが左・キングが右。グアムと同じ)、npc=相手(いつもの顔のドット)の位置と大きさ */
 var ART={
- /* ナイロビの英会話カフェ(タスク068・試作): 人なしの背景(1536×960)。チェックモード(?check=1)からだけ入る。先生(キング制作)は中央の丸テーブルの奥席に座る(素材 teacher-sit-front.png の ×0.791・NEAREST。アフロ幅156px=キングのキャップ幅118pxの1.32倍。
+ /* ナイロビの英会話カフェ(タスク068・試作): 人なしの背景(1536×960)。通常プレイの地図の寄り道(タスク203。チェックモードも同じ)から入る。先生(キング制作)は中央の丸テーブルの奥席に座る(素材 teacher-sit-front.png の ×0.791・NEAREST。アフロ幅156px=キングのキャップ幅118pxの1.32倍。
     座席の基準 中心 x=800・底辺 y=706)。下半身はテーブルの天板で隠れる(y=648より下は描かない=同梱プレビューと同じ画素)。キング(左・x=672)とルル(右・x=928.5)は手前の席に後ろ姿(hall-*-back を 148×248・129×200 に拡大。足もと y=932。影なし。= 同梱プレビューの画素。※並びはプレビューどおりで、docs/rules.md の「ルルが左・キングが右」とは逆)。
     strips: 湯気(全面・4コマ・ゆっくり。over=カップはテーブルの手前にあるので人物の手前に重ねる)・ペンダントランプ(全面・4コマ・ゆるやかな明滅)・窓の外を通る人の影((996,172)・4コマ・ゆっくり)。背景に焼き込まない別素材 */
  eikai:{bg:'nairobi-eikaiwa-cafe-v1.png',mode:'wide',
@@ -7739,13 +7740,13 @@ var OM198=(function(){
  function chk(){return !!window.__CHK}
  function mapOf(m){for(var i=0;i<CFG.maps.length;i++)if(CFG.maps[i].modes.indexOf(m)>=0)return CFG.maps[i];return null}
  function on(){try{return !!mapOf(MODE)}catch(e){return false}}
- /* その MODE のスポットを見せるか(入口ページ: 羽田の出発は券を買って羽田にいる間・28日目の羽田はその日・英会話カフェはチェックモードだけ) */
+ /* その MODE のスポットを見せるか(入口ページ: 羽田の出発は券を買って羽田にいる間・28日目の羽田はその日。英会話カフェは通常でも出す=タスク203) */
  function modeVis(m){
   if(m==='camp')return false;   /* 202: 合宿はチェックモードでも地図に出さない */
   if(chk())return true;
   try{if(m==='hdep'&&typeof hdepOn==='function')return hdepOn()}catch(e){}
   try{if(m==='hret'&&typeof hretOn==='function')return hretOn()}catch(e){}
-  if(m==='eikai'||m==='camp')return false;
+  if(m==='camp')return false;
   return true}
  function vlist(p){return (p&&p.tkv&&save.ticket&&p.tkv[save.ticket])||(p&&p.v)||[]}
  function anySeen(p){return vlist(p).some(function(v){return (save.seen[v]||0)>0})}
@@ -7759,14 +7760,16 @@ var OM198=(function(){
  function spotsOf(map){
   return map.spots.filter(function(s){return PBY[s.id]&&MODES[s.m]&&modeVis(s.m)})}
  function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
+ /* 寄り道(タスク203): branch のあるスポット。物語順の本道・解放・済み・今の数え方に入らない。道は branch に書いた場所から枝分かれする */
+ function isBr(i){return !!(st.spots[i]&&st.spots[i].bp>=0)}
  /* 済: 場面のある場所は1つでも遊んだら。場面のない場所(ホテルのロビー・部屋など)は、後ろのスポットを遊んでいたら */
  function isDone(i){
   var p=PBY[st.spots[i].id];if(vlist(p).length)return anySeen(p);
-  for(var j=i+1;j<st.spots.length;j++){var q=PBY[st.spots[j].id];if(vlist(q).length&&anySeen(q))return true}
+  for(var j=i+1;j<st.spots.length;j++){if(isBr(j))continue;var q=PBY[st.spots[j].id];if(vlist(q).length&&anySeen(q))return true}
   return false}
  function states(){
   var out=[],cur=-1;
-  st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l});if(cur<0&&!d&&!l)cur=i});
+  st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
   return {a:out,cur:cur}}
 
  /* ---------- 絵: 乗り物(ドット) ---------- */
@@ -7848,7 +7851,8 @@ var OM198=(function(){
   if(st.walking)return true;
   if(!mapEl.clientWidth||!mapEl.clientHeight)return false;   /* 地図が隠れている間(場面の画面)は組み立てない。地図に戻ったときに組み立てる */
   st.m=map;st.built=key;fitPx();
-  st.spots=sp.map(function(s){return {id:s.id,m:s.m,X:s.x*IW/100,Y:s.y*IH/100,ride:s.ride||'',via:s.via||null,side:s.side||'',p:PBY[s.id]}});
+  st.spots=sp.map(function(s){return {id:s.id,m:s.m,X:s.x*IW/100,Y:s.y*IH/100,ride:s.ride||'',via:s.via||null,side:s.side||'',br0:s.branch||'',p:PBY[s.id]}});
+  st.spots.forEach(function(s,i){s.bp=-1;if(s.br0){var q=idx(s.br0);if(q>=0&&q!==i&&q<i)s.bp=q}});   /* 寄り道の親(本道の側のスポット)。見つからないときは本道の一員として扱う */
   var v=view();if(!v){st.built='';st.spots=[];return false}
   st.vb=v;var k=st.k=v.k;
   svg.setAttribute('viewBox',v.x.toFixed(1)+' '+v.y.toFixed(1)+' '+v.w.toFixed(1)+' '+v.h.toFixed(1));
@@ -7871,13 +7875,14 @@ var OM198=(function(){
   [[.18,.12,1],[.72,.86,0]].forEach(function(c,i){var g=E('g',{'class':'om-cloud'+(i?' b':''),opacity:.8},gDec);pixC(g,CLOUD,v.x+v.w*c[0],v.y+v.h*c[1],5.5*k*.55)});
   /* 道 */
   st.segs=[];
-  for(var i=0;i<st.spots.length-1;i++){
-   var a=st.spots[i],b=st.spots[i+1],pts=segPts(a,b,i,a.ride,a.via),d=smooth(pts);
-   var g=E('g',{'class':'om-seg'+(a.ride?' ride':'')},gRd);
+  for(var j=1;j<st.spots.length;j++){
+   /* 本道: 前のスポット→このスポット。寄り道: 親のスポット→このスポット(歩き・via はこの寄り道のもの) */
+   var b=st.spots[j],i=j-1,a=b.bp>=0?st.spots[b.bp]:st.spots[i],br=b.bp>=0,rd=br?'':a.ride,pts=segPts(a,b,i,rd,br?b.via:a.via),d=smooth(pts);
+   var g=E('g',{'class':'om-seg'+(rd?' ride':'')+(br?' br':'')},gRd);
    E('path',{d:d,'class':'om-re','stroke-width':(PX.road*k).toFixed(1)},g);
    E('path',{d:d,'class':'om-rb','stroke-width':(PX.road*.62*k).toFixed(1)},g);
-   E('path',{d:d,'class':'om-rm','stroke-width':(1.6*k).toFixed(1),'stroke-dasharray':(a.ride?(3*k).toFixed(1)+' '+(5*k).toFixed(1):(6*k).toFixed(1)+' '+(7*k).toFixed(1))},g);
-   st.segs.push({g:g,d:d,ride:a.ride,path:g.firstChild})}
+   E('path',{d:d,'class':'om-rm','stroke-width':(1.6*k).toFixed(1),'stroke-dasharray':(rd?(3*k).toFixed(1)+' '+(5*k).toFixed(1):(6*k).toFixed(1)+' '+(7*k).toFixed(1))},g);
+   st.segs.push({g:g,d:d,ride:rd,path:g.firstChild,from:br?b.bp:i,to:j,br:br})}
   /* スポット */
   st.spots.forEach(function(s,i){
    var g=E('g',{'class':'node om-spot','data-id':s.id,'data-m':s.m,role:'button',tabindex:'0','aria-label':s.p.name},gSp);s.g=g;
@@ -7988,14 +7993,14 @@ var OM198=(function(){
   if(!st.spots.length)return;
   var S=states(),k=st.k,R=st.R;st.cur=S.cur;
   st.spots.forEach(function(s,i){
-   var a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(i===S.cur?' cur':'')+(!a.done&&!a.lock&&i!==S.cur?' open':'')+(!a.done&&i!==S.cur?' future':'');
+   var a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(i===S.cur?' cur':'')+(!a.done&&!a.lock&&i!==S.cur?' open':'')+(!a.done&&i!==S.cur&&!a.br?' future':'');
    s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    var was=st.done[s.id];st.done[s.id]=a.done;
    s.stamp.setAttribute('opacity',a.done?1:0);
    if(a.done&&was===false){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
    clear(s.glow);
    if(i===S.cur){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
-  st.segs.forEach(function(sg,i){var fut=!(S.a[i]&&S.a[i].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(fut?' future':''))})}
+  st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
  function pips(){
   var pe=document.getElementById('pips');if(!pe)return;pe.textContent='';var d=0;
   PLACES.forEach(function(p){vlist(p).forEach(function(v){if(save.seen[v])d++})});
@@ -8021,11 +8026,18 @@ var OM198=(function(){
 
  /* ---------- 移動: 道を歩く(乗り物の区間は乗り物) ---------- */
  function route(i0,i1){
-  /* 道の点列 [x,y,ride] を作る。逆向きのときは区間を逆からたどる */
-  var out=[],dir=i1>i0?1:-1;
-  for(var i=i0;i!==i1;i+=dir){
-   var si=dir>0?i:i-1,sg=st.segs[si],p=sg.path,L=p.getTotalLength(),n=Math.max(2,Math.ceil(L/(4*st.k)));
-   for(var j=0;j<=n;j++){var t=dir>0?j/n:1-j/n,q=p.getPointAtLength(t*L);out.push([q.x,q.y,sg.ride||''])}}
+  /* 道の点列 [x,y,ride] を作る。逆向きのときは区間を逆からたどる。寄り道(タスク203)は、親のスポットまで本道をたどってから枝の道を通る */
+  var out=[];
+  function seg(sg,rev){
+   var p=sg.path,L=p.getTotalLength(),n=Math.max(2,Math.ceil(L/(4*st.k)));
+   for(var j=0;j<=n;j++){var t=rev?1-j/n:j/n,q=p.getPointAtLength(t*L);out.push([q.x,q.y,sg.ride||''])}}
+  function brSeg(i){for(var k=0;k<st.segs.length;k++)if(st.segs[k].br&&st.segs[k].to===i)return st.segs[k];return null}
+  var a=i0,b=i1,post=null;
+  if(isBr(a)){var s0=brSeg(a);if(s0){seg(s0,true);a=st.spots[a].bp}}
+  if(isBr(b)){post=brSeg(b);if(post)b=st.spots[b].bp}
+  var dir=b>a?1:-1;
+  for(var i=a;i!==b;i+=dir){seg(st.segs[dir>0?i:i-1],dir<0)}   /* 本道の区間 si の道は st.segs[si](寄り道は本道のあと=添字がずれない) */
+  if(post)seg(post,false);
   return out}
  function travel(fromId,toId,cb){
   var i0=idx(fromId),i1=idx(toId);
@@ -8065,7 +8077,9 @@ var OM198=(function(){
 
  /* ---------- 押したとき ---------- */
  function shake(id){var i=idx(id);if(i<0)return;var g=st.spots[i].g;g.classList.remove('shake');void g.getBBox();g.classList.add('shake');setTimeout(function(){g.classList.remove('shake')},500)}
- function modeTo(m,id){if(MODE!==m)setMode(m);G.at=id;st.lastAt=id}
+ /* 寄り道(タスク203)に入るとき、元の MODE を覚えておく。場面が終わって地図に戻ったら元の MODE へ戻す(地図の題・「n / 全部」が寄り道のものにならないように。2人の位置・進行・セーブは変えない) */
+ function brMode(m){for(var i=0;i<st.spots.length;i++)if(isBr(i)&&st.spots[i].m===m)return true;return false}
+ function modeTo(m,id){var i=idx(id);if(i>=0&&isBr(i)){if(!brMode(MODE))st.retM=MODE}else st.retM=null;if(MODE!==m)setMode(m);G.at=id;st.lastAt=id}
  function tap(id){
   if(G.view!=='map'||st.walking)return;
   var i=idx(id);if(i<0)return false;
@@ -8085,7 +8099,7 @@ var OM198=(function(){
   if(G.at!==st.lastAt){st.lastAt=G.at;if(idx(G.at)>=0)st.pos=G.at}
   if(!st.pos||idx(st.pos)<0){
    /* 最初: 最後に済んだスポット(今のスポットの手前)に立つ */
-   var S=states(),p=0;if(S.cur>0)p=S.cur-1;else if(S.cur<0){for(var i=st.spots.length-1;i>=0;i--)if(S.a[i].done){p=i;break}}
+   var S=states(),p=0;if(S.cur>0)p=S.cur-1;else if(S.cur<0){for(var i=st.spots.length-1;i>=0;i--)if(S.a[i].done&&!S.a[i].br){p=i;break}}
    st.pos=st.spots[p]?st.spots[p].id:null}}
  function show(){
   var bar=document.getElementById('modeBar');if(bar)bar.hidden=true;
@@ -8102,6 +8116,7 @@ var OM198=(function(){
   var ps=document.getElementById('paths');if(ps)ps.style.display=''}
  function render(force){
   if(!on()){hide();return false}
+  if(st.retM&&G.view==='map'&&!st.walking&&brMode(MODE)&&MODE!==st.retM&&mapOf(st.retM)===mapOf(MODE)){var rm=st.retM;st.retM=null;try{setMode(rm)}catch(e){}return true}   /* 寄り道から戻った: 元の MODE へ(setMode が地図を描きなおす) */
   show();
   var prevM=st.m;
   if(!build(force)||!st.spots.length||!st.spots[0].g)return true;
