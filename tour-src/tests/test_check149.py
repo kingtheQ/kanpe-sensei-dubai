@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク149 の動作確認(ヘッドレス)。使い方: python3 tour-src/tests/test_check149.py
 点検モード(?check=1)の「変更点チェック」セクションを確かめる。
-(a) パネルの上部にセクションがあり、138→139→140→141→142→143→144→145→146 の全タスク分の行がある。反映待ち(142〜146)の印と「変更前の姿」の一言がある。進み具合(全体・タスクごと)が出る
+(a) パネルの上部にセクションがあり、138→139→140→141→142→143→144→145→146 の全タスク分の行がある。反映待ちのタスクには印と「変更前の姿」の一言がある(12/13 時点で 138〜146 すべて反映済み)。進み具合(全体・タスクごと)が出る
 (b) 同じページ内の場面へのジャンプが動く(通常の場面・ハブの聞くだけ場面・場所・ほかの開き方)
 (c) 別都市ページへのジャンプ(クエリ chk149 の引き継ぎ)で、着いた先で対象場面が自動で開く。クエリは使ったあと消える
 (d) 確認済みトグルが再読み込み後も残り、保存先が専用側(chk1:kanpe-chk149-done)だけで、通常のセーブは変わらない。「専用の記録を消す」で一緒に消える
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     tasks = pg.evaluate("()=>[].slice.call(document.querySelectorAll('#chkPan .c149 details')).map(function(d){var s=d.querySelector('summary');return [parseInt(s.querySelector('b').textContent),s.querySelector('.tg').textContent,s.querySelector('.cn').textContent,d.querySelectorAll('.rw').length,d.textContent.indexOf('変更前の姿')>=0,d.textContent.indexOf('出典')>=0]})")
     chk('(a) 138→139→140→141→142→143→144→145→146 の順に全タスク分ある', [t[0] for t in tasks] == ORDER, [t[0] for t in tasks])
     chk('(a) どのタスクにも行(場面または全場面の行)がある', all(t[3] > 0 for t in tasks), [(t[0], t[3]) for t in tasks])
-    chk('(a) 状態の印がデータ側の st どおり(いまは 138〜141=反映済み・142〜146=反映待ち)', [t[1] for t in tasks] == EXPECT_ST, ([t[1] for t in tasks], EXPECT_ST))
+    chk('(a) 状態の印がデータ側の st どおり(12/13 時点で 138〜146 すべて反映済み)', [t[1] for t in tasks] == EXPECT_ST, ([t[1] for t in tasks], EXPECT_ST))
     chk('(a) 反映待ちのタスクに「変更前の姿が見える」の一言・全タスクに出典', all(t[4] for t in tasks if t[1] == '反映待ち') and all(t[5] for t in tasks) and any(t[1] == '反映待ち' for t in tasks) == any(x == '反映待ち' for x in EXPECT_ST))
     chk('(a) タスクごとの進み(0/件数)と全体の進みが出る', all(re.match(r'0/\d+$', t[2]) for t in tasks) and re.match(r'全体 0/\d+件', pg.evaluate("()=>document.getElementById('c149all').textContent")), (tasks[0][2], pg.evaluate("()=>document.getElementById('c149all').textContent")))
     chk('(a) 既存の欄(券・時間帯・ページ・場面一覧)が残っている', pg.evaluate("()=>{var t=document.getElementById('chkPan').textContent;return t.indexOf('Star Alliance')>=0&&t.indexOf('時間帯')>=0&&t.indexOf('場面一覧')>=0&&t.indexOf('専用の記録を消す')>=0}"))
