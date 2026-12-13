@@ -230,8 +230,8 @@ function mthRun(){
  mthWarm();mthStep1()}
 function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
 function mthStep1(){   /* ① ビフォー録音 */
- mthStep('before');mthCardSent();
- mthLine(MTH.lines.before,function(){gsPlayList([mthTakeItem('before',MTH.lines.before)],mthStep2)})}
+ mthStep('before');mthCardSent();mthOvWarm('before');
+ mthLine(MTH.lines.before,function(){gsPlayList([mthTakeItem('before',MTH.lines.before)],function(){mthOverlay('before',mthStep2)})})}
 function mthStep2(){   /* ② 口の形の実演: 大きな口のパネル(下の枠)。カードには "you" */
  mthStep('show');mthCardWord('you',true);   /* 実演のあいだ、カードは語だけ(口は下の大きいパネルだけ) */
  clearPanel();
@@ -253,8 +253,8 @@ function mthStep4(){   /* ④ 1語ずつ: カード＋お手本(you・cube は�
    if(m)mthSay(m,w,MTH.rateWord,go);
    else{spSay=true;say(w,MTH.rateWord,1.35,gd(function(){spSay=false;later(MTH.gapMs+50,go)}))}})(0)})}
 function mthStep5(){   /* ⑤ アフター録音 */
- mthStep('after');mthCardSent();clearPanel();
- mthLine(MTH.lines.after,function(){gsPlayList([mthTakeItem('after',MTH.lines.after)],mthStep6)})}
+ mthStep('after');mthCardSent();clearPanel();mthOvWarm('after');
+ mthLine(MTH.lines.after,function(){gsPlayList([mthTakeItem('after',MTH.lines.after)],function(){mthOverlay('after',mthStep6)})   /* タスク204: 録った直後に、先生ルル(左)と自分の声(右)を重ねて自動で流す(overlay.js)。タップで飛ばせる */})}
 function mthStep6(){   /* ⑥ 聞き比べ: ビフォー→アフターを続けて再生。ボタンでいつでも聞き直せる。点数・合否は出さない。アフターが録れていない(空)ときは褒めない */
  mthStep('cmp');mthCardSent();clearPanel();
  mthLoad(function(rec){
@@ -288,5 +288,5 @@ function mthNoRes(it){
  gsRecTake(function(r){if(G.sid!==sd)return;
   if((r&&r.blob&&r.blob.size>2000)||MT.nr>=2){MT.nr=0;mthTakeDone(it,r&&r.blob?{blob:r.blob,ms:r.ms,voiced:null}:null)}
   else gsAsk(it)})}
-function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();MT=null;try{if(typeof AZV!=='undefined'&&AZV)AZV.weakOn=false}catch(e){}
+function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();if(typeof mthOvStop==='function')mthOvStop();MT=null;try{if(typeof AZV!=='undefined'&&AZV)AZV.weakOn=false}catch(e){}
  ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}

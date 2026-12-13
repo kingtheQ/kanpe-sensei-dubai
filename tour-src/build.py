@@ -1967,7 +1967,7 @@ main += chat_js('hnd', 'assets/art/')   # タスク123: 世界の友達とスマ
 main += _rd('phocard.js').replace('/*PCDATA*/null', J(phocard_data.pick_payload()))   # タスク128: 失敗した音→フォニックスカード(43枚)の選び方(画面・通信・保存に触らない部品。camp.js が使う)
 main += _rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload()))   # タスク078: 合宿デモ(ナイロビ tour/ だけ)
 main += _rd('rhythm.js')   # タスク155: 合宿リズムタップ(チェックモード限定のテスト版。camp.js の GS を使う)
-main += _rd('mouth.js') + _rd('carl_theme.js') + _rd('carl.js')   # タスク167: カールおじさんの突然登場(161の練習を包む。mouth.js のあと)。タスク161: 口の形アニメ＋ルルの実演(チェックモード限定の試作版。camp.js の GS を使う)
+main += _rd('mouth.js') + _rd('overlay.js') + _rd('carl_theme.js') + _rd('carl.js')   # タスク167: カールおじさんの突然登場(161の練習を包む。mouth.js のあと)。タスク161: 口の形アニメ＋ルルの実演(チェックモード限定の試作版。camp.js の GS を使う)
 main += chant_js('assets/song/') + song_js() + pa_js()   # 宣言文ソング(タスク049): テーマ(ホテルのロビーの歌手イベント)。チャントはタイトルの曲(タスク050)で再生は chant.js だけ。ナイロビ(tour/)だけ
 o = ev_patches(common(src, 'Africa/Nairobi'))
 o = rep(o, "(S.d.inter||[]).forEach(function(n){if(n.set&&n.set.gold)save.gold=1});storeSave();worldSync();",
@@ -2669,7 +2669,7 @@ def carl168_kit(base):
             "DLG.camp_demo1=" + J(dl['camp_demo1']) + ";PBY.camp=" + J(CAMP[0]) + ";" + art + "\n"
             + _rd('phocard.js').replace('/*PCDATA*/null', J(phocard_data.pick_payload()))
             + rb(_rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload())))
-            + rb(_rd('mouth.js')) + rb(_rd('carl_theme.js')) + rb(_rd('carl.js')) + "\n")
+            + rb(_rd('mouth.js')) + rb(_rd('overlay.js')) + rb(_rd('carl_theme.js')) + rb(_rd('carl.js')) + "\n")
 def carl168_city(t):
     if 'function mthEnter' in t: raise SystemExit('carl168: already has 161 parts')
     t = camp161_patches(t, hub=False)
