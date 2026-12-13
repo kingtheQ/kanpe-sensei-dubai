@@ -6,10 +6,10 @@
 ## 優先度 高
 | # | 絵（ファイル） | 直すこと | 出典 |
 |---|---|---|---|
-| 1 | bangkok-school-v1.png | ホワイトボードの「PRACTITE」を「PRACTICE」に | content-check |
-| 2 | haneda-departure-gate-v2-star.png | 左の札「NAIROBI / Gate 141」（1536×960 の x 135〜350・y 415〜515 あたり）を「ISTANBUL」に。台詞は 2026-12-14 にイスタンブール行きへ直した。絵だけが残っている | キングの決定 2026-12-14 ⑧ |
-| 3 | nairobi-lounge-v2.png | ラウンジの時計の「DUBAI」を「DOHA」に | content-check |
-| 4 | nairobi-gate-v1.png | 搭乗口の「14」が GATE の文字に重なる。行き先「DOHA」の表示が無い | content-check |
+| 1 | bangkok-school-v1.png | ✅完了(215・2026-12-14) ホワイトボードの「PRACTITE」を「PRACTICE」に | content-check |
+| 2 | haneda-departure-gate-v2-star.png | ✅完了(215・2026-12-14、Gate 141 はそのまま) 左の札「NAIROBI / Gate 141」（1536×960 の x 135〜350・y 415〜515 あたり）を「ISTANBUL」に。台詞は 2026-12-14 にイスタンブール行きへ直した。絵だけが残っている | キングの決定 2026-12-14 ⑧ |
+| 3 | nairobi-lounge-v2.png | ✅完了(215・2026-12-14) ラウンジの時計の「DUBAI」を「DOHA」に | content-check |
+| 4 | nairobi-gate-v1.png | ✅完了(215・2026-12-14、直したのは上に重ねる案内板 nairobi-gate-fids.png 264×120・置き場所(1184,356)は同じ) 搭乗口の「14」が GATE の文字に重なる。行き先「DOHA」の表示が無い | content-check |
 | 5 | バンコクの空港鉄道の駅（新しい絵。案 bangkok-rail-v1.png） | bkk_rail1 がいま入国審査ホールの絵を借りている | bg-swap-rail-mrt |
 | 6 | チャンギ空港のMRT駅（新しい絵。案 singapore-mrt-v1.png） | sin_mrt1 がいま入国審査場の絵を借りている。fr_syd_trouble もこの絵を借りているので一緒に直る | bg-swap-rail-mrt |
 | 7 | london-arrival-v1.png（St Pancras・4場面共用） | 描き直し1枚。線路の溝を床から外す（車止め・ホーム端・柵）、時計に「DENT / LONDON」、像2つ、赤レンガのゴシックアーチ | stpancras-rovaniemi |
@@ -47,5 +47,6 @@
 
 ## 絵が届いたら
 - 2・3・4・7・10〜16 は同じファイル名で差し替えれば入る（コード変更なし）。
+- 1〜4 は 2026-12-14 タスク215で差し替え済み（報告 215-report-v1.md）。
 - 5・6 は bg-swap-rail-mrt-research-v1.md の「絵が届いたらやること」（コード2か所＋テスト2か所）。
 - 8・9 は art.js の ART にロヴァニエミの絵を足す。
