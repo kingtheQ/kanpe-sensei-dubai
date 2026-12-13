@@ -44,7 +44,7 @@ chk('1f cliff.js: 画面の文字は英語の短い一言と記号だけ(日本�
 t = rd('tour/honolulu/index.html')
 chk('1g 生成HTML(ホノルル): CLIFF205 と enterPlace の入口(pl.cliff)がある・他の都市のページに CLIFF205 は入っていない',
     'var CLIFF205=' in t and "pl&&pl.cliff&&typeof CLIFF205!=='undefined'" in t and all('var CLIFF205=' not in rd(f) for f in ['tour/index.html', 'tour/london/index.html', 'tour/sydney/index.html', 'tour/doha/index.html']))
-chk('1h 生成HTML: 地図の設定(OMCFG)に hncliff が branch つきで入っている', re.search(r'"id":"hncliff","x":40,"y":47[^}]*"branch":"hncafe"', t) is not None)
+chk('1h 生成HTML: 地図の設定(OMCFG)に hncliff が branch つきで入っている', re.search(r'"id":"hncliff","x":39,"y":50[^}]*"branch":"hncafe"', t) is not None)
 chk('1i TOUR_IDS に崖の場面IDが無い(場面ではない)', re.search(r'var TOUR_IDS=\[[^\]]*cliff', t) is None)
 
 # ---------- (2) 絵の素材 ----------
