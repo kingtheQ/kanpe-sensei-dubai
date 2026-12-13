@@ -36,7 +36,7 @@ chk('1b onemap_data: 座標・札の注記に「チェックモードだけ」�
 om = rd('tour-src/onemap.js'); bp = rd('tour-src/build.py'); tj = rd('tour-src/trip.js')
 chk("1c onemap.js: modeVis に eikai を隠す分岐が無い(camp だけ)", "m==='eikai'" not in om and "if(m==='camp')return false;" in om)
 chk("1d build.py: 英会話のタブを通常で隠す分岐(b.hidden=!window.__CHK)が無い", "m==='eikai')b.hidden" not in bp)
-chk('1e trip.js: afterScene は nbo_eikaiwa1 を素通し(夜の1枚・日付・お金の記録に何も足さない)', re.search(r"function afterScene\(S0,cont\)\{\s*var steps=\[\];\s*if\(S0&&S0\.vid==='nbo_eikaiwa1'\)\{cont\(\);return\}", tj) is not None)
+chk('1e trip.js: afterScene は nbo_eikaiwa1 を素通し(夜の1枚・日付・お金の記録に何も足さない)', re.search(r"function afterScene\(S0,cont\)\{\s*var steps=\[\];\s*if\(S0&&\(S0\.vid==='nbo_eikaiwa1'\|\|", tj) is not None)
 for pg in ['tour/index.html']:
     t = rd(pg)
     chk('1f %s: 生成HTMLの地図の設定(OMCFG)に eikai が branch つきで入っている' % pg, re.search(r'"id":"eikai","x":58,"y":33[^}]*"branch":"hsong"', t) is not None)
@@ -90,6 +90,9 @@ def to_nairobi(p, check=False):
     p.evaluate("()=>{document.querySelectorAll('.trip-ov,.sr-ov').forEach(function(o){o.remove()})}")
     p.evaluate("()=>{OM198.setMode('arr')}"); p.wait_for_timeout(450)
 def snap(p): return p.evaluate("()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o}")
+def cafe_pick(p):   # タスク208: ナイロビの英会話カフェの入口は先生えらび(先生2人+Cafe teacher+Back)。3つめ(Cafe teacher=既存の nbo_eikaiwa1)を選ぶ
+    if p.evaluate("()=>{var r=document.getElementById('sch208');return !!r&&!r.hidden}"):
+        p.keyboard.press('ArrowDown'); p.keyboard.press('ArrowDown'); p.keyboard.press('Enter'); p.wait_for_timeout(900)
 def play_cafe(p, limit=1500):
     p.click('.btn.go')
     for _ in range(limit):
@@ -147,7 +150,7 @@ with sync_playwright() as pw:
     hdr0 = p.evaluate("()=>document.querySelector('#mapView h1').textContent+'|'+document.getElementById('pips').textContent")
     p.evaluate("()=>OM198.tap('eikai')"); p.wait_for_timeout(250)
     v1 = p.evaluate("()=>OM198.view()")
-    p.wait_for_timeout(3500)
+    p.wait_for_timeout(3500); cafe_pick(p)
     sc = p.evaluate("()=>({view:OM198.view(),art:__T.artIdFor(__T.G.scene),vid:__T.G.scene&&__T.G.scene.vid,at:OM198.at(),mode:OM198.mode()})")
     chk('4a 押すと歩いて(道を通って)カフェの場面に入る(場面 nbo_eikaiwa1・art id=eikai)', v1 == 'walk' and sc['view'] == 'scene' and sc['art'] == 'eikai' and sc['vid'] == 'nbo_eikaiwa1' and sc['at'] == 'eikai', (v1, sc))
     done = play_cafe(p)
@@ -174,7 +177,7 @@ with sync_playwright() as pw:
     chk('5a 旅の中(スター編・DAY 2・日中)でナイロビの地図が開く(前提)', json.loads(tk)['tk'] == 'star' and json.loads(tk)['ph'] == 'day', tk)
     LKJS = "()=>JSON.stringify(OM198.states().a.map(function(a,i){return [OM198.st.spots[i].id,a.done,a.lock]}).filter(function(x){return x[0]!=='eikai'}))"
     s0 = snap(p); LK0 = p.evaluate(LKJS)
-    p.evaluate("()=>OM198.tap('eikai')"); p.wait_for_timeout(3800)
+    p.evaluate("()=>OM198.tap('eikai')"); p.wait_for_timeout(3800); cafe_pick(p)
     sc = p.evaluate("()=>OM198.view()")
     ok = play_cafe(p)
     p.wait_for_timeout(600)
@@ -197,7 +200,7 @@ with sync_playwright() as pw:
     pn = mk(br); to_nairobi(pn); sp_n = pn.evaluate(SPOT); ids_n = pn.evaluate("()=>OM198.st.spots.map(function(s){return s.id})")
     pos = lambda q: q.evaluate("()=>{var s=document.querySelector('#omap .om-spot[data-id=eikai] .om-disc');return [+s.getAttribute('cx'),+s.getAttribute('cy')]}")
     chk('6a チェックモードでも、通常と同じ見た目(スポットの並び・カフェの札と絵文字・丸の位置・枝の道)', ids_c == ids_n and sp_c['txt'] == sp_n['txt'] and sp_c['ico'] == sp_n['ico'] and pos(pc) == pos(pn) and rc['nbr'] == 1 and rc['segs'] == rc['n'] - 1, (rc, sp_c, sp_n))
-    pc.evaluate("()=>OM198.tap('eikai')"); pc.wait_for_timeout(3800)
+    pc.evaluate("()=>OM198.tap('eikai')"); pc.wait_for_timeout(3800); cafe_pick(pc)
     v = pc.evaluate("()=>OM198.view()"); ok = play_cafe(pc)
     chk('6b チェックモードでもカフェに入って出られる(エラーなし)', v == 'scene' and ok and not pc.errs, (v, ok, pc.errs[:2]))
     pc.context.close(); pn.context.close()

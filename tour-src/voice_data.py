@@ -470,11 +470,11 @@ def azv_payload(D, order=None):
     assert CARL['voice'] != SAGE['voice'], 'カールの声が賢者と同じ'
     assert vg.get(CARL['voice']) == 'm', 'カールの声は男声の表にある声'
     out['carl'] = CARL['voice']; out_pitch = {'lulu': LULU['pitch'], 'carl': CARL['pitch']}
-    # タスク208: 先生30人(声は BRIEF-208 のとおり teacher_data の1か所)。場面の話者(tch_*)として sp/rate に入り、先生の一覧(tch)も渡す(先生チェンジで選んだ先生の声を、カールの重ね聞きと宣言で使う)
+    # タスク208: 先生30人(声は BRIEF-208 のとおり teacher_data の1か所)。先生の一覧(tch)を渡す(先生チェンジで選んだ先生の声を、カールの重ね聞きと宣言で使う)
     tsp, trate, tch = teacher_data.azv_entries()
     bad = teacher_data.check()
     if bad: raise SystemExit('先生の声・台詞が決まりに合いません:\n  ' + '\n  '.join(bad))
-    out.update(tsp); rate.update(trate)
+    # 先生30人は sp/rate の表(285人の割り当て・性別と絵の照合)には入れず、tch(先生ID→声・速さ)だけに置く。azvoice.js の voiceOf が tch_ の話者をここから引く
     return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec, 'tch': tch}, rep
 
 

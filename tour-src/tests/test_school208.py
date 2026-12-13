@@ -10,7 +10,7 @@
 (4) 進行に影響なし: 旅の骨組み(kanpe-trip-v1)と世界マップの記録(kanpe-world-v1)が1バイトも変わらない
 (5) 問い: 夜の前に一度だけ(話した後は聞かない・No=声そのまま・Yes=最後に話した先生)。話していなければ2人から選ぶ。未選択はルルのまま
 (6) 声: Yes のあと AZV.voiceOf('lulu') は、宣言の場面だけ先生の声と速さ。ふつうの場面のルルは変わらない。overlay.js の左耳は AZV.tsp() を使う
-(7) チェックモード: 全ページの地図にスクールが出る・点検ボタンで問いが開く
+(7) チェックモード: 全ページの地図にスクールが出る・点検パネル(CHECK)の「先生チェンジ(208)」の行で問いが開く(地図の見た目は通常と同じ=ボタンを足さない。202)
 マイク・実機の見え方・Azure の本物の声は確認できない(このテストの音声は偽物)。"""
 import os, re, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,7 +54,8 @@ chk('1e 先生の場面30本・画面の台詞に「復習/テスト/測定」�
 chk('1f 賢者の5行目=先生さがしの一言(字幕だけ。音声ファイルは無い=f None)。1〜4行目は188のまま', len(WD.SAGE_REV) == 5 and WD.SAGE_REV[4]['f'] is None and '先生' in WD.SAGE_REV[4]['jp'] and all(WD.SAGE_REV[i]['f'] for i in range(4)))
 tj = rd('tour-src/trip.js'); ov = rd('tour-src/overlay.js'); az = rd('tour-src/azvoice.js'); sj = rd('tour-src/school208.js')
 chk('1g trip.js: afterScene は先生の場面を素通し・night は先に SCH208.ask(夜の1枚・日付・お金に何も足さない)', "/^[a-z]{3}_sch_[fm]\\d\\d$/.test(S0.vid||'')" in tj and 'SCH208.wantAsk' in tj and 'function night2(cb)' in tj)
-chk("1h overlay.js: カールの重ね聞きの左耳は AZV.tsp()(未選択はルル)", ov.count("(AZV.tsp&&AZV.tsp())||'lulu'") == 2)
+mo = rd('tour-src/mouth.js')
+chk("1h カールの練習(209)の mthTeacher が window.TEACHER_NOW を読み、overlay.js の左耳は mthTeacher の話者・速さを使う(未選択=ルル)", "window.TEACHER_NOW" in mo and "AZV.prep(MTH.sent,T.rate,1.35,T.sp)" in ov and 'window.TEACHER_NOW=function' in sj)
 chk('1i school208.js: 画面の文字に「復習/テスト/測定」がなく、保存は端末の中だけ(localStorage)・外へ送る処理なし', not any(w in sj for w in BANNED) and 'fetch(' not in sj and 'XMLHttpRequest' not in sj and 'localStorage' in sj)
 for c in TD.CITIES:
     if c[0] == 'nbo': continue
@@ -92,7 +93,7 @@ GEOM = r"""(id)=>{
  var ac=[].slice.call(document.querySelectorAll('#omap .om-actor image')).map(R);
  ac.forEach(function(x,k){var w=x[2]-x[0],y=[x[0]+w*.2,x[1]+(x[3]-x[1])*.15,x[2]-w*.2,x[3]];if(ov(me.lb,y,2))o.push('札×'+(k?'キング':'ルル'))});
  return o}"""
-OVL = "()=>{var r=document.getElementById('sch208');return r&&!r.hidden?{txt:r.innerText,rows:[].map.call(r.querySelectorAll('.opt button'),function(b){return b.textContent}),n:r.querySelectorAll('img.tp').length}:null}"
+OVL = "()=>{var r=document.getElementById('sch208');return r&&!r.hidden?{txt:r.innerText,rows:[].map.call(r.querySelectorAll('.opt button'),function(b){return b.textContent}),n:r.querySelectorAll('img.st8').length}:null}"
 def play_scene(p, limit=900):
     for _ in range(limit):
         p.wait_for_timeout(60)
@@ -169,7 +170,10 @@ with sync_playwright() as pw:
       G.scene={vid:'x',turns:[{diag:'decl_end'}],ctx:{}};var ti=G.ti;G.ti=0;var e=A.voiceOf('lulu');G.ti=ti;r.end=e?{v:e.v,lu:e.lu||0}:null;
       G.scene=S0;r.tsp=A.tsp();r.rate=A.rate(A.voiceOf(A.tsp()),A.luStd);return r}""")
     chk('6a Yes のあと: 宣言(win_decl / 終わりの宣言)の相手は先生の声(Christopher・.96)・ふつうの場面のルルは変わらない', v['normal'] == 1 and v['decl'] and v['decl']['v'] == 'en-US-ChristopherNeural' and not v['decl']['lu'] and v['end'] and v['end']['v'] == 'en-US-ChristopherNeural' and v['tsp'] == 'tch_m03' and abs(v['rate'] - .96) < .001, v)
+    tn = p.evaluate("()=>window.TEACHER_NOW()")
+    chk('6a2 カールの練習の受け口 TEACHER_NOW(): Christopher・名前札・声tch_m03・速さ.96・絵のPNG', tn and tn['id'] == 'm03' and tn['en'] == 'Christopher' and tn['name'] == 'Christopher先生' and tn['sp'] == 'tch_m03' and abs(tn['rate'] - .96) < .001 and tn['img'].endswith('teacher/m03-christopher.png'), tn)
     p.evaluate("()=>__T.SCH208.reset()")
+    chk('6b0 未選択は TEACHER_NOW()=null(先生ルルのまま)', p.evaluate("()=>window.TEACHER_NOW()") is None)
     chk('6b 選びなおし(reset)で未選択=ルルにもどる', p.evaluate("()=>__T.SCH208.sp()") is None and p.evaluate("()=>{var G=__T.G,S0=G.scene;G.scene={vid:'win_decl',turns:[]};var d=__T.AZV.voiceOf('lulu');G.scene=S0;return d&&d.lu?1:0}") == 1)
     # 話していない→Yes→2人から選ぶ
     p.evaluate("()=>{__T.SCH208.ask(function(){},'hnl')}"); p.wait_for_timeout(1000)
@@ -187,6 +191,21 @@ with sync_playwright() as pw:
         if not ok: bad.append('AZV tch ' + c[2])
     chk('6c 全15ページ(14ファイル)の AZV_MAP に30人の声(tch)が入っている', not [b for b in bad if b.startswith('AZV tch')], [b for b in bad if b.startswith('AZV tch')][:3])
 
+    # ---------- (6d) エンディング(先生えらびの部品が無いページ): 端末に保存された選択だけを読んで、終わりの宣言の相手が先生の声になる ----------
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}); ctx.add_init_script(INIT)
+    ctx.add_init_script("localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));localStorage.setItem('kanpe-teacher-v1',JSON.stringify({sel:'f03',last:{},vis:{},asked:{}}));")
+    pe = ctx.new_page(); pe.errs = []; pe.on('pageerror', lambda e: pe.errs.append(str(e)[:160]))
+    def hooked_e(route):
+        r = route.fetch(); body = r.text()
+        if HOOK in body: body = body.replace(HOOK, "window.__T={G:G,AZV:AZV};" + HOOK, 1)
+        route.fulfill(response=r, body=body)
+    pe.route('**/*', lambda r: r.abort() if '127.0.0.1' not in r.request.url else (hooked_e(r) if re.search(r'/index\.html$|/$', r.request.url.split('?')[0]) else r.continue_()))
+    pe.goto(base + '/tour/ending/index.html'); pe.wait_for_timeout(1500)
+    ve = pe.evaluate("""()=>{var A=__T.AZV,G=__T.G,S0=G.scene,ti=G.ti;G.scene={vid:'ending',turns:[{diag:'decl_end'}],ctx:{}};G.ti=0;var d=A.voiceOf('lulu');G.scene={vid:'ending',turns:[{diag:'x'}],ctx:{}};var n=A.voiceOf('lulu');G.scene=S0;G.ti=ti;
+      return {decl:d?{v:d.v,lu:d.lu||0,r:d.r}:null,normal:n&&n.lu?1:0,tsp:A.tsp()}}""")
+    chk('6d エンディング: 選択が保存されていれば終わりの宣言の相手は Jenny(en-US-JennyNeural・.96)・ふつうの台詞のルルは変わらない・JSエラーなし', ve['decl'] and ve['decl']['v'] == 'en-US-JennyNeural' and abs(ve['decl']['r'] - .96) < .001 and ve['normal'] == 1 and not pe.errs, (ve, pe.errs[:2]))
+    ctx.close()
+
     # ---------- (7) チェックモード ----------
     for page, c in PAGES:
         code = c[0]
@@ -194,10 +213,12 @@ with sync_playwright() as pw:
         mode = 'eikai' if code == 'nbo' else 'sch'; sid = 'eikai' if code == 'nbo' else code + 'school'
         p.evaluate("(m)=>{OM198.setMode(m)}", mode); p.wait_for_timeout(350)
         ids = p.evaluate("()=>OM198.st.spots.map(function(s){return s.id})")
-        has = p.evaluate("()=>!!document.getElementById('sch208chk')")
-        p.click('#sch208chk'); p.wait_for_timeout(900)
+        p.click('#chkBtn'); p.wait_for_timeout(500)
+        has = p.evaluate("()=>[].some.call(document.querySelectorAll('#chkPanel button, .chk-pan button, button'),function(b){return b.textContent.indexOf('Change teacher?')===0})")
+        panel_ok = p.evaluate("()=>[].some.call(document.querySelectorAll('button'),function(b){return /^sch_|_sch_[fm]\\d\\d$/.test(b.textContent.trim())})")
+        p.evaluate("()=>{[].forEach.call(document.querySelectorAll('button'),function(b){if(b.textContent.indexOf('Change teacher?')===0)b.click()})}"); p.wait_for_timeout(900)
         o = p.evaluate(OVL)
-        chk('7 %s(%s) チェックモード: 地図にスクール・点検ボタンで「Change teacher?」が開く' % (c[1], code), sid in ids and has and o is not None and 'Change teacher?' in o['txt'], (ids[-2:], has))
+        chk('7 %s(%s) チェックモード: 地図にスクール・点検パネルに先生の場面と「Change teacher?」の行があり、押すと問いが開く' % (c[1], code), sid in ids and has and panel_ok and o is not None and 'Change teacher?' in o['txt'], (ids[-2:], has, panel_ok))
         p.context.close()
     br.close()
 print('結果:', 'すべてOK' if not bad else 'NG %d件: %s' % (len(bad), bad[:8]))

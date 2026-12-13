@@ -45,6 +45,10 @@
 ### カールの練習の流れ(タスク209。204・206を上書き)
 紙(`CARL.scripts`・`CARL.again`)→先生のお手本→お手本の終わりと同時に録音(`mthRecGo`)→重ね聞き(`overlay.js`)→「もう一度発音する」(3秒で自然に終了・終わるボタンなし)。常設テストは `tour-src/tests/test_carl209.py`。
 
+## 先生チェンジ・英語スクール(タスク208)
+
+各都市の地図に「英語スクール」(寄り道。ナイロビは既存の英会話カフェが入口)。先生は30人(女15・男15)で、`tour-src/teacher_data.py` に名前・声・速さ・都市への割り当て・場面がある。入口(`tour-src/school208.js`)は▶の先生えらび→短い会話(進行・日付・お金に影響なし)。スクールへ行った日の夜の前に一度だけ「Change teacher? ▶Yes ▶No」。Yes=最後に話した先生の声が、カールの練習の左耳(`window.TEACHER_NOW`・209)と宣言の相手になる(未選択は先生ルル。選んだ先生は端末の `kanpe-teacher-v1` だけに保存)。絵は `tour/assets/art/teacher/`(30枚)・`tour/assets/art/<都市>-school-v1.png`(教室の背景15枚。差し替えは同じ名前で置くだけ)。素材の変換は `tour-src/prep_teachers208.py`。チェックモードは CHECK パネルの「先生チェンジ(208)」と「場面一覧: 🏫」から。常設テスト: `python3 -I tour-src/tests/test_school208.py`。
+
 ## 世界一周編の作り方
 
 `tour-src/data.py` に会話、`tour-src/build.py` に場所・人物・背景・音を書き、`python3 tour-src/build.py` で `dubai/index.html` から `tour/index.html` と `tour/doha/index.html` を作る(`pip install cmudict` が必要)。

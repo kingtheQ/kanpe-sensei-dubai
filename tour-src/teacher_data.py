@@ -198,7 +198,7 @@ def payload(root):
     t = {}
     for x in TEACHERS:
         h = Image.open(os.path.join(root, 'tour', 'assets', 'art', x['art'] + '.png')).height
-        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], z=round(113.0 / (0.5 * h), 2))
+        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=round(113.0 / (0.5 * h), 2))
     c = {}
     for cc in CITIES:
         code, key, page, jp, en, f, m, par, bgf = cc

@@ -3,9 +3,9 @@
  *  - 入口(enterPlace): 先生を▶で選ぶ(英語だけ・読み上げ)→ 先生の場面(あいさつ・自己紹介・ひとこと)。何度でも入れる。進行・日付・お金・セーブの「済み」に何も足さない(trip.js の afterScene は素通し)。
  *  - 自由時間の最後(夜の1枚のまえ。trip.js の night)に、スクールに行ったなら「Change teacher? ▶Yes ▶No」を一度だけ聞く。
  *    Yes=その都市で最後に話した先生(話していなければ、2人から選ぶ)の声が、これ以降のカール場面の重ね聞きの左耳と、宣言の相手になる。No=前の声のまま。
- *  - 選ぶまでは、これまでどおり先生ルル。声の割り当ては voice_data.py(AZV_MAP.tch)。
+ *  - カールの練習(タスク209)は window.TEACHER_NOW()(下)で今の先生を読む。選ぶまでは、これまでどおり先生ルル。声の割り当ては voice_data.py(AZV_MAP.tch)。
  *  - 画面は英語だけ(日本語と、指示書の禁止語3つは出さない)。保存は端末の中だけ(localStorage kanpe-teacher-v1。声そのものは保存しない)。
- *  - チェックモード: 地図にスクールが出る(通常と同じ)＋画面の左下に「先生チェンジ(点検)」のボタン(問いの画面を開く・選びなおす) */
+ *  - チェックモード: 地図にスクールが出る(通常と同じ見た目)＋点検パネル(CHECK)の「先生チェンジ(208)」の行(問いの画面を開く・選びなおす)。場面は「場面一覧: 🏫」から */
 var SCH208=(function(){
  var D=/*SCH208DATA*/null;
  var KEY='kanpe-teacher-v1';
@@ -20,15 +20,15 @@ var SCH208=(function(){
  +'#sch208[hidden]{display:none}'
  +'#sch208 .sw{position:absolute;inset:0;background-size:cover;background-position:center bottom;image-rendering:pixelated;overflow:hidden}'
  +'#sch208 .sw.dim:after{content:"";position:absolute;inset:0;background:rgba(16,19,31,.3)}'
- +'#sch208 .tp{position:absolute;bottom:30%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;height:min(36%,60vw);z-index:1}'
- +'#sch208 .tp.hl{filter:drop-shadow(0 0 6px #ffc72c) drop-shadow(0 0 2px #fff)}'
+ +'#sch208 .st8{position:absolute;bottom:30%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;height:min(36%,60vw);z-index:1}'
+ +'#sch208 .st8.hl{filter:drop-shadow(0 0 6px #ffc72c) drop-shadow(0 0 2px #fff)}'
  +'#sch208 .q{position:absolute;z-index:3;left:4%;top:3%;max-width:70%;padding:6px 12px;font:800 clamp(14px,3.6vw,20px)/1.3 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:#fffaf0;border:3px solid #10131f;border-radius:6px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
  +'#sch208 .opt{position:absolute;z-index:3;left:5%;right:5%;bottom:3%;display:flex;flex-direction:column;padding:5px 10px;background:#fffaf0;border:3px double #10131f;border-radius:4px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
  +'#sch208 .opt button{min-height:44px;text-align:left;padding:3px 6px 3px 26px;position:relative;font:800 clamp(16px,4.2vw,22px)/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:transparent;border:0;cursor:pointer}'
  +'#sch208 .opt button small{font-weight:700;opacity:.7;margin-left:8px;font-size:.75em}'
  +'#sch208 .opt button.sel:before{content:"\\25B6";position:absolute;left:4px;top:50%;transform:translateY(-50%);animation:sch208b .5s steps(2) infinite}'
  +'@keyframes sch208b{50%{opacity:0}}'
- +'#sch208chk{position:fixed;left:6px;bottom:6px;z-index:2900;font:700 12px/1.2 system-ui,sans-serif;padding:6px 8px;border:2px solid #fff;border-radius:6px;background:rgba(16,19,31,.85);color:#fff}';
+ +'';
  var root=null,cur=null;
  function ensure(){
   if(root)return root;
@@ -43,11 +43,11 @@ var SCH208=(function(){
   var r=ensure();r.innerHTML='';r.hidden=false;
   var w=document.createElement('div');w.className='sw dim';w.style.backgroundImage='url("'+base()+cfg.bg+'")';r.appendChild(w);
   var n=cfg.people.length,pimg={};
-  cfg.people.forEach(function(id,i){var im=document.createElement('img');im.className='tp';im.alt='';im.src=base()+D.t[id].a+'.png';im.style.left=(n===1?50:(28+44*i/(n-1)))+'%';w.appendChild(im);pimg[id]=im});
+  cfg.people.forEach(function(id,i){var im=document.createElement('img');im.className='st8';im.alt='';im.src=base()+D.t[id].a+'.png';im.style.left=(n===1?50:(28+44*i/(n-1)))+'%';w.appendChild(im);pimg[id]=im});
   var q=document.createElement('div');q.className='q';q.textContent=cfg.q;w.appendChild(q);
   var o=document.createElement('div');o.className='opt';w.appendChild(o);
   var btns=[],sel=0;
-  function paint(){btns.forEach(function(b,i){b.className=i===sel?'sel':''});Object.keys(pimg).forEach(function(k){pimg[k].className='tp'+(cfg.rows[sel]&&cfg.rows[sel].hl===k?' hl':'')})}
+  function paint(){btns.forEach(function(b,i){b.className=i===sel?'sel':''});Object.keys(pimg).forEach(function(k){pimg[k].className='st8'+(cfg.rows[sel]&&cfg.rows[sel].hl===k?' hl':'')})}
   var used=false;
   function go(){if(used)return;used=true;var f=cfg.rows[sel].f;hide();try{f()}catch(e){}}
   cfg.rows.forEach(function(rw,i){var b=document.createElement('button');b.type='button';b.appendChild(document.createTextNode(rw.t));if(rw.s){var sm=document.createElement('small');sm.textContent=rw.s;b.appendChild(sm)}
@@ -93,15 +93,17 @@ var SCH208=(function(){
    ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:936,w:129,h:200},king:{n:'hall-king-back',x:560,by:936,w:148,h:248},
     people:[{n:'@'+T.a,x:880,by:936,z:T.z,spk:1}],bubble:{x:880,y:360}}}})});
   if(typeof artIdFor==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^[a-z]{3}_sch_[fm]\d\d$/.test(v)&&ART['sch_'+v])return 'sch_'+v;return a0(S)}}}
- function checkBtn(){
-  if(!window.__CHK)return;ensure();
-  var b=document.createElement('button');b.id='sch208chk';b.type='button';b.textContent='先生チェンジ(点検)';
-  b.addEventListener('click',function(){var c=codes()[0];if(!c)return;mem.vis[c]=1;delete mem.asked[c];sv();ask(function(){},c)});
-  document.body.appendChild(b)}
+ /* チェックモード: 点検パネル(CHECK ボタンの中)に1行。通常と同じ地図の見た目は変えない(タスク202)。問いの画面を開く・選びなおす */
+ function chkRow(pan,el,sbtn,close){
+  pan.appendChild(el('h3','','先生チェンジ(208)'));var r=el('div','row');
+  r.appendChild(sbtn('Change teacher? を開く',function(){var c=codes()[0];if(!c)return;close();mem.vis[c]=1;delete mem.asked[c];sv();ask(function(){},c)}));
+  r.appendChild(sbtn('選びなおし(未選択にもどす)',function(){mem={sel:null,last:{},vis:{},asked:{}};sv()}));
+  pan.appendChild(r);pan.appendChild(el('p','','今の先生: '+(mem.sel&&D.t[mem.sel]?D.t[mem.sel].n:'未選択(先生ルル)')+'。先生の場面は上の「場面一覧: 🏫」から。'))}
+ /* タスク209(カールの練習)の受け口: 今の先生。未選択は null(=先生ルル)。選んだあとは、お手本・「Listen!」・重ね聞きの左耳をその先生が担当する(mouth.js の mthTeacher が読む) */
+ window.TEACHER_NOW=function(){var id=mem.sel;if(!id||!D.t[id])return null;var T=D.t[id];return {id:id,name:T.n+'先生',en:T.n,img:base()+T.a+'.png',sp:T.sp,rate:T.r}};
  function init(){
   D.snd=(MODES.city||MODES.arr||{}).snd||'cafe';install();
   if(typeof BGS!=='undefined'&&!BGS.schoolK)BGS.schoolK=function(){try{airWall('#e8dcc4');floorAir('#c98a5a','#b07646')}catch(e){}};
-  art();
-  if(document.body)checkBtn();else document.addEventListener('DOMContentLoaded',checkBtn)}
- return {init:init,open:open,ask:ask,wantAsk:wantAsk,sp:function(){return mem.sel&&D.t[mem.sel]?D.t[mem.sel].sp:null},sel:function(){return mem.sel},
+  art()}
+ return {init:init,open:open,chkRow:chkRow,ask:ask,wantAsk:wantAsk,sp:function(){return mem.sel&&D.t[mem.sel]?D.t[mem.sel].sp:null},sel:function(){return mem.sel},
   reset:function(){mem={sel:null,last:{},vis:{},asked:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
