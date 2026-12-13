@@ -223,6 +223,15 @@ function ng211scan(){var src=[],hits=[];
 function ng211sec(){var box=el('div','');box.appendChild(el('h3','','表に出さない3語の点検(211)'));
  var out=el('p','','');var r=el('div','row');r.appendChild(sbtn('このページを調べる',function(){var x=ng211scan();out.textContent=x.hits.length?('見つかった: '+x.hits.length+'件 / '+x.hits.slice(0,8).join(' ／ ')):('見つかりませんでした(調べた所 '+x.n+'か所)')}));
  box.appendChild(r);box.appendChild(out);return box}
+/* タスク212: 引きの手紙・都市ごとの上達の一言・つづきから写真の見本(記録には何も書かない) */
+function t212sec(){var box=el('div','');box.id='chk212';box.appendChild(el('h3','','引きの手紙・上達の一言・つづきから写真(212)'));
+ if(typeof TRIP==='undefined'||!TRIP.L212){box.appendChild(el('p','','このページには ありません'));return box}
+ var C=['NBO','DOH','RVN','ATH','FCO','ZRH','FRA','LON','LIS','JFK','HNL','SYD','SIN','BKK'],N={NBO:'ナイロビ',DOH:'ドーハ',RVN:'ロヴァニエミ',ATH:'アテネ',FCO:'ローマ',ZRH:'チューリッヒ',FRA:'フランクフルト',LON:'ロンドン',LIS:'リスボン',JFK:'ニューヨーク',HNL:'ホノルル',SYD:'シドニー',SIN:'シンガポール',BKK:'バンコク'};
+ box.appendChild(el('p','','手紙＝その都市の最後の夜に届く、次の都市からの手紙。一言＝その都市のスタッフ。字幕は設定「場面の説明」に従う。'));
+ var r1=el('div','row');C.forEach(function(c){r1.appendChild(sbtn('手紙 '+N[c],function(){close();TRIP.letter212(c,null,true)}))});box.appendChild(r1);
+ var r2=el('div','row');C.forEach(function(c){r2.appendChild(sbtn('一言 '+N[c],function(){close();TRIP.up212Preview(c,null)}))});box.appendChild(r2);
+ var out=el('p','',''),r3=el('div','row');r3.appendChild(sbtn('つづきから写真(いまの旅の記録)',function(){var ph=TRIP.lastPhoto();if(!ph){out.textContent='写真はまだありません(旅の記録なし)';return}out.textContent='';var cv=document.createElement('canvas');cv.width=320;cv.height=150;cv.style.width='100%';cv.style.maxWidth='300px';cv.style.height='auto';TRIP.drawPhoto(cv,ph);out.appendChild(cv)}));
+ box.appendChild(r3);box.appendChild(out);return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
@@ -232,6 +241,7 @@ function build(){
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
  pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
+ pan.appendChild(t212sec());   /* タスク212 */
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');

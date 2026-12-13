@@ -2201,6 +2201,7 @@ var TRIP=(function(){
    if(r.cur.cph&&typeof r.cur.cph==='object'&&typeof r.cur.cph.s==='string')s.cur.cph=withArt({s:r.cur.cph.s.slice(0,20),k:String(r.cur.cph.k||'day').slice(0,10),f:r.cur.cph.f?1:0},okArt(r.cur.cph.a)?r.cur.cph.a:'',r.cur.cph.p);   /* 187: その場面で選んだ・撮った写真(夜の1枚に出る) */
    if(typeof r.cur.bg==='string')s.cur.bg=r.cur.bg.slice(0,20);if(typeof r.cur.ev==='string')s.cur.ev=r.cur.ev.slice(0,20);
    if(okArt(r.cur.art)){s.cur.art=r.cur.art;if(okPos(r.cur.apos))s.cur.apos=r.cur.apos}if(okArt(r.cur.eart)){s.cur.eart=r.cur.eart;if(okPos(r.cur.epos))s.cur.epos=r.cur.epos}   /* 195 */if(r.cur.n>0)s.cur.n=Math.min(99,r.cur.n|0)}
+  ['l212','u212'].forEach(function(k){if(r[k]&&typeof r[k]==='object'){var o={},x;for(x in r[k])if(has(TZ210,x)&&r[k][x])o[x]=1;s[k]=o}});   /* 212: 手紙を読んだ都市・上達の一言を聞いた都市 */
   if(s.tk==='star'&&s.rev<REV)shift187(s);
   s.rev=REV;
   return s}
@@ -2685,7 +2686,8 @@ var TRIP=(function(){
   return night2(cb)}
  function night2(cb){
   var n=nightInfo();if(!n){if(cb)cb();return false}
-  var o=overlay('',function(){o.close();closeNight();dream(function(){after(cb)})});
+  var lw=l212Due(),lc=lw?S().c.code:'';   /* 212: 都市の最後の夜なら、夜の1枚を閉じたあとに次の都市からの手紙 */
+  var o=overlay('',function(){o.close();closeNight();var go=function(){dream(function(){after(cb)})};if(lw)letter212(lc,go);else go()});
   o.appendChild(E('div','trip-sub','DAY '+n.day));
   var cv=E('canvas','trip-photo');cv.width=320;cv.height=150;o.appendChild(cv);drawPhoto(cv,n.photo);
   o.appendChild(E('div','trip-lulu',n.lulu));   /* 181: 出費の行と「Good night, King.」をやめ、ルルの一言1行にした */
@@ -2760,6 +2762,120 @@ var TRIP=(function(){
   function show(){line.textContent=L[n];say(L[n])}
   function finish(){alive=false;clearTimeout(raf);o.close();try{sndGo(hooks.sndBack?hooks.sndBack():null)}catch(e){}calmEnd({s:'raw',k:'sea',f:0},k)}
   sndGo('beach');paint();show()}
+
+ /* ---------- タスク212: 引きの手紙・都市ごとの「上達したね」・つづきから写真 ----------
+    引きの手紙(L212): 都市の最後の夜に、次の都市の人から短い英語の手紙が届く(夜の1枚を閉じたあと・夢の前)。スターの券の滞在の都市だけ。1つの都市で1回。
+     届く夜: 必須を全部終えた夜、または着いた次の日(n>=1)の夜。夜を通らずに出発したとき(朝に「次の国へ」を選んだ・地図から飛んだ)は、出発のときに渡す(letter212Go)。
+     字幕: 設定「場面の説明」が日本語(PREF.intro 0)なら日本語訳を下に添える。英語だけ(1)なら英語だけ。差出人は場所と役目だけ(人の名前なし)。数字なし。
+    上達の一言(U212): 各都市で1回、到着の手続きを終えたあと、街の場面を1つ終えた直後に、その場面のスタッフが短い一言を言う。数値・スコアは出さない。
+    記録: 旅の記録 kanpe-trip-v1 の l212{都市:1}(手紙を読んだ)・u212{都市:1}(一言を聞いた)。「はじめから」で旅の記録ごと消える。
+    つづきから写真(lastPhoto): タイトルの「つづきから」の上に、前回の最後の写真(夜の1枚・その日の写真・アルバムの最後の1枚)を出す。 */
+ var L212={
+  NBO:{c:'Doha',f:'the tea stall in the old market',t:'Hello, King and Lulu!\nI heard you are coming to Doha.\nCome to my tea stall in the old market.\nMilk tea or mint tea? You can choose when you come.',
+   j:'キング、ルル、こんにちは！\nドーハに来るって聞いたよ。\n旧市場の、わたしのお茶の屋台においで。\nミルクティー？ミントティー？来たときに選んでね。',jf:'旧市場のお茶の屋台より'},
+  DOH:{c:'Rovaniemi',f:'the post office in Santa Claus Village',t:'Dear King and Lulu,\nSnow is falling in Rovaniemi.\nThe reindeer are waiting for you.\nBring warm gloves!',
+   j:'キングとルルへ\nロヴァニエミは雪が降っています。\nトナカイたちが待っていますよ。\nあたたかい手袋を持ってきてね！',jf:'サンタクロース村の郵便局より'},
+  RVN:{c:'Athens',f:'a taverna in Athens',t:'King! Lulu!\nIt is warm and sunny here.\nLeave the snow behind.\nI will save a table for you in the sun.',
+   j:'キング！ルル！\nこっちはあたたかくて、よく晴れているよ。\n雪は置いておいで。\n日なたのテーブルをとっておくね。',jf:'アテネのタベルナより'},
+  ATH:{c:'Rome',f:'the gelato shop near the Colosseum',t:'Ciao, King and Lulu!\nSo many flavors are waiting for you.\nCan you pick only one?\nI don\'t think so!',
+   j:'チャオ、キング、ルル！\nたくさんの味が、きみたちを待っているよ。\nひとつだけ選べるかな？\nむりだと思うな！',jf:'コロッセオの近くのジェラート屋より'},
+  FCO:{c:'Zurich',f:'a cafe in Zurich',t:'Hello from Zurich.\nOur trams are always on time.\nPlease be on time, too.\nAnd bring an empty bottle. Our water has a secret.',
+   j:'チューリッヒから、こんにちは。\nここの路面電車は、いつも時間どおりです。\nあなたも時間どおりにね。\nそれから、空のボトルを持ってきて。ここの水には秘密があるの。',jf:'チューリッヒのカフェより'},
+  ZRH:{c:'Frankfurt',f:'the bakery in the station hall',t:'Guten Tag, King and Lulu!\nOur pretzels come out of the oven every morning.\nCome early.\nThey go fast!',
+   j:'こんにちは、キング、ルル！\nうちのプレッツェルは、毎朝オーブンから出てくるよ。\n早めにおいで。\nすぐになくなっちゃうから！',jf:'駅のホールのパン屋より'},
+  FRA:{c:'London',f:'a cafe in Covent Garden',t:'Hello, King and Lulu!\nThere is a street show outside my window every day.\nYesterday, a man juggled on a very tall unicycle!\nCome and see what is next.',
+   j:'やあ、キング、ルル！\nぼくの店の窓の外では、毎日大道芸をやっているよ。\nきのうは、とても背の高い一輪車の上でジャグリングする人がいたんだ！\n次は何かな。見においで。',jf:'コヴェント・ガーデンのカフェより'},
+  LON:{c:'Lisbon',f:'a cafe on the hill',t:'Ola, King and Lulu!\nThe yellow tram climbs our hill very slowly.\nThere is no hurry here.\nSit down, have a coffee, and look at the river.',
+   j:'オラ、キング、ルル！\n黄色い路面電車は、ゆっくりゆっくり坂をのぼるの。\nここでは急がなくていいのよ。\n座って、コーヒーを飲んで、川をながめてね。',jf:'坂の上のカフェより'},
+  LIS:{c:'New York',f:'the deli near Times Square',t:'Hey, King! Hey, Lulu!\nNew York is loud and fast.\nTalk fast, walk fast, eat fast!\nI will have a sandwich ready for you.',
+   j:'やあ、キング！やあ、ルル！\nニューヨークは、にぎやかで速いよ。\n早く話して、早く歩いて、早く食べる！\nサンドイッチを用意しておくよ。',jf:'タイムズスクエア近くのデリより'},
+  JFK:{c:'Honolulu',f:'the lei stand in the arrival hall',t:'Aloha, King and Lulu!\nWhen you land, look for the flowers.\nI am making a lei for each of you.\nIt smells sweet. Take it slow.',
+   j:'アロハ、キング、ルル！\n着いたら、花をさがしてね。\nふたりにひとつずつ、レイを作っているよ。\nあまい香りだよ。のんびりおいで。',jf:'到着ホールのレイの店より'},
+  HNL:{c:'Sydney',f:'the cafe by the ferry wharf',t:'Hello from Sydney!\nOn your way here, you cross the date line.\nOne day goes missing!\nThat is OK. The ferries and my coffee will be here.',
+   j:'シドニーから、こんにちは！\nここへ来る途中で、日付変更線をこえるよ。\n一日が消えちゃうんだ！\nだいじょうぶ。フェリーもぼくのコーヒーも、ちゃんと待っているよ。',jf:'フェリー乗り場のそばのカフェより'},
+  SYD:{c:'Singapore',f:'the chicken rice stall in the hawker centre',t:'Hello, King and Lulu!\nOur hawker centre has many, many stalls.\nCan you find mine?\nLook for the chicken rice. I will save you a plate!',
+   j:'キング、ルル、こんにちは！\nホーカーセンターには、たくさんの屋台があるよ。\nぼくの屋台を見つけられるかな？\nチキンライスをさがしてね。ひと皿とっておくよ！',jf:'ホーカーセンターのチキンライスの屋台より'},
+  SIN:{c:'Bangkok',f:'the pad thai stall',t:'Sawasdee, King and Lulu!\nThe boats on the river are busy today.\nMy pad thai is waiting for you.\nSpicy or mild? Tell me when you come!',
+   j:'サワディー、キング、ルル！\n今日は、川のボートが大いそがし。\nわたしのパッタイが待っているよ。\n辛くする？ひかえめにする？来たら教えてね！',jf:'パッタイの屋台より'},
+  BKK:{c:'Tokyo',f:'the ticket counter at Haneda Airport',t:'Dear King and Lulu,\nTokyo is quiet tonight.\nYour long trip is almost over.\nPlease bring your photos. We want to hear everything.',
+   j:'キングとルルへ\n今夜の東京は、静かです。\n長い旅も、もうすぐおしまいですね。\n写真を持ってきてください。ぜんぶ聞かせてね。',jf:'羽田空港のきっぷの窓口より'}};
+ var U212={
+  NBO:{e:'Your English sounds so easy now. Well done, my friend!',j:'英語、すっかり楽そうになったね。よくやったね、友よ！'},
+  DOH:{e:'You speak very clearly now. It is a pleasure.',j:'いまは、とてもはっきり話されますね。うれしいです。'},
+  RVN:{e:'Short and clear. Good English.',j:'短くて、はっきり。いい英語だ。'},
+  ATH:{e:'Look at you! You talk like you live here!',j:'ほら！まるでここに住んでいるみたいに話すね！'},
+  FCO:{e:'Bravo! Your English gets better and better!',j:'ブラボー！英語がどんどんうまくなっているね！'},
+  ZRH:{e:'Your answers come quickly now. Very precise.',j:'答えがすぐに出てくるようになりましたね。とても正確です。'},
+  FRA:{e:'Clear and correct. Good.',j:'はっきり、正しい。よし。'},
+  LON:{e:'Sorry, but I must say, your English is rather good.',j:'すみません、言わせてください。あなたの英語、なかなかですよ。'},
+  LIS:{e:'You speak so calmly now. It is lovely to hear.',j:'とても落ち着いて話すようになったね。聞いていて、うれしいわ。'},
+  JFK:{e:'Whoa, you keep up with me! Nice!',j:'おっ、ちゃんとついてくるね！いいね！'},
+  HNL:{e:'Your English flows like the waves now. Nice and easy.',j:'英語が、波みたいに流れているね。ゆったり、いい感じ。'},
+  SYD:{e:'Hey, you sound like a local now, mate!',j:'ねえ、もう地元の人みたいに聞こえるよ！'},
+  SIN:{e:'Fast and clear. You are ready for anything now.',j:'速くて、はっきり。もう何でもできるね。'},
+  BKK:{e:'You speak so nicely now. A big smile for you!',j:'とても上手に話すようになったね。とびきりの笑顔をどうぞ！'}};
+ var CSS212='.trip-l212{max-height:52vh;overflow:auto;white-space:pre-wrap}.trip-l212 .sig{display:block;margin-top:6px;text-align:right;font-style:italic}'
+  +'.trip-l212 .jp,.sr-jp{display:block;margin-top:8px;padding-top:6px;border-top:2px dashed #c9b98a;font-size:13px;line-height:1.5;color:#4a4030;font-weight:600}.sr-jp{margin:6px 0 0;padding-top:4px}';
+ function css212(){if(document.getElementById('css212'))return;var s=document.createElement('style');s.id='css212';s.textContent=CSS212;document.head.appendChild(s)}
+ /* 日本語の字幕を出すか(設定「場面の説明」。0=日本語・1=英語だけ)。設定を持たないページ(世界マップ)は端末の設定を読む */
+ function jp212(){try{var p=(typeof PREF!=='undefined'&&PREF)?PREF:JSON.parse(localStorage.getItem('kd_prefs_v1')||'{}');return !(p&&p.intro===1)}catch(e){return true}}
+ function mark212(k,code){var s=S();if(!s[k]||typeof s[k]!=='object')s[k]={};s[k][code]=1;save()}
+ function got212(k,code){var s=S();return !!(s[k]&&s[k][code])}
+ /* 今夜、手紙が届くか(夜の1枚を開いている間に、閉じる前に決める) */
+ function l212Due(){try{var s=S(),c=s.c;if(!stayOn()||!has(L212,c.code)||got212('l212',c.code))return false;return c.n>=1||!!c.lg||!!c.f||reqDone()}catch(e){return false}}
+ /* 夜を通らずに出発するとき、まだ読んでいない手紙があるか */
+ function l212Pending(){try{var s=S();if(typeof window!=='undefined'&&window.__CHK)return false;return s.tk==='star'&&exists()&&!!s.c&&has(L212,s.c.code)&&!got212('l212',s.c.code)}catch(e){return false}}
+ /* 手紙の1枚: 封筒(タップ)→手紙(英語・下に日本語の字幕)→タップで閉じる。preview=チェックモードの見本(記録しない) */
+ function letter212(code,k,preview){
+  var L=L212[code];if(!L){if(k)k();return false}
+  css();css212();var step=0,o=overlay('mor',function(){if(step===0)open();else{o.close();if(!preview)mark212('l212',code);if(k)k()}});
+  o.classList.add('trip-l212ov');o.setAttribute('data-l212',code);
+  o.appendChild(E('div','trip-sub','A letter from '+L.c+'.'));
+  var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;try{drawPhoto(cv,{s:'raw',k:'letter'})}catch(e){}o.appendChild(cv);
+  var hint=E('div','trip-hint','▶');o.appendChild(hint);say('Look, King! A letter came from '+L.c+'.');fx('page');
+  function open(){step=1;cv.remove();var n=E('div','trip-note trip-l212');
+   n.appendChild(E('b','','A LETTER FROM '+L.c.toUpperCase()));n.appendChild(E('span','',L.t));n.appendChild(E('span','sig','From '+L.f));
+   if(jp212()){var j=E('span','jp',L.j+'\n('+L.jf+')');j.setAttribute('lang','ja');n.appendChild(j)}
+   o.insertBefore(n,hint);sndFx('pen');say('See you in '+L.c+'!')}
+  return true}
+ /* 出発のとき(朝に「次の国へ」・地図から飛ぶ前): まだ読んでいない手紙を渡してから続ける */
+ function letter212Go(cb){if(!l212Pending()){if(cb)cb();return false}var code=S().c.code;letter212(code,cb);return true}
+ /* 上達の一言を出す場面か: 滞在の都市で・まだ言われていない・到着の手続き(必須の最初の組)を終えた・終えた場面が街の組(到着・出発以外)・スタッフが話している */
+ var VG212={};(function(){var g,i,j;for(g in GROUPS)for(i=0;i<GROUPS[g].length;i++)for(j=0;j<GROUPS[g][i].length;j++)VG212[GROUPS[g][i][j]]=g})();
+ function sp212(S0){var d=(S0&&S0.d)||{},k=d.sp&&d.sp!=='lulu'?d.sp:(S0&&S0.lastSp&&S0.lastSp!=='lulu'?S0.lastSp:null);return typeof k==='string'?k:null}
+ function up212Want(S0){
+  try{var s=S(),c=s.c;if(!S0||!stayOn()||!has(U212,c.code)||got212('u212',c.code))return false;
+   var r=REQ210[c.code]||[],g=VG212[S0.vid];if(!g||GCITY[g]!==c.code||g===r[0]||g===DEP210[c.code]||r.indexOf(g)<0)return false;
+   if(!groupDone(r[0]))return false;return !!sp212(S0)}catch(e){return false}}
+ /* 一言のカード(断る場面と同じ形): 絵=その場面のスタッフ(実画があれば実画、なければ点の絵)・声=そのスタッフ。タップで閉じる */
+ function up212Card(code,pic,voice,pitch,k,preview){
+  var U=U212[code];if(!U){if(k)k();return false}
+  if(!document.getElementById('srcss')){var st0=document.createElement('style');st0.id='srcss';st0.textContent=SRCSS;document.head.appendChild(st0)}
+  css212();
+  var o=document.createElement('div');o.className='sr-ov sr-u212';o.setAttribute('role','dialog');o.tabIndex=-1;o.setAttribute('data-u212',code);
+  var card=E('div','sr-card'),bx=E('div','sr-pic'),tx=E('div','sr-txt');
+  tx.appendChild(E('p','sr-staff',U.e));if(jp212()){var j=E('p','sr-jp',U.j);j.setAttribute('lang','ja');tx.appendChild(j)}tx.appendChild(E('div','sr-hint','▶'));
+  card.appendChild(bx);card.appendChild(tx);o.appendChild(card);document.body.appendChild(o);try{pic(bx)}catch(e){}
+  var done=false;
+  function close(){if(done)return;done=true;try{if(typeof stopSay==='function')stopSay()}catch(e){}try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);if(!preview)mark212('u212',code);if(k)k()}
+  function kd(ev){if(ev.key==='Enter'||ev.key===' '||ev.key==='Escape'){ev.preventDefault();close()}}
+  o.addEventListener('click',close);document.addEventListener('keydown',kd,true);try{o.focus({preventScroll:true})}catch(e){}
+  srSay(voice,U.e,pitch||1,null);return true}
+ function up212Live(S0,k){
+  var code=S().c.code,sp=sp212(S0),pitch=(typeof SP!=='undefined'&&SP[sp]&&SP[sp].pitch)||1;
+  up212Card(code,function(bx){
+   var n=null;try{var a=(typeof ART!=='undefined'&&typeof artIdFor==='function')?ART[artIdFor(S0)]:null;n=a&&a.npcS?a.npcS[sp]:null;if(n&&typeof n==='object')n=n.n}catch(e){n=null}
+   if(typeof n==='string'&&n&&typeof ARTBASE!=='undefined'&&typeof artNpcSrc==='function'){var im=new Image();im.alt='';im.onerror=function(){bx.textContent='';srPic(bx,{spid:sp})};im.src=ARTBASE+artNpcSrc(n);bx.appendChild(im)}
+   else srPic(bx,{spid:sp})},sp,pitch,k,false)}
+ /* チェックモードの見本: 断る場面と同じスタッフの絵・声(stayref_data.py) */
+ function up212Preview(code,k){var c=SREF&&SREF.c&&SREF.c[code]||{};return up212Card(code,function(bx){srPic(bx,c)},c.sp||'npc',(typeof SP!=='undefined'&&SP[c.spid]&&SP[c.spid].pitch)||1,k,true)}
+ /* 前回の最後の写真(タイトルの「つづきから」用)。旅の記録がないときは null */
+ function lastPhoto(){
+  try{var s=S(),c=s.cur||{},i;if(!s.tk||!exists())return null;
+   if(s.ph==='night')return s.nph||pickPhoto(s.td);
+   if(s.ph==='day'&&(c.cph||c.ev||c.bg))return pickPhoto(s.td);
+   for(i=s.days.length-1;i>=0;i--)if(s.days[i]&&s.days[i].ph&&s.days[i].ph.s)return s.days[i].ph;
+   return null}catch(e){return null}}
 
  /* 夢(タスク053): 夜の1枚のあと、持ち越しの語があれば、寝る場面で夢の会話に出す。ページが夢のしくみ(hooks.dream)を持たないとき(世界マップ・終わりの場面)・語がないときは何も起きない */
  function dream(k){var h=hooks.dream,done=false;function go(){if(done)return;done=true;k()}if(!h){go();return}try{h(go)}catch(e){go()}}
@@ -2908,7 +3024,7 @@ var TRIP=(function(){
   try{if(!stayDue())return false;stayRoll(cb,false);return true}catch(e){return false}}
  function stayRoll(cb,quiet){
   var s=S();s.ph='night';s.nph=pickPhoto(s.td);save();syncUI();
-  if(quiet){stayClose(s.nph);stayMorning(cb);return}   /* 閉じている間に日付が変わった: 夜の1枚は見せずにアルバムへ入れ、朝の1枚から */
+  if(quiet){var lw=l212Due(),lc=lw?s.c.code:'';stayClose(s.nph);if(lw){letter212(lc,function(){stayMorning(cb)});return}stayMorning(cb);return}   /* 212: 閉じている間に最後の夜が過ぎた: 開いたら手紙→朝の1枚 */   /* 閉じている間に日付が変わった: 夜の1枚は見せずにアルバムへ入れ、朝の1枚から */
   dayOver(function(){bed(function(){night(cb)})})}
  function dayOver(k){var o=overlay('',function(){o.close();k()});o.classList.add('trip-over');o.appendChild(E('div','trip-sub','The day is over.'));o.appendChild(E('div','trip-hint','▶'));say('The day is over.');fx('page')}
  function bed(k){var o=overlay('',function(){o.close();k()});o.classList.add('trip-bed');var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;o.appendChild(cv);try{mini(cv.getContext('2d'),{s:'raw',k:'sleep'})}catch(e){}
@@ -2963,7 +3079,7 @@ var TRIP=(function(){
  /* 出発へ: ルルが一言→ページが出発の最初のスポットへ連れていく(hooks.depart)。出発の日(c.f)は街に戻れない */
  var GO210=["Time to go, King. The next country is waiting!","OK! Let's go to the next country!"];
  function stayGo(cb){
-  var c=S().c,line=GO210[c.f?0:1],o=overlay('mor',function(){o.close();if(cb)cb();try{if(hooks.depart)hooks.depart()}catch(e){}});
+  var c=S().c,line=GO210[c.f?0:1],o=overlay('mor',function(){o.close();letter212Go(function(){if(cb)cb();try{if(hooks.depart)hooks.depart()}catch(e){}})});   /* 212: 夜を通らずに出発する朝は、ここで手紙 */
   o.classList.add('trip-go');o.appendChild(E('div','trip-lulu',line));o.appendChild(E('div','trip-hint','▶'));say(line)}
  function calmCity(k){
   var s=S(),c=s.c,ks=(CALM210[c.code]||[]).slice();
@@ -3006,6 +3122,7 @@ var TRIP=(function(){
    if(S0&&GATEVID[S0.vid]&&s.tk){var nx=firstOpen();if(nx>=0&&IMPL[s.legs[nx].to]&&s.legs[nx].fr===here()&&!s.legs[nx].f){tearNow(nx);steps.push(function(k){tear(nx,k)})}}
    if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&s.tk==='star'&&!s.r210){s.r210=1;save();steps.push(function(k){rules210(k)})}   /* 210: 券を買った直後、日本語のスタッフが券の決まりを説明する */
    if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&s.tk&&!s.bun){s.bun=1;save();steps.push(function(k){bundle({hand:1},k)})}
+   if(up212Want(S0))steps.push(function(k){up212Live(S0,k)});   /* 212: 街の場面のあと、その場面のスタッフが「上達したね」の一言(都市ごとに1回) */
    steps.push(function(k){if(stayOn()){S().c.lp=now210();save();if(!stayTick(k))k();return}if(S().ph==='day'&&(dayDone(S().td)||isRest(S().td)))night(k);else k()})
   }catch(e){}
   (function run(i){if(i>=steps.length){cont();return}try{steps[i](function(){run(i+1)})}catch(e){run(i+1)}})(0)}
@@ -3071,7 +3188,8 @@ var TRIP=(function(){
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,STAYREF:SREF,SRKEY:SRKEY,
-  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE}
+  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
 try{window.TRIP=TRIP}catch(e){}
@@ -6640,6 +6758,15 @@ function ng211scan(){var src=[],hits=[];
 function ng211sec(){var box=el('div','');box.appendChild(el('h3','','表に出さない3語の点検(211)'));
  var out=el('p','','');var r=el('div','row');r.appendChild(sbtn('このページを調べる',function(){var x=ng211scan();out.textContent=x.hits.length?('見つかった: '+x.hits.length+'件 / '+x.hits.slice(0,8).join(' ／ ')):('見つかりませんでした(調べた所 '+x.n+'か所)')}));
  box.appendChild(r);box.appendChild(out);return box}
+/* タスク212: 引きの手紙・都市ごとの上達の一言・つづきから写真の見本(記録には何も書かない) */
+function t212sec(){var box=el('div','');box.id='chk212';box.appendChild(el('h3','','引きの手紙・上達の一言・つづきから写真(212)'));
+ if(typeof TRIP==='undefined'||!TRIP.L212){box.appendChild(el('p','','このページには ありません'));return box}
+ var C=['NBO','DOH','RVN','ATH','FCO','ZRH','FRA','LON','LIS','JFK','HNL','SYD','SIN','BKK'],N={NBO:'ナイロビ',DOH:'ドーハ',RVN:'ロヴァニエミ',ATH:'アテネ',FCO:'ローマ',ZRH:'チューリッヒ',FRA:'フランクフルト',LON:'ロンドン',LIS:'リスボン',JFK:'ニューヨーク',HNL:'ホノルル',SYD:'シドニー',SIN:'シンガポール',BKK:'バンコク'};
+ box.appendChild(el('p','','手紙＝その都市の最後の夜に届く、次の都市からの手紙。一言＝その都市のスタッフ。字幕は設定「場面の説明」に従う。'));
+ var r1=el('div','row');C.forEach(function(c){r1.appendChild(sbtn('手紙 '+N[c],function(){close();TRIP.letter212(c,null,true)}))});box.appendChild(r1);
+ var r2=el('div','row');C.forEach(function(c){r2.appendChild(sbtn('一言 '+N[c],function(){close();TRIP.up212Preview(c,null)}))});box.appendChild(r2);
+ var out=el('p','',''),r3=el('div','row');r3.appendChild(sbtn('つづきから写真(いまの旅の記録)',function(){var ph=TRIP.lastPhoto();if(!ph){out.textContent='写真はまだありません(旅の記録なし)';return}out.textContent='';var cv=document.createElement('canvas');cv.width=320;cv.height=150;cv.style.width='100%';cv.style.maxWidth='300px';cv.style.height='auto';TRIP.drawPhoto(cv,ph);out.appendChild(cv)}));
+ box.appendChild(r3);box.appendChild(out);return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
@@ -6649,6 +6776,7 @@ function build(){
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
  pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
+ pan.appendChild(t212sec());   /* タスク212 */
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
