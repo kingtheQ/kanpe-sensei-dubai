@@ -8,7 +8,7 @@ python3 -I -B tour-src/tests/test_mapnight1213.py   (先に python3 tour-src/bui
 (2) 天気: チップと同じ天気。雨・雪のときだけ、場面と同じ色を半分の濃さで＋場面と同じつぶ(量は 0.6 倍)。晴れ・くもり・平年値は何もしない。
 (3) 押せる: 色の四角とつぶの層は押せない(pointer-events:none)。色はスポット・札・2人の下。つぶの層は天気のチップの下。
 (4) 場面の雨・雪は今までどおり(色・つぶ・描き方)。崖の夜の色も今までと同じ値。
-(5) マーカーの位置(onemap_data.py)は変えていない。
+(5) マーカーの位置(onemap_data.py)はこの作業では変えていない(2026-12-14 キングの決定で丸を陸へ寄せた。その確認は test_morning1214.py)。
 見た目(実際の暗さ・つぶの見え方)と動き(アニメーション)は、ブラウザ・実機で未確認。"""
 import os, re, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.dirname(HERE); ROOT = os.path.dirname(SRC)
@@ -138,8 +138,7 @@ chk('地図を隠すときは、つぶを止めて層も隠す', "if(st.fx)st.fx
 chk('動きを減らす設定(prefers-reduced-motion)では、つぶを止めて1枚だけ描く', "if(rm){fxStop();if(fxSize())fxDraw(0)}" in oj)
 
 # ---------- (H) マーカーの位置は変えない ----------
-r2 = subprocess.run(['git', '-C', ROOT, 'diff', '--quiet', 'HEAD', '--', 'tour-src/onemap_data.py'])
-chk('マーカーの位置(onemap_data.py)は変えていない', r2.returncode == 0)
+# 2026-12-14: キングの決定(海・湖の上の丸をいちばん近い陸へ)で位置を動かしたので、ここでは見ない。確認は test_morning1214.py の (B)。
 chk('マーカー・札の置き方は変えていない(placeAll/standCands に夜・天気の処理なし)', 'night(' not in oj[oj.index(' function placeAll'):oj.index(' function stand(')])
 
 print('\n%s (%d NG)' % ('ALL OK' if not bad else 'NG あり', bad))

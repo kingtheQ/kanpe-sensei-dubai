@@ -201,11 +201,11 @@ CHAT = {
   afterT="Did you find sunscreen? Your skin says thank you!", afterE="Thanks for coming! The sunset was great."),
  'hon': dict(
   msgs=["Aloha! It is Leilani from Honolulu. I am in Sydney now!",
-        "Today we do outdoor yoga in the park. Easy, slow, and fun. Come and join us!",
+        "Today we do outdoor yoga by the harbour. Easy, slow, and fun. Come and join us!",
         "When you cross the street here, look right first. Cars drive on the left. If someone says Watch out, say: Thank you!"],
   cands=["I would love to join!", "Thank you! I will come.", "Thank you!"],
-  react=[(['easy', 'slow', 'fun', 'relax'], "Yes. Just breathe and move a little."), (['love', 'join', 'come', 'sure', 'yes', 'ok', 'okay', 'great'], "Wonderful! See you in the park!"), (['thank', 'thanks'], "You are welcome!")],
-  dflt="Ha ha, nice! See you in the park!", bye="Remember to breathe deeply!",
+  react=[(['easy', 'slow', 'fun', 'relax'], "Yes. Just breathe and move a little."), (['love', 'join', 'come', 'sure', 'yes', 'ok', 'okay', 'great'], "Wonderful! See you by the harbour!"), (['thank', 'thanks'], "You are welcome!")],
+  dflt="Ha ha, nice! See you by the harbour!", bye="Remember to breathe deeply!",
   afterT="You looked right first. Safe and smart!", afterE="Thank you for breathing with me. Deep breaths every day!"),
  'syd': dict(
   msgs=["G'day! It is Liam from Sydney. I am in Singapore now!",

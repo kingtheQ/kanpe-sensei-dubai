@@ -53,7 +53,7 @@ for i, x in SC.items():
 T = ' '.join(txt)
 chk('台詞に数字(0-9)・ユーロ記号・地下鉄の値段がない', not re.search(r'[0-9€$]', T) and 'euro' in T)
 chk('金額は定額タクシーの forty euros だけ(taxi 以外に euro はない)', all(('euro' not in tx.lower()) == (k != 'ath_taxi1') or k == 'ath_taxi1' for k, tx in zip(ALL, txt)) and 'forty euros' in txt[ALL.index('ath_taxi1')].lower())
-chk('thirty は出国審査の場面だけ', [k for k, tx in zip(ALL, txt) if 'thirty' in tx.lower()] == ['ath_depimmig1'])
+chk('thirty は保安検査の列の場面(ath_depimmig1)だけ', [k for k, tx in zip(ALL, txt) if 'thirty' in tx.lower()] == ['ath_depimmig1'])
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)

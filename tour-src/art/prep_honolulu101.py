@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """タスク101: ホノルル空港の出発案内板の中身(別素材)を作る。
 背景 honolulu-departure-v1.png の青い板は「WAIT TIMES / CHECKPOINT」(保安検査の待ち時間板)で、行き先の欄がない。
-場面 hnl_dep_board1(シドニー行きのゲートを探す)のため、この板の中を「DEPARTURES」の表に描き直した2コマ(strip)を、背景の座標にそのまま重ねる。
+場面 hnl_dep_board1(最初の便＝オークランド行きのゲートを探す)のため、この板の中を「DEPARTURES」の表に描き直した2コマ(strip)を、背景の座標にそのまま重ねる。
 - 範囲: 背景の x=76..534 / y=116..370(板の枠は背景のまま残す。458×254)。art.js の strips: x:76,y:116。
-- 2コマ: 1コマ目=ふつうの表 / 2コマ目=シドニーの行が黄色く光る(1秒ごと)。
+- 2コマ: 1コマ目=ふつうの表 / 2コマ目=オークランドの行が黄色く光る(1秒ごと)。
+- キングの決定(2026-12-14): 乗る便はオークランド乗り継ぎ(チェックインで「オークランドで乗りかえ」)なので、光る行はシドニーでなくオークランド。光る行の位置(3行目)は変えず、オークランドとシドニーの行を入れかえた(4行目は下端が1px切れるため)。
 - 表示するのは行き先だけ。時刻は「--:--」・ゲートは「-」(未確認の数字は出さない)。航空会社名・便名も出さない。
-  行き先(Los Angeles・Tokyo・Sydney・Auckland)はホノルルから行ける代表的な都市の例で、どの便が実在するかは示さない(板の見た目の素材)。
+  行き先(Los Angeles・Tokyo・Auckland・Sydney)はホノルルから行ける代表的な都市の例で、どの便が実在するかは示さない(板の見た目の素材)。
 - 粒: 半分の解像度で字を描き、NEAREST で2倍(背景と同じ2px粒)。字のふちをなめらかにしない(fontmode '1')。
 使い方: python3 tour-src/art/prep_honolulu101.py
 """
@@ -20,7 +21,7 @@ WHITE = (252, 250, 240); LIGHT = (218, 224, 236); LIGHT2 = (200, 212, 228); GOLD
 FB = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 17)
 FS = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 10)
 FM = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 11)
-DEST = ['Los Angeles', 'Tokyo', 'Sydney', 'Auckland']; HI = 2
+DEST = ['Los Angeles', 'Tokyo', 'Auckland', 'Sydney']; HI = 2
 
 
 def frame(hi):

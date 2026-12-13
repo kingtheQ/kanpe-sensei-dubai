@@ -44,7 +44,9 @@ if rs: print('     同じ足もとの線の話し相手 %d組: 頭の比 最小 
 chk('a 同じ足もとの線の話し相手は全員、頭がキングの %.1f〜%.1f 倍(%d組)' % (LO, HI, len(T)), not out, [(p['scene'], p['npc'], p['r']) for p in out][:10])
 # (e)(f) タスク201: 後ろ姿ペア
 B = [p for p in T if p['back']]
-fe = [p for p in B if p['full'] is not None and p['full'] < FULL_MIN - EPS]
+# キングの決定(2026-12-14 JST): 英語スクールの先生4人(頭身が低い絵)は「このまま」。頭の基準を優先し、全身は0.93〜0.96倍のままでよい。絵は作り直さない(size-recheck-1213-report-v1.md)
+LOWBODY_OK = {'nyc_sch_m02', 'nbo_sch_f11', 'sin_sch_m04', 'doh_sch_f06'}
+fe = [p for p in B if p['full'] is not None and p['full'] < FULL_MIN - EPS and p['scene'] not in LOWBODY_OK]
 fl = sorted(p['full'] for p in B if p['full'] is not None)
 if fl: print('     後ろ姿ペア %d組: 大人NPCの全身÷キングの全身 最小 %.3f・中央 %.3f・最大 %.3f' % (len(B), fl[0], fl[len(fl) // 2], fl[-1]))
 chk('e 後ろ姿ペア(%d組)は大人NPCの全身がキングの %.2f 倍以上' % (len(B), FULL_MIN), len(B) >= 100 and not fe, [(p['scene'], p['npc'], p['full']) for p in fe][:10])

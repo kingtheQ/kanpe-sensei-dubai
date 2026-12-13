@@ -12,7 +12,7 @@
     白っぽい肌・ひげで自動の値がずれる人は手で決めた値で、その行のすぐ上が輪郭(暗い色)であることを確かめる)
 (3) 30場面すべて: 先生の頭がキングの頭の 1.0〜1.1 倍
 (4) 30場面: 先生の全身がルルの全身以上
-(5) 30場面: 先生の全身がキングの全身の 0.97 倍以上。頭と全身の両方を満たせない先生(頭身が低い絵)は、キングの判断待ちとして一覧に出す(LOWBODY)
+(5) 30場面: 先生の全身がキングの全身の 0.97 倍以上。頭と全身の両方を満たせない先生(頭身が低い絵)は、キングの決定(2026-12-14)で「このまま」の例外として一覧に出す(LOWBODY)
 (6) 生成したページ(tour/**/index.html)の先生の倍率 z が teacher_data と同じ(build し直し漏れの防止)
 マイク・実機の見え方は確認できない。"""
 import os, re, sys, json, glob
@@ -24,7 +24,7 @@ import teacher_data as TD
 from PIL import Image
 
 LO, HI, EPS, FULL_MIN = 1.0, 1.1, .005, .97
-# 頭と全身の両方は満たせない先生(頭がキングの1.1倍でも全身が0.97倍に届かない=絵の頭身が約1.85より低い)。キングの判断待ち(人物サイズ再点検の報告 size-recheck-1213-report-v1.md)
+# 頭と全身の両方は満たせない先生(頭がキングの1.1倍でも全身が0.97倍に届かない=絵の頭身が約1.85より低い)。キングの決定(2026-12-14 JST)で「このまま」：頭の基準を優先し、全身は0.93〜0.96倍のまま、絵は作り直さない(size-recheck-1213-report-v1.md)
 LOWBODY = {'f06', 'f11', 'm02', 'm04'}
 # 自動のあご検出がずれる先生と、その理由(手で決めた値は teacher_data.HEAD)
 MANUAL = {'f07': '白っぽい肌', 'f11': '白っぽい肌', 'm04': 'ひげ(ひげの下端まで)', 'm08': 'ひげ(ひげの下端まで)', 'm11': 'ひげ(ひげの下端まで)'}
@@ -95,9 +95,9 @@ chk('3 30場面すべて、先生の頭がキングの %.1f〜%.1f 倍' % (LO, H
     [(x['scene'], round(x['r'], 3)) for x in rows if not LO - EPS <= x['r'] <= HI + EPS])
 chk('4 30場面すべて、先生の全身がルルの全身以上', all(x['lfull'] >= 1.0 for x in rows), [(x['scene'], round(x['lfull'], 3)) for x in rows if x['lfull'] < 1.0])
 low = [x for x in rows if x['full'] < FULL_MIN - EPS]
-chk('5 全身がキングの %.2f 倍に届かないのは、判断待ちの先生(%s)だけ' % (FULL_MIN, ','.join(sorted(LOWBODY))), {x['tid'] for x in low} <= LOWBODY,
+chk('5 全身がキングの %.2f 倍に届かないのは、キングの決定で「このまま」の先生(%s)だけ' % (FULL_MIN, ','.join(sorted(LOWBODY))), {x['tid'] for x in low} <= LOWBODY,
     [(x['scene'], round(x['full'], 3)) for x in low if x['tid'] not in LOWBODY])
-for x in low: print('       判断待ち %-12s %-12s 頭の比 %.3f  全身 %.3f(頭を1.1倍にしても %.3f)' % (x['scene'], x['name'], x['r'], x['full'], x['full'] * HI / x['r']))
+for x in low: print('       決定済み(このまま) %-12s %-12s 頭の比 %.3f  全身 %.3f(頭を1.1倍にしても %.3f)' % (x['scene'], x['name'], x['r'], x['full'], x['full'] * HI / x['r']))
 gone = [t for t in LOWBODY if t not in {x['tid'] for x in low}]
 if gone: print('     (LOWBODY のうち、もう全身0.97倍以上の先生: %s。LOWBODY から外せる)' % gone)
 

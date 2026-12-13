@@ -236,7 +236,7 @@ def add(D):
 
     # =================== 出発(タスク101。シドニー行きの国際線。米国の出国審査なし。航空会社名・便名は出さない) ===================
     D.append(dict(
-        id='hnl_dep_board1', who='案内係', bg='hnboard', sp='h_board',
+        id='hnl_dep_board1', who='案内係', bg='hnboard', sp='h_board',   # キングの決定(2026-12-14): 最初の便はオークランド行き(チェックインの「オークランドで乗りかえ」と合わせる)。案内板で探すのはオークランドの行
         intro='ホノルル空港の出発ロビー。大きな青い案内板の前。案内係はにこにこして、「じゃあ、読んでみて」と、こちらに説明をまかせてくれる。',
         pairs=[
             T("Aloha! Are you looking for your flight?",
@@ -244,10 +244,10 @@ def add(D):
               "Aloha. Yes, but I think I can read the board by myself now.", "アロハ。はい、でも、もう自分で案内板が読めると思います。"),
             T("Oh, wonderful! Then you tell me, and I listen. Where is your flight?",
               "まあ、すばらしい！じゃあ教えてください、私は聞いていますから。あなたの便はどこですか。",
-              "We are going to Sydney. First, I find Sydney in the list.", "シドニーへ行きます。まず、リストの中からシドニーを探します。"),
+              "We are going to Sydney, but our first flight is to Auckland. So I find Auckland in the list.", "シドニーへ行きますが、最初の便はオークランド行きです。だから、リストの中からオークランドを探します。"),
             OT("Very good. And then? Where do you look?",
                "いいですね。それから？どこを見ますか。",
-               [O('line', "The gate is on the same line as Sydney.", "ゲートは、シドニーと同じ行にあります。", "同じ行", "➡️",
+               [O('line', "The gate is on the same line as Auckland.", "ゲートは、オークランドと同じ行にあります。", "同じ行", "➡️",
                   ("Exactly right. The same line, in the gate column.", "そのとおりです。同じ行の、ゲートの欄です。")),
                 O('status', "I check the time, the gate, and the status.", "時刻とゲートと、状況を確かめます。", "時刻・ゲート・状況", "🕒",
                   ("Perfect. The time, the gate, and the status. You read it like a local.", "完璧です。時刻とゲートと、状況。地元の人みたいに読めますね。"))],

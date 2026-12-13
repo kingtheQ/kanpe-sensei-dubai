@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """タスク194(Istanbul統一・友達の名前)の確認。使い方: python3 tour-src/tests/test_task194.py
- A. 搭乗まわり(スター券の出発ゲート・搭乗の場面・ゲートの看板の絵)に、行き先としての Istanbul / イスタンブール が残っていない(Nairobi になっている)
+ A. 搭乗まわり(スター券の出発ゲート・搭乗・機内)の行き先は Istanbul(キングの決定 2026-12-14 で194の①を改めた)。ゲートの看板の絵は絵の直しリストに入っている
  B. 友達13人: 名前が物の名前でなく個人名/13人ぜんぶ別/札(友達になる場面・イベント)・チャット(FRD)・手紙(letters.js が FRD の名前を使う・中継の上限内)で同じ名前
  C. 作り直したページ(tour/ の13ページ)の中身も同じ(古い物の名前の札・名乗りが残っていない)
  ビルド済みのページ(tour/)を読む。先に python3 tour-src/build.py をしておくこと。マイク・実機は対象外。"""
@@ -30,32 +30,28 @@ def alltext(x):
     return ' '.join(out)
 
 # ---------- A. 搭乗まわり ----------
-for sid in ('hnd_gate_star', 'hnd_board_star'):
+# キングの決定(2026-12-14)で194の①を改めた: スター券の羽田の便はイスタンブール行き(チェックインの「イスタンブールを通って、ナイロビへ」と合わせる)。
+# ゲート・搭乗・機内の行き先は Istanbul。ゲートの看板の絵の NAIROBI は、絵の直しリスト(docs/pm/deliverables/art-fix-list-v1.md)に入れて、絵はまだ直していない
+for sid in ('hnd_gate_star', 'hnd_board_star', 'hnd_plane_star'):
     t = alltext(SC[sid])
-    chk('A %s: 行き先に Istanbul / イスタンブール が出ない' % sid, not re.search(r'Istanbul|イスタンブール', t))
-    chk('A %s: 行き先は Nairobi / ナイロビ' % sid, 'Nairobi' in t and 'ナイロビ' in t)
+    chk('A %s: 行き先は Istanbul / イスタンブール' % sid, 'Istanbul' in t and 'イスタンブール' in t)
+    chk('A %s: 行き先に Nairobi / ナイロビ が出ない' % sid, not re.search(r'Nairobi|ナイロビ', t))
 t = alltext(SC['hnd_board_star'])
-chk('A hnd_board_star: Flight to Nairobi is now boarding.', 'Flight to Nairobi is now boarding.' in t and 'ナイロビ行きの搭乗がはじまりました' in t)
+chk('A hnd_board_star: Flight to Istanbul is now boarding.', 'Flight to Istanbul is now boarding.' in t and 'イスタンブール行きの搭乗がはじまりました' in t)
 t = alltext(SC['hnd_gate_star'])
-chk('A hnd_gate_star: gate for Nairobi / ナイロビ行きのゲート', 'gate for Nairobi' in t.replace('*', '') and 'ナイロビ行きのゲートですか' in t)
+chk('A hnd_gate_star: gate for Istanbul / イスタンブール行きのゲート', 'gate for Istanbul' in t.replace('*', '') and 'イスタンブール行きのゲートですか' in t)
+t = alltext(SC['hnd_plane_star'])
+chk('A hnd_plane_star: land in Istanbul', 'land in Istanbul' in t and 'イスタンブールには朝に着きます' in t)
 # ow(ドーハ)の文は変えていない
 chk('A ow の搭乗・ゲートは Doha のまま', 'Flight to Doha is now boarding.' in alltext(SC['hnd_board_ow']) and 'gate for Doha' in alltext(SC['hnd_gate_ow']).replace('*', ''))
-# ゲートの看板の絵(スター券の背景)の文字
-img = os.path.join(ROOT, 'tour/assets/art/haneda-departure-gate-v2-star.png')
-if shutil.which('tesseract'):
-    from PIL import Image
-    im = Image.open(img).convert('RGB').crop((133, 413, 349, 517)).resize((864, 416), Image.LANCZOS)
-    tmp = '/tmp/t194_sign.png'; im.save(tmp)
-    txt = subprocess.run(['tesseract', tmp, '-', '--psm', '6'], capture_output=True, text=True).stdout.upper()
-    chk('A ゲートの看板の絵(スター券)の行き先は NAIROBI で ISTANBUL ではない', 'NAIROBI' in txt and 'ISTANBUL' not in txt, txt.strip().replace('\n', ' | '))
-else:
-    print('SKIP A ゲートの看板の絵の文字読み(tesseract が無い)')
+fix = open(os.path.join(ROOT, 'docs/pm/deliverables/art-fix-list-v1.md'), encoding='utf-8').read()
+chk('A ゲートの看板の絵(スター券)の NAIROBI が絵の直しリストに入っている', 'haneda-departure-gate-v2-star.png' in fix and 'NAIROBI' in fix)
 # ビルド済みの出発ゲート・搭乗の場面(tour/index.html)
 main = open(os.path.join(ROOT, 'tour/index.html'), encoding='utf-8').read()
-for sid in ('hnd_gate_star', 'hnd_board_star'):
+for sid in ('hnd_gate_star', 'hnd_board_star', 'hnd_plane_star'):
     m = re.search(r'"%s": \{(.*?)\n' % sid, main)
     seg = m.group(1) if m else ''
-    chk('A ビルド済み %s にも Istanbul が出ない' % sid, bool(seg) and not re.search(r'Istanbul|イスタンブール', seg))
+    chk('A ビルド済み %s は Istanbul で、Nairobi が出ない' % sid, bool(seg) and 'Istanbul' in seg and not re.search(r'Nairobi|ナイロビ', seg))
 
 # ---------- B. 友達の名前 ----------
 OLD = ['Karak Tea', 'Lantern', 'Taverna', 'Gelato', 'Cafe', 'Pretzel', 'Busker', 'Pastel', 'Sax', 'Yoga Teacher', 'Barista', 'Hawker', 'Garland']

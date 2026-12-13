@@ -44,7 +44,7 @@ def add(D):
     #   時刻: 到着した日の夜（入国・タクシー／メトロのあと）。あいさつは Good evening
     #   ルル: いる（ただし city_t3 は最初いない → 4往復目のあとで手をふって戻る）
     #   持ち物: 青いスーツケース1つ、スマホ（予約はスマホの中）、木のキリン（ナイロビで買った人だけ）
-    #   再登場フレーズ: 1泊だけ（doh_immig1）／ホテル名を忘れた・予約はスマホ（doh_immig2）／木のキリン（nbo_sec2）／
+    #   再登場フレーズ: 2泊（doh_immig1）／ホテル名を忘れた・予約はスマホ（doh_immig2）／木のキリン（nbo_sec2）／
     #                   ニャマチョマ（nbo_java2）／焼き魚（h2 で聞く → r1 で注文 → c3 で好きな食べ物）
     #   禁止: ホテル名・予約番号・住所・個人名／実在の値段／鷹の店／「東京へ行く」／「復習」
     # =====================================================================================
@@ -109,8 +109,8 @@ def add(D):
     d('doh_city_h1', 'ホテルのフロント係', 'chotel', 'c_front', 'ホテルのフロント。夕方、しずかなロビー。', [
         ("Good evening, and welcome. Do you have a reservation?", "こんばんは、ようこそ。ご予約はありますか。",
          "*Yes*. *Here* *is* *the* *booking* *on* *my* *phone*.", "はい。スマホに予約があります。"),
-        ("Thank you. One night, checking out tomorrow. Is that right?", "ありがとうございます。1泊で、明日チェックアウトですね。",
-         "*Yes*. *Only* *one* *night*.", "はい。1泊だけです。"),
+        ("Thank you. Two nights, checking out the day after tomorrow. Is that right?", "ありがとうございます。2泊で、あさってチェックアウトですね。",
+         "*Yes*. *Two* *nights*, *please*.", "はい。2泊でお願いします。"),
         ("May I see your passports, please?", "パスポートを拝見できますか。",
          "*Of* *course*. *Here* *you* *are*.", "もちろん。どうぞ。"),
         OT("Your room is on the fourth floor. Breakfast starts at six thirty. Would you like a wake-up call?", "お部屋は4階です。朝食は6時半からです。モーニングコールはいかがですか。", [
@@ -248,15 +248,15 @@ def add(D):
     #   時刻: 翌朝。午後の便で出発。あいさつは Good morning
     #   ルル: いる
     #   持ち物: スーツケース（フロントにあずける）、おみやげ（木のキリンは持っている人だけ）
-    #   再登場フレーズ: 1泊だけ／焼き魚／ナイロビ（最初の寄港地）
+    #   再登場フレーズ: 2泊だけ／焼き魚／ナイロビ（最初の寄港地）
     #   禁止: 実在の値段（舟の料金は架空）／くつをぬぐ等の未確認の決まり／個人名
     # =====================================================================================
     d('doh_city_h3', '朝食のとなりのお客さん', 'cbreak', 'c_break', 'ホテルの朝食の部屋。窓から朝の光。となりの人が、コーヒーを手にほほえんだ。', [
         ("Good morning! Did you sleep well?", "おはようございます！よく眠れましたか。",
          "*Yes*, *very* *well*. *The* *bed* *was* *great*.", "はい、とても。ベッドがよかったです。"),
         ("Great. Is this your first time in Doha?", "よかった。ドーハは初めてですか。",
-         "*Yes*. *We* *only* *have* *one* *night* *here*.", "はい。ここには1泊だけなんです。"),
-        ("One night! Then you must see the sea before you go.", "1泊！それなら出発前に海を見なくちゃ。",
+         "*Yes*. *We* *only* *have* *two* *nights* *here*.", "はい。ここには2泊だけなんです。"),
+        ("Only two nights! Then you must see the sea before you go.", "2泊だけ！それなら出発前に海を見なくちゃ。",
          "*The* *sea*? *Is* *it* *close*?", "海？近いですか。"),
         OT("Yes. You can walk along the Corniche, or take a dhow. It is beautiful in the morning.", "はい。コルニーシュを歩くか、ダウ船に乗れます。朝はきれいですよ。", [
     O('walk', "The Corniche. We will go after breakfast.", "コルニーシュですね。朝ごはんのあとに行きます。", card='散歩', ico='🚶',
@@ -480,7 +480,7 @@ def add(D):
     O('holiday', "Yes. We are on holiday.", "はい。休暇です。", card='休暇', ico='🏖️',
       rep=("A holiday. Great.", "休暇ですね。いいですね。"))],
    cards=1, fork={'tw': ['holiday']}),
-        ("Nice! Where was your last stop?", "いいですね！前はどこにいたのですか。", "*Doha*. *We* *stayed* *one* *night* *near* *the* *old* *market*.", "ドーハです。古い市場の近くに1泊しました。"),
+        ("Nice! Where was your last stop?", "いいですね！前はどこにいたのですか。", "*Doha*. *We* *stayed* *two* *nights* *near* *the* *old* *market*.", "ドーハです。古い市場の近くに2泊しました。"),
         ("Lovely. Enjoy the rest of your trip!", "すてきですね。この先の旅も楽しんで！",
          "*Thank* *you*. *Goodbye*, *Doha*!", "ありがとう。さよなら、ドーハ！")],
         [("seat number", "座席番号"), ("row", "列"), ("holiday", "休暇"), ("last stop", "前の立ち寄り先"), ("stayed", "泊まった")], kind='trav', conv=1, flow2=1)
@@ -525,10 +525,10 @@ def add(D):
 
 # ---- 持ち越し（014 の VARIANTS と同じ形）。(場面, 何番目の相手のセリフ(0から), 種の場面, 相手, 日本語, キング(なければNone), 日本語) ----
 VARIANTS = [
-    # #1 「1泊だけ」（doh_immig1 で言った）→ フロントが返す
+    # #1 「2泊」（doh_immig1 で言った。2026-12-14 キングの決定: 旅の表のドーハ2泊に合わせて1泊→2泊）→ フロントが返す
     ('doh_city_h1', 1, 'doh_immig1',
-     "Thank you. Only one night? That is short! Checking out tomorrow, right?", "ありがとうございます。1泊だけ？短いですね！明日チェックアウトですね。",
-     "Yes. We fly to Helsinki tomorrow.", "はい。明日ヘルシンキへ飛びます。"),
+     "Thank you. Only two nights? That is short! Checking out the day after tomorrow, right?", "ありがとうございます。2泊だけ？短いですね！あさってチェックアウトですね。",
+     "Yes. Then we fly to Lapland.", "はい。そのあとラップランドへ飛びます。"),
     # #3 木のキリン（nbo_sec2）→ みやげ物の店の人が気づく／フロントで「こわれやすいもの」
     ('doh_city_s3', 1, 'nbo_sec2',
      "How about this small wooden box? Oh, is that a wooden giraffe in your bag?", "この小さな木の箱はどうですか。あれ、かばんの中のは木のキリンですか。",

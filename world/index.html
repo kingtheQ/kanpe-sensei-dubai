@@ -440,8 +440,8 @@ var TRIP=(function(){
   hnd_dep:[['hnd_checkin_ow','hnd_checkin_star'],['hnd_sec'],['hnd_exit'],['hnd_gate_ow','hnd_gate_star'],['hnd_board_ow','hnd_board_star'],['hnd_plane_ow','hnd_plane_star']],   /* 1日目の羽田(タスク043): 券ごとに場面がちがう。どちらか1本あそべば、その場所は終わり */
   nbo_arr:[['nbo_immig1','nbo_immig2'],['nbo_bag1','nbo_bag2'],['nbo_sim1','nbo_sim2'],['nbo_taxi1','nbo_taxi2']],
   nbo_market:[['nbo_market']],nbo_safari:[['nbo_safari']],   /* 058: ナイロビの滞在。市場=3日目・サファリ=4日目(157: スターは2つとも3日目) */
-  nbo_air:[['nbo_java1','nbo_java2'],['nbo_art1','nbo_art2'],['nbo_lounge1','nbo_lounge2'],['nbo_duty1','nbo_duty2']],
-  nbo_dep:[['nbo_checkin1','nbo_checkin2'],['nbo_sec1','nbo_sec2'],['nbo_gate1','nbo_gate2'],['nbo_plane1','nbo_plane2']],
+  nbo_air:[['nbo_java1','nbo_java2'],['nbo_art1','nbo_art2']],
+  nbo_dep:[['nbo_checkin1','nbo_checkin2'],['nbo_sec1','nbo_sec2'],['nbo_lounge1','nbo_lounge2'],['nbo_duty1','nbo_duty2'],['nbo_gate1','nbo_gate2'],['nbo_plane1','nbo_plane2']],   /* キングの決定(2026-12-14): チェックイン→保安検査→ラウンジ・免税店→搭乗口(ラウンジ・免税店は空港の日から出発へ移した) */
   doh_arr:[['doh_immig1','doh_immig2'],['doh_bag1','doh_bag2'],['doh_sim1','doh_sim2'],['doh_taxi','doh_metro']],
   doh_city:[['doh_city_t2','doh_city_t1','doh_city_t3'],['doh_city_h1','doh_city_h2'],['doh_city_s1','doh_city_s2','doh_city_s3'],['doh_city_r1','doh_city_r2','doh_city_r3'],['doh_city_c1','doh_city_c2','doh_city_c3']],
   doh_hotel_am:[['doh_city_h3','doh_city_h4']],
@@ -451,7 +451,7 @@ var TRIP=(function(){
   rvn_dep:[['rvn_checkin1','rvn_checkin2'],['rvn_sec1','rvn_sec2'],['rvn_shop1','rvn_shop2'],['rvn_ahkio1','rvn_ahkio2'],['rvn_gate1','rvn_gate2']],   /* 072: ロヴァニエミの出発(oneworld編13日目・スター編12日目)。 065: ロヴァニエミの到着(両方の券とも10日目。ドーハの次の到着枠) */
   ath_arr:[['ath_immig1','ath_immig2'],['ath_taxi1'],['ath_transit1']],   /* 090: アテネ到着(入国審査は2場面を順に。どちらか1本で場所は終わり) */
   ath_city:[['ath_cafe1'],['ath_shop1'],['ath_hotel1']],   /* 091: アテネの街(タベルナ・おみやげ屋・ホテル) */
-  ath_dep:[['ath_checkin1'],['ath_depimmig1'],['ath_gate1']],   /* 091: アテネの出発(チェックイン→出国審査の列→搭乗口。順に開く) */
+  ath_dep:[['ath_checkin1'],['ath_depimmig1'],['ath_gate1']],   /* 091: アテネの出発(チェックイン→保安検査の列→搭乗口。順に開く。キングの決定 2026-12-14: ローマ行きはシェンゲン圏内なので出国審査なし) */
   fra_arr:[['fra_arr1'],['fra_bakery1'],['fra_tram1'],['fra_info1']],   /* 097: フランクフルト到着(鉄道着。入国審査なし。最初の駅の場面→ベーカリー・市内切符・案内所) */
   fra_city:[['fra_cafe1'],['fra_shop1'],['fra_hotel1']],   /* 097: フランクフルトの街(カフェ・おみやげ屋・ホテル) */
   fra_dep:[['fra_dep_board1'],['fra_dep_ticket1'],['fra_dep_train1']],   /* 097: フランクフルトの出発(鉄道。発車標→窓口→ホームと車内。順に開く) */
@@ -484,7 +484,7 @@ var TRIP=(function(){
   bkk_dep:[['bkk_dep_tax1'],['bkk_dep_checkin1'],['bkk_dep_gate1']],   /* 104: バンコクの出発(飛行機。BKK→羽田。税関のスタンプ→チェックイン→別棟SAT-1の無人電車と搭乗口。順に開く。税金の払い戻しは荷物を預ける前のスタンプが要るので、税関を先に置く) */
   doh_dep:[['doh_dep_checkin','doh_dep_passport'],['doh_dep_bear'],['doh_dep_train'],['doh_dep_orchard','doh_dep_lounge'],['doh_dep_gate','doh_dep_plane']]};
  /* 場所の名前(各ページの place id) → まとまり。鍵(ロック)と、タブの開きに使う */
- var PLACEGRP={hreturn:'hnd_ret',hcheckin:'hnd_dep',hsec:'hnd_dep',hexit:'hnd_dep',hgate:'hnd_dep',hboard:'hnd_dep',hplane:'hnd_dep',immig:'nbo_arr',bag:'nbo_arr',sim:'nbo_arr',taxi:'nbo_arr',market:'nbo_market',safari:'nbo_safari',java:'nbo_air',art:'nbo_air',lounge:'nbo_air',duty:'nbo_air',
+ var PLACEGRP={hreturn:'hnd_ret',hcheckin:'hnd_dep',hsec:'hnd_dep',hexit:'hnd_dep',hgate:'hnd_dep',hboard:'hnd_dep',hplane:'hnd_dep',immig:'nbo_arr',bag:'nbo_arr',sim:'nbo_arr',taxi:'nbo_arr',market:'nbo_market',safari:'nbo_safari',java:'nbo_air',art:'nbo_air',lounge:'nbo_dep',duty:'nbo_dep',
   qcheckin:'nbo_dep',nsec:'nbo_dep',gate:'nbo_dep',qplane:'nbo_dep',dimmig:'doh_arr',dbag:'doh_arr',dsim:'doh_arr',dride:'doh_arr',
   calley:'doh_city',chotel:'doh_city',csouq:'doh_city',crest:'doh_city',ccorn:'doh_city',cbreak:'doh_hotel_am',
   dcounter:'doh_dep',dsouth:'doh_dep',dtrain:'doh_dep',dnorth:'doh_dep',dgate:'doh_dep',
@@ -536,8 +536,8 @@ var TRIP=(function(){
   hreturn:22,hcheckin:21,hsec:22,hexit:22,hgate:23,hboard:23,hplane:0, /* 羽田の出発(深夜便。物語の時刻で、実在の便の時刻ではない) */
   immig:9,bag:9,sim:10,taxi:10,                       /* ナイロビ到着(台本: Good morning) */
   market:11,safari:8,                                  /* ナイロビの滞在(058): 市場=昼前・サファリ=朝(背景は昼の絵。時刻は台本のあいさつに使う) */
-  java:12,art:13,lounge:14,duty:15,                    /* ナイロビの空港(昼すぎ) */
-  qcheckin:16,nsec:17,gate:18,qplane:19,               /* ナイロビ出発(台本: 午後〜Good evening)。夕方の便 */
+  java:12,art:13,                                     /* ナイロビの空港(昼すぎ) */
+  qcheckin:14,nsec:15,lounge:16,duty:17,gate:18,qplane:19,   /* 2026-12-14: チェックイン→保安検査→ラウンジ・免税店の順 */               /* ナイロビ出発(台本: 午後〜Good evening)。夕方の便 */
   dimmig:22,dbag:22,dsim:22,dride:22,                  /* ドーハ到着(台本: Good evening。ナイロビから約5時間) */
   calley:20,chotel:21,csouq:19,crest:20,               /* ドーハ市内の夜(台本: Good evening) */
   cbreak:7,ccorn:10,                                   /* ドーハの翌朝(朝食 6:30〜・コルニーシュは朝食のあと) */

@@ -122,11 +122,14 @@ CAMP = [
 AIR = [
  place('java', 'Java House', 'cafe', 71, 39, '☕', ['Java House', 'ラテとケーキ・値段は架空'], ['nbo_java1', 'nbo_java2']),
  place('art', 'Artcaffe', 'cafe', 31, 55, '🥐', ['Artcaffe', 'パンとジュース・値段は架空'], ['nbo_art1', 'nbo_art2']),
- place('lounge', 'Pride Lounge', 'ahlan', 71, 65, '🛋️', ['Pride Lounge', 'ラウンジの受付と、となりの人'], ['nbo_lounge1', 'nbo_lounge2']),
- place('duty', 'Duty Free', 'cafe', 71, 86, '🛍️', ['免税店', 'コーヒーと紅茶・値段は架空'], ['nbo_duty1', 'nbo_duty2'])]
+ ]
+# キングの決定(2026-12-14): ナイロビの遊ぶ順は チェックイン→保安検査→ラウンジ・免税店。ラウンジと免税店は保安検査の先(制限エリア)なので、空港の日(AIR)から出発(NDEP)の保安検査のあとへ移した。
+# x,y はタブ式の古い画面の座標(198 で1枚の地図 onemap_data.py に置きかわった)。ラウンジ・免税店は、出発の画面で空いていた左側に置いた
 NDEP = [
  place('qcheckin', 'Qatar Airways', 'info', 69, 39, '🎫', ['Qatar Airways チェックイン', '荷物の重さ・席・搭乗券'], ['nbo_checkin1', 'nbo_checkin2']),
  place('nsec', '保安検査', 'info', 69, 65, '🔍', ['保安検査', '荷物・上着・液体'], ['nbo_sec1', 'nbo_sec2']),
+ place('lounge', 'Pride Lounge', 'ahlan', 31, 55, '🛋️', ['Pride Lounge', 'ラウンジの受付と、となりの人'], ['nbo_lounge1', 'nbo_lounge2']),
+ place('duty', 'Duty Free', 'cafe', 31, 78, '🛍️', ['免税店', 'コーヒーと紅茶・値段は架空'], ['nbo_duty1', 'nbo_duty2']),
  place('gate', '搭乗ゲート', 'hall', 69, 86, '🚪', ['搭乗ゲート', '搭乗のアナウンス'], ['nbo_gate1', 'nbo_gate2']),
  place('qplane', '機内(Qatar Airways)', 'atop', 62, 18, '✈️', ['機内', '客室乗務員との会話。終わるとドーハへ飛ぶ'], ['nbo_plane1', 'nbo_plane2'])]
 # 1日目 羽田から出発(タスク043)。券を買ったあと、ナイロビ到着の前。場面は上から順(seq=1)。tkv = 券ごとの場面(oneworld=Qatar Airways / Star Alliance=Turkish Airlines)。v は両方の券の場面を並べる(進み具合・鍵の数え用)
@@ -212,7 +215,7 @@ ACITY = [
  place('ahotel', 'ホテル', 'hotel', 30, 74, '🏨', ['ホテル', 'チェックインと朝食'], ['ath_hotel1'])]
 ADEP = [
  place('acheck', 'チェックイン', 'info', 82, 51, '🎫', ['チェックイン', '荷物と席・早めに審査へ'], ['ath_checkin1'], seq=1),
- place('adepimm', '出国審査の列', 'info', 53, 70, '🛂', ['出国審査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
+ place('adepimm', '保安検査の列', 'info', 53, 70, '🛃', ['保安検査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
  place('agate', '搭乗口', 'hall', 83, 80, '🛫', ['搭乗口', '時刻と搭乗口の変更を確かめる'], ['ath_gate1'], seq=1)]
 ATH_IDS = [i for p in AARR + ACITY + ADEP for i in p['v']]
 ORDER_GROUPS['ath'] = [('arr', AARR), ('city', ACITY), ('dep', ADEP)]
@@ -283,7 +286,7 @@ HCITY = [
  place('hnshop', 'おみやげ屋', 'souk', 72, 40, '🎁', ['おみやげ屋', 'マカダミアナッツと小さいウクレレ'], ['hnl_shop1']),
  place('hnhotel', 'ホテル', 'hotel', 52, 58, '🏨', ['ホテル', 'チェックインとラナイ'], ['hnl_hotel1'])]
 HDEP = [
- place('hnboard', '出発案内', 'hall', 21, 27, '📋', ['大きな案内板', 'シドニー行きのゲートを探す'], ['hnl_dep_board1'], seq=1),
+ place('hnboard', '出発案内', 'hall', 21, 27, '📋', ['大きな案内板', 'オークランド行きのゲートを探す'], ['hnl_dep_board1'], seq=1),
  place('hnticket', 'チェックイン', 'info', 50, 40, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['hnl_dep_ticket1'], seq=1),
  place('hngate', '保安検査', 'hall', 83, 43, '🛃', ['保安検査(TSA)', '靴・パソコン・ポケット'], ['hnl_dep_gate1'], seq=1)]
 # 崖のトランポリン(タスク205・キング決定 2026-12-13): ホノルルの海辺の寄り道ミニゲーム(tour-src/cliff.js)。場面(台本)ではない: v は空・cliff=1。
@@ -710,7 +713,7 @@ PLACES_AIR=PLACES_DDEP;   /* 世界マップのクリアの印: 出発の場所�
 PLACES_DARR.concat(PLACES_DCITY,PLACES_DDEP).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_DARR,b:'🛬 到着',h:'ドーハに到着<small>ハマド国際空港</small>',snd:'doh'},
- city:{p:PLACES_DCITY,b:'🏙 市内',h:'ドーハの街<small>スーク・ワキーフとコルニーシュ・1泊</small>',snd:'dohc'},
+ city:{p:PLACES_DCITY,b:'🏙 市内',h:'ドーハの街<small>スーク・ワキーフとコルニーシュ・2泊</small>',snd:'dohc'},
  dep:{p:PLACES_DDEP,b:'🛫 出発',h:'ドーハから出発<small>カウンターからヘルシンキ行きの機内まで</small>',snd:'doh'}};
 worldAt('doha');
 """

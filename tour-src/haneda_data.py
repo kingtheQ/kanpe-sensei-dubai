@@ -88,7 +88,7 @@ def add(D):
         ("Good idea. I will call you when it is time.", "いい考えです。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
         [("gate", "ゲート"), ("bench", "ベンチ"), ("quiet", "静かな"), ("late", "おそい"), ("asleep", "眠っている")], keep='hnd1', conv=1, flow2=1)
     d('hnd_gate_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', '深夜の出発ゲート。大きな窓のむこうに、Turkish Airlinesの飛行機がとまっている。', [
-        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Nairobi*?", "はい、はじめてです。ここはナイロビ行きのゲートですか。"),
+        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Istanbul*?", "はい、はじめてです。ここはイスタンブール行きのゲートですか。"),
         ("Yes, this is Gate 141. Boarding will start soon.", "はい、141番ゲートです。まもなく搭乗が始まります。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
         OT("Certainly. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
             O('quiet', "It is very quiet tonight.", "今夜はとても静かですね。", card='静か', ico='🤫',
@@ -114,7 +114,7 @@ def add(D):
         ("My pleasure. Have a safe flight!", "どういたしまして。よい空の旅を！", "*Goodbye*, *Tokyo*!", "さよなら、東京！")],
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
     d('hnd_board_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', 'アナウンスが流れた。搭乗がはじまる。', [
-        ("Attention, please. Flight to Nairobi is now boarding.", "お知らせします。ナイロビ行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
+        ("Attention, please. Flight to Istanbul is now boarding.", "お知らせします。イスタンブール行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
         ("May I see your boarding passes and passports?", "搭乗券とパスポートを見せていただけますか。", "*Here* *they* *are*.", "どうぞ。"),
         OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。ブリッジを通って飛行機へどうぞ。", [
             O('length', "How long is the flight?", "フライトはどのくらいですか。", card='飛行時間', ico='⏱️',
@@ -127,6 +127,7 @@ def add(D):
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
 
     # ---- 機内(深夜便。終わると世界マップの飛ぶ画面 → ナイロビ到着) ----
+    # キングの決定(2026-12-14): スター券の羽田からの便はイスタンブール行き(チェックインの「イスタンブールを通って、ナイロビへ」と合わせる)。ゲート・搭乗・機内の台詞はイスタンブール行き。ゲートの絵の NAIROBI 表示は絵の直しリストへ
     d('hnd_plane_ow', 'Qatar Airwaysの客室乗務員', 'cabinQ', 'qr_crew', '機内。ライトがうすくなって、客室乗務員が小さな声で声をかけてくれた。', [
         ("Good evening. Welcome aboard. May I see your boarding pass?", "こんばんは。ご搭乗ありがとうございます。搭乗券を見せていただけますか。", "*Good* *evening*. *Here* *it* *is*.", "こんばんは。これです。"),
         ("Thank you. Your seat is on the left, by the window.", "ありがとうございます。お席は左の窓側です。", "*Thank* *you*. *Where* *can* *I* *put* *my* *bag*?", "ありがとう。かばんはどこに置けますか。"),
@@ -149,7 +150,7 @@ def add(D):
               rep=("Sure. Some water.", "もちろん。お水ですね。"))],
            cards=1, fork={'tw': ['overhead bin']}),
         ("It is a night flight, so we will turn the lights down.", "夜の便ですので、ライトを少し暗くしますね。", "*That* *sounds* *nice*. *Good* *night*.", "いいですね。おやすみなさい。"),
-        ("Good night. Sleep well. We will land in Nairobi tomorrow night.", "おやすみなさい。ぐっすりどうぞ。ナイロビには明日の夜に着きます。", "*Thank* *you*. *See* *you* *in* *Nairobi*!", "ありがとう。ナイロビで会いましょう！")],
+        ("Good night. Sleep well. We will land in Istanbul in the morning.", "おやすみなさい。ぐっすりどうぞ。イスタンブールには朝に着きます。", "*Thank* *you*. *See* *you* *in* *Istanbul*!", "ありがとう。イスタンブールで会いましょう！")],
         [("aboard", "搭乗して"), ("overhead bin", "頭上の荷物入れ"), ("blanket", "毛布"), ("night flight", "夜の便"), ("land", "着陸する")], conv=1, flow2=1)
 
     # ---- 28日目 羽田に戻った場面: 初日に拾った落とし物(木のおもちゃの飛行機)を持ち主に返す(タスク059・oneworld の28日目だけ) ----

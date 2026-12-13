@@ -149,11 +149,11 @@ def add(D):
                {'after': 2, 'anim': 'fade', 'ms': 1200, 'swapAt': 600, 'set': {'sp': 'lulu', 'who': 'Lulu'}}])
 
     # ---- 顔なじみ（F）。ひとこと場面（1〜2往復）。赤いリボンの旅行者は、ナイロビの列→機内→ドーハのベルトで会う ----
-    # 005 #16：機内。通路の向こうの旅行者。「ドーハに1泊」と「スーク・ワキーフ」を、旅行者の口から先に聞く
+    # 005 #16：機内。通路の向こうの旅行者。「ドーハに2泊」と「スーク・ワキーフ」を、旅行者の口から先に聞く
     ev(D, 'nbo_ev_f1_ribbon', 'Traveler', 'cabinQ', 'ev_ribbon', [
         T("Hello! Are you flying to Doha too?", "こんにちは！あなたたちもドーハへ行くのですか。",
-          "Yes, we are. Only one night.", "はい、そうです。1泊だけです。"),
-        T("Only one night? Then go to Souq Waqif tonight. It is lovely at night.", "1泊だけ？それなら今夜はスーク・ワキーフへ。夜はすてきですよ。",
+          "Yes, we are. Just two nights.", "はい、そうです。2泊だけです。"),
+        T("Only two nights? Then go to Souq Waqif tonight. It is lovely at night.", "2泊だけ？それなら今夜はスーク・ワキーフへ。夜はすてきですよ。",
           "Thank you! We will go.", "ありがとう！行ってみます。")],
         kind='short')
 
@@ -199,18 +199,18 @@ VARIANTS = [
      "Ah, a giraffe! Did you meet the real ones here? Very nice. No problem.", "ああ、キリンですね。こちらで本物には会えましたか。すてきです。問題ありません。",
      "Yes, we did! Can I close my bag?", "はい、会えました！かばんを閉めてもいいですか。"),
     ('doh_immig1', 1, 'nbo_checkin1',
-     "How long will you stay in Qatar? One night, yes?", "カタールにはどのくらい滞在しますか。1泊ですよね。",
-     "Yes. Only one night. We fly to Helsinki tomorrow.", "はい。1泊だけです。明日ヘルシンキへ飛びます。"),
+     "How long will you stay in Qatar? Two nights, yes?", "カタールにはどのくらい滞在しますか。2泊ですよね。",
+     "Yes. Two nights. Then we fly to Lapland.", "はい。2泊です。そのあとラップランドへ飛びます。"),
     ('doh_taxi', 1, 'doh_immig2',
      "Souq Waqif, the old market? It takes about twenty minutes.", "スーク・ワキーフ、古い市場ですね。20分ほどです。", None, None),
-    # 005 #7：入国で言った「3日」が、運転手の口から返る（1行差しかえ）
+    # 005 #7：入国で言った「2日」(2026-12-14 キングの決定: 1都市最大2日に合わせて3日→2日)が、運転手の口から返る（1行差しかえ）
     ('nbo_taxi2', 4, 'nbo_immig2',
-     "Three days in Nairobi? Then you must see the giraffes. Sit back and enjoy the ride!", "ナイロビに3日？それならキリンを見なくちゃ。ゆったり座って、ドライブを楽しんで！", None, None),
+     "Two days in Nairobi? Then you must see the giraffes. Sit back and enjoy the ride!", "ナイロビに2日？それならキリンを見なくちゃ。ゆったり座って、ドライブを楽しんで！", None, None),
     # 005 #14 に理由がつく／#3 雨もりが出来事の理由になる／#21 再会
     ('nbo_gate1', 2, 'nbo_ev_e_gate',
      "Yes, this is the new gate. Please wait over there. I will call your group.", "はい、新しいゲートです。あちらでお待ちください。グループをお呼びします。", None, None),
     ('nbo_bag1', 0, 'nbo_ev_b_leak',
-     "Excuse me. The belt stopped for a while because of the rain. Is this the belt for the flight from Tokyo?", "すみません。雨でベルトがしばらく止まっていました。ここは東京からの便のベルトですか。", None, None),
+     "Excuse me. The belt stopped for a while because of the rain. Is this the belt for our flight?", "すみません。雨でベルトがしばらく止まっていました。ここは私たちの便のベルトですか。", None, None),
     ('doh_bag2', 0, 'nbo_ev_f1_ribbon',
      "Oh! You again! From the plane! I think this blue suitcase is mine.", "あっ！また会いましたね。飛行機の！この青いスーツケース、私のだと思います。", None, None),
 ]

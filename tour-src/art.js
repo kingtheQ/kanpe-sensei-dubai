@@ -133,7 +133,9 @@ var ART={
   belt:{isl:'nairobi-baggage-island.png',ix:552,iy:602,bags:'nairobi-baggage-bags.png',cw:112,ch:104,ax:56,ay:92,lv:13,n:6,cx:400,cy:330,rx:178,ry:28,period:24,stopFor:['nbo_ev_b_leak'],hero:{i:1,vid:'nbo_bag1',also:['nbo_ev_b_leak'],line:2,th:1.1,tpre:10,creep:.25,ease:1.2,hide:4}},
   /* 同じ便の旅行者(タスク047): nbo_bag1 の5往復のあいだ、ベルトの右端の横に立ち続ける(出入り・移動なし)。n=縮めた素材(126px)、x=足もとの中心、by=足もとの高さ、sw=影の幅(配置の正本プレビューから測定)。絵が読めないときは SP.traveler のドット絵で描く */
   staff:{vid:'nbo_bag2',n:'n139h56-bag_staff2',x:1040,by:884,sw:60,bub:{x:1060,y:746}},
-  trav:{vid:'nbo_bag1',n:'t-backpacker-front',x:1065,by:708,sw:79,bub:{x:1085,y:556}}},   /* bub=話している相手の頭の上の「…」(ルルと同じ x+20・頭の上26px)。相手を絵に出さない雨もり(nbo_ev_b_leak)は hall.bubble のまま */
+  trav:{vid:'nbo_bag1',n:'t-backpacker-front',x:1065,by:840,sw:79,bub:{x:1085,y:688}},   /* bub=話している相手の頭の上の「…」(ルルと同じ x+20・頭の上26px)。
+     キングの決定(2026-12-14): 旅行者はベルトの上でなく、ベルトの手前の床に立つ(足もと by 708→840。ベルトの縁の下端は約 y=786)。キングの足もと(884)との差44px=同じ足もとの線。頭56px÷キングの頭54px=1.037倍(基準1.0〜1.1)・全身126÷114=1.105倍(基準0.97以上) */
+  wet:{vid:'nbo_ev_b_leak',n:'t-man-dashiki-front',sp:'ev_wet',x:1065,by:840,sw:79,bub:{x:1085,y:688}}},   /* キングの決定(2026-12-14): 雨もりの場面は、今ある絵の男性(声はケニアの男性 ev_wet)を話し相手として同じ床に立たせる。新しい絵は作らない。頭56px=キングの1.037倍・全身1.105倍 */
  /* ナイロビのホテルのロビー・歌手のイベント(タスク049): 人なしの背景(夜のロビー。右はしの肘かけ椅子のあるラウンジの隅)をフルブリード。
     歌手(正面・大人の高さ136px)はラウンジの隅の手前に立ち、歌っているあいだ 音符(♪)がのぼる(notes)。ルル(左)とキング(右)は広間と同じ後ろ姿で、歌手のほうを向いて少し離れて立つ。 */
  /* ホテルの歌場面(タスク060): 歌場面版の背景(nairobi-hotel-lobby-song-v1.png。受付前の赤カーペットの上に低い木の台とマイクスタンド)。通常のロビー(nlobby)は変えず、歌場面(nbo_song)だけがこちらを使う。
@@ -695,8 +697,9 @@ function artBelt(cf,exi,te,S){var B=cf.belt,bi=artImg(B.bags),isl=artImg(B.isl),
    ca.drawImage(bi,lv*B.cw,o.i*B.ch,B.cw,B.ch,o.x-B.ax,o.y-B.ay,B.cw,B.ch)}};
  drawG(true);ca.drawImage(isl,B.ix,B.iy);drawG(false);
  if(cf.trav&&S&&S.vid===cf.trav.vid)artTrav(cf.trav);
+ if(cf.wet&&S&&S.vid===cf.wet.vid)artTrav(cf.wet);   /* 雨もりの話し相手(2026-12-14) */
  if(cf.staff&&S&&S.vid===cf.staff.vid)artPeople([cf.staff],exi);   /* タスク139: 手荷物の係員 */
- var hb=cf.hall,sb=(cf.trav&&S&&S.vid===cf.trav.vid&&cf.trav.bub)||(cf.staff&&S&&S.vid===cf.staff.vid&&cf.staff.bub);if(sb)hb=Object.assign({},cf.hall,{bubble:sb});   /* 「…」は声のぬしの場所に(絵に出ている旅行者・係員の頭の上) */
+ var hb=cf.hall,sb=(cf.trav&&S&&S.vid===cf.trav.vid&&cf.trav.bub)||(cf.wet&&S&&S.vid===cf.wet.vid&&cf.wet.bub)||(cf.staff&&S&&S.vid===cf.staff.vid&&cf.staff.bub);if(sb)hb=Object.assign({},cf.hall,{bubble:sb});   /* 「…」は声のぬしの場所に(絵に出ている旅行者・係員の頭の上) */
  artHall(hb,exi)}
 /* 場面の人(タスク047)。人は「いる」だけ(会話・採点の対象にしない)。足と影は動かさず、腰から上だけ小さく揺れる(037)。縮小は素材づくりの段階(NEAREST)で済んでいて、ここでは拡大縮小しない。
    影: 正本プレビューの楕円(幅 sw の9行。縦の半径は約4画素)。色 rgba(68,70,82,.62)(床で(196,202,210)→(117,121,131)、ベルトの縁で(128,136,148)→(90,95,107)。正本と同じ) */
@@ -708,7 +711,7 @@ function artSwayD(ph,per){return Math.floor(t*(per||1.1)+(ph||0))%2?3:0}
 /* 荷物受け取りの旅行者。ベルトの右端の横。絵が読めないときは SP.traveler(コードで描いたドット絵)で同じ高さに描く */
 function artTrav(T){var im=artImg('npc/'+T.n+'.png');
  if(!im.bad&&artOKimg(im)){artShadowP(T.x,T.by,T.sw);artSway(im,T.x,T.by,artSwayD(.7,.9));return}
- var m=SP.traveler&&SP.traveler.m&&SP.traveler.m[0];if(!m)return;var nm=m[0],px=Math.max(1,Math.round(126/nm.length));
+ var sp=SP[T.sp||'traveler'],m=sp&&sp.m&&sp.m[0];if(!m)return;var nm=m[0],px=Math.max(1,Math.round(126/nm.length));
  artShadowP(T.x,T.by,T.sw);artSpA(nm,m[1],Math.round(T.x-nm[0].length*px/2),T.by-nm.length*px,px,0)}
 /* 人なし背景の場面に置く旅行者。list=[{n:'t-safari-front',x:足もとの中心,by:足もとの高さ,sw:影の幅,sit:座り(影なし。座面に足が着く)}]。端の位置に置くのは場面を入れる側 */
 function artPeople(list,exi){for(var i=0;i<(list||[]).length;i++){var P=list[i],im=exi[P.n];if(!im||im.bad||!artOKimg(im))continue;

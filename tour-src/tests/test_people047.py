@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク047 の動作確認(ヘッドレス)。使い方: python3 tour-src/tests/test_people047.py
-(1)荷物受取 nbo_bag1: 金髪バックパッカーが、配置の正本プレビュー(1536×960)と同じ位置・大きさ(66×126、左上 1032,582)で出る — 立ちの絵の画素が正本と一致
-(2)足元の楕円の影が正本と合う (3)5往復のあいだ同じ位置(足と影は固定・全体は上下しない。動くのは腰から上の揺れ最大3px) (4)nbo_bag2・雨もりでは出ない
+(1)荷物受取 nbo_bag1: 金髪バックパッカーが、ベルトの手前の床(キングの決定 2026-12-14。足もと by=840)に、大きさ66×126・左上 1032,714 で出る — 立ちの絵の画素が素材と一致
+(2)足元の楕円の影が artShadowP の式(床の色×0.38＋影の色×0.62)と合う (3)5往復のあいだ同じ位置(足と影は固定・全体は上下しない。動くのは腰から上の揺れ最大3px) (4)nbo_bag2・雨もりでは出ない
 (5)絵が読めないときは SP.traveler のドット絵で同じ場所に出る(場面は落ちない) (6)人の置き方の部品(artPeople/artShadowP)がある・24点の素材がある
 マイク・実機の見え方は確認できない。"""
 import os, sys, io, base64, threading, http.server, socketserver
@@ -9,7 +9,6 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PACK = os.environ.get('PACK047', '/home/claude/t047')   # 配置の正本プレビューのある場所(同梱パック)
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 def serve(d):
     class H(http.server.SimpleHTTPRequestHandler):
@@ -32,17 +31,24 @@ def snap(p):
     d = p.evaluate("()=>document.getElementById('sceneA').toDataURL('image/png')")
     return np.array(Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGB')).astype(int)
 def start(p, vid): p.evaluate("(v)=>{var T=window.__T;T.startVid(T.PBY.bag,v,'ev')}", vid)
-prev = np.array(Image.open(os.path.join(PACK, 'nbo-bag1-traveler-preview.png')).convert('RGB')).astype(int)
 sp = np.array(Image.open(os.path.join(ROOT, 'tour/assets/art/npc/t-backpacker-front.png')).convert('RGBA'))
-H, W = sp.shape[:2]; X0, Y0 = 1032, 582; CUT = round(H * .58)
+H, W = sp.shape[:2]; BX, BY, SW = 1065, 840, 79; X0, Y0 = BX - W // 2, BY - H; CUT = round(H * .58)
+# 期待する絵(2026-12-14 キングの決定で床へ移したため、旧来の配置の正本プレビューの代わりに、背景＋島＋影＋素材を art.js と同じ式で重ねて作る)
+_A = os.path.join(ROOT, 'tour/assets/art/')
+_bg = Image.open(_A + 'nairobi-baggage-base.png').convert('RGBA'); _bg.alpha_composite(Image.open(_A + 'nairobi-baggage-island.png').convert('RGBA'), (552, 602))
+prev = np.array(_bg.convert('RGB')).astype(float); _SHK = [.835, .899, .949, .975, 1, .975, .949, .899, .835]
+for _r in range(9):
+    _w = round(SW * _SHK[_r]); _x = round(BX - _w / 2); _y = BY - 1 + _r - 4
+    prev[_y, _x:_x + _w] = prev[_y, _x:_x + _w] * .38 + np.array([68, 70, 82]) * .62
+prev = np.rint(prev).astype(int); _m = sp[:, :, 3] > 200; prev[Y0:Y0 + H, X0:X0 + W][_m] = sp[:, :, :3][_m]
 chk('縮めた素材は 66×126', (W, H) == (66, 126), (W, H))
 M = sp[:, :, 3] > 200
 def sprite_diff(img, rows):   # 絵の画素(不透明)だけ、正本プレビューと比べる。rows=(開始,終了)
     m = M.copy(); m[:rows[0]] = False; m[rows[1]:] = False
     a = img[Y0:Y0 + H, X0:X0 + W]; b = prev[Y0:Y0 + H, X0:X0 + W]
     return np.abs(a - b)[m].sum(axis=1), int(m.sum())
-# 影: 正本の 703〜708 行・1030〜1099 列(703行より上・709行より下は、正本では画面の会話枠の影が重なって約8%暗い)で、絵の画素以外を比べる
-SH = (slice(703, 709), slice(1030, 1100))
+# 影: 835〜843 行・1026〜1105 列で、絵の画素以外を比べる(色の丸めで1〜2ずれるので、差の合計40までは同じとみなす)
+SH = (slice(BY - 5, BY + 4), slice(BX - 39, BX + 41))
 SM = np.zeros(prev.shape[:2], bool); SM[Y0:Y0 + H, X0:X0 + W] = sp[:, :, 3] > 0
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 gen0 = open(os.path.join(ROOT, 'tour/index.html'), 'rb').read()
@@ -62,14 +68,14 @@ with sync_playwright() as pw:
     allf = [f for v in frames.values() for f in v]
     # (1) 下半身(腰から下=動かない所)は全部のコマで正本と一致。上半身は揺れの0のコマで一致
     lo = [sprite_diff(f, (CUT, H)) for f in allf]; lo_max = max(d.max() for d, n in lo)
-    chk('立ちの絵(腰から下)が正本と全コマで画素一致(%d画素×%dコマ)' % (lo[0][1], len(allf)), lo_max == 0, '最大差 %d' % lo_max)
+    chk('立ちの絵(腰から下)が素材と全コマで画素一致(%d画素×%dコマ)' % (lo[0][1], len(allf)), lo_max == 0, '最大差 %d' % lo_max)
     up = [sprite_diff(f, (0, CUT)) for f in allf]; best = min(d.sum() for d, n in up)
-    chk('立ちの絵(腰から上)は、揺れが0のコマで正本と画素一致(%d画素)' % up[0][1], best == 0, '最小差 %d' % best)
+    chk('立ちの絵(腰から上)は、揺れが0のコマで素材と画素一致(%d画素)' % up[0][1], best == 0, '最小差 %d' % best)
     # (2) 影
     dsh = []
     for f in allf:
         m = ~SM[SH]; dsh.append(int((np.abs(f[SH] - prev[SH]).sum(axis=2)[m] > 40).sum()))
-    chk('足元の影が正本と一致(703〜708行・%d画素のうち差のある画素 最大 %d)' % (int((~SM[SH]).sum()), max(dsh)), max(dsh) <= 4, dsh[:8])
+    chk('足元の影が式と一致(835〜843行・%d画素のうち差のある画素 最大 %d)' % (int((~SM[SH]).sum()), max(dsh)), max(dsh) <= 4, dsh[:8])
     # (3) 位置の固定: 足と影(絵の腰から下+影の行)は5往復の全コマで同じ
     low = [np.concatenate([f[Y0 + CUT:Y0 + H, X0:X0 + W].ravel(), f[SH].ravel()]) for f in allf]; same = all((x == low[0]).all() for x in low)
     chk('5往復・%dコマのあいだ、足(腰から下)と影の画素が1つも動かない' % len(allf), same)
@@ -92,10 +98,10 @@ with sync_playwright() as pw:
     q = ctx2.new_page(); q.route('**/tour/index.html', hooked); q.route('**/npc/t-backpacker-front.png', lambda r: r.abort())
     q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800); start(q, 'nbo_bag1'); q.wait_for_timeout(2000)
     f = snap(q); shown = q.evaluate("()=>document.getElementById('sceneA').hidden===false")
-    jc = (f[560:712, 1020:1112] == np.array([58, 90, 138])).all(axis=2).sum()   # SP.traveler の服の色。素材の絵では出ない
-    sh = int((np.abs(f[708, 1026:1105] - np.array([117, 121, 131])).sum(axis=1) <= 8).sum())
+    jc = (f[Y0 - 22:BY + 4, 1020:1112] == np.array([58, 90, 138])).all(axis=2).sum()   # SP.traveler の服の色。素材の絵では出ない
+    sh = int((np.abs(f[BY, 1026:1105] - prev[BY, 1026:1105]).sum(axis=1) <= 8).sum())
     chk('素材が読めなくても、場面は出て(新しい絵のまま)、SP.traveler のドット絵(服の色 %d画素)と影(%d画素)が足元に出る' % (jc, sh), shown and jc >= 150 and sh >= 30, (shown, jc, sh))
-    j0 = int((np.abs(allf[0][560:712, 1020:1112] - np.array([58, 90, 138])).sum(axis=2) == 0).sum())
+    j0 = int((np.abs(allf[0][Y0 - 22:BY + 4, 1020:1112] - np.array([58, 90, 138])).sum(axis=2) == 0).sum())
     chk('ふだんの絵のときは SP.traveler の服の色は出ない(%d画素)' % j0, j0 == 0)
     snap_path = '/tmp/t047_fallback.png'; Image.fromarray(f.astype('uint8')).save(snap_path)
     chk('フォールバックのエラーなし', q.evaluate("()=>window.__errs.length") == 0, q.evaluate("()=>window.__errs"))

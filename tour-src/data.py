@@ -80,13 +80,13 @@ W.OT("Hello. What is the purpose of your visit?","こんにちは。訪問の目
     W.O("world","I'm traveling around the world.","世界一周をしています。",card="世界一周",ico="🌏",
         rep=("Around the world! That is a long trip.","世界一周ですか！長い旅ですね。"))],
     cards=1, fork={'tw':['purpose']}),
-("Wonderful! How long will you stay in Kenya?","すばらしい。ケニアにはどのくらい滞在しますか。","*For* *three* *days*.","3日間です。"),
+("Wonderful! How long will you stay in Kenya?","すばらしい。ケニアにはどのくらい滞在しますか。","*For* *two* *days*.","2日間です。"),
 ("Where will you stay in Nairobi?","ナイロビではどこに泊まりますか。","*At* *the* *Villa* *Rosa* *Kempinski*.","ヴィラ・ローザ・ケンピンスキーです。"),
-("Do you have a ticket to leave Kenya?","ケニアを出る航空券はありますか。","*Yes*. *I* *fly* *out* *in* *three* *days*.","はい。3日後に出発します。"),
+("Do you have a ticket to leave Kenya?","ケニアを出る航空券はありますか。","*Yes*. *I* *fly* *out* *in* *two* *days*.","はい。2日後に出発します。"),
 ("Good. Enjoy your stay. Karibu Kenya!","結構です。滞在を楽しんで。ようこそケニアへ！","*Thank* *you*. *I* *will*!","ありがとうございます。楽しみます。")],
 [("purpose","目的"),("tourist","観光客"),("stay","滞在する"),("hotel","ホテル"),("leave","出発する")],conv=1,flow2=1)
 d('nbo_bag1','同じ便の旅行者','baggage','traveler','手荷物受け取り。ベルトがまわっている。自分のスーツケースをさがそう。',[
-("Excuse me. Is this the belt for the flight from Tokyo?","すみません。ここは東京からの便のベルトですか。","*Yes*. *The* *sign* *says* *number* *three*.","はい。看板に3番と書いてあります。"),
+("Excuse me. Is this the belt for our flight?","すみません。ここは私たちの便のベルトですか。","*Yes*. *The* *sign* *says* *number* *three*.","はい。看板に3番と書いてあります。"),
 ("Great, thank you. What does your suitcase look like?","よかった、ありがとう。あなたのスーツケースはどんな形ですか。","*It's* *blue*, *with* *a* *yellow* *tag*.","青で、黄色いタグがついています。"),
 ("Look! Is that one yours? The blue one, next to the green board.","見て！あれですか。緑の板のとなりの青いの。","*Yes*, *that's* *mine*! *Excuse* *me*, *I* *will* *get* *it*.","はい、私のです！すみません、取ってきます。"),
 W.OT("Careful, it is heavy. Do you need some help?","気をつけて、重いですよ。手伝いましょうか。",[
@@ -311,7 +311,7 @@ W.OT("Which group are you in?","何番のグループですか。",[
 d('nbo_checkin1','Qatar Airwaysのチェックイン係','checkinQ','qr_checkin','ナイロビの空港、Qatar Airwaysのカウンター。係の人が明るく手をふっている。',[
 ("Jambo! Welcome to Qatar Airways. Where are you flying today?","ジャンボ！カタール航空へようこそ。今日はどちらへ？","*Jambo*! *We* *are* *flying* *to* *Doha*.","ジャンボ！ドーハへ行きます。"),
 ("Lovely. Please put your suitcase on the scale.","いいですね。スーツケースをはかりにのせてください。","*Sure*. *Is* *it* *too* *heavy*?","はい。重すぎますか。"),
-("No, it is fine. Is Doha your final stop today?","いいえ、大丈夫です。今日の最終目的地はドーハですか。","*Yes*. *We* *will* *stay* *in* *Doha* *for* *one* *night*.","はい。ドーハに1泊します。"),
+("No, it is fine. Is Doha your final stop today?","いいえ、大丈夫です。今日の最終目的地はドーハですか。","*Yes*. *We* *will* *stay* *in* *Doha* *for* *two* *nights*.","はい。ドーハに2泊します。"),
 W.OT("Then your bag goes to Doha. Here is your baggage tag.","では荷物はドーハまでです。こちらが手荷物の引換証です。",[
     W.O("time","Thank you. What time does boarding start?","ありがとう。搭乗は何時に始まりますか。",card="搭乗時間",ico="⏰",
         rep=("Boarding starts forty minutes before the flight.","搭乗は出発の40分前に始まります。")),
@@ -391,7 +391,7 @@ W.OT("Absolutely. Chicken with rice, or vegetable pasta?","もちろんです。
 #   immig1 の1番目(スマホ・紙の前)と bag2 の0番目は、持ち越し(event_data.VARIANTS)が相手の台詞を差しかえるターン。immig1 は差しかえが答え(y)も差しかえるので、そのターンにはカードを置かずカードは2番目にした。bag2 の差しかえは相手の台詞だけなので、そのまま0番目をカードにした。
 d('doh_immig1','入国審査の係官','dimmig','d_officer','ドーハのハマド国際空港に到着。広くてしずかな入国審査。係官は、短くていねいに話す。',[
 ("Good evening. Passport, please.","こんばんは。パスポートをお願いします。","*Good* *evening*. *Here* *you* *are*.","こんばんは。どうぞ。"),
-("How long will you stay in Qatar?","カタールにはどのくらい滞在しますか。","*Only* *one* *night*. *We* *fly* *to* *Helsinki* *tomorrow*.","1泊だけです。明日ヘルシンキへ飛びます。"),
+("How long will you stay in Qatar?","カタールにはどのくらい滞在しますか。","*Two* *nights*. *Then* *we* *fly* *to* *Lapland*.","2泊です。そのあとラップランドへ飛びます。"),
 W.OT("Do you have your onward ticket?", "次の行き先への航空券はありますか。", [
     W.O('phone', "Yes. It is on my phone. Here.", "はい。スマホに入っています。これです。", card='スマホ', ico='📱',
       rep=("On your phone. Good.", "スマホですね。いいですね。")),
@@ -400,7 +400,7 @@ W.OT("Do you have your onward ticket?", "次の行き先への航空券はあり
    cards=1, fork={'tw': ['onward ticket']}),
 ("Thank you. Please look at the camera, and do not smile.","ありがとうございます。カメラを見てください。笑わないでくださいね。","*Okay*. *Like* *this*?","はい。こうですか。"),
 ("Yes. You may go. Enjoy your stay in Qatar.","はい。お進みください。カタールでの滞在を楽しんで。","*Thank* *you* *very* *much*.","どうもありがとうございます。")],
-[("stay","滞在する"),("tomorrow","明日"),("onward ticket","次の行き先への航空券"),("smile","ほほえむ"),("enjoy","楽しむ")], conv=1, flow2=1)
+[("stay","滞在する"),("night","泊・夜"),("onward ticket","次の行き先への航空券"),("smile","ほほえむ"),("enjoy","楽しむ")], conv=1, flow2=1)
 d('doh_immig2','入国審査の係官','dimmig','d_officer2','別の窓口。ホテルの名前を聞かれて、頭がまっ白になった。',[
 ("Next, please. Where will you stay tonight?","次の方どうぞ。今夜はどこに泊まりますか。","*At* *a* *hotel* *near* *Souq* *Waqif*.","スーク・ワキーフの近くのホテルです。"),
 ("What is the name of the hotel?","ホテルの名前は何ですか。","*Sorry*, *I* *forgot* *the* *name*. *One* *moment*, *please*.","すみません、名前を忘れました。少し待ってください。"),
