@@ -2381,11 +2381,12 @@ var TRIP=(function(){
   s.cur.sp=1;save();night(cb);return true}
  function lockedGroup(g){
   var s=S();if(!s.tk)return false;
-  if(stayOn()&&has(GCITY,g))return stayLockedGroup(g);   /* 210: 街は着いたら全部開く。出発は必須を全部終えたら開く。ほかの都市は鍵 */
+  if(town214(g))return true;   /* 214: 到着の手続きを終えるまで、その都市の街は開かない */
+  if(stayOn()&&has(GCITY,g))return stayLockedGroup(g);   /* 210: 街は到着の手続きを終えたら全部開く(214)。出発は必須を全部終えたら開く。ほかの都市は鍵 */
   if(restToday())return true;
   var td=groupTd(g);if(!td)return true;
   return td>s.td||(td===s.td&&s.ph==='morning')}
- function lockedPlace(id){var g=PLACEGRP[id];if(stayOn()&&S().c.f&&g!==DEP210[S().c.code]&&!(g&&!has(GCITY,g)))return true;return g?lockedGroup(g):false}   /* 210: 出発の日(2日目)は、街へ戻れない(寄り道も) */
+ function lockedPlace(id){if(xtra214(id))return true;var g=PLACEGRP[id];if(stayOn()&&S().c.f&&g!==DEP210[S().c.code]&&!(g&&!has(GCITY,g)))return true;return g?lockedGroup(g):false}   /* 210: 出発の日(2日目)は、街へ戻れない(寄り道も) */
  /* タブの鍵: タブに場面のまとまりが1つ(文字列)でも、いくつか(配列。058「滞在」タブは市場とサファリ)でも。配列のときは、全部がまだ開かない間だけ閉じる */
  function modeGroups(mode){var m=MODEGRP[mode],g=m&&m[PAGE];return g?(typeof g==='string'?[g]:g):[]}
  function lockedMode(mode){var s=S();if(!s.tk)return false;var gs=modeGroups(mode),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!lockedGroup(gs[i]))return false;return true}
@@ -2928,7 +2929,7 @@ var TRIP=(function(){
   o.appendChild(E('div','trip-hint','▶'));return true}
  /* ====================== タスク210: 滞在(ストップオーバー)の決まり ======================
     キング決定 2026-12-13(指示書210と追加3つ)。実在の世界一周航空券(スターアライアンス)の決まりに沿う。スター券だけ(oneworld は2周目用で今までどおり)。
-    ・都市に着いたら、その都市の街のスポットは全部開く(好きな順)。到着の手続きと出発の中だけ、今までどおり順に開く。
+    ・都市に着いたら、到着の手続きを順に終える。終えたら、その都市の街のスポットは全部開く(好きな順。214)。出発の中は、今までどおり順に開く。
     ・出発の鍵は「必須(REQ210)を全部終えた」で外れる。入れるのは「到着時刻＋24時間」のあと。それまでは駅・空港のスタッフが時刻を言って断る。
     ・日の区切りは、いる都市の真夜中(本当の時計。地図の時刻・天気と同じ)。過ぎていたら、場面が終わって地図に戻ったとき(または押したとき)に
       「The day is over.」→ベッド→夜の1枚→朝の1枚→(1回目の朝だけ)滞在するかの選択。アプリを閉じていて日付が変わっていたら、開いたときに朝の1枚から。
@@ -2942,6 +2943,19 @@ var TRIP=(function(){
   ZRH:['zur_arr','zur_city'],FRA:['fra_arr','fra_city'],LON:['lon_arr','lon_city'],LIS:['lis_arr','lis_city'],JFK:['nyc_arr','nyc_city'],HNL:['hnl_arr','hnl_city'],SYD:['syd_arr','syd_city'],SIN:['sin_arr','sin_city'],BKK:['bkk_arr','bkk_city']};
  var DEP210={NBO:'nbo_dep',DOH:'doh_dep',RVN:'rvn_dep',ATH:'ath_dep',FCO:'rom_dep',ZRH:'zur_dep',FRA:'fra_dep',LON:'lon_dep',LIS:'lis_dep',JFK:'nyc_dep',HNL:'hnl_dep',SYD:'syd_dep',SIN:'sin_dep',BKK:'bkk_dep'};
  var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k})();
+ /* ====================== タスク214: 到着の手続きの順番 ======================
+    キング指摘 2026-12-14「到着直後に街の全スポットが解放されているのはおかしい」。
+    ・都市に着いたら、まず到着の手続き(ARRGRP のまとまり=その都市の到着の流れ。入国審査・荷物・税関など。中は今までどおり上から順に開く)を終える。
+    ・終えるまで、その都市の街のスポットは開かない: 街の組(REQ210 の到着以外)と、組を持たない街の場所(XTRA214: ホテルのロビーと部屋・英会話カフェ・英語スクール・崖のトランポリン)。
+    ・終えたら街は全部開く(210 の決まり)。出発(DEP210)は今までどおり(必須を全部終えたら。出発の日は必須が残っていても進める)。
+    ・チェックモード(__CHK)は全部開く。旅の外(券を買う前)・羽田は何も変えない。スター券だけ(oneworld は2周目用で今までどおり=到着の日と街の日が別の日なので、到着を終えないと街の日が来ない) */
+ var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',romschool:'FCO',zurschool:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
+ /* その都市の到着の手続きがまだ残っているか(残っていれば街は閉じる) */
+ function arrPending214(code){
+  try{var s=S();if(s.tk!=='star'||!has(ARRGRP,code))return false;if(typeof window!=='undefined'&&window.__CHK)return false;
+   var a=ARRGRP[code];if(!groupTd(a))return false;return !groupDone(a)}catch(e){return false}}
+ function town214(g){var code=GCITY[g];if(!code||g===ARRGRP[code]||g===DEP210[code])return false;return arrPending214(code)}
+ function xtra214(id){return has(XTRA214,id)&&arrPending214(XTRA214[id])}
  /* 1泊の宿泊費(2人1部屋。物語の中の値段=実在のホテルの料金ではない。都市の相場に寄せた概算)。夜を1回越すたびに、その日の記録帳に1行のる(精算と内訳ページが読む) */
  var HOTEL210={NBO:[280,'USD'],DOH:[750,'QAR'],RVN:[230,'EUR'],ATH:[160,'EUR'],FCO:[190,'EUR'],ZRH:[290,'CHF'],FRA:[150,'EUR'],LON:[230,'GBP'],LIS:[150,'EUR'],JFK:[330,'USD'],HNL:[340,'USD'],SYD:[310,'AUD'],SIN:[330,'SGD'],BKK:[4800,'THB']};
  /* 朝の1枚の文: [次の日の朝, 出発の日の朝の頭]。夜の1枚の一言: [着いた日の夜, 次の日の夜]。アルバムの思い出の1文: [着いた日, 次の日]。英語だけ・数字なし */
@@ -3189,7 +3203,7 @@ var TRIP=(function(){
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
-  L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
+  ARRGRP:ARRGRP,XTRA214:XTRA214,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
 try{window.TRIP=TRIP}catch(e){}

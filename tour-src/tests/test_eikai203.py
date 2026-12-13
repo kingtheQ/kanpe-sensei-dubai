@@ -170,7 +170,7 @@ with sync_playwright() as pw:
     trip = {'v': 1, 'trip': 1, 'tk': 'star', 'day': 2, 'td': 2, 'ph': 'day', 'bun': 1,
             'legs': [{'i': i, 'fr': a, 'to': b, 'd': None, 'f': 1 if i < 1 else 0, 'l': 1 if i < 1 else 0} for i, (a, b) in enumerate(LEGS)], 'days': [], 'cur': {'led': [], 'pick': []}}
     seed = ("if(!localStorage.getItem('__seed')){localStorage.setItem('__seed','1');localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1',%s);"
-            "localStorage.setItem('kanpe-world-v1',%s)}" % (json.dumps(json.dumps(trip)), json.dumps(json.dumps({'seen': {'nbo_immig1': 1}, 'ticket': 'star'})),
+            "localStorage.setItem('kanpe-world-v1',%s)}" % (json.dumps(json.dumps(trip)), json.dumps(json.dumps({'seen': {'nbo_immig1': 1, 'nbo_bag1': 1, 'nbo_sim1': 1, 'nbo_taxi1': 1}, 'ticket': 'star'})),   # 214: 到着の手続きを終えている(終えるまで英会話カフェは鍵)
                                                           json.dumps(json.dumps({'v': 1, 'at': 'nairobi', 'seen': {'haneda': 1, 'nairobi': 1}, 'cleared': {'haneda': 1}}))))
     p = mk(br, extra=seed); to_nairobi(p)
     tk = p.evaluate("()=>JSON.stringify({tk:TRIP.state().tk,ph:TRIP.state().ph,td:TRIP.state().td,day:TRIP.state().day,ov:document.querySelectorAll('.trip-ov').length})")

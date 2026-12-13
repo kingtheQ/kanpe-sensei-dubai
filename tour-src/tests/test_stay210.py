@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク210: 街の開放と出発ゲート・時間ルール(常設)。python3 -I -B tour-src/tests/test_stay210.py
 キング決定 2026-12-13(指示書210＋追加3つ)。スター券の14都市。時計は window.__CLK210(ms)でずらす(本番では使わない)。
-(1) 到着直後に、その都市の街スポットが全部開く(14都市)。到着の手続きだけは順に開く
+(1) 到着の手続きは順に開く。終えるまで街スポット・寄り道は鍵、終えたら全部開く(14都市。214で変更: 到着直後に全部開くのはおかしい)
 (2) 必須が残っている間は、出発に鍵(錠前)。必須を全部終えると鍵が外れる。寄り道(英会話カフェ・崖)が未クリアでも外れる
 (3) 到着した日(24時間たつ前)に出発へ行くと、駅・空港のスタッフが「出発できる時刻」を言って断る。大きいデジタル時計が出る。断られたあとも街を歩ける
 (4) 24時間がその日のうちに終わるなら、その日のうちに出発できる(日付が変わるのを待たない)
@@ -87,6 +87,7 @@ with sync_playwright() as pw:
     TZ = T['TZ']
     def vids(groups): return [row[0] for g in groups for row in T['G'][g]]
     def req_seen(code): return vids(T['REQ'][code])
+    def arr_seen(code): return vids(T['REQ'][code][:1])   # 214: 到着の手続き(必須の最初の組)
     chk('表: 14都市ぶんの必須・出発・時差・宿泊費がある', all(len(T[k]) == 14 for k in ('REQ', 'DEP', 'HOTEL')) and len(TZ) == 15, {k: len(T[k]) for k in ('REQ', 'DEP', 'HOTEL', 'TZ')})
 
     # ---------- (1)(2)(3)(9) 14都市: 到着直後 ----------
@@ -98,8 +99,8 @@ with sync_playwright() as pw:
         arr = [s for s in sp if (T['PG'].get(s['id']) or '').endswith('_arr')]
         dp = [s for s in sp if T['PG'].get(s['id']) == dep]
         side = [s for s in sp if s['id'] not in T['PG'] and s['m'] != 'arr']   # ナイロビのホテル(歌・部屋)は到着の並びの中=タクシーのあと
-        chk('%s (1) 到着直後: 街スポットが全部開く(%d か所)' % (code, len(city)), len(city) >= 3 and not any(s['lock'] for s in city), [s['id'] for s in city if s['lock']])
-        chk('%s (1) 寄り道も開く(%d か所)' % (code, len(side)), not any(s['lock'] for s in side), [s['id'] for s in side if s['lock']])
+        chk('%s (1) 到着直後(214): 街スポットは鍵(%d か所)' % (code, len(city)), len(city) >= 3 and all(s['lock'] for s in city), [s['id'] for s in city if not s['lock']])
+        chk('%s (1) 到着直後(214): 寄り道も鍵(%d か所)' % (code, len(side)), all(s['lock'] for s in side), [s['id'] for s in side if not s['lock']])
         chk('%s (1) 到着の手続きは順に開く(最初だけ開く)' % code, len(arr) >= 3 and not arr[0]['lock'] and all(s['lock'] for s in arr[1:]), [(s['id'], s['lock']) for s in arr])
         chk('%s (2) 必須が残っている間、出発は鍵(錠前の表示)' % code, len(dp) >= 3 and all(s['lock'] and ' lock' in s['cls'] for s in dp), [(s['id'], s['lock']) for s in dp])
         wx = q.evaluate("()=>{var w=document.getElementById('omwx');return w?{c:w.getAttribute('data-clock'),u:w.getAttribute('data-until'),t:w.innerText}:null}")
@@ -112,6 +113,14 @@ with sync_playwright() as pw:
         if r: TEXTS.append(r['all'])
         closeref(q)
         chk('%s (3) 断られても地図のまま(日は続く)' % code, ref(q) is None and view(q)['v'] == 'map' and st(q)['c']['n'] == 0 and st(q)['ph'] == 'day', view(q))
+        q.close()
+        # (1) 214: 到着の手続きを全部終えた → 街・寄り道が全部開く。出発は鍵のまま
+        q = page(ctx, base, URL[code], seed(code, dict(t0=0, ld='today', lp=0)), seen=arr_seen(code))
+        sp = [s for s in spots(q) if not (code == 'NBO' and s['m'] in ('hdep', 'hret'))]
+        city = [s for s in sp if T['PG'].get(s['id']) in reqg and not T['PG'][s['id']].endswith('_arr')]
+        side = [s for s in sp if s['id'] not in T['PG'] and s['m'] != 'arr']
+        dp = [s for s in sp if T['PG'].get(s['id']) == dep]
+        chk('%s (1) 到着の手続きを終えた(214): 街スポットが全部開く・寄り道も開く・出発は鍵のまま' % code, not any(s['lock'] for s in city + side) and all(s['lock'] for s in dp), [(s['id'], s['lock']) for s in city + side + dp])
         q.close()
         # (2) 必須を全部終えた
         q = page(ctx, base, URL[code], seed(code, dict(t0=0, ld='today', lp=0)), seen=req_seen(code))
@@ -126,7 +135,7 @@ with sync_playwright() as pw:
         q.close()
 
     # ---------- (3) 断られたあとも街を歩ける / 同じ日の繰り返しは短い版 ----------
-    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=0, ld='today', lp=0)))
+    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=0, ld='today', lp=0)), seen=arr_seen('DOH'))
     tapspot(q, 'dcounter'); r1 = ref(q); closeref(q); tapspot(q, 'dcounter'); r2 = ref(q)
     chk('(3) 同じ日の2回目は短い版(時刻は言う)', bool(r1) and bool(r2) and len(r2['staff']) < len(r1['staff']) and r2['until'] in r2['staff'], r2); closeref(q)
     tapspot(q, 'csouq', 2600); v = view(q)
@@ -158,7 +167,7 @@ with sync_playwright() as pw:
     tapov(q, 2800); v = view(q)
     chk('(5) 出発の最初の場面へ連れていく', v['scene'] == 'dcounter' and st(q)['c']['ans'] == 'go', v); q.close()
     # 地図にいて押したとき: The day is over → ベッド → 夜の1枚 → 朝の1枚
-    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=-3 * H, ld='today', lp=0), day=5), once=True)
+    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=-3 * H, ld='today', lp=0), day=5), seen=arr_seen('DOH'), once=True)
     chk('(8) 都市の日付が同じ: 朝の1枚は出ない(続きから)', ovtext(q) == '' and st(q)['day'] == 5)
     q.evaluate("()=>{var s=TRIP.state();s.c.ld='2020-01-01';TRIP.save()}")
     tapspot(q, 'csouq'); t1 = ovtext(q)
@@ -204,7 +213,7 @@ with sync_playwright() as pw:
     s2 = st(q); chk('(7)(8) 出発の日のまま何日あいても、日は進まない(置いていかれない)', s2['day'] == 7 and s2['c']['n'] == 2 and len(s2['days']) == 1, (s2['day'], s2['c'])); q.close()
 
     # ---------- (8) 1週間あいた ----------
-    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=-8 * 24 * H, ld='past', lp=-8 * 24 * H), day=5))
+    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=-8 * 24 * H, ld='past', lp=-8 * 24 * H), day=5), seen=arr_seen('DOH'))
     t = ovtext(q); s = st(q)
     chk('(8) 1週間あいた: 進むのは1日だけ(DAY 6・次の日)', 'DAY 6' in t and s['day'] == 6 and s['c']['n'] == 1 and len(s['days']) == 1, (s['day'], s['c']))
     chk('(8) 朝の1枚でルルが迎える(罰・期限切れの言葉なし)', 'Welcome back' in t and not re.search(r'late|expired|penalt|missed', t, re.I), t)
@@ -213,7 +222,7 @@ with sync_playwright() as pw:
     chk('(8) 「滞在する」: 地図に戻り、街も出発の判定も今までどおり', view(q)['v'] == 'map' and st(q)['c']['ans'] == 'stay' and not any(s['lock'] for s in spots(q) if s['m'] == 'city')); q.close()
 
     # ---------- (10) 閉じても同じ場所から ----------
-    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=0, ld='today', lp=0)), once=True)
+    q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=0, ld='today', lp=0)), seen=arr_seen('DOH'), once=True)
     tapspot(q, 'crest', 2600); v = view(q)
     chk('(10) 街のスポットへ歩いて場面に入る', v['scene'] == 'crest', v)
     q.evaluate("()=>{OM198.seen('doh_city_s1',1);__E('storeSave()')}")
@@ -259,7 +268,7 @@ with sync_playwright() as pw:
     q = page(ctx, base, '/world/?map=1', seed('DOH', dict(t0=-30 * H, ld='', lp=0, n=1, ans='stay')), wait=900)
     g = q.evaluate("()=>({line:TRIP.gateRefusal(),can:TRIP.canFly('rovaniemi')})")
     chk('(13) 必須が残っている: ゲートでも飛べない(時刻なしの1行)', bool(g['line']) and not re.search(r'\d', g['line']) and not g['can'], g); q.close()
-    # 羽田からの最初の便(夜の便): 着いたナイロビで、今までどおり朝の1枚(DAY 2)。開いたあと街が全部開く
+    # 羽田からの最初の便(夜の便): 着いたナイロビで、今までどおり朝の1枚(DAY 2)。開いたあと、街は到着の手続きを終えるまで鍵(214)
     hnd = {'v': 1, 'trip': 1, 'rev': 187, 'tk': 'star', 'day': 1, 'td': 2, 'ph': 'morning', 'bun': 1, 'r210': 1, 'legs': legs(0), 'days': [{'d': 1, 'td': 1, 'ph': {'s': 'night', 'k': 'night'}, 'led': [], 'pick': []}], 'cur': {'led': [], 'pick': []}}
     q = page(ctx, base, '/world/?map=1', hnd, seen=vids(['hnd', 'hnd_dep']), wait=900)
     f = q.evaluate("()=>{var r=TRIP.fly('nairobi');var s=TRIP.state();return {r:!!r,c:s.c,ph:s.ph,td:s.td,day:s.day}}")
@@ -269,7 +278,7 @@ with sync_playwright() as pw:
     q.add_init_script("if(!sessionStorage.getItem('sd210')){sessionStorage.setItem('sd210','1');localStorage.setItem('kanpe-trip-v1',%s)}" % json.dumps(sd2)); q.goto(base + '/tour/'); q.wait_for_timeout(1500)
     t = ovtext(q); chk('(13) ナイロビのページ: 朝の1枚 DAY 2(今までの文)', 'DAY 2' in t and 'Nairobi.' in t, t)
     tapov(q, 600); sp = [x for x in spots(q) if x['m'] in ('stay', 'air')]
-    chk('(13) 朝の1枚を開いたあと: ナイロビの街(市場・サファリ・空港の4か所)が全部開く。選択は出ない(着いた日)', len(sp) == 6 and not any(x['lock'] for x in sp) and q.evaluate("()=>document.querySelectorAll('.trip-ask').length") == 0 and st(q)['c']['n'] == 0, [(x['id'], x['lock']) for x in sp]); q.close()
+    chk('(13) 朝の1枚を開いたあと: ナイロビの街(市場・サファリ・空港の4か所)は到着の手続きを終えるまで鍵(214)。選択は出ない(着いた日)', len(sp) == 6 and all(x['lock'] for x in sp) and q.evaluate("()=>document.querySelectorAll('.trip-ask').length") == 0 and st(q)['c']['n'] == 0, [(x['id'], x['lock']) for x in sp]); q.close()
     # 鉄道(ローマ→チューリッヒ)も同じ: 駅のスタッフ
     q = page(ctx, base, '/tour/rome/', seed('FCO', dict(t0=0, ld='today', lp=0)))
     tapspot(q, 'mdtick'); r = ref(q); say = q.evaluate('()=>window.__lastSay||null')
@@ -280,10 +289,10 @@ with sync_playwright() as pw:
     chk('(13) 羽田へ帰り着く: 滞在の決まりは終わり、その日を夜にして今までの帰国の流れへ', f['r'] and f['c'] is None and f['ph'] == 'night' and f['td'] == 28 and not f['on'] and f['landed'] == f['total'], f); q.close()
 
     # ---------- (14) 210より前の記録 ----------
-    q = page(ctx, base, '/tour/doha/', seed('DOH', None, td=7, day=7))
+    q = page(ctx, base, '/tour/doha/', seed('DOH', None, td=7, day=7), seen=arr_seen('DOH'))
     s = st(q); sp = spots(q)
-    chk('(14) 古い記録(滞在の日): 開いた時が着いた時。街は全部開き、出発は鍵', s['c']['code'] == 'DOH' and s['c']['n'] == 0 and not s['c'].get('lg') and not any(x['lock'] for x in sp if x['m'] == 'city') and all(x['lock'] for x in sp if x['m'] == 'dep'), s['c']); q.close()
-    q = page(ctx, base, '/tour/doha/', seed('DOH', None, td=8, day=8))
+    chk('(14) 古い記録(滞在の日・到着の手続きは済み): 開いた時が着いた時。街は全部開き、出発は鍵', s['c']['code'] == 'DOH' and s['c']['n'] == 0 and not s['c'].get('lg') and not any(x['lock'] for x in sp if x['m'] == 'city') and all(x['lock'] for x in sp if x['m'] == 'dep'), s['c']); q.close()
+    q = page(ctx, base, '/tour/doha/', seed('DOH', None, td=8, day=8), seen=arr_seen('DOH'))
     s = st(q); sp = spots(q)
     chk('(14) 古い記録(もう出発の日だった): そのまま出発できる(街も開いたまま)', s['c'].get('lg') == 1 and not any(x['lock'] for x in sp if x['m'] == 'city') and not [x for x in sp if x['m'] == 'dep'][0]['lock'], s['c'])
     tapspot(q, 'dcounter', 2600); chk('(14) 出発の最初の場面に入れる', view(q)['scene'] == 'dcounter', view(q)); q.close()
