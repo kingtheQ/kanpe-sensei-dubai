@@ -524,6 +524,29 @@ body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:100px}
 #msg>.setbtn.wb{right:88px}
 #msg>.setbtn svg{width:20px;height:20px}
 .win .tag,.win .pa{right:130px}
+/* タスク211(キング指摘 2026-12-13): 右下の四角い立体的なマイクボタンは廃止。大きなマイクのイラスト(mic-large-v1.png)そのものをボタンにする。
+   置き場所は場面の絵の右下(以前「宣言のマイク」が出ていた所)。話していいとき(live)は金色に光る。準備中(prep)はやわらかく点滅。
+   枠・背景・影はつけない。大きさは以前と同じくらい(88px)。グアム編・ドバイ編(dubai/)の見た目は変えない(tour だけ) */
+#micFab{width:88px;height:88px;background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+#micFab:active{transform:translateY(2px);box-shadow:none}
+#micFab .mic211{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;display:block;filter:drop-shadow(0 3px 0 rgba(58,42,26,.55))}
+#micFab.img211 canvas{display:none}
+#micFab:not(.img211) canvas{width:64px;height:64px}
+#micFab.prep{background:none;animation:mic211prep 1s ease-in-out infinite}
+#micFab.live{background:none;box-shadow:none;animation:mic211live .8s ease-in-out infinite}
+#micFab.live .mic211,#micFab.live canvas{filter:drop-shadow(0 0 6px #ffe600) drop-shadow(0 0 14px #ffe600) drop-shadow(0 0 2px #fff)}
+@keyframes mic211prep{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes mic211live{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#micFab.prep,#micFab.live{animation:none}}
+/* 絵の上に置いているあいだは、下の列(ボタン・ヘルプ)にマイク用の右の余白は要らない */
+body.micstage #panel .row,body.micstage #phoView .row,body.micstage .ftbox .row{padding-right:0}
+body.micstage #panel>.btn.help,body.micstage #panel>.btn.sub{margin-right:0}
+/* マイクが2つ出ないように: 耳学のカードの小さなマイク印は出さない(空のラベルは消す)。自由会話の列のマイクも見せない(要素は残し、絵のマイクが代わりに押す) */
+.cue .lab:empty{display:none}
+.ftbox .row.mic211row>.btn:not(.sub){display:none}
+/* 羽田の日本語チュートリアル(ルルのヒント)。GO！の上に出る */
+.hint211{flex:none;background:#fff8d6;color:var(--ink);border:3px solid #e0b400;border-radius:8px;padding:8px 12px;font-size:16px;line-height:1.55;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.hint211 b{display:block;font-size:12px;color:#8a6a00;letter-spacing:.06em;margin-bottom:2px}
 
 </style>
 
@@ -3084,7 +3107,7 @@ var CHIP_MINC=2*Math.ceil(FIT_MIN_S*1.2)+2+56;
 
 function showCue(){
  G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;
- var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':'')+(blind&&nkOn(T)?' nk':''));var lb=el('span','lab',blind?'':'カンペ');if(blind)lb.appendChild(MICFAB.icon());card.appendChild(lb);
+ var blind=cueBlind(T),card=el('div','cue'+(blind?' blind':'')+(blind&&nkOn(T)?' nk':''));var lb=el('span','lab',blind?'':'カンペ');card.appendChild(lb);
  var spans=toks.map(function(k){var s=el('span','w'+(k.s?' s':''),blind?'':k.txt);card.appendChild(s);return s});
  panel.appendChild(card);var stat=el('div','stat','');card.appendChild(stat);
  var row=el('div','row cuerow');var demo=el('button','btn sub',blind?'🔊':'おてほん');demo.type='button';demo.setAttribute('aria-label','おてほん');
@@ -3206,19 +3229,23 @@ var MICFAB=(function(){
  M.icon=function(){var cv=document.createElement('canvas');cv.width=16;cv.height=16;cv.className='micico';cv.setAttribute('aria-hidden','true');draw(cv,'idle',0);return cv};
  M.bind=function(b){M.t=b;try{M.tick();requestAnimationFrame(M.tick)}catch(e){}};
  function shown(t){if(t.offsetParent!==null)return true;var r=t.closest&&t.closest('.microw'),p=r&&r.closest('#panel');return !!(p&&p.offsetParent!==null)}
- function place(t,b){var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);
+ function stage211(b){var sv=document.getElementById('sceneView'),g=sv&&!sv.hidden&&sv.offsetParent!==null?sv.querySelector('.stage'):null;if(!g)return false;var q=g.getBoundingClientRect();if(q.height<60||q.width<120)return false;
+  var a=document.getElementById('app');if(a&&a.classList.contains('shake')&&b.style.top)return true;
+  b.style.left=Math.round(q.right-b.offsetWidth-6)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-6)+'px';b.style.right=b.style.bottom='auto';return true}
+ function place(t,b){if(stage211(b)){document.body.classList.remove('micin');document.body.classList.add('micstage');return}document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);
   if(!c){b.style.left=b.style.top=b.style.right=b.style.bottom='';return}
   var a=document.getElementById('app'),q=c.getBoundingClientRect();if(a&&a.classList.contains('shake')&&b.style.top)return;
   b.style.left=Math.round(q.right-b.offsetWidth-7)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-11)+'px';b.style.right=b.style.bottom='auto'}
  window.addEventListener('resize',function(){try{M.tick()}catch(e){}});
  function fab(){if(M.btn)return M.btn;var b=document.createElement('button');b.id='micFab';b.type='button';b.setAttribute('aria-label','Speak');
   var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);
+  var im=new Image();im.alt='';im.className='mic211';im.onerror=function(){b.classList.remove('img211');if(im.parentNode)im.parentNode.removeChild(im)};im.src=(typeof ARTBASE!=='undefined'?ARTBASE:'assets/art/')+'mic-large-v1.png';b.insertBefore(im,cv);b.classList.add('img211');
   b.addEventListener('click',function(e){e.preventDefault();var t=M.tgt();if(t)t.click()});
   document.body.appendChild(b);M.btn=b;return b}
  M.tgt=function(){var t=M.t;if(t&&t.isConnected&&shown(t))return t;
   var pa=document.getElementById('phoAct');if(pa&&pa.offsetParent!==null)return pa;return null};
  M.tick=function(){var t=M.tgt(),b=fab();
-  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}
+  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage');M.st='';return}
   var st=(t.classList.contains('down')||t.classList.contains('ftlisten'))?'live':(t.classList.contains('prep')?'prep':'idle');
   b.classList.add('on');document.body.classList.add('micfab');place(t,b);
   if(st!==M.st){M.st=st;b.classList.toggle('prep',st==='prep');b.classList.toggle('live',st==='live');b.setAttribute('data-st',st)}
@@ -3490,16 +3517,18 @@ function clarCheck(res,T){
   if(w&&w.ok){G.clar=null;return {ack:c.tgt}}
   return {fail:1}}   /* 言い直しても通じない: 聞き返しはもうしない。7割以上でも、既存の流れ(失敗)に合流する → finish が onFail へ */
  var p=clarPick(res);return p?{ask:1,tgt:p.tgt,heard:p.heard}:null}
-/* タスク141: スタッフは聞こえた単語を発音しない(声は「Sorry?」だけ)。画面は「Sorry, cross?」で、聞こえた単語だけ約2倍・紫(.clw)。相手の台詞の文字を出さないモードでも、紫の単語は出す */
-var CLAR_SAY='Sorry?';
+/* タスク141: 画面は「Sorry, cross?」で、聞こえた単語だけ約2倍・紫(.clw)。相手の台詞の文字を出さないモードでも、紫の単語は出す
+   タスク211(キング指摘 2026-12-13): 声も画面と同じ全文「Sorry, cross?」を読む(以前は「Sorry?」だけで、紫の単語が発音されなかった)。画面の文と声の文は clarLine() の1か所から作る */
+var CLAR_PRE='Sorry, ';
+function clarLine(heard){return CLAR_PRE+heard+'?'}
 function showClarify(heard){
  clearInterval(G.typeTimer);who.textContent=whoNow()||'';msgText.textContent='';
- if(!npcHide())msgText.appendChild(document.createTextNode('Sorry, '));
+ if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));
  msgText.appendChild(el('span','clw',heard+'?'))}
 function onClarify(heard,tgt,T){
  G.clar={s:G.scene,ti:G.ti,tgt:tgt};G.phase='retry';
  showClarify(heard);spSay=true;
- sayNpc(CLAR_SAY,.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
+ sayNpc(clarLine(heard),.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
 var RETRY=["Sorry, one more time?","Could you say that again, please?","Pardon? Once more, please."];
 var THANKS=["Okay.","Sure.","I see.","Right.","Got it.","Of course.","All right.","Understood.","Very well.","Certainly.","Noted."];
 /* タスク141: 相槌は、直前に使った6つと、前後の相手の台詞の言い出しと同じものを選ばない */
@@ -5696,7 +5725,7 @@ var FT=(function(){
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(L.open,function(){later(200,listen)})}
  function ui(){
-  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');
+  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row microw mic211row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');   /* タスク211: 列のマイクは見せず(ui211.css)、絵のマイクが押す。microw=隠れていてもマイクの押し先になる印 */
   mic.type='button';mic.setAttribute('aria-label','Speak');mic.appendChild(MICFAB.icon());MICFAB.bind(mic);by.type='button';by.setAttribute('aria-label','Bye');
   mic.addEventListener('click',function(){if(!alive()||st.closing)return;
    /* 聞いている最中のタップ=「言い終わり」。たまった言葉があればすぐ送る。何も話していなければ聞き直す(最初から) */
@@ -6399,6 +6428,21 @@ function cidxSec(){
    inn.appendChild(rw)});
   box.appendChild(det)});
  return box}
+/* タスク211(キング決定 2026-12-13): 画面に出さない3語(復習・テスト・測定)が、このページの台詞・場面の説明・賢者の字幕・ヒント・いまの画面の文字に無いかを調べる。
+   語はページの文字に混ざらないよう、文字コードで持つ。点検パネル自身の文字は数えない */
+var NG211=['\u5fa9\u7fd2','\u30c6\u30b9\u30c8','\u6e2c\u5b9a'];
+function ng211scan(){var src=[],hits=[];
+ function add(name,v){try{src.push([name,typeof v==='string'?v:JSON.stringify(v)])}catch(e){}}
+ if(typeof DLG!=='undefined')Object.keys(DLG).forEach(function(k){add('DLG.'+k,DLG[k])});
+ if(typeof PBY!=='undefined')add('PBY',PBY);
+ if(typeof REVLINES!=='undefined')add('賢者の字幕',REVLINES);
+ if(typeof HINT211!=='undefined')add('羽田のヒント',HINT211.map(function(h){return h[1]}));
+ var keep=pan.hidden;pan.hidden=true;try{add('いまの画面',document.body.innerText||'')}catch(e){}pan.hidden=keep;
+ src.forEach(function(x){NG211.forEach(function(w){var i=x[1].indexOf(w);if(i>=0)hits.push(x[0]+': …'+x[1].slice(Math.max(0,i-12),i+w.length+12)+'…')})});
+ return {n:src.length,hits:hits}}
+function ng211sec(){var box=el('div','');box.appendChild(el('h3','','表に出さない3語の点検(211)'));
+ var out=el('p','','');var r=el('div','row');r.appendChild(sbtn('このページを調べる',function(){var x=ng211scan();out.textContent=x.hits.length?('見つかった: '+x.hits.length+'件 / '+x.hits.slice(0,8).join(' ／ ')):('見つかりませんでした(調べた所 '+x.n+'か所)')}));
+ box.appendChild(r);box.appendChild(out);return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
@@ -6407,6 +6451,7 @@ function build(){
  pan.appendChild(cidxSec());
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
+ pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');

@@ -24,7 +24,7 @@ main = m.group(1) if m else ''
 chk('S1 world: タイトルの選択肢(cmdMain)は はじめから・つづきから の2つだけ', bool(m) and re.findall(r'<button[^>]*id="(\w+)"', main) == ['cNew', 'cCont'], re.findall(r'<button[^>]*id="(\w+)"', main))
 ms = re.search(r'<main class="screen" id="sSet" hidden>(.*?)</main>', w, re.S)
 sset = ms.group(1) if ms else ''
-chk('S2 world: モード選択(mSel・5つ)・せつめいを きく(cNarr)・うたを うたう(cSong)・歌詞パネル(cmdSong)は設定(sSet)の中にある(機能は消さない)',
+chk('S2 world: モード選択(mSel・5つ)・せつめいを みる(cNarr)・うたを うたう(cSong)・歌詞パネル(cmdSong)は設定(sSet)の中にある(機能は消さない)',
     all(('id="%s"' % i) in sset for i in ['mSel', 'cNarr', 'cSong', 'cmdSong', 'mHelpBtn']) and sset.count('class="mopt"') == 5)
 chk('S3 world: タイトルの隅に ⚙(tSet)があり、設定への再訪の入口になる', 'id="tSet"' in w and "$('tSet').addEventListener('click',function(){blip();openSet({title:true})})" in w)
 chk('S4 world: 設定を出すのは端末で1回(kd_prefs_v1 の setSeen)。見せたあとは出さない', "function viaSet(go){if(prefGet('setSeen')===1){go();return}prefPut('setSeen',1);openSet({after:go})}" in w)
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     chk('W1b タイトルにモード選択・せつめい・うたが見えない', not vis(q, '#mSel') and not vis(q, '#cNarr') and not vis(q, '#cSong'))
     q.click('#cNew'); q.wait_for_timeout(500)
     chk('W2 はじめから を選ぶと、直後に設定(しゅっぱつ準備)が出る。ボタンは「すすむ」', vis(q, '#sSet') and q.evaluate("()=>document.getElementById('setBackT').textContent") == 'すすむ')
-    chk('W2b 設定の中に、モード・せつめいを きく・うたを うたう・場面の説明(日本語／英語だけ)がある', all(vis(q, x) for x in ['#mSel', '#cNarr', '#cSong']) and q.evaluate("()=>[].map.call(document.querySelectorAll('#setWin .sgrp'),function(g){return g.querySelector('.sl').textContent+':'+[].map.call(g.querySelectorAll('button'),function(b){return b.textContent}).join('/')})")[-1] == '場面の説明:日本語/英語だけ')
+    chk('W2b 設定の中に、モード・せつめいを みる・うたを うたう・場面の説明(日本語／英語だけ)がある', all(vis(q, x) for x in ['#mSel', '#cNarr', '#cSong']) and q.evaluate("()=>[].map.call(document.querySelectorAll('#setWin .sgrp'),function(g){return g.querySelector('.sl').textContent+':'+[].map.call(g.querySelectorAll('button'),function(b){return b.textContent}).join('/')})")[-1] == '場面の説明:日本語/英語だけ')
     chk('W2c 場面の説明の初期値は日本語', q.evaluate("()=>document.querySelector('#setWin .sgrp:last-child .sg button').getAttribute('aria-pressed')") == 'true')
     pf = prefs(q)
     chk('W3 見せたことは kd_prefs_v1 の数値 setSeen(他のキー mode・bgm は残る)', pf.get('setSeen') == 1 and pf.get('mode') == 2 and pf.get('bgm') == 55, pf)
@@ -93,8 +93,8 @@ with sync_playwright() as pw:
     chk('W5 うたを うたう が設定から使える(歌詞が出る・とじるで設定に戻る)', vis(q, '#cmdSong') and q.evaluate("()=>document.getElementById('sBox').children.length") > 10 and not vis(q, '#setMain'))
     q.click('#cSongClose'); q.wait_for_timeout(200)
     chk('W5b とじると設定の本体に戻る', vis(q, '#setMain') and not vis(q, '#cmdSong'))
-    q.evaluate("()=>{window.__lastSay=''}"); q.click('#cNarr'); q.wait_for_timeout(300)
-    chk('W5c せつめいを きく が設定から使える(日本語の語りが始まる)', 'ようこそ' in (q.evaluate("()=>window.__lastSay||''")))
+    q.click('#cNarr'); q.wait_for_timeout(300)
+    chk('W5c せつめいを みる が設定から使える(211: 日本語の字幕が出る)', 'ようこそ' in (q.evaluate("()=>(document.getElementById('narrSub')||{}).textContent||''")))
     q.click('#setBack'); q.wait_for_timeout(900)
     chk('W6 すすむ を押すと、閉じて旅(tour/)が始まる', '/tour/' in q.url, q.url)
     chk('W6b エラーなし', not errs, errs)

@@ -126,6 +126,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes rise{from{transform:translateY(30px);opacity:0}}
 .cmdwin{background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;color:#f4f1e8}
 .cinfo{font-size:13px;color:#9aa6c4;padding:4px 6px 4px}
+/* タスク211: オープニングの説明は声なしの字幕だけ。1行ずつ出て、時間で進む(タップで次へ) */
+.narrsub{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:1500;background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:14px 16px;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:20px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;animation:rise .25s steps(4,end)}
+.narrsub[hidden]{display:none}
+.narrsub .nsk{position:absolute;right:10px;bottom:4px;font-size:12px;color:#9aa6c4;animation:blink 1.1s steps(1,end) infinite}
 .copt{background:none;border:0;text-align:left;min-height:48px;padding:4px 6px 4px 32px;position:relative;font-size:22px;color:#fff;display:flex;align-items:center}
 .copt .cur{position:absolute;left:8px;font-size:16px;visibility:hidden}
 .copt:hover .cur,.copt:focus-visible .cur{visibility:visible}
@@ -191,7 +195,6 @@ button{font:inherit;color:inherit;cursor:pointer}
    <button type="button" class="copt" id="cCont"><span class="cur">▶</span>つづきから</button>
   </div>
   <div class="cmdwin" id="cmdNarr" hidden>
-   <div class="cinfo" aria-hidden="true">🔊</div>
    <button type="button" class="copt" id="cGo"><span class="cur">▶</span>すすむ</button>
   </div>
   <div class="cmdwin" id="cmdAsk" hidden>
@@ -261,7 +264,7 @@ button{font:inherit;color:inherit;cursor:pointer}
      <button type="button" class="mhbtn" id="mHelpClose">とじる</button>
     </div>
    </div>
-    <button type="button" class="copt" id="cNarr"><span class="cur">▶</span>せつめいを きく</button>
+    <button type="button" class="copt" id="cNarr"><span class="cur">▶</span>せつめいを みる</button>
     <button type="button" class="copt" id="cSong"><span class="cur">▶</span>うたを うたう</button>
    </div>
    <div class="cmdwin cmdmap">
@@ -312,6 +315,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  </div>
 </main>
 
+<div class="narrsub" id="narrSub" role="status" aria-live="polite" hidden></div>
 <script>
 /*TRIPJS-BEGIN*//* ===== 世界一周編: 旅の骨組み(タスク030。設計の正本: docs/pm/deliverables/020-journey-structure-design-v1.md) =====
    DAY(朝の1枚を開いた回数)・券の束(搭乗券のつづり)・日ごとの記録(kanpe-trip-v1)・夜の1枚・精算とアルバムへの渡し。
@@ -2200,31 +2204,44 @@ modeShow();
  function set(o){hp.hidden=!o;hb.hidden=!!o;hb.setAttribute('aria-expanded',o?'true':'false');[].forEach.call(document.querySelectorAll('#mSel .mopt'),function(x){x.hidden=!!o})}   /* 説明を開いているあいだは4つの選択肢を隠す(小さい画面で、はじめから・つづきからが画面の外に出ないように) */
  hb.addEventListener('click',function(){blip();set(true)});hc.addEventListener('click',function(){blip();set(false);hb.focus()})})();
 
-/* ---------- オープニングの語り(タスク074): ゲームの説明は文字で出さず、日本語の音声ナレーションで語る ----------
-   文案はキングの下書きが正本(句読点の調整のみ可)。文案はこの定数1か所、再生は playOpeningNarration() 1つ。
-   あとでキング本人の録音に差し替えるときは、OPENING_NARRATION_AUDIO に音声ファイルのURLを入れるだけ(空のあいだはブラウザ読み上げ speechSynthesis・ja-JP)。 */
-var OPENING_NARRATION='ようこそ！空港えいご物語へ！これからあなたはキングとして、相棒のルルと一緒に世界一周の旅にでます。ルルはあなたをサポートしてくれる。キングとして大きな声で口の筋肉を鍛える、その耳で音を聞いて相手のリズムを体感してください。ただそれだけ。はじめて聞く英語は、意味がわからなくて戸惑うかもしれません。でも、キングの使命はひたすら発音すること。言えないときは、相棒のルルが助けてくれます。やっていて、意味がわからないし、合っているかも分からないと思うでしょう。でも安心してください。あなたの耳と口の筋肉が、自然に覚えていきます。気にしないで、どんどん世界を旅してください。楽しんでいってらっしゃい！';
+/* ---------- オープニングの説明(タスク074 → タスク211) ----------
+   タスク211(キング指摘 2026-12-13): 機械の読み上げ(speechSynthesis)は違和感があり、文も長かった → 声なしの字幕だけにし、文を短くした。
+   文案は OPENING_LINES の1か所(キングの下書き 074 を短くまとめたもの)。字幕は画面上の #narrSub に1行ずつ出て、時間で進む。タップで次の行へ。
+   あとでキング本人の録音に差し替えるときは、OPENING_NARRATION_AUDIO に音声ファイルのURLを入れる(字幕はそのまま出る。終わりは音声の終わり)。 */
+var OPENING_LINES=[
+ 'ようこそ、空港えいご物語へ！',
+ 'あなたはキング。相棒のルルと、世界一周の旅に出ます。',
+ 'キングの使命は、聞こえた英語をひたすら声に出すこと。',
+ '意味がわからなくても大丈夫。耳と口が、自然に覚えていきます。',
+ '言えないときは、ルルが助けてくれます。',
+ '楽しんで、いってらっしゃい！'];
+var OPENING_NARRATION=OPENING_LINES.join('');   /* 全文(テスト・確認用) */
 var OPENING_NARRATION_AUDIO='';
-var NARR_RATE=1.12,NARR_PITCH=1.05;   /* タスク085-D: 説明の読み上げの速さ・高さ(後から調整できる定数)。voice(声の選択)は変えない */
-var NARR={tok:0,on:false,au:null,heard:false,cb:null};   /* heard=このタイトル滞在中に説明を最後まで聞いた(セッション内のみ・セーブに残さない)。cb=流れている最中に「はじめから」が押されたとき、語り終えてから呼ぶもの(085-B) */
-/* 語りを流す。終わったら(または止めたら)チャントを元の扱いに戻す。done は最後まで語り終えたときだけ呼ぶ */
+var NARR_MS={perCh:150,min:2200,max:6000};   /* 1行を出しておく時間(文字数×perCh、min〜max) */
+var NARR={tok:0,on:false,au:null,heard:false,cb:null,i:0,tm:0,next:null};   /* heard=このタイトル滞在中に説明を最後まで見た(セッション内のみ・セーブに残さない)。cb=流れている最中に「はじめから」が押されたとき、終わってから呼ぶもの(085-B) */
+function narrMs(t){return Math.max(NARR_MS.min,Math.min(NARR_MS.max,String(t).length*NARR_MS.perCh))}
+/* 字幕を流す。終わったら(または止めたら)チャントを元の扱いに戻す。done は最後まで流し終えたときだけ呼ぶ */
 function playOpeningNarration(done){
- stopOpeningNarration();var my=++NARR.tok;NARR.on=true;try{CHANT.narr(true)}catch(e){}
- var fired=false,guard=0;
- function fin(){if(fired||my!==NARR.tok)return;fired=true;clearTimeout(guard);NARR.on=false;NARR.au=null;NARR.heard=true;var d=done||NARR.cb;NARR.cb=null;if(d){d();return}   /* 語りのあとゲームへ進むときは、チャントを一時停止のまま渡す(ページが変わり、tour/ が続きから鳴らす) */
+ stopOpeningNarration();var my=++NARR.tok;NARR.on=true;NARR.i=0;try{CHANT.narr(true)}catch(e){}
+ var fired=false,box=$('narrSub');
+ function fin(){if(fired||my!==NARR.tok)return;fired=true;clearTimeout(NARR.tm);NARR.on=false;NARR.next=null;box.hidden=true;
+  if(NARR.au){try{NARR.au.onended=null;NARR.au.onerror=null}catch(e){}}NARR.au=null;NARR.heard=true;var d=done||NARR.cb;NARR.cb=null;if(d){d();return}   /* 説明のあとゲームへ進むときは、チャントを一時停止のまま渡す(ページが変わり、tour/ が続きから鳴らす) */
   try{CHANT.narr(false)}catch(e){}}
- guard=setTimeout(fin,OPENING_NARRATION.length*230+4000);   /* 声が使えない端末でも止まらない保険 */
- if(OPENING_NARRATION_AUDIO){try{var a=new Audio(OPENING_NARRATION_AUDIO);NARR.au=a;a.onended=fin;a.onerror=fin;var pr=a.play();if(pr&&pr.catch)pr.catch(fin)}catch(e){fin()}return}
- try{var ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==='undefined'){fin();return}
-  ss.cancel();var u=new SpeechSynthesisUtterance(OPENING_NARRATION);u.lang='ja-JP';u.rate=NARR_RATE;u.pitch=NARR_PITCH;u.volume=1;
-  try{var vs=ss.getVoices()||[];for(var i=0;i<vs.length;i++){if(/^ja/i.test(vs[i].lang)){u.voice=vs[i];break}}}catch(e){}
-  u.onend=fin;u.onerror=fin;ss.speak(u)}catch(e){fin()}}
+ function line(){if(my!==NARR.tok)return;clearTimeout(NARR.tm);
+  if(NARR.i>=OPENING_LINES.length){if(!NARR.au)fin();else box.hidden=true;return}
+  var t=OPENING_LINES[NARR.i];box.textContent=t;var k=document.createElement('span');k.className='nsk';k.textContent='▼';box.appendChild(k);box.hidden=false;
+  NARR.tm=setTimeout(nxt,narrMs(t))}
+ function nxt(){if(my!==NARR.tok)return;NARR.i++;line()}
+ NARR.next=nxt;
+ if(OPENING_NARRATION_AUDIO){try{var a=new Audio(OPENING_NARRATION_AUDIO);NARR.au=a;a.onended=fin;a.onerror=function(){NARR.au=null};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){NARR.au=null})}catch(e){NARR.au=null}}
+ line()}
 /* 止める(画面を離れる・ページを離れる・ゲームを始める)。done は呼ばない */
 function stopOpeningNarration(){
- var was=NARR.on;NARR.tok++;NARR.on=false;NARR.cb=null;
+ var was=NARR.on;NARR.tok++;NARR.on=false;NARR.cb=null;NARR.next=null;clearTimeout(NARR.tm);
  if(NARR.au){try{NARR.au.onended=null;NARR.au.onerror=null;NARR.au.pause()}catch(e){}NARR.au=null}
- try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
+ var box=document.getElementById('narrSub');if(box)box.hidden=true;
  if(was){try{CHANT.narr(false)}catch(e){}}}
+document.getElementById('narrSub').addEventListener('click',function(){if(NARR.on&&NARR.next)NARR.next()});
 window.addEventListener('pagehide',stopOpeningNarration);
 
 /* ---------- うたを うたう(タスク106): タイトルで流れているチャント(song-chant.mp3・51秒)の歌詞パネル ----------
@@ -2257,8 +2274,8 @@ window.addEventListener('pagehide',function(){clearInterval(SONGP.timer)});
 function hasSave(s){return s.at!=='haneda'||Object.keys(s.cleared).length>1||Object.keys(s.seen).length>1}
 /* 085-A: ゲーム開始(場面に入る)の時点でタイトルの音楽を止める。続きを tour/ へ渡さない(kw-chant も消す) */
 function enterTour(){stopOpeningNarration();try{CHANT.leave()}catch(e){}try{sessionStorage.removeItem('kw-chant')}catch(e){}location.href='../tour/'}
-/* 「はじめから」: 語りを流して、語り終えたら(または「すすむ」で)世界一周編へ。語りの途中で始めても、語りは止まって場面の音声とぶつからない */
-/* 085-B: 同じタイトル滞在中に「せつめいを きく」で聞いた回は、「はじめから」で流さない(そのまま始める)。ボタンからは何度でも聞ける。流れている最中なら、やり直さず語り終えてから始める */
+/* 「はじめから」: 説明の字幕を流して、流し終えたら(または「すすむ」で)世界一周編へ。語りの途中で始めても、語りは止まって場面の音声とぶつからない */
+/* 085-B: 同じタイトル滞在中に「せつめいを みる」(211で「きく」から改名)で見た回は、「はじめから」で流さない(そのまま始める)。ボタンからは何度でも聞ける。流れている最中なら、やり直さず語り終えてから始める */
 function beginNew(){if(NARR.heard){enterTour();return}
  $('cmdMain').hidden=true;$('cmdAsk').hidden=true;$('cmdNarr').hidden=false;$('cGo').focus({preventScroll:true});
  if(NARR.on){NARR.cb=enterTour;return}
