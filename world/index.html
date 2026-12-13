@@ -1392,14 +1392,13 @@ var TRIP=(function(){
  /* 券を買った直後: 日本語のスタッフが、券の決まりを日本語で説明する(キング決定 2026-12-13。窓口は日本なので、ここだけ日本語の例外)。タップで1枚ずつ */
  var RULES210=['世界一周航空券のきまりを、日本語でご説明しますね。','1つの都市には、24時間以上、最長で2日まで滞在できます。','到着から24時間たつまでは、次の国へ出発できません。同じ日に次の国へは行けません。',
   '2日目は出発の日です。街をまわり終えていなくても、出発します。','一度出発した都市には、もどれません。','日付は、その都市の時計の真夜中に変わります。アプリはいつ閉じても大丈夫です。続きから始められます。','それでは、よい旅を。'];
- function jaSay(t){try{if(typeof PREF!=='undefined'&&PREF&&PREF.silent)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=1;if(typeof PREF!=='undefined'&&PREF&&PREF.voice>=0)u.volume=Math.max(0,Math.min(1,PREF.voice/100));speechSynthesis.speak(u)}catch(e){}}
  function rules210(k){
-  var i=0,o=overlay('mor',function(){i++;if(i>=RULES210.length){try{speechSynthesis.cancel()}catch(e){}o.close();if(k)k();return}show()});
+  var i=0,o=overlay('mor',function(){i++;if(i>=RULES210.length){o.close();if(k)k();return}show()});
   o.classList.add('trip-rules');o.setAttribute('lang','ja');
   var box=E('div','trip-rule'),pic=E('div','trip-rpic'),tx=E('div','trip-rtx'),nm=E('b','','まどぐちの スタッフ'),p=E('p',''),n=E('div','trip-rn','');
   try{if(typeof ARTBASE!=='undefined'&&ARTBASE){var im=new Image();im.alt='';im.onerror=function(){pic.style.display='none'};im.src=ARTBASE+'npc/n139-desk_star.png';pic.appendChild(im)}else pic.style.display='none'}catch(e){pic.style.display='none'}
   tx.appendChild(nm);tx.appendChild(p);box.appendChild(pic);box.appendChild(tx);o.appendChild(box);o.appendChild(n);o.appendChild(E('div','trip-hint','▶'));
-  function show(){p.textContent=RULES210[i];n.textContent=(i+1)+' / '+RULES210.length;jaSay(RULES210[i])}
+  function show(){p.textContent=RULES210[i];n.textContent=(i+1)+' / '+RULES210.length}   /* 声は出さない(タスク211のキング決定: 日本語の機械の読み上げは使わない)。文字だけ・タップで進む */
   show()}
  /* ---------- 場面が終わったあと(ページから呼ぶ) ---------- */
  var GATEVID={nbo_gate1:1,nbo_gate2:1,hnd_board_ow:1,hnd_board_star:1};

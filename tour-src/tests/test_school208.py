@@ -51,7 +51,7 @@ D = []
 TD.add(D)
 txt = ' '.join(str(x) for x in D)
 chk('1e 先生の場面30本・画面の台詞に「復習/テスト/測定」がない・5往復以内・メールや個人名なし', len(D) == 30 and not any(w in txt for w in BANNED) and '@' not in txt and all(len(x['pairs']) <= 5 for x in D))
-chk('1f 賢者の5行目=先生さがしの一言(字幕だけ。音声ファイルは無い=f None)。1〜4行目は188のまま', len(WD.SAGE_REV) == 5 and WD.SAGE_REV[4]['f'] is None and '先生' in WD.SAGE_REV[4]['jp'] and all(WD.SAGE_REV[i]['f'] for i in range(4)))
+chk('1f 賢者の5行目=先生さがしの一言(字幕だけ。音声ファイルは無い=f None)。1〜4行目は188のまま', len(WD.SAGE_REV) == 5 and WD.SAGE_REV[4].get('f') is None and '先生' in WD.SAGE_REV[4]['jp'])   # タスク211で賢者の音声ファイル(f)は5行とも無くなった(英語で読む)。この行が古いままで止まっていたので、211の形に合わせた
 tj = rd('tour-src/trip.js'); ov = rd('tour-src/overlay.js'); az = rd('tour-src/azvoice.js'); sj = rd('tour-src/school208.js')
 chk('1g trip.js: afterScene は先生の場面で日・お金に何も足さず、会話の直後の問い(SCH208.after=タスク210)だけ通す。night は聞かない', "/^[a-z]{3}_sch_[fm]\\d\\d$/.test(S0.vid||'')" in tj and 'SCH208.after(S0,cont)' in tj and 'SCH208.wantAsk' not in tj and 'function night2(cb)' in tj)
 mo = rd('tour-src/mouth.js')
