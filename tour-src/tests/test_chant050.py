@@ -73,12 +73,12 @@ with sync_playwright() as pw:
     chk('継続用の一時メモ(kw-chant)は残らない', pg.evaluate("sessionStorage.getItem('kw-chant')") is None)
     # DAY 1 → 賢者の広間
     pg.mouse.click(215, 450); pg.wait_for_timeout(1500)
-    sc = pg.evaluate("[document.querySelector('.rvnext')!==null, window.CHANT.has()]")   # 188: 賢者の広間は逆再生の賢者(▶ Next)から。GO！は無い
-    chk('DAY 1 のあと賢者の広間(逆再生の賢者・188)でも、チャントは鳴っていない(場面の音に切り替わる)', sc == [True, False] and len(plays(pg)) == n0, [sc, plays(pg)])
+    sc = pg.evaluate("[document.getElementById('who').textContent==='Sage', window.CHANT.has()]")   # 188→211: 賢者の広間は最初の賢者(英語の声＋字幕。Next ボタンは無い)から。GO！は無い
+    chk('DAY 1 のあと賢者の広間(最初の賢者・188/211)でも、チャントは鳴っていない(場面の音に切り替わる)', sc == [True, False] and len(plays(pg)) == n0, [sc, plays(pg)])
     pg.evaluate("window.__ambDuck(true)"); pg.evaluate("window.__ambDuck(false)"); pg.wait_for_timeout(500)
     chk('マイクの出入りでも、チャントは再開しない', has(pg) is False and len(plays(pg)) == n0, plays(pg))
-    pg.click('.rvnext'); pg.wait_for_timeout(800)
-    chk('最初の会話(188: 逆再生の賢者の Next)が進んでもチャントは鳴らない', has(pg) is False)
+    pg.click('#msg'); pg.wait_for_timeout(800)
+    chk('最初の会話(賢者の字幕をタップして次へ・211)が進んでもチャントは鳴らない', has(pg) is False)
     n = len(plays(pg))
     pg.evaluate("window.__ambDuck(true)"); pg.evaluate("window.__ambDuck(false)"); pg.wait_for_timeout(800)
     chk('止まったあと、マイク終了で再開しない', has(pg) is False and len(plays(pg)) == n)
@@ -97,9 +97,9 @@ with sync_playwright() as pw:
     pg = newpage(br); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200)
     chk('タイトルを通らない tour/ では、開いた直後も鳴らない', plays(pg) == [] and not has(pg))
     pg.mouse.click(215, 450); pg.wait_for_timeout(900)
-    chk('賢者の広間(188: 逆再生の賢者)が開いても鳴らない', pg.evaluate("document.querySelector('.rvnext')!==null") and plays(pg) == [])
-    pg.click('.rvnext'); pg.wait_for_timeout(1500)
-    chk('賢者の Next でもチャントは新たに始まらない(旧トリガーは外した)', plays(pg) == [] and not has(pg), plays(pg))
+    chk('賢者の広間(最初の賢者・188/211)が開いても鳴らない', pg.evaluate("document.getElementById('who').textContent==='Sage'") and plays(pg) == [])
+    pg.click('#msg'); pg.wait_for_timeout(1500)
+    chk('賢者の字幕をタップして次へ進んでもチャントは新たに始まらない(旧トリガーは外した)', plays(pg) == [] and not has(pg), plays(pg))
     chk('エラーなし', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
     pg.context.close()
     # ---------------- (4) 音オフ・古い引き継ぎ・つづきから・?map=1 ----------------

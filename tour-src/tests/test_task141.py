@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """タスク141の検証。使い方: python3 tour-src/tests/test_task141.py [--list]
- A. 聞き返し(onClarify「Sorry?」と、失敗時の聞き返し)の声が、全ページ・全場面で、その番の話者本人の声。--list で一覧(Markdown)を出す。
+ A. 聞き返し(onClarify「Sorry, ○○?」(タスク211で全文)と、失敗時の聞き返し)の声が、全ページ・全場面で、その番の話者本人の声。--list で一覧(Markdown)を出す。
  B. 聞き取れなかった単語だけが約2倍・紫・「？」付き。耳学モードでは単語だけ出る。
  C. 相槌: 台本の相手の言葉の言い出しが連続しない(全分岐)。発音後の相槌は、直前とも前後の台詞とも重ならない。
 Azure は全部にせもの。実機の聞こえ方は未確認。"""
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
                 if 'err' in x: continue
                 nclar += 1
                 a, b = x['clar'], x['fail']
-                ok = a['t'] == 'Sorry?' and a['w'] == 'npc' and a['sp'] == (x['sp'] or None) and a['v'] == x['line'] and b['sp'] == (x['sp'] or None) and b['v'] == x['line']
+                ok = a['t'] == 'Sorry, cross?' and a['w'] == 'npc' and a['sp'] == (x['sp'] or None) and a['v'] == x['line'] and b['sp'] == (x['sp'] or None) and b['v'] == x['line']
                 if not ok: wrong.append((pg, x['vid'], x['sp'], x['line'], a, b))
                 LIST.append((pg, x['vid'], x['sp'], x['line'] or '(端末の声)'))
         ctx.close()

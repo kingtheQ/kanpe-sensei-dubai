@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """タスク188(冒頭の再構成)の恒常テスト。使い方: python3 -I tour-src/tests/test_opening188.py
-(1) 逆再生の賢者: 4行(キング確定の英文と字幕)。音声ファイル4つが実在し、ページから 200 で読める。英文は画面・ページに出さない(TTS にもかけない)
-(2) 冒頭の流れ(通常モード・はじめから): 賢者(逆再生4行＋字幕。1行ずつ Next / 字幕の枠のタップで進む・キングとルルは応答しない)
+(1) 賢者: 4行(キング確定の英文と字幕)。タスク211(キング決定 2026-12-13)で逆再生の声は廃止 → 英文はページに入り、賢者の声(ふつうの英語・ゆっくり)で読む。画面は日本語の字幕。逆再生の音声ファイルは鳴らさない
+(2) 冒頭の流れ(通常モード・はじめから): 賢者(英語の声4行＋字幕。211: Next ボタンは無く、声に合わせて自動で進む／字幕の枠のタップで進む・キングとルルは応答しない)
     → チケット2枚から1枚を取る → 宣言(win_decl) → 窓口(ルート数え→値段→読み上げ→名前) → 発券。スター・oneworld の両方で通る。
     選んだ券が save.ticket と旅の表(kanpe-trip-v1 の tk)・費用の記録・羽田の場面(tkv)になる。
-(3) 音声が再生できない環境(音声ファイルが読めない)でも、字幕だけで最後まで進む
+(3) 音声が再生できない環境でも、字幕だけで最後まで進む
 (4) 賢者の広間の通常モード: 英語のメニュー(sage_1・sage_3)と英語の呼びかけは出ない。夢の賢者(dream_1)の台本は英語のまま(変えていない)
 (5) ルールの初出: 同じ国3回まで・10日〜1年・24時間の定義は、旅の途中の「効く場面」(window_data.RULE_JIT)で初めて出る。
     冒頭の通常の流れ(両方の券)と、旅の順(play_order.json)でそれより前の場面には出ない
@@ -30,12 +30,8 @@ KING = [("If they do not understand, that is where talking begins.", "伝わら�
         ("What matters is the heart that tries to reach them.", "大切なのは、大きな声で伝えようとする、その気持ちだ。"),
         ("Words are for reaching people.", "言葉は、伝えるためにある。")]
 chk('(1) 賢者の4行はキング確定の英文と字幕のとおり', [(x['en'], x['jp']) for x in WD.SAGE_REV[:4]] == KING and len(WD.SAGE_REV) == 5 and WD.SAGE_REV[4]['f'] is None and '先生' in WD.SAGE_REV[4]['jp'])   # 208: 5行目=先生さがしの一言(字幕だけ)
-for i, x in enumerate(WD.SAGE_REV[:4]):
-    p = os.path.join(ROOT, 'tour', 'assets', 'snd', x['f'])
-    chk('(1) 音声 %s が実在し mp3(%d バイト)' % (x['f'], os.path.getsize(p) if os.path.exists(p) else 0),
-        x['f'] == 'sage_rev_%d.mp3' % (i + 1) and os.path.exists(p) and os.path.getsize(p) > 10000 and open(p, 'rb').read(3) in (b'ID3', b'\xff\xfb', b'\xff\xf3'))
 page = open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()
-chk('(1) 4行の英文はページに入っていない(字幕と音声だけ)', not any(en in page for en, _ in KING))
+chk('(1) 211: 4行の英文はページに入っている(賢者の声で読む)', all(en in page for en, _ in KING))
 chk('(1) 字幕4行はページに入っている', all(jp in page for _, jp in KING))
 D = []; WD.add(D); WS = {d['id']: d for d in D}
 wr = WS['win_route']['pairs']; wo = WS['win_route_ow']['pairs']
@@ -84,12 +80,19 @@ def opening(pg, tk, rev_log):
         st = pg.evaluate(SNAP)
         if st['vid'] == 'sage_rev': break
         pg.mouse.click(195, 486); pg.wait_for_timeout(350)   # 旅の1日目カードを閉じる
-    for i in range(5):
-        pg.wait_for_timeout(500)
-        st = pg.evaluate(SNAP); rev_log.append(st)
-        if i % 2: pg.click('#msg')   # 字幕の枠のタップでも進む
-        else: pg.click('.rvnext')
-        pg.wait_for_timeout(350)
+    # 211: 賢者の行は声に合わせて自動で進む(Next ボタンは無い)。行が変わるたびに記録する。2行目だけは字幕の枠のタップで進めて、タップでも進むことを見る
+    seen = None; tapped = False
+    for _ in range(600):
+        st = pg.evaluate(SNAP)
+        if st['ph'] != 'rev': break
+        if st['msg'] != seen:
+            seen = st['msg']; rev_log.append(st)
+            if len(rev_log) == 1:
+                chk('(2) 211: 賢者の行に Next ボタンが無い', pg.evaluate("()=>document.querySelector('.rvnext')===null&&!/Next/.test(document.getElementById('panel').textContent)"))
+            if len(rev_log) == 2 and not tapped:
+                tapped = True; pg.wait_for_timeout(150); pg.click('#msg')   # 字幕の枠のタップで進む
+                continue
+        pg.wait_for_timeout(100)
     pg.wait_for_timeout(300)
     pick = pg.evaluate(SNAP); rev_log.append(pick)
     pg.click('.tkc-' + tk); pg.wait_for_timeout(1300)
@@ -137,11 +140,12 @@ with sync_playwright() as pw:
         chk('(2)[%s] 賢者の4行: 字幕がキング確定の日本語・話し手は Sage' % tk,
             [x['msg'] for x in rv[:4]] == [jp for _, jp in KING] and all(x['who'] == 'Sage' and x['vid'] == 'sage_rev' and x['ph'] == 'rev' for x in rv[:4]), [x['msg'] for x in rv[:4]])
         said = pg.evaluate("()=>window.__said")
-        chk('(1)(2)[%s] 賢者の英文は TTS にかけていない・キングとルルは4行のあいだ応答しない(声の要求は券の場面の Lulu の1回より前に無い)' % tk,
-            not any(en.split()[0] in s and en[:20] in s for en, _ in KING for s in said) and (said[:1] == ['Which ticket, King?'] or not said or said[0] == 'Which ticket, King?'), said[:3])
+        oth = [s for s in said if s not in [en for en, _ in KING]]
+        chk('(1)(2)[%s] キングとルルは4行のあいだ応答しない(賢者の英文のほかの声は、券の場面の Lulu の1回より前に無い)' % tk,
+            (oth[:1] == ['Which ticket, King?'] or not oth), said[:6])
         aud = pg.evaluate("()=>window.__aud")
         revs = [a.split('/')[-1] for a in aud if 'sage_rev_' in a]
-        chk('(1)[%s] 4つの音声を順に鳴らした(%s)・どれも 200 で届いた' % (tk, revs), revs == ['sage_rev_%d.mp3' % i for i in (1, 2, 3, 4)] and all(resp.get('sage_rev_%d.mp3' % i) in (200, 206) for i in (1, 2, 3, 4)), resp)
+        chk('(1)[%s] 211: 逆再生の音声ファイルは鳴らさない' % tk, revs == [], revs)
         chk('(2)[%s] 5行(4行+先生さがしの一言)のあと、券が2枚出る(Lulu: Which ticket, King?)' % tk, rv[5]['ph'] == 'pick' and rv[5]['tkc'] == 2 and rv[5]['msg'] == 'Which ticket, King?', rv[5])
         cards = pg.evaluate("()=>1")
         chk('(2)[%s] 流れ = %s' % (tk, ' > '.join(FLOW[tk])), seq == FLOW[tk], seq)
@@ -171,14 +175,14 @@ with sync_playwright() as pw:
             pg.evaluate("()=>{var T=window.__T;delete T.save.ticket;T.save.win={step:0,m:{},cont:5,ver:2,vis:0};window.__said=[];T.enterHub(T.PBY.sage)}")
             pg.wait_for_timeout(700)
             st = pg.evaluate(SNAP); said = pg.evaluate("()=>window.__said")
-            chk('(4) 通常モードで賢者の広間に入ると、英語のメニューではなく逆再生の1行目から(英語の呼びかけなし)',
+            chk('(4) 通常モードで賢者の広間に入ると、英語のメニューではなく賢者の字幕の1行目から(英語の呼びかけなし)',
                 st['vid'] == 'sage_rev' and st['ph'] == 'rev' and st['msg'] == KING[0][1] and not any('Welcome' in s for s in said), (st, said))
         pg.context.close()
 
-    # ---------- (3) 音声が読めない環境: 字幕だけで進む ----------
+    # ---------- (3) 音声が読めない環境: 字幕だけで進む(211: 賢者の声は読み上げ。ここでは音声ファイルを止めても進むことを見る) ----------
     pg, resp = newpage(br, base, block_audio=True)
     rv = []; seq = opening(pg, 'star', rv)
-    chk('(3) 音声ファイルが読めなくても、字幕4行→券→窓口→発券まで進む', [x['msg'] for x in rv[:4]] == [jp for _, jp in KING] and seq == FLOW['star'] and not pg.evaluate("()=>window.__errs"), seq)
+    chk('(3) 音声が読めなくても、字幕4行→券→窓口→発券まで進む', [x['msg'] for x in rv[:4]] == [jp for _, jp in KING] and seq == FLOW['star'] and not pg.evaluate("()=>window.__errs"), seq)
     pg.context.close()
 
     # ---------- (7) 古いセーブ ----------
@@ -199,10 +203,10 @@ with sync_playwright() as pw:
     chk('(7) 窓口で選んだあと、窓口の流れ(同意か宣言)へ進む・券は ow', st['vid'] in ('win_consent', 'win_decl') and pg.evaluate("()=>__T.save.win.tk") == 'ow', st)
     pg.context.close()
 
-    # ---------- (6) チェックモード: デスクの1枚・逆再生の入口は見られる ----------
+    # ---------- (6) チェックモード: デスクの1枚・最初の賢者(sage_rev)の入口は見られる ----------
     pg, resp = newpage(br, base, '?check=1')
     r = pg.evaluate("()=>__T.PBY.sage.menu.map(function(m){return m[1]})")
-    chk('(6) チェックモードの賢者のメニューに逆再生(sage_rev)と従来の sage_1・sage_3', r[:1] == ['sage_rev'] and 'sage_1' in r and 'sage_3' in r, r)
+    chk('(6) チェックモードの賢者のメニューに最初の賢者(sage_rev)と従来の sage_1・sage_3', r[:1] == ['sage_rev'] and 'sage_1' in r and 'sage_3' in r, r)
     pg.context.close()
 
     # ---------- (5) ルールの初出(全ページの台本) ----------

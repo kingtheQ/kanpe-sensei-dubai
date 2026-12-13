@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """タスク106-A の動作確認(ヘッドレス)。使い方: python3 tour-src/tests/test_song106.py
-タイトルの「せつめいを きく」の下に「うたを うたう」。押すと歌詞パネル(英文のみ・21行・[開始秒,行]の表)。チャントは止めない・頭出ししない。
+タイトルの「せつめいを みる」(211で「きく」から改名)の下に「うたを うたう」。押すと歌詞パネル(英文のみ・21行・[開始秒,行]の表)。チャントは止めない・頭出ししない。
 再生位置(currentTime)に合わせて1行ずつ強調。歌詞表の時刻は初版の近似(曲51秒の中)。発音課題・採点・マイクはなし。
 実機の音・実機の自動再生・実際の歌との合い具合は確認できない(実機でキングが秒を調整する前提)。"""
 import os, sys, re
@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     open_set190(pg)
     # ---- ボタンの位置と文言 ----
     order = pg.evaluate("()=>[].map.call(document.querySelectorAll('#setPlay button'),function(b){return b.id+':'+b.textContent.replace('▶','')})")
-    chk('A1 設定の中で「せつめいを きく」の直下に「うたを うたう」・タイトルは はじめから／つづきから の2つだけ(190)', 'cNarr:せつめいを きく' in order and order.index('cSong:うたを うたう') == order.index('cNarr:せつめいを きく') + 1 and t190[:2] == ['cNew', 'cCont'] and len(t190) == 2, (order, t190))
+    chk('A1 設定の中で「せつめいを みる」の直下に「うたを うたう」・タイトルは はじめから／つづきから の2つだけ(190)', 'cNarr:せつめいを みる' in order and order.index('cSong:うたを うたう') == order.index('cNarr:せつめいを みる') + 1 and t190[:2] == ['cNew', 'cCont'] and len(t190) == 2, (order, t190))
     # ---- 歌詞表(データ) ----
     T = pg.evaluate("()=>window.SONG_LYRICS")
     ts = [r[0] for r in T]
@@ -126,11 +126,11 @@ with sync_playwright() as pw:
     pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg); pg.click('#cSong'); pg.wait_for_timeout(400)
     chk('B4 音オフ: パネルは開くが、チャントは鳴らさない・どの行も強調しない・エラーなし', not pg.evaluate("()=>document.getElementById('cmdSong').hidden") and not any(a[0] == 'play' for a in pg.evaluate("()=>window.__au")) and hl(pg)['on'] == 0 and not errs, errs)
     ctx.close()
-    # ---- 既存の動き: 「せつめいを きく」・モード選択は変わらない ----
+    # ---- 既存の動き: 「せつめいを みる」・モード選択は変わらない ----
     ctx = br.new_context(viewport={'width': 375, 'height': 667}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg)
     pg.click('#cNarr'); pg.wait_for_timeout(400)
-    chk('B5 「せつめいを きく」は従来どおり語りが流れる(歌詞パネルは開かない)', pg.evaluate("()=>window.__say.length>0") and pg.evaluate("()=>document.getElementById('cmdSong').hidden"))
+    chk('B5 「せつめいを みる」は説明の字幕が流れる(211: 声なし・歌詞パネルは開かない)', pg.evaluate("()=>!document.getElementById('narrSub').hidden") and pg.evaluate("()=>document.getElementById('cmdSong').hidden"))
     ctx.close()
     # ---- 「復習」「テスト」「測定」の語 ----
     w = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()

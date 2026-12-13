@@ -1901,16 +1901,18 @@ function clarCheck(res,T){
   if(w&&w.ok){G.clar=null;return {ack:c.tgt}}
   return {fail:1}}   /* 言い直しても通じない: 聞き返しはもうしない。7割以上でも、既存の流れ(失敗)に合流する → finish が onFail へ */
  var p=clarPick(res);return p?{ask:1,tgt:p.tgt,heard:p.heard}:null}
-/* タスク141: スタッフは聞こえた単語を発音しない(声は「Sorry?」だけ)。画面は「Sorry, cross?」で、聞こえた単語だけ約2倍・紫(.clw)。相手の台詞の文字を出さないモードでも、紫の単語は出す */
-var CLAR_SAY='Sorry?';
+/* タスク141: 画面は「Sorry, cross?」で、聞こえた単語だけ約2倍・紫(.clw)。相手の台詞の文字を出さないモードでも、紫の単語は出す
+   タスク211(キング指摘 2026-12-13): 声も画面と同じ全文「Sorry, cross?」を読む(以前は「Sorry?」だけで、紫の単語が発音されなかった)。画面の文と声の文は clarLine() の1か所から作る */
+var CLAR_PRE='Sorry, ';
+function clarLine(heard){return CLAR_PRE+heard+'?'}
 function showClarify(heard){
  clearInterval(G.typeTimer);who.textContent=whoNow()||'';msgText.textContent='';
- if(!npcHide())msgText.appendChild(document.createTextNode('Sorry, '));
+ if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));
  msgText.appendChild(el('span','clw',heard+'?'))}
 function onClarify(heard,tgt,T){
  G.clar={s:G.scene,ti:G.ti,tgt:tgt};G.phase='retry';
  showClarify(heard);spSay=true;
- say(CLAR_SAY,.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
+ say(clarLine(heard),.9,G.scene.pitch,gd(function(){spSay=false;later(300,function(){if(G.phase!=='retry')return;if(cueBlind(T))failDemo();else if(G.kick)G.kick()})}))}
 var RETRY=["Sorry, one more time?","Could you say that again, please?","Pardon? Once more, please."];
 var THANKS=["Okay.","Sure.","I see.","Right.","Got it.","Of course.","All right.","Understood.","Very well.","Certainly.","Noted."];
 /* タスク141: 相槌は、直前に使った6つと、前後の相手の台詞の言い出しと同じものを選ばない */

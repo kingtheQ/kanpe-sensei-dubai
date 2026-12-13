@@ -1,0 +1,23 @@
+/* タスク211(キング指摘 2026-12-13): 右下の四角い立体的なマイクボタンは廃止。大きなマイクのイラスト(mic-large-v1.png)そのものをボタンにする。
+   置き場所は場面の絵の右下(以前「宣言のマイク」が出ていた所)。話していいとき(live)は金色に光る。準備中(prep)はやわらかく点滅。
+   枠・背景・影はつけない。大きさは以前と同じくらい(88px)。グアム編・ドバイ編(dubai/)の見た目は変えない(tour だけ) */
+#micFab{width:88px;height:88px;background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+#micFab:active{transform:translateY(2px);box-shadow:none}
+#micFab .mic211{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;display:block;filter:drop-shadow(0 3px 0 rgba(58,42,26,.55))}
+#micFab.img211 canvas{display:none}
+#micFab:not(.img211) canvas{width:64px;height:64px}
+#micFab.prep{background:none;animation:mic211prep 1s ease-in-out infinite}
+#micFab.live{background:none;box-shadow:none;animation:mic211live .8s ease-in-out infinite}
+#micFab.live .mic211,#micFab.live canvas{filter:drop-shadow(0 0 6px #ffe600) drop-shadow(0 0 14px #ffe600) drop-shadow(0 0 2px #fff)}
+@keyframes mic211prep{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes mic211live{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#micFab.prep,#micFab.live{animation:none}}
+/* 絵の上に置いているあいだは、下の列(ボタン・ヘルプ)にマイク用の右の余白は要らない */
+body.micstage #panel .row,body.micstage #phoView .row,body.micstage .ftbox .row{padding-right:0}
+body.micstage #panel>.btn.help,body.micstage #panel>.btn.sub{margin-right:0}
+/* マイクが2つ出ないように: 耳学のカードの小さなマイク印は出さない(空のラベルは消す)。自由会話の列のマイクも見せない(要素は残し、絵のマイクが代わりに押す) */
+.cue .lab:empty{display:none}
+.ftbox .row.mic211row>.btn:not(.sub){display:none}
+/* 羽田の日本語チュートリアル(ルルのヒント)。GO！の上に出る */
+.hint211{flex:none;background:#fff8d6;color:var(--ink);border:3px solid #e0b400;border-radius:8px;padding:8px 12px;font-size:16px;line-height:1.55;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.hint211 b{display:block;font-size:12px;color:#8a6a00;letter-spacing:.06em;margin-bottom:2px}
