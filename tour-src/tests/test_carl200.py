@@ -4,7 +4,7 @@
 (2) 先生ルル登場の音: 練習の画面で先生ルルが現れるとき、短いチャイム(3音・約0.5秒)が1回だけ鳴る
 (3) 先生ルルの大きさ: 枠(#gsLulu)の80%以下
 (4) 手紙の枠: 横長(幅>高さ×1.5)・画面の幅の9割以上・手紙らしい紙(.lp)・文字は28px以上・書体は手書き風/明朝系・カンペのカード(縦長・白)ではない。
-    遭遇の種類で紙がかわる(手紙/チケット/メモ)。単語のカードに進むと元の縦長カードに戻る
+    遭遇の種類で紙がかわる(手紙/チケット/メモ)。タスク206: 単語の練習は無いので、GO のあとも便箋のまま
 マイク・実機の音・実機の書体の見えかたは確認できない。"""
 import os, sys, re, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
@@ -59,12 +59,12 @@ with sync_playwright() as pw:
         chk('4e [%s] 手紙が先生ルルの頭に重ならない' % item, r['lp'][1] + r['lp'][3] <= r['tch'][1] + 4, (r['lp'], r['tch']))
         p.screenshot(path=SHOTS + '/2_letter_%s_%d.png' % (item, vp[0]))
         if item == 'letter':
-            # 単語のカードに進むと元の縦長カードに戻る
+            # タスク206: 単語の練習は無い。GO のあとも、文のカード(便箋)のまま読む
             p.click('#panel .btn.go')
-            wait(p, "()=>document.querySelector('#mtCard.word')", 120); p.wait_for_timeout(300)
-            w = p.evaluate("()=>{var c=document.querySelector('#mtCard').getBoundingClientRect();return {w:c.width,h:c.height,sv:document.getElementById('sceneView').classList.contains('mtLetter')}}")
-            chk('4d 単語のカードでは便箋の枠をやめる(縦長のカード)', not w['sv'] and w['h'] > w['w'], w)
-            p.screenshot(path=SHOTS + '/3_word.png')
+            wait(p, "()=>__T.MT&&__T.MT.step==='read'", 30); p.wait_for_timeout(1500)
+            w = p.evaluate("()=>{var c=document.querySelector('#mtCard');return {cls:c.className,sv:document.getElementById('sceneView').classList.contains('mtLetter'),lt:!!c.querySelector('.lt')}}")
+            chk('4d GO のあとも便箋のまま(単語カードには変わらない)', w['sv'] and w['lt'] and 'word' not in w['cls'], w)
+            p.screenshot(path=SHOTS + '/3_read.png')
         p.close()
 if bad:
     print('NG %d件' % len(bad)); sys.exit(1)

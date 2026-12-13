@@ -6,7 +6,8 @@
 #carlEnc.on .ceIn{visibility:visible}
 #carlEnc .ceWin{flex:1;min-height:0;border:5px double #f4f1e8;border-radius:6px;background:#0a0e22;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;box-sizing:border-box;position:relative;overflow:hidden;cursor:pointer}
 #carlEnc .ceBot{position:relative;flex:none}   /* タスク200: 会話枠は下の固定位置。選択肢は枠の上に重ねる(枠の位置・大きさは選択肢の有無で変わらない) */
-#carlEnc .ceFig{position:relative;width:min(70vw,300px);max-height:100%;aspect-ratio:1/1}
+#carlEnc .ceBg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}   /* タスク206: 練習の画面と同じ黒板の教室 */
+#carlEnc .ceFig{position:relative;z-index:1;width:min(70vw,300px);max-height:100%;aspect-ratio:1/1}
 #carlEnc .ceFig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none}
 #carlEnc .ceFig img.on{opacity:1}
 #carlEnc .ceFig.pop{animation:cePop .2s steps(2,end)}
@@ -44,3 +45,14 @@
 #mtCard.letter.lt-ticket .lstamp,#mtCard.letter.lt-ticket .lseal,#mtCard.letter.lt-memo .lstamp,#mtCard.letter.lt-memo .lseal{display:none}
 #mtCard.letter.lt-memo .lp{background:#fff4a8;border-color:#a88a1a;box-shadow:inset 0 0 0 4px #fff4a8,inset 0 0 0 6px #d9c35a}
 #mtCard.letter.lt-memo .lt{color:#3b3210}
+
+/* ===== タスク206: カールの画面の背景は練習の画面と同じ教室。先生ルルはその場に出てくる(左・カードのほう=右を向く)。「読む」で練習へ進むときは、カールの画面をゆっくり消す ===== */
+#carlEnc .ceLu{position:absolute;left:3%;bottom:6px;width:30%;aspect-ratio:84/87;z-index:2;opacity:0;pointer-events:none;transform:scaleX(-1)}
+#carlEnc .ceLu.on{opacity:1;animation:ceLuIn .25s steps(3,end)}
+#carlEnc .ceLu img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated}
+@keyframes ceLuIn{0%{transform:scaleX(-1) translateY(14px);opacity:0}100%{transform:scaleX(-1)}}
+#carlEnc .ceWin.lu .ceFig{width:min(58vw,260px);margin-left:30%}
+#carlEnc.out{pointer-events:none;opacity:0;transition:opacity .4s linear}
+@media (prefers-reduced-motion:reduce){#carlEnc .ceLu.on{animation:none}#carlEnc.out{transition:none}}
+#carlEnc .ceWin{align-items:flex-end;padding-top:0;padding-bottom:4%}   /* タスク206: 教室の床に立つ(背景なしの黒では上寄せだった) */
+#carlEnc .ceLu{bottom:4%}

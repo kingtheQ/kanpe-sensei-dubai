@@ -31,6 +31,9 @@ DOC = os.path.join(ROOT, 'docs', 'voice-assignment.md')
 LULU = {'voice': 'en-US-AnaNeural', 'pitch': '-6%', 'rate': 1.15, 'base': 0.95}
 AZ_OUT = {'fmt': 'hi', 'gain': 1.25}
 TEACHER = {'voice': 'en-GB-ThomasNeural', 'pitch': ''}  # 同上。話者ID eikai_teacher
+# タスク206(2026-12-13 キング実機: カールの声が機械音だった=表に行が無く端末の読み上げに落ちていた)。カールおじさん(話者ID carl)＝年配男性の声。
+# 先生(Thomas)・賢者(Alfie)とは別の声。性別は男(表の男声)・標準 Neural。ピッチを少し下げて年配らしく。話者IDは carl.js の say(...,'carl')。表(docs/voice-assignment.md)の場面の話者ではないので、azv_payload で足す。
+CARL = {'voice': 'en-US-ChristopherNeural', 'pitch': '-8%'}
 FORBIDDEN = ('en-GB-MaisieNeural', 'en-US-AvaNeural')   # キングがルル候補として却下した声。NPCにも使わない
 SAGE = {'voice': 'en-GB-AlfieNeural', 'pitch': ''}       # 達人賢者(タスク134・PM指定。先生とは別の声)。専用扱いにはしない(表の2行が同じ声を使っているため。docs/voice-assignment.md)
 RESERVED = (LULU['voice'], TEACHER['voice'])            # 本人以外に使わない声
@@ -460,7 +463,13 @@ def azv_payload(D, order=None):
     rate['lulu'] = LULU['rate']   # タスク154: ルルの .95 の台詞を 1.15 に(check.js の聞き比べ「Ana 速め 1.15」と同じ SSML rate +15%)
     dec = {'lulu': {'v': LULU['voice'], 'p': LULU['pitch'], 'r': LULU['rate'], 'base': LULU['base']}, 'fmt': AZ_OUT['fmt'], 'gain': AZ_OUT['gain']}   # タスク171: 決定値の1か所
     assert out.get('lulu') == LULU['voice'], 'ルルの声が決定値と違う'
-    return {'sp': out, 'pitch': {'lulu': LULU['pitch']}, 'rate': rate, 'dec': dec}, rep
+    # タスク206: カールおじさんの声(話者ID carl)。場面の話者ではないので上の検査(check)の外で足し、ここで決まりを確かめる
+    vg = voice_gender_map(parse_table())
+    assert VOICE_RE.match(CARL['voice']) and CARL['voice'] not in FORBIDDEN and CARL['voice'] not in RESERVED, 'カールの声が決まりに合わない'
+    assert CARL['voice'] != SAGE['voice'], 'カールの声が賢者と同じ'
+    assert vg.get(CARL['voice']) == 'm', 'カールの声は男声の表にある声'
+    out['carl'] = CARL['voice']; out_pitch = {'lulu': LULU['pitch'], 'carl': CARL['pitch']}
+    return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec}, rep
 
 
 def report_md(rep):

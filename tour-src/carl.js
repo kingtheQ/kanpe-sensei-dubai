@@ -7,16 +7,20 @@
      ▶ あとで → 罰なし。行こうとしていた場所へそのまま入る。数えた回数はそのままなので、後の移動でまた来る。
    ・名前: はじめは「おじいさん」。3回目の遭遇で本人が名乗り、以後「カール」。遭遇スクリプトは3回分(手紙／チケット／伝言メモ)。4回目以降は3つを順に使い回す。
    ・この画面に出す言葉: カールの台詞と選択肢は英語(場面の台詞・選択肢を英語だけにする決まり)。話し手の札だけ日本語(既存の場面の札と同じ)。数・点数は出さない。
-   ・カールの声は声の割り当て表に行がないので、従来の読み上げ(低め・ゆっくり)。表に足すかは PM が決める。
+   ・タスク206: カールの声は voice_data.py の CARL(年配男性の Azure の声)。以前は表に行が無く端末の読み上げに落ちていた。
+   ・タスク206: 背景は黒でなく、練習の画面と同じ場所(黒板の教室の絵)。「読む」を選ぶと、カールが手紙を渡し、先生ルルがその場に出てきて「一緒に読もう」と言う → 同じ背景のまま練習へ。
    ・この画面は tour/(161の練習の部品があるページ)だけで起きる。チェックモードの点検パネルから直接呼べる(carlTest)。 */
 var CARL={
  dir:'assets/art/carl/',
  img:{base:'carl-base.png',offer:'carl-offer.png',smile:'carl-smile.png',surprise:'carl-surprise.png',dazed:'carl-dazed.png'},
  who:{anon:'おじいさん',named:'カール'},
- rate:.85,pitch:.7,          /* カールの声(従来の読み上げ) */
+ rate:.85,pitch:.7,          /* カールの声: 声そのものは voice_data.py の CARL(Azure)。rate=速さ。pitch は Azure が使えず端末の読み上げに落ちたときだけ効く */
  gapMs:700,                  /* 台詞を言い終えてから次の台詞までの間(タップで早送り) */
  choice:{read:"Sure! I'll read it.",later:'Sorry, maybe later.'},
  later:[['base','Oh, all right. Maybe next time.']],
+ /* タスク206: 橋渡し(「読む」のあと)。カールが手紙を渡す → ルルがその場に出てきて「一緒に読もう」。{sp:'lulu'}=ルルの台詞(札は「ルル」・ルルの声) */
+ bridge:[['offer','Thank you! Here you are.'],['offer','Let\'s read it together!',{sp:'lulu'}]],
+ luWho:'ルル',
  /* 台詞 = [顔, 英語, {name:1 = この台詞から名前の札にかわる}] */
  scripts:[
   {item:'letter',
@@ -56,16 +60,25 @@ function carlReady(){
 function carlMove(id){if(!carlReady()||!carlDue())return false;carlMeet(carlSv().n,id);return true}
 /* ---- 画面 ---- */
 function carlImg(f){var i=new Image();i.alt='';i.draggable=false;i.src=CARL.dir+CARL.img[f];return i}
+/* タスク206: 背景。練習の画面(mouth.js の mthTeach)と同じ黒板の教室の絵を、カールの画面にも敷く(黒い背景から明るい教室へ瞬間移動しないように)。
+   複製元(強化合宿のフォニックス画面の絵)が無いときは何も敷かない(従来の暗い背景) */
+function carlBackdrop(){
+ try{var src=document.querySelector('#phoView .phostage > svg:not(#phoLips)');if(!src)return null;
+  var bg=src.cloneNode(true);bg.removeAttribute('id');bg.setAttribute('class','ceBg');bg.setAttribute('aria-hidden','true');
+  var bl=bg.querySelector('.lulu');if(bl&&bl.parentNode&&bl.parentNode.parentNode)bl.parentNode.parentNode.removeChild(bl.parentNode);
+  return bg}catch(e){return null}}
 function carlBuild(){
  var o=document.getElementById('carlEnc');if(o&&o.parentNode)o.parentNode.removeChild(o);
  var r=el('div','');r.id='carlEnc';r.setAttribute('role','dialog');r.setAttribute('aria-label','encounter');
  var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
  Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
- win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
+ var bd=carlBackdrop();if(bd)win.appendChild(bd);
+ var lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.src=MTH.teacher;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
+ win.appendChild(lu);win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
  var bot=el('div','ceBot');bot.appendChild(say);bot.appendChild(opts);   /* タスク200: 会話枠(say)は下の固定位置。選択肢(opts)はその上に重ねて出す(枠は動かさない) */
  inn.appendChild(win);inn.appendChild(bot);r.appendChild(inn);
  var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
- return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts}}
+ return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts,lu:lu,bd:!!bd}}
 function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
  CE.ui.fig.classList.remove('pop');void CE.ui.fig.offsetWidth;CE.ui.fig.classList.add('pop')}
 function carlWho(){var c=carlSv();return c.named?CARL.who.named:CARL.who.anon}
@@ -77,10 +90,17 @@ function carlLines(list,done){
   if(i>=list.length){CE.ui.nx.classList.remove('on');CE.tap=null;done();return}
   var L=list[i],moved=false;
   if(L[2]&&L[2].name){var c=carlSv();c.named=1;storeSave()}
-  carlFace(L[0]);CE.ui.who.textContent=carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent});
+  var lulu=!!(L[2]&&L[2].sp==='lulu');
+  carlFace(L[0]);CE.ui.who.textContent=lulu?CARL.luWho:carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent,sp:lulu?'lulu':'carl'});
+  if(lulu)carlLuShow();
   function go(){if(moved||!CE||CE.tok!==tok)return;moved=true;clearTimeout(CE.tm);CE.tap=null;stopSay();step(i+1)}
   CE.tap=go;   /* 読み上げ中でもタップで次へ */
-  say(L[1],CARL.rate,CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},'carl')})(0)}
+  say(L[1],lulu?AZV.luStd:CARL.rate,lulu?1.35:CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},lulu?'lulu':'carl')})(0)}
+/* 先生ルルがその場に出てくる(合図のチャイムは1回だけ。そのあとの練習の画面では鳴らさない) */
+function carlLuShow(){
+ if(!CE||CE.ui.lu.classList.contains('on'))return;
+ CE.ui.lu.classList.add('on');CE.ui.lu.parentNode.classList.add('lu');CE.lulu=1;
+ if(!CE.after&&typeof carlTeachChime==='function'){carlTeachChime();CE.chimed=1}}
 /* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出して読み上げる */
 function carlChoose(){
  var box=CE.ui.opts;box.textContent='';box.hidden=false;var btns=[],cur=0;
@@ -105,16 +125,21 @@ function carlMeet(n,dest){
  CE.theme=carlTheme();
  setTimeout(function(){if(!CE||CE.sc!==sc)return;ui.root.classList.remove('flash');ui.root.classList.add('on');ui.say.hidden=false;
   carlLines(sc.meet,carlChoose)},560)}
-function carlClose(){var c=CE;CE=null;if(c&&c.tm)clearTimeout(c.tm);stopSay();var r=document.getElementById('carlEnc');if(r&&r.parentNode)r.parentNode.removeChild(r);if(G.view==='carl')G.view='map';return c}
+/* fade=true(練習へ進むとき): 下に練習の画面ができるあいだ、カールの画面をゆっくり消す(背景が同じなので、場面が切りかわった感じが出ない) */
+function carlClose(fade){var c=CE;CE=null;if(c&&c.tm)clearTimeout(c.tm);stopSay();var r=document.getElementById('carlEnc');
+ if(r&&r.parentNode){if(fade){r.classList.add('out');setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r)},450)}else r.parentNode.removeChild(r)}
+ if(G.view==='carl')G.view='map';return c}
 /* 行こうとしていた場所へ(チェックモードから直接呼んだときは地図へ) */
 function carlGo(dest){if(dest&&PBY[dest]){G.view='map';enterPlace(dest)}else showMap()}
 /* ▶ あとで: 罰なし。数えた回数はそのまま(後の移動でまた来る) */
 function carlLater(){CE.ui.opts.hidden=true;carlLines(CARL.later,function(){var c=carlClose();carlGo(c&&c.dest)})}
 /* ▶ 読む: 161の練習へ。読む文だけ差しかえる(GO の画面の黒板の文も、この文になる) */
 function carlRead(){
- var c=carlClose(),sc=c.sc;
- CARL_RUN={n:c.n,sc:sc,dest:c.dest};carlMth(sc);
- mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})}
+ CE.ui.opts.hidden=true;
+ carlLines(CARL.bridge,function(){
+  var chimed=CE.chimed,c=carlClose(true),sc=c.sc;
+  CARL_RUN={n:c.n,sc:sc,dest:c.dest,chimed:chimed?1:0};carlMth(sc);
+  mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})})}
 function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
  if(sc){MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
 /* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
@@ -123,7 +148,7 @@ function carlDone(){
  var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);c.sc=0;c.sth=carlSth(c.n);storeSave();
  showMap();try{Snd.go(null)}catch(e){}
  CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
- var ui=CE.ui;ui.root.classList.add('on');
+ var ui=CE.ui;ui.root.classList.add('on');ui.lu.classList.add('on');ui.lu.parentNode.classList.add('lu');   /* ルルは練習のあともその場にいる */
  ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
  ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
  carlLines(r.sc.thanks,function(){var e=carlClose();carlGo(e&&e.dest)})}

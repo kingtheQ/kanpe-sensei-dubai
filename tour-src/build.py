@@ -1948,8 +1948,8 @@ def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差
      "  if(typeof mthOn==='function'&&mthOn()){\n"
      "   if(mthMicWait(start))return;   /* 直前の声が鳴りやんでから、少し空けてマイクを開く */\n"
      "   if(mthRecNow()){   /* ビフォー/アフター: 認識を使わず録音だけ(同時にマイクを2つ開かない) */\n"
-     "    var q=mthRecListen(function(){if(rec===q&&listening)micLive(act)},function(res){if(rec!==q)return;rec=null;listening=false;Snd.duck(0);if(!alive())return;setIdle();mthTakeDone(GS.cur,res)});\n"
-     "    if(q){rec=q;listening=true;micPrep(act);Snd.duck(1);later(1500,function(){if(rec===q&&listening&&act.classList.contains('prep'))micLive(act)});return}}}\n"
+     "    var q=mthRecListen(function(){if(rec===q&&listening){micLive(act);if(typeof mthBeep==='function')mthBeep()}},function(res){if(rec!==q)return;rec=null;listening=false;Snd.duck(0);if(!alive())return;setIdle();mthTakeDone(GS.cur,res)});\n"
+     "    if(q){rec=q;listening=true;micPrep(act);Snd.duck(1);return}}}\n"
      "  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n")
     o = rep(o, "   if(rs.isFinal){got=true;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};",
      "   if(rs.isFinal){got=true;if(typeof mthAlt==='function')alt=mthAlt(rs,tgToks)||alt;finish(alt.transcript,alt.confidence)}\n   else{lastInt=alt.transcript;heardEl.textContent=lastInt}};")

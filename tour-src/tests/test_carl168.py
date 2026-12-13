@@ -95,7 +95,7 @@ def run161(p, sec=180):
         p.wait_for_timeout(100)
         s = p.evaluate("()=>__T.MT&&__T.MT.step")
         if s and (not steps or steps[-1] != s): steps.append(s)
-        if p.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('#panel .mtCmp .btn.go'),function(x){return !x.hidden&&!x.disabled})[0];if(b){b.click();return 1}return 0}"): break
+        if steps and p.evaluate("()=>!__T.MT||(__T.CE&&__T.CE.after)"): break   # タスク206: 文を読む→重ね聞き→おわり(聞き比べの OK はない)
     return card, steps
 def open_map(p, url):
     p.goto(url); p.wait_for_timeout(1500)
@@ -163,7 +163,7 @@ with sync_playwright() as pw:
     p.click('#carlEnc .ceOpt[data-k="read"]')
     wait(p, "()=>__T.G.view==='scene'&&__T.GS&&__T.GS.mth", 20)
     card, steps = run161(p)
-    chk('C2 ▶ 読む: 161の練習がカールの文でそのまま通る(before→show→you→words→after→cmp)', card == 'Thank you for the tea. See you soon.' and steps == ['before', 'show', 'you', 'words', 'after', 'cmp'], (card, steps))
+    chk('C2 ▶ 読む: 161の練習がカールの文でそのまま通る(文を読む→重ね聞き。タスク206)', card == 'Thank you for the tea. See you soon.' and steps == ['read'], (card, steps))
     wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=1", 20); p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/c_bkk_thanks.png')
     j = p.evaluate("()=>window.__jing.slice()"); c2 = ce(p)
     chk('C3 読み終わり: クリア音 → カールが喜ぶ', 'clear' in j and c2['log'][0].startswith('smile'), (j, c2['log']))

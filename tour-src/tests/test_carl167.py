@@ -6,7 +6,7 @@
 (4) 遭遇: 目安に届いたあとの「場所の移動」(地図で別の場所へ歩く)で、地図の音が止まり、テーマ(11音・約1.7秒)が鳴り、カールが現れる
     (驚き→基本→差し出す)。話し手の札は「おじいさん」。選択肢は英語2行・▶ は選んでいる行だけ
 (5) ▶ あとで: 罰なし。行こうとしていた場所に入る。save.carl は変わらない。次の移動でまた来る
-(6) ▶ 読む: 161の練習(ビフォー→口の実演→1語ずつ→アフター→聞き比べ)が、カールの文で通る → クリア音 → カールが喜ぶ → 行こうとしていた場所へ。
+(6) ▶ 読む: 手紙を渡す→ルルが出てくる→練習(文を読む→重ね聞き。単語の練習はしない・タスク206)が、カールの文で通る → クリア音 → カールが喜ぶ → 行こうとしていた場所へ。
     save.carl: n=1・lu=0・th は4〜6
 (7) チェックモード: 点検パネルの「カール 1〜4回目」で直接呼べる。2回目=チケット(ボケ顔をはさむ)・3回目=伝言メモで名乗る(札がおじいさん→カール)。
     記録は chk1: 側だけ。161の「口の形」から入ると元の文のまま。ドーハのページにもカールの入口がある(タスク168で全都市へ広げた)
@@ -58,7 +58,7 @@ def wait(p, js, sec=60):
 def ce(p): return p.evaluate("()=>{var c=__T.CE;var e=document.getElementById('carlEnc');return {open:!!e,on:!!e&&e.classList.contains('on'),who:e?e.querySelector('.who').textContent:'',en:e?e.querySelector('.en').textContent:'',"
                              "face:c&&c.face,log:c?c.log.map(function(l){return l.f}):[],opts:e?[].map.call(e.querySelectorAll('.ceOpt'),function(b){return [b.querySelector('.nm').textContent,b.classList.contains('sel')]}):[]}}")
 def run161(p, sec=180):
-    """161の練習を最後(聞き比べの OK)まで進める"""
+    """カールの練習を最後(文を読む→重ね聞き→おわり。タスク206)まで進める"""
     wait(p, "()=>document.querySelector('#panel .btn.go')&&!document.querySelector('#panel .btn.go').disabled", 30)
     card = p.evaluate("()=>{var m=document.querySelector('#mtCard .ms');return m?m.textContent:''}")
     p.click('#panel .btn.go')
@@ -67,8 +67,7 @@ def run161(p, sec=180):
         p.wait_for_timeout(100)
         s = p.evaluate("()=>__T.MT&&__T.MT.step")
         if s and (not steps or steps[-1] != s): steps.append(s)
-        ok = p.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('#panel .mtCmp .btn.go'),function(x){return !x.hidden&&!x.disabled})[0];if(b){b.click();return 1}return 0}")
-        if ok: break
+        if steps and p.evaluate("()=>!__T.MT||(__T.CE&&__T.CE.after)"): break   # タスク206: 文を読む→重ね聞き→おわり(聞き比べの OK はない)
     words = p.evaluate("()=>__T.MTH.words.slice()")
     return card, steps, words
 
@@ -153,8 +152,8 @@ with sync_playwright() as pw:
     p.wait_for_timeout(500); p.screenshot(path=SHOTS + '/e_read_go.png')
     card, steps, words = run161(p)
     chk('6a ▶ 読む: 161の練習の黒板にカールの手紙の文が出る', card == 'Thank you for the tea. See you soon.', card)
-    chk('6b 161の流れがそのまま通る(ビフォー→口の実演→you→1語ずつ→アフター→聞き比べ)', steps == ['before', 'show', 'you', 'words', 'after', 'cmp'], steps)
-    chk('6c 1語ずつの語はカールの文から(thank you for the tea see soon)', words == ['thank', 'you', 'for', 'the', 'tea', 'see', 'soon'], words)
+    chk('6b 流れは「文を読む」だけ(単語ごとの練習・口の実演・聞き比べの段は出ない。タスク206)', steps == ['read'], steps)
+    chk('6c 単語の練習の段(words)・単語カードは出ない', 'words' not in steps and 'you' not in steps and 'show' not in steps, steps)
     wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=1", 20)
     p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/f_thanks.png')
     c = ce(p); j = p.evaluate("()=>window.__jing.slice()")
@@ -187,7 +186,7 @@ with sync_playwright() as pw:
     card, steps, words = run161(p)
     wait(p, "()=>__T.CE&&__T.CE.after", 20)
     wait(p, "()=>!document.getElementById('carlEnc')", 30)
-    chk('7b 2回目=チケット: 黒板の文 "Your gate is twelve. Thank you!"・最後まで通る', card == 'Your gate is twelve. Thank you!' and steps[-1] == 'cmp', (card, steps))
+    chk('7b 2回目=チケット: 黒板の文 "Your gate is twelve. Thank you!"・最後まで通る', card == 'Your gate is twelve. Thank you!' and steps == ['read'], (card, steps))
     # 3回目(伝言メモ・名乗る)
     via_panel('カール 3回目')
     wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 30)

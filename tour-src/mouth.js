@@ -1,5 +1,7 @@
 /* ===== フォニックス体験(タスク161・試作版): 口の形のアニメーション＋ルルの実演。入口はカールおじさんの遭遇(carl.js)だけ =====
    ・タスク202で、点検パネルの「口の形」の入口は消した(チェックモードもカールの遭遇と同じ入口)。mthEnter はカールの練習が呼ぶ。camp.js の gsReady が mthTake() で入口の合図を1回だけ受けとる。
+   ・タスク206(2026-12-13 キング決定): カールの練習は「手紙の文を読む → 先生ルルと自分の声を重ねて聞く(タスク204)」だけ。単語ごとの口の形・発音の階段(旧②〜④・⑥)は流れから外した。
+     部品(口のパネル mthMouth・口まね mthSay・単語カード mthCardWord・旧①〜⑥の関数)は、将来の別場面(フォニックスの1語練習)用に残してあるが、本番は通らない(MTH.flow==='read')。'old' にすると従来の流れが通る(常設テスト用)。
    ・対象音は [juː](u-e)だけ。教材は1セット: 仕上げの文 MTH.sent と、その単語列 MTH.words。口のアニメは [juː] のある語(MTH.anim)だけ。
    ・流れ(文→単語→文): ①ビフォー録音(文) → ②口の形の実演(大きな口のパネル＋お手本 "you") → ③ "you" の口まね → ④1語ずつ(カード＋お手本＋口まね)
      → ⑤アフター録音(文) → ⑥聞き比べ(ビフォー→アフターを続けて再生。各再生ボタンつき)。
@@ -31,7 +33,9 @@ var MTH={
  micGapMs:300,                                      /* 直前の声(読み上げ)が鳴りやんでから、マイクを開くまで空ける間 */
  noResCap:3,                                        /* 単語で「聞き取れなかった」が続いたら、この回数で止まらず先へ */
  weak:{a:'ə',of:'əv'},                              /* 弱形(文中の音)で練習する語。Azure の IPA。端末の読み上げは azvoice.js の weakNat */
- lines:{before:'Try this one.',show:'Watch my mouth.',again:'One more time.',skip:'See you next time.',you:'Your turn!',words:'Now, word by word.',
+ flow:'read',                                      /* タスク206: 'read'=手紙の文を読む→重ね聞き(カールの練習。いまの本番) / 'old'=単語練習つきの従来の流れ(将来の別場面用の部品。常設テストだけが使う。本番は 'read' のまま) */
+ start:{beep:true,midi:84,len:.07,vol:.05},        /* タスク206: 録音が実際に始まった瞬間の短い合図(ピッ)。これを聞いてから話す。false で無音(表示だけ) */
+ lines:{read:'Your turn!',before:'Try this one.',show:'Watch my mouth.',again:'One more time.',skip:'See you next time.',you:'Your turn!',words:'Now, word by word.',
         after:'Now, the whole sentence.',cmp:'Listen. Before...',cmp2:'And after!',react:'Wow! Great job!'}};
 var MTHQ=0,MT=null;
 function mthEnter(go){MTHQ=Date.now();go()}
@@ -139,8 +143,9 @@ function mthLine(text,cb){who.textContent='Lulu';setMsgInstant(text,'Lulu');spSa
 function mthWarm(){
  try{if(typeof AZV==='undefined'||!AZV||!AZV.prep)return;
   var L=[],seen={};function add(t,r){var k=t+'|'+r;if(!seen[k]){seen[k]=1;L.push([t,r])}}
-  Object.keys(MTH.lines).forEach(function(k){add(MTH.lines[k],MTH.rateLine)});
-  add('you',MTH.rateDemo);MTH.words.forEach(function(w){add(w,MTH.anim[w]?MTH.rateDemo:MTH.rateWord)});
+  if(MTH.flow==='old'){Object.keys(MTH.lines).forEach(function(k){add(MTH.lines[k],MTH.rateLine)});
+   add('you',MTH.rateDemo);MTH.words.forEach(function(w){add(w,MTH.anim[w]?MTH.rateDemo:MTH.rateWord)})}
+  else ['read','again'].forEach(function(k){add(MTH.lines[k],MTH.rateLine)});   /* タスク206: 使う台詞だけ(単語のお手本は作らない) */
   var i=0,N=2;function nxt(){
    if(!MT||i>=L.length)return;var q=L[i++],pr=AZV.prep(q[0],q[1],1.35,'lulu');
    if(!pr){nxt();return}
@@ -209,8 +214,16 @@ function mthRecListen(onLive,onDone){
    }else if(el0>4000){finish(true);return}          /* 音量が測れない(解析が動かない)ときは、決めた長さ(4秒)で終わる。声が入ったかは分からない(voiced=null) */
    if(el0>MTH.recMaxMs){if(voiced===null&&rms>=0)voiced=false;finish(true)}},50);
   if(onLive)onLive()
- },function(){st.fin=true;onDone({blob:null,ms:0,voiced:false,err:'mic'})})}catch(e){return null}
+ },function(){st.fin=true;onDone({blob:null,ms:0,voiced:false,err:'mic'})});
+  setTimeout(function(){if(!st.stream&&!st.fin){st.fin=true;onDone({blob:null,ms:0,voiced:false,err:'mic'})}},12000)   /* タスク206: マイクが開かないまま12秒たったら先へ(「聞いています」を出したまま止まらない) */
+ }catch(e){return null}
  return st}
+/* タスク206: 録音が実際に始まった瞬間の合図(短い「ピッ」。表示の「聞いています」と同時)。マイクが開くまでの遅れ(許可・端末による)を、合図で正しく伝える。音を鳴らせたら true */
+function mthBeep(){
+ var T=MTH.start;if(!T||!T.beep)return false;
+ var ok=false;try{ok=!!(typeof Snd!=='undefined'&&Snd.notes&&Snd.notes([[0,440*Math.pow(2,(T.midi-69)/12),T.len,'triangle',T.vol]]))}catch(e){}
+ if(MT){MT.beeps=(MT.beeps||0)+1;if(MT.log)MT.log.push({beep:ok,t:performance.now()})}
+ return ok}
 function mthValid(r){return !!(r&&r.blob&&r.blob.size>=MTH.recMinBytes&&r.voiced!==false)}
 /* 録れた声を受けとる。空(無音・録れていない)なら、褒めずに「One more time.」で録り直し(上限 maxRetake 回)。上限を超えたら先へ(その声は使わない) */
 function mthTakeDone(it,r){
@@ -227,9 +240,14 @@ function mthRun(){
  MT={gs:GS,rec:{},saved:{},played:[],log:[],sync:[],step:'',busy:0};
  try{if(typeof AZV!=='undefined'&&AZV){AZV.weak=MTH.weak;AZV.weakOn=true}}catch(e){}   /* 164: 1語の a・of は文中の弱形で読む */
  if(!GS.mtCard)mthCardInit();
- mthWarm();mthStep1()}
+ mthWarm();if(MTH.flow==='old')mthStepOld1();else mthStep1()}
 function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
-function mthStep1(){   /* ① ビフォー録音 */
+function mthStep1(){   /* タスク206: 手紙の文を読む → 録った直後に、先生ルル(左)と自分の声(右)を重ねて聞く(タスク204) → おわり。単語の練習はしない */
+ mthStep('read');mthCardSent();mthOvWarm('after');
+ mthLine(MTH.lines.read,function(){gsPlayList([mthTakeItem('after',MTH.lines.read)],function(){mthOverlay('after',mthFin)})})}
+function mthFin(){later(300,function(){if(MT)gsEnd()})}   /* 重ね聞きのあと、そのまま終わり(カールの画面へ)。聞き比べの画面は出さない */
+/* ---- 以下 旧①〜⑥はタスク206でカールの流れから外した(将来の別場面用に部品だけ残す。MTH.flow==='old' のときだけ通る=常設テストだけ。本番は通らない) ---- */
+function mthStepOld1(){   /* (旧)① ビフォー録音 */
  mthStep('before');mthCardSent();mthOvWarm('before');
  mthLine(MTH.lines.before,function(){gsPlayList([mthTakeItem('before',MTH.lines.before)],function(){mthOverlay('before',mthStep2)})})}
 function mthStep2(){   /* ② 口の形の実演: 大きな口のパネル(下の枠)。カードには "you" */

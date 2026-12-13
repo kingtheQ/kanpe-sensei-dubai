@@ -25,7 +25,8 @@ from playwright.sync_api import sync_playwright
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else '/tmp/m161'
 os.makedirs(SHOTS, exist_ok=True)
 HOOK = "requestAnimationFrame(frame);\n})();"
-CAMPJS = ("window.__campOpen=function(v){if(MODE!=='camp')setMode('camp');G.at='camp';showMap();G.evCont=null;startVid(PBY.camp,v||'camp_demo1',null)};"   # タスク202: 点検パネルの旧デモ入口を消したので、テストだけが合宿の場面・部品(カールの練習が使う)を直接開く
+CAMPJS = ("MTH.flow='old';"   # タスク206: このテストは単語練習つきの従来の流れ(将来の別場面用の部品)を確かめる。本番(カール)は MTH.flow='read'
+          "window.__campOpen=function(v){if(MODE!=='camp')setMode('camp');G.at='camp';showMap();G.evCont=null;startVid(PBY.camp,v||'camp_demo1',null)};"   # タスク202: 点検パネルの旧デモ入口を消したので、テストだけが合宿の場面・部品(カールの練習が使う)を直接開く
           "window.__rhyOpen=function(){rhyEnter(function(){window.__campOpen()})};window.__mthOpen=function(){mthEnter(function(){window.__campOpen()})};")
 EXPOSE = ("window.__T={G:G,save:save,PBY:PBY,PREF:PREF,Snd:Snd,MTH:MTH,say:say,"
           "get GS(){return typeof GS!=='undefined'?GS:null},get MT(){return typeof MT!=='undefined'?MT:null},get AZV(){return typeof AZV!=='undefined'?AZV:null}};")
