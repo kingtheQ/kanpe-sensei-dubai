@@ -57,7 +57,7 @@ def add(D):
         ev('hnd_ev_meal_' + k, 'Lulu', v['bg'], 'lulu', '', [
             T("King, listen! That is your voice! Everyone on the plane can hear you!",
               "キング、聞いて！いまのキングの声だよ！飛行機のみんなに聞こえてる！",
-              "Really? I am so shy!", "ほんとに？はずかしい！"),
+              "Really? I'm so embarrassed!", "ほんとに？はずかしい！"),
             T("You sound like a real captain. I am so proud of you!",
               "本物の機長みたいだったよ。わたし、ほこらしい！",
               "Thank you, Lulu. Now, let's eat!", "ありがとう、ルル。さあ、食べよう！")],

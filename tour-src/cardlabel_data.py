@@ -151,7 +151,7 @@ fra_cafe1:2 plan | photo=Photo | look=Just look
 fra_shop1:2 shop | small=Smaller | big=Bigger
 fra_hotel1:3 dine | rest=Restaurant | room=Room
 fra_dep_board1:2 status | yes=Found it | where=Where?
-fra_dep_ticket1:2 seat | yes=Reserve | no=No
+fra_dep_ticket1:2 seat | yes=Reserve | rack=Near bags
 fra_dep_train1:2 luggage | up=Overhead | keep=Feet
 hnl_form1:2 declare | no=None | yes=Some
 hnl_bag1:2 help | cart=Cart | heavy=Heavy

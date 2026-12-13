@@ -67,7 +67,7 @@ def add(D):
         OT("Nairobi, nice. Is this a business trip?", "ナイロビですか、いいですね。お仕事ですか。", [
             O('world', "No. We are traveling around the world.", "いいえ。世界を旅しています。", card='世界一周', ico='🌏',
               rep=("Around the world? Wow.", "世界一周？わあ。")),
-            O('vacation', "No. We are on vacation.", "いいえ。休暇で来ています。", card='休暇', ico='🏖️',
+            O('vacation', "No. We are on vacation.", "いいえ。休暇で行きます。", card='休暇', ico='🏖️',
               rep=("A vacation. Lovely.", "休暇ですね。すてきです。"))],
            cards=1, fork={'tw': ['business trip']}),
         ("Wonderful. Please look at the camera.", "すばらしい。カメラを見てください。", "*Like* *this*?", "こうですか。"),
@@ -170,7 +170,7 @@ def add(D):
          star("Yes. Lulu found it at this gate. She kept it safe in her bag."), "はい。ルルがこのゲートで拾いました。ずっとカバンの中で大切に持っていました。"),
         OT("It is the same one! It traveled around the world with you. How can I thank you?",
            "同じものです！あなたたちと世界をひとまわりしたんですね。どうお礼をしたらいいでしょう。", [
-            O('home', "No thanks. I am just happy it is home.", "お礼はいりません。帰ってこられて、うれしいだけです。", card='お礼はいらない', ico='🏠',
+            O('home', "No need to thank us. I am just happy it is home.", "お礼はいりません。帰ってこられて、うれしいだけです。", card='お礼はいらない', ico='🏠',
               rep=("You are very kind. My son will be so happy.", "とても親切な方ですね。息子がどんなに喜ぶでしょう。")),
             O('son', "Please give it to your son. Thank you for waiting.", "息子さんにわたしてあげてください。待っていてくれて、ありがとう。", card='息子さんへ', ico='🧒',
               rep=("I will. He will take it to bed tonight, I am sure.", "そうします。今夜はきっと、ベッドに持っていきますよ。"))],

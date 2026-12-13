@@ -88,9 +88,9 @@ SIG = {
  'lis': ("Everything is better with a warm tart and no hurry.", "温かいタルトとのんびり。それだけで全部うまくいくの。"),
  'nyc': ("Slow down, my friend. The sunset is not going anywhere.", "ゆっくりね、友だち。夕日は逃げないよ。"),
  'hon': ("Breathe in, breathe out, and the day gets softer.", "吸って、吐いて。一日がやわらかくなるよ。"),
- 'syd': ("No worries, mate. The next coffee is on me!", "気にしないで。次のコーヒーはおごるよ！"),
+ 'syd': ("Good on you, mate! The next coffee is on me!", "すごいね！次のコーヒーはおごるよ！"),
  'sin': ("Come hungry, and we will do the rest!", "おなかを空かせて来て。あとは任せて！"),
- 'bkk': ("A garland is for luck, so wear it all the way home.", "花飾りは幸運のおまもり。家に着くまで着けていてね。"),
+ 'bkk': ("A garland is for luck, so wear it today and keep the luck with you.", "花飾りは幸運のおまもり。今日はこれを着けて、幸運を持っていってね。"),
 }
 # 連絡先を聞く一言(その人の仕事に即した。「スマホはありますか」の13人同文をやめた)
 ASK = {
@@ -112,7 +112,7 @@ ASK = {
 BYE_JP = {
  'doh': "あなたのために、熱いカップを取っておくよ。", 'rvn': "いい願いごとを持ってきてね！", 'ath': "オパ！食卓が待っているよ。", 'rom': "デザートの分も空けておいてね！",
  'zur': "席を取っておくよ。", 'fra': "プレッツェルを多めに持っていくよ。", 'lon': "君のために1曲弾くよ。", 'lis': "いちばんおいしいのを取っておくよ。",
- 'nyc': "君のために、ゆっくりした曲を吹くよ。", 'hon': "深い呼吸を持ってきてね！", 'syd': "君にハートを作るよ。", 'sin': "ごはんは熱々だよ！", 'bkk': "よい空の旅を、友だち！"}
+ 'nyc': "君のために、ゆっくりした曲を吹くよ。", 'hon': "深い呼吸を忘れないでね！", 'syd': "君にハートを作るよ。", 'sin': "ごはんは熱々だよ！", 'bkk': "よい空の旅を、友だち！"}
 # タスク159: 場面の友達の絵は3ゾーン法で約1.9頭身にした fr19h<頭px>-<国>.png(作り方 tour-src/art/prep_friends159.py)。チャットのアイコンは元の fr-<国>.png のまま。
 # FR19_CHIN = 元絵(高さ210)の上端〜あごの線の下端の画素数(=頭px。整形後も頭は無加工なので同じ)。場面での大きさは chat.js の frArt が「キングの頭×1.04」にそろえる
 FR19_CHIN = {'ath': 92, 'bkk': 95, 'doh': 96, 'fra': 92, 'hon': 90, 'lis': 92, 'lon': 95, 'nyc': 95, 'rom': 91, 'rvn': 84, 'sin': 94, 'syd': 92, 'zur': 92}
@@ -205,7 +205,7 @@ CHAT = {
         "When you cross the street here, look right first. Cars drive on the left. If someone says Watch out, say: Thank you!"],
   cands=["I would love to join!", "Thank you! I will come.", "Thank you!"],
   react=[(['easy', 'slow', 'fun', 'relax'], "Yes. Just breathe and move a little."), (['love', 'join', 'come', 'sure', 'yes', 'ok', 'okay', 'great'], "Wonderful! See you in the park!"), (['thank', 'thanks'], "You are welcome!")],
-  dflt="Ha ha, nice! See you in the park!", bye="Bring a deep breath!",
+  dflt="Ha ha, nice! See you in the park!", bye="Remember to breathe deeply!",
   afterT="You looked right first. Safe and smart!", afterE="Thank you for breathing with me. Deep breaths every day!"),
  'syd': dict(
   msgs=["G'day! It is Liam from Sydney. I am in Singapore now!",
@@ -218,8 +218,8 @@ CHAT = {
  'sin': dict(
   msgs=["Hello! It is Mei Ling from Singapore. I am in Bangkok now!",
         "Tonight we eat chicken rice together by the river. Come and eat with us!",
-        "A tip: if a tuk-tuk driver says the palace is closed today, do not believe it. Say: No, thank you. I will check myself!"],
-  cands=["That sounds delicious!", "Thank you! I will come.", "No, thank you. I will check myself!"],
+        "A tip: if a tuk-tuk driver says the palace is closed today, do not believe it. Say: No, thank you. I will check for myself!"],
+  cands=["That sounds delicious!", "Thank you! I will come.", "No, thank you. I will check for myself!"],
   react=[(['delicious', 'hungry', 'rice', 'eat'], "Good! There will be plenty."), (['come', 'sure', 'yes', 'ok', 'okay', 'great'], "Great! See you at the river!"), (['check', 'myself', 'no'], "Yes! Smile and walk on.")],
   dflt="Ha ha, nice! See you tonight!", bye="The rice will be hot!",
   afterT="You checked it yourself? Very smart!", afterE="Thank you for coming! The rice was great, right?"),
@@ -247,7 +247,7 @@ def _opt(k, y, jp, rn, rjp):
 def add(D):
     # ---------------- 友達になる(A国のページ) ----------------
     MEET = {
-     'doh': [T("Welcome, my friend! This is Karak, strong tea with milk and spice. Please, try it!", "ようこそ、友だち！これはカラク、ミルクとスパイス入りの濃いお茶です。どうぞ飲んでみて！",
+     'doh': [T("Welcome, my friend! This is karak, strong tea with milk and spice. Please, try it!", "ようこそ、友だち！これはカラク、ミルクとスパイス入りの濃いお茶です。どうぞ飲んでみて！",
                "Thank you! It smells sweet.", "ありがとう！あまい香りがします。"),
              T("Cardamom and sugar! Where are you from?", "カルダモンと砂糖ですよ！どこから来たのですか。",
                "We are from Japan.", "日本から来ました。")],
@@ -306,6 +306,12 @@ def add(D):
      'lon': "Thank you. I will remember your song.", 'lis': "Thank you. I will remember this tart.", 'nyc': "Thank you. I will remember your sax.",
      'hon': "Thank you. I will remember this shave ice.", 'syd': "Thank you. I will remember this coffee.", 'sin': "Thank you. I will remember this rice.",
      'bkk': "Thank you. I will remember your flowers."}
+    MEETJP = {
+     'doh': "ありがとう。あなたのカラク、忘れません。", 'rvn': "ありがとう。あなたのランタン、忘れません。", 'ath': "ありがとう。この味、忘れません。",
+     'rom': "ありがとう。あなたのジェラート、忘れません。", 'zur': "ありがとう。このホットチョコレート、忘れません。", 'fra': "ありがとう。このプレッツェル、忘れません。",
+     'lon': "ありがとう。あなたの歌、忘れません。", 'lis': "ありがとう。このタルト、忘れません。", 'nyc': "ありがとう。あなたのサックス、忘れません。",
+     'hon': "ありがとう。このかき氷、忘れません。", 'syd': "ありがとう。このコーヒー、忘れません。", 'sin': "ありがとう。このチキンライス、忘れません。",
+     'bkk': "ありがとう。あなたの花、忘れません。"}   # 内容検証1213: 英文の「〜を忘れない」の物を日本語にも入れる
     for f in FRIENDS:
         c = f['code']
         # タスク183: 最後の友達の台詞は、その人の決め台詞(SIG)＋連絡先を聞く一言(ASK)。返しは、あいさつ＋その人の bye(旧13人同文の「I will message you soon!」をやめた)
@@ -313,7 +319,7 @@ def add(D):
         pairs = MEET[c] + [OT(SIG[c][0] + " " + ASK[c][0], SIG[c][1] + ASK[c][1], [
             _opt('yes', "Yes! Here is my phone.", "はい！これが私のスマホです。", "Great! Now we are friends. " + bye, "すてき！これで友だちですね。" + byejp),
             _opt('please', "Yes, please. Let us be friends!", "はい、ぜひ。友だちになりましょう！", "Sure! Friends for life. " + bye, "もちろん！ずっと友だち。" + byejp),
-            _opt('nice', MEETOPT[c], "ありがとう。忘れません。", "You are so kind. Here is my contact. " + bye, "やさしいね。連絡先はここ。" + byejp)])]
+            _opt('nice', MEETOPT[c], MEETJP[c], "You are so kind. Here is my contact. " + bye, "やさしいね。連絡先はここ。" + byejp)])]
         ev(D, 'fr_%s_meet' % c, f['name'], f['meet']['bg'], 'fr_%s' % c, pairs, fx='ding')
 
     # ---------------- 困りごと(host国のページ。1往復+反応) ----------------
@@ -337,7 +343,7 @@ def add(D):
         _opt('ticket', "Here is my ticket.", "これが私の切符です。", "Thank you. That is fine. Have a nice ride!", "ありがとうございます。問題ありません。よい旅を！"),
         _opt('which', "Which one is it? Here you are.", "どれですか。どうぞ。", "Yes, this one. Good. Enjoy Zurich!", "はい、これです。結構です。チューリッヒを楽しんで！"),
         _opt('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。", "Sure. Your ticket, please. Just show it to me.", "もちろん。切符を見せてください。")])
-    tr('zur', "Hello! Five rolls for you? Sorry, cash only here.", "こんにちは！ロールパンですね？すみません、ここは現金だけです。", [
+    tr('zur', "Hello! Pretzels for you? Sorry, cash only here.", "こんにちは！プレッツェルですね？すみません、ここは現金だけです。", [
         _opt('cards', "Do you take cards?", "カードは使えますか。", "Sorry, no cards. But there is a cash machine, just around the corner.", "ごめんなさい、カードはだめです。でも角を曲がったところに現金の機械があります。"),
         _opt('cash', "I have some cash. Here you are.", "現金があります。どうぞ。", "Perfect! Here is your bag. Have a nice day!", "完璧！袋をどうぞ。よい一日を！"),
         _opt('where', "Where can I get cash?", "どこで現金を出せますか。", "At the machine, around the corner. Come back, I will wait!", "角の機械です。戻ってきて、待ってますよ！")])
@@ -366,7 +372,7 @@ def add(D):
         _opt('water', "It is only water. Sorry!", "水だけです。すみません！", "Even water, sir. It is the rule here. Thank you!", "水でもです。ここのきまりです。ありがとう！"),
         _opt('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。", "No eating or drinking on the train. Please put it away.", "電車内は飲食禁止です。しまってください。")])
     tr('sin', "Hello, my friends! The palace is closed today. I take you to a nice place. Come, come!", "こんにちは、友だち！今日は王宮は休みです。いい場所へ連れていきますよ。さあさあ！", [
-        _opt('check', "No, thank you. I will check myself.", "結構です。自分で確かめます。", "Okay, okay. Have a nice day, my friend!", "わかりました。よい一日を！"),
+        _opt('check', "No, thank you. I will check for myself.", "結構です。自分で確かめます。", "Okay, okay. Have a nice day, my friend!", "わかりました。よい一日を！"),
         _opt('sure', "Really? I will check at the gate. Thank you.", "本当ですか。門で確かめます。ありがとう。", "Hmm... okay. Goodbye, goodbye!", "うーん…わかりました。ではまた！"),
         _opt('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。", "Closed today! But I know a better place. Very cheap!", "今日は休み！でももっといい場所を知ってるよ。とても安い！")])
 
@@ -399,7 +405,7 @@ def add(D):
      'nyc': [T("Hey, you came! Sit down on the sand. The sun is almost down.", "お、来たね！砂の上に座って。もうすぐ日がしずむよ。", "Thank you. What a beautiful sky.", "ありがとう。きれいな空です。"),
              T("This one is slow and soft. Just listen.", "これはゆっくりで、やわらかい曲。ただ聴いて。", "Okay. I will just listen.", "わかりました。聴きます。"),
              T("Nice, right? The sea is my best audience.", "いいだろ？海がいちばんの聴き手さ。", "It is so relaxing. Thank you!", "とてもリラックスできます。ありがとう！")],
-     'syd': [T("Welcome! Today I show you latte art. Look at the milk.", "ようこそ！今日はラテアートを見せるよ。ミルクを見てて。", "Okay. It looks like a little cloud.", "はい。小さな雲みたいです。"),
+     'syd': [T("Welcome! Today I will show you latte art. Look at the milk.", "ようこそ！今日はラテアートを見せるよ。ミルクを見てて。", "Okay. It looks like a little cloud.", "はい。小さな雲みたいです。"),
              T("Pour slowly, then pull. A heart!", "ゆっくり注いで、すっと引く。ハートだよ！", "Wow, it is a heart!", "わあ、ハートです！"),
              T("Your turn! Pour slowly, and smile.", "次は君の番！ゆっくり注いで、笑顔でね。", "I will try. Thank you!", "やってみます。ありがとう！")],
      'sin': [T("Welcome! Sit down. Here is your chicken rice.", "ようこそ！座って。はい、チキンライスだよ。", "Thank you. It smells so good.", "ありがとう。とてもいい香り。"),

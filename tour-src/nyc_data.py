@@ -139,7 +139,7 @@ def add(D):
                [O('taxi', "A taxi is better for us.", "タクシーのほうがいいです。", "タクシー", "🚕",
                   ("Very good. Take the next yellow cab. I will help with your bags.", "いいですね。次の黄色いタクシーへ。荷物は手伝いますよ。")),
                 O('train', "Tell me about the train, please.", "電車のことを教えてください。", "電車は？", "🚆",
-                  ("Take the AirTrain, then the subway. With big bags, a taxi is easier. Your choice.", "エアトレインに乗って、地下鉄です。大きな荷物なら、タクシーのほうが楽です。お好きなほうで。"))],
+                  ("Take the AirTrain, then the subway. With big bags, a taxi is easier. Let's get you a cab.", "エアトレインに乗って、地下鉄です。大きな荷物なら、タクシーのほうが楽です。タクシーにしましょう。"))],
                cards=1, fork={'tw': ['flat rate']}),
             T("Here is your cab. Tell the driver your hotel. Show the address if you have it.",
               "これがあなたのタクシーです。運転手にホテルを伝えて。住所があれば見せてください。",
@@ -165,7 +165,7 @@ def add(D):
             OT("Right in the square. You can't miss it. The red steps are huge. What kind of show do you want?",
                "広場のどまん中。見のがしっこないよ。赤い階段はばかでかいから。どんなショーがいい？",
                [O('musical', "A musical, please. With many songs.", "ミュージカルがいいです。歌がたくさんあるのを。", "ミュージカル", "🎶",
-                  ("Musicals have the long line. So go early.", "ミュージカルは列が長い。だから早めに行って。")),
+                  ("Musicals have a long line. So go early.", "ミュージカルは列が長い。だから早めに行って。")),
                 O('play', "A play. Something with no songs.", "劇がいいです。歌のないものを。", "劇(歌なし)", "🎭",
                   ("Good news. Plays have their own window. The line is short.", "いい知らせ。劇には専用の窓口があるんだ。列は短いよ。"))],
                cards=1, fork={'tw': ['musical']}),
@@ -208,7 +208,7 @@ def add(D):
 
     D.append(dict(
         id='nyc_hotel1', who='ホテルのフロント', bg='nyhotel', sp='n_front',
-        intro='ホテルのフロント。夕方の、部屋の窓からはワン・ワールド・トレードセンターとハドソン川が見える。フロントの人は手早く、感じよく案内してくれる。',
+        intro='ホテルのフロント。夕方。部屋の窓からはワン・ワールド・トレードセンターとハドソン川が見える。フロントの人は手早く、感じよく案内してくれる。',
         pairs=[
             T("Hi, welcome! Checking in?",
               "こんにちは、いらっしゃいませ！チェックインですか。",
@@ -251,8 +251,8 @@ def add(D):
                 O('no', "I cannot see the gate yet.", "まだゲートが見えません。", "まだ出ない", "🔎",
                   ("That is normal. The gate often shows up later. Check again soon.", "よくあることです。ゲートはあとから出ることが多いです。またすぐ見てください。"))],
                cards=1, fork={'tw': ['gate']}),
-            T("Great. The board changes, so check it again later.",
-              "いいですね。案内板は変わるので、またあとで見てください。",
+            T("Okay. Anything else?",
+              "わかりました。ほかに何かありますか。",
               "So we check in, and then we go through security?", "じゃあ、チェックインをして、それから保安検査ですか。"),
             T("Yes. Check in, then security, then your gate. Have a good flight!",
               "はい。チェックイン、保安検査、そしてゲートです。いい旅を！",
@@ -268,8 +268,8 @@ def add(D):
             T("Hi. Passport and ticket, please. Where are you flying today?",
               "こんにちは。パスポートと切符をお願いします。今日はどちらへ？",
               "To Honolulu. Here is our round the world ticket.", "ホノルルへ。これが世界一周航空券です。"),
-            T("Round the world! Hawaii is your second stop in America, and one country is three at most.",
-              "世界一周！ハワイはアメリカで2回目の寄港です。1つの国には3回までです。",   # タスク188: 決まり(同じ国3回まで)は、アメリカに2回目に寄るここで初めて言う(window_data.RULE_JIT)
+            T("Round the world! Hawaii is your second stop in America, and stops in one country are three at most.",
+              "世界一周！ハワイはアメリカで2回目の寄港です。1つの国での寄港は3回までです。",   # タスク188: 決まり(同じ国3回まで)は、アメリカに2回目に寄るここで初めて言う(window_data.RULE_JIT)
               "Can we fly with this ticket?", "この切符で乗れますか。"),
             OT("Yes, you are all set. Do you want a paper boarding pass, or one on your phone?",
                "はい、大丈夫です。搭乗券は紙にしますか、スマホにしますか。",

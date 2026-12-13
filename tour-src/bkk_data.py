@@ -116,8 +116,8 @@ def add(D):
                   ("No fixed price? But the road is very busy. Fixed is easier for you, my friend!", "定額はいらない？でも道がとても混んでいます。定額のほうが楽ですよ！"))],
                cards=1, fork={'tw': ['meter']},
                cx={'sp': 'b_driver', 'who': 'タクシーの運転手'}),
-            T("Ha ha, you know Bangkok! Hmm... okay, okay. Where to, my friends?",
-              "ははは、バンコクをよく知っていますね！うーん…わかりました、わかりました。どちらまで？",
+            T("Ha ha, you know Bangkok! Hmm... fixed price is better, no?",
+              "ははは、バンコクをよく知っていますね！うーん…定額のほうがいいでしょ？",
               "No, thank you. Meter, please. We go to the Avani+ Riverside Bangkok Hotel.", "いいえ、けっこうです。メーターでお願いします。アヴァニ+ リバーサイド バンコク ホテルまで行きます。",
               cx={'sp': 'b_driver', 'who': 'タクシーの運転手'}),
             T("Okay. Meter on. Now we go. Sit back, my friend, and enjoy Bangkok!",
@@ -147,7 +147,7 @@ def add(D):
                cards=1, fork={'tw': ['rabbit']}),
             T("At Phaya Thai, you can change to the Skytrain.",
               "パヤタイ駅で、スカイトレインに乗りかえられます。",
-              "Good. We will use our Rabbit card there.", "いいですね。そこでラビットカードを使います。"),
+              "Good. We will use a Rabbit card there.", "いいですね。そこでラビットカードを使います。"),
             T("Exactly! Mind the doors. Have a nice trip!",
               "そのとおり！ドアにお気をつけて。よい旅を！",
               "Thank you very much.", "どうもありがとう。"),
@@ -158,7 +158,7 @@ def add(D):
     # =================== 街 ===================
     D.append(dict(
         id='bkk_street1', who='船着き場の係員', bg='kpier', sp='b_pier',
-        intro='ヤオワラートの通りの先の船着き場。川の向こうにワット・アルンが見える。係員はのんびりと、手ぶりで教えてくれる。',
+        intro='通りの先の船着き場。川の向こうにワット・アルンが見える。係員はのんびりと、手ぶりで教えてくれる。',
         pairs=[
             T("Hello! Looking for the boat? This is the pier.",
               "こんにちは！船をお探しですか。ここが船着き場です。",
@@ -229,7 +229,7 @@ def add(D):
                cards=1, fork={'tw': ['time']}),
             T("Here are your key cards. The lift is on your left.",
               "ルームキーです。エレベーターは左にあります。",
-              "Thank you. Could you call us a taxi to the airport in the morning?", "ありがとう。明日の朝、空港までのタクシーを呼んでもらえますか。"),
+              "Thank you. Could you call us a taxi to the airport tomorrow?", "ありがとう。明日、空港までのタクシーを呼んでもらえますか。"),
             T("Absolutely! Tell me the time, and I will call a metered taxi for you. Enjoy your stay.",
               "もちろんです！時間を教えてください。メーターのタクシーをお呼びします。ごゆっくりどうぞ。",
               "Thank you for everything. Good night!", "いろいろありがとう。おやすみなさい！"),

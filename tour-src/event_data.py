@@ -92,7 +92,7 @@ def add(D):
         fx='pa')
 
     # g. メトロの改札：ルルだけ先に通ってしまう。どれを選んでも doh_metro へ（005 #24。改札の係員が出るのはこの割り込みだけ。doh_metro 本体の相手は、023で となりの乗客 に入れ替え）
-    ev(D, 'doh_ev_g_card', 'Doha Metro', 'dmetro', 'd_metro', [
+    ev(D, 'doh_ev_g_card', 'Metro staff', 'dmetro', 'd_metro', [
         OT("Excuse me, sir. Your card, please?", "失礼します。カードを見せていただけますか。", [
             O('nocard', "I don't have a card.", "カードを持っていません。",
               rep=("No problem. You can buy one here.", "だいじょうぶです。ここで買えますよ。")),

@@ -221,7 +221,7 @@ ORDER_GROUPS['ath'] = [('arr', AARR), ('city', ACITY), ('dep', ADEP)]
 # 背景はどれも実画(art.js の romXXX。到着=rome-arrival / 街=rome-street・rome-hotel / 出発=rome-departure。発車標の中身は別素材)。
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。運賃・時刻・ホーム番号・商品の値段は台詞にも説明にも出さない。
 MARR = [
- place('mbag', '手荷物の窓口', 'hall', 19, 49, '🧳', ['バゲージクレーム', 'ベルトの番号・荷物が出てこないとき'], ['rom_bag1']),
+ place('mbag', '手荷物の窓口', 'hall', 19, 49, '🧳', ['バゲージクレーム', 'ベルトの番号が急に変わる'], ['rom_bag1']),
  place('minfo', '到着ロビー', 'info', 56, 62, '🙅', ['到着ロビー', '客引きを断って、案内所へ'], ['rom_info1']),
  place('mtaxi', 'タクシー乗り場', 'hall', 55, 84, '🚕', ['正規のタクシー乗り場', '定額かどうかを確かめて乗る'], ['rom_taxi1']),
  place('mtrain', '空港駅の窓口', 'info', 23, 76, '🚆', ['空港駅の切符売り場', 'レオナルド・エクスプレスの切符'], ['rom_train1'])]
@@ -260,14 +260,14 @@ FARR = [
  place('farr', '駅に着く', 'hall', 32, 41, '🚉', ['フランクフルト中央駅', '大きな発車標と時計・ホテルへの行き方'], ['fra_arr1'], seq=1),
  place('fbakery', 'ベーカリー', 'cafe', 59, 49, '🥨', ['駅のベーカリー', 'プレッツェルとコーヒー・持ち帰り'], ['fra_bakery1']),
  place('ftram', '市内切符', 'info', 63, 71, '🚋', ['トラム乗り場', '市内切符の買い方と、トラムの選び方'], ['fra_tram1']),
- place('finfo', '案内所', 'info', 32, 65, 'ℹ️', ['案内所(ReiseZentrum)', 'ロンドン行きの確かめ方・出口の場所'], ['fra_info1'])]
+ place('finfo', '案内所', 'info', 32, 65, 'ℹ️', ['案内所(Reisezentrum)', 'ロンドン行きの確かめ方・出口の場所'], ['fra_info1'])]
 FCITY = [
  place('fcafe', 'カフェ', 'cafe', 20, 55, '🍎', ['レーマー広場のカフェ', '正義の女神の像・りんごジュース'], ['fra_cafe1']),
  place('fshop', 'おみやげ屋', 'souk', 48, 55, '🏺', ['おみやげ屋', 'りんご酒用の水差し「ベンペル」'], ['fra_shop1']),
  place('fhotel', 'ホテル', 'hotel', 38, 71, '🏨', ['ホテル', 'チェックインと朝食'], ['fra_hotel1'])]
 FDEP = [
  place('fboard', '発車標', 'hall', 34, 41, '🪧', ['大きな発車標', 'ブリュッセル行きのICEを探す'], ['fra_dep_board1'], seq=1),
- place('fticket', '窓口', 'info', 63, 56, '🎫', ['窓口(ReiseZentrum)', '切符の鉄道区間・座席・乗りかえ'], ['fra_dep_ticket1'], seq=1),
+ place('fticket', '窓口', 'info', 63, 56, '🎫', ['窓口(Reisezentrum)', '切符の鉄道区間・座席・乗りかえ'], ['fra_dep_ticket1'], seq=1),
  place('ftrain', 'ホームと車内', 'hall', 34, 65, '🚆', ['ホームと車内', '席を探す・荷物・車掌に切符を見せる'], ['fra_dep_train1'], seq=1)]
 FRA_IDS = [i for p in FARR + FCITY + FDEP for i in p['v']]
 ORDER_GROUPS['fra'] = [('arr', FARR), ('city', FCITY), ('dep', FDEP)]
@@ -356,7 +356,7 @@ ORDER_GROUPS['nyc'] = [('arr', NYARR), ('city', NYCITY), ('dep', NYDEP)]
 # ホテル・店・航空会社の名前は出さない。運賃・値段・便名・時刻・待ち時間の分数は台詞にも説明にも出さない。
 LARR = [
  place('limmig', '入国審査', 'info', 24, 16, '🛂', ['入国審査(EES)', '登録の機械で顔と指・そのあと窓口'], ['lis_immig1', 'lis_immig2'], seq=1),
- place('lbag', '荷物受取', 'hall', 72, 46, '🧳', ['荷物受取エリア', 'ベルトの番号・出てこない荷物'], ['lis_bag1']),
+ place('lbag', '荷物受取', 'hall', 72, 46, '🧳', ['荷物受取エリア', '似たスーツケースを札で確かめる'], ['lis_bag1']),
  place('lmetro', '地下鉄', 'info', 28, 78, '🚇', ['空港の地下鉄の駅', 'カードの買い方とチャージ'], ['lis_metro1'])]
 LCITY = [
  place('lcafe', 'カフェ', 'cafe', 24, 18, '🥐', ['坂道のカフェ', '黄色い路面電車の乗り方・パステル・デ・ナタ'], ['lis_cafe1']),
@@ -391,8 +391,9 @@ ORDER_GROUPS['lon'] = [('arr', LNARR), ('city', LNCITY), ('dep', LNDEP)]
 # 背景はどれも実画(art.js の bkkXXX。到着=bangkok-arrival / 街=bangkok-street・bangkok-hotel-v2 / 出発=bangkok-departure。出発案内の行と無人電車は別素材)。
 # 運賃・タクシー代・手数料・SIMの値段・払い戻しの率・時刻・便名・航空会社名は台詞にも説明にも出さない。
 BKARR = [
- place('kimm1', '入国審査場', 'info', 24, 16, '🛂', ['入国審査場(Passport Control)', '電子の入国カード(TDAC)を入力せずに着いた・ここで入力できますか'], ['bkk_immig1']),
+# 内容検証1213: 通路と列(kimm2)を先に、窓口(kimm1)をあとに(窓口で「ようこそ」のあとに「入国審査はこちら」と言う逆順を直した。座標はそのまま)
  place('kimm2', '入国審査の列', 'hall', 72, 36, '🚶', ['入国審査までの長い通路と列', 'あとどれくらいですか'], ['bkk_immig2']),
+ place('kimm1', '入国審査場', 'info', 24, 16, '🛂', ['入国審査場(Passport Control)', '電子の入国カード(TDAC)を入力せずに着いた・ここで入力できますか'], ['bkk_immig1']),
  place('ktaxi', 'タクシー乗り場', 'info', 28, 58, '🚕', ['公式タクシー乗り場(1階)', '番号札・メーターでお願いします'], ['bkk_taxi1']),
  place('krail', '空港の電車', 'hall', 72, 80, '🚆', ['エアポート・レイル・リンク', 'この電車で市内まで行けますか'], ['bkk_rail1'])]
 BKCITY = [
