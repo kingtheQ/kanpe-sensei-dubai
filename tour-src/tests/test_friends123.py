@@ -91,6 +91,9 @@ with sync_playwright() as pw:
         q = newpage(ctx, h, ''); q.goto(base + '/tour/%s/index.html?fr=quiet&mr=0' % PG[h]); settle(q, 2500)
         # C. 読む前は困りごとが起きない
         r = q.evaluate("(k)=>{return [__T.evGate('enter',k,function(){}),__T.G.scene&&__T.G.scene.vid]}", f['tr']['keys'][0])
+        if r[0] is True and r[1] == 'syd_ev_dateline':   # タスク185: シドニーの最初の場所(simmig1)には、物語の決まった出会い(日付変更線)がある。友達の困りごとではないので、見終えてから同じ場所で確かめ直す
+            q.evaluate("()=>{__T.evFinish(__T.G.scene)}"); settle(q, 300)
+            r = q.evaluate("(k)=>{return [__T.evGate('enter',k,function(){}),__T.G.scene&&__T.G.scene.vid]}", f['tr']['keys'][0])
         chk('C %s: チャットを読む前は困りごとが起きない' % c, r[0] is False and not str(r[1]).startswith('fr_'), r)
         q.evaluate("()=>{FR.onMap()}")
         q.evaluate("()=>{var p=document.querySelector('.frp');if(!p||p.hidden){FR.btn(1);document.querySelector('.frb').click()}}"); settle(q, 300)

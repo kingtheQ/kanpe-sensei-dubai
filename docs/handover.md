@@ -90,6 +90,7 @@
 - `TRIP.settle()` の返り値に `ticket`（券の合計）と `perDay`（日ごとの合計）を**足しただけ**（計算は同じ足し算の途中経過を返すだけ。既存の項目は不変）。
 - 確認：`python3 tour-src/tests/test_money189.py`（常設）。宣言のビフォーアフター（E4／E4v／E5／E6）・流れの順番は未変更。報告：`docs/pm/deliverables/189-report-v1.md`（判断待ちあり）。
 - 注意：指示書にある `test_ending185.py` は main に存在しない（185の報告には「新規追加」とあるが、履歴にも無い）。
+  - → 2026-12-13 に作り直した（`tour-src/tests/test_ending185.py`。A＝台本と生成ページ・ブラウザなしで動く／B＝ブラウザ）。同時に `syd_ev_dateline` を友達の困りごとより先に出るよう直した。報告：`docs/pm/deliverables/ending185-restore-report-v1.md`。
 
 ## 今回（12/11）タスク187でやったこと（1日の量のむらを直す：DAY 5 の分割・休養日の1場面・ホノルルの海の日）
 - **スター券の表は31日になった**（`tour-src/trip.js` の `ROWS.star`）。旧5日目を、5日目＝ナイロビの空港（`nbo_air`。朝の1文「Nairobi. Our flight is delayed.」＝4日目の知らせ「ストライキ」とつながる）と、6日目＝出発とドーハ到着（`nbo_dep`＋`doh_arr`。「Our flight to Doha is today.」）に分けた。旧6日目以降は +1（区間 `LEGS.star` の表の日・`SPARTA.star`＝23・`NOTICES` の star17／star22 も付け替え）。**oneworld は触っていない（30日のまま）**。

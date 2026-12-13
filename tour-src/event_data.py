@@ -228,5 +228,5 @@ SLOTS = [
     dict(id='f1', vid='nbo_ev_f1_ribbon', at='enter', key='qplane', sign=0),
     dict(id='f2', vid='doh_ev_f2_customs', at='after', key='dbag', sign=0, need='nbo_sec2'),
     dict(id='feed', vid='nbo_ev_feed', at='after', key='safari', sign=0),   # タスク193: サファリが終わったとき。固定の出会い(1回だけ)
-    dict(id='dl', vid='syd_ev_dateline', at='enter', key='simmig1', sign=0),   # タスク185: シドニー到着の最初の場所に入るとき。1回だけ(固定の出会い)
+    dict(id='dl', vid='syd_ev_dateline', at='enter', key='simmig1', sign=0, pre=1),   # タスク185: シドニー到着の最初の場所に入るとき。1回だけ(固定の出会い)。pre=1: 同じ場所の友達の困りごと(fr_hon_trouble)より先に出す(シドニーで最初に聞く言葉は入国の係員の「ようこそ」)
 ]

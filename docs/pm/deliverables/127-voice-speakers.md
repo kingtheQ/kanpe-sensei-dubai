@@ -37,7 +37,7 @@
 | fr_n_lis | Metro staff | en-GB-ElliotNeural | 1.00 | 男(n) | 表の役「タクシー運転手」 |
 | fr_n_nyc | Man with a car | en-US-EricNeural | 0.95 | 男(g) | 表の役「タクシー運転手」 |
 | fr_n_hon | Local aunty | en-US-NancyNeural | 0.95 | 女(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
-| fr_n_syd | Local man | en-AU-DarrenNeural | 0.95 | 男(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
+| fr_n_syd | Local man | en-GB-OliverNeural | 0.95 | 男(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
 | fr_n_sin | Station staff | en-GB-OliverNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | fr_n_bkk | Tuk-tuk driver | en-HK-SamNeural | 0.95 | 男(g) | 表の役「トゥクトゥク／タクシー」 |
 
@@ -137,7 +137,7 @@
 
 | 話者ID | 場面での役 | 声 | 速さ | 絵の性別（根拠） | 決め方 |
 |---|---|---|---|---|---|
-| s_smart | SmartGateの係員 | en-GB-OliverNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| s_smart | SmartGateの係員 | en-AU-DarrenNeural | 1.00 | 男(n) | 表の役「駅・空港係員」(IMMIG→AIRPORTに寄せた) |
 | s_abf | 入国の係員 | en-AU-FreyaNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
 | s_quar | 検疫の係員 | en-AU-JoanneNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
 | s_train | 駅の係員 | en-GB-NoahNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
