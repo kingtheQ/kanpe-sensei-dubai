@@ -7,6 +7,7 @@
   - 街のスポット: 実在の地区・名所に寄せられるものは寄せる。位置が決まらないもの(名前のないホテル等)は道の流れで置く(報告に一覧)。
 ride: そのスポットから次のスポットまでの区間を乗り物で動く(taxi / train / tram / bus / boat)。
 side: 名前札を置きたい向き(R/L/B/T/RD/LD/RU/LU)。省略時は onemap.js が重なりの少ない向きを選ぶ。
+branch: 寄り道(タスク203)。物語順の本道には入らず、ここに書いた場所(id)から枝分かれする道でつなぐ。リストでは本道の最後に置く。解放・済み・今のスポットの数え方に入らない(いつでも入れる・行かなくても進行に影響しない)。
 anchor: 寄せた実在の場所(報告用)。頭に何もない=台本で決まっている場所、「推定:」=台本に店名・場所がなく、その都市でありそうな地区に置いた、「なし:」=実在の位置が決まらない(名前のないホテル等)ので道の流れで置いた。
 """
 
@@ -33,11 +34,12 @@ CITY = {
     'honolulu': ('ホノルル', 'honolulu'), 'sydney': ('シドニー', 'sydney'), 'singapore': ('シンガポール', 'singapore'),
     'newyork': ('ニューヨーク', 'newyork'), 'lisbon': ('リスボン', 'lisbon'), 'london': ('ロンドン', 'london'), 'bangkok': ('バンコク', 'bangkok')}
 
-def S(id, x, y, anchor='', ride='', side='', via=None):
+def S(id, x, y, anchor='', ride='', side='', via=None, branch=''):
     d = {'id': id, 'x': x, 'y': y, 'anchor': anchor}
     if ride: d['ride'] = ride
     if side: d['side'] = side
     if via: d['via'] = via
+    if branch: d['branch'] = branch
     return d
 
 # ---------- スポットの座標(物語順。ORDER_GROUPS と同じ並び) ----------
@@ -54,7 +56,7 @@ SPOTS = {
   S('market', 47, 58.5, '推定:マサイマーケット(開かれる場所が日で変わるため中心街 49.2,49.8)', ride='taxi'), S('safari', 52, 69, 'ナイロビ国立公園(58.8,63.9)', ride='taxi', side='L'),
   S('java', 83, 59.5, 'JKIA'), S('art', 74, 63.8, 'JKIA'), S('lounge', 83, 68.1, 'JKIA'), S('duty', 74, 72.4, 'JKIA'),
   S('qcheckin', 83, 76.7, 'JKIA'), S('nsec', 74, 81, 'JKIA'), S('gate', 83, 85.3, 'JKIA'), S('qplane', 74, 89.6, 'JKIA(飛び立つ)'),
-  S('eikai', 58, 33, 'なし:英会話カフェ(店名なし・チェックモードだけ)')],
+  S('eikai', 58, 33, 'なし:英会話カフェ(店名なし)。通常プレイの寄り道(タスク203)', branch='hsong')],
  # ドーハ: ハマド空港(77.0, 52.0)・スーク・ワキーフ(58.3,49.8)・コルニーシュ(55.8,47.8)
  'doha': [
   S('dimmig', 84, 41, 'ハマド国際空港(実測 77.0,52.0)'), S('dbag', 76, 44, 'ハマド国際空港'), S('dsim', 84, 47, 'ハマド国際空港'), S('dride', 76, 50.5, 'ハマド国際空港', ride='taxi'),

@@ -879,6 +879,7 @@ var TRIP=(function(){
  var GATEVID={nbo_gate1:1,nbo_gate2:1,hnd_board_ow:1,hnd_board_star:1};
  function afterScene(S0,cont){
   var steps=[];
+  if(S0&&S0.vid==='nbo_eikaiwa1'){cont();return}   /* タスク203: 英会話カフェは寄り道。夜の1枚・日付・お金の記録・券に何も足さず、地図へ戻るだけ(チェックモードと同じ) */
   try{
    sync();var s=S();
    if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&!s.tk){setTicket(S0.vid==='ticket_star'?'star':'ow')}

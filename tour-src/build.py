@@ -111,8 +111,8 @@ ARR = [
 STAY = [
  place('market', 'マサイマーケット', 'souk', 50, 41, '🧺', ['Maasai Market', '布・かご・お面。値段は架空'], ['nbo_market']),
  place('safari', 'サファリ', 'safari', 54, 76, '🦒', ['Nairobi National Park', 'ガイドと動物を見る'], ['nbo_safari'])]
-# 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで、先生と短い予行練習。チェックモード(?check=1)からだけ入る(通常はタブも出ない)。
-# TOUR_IDS・到着/空港の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない。本編への組み込み位置はキングが後日決める
+# 英会話カフェ(タスク068・試作): ナイロビの小さな英会話カフェで、先生と短い予行練習。タスク203(キング決定 2026-12-13)で通常プレイの地図にも出る「寄り道」になった(onemap_data.py の branch。チェックモードも同じ見た目)。
+# TOUR_IDS・到着/空港の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない(寄り道=行かなくても進行に影響なし・日付も進まない)
 EIKAI = [
  place('eikai', '英会話カフェ', 'cafe', 50, 50, '☕', ['英会話カフェ', '先生と、ごあいさつと飲み物の注文'], ['nbo_eikaiwa1'])]
 # 合宿(マッチョルル教室)デモ版(タスク078): チェックモード(?check=1)からだけ入る独立場面。TOUR_IDS・到着/空港の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない。
@@ -688,7 +688,7 @@ MODES={sage:{p:PLACES_SAGE,b:'🧙 賢者',h:'達人賢者の広間<small>世界
  stay:{p:PLACES_NSTAY,b:'🦒 滞在',h:'ナイロビの滞在<small>マサイマーケットとサファリ</small>',snd:'safari'},
  air:{p:PLACES_NAIR,b:'✈ 空港',h:'ナイロビの空港<small>出発までの時間</small>',snd:'nbo'},
  dep:{p:PLACES_NDEP,b:'🛫 出発',h:'ナイロビから出発<small>チェックインから機内まで</small>',snd:'nbo'},
- eikai:{p:PLACES_EIKAI,b:'☕ 英会話',h:'英会話カフェ<small>ナイロビの小さなカフェ</small>',snd:'cafe'},   /* 068: チェックモードだけ(タブは通常は隠す) */
+ eikai:{p:PLACES_EIKAI,b:'☕ 英会話',h:'英会話カフェ<small>ナイロビの小さなカフェ</small>',snd:'cafe'},   /* 068→203: 通常の地図にも出る寄り道(onemap_data の branch) */
  camp:{p:PLACES_CAMP,b:'💪 合宿',h:'合宿<small>マッチョルルの教室</small>',snd:'hall'}};   /* 078: 合宿の場所・場面を引くための裏の部品(カールの練習が使う)。202: タブ・地図・一覧・インデックスのどこにも出さない */
 """
 MAIN_DOH = r"""
@@ -2036,7 +2036,7 @@ o = rep(o, "PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d
 o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;", "function pickV(pl){\n var ids=(pl.tkv&&pl.tkv[save.ticket])||pl.v,min=1e9;")
 # 羽田の出発のタブ: 券を買って、まだ羽田にいるあいだだけ出す。最初の画面も、そのあいだは羽田の出発
 # 券を買ったあとは 賢者のタブを出さない(賢者と窓口は 出発前の場面)
-o = rep(o, "b.classList.toggle('on',b.dataset.m===MODE)});", "b.classList.toggle('on',b.dataset.m===MODE);if(b.dataset.m==='sage')b.hidden=!!save.ticket&&!window.__CHK;if(b.dataset.m==='hdep')b.hidden=!hdepOn()&&!window.__CHK;if(b.dataset.m==='hret')b.hidden=!hretOn()&&!window.__CHK;if(b.dataset.m==='eikai')b.hidden=!window.__CHK;if(b.dataset.m==='camp')b.hidden=true});")
+o = rep(o, "b.classList.toggle('on',b.dataset.m===MODE)});", "b.classList.toggle('on',b.dataset.m===MODE);if(b.dataset.m==='sage')b.hidden=!!save.ticket&&!window.__CHK;if(b.dataset.m==='hdep')b.hidden=!hdepOn()&&!window.__CHK;if(b.dataset.m==='hret')b.hidden=!hretOn()&&!window.__CHK;if(b.dataset.m==='camp')b.hidden=true});")
 o = rep(o, "dep:['#e9e2f2','#d9d0e8','#8a7ac0']}[MODE]", "dep:['#e9e2f2','#d9d0e8','#8a7ac0'],sage:['#e4dff2','#d3cbe8','#8a7ac0'],hdep:['#dfe6f2','#cdd7ea','#8a98c0'],hret:['#dfe6f2','#cdd7ea','#8a98c0'],stay:['#efe4c4','#e2d3a6','#c9a05a'],eikai:['#efe4c4','#e2d3a6','#c9a05a'],camp:['#efe4c4','#e2d3a6','#c9a05a']}[MODE]")   # 058: 滞在タブの地図の色(明るい砂色。暗くしない)
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2f7a4a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 # タスク126: 賢者・羽田・ナイロビの地図は実地理の背景(sage / haneda / nairobi。920×1610)。賢者は 055 の引き伸ばし(960×1536・100%×100%)をやめ、全体が入る盤面にそろえる(下の citymap_patch)。
