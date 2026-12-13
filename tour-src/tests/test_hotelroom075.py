@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     chk('比率: スーツケース(164px)はキング(248px)の約66%=腰〜胸の高さ・キングの頭は y≈636(ベッド上面 y≈604 の少し下)', abs(164 / 248 - .66) < .01 and 884 - 248 == 636, (round(164 / 248, 3), 884 - 248))
     sv = (round(164 / 114, 2), round(164 / 248, 2)); print('    スーツケース/キング: 旧 %.2f(スーツケースの方が高い) → 新 %.2f' % sv)
     txt = pg.evaluate("document.body.innerText"); chk('画面に「勉強・テスト・測定・練習」の言葉がない', not any(w in txt for w in ['勉強', 'テスト', '測定', '練習', '復習', '採点']))
-    chk('エラーなし・保存の記録(save.seen)と保存キーを増やさない', pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage)")) == keys0, pg.evaluate('window.__errs'))
+    chk('エラーなし・保存の記録(save.seen)と保存キーを増やさない', pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(k for k in pg.evaluate("Object.keys(localStorage)") if k != 'kanpe-pos210-v1') == [k for k in keys0 if k != 'kanpe-pos210-v1'], pg.evaluate('window.__errs'))   # タスク210: 地図の上の位置(kanpe-pos210-v1)は、閉じても同じ場所から続けるために覚える。進行の記録ではない
     pg.screenshot(path='/tmp/t075_room.png'); pg.context.close()
     # ---- (4) チェックモード ----
     pg = newpage(br); pg.goto(base + '/tour/index.html?check=1'); pg.wait_for_timeout(1500)

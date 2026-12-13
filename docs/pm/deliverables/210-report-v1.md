@@ -6,9 +6,9 @@
 
 実装しました。スター券の14都市で、街は着いたら全部開き、出発は「必須を全部クリア」で鍵が外れ、「到着から24時間」たつまではスタッフが時刻を言って断ります。日の区切りは都市の真夜中、1都市は最大2日です。
 
-- 常設テスト `python3 -I -B tour-src/tests/test_stay210.py`: __STAY__
-- 既存テスト: __OLD__
-- プッシュ: __PUSH__
+- 常設テスト `python3 -I -B tour-src/tests/test_stay210.py`: 224項目すべてOK(NG 0)
+- 既存テスト: 全151本を最終状態(タスク208を取り込んだあと)で流した。今回の変更が原因で落ちるものは0本。落ちるテストは、取り込み前の最新 main でも同じ行で落ちるものだけ(下の一覧)。旧ルールが前提だった9本は新しい決まりに合わせて直した(下の表)
+- プッシュ: __PUSHLINE__
 
 実機・マイク・声の聞こえは未確認です(ヘッドレスで、時計をずらして確認)。
 
@@ -133,8 +133,18 @@
 | `test_rovaniemi072.py` | 日ごとの鍵を外した(街は全部開く・出発の日は戻れない)。2行 |
 | `test_carl167.py` | カールは1つの都市で1回まで(同じ都市の次の移動では来ない・次の都市で来る) |
 | `test_school208.py` | 先生チェンジを聞く時を、夜の前から「会話の直後」に変えた。何度でも・一方向の確認を足した |
+| `test_cards192.py` | カードの出し分けだけを見るテストなので、先生の問いを出さない設定を1行足した |
+| `test_hotelroom075.py` | 地図の位置の記憶(`kanpe-pos210-v1`)は進行の記録ではないので、保存キーの比べから外した(1行) |
 
-変更前の main でも落ちていたテスト(今回の変更と関係なし・直していません): __PRE__
+### 変更前の main でも落ちているテスト(今回の変更と関係なし・直していません)
+
+取り込み前の最新 main(b4b935b=タスク208まで)でも同じ行で落ちることを、1本ずつ流して確かめました。
+
+- 取り込み前の最新 main でも同じ行で落ちる 39本: arrival065・athens090・bangkok104・break184・check062・check165・cliff205・corniche070・departure054・eikaiwa073・frankfurt097・friends123・gasshuku078・hnd059・honolulu101・hotelroom075・kanpefit158・lisbon099・lobby077b・london098・modes074・newyork100・pa034・pa048・people047・rome094・rovaniemi072・singapore103・song049・stay058・sydney102・task140・task141・task143・time032・voice135・voice171・weather122・zurich096・trip030
+- うち場面の数・並びを数えるテスト(athens090 など都市のテスト・stay058・cliff205 ほか)は、落ちた行が「英語スクール(`sch`)の場面が増えた」ことを指していて、タスク208の取り込みで起きたものです(クロの見立て。208側の直しが要ります)。
+- この環境では時間切れで判定できなかったもの(取り込み前の main でも同じく時間切れ): ui197(25分で打ち切り)・__LONG__
+
+落ちた行の比べ方: 変更後と取り込み前で、落ちた項目の名前(数字を除く)を1行ずつ突き合わせ、変更後にだけある行が無いことを確認しました。
 
 ## 未確認
 
@@ -158,4 +168,4 @@
 
 ## 変えたファイル
 
-`tour-src/trip.js`・`onemap.js`・`onemap.css`・`stayref_data.py`・`build.py`・`aurora.js`・`carl.js`・`carl_count.js`・`school208.js`・`ending.js`・`world/index.html`・生成物(`tour/**/index.html`・`world/index.html`)・テスト(新規 `test_stay210.py`、上の7本)・`docs/rules.md`(3.5)・`docs/handover.md`・`docs/pm/DECISIONS.md`。
+`tour-src/trip.js`・`onemap.js`・`onemap.css`・`stayref_data.py`・`build.py`・`aurora.js`・`carl.js`・`carl_count.js`・`school208.js`・`ending.js`・`world/index.html`・生成物(`tour/**/index.html`・`world/index.html`)・テスト(新規 `test_stay210.py`、上の9本)・`docs/rules.md`(3.5)・`docs/handover.md`・`docs/pm/DECISIONS.md`。
