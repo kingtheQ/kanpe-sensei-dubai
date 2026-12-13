@@ -170,3 +170,9 @@
 ## 変えたファイル
 
 `tour-src/trip.js`・`onemap.js`・`onemap.css`・`stayref_data.py`・`build.py`・`aurora.js`・`carl.js`・`carl_count.js`・`school208.js`・`ending.js`・`world/index.html`・生成物(`tour/**/index.html`・`world/index.html`)・テスト(新規 `test_stay210.py`、上の9本)・`docs/rules.md`(3.5)・`docs/handover.md`・`docs/pm/DECISIONS.md`。
+
+## プッシュの結果
+
+- 2026-12-14 main へプッシュ済み(7695f5e → 84e17ff)。プッシュの前に最新の main(タスク208・211)を取り込み、HTML を作り直した。
+- 取り込みで衝突したのは文書2つ(`docs/handover.md`・`docs/pm/DECISIONS.md`)だけで、どちらも両方の行を残した。
+- 公開ページ(GitHub Pages)の実機確認はしていない(反映はプッシュで自動)。
