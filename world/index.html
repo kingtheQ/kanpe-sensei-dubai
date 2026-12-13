@@ -2274,7 +2274,9 @@ function openCmd(){
  (hs?cc:$('cNew')).focus({preventScroll:true})}
 $('startBtn').addEventListener('click',function(){jingle();openCmd()});
 function hasTour(){try{return localStorage.getItem('kanpe-tour-save-v1')!==null}catch(e){return false}}
-$('cNew').addEventListener('click',function(){blip();S=load();if(hasSave(S)||hasTour()){$('cmdMain').hidden=true;$('cmdAsk').hidden=false;$('cNo').focus({preventScroll:true})}else viaSet(beginNewFromSet)});
+/* タスク208(キングの判断 2026-12-13): 「はじめから」で始めたら、選んだ先生(kanpe-teacher-v1)も未選択=先生ルルに戻す。「つづきから」と2周目(旅を終えて次の旅へ)は消さずに引き継ぐ。このキーを消すのはここだけ */
+function clearTeacher(){try{localStorage.removeItem('kanpe-teacher-v1')}catch(e){}}
+$('cNew').addEventListener('click',function(){blip();S=load();if(hasSave(S)||hasTour()){$('cmdMain').hidden=true;$('cmdAsk').hidden=false;$('cNo').focus({preventScroll:true})}else{clearTeacher();viaSet(beginNewFromSet)}});
 /* タスク190: はじめから／つづきから を選んだ直後に、しゅっぱつ準備(設定)を端末で1回だけ見せる(設定の存在を知らせるため)。
    見たかどうかは kd_prefs_v1 の数値 setSeen。見せたあとは出さない(再び行くときは、タイトルの隅の ⚙)。「すすむ」で、選んだ続きへ */
 function viaSet(go){if(prefGet('setSeen')===1){go();return}prefPut('setSeen',1);openSet({after:go})}
@@ -2284,7 +2286,7 @@ $('cNarr').addEventListener('click',function(){blip();playOpeningNarration()});
 $('cSong').addEventListener('click',function(){blip();songOpen()});$('cSongClose').addEventListener('click',function(){blip();songClose()});
 $('cGo').addEventListener('click',function(){blip();enterTour()});
 $('cNo').addEventListener('click',function(){blip();$('cmdAsk').hidden=true;$('cmdMain').hidden=false;$('cNew').focus({preventScroll:true})});
-$('cYes').addEventListener('click',function(){blip();try{localStorage.removeItem(KEY)}catch(e){}try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){}TRIP.reset();viaSet(beginNewFromSet)});  /* 世界一周編の記録も消す(タスク022)。旅のメモ kanpe-tour-memo-v1 と 声の記録 kanpe-voice-v1 は残す */
+$('cYes').addEventListener('click',function(){blip();try{localStorage.removeItem(KEY)}catch(e){}try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){}TRIP.reset();clearTeacher();viaSet(beginNewFromSet)});  /* 世界一周編の記録も消す(タスク022)。旅のメモ kanpe-tour-memo-v1 と 声の記録 kanpe-voice-v1 は残す。選んだ先生も消す(タスク208) */
 window.addEventListener('pageshow',function(e){cancelAnimationFrame(flyTimer);if(e.persisted){renderMap();show('sMap')}});
 renderMap();
 var skipTitle=/(^|[?&])map=1(&|$)/.test(location.search);

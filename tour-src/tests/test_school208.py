@@ -220,6 +220,72 @@ with sync_playwright() as pw:
         o = p.evaluate(OVL)
         chk('7 %s(%s) チェックモード: 地図にスクール・点検パネルに先生の場面と「Change teacher?」の行があり、押すと問いが開く' % (c[1], code), sid in ids and has and panel_ok and o is not None and 'Change teacher?' in o['txt'], (ids[-2:], has, panel_ok))
         p.context.close()
+
+    # ---------- (8) 新しいゲームと先生(キングの判断 2026-12-13): 「はじめから」=未選択(先生ルル)に戻す・「つづきから」と2周目=引き継ぐ ----------
+    TKEY = 'kanpe-teacher-v1'; TVAL = json.dumps({'sel': 'm03', 'last': {'hnl': 'm03'}, 'vis': {'hnl': 1}, 'asked': {'hnl': 1}})
+    WSAVE = json.dumps({'v': 1, 'at': 'guam', 'seen': {'haneda': 1, 'guam': 1}, 'cleared': {'haneda': 1, 'guam': 1}})
+    def wctx(local):   # 最初のページだけに入れる(あとから開くページで上書きしない)
+        c = br.new_context(viewport={'width': 390, 'height': 780}); c.add_init_script(INIT)
+        body = ''.join("localStorage.setItem(%s,%s);" % (json.dumps(k), json.dumps(v)) for k, v in local.items())
+        c.add_init_script("try{if(!localStorage.getItem('__i208')){localStorage.setItem('__i208','1');localStorage.setItem('kd_prefs_v1',JSON.stringify({setSeen:1}));%s}}catch(e){}" % body)
+        return c
+    def wpage(c):
+        q = c.new_page(); q.route('**/*', lambda r: r.abort() if '127.0.0.1' not in r.request.url else (hooked(r) if re.search(r'/tour/.*(index\.html|/)$', r.request.url.split('?')[0]) and '/ending/' not in r.request.url else r.continue_()))
+        return q
+    def title(q):
+        q.goto(base + '/world/'); q.wait_for_timeout(700); q.click('#startBtn'); q.wait_for_timeout(250)
+    def tget(q): return q.evaluate("(k)=>localStorage.getItem(k)", TKEY)
+    # 8a 静的: 先生のキーを消すのは world の「はじめから」(clearTeacher)だけ。エンディング・旅の各ページ・ソースは消さない
+    srcs = {}
+    for dp, dn, fn in os.walk(ROOT):
+        if '/.git' in dp or '/tests' in dp or '/docs' in dp or 'docs_unused' in dp: continue
+        for f in fn:
+            if f.endswith(('.js', '.html', '.py')):
+                t = open(os.path.join(dp, f), encoding='utf-8', errors='ignore').read()
+                if 'kanpe-teacher-v1' in t: srcs[os.path.relpath(os.path.join(dp, f), ROOT)] = t
+    rm = sorted(k for k, t in srcs.items() if re.search(r"removeItem\(\s*['\"]kanpe-teacher-v1", t))
+    w = rd('world/index.html')
+    chk('8a 先生のキーを消すのは world の「はじめから」だけ(cYes と記録なしの はじめから)。つづきから・エンディング・旅のページは消さない', rm == ['world/index.html'] and w.count('clearTeacher();') == 2
+        and "TRIP.reset();clearTeacher();viaSet(beginNewFromSet)" in w and "else{clearTeacher();viaSet(beginNewFromSet)}" in w and "$('cCont').addEventListener('click',function(){if($('cCont').getAttribute('aria-disabled')==='true')return;blip();viaSet(enterMap)});" in w, rm)
+    # 8b はじめから(記録あり → 確認の Yes): 先生も未選択に戻る
+    c = wctx({TKEY: TVAL, 'kanpe-world-v1': WSAVE, 'kanpe-tour-save-v1': json.dumps({'v': 1})}); q = wpage(c); errs8 = []; q.on('pageerror', lambda e: errs8.append(str(e)[:160]))
+    title(q)
+    chk('8b0 前提: 先生(Christopher)を選んだ記録がある', tget(q) == TVAL)
+    q.click('#cNew'); q.wait_for_timeout(300)
+    chk('8b1 確認(はい/いいえ)が出る', q.evaluate("()=>{var e=document.getElementById('cmdAsk');return !!(e&&!e.hidden)}"))
+    q.click('#cNo'); q.wait_for_timeout(200)
+    chk('8b2 確認で「いいえ」なら先生はそのまま', tget(q) == TVAL)
+    q.click('#cNew'); q.wait_for_timeout(300); q.click('#cYes'); q.wait_for_timeout(300)
+    chk('8b3 はじめから(確認で「はい」): 先生の記録が消える=未選択(先生ルル)', tget(q) is None)
+    for _ in range(80):
+        if '/tour/' in q.url: break
+        q.wait_for_timeout(100)
+    q.goto(base + '/tour/honolulu/index.html'); q.wait_for_timeout(1400)
+    chk('8b4 はじめからの後の旅のページ: TEACHER_NOW()=null(先生ルル)・声の先生なし・JSエラーなし', q.evaluate("()=>window.TEACHER_NOW()") is None and q.evaluate("()=>__T.SCH208.sp()") is None and not errs8, errs8[:2])
+    c.close()
+    # 8c はじめから(旅の記録がない端末で、先生のキーだけ残っていた場合): それでも未選択に戻る
+    c = wctx({TKEY: TVAL}); q = wpage(c); title(q)
+    q.click('#cNew'); q.wait_for_timeout(300)
+    chk('8c はじめから(記録なし・確認なし): 先生の記録が消える', tget(q) is None)
+    c.close()
+    # 8d つづきから: 引き継ぐ
+    c = wctx({TKEY: TVAL, 'kanpe-world-v1': WSAVE}); q = wpage(c); title(q)
+    q.click('#cCont'); q.wait_for_timeout(500)
+    chk('8d1 つづきから: 先生の記録はそのまま', tget(q) == TVAL)
+    q.goto(base + '/tour/honolulu/index.html'); q.wait_for_timeout(1400)
+    tn = q.evaluate("()=>window.TEACHER_NOW()")
+    chk('8d2 つづきからの後の旅のページ: 選んだ先生(Christopher・tch_m03)が引き継がれる', tn and tn['id'] == 'm03' and q.evaluate("()=>__T.SCH208.sp()") == 'tch_m03', tn)
+    c.close()
+    # 8e 2周目: 旅を終えて(エンディング→「Close the album」→世界マップ)次の旅へ。先生は引き継ぐ
+    c = wctx({TKEY: TVAL, 'kanpe-world-v1': WSAVE}); q = wpage(c)
+    q.goto(base + '/tour/ending/index.html'); q.wait_for_timeout(1500)
+    chk('8e1 エンディングを開いても先生の記録はそのまま', tget(q) == TVAL)
+    q.goto(base + '/world/?map=1'); q.wait_for_timeout(800)
+    chk('8e2 アルバムを閉じた先(世界マップ ?map=1)でも先生の記録はそのまま', tget(q) == TVAL and q.evaluate("()=>{var e=document.getElementById('sMap');return !!(e&&e.offsetParent)}"))
+    q.goto(base + '/tour/index.html'); q.wait_for_timeout(1400)
+    tn = q.evaluate("()=>window.TEACHER_NOW()")
+    chk('8e3 次の旅(世界一周編のページ)でも選んだ先生(Christopher)が続く', tn and tn['id'] == 'm03', tn)
+    c.close()
     br.close()
 print('結果:', 'すべてOK' if not bad else 'NG %d件: %s' % (len(bad), bad[:8]))
 sys.exit(1 if bad else 0)
