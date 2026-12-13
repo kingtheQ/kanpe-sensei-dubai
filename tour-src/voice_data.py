@@ -152,6 +152,7 @@ def scene_country(vid):
     return None
 
 
+import teacher_data   # タスク208
 FIXED_SP = ('lulu', 'eikai_teacher', 'sage')   # 声が固定の話者。どの国の場面に出ても話者IDだけがキー
 
 
@@ -176,7 +177,7 @@ def speakers_of(D):
        同じ話者IDが別の国の場面にも出るとき（例: 搭乗ゲートの係員）は、国ごとに別の声を決める。"""
     rows = collections.OrderedDict()
     def note(sp, who, vid):
-        if not sp: return
+        if not sp or sp.startswith('tch_'): return   # タスク208: 先生30人は声が固定(teacher_data)。割り当ての対象外
         key = (scene_country(vid), sp)
         r = rows.setdefault(key, {'who': collections.Counter(), 'vids': []})
         r['who'][who or ''] += 1
@@ -195,7 +196,7 @@ def scene_speakers(D):
     for d in D:
         c = scene_country(d['id']); ks = []
         for s_ in [d.get('sp')] + [p['cx']['sp'] for p in d.get('pairs', []) if isinstance(p, dict) and isinstance(p.get('cx'), dict) and p['cx'].get('sp')]:
-            if s_ and spkey(c, s_) not in ks: ks.append(spkey(c, s_))
+            if s_ and not s_.startswith('tch_') and spkey(c, s_) not in ks: ks.append(spkey(c, s_))
         out[d['id']] = ks
     return out
 
@@ -469,7 +470,12 @@ def azv_payload(D, order=None):
     assert CARL['voice'] != SAGE['voice'], 'カールの声が賢者と同じ'
     assert vg.get(CARL['voice']) == 'm', 'カールの声は男声の表にある声'
     out['carl'] = CARL['voice']; out_pitch = {'lulu': LULU['pitch'], 'carl': CARL['pitch']}
-    return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec}, rep
+    # タスク208: 先生30人(声は BRIEF-208 のとおり teacher_data の1か所)。先生の一覧(tch)を渡す(先生チェンジで選んだ先生の声を、カールの重ね聞きと宣言で使う)
+    tsp, trate, tch = teacher_data.azv_entries()
+    bad = teacher_data.check()
+    if bad: raise SystemExit('先生の声・台詞が決まりに合いません:\n  ' + '\n  '.join(bad))
+    # 先生30人は sp/rate の表(285人の割り当て・性別と絵の照合)には入れず、tch(先生ID→声・速さ)だけに置く。azvoice.js の voiceOf が tch_ の話者をここから引く
+    return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec, 'tch': tch}, rep
 
 
 def report_md(rep):

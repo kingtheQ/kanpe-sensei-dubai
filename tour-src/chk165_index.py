@@ -55,6 +55,19 @@ def _vids(p, dlg):
     return a
 
 
+def _school_rows(city, dlg):
+    import teacher_data
+    page = 'tour' if city == 'nbo' else city
+    rows = []
+    for c in teacher_data.CITIES:
+        if c[2] != page: continue
+        pid = 'eikai' if c[0] == 'nbo' else c[0] + 'school'
+        for tid in teacher_data.CITY_TEACHERS[c[0]]:
+            v = teacher_data.sid(c[0], tid)
+            if v in dlg: rows.append({'v': v, 'p': pid, 'n': '英語スクール(%s・%s)' % (c[3], teacher_data.TBY[tid]['name'])})
+    return rows
+
+
 def build_index(main, city, ev_slots, ending=False):
     """そのページの全場面。行: v=場面ID p=場所ID n=場所の名前 k=開き方(省略=s: start / hl=ハブの聞くだけ / place=場所 / ev=出来事 / pa / win / desk / none)"""
     dlg = _decode_after(main, 'var TOURDLG=', '{') or {}
@@ -81,6 +94,8 @@ def build_index(main, city, ev_slots, ending=False):
             if not vs or p.get('listen') or p.get('rest'):
                 rows.append({'v': p['id'], 'p': p['id'], 'n': p.get('name') or p['id'], 'k': 'place'})
         if rows: groups.append({'t': label, 'r': rows})
+    sch = _school_rows(city, dlg)   # タスク208: 英語スクールの先生の場面(実行時に school208.js が足す場所なので、ここで一覧に入れる)
+    if sch: groups.append({'t': '🏫 英語スクール(208)', 'r': sch})
     ev, seen = [], set()
     for s in ev_slots:
         v = s.get('vid')

@@ -245,6 +245,8 @@ bkk_dep_tax1:2 ask | late=After check-in | money=Money
 bkk_dep_checkin1:2 ask | bag=Bag | sat=SAT-1
 bkk_dep_gate1:2 ask | haneda=Haneda | main=Main building
 """
+import teacher_data   # タスク208: 先生の場面の選択カード(30か所)
+_RAW += '\n'.join(teacher_data.card_rows()) + '\n'
 CARD = {}   # {'場面ID:番号': (種類, {選択肢キー: 英語ラベル})}
 for _ln in _RAW.strip().splitlines():
     _p = [x.strip() for x in _ln.split('|')]

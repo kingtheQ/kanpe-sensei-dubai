@@ -14,10 +14,15 @@
 - 仕組み：`tour-src/trip.js` の「タスク210」の節。記録は `kanpe-trip-v1` の `c`={code,t0(着いた時刻),n(0=着いた日・1=次の日・2=出発の日),ld(都市の日付),ans,f,lg,lp}。必須=`REQ210`・出発=`DEP210`・時差=`TZ210`・宿泊費=`HOTEL210`・朝/夜/思い出の文=`MOR210`/`NL210`/`MEM210`。スター券だけ(`stayOn()`)。oneworld は今までどおり。
 - 時計は `now210()`。テストだけ `window.__CLK210`(ms)でずらせる。都市の時刻の書き方は `clockText`(例 3:25 PM)で、地図のチップ(`onemap.js` の `clock`)・断る場面の時計・スタッフの台詞(`stayref_data.py` の `t24` の `{T}`)が同じ。
 - 画面：断る場面(`showRef`。時計つき)／`dayOver`→`bed`→`night`→`stayMorning`→`stayAsk`(▶の選択)→`stayGo`(出発へ。ページの `TRIP.hooks.depart`)。券の説明=`rules210`(日本語)。地図の位置の記憶=`kanpe-pos210-v1`。
-- ほか：カール1都市1回(`carl_count.js` の `carlCityOk`)／先生チェンジの決まり(`freetalk.js` の `TCH210`。顔ぶれ `window.TEACHERS` はタスク208待ち)／精算の内訳に Hotels の行(`ending.js`)／世界マップの「つづきから」は滞在中の都市の地図へ直接(`world/index.html` の `resume210`)。
+- ほか：カール1都市1回(`carl_count.js` の `carlCityOk`)／先生チェンジは208の英語スクールに210の決まりを入れた(`school208.js` の `after`=先生との会話の直後に聞く・何度でも・はなれた先生は `used` で選べない。`trip.js` の `night` はもう聞かない)／精算の内訳に Hotels の行(`ending.js`)／世界マップの「つづきから」は滞在中の都市の地図へ直接(`world/index.html` の `resume210`)。
 - 確認：`python3 -I -B tour-src/tests/test_stay210.py`(常設)。報告：`docs/pm/deliverables/210-report-v1.md`(都市ごとの必須一覧・判断事項・DECISIONS との食い違い・直した既存テスト)。スクショ：`210-shots/`。参考URL：なし(外部の資料は使っていない。宿泊費は概算)。
 - 未確認：実機の見え方・声(時刻入りの台詞は事前に作った声が無い)・端末の日本語の読み上げ・本当に日付をまたいだときの動き(テストは時計をずらして確認)。
-- 次の候補：先生の顔ぶれ(208)をつなぐ／oneworld 券にも同じ決まりを入れるか決める／オーロラを出す時(夜だけにする等)を決める／宿泊費の値段を公式で確かめる。
+- 次の候補：oneworld 券にも同じ決まりを入れるか決める／オーロラを出す時(夜だけにする等)を決める／宿泊費の値段を公式で確かめる。
+## 今回（12/13）タスク208でやったこと（先生チェンジ・英語スクール）
+- 指示書：各都市に英語スクール(ナイロビは既存カフェ流用)・先生30人(女15・男15。声は指示書)・自由時間の最後に一度だけ「Change teacher? ▶Yes ▶No」・Yes=最後に話した先生の声がカールの重ね聞きの左耳と宣言の相手に・未選択は先生ルル・賢者の冒頭に先生さがしの一言・進行/日付/お金に影響なし。
+- 実装：`tour-src/teacher_data.py`(先生30人・都市への割り当て・声と速さ・場面・カード・名前札)・`school208.js`(入口▶・問い・保存・`window.TEACHER_NOW`・地図の場所・背景の登録)・`build.py` の `school_patch`(全15ページへ組みこみ)・`onemap_data.py`(`SCHOOL_XY`=地図の寄り道)・`azvoice.js`(`AZV.tsp/declT`)・`trip.js`(`night` の前に問い・`afterScene` 素通し)・`check.js`(点検パネルの行)・`chk165_index.py`・`window_data.py`(賢者5行目・字幕だけ)・`prep_teachers208.py`(絵と背景の変換)。
+- 確認：`python3 -I tour-src/tests/test_school208.py`(常設)。報告：`docs/pm/deliverables/208-report-v1.md`(割り当て表・賢者の一言の提案・PM確認待ち・未確認)。参考URL：なし(指示書の同梱資料だけ)。
+- 次の候補：都市への割り当てと賢者の一言のキング確認／Nia・Aled(cy-GB)の声を本物のAzureで聞く／賢者5行目の逆再生音声(`sage_rev_5.mp3`)／教室の背景の差し替え(`<都市>-school-v1.png`)。
 
 ## 今回（12/13）タスク209でやったこと（カール場面の作り直し）
 - キング決定：紙を渡す→先生がお手本を読む→**お手本の直後にマイク(間なし)**→重ね聞き→「もう一度発音する」ボタン／終わるボタン無し・3秒で自然に終わる／紙は毎回ちがう種類(3〜5文)／お礼は具体的に助かったと言う。

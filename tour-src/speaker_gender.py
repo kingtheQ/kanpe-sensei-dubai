@@ -676,6 +676,8 @@ SPEAKER_CODE = {
 
 # ---- 声が固定の話者(絵の性別)。ルル=Ana / 先生=Thomas / 賢者=Alfie ----
 FIXED = {'lulu': ('f', 'n'), 'eikai_teacher': ('m', 'n'), 'sage': ('m', 'n')}
+import teacher_data   # タスク208: 先生30人(話者ID tch_f01〜tch_m15。名前から性別がわかる)
+FIXED.update(teacher_data.gender_fixed())
 BASIS = {'n': 'ファイル名・表示名が性別を示す', 'v': '絵を見て判断(はっきり)', 'g': '絵を見て判断(曖昧=推測)', 'h': 'コード描画の髪型(long=女・cap=男)',
          'w': '場面の表示名が性別を示す', 'p': 'コード描画で手がかり無し(pitchから推測)'}
 GUESS = ('g', 'p')   # 推測で決めたもの(報告に一覧する)

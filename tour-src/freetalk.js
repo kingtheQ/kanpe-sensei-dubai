@@ -248,39 +248,9 @@ var FT=(function(){
   if(!alive()||st.closing)return;st.closing=1;st.redo=null;killRec();killNet();clearPanel();
   teacherSays(line,function(){later(700,fin)},1)}
  function fin(){if(!alive())return;var s=st;cleanup(s);spSay=false;
-  try{if(typeof TCH210!=='undefined'&&TCH210.offer(function(){finishScene()}))return}catch(e){}   /* 210: 自由会話が終わった直後、その場で先生を選べる */
   finishScene()}
  function byeFlow(){if(!alive()||st.closing||!st.on)return;st.hist.length=0;closeWith(L.bye)}
  /* 場面を出る ✕ ボタン: 自由会話の最中は、先生が「バイバイ」に返してから出る。誘いの最中・締めの最中は、いつもどおりすぐ出る */
  self.exit=function(){if(alive()&&st.on&&!st.closing){byeFlow();return true}return false};
  return self})();
 
-/* ===== タスク210: 先生チェンジの決まり(キング決定 2026-12-13。タスク208の「自由時間の終わりに1回だけ聞く」を上書き) =====
-   ・自由会話が終わった直後に、その場で選べる。選んだ時から新しい先生(window.TEACHER_NOW が返す)。
-   ・何度でも変えられる。ただし一方向: 一度はなれた先生は、もう選べない(save.tch.used)。回数の説明は画面に出さない。
-   ・先生の顔ぶれ(window.TEACHERS=[{id,name,en,img,sp},…])は タスク208 が入れる。顔ぶれが無い・選べる先生が残っていないときは、何も出さずに先へ進む(今までどおり)。
-   ・記録は通常のセーブ(kanpe-tour-save-v1)の save.tch={now:いまの先生,used:[はなれた先生]}。チェックモードは check_shim が chk1: 側へ向ける。 */
-var TCH210=(function(){
- function roster(){try{var r=window.TEACHERS;return Array.isArray(r)?r.filter(function(t){return t&&typeof t.id==='string'&&t.id}):[]}catch(e){return []}}
- /* 読むだけ(セーブには書かない)。書くのは pick だけ=先生を変えた時だけ save.tch ができる */
- function sv(){var t=save.tch;if(!t||typeof t!=='object'||Array.isArray(t))t={};return {now:typeof t.now==='string'?t.now:'',used:Array.isArray(t.used)?t.used.filter(function(x){return typeof x==='string'}).slice(0,40):[]}}
- function nowId(){var t=sv(),r=roster();return t.now||(r[0]?r[0].id:'')}
- function now(){var id=nowId(),r=roster(),i;for(i=0;i<r.length;i++)if(r[i].id===id)return r[i];return null}
- function options(){var t=sv(),cur=nowId();return roster().filter(function(x){return x.id!==cur&&t.used.indexOf(x.id)<0})}
- function pick(id){var t=sv(),cur=nowId();if(!options().some(function(x){return x.id===id}))return false;if(cur&&t.used.indexOf(cur)<0)t.used.push(cur);t.now=id;save.tch=t;storeSave();return true}
- function nm(t){return String(t.en||t.id)}
- function offer(cont){
-  var op=options(),cur=now();if(!op.length||!cur||typeof TRIP==='undefined'||!TRIP.overlay)return false;
-  var o=TRIP.overlay('mor',null),E=TRIP.E,box=E('div','trip-opts'),bs=[],sel=0,done=false,q='Do you want a new teacher?';
-  o.classList.add('trip-tch');o.style.cursor='default';o.appendChild(E('div','trip-sub',q));
-  function mark(i){sel=i;bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
-  function go(id){if(done)return;done=true;document.removeEventListener('keydown',kd,true);if(id)pick(id);o.close();cont()}
-  function kd(ev){if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();mark((sel+(ev.key==='ArrowDown'?1:bs.length-1))%bs.length);try{bs[sel].focus({preventScroll:true})}catch(e){}}}
-  [[null,'Stay with '+nm(cur)+'.']].concat(op.map(function(t){return [t.id,'Change to '+nm(t)+'.']})).forEach(function(r,i){
-   var b=E('button','trip-opt');b.type='button';b.setAttribute('data-id',r[0]||'');b.appendChild(E('span','cur','▶'));b.appendChild(E('span','',r[1]));
-   b.addEventListener('click',function(ev){ev.stopPropagation();go(r[0])});['focus','pointerenter'].forEach(function(e){b.addEventListener(e,function(){mark(i)})});box.appendChild(b);bs.push(b)});
-  o.appendChild(box);document.addEventListener('keydown',kd,true);mark(0);try{bs[0].focus({preventScroll:true})}catch(e){}
-  try{if(TRIP.hooks.say)TRIP.hooks.say(q)}catch(e){}
-  return true}
- return {roster:roster,now:now,options:options,pick:pick,offer:offer,state:sv}})();
-try{if(typeof window.TEACHER_NOW!=='function')window.TEACHER_NOW=function(){return TCH210.now()}}catch(e){}

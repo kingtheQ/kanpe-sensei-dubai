@@ -17,7 +17,7 @@
 (14) 210より前の記録: 開いた時が着いた時。もう出発の日だった記録は、そのまま出発できる
 (15) チェックモードは全部開く
 (16) カールは1つの都市で1回まで(資格は次の都市へ持ち越す)
-(17) 先生チェンジ: 自由会話の直後に選べる・何度でも・はなれた先生は選べない(顔ぶれ=タスク208 が無いときは何も出ない)
+(17) 先生チェンジ(タスク208の英語スクール): 先生との会話の直後に聞く・何度でも・はなれた先生は選べない・夜の前には聞かない
 (18) 画面に「復習」「テスト」「測定」が出ない
 ヘッドレス。声・マイク・実機の見え方は未確認。"""
 import os, sys, json, re
@@ -299,13 +299,27 @@ with sync_playwright() as pw:
     chk('(16) カール: 1つの都市で1回まで(2回目は現れない)。資格の数えは消さない(次の都市へ持ち越す)', c['lim'] == 1 and c['a'] and not c['b'] and c['city'] == 'NBO' and c['cn'] == 1 and c['due'] and c['keep'] == 99, c)
     c2 = q.evaluate("()=>{var s=TRIP.state();s.legs[1].f=s.legs[1].l=1;s.c.code='DOH';return {ok:__E('carlCityOk()'),here:TRIP.here()}}")
     chk('(16) 次の都市に着いたら、また現れられる', c2['ok'] and c2['here'] == 'DOH', c2)
-    # ---------- (17) 先生チェンジ ----------
-    t = q.evaluate("()=>__E(\"(function(){var o={};o.none=TCH210.offer(function(){});o.now0=window.TEACHER_NOW();window.TEACHERS=[{id:'lulu',en:'Lulu'},{id:'t_a',en:'Amy'},{id:'t_b',en:'Ben'}];o.op=TCH210.options().map(function(x){return x.id});o.p1=TCH210.pick('t_a');o.now=window.TEACHER_NOW().id;o.op2=TCH210.options().map(function(x){return x.id});o.back=TCH210.pick('lulu');o.p2=TCH210.pick('t_b');o.op3=TCH210.options().map(function(x){return x.id});o.used=save.tch.used;return o})()\")")
-    chk('(17) 顔ぶれ(タスク208)が無い間は何も出ない(今までどおりルル)', t['none'] is False and t['now0'] is None, t)
-    chk('(17) 何度でも変えられる。はなれた先生はもう選べない(一方向)', t['op'] == ['t_a', 't_b'] and t['p1'] and t['now'] == 't_a' and t['op2'] == ['t_b'] and t['back'] is False and t['p2'] and t['op3'] == [] and t['used'] == ['lulu', 't_a'], t)
-    u = q.evaluate("()=>__E(\"(function(){delete save.tch;window.__c=0;var r=TCH210.offer(function(){window.__c=1});var bs=[].map.call(document.querySelectorAll('.trip-tch .trip-opt'),function(b){return b.textContent});document.querySelectorAll('.trip-tch .trip-opt')[1].click();return {r:r,bs:bs,c:window.__c,now:window.TEACHER_NOW().id}})()\")")
-    chk('(17) 自由会話の直後の選択(英文・▶)。選んだ時から新しい先生で、場面は続きへ', u['r'] and u['bs'] == ['▶Stay with Lulu.', '▶Change to Amy.', '▶Change to Ben.'] and u['c'] == 1 and u['now'] == 't_a', u)
-    chk('(17) 自由会話の終わり(fin)が先生の選択を呼ぶ', bool(re.search(r"function fin\(\)\{[^}]{0,120}\n\s*try\{if\(typeof TCH210!=='undefined'&&TCH210\.offer\(function\(\)\{finishScene\(\)\}\)\)return\}", open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read())))
+    # ---------- (17) 先生チェンジ(208 の SCH208 に、210 の決まり: 会話の直後・何度でも・一方向) ----------
+    q.close()
+    q = page(ctx, base, '/tour/honolulu/', seed('HNL', dict(t0=0, ld='today', lp=0)))
+    VM, VF = q.evaluate("()=>{var c=__E('SCH208')._D().c.hnl;return [c.v[c.t.indexOf('m03')],c.v[c.t.indexOf('f03')]]}")
+    q.evaluate("()=>{__E('SCH208').reset()}")
+    def tch(vid, key=None):
+        q.evaluate("(v)=>{window.__tc=0;TRIP.afterScene({vid:v,d:{}},function(){window.__tc++})}", vid); q.wait_for_timeout(700)
+        o = q.evaluate("()=>{var r=document.getElementById('sch208');return r&&!r.hidden?r.innerText:null}")
+        if o and key: q.keyboard.press(key) if key != 'No' else (q.keyboard.press('ArrowDown'), q.keyboard.press('Enter')); q.wait_for_timeout(500)
+        return o
+    s0 = q.evaluate("()=>localStorage.getItem('kanpe-trip-v1')")
+    o = tch(VM, 'Enter'); TEXTS.append(o or '')
+    chk('(17) 先生との会話が終わった直後に、その場で「Change teacher?」(英語だけ)。Yes でその時から新しい先生', bool(o) and 'Change teacher?' in o and 'Yes' in o and 'No' in o and not re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', o) and q.evaluate("()=>window.TEACHER_NOW().id") == 'm03' and q.evaluate('()=>window.__tc') == 1, o)
+    chk('(17) 旅の記録(日・お金)には何も足さない', q.evaluate("()=>localStorage.getItem('kanpe-trip-v1')") == s0)
+    chk('(17) いまの先生と話しても問いは出ない', tch(VM) is None and q.evaluate('()=>window.__tc') == 1)
+    o = tch(VF, 'Enter')
+    chk('(17) 何度でも変えられる(別の先生へ)', bool(o) and q.evaluate("()=>window.TEACHER_NOW().id") == 'f03')
+    chk('(17) 一方向: はなれた先生はもう選べない(話しても問いは出ない)', tch(VM) is None and q.evaluate("()=>window.TEACHER_NOW().id") == 'f03' and q.evaluate("()=>__E('SCH208').state().used") == ['m03'])
+    q.evaluate("()=>{[].forEach.call(document.querySelectorAll('.trip-ov'),function(o){o.remove()});window.__nd=0;TRIP.night(function(){window.__nd++})}"); q.wait_for_timeout(500)
+    chk('(17) 夜の1枚のまえには聞かない(208の形を上書き)', q.evaluate("()=>{var r=document.getElementById('sch208');return !r||r.hidden}"))
+    q.evaluate("()=>{__E('SCH208').reset()}")
     q.close()
 
     # ---------- (18) 言葉 ----------

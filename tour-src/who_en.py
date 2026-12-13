@@ -101,3 +101,7 @@ def deep(o):
     if isinstance(o, list):
         return [deep(x) for x in o]
     return o
+
+# タスク208: 英語スクールの先生30人の札(名前だけ)
+import teacher_data
+WHO_EN.update(teacher_data.who_en())

@@ -175,3 +175,25 @@
 - 声の割り当ては場面データの話者属性（国・役柄・絵の性別・登場順）から引く形にし、場面ごとに声名を直書きしない（v2・タスク135）。
 - 兼用（※）の声は離れた国同士でのみ重ねている。実際に聞いて違和感があれば、その国だけ差し替える。
 - カールおじさん（話者ID `carl`・タスク206）: en-US-ChristopherNeural・ピッチ −8%・速さ .85。場面の話者ではないので上の表には入れず、`tour-src/voice_data.py` の `CARL` の1か所で決める（先生 Thomas・賢者 Alfie とは別の声）。以前は表に行が無く、端末の読み上げに落ちていた。
+
+## 英語スクールの先生30人（タスク208）
+声・速さは指示書BRIEF-208のとおり（速さは話す速さの%。-12%→.88・+8%→1.08・-4%→.96・-8%→.92・ほかは1）。話者ID `tch_<f01〜f15|m01〜m15>`、決めている場所は `tour-src/teacher_data.py` の1か所（`voice_data.py` の `azv_payload` が AZV_MAP の `sp`/`rate`/`tch` に載せる）。都市への割り当てはクロードの提案（先生はその国の人でなくてよい。ナイロビには既存カフェの先生の声 Thomas を、ニューヨークには入国審査官と同じ声 Christopher を置かない）。
+| 都市 | 女性の先生 | 男性の先生 |
+|---|---|---|
+| 東京 | Michelle（en-US-MichelleNeural・Calm・速さ1.0） | Brian（en-US-BrianNeural・Calm・速さ1.0） |
+| ナイロビ | Clara（en-CA-ClaraNeural・Kind・速さ1.0） | Liam（en-CA-LiamNeural・Kind・速さ1.0） |
+| ドーハ | Sonia（en-GB-SoniaNeural・Elegant・速さ1.0） | Thomas（en-GB-ThomasNeural・Elegant・速さ1.0） |
+| ロヴァニエミ | Emily（en-IE-EmilyNeural・Musical・速さ1.0） | Connor（en-IE-ConnorNeural・Cheerful・速さ1.0） |
+| アテネ | Nia（cy-GB-NiaNeural・Gentle・速さ1.0） | Aled（cy-GB-AledNeural・Gentle・速さ1.0） |
+| ローマ | Monica（en-US-MonicaNeural・Social・速さ1.0） | Jason（en-US-JasonNeural・Social・速さ1.0） |
+| チューリッヒ | Elizabeth（en-US-ElizabethNeural・Steady・速さ1.0） | Eric（en-US-EricNeural・Steady・速さ1.0） |
+| フランクフルト | Ashley（en-US-AshleyNeural・Friendly・速さ1.0） | Jacob（en-US-JacobNeural・Friendly・速さ1.0） |
+| ロンドン | Libby（en-GB-LibbyNeural・Stylish・速さ1.0） | Ryan（en-GB-RyanNeural・Stylish・速さ1.0） |
+| リスボン | Mia（en-GB-MiaNeural・Soft・速さ1.0） | Ken（en-AU-KenNeural・Bright・速さ1.0） |
+| ニューヨーク | Aria（en-US-AriaNeural・Cool・速さ1.08） | Guy（en-US-GuyNeural・Cool・速さ1.08） |
+| ホノルル | Jenny（en-US-JennyNeural・Sunny・速さ0.96） | Christopher（en-US-ChristopherNeural・Sunny・速さ0.96） |
+| シドニー | Natasha（en-AU-NatashaNeural・Open・速さ1.0） | William（en-AU-WilliamNeural・Open・速さ1.0） |
+| シンガポール | Amber（en-US-AmberNeural・Lively・速さ0.92） | Davis（en-US-DavisNeural・Reliable・速さ0.92） |
+| バンコク | Sara（en-US-SaraNeural・Warm・速さ0.88） | Roger（en-US-RogerNeural・Warm・速さ0.88） |
+- 先生チェンジで選ばれた先生の声は、カールの練習のお手本・重ね聞きの左耳（`window.TEACHER_NOW()`・タスク209）と、旅の始め・終わりの宣言の相手になる。未選択は先生ルル。
+- Nia・Aled は cy-GB（ウェールズ語の声）。英語を読ませたときの聞こえは本物の Azure で未確認（このセッションは Azure に届かない）。変な発音なら en-GB の声へ差し替える。

@@ -247,6 +247,7 @@ function build(){
     hv.forEach(function(v){row.appendChild(sbtn(v,function(){close();var mk=modeOf(p.id);if(mk&&MODE!==mk)setMode(mk);G.at=p.id;showMap();enterPlace(p.id);runStory(v)}))})}   /* ハブの時間帯の行き先(DLG にない聞くだけの場面)を直接開く */
    if(!vs.length||p.listen||p.rest)row.appendChild(sbtn('開く',function(){openPlace(p)}));
    pan.appendChild(row)})});
+ try{if(typeof SCH208!=='undefined'&&SCH208.chkRow)SCH208.chkRow(pan,el,sbtn,close)}catch(e){}   /* タスク208: 先生チェンジの問い(点検の入口) */
  var evs=[];(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(DLG[s.vid]&&evs.indexOf(s.vid)<0)evs.push(s.vid)});
  if(evs.length){pan.appendChild(el('h3','','割りこみ・顔なじみ(出来事の場面)'));var re=el('div','row');
   evs.forEach(function(v){var sl=null;EVSLOTS.forEach(function(s){if(s.vid===v&&!sl)sl=s});var pl=(sl&&PBY[sl.key])||PBY[Object.keys(PBY)[0]];re.appendChild(sbtn(v,function(){start(pl,v,'ev')}))});pan.appendChild(re)}

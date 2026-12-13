@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """タスク192 の確認。使い方: python3 -I tour-src/tests/test_cards192.py [--quick] [--first]
 単語カードは「初めての種類の選択」だけ出し、同じ種類の2回目以降は出さない。カードの文字は英語の短い単語。
- A. 台本データ(ブラウザなし): 全215か所に種類(ck)と英語ラベル(en)がある・英字の1〜3語・日本語なし・種類ごとの最初の場面(登場順)でだけカードが出る数え方になる
+ A. 台本データ(ブラウザなし): 全245か所(208で先生30か所を追加)に種類(ck)と英語ラベル(en)がある・英字の1〜3語・日本語なし・種類ごとの最初の場面(登場順)でだけカードが出る数え方になる
  B. 組み上がったページ(tour/*/index.html): ck・en が入っている・カードの文字に日本語(o.card)を使っていない
  C. ヘッドレスで実際に遊ぶ(tour/index.html): 初めての種類はカード(英語)・2回目以降は▶の英文選択(カードなし)・どちらも最後まで進む・
     裏の反応時間(forkNote)はカードの場面だけ・端末に記録され(save.ck)再読み込みしても2回目扱い・登場順に全部遊ぶと、カードが出るのは各種類の最初の場面だけ
@@ -26,7 +26,7 @@ rows = []   # (場面ID, 番, 種類, 選択肢)
 for x in data.D:
     for i, p in enumerate(x['pairs']):
         if isinstance(p, dict) and p.get('cards'): rows.append((x['id'], i, p['ck'], p['opts']))
-chk('A1 カードを出す番は215か所(数えた)', len(rows) == 215, len(rows))
+chk('A1 カードを出す番は245か所(数えた)', len(rows) == 245, len(rows))
 chk('A2 全部に種類(ck)があり、種類の一覧(KINDS)にある', all(r[2] in C.KINDS for r in rows))
 chk('A3 全部の選択肢に英語ラベル(en)がある', all(o.get('en') for r in rows for o in r[3]))
 chk('A4 英語ラベルは英字の1〜3語で、日本語が混ざらない', all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ,'?!.+-]*", o['en']) and len(o['en'].split()) <= 3 and not JP.search(o['en']) for r in rows for o in r[3]))
@@ -53,7 +53,7 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(SRC), 'tour', '**', 'inde
     tot_ck += n_ck
     if n_cards != n_ck: chk('B 台本の cards と ck の数が合う ' + os.path.relpath(f, os.path.dirname(SRC)), False, '%d≠%d' % (n_cards, n_ck))
     if "el('span','lb',o.card)" in s: jp_lb += 1
-chk('B1 組み上がった全ページで、カード1つ1つに ck がある(合計215)', tot_ck == 215, tot_ck)
+chk('B1 組み上がった全ページで、カード1つ1つに ck がある(合計245)', tot_ck == 245, tot_ck)
 chk('B2 カードの文字に日本語(o.card)を使うコードが無い', jp_lb == 0, jp_lb)
 chk('B3 カードの文字は英語ラベル(o.en)', "el('span','lb',o.en||'')" in open(os.path.join(SRC, 'cards.js'), encoding='utf-8').read())
 
@@ -111,7 +111,8 @@ def run(q, vid, pick=0, cap=700):
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
-    ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT); ctx.add_init_script('window.__CARDALL=0')   # 既存テストの共通 INIT は __CARDALL=1。ここは種類ごとの出し分けを確かめるので切る
+    ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT); ctx.add_init_script('window.__CARDALL=0;window.__SCH_OFF=1')   # 既存テストの共通 INIT は __CARDALL=1。ここは種類ごとの出し分けを確かめるので切る
+    # タスク210: 先生の場面のあとの「Change teacher?」(会話の直後に聞く)は、ここではカードの出し分けだけを見るので出さない(__SCH_OFF。問いそのものは test_school208.py・test_stay210.py)
     ctx.add_init_script("if(localStorage.getItem('kanpe-tour-save-v1')===null){localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kanpe-trip-v1',%s)}" % (SAVE0, json.dumps(json.dumps(tseed()))))
     q = newpage(ctx, base)
     # ---- C1 支払い(pay)の最初: nbo_sim1 → カード(英語)・反応時間を測る ----
