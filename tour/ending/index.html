@@ -437,6 +437,15 @@ body.micstage #panel>.btn.help,body.micstage #panel>.btn.sub{margin-right:0}
 /* 羽田の日本語チュートリアル(ルルのヒント)。GO！の上に出る */
 .hint211{flex:none;background:#fff8d6;color:var(--ink);border:3px solid #e0b400;border-radius:8px;padding:8px 12px;font-size:16px;line-height:1.55;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .hint211 b{display:block;font-size:12px;color:#8a6a00;letter-spacing:.06em;margin-bottom:2px}
+/* タスク213(キング実機 2026-12-14「マイクの位置は下にしてほしい。今は右上寄りで大きい」):
+   置き場は build.py の place(): カンペのカードの中の右下(カードの下の余白 92px に入る)。カードが無い番は画面の右下。場面の絵の上には置かない。
+   大きさは 211 の 88px → 64px(押せる大きさ 44px 以上は保つ)。絵(mic-large-v1.png)・話すときに光る・準備中の点滅は 211 のまま */
+#micFab{width:64px;height:64px}
+#micFab:not(.img211) canvas{width:48px;height:48px}
+body.micfab #panel .row,body.micfab #phoView .row,body.micfab .ftbox .row{padding-right:76px}
+body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:76px}
+body.micin #panel .row,body.micin #panel>.btn.help,body.micin #panel>.btn.sub{padding-right:12px;margin-right:0}
+body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:78px}
 
 </style>
 
@@ -3146,6 +3155,7 @@ function worldSync(){try{if(PLACES_AIR.every(function(p){return p.v.some(functio
 setTimeout(worldSync,0);
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+var GAP213={"cue":60,"mic":120,"live":900,"ok":150,"rep":150,"sent":200,"sample":120,"opt":150,"pick":0};function gap213(k,d){var v=GAP213[k];return typeof v==='number'?v:d}
 function later(ms,fn){var s=G.sid;var id=setTimeout(function(){if(G.sid===s)fn()},ms);G.timers.push(id);return id}
 function gd(fn){var s=G.sid;return function(){if(G.sid===s)return fn.apply(this,arguments)}}
 function clearTimers(){G.timers.forEach(clearTimeout);G.timers=[];clearInterval(G.typeTimer)}
@@ -3313,7 +3323,7 @@ function npcTurn(){
  who.textContent=T.ctx?T.ctx.who:S.d.who;
  msgText.textContent='';if(!npcHide())typeText(T.npc);
  spSay=true;panel.appendChild(el('div','stat',''));
- (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}
+ (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')later(gap213('cue',250),showCue)}))}
 $m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
 $m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});
 function fitCueOld(card){
@@ -3386,7 +3396,7 @@ function showCue(){
  setupAction(act,stat,toks,spans,T);
  if(blind&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
  else if(PREF.silent&&!blind&&!G.camp&&!T.diag&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* タスク148: 無声(単語タップ)は、自動再生のおてほんのあとに並べる */
- else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});
+ else if(SR&&!PREF.silent)later(gap213('mic',500),function(){if(G.kick)G.kick()});
  if(!G.camp&&!T.diag&&!G.scene.d.nohelp)addHelp(T);
  if(T.dp&&typeof declMic==='function')declMic(act)}
 /* ---------- 発音チェック: 目標の文と「聞こえた文字」を単語ごとに比べる ---------- */
@@ -3501,10 +3511,7 @@ var MICFAB=(function(){
  M.icon=function(){var cv=document.createElement('canvas');cv.width=16;cv.height=16;cv.className='micico';cv.setAttribute('aria-hidden','true');draw(cv,'idle',0);return cv};
  M.bind=function(b){M.t=b;try{M.tick();requestAnimationFrame(M.tick)}catch(e){}};
  function shown(t){if(t.offsetParent!==null)return true;var r=t.closest&&t.closest('.microw'),p=r&&r.closest('#panel');return !!(p&&p.offsetParent!==null)}
- function stage211(b){var sv=document.getElementById('sceneView'),g=sv&&!sv.hidden&&sv.offsetParent!==null?sv.querySelector('.stage'):null;if(!g)return false;var q=g.getBoundingClientRect();if(q.height<60||q.width<120)return false;
-  var a=document.getElementById('app');if(a&&a.classList.contains('shake')&&b.style.top)return true;
-  b.style.left=Math.round(q.right-b.offsetWidth-6)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-6)+'px';b.style.right=b.style.bottom='auto';return true}
- function place(t,b){if(stage211(b)){document.body.classList.remove('micin');document.body.classList.add('micstage');return}document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);
+ function place(t,b){document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);
   if(!c){b.style.left=b.style.top=b.style.right=b.style.bottom='';return}
   var a=document.getElementById('app'),q=c.getBoundingClientRect();if(a&&a.classList.contains('shake')&&b.style.top)return;
   b.style.left=Math.round(q.right-b.offsetWidth-7)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-11)+'px';b.style.right=b.style.bottom='auto'}
@@ -3583,7 +3590,7 @@ function setupAction(act,stat,toks,spans,T){
    if(lastInt){finish(lastInt,0);return}
    noResult()};
   r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};
-  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)});
+  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(gap213('live',1500),function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)});
    later(15000,function(){if(rec===r){try{r.stop()}catch(e){}}})}
   catch(e){Snd.duck(0);blocked('マイクが使えません')}}
  act.addEventListener('click',function(){
@@ -3855,16 +3862,16 @@ function luSayCue(T){
   say(cueText(T.cue),AZV.luStd,1.75,gd(function(){later(Math.max(500,1800-(Date.now()-t0)),function(){luHelp=false;later(450,advance)})}))})}
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 function advance(){
- if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(450,advance)});return}
+ if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
 function onPass(){
  var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
- if(!th){later(350,advance);return}   /* 143: 次の台詞が相槌で始まるので、発音後の相槌は省く */
+ if(!th){later(gap213('ok',350),advance);return}   /* 143: 次の台詞が相槌で始まるので、発音後の相槌は省く */
  npcMsg(th,whoNow());spSay=true;
- sayNpc(th,(typeof AZV!=='undefined'&&AZV?AZV.ackRate(th,G.scene.pitch):1),G.scene.pitch,gd(function(){spSay=false;later(350,advance)}))}
+ sayNpc(th,(typeof AZV!=='undefined'&&AZV?AZV.ackRate(th,G.scene.pitch):1),G.scene.pitch,gd(function(){spSay=false;later(gap213('ok',350),advance)}))}
 
 /* ---------- ヘルプ(るるが かわりに 発音)と 強化合宿(グアム編と同じ仕組み) ---------- */
 function noteWeak(T){if(!T||G.camp)return;var c=T.cue;save.weak=save.weak.filter(function(w){return w.c!==c});save.weak.unshift({c:c,j:T.cueJp||''});save.weak=save.weak.slice(0,8);storeSave()}
@@ -5638,7 +5645,7 @@ function setupDiag(act,stat,toks,spans,T,card){
    if(silent>=(segs.length?2:3)||Date.now()-t0>110000){setIdle();finish(segs.length?'silence':'none');return}
    pend=true;later(150,function(){pend=false;if(alive())start()})};
   r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};
-  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)})}catch(e){Snd.duck(0);fallback('マイクが使えません')}}
+  try{Snd.duck(1);r.start();listening=true;micPrep(act);later((window.gap213?gap213('live',1500):1500),function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)})}catch(e){Snd.duck(0);fallback('マイクが使えません')}}
  G.kick=function(){if(G.phase==='cue'&&alive()&&!listening&&!pend&&!rec&&act.isConnected)start()};
  G.mute=function(){if(typeof DREC!=='undefined')DREC.mute();if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;pend=false;Snd.duck(0);segs=[];alts=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
  act.addEventListener('click',function(){
@@ -5701,7 +5708,7 @@ function evOpts(T){
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=MAIN.length)return;sel(i);say(cueText(MAIN[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=MAIN.length)return;sel(i);say(cueText(MAIN[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function evPick(T,o){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  S.pick=o.k;T.pk=o.k;T.cue=o.y;T.cueJp=o.jp;if(o.rep)T.rep=o.rep;
@@ -5746,7 +5753,7 @@ function forkOpts(T){
  sel(0);
  /* 制限時間をこえても選ばれなければ、裏で「時間切れ」を記録する(画面には何も出さない・物語は止めない) */
  later(LIMIT,function(){if(G.sid===sid&&G.phase==='opts'&&!T.fk){T.fk=1;forkNote(T,'timeout',LIMIT)}});
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function forkPick(T,o,ms){
  if(G.phase!=='opts')return;
  if(!T.fk){T.fk=1;forkNote(T,o.ok?(ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout')):'wrong',ms)}
@@ -5767,7 +5774,7 @@ function dreamPass(){
 function dreamGiveUp(){   /* 夢は止めない: 2回言えなければ、そのまま先へ(その語は持ち越しに残る) */
  var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!(S&&S.d&&S.d.dream&&T&&T.dw)||G.tries<2)return false;
  G.phase='pass';G.tries=0;var m='Never mind. It is only a dream.';setMsg(m,whoNow());spSay=true;
- sayNpc(m,.9,S.pitch,gd(function(){spSay=false;later(350,advance)}));return true}
+ sayNpc(m,.9,S.pitch,gd(function(){spSay=false;later((window.gap213?gap213('ok',350):350),advance)}));return true}
 var DREAMED=0;   /* 部屋(nbo_room)で夢を見たあとの夜は、もう一度見ない(1回の眠りに夢は1回) */
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}
@@ -5806,7 +5813,7 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
   (function one(i){
    if(G.sid!==sid)return;
    npcMsg(parts[i],w);spSay=true;
-   speak(parts[i],gd(function(){spSay=false;if(G.sid!==sid)return;if(i<parts.length-1)later(350,function(){if(G.sid===sid)one(i+1)});else done()}))})(0)};
+   speak(parts[i],gd(function(){spSay=false;if(G.sid!==sid)return;if(i<parts.length-1)later((window.gap213?gap213('sent',350):350),function(){if(G.sid===sid)one(i+1)});else done()}))})(0)};
  /* 話す番(カンペ・分かれ目)のあいだも、窓口の係員の吹き出しは1文まで: いま問いかけている最後の1文だけを残す */
  function last1(){var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!S||!S.d||!S.d.win||!T||!T.npc||npcHide())return;
   var p=sents197(T.npc);if(p.length>1){clearInterval(G.typeTimer);msgText.textContent=p[p.length-1]}}
@@ -5819,7 +5826,7 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
   if(!S||!S.d||!S.d.win||!T||!T.npc||sents197(T.npc).length<2)return __n197.apply(this,arguments);
   clearPanel();G.phase='npc';if(T.ctx)applyCtx(T.ctx);
   who.textContent=T.ctx?T.ctx.who:S.d.who;spSay=true;panel.appendChild(el('div','stat',''));
-  stg197(T.npc,who.textContent,function(t,cb){(paTurn(S,T)?paSay:sayNpc)(t,T.fast||.95,S.pitch,cb)},function(){if(G.phase==='npc')later(250,showCue)})};
+  stg197(T.npc,who.textContent,function(t,cb){(paTurn(S,T)?paSay:sayNpc)(t,T.fast||.95,S.pitch,cb)},function(){if(G.phase==='npc')later((window.gap213?gap213('cue',250):250),showCue)})};
 })();
 /* ===== 新しい会話の流れ(タスク061 → 057 第1弾でナイロビ＋賢者の28場面へ展開)。対象は d.flow2 の場面だけ。他の場面は今のまま =====
    流れ: 店員が英語で話す → 選ぶのは1場面に1回(英語の短い単語カード。タスク192:「初めての種類の選択」のときだけ) → 見本の英語が音声だけで流れる(文字なし) → カンペ(文字)が出て声に出す
@@ -5858,7 +5865,11 @@ function arrowOpts(T){
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ if(sch213())return;   /* タスク213: 先生との会話(英語スクール)では、選択肢を読み上げない。選んだらすぐ先生が答える(cardPick) */
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+/* タスク213(キング実機 2026-12-14「選択肢は発音されてから選ぶのが通常だが、先生との会話の選択では発音はいらない。選んだらすぐ進む」):
+   英語スクールの先生の場面(d.school)だけ、選んだあとの「見本の音声→カンペ→声に出す」を飛ばし、すぐ先生の一言(rep)へ進む。選んだ文は記録(S.pick・T.cue)に残す。ほかの場面は今までどおり */
+function sch213(){var S=G.scene;return !!(S&&S.d&&S.d.school)}
 function cardPick(T,o,ms){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  if(T.cs){ckMark(T.ck);if(!T.fk){T.fk=1;forkNote(T,ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout'),ms)}}
@@ -5867,12 +5878,13 @@ function cardPick(T,o,ms){
   T.rep=null;var T2={npc:o.then.n,npcJp:o.then.jp,cue:o.then.y,cueJp:o.then.yjp,rep:o.then.rep,pay:o.pay,ctx:T.ctx,pitch:T.pitch};
   S.turns.splice(G.ti+1,0,T2)}
  else{T.rep=o.rep;T.pay=o.pay}
+ if(sch213()&&!o.then){G.phase='pass';G.tries=0;clearPanel();later((window.gap213?gap213('pick',0):0),advance);return}
  sampleThenCue(T)}
 /* ---- 2. カードを押したら、見本の英語が音声だけで流れる(文字は出さない)→ そのあとカンペ(文字)が出る ---- */
 function sampleThenCue(T){
  G.phase='sample';clearPanel();var sid=G.sid,fired=false;
  var ic=el('div','jsample','🔊');ic.setAttribute('aria-hidden','true');panel.appendChild(ic);
- function go(){if(fired||G.sid!==sid||G.phase!=='sample')return;fired=true;later(350,function(){if(G.phase==='sample')showCue()})}
+ function go(){if(fired||G.sid!==sid||G.phase!=='sample')return;fired=true;later((window.gap213?gap213('sample',350):350),function(){if(G.phase==='sample')showCue()})}
  sayD(cueText(T.cue),.9,1,gd(go));
  later(cueText(T.cue).length*85+2600,go)}   /* 声が使えない環境でも止まらない保険 */
 /* ---- 3. 間違えたとき(自動おてほん→3回目はルルが代行)は、全場面共通の onFail(土台・タスク074)が受け持つ。この場面だけの失敗の流れは持たない ---- */
@@ -6000,7 +6012,7 @@ var FT=(function(){
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0};
   me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);   /* 場面を出たら、聞き取り・通信・履歴を全部捨てる */
-  teacherSays(L.invite,function(){later(250,showChoice)},1)};
+  teacherSays(L.invite,function(){later((window.gap213?gap213('cue',250):250),showChoice)},1)};
  function showChoice(){
   if(!alive())return;st.mode='offer';clearPanel();
   var box=el('div','dqbox'),bs=[],sid=G.sid;
@@ -6009,13 +6021,12 @@ var FT=(function(){
   panel.appendChild(box);
   function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
   bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
-  sel(0);
-  (function rd(i){if(G.sid!==sid||!alive()||st.mode!=='offer'||i>=bs.length)return;sel(i);say(i?L.no:L.yes,.9,1,gd(function(){later(300,function(){if(alive()&&st.mode==='offer')rd(i+1)})}))})(0)}
+  sel(0)}   /* タスク213(キング実機「先生との会話の選択では発音はいらない。選んだらすぐ進む」): 先生の誘いの はい/いいえ は読み上げない。押せばすぐ進む */
  function declined(){closeWith(L.decline)}
  /* ---- 5分の自由会話 ---- */
  function go(){
   st.on=1;st.t0=self.clock();ui();tick();
-  teacherSays(L.open,function(){later(200,listen)})}
+  teacherSays(L.open,function(){later((window.gap213?gap213('mic',200):200),listen)})}
  function ui(){
   clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row microw mic211row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');   /* タスク211: 列のマイクは見せず(ui211.css)、絵のマイクが押す。microw=隠れていてもマイクの押し先になる印 */
   mic.type='button';mic.setAttribute('aria-label','Speak');mic.appendChild(MICFAB.icon());MICFAB.bind(mic);by.type='button';by.setAttribute('aria-label','Bye');
@@ -6133,7 +6144,7 @@ var FT=(function(){
  function startRedo(fx,rep){
   st.redo={fix:fx,rep:rep,tries:0,quiet:0};
   if(st.fixEl)st.fixEl.textContent=fx;
-  teacherSays(fx,function(){later(300,listen)},1)}
+  teacherSays(fx,function(){later((window.gap213?gap213('mic',300):300),listen)},1)}
  function hideFix(){if(st&&st.fixEl)st.fixEl.textContent=''}
  function judgeRedo(txt){
   var R=st.redo;
@@ -6145,7 +6156,7 @@ var FT=(function(){
  /* 2回合わない・声が出ない: 止めずに、先生がもう一度お手本を言って、そのまま会話を進める */
  function giveModel(){
   var R=st.redo;st.redo=null;st.seq=1;
-  teacherSays(R.fix,function(){later(300,function(){speakReply(R.rep)})},1)}
+  teacherSays(R.fix,function(){later((window.gap213?gap213('sent',300):300),function(){speakReply(R.rep)})},1)}
  function redoQuiet(){
   var R=st.redo;R.quiet++;
   if(R.quiet>=2){giveModel();return}

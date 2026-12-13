@@ -18,14 +18,14 @@ var SCH208=(function(){
  function tname(id){return D.t[id]?D.t[id].n:''}
  function say2(t){try{if(typeof say==='function')say(t,.95,1.35,null,'lulu')}catch(e){}}
  function stop2(){try{if(typeof stopSay==='function')stopSay()}catch(e){}}
- var CSS='#sch208{position:fixed;inset:0;z-index:3000;background:#10131f;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;user-select:none}'
+ var CSS='#sch208{position:fixed;inset:0;z-index:3000;background:#10131f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;-webkit-tap-highlight-color:transparent;user-select:none}'
  +'#sch208[hidden]{display:none}'
- +'#sch208 .sw{position:absolute;inset:0;background-size:cover;background-position:center bottom;image-rendering:pixelated;overflow:hidden}'
+ +'#sch208 .sw{position:relative;flex:none;width:min(100%,calc(62vh * 1.6));aspect-ratio:1536/960;background-size:100% 100%;image-rendering:pixelated;overflow:hidden}'
  +'#sch208 .sw.dim:after{content:"";position:absolute;inset:0;background:rgba(16,19,31,.3)}'
- +'#sch208 .st8{position:absolute;bottom:30%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;height:min(36%,60vw);z-index:1}'
+ +'#sch208 .st8{position:absolute;bottom:2.5%;transform:translateX(-50%);image-rendering:pixelated;image-rendering:crisp-edges;height:48%;z-index:1}'
  +'#sch208 .st8.hl{filter:drop-shadow(0 0 6px #ffc72c) drop-shadow(0 0 2px #fff)}'
  +'#sch208 .q{position:absolute;z-index:3;left:4%;top:3%;max-width:70%;padding:6px 12px;font:800 clamp(14px,3.6vw,20px)/1.3 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:#fffaf0;border:3px solid #10131f;border-radius:6px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
- +'#sch208 .opt{position:absolute;z-index:3;left:5%;right:5%;bottom:3%;display:flex;flex-direction:column;padding:5px 10px;background:#fffaf0;border:3px double #10131f;border-radius:4px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
+ +'#sch208 .opt{position:relative;z-index:3;flex:none;width:min(90%,640px);box-sizing:border-box;display:flex;flex-direction:column;padding:5px 10px;background:#fffaf0;border:3px double #10131f;border-radius:4px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
  +'#sch208 .opt button{min-height:44px;text-align:left;padding:3px 6px 3px 26px;position:relative;font:800 clamp(16px,4.2vw,22px)/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:transparent;border:0;cursor:pointer}'
  +'#sch208 .opt button small{font-weight:700;opacity:.7;margin-left:8px;font-size:.75em}'
  +'#sch208 .opt button.sel:before{content:"\\25B6";position:absolute;left:4px;top:50%;transform:translateY(-50%);animation:sch208b .5s steps(2) infinite}'
@@ -40,14 +40,16 @@ var SCH208=(function(){
    if(e.key==='ArrowDown'||e.key==='ArrowRight'){cur.mv(1);e.preventDefault()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){cur.mv(-1);e.preventDefault()}
    else if(e.key==='Enter'||e.key===' '){cur.go();e.preventDefault()}else if(e.key==='Escape'&&cur.esc){cur.esc();e.preventDefault()}});
   return root}
+ /* タスク213(キング実機「背景は平面で、人物に対して机が大きい・机が浮いて見える」): 背景を画面いっぱいに引き伸ばして切り取る(cover)のをやめ、
+    絵をそのままの形(1536:960)で上に出し、選択肢はその下に置く。先生は教室の場面と同じ倍率(頭がキングの1.098倍)・同じ足もとの線(y=936=下から2.5%)に立たせる */
  /* 画面を出す。cfg: {bg, q(英文), people:[tid...], rows:[{t:ラベル,s:小さい字,hl:tid,f:fn}], esc:fn} */
  function show(cfg){
   var r=ensure();r.innerHTML='';r.hidden=false;
   var w=document.createElement('div');w.className='sw dim';w.style.backgroundImage='url("'+base()+cfg.bg+'")';r.appendChild(w);
   var n=cfg.people.length,pimg={};
-  cfg.people.forEach(function(id,i){var im=document.createElement('img');im.className='st8';im.alt='';im.src=base()+D.t[id].a+'.png';im.style.left=(n===1?50:(28+44*i/(n-1)))+'%';w.appendChild(im);pimg[id]=im});
+  cfg.people.forEach(function(id,i){var im=document.createElement('img');im.className='st8';im.alt='';im.src=base()+D.t[id].a+'.png';im.style.left=(n===1?50:(28+44*i/(n-1)))+'%';var z=D.t[id].z||1;im.onload=function(){if(im.naturalHeight)im.style.height=(im.naturalHeight*z/960*100)+'%'};w.appendChild(im);pimg[id]=im});
   var q=document.createElement('div');q.className='q';q.textContent=cfg.q;w.appendChild(q);
-  var o=document.createElement('div');o.className='opt';w.appendChild(o);
+  var o=document.createElement('div');o.className='opt';r.appendChild(o);
   var btns=[],sel=0;
   function paint(){btns.forEach(function(b,i){b.className=i===sel?'sel':''});Object.keys(pimg).forEach(function(k){pimg[k].className='st8'+(cfg.rows[sel]&&cfg.rows[sel].hl===k?' hl':'')})}
   var used=false;
@@ -98,10 +100,12 @@ var SCH208=(function(){
    pls.push({id:code+'school',name:'英語スクール',snd:D.snd,x:50,y:50,ico:'🏫',tip:['英語スクール','先生と、ちょっと話す'],v:c.v.slice(),school:1,code:code})});
   if(pls.length){pls.forEach(function(p){PBY[p.id]=p});MODES.sch={p:pls,b:'🏫',h:'英語スクール<small>先生と、ちょっと話す</small>',snd:D.snd}}}
  /* シーンごとの背景画(教室)・先生の立ち絵。キングとルルは後ろ姿。ルルが左・キングが右・先生はキングの右 */
+ /* タスク213(キング実機「机が浮いて見える。人物に対して机が大きい」): 3人とも1.4倍(キング 148×248→207×347、ルル 129×200→181×280)。足もとの影を足す。
+    机とキングの高さの比 0.75→0.53。先生の倍率は teacher_data.KING_HEAD がこの高さから出す(頭がキングの1.098倍のまま) */
  function art(){
   if(typeof ART==='undefined')return;
   Object.keys(D.c).forEach(function(code){var c=D.c[code];c.t.forEach(function(tid,i){var T=D.t[tid];
-   ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:936,w:129,h:200},king:{n:'hall-king-back',x:560,by:936,w:148,h:248},
+   ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:936,w:181,h:280,sh:80},king:{n:'hall-king-back',x:560,by:936,w:207,h:347,sh:109},
     people:[{n:'@'+T.a,x:880,by:936,z:T.z,spk:1}],bubble:{x:880,y:360}}}})});
   if(typeof artIdFor==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^[a-z]{3}_sch_[fm]\d\d$/.test(v)&&ART['sch_'+v])return 'sch_'+v;return a0(S)}}}
  /* チェックモード: 点検パネル(CHECK ボタンの中)に1行。通常と同じ地図の見た目は変えない(タスク202)。問いの画面を開く・選びなおす */

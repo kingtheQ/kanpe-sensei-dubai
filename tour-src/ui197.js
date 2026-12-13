@@ -13,7 +13,7 @@
   (function one(i){
    if(G.sid!==sid)return;
    npcMsg(parts[i],w);spSay=true;
-   speak(parts[i],gd(function(){spSay=false;if(G.sid!==sid)return;if(i<parts.length-1)later(350,function(){if(G.sid===sid)one(i+1)});else done()}))})(0)};
+   speak(parts[i],gd(function(){spSay=false;if(G.sid!==sid)return;if(i<parts.length-1)later((window.gap213?gap213('sent',350):350),function(){if(G.sid===sid)one(i+1)});else done()}))})(0)};
  /* 話す番(カンペ・分かれ目)のあいだも、窓口の係員の吹き出しは1文まで: いま問いかけている最後の1文だけを残す */
  function last1(){var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!S||!S.d||!S.d.win||!T||!T.npc||npcHide())return;
   var p=sents197(T.npc);if(p.length>1){clearInterval(G.typeTimer);msgText.textContent=p[p.length-1]}}
@@ -26,5 +26,5 @@
   if(!S||!S.d||!S.d.win||!T||!T.npc||sents197(T.npc).length<2)return __n197.apply(this,arguments);
   clearPanel();G.phase='npc';if(T.ctx)applyCtx(T.ctx);
   who.textContent=T.ctx?T.ctx.who:S.d.who;spSay=true;panel.appendChild(el('div','stat',''));
-  stg197(T.npc,who.textContent,function(t,cb){(paTurn(S,T)?paSay:sayNpc)(t,T.fast||.95,S.pitch,cb)},function(){if(G.phase==='npc')later(250,showCue)})};
+  stg197(T.npc,who.textContent,function(t,cb){(paTurn(S,T)?paSay:sayNpc)(t,T.fast||.95,S.pitch,cb)},function(){if(G.phase==='npc')later((window.gap213?gap213('cue',250):250),showCue)})};
 })();

@@ -71,6 +71,7 @@ for x in data.D:
     if x.get('conv'): dl[x['id']]['conv'] = 1   # 会話に溶かした場面(タスク053): Word Battle と Meaning! を出さない
     if x.get('freetalk'): dl[x['id']]['freetalk'] = 1   # タスク073: 台本パートのあとに、先生が5分の自由会話に誘う(freetalk.js)
     if x.get('camp78'): dl[x['id']]['camp78'] = x['camp78']   # 合宿デモ(タスク078): カード・単語・短文・ルルの台詞(camp_data.py)
+    if x.get('school'): dl[x['id']]['school'] = 1   # タスク213: 英語スクールの先生との会話。選択肢は読み上げず、選んだらすぐ先生の一言へ(cards.js sch213)
     if x.get('flow2'): dl[x['id']]['flow2'] = 1   # 新しい会話の流れ(タスク061): おてほんボタンなし・自動おてほん・発音の数値なし・日本語カード・支払いの演出
     if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
     if x.get('keep'): dl[x['id']]['keep'] = x['keep']   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
@@ -1612,7 +1613,7 @@ SHARED = [
  ("var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;",
   "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
  ("function advance(){\n",
-  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(450,advance)});return}\n"
+  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}\n"
   " if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}\n"),
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
@@ -1691,7 +1692,7 @@ function evOpts(T){
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=MAIN.length)return;sel(i);say(cueText(MAIN[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=MAIN.length)return;sel(i);say(cueText(MAIN[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function evPick(T,o){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  S.pick=o.k;T.pk=o.k;T.cue=o.y;T.cueJp=o.jp;if(o.rep)T.rep=o.rep;
@@ -1786,7 +1787,7 @@ def ev_patches(o):
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
     # ---- タスク138: カンペ画面の共通UI(世界一周編の全ページ)と、日本語カードの見た目(以前はナイロビのページにしか入っていなかった) ----
-    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css') + _rd('ui197.css') + _rd('ui211.css'))   # タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
+    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css') + _rd('ui197.css') + _rd('ui211.css') + _rd('ui213.css'))   # タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
     o = rep(o, "var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);",
             "var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);")
     # マイク: 押す相手のボタンが隠れた列にいても働く／カンペがある画面では、枠の右下に置く
@@ -1806,11 +1807,10 @@ def ev_patches(o):
     o = rep(o, "var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);",
             "var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);\n"
             "  var im=new Image();im.alt='';im.className='mic211';im.onerror=function(){b.classList.remove('img211');if(im.parentNode)im.parentNode.removeChild(im)};im.src=(typeof ARTBASE!=='undefined'?ARTBASE:'assets/art/')+'mic-large-v1.png';b.insertBefore(im,cv);b.classList.add('img211');")   # 画像が読めないときは、元のドット絵(canvas)を出す
+    # タスク213(キング実機 2026-12-14「マイクの位置は下に。今は右上寄りで大きい」): 211 の「場面の絵の右下」(stage211)はやめる。
+    #   置き場は 138/158 の形に戻す = カンペのカードがあればカードの中の右下、なければ画面の右下。絵のマイク(mic-large-v1.png)と光り方は211のまま。大きさは ui213.css(88→64px)
     o = rep(o, " function place(t,b){var c=t&&t.closest&&t.closest('.microw')?",
-            " function stage211(b){var sv=document.getElementById('sceneView'),g=sv&&!sv.hidden&&sv.offsetParent!==null?sv.querySelector('.stage'):null;if(!g)return false;var q=g.getBoundingClientRect();if(q.height<60||q.width<120)return false;\n"
-            "  var a=document.getElementById('app');if(a&&a.classList.contains('shake')&&b.style.top)return true;\n"
-            "  b.style.left=Math.round(q.right-b.offsetWidth-6)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-6)+'px';b.style.right=b.style.bottom='auto';return true}\n"
-            " function place(t,b){if(stage211(b)){document.body.classList.remove('micin');document.body.classList.add('micstage');return}document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?")
+            " function place(t,b){document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?")
     o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}",
             "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage');M.st='';return}")
     o = rep(o, "if(blind)lb.appendChild(MICFAB.icon());", "")   # 耳学のカードの小さなマイク印(絵のマイクと2つになる)は出さない
@@ -1857,6 +1857,28 @@ def ev_patches(o):
     # ---- タスク158: 強化合宿の「たんご」(段階2)のカードの本文が空だった(単語と発音記号を上のボードにしか出していなかった)。フォニックス(段階1)と同じく、カードにも単語と発音記号を出す ----
     o = rep(o, "  }else{\n   var al=el('div','atts');",
             "  }else{\n   var b2=el('div','big w2'),bb2=el('b');bb2.appendChild(el('i',null,w));b2.appendChild(bb2);var ip3=ipaOf(w);if(ip3)b2.appendChild(el('span',null,ip3));card.appendChild(b2);\n   var al=el('div','atts');")
+    o = gap213_patches(o)
+    return o
+
+# ---- タスク213(キング実機 2026-12-14「会話の間が気持ち悪い。先生が喋ったらすぐ会話に入りたいのに一テンポ遅れる」): 全場面共通の会話の間合いを詰める ----
+# 間(ms)は1か所(GAP213)にまとめる。左が元の値。音声の「読み終わり」の合図のあとの待ちだけを詰める(読み上げの速さ・台詞・流れの順番は変えない)
+GAP213 = dict(cue=(250, 60),      # 相手の台詞を読み終わる → カンペ(自分の番)を出す
+              mic=(500, 120),     # カンペを出す → マイクを開く(聞き取りを始める)
+              live=(1500, 900),   # 聞き取りを始めたのに録音開始の合図が来ない端末で、光る表示に切りかえるまで(合図が来れば その時すぐ光る。134)
+              ok=(350, 150),      # 言えた(相槌のあと／相槌なし) → 次へ
+              rep=(450, 150),     # 相手の一言(rep) → 次の番
+              sent=(350, 200),    # 窓口の係員の複数文を1文ずつ読むときの文と文のあいだ(197)
+              sample=(350, 120),  # 選んだあとの見本の音声 → カンペ(061)
+              opt=(300, 150),     # ▶の選択肢を順に読み上げるときの、1つと次のあいだ
+              pick=(None, 0))     # 先生との会話で選んだ → 先生の一言(新規。読み上げ・見本・発音なし)
+def gap213_patches(o):
+    js = 'var GAP213=' + json.dumps(dict((k, v[1]) for k, v in GAP213.items()), separators=(',', ':')) + ';function gap213(k,d){var v=GAP213[k];return typeof v===\'number\'?v:d}\n'
+    o = rep(o, "function later(ms,fn){", js + "function later(ms,fn){")
+    o = rep(o, "gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}", "gd(function(){spSay=false;if(G.phase==='npc')later(gap213('cue',250),showCue)}))}")
+    o = rep(o, "else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});", "else if(SR&&!PREF.silent)later(gap213('mic',500),function(){if(G.kick)G.kick()});")
+    o = rep(o, "micPrep(act);later(1500,function(){if(rec===r&&listening&&", "micPrep(act);later(gap213('live',1500),function(){if(rec===r&&listening&&")
+    o = rep(o, " if(!th){later(350,advance);return}", " if(!th){later(gap213('ok',350),advance);return}")
+    o = rep(o, "gd(function(){spSay=false;later(350,advance)}))}\n", "gd(function(){spSay=false;later(gap213('ok',350),advance)}))}\n")
     return o
 
 def common(o, tz):

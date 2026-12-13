@@ -18,7 +18,7 @@ function forkOpts(T){
  sel(0);
  /* 制限時間をこえても選ばれなければ、裏で「時間切れ」を記録する(画面には何も出さない・物語は止めない) */
  later(LIMIT,function(){if(G.sid===sid&&G.phase==='opts'&&!T.fk){T.fk=1;forkNote(T,'timeout',LIMIT)}});
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
 function forkPick(T,o,ms){
  if(G.phase!=='opts')return;
  if(!T.fk){T.fk=1;forkNote(T,o.ok?(ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout')):'wrong',ms)}
@@ -39,7 +39,7 @@ function dreamPass(){
 function dreamGiveUp(){   /* 夢は止めない: 2回言えなければ、そのまま先へ(その語は持ち越しに残る) */
  var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!(S&&S.d&&S.d.dream&&T&&T.dw)||G.tries<2)return false;
  G.phase='pass';G.tries=0;var m='Never mind. It is only a dream.';setMsg(m,whoNow());spSay=true;
- sayNpc(m,.9,S.pitch,gd(function(){spSay=false;later(350,advance)}));return true}
+ sayNpc(m,.9,S.pitch,gd(function(){spSay=false;later((window.gap213?gap213('ok',350):350),advance)}));return true}
 var DREAMED=0;   /* 部屋(nbo_room)で夢を見たあとの夜は、もう一度見ない(1回の眠りに夢は1回) */
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}

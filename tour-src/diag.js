@@ -46,7 +46,7 @@ function setupDiag(act,stat,toks,spans,T,card){
    if(silent>=(segs.length?2:3)||Date.now()-t0>110000){setIdle();finish(segs.length?'silence':'none');return}
    pend=true;later(150,function(){pend=false;if(alive())start()})};
   r.onaudiostart=function(){if(rec===r&&listening)micLive(act)};
-  try{Snd.duck(1);r.start();listening=true;micPrep(act);later(1500,function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)})}catch(e){Snd.duck(0);fallback('マイクが使えません')}}
+  try{Snd.duck(1);r.start();listening=true;micPrep(act);later((window.gap213?gap213('live',1500):1500),function(){if(rec===r&&listening&&act.classList.contains('prep'))micLive(act)})}catch(e){Snd.duck(0);fallback('マイクが使えません')}}
  G.kick=function(){if(G.phase==='cue'&&alive()&&!listening&&!pend&&!rec&&act.isConnected)start()};
  G.mute=function(){if(typeof DREC!=='undefined')DREC.mute();if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;pend=false;Snd.duck(0);segs=[];alts=[];lastInt='';silent=0;t0=Date.now();if(act.isConnected)setIdle();heardEl.textContent=''};
  act.addEventListener('click',function(){

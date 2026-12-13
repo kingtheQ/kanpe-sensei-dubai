@@ -35,7 +35,11 @@ function arrowOpts(T){
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later(300,function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ if(sch213())return;   /* タスク213: 先生との会話(英語スクール)では、選択肢を読み上げない。選んだらすぐ先生が答える(cardPick) */
+ (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+/* タスク213(キング実機 2026-12-14「選択肢は発音されてから選ぶのが通常だが、先生との会話の選択では発音はいらない。選んだらすぐ進む」):
+   英語スクールの先生の場面(d.school)だけ、選んだあとの「見本の音声→カンペ→声に出す」を飛ばし、すぐ先生の一言(rep)へ進む。選んだ文は記録(S.pick・T.cue)に残す。ほかの場面は今までどおり */
+function sch213(){var S=G.scene;return !!(S&&S.d&&S.d.school)}
 function cardPick(T,o,ms){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  if(T.cs){ckMark(T.ck);if(!T.fk){T.fk=1;forkNote(T,ms<=fastMs()?'fast':(ms<=LIMIT?'slow':'timeout'),ms)}}
@@ -44,12 +48,13 @@ function cardPick(T,o,ms){
   T.rep=null;var T2={npc:o.then.n,npcJp:o.then.jp,cue:o.then.y,cueJp:o.then.yjp,rep:o.then.rep,pay:o.pay,ctx:T.ctx,pitch:T.pitch};
   S.turns.splice(G.ti+1,0,T2)}
  else{T.rep=o.rep;T.pay=o.pay}
+ if(sch213()&&!o.then){G.phase='pass';G.tries=0;clearPanel();later((window.gap213?gap213('pick',0):0),advance);return}
  sampleThenCue(T)}
 /* ---- 2. カードを押したら、見本の英語が音声だけで流れる(文字は出さない)→ そのあとカンペ(文字)が出る ---- */
 function sampleThenCue(T){
  G.phase='sample';clearPanel();var sid=G.sid,fired=false;
  var ic=el('div','jsample','🔊');ic.setAttribute('aria-hidden','true');panel.appendChild(ic);
- function go(){if(fired||G.sid!==sid||G.phase!=='sample')return;fired=true;later(350,function(){if(G.phase==='sample')showCue()})}
+ function go(){if(fired||G.sid!==sid||G.phase!=='sample')return;fired=true;later((window.gap213?gap213('sample',350):350),function(){if(G.phase==='sample')showCue()})}
  sayD(cueText(T.cue),.9,1,gd(go));
  later(cueText(T.cue).length*85+2600,go)}   /* 声が使えない環境でも止まらない保険 */
 /* ---- 3. 間違えたとき(自動おてほん→3回目はルルが代行)は、全場面共通の onFail(土台・タスク074)が受け持つ。この場面だけの失敗の流れは持たない ---- */

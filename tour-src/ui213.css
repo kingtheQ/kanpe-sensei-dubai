@@ -1,0 +1,9 @@
+/* タスク213(キング実機 2026-12-14「マイクの位置は下にしてほしい。今は右上寄りで大きい」):
+   置き場は build.py の place(): カンペのカードの中の右下(カードの下の余白 92px に入る)。カードが無い番は画面の右下。場面の絵の上には置かない。
+   大きさは 211 の 88px → 64px(押せる大きさ 44px 以上は保つ)。絵(mic-large-v1.png)・話すときに光る・準備中の点滅は 211 のまま */
+#micFab{width:64px;height:64px}
+#micFab:not(.img211) canvas{width:48px;height:48px}
+body.micfab #panel .row,body.micfab #phoView .row,body.micfab .ftbox .row{padding-right:76px}
+body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:76px}
+body.micin #panel .row,body.micin #panel>.btn.help,body.micin #panel>.btn.sub{padding-right:12px;margin-right:0}
+body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:78px}

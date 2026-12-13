@@ -3,7 +3,7 @@
 使い方: python3 -I -B tour-src/tests/test_size_sch.py
 なぜ別に作ったか: 全場面の測定 test_size171.py はヘッドレスブラウザで描画を記録するが、先生の絵(@teacher/…)は頭pxの表に無く、
   話し相手の印(npcS)も無いので、タスク208で足した30場面は測られていなかった(タスク201の949場面の後に入った場面)。
-  先生の場面は描き方が決まっている(school208.js の art(): キング hall-king-back を 148×248・ルル 129×200・先生は倍率 z・3人とも足もと y=936)ので、
+  先生の場面は描き方が決まっている(school208.js の art(): キング hall-king-back を 207×347・ルル 181×280(タスク213で1.4倍。もとは 148×248・129×200)・先生は倍率 z・3人とも足もと y=936)ので、
   絵のファイルとデータから、art.js と同じ式(artSwayZ に渡す 幅・高さ = round(素材×z))で表示の大きさを出して確かめる。
 基準(DECISIONS タスク131・172・201。キングの決定): 頭で合わせる。キングと同じ足もとの線に立つ話し相手の頭は、キングの頭の 1.0〜1.1 倍。
   後ろ姿ペアでは大人の全身がキングの全身の 0.97 倍以上(タスク201)・ルルの全身以上。端は測定の丸め EPS=0.005 だけ許す(test_size171 と同じ)。
@@ -39,12 +39,12 @@ ART = os.path.join(ROOT, 'tour', 'assets', 'art')
 aj = rd('tour-src/art.js'); sj = rd('tour-src/school208.js')
 m = re.search(r'var ARTFIT=\{r:([\d.]+),dy:(\d+)\}', aj); r_js = float(m.group(1)) if m else None
 m = re.search(r"'hall-king-back':(\d+)", re.search(r'var ARTKHEAD=\{[^}]*\}', aj).group(0)); kh_js = int(m.group(1))
-m = re.search(r"lulu:\{n:'hall-lulu-back',x:\d+,by:(\d+),w:(\d+),h:(\d+)\},king:\{n:'hall-king-back',x:\d+,by:(\d+),w:(\d+),h:(\d+)\},\s*people:\[\{n:'@'\+T\.a,x:\d+,by:(\d+),z:T\.z,spk:1\}\]", sj)
+m = re.search(r"lulu:\{n:'hall-lulu-back',x:\d+,by:(\d+),w:(\d+),h:(\d+)(?:,sh:\d+)?\},king:\{n:'hall-king-back',x:\d+,by:(\d+),w:(\d+),h:(\d+)(?:,sh:\d+)?\},\s*people:\[\{n:'@'\+T\.a,x:\d+,by:(\d+),z:T\.z,spk:1\}\]", sj)
 L_by, L_w, L_h, K_by, K_w, K_h, T_by = [int(x) for x in m.groups()] if m else [0] * 7
 kimg = Image.open(os.path.join(ART, 'npc', 'hall-king-back.png')); limg = Image.open(os.path.join(ART, 'npc', 'hall-lulu-back.png'))
 KH = kh_js * K_h / kimg.height        # キングの頭の表示px(art.js artKHead: 頭粒 × h ÷ 素材の高さ)
 chk('1 art.js の ARTFIT.r と teacher_data.ARTFIT_R が同じ', r_js == TD.ARTFIT_R, (r_js, TD.ARTFIT_R))
-chk('1 キングの頭の表示px(art.js の 54粒 × 248 ÷ 114)が teacher_data.KING_HEAD と同じ', abs(KH - TD.KING_HEAD) < 1e-6, (round(KH, 2), round(TD.KING_HEAD, 2)))
+chk('1 キングの頭の表示px(art.js の 54粒 × 347 ÷ 114)が teacher_data.KING_HEAD と同じ', abs(KH - TD.KING_HEAD) < 1e-6, (round(KH, 2), round(TD.KING_HEAD, 2)))
 chk('1 先生・キング・ルルが同じ足もとの線(差 0px ≤ 60px)', m is not None and K_by == T_by == L_by, (K_by, T_by, L_by))
 
 # (2) 頭の高さを絵から測り直す

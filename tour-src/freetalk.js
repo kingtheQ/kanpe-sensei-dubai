@@ -68,7 +68,7 @@ var FT=(function(){
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0};
   me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);   /* 場面を出たら、聞き取り・通信・履歴を全部捨てる */
-  teacherSays(L.invite,function(){later(250,showChoice)},1)};
+  teacherSays(L.invite,function(){later((window.gap213?gap213('cue',250):250),showChoice)},1)};
  function showChoice(){
   if(!alive())return;st.mode='offer';clearPanel();
   var box=el('div','dqbox'),bs=[],sid=G.sid;
@@ -77,13 +77,12 @@ var FT=(function(){
   panel.appendChild(box);
   function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
   bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
-  sel(0);
-  (function rd(i){if(G.sid!==sid||!alive()||st.mode!=='offer'||i>=bs.length)return;sel(i);say(i?L.no:L.yes,.9,1,gd(function(){later(300,function(){if(alive()&&st.mode==='offer')rd(i+1)})}))})(0)}
+  sel(0)}   /* タスク213(キング実機「先生との会話の選択では発音はいらない。選んだらすぐ進む」): 先生の誘いの はい/いいえ は読み上げない。押せばすぐ進む */
  function declined(){closeWith(L.decline)}
  /* ---- 5分の自由会話 ---- */
  function go(){
   st.on=1;st.t0=self.clock();ui();tick();
-  teacherSays(L.open,function(){later(200,listen)})}
+  teacherSays(L.open,function(){later((window.gap213?gap213('mic',200):200),listen)})}
  function ui(){
   clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row microw mic211row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');   /* タスク211: 列のマイクは見せず(ui211.css)、絵のマイクが押す。microw=隠れていてもマイクの押し先になる印 */
   mic.type='button';mic.setAttribute('aria-label','Speak');mic.appendChild(MICFAB.icon());MICFAB.bind(mic);by.type='button';by.setAttribute('aria-label','Bye');
@@ -201,7 +200,7 @@ var FT=(function(){
  function startRedo(fx,rep){
   st.redo={fix:fx,rep:rep,tries:0,quiet:0};
   if(st.fixEl)st.fixEl.textContent=fx;
-  teacherSays(fx,function(){later(300,listen)},1)}
+  teacherSays(fx,function(){later((window.gap213?gap213('mic',300):300),listen)},1)}
  function hideFix(){if(st&&st.fixEl)st.fixEl.textContent=''}
  function judgeRedo(txt){
   var R=st.redo;
@@ -213,7 +212,7 @@ var FT=(function(){
  /* 2回合わない・声が出ない: 止めずに、先生がもう一度お手本を言って、そのまま会話を進める */
  function giveModel(){
   var R=st.redo;st.redo=null;st.seq=1;
-  teacherSays(R.fix,function(){later(300,function(){speakReply(R.rep)})},1)}
+  teacherSays(R.fix,function(){later((window.gap213?gap213('sent',300):300),function(){speakReply(R.rep)})},1)}
  function redoQuiet(){
   var R=st.redo;R.quiet++;
   if(R.quiet>=2){giveModel();return}

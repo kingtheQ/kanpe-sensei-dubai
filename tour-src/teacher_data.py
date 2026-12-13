@@ -119,7 +119,7 @@ TBY = dict((t['id'], t) for t in TEACHERS)
 #      実際のキング(117.5px)・実際の頭(絵の高さの0.37〜0.56)と合わず、頭の比 0.72〜1.08・全身 0.911 だった。 ----
 HEAD = dict(f01=41, f02=38, f03=51, f04=39, f05=47, f06=53, f07=37, f08=43, f09=49, f10=43, f11=51, f12=44, f13=49, f14=57, f15=47,
             m01=43, m02=57, m03=51, m04=52, m05=50, m06=42, m07=46, m08=46, m09=43, m10=45, m11=44, m12=45, m13=42, m14=47, m15=46)
-KING_HEAD = 54 * 248 / 114.0   # art.js ARTKHEAD['hall-king-back']=54 × 場面の高さ248 ÷ 素材の高さ114 (school208.js の art())
+KING_HEAD = 54 * 347 / 114.0   # art.js ARTKHEAD['hall-king-back']=54 × 場面の高さ347 ÷ 素材の高さ114 (school208.js の art())。タスク213で 248→347(教室の3人を1.4倍。机との釣り合い)
 ARTFIT_R = 1.098                # art.js の ARTFIT.r と同じ(テストで突き合わせる)
 def zoom(tid): return round(KING_HEAD * ARTFIT_R / HEAD[tid], 3)
 assert sorted(HEAD) == sorted(TBY)
