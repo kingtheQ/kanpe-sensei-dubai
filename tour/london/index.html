@@ -266,6 +266,33 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#carlEnc .ceLu.on{animation:none}#carlEnc.out{transition:none}}
 #carlEnc .ceWin{align-items:flex-end;padding-top:0;padding-bottom:4%}   /* タスク206: 教室の床に立つ(背景なしの黒では上寄せだった) */
 #carlEnc .ceLu{bottom:4%}
+
+/* ===== タスク209: 紙(3〜5文・1文ずつ行をかえる)・紙の種類・録音中の表示・「もう一度発音する」 ===== */
+#mtCard.letter .lp{min-height:0;padding:14px 50px 14px 18px}   /* 紙が3〜5文になったので、余白を詰めて、先生の頭に重ならない高さに収める */
+#mtCard.letter .lt{line-height:1.32}
+#mtCard.letter .lt .ls{margin:0 0 .22em}
+#mtCard.letter .lt .ls:last-child{margin-bottom:0}
+#mtCard.letter.lt-list .lp{background:#eaf5de;border-color:#5b7f3a;box-shadow:inset 0 0 0 4px #eaf5de,inset 0 0 0 6px #a9c98f}
+#mtCard.letter.lt-list .lt{color:#25361a}
+#mtCard.letter.lt-list .lt .ls+.ls{border-top:1px dashed #8fae78;padding-top:.25em}
+#mtCard.letter.lt-card .lp{background:#ffe6c7;border-color:#b5651d;box-shadow:inset 0 0 0 4px #ffe6c7,inset 0 0 0 6px #e3a566}
+#mtCard.letter.lt-card .lt{color:#4a2a0c}
+#mtCard.letter.lt-rx .lp{background:#ffffff;border-color:#3a7bd5;border-left-width:12px;box-shadow:inset 0 0 0 4px #ffffff,inset 0 0 0 6px #b5cdf0}
+#mtCard.letter.lt-rx .lt{color:#1b2a44}
+#mtCard.letter.lt-post .lp{background:#fff0f1;border-color:#c97b84;border-style:double;box-shadow:inset 0 0 0 4px #fff0f1,inset 0 0 0 6px #e8b6bb}
+#mtCard.letter.lt-post .lt{color:#4a1f26}
+#mtCard.letter.lt-list .lstamp,#mtCard.letter.lt-list .lseal,#mtCard.letter.lt-card .lstamp,#mtCard.letter.lt-card .lseal,#mtCard.letter.lt-rx .lstamp,#mtCard.letter.lt-rx .lseal,#mtCard.letter.lt-post .lseal{display:none}
+/* 録音中の表示(お手本が言い終わった瞬間に出る。音は鳴らさない。ふちが点滅する丸＋マイク。文字なし) */
+#panel .mtRec209{position:relative;width:76px;height:76px;margin:6px auto 0;display:flex;align-items:center;justify-content:center}
+#panel .mtRec209 .ring{position:absolute;inset:0;border:6px solid #ff9f1c;border-radius:50%;box-sizing:border-box;background:#05070f;animation:mtRecP 1s steps(2,end) infinite}
+#panel .mtRec209 .ic{position:relative;font-size:34px;line-height:1}
+@keyframes mtRecP{50%{border-color:#4aa3ff}}
+@media (prefers-reduced-motion:reduce){#panel .mtRec209 .ring{animation:none}}
+/* 「もう一度発音する」。下の細い線が3秒かけて短くなる(押さなければ、そのまま終わる)。終わるボタンは無い */
+#panel .btn.again209{position:relative;overflow:hidden;width:100%;min-height:64px;font-size:22px}
+#panel .btn.again209 .cd{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#4aa3ff;transform-origin:left center;animation:mtCd 3s linear forwards}
+@keyframes mtCd{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#panel .btn.again209 .cd{animation:none;display:none}}
 /* 声(タスク016): 同意の1枚・せっていの注記 */
 .vcons{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto;font-size:15px;line-height:1.55;font-weight:700}
 .vcons .vh{font-size:22px;font-weight:900;margin-bottom:6px}
@@ -8445,6 +8472,12 @@ function gsBack(){
  var T=G.scene.turns[G.ti];if(T.ctx)applyCtx(T.ctx);else spX=360;
  setMsgInstant(T.npc,T.ctx?T.ctx.who:G.scene.d.who);
  showCue()}
+/* タスク209(2026-12-13 キング実機テストの判定): カールの練習の流れを作り直した(206の「読む→重ね聞き」を上書き)。
+   紙を渡される → 先生(未選択=先生ルル・先生チェンジ後=その先生。mthTeacher())が「Listen, then copy me!」と言ってお手本(紙の全文・3〜5文)を読む
+   → お手本が言い終わった「その瞬間」にマイク録音を始める(間を置かない。マイクは読む前に先に開いて待たせておく。遅れると声の頭が入らない)。合図は音でなく目に見える表示だけ(mtRec209)
+   → 話し終えたら、一拍(beatMs)あけて先生が「Listen!」と一言 → 重ね聞き(左耳=先生・右耳=自分。overlay.js)
+   → 「もう一度発音する」ボタン(押すと 録音→一拍→「Listen!」→重ね聞き を繰り返す)。終わるボタンは無し。3秒(againMs)何も押されなければ、そのまま終わってカールのお礼へ。
+   単語ごとの階段練習はしない。「復習」「テスト」「測定」は出さない。 */
 /* ===== フォニックス体験(タスク161・試作版): 口の形のアニメーション＋ルルの実演。入口はカールおじさんの遭遇(carl.js)だけ =====
    ・タスク202で、点検パネルの「口の形」の入口は消した(チェックモードもカールの遭遇と同じ入口)。mthEnter はカールの練習が呼ぶ。camp.js の gsReady が mthTake() で入口の合図を1回だけ受けとる。
    ・タスク206(2026-12-13 キング決定): カールの練習は「手紙の文を読む → 先生ルルと自分の声を重ねて聞く(タスク204)」だけ。単語ごとの口の形・発音の階段(旧②〜④・⑥)は流れから外した。
@@ -8480,10 +8513,19 @@ var MTH={
  micGapMs:300,                                      /* 直前の声(読み上げ)が鳴りやんでから、マイクを開くまで空ける間 */
  noResCap:3,                                        /* 単語で「聞き取れなかった」が続いたら、この回数で止まらず先へ */
  weak:{a:'ə',of:'əv'},                              /* 弱形(文中の音)で練習する語。Azure の IPA。端末の読み上げは azvoice.js の weakNat */
+ paper:null,                                       /* タスク209: 読む紙の文(配列・3〜5文)。null=従来の MTH.sent だけ(旧の流れ) */
+ rec209:{leadMs:450,calibMs:400,guardMs:120,frames:2,silenceMs:1800,noVoiceMs:7000,maxMs:45000,minBytes:800,beatMs:550,cueMs:160,againMs:3000,againGuardMs:350,floorCap:.05},   /* leadMs=マイクを先に開いてから先生が話し出すまで(静かなうちに雑音の量を測る)／guardMs=録音を始めた直後にスピーカーの残響を声と間違えない／frames=声と見なす最小の長さ(50ms×2=短い単語も拾う)／silenceMs=話し終えたと見なす静けさ／beatMs=録り終えてから「Listen!」までの一拍 */
  flow:'read',                                      /* タスク206: 'read'=手紙の文を読む→重ね聞き(カールの練習。いまの本番) / 'old'=単語練習つきの従来の流れ(将来の別場面用の部品。常設テストだけが使う。本番は 'read' のまま) */
  start:{beep:true,midi:84,len:.07,vol:.05},        /* タスク206: 録音が実際に始まった瞬間の短い合図(ピッ)。これを聞いてから話す。false で無音(表示だけ) */
- lines:{read:'Your turn!',before:'Try this one.',show:'Watch my mouth.',again:'One more time.',skip:'See you next time.',you:'Your turn!',words:'Now, word by word.',
+ lines:{copy:'Listen, then copy me!',listen:'Listen!',read:'Your turn!',before:'Try this one.',show:'Watch my mouth.',again:'One more time.',skip:'See you next time.',you:'Your turn!',words:'Now, word by word.',
         after:'Now, the whole sentence.',cmp:'Listen. Before...',cmp2:'And after!',react:'Wow! Great job!'}};
+/* タスク209: 今の先生。未選択=先生ルル。先生チェンジ(タスク208)後は、window.TEACHER_NOW() が {id,name(日本語の札),en(英語の名前),img(絵のPNG),sp(声の話者ID。voice_data の表にある)、rate(速さ。省略=ルルの標準)} を返せば、
+   その先生が登場・お手本・「Listen!」・重ね聞きの左耳を担当する(カールの画面の橋渡しも同じ)。208が main に入る前は TEACHER_NOW が無いので、いつもルル */
+function mthTeacher(){
+ var t=null;try{if(typeof window.TEACHER_NOW==='function')t=window.TEACHER_NOW()}catch(e){t=null}
+ t=t||{};var lulu=!t.id||t.id==='lulu';
+ return {id:t.id||'lulu',name:t.name||'ルル',en:t.en||(lulu?'Lulu':String(t.id)),img:t.img||MTH.teacher,sp:t.sp||(lulu?'lulu':t.id),
+  rate:+t.rate>0?+t.rate:(typeof AZV!=='undefined'&&AZV&&AZV.luStd?AZV.luStd:.95),lulu:lulu}}
 var MTHQ=0,MT=null;
 function mthEnter(go){MTHQ=Date.now();go()}
 function mthTake(){var q=MTHQ;MTHQ=0;return !!q&&Date.now()-q<4000}
@@ -8550,7 +8592,7 @@ function mthTeach(){
  /* タスク173: 先生ルルは新デザイン(キング作画 2026-12-11・メガネ＋指し棒)のドット画 PNG(84×87・透明背景)。以前は #phoView の SVG(g.lulu)の複製だった。
     #phoView の絵は背景(黒板の教室)の複製元としてだけ読む。単体のフォニックス画面の先生は変えない。 */
  var t=el('div','fr on');t.id='mtTch';t.setAttribute('aria-hidden','true');   /* 外側=金色の光(.fr.on の spkLulu)・左右反転。内側のimg=上下のゆれ */
- var im=new Image();im.alt='';im.draggable=false;im.src=MTH.teacher;t.appendChild(im);
+ var im=new Image();im.alt='';im.draggable=false;im.src=mthTeacher().img;t.appendChild(im);
  GS.lulu.appendChild(t);GS.mtTch=t;return true}
 function mthCardSent(){var c=GS.mtCard;c.className='sent';c.textContent='';c.appendChild(el('div','ms',MTH.sent))}
 function mthCardWord(w,noMouth){
@@ -8585,16 +8627,20 @@ function mthPlay(r,btn,cb){   /* 自分の声を鳴らす(声は捨てない。�
   o.au.onended=end;o.au.onerror=end;var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(15000,(r.ms||5000)+2500))}catch(e){end()}}
 /* ---- タスク164: ルルの台詞(速さを本編の決定値に合わせる)と、声の先読み ----
    gsLine は rate を省略すると .85 で、これは AZV.rate が 1.15 に置きかえる値(.95)ではない。口の形の流れのルルの台詞は MTH.rateLine(.95)で読んで、本編と同じ 1.15 にする。台詞のあとの間も短くする */
-function mthLine(text,cb){who.textContent='Lulu';setMsgInstant(text,'Lulu');spSay=true;say(text,MTH.rateLine,1.35,gd(function(){spSay=false;later(MTH.gapMs,cb)}))}
+function mthLine(text,cb){var T=mthTeacher();who.textContent=T.en;setMsgInstant(text,T.en);spSay=true;
+ if(T.lulu)say(text,MTH.rateLine,1.35,gd(function(){spSay=false;later(MTH.gapMs,cb)}));
+ else say(text,T.rate,1.35,gd(function(){spSay=false;later(MTH.gapMs,cb)}),T.sp)}   /* タスク209: ルル以外の先生は、その先生の声(話者ID)・速さで */
 /* 流れで使う声(台詞・お手本)を、GO を押した直後に先に作っておく。Azure のライブ合成は1本ごとに待ちが出るため(事前に作った声のファイルは無い)。使えないとき(声なし・オフライン・Azure オフ)は何もしない */
 function mthWarm(){
  try{if(typeof AZV==='undefined'||!AZV||!AZV.prep)return;
   var L=[],seen={};function add(t,r){var k=t+'|'+r;if(!seen[k]){seen[k]=1;L.push([t,r])}}
+  function addT(t,r){var k=t+'|'+r+'|T';if(!seen[k]){seen[k]=1;L.push([t,r,1])}}
   if(MTH.flow==='old'){Object.keys(MTH.lines).forEach(function(k){add(MTH.lines[k],MTH.rateLine)});
    add('you',MTH.rateDemo);MTH.words.forEach(function(w){add(w,MTH.anim[w]?MTH.rateDemo:MTH.rateWord)})}
-  else ['read','again'].forEach(function(k){add(MTH.lines[k],MTH.rateLine)});   /* タスク206: 使う台詞だけ(単語のお手本は作らない) */
+  else{   /* タスク209: 使う声だけ先に作る(台詞3つ＋お手本=紙の全文)。お手本は say()・重ね聞き(overlay.js)と同じ条件で作るので、どちらも同じ声のキャッシュを使う */
+   var T0=mthTeacher();['copy','listen','again'].forEach(function(k){addT(MTH.lines[k],T0.lulu?MTH.rateLine:T0.rate)});addT(MTH.sent,T0.rate)}
   var i=0,N=2;function nxt(){
-   if(!MT||i>=L.length)return;var q=L[i++],pr=AZV.prep(q[0],q[1],1.35,'lulu');
+   if(!MT||i>=L.length)return;var q=L[i++],pr=AZV.prep(q[0],q[1],1.35,q[2]?mthTeacher().sp:'lulu');
    if(!pr){nxt();return}
    AZV.get(pr.vo,q[0],pr.rate).then(nxt,nxt)}
   for(var k=0;k<N;k++)nxt();
@@ -8671,7 +8717,7 @@ function mthBeep(){
  var ok=false;try{ok=!!(typeof Snd!=='undefined'&&Snd.notes&&Snd.notes([[0,440*Math.pow(2,(T.midi-69)/12),T.len,'triangle',T.vol]]))}catch(e){}
  if(MT){MT.beeps=(MT.beeps||0)+1;if(MT.log)MT.log.push({beep:ok,t:performance.now()})}
  return ok}
-function mthValid(r){return !!(r&&r.blob&&r.blob.size>=MTH.recMinBytes&&r.voiced!==false)}
+function mthValid(r){return !!(r&&r.blob&&r.blob.size>=(MTH.flow==='read'?MTH.rec209.minBytes:MTH.recMinBytes)&&r.voiced!==false)}   /* タスク209: 本番(read)は短い一語の録音も通す(minBytes を低く) */
 /* 録れた声を受けとる。空(無音・録れていない)なら、褒めずに「One more time.」で録り直し(上限 maxRetake 回)。上限を超えたら先へ(その声は使わない) */
 function mthTakeDone(it,r){
  if(!MT)return;
@@ -8684,15 +8730,115 @@ function mthTakeDone(it,r){
  var f=it.take;it.take=null;if(f)f(ok?r:null);later(300,gsAfter)}
 function mthTakeItem(k,npc){return {cue:gsStar(MTH.sent),i:null,text:MTH.sent,kind:'whole',npc:npc,key:k,take:function(r){mthStore(k,r)}}}
 function mthRun(){
- MT={gs:GS,rec:{},saved:{},played:[],log:[],sync:[],step:'',busy:0};
+ MT={gs:GS,rec:{},saved:{},played:[],log:[],sync:[],step:'',busy:0,t:{}};
  try{if(typeof AZV!=='undefined'&&AZV){AZV.weak=MTH.weak;AZV.weakOn=true}}catch(e){}   /* 164: 1語の a・of は文中の弱形で読む */
  if(!GS.mtCard)mthCardInit();
  mthWarm();if(MTH.flow==='old')mthStepOld1();else mthStep1()}
 function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
-function mthStep1(){   /* タスク206: 手紙の文を読む → 録った直後に、先生ルル(左)と自分の声(右)を重ねて聞く(タスク204) → おわり。単語の練習はしない */
- mthStep('read');mthCardSent();mthOvWarm('after');
- mthLine(MTH.lines.read,function(){gsPlayList([mthTakeItem('after',MTH.lines.read)],function(){mthOverlay('after',mthFin)})})}
-function mthFin(){later(300,function(){if(MT)gsEnd()})}   /* 重ね聞きのあと、そのまま終わり(カールの画面へ)。聞き比べの画面は出さない */
+/* ===== タスク209: 紙を読む(お手本→真似る→重ね聞き→もう一度) ===== */
+/* マイクを先に開いて待たせておく(録音はまだ始めない)。お手本が言い終わった瞬間に録音を始められる(getUserMedia の遅れで声の頭が欠けない)。
+   開いた直後の約 calibMs は、静かなうちの雑音の量(floor)を測る。録音が終わったら閉じる(iPhone は、マイクが開いたままだと再生が小さくなることがある=実機未確認。重ね聞きの前に必ず閉じる) */
+function mthRms(mo){
+ if(!mo||!mo.ana||!mo.ctx||mo.ctx.state!=='running')return -1;
+ try{mo.ana.getFloatTimeDomainData(mo.buf);var sum=0;for(var i=0;i<mo.buf.length;i++)sum+=mo.buf[i]*mo.buf[i];return Math.sqrt(sum/mo.buf.length)}catch(e){return -1}}
+function mthMicOpen(){
+ var mo={closed:false,fail:false,stream:null,ctx:null,ana:null,buf:null,floor:0,calib:[],cal:0,w:[],t0:Date.now()};
+ function wake(){var w=mo.w;mo.w=[];w.forEach(function(f){try{f()}catch(e){}})}
+ mo.wake=wake;
+ try{
+  if(!gsRecOK()){mo.fail=true;setTimeout(wake,0);return mo}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+   if(mo.closed){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}return}
+   mo.stream=stream;mo.t0=Date.now();
+   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){var cx=new AC();mo.ctx=cx;if(cx.state==='suspended'&&cx.resume)cx.resume();
+    mo.ana=cx.createAnalyser();mo.ana.fftSize=1024;cx.createMediaStreamSource(stream).connect(mo.ana);mo.buf=new Float32Array(mo.ana.fftSize)}}catch(e){mo.ana=null}
+   mo.cal=setInterval(function(){
+    if(mo.closed){clearInterval(mo.cal);return}
+    var r=mthRms(mo);if(r>=0)mo.calib.push(r);
+    if(Date.now()-mo.t0>=MTH.rec209.calibMs){clearInterval(mo.cal);mo.cal=0;mo.floor=mo.calib.length?Math.min.apply(null,mo.calib):0}},50);
+   wake()},function(){mo.fail=true;wake()})}
+ catch(e){mo.fail=true;setTimeout(wake,0)}
+ setTimeout(function(){if(!mo.stream&&!mo.fail&&!mo.closed){mo.fail=true;wake()}},12000)   /* 許可の画面が出たまま12秒たったら、止まらず先へ */
+ if(MT)MT.mics=(MT.mics||0)+1;
+ return mo}
+function mthMicClose(mo){
+ if(!mo||mo.closed)return;mo.closed=true;try{if(mo.cal)clearInterval(mo.cal)}catch(e){}
+ try{if(mo.stream)mo.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}mo.stream=null;
+ try{if(mo.ctx&&mo.ctx.close)mo.ctx.close()}catch(e){}mo.ctx=null;mo.ana=null}
+/* 録音を「今」始める。声が入ったか(音量)を見て、話し終えて静かになったら終わる。onLive=録音が実際に始まった瞬間(表示を出す)。終わったら onDone({blob,ms,voiced,peak,err?}) */
+function mthRecGo(mo,onLive,onDone){
+ var R=MTH.rec209,st={fin:false,mr:null,parts:[],ty:'',t0:0,tm:0,peak:0,mo:mo},voiced=null,frames=0,lastV=0,thr=.02;
+ function rel(){try{if(st.tm)clearInterval(st.tm)}catch(e){}st.tm=0;mthMicClose(mo)}
+ function out(report,err){rel();if(!report)return;var b=null;try{if(st.parts.length)b=new Blob(st.parts,{type:st.ty})}catch(e){}
+  onDone({blob:b&&b.size?b:null,ms:st.t0?Date.now()-st.t0:0,voiced:voiced,peak:Math.round(st.peak*1000)/1000,err:err||''})}
+ function finish(report){
+  if(st.fin)return;st.fin=true;var mr=st.mr;
+  if(!mr||mr.state==='inactive'){out(report);return}
+  var d=false;function once(){if(d)return;d=true;out(report)}
+  mr.onstop=once;try{mr.stop()}catch(e){once()}setTimeout(once,st.parts.length?150:700)}
+ st.abort=function(){st.fin=true;try{if(st.mr){st.mr.ondataavailable=null;st.mr.onstop=null;if(st.mr.state!=='inactive')st.mr.stop()}}catch(e){}st.parts=[];rel()};
+ st.stop=function(){finish(true)};
+ function begin(){
+  if(st.fin)return;
+  if(mo.fail||!mo.stream){st.fin=true;rel();onDone({blob:null,ms:0,voiced:false,peak:0,err:'mic'});return}
+  try{var ty=gsRecTy(),mr=ty?new MediaRecorder(mo.stream,{mimeType:ty}):new MediaRecorder(mo.stream);st.mr=mr;st.ty=mr.mimeType||ty||'audio/mp4';
+   mr.ondataavailable=function(e){if(e.data&&e.data.size)st.parts.push(e.data)};st.t0=Date.now();mr.start(100)}
+  catch(e){st.fin=true;rel();onDone({blob:null,ms:0,voiced:false,peak:0,err:'rec'});return}
+  thr=Math.max(.02,Math.min((mo.floor||0)*3,R.floorCap));
+  if(MT&&MT.log)MT.log.push({rec209:1,t:performance.now(),thr:+thr.toFixed(4)});
+  st.tm=setInterval(function(){
+   if(st.fin)return;var now=Date.now(),el0=now-st.t0,rms=mthRms(mo);
+   if(rms>=0){
+    if(rms>st.peak)st.peak=rms;
+    if(el0>=R.guardMs&&rms>thr){frames++;lastV=now;if(frames>=R.frames)voiced=true}   /* 録音を始めた直後(guardMs)は、お手本の残響を声と間違えない。録音そのものは最初から入っている */
+    if(voiced===true&&now-lastV>R.silenceMs){finish(true);return}
+    if(voiced!==true&&el0>R.noVoiceMs){voiced=false;finish(true);return}
+   }else if(el0>8000){finish(true);return}   /* 音量が測れない端末は、決めた長さで終わる(声が入ったかは分からない=voiced は null) */
+   if(el0>R.maxMs){if(voiced===null&&rms>=0)voiced=false;finish(true)}},50);
+  if(onLive)onLive()}
+ if(mo.stream||mo.fail)begin();else mo.w.push(begin);
+ return st}
+/* 録音中の表示(音ではなく目に見えるだけ。お手本・自分の声を邪魔しない)。マイクの絵＋ふちが点滅する丸。文字は出さない */
+function mthRecCue(on){
+ try{clearPanel();if(!on)return;var c=el('div','mtRec209');c.setAttribute('role','img');c.setAttribute('aria-label','mic');c.appendChild(el('i','ring'));c.appendChild(el('span','ic','🎤'));panel.appendChild(c)}catch(e){}}
+function mthStep1(){   /* タスク209: 紙を読む。先に ①マイクを開く(静かなうちに雑音を測る) ②先生「Listen, then copy me!」③お手本(紙の全文) ④言い終わった瞬間に録音開始 */
+ mthStep('copy');mthCardSent();mthOvWarm('after');
+ var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=mthMicOpen();
+ later(MTH.rec209.leadMs,function(){if(!MT||G.sid!==sd)return;
+  mthLine(MTH.lines.copy,function(){if(!MT||G.sid!==sd)return;
+   var T=mthTeacher();who.textContent=T.en;spSay=true;MT.t.model0=performance.now();
+   say(MTH.sent,T.rate,1.35,function(){spSay=false;if(!MT||G.sid!==sd)return;
+    MT.t.model1=performance.now();mthRecRound('model')},T.sp)})})}   /* お手本の声が終わった callback の中で、そのまま録音を始める(later も間も挟まない) */
+/* 録音の1回。why='model'(お手本の直後)|'again'(ボタン)|'retry'(空だった録り直し) */
+function mthRecRound(why){
+ var sd=G.sid;if(!MT)return;mthStep('rec');MT.rounds++;
+ if(!MT.mic||MT.mic.closed)MT.mic=mthMicOpen();
+ MT.rst=mthRecGo(MT.mic,function(){if(!MT||G.sid!==sd)return;MT.t.rec0=performance.now();MT.t.why=why;mthRecCue(true)},function(r){
+  if(!MT||G.sid!==sd)return;MT.rst=null;MT.mic=null;mthRecCue(false);mthRecDone(r)})}
+function mthRecDone(r){
+ var sd=G.sid,ok=mthValid(r);
+ if(MT.log)MT.log.push({take:'after',ok:ok,n:MT.rounds,size:r&&r.blob?r.blob.size:0,voiced:r?r.voiced:null,peak:r&&r.peak,err:r&&r.err||''});
+ if(!ok){
+  MT.bad=(MT.bad||0)+1;
+  if(!(r&&r.err==='mic')&&MT.bad<=MTH.maxRetake){   /* 空(無音)のとき: 褒めずに「One more time.」→マイクをまた先に開いて録り直し(上限 maxRetake)。マイクが許可されないときは繰り返さず先へ */
+   MT.mic=mthMicOpen();mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}
+  mthStore('after',null);later(300,mthFin);return}   /* 上限を超えたら、その声は使わず先へ(止まらない) */
+ MT.bad=0;mthStore('after',r);
+ later(MTH.rec209.beatMs,function(){   /* 一拍 → 先生の一言 → 重ね聞き(突然に鳴らさない) */
+  if(!MT||G.sid!==sd)return;mthStep('cue');
+  mthLine(MTH.lines.listen,function(){if(!MT||G.sid!==sd)return;later(MTH.rec209.cueMs,function(){if(!MT||G.sid!==sd)return;mthStep('ov');mthOverlay('after',mthAgain)})})})}
+/* 重ね聞きのあと: 「もう一度発音する」。終わるボタンは無し。3秒(againMs)何も押されなければ自然に終わる(カールのお礼へ) */
+function mthAgain(){
+ var sd=G.sid;if(!MT)return;mthStep('again');clearPanel();
+ var mo=MT.mic=mthMicOpen();   /* 押されたらすぐ録音を始められるよう、先にマイクを開いて待つ(重ね聞きの再生が終わってから開く) */
+ var b=el('button','btn go again209');b.type='button';b.setAttribute('data-k','again');b.appendChild(el('span','tx','🎤 もう一度発音する'));var cd=el('i','cd');cd.style.animationDuration=MTH.rec209.againMs+'ms';b.appendChild(cd);panel.appendChild(b);
+ var t0=Date.now(),tm=0;
+ function endNow(){if(!MT||G.sid!==sd)return;if(MT.againTm){clearTimeout(MT.againTm);MT.againTm=0}b.disabled=true;mthMicClose(MT.mic);MT.mic=null;mthFin()}
+ MT.againTm=tm=setTimeout(endNow,MTH.rec209.againMs);MT.againAt=t0;
+ b.addEventListener('click',function(){
+  if(!MT||G.sid!==sd||b.disabled)return;if(Date.now()-t0<MTH.rec209.againGuardMs)return;   /* 重ね聞きを飛ばしたタップが、そのままボタンに当たらないように */
+  clearTimeout(tm);MT.againTm=0;b.disabled=true;MT.pressed=(MT.pressed||0)+1;stopSay();mthRecRound('again')})}
+function mthFin(){later(300,function(){if(MT){mthMicClose(MT.mic);MT.mic=null;gsEnd()}})}   /* 終わるボタンは無い。重ね聞きのあと、3秒押されなければここへ(そのままカールの画面へ) */
 /* ---- 以下 旧①〜⑥はタスク206でカールの流れから外した(将来の別場面用に部品だけ残す。MTH.flow==='old' のときだけ通る=常設テストだけ。本番は通らない) ---- */
 function mthStepOld1(){   /* (旧)① ビフォー録音 */
  mthStep('before');mthCardSent();mthOvWarm('before');
@@ -8753,8 +8899,9 @@ function mthNoRes(it){
  gsRecTake(function(r){if(G.sid!==sd)return;
   if((r&&r.blob&&r.blob.size>2000)||MT.nr>=2){MT.nr=0;mthTakeDone(it,r&&r.blob?{blob:r.blob,ms:r.ms,voiced:null}:null)}
   else gsAsk(it)})}
-function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();if(typeof mthOvStop==='function')mthOvStop();MT=null;try{if(typeof AZV!=='undefined'&&AZV)AZV.weakOn=false}catch(e){}
+function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}if(MT){try{if(MT.againTm)clearTimeout(MT.againTm)}catch(e){}try{if(MT.rst)MT.rst.abort()}catch(e){}mthMicClose(MT.mic)}mthStopPlay();if(typeof mthOvStop==='function')mthOvStop();MT=null;try{if(typeof AZV!=='undefined'&&AZV)AZV.weakOn=false}catch(e){}
  ['mtBg','mtTch'].forEach(function(id){var o=document.getElementById(id);if(o&&o.parentNode)o.parentNode.removeChild(o)});try{var sv=$m('sceneView');if(sv){sv.classList.remove('mth');sv.removeAttribute('data-mth')}}catch(e){}}
+/* タスク209: 重ね聞きの前に一拍と先生の一言(mouth.js の mthRecDone)・左耳は今の先生(mthTeacher)・長い文(紙の全文・3〜5文)でも切れない(maxSec 45)。 */
 /* ===== 声を重ねて聞く(タスク204・試作。2026-12-13 キング決定) =====
    カールおじさんの練習(mouth.js)で、文を録った直後に、先生ルルの見本と自分の録音を同時に流す。
    ・左 = 先生ルルの見本(Azure のルルの声) / 右 = 自分の録音(ビフォー/アフターの録音をそのまま使う。追加の録音操作なし)。
@@ -8766,7 +8913,7 @@ function mthOff(){if(MT&&MT.wait){clearTimeout(MT.wait.id)}mthStopPlay();if(type
    ・確認用のURL(画面に出さない): ?ov=st(左右・既定) / mono(真ん中に重ねる=スピーカーで左右が分かれない場合の聞こえ) / alt(先生→自分の順に交互) / off(流さない)、
      ?ovg=0.8(先生の音量の倍率。既定 .8) 、?ovt=before,after(どの録音のあとに流すか。既定 after。none で流さない)。 */
 var MTHOV={takes:['after'],mode:'st',tg:.8,pre:.03,tail:.12,thr:.12,minThr:.01,win:.01,lead:.1,target:.1,gMin:.4,gMax:8,peakCap:.95,
- altGap:.35,maxWaitMs:4500,maxSec:12,gapMs:350,cx:null};
+ altGap:.35,maxWaitMs:6000,maxSec:45,gapMs:350,cx:null};
 var MTOV=null;
 function mthOvCfg(){
  var c={takes:MTHOV.takes.slice(),mode:MTHOV.mode,tg:MTHOV.tg},q='',m;
@@ -8799,8 +8946,8 @@ function mthOvCtx(){
    try{var p=cx.resume();if(p&&p.then)p.then(fin,fin)}catch(e){}
    setTimeout(fin,500)}catch(e){res(null)}})}
 /* 先生ルルの見本(文を、ふつうの速さで)。AZV.get の戻りの URL を取りこんで AudioBuffer にする。使えなければ null */
-function mthOvTeacher(cx){
- var pr=null;try{if(typeof AZV!=='undefined'&&AZV&&AZV.prep)pr=AZV.prep(MTH.sent,AZV.luStd,1.35,'lulu')}catch(e){pr=null}
+function mthOvTeacher(cx){   /* タスク209: 左耳は「今の先生」(未選択=ルル・先生チェンジ後=その先生)の声。お手本(mouth.js)と同じ話者・速さなので、同じ声のキャッシュを使う */
+ var pr=null,T=mthTeacher();try{if(typeof AZV!=='undefined'&&AZV&&AZV.prep)pr=AZV.prep(MTH.sent,T.rate,1.35,T.sp)}catch(e){pr=null}
  if(!pr)return Promise.resolve(null);
  try{return AZV.get(pr.vo,MTH.sent,pr.rate).then(function(g){return fetch(g.url)}).then(function(r){return r.arrayBuffer()}).then(function(ab){return mthOvDecode(cx,ab)}).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
 /* 音の道すじ。st: 先生→左・自分→右(ChannelMerger で完全に左右へ) / alt: 先生のあとに自分(真ん中) / mono: 2つとも真ん中。2つとも、無音を切った区間(sT・sU)の頭を t0 に合わせて始める。
@@ -8816,7 +8963,7 @@ function mthOvBuild(cx,mode,bT,bU,sT,sU,gT,gU,t0){
 /* 重ねて流す録音(k)の段のはじめに呼ぶ: 先生の見本(文)の声を、録っているあいだに先に作っておく(Azure のライブ合成は待ちが出る)。流さない設定のときは何もしない */
 function mthOvWarm(k){
  try{var c=mthOvCfg();if(c.mode==='off'||c.takes.indexOf(k)<0||typeof AZV==='undefined'||!AZV||!AZV.prep)return;
-  var pr=AZV.prep(MTH.sent,AZV.luStd,1.35,'lulu');if(pr)AZV.get(pr.vo,MTH.sent,pr.rate).catch(function(){})}catch(e){}}
+  var T=mthTeacher(),pr=AZV.prep(MTH.sent,T.rate,1.35,T.sp);if(pr)AZV.get(pr.vo,MTH.sent,pr.rate).catch(function(){})}catch(e){}}
 function mthOvStop(){
  var o=MTOV;MTOV=null;if(!o)return;o.fin=true;
  try{if(o.h)document.removeEventListener('pointerdown',o.h,true)}catch(e){}
@@ -8917,36 +9064,53 @@ var CARL={
  choice:{read:"Sure! I'll read it.",later:'Sorry, maybe later.'},
  later:[['base','Oh, all right. Maybe next time.']],
  /* タスク206: 橋渡し(「読む」のあと)。カールが手紙を渡す → ルルがその場に出てきて「一緒に読もう」。{sp:'lulu'}=ルルの台詞(札は「ルル」・ルルの声) */
- bridge:[['offer','Thank you! Here you are.'],['offer','Let\'s read it together!',{sp:'lulu'}]],
+ bridge:[['offer','Thank you! Here you are.'],['offer','Let\'s read it together!',{sp:'lulu'}]],   /* タスク209: {sp:'lulu'}=「今の先生」の台詞(札・声・絵は mthTeacher()。未選択=ルル・先生チェンジ後=その先生) */
  luWho:'ルル',
  /* 台詞 = [顔, 英語, {name:1 = この台詞から名前の札にかわる}] */
+ /* タスク209: 読む紙は「背景が分かる実在らしい紙」を3〜5文(paper=1文ずつの配列)。読み終えたあとのカールのお礼(thanks)は、紙の中身で具体的に助かったことを言って、人助けできた印象で締める。
+    毎回ちがう種類の紙: 孫の手紙・航空券・ホテルのフロントのメモ(3回目で名乗る)→ 買い物リスト・ホテルのカード・薬局の紙・バスの時刻・友だちのはがき・食事の予約のメモ(4回目以降は順に使い回す)。
+    電話番号は架空(555-01xx)・店やホテルの名前・個人名は紙に書かない(公開物)。item は紙の見た目(carl.css の lt-*)。 */
  scripts:[
   {item:'letter',
    meet:[['surprise','Oh! Hello there!'],['base',"Hmm... I can't read this letter. My eyes are too old."],['offer','Could you read it for me?']],
-   sent:'Thank you for the tea. See you soon.',
-   thanks:[['smile',"Ah, it's from my old friend! Thank you!"]]},
+   paper:['Dear Grandpa, I drew a picture of you.','It is in the red box.','Please come to my school on Friday.','I will wait for you at the gate.','Love, your grandson.'],
+   thanks:[['smile','Oh! A letter from my grandson!'],['smile','Friday, at his school gate. Now I can go and see him. You helped me so much!']]},
   {item:'ticket',
    meet:[['surprise',"Oh! It's you again!"],['base',"I have a ticket, but I can't read it."],['offer','Where do I go? Could you read it for me?']],
-   sent:'Your gate is twelve. Thank you!',
-   thanks:[['dazed','Twelve? ...Or was it twenty?'],['smile','Ha ha! Gate twelve. Thank you, my friend!']]},
+   paper:['Flight 214 to Lisbon.','Gate 12, seat 18A.','Boarding starts at 9:40.','The gate closes at 10:10.'],
+   thanks:[['dazed','Gate 12... Or was it 20?'],['smile','Ha ha! Gate 12, seat 18A. Boarding at 9:40. Now I will not miss my flight. Thank you, my friend!']]},
   {item:'memo',
    meet:[['surprise','Oh! There you are!'],['base',"Someone gave me this note. I can't read it."],['offer','Would you read it for me?']],
-   sent:'You left your reading glasses at the front desk.',
-   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
- /* 4回目以降(名前が分かったあと): 3つを順に使い回す。文は1つずつだけ別のもの(量産は別タスク) */
+   paper:['Good morning! You left your reading glasses at the front desk.','Please come and get them before noon.','The front desk phone number is 555-0142.','Have a nice day!'],
+   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Now I can go and get them before noon. You really helped me!'],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
+ /* 4回目以降(名前が分かったあと): 6つを順に使い回す */
  again:[
-  {item:'letter',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. Another letter came, but I can't read it."],['offer','Could you read it for me?']],
-   sent:'Thank you for the flowers. See you on Sunday.',
-   thanks:[['smile','Flowers! How nice. Thank you!']]},
+  {item:'list',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my shopping list."],['offer','Could you read it for me?']],
+   paper:['Shopping list.','Two bottles of milk and a loaf of bread.','Six eggs and one lemon.','Some tea for my friend.','The shop closes at 6:00.'],
+   thanks:[['smile','Milk, bread, eggs, and tea! Now I can do my shopping.'],['smile',"And the shop closes at six. I'm just in time. Thank you!"]]},
+  {item:'card',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my hotel card."],['offer','Could you read it for me?']],
+   paper:['Welcome to your hotel.','The address is 24 Garden Street.','Your room number is 508.','The front desk phone number is 555-0178.','Breakfast is from 7:00 to 10:00.'],
+   thanks:[['smile','Room 508! I forgot my room number again.'],['smile','Now I can go back to my hotel, and have breakfast tomorrow. Thank you so much!']]},
+  {item:'rx',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. This paper is from the pharmacy. I can't read it."],['offer','Could you read it for me?']],
+   paper:['Take one after breakfast.','Drink a glass of water.','Keep it in a cool, dry place.','Call the pharmacy if you have a question.','The pharmacy is open until 8:00.'],
+   thanks:[['smile','After breakfast, with water. Now I know!'],['smile','I can take my medicine the right way. You are a big help!']]},
   {item:'ticket',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my ticket again."],['offer','Could you read it for me?']],
-   sent:'Your bus leaves at nine. Thank you!',
-   thanks:[['dazed','Nine... in the morning? Or at night?'],['smile','Ha ha! Thank you, my friend!']]},
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read the bus time."],['offer','Could you read it for me?']],
+   paper:['The number 7 bus leaves at 8:15.','It stops in front of the park.','The ride takes twenty minutes.','Get off at the museum.'],
+   thanks:[['smile',"Number 7, at 8:15. I still have time!"],['smile','The museum, in twenty minutes. Thank you, my friend!']]},
+  {item:'post',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. A postcard came, but I can't read it."],['offer','Could you read it for me?']],
+   paper:['Dear Carl, thank you for the flowers.','They are on the kitchen table.','Come to dinner on Sunday at 6:00.','I will make your favorite soup.','See you soon!'],
+   thanks:[['smile','Dinner on Sunday at six! How nice.'],['smile','And my favorite soup! Thank you for reading it for me!']]},
   {item:'memo',
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
-   sent:'Thank you for the cake. You are so kind.',
-   thanks:[['smile',"Cake? I don't remember any cake! Ha ha! Thank you!"]]}]};
+   paper:['Table for two at 7:00 tonight.','The restaurant is on the second floor.','Please show this paper at the door.','The restaurant phone number is 555-0166.'],
+   thanks:[['smile','A table at 7:00! I almost forgot.'],['smile','Now I can go with my friend. You helped me so much!']]}]};
+/* 読む文(sent)は、紙の文を続けた1本(お手本・重ね聞き・旧の部品が使う) */
+CARL.scripts.concat(CARL.again).forEach(function(c){c.sent=c.paper.join(' ')});
 var CE=null,CARL_RUN=null,CARL_MTH0=null;
 /* 読む文 → 1語ずつの語(小文字・記号なし・同じ語は1回) */
 function carlWords(s){var o=[];String(s).toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).forEach(function(w){if(w&&o.indexOf(w)<0)o.push(w)});return o}
@@ -8971,7 +9135,7 @@ function carlBuild(){
  var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
  Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
  var bd=carlBackdrop();if(bd)win.appendChild(bd);
- var lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.src=MTH.teacher;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
+ var lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.src=mthTeacher().img;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
  win.appendChild(lu);win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
  var bot=el('div','ceBot');bot.appendChild(say);bot.appendChild(opts);   /* タスク200: 会話枠(say)は下の固定位置。選択肢(opts)はその上に重ねて出す(枠は動かさない) */
  inn.appendChild(win);inn.appendChild(bot);r.appendChild(inn);
@@ -8989,11 +9153,11 @@ function carlLines(list,done){
   var L=list[i],moved=false;
   if(L[2]&&L[2].name){var c=carlSv();c.named=1;storeSave()}
   var lulu=!!(L[2]&&L[2].sp==='lulu');
-  carlFace(L[0]);CE.ui.who.textContent=lulu?CARL.luWho:carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent,sp:lulu?'lulu':'carl'});
+  carlFace(L[0]);var T=mthTeacher();CE.ui.who.textContent=lulu?T.name:carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent,sp:lulu?'lulu':'carl'});
   if(lulu)carlLuShow();
   function go(){if(moved||!CE||CE.tok!==tok)return;moved=true;clearTimeout(CE.tm);CE.tap=null;stopSay();step(i+1)}
   CE.tap=go;   /* 読み上げ中でもタップで次へ */
-  say(L[1],lulu?AZV.luStd:CARL.rate,lulu?1.35:CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},lulu?'lulu':'carl')})(0)}
+  say(L[1],lulu?T.rate:CARL.rate,lulu?1.35:CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},lulu?T.sp:'carl')})(0)}
 /* 先生ルルがその場に出てくる(合図のチャイムは1回だけ。そのあとの練習の画面では鳴らさない) */
 function carlLuShow(){
  if(!CE||CE.ui.lu.classList.contains('on'))return;
@@ -9038,8 +9202,8 @@ function carlRead(){
   var chimed=CE.chimed,c=carlClose(true),sc=c.sc;
   CARL_RUN={n:c.n,sc:sc,dest:c.dest,chimed:chimed?1:0};carlMth(sc);
   mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})})}
-function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
- if(sc){MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
+function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice(),paper:MTH.paper};
+ if(sc){MTH.paper=sc.paper.slice();MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.paper=CARL_MTH0.paper;MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
 /* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
 function carlDone(){
  var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
@@ -9058,11 +9222,21 @@ function carlFont(){if(CARL_FONT_ON)return;CARL_FONT_ON=1;try{var l=document.cre
 /* 手紙の枠: カンペ(発音する文)の縦長の白いカードではなく、横長の便箋(手紙・チケット・メモで紙の色がかわる) */
 function carlLetterCard(){
  var c=GS&&GS.mtCard;if(!c||!CARL_RUN)return;
- var it=(CARL_RUN.sc&&CARL_RUN.sc.item)||'letter',t=c.textContent;
+ var it=(CARL_RUN.sc&&CARL_RUN.sc.item)||'letter',L=(MTH.paper&&MTH.paper.length)?MTH.paper:[c.textContent],n=L.join(' ').length;
  c.className='sent letter lt-'+it;c.textContent='';
- var pa=el('div','lp');pa.appendChild(el('div','lt ms',t));
+ /* タスク209: 紙は3〜5文。1文ずつ行をかえて、長さに合わせて字の大きさを下げる(いちばん長い紙でも画面に収まり、大きく読める) */
+ var pa=el('div','lp'),tx=el('div','lt ms');tx.style.fontSize=(n<=75?30:n<=105?25:n<=135?23:21)+'px';
+ L.forEach(function(t){tx.appendChild(el('div','ls',t))});pa.appendChild(tx);
  pa.appendChild(el('i','lstamp'));pa.appendChild(el('i','lseal'));
- c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter')}
+ c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter');
+ carlFitCard(pa,tx)}
+/* タスク209: 小さい画面(360×640 など)でも、紙が先生の頭に重ならないよう、収まるまで字を1pxずつ下げる(最小17px。紙の高さは文の数と画面の高さで変わる) */
+function carlFitCard(pa,tx){
+ try{var t=document.getElementById('mtTch')||document.getElementById('gsLulu');if(!t)return;
+  var fs=parseFloat(tx.style.fontSize)||21;
+  for(var i=0;i<14&&fs>17;i++){var top=t.getBoundingClientRect().top,bt=pa.getBoundingClientRect().bottom;if(!top||bt<=top-4)break;fs--;tx.style.fontSize=fs+'px'}
+  CARL_FIT=fs}catch(e){}}
+var CARL_FIT=0;
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;

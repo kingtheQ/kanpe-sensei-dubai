@@ -58,9 +58,9 @@ def wait(p, js, sec=60):
 def ce(p): return p.evaluate("()=>{var c=__T.CE;var e=document.getElementById('carlEnc');return {open:!!e,on:!!e&&e.classList.contains('on'),who:e?e.querySelector('.who').textContent:'',en:e?e.querySelector('.en').textContent:'',"
                              "face:c&&c.face,log:c?c.log.map(function(l){return l.f}):[],opts:e?[].map.call(e.querySelectorAll('.ceOpt'),function(b){return [b.querySelector('.nm').textContent,b.classList.contains('sel')]}):[]}}")
 def run161(p, sec=180):
-    """カールの練習を最後(文を読む→重ね聞き→おわり。タスク206)まで進める"""
+    """カールの練習を最後(紙を読む→お手本→録音→重ね聞き→もう一度のボタン→3秒でおわり。タスク209)まで進める"""
     wait(p, "()=>document.querySelector('#panel .btn.go')&&!document.querySelector('#panel .btn.go').disabled", 30)
-    card = p.evaluate("()=>{var m=document.querySelector('#mtCard .ms');return m?m.textContent:''}")
+    card = p.evaluate("()=>{var l=[].map.call(document.querySelectorAll('#mtCard .ls'),function(e){return e.textContent});if(l.length)return l.join(' ');var m=document.querySelector('#mtCard .ms');return m?m.textContent:''}")   # タスク209: 紙は3〜5文(1文ずつ .ls)
     p.click('#panel .btn.go')
     steps = []
     for i in range(sec * 10):
@@ -151,8 +151,8 @@ with sync_playwright() as pw:
     wait(p, "()=>__T.G.view==='scene'&&__T.GS&&__T.GS.mth", 20)
     p.wait_for_timeout(500); p.screenshot(path=SHOTS + '/e_read_go.png')
     card, steps, words = run161(p)
-    chk('6a ▶ 読む: 161の練習の黒板にカールの手紙の文が出る', card == 'Thank you for the tea. See you soon.', card)
-    chk('6b 流れは「文を読む」だけ(単語ごとの練習・口の実演・聞き比べの段は出ない。タスク206)', steps == ['read'], steps)
+    chk('6a ▶ 読む: 161の練習の黒板にカールの紙(孫の手紙・5文)が出る(タスク209)', card == 'Dear Grandpa, I drew a picture of you. It is in the red box. Please come to my school on Friday. I will wait for you at the gate. Love, your grandson.', card)
+    chk('6b 流れは 紙を読む→お手本→録音→一拍→Listen!→重ね聞き→もう一度のボタン(単語ごとの練習・口の実演・聞き比べの段は出ない。タスク209)', steps == ['copy', 'rec', 'cue', 'ov', 'again'], steps)
     chk('6c 単語の練習の段(words)・単語カードは出ない', 'words' not in steps and 'you' not in steps and 'show' not in steps, steps)
     wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=1", 20)
     p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/f_thanks.png')
@@ -186,7 +186,7 @@ with sync_playwright() as pw:
     card, steps, words = run161(p)
     wait(p, "()=>__T.CE&&__T.CE.after", 20)
     wait(p, "()=>!document.getElementById('carlEnc')", 30)
-    chk('7b 2回目=チケット: 黒板の文 "Your gate is twelve. Thank you!"・最後まで通る', card == 'Your gate is twelve. Thank you!' and steps == ['read'], (card, steps))
+    chk('7b 2回目=航空券: 黒板の文(4文)・最後まで通る', card == 'Flight 214 to Lisbon. Gate 12, seat 18A. Boarding starts at 9:40. The gate closes at 10:10.' and steps == ['copy', 'rec', 'cue', 'ov', 'again'], (card, steps))
     # 3回目(伝言メモ・名乗る)
     via_panel('カール 3回目')
     wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 30)
@@ -194,11 +194,11 @@ with sync_playwright() as pw:
     chk('7c 3回目: はじめは札が「おじいさん」(名前はまだ不明)', c['who'] == 'おじいさん' and c['log'] == ['surprise', 'base', 'offer'], c)
     p.click('#carlEnc .ceOpt[data-k="read"]')
     card, steps, words = run161(p)
-    wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=2", 30)
+    wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=3", 30)
     p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/g_name.png')
     c = ce(p)
-    chk('7d 3回目=伝言メモ: 黒板の文 "You left your reading glasses at the front desk."', card == 'You left your reading glasses at the front desk.', card)
-    chk('7e 読んだあと ボケ顔 → 笑顔で名乗る。名乗った台詞から札が「カール」', p.evaluate("()=>__T.CE.log.map(function(l){return l.f+':'+l.who})") == ['dazed:おじいさん', 'smile:カール'] and 'my name is Carl' in c['en'], (p.evaluate("()=>__T.CE.log"), c['en']))
+    chk('7d 3回目=ホテルのメモ: 黒板の文(4文)', card == 'Good morning! You left your reading glasses at the front desk. Please come and get them before noon. The front desk phone number is 555-0142. Have a nice day!', card)
+    chk('7e 読んだあと ボケ顔 → 笑顔で名乗る。名乗った台詞から札が「カール」', p.evaluate("()=>__T.CE.log.map(function(l){return l.f+':'+l.who})") == ['dazed:おじいさん', 'smile:おじいさん', 'smile:カール'] and 'my name is Carl' in c['en'], (p.evaluate("()=>__T.CE.log"), c['en']))
     wait(p, "()=>!document.getElementById('carlEnc')", 30)
     s = p.evaluate("()=>__T.carlSv()")
     chk('7f 3回目のあと save.carl: n=3・名前が分かった', s['n'] == 3 and s['named'] == 1, s)
@@ -206,7 +206,7 @@ with sync_playwright() as pw:
     via_panel('カール 4回目')
     wait(p, "()=>__T.CE&&__T.CE.log.length>=1", 20)
     c = ce(p)
-    chk('7g 4回目: 札は最初から「カール」・手紙を使い回す', c['who'] == 'カール' and p.evaluate("()=>__T.CE.sc.item") == 'letter', c)
+    chk('7g 4回目: 札は最初から「カール」・買い物リストの紙(タスク209)', c['who'] == 'カール' and p.evaluate("()=>__T.CE.sc.item") == 'list', c)
     p.click('#carlEnc .ceSay'); p.wait_for_timeout(200)
     wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 30)
     p.click('#carlEnc .ceOpt[data-k="later"]'); wait(p, "()=>!document.getElementById('carlEnc')&&__T.G.view==='map'", 20)

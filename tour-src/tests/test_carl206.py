@@ -2,7 +2,7 @@
 """タスク206(カール練習のシンプル化)の常設テスト(ヘッドレス)。使い方: python3 -I -B tour-src/tests/test_carl206.py [スクショの出力先]
 V. カールの声(Azure): 対応表に carl がある(男声・先生/賢者/ルルと別・禁止の声でない)・say(..,'carl') が Azure の声の経路に入り端末の読み上げに落ちない。
    遭遇の台詞がすべてカールの声・橋渡しのルルの台詞だけルルの声(Ana)
-F. 流れ: 手紙の文を読む(録音1回)→重ね聞き(204)→おわり。単語カード・口のパネル・口の実演・聞き比べの段が出ない。マイクは録音の1回だけ
+(F・M・J=流れ・マイクの合図・無音/不許可の確認は、タスク209の作り直しで test_carl209.py に移った)
 B. 場面つなぎ: カールの画面の背景は練習の画面と同じ黒板の教室(黒い背景ではない)・カールが手紙を渡す→ルルが出てくる(チャイム1回・札はルル・ルルの声)・
    「読む」を選んだ直後に練習の画面が重なって見える(カールの画面は少しのあいだ残ってから消える)・同じ背景の絵
 M. マイク: 録音が実際に始まった瞬間に表示(きいてます…)と短い合図(1音)が同時。マイクが遅れて開く(2.5秒)あいだは表示も合図も出ない(旧: 1.5秒で見かけだけ始まっていた)
@@ -123,84 +123,9 @@ with sync_playwright() as pw:
     wait(p, "()=>!document.getElementById('carlEnc')", 10)
     p.screenshot(path=SHOTS + '/b_go.png')
     chk('B6 練習の画面では先生ルルのチャイムをもう鳴らさない(合図は1回だけ)', p.evaluate("()=>window.__notesT.filter(function(x){return x[0]===3}).length") == 1, p.evaluate("()=>window.__notesT.map(function(x){return x[0]})"))
-    txt1 = p.evaluate("()=>document.body.innerText")
-    p.click('#panel .btn.go')
-    steps = []; snap = None
-    for i in range(900):
-        p.wait_for_timeout(100)
-        s = p.evaluate("()=>__T.MT&&__T.MT.step")
-        if s and (not steps or steps[-1] != s): steps.append(s)
-        if steps and snap is None and p.evaluate("()=>{var m=__T.MT;return !!(m&&m.ov&&m.ov.length)}"):
-            snap = p.evaluate("()=>({rec:Object.keys(__T.MT.rec),ov:__T.MT.ov.map(function(o){return o.why||'live'}),mtm:!!document.querySelector('.mtM'),word:!!document.querySelector('#mtCard.word'),card:(document.querySelector('#mtCard .lt')||{}).textContent})")
-        if steps and p.evaluate("()=>!__T.MT||(__T.CE&&__T.CE.after)"): break
-    g = p.evaluate("()=>({gum:window.__gum,rec:window.__rec.length,words:document.querySelectorAll('.mtM').length})")
-    chk('F1 流れは「文を読む」だけ(口の実演・you・1語ずつ・聞き比べの段が無い)', steps == ['read'], steps)
-    chk('F2 録音は文の1回だけ(マイクを開いたのは1回・単語の録音/認識なし)・声は after だけ', g['gum'] == 1 and g['rec'] == 1 and snap and snap['rec'] == ['after'], (g, snap))
-    chk('F3 単語カード・口のパネルが一度も出ない・文のカードは手紙の文', snap and not snap['mtm'] and not snap['word'] and snap['card'] == 'Thank you for the tea. See you soon.', snap)
-    chk('F4 録った直後に重ね聞き(204)が流れる(先生の見本=偽の声)', snap and snap['ov'] and snap['ov'][0] in ('live', 'end', 'wait', 'timeout'), snap)
-    wait(p, "()=>__T.CE&&__T.CE.after", 30); p.wait_for_timeout(500)
-    th = p.evaluate("()=>({lu:document.querySelector('#carlEnc .ceLu').classList.contains('on'),bg:!!document.querySelector('#carlEnc svg.ceBg'),log:__T.CE.log.map(function(l){return l.f})})")
-    chk('F5 読み終わり: カールの画面でも同じ教室・ルルはその場にいる・カールが喜ぶ', th['lu'] and th['bg'] and th['log'][0] == 'smile', th)
-    p.screenshot(path=SHOTS + '/f_thanks.png')
-    wait(p, "()=>!document.getElementById('carlEnc')", 30)
-    cs = p.evaluate("()=>__T.carlSv()")
-    chk('F6 数えは今までどおり(n=1・lu=0)', cs['n'] == 1 and cs['lu'] == 0, cs)
-    allt = '\n'.join([txt0, txt1] + p.evaluate("()=>window.__texts2.slice(-60)"))
-    chk('J1 画面に「復習」「テスト」「測定」が出ない', not re.search(r'復習|テスト|測定', allt), re.findall(r'復習|テスト|測定', allt))
     p.close()
-
-    # ================= M. マイク開始の合図 =================
-    p = mk(br); open_carl(p); fake_az(p)
-    p.evaluate("()=>{window.__gumDelay=2500}")
-    to_choice(p, 0)
-    p.click('#carlEnc .ceOpt[data-k="read"]')
-    wait(p, "()=>__T.G.view==='scene'&&__T.GS&&__T.GS.mth", 40)
-    wait(p, "()=>document.querySelector('#panel .btn.go')&&!document.querySelector('#panel .btn.go').disabled", 30)
-    p.evaluate("()=>{window.__notesT=[]}")
-    p.click('#panel .btn.go')
-    wait(p, "()=>window.__gum>=1", 60)
-    t_gum = p.evaluate("()=>performance.now()")
-    p.wait_for_timeout(2000)   # マイクが開くまでの間(旧: 1.5秒でここは「きいてます…」を出していた)
-    mid = p.evaluate("()=>{var a=document.querySelector('#panel .mic,#panel .act,#panel button.down,#panel button.prep');var all=[].map.call(document.querySelectorAll('#panel button'),function(b){return [b.className,b.textContent]});return {all:all,beeps:window.__notesT.filter(function(x){return x[0]===1}).length,rec:window.__rec.length}}")
-    chk('M1 マイクが開くまで(開き始めて2秒)は「きいてます…」を出さず・合図も鳴らさない・録音も始まっていない', mid['beeps'] == 0 and mid['rec'] == 0 and not any('きいてます' in x[1] for x in mid['all']), mid)
-    wait(p, "()=>window.__rec.length>=1", 20); p.wait_for_timeout(250)
-    aft = p.evaluate("""()=>{var bt=window.__notesT.filter(function(x){return x[0]===1}),all=[].map.call(document.querySelectorAll('#panel button'),function(b){return [b.className,b.textContent]});
-      return {beeps:bt.map(function(x){return x[1]}),rec:window.__rec[0],all:all}}""")
-    chk('M2 録音が実際に始まった直後に、合図が1音だけ鳴る(録音開始から200ミリ秒以内)', len(aft['beeps']) == 1 and 0 <= aft['beeps'][0] - aft['rec'] <= 200, aft)
-    chk('M3 合図と同時に「きいてます…」の表示になる', any('きいてます' in x[1] for x in aft['all']), aft['all'])
-    wait(p, "()=>!__T.MT||(__T.CE&&__T.CE.after)", 90)
-    p.close()
-
-    # ================= J. 判定・失敗の流れ =================
-    # 無音: 録り直し(One more time.)→上限で先へ
-    p = mk(br); open_carl(p)
-    p.evaluate("()=>{window.__silent=1}")
-    to_choice(p, 0)
-    steps, snap = drive(p, 120)
-    r = p.evaluate("()=>({done:!__T.MT||!!(__T.CE&&__T.CE.after),txt:window.__texts2.join('\\n')})")
-    chk('J2 無音のとき: 「One more time.」で録り直し(2回)・上限で先へ進む(止まらない)', steps == ['read'] and r['txt'].count('One more time.') >= 1 and p.evaluate("()=>window.__gum") == 3, (steps, p.evaluate("()=>window.__gum")))
-    wait(p, "()=>!document.getElementById('carlEnc')", 30)
-    chk('J3 録り直しの末も、カールの画面(喜ぶ)→元の行き先へ戻る・カウントは進む', p.evaluate("()=>__T.carlSv().n") == 1, p.evaluate("()=>__T.carlSv()"))
-    p.close()
-    # 不許可: 止まらず先へ
-    p = mk(br); open_carl(p)
-    p.evaluate("()=>{window.__gumDeny=1}")
-    to_choice(p, 0)
-    steps, snap = drive(p, 120)
-    wait(p, "()=>!document.getElementById('carlEnc')", 40)
-    chk('J4 マイクが許可されないときも止まらず先へ(重ね聞きは飛ばす)', steps == ['read'] and snap and snap['ov'] == ['no-rec'], (steps, snap))
-    p.close()
-    # ?ov=off でも流れは同じ
-    p = mk(br); open_carl(p)
-    p.goto(base + '/tour/index.html?ov=off'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(900); spy(p)
-    p.evaluate("()=>{__T.save.seen.nbo_immig1=1;__T.storeSave();__T.showMap()}"); p.wait_for_timeout(500)
-    to_choice(p, 1)
-    steps, snap = drive(p, 120)
-    wait(p, "()=>!document.getElementById('carlEnc')", 40)
-    chk('J5 2回目(チケット)・?ov=off でも「文を読む」→おわり', steps == ['read'], steps)
-    p.close()
-
-    errs = []
+    # タスク209: 流れ(F)・マイク開始の合図(M)・無音/不許可(J)は、209 の作り直しで置きかわった(紙を読む→お手本→即録音→一拍→Listen!→重ね聞き→もう一度)。test_carl209.py が確かめる。
+    br.close()
 if bad:
     print('NG %d件' % len(bad)); sys.exit(1)
 print('すべてOK')

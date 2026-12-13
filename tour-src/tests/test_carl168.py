@@ -88,14 +88,14 @@ def ce(p): return p.evaluate("()=>{var c=__T.CE;var e=document.getElementById('c
 OPTS = "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden"
 def run161(p, sec=180):
     wait(p, "()=>document.querySelector('#panel .btn.go')&&!document.querySelector('#panel .btn.go').disabled", 30)
-    card = p.evaluate("()=>{var m=document.querySelector('#mtCard .ms');return m?m.textContent:''}")
+    card = p.evaluate("()=>{var l=[].map.call(document.querySelectorAll('#mtCard .ls'),function(e){return e.textContent});if(l.length)return l.join(' ');var m=document.querySelector('#mtCard .ms');return m?m.textContent:''}")   # タスク209: 紙は3〜5文(1文ずつ .ls)
     p.click('#panel .btn.go')
     steps = []
     for i in range(sec * 10):
         p.wait_for_timeout(100)
         s = p.evaluate("()=>__T.MT&&__T.MT.step")
         if s and (not steps or steps[-1] != s): steps.append(s)
-        if steps and p.evaluate("()=>!__T.MT||(__T.CE&&__T.CE.after)"): break   # タスク206: 文を読む→重ね聞き→おわり(聞き比べの OK はない)
+        if steps and p.evaluate("()=>!__T.MT||(__T.CE&&__T.CE.after)"): break   # タスク209: 紙を読む→お手本→録音→重ね聞き→もう一度のボタン→3秒でおわり
     return card, steps
 def open_map(p, url):
     p.goto(url); p.wait_for_timeout(1500)
@@ -131,7 +131,7 @@ with sync_playwright() as pw:
             imgs += p.evaluate("()=>[].map.call(document.querySelectorAll('#carlEnc img'),function(i){return [i.src.split('/').slice(-2).join('/'),i.complete&&i.naturalWidth>0]})")
             p.click('#carlEnc .ceOpt[data-k="read"]')
             wait(p, "()=>__T.G.view==='scene'&&__T.GS&&__T.GS.mth&&document.querySelector('#mtCard .ms')", 30); p.wait_for_timeout(1500)
-            ok_mth = p.evaluate("()=>document.querySelector('#mtCard .ms').textContent") == 'Thank you for the tea. See you soon.'
+            ok_mth = p.evaluate("()=>[].map.call(document.querySelectorAll('#mtCard .ls'),function(e){return e.textContent}).join(' ')") == 'Dear Grandpa, I drew a picture of you. It is in the red box. Please come to my school on Friday. I will wait for you at the gate. Love, your grandson.'
             imgs += p.evaluate("()=>[].map.call(document.querySelectorAll('#gsStage img, #sceneView img'),function(i){return [i.src.split('/').slice(-2).join('/'),i.complete&&i.naturalWidth>0]}).filter(function(x){return x[0]})")
             if c in ('nbo', 'bangkok'): p.screenshot(path=SHOTS + '/b_%s_161.png' % c)
         except Exception as e:
@@ -163,7 +163,7 @@ with sync_playwright() as pw:
     p.click('#carlEnc .ceOpt[data-k="read"]')
     wait(p, "()=>__T.G.view==='scene'&&__T.GS&&__T.GS.mth", 20)
     card, steps = run161(p)
-    chk('C2 ▶ 読む: 161の練習がカールの文でそのまま通る(文を読む→重ね聞き。タスク206)', card == 'Thank you for the tea. See you soon.' and steps == ['read'], (card, steps))
+    chk('C2 ▶ 読む: 161の練習がカールの紙でそのまま通る(紙を読む→お手本→録音→重ね聞き→もう一度。タスク209)', card == 'Dear Grandpa, I drew a picture of you. It is in the red box. Please come to my school on Friday. I will wait for you at the gate. Love, your grandson.' and steps == ['copy', 'rec', 'cue', 'ov', 'again'], (card, steps))
     wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=1", 20); p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/c_bkk_thanks.png')
     j = p.evaluate("()=>window.__jing.slice()"); c2 = ce(p)
     chk('C3 読み終わり: クリア音 → カールが喜ぶ', 'clear' in j and c2['log'][0].startswith('smile'), (j, c2['log']))
@@ -216,9 +216,9 @@ with sync_playwright() as pw:
     chk('D4 ロンドン: 目安に届いた移動で、3回目の遭遇(伝言メモ)が来る・札はおじいさん', c3['item'] == 'memo' and c3['who'] == 'おじいさん', c3)
     p.click('#carlEnc .ceOpt[data-k="read"]'); wait(p, "()=>__T.G.view==='scene'&&__T.GS&&__T.GS.mth", 20)
     card, steps = run161(p)
-    wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=2", 30); p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/d_lon_name.png')
+    wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=3", 30); p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/d_lon_name.png')
     c4 = ce(p)
-    chk('D5 ロンドン: 伝言メモを読む → ボケ顔 → 名乗る(札がカールに)', card == 'You left your reading glasses at the front desk.' and c4['log'] == ['dazed:おじいさん', 'smile:カール'], (card, c4['log']))
+    chk('D5 ロンドン: 伝言メモを読む → ボケ顔 → 名乗る(札がカールに)', card == 'Good morning! You left your reading glasses at the front desk. Please come and get them before noon. The front desk phone number is 555-0142. Have a nice day!' and c4['log'] == ['dazed:おじいさん', 'smile:おじいさん', 'smile:カール'], (card, c4['log']))
     wait(p, "()=>!document.getElementById('carlEnc')", 30)
     sL2 = p.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-tour-save-v1')).carl")
     # ローマを開く: n=3・named=1 が引き継がれる。数えて移動 → 4回目は最初から「カール」
@@ -227,7 +227,7 @@ with sync_playwright() as pw:
     chk('D6 ローマを開くと、ロンドンでの遭遇回数と名前(n=3・named=1・lu=0)が引き継がれる', sR['n'] == 3 and sR['named'] == 1 and sR['lu'] == 0 and sR['th'] == sL2['th'], (sL2, sR))
     p.evaluate("(k)=>{for(var i=0;i<k;i++)__T.carlCount()}", sR['th'])
     walk(p); wait(p, "()=>__T.CE&&__T.CE.log.length>=1", 15); c5 = ce(p)
-    chk('D7 ローマ: 4回目の遭遇は最初から札が「カール」(手紙を使い回す)', c5['who'] == 'カール' and c5['item'] == 'letter', c5)
+    chk('D7 ローマ: 4回目の遭遇は最初から札が「カール」(買い物リスト。タスク209)', c5['who'] == 'カール' and c5['item'] == 'list', c5)
     p.evaluate("()=>{__T.carlClose();__T.showMap()}")
     # tour/(ハブ)でも同じ状態が読める
     open_map(p, base + 'tour/index.html')

@@ -56,3 +56,30 @@
 @media (prefers-reduced-motion:reduce){#carlEnc .ceLu.on{animation:none}#carlEnc.out{transition:none}}
 #carlEnc .ceWin{align-items:flex-end;padding-top:0;padding-bottom:4%}   /* タスク206: 教室の床に立つ(背景なしの黒では上寄せだった) */
 #carlEnc .ceLu{bottom:4%}
+
+/* ===== タスク209: 紙(3〜5文・1文ずつ行をかえる)・紙の種類・録音中の表示・「もう一度発音する」 ===== */
+#mtCard.letter .lp{min-height:0;padding:14px 50px 14px 18px}   /* 紙が3〜5文になったので、余白を詰めて、先生の頭に重ならない高さに収める */
+#mtCard.letter .lt{line-height:1.32}
+#mtCard.letter .lt .ls{margin:0 0 .22em}
+#mtCard.letter .lt .ls:last-child{margin-bottom:0}
+#mtCard.letter.lt-list .lp{background:#eaf5de;border-color:#5b7f3a;box-shadow:inset 0 0 0 4px #eaf5de,inset 0 0 0 6px #a9c98f}
+#mtCard.letter.lt-list .lt{color:#25361a}
+#mtCard.letter.lt-list .lt .ls+.ls{border-top:1px dashed #8fae78;padding-top:.25em}
+#mtCard.letter.lt-card .lp{background:#ffe6c7;border-color:#b5651d;box-shadow:inset 0 0 0 4px #ffe6c7,inset 0 0 0 6px #e3a566}
+#mtCard.letter.lt-card .lt{color:#4a2a0c}
+#mtCard.letter.lt-rx .lp{background:#ffffff;border-color:#3a7bd5;border-left-width:12px;box-shadow:inset 0 0 0 4px #ffffff,inset 0 0 0 6px #b5cdf0}
+#mtCard.letter.lt-rx .lt{color:#1b2a44}
+#mtCard.letter.lt-post .lp{background:#fff0f1;border-color:#c97b84;border-style:double;box-shadow:inset 0 0 0 4px #fff0f1,inset 0 0 0 6px #e8b6bb}
+#mtCard.letter.lt-post .lt{color:#4a1f26}
+#mtCard.letter.lt-list .lstamp,#mtCard.letter.lt-list .lseal,#mtCard.letter.lt-card .lstamp,#mtCard.letter.lt-card .lseal,#mtCard.letter.lt-rx .lstamp,#mtCard.letter.lt-rx .lseal,#mtCard.letter.lt-post .lseal{display:none}
+/* 録音中の表示(お手本が言い終わった瞬間に出る。音は鳴らさない。ふちが点滅する丸＋マイク。文字なし) */
+#panel .mtRec209{position:relative;width:76px;height:76px;margin:6px auto 0;display:flex;align-items:center;justify-content:center}
+#panel .mtRec209 .ring{position:absolute;inset:0;border:6px solid #ff9f1c;border-radius:50%;box-sizing:border-box;background:#05070f;animation:mtRecP 1s steps(2,end) infinite}
+#panel .mtRec209 .ic{position:relative;font-size:34px;line-height:1}
+@keyframes mtRecP{50%{border-color:#4aa3ff}}
+@media (prefers-reduced-motion:reduce){#panel .mtRec209 .ring{animation:none}}
+/* 「もう一度発音する」。下の細い線が3秒かけて短くなる(押さなければ、そのまま終わる)。終わるボタンは無い */
+#panel .btn.again209{position:relative;overflow:hidden;width:100%;min-height:64px;font-size:22px}
+#panel .btn.again209 .cd{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#4aa3ff;transform-origin:left center;animation:mtCd 3s linear forwards}
+@keyframes mtCd{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#panel .btn.again209 .cd{animation:none;display:none}}

@@ -19,36 +19,53 @@ var CARL={
  choice:{read:"Sure! I'll read it.",later:'Sorry, maybe later.'},
  later:[['base','Oh, all right. Maybe next time.']],
  /* タスク206: 橋渡し(「読む」のあと)。カールが手紙を渡す → ルルがその場に出てきて「一緒に読もう」。{sp:'lulu'}=ルルの台詞(札は「ルル」・ルルの声) */
- bridge:[['offer','Thank you! Here you are.'],['offer','Let\'s read it together!',{sp:'lulu'}]],
+ bridge:[['offer','Thank you! Here you are.'],['offer','Let\'s read it together!',{sp:'lulu'}]],   /* タスク209: {sp:'lulu'}=「今の先生」の台詞(札・声・絵は mthTeacher()。未選択=ルル・先生チェンジ後=その先生) */
  luWho:'ルル',
  /* 台詞 = [顔, 英語, {name:1 = この台詞から名前の札にかわる}] */
+ /* タスク209: 読む紙は「背景が分かる実在らしい紙」を3〜5文(paper=1文ずつの配列)。読み終えたあとのカールのお礼(thanks)は、紙の中身で具体的に助かったことを言って、人助けできた印象で締める。
+    毎回ちがう種類の紙: 孫の手紙・航空券・ホテルのフロントのメモ(3回目で名乗る)→ 買い物リスト・ホテルのカード・薬局の紙・バスの時刻・友だちのはがき・食事の予約のメモ(4回目以降は順に使い回す)。
+    電話番号は架空(555-01xx)・店やホテルの名前・個人名は紙に書かない(公開物)。item は紙の見た目(carl.css の lt-*)。 */
  scripts:[
   {item:'letter',
    meet:[['surprise','Oh! Hello there!'],['base',"Hmm... I can't read this letter. My eyes are too old."],['offer','Could you read it for me?']],
-   sent:'Thank you for the tea. See you soon.',
-   thanks:[['smile',"Ah, it's from my old friend! Thank you!"]]},
+   paper:['Dear Grandpa, I drew a picture of you.','It is in the red box.','Please come to my school on Friday.','I will wait for you at the gate.','Love, your grandson.'],
+   thanks:[['smile','Oh! A letter from my grandson!'],['smile','Friday, at his school gate. Now I can go and see him. You helped me so much!']]},
   {item:'ticket',
    meet:[['surprise',"Oh! It's you again!"],['base',"I have a ticket, but I can't read it."],['offer','Where do I go? Could you read it for me?']],
-   sent:'Your gate is twelve. Thank you!',
-   thanks:[['dazed','Twelve? ...Or was it twenty?'],['smile','Ha ha! Gate twelve. Thank you, my friend!']]},
+   paper:['Flight 214 to Lisbon.','Gate 12, seat 18A.','Boarding starts at 9:40.','The gate closes at 10:10.'],
+   thanks:[['dazed','Gate 12... Or was it 20?'],['smile','Ha ha! Gate 12, seat 18A. Boarding at 9:40. Now I will not miss my flight. Thank you, my friend!']]},
   {item:'memo',
    meet:[['surprise','Oh! There you are!'],['base',"Someone gave me this note. I can't read it."],['offer','Would you read it for me?']],
-   sent:'You left your reading glasses at the front desk.',
-   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
- /* 4回目以降(名前が分かったあと): 3つを順に使い回す。文は1つずつだけ別のもの(量産は別タスク) */
+   paper:['Good morning! You left your reading glasses at the front desk.','Please come and get them before noon.','The front desk phone number is 555-0142.','Have a nice day!'],
+   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Now I can go and get them before noon. You really helped me!'],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
+ /* 4回目以降(名前が分かったあと): 6つを順に使い回す */
  again:[
-  {item:'letter',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. Another letter came, but I can't read it."],['offer','Could you read it for me?']],
-   sent:'Thank you for the flowers. See you on Sunday.',
-   thanks:[['smile','Flowers! How nice. Thank you!']]},
+  {item:'list',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my shopping list."],['offer','Could you read it for me?']],
+   paper:['Shopping list.','Two bottles of milk and a loaf of bread.','Six eggs and one lemon.','Some tea for my friend.','The shop closes at 6:00.'],
+   thanks:[['smile','Milk, bread, eggs, and tea! Now I can do my shopping.'],['smile',"And the shop closes at six. I'm just in time. Thank you!"]]},
+  {item:'card',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my hotel card."],['offer','Could you read it for me?']],
+   paper:['Welcome to your hotel.','The address is 24 Garden Street.','Your room number is 508.','The front desk phone number is 555-0178.','Breakfast is from 7:00 to 10:00.'],
+   thanks:[['smile','Room 508! I forgot my room number again.'],['smile','Now I can go back to my hotel, and have breakfast tomorrow. Thank you so much!']]},
+  {item:'rx',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. This paper is from the pharmacy. I can't read it."],['offer','Could you read it for me?']],
+   paper:['Take one after breakfast.','Drink a glass of water.','Keep it in a cool, dry place.','Call the pharmacy if you have a question.','The pharmacy is open until 8:00.'],
+   thanks:[['smile','After breakfast, with water. Now I know!'],['smile','I can take my medicine the right way. You are a big help!']]},
   {item:'ticket',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my ticket again."],['offer','Could you read it for me?']],
-   sent:'Your bus leaves at nine. Thank you!',
-   thanks:[['dazed','Nine... in the morning? Or at night?'],['smile','Ha ha! Thank you, my friend!']]},
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read the bus time."],['offer','Could you read it for me?']],
+   paper:['The number 7 bus leaves at 8:15.','It stops in front of the park.','The ride takes twenty minutes.','Get off at the museum.'],
+   thanks:[['smile',"Number 7, at 8:15. I still have time!"],['smile','The museum, in twenty minutes. Thank you, my friend!']]},
+  {item:'post',
+   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. A postcard came, but I can't read it."],['offer','Could you read it for me?']],
+   paper:['Dear Carl, thank you for the flowers.','They are on the kitchen table.','Come to dinner on Sunday at 6:00.','I will make your favorite soup.','See you soon!'],
+   thanks:[['smile','Dinner on Sunday at six! How nice.'],['smile','And my favorite soup! Thank you for reading it for me!']]},
   {item:'memo',
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
-   sent:'Thank you for the cake. You are so kind.',
-   thanks:[['smile',"Cake? I don't remember any cake! Ha ha! Thank you!"]]}]};
+   paper:['Table for two at 7:00 tonight.','The restaurant is on the second floor.','Please show this paper at the door.','The restaurant phone number is 555-0166.'],
+   thanks:[['smile','A table at 7:00! I almost forgot.'],['smile','Now I can go with my friend. You helped me so much!']]}]};
+/* 読む文(sent)は、紙の文を続けた1本(お手本・重ね聞き・旧の部品が使う) */
+CARL.scripts.concat(CARL.again).forEach(function(c){c.sent=c.paper.join(' ')});
 var CE=null,CARL_RUN=null,CARL_MTH0=null;
 /* 読む文 → 1語ずつの語(小文字・記号なし・同じ語は1回) */
 function carlWords(s){var o=[];String(s).toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).forEach(function(w){if(w&&o.indexOf(w)<0)o.push(w)});return o}
@@ -73,7 +90,7 @@ function carlBuild(){
  var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
  Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
  var bd=carlBackdrop();if(bd)win.appendChild(bd);
- var lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.src=MTH.teacher;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
+ var lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.src=mthTeacher().img;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
  win.appendChild(lu);win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
  var bot=el('div','ceBot');bot.appendChild(say);bot.appendChild(opts);   /* タスク200: 会話枠(say)は下の固定位置。選択肢(opts)はその上に重ねて出す(枠は動かさない) */
  inn.appendChild(win);inn.appendChild(bot);r.appendChild(inn);
@@ -91,11 +108,11 @@ function carlLines(list,done){
   var L=list[i],moved=false;
   if(L[2]&&L[2].name){var c=carlSv();c.named=1;storeSave()}
   var lulu=!!(L[2]&&L[2].sp==='lulu');
-  carlFace(L[0]);CE.ui.who.textContent=lulu?CARL.luWho:carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent,sp:lulu?'lulu':'carl'});
+  carlFace(L[0]);var T=mthTeacher();CE.ui.who.textContent=lulu?T.name:carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent,sp:lulu?'lulu':'carl'});
   if(lulu)carlLuShow();
   function go(){if(moved||!CE||CE.tok!==tok)return;moved=true;clearTimeout(CE.tm);CE.tap=null;stopSay();step(i+1)}
   CE.tap=go;   /* 読み上げ中でもタップで次へ */
-  say(L[1],lulu?AZV.luStd:CARL.rate,lulu?1.35:CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},lulu?'lulu':'carl')})(0)}
+  say(L[1],lulu?T.rate:CARL.rate,lulu?1.35:CARL.pitch,function(){if(!CE||CE.tok!==tok||moved)return;CE.ui.nx.classList.add('on');CE.tm=setTimeout(go,CARL.gapMs)},lulu?T.sp:'carl')})(0)}
 /* 先生ルルがその場に出てくる(合図のチャイムは1回だけ。そのあとの練習の画面では鳴らさない) */
 function carlLuShow(){
  if(!CE||CE.ui.lu.classList.contains('on'))return;
@@ -140,8 +157,8 @@ function carlRead(){
   var chimed=CE.chimed,c=carlClose(true),sc=c.sc;
   CARL_RUN={n:c.n,sc:sc,dest:c.dest,chimed:chimed?1:0};carlMth(sc);
   mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})})}
-function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice()};
- if(sc){MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
+function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice(),paper:MTH.paper};
+ if(sc){MTH.paper=sc.paper.slice();MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.paper=CARL_MTH0.paper;MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
 /* 読み終わり(161 の聞き比べの OK): クリア音 → 地図 → カールが喜ぶ → 行き先へ */
 function carlDone(){
  var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
@@ -160,11 +177,21 @@ function carlFont(){if(CARL_FONT_ON)return;CARL_FONT_ON=1;try{var l=document.cre
 /* 手紙の枠: カンペ(発音する文)の縦長の白いカードではなく、横長の便箋(手紙・チケット・メモで紙の色がかわる) */
 function carlLetterCard(){
  var c=GS&&GS.mtCard;if(!c||!CARL_RUN)return;
- var it=(CARL_RUN.sc&&CARL_RUN.sc.item)||'letter',t=c.textContent;
+ var it=(CARL_RUN.sc&&CARL_RUN.sc.item)||'letter',L=(MTH.paper&&MTH.paper.length)?MTH.paper:[c.textContent],n=L.join(' ').length;
  c.className='sent letter lt-'+it;c.textContent='';
- var pa=el('div','lp');pa.appendChild(el('div','lt ms',t));
+ /* タスク209: 紙は3〜5文。1文ずつ行をかえて、長さに合わせて字の大きさを下げる(いちばん長い紙でも画面に収まり、大きく読める) */
+ var pa=el('div','lp'),tx=el('div','lt ms');tx.style.fontSize=(n<=75?30:n<=105?25:n<=135?23:21)+'px';
+ L.forEach(function(t){tx.appendChild(el('div','ls',t))});pa.appendChild(tx);
  pa.appendChild(el('i','lstamp'));pa.appendChild(el('i','lseal'));
- c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter')}
+ c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter');
+ carlFitCard(pa,tx)}
+/* タスク209: 小さい画面(360×640 など)でも、紙が先生の頭に重ならないよう、収まるまで字を1pxずつ下げる(最小17px。紙の高さは文の数と画面の高さで変わる) */
+function carlFitCard(pa,tx){
+ try{var t=document.getElementById('mtTch')||document.getElementById('gsLulu');if(!t)return;
+  var fs=parseFloat(tx.style.fontSize)||21;
+  for(var i=0;i<14&&fs>17;i++){var top=t.getBoundingClientRect().top,bt=pa.getBoundingClientRect().bottom;if(!top||bt<=top-4)break;fs--;tx.style.fontSize=fs+'px'}
+  CARL_FIT=fs}catch(e){}}
+var CARL_FIT=0;
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;

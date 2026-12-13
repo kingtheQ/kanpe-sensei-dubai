@@ -1,3 +1,4 @@
+/* タスク209: 重ね聞きの前に一拍と先生の一言(mouth.js の mthRecDone)・左耳は今の先生(mthTeacher)・長い文(紙の全文・3〜5文)でも切れない(maxSec 45)。 */
 /* ===== 声を重ねて聞く(タスク204・試作。2026-12-13 キング決定) =====
    カールおじさんの練習(mouth.js)で、文を録った直後に、先生ルルの見本と自分の録音を同時に流す。
    ・左 = 先生ルルの見本(Azure のルルの声) / 右 = 自分の録音(ビフォー/アフターの録音をそのまま使う。追加の録音操作なし)。
@@ -9,7 +10,7 @@
    ・確認用のURL(画面に出さない): ?ov=st(左右・既定) / mono(真ん中に重ねる=スピーカーで左右が分かれない場合の聞こえ) / alt(先生→自分の順に交互) / off(流さない)、
      ?ovg=0.8(先生の音量の倍率。既定 .8) 、?ovt=before,after(どの録音のあとに流すか。既定 after。none で流さない)。 */
 var MTHOV={takes:['after'],mode:'st',tg:.8,pre:.03,tail:.12,thr:.12,minThr:.01,win:.01,lead:.1,target:.1,gMin:.4,gMax:8,peakCap:.95,
- altGap:.35,maxWaitMs:4500,maxSec:12,gapMs:350,cx:null};
+ altGap:.35,maxWaitMs:6000,maxSec:45,gapMs:350,cx:null};
 var MTOV=null;
 function mthOvCfg(){
  var c={takes:MTHOV.takes.slice(),mode:MTHOV.mode,tg:MTHOV.tg},q='',m;
@@ -42,8 +43,8 @@ function mthOvCtx(){
    try{var p=cx.resume();if(p&&p.then)p.then(fin,fin)}catch(e){}
    setTimeout(fin,500)}catch(e){res(null)}})}
 /* 先生ルルの見本(文を、ふつうの速さで)。AZV.get の戻りの URL を取りこんで AudioBuffer にする。使えなければ null */
-function mthOvTeacher(cx){
- var pr=null;try{if(typeof AZV!=='undefined'&&AZV&&AZV.prep)pr=AZV.prep(MTH.sent,AZV.luStd,1.35,'lulu')}catch(e){pr=null}
+function mthOvTeacher(cx){   /* タスク209: 左耳は「今の先生」(未選択=ルル・先生チェンジ後=その先生)の声。お手本(mouth.js)と同じ話者・速さなので、同じ声のキャッシュを使う */
+ var pr=null,T=mthTeacher();try{if(typeof AZV!=='undefined'&&AZV&&AZV.prep)pr=AZV.prep(MTH.sent,T.rate,1.35,T.sp)}catch(e){pr=null}
  if(!pr)return Promise.resolve(null);
  try{return AZV.get(pr.vo,MTH.sent,pr.rate).then(function(g){return fetch(g.url)}).then(function(r){return r.arrayBuffer()}).then(function(ab){return mthOvDecode(cx,ab)}).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
 /* 音の道すじ。st: 先生→左・自分→右(ChannelMerger で完全に左右へ) / alt: 先生のあとに自分(真ん中) / mono: 2つとも真ん中。2つとも、無音を切った区間(sT・sU)の頭を t0 に合わせて始める。
@@ -59,7 +60,7 @@ function mthOvBuild(cx,mode,bT,bU,sT,sU,gT,gU,t0){
 /* 重ねて流す録音(k)の段のはじめに呼ぶ: 先生の見本(文)の声を、録っているあいだに先に作っておく(Azure のライブ合成は待ちが出る)。流さない設定のときは何もしない */
 function mthOvWarm(k){
  try{var c=mthOvCfg();if(c.mode==='off'||c.takes.indexOf(k)<0||typeof AZV==='undefined'||!AZV||!AZV.prep)return;
-  var pr=AZV.prep(MTH.sent,AZV.luStd,1.35,'lulu');if(pr)AZV.get(pr.vo,MTH.sent,pr.rate).catch(function(){})}catch(e){}}
+  var T=mthTeacher(),pr=AZV.prep(MTH.sent,T.rate,1.35,T.sp);if(pr)AZV.get(pr.vo,MTH.sent,pr.rate).catch(function(){})}catch(e){}}
 function mthOvStop(){
  var o=MTOV;MTOV=null;if(!o)return;o.fin=true;
  try{if(o.h)document.removeEventListener('pointerdown',o.h,true)}catch(e){}

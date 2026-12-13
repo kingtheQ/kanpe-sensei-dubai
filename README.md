@@ -42,6 +42,9 @@
 
 カールおじさんの練習(`tour-src/mouth.js`)で、アフター(文)を録った直後に、先生ルルの見本(左)と自分の録音(右)を同時に自動で流す(`tour-src/overlay.js`)。ボタンは出さず、どこをタップしても飛ばせる。録音が無い・先生の見本(Azure のルルの声)が作れないときは、何も流さず先へ進む。録音の無音は自動で切り、頭を合わせ、2つの声の大きさを揃えてから先生を少し小さく(既定0.8倍)する。声はメモリの中だけ(保存しない・自分の声は送らない)。発音の判定・失敗の流れは変えていない。チェックモードのカール入口(1〜4回目)からも同じに流れる。確認用のURL(画面には出さない): `?ov=st|mono|alt|off`(左右／真ん中に重ねる／先生→自分の交互／流さない)・`?ovg=0.8`(先生の音量の倍率)・`?ovt=before,after`(どの録音のあとに流すか。既定は after)。テスト `tour-src/tests/test_overlay204.py`。報告 `docs/pm/deliverables/204-report-v1.md`。
 
+### カールの練習の流れ(タスク209。204・206を上書き)
+紙(`CARL.scripts`・`CARL.again`)→先生のお手本→お手本の終わりと同時に録音(`mthRecGo`)→重ね聞き(`overlay.js`)→「もう一度発音する」(3秒で自然に終了・終わるボタンなし)。常設テストは `tour-src/tests/test_carl209.py`。
+
 ## 世界一周編の作り方
 
 `tour-src/data.py` に会話、`tour-src/build.py` に場所・人物・背景・音を書き、`python3 tour-src/build.py` で `dubai/index.html` から `tour/index.html` と `tour/doha/index.html` を作る(`pip install cmudict` が必要)。

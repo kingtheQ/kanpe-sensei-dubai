@@ -35,6 +35,10 @@ def wav_url(lead, tone, tail, hz, amp, sr=24000):
 TEACHER = wav_url(.5, 1.6, .3, 440, .3)   # 先生の見本: 頭に0.5秒の無音・1.6秒の声(440Hz)
 
 SPYJS = """
+window.__voiceAt=250;window.__voiceLen=700;   /* タスク209: 偽のマイク。録音が始まって250ミリ秒後に700ミリ秒だけ声(330Hz)。本物の偽デバイスは鳴りっぱなしで、話し終わりの静けさが来ない */
+(function(){var md=navigator.mediaDevices;
+ md.getUserMedia=function(c){if(window.__gumDeny)return Promise.reject(new DOMException('no','NotAllowedError'));var ac=new AudioContext(),d=ac.createMediaStreamDestination(),o=ac.createOscillator(),gn=ac.createGain();gn.gain.value=0;o.frequency.value=330;o.connect(gn);gn.connect(d);o.start();d.stream.__gain=gn;return Promise.resolve(d.stream)};
+ var S=MediaRecorder.prototype.start;MediaRecorder.prototype.start=function(){var g=this.stream&&this.stream.__gain;if(g){setTimeout(function(){g.gain.value=.3},window.__voiceAt);setTimeout(function(){g.gain.value=0},window.__voiceAt+window.__voiceLen)}return S.apply(this,arguments)}})();
 window.__starts=[];window.__mconn=[];window.__mergers=0;
 (function(){
  var S=AudioBufferSourceNode.prototype.start;
@@ -135,7 +139,7 @@ with sync_playwright() as pw:
     ov = p.evaluate("()=>__T.MT.ov")
     chk('B1h iPhone対策: 流す前に音の出口を再生用(playback)に戻す(偽の navigator.audioSession で確認。実機は未確認)', p.evaluate("()=>navigator.audioSession.type") == 'playback', '')
     chk('B1a アフターの直後に重ね再生が自動で流れた(ボタンは押していない)', ovseen and ov and ov[-1]['k'] == 'after' and ov[-1]['played'], ov)
-    chk('B1b 流れは「文を読む」だけ(タスク206。単語練習・聞き比べの段なし)', steps == ['read'], steps)
+    chk('B1b 流れは 紙を読む→お手本→録音→一拍→Listen!→重ね聞き(タスク209。単語練習・聞き比べの段なし)', steps[:4] == ['copy', 'rec', 'cue', 'ov'], steps)
     sp = p.evaluate("()=>({starts:window.__starts.filter(function(s){return s.o!==null&&s.o!==undefined}),conn:window.__mconn.slice(),mergers:window.__mergers})")
     chk('B1c 左右: 先生が左(入力0)・自分が右(入力1)・2本が同時に始まる(差10ミリ秒以内)・マージャーは1つ', sp['conn'][-2:] == [[0, 0], [0, 1]] and sp['mergers'] == 1 and len(sp['starts']) == 2 and abs(sp['starts'][0]['w'] - sp['starts'][1]['w']) < .01, sp)
     o0 = ov[-1]
@@ -154,19 +158,25 @@ with sync_playwright() as pw:
     steps, ovseen, during, tapped = drive(p, tap_on_overlay=True)
     ov = p.evaluate("()=>__T.MT.ov")
     chk('B2a タップで飛ばせた(why=tap)・全体の長さ(再生時間)より早く先へ', tapped and ov and ov[-1]['why'] == 'tap' and ov[-1]['ms'] < ov[-1]['total'] + 800, ov and {k: ov[-1].get(k) for k in ['why', 'ms', 'total']})
-    chk('B2b 飛ばしたあとも進行は壊れない(聞き比べまで行く)', steps == ['read'], steps)
+    chk('B2b 飛ばしたあとも進行は壊れない(聞き比べまで行く)', steps[:4] == ['copy', 'rec', 'cue', 'ov'], steps)
     chk('B2c 飛ばしたあと、音が残らない(重ね再生の部品は片づく)', p.evaluate("()=>__T.MTOV")==None, '')
     p.close()
 
     # ================= B3. 録音が無い(マイク不許可) =================
     p = mk(br)
-    p.add_init_script("navigator.mediaDevices.getUserMedia=function(){return Promise.reject(new DOMException('no','NotAllowedError'))}")
+    p.add_init_script("window.__gumDeny=1")
     open_carl(p); patch_teacher(p)
     to_practice(p, 0)
-    steps, ovseen, during, _ = drive(p)
-    ov = p.evaluate("()=>__T.MT.ov"); sp = p.evaluate("()=>window.__starts.filter(function(s){return s.o!==null&&s.o!==undefined}).length")
-    chk('B3a 録音が無いと重ね再生は流れない(why=no-rec・音を1つも鳴らさない)', (not ovseen) and ov and ov[-1]['why'] == 'no-rec' and not ov[-1]['played'] and sp == 0, (ov, sp))
-    chk('B3b そのまま先へ進む(聞き比べまで)', steps == ['read'], steps)
+    p.click('#panel .btn.go')
+    steps = []
+    for i in range(600):   # タスク209: マイクが許可されないときは、重ね聞きの段に入らず(録音が無い)、そのまま先へ(カールの画面へ)進む
+        p.wait_for_timeout(100)
+        s_ = p.evaluate("()=>__T.MT&&__T.MT.step")
+        if s_ and (not steps or steps[-1] != s_): steps.append(s_)
+        if steps and p.evaluate("()=>!__T.MT||(__T.CE&&__T.CE.after)"): break
+    sp = p.evaluate("()=>window.__starts.filter(function(s){return s.o!==null&&s.o!==undefined}).length")
+    chk('B3a 録音が無いと重ね再生は流れない(音を1つも鳴らさない)', 'ov' not in steps and sp == 0, (steps, sp))
+    chk('B3b そのまま先へ進む(止まらない。カールのお礼まで行く)', steps == ['copy', 'rec'] and p.evaluate("()=>!__T.MT||!!(__T.CE&&__T.CE.after)"), steps)
     p.close()
 
     # ================= B4. 先生の見本が作れない =================
@@ -174,7 +184,7 @@ with sync_playwright() as pw:
     to_practice(p, 0)
     steps, ovseen, during, _ = drive(p)
     ov = p.evaluate("()=>__T.MT.ov")
-    chk('B4 先生の見本が作れないときは静かに飛ばす(why=no-teacher・音は鳴らさない)・流れは同じ', ov and not ov[-1]['played'] and ov[-1]['why'] == 'no-teacher' and steps == ['read'], (ov, steps))
+    chk('B4 先生の見本が作れないときは静かに飛ばす(why=no-teacher・音は鳴らさない)・流れは同じ', ov and not ov[-1]['played'] and ov[-1]['why'] == 'no-teacher' and steps[:4] == ['copy', 'rec', 'cue', 'ov'], (ov, steps))
     p.close()
 
     # ================= B5. チェックモードのカール入口 =================
@@ -194,7 +204,7 @@ with sync_playwright() as pw:
             chk('B5a チェックモード「%s」(?ov=alt): 先生のあとに自分(2本目は1本目より後に始まる・マージャーなし)' % label, ovseen and ov[-1]['played'] and ov[-1]['mode'] == 'alt' and len(sp['s']) == 2 and sp['s'][1]['w'] - sp['s'][0]['w'] > ov[-1]['dT'] / 1000 and sp['m'] == 0, (ov[-1], sp))
         else:
             chk('B5b チェックモード「%s」(既定): 左右で流れる' % label, ovseen and ov[-1]['played'] and ov[-1]['mode'] == 'st' and sp['m'] == 1, (ov[-1], sp))
-        chk('B5c チェックモード「%s」: 流れは変わらない・通常のセーブに書かない' % label, steps == ['read'] and p.evaluate("()=>Object.keys(localStorage).filter(function(k){return k.indexOf('chk1:')!==0&&/ov|overlay/i.test(k)}).length") == 0, steps)
+        chk('B5c チェックモード「%s」: 流れは変わらない・通常のセーブに書かない' % label, steps[:4] == ['copy', 'rec', 'cue', 'ov'] and p.evaluate("()=>Object.keys(localStorage).filter(function(k){return k.indexOf('chk1:')!==0&&/ov|overlay/i.test(k)}).length") == 0, steps)
         p.close()
 if bad:
     print('NG %d件' % len(bad)); sys.exit(1)
