@@ -286,6 +286,10 @@ HDEP = [
  place('hnboard', '出発案内', 'hall', 21, 27, '📋', ['大きな案内板', 'シドニー行きのゲートを探す'], ['hnl_dep_board1'], seq=1),
  place('hnticket', 'チェックイン', 'info', 50, 40, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['hnl_dep_ticket1'], seq=1),
  place('hngate', '保安検査', 'hall', 83, 43, '🛃', ['保安検査(TSA)', '靴・パソコン・ポケット'], ['hnl_dep_gate1'], seq=1)]
+# 崖のトランポリン(タスク205・キング決定 2026-12-13): ホノルルの海辺の寄り道ミニゲーム(tour-src/cliff.js)。場面(台本)ではない: v は空・cliff=1。
+# TOUR_IDS・到着/街/出発の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない(行かなくても進行に影響なし・日付もお金も動かない)。地図には寄り道(branch)として出る
+HCLIFF = [
+ place('hncliff', '崖のトランポリン', 'hon', 80, 62, '🪂', ['崖の上のトランポリン', 'ルルと、ジャンプ'], [], cliff=1)]
 HON_IDS = [i for p in HARR + HCITY + HDEP for i in p['v']]
 ORDER_GROUPS['hon'] = [('arr', HARR), ('city', HCITY), ('dep', HDEP)]
 # シドニー(タスク102 到着4場面＋街3場面＋出発3場面)。到着は入国(SmartGate→ゲートと窓口)→検疫→空港の駅。出発は保安→出国の順(実際のT1国際線の並びに合わせた)。
@@ -1076,13 +1080,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_HARR=%(arr)s,PLACES_HCITY=%(city)s,PLACES_HDEP=%(dep)s;
+var PLACES_HARR=%(arr)s,PLACES_HCITY=%(city)s,PLACES_HDEP=%(dep)s,PLACES_HCLIFF=%(cliff)s;
 PLACES_AIR=PLACES_HARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_HARR.concat(PLACES_HCITY,PLACES_HDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_HARR.concat(PLACES_HCITY,PLACES_HDEP,PLACES_HCLIFF).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_HARR,b:'🛬 到着',h:'ホノルルに到着<small>ダニエル・K・イノウエ国際空港(HNL)</small>',snd:'hon'},
  city:{p:PLACES_HCITY,b:'🌴 街',h:'ホノルルの街<small>シェイブアイス・おみやげ屋・ホテル</small>',snd:'hon'},
- dep:{p:PLACES_HDEP,b:'🛫 出発',h:'ホノルルから出発<small>案内板からチェックインと保安検査まで</small>',snd:'hon'}};
+ dep:{p:PLACES_HDEP,b:'🛫 出発',h:'ホノルルから出発<small>案内板からチェックインと保安検査まで</small>',snd:'hon'},
+ cliff:{p:PLACES_HCLIFF,b:'🪂',h:'ホノルルの海辺<small>崖の上のトランポリン</small>',snd:'hon'}};   /* 205: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('honolulu');
 """
 
@@ -2349,9 +2354,10 @@ print('missing IPA (frankfurt):', missing)
 
 # ---------- ホノルル(tour/honolulu/index.html。タスク101 到着・街・出発。フランクフルトの作りと同じ) ----------
 dh = sub('hnl_')
-main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), ids=J(HON_IDS))
+main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), cliff=J(HCLIFF), ids=J(HON_IDS))
 main += _rd('check.js', main, 'honolulu')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={hnl_form1:'honform',hnl_bag1:'honbag',hnl_lei1:'honlei',hnl_trolley1:'hontrolley',hnl_cafe1:'honcafe',hnl_shop1:'honshop',hnl_hotel1:'honhotel',hnl_dep_board1:'honboard',hnl_dep_ticket1:'honticket',hnl_dep_gate1:'hongate',hnl_ev_sea:'honhotel'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
+main += _rd('cliff.js')   # タスク205: 崖のトランポリン(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
 main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Pacific/Honolulu'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2361,6 +2367,7 @@ o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
 o = rep(o, "worldMark('dubai')", "worldMark('honolulu')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_HARR)
+o = rep(o, "function enterPlace(id){var pl=PBY[id];if(evGate(", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.cliff&&typeof CLIFF205!=='undefined'){CLIFF205.open(pl);return}if(evGate(")   # タスク205: 崖のトランポリンは場面でなくミニゲーム(割りこみ・進行・日付に触れない)
 o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
 o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
 # 最後の場面(保安検査)が終わったら世界マップへ(次の寄港地シドニーへ向かう土台)。チェックモードは同じページにもどる
@@ -2381,7 +2388,7 @@ SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"  
           "h0()}})();")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'honolulu', dict(ORDER_GROUPS[OM_CODE['honolulu']]))   # タスク198
+o = onemap_patch(o, 'honolulu', dict(ORDER_GROUPS[OM_CODE['honolulu']], cliff=HCLIFF))   # タスク198・205(寄り道の崖)
 os.makedirs(os.path.join(ROOT, 'tour', 'honolulu'), exist_ok=True)
 o = citymap_patch(o, 'honolulu-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'honolulu', 'index.html'), 'w', encoding='utf-8').write(o)

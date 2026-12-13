@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     ids = pg.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
     chk('MODES の場所に10場面すべてがある', sorted(set(ids)) == sorted(ALL), ids)
     cnt = pg.evaluate("(function(){var M=window.__T.MODES,o={};Object.keys(M).forEach(function(k){var s={};M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){s[v]=1})});o[k]=Object.keys(s).length});return o})()")
-    chk('モードごとの場面数 到着4・街3・出発3', sorted(cnt.values()) == [3, 3, 4], cnt)
+    chk('モードごとの場面数 到着4・街3・出発3', sorted(v for k, v in cnt.items() if k != 'cliff') == [3, 3, 4] and cnt.get('cliff', 0) == 0, cnt)  # タスク205: 崖のトランポリン(cliff)は場面を持たない寄り道なので数えない
     ctx.close()
     for path in ['/tour/index.html', '/tour/frankfurt/index.html', '/tour/honolulu/index.html', '/world/index.html']:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + path); pg.wait_for_timeout(900)

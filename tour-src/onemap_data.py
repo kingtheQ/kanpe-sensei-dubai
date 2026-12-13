@@ -100,7 +100,8 @@ SPOTS = {
   S('hnform', 18, 41, 'ダニエル・K・イノウエ国際空港(実測 28.8,47.1)'), S('hnbag', 26, 37, 'ホノルル空港'), S('hnlei', 36, 39, 'ホノルル空港'),
   S('hntrolley', 30, 45.5, 'ホノルル空港', ride='bus'),
   S('hncafe', 46, 48, '推定:シェイブアイスの店(店名なし)。ワイキキ(51.5,55.2)'), S('hnshop', 55, 45.5, '推定:おみやげ屋(店名なし)。ワイキキ(51.5,55.2)'), S('hnhotel', 58, 51, 'なし:ホテル(名前なし)。ワイキキ(51.5,55.2)のそば', ride='bus'),
-  S('hnboard', 23, 52, 'ホノルル空港'), S('hnticket', 14, 56, 'ホノルル空港'), S('hngate', 23, 60, 'ホノルル空港')],
+  S('hnboard', 23, 52, 'ホノルル空港'), S('hnticket', 14, 56, 'ホノルル空港'), S('hngate', 23, 60, 'ホノルル空港'),
+  S('hncliff', 40, 47, 'なし:崖のトランポリン(場所は決まっていない)。海辺を歩いていて出会う寄り道。シェイブアイスの店から枝分かれ(タスク205)', branch='hncafe')],
  # シドニー: 空港(42.3, 76.1)・オペラハウス(55.1,55.6)・サーキュラー・キー(53.7,56.7)・ザ・ロックス(53.0,56.3)
  'sydney': [
   S('simmig1', 40, 71, 'シドニー空港(実測 42.3,76.1)'), S('simmig2', 32, 67.5, 'シドニー空港'), S('squar', 27, 72.5, 'シドニー空港'),
@@ -146,7 +147,7 @@ PAGES = {
  'tour': [('haneda', ['hdep', 'hret']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
  'doha': [('doha', ['arr', 'city', 'dep'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep'])], 'athens': [('athens', ['arr', 'city', 'dep'])],
  'rome': [('rome', ['arr', 'city', 'dep'])], 'zurich': [('zurich', ['arr', 'city', 'dep'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep'])],
- 'honolulu': [('honolulu', ['arr', 'city', 'dep'])], 'sydney': [('sydney', ['arr', 'city', 'dep'])], 'singapore': [('singapore', ['arr', 'city', 'dep'])],
+ 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff'])], 'sydney': [('sydney', ['arr', 'city', 'dep'])], 'singapore': [('singapore', ['arr', 'city', 'dep'])],
  'newyork': [('newyork', ['arr', 'city', 'dep'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep'])], 'london': [('london', ['arr', 'city', 'dep'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep'])]}
 

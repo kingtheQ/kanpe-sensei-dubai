@@ -97,7 +97,7 @@ with sync_playwright() as p:
             pg.evaluate("()=>{if(document.getElementById('chkPan').hidden)document.getElementById('chkBtn').click()}")
             pg.evaluate("(i)=>{document.querySelectorAll('#chkPan .cix details').forEach(function(d){d.open=true});document.querySelectorAll('#chkPan .cix .rw')[i].querySelector('button').click()}", i)
             try:
-                pg.wait_for_function("""(a)=>{var G=__T.G;if(G.view!=='scene'||!G.scene)return false;var s=G.scene,v=String(s.vid||'');
+                pg.wait_for_function("""(a)=>{if(a.p==='hncliff')return typeof CLIFF205!=='undefined'&&CLIFF205.state().s!=='off';/* タスク205: 崖のトランポリンは場面ではなくミニゲームが開く */var G=__T.G;if(G.view!=='scene'||!G.scene)return false;var s=G.scene,v=String(s.vid||'');
                   if(a.k==='pa')return a.v==='PA ca'?/^hnd_ev_ca_/.test(v):/^hnd_ev_meal_/.test(v);
                   if(a.k==='win'||a.k==='desk')return !!s.pl&&s.pl.id==='ticket';
                   if(a.k==='place'||a.k==='hl')return !!s.pl&&s.pl.id===a.p;
@@ -107,7 +107,7 @@ with sync_playwright() as p:
                 ok = False; why2 = pg.evaluate("()=>JSON.stringify([__T.G.view,__T.G.scene&&__T.G.scene.vid,(document.querySelector('#chkPan .pd')||{}).textContent])")
             if ok: okc += 1
             else: fails.append((label.strip(), why2))
-            pg.evaluate("()=>{try{__T.G.view='map'}catch(e){}}")
+            pg.evaluate("()=>{try{if(typeof CLIFF205!=='undefined'&&CLIFF205.state().s!=='off')CLIFF205.close()}catch(e){}try{__T.G.view='map'}catch(e){}}")
         brute[city] = (n, okc, fails)
         chk('(c) %s: 全行の「開く」で場面が開く(行 %d・ボタンなし %d・開けなかった %d)' % (city, n, sum(1 for r in rows if not r[1]), len(fails)), not fails, fails[:3])
     tot = sum(v[0] for v in brute.values()); okt = sum(v[1] for v in brute.values()); nb = sum(len(v[2]) for v in brute.values())
