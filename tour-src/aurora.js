@@ -278,6 +278,7 @@
    if(!S||!S.pl||S.pl.id!=='rhotel'||(S.d&&S.d.ev))return false;
    if(window.__CHK)return true;                              /* チェックモード: ホテルの夜の場面のあと毎回(点検用) */
    var s=TRIP.state(),r=TRIP.rowOf(s.td);
+   if(TRIP.stayOn&&TRIP.stayOn())return s.ph==='day'&&s.c.code==='RVN';   /* 210: 滞在の決まりでは「その日を終える場面」が無い。ロヴァニエミにいる間、ホテルの夜の場面のあと毎回 */
    return !!s.tk&&s.ph==='day'&&!!r&&(r[5]||[]).indexOf('rvn_night')>=0&&TRIP.dayDone(s.td);   /* その日を終える場面のあと = このあと夜の1枚が来るとき */
   }catch(e){return false}}
  function lead(k){   /* 場面の前の ひとことだけ。場面の最中は台詞なし */

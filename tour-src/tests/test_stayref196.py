@@ -53,6 +53,12 @@ def store(q): return q.evaluate("()=>[localStorage.getItem('kanpe-trip-v1'),loca
 def on_tab(q): return q.evaluate("()=>OM198.mode()")   # タスク198: タブの代わりに、いまの MODE(押したスポットの区分)
 def say_log(q): return q.evaluate("()=>window.__lastSay||null")
 PAY = SR.payload()['c']
+# タスク210(キング決定 2026-12-13): スター券は「到着時刻＋24時間」で判定し、スタッフが出発できる時刻を言う(t24 の {T})。到着日・滞在日の言い分け(arr/tom/later)は、スター券では使わない(oneworld は今までどおり)。
+# このテストの記録は210より前の形(滞在の記録なし)なので、開いた時が着いた時=どの日も「24時間たっていない」になる。もう出発の日だった記録は、そのまま出発できる。
+TIME = r'\d{1,2}:\d\d [AP]M (today|tomorrow)'
+def t24(code): return re.compile('^' + re.escape(PAY[code]['t24']).replace(re.escape('{T}'), TIME) + '$')
+def again(code): return re.compile('^' + re.escape(PAY[code]['again'] + ' ' + SR.AFTER).replace(re.escape('{T}'), TIME) + '$')
+def m(rx, t): return bool(t) and bool(rx.match(t))
 
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
@@ -64,12 +70,12 @@ with sync_playwright() as pw:
         for (td, kind) in days:
             q = page(ctx, base, URL[code], seed('star', td, td, 'day', landed))
             s0 = store(q); dep(q); o = ov(q)
-            want = PAY[code][kind]
-            chk('%s 表%d日(%s): 出発タブで断られる(その都市のスタッフの台詞)' % (code, td, kind), bool(o) and o['staff'] == want, (o or {}).get('staff'))
+            want = t24(code)
+            chk('%s 表%d日(%s): 出発で断られる(その都市のスタッフが、出発できる時刻を言う)' % (code, td, kind), bool(o) and m(want, o['staff']), (o or {}).get('staff'))
             chk('%s 表%d日: 絵が付く(PNG かドット絵)' % (code, td), bool(o) and o['pic'])
-            chk('%s 表%d日: 声はスタッフの話者キー(%s)で読む' % (code, td, PAY[code]['sp']), say_log(q) == want, say_log(q))
+            chk('%s 表%d日: 声はスタッフの話者キー(%s)で読む' % (code, td, PAY[code]['sp']), m(want, say_log(q)), say_log(q))
             if o: allj.append(o['all'])
-            if kind == 'arr' and o: arr_lines.add(o['staff'])
+            if kind == 'arr' and o: arr_lines.add(re.sub(TIME, '', o['staff']))
             tap(q); tap(q)
             chk('%s 表%d日: タップで閉じる' % (code, td), ov(q) is None)
             chk('%s 表%d日: 断られても記録は1文字も変わらない(旅・場面)' % (code, td), store(q) == s0)
@@ -77,7 +83,8 @@ with sync_playwright() as pw:
             q.close()
     chk('(6) 14都市の到着日の台詞はすべてちがう', len(arr_lines) == 14, len(arr_lines))
     txt = ' '.join(allj)
-    chk('(6) 画面に日本語・数字が出ない', not re.search(r'[぀-ヿ一-鿿0-9]', txt), re.findall(r'[぀-ヿ一-鿿0-9]+', txt)[:5])
+    txt = re.sub(r'\d{1,2}:\d\d [AP]M', '', txt)   # 210: 時刻(デジタル時計とスタッフの台詞)だけは数字が出る
+    chk('(6) 画面に日本語が出ない。数字は時刻だけ', not re.search(r'[぀-ヿ一-鿿0-9]', txt), re.findall(r'[぀-ヿ一-鿿0-9]+', txt)[:5])
     # ---------- (2) 本当の出発日には出ない ----------
     for code, td in [('NBO', 6), ('DOH', 8), ('RVN', 11), ('HNL', 24), ('BKK', 28)]:
         landed = CASES[code][0]
@@ -86,7 +93,7 @@ with sync_playwright() as pw:
         q.close()
     q = page(ctx, base, '/tour/doha/', seed('star', 7, 7, 'day', 2))
     r = q.evaluate("()=>{var s=TRIP.state(),o=s.ph,a,b,c;s.ph='morning';a=TRIP.stayRefusal();s.ph='night';b=TRIP.stayRefusal();s.ph='wait';c=TRIP.stayRefusal();s.ph=o;return [a,b,c,TRIP.stayRefusal()&&TRIP.stayRefusal().kind]}")
-    chk('(2) 朝の1枚の前・夜の1枚・次の日待ちの間(ph が day でない)は、断る場面の対象にならない(day のときだけ)', r == [None, None, None, 'tom'], r)
+    chk('(2) 朝の1枚の前・夜の1枚・次の日待ちの間(ph が day でない)は、断る場面の対象にならない(day のときだけ)', r == [None, None, None, 'arr'], r)
     q.close()
     q = page(ctx, base, '/tour/doha/?check=1', seed('star', 7, 7, 'day', 2)); dep(q)
     chk('(2) チェックモード: 断る場面は出ない(鍵なしで開く)', ov(q) is None)
@@ -108,17 +115,17 @@ with sync_playwright() as pw:
     rec = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-stay196-v1'))")
     chk('(4) 記録は別キーに(DAY・回数・初出の印だけ)', rec == {'d': 7, 'n': 1, 'a': 1, 'f': 1}, rec)
     dep(q); o2 = ov(q)
-    chk('(5) 同じ日の繰り返し: 短い1行版(again・ルルなし)', bool(o2) and o2['staff'] == PAY['DOH']['again'] and o2['lulu'] is None and '▶' in o2['all'], o2)
-    q.wait_for_timeout(1500)
+    chk('(5) 同じ日の繰り返し: 短い1行版(again・ルルなし)', bool(o2) and m(again('DOH'), o2['staff']) and o2['lulu'] is None and '▶' in o2['all'], o2)
+    q.wait_for_timeout(3600)
     chk('(5) 短い版は読み終わると自分で閉じる', ov(q) is None)
     dep(q); tap(q); dep(q)
-    chk('(5) 何度繰り返しても短い版のまま', ov(q) is not None and ov(q)['staff'] == PAY['DOH']['again'])
+    chk('(5) 何度繰り返しても短い版のまま', ov(q) is not None and m(again('DOH'), ov(q)['staff']))
     q.close()
     # 別の日(DAY が進んだ)は、またフルの版。ただしルルはルールの言葉を繰り返さない
     sd = seed('star', 10, 10, 'day', 3); q = page(ctx, base, '/tour/rovaniemi/', sd, extra="localStorage.setItem('kanpe-stay196-v1',JSON.stringify({d:7,n:1,a:1,f:1}))")
     dep(q); o3 = ov(q); tap(q); o3b = ov(q)
-    chk('(4) 別の日(2回目の日): スタッフの台詞はフルの版', bool(o3) and o3['staff'] == PAY['RVN']['tom'], o3)
-    chk('(4) 別の日: ルルはルールの言葉を繰り返さず、短い一言', bool(o3b) and o3b['lulu'] in SR.LULU['tom'] and o3b['lulu'] != SR.LULU['first'], o3b)
+    chk('(4) 別の日(2回目の日): スタッフの台詞はフルの版', bool(o3) and m(t24('RVN'), o3['staff']), o3)
+    chk('(4) 別の日: ルルはルールの言葉を繰り返さず、短い一言', bool(o3b) and o3b['lulu'] in SR.LULU['arr'] and o3b['lulu'] != SR.LULU['first'], o3b)
     q.close()
     # DAY が戻った(新しい旅)ら、また初出
     sd = seed('star', 7, 7, 'day', 2); q = page(ctx, base, '/tour/doha/', sd, extra="localStorage.setItem('kanpe-stay196-v1',JSON.stringify({d:20,n:2,a:5,f:1}))")
@@ -145,18 +152,18 @@ with sync_playwright() as pw:
         r = q.evaluate("()=>({say:document.querySelector('#gSay p').textContent,opts:[].map.call(document.querySelectorAll('#opts button'),function(b){return b.textContent.trim()})})")
         return q, s0, r
     q, s0, r = gate(7, 2, 'doha')
-    chk('(7) ゲート・滞在日: スタッフの台詞で断られ、行き先は出ない', r['say'] == PAY['DOH']['tom'] and r['opts'] == ['▶やめる'], r)
+    chk('(7) ゲート・滞在日: スタッフの台詞で断られ、行き先は出ない', m(t24('DOH'), r['say']) and r['opts'] == ['▶やめる'], r)
     q.evaluate("()=>document.querySelector('#opts button').click()"); q.wait_for_timeout(500)
     chk('(7) ゲート・断られたあと: 飛ばない(ページはそのまま)・記録は変わらない', '/world/' in q.url and store(q) == s0, (q.url, store(q) == s0))
     q.close()
     q, s0, r = gate(8, 2, 'doha')
-    chk('(7) ゲート・本当の出発日: いままでどおり行き先が出る', any('ロヴァニエミ' in x for x in r['opts']) and r['say'] != PAY['DOH']['tom'], r)
+    chk('(7) ゲート・本当の出発日: いままでどおり行き先が出る', any('ロヴァニエミ' in x for x in r['opts']) and not m(t24('DOH'), r['say']), r)
     q.close()
     q, s0, r = gate(6, 2, 'doha')
-    chk('(7) ゲート・到着日の二度目: 断られる(arr)', r['say'] == PAY['DOH']['arr'], r)
+    chk('(7) ゲート・到着日の二度目: 断られる(時刻を言う)', m(t24('DOH'), r['say']), r)
     q.evaluate("()=>document.getElementById('mGate').click()"); q.wait_for_timeout(500)
     r2 = q.evaluate("()=>document.querySelector('#gSay p').textContent")
-    chk('(7) ゲート・同じ日の繰り返し: 短い版(again)', r2 == PAY['DOH']['again'], r2)
+    chk('(7) ゲート・同じ日の繰り返し: 短い版(again)', m(again('DOH'), r2), r2)
     chk('(7) ゲートでは旅で初めての印(ルールの言葉の番)を使わない(次のタブの場面まで取っておく)', json.loads(q.evaluate("()=>localStorage.getItem('kanpe-stay196-v1')")).get('f') is None)
     q.close()
     br.close()

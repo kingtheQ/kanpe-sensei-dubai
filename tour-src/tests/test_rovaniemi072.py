@@ -173,10 +173,11 @@ with sync_playwright() as pw:
     pg.context.close()
     # Star: 157 の新しい表では 8日目=滞在・9日目=夜のホテル(rvn_night)・10日目=出発
     pg = newpage(br, seed(5, 8, 8, 'star'), tk='star'); dismiss(pg)
-    lk = pg.evaluate(LK + "('stay',['rvil','rpost','rsanta','rrein','rhotel'])"); lkd = pg.evaluate(LK + "('dep',['rchk'])"); chk('Star 8日目(157): 滞在の4場所が開き、ホテル(9日目)と出発(10日目)はまだ閉じている', lk == [False, False, False, False, True] and lkd == [True], (lk, lkd))
+    lk = pg.evaluate(LK + "('stay',['rvil','rpost','rsanta','rrein','rhotel'])"); lkd = pg.evaluate(LK + "('dep',['rchk'])"); chk('Star(210): 着いたら街は全部開く(滞在の4場所もホテルの夜も)。出発は必須が残っている間は鍵', lk == [False, False, False, False, False] and lkd == [True], (lk, lkd))   # タスク210(キング決定 2026-12-13): 日ごとの鍵は、街については外した
     pg.context.close()
     pg = newpage(br, seed(5, 10, 10, 'star'), tk='star'); dismiss(pg)
-    lk = pg.evaluate(LK + "('dep',['rchk','rsec','rgate'])"); lkh = pg.evaluate(LK + "('stay',['rhotel'])"); chk('Star 10日目(157): 出発はチェックインだけ開く(上から順)。ホテル(9日目)はもう開いている', lk == [False, True, True] and lkh == [False], (lk, lkh))
+    pg.evaluate("()=>{var c=TRIP.state().c;c.n=2;c.f=1}")   # タスク210: 出発の日(着いて2回目の朝のあと)
+    lk = pg.evaluate(LK + "('dep',['rchk','rsec','rgate'])"); lkh = pg.evaluate(LK + "('stay',['rhotel'])"); chk('Star 出発の日(210): 出発はチェックインだけ開く(上から順)。街(ホテル)へは戻れない', lk == [False, True, True] and lkh == [True], (lk, lkh))
     pg.context.close()
 
     # ---------------- (3) 実画: 村の広場 ----------------

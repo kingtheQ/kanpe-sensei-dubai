@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""タスク187: 1日の量のむらを直す(休養日・ホノルルの海の日・DAY 5 の分割)。python3 tour-src/tests/test_balance187.py
+"""(タスク210で (2)(3) を新しい決まりに合わせた: スター券は休養日が無くなり、場面は「着いた次の日」の朝に残る。oneworld は今までどおり)
+タスク187: 1日の量のむらを直す(休養日・ホノルルの海の日・DAY 5 の分割)。python3 tour-src/tests/test_balance187.py
 (1) 表: スター券は31日。5日目=ナイロビの空港(nbo_air)・6日目=出発とドーハ到着(nbo_dep・doh_arr)。区間の日・休養日・★・知らせが新しい番号に付いている。oneworld は変わらない(30日)
 (2) 休養日の1場面: 4日目=写真を1枚選ぶ／17日目=ルルと変顔を撮る／22日目=友達の手紙を読む。朝の知らせ→場面→夜の1枚。入口は出ない(020-7)。選んだ/撮った写真が夜の1枚になる
 (3) ホノルルの海の日(23日目): 朝の1枚「A day by the sea.」→海の場面(3タップ)→夜の1枚。話さない・合宿の入口は出ない・spartaDone で日が終わる
@@ -72,61 +73,56 @@ if __name__ == '__main__':
         chk('場面の割り付け: 4=pick・17=face・22=letter・23=sea(star のみ)', T['calm'] == {'star4': 'pick', 'star17': 'face', 'star22': 'letter', 'star23': 'sea'}, T['calm'])
         N = q.evaluate("()=>[TRIP.ROWS.star[3][1],TRIP.ROWS.star[16][1],TRIP.ROWS.star[21][1]]"); q.close()
 
-        # ---------- (2) 休養日の1場面 ----------
-        # 4日目: 写真を1枚選ぶ
-        days4 = days_ph((1, 'immigH'), (2, 'dimmig'), (3, 'safariK'))
-        q = page(ctx, base, seed('star', 4, 3, 'morning', 1, days=days4))
-        o = q.evaluate(OV); chk('4日目の朝の1枚: DAY 4・NOTICE・ストライキの知らせ', bool(o) and 'DAY 4' in o and 'NOTICE' in o and 'strike' in o, o)
-        click(q); o = q.evaluate(OV); chk('朝のあと 写真を選ぶ場面(Pick one photo.)', bool(o) and 'Pick one photo' in o and 'Some flights are late' in o, o)
+        # ---------- (2)(3) 話さなくてよい1場面(タスク210で置き場所が変わった) ----------
+        # 210(キング決定 2026-12-13): スター券は休養日が無くなった(街は着いたら全部開く・日の区切りは都市の真夜中・1都市は最大2日)。187の場面は、同じ都市の「着いた次の日」の朝に残した:
+        #   ナイロビ=写真を1枚選ぶ／ロンドン=変顔／ホノルル=手紙→海。朝の1枚→「滞在する」→場面→地図(その日は続く。夜の1枚は都市の真夜中を過ぎてから)。知らせ(NOTICE)は出さない。oneworld は今までどおり(下)
+        ARR = {'NBO': 2, 'LON': 16, 'HNL': 21}
+        def stay(code, landed, day, days=None, n=0, cur=None, ans=None):
+            sd = seed('star', ARR[code], day, 'day', landed, days=days, cur=cur)
+            sd['c'] = {'code': code, 't0': 1, 'n': n, 'ld': '2020-01-01' if n == 0 else '', 'lp': 4102444800000}   # n=0: 着いた日のまま日付が変わっている(開くと朝の1枚から)。n=1: 次の日の途中(日付の判定なし)
+            if ans: sd['c']['ans'] = ans
+            return sd
+        def choose(q, k='stay', ms=500):
+            q.evaluate("(k)=>{var b=document.querySelector('.trip-ask .trip-opt[data-k='+k+']');if(b)b.click()}", k); q.wait_for_timeout(ms)
+        # ナイロビ: 写真を1枚選ぶ
+        days3 = days_ph((2, 'immigH'), (3, 'dimmig'))
+        q = page(ctx, base, stay('NBO', 1, 4, days=days3, cur={'led': [], 'pick': [], 'bg': 'safariK'}))
+        o = q.evaluate(OV); chk('ナイロビの次の日の朝の1枚: DAY 5・知らせ(NOTICE)なし', bool(o) and 'DAY 5' in o and 'Nairobi.' in o and 'NOTICE' not in o, o)
+        click(q); o = q.evaluate(OV); chk('朝のあと「まだ滞在する？」の選択', bool(o) and 'Do we stay here one more day?' in o, o)
+        choose(q); o = q.evaluate(OV); chk('「滞在する」のあと 写真を選ぶ場面(Pick one photo.)', bool(o) and 'Pick one photo' in o and 'Some flights are late' in o, o)
         n = q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt').length"); chk('選べる写真は3枚(これまでの日の写真)', n == 3, n)
-        chk('場面のあいだ 休養日のまま(restToday)・合宿ボタンは隠れる・場所は全部閉じる', q.evaluate("()=>[TRIP.restToday(),!document.getElementById('boothBtn'),TRIP.lockedPlace('java'),TRIP.lockedPlace('qcheckin')]") == [True, True, True, True])
+        chk('場面のあいだも休養日ではない(210: 休養日は無い)。合宿ボタンは無い・街は開いている・出発は必須が残っているので鍵', q.evaluate("()=>[TRIP.restToday(),!document.getElementById('boothBtn'),TRIP.lockedPlace('java'),TRIP.lockedPlace('qcheckin')]") == [False, True, False, True])
         click(q, 300); o = q.evaluate(OV); chk('写真を選ぶ前にタップしても 先へ進まない', bool(o) and 'Pick one photo' in o, o)
         q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt')[1].click()"); q.wait_for_timeout(300)
         o = q.evaluate(OV); chk('1枚選ぶと「Nice one!」', bool(o) and 'Nice one' in o, o)
-        click(q); o = q.evaluate(OV); chk('そのあと夜の1枚(DAY 4・Good night)', bool(o) and 'DAY 4' in o and ('▶' in o and 'Good night' not in o), o)
-        t = trip(q); chk('選んだ写真(新しい順の2枚目=DAY 2 の写真)が cur.cph に入り cs=1', t['cur'].get('cs') == 1 and t['cur'].get('cph', {}).get('s') == 'dimmig', t['cur'])
-        q.wait_for_timeout(1500); click(q, 900)
-        t = trip(q); d = [x for x in t['days'] if x['d'] == 4]
-        chk('4日目の記録: 写真は選んだもの(dimmig)・次は5日目(朝の1枚が開いている)', bool(d) and d[0]['ph']['s'] == 'dimmig' and t['td'] == 5, [d, t['td'], t['ph']])
-        o = q.evaluate(OV); chk('次の朝は DAY 5「Our flight is delayed.」(ナイロビの空港の日)', bool(o) and 'DAY 5' in o and 'Our flight is delayed' in o and 'NOTICE' not in o, o); q.close()
+        click(q); o = q.evaluate(OV); t = trip(q)
+        chk('そのあと地図へ(夜の1枚は来ない・その日は続く)', o is None and t['ph'] == 'day' and t['day'] == 5 and t['c']['n'] == 1 and t['c']['ans'] == 'stay', [o, t['ph'], t['day'], t['c']])
+        chk('選んだ写真(新しい順の2枚目=DAY 3 の写真)が cur.cph に入り cs=1(夜の1枚の写真になる)', t['cur'].get('cs') == 1 and t['cur'].get('cph', {}).get('s') == 'dimmig', t['cur'])
+        d = [x for x in t['days'] if x['d'] == 4]
+        chk('着いた日(DAY 4)の記録: 写真はその日の場面(safariK)・宿泊費の1行', bool(d) and d[0]['ph']['s'] == 'safariK' and d[0]['led'][-1][0] == 'hotel' and d[0].get('c') == 'NBO', d); q.close()
         # 途中で閉じて開き直し
-        q = page(ctx, base, seed('star', 4, 4, 'day', 1, days=days4)); o = q.evaluate(OV)
-        chk('開き直し(場面の前): 休養日の場面から(夜の1枚ではない)', bool(o) and 'Pick one photo' in o, o); q.close()
-        q = page(ctx, base, seed('star', 4, 4, 'day', 1, days=days4, cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'dimmig', 'k': 'day', 'f': 0}})); o = q.evaluate(OV)
-        chk('開き直し(場面のあと): 済みの場面は出さず 夜の1枚', bool(o) and ('▶' in o and 'Good night' not in o) and 'DAY 4' in o, o); q.close()
-        # 写真がまだ少ない(0日分)でも 3枚そろう
-        q = page(ctx, base, seed('star', 4, 1, 'morning', 1)); click(q)
-        n = q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt').length"); chk('これまでの写真が無くても 3枚(素の瞬間で埋める)', n == 3, n); q.close()
+        q = page(ctx, base, stay('NBO', 1, 5, days=days3, n=1, ans='stay')); o = q.evaluate(OV)
+        chk('開き直し(場面の前): 写真を選ぶ場面から', bool(o) and 'Pick one photo' in o, o); q.close()
+        q = page(ctx, base, stay('NBO', 1, 5, days=days3, n=1, ans='stay', cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'dimmig', 'k': 'day', 'f': 0}})); o = q.evaluate(OV)
+        chk('開き直し(場面のあと): 済みの場面は出さない(地図のまま)', o is None, o); q.close()
+        q = page(ctx, base, stay('NBO', 1, 2)); click(q); choose(q)
+        n = q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt').length"); chk('これまでの写真が少なくても 3枚(素の瞬間で埋める)', n == 3, n); q.close()
 
-        # 17日目: ルルと変顔を撮る
-        q = page(ctx, base, seed('star', 17, 16, 'morning', 8, days=days_ph((15, 'dimmig'), (16, 'dimmig'))))
-        o = q.evaluate(OV); chk('17日目の朝の1枚: DAY 17・雨の知らせ', bool(o) and 'DAY 17' in o and 'NOTICE' in o and 'Rain in the city' in o, o)
-        click(q); o = q.evaluate(OV); chk('朝のあと 変顔の場面', bool(o) and 'silly faces' in o, o)
+        # ロンドン: ルルと変顔を撮る
+        q = page(ctx, base, stay('LON', 8, 16, days=days_ph((15, 'dimmig'))))
+        o = q.evaluate(OV); chk('ロンドンの次の日の朝の1枚: DAY 17・知らせなし', bool(o) and 'DAY 17' in o and 'London.' in o and 'NOTICE' not in o, o)
+        click(q); choose(q); o = q.evaluate(OV); chk('「滞在する」のあと 変顔の場面', bool(o) and 'silly faces' in o, o)
         click(q, 3300); o = q.evaluate(OV); chk('タップ→3・2・1→Cheese!→「Look at us!」', bool(o) and 'Look at us' in o, o)
-        t = trip(q); chk('シャッターのあとは まだ cs なし(夜へは もう1タップ)', t['cur'].get('cs') is None, t['cur'])
-        click(q); o = q.evaluate(OV); chk('夜の1枚(DAY 17)', bool(o) and 'DAY 17' in o and ('▶' in o and 'Good night' not in o), o)
-        q.wait_for_timeout(1500); click(q, 900); t = trip(q); d = [x for x in t['days'] if x['d'] == 17]
-        chk('17日目の記録: 写真は素の瞬間の変顔(raw/face)', bool(d) and d[0]['ph']['s'] == 'raw' and d[0]['ph']['k'] == 'face', d); q.close()
+        t = trip(q); chk('シャッターのあとは まだ cs なし(もう1タップ)', t['cur'].get('cs') is None, t['cur'])
+        click(q); o = q.evaluate(OV); t = trip(q)
+        chk('そのあと地図へ。写真は素の瞬間の変顔(raw/face)が cur.cph に入る', o is None and t['ph'] == 'day' and t['cur'].get('cs') == 1 and t['cur']['cph']['s'] == 'raw' and t['cur']['cph']['k'] == 'face', [o, t['cur']]); q.close()
 
-        # 22日目: 友達の手紙を読む(手紙が端末にないとき)
-        q = page(ctx, base, seed('star', 22, 21, 'morning', 11, days=days_ph((20, 'dimmig'), (21, 'dimmig'))))
-        o = q.evaluate(OV); chk('22日目の朝の1枚: DAY 22・小雨の知らせ', bool(o) and 'DAY 22' in o and 'NOTICE' in o and 'Light rain' in o, o)
-        click(q); o = q.evaluate(OV); chk('朝のあと 手紙の場面(A letter for you.)', bool(o) and 'A letter for you' in o, o)
+        # ホノルル: 友達の手紙 → 海
+        q = page(ctx, base, stay('HNL', 11, 22, days=days_ph((21, 'dimmig'))))
+        o = q.evaluate(OV); chk('ホノルルの次の日の朝の1枚: DAY 23・「Honolulu. A day by the sea.」・知らせなし', bool(o) and 'DAY 23' in o and 'A day by the sea' in o and 'NOTICE' not in o, o)
+        click(q); choose(q); o = q.evaluate(OV); chk('「滞在する」のあと 手紙の場面(A letter for you.)', bool(o) and 'A letter for you' in o, o)
         click(q); o = q.evaluate(OV); chk('開くと手紙の文(手紙が無い端末: 差出人を決めない短い手紙)', bool(o) and 'Dear King and Lulu' in o and 'FROM A FRIEND' in o.upper(), o)
-        click(q); o = q.evaluate(OV); chk('夜の1枚(DAY 22)', bool(o) and 'DAY 22' in o and ('▶' in o and 'Good night' not in o), o)
-        q.wait_for_timeout(1500); click(q, 900); t = trip(q); d = [x for x in t['days'] if x['d'] == 22]
-        chk('22日目の記録: 写真は raw/letter', bool(d) and d[0]['ph']['s'] == 'raw' and d[0]['ph']['k'] == 'letter', d); q.close()
-        # 手紙が端末にあるとき(未読を先に読む。既読にはしない)
-        L = {'gen': {}, 'try': {}, 'list': [{'c': 'nyc', 'at': 1, 'text': 'Hey King and Lulu! The sax is warm tonight. Say hi to the waves for me. See you soon, my friends!', 'read': 1, 'ts': 1},
-                                          {'c': 'lis', 'at': 1, 'text': 'Ola! The custard tarts are waiting in the park. Obrigado for the lovely day with you both.', 'read': 0, 'ts': 2}]}
-        q = page(ctx, base, seed('star', 22, 21, 'morning', 11, days=days_ph((20, 'dimmig'), (21, 'dimmig'))), letters=L)
-        click(q); click(q); o = q.evaluate(OV); chk('端末の手紙: 未読の手紙(リスボン)を読む', bool(o) and 'FROM LISBON' in o.upper() and 'custard tarts' in o, o)
-        s = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-letters-v1')).list.map(function(x){return x.read})"); chk('読むだけ: 既読の印は変えない', s == [1, 0], s); q.close()
-
-        # ---------- (3) ホノルルの海の日 ----------
-        q = page(ctx, base, seed('star', 23, 22, 'morning', 11, days=days_ph((21, 'dimmig'), (22, 'dimmig'))))
-        o = q.evaluate(OV); chk('23日目の朝の1枚: DAY 23・「Honolulu. A day by the sea.」・知らせなし', bool(o) and 'DAY 23' in o and 'A day by the sea' in o and 'NOTICE' not in o, o)
-        click(q); o = q.evaluate(OV); chk('朝のあと 海の場面の1行目(Look, King. The sea.)', bool(o) and 'Look, King. The sea.' in o, o)
+        click(q); o = q.evaluate(OV); chk('手紙のあと 海の場面の1行目(Look, King. The sea.)', bool(o) and 'Look, King. The sea.' in o, o)
         v = q.evaluate("()=>[].filter.call(document.querySelectorAll('[id$=View]'),function(x){return !x.hidden}).map(function(x){return x.id})")
         chk('海の場面のあいだ 合宿・フォニックス画面は開かない', 'phoView' not in v and 'campView' not in v, v)
         chk('海の音楽(Snd.go beach)を頼む。Snd がページの中で使えている', q.evaluate("()=>TRIP.SNDLOG.some(function(x){return x[0]==='beach'&&x[1]===true})") is True, q.evaluate("()=>TRIP.SNDLOG"))
@@ -134,15 +130,19 @@ if __name__ == '__main__':
         a = q.evaluate("()=>{var c=document.querySelector('.trip-ov canvas');return c.toDataURL().length}"); q.wait_for_timeout(1300)
         b = q.evaluate("()=>{var c=document.querySelector('.trip-ov canvas');return c.toDataURL().length}"); chk('波が動く(絵が時間で変わる)', a != b, [a, b])
         click(q); o = q.evaluate(OV); chk('3行目(Aloha, ocean.)', bool(o) and 'Aloha, ocean.' in o, o)
-        click(q, 1200); o = q.evaluate(OV); chk('終わると その日が終わり 夜の1枚(DAY 23)', bool(o) and 'DAY 23' in o and ('▶' in o and 'Good night' not in o), o)
+        click(q, 1200); o = q.evaluate(OV); t = trip(q)
+        chk('終わると地図へ(その日は続く・夜の1枚は来ない)', o is None and t['ph'] == 'day' and t['day'] == 23, [o, t['ph'], t['day']])
         chk('終わったあと 音楽を いまの画面の音楽へ戻す(最後に頼んだのが beach ではない)', q.evaluate("()=>TRIP.SNDLOG[TRIP.SNDLOG.length-1][0]!=='beach'") is True, q.evaluate("()=>TRIP.SNDLOG"))
-        t = trip(q); chk('夜のあいだ cur.sp=1・cs=1・cph=raw/sea', t['ph'] == 'night' and t['cur'].get('sp') == 1 and t['cur'].get('cs') == 1 and t['cur'].get('cph', {}).get('k') == 'sea', [t['ph'], t['cur']])
-        q.wait_for_timeout(1500); click(q, 900); t = trip(q); d = [x for x in t['days'] if x['d'] == 23]
-        chk('23日目の記録: td=23・sp=1・写真 raw/sea', bool(d) and d[0]['td'] == 23 and d[0]['sp'] == 1 and d[0]['ph']['k'] == 'sea', d)
-        chk('次は24日目(ホノルルの出発)の朝', t['td'] == 24, [t['td'], t['ph']]); q.close()
-        # 海の日の途中で閉じて開き直す
-        q = page(ctx, base, seed('star', 23, 23, 'day', 11, days=days_ph((22, 'dimmig')))); o = q.evaluate(OV)
-        chk('開き直し(海の場面の前): 海の場面から', bool(o) and 'Look, King. The sea.' in o, o); q.close()
+        chk('cs=1・cph=raw/sea(夜の1枚の写真になる)', t['cur'].get('cs') == 1 and t['cur'].get('cph', {}).get('k') == 'sea', t['cur']); q.close()
+        # 手紙が端末にあるとき(未読を先に読む。既読にはしない)
+        L = {'gen': {}, 'try': {}, 'list': [{'c': 'nyc', 'at': 1, 'text': 'Hey King and Lulu! The sax is warm tonight. Say hi to the waves for me. See you soon, my friends!', 'read': 1, 'ts': 1},
+                                          {'c': 'lis', 'at': 1, 'text': 'Ola! The custard tarts are waiting in the park. Obrigado for the lovely day with you both.', 'read': 0, 'ts': 2}]}
+        q = page(ctx, base, stay('HNL', 11, 22, days=days_ph((21, 'dimmig'))), letters=L)
+        click(q); choose(q); click(q); o = q.evaluate(OV); chk('端末の手紙: 未読の手紙(リスボン)を読む', bool(o) and 'FROM LISBON' in o.upper() and 'custard tarts' in o, o)
+        s = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-letters-v1')).list.map(function(x){return x.read})"); chk('読むだけ: 既読の印は変えない', s == [1, 0], s); q.close()
+        # 済みなら開き直しても2度出ない
+        q = page(ctx, base, stay('HNL', 11, 23, days=days_ph((22, 'dimmig')), n=1, ans='stay', cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'raw', 'k': 'sea', 'f': 0}})); o = q.evaluate(OV)
+        chk('開き直し(場面のあと): 手紙も海も2度出ない', o is None, o); q.close()
         # oneworld の海の日(24日目)は変えない: 場面なしで夜へ
         q = page(ctx, base, seed('ow', 24, 23, 'morning', 12, days=[]), tour={'seen': {}, 'ticket': 'ow'})
         click(q, 1800); o = q.evaluate(OV); chk('oneworld 24日目: 海の場面は出さず 今までどおり夜の1枚', bool(o) and ('▶' in o and 'Good night' not in o), o); q.close()
@@ -169,7 +169,7 @@ if __name__ == '__main__':
         # 夜を閉じたあとの次の日(新7日目)が開く(新6日目の朝を開き直さない)
         q = page(ctx, base, old(5, 'night', 5), tour={'seen': allseen, 'ticket': 'star'}); q.wait_for_timeout(500)
         click(q, 600); q.wait_for_timeout(1500); click(q, 900); o = q.evaluate(OV); t2 = trip(q)
-        chk('夜のあと 次の朝は新7日目(ドーハの街)。新6日目は空っぽで開かない', t2['td'] == 7 and t2['ph'] in ('morning', 'wait'), [t2['td'], t2['ph'], o]); q.close()
+        chk('夜のあと(210): 古い記録で出発の日だったので、そのまま出発できる(lg)。ナイロビの次の日の朝が開く', t2['td'] == 6 and t2['c'].get('lg') == 1 and t2['c']['n'] == 1 and t2['ph'] == 'day', [t2['td'], t2['ph'], t2.get('c'), o]); q.close()
         # 新しい保存(rev=187)は動かさない
         t, st = mig(seed('star', 17, 16, 'morning', 8, rev=187)); chk('新しい保存(rev=187)は 表の日を動かさない', st[0] == 17, st)
         # oneworld の保存は表の日を動かさない(rev だけ付く)
@@ -188,13 +188,13 @@ if __name__ == '__main__':
         q = page(ctx, base, seed('star', 29, 28, 'wait', 16), tour={'seen': {}, 'ticket': 'star'})
         r = q.evaluate("()=>[TRIP.reachable(29),TRIP.reachable(30),TRIP.reachable(31),TRIP.reachable(28)]"); chk('スター: 30・31日目は遊べる日ではない(場所なし)', r[1] is False and r[2] is False, r); q.close()
 
-        # ---------- 185との両立: ホノルルのページでは 海の場面のあと 海の出来事(hnl_ev_sea)→夜 ----------
-        q = page(ctx, base, seed('star', 23, 22, 'morning', 11, days=days_ph((21, 'dimmig'), (22, 'dimmig'))), url='/tour/honolulu/')
-        click(q); o = q.evaluate(OV); chk('ホノルルのページ: 朝のあと 海の場面から', bool(o) and 'Look, King. The sea.' in o, o)
+        # ---------- 185との両立: ホノルルのページでは 海の場面のあと 海の出来事(hnl_ev_sea)へ ----------
+        q = page(ctx, base, stay('HNL', 11, 22, days=days_ph((21, 'dimmig'))), url='/tour/honolulu/')
+        click(q); choose(q); click(q); click(q); o = q.evaluate(OV); chk('ホノルルのページ: 手紙のあと 海の場面', bool(o) and 'Look, King. The sea.' in o, o)
         click(q); click(q); click(q, 1500)
-        t = trip(q); chk('ホノルルのページ: 海の場面のあと すぐ夜にならず 185の海の出来事へ進む(ph=day・cs=1・カードは閉じている)', t['ph'] == 'day' and t['cur'].get('cs') == 1 and q.evaluate(OV) is None, [t['ph'], t['cur'], q.evaluate(OV)]); q.close()
-        q = page(ctx, base, seed('star', 23, 23, 'day', 11, days=days_ph((22, 'dimmig')), cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'raw', 'k': 'sea', 'f': 0}}), url='/tour/honolulu/'); o = q.evaluate(OV)
-        chk('ホノルルのページ: 海の場面が済みなら 開き直しで海の場面は2度出ない(出来事へ)', not (o and 'Look, King. The sea.' in o), o); q.close()
+        t = trip(q); chk('ホノルルのページ: 海の場面のあと 185の海の出来事へ進む(ph=day・cs=1・カードは閉じている)', t['ph'] == 'day' and t['cur'].get('cs') == 1 and q.evaluate(OV) is None, [t['ph'], t['cur'], q.evaluate(OV)]); q.close()
+        q = page(ctx, base, stay('HNL', 11, 23, days=days_ph((22, 'dimmig')), n=1, ans='stay', cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'raw', 'k': 'sea', 'f': 0}}), url='/tour/honolulu/'); o = q.evaluate(OV)
+        chk('ホノルルのページ: 海の場面が済みなら 開き直しで海の場面は2度出ない', not (o and 'Look, King. The sea.' in o), o); q.close()
 
         # ---------- ほかのページが新しい保存で壊れない ----------
         for u in ('/world/', '/tour/ending/', '/tour/honolulu/'):

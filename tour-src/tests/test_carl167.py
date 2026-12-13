@@ -139,11 +139,15 @@ with sync_playwright() as pw:
     wait(p, "()=>!document.getElementById('carlEnc')&&__T.G.view==='scene'", 20)
     s = p.evaluate("()=>({id:__T.G.scene&&__T.G.scene.id,vid:__T.G.scene&&__T.G.scene.vid,c:JSON.stringify(__T.carlSv())})")
     chk('5a ▶ あとで: 罰なしで行こうとしていた場所(手荷物)に入る・save.carl は変わらない', s['id'] == 'bag' and s['c'] == before, s)
+    # タスク210(キング決定 2026-12-13): カールは1つの都市で1回まで(出すぎ防止)。同じ都市の次の移動では来ない。資格は消えず、次の都市で来る
     p.evaluate("()=>{__T.showMap();__T.G.at='immig'}"); p.wait_for_timeout(400)
+    p.evaluate("()=>__T.onNode('bag')"); p.wait_for_timeout(2500)
+    chk('5b0 同じ都市の次の移動では、カールは来ない(210)。資格(lu)は残る', not p.evaluate("()=>!!__T.CE") and p.evaluate("()=>__T.carlSv().lu") >= 5 and p.evaluate("()=>__T.carlSv().cn") == 1, p.evaluate("()=>JSON.stringify(__T.carlSv())"))
+    p.evaluate("()=>{var c=__T.carlSv();c.city='XXX';__T.storeSave();__T.showMap();__T.G.at='immig'}"); p.wait_for_timeout(400)   # 次の都市に着いたことにする(前の都市の数えは持ち越さない)
     p.evaluate("()=>__T.onNode('bag')"); p.wait_for_timeout(1000)
     wait(p, "()=>__T.CE&&__T.CE.log.length>=1", 10)
     c = ce(p)
-    chk('5b 次の移動で、また同じカール(1回目の手紙)が来る', c['open'] and c['log'][0] == 'surprise' and p.evaluate("()=>__T.CE.sc.item") == 'letter', c)
+    chk('5b 次の都市の移動で、また同じカール(1回目の手紙)が来る', c['open'] and c['log'][0] == 'surprise' and p.evaluate("()=>__T.CE.sc.item") == 'letter', c)
     # ---------- (6) 読む ----------
     wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 30)
     p.evaluate("()=>{window.__jing=[]}")

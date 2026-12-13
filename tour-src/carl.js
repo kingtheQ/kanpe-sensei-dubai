@@ -74,7 +74,7 @@ function carlScript(n){return n<CARL.scripts.length?CARL.scripts[n]:CARL.again[(
 function carlReady(){
  try{return typeof mthEnter==='function'&&typeof gsReady==='function'&&!!PBY.camp&&!!DLG.camp_demo1&&(!!save.ticket||!!window.__CHK)&&MODE!=='sage'&&MODE!=='camp'&&!PREF.silent&&!G.camp&&!CE}catch(e){return false}}
 /* onNode の歩きのあと(build.py の差しこみ)。現れたら true(行き先には、カールのあとで入る) */
-function carlMove(id){if(!carlReady()||!carlDue())return false;carlMeet(carlSv().n,id);return true}
+function carlMove(id){if(!carlReady()||!carlDue()||!carlCityOk())return false;carlCityMark();carlMeet(carlSv().n,id);return true}   /* 210: 1つの都市で1回まで */
 /* ---- 画面 ---- */
 function carlImg(f){var i=new Image();i.alt='';i.draggable=false;i.src=CARL.dir+CARL.img[f];return i}
 /* タスク206: 背景。練習の画面(mouth.js の mthTeach)と同じ黒板の教室の絵を、カールの画面にも敷く(黒い背景から明るい教室へ瞬間移動しないように)。

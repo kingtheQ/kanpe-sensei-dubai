@@ -1518,7 +1518,7 @@ def trip_patches(o, page):
     tj = _rd('trip.js')
     _tz = re.search(r"timeZone:'([A-Za-z/_]+)',hour:'2-digit'", o).group(1)   # タスク117: 場所×時間帯(tod.js)も、その国の現地時刻で判定する
     tj += "\n" + _rd('tod.js').replace('__TZ__', _tz)
-    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(!window.__CHK)TRIP.spartaDone(function(){})}catch(e){}};   /* 174: スパルタの日にフォニックス画面(旧・強化合宿)は開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。202: チェックモードからも合宿を呼ばない(チェックモードは旅の骨組みを動かさないので何もしない) */TRIP.hooks.ui=function(){try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
+    o = rep(o, "function storeSave(){", tj + "\nTRIP.setPage('" + page + "');TRIP.hooks.say=function(t){try{setMsgInstant(t,'LULU')}catch(e){}};TRIP.hooks.at=function(){try{return G.at}catch(e){return null}};TRIP.hooks.sndBack=function(){try{return G.view==='map'?(MODES[MODE].snd||null):(G.snd||null)}catch(e){return null}};   /* 187: 海の日の場面(trip.js)が終わったとき、いまの画面の音楽へ戻す */TRIP.hooks.sparta=function(){try{if(!window.__CHK)TRIP.spartaDone(function(){})}catch(e){}};   /* 174: スパルタの日にフォニックス画面(旧・強化合宿)は開かない(入口の廃止)。その日は朝の1枚のあと夜の1枚で終わる。202: チェックモードからも合宿を呼ばない(チェックモードは旅の骨組みを動かさないので何もしない) */TRIP.hooks.ui=function(){try{if(G.view==='map'&&typeof refreshMap==='function')refreshMap()}catch(e){}};TRIP.hooks.depart=function(){try{var p=MODES.dep&&MODES.dep.p&&MODES.dep.p[0];if(!p)return;if(typeof OM198!=='undefined'&&OM198&&OM198.on()&&OM198.idx(p.id)>=0)OM198.tap(p.id);else if(MODE!=='dep')setMode('dep')}catch(e){}};   /* 210: 「次の国へ」を選んだ・出発の日の朝: 出発の最初のスポットへ歩いて入る */TRIP.hooks.mode=function(k){try{if((k==='stay'||k==='hret')&&typeof MODES!=='undefined'&&MODES.stay&&MODE!==k)setMode(k)}catch(e){}};   /* 058: 滞在の日(市場・サファリ)の朝の1枚を開いたら、「滞在」タブへ移る。ほかの日は今までどおり(タブは自分で選ぶ) */\nfunction storeSave(){")
     # 場面の昼夜は 旅の中の現地時刻(タスク032 / 020-3)。nightNow(音)と dohNight(ドーハの外の絵)の「いまの時」を TRIP.hourNow に通す。旅の外は本当の時計のまま
     o, n = re.subn(r"var h=\+new Intl\.DateTimeFormat\('en-GB',\{timeZone:'([A-Za-z/_]+)',hour:'2-digit',hourCycle:'h23'\}\)\.format\(new Date\(\)\);",
                    lambda m: "var h=TRIP.hourNow('" + m.group(1) + "');", o)
@@ -1526,6 +1526,10 @@ def trip_patches(o, page):
     # 場面が終わったあと: 券・お金・夜の1枚(続きは コールバックで)
     o = rep(o, "storeSave();worldSync();\n if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}",
             "storeSave();worldSync();\n (window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}")
+    # タスク210: 設定の記録帳に「いつ閉じても続きから」の1行(終了ボタンは作らない=自動セーブ)
+    _s5 = "var s5=sSec('ルルの カバンの きろくちょう');"
+    if o.count(_s5) != 1: raise SystemExit('PATCH MISS (210 autosave note %s)' % page)
+    o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));")
     # 場所の鍵・タブの鍵
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
@@ -2383,7 +2387,7 @@ o = trip_patches(o, 'honolulu')
 o = rep(o, "showMap();/*HON_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f8a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"   # タスク185: ホノルル22日目(スパルタの日=強化合宿の入口は174で廃止済み)。朝の1枚のあと、海の出来事を1回だけ出してから、いつもどおり夜へ
-          "try{if(!window.__CHK&&TRIP.isSparta(TRIP.state().td)&&DLG.hnl_ev_sea&&!(save.seen&&save.seen.hnl_ev_sea>0)){var pl=PBY.hnhotel||PBY[Object.keys(PBY)[0]];"
+          "try{if(!window.__CHK&&(TRIP.isSparta(TRIP.state().td)||TRIP.seaDay())&&DLG.hnl_ev_sea&&!(save.seen&&save.seen.hnl_ev_sea>0)){var pl=PBY.hnhotel||PBY[Object.keys(PBY)[0]];"
           "G.evCont=function(){TRIP.spartaDone(function(){})};startVid(pl,'hnl_ev_sea','ev');return}}catch(e){}"
           "h0()}})();")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")

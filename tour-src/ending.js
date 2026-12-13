@@ -116,6 +116,7 @@ function moneyPage(R0,ST,fwd){
  Snd.fx('page');clearPanel();moneyMsg(false);END.noNote=true;   /* 吹き出しは隠して、内訳の紙に場所を譲る(小さい画面で下まで見えるように) */
  var box=el('div','eres emn'),top=moneyRow('Total',TRIP.yenText(R0.total),'total',R0.total,'emn-tot');box.appendChild(top);
  if(R0.ticket>0)box.appendChild(moneyRow('Ticket',TRIP.yenText(R0.ticket),'ticket',R0.ticket));
+ if(R0.hotel>0)box.appendChild(moneyRow('Hotels  ·  '+R0.nights+(R0.nights===1?' night':' nights'),TRIP.yenText(R0.hotel),'hotel',R0.hotel));   /* 210: 滞在した夜の数だけ裏で数えた宿泊費 */
  if(R0.best&&R0.bestSum>0)box.appendChild(moneyRow('Biggest day  ✦ DAY '+R0.best.d,TRIP.yenText(R0.bestSum),'best',R0.bestSum,'emn-best'));
  var days=(R0.perDay||[]).filter(function(x){return x.sum>0}),mx=0;days.forEach(function(x){if(x.sum>mx)mx=x.sum});
  if(days.length){

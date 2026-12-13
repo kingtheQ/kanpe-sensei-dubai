@@ -159,7 +159,7 @@ with sync_playwright() as p:
         pg = newpage(b, 390, 844, wxok=ok)
         pg.add_init_script("try{localStorage.removeItem('kanpe-wx-v1')}catch(e){}")
         pg.goto('http://127.0.0.1:%d/tour/newyork/?check=1' % port); pg.wait_for_timeout(1800)
-        w = pg.evaluate("()=>document.getElementById('omwx').textContent")
+        w = pg.evaluate("()=>document.querySelector('#omwx span').textContent")   # 210: チップには時刻(別の要素 .omck)も入る。天気の文は span
         if ok: chk('E 実況が取れたときはチップに実況(7℃・湿度50%・くもり)', w == 'ニューヨーク 7℃・湿度50%・くもり', w)
         else: chk('E 取れないときは平年値で表示を欠かさない', w.startswith('ニューヨーク ') and w.endswith('・平年値') and '湿度' in w, w)
         pg.close()
