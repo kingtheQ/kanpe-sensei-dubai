@@ -45,15 +45,17 @@ for pg in PAGES:
 w = rd('world/index.html')
 chk('W1 world: モード選択UI(5つ。087で4つ目・106で5つ目を追加)と kd_prefs_v1 への保存(mode だけをマージ)', w.count('class="mopt"') == 5 and "PREFKEY='kd_prefs_v1'" in w and 'p.mode=m' in w and 'function modeSave(' in w)
 chk('W2 world: モード名・説明が土台の設定と同じ', all(x in w for x in ['カンペモード', '耳学＆カンペモード', '耳学モード', '文字のカンペを見て言う', '相手は音だけ。自分の答えはカンペあり', '全部、音だけ。耳と口だけで旅する']))
-m = re.search(r"var OPENING_NARRATION='([^']*)'", w)
-nar = m.group(1) if m else ''
-chk('W3 world: ナレーション文案が定数 OPENING_NARRATION 1か所にあり、キングの下書きの文の内容と一致(句読点の差は許容)', bool(m) and all(k in nar for k in KING_TEXT) and w.count('OPENING_NARRATION=') == 1, nar[:40])
+# タスク211(キング指摘 2026-12-13): 説明は短くし、機械の読み上げをやめて字幕だけにした。文案は OPENING_LINES の1か所
+m = re.search(r"var OPENING_LINES=\[(.*?)\];", w, re.S)
+LINES = re.findall(r"'([^']*)'", m.group(1)) if m else []
+nar = ''.join(LINES)
+chk('W3 world: 説明の文案は定数 OPENING_LINES 1か所(211で短く: 6行・140字以内)。下書きの要点(ようこそ・キング・ルル・世界一周・声に出す・助けてくれる・いってらっしゃい)を残す', bool(m) and len(LINES) == 6 and len(nar) <= 140 and all(k in nar for k in ['ようこそ', 'キング', 'ルル', '世界一周', '声に出す', '助けてくれます', 'いってらっしゃい']) and w.count('OPENING_LINES=') == 1, nar[:40])
 def strip_p(t): return re.sub(r'[、。！？!?,.\s]', '', t)
 KING = 'ようこそ！空港えいご物語へ！これからあなたはキングとして、相棒のルルと一緒に世界一周の旅にでます。ルルはあなたをサポートしてくれる。キングとして大きな声で口の筋肉を鍛える、その耳で音を聞いて相手のリズムを体感してください。ただそれだけ。はじめて聞く英語は、意味がわからなくて戸惑うかもしれません。でも、キングの使命はひたすら発音すること。言えないときは、相棒のルルが助けてくれます。やっていて、意味がわからないし、合っているかも分からないと思うでしょう。でも安心してください。あなたの耳と口の筋肉が、自然に覚えていきます。気にしないで、どんどん世界を旅してください。楽しんでいってらっしゃい！'
-chk('W3b world: 文案は句読点を除いて下書きと完全一致(書き換え・要約なし)', strip_p(nar) == strip_p(KING))
-chk('W4 world: 再生は playOpeningNarration() 1つ・ja-JP の speechSynthesis・停止は stopOpeningNarration(画面を離れる・pagehide)・差し替え用の OPENING_NARRATION_AUDIO',
-    w.count('function playOpeningNarration(') == 1 and "u.lang='ja-JP'" in w and "addEventListener('pagehide',stopOpeningNarration)" in w and 'OPENING_NARRATION_AUDIO' in w and 'CHANT.leave();stopOpeningNarration()' in w)
-chk('W5 world: 語りの文字は画面に出さない(定数は speechSynthesis と音声ファイルにだけ渡す)', w.count('OPENING_NARRATION') - w.count('OPENING_NARRATION_AUDIO') - w.count('OPENING_NARRATION=') <= 3 and 'textContent=OPENING_NARRATION' not in w and 'innerHTML=OPENING_NARRATION' not in w)
+chk('W3b world: 文案は下書き(074)より短い(211: 296字→半分以下)', 0 < len(strip_p(nar)) <= len(strip_p(KING)) // 2)
+chk('W4 world: 再生は playOpeningNarration() 1つ・機械の読み上げは使わない(211)・停止は stopOpeningNarration(画面を離れる・pagehide)・差し替え用の OPENING_NARRATION_AUDIO',
+    w.count('function playOpeningNarration(') == 1 and "u.lang='ja-JP'" not in w and "addEventListener('pagehide',stopOpeningNarration)" in w and 'OPENING_NARRATION_AUDIO' in w and 'CHANT.leave();stopOpeningNarration()' in w)
+chk('W5 world: 211: 説明は字幕(#narrSub)に1行ずつ出す', 'id="narrSub"' in w and 'box.textContent=t' in w)
 ui_text = ' '.join(re.findall(r'MODES74=\[\[(.*?)\]\];', rd('tour/index.html'))) + ' ' + ' '.join(re.findall(r'<b>(.*?)</b><small>(.*?)</small>', w)[0]) + nar
 chk('W6 画面に「勉強・テスト・測定・復習」等の言葉がない(モード名・説明・語りも含む)', not any(x in ui_text + ' '.join(re.findall(r'<b>(.*?)</b>|<small>(.*?)</small>', w)[0]) for x in FORBID))
 chk('W7 chant: 語りのあいだ一時停止する口(narr)がある', 'function narr(on)' in rd('tour/index.html') and 'function narr(on)' in w)
@@ -213,7 +215,11 @@ with sync_playwright() as pw:
     chk('S1b こえをださない＋耳学: 時間判定で自分の番が通り、先へ進む', q.evaluate("()=>__T.G.ti") > ph0 or q.evaluate("()=>__T.G.phase") in ('pass', 'npc'), q.evaluate("()=>[__T.G.ti,__T.G.phase]"))
     ctx.close()
     # ---- 動作6: world のモード選択・保存・引き継ぎ・語り ----
-    NARR_INIT = "window.__ssp=[];window.__aud=[];try{speechSynthesis.speak=function(u){window.__ssp.push({t:u.text,lang:u.lang});setTimeout(function(){if(u.onend)u.onend({})},__NARRMS)};speechSynthesis.cancel=function(){window.__ssc=(window.__ssc||0)+1}}catch(e){}window.__NARRMS=8;"
+    # 211: 説明は字幕だけ。__NARRMS は説明全体の長さ(6行に等分)。流れた回数は __ssp、止めた回数は __ssc。読み上げが呼ばれたら __tts に残る
+    NARR_INIT = ("window.__ssp=[];window.__aud=[];window.__tts=[];try{speechSynthesis.speak=function(u){window.__tts.push(u.text)};speechSynthesis.cancel=function(){}}catch(e){}window.__NARRMS=8;"
+                 "document.addEventListener('DOMContentLoaded',function(){if(typeof NARR_MS==='undefined')return;NARR_MS.perCh=0;NARR_MS.min=NARR_MS.max=Math.max(1,Math.round(__NARRMS/6));"
+                 "var p=playOpeningNarration,q=stopOpeningNarration;playOpeningNarration=function(){var r=p.apply(this,arguments);window.__ssp.push({t:OPENING_NARRATION,lang:'sub'});return r};"
+                 "stopOpeningNarration=function(){if(NARR.on)window.__ssc=(window.__ssc||0)+1;return q.apply(this,arguments)}})")
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT)
     ctx.add_init_script("try{if(!sessionStorage.getItem('__pf')){sessionStorage.setItem('__pf','1');localStorage.setItem('kd_prefs_v1',JSON.stringify({bgm:55,silent:1}))}}catch(e){}")
     pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(300); open_set190(pg)
@@ -228,12 +234,12 @@ with sync_playwright() as pw:
     pg.evaluate("()=>localStorage.setItem('kd_prefs_v1','{broken')"); pg.reload(); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200); open_set190(pg)
     st = pg.evaluate("()=>[].map.call(document.querySelectorAll('#mSel .mopt'),function(b){return b.getAttribute('aria-checked')})")
     chk('T4 保存が壊れていてもカンペモード(0)を既定として扱い、エラーにならない', st == ['true', 'false', 'false', 'false', 'false'], st)
-    # せつめいを きく
+    # せつめいを みる(211で改名)
     pg.evaluate("()=>{window.__ssp.length=0}"); pg.click('#cNarr'); pg.wait_for_timeout(300)
     ssp = pg.evaluate("()=>window.__ssp")
-    chk('N1 「せつめいを きく」で日本語(ja-JP)のナレーションが流れる・文案はキングの下書き(句読点を除いて一致)', len(ssp) == 1 and ssp[0]['lang'] == 'ja-JP' and strip_p(ssp[0]['t']) == strip_p(KING), ssp)
+    chk('N1 「せつめいを みる」で説明の字幕が流れる(211: 声は出さない)・文案は OPENING_LINES', len(ssp) == 1 and ssp[0]['t'] == nar and pg.evaluate("()=>window.__tts.length") == 0, ssp)
     chk('N2 聞き直しではゲームは始まらない(設定の画面のまま)', pg.url.endswith('/world/index.html') and pg.evaluate("()=>!document.getElementById('sSet').hidden"))
-    chk('N3 語りの文字は画面に出ていない', '空港えいご物語へ' not in pg.evaluate("()=>document.body.innerText").replace('空港えいご物語\n', ''))
+    chk('N3 211: 流し終えたら字幕は消えている', pg.evaluate("()=>document.getElementById('narrSub').hidden"))
     ctx.close()
     # 語りのあいだ、タイトルのチャント(050)は一時停止し、語りが終わったら続きから(まだタイトルにいる場合)
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT.replace('window.__NARRMS=8', 'window.__NARRMS=2500'))
@@ -248,14 +254,14 @@ with sync_playwright() as pw:
     pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.wait_for_timeout(200)
     pg.click('#cNew'); pass_set190(pg); pg.wait_for_timeout(400)
     ssp = pg.evaluate("()=>window.__ssp")
-    chk('N4 「はじめから」を押すと語りが始まる(語りの最中はまだタイトルにいて「すすむ」だけが出る)', len(ssp) == 1 and '/world/' in pg.url and pg.evaluate("()=>!document.getElementById('cmdNarr').hidden"), (ssp[:1] and ssp[0]['lang'], pg.url))
+    chk('N4 「はじめから」を押すと説明の字幕が始まる(最中はまだタイトルにいて「すすむ」だけが出る)', len(ssp) == 1 and '/world/' in pg.url and pg.evaluate("()=>!document.getElementById('cmdNarr').hidden&&!document.getElementById('narrSub').hidden"), (len(ssp), pg.url))
     pg.wait_for_url('**/tour/**', timeout=8000)
     chk('N5 語りを聞き終えたら世界一周編(tour/)へ進む', '/tour/' in pg.url)
     ctx.close()
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT.replace('window.__NARRMS=8', 'window.__NARRMS=30000'))
     pg = ctx.new_page(); pg.goto(base + '/world/index.html'); pg.wait_for_timeout(800); pg.click('#startBtn'); pg.click('#cNew'); pass_set190(pg); pg.wait_for_timeout(300)
     c0 = pg.evaluate("()=>window.__ssc||0"); pg.click('#cGo'); pg.wait_for_url('**/tour/**', timeout=8000)
-    chk('N6 語りの途中で「すすむ」を押すと、語りは止まって(speechSynthesis.cancel)ゲームが始まる', pg.url.count('/tour/') == 1)
+    chk('N6 説明の途中で「すすむ」を押すと、説明は止まってゲームが始まる', pg.url.count('/tour/') == 1)
     ctx.close()
     # 「つづきから」では自動再生しない
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT)

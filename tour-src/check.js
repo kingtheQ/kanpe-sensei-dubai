@@ -208,6 +208,21 @@ function cidxSec(){
    inn.appendChild(rw)});
   box.appendChild(det)});
  return box}
+/* タスク211(キング決定 2026-12-13): 画面に出さない3語(復習・テスト・測定)が、このページの台詞・場面の説明・賢者の字幕・ヒント・いまの画面の文字に無いかを調べる。
+   語はページの文字に混ざらないよう、文字コードで持つ。点検パネル自身の文字は数えない */
+var NG211=['\u5fa9\u7fd2','\u30c6\u30b9\u30c8','\u6e2c\u5b9a'];
+function ng211scan(){var src=[],hits=[];
+ function add(name,v){try{src.push([name,typeof v==='string'?v:JSON.stringify(v)])}catch(e){}}
+ if(typeof DLG!=='undefined')Object.keys(DLG).forEach(function(k){add('DLG.'+k,DLG[k])});
+ if(typeof PBY!=='undefined')add('PBY',PBY);
+ if(typeof REVLINES!=='undefined')add('賢者の字幕',REVLINES);
+ if(typeof HINT211!=='undefined')add('羽田のヒント',HINT211.map(function(h){return h[1]}));
+ var keep=pan.hidden;pan.hidden=true;try{add('いまの画面',document.body.innerText||'')}catch(e){}pan.hidden=keep;
+ src.forEach(function(x){NG211.forEach(function(w){var i=x[1].indexOf(w);if(i>=0)hits.push(x[0]+': …'+x[1].slice(Math.max(0,i-12),i+w.length+12)+'…')})});
+ return {n:src.length,hits:hits}}
+function ng211sec(){var box=el('div','');box.appendChild(el('h3','','表に出さない3語の点検(211)'));
+ var out=el('p','','');var r=el('div','row');r.appendChild(sbtn('このページを調べる',function(){var x=ng211scan();out.textContent=x.hits.length?('見つかった: '+x.hits.length+'件 / '+x.hits.slice(0,8).join(' ／ ')):('見つかりませんでした(調べた所 '+x.n+'か所)')}));
+ box.appendChild(r);box.appendChild(out);return box}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
@@ -216,6 +231,7 @@ function build(){
  pan.appendChild(cidxSec());
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
+ pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
  if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');

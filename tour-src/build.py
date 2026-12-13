@@ -1421,7 +1421,7 @@ def wmap_rows():
             row += '#' if any(inside(lon, lat, pg) for pg in polys) else '.'
         rows.append(row)
     return rows
-WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False))   # タスク188: 逆再生の賢者の字幕と音声ファイル名
+WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chk165_index
@@ -1780,7 +1780,7 @@ def ev_patches(o):
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
     # ---- タスク138: カンペ画面の共通UI(世界一周編の全ページ)と、日本語カードの見た目(以前はナイロビのページにしか入っていなかった) ----
-    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css') + _rd('ui197.css'))   # タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
+    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css') + _rd('ui197.css') + _rd('ui211.css'))   # タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
     o = rep(o, "var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);",
             "var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);")
     # マイク: 押す相手のボタンが隠れた列にいても働く／カンペがある画面では、枠の右下に置く
@@ -1796,6 +1796,18 @@ def ev_patches(o):
     o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab');M.st='';return}",
             "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}")
     o = rep(o, "b.classList.add('on');document.body.classList.add('micfab');", "b.classList.add('on');document.body.classList.add('micfab');place(t,b);")
+    # ---- タスク211(キング指摘 2026-12-13): 四角いマイクボタンをやめ、大きなマイクのイラストをボタンにする。置き場所は場面の絵の右下。話すときは光る(ui211.css) ----
+    o = rep(o, "var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);",
+            "var cv=document.createElement('canvas');cv.width=16;cv.height=16;b.appendChild(cv);M.cv=cv;draw(cv,'idle',0);\n"
+            "  var im=new Image();im.alt='';im.className='mic211';im.onerror=function(){b.classList.remove('img211');if(im.parentNode)im.parentNode.removeChild(im)};im.src=(typeof ARTBASE!=='undefined'?ARTBASE:'assets/art/')+'mic-large-v1.png';b.insertBefore(im,cv);b.classList.add('img211');")   # 画像が読めないときは、元のドット絵(canvas)を出す
+    o = rep(o, " function place(t,b){var c=t&&t.closest&&t.closest('.microw')?",
+            " function stage211(b){var sv=document.getElementById('sceneView'),g=sv&&!sv.hidden&&sv.offsetParent!==null?sv.querySelector('.stage'):null;if(!g)return false;var q=g.getBoundingClientRect();if(q.height<60||q.width<120)return false;\n"
+            "  var a=document.getElementById('app');if(a&&a.classList.contains('shake')&&b.style.top)return true;\n"
+            "  b.style.left=Math.round(q.right-b.offsetWidth-6)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-6)+'px';b.style.right=b.style.bottom='auto';return true}\n"
+            " function place(t,b){if(stage211(b)){document.body.classList.remove('micin');document.body.classList.add('micstage');return}document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?")
+    o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}",
+            "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage');M.st='';return}")
+    o = rep(o, "if(blind)lb.appendChild(MICFAB.icon());", "")   # 耳学のカードの小さなマイク印(絵のマイクと2つになる)は出さない
     # タスク148: マイクが使えないとき(拒否・音声認識なし)は単語タップ(setupChips)に落ちる。長押し判定は撤去したので、大きなマイクのつなぎ直しは要らない
     # ---- タスク158: カンペの文字表示(B2・B3・B8)。元の fitCue(0.45倍まで縮めるだけ・中央ぞろえのまま)を fit158.js に置きかえる ----
     o = rep(o, "function fitCue(card){", "function fitCueOld(card){")
@@ -1910,7 +1922,7 @@ def common(o, tz):
     # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
     o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
     o = rep(o, "npcMsg(line,whoNow());say(line,.9,G.scene.pitch,", "npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,")
-    o = rep(o, " say(CLAR_SAY,.9,G.scene.pitch,", " sayNpc(CLAR_SAY,.9,G.scene.pitch,")   # タスク141: 聞き返しも話者本人の声
+    o = rep(o, " say(clarLine(heard),.9,G.scene.pitch,", " sayNpc(clarLine(heard),.9,G.scene.pitch,")   # タスク141: 聞き返しも話者本人の声。タスク211: 声は画面と同じ全文(clarLine)
     o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,(typeof AZV!=='undefined'&&AZV?AZV.ackRate(th,G.scene.pitch):1),G.scene.pitch,gd(")   # タスク173: 相槌。ルルが話し相手のときだけ決定値(1.15)、人間のNPCは1.0のまま
     o = rep(o, "  say(T.npc,.95,T.pitch||S.pitch,function(){", "  sayNpc(T.npc,.95,T.pitch||S.pitch,function(){")
     o = rep(o, "stopSay();say(text,rate,Math.min(2,PREF.pitch),cb?g(cb):null)}", "stopSay();sayLulu(text,AZV.luStd,Math.min(2,PREF.pitch),cb?g(cb):null)}")   # タスク170: フォニックス(PHO)のルルは .65/.7/.8/.9 の古い速さだった。決定値(.95→1.15)にそろえる(rate 引数は無視)
@@ -2107,8 +2119,11 @@ o = rep(o, "else if(k==='sparkle'){tone(1568", "else if(k==='pachime'){chime(t0,
 o = rep(o, "if(S.pl.id==='qplane'){worldAt('nairobi');", "if(S.pl.id==='qplane'){if(window.PA)PA.discard();worldAt('nairobi');")
 o = rep(o, "if(S.pl.id==='hplane'){worldAt('haneda');", "if(S.pl.id==='hplane'){if(window.PA)PA.discard();worldAt('haneda');")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode(save.ticket?(hdepOn()?'hdep':(hretOn()?'hret':'arr')):'sage');\n"
-        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){revStart()}},'tour')}if(window.__CHK){try{PBY.sage.menu.unshift(['(188) Sage: reverse voice','sage_rev'])}catch(e){}}\nvar phoQ")
+        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){revStart()}},'tour')}if(window.__CHK){try{PBY.sage.menu.unshift(['(211) Sage: first words','sage_rev'])}catch(e){}}\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056: ?check=1 のときだけ効く(専用の記録)
+# ---- タスク211: 羽田の日本語チュートリアル(場面ごとにルルのヒントを1つ。GO！が出る回=その場所の1回目だけ) ----
+o = rep(o, "function startScene(){", _rd('hint211.js') + "\nfunction startScene(){")
+o = rep(o, "if(!sk190){panel.appendChild(b);", "if(!sk190){hint211(S);panel.appendChild(b);")
 o = onemap_patch(o, 'tour', {'hdep': HND_DEP, 'hret': HRET, 'arr': ARR, 'stay': STAY, 'air': AIR, 'dep': NDEP, 'eikai': EIKAI})   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'index.html'), 'w', encoding='utf-8').write(o)

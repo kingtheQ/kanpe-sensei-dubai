@@ -124,18 +124,19 @@ PRICE = {
 }
 TICKET_NAME = {'star': 'Star Alliance', 'ow5': 'oneworld Explorer', 'ow4': 'oneworld Explorer'}
 
-# ---- タスク188: 最初の賢者の4行(キング確定 2026-12-12)。賢者は「この世に存在しない言葉」を話す: 固定音声(逆再生。tour/assets/snd/<f>)＋日本語字幕だけ。
-#      英文(en)は画面に出さず、TTS にもかけない(意味は字幕だけが運ぶ)。英文は記録と音声の作り直しのために残す ----
+# ---- タスク188: 最初の賢者の4行(キング確定 2026-12-12)。タスク211で逆再生をやめ、英文(en)を声で読み、日本語(jp)を字幕に出す ----
 SAGE_REV = [
-    dict(en="If they do not understand, that is where talking begins.", jp="伝わらないところから、会話は始まる。", f='sage_rev_1.mp3'),
-    dict(en="Enjoy every conversation.", jp="コミュニケーションを、楽しみなさい。", f='sage_rev_2.mp3'),
-    dict(en="What matters is the heart that tries to reach them.", jp="大切なのは、大きな声で伝えようとする、その気持ちだ。", f='sage_rev_3.mp3'),
-    dict(en="Words are for reaching people.", jp="言葉は、伝えるためにある。", f='sage_rev_4.mp3'),
-    # タスク208: 先生さがしの目的の一言(提案。キング確認待ち)。逆再生の音声ファイルはまだ無い(声の合成が使えない環境で作った)ので、字幕だけ(f=None)。音は後から sage_rev_5.mp3 を足せばよい
-    dict(en="On your journey, find the teacher of your own voice.", jp="旅の中で、自分の声の先生を見つけなさい。", f=None),
+    dict(en="If they do not understand, that is where talking begins.", jp="伝わらないところから、会話は始まる。"),
+    dict(en="Enjoy every conversation.", jp="コミュニケーションを、楽しみなさい。"),
+    dict(en="What matters is the heart that tries to reach them.", jp="大切なのは、大きな声で伝えようとする、その気持ちだ。"),
+    dict(en="Words are for reaching people.", jp="言葉は、伝えるためにある。"),
+    # タスク208: 先生さがしの目的の一言。タスク211(キング決定 2026-12-13)で、ほかの4行と同じく英語で読む
+    dict(en="On your journey, find the teacher of your own voice.", jp="旅の中で、自分の声の先生を見つけなさい。"),
 ]
-def rev_js():   # ページへは字幕と音声のファイル名だけを渡す(英文は渡さない)
-    return [dict(jp=x['jp'], f=x['f']) for x in SAGE_REV]   # f=None は字幕だけ(タスク208)
+# タスク211(キング決定 2026-12-13): 逆再生の声は怖く感じるので廃止。賢者はふつうの英語(ゆっくり)で en を読み、jp を字幕に出す。
+#   1行ごとの Next はやめ、読み終わったら自動で次の行へ(タップでも次へ)。逆再生の音声ファイルはキングの判断で削除した(2026-12-13)
+def rev_js():   # ページへは英文(声で読む)と字幕だけを渡す
+    return [dict(jp=x['jp'], en=x['en']) for x in SAGE_REV]
 
 # ---- タスク188: ルールはジャストインタイム。賢者・窓口・デスクのカードから外した決まりを、旅の途中で「初めて効く場面」でスタッフが1行で言う。
 #      (決まり, 場面ID, 何番目の相手の台詞か(0から), 台詞に必ず入る語(テストで確かめる), 理由)。どれもスター券の旅の場面(ow の旅には無い場面)。 ----

@@ -85,7 +85,7 @@ var FT=(function(){
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(L.open,function(){later(200,listen)})}
  function ui(){
-  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');
+  clearPanel();var box=el('div','ftbox'),hb=el('div','ftheard',''),fx=el('div','ftfix',''),row=el('div','row microw mic211row'),mic=el('button','btn',''),by=el('button','btn sub','Bye');   /* タスク211: 列のマイクは見せず(ui211.css)、絵のマイクが押す。microw=隠れていてもマイクの押し先になる印 */
   mic.type='button';mic.setAttribute('aria-label','Speak');mic.appendChild(MICFAB.icon());MICFAB.bind(mic);by.type='button';by.setAttribute('aria-label','Bye');
   mic.addEventListener('click',function(){if(!alive()||st.closing)return;
    /* 聞いている最中のタップ=「言い終わり」。たまった言葉があればすぐ送る。何も話していなければ聞き直す(最初から) */

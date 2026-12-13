@@ -156,7 +156,8 @@ var MICPIX=["...XXXXXX...","..XhggggggX.",".XhgXgXgXggX",".XgXgXgXgXgX",".Xggggg
 function declMicPix(box){var cv=document.createElement('canvas');cv.width=12;cv.height=17;var cx=cv.getContext('2d'),COL={X:'#3a2a1a',g:'#d8dce6',h:'#ffffff',m:'#8a8f9a',r:'#e8452c'};
  MICPIX.forEach(function(row,y){for(var x=0;x<row.length;x++){var c=COL[row.charAt(x)];if(c){cx.fillStyle=c;cx.fillRect(x,y,1,1)}}});box.appendChild(cv)}
 function declMic(act){
- var st=document.querySelector('#sceneView .stage');if(!st)return;declMicOff();
+ declMicOff();if(typeof MICFAB!=='undefined')return;   /* タスク211: 絵のマイク(#micFab)が同じ場所でボタンを兼ねるので、2つ目のマイクは出さない。下は MICFAB が無いときの保険 */
+ var st=document.querySelector('#sceneView .stage');if(!st)return;
  var box=el('div','declmic');box.setAttribute('aria-hidden','true');
  if(MICBIG_IMG){var im=new Image();im.alt='';im.onerror=function(){if(im.parentNode){box.removeChild(im);declMicPix(box)}};im.src=MICBIG_IMG;box.appendChild(im)}
  else declMicPix(box);
@@ -187,13 +188,15 @@ BGS.rtmap=function(ctx,S){
  if(S&&S.stp>0)T('STOPS '+S.stp+'/15',250,98,6,'#ffd36a')};
 
 /* ===== タスク188: 冒頭の再構成 =====
-   最初の賢者は英語を話さない。逆再生の固定音声(assets/snd/sage_rev_1〜4.mp3。TTS にはかけない)＋日本語字幕だけ。1行ごとにタップで進む。
-   音声が鳴らない(読めない・自動再生の制限・音オフ)ときも、字幕だけで進む(場面は止まらない)。この4行のあいだ、キングとルルは応答しない。
+   タスク211(キング決定 2026-12-13): 逆再生の声は廃止。賢者はふつうの英語をゆっくり読み(声は賢者の声 'sage'。Azure が使えなければ端末の読み上げ)、日本語訳を字幕に出す。
+   1行ごとの ▶ Next ボタンは置かない。読み終わったら少し間をおいて自動で次の行へ(さらっと流れる)。字幕の枠をタップしても次へ。
+   声が鳴らない(音オフ・読み上げなし)ときは、字幕の長さに合わせた時間で自動で進む(場面は止まらない)。このあいだ、キングとルルは応答しない。
    4行のあと、プレイヤーがチケットを本当に選ぶ(物としてのチケット2枚から1枚。star=スターアライアンス / ow=oneworld Explorer)。
    選んだ券は save.win.tk に置く(新しい鍵。古いセーブには無い＝従来どおりスター)。発券(win_pass)で save.ticket になり、旅の表(TRIP.setTicket)もそれになる。
    流れ: 賢者(逆再生4行) → チケットを選ぶ → 窓口へ(同意の1枚・宣言 win_decl・ルート数え・値段・読み上げ・名前) → 発券。
    夢の中の賢者(dream_1)は通常の英語のまま(ここでは触らない)。 */
-var REVLINES=/*REVLINES*/[],REVBASE='assets/snd/';
+var REVLINES=/*REVLINES*/[];
+var REV211={rate:.85,gap:650,min:2600,perCh:140,max:16000};   /* 賢者の速さ(ゆっくり)・読み終わりから次の行までの間・声なしのときの1行の時間(字幕の文字数×perCh、min〜max) */
 function revDlg(){DLG.sage_rev=DLG.sage_rev||{who:'Sage',story:0,bg:'sage',sp:'sage',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'rev'};
  DLG.win_pick=DLG.win_pick||{who:'Lulu',story:0,bg:'tdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick'}}
 revDlg();
@@ -202,28 +205,28 @@ function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)ret
 function pickDue(){var W=save.win;return pickOpen()&&!(W&&!W.done&&(W.tk==='star'||W.tk==='ow'))}
 function tkNow(){var W=save.win;return (W&&W.tk==='ow')?'ow':'star'}
 function revStart(){startVid(PBY.sage,'sage_rev','hub')}
-var REV={a:null};
-function revStop(){var a=REV.a;REV.a=null;if(a){try{a.onended=null;a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}}}
-function revPlay(i){revStop();var ok=false;if(!REVLINES[i].f){spSay=false;return false}   /* 208: 音のない行は字幕だけ */
- try{if(localStorage.getItem('kd_snd')==='off')return false}catch(e){}
- try{var a=new Audio(REVBASE+REVLINES[i].f);a.preload='auto';REV.a=a;
-  a.onended=function(){if(REV.a===a){spSay=false}};a.onerror=function(){if(REV.a===a){spSay=false}};
-  var p=a.play();ok=true;if(p&&p.catch)p.catch(function(){if(REV.a===a)spSay=false})}catch(e){spSay=false}
- return ok}
+function revSndOff(){try{return localStorage.getItem('kd_snd')==='off'}catch(e){return false}}
+function revMs(L){return Math.max(REV211.min,Math.min(REV211.max,String(L.jp||'').length*REV211.perCh))}
 function revScene(S){
  try{if(typeof CHANT!=='undefined')CHANT.stop()}catch(e){}   /* 最初の会話が始まったときと同じく、オープニングのチャントは止める(050) */
- var sid=G.sid,i=0;G.phase='rev';clearPanel();$m('tapHint').textContent='';
+ var sid=G.sid,i=0,tm=0,guard=0;G.phase='rev';clearPanel();$m('tapHint').textContent='';
+ function clr(){clearTimeout(tm);clearTimeout(guard)}
  function show(){
-  if(G.sid!==sid)return;
+  if(G.sid!==sid)return;clr();
+  var my=i,L=REVLINES[i];
   applyCtx({bg:'sage',who:'Sage',sp:'sage',hero:'blue',lulu:'plain',gold:0});
-  setMsgInstant(REVLINES[i].jp,'Sage');spSay=true;stopSay();revPlay(i);
-  clearPanel();var box=el('div','dqbox'),b=el('button','dq sel rvnext');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','','Next'));box.appendChild(b);panel.appendChild(box);
-  b.addEventListener('click',next)}
+  setMsgInstant(L.jp,'Sage');clearPanel();$m('tapHint').textContent='▼';
+  function after(ms){if(G.sid!==sid||G.phase!=='rev'||i!==my)return;spSay=false;clearTimeout(tm);tm=setTimeout(function(){if(i===my)next()},ms)}
+  stopSay();
+  if(L.en&&!revSndOff()){spSay=true;
+   say(L.en,REV211.rate,1,function(){after(REV211.gap)},'sage');
+   guard=setTimeout(function(){after(0)},Math.max(revMs(L),L.en.length*160+7000))}   /* 声の終わりが来ないときの保険 */
+  else{spSay=false;tm=setTimeout(function(){if(i===my)next()},revMs(L))}}
  var busy=false;
  function next(){if(G.sid!==sid||G.phase!=='rev'||busy)return;busy=true;setTimeout(function(){busy=false},250);
-  revStop();spSay=false;i++;
+  clr();stopSay();spSay=false;i++;
   if(i<REVLINES.length){show();return}
-  G.phase='revdone';clearPanel();
+  G.phase='revdone';clearPanel();$m('tapHint').textContent='';
   if(window.__CHK&&!pickOpen()){showMap();return}
   if(pickOpen()){pickRun(S);return}
   winStart()}
