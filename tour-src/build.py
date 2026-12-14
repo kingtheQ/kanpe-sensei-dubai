@@ -81,6 +81,7 @@ for x in data.D:
 print('who_en missing (日本語のまま残る札):', who_en.MISSING)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
 import event_data, window_data, doha_data, shop_data, merchant_data, lost_bag_data
+import amb236_data; amb236_data.check()   # タスク236: 場面ごとの環境音(表と作り方)
 import pick221_data   # タスク221: チケット選びの比較(公式で確認した数字だけ)
 for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS + merchant_data.VARIANTS + lost_bag_data.VARIANTS:   # タスク183: 商人(チューリッヒの「You again!」)も持ち越し／タスク182: 荷物ロストの手がかり
     ln = dl[sc]['lines'][2 * ti]
@@ -1974,6 +1975,10 @@ def common(o, tz):
     o = rep(o, "  if(!AC)return;clearTimeout(duckT);", "  if(window.__ambDuck)window.__ambDuck(flag);if(!AC)return;clearTimeout(duckT);")
     o = rep(o, "try{localStorage.setItem('kd_snd',v?'on':'off')}catch(e){}if(v){", "try{localStorage.setItem('kd_snd',v?'on':'off')}catch(e){}if(window.__ambSync)setTimeout(window.__ambSync,0);if(v){")
     o = rep(o, " var S=G.scene;\n if(d.story){S.turns.forEach(", " var S=G.scene;if(window.__ambScene)window.__ambScene(G.snd,d.bg);WX.scene(S);\n if(d.story){S.turns.forEach(")
+    # ---- タスク236: 環境音の音量は「おんがく」のつまみに合わせる。「まわりの おと」(PREF.amb、はじめは ON)で消せる ----
+    o = rep(o, " function setBgm(v){mv=.85*v/70;if(AC&&master)master.gain.value=mv}", " function setBgm(v){mv=.85*v/70;if(AC&&master)master.gain.value=mv;if(window.__ambSync)window.__ambSync()}")
+    o = rep(o, "var PREF={bgm:70,beat:80,", "var PREF={bgm:70,amb:1,beat:80,")
+    o = rep(o, "s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));", "s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));")
     # ---- 正式な絵(PNG)の相手(タスク131): 背景がコード描画の場面。speaker.png があって読めたら、その絵を足もと(pby)に描く。読めなければ今までのドット絵 ----
     o = rep(o, "  for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);\n   c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}\n  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;",
             "  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;\n"
@@ -2011,7 +2016,7 @@ def song_js():
 def pa_js():   # CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ。声は端末の中だけ(外へ送るコードなし)
     return _rd('pa.js').replace('/*PADATA*/null', J(dict((k, {'chunks': pa_data.chunks(k), 'text': pa_data.text(k)}) for k in pa_data.VARIANTS)))
 def chant_js(base): return _rd('chant.js').replace('/*CHANTBASE*/', base)   # タイトルのチャント(タスク050): world/(開始・ループ)と tour/(続きから)に同じものを入れる
-def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel)
+def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel).replace("/*AMB236*/null", J(amb236_data.js_table()))   # タスク236: 場面ごとの環境音の表
 
 # ---- タスク168: 161の練習(合宿の場面 camp_demo1 と口の形 mth)を動かすための差しこみ。tour/ と13都市ページの両方で使う(同じ文字列を機械的に配る) ----
 def break184_patches(o):

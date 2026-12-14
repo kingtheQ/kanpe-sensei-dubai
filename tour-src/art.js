@@ -1032,35 +1032,48 @@ function artExtra(cf){var a=[],i;if(cf.seat&&cf.seat.ca)a.push(cf.seat.ca.n);if(
  if(cf.npcS)for(var k in cf.npcS)a.push(cf.npcS[k]);if(cf.dep)a=a.concat(artDepNames(cf.dep));return a}
 function artSpKey(){if(!speaker)return null;for(var k in SP)if(SP[k]===speaker)return k;return null}
 /* ============================================================
-   場面の環境音(タスク028): 場面→音の対応表 + 再生の口 + ミュート。音源ファイルは素材パック第2弾で納品する
-   - src が空のカテゴリは何も鳴らさない(いまは全部空)。入れるときは tour/assets/amb/ に置いて src にファイル名を書く
-   - 音量は会話の音声より十分小さく(vol 0.1前後)。ミュートは今ある音の設定(🔊/🔇、kd_snd)と同じ。マイクで聞いている間は止める
+   場面の環境音(タスク236。028 で作った口 __ambGo/__ambScene/__ambDuck/__ambSync をそのまま使う)
+   - 場面→音の表(AMB236)は build.py が tour-src/amb236_data.py から入れる。音は tour/assets/amb/ (amb236_gen.py がコードで作ったもの)
+   - 鳴るのは場面の中だけ。地図(231 の地図の音楽)・歩いている間・カール・発音教室・カラオケでは鳴らさない
+   - Web Audio で鳴らす(iPhone は音声ファイルの音量を変えられないため)。ファイルは「のりしろ+1周+のりしろ」で、a〜b をくり返す
+   - 音量: ファイルで小さく作ってあり、設定の「おんがく」つまみに合わせて上下。「まわりの おと」(PREF.amb)と 🔇(kd_snd)で消える。マイクで聞いている間は 0
    ============================================================ */
 var AMBBASE=ARTBASE.replace(/art\/$/,'amb/');
-var AMB={
- airport:{src:'',vol:.10,note:'空港(入国・手荷物・チェックイン・ゲート): ざわめきと遠いアナウンス'},
- outdoor:{src:'',vol:.10,note:'空港の外(タクシー乗り場など): 夜風と遠い車の音'},
- cafe:{src:'',vol:.10,note:'カフェ・店: 食器の小さな音と話し声'},
- lounge:{src:'',vol:.08,note:'ラウンジ: ごく静かな空調'},
- hotel:{src:'',vol:.08,note:'ホテル・室内: 静かな室内'},
- cabin:{src:'',vol:.12,note:'機内: 低いエンジン音'},
- street:{src:'',vol:.10,note:'街・スーク: 遠い人ごみ'},
- sea:{src:'',vol:.10,note:'海ぞい: 波'}};
-/* 場面の音の名前(場所の snd) → カテゴリ */
-var AMBSND={info:'airport',hall:'airport',tdesk:'airport',map:'airport',nbo:'airport',doh:'airport',cafe:'cafe',costa:'cafe',mall:'cafe',s34:'cafe',
- rvn:'airport',ath:'airport',zur:'airport',hon:'airport',ahlan:'lounge',hotel:'hotel',room:'hotel',home:'hotel',sage:'hotel',vault:'hotel',mosque:'hotel',atop:'cabin',souk:'street',city:'street',dohc:'street',
- beach:'sea',marina:'sea',fountain:'outdoor',safari:'outdoor'};
-/* 背景の名前 → カテゴリ(場所の音と食いちがうとき、こちらが先) */
-var AMBBG={taxi:'outdoor',dtaxi:'outdoor',rbus:'outdoor',ataxi:'outdoor',acafe:'street',ashop:'street',ahotel:'hotel',ztram:'outdoor',zcafe:'street',zshop:'street',zhotel:'hotel',fcafe:'street',fshop:'street',fhotel:'hotel',lcafe:'street',lshop:'street',lhotel:'hotel',hnstreet:'street',scafe:'street',sshop:'street',shotel:'hotel',hnhotel:'hotel',cabinQ:'cabin',cabin:'cabin',chotel:'hotel',cbreak:'hotel'};
-var ambEl=null,ambCat=null,ambDuck=false;
-function ambOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
-function ambApply(){var c=ambCat&&AMB[ambCat];
- if(!c||!c.src||!ambOn()||ambDuck||document.hidden){if(ambEl){try{ambEl.pause()}catch(e){}}return}
- var u=/^(data:|https?:)/.test(c.src)?c.src:AMBBASE+c.src;
- if(!ambEl||ambEl._u!==u){if(ambEl){try{ambEl.pause()}catch(e){}}ambEl=new Audio(u);ambEl.loop=true;ambEl._u=u}
- ambEl.volume=c.vol;var p=ambEl.play();if(p&&p.catch)p.catch(function(){})}
-window.__ambGo=function(kind){ambCat=AMBSND[kind]||null;ambApply()};
-window.__ambScene=function(kind,bg){ambCat=AMBBG[bg]||AMBSND[kind]||null;ambApply()};
-window.__ambDuck=function(f){ambDuck=!!f;ambApply();if(window.__songSync)window.__songSync()};   /* マイクで聞いているあいだは、曲(タスク049)も止める */
-window.__ambSync=ambApply;window.__AMB=AMB;
-document.addEventListener('visibilitychange',ambApply);
+var AMB236=/*AMB236*/null;
+var AMB_LEVEL=.8;
+var ambAC=null,ambOut=null,ambNow=null,ambWant=null,ambKind=null,ambDuck=false,ambT=0,ambBufs={},ambUse=[],ambWait={};
+function ambPref(k,d){try{if(typeof PREF!=='undefined'&&PREF&&typeof PREF[k]==='number')return PREF[k]}catch(e){}return d}
+function ambOn(){try{if(localStorage.getItem('kd_snd')==='off')return false}catch(e){}return ambPref('amb',1)!==0}
+function ambVol(){return Math.max(0,Math.min(1.5,ambPref('bgm',70)/70))*AMB_LEVEL}
+/* いまの場面の音の名前。① 場面の id の決まり ② 場所の id と背景 ③ 場所の id ④ 背景。場面の外では鳴らさない */
+function ambKeyFor(kind){var T=AMB236;if(!T)return null;
+ if(typeof G==='undefined'||!G||!G.scene||(G.view!=='scene'&&G.view!=='cliff'))return (kind&&T.kind[kind])||null;   /* 場面の外: 旅の休養日の海(Snd.go('beach'))だけ */
+ var S=G.scene,v=String(S.vid||''),pl=(S.pl&&S.pl.id)||S.id||'',bg=(S.d&&S.d.bg)||(S.ctx&&S.ctx.bg)||'',i;
+ for(i=0;i<T.vid.length;i++)if(new RegExp(T.vid[i][0]).test(v))return T.vid[i][1];
+ return T.pb[pl+'|'+bg]||T.pl[pl]||T.bg[bg]||null}
+function ambCtx(){if(ambAC)return ambAC;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+ try{ambAC=new C();ambOut=ambAC.createGain();ambOut.gain.value=0;ambOut.connect(ambAC.destination)}catch(e){ambAC=null}return ambAC}
+function ambLevel(){if(!ambOut)return;var v=ambDuck?0:ambVol(),t=ambAC.currentTime;try{ambOut.gain.cancelScheduledValues(t);ambOut.gain.setTargetAtTime(v,t,ambDuck?.08:.25)}catch(e){ambOut.gain.value=v}}
+function ambLoad(k,cb){if(ambBufs[k]){cb(ambBufs[k]);return}if(ambWait[k]){ambWait[k].push(cb);return}ambWait[k]=[cb];
+ var done=function(b){var w=ambWait[k]||[];delete ambWait[k];if(!b)return;ambBufs[k]=b;ambUse.push(k);while(ambUse.length>4){var o=ambUse.shift();if(!ambNow||ambNow.k!==o)delete ambBufs[o]}w.forEach(function(f){f(b)})};
+ try{fetch(AMBBASE+AMB236.snd[k].f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){ambAC.decodeAudioData(ab,done,function(){done(null)})}).catch(function(){done(null)})}catch(e){done(null)}}
+function ambStop(){var n=ambNow;ambNow=null;if(!n)return;try{var t=ambAC.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(0,t,.25);n.src.stop(t+1.2)}catch(e){try{n.src.stop()}catch(e2){}}}
+function ambStart(k,buf){var s=AMB236.snd[k];ambStop();
+ var src=ambAC.createBufferSource(),g=ambAC.createGain(),t=ambAC.currentTime;src.buffer=buf;src.loop=true;src.loopStart=s.a;src.loopEnd=Math.min(s.b,buf.duration);
+ g.gain.value=0;src.connect(g);g.connect(ambOut);src.start(t,s.a+Math.random()*(src.loopEnd-s.a)*.9);g.gain.setTargetAtTime(1,t,.3);ambNow={k:k,src:src,g:g}}
+function ambApply(){ambT=0;var k=ambKind===null?null:ambKeyFor(ambKind);
+ if(!ambOn()||document.hidden)k=null;ambWant=k;
+ if(!k){ambStop();if(ambAC&&document.hidden){try{ambAC.suspend()}catch(e){}}return}
+ if(!ambCtx())return;if(ambAC.state==='suspended'&&!document.hidden){try{var r=ambAC.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}
+ ambLevel();if(ambNow&&ambNow.k===k)return;
+ ambLoad(k,function(b){if(ambWant===k&&!(ambNow&&ambNow.k===k))ambStart(k,b)})}
+/* 同じ一瞬に何度呼ばれても、最後の状態で1回だけ決める(場面の切りかえで G.scene が入れかわってから見る) */
+function ambSched(){if(!ambT)ambT=setTimeout(ambApply,0)}
+window.__ambGo=function(kind){ambKind=kind||null;ambSched()};
+window.__ambScene=function(kind){if(kind)ambKind=kind;else if(ambKind===null)ambKind='scene';ambSched()};
+window.__ambDuck=function(f){ambDuck=!!f;ambLevel();if(window.__songSync)window.__songSync()};   /* マイクで聞いているあいだは、曲(タスク049)も止める */
+window.__ambSync=function(){ambSched()};
+window.__AMB={table:AMB236,keyFor:ambKeyFor,now:function(){return ambNow?ambNow.k:null},want:function(){return ambWant},on:ambOn,vol:ambVol,duck:function(){return ambDuck}};
+function ambUnlock(){if(ambWant&&ambCtx()&&ambAC.state==='suspended'&&!document.hidden){try{var r=ambAC.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}}
+['pointerdown','touchend','click','keydown'].forEach(function(e){document.addEventListener(e,ambUnlock,true)});
+document.addEventListener('visibilitychange',function(){ambApply();if(!document.hidden)ambUnlock()});

@@ -116,5 +116,5 @@ chk('旅の骨組み: MODEGRP の arr/dep/city に zurich', "zurich:'zur_arr'" i
 chk('旅の骨組み(157): スター券の LEGS に FCO→ZRH・ZRH→FRA の鉄道区間が続けてある', re.search(r"\['FCO','ZRH','[^']+',\d+\],\['ZRH','FRA','[^']+',\d+\]", re.search(r"var LEGS=\{.*?\n var ROWS", tj, re.S).group(0)) is not None)
 chk('チェックモード: ローマのページからチューリッヒへ・チューリッヒのページからローマへ(タスク199: 全都市インデックスの並びで隣り合う)', _adjacent('rome', 'zurich') and "'次の都市'" in open(os.path.join(ROOT, 'tour/rome/index.html'), encoding='utf-8').read() and "'前の都市'" in zu)
 chk('つなぎ: ローマの出発(rom_dep_*)の次にチューリッヒ到着(旅の骨組みの IMPL に FCO と ZRH・まとまり rom_dep と zur_arr が両方ある)', re.search(r"var IMPL=\{[^}]*FCO:1[^}]*ZRH:1", tj) is not None and 'rom_dep:' in tj and 'zur_arr:' in tj)
-chk('トラム・カフェ・おみやげ・ホテルの環境音の対応(AMBBG)と snd zur', "ztram:'outdoor'" in zu and "zur:'airport'" in zu and "snd:'zur'" in zu)
+chk('トラム・カフェ・おみやげ・ホテルの環境音の対応(タスク236の表)と snd zur', '"ztram": "zur-street"' in zu and '"zcafe": "cafe"' in zu and '"zhotel": "room"' in zu and "snd:'zur'" in zu)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)

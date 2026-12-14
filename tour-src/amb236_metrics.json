@@ -1,0 +1,470 @@
+{
+ "ath-street": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -16.79,
+  "period": 60.0,
+  "rms_db": -36.45,
+  "seam_corr": 0.9959,
+  "seconds": 60.6
+ },
+ "ath-taverna": {
+  "above4k": 1e-05,
+  "bytes": 122853,
+  "peak_db": -18.45,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9971,
+  "seconds": 30.6
+ },
+ "ath-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -19.82,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9973,
+  "seconds": 60.6
+ },
+ "bkk-market": {
+  "above4k": 1e-05,
+  "bytes": 122853,
+  "peak_db": -20.65,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9959,
+  "seconds": 30.6
+ },
+ "bkk-river": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -15.65,
+  "period": 60.0,
+  "rms_db": -37.26,
+  "seam_corr": 0.9974,
+  "seconds": 60.6
+ },
+ "bkk-street": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -17.39,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.997,
+  "seconds": 60.6
+ },
+ "bkk-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -21.67,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9935,
+  "seconds": 60.6
+ },
+ "cabin": {
+  "above4k": 0.00023,
+  "bytes": 242807,
+  "peak_db": -18.11,
+  "period": 60.0,
+  "rms_db": -35.43,
+  "seam_corr": 0.989,
+  "seconds": 60.6
+ },
+ "cafe": {
+  "above4k": 1e-05,
+  "bytes": 122853,
+  "peak_db": -20.92,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9945,
+  "seconds": 30.6
+ },
+ "classroom": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -25.08,
+  "period": 30.0,
+  "rms_db": -43.45,
+  "seam_corr": 0.9997,
+  "seconds": 30.6
+ },
+ "doh-corniche": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -22.21,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9994,
+  "seconds": 30.6
+ },
+ "doh-souq": {
+  "above4k": 1e-05,
+  "bytes": 122853,
+  "peak_db": -19.08,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9973,
+  "seconds": 30.6
+ },
+ "doh-street": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -21.96,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9981,
+  "seconds": 30.6
+ },
+ "doh-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -22.09,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9958,
+  "seconds": 60.6
+ },
+ "fra-station": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -18.9,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9967,
+  "seconds": 60.6
+ },
+ "fra-street": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -16.02,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9966,
+  "seconds": 60.6
+ },
+ "hnd-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -19.91,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9953,
+  "seconds": 60.6
+ },
+ "hnl-hotel": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -21.9,
+  "period": 30.0,
+  "rms_db": -36.45,
+  "seam_corr": 1.0,
+  "seconds": 30.6
+ },
+ "hnl-sea": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -18.97,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9988,
+  "seconds": 30.6
+ },
+ "hnl-street": {
+  "above4k": 2e-05,
+  "bytes": 122853,
+  "peak_db": -21.51,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9923,
+  "seconds": 30.6
+ },
+ "hnl-terminal": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -20.3,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9936,
+  "seconds": 60.6
+ },
+ "lis-street": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -15.85,
+  "period": 60.0,
+  "rms_db": -36.59,
+  "seam_corr": 0.9979,
+  "seconds": 60.6
+ },
+ "lis-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -21.13,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9961,
+  "seconds": 60.6
+ },
+ "lon-station": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -19.91,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9961,
+  "seconds": 60.6
+ },
+ "lon-street": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -16.32,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9974,
+  "seconds": 60.6
+ },
+ "lon-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -19.89,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9947,
+  "seconds": 60.6
+ },
+ "lounge": {
+  "above4k": 1e-05,
+  "bytes": 122853,
+  "peak_db": -24.6,
+  "period": 30.0,
+  "rms_db": -40.44,
+  "seam_corr": 0.9942,
+  "seconds": 30.6
+ },
+ "metro": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -17.57,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9977,
+  "seconds": 60.6
+ },
+ "nbo-cafe": {
+  "above4k": 1e-05,
+  "bytes": 122853,
+  "peak_db": -20.74,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9955,
+  "seconds": 30.6
+ },
+ "nbo-market": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -17.09,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9973,
+  "seconds": 60.6
+ },
+ "nbo-outside": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -20.82,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9954,
+  "seconds": 60.6
+ },
+ "nbo-savanna": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -21.33,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.998,
+  "seconds": 30.6
+ },
+ "nbo-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -20.83,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9951,
+  "seconds": 60.6
+ },
+ "nyc-hotel": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -22.61,
+  "period": 30.0,
+  "rms_db": -36.45,
+  "seam_corr": 1.0,
+  "seconds": 30.6
+ },
+ "nyc-street": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -19.35,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9971,
+  "seconds": 60.6
+ },
+ "nyc-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -19.86,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9941,
+  "seconds": 60.6
+ },
+ "rom-station": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -20.6,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9966,
+  "seconds": 60.6
+ },
+ "rom-street": {
+  "above4k": 4e-05,
+  "bytes": 242807,
+  "peak_db": -18.06,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9869,
+  "seconds": 60.6
+ },
+ "rom-terminal": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -21.56,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9939,
+  "seconds": 60.6
+ },
+ "room": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -28.62,
+  "period": 30.0,
+  "rms_db": -44.44,
+  "seam_corr": 0.9985,
+  "seconds": 30.6
+ },
+ "rvn-indoor": {
+  "above4k": 2e-05,
+  "bytes": 122853,
+  "peak_db": -15.68,
+  "period": 30.0,
+  "rms_db": -38.53,
+  "seam_corr": 0.999,
+  "seconds": 30.6
+ },
+ "rvn-snow": {
+  "above4k": 5e-05,
+  "bytes": 122853,
+  "peak_db": -15.72,
+  "period": 30.0,
+  "rms_db": -37.18,
+  "seam_corr": 0.9992,
+  "seconds": 30.6
+ },
+ "rvn-terminal": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -20.38,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9945,
+  "seconds": 60.6
+ },
+ "sage": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -27.59,
+  "period": 30.0,
+  "rms_db": -40.44,
+  "seam_corr": 0.9989,
+  "seconds": 30.6
+ },
+ "sin-bay": {
+  "above4k": 1e-05,
+  "bytes": 122853,
+  "peak_db": -15.76,
+  "period": 30.0,
+  "rms_db": -37.11,
+  "seam_corr": 0.9972,
+  "seconds": 30.6
+ },
+ "sin-hawker": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -18.05,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9953,
+  "seconds": 60.6
+ },
+ "sin-terminal": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -20.97,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9965,
+  "seconds": 60.6
+ },
+ "syd-harbour": {
+  "above4k": 1e-05,
+  "bytes": 242807,
+  "peak_db": -15.79,
+  "period": 60.0,
+  "rms_db": -36.61,
+  "seam_corr": 0.9929,
+  "seconds": 60.6
+ },
+ "syd-terminal": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -21.1,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9945,
+  "seconds": 60.6
+ },
+ "train": {
+  "above4k": 0.0,
+  "bytes": 122853,
+  "peak_db": -17.46,
+  "period": 30.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9978,
+  "seconds": 30.6
+ },
+ "zur-station": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -19.58,
+  "period": 60.0,
+  "rms_db": -36.44,
+  "seam_corr": 0.9948,
+  "seconds": 60.6
+ },
+ "zur-street": {
+  "above4k": 0.0,
+  "bytes": 242807,
+  "peak_db": -15.98,
+  "period": 60.0,
+  "rms_db": -36.55,
+  "seam_corr": 0.9975,
+  "seconds": 60.6
+ }
+}

@@ -957,7 +957,7 @@ function mm231K(city){var D=mm231D(),c=D.cities[city];
  function bSched(){if(!AC||!bTm)return;while(bNext<AC.currentTime+.35){bPlay(bStep%8,bNext);bNext+=.3;bStep++}}
  function beatStop(){if(bTm){clearInterval(bTm);bTm=null}}
  function beatStart(fr){bFric=fr!==false;beatStop();if(!on||!init())return false;try{AC.resume()}catch(e){}bStep=0;bNext=AC.currentTime+.12;bTm=setInterval(bSched,100);bSched();return true}
- function setBgm(v){mv=.85*v/70;if(AC&&master)master.gain.value=mv}
+ function setBgm(v){mv=.85*v/70;if(AC&&master)master.gain.value=mv;if(window.__ambSync)window.__ambSync()}
  function setBeat(v){bvol=v/100;if(bg)bg.gain.value=bvol}
  document.addEventListener('visibilitychange',function(){if(document.hidden)beatStop()});
  function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}
@@ -4194,7 +4194,7 @@ function campDone(){
  showCue();var st=panel.querySelector('.stat');if(st){st.className='stat ok';st.textContent='おわり！'}}
 
 /* ---------- せってい(どのページからでも ひらける) ---------- */
-var PREF={bgm:70,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0,intro:0,setSeen:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) 4=耳学(サポートカンペ付き)2(106) */
+var PREF={bgm:70,amb:1,beat:80,voice:100,rate:1,silent:0,big:0,pitch:1.6,mode:0,intro:0,setSeen:0},PREFKEY='kd_prefs_v1';   /* mode(タスク074): 0=カンペ(既定) 1=耳学＆カンペ 2=耳学 3=耳学(サポートカンペ付き・087) 4=耳学(サポートカンペ付き)2(106) */
 try{var p0=JSON.parse(localStorage.getItem(PREFKEY)||'null');if(p0&&typeof p0==='object')Object.keys(PREF).forEach(function(k){if(typeof p0[k]==='number'&&isFinite(p0[k]))PREF[k]=p0[k]})}catch(e){}
 if(PREF.mode!==1&&PREF.mode!==2&&PREF.mode!==3&&PREF.mode!==4)PREF.mode=0;
 function prefSave(){try{localStorage.setItem(PREFKEY,JSON.stringify(PREF))}catch(e){}}
@@ -4234,7 +4234,7 @@ function openSettings(){
  mh.addEventListener('click',function(){mp.hidden=false;mh.hidden=true;mh.setAttribute('aria-expanded','true')});mc.addEventListener('click',function(){mp.hidden=true;mh.hidden=false;mh.setAttribute('aria-expanded','false');mh.focus()});s0.appendChild(mh);s0.appendChild(mp);b.appendChild(s0);
  function mdSync(){md.textContent=MODES74[PREF.mode]?MODES74[PREF.mode][1]:''}mdSync();[].forEach.call(mg.querySelectorAll('button'),function(x){x.addEventListener('click',mdSync)});
  var s1=sSec('こえ');s1.appendChild(sToggle('こえを ださない モード','マイクを つかわず、聞いて・読んで・タップで すすむ。電車や お店の中でも あそべる','silent'));b.appendChild(s1);
- var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
+ var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
  var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','ニューヨークのの かいわ：'+dn+' / '+TOUR_IDS.length));b.appendChild(s5);
@@ -8195,38 +8195,51 @@ function artExtra(cf){var a=[],i;if(cf.seat&&cf.seat.ca)a.push(cf.seat.ca.n);if(
  if(cf.npcS)for(var k in cf.npcS)a.push(cf.npcS[k]);if(cf.dep)a=a.concat(artDepNames(cf.dep));return a}
 function artSpKey(){if(!speaker)return null;for(var k in SP)if(SP[k]===speaker)return k;return null}
 /* ============================================================
-   場面の環境音(タスク028): 場面→音の対応表 + 再生の口 + ミュート。音源ファイルは素材パック第2弾で納品する
-   - src が空のカテゴリは何も鳴らさない(いまは全部空)。入れるときは tour/assets/amb/ に置いて src にファイル名を書く
-   - 音量は会話の音声より十分小さく(vol 0.1前後)。ミュートは今ある音の設定(🔊/🔇、kd_snd)と同じ。マイクで聞いている間は止める
+   場面の環境音(タスク236。028 で作った口 __ambGo/__ambScene/__ambDuck/__ambSync をそのまま使う)
+   - 場面→音の表(AMB236)は build.py が tour-src/amb236_data.py から入れる。音は tour/assets/amb/ (amb236_gen.py がコードで作ったもの)
+   - 鳴るのは場面の中だけ。地図(231 の地図の音楽)・歩いている間・カール・発音教室・カラオケでは鳴らさない
+   - Web Audio で鳴らす(iPhone は音声ファイルの音量を変えられないため)。ファイルは「のりしろ+1周+のりしろ」で、a〜b をくり返す
+   - 音量: ファイルで小さく作ってあり、設定の「おんがく」つまみに合わせて上下。「まわりの おと」(PREF.amb)と 🔇(kd_snd)で消える。マイクで聞いている間は 0
    ============================================================ */
 var AMBBASE=ARTBASE.replace(/art\/$/,'amb/');
-var AMB={
- airport:{src:'',vol:.10,note:'空港(入国・手荷物・チェックイン・ゲート): ざわめきと遠いアナウンス'},
- outdoor:{src:'',vol:.10,note:'空港の外(タクシー乗り場など): 夜風と遠い車の音'},
- cafe:{src:'',vol:.10,note:'カフェ・店: 食器の小さな音と話し声'},
- lounge:{src:'',vol:.08,note:'ラウンジ: ごく静かな空調'},
- hotel:{src:'',vol:.08,note:'ホテル・室内: 静かな室内'},
- cabin:{src:'',vol:.12,note:'機内: 低いエンジン音'},
- street:{src:'',vol:.10,note:'街・スーク: 遠い人ごみ'},
- sea:{src:'',vol:.10,note:'海ぞい: 波'}};
-/* 場面の音の名前(場所の snd) → カテゴリ */
-var AMBSND={info:'airport',hall:'airport',tdesk:'airport',map:'airport',nbo:'airport',doh:'airport',cafe:'cafe',costa:'cafe',mall:'cafe',s34:'cafe',
- rvn:'airport',ath:'airport',zur:'airport',hon:'airport',ahlan:'lounge',hotel:'hotel',room:'hotel',home:'hotel',sage:'hotel',vault:'hotel',mosque:'hotel',atop:'cabin',souk:'street',city:'street',dohc:'street',
- beach:'sea',marina:'sea',fountain:'outdoor',safari:'outdoor'};
-/* 背景の名前 → カテゴリ(場所の音と食いちがうとき、こちらが先) */
-var AMBBG={taxi:'outdoor',dtaxi:'outdoor',rbus:'outdoor',ataxi:'outdoor',acafe:'street',ashop:'street',ahotel:'hotel',ztram:'outdoor',zcafe:'street',zshop:'street',zhotel:'hotel',fcafe:'street',fshop:'street',fhotel:'hotel',lcafe:'street',lshop:'street',lhotel:'hotel',hnstreet:'street',scafe:'street',sshop:'street',shotel:'hotel',hnhotel:'hotel',cabinQ:'cabin',cabin:'cabin',chotel:'hotel',cbreak:'hotel'};
-var ambEl=null,ambCat=null,ambDuck=false;
-function ambOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
-function ambApply(){var c=ambCat&&AMB[ambCat];
- if(!c||!c.src||!ambOn()||ambDuck||document.hidden){if(ambEl){try{ambEl.pause()}catch(e){}}return}
- var u=/^(data:|https?:)/.test(c.src)?c.src:AMBBASE+c.src;
- if(!ambEl||ambEl._u!==u){if(ambEl){try{ambEl.pause()}catch(e){}}ambEl=new Audio(u);ambEl.loop=true;ambEl._u=u}
- ambEl.volume=c.vol;var p=ambEl.play();if(p&&p.catch)p.catch(function(){})}
-window.__ambGo=function(kind){ambCat=AMBSND[kind]||null;ambApply()};
-window.__ambScene=function(kind,bg){ambCat=AMBBG[bg]||AMBSND[kind]||null;ambApply()};
-window.__ambDuck=function(f){ambDuck=!!f;ambApply();if(window.__songSync)window.__songSync()};   /* マイクで聞いているあいだは、曲(タスク049)も止める */
-window.__ambSync=ambApply;window.__AMB=AMB;
-document.addEventListener('visibilitychange',ambApply);
+var AMB236={"snd": {"cabin": {"f": "cabin.mp3", "a": 0.3, "b": 60.3}, "classroom": {"f": "classroom.mp3", "a": 0.3, "b": 30.3}, "lounge": {"f": "lounge.mp3", "a": 0.3, "b": 30.3}, "room": {"f": "room.mp3", "a": 0.3, "b": 30.3}, "train": {"f": "train.mp3", "a": 0.3, "b": 30.3}, "metro": {"f": "metro.mp3", "a": 0.3, "b": 60.3}, "cafe": {"f": "cafe.mp3", "a": 0.3, "b": 30.3}, "sage": {"f": "sage.mp3", "a": 0.3, "b": 30.3}, "hnd-terminal": {"f": "hnd-terminal.mp3", "a": 0.3, "b": 60.3}, "nbo-terminal": {"f": "nbo-terminal.mp3", "a": 0.3, "b": 60.3}, "nbo-outside": {"f": "nbo-outside.mp3", "a": 0.3, "b": 60.3}, "nbo-market": {"f": "nbo-market.mp3", "a": 0.3, "b": 60.3}, "nbo-savanna": {"f": "nbo-savanna.mp3", "a": 0.3, "b": 30.3}, "nbo-cafe": {"f": "nbo-cafe.mp3", "a": 0.3, "b": 30.3}, "doh-terminal": {"f": "doh-terminal.mp3", "a": 0.3, "b": 60.3}, "doh-street": {"f": "doh-street.mp3", "a": 0.3, "b": 30.3}, "doh-souq": {"f": "doh-souq.mp3", "a": 0.3, "b": 30.3}, "doh-corniche": {"f": "doh-corniche.mp3", "a": 0.3, "b": 30.3}, "rvn-terminal": {"f": "rvn-terminal.mp3", "a": 0.3, "b": 60.3}, "rvn-snow": {"f": "rvn-snow.mp3", "a": 0.3, "b": 30.3}, "rvn-indoor": {"f": "rvn-indoor.mp3", "a": 0.3, "b": 30.3}, "ath-terminal": {"f": "ath-terminal.mp3", "a": 0.3, "b": 60.3}, "ath-street": {"f": "ath-street.mp3", "a": 0.3, "b": 60.3}, "ath-taverna": {"f": "ath-taverna.mp3", "a": 0.3, "b": 30.3}, "rom-terminal": {"f": "rom-terminal.mp3", "a": 0.3, "b": 60.3}, "rom-street": {"f": "rom-street.mp3", "a": 0.3, "b": 60.3}, "rom-station": {"f": "rom-station.mp3", "a": 0.3, "b": 60.3}, "zur-station": {"f": "zur-station.mp3", "a": 0.3, "b": 60.3}, "zur-street": {"f": "zur-street.mp3", "a": 0.3, "b": 60.3}, "fra-station": {"f": "fra-station.mp3", "a": 0.3, "b": 60.3}, "fra-street": {"f": "fra-street.mp3", "a": 0.3, "b": 60.3}, "hnl-terminal": {"f": "hnl-terminal.mp3", "a": 0.3, "b": 60.3}, "hnl-street": {"f": "hnl-street.mp3", "a": 0.3, "b": 30.3}, "hnl-hotel": {"f": "hnl-hotel.mp3", "a": 0.3, "b": 30.3}, "hnl-sea": {"f": "hnl-sea.mp3", "a": 0.3, "b": 30.3}, "syd-terminal": {"f": "syd-terminal.mp3", "a": 0.3, "b": 60.3}, "syd-harbour": {"f": "syd-harbour.mp3", "a": 0.3, "b": 60.3}, "sin-terminal": {"f": "sin-terminal.mp3", "a": 0.3, "b": 60.3}, "sin-hawker": {"f": "sin-hawker.mp3", "a": 0.3, "b": 60.3}, "sin-bay": {"f": "sin-bay.mp3", "a": 0.3, "b": 30.3}, "nyc-terminal": {"f": "nyc-terminal.mp3", "a": 0.3, "b": 60.3}, "nyc-street": {"f": "nyc-street.mp3", "a": 0.3, "b": 60.3}, "nyc-hotel": {"f": "nyc-hotel.mp3", "a": 0.3, "b": 30.3}, "lis-terminal": {"f": "lis-terminal.mp3", "a": 0.3, "b": 60.3}, "lis-street": {"f": "lis-street.mp3", "a": 0.3, "b": 60.3}, "lon-station": {"f": "lon-station.mp3", "a": 0.3, "b": 60.3}, "lon-street": {"f": "lon-street.mp3", "a": 0.3, "b": 60.3}, "lon-terminal": {"f": "lon-terminal.mp3", "a": 0.3, "b": 60.3}, "bkk-terminal": {"f": "bkk-terminal.mp3", "a": 0.3, "b": 60.3}, "bkk-street": {"f": "bkk-street.mp3", "a": 0.3, "b": 60.3}, "bkk-river": {"f": "bkk-river.mp3", "a": 0.3, "b": 60.3}, "bkk-market": {"f": "bkk-market.mp3", "a": 0.3, "b": 30.3}}, "pl": {"sage": "sage", "ticket": "sage", "hcheckin": "hnd-terminal", "hsec": "hnd-terminal", "hexit": "hnd-terminal", "hgate": "hnd-terminal", "hboard": "hnd-terminal", "hplane": "cabin", "hreturn": "hnd-terminal", "hndschool": "classroom", "immig": "nbo-terminal", "bag": "nbo-terminal", "sim": "nbo-terminal", "taxi": "nbo-outside", "hsong": "lounge", "hroom": "room", "market": "nbo-market", "safari": "nbo-savanna", "java": "nbo-cafe", "art": "nbo-cafe", "qcheckin": "nbo-terminal", "nsec": "nbo-terminal", "lounge": "lounge", "duty": "nbo-terminal", "gate": "nbo-terminal", "qplane": "cabin", "eikai": "nbo-cafe", "camp": "classroom", "dimmig": "doh-terminal", "dbag": "doh-terminal", "dsim": "doh-terminal", "dride": "doh-street", "calley": "doh-souq", "chotel": "room", "csouq": "doh-souq", "crest": "cafe", "cbreak": "room", "ccorn": "doh-corniche", "dcounter": "doh-terminal", "dsouth": "doh-terminal", "dtrain": "train", "dnorth": "lounge", "dgate": "doh-terminal", "dohschool": "classroom", "rimmig": "rvn-terminal", "rbag": "rvn-terminal", "rlobby": "rvn-terminal", "rwifi": "rvn-terminal", "rbus": "rvn-snow", "rvil": "rvn-snow", "rpost": "rvn-indoor", "rsanta": "rvn-indoor", "rrein": "rvn-snow", "rhotel": "rvn-indoor", "rchk": "rvn-terminal", "rsec": "rvn-terminal", "rshop": "rvn-terminal", "rahk": "rvn-indoor", "rgate": "rvn-terminal", "rvnschool": "classroom", "aimmig": "ath-terminal", "ataxi": "ath-street", "ametro": "metro", "acafe": "ath-taverna", "ashop": "ath-street", "ahotel": "room", "acheck": "ath-terminal", "adepimm": "ath-terminal", "agate": "ath-terminal", "athschool": "classroom", "mbag": "rom-terminal", "minfo": "rom-terminal", "mtaxi": "rom-street", "mtrain": "rom-station", "mcafe": "rom-street", "mshop": "rom-street", "mhotel": "room", "mdtick": "rom-station", "mdplat": "rom-station", "mdtrain": "train", "romschool": "classroom", "zarr": "zur-station", "zlock": "zur-station", "ztram": "zur-street", "zinfo": "zur-station", "zcafe": "cafe", "zshop": "zur-street", "zhotel": "room", "zboard": "zur-station", "zticket": "zur-station", "ztrain": "train", "zurschool": "classroom", "farr": "fra-station", "fbakery": "cafe", "ftram": "fra-station", "finfo": "fra-station", "fcafe": "cafe", "fshop": "fra-street", "fhotel": "room", "fboard": "fra-station", "fticket": "fra-station", "ftrain": "train", "fraschool": "classroom", "hnform": "hnl-terminal", "hnbag": "hnl-terminal", "hnlei": "hnl-terminal", "hntrolley": "hnl-street", "hncafe": "hnl-street", "hnshop": "hnl-street", "hnhotel": "hnl-hotel", "hnboard": "hnl-terminal", "hnticket": "hnl-terminal", "hngate": "hnl-terminal", "hncliff": "hnl-sea", "hnlschool": "classroom", "simmig1": "syd-terminal", "simmig2": "syd-terminal", "squar": "syd-terminal", "strain": "metro", "scafe": "syd-harbour", "sshop": "syd-harbour", "shotel": "room", "scheck": "syd-terminal", "sexit": "syd-terminal", "sgate": "syd-terminal", "sydschool": "classroom", "sgimm1": "sin-terminal", "sgimm2": "sin-terminal", "sgcust": "sin-terminal", "sgmrt": "metro", "sghawk": "sin-hawker", "sgstreet": "sin-bay", "sghotel": "room", "sgktv": "lounge", "sgcheck": "sin-terminal", "sgboard": "sin-terminal", "sggate": "sin-terminal", "sinschool": "classroom", "nyimmig": "nyc-terminal", "nybag": "nyc-terminal", "nycust": "nyc-terminal", "nytaxi": "nyc-street", "nycafe": "nyc-street", "nyshop": "nyc-street", "nyhotel": "nyc-hotel", "nyboard": "nyc-terminal", "nyticket": "nyc-terminal", "nygate": "nyc-terminal", "nycschool": "classroom", "limmig": "lis-terminal", "lbag": "lis-terminal", "lmetro": "metro", "lcafe": "lis-street", "lshop": "lis-street", "lhotel": "room", "lcheck": "lis-terminal", "ldepexit": "lis-terminal", "lgate": "lis-terminal", "lisschool": "classroom", "uarr": "lon-station", "utube": "metro", "uinfo": "lon-station", "ubag": "lon-station", "ucafe": "lon-street", "ushop": "lon-street", "uhotel": "room", "udboard": "lon-terminal", "udtick": "lon-terminal", "udgate": "lon-terminal", "lonschool": "classroom", "kimm2": "bkk-terminal", "kimm1": "bkk-terminal", "ktaxi": "bkk-street", "krail": "train", "kpier": "bkk-river", "kcafe": "bkk-market", "khotel": "room", "kdtax": "bkk-terminal", "kdcheck": "bkk-terminal", "kdgate": "bkk-terminal", "bkkschool": "classroom"}, "pb": {"dride|dmetro": "metro", "dgate|dcabin": "cabin", "dnorth|dorch": "doh-terminal", "eikai|schoolK": "classroom"}, "vid": [["^dream", "sage"], ["^(hnd|nbo)_ev_(ca|meal|f_captain|f1_ribbon)", "cabin"], ["^(hnd|nbo)_plane", "cabin"], ["_sch_[fm]\\d", "classroom"]], "bg": {"schoolK": "classroom", "campK": "classroom", "cabinQ": "cabin", "cabinT": "cabin", "sage": "sage", "tdesk": "sage", "rtmap": "sage"}, "kind": {"beach": "hnl-sea"}};
+var AMB_LEVEL=.8;
+var ambAC=null,ambOut=null,ambNow=null,ambWant=null,ambKind=null,ambDuck=false,ambT=0,ambBufs={},ambUse=[],ambWait={};
+function ambPref(k,d){try{if(typeof PREF!=='undefined'&&PREF&&typeof PREF[k]==='number')return PREF[k]}catch(e){}return d}
+function ambOn(){try{if(localStorage.getItem('kd_snd')==='off')return false}catch(e){}return ambPref('amb',1)!==0}
+function ambVol(){return Math.max(0,Math.min(1.5,ambPref('bgm',70)/70))*AMB_LEVEL}
+/* いまの場面の音の名前。① 場面の id の決まり ② 場所の id と背景 ③ 場所の id ④ 背景。場面の外では鳴らさない */
+function ambKeyFor(kind){var T=AMB236;if(!T)return null;
+ if(typeof G==='undefined'||!G||!G.scene||(G.view!=='scene'&&G.view!=='cliff'))return (kind&&T.kind[kind])||null;   /* 場面の外: 旅の休養日の海(Snd.go('beach'))だけ */
+ var S=G.scene,v=String(S.vid||''),pl=(S.pl&&S.pl.id)||S.id||'',bg=(S.d&&S.d.bg)||(S.ctx&&S.ctx.bg)||'',i;
+ for(i=0;i<T.vid.length;i++)if(new RegExp(T.vid[i][0]).test(v))return T.vid[i][1];
+ return T.pb[pl+'|'+bg]||T.pl[pl]||T.bg[bg]||null}
+function ambCtx(){if(ambAC)return ambAC;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+ try{ambAC=new C();ambOut=ambAC.createGain();ambOut.gain.value=0;ambOut.connect(ambAC.destination)}catch(e){ambAC=null}return ambAC}
+function ambLevel(){if(!ambOut)return;var v=ambDuck?0:ambVol(),t=ambAC.currentTime;try{ambOut.gain.cancelScheduledValues(t);ambOut.gain.setTargetAtTime(v,t,ambDuck?.08:.25)}catch(e){ambOut.gain.value=v}}
+function ambLoad(k,cb){if(ambBufs[k]){cb(ambBufs[k]);return}if(ambWait[k]){ambWait[k].push(cb);return}ambWait[k]=[cb];
+ var done=function(b){var w=ambWait[k]||[];delete ambWait[k];if(!b)return;ambBufs[k]=b;ambUse.push(k);while(ambUse.length>4){var o=ambUse.shift();if(!ambNow||ambNow.k!==o)delete ambBufs[o]}w.forEach(function(f){f(b)})};
+ try{fetch(AMBBASE+AMB236.snd[k].f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){ambAC.decodeAudioData(ab,done,function(){done(null)})}).catch(function(){done(null)})}catch(e){done(null)}}
+function ambStop(){var n=ambNow;ambNow=null;if(!n)return;try{var t=ambAC.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(0,t,.25);n.src.stop(t+1.2)}catch(e){try{n.src.stop()}catch(e2){}}}
+function ambStart(k,buf){var s=AMB236.snd[k];ambStop();
+ var src=ambAC.createBufferSource(),g=ambAC.createGain(),t=ambAC.currentTime;src.buffer=buf;src.loop=true;src.loopStart=s.a;src.loopEnd=Math.min(s.b,buf.duration);
+ g.gain.value=0;src.connect(g);g.connect(ambOut);src.start(t,s.a+Math.random()*(src.loopEnd-s.a)*.9);g.gain.setTargetAtTime(1,t,.3);ambNow={k:k,src:src,g:g}}
+function ambApply(){ambT=0;var k=ambKind===null?null:ambKeyFor(ambKind);
+ if(!ambOn()||document.hidden)k=null;ambWant=k;
+ if(!k){ambStop();if(ambAC&&document.hidden){try{ambAC.suspend()}catch(e){}}return}
+ if(!ambCtx())return;if(ambAC.state==='suspended'&&!document.hidden){try{var r=ambAC.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}
+ ambLevel();if(ambNow&&ambNow.k===k)return;
+ ambLoad(k,function(b){if(ambWant===k&&!(ambNow&&ambNow.k===k))ambStart(k,b)})}
+/* 同じ一瞬に何度呼ばれても、最後の状態で1回だけ決める(場面の切りかえで G.scene が入れかわってから見る) */
+function ambSched(){if(!ambT)ambT=setTimeout(ambApply,0)}
+window.__ambGo=function(kind){ambKind=kind||null;ambSched()};
+window.__ambScene=function(kind){if(kind)ambKind=kind;else if(ambKind===null)ambKind='scene';ambSched()};
+window.__ambDuck=function(f){ambDuck=!!f;ambLevel();if(window.__songSync)window.__songSync()};   /* マイクで聞いているあいだは、曲(タスク049)も止める */
+window.__ambSync=function(){ambSched()};
+window.__AMB={table:AMB236,keyFor:ambKeyFor,now:function(){return ambNow?ambNow.k:null},want:function(){return ambWant},on:ambOn,vol:ambVol,duck:function(){return ambDuck}};
+function ambUnlock(){if(ambWant&&ambCtx()&&ambAC.state==='suspended'&&!document.hidden){try{var r=ambAC.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}}
+['pointerdown','touchend','click','keydown'].forEach(function(e){document.addEventListener(e,ambUnlock,true)});
+document.addEventListener('visibilitychange',function(){ambApply();if(!document.hidden)ambUnlock()});
 /* ===== 世界の友達とスマホチャット(タスク123。設計の正本: TASK.md 2026-11-29) =====
    友達A(A国で友達になる)から、次の国Bに着いたときにチャットが届く。チャットは「イベントの誘い＋最後にさりげない一言の忠告」。
    そのあとBで本当に困りごとが起き(チャットを読んだあと)、最後にAの友達のイベントへ行く。場面そのものは fr_data.py(fr_<A>_meet/_trouble/_event)。
