@@ -146,10 +146,8 @@ def _scene(c, t):
                 O('japan', "I am from Japan.", "", card='日本', ico='🗾', rep=("Japan! " + react, "")),
                 O('world', "We are traveling around the world.", "", card='旅', ico='🌏', rep=("Around the world! " + react, ""))],
                cards=1),
-            (style, "", star(reply), ""),
-            (bye, "", star("Thank you. See you again!"), ""),
-        ],
-        words=[], conv=1, flow2=1, school=1)
+        ],   # タスク242: あいさつ2往復のあと、メニュー(フリートーク・レッスン・帰る。cafe242.js)。3・4番目(ひとこと・さようなら)は「帰る」と予備の話題で使う
+        words=[], conv=1, flow2=1, school=1, freetalk=1, cafe242=1)
 
 
 def add(D):
@@ -209,7 +207,7 @@ def payload(root):
     t = {}
     for x in TEACHERS:
         assert os.path.exists(os.path.join(root, 'tour', 'assets', 'art', x['art'] + '.png')), x['art']
-        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=zoom(x['id']), hd=HEAD[x['id']])   # hd: タスク232(カールの画面で頭の大きさをそろえる)
+        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=zoom(x['id']), hd=HEAD[x['id']], by=x['line'][3])   # by: タスク242(英会話カフェの「帰る」のあとの先生の別れの一言)   # hd: タスク232(カールの画面で頭の大きさをそろえる)
     c = {}
     for cc in CITIES:
         code, key, page, jp, en, f, m, par, bgf = cc

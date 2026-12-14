@@ -2,7 +2,7 @@
 
 正本は `docs/voice-assignment.md`（声のプール）と `tour-src/speaker_gender.py`（絵の性別の登録）。このファイルは `python3 tour-src/build.py` が作り直す（手で直さない）。
 
-- 声が決まった話者: **254人**（全 261人）。表に行が無い話者（商人）は従来の読み上げのままです。
+- 声が決まった話者: **255人**（全 262人）。表に行が無い話者（商人）は従来の読み上げのままです。
 - 性別は絵の登録（根拠の記号: n=ファイル名・表示名 / v=絵を見て判断 / g=絵を見て判断(曖昧=推測) / h=コード描画の髪型 / w=表示名 / p=絵に手がかりが無く pitch から推測）。声の性別は全員これに一致。
 - プロ役（CA・入国審査・検疫・保安検査・空港係員・ホテル・案内・駅員）は標準ロケール(en-US/GB/AU/CA)の声＋通常の速さ(rate 1.0)。地元の人の役はその国のロケール・ゆっくり(.95)。
 - 推測で性別を決めた話者（根拠 g / p）: **35人**
@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|
 | sage | 達人賢者 | en-GB-AlfieNeural | - | 男(n) | 達人賢者（タスク134・PM指定の第一候補。加工なし） |
 | lulu | Lulu | en-US-AnaNeural | - | 女(n) | ルル専用（キング決定。ピッチ-6%） |
-| eikai_teacher | 英会話カフェの先生 | en-GB-ThomasNeural | - | 男(n) | 英会話カフェの先生専用（キング決定。加工なし） |
+| eikai_teacher | 英会話カフェの先生 / Teacher | en-GB-ThomasNeural | - | 男(n) | 英会話カフェの先生専用（キング決定。加工なし） |
 | camp | Lulu | （なし・従来の読み上げ） | - | - | 割り当て表に行が無い（従来の読み上げのまま） |
 | fr_doh | Khalid | en-IN-PrabhatNeural | 0.95 | 男(v) | 友達は1人1声で固定（出身国=doh・絵の性別に合う声。全場面・チャットで同じ声） |
 | fr_rvn | Aino | en-IE-EmilyNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=rvn・絵の性別に合う声。全場面・チャットで同じ声） |
@@ -28,6 +28,7 @@
 | fr_syd | Liam | en-AU-WilliamNeural | 0.95 | 男(g) | 友達は1人1声で固定（出身国=syd・絵の性別に合う声。全場面・チャットで同じ声） |
 | fr_sin | Mei Ling | en-SG-LunaNeural | 0.95 | 女(g) | 友達は1人1声で固定（出身国=sin・絵の性別に合う声。全場面・チャットで同じ声） |
 | fr_bkk | Malee | en-HK-YanNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=bkk・絵の性別に合う声。全場面・チャットで同じ声） |
+| fr_nbo | Amani | en-KE-AsiliaNeural | 0.95 | 女(v) | 友達は1人1声で固定（出身国=nbo・絵の性別に合う声。全場面・チャットで同じ声） |
 | fr_n_rvn | Local woman | en-GB-HollieNeural | 0.95 | 女(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
 | fr_n_ath | Man in the crowd | en-GB-ElliotNeural | 0.95 | 男(n) | その国の声から |
 | fr_n_rom | Friendly man | en-GB-NoahNeural | 0.95 | 男(n) | その国の声から |
@@ -85,7 +86,7 @@
 | sec_n2 | 保安検査の係員 | en-GB-OliviaNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | qr_crew | Qatar Airwaysの客室乗務員 | en-AU-JoanneNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | qr_crew2 | Qatar Airwaysの客室乗務員 | en-AU-CarlyNeural | 1.00 | 女(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
-| ev_runner | Traveler | en-KE-AsiliaNeural | 0.95 | 女(p) | その国の声から |
+| ev_runner | Traveler | en-TZ-ImaniNeural | 0.95 | 女(p) | その国の声から／隣の話者と声が重ならないよう別の声へ |
 | ev_wet | Traveler | en-KE-ChilembaNeural | 0.95 | 男(p) | その国の声から |
 | ev_phone | Qatar Airways | en-GB-AbbiNeural | 1.00 | 女(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | ev_trav3 | Traveler | en-KE-AsiliaNeural | 0.95 | 女(n) | その国の声から |

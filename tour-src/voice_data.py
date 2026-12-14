@@ -226,6 +226,8 @@ def pools(table):
     return allv
 
 
+# タスク242: あとから足した友達(ナイロビの歌手)は、ほかの話者の声が玉突きで動かないよう「友達だけの声」にしない(ケニアの女性の声。ほかの話者は今までの声のまま。隣り合う場面の重なりは避ける)
+FR_SHARED = ('fr_nbo',)
 FR_TABLE = {'hon': 'hnl'}   # 友達・困りごとの国コード(fr_data) → 表の国コード(ホノルルだけ違う)
 
 
@@ -364,7 +366,7 @@ def build_map(D, table=None, sp_info=None, order=None):
         tiers.append(('その国の声から' + ('(標準ロケール)' if pro else ''), [x['voice'] for x in rest]))
         tiers.append(('標準ロケールの声から(その国の表の標準の声では足りない・無い)' if pro else '近いロケールの声から(その国の表の声では足りない)', [x['voice'] for x in ext]))
         hard = set(out[k] for k in nb[key] if k in out)
-        soft = set(out[k] for k in grp[key] if k in out) | set(fv.values())   # 同じ区画の話者と、友達の声(友達だけの声にしておく)
+        soft = set(out[k] for k in grp[key] if k in out) | set(v for k_, v in fv.items() if k_ not in FR_SHARED)   # 同じ区画の話者と、友達の声(友達だけの声にしておく。FR_SHARED の友達は除く)
         pick = None; how = ''
         for soft_on in (True, False):
             for lab, vs in tiers:

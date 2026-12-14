@@ -191,7 +191,7 @@ function songListen(pl){
  /* 歌手・ルル・キングの短いやりとり。読み上げて表示するだけ(マイクなし・採点なし)。タップで早送りできる */
  function songLine(i){
   var L=d.after[i];
-  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){if(G.sid===sid)leave241()});return}   /* タスク241: ロビーから来たらロビーへ */
+  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){if(G.sid!==sid)return;if(typeof evGate==='function'&&evGate('song','hsong',function(){leave241()}))return;leave241()});return}   /* タスク241: ロビーから来たらロビーへ。タスク242: その前に、まだ友達でなければ歌手と友達になる場面(fr_nbo_meet) */
   clearPanel();G.phase='listen';
   if(L.w==='singer'){speaker=SP.singer;luTalk=false}
   else if(L.w==='lulu'){speaker=null;luTalk=true}

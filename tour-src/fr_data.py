@@ -70,6 +70,14 @@ FRIENDS = [
  dict(code='bkk', name='Malee', city='Bangkok', img='friend-bangkok', host='hnd', mus='fr_bell',
       meet=dict(key='kpier', art='bkk_street1', bg='kpier', x=1030),
       tr=None, evt=None),
+ # タスク242(キングの指摘12): ナイロビのホテルの歌のショーの歌手を、14人目の友達にする。ショー(nbo_song)が終わったあと、その場(夜のプールサイド)で友達になり、
+ #   次の国ドーハに着くとチャットが届く(chost)。ドーハでの困りごと・イベントは作らない(バンコクの友達と同じ「チャットだけ」の形)。
+ #   会う所は歌の場面(song.js)の終わり。evGate('song','hsong',…) で起こす(at='song'。ロビーのほかの場面(プール・バー)のあとには起きない)。
+ #   絵: 友達の絵が届くまで、歌手の絵(npc/s-stand-front.png)からマイクスタンドの台を除いた仮の絵(npc/fr19h108-nbo.png・fr-nbo.png)。art-fix-list に載せた。
+ #   他の13人の声が玉突きで変わらないよう、一覧の最後に置く(voice_data.friend_voices は一覧の順に声を決める)。
+ dict(code='nbo', name='Amani', city='Nairobi', img='friend-nairobi', host='doh', chost='doh', mus=None,
+      meet=dict(key='hsong', at='song', art=None, bg='npool', x=1060),
+      tr=None, evt=None),
 ]
 BY = dict((f['code'], f) for f in FRIENDS)
 
@@ -91,6 +99,7 @@ SIG = {
  'syd': ("Good on you, mate! The next coffee is on me!", "すごいね！次のコーヒーはおごるよ！"),
  'sin': ("Come hungry, and we will do the rest!", "おなかを空かせて来て。あとは任せて！"),
  'bkk': ("A garland is for luck, so wear it today and keep the luck with you.", "花飾りは幸運のおまもり。今日はこれを着けて、幸運を持っていってね。"),
+ 'nbo': ("Sing it once, and the song stays with you on every road.", "一度歌えば、歌はどの道でもいっしょにいるよ。"),
 }
 # 連絡先を聞く一言(その人の仕事に即した。「スマホはありますか」の13人同文をやめた)
 ASK = {
@@ -107,21 +116,23 @@ ASK = {
  'syd': ("Got a phone? I will message you a coffee heart.", "スマホある？コーヒーのハートをメッセージで送るよ。"),
  'sin': ("Can I message you when the chicken rice is hot?", "チキンライスが熱々になったら、メッセージしていい？"),
  'bkk': ("Shall I message you when you are back in Japan?", "日本にもどったら、メッセージしようか。"),
+ 'nbo': ("Can I message you when you get to the next city?", "次の町に着いたら、メッセージしてもいい？"),
 }
 # チャットの最後の一言 bye(CHAT)の日本語。友達になる場面の返しの後ろにつく
 BYE_JP = {
  'doh': "あなたのために、熱いカップを取っておくよ。", 'rvn': "いい願いごとを持ってきてね！", 'ath': "オパ！食卓が待っているよ。", 'rom': "デザートの分も空けておいてね！",
  'zur': "席を取っておくよ。", 'fra': "プレッツェルを多めに持っていくよ。", 'lon': "君のために1曲弾くよ。", 'lis': "いちばんおいしいのを取っておくよ。",
- 'nyc': "君のために、ゆっくりした曲を吹くよ。", 'hon': "深い呼吸を忘れないでね！", 'syd': "君にハートを作るよ。", 'sin': "ごはんは熱々だよ！", 'bkk': "よい空の旅を、友だち！"}
+ 'nyc': "君のために、ゆっくりした曲を吹くよ。", 'hon': "深い呼吸を忘れないでね！", 'syd': "君にハートを作るよ。", 'sin': "ごはんは熱々だよ！", 'bkk': "よい空の旅を、友だち！",
+ 'nbo': "君のために、もう一度歌うね。"}
 # タスク159: 場面の友達の絵は3ゾーン法で約1.9頭身にした fr19h<頭px>-<国>.png(作り方 tour-src/art/prep_friends159.py)。チャットのアイコンは元の fr-<国>.png のまま。
 # FR19_CHIN = 元絵(高さ210)の上端〜あごの線の下端の画素数(=頭px。整形後も頭は無加工なので同じ)。場面での大きさは chat.js の frArt が「キングの頭×1.04」にそろえる
-FR19_CHIN = {'ath': 92, 'bkk': 95, 'doh': 96, 'fra': 92, 'hon': 90, 'lis': 92, 'lon': 95, 'nyc': 95, 'rom': 91, 'rvn': 84, 'sin': 94, 'syd': 92, 'zur': 92}
+FR19_CHIN = {'nbo': 108, 'ath': 92, 'bkk': 95, 'doh': 96, 'fra': 92, 'hon': 90, 'lis': 92, 'lon': 95, 'nyc': 95, 'rom': 91, 'rvn': 84, 'sin': 94, 'syd': 92, 'zur': 92}
 def fr19(c): return 'fr19h%d-%s' % (FR19_CHIN[c], c)
 def fr19w(c):   # 絵の横幅(PNG の IHDR から読む)。frArt が、ふたりと重ならない立ち位置を決めるのに使う
     import os, struct
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tour', 'assets', 'art', 'npc', fr19(c) + '.png'), 'rb') as f:
         return struct.unpack('>I', f.read(24)[16:20])[0]
-HOSTS = ['rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis', 'nyc', 'hon', 'syd', 'sin', 'bkk', 'hnd']
+HOSTS = ['doh', 'rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis', 'nyc', 'hon', 'syd', 'sin', 'bkk', 'hnd']
 
 # ---- チャット(host国で届く)。msgs=友達の吹き出し(最後の1つが「さりげない忠告」)。cands=返信の候補(タップ可。声が基本)。
 #      react=ゆるいキーワード反応(間違いの指摘はしない)。bye=最後の一言。afterT/afterE=困りごとのあと・イベントのあとに届く一言 ----
@@ -230,6 +241,14 @@ CHAT = {
   cands=["Thank you for everything!", "I will come back!", "See you again!"],
   react=[(['thank', 'thanks'], "You are so welcome!"), (['back', 'again', 'see', 'come'], "I will wait for you with a big smile!")],
   dflt="Ha ha, nice! Take care!", bye="Safe flight, my friend!", afterT="", afterE=""),
+ # タスク242: ナイロビの歌手(チャットだけ。ドーハに着いたとき)。ドーハでの困りごと・イベントは無いので、来ない出来事の誘いや、出典の要る注意は書かない
+ 'nbo': dict(
+  msgs=["Hi! It is Amani from Nairobi. Did you get to Doha safely?",
+        "I am still singing our song by the pool. I think of the travelers who sang with me.",
+        "Enjoy Doha! When you hear a song you like, sing along. Bye for now!"],
+  cands=["Yes, we are safe!", "I miss your song!", "Thank you, Amani!"],
+  react=[(['safe', 'yes', 'fine', 'ok', 'okay', 'arrived'], "I am so glad!"), (['miss', 'song', 'sing'], "Then sing it, and I will hear you!"), (['thank', 'thanks'], "You are welcome, my friend!")],
+  dflt="Ha ha, nice! Keep singing!", bye="I will sing one more for you.", afterT="", afterE=""),
 }
 
 # タスク183: チャットの返しの既定(キーワードに当たらなかった返事への一言)は、友達ごとの決め台詞にする(旧は「Ha ha, nice! See you ...!」の同文)
@@ -295,6 +314,10 @@ def add(D):
                "Two people, please.", "ふたりです。"),
              T("Please sit here. Where are you from?", "こちらにどうぞ。どちらから？",
                "We are from Japan.", "日本から来ました。")],
+     'nbo': [T("Hi! You sang with me tonight. Thank you! Is this your first night in Nairobi?", "こんばんは！今夜いっしょに歌ってくれたね。ありがとう！ナイロビは初めての夜？",
+               "Yes, it is our first night.", "はい、最初の夜です。"),
+             T("Karibu! That means welcome. Where are you from?", "カリブ！ようこそ、という意味だよ。どこから来たの？",
+               "We are from Japan.", "日本から来ました。")],
      'bkk': [T("Hello! Welcome! Would you like a flower garland? It is for good luck.", "こんにちは！ようこそ！花飾りはいかが？幸運のおまもりです。",
                "Yes, it is so beautiful.", "はい、とてもきれいです。"),
              T("Thank you. Where are you from?", "ありがとう。どちらから？",
@@ -305,13 +328,13 @@ def add(D):
      'rom': "Thank you. I will remember your gelato.", 'zur': "Thank you. I will remember this hot chocolate.", 'fra': "Thank you. I will remember this pretzel.",
      'lon': "Thank you. I will remember your song.", 'lis': "Thank you. I will remember this tart.", 'nyc': "Thank you. I will remember your sax.",
      'hon': "Thank you. I will remember this shave ice.", 'syd': "Thank you. I will remember this coffee.", 'sin': "Thank you. I will remember this rice.",
-     'bkk': "Thank you. I will remember your flowers."}
+     'bkk': "Thank you. I will remember your flowers.", 'nbo': "Thank you. I will remember your voice."}
     MEETJP = {
      'doh': "ありがとう。あなたのカラク、忘れません。", 'rvn': "ありがとう。あなたのランタン、忘れません。", 'ath': "ありがとう。この味、忘れません。",
      'rom': "ありがとう。あなたのジェラート、忘れません。", 'zur': "ありがとう。このホットチョコレート、忘れません。", 'fra': "ありがとう。このプレッツェル、忘れません。",
      'lon': "ありがとう。あなたの歌、忘れません。", 'lis': "ありがとう。このタルト、忘れません。", 'nyc': "ありがとう。あなたのサックス、忘れません。",
      'hon': "ありがとう。このかき氷、忘れません。", 'syd': "ありがとう。このコーヒー、忘れません。", 'sin': "ありがとう。このチキンライス、忘れません。",
-     'bkk': "ありがとう。あなたの花、忘れません。"}   # 内容検証1213: 英文の「〜を忘れない」の物を日本語にも入れる
+     'bkk': "ありがとう。あなたの花、忘れません。", 'nbo': "ありがとう。あなたの歌声、忘れません。"}   # 内容検証1213: 英文の「〜を忘れない」の物を日本語にも入れる
     for f in FRIENDS:
         c = f['code']
         # タスク183: 最後の友達の台詞は、その人の決め台詞(SIG)＋連絡先を聞く一言(ASK)。返しは、あいさつ＋その人の bye(旧13人同文の「I will message you soon!」をやめた)
@@ -439,10 +462,28 @@ def add(D):
 SLOTS = []
 for _f in FRIENDS:
     _c = _f['code']
-    SLOTS.append(dict(id='frm_' + _c, vid='fr_%s_meet' % _c, at='after', key=_f['meet']['key'], sign=0, fr=_c, k='m'))
+    SLOTS.append(dict(id='frm_' + _c, vid='fr_%s_meet' % _c, at=_f['meet'].get('at', 'after'), key=_f['meet']['key'], sign=0, fr=_c, k='m'))
     if _f['tr']:
         SLOTS.append(dict(id='frt_' + _c, vid='fr_%s_trouble' % _c, at='enter', key=_f['tr']['keys'][0], keys=_f['tr']['keys'], sign=0, fr=_c, k='t'))
         SLOTS.append(dict(id='fre_' + _c, vid='fr_%s_event' % _c, at='enter', key=_f['evt']['keys'][0], keys=_f['evt']['keys'], sign=0, fr=_c, k='e'))
+
+
+def chat_host(c):
+    # チャットが届く国(ページ)。困りごと・イベントのある友達=host / バンコクの友達=羽田 / chost があればそれ(タスク242 ナイロビの歌手=ドーハ)
+    x = BY[c]
+    if x.get('chost'): return x['chost']
+    return (x['host'] if x['tr'] else 'hnd') if c != 'bkk' else 'hnd'
+
+
+# タスク242: 場面の絵(ART)を既存の場面から写せない友達(会う所が歌の場面で、DLG に元の場面が無い)は、絵の設定をそのまま渡す。
+#   夜のプールサイド(art.js の npoolq と同じ背景・同じふたりの位置)。友達は右に立つ(frArt が頭の大きさと立ち位置をそろえる)
+MEET_CFG = {
+ 'nbo': dict(bg='nairobi-pool-v2.png', mode='wide',
+             strips=[dict(img='nairobi-pool-sparkle-strip-v2.png', x=56, y=484, n=4, fw=1148, fh=206, step=.9),
+                     dict(img='nairobi-pool-lights-strip.png', x=0, y=0, n=4, fw=1536, fh=960, step=1.6, sync='beat')],
+             dep=dict(lulu=dict(n='tk-lulu-back', x=712, by=886), king=dict(n='tk-king-back', x=838, by=890),
+                      npcS=dict(fr_nbo=dict(n='fr19h108-nbo', x=1060, by=880, sw=90)), bubble=dict(x=1060, y=520))),
+}
 
 
 def chat_data():
@@ -451,9 +492,10 @@ def chat_data():
     for x in FRIENDS:
         c = x['code']
         d = CHAT[c]
-        f[c] = dict(name=x['name'], host=(x['host'] if x['tr'] else 'hnd') if c != 'bkk' else 'hnd', msgs=d['msgs'], cands=d['cands'], react=[[k, t] for k, t in d['react']],
+        f[c] = dict(name=x['name'], host=chat_host(c), msgs=d['msgs'], cands=d['cands'], react=[[k, t] for k, t in d['react']],
                     dflt=d['dflt'], bye=d['bye'], afterT=d['afterT'], afterE=d['afterE'])
         scn['fr_%s_meet' % c] = dict(art=x['meet']['art'], png=fr19(c), hd=FR19_CHIN[c], w=fr19w(c), sp='fr_' + c, sw=90)
+        if c in MEET_CFG: scn['fr_%s_meet' % c]['cfg'] = MEET_CFG[c]
         if x['tr']:
             scn['fr_%s_trouble' % c] = dict(art=x['tr']['art'], png=x['tr']['png'], sp='fr_n_' + x['host'], sw=80)
             scn['fr_%s_event' % c] = dict(art=x['evt']['art'], png=fr19(c), hd=FR19_CHIN[c], w=fr19w(c), sp='fr_' + c, sw=90)

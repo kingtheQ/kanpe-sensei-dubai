@@ -18,15 +18,9 @@ def add(D):
         pairs=[
             ("Hello! Welcome to our little English café. Please, take a seat.", "",
              star("Hello! Nice to meet you."), ""),
-            ("Nice to meet you, too! What would you like to drink?", "",
-             star("I would like a cup of tea, please."), ""),
-            ("Sure. Would you like some milk in it?", "",
-             star("Yes, a little milk, please."), ""),
-            ("Here you are, with a little milk. Is this your first time in Nairobi?", "",
+            ("Nice to meet you, too! Is this your first time in Nairobi?", "",
              star("Yes. It is our first time."), ""),
-            ("Lovely! Enjoy your tea, and enjoy Kenya.", "",
-             star("Thank you. See you again!"), ""),
-        ],
+        ],   # タスク242(キング「英会話カフェは全ての国で同じ仕組み」): あいさつ2往復のあと、先生が「What would you like to do next?」▶フリートーク ▶レッスン ▶帰る(cafe242.js)
         words=[],
         conv=1,
-        freetalk=1))   # タスク073: 台本パートのあと、先生が5分の自由会話に誘う(音声認識のあるブラウザ・こえをださないモードでないときだけ)
+        freetalk=1, cafe242=1))   # タスク073: 台本パートのあと、先生が5分の自由会話に誘う(音声認識のあるブラウザ・こえをださないモードでないときだけ)

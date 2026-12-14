@@ -13,7 +13,7 @@ from event_data import ev
 import country_facts
 
 LETTER_GAP = 1
-ROUTE = ['doh'] + fr_data.HOSTS   # 旅の順(友達の町コード＝そのページ。最後は羽田)
+ROUTE = ['doh'] + [h for h in fr_data.HOSTS if h != 'doh']   # タスク242: HOSTS の先頭にドーハ(ナイロビの歌手のチャット)が入ったので重ねない。 旅の順(友達の町コード＝そのページ。最後は羽田)
 
 CITY = {'doh': 'Doha', 'rvn': 'Rovaniemi', 'ath': 'Athens', 'rom': 'Rome', 'zur': 'Zurich', 'fra': 'Frankfurt', 'lon': 'London',
         'lis': 'Lisbon', 'nyc': 'New York', 'hon': 'Honolulu', 'syd': 'Sydney', 'sin': 'Singapore', 'bkk': 'Bangkok', 'hnd': 'Haneda'}
@@ -33,6 +33,7 @@ PERSONA = {
  'syd': "Easygoing and playful. Loves making coffee hearts. Says \"G'day\" and 'No worries'.",
  'sin': "Hearty and hospitable. Loves chicken rice and eating together. Always says 'Come hungry!'.",
  'bkk': "Kind and a little sentimental. Makes flower garlands and says goodbye with a big smile.",
+ 'nbo': "Bright and musical. Sings by the hotel pool at night and loves it when people sing along. Says 'Karibu' and 'Asante'.",
 }
 
 # タスク183: 友達ごとの決め台詞(fr_data.SIG)を性格メモの最後に足す。手紙(中継のAI)がこの一文を1回だけ入れる材料。上限(worker の LETTER_MAX_PERSONA=300字)の内側。
@@ -50,7 +51,7 @@ HOTEL = {
 
 def letter_page(c):
     """友達 c の手紙を受け取るページ(国C)。ホテルの場所が無い国は None。"""
-    host = fr_data.BY[c]['host'] if fr_data.BY[c]['tr'] else 'hnd'
+    host = fr_data.chat_host(c)   # タスク242: チャットが届く国(ナイロビの歌手=ドーハ。手紙はその次のロヴァニエミで、ホテルの場所が無いので無し)
     i = ROUTE.index(host) + LETTER_GAP
     pg = ROUTE[i] if i < len(ROUTE) else None
     return pg if pg in HOTEL else None

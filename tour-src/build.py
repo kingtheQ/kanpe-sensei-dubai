@@ -74,6 +74,8 @@ for x in data.D:
     if x.get('conv'): dl[x['id']]['conv'] = 1   # 会話に溶かした場面(タスク053): Word Battle と Meaning! を出さない
     if x.get('freetalk'): dl[x['id']]['freetalk'] = 1   # タスク073: 台本パートのあとに、先生が5分の自由会話に誘う(freetalk.js)
     if x.get('camp78'): dl[x['id']]['camp78'] = x['camp78']   # 合宿デモ(タスク078): カード・単語・短文・ルルの台詞(camp_data.py)
+    if x.get('cafe242'): dl[x['id']]['cafe242'] = 1   # タスク242: 英会話カフェ(あいさつのあとメニュー)・その国のカフェ(cafe242.js)
+    if x.get('les242'): dl[x['id']]['les242'] = 1   # タスク242: レッスンの台本(先生の場面の中で cafe242.js が読む。単独では始めない)
     if x.get('school'): dl[x['id']]['school'] = 1   # タスク213: 英語スクールの先生との会話。選択肢は読み上げず、選んだらすぐ先生の一言へ(cards.js sch213)
     if x.get('flow2'): dl[x['id']]['flow2'] = 1   # 新しい会話の流れ(タスク061): おてほんボタンなし・自動おてほん・発音の数値なし・日本語カード・支払いの演出
     if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
@@ -1525,6 +1527,9 @@ def school_patch(o, page, modes_of):
     modes_of['sch'] = [place('%sschool' % c, '英語スクール', 'cafe', 50, 50, '🏫', [], []) for c in here if c != 'nbo']
     js = _rd('school208.js').replace('/*SCH208DATA*/null', json.dumps(pay, ensure_ascii=False, separators=(',', ':')))
     js += "\ntry{SCH208.init()}catch(e){}"
+    import cafe242_data   # タスク242: ルルの案内・英会話カフェのメニュー/レッスン・その国のカフェ(cafe242.js)
+    js += "\n" + _rd('cafe242.js').replace('/*CAF242DATA*/null', json.dumps(cafe242_data.payload(page), ensure_ascii=False, separators=(',', ':'))) + "\ntry{CAF242.init()}catch(e){}"
+    o = rep(o, "(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))", "(G.scene.d&&((G.scene.d.freetalk&&!G.scene.d.cafe242)||G.scene.d.camp78))")   # タスク242: 英会話カフェ(あいさつ・レッスン)では、紫色の聞き返しを残す(フリートークの最中は今までどおり出さない)
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")   # タスク208: スクールの入口(先生を選ぶ)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
@@ -2088,6 +2093,7 @@ def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差
 
 # ---------- ナイロビ(tour/index.html) ----------
 dn = dict(sub('sage_')); dn.update(sub('ticket_')); dn.update(sub('win_')); dn.update(sub('nbo_')); dn.update(sub('hnd_')); dn.update(sub('camp_'))
+dn.update(fr_data.page_scenes(dl, 'nbo'))   # タスク242: ナイロビの歌手と友達になる場面(fr_nbo_meet。歌のショーのあと)
 main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HND_DEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), nroom=J(NROOM), ids=J(TOUR_IDS))
 main += _rd('check.js', main, 'nbo')
 main += art_js('assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,h=S&&S.hub&&S.ctx&&S.ctx.bg,v=String(S&&S.vid||''),k=/2$/.test(v)?'2':'1';if(g==='rtdesk')return'deskrtw';if(v==='nbo_ev_shop1')return'nzakka';if(/^nbo_/.test(v)){if(g==='checkinQ')return'ncheckin'+k;if(g==='security')return'nsec'+k;if(g==='duty')return'nduty'+k;if(g==='lounge')return'nlounge'+k;if(g==='gate')return'ngate'+k;if(g==='cabinQ')return'cabinQ';if(g==='javaK')return'javaK';if(g==='artK')return'artK'}if(/^hnd_/.test(v)){if(g==='checkinT')return'hcheckin_st';if(g==='checkinQ')return'hcheckin_ow';if(g==='security')return'hsec';if(g==='immigH')return'hexit';if(/^hnd_plane_/.test(v)){if(g==='cabinQ')return'hcabin_ow';if(g==='cabinT')return'hcabin_st'}}if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(/^hnd_ev_ca_/.test(v))return 'cabinseat';if(/^hnd_ev_meal_/.test(v))return 'cabinmeal';if(g==='eikaiK')return'eikai';if(g==='campK')return'camp';return g==='npool'?'npool':g==='npoolq'?(TOD.isDay()?'npoolD':'npoolq'):g==='nbar'?'nbar':g==='nbarq'?'nbarQ':(h==='nlobby'||g==='nlobby')?'nlobby':g==='nsong'?'nsong':g==='safariK'?'nsafari':g==='marketK'?'nmarket':g==='nroom'?'nroom':g==='sim'?'simshop':(g==='sage'||h==='sage')?'sage':((g==='tdesk'||g==='rtmap')?'ticket':(g==='taxi'?'nairobi':(g==='immig'?'immig':(g==='baggage'?'bagclaim':(g==='hgateOW'?'hgate_ow':(g==='hgateST'?'hgate_st':null))))))}")   # 羽田の出発(タスク067): vid が hnd_ のとき bg checkinQ→hcheckin_ow・security→hsec・immigH→hexit、機内の会話(hnd_plane_)は cabinQ→hcabin_ow・cabinT→hcabin_st(hnd_ev_ca_/hnd_ev_meal_ の cabinseat・cabinmeal は従来どおり)。本編側だけ。# ナイロビ出発まわり(タスク054: bg が checkinQ/security/duty/lounge/gate で vid が nbo_ のとき。羽田・ドーハの同名の bg は対象外。末尾の 2 で2つ目の配置)・羽田の出発ゲート(タスク043。券で絵が出し分け)・賢者の広間(sage_1〜3の会話・賢者のメニュー)・チケット売り場(窓口の全場面 ticket_*・win_*。bg が tdesk か rtmap。タスク041)・ナイロビ到着(タクシー乗り場)・入国審査・手荷物受け取り(bg が baggage。ナイロビだけ。タスク045)

@@ -17,7 +17,7 @@ def build(groups, slots, all_ids):
         at = s.get('at')
         if at == 'vid':
             avid.setdefault(s['key'], []).append(s['vid']); continue
-        tgt = enter if at == 'enter' else after if at == 'after' else None
+        tgt = enter if at == 'enter' else after if at in ('after', 'song') else None   # タスク242: at='song'(歌の場面の終わり。ナイロビのロビー hsong)は、その場所の後ろに並べる
         if tgt is None: continue
         for k in keys:
             lst = tgt.setdefault(k, [])

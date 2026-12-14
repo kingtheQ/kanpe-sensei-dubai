@@ -18,10 +18,12 @@ var __frAI=artIdFor;
 artIdFor=function(S){var v=String(S&&S.vid||'');if(v.indexOf('fr_')===0){var r=frArt(v);return r}return __frAI(S)};
 function frArt(v){
  var m=FRD.scn[v];if(!m)return null;var key='frx_'+v;if(ART[key])return key;if(ART[key]===0)return null;
- var rv=DLG[m.art];if(!rv){ART[key]=0;return null}
+ var c;
+ if(m.cfg){try{c=JSON.parse(JSON.stringify(m.cfg))}catch(e){ART[key]=0;return null}}   /* タスク242: 元の場面が DLG に無い友達(ナイロビの歌手=歌の場面のあと)は、fr_data.MEET_CFG の絵の設定をそのまま使う */
+ else{var rv=DLG[m.art];if(!rv){ART[key]=0;return null}
  var b=null;try{b=__frAI({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}
  var cf=b&&ART[b];if(!cf){ART[key]=0;return null}
- var c;try{c=JSON.parse(JSON.stringify(cf))}catch(e){ART[key]=0;return null}
+ try{c=JSON.parse(JSON.stringify(cf))}catch(e){ART[key]=0;return null}}
  /* タスク159: 友達(m.hd=絵の頭px)は、その場面のキングの頭×1.04 になる倍率(z)で出す。キングの頭: 後ろ姿 hall=54px・tk=108px(大きさ指定 h があればその割合)、
     歩いて入る場面の前向き: wide=70px・room(室内の大きさ。cast/big2)=140px。困りごとの通行人(hd なし)は今までどおり */
  function kHead(){if(c.dep){var K=c.dep.king||{},tk=K.n==='tk-king-back';return (tk?108:54)*(K.h?K.h/(tk?229:114):1)}return (c.mode==='room'||c.cast==='room'||c.big2)?140:70}

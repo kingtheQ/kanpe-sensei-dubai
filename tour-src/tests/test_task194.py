@@ -51,14 +51,15 @@ main = open(os.path.join(ROOT, 'tour/index.html'), encoding='utf-8').read()
 for sid in ('hnd_gate_star', 'hnd_board_star', 'hnd_plane_star'):
     m = re.search(r'"%s": \{(.*?)\n' % sid, main)
     seg = m.group(1) if m else ''
-    chk('A ビルド済み %s は Istanbul で、Nairobi が出ない' % sid, bool(seg) and 'Istanbul' in seg and not re.search(r'Nairobi|ナイロビ', seg))
+    one = json.dumps(json.JSONDecoder().raw_decode(main[m.start(1) - 1:])[0], ensure_ascii=False) if m else ''   # タスク242: Nairobi はその場面の中身だけで見る(同じ行のあとにナイロビの友達の場面が続くため)
+    chk('A ビルド済み %s は Istanbul で、Nairobi が出ない' % sid, bool(seg) and 'Istanbul' in seg and not re.search(r'Nairobi|ナイロビ', one))
 
 # ---------- B. 友達の名前 ----------
 OLD = ['Karak Tea', 'Lantern', 'Taverna', 'Gelato', 'Cafe', 'Pretzel', 'Busker', 'Pastel', 'Sax', 'Yoga Teacher', 'Barista', 'Hawker', 'Garland']
 THING = set(w.lower() for w in OLD + ['Tea', 'Karak', 'Teacher', 'Yoga', 'Coffee', 'Tart', 'Flower', 'Lamp', 'Song', 'Bread'])
 names = [f['name'] for f in F.FRIENDS]
-chk('B 友達は13人', len(names) == 13, len(names))
-chk('B 名前は13人ぜんぶ別', len(set(n.lower() for n in names)) == 13)
+chk('B 友達は14人(タスク242でナイロビの歌手を足した)', len(names) == 14, len(names))
+chk('B 名前は14人ぜんぶ別', len(set(n.lower() for n in names)) == 14)
 chk('B 物の名前(旧札)が名前に残っていない', not [n for n in names if n in OLD or n.lower() in THING], [n for n in names if n in OLD])
 chk('B 名前は大文字で始まる1〜2語の英字(個人名の形)', all(re.fullmatch(r"[A-Z][a-z]+( [A-Z][a-z]+)?", n) for n in names), names)
 chk('B 名前は中継の上限(30字)以内', all(len(n) <= 30 for n in names))
@@ -83,7 +84,7 @@ for f in F.FRIENDS:
 lj = open(os.path.join(SRC, 'letters.js'), encoding='utf-8').read()
 chk('B 手紙(letters.js)の差出人の名前は FRD の名前', 'friend:{name:f.name' in lj and 'FRD.f[c]' in lj)
 chk('B 手紙(letters.js)の一覧の名前も FRD の名前', "(FRD.f[r.c]||{}).name" in lj or 'FRD.f[r.c]' in lj)
-chk('B 手紙の友達(letter_data)は13人=FRIENDS と同じコード', sorted(L.PERSONA) == sorted(f['code'] for f in F.FRIENDS))
+chk('B 手紙の友達(letter_data)は14人=FRIENDS と同じコード', sorted(L.PERSONA) == sorted(f['code'] for f in F.FRIENDS))
 chk('B 手紙の性格メモに旧い札の名乗り(It is 〜 from)がない', not [c for c, p in L.PERSONA.items() if re.search(r'\b(It is|I am|This is) (%s)\b' % '|'.join(map(re.escape, OLD)), p)])
 
 # ---------- C. 作り直したページ ----------
@@ -91,18 +92,18 @@ def frd(html):
     i = html.find('FRD=')
     if i < 0: return None
     return json.JSONDecoder().raw_decode(html[i + 4:])[0]
-PG = dict(doh='doha', rvn='rovaniemi', ath='athens', rom='rome', zur='zurich', fra='frankfurt', lon='london', lis='lisbon', nyc='newyork', hon='honolulu', syd='sydney', sin='singapore', bkk='bangkok')
+PG = dict(nbo='', doh='doha', rvn='rovaniemi', ath='athens', rom='rome', zur='zurich', fra='frankfurt', lon='london', lis='lisbon', nyc='newyork', hon='honolulu', syd='sydney', sin='singapore', bkk='bangkok')
 HOSTPG = dict(rvn='rovaniemi', ath='athens', rom='rome', zur='zurich', fra='frankfurt', lon='london', lis='lisbon', nyc='newyork', hon='honolulu', syd='sydney', sin='singapore', bkk='bangkok')
 fd = frd(main)
-chk('C tour/index.html の FRD から友達13人の名前が読める', fd is not None and len(fd['f']) == 13)
+chk('C tour/index.html の FRD から友達14人の名前が読める', fd is not None and len(fd['f']) == 14)
 if fd:
-    chk('C FRD の名前=fr_data の名前(13人)', all(fd['f'][f['code']]['name'] == f['name'] for f in F.FRIENDS))
+    chk('C FRD の名前=fr_data の名前(14人)', all(fd['f'][f['code']]['name'] == f['name'] for f in F.FRIENDS))
 pages = {}
-for pg in sorted(set(PG.values())):
+for pg in sorted(set(v for v in PG.values() if v)):
     pages[pg] = open(os.path.join(ROOT, 'tour', pg, 'index.html'), encoding='utf-8').read()
 for f in F.FRIENDS:
     c, n = f['code'], f['name']
-    h = pages[PG[c]]
+    h = pages[PG[c]] if c != 'nbo' else main   # タスク242: ナイロビの歌手は tour/index.html
     m = re.search(r'"fr_%s_meet": \{"who": "([^"]*)"' % c, h)
     chk('C %s: %s ページの友達になる場面の札=%s' % (c, PG[c], n), bool(m) and m.group(1) == n, m and m.group(1))
     if f['evt'] is not None:

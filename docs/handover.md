@@ -9,6 +9,14 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/14）タスク242（ルルの案内・英会話カフェ・その国のカフェ・ナイロビの友達）
+- 案内とカフェは `tour-src/cafe242.js`＋`tour-src/cafe242_data.py`（build.py の school_patch が全ページに入れる）。案内は 24時間ルールで断られた紙を閉じたとき（trip.js showRef → WAIT242.ask）。「今日は寝る」は trip.js の bed（TRIP.bed）。
+- 英会話カフェの先生31人はあいさつ2往復→メニュー（フリートーク／レッスン／帰る）。フリートークは freetalk.js（cafe モード）、中継 relay/worker.js の /chat に都市と先生名を渡す（デプロイは PM 側）。
+- レッスンの単語は cafe242_data.WORDS（各都市5語、その都市の台詞に出てくる語だけ。test_task242 が確認）。カードの絵は仮の絵文字（art-fix-list 32）。
+- その国のカフェは `<都市>_cafe242`（初回）・`b`（2回目）・`r`（3回目から顔なじみ）。来た回数は localStorage `kanpe-cafe242-v1`。
+- ナイロビの友達 Amani は fr_data.FRIENDS の最後（ほかの友達の声・並びを動かさないため）。出会いは歌の場面のあと（song.js の終わり → evGate('song','hsong')、play_order の at='song'）。チャットはドーハ（fr_data.chat_host）。声は FR_SHARED でナイロビの人と共用。
+- 恒常テスト `tour-src/tests/test_task242.py`。報告 `docs/pm/deliverables/242-report-v1.md`。
+
 ## 今回（12/14）タスク238（🌏・マップに戻る・設定の声の説明）
 - 🌏 は出発の手続きの間（モード dep・hdep・air）だけ。`tour-src/ui238.js` が wbSync を置きかえる。ロビー・賢者の広間・到着・街には出ない。グアム編・ドバイ編は変えていない。
 - 「マップに戻る」は15ページとも国の地図（showMap）。直す所なし。

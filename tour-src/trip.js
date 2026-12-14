@@ -615,7 +615,9 @@ var TRIP=(function(){
   document.body.appendChild(o);
   var step=only?1:0,done=false,tm=0;
   function stop(){try{if(typeof stopSay==='function')stopSay()}catch(e){}}
-  function close(){if(done)return;done=true;clearTimeout(tm);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);if(showRef.cb){var f=showRef.cb;showRef.cb=null;try{f()}catch(e){}}}
+  function close(){if(done)return;done=true;clearTimeout(tm);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);var f=showRef.cb||null;showRef.cb=null;
+   if(ref.until&&window.WAIT242&&WAIT242.want(ref)){WAIT242.ask(ref,f);return}   /* タスク242: 24時間ルールで断られたあと、ルルが出発までの過ごし方を聞く(英会話カフェ・その国のカフェ・今日は寝る) */
+   if(f){try{f()}catch(e){}}}
   function next(){
    if(done)return;clearTimeout(tm);
    if(step===0&&p.lulu){
@@ -1256,6 +1258,7 @@ var TRIP=(function(){
  var GATEVID={nbo_gate1:1,nbo_gate2:1,hnd_board_ow:1,hnd_board_star:1};
  function afterScene(S0,cont){
   var steps=[];
+  if(S0&&/^[a-z]{3}_cafe242[br]?$/.test(S0.vid||'')){cont();return}   /* タスク242: その国のカフェも寄り道(夜の1枚・日付・お金・券に何も足さない) */
   if(S0&&(S0.vid==='nbo_eikaiwa1'||/^[a-z]{3}_sch_[fm]\d\d$/.test(S0.vid||''))){try{if(typeof SCH208!=='undefined'&&SCH208.after){SCH208.after(S0,cont);return}}catch(e){}cont();return}   /* 210: 先生との会話の直後に、その場で「Change teacher?」(出さないときは素通し) */   /* 208: 英語スクールの先生も寄り道(同じ) */
    /* タスク203: 英会話カフェは寄り道。夜の1枚・日付・お金の記録・券に何も足さず、地図へ戻るだけ(チェックモードと同じ) */
   try{
@@ -1328,7 +1331,7 @@ var TRIP=(function(){
   morning:morning,night:night,nightLine:nightLine,NIGHTLINE:NIGHTLINE,NIGHTBG:NIGHTBG,bundle:bundle,afterScene:afterScene,enter:enter,morningInfo:morningInfo,nightInfo:nightInfo,
   lockedPlace:lockedPlace,retToday:retToday,lockedMode:lockedMode,modeHidden:modeHidden,stamps:stamps,inTrip:inTrip,drawPhoto:drawPhoto,artOf:artOf,artReady:artReady,artPhoto:artPhoto,PHW:PHW,PHH:PHH,mini:mini,passEl:passEl,
   calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
-  tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
+  tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,bed:bed,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,

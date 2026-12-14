@@ -29,7 +29,12 @@ var FT=(function(){
          'No hurry. What do you like to do on weekends?','Here is a small question. What is your favorite drink?','Let me ask you this. Have you ever been on a safari?'],
   /* 言い直しの流れ(タスク079): 合わなかったときの一言・言い直せたときの一言(「正解」「点数」の言葉は使わない) */
   again:['Once more, please.','Try it one more time.','One more time. Take your time.','Your turn again. Say it slowly.','Let us try again.'],
-  ack:["That's it.","Yes, that's it!",'Right, like that.','Yes, just like that.','There you go.',"That's the way."]};
+  ack:["That's it.","Yes, that's it!",'Right, like that.','Yes, just like that.','There you go.',"That's the way."],
+  /* タスク242: 英会話カフェのメニューから入るフリートーク(全都市)。終わると先生のメニューへ戻る(場面は終わらない) */
+  open242:["Great! Let's talk. What did you do today?","Okay! Let's talk. How is your trip going?","Sure! Let's chat. What did you see today?","Let's talk! What is the best thing about this city?","Great. Let's chat. What did you eat today?"],
+  time242:['Oh, the coffee is almost gone. That was a really nice talk!','Oh, look at the time. I enjoyed our talk so much!'],
+  soft242:'Oh, it is a little hard to hear today. Let us stop here for now.',
+  bye242:'Okay! That was a nice talk.'};
  var BYE=/\b(good\s?bye|bye|see you|see ya|i have to go|i must go|i should go|gotta go|i have to leave|talk to you later)\b/i;
  var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0};
  self.clock=function(){return Date.now()};   /* 時計はここ1か所(テストは偽の時計に差し替える) */
@@ -60,10 +65,11 @@ var FT=(function(){
  function teacherSays(text,done,noHist){
   if(!alive())return;st.mode='say';if(!noHist)pushHist('assistant',text);
   clearInterval(G.typeTimer);npcMsg(text,whoNow());spSay=true;
-  sayAs('eikai_teacher',text,.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
+  sayAs((st.S&&st.S.d&&st.S.d.sp)||'eikai_teacher',text,.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
  /* ---- 誘い(台本パートが終わったあと) ---- */
  self.end=function(){
-  var S=G.scene;if(!self.want(S)){finishScene();return}
+  var S=G.scene;if(S&&S.d&&S.d.cafe242&&typeof CAF242!=='undefined'){CAF242.menu();return}   /* タスク242: 英会話カフェはあいさつのあと先生のメニュー(フリートーク・レッスン・帰る) */
+  if(!self.want(S)){finishScene();return}
   clearPanel();G.phase='free';G.kick=null;G.mute=null;self.swaps=0;
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0};
@@ -79,6 +85,21 @@ var FT=(function(){
   bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
   sel(0)}   /* タスク213(キング実機「先生との会話の選択では発音はいらない。選んだらすぐ進む」): 先生の誘いの はい/いいえ は読み上げない。押せばすぐ進む */
  function declined(){closeWith(L.decline)}
+ /* タスク242: メニューの「フリートーク」から、誘いなしで始める。終わったら back(先生のメニュー)へ戻る。back がなければ今までどおり場面が終わる */
+ self.start=function(back){
+  var S=G.scene;if(!self.want(S)){if(back)back();return}
+  clearPanel();G.phase='free';G.kick=null;G.mute=null;self.swaps=0;
+  var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
+   buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0};
+  me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);
+  st.on=1;st.t0=self.clock();ui();tick();
+  teacherSays(fresh(L.open242),function(){later((window.gap213?gap213('mic',200):200),listen)})};
+ /* タスク242: 中継 /chat が使えない・失敗したときの予備の返事(先生がうなずいて、別の軽い話題を出す)。毎回ちがう文を選ぶ。
+    これまでは中継が使えないと「Oh, the café is getting busy now…」の同じ締めで毎回すぐ終わっていた(キング「フリートークが毎回同じ短い会話で終わる」) */
+ function localReply(){
+  var C=(typeof CAF242!=='undefined'&&CAF242.talk)?CAF242.talk(st.S):null,ack=C&&C.ack&&C.ack.length?C.ack:['I see.'],top=C&&C.top&&C.top.length?C.top:L.nudge;
+  return fresh(ack)+' '+fresh(top)}
+ self.localReply=function(){return localReply()};
  /* ---- 5分の自由会話 ---- */
  function go(){
   st.on=1;st.t0=self.clock();ui();tick();
@@ -97,7 +118,7 @@ var FT=(function(){
   if(!alive())return;
   if(!st.closing&&expired()){if(st.mode==='listen'||st.mode==='think')closeTime();else st.expired=1}
   later(500,tick)}
- function closeTime(){closeWith(pick(L.time))}
+ function closeTime(){closeWith(st&&st.back?pick(L.time242):pick(L.time))}
  /* ---- 聞く(タスク079: continuous。自動で聞き始める。話している途中は送らない) ---- */
  function curText(){return String((st.buf||'')+' '+(st.interim||'')).replace(/\s+/g,' ').trim()}
  function showHeard(){st.heard.className='ftheard live';st.heard.textContent=curText()||'…'}
@@ -122,7 +143,7 @@ var FT=(function(){
   killRec();gotText(txt);return true}
  function startRec(){
   if(!alive()||st.closing||st.mode!=='listen')return;
-  var r;try{r=new SR()}catch(e){closeWith(L.soft);return}
+  var r;try{r=new SR()}catch(e){closeWith(st&&st.back?L.soft242:L.soft);return}
   st.rec=r;var err='',my=r;
   r.lang='en-US';r.interimResults=true;r.maxAlternatives=1;r.continuous=true;
   try{r.onspeechstart=function(){if(st&&st.rec===my)st.spoke=true}}catch(e){}
@@ -137,14 +158,14 @@ var FT=(function(){
   r.onerror=function(ev){err=(ev&&ev.error)||'error'};
   r.onend=function(){
    if(!alive()||st.rec!==my)return;st.rec=null;
-   if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){closeWith(L.soft);return}
+   if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'){closeWith(st&&st.back?L.soft242:L.soft);return}
    if(st.mode!=='listen')return;
    /* セッションが切れただけ(Chrome は短い沈黙で切る)。言葉がたまっていれば、本人はまだ話し終わっていない → 表示はそのまま、すぐ聞き直す */
    if(curText()){
     if(++st.restarts>RESTARTMAX){submitNow();return}
     later(80,function(){if(alive()&&st.mode==='listen'&&!st.rec)startRec()});return}
    if(!st.spoke||err==='no-speech')silent();else missed()};
-  try{r.start()}catch(e){st.rec=null;closeWith(L.soft)}}
+  try{r.start()}catch(e){st.rec=null;closeWith(st&&st.back?L.soft242:L.soft)}}
  /* final を足す。端末によっては final が「ここまで全部」の形で重ねて届く(Android の Chrome)ので、同じ文を二度足さない */
  function addFinal(t){
   var b=st.buf||'',lb=b.toLowerCase(),lt=t.toLowerCase();
@@ -157,31 +178,33 @@ var FT=(function(){
   if(!alive()||st.closing)return;st.heard.className='ftheard';st.heard.textContent='';
   if(st.redo){redoQuiet();return}
   st.sil++;
-  if(st.sil>=SILMAX){closeWith(L.soft);return}
+  if(st.sil>=SILMAX){closeWith(st&&st.back?L.soft242:L.soft);return}
   teacherSays(fresh(L.nudge),afterReask)}
  /* 聞き取れなかった: 先生が自然な英語で聞き返す(毎回ちがう文)。数回続けば穏やかに締める */
  function missed(){
   if(!alive()||st.closing)return;st.heard.className='ftheard';st.heard.textContent='';
   if(st.redo){redoQuiet();return}
   st.miss++;
-  if(st.miss>=MISSMAX){closeWith(L.soft);return}
+  if(st.miss>=MISSMAX){closeWith(st&&st.back?L.soft242:L.soft);return}
   teacherSays(fresh(L.reask),afterReask)}
  /* 聞こえた: 認識結果をそのまま吹き出しで見せる(日本語訳は出さない・数値の判定もしない) */
  function gotText(txt){
   txt=txt.slice(0,200);st.sil=0;st.miss=0;st.heard.className='ftheard done';st.heard.textContent=txt;micOff();
   if(st.redo){judgeRedo(txt);return}
   pushHist('user',txt);st.said=txt;
-  if(txt.split(' ').length<=6&&BYE.test(txt)){st.closing=1;killRec();killNet();teacherSays(L.bye,function(){later(700,fin)},1);return}   /* 「Bye」と言われたら、先生が自然に返して終わる(AIは呼ばない) */
+  if(txt.split(' ').length<=6&&BYE.test(txt)){st.closing=1;killRec();killNet();teacherSays(st.back?L.bye242:L.bye,function(){later(700,fin)},1);return}   /* 「Bye」と言われたら、先生が自然に返して終わる(AIは呼ばない) */
   st.turns++;ask()}
  /* 返事を作る(中継の POST /chat)。失敗したら穏やかに締める。先生の考え中は吹き出しに「…」(🎤の脈打ちは止まっている) */
  function ask(){
   if(!alive())return;st.mode='think';var url=chatUrl();micOff();
-  if(!url){closeWith(L.busy);return}
+  if(!url||st.off){if(st.back){speakReply(localReply());return}closeWith(L.busy);return}   /* タスク242: メニューから入ったフリートークは、中継なしでも予備の返事で続く */
   clearInterval(G.typeTimer);setMsgInstant('…',whoNow());spSay=false;
   var my=++st.tok,ac=(typeof AbortController!=='undefined')?new AbortController():null;st.ac=ac;
-  later(CHATWAIT,function(){if(alive()&&st.tok===my&&st.mode==='think'){if(ac){try{ac.abort()}catch(e){}}closeWith(L.busy)}});
+  function failed(){if(st.back){st.off=1;speakReply(localReply())}else closeWith(L.busy)}   /* タスク242: 一度失敗したら、この会話の間は予備の返事で続ける(毎回15秒待たせない) */
+  later(CHATWAIT,function(){if(alive()&&st.tok===my&&st.mode==='think'){if(ac){try{ac.abort()}catch(e){}}failed()}});
   var h=st.hist.slice(-12).map(function(m){return {role:m.role,content:m.content}});
-  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:h}),cache:'no-store',signal:ac?ac.signal:undefined})
+  var cx=(typeof CAF242!=='undefined'&&CAF242.ctx)?CAF242.ctx(st.S):{};   /* タスク242: 都市と先生の名前だけを送る(中継は表にある都市・英字の名前しか使わない)。プレイヤーの言葉は会話としてだけ扱う(中継の決まり11) */
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:h,city:cx.city||'',teacher:cx.teacher||''}),cache:'no-store',signal:ac?ac.signal:undefined})
    .then(function(r){if(!r.ok)throw new Error('http');return r.json()})
    .then(function(j){
     if(!alive()||st.tok!==my||st.closing)return;
@@ -189,7 +212,7 @@ var FT=(function(){
     var fx=tidyFix(j&&j.fix,st.said);   /* 旧形式(fix なし)・fix が空・使えない fix は、今までどおりすぐ会話を進める */
     if(expired()){closeTime();return}
     if(fx)startRedo(fx,rep);else speakReply(rep)})
-   .catch(function(){if(alive()&&st.tok===my&&!st.closing)closeWith(L.busy)})}
+   .catch(function(){if(alive()&&st.tok===my&&!st.closing)failed()})}
  function speakReply(rep){
   if(!alive()||st.closing)return;
   if(expired()){closeTime();return}
@@ -246,10 +269,11 @@ var FT=(function(){
  function closeWith(line){
   if(!alive()||st.closing)return;st.closing=1;st.redo=null;killRec();killNet();clearPanel();
   teacherSays(line,function(){later(700,fin)},1)}
- function fin(){if(!alive())return;var s=st;cleanup(s);spSay=false;
+ function fin(){if(!alive())return;var s=st,bk=s.back;cleanup(s);spSay=false;
+  if(bk){bk();return}   /* タスク242: メニューから入ったときは、先生のメニューへ戻る */
   finishScene()}
- function byeFlow(){if(!alive()||st.closing||!st.on)return;st.hist.length=0;closeWith(L.bye)}
+ function byeFlow(){if(!alive()||st.closing||!st.on)return;st.hist.length=0;closeWith(st.back?L.bye242:L.bye)}
  /* 場面を出る ✕ ボタン: 自由会話の最中は、先生が「バイバイ」に返してから出る。誘いの最中・締めの最中は、いつもどおりすぐ出る */
- self.exit=function(){if(alive()&&st.on&&!st.closing){byeFlow();return true}return false};
+ self.exit=function(){if(alive()&&st.on&&!st.closing){if(st.back){cleanup(st);return false}byeFlow();return true}return false};   /* タスク242: メニューから入ったフリートークの ✕ は、そのまま場面を出る */
  return self})();
 
