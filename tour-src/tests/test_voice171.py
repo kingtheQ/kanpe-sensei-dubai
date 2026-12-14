@@ -35,7 +35,7 @@ def code_only(s):
 hits = []
 for f in sorted(glob.glob(os.path.join(ROOT, 'tour-src', '*.js'))):
     n = os.path.basename(f)
-    if n == 'check.js': continue   # 聞き比べページ(チェックモード限定)の候補の速さ 1.10/1.15 は試聴用
+    if n == 'check.js': continue   # 点検モードの元。ルルの声の聞き比べページはタスク233で外した(外したままかは test_voicecmp136.py)
     c = code_only(open(f, encoding='utf-8').read())
     for pat in (r'AnaNeural', r'-6%', r'AZ_GAIN\s*=\s*[\d.]', r"\|\|\s*'hi'", r"'hi'\s*:", r'lulu\s*:\s*1\.15'):
         for m in re.finditer(pat, c): hits.append((n, pat, c[max(0, m.start() - 30):m.end() + 20].replace('\n', ' ')))

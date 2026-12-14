@@ -6868,62 +6868,12 @@ css.textContent='body:has(#panel>*) #chkBtn{top:calc(env(safe-area-inset-top,0px
 +'#chkPan .cix{margin:6px 0 0}#chkPan .cix .cs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#chkPan .cix .cs a.b,#chkPan .cix .cs span.cur{flex:1 1 140px;justify-content:space-between;min-width:0;box-sizing:border-box}'
 +'#chkPan .cix .cs span.cur{min-height:40px;padding:6px 10px;display:inline-flex;align-items:center;font:700 13px monospace;color:#10131f;background:#ffc72c;border:2px solid #fff;border-radius:6px}#chkPan .cix .cs .ct2{margin-left:8px;color:#9ad0e4}#chkPan .cix .cs span.cur .ct2{color:#10131f}'
 +'#chkPan .cix details{margin:6px 0;border:1px solid #3a4260;border-radius:6px}#chkPan .cix summary{min-height:40px;padding:6px 8px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#fff}#chkPan .cix .cn{margin-left:auto;color:#ffc72c}'
-+'#chkPan .cix .in{padding:2px 8px 8px}#chkPan .cix .rw{display:flex;align-items:center;gap:8px;margin:4px 0;padding:4px 0;border-top:1px dashed #3a4260;min-width:0}#chkPan .cix .rw .pn{flex:1 1 auto;min-width:0;font-size:13px;color:#fff;word-break:break-all}#chkPan .cix .rw button{flex:0 0 auto;min-width:72px;justify-content:center}#chkPan .cix .rw .pd{flex:1 1 100%;color:#ffb84d;font-size:12px}#chkPan .cix .rw.nx{flex-wrap:wrap}'
-+'#chkVc{position:fixed;inset:0;z-index:99992;overflow:auto;-webkit-overflow-scrolling:touch;background:#10131f;color:#fff;font:14px/1.45 monospace;padding:12px 12px 80px;box-sizing:border-box}#chkVc[hidden]{display:none}'
-+'#chkVc h2{margin:10px 0 6px;font-size:16px;color:#ffc72c}#chkVc p{margin:6px 0;font-size:13px;color:#c9cfe4}'
-+'#chkVc button{display:block;width:100%;min-height:52px;margin:8px 0;padding:8px 10px;font:13px/1.5 monospace;text-align:left;color:#fff;background:#2a3050;border:2px solid #6a74a8;border-radius:6px}'
-+'#chkVc button b{display:block;font-size:15px}#chkVc button.on{background:#ffc72c;color:#10131f;border-color:#fff}#chkVc button.x{background:#8a1538;border-color:#fff;text-align:center}';
++'#chkPan .cix .in{padding:2px 8px 8px}#chkPan .cix .rw{display:flex;align-items:center;gap:8px;margin:4px 0;padding:4px 0;border-top:1px dashed #3a4260;min-width:0}#chkPan .cix .rw .pn{flex:1 1 auto;min-width:0;font-size:13px;color:#fff;word-break:break-all}#chkPan .cix .rw button{flex:0 0 auto;min-width:72px;justify-content:center}#chkPan .cix .rw .pd{flex:1 1 100%;color:#ffb84d;font-size:12px}#chkPan .cix .rw.nx{flex-wrap:wrap}';
 document.head.appendChild(css);
 var btn=el('button','','CHECK');btn.id='chkBtn';btn.type='button';document.body.appendChild(btn);
 var pan=el('div','');pan.id='chkPan';pan.hidden=true;document.body.appendChild(pan);
 function close(){pan.hidden=true}
-/* タスク136: ルルの声 聞き比べ。点検モードの中だけ(ここは window.__CHK のときしか走らない)。ゲームの中のルルの声は変えない。
-   合成と再生はゲームと同じ AZV.get → AZV.play(音量は設定×ルルの倍率・再生の速さは設定どおりで、全候補に同じ)。
-   失敗しても端末の読み上げには切りかえない(どれも同じ声に聞こえて比べられないため)。理由を画面に出す。
-   台詞は新しく書かず、ルルの既存の2文: window.js consentScene と window_data.py win_decl の rep。 */
-var VC_LINE='King, one question before we start. That was beautiful, King.';
-var VC_AZ=(typeof AZV!=='undefined'&&AZV)?AZV:null;
-var VC_LIST=VC_AZ?[
- {n:'Ana(現行)',v:(VC_AZ.map.sp||{}).lulu,p:(VC_AZ.map.pitch||{}).lulu||'',r:1},
- {n:'Ana(速め 1.10)',v:(VC_AZ.map.sp||{}).lulu,p:(VC_AZ.map.pitch||{}).lulu||'',r:1.1},   /* 137: 声とピッチは現行のまま、速さだけ */
- {n:'Ana(速め 1.15)',v:(VC_AZ.map.sp||{}).lulu,p:(VC_AZ.map.pitch||{}).lulu||'',r:1.15},
- {n:'Emma',v:'en-US-EmmaNeural',p:'',r:1},
- {n:'Michelle',v:'en-US-MichelleNeural',p:'',r:1},
- {n:'Ashley',v:'en-US-AshleyNeural',p:'',r:1},
- {n:'Cora',v:'en-US-CoraNeural',p:'',r:1},
- {n:'Aria',v:'en-US-AriaNeural',p:'',r:1},
- {n:'Aria(速め)',v:'en-US-AriaNeural',p:'',r:1.1}]:[];
-var vc=el('div','');vc.id='chkVc';vc.hidden=true;document.body.appendChild(vc);
-var vcTok=0,vcMsg=null,vcBtns=[];
-function vcStop(){vcTok++;try{stopSay()}catch(e){}if(VC_AZ)VC_AZ.stop();vcBtns.forEach(function(b){b.className=''})}
-function vcWhy(){
- if(!voiceRelayOn())return '中継の設定がありません';
- if(VC_AZ.off)return 'URL に azv=off が付いています';
- if(PREF.silent)return '「こえを ださない モード」になっています';
- if(!(PREF.voice>0))return '声の音量が 0 です';
- if(navigator.onLine===false)return 'オフラインです';
- return ''}
-function vcPlay(c,b){
- vcStop();var my=vcTok,why=vcWhy(),vo={v:c.v,p:c.p,r:0};
- function msg(t){if(my===vcTok)vcMsg.textContent=c.n+': '+t}
- function fail(e){if(my!==vcTok)return;b.className='';VC_AZ.note('cmp',vo,VC_LINE,'fail:'+e);msg('鳴らせませんでした('+e+')。別の声には置きかえていません。')}
- if(why){msg('鳴らせません。'+why);return}
- b.className='on';msg('読みこみ中…');
- VC_AZ.get(vo,VC_LINE,c.r).then(function(g){
-  if(my!==vcTok)return;
-  VC_AZ.play(g.url,function(){VC_AZ.note('cmp',vo,VC_LINE,g.src);msg('再生中')},function(){if(my===vcTok){b.className='';msg('再生おわり')}},fail,'lulu')
- },function(e){fail(String(e))})}
-function openVoices(){
- close();vc.textContent='';vcBtns=[];vcStop();
- var x=el('button','x','点検モードへ戻る');x.type='button';x.addEventListener('click',function(){vcStop();vc.hidden=true;build();pan.hidden=false});vc.appendChild(x);
- vc.appendChild(el('h2','','ルルの声 聞き比べ'));
- vc.appendChild(el('p','',VC_LINE));
- vcMsg=el('p','','ボタンを押すと、その声で読みます。');vcMsg.id='chkVcMsg';vc.appendChild(vcMsg);
- VC_LIST.forEach(function(c){
-  var b=el('button','');b.type='button';b.appendChild(el('b','',c.n));
-  b.appendChild(el('span','',c.v+' / ピッチ '+(c.p||'既定')+' / rate '+c.r.toFixed(2)));
-  b.addEventListener('click',function(){vcPlay(c,b)});vcBtns.push(b);vc.appendChild(b)});
- vc.hidden=false;vc.scrollTop=0}
+/* タスク233: タスク136・137 のルルの声の聞き比べ画面は外した。ルルの声は決まっている(タスク171: Ana・ピッチ −6%・速さ 1.15。voice_data.py の LULU)のに、一覧の Ana の現行の行が速さ 1.00 のままで本番と食い違っていた古いデモのため */
 function modeOf(id){var ks=Object.keys(MODES),i,j;for(i=0;i<ks.length;i++){var ps=MODES[ks[i]].p;for(j=0;j<ps.length;j++)if(ps[j].id===id)return ks[i]}return null}
 /* 場面を直接始める。前の場面・券・お金は満たしたものとして、場所の鍵は見ない */
 function start(pl,vid,from){
@@ -7101,7 +7051,6 @@ function build(){
  pan.appendChild(c149sec());
  pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
  pan.appendChild(t212sec());   /* タスク212 */
- if(VC_LIST.length){var rv=el('div','row');rv.appendChild(sbtn('ルルの声 聞き比べ',openVoices));pan.appendChild(rv)}
  pan.appendChild(el('h3','','券(場面が券ごとに分かれる場所に効く)'));
  var r1=el('div','row');
  r1.appendChild(sbtn('Star Alliance',function(){save.ticket='star';storeSave();build()},save.ticket==='star'));
