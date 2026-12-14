@@ -3,6 +3,7 @@ import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data, cardlabel_data
 import who_en   # タスク186: 話者の札を英語にそろえる(177報告 UI #10)
+import mapmusic231_data as MM231   # タスク231: マップの音楽(全都市同じメロディ・都市ごとに楽器だけ変える)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 
@@ -697,13 +698,13 @@ var TOUR_IDS=%(ids)s;
 function hdepOn(){try{return !!save.ticket&&TRIP.departPending()}catch(e){return false}}
 function hretOn(){try{return !!save.ticket&&TRIP.retToday()}catch(e){return false}}   /* 28日目の羽田(059): 落とし物を返す日をあそぶ時 */   /* 1日目の羽田の出発をあそぶ時(券を買った・まだ羽田) */
 MODES={sage:{p:PLACES_SAGE,b:'🧙 賢者',h:'達人賢者の広間<small>世界一周のはじまり</small>',snd:'sage'},
- hdep:{p:PLACES_HDEP,b:'🛫 羽田',h:'羽田から出発<small>チェックインから機内まで・深夜便</small>',snd:'nbo'},
- hret:{p:PLACES_HRET,b:'🛬 羽田',h:'羽田に帰ってきた<small>おかえりなさい</small>',snd:'nbo'},
+ hdep:{p:PLACES_HDEP,b:'🛫 羽田',h:'羽田から出発<small>チェックインから機内まで・深夜便</small>',snd:'hnd'},   /* 231: 羽田は羽田の楽器(今まではナイロビの音 nbo) */
+ hret:{p:PLACES_HRET,b:'🛬 羽田',h:'羽田に帰ってきた<small>おかえりなさい</small>',snd:'hnd'},
  arr:{p:PLACES_NARR,b:'🛬 到着',h:'ナイロビに到着<small>ジョモ・ケニヤッタ国際空港</small>',snd:'nbo'},
- stay:{p:PLACES_NSTAY,b:'🦒 滞在',h:'ナイロビの滞在<small>マサイマーケットとサファリ</small>',snd:'safari'},
+ stay:{p:PLACES_NSTAY,b:'🦒 滞在',h:'ナイロビの滞在<small>マサイマーケットとサファリ</small>',snd:'nbo'},   /* 231: 地図はナイロビの楽器(サファリの場面の音 K.safari は場面のまま) */
  air:{p:PLACES_NAIR,b:'✈ 空港',h:'ナイロビの空港<small>出発までの時間</small>',snd:'nbo'},
  dep:{p:PLACES_NDEP,b:'🛫 出発',h:'ナイロビから出発<small>チェックインから機内まで</small>',snd:'nbo'},
- eikai:{p:PLACES_EIKAI,b:'☕ 英会話',h:'英会話カフェ<small>ナイロビの小さなカフェ</small>',snd:'cafe'},   /* 068→203: 通常の地図にも出る寄り道(onemap_data の branch) */
+ eikai:{p:PLACES_EIKAI,b:'☕ 英会話',h:'英会話カフェ<small>ナイロビの小さなカフェ</small>',snd:'nbo'},   /* 231: 地図はナイロビの楽器 */   /* 068→203: 通常の地図にも出る寄り道(onemap_data の branch) */
  camp:{p:PLACES_CAMP,b:'💪 合宿',h:'合宿<small>マッチョルルの教室</small>',snd:'hall'}};   /* 078: 合宿の場所・場面を引くための裏の部品(カールの練習が使う)。202: タブ・地図・一覧・インデックスのどこにも出さない */
 """
 MAIN_DOH = r"""
@@ -720,7 +721,7 @@ PLACES_AIR=PLACES_DDEP;   /* 世界マップのクリアの印: 出発の場所�
 PLACES_DARR.concat(PLACES_DCITY,PLACES_DDEP).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_DARR,b:'🛬 到着',h:'ドーハに到着<small>ハマド国際空港</small>',snd:'doh'},
- city:{p:PLACES_DCITY,b:'🏙 市内',h:'ドーハの街<small>スーク・ワキーフとコルニーシュ・2泊</small>',snd:'dohc'},
+ city:{p:PLACES_DCITY,b:'🏙 市内',h:'ドーハの街<small>スーク・ワキーフとコルニーシュ・2泊</small>',snd:'doh'},   /* 231: 街の地図もドーハの楽器・全都市と同じメロディ */
  dep:{p:PLACES_DDEP,b:'🛫 出発',h:'ドーハから出発<small>カウンターからヘルシンキ行きの機内まで</small>',snd:'doh'}};
 worldAt('doha');
 """
@@ -868,9 +869,9 @@ var PLACES_RARR=%(arr)s,PLACES_RSTAY=%(stay)s,PLACES_RDEP=%(dep)s;
 PLACES_AIR=PLACES_RARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら(072でも変えない。滞在・出発の印は今後の検討) */
 PLACES_RARR.concat(PLACES_RSTAY,PLACES_RDEP).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
-MODES={arr:{p:PLACES_RARR,b:'🛬 到着',h:'ロヴァニエミに到着<small>ロヴァニエミ空港</small>',snd:'rvn'},
- stay:{p:PLACES_RSTAY,b:'🎅 滞在',h:'ロヴァニエミの滞在<small>サンタクロース村とホテルの夜</small>',snd:'rvn'},
- dep:{p:PLACES_RDEP,b:'🛫 出発',h:'ロヴァニエミから出発<small>チェックインからゲートまで</small>',snd:'rvn'}};
+MODES={arr:{p:PLACES_RARR,b:'🛬 到着',h:'ロヴァニエミに到着<small>ロヴァニエミ空港</small>',snd:'rvnmap'},
+ stay:{p:PLACES_RSTAY,b:'🎅 滞在',h:'ロヴァニエミの滞在<small>サンタクロース村とホテルの夜</small>',snd:'rvnmap'},
+ dep:{p:PLACES_RDEP,b:'🛫 出発',h:'ロヴァニエミから出発<small>チェックインからゲートまで</small>',snd:'rvnmap'}};
 worldAt('rovaniemi');
 """
 
@@ -1917,6 +1918,8 @@ def ja223_patches(o):
 
 
 def common(o, tz):
+    # ---- タスク231: マップの音楽の部品(メロディ・低音・楽器)を全ページの Snd に入れる。都市の K は MM231.k で作る ----
+    o = rep(o, KBASE, KBASE + MM231.js())
     # ---- タスク140: 絵(art.js)が無い場面のドットのルルも、声が出ている間は光る ----
     o = rep(o, "sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);", "pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);")
     o = rep(o, "function drawFront(){", "function pxLit(who,map,pal,x,y,px){\n if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;\n var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q,LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};for(q in pal)yl[q]=LC.col;\n c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}\nfunction drawFront(){")
@@ -2113,9 +2116,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.pl.id==='ticket'&&save.ticket){setMode('hdep');showMap();return}showMap();"
         "}")
 o = rep(o, KBASE, KBASE + "K.sage=K.hall;K.tdesk=K.info;K.rtdesk=K.info;"
-        "K.nbo={bpm:function(){return 84},amb:function(){loopNoise(500,.7,.02,.1,.01,'lowpass')},"
-        "st:function(s,t,e){var KN=[64,67,69,72,69,67,64,62];if(s%2===0)pluck(hz(KN[(s>>1)%8]),t,e*2.2,ngt?.08:.12);"
-        "if(s%8===4)pluck(hz(KN[0]-12),t,e*3,.09);if(s%16===0)tone(hz(40),t,e*16,'sine',.07,.5)}};")
+        + MM231.k('nbo', 'nbo') + MM231.k('hnd', 'hnd'))   # タスク231: ナイロビと羽田は別の楽器(羽田は今までナイロビの音 nbo をそのまま使っていた)。メロディは全都市同じ
 o = rep(o, "if(G.view==='map'&&MODE!==k)setMode(k)",
         "if(G.view==='map'&&MODE!==k){if(k!=='sage'&&!save.ticket&&!window.__CHK){setMode('sage');G.at='ticket';placeWalkers('ticket',true);return}setMode(k)}")
 o = rep(o, REC, record('ナイロビ', True))
@@ -2224,13 +2225,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.vid==='doh_dep_plane'){worldMark('doha');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}"
         "showMap();if(S.pl.id==='dride')setMode('city')}")
 o = rep(o, KBASE, KBASE +
-        "K.doh={bpm:function(){return 66},amb:function(){loopNoise(320,.6,.015,.08,.008,'lowpass')},"
-        "st:function(s,t,e){var KD=[62,63,65,67,69,67,65,63];if(s%4===0)pluck(hz(KD[(s>>2)%8]),t,e*3.4,ngt?.07:.1);"
-        "if(s%16===8)pluck(hz(KD[0]-12),t,e*5,.08);if(s%32===0)tone(hz(38),t,e*30,'sine',.06,.6)}};"
-        # 市内の曲(タスク023): ヒジャーズ調の、ゆっくりした つま弾き。背景音は静かに、高い音は使わない
-        "K.dohc={bpm:function(){return ngt?60:72},amb:function(){loopNoise(260,.5,.012,.07,.006,'lowpass')},"
-        "st:function(s,t,e){var KC=[62,63,66,67,69,67,66,63];if(s%4===0)pluck(hz(KC[(s>>2)%8]-12),t,e*3.6,ngt?.08:.1);"
-        "if(s%8===6)pluck(hz(KC[((s>>3)+2)%8]-12),t,e*2,.05);if(s%16===0)tone(hz(43),t,e*14,'sine',.06,.5)}};")
+        MM231.k('doh', 'doh') + MM231.k('dohc', 'doh'))   # タスク231: 空港も街も、ドーハの楽器で全都市と同じメロディ(街のタブは doh に、dohc は名前だけ残す)
 o = rep(o, REC, record('ドーハの'))
 o = trip_patches(o, 'doha')
 o = rep(o, "showMap();if(S.pl.id==='dride')setMode('city')}", "showMap();if(S.pl.id==='dride')setMode('city')})}")
@@ -2267,7 +2262,8 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 o = rep(o, KBASE, KBASE +
         "K.rvn={bpm:function(){return 54},amb:function(){loopNoise(220,.5,.010,.06,.005,'lowpass')},"
         "st:function(s,t,e){var KR=[60,62,65,67,69,67,65,62];if(s%8===0)pluck(hz(KR[(s>>3)%8]),t,e*4,ngt?.05:.07);"
-        "if(s%32===0)tone(hz(36),t,e*28,'sine',.05,.6)}};")
+        "if(s%32===0)tone(hz(36),t,e*28,'sine',.05,.6)}};"
+        + MM231.k('rvnmap', 'rvn'))   # タスク231: 地図はロヴァニエミの楽器で全都市と同じメロディ(rvnmap)。K.rvn(静かな音)はオーロラの場面(aurora.js)のために残す
 o = rep(o, REC, record('ロヴァニエミの'))
 # ---- タスク159: コード描画の場面(背景の実画が届くまで)のキングとルルを、旧いドット(HEROMAP・BUDDYMAP)から今の絵(前向きの立ち絵を小さくした cd159-*。tour-src/art/prep_codehero159.py)へ。
 #      大きさ: キングの頭24px=今までと同じ(相手の n144- は頭25px。比1.04)。足もと y=147・立つ場所の中心も今までと同じ。絵が読めないときは今までのドット。背景は触らない
@@ -2318,9 +2314,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='ath_gate1'){worldMark('athens');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*ATH_END*/}")
 # 音: 基本は静か。地中海ふうの、ゆっくりした つま弾き(ブズーキ風)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
-        "K.ath={bpm:function(){return 60},amb:function(){loopNoise(300,.5,.012,.07,.006,'lowpass')},"
-        "st:function(s,t,e){var KA=[62,64,65,69,67,65,64,62];if(s%4===0)pluck(hz(KA[(s>>2)%8]),t,e*3.4,ngt?.07:.1);"
-        "if(s%16===8)pluck(hz(KA[0]-12),t,e*5,.08);if(s%32===0)tone(hz(38),t,e*30,'sine',.06,.6)}};")
+        MM231.k('ath', 'ath'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('アテネの'))
 o = trip_patches(o, 'athens')
 o = rep(o, "showMap();/*ATH_END*/}", "showMap()})}")
@@ -2358,9 +2352,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='rom_dep_train1'){worldMark('rome');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*ROM_END*/}")
 # 音: 基本は静か。ゆっくりしたマンドリン風のつま弾き(ナポリ民謡ふうの短い音型)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
-        "K.rom={bpm:function(){return 66},amb:function(){loopNoise(280,.5,.011,.07,.006,'lowpass')},"
-        "st:function(s,t,e){var KR=[64,67,69,67,64,62,64,60];if(s%4===0)pluck(hz(KR[(s>>2)%8]),t,e*3.2,ngt?.07:.1);"
-        "if(s%16===8)pluck(hz(KR[0]-12),t,e*5,.08);if(s%32===0)tone(hz(40),t,e*30,'sine',.06,.6)}};")
+        MM231.k('rom', 'rom'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('ローマの'))
 o = trip_patches(o, 'rome')
 o = rep(o, "showMap();/*ROM_END*/}", "showMap()})}")
@@ -2395,9 +2387,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='zur_dep_train1'){worldMark('zurich');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*ZUR_END*/}")
 # 音: 基本は静か。山の国らしい、ゆっくりした 澄んだ つま弾き(シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
-        "K.zur={bpm:function(){return 56},amb:function(){loopNoise(260,.5,.010,.06,.005,'lowpass')},"
-        "st:function(s,t,e){var KZ=[60,64,67,72,67,64,62,60];if(s%4===0)pluck(hz(KZ[(s>>2)%8]),t,e*3.8,ngt?.06:.09);"
-        "if(s%16===8)pluck(hz(KZ[0]-12),t,e*5,.07);if(s%32===0)tone(hz(36),t,e*30,'sine',.05,.6)}};")
+        MM231.k('zur', 'zur'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('チューリッヒの'))
 o = trip_patches(o, 'zurich')
 o = rep(o, "showMap();/*ZUR_END*/}", "showMap()})}")
@@ -2433,9 +2423,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='fra_dep_train1'){worldMark('frankfurt');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*FRA_END*/}")
 # 音: 基本は静か。ゆっくりした、やわらかい弦のつま弾き(アコーディオンの代わりに低めの音)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
-        "K.fra={bpm:function(){return 58},amb:function(){loopNoise(280,.5,.011,.065,.006,'lowpass')},"
-        "st:function(s,t,e){var KF=[60,62,64,67,65,64,62,60];if(s%4===0)pluck(hz(KF[(s>>2)%8]),t,e*3.4,ngt?.065:.095);"
-        "if(s%16===8)pluck(hz(KF[0]-12),t,e*5,.08);if(s%32===0)tone(hz(36),t,e*30,'sine',.06,.6)}};")
+        MM231.k('fra', 'fra'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('フランクフルトの'))
 o = trip_patches(o, 'frankfurt')
 o = rep(o, "showMap();/*FRA_END*/}", "showMap()})}")
@@ -2472,9 +2460,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='hnl_dep_gate1'){worldMark('honolulu');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*HON_END*/}")
 # 音: 基本は静か。ゆっくりした、やわらかいウクレレ風のつま弾き(シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
-        "K.hon={bpm:function(){return 60},amb:function(){loopNoise(300,.5,.010,.06,.005,'lowpass')},"
-        "st:function(s,t,e){var KH=[67,64,60,64,69,65,62,64];if(s%4===0)pluck(hz(KH[(s>>2)%8]),t,e*3.2,ngt?.06:.09);"
-        "if(s%16===8)pluck(hz(KH[0]-12),t,e*5,.07);if(s%32===0)tone(hz(36),t,e*30,'sine',.05,.6)}};")
+        MM231.k('hon', 'hon'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('ホノルルの'))
 o = trip_patches(o, 'honolulu')
 o = rep(o, "showMap();/*HON_END*/}", "showMap()})}")
@@ -2513,9 +2499,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='syd_dep_gate1'){worldMark('sydney');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*SYD_END*/}")
 # 音: 基本は静か。明るく、ゆったりした つま弾き(港の風の低い音。シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
-        "K.syd={bpm:function(){return 60},amb:function(){loopNoise(300,.5,.011,.06,.006,'lowpass')},"
-        "st:function(s,t,e){var KS=[60,64,67,69,67,64,62,64];if(s%4===0)pluck(hz(KS[(s>>2)%8]),t,e*3.4,ngt?.065:.095);"
-        "if(s%16===8)pluck(hz(KS[0]-12),t,e*5,.08);if(s%32===0)tone(hz(36),t,e*30,'sine',.06,.6)}};")
+        MM231.k('syd', 'syd'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('シドニーの'))
 o = trip_patches(o, 'sydney')
 o = rep(o, "showMap();/*SYD_END*/}", "showMap()})}")
@@ -2559,9 +2543,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='sin_ktv1'&&window.__boxStart){startVid(S.pl,'sin_box1','ev');return}/*タスク178: 受付のあとは部屋(sin_box1)へ。'ev'=友達の割りこみの門(evGate)を通さず、受付から部屋へそのままつなぐ*/if(S.vid==='sin_dep_gate1'){worldMark('singapore');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*SIN_END*/}")
 # 音: 基本は静か。ゆっくりした、やわらかい つま弾き(五音の音型。シャカシャカした高い音は使わない)。実機の音は未確認
 o = rep(o, KBASE, KBASE +
-        "K.sin={bpm:function(){return 60},amb:function(){loopNoise(300,.5,.011,.06,.006,'lowpass')},"
-        "st:function(s,t,e){var KG=[62,64,67,69,67,64,62,59];if(s%4===0)pluck(hz(KG[(s>>2)%8]),t,e*3.4,ngt?.065:.095);"
-        "if(s%16===8)pluck(hz(KG[0]-12),t,e*5,.08);if(s%32===0)tone(hz(36),t,e*30,'sine',.06,.6)}};")
+        MM231.k('sin', 'sin'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('シンガポールの'))
 o = trip_patches(o, 'singapore')
 o = rep(o, "showMap();/*SIN_END*/}", "showMap()})}")
@@ -2599,9 +2581,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='nyc_dep_gate1'){worldMark('newyork');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*NYC_END*/}")
 # 音: 基本は静か。ゆっくりした、やわらかい つま弾き(ジャズ風の短い音型。シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
-        "K.nyc={bpm:function(){return 62},amb:function(){loopNoise(300,.5,.011,.065,.006,'lowpass')},"
-        "st:function(s,t,e){var KN=[60,63,65,67,70,67,65,63];if(s%4===0)pluck(hz(KN[(s>>2)%8]),t,e*3.4,ngt?.065:.095);"
-        "if(s%16===8)pluck(hz(KN[0]-12),t,e*5,.08);if(s%32===0)tone(hz(36),t,e*30,'sine',.06,.6)}};")
+        MM231.k('nyc', 'nyc'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('ニューヨークの'))
 o = trip_patches(o, 'newyork')
 o = rep(o, "showMap();/*NYC_END*/}", "showMap()})}")
@@ -2636,9 +2616,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='lis_dep_gate1'){worldMark('lisbon');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*LIS_END*/}")
 # 音: 基本は静か。ゆっくりした、やわらかい弦のつま弾き(ポルトガルギターの代わりに低めの音)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
-        "K.lis={bpm:function(){return 56},amb:function(){loopNoise(290,.5,.011,.065,.006,'lowpass')},"
-        "st:function(s,t,e){var KL=[57,60,62,64,62,60,59,57];if(s%4===0)pluck(hz(KL[(s>>2)%8]),t,e*3.6,ngt?.065:.095);"
-        "if(s%16===8)pluck(hz(KL[0]-12),t,e*5,.08);if(s%32===0)tone(hz(33),t,e*30,'sine',.06,.6)}};")
+        MM231.k('lis', 'lis'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('リスボンの'))
 o = trip_patches(o, 'lisbon')
 o = rep(o, "showMap();/*LIS_END*/}", "showMap()})}")
@@ -2676,9 +2654,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='lon_dep_gate1'){worldMark('london');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*LON_END*/}")
 # 音: 基本は静か。ゆっくりしたオルゴール風のつま弾き(ビッグ・ベンの鐘のような下がる音型)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
-        "K.lon={bpm:function(){return 62},amb:function(){loopNoise(260,.5,.010,.07,.006,'lowpass')},"
-        "st:function(s,t,e){var KL=[67,64,66,59,59,66,67,64];if(s%4===0)pluck(hz(KL[(s>>2)%8]),t,e*3.4,ngt?.07:.1);"
-        "if(s%16===8)pluck(hz(KL[0]-12),t,e*5,.08);if(s%32===0)tone(hz(40),t,e*30,'sine',.06,.6)}};")
+        MM231.k('lon', 'lon'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('ロンドンの'))
 o = trip_patches(o, 'london')
 o = rep(o, "showMap();/*LON_END*/}", "showMap()})}")
@@ -2715,9 +2691,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(S.vid==='bkk_dep_gate1'){worldMark('bangkok');Snd.go(null);location.href=window.__CHK?'./?check=1':'../../world/?map=1';return}showMap();/*BKK_END*/}")
 # 音: 基本は静か。ゆっくりした五音音階のつま弾き(ほら貝・ゴングを思わせる低い持続音)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
-        "K.bkk={bpm:function(){return 66},amb:function(){loopNoise(260,.5,.010,.07,.006,'lowpass')},"
-        "st:function(s,t,e){var KL=[62,64,67,69,67,64,62,60];if(s%4===0)pluck(hz(KL[(s>>2)%8]),t,e*3.4,ngt?.07:.1);"
-        "if(s%16===8)pluck(hz(KL[0]-12),t,e*5,.08);if(s%32===0)tone(hz(38),t,e*30,'sine',.06,.6)}};")
+        MM231.k('bkk', 'bkk'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('バンコクの'))
 o = trip_patches(o, 'bangkok')
 o = rep(o, "showMap();/*BKK_END*/}", "showMap()})}")
