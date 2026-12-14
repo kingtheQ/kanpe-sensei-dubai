@@ -166,13 +166,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .setwin{gap:14px;padding:14px 12px}
 .setmain{display:flex;flex-direction:column;gap:16px}
 .setplay{gap:2px;padding:8px 12px}.setplay .msec{border-top:0;margin-top:0;padding-top:0}   /* タスク190: モード・説明・歌をタイトルから移した枠 */
-.tgear{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:6;width:44px;height:44px;border-radius:6px;background:#05070f;border:4px double #f4f1e8;display:flex;align-items:center;justify-content:center;padding:0}
+.tgear{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:6;width:88px;height:44px;border-radius:6px;background:#05070f;border:4px double #f4f1e8;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 3px}
+/* タスク226(キング 2026-12-14「設定ボタンがアイコンだけでは分かりづらい。アイコンの下か横に「せってい」の文字」): タイトルの設定ボタンも 絵の横に「せってい」。
+   置き場所は 219 の右下(下10px・右10px)のまま。高さ 44px のまま、幅 44→88px(文字の分だけ左へ伸びる)。旅の中の設定ボタン(tour/ の 絵＋せってい)と同じ書き方 */
+.tgear svg{width:22px;height:22px;flex:none}
+.tgear .setlbl{font-size:12px;line-height:1;letter-spacing:0;white-space:nowrap;color:#f4f1e8;pointer-events:none}
 .tgear:focus-visible{outline:2px solid #ffc72c;outline-offset:2px}
 /* タスク219(キング 2026-12-14「タイトル画面の右上にある設定ボタンを、右下に移動してください」): ⚙ はタイトルの右下(下から10px・右から10px。端末の安全域の内側)。
    ほかの物と重ねない: (1) はじめから／つづきから の枠(.cmd)は ⚙ の上に置く(上の .cmd の下の余白 16px → 64px = ⚙ 44px ＋ 下10px ＋ すき間10px)。
    (2) 「▶ タップして はじめる」は幅 380px 未満の画面では ⚙ の上の高さへ上げる(文字が ⚙ の左に収まらないため)。380px 以上は今の位置のまま。
    場面画面(tour/)の右下のマイク(213)は別のページ・別の部品なので変えない。 */
 @media (max-width:379px){.startbtn{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}}
+/* タスク226: ⚙ に「せってい」の文字が付いて幅 88px になり、380px 以上の画面でも「▶ タップして はじめる」と横に重なるので、どの幅でも ⚙ の上の高さへ上げる(380px 未満と同じ 64px) */
+#startBtn{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}
 .sgrp .sl{font-size:14px;color:#9aa6c4;margin:0 0 6px 4px}
 .sg{display:flex;flex-wrap:wrap;gap:6px}
 .sg button{flex:1 1 auto;min-height:48px;padding:6px 12px;background:#0d1226;border:2px solid #5b6690;border-radius:6px;font-size:17px;color:#f4f1e8}
@@ -196,7 +202,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p>ルルと 20の空港で えいごを はなそう</p>
  </div>
  <button type="button" class="startbtn" id="startBtn" aria-label="はじめる"><span>▶ タップして はじめる</span></button>
- <button type="button" class="tgear" id="tSet" aria-label="せってい"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg></button>
+ <button type="button" class="tgear" id="tSet" aria-label="せってい"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg><span class="setlbl" aria-hidden="true">せってい</span></button>
  <div class="cmd" id="cmd" hidden>
   <div class="cmdwin" id="cmdMain">
    <canvas class="cphoto" id="cPhoto" width="320" height="150" hidden aria-label="前回の最後の写真"></canvas>

@@ -4,7 +4,7 @@
   使い方: python3 -I -B tour-src/tests/test_task219.py
   (A=ブラウザなし。いつも回る。B=ヘッドレス。ブラウザ(Playwright/Chromium)が無い環境では「未実行」と出して A の結果で終わる)
 見るもの:
- (A1-A4) タイトル(world/)の ⚙(#tSet): 右下(下10px・右10px＋安全域)・44px・右上の指定(top)が残っていない・押すと設定へ
+ (A1-A4) タイトル(world/)の ⚙(#tSet): 右下(下10px・右10px＋安全域)・高さ44px(幅はタスク226で「せってい」の文字が付いて 88px)・右上の指定(top)が残っていない・押すと設定へ
  (A5-A7) 重ならない: はじめから／つづきから の枠は ⚙ の上(下の余白 64px)・「▶ タップして はじめる」は 380px 未満の画面で ⚙ の上へ。
          幅 320〜1024・高さ 538〜932 で、⚙ と 文字(いちばん広く見積もった幅)・枠 の四角を計算して重ならないこと
  (A8-A11) 場面画面のマイク(213)は今のまま: 全15ページで fix213・micfix・64px・右下の指定が同じ。ui213.css の決まりも同じ。
@@ -31,10 +31,12 @@ def rule(sel, text=STY):
 # ============ (A) ブラウザなし ============
 g = rule('.tgear')
 GEAR, GB, GR = 44, 10, 10
+_mw = re.search(r'width:(\d+)px;height:44px', g)
+GEARW = int(_mw.group(1)) if _mw else 0   # タスク226: 絵の横に「せってい」の文字が付き、幅は 88px(高さ 44px のまま)
 chk('A1 ⚙ は下と右で置く(下10px・右10px。端末の安全域の内側)',
     'bottom:calc(env(safe-area-inset-bottom,0px) + 10px)' in g and 'right:calc(env(safe-area-inset-right,0px) + 10px)' in g and 'position:absolute' in g, g[:120])
 chk('A2 ⚙ の右上の指定(top)が残っていない', not re.search(r'(^|;)top:', g) and not re.search(r'\.tgear\{[^}]*top:', STY), g[:60])
-chk('A3 ⚙ の大きさは 44px のまま(押せる大きさ)・ほかの物より上(z-index)', 'width:44px;height:44px' in g and 'z-index:6' in g)
+chk('A3 ⚙ の高さは 44px のまま・幅は 44px 以上(226 で「せってい」の文字の分 88px)(押せる大きさ)・ほかの物より上(z-index)', GEARW >= 44 and 'z-index:6' in g, GEARW)
 chk('A4 ⚙ はタイトル(#sTitle)の中にあり、押すと設定へ(タイトルから開いた印つき)',
     re.search(r'<main class="screen" id="sTitle" hidden>.*?<button type="button" class="tgear" id="tSet" aria-label="せってい">.*?</main>', W, re.S) is not None
     and "$('tSet').addEventListener('click',function(){blip();openSet({title:true})})" in W)
@@ -44,6 +46,8 @@ CMDB = int(mc.group(1)) if mc else 0
 chk('A5 はじめから／つづきから の枠は ⚙ の上(枠の下の余白 ≧ ⚙の下10＋44＋すき間8)', CMDB >= GB + GEAR + 8, '%dpx' % CMDB)
 mq = re.search(r'@media \(max-width:(\d+)px\)\{\.startbtn\{padding-bottom:calc\(env\(safe-area-inset-bottom,0px\) \+ (\d+)px\)\}\}', STY)
 NARROW, LIFT = (int(mq.group(1)), int(mq.group(2))) if mq else (0, 0)
+m226 = re.search(r'#startBtn\{padding-bottom:calc\(env\(safe-area-inset-bottom,0px\) \+ (\d+)px\)\}', STY)
+LIFTALL = int(m226.group(1)) if m226 else 0   # タスク226: ⚙ が幅 88px になったので、どの幅でも ⚙ の上へ上げる
 chk('A6 「▶ タップして はじめる」は幅の狭い画面で ⚙ の上へ上げる', NARROW >= 379 and LIFT >= GB + GEAR + 8, '%s %s' % (NARROW, LIFT))
 sb = rule('.startbtn', STY[:STY.index('@media (max-width:%d' % NARROW)] if mq else STY); ss = rule('.startbtn span')
 mp = re.search(r'padding:0 0 calc\(env\(safe-area-inset-bottom,0px\) \+ ([\d.]+)%\)', sb)
@@ -54,8 +58,8 @@ PCT, FS, LSP = float(mp.group(1)) if mp else 0, int(fs.group(1)) if fs else 0, (
 TW = len(txt) * FS * (1 + LSP); TH = FS * 1.6
 def boxes(vw, vh):
     w = min(vw, 430)                     # .screen は最大 430px
-    gear = (w - GR - GEAR, vh - GB - GEAR, w - GR, vh - GB)
-    pb = LIFT if vw <= NARROW else w * PCT / 100.0   # padding の % は幅に対して
+    gear = (w - GR - GEARW, vh - GB - GEAR, w - GR, vh - GB)   # タスク226: 幅は CSS の値(88px)
+    pb = LIFT if vw <= NARROW else (LIFTALL or w * PCT / 100.0)   # padding の % は幅に対して(226 からは どの幅でも LIFTALL)
     text = (w / 2 - TW / 2, vh - pb - TH, w / 2 + TW / 2, vh - pb)
     cmd = (16, 0, w - 16, vh - CMDB)       # 枠は下の余白より上(高さは中身しだいなので上端は0とみなす)
     return w, gear, text, cmd
@@ -98,7 +102,7 @@ if HAVE:
                 q.goto(base + '/world/'); q.wait_for_timeout(700)
                 m = q.evaluate(JS); t, g0 = m['t'], m['g']
                 pos = g0 and (round(t[2] - g0[2]), round(t[3] - g0[3]), round(g0[2] - g0[0]))
-                chk('B1 %dx%d: ⚙ は右下(右・下の余白 10px・44px)' % (vw, vh), pos == (10, 10, 44), pos)
+                chk('B1 %dx%d: ⚙ は右下(右・下の余白 10px・幅 %dpx)' % (vw, vh, GEARW), pos == (10, 10, GEARW), pos)
                 chk('B2 %dx%d: ⚙ と「タップして はじめる」が重ならない' % (vw, vh), m['s'] is not None and not ov(g0, m['s']), m['s'])
                 q.click('#startBtn'); q.wait_for_timeout(400)
                 m = q.evaluate(JS)

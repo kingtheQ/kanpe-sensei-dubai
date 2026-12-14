@@ -1,0 +1,12 @@
+/* タスク226(キング 2026-12-14「設定ボタンがアイコンだけでは分かりづらい。アイコンの下か横に「せってい」の文字を付けて。ルルのヒントの「右上のせってい」と見た目が一致するように」):
+   場面画面の設定ボタンは、197 でメッセージ枠の上辺の右(名札の行の右上)に置いたもの。羽田の搭乗のルルのヒント「右上の「せってい」」が指すのはこのボタン。
+   ここは高さ 34px のまま、横ならび[絵 せってい](幅 80px)にする。✕ は右 8px のまま、🌏 はせっていの左(右 134px)へ。
+   名札(.who)と結果の札(.tag・.pa)は、ボタンの列に重ならないよう右をあける(🌏 が出ている地図の場面＝ハブ: 右 168px まで、🌏 が隠れている会話中: 右 128px まで) */
+#msg>.setbtn.lb{width:80px;flex-direction:row;gap:3px}
+#msg>.setbtn.lb svg{width:18px;height:18px}
+#msg>.setbtn.lb .setlbl{font-size:11px}
+#msg>.setbtn.wb{right:134px}
+#msg .tag,#msg .pa{right:176px}
+#msg .who{max-width:calc(100% - 186px)}
+#msg:has(>.setbtn.wb[style*="none"]) .tag,#msg:has(>.setbtn.wb[style*="none"]) .pa{right:136px}
+#msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 146px)}
