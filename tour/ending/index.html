@@ -508,6 +508,28 @@ body.abroad #msg .tag,body.abroad #msg .pa{right:130px}
 body.abroad #msg .who{max-width:calc(100% - 140px)}
 body.abroad #msg:has(>.setbtn.wb[style*="none"]) .tag,body.abroad #msg:has(>.setbtn.wb[style*="none"]) .pa{right:130px}
 body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 140px)}
+/* ===== タスク239: 場面の「マップにもどる」ボタン(キング 2026-12-14「場面の中に「マップにもどる」ボタンを常に見える形で置いてください」) =====
+   以前は ✕ だけのボタンで、メッセージ枠(#msg)の上辺にあった(197)。枠が隠れる場面(短い出来事など)では、いっしょに見えなくなっていた。
+   文字つきのボタンにして、舞台(場面の絵)の左上の角に置く。右下のマイク・枠の上辺の設定と🌏・字幕(枠の中)には重ならない。
+   チェックモードの左の札(CHECK)は画面の上から 56px より下なので、高さ 34px のこのボタンとは重ならない。
+   押したときの動き(今いる都市の地図にもどる)は今までの ✕ と同じ。 */
+#sceneView .stage #exitBtn.b239{position:absolute;left:calc(6px + env(safe-area-inset-left,0px));right:auto;top:calc(6px + env(safe-area-inset-top,0px));
+ width:auto;height:34px;padding:0 11px 0 9px;display:flex;align-items:center;gap:5px;border:2px solid var(--line);border-radius:17px;
+ background:rgba(5,7,15,.78);color:var(--line);font:inherit;font-size:13px;font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap;z-index:6;cursor:pointer}
+#sceneView .stage #exitBtn.b239 .ar239{font-size:10px}
+#sceneView .stage #exitBtn.b239:active{transform:translateY(1px)}
+/* 右上の ✕ が無くなったぶん、設定と🌏を右へ寄せ、名札・結果の札の場所を広げる(羽田は「せってい」付き 80px・海外はアイコンだけ 34px。226・232) */
+#msg>.setbtn{right:8px}
+#msg>.setbtn.wb{right:94px}
+#msg .tag,#msg .pa{right:136px}
+#msg .who{max-width:calc(100% - 146px)}
+#msg:has(>.setbtn.wb[style*="none"]) .tag,#msg:has(>.setbtn.wb[style*="none"]) .pa{right:96px}
+#msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 106px)}
+body.abroad #msg>.setbtn.wb{right:48px}
+body.abroad #msg .tag,body.abroad #msg .pa{right:90px}
+body.abroad #msg .who{max-width:calc(100% - 100px)}
+body.abroad #msg:has(>.setbtn.wb[style*="none"]) .tag,body.abroad #msg:has(>.setbtn.wb[style*="none"]) .pa{right:90px}
+body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100px)}
 
 </style>
 
@@ -526,7 +548,7 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 140p
     <div class="stage">
       <canvas id="scene" width="320" height="150" aria-label="場面"></canvas>
       <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>
-      <button id="exitBtn" type="button" aria-label="マップにもどる">✕</button>
+      <button id="exitBtn" class="b239" type="button" aria-label="マップにもどる"><span class="ar239" aria-hidden="true">◀</span>マップにもどる</button>
     </div>
     <div class="win" id="msg"><span class="who" id="who"></span><p id="msgText"></p><span class="tap" id="tapHint"></span></div>
     <div id="panel"></div>
@@ -6035,7 +6057,7 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
    #9 窓口(d.win)の係員の吹き出しは1文まで(089)。複数文の台詞(T.npc と あとの一言 T.rep)は、1文ずつ出して・読み上げる。 */
 (function(){
  function move(){var m=document.getElementById('msg');if(!m)return;
-  var els=[].slice.call(document.querySelectorAll('#sceneView .stage #exitBtn,#sceneView .stage .setbtn'));
+  var els=[].slice.call(document.querySelectorAll('#sceneView .stage .setbtn'));   /* タスク239: ✕(exitBtn)は舞台の左上の「マップにもどる」にしたので、もう移さない */
   els.forEach(function(b){m.appendChild(b)})}
  move();setTimeout(move,0);window.addEventListener('load',move);   /* ボタンを作る初期化より先に走っても、あとで必ず移る(何度呼んでも同じ) */
  window.sents197=function(t){return String(t||'').trim().split(/(?<=[.!?])\s+/).filter(Boolean)};

@@ -3,7 +3,7 @@
    #9 窓口(d.win)の係員の吹き出しは1文まで(089)。複数文の台詞(T.npc と あとの一言 T.rep)は、1文ずつ出して・読み上げる。 */
 (function(){
  function move(){var m=document.getElementById('msg');if(!m)return;
-  var els=[].slice.call(document.querySelectorAll('#sceneView .stage #exitBtn,#sceneView .stage .setbtn'));
+  var els=[].slice.call(document.querySelectorAll('#sceneView .stage .setbtn'));   /* タスク239: ✕(exitBtn)は舞台の左上の「マップにもどる」にしたので、もう移さない */
   els.forEach(function(b){m.appendChild(b)})}
  move();setTimeout(move,0);window.addEventListener('load',move);   /* ボタンを作る初期化より先に走っても、あとで必ず移る(何度呼んでも同じ) */
  window.sents197=function(t){return String(t||'').trim().split(/(?<=[.!?])\s+/).filter(Boolean)};

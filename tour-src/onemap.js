@@ -155,6 +155,37 @@ var OM198=(function(){
   for(var j=1;j<=n;j++){var t=j/(n+1),w=Math.sin(t*Math.PI)*amp*sg*(j%2?1:-.6);pts.push([A[0]+dx*t+nx*w,A[1]+dy*t+ny*w])}
   pts.push(B);return pts}
 
+ /* ---------- タスク239(キング 2026-12-14): 道のつながり ----------
+    「タクシーに乗ったあとは、どこを選んでもまずホテルまでタクシーで行き、そこから先は歩く」。全都市の乗り物区間も同じ基準。
+    空港・駅の側(到着・出発・空港の中の MODE)と街の側(それ以外)をまたぐ乗り物の区間は、街の側の端をホテル(地図の hub)にする。
+      到着: 乗り場 →(乗り物)→ ホテル。ホテルより手前の街のスポットへは、ホテルから歩いて戻る。
+      出発: ホテル →(乗り物)→ 空港・駅。ホテルのあとの街のスポットからは、ホテルまで歩いてから乗る。
+    両端とも街の乗り物(ナイロビのマーケット→サファリ・ロヴァニエミのホテル↔サンタ村)と、両端とも空港・駅の中(ドーハの空港の列車・ローマの列車)はそのまま。
+    道は木の形(輪がない)なので、2つのスポットの間の道すじは1通り。 */
+ var AIRM={arr:1,dep:1,air:1,hdep:1,hret:1};
+ function town(s){return !AIRM[s.m]}
+ function edgesOf(sp,hubId){
+  var hi=-1;for(var q=0;q<sp.length;q++)if(sp[q].id===hubId){hi=q;break}
+  var out=[];
+  for(var j=1;j<sp.length;j++){
+   var b=sp[j],i=j-1,br=b.bp>=0,a=br?sp[b.bp]:sp[i],ai=br?b.bp:i,rd=br?'':a.ride;
+   var e={a:ai,b:j,ride:rd,via:br?b.via:a.via,br:br,fs:ai,hub:0,w:i};
+   if(rd&&hi>=0&&ai!==hi&&j!==hi){
+    if(!town(a)&&town(b)&&hi>ai){e.b=hi;e.via=a.hv||null;e.hub=1}            /* 到着: 乗り場 → ホテル */
+    else if(town(a)&&!town(b)&&hi<j){e.a=hi;e.via=b.hv||null;e.hub=2}        /* 出発: ホテル → 空港・駅 */
+   }
+   out.push(e)}
+  return out}
+ /* 2つのスポットの間の道すじ: [{e:道の番号, rev:逆向き}] */
+ function pathOf(E,i0,i1){
+  var prev={},seen={},q=[i0];seen[i0]=1;
+  while(q.length){var x=q.shift();if(x===i1)break;
+   for(var k=0;k<E.length;k++){var e=E[k],y=e.a===x?e.b:(e.b===x?e.a:-1);if(y<0||seen[y])continue;seen[y]=1;prev[y]={k:k,from:x};q.push(y)}}
+  if(!seen[i1])return null;
+  var out=[],c=i1;while(c!==i0){var p=prev[c];out.unshift({e:p.k,rev:E[p.k].a!==p.from});c=p.from}
+  return out}
+ function hubId(){return st.m&&st.m.hub||null}
+
  /* ---------- 表示の窓(viewBox) ---------- */
  function wait210(){try{if(chk()||typeof TRIP==='undefined'||!TRIP.stayInfo)return false;var si=TRIP.stayInfo();return !!(si&&si.wait)}catch(e){return false}}
  function view(){
@@ -203,7 +234,7 @@ var OM198=(function(){
   if(st.walking)return true;
   if(!mapEl.clientWidth||!mapEl.clientHeight)return false;   /* 地図が隠れている間(場面の画面)は組み立てない。地図に戻ったときに組み立てる */
   st.m=map;st.built=key;fitPx();
-  st.spots=sp.map(function(s){return {id:s.id,m:s.m,X:s.x*IW/100,Y:s.y*IH/100,ride:s.ride||'',via:s.via||null,side:s.side||'',br0:s.branch||'',p:PBY[s.id]}});
+  st.spots=sp.map(function(s){return {id:s.id,m:s.m,X:s.x*IW/100,Y:s.y*IH/100,ride:s.ride||'',via:s.via||null,hv:s.hv||null,side:s.side||'',br0:s.branch||'',p:PBY[s.id]}});
   st.spots.forEach(function(s,i){s.bp=-1;if(s.br0)s.br0.split('|').some(function(b){var q=idx(b);if(q>=0&&q!==i&&q<i){s.bp=q;return true}})});   /* 寄り道の親(本道の側のスポット)。'a|b' は見えている最初の親(2026-12-14: 羽田の帰りの日は出発のスポットが隠れるので hreturn から)。見つからないときは本道の一員として扱う */
   var v=view();if(!v){st.built='';st.spots=[];return false}
   st.vb=v;var k=st.k=v.k;
@@ -230,14 +261,14 @@ var OM198=(function(){
   [[.18,.12,1],[.72,.86,0]].forEach(function(c,i){var g=E('g',{'class':'om-cloud'+(i?' b':''),opacity:.8},gDec);pixC(g,CLOUD,v.x+v.w*c[0],v.y+v.h*c[1],5.5*k*.55)});
   /* 道 */
   st.segs=[];
-  for(var j=1;j<st.spots.length;j++){
-   /* 本道: 前のスポット→このスポット。寄り道: 親のスポット→このスポット(歩き・via はこの寄り道のもの) */
-   var b=st.spots[j],i=j-1,a=b.bp>=0?st.spots[b.bp]:st.spots[i],br=b.bp>=0,rd=br?'':a.ride,pts=segPts(a,b,i,rd,br?b.via:a.via),d=smooth(pts);
-   var g=E('g',{'class':'om-seg'+(rd?' ride':'')+(br?' br':'')},gRd);
+  edgesOf(st.spots,hubId()).forEach(function(ed){
+   /* 本道: 前のスポット→このスポット。寄り道: 親のスポット→このスポット(歩き・via はこの寄り道のもの)。239: 空港・駅と街をまたぐ乗り物は、街の側の端がホテル */
+   var a=st.spots[ed.a],b=st.spots[ed.b],rd=ed.ride,br=ed.br,pts=segPts(a,b,ed.w,rd,ed.via),d=smooth(pts);
+   var g=E('g',{'class':'om-seg'+(rd?' ride':'')+(br?' br':'')+(ed.hub?' hub239':'')},gRd);
    E('path',{d:d,'class':'om-re','stroke-width':(PX.road*k).toFixed(1)},g);
    E('path',{d:d,'class':'om-rb','stroke-width':(PX.road*.62*k).toFixed(1)},g);
    E('path',{d:d,'class':'om-rm','stroke-width':(1.6*k).toFixed(1),'stroke-dasharray':(rd?(3*k).toFixed(1)+' '+(5*k).toFixed(1):(6*k).toFixed(1)+' '+(7*k).toFixed(1))},g);
-   st.segs.push({g:g,d:d,ride:rd,path:g.firstChild,from:br?b.bp:i,to:j,br:br})}
+   st.segs.push({g:g,d:d,ride:rd,path:g.firstChild,from:ed.fs,a:ed.a,b:ed.b,to:ed.b,br:br,hub:ed.hub})});
   /* スポット */
   st.spots.forEach(function(s,i){
    var g=E('g',{'class':'node om-spot','data-id':s.id,'data-m':s.m,role:'button',tabindex:'0','aria-label':s.p.name},gSp);s.g=g;
@@ -424,18 +455,10 @@ var OM198=(function(){
 
  /* ---------- 移動: 道を歩く(乗り物の区間は乗り物) ---------- */
  function route(i0,i1){
-  /* 道の点列 [x,y,ride] を作る。逆向きのときは区間を逆からたどる。寄り道(タスク203)は、親のスポットまで本道をたどってから枝の道を通る */
-  var out=[];
-  function seg(sg,rev){
-   var p=sg.path,L=p.getTotalLength(),n=Math.max(2,Math.ceil(L/(4*st.k)));
-   for(var j=0;j<=n;j++){var t=rev?1-j/n:j/n,q=p.getPointAtLength(t*L);out.push([q.x,q.y,sg.ride||''])}}
-  function brSeg(i){for(var k=0;k<st.segs.length;k++)if(st.segs[k].br&&st.segs[k].to===i)return st.segs[k];return null}
-  var a=i0,b=i1,post=null;
-  if(isBr(a)){var s0=brSeg(a);if(s0){seg(s0,true);a=st.spots[a].bp}}
-  if(isBr(b)){post=brSeg(b);if(post)b=st.spots[b].bp}
-  var dir=b>a?1:-1;
-  for(var i=a;i!==b;i+=dir){seg(st.segs[dir>0?i:i-1],dir<0)}   /* 本道の区間 si の道は st.segs[si](寄り道は本道のあと=添字がずれない) */
-  if(post)seg(post,false);
+  /* 道の点列 [x,y,ride] を作る。239: 道は木の形なので、i0 から i1 への道すじ(pathOf)をたどる。逆向きの区間は逆からたどる */
+  var out=[],P=pathOf(st.segs.map(function(g){return {a:g.a,b:g.b}}),i0,i1)||[];
+  P.forEach(function(x){var sg=st.segs[x.e],p=sg.path,L=p.getTotalLength(),n=Math.max(2,Math.ceil(L/(4*st.k)));
+   for(var j=0;j<=n;j++){var t=x.rev?1-j/n:j/n,q=p.getPointAtLength(t*L);out.push([q.x,q.y,sg.ride||''])}});
   return out}
  function travel(fromId,toId,cb){
   var i0=idx(fromId),i1=idx(toId);
@@ -557,6 +580,8 @@ var OM198=(function(){
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
   night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,
+  hub:hubId,edges:function(){return edgesOf(st.spots,hubId()).map(function(e){return {a:st.spots[e.a].id,b:st.spots[e.b].id,ride:e.ride,br:e.br,hub:e.hub,via:e.via,w:e.w}})},
+  legs:function(f,t){var E=edgesOf(st.spots,hubId()),P=pathOf(E,idx(f),idx(t));return P?P.map(function(x){var e=E[x.e],a=x.rev?e.b:e.a,b=x.rev?e.a:e.b;return {a:st.spots[a].id,b:st.spots[b].id,ride:e.ride}}):null},   /* 239: 恒常テストが移動の道すじ(乗り物/歩き)を読む */
   place:function(id){return PBY[id]||null},modePlaces:function(m){return ((MODES[m]&&MODES[m].p)||[]).map(function(p){return p.id})}};   /* 224: 恒常テスト(glow224_harness.js)が場所の場面と並び順を読む */
  try{window.OM198=api}catch(e){}
  return api

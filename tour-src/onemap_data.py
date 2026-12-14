@@ -156,6 +156,21 @@ def _school_spots():
         SPOTS[c[1]].append(S(c[0] + 'school', SCHOOL_XY[c[0]][0], SCHOOL_XY[c[0]][1], 'なし:英語スクール(店名なし)。寄り道(タスク208)', branch=SCHOOL_BR.get(c[0], c[7])))
 _school_spots()
 
+# タスク239(キング 2026-12-14「タクシーに乗ったあとは、どこを選んでもまずホテルまでタクシーで行き、そこから先は歩く見た目に。全都市の乗り物区間も同じ基準で」):
+# 都市のホテル(地図の hub)。空港・駅の側と街の側をまたぐ乗り物の区間は、街の側の端をこのホテルにする(onemap.js の edgesOf)。
+#   到着: 乗り場 →(乗り物)→ ホテル → 歩いて街へ。出発: 街 → 歩いてホテル →(乗り物)→ 空港・駅。
+# ナイロビはロビー(hsong)がホテル(Villa Rosa Kempinski)。羽田は乗り物の区間がないので入れない。
+HUB = {'nairobi': 'hsong', 'doha': 'chotel', 'rovaniemi': 'rhotel', 'athens': 'ahotel', 'rome': 'mhotel', 'zurich': 'zhotel', 'frankfurt': 'fhotel',
+       'honolulu': 'hnhotel', 'sydney': 'shotel', 'singapore': 'sghotel', 'newyork': 'nyhotel', 'lisbon': 'lhotel', 'london': 'uhotel', 'bangkok': 'khotel'}
+# ホテルへ(から)の乗り物の道の中継点(画像の%)。キーは空港・駅の側のスポット。道がほかの丸の下を通らないように(tests/test_task239.py が測る)
+HUB_VIA = {'dcounter': [(44, 54)], 'rbus': [(76, 40)], 'mtrain': [(54, 54)], 'finfo': [(58, 58)], 'hntrolley': [(40, 54)], 'strain': [(34, 70)],
+           'sgmrt': [(64, 56)], 'sgcheck': [(62, 44)], 'krail': [(48, 38)]}
+def _hub_via():
+    for city, sp in SPOTS.items():
+        for s in sp:
+            if s['id'] in HUB_VIA: s['hv'] = HUB_VIA[s['id']]
+_hub_via()
+
 # 札を外側(右/左)に出すため、表示の窓をその分(画像の幅の%)広げる地図
 PAD = {}
 
@@ -182,7 +197,7 @@ def config(page, modes_of):
             for pid in modes_of.get(mm, []):
                 if pid not in ids: raise SystemExit('onemap: %s の地図 %s に %s(%s)の座標がない' % (page, city, pid, mm))
         nb = NAMEBOX[city]
-        m = {'k': city, 'img': city + '-map-bg-v1.png', 'city': CITY[city][0], 'wx': CITY[city][1], 'modes': modes, 'spots': sp,
+        m = {'k': city, 'hub': HUB.get(city), 'img': city + '-map-bg-v1.png', 'city': CITY[city][0], 'wx': CITY[city][1], 'modes': modes, 'spots': sp,
              'nm': {'x': nb[0], 'y': nb[1], 'w': nb[2], 'h': nb[3], 'bg': nb[4]}}
         m.update(PAD.get(city, {}))
         maps.append(m)

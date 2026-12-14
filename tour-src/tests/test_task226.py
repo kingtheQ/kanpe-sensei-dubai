@@ -84,7 +84,9 @@ chk('A6b 場面: 絵 %spx＋すき間＋「せってい」%spx×4字 が枠の�
     bool(fs and sv) and fs >= 11 and sv + (gp or 0) + len(LABEL) * fs <= (SW or 0) - 4 and max(sv, fs) <= (BH or 0) - 4)
 X = (XR, XR + BW); S = (SR, SR + SW); WB = (WR, WR + BW)   # 右からの距離 [右端, 左端]
 def sep(a, b, gap=4): return a[1] + gap <= b[0] or b[1] + gap <= a[0]
-chk('A7 ✕(右%d〜%d)・せってい(右%d〜%d)・🌏(右%d〜%d)が重ならない(すき間 4px 以上)' % (X + S + WB), sep(X, S) and sep(S, WB) and sep(X, WB))
+# タスク239: ✕ は舞台の左上の「マップにもどる」になり、枠の上辺から外れた(ui197.js はもう移さない)。上辺に並ぶのは せってい と 🌏 だけ
+noX = "#sceneView .stage #exitBtn,#sceneView .stage .setbtn'" not in P and 'class="b239"' in P
+chk('A7 せってい(右%d〜%d)・🌏(右%d〜%d)が重ならない(すき間 4px 以上)。✕ は枠の上辺に無い(239)' % (S + WB), sep(S, WB) and noX)
 WHO = last('#msg .who', STY); TAG = last('#msg .tag,#msg .pa', STY)
 HID = '#msg:has(>.setbtn.wb[style*="none"])'
 WHOH = last(HID + ' .who', STY); TAGH = last(HID + ' .tag,' + HID + ' .pa', STY)

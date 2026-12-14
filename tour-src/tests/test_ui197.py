@@ -51,7 +51,7 @@ BTN = """()=>{var P=document.getElementById('panel');return {demo:[].filter.call
 POS = """()=>{function R(e){if(!e)return null;var r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.right,r.bottom]:null}
  function ov(a,b){return a&&b&&a[0]<b[2]-.5&&a[2]>b[0]+.5&&a[1]<b[3]-.5&&a[3]>b[1]+.5}
  var S=R(document.querySelector('#sceneView .stage')),T=R(document.getElementById('msgText')),n=0,b=[];
- [].forEach.call(document.querySelectorAll('#exitBtn,#sceneView .setbtn'),function(e){var r=R(e);if(!r)return;n++;if(ov(r,S)||ov(r,T)||r[0]<0||r[2]>innerWidth)b.push(e.id||e.className)});return {n:n,b:b}}"""
+ [].forEach.call(document.querySelectorAll('#sceneView .setbtn'),function(e){var r=R(e);if(!r)return;n++;if(ov(r,S)||ov(r,T)||r[0]<0||r[2]>innerWidth)b.push(e.id||e.className)});return {n:n,b:b}}"""
 MSG = "()=>(document.getElementById('msgText')||{}).textContent||''"
 FRSEED = "try{localStorage.setItem('kanpe-friends-v1',JSON.stringify({met:{doh:1},read:{},rep:{},fu:[]}))}catch(e){}"
 FRVIS = "()=>{var e=document.querySelector('.frp');return !!e&&!e.hidden&&e.offsetParent!==null}"
@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     chk('O2 おてほんボタンが出ない場面 %d/%d' % (tot - len(demo), tot), tot > 300 and not demo, demo[:6])
     print('INFO 耳学モードの🔊(aria-label おてほん)が出る場面 %d: %s' % (len(blind), blind[:12]))
     chk('A1 聞き返しは専用ボタン1つ・▶は2行以下(聞き返しのある場面 %d)' % len(again), len(again) >= 15 and not third, third[:6])
-    chk('B1 設定・✕が舞台・本文・画面外に重ならない(全%d場面)' % tot, not pos, pos[:6])
+    chk('B1 設定が舞台・本文・画面外に重ならない(全%d場面。✕ はタスク239で舞台の左上の「マップにもどる」にした。test_task239.py が見る)' % tot, not pos, pos[:6])
     for vid in ['win_name', 'win_price_star', 'win_rb_star']:
         found = False
         for pg in PAGES:
