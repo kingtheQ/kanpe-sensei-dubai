@@ -162,7 +162,7 @@ function voiceAgg(segs){
 function consentCard(done){
  clearPanel();G.phase='consent';
  var card=el('div','vcons');card.appendChild(el('div','vh','発音をチェックしてみよう！'));
- card.appendChild(el('p','','はじめに発音を聞かせてね。旅のおわりに、どれだけ言えるようになったかを並べて見られるよ。判定は Microsoft のサービスがします。声を送るのは、旅のはじめとおわり、窓口で券を読むときの3回だけ。声は保存されません。'));
+ card.appendChild(el('p','','はじめに発音を聞かせてね。旅のおわりに、どれだけ言えるようになったかを並べて見られるよ。判定は Microsoft のサービスがします。声を送るのは、旅のはじめとおわりの宣言の2回だけ。くらべるための声は、この端末の中だけに置きます(せっていで消せます)。'));
  panel.appendChild(card);
  var row=el('div','row cuerow'),ok=el('button','btn sub','送ってOK'),no=el('button','btn sub','送らない'),used=false;
  [ok,no].forEach(function(b){b.type='button'});
@@ -174,16 +174,16 @@ function consentCard(done){
 function voiceSetSection(b){
  var s=sSec('こえの おくりさき');
  if(voiceRelayOn()){
-  var r=el('div','stg'),tx=el('div','tx');tx.appendChild(el('div','tt','こえを Microsoft に おくる'));
-  tx.appendChild(el('div','dd','はじめの せんげん・まどぐちの よみあげ・おわりの せんげんだけ。ほかの ばめんでは おくりません'));
-  var tg=el('button','tgl');tg.type='button';tg.setAttribute('aria-label','こえを おくる');tg.setAttribute('aria-pressed',voiceConsent()===true?'true':'false');
+  var r=el('div','stg'),tx=el('div','tx');tx.appendChild(el('div','tt','声をMicrosoftに送る'));
+  tx.appendChild(el('div','dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。ほかの場面の声は送りません'));
+  var tg=el('button','tgl');tg.type='button';tg.setAttribute('aria-label','声をMicrosoftに送る');tg.setAttribute('aria-pressed',voiceConsent()===true?'true':'false');
   tg.addEventListener('click',function(){var nv=voiceConsent()!==true;voiceSetConsent(nv);tg.setAttribute('aria-pressed',nv?'true':'false')});
   r.appendChild(tx);r.appendChild(tg);s.appendChild(r)}
- var cl=el('button','btn sub','こえの きろくを けす'),armed=false;cl.type='button';
+ var cl=el('button','btn sub','声の記録を消す'),armed=false;cl.type='button';
  cl.addEventListener('click',function(){
-  if(!armed){armed=true;cl.textContent='ほんとうに けす？ もういちど おす';setTimeout(function(){if(armed){armed=false;cl.textContent='こえの きろくを けす'}},4000);return}
-  voiceClear();armed=false;cl.textContent='けしました'});
- s.appendChild(cl);s.appendChild(el('div','dd2','はじめと おわりを くらべる きろくだけ けします。ほかの はつおんの きろくは そのままです'));
+  if(!armed){armed=true;cl.textContent='ほんとうに消す？ もういちど押す';setTimeout(function(){if(armed){armed=false;cl.textContent='声の記録を消す'}},4000);return}
+  voiceClear();armed=false;cl.textContent='消しました'});
+ s.appendChild(cl);s.appendChild(el('div','dd2','はじめと終わりを比べる記録だけ消します。ほかの発音の記録はそのままです'));
  b.appendChild(s)}
 
 /* ---- Azure で読む長いカンペ(宣言)。見た目と進み方は setupDiag(ブラウザの音声認識)と同じ。使えないときは、そちらにかえる ---- */

@@ -1539,11 +1539,13 @@ def citymap_patch(o, spec):
     if isinstance(spec, str): spec = {'*': spec}
     return rep(o, "function drawMapBg(){\n var cv2=", CMB_JS.replace('__SPEC__', json.dumps(spec)) + "function drawMapBg(){\n if(cityMapBg())return;\n var cv2=")
 SNOTE_OLD = '<p class="snote">音声は 保存も 送信も しません。発音の きろくは この端末の中だけに のこります。</p>'
-SNOTE_NEW = ('<p class="snote">声は、ゲームでは 保存しません。マイクの声は ブラウザの音声認識が 文字にします(Chrome は Google、Safari は Apple の サーバーに 声が おくられます)。'
-             '「こえを おくる」を ONに した ときだけ、旅の はじめと おわりの 宣言の 声が、発音を しらべる ために Microsoft Azure に おくられます。発音の きろくは この端末の中だけに のこります。</p>')
+# タスク238(キング 2026-12-14「下の長い説明も、同じ内容を繰り返さず短くしてください」): Microsoft に送る話は上の「声をMicrosoftに送る」に書いたので、ここでは繰り返さない。
+#   ここに書くのは、上に無いことだけ: ブラウザの音声認識の送り先・端末の中に置くもの。「声は保存しません」は、宣言の声を端末に置く(116)ので書かない
+SNOTE_NEW = ('<p class="snote">マイクの声は、ブラウザの音声認識が文字にします(Chrome は Google、Safari は Apple のサーバーへ送られます)。'
+             '発音の記録と、はじめと終わりを比べる声は、この端末の中だけに置きます。</p>')
 
-# 機内アナウンスで読んだ声(タスク048)は、その便のあいだだけ端末の中に置く。「保存しません」の一文を、その事実に合わせる(ナイロビ tour/ だけ。画面に「録音」などの言葉は出さない)
-SNOTE_TOUR = SNOTE_NEW.replace('声は、ゲームでは 保存しません。', '声は、ゲームでは 保存しません(機内アナウンスで 読んだ声だけは、その便の あいだ、この端末の中に 置きます。外には 送らず、便が おわると 消えます)。')
+# 機内アナウンスで読んだ声(タスク048)は、その便のあいだだけ端末の中に置く(ナイロビ tour/ だけ。画面に「録音」などの言葉は出さない)
+SNOTE_TOUR = SNOTE_NEW.replace('この端末の中だけに置きます。', 'この端末の中だけに置きます。機内アナウンスで読んだ声も、その便のあいだだけ端末に置いて、便が終わると消します。')
 assert SNOTE_TOUR != SNOTE_NEW
 def trip_patches(o, page):
     """タスク030: 旅の骨組み(DAY・券の束・記録)を、場面のあと・場所の鍵・タブの鍵につなぐ"""
@@ -1734,6 +1736,7 @@ import fr_data
 import conv_data, merchant_data
 EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False))
 EVJS += _rd('ui197.js')   # タスク197: 設定・✕の位置・窓口の吹き出し1文ずつ
+EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の手続きの間だけ。ホテルのロビー・賢者の広間には出さない
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
 EVJS += r"""
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
@@ -2101,7 +2104,7 @@ o = rep(o, " if(!G.camp&&!T.diag&&!G.scene.d.nohelp)addHelp(T)}", " if(!G.camp&&
 o = rep(o, "function clearPanel(){panel.textContent=''}", "function clearPanel(){panel.textContent='';if(typeof declMicOff==='function')declMicOff()}")
 o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
 o = rep(o, " G.mute=null;var card=spans.length?spans[0].parentNode:null;",
-        " G.mute=null;var card=spans.length?spans[0].parentNode:null;\n if(T.diag&&PREF.silent&&card){setupChips(act,stat,toks,spans,T);return}\n if(T.diag&&!PREF.silent&&card){var AZ=(T.diag==='decl'||T.diag==='decl_end'||T.diag==='readback')&&voiceAzureOn();if(AZ||SR){(AZ?setupDiagAz:setupDiag)(act,stat,toks,spans,T,card);return}}")
+        " G.mute=null;var card=spans.length?spans[0].parentNode:null;\n if(T.diag&&PREF.silent&&card){setupChips(act,stat,toks,spans,T);return}\n if(T.diag&&!PREF.silent&&card){var AZ=(T.diag==='decl'||T.diag==='decl_end')&&voiceAzureOn();if(AZ||SR){(AZ?setupDiagAz:setupDiag)(act,stat,toks,spans,T,card);return}}")
 # 長いカンペは、ブザーも合格音もなく、いつも先へ進む
 o = rep(o, "function onFail(){\n Snd.jingle('buzz');", "function onFail(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n Snd.jingle('buzz');")
 o = rep(o, "function onPass(){\n Snd.jingle('pass');", "function onPass(){\n var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}\n Snd.jingle('pass');")
