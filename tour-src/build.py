@@ -1475,7 +1475,7 @@ PLAY_ORDER = play_order.build(dict((c, [g for g in gs]) for c, gs in _og()), pre
 voice_data.save_order(PLAY_ORDER)
 AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D, PLAY_ORDER)
 AZV_PAYLOAD['ja'] = ja223.payload(set(dl[v]['sp'] for v in JA223_DONE if dl[v]['sp']) | {'desk_rtw'})   # タスク223: 日本語の声と話者の性別
-VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{},rate:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':'))) + "\n" + _rd('dvoice.js')   # タスク116: 賢者が声を預かる(端末の中だけ)
+VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{},rate:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':'))) + "\n" + _rd('dvoice.js') + "\n" + _rd('ownvoice.js')   # 自分の声のお手本(試作): 端末に取り込んだ声パックだけを使う(通信なし)。タスク116: 賢者が声を預かる(端末の中だけ)
 _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'pm', 'deliverables'); os.makedirs(_p, exist_ok=True)
 open(os.path.join(_p, '127-voice-speakers.md'), 'w', encoding='utf-8').write(voice_data.report_md(AZV_REP))
 VOICECSS = _rd('voice.css')
@@ -2000,6 +2000,8 @@ def common(o, tz):
             "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
     # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
     o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
+    # ---- 自分の声のお手本(試作): お手本(sayD)は、端末に声パックがあれば自分の声。無ければ今までどおり(タスク114の端末の読み上げ) ----
+    o = rep(o, "function sayD(text,rate,pitch,done){return say(text,rate,pitch,done,'demo')}", "function sayD(text,rate,pitch,done){if(typeof OWNV!=='undefined'&&OWNV&&OWNV.sayD(text,rate,pitch,done,function(){say(text,rate,pitch,done,'demo')}))return;return say(text,rate,pitch,done,'demo')}")
     o = rep(o, "npcMsg(line,whoNow());say(line,.9,G.scene.pitch,", "npcMsg(line,whoNow());sayNpc(line,.9,G.scene.pitch,")
     o = rep(o, " say(clarLine(heard),.9,G.scene.pitch,", " sayNpc(clarLine(heard),.9,G.scene.pitch,")   # タスク141: 聞き返しも話者本人の声。タスク211: 声は画面と同じ全文(clarLine)
     o = rep(o, " say(th,1,G.scene.pitch,gd(", " sayNpc(th,(typeof AZV!=='undefined'&&AZV?AZV.ackRate(th,G.scene.pitch):1),G.scene.pitch,gd(")   # タスク173: 相槌。ルルが話し相手のときだけ決定値(1.15)、人間のNPCは1.0のまま
@@ -2791,3 +2793,9 @@ import narr220_inject
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(narr220_inject.inject(_w, relay_url()))
 print('world trip.js + chant.js + weather.js + narr220.js injected')
+
+# ---------- 自分の声のお手本(試作): 声パックを端末に取り込むページ(/ownvoice/。tour/ の外=都市ページ扱いの検査に入れない。同じサイトなので端末の保存はゲームと共通)。通信しない。声はこのページにもリポジトリにも置かない ----------
+import ownvoice_page
+os.makedirs(os.path.join(ROOT, 'ownvoice'), exist_ok=True)
+open(os.path.join(ROOT, 'ownvoice', 'index.html'), 'w', encoding='utf-8').write(ownvoice_page.html(_rd('ownvoice.js')))
+print('ownvoice page -> ownvoice/index.html')

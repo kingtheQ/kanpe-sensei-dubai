@@ -1,0 +1,6 @@
+# 自分の声のお手本: 声パック・声の埋め込み・録音はリポジトリに入れない
+*.kvp
+*.safetensors
+*.wav
+*.m4a
+ownvoice-out/
