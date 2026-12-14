@@ -132,6 +132,7 @@ var st={spots:[],pos:null},DONE={},LOCK={},BR={};
 function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
 function isDone(i){return !!DONE[st.spots[i].id]}function lockedIn(id){return !!LOCK[id]}function isBr(i){return !!BR[st.spots[i].id]}
 function story217(){return null}   /* 217: 旅の順番で光らせる部分(TRIP を読む)は test_task217.py が本物のページで確かめる */
+function proc224(){return -1}   /* 224: 手続き中は次の手続きだけ光らせる部分(TRIP を読む)は test_task224.py が本物のページで確かめる */
 ''' + m.group(0) + r'''
 var IDS=['immig','bag','sim','taxi','market','safari','eikai','lounge','duty'];st.spots=IDS.map(function(x){return {id:x,m:'x'}});BR={eikai:1};
 function run(pos,done,lock){st.pos=pos;DONE={};LOCK={};done.forEach(function(x){DONE[x]=1});lock.forEach(function(x){LOCK[x]=1});var S=states();return S.glow.map(function(i){return IDS[i]})}

@@ -8465,7 +8465,34 @@ var OM198=(function(){
   function can(a,i){return !a.done&&!a.lock&&!(sl&&sl(i))}
   out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
   out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
+  var pn=proc224(out);if(pn>=0)glow=[pn];   /* 224: 到着・出発の手続き中は、次に進む手続きのスポットだけが光る(2人が立っていても。寄り道・スクールは光らない) */
   return {a:out,cur:cur,glow:glow}}
+ /* タスク224(キング実機指摘 2026-12-14「羽田の地図で、チェックインが光らず英語スクールだけ光っている」):
+    原因: 羽田の英語スクールは 214 の鍵(XTRA214)の外で、いつも行ける。2人はチェックインの前に立つので、214 の「立っている場所は光らせない」でチェックインが外れ、スクールだけが光っていた(帰りの日の出発ゲートも同じ)。
+    決まり(キング 2026-12-14): 到着・出発の手続き中は、次に進む手続きのスポットだけが光る。全都市・旅の中/チェックモード/券の前で同じ。押せるかどうか(鍵)は変えない。
+    手続き中とは:
+    ・到着: その都市の到着の手続き(ARRGRP)が残っている(鍵の閉まった手続きは数えない=出発の日に残った到着は数えない)
+    ・出発: 出発の手続き(DEP210)を1つでも済ませた、または街のない地図(羽田の1日目は出発だけ)。街の必須を終えて出発をまだ始めていない間(1日目の自由時間)は手続きの外 = 217 のまま(出発の最初と残りの寄り道が光る)
+    ・羽田の帰りの日: 出発ゲート(もどってきた羽田)が済むまで。済んだらスクール(寄り道)が光る
+    手続き中でなければ -1(今までの光り方) */
+ function proc224(out){
+  try{
+   if(typeof TRIP==='undefined'||!TRIP.PLACEGRP||!TRIP.ARRGRP)return -1;
+   var CITY={},k,n=st.spots.length,kind=[],city=[],cs=[],i;
+   for(k in TRIP.REQ210)TRIP.REQ210[k].forEach(function(g){CITY[g]=k});for(k in TRIP.DEP210)CITY[TRIP.DEP210[k]]=k;
+   for(i=0;i<n;i++){var g=TRIP.PLACEGRP[st.spots[i].id],c=g&&CITY[g];kind[i]='';
+    if(g==='hnd_dep'){kind[i]='dep';c='HND'}else if(g==='hnd_ret'){kind[i]='ret';c='HND'}
+    else if(c)kind[i]=g===TRIP.ARRGRP[c]?'arr':g===TRIP.DEP210[c]?'dep':'town';
+    city[i]=c||'';if(c&&cs.indexOf(c)<0)cs.push(c)}
+   function pi2(j){var s=st.spots[j],L=MODES[s.m]&&MODES[s.m].p;if(!L)return j;for(var q=0;q<L.length;q++)if(L[q].id===s.id)return q;return j}
+   function ahead(j,i){var a=st.spots[j],b=st.spots[i];return a.m===b.m?pi2(j)<pi2(i):j<i}
+   function nx(K,c){var b=-1;for(var j=0;j<n;j++)if(kind[j]===K&&city[j]===c&&!out[j].done&&!out[j].lock&&(b<0||ahead(j,b)))b=j;return b}
+   function any(K,c,f){for(var j=0;j<n;j++)if(kind[j]===K&&city[j]===c&&(!f||f(j)))return true;return false}
+   for(var x=0;x<cs.length;x++){var c=cs[x],q=nx('arr',c);if(q>=0)return q;
+    if(any('dep',c,function(j){return out[j].done})||!(any('arr',c)||any('town',c))){q=nx('dep',c);if(q>=0)return q}
+    q=nx('ret',c);if(q>=0)return q}
+   return -1
+  }catch(e){return -1}}
  /* タスク217(キング実機指摘 2026-12-14「フランクフルト到着直後、街の全スポットが光っていた」):
     旅の中(スター券)は 214 の鍵で正しく光る。光り方がずれていたのは鍵が働かないとき = チェックモード(全部開く)と券を買う前。
     そのときだけ、地図の上の済み(赤いスタンプ)から旅の順番を作って、光る場所を決める:
@@ -8920,7 +8947,8 @@ var OM198=(function(){
  var api={st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
-  night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx};
+  night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,
+  place:function(id){return PBY[id]||null},modePlaces:function(m){return ((MODES[m]&&MODES[m].p)||[]).map(function(p){return p.id})}};   /* 224: 恒常テスト(glow224_harness.js)が場所の場面と並び順を読む */
  try{window.OM198=api}catch(e){}
  return api
 })();
