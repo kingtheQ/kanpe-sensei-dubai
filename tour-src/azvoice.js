@@ -29,7 +29,16 @@ var AZV=(function(){
     夢の場面(dream_1)の絵の話者IDは 'dream' だが、話しているのは同じ賢者なので、声だけ 'sage' として引く。賢者の声を別の場所で決めない */
  A.ALIAS={dream:'sage'};
  A.isSage=function(sp){return sp==='sage'};
- A.SAGE_START_MS=10000;   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
+ A.SAGE_START_MS=10000;
+ /* タスク223(キング指摘 2026-12-14): 羽田(日本)とチケット窓口のスタッフは日本語で話す。日本語の台詞(かな・漢字を含む行)は、日本語の Azure の声で読む。
+    声は絵の性別(speaker_gender.py が正本。ビルドが map.ja.g に入れる)で、女性=ja-JP-NanamiNeural(220 のタイトル説明と同じ)・男性=ja-JP-KeitaNeural。声名は ja223.py の1か所。
+    ルル・賢者・キングの行は対象外(今までどおり)。日本語の行は、端末の機械の読み上げ(speechSynthesis)には絶対に落とさない: Azure が使えない・始まらないときは字幕だけで進む(222 の賢者と同じ sayQuiet)。 */
+ A.JA_START_MS=8000;   /* 日本語の行が鳴りはじめるのを待つ時間(最初の1行は SDK・トークンの読み込みがある)。間に合わなければ字幕だけ */
+ A.isJa=function(t){return /[\u3040-\u30ff\u3400-\u9fff]/.test(String(t==null?'':t))};
+ A.jaLine=function(text,sp,who){
+  if(who==='king'||who==='lulu'||sp==='lulu'||A.isSage(sp)||!A.isJa(text))return null;
+  var J=A.map.ja;if(!J||!J.f)return null;var g=(J.g||{})[sp];
+  return {v:g==='m'?J.m:J.f,p:'',r:1,ja:1}};   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
  A.voiceOf=function(sp){
   if(!sp)return null;sp=A.ALIAS[sp]||sp;if(sp==='lulu'&&A.declT()){sp=A.declT()}   /* タスク208: 宣言の相手は、選んだ先生の声(未選択ならルルのまま) */
   if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
@@ -171,7 +180,9 @@ var AZV=(function(){
  /* 次の相手の台詞を、いまの台詞を読んでいるあいだに作っておく(待ち時間を減らす。事前ファイルがあれば何も作らない) */
  A.prefetchNext=function(text){
   try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];if(!T||T.npc!==text||G.camp)return;
-   var N=S.turns[G.ti+1];if(!N||!N.npc||!N.ctx)return;
+   var N=S.turns[G.ti+1];
+   if(N&&N.npc&&A.enabled()){var jn=A.jaLine(N.npc,(N.ctx&&N.ctx.sp)||S.lastSp,'npc');if(jn){A.get(jn,N.npc,A.rate(jn,N.fast||.95)).catch(function(){});return}}   /* タスク223: 次が日本語の台詞なら、日本語の声で先に作る(英語の声では作らない) */
+   if(!N||!N.npc||!N.ctx)return;
    var vo=A.voiceOf(N.ctx.sp);if(!vo)return;
    A.get(vo,N.npc,A.rate(vo,N.fast||.95)).catch(function(){})}catch(e){}};   /* タスク184: 早口の番は、その速さで作っておく */
  /* タスク222: 賢者の次の行を、いまの行を読んでいるあいだに作っておく(最初の5行など。行が変わるたびに待たない) */
@@ -198,24 +209,25 @@ function say(text,rate,pitch,done,who){
    声の長さの目安だけ待って done を返す(場面は止まらない)。賢者の声は最初から最後まで Alfie だけ */
 function sayQuiet(text,rate,done,my,ms){
  if(my==null)my=++sayTok;
- if(ms==null)ms=Math.max(1500,Math.min(15000,Math.round(String(text).length*75/Math.max(.5,+rate||1))));
+ if(ms==null)ms=Math.max(1500,Math.min(15000,Math.round(String(text).length*(AZV&&AZV.isJa&&AZV.isJa(text)?150:75)/Math.max(.5,+rate||1))));   /* タスク223: 日本語の字幕は1文字150ミリ秒(読む時間) */
  setTimeout(function(){if(my===sayTok&&done)done()},ms)}
 function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null,sg=AZV.isSage(sp);
+ var jq=AZV.jaLine(text,sp,who);if(jq)vo=jq;   /* タスク223: 日本語の台詞は日本語の声(端末の読み上げにはしない) */
  AZV.hush(sg);   /* タスク222: 賢者の声と別の声を重ねない */
  if(!vo||!AZV.enabled()){
-  if(sg){AZV.note(sp,vo,text,'quiet');return sayQuiet(text,rate,done)}   /* タスク222: 賢者は端末の声にしない */
+  if(sg||jq){AZV.note(sp,vo,text,'quiet');return sayQuiet(text,rate,done)}   /* タスク222: 賢者は端末の声にしない。タスク223: 日本語の行も */
   AZV.note(sp,vo,text,'native');return sayNative(AZV.natText(text),rate,pitch,done,who||sp)}
  vo=AZV.withWeak(vo,text);
  var my=++sayTok,fired=false,started=false,guard,endT;
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);
-  if(sg){AZV.note(sp,vo,text,'quiet:'+why);sayQuiet(text,rate,done,my,why==='slow'?0:null);return}   /* タスク222: 賢者は別の声に切り替えず、字幕だけ(待った後なら、すぐ次へ) */
+  if(sg||jq){AZV.note(sp,vo,text,'quiet:'+why);sayQuiet(text,rate,done,my,why==='slow'?0:null);return}   /* タスク223: 日本語の行も字幕だけ */   /* タスク222: 賢者は別の声に切り替えず、字幕だけ(待った後なら、すぐ次へ) */
   AZV.note(sp,vo,text,'fallback:'+why);
   var k=SPK.k;sayNative(AZV.natText(text),rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
- guard=setTimeout(function(){if(!started)toNative('slow')},sg?AZV.SAGE_START_MS:AZV.START_MS);
+ guard=setTimeout(function(){if(!started)toNative('slow')},sg?AZV.SAGE_START_MS:(jq?AZV.JA_START_MS:AZV.START_MS));
  AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;
   AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);

@@ -50,6 +50,7 @@ for x in data.D:
             if 'slow' in p: nl['slow'] = p['slow']   # 詰まったとき客がゆっくり言い直す(タスク120): [1回目, 2回目, 3回目で「わかりました」]
             if p.get('nh'): nl['nh'] = 1   # この番はルルがいない=ヘルプボタンなし(タスク120)
             if p.get('fast'): nl['fast'] = p['fast']   # タスク184: この番の相手は早口(読み上げの速さ。ふつうは .95)。吹き出しを押して聞き直すと、ふつうの速さ
+            if 'lu' in p: nl['lu'] = p['lu']   # タスク223: ルルの合いの手(文字だけ・声なし)。スタッフの台詞を読み終わったら出す
             if p.get('nk'): yl['nk'] = 1   # タスク184: この番はカンペを出さない(耳学のカードと同じ見た目。1回つまずくとカンペが出る)
             lines.append(nl); lines.append(yl)
         else:
@@ -87,6 +88,9 @@ for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS
     if yy: v['y'] = window_data.star(yy); v['yjp'] = yjp
     ln.setdefault('vr', []).append(v)
 # ---------- 台詞の時間帯バリエーション(タスク117): 挨拶(Good morning/afternoon/evening)を時間帯で出し分ける。ない台詞は現行のまま ----------
+# ---------- タスク223: 羽田(日本)とチケット窓口は、スタッフの台詞を日本語に(文字+日本語の声)。英語の挨拶の時間帯バリエーションより前に置きかえる ----------
+import ja223
+JA223_DONE = ja223.apply(dl)
 TOD_ROWS = tod_data.apply(dl)
 J = lambda o: json.dumps(o, ensure_ascii=False)
 
@@ -1465,6 +1469,7 @@ def pre_first(slots):   # 割りこみの一覧で pre=1 の枠を先頭へ(ほ�
 PLAY_ORDER = play_order.build(dict((c, [g for g in gs]) for c, gs in _og()), pre_first(lost_bag_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS), [d['id'] for d in data.D])   # タスク135: 場面の登場順(声の重なりの検査と割り当てに使う)
 voice_data.save_order(PLAY_ORDER)
 AZV_PAYLOAD, AZV_REP = voice_data.azv_payload(data.D, PLAY_ORDER)
+AZV_PAYLOAD['ja'] = ja223.payload(set(dl[v]['sp'] for v in JA223_DONE if dl[v]['sp']) | {'desk_rtw'})   # タスク223: 日本語の声と話者の性別
 VOICEJS = _rd('voice.js').replace("/*RELAY_URL*/''", json.dumps(relay_url())) + "\n" + _rd('azvoice.js').replace('/*AZV_MAP*/{sp:{},pitch:{},rate:{}}', json.dumps(AZV_PAYLOAD, ensure_ascii=False, separators=(',', ':'))) + "\n" + _rd('dvoice.js')   # タスク116: 賢者が声を預かる(端末の中だけ)
 _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'pm', 'deliverables'); os.makedirs(_p, exist_ok=True)
 open(os.path.join(_p, '127-voice-speakers.md'), 'w', encoding='utf-8').write(voice_data.report_md(AZV_REP))
@@ -1602,7 +1607,7 @@ function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}"""
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -1894,6 +1899,23 @@ def gap213_patches(o):
     o = rep(o, "gd(function(){spSay=false;later(350,advance)}))}\n", "gd(function(){spSay=false;later(gap213('ok',350),advance)}))}\n")
     return o
 
+def ja223_patches(o):
+    """タスク223: 日本語で話す場面(ja=1)の聞き返し・相槌・耳学モード・ルルの合いの手(文字だけ)"""
+    o = rep(o, "function npcTurn(){", _rd('ja223.js') + "\nfunction npcTurn(){")
+    o = rep(o, "line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)]", "line=sl||(ja223On()?RETRYJA:RETRY)[Math.min(G.tries-1,RETRY.length-1)]")
+    o = rep(o, "var th=G.ack||(ackSkip()?'':pickAck());", "var th=ja223On()?ja223Ack():(G.ack||(ackSkip()?'':pickAck()));")
+    o = rep(o, "function clarLine(heard){return CLAR_PRE+heard+'?'}", "function clarLine(heard){return ja223On()?ja223Clar(heard):CLAR_PRE+heard+'?'}")
+    o = rep(o, " if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));\n msgText.appendChild(el('span','clw',heard+'?'))}",
+            " if(ja223On()){msgText.appendChild(document.createTextNode('すみません、'));msgText.appendChild(el('span','clw',heard));msgText.appendChild(document.createTextNode(' ですか？'));return}\n"
+            " if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));\n msgText.appendChild(el('span','clw',heard+'?'))}")
+    o = rep(o, "function npcHide(){", "function npcHide(){if(ja223On())return false;")
+    o = rep(o, "function setMsg(text,w){", "function setMsg(text,w){ja223LuClear();")
+    o = rep(o, "function setMsgInstant(text,w){", "function setMsgInstant(text,w){ja223LuClear();")
+    o = rep(o, " msgText.textContent='';if(!npcHide())typeText(T.npc);\n spSay=true;panel.appendChild(el('div','stat',''));\n (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;if(G.phase==='npc')",
+            " msgText.textContent='';ja223LuClear();if(!npcHide())typeText(T.npc);\n spSay=true;panel.appendChild(el('div','stat',''));\n (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;ja223Lu(T);if(G.phase==='npc')")
+    return o
+
+
 def common(o, tz):
     # ---- タスク140: 絵(art.js)が無い場面のドットのルルも、声が出ている間は光る ----
     o = rep(o, "sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);", "pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);")
@@ -2031,6 +2053,7 @@ def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差
     o = rep(o, "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&", "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(G.scene&&G.scene.d&&G.scene.d.camp78)&&")
     o = rep(o, "function showMap(){\n G.view='map';", "function showMap(){\n if(typeof gsOff==='function')gsOff();\n G.view='map';")
     o = break184_patches(o)
+    o = ja223_patches(o)
     return o
 
 # ---------- ナイロビ(tour/index.html) ----------

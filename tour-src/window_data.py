@@ -3,6 +3,7 @@
 # 会話1・2・5・7・8 は 003 のとおり。強調の＊印は star() が自動で付ける（冠詞・前置詞などは付けない）。
 # 値段は素材集の数字（確認レベルB・公式未確認）。個人名なし。
 import re
+import ja223   # タスク223: 円の読み方(95万8,900)
 
 STOP = set('a an the to of in on at and or for with from as is am are be it that this my your our so'.split())
 
@@ -286,7 +287,20 @@ def add(D):
     # ---- タスク188: 窓口は取引とルート数えだけ。ルールの説明(1〜5)と復唱を外し、地図に引いて数える遊びにする(4往復。係員の吹き出しは1文・089)。
     #      180の5往復は win_route_v180 に残す(消さない)。MOVES/STOPS の数え上げ表示(route=16・stp=15)は180のまま(判断待ちbは保留)。
     #      同じ国3回・10日〜1年・24時間の定義は、旅の途中の「初めて効く場面」でスタッフが1行で言う(RULE_JIT)。 ----
+    # ---- タスク223(キング指摘 2026-12-14): 窓口のスタッフは日本語(文字+声。ja223.py が n を njp に置きかえる)。キングの確認は短い英語だけ。
+    #      数字はルルが文字だけの合いの手(lu)で言う(声なし)。「上限」などの分かりにくいルールはここで言わず、羽田の各場面で少しずつ(ja223.LU_HND)。
+    #      188 の4往復(数字の英語をキングが言う版)は win_route_v188 に残す(消さない。流れからは行かない)。MOVES/STOPS の数え上げ表示(route=16・stp=15)はそのまま ----
     scene(D, 'win_route', [
+        T("Let me draw your trip on the map.", "旅のルートを、地図に描きますね。",
+          "Thank you.", "ありがとう。", route=16,
+          lu="飛行機%d回と鉄道%d回で、移動は%d回なんだね" % (F['flights'], F['rail'], F['moves'])),
+        T("Now I will count the cities where you stay.", "泊まる町も、数えますね。",
+          "Okay.", "はい。", stp=15,
+          lu="泊まる町は%dか所なんだね" % F['stops']),
+        T("Your trip fits the ticket.", "この旅は、この券で行けます。",
+          "Great. Thank you!", "よかった。ありがとう！"),
+    ], bg='rtmap', intro='Round the World ticket. Your route.')
+    scene(D, 'win_route_v188', [
         T("Let's draw your trip on the map.", "旅を地図に描きましょう。",
           "%s flights and %s trains. %s moves." % (N[F['flights']].capitalize(), N[F['rail']], N[F['moves']].capitalize()),
           "飛行機が%d回と鉄道が%d回。移動は%d回です。" % (F['flights'], F['rail'], F['moves']), route=16),
@@ -301,7 +315,18 @@ def add(D):
     # ---- タスク188: oneworld Explorer を選んだ人のルート数え。数え方は2周目用の相談(win_c2)と同じ「大陸を数える」(値段が大陸の数で決まる券)。
     #      数字は旅の表(trip.js の LEGS.ow: 羽田→ドーハ→ナイロビ→ヘルシンキ・ロヴァニエミ→マドリード→リマ・クスコ→マイアミ→ホノルル→羽田)と PRICE['ow5'] の Five。
     #      oneworld の公式の決まり(区間の上限など)は確認していないので言わない(報告の判断待ち)。壁の地図の航路はスターの絵しかないので、ow は航路を引かない(bg は窓口のまま) ----
+    # タスク223: スタッフは日本語・キングは短い英語。大陸の数はルルの合いの手(文字だけ)。値段が大陸の数で決まるのは公式で確認済み(タスク221 pick221_data・確認日2026-12-14)。
+    #      188 の4往復は win_route_ow_v188 に残す
     scene(D, 'win_route_ow', [
+        T("Let's count your continents: Asia, Africa, Europe, South America, and North America with Hawaii.",
+          "大陸を数えますね。アジア、アフリカ、ヨーロッパ、南アメリカ、ハワイのある北アメリカ。",
+          "Five continents.", "5大陸。",
+          lu="日本のあるアジアも、1つに数えるんだね"),
+        T("Five continents, so your ticket is the five-continent oneworld Explorer.", "5大陸なので、券は5大陸の oneworld Explorer です。",
+          "Thank you.", "ありがとう。",
+          lu="この券は、行く大陸の数で値段が決まるんだって"),
+    ], intro='The Round the World desk. Your route.')
+    scene(D, 'win_route_ow_v188', [
         T("Let's count your continents, and Asia is one, because you start in Japan.", "大陸を数えましょう。日本から出発するので、アジアで1つ。",
           "Asia is one.", "アジアで1つ。"),
         T("Then Africa, and Europe.", "それから、アフリカとヨーロッパ。",
@@ -410,7 +435,14 @@ def add(D):
     # タスク188: 値段は1往復(180の判断待ちaの候補)。2往復の版は win_price_<券>_v180 に残す
     for key in ('star', 'ow5', 'ow4'):
         words, num, _ = PRICE[key]
+        # タスク223: 値段はスタッフが日本語で言い、キングは「I'll take it.」だけ(長い数字の英語は言わない)。ルルが数字を文字だけで言いなおす。
+        #      188 の版(数字の英語全文をキングが言う)は win_price_<券>_v188 に残す
         scene(D, 'win_price_' + key, [
+            T("The ticket is %s yen, and fuel and taxes are extra." % words, "お値段は%s円です。燃油サーチャージと税金は、別になります。" % ja223.man_jp(num),
+              "I'll take it.", "これにします。",
+              lu="%s円で、燃油と税金は別なんだね" % ja223.man_jp(num)),
+        ])
+        scene(D, 'win_price_' + key + '_v188', [
             T("The ticket is %s yen, and fuel and taxes are extra." % words, "券は%s円で、燃油と税は別です。" % num,
               (words[0].upper() + words[1:]) + " yen. I'll take it.", "%s円。これにします。" % num),
         ])
@@ -425,7 +457,19 @@ def add(D):
     for key in ('star', 'ow5', 'ow4'):
         words, num, cont = PRICE[key]
         cont_jp = {'Five': '5', 'Four': '4'}[cont]
+        # タスク223: 券の中身はスタッフが日本語で読み上げ、キングは短い英語で「合っています」と答えるだけ(34語の読み上げ readback はやめた)。
+        #      中身(30日・大陸の数・5日に羽田・最初はナイロビ)は、旧い読み上げ readback() と同じ。旧い版は win_rb_<券>_v188 に残す
         scene(D, 'win_rb_' + key, [
+            T("Let me check your ticket. Round the world, business class, %s continents in thirty days." % cont.lower(),
+              "券の中身を確認します。世界一周、ビジネスクラス、30日で%s大陸です。" % cont_jp,
+              "Yes, that's right.", "はい、合っています。",
+              lu="30日で%s大陸、ビジネスクラスだね" % cont_jp),
+            T("You leave Haneda on the fifth, and your first city is Nairobi.", "5日に羽田を出発して、最初の町はナイロビです。",
+              "Yes. Please issue the ticket.", "はい。発券してください。",
+              lu="5日に羽田を出て、最初はナイロビなんだね",
+              rep=("Thank you. Everything is right.", "ありがとうございます。すべて合っています。")),
+        ], intro='The Round the World desk. Your ticket is ready.')
+        scene(D, 'win_rb_' + key + '_v188', [
             T("Please read the ticket back to me. We must be sure everything is right.",
               "券の控えを読み上げてください。すべて合っているか、確かめましょう。",
               readback(words, cont), readback_jp(num, cont_jp), diag='readback',
@@ -435,7 +479,8 @@ def add(D):
     # ---------- 名前の確認（003 フロー10の1往復） ----------
     scene(D, 'win_name', [
         T("Last check. Your name must match your passport, letter by letter. One wrong letter, and you cannot fly.",
-          "最後の確認です。名前はパスポートと1文字ずつ同じでなければなりません。1文字でもちがうと、乗れません。",
-          "Yes. Every letter is the same.", "はい。1文字ずつ同じです。",
-          rep=("Good. Please go to the airline desk for your boarding pass.", "よろしい。搭乗券は、航空会社の窓口で受け取ってください。")),
+          "最後の確認です。お名前がパスポートと1文字でもちがうと、飛行機に乗れません。",
+          "Yes, it matches.", "はい、同じです。",
+          lu="名前が1文字でもちがうと、乗れないんだね",
+          rep=("Good. Please go to the airline desk for your boarding pass.", "ありがとうございます。搭乗券は、航空会社のカウンターでお受け取りください。")),
     ])

@@ -102,17 +102,18 @@ function consentScene(S){
  consentCard(function(){winRun()})}
 
 /* 前の旅のメモ・苦手な音があれば、宣言とは別の短いやり取りにする(089。係員の1つの吹き出しは1文まで)。なければ false を返し、この段は飛ばす */
+/* タスク223: 窓口のスタッフは日本語(文字+日本語の声)。キングの確認は短い英語。日本語訳(jp)は付けない(場面の ja=1) */
 function winMemoBuild(){
  var mm=memoLoad(),nx=vLoad().next,k=nx&&nx.k?String(nx.k).slice(0,12):'',L=[];
  if(!mm.length&&!k)return false;
- L.push({n:"Welcome back.",jp:'おかえりなさい。'},{y:wst("Thank you."),jp:'ありがとう。'});
+ L.push({n:'おかえりなさい。',jp:''},{y:wst("Thank you."),jp:'ありがとう。'});
  if(mm.length){
-  L.push({n:"Last time, you wanted to see "+mm.join(' and ')+".",jp:'前回、'+mm.join('と')+'に行きたいと言っていましたね。'},{y:wst("Yes, I did."),jp:'はい、そうです。'});
-  L.push({n:"I wrote it down for your next trip.",jp:'次の旅のために、メモしておきました。'},{y:wst("Thank you."),jp:'ありがとう。'})}
+  L.push({n:'前回、'+mm.join('と')+'に行きたいと言っていましたね。',jp:''},{y:wst("Yes, I did."),jp:'はい、そうです。'});
+  L.push({n:'次の旅のために、メモしておきました。',jp:''},{y:wst("Thank you."),jp:'ありがとう。'})}
  if(k){
-  L.push({n:"Last time, the \""+k+"\" sound was a little hard.",jp:'前回は、「'+k+'」の音が少しむずかしかったですね。'},{y:wst("Yes, it was."),jp:'はい、そうでした。'});
-  L.push({n:"Let's meet it again on the road.",jp:'旅の途中で、また会いましょう。'},{y:wst("Okay!"),jp:'はい！'})}
- DLG.win_memo={who:'Desk agent',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],lines:L};
+  L.push({n:'前回は、「'+k+'」の音が少しむずかしかったですね。',jp:''},{y:wst("Yes, it was."),jp:'はい、そうでした。'});
+  L.push({n:'旅の途中で、また会いましょう。',jp:''},{y:wst("Okay!"),jp:'はい！'})}
+ DLG.win_memo={who:'Desk agent',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],lines:L,ja:1};
  return true}
 
 /* 分かれ目(▶): 英文だけを出して読み上げる。選んだ文をそのまま言う */
@@ -144,8 +145,9 @@ function winRecBuild(){
  else if(cnt.star>cnt.ow)intro="Let me look at your answers. "+why.star.slice(0,2).join(' ')+" So I recommend Star Alliance.";
  else intro="Let me look at your answers. "+why.ow.slice(0,1).join(' ')+" oneworld is a good ticket for another trip. But your route goes one way, around the world, and home. Star Alliance fits your route best, and its rules are simple.";
  DLG.win_rec={who:'Desk agent',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],
-  lines:[{n:intro,jp:''},{y:wst("Thank you. That makes sense."),jp:'ありがとうございます。なるほど。'},
-   {n:"Shall I prepare the Star Alliance ticket for you?",jp:'スターアライアンスの券を用意しましょうか。'},
+  ja:1,   /* タスク223: スタッフは日本語(英語の intro は使わない。流れの外=古いセーブだけが通る) */
+  lines:[{n:(cnt.star===0&&cnt.ow===0)?'まだ迷っているなら、スターアライアンスがおすすめです。決まりが簡単です。':'お答えを見ました。あなたのルートには、スターアライアンスがいちばん合います。',jp:''},{y:wst("Thank you. That makes sense."),jp:'ありがとうございます。なるほど。'},
+   {n:'スターアライアンスの券を用意しましょうか。',jp:''},
    {y:wst("Yes, please. I'll take Star Alliance."),jp:'はい、お願いします。スターアライアンスにします。'}]}}
 
 /* ---- 宣言のマイク(タスク089): プレイヤーが話す番になったら、ステージの右下に大きいマイクのドット絵を出す。

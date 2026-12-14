@@ -116,7 +116,7 @@ ids = [x['id'] for x in data.D if x['id'].startswith('hnd_')]
 out, rc, err = node(hj.replace('el(', 'void(') + ';console.log(JSON.stringify(%s.map(function(v){return [v,hint211For(v)]})))' % json.dumps(ids + ['nbo_immig1', 'doh_bag1']))
 H = dict(json.loads(out)) if rc == 0 else {}
 chk('F ヒントを動かせる', rc == 0, err)
-want = {'hnd_checkin_': 'マイク', 'hnd_sec': 'ヘルプ', 'hnd_exit': 'おてほん', 'hnd_gate_': 'Sorry', 'hnd_board_': 'せってい', 'hnd_plane_': '英語'}
+want = {'hnd_checkin_': 'マイク', 'hnd_sec': 'ヘルプ', 'hnd_exit': 'おてほん', 'hnd_gate_': 'すみません', 'hnd_board_': 'せってい', 'hnd_plane_': '英語'}   # タスク223: 羽田のスタッフは日本語なので、聞き返しは「すみません、○○ ですか？」
 for pre, w in want.items():
     vs = [v for v in ids if v.startswith(pre)]
     chk('F %s*: ヒントがあり「%s」の話' % (pre, w), bool(vs) and all(w in H.get(v, '') for v in vs), vs)
