@@ -209,7 +209,7 @@ def payload(root):
     t = {}
     for x in TEACHERS:
         assert os.path.exists(os.path.join(root, 'tour', 'assets', 'art', x['art'] + '.png')), x['art']
-        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=zoom(x['id']))
+        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=zoom(x['id']), hd=HEAD[x['id']])   # hd: タスク232(カールの画面で頭の大きさをそろえる)
     c = {}
     for cc in CITIES:
         code, key, page, jp, en, f, m, par, bgf = cc

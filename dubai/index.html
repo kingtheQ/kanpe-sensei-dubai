@@ -163,6 +163,14 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .stage .setbtn.lb svg{width:18px;height:18px}
 .stage .setbtn.lb .setlbl{font-size:11px}
 .stage .setbtn.wb{right:134px}
+/* タスク232(BRIEF-222 2. キング 2026-12-14 18:20「タイトルと羽田では「せってい」の文字を付ける。海外では日本語に目が行くのでアイコンだけ。羽田で覚えて海外ではアイコンで分かる形」):
+   羽田(賢者の広間・羽田の出発/帰り・羽田の発音教室・hnd_ の場面)以外では body.abroad を付け、設定ボタンの文字を隠して 226 より前の大きさ(絵だけ)に戻す。文字の要素は残す(読み上げは aria-label のまま) */
+body.abroad .setbtn .setlbl{display:none}
+body.abroad .setbtn.lb{gap:0}
+body.abroad .setbtn.lb svg{width:22px;height:22px}
+body.abroad .stage .setbtn.lb{width:38px}
+body.abroad .stage .setbtn.lb svg{width:20px;height:20px}
+body.abroad .stage .setbtn.wb{right:94px}
 #setView{position:absolute;top:-8px;bottom:-8px;left:-16px;right:-16px;z-index:20;background:var(--bg);display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:10px 16px}
 #setView[hidden]{display:none}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;height:44px}
@@ -2057,6 +2065,7 @@ $m('setBack').addEventListener('click',closeSettings);
  mkSetBtn('phoSet');var ps=$m('phoSet');if(ps&&ps.parentNode)ps.parentNode.insertBefore(mkWorldBtn(),ps.nextSibling)})();
 /* タスク042: 場面の再生中(会話中・強化合宿の場面)は 🌏 を出さない。賢者の広間などのメニュー画面と、場面の外(マップ・発音教室・フォニックス)は従来どおり */
 var wbHid=null;
+var abHome=null;function abSync(){var h=G.view==='booth'||MODE==='sage'||MODE==='hdep'||MODE==='hret'||!!(G.scene&&/^hnd/.test(G.scene.vid||''));if(h!==abHome){abHome=h;document.body.classList.toggle('abroad',!h)}}   /* タスク232: 羽田だけ設定ボタンに「せってい」の文字。海外はアイコンだけ */
 function wbSync(){var b=document.querySelector('#sceneView .setbtn.wb');if(!b)return;var hide=!(G.scene&&G.scene.hub&&!G.camp);if(hide!==wbHid){wbHid=hide;b.style.display=hide?'none':''}}
 prefApply();
 
@@ -3047,7 +3056,7 @@ function setMode(m){
 var last=0;
 function frame(ts){
  var dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;
- wbSync();
+ wbSync();abSync();
  if(G.view==='scene'){var S0=G.scene,an0=S0&&S0.anim,A0=an0&&ANIM[an0.n],p0=an0?t-an0.t0:0;if(speaker&&spX>0)spX=Math.max(0,spX-dt*520);
   if(A0&&A0.tick)A0.tick(p0,S0);
   if(A0&&A0.bg)A0.bg(p0,S0);else if(S0&&S0.ctx&&S0.ctx.bg&&BGS[S0.ctx.bg])BGS[S0.ctx.bg](S0.ctx,S0);else if(S0&&S0.tables){bgInside(S0.pl.id);drawTables(S0.tables,S0.pl.id)}else{bg();drawCrowd()}

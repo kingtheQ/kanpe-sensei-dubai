@@ -142,3 +142,8 @@
 #mtCard.letter.lt-resv .lt{color:#141d38}
 #mtCard.letter.lt-memo .lstamp,#mtCard.letter.lt-memo .lseal,#mtCard.letter.lt-card .lstamp,#mtCard.letter.lt-card .lseal,#mtCard.letter.lt-bus .lstamp,#mtCard.letter.lt-bus .lseal,#mtCard.letter.lt-resv .lstamp,#mtCard.letter.lt-resv .lseal{display:none}
 @media (prefers-reduced-motion:reduce){#mtCard.letter.lt-memo .lp{transform:none}}
+
+/* ===== タスク232(BRIEF-222 14): 頭の大きさでそろえた置き場(carl.js の carlFit が px で入れる)・元の場面の背景 ===== */
+#carlEnc .ceWin.fit232 .ceFig,#carlEnc .ceWin.fit232.lu .ceFig{position:absolute;margin:0;max-height:none;aspect-ratio:auto}
+#carlEnc .ceWin.fit232 .ceLu{aspect-ratio:auto}
+#carlEnc .ceBg232{background-color:#0a0e22;background-repeat:no-repeat;background-size:cover;background-position:50% 100%;image-rendering:pixelated}

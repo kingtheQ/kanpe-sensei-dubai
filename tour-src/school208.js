@@ -115,10 +115,11 @@ var SCH208=(function(){
   r.appendChild(sbtn('選びなおし(未選択にもどす)',function(){mem={sel:null,last:{},vis:{},asked:{},used:[]};sv()}));
   pan.appendChild(r);pan.appendChild(el('p','','今の先生: '+(mem.sel&&D.t[mem.sel]?D.t[mem.sel].n:'未選択(先生ルル)')+'。先生の場面は上の「場面一覧: 🏫」から。'))}
  /* タスク209(カールの練習)の受け口: 今の先生。未選択は null(=先生ルル)。選んだあとは、お手本・「Listen!」・重ね聞きの左耳をその先生が担当する(mouth.js の mthTeacher が読む) */
- window.TEACHER_NOW=function(){var id=mem.sel;if(!id||!D.t[id])return null;var T=D.t[id];return {id:id,name:T.n+'先生',en:T.n,img:base()+T.a+'.png',sp:T.sp,rate:T.r}};
+ window.TEACHER_NOW=function(){var id=mem.sel;if(!id||!D.t[id])return null;var T=D.t[id];return {id:id,name:T.n+'先生',en:T.n,img:base()+T.a+'.png',sp:T.sp,rate:T.r,hd:T.hd}};   /* hd: 頭の高さ(素材の粒。タスク232 カールの画面で頭をそろえる) */
  function init(){
   D.snd=(MODES.city||MODES.arr||{}).snd||'cafe';install();
   if(typeof BGS!=='undefined'&&!BGS.schoolK)BGS.schoolK=function(){try{airWall('#e8dcc4');floorAir('#c98a5a','#b07646')}catch(e){}};
   art()}
  return {init:init,open:open,chkRow:chkRow,ask:ask,wantAsk:wantAsk,sp:function(){return mem.sel&&D.t[mem.sel]?D.t[mem.sel].sp:null},sel:function(){return mem.sel},
-  after:after,avail:avail,reset:function(){mem={sel:null,last:{},vis:{},asked:{},used:[]};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
+  after:after,avail:avail,bg:function(){var cs=codes(),home=typeof MODE!=='undefined'&&/^(hdep|hret|sage)$/.test(MODE),c=cs.filter(function(x){return (x==='hnd')===home})[0]||cs[0];return c&&D.c[c]&&D.c[c].bg?base()+D.c[c].bg:null},   /* タスク232: この都市の学校の絵(カールの画面の背景の予備) */
+  reset:function(){mem={sel:null,last:{},vis:{},asked:{},used:[]};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();

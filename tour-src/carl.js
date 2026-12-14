@@ -84,18 +84,48 @@ function carlBackdrop(){
   var bg=src.cloneNode(true);bg.removeAttribute('id');bg.setAttribute('class','ceBg');bg.setAttribute('aria-hidden','true');
   var bl=bg.querySelector('.lulu');if(bl&&bl.parentNode&&bl.parentNode.parentNode)bl.parentNode.parentNode.removeChild(bl.parentNode);
   return bg}catch(e){return null}}
-function carlBuild(){
+/* ===== タスク232(BRIEF-222 14・キング 2026-12-14): 先生とカールを「頭の大きさ」でそろえる(全身の高さではそろえない)。白く空いた背景は元の場面の背景に ======
+   頭 = 髪(帽子)の上端〜あご(先生の HEAD と同じ決め方。teacher_data.py)。カール 100粒(帽子の上 y=28〜あご y=128。足もと y=220・左右 52〜212・絵は256四方)。
+   先生ルル(teacher-lulu-v1.png 84×87)は 40粒。先生チェンジ後の先生は TEACHER_NOW().hd。2人とも同じ床(窓の下から5%)に立つ */
+var CARL232={head:100,top:28,foot:220,l:52,r:212,px:256,luHead:40,luW:84,luH:87};
+function carlFitCalc(W,H,t,lu){   /* 窓の大きさ(W,H)・先生の絵 t={w,h,hd}・lu=先生が出ているか → 置き場(px)。ブラウザ不要の計算だけ(恒常テストが全都市・全先生で使う) */
+ var C=CARL232,tw=t.w/t.hd,th=t.h/t.hd,fl=Math.round(H*.05);
+ var hh=Math.min(W*.21,(H*.9-fl)/Math.max((C.foot-C.top)/C.head,th),W*.89/(tw+(C.r-C.l)/C.head));
+ var k=hh/C.head,fs=C.px*k,o={hh:hh,floor:fl,fig:{w:fs,h:fs,bottom:fl-(C.px-C.foot)*k},lu:{w:t.w*hh/t.hd,h:t.h*hh/t.hd,left:W*.04,bottom:fl}};
+ o.fig.left=lu?W-W*.04-C.r*k:(W-fs)/2-((C.l+C.r)/2-C.px/2)*k;o.teachHead=t.hd*o.lu.h/t.h;o.carlHead=C.head*k;return o}
+function carlTeachArt(){var T=mthTeacher(),hd=0;try{var t=typeof window.TEACHER_NOW==='function'?window.TEACHER_NOW():null;if(t&&+t.hd>0)hd=+t.hd}catch(e){}
+ return {img:T.img,hd:hd||(T.lulu?CARL232.luHead:0)}}
+function carlFit(){
+ if(!CE||!CE.ui||!CE.ui.win)return;var ui=CE.ui,win=ui.win,W=win.clientWidth,H=win.clientHeight,im=ui.lim;if(!W||!H)return;
+ var t={w:(im&&im.naturalWidth)||CARL232.luW,h:(im&&im.naturalHeight)||CARL232.luH};t.hd=ui.thd||t.h*.49;   /* 頭の高さが表に無い先生(今は無い)は、絵の高さの0.49(30人の平均) */
+ var o=carlFitCalc(W,H,t,win.classList.contains('lu'));win.classList.add('fit232');
+ var f=ui.fig.style;f.width=o.fig.w+'px';f.height=o.fig.h+'px';f.left=o.fig.left+'px';f.bottom=o.fig.bottom+'px';
+ var l=ui.lu.style;l.width=o.lu.w+'px';l.height=o.lu.h+'px';l.left=o.lu.left+'px';l.bottom=o.lu.bottom+'px';CE.fit=o;return o}
+/* 元の場面の背景: 行こうとしていた場所(dest)の場面の絵(ART の bg)。場所が学校・絵の無い場面・行き先なし(チェックモード)なら、その都市の学校の絵(208)。
+   どちらも無いページは、今までの教室の絵(タスク206) */
+function carlBgFor(dest){
+ try{var pl=dest&&typeof PBY!=='undefined'?PBY[dest]:null;
+  if(pl&&typeof artIdFor==='function'&&typeof ART!=='undefined'){
+   var cand=[];if(pl.hub)cand.push({id:pl.id,vid:null,pl:pl,d:{who:''},hub:true,ctx:{bg:pl.hubBg||'room'}});
+   (pl.v||[]).forEach(function(v){var d=typeof DLG!=='undefined'?DLG[v]:null;if(!d)return;cand.push({id:pl.id,vid:v,pl:pl,d:d});
+    if(d.story&&typeof ctxAt==='function'){try{var x=ctxAt(d,0),d2={};for(var k in d)d2[k]=d[k];if(x&&x.bg)d2.bg=x.bg;cand.push({id:pl.id,vid:v,pl:pl,d:d2,ctx:x})}catch(e){}}});   /* 物語の場面は1行目の背景 */
+   for(var i=0;i<cand.length;i++){var a=null;try{a=artIdFor(cand[i])}catch(e){a=null}if(a&&ART[a]&&ART[a].bg)return {src:ARTBASE+ART[a].bg,kind:'scene',art:a}}}
+  if(typeof SCH208!=='undefined'&&SCH208.bg){var b=SCH208.bg();if(b)return {src:b,kind:'school'}}}catch(e){}
+ return null}
+function carlBuild(dest){
  var o=document.getElementById('carlEnc');if(o&&o.parentNode)o.parentNode.removeChild(o);
  var r=el('div','');r.id='carlEnc';r.setAttribute('role','dialog');r.setAttribute('aria-label','encounter');
  var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
  Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
- var bd=carlBackdrop();if(bd)win.appendChild(bd);
- var lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.src=mthTeacher().img;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
+ var bg2=carlBgFor(dest),bd=null;
+ if(bg2){bd=el('div','ceBg ceBg232');bd.setAttribute('aria-hidden','true');bd.setAttribute('data-kind',bg2.kind);bd.style.backgroundImage='url("'+bg2.src+'")';win.appendChild(bd)}   /* タスク232: 元の場面の背景 */
+ else{bd=carlBackdrop();if(bd)win.appendChild(bd)}
+ var TA=carlTeachArt(),lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.onload=function(){if(CE&&CE.ui&&CE.ui.lim===lim)carlFit()};lim.src=TA.img;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
  win.appendChild(lu);win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
  var bot=el('div','ceBot');bot.appendChild(say);bot.appendChild(opts);   /* タスク200: 会話枠(say)は下の固定位置。選択肢(opts)はその上に重ねて出す(枠は動かさない) */
  inn.appendChild(win);inn.appendChild(bot);r.appendChild(inn);
  var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
- return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts,lu:lu,bd:!!bd}}
+ return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts,lu:lu,bd:!!bd,win:win,lim:lim,thd:TA.hd,bgk:bg2?bg2.kind:(bd?'class':'')}}
 function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
  CE.ui.fig.classList.remove('pop');void CE.ui.fig.offsetWidth;CE.ui.fig.classList.add('pop')}
 function carlWho(){var c=carlSv();return c.named?CARL.who.named:CARL.who.anon}
@@ -116,7 +146,7 @@ function carlLines(list,done){
 /* 先生ルルがその場に出てくる(合図のチャイムは1回だけ。そのあとの練習の画面では鳴らさない) */
 function carlLuShow(){
  if(!CE||CE.ui.lu.classList.contains('on'))return;
- CE.ui.lu.classList.add('on');CE.ui.lu.parentNode.classList.add('lu');CE.lulu=1;
+ CE.ui.lu.classList.add('on');CE.ui.lu.parentNode.classList.add('lu');CE.lulu=1;carlFit();
  if(!CE.after&&typeof carlTeachChime==='function'){carlTeachChime();CE.chimed=1}}
 /* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出して読み上げる */
 function carlChoose(){
@@ -134,7 +164,7 @@ function carlChoose(){
 function carlMeet(n,dest){
  var sc=carlScript(n);
  G.sid++;clearTimers();stopSay();try{Snd.go(null)}catch(e){}
- CE={n:n,sc:sc,dest:dest||null,ui:carlBuild(),log:[],tok:0,picked:null,t0:Date.now()};
+ CE={n:n,sc:sc,dest:dest||null,ui:carlBuild(dest),log:[],tok:0,picked:null,t0:Date.now()};carlFit();
  G.view='carl';
  var ui=CE.ui;ui.root.classList.add('flash');ui.say.hidden=true;
  ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
@@ -164,8 +194,8 @@ function carlDone(){
  var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
  var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);c.sc=0;c.sth=carlSth(c.n);storeSave();
  showMap();try{Snd.go(null)}catch(e){}
- CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
- var ui=CE.ui;ui.root.classList.add('on');ui.lu.classList.add('on');ui.lu.parentNode.classList.add('lu');   /* ルルは練習のあともその場にいる */
+ CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(r.dest),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('on');ui.lu.classList.add('on');ui.lu.parentNode.classList.add('lu');carlFit();   /* ルルは練習のあともその場にいる */
  ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
  ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
  carlLines(r.sc.thanks,function(){var e=carlClose();carlGo(e&&e.dest)})}
@@ -219,3 +249,5 @@ var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈�
 function carlTest(k){var c=carlSv();c.n=k;c.named=k>=CARL.scripts.length?1:0;storeSave();if(G.view!=='map')showMap();carlMeet(k,null)}
 /* チェックモード: 次の移動で出るようにする(回数を目安まで進める) */
 function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);storeSave()}
+
+try{window.addEventListener('resize',function(){if(CE)carlFit()})}catch(e){}   /* タスク232: 画面の向き・大きさが変わったら置き直す */

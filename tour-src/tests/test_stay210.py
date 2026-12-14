@@ -104,7 +104,7 @@ with sync_playwright() as pw:
         chk('%s (1) 到着の手続きは順に開く(最初だけ開く)' % code, len(arr) >= 3 and not arr[0]['lock'] and all(s['lock'] for s in arr[1:]), [(s['id'], s['lock']) for s in arr])
         chk('%s (2) 必須が残っている間、出発は鍵(錠前の表示)' % code, len(dp) >= 3 and all(s['lock'] and ' lock' in s['cls'] for s in dp), [(s['id'], s['lock']) for s in dp])
         wx = q.evaluate("()=>{var w=document.getElementById('omwx');return w?{c:w.getAttribute('data-clock'),u:w.getAttribute('data-until'),t:w.innerText}:null}")
-        chk('%s (9) 地図のチップに都市の時刻(デジタル)と、出発できる時刻' % code, bool(wx) and bool(CLOCK.match(wx['c'] or '')) and bool(re.match(r'^✈ \d{1,2}:\d\d [AP]M から$', wx['u'] or '')), wx)
+        chk('%s (9) 地図のチップに都市の時刻(デジタル)だけ。出発できる時刻(2つ目の時刻)は出さない(232)' % code, bool(wx) and bool(CLOCK.match(wx['c'] or '')) and (wx['u'] or '') == '' and 'から' not in (wx['t'] or ''), wx)
         # (3) 断る
         tapspot(q, dp[0]['id']); r = ref(q)
         how = 'train' if code in ('FCO', 'ZRH', 'FRA') else 'flight'
@@ -144,13 +144,13 @@ with sync_playwright() as pw:
     # ---------- (4) 24時間がその日のうちに終わる ----------
     q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=-(24 * H - 10 * 60000), ld='', lp=0, n=1, ans='stay')), seen=req_seen('DOH'))
     wx = q.evaluate("()=>{var w=document.getElementById('omwx');return {u:w.getAttribute('data-until'),soon:!!w.querySelector('.omun.soon')}}")
-    chk('(4) あと10分: チップに出発できる時刻が出て、近いしるし(点滅)が付く', bool(wx['u']) and wx['soon'], wx)
+    chk('(4) あと10分でも、チップに出発できる時刻は出さない(232: 現地時刻だけ)', not wx['u'] and not wx['soon'], wx)
     tapspot(q, 'dcounter'); r = ref(q)
     chk('(4) あと10分: まだ断られる', bool(r) and bool(re.search(r'\d{1,2}:\d\d [AP]M', r['staff'])), r); closeref(q)
     d0 = st(q)['day']
     q.evaluate("()=>{window.__CLK210=11*60000;OM198.clock()}"); tapspot(q, 'dcounter', 2600); v = view(q)
     chk('(4) 10分たったら、日付が変わらなくても その日のうちに出発できる', v['scene'] == 'dcounter' and st(q)['day'] == d0, v)
-    chk('(4) 24時間たったら、チップの出発できる時刻は消える', q.evaluate("()=>document.getElementById('omwx').getAttribute('data-until')") == ''); q.close()
+    chk('(4) 24時間たっても、チップに出発できる時刻は無いまま', q.evaluate("()=>document.getElementById('omwx').getAttribute('data-until')") == ''); q.close()
 
     # ---------- (5) 真夜中を過ぎた: 場面のあと・押したとき ----------
     q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=-25 * H, ld='past', lp=0), day=5), seen=req_seen('DOH'), extra="sd.c.lp=Date.now();localStorage.setItem('kanpe-trip-v1',JSON.stringify(sd));")

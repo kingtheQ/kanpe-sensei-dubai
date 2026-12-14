@@ -107,7 +107,7 @@ miss = []; n = 0
 for p in pages:
     s = open(p, encoding='utf-8').read()
     for tid in TD.TBY:
-        for mm in re.finditer(r'"%s":\{"n":"[^"]*","g":"[fm]","w":"[^"]*","sp":"tch_%s","a":"[^"]*","r":[\d.]+,"z":([\d.]+)\}' % (tid, tid), s):
+        for mm in re.finditer(r'"%s":\{"n":"[^"]*","g":"[fm]","w":"[^"]*","sp":"tch_%s","a":"[^"]*","r":[\d.]+,"z":([\d.]+)(?:,"hd":\d+)?\}' % (tid, tid), s):   # タスク232: 頭の高さ hd が後ろに付く
             n += 1
             if abs(float(mm.group(1)) - TD.zoom(tid)) > 1e-9: miss.append((os.path.relpath(p, ROOT), tid, mm.group(1)))
 chk('6 生成したページの先生の倍率 z が teacher_data と同じ(%d か所)' % n, n >= 30 and not miss, miss[:5])

@@ -1,0 +1,9 @@
+/* タスク232(BRIEF-222 2. キング 2026-12-14 18:20「海外ではアイコンだけ」): 海外(body.abroad)の場面の行の設定ボタンは 197 の大きさ(34px の正方形・絵だけ)に戻し、
+   🌏・名札・結果の札も 197 の位置に戻す。羽田(タイトル・賢者の広間・羽田の出発/帰り)は 226 の 横ならび[絵 せってい] のまま */
+body.abroad #msg>.setbtn.lb{width:34px;gap:0}
+body.abroad #msg>.setbtn.lb svg{width:20px;height:20px}
+body.abroad #msg>.setbtn.wb{right:88px}
+body.abroad #msg .tag,body.abroad #msg .pa{right:130px}
+body.abroad #msg .who{max-width:calc(100% - 140px)}
+body.abroad #msg:has(>.setbtn.wb[style*="none"]) .tag,body.abroad #msg:has(>.setbtn.wb[style*="none"]) .pa{right:130px}
+body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 140px)}

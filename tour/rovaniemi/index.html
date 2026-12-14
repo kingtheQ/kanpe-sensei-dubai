@@ -352,6 +352,11 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 #mtCard.letter.lt-resv .lt{color:#141d38}
 #mtCard.letter.lt-memo .lstamp,#mtCard.letter.lt-memo .lseal,#mtCard.letter.lt-card .lstamp,#mtCard.letter.lt-card .lseal,#mtCard.letter.lt-bus .lstamp,#mtCard.letter.lt-bus .lseal,#mtCard.letter.lt-resv .lstamp,#mtCard.letter.lt-resv .lseal{display:none}
 @media (prefers-reduced-motion:reduce){#mtCard.letter.lt-memo .lp{transform:none}}
+
+/* ===== タスク232(BRIEF-222 14): 頭の大きさでそろえた置き場(carl.js の carlFit が px で入れる)・元の場面の背景 ===== */
+#carlEnc .ceWin.fit232 .ceFig,#carlEnc .ceWin.fit232.lu .ceFig{position:absolute;margin:0;max-height:none;aspect-ratio:auto}
+#carlEnc .ceWin.fit232 .ceLu{aspect-ratio:auto}
+#carlEnc .ceBg232{background-color:#0a0e22;background-repeat:no-repeat;background-size:cover;background-position:50% 100%;image-rendering:pixelated}
 /* 声(タスク016): 同意の1枚・せっていの注記 */
 .vcons{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto;font-size:15px;line-height:1.55;font-weight:700}
 .vcons .vh{font-size:22px;font-weight:900;margin-bottom:6px}
@@ -412,6 +417,14 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 .stage .setbtn.lb svg{width:18px;height:18px}
 .stage .setbtn.lb .setlbl{font-size:11px}
 .stage .setbtn.wb{right:134px}
+/* タスク232(BRIEF-222 2. キング 2026-12-14 18:20「タイトルと羽田では「せってい」の文字を付ける。海外では日本語に目が行くのでアイコンだけ。羽田で覚えて海外ではアイコンで分かる形」):
+   羽田(賢者の広間・羽田の出発/帰り・羽田の発音教室・hnd_ の場面)以外では body.abroad を付け、設定ボタンの文字を隠して 226 より前の大きさ(絵だけ)に戻す。文字の要素は残す(読み上げは aria-label のまま) */
+body.abroad .setbtn .setlbl{display:none}
+body.abroad .setbtn.lb{gap:0}
+body.abroad .setbtn.lb svg{width:22px;height:22px}
+body.abroad .stage .setbtn.lb{width:38px}
+body.abroad .stage .setbtn.lb svg{width:20px;height:20px}
+body.abroad .stage .setbtn.wb{right:94px}
 #setView{position:absolute;top:-8px;bottom:-8px;left:-16px;right:-16px;z-index:20;background:var(--bg);display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:10px 16px}
 #setView[hidden]{display:none}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;height:44px}
@@ -646,6 +659,15 @@ body.micfix #panel>.cue.diag:not(.chipm):not(.ovf){padding-bottom:12px}
 #msg .who{max-width:calc(100% - 186px)}
 #msg:has(>.setbtn.wb[style*="none"]) .tag,#msg:has(>.setbtn.wb[style*="none"]) .pa{right:136px}
 #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 146px)}
+/* タスク232(BRIEF-222 2. キング 2026-12-14 18:20「海外ではアイコンだけ」): 海外(body.abroad)の場面の行の設定ボタンは 197 の大きさ(34px の正方形・絵だけ)に戻し、
+   🌏・名札・結果の札も 197 の位置に戻す。羽田(タイトル・賢者の広間・羽田の出発/帰り)は 226 の 横ならび[絵 せってい] のまま */
+body.abroad #msg>.setbtn.lb{width:34px;gap:0}
+body.abroad #msg>.setbtn.lb svg{width:20px;height:20px}
+body.abroad #msg>.setbtn.wb{right:88px}
+body.abroad #msg .tag,body.abroad #msg .pa{right:130px}
+body.abroad #msg .who{max-width:calc(100% - 140px)}
+body.abroad #msg:has(>.setbtn.wb[style*="none"]) .tag,body.abroad #msg:has(>.setbtn.wb[style*="none"]) .pa{right:130px}
+body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 140px)}
 
 </style>
 
@@ -4284,6 +4306,7 @@ $m('setBack').addEventListener('click',closeSettings);
  mkSetBtn('phoSet');var ps=$m('phoSet');if(ps&&ps.parentNode)ps.parentNode.insertBefore(mkWorldBtn(),ps.nextSibling)})();
 /* タスク042: 場面の再生中(会話中・強化合宿の場面)は 🌏 を出さない。賢者の広間などのメニュー画面と、場面の外(マップ・発音教室・フォニックス)は従来どおり */
 var wbHid=null;
+var abHome=null;function abSync(){var h=G.view==='booth'||MODE==='sage'||MODE==='hdep'||MODE==='hret'||!!(G.scene&&/^hnd/.test(G.scene.vid||''));if(h!==abHome){abHome=h;document.body.classList.toggle('abroad',!h)}}   /* タスク232: 羽田だけ設定ボタンに「せってい」の文字。海外はアイコンだけ */
 function wbSync(){var b=document.querySelector('#sceneView .setbtn.wb');if(!b)return;var hide=!(G.scene&&G.scene.hub&&!G.camp);if(hide!==wbHid){wbHid=hide;b.style.display=hide?'none':''}}
 prefApply();
 
@@ -5276,7 +5299,7 @@ function setMode(m){
 var last=0;
 function frame(ts){
  var dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;
- wbSync();
+ wbSync();abSync();
  if(G.view==='scene'){var S0=G.scene,an0=S0&&S0.anim,A0=an0&&ANIM[an0.n],p0=an0?t-an0.t0:0;if(speaker&&spX>0)spX=Math.max(0,spX-dt*520);
   if(A0&&A0.tick)A0.tick(p0,S0);
   if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}
@@ -8933,7 +8956,7 @@ setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(fu
  *  - 画面は英語だけ(日本語と、指示書の禁止語3つは出さない)。保存は端末の中だけ(localStorage kanpe-teacher-v1。声そのものは保存しない)。
  *  - チェックモード: 地図にスクールが出る(通常と同じ見た目)＋点検パネル(CHECK)の「先生チェンジ(208)」の行(問いの画面を開く・選びなおす)。場面は「場面一覧: 🏫」から */
 var SCH208=(function(){
- var D={"t":{"f01":{"n":"Sara","g":"f","w":"Warm","sp":"tch_f01","a":"teacher/f01-sara","r":0.88,"z":4.402},"f02":{"n":"Aria","g":"f","w":"Cool","sp":"tch_f02","a":"teacher/f02-aria","r":1.08,"z":4.749},"f03":{"n":"Jenny","g":"f","w":"Sunny","sp":"tch_f03","a":"teacher/f03-jenny","r":0.96,"z":3.539},"f04":{"n":"Amber","g":"f","w":"Lively","sp":"tch_f04","a":"teacher/f04-amber","r":0.92,"z":4.628},"f05":{"n":"Michelle","g":"f","w":"Calm","sp":"tch_f05","a":"teacher/f05-michelle","r":1.0,"z":3.84},"f06":{"n":"Sonia","g":"f","w":"Elegant","sp":"tch_f06","a":"teacher/f06-sonia","r":1.0,"z":3.405},"f07":{"n":"Libby","g":"f","w":"Stylish","sp":"tch_f07","a":"teacher/f07-libby","r":1.0,"z":4.878},"f08":{"n":"Emily","g":"f","w":"Musical","sp":"tch_f08","a":"teacher/f08-emily","r":1.0,"z":4.197},"f09":{"n":"Nia","g":"f","w":"Gentle","sp":"tch_f09","a":"teacher/f09-nia","r":1.0,"z":3.683},"f10":{"n":"Natasha","g":"f","w":"Open","sp":"tch_f10","a":"teacher/f10-natasha","r":1.0,"z":4.197},"f11":{"n":"Clara","g":"f","w":"Kind","sp":"tch_f11","a":"teacher/f11-clara","r":1.0,"z":3.539},"f12":{"n":"Ashley","g":"f","w":"Friendly","sp":"tch_f12","a":"teacher/f12-ashley","r":1.0,"z":4.102},"f13":{"n":"Elizabeth","g":"f","w":"Steady","sp":"tch_f13","a":"teacher/f13-elizabeth","r":1.0,"z":3.683},"f14":{"n":"Monica","g":"f","w":"Social","sp":"tch_f14","a":"teacher/f14-monica","r":1.0,"z":3.166},"f15":{"n":"Mia","g":"f","w":"Soft","sp":"tch_f15","a":"teacher/f15-mia","r":1.0,"z":3.84},"m01":{"n":"Roger","g":"m","w":"Warm","sp":"tch_m01","a":"teacher/m01-roger","r":0.88,"z":4.197},"m02":{"n":"Guy","g":"m","w":"Cool","sp":"tch_m02","a":"teacher/m02-guy","r":1.08,"z":3.166},"m03":{"n":"Christopher","g":"m","w":"Sunny","sp":"tch_m03","a":"teacher/m03-christopher","r":0.96,"z":3.539},"m04":{"n":"Davis","g":"m","w":"Reliable","sp":"tch_m04","a":"teacher/m04-davis","r":0.92,"z":3.471},"m05":{"n":"Brian","g":"m","w":"Calm","sp":"tch_m05","a":"teacher/m05-brian","r":1.0,"z":3.61},"m06":{"n":"Thomas","g":"m","w":"Elegant","sp":"tch_m06","a":"teacher/m06-thomas","r":1.0,"z":4.297},"m07":{"n":"Ryan","g":"m","w":"Stylish","sp":"tch_m07","a":"teacher/m07-ryan","r":1.0,"z":3.923},"m08":{"n":"Connor","g":"m","w":"Cheerful","sp":"tch_m08","a":"teacher/m08-connor","r":1.0,"z":3.923},"m09":{"n":"Aled","g":"m","w":"Gentle","sp":"tch_m09","a":"teacher/m09-aled","r":1.0,"z":4.197},"m10":{"n":"William","g":"m","w":"Open","sp":"tch_m10","a":"teacher/m10-william","r":1.0,"z":4.011},"m11":{"n":"Liam","g":"m","w":"Kind","sp":"tch_m11","a":"teacher/m11-liam","r":1.0,"z":4.102},"m12":{"n":"Jacob","g":"m","w":"Friendly","sp":"tch_m12","a":"teacher/m12-jacob","r":1.0,"z":4.011},"m13":{"n":"Eric","g":"m","w":"Steady","sp":"tch_m13","a":"teacher/m13-eric","r":1.0,"z":4.297},"m14":{"n":"Jason","g":"m","w":"Social","sp":"tch_m14","a":"teacher/m14-jason","r":1.0,"z":3.84},"m15":{"n":"Ken","g":"m","w":"Bright","sp":"tch_m15","a":"teacher/m15-ken","r":1.0,"z":3.923}},"c":{"hnd":{"k":"haneda","jp":"東京","en":"Tokyo","t":["f05","m05"],"bg":"tokyo-school-v1.png","v":["hnd_sch_f05","hnd_sch_m05"]},"nbo":{"k":"nairobi","jp":"ナイロビ","en":"Nairobi","t":["f11","m11"],"bg":"nairobi-school-v1.png","v":["nbo_sch_f11","nbo_sch_m11"]},"doh":{"k":"doha","jp":"ドーハ","en":"Doha","t":["f06","m06"],"bg":"doha-school-v1.png","v":["doh_sch_f06","doh_sch_m06"]},"rvn":{"k":"rovaniemi","jp":"ロヴァニエミ","en":"Rovaniemi","t":["f08","m08"],"bg":"rovaniemi-school-v1.png","v":["rvn_sch_f08","rvn_sch_m08"]},"ath":{"k":"athens","jp":"アテネ","en":"Athens","t":["f09","m09"],"bg":"athens-school-v1.png","v":["ath_sch_f09","ath_sch_m09"]},"rom":{"k":"rome","jp":"ローマ","en":"Rome","t":["f14","m14"],"bg":"rome-school-v1.png","v":["rom_sch_f14","rom_sch_m14"]},"zur":{"k":"zurich","jp":"チューリッヒ","en":"Zurich","t":["f13","m13"],"bg":"zurich-school-v1.png","v":["zur_sch_f13","zur_sch_m13"]},"fra":{"k":"frankfurt","jp":"フランクフルト","en":"Frankfurt","t":["f12","m12"],"bg":"frankfurt-school-v1.png","v":["fra_sch_f12","fra_sch_m12"]},"lon":{"k":"london","jp":"ロンドン","en":"London","t":["f07","m07"],"bg":"london-school-v1.png","v":["lon_sch_f07","lon_sch_m07"]},"lis":{"k":"lisbon","jp":"リスボン","en":"Lisbon","t":["f15","m15"],"bg":"lisbon-school-v1.png","v":["lis_sch_f15","lis_sch_m15"]},"nyc":{"k":"newyork","jp":"ニューヨーク","en":"New York","t":["f02","m02"],"bg":"newyork-school-v1.png","v":["nyc_sch_f02","nyc_sch_m02"]},"hnl":{"k":"honolulu","jp":"ホノルル","en":"Honolulu","t":["f03","m03"],"bg":"honolulu-school-v1.png","v":["hnl_sch_f03","hnl_sch_m03"]},"syd":{"k":"sydney","jp":"シドニー","en":"Sydney","t":["f10","m10"],"bg":"sydney-school-v1.png","v":["syd_sch_f10","syd_sch_m10"]},"sin":{"k":"singapore","jp":"シンガポール","en":"Singapore","t":["f04","m04"],"bg":"singapore-school-v1.png","v":["sin_sch_f04","sin_sch_m04"]},"bkk":{"k":"bangkok","jp":"バンコク","en":"Bangkok","t":["f01","m01"],"bg":"bangkok-school-v1.png","v":["bkk_sch_f01","bkk_sch_m01"]}},"here":["rvn"]};
+ var D={"t":{"f01":{"n":"Sara","g":"f","w":"Warm","sp":"tch_f01","a":"teacher/f01-sara","r":0.88,"z":4.402,"hd":41},"f02":{"n":"Aria","g":"f","w":"Cool","sp":"tch_f02","a":"teacher/f02-aria","r":1.08,"z":4.749,"hd":38},"f03":{"n":"Jenny","g":"f","w":"Sunny","sp":"tch_f03","a":"teacher/f03-jenny","r":0.96,"z":3.539,"hd":51},"f04":{"n":"Amber","g":"f","w":"Lively","sp":"tch_f04","a":"teacher/f04-amber","r":0.92,"z":4.628,"hd":39},"f05":{"n":"Michelle","g":"f","w":"Calm","sp":"tch_f05","a":"teacher/f05-michelle","r":1.0,"z":3.84,"hd":47},"f06":{"n":"Sonia","g":"f","w":"Elegant","sp":"tch_f06","a":"teacher/f06-sonia","r":1.0,"z":3.405,"hd":53},"f07":{"n":"Libby","g":"f","w":"Stylish","sp":"tch_f07","a":"teacher/f07-libby","r":1.0,"z":4.878,"hd":37},"f08":{"n":"Emily","g":"f","w":"Musical","sp":"tch_f08","a":"teacher/f08-emily","r":1.0,"z":4.197,"hd":43},"f09":{"n":"Nia","g":"f","w":"Gentle","sp":"tch_f09","a":"teacher/f09-nia","r":1.0,"z":3.683,"hd":49},"f10":{"n":"Natasha","g":"f","w":"Open","sp":"tch_f10","a":"teacher/f10-natasha","r":1.0,"z":4.197,"hd":43},"f11":{"n":"Clara","g":"f","w":"Kind","sp":"tch_f11","a":"teacher/f11-clara","r":1.0,"z":3.539,"hd":51},"f12":{"n":"Ashley","g":"f","w":"Friendly","sp":"tch_f12","a":"teacher/f12-ashley","r":1.0,"z":4.102,"hd":44},"f13":{"n":"Elizabeth","g":"f","w":"Steady","sp":"tch_f13","a":"teacher/f13-elizabeth","r":1.0,"z":3.683,"hd":49},"f14":{"n":"Monica","g":"f","w":"Social","sp":"tch_f14","a":"teacher/f14-monica","r":1.0,"z":3.166,"hd":57},"f15":{"n":"Mia","g":"f","w":"Soft","sp":"tch_f15","a":"teacher/f15-mia","r":1.0,"z":3.84,"hd":47},"m01":{"n":"Roger","g":"m","w":"Warm","sp":"tch_m01","a":"teacher/m01-roger","r":0.88,"z":4.197,"hd":43},"m02":{"n":"Guy","g":"m","w":"Cool","sp":"tch_m02","a":"teacher/m02-guy","r":1.08,"z":3.166,"hd":57},"m03":{"n":"Christopher","g":"m","w":"Sunny","sp":"tch_m03","a":"teacher/m03-christopher","r":0.96,"z":3.539,"hd":51},"m04":{"n":"Davis","g":"m","w":"Reliable","sp":"tch_m04","a":"teacher/m04-davis","r":0.92,"z":3.471,"hd":52},"m05":{"n":"Brian","g":"m","w":"Calm","sp":"tch_m05","a":"teacher/m05-brian","r":1.0,"z":3.61,"hd":50},"m06":{"n":"Thomas","g":"m","w":"Elegant","sp":"tch_m06","a":"teacher/m06-thomas","r":1.0,"z":4.297,"hd":42},"m07":{"n":"Ryan","g":"m","w":"Stylish","sp":"tch_m07","a":"teacher/m07-ryan","r":1.0,"z":3.923,"hd":46},"m08":{"n":"Connor","g":"m","w":"Cheerful","sp":"tch_m08","a":"teacher/m08-connor","r":1.0,"z":3.923,"hd":46},"m09":{"n":"Aled","g":"m","w":"Gentle","sp":"tch_m09","a":"teacher/m09-aled","r":1.0,"z":4.197,"hd":43},"m10":{"n":"William","g":"m","w":"Open","sp":"tch_m10","a":"teacher/m10-william","r":1.0,"z":4.011,"hd":45},"m11":{"n":"Liam","g":"m","w":"Kind","sp":"tch_m11","a":"teacher/m11-liam","r":1.0,"z":4.102,"hd":44},"m12":{"n":"Jacob","g":"m","w":"Friendly","sp":"tch_m12","a":"teacher/m12-jacob","r":1.0,"z":4.011,"hd":45},"m13":{"n":"Eric","g":"m","w":"Steady","sp":"tch_m13","a":"teacher/m13-eric","r":1.0,"z":4.297,"hd":42},"m14":{"n":"Jason","g":"m","w":"Social","sp":"tch_m14","a":"teacher/m14-jason","r":1.0,"z":3.84,"hd":47},"m15":{"n":"Ken","g":"m","w":"Bright","sp":"tch_m15","a":"teacher/m15-ken","r":1.0,"z":3.923,"hd":46}},"c":{"hnd":{"k":"haneda","jp":"東京","en":"Tokyo","t":["f05","m05"],"bg":"tokyo-school-v1.png","v":["hnd_sch_f05","hnd_sch_m05"]},"nbo":{"k":"nairobi","jp":"ナイロビ","en":"Nairobi","t":["f11","m11"],"bg":"nairobi-school-v1.png","v":["nbo_sch_f11","nbo_sch_m11"]},"doh":{"k":"doha","jp":"ドーハ","en":"Doha","t":["f06","m06"],"bg":"doha-school-v1.png","v":["doh_sch_f06","doh_sch_m06"]},"rvn":{"k":"rovaniemi","jp":"ロヴァニエミ","en":"Rovaniemi","t":["f08","m08"],"bg":"rovaniemi-school-v1.png","v":["rvn_sch_f08","rvn_sch_m08"]},"ath":{"k":"athens","jp":"アテネ","en":"Athens","t":["f09","m09"],"bg":"athens-school-v1.png","v":["ath_sch_f09","ath_sch_m09"]},"rom":{"k":"rome","jp":"ローマ","en":"Rome","t":["f14","m14"],"bg":"rome-school-v1.png","v":["rom_sch_f14","rom_sch_m14"]},"zur":{"k":"zurich","jp":"チューリッヒ","en":"Zurich","t":["f13","m13"],"bg":"zurich-school-v1.png","v":["zur_sch_f13","zur_sch_m13"]},"fra":{"k":"frankfurt","jp":"フランクフルト","en":"Frankfurt","t":["f12","m12"],"bg":"frankfurt-school-v1.png","v":["fra_sch_f12","fra_sch_m12"]},"lon":{"k":"london","jp":"ロンドン","en":"London","t":["f07","m07"],"bg":"london-school-v1.png","v":["lon_sch_f07","lon_sch_m07"]},"lis":{"k":"lisbon","jp":"リスボン","en":"Lisbon","t":["f15","m15"],"bg":"lisbon-school-v1.png","v":["lis_sch_f15","lis_sch_m15"]},"nyc":{"k":"newyork","jp":"ニューヨーク","en":"New York","t":["f02","m02"],"bg":"newyork-school-v1.png","v":["nyc_sch_f02","nyc_sch_m02"]},"hnl":{"k":"honolulu","jp":"ホノルル","en":"Honolulu","t":["f03","m03"],"bg":"honolulu-school-v1.png","v":["hnl_sch_f03","hnl_sch_m03"]},"syd":{"k":"sydney","jp":"シドニー","en":"Sydney","t":["f10","m10"],"bg":"sydney-school-v1.png","v":["syd_sch_f10","syd_sch_m10"]},"sin":{"k":"singapore","jp":"シンガポール","en":"Singapore","t":["f04","m04"],"bg":"singapore-school-v1.png","v":["sin_sch_f04","sin_sch_m04"]},"bkk":{"k":"bangkok","jp":"バンコク","en":"Bangkok","t":["f01","m01"],"bg":"bangkok-school-v1.png","v":["bkk_sch_f01","bkk_sch_m01"]}},"here":["rvn"]};
  var KEY='kanpe-teacher-v1';
  var mem=(function(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')return {sel:typeof o.sel==='string'?o.sel:null,last:o.last||{},vis:o.vis||{},asked:o.asked||{},used:Array.isArray(o.used)?o.used.filter(function(x){return typeof x==='string'}).slice(0,40):[]}}catch(e){}return {sel:null,last:{},vis:{},asked:{},used:[]}})();
  function sv(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
@@ -9039,13 +9062,14 @@ var SCH208=(function(){
   r.appendChild(sbtn('選びなおし(未選択にもどす)',function(){mem={sel:null,last:{},vis:{},asked:{},used:[]};sv()}));
   pan.appendChild(r);pan.appendChild(el('p','','今の先生: '+(mem.sel&&D.t[mem.sel]?D.t[mem.sel].n:'未選択(先生ルル)')+'。先生の場面は上の「場面一覧: 🏫」から。'))}
  /* タスク209(カールの練習)の受け口: 今の先生。未選択は null(=先生ルル)。選んだあとは、お手本・「Listen!」・重ね聞きの左耳をその先生が担当する(mouth.js の mthTeacher が読む) */
- window.TEACHER_NOW=function(){var id=mem.sel;if(!id||!D.t[id])return null;var T=D.t[id];return {id:id,name:T.n+'先生',en:T.n,img:base()+T.a+'.png',sp:T.sp,rate:T.r}};
+ window.TEACHER_NOW=function(){var id=mem.sel;if(!id||!D.t[id])return null;var T=D.t[id];return {id:id,name:T.n+'先生',en:T.n,img:base()+T.a+'.png',sp:T.sp,rate:T.r,hd:T.hd}};   /* hd: 頭の高さ(素材の粒。タスク232 カールの画面で頭をそろえる) */
  function init(){
   D.snd=(MODES.city||MODES.arr||{}).snd||'cafe';install();
   if(typeof BGS!=='undefined'&&!BGS.schoolK)BGS.schoolK=function(){try{airWall('#e8dcc4');floorAir('#c98a5a','#b07646')}catch(e){}};
   art()}
  return {init:init,open:open,chkRow:chkRow,ask:ask,wantAsk:wantAsk,sp:function(){return mem.sel&&D.t[mem.sel]?D.t[mem.sel].sp:null},sel:function(){return mem.sel},
-  after:after,avail:avail,reset:function(){mem={sel:null,last:{},vis:{},asked:{},used:[]};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
+  after:after,avail:avail,bg:function(){var cs=codes(),home=typeof MODE!=='undefined'&&/^(hdep|hret|sage)$/.test(MODE),c=cs.filter(function(x){return (x==='hnd')===home})[0]||cs[0];return c&&D.c[c]&&D.c[c].bg?base()+D.c[c].bg:null},   /* タスク232: この都市の学校の絵(カールの画面の背景の予備) */
+  reset:function(){mem={sel:null,last:{},vis:{},asked:{},used:[]};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
 
 try{SCH208.init()}catch(e){}
 /* ===== タスク198: 都市ごとの1枚の地図(道型UI) =====
@@ -9421,11 +9445,13 @@ var OM198=(function(){
  function wxText(r){
   var c=st.m?st.m.city:'';if(!r)return c;
   return c+' '+r.T+'℃・湿度'+r.H+'%・'+(r.typ?'平年値':WJP[r.C]||'')}
- /* タスク210: チップに都市の現在時刻(デジタル)。着いてから24時間たつまでは、出発できる時刻も出す(残り1時間でゆっくり点滅) */
+ /* タスク210: チップに都市の現在時刻(デジタル)。
+    タスク232(BRIEF-222 13. キング 2026-12-14 18:24「右上の時刻チップの2つ目の時刻は削除。現地時刻だけ。現地時刻が0時になっても出発できるわけではなく、意味が伝わらない表示は要らない」):
+    210 の「✈ ○○ から」(出発できる時刻)はチップに出さない(全都市・チェックモードも)。出発できる時刻は、早く出ようとしたときのスタッフの一言(trip.js の sr-clock)で伝える(今のまま) */
  function clock(){
   var w=st.wx;if(!w)return;var ck=w.querySelector('.omck'),un=w.querySelector('.omun');if(!ck)return;
   var t='',u='',soon=false;
-  try{if(typeof TRIP!=='undefined'&&TRIP.cityClock){t=TRIP.cityClock();var si=!chk()&&TRIP.stayInfo?TRIP.stayInfo():null;if(si&&si.wait){u='✈ '+si.untilText+' から';soon=si.soon}}}catch(e){}
+  try{if(typeof TRIP!=='undefined'&&TRIP.cityClock){t=TRIP.cityClock()}}catch(e){}
   ck.textContent=t;ck.hidden=!t;un.textContent=u;un.hidden=!u;w.classList.toggle('two',!!u);un.classList.toggle('soon',soon);w.setAttribute('data-clock',t);w.setAttribute('data-until',u);night()}
  setInterval(function(){try{if(st.wx&&!st.wx.hidden&&G.view==='map')clock()}catch(e){}},15000);
  function weather(){
@@ -10555,18 +10581,48 @@ function carlBackdrop(){
   var bg=src.cloneNode(true);bg.removeAttribute('id');bg.setAttribute('class','ceBg');bg.setAttribute('aria-hidden','true');
   var bl=bg.querySelector('.lulu');if(bl&&bl.parentNode&&bl.parentNode.parentNode)bl.parentNode.parentNode.removeChild(bl.parentNode);
   return bg}catch(e){return null}}
-function carlBuild(){
+/* ===== タスク232(BRIEF-222 14・キング 2026-12-14): 先生とカールを「頭の大きさ」でそろえる(全身の高さではそろえない)。白く空いた背景は元の場面の背景に ======
+   頭 = 髪(帽子)の上端〜あご(先生の HEAD と同じ決め方。teacher_data.py)。カール 100粒(帽子の上 y=28〜あご y=128。足もと y=220・左右 52〜212・絵は256四方)。
+   先生ルル(teacher-lulu-v1.png 84×87)は 40粒。先生チェンジ後の先生は TEACHER_NOW().hd。2人とも同じ床(窓の下から5%)に立つ */
+var CARL232={head:100,top:28,foot:220,l:52,r:212,px:256,luHead:40,luW:84,luH:87};
+function carlFitCalc(W,H,t,lu){   /* 窓の大きさ(W,H)・先生の絵 t={w,h,hd}・lu=先生が出ているか → 置き場(px)。ブラウザ不要の計算だけ(恒常テストが全都市・全先生で使う) */
+ var C=CARL232,tw=t.w/t.hd,th=t.h/t.hd,fl=Math.round(H*.05);
+ var hh=Math.min(W*.21,(H*.9-fl)/Math.max((C.foot-C.top)/C.head,th),W*.89/(tw+(C.r-C.l)/C.head));
+ var k=hh/C.head,fs=C.px*k,o={hh:hh,floor:fl,fig:{w:fs,h:fs,bottom:fl-(C.px-C.foot)*k},lu:{w:t.w*hh/t.hd,h:t.h*hh/t.hd,left:W*.04,bottom:fl}};
+ o.fig.left=lu?W-W*.04-C.r*k:(W-fs)/2-((C.l+C.r)/2-C.px/2)*k;o.teachHead=t.hd*o.lu.h/t.h;o.carlHead=C.head*k;return o}
+function carlTeachArt(){var T=mthTeacher(),hd=0;try{var t=typeof window.TEACHER_NOW==='function'?window.TEACHER_NOW():null;if(t&&+t.hd>0)hd=+t.hd}catch(e){}
+ return {img:T.img,hd:hd||(T.lulu?CARL232.luHead:0)}}
+function carlFit(){
+ if(!CE||!CE.ui||!CE.ui.win)return;var ui=CE.ui,win=ui.win,W=win.clientWidth,H=win.clientHeight,im=ui.lim;if(!W||!H)return;
+ var t={w:(im&&im.naturalWidth)||CARL232.luW,h:(im&&im.naturalHeight)||CARL232.luH};t.hd=ui.thd||t.h*.49;   /* 頭の高さが表に無い先生(今は無い)は、絵の高さの0.49(30人の平均) */
+ var o=carlFitCalc(W,H,t,win.classList.contains('lu'));win.classList.add('fit232');
+ var f=ui.fig.style;f.width=o.fig.w+'px';f.height=o.fig.h+'px';f.left=o.fig.left+'px';f.bottom=o.fig.bottom+'px';
+ var l=ui.lu.style;l.width=o.lu.w+'px';l.height=o.lu.h+'px';l.left=o.lu.left+'px';l.bottom=o.lu.bottom+'px';CE.fit=o;return o}
+/* 元の場面の背景: 行こうとしていた場所(dest)の場面の絵(ART の bg)。場所が学校・絵の無い場面・行き先なし(チェックモード)なら、その都市の学校の絵(208)。
+   どちらも無いページは、今までの教室の絵(タスク206) */
+function carlBgFor(dest){
+ try{var pl=dest&&typeof PBY!=='undefined'?PBY[dest]:null;
+  if(pl&&typeof artIdFor==='function'&&typeof ART!=='undefined'){
+   var cand=[];if(pl.hub)cand.push({id:pl.id,vid:null,pl:pl,d:{who:''},hub:true,ctx:{bg:pl.hubBg||'room'}});
+   (pl.v||[]).forEach(function(v){var d=typeof DLG!=='undefined'?DLG[v]:null;if(!d)return;cand.push({id:pl.id,vid:v,pl:pl,d:d});
+    if(d.story&&typeof ctxAt==='function'){try{var x=ctxAt(d,0),d2={};for(var k in d)d2[k]=d[k];if(x&&x.bg)d2.bg=x.bg;cand.push({id:pl.id,vid:v,pl:pl,d:d2,ctx:x})}catch(e){}}});   /* 物語の場面は1行目の背景 */
+   for(var i=0;i<cand.length;i++){var a=null;try{a=artIdFor(cand[i])}catch(e){a=null}if(a&&ART[a]&&ART[a].bg)return {src:ARTBASE+ART[a].bg,kind:'scene',art:a}}}
+  if(typeof SCH208!=='undefined'&&SCH208.bg){var b=SCH208.bg();if(b)return {src:b,kind:'school'}}}catch(e){}
+ return null}
+function carlBuild(dest){
  var o=document.getElementById('carlEnc');if(o&&o.parentNode)o.parentNode.removeChild(o);
  var r=el('div','');r.id='carlEnc';r.setAttribute('role','dialog');r.setAttribute('aria-label','encounter');
  var inn=el('div','ceIn'),win=el('div','ceWin'),fig=el('div','ceFig'),say=el('div','ceSay'),who=el('span','who',''),p=el('p','en',''),nx=el('span','nx','▼'),opts=el('div','ceOpts');
  Object.keys(CARL.img).forEach(function(k){var im=carlImg(k);im.setAttribute('data-f',k);fig.appendChild(im)});
- var bd=carlBackdrop();if(bd)win.appendChild(bd);
- var lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.src=mthTeacher().img;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
+ var bg2=carlBgFor(dest),bd=null;
+ if(bg2){bd=el('div','ceBg ceBg232');bd.setAttribute('aria-hidden','true');bd.setAttribute('data-kind',bg2.kind);bd.style.backgroundImage='url("'+bg2.src+'")';win.appendChild(bd)}   /* タスク232: 元の場面の背景 */
+ else{bd=carlBackdrop();if(bd)win.appendChild(bd)}
+ var TA=carlTeachArt(),lu=el('div','ceLu');lu.setAttribute('aria-hidden','true');var lim=new Image();lim.alt='';lim.draggable=false;lim.onload=function(){if(CE&&CE.ui&&CE.ui.lim===lim)carlFit()};lim.src=TA.img;lu.appendChild(lim);   /* 先生ルル(練習の画面と同じ絵)。橋渡しで出てくる */
  win.appendChild(lu);win.appendChild(fig);say.appendChild(who);say.appendChild(p);say.appendChild(nx);opts.hidden=true;
  var bot=el('div','ceBot');bot.appendChild(say);bot.appendChild(opts);   /* タスク200: 会話枠(say)は下の固定位置。選択肢(opts)はその上に重ねて出す(枠は動かさない) */
  inn.appendChild(win);inn.appendChild(bot);r.appendChild(inn);
  var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
- return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts,lu:lu,bd:!!bd}}
+ return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts,lu:lu,bd:!!bd,win:win,lim:lim,thd:TA.hd,bgk:bg2?bg2.kind:(bd?'class':'')}}
 function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
  CE.ui.fig.classList.remove('pop');void CE.ui.fig.offsetWidth;CE.ui.fig.classList.add('pop')}
 function carlWho(){var c=carlSv();return c.named?CARL.who.named:CARL.who.anon}
@@ -10587,7 +10643,7 @@ function carlLines(list,done){
 /* 先生ルルがその場に出てくる(合図のチャイムは1回だけ。そのあとの練習の画面では鳴らさない) */
 function carlLuShow(){
  if(!CE||CE.ui.lu.classList.contains('on'))return;
- CE.ui.lu.classList.add('on');CE.ui.lu.parentNode.classList.add('lu');CE.lulu=1;
+ CE.ui.lu.classList.add('on');CE.ui.lu.parentNode.classList.add('lu');CE.lulu=1;carlFit();
  if(!CE.after&&typeof carlTeachChime==='function'){carlTeachChime();CE.chimed=1}}
 /* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出して読み上げる */
 function carlChoose(){
@@ -10605,7 +10661,7 @@ function carlChoose(){
 function carlMeet(n,dest){
  var sc=carlScript(n);
  G.sid++;clearTimers();stopSay();try{Snd.go(null)}catch(e){}
- CE={n:n,sc:sc,dest:dest||null,ui:carlBuild(),log:[],tok:0,picked:null,t0:Date.now()};
+ CE={n:n,sc:sc,dest:dest||null,ui:carlBuild(dest),log:[],tok:0,picked:null,t0:Date.now()};carlFit();
  G.view='carl';
  var ui=CE.ui;ui.root.classList.add('flash');ui.say.hidden=true;
  ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
@@ -10635,8 +10691,8 @@ function carlDone(){
  var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
  var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);c.sc=0;c.sth=carlSth(c.n);storeSave();
  showMap();try{Snd.go(null)}catch(e){}
- CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
- var ui=CE.ui;ui.root.classList.add('on');ui.lu.classList.add('on');ui.lu.parentNode.classList.add('lu');   /* ルルは練習のあともその場にいる */
+ CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(r.dest),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
+ var ui=CE.ui;ui.root.classList.add('on');ui.lu.classList.add('on');ui.lu.parentNode.classList.add('lu');carlFit();   /* ルルは練習のあともその場にいる */
  ui.say.addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
  ui.root.querySelector('.ceWin').addEventListener('click',function(){if(CE&&CE.tap)CE.tap()});
  carlLines(r.sc.thanks,function(){var e=carlClose();carlGo(e&&e.dest)})}
@@ -10690,6 +10746,8 @@ var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈�
 function carlTest(k){var c=carlSv();c.n=k;c.named=k>=CARL.scripts.length?1:0;storeSave();if(G.view!=='map')showMap();carlMeet(k,null)}
 /* チェックモード: 次の移動で出るようにする(回数を目安まで進める) */
 function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);storeSave()}
+
+try{window.addEventListener('resize',function(){if(CE)carlFit()})}catch(e){}   /* タスク232: 画面の向き・大きさが変わったら置き直す */
 
 
 var phoQ=/[?&]pho=(\d)/.exec(location.search);if(phoQ){var PLAN={fw:["fine","fountain","flight"],mw:[{w:"fine",h:"hine"},{w:"flight",h:"hlight"},{w:"food",h:"hood"}],ss:["That is fine. Please bring it to the room."]};var sn=+phoQ[1],sq=/[&?]snd=(\w+)/.exec(location.search),sd=sq&&SND[sq[1]]?sq[1]:'f';if(sd!=='f')PLAN.fw=SND[sd].def.slice();showPho({fw:PLAN.fw,snd:sd,mw:PLAN.mw,ss:PLAN.ss,stages:sn===1?[1,2,3]:[sn]},true)}

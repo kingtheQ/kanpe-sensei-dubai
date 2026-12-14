@@ -114,7 +114,7 @@ for(let k=0;k<order.length;k++){
   [...T.REQ210[Cj],T.DEP210[Cj]].forEach(g=>playGroup(T,g));const c=I.S().c;c.f=1;T.save();okk=!!T.fly(T.AIRP[order[j+1]].id)}
  P=boot(C);T=P.T;I=P.I;setClk(P,CLK);if(I.S().ph==='morning'){if(I.morningInfo())I.openMorning();else I.stayMorning()}
  const A=T.ARRGRP[C],DEP=T.DEP210[C],town=T.REQ210[C].filter(g=>g!==A);
- playGroup(T,A);const t0=I.S().c.t0;const r={city:C,reached:okk&&T.here()===C};
+ playGroup(T,A);if(T.pend230)T.pend230();const t0=I.S().c.t0;   /* 232: 230 のナイロビは到着の手続きを終えた場面のあとに時計が始まる(実際のプレイと同じく、ここで pend230 を呼ぶ) */const r={city:C,reached:okk&&T.here()===C};
  /* 1回目の真夜中 → 次の日(滞在を選ぶ) */
  setClk(P,t0+30*3600e3-Date.now());
  if(I.stayDue()){I.stayClose({s:'raw',k:'face',f:0});I.stayMorning();const c=I.S().c;if(c.n===1&&!c.ans){c.ans='stay';T.save()}}

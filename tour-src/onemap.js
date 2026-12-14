@@ -371,11 +371,13 @@ var OM198=(function(){
  function wxText(r){
   var c=st.m?st.m.city:'';if(!r)return c;
   return c+' '+r.T+'℃・湿度'+r.H+'%・'+(r.typ?'平年値':WJP[r.C]||'')}
- /* タスク210: チップに都市の現在時刻(デジタル)。着いてから24時間たつまでは、出発できる時刻も出す(残り1時間でゆっくり点滅) */
+ /* タスク210: チップに都市の現在時刻(デジタル)。
+    タスク232(BRIEF-222 13. キング 2026-12-14 18:24「右上の時刻チップの2つ目の時刻は削除。現地時刻だけ。現地時刻が0時になっても出発できるわけではなく、意味が伝わらない表示は要らない」):
+    210 の「✈ ○○ から」(出発できる時刻)はチップに出さない(全都市・チェックモードも)。出発できる時刻は、早く出ようとしたときのスタッフの一言(trip.js の sr-clock)で伝える(今のまま) */
  function clock(){
   var w=st.wx;if(!w)return;var ck=w.querySelector('.omck'),un=w.querySelector('.omun');if(!ck)return;
   var t='',u='',soon=false;
-  try{if(typeof TRIP!=='undefined'&&TRIP.cityClock){t=TRIP.cityClock();var si=!chk()&&TRIP.stayInfo?TRIP.stayInfo():null;if(si&&si.wait){u='✈ '+si.untilText+' から';soon=si.soon}}}catch(e){}
+  try{if(typeof TRIP!=='undefined'&&TRIP.cityClock){t=TRIP.cityClock()}}catch(e){}
   ck.textContent=t;ck.hidden=!t;un.textContent=u;un.hidden=!u;w.classList.toggle('two',!!u);un.classList.toggle('soon',soon);w.setAttribute('data-clock',t);w.setAttribute('data-until',u);night()}
  setInterval(function(){try{if(st.wx&&!st.wx.hidden&&G.view==='map')clock()}catch(e){}},15000);
  function weather(){
