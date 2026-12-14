@@ -232,12 +232,28 @@ function t212sec(){var box=el('div','');box.id='chk212';box.appendChild(el('h3',
  var r2=el('div','row');C.forEach(function(c){r2.appendChild(sbtn('一言 '+N[c],function(){close();TRIP.up212Preview(c,null)}))});box.appendChild(r2);
  var out=el('p','',''),r3=el('div','row');r3.appendChild(sbtn('つづきから写真(いまの旅の記録)',function(){var ph=TRIP.lastPhoto();if(!ph){out.textContent='写真はまだありません(旅の記録なし)';return}out.textContent='';var cv=document.createElement('canvas');cv.width=320;cv.height=150;cv.style.width='100%';cv.style.maxWidth='300px';cv.style.height='auto';TRIP.drawPhoto(cv,ph);out.appendChild(cv)}));
  box.appendChild(r3);box.appendChild(out);return box}
+/* タスク235(キング 2026-12-14): チェックモードでも、その都市の到着直後の開き方(手続き中は町が閉じて光らない→手続きを終えると開く)を確かめられるようにする。
+   既定は今までどおり全部開く。切替と「到着直後にもどす」は点検の専用の記録(chk1:)だけに効く。通常のプレイの画面には出ない(このファイルは ?check=1 のときだけ走る) */
+function open235sec(){var box=el('div','');box.id='chk235';box.appendChild(el('h3','','地図の開き方(235)'));
+ var OM=window.OM198;
+ if(!OM||!OM.setNormal||!OM.mapOf||!OM.mapOf(MODE)){box.appendChild(el('p','','この画面には都市の地図がありません'));return box}
+ var nm=OM.chkNormal(),r=el('div','row');
+ r.appendChild(sbtn('全部開く(点検の既定)',function(){OM.setNormal(false);mark235();build()},!nm));
+ r.appendChild(sbtn('通常の開き方で見る',function(){OM.setNormal(true);mark235();build()},nm));
+ box.appendChild(r);
+ var r2=el('div','row');r2.appendChild(sbtn('この都市を到着直後にもどす',function(){OM.arrive();close()}));box.appendChild(r2);
+ box.appendChild(el('p','',nm?'いま: 通常の開き方。到着の手続き中は町が閉じて光りません。手続きを終えると町が開いて光ります(旅と同じ順番)。':'いま: 全部開く。どこでも押せば入れます(光り方だけは旅と同じ順番)。'));
+ box.appendChild(el('p','','「到着直後にもどす」は、この都市の地図の済みを点検の記録の中だけで消します。通常のセーブには触れません。'));
+ return box}
+/* 切替がオンのあいだは、CHECK の札に「通常」と出す(どちらの開き方で見ているか分かるように) */
+function mark235(){try{btn.textContent=(window.OM198&&OM198.chkNormal&&OM198.chkNormal())?'CHECK 通常':'CHECK'}catch(e){}}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
  pan.appendChild(cidxSec());
+ pan.appendChild(open235sec());   /* タスク235: 地図の開き方(全部開く／通常の開き方で見る) */
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
  pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
@@ -287,6 +303,21 @@ function build(){
   WSTEP.forEach(function(k){rw.appendChild(sbtn(k,function(){startWin(k)}))});pan.appendChild(rw)}
 }
 btn.addEventListener('click',function(){build();pan.hidden=false;pan.scrollTop=0});
+/* タスク235(キング実機指摘 2026-12-14「左の CHECK が紙の Gate の頭を隠している」): カールの紙(便箋の形の文のカード)が出ているあいだは、
+   CHECK の札を紙の下・右はしへ移す(先生は左に立つので右は空いている)。紙の文字には重ならない。紙が消えたら元の位置へ。紙の見た目・大きさは通常と同じまま */
+var c235=document.createElement('style');
+c235.textContent='#chkBtn.c235{left:auto;right:0;border-left:2px solid #10131f!important;border-right:0!important;border-radius:8px 0 0 8px!important}';
+document.head.appendChild(c235);
+var pl235=0;
+function place235(){pl235=0;try{
+ var sv=document.getElementById('sceneView'),lp=sv&&sv.classList.contains('mtLetter')?document.querySelector('#mtCard.letter .lp'):null,r=lp&&lp.getBoundingClientRect();
+ if(!r||!r.height){if(btn.classList.contains('c235')){btn.classList.remove('c235');btn.style.top=''}return}
+ var h=window.innerHeight||640,t=Math.round(r.bottom+8);if(t+44>h)t=Math.max(Math.round(r.bottom+2),h-46);
+ if(!btn.classList.contains('c235'))btn.classList.add('c235');if(btn.style.top!==t+'px')btn.style.top=t+'px'}catch(e){}}
+function q235(){if(pl235)return;pl235=1;(window.requestAnimationFrame||setTimeout)(place235)}
+try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)if(ms[i].target!==btn){q235();return}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']})}catch(e){}
+window.addEventListener('resize',q235);
+setTimeout(mark235,0);
 c149auto();
 /* タスク165: 他の都市から ?check=1&chkidx=1 で来る。タスク169: 着いた先ではパネルを自動で開かず、その都市の画面にそのまま着地する(クエリは使ったら消す。点検パネルは CHECK ボタンで開く) */
 if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}}

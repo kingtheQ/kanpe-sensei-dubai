@@ -94,7 +94,7 @@
 #mtCard.letter .lt{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-weight:800;letter-spacing:0;line-height:1.28;width:100%}
 #mtCard.letter .ltag{position:absolute;left:10px;top:-14px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:#3b2a1a;color:#fff;box-shadow:0 0 0 2px #fdf3d6;z-index:2;white-space:nowrap}
 #mtCard.letter .ltag .lic{font-size:18px;line-height:1}
-#mtCard.letter .ltag .lnm{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:800;font-size:13px;letter-spacing:.08em}
+#mtCard.letter .ltag .lnm{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:800;font-size:15px;letter-spacing:.06em}   /* 235: 見出し 13→15px */
 #mtCard.letter .lstub{display:none}
 /* 手紙(便箋) */
 #mtCard.letter.lt-letter .lp{padding-right:46px}
@@ -108,8 +108,7 @@
 #mtCard.letter.lt-ticket .lt{color:#10223f}
 /* ホテルのメモ(付せん) */
 #mtCard.letter.lt-memo .lp{background:#fff27a;border:0;box-shadow:3px 4px 0 #c9b23a;transform:rotate(-.8deg)}
-#mtCard.letter.lt-memo .ltag{left:50%;margin-left:-16px;top:-16px;width:32px;padding:0;justify-content:center;background:transparent;box-shadow:none}
-#mtCard.letter.lt-memo .ltag .lic{font-size:26px}
+#mtCard.letter.lt-memo .ltag{left:50%;transform:translateX(-50%);top:-16px;background:#6b5a10;box-shadow:0 0 0 2px #fff27a}   /* 235: 押しピン＋MEMO の札(真ん中) */
 #mtCard.letter.lt-memo .lt{color:#2e2608}
 /* 買い物リスト(メモ帳) */
 #mtCard.letter.lt-list .lp{background:#fbfff5;border:3px solid #5b7f3a;border-top:14px solid #5b7f3a;box-shadow:none;padding-top:22px}

@@ -59,7 +59,7 @@ ok(all(T['X'].get(s) == c for c, s in [('DOH', 'dohschool'), ('HNL', 'hnlschool'
 # ---- B 生成ページ ----
 for c in CODES:
     h = open(HTML[c], encoding='utf-8').read()
-    ok('function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;' in h and 'function lockedIn(id,m){\n  if(chk())return false;' in h, 'B0 %s: チェックモードはページ側で鍵を全部外す(今までどおり)' % PAGE[c])
+    ok('function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;' in h and ('function lockedIn(id,m){\n  if(chk())return false;' in h or 'function lockedIn(id,m){\n  if(chk())return chkNormal()?norm235(id):false;' in h), 'B0 %s: チェックモードはページ側で鍵を全部外す(今までどおり。235 の「通常の開き方で見る」をオンにしたときだけ旅の順番の鍵)' % PAGE[c])
     ok('function town214(' in h and 'if(town214(g))return true;' in h and 'function lockedPlace(id){if(xtra214(id))return true;' in h, 'B1 %s: 214 の鍵が入っている' % PAGE[c])
 for p in ['world/index.html', 'tour/ending/index.html']:
     ok('function town214(' in open(os.path.join(ROOT, p), encoding='utf-8').read(), 'B2 %s: 同じ trip.js' % p)

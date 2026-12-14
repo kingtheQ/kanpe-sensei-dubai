@@ -32,10 +32,18 @@ var OM198=(function(){
  function lockedMode(m){if(chk())return false;try{return typeof TRIP!=='undefined'&&TRIP.lockedMode?!!TRIP.lockedMode(m):false}catch(e){return false}}
  /* 今までの lockedPlace を、その MODE の盤面だったとして呼ぶ(解放順序は現行のまま) */
  function lockedIn(id,m){
-  if(chk())return false;
+  if(chk())return chkNormal()?norm235(id):false;
   if(lockedMode(m))return true;
   var sm=MODE,sp=PLACES;
   try{MODE=m;PLACES=MODES[m].p;return !!lockedPlace(id)}catch(e){return false}finally{MODE=sm;PLACES=sp}}
+ /* タスク235(キング 2026-12-14「チェックモードで到着の開き方を確かめられない」): 点検パネルの「通常の開き方で見る」。
+    チェックモードは既定で全部開く(056・214)。切替をオンにしたときだけ、旅と同じ順番で鍵をかける(到着の手続き中は町が閉じて光らない→手続きを終えると開く)。
+    切替は点検の専用の記録(chk1:)にだけ置く。通常のプレイでは chk() が偽なので、ここは何もしない(通常の画面に切替は出ない) */
+ var NORMKEY='kanpe-chk235-normal';
+ function chkNormal(){if(!chk())return false;try{return localStorage.getItem(NORMKEY)==='1'}catch(e){return false}}
+ function norm235(id){var i=idx(id);if(i<0)return false;
+  var out=st.spots.map(function(s,j){return {done:isDone(j)}}),sl=story217(out);
+  return !!(sl&&!out[i].done&&sl(i))}
  function spotsOf(map){
   return map.spots.filter(function(s){return PBY[s.id]&&MODES[s.m]&&modeVis(s.m)})}
  function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
@@ -536,7 +544,14 @@ var OM198=(function(){
  setMode=function(m){var keep=on()&&mapOf(m)===mapOf(MODE)?G.at:null,kp=st.pos;var r=_set.apply(this,arguments);if(keep&&idx(keep)>=0){G.at=keep;st.lastAt=keep;st.pos=kp;if(G.view==='map')render(false)}return r};
  window.addEventListener('resize',function(){if(G.view==='map'&&on()&&!st.walking){st.built='';render(true)}});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(G.view==='map'&&on()&&!st.walking){st.built='';render(true)}});
- var api={st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,
+ /* タスク235: 点検パネルから呼ぶ(チェックモードの中だけ働く)。normal(on)=「通常の開き方で見る」の切替。arrive()=いまの都市の地図の済みを、点検の記録の中だけ消して、到着直後にもどす */
+ function setNormal(yes){if(!chk())return false;try{if(yes)localStorage.setItem(NORMKEY,'1');else localStorage.removeItem(NORMKEY)}catch(e){}st.built='';try{if(G.view==='map'&&on())render(true)}catch(e){}return chkNormal()}
+ function arrive(){if(!chk())return false;var map=mapOf(MODE);if(!map)return false;
+  spotsOf(map).forEach(function(s){var p=PBY[s.id],a=vlist(p).slice();if(p&&p.tkv)Object.keys(p.tkv).forEach(function(k){a=a.concat(p.tkv[k])});a.forEach(function(v){delete save.seen[v]})});
+  try{storeSave()}catch(e){}
+  st.pos=null;st.lastAt=G.at;   /* 立つ場所は sync() が済みから決め直す(何も済んでいなければ最初の手続きの場所) */
+  st.built='';try{if(G.view==='map')render(true)}catch(e){}return true}
+ var api={st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
   night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,

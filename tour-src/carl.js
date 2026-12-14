@@ -197,7 +197,8 @@ function carlFitCard(pa,tx){
   CARL_FIT=fs}catch(e){}}
 var CARL_FIT=0;
 /* タスク217(キング 2026-12-14「紙が何なのか分かりづらい」): 紙の種類ごとの印 [絵, 見出し(実物の紙に印刷してある英語。空=見出しなし), 半券の絵(空=半券なし)]。見た目は carl.css の lt-* */
-var CARL_LOOK={letter:['✉️',''],ticket:['✈️','BOARDING PASS','✈️'],memo:['📌',''],list:['🛒',''],card:['🏨','HOTEL'],rx:['💊','PHARMACY'],bus:['🚌','BUS','🚌'],post:['📮','POST CARD'],resv:['🍽️','RESERVATION']};
+/* タスク235(キング 2026-12-14「全種類に種類の見出しを」): 見出しのなかった手紙・メモ・買い物リストにも英語の見出しを付けた(9種類すべてに絵＋見出し) */
+var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈️'],memo:['📌','MEMO'],list:['🛒','SHOPPING LIST'],card:['🏨','HOTEL'],rx:['💊','PHARMACY'],bus:['🚌','BUS','🚌'],post:['📮','POST CARD'],resv:['🍽️','RESERVATION']};
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;
