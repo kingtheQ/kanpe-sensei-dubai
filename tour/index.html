@@ -2433,7 +2433,7 @@ var TRIP=(function(){
   ['day','td'].forEach(function(k){if(typeof r[k]==='number'&&r[k]>=0&&r[k]<=60)s[k]=Math.floor(r[k])});
   if(r.ph==='morning'||r.ph==='day'||r.ph==='night'||r.ph==='wait')s.ph=r.ph;
   if(r.bun)s.bun=1;if(r.r210)s.r210=1;
-  if(r.c&&typeof r.c==='object'&&typeof r.c.code==='string'&&has(TZ210,r.c.code)&&typeof r.c.t0==='number'){s.c={code:r.c.code,t0:r.c.t0,n:Math.max(0,Math.min(2,r.c.n|0)),ld:/^\d{4}-\d\d-\d\d$/.test(r.c.ld||'')?r.c.ld:''};['lg','f','wb'].forEach(function(k){if(r.c[k])s.c[k]=1});if(r.c.ans==='stay'||r.c.ans==='go')s.c.ans=r.c.ans;if(typeof r.c.lp==='number')s.c.lp=r.c.lp}   /* 210: いる都市の滞在(到着時刻・何日目・都市の日付) */
+  if(r.c&&typeof r.c==='object'&&typeof r.c.code==='string'&&has(TZ210,r.c.code)&&typeof r.c.t0==='number'){s.c={code:r.c.code,t0:r.c.t0,n:Math.max(0,Math.min(2,r.c.n|0)),ld:/^\d{4}-\d\d-\d\d$/.test(r.c.ld||'')?r.c.ld:''};['lg','f','wb','p230'].forEach(function(k){if(r.c[k])s.c[k]=1});if(r.c.ans==='stay'||r.c.ans==='go')s.c.ans=r.c.ans;if(typeof r.c.lp==='number')s.c.lp=r.c.lp}   /* 210: いる都市の滞在(到着時刻・何日目・都市の日付) */
   if(Array.isArray(r.legs))s.legs=r.legs.filter(function(l){return l&&typeof l.i==='number'}).slice(0,16).map(function(l){return {i:l.i,fr:String(l.fr||''),to:String(l.to||''),d:typeof l.d==='number'?l.d:null,f:l.f?1:0,l:l.l?1:0,dt:/^\d{4}-\d\d-\d\d$/.test(l.dt||'')?l.dt:''}});
   if(Array.isArray(r.days))s.days=r.days.filter(function(d){return d&&typeof d.d==='number'}).slice(0,48).map(function(d){
    var p=d.ph&&typeof d.ph==='object'?d.ph:{};
@@ -3237,13 +3237,25 @@ var TRIP=(function(){
  /* 地図の夜と天気(2026-12-13): チップの時計と同じ都市・同じ時刻の「時(0〜23)」。都市の地図の夜の色づけに使う。分からないときは -1 */
  function cityHour(){var code=clockCode();if(!code)return -1;try{return +new Intl.DateTimeFormat('en-GB',{timeZone:TZ210[code]||'Asia/Tokyo',hour:'2-digit',hourCycle:'h23'}).format(new Date(now210()))}catch(e){return -1}}
  function stayOn(){try{var s=S();if(s.tk!=='star'||!s.c)return false;if(typeof window!=='undefined'&&window.__CHK)return false;return exists()&&s.c.code===here()}catch(e){return false}}
+ /* ====================== タスク230: 羽田出発〜ナイロビ到着は24時間ルールの例外 ======================
+    キングの依頼 2026-12-14「羽田出発からナイロビ到着までは、同じ現実の日に遊べる例外にしてください。24時間ルールはナイロビ到着後から効かせてください。」
+    ・羽田(券を買う〜チェックイン〜機内)は、もともと滞在の決まり(210)の外(REQ210・SREF に羽田が無い)。ここは変えない。
+    ・ナイロビは「到着の手続き(nbo_arr: 入国審査・荷物・SIM・タクシー)を終えたとき」を到着とする。それまでは滞在の時計を止めておく(c.p230=1):
+      都市の真夜中を過ぎても日は進まない(The day is over を出さない)。出発の時刻も出さない(地図のチップ・断る場面)。
+    ・到着の手続きを終えたとき、その時刻から滞在の時計を始める: 24時間の起点(t0)と、日の区切りの起点(ld=ナイロビのきょう)。
+    ・ドーハから先の都市は今までどおり(着いた時が起点)。チェックモードは今までどおり全部開く。 */
+ function pend230(){
+  try{var s=S(),c=s.c;if(!c||!c.p230)return false;
+   if(!groupDone(ARRGRP[c.code]||'')){return true}
+   var t=now210();c.t0=t;c.ld=cityYmd(c.code,t);c.lp=t;delete c.p230;save();return false}catch(e){return false}}   /* 終えていたら、ここで時計を始める(場面のあと・開き直したとき・地図を押したとき、どこで気づいても同じ) */
+ function exc230(code){var s=S();return code==='NBO'&&s.tk==='star'&&!groupDone('nbo_arr')}
  /* 滞在の記録がまだ無い(210より前の記録・飛んだ直後): いる都市で作る。古い記録は、開いた時が着いた時(開かなかった日は数えない)。もう出発の日だった記録は、そのまま出発できる(lg) */
  function stayEnsure(){
   try{var s=st;if(!s||s.tk!=='star')return;if(typeof window!=='undefined'&&window.__CHK)return;if(!exists())return;
    var code=here();if(!has(REQ210,code))return;
    if(s.c&&s.c.code===code)return;
    var i=firstOpen(),li=i>=0?legInfo(i):null,dep=li&&li.fr===code?li.td:99,arr=groupTd(ARRGRP[code]),t=now210();
-   s.c={code:code,t0:t,n:0,ld:cityYmd(code,t),lp:t};
+   s.c={code:code,t0:t,n:0,ld:cityYmd(code,t),lp:t};if(exc230(code))s.c.p230=1;   /* 230 */
    if(dep!==arr&&s.td>=dep)s.c.lg=1;
    else if(s.ph==='morning'&&s.td!==arr)s.c.n=1;
    save()}catch(e){}}
@@ -3256,7 +3268,7 @@ var TRIP=(function(){
   /* 夜の1枚・朝の1枚の途中で閉じて、そのまま世界マップから飛んだとき: 日の記録をそろえる(羽田からの最初の便は、着いた都市で朝の1枚を開く=今までどおり) */
   if(s.ph==='night'){var ph=s.nph||pickPhoto(s.td),rec={d:s.day,td:s.td,ph:ph,led:(s.cur&&s.cur.led)||[],pick:(s.cur&&s.cur.pick)||[],sp:0};if(was){rec.c=s.c.code;rec.n=s.c.n}s.days.push(rec);s.cur={led:[],pick:[]};delete s.nph;s.ph='morning';if(!was){var a0=groupTd(ARRGRP[code]);if(a0)s.td=a0}}
   if(s.ph==='morning'&&was){s.day++;s.ph='day';s.cur={led:[],pick:[]}}
-  var t=now210();s.c={code:code,t0:t,n:0,ld:cityYmd(code,t),lp:t};
+  var t=now210();s.c={code:code,t0:t,n:0,ld:cityYmd(code,t),lp:t};if(exc230(code))s.c.p230=1;   /* 230: ナイロビは到着の手続きを終えるまで時計を止める */
   var a=groupTd(ARRGRP[code]);if(a&&s.ph==='day')s.td=a}
  function reqList(code){code=code||(S().c&&S().c.code);return (REQ210[code]||[]).map(function(g){return {g:g,done:groupDone(g)}})}
  function reqDone(){var c=S().c,i,r=REQ210[c.code]||[];for(i=0;i<r.length;i++)if(!groupDone(r[i]))return false;return true}
@@ -3264,9 +3276,9 @@ var TRIP=(function(){
  /* 出発の鍵が外れているか(地図の錠前): 必須を全部終えた・出発の日・古い記録の出発の日 */
  function gateShown(){var c=S().c;return !!(c.lg||c.f||reqDone())}
  /* 飛べるか: 鍵が外れていて、着いてから24時間たっている */
- function canDepart(){if(!stayOn())return true;var c=S().c;return !!(c.lg||c.f||(reqDone()&&elapsed()))}
+ function canDepart(){if(!stayOn())return true;var c=S().c;if(pend230())return !!c.f;return !!(c.lg||c.f||(reqDone()&&elapsed()))}
  /* 着いてから24時間たっていない(出発を押すと、スタッフが時刻を言って断る) */
- function depWait(){if(!stayOn())return false;var c=S().c;return !c.lg&&!c.f&&!elapsed()}
+ function depWait(){if(!stayOn())return false;if(pend230())return false;var c=S().c;return !c.lg&&!c.f&&!elapsed()}   /* 230: 時計が止まっている間は、出発の時刻を出さない */
  function stayLockedGroup(g){
   var s=S(),c=s.c;
   if(GCITY[g]!==c.code)return true;                       /* ほかの都市(先の都市・もう出た都市)は鍵 */
@@ -3275,12 +3287,13 @@ var TRIP=(function(){
   return !!c.f}                                           /* 出発の日は街へ戻れない */
  function stayRef(){
   var s=S(),c=s.c;if(canDepart()||!has(SREF.c,c.code))return null;
+  if(pend230())return {code:c.code,kind:'arr',day:s.day,td:s.td};   /* 230: ナイロビの到着の手続き中は、時計がまだ始まっていないので、スタッフは時刻を言わずに断る(196 の「着いたばかり」の1行) */
   if(!elapsed())return {code:c.code,kind:c.n===0?'arr':'t24',day:s.day,td:s.td,until:c.t0+D24};
   return {code:c.code,kind:'todo',day:s.day,td:s.td}}
  function stayInfo(){var s=S();if(!stayOn())return null;var c=s.c;return {code:c.code,n:c.n,forced:!!c.f,legacy:!!c.lg,until:c.t0+D24,wait:depWait(),untilText:clockText(c.code,c.t0+D24),soon:depWait()&&c.t0+D24-now210()<=36e5,req:reqDone(),can:canDepart(),ans:c.ans||'',ld:c.ld}}
  function seaDay(){try{var s=S();return stayOn()&&s.c.code==='HNL'&&s.c.n===1&&s.ph==='day'}catch(e){return false}}
  function stayNightLine(ph){var s=S(),c=s.c,b=NIGHTBG.star[c.code==='NBO'?3:c.code==='DOH'?7:0];if(c.n>0&&b&&ph&&has(b,ph.s))return b[ph.s];var L=NL210[c.code];return L?L[c.n>0?1:0]:''}
- function stayDue(){var s=S();return stayOn()&&s.ph==='day'&&s.c.n<2&&!!s.c.ld&&cityYmd(s.c.code,now210())!==s.c.ld}
+ function stayDue(){var s=S();if(stayOn()&&pend230())return false;return stayOn()&&s.ph==='day'&&s.c.n<2&&!!s.c.ld&&cityYmd(s.c.code,now210())!==s.c.ld}
  /* 都市の真夜中を過ぎていたら、日を進める。進めたら true(続きは cb)。場面のあと・スポットを押したときに呼ぶ */
  function stayTick(cb){
   try{if(!stayDue())return false;stayRoll(cb,false);return true}catch(e){return false}}
@@ -3451,7 +3464,7 @@ var TRIP=(function(){
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
-  ARRGRP:ARRGRP,XTRA214:XTRA214,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
+  ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
 try{window.TRIP=TRIP}catch(e){}
