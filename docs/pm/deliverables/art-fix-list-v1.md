@@ -19,10 +19,10 @@
 |---|---|---|---|
 | 8 | ロヴァニエミのコード描画12か所（24場面） | 描く順の案：①rimmig・rbag・rwifi・rbus ②rahk・rshop ③rsanta・rrein（トナカイは別の部品） ④rhotel ⑤rchk・rsec・rgate | stpancras-rovaniemi |
 | 9 | ロヴァニエミ rahk（レストラン Ahkio） | 看板が緑の帯になっている。実物は明るい木の板壁に黒い立体文字「AHKIO」 | stpancras-rovaniemi |
-| 10 | タイムズスクエアの絵（newyork-street-v1.png） | 横断幕の「TIMESSQUARE」をあける（TIMES SQUARE） | content-check |
+| 10 | タイムズスクエアの絵（newyork-street-v1.png） | ✅完了(234・2026-12-14、縦看板を「TIMES / SQUARE」に) 横断幕の「TIMESSQUARE」をあける（TIMES SQUARE） | content-check |
 | 11 | スクールの絵6都市 | ドーハ（アルファベットが崩れている）、ロヴァニエミ（「WS ENGLISH」・窓が夏）、アテネ（実在の人に見えそうな写真風ポスター・ケニア色の飛行機）、ナイロビ（架空のWebフォーム・ドット絵でない）、チューリッヒ（窓の外が別の都市の名所）、ホノルル（「HONOLULU」や単語が崩れている） | content-check |
-| 12 | bangkok-arrival | にせのタイ文字、Passport Control の上の「2」の丸 | content-check |
-| 13 | sydney-departure | Airport の上のハートの箱 | content-check |
+| 12 | bangkok-arrival | ✅完了(234・2026-12-14、にせのタイ文字と中央の黒い札・「2」の丸を消して壁に) にせのタイ文字、Passport Control の上の「2」の丸 | content-check |
+| 13 | sydney-departure | ✅完了(234・2026-12-14、ハートの箱を消して t を戻した。o の上が欠けて見えるのは残り) Airport の上のハートの箱 | content-check |
 | 14 | リスボン到着 | 到着の絵に出発ゲートの看板 | content-check |
 | 15 | ナイロビのチェックイン | 航空会社の色が無い | content-check |
 | 16 | 券の窓口・チューリッヒ・フランクフルト | 「NATURE / WORLD」の札、絵7枚の時計の文字が崩れている | content-check |
@@ -77,5 +77,6 @@
 ## 絵が届いたら
 - 2・3・4・7・10〜16・25・26 は同じファイル名で差し替えれば入る（コード変更なし）。
 - 1〜4 は 2026-12-14 タスク215で差し替え済み（報告 215-report-v1.md）。
+- 10・12・13 は 2026-12-14 タスク234で差し替え済み（報告 234-report-v1.md）。
 - 5・6 は bg-swap-rail-mrt-research-v1.md の「絵が届いたらやること」（コード2か所＋テスト2か所）。
 - 8・9 は art.js の ART にロヴァニエミの絵を足す。
