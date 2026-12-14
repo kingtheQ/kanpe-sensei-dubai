@@ -10184,6 +10184,13 @@ window.__lobbyPick=function(vid){
  hubMenu('main');stopSay();speaker=null;msgText.textContent=en;say(en,.9,1);return true};
 /* タスク140: キングの台詞は読み上げない。自動で次へ進む間合いは、読み上げていたときに近い長さ(0.6秒＋1文字0.08秒)だけ待つ */
 function kingQuiet(text,cb){stopSay();later(Math.min(9000,600+text.length*80),cb)}
+/* タスク218(キング決定 2026-12-14): ナイロビのホテルまわりの聞くだけの5場面(部屋・プール・閉まっているバー・バー・歌のあと)は、
+   キングだけ黙って相手だけ声が出る形をやめ、全員の台詞を文字だけ(音なし)にそろえる。時間帯にかかわらず。待ち時間はキングと同じ kingQuiet。
+   歌の前のルルの一言・歌手の呼びかけ・曲そのものは範囲外(キングの台詞がない)。 */
+var QUIET218={nbo_room:1,nbo_pool1:1,nbo_bar_q:1,nbo_bar1:1,nbo_song:1};
+function scene218(id){return !!QUIET218[String(id||'')]}
+function quiet218(w,id){return w==='king'||scene218(id)}   /* この行は読み上げない(キングはどこでも・5場面は全員) */
+window.__quiet218={IDS:QUIET218,scene:scene218,quiet:quiet218};
 /* ---- ホテルのロビーの「聴く」イベント ---- */
 function songListen(pl){
  var d=SONGSC;
@@ -10243,7 +10250,7 @@ function songListen(pl){
   setMsgInstant(L.en,L.who);
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();songLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
-  if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
+  if(quiet218(L.w,d.id)){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ。タスク218: ナイロビのホテルまわり5場面は全員文字だけ */
   spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
 /* ---- ホテルの部屋(タスク051): 到着の夜、部屋で休む場面 nbo_room。読み上げて表示するだけ(マイク・発音の課題・採点・単語バトルなし)。曲は鳴らさない。
@@ -10269,7 +10276,7 @@ function roomRest(pl){
   setMsgInstant(L.en,L.who);
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();roomLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
-  if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
+  if(quiet218(L.w,d.id)){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ。タスク218: ナイロビのホテルまわり5場面は全員文字だけ */
   spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
 /* ---- ロビーの案内から入る、聞くだけの場面(タスク077): 静かなプール nbo_pool1・バルコニーバル nbo_bar1。nbo_room(051)と同じ型: 入りの1行(日本語)→GO！→英語の台詞を表示+読み上げ(つぎへ/自動で進む)→終わったらマップに戻る。
@@ -10293,7 +10300,7 @@ function hearScene(pl,d){
   setMsgInstant(L.en,L.who);
   var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();hearLine(i+1)}
   var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
-  if(L.w==='king'){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ */
+  if(quiet218(L.w,d.id)){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ。タスク218: ナイロビのホテルまわり5場面は全員文字だけ */
   spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 /* ===== CAアナウンス・イベント(タスク048): 自分の声が機内放送になる =====
    流れ: 羽田の機内(hnd_plane_*)の会話のあと → CA場面(hnd_ev_ca_*) → マイクを渡される画面(rec) → 食事のあと、チャイム→自分の声の放送(pre)→ルルの反応(hnd_ev_meal_*)

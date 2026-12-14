@@ -93,10 +93,10 @@ with sync_playwright() as pw:
     chk('絵: 歌手・観客は描かれず(素材との一致 30% 未満)、ルルとキングは描かれている(腰から下で 95% 以上)', sing < 30 and max(aud) < 30 and lu >= 95 and kg >= 95, (sing, aud, lu, kg))
     pg.wait_for_timeout(100)
     pg.click('button.btn.go'); pg.wait_for_timeout(500)
-    chk('GO！のあと台詞(英語)が表示・読み上げ。カンペ・マイク・単語バトルの画面は出ない', msgt(pg) == 'Look at the water. It is so quiet now.' and 'Look at the water. It is so quiet now.' in pg.evaluate("window.__say") and pg.evaluate("[!!document.querySelector('.cue'),__T.G.phase]") == [False, 'listen'])
+    chk('GO！のあと台詞(英語)が表示(読み上げなし。タスク218)。カンペ・マイク・単語バトルの画面は出ない', msgt(pg) == 'Look at the water. It is so quiet now.' and 'Look at the water. It is so quiet now.' not in pg.evaluate("window.__say") and pg.evaluate("[!!document.querySelector('.cue'),__T.G.phase]") == [False, 'listen'])
     chk('場面が終わるとマップに戻る', wait_map(pg))
     said = [s_ for s_ in pg.evaluate("window.__say") if s_ in [l['en'] for l in P['lines']]]
-    chk('キング以外の台詞が順に読み上げられ、キングの台詞は無音(タスク140)', said == [l['en'] for l in P['lines'] if l['w'] != 'king'], said)
+    chk('静かなプールはルルもキングも無音(ナイロビのホテルまわり5場面は全員文字だけ。タスク140・218)', said == [], said)
     chk('曲は鳴らない・エラーなし・保存の記録(save.seen)と保存キーを増やさない', [a for a in pg.evaluate("window.__au") if a[1].startswith('song')] == [] and pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], (seen0, keys0))
     # ---- もう一度ロビーに入り、メニュー・もどる・ショーは従来どおり ----
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500)

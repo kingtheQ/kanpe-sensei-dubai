@@ -193,7 +193,7 @@ with sync_playwright() as pw:
     try: pg.wait_for_function("__T.G.view==='map'", timeout=8000)
     except Exception: pass
     chk('やりとりが終わるとマップに戻る', pg.evaluate("__T.G.view") == 'map')
-    say = [x for x in pg.evaluate("window.__say") if x in LINES]; chk('読み上げはルルの3つだけ(キングの3つは無音。タスク140)', say == LINES[0::2], say)
+    say = [x for x in pg.evaluate("window.__say") if x in LINES]; chk('読み上げなし(ナイロビのホテルまわり5場面は全員文字だけ。タスク140・218)', say == [], say)
     chk('部屋の場面は保存の記録(save.seen)を変えない', pg.evaluate("JSON.stringify(__T.save.seen)") == seen0)
     chk('発音の保存(kanpe-pron-v1)を作っていない', pg.evaluate("localStorage.getItem('kanpe-pron-v1')") is None)
     chk('エラーなし(部屋)', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs')); pg.context.close()

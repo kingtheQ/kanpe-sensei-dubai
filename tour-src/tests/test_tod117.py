@@ -98,7 +98,7 @@ with sync_playwright() as pw:
             chk('[%s] 絵: 昼版(nairobi-pool-day-v1)と一致・夜版とは別物(空・建物の画素差 昼<3・夜>40)' % s, dd < 3 and dn > 40, (dd, dn))
             pg.click('button.btn.go'); pg.wait_for_timeout(500)
             want1 = 'Look at the water. Nobody is here, King.'
-            chk('[%s] 台詞も時間帯で変わる(「アレ、いない？」の一言)・読み上げ' % s, msgt(pg) == want1 and want1 in pg.evaluate("window.__say"), msgt(pg))
+            chk('[%s] 台詞も時間帯で変わる(「アレ、いない？」の一言)・読み上げなし(タスク218)' % s, msgt(pg) == want1 and want1 not in pg.evaluate("window.__say"), msgt(pg))
             pg.wait_for_timeout(400); pg.evaluate("document.querySelector('button.btn.sub').click()"); pg.wait_for_timeout(500)
             want2 = 'The pool looks beautiful in the morning.' if s == 'm' else 'The pool looks beautiful in the sun.'
             chk('[%s] 2番目の台詞は時間帯の言い替え(night の台詞のまま出さない)' % s, msgt(pg) == want2, msgt(pg))
@@ -116,11 +116,11 @@ with sync_playwright() as pw:
             chk('[%s] art nbarQ: バーテンダー・ストリップなし、ルルとキングだけ' % s, 'bartender' not in q and 'strips' not in q and set(q['hall'].keys()) == {'lulu', 'king'})
             chk('[%s] 入りの1行(日本語)' % s, 'だれもいない' in msgt(pg), msgt(pg))
             pg.click('button.btn.go'); pg.wait_for_timeout(500)
-            chk('[%s] 台詞が出て(英語・読み上げ)、終わるとマップへ戻る' % s, msgt(pg) == 'Nobody is here, King.' and wait_map(pg))
+            chk('[%s] 台詞が出て(英語・読み上げなし)、終わるとマップへ戻る' % s, msgt(pg) == 'Nobody is here, King.' and wait_map(pg))
             said = [t for t in pg.evaluate("window.__say") if t in [l['en'] for l in song_data.BARQ_SCENE['lines']] + ['It is still early. The bar looks closed.']]
             want = [l['en'] for l in song_data.BARQ_SCENE['lines']]
             if s == 'm': want[1] = 'It is still early. The bar looks closed.'
-            chk('[%s] 静かなバーはルルの台詞2つが順に読み上げられ、キングの2つは無音(タスク140)' % s, said == want[0::2], said)
+            chk('[%s] 静かなバーはルルもキングも無音(ナイロビのホテルまわり5場面は全員文字だけ。タスク140・218)' % s, said == [], said)
         else:
             chk('[%s] Balcony Bar → 会話 nbo_bar1(絵 nbar)' % s, sc == ['nbo_bar1', 'nbar'], sc)
             pg.click('button.btn.go'); pg.wait_for_timeout(500)

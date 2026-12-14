@@ -101,10 +101,10 @@ with sync_playwright() as pw:
     chg_l = max(int((np.abs(lights(x) - lights(cs[0])).sum(2) > 30).sum()) for x in cs[1:])
     chk('ストリップが動く: カーテン領域・上部の明かり領域が時間で変わる(画素数)', chg_c > 50 and chg_l > 50, (chg_c, chg_l))
     pg.click('button.btn.go'); pg.wait_for_timeout(500)
-    chk('GO！のあと台詞(英語)が表示・読み上げ(バーテンダーの1行目)', msgt(pg) == 'Good evening. What can I get you?' and 'Good evening. What can I get you?' in pg.evaluate("window.__say"))
+    chk('GO！のあと台詞(英語)が表示(バーテンダーの1行目。読み上げなし。タスク218)', msgt(pg) == 'Good evening. What can I get you?' and 'Good evening. What can I get you?' not in pg.evaluate("window.__say"))
     chk('場面が終わるとマップに戻る', wait_map(pg))
     said = [s_ for s_ in pg.evaluate("window.__say") if s_ in [l['en'] for l in song_data.BAR_SCENE['lines']]]
-    chk('キング以外の台詞が順に読み上げられ、キングの台詞は無音(タスク140)', said == [l['en'] for l in song_data.BAR_SCENE['lines'] if l['w'] != 'king'], said)
+    chk('バーの台詞は全員無音(ナイロビのホテルまわり5場面は全員文字だけ。タスク140・218)', said == [], said)
     chk('エラーなし・保存の記録(save.seen)と保存キーを増やさない', pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], (seen0, keys0))
     pg.context.close()
     # ---- チェックモード ----

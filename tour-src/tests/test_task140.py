@@ -58,7 +58,8 @@ with sync_playwright() as pw:
     go(pg, "T.roomRest(T.PBY.hroom)")
     chk('(b) nbo_room の art id は nroom', pg.evaluate("[__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]") == ['nbo_room', 'nroom'])
     # ---- (a) 部屋の場面: ルル(1行目)→キング(2行目) ----
-    pg.evaluate("window.__dur=4000"); press(pg, 'GO'); pg.wait_for_timeout(700)
+    # タスク218: 部屋の場面は全員音なしになったので、光の描き方はルルの声をここで直接鳴らして確かめる
+    pg.evaluate("window.__dur=4000"); press(pg, 'GO'); pg.evaluate("__T.say('We made it. This is our room at the Villa Rosa Kempinski.',.9,1.35,null,'lulu')"); pg.wait_for_timeout(700)
     s = lit(pg); chk('(a) ルルの台詞の再生中: 光る(lit=True・body.spk-lulu)', s[0] and s[2] and not s[1], s)
     box = (60, 640, 280, 884)
     frames = []
@@ -91,10 +92,13 @@ with sync_playwright() as pw:
             if ln['w'] == 'king':
                 KING.append((name, ln['en']))
                 if ln['en'] in said: SPOKEN_KING.append((name, ln['en']))
-        others = [ln for ln in lines if ln['w'] != 'king']
+        nt = pg.evaluate("window.__quiet218.scene(%s)" % json.dumps(name))   # タスク218: ナイロビのホテルまわり5場面は全員音なし(光らない)
+        voiced = lambda w: w != 'king' and not nt
+        others = [ln for ln in lines if voiced(ln['w'])]
+        quiet = [ln for ln in lines if not voiced(ln['w']) and ln['w'] != 'king']
         chk('(c) %s: 全部の行が表示され、自動で最後まで進む' % name, len(seen) == len(lines), (len(seen), len(lines)))
-        chk('(c) %s: キング以外の行は読み上げる' % name, all(ln['en'] in said for ln in others), [ln['en'] for ln in others if ln['en'] not in said])
-        chk('(a) %s: 光はルルの行だけ(キング・ほかの話者の行では点かない)' % name, all((any(seen.get(ln['en'], [])) == (ln['w'] == 'lulu')) for ln in lines), [(ln['w'], any(seen.get(ln['en'], []))) for ln in lines])
+        chk('(c) %s: 読み上げる行(キング以外・218の5場面は0行)は読み上げ、ほかは読み上げない' % name, all(ln['en'] in said for ln in others) and not any(ln['en'] in said for ln in quiet), [ln['en'] for ln in others if ln['en'] not in said])
+        chk('(a) %s: 光は読み上げるルルの行だけ' % name, all((any(seen.get(ln['en'], [])) == (ln['w'] == 'lulu' and voiced('lulu'))) for ln in lines), [(ln['w'], any(seen.get(ln['en'], []))) for ln in lines])
     sc = lambda v: pg.evaluate("JSON.parse(JSON.stringify(__T.%s))" % v)
     run_listen('nbo_room', "T.roomRest(T.PBY.hroom)", 'GO', sc('ROOMSC')['lines'])
     pg.evaluate("__T.setMode('arr')")
@@ -118,9 +122,11 @@ with sync_playwright() as pw:
             if w == 'king':
                 KING.append((nm, g[0]))
                 if g[0] in said: SPOKEN_KING.append((nm, g[0]))
+        nt = pg.evaluate("window.__quiet218.scene(%s)" % json.dumps(nm))   # タスク218: ナイロビのホテルまわり5場面は全員音なし(光らない)
+        voiced = lambda w: w != 'king' and not nt
         chk('(c) %s: 全部の行が表示され、自動で最後まで進む' % nm, len(got) == len(lines), (len(got), len(lines)))
-        chk('(c) %s: キング以外の行は読み上げる' % nm, all(g[0] in said for g, w in zip(got, who) if w != 'king'))
-        chk('(a) %s: 光はルルの行だけ' % nm, [g[1] for g in got] == [w == 'lulu' for w in who], [(w, g[1]) for g, w in zip(got, who)])
+        chk('(c) %s: 読み上げる行(キング以外・218の5場面は0行)は読み上げ、ほかは読み上げない' % nm, all((g[0] in said) == voiced(w) for g, w in zip(got, who)), [(w, g[0] in said) for g, w in zip(got, who)])
+        chk('(a) %s: 光は読み上げるルルの行だけ' % nm, [g[1] for g in got] == [w == 'lulu' and voiced(w) for w in who], [(w, g[1]) for g, w in zip(got, who)])
     # 歌のあとのやりとり
     after = sc('SONGSC')['after']
     go(pg, "T.songListen(T.PBY.hsong)"); pg.evaluate("window.__dur=250;window.__say=[]"); press(pg, 'つぎへ'); pg.wait_for_timeout(300); press(pg, 'GO'); got = {}
@@ -136,8 +142,8 @@ with sync_playwright() as pw:
         if ln['w'] == 'king':
             KING.append(('nbo_song(歌のあと)', ln['en']))
             if ln['en'] in said: SPOKEN_KING.append(('nbo_song', ln['en']))
-    chk('(c) nbo_song のあと: 全部の行が表示され、最後まで進む・キング以外は読み上げる', len(got) == len(after) and all(ln['en'] in said for ln in after if ln['w'] != 'king'), (len(got), len(after)))
-    chk('(a) nbo_song のあと: 光はルルの行だけ', [got.get(ln['en']) for ln in after] == [ln['w'] == 'lulu' for ln in after], [(ln['w'], got.get(ln['en'])) for ln in after])
+    chk('(c) nbo_song のあと: 全部の行が表示され、最後まで進む・だれの行も読み上げない(タスク218)', len(got) == len(after) and not any(ln['en'] in said for ln in after), (len(got), len(after)))
+    chk('(a) nbo_song のあと: ルルも音なしなので光らない(タスク218)', not any(got.get(ln['en']) for ln in after), [(ln['w'], got.get(ln['en'])) for ln in after])
     # (a) 途中でやめる/次の話者が割りこむと消える
     pg.evaluate("window.__dur=5000;__T.say('Hello, I am Lulu.',.9,1.35)"); a1 = lit(pg)
     pg.evaluate("__T.stopSay()"); a2 = lit(pg)
