@@ -50,6 +50,14 @@ var ART={
   hall:{sage:{n:'hall-sage',x:768,by:600},lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905},
   globe:{img:'sage-hall-globe-v2.png',x:228,y:356,n:16,fw:72,z:2,period:8},
   crystal:{x:1236,by:524}}},
+ /* 夢の場面(タスク229・キング決定 2026-12-14): 賢者の広間(ART.sage)と同じ配置・同じ粒のまま、夢の色にした背景 sage-dream-bg-v1.png(描き方は tour-src/art/dream229/draw_dream.py)。
+    人物は広間と同じ素材(賢者 hall-sage・ルル/キングの後ろ姿 hall-*-back)。炎は青白い夢の炎(sage-dream-flame-v1)、地球儀は夢の色(sage-dream-globe-v1)。
+    水晶は広間と同じ artCrystal(116 の DREC.glow)。words=1: 夢で練習する言葉(save.missed から選んだ語)が、水晶から浮かんで広間を流れる(artDreamWords) */
+ dream:{bg:'sage-dream-bg-v1.png',mode:'wide',
+  strips:[[518,540,.12],[1006,540,.15],[594,540,.13],[930,540,.17],[406,628,.14],[1118,628,.11],[178,628,.16],[1346,628,.13],[74,268,.18],[1450,268,.12],[350,776,.15],[1174,776,.14]].map(function(a){return{img:'sage-dream-flame-v1.png',x:a[0],y:a[1],n:4,fw:14,fh:32,step:a[2]*1.6}}),
+  hall:{sage:{n:'hall-sage',x:768,by:600},lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905},
+  globe:{img:'sage-dream-globe-v1.png',x:228,y:356,n:16,fw:72,z:2,period:14},
+  crystal:{x:1236,by:524},words:1}},
  /* 世界一周デスク(タスク130): HIS 世界一周旅行デスクがモデルの人なしの背景(ticket-place-v1.png 1536×960)。賢者のあと・窓口の会話の前の1枚(win_desk)だけ。
     ふたりは賢者の広間と同じ後ろ姿でカウンターの手前の床に立つ(ルルが左・キングが右)。窓口の本体の絵(ticket)とは別 */
  deskrtw:{bg:'ticket-place-v1.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:733,by:905},king:{n:'hall-king-back',x:803,by:905}}},
@@ -521,6 +529,7 @@ var MRCH={nyc_ev_merchant:'nyccafe',bkk_ev_merchant:'bkkcafe',rom_ev_merchant:'r
  delete od.people;delete od.clerk;delete od.bubble;var lx=od.lulu?od.lulu.x:700,by=od.lulu?od.lulu.by:884;
  od.npcS={merchant:{n:'t-merchant-front',x:lx>900?420:1120,by:by,sw:90}};o.dep=od;ART['mr_'+v]=o;MRCH[v]='mr_'+v})})();
 /*ARTSEL*/
+if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){return(S&&S.d&&S.d.dream&&ART.dream)?'dream':o(S)}})();   /* タスク229: 夢の場面(dream_1)は、どの都市のページでも夢の広間の絵 */
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
 function artShow(on){if(ARTSHOW===on)return;ARTSHOW=on;cv.hidden=!!on;cvA.hidden=!on}
@@ -598,7 +607,7 @@ function artFxHotel(){
 /* ---- 1フレーム描く。新しい絵の場面なら true ---- */
 function ARTframe(S,A0,dt){
  var id=(!A0&&S&&OUT.hero==='blue'&&OUT.lulu==='plain'&&typeof artIdFor==='function')?artIdFor(S):null,cf=id&&ART[id];
- try{var b221=document.body;if(b221&&b221.classList.contains('sage221')!==(id==='sage'))b221.classList.toggle('sage221',id==='sage')}catch(e){}   /* タスク221: 賢者の広間は背景を少し縮める(window.css) */
+ try{var b221=document.body;var on221=(id==='sage'||id==='dream');if(b221&&b221.classList.contains('sage221')!==on221)b221.classList.toggle('sage221',on221)}catch(e){}   /* タスク221: 賢者の広間は背景を少し縮める(window.css) */
  if(!cf||ARTFAIL[id]){artShow(0);return false}
  var room=cf.mode==='room',m=cf.mode,bg=artImg(cf.bg),im={};
  var cast=cf.cast||(cf.big2?'room':m),big=room||cast==='room';   /* タスク138: cast='room' = 背景はワイドのまま、ふたりだけ室内の大きさの絵(room-*) */
@@ -791,6 +800,22 @@ function artSwayZ(img,cx,by,d,dw,dh,clipY){var w=img.naturalWidth,h=img.naturalH
  if(!d)ca.drawImage(img,x,y,dw,dh);
  else{var sc=Math.round(h*.58),dc=Math.round(dh*sc/h);ca.drawImage(img,0,0,w,sc,x,y-d,dw,dc+d);ca.drawImage(img,0,sc,w,h-sc,x,y+dc,dw,dh-dc)}
  ca.restore()}
+/* 夢で練習する言葉(タスク229): 水晶から浮かび、ゆっくり左上へ流れて消える(1語 DWP 秒で1回、語ごとに時間をずらす)。
+   いま練習している語(その番の dw)は、水晶の上で大きく金色に浮かんで止まる。文字は小さく書いて4倍(NEAREST)にするので、ほかの絵と同じドットの粒になる。
+   dreamWordPos は位置だけを返す(恒常テストが node で同じ計算を確かめる) */
+var DWP=9,DWZ=4,DWC={};
+function dreamWordPos(i,n,te,cx,cy){var p=((te/DWP)+i/Math.max(1,n))%1,x=cx-60-p*820,y=cy-30-p*330+Math.sin(te*1.3+i*2)*18,a=p<.12?p/.12:(p>.8?(1-p)/.2:1);return {x:Math.round(x/4)*4,y:Math.round(y/4)*4,a:Math.max(0,Math.min(1,a)),p:p}}
+function dreamWordImg(w,hot){var k=(hot?'1':'0')+w,c2=DWC[k];if(c2)return c2;
+ try{c2=document.createElement('canvas');var g2=c2.getContext('2d'),fs=hot?14:11;g2.font='800 '+fs+'px sans-serif';var tw=Math.ceil(g2.measureText(w).width)+6;c2.width=tw;c2.height=fs+8;
+  g2.font='800 '+fs+'px sans-serif';g2.textBaseline='middle';g2.textAlign='center';g2.lineJoin='round';g2.lineWidth=3;g2.strokeStyle='#120c2e';g2.strokeText(w,tw/2,(fs+8)/2);g2.fillStyle=hot?'#ffe08a':'#e9e2ff';g2.fillText(w,tw/2,(fs+8)/2)}catch(e){c2=null}
+ DWC[k]=c2;return c2}
+function artDreamList(){try{var S=G.scene,d=S&&S.d;if(!(d&&d.dream))return {all:[],hot:''};var T=S.turns&&S.turns[G.ti];return {all:(d.words||[]).map(function(r){return String(r[0])}),hot:(T&&T.dw)?String(T.dw):''}}catch(e){return {all:[],hot:''}}}
+function artDreamWords(C){var W=artDreamList(),L=W.all.filter(function(w){return w!==W.hot}),cy=C.by-150,i,q,im;
+ if(!W.all.length)return;
+ ca.save();ca.imageSmoothingEnabled=false;
+ for(i=0;i<L.length;i++){q=dreamWordPos(i,L.length,t,C.x,cy);im=dreamWordImg(L[i],0);if(!im||q.a<=0)continue;ca.globalAlpha=q.a*.9;ca.drawImage(im,q.x-im.width*DWZ/2,q.y-im.height*DWZ/2,im.width*DWZ,im.height*DWZ)}
+ if(W.hot){im=dreamWordImg(W.hot,1);if(im){var by2=Math.round((cy-70+Math.sin(t*2)*8)/4)*4;ca.globalAlpha=1;ca.drawImage(im,C.x-im.width*DWZ/2,by2-im.height*DWZ/2,im.width*DWZ,im.height*DWZ)}}
+ ca.restore();ca.globalAlpha=1}
 /* 賢者の水晶(タスク116): ドット絵ふうに段で描く(グラデーションなし・赤と緑は使わない)。光の強さは DREC.glow()(声が返るあいだ強く、ふだんはほんのり) */
 function artCrystal(C){
  var k=(typeof DREC!=='undefined'&&DREC.glow)?DREC.glow():.25,x=C.x,by=C.by,cy=by-104,h=36,i,dy,w,tw=Math.floor(Date.now()/380);
@@ -803,6 +828,7 @@ function artCrystal(C){
 }
 function artHall(H,exi){var g=H.globe,gi=g&&artImg(g.img);
  if(H.crystal)artCrystal(H.crystal);
+ if(H.words&&H.crystal)artDreamWords(H.crystal);
  if(g&&artOKimg(gi)){var f=Math.floor(t/(g.period/g.n))%g.n;ca.drawImage(gi,f*g.fw,0,g.fw,g.fw,g.x,g.y,g.fw*g.z,g.fw*g.z)}   /* 球だけ回す(NEAREST。ぼかさない) */
  var sg=H.sage&&exi[H.sage.n],lu=exi[H.lulu.n],kg=exi[H.king.n],sd=Math.floor(t*.8)%2?3:0,ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  if(sg){artShadow(H.sage.x,H.sage.by,sg.naturalWidth*.6,.45);artSway(sg,H.sage.x,H.sage.by,sd);

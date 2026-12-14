@@ -4,7 +4,7 @@
       即答の線は WB(fastFrac)の1か所。時間切れ(LIMIT をこえても選ばない)は裏で記録するだけで、物語は止めない。
    2. 夢(dreamStart): 寝る場面(夜の1枚のあと)で、持ち越し(save.missed)の語が上位5語まで夢の会話に出る。3択にしない。
       自然に通じたら(発音が7割以上で、その語が言えていたら)持ち越しから外れる。通じなかった語は残す(会話は止めない)。 */
-var DREAMBANK=DREAMBANK_JSON,DREAMFB=DREAMFB_JSON;
+var DREAMBANK=DREAMBANK_JSON,DREAMFB=DREAMFB_JSON,D229=DREAM229_JSON;
 function forkWord(S,w){var ws=(S&&S.words)||[];for(var i=0;i<ws.length;i++)if(ws[i][0]===w)return ws[i];return [w,'','']}
 function forkNote(T,why,ms){var S=G.scene;((T.fork&&T.fork.tw)||[]).forEach(function(w){noteWord(forkWord(S,w),why,ms)})}
 function forkOpts(T){
@@ -41,18 +41,57 @@ function dreamGiveUp(){   /* 夢は止めない: 2回言えなければ、その
  G.phase='pass';G.tries=0;var m='Never mind. It is only a dream.';setMsg(m,whoNow());spSay=true;
  sayNpc(m,.9,S.pitch,gd(function(){spSay=false;later((window.gap213?gap213('ok',350):350),advance)}));return true}
 var DREAMED=0;   /* 部屋(nbo_room)で夢を見たあとの夜は、もう一度見ない(1回の眠りに夢は1回) */
+/* ---- 夢に入るつなぎ(タスク229・キング決定 2026-12-14) ----
+   寝たあと、いきなり夢にしない: ①明かりが段々に暗くなる(DIN229.dim) → ②まぶたが上下から閉じる(ひと瞬き・DIN229.lid)
+   → 真っ暗の間に夢の場面を始め → ③ぼやけた画面がはっきりして夢に入る(DIN229.blur)。合計 dim+lid+blur ミリ秒(2.9秒)。
+   羽田が長いので短く保つ。画面をタップすれば、すぐ③へ飛ぶ。場面の中身(機内)はさわらない(上に暗い膜をかけるだけ)。 */
+var DIN229={dim:900,lid:900,blur:1100};
+function dreamIn229Total(){return DIN229.dim+DIN229.lid+DIN229.blur}
+function dreamIn229(go){
+ var ov=null,st=null,fired=false,tm=null,d=DIN229;
+ function enter(){if(fired)return;fired=true;clearTimeout(tm);
+  try{go()}finally{
+   try{if(st){st.style.transition='none';st.style.filter='blur(6px)';void st.offsetWidth;st.style.transition='filter '+d.blur+'ms steps(6,end)';st.style.filter='blur(0px)'}
+    if(ov){ov.className+=' out';ov.style.transition='opacity '+d.blur+'ms steps(5,end)';ov.style.opacity='0'}}catch(e){}
+   setTimeout(function(){try{if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);if(st){st.style.filter='';st.style.transition=''}}catch(e){}},d.blur+80)}}
+ try{
+  if(!document.getElementById('din229css')){var cs=document.createElement('style');cs.id='din229css';
+   cs.textContent='.din229{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;cursor:pointer}'+
+    '.din229 .dm{position:absolute;left:0;top:0;right:0;bottom:0;background:#04030c;opacity:0;animation:din229dim '+d.dim+'ms steps(4,end) forwards}'+
+    '@keyframes din229dim{to{opacity:.62}}'+
+    '.din229 .ld{position:absolute;left:0;right:0;height:0;background:#000;animation:din229lid '+d.lid+'ms '+d.dim+'ms steps(9,end) forwards}'+
+    '.din229 .lt{top:0}.din229 .lb{bottom:0}'+
+    '@keyframes din229lid{0%{height:0}40%{height:40%}55%{height:24%}100%{height:51%}}';
+   (document.head||document.body).appendChild(cs)}
+  st=document.querySelector('.stage');
+  ov=document.createElement('div');ov.className='din229';
+  ['dm','ld lt','ld lb'].forEach(function(k){var e=document.createElement('div');e.className=k;ov.appendChild(e)});
+  ov.addEventListener('click',enter);document.body.appendChild(ov)}catch(e){enter();return}
+ tm=setTimeout(enter,d.dim+d.lid)}
+/* 最初の夢(タスク229): 羽田は日本語なので、まだ練習する言葉はない。賢者の短い英語の豆知識と、
+   「言えなかった言葉は、この夢で練習する」約束だけにする(words は空・dw なし)。1回見たら save.dr229=1。
+   2回目からは持ち越し(save.missed)の語を練習し、その語が水晶から浮かんで流れる(art.js artDreamWords)。 */
+function dreamFirst229(){return !(typeof save!=='undefined'&&save&&save.dr229)}
+function dreamLines229(seal,ws,first){
+ var lines=seal?seal.slice():[];
+ if(first){D229.first.forEach(function(l){lines.push(Object.assign({},l))});return lines}
+ ws.forEach(function(r,i){var b=dreamLine(r),n=b[0],jp=b[1];if(i===0){n=D229.open[0]+' '+n;jp=D229.open[1]+(jp||'')}
+  lines.push({n:n,jp:jp,dw:r[0]});lines.push({y:b[2],jp:b[3]})});
+ return lines}
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}
+ var first=dreamFirst229();
  var seal=(typeof DREC!=='undefined'&&DREC.sealOn())?DREC.sealTake():null;   /* タスク116: 宣言の声が端末に残っていれば、最初の夢で賢者が「声を預かる」(1回だけ。説明はしない) */
- var ws=dreamWords();if(!ws.length&&!seal){done();return}
+ var ws=dreamWords();if(!ws.length&&!seal&&!first){done();return}
  if(fromRoom)DREAMED=1;
- var lines=seal?seal.slice():[];ws.forEach(function(r){var b=dreamLine(r);lines.push({n:b[0],jp:b[1],dw:r[0]});lines.push({y:b[2],jp:b[3]})});
+ if(first){try{save.dr229=1;if(typeof storeSave==='function')storeSave()}catch(e){}ws=[]}
+ var lines=dreamLines229(seal,ws,first);
  DLG.dream_1={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:lines,
-  words:ws.map(function(r){return [r[0],r[1],r[2]]}),ev:1,auto:1,kind:'ev',dream:1};
+  words:ws.map(function(r){return [r[0],r[1],r[2]]}),ev:1,auto:1,kind:'ev',dream:1,first229:first?1:0};
  if(seal){DLG.dream_1.intro=DREC.SEALINTRO;DLG.dream_1.idelay=3400}
  var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
  G.evCont=function(){try{done()}finally{if(G.view==='scene'&&G.scene&&G.scene.vid==='dream_1')showMap()}};
- startVid(pl,'dream_1','ev')}
+ dreamIn229(function(){startVid(pl,'dream_1','ev')})}
 (function(){try{if(typeof TRIP!=='undefined'&&TRIP.hooks)TRIP.hooks.dream=function(done){dreamStart(done)};window.__dreamRoom=function(done){dreamStart(done,1)}}catch(e){}})();
 SP.dream={pitch:.8,m:[[trav({}),P(4,{o:'#5a3a8a',p:'#3a2a5a',h:'#d9d4c6'})]]};
 BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);

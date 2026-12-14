@@ -69,7 +69,7 @@ ok(A and A['crystal'] and A['sage'] and A['lulu'] and A['king'] and not A['chand
 ok(A and A['lulu']['by'] > A['sage']['by'] + 200 and A['king']['by'] > A['sage']['by'] + 200, 'B キングとルルは下から賢者を見上げる位置', A and (A['sage'], A['lulu'], A['king']))
 ARTJS = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 ok('DREC.glow()' in ARTJS[ARTJS.find('function artCrystal'):ARTJS.find('function artCrystal') + 400], 'B 水晶の光は 116 の DREC.glow() のまま(声を預かる仕組みに合う)')
-ok("toggle('sage221',id==='sage')" in ARTJS, 'B 賢者の広間だけ背景を少し縮める印(sage221)')
+ok("toggle('sage221',id==='sage')" in ARTJS or "on221=(id==='sage'||id==='dream')" in ARTJS, 'B 賢者の広間だけ背景を少し縮める印(sage221)。229で夢の広間も同じ枠')
 CSS = open(os.path.join(ROOT, 'tour-src', 'window.css'), encoding='utf-8').read()
 ok(re.search(r'body\.sage221 #sceneA\{width:8\d%', CSS) is not None, 'B 背景を少し縮めて、チケットが下に行きすぎない')
 

@@ -42,3 +42,19 @@ DREAM = {
 }
 # 台本のない語(まだ夢の台本を書いていない語)用のひとこと
 FALLBACK = ("A word is floating by. Can you catch it?", "ひとつ、ことばがふわふわ浮いているよ。つかまえられる？")
+
+# タスク229(キング決定 2026-12-14): 最初の夢は、賢者の短い豆知識と「言えなかった言葉は夢で練習する」約束だけ(語の練習はしない)。
+# 豆知識の数字の出典: Nation, I.S.P. (2006) "How Large a Vocabulary Is Needed for Reading and Listening?"
+#   Canadian Modern Language Review 63(1), 59-82(p.77: よく使う約3,000語のなかま＋固有名詞で、台本なしの話し言葉の95%超)。
+#   画面では「ほとんど」と言い、95%という数字は出さない。
+DREAM229_FIRST = [
+    {"n": "Here is a small secret. About three thousand common word families make up most of everyday spoken English.",
+     "jp": "小さな秘密を教えよう。ふだん話される英語のほとんどは、よく使う約3000の語のなかま(travel・traveled などをひとまとめ)でできている。"},
+    {"y": "*I* *see*.", "jp": "なるほど。"},
+    {"n": "Every word you can say makes travel easier. And a promise: words you could not say will come to this dream. We will practice them here.",
+     "jp": "言える言葉がひとつ増えるたびに、旅は楽になる。そして約束だ。言えなかった言葉は、この夢にやって来る。ここでいっしょに練習しよう。"},
+    {"y": "*I* *promise*.", "jp": "約束する。"},
+]
+# 2回目からの夢: 最初の練習の語の前に、賢者がひと言そえる(番は増やさない)
+DREAM229_OPEN = ("Welcome back. These are the words you could not say. Let us catch them.",
+                 "おかえり。言えなかった言葉が、ここに浮かんでいる。つかまえよう。")
