@@ -5,7 +5,7 @@
 - 声が決まった話者: **254人**（全 261人）。表に行が無い話者（商人）は従来の読み上げのままです。
 - 性別は絵の登録（根拠の記号: n=ファイル名・表示名 / v=絵を見て判断 / g=絵を見て判断(曖昧=推測) / h=コード描画の髪型 / w=表示名 / p=絵に手がかりが無く pitch から推測）。声の性別は全員これに一致。
 - プロ役（CA・入国審査・検疫・保安検査・空港係員・ホテル・案内・駅員）は標準ロケール(en-US/GB/AU/CA)の声＋通常の速さ(rate 1.0)。地元の人の役はその国のロケール・ゆっくり(.95)。
-- 推測で性別を決めた話者（根拠 g / p）: **36人**
+- 推測で性別を決めた話者（根拠 g / p）: **35人**
 
 ## 国なし（賢者・合宿・ルル・先生・友達 fr_・困りごとの相手 fr_n_）
 
@@ -48,9 +48,9 @@
 | desk_star | スターアライアンスの窓口係 | en-CA-ClaraNeural | 1.00 | 女(n) | 表の役「空港係員」 |
 | desk_ow | ワンワールドの窓口係 | en-US-JasonNeural | 1.00 | 男(n) | 表の役「空港係員」 |
 | desk_rtw | 世界一周の窓口係 | en-CA-ClaraNeural | 1.00 | 女(h) | 表の役「空港係員」 |
-| qr_checkin | Qatar Airwaysのチェックイン係 | en-US-JasonNeural | 1.00 | 男(v) | 表の役「空港係員」 |
-| tk_checkin | Turkish Airlinesのチェックイン係 | en-CA-ClaraNeural | 1.00 | 女(g) | 表の役「空港係員」 |
-| sec_n1 | 保安検査の係員 | en-US-JaneNeural | 1.00 | 女(v) | その国の声から(標準ロケール) |
+| qr_checkin | Qatar Airwaysのチェックイン係 | en-US-JasonNeural | 1.00 | 男(n) | 表の役「空港係員」 |
+| tk_checkin | Turkish Airlinesのチェックイン係 | en-CA-ClaraNeural | 1.00 | 女(n) | 表の役「空港係員」 |
+| sec_n1 | 保安検査の係員 | en-US-JaneNeural | 1.00 | 女(x) | その国の声から(標準ロケール) |
 | officer | 出国審査の係官 | en-US-GuyNeural | 1.00 | 男(h) | 表の役「入国審査官」 |
 | gate_agent | 出発ゲートの係員 | en-US-AmberNeural | 1.00 | 女(h) | その国の声から(標準ロケール) |
 | gate_agent2 | 出発ゲートの係員 / 落とし物の持ち主 | en-US-TonyNeural | 1.00 | 男(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |

@@ -27,8 +27,8 @@ def chk(name, ok, val=''):
     if not ok: bad.append(name)
 SC = {  # vid: (place, 期待する art id, 実画の背景, 別素材, 配置プレビュー, 別素材の領域(差から除く) [x0,y0,x1,y1])
     'hnd_checkin_ow': ('hcheckin', 'hcheckin_ow', 'haneda-checkin-qatar-v1.png', ['haneda-checkin-qatar-belt-bag.png'], 'haneda-checkin-qatar-preview.png', [(1120, 500, 1250, 620)]),
-    'hnd_sec': ('hsec', 'hsec', 'haneda-security-v1.png', ['haneda-security-trays-strip.png'], 'haneda-security-preview.png', [(0, 500, 1536, 650)]),
-    'hnd_exit': ('hexit', 'hexit', 'haneda-exit-immigration-v1.png', ['haneda-exit-lights-strip.png'], 'haneda-exit-immigration-preview.png', [(280, 300, 1260, 345), (230, 660, 410, 880)]),
+    'hnd_sec': ('hsec', 'hsec', 'haneda-security-v2.png', ['haneda-security-trays-strip.png'], 'haneda-security-preview.png', [(0, 500, 1536, 650)]),
+    'hnd_exit': ('hexit', 'hexit', 'haneda-exit-immigration-v2.png', ['haneda-exit-lights-strip.png'], 'haneda-exit-immigration-preview.png', [(280, 300, 1260, 345), (230, 660, 410, 880)]),
     'hnd_plane_ow': ('hplane', 'hcabin_ow', 'haneda-cabin-qatar-pax-v1.png', ['haneda-cabin-lights-strip.png'], 'haneda-cabin-qatar-preview.png', [(0, 240, 1536, 900)]),
     'hnd_plane_star': ('hplane', 'hcabin_st', 'haneda-cabin-turkish-pax-v1.png', ['haneda-cabin-lights-strip.png'], 'haneda-cabin-turkish-preview.png', [(0, 240, 1536, 900)]),
 }

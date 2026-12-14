@@ -370,6 +370,9 @@ SPRITE_GENDER = {
     'fr19h94-sin': ('f', 'g', 'ボブヘアとエプロン（曖昧）'),   # タスク159: fr-sin を3ゾーン法で約1.9頭身にした絵(同じ人物)
     'fr-bkk': ('f', 'v', '花飾りと三つ編み'),
     'fr19h95-bkk': ('f', 'v', '花飾りと三つ編み'),   # タスク159: fr-bkk を3ゾーン法で約1.9頭身にした絵(同じ人物)
+    'hgate-staff-ow-f': ('f', 'n', 'タスク225: n139h114-desk_star の制服をえんじにした絵(同じ人物)'),
+    'hgate-staff-st-m': ('m', 'n', 'タスク225: n139h114-desk_ow の制服を赤にした絵(同じ人物)'),
+    'tk-desk-rtw-f': ('f', 'n', 'タスク225: n139h114-desk_star の制服を青にした絵(同じ人物)'),
 }
 
 # ---- 絵(PNG)で出る話者。キー=「国:話者ID」(国なしの話者は話者IDだけ) 値=PNGファイル名。fr_<国コード>=友達 / fr_n_<国コード>=その国の困りごとの相手 ----
@@ -407,9 +410,9 @@ SPEAKER_ART = {
     'doh:c_boat': 'n131-doh-dhow-captain',
     'doh:c_student': 'n131-doh-student-book',
     'doh:d_bench': 'n131-doh-traveler-suitcase',
-    'hnd:qr_checkin': 'tk-clerk',
-    'hnd:tk_checkin': 'tk-clerk-star',
-    'hnd:sec_n1': 'o2-front-officer-blue',
+    'hnd:qr_checkin': 'n139h114-desk_ow',   # タスク225: 羽田のチェックインは日本人スタッフ(チケット売り場と同じ人)
+    'hnd:tk_checkin': 'n139h114-desk_star',
+    # 'hnd:sec_n1' はタスク225で絵を外した(ドーハ・アテネと同じ係官の絵だったため)。声の性別は SPEAKER_CODE に引き継ぐ
     'hnd:qr_crew': 'ca-front-274',
     'hnd:tk_crew': 'ca-front-274',
     'nbo:safari_guide': 't-safari-front',
@@ -639,6 +642,7 @@ SPEAKER_CODE = {
     'doh:d_seat': ('m', 'p'),
     'doh:ev_tourist': ('f', 'h'),
     'hnd:officer': ('m', 'h'),
+    'hnd:sec_n1': ('f', 'x'),   # タスク225: 羽田の保安検査の係員。絵を外して声だけ(日本の空港スタッフの絵が届くまで)。性別は外す前の絵(o2-front-officer-blue=女性)のまま
     'hnd:gate_agent': ('f', 'h'),
     'hnd:gate_agent2': ('m', 'h'),
     'rvn:r_officer': ('m', 'h'),
@@ -679,7 +683,8 @@ FIXED = {'lulu': ('f', 'n'), 'eikai_teacher': ('m', 'n'), 'sage': ('m', 'n')}
 import teacher_data   # タスク208: 先生30人(話者ID tch_f01〜tch_m15。名前から性別がわかる)
 FIXED.update(teacher_data.gender_fixed())
 BASIS = {'n': 'ファイル名・表示名が性別を示す', 'v': '絵を見て判断(はっきり)', 'g': '絵を見て判断(曖昧=推測)', 'h': 'コード描画の髪型(long=女・cap=男)',
-         'w': '場面の表示名が性別を示す', 'p': 'コード描画で手がかり無し(pitchから推測)'}
+         'w': '場面の表示名が性別を示す', 'p': 'コード描画で手がかり無し(pitchから推測)',
+         'x': '絵を外した話者(外す前の絵の性別のまま。新しい絵が届くまで声だけ)'}
 GUESS = ('g', 'p')   # 推測で決めたもの(報告に一覧する)
 
 

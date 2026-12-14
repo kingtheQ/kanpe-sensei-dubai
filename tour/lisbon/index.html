@@ -7127,7 +7127,7 @@ var ART={
     route=壁の地図に航路を引く場面(窓口の「線を引く」会話 bg:'rtmap')だけの設定。bgFix=アニメが描けなかったときの静止画(089: 旧ルートの絵は実際のルートと食い違うので、航路なしの絵に落とす)。
     cities=地図の上の都市の位置(1536×960の座標。地図の枠の内側は x340..1200, y92..478)。segs=区間(出発,到着,横ずれ)。横ずれ -860 は、地図の左はしから出て右はしに入る西まわり */
  ticket:{bg:'ticket-office-bg-clean-noroute.png',mode:'room',tk:{bgFix:'ticket-office-bg-clean-noroute.png',
-  clerk:{n:'tk-clerk',x:768,top:420,clip:596},clerkS:{n:'tk-clerk-star'},by:{desk_star:'n139h114-desk_star',desk_ow:'n139h114-desk_ow'},lulu:{n:'tk-lulu-back',x:699,by:920},king:{n:'tk-king-back',x:835,by:920},
+  clerk:{n:'tk-desk-rtw-f',x:768,top:420,clip:596},clerkS:{n:'n139h114-desk_star'},by:{desk_star:'n139h114-desk_star',desk_ow:'n139h114-desk_ow',desk_rtw:'tk-desk-rtw-f'},   /* タスク225: 係員は日本人スタッフ(desk_*)。世界一周の窓口(desk_rtw・女性の声)は同じ人の青い制服(tk-desk-rtw-f)。話し相手のいない窓口の場面もこの人 */lulu:{n:'tk-lulu-back',x:699,by:920},king:{n:'tk-king-back',x:835,by:920},
   route:{x0:340,x1:1200,D:.8,sp:15,
    /* 089: 1周目の実際のルート(16区間)。都市の位置は壁の地図(絵)の大陸の上に置いた目安。tag=区間番号の札の位置(絵の座標)。ヨーロッパは都市が近いので、札を輪のように外へ出して線でつなぐ */
    cities:{tok:[1080,193],nbo:[784,237],doh:[905,204],rov:[808,136],ath:[826,164],rom:[806,160],zur:[790,152],fra:[798,142],lon:[766,140],lis:[760,162],nyc:[532,166],hon:[392,206],syd:[1062,333],sin:[1000,256],bkk:[968,222],gum:[1128,268]},
@@ -7160,28 +7160,35 @@ var ART={
  /* 羽田の出発ゲート(タスク043): 人なしの背景をフルブリード。券で絵が出し分けられる(oneworld=DOHA・Qatar Airways / Star=ISTANBUL・Turkish Airlines)。
     ルル(左・102px)とキング(右・114px)は広間と同じ後ろ姿で、足もとは y=884。相手の係員は絵には出さず(声だけ)、話すときカウンターの上に「…」を出す(bubble)。
     秘密イベント(ルルの拾い物)は、この場面を遊び終えたとき 保存の keep に入るだけで、絵にも画面にも何も出さない(予告しない) */
- hgate_ow:{bg:'haneda-departure-gate-v2-ow.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:690,by:884},king:{n:'hall-king-back',x:760,by:884},bubble:{x:250,y:552}}},
- hgate_st:{bg:'haneda-departure-gate-v2-star.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:690,by:884},king:{n:'hall-king-back',x:760,by:884},bubble:{x:250,y:552}}},
- /* 羽田のチェックイン・Turkish(タスク055): 人なしの背景(1536×960)。係員(tk-clerk-star)はカウンター3番の前に全身で立つ(足もと y=700)。ベルトの荷物は別素材で、係員の右どなりのベルト(x1132〜1234・面 y=606)の上を横へ動く(背景に焼き込まない)。
+ /* タスク225: 羽田の出発ゲートに係員(日本の空港スタッフ)を出す。ゲートのカウンター(左)の右どなりに全身で立つ(足もと y=690・×0.4=キングより少し小さく。キングより奥)。
+    絵はチケット売り場の日本人スタッフ(n139h114-desk_*)と同じ人で、制服の色だけ航空会社に合わせる(Qatar=えんじ / Turkish=赤)。声の性別に合わせて話者ごとに絵を選ぶ。
+    話し相手が係員でない場面(hnd_return の落とし物の持ち主)は出さない(skip) */
+ hgate_ow:{bg:'haneda-departure-gate-v2-ow.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:690,by:884},king:{n:'hall-king-back',x:760,by:884},bubble:{x:250,y:552},
+  staff:{x:430,by:690,z:.4,sp:{gate_agent:'hgate-staff-ow-f',gate_agent2:'n139h114-desk_ow'},skip:['hnd_return']}}},
+ hgate_st:{bg:'haneda-departure-gate-v2-star.png',mode:'wide',hall:{lulu:{n:'hall-lulu-back',x:690,by:884},king:{n:'hall-king-back',x:760,by:884},bubble:{x:250,y:552},
+  staff:{x:430,by:690,z:.4,sp:{gate_agent:'n139h114-desk_star',gate_agent2:'hgate-staff-st-m'},skip:['hnd_return']}}},
+ /* 羽田のチェックイン・Turkish(タスク055): 人なしの背景(1536×960)。係員(タスク225から日本人スタッフ n139h114-desk_star。前は tk-clerk-star)はカウンター3番の前に全身で立つ(足もと y=700)。ベルトの荷物は別素材で、係員の右どなりのベルト(x1132〜1234・面 y=606)の上を横へ動く(背景に焼き込まない)。
     ルル(左)とキング(右)は室内の大きさの後ろ姿(tk-)。足もと y=884。影は同梱プレビューと同じ(shF:1)。oneworld 側(checkinQ)は対象外 */
  hcheckin_st:{bg:'haneda-turkish-checkin-v1.png',mode:'wide',dep:{shF:1,lulu:{n:'tk-lulu-back',x:716,by:884},king:{n:'tk-king-back',x:800,by:884},
-  npcS:{tk_checkin:{n:'tk-clerk-star',x:1024,by:700,sw:150}},bubble:{x:1024,y:400},
+  npcS:{tk_checkin:{n:'n139h114-desk_star',x:1024,by:700,sw:150}},bubble:{x:1024,y:400},
   fx:[{k:'shuttle',img:'haneda-checkin-belt-bag.png',x0:1132,x1:1234,w:80,h:96,by:606,v:20,wait:2}]}},
  /* 羽田の出発・残り5場面(タスク067)。結びは本編側の artIdFor だけ(ドーハ側ビルドには入れない)。配置の正本=素材パックの配置プレビュー。背景はどれも人なし(1536×960)。
-    hcheckin_ow=Qatar側のチェックイン(bg checkinQ・vid が hnd_ のときだけ。ナイロビの checkinQ は ncheckin のまま)。055 のターキッシュ側と対の形(係員は紺スーツ tk-clerk・足もと y=700。ベルトの荷物は別素材)。 */
+    hcheckin_ow=Qatar側のチェックイン(bg checkinQ・vid が hnd_ のときだけ。ナイロビの checkinQ は ncheckin のまま)。055 のターキッシュ側と対の形(係員はタスク225から日本人スタッフ n139h114-desk_ow(前は紺スーツ tk-clerk)・足もと y=700。ベルトの荷物は別素材)。 */
  hcheckin_ow:{bg:'haneda-checkin-qatar-v1.png',mode:'wide',dep:{shF:1,lulu:{n:'tk-lulu-back',x:716,by:884},king:{n:'tk-king-back',x:800,by:884},
-  npcS:{qr_checkin:{n:'tk-clerk',x:1024,by:700,sw:150}},bubble:{x:1024,y:400},
+  npcS:{qr_checkin:{n:'n139h114-desk_ow',x:1024,by:700,sw:150}},bubble:{x:1024,y:400},
   fx:[{k:'shuttle',img:'haneda-checkin-qatar-belt-bag.png',x0:1132,x1:1234,w:80,h:96,by:606,v:20,wait:2}]}},
- /* 保安検査(bg security・vid が hnd_ のときだけ。ナイロビの nsec とは別の絵)。係員 sec_n1 は右端のゲート(アーチ)の横(o2-front-officer-blue=×2・足もと y=892)。トレイは別素材(strips)をベルトの上に重ねる(底がベルト面 y=636) */
- hsec:{bg:'haneda-security-v1.png',mode:'wide',strips:[{img:'haneda-security-trays-strip.png',x:0,y:504,n:4,fw:1536,fh:144,step:1}],
-  dep:{lulu:{n:'hall-lulu-back',x:690,by:884,w:153,h:236,sh:78},king:{n:'hall-king-back',x:774,by:884,w:158,h:264,sh:82},npcS:{sec_n1:{n:'o2-front-officer-blue',x:1330,by:892,sw:130}},bubble:{x:1330,y:560},
-   people:[{n:'a-back-backpacker',x:300,by:706},{n:'a-back-dashiki',x:1130,by:706}]}},
+ /* 保安検査(bg security・vid が hnd_ のときだけ。ナイロビの nsec とは別の絵)。トレイは別素材(strips)をベルトの上に重ねる(底がベルト面 y=636)。
+    タスク225: 看板を日本語が上の「保安検査場 / Security Checkpoint」に描き直した v2。係員(ドーハ・アテネと同じ o2-front-officer-blue)と並ぶ人(ナイロビの旅行者2人)は外し、
+    日本の空港スタッフの絵が届くまで係員は声だけ(右端のゲートの横に「…」)。足りない絵は docs/pm/deliverables/art-fix-list-v1.md */
+ hsec:{bg:'haneda-security-v2.png',mode:'wide',strips:[{img:'haneda-security-trays-strip.png',x:0,y:504,n:4,fw:1536,fh:144,step:1}],
+  dep:{lulu:{n:'hall-lulu-back',x:690,by:884,w:153,h:236,sh:78},king:{n:'hall-king-back',x:774,by:884,w:158,h:264,sh:82},bubble:{x:1330,y:560}}},
  /* 出国審査(bg immigH・vid が hnd_ のときだけ)。窓口は3つ(中心 x=320/768/1216・ガラス帯 y380〜600・カウンター上端 y=600)。係官は中央の窓口の中に頭と肩だけ(top=482・clip=600。入国審査 immig と同じ booths の作法。絵はプレビューから切り出した hexit-officer=幅97。既存の o2-front-officer-blue は110幅で合わない)。
     青いスーツケースも既存の artSuit(四角い箱)ではなく、プレビューの絵(hexit-suitcase。suitImg)。
     ふたりは中央の窓口の前に正面の立ち姿(歩いて入らない: dist を極小にして止まった状態から)。青いスーツケースはキングの右 x=862。表示灯は別素材(strips・1秒ごと) */
- hexit:{bg:'haneda-exit-immigration-v1.png',mode:'wide',base:812,dist:.001,lulu:662,king:760,lh:236,kh:264,suit:862,suitImg:{n:'hexit-suitcase',x:862},people:[{n:'a-back-backpacker',x:320,by:812}],
-  strips:[{img:'haneda-exit-lights-strip.png',x:0,y:300,n:2,fw:1536,fh:64,step:1}],
-  booths:[{n:'hexit-officer',x:320,top:410,clip:600,s:1.35},{n:'hexit-officer',x:768,top:430,clip:600,lead:1,s:1.35},{n:'hexit-officer',x:1216,top:410,clip:600,s:1.35}]},
+ /* タスク225: 看板を「出国審査 / Departure Immigration」に描き直した v2。窓口の係官3人(アテネ・ローマと同じ hexit-officer)と並ぶ人(ナイロビの旅行者)は外し、
+    日本の空港スタッフの絵が届くまで係官は声だけ(中央の窓口に「…」= vbubble) */
+ hexit:{bg:'haneda-exit-immigration-v2.png',mode:'wide',base:812,dist:.001,lulu:662,king:760,lh:236,kh:264,suit:862,suitImg:{n:'hexit-suitcase',x:862},
+  strips:[{img:'haneda-exit-lights-strip.png',x:0,y:300,n:2,fw:1536,fh:64,step:1}],vbubble:{x:768,y:440}},
  /* 機内の会話場面(bg cabinQ=えんじ色の座席 / cabinT=赤いヘッドレスト・vid が hnd_plane_ のときだけ。048 の cabinseat・機内食 cabinmeal とは別の絵)。
     客室乗務員は ca-front を高さ274にした絵(npc/ca-front-274。頭105px＝この場面のキングの頭100pxの1.05倍)で通路に立つ(中心 x=1000・足もと y=896)。座席の画面と読書灯の明滅は別素材(全面・2社共通) */
  hcabin_ow:{bg:'haneda-cabin-qatar-pax-v1.png',mode:'wide',strips:[{img:'haneda-cabin-lights-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1}],
@@ -7691,7 +7698,7 @@ function ARTframe(S,A0,dt){
  if(cf.meal){artMeal(cf.meal);return true}
  if(cf.dep){artDep(cf,exi,S,te);return true}
  if(cf.stage){artStage(cf.stage,exi);return true}
- if(cf.hall){artPeople(cf.people,exi);if(cf.bartender&&cf.bartender.n&&exi[cf.bartender.n])artClerk(cf.bartender,exi);artHall(cf.hall,exi);return true}   /* バーテンダー(077b)はカウンターの向こう。ルル・キングより先(奥)に描く */
+ if(cf.hall){artPeople(cf.people,exi);if(cf.bartender&&cf.bartender.n&&exi[cf.bartender.n])artClerk(cf.bartender,exi);artHall(cf.hall,exi,S);return true}   /* バーテンダー(077b)はカウンターの向こう。ルル・キングより先(奥)に描く */
  if(cf.tk){artTicket(cf.tk,exi,S);return true}
  if(cf.fx==='night')artFxNight();else if(cf.fx==='hotel')artFxHotel();
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
@@ -7706,6 +7713,7 @@ function ARTframe(S,A0,dt){
    if(b.lead&&speaker&&spSay)artBubble(b.x+Math.round(bw*.4),b.top-18)});
   if(cf.glass){ca.fillStyle=cf.glass.c;cf.glass.r.forEach(function(q){ca.fillRect(q[0],q[1],q[2],q[3])})}   /* ガラス越し(タスク064): 係官の上にガラスの薄い色を重ねる(正本プレビューと同じ)。「…」はガラスの手前 */
   if(pb)artBubble(pb[0],pb[1])}
+ if(cf.vbubble&&!cf.booths&&spSay&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
  if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
@@ -7777,7 +7785,7 @@ function artBelt(cf,exi,te,S){var B=cf.belt,bi=artImg(B.bags),isl=artImg(B.isl),
  if(cf.wet&&S&&S.vid===cf.wet.vid)artTrav(cf.wet);   /* 雨もりの話し相手(2026-12-14) */
  if(cf.staff&&S&&S.vid===cf.staff.vid)artPeople([cf.staff],exi);   /* タスク139: 手荷物の係員 */
  var hb=cf.hall,sb=(cf.trav&&S&&S.vid===cf.trav.vid&&cf.trav.bub)||(cf.wet&&S&&S.vid===cf.wet.vid&&cf.wet.bub)||(cf.staff&&S&&S.vid===cf.staff.vid&&cf.staff.bub);if(sb)hb=Object.assign({},cf.hall,{bubble:sb});   /* 「…」は声のぬしの場所に(絵に出ている旅行者・係員の頭の上) */
- artHall(hb,exi)}
+ artHall(hb,exi,S)}
 /* 場面の人(タスク047)。人は「いる」だけ(会話・採点の対象にしない)。足と影は動かさず、腰から上だけ小さく揺れる(037)。縮小は素材づくりの段階(NEAREST)で済んでいて、ここでは拡大縮小しない。
    影: 正本プレビューの楕円(幅 sw の9行。縦の半径は約4画素)。色 rgba(68,70,82,.62)(床で(196,202,210)→(117,121,131)、ベルトの縁で(128,136,148)→(90,95,107)。正本と同じ) */
 var ARTSHK=[.835,.899,.949,.975,1,.975,.949,.899,.835];
@@ -7887,7 +7895,7 @@ function artCrystal(C){
  ca.fillStyle='#ffffff';ca.globalAlpha=.55+.4*k;ca.fillRect(x-12,cy-14,4,12);ca.fillRect(x-8,cy-20,4,4);ca.globalAlpha=1;
  if(k>.5){for(i=0;i<5;i++){var a=((tw+i*3)%12)/12*Math.PI*2,rr=h+22+((tw+i)%3)*8;ca.fillStyle='#e8f8ff';ca.globalAlpha=.8;ca.fillRect(Math.round(x+Math.cos(a)*rr)-2,Math.round(cy+Math.sin(a)*rr)-2,4,4);ca.globalAlpha=1}}
 }
-function artHall(H,exi){var g=H.globe,gi=g&&artImg(g.img);
+function artHall(H,exi,S){var g=H.globe,gi=g&&artImg(g.img);
  if(H.crystal)artCrystal(H.crystal);
  if(H.words&&H.crystal)artDreamWords(H.crystal);
  if(g&&artOKimg(gi)){var f=Math.floor(t/(g.period/g.n))%g.n;ca.drawImage(gi,f*g.fw,0,g.fw,g.fw,g.x,g.y,g.fw*g.z,g.fw*g.z)}   /* 球だけ回す(NEAREST。ぼかさない) */
@@ -7898,6 +7906,7 @@ function artHall(H,exi){var g=H.globe,gi=g&&artImg(g.img);
   if(H.notes&&typeof songPlaying==='function'&&songPlaying()){for(var nq=0;nq<3;nq++){var np2=(t*.45+nq/3)%1;ca.globalAlpha=np2<.65?1:(1-np2)/.35;ca.font='800 44px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.lineJoin='round';ca.lineWidth=7;ca.strokeStyle='#05070f';ca.fillStyle='#ffe9a8';
    var nx2=H.sage.x+28+nq*30+Math.round(Math.sin(t*2+nq*2)*8),ny2=H.sage.by-sg.naturalHeight-16-np2*70,nc=nq%2?'♫':'♪';ca.strokeText(nc,nx2,ny2);ca.fillText(nc,nx2,ny2)}ca.globalAlpha=1}}
  else if(H.clerk)artClerk(H.clerk,exi);
+ else if(H.staff&&artGateStaff(H.staff,exi,S)){}
  else if(H.bubble&&spSay&&speaker)artBubble(H.bubble.x,H.bubble.y);   /* 相手を絵に出さない場面(羽田のゲート): 声のぬしの場所に「…」 */
  if(OUT.lvis){if(H.lulu.h){if(H.lulu.sh)artShadow(H.lulu.x,H.lulu.by,H.lulu.sh);artLit('lulu',H.lulu.x,H.lulu.by,H.lulu.w,H.lulu.h+3,function(){artSwayZ(lu,H.lulu.x,H.lulu.by,ld,H.lulu.w,H.lulu.h)});   /* 大きさ指定の後ろ姿(077b): 影なし・素材を拡大して置く(dep の w/h と同じ作法) */
    if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-H.lulu.h-26)}
@@ -7907,6 +7916,11 @@ function artHall(H,exi){var g=H.globe,gi=g&&artImg(g.img);
   else{artShadow(H.king.x,H.king.by,H.king.rx||36);artSway(kg,H.king.x,H.king.by,kd)}}}
 /* チケット売り場を描く(タスク041)。歩かない。足と影は動かさず、上半身だけ小さく揺れる(037)。係員は話しているとき「…」を出す。
    航路の地図(route)は、窓口の「線を引く」会話(bg:'rtmap')のあいだだけ。描けなければ、航路入りの静止画に切りかえる。会話の進み方には一切かかわらない(時間だけで動く) */
+/* タスク225: 出発ゲートの係員(全身・正面)。話し相手(SP のキー)ごとの絵を sp から選ぶ。skip の場面・絵の無い話者は描かない(false を返し、従来の「…」だけになる) */
+function artGateStaff(St,exi,S){var k=artSpKey(),n=k&&St.sp[k],v=String(S&&S.vid||'');if(!n||(St.skip||[]).indexOf(v)>=0)return false;
+ var im=exi[n];if(!im||im.bad||!artOKimg(im))return false;var z=St.z||1,w=Math.round(im.naturalWidth*z),h=Math.round(im.naturalHeight*z),sd=Math.floor(t*.8)%2?3:0;
+ artShadowP(St.x,St.by,Math.round(w*1.1));artSwayZ(im,St.x,St.by,sd,w,h);
+ if(spSay&&speaker)artBubble(St.x+Math.round(w*.3),St.by-h-18);return true}
 function artTicket(H,exi,S){
  var rt=!!(S.d&&S.d.bg==='rtmap');
  if(rt&&!S.rtFail){try{ca.save();artRoute(H.route,S);ca.restore()}catch(e){S.rtFail=1;try{ca.restore()}catch(e2){}ca.globalAlpha=1}}
@@ -8074,7 +8088,7 @@ function artStrips(list,over){for(var i=0;i<(list||[]).length;i++){var q=list[i]
 function artNpcSrc(n){return n.charAt(0)==='@'?n.slice(1)+'.png':'npc/'+n+'.png'}
 function artOKimg(i){return i.complete&&i.naturalWidth>0}
 /* この場面が使う人物の絵の名前(npc/ の中)。ひとつでも読めなければ、場面全体が今までの描画に戻る */
-function artExtra(cf){var a=[],i;if(cf.seat&&cf.seat.ca)a.push(cf.seat.ca.n);if(cf.hall)['sage','lulu','king'].forEach(function(k){if(cf.hall[k])a.push(cf.hall[k].n)});if(cf.hall&&cf.hall.clerk)a.push(cf.hall.clerk.n);if(cf.bartender&&cf.bartender.n)a.push(cf.bartender.n);if(cf.stage){var sg=cf.stage.singer;[sg.f,sg.a,sg.b,cf.stage.lulu.n,cf.stage.king.n].forEach(function(n){a.push(n)});(cf.stage.people||[]).forEach(function(q){a.push(q.n)})}if(cf.tk)['clerk','clerkS','lulu','king'].forEach(function(k){if(cf.tk[k])a.push(cf.tk[k].n)});(cf.crowd||[]).forEach(function(c){a.push('w-'+c[0])});
+function artExtra(cf){var a=[],i;if(cf.seat&&cf.seat.ca)a.push(cf.seat.ca.n);if(cf.hall)['sage','lulu','king'].forEach(function(k){if(cf.hall[k])a.push(cf.hall[k].n)});if(cf.hall&&cf.hall.clerk)a.push(cf.hall.clerk.n);if(cf.hall&&cf.hall.staff)for(var hsk in cf.hall.staff.sp)a.push(cf.hall.staff.sp[hsk]);if(cf.bartender&&cf.bartender.n)a.push(cf.bartender.n);if(cf.stage){var sg=cf.stage.singer;[sg.f,sg.a,sg.b,cf.stage.lulu.n,cf.stage.king.n].forEach(function(n){a.push(n)});(cf.stage.people||[]).forEach(function(q){a.push(q.n)})}if(cf.tk)['clerk','clerkS','lulu','king'].forEach(function(k){if(cf.tk[k])a.push(cf.tk[k].n)});(cf.crowd||[]).forEach(function(c){a.push('w-'+c[0])});
  (cf.booths||[]).forEach(function(b){a.push(b.n);if(b.sw)a.push(b.sw);if(b.by)for(var bk in b.by)a.push(b.by[bk])});if(cf.tk&&cf.tk.by)for(var tkk in cf.tk.by)a.push(cf.tk.by[tkk]);if(cf.suitImg)a.push(cf.suitImg.n);if(cf.staff)a.push(cf.staff.n);(cf.people||[]).forEach(function(q){a.push(q.n)});
  if(cf.npcS)for(var k in cf.npcS)a.push(cf.npcS[k]);if(cf.dep)a=a.concat(artDepNames(cf.dep));return a}
 function artSpKey(){if(!speaker)return null;for(var k in SP)if(SP[k]===speaker)return k;return null}

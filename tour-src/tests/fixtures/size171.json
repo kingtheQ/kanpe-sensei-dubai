@@ -787,13 +787,6 @@
 "t-man-thobe-front": 0.4
 }
 },
-"nbo:hnd_exit": {
-"kh": 149.0,
-"king": "wide-king-idle",
-"npc": {
-"hexit-officer": 1.06
-}
-},
 "nbo:hnd_plane_ow": {
 "kh": 141.5,
 "king": "tk-king-back",
@@ -806,13 +799,6 @@
 "king": "tk-king-back",
 "npc": {
 "ca-front-274": 1.097
-}
-},
-"nbo:hnd_sec": {
-"kh": 124.9,
-"king": "hall-king-back",
-"npc": {
-"o2-front-officer-blue": 1.102
 }
 },
 "nbo:nbo_art1": {

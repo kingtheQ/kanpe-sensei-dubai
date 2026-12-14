@@ -67,12 +67,12 @@ WALK_BEFORE = {'nbo_sim1': (51, 56), 'nbo_sim2': (51, 56), 'nbo_taxi1': (51, 56)
     'doh_city_t2': (51, 70), 'doh_city_t1': (51, 70), 'doh_city_t3': (51, 54), 'doh_city_h2': (51, 70), 'doh_city_s1': (51, 70), 'doh_city_s2': (51, 70), 'doh_city_s3': (51, 54),
     'doh_city_r1': (51, 70), 'doh_city_r2': (51, 72), 'doh_city_r3': (51, 70), 'doh_city_h3': (51, 72), 'doh_city_c1': (51, 54), 'doh_city_c2': (51, 70), 'doh_city_c3': (51, 70),
     'doh_dep_checkin': (51, 72), 'doh_dep_bear': (51, 72), 'doh_dep_train': (51, 72), 'doh_dep_orchard': (51, 70), 'doh_dep_lounge': (51, 72), 'doh_dep_gate': (51, 72), 'doh_dep_plane': (51, 72)}
-# (a) 24場面: 直す前のキングの頭・相手÷キング(頭の測り直しで ath/rom/hnd_exit の hexit-officer は頭117に訂正)と、判定する相手の絵
+# (a) 24場面(タスク225で羽田の出国審査 hnd_exit は係官の絵を外したので外した。いまは23場面): 直す前のキングの頭・相手÷キング(頭の測り直しで ath/rom/hnd_exit の hexit-officer は頭117に訂正)と、判定する相手の絵
 S24 = {'ath_checkin1': (54, 2.17, ['hexit-officer']), 'ath_immig1': (54, 2.17, ['hexit-officer']), 'rom_bag1': (54, 2.17, ['hexit-officer']), 'rom_dep_ticket1': (54, 2.17, ['hexit-officer']),
     'doh_city_c1': (70, 0.77, ['dot-doll']), 'doh_city_s3': (70, 0.77, ['dot-doll']), 'doh_city_t3': (70, 0.77, ['dot-doll']),
     'doh_city_h1': (140, 0.80, ['o-front-woman-blonde-suit']), 'doh_city_h4': (140, 0.80, ['o-front-woman-blonde-suit']),
     'doh_dep_passport': (70, 0.72, ['o-front-officer-blue']), 'doh_immig1': (70, 0.74, ['n139h52-d_officer']), 'doh_immig2': (70, 0.74, ['n139h52-d_officer2']),
-    'hnd_exit': (149, 0.78, ['hexit-officer']), 'hnd_plane_ow': (141, 0.81, ['ca-front-274']), 'hnd_plane_star': (141, 0.81, ['ca-front-274']),
+    'hnd_plane_ow': (141, 0.81, ['ca-front-274']), 'hnd_plane_star': (141, 0.81, ['ca-front-274']),
     'nbo_immig1': (70, 0.80, ['n139h56-officer']), 'nbo_immig2': (70, 0.80, ['n139h56-officer2']), 'nbo_lounge2': (108, 0.79, ['t-man-dashiki-sit-front']),
     'nbo_plane1': (141, 0.81, ['n139h114-qr_crew']), 'nbo_plane2': (141, 0.81, ['n139h114-qr_crew2']), 'nbo_sim1': (70, 0.80, ['n139h56-sim_staff']),
     'nbo_sim2': (70, 0.80, ['n139h56-sim_staff2']), 'nbo_taxi1': (70, 0.80, ['n139h56-taxi_staff']), 'nbo_taxi2': (70, 0.80, ['n139h56-driver'])}
