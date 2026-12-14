@@ -54,7 +54,7 @@ with sync_playwright() as pw:
         chk('2 [%s %dx%d] 先生ルルが現れるとき、チャイム(3音・約0.5秒)が1回' % (item, vp[0], vp[1]), r['notes'] == [3] and r['chime'] and r['chime']['ok'] and abs(r['chime']['len'] - .5) < .01, (r['notes'], r['chime']))
         chk('3 [%s] 先生ルルは枠の80%%以下(前は100%%)' % item, r['tch'][2] <= r['lulu'][2] * .805 and r['tch'][3] <= r['lulu'][3] * .805, (r['tch'], r['lulu']))
         chk('4a [%s] 手紙の枠は横長(幅>高さ)で画面の幅の9割以上(タスク209: 紙が3〜5文になり高さが増えたので 1.5倍→1倍)' % item, r['lp'][2] > r['lp'][3] and r['lp'][2] >= r['stage'][2] * .9, (r['lp'], r['stage']))
-        chk('4b [%s] 紙の種類(.lt-%s)・文字は17px以上(3〜5文の紙は長さに合わせて21〜30px。小さい画面は先生に重ならないよう最小17pxまで縮む。タスク209)・手書き風か明朝系の書体が先頭' % (item, item), ('lt-' + item) in r['cls'] and r['fs'] >= 17 and re.search(r'Kurenaido|Mincho|serif', r['ff']), (r['cls'], r['fs'], r['ff'][:60]))
+        chk('4b [%s] 紙の種類(.lt-%s)・文字は17px以上(3〜5文の紙は長さに合わせて21〜30px。小さい画面は先生に重ならないよう最小17pxまで縮む。タスク209)・字はくっきりした丸ゴシック(217。前は手書き風)が先頭' % (item, item), ('lt-' + item) in r['cls'] and r['fs'] >= 17 and re.search(r'M PLUS Rounded', r['ff'].split(',')[0]), (r['cls'], r['fs'], r['ff'][:60]))
         chk('4c [%s] 手紙の紙は白(カンペのカード #fff8ea)でない' % item, r['bg'] not in ('rgb(255, 248, 234)', 'rgb(255, 255, 255)'), r['bg'])
         chk('4e [%s] 手紙が先生ルルの頭に重ならない' % item, r['lp'][1] + r['lp'][3] <= r['tch'][1] + 4, (r['lp'], r['tch']))
         p.screenshot(path=SHOTS + '/2_letter_%s_%d.png' % (item, vp[0]))

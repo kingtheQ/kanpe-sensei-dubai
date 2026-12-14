@@ -131,6 +131,7 @@ if m:
 var st={spots:[],pos:null},DONE={},LOCK={},BR={};
 function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
 function isDone(i){return !!DONE[st.spots[i].id]}function lockedIn(id){return !!LOCK[id]}function isBr(i){return !!BR[st.spots[i].id]}
+function story217(){return null}   /* 217: 旅の順番で光らせる部分(TRIP を読む)は test_task217.py が本物のページで確かめる */
 ''' + m.group(0) + r'''
 var IDS=['immig','bag','sim','taxi','market','safari','eikai','lounge','duty'];st.spots=IDS.map(function(x){return {id:x,m:'x'}});BR={eikai:1};
 function run(pos,done,lock){st.pos=pos;DONE={};LOCK={};done.forEach(function(x){DONE[x]=1});lock.forEach(function(x){LOCK[x]=1});var S=states();return S.glow.map(function(i){return IDS[i]})}
@@ -153,7 +154,7 @@ console.log(JSON.stringify(R));
     ok(E['one'] == ['safari', 'eikai'], 'E5 街を1つ終えた: そこは赤いスタンプで光らず、光が1つ減る', E['one'])
     ok(E['standOpen'] == ['market', 'eikai'], 'E6 2人が立っている場所(まだ済んでいない)は光らせず、次に行く場所が光る', E['standOpen'])
     ok(E['dep'] == ['lounge'], 'E7 必須を全部終えた: 出発の最初の場所だけ光る(出発の中は順番)', E['dep'])
-    ok(E['chk'] == ['bag', 'sim', 'taxi', 'market', 'safari', 'eikai', 'lounge', 'duty'], 'E8 鍵がないとき(チェックモード): 立っている場所以外の済んでいない場所が全部光る', E['chk'])
+    ok(E['chk'] == ['bag', 'sim', 'taxi', 'market', 'safari', 'eikai', 'lounge', 'duty'], 'E8 鍵も旅の順番の情報もないとき: 立っている場所以外の済んでいない場所が全部光る(チェックモード・券の前は 217 で旅の順番に光る。test_task217.py)', E['chk'])
 ok("(gl?' cur':'')" in OMJS and "if(gl){E('circle'" in OMJS and "(!a.done&&a.lock&&!a.br?' future':'')" in OMJS, 'E9 光の輪と黄色い札は光る場所全部に付く。霞むのは鍵の場所だけ')
 for c in CODES:
     h = open(HTML[c], encoding='utf-8').read()

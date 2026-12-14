@@ -52,7 +52,7 @@ var CARL={
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. This paper is from the pharmacy. I can't read it."],['offer','Could you read it for me?']],
    paper:['Take one after breakfast.','Drink a glass of water.','Keep it in a cool, dry place.','Call the pharmacy if you have a question.','The pharmacy is open until 8:00.'],
    thanks:[['smile','After breakfast, with water. Now I know!'],['smile','I can take my medicine the right way. You are a big help!']]},
-  {item:'ticket',
+  {item:'bus',
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read the bus time."],['offer','Could you read it for me?']],
    paper:['The number 7 bus leaves at 8:15.','It stops in front of the park.','The ride takes twenty minutes.','Get off at the museum.'],
    thanks:[['smile',"Number 7, at 8:15. I still have time!"],['smile','The museum, in twenty minutes. Thank you, my friend!']]},
@@ -60,7 +60,7 @@ var CARL={
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. A postcard came, but I can't read it."],['offer','Could you read it for me?']],
    paper:['Dear Carl, thank you for the flowers.','They are on the kitchen table.','Come to dinner on Sunday at 6:00.','I will make your favorite soup.','See you soon!'],
    thanks:[['smile','Dinner on Sunday at six! How nice.'],['smile','And my favorite soup! Thank you for reading it for me!']]},
-  {item:'memo',
+  {item:'resv',
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
    paper:['Table for two at 7:00 tonight.','The restaurant is on the second floor.','Please show this paper at the door.','The restaurant phone number is 555-0166.'],
    thanks:[['smile','A table at 7:00! I almost forgot.'],['smile','Now I can go with my friend. You helped me so much!']]}]};
@@ -180,18 +180,24 @@ function carlLetterCard(){
  var it=(CARL_RUN.sc&&CARL_RUN.sc.item)||'letter',L=(MTH.paper&&MTH.paper.length)?MTH.paper:[c.textContent],n=L.join(' ').length;
  c.className='sent letter lt-'+it;c.textContent='';
  /* タスク209: 紙は3〜5文。1文ずつ行をかえて、長さに合わせて字の大きさを下げる(いちばん長い紙でも画面に収まり、大きく読める) */
- var pa=el('div','lp'),tx=el('div','lt ms');tx.style.fontSize=(n<=75?30:n<=105?25:n<=135?23:21)+'px';
+ /* タスク217: 字はくっきりした丸ゴシックの太字で、前より大きく(前は手書き風の細い字 30/25/23/21px) */
+ var pa=el('div','lp'),tx=el('div','lt ms');tx.style.fontSize=(n<=75?34:n<=105?30:n<=135?27:25)+'px';
  L.forEach(function(t){tx.appendChild(el('div','ls',t))});pa.appendChild(tx);
  pa.appendChild(el('i','lstamp'));pa.appendChild(el('i','lseal'));
+ /* タスク217: 紙の種類がひと目で分かる印(左上の札=絵＋実物の紙に印刷してある英語の見出し。読む文ではない)。チケット・バスは切り取り線の半券 */
+ var lk=CARL_LOOK[it]||CARL_LOOK.letter,tg=el('div','ltag');tg.setAttribute('aria-hidden','true');tg.appendChild(el('span','lic',lk[0]));if(lk[1])tg.appendChild(el('span','lnm',lk[1]));pa.appendChild(tg);
+ if(lk[2]){var sb=el('div','lstub');sb.setAttribute('aria-hidden','true');sb.appendChild(el('span','lic',lk[2]));pa.appendChild(sb)}
  c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter');
  carlFitCard(pa,tx)}
-/* タスク209: 小さい画面(360×640 など)でも、紙が先生の頭に重ならないよう、収まるまで字を1pxずつ下げる(最小17px。紙の高さは文の数と画面の高さで変わる) */
+/* タスク209: 小さい画面(360×640 など)でも、紙が先生の頭に重ならないよう、収まるまで字を1pxずつ下げる(最小17px。紙の高さは文の数と画面の高さで変わる)。217: 最小18px */
 function carlFitCard(pa,tx){
  try{var t=document.getElementById('mtTch')||document.getElementById('gsLulu');if(!t)return;
   var fs=parseFloat(tx.style.fontSize)||21;
-  for(var i=0;i<14&&fs>17;i++){var top=t.getBoundingClientRect().top,bt=pa.getBoundingClientRect().bottom;if(!top||bt<=top-4)break;fs--;tx.style.fontSize=fs+'px'}
+  for(var i=0;i<18&&fs>18;i++){var top=t.getBoundingClientRect().top,bt=pa.getBoundingClientRect().bottom;if(!top||bt<=top-4)break;fs--;tx.style.fontSize=fs+'px'}
   CARL_FIT=fs}catch(e){}}
 var CARL_FIT=0;
+/* タスク217(キング 2026-12-14「紙が何なのか分かりづらい」): 紙の種類ごとの印 [絵, 見出し(実物の紙に印刷してある英語。空=見出しなし), 半券の絵(空=半券なし)]。見た目は carl.css の lt-* */
+var CARL_LOOK={letter:['✉️',''],ticket:['✈️','BOARDING PASS','✈️'],memo:['📌',''],list:['🛒',''],card:['🏨','HOTEL'],rx:['💊','PHARMACY'],bus:['🚌','BUS','🚌'],post:['📮','POST CARD'],resv:['🍽️','RESERVATION']};
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;

@@ -217,7 +217,7 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 #carlEnc .ceWin{flex:1;min-height:0;border:5px double #f4f1e8;border-radius:6px;background:#0a0e22;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;box-sizing:border-box;position:relative;overflow:hidden;cursor:pointer}
 #carlEnc .ceBot{position:relative;flex:none}   /* タスク200: 会話枠は下の固定位置。選択肢は枠の上に重ねる(枠の位置・大きさは選択肢の有無で変わらない) */
 #carlEnc .ceBg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}   /* タスク206: 練習の画面と同じ黒板の教室 */
-#carlEnc .ceFig{position:relative;z-index:1;width:min(70vw,300px);max-height:100%;aspect-ratio:1/1}
+#carlEnc .ceFig{position:relative;z-index:1;width:min(58vw,260px);max-height:100%;aspect-ratio:1/1}   /* タスク217(キング 2026-12-14): カール1人の場面も、ルルと並ぶ場面(.ceWin.lu)と同じ大きさ。前は min(70vw,300px) */
 #carlEnc .ceFig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none}
 #carlEnc .ceFig img.on{opacity:1}
 #carlEnc .ceFig.pop{animation:cePop .2s steps(2,end)}
@@ -293,6 +293,66 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 #panel .btn.again209 .cd{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#4aa3ff;transform-origin:left center;animation:mtCd 3s linear forwards}
 @keyframes mtCd{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){#panel .btn.again209 .cd{animation:none;display:none}}
+
+/* ===== タスク217(キング実機指摘 2026-12-14): 紙の種類がひと目で分かる見た目・字を大きく読みやすく =====
+   字: 手書き風の細い字 → くっきりした丸ゴシックの太字(大きさは carl.js。34/30/27/25px から、先生の頭に重なる画面だけ最小18pxまで縮む)。
+   左上の札(.ltag)=紙の種類の絵＋実物の紙に印刷してある英語の見出し。紙の上のふちに貼った形なので、紙の高さは増えない。
+   手紙=便箋(行の罫線・赤い封ろう・切手)／航空券=搭乗券(青い帯・切り取り線の半券)／ホテルのメモ=黄色い付せん(押しピン・少し傾く)／
+   買い物リスト=メモ帳(上にリングの穴・行頭に□)／ホテルのカード=角の丸いカード(オレンジの帯)／薬局の紙=白い袋の札(緑の帯)／
+   バスの時刻=バスの券(黄緑・切り取り線の半券)／はがき=エアメールのふち(赤と青)・切手と消印／予約のメモ=予約カード(紺のふち)。グラデーションなし */
+#mtCard.letter .lp{padding:24px 16px 14px 16px;border-width:3px;margin-top:6px}
+#mtCard.letter .lt{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-weight:800;letter-spacing:0;line-height:1.28;width:100%}
+#mtCard.letter .ltag{position:absolute;left:10px;top:-14px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:#3b2a1a;color:#fff;box-shadow:0 0 0 2px #fdf3d6;z-index:2;white-space:nowrap}
+#mtCard.letter .ltag .lic{font-size:18px;line-height:1}
+#mtCard.letter .ltag .lnm{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:800;font-size:13px;letter-spacing:.08em}
+#mtCard.letter .lstub{display:none}
+/* 手紙(便箋) */
+#mtCard.letter.lt-letter .lp{padding-right:46px}
+#mtCard.letter.lt-letter .lt .ls{border-bottom:2px solid #d9c6a0;padding-bottom:.08em}
+#mtCard.letter.lt-letter .ltag{background:#b5483a}
+/* 航空券(搭乗券) */
+#mtCard.letter.lt-ticket .lp{background:#f7fbff;border:3px solid #1f4f99;border-style:solid;border-top-width:26px;padding:12px 70px 12px 16px;box-shadow:none}
+#mtCard.letter.lt-ticket .ltag{left:8px;top:-25px;height:22px;background:transparent;box-shadow:none;padding:0 4px}
+#mtCard.letter.lt-ticket .lstub,#mtCard.letter.lt-bus .lstub{display:flex;position:absolute;top:0;right:0;bottom:0;width:56px;align-items:center;justify-content:center;border-left:3px dashed #1f4f99;background:#e6f0ff}
+#mtCard.letter.lt-ticket .lstub .lic,#mtCard.letter.lt-bus .lstub .lic{font-size:26px}
+#mtCard.letter.lt-ticket .lt{color:#10223f}
+/* ホテルのメモ(付せん) */
+#mtCard.letter.lt-memo .lp{background:#fff27a;border:0;box-shadow:3px 4px 0 #c9b23a;transform:rotate(-.8deg)}
+#mtCard.letter.lt-memo .ltag{left:50%;margin-left:-16px;top:-16px;width:32px;padding:0;justify-content:center;background:transparent;box-shadow:none}
+#mtCard.letter.lt-memo .ltag .lic{font-size:26px}
+#mtCard.letter.lt-memo .lt{color:#2e2608}
+/* 買い物リスト(メモ帳) */
+#mtCard.letter.lt-list .lp{background:#fbfff5;border:3px solid #5b7f3a;border-top:14px solid #5b7f3a;box-shadow:none;padding-top:22px}
+#mtCard.letter.lt-list .lp::before{content:'● ● ● ● ● ● ● ●';position:absolute;left:0;right:0;top:-13px;text-align:center;color:#ffffff;font-size:9px;letter-spacing:.6em;line-height:12px}
+#mtCard.letter.lt-list .ltag{top:-14px;background:#5b7f3a;box-shadow:0 0 0 2px #fbfff5}
+#mtCard.letter.lt-list .lt .ls+.ls::before{content:'☐ ';color:#5b7f3a}
+#mtCard.letter.lt-list .lt .ls+.ls{border-top:1px dashed #a9c98f}
+#mtCard.letter.lt-list .lt{color:#1f2d14}
+/* ホテルのカード */
+#mtCard.letter.lt-card .lp{background:#fff7ec;border:3px solid #b5651d;border-radius:16px;box-shadow:none;padding-top:26px}
+#mtCard.letter.lt-card .ltag{background:#b5651d}
+#mtCard.letter.lt-card .lt{color:#3a2109}
+/* 薬局の紙(白い袋の札) */
+#mtCard.letter.lt-rx .lp{background:#f7fff9;border:3px solid #2e8b57;border-left-width:3px;box-shadow:none;padding-top:26px}
+#mtCard.letter.lt-rx .ltag{background:#2e8b57}
+#mtCard.letter.lt-rx .lt{color:#142a1e}
+/* バスの時刻(バスの券) */
+#mtCard.letter.lt-bus .lp{background:#f3fbd2;border:3px solid #6d8a12;box-shadow:none;padding:24px 70px 12px 16px}
+#mtCard.letter.lt-bus .lstub{border-left-color:#6d8a12;background:#e3f2a8}
+#mtCard.letter.lt-bus .ltag{background:#6d8a12}
+#mtCard.letter.lt-bus .lt{color:#25300a}
+/* はがき(エアメールのふち・切手・消印) */
+#mtCard.letter.lt-post .lp{background:#fffdf7;border:4px dashed #c0392b;outline:4px dashed #1f4f99;outline-offset:-10px;box-shadow:none;padding:28px 54px 18px 20px}
+#mtCard.letter.lt-post .lstamp{display:block;top:14px;right:14px}
+#mtCard.letter.lt-post .lseal{display:block;top:40px;right:8px;bottom:auto;width:34px;height:34px;background:transparent;border:2px solid #7a7a7a;box-shadow:none}
+#mtCard.letter.lt-post .ltag{background:#c0392b}
+#mtCard.letter.lt-post .lt{color:#2a1a1c}
+/* 予約のメモ(予約カード) */
+#mtCard.letter.lt-resv .lp{background:#f9faff;border:3px solid #22325e;box-shadow:inset 0 0 0 4px #f9faff,inset 0 0 0 6px #22325e;padding-top:26px}
+#mtCard.letter.lt-resv .ltag{background:#22325e}
+#mtCard.letter.lt-resv .lt{color:#141d38}
+#mtCard.letter.lt-memo .lstamp,#mtCard.letter.lt-memo .lseal,#mtCard.letter.lt-card .lstamp,#mtCard.letter.lt-card .lseal,#mtCard.letter.lt-bus .lstamp,#mtCard.letter.lt-bus .lseal,#mtCard.letter.lt-resv .lstamp,#mtCard.letter.lt-resv .lseal{display:none}
+@media (prefers-reduced-motion:reduce){#mtCard.letter.lt-memo .lp{transform:none}}
 /* 声(タスク016): 同意の1枚・せっていの注記 */
 .vcons{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto;font-size:15px;line-height:1.55;font-weight:700}
 .vcons .vh{font-size:22px;font-weight:900;margin-bottom:6px}
@@ -8392,10 +8452,38 @@ var OM198=(function(){
   /* タスク214(キング決定 2026-12-14): 光る＝行ける場所。済んでいない・鍵のないスポットは全部光る(寄り道も)。済めば赤いスタンプになり光は減る。
      鍵のスポット(到着の手続き中の街・出発など)は光らない。2人が立っている場所は光らせない(次に行く場所を目立たせる)。
      ただし行ける場所がそこしかないとき(最初のスポットに立っているときなど)は、そこを光らせる */
-  var pi=st.pos?idx(st.pos):-1,glow=[],other=false;
-  out.forEach(function(a,i){if(!a.done&&!a.lock&&i!==pi)other=true});
-  out.forEach(function(a,i){if(!a.done&&!a.lock&&(i!==pi||!other))glow.push(i)});
+  var pi=st.pos?idx(st.pos):-1,glow=[],other=false,sl=story217(out);
+  /* 217: 鍵が働かないとき(チェックモード・券を買う前)も、光る場所は旅と同じ順番(到着の手続き→街→出発)にする。押せば入れるのは今までどおり */
+  function can(a,i){return !a.done&&!a.lock&&!(sl&&sl(i))}
+  out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
+  out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
   return {a:out,cur:cur,glow:glow}}
+ /* タスク217(キング実機指摘 2026-12-14「フランクフルト到着直後、街の全スポットが光っていた」):
+    旅の中(スター券)は 214 の鍵で正しく光る。光り方がずれていたのは鍵が働かないとき = チェックモード(全部開く)と券を買う前。
+    そのときだけ、地図の上の済み(赤いスタンプ)から旅の順番を作って、光る場所を決める:
+    ・到着の手続き: 前の手続きが済むまで光らない(順番)
+    ・街(必須の組・寄り道・スクール): その都市の到着の手続きを全部済ますまで光らない
+    ・出発: 到着と街の必須を全部済まし、前の出発の場所が済むまで光らない
+    旅の中は null(214 の鍵そのまま)。鍵・押したときの動きは変えない */
+ function story217(out){
+  try{
+   if(typeof TRIP==='undefined'||!TRIP.PLACEGRP)return null;
+   if(!chk()&&TRIP.inTrip&&TRIP.inTrip())return null;
+   var CITY={},k,n=st.spots.length,kind=[],city=[],i;
+   for(k in TRIP.REQ210)TRIP.REQ210[k].forEach(function(g){CITY[g]=k});for(k in TRIP.DEP210)CITY[TRIP.DEP210[k]]=k;
+   for(i=0;i<n;i++){var id=st.spots[i].id,g=TRIP.PLACEGRP[id],c=g&&CITY[g];
+    if(c){kind[i]=g===TRIP.ARRGRP[c]?'arr':g===TRIP.DEP210[c]?'dep':'town';city[i]=c}
+    else if(TRIP.XTRA214&&TRIP.XTRA214[id]){kind[i]='xtra';city[i]=TRIP.XTRA214[id]}
+    else kind[i]=''}
+   /* 同じ手続きの中の順番は、その画面の場面の並び(PLACES。旅の鍵 lockedPlace と同じ並び)。バンコクは地図の番号と場面の順がちがう(列→窓口) */
+   function pi2(j){var s=st.spots[j],L=MODES[s.m]&&MODES[s.m].p;if(!L)return j;for(var q=0;q<L.length;q++)if(L[q].id===s.id)return q;return j}
+   function ahead(j,i){var a=st.spots[j],b=st.spots[i];return a.m===b.m?pi2(j)<pi2(i):j<i}
+   function left(K,c,before){for(var j=0;j<n;j++)if(kind[j]===K&&city[j]===c&&!out[j].done&&(before==null||ahead(j,before)))return true;return false}
+   return function(i){var K=kind[i],c=city[i];if(!K)return false;
+    if(K==='arr')return left('arr',c,i);
+    if(K==='town'||K==='xtra')return left('arr',c);
+    return left('arr',c)||left('town',c)||left('dep',c,i)}
+  }catch(e){return null}}
 
  /* ---------- 絵: 乗り物(ドット) ---------- */
  var PAL={k:'#3b2a1e',y:'#f2c230',Y:'#c99a1a',B:'#8cc0e8',w:'#fffaf0',G:'#9a9a9a',r:'#cf3b2c',R:'#8e2219',b:'#2f5fb3',g:'#4f9a4a',n:'#8a5a32',W:'#ffffff',d:'#2b3150',o:'#e8862a'};
@@ -9742,7 +9830,7 @@ var CARL={
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. This paper is from the pharmacy. I can't read it."],['offer','Could you read it for me?']],
    paper:['Take one after breakfast.','Drink a glass of water.','Keep it in a cool, dry place.','Call the pharmacy if you have a question.','The pharmacy is open until 8:00.'],
    thanks:[['smile','After breakfast, with water. Now I know!'],['smile','I can take my medicine the right way. You are a big help!']]},
-  {item:'ticket',
+  {item:'bus',
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read the bus time."],['offer','Could you read it for me?']],
    paper:['The number 7 bus leaves at 8:15.','It stops in front of the park.','The ride takes twenty minutes.','Get off at the museum.'],
    thanks:[['smile',"Number 7, at 8:15. I still have time!"],['smile','The museum, in twenty minutes. Thank you, my friend!']]},
@@ -9750,7 +9838,7 @@ var CARL={
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. A postcard came, but I can't read it."],['offer','Could you read it for me?']],
    paper:['Dear Carl, thank you for the flowers.','They are on the kitchen table.','Come to dinner on Sunday at 6:00.','I will make your favorite soup.','See you soon!'],
    thanks:[['smile','Dinner on Sunday at six! How nice.'],['smile','And my favorite soup! Thank you for reading it for me!']]},
-  {item:'memo',
+  {item:'resv',
    meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
    paper:['Table for two at 7:00 tonight.','The restaurant is on the second floor.','Please show this paper at the door.','The restaurant phone number is 555-0166.'],
    thanks:[['smile','A table at 7:00! I almost forgot.'],['smile','Now I can go with my friend. You helped me so much!']]}]};
@@ -9870,18 +9958,24 @@ function carlLetterCard(){
  var it=(CARL_RUN.sc&&CARL_RUN.sc.item)||'letter',L=(MTH.paper&&MTH.paper.length)?MTH.paper:[c.textContent],n=L.join(' ').length;
  c.className='sent letter lt-'+it;c.textContent='';
  /* タスク209: 紙は3〜5文。1文ずつ行をかえて、長さに合わせて字の大きさを下げる(いちばん長い紙でも画面に収まり、大きく読める) */
- var pa=el('div','lp'),tx=el('div','lt ms');tx.style.fontSize=(n<=75?30:n<=105?25:n<=135?23:21)+'px';
+ /* タスク217: 字はくっきりした丸ゴシックの太字で、前より大きく(前は手書き風の細い字 30/25/23/21px) */
+ var pa=el('div','lp'),tx=el('div','lt ms');tx.style.fontSize=(n<=75?34:n<=105?30:n<=135?27:25)+'px';
  L.forEach(function(t){tx.appendChild(el('div','ls',t))});pa.appendChild(tx);
  pa.appendChild(el('i','lstamp'));pa.appendChild(el('i','lseal'));
+ /* タスク217: 紙の種類がひと目で分かる印(左上の札=絵＋実物の紙に印刷してある英語の見出し。読む文ではない)。チケット・バスは切り取り線の半券 */
+ var lk=CARL_LOOK[it]||CARL_LOOK.letter,tg=el('div','ltag');tg.setAttribute('aria-hidden','true');tg.appendChild(el('span','lic',lk[0]));if(lk[1])tg.appendChild(el('span','lnm',lk[1]));pa.appendChild(tg);
+ if(lk[2]){var sb=el('div','lstub');sb.setAttribute('aria-hidden','true');sb.appendChild(el('span','lic',lk[2]));pa.appendChild(sb)}
  c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter');
  carlFitCard(pa,tx)}
-/* タスク209: 小さい画面(360×640 など)でも、紙が先生の頭に重ならないよう、収まるまで字を1pxずつ下げる(最小17px。紙の高さは文の数と画面の高さで変わる) */
+/* タスク209: 小さい画面(360×640 など)でも、紙が先生の頭に重ならないよう、収まるまで字を1pxずつ下げる(最小17px。紙の高さは文の数と画面の高さで変わる)。217: 最小18px */
 function carlFitCard(pa,tx){
  try{var t=document.getElementById('mtTch')||document.getElementById('gsLulu');if(!t)return;
   var fs=parseFloat(tx.style.fontSize)||21;
-  for(var i=0;i<14&&fs>17;i++){var top=t.getBoundingClientRect().top,bt=pa.getBoundingClientRect().bottom;if(!top||bt<=top-4)break;fs--;tx.style.fontSize=fs+'px'}
+  for(var i=0;i<18&&fs>18;i++){var top=t.getBoundingClientRect().top,bt=pa.getBoundingClientRect().bottom;if(!top||bt<=top-4)break;fs--;tx.style.fontSize=fs+'px'}
   CARL_FIT=fs}catch(e){}}
 var CARL_FIT=0;
+/* タスク217(キング 2026-12-14「紙が何なのか分かりづらい」): 紙の種類ごとの印 [絵, 見出し(実物の紙に印刷してある英語。空=見出しなし), 半券の絵(空=半券なし)]。見た目は carl.css の lt-* */
+var CARL_LOOK={letter:['✉️',''],ticket:['✈️','BOARDING PASS','✈️'],memo:['📌',''],list:['🛒',''],card:['🏨','HOTEL'],rx:['💊','PHARMACY'],bus:['🚌','BUS','🚌'],post:['📮','POST CARD'],resv:['🍽️','RESERVATION']};
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;

@@ -52,10 +52,38 @@ var OM198=(function(){
   /* タスク214(キング決定 2026-12-14): 光る＝行ける場所。済んでいない・鍵のないスポットは全部光る(寄り道も)。済めば赤いスタンプになり光は減る。
      鍵のスポット(到着の手続き中の街・出発など)は光らない。2人が立っている場所は光らせない(次に行く場所を目立たせる)。
      ただし行ける場所がそこしかないとき(最初のスポットに立っているときなど)は、そこを光らせる */
-  var pi=st.pos?idx(st.pos):-1,glow=[],other=false;
-  out.forEach(function(a,i){if(!a.done&&!a.lock&&i!==pi)other=true});
-  out.forEach(function(a,i){if(!a.done&&!a.lock&&(i!==pi||!other))glow.push(i)});
+  var pi=st.pos?idx(st.pos):-1,glow=[],other=false,sl=story217(out);
+  /* 217: 鍵が働かないとき(チェックモード・券を買う前)も、光る場所は旅と同じ順番(到着の手続き→街→出発)にする。押せば入れるのは今までどおり */
+  function can(a,i){return !a.done&&!a.lock&&!(sl&&sl(i))}
+  out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
+  out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
   return {a:out,cur:cur,glow:glow}}
+ /* タスク217(キング実機指摘 2026-12-14「フランクフルト到着直後、街の全スポットが光っていた」):
+    旅の中(スター券)は 214 の鍵で正しく光る。光り方がずれていたのは鍵が働かないとき = チェックモード(全部開く)と券を買う前。
+    そのときだけ、地図の上の済み(赤いスタンプ)から旅の順番を作って、光る場所を決める:
+    ・到着の手続き: 前の手続きが済むまで光らない(順番)
+    ・街(必須の組・寄り道・スクール): その都市の到着の手続きを全部済ますまで光らない
+    ・出発: 到着と街の必須を全部済まし、前の出発の場所が済むまで光らない
+    旅の中は null(214 の鍵そのまま)。鍵・押したときの動きは変えない */
+ function story217(out){
+  try{
+   if(typeof TRIP==='undefined'||!TRIP.PLACEGRP)return null;
+   if(!chk()&&TRIP.inTrip&&TRIP.inTrip())return null;
+   var CITY={},k,n=st.spots.length,kind=[],city=[],i;
+   for(k in TRIP.REQ210)TRIP.REQ210[k].forEach(function(g){CITY[g]=k});for(k in TRIP.DEP210)CITY[TRIP.DEP210[k]]=k;
+   for(i=0;i<n;i++){var id=st.spots[i].id,g=TRIP.PLACEGRP[id],c=g&&CITY[g];
+    if(c){kind[i]=g===TRIP.ARRGRP[c]?'arr':g===TRIP.DEP210[c]?'dep':'town';city[i]=c}
+    else if(TRIP.XTRA214&&TRIP.XTRA214[id]){kind[i]='xtra';city[i]=TRIP.XTRA214[id]}
+    else kind[i]=''}
+   /* 同じ手続きの中の順番は、その画面の場面の並び(PLACES。旅の鍵 lockedPlace と同じ並び)。バンコクは地図の番号と場面の順がちがう(列→窓口) */
+   function pi2(j){var s=st.spots[j],L=MODES[s.m]&&MODES[s.m].p;if(!L)return j;for(var q=0;q<L.length;q++)if(L[q].id===s.id)return q;return j}
+   function ahead(j,i){var a=st.spots[j],b=st.spots[i];return a.m===b.m?pi2(j)<pi2(i):j<i}
+   function left(K,c,before){for(var j=0;j<n;j++)if(kind[j]===K&&city[j]===c&&!out[j].done&&(before==null||ahead(j,before)))return true;return false}
+   return function(i){var K=kind[i],c=city[i];if(!K)return false;
+    if(K==='arr')return left('arr',c,i);
+    if(K==='town'||K==='xtra')return left('arr',c);
+    return left('arr',c)||left('town',c)||left('dep',c,i)}
+  }catch(e){return null}}
 
  /* ---------- 絵: 乗り物(ドット) ---------- */
  var PAL={k:'#3b2a1e',y:'#f2c230',Y:'#c99a1a',B:'#8cc0e8',w:'#fffaf0',G:'#9a9a9a',r:'#cf3b2c',R:'#8e2219',b:'#2f5fb3',g:'#4f9a4a',n:'#8a5a32',W:'#ffffff',d:'#2b3150',o:'#e8862a'};

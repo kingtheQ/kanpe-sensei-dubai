@@ -7,7 +7,7 @@
 #carlEnc .ceWin{flex:1;min-height:0;border:5px double #f4f1e8;border-radius:6px;background:#0a0e22;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;box-sizing:border-box;position:relative;overflow:hidden;cursor:pointer}
 #carlEnc .ceBot{position:relative;flex:none}   /* タスク200: 会話枠は下の固定位置。選択肢は枠の上に重ねる(枠の位置・大きさは選択肢の有無で変わらない) */
 #carlEnc .ceBg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}   /* タスク206: 練習の画面と同じ黒板の教室 */
-#carlEnc .ceFig{position:relative;z-index:1;width:min(70vw,300px);max-height:100%;aspect-ratio:1/1}
+#carlEnc .ceFig{position:relative;z-index:1;width:min(58vw,260px);max-height:100%;aspect-ratio:1/1}   /* タスク217(キング 2026-12-14): カール1人の場面も、ルルと並ぶ場面(.ceWin.lu)と同じ大きさ。前は min(70vw,300px) */
 #carlEnc .ceFig img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;pointer-events:none}
 #carlEnc .ceFig img.on{opacity:1}
 #carlEnc .ceFig.pop{animation:cePop .2s steps(2,end)}
@@ -83,3 +83,63 @@
 #panel .btn.again209 .cd{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#4aa3ff;transform-origin:left center;animation:mtCd 3s linear forwards}
 @keyframes mtCd{to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){#panel .btn.again209 .cd{animation:none;display:none}}
+
+/* ===== タスク217(キング実機指摘 2026-12-14): 紙の種類がひと目で分かる見た目・字を大きく読みやすく =====
+   字: 手書き風の細い字 → くっきりした丸ゴシックの太字(大きさは carl.js。34/30/27/25px から、先生の頭に重なる画面だけ最小18pxまで縮む)。
+   左上の札(.ltag)=紙の種類の絵＋実物の紙に印刷してある英語の見出し。紙の上のふちに貼った形なので、紙の高さは増えない。
+   手紙=便箋(行の罫線・赤い封ろう・切手)／航空券=搭乗券(青い帯・切り取り線の半券)／ホテルのメモ=黄色い付せん(押しピン・少し傾く)／
+   買い物リスト=メモ帳(上にリングの穴・行頭に□)／ホテルのカード=角の丸いカード(オレンジの帯)／薬局の紙=白い袋の札(緑の帯)／
+   バスの時刻=バスの券(黄緑・切り取り線の半券)／はがき=エアメールのふち(赤と青)・切手と消印／予約のメモ=予約カード(紺のふち)。グラデーションなし */
+#mtCard.letter .lp{padding:24px 16px 14px 16px;border-width:3px;margin-top:6px}
+#mtCard.letter .lt{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-weight:800;letter-spacing:0;line-height:1.28;width:100%}
+#mtCard.letter .ltag{position:absolute;left:10px;top:-14px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:#3b2a1a;color:#fff;box-shadow:0 0 0 2px #fdf3d6;z-index:2;white-space:nowrap}
+#mtCard.letter .ltag .lic{font-size:18px;line-height:1}
+#mtCard.letter .ltag .lnm{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:800;font-size:13px;letter-spacing:.08em}
+#mtCard.letter .lstub{display:none}
+/* 手紙(便箋) */
+#mtCard.letter.lt-letter .lp{padding-right:46px}
+#mtCard.letter.lt-letter .lt .ls{border-bottom:2px solid #d9c6a0;padding-bottom:.08em}
+#mtCard.letter.lt-letter .ltag{background:#b5483a}
+/* 航空券(搭乗券) */
+#mtCard.letter.lt-ticket .lp{background:#f7fbff;border:3px solid #1f4f99;border-style:solid;border-top-width:26px;padding:12px 70px 12px 16px;box-shadow:none}
+#mtCard.letter.lt-ticket .ltag{left:8px;top:-25px;height:22px;background:transparent;box-shadow:none;padding:0 4px}
+#mtCard.letter.lt-ticket .lstub,#mtCard.letter.lt-bus .lstub{display:flex;position:absolute;top:0;right:0;bottom:0;width:56px;align-items:center;justify-content:center;border-left:3px dashed #1f4f99;background:#e6f0ff}
+#mtCard.letter.lt-ticket .lstub .lic,#mtCard.letter.lt-bus .lstub .lic{font-size:26px}
+#mtCard.letter.lt-ticket .lt{color:#10223f}
+/* ホテルのメモ(付せん) */
+#mtCard.letter.lt-memo .lp{background:#fff27a;border:0;box-shadow:3px 4px 0 #c9b23a;transform:rotate(-.8deg)}
+#mtCard.letter.lt-memo .ltag{left:50%;margin-left:-16px;top:-16px;width:32px;padding:0;justify-content:center;background:transparent;box-shadow:none}
+#mtCard.letter.lt-memo .ltag .lic{font-size:26px}
+#mtCard.letter.lt-memo .lt{color:#2e2608}
+/* 買い物リスト(メモ帳) */
+#mtCard.letter.lt-list .lp{background:#fbfff5;border:3px solid #5b7f3a;border-top:14px solid #5b7f3a;box-shadow:none;padding-top:22px}
+#mtCard.letter.lt-list .lp::before{content:'● ● ● ● ● ● ● ●';position:absolute;left:0;right:0;top:-13px;text-align:center;color:#ffffff;font-size:9px;letter-spacing:.6em;line-height:12px}
+#mtCard.letter.lt-list .ltag{top:-14px;background:#5b7f3a;box-shadow:0 0 0 2px #fbfff5}
+#mtCard.letter.lt-list .lt .ls+.ls::before{content:'☐ ';color:#5b7f3a}
+#mtCard.letter.lt-list .lt .ls+.ls{border-top:1px dashed #a9c98f}
+#mtCard.letter.lt-list .lt{color:#1f2d14}
+/* ホテルのカード */
+#mtCard.letter.lt-card .lp{background:#fff7ec;border:3px solid #b5651d;border-radius:16px;box-shadow:none;padding-top:26px}
+#mtCard.letter.lt-card .ltag{background:#b5651d}
+#mtCard.letter.lt-card .lt{color:#3a2109}
+/* 薬局の紙(白い袋の札) */
+#mtCard.letter.lt-rx .lp{background:#f7fff9;border:3px solid #2e8b57;border-left-width:3px;box-shadow:none;padding-top:26px}
+#mtCard.letter.lt-rx .ltag{background:#2e8b57}
+#mtCard.letter.lt-rx .lt{color:#142a1e}
+/* バスの時刻(バスの券) */
+#mtCard.letter.lt-bus .lp{background:#f3fbd2;border:3px solid #6d8a12;box-shadow:none;padding:24px 70px 12px 16px}
+#mtCard.letter.lt-bus .lstub{border-left-color:#6d8a12;background:#e3f2a8}
+#mtCard.letter.lt-bus .ltag{background:#6d8a12}
+#mtCard.letter.lt-bus .lt{color:#25300a}
+/* はがき(エアメールのふち・切手・消印) */
+#mtCard.letter.lt-post .lp{background:#fffdf7;border:4px dashed #c0392b;outline:4px dashed #1f4f99;outline-offset:-10px;box-shadow:none;padding:28px 54px 18px 20px}
+#mtCard.letter.lt-post .lstamp{display:block;top:14px;right:14px}
+#mtCard.letter.lt-post .lseal{display:block;top:40px;right:8px;bottom:auto;width:34px;height:34px;background:transparent;border:2px solid #7a7a7a;box-shadow:none}
+#mtCard.letter.lt-post .ltag{background:#c0392b}
+#mtCard.letter.lt-post .lt{color:#2a1a1c}
+/* 予約のメモ(予約カード) */
+#mtCard.letter.lt-resv .lp{background:#f9faff;border:3px solid #22325e;box-shadow:inset 0 0 0 4px #f9faff,inset 0 0 0 6px #22325e;padding-top:26px}
+#mtCard.letter.lt-resv .ltag{background:#22325e}
+#mtCard.letter.lt-resv .lt{color:#141d38}
+#mtCard.letter.lt-memo .lstamp,#mtCard.letter.lt-memo .lseal,#mtCard.letter.lt-card .lstamp,#mtCard.letter.lt-card .lseal,#mtCard.letter.lt-bus .lstamp,#mtCard.letter.lt-bus .lseal,#mtCard.letter.lt-resv .lstamp,#mtCard.letter.lt-resv .lseal{display:none}
+@media (prefers-reduced-motion:reduce){#mtCard.letter.lt-memo .lp{transform:none}}
