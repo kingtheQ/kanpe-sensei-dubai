@@ -215,9 +215,10 @@ with sync_playwright() as pw:
     chk('S1b こえをださない＋耳学: 時間判定で自分の番が通り、先へ進む', q.evaluate("()=>__T.G.ti") > ph0 or q.evaluate("()=>__T.G.phase") in ('pass', 'npc'), q.evaluate("()=>[__T.G.ti,__T.G.phase]"))
     ctx.close()
     # ---- 動作6: world のモード選択・保存・引き継ぎ・語り ----
+    # 220: 説明の Azure の声(NARRV)はここでは切る(字幕の時間だけで進む形を見る。声の確認は test_task220.py)
     # 211: 説明は字幕だけ。__NARRMS は説明全体の長さ(6行に等分)。流れた回数は __ssp、止めた回数は __ssc。読み上げが呼ばれたら __tts に残る
     NARR_INIT = ("window.__ssp=[];window.__aud=[];window.__tts=[];try{speechSynthesis.speak=function(u){window.__tts.push(u.text)};speechSynthesis.cancel=function(){}}catch(e){}window.__NARRMS=8;"
-                 "document.addEventListener('DOMContentLoaded',function(){if(typeof NARR_MS==='undefined')return;NARR_MS.perCh=0;NARR_MS.min=NARR_MS.max=Math.max(1,Math.round(__NARRMS/6));"
+                 "document.addEventListener('DOMContentLoaded',function(){if(typeof NARRV!=='undefined')NARRV.off=true;if(typeof NARR_MS==='undefined')return;NARR_MS.perCh=0;NARR_MS.min=NARR_MS.max=Math.max(1,Math.round(__NARRMS/6));"
                  "var p=playOpeningNarration,q=stopOpeningNarration;playOpeningNarration=function(){var r=p.apply(this,arguments);window.__ssp.push({t:OPENING_NARRATION,lang:'sub'});return r};"
                  "stopOpeningNarration=function(){if(NARR.on)window.__ssc=(window.__ssc||0)+1;return q.apply(this,arguments)}})")
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(NARR_INIT)

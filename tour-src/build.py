@@ -2773,4 +2773,8 @@ _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*WXJS-BEGIN*/'), _w.index('/*WXJS-END*/')
 _w = _w[:_i] + '/*WXJS-BEGIN*/' + _rd('weather.js') + _w[_j:]
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
-print('world trip.js + chant.js + weather.js injected')
+# タスク220: タイトルの説明(字幕)を Azure の女性の声で読む部品(narr220.js)。中継の URL は relay_url() の1か所
+import narr220_inject
+_w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
+open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(narr220_inject.inject(_w, relay_url()))
+print('world trip.js + chant.js + weather.js + narr220.js injected')

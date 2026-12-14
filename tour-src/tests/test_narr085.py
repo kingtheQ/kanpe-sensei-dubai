@@ -27,8 +27,9 @@ def chk(name, ok, val=''):
 def plays(p): return [a for a in p.evaluate("JSON.parse(sessionStorage.getItem('__au')||'[]')") if a[0] == 'play' and a[1].startswith('song-chant')]
 def newpage(br):
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); pg = ctx.new_page(); pg.add_init_script(INIT); return pg
+# 220: 説明の Azure の声(NARRV)はここでは切る(字幕の時間だけで進む形を見る。声の確認は test_task220.py)
 # 211: 字幕を速く流し(1行 60〜120ms。SLOW>=1000 のときは1行 SLOW ms)、説明を流した回数を sessionStorage の __sc に数える。行は __lines に残す
-FAST = ("()=>{NARR_MS.perCh=4;NARR_MS.min=60;NARR_MS.max=window.SLOW>=1000?window.SLOW:120;window.__lines=[];"
+FAST = ("()=>{if(typeof NARRV!=='undefined')NARRV.off=true;NARR_MS.perCh=4;NARR_MS.min=60;NARR_MS.max=window.SLOW>=1000?window.SLOW:120;window.__lines=[];"
         "new MutationObserver(function(){var b=document.getElementById('narrSub');if(!b.hidden)window.__lines.push(b.firstChild?b.firstChild.nodeValue:'')}).observe(document.getElementById('narrSub'),{childList:true,subtree:true,attributes:true});"
         "var o=playOpeningNarration;playOpeningNarration=function(){try{sessionStorage.setItem('__sc',String(+(sessionStorage.getItem('__sc')||0)+1))}catch(e){}return o.apply(this,arguments)}}")
 def ready(pg):
