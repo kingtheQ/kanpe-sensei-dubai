@@ -11,6 +11,11 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))))
 import teacher_data as _TD   # 人物サイズ再点検 2026-12-13: 英語スクールの先生(@teacher/…)の頭px。表に無いと先生の場面(208)が黙って測定から外れていた
 NPC.update((_t['art'].split('/')[-1], _TD.HEAD[_t['id']]) for _t in _TD.TEACHERS)
+# タスク237(2026-12-14): 背景の人も含めて全場面を測るため、絵を目で見て測った頭px(帽子の上端〜あご。後ろ向きはえりまで)を足した
+NPC237 = {'w-back-backpacker': 48, 'w-back-man-thobe': 52, 'w-back-woman-hijab': 54, 'w-back-man-suit-1': 44, 'w-back-maasai': 48,
+          't-backpacker-front': 56, 'o-front-officer-green-passport': 58, 'hgate-staff-st-m': 108, 'hgate-staff-ow-f': 108, 'ca-front': 102, 't-cafe-java': 132,
+          'tk-desk-rtw-f': 114, 'hall-sage': 62}   # tk-desk-rtw-f は desk_star(h114)と同じ形の青い制服。hall-sage は賢者(帽子の上端〜ひげの下)
+NPC.update(NPC237)
 LO, HI, DY = 1.0, 1.1, 60
 EPS = .005      # 測定の丸め(NEAREST の整数拡大・息の上下)で頭の比・全身比が最大 ±0.005 ぶれるため、判定の端にだけ許す(タスク201)
 FULL_MIN = .97  # タスク201(キング決定 2026-12-12): 後ろ姿ペアでは、大人NPCの全身(見えている高さ)がキングの全身の 0.97 倍以上
@@ -21,7 +26,10 @@ def nhead(n):
     if n.startswith('n131-rvn-'): return 56            # prep_npc131.py の目標(ロヴァニエミの係員)
     if n.startswith('n131-'): return 74                # prep_npc131.py の目標(ドーハ)。タスク171の表は 70 で、ずれていた
     if n.startswith('n131s-'): return 25
-    if re.match(r'^(?:t|w)-(?!.*-sit-)(?!.*back).*front', n) or n.endswith('-keeper'): return 56   # 汎用の前向きの立ち絵(146〜153の h56 差し替え版と同じ頭)
+    if re.match(r'^(?:t|w)-(?!.*-sit-)(?!.*-back(?:-|$)).*front', n) or n.endswith('-keeper'): return 56   # 汎用の前向きの立ち絵(146〜153の h56 差し替え版と同じ頭)。タスク237: 'back' だと backpacker まで外れていた
+    if n.startswith('w-back-'): return 50              # タスク237: 背景を歩く後ろ向きの人(列・人ごみ)。目で測った値(表 NPC237 に個別の値)
+    if n.startswith('t2-'): return 110                 # タスク237: 背の高い旅行者(t2-、252px)
+    if n.startswith('t-') and '-sit-front' in n: return 80   # タスク237: 座る旅行者
     return None
 def pairs(M):
     out = []

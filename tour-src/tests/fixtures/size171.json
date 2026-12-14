@@ -14,24 +14,24 @@
 }
 },
 "athens:ath_depimmig1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"o-front-officer-blue": 1.098
+"o-front-officer-blue": 1.099
 }
 },
 "athens:ath_ev_merchant": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"t-merchant-front": 1.098
+"t-merchant-front": 1.097
 }
 },
 "athens:ath_gate1": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-pilot-fa": 1.098
+"w-front-pilot-fa": 1.099
 }
 },
 "athens:ath_hotel1": {
@@ -42,10 +42,10 @@
 }
 },
 "athens:ath_immig1": {
-"kh": 113.6,
+"kh": 113.2,
 "king": "tk-king-back",
 "npc": {
-"hexit-officer": 1.03
+"hexit-officer": 1.034
 }
 },
 "athens:ath_immig2": {
@@ -56,14 +56,28 @@
 }
 },
 "athens:ath_ltfront": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-suit-1": 1.098
+"w-front-man-suit-1": 1.099
+}
+},
+"athens:ath_sch_f09": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f09-nia": 1.097
+}
+},
+"athens:ath_sch_m09": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m09-aled": 1.098
 }
 },
 "athens:ath_shop1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-woman-hijab-front": 1.097
@@ -78,17 +92,17 @@
 }
 },
 "athens:ath_transit1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"o-front-officer-blue": 1.098
+"o-front-officer-blue": 1.099
 }
 },
 "athens:fr_ath_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h92-ath": 1.039
+"fr19h92-ath": 1.04
 }
 },
 "athens:fr_rvn_event": {
@@ -102,7 +116,7 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-suit-1": 1.098
+"w-front-man-suit-1": 1.099
 }
 },
 "bangkok:bkk_cafe1": {
@@ -113,10 +127,10 @@
 }
 },
 "bangkok:bkk_dep_checkin1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n152h56-ck": 1.097
+"n152h56-ck": 1.098
 }
 },
 "bangkok:bkk_dep_gate1": {
@@ -130,7 +144,7 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n152h114-tax": 1.096
+"n152h114-tax": 1.099
 }
 },
 "bangkok:bkk_ev_merchant": {
@@ -141,10 +155,10 @@
 }
 },
 "bangkok:bkk_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n152h56-front": 1.097
+"n152h56-front": 1.098
 }
 },
 "bangkok:bkk_immig1": {
@@ -155,10 +169,10 @@
 }
 },
 "bangkok:bkk_immig2": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n152h56-guide": 1.097
+"n152h56-guide": 1.098
 }
 },
 "bangkok:bkk_ltfront": {
@@ -172,7 +186,21 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n152h114-rail": 1.096
+"n152h114-rail": 1.099
+}
+},
+"bangkok:bkk_sch_f01": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f01-sara": 1.098
+}
+},
+"bangkok:bkk_sch_m01": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m01-roger": 1.099
 }
 },
 "bangkok:bkk_street1": {
@@ -190,21 +218,21 @@
 }
 },
 "bangkok:fr_bkk_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h95-bkk": 1.096
+"fr19h95-bkk": 1.097
 }
 },
 "bangkok:fr_sin_event": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h94-sin": 1.097
+"fr19h94-sin": 1.099
 }
 },
 "bangkok:fr_sin_trouble": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-safari-front": 1.097
@@ -235,7 +263,7 @@
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"o-front-woman-blonde-suit": 1.04
+"o-front-woman-blonde-suit": 0.856
 }
 },
 "doha:doh_city_h2": {
@@ -249,7 +277,7 @@
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"o-front-woman-blonde-suit": 1.04
+"o-front-woman-blonde-suit": 0.856
 }
 },
 "doha:doh_city_r1": {
@@ -305,7 +333,9 @@
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"o-front-officer-blue": 1.003
+"o-front-officer-blue": 0.856,
+"t2-backpacker-back": 1.038,
+"t2-man-thobe-back": 1.038
 }
 },
 "doha:doh_ev_f2_customs": {
@@ -319,23 +349,41 @@
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"n139h52-d_officer": 1.04,
-"o-front-officer-blue": 1.003
+"n139h52-d_officer": 0.858,
+"o-front-officer-blue": 0.856,
+"t2-backpacker-back": 1.038,
+"t2-man-thobe-back": 1.038
 }
 },
 "doha:doh_immig2": {
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"n139h52-d_officer2": 1.04,
-"o-front-officer-blue": 1.003
+"n139h52-d_officer2": 0.858,
+"o-front-officer-blue": 0.856,
+"t2-backpacker-back": 1.038,
+"t2-man-thobe-back": 1.038
+}
+},
+"doha:doh_sch_f06": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f06-sonia": 1.099
+}
+},
+"doha:doh_sch_m06": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m06-thomas": 1.098
 }
 },
 "doha:doh_sim1": {
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"n139h74-d_sim": 1.057
+"n139h74-d_sim": 0.856
 }
 },
 "doha:doh_sim2": {
@@ -360,10 +408,10 @@
 }
 },
 "frankfurt:fr_fra_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h92-fra": 1.039
+"fr19h92-fra": 1.04
 }
 },
 "frankfurt:fr_zur_event": {
@@ -374,7 +422,7 @@
 }
 },
 "frankfurt:fr_zur_trouble": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-woman-hijab-front": 0.996
@@ -388,10 +436,10 @@
 }
 },
 "frankfurt:fra_bakery1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h56-f_baker": 1.0
+"n145h56-f_baker": 0.998
 }
 },
 "frankfurt:fra_cafe1": {
@@ -430,10 +478,10 @@
 }
 },
 "frankfurt:fra_info1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h56-f_info": 1.097
+"n145h56-f_info": 1.099
 }
 },
 "frankfurt:fra_ltfront": {
@@ -443,11 +491,25 @@
 "n145h56-f_front": 1.098
 }
 },
+"frankfurt:fra_sch_f12": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f12-ashley": 1.097
+}
+},
+"frankfurt:fra_sch_m12": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m12-jacob": 1.098
+}
+},
 "frankfurt:fra_shop1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h56-f_shop": 0.991
+"n145h56-f_shop": 0.996
 }
 },
 "frankfurt:fra_tram1": {
@@ -458,10 +520,10 @@
 }
 },
 "honolulu:fr_hon_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h90-hon": 1.093
+"fr19h90-hon": 1.097
 }
 },
 "honolulu:fr_nyc_event": {
@@ -475,7 +537,7 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"t-woman-hijab-front": 1.098
+"t-woman-hijab-front": 1.097
 }
 },
 "honolulu:hnl_bag1": {
@@ -486,10 +548,10 @@
 }
 },
 "honolulu:hnl_cafe1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n150h56-h_ice": 1.097
+"n150h56-h_ice": 1.098
 }
 },
 "honolulu:hnl_dep_board1": {
@@ -500,7 +562,7 @@
 }
 },
 "honolulu:hnl_dep_gate1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "n150h56-h_tsa": 0.996
@@ -510,7 +572,7 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n150h56-h_ticket": 0.992
+"n150h56-h_ticket": 0.996
 }
 },
 "honolulu:hnl_form1": {
@@ -521,24 +583,38 @@
 }
 },
 "honolulu:hnl_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n150h114-h_front": 1.096
+"n150h114-h_front": 1.099
 }
 },
 "honolulu:hnl_lei1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n150h56-h_lei": 0.991
+"n150h56-h_lei": 0.996
 }
 },
 "honolulu:hnl_ltfront": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n150h114-h_front": 1.096
+"n150h114-h_front": 1.099
+}
+},
+"honolulu:hnl_sch_f03": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f03-jenny": 1.098
+}
+},
+"honolulu:hnl_sch_m03": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m03-christopher": 1.098
 }
 },
 "honolulu:hnl_shop1": {
@@ -559,14 +635,14 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h92-lis": 1.094
+"fr19h92-lis": 1.096
 }
 },
 "lisbon:fr_lon_event": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h95-lon": 1.094
+"fr19h95-lon": 1.097
 }
 },
 "lisbon:fr_lon_trouble": {
@@ -577,17 +653,17 @@
 }
 },
 "lisbon:lis_bag1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lis_bag": 1.097
+"n146h56-lis_bag": 1.098
 }
 },
 "lisbon:lis_cafe1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lis_waiter": 1.097
+"n146h56-lis_waiter": 1.098
 }
 },
 "lisbon:lis_dep_checkin1": {
@@ -598,10 +674,10 @@
 }
 },
 "lisbon:lis_dep_exit1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lis_exit": 1.097
+"n146h56-lis_exit": 1.098
 }
 },
 "lisbon:lis_dep_gate1": {
@@ -612,17 +688,17 @@
 }
 },
 "lisbon:lis_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lis_front": 1.097
+"n146h56-lis_front": 1.098
 }
 },
 "lisbon:lis_immig1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lis_guide": 1.097
+"n146h56-lis_guide": 1.098
 }
 },
 "lisbon:lis_immig2": {
@@ -646,6 +722,20 @@
 "n146h56-lis_metro": 1.098
 }
 },
+"lisbon:lis_sch_f15": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f15-mia": 1.098
+}
+},
+"lisbon:lis_sch_m15": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m15-ken": 1.099
+}
+},
 "lisbon:lis_shop1": {
 "kh": 140.5,
 "king": "tk-king-back",
@@ -664,14 +754,14 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-suit-1": 1.098
+"w-front-man-suit-1": 1.099
 }
 },
 "london:fr_lon_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h95-lon": 1.093
+"fr19h95-lon": 1.097
 }
 },
 "london:lon_arr1": {
@@ -682,10 +772,10 @@
 }
 },
 "london:lon_cafe1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lon_cafe": 1.097
+"n146h56-lon_cafe": 1.098
 }
 },
 "london:lon_dep_board1": {
@@ -703,24 +793,24 @@
 }
 },
 "london:lon_dep_ticket1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lon_ck": 1.097
+"n146h56-lon_ck": 1.098
 }
 },
 "london:lon_ev_merchant": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"t-merchant-front": 1.098
+"t-merchant-front": 1.097
 }
 },
 "london:lon_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lon_front": 1.097
+"n146h56-lon_front": 1.098
 }
 },
 "london:lon_info1": {
@@ -731,10 +821,10 @@
 }
 },
 "london:lon_ltfront": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lon_front": 1.097
+"n146h56-lon_front": 1.098
 }
 },
 "london:lon_luggage1": {
@@ -742,6 +832,20 @@
 "king": "tk-king-back",
 "npc": {
 "n146h56-lon_lug": 1.098
+}
+},
+"london:lon_sch_f07": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f07-libby": 1.097
+}
+},
+"london:lon_sch_m07": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m07-ryan": 1.097
 }
 },
 "london:lon_shop1": {
@@ -752,10 +856,10 @@
 }
 },
 "london:lon_tube1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n146h56-lon_tube": 1.097
+"n146h56-lon_tube": 1.098
 }
 },
 "nbo:arr_immig": {
@@ -766,17 +870,28 @@
 "o-front-officer-blue": 0.964,
 "o-front-officer-green-1": 1.036,
 "o-front-officer-green-2": 1.036,
-"w-front-pilot-fa": 0.8,
-"w-front-safari": 0.8
+"w-back-backpacker": 1.044,
+"w-back-couple-colorful": 1.045,
+"w-back-couple-red": 1.045,
+"w-back-family": 1.045,
+"w-back-maasai": 1.044,
+"w-back-man-dashiki": 1.045,
+"w-back-man-suit-1": 1.035,
+"w-back-man-suit-2": 1.045,
+"w-back-man-thobe": 1.038,
+"w-back-woman-blonde-suit": 1.045,
+"w-back-woman-hijab": 1.044,
+"w-front-pilot-fa": 1.041,
+"w-front-safari": 1.041
 }
 },
 "nbo:arr_sim": {
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"n139h56-sim_staff": 1.04,
-"t-safari-front": 0.4,
-"t-woman-hijab-front": 0.4
+"n139h56-sim_staff": 0.86,
+"t-safari-front": 0.86,
+"t-woman-hijab-front": 0.86
 }
 },
 "nbo:arr_taxi": {
@@ -784,14 +899,71 @@
 "king": "room-king-idle",
 "npc": {
 "n139h56-taxi_staff": 1.042,
-"t-man-thobe-front": 0.4
+"t-backpacker-front": 1.041,
+"t-man-thobe-front": 1.041
+}
+},
+"nbo:hnd_board_ow": {
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {
+"n139h114-desk_ow": 0.843
+}
+},
+"nbo:hnd_board_star": {
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {
+"hgate-staff-st-m": 0.798
+}
+},
+"nbo:hnd_checkin_ow": {
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {
+"n139h114-desk_ow": 1.056
+}
+},
+"nbo:hnd_checkin_star": {
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {
+"n139h114-desk_star": 1.056
+}
+},
+"nbo:hnd_ev_ca_ow": {
+"kh": 254.6,
+"king": "room-king-idle",
+"npc": {
+"ca-front": 0.869
+}
+},
+"nbo:hnd_ev_ca_star": {
+"kh": 254.6,
+"king": "room-king-idle",
+"npc": {
+"ca-front": 0.869
+}
+},
+"nbo:hnd_gate_ow": {
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {
+"hgate-staff-ow-f": 0.803
+}
+},
+"nbo:hnd_gate_star": {
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {
+"hgate-staff-st-m": 0.798
 }
 },
 "nbo:hnd_plane_ow": {
 "kh": 141.5,
 "king": "tk-king-back",
 "npc": {
-"ca-front-274": 1.1
+"ca-front-274": 1.097
 }
 },
 "nbo:hnd_plane_star": {
@@ -799,6 +971,20 @@
 "king": "tk-king-back",
 "npc": {
 "ca-front-274": 1.097
+}
+},
+"nbo:hnd_sch_f05": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f05-michelle": 1.098
+}
+},
+"nbo:hnd_sch_m05": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m05-brian": 1.097
 }
 },
 "nbo:nbo_art1": {
@@ -815,6 +1001,13 @@
 "n139h120-cafe_staff4": 1.026
 }
 },
+"nbo:nbo_bag1": {
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {
+"t-backpacker-front": 1.037
+}
+},
 "nbo:nbo_bag2": {
 "kh": 54.0,
 "king": "hall-king-back",
@@ -827,6 +1020,8 @@
 "king": "tk-king-back",
 "npc": {
 "n139h114-qr_checkin": 1.056,
+"t2-man-thobe-back": 1.019,
+"t2-safari-back": 1.019,
 "t2-woman-hijab-front": 1.019
 }
 },
@@ -834,21 +1029,28 @@
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"n139h114-qr_checkin2": 1.078
+"n139h114-qr_checkin2": 1.056,
+"t2-backpacker-back": 1.019,
+"t2-maasai-back": 1.019,
+"t2-man-dashiki-front": 1.019
 }
 },
 "nbo:nbo_duty1": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"n139h114-duty_staff": 1.056
+"n139h114-duty_staff": 1.056,
+"t2-man-thobe-back": 1.019,
+"t2-woman-hijab-back": 1.019
 }
 },
 "nbo:nbo_duty2": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"n139h114-duty_staff2": 1.056
+"n139h114-duty_staff2": 1.056,
+"t2-backpacker-back": 1.019,
+"t2-safari-back": 1.019
 }
 },
 "nbo:nbo_ev_a_dropped": {
@@ -858,14 +1060,35 @@
 "o-front-officer-blue": 0.964,
 "o-front-officer-green-1": 1.036,
 "o-front-officer-green-2": 1.036,
-"w-front-pilot-fa": 0.8,
-"w-front-safari": 0.8
+"o-front-officer-green-passport": 1.036,
+"w-back-backpacker": 1.044,
+"w-back-couple-colorful": 1.045,
+"w-back-couple-red": 1.045,
+"w-back-family": 1.045,
+"w-back-maasai": 1.044,
+"w-back-man-dashiki": 1.045,
+"w-back-man-suit-1": 1.035,
+"w-back-man-suit-2": 1.045,
+"w-back-man-thobe": 1.038,
+"w-back-woman-blonde-suit": 1.045,
+"w-back-woman-hijab": 1.044,
+"w-front-pilot-fa": 1.041,
+"w-front-safari": 1.041
+}
+},
+"nbo:nbo_ev_b_leak": {
+"kh": 54.0,
+"king": "hall-king-back",
+"npc": {
+"t-man-dashiki-front": 1.037
 }
 },
 "nbo:nbo_ev_c_phone": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
+"t2-man-thobe-back": 1.019,
+"t2-safari-back": 1.019,
 "t2-woman-hijab-front": 1.019
 }
 },
@@ -873,35 +1096,49 @@
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
+"t2-man-thobe-back": 1.019,
+"t2-woman-hijab-back": 1.019,
 "t2-woman-hijab-front": 1.095
 }
 },
+"nbo:nbo_ev_e_gate": {
+"kh": 108.0,
+"king": "tk-king-back",
+"npc": {
+"t2-man-thobe-back": 1.019,
+"t2-safari-back": 1.019
+}
+},
 "nbo:nbo_ev_feed": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-safari-front": 1.097
 }
 },
 "nbo:nbo_ev_shop1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"nbo-zakka-keeper": 0.996
+"nbo-zakka-keeper": 0.853
 }
 },
 "nbo:nbo_gate1": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"n139h114-gate_agent": 1.056
+"n139h114-gate_agent": 1.056,
+"t2-man-thobe-back": 1.019,
+"t2-safari-back": 1.019
 }
 },
 "nbo:nbo_gate2": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"n139h114-gate_agent2": 1.056
+"n139h114-gate_agent2": 1.056,
+"t2-maasai-back": 1.019,
+"t2-man-dashiki-back": 1.019
 }
 },
 "nbo:nbo_immig1": {
@@ -912,8 +1149,19 @@
 "o-front-officer-blue": 0.964,
 "o-front-officer-green-1": 1.036,
 "o-front-officer-green-2": 1.036,
-"w-front-pilot-fa": 0.8,
-"w-front-safari": 0.8
+"w-back-backpacker": 1.044,
+"w-back-couple-colorful": 1.045,
+"w-back-couple-red": 1.045,
+"w-back-family": 1.045,
+"w-back-maasai": 1.044,
+"w-back-man-dashiki": 1.045,
+"w-back-man-suit-1": 1.035,
+"w-back-man-suit-2": 1.045,
+"w-back-man-thobe": 1.038,
+"w-back-woman-blonde-suit": 1.045,
+"w-back-woman-hijab": 1.044,
+"w-front-pilot-fa": 1.041,
+"w-front-safari": 1.041
 }
 },
 "nbo:nbo_immig2": {
@@ -923,8 +1171,19 @@
 "n139h56-officer2": 1.04,
 "o-front-officer-green-1": 1.036,
 "o-front-officer-green-2": 1.036,
-"w-front-pilot-fa": 0.8,
-"w-front-safari": 0.8
+"w-back-backpacker": 1.044,
+"w-back-couple-colorful": 1.045,
+"w-back-couple-red": 1.045,
+"w-back-family": 1.045,
+"w-back-maasai": 1.044,
+"w-back-man-dashiki": 1.045,
+"w-back-man-suit-1": 1.035,
+"w-back-man-suit-2": 1.045,
+"w-back-man-thobe": 1.038,
+"w-back-woman-blonde-suit": 1.045,
+"w-back-woman-hijab": 1.044,
+"w-front-pilot-fa": 1.041,
+"w-front-safari": 1.041
 }
 },
 "nbo:nbo_java1": {
@@ -934,79 +1193,114 @@
 "n139h120-cafe_staff": 1.026
 }
 },
+"nbo:nbo_java2": {
+"kh": 117.0,
+"king": "tk-king-back",
+"npc": {
+"t-cafe-java": 1.025
+}
+},
 "nbo:nbo_lounge1": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
 "n139h114-lounge_staff": 1.056,
-"t-man-dashiki-sit-front": 0.787
+"t-backpacker-sit-front": 0.741,
+"t-maasai-sit-front": 0.741,
+"t-man-dashiki-sit-front": 0.787,
+"t-man-thobe-sit-front": 0.741,
+"t-safari-sit-front": 0.741,
+"t-woman-hijab-sit-front": 0.741
 }
 },
 "nbo:nbo_lounge2": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"t-man-dashiki-sit-front": 1.022
+"t-backpacker-sit-front": 0.741,
+"t-maasai-sit-front": 0.741,
+"t-man-dashiki-sit-front": 1.022,
+"t-man-thobe-sit-front": 0.741,
+"t-safari-sit-front": 0.741,
+"t-woman-hijab-sit-front": 0.741
 }
 },
 "nbo:nbo_market": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"t-maasai-front": 0.992
+"t-maasai-front": 0.854
 }
 },
 "nbo:nbo_plane1": {
 "kh": 141.5,
 "king": "tk-king-back",
 "npc": {
-"n139h114-qr_crew": 1.099
+"n139h114-qr_crew": 1.097
 }
 },
 "nbo:nbo_plane2": {
-"kh": 141.8,
+"kh": 141.5,
 "king": "tk-king-back",
 "npc": {
-"n139h114-qr_crew2": 1.097
+"n139h114-qr_crew2": 1.099
 }
 },
 "nbo:nbo_safari": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-safari-front": 1.097
+}
+},
+"nbo:nbo_sch_f11": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f11-clara": 1.098
+}
+},
+"nbo:nbo_sch_m11": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m11-liam": 1.099
 }
 },
 "nbo:nbo_sec1": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"n139h114-sec_n1": 1.056
+"n139h114-sec_n1": 1.056,
+"t2-safari-back": 1.019,
+"t2-woman-hijab-back": 1.019
 }
 },
 "nbo:nbo_sec2": {
 "kh": 108.0,
 "king": "tk-king-back",
 "npc": {
-"n139h114-sec_n2": 1.056
+"n139h114-sec_n2": 1.056,
+"t2-backpacker-back": 1.019,
+"t2-maasai-back": 1.019
 }
 },
 "nbo:nbo_sim1": {
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"n139h56-sim_staff": 1.04,
-"t-safari-front": 0.4,
-"t-woman-hijab-front": 0.4
+"n139h56-sim_staff": 0.86,
+"t-safari-front": 0.86,
+"t-woman-hijab-front": 0.86
 }
 },
 "nbo:nbo_sim2": {
 "kh": 140.0,
 "king": "room-king-idle",
 "npc": {
-"n139h56-sim_staff2": 1.04,
-"t-safari-front": 0.4,
-"t-woman-hijab-front": 0.4
+"n139h56-sim_staff2": 0.86,
+"t-safari-front": 0.86,
+"t-woman-hijab-front": 0.86
 }
 },
 "nbo:nbo_taxi1": {
@@ -1014,7 +1308,8 @@
 "king": "room-king-idle",
 "npc": {
 "n139h56-taxi_staff": 1.042,
-"t-man-thobe-front": 0.4
+"t-backpacker-front": 1.041,
+"t-man-thobe-front": 1.041
 }
 },
 "nbo:nbo_taxi2": {
@@ -1022,7 +1317,8 @@
 "king": "room-king-idle",
 "npc": {
 "n139h56-driver": 1.039,
-"t-man-thobe-front": 0.4
+"t-backpacker-front": 1.041,
+"t-man-thobe-front": 1.041
 }
 },
 "nbo:ticket_ow": {
@@ -1043,28 +1339,28 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h92-lis": 1.094
+"fr19h92-lis": 1.096
 }
 },
 "newyork:fr_lis_trouble": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-safari-front": 1.097
 }
 },
 "newyork:fr_nyc_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h95-nyc": 1.096
+"fr19h95-nyc": 1.097
 }
 },
 "newyork:nyc_bag1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n147h56-bagst": 1.097
+"n147h56-bagst": 1.098
 }
 },
 "newyork:nyc_cafe1": {
@@ -1085,7 +1381,7 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n147h114-board": 1.096
+"n147h114-board": 1.099
 }
 },
 "newyork:nyc_dep_gate1": {
@@ -1096,10 +1392,10 @@
 }
 },
 "newyork:nyc_dep_ticket1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n147h114-ticket": 0.998
+"n147h114-ticket": 0.999
 }
 },
 "newyork:nyc_ev_merchant": {
@@ -1110,10 +1406,10 @@
 }
 },
 "newyork:nyc_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n147h56-front": 1.097
+"n147h56-front": 1.098
 }
 },
 "newyork:nyc_immig1": {
@@ -1128,6 +1424,20 @@
 "king": "tk-king-back",
 "npc": {
 "n147h56-front": 1.098
+}
+},
+"newyork:nyc_sch_f02": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f02-aria": 1.099
+}
+},
+"newyork:nyc_sch_m02": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m02-guy": 1.098
 }
 },
 "newyork:nyc_shop1": {
@@ -1148,11 +1458,11 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h92-ath": 1.094
+"fr19h92-ath": 1.096
 }
 },
 "rome:fr_ath_trouble": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-man-dashiki-front": 1.097
@@ -1173,10 +1483,10 @@
 }
 },
 "rome:rom_cafe1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-dashiki": 1.097
+"w-front-man-dashiki": 1.099
 }
 },
 "rome:rom_dep_platform1": {
@@ -1194,25 +1504,25 @@
 }
 },
 "rome:rom_dep_train1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n144h52-m_pax": 1.098,
-"n144h54-m_cond": 1.096
+"n144h52-m_pax": 1.099,
+"n144h54-m_cond": 1.097
 }
 },
 "rome:rom_ev_merchant": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
 "t-merchant-front": 1.097
 }
 },
 "rome:rom_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-suit-1": 1.097
+"w-front-man-suit-1": 1.099
 }
 },
 "rome:rom_info1": {
@@ -1227,7 +1537,21 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-suit-1": 1.098
+"w-front-man-suit-1": 1.099
+}
+},
+"rome:rom_sch_f14": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f14-monica": 1.098
+}
+},
+"rome:rom_sch_m14": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m14-jason": 1.097
 }
 },
 "rome:rom_shop1": {
@@ -1238,11 +1562,11 @@
 }
 },
 "rome:rom_taxi1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n144h56-m_driver": 1.097,
-"n144h56-m_rank": 1.097
+"n144h56-m_driver": 1.098,
+"n144h56-m_rank": 1.098
 }
 },
 "rome:rom_train1": {
@@ -1260,52 +1584,80 @@
 }
 },
 "rovaniemi:fr_rvn_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h84-rvn": 1.097
+"fr19h84-rvn": 1.098
 }
 },
 "rovaniemi:rvn_ev_shop2": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"rvn-souvenir-keeper": 0.998
+"rvn-souvenir-keeper": 0.854
+}
+},
+"rovaniemi:rvn_lobby1": {
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"t-backpacker-front": 1.097
 }
 },
 "rovaniemi:rvn_lobby2": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n131-rvn-staff": 1.096
+"n131-rvn-staff": 1.098
 }
 },
 "rovaniemi:rvn_post1": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"o-front-woman-blonde-suit": 1.095
+"o-front-woman-blonde-suit": 1.098
 }
 },
 "rovaniemi:rvn_post2": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-suit-1": 1.098
+"w-front-man-suit-1": 1.099
+}
+},
+"rovaniemi:rvn_sch_f08": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f08-emily": 1.097
+}
+},
+"rovaniemi:rvn_sch_m08": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m08-connor": 1.097
 }
 },
 "rovaniemi:rvn_village1": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"o-front-woman-blonde-suit": 1.095
+"o-front-woman-blonde-suit": 1.098
+}
+},
+"rovaniemi:rvn_village2": {
+"kh": 140.5,
+"king": "tk-king-back",
+"npc": {
+"t-backpacker-front": 1.097
 }
 },
 "singapore:fr_sin_meet": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h94-sin": 1.097
+"fr19h94-sin": 1.099
 }
 },
 "singapore:fr_syd_event": {
@@ -1319,7 +1671,7 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"w-front-man-suit-1": 1.098
+"w-front-man-suit-1": 1.099
 }
 },
 "singapore:sin_customs1": {
@@ -1337,10 +1689,10 @@
 }
 },
 "singapore:sin_dep_checkin1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n153h114-check": 1.096
+"n153h114-check": 1.099
 }
 },
 "singapore:sin_dep_gate1": {
@@ -1351,17 +1703,17 @@
 }
 },
 "singapore:sin_hawker1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n153h56-hawk": 1.097
+"n153h56-hawk": 1.098
 }
 },
 "singapore:sin_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n153h114-front": 1.096
+"n153h114-front": 1.097
 }
 },
 "singapore:sin_immig1": {
@@ -1372,10 +1724,10 @@
 }
 },
 "singapore:sin_immig2": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n153h56-lane": 1.097
+"n153h56-lane": 1.098
 }
 },
 "singapore:sin_ktv1": {
@@ -1386,10 +1738,10 @@
 }
 },
 "singapore:sin_ltfront": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n153h114-front": 1.096
+"n153h114-front": 1.097
 }
 },
 "singapore:sin_mrt1": {
@@ -1397,6 +1749,20 @@
 "king": "tk-king-back",
 "npc": {
 "n153h56-mrt": 1.098
+}
+},
+"singapore:sin_sch_f04": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f04-amber": 1.099
+}
+},
+"singapore:sin_sch_m04": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m04-davis": 1.097
 }
 },
 "singapore:sin_street1": {
@@ -1414,31 +1780,31 @@
 }
 },
 "sydney:fr_hon_trouble": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"t-man-dashiki-front": 0.992
+"t-man-dashiki-front": 0.996
 }
 },
 "sydney:fr_syd_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h92-syd": 1.039
+"fr19h92-syd": 1.04
 }
 },
 "sydney:syd_cafe1": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n151h56-barista": 0.992
+"n151h56-barista": 0.996
 }
 },
 "sydney:syd_dep_checkin1": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n151h114-check": 1.096
+"n151h114-check": 1.099
 }
 },
 "sydney:syd_dep_exit1": {
@@ -1452,14 +1818,14 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n151h114-board": 1.096
+"n151h114-board": 1.099
 }
 },
 "sydney:syd_ev_dateline": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n151h56-smart": 1.097
+"n151h56-smart": 1.098
 }
 },
 "sydney:syd_hotel1": {
@@ -1470,10 +1836,10 @@
 }
 },
 "sydney:syd_immig1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n151h56-smart": 1.097
+"n151h56-smart": 1.098
 }
 },
 "sydney:syd_immig2": {
@@ -1491,17 +1857,31 @@
 }
 },
 "sydney:syd_quarantine1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n151h114-quar": 1.096
+"n151h114-quar": 1.099
+}
+},
+"sydney:syd_sch_f10": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f10-natasha": 1.099
+}
+},
+"sydney:syd_sch_m10": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m10-william": 1.098
 }
 },
 "sydney:syd_shop1": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n151h56-shop": 0.992
+"n151h56-shop": 0.996
 }
 },
 "sydney:syd_train1": {
@@ -1526,31 +1906,31 @@
 }
 },
 "zurich:fr_zur_meet": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"fr19h92-zur": 1.095
+"fr19h92-zur": 1.096
 }
 },
 "zurich:zur_arr1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h56-z_info": 1.097
+"n145h56-z_info": 1.098
 }
 },
 "zurich:zur_cafe1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h56-z_waiter": 1.097
+"n145h56-z_waiter": 1.098
 }
 },
 "zurich:zur_dep_board1": {
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h114-z_board": 1.096
+"n145h114-z_board": 1.099
 }
 },
 "zurich:zur_dep_ticket1": {
@@ -1571,14 +1951,14 @@
 "kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"t-merchant-front": 1.098
+"t-merchant-front": 1.097
 }
 },
 "zurich:zur_hotel1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h56-z_front": 1.097
+"n145h56-z_front": 1.098
 }
 },
 "zurich:zur_info1": {
@@ -1602,6 +1982,20 @@
 "n145h56-z_front": 1.098
 }
 },
+"zurich:zur_sch_f13": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"f13-elizabeth": 1.098
+}
+},
+"zurich:zur_sch_m13": {
+"kh": 164.4,
+"king": "hall-king-back",
+"npc": {
+"m13-eric": 1.098
+}
+},
 "zurich:zur_shop1": {
 "kh": 140.5,
 "king": "tk-king-back",
@@ -1610,10 +2004,10 @@
 }
 },
 "zurich:zur_tram1": {
-"kh": 140.6,
+"kh": 140.5,
 "king": "tk-king-back",
 "npc": {
-"n145h56-z_tram": 1.097
+"n145h56-z_tram": 1.098
 }
 }
 }
