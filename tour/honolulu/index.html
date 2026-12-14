@@ -5452,8 +5452,13 @@ var AZV=(function(){
   var o=JSON.parse(localStorage.getItem('kanpe-teacher-v1')||'null'),sp=o&&typeof o.sel==='string'?'tch_'+o.sel:null;return sp&&A.map.tch&&A.map.tch[sp.slice(4)]?sp:null}catch(e){return null}};
  A.declT=function(){try{var t=A.tsp();if(!t)return null;var S=(typeof G!=='undefined')?G.scene:null;if(!S)return null;var T=S.turns&&S.turns[G.ti];
   return(S.vid==='win_decl'||(T&&(T.diag==='decl'||T.diag==='decl_end')))?t:null}catch(e){return null}};
+ /* タスク222: 賢者の声は1つだけ(en-GB-AlfieNeural)。賢者が話す所(広間・最初の5行・sage_1〜3・水晶の一言・夢の中の賢者)はすべて話者ID 'sage' に寄せる。
+    夢の場面(dream_1)の絵の話者IDは 'dream' だが、話しているのは同じ賢者なので、声だけ 'sage' として引く。賢者の声を別の場所で決めない */
+ A.ALIAS={dream:'sage'};
+ A.isSage=function(sp){return sp==='sage'};
+ A.SAGE_START_MS=10000;   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
  A.voiceOf=function(sp){
-  if(!sp)return null;if(sp==='lulu'&&A.declT()){sp=A.declT()}   /* タスク208: 宣言の相手は、選んだ先生の声(未選択ならルルのまま) */
+  if(!sp)return null;sp=A.ALIAS[sp]||sp;if(sp==='lulu'&&A.declT()){sp=A.declT()}   /* タスク208: 宣言の相手は、選んだ先生の声(未選択ならルルのまま) */
   if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
   if(sp.indexOf('tch_')===0){var TC=(A.map.tch||{})[sp.slice(4)];return TC?{v:TC.v,p:'',r:TC.r}:null}   /* タスク208: 英語スクールの先生(声・速さは tch の表) */
   var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
@@ -5472,7 +5477,8 @@ var AZV=(function(){
   if(vo&&vo.lu){var L=A.dec.lulu;return Math.abs((+rate||1)-A.luStd)<.001?L.r:rate}   /* タスク171: ルルは決定値(dec)から。基準 .95 で呼ばれた台詞が 1.15。ほかの速さ(口の実演 .85・ゆっくり言い直し)はそのまま */
   return(vo&&vo.r&&Math.abs((+rate||1)-.95)<.001)?vo.r:rate};
  /* だれの声か。null なら Azure にしない */
- A.who=function(text,pitch,who){
+ A.who=function(text,pitch,who){var r=A.who0(text,pitch,who);return(r&&A.ALIAS[r])||r};   /* タスク222: 夢の賢者('dream')も 'sage' */
+ A.who0=function(text,pitch,who){
   var S=(typeof G!=='undefined')?G.scene:null;
   if(who==='king')return null;
   if(who==='lulu')return 'lulu';
@@ -5516,9 +5522,12 @@ var AZV=(function(){
   if(A.unlocked||A.cur)return;
   try{var a=audioEl();gainCtx();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
  try{['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})})}catch(e){}
- A.stop=function(){try{A.cur=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
+ A.stop=function(){try{A.cur=null;A.curWho=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
+ /* タスク222: 賢者の声と別の声を同時に鳴らさない。賢者の行が始まるときは、鳴っている声(Azure・端末の読み上げ)を止める。
+    ほかの人の行が始まるときに賢者の声がまだ鳴っていれば、それも止める(2つの声が重ならない) */
+ A.hush=function(sage){try{if(sage||(A.cur&&A.curWho==='sage')){A.stop();if(sage&&typeof speechSynthesis!=='undefined')speechSynthesis.cancel()}}catch(e){}};
  A.play=function(url,onStart,onEnd,onErr,who){
-  var a=audioEl(),tok={};A.cur=tok;
+  var a=audioEl(),tok={};A.cur=tok;A.curWho=who||null;
   a.onended=function(){if(A.cur===tok){A.cur=null;onEnd()}};
   a.onerror=function(){if(A.cur===tok){A.cur=null;onErr('audio_error')}};
   try{wireGain(a);a.src=url;a.volume=clamp((+PREF.voice||0)/100*(typeof volMul==='function'?volMul(who):1),0,1);   /* 134: 聞こえの音量をそろえる(volMul は本体の VOLX) */a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
@@ -5570,9 +5579,15 @@ var AZV=(function(){
   A.cache[k]=url;A.order.push(k);
   while(A.order.length>A.CACHE_MAX){var old=A.order.shift();try{URL.revokeObjectURL(A.cache[old])}catch(e){}delete A.cache[old]}}
  /* 再生できる URL を返す: 端末の中のキャッシュ → 事前に作った音声ファイル → ライブ合成 */
+ A.pend={};
  A.get=function(vo,text,rate){
   var ks=A.keyStr(vo,text,rate);
   if(A.cache[ks])return Promise.resolve({url:A.cache[ks],src:'cache'});
+  if(A.pend[ks])return A.pend[ks];   /* タスク222: 先読みと本番で同じ行を2回作らない(作っている途中の約束をそのまま使う) */
+  var pr=A.pend[ks]=A.get0(vo,text,rate,ks);
+  pr.then(function(){delete A.pend[ks]},function(){delete A.pend[ks]});
+  return pr};
+ A.get0=function(vo,text,rate,ks){
   return A.loadMan().then(function(man){
    return A.hash(ks).then(function(h){
     var f=h&&man&&man[h];
@@ -5586,6 +5601,8 @@ var AZV=(function(){
    var N=S.turns[G.ti+1];if(!N||!N.npc||!N.ctx)return;
    var vo=A.voiceOf(N.ctx.sp);if(!vo)return;
    A.get(vo,N.npc,A.rate(vo,N.fast||.95)).catch(function(){})}catch(e){}};   /* タスク184: 早口の番は、その速さで作っておく */
+ /* タスク222: 賢者の次の行を、いまの行を読んでいるあいだに作っておく(最初の5行など。行が変わるたびに待たない) */
+ A.pre=function(sp,text,rate){try{var vo=A.voiceOf(sp);if(!vo||!A.enabled()||!text)return;A.get(vo,text,A.rate(vo,rate)).catch(function(){})}catch(e){}};
  setTimeout(function(){try{A.warm()}catch(e){}},2000);
  return A})();
 
@@ -5604,22 +5621,33 @@ function say(text,rate,pitch,done,who){
  var k=SPK.start(AZV?AZV.who(text,pitch,who):null);
  sayVoiced(text,rate,pitch,function(){SPK.end(k);if(done)done()},who);
  if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
+/* タスク222: 賢者の行で Azure の声(Alfie)が鳴らせないときは、端末の読み上げ(別の声)に切り替えず、字幕だけで進む。
+   声の長さの目安だけ待って done を返す(場面は止まらない)。賢者の声は最初から最後まで Alfie だけ */
+function sayQuiet(text,rate,done,my,ms){
+ if(my==null)my=++sayTok;
+ if(ms==null)ms=Math.max(1500,Math.min(15000,Math.round(String(text).length*75/Math.max(.5,+rate||1))));
+ setTimeout(function(){if(my===sayTok&&done)done()},ms)}
 function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
- var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null;
- if(!vo||!AZV.enabled()){AZV.note(sp,vo,text,'native');return sayNative(AZV.natText(text),rate,pitch,done,who||sp)}
+ var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null,sg=AZV.isSage(sp);
+ AZV.hush(sg);   /* タスク222: 賢者の声と別の声を重ねない */
+ if(!vo||!AZV.enabled()){
+  if(sg){AZV.note(sp,vo,text,'quiet');return sayQuiet(text,rate,done)}   /* タスク222: 賢者は端末の声にしない */
+  AZV.note(sp,vo,text,'native');return sayNative(AZV.natText(text),rate,pitch,done,who||sp)}
  vo=AZV.withWeak(vo,text);
  var my=++sayTok,fired=false,started=false,guard,endT;
  function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
-  if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);AZV.note(sp,vo,text,'fallback:'+why);
+  if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);
+  if(sg){AZV.note(sp,vo,text,'quiet:'+why);sayQuiet(text,rate,done,my,why==='slow'?0:null);return}   /* タスク222: 賢者は別の声に切り替えず、字幕だけ(待った後なら、すぐ次へ) */
+  AZV.note(sp,vo,text,'fallback:'+why);
   var k=SPK.k;sayNative(AZV.natText(text),rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
- guard=setTimeout(function(){if(!started)toNative('slow')},AZV.START_MS);
+ guard=setTimeout(function(){if(!started)toNative('slow')},sg?AZV.SAGE_START_MS:AZV.START_MS);
  AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;
   AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);
     endT=setTimeout(fin,text.length*110+8000)},   /* 'ended' が来ないときの保険 */
-   fin,function(e){if(started)fin();else toNative(e)},who||sp)
+   fin,function(e){if(started)fin();else toNative(e)},sg?'sage':(who||sp))   /* タスク222: 賢者の行は、どの経路(npc/sage)で呼ばれても賢者の音量 */
  },function(e){toNative(String(e))});
  if(who==='npc')AZV.prefetchNext(text)}
 function sayNpc(text,rate,pitch,done){return say(text,rate,pitch,done,'npc')}
@@ -5759,7 +5787,7 @@ var DREC=(function(){
      setTimeout(function(){
       if(G.sid!==sid){GL.on=false;return}
       npcMsg(e.line,whoNow());spSay=true;
-      say(e.line,.9,S.pitch,function(){if(G.sid!==sid){GL.on=false;return}spSay=false;setTimeout(function(){GL.on=false;if(G.sid===sid)advance()},1100)})},400)})},450)});
+      say(e.line,.9,S.pitch,function(){if(G.sid!==sid){GL.on=false;return}spSay=false;setTimeout(function(){GL.on=false;if(G.sid===sid)advance()},1100)},'sage')},400)   /* タスク222: 水晶の一言も賢者の声(以前は話者の指定がなく端末の声だった) */})},450)});
   return true}
  function glow(){   /* 水晶の光(0〜1)。ふだんは、ほんのり。声が返るあいだは強く */
   var k=.22+.1*Math.sin(Date.now()/900);if(GL.on){var d=(Date.now()-GL.t0)/1000;k=Math.min(1,.65+.35*Math.abs(Math.sin(d*2.2)))}return k}

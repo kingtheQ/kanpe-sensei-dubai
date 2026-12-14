@@ -196,7 +196,7 @@ BGS.rtmap=function(ctx,S){
    流れ: 賢者(逆再生4行) → チケットを選ぶ → 窓口へ(同意の1枚・宣言 win_decl・ルート数え・値段・読み上げ・名前) → 発券。
    夢の中の賢者(dream_1)は通常の英語のまま(ここでは触らない)。 */
 var REVLINES=/*REVLINES*/[];
-var REV211={rate:.85,gap:650,min:2600,perCh:140,max:16000};   /* 賢者の速さ(ゆっくり)・読み終わりから次の行までの間・声なしのときの1行の時間(字幕の文字数×perCh、min〜max) */
+var REV211={rate:.85,gap:650,min:2600,perCh:140,max:16000,wait:6000};   /* タスク222: wait=賢者の声が鳴りはじめるのを待つぶん(azvoice.js の SAGE_START_MS と START_MS の差)を保険の時計に足す */   /* 賢者の速さ(ゆっくり)・読み終わりから次の行までの間・声なしのときの1行の時間(字幕の文字数×perCh、min〜max) */
 function revDlg(){DLG.sage_rev=DLG.sage_rev||{who:'Sage',story:0,bg:'sage',sp:'sage',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'rev'};
  DLG.win_pick=DLG.win_pick||{who:'Lulu',story:0,bg:'tdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick'};
  DLG.pick221=DLG.pick221||{who:'Lulu',story:0,bg:'sage',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick',view:1}}   /* タスク221: チェックモードで賢者の広間のチケット選びだけを見る(選んでも記録は変えず、地図へ戻る) */
@@ -205,7 +205,8 @@ revDlg();
 function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)return true;return !(W.step>0||W.dd||W.rr)}
 function pickDue(){var W=save.win;return pickOpen()&&!(W&&!W.done&&(W.tk==='star'||W.tk==='ow'))}
 function tkNow(){var W=save.win;return (W&&W.tk==='ow')?'ow':'star'}
-function revStart(){startVid(PBY.sage,'sage_rev','hub')}
+function revStart(){revPre(0);startVid(PBY.sage,'sage_rev','hub')}   /* タスク222: 1行目の声を先に作りはじめる */
+function revPre(k){try{var L=REVLINES[k];if(L&&L.en&&typeof AZV!=='undefined'&&AZV&&AZV.pre)AZV.pre('sage',L.en,REV211.rate)}catch(e){}}   /* タスク222 */
 function revSndOff(){try{return localStorage.getItem('kd_snd')==='off'}catch(e){return false}}
 function revMs(L){return Math.max(REV211.min,Math.min(REV211.max,String(L.jp||'').length*REV211.perCh))}
 function revScene(S){
@@ -221,7 +222,8 @@ function revScene(S){
   stopSay();
   if(L.en&&!revSndOff()){spSay=true;
    say(L.en,REV211.rate,1,function(){after(REV211.gap)},'sage');
-   guard=setTimeout(function(){after(0)},Math.max(revMs(L),L.en.length*160+7000))}   /* 声の終わりが来ないときの保険 */
+   revPre(i+1);   /* タスク222: 次の行の賢者の声を、いま読んでいるあいだに作っておく */
+   guard=setTimeout(function(){after(0)},Math.max(revMs(L),L.en.length*160+7000)+REV211.wait)}   /* 声の終わりが来ないときの保険 */
   else{spSay=false;tm=setTimeout(function(){if(i===my)next()},revMs(L))}}
  var busy=false;
  function next(){if(G.sid!==sid||G.phase!=='rev'||busy)return;busy=true;setTimeout(function(){busy=false},250);

@@ -131,7 +131,7 @@ var DREC=(function(){
      setTimeout(function(){
       if(G.sid!==sid){GL.on=false;return}
       npcMsg(e.line,whoNow());spSay=true;
-      say(e.line,.9,S.pitch,function(){if(G.sid!==sid){GL.on=false;return}spSay=false;setTimeout(function(){GL.on=false;if(G.sid===sid)advance()},1100)})},400)})},450)});
+      say(e.line,.9,S.pitch,function(){if(G.sid!==sid){GL.on=false;return}spSay=false;setTimeout(function(){GL.on=false;if(G.sid===sid)advance()},1100)},'sage')},400)   /* タスク222: 水晶の一言も賢者の声(以前は話者の指定がなく端末の声だった) */})},450)});
   return true}
  function glow(){   /* 水晶の光(0〜1)。ふだんは、ほんのり。声が返るあいだは強く */
   var k=.22+.1*Math.sin(Date.now()/900);if(GL.on){var d=(Date.now()-GL.t0)/1000;k=Math.min(1,.65+.35*Math.abs(Math.sin(d*2.2)))}return k}
