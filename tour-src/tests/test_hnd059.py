@@ -105,13 +105,13 @@ with sync_playwright() as pw:
     q.evaluate("()=>{var b=document.getElementById('setBtn')||document.querySelector('[data-set],.setbtn');if(b)b.click()}")
     q.wait_for_timeout(500)
     lines = q.evaluate("()=>[].map.call(document.querySelectorAll('.tt'),function(e){return e.textContent}).filter(function(t){return /わすれもの|かいわ/.test(t)})")
-    chk('C5 カバンの記録帳: 返したあとは「かえした もの：ちいさな わすれもの」(拾っただけの間は「ひろった」)', any(t.startswith('かえした') for t in lines) and not any(t.startswith('ひろった') for t in lines), lines)
+    chk('C5 カバンの記録帳: 返したあとは「かえした わすれもの：あおい しっぽの きの ひこうき」(タスク228で文字を変更)(拾っただけの間は「ひろった」)', any(t.startswith('かえした') for t in lines) and not any(t.startswith('ひろった') for t in lines), lines)
     q.close(); c.close()
     # 拾っただけの間(返す前): 「ひろった」のまま
     q, c = go(SV_KEEP)
     q.evaluate("()=>{var b=document.getElementById('setBtn')||document.querySelector('[data-set],.setbtn');if(b)b.click()}"); q.wait_for_timeout(500)
     lines0 = q.evaluate("()=>[].map.call(document.querySelectorAll('.tt'),function(e){return e.textContent}).filter(function(t){return /わすれもの/.test(t)})")
-    chk('C6 返す前は「ひろった もの：ちいさな わすれもの」のまま', any(t.startswith('ひろった') for t in lines0), lines0)
+    chk('C6 返す前は「ひろった わすれもの：あおい しっぽの きの ひこうき」のまま', any(t.startswith('ひろった') for t in lines0), lines0)
     q.close(); c.close()
     # もう1枚のカード(息子さんへ)を3.2秒おいて押す: 相手の反応が変わる・語 thank は「遅い」で持ち越し・物語は止まらず終わる
     q, c = go(SV_KEEP)
