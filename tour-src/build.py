@@ -78,6 +78,7 @@ for x in data.D:
 print('who_en missing (日本語のまま残る札):', who_en.MISSING)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
 import event_data, window_data, doha_data, shop_data, merchant_data, lost_bag_data
+import pick221_data   # タスク221: チケット選びの比較(公式で確認した数字だけ)
 for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS + merchant_data.VARIANTS + lost_bag_data.VARIANTS:   # タスク183: 商人(チューリッヒの「You again!」)も持ち越し／タスク182: 荷物ロストの手がかり
     ln = dl[sc]['lines'][2 * ti]
     assert 'n' in ln, (sc, ti)
@@ -1426,7 +1427,7 @@ def wmap_rows():
             row += '#' if any(inside(lon, lat, pg) for pg in polys) else '.'
         rows.append(row)
     return rows
-WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
+WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False)).replace('/*PICK221*/null', json.dumps(pick221_data.js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chk165_index
@@ -2158,7 +2159,7 @@ o = rep(o, "else if(k==='sparkle'){tone(1568", "else if(k==='pachime'){chime(t0,
 o = rep(o, "if(S.pl.id==='qplane'){worldAt('nairobi');", "if(S.pl.id==='qplane'){if(window.PA)PA.discard();worldAt('nairobi');")
 o = rep(o, "if(S.pl.id==='hplane'){worldAt('haneda');", "if(S.pl.id==='hplane'){if(window.PA)PA.discard();worldAt('haneda');")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode(save.ticket?(hdepOn()?'hdep':(hretOn()?'hret':'arr')):'sage');\n"
-        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){revStart()}},'tour')}if(window.__CHK){try{PBY.sage.menu.unshift(['(211) Sage: first words','sage_rev'])}catch(e){}}\nvar phoQ")
+        "if(/[?&]pho=/.test(location.search)||window.__CHK){}else {CHANT.resume(TOUR_FRESH&&!save.ticket);TRIP.enter(function(){if(TOUR_FRESH&&!save.ticket){revStart()}},'tour')}if(window.__CHK){try{PBY.sage.menu.unshift(['(211) Sage: first words','sage_rev'],['(221) Ticket choice','pick221'])}catch(e){}}\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056: ?check=1 のときだけ効く(専用の記録)
 # ---- タスク211: 羽田の日本語チュートリアル(場面ごとにルルのヒントを1つ。GO！が出る回=その場所の1回目だけ) ----
 o = rep(o, "function startScene(){", _rd('hint211.js') + "\nfunction startScene(){")

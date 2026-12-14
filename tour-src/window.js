@@ -198,7 +198,8 @@ BGS.rtmap=function(ctx,S){
 var REVLINES=/*REVLINES*/[];
 var REV211={rate:.85,gap:650,min:2600,perCh:140,max:16000};   /* 賢者の速さ(ゆっくり)・読み終わりから次の行までの間・声なしのときの1行の時間(字幕の文字数×perCh、min〜max) */
 function revDlg(){DLG.sage_rev=DLG.sage_rev||{who:'Sage',story:0,bg:'sage',sp:'sage',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'rev'};
- DLG.win_pick=DLG.win_pick||{who:'Lulu',story:0,bg:'tdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick'}}
+ DLG.win_pick=DLG.win_pick||{who:'Lulu',story:0,bg:'tdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick'};
+ DLG.pick221=DLG.pick221||{who:'Lulu',story:0,bg:'sage',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick',view:1}}   /* タスク221: チェックモードで賢者の広間のチケット選びだけを見る(選んでも記録は変えず、地図へ戻る) */
 revDlg();
 /* 券を選んでよいか: まだ発券前で、窓口の会話(宣言・説明・段)に入っていない人だけ。古いセーブで窓口の途中の人には出さない(券は従来どおりスター) */
 function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)return true;return !(W.step>0||W.dd||W.rr)}
@@ -233,23 +234,33 @@ function revScene(S){
  S.revNext=next;show()}
 /* 字幕の枠をタップしても次へ(1行ごとにタップで進む) */
 try{$m('msg').addEventListener('click',function(){var S=G.scene;if(G.phase==='rev'&&S&&S.revNext)S.revNext()})}catch(e){}
-/* ---- チケットを選ぶ(物としての券2枚から1枚を取る)。画面は英文だけ。説明文は置かない ---- */
+/* ---- チケットを選ぶ(物としての券2枚から1枚を取る) ----
+   タスク221(キング決定 2026-12-14): どちらを選ぶか考えさせる表示。カタカナ名・世界一周・その券だけの決まり(大きく)・2枚に共通の決まり(下に1行)。
+   数字は公式で確認できたものだけ(tour-src/pick221_data.py。出典と確認日は docs/pm/deliverables/221-report-v1.md)。選ぶしくみ(save.win.tk・窓口へ)は 188 のまま */
+var PICK221=/*PICK221*/null;
 function pickLeg(tk){try{var L=TRIP.LEGS[tk][0];return L[0]+' → '+L[1]}catch(e){return tk==='star'?'HND → NBO':'HND → DOH'}}
 var PICKCARDS=[['star','STAR ALLIANCE'],['ow','oneworld Explorer']];
 function pickRun(S){
  var sid=G.sid;G.phase='pick';
  applyCtx({bg:S&&S.d&&S.d.bg||'sage',who:'Lulu',sp:'lulu',hero:'blue',lulu:'plain',gold:0});
  var en='Which ticket, King?';setMsgInstant(en,'Lulu');spSay=true;say(en,.95,1.35,function(){spSay=false});
- clearPanel();var box=el('div','tkpick'),used=false;
- PICKCARDS.forEach(function(c){var b=el('button','tkc tkc-'+c[0]);b.type='button';b.dataset.tk=c[0];
-  b.appendChild(el('span','tkn',c[1]));b.appendChild(el('span','tkr','Round the World'));b.appendChild(el('span','tkl',pickLeg(c[0])));
+ clearPanel();var P=PICK221||{},wrap=el('div','tkwrap'),box=el('div','tkpick'),used=false;
+ if(P.q)wrap.appendChild(el('div','tkq',P.q));
+ PICKCARDS.forEach(function(c){var b=el('button','tkc tkc-'+c[0]),D=(P.cards||{})[c[0]];b.type='button';b.dataset.tk=c[0];
+  b.appendChild(el('span','tkn',c[1]));
+  if(D){b.appendChild(el('span','tkk',D.kana));b.appendChild(el('span','tkr',D.rtw+'／'+D.rtwj))}else b.appendChild(el('span','tkr','Round the World'));
+  b.appendChild(el('span','tkl',pickLeg(c[0])));
+  if(D){var f=el('span','tkf');f.appendChild(el('span','tkfk',D.key));f.appendChild(el('span','tkfv',D.val));b.appendChild(f)}
   b.addEventListener('click',function(){if(used||G.sid!==sid||G.phase!=='pick')return;used=true;stopSay();spSay=false;
    box.classList.add('took');b.classList.add('take');
+   if(S&&S.d&&S.d.view){later(1200,function(){if(G.sid===sid)showMap()});return}   /* 221: チェックモードの見るだけ(記録は変えない) */
    var W=save.win;if(!W||typeof W!=='object'||W.done){W=save.win={step:0,m:{},cont:5,pick:null,ver:2,vis:0,dd:(W&&W.dd)?1:0,dk:(W&&W.dk)?1:0,rr:(W&&W.rr)?1:0,rrv:(W&&W.rrv)||0}}
    W.tk=c[0];storeSave();try{Snd.fx('sparkle')}catch(e){}
    later(900,function(){if(G.sid!==sid)return;G.phase='picked';
     if(S&&S.vid==='win_pick'){winRun();return}   /* 窓口で選んだ(古いセーブ): そのまま窓口の流れへ */
     winStart()})});
   box.appendChild(b)});
- panel.appendChild(box)}
+ wrap.appendChild(box);
+ if(P.both&&P.both.length)wrap.appendChild(el('div','tkboth','どちらも：'+P.both.join('・')));
+ panel.appendChild(wrap)}
 function pickScene(S){pickRun(S)}

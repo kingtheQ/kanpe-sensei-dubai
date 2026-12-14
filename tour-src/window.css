@@ -25,3 +25,17 @@
 .tkc .tkl{font-size:14px;font-weight:700;margin-top:auto}
 .tkc:focus-visible,.tkc:hover{transform:translateY(-4px)}
 .tkpick.took .tkc{opacity:.25}.tkpick.took .tkc.take{opacity:1;transform:translateY(-14px)}
+/* タスク221: チケットの比較(どちらを選ぶか考えさせる)。カタカナ名・その券だけの決まりを大きく・共通の決まりは下に1行 */
+.tkwrap{display:flex;flex-direction:column;gap:6px;padding:2px 0}
+.tkq{text-align:center;font-size:15px;font-weight:800;color:#ffe9a8;letter-spacing:.04em}
+.tkc{max-width:190px;gap:2px;padding:8px 8px 8px 10px}
+.tkc .tkk{font-size:11px;font-weight:700;color:#3a2a14;line-height:1.25;overflow-wrap:anywhere}
+.tkc .tkf{display:flex;flex-direction:column;align-self:stretch;margin-top:4px;padding:5px 6px;background:#fff;border:2px solid #2a1a10;border-radius:4px}
+.tkc-star .tkf{border-color:#c8182a}.tkc-ow .tkf{border-color:#143fb0}
+.tkc .tkfk{font-size:11px;font-weight:700;color:#5a4a2c}
+.tkc .tkfv{font-size:19px;font-weight:900;line-height:1.15;color:#10131f}
+.tkc .tkl{margin-top:2px}
+.tkboth{text-align:center;font-size:12px;color:#d9d4c6}
+/* タスク221: 賢者の広間の背景は少し縮めて(幅88%)、下のチケットが見やすい高さに上げる */
+body.sage221 #sceneA{width:88%;margin:0 auto}
+body.sage221 .stage{background:#0d1030}
