@@ -62,7 +62,7 @@ def ovtext(q):
     t = q.evaluate("()=>[].map.call(document.querySelectorAll('.trip-ov,.sr-ov'),function(o){return o.innerText}).join('\\n')"); TEXTS.append(t); return t
 def tapov(q, wait=350):
     q.evaluate("()=>{var a=document.querySelectorAll('.trip-ov');var o=a[a.length-1];if(o)o.click()}"); q.wait_for_timeout(wait)
-def ref(q): return q.evaluate("()=>{var o=document.querySelector('.sr-ov');if(!o)return null;var c=o.querySelector('.sr-clock');return {staff:(o.querySelector('.sr-staff')||{}).textContent||'',lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):'',clock:c?c.textContent:'',until:c?c.getAttribute('data-until'):'',fs:c?parseFloat(getComputedStyle(c).fontSize):0,all:o.innerText}}")
+def ref(q): return q.evaluate("()=>{var o=document.querySelector('.sr-ov');if(!o)return null;var c=o.querySelector('.sr-tk'),cn=c&&c.querySelector('.sr-tk-n'),cd=c&&c.querySelector('.sr-tk-dt');return {staff:(o.querySelector('.sr-staff')||{}).textContent||'',lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):'',clock:cn?cn.textContent.replace(/^NOW /,''):'',until:c?c.getAttribute('data-until'):'',fs:cd?parseFloat(getComputedStyle(cd).fontSize):0,fsn:cn?parseFloat(getComputedStyle(cn).fontSize):0,dep:cd?cd.textContent:'',arr:c?c.getAttribute('data-arrived'):'',all:o.innerText}}")
 def closeref(q):
     for _ in range(3): q.evaluate("()=>{var o=document.querySelector('.sr-ov');if(o)o.click()}"); q.wait_for_timeout(250)
 def view(q): return q.evaluate("()=>({v:OM198.view(),at:OM198.at(),scene:__E('G.scene?G.scene.pl.id:null')})")
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
         tapspot(q, dp[0]['id']); r = ref(q)
         how = 'train' if code in ('FCO', 'ZRH', 'FRA') else 'flight'
         chk('%s (3) 到着した日に出発へ: スタッフが断り、時刻を言う(%s)' % (code, '駅' if how == 'train' else '空港'), bool(r) and bool(re.search(r'\d{1,2}:\d\d [AP]M (today|tomorrow)', r['staff'])) and 'twenty-four hours' in r['staff'].lower(), r)
-        chk('%s (3) 大きいデジタル時計(いまの都市の時刻)が出て、台詞の時刻と並ぶ' % code, bool(r) and bool(CLOCK.match(r['clock'])) and r['fs'] >= 28 and bool(CLOCK.match(r['until'] or '')) and (r['until'] in r['staff']), r)
+        chk('%s (3) チケット(タスク241): 出発できる時刻が大(28px以上)・いまの時刻は小(出発の半分以下)・着いた時刻あり・台詞の時刻と同じ' % code, bool(r) and bool(CLOCK.match(r['clock'])) and r['fs'] >= 28 and 0 < r['fsn'] <= r['fs'] / 2 and bool(CLOCK.match(r['arr'] or '')) and r['dep'] == r['until'] and bool(CLOCK.match(r['until'] or '')) and (r['until'] in r['staff']), r)
         if r: TEXTS.append(r['all'])
         closeref(q)
         chk('%s (3) 断られても地図のまま(日は続く)' % code, ref(q) is None and view(q)['v'] == 'map' and st(q)['c']['n'] == 0 and st(q)['ph'] == 'day', view(q))

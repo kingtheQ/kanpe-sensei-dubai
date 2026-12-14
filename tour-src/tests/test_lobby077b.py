@@ -48,6 +48,9 @@ def go(pg):
 def wait_map(pg, ms=20000):
     try: pg.wait_for_function("__T.G.view==='map'", timeout=ms); return True
     except Exception: return False
+def wait_lobby(pg, ms=20000):   # タスク241: ロビーから入った場面は、終わるとロビー(hsong のハブ)に戻る
+    try: pg.wait_for_function("__T.G.view==='scene'&&__T.G.phase==='hub'&&__T.G.scene&&__T.G.scene.pl.id==='hsong'", timeout=ms); return True
+    except Exception: return False
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
     pg = newpage(br); go(pg)
@@ -102,7 +105,7 @@ with sync_playwright() as pw:
     chk('ストリップが動く: カーテン領域・上部の明かり領域が時間で変わる(画素数)', chg_c > 50 and chg_l > 50, (chg_c, chg_l))
     pg.click('button.btn.go'); pg.wait_for_timeout(500)
     chk('GO！のあと台詞(英語)が表示(バーテンダーの1行目。読み上げなし。タスク218)', msgt(pg) == 'Good evening. What can I get you?' and 'Good evening. What can I get you?' not in pg.evaluate("window.__say"))
-    chk('場面が終わるとマップに戻る', wait_map(pg))
+    chk('場面が終わるとロビーに戻る(タスク241)', wait_lobby(pg))
     said = [s_ for s_ in pg.evaluate("window.__say") if s_ in [l['en'] for l in song_data.BAR_SCENE['lines']]]
     chk('バーの台詞は全員無音(ナイロビのホテルまわり5場面は全員文字だけ。タスク140・218)', said == [], said)
     chk('エラーなし・保存の記録(save.seen)と保存キーを増やさない', pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], (seen0, keys0))
@@ -117,15 +120,15 @@ with sync_playwright() as pw:
     pg.evaluate("()=>{__T.save.go={}}"); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1200)
     chk('チェックモード: ロビー(hsong)からバーを選ぶと nbo_bar1(絵 nbar)に入る', ok and pg.evaluate("[__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]") == ['nbo_bar1', 'nbar'])
     pg.click('button.btn.go'); pg.wait_for_timeout(400)
-    chk('チェックモード: 台詞も進む・終わるとマップ・エラーなし', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
+    chk('チェックモード: 台詞も進む・終わるとロビー(タスク241)・エラーなし', msgt(pg).startswith('Good evening') and wait_lobby(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close()
     # ---- 背景が読めなくても詰まらない(いつものドットのロビーに戻る保険) ----
     pg = newpage(br); pg.route('**/nairobi-balcony-bar-v1.png', lambda r: r.abort()); go(pg); pg.evaluate("()=>{__T.save.go={}}"); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
-    chk('バーの背景が読めなくても、台詞が出て最後まで進みマップに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
+    chk('バーの背景が読めなくても、台詞が出て最後まで進みロビーに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_lobby(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close()
     # ---- バーテンダーの絵だけ読めなくても詰まらない ----
     pg = newpage(br); pg.route('**/tk-bartender.png', lambda r: r.abort()); go(pg); pg.evaluate("()=>{__T.save.go={}}"); pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(1000); pg.click('button.btn.go'); pg.wait_for_timeout(400)
-    chk('バーテンダーの絵が読めなくても、台詞が出て最後まで進みマップに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_map(pg) and pg.evaluate('window.__errs') == [])
+    chk('バーテンダーの絵が読めなくても、台詞が出て最後まで進みロビーに戻る(エラーなし)', msgt(pg).startswith('Good evening') and wait_lobby(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close(); br.close()
 print('FAILED: %s' % bad if bad else 'ALL OK')
 sys.exit(1 if bad else 0)

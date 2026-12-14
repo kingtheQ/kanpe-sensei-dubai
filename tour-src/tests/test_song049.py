@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     pg = newpage(br); pg.goto(base + '/tour/index.html'); pg.wait_for_timeout(1200)
     pg.mouse.click(215, 450); pg.wait_for_timeout(800)
     ids = pg.evaluate("__T.PLACES_NARR.map(function(p){return p.id})")
-    chk('到着タブのタクシーのあとにホテルのロビー hsong がある(タスク051でそのあとにホテルの部屋 hroom が増えた)', ids == ['immig', 'bag', 'sim', 'taxi', 'hsong', 'hroom'], ids)
+    chk('到着タブのタクシーのあとにホテルのロビー hsong がある(タスク051でそのあとにホテルの部屋 hroom が増えた)', ids == ['immig', 'bag', 'sim', 'taxi', 'hsong'], ids)   # タスク241: hroom は地図から外し、ロビーの選択肢に
     pl = pg.evaluate("(function(){var p=__T.PBY.hsong;return [p.v.length,p.listen,p.name,p.tip[0]]})()")
     chk('場面の数は空(完了条件・場面の数に入らない)・実名のホテル名', pl[0] == 0 and pl[1] is None and pl[3] == 'Villa Rosa Kempinski', pl)
     # 順に開く: 入国審査を遊ぶ前は鍵がかかっている(到着のあと)
@@ -107,9 +107,9 @@ with sync_playwright() as pw:
     chk('曲が終わると歌手のあいさつ(英語・読み上げ)に進む', waitmsg('Thank you for listening', 9000))
     for i, k in enumerate(['That was beautiful', 'Asante! It was a wonderful song', 'Sleep well']):
         chk('つづく台詞(%d): %s' % (i + 1, k), waitmsg(k, 5000))
-    try: pg.wait_for_function("__T.G.view==='map'", timeout=8000)
+    try: pg.wait_for_function("__T.G.phase==='hub'", timeout=8000)
     except Exception: pass
-    chk('やりとりが終わるとマップに戻る', pg.evaluate("__T.G.view") == 'map')
+    chk('やりとりが終わるとロビーに戻る(タスク241)', pg.evaluate("[__T.G.view,__T.G.phase,__T.G.scene.pl.id]") == ['scene', 'hub', 'hsong'])
     say = [x for x in pg.evaluate("window.__say") if x.startswith(('Thank you for', 'That was', 'Asante'))]
     chk('歌のあとのやりとりは歌手・ルル・キングとも無音(ナイロビのホテルまわり5場面は全員文字だけ。タスク140・218)', say == [], say)
     chk('歌手の場面でマイク・発音の保存(kanpe-pron-v1)を作っていない', pg.evaluate("localStorage.getItem('kanpe-pron-v1')") is None)

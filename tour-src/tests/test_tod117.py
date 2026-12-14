@@ -24,7 +24,7 @@ for pid, tb in tod_data.HUB_TABLES.items():
 H = tod_data.HUB_TABLES['hsong']
 chk('ロビー: プール=朝・昼は静かなプール(nbo_pool)/夕・夜はショータイム(nbo_show)', [H['nbo_pool'][s] for s in SL] == ['nbo_pool', 'nbo_pool', 'nbo_show', 'nbo_show'])
 chk('ロビー: Balcony Bar=夕・夜は会話(nbo_bbar)/朝・昼は静かな版(nbo_bar_q)', [H['nbo_bbar'][s] for s in SL] == ['nbo_bar_q', 'nbo_bar_q', 'nbo_bbar', 'nbo_bbar'])
-chk('ロビーの選択肢は場所名(英文)だけ。イベント名(show 等)を出さない', [m[0] for m in song_data.LOBBY_HUB['menu']] == ['The swimming pool', 'The Balcony Bar'] and not any(re.search(r'show|event|concert', m[0], re.I) for m in song_data.LOBBY_HUB['menu']))
+chk('ロビーの選択肢は場所名(英文)だけ。イベント名(show 等)を出さない', [m[0] for m in song_data.LOBBY_HUB['menu']] == ['The swimming pool', 'The Balcony Bar', 'Our room'] and not any(re.search(r'show|event|concert', m[0], re.I) for m in song_data.LOBBY_HUB['menu']))
 JA = re.compile(r'[぀-ヿ一-鿿]')
 chk('静かな版(バー)の台詞は英語だけ・入りの1行だけ日本語', all(not JA.search(l['en']) for l in song_data.BARQ_SCENE['lines']) and JA.search(song_data.BARQ_SCENE['intro']) is not None)
 # 表の前に到達できた場面(旧ロビーの3択: show・pool・bar)が、いまの表のどこかの時間帯で必ず出る
@@ -67,6 +67,9 @@ def go_lobby(pg):
 def wait_map(pg, ms=20000):
     try: pg.wait_for_function("__T.G.view==='map'", timeout=ms); return True
     except Exception: return False
+def wait_lobby(pg, ms=20000):   # タスク241: ロビーから入った場面は、終わるとロビー(hsong のハブ)に戻る
+    try: pg.wait_for_function("__T.G.view==='scene'&&__T.G.phase==='hub'&&__T.G.scene&&__T.G.scene.pl.id==='hsong'", timeout=ms); return True
+    except Exception: return False
 def diff(im, fn, box):
     ref = Image.open(os.path.join(ART, fn)).convert('RGB'); a = np.array(im).astype(int)[box[1]:box[3], box[0]:box[2]]; b = np.array(ref).astype(int)[box[1]:box[3], box[0]:box[2]]
     return round(float(np.abs(a - b).mean()), 2)
@@ -84,7 +87,7 @@ with sync_playwright() as pw:
         pg = newpage(br, HOURS[s]); go_lobby(pg)
         seen0 = pg.evaluate("JSON.stringify(__T.save.seen)"); keys0 = sorted(pg.evaluate("Object.keys(localStorage)"))
         chk('[%s] 現地%d時 → 時間帯 %s(ロビー・TRIP.hourNow の実時計で判定)' % (s, HOURS[s], s), pg.evaluate("__T.TOD.now()") == s, pg.evaluate("__T.TOD.now()"))
-        chk('[%s] ロビーの選択肢は場所名(英文)だけ + もどる' % s, labels(pg) == ['The swimming pool', 'The Balcony Bar', 'マップに もどる'], labels(pg))
+        chk('[%s] ロビーの選択肢は場所名(英文)だけ + もどる' % s, labels(pg) == ['The swimming pool', 'The Balcony Bar', 'Our room', 'マップに もどる'], labels(pg))
         chk('[%s] ロビーの挨拶は時間帯に合う(表示と読み上げ)' % s, msgt(pg) == tod_data.LOBBY_GREET[s] and tod_data.LOBBY_GREET[s] in pg.evaluate("window.__say"), msgt(pg))
         # プール
         pg.click('button.dq:nth-child(1)'); pg.wait_for_timeout(1000)
@@ -102,7 +105,7 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(400); pg.evaluate("document.querySelector('button.btn.sub').click()"); pg.wait_for_timeout(500)
             want2 = 'The pool looks beautiful in the morning.' if s == 'm' else 'The pool looks beautiful in the sun.'
             chk('[%s] 2番目の台詞は時間帯の言い替え(night の台詞のまま出さない)' % s, msgt(pg) == want2, msgt(pg))
-            chk('[%s] 静かな版は終わるとマップへ戻る(行き止まりなし)' % s, wait_map(pg))
+            chk('[%s] 静かな版は終わるとロビーへ戻る(行き止まりなし・タスク241)' % s, wait_lobby(pg))
         else:
             chk('[%s] プール → ショータイム nbo_song(夜版の背景 npool)' % s, sc == ['nbo_song', 'npool'], sc)
             pg.click('#exitBtn'); pg.wait_for_timeout(400)
@@ -116,7 +119,7 @@ with sync_playwright() as pw:
             chk('[%s] art nbarQ: バーテンダー・ストリップなし、ルルとキングだけ' % s, 'bartender' not in q and 'strips' not in q and set(q['hall'].keys()) == {'lulu', 'king'})
             chk('[%s] 入りの1行(日本語)' % s, 'だれもいない' in msgt(pg), msgt(pg))
             pg.click('button.btn.go'); pg.wait_for_timeout(500)
-            chk('[%s] 台詞が出て(英語・読み上げなし)、終わるとマップへ戻る' % s, msgt(pg) == 'Nobody is here, King.' and wait_map(pg))
+            chk('[%s] 台詞が出て(英語・読み上げなし)、終わるとロビーへ戻る' % s, msgt(pg) == 'Nobody is here, King.' and wait_lobby(pg))
             said = [t for t in pg.evaluate("window.__say") if t in [l['en'] for l in song_data.BARQ_SCENE['lines']] + ['It is still early. The bar looks closed.']]
             want = [l['en'] for l in song_data.BARQ_SCENE['lines']]
             if s == 'm': want[1] = 'It is still early. The bar looks closed.'
@@ -124,7 +127,7 @@ with sync_playwright() as pw:
         else:
             chk('[%s] Balcony Bar → 会話 nbo_bar1(絵 nbar)' % s, sc == ['nbo_bar1', 'nbar'], sc)
             pg.click('button.btn.go'); pg.wait_for_timeout(500)
-            chk('[%s] バーテンダーの挨拶 Good evening(夕・夜に合う)・終わるとマップ' % s, msgt(pg) == 'Good evening. What can I get you?' and wait_map(pg))
+            chk('[%s] バーテンダーの挨拶 Good evening(夕・夜に合う)・終わるとロビー' % s, msgt(pg) == 'Good evening. What can I get you?' and wait_lobby(pg))
         chk('[%s] エラーなし・保存の記録(save.seen)と保存キーを増やさない' % s, pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], pg.evaluate('window.__errs'))
         pg.context.close()
     # ---- (5) 到達不能ゼロ: ロビーで実際に入れた場面の和集合 ----

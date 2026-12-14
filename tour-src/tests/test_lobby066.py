@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     chk('照明ストリップは(0,0)・曲に同期(beat)・きらめきは(56,484)', [(q['x'], q['y'], q.get('sync')) for q in A['strips']] == [(56, 484, None), (0, 0, 'beat')], A['strips'])
     # ---- ロビー(通常版) ----
     hs = pg.evaluate("(function(){var p=__T.PBY.hsong;return [!!p.hub,!!p.listen,p.menu.map(function(m){return m[0]}),p.hubBg]})()")
-    chk('ロビーは場所2つの案内(hub・タスク117)・歌の場面そのものではない', hs[0] is True and hs[1] is False and hs[2] == ['The swimming pool', 'The Balcony Bar'], hs)
+    chk('ロビーは場所2つの案内(hub・タスク117)・歌の場面そのものではない', hs[0] is True and hs[1] is False and hs[2] == ['The swimming pool', 'The Balcony Bar', 'Our room'], hs)
     chk('ロビーの選択肢は英文だけ(日本語を足さない)', all(re.search(r'[぀-ヿ一-鿿]', m) is None for m in hs[2]))
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1800)
     chk('ロビー: 絵の設定は nlobby・歌手(singer)は出ない・スタッフ(tk-clerk)が立つ', pg.evaluate("[__T.artIdFor(__T.G.scene),!!__T.ART.nlobby.hall.sage,__T.ART.nlobby.hall.clerk.n]") == ['nlobby', False, 'tk-clerk'], pg.evaluate("__T.artIdFor(__T.G.scene)"))
@@ -130,9 +130,9 @@ with sync_playwright() as pw:
         except Exception: return False
     chk('曲が終わると歌手のあいさつ(049のまま)', waitmsg('Thank you for listening', 12000))
     for i, k in enumerate(['That was beautiful', 'Asante! It was a wonderful song', 'Sleep well']): chk('つづく台詞(%d): %s' % (i + 1, k), waitmsg(k, 5000))
-    try: pg.wait_for_function("__T.G.view==='map'", timeout=8000)
+    try: pg.wait_for_function("__T.G.phase==='hub'", timeout=8000)
     except Exception: pass
-    chk('やりとりが終わるとマップに戻る', pg.evaluate("__T.G.view") == 'map')
+    chk('やりとりが終わるとロビーに戻る(タスク241)', pg.evaluate("[__T.G.view,__T.G.phase,__T.G.scene.pl.id]") == ['scene', 'hub', 'hsong'])
     chk('エラーなし(通し)', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
     ctx.close()
     # ---- 絵が読めなかったとき ----

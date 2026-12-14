@@ -111,10 +111,13 @@ ARR = [
  place('taxi', 'タクシー・Uber', 'hall', 69, 86, '🚕', ['タクシー乗り場とライドシェア', '市内へ・料金は架空'], ['nbo_taxi1', 'nbo_taxi2']),
 # ホテルのロビー(タスク066: 通常版=スタッフの案内の3択 hub。ショータイムを選ぶとプールサイドの歌場面 nbo_song へ。049/060では歌場面そのものだった): 聴くだけの場面。v は空 = 到着の完了条件・場面の数・保存の記録(save.seen)に入らない(任意)。到着の場所を上から順に開く決まりで、タクシーのあとに開く
  place('hsong', 'ホテルのロビー', 'hotel', 27, 46, '🏨', ['Villa Rosa Kempinski', 'スタッフの案内で、ショータイムへ'], [],
-       hub=True, hubBg='nlobby', hubHero='blue', hubEn=song_data.LOBBY_HUB['en'], hubEnBy=tod_data.LOBBY_GREET, hubMsg=song_data.LOBBY_HUB['msg'], menu=song_data.LOBBY_HUB['menu'],
+       hub=True, hubBg='nlobby', hubHero='blue', hubEn=song_data.LOBBY_HUB['en'], hubEnBy=tod_data.LOBBY_GREET, hubMsg=song_data.LOBBY_HUB['msg'], menu=song_data.LOBBY_HUB['menu'], hubBack=song_data.LOBBY_HUB['back'],
        tbl=tod_data.HUB_TABLES['hsong']),   # タスク117: 場所×時間帯(プール=朝昼 静か/夕夜 ショー、Balcony Bar=夕夜 会話/朝昼 閉まっている)
 # ホテルの部屋(タスク051): 到着の夜、部屋で休む場面。hsong と同じホテル。v は空 = 到着の完了条件・場面の数・保存の記録(save.seen)に入らない(任意・休憩)。hsong の次に開く(下の lockedPlace の補正)
- place('hroom', 'ホテルの部屋', 'hotel', 27, 25, '🛏️', ['Villa Rosa Kempinski', '部屋で休む'], [], rest='nbo_room')]
+]
+# タスク241(キング 2026-12-15「部屋はロビーの選択肢の中に入れる」): ホテルの部屋は地図の場所から外し、ロビー(hsong)の選択肢「Our room」から入る。
+# 場面 nbo_room(roomRest)は今のまま使うので、場所の定義 hroom は PBY(場所の索引)にだけ残す(地図・タブ・一覧・MODES には出さない)
+NROOM = [place('hroom', 'ホテルの部屋', 'hotel', 27, 25, '🛏️', ['Villa Rosa Kempinski', '部屋で休む'], [], rest='nbo_room')]
 # ナイロビの滞在(観光。タスク058): サファリ・マサイマーケット。滞在3日の3日目(市場)・4日目(サファリ)。trip.js の ROWS / GROUPS で日に置く。タブは「滞在」。
 # どちらも nbo_ の場面で conv=1(053の分かれ目の型)。空港の完了条件(PLACES_AIR)には入らない(世界マップのクリアの印は今までどおり空港の場所だけ)
 STAY = [
@@ -692,9 +695,9 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(diag)s
 %(ev)s
 %(win)s
-var PLACES_SAGE=%(sage)s,PLACES_HDEP=%(hdep)s,PLACES_HRET=%(hret)s,PLACES_NARR=%(arr)s,PLACES_NSTAY=%(stay)s,PLACES_NAIR=%(air)s,PLACES_NDEP=%(dep)s,PLACES_EIKAI=%(eikai)s,PLACES_CAMP=%(camp)s;
+var PLACES_SAGE=%(sage)s,PLACES_HDEP=%(hdep)s,PLACES_HRET=%(hret)s,PLACES_NARR=%(arr)s,PLACES_NSTAY=%(stay)s,PLACES_NAIR=%(air)s,PLACES_NDEP=%(dep)s,PLACES_EIKAI=%(eikai)s,PLACES_CAMP=%(camp)s,PLACES_NROOM=%(nroom)s;
 PLACES_AIR=PLACES_NAIR;
-PLACES_SAGE.concat(PLACES_HDEP,PLACES_HRET,PLACES_NARR,PLACES_NSTAY,PLACES_NAIR,PLACES_NDEP,PLACES_EIKAI,PLACES_CAMP).forEach(function(p){PBY[p.id]=p});
+PLACES_SAGE.concat(PLACES_HDEP,PLACES_HRET,PLACES_NARR,PLACES_NSTAY,PLACES_NAIR,PLACES_NDEP,PLACES_EIKAI,PLACES_CAMP,PLACES_NROOM).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 function hdepOn(){try{return !!save.ticket&&TRIP.departPending()}catch(e){return false}}
 function hretOn(){try{return !!save.ticket&&TRIP.retToday()}catch(e){return false}}   /* 28日目の羽田(059): 落とし物を返す日をあそぶ時 */   /* 1日目の羽田の出発をあそぶ時(券を買った・まだ羽田) */
@@ -1642,6 +1645,12 @@ SHARED = [
   "var he=TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1,null,plh.id==='sage'?'sage':undefined)}"),
  ("plh.menu.forEach(function(m){item(m[0],save.seen[m[1]],function(){runStory(m[1])})});",
   "plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv],function(){runStory(rv)})});"),
+ # タスク241(キング 2026-12-15): ロビー(hsong)は、プール・バー・部屋のどれかが終わるとロビーに戻る。行った所に ✓、まだの所を最初に選んだ状態に、
+ # 戻ってきたときはスタッフの一言を「Welcome back. Where would you like to go next?」(plh.hubBack)に。印は今の遊びの間だけ(保存キーは足さない)。ロビー以外のハブは今のまま
+ ("var he=TOD.hubEn(plh);if(he){msgText.textContent=he;",
+  "var he=(window.__lob241&&__lob241.back(plh))||TOD.hubEn(plh);if(he){msgText.textContent=he;"),
+ ("plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv],function(){runStory(rv)})});",
+  "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv]||(window.__lob241&&__lob241.done(plh,m[1])),function(){runStory(rv)})});"),
  # 新しい会話の流れ(タスク061): この場面(d.flow2)だけ、おてほんボタンを置かず、発音の数値・判定の文字を出さない。他の場面は今のまま
  ("row.appendChild(demo);\n demo.addEventListener('click',", "if(blind)row.appendChild(demo);\n demo.addEventListener('click',"),   # タスク197: おてほんボタンは全場面で置かない(決定061)。耳学モードの🔊(文字なしで聞き直す唯一の手段)だけ残す
  ("stat.className='stat ok';stat.textContent=(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}\n  stat.className='stat ng';stat.textContent=hideNum()?'':cnt+'  7割未満';onFail()}",
@@ -2070,13 +2079,14 @@ def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差
     o = rep(o, "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene)return false;", "function npcHide(){if(!(PREF.mode>=1)||G.camp||!G.scene||(G.scene.d&&G.scene.d.camp78))return false;")
     o = rep(o, "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&", "function cueBlind(T){return (PREF.mode===2||(PREF.mode===3&&G.tries<2)||(PREF.mode===4&&G.tries<1))&&!G.camp&&!(G.scene&&G.scene.d&&G.scene.d.camp78)&&")
     o = rep(o, "function showMap(){\n G.view='map';", "function showMap(){\n if(typeof gsOff==='function')gsOff();\n G.view='map';")
+    o = rep(o, "function showMap(){\n if(typeof gsOff==='function')gsOff();", "function showMap(){\n if(window.__lob241)__lob241.drop();\n if(typeof gsOff==='function')gsOff();")   # タスク241: 外(マップ)へ出たら、ロビーへ戻る印を消す
     o = break184_patches(o)
     o = ja223_patches(o)
     return o
 
 # ---------- ナイロビ(tour/index.html) ----------
 dn = dict(sub('sage_')); dn.update(sub('ticket_')); dn.update(sub('win_')); dn.update(sub('nbo_')); dn.update(sub('hnd_')); dn.update(sub('camp_'))
-main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HND_DEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), ids=J(TOUR_IDS))
+main = MAIN % dict(dlg=J(dn), sp=SPJS + SPW, bg=BGJS + BGN, world=WORLDJS, voice=VOICEJS, diag=DIAGJS, ev=EVJS, win=WINJS, sage=J(SAGE), arr=J(ARR), stay=J(STAY), air=J(AIR), dep=J(NDEP), hdep=J(HND_DEP), hret=J(HRET), eikai=J(EIKAI), camp=J(CAMP), nroom=J(NROOM), ids=J(TOUR_IDS))
 main += _rd('check.js', main, 'nbo')
 main += art_js('assets/art/', "function artIdFor(S){var g=S&&S.d&&S.d.bg,h=S&&S.hub&&S.ctx&&S.ctx.bg,v=String(S&&S.vid||''),k=/2$/.test(v)?'2':'1';if(g==='rtdesk')return'deskrtw';if(v==='nbo_ev_shop1')return'nzakka';if(/^nbo_/.test(v)){if(g==='checkinQ')return'ncheckin'+k;if(g==='security')return'nsec'+k;if(g==='duty')return'nduty'+k;if(g==='lounge')return'nlounge'+k;if(g==='gate')return'ngate'+k;if(g==='cabinQ')return'cabinQ';if(g==='javaK')return'javaK';if(g==='artK')return'artK'}if(/^hnd_/.test(v)){if(g==='checkinT')return'hcheckin_st';if(g==='checkinQ')return'hcheckin_ow';if(g==='security')return'hsec';if(g==='immigH')return'hexit';if(/^hnd_plane_/.test(v)){if(g==='cabinQ')return'hcabin_ow';if(g==='cabinT')return'hcabin_st'}}if(/^doh_/.test(v)&&g==='dimmig')return v==='doh_immig2'?'dimmig2':'dimmig';if(/^hnd_ev_ca_/.test(v))return 'cabinseat';if(/^hnd_ev_meal_/.test(v))return 'cabinmeal';if(g==='eikaiK')return'eikai';if(g==='campK')return'camp';return g==='npool'?'npool':g==='npoolq'?(TOD.isDay()?'npoolD':'npoolq'):g==='nbar'?'nbar':g==='nbarq'?'nbarQ':(h==='nlobby'||g==='nlobby')?'nlobby':g==='nsong'?'nsong':g==='safariK'?'nsafari':g==='marketK'?'nmarket':g==='nroom'?'nroom':g==='sim'?'simshop':(g==='sage'||h==='sage')?'sage':((g==='tdesk'||g==='rtmap')?'ticket':(g==='taxi'?'nairobi':(g==='immig'?'immig':(g==='baggage'?'bagclaim':(g==='hgateOW'?'hgate_ow':(g==='hgateST'?'hgate_st':null))))))}")   # 羽田の出発(タスク067): vid が hnd_ のとき bg checkinQ→hcheckin_ow・security→hsec・immigH→hexit、機内の会話(hnd_plane_)は cabinQ→hcabin_ow・cabinT→hcabin_st(hnd_ev_ca_/hnd_ev_meal_ の cabinseat・cabinmeal は従来どおり)。本編側だけ。# ナイロビ出発まわり(タスク054: bg が checkinQ/security/duty/lounge/gate で vid が nbo_ のとき。羽田・ドーハの同名の bg は対象外。末尾の 2 で2つ目の配置)・羽田の出発ゲート(タスク043。券で絵が出し分け)・賢者の広間(sage_1〜3の会話・賢者のメニュー)・チケット売り場(窓口の全場面 ticket_*・win_*。bg が tdesk か rtmap。タスク041)・ナイロビ到着(タクシー乗り場)・入国審査・手荷物受け取り(bg が baggage。ナイロビだけ。タスク045)
 main += chat_js('hnd', 'assets/art/')   # タスク123: 世界の友達とスマホチャット

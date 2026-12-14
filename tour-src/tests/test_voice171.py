@@ -134,7 +134,7 @@ with sync_playwright() as pw:
             harvest(p, tag + ':' + lb)
             p.evaluate("()=>{try{__T.G.sid++}catch(e){}}")
     p = mk(br, '/tour/?check=1&mr=0')
-    run_rows(p, 'nbo', ['win_decl', 'nbo_pool', 'nbo_show', 'hroom', 'camp_demo1', '【旧デモ】口の形 u-e(合宿)', '【旧デモ】リズムタップ(合宿)'], 9)
+    run_rows(p, 'nbo', ['win_decl', 'nbo_pool', 'nbo_show', 'nbo_room', 'camp_demo1', '【旧デモ】口の形 u-e(合宿)', '【旧デモ】リズムタップ(合宿)'], 9)
     run_rows(p, 'nbo', ['カール 1回目'], 22)
     p.context.close()
     p = mk(br, '/tour/singapore/?check=1&mr=0')

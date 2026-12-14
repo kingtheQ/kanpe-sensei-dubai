@@ -64,6 +64,8 @@ function nbo(name,slot,start){
  /* 時間帯を固定(チェックモードの force と同じ効き目。TOD の外から見える口だけ差しかえる) */
  const T=c('TOD'),SLD={m:1,d:1};
  T.now=()=>slot;T.isDay=()=>!!SLD[slot];T.line=o=>{const t=o&&o.tod&&o.tod[slot];if(!t)return o;const r=Object.assign({},o);Object.assign(r,t);return r};
+ /* タスク241: 部屋のあとの夢(229)は、作り物の DOM では終わらない(同じ所を回り続けてメモリが尽きる)。ここで見るのは部屋の台詞だけなので、夢は「すぐ呼び戻す」だけに差しかえる */
+ c('window.__dreamRoom=function(cb){cb()}');
  const before=B.spoken.length;let err=null;
  try{start(c,B)}catch(e){err=String(e&&e.message||e)}
  /* 台詞を最後まで進める(自動で進むのを待ち、止まっていれば「つぎへ」「GO！」を押す) */

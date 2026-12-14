@@ -56,7 +56,7 @@ var C149={"cities":{"nbo":"ナイロビ・羽田(本編)","doha":"ドーハ","at
 {"v":"doh_sim1","c":"doha","n":"Ooredoo SIM","w":"スタッフの絵の差し替え(d_sim)"},
 {"v":"doh_taxi","c":"doha","n":"タクシー・Doha Metro","w":"スタッフの絵の差し替え(d_taxi)"}]},
 {"n":140,"t":"ルルの光・ホテルの部屋の配置・キングの無音化","st":"done","src":"docs/pm/deliverables/140-lulu-glow-room-kingvoice-report-v1.md","all":[{"t":"ルルの話者ハイライト(声の再生中だけ光る)","r":[{"v":"ticket_star","c":"nbo","n":"チケットをえらぶ"},
-{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","k":"place","p":"hroom"}]}],"rows":[{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","w":"配置: ホテルの部屋は左の床へ(ルル左・キング右) / キングの台詞は文字のみ(無音)","k":"place","p":"hroom"},
+{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","k":"hub","p":"hsong","a":"nbo_room"}]}],"rows":[{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","w":"配置: ホテルの部屋は左の床へ(ルル左・キング右) / キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_room"},
 {"v":"nbo_pool1","c":"nbo","n":"静かなプール","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_pool"},
 {"v":"nbo_bar_q","c":"nbo","n":"バー(朝・昼は閉まっている)","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bar_q"},
 {"v":"nbo_bar1","c":"nbo","n":"バルコニーバル","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bbar"},

@@ -85,7 +85,10 @@ LOBBY_HUB = {
     'en': 'Welcome to the Villa Rosa Kempinski. What would you like to see?',
     'msg': 'ホテルのロビー。受付のスタッフが、ホテルを案内してくれる。',
     # タスク117: 選ぶのは「場所」だけ(イベント名は出さない)。ショータイムはプールの夕・夜の中身。時間帯ごとの行き先は tod_data.HUB_TABLES['hsong']
-    'menu': [['The swimming pool', 'nbo_pool'], ['The Balcony Bar', 'nbo_bbar']],
+    # タスク241(キング 2026-12-15): 部屋はロビーの選択肢の中(地図の場所 hroom は外した)。選んだ場所が終わるとロビーに戻る(「マップに もどる」だけが外へ)
+    'menu': [['The swimming pool', 'nbo_pool'], ['The Balcony Bar', 'nbo_bbar'], ['Our room', 'nbo_room']],
+    # タスク241: プール・バー・部屋から戻ってきたときの、スタッフの一言(最初の 'en' と時間帯のあいさつは入ったときだけ)
+    'back': 'Welcome back. Where would you like to go next?',
     'lines': {
         # プールは場面ができたので、一言は不要(場面の入りから始まる)。
         # バー: 【素材待ちの仮置き】BAR_READY が True になるまでの間だけ使う一言(True になると場面 nbo_bar1 へ行き、この一言は使わない)

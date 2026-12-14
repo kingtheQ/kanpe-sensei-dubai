@@ -55,7 +55,7 @@ SPOTS = {
  # ナイロビ: JKIA(81.7, 55.3)・ヴィラ・ローザ・ケンピンスキー(ウェストランズ 46.9,47.5)・中心街(49.2,49.8)・国立公園(58.8,63.9)
  'nairobi': [
   S('immig', 83, 36, 'JKIA(実測 81.7,55.3)'), S('bag', 74, 40.5, 'JKIA'), S('sim', 83, 45, 'JKIA'), S('taxi', 74, 49.5, 'JKIA', ride='taxi'),
-  S('hsong', 42, 46, 'Villa Rosa Kempinski(ウェストランズ 46.9,47.5)', side='L'), S('hroom', 33, 50.5, 'Villa Rosa Kempinski(46.9,47.5)'),
+  S('hsong', 42, 46, 'Villa Rosa Kempinski(ウェストランズ 46.9,47.5)', side='L'),
   S('market', 47, 58.5, '推定:マサイマーケット(開かれる場所が日で変わるため中心街 49.2,49.8)', ride='taxi'), S('safari', 52, 69, 'ナイロビ国立公園(58.8,63.9)', ride='taxi', side='L', via=[(64, 60.5), (76, 57)]),
   S('java', 83, 59.5, 'JKIA'), S('art', 74, 63.8, 'JKIA'), S('qcheckin', 83, 68.1, 'JKIA'), S('nsec', 74, 72.4, 'JKIA'),
   S('lounge', 83, 76.7, 'JKIA'), S('duty', 74, 81, 'JKIA'), S('gate', 83, 85.3, 'JKIA'), S('qplane', 74, 89.6, 'JKIA(飛び立つ)'),   # 2026-12-14 キングの決定: チェックイン→保安検査→ラウンジ・免税店(道の順もこの順。座標は今までの8か所をそのまま順に使う)

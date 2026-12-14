@@ -136,8 +136,8 @@ with sync_playwright() as pw:
     p = mk(br); to_nairobi(p)
     p.evaluate("()=>{OM198.seen('nbo_eikaiwa1',1);OM198.render(true)}")
     S = p.evaluate("()=>{var S=OM198.states(),ids=OM198.st.spots.map(function(s){return s.id});return {cur:S.cur,ids:ids,a:S.a}}")
-    ix = S['ids'].index('hroom'); ie = S['ids'].index('eikai')
-    chk('3a カフェだけ遊んでも「今のスポット」は先頭(入国審査)のまま・場面のないホテルの部屋は済みにならない・カフェは済み(赤いスタンプ)', S['cur'] == 0 and not S['a'][ix]['done'] and S['a'][ie]['done'] and S['a'][ie]['br'], (S['cur'], S['a'][ix], S['a'][ie]))
+    ix = S['ids'].index('hsong'); ie = S['ids'].index('eikai')   # タスク241: 場面のない場所の例は hroom(地図から外した)ではなくロビー hsong
+    chk('3a カフェだけ遊んでも「今のスポット」は先頭(入国審査)のまま・場面のないホテルのロビーは済みにならない・カフェは済み(赤いスタンプ)', S['cur'] == 0 and not S['a'][ix]['done'] and S['a'][ie]['done'] and S['a'][ie]['br'], (S['cur'], S['a'][ix], S['a'][ie]))
     p.evaluate("()=>{var s=OM198.save();Object.keys(s.seen).forEach(function(k){delete s.seen[k]});OM198.render(true)}")
     p.evaluate("""()=>{OM198.st.spots.forEach(function(S){if(S.id==='eikai')return;var v=(S.p.tkv&&OM198.save().ticket&&S.p.tkv[OM198.save().ticket])||S.p.v;v.forEach(function(x){OM198.seen(x,1)})});OM198.render(true)}""")
     S = p.evaluate("()=>{var S=OM198.states();return {cur:S.cur,n:S.a.length,done:S.a.filter(function(a){return a.done}).length,eik:S.a[S.a.length-1],fut:document.querySelectorAll('#omap .om-spot.future').length}}")

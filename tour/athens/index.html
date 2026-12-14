@@ -2690,7 +2690,10 @@ var TRIP=(function(){
   if(ref.until){var T=untilText(ref.code,ref.until);line=mode==='short'?c.again+' '+SREF.after.replace('{T}',T):c.t24.replace('{T}',T)}   /* 210: スタッフが、出発できる時刻を言う */
   if(ref.kind==='todo'){line=gate?SREF.todoGate:'';lulu=gate?'':SREF.lulu.todo[(s.day+(r.a|0))%SREF.lulu.todo.length]}
   return {mode:mode,line:line,lulu:lulu,c:c,ref:ref}}
- function gateRefusal(){var ref=stayRefusal();if(!ref)return null;var p=srPlan(ref,true);return p.line}
+ var GREF241=null;
+ function gateRefusal(){var ref=stayRefusal();GREF241=null;if(!ref)return null;var p=srPlan(ref,true);GREF241=ref.until?ref:null;return p.line}
+ /* タスク241: 世界マップのゲートで断られたときにも、同じチケットを出す(world/index.html の noFlyToday が呼ぶ)。時刻のない断り(到着の手続き中など)では null */
+ function gateTicket(){return GREF241?tk241(GREF241):null}
  function srSay(who,text,pitch,cb){
   try{
    if(who==='lulu'&&typeof sayLulu==='function')sayLulu(text,(typeof AZV!=='undefined'&&AZV&&AZV.luStd)||1,(typeof PREF!=='undefined'&&PREF.pitch)?Math.min(2,PREF.pitch):1,cb);
@@ -2704,7 +2707,13 @@ var TRIP=(function(){
  +'.sr-txt{flex:1;min-width:0}.sr-staff{margin:0;font-size:clamp(15px,4.4vw,18px);font-weight:800;line-height:1.45}'
  +'.sr-lulu{margin:8px 0 0;font-size:clamp(14px,4.1vw,17px);font-weight:800;line-height:1.4;color:#136a5e}.sr-lulu b{display:block;font-size:10px;letter-spacing:.14em;color:#136a5e}'
  +'.sr-col{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(94vw,430px)}.sr-col .sr-card{width:100%}'
- +'.sr-clock{padding:6px 18px;border:4px solid #2a1a10;border-radius:6px;background:#10131f;color:#ffd23a;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:clamp(30px,10vw,44px);letter-spacing:.06em;line-height:1.1;box-shadow:0 5px 0 #2a1a10;font-variant-numeric:tabular-nums}'
+ /* タスク241(キング 2026-12-15): 24時間ルールで断る場面は、チケットの形で「着いた時刻」と「出発できる時刻」を見せる。出発できる時刻がいちばん大きく、いまの時刻は小さく(下の右) */
+ +'.sr-tk{width:min(94vw,430px);box-sizing:border-box;margin:0 auto;padding:8px 14px 9px;border:4px solid #2a1a10;border-radius:8px;background:#fff6d8;color:#10131f;box-shadow:0 5px 0 #2a1a10;text-align:left;font-family:"Noto Sans","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}'
+ +'.sr-tk-h{display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.16em;color:#27325a;padding-bottom:4px;border-bottom:2px dashed #2a1a10}'
+ +'.sr-tk-l{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:#7a6a40;margin-top:6px}'
+ +'.sr-tk-a{font-size:18px;font-weight:800;line-height:1.25}.sr-tk-w{font-size:14px;font-weight:800;margin-left:6px;color:#27325a}'
+ +'.sr-tk-d{display:flex;align-items:baseline;flex-wrap:wrap;margin-top:2px;padding-top:2px}.sr-tk-dt{font-size:clamp(36px,11.5vw,50px);font-weight:900;line-height:1.05;color:#10131f;letter-spacing:.02em}.sr-tk-d .sr-tk-w{font-size:17px;margin-left:10px}'
+ +'.sr-tk-n{margin-top:6px;padding-top:4px;border-top:2px dashed #2a1a10;font-size:12px;font-weight:700;color:#6b6458;text-align:right}'
  +'.sr-hint{margin-top:4px;font-size:12px;color:#7a6a40;text-align:right;animation:tripbl 1.2s steps(2) infinite}';
  function srPic(box,c){
   var showSP=function(){
@@ -2720,16 +2729,16 @@ var TRIP=(function(){
   var p=srPlan(ref,false);
   if(!document.getElementById('srcss')){var st0=document.createElement('style');st0.id='srcss';st0.textContent=SRCSS;document.head.appendChild(st0)}
   var o=document.createElement('div');o.className='sr-ov';o.setAttribute('role','dialog');o.tabIndex=-1;
-  var card=E('div','sr-card'),pic=E('div','sr-pic'),tx=E('div','sr-txt'),sl=E('p','sr-staff',p.line),hint=E('div','sr-hint','▶'),only=!p.line&&!!p.lulu,ck=0;
-  if(ref.until){var wrap=E('div','sr-col'),cl=E('div','sr-clock');cl.setAttribute('data-until',clockText(ref.code,ref.until));   /* 210: 空港・駅のデジタル時計(いまの都市の時刻)。スタッフの言う時刻と並べて見える */
-   var put=function(){cl.textContent=clockText(ref.code,now210())};put();ck=setInterval(put,1000);wrap.appendChild(cl);wrap.appendChild(card);o.appendChild(wrap);o.classList.add('sr-has')}
+  var card=E('div','sr-card'),pic=E('div','sr-pic'),tx=E('div','sr-txt'),sl=E('p','sr-staff',p.line),hint=E('div','sr-hint','▶'),only=!p.line&&!!p.lulu;
+  if(ref.until){var wrap=E('div','sr-col'),tk=tk241(ref);   /* タスク241: 210 の大きな時計(いまの時刻)をやめ、チケット(着いた時刻・出発できる時刻=大・いまの時刻=小)に */
+   wrap.appendChild(tk);wrap.appendChild(card);o.appendChild(wrap);o.classList.add('sr-has')}
   else o.appendChild(card);
   if(only){var lu0=E('p','sr-lulu');lu0.appendChild(E('b','','LULU'));lu0.appendChild(document.createTextNode(p.lulu));tx.appendChild(lu0);tx.appendChild(hint);card.appendChild(tx)}
   else{card.appendChild(pic);tx.appendChild(sl);tx.appendChild(hint);card.appendChild(tx);srPic(pic,p.c)}
   document.body.appendChild(o);
   var step=only?1:0,done=false,tm=0;
   function stop(){try{if(typeof stopSay==='function')stopSay()}catch(e){}}
-  function close(){if(done)return;done=true;clearTimeout(tm);clearInterval(ck);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);if(showRef.cb){var f=showRef.cb;showRef.cb=null;try{f()}catch(e){}}}
+  function close(){if(done)return;done=true;clearTimeout(tm);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);if(showRef.cb){var f=showRef.cb;showRef.cb=null;try{f()}catch(e){}}}
   function next(){
    if(done)return;clearTimeout(tm);
    if(step===0&&p.lulu){
@@ -2743,6 +2752,22 @@ var TRIP=(function(){
   if(only)srSay('lulu',p.lulu,1,null);
   else srSay(p.c.sp,p.line,pitch,function(){if(p.mode==='short'&&!done&&step===0)tm=setTimeout(close,ref.until?2600:700)});
   return true}
+ /* タスク241: 24時間ルールのチケット。ref.until(出発できる時刻)があるときだけ。着いた時刻 = ref.until − 24時間(stayRef の c.t0)。
+    文字は英語だけ(ARRIVED / YOU CAN DEPART / NOW)。時刻はその都市の時刻(地図のチップ・スタッフの台詞と同じ書き方 clockText)。いまの時刻は1秒ごとに更新し、外されたら止める */
+ function dayWord241(code,ms){var a=cityYmd(code,ms),n=now210();if(a===cityYmd(code,n))return 'today';if(a===cityYmd(code,n+D24))return 'tomorrow';if(a===cityYmd(code,n-D24))return 'yesterday';return ''}
+ function tk241(ref){
+  if(!ref||!ref.until)return null;
+  if(!document.getElementById('srcss')){var st0=document.createElement('style');st0.id='srcss';st0.textContent=SRCSS;document.head.appendChild(st0)}
+  var arr=ref.until-D24,t=E('div','sr-tk'),h=E('div','sr-tk-h');
+  t.setAttribute('data-arrived',clockText(ref.code,arr));t.setAttribute('data-until',clockText(ref.code,ref.until));
+  h.appendChild(E('span','','TICKET'));h.appendChild(E('span','',ref.code));t.appendChild(h);
+  t.appendChild(E('span','sr-tk-l','ARRIVED'));
+  var a=E('div','sr-tk-a',clockText(ref.code,arr)),aw=dayWord241(ref.code,arr);if(aw)a.appendChild(E('span','sr-tk-w',aw));t.appendChild(a);
+  t.appendChild(E('span','sr-tk-l','YOU CAN DEPART'));
+  var d=E('div','sr-tk-d');d.appendChild(E('span','sr-tk-dt',clockText(ref.code,ref.until)));var dw=dayWord241(ref.code,ref.until);if(dw)d.appendChild(E('span','sr-tk-w',dw));t.appendChild(d);
+  var n=E('div','sr-tk-n'),put=function(){n.textContent='NOW '+clockText(ref.code,now210())};put();t.appendChild(n);
+  var was=0,iv=setInterval(function(){if(t.isConnected){was=1;put()}else if(was)clearInterval(iv)},1000);
+  return t}
  /* 「出発」タブを押したとき(build.py が、鍵のかかったタブのブザーの前に呼ぶ)。出したら true(ブザーは鳴らさない) */
  function refuseTab(mode,cb){
   if(mode!=='dep')return false;showRef.cb=cb||null;
@@ -3428,7 +3453,7 @@ var TRIP=(function(){
   calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,restToday:restToday,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
-  stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,STAYREF:SREF,SRKEY:SRKEY,
+  stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
@@ -3597,6 +3622,7 @@ function refreshMap(){
   p.v.forEach(function(v,i){var on=(save.seen[v]||0)>0;dots[i].classList.toggle('on',on);if(on)c0++});n.classList.toggle('done',c0===p.v.length);n.classList.toggle('lock',lockedPlace(p.id))});
  var pips=$m('pips');pips.textContent='';var d=0;PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d++})});for(var i=0;i<TOTALV;i++)pips.appendChild(el('i',i<d?'on':''));pips.appendChild(el('span','pn',d+' / '+TOTALV))}   /* 197: 何の数か分かるよう「3 / 8」を添える(搭乗券の MOVE 3 / 8 と同じ書き方) */
 function showMap(){
+ if(window.__lob241)__lob241.drop();
  if(typeof gsOff==='function')gsOff();
  G.view='map';Snd.go(MODES[MODE].snd);G.sid++;clearTimers();stopSay();G.scene=null;G.camp=null;luHelp=false;luTalk=false;G.phase='idle';speaker=null;
  $m('sceneView').hidden=true;$m('boothView').hidden=true;$m('mapView').hidden=false;refreshBoothBtn();refreshCityBtn();
@@ -5198,10 +5224,10 @@ var box=el('div','dqbox'),plh=G.scene&&G.scene.pl;
  function item(label,seen,fn){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',label));if(seen)b.appendChild(el('span','ok','✓'));b.addEventListener('click',fn);box.appendChild(b)}
 if(plh&&plh.menu){
   setMsgInstant(plh.hubMsg||'どうする？','');
-  var he=TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1,null,plh.id==='sage'?'sage':undefined)}
+  var he=(window.__lob241&&__lob241.back(plh))||TOD.hubEn(plh);if(he){msgText.textContent=he;say(he,.9,1,null,plh.id==='sage'?'sage':undefined)}
   var first=0;
   if(plh.id==='sage'){first=-1;plh.menu.forEach(function(m,i){if(first<0&&!save.seen[m[1]])first=i});if(first<0)first=0}
-  plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv],function(){runStory(rv)})});
+  if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv]||(window.__lob241&&__lob241.done(plh,m[1])),function(){runStory(rv)})});
   item('マップに もどる',0,function(){showMap()});
   dqFinish(box,first);return}
  if(w==='tv'){
@@ -6805,7 +6831,7 @@ var C149={"cities":{"nbo":"ナイロビ・羽田(本編)","doha":"ドーハ","at
 {"v":"doh_sim1","c":"doha","n":"Ooredoo SIM","w":"スタッフの絵の差し替え(d_sim)"},
 {"v":"doh_taxi","c":"doha","n":"タクシー・Doha Metro","w":"スタッフの絵の差し替え(d_taxi)"}]},
 {"n":140,"t":"ルルの光・ホテルの部屋の配置・キングの無音化","st":"done","src":"docs/pm/deliverables/140-lulu-glow-room-kingvoice-report-v1.md","all":[{"t":"ルルの話者ハイライト(声の再生中だけ光る)","r":[{"v":"ticket_star","c":"nbo","n":"チケットをえらぶ"},
-{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","k":"place","p":"hroom"}]}],"rows":[{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","w":"配置: ホテルの部屋は左の床へ(ルル左・キング右) / キングの台詞は文字のみ(無音)","k":"place","p":"hroom"},
+{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","k":"hub","p":"hsong","a":"nbo_room"}]}],"rows":[{"v":"nbo_room","c":"nbo","n":"ホテルの部屋","w":"配置: ホテルの部屋は左の床へ(ルル左・キング右) / キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_room"},
 {"v":"nbo_pool1","c":"nbo","n":"静かなプール","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_pool"},
 {"v":"nbo_bar_q","c":"nbo","n":"バー(朝・昼は閉まっている)","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bar_q"},
 {"v":"nbo_bar1","c":"nbo","n":"バルコニーバル","w":"音声: キングの台詞は文字のみ(無音)","k":"hub","p":"hsong","a":"nbo_bbar"},

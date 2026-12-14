@@ -17,6 +17,7 @@ HUB_TABLES = {
     'hsong': {
         'nbo_pool': {'m': 'nbo_pool', 'd': 'nbo_pool', 'e': 'nbo_show', 'n': 'nbo_show'},
         'nbo_bbar': {'m': 'nbo_bar_q', 'd': 'nbo_bar_q', 'e': 'nbo_bbar', 'n': 'nbo_bbar'},
+        'nbo_room': _all('nbo_room'),   # タスク241: 部屋(nbo_room)は全時間帯で同じ
     },
     # 達人賢者の広間(sage): 3つの話は全時間帯で同じ(会話しかない場所)
     'sage': {'sage_1': _all('sage_1'), 'sage_2': _all('sage_2'), 'sage_3': _all('sage_3')},

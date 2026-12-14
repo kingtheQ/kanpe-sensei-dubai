@@ -104,12 +104,25 @@ function songLyric(){
   if(n!==KARA.n){KARA.n=n;KARA.w.forEach(function(w,j){w.e.classList.toggle('kd',j<n)})}}}
 setInterval(songLyric,60);
 /* ---- ホテルのロビー・通常版(タスク066): 受付のスタッフの案内の3択。ショータイム→プールサイドの歌場面。プール・Balcony Bar→スタッフの一言(英文だけ・読み上げ)を出して、選択にもどる ---- */
+/* タスク241(キング 2026-12-15): ホテルのロビーの選択肢(プール・バー・部屋)は、1つ終わったらロビーに戻る。外(マップ)へ出るのは「マップに もどる」を選んだときだけ。
+   印(行った所の ✓・次に選ぶ所)は今の遊びの間だけ持つ(保存キーは足さない)。ロビーから入ったときだけ戻す(チェック画面などから単独で開いたときは今のまま、マップへ) */
+var lob241={cur:null,done:{},backNext:0,
+ go:function(k){this.cur=k},
+ end:function(){var k=this.cur;this.cur=null;if(!k||!PBY.hsong)return false;this.done[k]=1;this.backNext=1;enterHub(PBY.hsong);return true}};
+window.__lob241={
+ done:function(plh,k){return plh&&plh.id==='hsong'&&!!lob241.done[k]},
+ first:function(plh){var f=0,m=plh.menu||[];for(var i=0;i<m.length;i++){if(!lob241.done[m[i][1]]){f=i;break}}return f},
+ back:function(plh){if(!plh||plh.id!=='hsong'||!lob241.backNext)return null;lob241.backNext=0;return plh.hubBack||null},
+ drop:function(){lob241.cur=null;lob241.backNext=0},
+ state:function(){return {cur:lob241.cur,done:lob241.done,backNext:lob241.backNext}}};
+function leave241(){if(!lob241.end())showMap()}
 window.__lobbyPick=function(vid){
  var pl=G.scene&&G.scene.pl;if(!pl||pl.id!=='hsong'||!SONGSC||!SONGSC.lobby)return false;
- if(vid==='nbo_show'){songListen(pl);return true}
- if(vid==='nbo_pool'&&POOLSC){hearScene(pl,POOLSC);return true}   /* タスク077: プール → 実在の場面 nbo_pool1(静かなプール) */
- if(vid==='nbo_bar_q'&&BARQSC){hearScene(pl,BARQSC);return true}   /* タスク117: 朝・昼のバーは、閉まっている一幕 */
- if(vid==='nbo_bbar'&&BARSC&&SONGSC.barReady){hearScene(pl,BARSC);return true}   /* ★バーの切り替えの口: song_data.py の BAR_READY=True(先に art.js の ART.nbar の PLACEHOLDER 座標を確定し、placeholder:1 の印を外しておく)で場面 nbo_bar1 へ。素材待ちの間は下の一言→メニューに戻る(壊れた場面には行かない) */
+ if(vid==='nbo_show'){lob241.go('nbo_pool');songListen(pl);return true}
+ if(vid==='nbo_room'&&ROOMSC&&PBY.hroom){lob241.go('nbo_room');roomRest(PBY.hroom);return true}   /* タスク241: 部屋はロビーの選択肢から(地図の場所 hroom は外した) */
+ if(vid==='nbo_pool'&&POOLSC){lob241.go('nbo_pool');hearScene(pl,POOLSC);return true}   /* タスク077: プール → 実在の場面 nbo_pool1(静かなプール) */
+ if(vid==='nbo_bar_q'&&BARQSC){lob241.go('nbo_bbar');hearScene(pl,BARQSC);return true}   /* タスク117: 朝・昼のバーは、閉まっている一幕 */
+ if(vid==='nbo_bbar'&&BARSC&&SONGSC.barReady){lob241.go('nbo_bbar');hearScene(pl,BARSC);return true}   /* ★バーの切り替えの口: song_data.py の BAR_READY=True(先に art.js の ART.nbar の PLACEHOLDER 座標を確定し、placeholder:1 の印を外しておく)で場面 nbo_bar1 へ。素材待ちの間は下の一言→メニューに戻る(壊れた場面には行かない) */
  var en=SONGSC.lobby[vid];if(!en)return false;
  hubMenu('main');stopSay();speaker=null;msgText.textContent=en;say(en,.9,1);return true};
 /* タスク140: キングの台詞は読み上げない。自動で次へ進む間合いは、読み上げていたときに近い長さ(0.6秒＋1文字0.08秒)だけ待つ */
@@ -171,7 +184,7 @@ function songListen(pl){
  /* 歌手・ルル・キングの短いやりとり。読み上げて表示するだけ(マイクなし・採点なし)。タップで早送りできる */
  function songLine(i){
   var L=d.after[i];
-  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){showMap()});return}
+  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){if(G.sid===sid)leave241()});return}   /* タスク241: ロビーから来たらロビーへ */
   clearPanel();G.phase='listen';
   if(L.w==='singer'){speaker=SP.singer;luTalk=false}
   else if(L.w==='lulu'){speaker=null;luTalk=true}
@@ -199,7 +212,7 @@ function roomRest(pl){
  go.addEventListener('click',function(){if(G.sid!==sid||S.roomGo)return;S.roomGo=1;GO190.mark(S);intro190Off();Snd.go('hotel');roomLine(0)});if(sk190)go.click();
  function roomLine(i){
   var L=d.lines[i];
-  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){try{if(window.__dreamRoom){window.__dreamRoom(function(){if(G.view==='scene'&&G.scene&&G.scene.id===pl.id)showMap()});return}}catch(e){}showMap()});return}
+  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){try{if(window.__dreamRoom){window.__dreamRoom(function(){if(G.view==='scene'&&G.scene&&G.scene.id===pl.id)leave241()});return}}catch(e){}leave241()});return}   /* タスク241: 部屋(と夢)のあとはロビーへ */
   clearPanel();G.phase='listen';
   speaker=null;luTalk=(L.w==='lulu');
   S.pitch=L.w==='lulu'?1.35:1;
@@ -223,7 +236,7 @@ function hearScene(pl,d){
  go.addEventListener('click',function(){if(G.sid!==sid||S.hearGo)return;S.hearGo=1;GO190.mark(S);intro190Off();Snd.go('hotel');hearLine(0)});if(sk190)go.click();
  function hearLine(i){
   var L=d.lines[i];if(L)L=TOD.line(L);
-  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){if(G.sid===sid)showMap()});return}
+  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){if(G.sid===sid)leave241()});return}   /* タスク241: プール・バーのあとはロビーへ */
   clearPanel();G.phase='listen';
   speaker=null;luTalk=(L.w==='lulu');
   S.pitch=L.w==='lulu'?1.35:(L.w==='bartender'?.95:1);

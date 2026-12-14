@@ -26,7 +26,7 @@ B = song_data.BAR_SCENE
 chk('バー場面 nbo_bar1 の定義・台本(指示書077どおり)', B['id'] == 'nbo_bar1' and B['bg'] == 'nbar' and B['intro'] == 'ホテルのバルコニーバル。街の明かりが見える。' and [(l['w'], l['en']) for l in B['lines']] == [('bartender', 'Good evening. What can I get you?'), ('king', 'A mango juice, please.'), ('bartender', 'Here you are. Enjoy the view.'), ('lulu', 'Look at the city lights, King.'), ('king', 'Thank you. What a beautiful night.')])
 chk('バー台本: 値段なし・酒でなくジュース・日本語は入りだけ', all(not re.search(r'\d|\$|KES|beer|wine|cocktail', l['en'], re.I) and JA.search(l['en']) is None for l in B['lines']) and 'juice' in B['lines'][1]['en'])
 chk('バーの切り替えの印は1か所(song_data.BAR_READY)・077b で True(有効)', song_data.BAR_READY is True)
-chk('メニューは3択のまま(英文だけ)・行き先の名前も変えていない', [m[0] for m in song_data.LOBBY_HUB['menu']] == ['The swimming pool', 'The Balcony Bar'] and [m[1] for m in song_data.LOBBY_HUB['menu']] == ['nbo_pool', 'nbo_bbar'])
+chk('メニューは3択のまま(英文だけ)・行き先の名前も変えていない', [m[0] for m in song_data.LOBBY_HUB['menu']] == ['The swimming pool', 'The Balcony Bar', 'Our room'] and [m[1] for m in song_data.LOBBY_HUB['menu']] == ['nbo_pool', 'nbo_bbar', 'nbo_room'])
 chk('スタッフの一言: バーは(BAR_READY=False のときの)保険として残る・プールの一言は使わない(場面ができた)', 'nbo_bbar' in song_data.LOBBY_HUB['lines'] and 'nbo_pool' not in song_data.LOBBY_HUB['lines'])
 ar = open(os.path.join(ROOT, 'tour-src/art.js'), encoding='utf-8').read()
 nb = ar[ar.index(' nbar:{'):ar.index('/* 機内の対面アップ(タスク048)')]
@@ -64,19 +64,22 @@ def nbtn(pg): return pg.evaluate("document.querySelectorAll('button.dq').length"
 def wait_map(pg, ms=15000):
     try: pg.wait_for_function("__T.G.view==='map'", timeout=ms); return True
     except Exception: return False
+def wait_lobby(pg, ms=20000):   # タスク241: ロビーから入った場面は、終わるとロビー(hsong のハブ)に戻る
+    try: pg.wait_for_function("__T.G.view==='scene'&&__T.G.phase==='hub'&&__T.G.scene&&__T.G.scene.pl.id==='hsong'", timeout=ms); return True
+    except Exception: return False
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
     pg = newpage(br); go(pg)
     seen0 = pg.evaluate("JSON.stringify(__T.save.seen)"); keys0 = sorted(pg.evaluate("Object.keys(localStorage)"))
-    chk('メニューは場所2つ+「マップに もどる」の3ボタン(タスク117)', nbtn(pg) == 3 and pg.evaluate("Array.from(document.querySelectorAll('button.dq')).map(function(b){return b.innerText.replace('▶','').replace('✓','').trim()})") == ['The swimming pool', 'The Balcony Bar', 'マップに もどる'])
+    chk('メニューは場所3つ(プール・バー・部屋)+「マップに もどる」の4ボタン(タスク117・241)', nbtn(pg) == 4 and pg.evaluate("Array.from(document.querySelectorAll('button.dq')).map(function(b){return b.innerText.replace('▶','').replace('✓','').trim()})") == ['The swimming pool', 'The Balcony Bar', 'Our room', 'マップに もどる'])
     # 既存 npool の定義は不変
     npool = pg.evaluate("JSON.parse(JSON.stringify(__T.ART.npool))")
     chk('既存 npool の定義は変えていない(stage の歌手 x=790・by=734、観客5人、ルル・キング、2ストリップ)', npool['stage']['singer']['x'] == 790 and npool['stage']['singer']['by'] == 734 and len(npool['stage']['people']) == 5 and (npool['stage']['lulu']['x'], npool['stage']['king']['x']) == (712, 838) and len(npool['strips']) == 2 and npool['bg'] == 'nairobi-pool-v2.png')
     # ---- バー(切り替えを落とした保険): 一言→メニュー(本番は BAR_READY=True なので下で実在の場面を確認) ----
     chk('本番の切り替え(barReady)は有効(077b)', pg.evaluate('__T.SONGSC.barReady') == 1); pg.evaluate('__T.SONGSC.barReady=0')
     pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(600)
-    chk('バー(保険・barReady=0): スタッフの一言(英文)を表示・読み上げ・メニューに戻る(場面には入らない)', 'Balcony Bar has a lovely view' in msgt(pg) and any('Balcony Bar has a lovely view' in s_ for s_ in pg.evaluate("window.__say")) and nbtn(pg) == 3 and pg.evaluate("[__T.G.view,!!__T.G.scene.hub,__T.G.scene.d.id||null]") == ['scene', True, None])
-    chk('バー(保険・barReady=0): エラーなし・もう一度選んでも同じ(壊れた場面に遷移しない)', (pg.click('button.dq:nth-child(2)'), pg.wait_for_timeout(500))[0] is None and pg.evaluate('window.__errs') == [] and nbtn(pg) == 3 and not pg.evaluate("__T.G.scene.d.id"))
+    chk('バー(保険・barReady=0): スタッフの一言(英文)を表示・読み上げ・メニューに戻る(場面には入らない)', 'Balcony Bar has a lovely view' in msgt(pg) and any('Balcony Bar has a lovely view' in s_ for s_ in pg.evaluate("window.__say")) and nbtn(pg) == 4 and pg.evaluate("[__T.G.view,!!__T.G.scene.hub,__T.G.scene.d.id||null]") == ['scene', True, None])
+    chk('バー(保険・barReady=0): エラーなし・もう一度選んでも同じ(壊れた場面に遷移しない)', (pg.click('button.dq:nth-child(2)'), pg.wait_for_timeout(500))[0] is None and pg.evaluate('window.__errs') == [] and nbtn(pg) == 4 and not pg.evaluate("__T.G.scene.d.id"))
     # ---- プール: 実在の場面 ----
     pool_night(pg)
     chk('プール: 場面 nbo_pool1 に入る(ロビーの hub のままではない)', pg.evaluate("[__T.G.view,__T.G.scene.d.id,__T.G.scene.d.bg,!!__T.G.scene.hub,__T.G.phase]") == ['scene', 'nbo_pool1', 'npoolq', False, 'listen'], pg.evaluate("[__T.G.scene.d.id,__T.G.scene.hub]"))
@@ -94,16 +97,16 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(100)
     pg.click('button.btn.go'); pg.wait_for_timeout(500)
     chk('GO！のあと台詞(英語)が表示(読み上げなし。タスク218)。カンペ・マイク・単語バトルの画面は出ない', msgt(pg) == 'Look at the water. It is so quiet now.' and 'Look at the water. It is so quiet now.' not in pg.evaluate("window.__say") and pg.evaluate("[!!document.querySelector('.cue'),__T.G.phase]") == [False, 'listen'])
-    chk('場面が終わるとマップに戻る', wait_map(pg))
+    chk('場面が終わるとマップに戻る(ロビーを通らず直接開いたとき)', wait_map(pg))
     said = [s_ for s_ in pg.evaluate("window.__say") if s_ in [l['en'] for l in P['lines']]]
     chk('静かなプールはルルもキングも無音(ナイロビのホテルまわり5場面は全員文字だけ。タスク140・218)', said == [], said)
     chk('曲は鳴らない・エラーなし・保存の記録(save.seen)と保存キーを増やさない', [a for a in pg.evaluate("window.__au") if a[1].startswith('song')] == [] and pg.evaluate('window.__errs') == [] and pg.evaluate("JSON.stringify(__T.save.seen)") == seen0 and sorted(pg.evaluate("Object.keys(localStorage).filter(function(k){return k.indexOf('kanpe-tour-save-v1')<0})")) == [k for k in keys0 if 'kanpe-tour-save-v1' not in k], (seen0, keys0))
     # ---- もう一度ロビーに入り、メニュー・もどる・ショーは従来どおり ----
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500)
-    chk('ロビーにもどれる(3ボタン)', nbtn(pg) == 3)
+    chk('ロビーにもどれる(4ボタン)', nbtn(pg) == 4)
     pool_night(pg); pg.click('#exitBtn'); pg.wait_for_timeout(500)
     chk('プール場面の途中でも出口ボタンでマップに戻れる', pg.evaluate("__T.G.view") == 'map')
-    pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500); pg.click('button.dq:nth-child(3)'); pg.wait_for_timeout(500)
+    pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500); pg.click('button.dq:nth-child(4)'); pg.wait_for_timeout(500)
     chk('「マップに もどる」は従来どおりマップへ', pg.evaluate("__T.G.view") == 'map')
     pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500); pg.click('button.dq:nth-child(1)'); pg.wait_for_timeout(1500)
     chk('ショー(nbo_show)は従来どおり歌場面 nbo_song(npool)へ', pg.evaluate("[__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]") == ['nbo_song', 'npool'])
@@ -113,7 +116,7 @@ with sync_playwright() as pw:
     pg.click('button.dq:nth-child(2)'); pg.wait_for_timeout(800)
     chk('バー → 場面 nbo_bar1(絵 nbar)に入る', pg.evaluate("[__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]") == ['nbo_bar1', 'nbar'] and 'バルコニーバル' in msgt(pg))
     pg.click('button.btn.go'); pg.wait_for_timeout(500)
-    _m = msgt(pg); chk('バーの台詞が順に出て、終わるとマップに戻る', _m == 'Good evening. What can I get you?' and wait_map(pg, 20000), _m)
+    _m = msgt(pg); chk('バーの台詞が順に出て、終わるとロビーに戻る(タスク241)', _m == 'Good evening. What can I get you?' and wait_lobby(pg, 20000), _m)
     chk('バー場面のあとエラーなし', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
     pg.context.close()
     # ---- チェックモードでもロビー → プール場面まで辿れる ----
@@ -121,11 +124,11 @@ with sync_playwright() as pw:
     pg.evaluate("document.getElementById('chkBtn').click()"); pg.wait_for_timeout(400)
     ok = pg.evaluate("(function(){var rows=document.querySelectorAll('#chkPan .row');for(var i=0;i<rows.length;i++){var pn=rows[i].querySelector('.pn');if(pn&&pn.textContent.indexOf('[hsong]')>=0){var bs=rows[i].querySelectorAll('button');for(var j=0;j<bs.length;j++)if(bs[j].textContent==='開く'){bs[j].click();return true}}}return false})()")
     pg.wait_for_timeout(1700)
-    chk('チェックモード: 場面一覧からロビー(hsong)を開ける・2択+もどるの3ボタン', ok and nbtn(pg) == 3, ok)
+    chk('チェックモード: 場面一覧からロビー(hsong)を開ける・3択+もどるの4ボタン', ok and nbtn(pg) == 4, ok)
     pg.click('button.dq:nth-child(1)'); pg.wait_for_timeout(900)
     chk('チェックモード: ロビーからプール場面(nbo_pool1)まで辿れる(朝・昼=昼のプール)', pg.evaluate("[__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]") == ['nbo_pool1', 'npoolD'])
     pg.click('button.btn.go'); pg.wait_for_timeout(400)
-    chk('チェックモード: 台詞も進む・終わるとマップ・エラーなし', msgt(pg).startswith('Look at the water') and wait_map(pg) and pg.evaluate('window.__errs') == [])
+    chk('チェックモード: 台詞も進む・終わるとロビー(タスク241)・エラーなし', msgt(pg).startswith('Look at the water') and wait_lobby(pg) and pg.evaluate('window.__errs') == [])
     pg.context.close()
     # ---- プールの背景が読めなくても詰まらない ----
     pg = newpage(br); pg.route('**/nairobi-pool-v2.png', lambda r: r.abort()); go(pg); pool_night(pg); pg.click('button.btn.go'); pg.wait_for_timeout(400)

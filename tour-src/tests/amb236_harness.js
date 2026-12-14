@@ -71,6 +71,8 @@ async function main(){
    var vs=(pl.v&&pl.v.length)?pl.v:[null];vs.forEach(function(v){var d=v&&DLG[v]?DLG[v]:{who:''};
     G.view='scene';G.scene={id:pl.id,vid:v,pl:pl,d:d,turns:[],words:[],hub:!v,ctx:{bg:pl.hubBg||''}};
     r.push({mode:m,id:pl.id,vid:v,bg:d.bg||pl.hubBg||'',key:__AMB.keyFor(pl.snd||pl.id)})})})}
+   /* タスク241: ナイロビのホテルの部屋(hroom)は地図の場所から外し、ロビーの選択肢から入る。場所の定義(PBY)には残り、部屋の音もこの場所の id で決まるので、同じように数える */
+   if(typeof PBY!=='undefined'&&PBY.hroom&&!r.some(function(x){return x.id==='hroom'})){var pr=PBY.hroom;G.view='scene';G.scene={id:pr.id,vid:null,pl:pr,d:{who:''},turns:[],words:[],hub:true,ctx:{bg:''}};r.push({mode:'hsong',id:pr.id,vid:null,bg:'',key:__AMB.keyFor(pr.snd||pr.id)})}
    G.view='map';var mp=[];for(var m2 in MODES)mp.push({mode:m2,key:__AMB.keyFor(MODES[m2].snd)});
    return JSON.stringify({scenes:r,map:mp})})()`);if(pj===undefined){out.errs.push("places: ev undefined");console.log(JSON.stringify(out));return}out.places=JSON.parse(pj);
  /* 2) 動き: 場面に入る → 鳴る / 地図 → 止まる / マイク → 0 / 設定で消す / 🔇 / 音量つまみ */

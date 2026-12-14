@@ -62,9 +62,9 @@ with sync_playwright() as pw:
     # ---- (2) 結び・場面 ----
     pg.evaluate("(function(){var T=__T;T.save.ticket='ow';['nbo_immig1','nbo_bag1','nbo_sim1','nbo_taxi1'].forEach(function(v){T.save.seen[v]=1});T.setMode('arr');T.showMap()})()"); pg.wait_for_timeout(400)
     keys0 = sorted(pg.evaluate("Object.keys(localStorage)")); seen0 = pg.evaluate("JSON.stringify(__T.save.seen)")
-    pg.click('.node[data-id=hroom]'); pg.wait_for_timeout(2200)
+    pg.click('.node[data-id=hsong]'); pg.wait_for_timeout(1500); pg.evaluate("(function(){var b=[].slice.call(document.querySelectorAll('button.dq')).filter(function(x){return x.innerText.indexOf('Our room')>=0})[0];b.click()})()"); pg.wait_for_timeout(2200)   # タスク241: 部屋はロビーの選択肢から
     info = pg.evaluate("[__T.G.view,__T.G.scene.d.id,__T.artIdFor(__T.G.scene)]")
-    chk('hroom から nbo_room に入り、art id は nroom(結びは不変)', info == ['scene', 'nbo_room', 'nroom'], info)
+    chk('ロビーの「Our room」から nbo_room に入り、art id は nroom(結びは不変)', info == ['scene', 'nbo_room', 'nroom'], info)
     a = canvas(pg); bgp = np.array(Image.open(BG).convert('RGB')).astype(int)
     lu = sprite('hall-lulu-back', 129, 200); kg = sprite('hall-king-back', 148, 248)
     mlu = match(a, lu, H['lulu']['x'], 884, .6); mkg = match(a, kg, H['king']['x'], 884, .6)
@@ -101,10 +101,11 @@ with sync_playwright() as pw:
     try: pg.mouse.click(4, 450); pg.wait_for_timeout(800)
     except Exception: pass
     pg.click('#chkBtn'); pg.wait_for_timeout(400)
-    ok = pg.evaluate("(function(){var rows=document.querySelectorAll('#chkPan .row');for(var i=0;i<rows.length;i++){var pn=rows[i].querySelector('.pn');if(pn&&pn.textContent.indexOf('[hroom]')>=0){var bs=rows[i].querySelectorAll('button');for(var j=0;j<bs.length;j++)if(bs[j].textContent==='開く'){bs[j].click();return true}}}return false})()")
+    ok = pg.evaluate("(function(){var rows=document.querySelectorAll('#chkPan .row');for(var i=0;i<rows.length;i++){var pn=rows[i].querySelector('.pn');if(pn&&pn.textContent.indexOf('[hsong]')>=0){var bs=rows[i].querySelectorAll('button');for(var j=0;j<bs.length;j++)if(bs[j].textContent==='開く'){bs[j].click();return true}}}return false})()")
+    pg.wait_for_timeout(1700); pg.evaluate("(function(){var b=[].slice.call(document.querySelectorAll('button.dq')).filter(function(x){return x.innerText.indexOf('Our room')>=0})[0];b.click()})()")
     pg.wait_for_timeout(2200)
     inf = pg.evaluate("[__T.G.view,__T.G.scene&&__T.G.scene.d.id,__T.G.scene&&__T.artIdFor(__T.G.scene)]")
-    chk('チェックモード(?check=1): 場所 hroom の「開く」から nbo_room(art nroom)に入れる', ok and inf == ['scene', 'nbo_room', 'nroom'], (ok, inf))
+    chk('チェックモード(?check=1): ロビー hsong の「開く」→「Our room」から nbo_room(art nroom)に入れる', ok and inf == ['scene', 'nbo_room', 'nroom'], (ok, inf))
     ac = canvas(pg)
     chk('チェックモードでも拡大した2人が描かれている(ルル129×200・キング148×248)', match(ac, lu, H['lulu']['x'], 884, .6) >= 90 and match(ac, kg, H['king']['x'], 884, .6) >= 90, (match(ac, lu, H['lulu']['x'], 884, .6), match(ac, kg, H['king']['x'], 884, .6)))
     pg.screenshot(path='/tmp/t075_check.png'); pg.context.close()
