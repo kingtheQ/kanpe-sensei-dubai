@@ -64,7 +64,7 @@ window.__trs=[];window.__texts=[];window.__jing=[];window.__wrong=0;
   if(plan==='alts')rs=[{transcript:'ewe',confidence:.4},{transcript:t,confidence:.6}];
   rs.isFinal=true;
   if(me.onresult)me.onresult({results:[rs]});setTimeout(end,20)},700)};
- FS.prototype.abort=FS.prototype.stop=function(){this.dead=true;if(window.__srLive===this)window.__srLive=null};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
+ FS.prototype.abort=FS.prototype.stop=function(){this.dead=true;if(window.__srLive===this)window.__srLive=null};window.__GAP213OLD=1;window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
 /* マイク取得の記録(同時に認識が動いていたか)と、無音のマイク(window.__silent=1 のとき) */
 (function(){var md=navigator.mediaDevices,g=md.getUserMedia.bind(md);window.__gum=[];
  md.getUserMedia=function(c){window.__gum.push([window.__T&&__T.MT?__T.MT.step:'',window.__srLive?1:0,window.__T&&__T.GS&&__T.GS.cur?(__T.GS.cur.take?'take':'word'):'']);

@@ -117,7 +117,7 @@ window.__tts=[];window.__trs=[];window.__mon=[];window.__srFail=0;window.__jin=[
   if(window.__srFail>0){window.__srFail--;t='banana'}
   window.__trs.push(t);window.__mon.push(!!document.getElementById('gsMouth'));var rs=[{transcript:t,confidence:.9}];rs.isFinal=true;
   if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},60)};
- FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
+ FS.prototype.abort=FS.prototype.stop=function(){};window.__GAP213OLD=1;window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
 window.__snap=function(){var m=null,ci=document.getElementById('gsCard'),hi=document.getElementById('gsHi'),w=document.querySelector('#panel .cue .w');
  return {f:(document.getElementById('gsLulu')||{getAttribute:function(){return null}}).getAttribute('data-f'),mouth:!!m&&m.classList.contains('on'),mimg:((document.querySelector('#gsMouth img')||{}).src||'').split('/').pop(),card:((ci||{}).src||'').split('/').pop(),
   hi:hi&&hi.style.display!=='none'?[parseFloat(hi.style.left),parseFloat(hi.style.top)]:null,big:w?w.textContent:null,msg:(document.getElementById('msgText')||{}).textContent}};

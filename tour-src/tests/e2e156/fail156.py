@@ -15,7 +15,7 @@ CASES = [('tour/', 'nbo_immig1', 'normal'), ('tour/doha/', 'doh_city_r1', 'norma
          ('tour/rome/', 'rom_cafe1', 'silent'), ('tour/bangkok/', 'bkk_street1', 'silent'), ('tour/london/', 'lon_info1', 'silent')]
 SR_BAD = r"""(function(){function FS(){}window.__srn=0;
 FS.prototype.start=function(){var me=this;window.__srn++;window.__log&&__log('sr-start');setTimeout(function(){var rs=[{transcript:'purple elephant banana',confidence:.5}];rs.isFinal=true;if(me.onaudiostart)try{me.onaudiostart({})}catch(e){};if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},300)};
-FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();"""
+FS.prototype.abort=FS.prototype.stop=function(){};window.__GAP213OLD=1;window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();"""
 LOGJS = r"""window.__ev=[];window.__log=function(k,x){try{var G=window.__T&&__T.G;window.__ev.push({t:Date.now(),k:k,x:x||'',ph:G?G.phase:'',ti:G?G.ti:-1,tr:G?G.tries:-1})}catch(e){}};
 (function(){var o=speechSynthesis.speak;speechSynthesis.speak=function(u){__log('tts',u.text+' |pitch='+u.pitch);return o.apply(this,arguments)}})();"""
 HOOKJS = r"""()=>{var T=__T,A=T.AZV;if(A&&!A.__w){A.__w=1;var w=A.who;A.who=function(text,pitch,who){var r=w.apply(this,arguments);var vo=r?A.voiceOf(r):null;__log('who',JSON.stringify({t:String(text).slice(0,60),arg:who||'',sp:r||'',v:vo?vo.v:''}));return r}}

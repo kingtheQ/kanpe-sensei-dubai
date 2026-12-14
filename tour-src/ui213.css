@@ -7,3 +7,13 @@ body.micfab #panel .row,body.micfab #phoView .row,body.micfab .ftbox .row{paddin
 body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:76px}
 body.micin #panel .row,body.micin #panel>.btn.help,body.micin #panel>.btn.sub{padding-right:12px;margin-right:0}
 body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:78px}
+/* タスク213 追加(キング 2026-12-14「少し小さめの固定サイズにし、右下に置く。文字量に合わせて大きさが変わるのは気持ち悪いので固定。上にあると発音する番だと気づきにくい」):
+   置き場は1つ = いつも画面の右下(ヘルプの右どなり。build.py の fix213 が body.micfix を立てる)。カンペのカードの中には置かない。大きさは 64px のまま、光っている間も変えない(光の強さだけが変わる)。
+   ほかの物と重ねない: ヘルプ・ボタンは右を 76px あける(上の body.micfab の指定)＋幅をその分ちぢめる。宣言・読み返しのカードの下の余白(マイク用 100px)は要らないので元の 12px。 */
+body.micfix #micFab{left:auto!important;top:auto!important;right:max(8px,env(safe-area-inset-right),calc((100vw - 480px)/2 + 8px))!important;bottom:max(10px,env(safe-area-inset-bottom))!important}
+body.micfix #micFab.live{animation:mic213live .8s ease-in-out infinite}
+@keyframes mic213live{0%,100%{opacity:1}50%{opacity:.78}}
+@media (prefers-reduced-motion:reduce){body.micfix #micFab.live{animation:none}}
+body.micfix #panel>.btn.help,body.micfix #panel>.btn.sub{width:auto;align-self:stretch;min-height:64px}
+body.micfix #panel>.cue .stat,body.micfix #panel>.cue .heard{right:12px}
+body.micfix #panel>.cue.diag:not(.chipm):not(.ovf){padding-bottom:12px}

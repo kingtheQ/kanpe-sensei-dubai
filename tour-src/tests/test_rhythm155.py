@@ -41,7 +41,7 @@ window.__spk=[];window.__trs=[];window.__texts=[];window.__sched=[];window.__tap
   var t=[].map.call(document.querySelectorAll('#panel .cue .w'),function(x){return x.textContent}).join(' ');
   window.__trs.push(t);var rs=[{transcript:t,confidence:.9}];rs.isFinal=true;
   if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},60)};
- FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
+ FS.prototype.abort=FS.prototype.stop=function(){};window.__GAP213OLD=1;window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
 /* 手拍子の予約(Web Audio の start に渡された時刻と音量)を記録する */
 (function(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  var cs=AudioBufferSourceNode.prototype.start,cc=AudioBufferSourceNode.prototype.connect;

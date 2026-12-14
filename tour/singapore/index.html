@@ -556,6 +556,16 @@ body.micfab #panel .row,body.micfab #phoView .row,body.micfab .ftbox .row{paddin
 body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:76px}
 body.micin #panel .row,body.micin #panel>.btn.help,body.micin #panel>.btn.sub{padding-right:12px;margin-right:0}
 body.micin #panel>.cue .stat,body.micin #panel>.cue .heard{right:78px}
+/* タスク213 追加(キング 2026-12-14「少し小さめの固定サイズにし、右下に置く。文字量に合わせて大きさが変わるのは気持ち悪いので固定。上にあると発音する番だと気づきにくい」):
+   置き場は1つ = いつも画面の右下(ヘルプの右どなり。build.py の fix213 が body.micfix を立てる)。カンペのカードの中には置かない。大きさは 64px のまま、光っている間も変えない(光の強さだけが変わる)。
+   ほかの物と重ねない: ヘルプ・ボタンは右を 76px あける(上の body.micfab の指定)＋幅をその分ちぢめる。宣言・読み返しのカードの下の余白(マイク用 100px)は要らないので元の 12px。 */
+body.micfix #micFab{left:auto!important;top:auto!important;right:max(8px,env(safe-area-inset-right),calc((100vw - 480px)/2 + 8px))!important;bottom:max(10px,env(safe-area-inset-bottom))!important}
+body.micfix #micFab.live{animation:mic213live .8s ease-in-out infinite}
+@keyframes mic213live{0%,100%{opacity:1}50%{opacity:.78}}
+@media (prefers-reduced-motion:reduce){body.micfix #micFab.live{animation:none}}
+body.micfix #panel>.btn.help,body.micfix #panel>.btn.sub{width:auto;align-self:stretch;min-height:64px}
+body.micfix #panel>.cue .stat,body.micfix #panel>.cue .heard{right:12px}
+body.micfix #panel>.cue.diag:not(.chipm):not(.ovf){padding-bottom:12px}
 
 </style>
 
@@ -3266,6 +3276,8 @@ setTimeout(worldSync,0);
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
 var GAP213={"cue":60,"mic":120,"live":900,"ok":150,"rep":150,"sent":200,"sample":120,"opt":150,"pick":0};function gap213(k,d){var v=GAP213[k];return typeof v==='number'?v:d}
+window.gap213=gap213;   /* 追加: cards.js・conv.js・freetalk.js・ui197.js・window.js・diag.js は「window.gap213 があれば使う」と書いてあるが、この関数はページの本体(閉じた関数の中)にあるので window からは見えず、元の値(350・300ms など)のまま動いていた(ブラウザで測って分かった: 選んだあとの番だけ 474ms)。window に出して、表の値が効くようにする */
+if(window.__GAP213OLD)GAP213={};   /* 点検・テスト用(window.__CARDALL と同じ位置づけ。ふつうの遊びでは立たない): 213より前の間合いで動かす。213より前に書いたブラウザのテストは「自分の番が出てから0.5秒のあいだに次の合図を仕込む」段取りなので、間合いそのものを見ないテストは前の間合いで回す(間合いは test_feel213.py が見る) */
 function later(ms,fn){var s=G.sid;var id=setTimeout(function(){if(G.sid===s)fn()},ms);G.timers.push(id);return id}
 function gd(fn){var s=G.sid;return function(){if(G.sid===s)return fn.apply(this,arguments)}}
 function clearTimers(){G.timers.forEach(clearTimeout);G.timers=[];clearInterval(G.typeTimer)}
@@ -3598,7 +3610,11 @@ var MICFAB=(function(){
  M.icon=function(){var cv=document.createElement('canvas');cv.width=16;cv.height=16;cv.className='micico';cv.setAttribute('aria-hidden','true');draw(cv,'idle',0);return cv};
  M.bind=function(b){M.t=b;try{M.tick();requestAnimationFrame(M.tick)}catch(e){}};
  function shown(t){if(t.offsetParent!==null)return true;var r=t.closest&&t.closest('.microw'),p=r&&r.closest('#panel');return !!(p&&p.offsetParent!==null)}
- function place(t,b){document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);
+ function fix213(b){b.style.left=b.style.top=b.style.right=b.style.bottom='';var bd=document.body.classList;bd.remove('micin','micstage');bd.add('micfix');
+  var p=document.getElementById('panel');if(p&&p.offsetParent!==null){var k=p.lastElementChild;while(k&&(k.offsetParent===null||k.offsetHeight<4))k=k.previousElementSibling;
+   var need=k&&!(k.classList.contains('btn')||k.classList.contains('row'))?(b.offsetHeight+6)+'px':'';if(p.style.paddingBottom!==need){p.style.paddingBottom=need;var c=p.querySelector('.cue');if(c&&typeof fitCue==='function'){try{fitCue(c)}catch(e){}}}}
+  return true}
+ function place(t,b){if(fix213(b))return;document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)'):null;document.body.classList.toggle('micin',!!c);
   if(!c){b.style.left=b.style.top=b.style.right=b.style.bottom='';return}
   var a=document.getElementById('app'),q=c.getBoundingClientRect();if(a&&a.classList.contains('shake')&&b.style.top)return;
   b.style.left=Math.round(q.right-b.offsetWidth-7)+'px';b.style.top=Math.round(q.bottom-b.offsetHeight-11)+'px';b.style.right=b.style.bottom='auto'}
@@ -3611,7 +3627,7 @@ var MICFAB=(function(){
  M.tgt=function(){var t=M.t;if(t&&t.isConnected&&shown(t))return t;
   var pa=document.getElementById('phoAct');if(pa&&pa.offsetParent!==null)return pa;return null};
  M.tick=function(){var t=M.tgt(),b=fab();
-  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage');M.st='';return}
+  if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage','micfix');var p213=document.getElementById('panel');if(p213&&p213.style.paddingBottom)p213.style.paddingBottom='';M.st='';return}
   var st=(t.classList.contains('down')||t.classList.contains('ftlisten'))?'live':(t.classList.contains('prep')?'prep':'idle');
   b.classList.add('on');document.body.classList.add('micfab');place(t,b);
   if(st!==M.st){M.st=st;b.classList.toggle('prep',st==='prep');b.classList.toggle('live',st==='live');b.setAttribute('data-st',st)}

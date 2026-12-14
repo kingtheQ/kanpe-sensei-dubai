@@ -1813,6 +1813,17 @@ def ev_patches(o):
             " function place(t,b){document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?")
     o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin');M.st='';return}",
             "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage');M.st='';return}")
+    # タスク213 追加(キング 2026-12-14「マイクは少し小さめの固定サイズにし、右下に置く。文字量に合わせて大きさが変わるのは気持ち悪いので固定。上にあると発音する番だと気づきにくい」):
+    #   置き場を1つに固定 = いつも画面の右下(ヘルプの右どなり)。カンペのカードの中には置かない(カードの長さ・種類で場所が変わるため)。大きさも 64px のまま変えない(光る間の伸び縮みをやめる。ui213.css の body.micfix)。
+    #   ほかの物と重ねない: 下の列(ヘルプ・ボタンの列)は右を 76px あける(ui213.css)。下の列が無い番は、パネルの下をマイクの高さだけあける。
+    o = rep(o, " function place(t,b){document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?",
+            " function fix213(b){b.style.left=b.style.top=b.style.right=b.style.bottom='';var bd=document.body.classList;bd.remove('micin','micstage');bd.add('micfix');\n"
+            "  var p=document.getElementById('panel');if(p&&p.offsetParent!==null){var k=p.lastElementChild;while(k&&(k.offsetParent===null||k.offsetHeight<4))k=k.previousElementSibling;\n"
+            "   var need=k&&!(k.classList.contains('btn')||k.classList.contains('row'))?(b.offsetHeight+6)+'px':'';if(p.style.paddingBottom!==need){p.style.paddingBottom=need;var c=p.querySelector('.cue');if(c&&typeof fitCue==='function'){try{fitCue(c)}catch(e){}}}}\n"
+            "  return true}\n"
+            " function place(t,b){if(fix213(b))return;document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?")
+    o = rep(o, "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage');M.st='';return}",
+            "if(!t){b.classList.remove('on','prep','live');document.body.classList.remove('micfab','micin','micstage','micfix');var p213=document.getElementById('panel');if(p213&&p213.style.paddingBottom)p213.style.paddingBottom='';M.st='';return}")
     o = rep(o, "if(blind)lb.appendChild(MICFAB.icon());", "")   # 耳学のカードの小さなマイク印(絵のマイクと2つになる)は出さない
     # タスク148: マイクが使えないとき(拒否・音声認識なし)は単語タップ(setupChips)に落ちる。長押し判定は撤去したので、大きなマイクのつなぎ直しは要らない
     # ---- タスク158: カンペの文字表示(B2・B3・B8)。元の fitCue(0.45倍まで縮めるだけ・中央ぞろえのまま)を fit158.js に置きかえる ----
@@ -1872,7 +1883,7 @@ GAP213 = dict(cue=(250, 60),      # 相手の台詞を読み終わる → カン
               opt=(300, 150),     # ▶の選択肢を順に読み上げるときの、1つと次のあいだ
               pick=(None, 0))     # 先生との会話で選んだ → 先生の一言(新規。読み上げ・見本・発音なし)
 def gap213_patches(o):
-    js = 'var GAP213=' + json.dumps(dict((k, v[1]) for k, v in GAP213.items()), separators=(',', ':')) + ';function gap213(k,d){var v=GAP213[k];return typeof v===\'number\'?v:d}\n'
+    js = 'var GAP213=' + json.dumps(dict((k, v[1]) for k, v in GAP213.items()), separators=(',', ':')) + ';function gap213(k,d){var v=GAP213[k];return typeof v===\'number\'?v:d}\nwindow.gap213=gap213;   /* 追加: cards.js・conv.js・freetalk.js・ui197.js・window.js・diag.js は「window.gap213 があれば使う」と書いてあるが、この関数はページの本体(閉じた関数の中)にあるので window からは見えず、元の値(350・300ms など)のまま動いていた(ブラウザで測って分かった: 選んだあとの番だけ 474ms)。window に出して、表の値が効くようにする */\nif(window.__GAP213OLD)GAP213={};   /* 点検・テスト用(window.__CARDALL と同じ位置づけ。ふつうの遊びでは立たない): 213より前の間合いで動かす。213より前に書いたブラウザのテストは「自分の番が出てから0.5秒のあいだに次の合図を仕込む」段取りなので、間合いそのものを見ないテストは前の間合いで回す(間合いは test_feel213.py が見る) */\n'
     o = rep(o, "function later(ms,fn){", js + "function later(ms,fn){")
     o = rep(o, "gd(function(){spSay=false;if(G.phase==='npc')later(250,showCue)}))}", "gd(function(){spSay=false;if(G.phase==='npc')later(gap213('cue',250),showCue)}))}")
     o = rep(o, "else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});", "else if(SR&&!PREF.silent)later(gap213('mic',500),function(){if(G.kick)G.kick()});")

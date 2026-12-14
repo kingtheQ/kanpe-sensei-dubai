@@ -22,7 +22,7 @@ BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
 HOOK = "requestAnimationFrame(frame);\n})();"
 def route(r):
     x = r.fetch(); r.fulfill(response=x, body=x.text().replace(HOOK, "window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,save:function(){return save}};" + HOOK, 1))
-INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
  "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
  "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));"
  "window.__rec=[];function FR(){this.start=function(){var s=this;window.__rec.push(s);setTimeout(function(){s.onaudiostart&&s.onaudiostart()},50)};this.stop=function(){var s=this;setTimeout(function(){s.onend&&s.onend()},10)};this.abort=this.stop}"
@@ -81,10 +81,10 @@ with sync_playwright() as pw:
         m = pg.evaluate("""()=>{var q=function(e){return e.getBoundingClientRect()},c=q(document.querySelector('#panel>.cue')),f=q(document.getElementById('micFab')),
           h=document.querySelector('#panel>.btn.help'),ws=[].slice.call(document.querySelectorAll('#panel>.cue .w')).map(q),
           b=[].slice.call(document.querySelectorAll('#panel button')).filter(function(x){return x.offsetParent&&x.textContent.indexOf('もういちど')>=0});
-          return {in:f.left>=c.left&&f.right<=c.right&&f.top>=c.top&&f.bottom<=c.bottom,br:c.right-f.right<=12&&c.bottom-f.bottom<=14,
+          return {in:f.top>=c.bottom-1&&Math.abs(f.width-64)<1&&Math.abs(f.height-64)<1,br:innerWidth-f.right<=14&&innerHeight-f.bottom<=14&&f.left>=q(h).right,
           over:ws.some(function(w){return w.right>f.left&&w.bottom>f.top&&w.left<f.right&&w.top<f.bottom}),vis:b.length,
           help:getComputedStyle(h).backgroundColor,hot:getComputedStyle(document.documentElement).getPropertyValue('--hot').trim(),hr:q(h).right,vw:innerWidth}}""")
-        chk(T + 'D マイクはカンペの枠の中の右下', m['in'] and m['br'], m)
+        chk(T + 'D マイクは画面の右下・カンペの枠の外(下)・ヘルプの右どなり・64px(タスク213 キング追加。138は「カンペの枠の中の右下」、211は「場面の絵の右下」だった)', m['in'] and m['br'], m)
         chk(T + 'D 本文とマイクが重ならない', not m['over'])
         chk(T + 'D ヘルプはオレンジ(--hot)・画面の中', m['help'] == 'rgb(255, 90, 60)' and m['hr'] <= m['vw'], (m['help'], m['hot']))
         chk(T + 'B 「もういちど」ボタンは見えない', m['vis'] == 0, m['vis'])

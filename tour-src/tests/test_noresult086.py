@@ -37,7 +37,7 @@ window.__ev=[];window.__srq=[];window.__srn=0;window.__t0={};
   if(mode==='bad')t='banana';
   var rs=[{transcript:t,confidence:.9}];rs.isFinal=true;
   if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},60)};
- FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
+ FS.prototype.abort=FS.prototype.stop=function(){};window.__GAP213OLD=1;window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
 window.__rec={gum:0,start:0,stop:0,own:0};window.__jin=[];window.__shake=0;
 (function(){try{navigator.mediaDevices.getUserMedia=function(){window.__rec.gum++;return Promise.resolve({getTracks:function(){return [{stop:function(){}}]}})}}catch(e){}
  function MR(st,o){this.state='inactive';this.mimeType=(o&&o.mimeType)||'audio/webm'}MR.isTypeSupported=function(){return true};

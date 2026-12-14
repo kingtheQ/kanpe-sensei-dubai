@@ -59,7 +59,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,DLG:DLG,save:save,startVid:startVid,evGate:evGate,evFinish:evFinish,enterPlace:enterPlace,EVSLOTS:EVSLOTS,artIdFor:artIdFor,ART:ART,ARTFAIL:ARTFAIL,SP:SP};" + HOOK, 1))
-FAKESR = ("window.__srtext='I would love to come';window.webkitSpeechRecognition=function(){var s=this;s.start=function(){setTimeout(function(){s.onresult&&s.onresult({resultIndex:0,results:[[{transcript:window.__srtext}]]});setTimeout(function(){s.onend&&s.onend()},30)},50)};s.abort=function(){}};window.SpeechRecognition=window.webkitSpeechRecognition;")
+FAKESR = ("window.__srtext='I would love to come';window.webkitSpeechRecognition=function(){var s=this;s.start=function(){setTimeout(function(){s.onresult&&s.onresult({resultIndex:0,results:[[{transcript:window.__srtext}]]});setTimeout(function(){s.onend&&s.onend()},30)},50)};s.abort=function(){}};window.__GAP213OLD=1;window.SpeechRecognition=window.webkitSpeechRecognition;")
 ERR = []
 os.makedirs('/tmp/friends123', exist_ok=True)
 def newpage(ctx, code, init):

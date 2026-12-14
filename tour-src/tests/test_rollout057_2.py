@@ -83,7 +83,7 @@ window.__sp=[];window.__srn=0;window.__bad=0;window.__nomic=0;
  function FS(){}FS.prototype.start=function(){var me=this;window.__srn++;if(window.__nomic)return;setTimeout(function(){var T=window.__T&&__T.G.scene&&__T.G.scene.turns[__T.G.ti];var t=T&&T.cue?T.cue.replace(/\\*/g,''):'';
   if(window.__bad>0){window.__bad--;t='blah blah blah'}
   var rs=[{transcript:t,confidence:.9}];rs.isFinal=true;if(me.onresult)me.onresult({results:[rs]});setTimeout(function(){if(me.onend)me.onend({})},20)},60)};
- FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
+ FS.prototype.abort=FS.prototype.stop=function(){};window.__GAP213OLD=1;window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
 """
 SNAPJS = "function(){var T=window.__T;return {view:T.G.view,seen:T.save.seen,sp:window.__sp,ph:window.__ph,cs:window.__cs,btn:Array.from(window.__btn),pan:window.__pan,msg:window.__msg,lb:window.__lb,dq:window.__dq,wrec:T.save.wrec,missed:T.save.missed,help:T.save.help,h0:window.__h0,srn:window.__srn,keep:T.save.keep||null}}"
 POLL = ("window.__snap=" + SNAPJS + ";window.addEventListener('beforeunload',function(){try{var o=window.__snap();o.view='nav';sessionStorage.setItem('__mir',JSON.stringify(o))}catch(e){}});"

@@ -126,7 +126,7 @@ else:
     HOOK = "requestAnimationFrame(frame);\n})();"
     EXPOSE = "window.__T={get G(){return G},PBY:PBY,DLG:DLG,save:save,startVid:startVid,evGate:evGate,evFinish:evFinish};"
     INIT = ("try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
-            "function FR0(){this.start=function(){};this.stop=function(){};this.abort=this.stop}window.SpeechRecognition=FR0;window.webkitSpeechRecognition=FR0;"
+            "function FR0(){this.start=function(){};this.stop=function(){};this.abort=this.stop}window.__GAP213OLD=1;window.SpeechRecognition=FR0;window.webkitSpeechRecognition=FR0;"
             "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
     LEGS = [('HND', 'DOH'), ('DOH', 'NBO'), ('NBO', 'DOH'), ('DOH', 'HEL'), ('HEL', 'RVN'), ('RVN', 'MAD'), ('MAD', 'LIM'), ('LIM', 'CUZ'), ('CUZ', 'LIM'), ('LIM', 'MIA'), ('MIA', 'DFW'), ('DFW', 'HNL'), ('HNL', 'HND')]
     def seed(td, ph, landed, days=None):   # test_entry174 の sparta_seed と同じ形(往復の旅・スパルタの日は24日目)

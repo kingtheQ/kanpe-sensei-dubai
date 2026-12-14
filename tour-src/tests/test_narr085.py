@@ -15,7 +15,7 @@ def serve(d):
     srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); return srv
 C_LINES = ['ようこそ、空港えいご物語へ！', 'あなたはキング。相棒のルルと、世界一周の旅に出ます。', 'キングの使命は、聞こえた英語をひたすら声に出すこと。', '意味がわからなくても大丈夫。耳と口が、自然に覚えていきます。', '言えないときは、ルルが助けてくれます。', '楽しんで、いってらっしゃい！']
 # 読み上げ(speechSynthesis)が呼ばれたら __say に残る(211では呼ばれないことを見る)
-INIT = ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
+INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
  "(function(){var P=HTMLMediaElement.prototype,pl=P.play;var L=JSON.parse(sessionStorage.getItem('__au')||'[]');"
  "P.play=function(){L.push(['play',(this.src||'').split('/').pop().slice(0,22)]);try{sessionStorage.setItem('__au',JSON.stringify(L))}catch(e){}return pl.apply(this,arguments)}})();"
  "window.__say=[];window.SLOW=600;try{speechSynthesis.speak=function(u){window.__say.push({t:u.text,r:u.rate,p:u.pitch,l:u.lang});try{sessionStorage.setItem('__sc',String(+(sessionStorage.getItem('__sc')||0)+1))}catch(e){};window.__cur=u;setTimeout(function(){if(window.__cur===u&&u.onend){window.__cur=null;u.onend({})}},window.SLOW)};speechSynthesis.cancel=function(){window.__cur=null}}catch(e){}"

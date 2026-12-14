@@ -87,7 +87,7 @@ for p in PLAY:
     chk('D %s: 大きなマイクの絵(mic-large-v1.png)をボタンにのせる' % k, "im.className='mic211'" in h and "+'mic-large-v1.png'" in h)
     chk('D %s: 話す時(live)に光る' % k, re.search(r'#micFab\.live \.mic211,#micFab\.live canvas\{filter:drop-shadow\(0 0 6px #ffe600\)', h) is not None)
     # タスク213(キング実機 2026-12-14「マイクの位置は下に」): 場面の絵の右下(stage211)はやめ、カンペのカードの右下(なければ画面の右下)へ。詳しくは test_task213.py
-    chk('D %s: 置き場所はカンペのカードの右下(213で場面の絵の右下 stage211 をやめた)' % k, "if(stage211(b)){" not in h and "function place(t,b){document.body.classList.remove('micstage');" in h)
+    chk('D %s: 置き場所はいつも画面の右下(213で場面の絵の右下 stage211 をやめ、キング追加で固定の場所 fix213 にした)' % k, "if(stage211(b)){" not in h and "function place(t,b){if(fix213(b))return;document.body.classList.remove('micstage');" in h)
     chk('D %s: 耳学のカードの小さなマイク印を出さない' % k, 'lb.appendChild(MICFAB.icon())' not in h)
 chk('D 宣言の場面で2つ目のマイクを出さない(declMic は絵のマイクにまかせる)', "declMicOff();if(typeof MICFAB!=='undefined')return;" in HUB)
 ft = open(os.path.join(SRC, 'freetalk.js'), encoding='utf-8').read()

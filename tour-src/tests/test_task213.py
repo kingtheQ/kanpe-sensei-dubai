@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """タスク213(恒常テスト・ブラウザ不要): キングの実機フィードバック 2026-12-14 の4点。
-  A マイク: 211 の「場面の絵の右下」をやめ、138/158 の置き場(カンペのカードの中の右下。カードがなければ画面の右下)にもどす。大きさ 88→64px
+  A マイク: 211 の「場面の絵の右下」をやめる。大きさ 88→64px。キング追加(2026-12-14): 固定サイズ・いつも画面の右下(カンペのカードの中には置かない)。場所と大きさをブラウザで測るのは test_task213b.py
   B 先生との会話(英語スクール30場面・ナイロビのカフェの先生の誘い): 選択肢は読み上げない。選んだらすぐ先生の一言へ(見本の音声・自分の発音なし)
   C 教室の人物と机の釣り合い: キング・ルル・先生を1.4倍。先生を選ぶ画面は絵を切り取らず(1536:960)、先生は場面と同じ倍率・足もとの線
   D 会話の間合い: 間(ms)は GAP213 の1か所。元の値より短い。古い待ち時間の書き方が残っていない。node で gap213 を動かす
@@ -26,8 +26,8 @@ ok(len(CITY) == 14, 'ページ: 羽田(ナイロビ)＋13都市 %d' % len(CITY))
 for k, s in PG.items():
     if 'function place(t,b){' not in s: continue
     i = s.index('function place(t,b){'); body = s[i:s.index('\n window.addEventListener', i)]
-    ok(body.startswith("function place(t,b){document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)')")
-       and 'scWrap' not in body and "add('micstage')" not in body, 'A1 %s: マイクはカンペのカードの右下(なければ画面の右下)。場面の絵の右下には置かない' % k)
+    ok(body.startswith("function place(t,b){if(fix213(b))return;document.body.classList.remove('micstage');var c=t&&t.closest&&t.closest('.microw')?document.querySelector('#panel>.cue:not(.ovf)')")
+       and 'scWrap' not in body and "add('micstage')" not in body and "bd.add('micfix')" in s, 'A1 %s: マイクはいつも画面の右下(キング追加 2026-12-14: 固定サイズ・固定の場所。fix213 が先にかかる)。場面の絵の右下・カンペのカードの中には置かない' % k)
     a = s.find('#micFab{width:88px;height:88px'); b = s.find('#micFab{width:64px;height:64px}')
     ok(b > a > 0, 'A2 %s: マイクの大きさ 64px(211 の 88px より後に書いて上書き)' % k)
 css = rd('tour-src', 'ui213.css')
