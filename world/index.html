@@ -122,7 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .startbtn span{font-family:'DotGothic16','M PLUS Rounded 1c',sans-serif;font-size:20px;letter-spacing:.1em;color:#12396b;
  text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff;animation:blink 1.1s steps(1,end) infinite}
 @keyframes blink{50%{opacity:0}}
-.cmd{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);animation:rise .25s steps(4,end)}
+.cmd{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);animation:rise .25s steps(4,end)}
 @keyframes rise{from{transform:translateY(30px);opacity:0}}
 .cmdwin{background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;color:#f4f1e8}
 .cinfo{font-size:13px;color:#9aa6c4;padding:4px 6px 4px}
@@ -163,8 +163,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .setwin{gap:14px;padding:14px 12px}
 .setmain{display:flex;flex-direction:column;gap:16px}
 .setplay{gap:2px;padding:8px 12px}.setplay .msec{border-top:0;margin-top:0;padding-top:0}   /* タスク190: モード・説明・歌をタイトルから移した枠 */
-.tgear{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:6;width:44px;height:44px;border-radius:6px;background:#05070f;border:4px double #f4f1e8;display:flex;align-items:center;justify-content:center;padding:0}
+.tgear{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:6;width:44px;height:44px;border-radius:6px;background:#05070f;border:4px double #f4f1e8;display:flex;align-items:center;justify-content:center;padding:0}
 .tgear:focus-visible{outline:2px solid #ffc72c;outline-offset:2px}
+/* タスク219(キング 2026-12-14「タイトル画面の右上にある設定ボタンを、右下に移動してください」): ⚙ はタイトルの右下(下から10px・右から10px。端末の安全域の内側)。
+   ほかの物と重ねない: (1) はじめから／つづきから の枠(.cmd)は ⚙ の上に置く(上の .cmd の下の余白 16px → 64px = ⚙ 44px ＋ 下10px ＋ すき間10px)。
+   (2) 「▶ タップして はじめる」は幅 380px 未満の画面では ⚙ の上の高さへ上げる(文字が ⚙ の左に収まらないため)。380px 以上は今の位置のまま。
+   場面画面(tour/)の右下のマイク(213)は別のページ・別の部品なので変えない。 */
+@media (max-width:379px){.startbtn{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}}
 .sgrp .sl{font-size:14px;color:#9aa6c4;margin:0 0 6px 4px}
 .sg{display:flex;flex-wrap:wrap;gap:6px}
 .sg button{flex:1 1 auto;min-height:48px;padding:6px 12px;background:#0d1226;border:2px solid #5b6690;border-radius:6px;font-size:17px;color:#f4f1e8}
