@@ -147,3 +147,9 @@
 #carlEnc .ceWin.fit232 .ceFig,#carlEnc .ceWin.fit232.lu .ceFig{position:absolute;margin:0;max-height:none;aspect-ratio:auto}
 #carlEnc .ceWin.fit232 .ceLu{aspect-ratio:auto}
 #carlEnc .ceBg232{background-color:#0a0e22;background-repeat:no-repeat;background-size:cover;background-position:50% 100%;image-rendering:pixelated}
+/* タスク246: 古い手帳のページ(奥さんとの旅の思い出)。生成りの紙・罫線・左に綴じ穴 */
+#mtCard.letter.lt-note .lp{background:#fbf5e4;border:3px solid #7a5a2e;border-left:14px solid #7a5a2e;box-shadow:none;padding-top:26px}
+#mtCard.letter.lt-note .ltag{background:#7a5a2e}
+#mtCard.letter.lt-note .lt{color:#3a2a12}
+#mtCard.letter.lt-note .lt .ls{border-bottom:1px solid #d8c79f;padding-bottom:.08em}
+#mtCard.letter.lt-note .lstamp,#mtCard.letter.lt-note .lseal{display:none}

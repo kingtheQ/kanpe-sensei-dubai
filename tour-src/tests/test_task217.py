@@ -66,11 +66,12 @@ CJ = open(os.path.join(ROOT, 'tour-src', 'carl.js'), encoding='utf-8').read()
 CC = open(os.path.join(ROOT, 'tour-src', 'carl.css'), encoding='utf-8').read()
 H = 'var LS={},localStorage={getItem:function(k){return LS[k]||null},setItem:function(k,v){LS[k]=v}};var window={};\n'
 js = CJ[:CJ.index('var CE=null')] + '\n' + re.search(r'var CARL_LOOK=\{.*?\};', CJ).group(0) + \
-     '\nconsole.log(JSON.stringify({items:CARL.scripts.concat(CARL.again).map(function(c){return c.item}),look:CARL_LOOK}))'
+     '\nconsole.log(JSON.stringify({items:CARL.order.map(function(k){return CARL.letters[k].item}),look:CARL_LOOK}))'
 R = json.loads(subprocess.run(['node', '-'], input=H + js, capture_output=True, text=True, timeout=60).stdout)
 items = R['items']; look = R['look']
-ok(len(items) == 9 and len(set(items)) == 9, 'C1a 紙は9種類で、種類がみんなちがう(バスの時刻=バスの券・予約のメモ=予約カード を分けた)', items)
-ok(items[:3] == ['letter', 'ticket', 'memo'] and all(items[i] != items[(i + 1) % 9] for i in range(9)), 'C1b 最初の3回は 手紙・航空券・ホテルのメモ。続けて同じ種類が出ない', items)
+# タスク246 で手紙は都市ごとの17通(CARL.letters・CARL.order)に変わった。紙の種類と続けて同じ種類が出ないことは test_task246 K1〜K5 が見る
+ok(len(items) == 17 and len(set(items)) >= 8, 'C1a 紙は17通(都市ごと・タスク246)で、紙の種類は8種類以上', items)
+ok(items[0] == 'letter' and all(items[i] != items[i + 1] for i in range(len(items) - 1)), 'C1b 最初は手紙(羽田の行き)。旅の順で続けて同じ種類が出ない', items)
 blk = CC[CC.index('タスク217'):]
 ok(all(it in look and look[it][0] for it in items), 'C1c 紙の種類ごとに絵がある', look)
 ok(all(('.lt-%s .lp{' % it) in blk for it in items), 'C1d 紙の種類ごとに見た目(carl.css lt-*)がある', [it for it in items if ('.lt-%s .lp{' % it) not in blk])
@@ -83,7 +84,7 @@ ok(re.search(r"#mtCard\.letter \.lt\{font-family:'M PLUS Rounded 1c'[^}]*font-we
 for c in CODES:
     h = html(c)
     if 'function carlLetterCard' not in h: continue
-    ok('var CARL_LOOK=' in h and "item:'bus'" in h and 'lt-resv .lp{' in h, 'C3 %s: 新しい紙が入っている' % PAGE[c])
+    ok('var CARL_LOOK=' in h and "item:'note'" in h and 'lt-resv .lp{' in h and 'lt-note .lp{' in h, 'C3 %s: 新しい紙が入っている(246 の手帳 note も)' % PAGE[c])
 
 # ---- K カール1人の場面の大きさ ----
 solo = re.findall(r'#carlEnc \.ceFig\{[^}]*width:([^;]+);', CC)

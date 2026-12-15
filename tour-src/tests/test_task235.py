@@ -70,8 +70,10 @@ CJ = open(os.path.join(ROOT, 'tour-src', 'carl.js'), encoding='utf-8').read()
 CC = open(os.path.join(ROOT, 'tour-src', 'carl.css'), encoding='utf-8').read()
 m = re.search(r"var CARL_LOOK=(\{.*?\});", CJ)
 look = json.loads(re.sub(r"(\w+):\[", r'"\1":[', m.group(1)).replace("'", '"')) if m else {}
-items = re.findall(r"\{item:'(\w+)'", CJ)
-ok(len(items) == 9 and set(items) == set(look), 'C1 紙は9種類で、全部に印がある', (items, list(look)))
+items = sorted(set(re.findall(r"\{item:'(\w+)'", CJ)))
+# タスク246 で手紙は都市ごとの17通になった。紙の種類はみんな CARL_LOOK に印がある・手紙ごとの見出し(look)も絵＋英語
+own = re.findall(r"look:\['([^']+)','([^']+)'\]", CJ)
+ok(items and set(items) <= set(look) and own and all(a and re.fullmatch(r'[A-Z][A-Z ?]+', b) for a, b in own), 'C1 紙の種類は全部に印がある・手紙ごとの見出しも絵＋英語(タスク246)', (items, own))
 for k in items:
     v = look.get(k, ['', ''])
     ok(v[0] and v[1] and re.fullmatch(r'[A-Z][A-Z ]+', v[1]), 'C2 %s: 絵＋英語の見出しがある(%s %s)' % (k, v[0], v[1]), v)

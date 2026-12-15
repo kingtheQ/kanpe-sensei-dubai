@@ -5,7 +5,7 @@
    ・登場のたびに同じテーマ(carl_theme.js の1か所)。老眼で読めないものを「読んでくれんか」と差し出す。
      ▶ 読む → タスク161の練習(文→単語→文＋ビフォーアフター・先生ルル・口の形)をそのまま使い、読む文だけ差しかえる(MTH.sent / MTH.words)。新しい練習の仕組みは作らない。
      ▶ あとで → 罰なし。行こうとしていた場所へそのまま入る。数えた回数はそのままなので、後の移動でまた来る。
-   ・名前: はじめは「おじいさん」。3回目の遭遇で本人が名乗り、以後「カール」。遭遇スクリプトは3回分(手紙／チケット／伝言メモ)。4回目以降は3つを順に使い回す。
+   ・名前: はじめは「おじいさん」。読んであげた3回目の会話で本人が名乗り、以後「カール」。手紙はタスク246から都市ごとに1通(全17通・下の CARL.letters)。
    ・この画面に出す言葉: カールの台詞と選択肢は英語(場面の台詞・選択肢を英語だけにする決まり)。話し手の札だけ日本語(既存の場面の札と同じ)。数・点数は出さない。
    ・タスク206: カールの声は voice_data.py の CARL(年配男性の Azure の声)。以前は表に行が無く端末の読み上げに落ちていた。
    ・タスク206: 背景は黒でなく、練習の画面と同じ場所(黒板の教室の絵)。「読む」を選ぶと、カールが手紙を渡し、先生ルルがその場に出てきて「一緒に読もう」と言う → 同じ背景のまま練習へ。
@@ -22,54 +22,140 @@ var CARL={
  bridge:[['offer','Thank you! Here you are.'],['offer','Let\'s read it together!',{sp:'lulu'}]],   /* タスク209: {sp:'lulu'}=「今の先生」の台詞(札・声・絵は mthTeacher()。未選択=ルル・先生チェンジ後=その先生) */
  luWho:'ルル',
  /* 台詞 = [顔, 英語, {name:1 = この台詞から名前の札にかわる}] */
- /* タスク209: 読む紙は「背景が分かる実在らしい紙」を3〜5文(paper=1文ずつの配列)。読み終えたあとのカールのお礼(thanks)は、紙の中身で具体的に助かったことを言って、人助けできた印象で締める。
-    毎回ちがう種類の紙: 孫の手紙・航空券・ホテルのフロントのメモ(3回目で名乗る)→ 買い物リスト・ホテルのカード・薬局の紙・バスの時刻・友だちのはがき・食事の予約のメモ(4回目以降は順に使い回す)。
-    電話番号は架空(555-01xx)・店やホテルの名前・個人名は紙に書かない(公開物)。item は紙の見た目(carl.css の lt-*)。 */
- scripts:[
-  {item:'letter',
-   meet:[['surprise','Oh! Hello there!'],['base',"Hmm... I can't read this letter. My eyes are too old."],['offer','Could you read it for me?']],
-   paper:['Dear Grandpa, I drew a picture of you.','It is in the red box.','Please come to my school on Friday.','I will wait for you at the gate.','Love, your grandson.'],
-   thanks:[['smile','Oh! A letter from my grandson!'],['smile','Friday, at his school gate. Now I can go and see him. You helped me so much!']]},
-  {item:'ticket',
-   meet:[['surprise',"Oh! It's you again!"],['base',"I have a ticket, but I can't read it."],['offer','Where do I go? Could you read it for me?']],
-   paper:['Flight 214 to Lisbon.','Gate 12, seat 18A.','Boarding starts at 9:40.','The gate closes at 10:10.'],
-   thanks:[['dazed','Gate 12... Or was it 20?'],['smile','Ha ha! Gate 12, seat 18A. Boarding at 9:40. Now I will not miss my flight. Thank you, my friend!']]},
-  {item:'memo',
-   meet:[['surprise','Oh! There you are!'],['base',"Someone gave me this note. I can't read it."],['offer','Would you read it for me?']],
-   paper:['Good morning! You left your reading glasses at the front desk.','Please come and get them before noon.','The front desk phone number is 555-0142.','Have a nice day!'],
-   thanks:[['dazed',"My reading glasses? ...Oh! That's why I can't read!"],['smile','Now I can go and get them before noon. You really helped me!'],['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]]}],
- /* 4回目以降(名前が分かったあと): 6つを順に使い回す */
- again:[
-  {item:'list',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my shopping list."],['offer','Could you read it for me?']],
-   paper:['Shopping list.','Two bottles of milk and a loaf of bread.','Six eggs and one lemon.','Some tea for my friend.','The shop closes at 6:00.'],
-   thanks:[['smile','Milk, bread, eggs, and tea! Now I can do my shopping.'],['smile',"And the shop closes at six. I'm just in time. Thank you!"]]},
-  {item:'card',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read my hotel card."],['offer','Could you read it for me?']],
-   paper:['Welcome to your hotel.','The address is 24 Garden Street.','Your room number is 508.','The front desk phone number is 555-0178.','Breakfast is from 7:00 to 10:00.'],
-   thanks:[['smile','Room 508! I forgot my room number again.'],['smile','Now I can go back to my hotel, and have breakfast tomorrow. Thank you so much!']]},
-  {item:'rx',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. This paper is from the pharmacy. I can't read it."],['offer','Could you read it for me?']],
-   paper:['Take one after breakfast.','Drink a glass of water.','Keep it in a cool, dry place.','Call the pharmacy if you have a question.','The pharmacy is open until 8:00.'],
-   thanks:[['smile','After breakfast, with water. Now I know!'],['smile','I can take my medicine the right way. You are a big help!']]},
-  {item:'bus',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I can't read the bus time."],['offer','Could you read it for me?']],
-   paper:['The number 7 bus leaves at 8:15.','It stops in front of the park.','The ride takes twenty minutes.','Get off at the museum.'],
-   thanks:[['smile',"Number 7, at 8:15. I still have time!"],['smile','The museum, in twenty minutes. Thank you, my friend!']]},
-  {item:'post',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. A postcard came, but I can't read it."],['offer','Could you read it for me?']],
-   paper:['Dear Carl, thank you for the flowers.','They are on the kitchen table.','Come to dinner on Sunday at 6:00.','I will make your favorite soup.','See you soon!'],
-   thanks:[['smile','Dinner on Sunday at six! How nice.'],['smile','And my favorite soup! Thank you for reading it for me!']]},
-  {item:'resv',
-   meet:[['surprise','Oh! Hello again!'],['base',"It's me, Carl. I found a note in my pocket."],['offer','Could you read it for me?']],
-   paper:['Table for two at 7:00 tonight.','The restaurant is on the second floor.','Please show this paper at the door.','The restaurant phone number is 555-0166.'],
-   thanks:[['smile','A table at 7:00! I almost forgot.'],['smile','Now I can go with my friend. You helped me so much!']]}]};
+ /* ===== タスク246(キング 2026-12-15「カールの手紙を全文違うものに」): 手紙は都市ごとに1通ずつ・全16通・全文ちがう =====
+    ・カールが1つの都市で出るのは1回まで(タスク210 の CARLC.city=1。都市が変わると数え直す)。都市は旅でいまいる空港(TRIP.here)。
+      旅で2回いる都市: 羽田(行きの出発の日と帰りの28日目)・ドーハ(oneworld 券だけ。羽田→ドーハ→ナイロビ→ドーハ)
+      → 手紙は 14都市＋羽田の帰り＋ドーハの2回目 = 17通(CARL.letters のキー。HND=羽田の行き・HND_RET=羽田の帰り・DOH_2=ドーハの2回目)。1周目に同じ手紙は二度出ない。
+    ・手紙の種類を変える: 孫の手紙(毎回お話に起承転結)・この国の豆知識・持ち物リスト・穴場のメモ・奥さんとの旅の思い出のノート・レシピ・旅のコツ・昔助けた旅人からのはがき・やることリスト。
+      買い物リストの品を変えただけの紙はもう無い(旧の9枚＝孫の手紙・航空券・ホテルのメモ・買い物リスト…は全部やめた)。
+    ・難しさは今と同じ: 4〜5文・1文12語まで・短い文・発音しやすい日常の言葉。難しい固有名詞・珍しい単語は使わない(都市の名前も紙には書かない)。
+      豆知識・コツは確かめられる一般的なことだけ(数字・店の名前・個人名は書かない。公開物)。
+    ・カールの人物像は「読んでくれてありがとう」のあとの短い会話(CARL.chat。読んであげた回数ごと)で少しずつ分かる:
+      旅好き → 若いころ船で世界中の港を回った → 奥さんと40年旅した → 奥さんの手帳を持って思い出の場所をめぐっている → 若い人に旅のコツを渡す人生の先輩。
+    ・名前: はじめは「おじいさん」。読んであげた3回目(CARL.nameAt=2)の会話で本人が名乗り、以後「カール」(会うときの挨拶も「It's me, Carl.」に)。紙の中にも名前は書かない。
+    ・look = 紙の左上の札 [絵, 英語の見出し](実物の紙に印刷してある見出し。読む文ではない)。item = 紙の見た目(carl.css の lt-*)。ja = 点検パネルと報告の題名(画面には出さない) */
+ nameAt:2,
+ order:['HND','NBO','DOH','RVN','ATH','FCO','ZRH','FRA','LON','LIS','JFK','HNL','SYD','SIN','BKK','HND_RET','DOH_2'],   /* スター券の旅の順＋最後に DOH_2(oneworld 券はドーハに2回いる: 羽田→ドーハ→ナイロビ→ドーハ) */
+ visits:{HND:['HND','HND_RET'],DOH:['DOH','DOH_2']},   /* 1つの旅で2回いる都市: その都市に着いた回数で手紙を変える(羽田は出発の都市なので1回目=行き) */
+ pages:{doha:'DOH',rovaniemi:'RVN',athens:'ATH',rome:'FCO',zurich:'ZRH',frankfurt:'FRA',london:'LON',lisbon:'LIS',newyork:'JFK',honolulu:'HNL',sydney:'SYD',singapore:'SIN',bangkok:'BKK'},   /* 旅の外・点検モードはページの都市(tour/ は羽田の行き・帰り・ナイロビを MODE で分ける) */
+ letters:{
+  HND:{item:'letter',ja:'孫の手紙①　紙ひこうきのプレゼント',
+   have:'A letter from my grandson came today.',
+   paper:['Dear Grandpa, are you in Japan now?','I put a little gift in your bag.','It is a paper plane I made.','Now it can fly around the world with you!','Love, your grandson.'],
+   thanks:[['surprise','A paper plane in my bag? Let me look...'],['smile','Here it is! Now it can fly around the world with me. Thank you!']]},
+  NBO:{item:'list',look:['🎒','PACKING LIST'],ja:'サファリの持ち物リスト',
+   have:'This is my bag list for the safari.',
+   paper:['My safari bag list.','A hat and a pair of sunglasses.','A big bottle of water.','A warm jacket for the early morning.','And do not forget the camera!'],
+   thanks:[['dazed','A warm jacket? But it is so hot here!'],['smile','Ah, the early morning is cold on a safari. Hat, water, jacket, and camera. Thank you!']]},
+  DOH:{item:'card',look:['💡','FUN FACTS'],ja:'この国の豆知識（砂漠と三方の海）',
+   have:'A man at the hotel gave me this card.',
+   paper:['Fun facts about this country.','It is very hot here in summer.','Most of the land is desert.','But the sea is on three sides.','Visit the old market at night. It is busy and fun.'],
+   thanks:[['smile','Desert on the land, and the sea on three sides. How interesting!'],['smile','Then I will visit the old market tonight. Thank you!']]},
+  RVN:{item:'note',look:['📔','MY OLD NOTEBOOK'],ja:'奥さんとの思い出①　雪の夜の緑の光',
+   have:'This is my old notebook. The writing is so small.',
+   paper:['A winter trip, long ago.','We waited in the snow for hours.','Then green lights danced in the sky.','My wife cried. It was so beautiful.','I never want to forget this night.'],
+   thanks:[['smile','Green lights in the sky... Yes, I remember now.'],['smile','That night in the snow with my wife. Thank you for bringing it back to me.']]},
+  ATH:{item:'letter',ja:'孫の手紙②　学芸会の木の役',
+   have:'My grandson sent me a letter here.',
+   paper:['Dear Grandpa, I was in the school play.','I was a tree, with no words to say.','But my leaves fell off on the stage!','Everyone laughed, and then they clapped for me.','Your little tree, your grandson.'],
+   thanks:[['dazed','His leaves fell off on the stage? Oh no!'],['smile','But everyone clapped for him. What a brave little tree! Thank you!']]},
+  FCO:{item:'resv',look:['🍝','RECIPE'],ja:'友だちのレシピ（トマトのパスタ）',
+   have:'An old friend here gave me a recipe.',
+   paper:['Easy tomato pasta.','Boil water with a little salt.','Cook the pasta for ten minutes.','Add tomato, oil, and some cheese.','Eat it slowly, with good friends.'],
+   thanks:[['smile','Tomato, oil, and cheese. So easy!'],['smile','Ten minutes for the pasta. I will cook it tonight. Thank you!']]},
+  ZRH:{item:'card',look:['💡','DID YOU KNOW?'],ja:'この国の豆知識（4つの言葉と噴水の水）',
+   have:'A man at the station gave me this card.',
+   paper:['Did you know?','People here speak four main languages.','The trains are famous for being on time.','You can drink the water from the city fountains.'],
+   thanks:[['surprise','Four languages! And I only speak one.'],['smile','I can drink from the city fountains. Good, I am thirsty! Thank you!']]},
+  FRA:{item:'rx',look:['🧭','TRAVEL TIPS'],ja:'買い物のコツ（日曜日はお休み）',
+   have:'This paper is about shopping here.',
+   paper:['Shopping tips for this country.','Most shops are closed on Sunday.','So buy your food on Saturday.','Bring your own shopping bag.','Return empty bottles to get some money back.'],
+   thanks:[['dazed','Closed on Sunday? I did not know that!'],['smile','Then I will buy my food on Saturday, and keep my bottles. Thank you!']]},
+  LON:{item:'note',look:['📔','MY OLD NOTEBOOK'],ja:'奥さんとの思い出②　雨の日のカフェ',
+   have:'This page is from my old notebook.',
+   paper:['A rainy day, long ago.','It rained all day, so we found a small cafe.','We drank tea and talked for hours.','My wife said it was her favorite day.','I think it was mine, too.'],
+   thanks:[['smile','Tea in a small cafe, on a rainy day...'],['smile','Her favorite day was a rainy one. Ha ha! Thank you for reading it.']]},
+  LIS:{item:'memo',look:['📍','SECRET SPOTS'],ja:'穴場メモ（丘の上と黄色い電車）',
+   have:'A friend wrote me some secret places.',
+   paper:['Secret spots in this city.','Walk up the hill early in the morning.','The view from the top is free.','Ride the old yellow tram before noon.','At night, listen to old songs in a small restaurant.'],
+   thanks:[['smile','A free view from the top of the hill!'],['smile','The yellow tram in the morning, and old songs at night. What a plan! Thank you!']]},
+  JFK:{item:'list',look:['✅','TO DO LIST'],ja:'この街でやることリスト（奥さんが書いた）',
+   have:'My wife wrote this list a long time ago.',
+   paper:['Things to do in this big city.','Walk in the large park in the middle.','Cross the old bridge on foot.','Eat a hot dog from a street cart.','Look up! The buildings touch the sky.'],
+   thanks:[['smile','The park, the bridge, and a hot dog!'],['smile','We did all of these together, long ago. I will do them again today. Thank you!']]},
+  HNL:{item:'note',look:['📔','MY OLD NOTEBOOK'],ja:'奥さんとの思い出③　新婚旅行の浜辺',
+   have:'This old page is about this island.',
+   paper:['We came here after our wedding.','We were young and had very little money.','We ate rice and fish on the beach every day.','It was the best food in the world.'],
+   thanks:[['smile','Rice and fish on the beach, every day!'],['smile','Very little money, but a lot of love. Thank you for reading this one.']]},
+  SYD:{item:'letter',ja:'孫の手紙③　犬がつれて帰った子犬',
+   have:'Look, a letter from my grandson!',
+   paper:['Dear Grandpa, our dog ran away last week.','We looked for her for two whole days.','Then she came home, muddy and happy.','And she brought a little puppy with her!','Hugs from home, your grandson.'],
+   thanks:[['surprise','A puppy?! Now we have two dogs!'],['smile','She came home, muddy and happy. What good news! Thank you!']]},
+  SIN:{item:'post',ja:'昔助けた旅人からのはがき',
+   have:'A postcard came for me. The words are so small.',
+   paper:['Dear sir, do you remember me?','Years ago, I was lost at a train station.','You showed me the way, with a big smile.','Now I am a tour guide, and I help people, too.','Thank you for that day!'],
+   thanks:[['dazed','Lost at a train station... Oh! That young man!'],['smile','Now he is a tour guide, and he helps people. That makes me so happy. Thank you!']]},
+  BKK:{item:'rx',look:['🛕','TEMPLE VISIT'],ja:'お寺の作法',
+   have:'Here is a paper about the temple.',
+   paper:['How to visit a temple.','Take off your shoes before you go in.','Cover your shoulders and knees.','Speak in a soft, quiet voice.','Do not touch anyone on the head.'],
+   thanks:[['dazed','Cover my knees? But I am in short pants!'],['smile','I will change, take off my shoes, and speak in a quiet voice. Thank you!']]},
+  DOH_2:{item:'card',look:['🐪','DESERT TOUR'],ja:'砂漠ツアーのちらし（oneworld券の2回目のドーハ）',
+   have:'Someone gave me this paper about the desert.',
+   paper:['A desert tour for everyone.','Ride over the big sand hills.','See the place where the sea meets the desert.','Watch the sun go down over the sand.','Bring a hat and lots of water.'],
+   thanks:[['surprise','Big sand hills, and the sea meets the desert!'],['smile','I will watch the sun go down over the sand. Thank you!']]},
+  HND_RET:{item:'letter',ja:'孫の手紙④　壁の世界地図',
+   have:'A letter from my grandson! It came this morning.',
+   paper:['Dear Grandpa, your trip ends soon!','I put a big map on my wall.','There is a red dot on every place you went.','Now please tell me all your stories.','See you very soon!'],
+   thanks:[['smile','A red dot on every place! He made a map of my trip.'],['smile','I have so many stories for him now. And you are in them, too! Thank you!']]}},
+ /* 会うときの挨拶(読んであげた回数ごと)。名乗る前は名前を言わない。名乗ったあとは毎回「It's me, Carl.」を入れて順に */
+ greet:['Oh! Hello there!',"Oh! It's you again!",'Oh! There you are!'],
+ greetNamed:["Oh! Hello again! It's me, Carl.","Well, well! It's me, Carl. Remember me?","Ah, my reading friend! It's me, Carl.","What luck! It's me, Carl, again.","Hello, hello! It's me, Carl.","Oh! Look who it is! It's me, Carl."],
+ eyes:"Hmm... I can't read it. My eyes are too old.",
+ ask:['Could you read it for me?','Would you read it for me?','Could you help me again?','Can you read it for me, please?'],
+ /* 読んでくれてありがとうのあとの短い会話(読んであげた回数 n ごと。1周で最大16回)。少しずつカールが分かる: 旅好き→船乗り→奥さん→思い出の旅→人生の先輩のコツ */
+ chat:[
+  [['base',"I am on a long trip, too. Have a good one!"]],
+  [['smile',"You know, I traveled a lot when I was young."]],
+  [['smile','Ha ha! By the way, my name is Carl. Nice to meet you!',{name:1}]],
+  [['base','When I was young, I worked on big ships.'],['smile','I saw ports all over the world.']],
+  [['smile','My wife and I traveled together for forty years.']],
+  [['smile','She always read the maps. I always carried the bags. Ha ha!']],
+  [['base','She is not with me now.'],['smile','So I visit our old places with her notebook.']],
+  [['smile','Here is a tip from an old traveler.'],['smile','Smile first, and people smile back.']],
+  [['smile',"Another tip. Learn 'hello' and 'thank you' in every country."]],
+  [['smile','When you get lost, just ask someone. Getting lost makes the best stories!']],
+  [['smile','Young people read for me, and I give them travel tips.'],['smile','A good trade, right?']],
+  [['smile','My grandson wants to travel like me one day.'],['smile','I will give him my old notebooks.']],
+  [['smile','Old eyes, but a young heart. That is me!']],
+  [['smile','One more tip. Take photos, but look with your own eyes, too.']],
+  [['smile','Thank you for being my eyes on this trip.']],
+  [['smile','This is my last big trip. You made it a happy one, my friend.']]],
+ tips:[[['smile','Smile first, and people smile back. Remember that!']],[['smile','Getting lost makes the best stories. Enjoy it!']],[['smile','Good to see you again, my friend!']]]};   /* 2周目など、16回を超えたら順に */
 /* 読む文(sent)は、紙の文を続けた1本(お手本・重ね聞き・旧の部品が使う) */
-CARL.scripts.concat(CARL.again).forEach(function(c){c.sent=c.paper.join(' ')});
+Object.keys(CARL.letters).forEach(function(k){var c=CARL.letters[k];c.key=k;c.sent=c.paper.join(' ')});
 var CE=null,CARL_RUN=null,CARL_MTH0=null;
 /* 読む文 → 1語ずつの語(小文字・記号なし・同じ語は1回) */
 function carlWords(s){var o=[];String(s).toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).forEach(function(w){if(w&&o.indexOf(w)<0)o.push(w)});return o}
-function carlScript(n){return n<CARL.scripts.length?CARL.scripts[n]:CARL.again[(n-CARL.scripts.length)%CARL.again.length]}
+/* タスク246: いまの手紙のキー。旅の中=いまいる空港(羽田は着いた区間があれば帰りの HND_RET)。点検パネルで選んだ手紙(CARL_FORCE)が先。
+   旅の外・点検モード=このページの都市(tour/ は MODE: hdep=羽田の行き・hret=羽田の帰り・ほか=ナイロビ) */
+var CARL_FORCE='';
+function carlKey(){
+ if(CARL_FORCE&&CARL.letters[CARL_FORCE])return CARL_FORCE;
+ var k=carlCity();
+ if(k&&CARL.visits[k]){var v=CARL.visits[k];return v[Math.min(carlVisit(k),v.length)-1]}
+ if(k&&CARL.letters[k])return k;
+ try{var m=String(location.pathname).match(/\/tour\/([a-z]+)\//),pg=m?m[1]:'';if(pg&&CARL.pages[pg])return CARL.pages[pg];
+  var md=typeof MODE!=='undefined'?MODE:'';if(md==='hret')return 'HND_RET';if(md==='hdep')return 'HND'}catch(e){}
+ return 'NBO'}
+/* この旅でその都市に着いた回数(着いた区間の数。羽田は出発の都市なので1から) */
+function carlVisit(k){try{var s=TRIP.state(),n=k==='HND'?1:0;(s.legs||[]).forEach(function(l){if(l&&l.l&&l.to===k)n++});return Math.max(1,n)}catch(e){return 1}}
+/* n回目の遭遇(=読んであげた回数 n)の台本: 都市の手紙(紙・お礼)＋回数ごとの挨拶と会話。名乗る前後は save.carl.named で決める */
+function carlScript(n,key){
+ var k=key&&CARL.letters[key]?key:carlKey(),L=CARL.letters[k],named=false;try{named=!!carlSv().named}catch(e){}
+ var g=named?CARL.greetNamed[Math.max(0,n-CARL.nameAt-1)%CARL.greetNamed.length]:CARL.greet[Math.min(n,CARL.greet.length-1)];
+ var meet=[['surprise',g],['base',L.have]];if(n===0&&!named)meet.push(['base',CARL.eyes]);meet.push(['offer',CARL.ask[n%CARL.ask.length]]);
+ var ch=n<CARL.chat.length?CARL.chat[n]:CARL.tips[(n-CARL.chat.length)%CARL.tips.length];
+ return {key:k,ja:L.ja,item:L.item,look:L.look||null,paper:L.paper,sent:L.sent,meet:meet,thanks:L.thanks.concat(ch)}}
 /* 遭遇できるページ・状態か(161の部品・合宿の場面があり、旅が始まっていて、賢者の広間でも合宿のタブでもない。声を出さないモードでは来ない) */
 function carlReady(){
  try{return typeof mthEnter==='function'&&typeof gsReady==='function'&&!!PBY.camp&&!!DLG.camp_demo1&&(!!save.ticket||!!window.__CHK)&&MODE!=='sage'&&MODE!=='camp'&&!PREF.silent&&!G.camp&&!CE}catch(e){return false}}
@@ -220,7 +306,7 @@ function carlLetterCard(){
  L.forEach(function(t){tx.appendChild(el('div','ls',t))});pa.appendChild(tx);
  pa.appendChild(el('i','lstamp'));pa.appendChild(el('i','lseal'));
  /* タスク217: 紙の種類がひと目で分かる印(左上の札=絵＋実物の紙に印刷してある英語の見出し。読む文ではない)。チケット・バスは切り取り線の半券 */
- var lk=CARL_LOOK[it]||CARL_LOOK.letter,tg=el('div','ltag');tg.setAttribute('aria-hidden','true');tg.appendChild(el('span','lic',lk[0]));if(lk[1])tg.appendChild(el('span','lnm',lk[1]));pa.appendChild(tg);
+ var lk=(CARL_RUN.sc&&CARL_RUN.sc.look)||CARL_LOOK[it]||CARL_LOOK.letter,tg=el('div','ltag');tg.setAttribute('aria-hidden','true');tg.appendChild(el('span','lic',lk[0]));if(lk[1])tg.appendChild(el('span','lnm',lk[1]));pa.appendChild(tg);
  if(lk[2]){var sb=el('div','lstub');sb.setAttribute('aria-hidden','true');sb.appendChild(el('span','lic',lk[2]));pa.appendChild(sb)}
  c.appendChild(pa);var sv=document.getElementById('sceneView');if(sv)sv.classList.add('mtLetter');
  carlFitCard(pa,tx)}
@@ -233,7 +319,7 @@ function carlFitCard(pa,tx){
 var CARL_FIT=0;
 /* タスク217(キング 2026-12-14「紙が何なのか分かりづらい」): 紙の種類ごとの印 [絵, 見出し(実物の紙に印刷してある英語。空=見出しなし), 半券の絵(空=半券なし)]。見た目は carl.css の lt-* */
 /* タスク235(キング 2026-12-14「全種類に種類の見出しを」): 見出しのなかった手紙・メモ・買い物リストにも英語の見出しを付けた(9種類すべてに絵＋見出し) */
-var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈️'],memo:['📌','MEMO'],list:['🛒','SHOPPING LIST'],card:['🏨','HOTEL'],rx:['💊','PHARMACY'],bus:['🚌','BUS','🚌'],post:['📮','POST CARD'],resv:['🍽️','RESERVATION']};
+var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈️'],memo:['📌','MEMO'],list:['🛒','SHOPPING LIST'],card:['🏨','HOTEL'],rx:['💊','PHARMACY'],bus:['🚌','BUS','🚌'],post:['📮','POST CARD'],resv:['🍽️','RESERVATION'],note:['📔','NOTEBOOK']};   /* 246: 手紙ごとの見出し(sc.look)があればそちらが先。note=古い手帳のページ */
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;
@@ -251,7 +337,7 @@ var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈�
  if(typeof mthTeach==='function'){var te0=mthTeach;mthTeach=function(){var r=te0.apply(this,arguments);if(r&&CARL_RUN&&!CARL_RUN.chimed){CARL_RUN.chimed=1;carlTeachChime()}return r}}
 })();
 /* チェックモードの確認(点検パネル): k回目の遭遇をすぐ出す(k=0,1,2…)。名前の札は k に合わせる(3回目=名前不明から始まって名乗る) */
-function carlTest(k){var c=carlSv();c.n=k;c.named=k>=CARL.scripts.length?1:0;storeSave();if(G.view!=='map')showMap();carlMeet(k,null)}
+function carlTest(k,key){var c=carlSv();c.n=k;c.named=k>CARL.nameAt?1:0;storeSave();CARL_FORCE=key&&CARL.letters[key]?key:'';if(G.view!=='map')showMap();carlMeet(k,null)}   /* 246: key=点検パネルで選んだ手紙(空=このページの都市) */
 /* チェックモード: 次の移動で出るようにする(回数を目安まで進める) */
 function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);storeSave()}
 
