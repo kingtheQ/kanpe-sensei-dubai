@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>日本語の音声認識が Chrome で動くか（小さな確認・本編とは別）</title>
+<style>
+body{font:15px/1.5 sans-serif;margin:12px;background:#fff;color:#111;max-width:640px}
+h3{margin:4px 0 8px}
+button{font:inherit;width:100%;box-sizing:border-box;margin:4px 0;padding:8px}
+.warn{color:#a40;font-weight:bold}.small{font-size:13px;color:#555}
+pre{background:#f4f4f4;padding:8px;white-space:pre-wrap;margin:4px 0}
+.big{font-size:20px;background:#eef6ff;padding:8px}
+</style>
+<h3>日本語の音声認識が Chrome で動くか（小さな確認）</h3>
+<p class="warn">最初の読みこみは約660MBです。Wi-Fi で、空き容量に余裕があるときに押してください。2回目からは端末に残った分を使います。</p>
+<p class="small">使うもの：Haas-ja-v1.0 の ONNX 版（amazake13、Apache-2.0、int8）と parakeet.js 1.4.4（MIT）。録った声は端末の外に送りません。この確認は「動くか・何秒かかるか」を見るだけで、本番の形ではありません。</p>
+<button id="load">① 読みこむ（時間を測る）</button>
+<div class="small">見本：「コーヒーをひとつください。この電車は空港に行きますか。」と読んでください。</div>
+<button id="rec">② 5秒録って文字にする</button>
+<div id="txt" class="big">（ここに文字が出ます）</div>
+<pre id="log"></pre>
+<button id="copy">結果をコピー（数字と端末の情報だけ）</button>
+<p class="small">うまくいかなかったときは、下の記録をそのまま写してください（記録には録った声や文字は入りません）。</p>
+
+<script src="core.js"></script>
+<script type="module">
+const MV = globalThis.MVCORE;
+const $ = (id) => document.getElementById(id);
+const PJS = 'https://cdn.jsdelivr.net/npm/parakeet.js@1.4.4/+esm';
+// 版を固定（Hugging Face の amazake13/Haas-ja-v1.0-onnx、2026-12-07 の版）
+const REPO = 'amazake13/Haas-ja-v1.0-onnx';
+const REV = 'f042fb2926330a369ace2c32996b9de6e15e0bdf';
+// Haas-ja の予測部は LSTM ではなく KDA。状態の大きさが [2,1,20480]（モデルの説明より）。parakeet.js は [2,1,640] で用意するので差しかえる
+const STATE_DIMS = [2, 1, 20480];
+const lines = [];
+const log = (s) => { lines.push(s); $('log').textContent = lines.join('\n'); };
+log('端末：コア' + (navigator.hardwareConcurrency || '不明') + '・メモリ' + (navigator.deviceMemory ? navigator.deviceMemory + 'GB' : '不明') + '・並列処理' + (self.crossOriginIsolated ? 'あり' : 'なし（1スレッド）'));
+let model = null;
+
+function fixStates(m) {
+  const n = STATE_DIMS.reduce((a, b) => a * b, 1);
+  m._combState1 = new m.ort.Tensor('float32', new Float32Array(n), STATE_DIMS);
+  m._combState2 = new m.ort.Tensor('float32', new Float32Array(n), STATE_DIMS);
+}
+$('load').onclick = async () => {
+  if (model) { log('読みこみ済みです'); return; }
+  $('load').disabled = true;
+  try {
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+    const t0 = performance.now();
+    const pk = await import(PJS);
+    const files = {};
+    model = await pk.fromHub(REPO, {
+      revision: REV, encoderQuant: 'int8', decoderQuant: 'int8', backend: 'wasm', preprocessorBackend: 'js',
+      progress: (p) => {
+        if (!p || !(p.total > 0)) return;
+        files[p.file] = p; let L = 0, T = 0; for (const k in files) { L += files[k].loaded; T += files[k].total; }
+        $('txt').textContent = '読みこみ ' + Math.min(100, Math.round(L / T * 100)) + '%（' + Math.round(L / 1e6) + '／' + Math.round(T / 1e6) + 'MB）';
+      }
+    });
+    fixStates(model);
+    log('読みこみ：' + MV.fmtMs(performance.now() - t0) + '（2回目以降は端末に残った分）');
+    $('txt').textContent = '読みこみ完了。②を押して話してください。';
+  } catch (e) {
+    model = null;
+    log('読みこみ失敗：' + String((e && e.message) || e).slice(0, 300));
+    $('txt').textContent = '読みこめませんでした（記録を見てください）';
+  } finally { $('load').disabled = false; }
+};
+
+function recType() {
+  for (const t of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']) { try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (e) {} }
+  return '';
+}
+async function record(ms) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const ty = recType(); const mr = ty ? new MediaRecorder(stream, { mimeType: ty }) : new MediaRecorder(stream);
+  const parts = [];
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+  const done = new Promise((res) => { mr.onstop = res; });
+  mr.start(); setTimeout(() => { try { mr.stop(); } catch (e) {} }, ms);
+  await done; stream.getTracks().forEach((t) => t.stop());
+  const buf = await new Blob(parts, { type: mr.mimeType || ty }).arrayBuffer();
+  const C = window.AudioContext || window.webkitAudioContext; const ac = new C();
+  try { const b = await ac.decodeAudioData(buf); return MV.resample(new Float32Array(b.getChannelData(0)), b.sampleRate, 16000); }
+  finally { try { ac.close(); } catch (e) {} }
+}
+$('rec').onclick = async () => {
+  if (!model) { $('txt').textContent = '先に①を押してください'; return; }
+  $('rec').disabled = true;
+  try {
+    $('txt').textContent = '録っています（5秒）…';
+    const pcm = await record(5000);
+    $('txt').textContent = '文字にしています…';
+    const t0 = performance.now();
+    const r = await model.transcribe(pcm, 16000);
+    const ms = performance.now() - t0, sec = pcm.length / 16000;
+    $('txt').textContent = (r && r.utterance_text) || '（文字が出ませんでした）';
+    log('文字にする：' + MV.fmtMs(ms) + '（声 ' + sec.toFixed(1) + '秒、実時間の' + (sec / (ms / 1000)).toFixed(2) + '倍の速さ）');
+  } catch (e) {
+    log('文字にする失敗：' + String((e && e.message) || e).slice(0, 300));
+    $('txt').textContent = '文字にできませんでした（記録を見てください）';
+  } finally { $('rec').disabled = false; }
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText('音声認識の確認\n' + navigator.userAgent + '\n' + lines.join('\n')); log('（コピーしました）'); }
+  catch (e) { log('（コピーできませんでした）'); }
+};
+</script>
+</html>

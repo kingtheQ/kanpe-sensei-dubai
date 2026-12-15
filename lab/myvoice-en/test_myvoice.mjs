@@ -86,6 +86,56 @@ await t('CREDITS: ライセンス表示がそろっている', () => {
   assert.ok(!/nllb|lfm2|cc-by-nc/i.test(JSON.stringify(MV.CREDITS)));
 });
 
+await t('resample: 長さが比で変わり、同じなら写すだけ', () => {
+  assert.equal(MV.resample(new Float32Array(48000), 48000, 24000).length, 24000);
+  assert.equal(MV.resample(new Float32Array(16000), 16000, 24000).length, 24000);
+  const x = Float32Array.from([1, 2, 3]); const y = MV.resample(x, 8000, 8000);
+  assert.deepEqual(Array.from(y), [1, 2, 3]); assert.notEqual(x, y);
+  assert.deepEqual(Array.from(MV.resample(Float32Array.from([0, 1]), 1, 2)), [0, 0.5, 1, 1]);
+});
+const sr = 24000;
+const sine = (sec, hz) => { const x = new Float32Array(Math.round(sr * sec)); for (let i = 0; i < x.length; i++) x[i] = 0.5 * Math.sin(2 * Math.PI * hz * i / sr); return x; };
+const zcRate = (a) => { let c = 0; for (let i = 1; i < a.length; i++) if ((a[i - 1] < 0) !== (a[i] < 0)) c++; return c / (a.length / sr); };
+await t('stretch: 長さは倍率どおり、音の高さは変わらない', () => {
+  const x = sine(2, 200);
+  for (const f of [1.15, 1.3, 1.5]) {
+    const y = MV.stretch(x, sr, f);
+    assert.equal(y.length, Math.round(x.length * f));
+    assert.ok(Math.abs(zcRate(y) - zcRate(x)) / zcRate(x) < 0.02, 'pitch ' + f);
+    let e = 0; for (let i = sr * 0.1; i < y.length - sr * 0.1; i++) e += y[i] * y[i];
+    const rms = Math.sqrt(e / (y.length - sr * 0.2));
+    assert.ok(rms > 0.3 && rms < 0.4, 'rms ' + rms);   // 0.5 の正弦波の実効値は約0.354（途切れや二重がない）
+  }
+  assert.equal(MV.stretch(x, sr, 1).length, x.length);
+  assert.equal(MV.stretch(new Float32Array(0), sr, 1.3).length, 0);
+});
+await t('stretch: 拍の間隔が倍率どおりに広がる（話す速さが遅くなる）', () => {
+  // 0.25秒ごとに 40ms の音、を4秒
+  const x = new Float32Array(sr * 4);
+  for (let b = 0; b < 16; b++) for (let i = 0; i < sr * 0.04; i++) x[Math.round(b * sr * 0.25) + i] = 0.5 * Math.sin(2 * Math.PI * 300 * i / sr);
+  const onsets = (a) => { const o = []; let on = false; const w = Math.round(sr * 0.005);
+    for (let i = 0; i + w < a.length; i += w) { let e = 0; for (let j = 0; j < w; j++) e = Math.max(e, Math.abs(a[i + j])); if (!on && e > 0.25) { o.push(i / sr); on = true; } else if (on && e < 0.05) on = false; } return o; };
+  const y = MV.stretch(x, sr, 1.3), oy = onsets(y);
+  assert.ok(oy.length >= 14 && oy.length <= 16, 'beats ' + oy.length);
+  const gap = (oy[oy.length - 1] - oy[0]) / (oy.length - 1);
+  assert.ok(Math.abs(gap - 0.325) < 0.02, 'gap ' + gap);
+});
+await t('prepRef: 24kHz にそろえ、伸ばしたあとも10秒に収まる', () => {
+  const p = MV.prepRef(new Float32Array(48000 * 12), 48000, 1.5);
+  assert.equal(p.rate, 24000); assert.ok(Math.abs(p.sec - 10) < 0.01); assert.equal(p.factor, 1.5);
+  const q = MV.prepRef(new Float32Array(16000 * 4), 16000, 1.3);
+  assert.ok(Math.abs(q.sec - 5.2) < 0.01);
+  assert.equal(MV.prepRef(new Float32Array(24000 * 3), 24000, 'x').factor, 1);
+  assert.deepEqual(MV.STRETCHES, [1, 1.15, 1.3, 1.5]); assert.equal(MV.STRETCH_DEFAULT, 1.3);
+});
+await t('summaryText: 数字と端末だけ（英語の文は入らない）', () => {
+  const s = MV.summaryText([{ translateMs: 500, genMs: 3000, audioSec: 2.5, wpm: 170, stretch: 1.3, en: 'SECRET TEXT' }], { ua: 'UA', cores: 8, mem: 4, coi: false, engine: 'opus' });
+  assert.ok(s.includes('1回目：英語にする 500ms、英語の声が全部できるまで 3.0秒、声の長さ 2.5秒、毎分170語、手本×1.3'));
+  assert.ok(s.includes('コア 8／メモリ 4GB／並列 なし／翻訳 opus'));
+  assert.ok(!s.includes('SECRET'));
+  assert.equal(MV.summaryText(), '自分の声で英語 試作の計測\nコア 不明／メモリ 不明／並列 なし／翻訳 不明');
+});
+
 // ---- engines（作り物で） ----
 await t('probe: Translator が無い・ある・壊れている', async () => {
   assert.deepEqual(await probe({ WebAssembly: {}, navigator: {} }), { translator: 'none', wasm: true, webgpu: false });
@@ -143,7 +193,8 @@ await t('speak: 訳して・読みこんで・手本を作って・声を作る�
   assert.equal(r.en, 'Could I have a coffee, please?');
   assert.deepEqual(st, ['translate', 'load', 'voice', 'generate', 'done']);
   assert.equal(log[0], 'tr:コーヒーをください');
-  assert.equal(log[1], 'clone:48000@16000');
+  assert.equal(log[1], 'clone:72000@24000');   // 24kHz にそろえてから手本にする
+  assert.equal(r.metrics.stretch, 1);
   assert.equal(r.chunks.length, 2); assert.equal(r.sampleRate, 24000);
   const m = r.metrics;
   for (const k of ['translateMs', 'loadMs', 'voiceMs', 'firstAudioMs', 'genMs', 'totalMs']) assert.ok(m[k] >= 0, k);
@@ -160,6 +211,15 @@ await t('speak: 2回目は読みこみと手本を使い回す・手本が変わ
   await speak({ ...base, en: 'Bye.', refKey: 'b' });
   assert.equal(log.filter((s) => s.startsWith('clone:')).length, 2);
   assert.equal(made, 1);
+});
+await t('speak: ゆっくりの倍率を変えたら手本を作り直す', async () => {
+  const log = [], state = {};
+  const base = { makeTts: async () => fakeTts(log), refPcm: new Float32Array(24000 * 4), refRate: 24000, refKey: 'a', state };
+  const r1 = await speak({ ...base, en: 'Hi.', refStretch: 1.3 });
+  assert.equal(r1.metrics.stretch, 1.3); assert.equal(log[0], 'clone:124800@24000');
+  await speak({ ...base, en: 'Hi.', refStretch: 1.3 });
+  await speak({ ...base, en: 'Hi.', refStretch: 1 });
+  assert.equal(log.filter((s) => s.startsWith('clone:')).length, 2);
 });
 await t('speak: 英語があれば翻訳しない（翻訳器なしでよい）', async () => {
   const r = await speak({ ja: 'これは使わない', en: '“Yes”。', makeTts: async () => fakeTts([]), refPcm: new Float32Array(32000), refRate: 16000, refKey: 'x', state: {} });
@@ -207,11 +267,31 @@ await t('ページ：AI の声の表示・本人の声だけの注意・クレ�
   assert.ok(h.includes("new URL('../../ptts/index.js', location.href)"));
   assert.ok(h.includes('maxlength="200"') && h.includes('maxlength="400"'));
 });
+await t('ページ：手本をゆっくりにする選択・くらべる・3回測る・数字だけコピー', () => {
+  const h = src['index.html'];
+  for (const v of ['1', '1.15', '1.3', '1.5']) assert.ok(h.includes('<option value="' + v + '"'), v);
+  assert.ok(/<option value="1.3" selected/.test(h));
+  for (const id of ['stretch', 'cmp', 'bench', 'copy', 'bres']) assert.ok(h.includes('id="' + id + '"'), id);
+  assert.ok(h.includes('MV.summaryText(runs'));
+  assert.ok(h.includes("const MODEL_BASE = ''"));   // 置き場はキングが同意して用意してから入れる
+});
+await t('音声認識の確認ページ：版とモデルの版を固定・状態の形・大きさの注意・聞いた声は外に出さない', () => {
+  const h = src['asr-check.html'];
+  assert.ok(h.includes('parakeet.js@1.4.4/+esm'));
+  assert.ok(h.includes("'amazake13/Haas-ja-v1.0-onnx'"));
+  assert.ok(/REV = 'f042fb2926330a369ace2c32996b9de6e15e0bdf'/.test(h));
+  assert.ok(h.includes('[2, 1, 20480]'));
+  assert.ok(h.includes('660MB'));
+  assert.ok(h.includes('Wi-Fi'));
+  assert.ok(!/MediaRecorder[\s\S]*idbPut/.test(h));
+});
 await t('ページの中のスクリプトが文法どおり', () => {
-  const m = src['index.html'].match(/<script type="module">([\s\S]*?)<\/script>/);
-  assert.ok(m);
-  const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: m[1], encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stderr);
+  for (const f of ['index.html', 'asr-check.html']) {
+    const m = src[f].match(/<script type="module">([\s\S]*?)<\/script>/);
+    assert.ok(m, f);
+    const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: m[1], encoding: 'utf8' });
+    assert.equal(r.status, 0, f + ' ' + r.stderr);
+  }
 });
 await t('ほかのファイルも文法どおり', () => {
   for (const f of ['core.js', 'core.cjs.js', 'engines.js', 'pipeline.js']) {

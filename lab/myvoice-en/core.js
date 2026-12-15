@@ -80,6 +80,89 @@
     return x.subarray ? x.subarray(a, b) : x.slice(a, b);
   }
 
+
+  // ---- 早口対策：声の手本をゆっくりにする（音の高さは変えない） ----
+  // 声のモデルは手本の話しぶりをまねるので、手本そのものを遅くしてから声を作る。
+  var STRETCHES = [1, 1.15, 1.3, 1.5];
+  var STRETCH_DEFAULT = 1.3;
+  var REF_RATE = 24000;   // 声のモデル（Pocket TTS）の音の細かさ。先にそろえて計算を軽くする
+
+  // 直線でつなぐ簡単な音の細かさの変換
+  function resample(x, from, to) {
+    if (!(from > 0) || !(to > 0) || from === to) return Float32Array.from(x);
+    var n = Math.max(0, Math.round(x.length * to / from)), y = new Float32Array(n), r = from / to;
+    for (var i = 0; i < n; i++) {
+      var p = i * r, k = Math.floor(p), f = p - k;
+      var a = x[k] || 0, b = (k + 1 < x.length) ? x[k + 1] : a;
+      y[i] = a + (b - a) * f;
+    }
+    return y;
+  }
+
+  // WSOLA：短い区切りを、つながりが一番よい位置で少しずつ重ねて長くする（factor>1 で遅く）
+  function stretch(x, sr, factor) {
+    factor = Number(factor);
+    if (!(factor > 0) || Math.abs(factor - 1) < 1e-3 || x.length === 0) return Float32Array.from(x);
+    var N = Math.max(64, Math.round(sr * 0.03)) & ~1;   // 30ms の区切り
+    var Hs = N >> 1;                                     // 書き出す間隔
+    var Ha = Hs / factor;                                // 読みとる間隔
+    var tol = Math.max(8, Math.round(sr * 0.01));        // ±10ms の範囲で合う位置をさがす
+    var outLen = Math.round(x.length * factor);
+    var y = new Float32Array(outLen + N), wsum = new Float32Array(outLen + N);
+    var win = new Float32Array(N);
+    for (var i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    var prev = 0;  // 前の区切りの「自然な続き」の読みとり位置
+    for (var k = 0, out = 0; out < outLen; k++, out += Hs) {
+      var target = Math.round(k * Ha), best = target;
+      if (k > 0) {
+        var nat = prev + Hs, bestC = -Infinity;
+        for (var d = -tol; d <= tol; d += 2) {
+          var c = 0, st = target + d;
+          if (st < 0 || st + N > x.length) continue;
+          for (var j = 0; j < N; j += 2) c += x[st + j] * (x[nat + j] || 0);
+          if (c > bestC) { bestC = c; best = st; }
+        }
+      }
+      if (best + N > x.length) best = Math.max(0, x.length - N);
+      for (var m = 0; m < N; m++) {
+        var v = x[best + m] || 0;
+        y[out + m] += v * win[m]; wsum[out + m] += win[m];
+      }
+      prev = best;
+    }
+    var z = new Float32Array(outLen);
+    for (var q = 0; q < outLen; q++) z[q] = wsum[q] > 1e-3 ? y[q] / wsum[q] : 0;
+    return z;
+  }
+
+  // 声の手本を用意する：24kHz にそろえ、ゆっくりにしたあとも10秒に収まるよう先に切ってから伸ばす
+  function prepRef(pcm, sr, factor) {
+    factor = (Number(factor) > 0) ? Number(factor) : 1;
+    var x = resample(pcm, sr, REF_RATE);
+    var keep = Math.floor(REF_MAX_SEC / factor * REF_RATE);
+    if (x.length > keep) x = x.subarray(0, keep);
+    var y = stretch(x, REF_RATE, factor);
+    return { pcm: y, rate: REF_RATE, sec: y.length / REF_RATE, factor: factor };
+  }
+
+  // 実機の計測結果を、コピーして送れる文字にする（声や文は入れない。数字と端末の情報だけ）
+  function summaryText(runs, env) {
+    runs = runs || []; env = env || {};
+    var L = ['自分の声で英語 試作の計測'];
+    if (env.ua) L.push('端末：' + env.ua);
+    L.push('コア ' + (env.cores || '不明') + '／メモリ ' + (env.mem ? env.mem + 'GB' : '不明') + '／並列 ' + (env.coi ? 'あり' : 'なし') + '／翻訳 ' + (env.engine || '不明'));
+    runs.forEach(function (r, i) {
+      var m = r || {};
+      var parts = [];
+      STAGES.forEach(function (s) { if (typeof m[s[0]] === 'number') parts.push(s[1] + ' ' + fmtMs(m[s[0]])); });
+      if (m.audioSec > 0) parts.push('声の長さ ' + m.audioSec.toFixed(1) + '秒');
+      if (m.wpm > 0) parts.push('毎分' + Math.round(m.wpm) + '語');
+      if (m.stretch) parts.push('手本×' + m.stretch);
+      L.push((i + 1) + '回目：' + parts.join('、'));
+    });
+    return L.join('\n');
+  }
+
   // 計った時間を、画面に出す行にする（数字は ms）
   var STAGES = [
     ['translateMs', '英語にする'],
@@ -118,6 +201,8 @@
     WPM_DEFAULT: WPM_DEFAULT, WPM_MIN: WPM_MIN, WPM_MAX: WPM_MAX, RATE_FLOOR: RATE_FLOOR,
     DB_NAME: DB_NAME, CRYSTAL_DB: CRYSTAL_DB, ENGINES: ENGINES, CREDITS: CREDITS, STAGES: STAGES,
     cleanJa: cleanJa, cleanEn: cleanEn, wordsOf: wordsOf, wpm: wpm, clampWpm: clampWpm, fitRate: fitRate,
-    pickEngine: pickEngine, refCheck: refCheck, trimSilence: trimSilence, report: report, fmtMs: fmtMs
+    pickEngine: pickEngine, refCheck: refCheck, trimSilence: trimSilence, report: report, fmtMs: fmtMs,
+    STRETCHES: STRETCHES, STRETCH_DEFAULT: STRETCH_DEFAULT, REF_RATE: REF_RATE,
+    resample: resample, stretch: stretch, prepRef: prepRef, summaryText: summaryText
   };
 });

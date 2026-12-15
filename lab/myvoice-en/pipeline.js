@@ -5,7 +5,7 @@ import MV from './core.cjs.js';
 const now = () => (globalThis.performance && performance.now) ? performance.now() : Date.now();
 
 // state: { tts, voiceRef, voiceKey } を呼び出し側が持ち、2回目からは読みこみ・手本の準備を省く
-export async function speak({ ja, en, translator, makeTts, refPcm, refRate, refKey, state, targetWpm, onChunk, onStage }) {
+export async function speak({ ja, en, translator, makeTts, refPcm, refRate, refKey, refStretch, state, targetWpm, onChunk, onStage }) {
   const m = {}; const t0 = now();
   const stage = (s) => { try { onStage && onStage(s); } catch (e) {} };
 
@@ -32,16 +32,20 @@ export async function speak({ ja, en, translator, makeTts, refPcm, refRate, refK
     state.tts = await makeTts();
     m.loadMs = now() - a;
   }
-  // 3 声の手本（手本が変わったときだけ作り直す）
-  if (!state.voiceRef || state.voiceKey !== refKey) {
+  // 3 声の手本（手本かゆっくりの倍率が変わったときだけ作り直す）
+  const factor = Number(refStretch) > 0 ? Number(refStretch) : 1;
+  const key = refKey + '|' + factor;
+  if (!state.voiceRef || state.voiceKey !== key) {
     const chk = MV.refCheck(refPcm ? refPcm.length / refRate : 0);
     if (!chk.ok) throw new Error('ref-' + chk.why);
     stage('voice'); cached = false;
     const a = now();
-    state.voiceRef = await state.tts.cloneVoice(refPcm, { inputSampleRate: refRate });
-    state.voiceKey = refKey;
+    const prep = MV.prepRef(refPcm, refRate, factor);   // 24kHz にそろえ、手本をゆっくりにする（早口対策）
+    state.voiceRef = await state.tts.cloneVoice(prep.pcm, { inputSampleRate: prep.rate });
+    state.voiceKey = key;
     m.voiceMs = now() - a;
   }
+  m.stretch = factor;
   // 4 英語の声を作る（最初の音までの時間も測る）
   stage('generate');
   const chunks = []; const g0 = now(); let first = -1;

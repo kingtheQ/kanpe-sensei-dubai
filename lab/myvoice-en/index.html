@@ -25,6 +25,13 @@ ul{padding-left:18px;font-size:13px}
 <button id="play">▶ 手本を聞く</button>
 <button id="del">この試作の手本を消す</button>
 <p class="small">ゆっくり落ち着いて話すと、英語もゆっくりになりやすいです（速さは手本の話しぶりに引っぱられます）。</p>
+<label class="small" for="stretch">早口対策：声を作る前に手本をゆっくりにする（音の高さは変えない）</label>
+<select id="stretch">
+  <option value="1">そのまま</option>
+  <option value="1.15">1.15倍ゆっくり</option>
+  <option value="1.3" selected>1.3倍ゆっくり（おすすめ）</option>
+  <option value="1.5">1.5倍ゆっくり</option>
+</select>
 
 <h4>② 日本語 → 英語</h4>
 <textarea id="ja" maxlength="200" aria-label="日本語">コーヒーをひとつください。</textarea>
@@ -44,10 +51,17 @@ ul{padding-left:18px;font-size:13px}
 <input id="wpm" type="range" min="110" max="220" step="5" value="165" style="width:100%">
 <button id="go">自分の声で話す</button>
 <button id="again">▶ もう一度聞く</button>
+<button id="cmp">くらべる（手本「そのまま」と「ゆっくり」で1回ずつ作って聞く）</button>
 <div class="ai">この声はAIで作りました。</div>
 <div id="stage" class="st">まだ動かしていません</div>
 <pre id="met"></pre>
 <pre id="env" class="small"></pre>
+
+<h4>④ 実機で時間を測る</h4>
+<p class="small">「3回つづけて測る」を押すと、日本語→英語→声を3回くり返して、段ごとの時間を表にします。1回目は読みこみ込み、2・3回目が本当の待ち時間です。声や文は入らず、数字と端末の情報だけをコピーできます。</p>
+<button id="bench">3回つづけて測る</button>
+<button id="copy">計測結果をコピー</button>
+<pre id="bres"></pre>
 
 <h4>使っている部品（ライセンス）</h4>
 <ul id="cr"></ul>
@@ -207,11 +221,15 @@ $('tr').onclick = async () => {
 };
 
 /* ---- 声を作る（../../ptts/ を必要なときだけ読みこむ） ---- */
+// 声のモデルの置き場所。キングが作者の条件に同意して自分の置き場を用意したら、ここにその onnx/ の場所を入れる（空なら ptts の初期の置き場）
+const MODEL_BASE = '';
 const state = {}; let toWav = null, lastUrl = '', lastRate = 1;
 async function makeTts() {
   const m = await import(new URL('../../ptts/index.js', location.href).href);
   toWav = m.chunksToWavBlob;
-  const t = new m.PocketTTS({ language: 'english_2026-04', quantized: true, voiceCloning: true, maxThreads: 1 });
+  const opt = { language: 'english_2026-04', quantized: true, voiceCloning: true, maxThreads: 1 };
+  if (MODEL_BASE) opt.modelBaseUrl = MODEL_BASE;
+  const t = new m.PocketTTS(opt);
   const files = {};
   await t.load((p) => {
     if (!p || !p.label || !(p.total > 0)) return;
@@ -230,27 +248,76 @@ function playLast() {
   a.playbackRate = lastRate; a.play().catch(() => {});
 }
 let busy = false;
-$('go').onclick = async () => {
-  if (busy) return; busy = true; $('go').disabled = true; say('met', '');
+function lock(on) { busy = on; for (const id of ['go', 'cmp', 'bench']) $(id).disabled = on; }
+// 1回分：日本語（英語の欄が空なら翻訳）→ 自分の声
+async function once({ en, stretch, translate }) {
+  const enNow = translate ? '' : MV.cleanEn(en);
+  const t = enNow ? null : await ensureTr();
+  if (t && t.id === 'manual') throw new Error('manual');
+  return speak({
+    ja: $('ja').value, en: enNow, translator: t, makeTts,
+    refPcm: ref.pcm, refRate: ref.sr, refKey: ref.key, refStretch: stretch, state,
+    targetWpm: $('wpm').value, onStage: (s) => say('stage', STAGE_TEXT[s] || s)
+  });
+}
+function keep(r) {
+  if (lastUrl) URL.revokeObjectURL(lastUrl);
+  lastUrl = URL.createObjectURL(toWav(r.chunks, r.sampleRate)); lastRate = r.metrics.rate;
+}
+async function run(fn) {
+  if (busy) return; lock(true);
   try {
     if (!ref) throw new Error('ref-none');
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
     await wakeOn();
-    const enNow = MV.cleanEn($('en').value);
-    const t = enNow ? null : await ensureTr();
-    if (t && t.id === 'manual') { say('stage', '英語の欄に自分で書いてください。'); return; }
-    const r = await speak({
-      ja: $('ja').value, en: enNow, translator: t, makeTts,
-      refPcm: ref.pcm, refRate: ref.sr, refKey: ref.key, state,
-      targetWpm: $('wpm').value, onStage: (s) => say('stage', STAGE_TEXT[s] || s)
-    });
-    $('en').value = r.en;
-    if (lastUrl) URL.revokeObjectURL(lastUrl);
-    lastUrl = URL.createObjectURL(toWav(r.chunks, r.sampleRate)); lastRate = r.metrics.rate;
-    say('met', MV.report(r.metrics).join('\n'));
-    playLast();
-  } catch (e) { say('stage', errText(e)); }
-  finally { wakeOff(); busy = false; $('go').disabled = false; }
+    await fn();
+  } catch (e) { say('stage', e && e.message === 'manual' ? '英語の欄に自分で書いてください。' : errText(e)); }
+  finally { wakeOff(); lock(false); }
+}
+$('go').onclick = () => run(async () => {
+  say('met', '');
+  const r = await once({ en: $('en').value, stretch: $('stretch').value });
+  $('en').value = r.en; keep(r);
+  say('met', MV.report(r.metrics).join('\n') + '\n手本：' + r.metrics.stretch + '倍ゆっくり');
+  playLast();
+});
+// くらべる：同じ英語を「そのまま」と「ゆっくり」の手本で1回ずつ作り、続けて鳴らす（速さを毎分◯語で並べる）
+$('cmp').onclick = () => run(async () => {
+  say('met', '');
+  const f = Number($('stretch').value) > 1 ? Number($('stretch').value) : MV.STRETCH_DEFAULT;
+  const a = await once({ en: $('en').value, stretch: 1 });
+  $('en').value = a.en;
+  const b = await once({ en: a.en, stretch: f });
+  const line = (r, name) => name + '：毎分' + Math.round(r.metrics.wpm) + '語・声の長さ' + r.metrics.audioSec.toFixed(1) + '秒' + (r.metrics.rate < 1 ? '（鳴らすときに' + r.metrics.rate + '倍）' : '');
+  say('met', line(a, '手本そのまま') + '\n' + line(b, '手本' + f + '倍ゆっくり') + '\n先に「そのまま」、次に「ゆっくり」を鳴らします。');
+  const ua = URL.createObjectURL(toWav(a.chunks, a.sampleRate));
+  keep(b);
+  const p = new Audio(ua);
+  try { p.preservesPitch = true; } catch (e) {}
+  p.playbackRate = a.metrics.rate;
+  p.onended = () => { URL.revokeObjectURL(ua); playLast(); };
+  p.play().catch(() => {});
+});
+// 3回つづけて測る：毎回、日本語から翻訳して声を作る（翻訳しない設定なら英語の欄を使う）
+const runs = [];
+$('bench').onclick = () => run(async () => {
+  runs.length = 0; say('bres', '');
+  const manual = MV.pickEngine($('eng').value, caps || {}) === 'manual';
+  for (let i = 0; i < 3; i++) {
+    say('stage', (i + 1) + '回目を測っています…');
+    const r = await once({ en: $('en').value, stretch: $('stretch').value, translate: !manual });
+    $('en').value = r.en; keep(r);
+    runs.push(r.metrics);
+    say('bres', runs.map((m, k) => (k + 1) + '回目\n' + MV.report(m).join('\n')).join('\n\n'));
+  }
+  say('stage', '3回測りました。「計測結果をコピー」で数字を送れます。');
+  playLast();
+});
+$('copy').onclick = async () => {
+  if (!runs.length) { say('stage', '先に「3回つづけて測る」を押してください。'); return; }
+  const env = { ua: navigator.userAgent, cores: navigator.hardwareConcurrency, mem: navigator.deviceMemory, coi: self.crossOriginIsolated, engine: MV.pickEngine($('eng').value, caps || {}) };
+  try { await navigator.clipboard.writeText(MV.summaryText(runs, env)); say('stage', 'コピーしました（数字と端末の情報だけ）'); }
+  catch (e) { say('stage', 'コピーできませんでした。下の表をそのまま見てください。'); }
 };
 $('again').onclick = playLast;
 $('wpm').oninput = () => say('wpmv', $('wpm').value);
