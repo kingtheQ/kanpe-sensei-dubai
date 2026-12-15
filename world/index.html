@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gtag{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#05070f;border:3px solid #ffc72c;border-top:0;border-radius:0 0 8px 8px;padding:5px 18px 6px;font-size:18px;color:#ffc72c;letter-spacing:.12em;white-space:nowrap;z-index:2}
 .gfloor{position:absolute;left:0;right:0;bottom:0;height:14px;background:#0a0e22}
 .body{flex:1;min-height:0;padding:18px 16px 18px;display:flex;flex-direction:column;gap:16px}
-.say{position:relative;background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:16px 14px 12px;box-shadow:0 0 0 2px #05070f,0 0 0 4px #5b6690}
+.say{position:relative;background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:16px 14px 12px}
 .say .who{position:absolute;top:-12px;left:12px;background:#05070f;border:2px solid #f4f1e8;border-radius:4px;padding:0 8px;font-size:12px;letter-spacing:.06em}
 .say p{margin:0}
 .say .en{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:18px;line-height:1.5}
@@ -788,9 +788,9 @@ var TRIP=(function(){
   var s=S();if(s.ph!=='night'&&!(s.ph==='day'&&(dayDone(s.td)||isRest(s.td))))return null;
   if(s.ph==='day'){s.ph='night';s.nph=pickPhoto(s.td);save();syncUI()}
   var ph=s.nph||pickPhoto(s.td),b=big(s.cur&&s.cur.led);
-  return {day:s.day,td:s.td,photo:ph,line:b?money(b):'',lulu:stayOn()?stayNightLine(ph):nightLine(s.tk,s.td,ph),rest:isRest(s.td)}}   /* line=その日のお金の1行(精算用に残す。夜の1枚には出さない) */
+  return {day:s.day,td:s.td,photo:ph,line:b?money(b):'',lulu:window.__rvnNightLine||(stayOn()?stayNightLine(ph):nightLine(s.tk,s.td,ph)),rest:isRest(s.td)}}   /* ホテルの夜の作り直し: ロヴァニエミのホテルの夜で見えた量に合わせた一言(rvnnight.js。画面を開いている間だけ・保存しない) */   /* line=その日のお金の1行(精算用に残す。夜の1枚には出さない) */
  function closeNight(){
-  var s=S();if(s.ph!=='night')return;
+  var s=S();window.__rvnNightLine=null;if(s.ph!=='night')return;
   var ph=s.nph||pickPhoto(s.td);
   if(stayOn()){stayClose(ph);return}   /* 210: 滞在の都市では、日の進みは滞在の決まり(都市の真夜中・最大2日) */
   s.days.push({d:s.day,td:s.td,ph:ph,led:(s.cur&&s.cur.led)||[],pick:(s.cur&&s.cur.pick)||[],sp:(s.cur&&s.cur.sp)?1:0});

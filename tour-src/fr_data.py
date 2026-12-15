@@ -21,7 +21,7 @@ T, O = W.T, W.O
 FRIENDS = [
  dict(code='doh', name='Khalid', city='Doha', img='doh-karak', host='rvn', mus='fr_oud',
       meet=dict(key='calley', art='doh_city_t1', bg='calley', x=800),
-      tr=dict(keys=['rimmig', 'rbag', 'rlobby', 'rwifi', 'rbus'], art='rvn_bus1', bg='rbus', who='Local woman', png='o-front-woman-blonde-suit'),
+      tr=dict(keys=['rimmig', 'rbag', 'rlobby', 'rwifi', 'rbus'], art='rvn_bus1', bg='rbus', who='Local woman', png='o-front-woman-blonde-coat'),
       evt=dict(keys=['rvil', 'rpost', 'rsanta', 'rrein', 'rhotel'], art='rvn_village1', bg='rvil', x=1010)),
  dict(code='rvn', name='Aino', city='Rovaniemi', img='friend-rovaniemi', host='ath', mus='fr_bell',
       meet=dict(key='rvil', art='rvn_village1', bg='rvil', x=1010),
@@ -128,6 +128,7 @@ BYE_JP = {
 # FR19_CHIN = 元絵(高さ210)の上端〜あごの線の下端の画素数(=頭px。整形後も頭は無加工なので同じ)。場面での大きさは chat.js の frArt が「キングの頭×1.04」にそろえる
 FR19_CHIN = {'nbo': 108, 'ath': 92, 'bkk': 95, 'doh': 96, 'fra': 92, 'hon': 90, 'lis': 92, 'lon': 95, 'nyc': 95, 'rom': 91, 'rvn': 84, 'sin': 94, 'syd': 92, 'zur': 92}
 def fr19(c): return 'fr19h%d-%s' % (FR19_CHIN[c], c)
+WINTER_EVT = {'doh': 'fr19h96-doh-winter'}   # 友達のイベントが寒い国(いまはロヴァニエミ・-9℃)のとき、場面では冬の服の絵を使う
 def fr19w(c):   # 絵の横幅(PNG の IHDR から読む)。frArt が、ふたりと重ならない立ち位置を決めるのに使う
     import os, struct
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tour', 'assets', 'art', 'npc', fr19(c) + '.png'), 'rb') as f:
@@ -498,7 +499,7 @@ def chat_data():
         if c in MEET_CFG: scn['fr_%s_meet' % c]['cfg'] = MEET_CFG[c]
         if x['tr']:
             scn['fr_%s_trouble' % c] = dict(art=x['tr']['art'], png=x['tr']['png'], sp='fr_n_' + x['host'], sw=80)
-            scn['fr_%s_event' % c] = dict(art=x['evt']['art'], png=fr19(c), hd=FR19_CHIN[c], w=fr19w(c), sp='fr_' + c, sw=90)
+            scn['fr_%s_event' % c] = dict(art=x['evt']['art'], png=WINTER_EVT.get(c, fr19(c)), hd=FR19_CHIN[c], w=fr19w(c), sp='fr_' + c, sw=90)   # 2026-12-15: 雪のロヴァニエミの広場に立つドーハの友達は冬のコート版(見た目だけ。頭・大きさ・幅は同じ)
     return dict(f=f, hosts=HOSTS, scn=scn)
 
 

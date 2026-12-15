@@ -4,7 +4,7 @@ A. 素材: 元絵(tour-src/art/npc144-src)→ 切り抜き + 3ゾーン整形 + 
 B. 頭px・頭身: 出力の絵の高さ ÷ 整形後の高さ × あご を実測。小さい版は25px(キングの頭24pxの1.04倍)、大きい版は差し替え前の絵の頭の高さ(±1px)。
    整形後は1.9頭身(±0.02。元から1.9頭身以下の人は整形しない)。頭(あごより上)は無加工
 C. 表示: 29人全員が対象の場面でPNGとして描かれる・エラーなし・読み込み失敗なし(ロヴァニエミ21人=コード描画に小さい版 / アテネ・ローマ8人=実写背景に大きい版)
-D. 性別: 絵の登録が指示書の表と一致し、SPEAKER_CODE の既存登録・声の性別とも一致
+D. 性別: 絵の登録が(2026-12-15のキング指摘で絵に合わせて直した表と)一致し、SPEAKER_CODE の既存登録・声の性別とも一致
 E. 予備: 大きい絵が読めない → コード描画+25pxの絵。小さい絵も読めない → ドット絵。どちらもエラーなし
 F. 配置は今までのまま(アテネ・ローマの足もと x・by・影の幅、ロヴァニエミの足もと pcx=228・pby=147)
 マイク・実機の見え方は確認できない。"""
@@ -22,7 +22,7 @@ bad = []
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
-TABLE = dict(x.split(':') for x in ('r_officer:m r_officer2:f r_bag:m r_skier:m r_info:f r_wifi:m r_stop:f r_driver:m r_santa:m r_herder:m r_hfront:f r_ck1:f r_ck2:m '
+TABLE = dict(x.split(':') for x in ('r_officer:m r_officer2:f r_bag:m r_skier:m r_info:f r_wifi:f r_stop:m r_driver:m r_santa:m r_herder:m r_hfront:m r_ck1:m r_ck2:f '
     'r_sec1:m r_sec2:f r_shop1:f r_shop2:m r_waiter1:m r_diner:m r_gate1:f r_gate2:m a_tout:m a_driver:m m_tout:m m_info:f m_rank:m m_driver:m m_pax:m m_cond:m').split())
 CTRY = {'r': 'rvn', 'a': 'ath', 'm': 'rom'}
 PAGE = {'r': 'tour/rovaniemi', 'a': 'tour/athens', 'm': 'tour/rome'}
@@ -70,7 +70,7 @@ for k, g in TABLE.items():
     if not (SG.SPEAKER_CODE.get(sk, ('',))[0] == g and SG.gender_of(sk) and SG.gender_of(sk)[0] == g and r and r['voice'] and vg[r['voice']] == g and (k in SG.SPEAKER_ART.get(sk, '') or k in ('r_santa', 'r_hfront', 'r_ck1', 'r_ck2'))):   # この4人は実画の場面(2026-12-15)で別の絵(n250h145・n153h114・n139h114)になった。性別は上の3つで引き続き照合
         mis.append((sk, SG.SPEAKER_CODE.get(sk), SG.gender_of(sk), r and r['voice'], SG.SPEAKER_ART.get(sk)))
 chk('D 29人の性別: 指示書の表 = SPEAKER_CODE の既存登録 = 絵の登録 = 声の性別', not mis, mis[:4])
-mis2 = [n for k, t, n in jobs if SG.SPRITE_GENDER.get(n, ('',))[0] != TABLE[k] or SG.SPRITE_GENDER[n][1] != 'n']
+mis2 = [n for k, t, n in jobs if SG.SPRITE_GENDER.get(n, ('',))[0] != TABLE[k] or SG.SPRITE_GENDER[n][1] not in ('n', 'v')]   # 2026-12-15のキング指摘: 表と絵が食い違っていた5人(ck1・ck2・wifi・stop・hfront)は、絵に合わせて直し根拠を v にした
 chk('D 絵%d点すべてが SPRITE_GENDER に表の性別・根拠 n で登録' % len(jobs), not mis2, mis2)
 # ---- C・E・F ----
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True

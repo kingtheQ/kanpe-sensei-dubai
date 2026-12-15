@@ -1530,6 +1530,8 @@ def school_patch(o, page, modes_of):
     js += "\ntry{SCH208.init()}catch(e){}"
     import cafe242_data   # タスク242: ルルの案内・英会話カフェのメニュー/レッスン・その国のカフェ(cafe242.js)
     js += "\n" + _rd('cafe242.js').replace('/*CAF242DATA*/null', json.dumps(cafe242_data.payload(page), ensure_ascii=False, separators=(',', ':'))) + "\ntry{CAF242.init()}catch(e){}"
+    if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
+        o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('freetalk.css'))
     o = rep(o, "(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))", "(G.scene.d&&((G.scene.d.freetalk&&!G.scene.d.cafe242)||G.scene.d.camp78))")   # タスク242: 英会話カフェ(あいさつ・レッスン)では、紫色の聞き返しを残す(フリートークの最中は今までどおり出さない)
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")   # タスク208: スクールの入口(先生を選ぶ)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
@@ -2005,12 +2007,13 @@ def common(o, tz):
     o = rep(o, "var PREF={bgm:70,beat:80,", "var PREF={bgm:70,amb:1,beat:80,")
     o = rep(o, "s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));", "s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));")
     # ---- 正式な絵(PNG)の相手(タスク131): 背景がコード描画の場面。speaker.png があって読めたら、その絵を足もと(pby)に描く。読めなければ今までのドット絵 ----
+    # タスク247(キング実機 2026-12-15): 正式な絵が読み込み中のあいだ(初回)に、旧いドット絵の人物が出ていた。読み込み中は何も描かず待ち、読めなかったとき(bad)だけドット絵にする
     o = rep(o, "  for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);\n   c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}\n  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;",
-            "  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;\n"
+            "  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;var pwt=pimg&&!pimg.bad&&!artOKimg(pimg)?1:0;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;\n"
             "  if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);\n"
             "   if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}\n"
             "   c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}\n"
-            "  else{for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);\n   c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}\n  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;")
+            "  else if(!pwt){for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);\n   c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}\n  if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;")
     o = rep(o, "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}\n\n/* ---------- マップ", "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}\n\n/* ---------- マップ")
     # ---- 新しい絵の場面を描く(art.js)。新しい絵でなければ今までの描き方 ----
     o = rep(o, "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(A0&&A0.bg)A0.bg(p0,S0);else",
@@ -2283,6 +2286,7 @@ main += _rd('check.js', main, 'rovaniemi')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='rvn_ev_shop2')return'rsouv';return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':/^rvn_hotel[12]$/.test(v)?'rhotel':/^rvn_santa[12]$/.test(v)?'rsanta':/^rvn_checkin[12]$/.test(v)?'rchk':null}")   # 実画: 到着ロビー(rovaniemi-arrivals-v1.png＋オーロラ strip)・村の広場(072。オーロラ・煙・きらめき)・郵便局(072。暖炉の炎)。ほかはコード描画
 main += chat_js('rvn', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 main += _rd('aurora.js')   # タスク179: オーロラの夜(DAY 9。ホテルの夜の場面がその日を終えるとき、夜の1枚の前に全画面で。WebGL。使えないときは静止画)
+main += _rd('rvnnight.js')   # ホテルの夜の作り直し(キング 2026-12-15): ホテルの夜の作り直し(ロビーのあと▶オーロラ/部屋・無作為3段階・寝る前の会話。ロヴァニエミのページだけ)
 o = ev_patches(common(src, 'Europe/Helsinki'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
@@ -2305,15 +2309,16 @@ o = rep(o, REC, record('ロヴァニエミの'))
 # ---- タスク159: コード描画の場面(背景の実画が届くまで)のキングとルルを、旧いドット(HEROMAP・BUDDYMAP)から今の絵(前向きの立ち絵を小さくした cd159-*。tour-src/art/prep_codehero159.py)へ。
 #      大きさ: キングの頭24px=今までと同じ(相手の n144- は頭25px。比1.04)。足もと y=147・立つ場所の中心も今までと同じ。絵が読めないときは今までのドット。背景は触らない
 o = rep(o, "function drawFront(){",
+        "function cdWait(n){var i=typeof artImg==='function'?artImg('npc/cd159-'+n+'.png'):null;return !!(i&&!i.bad&&!artOKimg(i))}   /* タスク247: 読み込み中は旧いドットを出さず待つ */\n"
         "function cdImg(n){var i=typeof artImg==='function'?artImg('npc/cd159-'+n+'.png'):null;return i&&!i.bad&&artOKimg(i)?i:null}\n"
         "function cdLit(img,x,y){if(!(typeof SPK!=='undefined'&&SPK.lit('lulu')))return;var k=.5+.5*Math.sin(t*6.2832/1.6),o=cdLit.o||(cdLit.o=document.createElement('canvas'));o.width=img.naturalWidth;o.height=img.naturalHeight;"
         "var g=o.getContext('2d');g.clearRect(0,0,o.width,o.height);g.drawImage(img,0,0);g.globalCompositeOperation='source-in';var LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};g.fillStyle=LC.col;g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='source-over';"
         "c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){c.drawImage(o,x+d[0],y+d[1])});c.restore()}\n"
         "function drawFront(){")
 o = rep(o, "if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}",
-        "if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;var cdK=hk?null:cdImg('king');if(cdK)c.drawImage(cdK,Math.round(hx+24-cdK.naturalWidth/2+OUT.hdx),147-cdK.naturalHeight+OUT.hdy);else sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}")
+        "if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;var cdK=hk?null:cdImg('king');if(cdK)c.drawImage(cdK,Math.round(hx+24-cdK.naturalWidth/2+OUT.hdx),147-cdK.naturalHeight+OUT.hdy);else if(hk||!cdWait('king'))sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}")
 o = rep(o, "pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);",
-        "var cdL=ab?null:cdImg('lulu');if(cdL){var cdx=Math.round(lx+20-cdL.naturalWidth/2),cdy=by+BUDDYMAP.length*4-cdL.naturalHeight;cdLit(cdL,cdx,cdy);c.drawImage(cdL,cdx,cdy)}else{pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4)}")
+        "var cdL=ab?null:cdImg('lulu');if(cdL){var cdx=Math.round(lx+20-cdL.naturalWidth/2),cdy=by+BUDDYMAP.length*4-cdL.naturalHeight;cdLit(cdL,cdx,cdy);c.drawImage(cdL,cdx,cdy)}else if(ab||!cdWait('lulu')){pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4)}")
 o = trip_patches(o, 'rovaniemi')
 o = rep(o, "showMap();/*RVN_END*/}", "showMap()})}")
 # タスク179: ホテルの夜(rhotel)の場面がその日を終えるとき、夜の1枚(TRIP.afterScene)の前にオーロラの場面をはさむ(aurora.js の __aurGate。条件に合わないときは素通し)。進行・セーブには何も書かない

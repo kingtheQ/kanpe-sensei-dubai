@@ -12,7 +12,7 @@
 #carlEnc .ceFig img.on{opacity:1}
 #carlEnc .ceFig.pop{animation:cePop .2s steps(2,end)}
 @keyframes cePop{0%{transform:translateY(8px)}100%{transform:none}}
-#carlEnc .ceSay{position:relative;background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:16px 14px 14px;box-shadow:0 0 0 2px #05070f,0 0 0 4px #5b6690;cursor:pointer}
+#carlEnc .ceSay{position:relative;background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:16px 14px 14px;cursor:pointer}
 #carlEnc .ceSay .who{position:absolute;top:-12px;left:12px;background:#05070f;border:2px solid #f4f1e8;border-radius:4px;padding:0 8px;font-size:13px;letter-spacing:.06em}
 #carlEnc .ceSay .en{margin:0;font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;font-size:19px;line-height:1.5;min-height:3em}
 #carlEnc .ceSay .nx{position:absolute;right:10px;bottom:4px;font-size:12px;visibility:hidden}

@@ -146,20 +146,20 @@ SPRITE_GENDER = {
     'n146h56-lon_guide': ('f', 'n', '指示書146の表'),
     'n146-lon_tube': ('m', 'g', '指示書146の表(推測)'),
     'n146h56-lon_tube': ('m', 'g', '指示書146の表(推測)'),
-    'n146-lon_info': ('m', 'g', '指示書146の表(推測)'),
-    'n146h56-lon_info': ('m', 'g', '指示書146の表(推測)'),
+    'n146-lon_info': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
+    'n146h56-lon_info': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
     'n146-lon_lug': ('m', 'n', '指示書146の表'),
     'n146h56-lon_lug': ('m', 'n', '指示書146の表'),
-    'n146-lon_cafe': ('m', 'g', '指示書146の表(推測)'),
-    'n146h56-lon_cafe': ('m', 'g', '指示書146の表(推測)'),
+    'n146-lon_cafe': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
+    'n146h56-lon_cafe': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
     'n146-lon_shop': ('m', 'n', '指示書146の表'),
     'n146h56-lon_shop': ('m', 'n', '指示書146の表'),
-    'n146-lon_front': ('m', 'g', '指示書146の表(推測)'),
-    'n146h56-lon_front': ('m', 'g', '指示書146の表(推測)'),
+    'n146-lon_front': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
+    'n146h56-lon_front': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
     'n146-lon_board': ('m', 'n', '指示書146の表'),
     'n146h56-lon_board': ('m', 'n', '指示書146の表'),
-    'n146-lon_ck': ('m', 'g', '指示書146の表(推測)'),
-    'n146h56-lon_ck': ('m', 'g', '指示書146の表(推測)'),
+    'n146-lon_ck': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
+    'n146h56-lon_ck': ('f', 'v', '長い髪の女性（指示書146の表は性別なし＝推測で男にしていた。絵に合わせて女。2026-12-15のキング指摘）'),
     'n146-lon_sec': ('f', 'n', '指示書146の表'),
     'n146h56-lon_sec': ('f', 'n', '指示書146の表'),
     'n146-lis_guide': ('f', 'n', '指示書146の表'),
@@ -199,16 +199,16 @@ SPRITE_GENDER = {
     'n144-r_bag': ('m', 'n', '指示書144の表'),
     'n144-r_skier': ('m', 'n', '指示書144の表'),
     'n144-r_info': ('f', 'n', '指示書144の表'),
-    'n144-r_wifi': ('m', 'n', '指示書144の表'),
-    'n144-r_stop': ('f', 'n', '指示書144の表'),
+    'n144-r_wifi': ('f', 'v', '長い巻き髪の女性（指示書144の表は男。絵に合わせて女。2026-12-15のキング指摘）'),
+    'n144-r_stop': ('m', 'v', '短い黒髪の男性（指示書144の表は女。絵に合わせて男。2026-12-15のキング指摘）'),
     'n144-r_driver': ('m', 'n', '指示書144の表'),
     'n144-r_santa': ('m', 'n', '指示書144の表'),
     'n250h145-r_santa': ('m', 'n', '2026-12-15: サンタクロース(男)。n144-r_santa の大きい版(頭145px)'),
     'n131s-rvn-blanket': ('m', 'p', '2026-12-15: 毛布の旅行者(夜のホテルの部屋)。絵に性別の手がかりが少ない(推測)。従来の表 rvn:r_nguest = 男 と同じ'),
     'n144-r_herder': ('m', 'n', '指示書144の表'),
-    'n144-r_hfront': ('f', 'n', '指示書144の表'),
-    'n144-r_ck1': ('f', 'n', '指示書144の表'),
-    'n144-r_ck2': ('m', 'n', '指示書144の表'),
+    'n144-r_hfront': ('m', 'v', '赤い制服・制帽の男性（指示書144の表は女。絵に合わせて男。2026-12-15のキング指摘）'),
+    'n144-r_ck1': ('m', 'v', '制帽・制服の男性（指示書144の表は女。ck1とck2の取り違え。絵に合わせて男。2026-12-15のキング指摘）'),
+    'n144-r_ck2': ('f', 'v', '長い金髪の女性（指示書144の表は男。ck1とck2の取り違え。絵に合わせて女。2026-12-15のキング指摘）'),
     'n144-r_sec1': ('m', 'n', '指示書144の表'),
     'n144-r_sec2': ('f', 'n', '指示書144の表'),
     'n144-r_shop1': ('f', 'n', '指示書144の表'),
@@ -330,6 +330,7 @@ SPRITE_GENDER = {
     'o-front-officer-green-2': ('m', 'g', '緑の制服・ズボン・制帽（曖昧）'),
     'o2-front-officer-green-1': ('m', 'g', '緑の制服・ズボン・制帽（曖昧）'),
     'o-front-woman-blonde-suit': ('f', 'n', 'ファイル名が woman'),
+    'o-front-woman-blonde-coat': ('f', 'n', 'ファイル名が woman(冬のコート版。声は suit 版と同じ人)'),
     'rvn-souvenir-keeper': ('f', 'g', '毛糸の帽子とエプロンの年配者（曖昧）'),
     't-backpacker-front': ('m', 'v', '金髪・ひげ'),
     't-cafe-art': ('f', 'v', '三つ編みとエプロン'),
@@ -439,7 +440,7 @@ SPEAKER_ART = {
     'nbo:market_vendor': 't-maasai-front',
     'rvn:r_greeter': 't-backpacker-front',
     'rvn:r_local': 'n131-rvn-staff',
-    'rvn:r_vguide': 'o-front-woman-blonde-suit',
+    'rvn:r_vguide': 'o-front-woman-blonde-coat',
     'rvn:r_vwoman': 't-backpacker-front',
     'rvn:r_postclerk': 'o-front-woman-blonde-suit',
     'rvn:r_poststand': 'w-front-man-suit-1',
@@ -582,7 +583,7 @@ SPEAKER_ART = {
     'fr_n_syd': 't-man-dashiki-front',
     'fr_n_sin': 'w-front-man-suit-1',
     'fr_n_bkk': 't-safari-front',
-    'fr_n_rvn': 'o-front-woman-blonde-suit',
+    'fr_n_rvn': 'o-front-woman-blonde-coat',
     # タスク139: 窓口・手荷物など npcS 以外の置き方で正式な絵が出る話者と、新しく絵が付いた話者(絵が読めないときの描画の登録は SPEAKER_CODE に残す)
     'hnd:desk_star': 'n139h114-desk_star',
     'hnd:desk_ow': 'n139h114-desk_ow',
@@ -672,16 +673,16 @@ SPEAKER_CODE = {
     'rvn:r_bag': ('m', 'p'),
     'rvn:r_skier': ('m', 'h'),
     'rvn:r_info': ('f', 'h'),
-    'rvn:r_wifi': ('m', 'p'),
-    'rvn:r_stop': ('f', 'p'),
+    'rvn:r_wifi': ('f', 'p'),
+    'rvn:r_stop': ('m', 'p'),
     'rvn:r_driver': ('m', 'h'),
     'rvn:r_santa': ('m', 'h'),
     'rvn:r_herder': ('m', 'h'),
     'rvn:r_family': ('f', 'h'),
-    'rvn:r_hfront': ('f', 'h'),
+    'rvn:r_hfront': ('m', 'h'),
     'rvn:r_nguest': ('m', 'p'),
-    'rvn:r_ck1': ('f', 'h'),
-    'rvn:r_ck2': ('m', 'h'),
+    'rvn:r_ck1': ('m', 'h'),
+    'rvn:r_ck2': ('f', 'h'),
     'rvn:r_sec1': ('m', 'h'),
     'rvn:r_sec2': ('f', 'h'),
     'rvn:r_shop1': ('f', 'p'),
@@ -721,3 +722,22 @@ def gender_of(key):
         g, b = SPEAKER_CODE[key]
         return g, b, 'コード描画'
     return None
+
+
+# ---- 2026-12-15のキング指摘: 絵の年齢。声の年齢感(docs/voice-assignment.md の「年齢感」)を絵に合わせるための登録 ----
+# 絵が正本。白髪・白ひげ・しわなど、絵ではっきり年配と分かる人だけを登録する(キーは絵のファイル名)。登録された人は「落ち着いた」年齢感の声にする(voice_data.py の ELDER 処理)。
+# 登録に無い人は、成人の中堅として扱う(この作品の絵に子どもはいない。2026-12-15に全234人の絵を目で見て確認)。
+SPRITE_ELDER = {
+    'n144-r_santa': '白ひげのサンタクロース',
+    'n131-rvn-staff': '灰色の口ひげの年配男性',
+    'n144-r_shop2': '白髪の年配男性',
+    'n131-doh-cloth': '白いひげの年配男性',
+    'n131-doh-dhow-captain': '灰色のひげの年配男性',
+    'rvn-souvenir-keeper': 'しわのある年配の女性',
+}
+
+
+def age_of(key):
+    """話者キー → 'old'(絵がはっきり年配) か None(成人の中堅)"""
+    png = SPEAKER_ART.get(key)
+    return 'old' if png in SPRITE_ELDER else None

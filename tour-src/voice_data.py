@@ -262,7 +262,12 @@ VOICE_HOLD = {}
 # 1周目は従来の性別(ここに書いた性別)で全員の声を決め、そのあと2周目でこの話者だけ絵の性別に合う声へ選び直す(ほかの話者の声は1周目のまま)。
 # タスク150の質問1のPM決定で 'hnl:h_bagst'(絵＝女性)を男声(Brandon)から女声へ。1周目を男のままにしないと、ホノルル3人とバンコク7人の声が玉突きで変わる
 # タスク156: 'bkk:b_guide'(絵＝女性)も同じく、男声(Jason)から女声へ。1周目を男のままにしないと、ほかの話者の声が玉突きで動く
-VOICE_PASS1 = {'hnl:h_bagst': 'm', 'bkk:b_guide': 'm'}
+# 2026-12-15のキング指摘(2026-12-15 キング指摘「ロヴァニエミの航空会社スタッフは女性の絵なのに声がおじさん」): 全234人の絵を見直し、絵と性別が合わなかった10人を絵に合わせた。
+#   ロヴァニエミ6人(ck1・ck2・Wi-Fi・バス待ち・ホテルのフロント。ck1とck2は取り違え)とロンドン4人(推測で男にしていたが絵は女性)。ほかの話者の声は動かさない。
+PASS1_OLD = ('hnl:h_bagst', 'bkk:b_guide')
+VOICE_PASS1 = {'hnl:h_bagst': 'm', 'bkk:b_guide': 'm',
+               'rvn:r_ck1': 'f', 'rvn:r_ck2': 'm', 'rvn:r_wifi': 'm', 'rvn:r_stop': 'f', 'rvn:r_hfront': 'f',
+               'lon:l_front': 'm', 'lon:l_info': 'm', 'lon:l_cafe': 'm', 'lon:l_ck': 'm'}
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
@@ -334,7 +339,9 @@ def build_map(D, table=None, sp_info=None, order=None):
                 if a != b: grp[a].add(b)
     allv = pools(table)
     used_n, used_g = collections.Counter(), collections.Counter()
-    for key, final in [(k, False) for k in order_keys] + [(k, True) for k in order_keys if k in VOICE_PASS1]:
+    # 2周目は、タスク156までの2人(PASS1_OLD)を先に、2026-12-15のキング指摘で足した話者をあとに。足した話者の1周目は従来どおりの性別なので、先の2人の声は今までと同じになる(玉突きを起こさない)
+    finals = [k for k in order_keys if k in VOICE_PASS1 and k in PASS1_OLD] + [k for k in order_keys if k in VOICE_PASS1 and k not in PASS1_OLD]
+    for key, final in [(k, False) for k in order_keys] + [(k, True) for k in finals]:
         r = rows[key]; sp, country = r['sp'], r['country']
         if final and key not in out: continue
         if (r['voice'] and not final) or sp in NO_AZURE:
@@ -385,10 +392,32 @@ def build_map(D, table=None, sp_info=None, order=None):
         tier_vs = _dedupe([v for lab, vs in tiers if lab == how for v in vs])
         ideal = min(tier_vs, key=lambda v: used_n[(host, v)]) if tier_vs else pick
         if ideal != pick and how != '空きなし（重なり）': how += '／隣の話者と声が重ならないよう別の声へ'
-        if final: how += '／【声を絵の性別(女性)に差し替え(PM決定。h_bagst=タスク150の質問1・b_guide=タスク156)】従来は%s(男声)。ほかの話者の声は動かさない' % old
+        if final: how += '／【声を絵の性別(%s)に差し替え(PM決定。h_bagst=タスク150の質問1・b_guide=タスク156・ロヴァニエミ5人とロンドン4人=2026-12-15のキング指摘)】従来は%s。ほかの話者の声は動かさない' % ('女性' if g[0] == 'f' else '男性', old)
         r['voice'] = pick; r['how'] = how + ('／【据え置き(タスク150)】絵は%s・声は%sのまま。PMの判断待ち' % ('女性' if g[0] == 'f' else '男性', '男' if gv == 'm' else '女') if key in VOICE_HOLD else '')
         r['rate'] = PRO_RATE if pro else NPC_RATE
         out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
+    # ---- 2026-12-15のキング指摘: 絵が年配の話者は、年齢感が「落ち着いた」の声へ(ほかの話者の声は動かさない) ----
+    for key in order_keys:
+        r = rows[key]
+        if key not in out or SG.age_of(key) != 'old' or key in FIXED_SP: continue
+        host = r['country']; g = SG.gender_of(key)[0]
+        if not host or host not in table: continue
+        cur = out[key]
+        calm = [v for v, x in allv.items() if x['gender'] == g and '落ち着いた' in x['meta'] and v != CARL['voice'] and v != SAGE['voice']]
+        if cur in calm: continue
+        hard = set(out[k] for k in nb[key] if k in out)
+        soft = set(out[k] for k in grp[key] if k in out) | set(v for k_, v in fv.items() if k_ not in FR_SHARED)
+        fam = STD_PREF.get(host, STD_LOCALES) if r['pro'] else LOCAL_FAMILY.get(host, ())
+        rank = lambda v: fam.index(allv[v]['locale']) if allv[v]['locale'] in fam else 99
+        pick = None
+        for soft_on in (True, False):
+            free = [v for v in calm if v not in hard and (not soft_on or v not in soft)]
+            if free: pick = min(free, key=lambda v: (rank(v), used_g[v])); break
+        if pick is None: continue   # 空きなし: 重ねない(従来の声のまま)
+        used_n[(host, cur)] -= 1; used_g[cur] -= 1
+        out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
+        r['voice'] = pick
+        r['how'] += '／【年配の絵に合わせ、声の年齢感を「落ち着いた」へ(2026-12-15のキング指摘)】従来は%s' % cur
     return out, list(rows.values())
 
 

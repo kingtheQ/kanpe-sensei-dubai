@@ -57,10 +57,14 @@ o.cover=JSON.parse(ev(`(function(){var S={};function add(s){String(s||'').replac
 snap('enter1',{enter:enter(places[0]),err:cue(0)});
 mt.textContent='Sorry, slowy?';clar('slowy','slowly');snap('clarified');      /* 聞き返されたその場で出る */
 snap('retry',{err:cue(0)});                                                   /* 言い直す番(同じ番)でも出たまま */
-mt.textContent='Here you are.';snap('next-turn',{err:cue(1)});               /* 同じ会話のあとの番でも出たまま */
 clar('lowly','slowly');snap('same-word');                                     /* 同じ単語がまた聞き返されても1枚 */
-clar('wader','water');snap('other-word',{err:cue(2)});                        /* 別の単語なら入れ替わる */
-ev('try{finishScene()}catch(e){}');snap('finish1');                           /* 会話が終わったら消える */
+clar('wader','water');snap('other-word',{err:cue(0)});                        /* 別の単語なら入れ替わる(同じ番) */
+ev('try{onPass()}catch(e){}');snap('passed');                                 /* その文章を言い終えた(通った)ら消える */
+clar('wader','water');snap('clarified-again');                                /* もう一度聞き返されたら出る */
+mt.textContent='Here you are.';snap('next-turn',{err:cue(1)});               /* 次の番に進んだら、持ち越さない(ずっと出しておかない) */
+clar('lowly','slowly');snap('turn2-clarified');                               /* 次の番で聞き返されたらまた出る */
+ev('try{advance()}catch(e){}');snap('advanced');                              /* ルルが代わりに言って進むときも消える */
+clar('lowly','slowly');ev('try{finishScene()}catch(e){}');snap('finish1');    /* 会話が終わったら消える */
 // 2つめの会話: 前の会話のカードは出ない。途中でマップにもどったら消える
 snap('enter2',{enter:enter(places[1]),err:cue(0)});
 clar('tink','thank');snap('clar2');
