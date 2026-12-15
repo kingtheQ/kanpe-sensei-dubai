@@ -166,9 +166,14 @@ var CRYS=(function(){
 
  /* ===== (1) 日本語の宣言を残す(3日目の夢で「ほしい」を選んだあと、その夢の中で。KING 2026-12-15 書き直し。
         前の版でオープニングに残した声があれば、それを使う) ===== */
+ /* 日本語のあと「つぎは英語 ▶」: 窓口と同じ英語の宣言(win_decl。文ごとの声は 116 の DREC が端末に残す)を、
+    窓口と同じ見た目のまま、窓口の段を進めない写し(win_decl_crys。window.js の winAfter が crys の印を見て戻す)で通して、終わったら next へ(KING 実機 2026-12-15「つぎは英語で英語の宣言の録音画面に進むように」) */
+ function declEn(next,bg){try{var d=DLG.win_decl;if(!d||typeof PBY==='undefined'||!PBY.ticket){next();return}
+   var c={},k;for(k in d)c[k]=d[k];c.crys=1;if(bg){c.bg=bg;c.intro='Zzz…'}DLG.win_decl_crys=c;
+   G.evCont=function(){next()};startVid(PBY.ticket,'win_decl_crys','win')}catch(e){next()}}
  function jpScene(next,opt){
   opt=opt||{};var sid=sceneOn(opt.bg||'tdesk','Lulu'),s=st(),clip=null;
-  function fin(){drop();stopPlay();s.jd=1;keep();next()}
+  function fin(en){drop();stopPlay();s.jd=1;keep();if(en&&opt.en)declEn(next,opt.bg==='dream'?'dream':null);else next()}
   var D=!!opt.dream;
   function ask(){clearPanel();lu(D?'水晶に、キングの声をあずけるんだって。':'宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。');
    var b=box(),c=b[0];b[1].appendChild(el('span','','ひとつ、聞かせて'));
@@ -182,7 +187,7 @@ var CRYS=(function(){
    var r=el('div','bs');c.appendChild(r);
    function idle(){r.textContent='';
     r.appendChild(btn(clip?'● もういちど':'● 声を のこす',start));
-    if(clip){r.appendChild(btn('▶ きく',function(){playClip(clip)},1));r.appendChild(btn(D?'水晶に あずける ▶':'つぎは英語 ▶',function(){stopPlay();put('ja',clip,function(ok){if(ok){HAS.ja=true;HAS.fut=false;FUT=null;s.ok=0;keep();try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}}fin()})}))}
+    if(clip){r.appendChild(btn('▶ きく',function(){playClip(clip)},1));r.appendChild(btn('つぎは英語 ▶',function(){stopPlay();put('ja',clip,function(ok){if(ok){HAS.ja=true;HAS.fut=false;FUT=null;s.ok=0;keep();try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}}fin(1)})}))}
     else r.appendChild(btn('あとにする',fin,1))}
    function start(){stopPlay();r.textContent='';stl.textContent='じゅんび中…';
     recStart(function(){if(G.sid!==sid){drop();return}var t0=Date.now();stl.textContent='';var tx=el('span','rec','● 0秒');stl.appendChild(tx);
@@ -232,7 +237,7 @@ var CRYS=(function(){
    jpScene(function(){
     if(kid()){giveNow();bye(GIVE[0],GIVE[1],done)}
     else if(HAS.ja){giveNow();make();bye(GIVE[0],GIVE[1],done)}
-    else bye('Come back on a night when you can leave your voice.','声を あずけられる夜に、また会おう。',done)},{bg:'dream',force:1,dream:1})}
+    else bye('Come back on a night when you can leave your voice.','声を あずけられる夜に、また会おう。',done)},{bg:'dream',force:1,dream:1,en:1})}
   function no(){var s=st();s.no=1;keep();bye('Very well. Sleep well, King.','わかった。ゆっくりおやすみ。',done)}}
 
  /* ===== (3) 作れなかったあと、次に眠った夢: 賢者が「もういちどチャレンジしてみますか？」 ===== */
@@ -318,7 +323,7 @@ var CRYS=(function(){
  function chkSec(el2,sbtn,close,rebuild){
   var bx=el2('div','');bx.id='chkCrys';bx.appendChild(el2('h3','','未来の声の水晶(試作)'));var s=st();
   var r=el2('div','row');
-  r.appendChild(sbtn('日本語の宣言を のこす',function(){close();jpScene(function(){showMap()},{force:1})}));
+  r.appendChild(sbtn('日本語の宣言を のこす',function(){close();jpScene(function(){showMap()},{force:1,en:1})}));
   r.appendChild(sbtn('3日目の夢へ(ほしいか聞かれる)',function(){close();showMap();var x=st();['got','gt','bag','quiet','no'].forEach(function(k){delete x[k]});keep();pocketBtn();ask(function(){showMap()})}));
   r.appendChild(sbtn('カバンが光るまで待たない',function(){var x=st();if(x.got){x.gt=Date.now()-WAIT;keep()}close();showMap()}));
   r.appendChild(sbtn('作れなかったあとの夢へ',function(){close();showMap();var x=st();if(!x.got){x.got=1;x.gt=Date.now()}x.quiet=1;x.bag=1;keep();if(!ST.ph||ST.ph==='idle')ST={ph:'fail',pct:0,why:'check'};retry(function(){showMap()})}));

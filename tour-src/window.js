@@ -68,6 +68,7 @@ function ticketSilent(pl,vid){
  G.scene={id:pl.id,vid:vid,pl:pl,d:d,turns:[],words:d.words,pitch:1,from:'hub',anim:null,lastSp:null,tables:null};
  finishScene()}
 function winAfter(S){var W=save.win,k=WSTEP[W.step];
+ if(S&&S.d&&S.d.crys){var cc=G.evCont;G.evCont=null;if(cc)cc();else showMap();return}   /* 未来の声の水晶: 日本語のあとの英語の宣言(写し)。窓口の段(W.step・W.dd)は進めない */
  if(W.gh===2){W.gh=0;storeSave();winRun();return}
 
  if(k==='win_decl')W.dd=1;

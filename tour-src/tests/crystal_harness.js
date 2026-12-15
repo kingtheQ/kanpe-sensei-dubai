@@ -15,7 +15,7 @@ async function settle(n){for(let i=0;i<(n||30);i++){await tick();if(i%5===4)awai
 
 function make(opt){
  opt=opt||{};
- const ivs=[],net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[],wake=[],persist=[],recTy=[];
+ const froms=[],ivs=[],net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[],wake=[],persist=[],recTy=[];
  /* ---- 小さな DOM ---- */
  function node(tag,cls,text){const n={tag,cls:cls||'',_t:text==null?'':String(text),kids:[],l:{},disabled:false,style:{},id:'',type:'',
   parentNode:null,setAttribute(k,v){this['_a_'+k]=v},get className(){return this.cls},set className(v){this.cls=String(v)},
@@ -68,7 +68,7 @@ function make(opt){
  FAKE.PocketTTS.prototype.destroy=function(){};
  /* ---- ゲームの外側 ---- */
  const G={sid:0,timers:[],view:'map',scene:null,phase:'',evCont:null};
- const save=opt.save||{};const trip=opt.trip||{day:1,days:[]};
+ const save=opt.save||{};if(!save.win)save.win={step:0,m:{}};const trip=opt.trip||{day:1,days:[]};
  const ctx={console,setTimeout:(f,ms)=>{const t=setTimeout(f,(+ms||0)>=20000?1e7:Math.min(+ms||0,5));if((+ms||0)>=20000)t.unref();return t},clearTimeout,setInterval:(f,ms)=>{ivs.push(f);return 0},clearInterval:()=>{},
   document:doc,indexedDB,MediaRecorder,navigator,Blob,URL:URL0,Audio,AudioContext,Float32Array,ArrayBuffer,Promise,Math,JSON,Object,Array,String,Error,
   location:{href:'https://example.invalid/kanpe/tour/'},
@@ -79,15 +79,23 @@ function make(opt){
   el:(t,c,x)=>node(t,c,x),clearPanel(){panel.textContent=''},setMsgInstant(t,w){ctx.MSG=[w,t]},later:(ms,fn)=>{const s=G.sid;setTimeout(()=>{if(G.sid===s)fn()},1)},
   clearTimers(){},stopSay(){},Snd:{go(){}},resetOUT(){},applyCtx(c){ctx.CTX=c},$m:()=>({hidden:false}),
   say(t,r,p,cb,who){said.push({t,who});setImmediate(()=>cb&&cb())},
-  startVid(pl,vid,from){started.push(vid);G.view='scene';G.scene={id:pl.id,vid}},DLG:{},dreamIn229:go=>go(),
+  startVid(pl,vid,from){started.push(vid);froms.push(from);G.view='scene';G.scene={id:pl.id,vid,pl,d:ctx.DLG[vid],from}},
+  /* 窓口の英語の宣言(本物の形: win=1・文ごとの diag/dp/di)と、窓口の場所 */
+  DLG:{win_decl:{who:'Lulu',bg:'desk_rtw',sp:'desk_rtw',win:1,auto:0,turns:[{diag:'decl',dp:1,di:0,cue:'This is my promise, Lulu.'}]}},PBY:{ticket:{id:'ticket'}},
+  WSTEP:['win_memo','win_decl','win_c1','win_route','win_back','win_price','win_rb','win_name','win_pass'],winRun(){ctx.WINRUN=(ctx.WINRUN||0)+1},
+  dreamIn229:go=>go(),
   TRIP:{state:()=>trip},showMap(){G.view='map';G.scene=null},ROOMSC:{bg:'hroom'},
   DREC:{readDay:cb=>setImmediate(()=>cb(opt.en?[{buf:new ArrayBuffer(9),type:'audio/mp4',ms:2000},{buf:new ArrayBuffer(9),type:'audio/mp4',ms:2000},null,null,null,null,null,null,null]:[null,null,null,null,null,null,null,null,null])),
    playClip:(c,cb)=>{played.push('decl');setImmediate(cb)},stop(){}},
   speaker:null,cam:0,spX:0,spSay:false,luTalk:false};
  ctx.window=ctx;vm.createContext(ctx);
  vm.runInContext(SRC,ctx,{filename:'crystal'});
+ /* 本物の winAfter(生成ページから)。場面の終わり finishScene は d.win があると winAfter へ行く(本物と同じ1行) */
+ const wa=html.indexOf('function winAfter(S){'),wb=html.indexOf('\n}',html.indexOf('W.step++;storeSave();winRun()',wa));
+ vm.runInContext(html.slice(wa,html.indexOf('winRun()}',wa)+'winRun()}'.length),ctx,{filename:'winAfter'});
+ ctx.finishScene=function(){const S=ctx.G.scene;if(S.d&&S.d.win){ctx.save.seen=ctx.save.seen||{};ctx.save.seen[S.vid]=(ctx.save.seen[S.vid]||0)+1;ctx.winAfter(S);return}ctx.ENDED=(ctx.ENDED||0)+1};
  ctx.__FAKE=FAKE;const C=ctx.CRYS;C._imp(u=>{imported.push(u);return opt.importFail?Promise.reject(new Error('import failed')):Promise.resolve(FAKE)});
- return {C,ctx,G,save,trip,DB,panel,body,press,buttons,ivs,opt,jump:ms=>ctx.Date.jump(ms),
+ return {C,ctx,G,save,trip,DB,panel,body,froms,press,buttons,ivs,opt,jump:ms=>ctx.Date.jump(ms),
   ov:()=>all(body).find(n=>n.cls==='crysov')||null,ovText:()=>{const o=all(body).find(n=>n.cls==='crysov');return o?o.textContent:''},pocketBtn:()=>doc.getElementById('crysPocket'),
   net,said,mic,played,cacheDel,started,imported,cloned,gen,wake,persist,recTy,msg:()=>ctx.MSG,text:()=>panel.textContent};
 }
@@ -196,7 +204,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   /* 9. 大人で日本語の声がまだない: 「ほしい」→ 夢の中で日本語を残す → 裏で作る */
   let q=make({save:{crys:{age:'y'}},trip:{day:3,days:[{d:3}]}});await settle();q.C.take(()=>{},false);await settle();q.G.evCont();await settle();q.press(/^ほしい$/);await settle();
   out.noja={paper:q.C.JP.every(t=>q.text().includes(t)),bg:q.ctx.CTX&&q.ctx.CTX.bg};
-  q.press(/声を のこす/);await settle();q.press(/■ おわり/);await settle(40);out.noja.btn=/水晶に あずける/.test(q.text());q.press(/水晶に あずける/);await settle(80);
+  q.press(/声を のこす/);await settle();q.press(/■ おわり/);await settle(40);out.noja.btn=/つぎは英語/.test(q.text());q.press(/つぎは英語/);await settle(20);out.noja.en=q.started.slice(-1)[0];out.noja.enBg=q.ctx.DLG.win_decl_crys&&q.ctx.DLG.win_decl_crys.bg;q.ctx.finishScene();await settle(80);
   out.noja.got=q.save.crys.got;out.noja.import=q.imported.length;out.noja.fut=!!(q.DB.fut&&q.DB.fut.buf);
   let qm=make({noMic:true,save:{crys:{age:'y'}},trip:{day:3,days:[{d:3}]}});await settle();qm.C.take(()=>{},false);await settle();qm.G.evCont();await settle();qm.press(/^ほしい$/);await settle(20);
   out.noja.noMic={text:/声を あずけられる夜に、また会おう/.test(qm.text()),got:qm.save.crys.got,import:qm.imported.length};
@@ -221,6 +229,25 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   await bagTime(lt);lt.C._tick();lt.C._tick();await settle();out.late={before:!!lt.ov(),ph:lt.C.state().st.ph,bag:lt.save.crys.bag};
   go(lt.ctx.__FAKE);await settle(80);lt.C._tick();await settle();lt.C._tick();await settle();
   out.late.after=/カバンが光ってる/.test(lt.ovText());out.late.ph2=lt.C.state().st.ph;
+  /* 15. 点検モード: 「日本語の宣言を のこす」→ 日本語 →「つぎは英語 ▶」→ 英語の宣言 → 地図(最初から最後まで) */
+  let e1=make({save:{crys:{}},trip:{day:1,days:[]}});await settle();
+  const sec1=e1.C.chkSec((t,cl,x2)=>e1.ctx.el(t,cl,x2),(t,fn)=>{const b=e1.ctx.el('button','',t);b.addEventListener('click',fn);return b},()=>{},()=>{});
+  all2(sec1).find(nn=>nn.tag==='button'&&/日本語の宣言を のこす/.test(nn.textContent)).click();await settle();
+  e1.press(/^はい$/);await settle();e1.press(/声を のこす/);await settle();e1.press(/■ おわり/);await settle(40);
+  const w0=JSON.stringify(e1.save.win);e1.press(/つぎは英語/);await settle(40);
+  const dc=e1.ctx.DLG.win_decl_crys||{};
+  out.e1={vid:e1.started.slice(-1)[0],from:e1.froms.slice(-1)[0],view:e1.G.view,crys:dc.crys,win:dc.win,sameTurns:dc.turns===e1.ctx.DLG.win_decl.turns,bg:dc.bg,ja:!!(e1.DB.ja&&e1.DB.ja.buf),jd:e1.save.crys.jd};
+  e1.ctx.finishScene();await settle(20);
+  out.e1.after={view:e1.G.view,winRun:e1.ctx.WINRUN||0,winSame:JSON.stringify(e1.save.win)===w0,ended:e1.ctx.ENDED||0,ja:!!(e1.DB.ja&&e1.DB.ja.buf),evCont:e1.G.evCont};
+  /* 16. 本編: 3日目の夢 → ほしい → 16さい以上 → 日本語 → つぎは英語 → 英語の宣言(夢の背景)→ 賢者 → 目がさめる → 約3分後にカバン → なでる */
+  let e2=make({save:{crys:{}},trip:{day:3,days:[{d:3}]}});await settle();let e2d=0;
+  e2.C.take(()=>{e2d++;e2.ctx.showMap()},false);await settle();e2.G.evCont();await settle();e2.press(/^ほしい$/);await settle();
+  out.e2={age:/16さい以上？/.test(e2.text())};e2.press(/^はい$/);await settle();out.e2.paper=e2.C.JP.every(t=>e2.text().includes(t));
+  e2.press(/声を のこす/);await settle();e2.press(/■ おわり/);await settle(40);e2.press(/つぎは英語/);await settle(40);
+  out.e2.vid=e2.started.slice(-1)[0];out.e2.bg=(e2.ctx.DLG.win_decl_crys||{}).bg;out.e2.import0=e2.imported.length;out.e2.got0=e2.save.crys.got;
+  e2.ctx.finishScene();await settle(80);
+  out.e2.bye=e2d===1;out.e2.got=e2.save.crys.got;out.e2.import=e2.imported.length;out.e2.fut=!!(e2.DB.fut&&e2.DB.fut.buf);out.e2.ja=!!(e2.DB.ja&&e2.DB.ja.buf);out.e2.winRun=e2.ctx.WINRUN||0;
+  await bagTime(e2);out.e2.bag=/カバンが光ってる/.test(e2.ovText());e2.press(/とり出す/);await settle();const p2=e2.played.length;e2.press(/▶ 水晶をなでる/);await settle(20);out.e2.played=e2.played.slice(p2);
   /* 12. マイクが使えない・こえを ださない モード */
   let m=make({micDeny:true});await settle();let n3=0;m.C.jpScene(()=>{n3++});await settle();m.press(/^はい$/);await settle();m.press(/声を のこす/);await settle(20);
   out.micDeny={msg:/マイクが使えない/.test(m.text()),ja:!!m.DB.ja};m.press(/つぎへ/);await settle();out.micDeny.next=n3;
@@ -231,7 +258,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   a.trip.day=3;a.trip.days=[{d:3}];a.C.take(()=>{},false);await settle();a.G.evCont();await settle();a.press(/^ほしい$/);out.and.wakeDuring=a.wake.slice();await settle(80);
   out.and.wakeAfter=a.wake.slice();out.and.fut=!!(a.DB.fut&&a.DB.fut.buf);out.and.ph=a.C.state().st.ph;
   out.iosRecTy=h.recTy.slice();out.interval=h.ivs.length;
-  out.netAll=[h,n,k,f,q,qm,r,r3,x,m,a].reduce((t,y)=>t.concat(y.net),[]);
+  out.netAll=[h,n,k,f,q,qm,r,r3,x,m,a,e1,e2].reduce((t,y)=>t.concat(y.net),[]);
 
   /* 14. 点検の欄 */
   let c=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:1,days:[]}});await settle();
