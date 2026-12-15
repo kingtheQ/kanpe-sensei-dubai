@@ -182,6 +182,6 @@ var DREC=(function(){
 
  return {declBegin:declBegin,declEnd:declEnd,mute:mute,drop:drop,echoArm:echoArm,echoFail:echoFail,echoPass:echoPass,glow:glow,
   sealOn:sealOn,sealTake:sealTake,SEALINTRO:SEALINTRO,dayCount:dayCount,albumLoad:albumLoad,playDay:playDay,playNow:playNow,stop:stopPlay,off:off,
-  clearAll:clearAll,splitPauses:splitPauses,refresh:refresh,state:function(){return {store:STORE,off:OFF,have:HAVE,hasEnd:!!ENDCLIP,echoOff:EOFF}},NSENT:NSENT};
+  clearAll:clearAll,readDay:readDay,playClip:playClip,splitPauses:splitPauses,refresh:refresh,state:function(){return {store:STORE,off:OFF,have:HAVE,hasEnd:!!ENDCLIP,echoOff:EOFF}},NSENT:NSENT};
 })();
 try{window.DREC=DREC}catch(e){}

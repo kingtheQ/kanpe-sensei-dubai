@@ -219,7 +219,7 @@ function roomRest(pl){
  go.addEventListener('click',function(){if(G.sid!==sid||S.roomGo)return;S.roomGo=1;GO190.mark(S);intro190Off();Snd.go('hotel');roomLine(0)});if(sk190)go.click();
  function roomLine(i){
   var L=d.lines[i];
-  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){try{if(window.__dreamRoom){window.__dreamRoom(function(){if(G.view==='scene'&&G.scene&&G.scene.id===pl.id)leave241()});return}}catch(e){}leave241()});return}   /* タスク241: 部屋(と夢)のあとはロビーへ */
+  if(!L){speaker=null;luTalk=false;spSay=false;later(700,function(){try{if(window.__dreamRoom){window.__dreamRoom(function(){if(G.view==='scene'&&G.scene&&(G.scene.id===pl.id||G.scene.id==='crys'))leave241()});return}}catch(e){}leave241()});return}   /* タスク241: 部屋(と夢)のあとはロビーへ */
   clearPanel();G.phase='listen';
   speaker=null;luTalk=(L.w==='lulu');
   S.pitch=L.w==='lulu'?1.35:1;

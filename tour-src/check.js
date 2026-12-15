@@ -204,6 +204,7 @@ function build(){
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
  pan.appendChild(cidxSec());
  pan.appendChild(open235sec());   /* タスク235: 地図の開き方(全部開く／通常の開き方で見る) */
+ if(window.CRYS&&CRYS.chkSec)pan.appendChild(CRYS.chkSec(el,sbtn,close,build));   /* 未来の声の水晶(試作): 3日目の夢へ直接 */
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
  pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */

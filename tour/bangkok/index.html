@@ -6126,7 +6126,7 @@ var DREC=(function(){
 
  return {declBegin:declBegin,declEnd:declEnd,mute:mute,drop:drop,echoArm:echoArm,echoFail:echoFail,echoPass:echoPass,glow:glow,
   sealOn:sealOn,sealTake:sealTake,SEALINTRO:SEALINTRO,dayCount:dayCount,albumLoad:albumLoad,playDay:playDay,playNow:playNow,stop:stopPlay,off:off,
-  clearAll:clearAll,splitPauses:splitPauses,refresh:refresh,state:function(){return {store:STORE,off:OFF,have:HAVE,hasEnd:!!ENDCLIP,echoOff:EOFF}},NSENT:NSENT};
+  clearAll:clearAll,readDay:readDay,playClip:playClip,splitPauses:splitPauses,refresh:refresh,state:function(){return {store:STORE,off:OFF,have:HAVE,hasEnd:!!ENDCLIP,echoOff:EOFF}},NSENT:NSENT};
 })();
 try{window.DREC=DREC}catch(e){}
 
@@ -6365,6 +6365,7 @@ function dreamLines229(seal,ws,first){
  return lines}
 function dreamStart(done,fromRoom){
  if(!fromRoom&&DREAMED){DREAMED=0;done();return}
+ if(typeof CRYS!=='undefined'&&CRYS.take(done,fromRoom)){if(fromRoom)DREAMED=1;return}   /* 未来の声の水晶(試作): 3日目からの最初の夢は、賢者が水晶をくれる回。持ち越しの語は次の夢へ残る */
  var first=dreamFirst229();
  var seal=(typeof DREC!=='undefined'&&DREC.sealOn())?DREC.sealTake():null;   /* タスク116: 宣言の声が端末に残っていれば、最初の夢で賢者が「声を預かる」(1回だけ。説明はしない) */
  var ws=dreamWords();if(!ws.length&&!seal&&!first){done();return}
@@ -6377,7 +6378,7 @@ function dreamStart(done,fromRoom){
  var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
  G.evCont=function(){try{done()}finally{if(G.view==='scene'&&G.scene&&G.scene.vid==='dream_1')showMap()}};
  dreamIn229(function(){startVid(pl,'dream_1','ev')})}
-(function(){try{if(typeof TRIP!=='undefined'&&TRIP.hooks)TRIP.hooks.dream=function(done){dreamStart(done)};window.__dreamRoom=function(done){dreamStart(done,1)}}catch(e){}})();
+(function(){try{if(typeof TRIP!=='undefined'&&TRIP.hooks)TRIP.hooks.dream=function(done){dreamStart(done)};window.__dreamRoom=function(done){if(typeof CRYS!=='undefined'&&CRYS.has()&&!CRYS.due(1)){dreamStart(function(){CRYS.room(done)},1);return}dreamStart(done,1)}}catch(e){}})();
 SP.dream={pitch:.8,m:[[trav({}),P(4,{o:'#5a3a8a',p:'#3a2a5a',h:'#d9d4c6'})]]};
 BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
  for(var i=0;i<30;i++){var sx=(i*53)%320,sy=(i*31)%70;if((Math.floor(t*2)+i)%6)R('#ffe9a8',sx,sy,2,2);else R('#fff',sx,sy,1,1)}
@@ -7396,6 +7397,7 @@ function build(){
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
  pan.appendChild(cidxSec());
  pan.appendChild(open235sec());   /* タスク235: 地図の開き方(全部開く／通常の開き方で見る) */
+ if(window.CRYS&&CRYS.chkSec)pan.appendChild(CRYS.chkSec(el,sbtn,close,build));   /* 未来の声の水晶(試作): 3日目の夢へ直接 */
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk)}   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
  pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
