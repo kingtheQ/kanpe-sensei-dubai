@@ -203,6 +203,8 @@ SPRITE_GENDER = {
     'n144-r_stop': ('f', 'n', '指示書144の表'),
     'n144-r_driver': ('m', 'n', '指示書144の表'),
     'n144-r_santa': ('m', 'n', '指示書144の表'),
+    'n250h145-r_santa': ('m', 'n', '2026-12-15: サンタクロース(男)。n144-r_santa の大きい版(頭145px)'),
+    'n131s-rvn-blanket': ('m', 'p', '2026-12-15: 毛布の旅行者(夜のホテルの部屋)。絵に性別の手がかりが少ない(推測)。従来の表 rvn:r_nguest = 男 と同じ'),
     'n144-r_herder': ('m', 'n', '指示書144の表'),
     'n144-r_hfront': ('f', 'n', '指示書144の表'),
     'n144-r_ck1': ('f', 'n', '指示書144の表'),
@@ -601,11 +603,12 @@ SPEAKER_ART = {
     'rvn:r_wifi': 'n144-r_wifi',
     'rvn:r_stop': 'n144-r_stop',
     'rvn:r_driver': 'n144-r_driver',
-    'rvn:r_santa': 'n144-r_santa',
+    'rvn:r_santa': 'n250h145-r_santa',   # 2026-12-15: ビット感の背景に合わせた大きいサンタ(頭145px)。旧 n144-r_santa(31×45の点絵)は絵の場面では使わない
     'rvn:r_herder': 'n144-r_herder',
-    'rvn:r_hfront': 'n144-r_hfront',
-    'rvn:r_ck1': 'n144-r_ck1',
-    'rvn:r_ck2': 'n144-r_ck2',
+    'rvn:r_hfront': 'n153h114-front',   # 2026-12-15: ホテルの部屋の絵の場面(ART.rhotel)の相手
+    'rvn:r_ck1': 'n139h114-desk_star',   # 2026-12-15: チェックインカウンター(ART.rchk)の係員(女)
+    'rvn:r_nguest': 'n131s-rvn-blanket',   # 2026-12-15: ホテルの部屋(ART.rhotel)の夜の旅行者(毛布の人)
+    'rvn:r_ck2': 'n139h114-desk_ow',   # 2026-12-15: となりのカウンターの係員(男)
     'rvn:r_sec1': 'n144-r_sec1',
     'rvn:r_sec2': 'n144-r_sec2',
     'rvn:r_shop1': 'n144-r_shop1',

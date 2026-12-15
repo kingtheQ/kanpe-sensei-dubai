@@ -40,8 +40,8 @@ SC = [  # vid, page, art id, 絵, 種類, 足もとの中心x, 足もとy, 座�
  ('doh_dep_orchard', 'doha', 'dorch', 'n131-doh-traveler-suitcase', 'A', 930, 945, True, 'wide'),   # タスク159: ベンチの人を x900→930(キングと31px重なっていた)
  ('doh_city_r1', 'doha', 'drest', 'n131-doh-waiter', 'A', 860, 900, False, 'wide'),
  ('doh_city_r3', 'doha', 'drest', 'n131-doh-waiter', 'A', 860, 900, False, 'wide'),
- ('rvn_reindeer2', 'rovaniemi', None, 'n131s-rvn-family', 'S', 226, 147, False, 'small'),
- ('rvn_hotel2', 'rovaniemi', None, 'n131s-rvn-blanket', 'S', 230, 147, False, 'small')]
+ ('rvn_reindeer2', 'rovaniemi', None, 'n131s-rvn-family', 'S', 226, 147, False, 'small')]
+# rvn_hotel2(毛布の旅行者)は 2026-12-15 に、ホテルの部屋の絵の場面(ART.rhotel。整数6倍=頭150px)になった。頭の比・足もとは tests/test_rovaniemi_bit1215.py が見る
 for vid, page, aid, img, kind, cx, by, sit, base in SC:
     nm = img[len('n131s-'):] if img.startswith('n131s-') else img[len('n131-'):]
     tg = [t for pre, n, t in P.JOBS if n == nm and (pre + n) == img][0]

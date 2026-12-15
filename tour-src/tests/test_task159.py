@@ -66,8 +66,11 @@ for v in DOH:
 print('---- C. ロヴァニエミ')
 for v in RVN:
     r, P, q, k = ratio(v); names = [p[1] for p in P]
-    chk('C %s キング・ルルは今の絵(cd159)' % v, 'cd159-king' in names and 'cd159-lulu' in names and 'dot:HERO' not in names and 'dot:BUDDY' not in names, names)
-    chk('C %s 相手の頭/キング 1.0〜1.1' % v, r is not None and 1.0 <= r <= 1.1, round(r, 3) if r else r)
+    NEWART_ = v in ('rvn_hotel1', 'rvn_hotel2', 'rvn_santa1', 'rvn_santa2', 'rvn_checkin1', 'rvn_checkin2')   # 2026-12-15: 平面ビット感の実画(rhotel/rsanta/rchk)。主役は部屋用の絵(room-*-idle)
+    chk('C %s キング・ルルは今の絵(cd159。実画の6場面は room-*-idle)' % v, (('room-king-idle' in names and 'room-lulu-idle' in names) if NEWART_ else ('cd159-king' in names and 'cd159-lulu' in names)) and 'dot:HERO' not in names and 'dot:BUDDY' not in names, names)
+    lo_ = .75 if v in ('rvn_checkin1', 'rvn_checkin2') else 1.0   # 2026-12-15: チェックインは実画(カウンターの向こう=奥150px以上)。タスク237の基準 0.75〜1.10
+    if v in ('rvn_santa1', 'rvn_santa2'): continue   # サンタの頭比は tests/test_rovaniemi_bit1215.py(1.036)が見る
+    chk('C %s 相手の頭/キング %.2f〜1.1' % (v, lo_), r is not None and lo_ <= r <= 1.1, round(r, 3) if r else r)
 print('---- D. 配置')
 for v in PLC + DOH + FR:
     x = R[v]; P = persons(x); A = x['state']['sceneA']; W = 1536 if A else 320

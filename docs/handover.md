@@ -827,3 +827,9 @@
 - `tour-src/trip.js` に `stayRefusal/refuseTab/gateRefusal`、台詞データは `tour-src/stayref_data.py`（14都市×4本＋ルル）。出発タブとワールドマップのゲートで断る。保存は `kanpe-stay196-v1` のみ。
 - 確認：`python3 -B tour-src/tests/test_stayref196.py`（183 OK）。報告：`docs/pm/deliverables/196-report-v1.md`（判断待ち5件）。
 - 未確認：実機の声・見え方、事前生成MP3（Azureの鍵が必要）。参考にしたURL：なし（リポジトリの実物で確認）。
+
+## 2026-12-15 ロヴァニエミ背景3枚(平面・ビット感版)
+- 参考: 添付zip(3枚入りzip.zip)のREADME-指示書。素材生成 tour-src/art/prep_rovaniemi_bit.py、テスト tour-src/tests/test_rovaniemi_bit1215.py。
+- 決まったこと: DECISIONS.md の同日の2行。
+- 未確認(実機が必要): 実機での見え方(雪・オーロラ・炎の動き)、en-US-GuyNeural の実際の聞こえ方(おじさんらしさ・ゆっくりさ)。サンタの台詞の事前生成音声は作り直していないので、最初は画面上の合成音声で読み上げる。
+- 元から落ちていたテスト(最新mainの時点で失敗): voice135(A6 carl・D1・D2)、rovaniemi072(背景文字・Star210・郵便局の画素)、arrival065、aurora179、check149(f)、stay210(4件)。

@@ -293,7 +293,9 @@ with sync_playwright() as pw:
         pg.evaluate("document.querySelector('button.btn.go').click()"); pg.wait_for_timeout(5000)
         ph = pg.evaluate("[__T.G.scene.vid,__T.G.phase,!!document.querySelector('.cue'),document.querySelector('#msgText').textContent]")
         txt = pg.evaluate("document.body.innerText")
-        chk('%s: コード描画(art id なし)・会話が進む・エラーなし・禁止語なし' % vid, aid is None and vis == [True, True] and ph[0] == vid and ph[2] is True and len(ph[3]) > 10 and not any(w in txt for w in FORBID) and pg.evaluate('window.__errs') == [], (aid, vis, ph[:3], pg.evaluate('window.__errs')))
+        # 2026-12-15(キング実機指摘): ホテルの部屋・サンタの部屋・チェックインカウンターは、ビット感の実画(ART.rhotel / rsanta / rchk)になった(test_rovaniemi_bit1215.py)。それ以外はコード描画のまま
+        ART1215 = {'rvn_hotel': 'rhotel', 'rvn_santa': 'rsanta', 'rvn_checkin': 'rchk'}.get(vid[:-1])
+        chk('%s: %s・会話が進む・エラーなし・禁止語なし' % (vid, ('実画(art id %s)' % ART1215) if ART1215 else 'コード描画(art id なし)'), aid == ART1215 and vis == ([False, False] if ART1215 else [True, True]) and ph[0] == vid and ph[2] is True and len(ph[3]) > 10 and not any(w in txt for w in FORBID) and pg.evaluate('window.__errs') == [], (aid, vis, ph[:3], pg.evaluate('window.__errs')))
         pg.context.close()
     # トナカイ: 動物は背景のコード描画(静止)。別素材の動物は無い
     chk('トナカイの場面: 動物は BGS.rrein のコード描画(静止)で、別素材はない', 'トナカイ(静止のドット絵' in src and not os.path.exists(os.path.join(ART, 'rovaniemi-reindeer-strip.png')))

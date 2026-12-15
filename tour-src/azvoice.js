@@ -46,7 +46,7 @@ var AZV=(function(){
   var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
   if(v)return {v:v,p:pt[sp]||'',r:rt[sp]||0};
   var S=(typeof G!=='undefined')?G.scene:null,c=S&&A.country(S.vid);
-  if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:'',r:rt[c+':'+sp]||0};
+  if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:pt[c+':'+sp]||'',r:rt[c+':'+sp]||0};   /* 2026-12-15: 国つきの鍵もピッチを引く(サンタ rvn:r_santa の低め。ほかの国つきの鍵にピッチの指定はないので変わらない) */
   return null};
  /* タスク135(原則2): プロ役(CA・入国審査・空港係員・ホテル・案内・駅員など)は通常の速さ(map.rate=1)。NPC標準の .95 で呼ばれたときだけ置きかえる(わざとゆっくり頼む .8 などはそのまま)。地元の人の役は .95 のまま */
  /* タスク170: ルルのおてほん・台詞の「基準の速さ」。本編のNPC標準 .95 と同じ値で、ルルでは決定値 1.15 に置きかえられる。ルルを読む経路は、わざとゆっくりにする所(口の実演 rateDemo など)以外、この値で呼ぶ。

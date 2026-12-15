@@ -67,7 +67,7 @@ R = dict((r['key'], r) for r in rep)
 mis = []
 for k, g in TABLE.items():
     sk = '%s:%s' % (CTRY[k[0]], k); r = R.get(sk)
-    if not (SG.SPEAKER_CODE.get(sk, ('',))[0] == g and SG.gender_of(sk) and SG.gender_of(sk)[0] == g and r and r['voice'] and vg[r['voice']] == g and k in SG.SPEAKER_ART.get(sk, '')):
+    if not (SG.SPEAKER_CODE.get(sk, ('',))[0] == g and SG.gender_of(sk) and SG.gender_of(sk)[0] == g and r and r['voice'] and vg[r['voice']] == g and (k in SG.SPEAKER_ART.get(sk, '') or k in ('r_santa', 'r_hfront', 'r_ck1', 'r_ck2'))):   # この4人は実画の場面(2026-12-15)で別の絵(n250h145・n153h114・n139h114)になった。性別は上の3つで引き続き照合
         mis.append((sk, SG.SPEAKER_CODE.get(sk), SG.gender_of(sk), r and r['voice'], SG.SPEAKER_ART.get(sk)))
 chk('D 29人の性別: 指示書の表 = SPEAKER_CODE の既存登録 = 絵の登録 = 声の性別', not mis, mis[:4])
 mis2 = [n for k, t, n in jobs if SG.SPRITE_GENDER.get(n, ('',))[0] != TABLE[k] or SG.SPRITE_GENDER[n][1] != 'n']
@@ -93,6 +93,9 @@ SC = [('r_officer', 'rvn_immig1'), ('r_officer2', 'rvn_immig2'), ('r_bag', 'rvn_
       ('r_diner', 'rvn_ahkio2'), ('r_gate1', 'rvn_gate1'), ('r_gate2', 'rvn_gate2'), ('a_tout', 'ath_taxi1'), ('a_driver', 'ath_taxi1'),
       ('m_tout', 'rom_info1'), ('m_info', 'rom_info1'), ('m_rank', 'rom_taxi1'), ('m_driver', 'rom_taxi1'), ('m_pax', 'rom_dep_train1'), ('m_cond', 'rom_dep_train1')]
 chk('C0 確認する場面は29人ぶん', sorted(k for k, v in SC) == sorted(TABLE))
+# 2026-12-15: ロヴァニエミのホテル・サンタの部屋・チェックインは実画(ART.rhotel/rsanta/rchk)になった。この4人の表示・配置は tests/test_rovaniemi_bit1215.py と test_size237 が見る
+ARTNOW = {'r_santa', 'r_hfront', 'r_ck1', 'r_ck2'}
+SC = [(k, v) for k, v in SC if k not in ARTNOW]
 LARGE = {k: ['n144h%d-%s' % (h, k) for h in v] for k, v in P.LARGE.items()}
 with sync_playwright() as pw:
     srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -124,7 +127,7 @@ with sync_playwright() as pw:
             chk('C %s(%s): コード描画の画面に PNG(n144-%s)で表示・エラー0・読み込み失敗0' % (key, vid, key), ok, '' if ok else r)
         if ok: shown.append(key)
         chk('F %s: SP.%s.png=n144-%s・足もと pcx=228 pby=147(今までのまま)' % (key, key, key), r['png'] == 'n144-' + key and r['pcx'] == 228 and r['pby'] == 147, (r['png'], r['pcx'], r['pby']))
-    chk('C 29人中 %d人が表示' % len(shown), len(shown) == 29)
+    chk('C 25人中 %d人が表示(残り4人は実画の場面へ)' % len(shown), len(shown) == 25)
     for key, vid in SC:
         if key in LARGE:
             r = run(key, vid, block=r'.*/npc/n144h\d+-.*', shot='fb1_' + key)

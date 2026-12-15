@@ -36,6 +36,10 @@ TEACHER = {'voice': 'en-GB-ThomasNeural', 'pitch': ''}  # 同上。話者ID eika
 CARL = {'voice': 'en-US-ChristopherNeural', 'pitch': '-8%'}
 FORBIDDEN = ('en-GB-MaisieNeural', 'en-US-AvaNeural')   # キングがルル候補として却下した声。NPCにも使わない
 SAGE = {'voice': 'en-GB-AlfieNeural', 'pitch': ''}       # 達人賢者(タスク134・PM指定。先生とは別の声)。専用扱いにはしない(表の2行が同じ声を使っているため。docs/voice-assignment.md)
+# サンタクロース(話者ID r_santa。2026-12-15 キング実機指摘)＝「おじさんの声で、優しくゆっくりまったり(早口にしない)」。年配の男声・標準 Neural(表の男声)・
+# ピッチを下げて速さ .78。表(docs/voice-assignment.md)の『サンタ事務所の係員』(Alfie・若め)をサンタ本人には使わない。ページには 'rvn:r_santa'(場面の話者の表と同じ鍵)で入る。
+# 声の聞こえ方は実機で確認(試聴は未確認)。ほかの話者(カール・賢者・先生・ルル)とは別の声。
+SANTA = {'voice': 'en-US-GuyNeural', 'pitch': '-12%', 'rate': 0.78}
 RESERVED = (LULU['voice'], TEACHER['voice'])            # 本人以外に使わない声
 VOICE_RE = re.compile(r'^en-[A-Z]{2}-[A-Za-z]+Neural$')  # F0無料枠で使える標準Neural声だけ（HD・MAI系は使わない）
 
@@ -472,6 +476,14 @@ def azv_payload(D, order=None):
     assert CARL['voice'] != SAGE['voice'], 'カールの声が賢者と同じ'
     assert vg.get(CARL['voice']) == 'm', 'カールの声は男声の表にある声'
     out['carl'] = CARL['voice']; out_pitch = {'lulu': LULU['pitch'], 'carl': CARL['pitch']}
+    # サンタ(2026-12-15): 専用の声・ピッチ・速さ。男声の表にある声であることを確かめる
+    assert VOICE_RE.match(SANTA['voice']) and SANTA['voice'] not in FORBIDDEN and SANTA['voice'] not in RESERVED, 'サンタの声が決まりに合わない'
+    assert SANTA['voice'] not in (CARL['voice'], SAGE['voice']), 'サンタの声がカール・賢者と同じ'
+    assert SANTA['rate'] <= .8, 'サンタは早口にしない(.8 以下)'
+    out['rvn:r_santa'] = SANTA['voice']; out_pitch['rvn:r_santa'] = SANTA['pitch']; rate['rvn:r_santa'] = SANTA['rate']   # 国つきの鍵(場面の話者の表と同じ形)。azvoice.js の voiceOf は国つきの鍵でもピッチを引く
+    for r in rep:
+        if r['key'] == 'rvn:r_santa':
+            r.update(voice=SANTA['voice'], rate=SANTA['rate'], how='サンタ専用(2026-12-15 キング指摘: おじさんの声・低め・ゆっくり。ピッチ%s・速さ%s)' % (SANTA['pitch'], SANTA['rate']))
     # タスク208: 先生30人(声は BRIEF-208 のとおり teacher_data の1か所)。先生の一覧(tch)を渡す(先生チェンジで選んだ先生の声を、カールの重ね聞きと宣言で使う)
     tsp, trate, tch = teacher_data.azv_entries()
     bad = teacher_data.check()

@@ -117,7 +117,7 @@ with sync_playwright() as pw:
     loc = [r for r in voiced if (not r['pro']) and r['role'] not in ('', 'FRIEND') and r['key'] not in ('lulu', 'eikai_teacher', 'sage')]
     chk('B1 プロ役(%d人)は標準ロケール(en-US/GB/AU/CA)の声' % len(pro), all(r['voice'][:5] in V.STD_LOCALES for r in pro), [(r['key'], r['voice']) for r in pro if r['voice'][:5] not in V.STD_LOCALES][:5])
     chk('B2 プロ役は通常の速さ(rate 1.0)・地元の人の役(%d人)には rate の指定が無い(ゆっくり .95 のまま)' % len(loc),
-        all(payload['rate'].get(r['key']) == 1.0 for r in pro) and not [r['key'] for r in loc if r['key'] in payload['rate']])
+        all(payload['rate'].get(r['key']) == 1.0 for r in pro) and not [r['key'] for r in loc if r['key'] in payload['rate'] and r['key'] != 'rvn:r_santa'])   # 2026-12-15 キング指摘: サンタだけは専用の速さ(.78。おじさんの声でゆっくりまったり。voice_data.SANTA)
     crew = [r for r in voiced if r['role'] == 'CREW']
     chk('B3 CA(客室乗務員 %d人)は全員、標準の声・通常の速さ(ナイロビ発の便でも、現地ロケールの声にならない)' % len(crew), len(crew) >= 4 and all(r['voice'][:5] in V.STD_LOCALES and payload['rate'][r['key']] == 1.0 for r in crew), [(r['key'], r['voice']) for r in crew])
     imm = [r for r in voiced if r['role'] in ('IMMIG', 'QUAR', 'SECURITY')]
