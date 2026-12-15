@@ -2598,9 +2598,9 @@ var TRIP=(function(){
   var s=S();if(s.ph!=='night'&&!(s.ph==='day'&&(dayDone(s.td)||isRest(s.td))))return null;
   if(s.ph==='day'){s.ph='night';s.nph=pickPhoto(s.td);save();syncUI()}
   var ph=s.nph||pickPhoto(s.td),b=big(s.cur&&s.cur.led);
-  return {day:s.day,td:s.td,photo:ph,line:b?money(b):'',lulu:stayOn()?stayNightLine(ph):nightLine(s.tk,s.td,ph),rest:isRest(s.td)}}   /* line=その日のお金の1行(精算用に残す。夜の1枚には出さない) */
+  return {day:s.day,td:s.td,photo:ph,line:b?money(b):'',lulu:window.__rvnNightLine||(stayOn()?stayNightLine(ph):nightLine(s.tk,s.td,ph)),rest:isRest(s.td)}}   /* ホテルの夜の作り直し: ロヴァニエミのホテルの夜で見えた量に合わせた一言(rvnnight.js。画面を開いている間だけ・保存しない) */   /* line=その日のお金の1行(精算用に残す。夜の1枚には出さない) */
  function closeNight(){
-  var s=S();if(s.ph!=='night')return;
+  var s=S();window.__rvnNightLine=null;if(s.ph!=='night')return;
   var ph=s.nph||pickPhoto(s.td);
   if(stayOn()){stayClose(ph);return}   /* 210: 滞在の都市では、日の進みは滞在の決まり(都市の真夜中・最大2日) */
   s.days.push({d:s.day,td:s.td,ph:ph,led:(s.cur&&s.cur.led)||[],pick:(s.cur&&s.cur.pick)||[],sp:(s.cur&&s.cur.sp)?1:0});
