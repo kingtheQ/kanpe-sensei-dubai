@@ -23,8 +23,8 @@ bad = []
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
-# 指示書の表(キー=都市_名前 : 性別)。話者コード lon:l_名前 / lis:l_名前
-TABLE = dict(x.split(':') for x in ('lon_guide:f lon_tube:m lon_info:m lon_lug:m lon_cafe:m lon_shop:m lon_front:m lon_board:m lon_ck:m lon_sec:f '
+# 指示書の表(キー=都市_名前 : 性別)。2026-12-15のキング指摘: ロンドンの info・cafe・front・ck の4人は、指示書に性別が無く推測で男にしていたが、絵は長い髪の女性なので女に直した。話者コード lon:l_名前 / lis:l_名前
+TABLE = dict(x.split(':') for x in ('lon_guide:f lon_tube:m lon_info:f lon_lug:m lon_cafe:f lon_shop:m lon_front:f lon_board:m lon_ck:f lon_sec:f '
     'lis_guide:f lis_officer:f lis_bag:m lis_metro:m lis_waiter:m lis_shop:f lis_front:m lis_ck:f lis_exit:f lis_gate:m').split())
 chk('A0 対象は20人(ロンドン10・リスボン10)', len(TABLE) == 20 and sum(k.startswith('lon_') for k in TABLE) == 10 and sum(k.startswith('lis_') for k in TABLE) == 10)
 chk('A0 prep の対象 = 表の20人', sorted(P.CHIN) == sorted(TABLE))
