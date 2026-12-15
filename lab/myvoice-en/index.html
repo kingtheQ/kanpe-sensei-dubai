@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>自分の声で英語（試作・本編とは別）</title>
+<style>
+body{font:15px/1.5 sans-serif;margin:12px;background:#fff;color:#111;max-width:640px}
+h3{margin:4px 0 8px}h4{margin:16px 0 4px}
+button,select,textarea{font:inherit;width:100%;box-sizing:border-box;margin:4px 0;padding:8px}
+textarea{min-height:4.5em}
+.note{color:#333}.warn{color:#a40;font-weight:bold}.small{font-size:13px;color:#555}
+.st{background:#f4f4f4;padding:6px 8px;white-space:pre-wrap;font-size:14px}
+.ai{font-size:13px;color:#06c}
+pre{background:#f4f4f4;padding:8px;white-space:pre-wrap;margin:4px 0}
+ul{padding-left:18px;font-size:13px}
+</style>
+<h3>自分の声で英語（試作）</h3>
+<p class="note">日本語を書く → 英語にする → 自分の声で英語を読む。声も文も端末の外には送りません。最初の1回だけ、声のしくみ（約146MB）と翻訳モデル（約109MB）を読みこみます（Wi-Fi で）。本編のゲームとは別のページです。</p>
+<p class="warn">使えるのは自分の声だけです。ほかの人の声は使わないでください。できた英語の声は保存も書き出しもできません。</p>
+
+<h4>① 声の手本（日本語で10秒まで）</h4>
+<div id="refst" class="st">声の手本：なし</div>
+<button id="useCrystal">カンペ先生の水晶で録った日本語の声を使う</button>
+<button id="rec">● 日本語を録る（10秒で止まる）</button>
+<button id="play">▶ 手本を聞く</button>
+<button id="del">この試作の手本を消す</button>
+<p class="small">ゆっくり落ち着いて話すと、英語もゆっくりになりやすいです（速さは手本の話しぶりに引っぱられます）。</p>
+
+<h4>② 日本語 → 英語</h4>
+<textarea id="ja" maxlength="200" aria-label="日本語">コーヒーをひとつください。</textarea>
+<label class="small" for="eng">翻訳のしかた</label>
+<select id="eng">
+  <option value="auto">おまかせ（使えるものを自動で選ぶ）</option>
+  <option value="chrome">Chrome 内蔵の翻訳</option>
+  <option value="opus">端末内の翻訳モデル（Opus-MT、約109MB）</option>
+  <option value="manual">翻訳しない（英語を自分で書く）</option>
+</select>
+<div id="caps" class="small"></div>
+<button id="tr">英語にする</button>
+<textarea id="en" maxlength="400" aria-label="英語" placeholder="ここに英語が出ます（直してもよい）"></textarea>
+
+<h4>③ 自分の声で話す</h4>
+<label class="small" for="wpm">速さの上限：毎分 <span id="wpmv">165</span> 語（これより速い声だけ遅くする）</label>
+<input id="wpm" type="range" min="110" max="220" step="5" value="165" style="width:100%">
+<button id="go">自分の声で話す</button>
+<button id="again">▶ もう一度聞く</button>
+<div class="ai">この声はAIで作りました。</div>
+<div id="stage" class="st">まだ動かしていません</div>
+<pre id="met"></pre>
+<pre id="env" class="small"></pre>
+
+<h4>使っている部品（ライセンス）</h4>
+<ul id="cr"></ul>
+
+<script src="core.js"></script>
+<script type="module">
+import { probe, createTranslator } from './engines.js';
+import { speak } from './pipeline.js';
+const MV = globalThis.MVCORE;
+const $ = (id) => document.getElementById(id);
+const say = (id, s) => { $(id).textContent = s; };
+
+/* ---- 文言 ---- */
+const ERR = {
+  'empty': '日本語を書いてください。',
+  'no-translator': '翻訳のしかたを選んでください。',
+  'translate-empty': '英語にできませんでした。英語を自分で書くこともできます。',
+  'ref-none': '先に声の手本を用意してください（①）。',
+  'ref-short': '声の手本が短すぎます（1.5秒以上で録ってください）。',
+  'chrome-unavailable': 'この Chrome では内蔵の翻訳が使えません。ほかの翻訳のしかたを選んでください。',
+  'no-mic': 'この端末ではマイクで録れません。',
+  'decode': '声の手本を読めませんでした。録り直してください。'
+};
+const errText = (e) => { const k = String((e && e.message) || e); return ERR[k] || ('うまくいきませんでした（' + k.slice(0, 80) + '）'); };
+const STAGE_TEXT = { translate: '英語にしています…', load: '声のしくみを読みこんでいます…', voice: '声の手本を準備しています…', generate: '英語の声を作っています…', done: 'できました' };
+
+/* ---- 端末内の保存（IndexedDB）。水晶の保存場所は読むだけで、作らない・書かない ---- */
+const MY_STORE = 'v';
+async function dbExists(name) {
+  try { if (indexedDB.databases) { const L = await indexedDB.databases(); return L.some((d) => d.name === name); } } catch (e) {}
+  return true; // 調べられないときは開いてみる（開くときに無ければ作らずにやめる）
+}
+function idbOpen(name, store, create) {
+  return new Promise((res) => {
+    let q;
+    try { q = indexedDB.open(name, 1); } catch (e) { return res(null); }
+    q.onupgradeneeded = () => {
+      if (create) { try { q.result.createObjectStore(store); } catch (e) {} }
+      else { try { q.transaction.abort(); } catch (e) {} } // 無いものは作らない
+    };
+    q.onsuccess = () => res(q.result);
+    q.onerror = q.onblocked = () => res(null);
+  });
+}
+async function idbGet(name, store, key, create) {
+  if (!create && !(await dbExists(name))) return null;
+  const db = await idbOpen(name, store, create); if (!db) return null;
+  return new Promise((res) => {
+    try {
+      if (!db.objectStoreNames.contains(store)) { db.close(); return res(null); }
+      const tx = db.transaction(store, 'readonly'); const r = tx.objectStore(store).get(key); let v = null;
+      r.onsuccess = () => { v = r.result || null; };
+      tx.oncomplete = () => { db.close(); res(v); }; tx.onerror = tx.onabort = () => { db.close(); res(null); };
+    } catch (e) { db.close(); res(null); }
+  });
+}
+async function idbPut(key, val) {
+  const db = await idbOpen(MV.DB_NAME, MY_STORE, true); if (!db) return false;
+  return new Promise((res) => {
+    try {
+      const tx = db.transaction(MY_STORE, 'readwrite');
+      if (val == null) tx.objectStore(MY_STORE).delete(key); else tx.objectStore(MY_STORE).put(val, key);
+      tx.oncomplete = () => { db.close(); res(true); }; tx.onerror = tx.onabort = () => { db.close(); res(false); };
+    } catch (e) { db.close(); res(false); }
+  });
+}
+
+/* ---- 声の手本 ---- */
+let ref = null; // { pcm, sr, sec, key, from, raw:{buf,type} }
+async function decode(raw) {
+  const C = window.AudioContext || window.webkitAudioContext;
+  const ac = new C();
+  try {
+    const b = await ac.decodeAudioData(raw.buf.slice(0));
+    const pcm = MV.trimSilence(new Float32Array(b.getChannelData(0)), b.sampleRate);
+    return { pcm: new Float32Array(pcm), sr: b.sampleRate };
+  } catch (e) { throw new Error('decode'); } finally { try { ac.close(); } catch (e) {} }
+}
+async function setRef(raw, from) {
+  const d = await decode(raw);
+  const sec = d.pcm.length / d.sr;
+  ref = { pcm: d.pcm, sr: d.sr, sec, key: from + ':' + (raw.ts || 0) + ':' + d.pcm.length, from, raw };
+  const c = MV.refCheck(sec);
+  say('refst', '声の手本：' + (from === 'crystal' ? '水晶の日本語の声' : 'この試作で録った声') + '（' + sec.toFixed(1) + '秒' +
+    (c.ok ? (c.cut ? '、使うのは最初の10秒' : '') : '、短すぎます') + '）');
+}
+$('useCrystal').onclick = async () => {
+  const v = await idbGet(MV.CRYSTAL_DB, 'c', 'ja', false);
+  if (!v || !v.buf) { say('refst', '水晶の日本語の声が見つかりません。下の「● 日本語を録る」で録ってください。'); return; }
+  try { await setRef(v, 'crystal'); } catch (e) { say('refst', errText(e)); }
+};
+function recType() {
+  const L = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  try { for (const t of L) if (MediaRecorder.isTypeSupported(t)) return t; } catch (e) {}
+  return '';
+}
+let recNow = null;
+$('rec').onclick = async () => {
+  if (recNow) { recNow.stop(); return; }
+  if (typeof MediaRecorder === 'undefined' || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { say('refst', errText('no-mic')); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { say('refst', 'マイクを使えませんでした。'); return; }
+  const ty = recType(); const mr = ty ? new MediaRecorder(stream, { mimeType: ty }) : new MediaRecorder(stream);
+  const parts = []; const t0 = Date.now();
+  mr.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+  mr.onstop = async () => {
+    clearTimeout(timer); recNow = null; say('rec', '● 日本語を録る（10秒で止まる）');
+    stream.getTracks().forEach((t) => t.stop());
+    const blob = new Blob(parts, { type: mr.mimeType || ty || 'audio/webm' });
+    const raw = { buf: await blob.arrayBuffer(), type: blob.type, ms: Date.now() - t0, ts: Date.now() };
+    try { await setRef(raw, 'mine'); await idbPut('ref', raw); } catch (e) { say('refst', errText(e)); }
+  };
+  const timer = setTimeout(() => { try { mr.stop(); } catch (e) {} }, MV.REF_MAX_SEC * 1000);
+  recNow = mr; mr.start(); say('rec', '■ 止める（録っています）');
+  say('refst', '録っています。ゆっくり日本語で話してください。');
+};
+$('play').onclick = () => {
+  if (!ref) { say('refst', errText('ref-none')); return; }
+  const u = URL.createObjectURL(new Blob([ref.raw.buf], { type: ref.raw.type || 'audio/webm' }));
+  const a = new Audio(u); a.onended = () => URL.revokeObjectURL(u); a.play().catch(() => {});
+};
+$('del').onclick = async () => {
+  await idbPut('ref', null);
+  if (ref && ref.from === 'mine') { ref = null; say('refst', '声の手本：なし（この試作の手本を消しました）'); }
+  else say('refst', 'この試作の手本を消しました（水晶の声はそのまま）');
+};
+
+/* ---- 翻訳 ---- */
+let caps = null, tr = null, trId = '';
+async function ensureTr() {
+  const id = MV.pickEngine($('eng').value, caps || {});
+  if (tr && trId === id) return tr;
+  if (tr) { try { tr.destroy(); } catch (e) {} tr = null; }
+  say('stage', id === 'opus' ? '翻訳モデルを読みこんでいます…（初回は約109MB）' : '翻訳の準備をしています…');
+  tr = await createTranslator(id, {
+    onProgress: (p) => { if (p.total > 0) say('stage', p.label + 'の読みこみ ' + Math.min(100, Math.round(p.loaded / p.total * 100)) + '%'); }
+  });
+  trId = id;
+  return tr;
+}
+$('eng').onchange = () => { if (tr) { try { tr.destroy(); } catch (e) {} } tr = null; trId = ''; showCaps(); };
+function showCaps() {
+  const id = MV.pickEngine($('eng').value, caps || {});
+  const name = { chrome: 'Chrome 内蔵の翻訳', opus: '端末内の翻訳モデル', manual: '翻訳しない' }[id];
+  say('caps', 'この端末で使うもの：' + name + '（Chrome 内蔵の翻訳の状態：' + ((caps && caps.translator) || '調べ中') + '）');
+}
+$('tr').onclick = async () => {
+  try {
+    const t = await ensureTr();
+    if (t.id === 'manual') { say('stage', '英語の欄に自分で書いてください。'); return; }
+    const src = MV.cleanJa($('ja').value); if (!src) throw new Error('empty');
+    say('stage', STAGE_TEXT.translate);
+    const a = performance.now(); const out = MV.cleanEn(await t.translate(src)); const ms = performance.now() - a;
+    if (!out) throw new Error('translate-empty');
+    $('en').value = out; say('stage', '英語にしました（' + MV.fmtMs(ms) + '）');
+  } catch (e) { say('stage', errText(e)); }
+};
+
+/* ---- 声を作る（../../ptts/ を必要なときだけ読みこむ） ---- */
+const state = {}; let toWav = null, lastUrl = '', lastRate = 1;
+async function makeTts() {
+  const m = await import(new URL('../../ptts/index.js', location.href).href);
+  toWav = m.chunksToWavBlob;
+  const t = new m.PocketTTS({ language: 'english_2026-04', quantized: true, voiceCloning: true, maxThreads: 1 });
+  const files = {};
+  await t.load((p) => {
+    if (!p || !p.label || !(p.total > 0)) return;
+    files[p.label] = p; let L = 0, T = 0; for (const k in files) { L += files[k].loaded || 0; T += files[k].total; }
+    say('stage', '声のしくみの読みこみ ' + Math.min(100, Math.round(L / T * 100)) + '%');
+  });
+  return t;
+}
+let wl = null;
+async function wakeOn() { try { if (navigator.wakeLock && !wl) wl = await navigator.wakeLock.request('screen'); } catch (e) { wl = null; } }
+function wakeOff() { try { wl && wl.release(); } catch (e) {} wl = null; }
+function playLast() {
+  if (!lastUrl) return;
+  const a = new Audio(lastUrl);
+  try { a.preservesPitch = true; } catch (e) {}
+  a.playbackRate = lastRate; a.play().catch(() => {});
+}
+let busy = false;
+$('go').onclick = async () => {
+  if (busy) return; busy = true; $('go').disabled = true; say('met', '');
+  try {
+    if (!ref) throw new Error('ref-none');
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+    await wakeOn();
+    const enNow = MV.cleanEn($('en').value);
+    const t = enNow ? null : await ensureTr();
+    if (t && t.id === 'manual') { say('stage', '英語の欄に自分で書いてください。'); return; }
+    const r = await speak({
+      ja: $('ja').value, en: enNow, translator: t, makeTts,
+      refPcm: ref.pcm, refRate: ref.sr, refKey: ref.key, state,
+      targetWpm: $('wpm').value, onStage: (s) => say('stage', STAGE_TEXT[s] || s)
+    });
+    $('en').value = r.en;
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(toWav(r.chunks, r.sampleRate)); lastRate = r.metrics.rate;
+    say('met', MV.report(r.metrics).join('\n'));
+    playLast();
+  } catch (e) { say('stage', errText(e)); }
+  finally { wakeOff(); busy = false; $('go').disabled = false; }
+};
+$('again').onclick = playLast;
+$('wpm').oninput = () => say('wpmv', $('wpm').value);
+
+/* ---- はじめに ---- */
+for (const c of MV.CREDITS) {
+  const li = document.createElement('li'); const a = document.createElement('a');
+  a.href = c.url; a.rel = 'noopener noreferrer'; a.target = '_blank'; a.textContent = c.name;
+  li.appendChild(a); li.appendChild(document.createTextNode('：' + c.license + '（' + c.use + '）'));
+  $('cr').appendChild(li);
+}
+say('env', '端末：コア' + (navigator.hardwareConcurrency || '不明') + '・メモリ' + (navigator.deviceMemory ? navigator.deviceMemory + 'GB' : '不明') +
+  '・並列処理' + (self.crossOriginIsolated ? 'あり' : 'なし（1スレッド）') + '・WebGPU' + (navigator.gpu ? 'あり' : 'なし'));
+(async () => {
+  const raw = await idbGet(MV.DB_NAME, MY_STORE, 'ref', false);
+  if (raw && raw.buf) { try { await setRef(raw, 'mine'); } catch (e) {} }
+  caps = await probe(); showCaps();
+})();
+</script>
+</html>
