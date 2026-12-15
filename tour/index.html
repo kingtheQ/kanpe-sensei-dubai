@@ -11370,12 +11370,22 @@ var CRYS=(function(){
   r.mr.onstop=done;try{if(r.mr.state!=='inactive')r.mr.stop();else done()}catch(e){done()}setTimeout(done,700)}
  setInterval(function(){try{if(REC&&(G.sid!==REC.sid||G.view!=='scene'))drop()}catch(e){}},700);   /* 場面をはなれたら、マイクを閉じる */
 
+ /* ---- 水晶の英語の速さ ----
+    声を作る部品(ptts)には速さの指定がなく、速さは「声の元の録音の話しぶり」と生成モデルで決まる(日本語を速く録ると英語も速くなる)。
+    そこで鳴らすとき、できた声の長さ(ms)と文の語数から毎分の語数を出し、WPM_T をこえていたら playbackRate で WPM_T に落とす(下限 .6)。165 は、前の試作の約13秒(36語)と同じ速さ。
+    遅い声は速くしない。すでにできている声にも効く(作り直し不要)。WPM_T はここ1か所 */
+ var WPM_T=165;
+ function wordsN(){var n=0,i,t=String(TEXT||'').split(/\s+/);for(i=0;i<t.length;i++)if(t[i])n++;return n}
+ function wpmOf(c){return(c&&c.ms>0)?wordsN()/(c.ms/60000):0}
+ function fitRate(c){if(!c||c.gen!=='pocket')return 1;var w=wpmOf(c);return w>WPM_T?Math.max(.6,Math.round(WPM_T/w*100)/100):1}
+
  /* ---- 鳴らす(端末内の blob: だけ) ---- */
  function stopPlay(){var o=CUR;CUR=null;if(!o)return;try{if(o.au)o.au.pause()}catch(e){}try{if(o.url)URL.revokeObjectURL(o.url)}catch(e){}try{if(o.stop)o.stop()}catch(e){}}
  function playClip(c,cb){var o={},fin=false;stopPlay();CUR=o;
   function end(){if(fin)return;fin=true;try{if(o.url)URL.revokeObjectURL(o.url)}catch(e){}if(CUR===o)CUR=null;if(cb)cb()}
   try{o.url=URL.createObjectURL(new Blob([c.buf],{type:c.type}));o.au=new Audio(o.url);o.au.volume=vol();o.au.onended=end;o.au.onerror=end;
-   var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(60000,(c.ms||15000)+2500))}catch(e){end()}}
+   var fr=fitRate(c);if(fr<1){try{o.au.preservesPitch=true;o.au.webkitPreservesPitch=true}catch(e){}try{o.au.playbackRate=fr}catch(e){}}   /* 水晶の英語は、毎分 WPM_T 語をこえたら、その速さに落として鳴らす(声の高さは変えない) */
+   var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(60000,(c.ms||15000)/fr+2500))}catch(e){end()}}
  function playKey(k,cb){get(k,function(c){if(c&&c.buf)playClip(c,cb);else if(cb)cb()})}
  /* 賢者の声のお手本(16さい未満だけ)。1文ずつ(賢者の声は長い文で字幕だけになるため。222) */
  function playSage(cb){var i=0,o={stop:function(){i=99;try{stopSay()}catch(e){}}};stopPlay();CUR=o;
@@ -11628,7 +11638,7 @@ var CRYS=(function(){
   r.appendChild(sbtn('16さいの答えを消す',function(){var x=st();delete x.age;delete x.jd;keep();rebuild()}));
   bx.appendChild(r);
   var left=s.got&&!s.bag?Math.max(0,Math.ceil((WAIT-(Date.now()-(s.gt||0)))/1000)):-1;
-  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 水晶 '+(s.no?'いらない':s.got?'もらった':'まだ')+(left>=0?'(カバンが光るまで あと'+left+'秒)':'')+(s.quiet?' / 何も言わない':'')+' / 作る '+ST.ph+(ST.pct&&(ST.ph==='load'||ST.ph==='make')?' '+ST.pct+'%':'')+(ST.ph==='fail'&&ST.why?'('+why2jp(ST.why)+' '+ST.why.slice(0,60)+')':'')+(ST.rtfx?' / 速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
+  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 水晶 '+(s.no?'いらない':s.got?'もらった':'まだ')+(left>=0?'(カバンが光るまで あと'+left+'秒)':'')+(s.quiet?' / 何も言わない':'')+' / 作る '+ST.ph+(ST.pct&&(ST.ph==='load'||ST.ph==='make')?' '+ST.pct+'%':'')+(ST.ph==='fail'&&ST.why?'('+why2jp(ST.why)+' '+ST.why.slice(0,60)+')':'')+(FUT&&FUT.ms?' / 話す速さ 毎分'+Math.round(wpmOf(FUT))+'語(鳴らす速さ '+fitRate(FUT)+'倍)':'')+(ST.rtfx?' / 作る速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
   bx.appendChild(el2('p','','順番: ①日本語の宣言を のこす → ②3日目の夢へ(「ほしい」で裏で作りはじめる) → ③約3分後、地図でカバンが光る(「カバンが光るまで待たない」で早められる)。はじめて作るときは声のしくみ(約150MB)を読みこみます。声は端末の中だけ。'));
   return bx}
 
