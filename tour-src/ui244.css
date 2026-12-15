@@ -2,10 +2,15 @@
 #sceneView .stage #exitBtn.b239.m244{width:auto;min-width:52px;height:38px;padding:0 9px 0 7px;gap:4px;border-radius:19px;justify-content:center}
 #sceneView .stage #exitBtn.b239.m244 .mp244{display:block;width:24px;height:21px}
 .dqbox .dq.map244 .mp244{display:inline-block;width:24px;height:21px;vertical-align:middle}
-/* ===== タスク244: 聞き返された単語(言うはずだった単語)と発音記号を、舞台の右上に出す。紫は聞き返しの文字(141 の .clw)と同じ色 ===== */
-#sceneView .stage .clw244{position:absolute;right:calc(6px + env(safe-area-inset-right,0px));top:calc(6px + env(safe-area-inset-top,0px));
- max-width:58%;display:flex;flex-direction:column;align-items:flex-end;gap:3px;z-index:5;pointer-events:none}
-#sceneView .stage .clw244[hidden]{display:none}
-#sceneView .stage .clw244 .it{background:rgba(5,7,15,.84);border:2px solid #c79bff;border-radius:8px;padding:2px 9px 4px;text-align:right;line-height:1.15;max-width:100%}
-#sceneView .stage .clw244 b{display:block;font-size:18px;font-weight:800;color:#fff;letter-spacing:.02em;overflow-wrap:anywhere}
-#sceneView .stage .clw244 .ip{display:block;font-size:14px;color:#c79bff;font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode","Arial Unicode MS","Segoe UI",sans-serif;overflow-wrap:anywhere}
+/* ===== タスク244(実機確認で変更): 聞き返された単語(言うはずだった単語)と発音記号のカード。
+   メッセージ枠の中で、本文(紫の聞き返しの文字・相手の台詞)のすぐ右に大きめに出す。紫は聞き返しの文字(141 の .clw)と同じ色。
+   枠の中を2列にする: 左=本文(長ければ折り返す)、右=カード(枠の幅の半分弱まで)。羽田のルルの一言(.lu223)は下の段に全幅で。
+   名前札(.who)・▼(.tap)・せってい・🌏 は枠の外側に浮いているので、この並びに入らない */
+#msg.c244{display:grid;grid-template-columns:minmax(0,max-content) fit-content(48%);justify-content:start;align-items:center;column-gap:10px}
+#msg.c244>#msgText{grid-column:1;grid-row:1;min-width:0}
+#msg.c244>.clw244{grid-column:2;grid-row:1}
+#msg.c244>.lu223{grid-column:1/-1;grid-row:2}
+#msg>.clw244{display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;
+ background:rgba(199,155,255,.14);border:3px solid #c79bff;border-radius:10px;padding:4px 12px 6px;line-height:1.15;pointer-events:none}
+#msg>.clw244 b{display:block;font-size:30px;font-weight:900;color:#fff;letter-spacing:.02em;overflow-wrap:anywhere}
+#msg>.clw244 .ip{display:block;margin-top:2px;font-size:22px;font-weight:700;color:#c79bff;font-family:"Noto Sans","Roboto","Charis SIL","Doulos SIL","Lucida Sans Unicode","Arial Unicode MS","Segoe UI",sans-serif;overflow-wrap:anywhere}

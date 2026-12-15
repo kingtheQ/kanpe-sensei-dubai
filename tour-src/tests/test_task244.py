@@ -3,8 +3,11 @@
   2.「「マップにもどる」ボタンは日本語の文字をやめ、地図のマークや記号だけにしてください。全場面でそろえてください。」
   4.「紫色で聞き返された単語は、次の発音場面でその単語だけを画面のどこかに出し、発音記号も添えてください。口の形を作りやすくするためです。例：slowly が何度やっても通らなかった。」
   M 「マップにもどる」: 場面の左上のボタン(239)と、ロビー・賢者の広間のメニューの行。15ページとも、地図の絵だけ(日本語の文字なし)・読み上げの名前は残す・押すと国の地図。
-  W 聞き返された単語: 生成ページを node で動かし(clw244_harness.js)、聞き返し→同じ番には出ない→次の番から舞台の右上に単語と発音記号→
-    聞き返された場面のつづきと、次の発音の場面の終わりまで出る→その場面が終わると消える、を15ページで見る。保存キーは増やさない。
+  W 聞き返された単語のカード(キングの実機確認 2026-12-15 で出し方を変えた):
+    「相手が紫で聞き返したその場面で、聞き返しの文字の右隣に、大きめに表示する」「発音する場面でも見える位置に置く」
+    「同じ会話の中で別の単語を間違えたら、前のカードは消えて新しい単語のカードに入れ替わる」「会話が終わったら消える」「全場面で同じ出し方」
+    生成ページを node で動かし(clw244_harness.js)、聞き返し→その場で紫の文字の右(メッセージ枠の中)に単語と発音記号→言い直す番・同じ会話のあとの番でも出たまま→
+    同じ単語なら1枚のまま・別の単語なら入れ替わる→会話が終わると消える→次の会話には出ない→途中でマップにもどると消える、を15ページで見る。保存キーは増やさない。
 使い方: python3 tour-src/tests/test_task244.py"""
 import os, re, sys, json, glob, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -41,43 +44,51 @@ for f in PAGES:
 ok('innerHTML=MAP244_SVG' in rd('tour-src/ui244.js') and "setAttribute('aria-label','マップにもどる')" in rd('tour-src/ui244.js'),
    'M11 メニューの行は文字の span を絵に置きかえ、読み上げの名前「マップにもどる」を付ける')
 
-# ---------- W: 聞き返された単語 ----------
+# ---------- W: 聞き返された単語のカード ----------
 U = rd('tour-src/ui244.js')
-ok('pointer-events:none' in U244 and '.clw244' in U244 and 'right:calc(6px' in U244 and 'top:calc(6px' in U244, 'W1 札は舞台の右上(左上のマップにもどると反対)・押しても何も起きない(場面のタップのじゃまをしない)')
-ok('#c79bff' in U244, 'W2 札のふちは聞き返しの紫(141 の .clw と同じ色)')
-ok('localStorage' not in U and 'storeSave' not in U, 'W3 保存しない(保存キー・保存の記録を増やさない)')
-ok(not JA.search(re.sub(r'/\*.*?\*/', '', re.sub(r"setAttribute\('aria-label','[^']*'\)", '', U), flags=re.S)), 'W4 画面に出す文字に日本語は無い(英語の単語と発音記号だけ。読み上げの名前を除く)')
+C = re.sub(r'/\*.*?\*/', '', U244, flags=re.S)
+ok('.clw244' in C and '#sceneView .stage .clw244' not in C and 'position:absolute' not in C.split('#msg.c244', 1)[-1], 'W1 カードはメッセージ枠(#msg)の中に並べる(舞台の右上の小さい札はやめた)')
+g = re.search(r'#msg\.c244\{([^}]*)\}', C).group(1)
+ok('display:grid' in g and 'minmax(0,max-content) fit-content(48%)' in g and 'justify-content:start' in g,
+   'W2 枠の中を2列: 左=本文(紫の聞き返しの文字・相手の台詞)、そのすぐ右=カード(枠の半分弱まで)', g)
+ok(re.search(r'#msg\.c244>#msgText\{grid-column:1;grid-row:1', C) and re.search(r'#msg\.c244>\.clw244\{grid-column:2;grid-row:1', C) and re.search(r'#msg\.c244>\.lu223\{grid-column:1/-1;grid-row:2', C),
+   'W3 本文とカードは同じ段、羽田のルルの一言(.lu223)は下の段')
+bw = int(re.search(r'#msg>\.clw244 b\{[^}]*font-size:(\d+)px', C).group(1)); iw = int(re.search(r'#msg>\.clw244 \.ip\{[^}]*font-size:(\d+)px', C).group(1))
+ok(bw >= 28 and iw >= 20, 'W4 大きめ: 単語 %dpx・発音記号 %dpx(前の札は 18px・14px。本文は 19〜27px)' % (bw, iw))
+ok('#c79bff' in C and 'pointer-events:none' in C, 'W5 ふちは聞き返しの紫(141 の .clw と同じ色)・押しても何も起きない')
+ok('localStorage' not in U and 'storeSave' not in U, 'W6 保存しない(保存キー・保存の記録を増やさない)')
+ok(not JA.search(re.sub(r'/\*.*?\*/', '', re.sub(r"setAttribute\('aria-label','[^']*'\)", '', U), flags=re.S)), 'W7 画面に出す文字に日本語は無い(英語の単語と発音記号だけ。読み上げの名前を除く)')
+ok(U.count('onClarify=function') == 1 and 'finally{try{clw244Set(tgt)}' in U, 'W8 全場面で同じ出し方: 聞き返し(onClarify)の1か所から出す(紫の文字を出したあとで、その右に置く)')
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import clw244_ipa
-ok(clw244_ipa.word('slowly') == 'ˈsloʊli', 'W5 slowly の発音記号は /ˈsloʊli/(cmudict。語末の弱い IY は i)', clw244_ipa.word('slowly'))
+ok(clw244_ipa.word('slowly') == 'ˈsloʊli', 'W9 slowly の発音記号は /ˈsloʊli/(cmudict。語末の弱い IY は i)', clw244_ipa.word('slowly'))
 TOTAL_NO = set()
 for f in PAGES:
     nm = os.path.relpath(f, ROOT)
     r = subprocess.run(['node', os.path.join(HERE, 'clw244_harness.js'), f, 'auto'], capture_output=True, text=True, timeout=900)
-    if r.returncode != 0: print(r.stderr[-1500:]); ok(False, 'W6 %s: 動かせた' % nm); continue
+    if r.returncode != 0: print(r.stderr[-1500:]); ok(False, 'W10 %s: 動かせた' % nm); continue
     o = json.loads(r.stdout)
-    ok(not o['errs'] and o['hook'] and o['wrapped'] == [True, True, True], 'W6 %s: 動かせた・聞き返し(onClarify)・自分の番(showCue)・場面の終わり(finishScene)に 244 がつながっている' % nm, o.get('wrapped'))
-    ok(o.get('ipaSlowly') == '/ˈsloʊli/', 'W7 %s: slowly → /ˈsloʊli/' % nm, o.get('ipaSlowly'))
+    ok(not o['errs'] and o['hook'] and o['wrapped'] == [True, True, True, True], 'W10 %s: 動かせた・聞き返し・自分の番・会話の終わり・マップ/次の会話に 244 がつながっている' % nm, o.get('wrapped'))
+    ok(o.get('ipaSlowly') == '/ˈsloʊli/', 'W11 %s: slowly → /ˈsloʊli/' % nm, o.get('ipaSlowly'))
     if not o['places']:
-        ok('ending' in nm, 'W8 %s: 場所が無いのはエンディングだけ' % nm); continue
+        ok('ending' in nm, 'W12 %s: 場所が無いのはエンディングだけ' % nm); continue
     cv = o.get('cover', {}); TOTAL_NO.update(cv.get('no', []))
-    ok(cv.get('n', 0) > 100 and len(cv.get('no', [])) <= max(15, cv['n'] // 25), 'W9 %s: 自分の番の単語 %d語のうち、発音記号が無いのは %d語(固有名詞など)' % (nm, cv.get('n', 0), len(cv.get('no', []))), cv.get('no'))
-    S = dict((s['name'], s) for s in o['steps'])
-    def shown(k): b = S[k]['box']; return [i['w'] for i in b['items']] if b and not b['hidden'] else []
-    def ips(k): b = S[k]['box']; return [i['ip'] for i in b['items']] if b and not b['hidden'] else []
+    ok(cv.get('n', 0) > 100 and len(cv.get('no', [])) <= max(15, cv['n'] // 25), 'W13 %s: 自分の番の単語 %d語のうち、発音記号が無いのは %d語(固有名詞など)' % (nm, cv.get('n', 0), len(cv.get('no', []))), cv.get('no'))
+    S = dict((x['name'], x) for x in o['steps'])
+    def cw(k): c = S[k]['card']; return (c['w'], c['ip']) if c and c['n'] == 1 and c['afterText'] and S[k]['c244'] else None
     tag = '%s(%s)' % (nm, ', '.join(o['places']))
-    ok(S['enter1'].get('enter') == 'ok' and S['clarified']['q'] == ['slowly'], 'W10 %s: 紫で聞き返されると、言うはずだった単語(slowly)を覚える' % tag, S['clarified'])
-    ok(shown('same-turn') == [], 'W11 %s: 聞き返されたその番には出さない' % tag, S['same-turn'])
-    ok(shown('next-turn') == ['slowly'] and ips('next-turn') == ['/ˈsloʊli/'], 'W12 %s: 次の自分の番に、単語だけと発音記号(slowly /ˈsloʊli/)を出す' % tag, S['next-turn'])
-    b = S['next-turn']['box']
-    ok(b and b['role'] == 'note' and all(i['lang'] == 'en' for i in b['items']), 'W13 %s: 札は英語の単語(lang=en)' % tag)
-    ok(shown('next-turn-2') == ['water', 'slowly'], 'W14 %s: 同じ単語が何度聞き返されても1つ・新しい順' % tag, S['next-turn-2'])
-    ok(shown('finish1') == [] and S['finish1']['q'] == ['water', 'slowly'], 'W15 %s: 聞き返された場面が終わると札は隠れるが、単語は次の発音場面のために残る' % tag, S['finish1'])
-    ok(S['enter2'].get('enter') == 'ok' and shown('scene2-cue0') == ['water', 'slowly'], 'W16 %s: 次の発音場面の最初の番から出る' % tag, S['scene2-cue0'])
-    ok(shown('map-mid') == [] and shown('scene2b-cue0') == ['water', 'slowly'], 'W17 %s: 途中でマップにもどると隠れ、次に入った発音場面でまた出る(終わるまでは消えない)' % tag)
-    ok(S['finish2']['q'] == [] and shown('finish2') == [], 'W18 %s: 次の発音場面が終わると消える' % tag, S['finish2'])
-    ok(shown('scene3-cue0') == [], 'W19 %s: その次の場面にはもう出ない' % tag, S['scene3-cue0'])
-    ok(not [k for k in o['lsKeys1'] if k not in o['lsKeys0'] and k != 'kanpe-tour-save-v1'], 'W20 %s: 244 の保存キーは無い' % tag, o['lsKeys1'])
+    ok(S['enter1'].get('enter') == 'ok' and S['enter1']['card'] is None, 'W14 %s: 聞き返される前はカードなし' % tag, S['enter1'])
+    ok(cw('clarified') == ('slowly', '/ˈsloʊli/'), 'W15 %s: 聞き返されたその場で、紫の文字のすぐ右(メッセージ枠の中)に slowly /ˈsloʊli/ が出る' % tag, S['clarified'])
+    c = S['clarified']['card']
+    ok(c and c['role'] == 'note' and c['lang'] == 'en' and c['ipCls'] == 'ip', 'W16 %s: カードは英語の単語(lang=en)と発音記号' % tag)
+    ok(cw('retry') == ('slowly', '/ˈsloʊli/'), 'W17 %s: 言い直して発音する番でも出たまま' % tag, S['retry'])
+    ok(cw('next-turn') == ('slowly', '/ˈsloʊli/') and S['next-turn']['scene'] == S['clarified']['scene'], 'W18 %s: 同じ会話のあとの番でも、相手の台詞の右に出たまま' % tag, S['next-turn'])
+    ok(cw('same-word') == ('slowly', '/ˈsloʊli/'), 'W19 %s: 同じ単語がまた聞き返されてもカードは1枚' % tag, S['same-word'])
+    ok(cw('other-word') == ('water', '/ˈwɔːtɚ/'), 'W20 %s: 同じ会話で別の単語を聞き返されたら、前のカードは消えて新しい単語(water)のカードに入れ替わる' % tag, S['other-word'])
+    ok(S['finish1']['card'] is None and not S['finish1']['c244'], 'W21 %s: 会話が終わったら消える' % tag, S['finish1'])
+    ok(S['enter2'].get('enter') == 'ok' and S['enter2']['card'] is None, 'W22 %s: 次の会話には前の会話のカードは出ない' % tag, S['enter2'])
+    ok(cw('clar2') is not None and S['map-mid']['card'] is None and S['enter2b']['card'] is None, 'W23 %s: 会話の途中でマップにもどったら消え、もう一度入っても出ない' % tag)
+    ok(not [k for k in o['lsKeys1'] if k not in o['lsKeys0'] and k != 'kanpe-tour-save-v1'], 'W24 %s: 244 の保存キーは無い' % tag, o['lsKeys1'])
 print('タスク244: %d 件中 %d 件 OK' % (n[0], n[0] - len(fails)))
 print('  発音記号が無い単語(全ページ):', ' '.join(sorted(TOTAL_NO)))
 sys.exit(1 if fails else 0)
