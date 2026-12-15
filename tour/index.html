@@ -3645,7 +3645,7 @@ function pxLit(who,map,pal,x,y,px){
    ・話している人は、メッセージ欄の名前札から決める(全場面共通。Lulu=ルル / King=キング / 空=語り(だれも光らせない) / それ以外=話し相手)。
      名前札を書く道がいろいろあっても同じになるよう、typeText・setMsgInstant に加えて、毎コマ名前札の変化も見る。
    ・自分の番(カンペ・選択肢・見本の音声)は、キングが話す人。
-   ・明るさ: 話す人のまわりだけ明るいまま、ほかを TK240.dim の濃さで暗くする(やわらかいふち)。切りかえは TK240.fade 秒でなめらかに。
+   ・明るさ: 話す人のまわりだけ明るいまま、ほかを TK240.dim の濃さで暗くする(やわらかいふち)。※タスク245: キングとルルだけの会話の場面に限る(下の others245)。切りかえは TK240.fade 秒でなめらかに。
    ・動き: 声のある行は今までどおり(声のあいだ上下にゆれて「…」)。文字だけの行も、読む時間(TK240.readMs)のあいだ同じ動きと「…」を出す。
    ・色分け: メッセージ欄のわくと名前札を、話す人の色にする(TK240.col)。ルルの色は話者ハイライト(タスク172)と同じ黄色。
    数値の決定値はここ1か所(恒常テスト test_task240.py が見る)。 */
@@ -3663,7 +3663,35 @@ function talkPoll240(){try{var e=document.getElementById('who');if(!e)return;var
 function readMs240(){var R=TK240.readMs;return Math.min(R[2],R[0]+TALK240.len*R[1])}
 /* 文字だけの行を読んでいるあいだ(声のある行は spSay が受け持つ) */
 function txt240(){return !!TALK240.w&&(talkNow240()-TALK240.t0)<readMs240()}
-function focusW240(){var p=typeof G!=='undefined'&&G?G.phase:'';if(TK240.kingPh.indexOf(p)>=0)return 'king';return TALK240.w}
+/* ===== タスク245(キング 2026-12-15「会話で話していない人を暗くする表示は、キングとルルの文字だけの会話のときだけにする。
+   スタッフなど他の人が話す場面では、背景や他の人を暗転させない。全場面を確認して直す」) =====
+   暗くするのは、その場面で話す人がキングとルルだけのときだけ。場面の中にほかの人(スタッフ・先生・賢者・客・歌手・アナウンス・電話の声など)が
+   1人でも話すなら、その場面のあいだは誰の番でも(ルルの合いの手・キングのカンペの番も)暗くしない。
+   「ほかの人が話す場面」の見分け(どれか1つでも当てはまれば暗くしない):
+    1 話し相手(speaker)がいる  2 場面の台本の番(turns)に、キングとルル以外の話し手(ctx.sp / cx.sp。アナウンスのように札だけの相手は札 who)がいる
+    3 場面のデータの台詞の表(lines・after など)に、キングとルル以外の話し手(w / who)がいる。呼びかけ(call・notice)も同じ
+    4 その場面でキングとルル以外の名前札が一度でも出た
+   一度ほかの人が話す場面と分かったら、その場面(G.sid)のあいだずっとそのまま。
+   色分け(わく・名前札)・話す人の小さな動き・▼送り(タスク240)はそのまま。 */
+function self245(w){var s=String(w==null?'':w).replace(/\s+/g,' ').trim().toLowerCase();return s===''||s==='lulu'||s==='king'||s==='ルル'||s==='キング'}
+function scan245(S){
+ var d=(S&&S.d)||{},i,k,v,x,T;
+ if(d.sp&&!self245(d.sp))return true;
+ for(i=0;S&&S.turns&&i<S.turns.length;i++){T=S.turns[i];if(!T)continue;
+  if(T.ctx&&T.ctx.sp&&!self245(T.ctx.sp))return true;if(T.cx&&T.cx.sp&&!self245(T.cx.sp))return true;
+  if(T.npc&&String(T.npc).trim()){var sp0=T.cx&&T.cx.sp?T.cx.sp:(T.ctx?T.ctx.sp:null),w0=T.cx&&T.cx.who?T.cx.who:(T.ctx?T.ctx.who:d.who);if(!(sp0&&self245(sp0))&&!self245(w0))return true}}   /* 話し手の札だけの相手(アナウンス・電話の声など sp が空) */
+ for(k in d){if(!Object.prototype.hasOwnProperty.call(d,k)||k==='who')continue;v=d[k];
+  if(Array.isArray(v)){for(i=0;i<v.length;i++){x=v[i];if(!x||typeof x!=='object'||Array.isArray(x))continue;
+    if(typeof x.w==='string'&&!self245(x.w))return true;if(typeof x.who==='string'&&('en' in x||'n' in x||'t' in x)&&!self245(x.who))return true}}
+  else if(v&&typeof v==='object'&&typeof v.who==='string'&&'en' in v&&!self245(v.who))return true}
+ return false}
+function others245(){
+ try{var S=typeof G!=='undefined'&&G?G.scene:null,sid=typeof G!=='undefined'&&G?G.sid:0;
+  if(!S)return !!speaker||TALK240.w==='npc';
+  if(S.o245sid!==sid){S.o245sid=sid;S.o245=false;try{S.o245=scan245(S)}catch(e){S.o245=false}}
+  if(!S.o245&&(speaker||TALK240.w==='npc'))S.o245=true;
+  return !!S.o245}catch(e){return false}}
+function focusW240(){if(others245())return null;var p=typeof G!=='undefined'&&G?G.phase:'';if(TK240.kingPh.indexOf(p)>=0)return 'king';return TALK240.w}
 /* 話し相手の「…」とゆれ(art.js・ドットの drawFront が使う)。声があるときは今までどおり spSay */
 function SAYN240(){return !!spSay||(TALK240.w==='npc'&&txt240())}
 /* ルルの「…」とゆれ */
@@ -3680,6 +3708,8 @@ function dimPaint240(g,W,H,b,a){
  g.fillStyle=gr;g.fillRect(-cx,-cy/sy,W,H/sy);g.restore()}
 /* 毎コマ: 濃さを目標へなめらかに近づける。話す人がいて、その人の場所が分かるときだけ暗くする */
 function focusAlpha240(b){var n=talkNow240(),dt=Math.min(.1,Math.max(0,(n-(TALK240.ts||n))/1000));TALK240.ts=n;
+ if(!b&&others245()){TALK240.a=0;return 0}   /* タスク245: ほかの人が話す場面は、前の場面の暗さも残さず、すぐ明るいまま */
+
  var tg=b?TK240.dim:0,k=Math.min(1,dt/Math.max(.01,TK240.fade));TALK240.a+=(tg-TALK240.a)*k;if(Math.abs(tg-TALK240.a)<.004)TALK240.a=tg;return TALK240.a}
 /* 絵の無い場面(ドットの画面 320×150。ロヴァニエミのドットの場所など)。drawFront のあとに呼ぶ */
 function focus240px(){
