@@ -23,6 +23,9 @@
      VSLOW=120,                    /* 中央値がこれ(ms)を超えるほど遅いときは、6コマで判定して2段まとめて軽くする(もたつく時間を短く) */
      TOOSLOW=200,                  /* いちばん軽くしても中央値がこれ(ms)を超えるなら静止画にする */
      FBP=.34;                      /* 静止画に使う一生の位置(広がりはじめ = 薄い緑の帯) */
+ /* ホテルの夜の作り直し(キング 2026-12-15): 見える量を3段階(ホテルの夜 rvnnight.js が無作為に決めて opt.level で渡す)。1=暗い空で何も起こらない・2=ちょろっと出る・3=全開(今までのまま)。
+    amp=光の強さの倍率・g=広がりの倍率・c=カーテンの倍率・cyc=一生の秒 */
+ var LVL={1:{amp:0,g:0,c:0,cyc:34},2:{amp:.7,g:.55,c:0,cyc:62},3:{amp:1,g:1,c:1,cyc:CYCLE}};
  var st=null;
  function $(i){return document.getElementById(i)}
  function ss(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
@@ -33,7 +36,7 @@
   if(p<.66)return 1;
   if(p<.92)return 1-.96*ss(.66,.92,p);
   return .04*(1-ss(.92,1,p))}
- function uni(p){return {S:envelope(p),G:ss(.10,.55,p),C:ss(.46,.55,p)*(1-ss(.64,.72,p))}}
+ function uni(p,lv){var q=LVL[lv||3]||LVL[3];return {S:envelope(p)*q.amp,G:ss(.10,.55,p)*q.g,C:ss(.46,.55,p)*(1-ss(.64,.72,p))*q.c}}
  function phaseOf(p){for(var i=0;i<PH.length;i++)if(p<PH[i])return i;return PH.length-1}
 
  /* ---------- シェーダ(試作 v13 のまま。変えたのは fbm の反復を OCT にしたことだけ。OCT=5 が試作と同じ) ---------- */
@@ -70,20 +73,21 @@
   +'   float gain=mix(.45,1.,patch);\n'
   +'   float inten=prof*shade*raymix*S*gain*(i==0?.9:.35)*(.25+.75*edge);\n'
   +'   float region=fbm(vec2(uv.x*1.3+fi*2.7, fi*8.));\n'
-  +'   vec3 c=mix(vec3(.36,.92,.52),vec3(.30,.85,.75),region*.8);\n'
-  +'   c=mix(c,vec3(.85,.55,.95),smoothstep(.22,.55,hgt)*patch*.8);\n'
-  +'   c=mix(c,vec3(.95,.45,.75),smoothstep(.62,.85,region)*patch*.5);\n'
-  +'   c=mix(c,vec3(.75,.95,.45),exp(-abs(hgt-.01)*16.)*.55);\n'
+  +'   float dr=.5+.5*sin(T*.13+uv.x*3.1+fi*1.9);\n'
+  +'   vec3 c=mix(vec3(.06,.95,.50),vec3(.05,.80,.70),clamp(region*.8+dr*.35,0.,1.));\n'
+  +'   c=mix(c,vec3(.90,.40,.95),smoothstep(.05,.32,hgt)*patch*dr*dr*1.);\n'
+  +'   c=mix(c,vec3(.95,.40,.72),smoothstep(.62,.85,region)*patch*dr*.6);\n'
+  +'   c=mix(c,vec3(.62,.98,.38),exp(-abs(hgt-.01)*16.)*.5);\n'
   +'   float lum=dot(c,vec3(.35,.5,.15));\n'
-  +'   c=mix(vec3(lum)*vec3(.92,1.05,.95),c,clamp(.30+inten*1.6,0.,1.));\n'
+  +'   c=mix(vec3(lum)*vec3(.92,1.05,.95),c,clamp(.45+inten*1.6,0.,1.));\n'
   +'   acol+=c*inten;\n'
   +'   float core=pow(patch*rays,3.5)*prof*S*(i==0?.30:.10);\n'
   +'   acol+=vec3(.08,.95,.42)*core;\n'
   +' }\n'
   +' acol=mix(vec3(dot(acol,vec3(.35,.5,.15))),acol,1.3);\n'
   +' acol+=vec3(.30,.85,.55)*COR*.10*exp(-abs(uv.x-.5)*2.5)*smoothstep(.55,.95,uv.y)*S;\n'
-  +' acol=min(acol,vec3(.72));\n'
-  +' col+=acol*.6;\n'
+  +' acol=min(acol,vec3(.80));\n'
+  +' col+=acol*.68;\n'
   +' col+=vec3(.03,.10,.06)*exp(-abs(uv.y-.50)*6.)*S*.4;\n'
   +' float hill=.20+.045*fbm(vec2(uv.x*3.,7.));\n'
   +' float snow=smoothstep(hill,hill-.012,uv.y);\n'
@@ -125,10 +129,10 @@
   var gl=o.gl,p=o.cur;gl.viewport(0,0,w,h);gl.uniform2f(p.R,w,h);gl.uniform1f(p.T,T);gl.uniform1f(p.S,u.S);gl.uniform1f(p.G,u.G);gl.uniform1f(p.C,u.C);gl.drawArrays(gl.TRIANGLES,0,3)}
 
  /* ---------- 静止画(WebGL なし): 上のシェーダと同じ式を1コマだけ、小さく計算して引きのばす ---------- */
- function fallbackDraw(cv,W,H){
+ function fallbackDraw(cv,W,H,lv){
   var k=Math.max(1,Math.ceil(Math.sqrt(W*H/60000))),w=Math.max(2,Math.round(W/k)),h=Math.max(2,Math.round(H/k));
   var sm=document.createElement('canvas');sm.width=w;sm.height=h;var g=sm.getContext('2d'),im=g.createImageData(w,h),d=im.data;
-  var u=uni(FBP),S=u.S,GROW=u.G,COR=u.C,T=FBP*CYCLE,t=T*.028,asp=w/h;
+  var u=uni(FBP,lv),S=u.S,GROW=u.G,COR=u.C,T=FBP*CYCLE,t=T*.028,asp=w/h;
   function fr(x){return x-Math.floor(x)}
   function hh(x,y){return fr(Math.sin(x*127.1+y*311.7)*43758.5453)}
   function nn(x,y){var ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
@@ -156,18 +160,19 @@
      var raymix=hgt>=0?mix(1,rays,.55*Math.exp(-hp*1.4)):1;
      var inten=prof*shade*raymix*S*mix(.45,1,patch)*(i===0?.9:.35)*(.25+.75*edge);
      var region=fbm(ux*1.3+i*2.7,i*8),q;
-     q=region*.8;c[0]=mix(.36,.30,q);c[1]=mix(.92,.85,q);c[2]=mix(.52,.75,q);
-     q=sst(.22,.55,hgt)*patch*.8;c[0]=mix(c[0],.85,q);c[1]=mix(c[1],.55,q);c[2]=mix(c[2],.95,q);
-     q=sst(.62,.85,region)*patch*.5;c[0]=mix(c[0],.95,q);c[1]=mix(c[1],.45,q);c[2]=mix(c[2],.75,q);
-     q=Math.exp(-Math.abs(hgt-.01)*16)*.55;c[0]=mix(c[0],.75,q);c[1]=mix(c[1],.95,q);c[2]=mix(c[2],.45,q);
-     var lum=c[0]*.35+c[1]*.5+c[2]*.15;q=Math.min(1,Math.max(0,.30+inten*1.6));
+     var dr=.5+.5*Math.sin(T*.13+ux*3.1+i*1.9);
+     q=Math.min(1,Math.max(0,region*.8+dr*.35));c[0]=mix(.06,.05,q);c[1]=mix(.95,.80,q);c[2]=mix(.50,.70,q);
+     q=sst(.05,.32,hgt)*patch*dr*dr*1;c[0]=mix(c[0],.90,q);c[1]=mix(c[1],.40,q);c[2]=mix(c[2],.95,q);
+     q=sst(.62,.85,region)*patch*dr*.6;c[0]=mix(c[0],.95,q);c[1]=mix(c[1],.40,q);c[2]=mix(c[2],.72,q);
+     q=Math.exp(-Math.abs(hgt-.01)*16)*.5;c[0]=mix(c[0],.62,q);c[1]=mix(c[1],.98,q);c[2]=mix(c[2],.38,q);
+     var lum=c[0]*.35+c[1]*.5+c[2]*.15;q=Math.min(1,Math.max(0,.45+inten*1.6));
      c[0]=mix(lum*.92,c[0],q);c[1]=mix(lum*1.05,c[1],q);c[2]=mix(lum*.95,c[2],q);
      var core=Math.pow(patch*rays,3.5)*prof*S*(i===0?.30:.10);
      ac[0]+=c[0]*inten+.08*core;ac[1]+=c[1]*inten+.95*core;ac[2]+=c[2]*inten+.42*core}
     var al=ac[0]*.35+ac[1]*.5+ac[2]*.15;
-    ac[0]=Math.min(.72,mix(al,ac[0],1.3));ac[1]=Math.min(.72,mix(al,ac[1],1.3));ac[2]=Math.min(.72,mix(al,ac[2],1.3));
+    ac[0]=Math.min(.80,mix(al,ac[0],1.3));ac[1]=Math.min(.80,mix(al,ac[1],1.3));ac[2]=Math.min(.80,mix(al,ac[2],1.3));
     var gl0=Math.exp(-Math.abs(uy-.5)*6)*S*.4;
-    col[0]+=ac[0]*.6+.03*gl0;col[1]+=ac[1]*.6+.10*gl0;col[2]+=ac[2]*.6+.06*gl0;
+    col[0]+=ac[0]*.68+.03*gl0;col[1]+=ac[1]*.68+.10*gl0;col[2]+=ac[2]*.68+.06*gl0;
     var hill=.20+.045*fbm(ux*3,7),snow=sst(hill,hill-.012,uy);
     if(snow>0){var sn=fbm(ux*14,uy*14);
      col[0]=mix(col[0],mix(.05,.10,sn)+ac[0]*.18*snow,snow);col[1]=mix(col[1],mix(.08,.16,sn)+ac[1]*.18*snow,snow);col[2]=mix(col[2],mix(.13,.22,sn)+ac[2]*.18*snow,snow)}
@@ -181,6 +186,7 @@
  function css(){if($('aurcss'))return;var s=document.createElement('style');s.id='aurcss';
   s.textContent='#aur{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:100000;background:#000;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none}'
    +'#aur .aw{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity '+FADE+'ms linear}#aur.on .aw{opacity:1}#aur.fast .aw{transition-duration:300ms}'
+   +'#aur.lv1 .kl{filter:brightness(.5) drop-shadow(0 0 4px rgba(120,160,255,.15))}#aur.lv1 .kl img{opacity:.92}'
    +'#aur canvas{display:block;position:absolute;left:0;top:0;width:100%;height:100%}'
    +'#aur .kl{position:absolute;left:50%;bottom:11%;height:8.3%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:1.1vh;pointer-events:none;filter:drop-shadow(0 0 6px rgba(120,255,170,.25))}'
    +'#aur .kl img{display:block;width:auto;image-rendering:pixelated;image-rendering:crisp-edges}#aur .kl .k{height:100%}#aur .kl .l{height:89.5%}'
@@ -196,7 +202,7 @@
   try{if(st.g&&st.g.gl.isContextLost())why='lost'}catch(e){}   /* 失われた直後に 描画や段の切りかえで気づいたときも、理由は「失われた」 */
   st.mode='fb';st.why=why||'';st.fbT=0;
   var z=size(),cv=document.createElement('canvas');
-  try{fallbackDraw(cv,Math.round(z.w),Math.round(z.h))}catch(e){try{cv.width=2;cv.height=2;var g=cv.getContext('2d');g.fillStyle='#01020a';g.fillRect(0,0,2,2)}catch(e2){}}
+  try{fallbackDraw(cv,Math.round(z.w),Math.round(z.h),st.lvl)}catch(e){try{cv.width=2;cv.height=2;var g=cv.getContext('2d');g.fillStyle='#01020a';g.fillRect(0,0,2,2)}catch(e2){}}
   try{st.cv.parentNode.replaceChild(cv,st.cv)}catch(e){}
   glFree();st.cv=cv}
  function glFree(){if(st&&st.g){try{var x=st.g.gl.getExtension('WEBGL_lose_context');st.freed=true;if(x)x.loseContext()}catch(e){}st.g=null}}
@@ -209,9 +215,9 @@
   if(st.mode==='fb'){st.fbT+=dt*st.speed;if(st.fbT>=FBSEC*1000)close('end');return}
   st.T+=dt/1000;
   if(st.ff){var q=(ms-st.ff.t0)/FFMS;st.p=st.ff.a+(st.ff.b-st.ff.a)*ss(0,1,q);if(q>=1){st.p=st.ff.b;st.ff=null}}
-  else st.p+=dt/1000/CYCLE*st.speed;
+  else st.p+=dt/1000/st.cyc*st.speed;
   if(st.p>=1){st.p=1;close('end')}   /* 自然な終わり。暗転のあいだも最後の星空を描きつづける */
-  try{glDraw(st.g,st.cv.width,st.cv.height,st.T,uni(st.p))}catch(e){toFallback('draw');return}
+  try{glDraw(st.g,st.cv.width,st.cv.height,st.T,uni(st.p,st.lvl))}catch(e){toFallback('draw');return}
   /* 重さの見はり: 最初の数コマ(シェーダの準備)は数えない。20コマごとの中央値で判定。とても遅い(VSLOW超)ときは6コマで判定して、2段まとめて下げる */
   if(dt>0&&st.frames>4&&st.adapt){st.dts.push(dt);
    var m=st.dts.length>=6?median(st.dts):0;
@@ -236,7 +242,7 @@
    if(st===s){glFree();st=null}
    try{s.root.remove()}catch(e){}
    try{if(s.snd!==undefined&&typeof Snd!=='undefined'){Snd.go(s.snd);if(window.__ambScene&&s.bg)window.__ambScene(s.snd,s.bg)}}catch(e){}
-   last={how:s.closing,mode:s.mode,why:s.why,p:s.p,taps:s.taps,lv:s.lv};
+   last={how:s.closing,mode:s.mode,why:s.why,p:s.p,taps:s.taps,lv:s.lv,level:s.lvl};
    var d=s.done;s.done=null;if(d)d()
   },quick?320:FADE+40)}
  var last=null;
@@ -253,7 +259,8 @@
   aw.appendChild(kl);root.appendChild(aw);
   var x=document.createElement('button');x.type='button';x.id='aurX';x.textContent='✕';x.setAttribute('aria-label','Close');root.appendChild(x);
   document.body.appendChild(root);
-  st={root:root,cv:cv,done:done||null,mode:'gl',why:'',g:null,lv:0,p:0,T:0,ff:null,last:0,frames:0,dts:[],med:0,taps:0,speed:1,adapt:opt.adapt!==false,fbT:0,off:false,closing:null,raf:0};
+  var lvl=LVL[opt.level]?opt.level:3;if(opt.level)root.classList.add('lv'+lvl);
+  st={lvl:lvl,cyc:LVL[lvl].cyc,root:root,cv:cv,done:done||null,mode:'gl',why:'',g:null,lv:0,p:0,T:0,ff:null,last:0,frames:0,dts:[],med:0,taps:0,speed:1,adapt:opt.adapt!==false,fbT:0,off:false,closing:null,raf:0};
   try{if(typeof Snd!=='undefined'&&typeof G!=='undefined'){st.snd=G.snd||null;st.bg=G.scene&&G.scene.d&&G.scene.d.bg||'';Snd.go('rvn')}}catch(e){}
   if(opt.fb)toFallback('forced');
   else{st.g=glInit(cv);
@@ -265,7 +272,7 @@
   root.addEventListener('pointerdown',function(ev){if(ev.target===x)return;advance()});
   st.kd=function(ev){if(!st)return;if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();close('x')}else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();advance()}};
   document.addEventListener('keydown',st.kd,true);
-  st.rs=function(){if(!st)return;if(st.mode==='gl')fit();else{try{var z=size();fallbackDraw(st.cv,Math.round(z.w),Math.round(z.h))}catch(e){}}};
+  st.rs=function(){if(!st)return;if(st.mode==='gl')fit();else{try{var z=size();fallbackDraw(st.cv,Math.round(z.w),Math.round(z.h),st.lvl)}catch(e){}}};
   window.addEventListener('resize',st.rs);
   try{root.focus({preventScroll:true})}catch(e){}
   requestAnimationFrame(function(){requestAnimationFrame(function(){if(st&&st.root===root)root.classList.add('on')})});
@@ -287,10 +294,13 @@
   try{say(LINE,.95,1.35,go,'lulu')}catch(e){}
   setTimeout(go,2600)}
  var LINE='Look.';
- window.__aurGate=function(S,k){if(!due(S)){k();return}lead(function(){if(!open(k))return})};
+ window.__aurGate=function(S,k){
+  if(!due(S)){k();return}
+  if(window.__rvnNight&&window.__rvnNight.run){window.__rvnNight.run(S,k);return}   /* ホテルの夜の作り直し(キング 2026-12-15): ロビーのあとの ▶選択・無作為3段階・部屋・寝る前の会話(rvnnight.js) */
+  lead(function(){if(!open(k))return})};
  window.__aurora={open:open,close:function(){close('x')},tap:advance,due:due,LINE:LINE,PH:PH,CYCLE:CYCLE,LEVELS:LEVELS,
-  info:function(){return st?{on:true,mode:st.mode,why:st.why,p:st.p,phase:phaseOf(st.p),ff:!!st.ff,lv:st.lv,oct:st.g?st.g.oct:0,w:st.cv.width,h:st.cv.height,frames:st.frames,med:st.med,taps:st.taps,closing:st.closing}:{on:false,last:last}},
-  _st:function(){return st},_env:envelope,_uni:uni,_fs:FS};
+  info:function(){return st?{on:true,level:st.lvl,mode:st.mode,why:st.why,p:st.p,phase:phaseOf(st.p),ff:!!st.ff,lv:st.lv,oct:st.g?st.g.oct:0,w:st.cv.width,h:st.cv.height,frames:st.frames,med:st.med,taps:st.taps,closing:st.closing}:{on:false,last:last}},
+  LVL:LVL,_st:function(){return st},_env:envelope,_uni:uni,_fs:FS};
  /* 点検用の直行口(チェックモードだけ。リンク元はない): ?check=1&aurora=1 で すぐ開く / &aurora=fb で 静止画のほうを開く */
  try{if(window.__CHK){var am=/[?&]aurora=(1|fb)(?:&|$)/.exec(location.search);if(am)setTimeout(function(){open(null,{fb:am[1]==='fb'})},700)}}catch(e){}
 })();

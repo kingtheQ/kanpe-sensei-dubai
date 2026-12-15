@@ -31,7 +31,7 @@ chk('旅程は変えていない(スター10日目・oneworld12日目が rvn_nig
 pages = ['tour/index.html'] + ['tour/%s/index.html' % d for d in sorted(os.listdir(os.path.join(ROOT, 'tour'))) if os.path.isfile(os.path.join(ROOT, 'tour', d, 'index.html'))]
 have = [p for p in pages if '__aurGate' in rd(p)]
 chk('オーロラが入るのはロヴァニエミのページだけ(横展開なし)', have == ['tour/rovaniemi/index.html'], have)
-proto = rd('tour-src/tests/fixtures/aurora-proto-v13.html')
+proto = rd('tour-src/tests/fixtures/aurora-proto-v14.html')
 pfs = re.search(r'const fs=`(.*?)`;', proto, re.S).group(1)
 chk('台詞は場面の前の1行だけ("Look.")・場面の中に文字を出さない(✕だけ)', "var LINE='Look.'" in aj and len(re.findall(r"textContent=", code)) == 3, re.findall(r"textContent=('[^']*'|\w+)", code))
 
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     ctx, pg = openp('', seed())
     fs5 = pg.evaluate("()=>window.__aurora._fs(5)")
     a = norm(pfs); b = norm(fs5.replace('for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.55;}return v*1.;}', 'for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.55;}return v;}'))
-    chk('シェーダは試作v13と同じ(コメントと空白を除いて一致。違いは fbm の末尾「*1.」だけ)', a == b, (len(a), len(b)))
+    chk('シェーダは試作v14(v13にキングの色の指示 2026-12-15 を入れたもの)と同じ(コメントと空白を除いて一致。違いは fbm の末尾「*1.」だけ)', a == b, (len(a), len(b)))
     vid, s, log = to_aurora(pg)
     chk('オーロラの夜(スター10日目): 地図の「ホテルの夜」から場面に入り、最後まで遊べる(場面は rvn_hotel1 か rvn_hotel2)', vid in ('rvn_hotel1', 'rvn_hotel2') and s is not None, (vid, s, log[-5:]))
     chk('場面のあと、夜の1枚の前に ルルの "Look." が出る(声も)', bool(s) and not s['ov'] and pg.evaluate("()=>window.__tts.indexOf('Look.')>=0||!!document.getElementById('aur')"), s)

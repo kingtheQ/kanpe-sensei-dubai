@@ -2283,6 +2283,7 @@ main += _rd('check.js', main, 'rovaniemi')
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='rvn_ev_shop2')return'rsouv';return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':null}")   # 実画: 到着ロビー(rovaniemi-arrivals-v1.png＋オーロラ strip)・村の広場(072。オーロラ・煙・きらめき)・郵便局(072。暖炉の炎)。ほかはコード描画
 main += chat_js('rvn', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 main += _rd('aurora.js')   # タスク179: オーロラの夜(DAY 9。ホテルの夜の場面がその日を終えるとき、夜の1枚の前に全画面で。WebGL。使えないときは静止画)
+main += _rd('rvnnight.js')   # ホテルの夜の作り直し(キング 2026-12-15): ホテルの夜の作り直し(ロビーのあと▶オーロラ/部屋・無作為3段階・寝る前の会話。ロヴァニエミのページだけ)
 o = ev_patches(common(src, 'Europe/Helsinki'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
