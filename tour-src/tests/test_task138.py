@@ -41,7 +41,7 @@ def drawn(pg):
     pg.evaluate('()=>{window.__dr={}}'); pg.wait_for_timeout(250); return pg.evaluate('window.__dr')
 # 素材の頭px(キャップ・帽子の上端〜あご。後ろ向きはえりまで)
 HEAD = {'room-king-idle': 140, 'room-king-walk-a': 102, 'room-king-walk-b': 102, 'tk-king-back': 108, 'hall-king-back': 54,
-        'n139h142-d_bag': 142, 'n139h142-d_officer2': 142, 'o2-front-officer-blue': 118, 'o2-front-officer-green-1': 118, 'o-front-woman-blonde-suit': 112,
+        'n139h142-d_bag': 142, 'n139h142-d_officer2': 142, 'o2-front-officer-blue': 118, 'o2-front-officer-green-1': 118, 'o-front-woman-blonde-suit': 112, 'o-front-woman-blonde-coat': 112,
         'n145h114-z_info2': 114, 'n145h114-z_shop': 114, 'n145h114-z_window': 114, 'n145h114-z_board': 114,   # タスク145: 大きい場面のチューリッヒの係員(差し替え前は 112・118)
         'n147h114-cust': 114, 'n147h114-board': 114, 'n147h114-ticket': 114,
         'n150h114-h_front': 114, 'n153h114-guide': 114, 'n153h114-front': 114, 'n153h114-check': 114,   # タスク153: シンガポールの専用絵(頭114px)
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
                       ('sydney', 'syd_dep_gate1'), ('sydney', 'syd_quarantine1'), ('sydney', 'syd_dep_checkin1'), ('honolulu', 'hnl_hotel1'), ('rovaniemi', 'rvn_post1'), ('rovaniemi', 'rvn_village1')]:
         if vid == 'zur_board_x': vid = 'zur_dep_board1'
         ctx, pg = openv(br, page, vid); d = drawn(pg); k = head(d, 'tk-king-back')
-        ns = [x for x in ('o2-front-officer-blue', 'o2-front-officer-green-1', 'o-front-woman-blonde-suit', 'n145h114-z_info2', 'n145h114-z_shop', 'n145h114-z_board', 'n147h114-cust', 'n147h114-board', 'n147h114-ticket', 'n150h114-h_front', 'n152h114-rail', 'n152h114-pier', 'n152h114-tax', 'n153h114-guide', 'n153h114-front', 'n153h114-check', 'n151h114-quar', 'n151h114-check', 'n151h114-board') if x in d]
+        ns = [x for x in ('o2-front-officer-blue', 'o2-front-officer-green-1', 'o-front-woman-blonde-suit', 'o-front-woman-blonde-coat', 'n145h114-z_info2', 'n145h114-z_shop', 'n145h114-z_board', 'n147h114-cust', 'n147h114-board', 'n147h114-ticket', 'n150h114-h_front', 'n152h114-rail', 'n152h114-pier', 'n152h114-tax', 'n153h114-guide', 'n153h114-front', 'n153h114-check', 'n151h114-quar', 'n151h114-check', 'n151h114-board') if x in d]
         r = head(d, ns[0]) / k if k and ns else None
         chk('A %s 大きい後ろ姿で 相手/キング(頭px)=1.0〜1.2(タスク170: 全身でキング以上にそろえたため頭pxは1.16前後まで上がる)' % vid, bool(r) and .98 <= r <= 1.20, round(r, 3) if r else sorted(d)); ctx.close()
     ctx, pg = openv(br, 'rovaniemi', 'rvn_village2'); d = drawn(pg)

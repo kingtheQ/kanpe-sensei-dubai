@@ -136,7 +136,7 @@ CAMP = [
  place('camp', '合宿(マッチョルル教室)', 'hall', 50, 50, '💪', ['合宿', 'マッチョルルの教室(デモ)'], ['camp_demo1'])]
 AIR = [
  place('java', 'Java House', 'cafe', 71, 39, '☕', ['Java House', 'ラテとケーキ・値段は架空'], ['nbo_java1', 'nbo_java2']),
- place('art', 'Artcaffe', 'cafe', 31, 55, '🥐', ['Artcaffe', 'パンとジュース・値段は架空'], ['nbo_art1', 'nbo_art2']),
+ place('art', 'Artcaffe', 'cafe', 31, 55, '🥐', ['Artcaffe', 'パンとジュース・値段は架空'], ['nbo_art1', 'nbo_art2'], seq=1),   # 2026-12-15: 2回目は「How was everything today?」で始まるので、1回目(art1)から順に出す
  ]
 # キングの決定(2026-12-14): ナイロビの遊ぶ順は チェックイン→保安検査→ラウンジ・免税店。ラウンジと免税店は保安検査の先(制限エリア)なので、空港の日(AIR)から出発(NDEP)の保安検査のあとへ移した。
 # x,y はタブ式の古い画面の座標(198 で1枚の地図 onemap_data.py に置きかわった)。ラウンジ・免税店は、出発の画面で空いていた左側に置いた
@@ -205,7 +205,7 @@ RARR = [
 RSTAY = [
  place('rvil', '村の広場', 'hall', 83, 19, '🎄', ['サンタクロース村の広場', '北極圏のラインをまたぐ'], ['rvn_village1', 'rvn_village2']),
  place('rpost', '郵便局', 'info', 53, 40, '✉️', ['サンタクロース村の郵便局', 'はがきと特別な消印'], ['rvn_post1', 'rvn_post2']),
- place('rsanta', 'サンタに会う', 'hotel', 82, 49, '🎅', ['サンタクロース・オフィス', '毎日会える・入場無料'], ['rvn_santa1', 'rvn_santa2']),
+ place('rsanta', 'サンタに会う', 'hotel', 82, 49, '🎅', ['サンタクロース・オフィス', '毎日会える・入場無料'], ['rvn_santa1', 'rvn_santa2'], seq=1),   # 2026-12-15: 2回目は「Back again?」で始まるので、1回目(santa1)から順に出す
  place('rrein', 'トナカイ', 'beach', 53, 61, '🦌', ['トナカイにあいにいく', '雪の道とそり'], ['rvn_reindeer1', 'rvn_reindeer2']),
  place('rhotel', 'ホテルの夜', 'hotel', 78, 70, '🌌', ['ホテル(夜)', 'オーロラを待つ。出るとは限らない'], ['rvn_hotel1', 'rvn_hotel2'])]
 RDEP = [

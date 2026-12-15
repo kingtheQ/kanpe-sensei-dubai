@@ -33,7 +33,7 @@ INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEven
 # 素材の頭px(帽子の上端〜あご。後ろ向きはえりまで)。丸ごと頭のhexit-officerは 117
 KING = {'room-king-idle': 140, 'room-king-walk-a': 102, 'room-king-walk-b': 102, 'tk-king-back': 108, 'hall-king-back': 54, 'wide-king-idle': 70,
         'wide-king-walk-a': 51, 'wide-king-walk-b': 51}
-NPC = {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58, 'o-front-officer-green-2': 58, 'o2-front-officer-blue': 118, 'o-front-woman-blonde-suit': 112,
+NPC = {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58, 'o-front-officer-green-2': 58, 'o2-front-officer-blue': 118, 'o-front-woman-blonde-suit': 112, 'o-front-woman-blonde-coat': 112,
        'hexit-officer': 117, 'ca-front-274': 114, 't-man-dashiki-sit-front': 85, 't2-woman-hijab-front': 110}
 def nhead(n):
     m = re.match(r'n139h(\d+)-', n)

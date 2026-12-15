@@ -120,7 +120,10 @@ with sync_playwright() as pw:
         city = [s for s in sp if T['PG'].get(s['id']) in reqg and not T['PG'][s['id']].endswith('_arr')]
         side = [s for s in sp if s['id'] not in T['PG'] and s['m'] != 'arr']
         dp = [s for s in sp if T['PG'].get(s['id']) == dep]
-        chk('%s (1) 到着の手続きを終えた(214): 街スポットが全部開く・寄り道も開く・出発は鍵のまま' % code, not any(s['lock'] for s in city + side) and all(s['lock'] for s in dp), [(s['id'], s['lock']) for s in city + side + dp])
+        # タスク215: 夜・空港のカフェ・ドーハの朝食は「先にやること」が残っている間は鍵(まだやっていないことを言わせない)。それ以外が全部開く
+        gated = [s for s in city if T['PG'].get(s['id']) in ('rvn_night', 'nbo_air', 'doh_hotel_am')]
+        city = [s for s in city if s not in gated]
+        chk('%s (1) 到着の手続きを終えた(214): 街スポットが全部開く(215の先に済ませる所を除く)・寄り道も開く・出発は鍵のまま' % code, not any(s['lock'] for s in city + side) and all(s['lock'] for s in dp) and all(s['lock'] for s in gated), [(s['id'], s['lock']) for s in city + side + dp + gated])
         q.close()
         # (2) 必須を全部終えた
         q = page(ctx, base, URL[code], seed(code, dict(t0=0, ld='today', lp=0)), seen=req_seen(code))

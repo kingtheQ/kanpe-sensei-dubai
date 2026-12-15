@@ -81,20 +81,20 @@ function setup(code,seen,opt){
  var sv={};(seen||[]).forEach(function(v){sv[v]=1});LS['kanpe-tour-save-v1']=JSON.stringify({ticket:opt.tk||'star',seen:sv});
  TRIP.load();TRIP.setPage(PAGE[code==='HND'?'NBO':code])}
 function places(code){
- var arr=[],town=[],dep=[],xt=[],k;
- for(k in PG){var g=PG[k];if(g===A[code])arr.push(k);else if(g===DEP[code])dep.push(k);else if(REQ[code].indexOf(g)>0)town.push(k)}
+ var arr=[],town=[],gated=[],dep=[],xt=[],k;
+ for(k in PG){var g=PG[k];if(g===A[code])arr.push(k);else if(g===DEP[code])dep.push(k);else if(REQ[code].indexOf(g)>0){if(TRIP.PRE215[g]||TRIP.MORN215[g])gated.push(k);else town.push(k)}}   /* 2026-12-15: 順番の決まり(PRE215・MORN215)がかかる組は gated へ。街は全部開く決まりの数え方から分ける(test_ahead215 が見る) */
  for(k in X)if(X[k]===code)xt.push(k);
- return {arr:arr,town:town,dep:dep,xt:xt}}
+ return {arr:arr,town:town,gated:gated,dep:dep,xt:xt}}
 function L(ids){return ids.map(function(i){return TRIP.lockedPlace(i)})}
 function all(a){return a.length>0&&a.every(function(x){return x})}
 function none(a){return a.every(function(x){return !x})}
 Object.keys(A).forEach(function(code){
- var P=places(code),r={n:{town:P.town.length,xt:P.xt.length,arr:P.arr.length,dep:P.dep.length}},av=vids([A[code]]);
- setup(code,[]);r.on=TRIP.stayOn();r.c1={town:all(L(P.town)),xt:P.xt.length?all(L(P.xt)):true,dep:all(L(P.dep)),arr:none(L(P.arr)),pend:TRIP.arrPending214(code)};
- setup(code,av.slice(0,-1));r.c2={town:all(L(P.town)),xt:P.xt.length?all(L(P.xt)):true};
- setup(code,av);r.c3={town:none(L(P.town)),xt:none(L(P.xt)),dep:all(L(P.dep)),pend:TRIP.arrPending214(code)};
+ var P=places(code),r={n:{town:P.town.length+P.gated.length,xt:P.xt.length,arr:P.arr.length,dep:P.dep.length}},av=vids([A[code]]);
+ setup(code,[]);r.on=TRIP.stayOn();r.c1={town:all(L(P.town.concat(P.gated))),xt:P.xt.length?all(L(P.xt)):true,dep:all(L(P.dep)),arr:none(L(P.arr)),pend:TRIP.arrPending214(code)};
+ setup(code,av.slice(0,-1));r.c2={town:all(L(P.town.concat(P.gated))),xt:P.xt.length?all(L(P.xt)):true};
+ setup(code,av);r.c3={town:none(L(P.town)),g:P.gated.length?all(L(P.gated)):true,xt:none(L(P.xt)),dep:all(L(P.dep)),pend:TRIP.arrPending214(code)};
  setup(code,vids(REQ[code]));r.c4={dep:none(L(P.dep)),town:none(L(P.town))};
- setup(code,[],{f:1,old:1});r.c5={dep:none(L(P.dep)),town:all(L(P.town)),xt:P.xt.length?all(L(P.xt)):true};
+ setup(code,[],{f:1,old:1});r.c5={dep:none(L(P.dep)),town:all(L(P.town.concat(P.gated))),xt:P.xt.length?all(L(P.xt)):true};
  setup(code,[],{chk:1});r.c6=!TRIP.arrPending214(code)&&none(L(P.xt.concat(P.arr)));r.c6d={p:TRIP.arrPending214(code),x:L(P.xt),a:L(P.arr)};
  R[code]=r});
 /* C7 */
@@ -111,7 +111,7 @@ for c in CODES:
     ok(r['on'] and n['town'] >= 3 and n['arr'] >= 3 and n['dep'] >= 3, 'C0 %s 作り物の旅: 滞在中・表の数' % tag, r)
     ok(r['c1']['town'] and r['c1']['xt'] and r['c1']['dep'] and r['c1']['arr'] and r['c1']['pend'], 'C1 %s 着いた直後: 街・寄り道・出発は鍵、到着は開く' % tag, r['c1'])
     ok(r['c2']['town'] and r['c2']['xt'], 'C2 %s 到着の途中(最後の1か所が残る): 街はまだ鍵' % c, r['c2'])
-    ok(r['c3']['town'] and r['c3']['xt'] and r['c3']['dep'] and not r['c3']['pend'], 'C3 %s 到着を全部終えた: 街は全部開く・出発は必須が残るので鍵' % c, r['c3'])
+    ok(r['c3']['town'] and r['c3']['g'] and r['c3']['xt'] and r['c3']['dep'] and not r['c3']['pend'], 'C3 %s 到着を全部終えた: 街は全部開く(順番の決まりがかかる組=ホテルの夜・ナイロビの空港のカフェ・ドーハのホテルの朝だけは、先に終える所があるので鍵のまま)・出発は必須が残るので鍵' % c, r['c3'])
     ok(r['c4']['dep'] and r['c4']['town'], 'C4 %s 必須を全部終えた: 出発の鍵が外れる' % c, r['c4'])
     ok(r['c5']['dep'] and r['c5']['town'] and r['c5']['xt'], 'C5 %s 出発の日: 到着が残っていても出発は開く・街は鍵' % c, r['c5'])
     ok(r['c6'], 'C6 %s チェックモード: 214 は何も閉じない(ページ側の __CHK でロックは全部外れる・地図の lockedIn も同じ)' % c, r.get('c6d'))
