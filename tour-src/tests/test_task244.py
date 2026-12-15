@@ -49,8 +49,8 @@ U = rd('tour-src/ui244.js')
 C = re.sub(r'/\*.*?\*/', '', U244, flags=re.S)
 ok('.clw244' in C and '#sceneView .stage .clw244' not in C and 'position:absolute' not in C.split('#msg.c244', 1)[-1], 'W1 カードはメッセージ枠(#msg)の中に並べる(舞台の右上の小さい札はやめた)')
 g = re.search(r'#msg\.c244\{([^}]*)\}', C).group(1)
-ok('display:grid' in g and 'minmax(0,max-content) fit-content(48%)' in g and 'justify-content:start' in g,
-   'W2 枠の中を2列: 左=本文(紫の聞き返しの文字・相手の台詞)、そのすぐ右=カード(枠の半分弱まで)', g)
+ok('display:grid' in g and 'minmax(0,1fr) 46%' in g and 'align-items:start' in g,
+   'W2 枠の中を2列: 左=本文(紫の聞き返しの文字・相手の台詞)、右=カード(右の列は枠の46%の決まった幅。文章が変わっても動かない=右固定・上そろえ)', g)
 ok(re.search(r'#msg\.c244>#msgText\{grid-column:1;grid-row:1', C) and re.search(r'#msg\.c244>\.clw244\{grid-column:2;grid-row:1', C) and re.search(r'#msg\.c244>\.lu223\{grid-column:1/-1;grid-row:2', C),
    'W3 本文とカードは同じ段、羽田のルルの一言(.lu223)は下の段')
 bw = int(re.search(r'#msg>\.clw244 b\{[^}]*font-size:(\d+)px', C).group(1)); iw = int(re.search(r'#msg>\.clw244 \.ip\{[^}]*font-size:(\d+)px', C).group(1))
@@ -58,6 +58,7 @@ ok(bw >= 28 and iw >= 20, 'W4 大きめ: 単語 %dpx・発音記号 %dpx(前の�
 ok('#c79bff' in C and 'pointer-events:none' in C, 'W5 ふちは聞き返しの紫(141 の .clw と同じ色)・押しても何も起きない')
 ok('localStorage' not in U and 'storeSave' not in U, 'W6 保存しない(保存キー・保存の記録を増やさない)')
 ok(not JA.search(re.sub(r'/\*.*?\*/', '', re.sub(r"setAttribute\('aria-label','[^']*'\)", '', U), flags=re.S)), 'W7 画面に出す文字に日本語は無い(英語の単語と発音記号だけ。読み上げの名前を除く)')
+ok('onPass=function' in U and 'advance=function' in U and 'x.ti!==G.ti' in U and 'ti:G.ti' in U, 'W8a 文章を言い終えたとき(onPass・advance)と、番が変わったとき(x.ti!==G.ti)に消す')
 ok(U.count('onClarify=function') == 1 and 'finally{try{clw244Set(tgt)}' in U, 'W8 全場面で同じ出し方: 聞き返し(onClarify)の1か所から出す(紫の文字を出したあとで、その右に置く)')
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import clw244_ipa
@@ -82,9 +83,13 @@ for f in PAGES:
     c = S['clarified']['card']
     ok(c and c['role'] == 'note' and c['lang'] == 'en' and c['ipCls'] == 'ip', 'W16 %s: カードは英語の単語(lang=en)と発音記号' % tag)
     ok(cw('retry') == ('slowly', '/ˈsloʊli/'), 'W17 %s: 言い直して発音する番でも出たまま' % tag, S['retry'])
-    ok(cw('next-turn') == ('slowly', '/ˈsloʊli/') and S['next-turn']['scene'] == S['clarified']['scene'], 'W18 %s: 同じ会話のあとの番でも、相手の台詞の右に出たまま' % tag, S['next-turn'])
     ok(cw('same-word') == ('slowly', '/ˈsloʊli/'), 'W19 %s: 同じ単語がまた聞き返されてもカードは1枚' % tag, S['same-word'])
     ok(cw('other-word') == ('water', '/ˈwɔːtɚ/'), 'W20 %s: 同じ会話で別の単語を聞き返されたら、前のカードは消えて新しい単語(water)のカードに入れ替わる' % tag, S['other-word'])
+    ok(S['passed']['card'] is None and not S['passed']['c244'], 'W20a %s: その単語の文章を言い終えたら(onPass)消える' % tag, S['passed'])
+    ok(cw('clarified-again') == ('water', '/ˈwɔːtɚ/'), 'W20b %s: 言い終えたあとに聞き返されたら、また出る' % tag, S['clarified-again'])
+    ok(S['next-turn']['card'] is None and not S['next-turn']['c244'], 'W18 %s: 次の番に進んだら持ち越さない(ずっと出しておかない)' % tag, S['next-turn'])
+    ok(cw('turn2-clarified') == ('slowly', '/ˈsloʊli/'), 'W18a %s: 次の番で聞き返されたら、その番だけ出る' % tag, S['turn2-clarified'])
+    ok(S['advanced']['card'] is None and not S['advanced']['c244'], 'W20c %s: ルルが代わりに言って進む(advance)ときも消える' % tag, S['advanced'])
     ok(S['finish1']['card'] is None and not S['finish1']['c244'], 'W21 %s: 会話が終わったら消える' % tag, S['finish1'])
     ok(S['enter2'].get('enter') == 'ok' and S['enter2']['card'] is None, 'W22 %s: 次の会話には前の会話のカードは出ない' % tag, S['enter2'])
     ok(cw('clar2') is not None and S['map-mid']['card'] is None and S['enter2b']['card'] is None, 'W23 %s: 会話の途中でマップにもどったら消え、もう一度入っても出ない' % tag)

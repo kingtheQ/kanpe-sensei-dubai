@@ -11,3 +11,11 @@
 .ftbox .row .btn.ftlisten{animation:ftpulse .95s ease-in-out infinite}
 @keyframes ftpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(31,78,154,.55)}50%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(31,78,154,0)}}
 @media (prefers-reduced-motion:reduce){.ftbox .row .btn.ftlisten{animation:none;outline:4px solid #1f4e9a}}
+/* タスク247(キング実機 2026-12-15): ① 自分の声の文字を、上の先生の文(.win p = 22px・背の低い画面 19px)と同じ大きさに。② Bye は左上の小さな札をやめ、下の端に横いっぱいの大きなボタンで置く(右は絵のマイクの場所をあける)。
+   列を下に寄せるため、自由会話の箱は残りの高さいっぱいに伸ばし、Bye の列を下端につける */
+#panel>.ftbox{flex:1;min-height:0}
+.ftheard,.ftfix{font-size:22px}
+@media (max-height:700px){.ftheard,.ftfix{font-size:19px}}
+.ftbox .row.mic211row{margin-top:auto;padding-bottom:2px}
+.ftbox .row.mic211row .btn.sub,#panel .ftbox .row.mic211row>.btn.sub{flex:1 1 auto;min-height:64px;font-size:26px;font-weight:900;letter-spacing:.04em;padding:12px 18px;background:var(--hot);color:#fff;border:3px solid var(--brown);border-radius:14px;box-shadow:0 5px 0 var(--brown)}
+.ftbox .row.mic211row .btn.sub:active{transform:translateY(3px);box-shadow:0 2px 0 var(--brown)}

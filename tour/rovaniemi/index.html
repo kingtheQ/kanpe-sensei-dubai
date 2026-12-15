@@ -363,6 +363,28 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 #mtCard.letter.lt-note .lt{color:#3a2a12}
 #mtCard.letter.lt-note .lt .ls{border-bottom:1px solid #d8c79f;padding-bottom:.08em}
 #mtCard.letter.lt-note .lstamp,#mtCard.letter.lt-note .lseal{display:none}
+/* 英会話カフェの5分自由会話(タスク073): 自分の声の吹き出し(認識結果)と、🎤・Bye のボタン。数字・時間の文字・日本語は置かない */
+.ftbox{display:flex;flex-direction:column;gap:10px}
+.ftheard{min-height:64px;display:flex;align-items:center;font-size:22px;font-weight:800;line-height:1.3;color:#5a5340;background:var(--paper);border:3px solid var(--brown);border-radius:12px;padding:8px 12px;box-shadow:0 4px 0 var(--brown);overflow:hidden;word-break:break-word}
+.ftheard.live{color:#8a7b55}
+.ftbox .row{display:flex;gap:10px}
+.ftbox .row .btn:first-child{flex:3 1 0}
+.ftbox .row .btn.sub{flex:1 1 0;min-width:0}
+/* タスク079: 聞き取り中の🎤の脈打ち・直した文(お手本)の表示。直した文は青(赤と緑が同じに見える人のため)。ラベル・日本語・点数は置かない */
+.ftfix{display:flex;align-items:center;font-size:21px;font-weight:800;line-height:1.3;color:#1f4e9a;background:var(--paper);border:3px solid #1f4e9a;border-radius:12px;padding:8px 12px;box-shadow:0 4px 0 #1f4e9a;word-break:break-word}
+.ftfix:empty{display:none}
+.ftbox .row .btn.ftlisten{animation:ftpulse .95s ease-in-out infinite}
+@keyframes ftpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(31,78,154,.55)}50%{transform:scale(1.06);box-shadow:0 0 0 10px rgba(31,78,154,0)}}
+@media (prefers-reduced-motion:reduce){.ftbox .row .btn.ftlisten{animation:none;outline:4px solid #1f4e9a}}
+/* タスク247(キング実機 2026-12-15): ① 自分の声の文字を、上の先生の文(.win p = 22px・背の低い画面 19px)と同じ大きさに。② Bye は左上の小さな札をやめ、下の端に横いっぱいの大きなボタンで置く(右は絵のマイクの場所をあける)。
+   列を下に寄せるため、自由会話の箱は残りの高さいっぱいに伸ばし、Bye の列を下端につける */
+#panel>.ftbox{flex:1;min-height:0}
+.ftheard,.ftfix{font-size:22px}
+@media (max-height:700px){.ftheard,.ftfix{font-size:19px}}
+.ftbox .row.mic211row{margin-top:auto;padding-bottom:2px}
+.ftbox .row.mic211row .btn.sub,#panel .ftbox .row.mic211row>.btn.sub{flex:1 1 auto;min-height:64px;font-size:26px;font-weight:900;letter-spacing:.04em;padding:12px 18px;background:var(--hot);color:#fff;border:3px solid var(--brown);border-radius:14px;box-shadow:0 5px 0 var(--brown)}
+.ftbox .row.mic211row .btn.sub:active{transform:translateY(3px);box-shadow:0 2px 0 var(--brown)}
+
 /* 声(タスク016): 同意の1枚・せっていの注記 */
 .vcons{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto;font-size:15px;line-height:1.55;font-weight:700}
 .vcons .vh{font-size:22px;font-weight:900;margin-bottom:6px}
@@ -702,16 +724,22 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100p
 .dqbox .dq.map244 .mp244{display:inline-block;width:24px;height:21px;vertical-align:middle}
 /* ===== タスク244(実機確認で変更): 聞き返された単語(言うはずだった単語)と発音記号のカード。
    メッセージ枠の中で、本文(紫の聞き返しの文字・相手の台詞)のすぐ右に大きめに出す。紫は聞き返しの文字(141 の .clw)と同じ色。
-   枠の中を2列にする: 左=本文(長ければ折り返す)、右=カード(枠の幅の半分弱まで)。羽田のルルの一言(.lu223)は下の段に全幅で。
+   枠の中を2列にする: 左=本文(長ければ折り返す)、右=カード。右の列は枠の幅の約5割弱(46%)の決まった幅で、本文の長さや文章が変わっても動かない(右固定・上そろえ)。羽田のルルの一言(.lu223)は下の段に全幅で。
    名前札(.who)・▼(.tap)・せってい・🌏 は枠の外側に浮いているので、この並びに入らない */
-#msg.c244{display:grid;grid-template-columns:minmax(0,max-content) fit-content(48%);justify-content:start;align-items:center;column-gap:10px}
+#msg.c244{display:grid;grid-template-columns:minmax(0,1fr) 46%;justify-content:stretch;align-items:start;column-gap:10px}
 #msg.c244>#msgText{grid-column:1;grid-row:1;min-width:0}
-#msg.c244>.clw244{grid-column:2;grid-row:1}
+#msg.c244>.clw244{grid-column:2;grid-row:1;justify-self:stretch;align-self:start}
 #msg.c244>.lu223{grid-column:1/-1;grid-row:2}
 #msg>.clw244{display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;
  background:rgba(199,155,255,.14);border:3px solid #c79bff;border-radius:10px;padding:4px 12px 6px;line-height:1.15;pointer-events:none}
 #msg>.clw244 b{display:block;font-size:30px;font-weight:900;color:#fff;letter-spacing:.02em;overflow-wrap:anywhere}
 #msg>.clw244 .ip{display:block;margin-top:2px;font-size:22px;font-weight:700;color:#c79bff;font-family:"Noto Sans","Roboto","Charis SIL","Doulos SIL","Lucida Sans Unicode","Arial Unicode MS","Segoe UI",sans-serif;overflow-wrap:anywhere}
+/* 画面の幅にあわせて小さくする(320px の細い画面でも、単語が途中で折れないように。広い画面では 30px・22px のまま) */
+#msg>.clw244[data-len=s] b{font-size:min(30px,7.2vw)}
+#msg>.clw244[data-len=m] b{font-size:min(26px,6vw)}
+#msg>.clw244[data-len=l] b{font-size:min(22px,5.2vw)}
+#msg>.clw244[data-len=xl] b{font-size:min(17px,4.4vw)}
+#msg>.clw244 .ip{font-size:min(22px,5.6vw)}
 
 </style>
 
@@ -3588,6 +3616,7 @@ function pxLit(who,map,pal,x,y,px){
  if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;
  var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q,LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};for(q in pal)yl[q]=LC.col;
  c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}
+function cdWait(n){var i=typeof artImg==='function'?artImg('npc/cd159-'+n+'.png'):null;return !!(i&&!i.bad&&!artOKimg(i))}   /* タスク247: 読み込み中は旧いドットを出さず待つ */
 function cdImg(n){var i=typeof artImg==='function'?artImg('npc/cd159-'+n+'.png'):null;return i&&!i.bad&&artOKimg(i)?i:null}
 function cdLit(img,x,y){if(!(typeof SPK!=='undefined'&&SPK.lit('lulu')))return;var k=.5+.5*Math.sin(t*6.2832/1.6),o=cdLit.o||(cdLit.o=document.createElement('canvas'));o.width=img.naturalWidth;o.height=img.naturalHeight;var g=o.getContext('2d');g.clearRect(0,0,o.width,o.height);g.drawImage(img,0,0);g.globalCompositeOperation='source-in';var LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};g.fillStyle=LC.col;g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='source-over';c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){c.drawImage(o,x+d[0],y+d[1])});c.restore()}
 /* ===== タスク240: 話している人が分かる見せ方(キング 2026-12-15「文字だけの会話は誰が喋っているか分かる形にする。名前札だけに頼らず、
@@ -3690,10 +3719,10 @@ function focus240px(){
 function drawFront(){
  var S=G.scene,an=S&&S.anim;
  var hx=76,hk=OUT.hero==='kandura',hm=hk?HKMAP:HEROMAP,hpal=hk?HKPAL:HPAL,hh=hm.length*4;
- if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;var cdK=hk?null:cdImg('king');if(cdK)c.drawImage(cdK,Math.round(hx+24-cdK.naturalWidth/2+OUT.hdx),147-cdK.naturalHeight+OUT.hdy);else sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}
+ if(OUT.hvis){c.globalAlpha=.22;R('#000',hx+4+OUT.hdx,145,44,4);c.globalAlpha=1;var cdK=hk?null:cdImg('king');if(cdK)c.drawImage(cdK,Math.round(hx+24-cdK.naturalWidth/2+OUT.hdx),147-cdK.naturalHeight+OUT.hdy);else if(hk||!cdWait('king'))sp2(hm,hpal,hx+OUT.hdx,147-hh+OUT.hdy,4)}
  if(OUT.lvis){
   var lx=24+OUT.ldx,ab=OUT.lulu==='abaya',lb=(luHelp&&Math.floor(t*7)%2)?-3:((luTalk&&spSay&&Math.floor(t*6)%2)?-2:0),by=147-BUDDYMAP.length*4+(Math.floor(t*2)%2?0:1)+OUT.ldy+lb;
-  c.globalAlpha=.22;R('#000',lx+2,145,36,4);c.globalAlpha=1;var cdL=ab?null:cdImg('lulu');if(cdL){var cdx=Math.round(lx+20-cdL.naturalWidth/2),cdy=by+BUDDYMAP.length*4-cdL.naturalHeight;cdLit(cdL,cdx,cdy);c.drawImage(cdL,cdx,cdy)}else{pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4)}
+  c.globalAlpha=.22;R('#000',lx+2,145,36,4);c.globalAlpha=1;var cdL=ab?null:cdImg('lulu');if(cdL){var cdx=Math.round(lx+20-cdL.naturalWidth/2),cdy=by+BUDDYMAP.length*4-cdL.naturalHeight;cdLit(cdL,cdx,cdy);c.drawImage(cdL,cdx,cdy)}else if(ab||!cdWait('lulu')){pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4)}
   if(OUT.lulu==='sheer'){c.globalAlpha=.5;R('#ffc9e0',lx+4,by+12,32,16);c.globalAlpha=.85;for(var q=0;q<6;q++)R('#fff',lx+6+q*5,by+14+(q%2)*6,2,2);c.globalAlpha=1}
   if(OUT.gold){R('#ffe27a',lx+16,by+24,8,4);R('#fff',lx+16,by+24,2,2)}
   if(luHelp){var kk=Math.floor(t*8)%3,bb=by-4;for(var q=0;q<3;q++){var hq=5+q*4;R(q<=kk?'#e8452c':'#7a2a1c',lx+4+q*5,bb-hq,3,hq)}T('♪',lx+22,bb-10,10,'#e8452c')}
@@ -3702,11 +3731,11 @@ function drawFront(){
   if(speaker.ghost){R('#f4f1e8',236,6,72,70);R('#1d2a44',239,9,66,64);sp2r(speaker.m[0][0],speaker.m[0][1],254,14,3,14);T('☎',296,16,9,'#ffd36a');
    if(spSay){R('#05070f',250,60,20,12);R('#f4f1e8',251,61,18,10);T('…',260,66,8,'#05070f')}return}
   var bob=spSay&&Math.floor(t*6)%2?-1:0,n=speaker.m.length,gap=n>1?52:0,baseX=(n>1?150:206)+spX;
-  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;
+  var pimg=speaker.png&&typeof artImg==='function'?artImg('npc/'+speaker.png+'.png'):null;var pwt=pimg&&!pimg.bad&&!artOKimg(pimg)?1:0;if(pimg&&(pimg.bad||!artOKimg(pimg)||(speaker.pnh&&G.scene&&String(G.scene.vid).indexOf('hnd_')===0)))pimg=null;
   if(pimg){var pw=pimg.naturalWidth,ph=pimg.naturalHeight,pcx=(speaker.pcx!=null?speaker.pcx:228)+spX,py0=(speaker.pby!=null?speaker.pby:147)-ph+(speaker.sit?0:bob);
    if(!speaker.sit){c.globalAlpha=.22;R('#000',Math.round(pcx-pw*.3),145,Math.round(pw*.6),4);c.globalAlpha=1}
    c.drawImage(pimg,Math.round(pcx-pw/2),py0);if(spSay){var pbx=Math.round(pcx+pw*.2),pby2=py0-12;R('#05070f',pbx-8,pby2-1,17,12);R('#f4f1e8',pbx-7,pby2,15,10);T('…',pbx,pby2+4,8,'#05070f')}}
-  else{for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
+  else if(!pwt){for(var i=0;i<n;i++){var map=speaker.m[i][0],pal=speaker.m[i][1],x=baseX+i*gap,y=147-map.length*4+(i===0?bob:0);
    c.globalAlpha=.22;R('#000',x+4,145,44,4);c.globalAlpha=1;sp2(map,pal,x,y,4)}
   if(spSay){var bx=baseX+22,by2=147-speaker.m[0][0].length*4-10;R('#05070f',bx-8,by2-1,17,12);R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}
 
@@ -6605,16 +6634,19 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
       ↓ キングの実機確認で出し方を変えた(2026-12-15「今は右上に小さく出て目立たず、時間差で出るので、実際に発音するときには出ていない。」)
       ・相手が紫で聞き返したその場面で、聞き返しの文字の右隣に、大きめに出す(メッセージ枠の中。紫の文字の右)。
         出すのは言うはずだった単語(119 の tgt。紫の文字は「聞こえてしまった単語」)と発音記号(例 slowly /ˈsloʊli/)。
-      ・言い直す番(retry)と、その会話のあとの番でも、同じ場所(メッセージ枠の中、相手の台詞の右)に出したまま。発音するときに見える。
+      ・言い直す番(retry)でも、同じ場所に出したまま。発音するときに見える。
       ・同じ会話の中で別の単語を聞き返されたら、前のカードは消えて新しい単語のカードに入れ替わる(カードはいつも1枚)。
-      ・会話が終わったら(finishScene)消える。途中でマップ・ロビーにもどったとき、次の会話が始まったときも消す。
+      ↓ キングの実機確認でさらに変えた(2026-12-15「文章が変わるたびに動くのをやめ、右側に固定。その単語の文章を読み終わったら消す。ずっと出しておかない」)
+      ・場所は枠の右端の決まった列(幅は枠の46%。本文の長さ・文章が変わっても動かない)。上そろえ。
+      ・消えるとき: その単語を言うはずだった番を読み終えたとき(発音が通った onPass・ルルが代わりに言って進む advance)。次の番には持ち越さない。
+      ・そのほか、会話が終わったとき(finishScene)・マップ・ロビーにもどったとき・次の会話が始まったときも消す。
       ・全場面で同じ出し方(聞き返しは onClarify の1か所だけ)。文字は英語の単語と発音記号だけ。押しても何も起きない。保存はしない。
       ・発音記号は cmudict(211 と同じ ipa.py)から、このページの自分の番の文に出る単語の分を build.py が作る(CLW244_IPA)。無い単語は場面の単語表・合宿の辞書(ipaOf)を見る。 */
 var MAP244_SVG="<svg class=\"mp244\" viewBox=\"0 0 16 14\" width=\"24\" height=\"21\" aria-hidden=\"true\" focusable=\"false\" shape-rendering=\"crispEdges\"><path fill=\"currentColor\" d=\"M0 2h5v11H0zM11 2h5v11h-5z\"/><path fill=\"currentColor\" opacity=\".6\" d=\"M5 1h6v11H5z\"/><path fill=\"#05070f\" d=\"M2 5h1v1H2zM4 7h2v1H4zM7 6h1v1H7zM9 4h1v1H9zM12 8h1v1h-1z\"/><path fill=\"#ff5a5a\" d=\"M12 4h3v2h-3zM13 6h1v2h-1z\"/></svg>";   /* 絵は tour-src/map244.svg(build.py が入れる) */
 function map244Item(b){   /* ロビー・賢者の広間のメニュー(hubMenu)の「マップに もどる」の行を、地図の絵だけにする */
  if(!b)return;b.classList.add('map244');b.setAttribute('aria-label','マップにもどる');
  var s=b.querySelectorAll('span');if(s.length>1)s[1].innerHTML=MAP244_SVG}
-var CLW244={cur:null,card:null};   /* cur={w,ip,s(聞き返された会話=場面)} */
+var CLW244={cur:null,card:null};   /* cur={w,ip,s(聞き返された会話=場面),ti(その単語を言うはずだった番)} */
 var CLW244_IPA={"ababa":"əˈbɑːbə","about":"əˈbaʊt","act":"ˈækt","addis":"ˈɑːdɪs","advice":"æˈdvaɪs","after":"ˈæftɚ","afternoon":"ˌæftɚˈnuːn","again":"əˈɡɛn","airport":"ˈɛˌrpɔːrt","aisle":"ˈaɪl","alcoholic":"ˌælkəˈhɑːlɪk","all":"ˈɔːl","always":"ˈɔːˌlweɪz","am":"ˈæm","amazing":"əˈmeɪzɪŋ","an":"ˈæn","and":"ənd","animals":"ˈænəməlz","antlers":"ˈæntlɚz","any":"ˈɛni","anything":"ˈɛniˌθɪŋ","anyway":"ˈɛniˌweɪ","aquarium":"əˈkwɛriəm","arctic":"ˈɑːrktɪk","are":"ˈɑːr","around":"ɚˈaʊnd","arrive":"ɚˈaɪv","ask":"ˈæsk","at":"ˈæt","athens":"ˈæθənz","auckland":"ˈɑːklənd","aurora":"ɚˈɔːrə","autumn":"ˈɔːtəm","backpack":"ˈbæˌkpæk","bad":"ˈbæd","bag":"ˈbæɡ","bangkok":"bæˈŋkɑːk","bar":"ˈbɑːr","be":"ˈbiː","beautiful":"ˈbjuːtəfəl","beginner":"bɪˈɡɪnɚ","belt":"ˈbɛlt","best":"ˈbɛst","big":"ˈbɪɡ","black":"ˈblæk","blanket":"ˈblæŋkət","blue":"ˈbluː","blueberry":"ˈbluːˌbɛri","board":"ˈbɔːrd","boarding":"ˈbɔːrdɪŋ","boat":"ˈboʊt","bogota":"ˌboʊɡəˈtɑː","booking":"ˈbʊkɪŋ","boots":"ˈbuːts","bottle":"ˈbɑːtəl","box":"ˈbɑːks","boxes":"ˈbɑːksəz","bread":"ˈbrɛd","bring":"ˈbrɪŋ","building":"ˈbɪldɪŋ","burger":"ˈbɚɡɚ","bus":"ˈbʌs","busy":"ˈbɪzi","but":"ˈbʌt","buy":"ˈbaɪ","by":"ˈbaɪ","cabin":"ˈkæbən","caesar":"ˈsiːzɚ","cafe":"kəˈfeɪ","call":"ˈkɔːl","calm":"ˈkɑːm","came":"ˈkeɪm","camera":"ˈkæmɚə","can":"ˈkæn","can't":"ˈkænt","card":"ˈkɑːrd","cards":"ˈkɑːrdz","care":"ˈkɛr","carpet":"ˈkɑːrpət","carry":"ˈkæri","charge":"ˈtʃɑːrdʒ","check":"ˈtʃɛk","cheers":"ˈtʃɪrz","chicken":"ˈtʃɪkən","chocolate":"ˈtʃɔːklət","christmas":"ˈkrɪsməs","circle":"ˈsɚkəl","city":"ˈsɪti","claus":"ˈklɔːz","clean":"ˈkliːn","clear":"ˈklɪr","close":"ˈkloʊs","clothes":"ˈkloʊðz","club":"ˈklʌb","cocktail":"ˈkɑːˌkteɪl","coffee":"ˈkɑːfi","cold":"ˈkoʊld","come":"ˈkʌm","connected":"kəˈnɛktɪd","connor":"ˈkɑːnɚ","could":"ˈkʊd","country":"ˈkʌntri","course":"ˈkɔːrs","crazy":"ˈkreɪzi","cross":"ˈkrɔːs","cruise":"ˈkruːz","cute":"ˈkjuːt","dallas":"ˈdæləs","danced":"ˈdænst","dark":"ˈdɑːrk","day":"ˈdeɪ","days":"ˈdeɪz","deal":"ˈdiːl","deck":"ˈdɛk","degrees":"dɪˈɡriːz","delicious":"dɪˈlɪʃəs","deliver":"dɪˈlɪvɚ","did":"ˈdɪd","dinner":"ˈdɪnɚ","discount":"dɪˈskaʊnt","do":"ˈduː","does":"ˈdʌz","doha":"ˈdoʊhɑː","dollars":"ˈdɑːlɚz","domes":"ˈdoʊmz","don't":"ˈdoʊnt","drank":"ˈdræŋk","dream":"ˈdriːm","drink":"ˈdrɪŋk","drinks":"ˈdrɪŋks","drive":"ˈdraɪv","dubai":"duːˈbaɪ","early":"ˈɚli","eat":"ˈiːt","eight":"ˈeɪt","emily":"ˈɛmɪli","emirates":"ˈɛmɚəts","enjoy":"ˌɛnˈdʒɔɪ","evening":"ˈiːvnɪŋ","every":"ˈɛvɚi","everywhere":"ˈɛvriˌwɛr","excited":"ɪˈksaɪtəd","expensive":"ɪkˈspɛnsɪv","express":"ɪksˈprɛs","eyes":"ˈaɪz","family":"ˈfæməli","far":"ˈfɑːr","fast":"ˈfæst","favorite":"ˈfeɪvɚɪt","feels":"ˈfiːlz","few":"ˈfjuː","fi":"ˈfaɪ","fifteen":"fɪˈftiːn","fifty":"ˈfɪfti","filter":"ˈfɪltɚ","fine":"ˈfaɪn","first":"ˈfɚst","five":"ˈfaɪv","flight":"ˈflaɪt","floor":"ˈflɔːr","flowers":"ˈflaʊɚz","fly":"ˈflaɪ","flying":"ˈflaɪɪŋ","food":"ˈfuːd","for":"ˈfɔːr","frankfurt":"ˈfræŋkfɚt","free":"ˈfriː","friend":"ˈfrɛnd","friends":"ˈfrɛndz","from":"ˈfrʌm","fun":"ˈfʌn","gate":"ˈɡeɪt","gates":"ˈɡeɪts","get":"ˈɡɛt","gift":"ˈɡɪft","gigabytes":"ˈɡɪɡəˌbaɪts","give":"ˈɡɪv","glad":"ˈɡlæd","glass":"ˈɡlæs","gloves":"ˈɡlʌvz","go":"ˈɡoʊ","going":"ˈɡoʊɪŋ","good":"ˈɡʊd","goodbye":"ˌɡʊˈdbaɪ","goodnight":"ˈɡʊˌdnaɪt","great":"ˈɡreɪt","guam":"ˈɡwɑːm","guided":"ˈɡaɪdəd","had":"ˈhæd","happened":"ˈhæpənd","happy":"ˈhæpi","has":"ˈhæz","hat":"ˈhæt","hats":"ˈhæts","have":"ˈhæv","health":"ˈhɛlθ","hello":"həˈloʊ","help":"ˈhɛlp","helsinki":"ˈhɛlsɪŋki","her":"ˈhɚ","here":"ˈhiːr","here's":"ˈhɪrz","high":"ˈhaɪ","hold":"ˈhoʊld","home":"ˈhoʊm","honolulu":"ˌhɑːnəˈluːluː","hope":"ˈhoʊp","hot":"ˈhɑːt","hotel":"hoʊˈtɛl","hour":"ˈaʊɚ","hours":"ˈaʊɚz","houston":"ˈhjuːstən","how":"ˈhaʊ","hundred":"ˈhʌndrəd","i'd":"ˈaɪd","i'll":"ˈaɪl","i'm":"ˈaɪm","ice":"ˈaɪs","idea":"aɪˈdiːə","if":"ˈɪf","in":"ɪn","include":"ˌɪnˈkluːd","ingredients":"ˌɪnˈɡriːdiənts","inside":"ˌɪˈnsaɪd","instead":"ˌɪnˈstɛd","is":"ˈɪz","istanbul":"ˌɪstɑːˈnbuːl","it":"ˈɪt","it's":"ˈɪts","jacket":"ˈdʒækət","japan":"dʒəˈpæn","juice":"ˈdʒuːs","just":"ˈdʒʌst","keep":"ˈkiːp","kind":"ˈkaɪnd","king":"ˈkɪŋ","know":"ˈnoʊ","landed":"ˈlændəd","lantern":"ˈlæntɚn","lapland":"ˈlæˌplænd","laptop":"ˈlæˌptɑːp","last":"ˈlæst","late":"ˈleɪt","later":"ˈleɪtɚ","leaves":"ˈliːvz","left":"ˈlɛft","legs":"ˈlɛɡz","let":"ˈlɛt","let's":"ˈlɛts","letter":"ˈlɛtɚ","light":"ˈlaɪt","lights":"ˈlaɪts","like":"ˈlaɪk","lima":"ˈlaɪmə","line":"ˈlaɪn","liquids":"ˈlɪkwədz","lisbon":"ˈlɪzbən","little":"ˈlɪtəl","london":"ˈlʌndən","long":"ˈlɔːŋ","look":"ˈlʊk","looking":"ˈlʊkɪŋ","looks":"ˈlʊks","lot":"ˈlɑːt","love":"ˈlʌv","loved":"ˈlʌvd","lovely":"ˈlʌvli","luck":"ˈlʌk","lulu":"ˈluːˌluː","made":"ˈmeɪd","madrid":"məˈdrɪd","mail":"ˈmeɪl","many":"ˈmɛni","marquis":"ˌmɑːˈrkiː","marriott":"ˈmɛriət","may":"ˈmeɪ","maybe":"ˈmeɪbi","me":"ˈmiː","meat":"ˈmiːt","meet":"ˈmiːt","meeting":"ˈmiːtɪŋ","memory":"ˈmɛmɚi","merry":"ˈmɛri","message":"ˈmɛsədʒ","met":"ˈmɛt","metal":"ˈmɛtəl","miami":"maɪˈæmi","mine":"ˈmaɪn","minutes":"ˈmɪnəts","miss":"ˈmɪs","moment":"ˈmoʊmənt","more":"ˈmɔːr","morning":"ˈmɔːrnɪŋ","mosque":"ˈmɑːsk","much":"ˈmʌtʃ","music":"ˈmjuːzɪk","my":"ˈmaɪ","myself":"ˌmaɪˈsɛlf","nairobi":"naɪˈroʊbi","name":"ˈneɪm","natural":"ˈnætʃɚəl","near":"ˈnɪr","need":"ˈniːd","nervous":"ˈnɚvəs","never":"ˈnɛvɚ","new":"ˈnuː","news":"ˈnuːz","next":"ˈnɛkst","nice":"ˈnaɪs","night":"ˈnaɪt","nine":"ˈnaɪn","nineteen":"ˈnaɪˈntiːn","no":"ˈnoʊ","non":"ˈnɑːn","northern":"ˈnɔːrðɚn","not":"ˈnɑːt","now":"ˈnaʊ","number":"ˈnʌmbɚ","of":"ˈʌv","off":"ˈɔːf","often":"ˈɔːfən","oh":"ˈoʊ","ok":"ˈoʊˈkeɪ","okay":"ˌoʊˈkeɪ","old":"ˈoʊld","oldest":"ˈoʊldəst","on":"ˈɑːn","one":"ˈwʌn","only":"ˈoʊnli","open":"ˈoʊpən","orange":"ˈɔːrəndʒ","order":"ˈɔːrdɚ","our":"ˈaʊɚ","out":"ˈaʊt","outside":"ˈaʊˈtsaɪd","over":"ˈoʊvɚ","package":"ˈpækədʒ","packed":"ˈpækt","paintings":"ˈpeɪntɪŋz","pass":"ˈpæs","passport":"ˈpæˌspɔːrt","pay":"ˈpeɪ","pen":"ˈpɛn","people":"ˈpiːpəl","perfect":"pɚˈfɛkt","phone":"ˈfoʊn","photo":"ˈfoʊˌtoʊ","photos":"ˈfoʊˌtoʊz","picture":"ˈpɪktʃɚ","pictures":"ˈpɪktʃɚz","place":"ˈpleɪs","platform":"ˈplæˌtfɔːrm","please":"ˈpliːz","polite":"pəˈlaɪt","portion":"ˈpɔːrʃən","post":"ˈpoʊst","postcard":"ˈpoʊsˌtkɑːrd","postmark":"ˈpoʊsˌtmɑːrk","present":"ˈprɛzənt","pretty":"ˈprɪti","promise":"ˈprɑːməs","put":"ˈpʊt","quiet":"ˈkwaɪət","ready":"ˈrɛdi","real":"ˈriːl","really":"ˈrɪli","recommend":"ˌrɛkəˈmɛnd","recommendations":"ˌrɛkəməˈndeɪʃənz","red":"ˈrɛd","reindeer":"ˈreɪˌndɪr","remember":"rɪˈmɛmbɚ","rest":"ˈrɛst","restaurant":"ˈrɛstɚˌɑːnt","ride":"ˈraɪd","right":"ˈraɪt","rome":"ˈroʊm","room":"ˈruːm","rovaniemi":"roʊˌvæniˈɛmi","safe":"ˈseɪf","salad":"ˈsæləd","salmon":"ˈsæmən","sandwich":"ˈsændwɪtʃ","santa":"ˈsæntə","say":"ˈseɪ","says":"ˈsɛz","seat":"ˈsiːt","see":"ˈsiː","send":"ˈsɛnd","set":"ˈsɛt","seven":"ˈsɛvən","she":"ˈʃiː","shelf":"ˈʃɛlf","shines":"ˈʃaɪnz","shop":"ˈʃɑːp","should":"ˈʃʊd","show":"ˈʃoʊ","sightseeing":"ˈsaɪˈtsiːɪŋ","sign":"ˈsaɪn","silly":"ˈsɪli","sim":"sɪm","singapore":"ˈsɪŋəˌpɔːr","sit":"ˈsɪt","six":"ˈsɪks","size":"ˈsaɪz","sky":"ˈskaɪ","sleep":"ˈsliːp","sleigh":"ˈsleɪ","slipped":"ˈslɪpt","slippery":"ˈslɪpɚi","slowly":"ˈsloʊli","small":"ˈsmɔːl","smaller":"ˈsmɔːlɚ","smart":"ˈsmɑːrt","smells":"ˈsmɛlz","snacks":"ˈsnæks","snow":"ˈsnoʊ","so":"ˈsoʊ","sofas":"ˈsoʊfəz","soft":"ˈsɑːft","softly":"ˈsɔːftli","some":"ˈsʌm","something":"ˈsʌmθɪŋ","soon":"ˈsuːn","sorry":"ˈsɑːri","sounds":"ˈsaʊndz","soup":"ˈsuːp","south":"ˈsaʊθ","sparkling":"ˈspɑːrklɪŋ","special":"ˈspɛʃəl","staff":"ˈstæf","stamp":"ˈstæmp","standing":"ˈstændɪŋ","star":"ˈstɑːr","stars":"ˈstɑːrz","start":"ˈstɑːrt","starting":"ˈstɑːrtɪŋ","station":"ˈsteɪʃən","stay":"ˈsteɪ","step":"ˈstɛp","strap":"sˈtræp","strong":"sˈtrɔːŋ","suitcase":"ˈsuːˌtkeɪs","sunny":"ˈsʌni","sure":"ˈʃʊr","surprise":"sɚˈpraɪz","sweet":"ˈswiːt","sydney":"ˈsɪdni","table":"ˈteɪbəl","tag":"ˈtæɡ","take":"ˈteɪk","talk":"ˈtɔːk","talking":"ˈtɔːkɪŋ","tall":"ˈtɔːl","tap":"ˈtæp","taxi":"ˈtæksi","tea":"ˈtiː","tell":"ˈtɛl","telling":"ˈtɛlɪŋ","ten":"ˈtɛn","terrible":"ˈtɛrəbəl","thank":"ˈθæŋk","thanks":"ˈθæŋks","that":"ˈðæt","that's":"ˈðæts","the":"ðə","them":"ˈðɛm","then":"ˈðɛn","there":"ˈðɛr","these":"ˈðiːz","they":"ˈðeɪ","thin":"ˈθɪn","think":"ˈθɪŋk","thirty":"ˈθɚˌdiː","this":"ˈðɪs","three":"ˈθriː","through":"ˈθruː","ticket":"ˈtɪkət","tickets":"ˈtɪkəts","tight":"ˈtaɪt","time":"ˈtaɪm","tip":"ˈtɪp","tired":"ˈtaɪɚd","to":"ˈtuː","today":"təˈdeɪ","together":"təˈɡɛðɚ","tokyo":"ˈtoʊkiˌoʊ","tomorrow":"təˈmɑːˌroʊ","tonight":"təˈnaɪt","too":"ˈtuː","tour":"ˈtʊr","tourist":"ˈtʊrəst","tower":"ˈtaʊɚ","train":"ˈtreɪn","travel":"ˈtrævəl","traveling":"ˈtrævəlɪŋ","trip":"ˈtrɪp","try":"ˈtraɪ","twelve":"ˈtwɛlv","twenty":"ˈtwɛnti","two":"ˈtuː","under":"ˈʌndɚ","up":"ˈʌp","upper":"ˈʌpɚ","us":"ˈʌs","use":"ˈjuːs","vegetarian":"ˌvɛdʒəˈtɛˌriːən","very":"ˈvɛri","view":"ˈvjuː","village":"ˈvɪlədʒ","visit":"ˈvɪzɪt","wait":"ˈweɪt","waited":"ˈweɪtɪd","waiting":"ˈweɪtɪŋ","walk":"ˈwɔːk","want":"ˈwɑːnt","warm":"ˈwɔːrm","warning":"ˈwɔːrnɪŋ","was":"ˈwɑːz","watch":"ˈwɑːtʃ","water":"ˈwɔːtɚ","waters":"ˈwɔːtɚz","way":"ˈweɪ","we":"ˈwiː","we'll":"ˈwiːl","wear":"ˈwɛr","weeks":"ˈwiːks","welcome":"ˈwɛlkəm","well":"ˈwɛl","were":"ˈwɚ","what":"ˈwʌt","where":"ˈwɛr","which":"ˈwɪtʃ","while":"ˈwaɪl","white":"ˈwaɪt","why":"ˈwaɪ","will":"ˈwɪl","window":"ˈwɪndoʊ","wine":"ˈwaɪn","winter":"ˈwɪntɚ","wish":"ˈwɪʃ","with":"ˈwɪð","without":"wɪˈθaʊt","wonderful":"ˈwʌndɚfəl","wood":"ˈwʊd","working":"ˈwɚkɪŋ","world":"ˈwɚld","worth":"ˈwɚθ","would":"ˈwʊd","wow":"ˈwaʊ","wrap":"ˈræp","write":"ˈraɪt","year":"ˈjɪr","yellow":"ˈjɛloʊ","yes":"ˈjɛs","york":"ˈjɔːrk","you":"ˈjuː","you're":"ˈjʊr","your":"ˈjɔːr","yours":"ˈjʊrz","zurich":"ˈzʊrɪk"};
 function clw244Ipa(w){var k=String(w||'').toLowerCase().replace(/[^a-z']/g,'');if(!k)return '';
  if(CLW244_IPA[k])return '/'+CLW244_IPA[k]+'/';var v='';try{v=ipaOf(k)}catch(e){}return v||''}
@@ -6623,19 +6655,21 @@ function clw244Clear(){   /* カードを消す(会話の終わり・マップ�
  CLW244.cur=null;var c=CLW244.card;if(c&&c.parentNode)c.parentNode.removeChild(c);var m=clw244Msg();if(m)m.classList.remove('c244')}
 function clw244Put(){   /* カードを、メッセージ枠の中の本文(#msgText = 紫の文字・相手の台詞)のすぐ右に置く */
  var x=CLW244.cur,m=clw244Msg(),p=document.getElementById('msgText');if(!x||!m||!p)return;
- if(x.s!==G.scene){clw244Clear();return}   /* 別の会話になっていたら出さない */
+ if(x.s!==G.scene||x.ti!==G.ti){clw244Clear();return}   /* 別の会話・別の番になっていたら出さない(その文章を読み終えたら消す) */
  var c=CLW244.card;
  if(!c){c=document.createElement('div');c.className='clw244';c.setAttribute('role','note');c.setAttribute('aria-label','聞き返された単語');CLW244.card=c}
  c.textContent='';
- var wd=document.createElement('b');wd.setAttribute('lang','en');wd.textContent=x.w;c.appendChild(wd);
+ var wd=document.createElement('b');wd.setAttribute('lang','en');wd.textContent=x.w;c.appendChild(wd);c.setAttribute('data-len',x.w.length>=11?'xl':x.w.length>=9?'l':x.w.length>=7?'m':'s');   /* 長い単語は文字を小さくして1行に収める(右の列の幅は固定のまま) */
  if(x.ip){var ip=document.createElement('span');ip.className='ip';ip.textContent=x.ip;c.appendChild(ip)}
  if(c.parentNode!==m||c.previousSibling!==p)m.insertBefore(c,p.nextSibling);
  m.classList.add('c244')}
 function clw244Set(tgt){   /* 聞き返された: 単語を覚えて、すぐ出す。同じ会話で別の単語なら入れ替え(カードは1枚) */
  var w=String(tgt||'').toLowerCase().replace(/[^a-z']/g,'');if(!w||!G.scene)return;
- CLW244.cur={w:w,ip:clw244Ipa(w),s:G.scene};clw244Put()}
+ CLW244.cur={w:w,ip:clw244Ipa(w),s:G.scene,ti:G.ti};clw244Put()}
 var __oc244=onClarify;onClarify=function(heard,tgt,T){try{return __oc244.apply(this,arguments)}finally{try{clw244Set(tgt)}catch(e){}}};   /* 紫の文字(showClarify)が出たあとで、その右に置く */
-var __sc244=showCue;showCue=function(){var r=__sc244.apply(this,arguments);try{if(CLW244.cur)clw244Put()}catch(e){}return r};   /* 同じ会話のあとの番でも出したまま */
+var __sc244=showCue;showCue=function(){var r=__sc244.apply(this,arguments);try{if(CLW244.cur)clw244Put()}catch(e){}return r};   /* 言い直す番(同じ番)で出したまま。別の番なら clw244Put が消す */
+var __op244=onPass;onPass=function(){try{clw244Clear()}catch(e){}return __op244.apply(this,arguments)};   /* その文章を言い終えた(通った)ら消える */
+var __ad244=advance;advance=function(){try{clw244Clear()}catch(e){}return __ad244.apply(this,arguments)};   /* ルルが代わりに言って進むときも消える */
 var __fs244=finishScene;finishScene=function(){try{clw244Clear()}catch(e){}return __fs244.apply(this,arguments)};   /* 会話が終わったら消える */
 var __sm244=showMap;showMap=function(){try{clw244Clear()}catch(e){}return __sm244.apply(this,arguments)};
 var __sv244=startVid;startVid=function(){try{clw244Clear()}catch(e){}return __sv244.apply(this,arguments)};
