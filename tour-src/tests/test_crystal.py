@@ -96,5 +96,11 @@ chk(md.get('msg') and not md.get('ja') and md.get('next') == 1, 'F マイクが�
 chk(d.get('silentDue') is False, 'F こえを ださない モードでは日本語の宣言の場面を出さない')
 chk('水晶の声を けす' in (d.get('chkButtons') or []) and '3日目の夢へ(水晶をもらう)' in (d.get('chkButtons') or []) and d.get('chkDream') == 'dream_c245', 'H 点検モードから3日目の夢へ直接', d.get('chkButtons'))
 
+an = d.get('and') or {}
+chk(an.get('recTy') == ['audio/webm;codecs=opus'] and d.get('iosRecTy') == ['audio/mp4'], 'I Android の Chrome は webm(opus)で録る／iPhone は mp4 のまま', [an.get('recTy'), d.get('iosRecTy')])
+chk(an.get('ja') and an.get('persist', 0) >= 1, 'I 日本語の声を残すとき、ブラウザに消さないようたのむ', an.get('persist'))
+chk(an.get('wakeAfter', [])[:1] == ['on:screen'] and an.get('wakeAfter', [])[-1:] == ['off'] and an.get('wakeAfter', []).count('on:screen') == 1, 'I 声を作るあいだだけ画面を消さない(できたら戻す)', an.get('wakeAfter'))
+chk(an.get('fut') and an.get('ph') == 'done', 'I Android でも水晶の声ができて端末に残る', an)
+
 print('\n' + ('全部OK' if not bad else 'NG %d件: %s' % (len(bad), bad)))
 sys.exit(1 if bad else 0)

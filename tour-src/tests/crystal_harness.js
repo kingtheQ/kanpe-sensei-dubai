@@ -14,7 +14,7 @@ async function settle(n){for(let i=0;i<(n||30);i++){await tick();if(i%5===4)awai
 
 function make(opt){
  opt=opt||{};
- const net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[];
+ const net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[],wake=[],persist=[],recTy=[];
  /* ---- 小さな DOM ---- */
  function node(tag,cls,text){const n={tag,cls:cls||'',_t:text==null?'':String(text),kids:[],l:{},disabled:false,style:{},id:'',type:'',
   appendChild(c){this.kids.push(c);return c},insertBefore(c,ref){const i=this.kids.indexOf(ref);if(i<0)this.kids.push(c);else this.kids.splice(i,0,c);return c},
@@ -32,11 +32,16 @@ function make(opt){
      put(v,k){DB[k]=v},delete(k){delete DB[k]}};tx.objectStore=()=>os;setImmediate(()=>setImmediate(()=>setImmediate(()=>tx.oncomplete&&tx.oncomplete())));return tx},close(){}};
    q.onsuccess&&q.onsuccess()});return q}};
  /* ---- マイク ---- */
- function MediaRecorder(stream,o){this.state='inactive';this.mimeType=(o&&o.mimeType)||'audio/mp4'}
- MediaRecorder.isTypeSupported=t=>t==='audio/mp4';
+ function MediaRecorder(stream,o){this.state='inactive';this.mimeType=(o&&o.mimeType)||'audio/mp4';recTy.push(this.mimeType)}
+ /* android: Chrome は webm も mp4 も録れる(どちらを選ぶかを見る) */
+ MediaRecorder.isTypeSupported=t=>opt.android?/^audio\/(webm|mp4)/.test(t):t==='audio/mp4';
  MediaRecorder.prototype.start=function(){this.state='recording';const me=this;setImmediate(()=>me.ondataavailable&&me.ondataavailable({data:{size:4000,_rec:1}}))};
  MediaRecorder.prototype.stop=function(){this.state='inactive';const me=this;setImmediate(()=>me.onstop&&me.onstop())};
  const navigator={mediaDevices:opt.noMic?undefined:{getUserMedia(c){mic.push(c);return opt.micDeny?Promise.reject(new Error('NotAllowed')):Promise.resolve({getTracks:()=>[{stop(){}}]})}}};
+ if(opt.android){navigator.userAgent='Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+  navigator.wakeLock={request(t){wake.push('on:'+t);return Promise.resolve({release(){wake.push('off');return Promise.resolve()}})}};
+  navigator.storage={persist(){persist.push(1);return Promise.resolve(true)}}}
+ else navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
  function Blob(parts,o){this.parts=parts;this.type=(o&&o.type)||'';this.size=parts.reduce((s,p)=>s+(p.size||p.byteLength||1),0)}
  Blob.prototype.arrayBuffer=function(){return Promise.resolve(new ArrayBuffer(Math.max(8,this.size)))};
  const URL0=function(u,base){this.href=new URL(u,base).href};
@@ -73,7 +78,7 @@ function make(opt){
  ctx.window=ctx;vm.createContext(ctx);
  vm.runInContext(SRC,ctx,{filename:'crystal'});
  const C=ctx.CRYS;C._imp(u=>{imported.push(u);return opt.importFail?Promise.reject(new Error('import failed')):Promise.resolve(FAKE)});
- return {C,ctx,G,save,trip,DB,panel,press,buttons,net,said,mic,played,cacheDel,started,imported,cloned,gen,msg:()=>ctx.MSG,text:()=>panel.textContent};
+ return {C,ctx,G,save,trip,DB,panel,press,buttons,net,said,mic,played,cacheDel,started,imported,cloned,gen,wake,persist,recTy,msg:()=>ctx.MSG,text:()=>panel.textContent};
 }
 
 (async()=>{
@@ -140,6 +145,12 @@ function make(opt){
   out.micDeny={msg:/マイクが使えない/.test(m.text()),ja:!!m.DB.ja};m.press(/つぎへ/);await settle();out.micDeny.next=n3;
   let s=make({silent:true});await settle();out.silentDue=s.C.jpDue();
 
+  /* 9. Android の Chrome: webm で録る・声を作るあいだ画面を消さない・録音を消されないようにたのむ */
+  let a=make({android:true});await settle();a.C.jpScene(()=>{});await settle();a.press(/^はい$/);await settle();a.press(/声を のこす/);await settle();a.press(/■ おわり/);await settle(40);a.press(/つぎは英語/);await settle(40);
+  out.and={recTy:a.recTy.slice(),persist:a.persist.length,ja:!!(a.DB.ja&&a.DB.ja.buf)};
+  a.trip.day=3;a.trip.days=[{d:3}];a.C.take(()=>{},false);await settle();out.and.wakeDuring=a.wake.slice();a.G.evCont();await settle(80);
+  out.and.wakeAfter=a.wake.slice();out.and.fut=!!(a.DB.fut&&a.DB.fut.buf);out.and.ph=a.C.state().st.ph;
+  out.iosRecTy=h.recTy.slice();
   /* 8. 点検の欄 */
   let c=make();await settle();const sec=c.C.chkSec((t,cl,x)=>c.ctx.el(t,cl,x),(t,fn)=>{const b=c.ctx.el('button','',t);b.addEventListener('click',fn);return b},()=>{},()=>{});
   out.chkButtons=all2(sec).filter(n=>n.tag==='button').map(n=>n.textContent);

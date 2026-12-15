@@ -11176,7 +11176,9 @@ var CRYS=(function(){
  function keep(){try{storeSave()}catch(e){}}
  function vol(){return Math.max(0,Math.min(1,(typeof PREF!=='undefined'&&PREF.voice!=null?PREF.voice:100)/100))}
  function micOk(){try{return typeof MediaRecorder!=='undefined'&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(typeof PREF!=='undefined'&&PREF.silent)}catch(e){return false}}
- function typ(){var L=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];try{for(var i=0;i<L.length;i++)if(MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}return ''}
+ /* Android の Chrome は webm(opus) を先に。mp4 で録ると声を作る前の読みこみ(decodeAudioData)で失敗する機種がある。iPhone(Safari)は mp4 のまま */
+ function chromeLike(){try{return !!window.chrome||/Android/i.test(navigator.userAgent||'')}catch(e){return false}}
+ function typ(){var L=chromeLike()?['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus']:['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];try{for(var i=0;i<L.length;i++)if(MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}return ''}
 
  /* ---- 端末内の保存(IndexedDB) ---- */
  function idb(fn,fail){var called=false;function bad(){if(!called){called=true;if(fail)fail()}}
@@ -11184,7 +11186,12 @@ var CRYS=(function(){
    q.onsuccess=function(){var db=q.result;try{fn(db,function(){try{db.close()}catch(e){}})}catch(e){try{db.close()}catch(e2){}bad()}};q.onerror=bad;q.onblocked=bad}catch(e){bad()}}
  function get(k,cb){idb(function(db,close){var tx=db.transaction(STO,'readonly'),r=tx.objectStore(STO).get(k),v=null;r.onsuccess=function(){v=r.result||null};
    tx.oncomplete=function(){close();cb(v)};tx.onerror=tx.onabort=function(){close();cb(null)}},function(){cb(null)})}
- function put(k,v,cb){idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).put(v,k);
+ /* 声を作るあいだ画面を消さない(Android は画面が消えると作るのが止まる)。消えないようにするだけで、表示は変えない */
+ var WL=null,WG=0;function wakeOn(){try{if(navigator.wakeLock&&!WL){var g=++WG;WL='p';navigator.wakeLock.request('screen').then(function(w){if(g===WG&&WL==='p')WL=w;else try{w.release()}catch(e){}},function(){if(g===WG)WL=null})}}catch(e){WL=null}}
+ function wakeOff(){WG++;try{if(WL&&WL!=='p')WL.release()}catch(e){}WL=null}
+ /* スマホの空きが少ないとき、ブラウザが勝手に録音を消さないようにたのむ(Chrome は聞かずに決める) */
+ function keepStore(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(){},function(){})}catch(e){}}
+ function put(k,v,cb){if(k==='ja')keepStore();idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).put(v,k);
    tx.oncomplete=function(){close();HAS[k]=true;if(cb)cb(true)};tx.onerror=tx.onabort=function(){close();if(cb)cb(false)}},function(){if(cb)cb(false)})}
  function refresh(cb){get('ja',function(a){HAS.ja=!!(a&&a.buf);get('fut',function(b){HAS.fut=!!(b&&b.buf);FUT=b&&b.buf?{gen:b.gen,ms:b.ms}:null;STORE=true;if(cb)cb()})})}
  (function probe(){var done=false;setTimeout(function(){if(!done){done=true;if(STORE===null)STORE=false}},3000);
@@ -11233,7 +11240,7 @@ var CRYS=(function(){
 
  /* ---- 声を作る(スマホの中。../ptts/ を必要なときだけ読みこむ) ---- */
  function on(fn){LS.push(fn)}
- function note(){LS.slice().forEach(function(f){try{f(ST)}catch(e){}})}
+ function note(){if(ST.ph==='load'||ST.ph==='make')wakeOn();else wakeOff();LS.slice().forEach(function(f){try{f(ST)}catch(e){}})}
  function trim(x,sr){var th=.02,a=0,b=x.length-1;while(a<x.length&&Math.abs(x[a])<th)a++;while(b>a&&Math.abs(x[b])<th)b--;
   a=Math.max(0,a-Math.floor(sr*.1));b=Math.min(x.length,b+Math.floor(sr*.2));return x.subarray(a,b)}
  function decode(c,cb){var C=window.AudioContext||window.webkitAudioContext;if(!C){cb(null);return}var ac=null;
