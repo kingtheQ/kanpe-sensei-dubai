@@ -66,7 +66,9 @@ function state(){return {view:ev('G.view'),phase:ev('G.phase'),pl:ev('G.scene&&G
 function runScene(max){let n=0,seen=[];while(n++<(max||4000)){const s=state();if(n>1&&(s.view==='map'||s.phase==='hub'))return {steps:n,lines:seen,end:s};
   if(s.msg&&seen[seen.length-1]!==s.msg)seen.push(s.msg);
   const go=buttons().find(b=>String(b.className).split(' ').includes('go')&&b.textContent.indexOf('GO')>=0);if(go){go.click();continue}
-  if(!r.step()){const nx=buttons().find(b=>b.textContent.indexOf('つぎへ')>=0);if(nx){nx.click();continue}return {steps:n,lines:seen,end:state(),stuck:1}}}
+  if(!r.step()){const nx=buttons().find(b=>b.textContent.indexOf('つぎへ')>=0);if(nx){nx.click();continue}
+   /* タスク240: 自動で進む行(歌の20秒後など)は「つぎへ」でなく ▼。メッセージ欄のタップで先へ */
+   if(r.IDS.tapHint&&r.IDS.tapHint.textContent==='▼'&&r.IDS.msg){r.IDS.msg.click();continue}return {steps:n,lines:seen,end:state(),stuck:1}}}
  return {steps:n,lines:seen,end:state(),stuck:2}}
 const out={hooked:r.hooked,errs0:r.errs.slice(0,5),slot};
 out.data={hroomInModes:ev('Object.keys(MODES).some(function(m){return MODES[m].p.some(function(p){return p.id==="hroom"})})'),hroomPBY:ev('!!PBY.hroom&&PBY.hroom.rest'),

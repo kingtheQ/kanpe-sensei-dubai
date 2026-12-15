@@ -1,11 +1,11 @@
 /* ============================================================
    カラオケボックス sin_box1 (タスク176・178)。シンガポール(tour/singapore/)だけに入る。入口は受付 sin_ktv1 ひとつだけ(タスク178で、地図から部屋へ直接入るスポットは廃止)。
    - 受付の会話とSpeak練習が終わったあと(finishScene のなか)に startVid(…,'sin_box1','ev') で入る。旧プレイヤー(タスク132 の ktv.js)は撤去済み。
-   - 画面のボタンは英語: 「Stop」(再生中) / 「Next ▶」(掛け合い)。
+   - 画面のボタンは英語: 「Stop」(再生中)。掛け合いは自動で進むのでボタンなし(▼・メッセージ欄のタップで飛ばせる。タスク240)。
    - 入るとルルが "What will you sing?" と聞き、▶の選択肢(3曲＋Leave)を出す。選択肢は英文だけ。
    - 曲を選ぶと、テロップ動画(音なし)とフルミックス音源を同時に始める。基準の時計は音源(音が出ないときは動画)。動画が 0.15 秒以上ずれたら音源に合わせる。
    - 採点・点数・マイク・発音カウント(カール)には接続しない(SpeechRecognition も carl の関数も呼ばない)。「Stop」でいつでも選択にもどれる。
-   - 曲を最後まで流したあと、ルル→キングの宣伝の掛け合い(「Next ▶」で飛ばせる)。表示は「入るたびに、最初の1曲が終わったあとだけ」(この端末に何も保存しない)。
+   - 曲を最後まで流したあと、ルル→キングの宣伝の掛け合い(メッセージ欄のタップで飛ばせる。タスク240)。表示は「入るたびに、最初の1曲が終わったあとだけ」(この端末に何も保存しない)。
    - 保存・進行度・日の進行には何も書かない(save・localStorage・storeSave・finishScene を呼ばない)。何度でも入れる。
    - 部屋の背景は art.js の ART.sinbox(いまは既存のカラオケの室内の仮置き)。差し替えはそこだけ。
    ============================================================ */
@@ -35,9 +35,7 @@ var BOX=/*BOXDATA*/null;
    bs.push(b);box.appendChild(b)});
   p.appendChild(box);sel(0);
   quiet();
-  say1(BOX.ask,'lulu',function(){   /* 最初の入室だけ、選択肢も続けて読み上げる(選んだら止まる) */
-   if(!first)return;
-   (function rd(i){if(!alive(my)||st.ph!=='menu')return;if(i>=rows.length){sel(0);return}sel(i);say1(rows[i][1],'king',function(){setTimeout(function(){rd(i+1)},250)})})(0)})}
+  say1(BOX.ask,'lulu',function(){})}   /* タスク240: 選択肢(曲名)は文字だけ。読み上げるのはルルの問いかけだけ */
  /* ---------- 曲(壁のテレビへカメラが寄って全画面 → 動画と音源の同期再生 → 終わると部屋にもどる) ---------- */
  var TV={x:459,y:379,w:431,h:230,W:1536,H:960};   /* 背景 singapore-karaoke-room-v1.png(1536x960)のテレビの画面(紫の面)。差し替え時はここも合わせる */
  var ZMS=700;
@@ -96,14 +94,14 @@ var BOX=/*BOXDATA*/null;
   if(!st)return;cancelAnimationFrame(st.raf);st.raf=0;
   if(st.au){try{st.au.pause();st.au.removeAttribute('src');st.au.load()}catch(e){}st.au=null}
   if(st.v){try{st.v.pause();st.v.removeAttribute('src');st.v.load()}catch(e){}st.v=null}}
- /* ---------- 宣伝の掛け合い(ルル→キング)。入るたびに最初の1曲のあとだけ。「Next ▶」で飛ばせる ---------- */
+ /* ---------- 宣伝の掛け合い(ルル→キング)。入るたびに最初の1曲のあとだけ。メッセージ欄のタップ(▼)で飛ばせる(タスク240) ---------- */
+ try{$('msg').addEventListener('click',function(){if(st&&st.ph==='ad'&&st.adOut)st.adOut()})}catch(e){}
  function ad(){
   if(st.adShown){menu(false);return}
   st.adShown=true;var my=st.my,p=$('panel');p.innerHTML='';st.ph='ad';
-  var nx=document.createElement('button');nx.type='button';nx.className='btn sub';nx.id='boxAdNext';nx.textContent='Next ▶';p.appendChild(nx);
-  var moved=false;
-  function out(){if(moved||!alive(my))return;moved=true;quiet();menu(false)}
-  nx.addEventListener('click',out);
+  var moved=false;   /* タスク240: 自動で進む掛け合いなので Next ボタンは置かない。▼ を出し、メッセージ欄のタップで飛ばす(全場面の決まり) */
+  function out(){if(moved||!alive(my))return;moved=true;st.adOut=null;try{$('tapHint').textContent=''}catch(e){}quiet();menu(false)}
+  st.adOut=out;try{$('tapHint').textContent='▼'}catch(e){}
   (function line(i){
    if(!alive(my)||st.ph!=='ad'||moved)return;
    if(i>=BOX.ad.length){setTimeout(out,500);return}

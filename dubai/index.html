@@ -1551,8 +1551,8 @@ function showCue(){
  demo.addEventListener('click',playDemo);
  var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);panel.appendChild(row);fitCue(card);requestAnimationFrame(function(){fitCue(card)});
  setupAction(act,stat,toks,spans,T);
- if(blind&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
- else if(PREF.silent&&!blind&&!G.camp&&!T.diag&&!(typeof f2==='function'&&f2()&&T.pk))later(400,playDemo);   /* タスク148: 無声(単語タップ)は、自動再生のおてほんのあとに並べる */
+ if(blind&&!(T.smp240||(typeof f2==='function'&&f2()&&T.pk)))later(400,playDemo);   /* 耳学モード: 自分の番の冒頭でお手本が自動で流れ、流れ終わったらマイクが開く(音声を先に流した場面の直後は重ねない) */
+ else if(PREF.silent&&!blind&&!G.camp&&!T.diag&&!(T.smp240||(typeof f2==='function'&&f2()&&T.pk)))later(400,playDemo);   /* タスク148: 無声(単語タップ)は、自動再生のおてほんのあとに並べる */
  else if(SR&&!PREF.silent)later(500,function(){if(G.kick)G.kick()});
  if(!G.camp)addHelp(T)}
 /* ---------- 発音チェック: 目標の文と「聞こえた文字」を単語ごとに比べる ---------- */

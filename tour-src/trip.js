@@ -1212,7 +1212,7 @@ var TRIP=(function(){
    b.addEventListener('click',function(ev){ev.stopPropagation();pick(q[0])});['focus','pointerenter'].forEach(function(e){b.addEventListener(e,function(){sel(i)})});
    box.appendChild(b);bs.push(b)});
   o.appendChild(box);document.addEventListener('keydown',kd,true);sel(0);try{bs[0].focus({preventScroll:true})}catch(e){}
-  say(ASK210.q+' '+ASK210.stay+' '+ASK210.go)}
+  say(ASK210.q)}   /* タスク240: 選択肢は文字だけ。問いかけだけを出す */
  function stayAnswer(k,cb){
   var s=S(),c=s.c;
   if(k==='go'&&canDepart()){c.ans='go';save();stayGo(cb);return}

@@ -22,7 +22,7 @@ function boot(file,opt){
  function run(maxMs){const end=now+maxMs;let n=0;while(Q.length&&n<5000){Q.sort((a,b)=>a.t-b.t||a.id-b.id);if(Q[0].t>end)break;const x=Q.shift();now=x.t;n++;try{x.fn()}catch(e){errs.push('timer: '+String(e&&e.message||e))}}if(now<end)now=end}
  /* 押せるボタン(作られた要素を全部覚える) */
  const made=[];
- function mkEl(tag){const o={tagName:String(tag).toUpperCase(),gone:0,l:{},kids:[],style:{},dataset:{},className:'',textContent:'',
+ function mkEl(tag){const o={tagName:String(tag).toUpperCase(),gone:0,l:{},kids:[],style:{},dataset:{},className:'',textContent:'',lastElementChild:null,previousElementSibling:null,offsetParent:null,offsetHeight:0,isConnected:false,
   classList:{add(){},remove(){},toggle(){},contains(){return false}},
   addEventListener(t,f){(o.l[t]=o.l[t]||[]).push(f)},removeEventListener(){},
   click(){(o.l.click||[]).slice().forEach(f=>f({stopPropagation(){},preventDefault(){},target:p}))},
@@ -32,7 +32,7 @@ function boot(file,opt){
   const p=new Proxy(o,{get(t,k){if(k in t)return t[k];return stub('el.'+String(k))},set(t,k,v){t[k]=v;return true}});made.push(p);return p}
  const doc=stub('document');doc.getElementById=id=>stub('#'+id);doc.querySelector=()=>stub('q');doc.querySelectorAll=()=>[];doc.readyState='complete';doc.fonts=undefined;
  doc.createElement=mkEl;
- const ids={};doc.getElementById=id=>id==='panel'?(ids[id]=ids[id]||mkEl('div')):stub('#'+id);   /* 場面のボタンの置き場(panel)だけ、中を調べられる作り物にする */
+ const ids={};doc.getElementById=id=>(id==='panel'||id==='msg'||id==='tapHint')?(ids[id]=ids[id]||mkEl('div')):stub('#'+id);   /* タスク240: 自動で進む行の ▼ とメッセージ欄のタップも作り物に */   /* 場面のボタンの置き場(panel)だけ、中を調べられる作り物にする */
  const spoken=[],shown=[],errs=[];
  const synth={speak(u){spoken.push({how:'speechSynthesis',text:String(u&&u.text||'')})},cancel(){},pause(){},resume(){},getVoices(){return []},speaking:false,pending:false,addEventListener(){}};
  const ctx={console:{log(){},warn(){},error(){},info(){}},localStorage,document:doc,navigator:{userAgent:'node',language:'ja'},
@@ -54,6 +54,7 @@ function boot(file,opt){
  try{ev("sayVoiced=function(t,r,p,d,w){__rec218('sayVoiced',t,w,d)};sayNative=function(t,r,p,d,w){__rec218('sayNative',t,w,d)};"
    +"setMsgInstant=(function(o){return function(t,w){__smi218(t,w);try{return o.apply(this,arguments)}catch(e){}}})(setMsgInstant)")}catch(e){errs.push('hook: '+e.message)}
  return {ctx,ev,run,made,spoken,shown,errs,clock:()=>now,
+  tap(){const h=ids.tapHint;if(h&&h.textContent==='▼'&&ids.msg){ids.msg.click();return true}return false},   /* タスク240: ▼ が出ている行はメッセージ欄のタップで先へ */
   press(label,cls){for(let i=made.length-1;i>=0;i--){const e=made[i];if(e.tagName==='BUTTON'&&!e.gone&&String(e.textContent).indexOf(label)>=0&&(!cls||String(e.className).indexOf(cls)>=0)&&(e.l.click||[]).length){e.gone=1;e.click();return true}}return false}};
 }
 const ROOT=process.argv[2];
@@ -68,8 +69,8 @@ function nbo(name,slot,start){
  c('window.__dreamRoom=function(cb){cb()}');
  const before=B.spoken.length;let err=null;
  try{start(c,B)}catch(e){err=String(e&&e.message||e)}
- /* 台詞を最後まで進める(自動で進むのを待ち、止まっていれば「つぎへ」「GO！」を押す) */
- for(let k=0;k<60;k++){B.run(12000);if(!(B.press('GO！')||B.press('つぎへ')))B.run(30000)}
+ /* 台詞を最後まで進める(自動で進むのを待ち、止まっていれば「つぎへ」「GO！」を押すか、▼ のメッセージ欄をタップする) */
+ for(let k=0;k<60;k++){B.run(12000);if(!(B.press('GO！')||B.press('つぎへ')||B.tap()))B.run(30000)}
  const Q=B.ctx.__quiet218;
  out.nbo[name]={slot,err,errs:B.errs.slice(0,5),spoken:B.spoken.slice(before),shown:B.shown.map(x=>x.text),isQuiet:Q?Q.scene(name.split('@')[0]):null};
  return B}

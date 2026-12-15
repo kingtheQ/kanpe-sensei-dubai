@@ -10,7 +10,7 @@ function f2(){var S=G.scene;return !!(S&&S.d&&S.d.flow2&&!G.camp)}
 if(typeof CT!=='undefined'){CT.mpesa=['m','pesa'];CT.empesa=['m','pesa']}   /* 音声認識が M-Pesa を1語に聞く場合の保険(実機で未確認) */
 var CARDICO={card:'💳',cash:'💵',mpesa:'📱'};
 /* ---- 0. タスク192: カードは「初めての種類の選択」だけ。種類(T.ck)は台本の cardlabel_data.py で決める(支払い・座席・注文など約20種)。
-   カードを出して選んだ種類は端末(save.ck)に記録し、同じ種類の2回目以降は、カードを出さずに既存の▶選択(英文だけ・読み上げ)で選ぶ。
+   カードを出して選んだ種類は端末(save.ck)に記録し、同じ種類の2回目以降は、カードを出さずに既存の▶選択(英文だけ・読み上げなし・タスク240)で選ぶ。
    裏の反応時間の測定(forkNote)は、カードを出す場面だけ従来どおり。▶の場面では測らない。 ---- */
 function ckSeen(k){if(window.__CARDALL)return false;return !!(k&&save.ck&&typeof save.ck==='object'&&save.ck[k]===1)}   /* __CARDALL=1: 点検・テスト用。いつもカードを出す(window.__CHK と同じ位置づけ。ふつうの遊びでは立たない) */
 function ckMark(k){if(!k)return;if(!save.ck||typeof save.ck!=='object'||Array.isArray(save.ck))save.ck={};if(save.ck[k]!==1){save.ck[k]=1;storeSave()}}
@@ -24,7 +24,7 @@ function cardsOpts(T){
   b.addEventListener('click',function(){cardPick(T,o,performance.now()-t0)});box.appendChild(b)});
  panel.appendChild(box);
  later(LIMIT,function(){if(G.sid===sid&&G.phase==='opts'&&!T.fk){T.fk=1;forkNote(T,'timeout',LIMIT)}})}
-/* ---- 1b. 2回目以降の同じ種類: カードを出さず、既存の▶選択(世界マップの搭乗ゲートと同じ表示。英文だけ・順に読み上げ・日本語なし)。
+/* ---- 1b. 2回目以降の同じ種類: カードを出さず、既存の▶選択(世界マップの搭乗ゲートと同じ表示。英文だけ・読み上げなし(タスク240)・日本語なし)。
    選んだあとは今までと同じ(見本の音声→カンペ→声に出す)。M-Pesa・支払いの演出も同じ cardPick が受け持つ。反応時間は測らない。 ---- */
 function arrowOpts(T){
  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var sid=G.sid;
@@ -35,8 +35,7 @@ function arrowOpts(T){
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- if(sch213())return;   /* タスク213: 先生との会話(英語スクール)では、選択肢を読み上げない。選んだらすぐ先生が答える(cardPick) */
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ /* タスク240(キング 2026-12-15「選択肢は文字だけ見せ、1つずつ発音させない。選んだあとに選んだ文だけ発音する」): 読み上げない */}
 /* タスク213(キング実機 2026-12-14「選択肢は発音されてから選ぶのが通常だが、先生との会話の選択では発音はいらない。選んだらすぐ進む」):
    英語スクールの先生の場面(d.school)だけ、選んだあとの「見本の音声→カンペ→声に出す」を飛ばし、すぐ先生の一言(rep)へ進む。選んだ文は記録(S.pick・T.cue)に残す。ほかの場面は今までどおり */
 function sch213(){var S=G.scene;return !!(S&&S.d&&S.d.school)}
@@ -51,8 +50,11 @@ function cardPick(T,o,ms){
  if(sch213()&&!o.then){G.phase='pass';G.tries=0;clearPanel();later((window.gap213?gap213('pick',0):0),advance);return}
  sampleThenCue(T)}
 /* ---- 2. カードを押したら、見本の英語が音声だけで流れる(文字は出さない)→ そのあとカンペ(文字)が出る ---- */
+/* タスク240: ▶で選んだあとは、どの場面でも「選んだ文だけ」を見本の音声で1回流してからカンペへ(cardPick と同じ)。
+   先生との会話(sch213)だけは213のとおり見本を流さない */
+function pick240(T){if(sch213())showCue();else sampleThenCue(T)}
 function sampleThenCue(T){
- G.phase='sample';clearPanel();var sid=G.sid,fired=false;
+ T.smp240=1;G.phase='sample';clearPanel();var sid=G.sid,fired=false;
  var ic=el('div','jsample','🔊');ic.setAttribute('aria-hidden','true');panel.appendChild(ic);
  function go(){if(fired||G.sid!==sid||G.phase!=='sample')return;fired=true;later((window.gap213?gap213('sample',350):350),function(){if(G.phase==='sample')showCue()})}
  sayD(cueText(T.cue),.9,1,gd(go));

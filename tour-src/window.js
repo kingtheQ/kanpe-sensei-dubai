@@ -116,7 +116,7 @@ function winMemoBuild(){
  DLG.win_memo={who:'Desk agent',story:1,bg:'tdesk',sp:'desk_rtw',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'The Round the World desk.',win:1,auto:1,words:[],lines:L,ja:1};
  return true}
 
-/* 分かれ目(▶): 英文だけを出して読み上げる。選んだ文をそのまま言う */
+/* 分かれ目(▶): 英文だけを出す(読み上げない・タスク240)。選んだ文だけ見本の音声で流し、そのまま言う */
 function winOpts(T){
  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var S=G.scene,sid=G.sid;
  var box=el('div','dqbox'),bs=[];
@@ -126,12 +126,12 @@ function winOpts(T){
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=T.opts.length)return;sel(i);say(cueText(T.opts[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ /* タスク240(キング 2026-12-15「選択肢は文字だけ見せ、1つずつ発音させない。選んだあとに選んだ文だけ発音する」): 読み上げない */}
 function pickOpt(T,o){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  S.pick=o.k;T.pk=o.k;T.cue=o.y;T.cueJp=o.jp;if(o.rep)T.rep=o.rep;
  winMark(S.vid,o);if(o.memo)winMemo(o.memo);
- showCue()}
+ pick240(T)}
 function winMark(vid,o){
  var W=save.win;if(!W)return;if(!W.m)W.m={};delete W.m[vid];
  if(o.mt)W.m[vid]={t:o.mt,why:o.why||''};if(o.cont)W.cont=o.cont;if(o.tk)W.pick=o.tk;storeSave()}

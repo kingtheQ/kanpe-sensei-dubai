@@ -645,35 +645,35 @@ function ARTframe(S,A0,dt){
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
  /* 窓口の係官(入国審査): 頭と肩だけ見せる(窓口の台の高さで切る)。話し相手の窓口は、話すとき小さくうなずいて「…」を出す。そのほかの窓口もゆっくり小さく動く */
  if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null;
-  cf.booths.forEach(function(b,bi){var ov=b.by&&b.by[artSpKey()],im2=exi[ov||((lead&&b.sw)?b.sw:b.n)],bw=im2.naturalWidth,bob2=b.lead&&speaker&&spSay?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
+  cf.booths.forEach(function(b,bi){var ov=b.by&&b.by[artSpKey()],im2=exi[ov||((lead&&b.sw)?b.sw:b.n)],bw=im2.naturalWidth,bob2=b.lead&&speaker&&SAYN240()?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
    var bsc=ov?(b.so||0):(b.s||0);   /* タスク142: so=話し相手専用の絵(by)の倍率 */
    if(bsc){var dw=Math.round(bw*bsc),dh=Math.round(im2.naturalHeight*bsc),vis=Math.min(b.clip-by0,dh);   /* 倍率つきの窓口(タスク064): 最近傍で拡大縮小し、頭と肩だけ(clip の高さで切る) */
     ca.drawImage(im2,0,0,bw,vis/bsc,Math.round(b.x-dw/2),by0,dw,vis);
-    if(b.lead&&speaker&&spSay)pb=[b.x+Math.round(dw*.4),b.top-18];return}
+    if(b.lead&&speaker&&SAYN240())pb=[b.x+Math.round(dw*.4),b.top-18];return}
    ca.drawImage(im2,0,0,bw,b.clip-by0,x0,by0,bw,b.clip-by0);
-   if(b.lead&&speaker&&spSay)artBubble(b.x+Math.round(bw*.4),b.top-18)});
+   if(b.lead&&speaker&&SAYN240())artBubble(b.x+Math.round(bw*.4),b.top-18)});
   if(cf.glass){ca.fillStyle=cf.glass.c;cf.glass.r.forEach(function(q){ca.fillRect(q[0],q[1],q[2],q[3])})}   /* ガラス越し(タスク064): 係官の上にガラスの薄い色を重ねる(正本プレビューと同じ)。「…」はガラスの手前 */
   if(pb)artBubble(pb[0],pb[1])}
- if(cf.vbubble&&!cf.booths&&spSay&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
+ if(cf.vbubble&&!cf.booths&&SAYN240()&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
  if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
-  var cw=spr.naturalWidth,cy=ctop+(spSay&&Math.floor(t*6)%2?-3:0),cx3=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
-  ca.drawImage(spr,0,0,cw,(cf.npc.clip-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,cf.npc.clip-cy);if(spSay)artBubble(cx3+Math.round(dw3*.3),ctop-18)}
- else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(spSay&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
+  var cw=spr.naturalWidth,cy=ctop+(SAYN240()&&Math.floor(t*6)%2?-3:0),cx3=cf.npc.x+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
+  ca.drawImage(spr,0,0,cw,(cf.npc.clip-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,cf.npc.clip-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
+ else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
-  var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6*nz2);if(nz2!==1)artSprH(spr,spx,spy,Math.round(spr.naturalHeight*nz2),false);else artSpr(spr,spx,spy,false);if(spSay)artBubble(spx+Math.round(spw*nz2*.3),spy-Math.round(spr.naturalHeight*nz2)-18)}
+  var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6*nz2);if(nz2!==1)artSprH(spr,spx,spy,Math.round(spr.naturalHeight*nz2),false);else artSpr(spr,spx,spy,false);if(SAYN240())artBubble(spx+Math.round(spw*nz2*.3),spy-Math.round(spr.naturalHeight*nz2)-18)}
  else if(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]&&cf.npc){var nm=speaker.m[0][0],np=speaker.m[0][1],px=cf.npc.px*(cf.big2?2:1),nw=nm[0].length*px,nh=nm.length*px;
   var sway=Math.round(Math.sin(t*1.3)*2),nx=cf.npc.x-nw/2+sway+(cf.npc.slide?spX*2:0);
-  if(cf.npc.clip){var cyc=t%7.5,wr=cyc>4&&cyc<6,ny=cf.npc.top,hb=wr?10:0,bob=spSay&&Math.floor(t*6)%2?-3:0;
+  if(cf.npc.clip){var cyc=t%7.5,wr=cyc>4&&cyc<6,ny=cf.npc.top,hb=wr?10:0,bob=SAYN240()&&Math.floor(t*6)%2?-3:0;
    var head=nm.slice(0,6).map(function(r){return wr?r.replace(/e/g,'s'):r}),body=nm.slice(6);
    artSpA(body,np,nx,ny+6*px,px,cf.npc.clip);artSpA(head,np,nx,ny+hb+bob,px,0);
    if(wr){ca.fillStyle='#4a4a52';ca.fillRect(1140+Math.round((t*38)%36),399,14,3)}
-   if(spSay)artBubble(nx+nw*.8,ny-18)}
-  else if(cf.z3&&nm.length>8){var nb3=Math.floor(t*1.6+.25)%2?-BOB/2:0,zr=artZ3(nm.length,px),ny2=B-zr.h+nb3+(spSay&&Math.floor(t*6)%2?-3:0);if(cf.npcP&&cf.npcP[artSpKey()]&&cf.npcP[artSpKey()].x!=null)nx=cf.npcP[artSpKey()].x-nw/2+sway+(cf.npc.slide?spX*2:0);artShadow(nx+nw/2,B,nw*.6);artSpZ(nm,np,nx,ny2,px,zr.y);   /* タスク159: ドット人形も3ゾーン(頭6行は無加工・胴×0.9・足で全体1.9頭身) */
-   if(spSay)artBubble(nx+nw*.8,ny2-18)}
-  else{var nb=Math.floor(t*1.6+.25)%2?-BOB/2:0,ny2=B-nh+nb+(spSay&&Math.floor(t*6)%2?-3:0);artShadow(nx+nw/2,B,nw*.6);artSpA(nm,np,nx,ny2,px,0);
-   if(spSay)artBubble(nx+nw*.8,ny2-18)}}
+   if(SAYN240())artBubble(nx+nw*.8,ny-18)}
+  else if(cf.z3&&nm.length>8){var nb3=Math.floor(t*1.6+.25)%2?-BOB/2:0,zr=artZ3(nm.length,px),ny2=B-zr.h+nb3+(SAYN240()&&Math.floor(t*6)%2?-3:0);if(cf.npcP&&cf.npcP[artSpKey()]&&cf.npcP[artSpKey()].x!=null)nx=cf.npcP[artSpKey()].x-nw/2+sway+(cf.npc.slide?spX*2:0);artShadow(nx+nw/2,B,nw*.6);artSpZ(nm,np,nx,ny2,px,zr.y);   /* タスク159: ドット人形も3ゾーン(頭6行は無加工・胴×0.9・足で全体1.9頭身) */
+   if(SAYN240())artBubble(nx+nw*.8,ny2-18)}
+  else{var nb=Math.floor(t*1.6+.25)%2?-BOB/2:0,ny2=B-nh+nb+(SAYN240()&&Math.floor(t*6)%2?-3:0);artShadow(nx+nw/2,B,nw*.6);artSpA(nm,np,nx,ny2,px,0);
+   if(SAYN240())artBubble(nx+nw*.8,ny2-18)}}
  /* 歩いて入ってくる(ゆっくり一定の速さ)。ルルが左・キングが右でそろって止まる。人物は足もとの高さの順に重ねて描く(奥から手前) */
  /* タスク159: 歩いて入る距離は最大 ARTWALK(180px)。画面の外から長く歩くと、最初の発話ターンでもまだ端で切れていた(156の要確認。PM判定=意図した配置ではない)。止まる位置は今までどおり */
  var dir=cf.dir||1,sp=room?260:150,dist=cf.dist||Math.min(dir>0?cf.king+150:AW+150-cf.king,ARTWALK),walked=Math.min(dist,sp*te),walking=walked<dist-.5,sh=dist-walked;
@@ -686,14 +686,14 @@ function ARTframe(S,A0,dt){
  if(!cf.nosuit)L.push({by:B,f:function(){if(cf.suitImg){var si=exi[cf.suitImg.n];ca.drawImage(si,Math.round(cf.suitImg.x-si.naturalWidth/2),B-si.naturalHeight)}else artSuit(cf.suit-dir*sh,B,big)}});
  if(OUT.lvis)L.push({by:B,f:function(){var ly=0,limg;
   if(walking){var lf=Math.floor(te/.2)%4;limg=im[['lulu-walk-a','lulu-walk-b','lulu-walk-c','lulu-walk-b'][lf]];ly=lf%2?-BOB:0}
-  else{limg=im['lulu-idle'];ly=Math.floor(t*1.6+.5)%2?-BOB:0}
+  else{limg=im['lulu-idle'];ly=(Math.floor(t*1.6+.5)%2?-BOB:0)+(SAYL240()&&Math.floor(t*6)%2?-3:0)}   /* タスク240: 話すあいだ(声・文字だけ)ルルも小さくゆれる */
   if(luHelp&&!walking)ly-=Math.floor(t*7)%2?10:0;
   var lk=cf.lh?cf.lh/limg.naturalHeight:1;artShadow(lx,B,shw*.8*lk);artLit('lulu',lx,B+ly,limg.naturalWidth*(cf.lh?cf.lh/limg.naturalHeight:1),cf.lh||limg.naturalHeight,function(){if(cf.lh)artSprH(limg,lx,B+ly,cf.lh,walking&&dir<0);else artSpr(limg,lx,B+ly,walking&&dir<0)});   /* ルルの歩きのコマは右向き。左へ歩くときだけ反転。lh=表示の高さ(085-I) */
-  if(luTalk&&spSay&&!walking)artBubble(lx+20,B-(cf.lh||limg.naturalHeight)-26);
+  if(SAYL240()&&!walking)artBubble(lx+20,B-(cf.lh||limg.naturalHeight)-26);
   if(luHelp&&!walking){ca.fillStyle='#e8452c';ca.font='800 26px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('♪',lx+(cf.lh?cf.lh/limg.naturalHeight:1)*limg.naturalWidth*.5,B-(cf.lh||limg.naturalHeight)-12)}}});
  if(OUT.hvis)L.push({by:B,f:function(){var ky=0,kimg;
   if(walking){var kf=Math.floor(te/.32)%2;kimg=im[kf?'king-walk-b':'king-walk-a'];ky=kf?-BOB:0}
-  else{kimg=im['king-idle'];ky=Math.floor(t*1.6)%2?-BOB:0}
+  else{kimg=im['king-idle'];ky=(Math.floor(t*1.6)%2?-BOB:0)+kbob240()}   /* タスク240: 文字だけの行を読むあいだ、キングも小さくゆれる */
   var kh=(walking&&(cf.walkH||(cf.big2?280:0)))||cf.kh;artShadow(kx,B,shw*(cf.kh?cf.kh/kimg.naturalHeight:1));if(kh)artSprH(kimg,kx,B+ky,kh,walking&&dir>0);else artSpr(kimg,kx,B+ky,walking&&dir>0)}});   /* 右へ歩くときは、元の左向きのコマを左右反転(左へ歩くときは元のまま) */
  L.sort(function(a,b){return a.by-b.by});for(var li=0;li<L.length;li++)L[li].f();
  return true}
@@ -751,19 +751,19 @@ function artSeat(H,im,exi,S){
  (function(){var x=Math.round(H.lulu.x),y=Math.round(H.lulu.y-ld),w=Math.round(li.naturalWidth*H.lulu.s),h=Math.round(li.naturalHeight*H.lulu.s);artLit('lulu',x+w/2,y+h,w,h,function(){ca.drawImage(li,x,y,w,h)})})();
  ca.drawImage(ki,Math.round(H.king.x),Math.round(H.king.y-kd),Math.round(ki.naturalWidth*H.king.s),Math.round(ki.naturalHeight*H.king.s));
  ca.restore();
- var ci=exi[H.ca.n];if(!ci)return;var cw=Math.round(ci.naturalWidth*H.ca.s),chh=Math.round(ci.naturalHeight*H.ca.s),hop=spSay&&Math.floor(t*6)%2?-4:0,cx=Math.round(H.ca.x-cw/2),cy=H.ca.by-chh+hop+(Math.floor(t*1.3)%2?-2:0);
+ var ci=exi[H.ca.n];if(!ci)return;var cw=Math.round(ci.naturalWidth*H.ca.s),chh=Math.round(ci.naturalHeight*H.ca.s),hop=SAYN240()&&Math.floor(t*6)%2?-4:0,cx=Math.round(H.ca.x-cw/2),cy=H.ca.by-chh+hop+(Math.floor(t*1.3)%2?-2:0);
  ca.drawImage(ci,cx,cy,cw,chh);
- if(spSay)artBubble(cx+Math.round(cw*.2),cy-20)}
+ if(SAYN240())artBubble(cx+Math.round(cw*.2),cy-20)}
 /* 機内食の場面(タスク048): 背景の絵そのまま。ルルが話しているとき、ルルの頭の上に「…」 */
-function artMeal(M){artLitPoly('lulu',ARTMEALLULU);if(luTalk&&spSay)artBubble(M.bubble.x,M.bubble.y)}
+function artMeal(M){artLitPoly('lulu',ARTMEALLULU);if(SAYL240())artBubble(M.bubble.x,M.bubble.y)}
 /* 賢者の広間を描く(タスク040)。歩かない。足と影は動かさず、上半身だけ小さく揺れる(タスク037)。話しているとき「…」を出す */
 function artSway(img,cx,by,d){var w=img.naturalWidth,h=img.naturalHeight,x=Math.round(cx-w/2),y=by-h,cut=Math.round(h*.58);
  ca.drawImage(img,0,0,w,cut,x,y-d,w,cut+d);   /* 上半身: 上へd画素のばす(足側は動かない) */
  ca.drawImage(img,0,cut,w,h-cut,x,y+cut,w,h-cut)}   /* 腰から下: 固定 */
 /* ホテルのロビー・通常版(タスク066): 受付カウンターの向こうのスタッフ。頭と肩〜カウンターの上(clip)まで描き、腰より上だけ小さく揺れる。話しているとき「…」を出す */
 function artClerk(C,exi){var im=exi[C.n];if(!im||im.bad||!artOKimg(im))return;
- artCounterNpc(im,C.x,C.top-(spSay&&Math.floor(t*6)%2?3:0),C.clip,Math.floor(t*.8)%2?3:0);
- if(spSay&&speaker)artBubble(C.x+Math.round(im.naturalWidth*.3),C.top-18)}
+ artCounterNpc(im,C.x,C.top-(SAYN240()&&Math.floor(t*6)%2?3:0),C.clip,Math.floor(t*.8)%2?3:0);
+ if(SAYN240()&&speaker)artBubble(C.x+Math.round(im.naturalWidth*.3),C.top-18)}
 /* プールサイドのステージ(タスク066)。歌手・観客・ルル・キングを足もとの浅い順(奥→手前)に重ねて描く。足と影は動かさず、上半身だけ小さく揺れる(037)。
    歌手: 歌っていない間は正面(f)、テーマ曲が鳴っているあいだは拍ごとに歌う絵(a/b)を切りかえる。♪は歌っているあいだだけ頭の上をのぼる */
 function artStage(H,exi){var L=[],sg=H.singer,fi=exi[sg.f],ai=exi[sg.a],bi=exi[sg.b],i;
@@ -772,11 +772,11 @@ function artStage(H,exi){var L=[],sg=H.singer,fi=exi[sg.f],ai=exi[sg.a],bi=exi[s
  (H.people||[]).forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;
   L.push({by:q.by,f:function(){artShadowP(q.x,q.by,q.sw||Math.round(im.naturalWidth*1.2));artSway(im,q.x,q.by,artSwayD(qi*.37+.2,1))}})});
  if(sim&&!sim.bad&&artOKimg(sim))L.push({by:sg.by,f:function(){artShadow(sg.x,sg.by,sg.sw||sim.naturalWidth*.6,.45);artSway(sim,sg.x,sg.by,pl?0:(Math.floor(t*.8)%2?3:0));
-  if(spSay&&speaker)artBubble(sg.x+Math.round(sim.naturalWidth*.3),sg.by-sim.naturalHeight-18);
+  if(SAYN240()&&speaker)artBubble(sg.x+Math.round(sim.naturalWidth*.3),sg.by-sim.naturalHeight-18);
   if(sg.notes&&pl){for(var nq=0;nq<3;nq++){var np2=(t*.45+nq/3)%1;ca.globalAlpha=np2<.65?1:(1-np2)/.35;ca.font='800 44px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.lineJoin='round';ca.lineWidth=7;ca.strokeStyle='#05070f';ca.fillStyle='#ffe9a8';
    var nx2=sg.x+28+nq*30+Math.round(Math.sin(t*2+nq*2)*8),ny2=sg.by-sim.naturalHeight-16-np2*70,nc=nq%2?'♫':'♪';ca.strokeText(nc,nx2,ny2);ca.fillText(nc,nx2,ny2)}ca.globalAlpha=1}}});
  var lu=exi[H.lulu.n],kg=exi[H.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
- if(OUT.lvis&&lu&&!lu.bad)L.push({by:H.lulu.by,f:function(){artShadow(H.lulu.x,H.lulu.by,H.lulu.rx||29);artLit('lulu',H.lulu.x,H.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,H.lulu.x,H.lulu.by,ld)});if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-lu.naturalHeight-26)}});
+ if(OUT.lvis&&lu&&!lu.bad)L.push({by:H.lulu.by,f:function(){artShadow(H.lulu.x,H.lulu.by,H.lulu.rx||29);artLit('lulu',H.lulu.x,H.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,H.lulu.x,H.lulu.by,ld)});if(SAYL240())artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-lu.naturalHeight-26)}});
  if(OUT.hvis&&kg&&!kg.bad)L.push({by:H.king.by,f:function(){artShadow(H.king.x,H.king.by,H.king.rx||36);artSway(kg,H.king.x,H.king.by,kd)}});
  if(H.spot)artSpot(sg,1);   /* 光の円錐と足もとの光だまり: 人物より先(下)に描く → 観客・ルル・キング・歌手を隠さない */
  L.sort(function(a,b){return a.by-b.by});for(i=0;i<L.length;i++)L[i].f();
@@ -844,17 +844,17 @@ function artHall(H,exi,S){var g=H.globe,gi=g&&artImg(g.img);
  if(g&&artOKimg(gi)){var f=Math.floor(t/(g.period/g.n))%g.n;ca.drawImage(gi,f*g.fw,0,g.fw,g.fw,g.x,g.y,g.fw*g.z,g.fw*g.z)}   /* 球だけ回す(NEAREST。ぼかさない) */
  var sg=H.sage&&exi[H.sage.n],lu=exi[H.lulu.n],kg=exi[H.king.n],sd=Math.floor(t*.8)%2?3:0,ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  if(sg){artShadow(H.sage.x,H.sage.by,sg.naturalWidth*.6,.45);artSway(sg,H.sage.x,H.sage.by,sd);
-  if(spSay&&speaker)artBubble(H.sage.x+Math.round(sg.naturalWidth*.3),H.sage.by-sg.naturalHeight-18);
+  if(SAYN240()&&speaker)artBubble(H.sage.x+Math.round(sg.naturalWidth*.3),H.sage.by-sg.naturalHeight-18);
   /* 歌っているあいだ(テーマ曲が鳴っているあいだ)だけ、音符が歌手の頭の上をのぼって消える(タスク049) */
   if(H.notes&&typeof songPlaying==='function'&&songPlaying()){for(var nq=0;nq<3;nq++){var np2=(t*.45+nq/3)%1;ca.globalAlpha=np2<.65?1:(1-np2)/.35;ca.font='800 44px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.lineJoin='round';ca.lineWidth=7;ca.strokeStyle='#05070f';ca.fillStyle='#ffe9a8';
    var nx2=H.sage.x+28+nq*30+Math.round(Math.sin(t*2+nq*2)*8),ny2=H.sage.by-sg.naturalHeight-16-np2*70,nc=nq%2?'♫':'♪';ca.strokeText(nc,nx2,ny2);ca.fillText(nc,nx2,ny2)}ca.globalAlpha=1}}
  else if(H.clerk)artClerk(H.clerk,exi);
  else if(H.staff&&artGateStaff(H.staff,exi,S)){}
- else if(H.bubble&&spSay&&speaker)artBubble(H.bubble.x,H.bubble.y);   /* 相手を絵に出さない場面(羽田のゲート): 声のぬしの場所に「…」 */
+ else if(H.bubble&&SAYN240()&&speaker)artBubble(H.bubble.x,H.bubble.y);   /* 相手を絵に出さない場面(羽田のゲート): 声のぬしの場所に「…」 */
  if(OUT.lvis){if(H.lulu.h){if(H.lulu.sh)artShadow(H.lulu.x,H.lulu.by,H.lulu.sh);artLit('lulu',H.lulu.x,H.lulu.by,H.lulu.w,H.lulu.h+3,function(){artSwayZ(lu,H.lulu.x,H.lulu.by,ld,H.lulu.w,H.lulu.h)});   /* 大きさ指定の後ろ姿(077b): 影なし・素材を拡大して置く(dep の w/h と同じ作法) */
-   if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-H.lulu.h-26)}
+   if(SAYL240())artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-H.lulu.h-26)}
   else{artShadow(H.lulu.x,H.lulu.by,H.lulu.rx||29);artLit('lulu',H.lulu.x,H.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,H.lulu.x,H.lulu.by,ld)});
-  if(luTalk&&spSay)artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-lu.naturalHeight-26)}}
+  if(SAYL240())artBubble(H.lulu.x+(H.lulu.bx||20),H.lulu.by-lu.naturalHeight-26)}}
  if(OUT.hvis){if(H.king.h){if(H.king.sh)artShadow(H.king.x,H.king.by,H.king.sh);artSwayZ(kg,H.king.x,H.king.by,kd,H.king.w,H.king.h)}
   else{artShadow(H.king.x,H.king.by,H.king.rx||36);artSway(kg,H.king.x,H.king.by,kd)}}}
 /* チケット売り場を描く(タスク041)。歩かない。足と影は動かさず、上半身だけ小さく揺れる(037)。係員は話しているとき「…」を出す。
@@ -863,7 +863,7 @@ function artHall(H,exi,S){var g=H.globe,gi=g&&artImg(g.img);
 function artGateStaff(St,exi,S){var k=artSpKey(),n=k&&St.sp[k],v=String(S&&S.vid||'');if(!n||(St.skip||[]).indexOf(v)>=0)return false;
  var im=exi[n];if(!im||im.bad||!artOKimg(im))return false;var z=St.z||1,w=Math.round(im.naturalWidth*z),h=Math.round(im.naturalHeight*z),sd=Math.floor(t*.8)%2?3:0;
  artShadowP(St.x,St.by,Math.round(w*1.1));artSwayZ(im,St.x,St.by,sd,w,h);
- if(spSay&&speaker)artBubble(St.x+Math.round(w*.3),St.by-h-18);return true}
+ if(SAYN240()&&speaker)artBubble(St.x+Math.round(w*.3),St.by-h-18);return true}
 function artTicket(H,exi,S){
  var rt=!!(S.d&&S.d.bg==='rtmap');
  if(rt&&!S.rtFail){try{ca.save();artRoute(H.route,S);ca.restore()}catch(e){S.rtFail=1;try{ca.restore()}catch(e2){}ca.globalAlpha=1}}
@@ -874,9 +874,9 @@ function artTicket(H,exi,S){
  var cw=cl.naturalWidth,chh=cl.naturalHeight,cx=Math.round(H.clerk.x-cw/2),cut=Math.round(chh*.58),vis=H.clerk.clip-H.clerk.top;   /* vis=見える高さ(カウンターの高さまで) */
  ca.drawImage(cl,0,0,cw,Math.min(cut,vis),cx,H.clerk.top-sd,cw,Math.min(cut,vis)+sd);
  if(vis>cut)ca.drawImage(cl,0,cut,cw,vis-cut,cx,H.clerk.top+cut,cw,vis-cut);
- if(spSay&&speaker)artBubble(H.clerk.x+Math.round(cw*.3),H.clerk.top-18);
+ if(SAYN240()&&speaker)artBubble(H.clerk.x+Math.round(cw*.3),H.clerk.top-18);
  if(OUT.lvis){artShadow(H.lulu.x,H.lulu.by,56);artLit('lulu',H.lulu.x,H.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,H.lulu.x,H.lulu.by,ld)});
-  if(luTalk&&spSay)artBubble(H.lulu.x+20,H.lulu.by-lu.naturalHeight-26);
+  if(SAYL240())artBubble(H.lulu.x+20,H.lulu.by-lu.naturalHeight-26);
   if(luHelp){ca.fillStyle='#e8452c';ca.font='800 26px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('♪',H.lulu.x+Math.round(lu.naturalWidth*.5),H.lulu.by-lu.naturalHeight-12)}}
  if(OUT.hvis){artShadow(H.king.x,H.king.by,70);artSway(kg,H.king.x,H.king.by,kd)}}
 /* ---- 壁の地図に航路を引く(タスク041): 場面の進み(S.rf=ここまで引いた本数 / S.rn=この会話で引く本数 / S.rt=その始まりの時刻)に合わせて、1区間ずつ ----
@@ -986,8 +986,8 @@ function artDep(cf,exi,S,te){
  var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
  /* 話し相手が カウンター越しの係員 */
- if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(spSay&&Math.floor(t*6)%2?-3:0);
-  var czs=(D.clerk.zs&&D.clerk.zs[sk])||1;artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs,czs);if(spSay&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*czs*.3),ct-18);said=true}
+ if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(SAYN240()&&Math.floor(t*6)%2?-3:0);
+  var czs=(D.clerk.zs&&D.clerk.zs[sk])||1;artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs,czs);if(SAYN240()&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*czs*.3),ct-18);said=true}
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
  var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n&&!sv.p)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,z:sv.z,spk:1});
  ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;
@@ -997,12 +997,12 @@ function artDep(cf,exi,S,te){
   L.push({by:q.by,f:function(){if(!q.sit)artShadowP(q.x,q.by,(q.sw||Math.round(im.naturalWidth*1.15))*(qz||1));
    if(qz)artSwayZ(im,q.x,q.by,artSwayD(qi*.37+.2,1),Math.round(im.naturalWidth*qz),Math.round(im.naturalHeight*qz),q.clipY);else artSway(im,q.x,q.by,artSwayD(qi*.37+.2,1));
    if(q.after){var ai=artImg(q.after.img);if(artOKimg(ai))ca.drawImage(ai,q.after.x,q.after.y)}
-   if(spSay&&speaker&&(q.spk||(sv&&sv.p&&sv.p===q.id))){artBubble(q.x+Math.round(im.naturalWidth*(qz||1)*.3),q.by-Math.round(im.naturalHeight*(qz||1))-18);said=true}}})});
+   if(SAYN240()&&speaker&&(q.spk||(sv&&sv.p&&sv.p===q.id))){artBubble(q.x+Math.round(im.naturalWidth*(qz||1)*.3),q.by-Math.round(im.naturalHeight*(qz||1))-18);said=true}}})});
  var big=artDepBig(D,sv),lu=D.lulu&&exi[big?TLU:D.lulu.n],kg=D.king&&exi[big?TKG:D.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  if(lu&&OUT.lvis)L.push({by:D.lulu.by,f:function(){if(D.lulu.h){if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,D.lulu.w,D.lulu.h+3,function(){artSwayZ(lu,D.lulu.x,D.lulu.by,ld,D.lulu.w,D.lulu.h)});   /* 大きさ指定の後ろ姿(068): 影は描かない(同梱プレビューと同じ) */
-   if(luTalk&&spSay)artBubble(D.lulu.x+20,D.lulu.by-D.lulu.h-26);return}
+   if(SAYL240())artBubble(D.lulu.x+20,D.lulu.by-D.lulu.h-26);return}
   if(D.shF)artShadowF(D.lulu.x,D.lulu.by-7,84,D.shF);else artShadow(D.lulu.x,D.lulu.by,56);artLit('lulu',D.lulu.x,D.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,D.lulu.x,D.lulu.by,ld)});
-  if(luTalk&&spSay)artBubble(D.lulu.x+20,D.lulu.by-lu.naturalHeight-26);
+  if(SAYL240())artBubble(D.lulu.x+20,D.lulu.by-lu.naturalHeight-26);
   if(luHelp){ca.fillStyle='#e8452c';ca.font='800 26px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('♪',D.lulu.x+Math.round(lu.naturalWidth*.5),D.lulu.by-lu.naturalHeight-12)}}});
  if(kg&&OUT.hvis)L.push({by:D.king.by,f:function(){if(D.king.h){if(D.king.sh)artShadow(D.king.x,D.king.by,D.king.sh);artSwayZ(kg,D.king.x,D.king.by,kd,D.king.w,D.king.h);return}
   if(D.shF)artShadowF(D.king.x,D.king.by-7,84,D.shF);else artShadow(D.king.x,D.king.by,70);artSway(kg,D.king.x,D.king.by,kd)}});
@@ -1010,7 +1010,7 @@ function artDep(cf,exi,S,te){
  if(D.cup)artCup(D.cup);
  if(D.pay&&typeof payFg==='function'&&typeof PAYFX!=='undefined'&&PAYFX){var c0=c;c=ca;ca.save();ca.translate(D.pay.ox,D.pay.oy);ca.scale(D.pay.k,D.pay.k);try{payFg(1)}catch(e){}ca.restore();c=c0}   /* 支払いの演出(061): 旧画面の座標を ox,oy + k倍で重ねる(背景を塗りつぶす片づけは art では出さない) */
  artStrips(cf.strips,1);
- if(spSay&&speaker&&!speaker.ghost&&!said&&D.bubble)artBubble(D.bubble.x,D.bubble.y)}   /* 絵に出ない相手(ghost=電話の声・アナウンス)には「…」を出さない。立つ人・係員・座る人が話し相手のとき、その人の上に出す */
+ if(SAYN240()&&speaker&&!speaker.ghost&&!said&&D.bubble)artBubble(D.bubble.x,D.bubble.y)}   /* 絵に出ない相手(ghost=電話の声・アナウンス)には「…」を出さない。立つ人・係員・座る人が話し相手のとき、その人の上に出す */
 /* 自由会話のコーヒーカップ(タスク073): 残り時間の見せ方。数字・文字は出さない。FT.cup()=残り(1→0)。自由会話の最中だけ、テーブルの手前(先生とキング・ルルのあいだ)に大きめのカップを置き、コーヒーが少しずつ(4px刻みで12段)減っていく。cx=中心 by=受け皿の底 */
 function artCup(C){
  var f=(typeof FT!=='undefined'&&FT.cup)?FT.cup():null;if(f==null)return;

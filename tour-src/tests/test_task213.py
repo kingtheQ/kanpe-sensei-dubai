@@ -44,8 +44,9 @@ for k in CITY:
     ok(not bad, 'B2 %s: 先生の場面 %d に school の印がページに入っている %s' % (k, len(ids), bad[:3]))
 cj = rd('tour-src', 'cards.js')
 ok('function sch213(){var S=G.scene;return !!(S&&S.d&&S.d.school)}' in cj, 'B3 先生の場面の見分け sch213')
-m = re.search(r"sel\(0\);(.{0,200}?)\n \(function rd\(i\)", cj, re.S)
-ok(m and 'if(sch213())return;' in m.group(1), 'B4 先生の場面では ▶の選択肢を読み上げない(読み上げの前で戻る)')
+# タスク240(キング 2026-12-15「選択肢は全ての国・全ての場面で文字だけ見せ、1つずつ発音させない」): 先生の場面だけでなく全場面で読み上げをやめたので、読み上げの輪(rd)そのものが無いことを見る
+i = cj.index('function arrowOpts(T){'); ao = cj[i:cj.index('\nfunction ', i + 10)]
+ok('function rd(i)' not in ao and 'say(' not in ao, 'B4 先生の場面では ▶の選択肢を読み上げない(タスク240で全場面とも読み上げない)')
 m = re.search(r"else\{T\.rep=o\.rep;T\.pay=o\.pay\}(.{0,200})", cj, re.S)
 ok(m and re.search(r"if\(sch213\(\)&&!o\.then\)\{G\.phase='pass';G\.tries=0;clearPanel\(\);later\([^;]*'pick',0[^;]*advance\);return\}", m.group(1)),
    'B5 先生の場面で選んだら、見本・発音なしで すぐ先生の一言へ(advance)')
@@ -53,7 +54,7 @@ fj = rd('tour-src', 'freetalk.js'); i = fj.index('function showChoice(){'); sc =
 ok('say(' not in sc and 'addEventListener' in sc, 'B6 カフェの先生の誘い(はい/いいえ)も読み上げない。押せばすぐ進む')
 for k in CITY:
     if 'nbo_sch_' in PG[k] or 'sch213' in PG[k]:
-        ok('if(sch213())return;' in PG[k] and "if(sch213()&&!o.then)" in PG[k], 'B7 %s: 生成ページに B4・B5 が入っている' % k)
+        ok('function rd(i)' not in PG[k] and "if(sch213()&&!o.then)" in PG[k], 'B7 %s: 生成ページに B4・B5 が入っている' % k)
 
 # ---- C 教室の人物と机 ----
 sj = rd('tour-src', 'school208.js')

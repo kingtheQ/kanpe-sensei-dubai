@@ -122,9 +122,9 @@ with sync_playwright() as pw:
     T("(function(){var T=window.__T;T.startVid(T.PBY.sgktv,'sin_box1','ev')})()"); pg.wait_for_timeout(800)
     T('window.__sd=3000'); pg.click('.dq[data-k=cafes]'); pg.wait_for_timeout(2000)
     T("(function(){window.__song().currentTime=%f})()" % (box_data.SONGS[2]['dur'] - 1.0)); pg.wait_for_timeout(3400)
-    chk('入りなおすと、最初の1曲のあとにまた掛け合いが出る(「つぎへ ▶」つき)', T("!!document.getElementById('boxAdNext')"))
-    pg.click('#boxAdNext'); pg.wait_for_timeout(500); T('window.__sd=8')
-    chk('「つぎへ ▶」で掛け合いを飛ばして選曲へ', T("document.querySelectorAll('.dqbox .dq').length")==4)
+    chk('入りなおすと、最初の1曲のあとにまた掛け合いが出る(ボタンなし・▼。タスク240)', T("!document.getElementById('boxAdNext')&&document.getElementById('tapHint').textContent==='▼'"))
+    pg.click('#msg'); pg.wait_for_timeout(500); T('window.__sd=8')
+    chk('メッセージ欄のタップで掛け合いを飛ばして選曲へ', T("document.querySelectorAll('.dqbox .dq').length")==4)
     pg.click('.dq[data-k=leave]'); pg.wait_for_timeout(500)
     # ---- 保存・進行度に何も書かない ----
     after = T(SNAP)

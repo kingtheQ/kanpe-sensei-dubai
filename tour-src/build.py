@@ -1715,11 +1715,11 @@ function evOpts(T){
  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  sel(0);
- (function rd(i){if(G.sid!==sid||G.phase!=='opts'||i>=MAIN.length)return;sel(i);say(cueText(MAIN[i].y),.9,1,gd(function(){later((window.gap213?gap213('opt',300):300),function(){if(G.phase==='opts')rd(i+1)})}))})(0)}
+ /* タスク240(キング 2026-12-15「選択肢は文字だけ見せ、1つずつ発音させない。選んだあとに選んだ文だけ発音する」): 読み上げない */}
 function evPick(T,o){
  if(G.phase!=='opts')return;stopSay();var S=G.scene;
  S.pick=o.k;T.pk=o.k;T.cue=o.y;T.cueJp=o.jp;if(o.rep)T.rep=o.rep;
- showCue()}
+ pick240(T)}
 /* ===== 放送の読み上げ(タスク034): 機内アナウンス・空港の放送を、英語の声で流す =====
    対象: 場面の fx が 'pa' の相手の台詞 と、あとの一言(rep)のうち話す人が Announcement / Captain のもの。ふつうの会話は今までどおり say()。
    音の設定(kd_snd)がオフなら声は出さず、文だけ出して進む。声が使えない環境でも止まらない(say と同じ保険の時計)。
@@ -2035,7 +2035,7 @@ def song_js():
 def pa_js():   # CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ。声は端末の中だけ(外へ送るコードなし)
     return _rd('pa.js').replace('/*PADATA*/null', J(dict((k, {'chunks': pa_data.chunks(k), 'text': pa_data.text(k)}) for k in pa_data.VARIANTS)))
 def chant_js(base): return _rd('chant.js').replace('/*CHANTBASE*/', base)   # タイトルのチャント(タスク050): world/(開始・ループ)と tour/(続きから)に同じものを入れる
-def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel).replace("/*AMB236*/null", J(amb236_data.js_table()))   # タスク236: 場面ごとの環境音の表
+def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel).replace("/*AMB236*/null", J(amb236_data.js_table())) + "\n" + _rd('art240.js')   # タスク236: 場面ごとの環境音の表
 
 # ---- タスク168: 161の練習(合宿の場面 camp_demo1 と口の形 mth)を動かすための差しこみ。tour/ と13都市ページの両方で使う(同じ文字列を機械的に配る) ----
 def break184_patches(o):
@@ -2082,6 +2082,8 @@ def camp161_patches(o, hub=True):   # hub=False: 都市のページ(窓口の差
     o = rep(o, "function showMap(){\n if(typeof gsOff==='function')gsOff();", "function showMap(){\n if(window.__lob241)__lob241.drop();\n if(typeof gsOff==='function')gsOff();")   # タスク241: 外(マップ)へ出たら、ロビーへ戻る印を消す
     o = break184_patches(o)
     o = ja223_patches(o)
+    # ---- タスク240: 話している人を明るく・少し動かし、相手を暗くする。メッセージ欄の色分け(全ページ同じ) ----
+    o = rep(o, "function drawFront(){", _rd('talk240.js') + "\nfunction drawFront(){")
     return o
 
 # ---------- ナイロビ(tour/index.html) ----------
@@ -2734,6 +2736,8 @@ import window_data
 ENDJS = _rd('ending.js').replace("/*DECL*/''", json.dumps(window_data.DECL))
 ENDCSS = _rd('ending.css')
 e = o_pre
+if 'function talk240(' not in e:
+    e = rep(e, "function drawFront(){", _rd('talk240.js') + "\nfunction drawFront(){")   # タスク240: アルバムの場面も、話す人の見せ方・メッセージ欄の色分けを同じに
 e = rep(e, '<title>空港えいご物語 世界一周編 ナイロビ</title>', '<title>空港えいご物語 世界一周編 アルバム</title>')
 e = rep(e, "'../world/?map=1'", "'../../world/?map=1'", 2)
 e = rep(e, "worldMark('nairobi')", "void 0")

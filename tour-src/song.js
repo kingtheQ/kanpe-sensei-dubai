@@ -126,6 +126,13 @@ window.__lobbyPick=function(vid){
  var en=SONGSC.lobby[vid];if(!en)return false;
  hubMenu('main');stopSay();speaker=null;msgText.textContent=en;say(en,.9,1);return true};
 /* タスク140: キングの台詞は読み上げない。自動で次へ進む間合いは、読み上げていたときに近い長さ(0.6秒＋1文字0.08秒)だけ待つ */
+/* タスク240(キング 2026-12-15「プールの文字だけ会話は自動で進むなら「つぎへ」ボタンを消す。全場面で、自動で進む会話とボタンを押す会話の基準をそろえる」):
+   自動で進む会話(台詞→読み上げ、または文字だけの読む時間→次の台詞)には「つぎへ」ボタンを置かない。台詞の右下に ▼ を出し、メッセージ欄をタップすると早送り
+   (賢者の広間の台詞 window.js と同じ形)。ボタンは、押すまで進まない所(GO！・▶の選択・1枚の絵の ▶・歌の始まり)だけに置く。 */
+var TAP240=null;
+try{$m('msg').addEventListener('click',function(){var f=TAP240;if(f&&G.phase==='listen'){TAP240=null;f()}})}catch(e){}
+function autoTap240(go2){TAP240=go2;try{$m('tapHint').textContent='▼'}catch(e){}}
+function tapOff240(){TAP240=null;try{$m('tapHint').textContent=''}catch(e){}}
 function kingQuiet(text,cb){stopSay();later(Math.min(9000,600+text.length*80),cb)}
 /* タスク218(キング決定 2026-12-14): ナイロビのホテルまわりの聞くだけの5場面(部屋・プール・閉まっているバー・バー・歌のあと)は、
    キングだけ黙って相手だけ声が出る形をやめ、全員の台詞を文字だけ(音なし)にそろえる。時間帯にかかわらず。待ち時間はキングと同じ kingQuiet。
@@ -172,7 +179,7 @@ function songListen(pl){
    setMsgInstant('♪','');S.songLyr=1;S.lyrIdx=-2;   /* 歌詞は曲の再生位置に連動(songLyric)。最初の行の前は「♪」 */
    var ok=songStart('theme',onSong);
    if(!ok)nextBtn();
-   else later(20000,nextBtn)}                     /* 十分聴いたら、先へ進めるボタンを出す(曲の途中でも出口ボタンでマップに戻れる) */
+   else later(20000,function(){if(G.sid===sid&&!S.songAfter)autoTap240(function(){songStop();next()})})}   /* 十分聴いたら(20秒)、メッセージ欄のタップ(▼)で先へ進める。曲は終われば自動で進むので「つぎへ」ボタンは置かない(タスク240)。曲が鳴らせないときだけ nextBtn */
   /* タスク076: 曲が始まる直前に、歌手の呼びかけを1つ(英語・表示+読み上げ)。読み終わってから曲。読み上げが使えない・音が出ない環境では、短い待ち(約1秒)で先へ進める。曲の拍・歌詞は再生位置(currentTime)基準なので、呼びかけの長さに影響されない */
   var c=d.call;
   if(c&&c.en){
@@ -191,13 +198,13 @@ function songListen(pl){
   else{speaker=null;luTalk=false}
   S.pitch=L.w==='lulu'?1.35:(L.w==='singer'?SP.singer.pitch:1);
   setMsgInstant(L.en,L.who);
-  var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();songLine(i+1)}
-  var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
+  var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;tapOff240();spSay=false;stopSay();songLine(i+1)}
+  autoTap240(go2);
   if(quiet218(L.w,d.id)){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ。タスク218: ナイロビのホテルまわり5場面は全員文字だけ */
   spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
 /* ---- ホテルの部屋(タスク051): 到着の夜、部屋で休む場面 nbo_room。読み上げて表示するだけ(マイク・発音の課題・採点・単語バトルなし)。曲は鳴らさない。
-   v が空の場所なので、保存の記録(save.seen)・到着の完了条件・場面の数には何も足さない。タップ(つぎへ)で早送りできる ---- */
+   v が空の場所なので、保存の記録(save.seen)・到着の完了条件・場面の数には何も足さない。メッセージ欄のタップ(▼)で早送りできる(タスク240) ---- */
 BGS.nroom=function(){R('#dccbaa',0,0,VW,98);R('#c4ae8a',0,0,VW,6);R('#0f1630',22,16,70,50);R('#e8dcc4',56,16,3,50);R('#e8dcc4',22,40,70,3);
  R('#99674a',0,98,VW,52);R('#a5623f',100,128,120,16);R('#f4f1e8',130,84,90,16);R('#b3322f',200,88,46,12);R('#2a2c34',224,26,70,36);R('#6a4a30',224,86,84,14)};   /* 背景の絵が読めなかったときの、いつものドットの部屋 */
 function roomRest(pl){
@@ -217,12 +224,12 @@ function roomRest(pl){
   speaker=null;luTalk=(L.w==='lulu');
   S.pitch=L.w==='lulu'?1.35:1;
   setMsgInstant(L.en,L.who);
-  var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();roomLine(i+1)}
-  var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
+  var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;tapOff240();spSay=false;stopSay();roomLine(i+1)}
+  autoTap240(go2);
   if(quiet218(L.w,d.id)){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ。タスク218: ナイロビのホテルまわり5場面は全員文字だけ */
   spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}
 
-/* ---- ロビーの案内から入る、聞くだけの場面(タスク077): 静かなプール nbo_pool1・バルコニーバル nbo_bar1。nbo_room(051)と同じ型: 入りの1行(日本語)→GO！→英語の台詞を表示+読み上げ(つぎへ/自動で進む)→終わったらマップに戻る。
+/* ---- ロビーの案内から入る、聞くだけの場面(タスク077): 静かなプール nbo_pool1・バルコニーバル nbo_bar1。nbo_room(051)と同じ型: 入りの1行(日本語)→GO！→英語の台詞を表示+読み上げ(自動で進む・タップで早送り)→終わったらマップに戻る。
    マイク・発音採点・単語バトルなし。保存の記録(save.seen)・新しい保存キーは何も足さない。d = POOLSC / BARSC。w = 話す人(lulu / king / bartender) ---- */
 function hearScene(pl,d){
  var d0=d;d=TOD.line(d0);   /* タスク117: 入りの1行・台詞は、いまの時間帯の言い替え(tod)があればそれ。なければ現行のまま */
@@ -241,7 +248,7 @@ function hearScene(pl,d){
   speaker=null;luTalk=(L.w==='lulu');
   S.pitch=L.w==='lulu'?1.35:(L.w==='bartender'?.95:1);
   setMsgInstant(L.en,L.who);
-  var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;spSay=false;stopSay();hearLine(i+1)}
-  var sk=el('button','btn sub','つぎへ ▶');sk.type='button';panel.appendChild(sk);sk.addEventListener('click',go2);
+  var adv=false;function go2(){if(adv||G.sid!==sid)return;adv=true;tapOff240();spSay=false;stopSay();hearLine(i+1)}
+  autoTap240(go2);
   if(quiet218(L.w,d.id)){spSay=false;kingQuiet(L.en,function(){later(900,go2)});return}   /* タスク140: キングの声はプレイヤー自身。文字だけ。タスク218: ナイロビのホテルまわり5場面は全員文字だけ */
   spSay=true;say(L.en,L.w==='lulu'?AZV.luStd:.9,S.pitch,gd(function(){spSay=false;later(900,go2)}))}}

@@ -148,18 +148,19 @@ function carlLuShow(){
  if(!CE||CE.ui.lu.classList.contains('on'))return;
  CE.ui.lu.classList.add('on');CE.ui.lu.parentNode.classList.add('lu');CE.lulu=1;carlFit();
  if(!CE.after&&typeof carlTeachChime==='function'){carlTeachChime();CE.chimed=1}}
-/* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出して読み上げる */
+/* ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭)。英文だけを出す(読み上げない・タスク240) */
 function carlChoose(){
  var box=CE.ui.opts;box.textContent='';box.hidden=false;var btns=[],cur=0;
  function sel(i){cur=i;btns.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
  [['read',CARL.choice.read],['later',CARL.choice.later]].forEach(function(q,i){
   var b=el('button','ceOpt');b.type='button';b.setAttribute('data-k',q[0]);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','nm',q[1]));
   ['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})});
-  b.addEventListener('click',function(){if(CE.picked)return;CE.picked=q[0];stopSay();btns.forEach(function(x){x.disabled=true});if(q[0]==='read')carlRead();else carlLater()});
+  b.addEventListener('click',function(){if(CE.picked)return;CE.picked=q[0];stopSay();btns.forEach(function(x){x.disabled=true});carlSaid(q[0],function(){if(q[0]==='read')carlRead();else carlLater()})});
   btns.push(b);box.appendChild(b)});
  box.onkeydown=function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=(cur+1)%btns.length;sel(n);btns[n].focus({preventScroll:true})}};
  sel(0);
- say(CARL.choice.read,1,1,function(){if(CE&&!CE.picked)say(CARL.choice.later,1,1,null,'king')},'king')}
+ /* タスク240: 選択肢は文字だけ(読み上げない)。選んだあと、選んだ文だけをキングの声で言う(carlSaid) */}
+function carlSaid(k,cb){var t=k==='read'?CARL.choice.read:CARL.choice.later,done=false;function go(){if(done)return;done=true;cb()}say(t,1,1,go,'king');setTimeout(go,t.length*85+2200)}
 /* 遭遇の始まり: 地図の音を止め、テーマを鳴らし、黒い帯が閉じて(約0.5秒)、驚いた顔で現れる */
 function carlMeet(n,dest){
  var sc=carlScript(n);
