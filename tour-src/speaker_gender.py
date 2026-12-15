@@ -338,6 +338,10 @@ SPRITE_GENDER = {
     't-safari-front': ('m', 'g', 'サファリ帽（曖昧。困りごとの相手の表示は Man with a car / Tuk-tuk driver）'),
     't-woman-hijab-front': ('f', 'n', 'ファイル名が woman'),
     't2-woman-hijab-front': ('f', 'n', 'ファイル名が woman'),
+    't2-backpacker-front': ('m', 'v', '金髪・ひげ(t-backpacker-front の背の高い版)'),   # タスク243
+    't2-man-thobe-front': ('m', 'n', 'ファイル名が man'),   # タスク243
+    't2-man-dashiki-front': ('m', 'n', 'ファイル名が man'),   # タスク243
+    'n243h74-d_metro': ('f', 'n', '指示書139の表(n139h74-d_sim の色ちがい)'),   # タスク243
     'tk-clerk': ('m', 'v', 'スーツ・ネクタイ'),
     'tk-clerk-star': ('f', 'g', '赤い制帽と制服（曖昧）'),
     'w-front-man-dashiki': ('m', 'n', 'ファイル名が man'),
@@ -412,6 +416,18 @@ SPEAKER_ART = {
     'doh:c_boat': 'n131-doh-dhow-captain',
     'doh:c_student': 'n131-doh-student-book',
     'doh:d_bench': 'n131-doh-traveler-suitcase',
+    # タスク243: 昔の点の人形(コード描画)から正式な絵へ。声の性別は SPEAKER_CODE と同じ(変えない)
+    'doh:d_metro': 'n243h74-d_metro',
+    'doh:d_metrop': 't2-backpacker-front',
+    'doh:d_traveler': 't2-backpacker-front',
+    'doh:c_young': 't2-man-thobe-front',
+    'doh:c_souv': 't2-man-thobe-front',
+    'doh:c_family': 't2-woman-hijab-front',
+    'doh:c_break': 't2-woman-hijab-front',
+    'doh:d_ck': 'n139h114-qr_checkin',
+    'doh:d_trainp': 't2-man-thobe-front',
+    'doh:lounge_guest': 't2-man-dashiki-front',
+    'doh:d_gate': 'n139h114-qr_checkin',
     'hnd:qr_checkin': 'n139h114-desk_ow',   # タスク225: 羽田のチェックインは日本人スタッフ(チケット売り場と同じ人)
     'hnd:tk_checkin': 'n139h114-desk_star',
     # 'hnd:sec_n1' はタスク225で絵を外した(ドーハ・アテネと同じ係官の絵だったため)。声の性別は SPEAKER_CODE に引き継ぐ

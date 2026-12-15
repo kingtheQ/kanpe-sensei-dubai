@@ -87,17 +87,21 @@ function carlBackdrop(){
 /* ===== タスク232(BRIEF-222 14・キング 2026-12-14): 先生とカールを「頭の大きさ」でそろえる(全身の高さではそろえない)。白く空いた背景は元の場面の背景に ======
    頭 = 髪(帽子)の上端〜あご(先生の HEAD と同じ決め方。teacher_data.py)。カール 100粒(帽子の上 y=28〜あご y=128。足もと y=220・左右 52〜212・絵は256四方)。
    先生ルル(teacher-lulu-v1.png 84×87)は 40粒。先生チェンジ後の先生は TEACHER_NOW().hd。2人とも同じ床(窓の下から5%)に立つ */
-var CARL232={head:100,top:28,foot:220,l:52,r:212,px:256,luHead:40,luW:84,luH:87};
+var CARL232={head:100,top:28,foot:220,l:52,r:212,px:256,luHead:40,luW:84,luH:87,luR:.64};
+/* タスク243(キング 2026-12-15「カールの場面でルルが大きすぎる」): 先生がルルのときだけ、ルルの頭 = カールの頭 × luR。
+   カールは大人(キングと同じ大きさの人)として扱い、ルルは全場面の前向きのルルと同じ「キングの頭の0.64倍」(頭=上端〜あご。
+   部屋・広い場面の前向きのルル room-lulu-idle / wide-lulu-idle の測り値 0.643)。以前は先生と同じ 1.00倍で、ルルがカールと同じ大きさだった。
+   先生30人(大人)は今までどおり 1.00倍 */
 function carlFitCalc(W,H,t,lu){   /* 窓の大きさ(W,H)・先生の絵 t={w,h,hd}・lu=先生が出ているか → 置き場(px)。ブラウザ不要の計算だけ(恒常テストが全都市・全先生で使う) */
- var C=CARL232,tw=t.w/t.hd,th=t.h/t.hd,fl=Math.round(H*.05);
+ var C=CARL232,rl=t.lulu?C.luR:1,tw=t.w/t.hd*rl,th=t.h/t.hd*rl,fl=Math.round(H*.05);
  var hh=Math.min(W*.21,(H*.9-fl)/Math.max((C.foot-C.top)/C.head,th),W*.89/(tw+(C.r-C.l)/C.head));
- var k=hh/C.head,fs=C.px*k,o={hh:hh,floor:fl,fig:{w:fs,h:fs,bottom:fl-(C.px-C.foot)*k},lu:{w:t.w*hh/t.hd,h:t.h*hh/t.hd,left:W*.04,bottom:fl}};
+ var k=hh/C.head,fs=C.px*k,o={hh:hh,floor:fl,fig:{w:fs,h:fs,bottom:fl-(C.px-C.foot)*k},lu:{w:t.w*hh*rl/t.hd,h:t.h*hh*rl/t.hd,left:W*.04,bottom:fl}};
  o.fig.left=lu?W-W*.04-C.r*k:(W-fs)/2-((C.l+C.r)/2-C.px/2)*k;o.teachHead=t.hd*o.lu.h/t.h;o.carlHead=C.head*k;return o}
 function carlTeachArt(){var T=mthTeacher(),hd=0;try{var t=typeof window.TEACHER_NOW==='function'?window.TEACHER_NOW():null;if(t&&+t.hd>0)hd=+t.hd}catch(e){}
- return {img:T.img,hd:hd||(T.lulu?CARL232.luHead:0)}}
+ return {img:T.img,hd:hd||(T.lulu?CARL232.luHead:0),lulu:!hd&&!!T.lulu}}
 function carlFit(){
  if(!CE||!CE.ui||!CE.ui.win)return;var ui=CE.ui,win=ui.win,W=win.clientWidth,H=win.clientHeight,im=ui.lim;if(!W||!H)return;
- var t={w:(im&&im.naturalWidth)||CARL232.luW,h:(im&&im.naturalHeight)||CARL232.luH};t.hd=ui.thd||t.h*.49;   /* 頭の高さが表に無い先生(今は無い)は、絵の高さの0.49(30人の平均) */
+ var t={w:(im&&im.naturalWidth)||CARL232.luW,h:(im&&im.naturalHeight)||CARL232.luH};t.hd=ui.thd||t.h*.49;t.lulu=!!ui.tlu;   /* 頭の高さが表に無い先生(今は無い)は、絵の高さの0.49(30人の平均) */
  var o=carlFitCalc(W,H,t,win.classList.contains('lu'));win.classList.add('fit232');
  var f=ui.fig.style;f.width=o.fig.w+'px';f.height=o.fig.h+'px';f.left=o.fig.left+'px';f.bottom=o.fig.bottom+'px';
  var l=ui.lu.style;l.width=o.lu.w+'px';l.height=o.lu.h+'px';l.left=o.lu.left+'px';l.bottom=o.lu.bottom+'px';CE.fit=o;return o}
@@ -125,7 +129,7 @@ function carlBuild(dest){
  var bot=el('div','ceBot');bot.appendChild(say);bot.appendChild(opts);   /* タスク200: 会話枠(say)は下の固定位置。選択肢(opts)はその上に重ねて出す(枠は動かさない) */
  inn.appendChild(win);inn.appendChild(bot);r.appendChild(inn);
  var bars=el('div','ceBars');for(var i=0;i<8;i++){var b=el('i','');b.style.animationDelay=(i*40)+'ms';b.style.transformOrigin=i%2?'right':'left';bars.appendChild(b)}r.appendChild(bars);document.body.appendChild(r);
- return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts,lu:lu,bd:!!bd,win:win,lim:lim,thd:TA.hd,bgk:bg2?bg2.kind:(bd?'class':'')}}
+ return {root:r,fig:fig,say:say,who:who,p:p,nx:nx,opts:opts,lu:lu,bd:!!bd,win:win,lim:lim,thd:TA.hd,tlu:TA.lulu,bgk:bg2?bg2.kind:(bd?'class':'')}}
 function carlFace(f){if(!CE)return;CE.face=f;[].forEach.call(CE.ui.fig.children,function(im){im.classList.toggle('on',im.getAttribute('data-f')===f)});
  CE.ui.fig.classList.remove('pop');void CE.ui.fig.offsetWidth;CE.ui.fig.classList.add('pop')}
 function carlWho(){var c=carlSv();return c.named?CARL.who.named:CARL.who.anon}

@@ -75,23 +75,24 @@ worst = 0; bad = []
 for p in PAGES:
     P = R['pages'].get(p, {})
     ok(P.get('has') is True and not P.get('errs'), 'C %s carlFitCalc・carlBgFor がある(起動エラーなし)' % p, P.get('errs'))
-    ok(P.get('carl', {}).get('head') == 100 and P.get('carl', {}).get('luHead') == 40, 'C %s カールの頭100粒・先生ルルの頭40粒' % p)
+    ok(P.get('carl', {}).get('head') == 100 and P.get('carl', {}).get('luHead') == 40 and P.get('carl', {}).get('luR') == .64, 'C %s カールの頭100粒・先生ルルの頭40粒・ルルはカールの0.64倍(タスク243)' % p)
     n = 0
     for k, o in (P.get('fit') or {}).items():
         tid, win, lu = k.split('|'); W, H = map(int, win.split('x')); lu = lu == '1'; n += 1
-        q = o['teachHead'] / o['carlHead']; worst = max(worst, abs(q - 1))
+        want = .64 if tid == 'lulu' else 1   # タスク243: 先生ルルの頭はカールの0.64倍(前向きのルルはキングの0.64倍)。大人の先生は1.00倍
+        q = o['teachHead'] / o['carlHead']; worst = max(worst, abs(q - want))
         cf = o['fig']['bottom'] + (CARL['px'] - CARL['foot']) / CARL['px'] * o['fig']['h']
         cl = o['fig']['left'] + CARL['l'] / CARL['px'] * o['fig']['w']; cr = o['fig']['left'] + CARL['r'] / CARL['px'] * o['fig']['w']
         ctop = o['fig']['bottom'] + (CARL['px'] - CARL['top']) / CARL['px'] * o['fig']['h']
         e = []
-        if abs(q - 1) > .02: e.append('頭の比 %.3f' % q)
+        if abs(q - want) > .02: e.append('頭の比 %.3f(めやす %.2f)' % (q, want))
         if abs(cf - o['lu']['bottom']) > .6: e.append('床がずれる %.1f/%.1f' % (cf, o['lu']['bottom']))
         if cl < -.5 or cr > W + .5 or ctop > H + .5: e.append('カールがはみ出す')
         if o['lu']['bottom'] + o['lu']['h'] > H + .5: e.append('先生がはみ出す')
         if lu and o['lu']['left'] + o['lu']['w'] > cl + .5: e.append('先生とカールが重なる')
         if e: bad.append((p, k, e))
     ok(n >= 2 * 4 * 3, 'C %s 先生ルル+都市の先生 × 4つの窓 × 1人/2人 を測った(%d通り)' % (p, n))
-ok(not bad, 'C 全ページ・全先生・全窓で、頭の比1.00±0.02・同じ床・重ならない・はみ出さない(いちばん外れて %.3f)' % worst, bad[:6])
+ok(not bad, 'C 全ページ・全先生・全窓で、頭の比(大人の先生1.00・先生ルル0.64)±0.02・同じ床・重ならない・はみ出さない(いちばん外れて %.3f)' % worst, bad[:6])
 cj = read('tour-src/carl.js')
 ok('ui:carlBuild(dest)' in cj and 'ui:carlBuild(r.dest)' in cj, 'C 遭遇の始まりも、練習のあとも、同じ置き場(行き先の背景)')
 ok("carlLuShow" in cj and "CE.lulu=1;carlFit();" in cj, 'C 先生が出てきたら置き直す(カールは右へ。大きさは同じ=217)')

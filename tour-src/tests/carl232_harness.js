@@ -42,7 +42,7 @@ for(const p of PAGES){const B=boot(ROOT+'/tour/'+p),c=B.ev;
   /* その都市で出る先生(208の表 here の都市の先生)と、絵の大きさ(PNG の幅・高さは Python 側で読む) */
   r.teachers=JSON.parse(c("(function(){var D=SCH208._D(),o=[];D.here.forEach(function(cc){(D.c[cc].t||[]).forEach(function(id){var T=D.t[id];o.push({code:cc,id:id,a:T.a,hd:T.hd})})});return JSON.stringify(o)})()"));
   /* 先生ルル+その都市の先生ぜんぶ × 4つの窓の大きさ × (カール1人/先生と2人)。絵の幅・高さは第2引数の JSON(Python が PNG から読む) */
-  const ts=[{id:'lulu',w:SZ.lulu[0],h:SZ.lulu[1],hd:r.carl.luHead}].concat(r.teachers.map(t=>({id:t.id,w:SZ[t.a][0],h:SZ[t.a][1],hd:t.hd})));
+  const ts=[{id:'lulu',w:SZ.lulu[0],h:SZ.lulu[1],hd:r.carl.luHead,lulu:true}].concat(r.teachers.map(t=>({id:t.id,w:SZ[t.a][0],h:SZ[t.a][1],hd:t.hd})));
   r.fit={};for(const t of ts)for(const s of WINS)for(const lu of [0,1])r.fit[t.id+'|'+s.join('x')+'|'+lu]=JSON.parse(c("JSON.stringify(carlFitCalc("+s[0]+","+s[1]+","+JSON.stringify(t)+","+(lu?'true':'false')+"))"));
   r.tnow=c("(function(){var D=SCH208._D(),id=D.here.map(function(cc){return D.c[cc].t[0]})[0];try{localStorage.setItem('x','1')}catch(e){}return JSON.stringify({id:id,hd:D.t[id].hd})})()");
   /* 地図の全スポット(PBY)で背景(そのスポットの MODE にしてから。羽田は東京・ナイロビはナイロビの学校が予備になる) */
