@@ -118,9 +118,9 @@ import voice_data as VD
 chk('サンタの声: en-US-GuyNeural(男声・年配)・ピッチ -12%・速さ .78(≤ .8。早口にしない)・カール・賢者と別の声', VD.SANTA == {'voice': 'en-US-GuyNeural', 'pitch': '-12%', 'rate': 0.78} and VD.SANTA['voice'] not in (VD.CARL['voice'], VD.SAGE['voice']))
 pay, _ = VD.azv_payload(__import__('data').D)
 # 話し相手の頭 ÷ キングの頭(室内140px)= 1.00〜1.10(同じ足もとの線。タスク237の基準)
-for who, nm, head, z in [('ホテルのフロント', 'n153h114-front', 114, 1.25), ('夜の旅行者(毛布)', 'n131s-rvn-blanket', 25, 6), ('サンタ', 'n250h145-r_santa', 145, 1), ('チェックイン(女)', 'n139h114-desk_star', 114, 1)]:
+for who, nm, head, z in [('ホテルのフロント', 'n153h114-guide', 114, 1.25), ('夜の旅行者(毛布)', 'n131s-rvn-blanket', 25, 6), ('サンタ', 'n250h145-r_santa', 145, 1), ('チェックイン(男)', 'n139h114-desk_ow', 114, 1)]:
     r_ = head * z / 140
-    ok_ = (1.0 <= r_ <= 1.10) if who != 'チェックイン(女)' else (.75 <= r_ <= 1.10 and head * z <= 120)   # カウンターの向こう=150px以上奥は 0.75〜1.10・頭120px以内
+    ok_ = (1.0 <= r_ <= 1.10) if who != 'チェックイン(男)' else (.75 <= r_ <= 1.10 and head * z <= 120)   # カウンターの向こう=150px以上奥は 0.75〜1.10・頭120px以内
     chk('頭の比(%s): %s の頭 %dpx×%s ÷ 140 = %.3f' % (who, nm, head, z, r_), ok_)
 chk('夜の旅行者は整数倍(粒がそろう)・ART の倍率と一致', 'r_nguest:6' in artjs and 'npcZ:{r_hfront:1.25,r_nguest:6}' in artjs)
 K = 'rvn:r_santa'

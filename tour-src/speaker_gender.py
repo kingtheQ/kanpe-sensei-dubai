@@ -606,10 +606,10 @@ SPEAKER_ART = {
     'rvn:r_driver': 'n144-r_driver',
     'rvn:r_santa': 'n250h145-r_santa',   # 2026-12-15: ビット感の背景に合わせた大きいサンタ(頭145px)。旧 n144-r_santa(31×45の点絵)は絵の場面では使わない
     'rvn:r_herder': 'n144-r_herder',
-    'rvn:r_hfront': 'n153h114-front',   # 2026-12-15: ホテルの部屋の絵の場面(ART.rhotel)の相手
-    'rvn:r_ck1': 'n139h114-desk_star',   # 2026-12-15: チェックインカウンター(ART.rchk)の係員(女)
+    'rvn:r_hfront': 'n153h114-guide',   # 2026-12-15: ホテルの部屋の絵の場面(ART.rhotel)の相手(男。最新mainの性別表に合わせた)
+    'rvn:r_ck1': 'n139h114-desk_ow',   # 2026-12-15: チェックインカウンター(ART.rchk)の係員(男)
     'rvn:r_nguest': 'n131s-rvn-blanket',   # 2026-12-15: ホテルの部屋(ART.rhotel)の夜の旅行者(毛布の人)
-    'rvn:r_ck2': 'n139h114-desk_ow',   # 2026-12-15: となりのカウンターの係員(男)
+    'rvn:r_ck2': 'n139h114-desk_star',   # 2026-12-15: となりのカウンターの係員(女)
     'rvn:r_sec1': 'n144-r_sec1',
     'rvn:r_sec2': 'n144-r_sec2',
     'rvn:r_shop1': 'n144-r_shop1',
