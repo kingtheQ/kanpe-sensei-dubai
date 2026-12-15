@@ -6689,7 +6689,7 @@ function dreamStart(done,fromRoom){
  var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
  G.evCont=function(){try{done()}finally{if(G.view==='scene'&&G.scene&&G.scene.vid==='dream_1')showMap()}};
  dreamIn229(function(){startVid(pl,'dream_1','ev')})}
-(function(){try{if(typeof TRIP!=='undefined'&&TRIP.hooks)TRIP.hooks.dream=function(done){dreamStart(done)};window.__dreamRoom=function(done){if(typeof CRYS!=='undefined'&&CRYS.has()&&!CRYS.due(1)){dreamStart(function(){CRYS.room(done)},1);return}dreamStart(done,1)}}catch(e){}})();
+(function(){try{if(typeof TRIP!=='undefined'&&TRIP.hooks)TRIP.hooks.dream=function(done){dreamStart(done)};window.__dreamRoom=function(done){dreamStart(done,1)}}catch(e){}})();
 SP.dream={pitch:.8,m:[[trav({}),P(4,{o:'#5a3a8a',p:'#3a2a5a',h:'#d9d4c6'})]]};
 BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
  for(var i=0;i<30;i++){var sx=(i*53)%320,sy=(i*31)%70;if((Math.floor(t*2)+i)%6)R('#ffe9a8',sx,sy,2,2);else R('#fff',sx,sy,1,1)}
@@ -7259,7 +7259,7 @@ function winRun(){
  while(WSTEP[W.step]&&winSkip(W,WSTEP[W.step]))W.step++;
  var k=WSTEP[W.step];if(!k){showMap();return}
  if(k==='win_decl'&&voiceNeedConsent()){winConsent();return}
- if(k==='win_decl'&&typeof CRYS!=='undefined'&&CRYS.jpDue()){CRYS.jpScene(winRun);return}   /* 未来の声の水晶(試作): 英語の宣言の前に、日本語の5文を声に残す(端末の中だけ) */   /* 宣言の直前に、声を送ってよいかを一度だけ聞く(013 3-3) */
+ /* 宣言の直前に、声を送ってよいかを一度だけ聞く(013 3-3) */
  if(k==='win_rec')winRecBuild();
  if(k==='win_back'){W.bk=1;storeSave()}
  var vid=winVid(k),pl=PBY.ticket;
@@ -11184,25 +11184,29 @@ function hearScene(pl,d){
  window.PA={gate:gate,pre:pre,discard:discard,supported:supported,chk:chk,has:function(){return !!cur}};
 })();
 /* ===== 未来の声の水晶(試作。キング 2026-12-15「試作まで作ってください」) =====
-   流れ: (1) オープニングの宣言の直前に、宣言の日本語5文を声に残す(英語の宣言は今までどおり win_decl。英語の声は 116 の DREC が端末に残す)
-         (2) 旅の3日目の夢で、賢者が「未来の声の水晶」をくれる。中身 = 日本語の声を手本に、スマホの中で作った英語の宣言(5文・約13秒)
-         (3) 夢のあと、ホテルの部屋でルルと一緒に聞く。部屋に入るたびに、また聞ける
+   流れ: (1)(2) 旅の3日目からの夢で、賢者が「未来の声の水晶が、ほしいかい？」と聞く。「ほしい」なら、その夢の中で宣言の日本語5文を声に残し
+             (前の版のオープニングで残した声があれば それを使う)、水晶をくれて、声のしくみの読みこみと声作りを裏で始める。
+             ダウンロードするかは聞かない。％も出さない。プレイヤーはそのまま旅を続ける(KING 2026-12-15)
+             アプリを閉じて止まった分は、次に開いたときに続きから作る(3回続けて止まったら「作れなかった」)
+         (3) もらって約3分たち、声ができあがっていたら、次に地図にもどったときに、ルルが「カバンが光ってる！」(できていなければ、できてから)→ とり出す → ▶ 水晶をなでる / 水晶をしまう
+             作れなかったら(空き・通信など)、ルルが「水晶、何も言わないね」。次に眠った夢で、賢者が「もういちど チャレンジしてみますか？」
+             → その場で「1〜2分お待ちください」と％(戻らない・ボタン固定)→ できたら その場で聞ける。だめなら賢者「水晶は 復活しなかった」で目がさめる
+         (4) ルルのポケット(地図の 🎒)で、▶ 水晶をなでる・水晶を消す(「…は削除されます。削除しますか？」の確認つき)
    声の扱い(必須):
      1. 日本語の声・できた英語の声は、この端末の IndexedDB(kanpe-crystal-v1)だけに置く。送り先はない。
         このファイルに fetch / XMLHttpRequest / sendBeacon / WebSocket は無い。
         声を作る部品(../ptts/ = pocket-tts-js 0.1.0, MIT)が取りに行くのは、声のしくみのファイル(モデル・ONNX Runtime)だけ。声は Worker に渡すだけで、外には出ない。
-     2. 部屋の「声を けす」(と点検モードの欄)で、日本語の声・水晶の声・声のしくみのファイル(Cache Storage)が消える。
-        せってい「こえの きろくを けす」は 238 でキングの文言(比べる記録だけ消す)に合わせてあるので、ここにはつながない(せっていに入れるかはキングの判断)。
+     2. ポケットの「水晶を消す」(と点検モードの欄)で、日本語の声・水晶の声・声のしくみのファイル(Cache Storage)・水晶の印が消える。
+        せってい「こえの きろくを けす」は 238 でキングの文言(比べる記録だけ消す)に合わせてあるので、ここにはつながない。
      3. 16さい未満(ルルが聞く)は声を残さない。水晶の中身は賢者の声のお手本になる(計画書 v1 のおすすめ)。
-     4. 声を作れなかったときは、理由と「もういちど 作る」だけを出す。賢者の声には切りかえない(KING 実機 2026-12-15)。
-        読みこみ中・作っている途中は ▶ 未来の声 を押せない形で置き、％(戻らない)と残り時間だけを書きかえる。ボタンの並びは動かさない。
+     4. 作れなかったときに、賢者の声には切りかえない(KING 実機 2026-12-15)。％は戻らない。
    画面に「録音」「テスト」「測定」は出さない(116 と同じ)。 */
 var CRYS=(function(){
  var DBN='kanpe-crystal-v1',STO='c',CAP=25000,PCACHE='pocket-tts-js-v1';
  var EN=["This is my promise, Lulu.", "We will travel around the world together, and have fun every day.", "Let's see every village, hear every voice, and share every little treasure.", "Thank you for being here.", "Let's go!"],JP=["これがわたしの約束だよ、ルル。", "ふたりで世界じゅうを旅して、毎日、楽しもう。", "すべての村を見て、すべての声を聞いて、小さな宝ものを分かち合おう。", "そばにいてくれて、ありがとう。", "さあ、行こう！"];   /* 宣言A(1・2・7・8・9文目)。build.py が window_data.DECL_SENT から入れる */
  var TEXT=EN.join(' ');
  var IMP=function(u){return import(u)};   /* 声を作る部品の読みこみ(同じサイトの ../ptts/ だけ。恒常テストはここを作り物に差しかえる) */
- var STORE=null,HAS={ja:false,fut:false},FUT=null,ST={ph:'idle',pct:0},LS=[],REC=null,NR=0,CUR=null;
+ var STORE=null,HAS={ja:false,fut:false},FUT=null,ST={ph:'idle',pct:0},LS=[],REC=null,NR=0,CUR=null,MK=0;
  function st(){try{if(!save.crys||typeof save.crys!=='object')save.crys={};return save.crys}catch(e){return {}}}
  function keep(){try{storeSave()}catch(e){}}
  function vol(){return Math.max(0,Math.min(1,(typeof PREF!=='undefined'&&PREF.voice!=null?PREF.voice:100)/100))}
@@ -11228,9 +11232,11 @@ var CRYS=(function(){
  (function probe(){var done=false;setTimeout(function(){if(!done){done=true;if(STORE===null)STORE=false}},3000);
   try{if(typeof indexedDB==='undefined'){STORE=false;return}}catch(e){STORE=false;return}
   refresh(function(){done=true})})();
- /* 全部消す: 日本語の声・水晶の声・声のしくみのファイル。水晶をもらった印(got)は残す(もう一度もらう話にはしない) */
- function clearAll(cb){stopPlay();HAS={ja:false,fut:false};FUT=null;ST={ph:'idle',pct:0};note();
-  try{var s=st();delete s.jd;delete s.ok;keep()}catch(e){}
+ /* 全部消す(ルルのポケットの「水晶を消す」): 日本語の声・水晶の声・声のしくみのファイル・水晶をもらった印。
+    作っている途中なら止める(MK を進めて、あとから届いた声は残さない) */
+ function clearAll(cb){MK++;stopPlay();HAS={ja:false,fut:false};FUT=null;ST={ph:'idle',pct:0};note();
+  try{var s=st();['jd','ok','got','gt','bag','quiet','mk','no'].forEach(function(k){delete s[k]});keep()}catch(e){}
+  try{pocketBtn()}catch(e){}
   try{if(typeof caches!=='undefined')caches.delete(PCACHE)}catch(e){}
   idb(function(db,close){var tx=db.transaction(STO,'readwrite'),os=tx.objectStore(STO);os.delete('ja');os.delete('fut');
    tx.oncomplete=tx.onerror=tx.onabort=function(){close();if(cb)cb()}},function(){if(cb)cb()})}
@@ -11260,14 +11266,9 @@ var CRYS=(function(){
   try{o.url=URL.createObjectURL(new Blob([c.buf],{type:c.type}));o.au=new Audio(o.url);o.au.volume=vol();o.au.onended=end;o.au.onerror=end;
    var p=o.au.play();if(p&&p.catch)p.catch(end);setTimeout(end,Math.min(60000,(c.ms||15000)+2500))}catch(e){end()}}
  function playKey(k,cb){get(k,function(c){if(c&&c.buf)playClip(c,cb);else if(cb)cb()})}
- /* 賢者の声のお手本(16さい未満・声を作れなかったとき)。1文ずつ(賢者の声は長い文で字幕だけになるため。222) */
+ /* 賢者の声のお手本(16さい未満だけ)。1文ずつ(賢者の声は長い文で字幕だけになるため。222) */
  function playSage(cb){var i=0,o={stop:function(){i=99;try{stopSay()}catch(e){}}};stopPlay();CUR=o;
   function nx(){if(CUR!==o||i>=EN.length){if(CUR===o)CUR=null;if(cb)cb();return}var t=EN[i++];try{say(t,.9,.8,function(){setTimeout(nx,350)},'sage')}catch(e){nx()}}nx()}
- /* はじめの英語(116 の DREC。宣言A の5文だけ) */
- function playFirstEn(cb){if(typeof DREC==='undefined'||!DREC.readDay){if(cb)cb();return}
-  DREC.readDay(function(day){var ks=[0,1,6,7,8].map(function(i){return day[i]}).filter(function(c){return c&&c.buf}),i=0,o={stop:function(){i=99;try{DREC.stop()}catch(e){}}};
-   stopPlay();CUR=o;function nx(){if(CUR!==o||i>=ks.length){if(CUR===o)CUR=null;if(cb)cb();return}DREC.playClip(ks[i++],function(){setTimeout(nx,250)})}nx()})}
- function firstEnCount(cb){if(typeof DREC==='undefined'||!DREC.readDay){cb(0);return}DREC.readDay(function(day){cb([0,1,6,7,8].filter(function(i){return day[i]&&day[i].buf}).length)})}
 
  /* ---- 声を作る(スマホの中。../ptts/ を必要なときだけ読みこむ) ---- */
  function on(fn){LS.push(fn)}
@@ -11285,9 +11286,12 @@ var CRYS=(function(){
   if(HAS.fut&&!force)return;
   /* ％は読みこみ0〜80・作る80〜99・できたら100 の1本。戻らない(KING 実機 2026-12-15)。
      ファイルは1つずつ読みこむので、合計は先に約146MB(INT8 5本)と置く。残り時間は読みこみの速さから出す */
-  var t0=Date.now(),P=0;ST={ph:'load',pct:0,eta:-1,t0:t0};note();
-  function prog(ph,pct,eta){P=Math.max(P,Math.min(99,Math.floor(pct)));ST={ph:ph,pct:P,eta:eta,t0:t0};note()}
-  function fail(why){ST={ph:'fail',pct:0,why:String(why||'')};note()}
+  var t0=Date.now(),P=0,my=++MK;ST={ph:'load',pct:0,eta:-1,t0:t0};note();
+  /* 作っている途中の印。途中でページが閉じたら、次に開いたとき「作れなかった」にする(Android で同じ所で落ちつづけないように) */
+  try{var s0=st();s0.mk=(s0.mk||0)+1;keep()}catch(e){}
+  function live(){return my===MK}
+  function prog(ph,pct,eta){if(!live())return;P=Math.max(P,Math.min(99,Math.floor(pct)));ST={ph:ph,pct:P,eta:eta,t0:t0};note()}
+  function fail(why){if(!live())return;try{delete st().mk;keep()}catch(e){}ST={ph:'fail',pct:0,why:String(why||'')};note()}
   get('ja',function(c){
    if(!c||!c.buf){fail('nojp');return}
    decode(c,function(b){
@@ -11296,6 +11300,7 @@ var CRYS=(function(){
     if(pcm.length<sr*1.5){fail('short');return}
     var url;try{url=new URL('../ptts/index.js',location.href).href}catch(e){fail('url');return}
     IMP(url).then(function(m){
+     if(!live())return;
      tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:1});
      return tts.load(function(p){if(p&&p.label&&p.total){tot[p.label]=p.total;got[p.label]=p.loaded||0;var T=0,L=0,k;for(k in tot){T+=tot[k];L+=got[k]}
        T=Math.max(T,EXPB);var now=Date.now(),eta=-1;if(!tl){tl=now;ll=L}else if(now-tl>=3000&&L>ll){eta=Math.round((T-L)*(now-tl)/(L-ll)/1000)}
@@ -11303,11 +11308,13 @@ var CRYS=(function(){
       .then(function(){prog('make',80,-1);return tts.cloneVoice(pcm,{inputSampleRate:sr})})
       .then(function(v){var ch=[],sec=0,m0=Date.now();return tts.generate(TEXT,{voice:v,onChunk:function(a){ch.push(new Float32Array(a));sec+=a.length/(tts.sampleRate||24000);
         var f=Math.min(1,sec/EXPS),dt=(Date.now()-m0)/1000;prog('make',80+19*f,f>.05?Math.max(0,Math.round(dt*(1-f)/f)):-1)}}).then(function(met){
+        if(!live()){try{tts.destroy()}catch(e){}return}
         var blob=m.chunksToWavBlob(ch,tts.sampleRate),ms=Math.round(((met&&met.audioDuration)||0)*1000);
         return blob.arrayBuffer().then(function(buf){return new Promise(function(ok){put('fut',{buf:buf,type:'audio/wav',ms:ms,ts:Date.now(),gen:'pocket',rtfx:met&&met.rtfx},ok)})}).then(function(saved){
          try{tts.destroy()}catch(e){}
+         if(!live()){try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}return}
          if(!saved){fail('save');return}
-         FUT={gen:'pocket',ms:ms};st().ok=1;keep();ST={ph:'done',pct:100,rtfx:met&&met.rtfx,gen:met&&met.genTime};note()})})})
+         HAS.fut=true;FUT={gen:'pocket',ms:ms};var s2=st();s2.ok=1;delete s2.mk;keep();ST={ph:'done',pct:100,rtfx:met&&met.rtfx,gen:met&&met.genTime};note()})})})
     }).catch(function(e){try{if(tts)tts.destroy()}catch(x){}fail(e&&e.message)})})})}
 
  /* 作れなかった理由を、ふつうのことばで(賢者の声には切りかえない。KING 2026-12-15) */
@@ -11319,7 +11326,6 @@ var CRYS=(function(){
   if(/memory|allocat|RangeError|out of/i.test(w))return 'スマホのメモリが足りなくて、とちゅうで止まりました。ほかのアプリを閉じてから作ってね。';
   if(w==='url'||/fetch|network|import|load|40\d|50\d|Failed/i.test(w))return '声のしくみを読みこめませんでした。通信(Wi-Fi)を確かめてね。';
   return '声を作るとちゅうで止まりました。'}
- function eta2jp(e){if(e<60)return 'あと約'+Math.max(10,Math.ceil(e/10)*10)+'秒';return 'あと約'+Math.ceil(e/60)+'分'}
 
  /* ---- 場面の共通(ホテルの部屋 roomRest と同じ作り。会話の型は使わない) ---- */
  function css(){if(document.getElementById('crys245css'))return;var s=document.createElement('style');s.id='crys245css';
@@ -11329,6 +11335,7 @@ var CRYS=(function(){
    '.crys .bar{height:10px;border:1px solid #b9a7ff;border-radius:6px;background:#2a2c54;overflow:hidden;margin:4px 0}.crys .fill{height:100%;width:0;background:#ffe9a8;transition:width .4s}'+
    '.crys .st{font-size:12px;color:#d9d2f0;margin:4px 0}.crys .ai{font-size:12px;color:#ffe9a8;margin:2px 0}.crys .cr{font-size:10px;color:#9a92c0;margin-top:6px}'+
    '.crys .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.crys button{flex:1 1 130px;min-height:44px;font:700 14px system-ui,sans-serif;color:#10131f;background:#ffe9a8;border:2px solid #fff;border-radius:8px}'+
+   '.crysov{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(8,8,24,.55)}.crys .lu{margin:4px 0;color:#ffe9a8}'+
    '.crys button.sub{background:#2a2c54;color:#fff;border-color:#8a7ad0}.crys button[disabled]{opacity:.45}.crys .rec{color:#ff8a8a;font-weight:700}';
   document.head.appendChild(s)}
  function sceneOn(bg,who){
@@ -11342,138 +11349,184 @@ var CRYS=(function(){
  function btn(t,fn,sub){var b=el('button',sub?'sub':'',t);b.type='button';b.addEventListener('click',function(){if(b.disabled)return;fn(b)});return b}
  function box(){var c=el('div','crys');var h=el('h4','');h.appendChild(el('span','gem',''));c.appendChild(h);return [c,h]}
 
- /* ===== (1) オープニング: 宣言の日本語を残す(win_decl の直前。同意の1枚のあと) ===== */
- function jpDue(){var s=st();return !s.jd&&micOk()&&STORE!==false}
+ /* ===== (1) 日本語の宣言を残す(3日目の夢で「ほしい」を選んだあと、その夢の中で。KING 2026-12-15 書き直し。
+        前の版でオープニングに残した声があれば、それを使う) ===== */
  function jpScene(next,opt){
   opt=opt||{};var sid=sceneOn(opt.bg||'tdesk','Lulu'),s=st(),clip=null;
   function fin(){drop();stopPlay();s.jd=1;keep();next()}
-  function ask(){clearPanel();lu('宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。');
+  var D=!!opt.dream;
+  function ask(){clearPanel();lu(D?'水晶に、キングの声をあずけるんだって。':'宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。');
    var b=box(),c=b[0];b[1].appendChild(el('span','','ひとつ、聞かせて'));
    c.appendChild(el('p','','16さい以上？'));c.appendChild(el('p','st','答えは このスマホの中にだけ のこります。'));
    var r=el('div','bs');r.appendChild(btn('はい',function(){s.age='y';keep();paper()}));r.appendChild(btn('いいえ',function(){s.age='n';keep();
-    clearPanel();lu('じゃあ、英語の宣言だけにしよう。');later(1800,fin)},1));c.appendChild(r);panel.appendChild(c)}
-  function paper(){clearPanel();lu('声は、このスマホの中だけに残るよ。ゆっくりでいいよ。');
+    clearPanel();lu(D?'じゃあ、水晶には賢者の声を入れてもらおう。':'じゃあ、英語の宣言だけにしよう。');later(1800,fin)},1));c.appendChild(r);panel.appendChild(c)}
+  function paper(){clearPanel();lu(D?'宣言を日本語で1回読んでね。声は、このスマホの中だけに残るよ。':'声は、このスマホの中だけに残るよ。ゆっくりでいいよ。');
    var b=box(),c=b[0];b[1].appendChild(el('span','','宣言(日本語)'));
    var ol=el('ol','');JP.forEach(function(t){ol.appendChild(el('li','',t))});c.appendChild(ol);
    var stl=el('p','st',clip?'声が のこりました。':'押してから、上の5文を読んでね(25秒まで)。');c.appendChild(stl);
    var r=el('div','bs');c.appendChild(r);
    function idle(){r.textContent='';
     r.appendChild(btn(clip?'● もういちど':'● 声を のこす',start));
-    if(clip){r.appendChild(btn('▶ きく',function(){playClip(clip)},1));r.appendChild(btn('つぎは英語 ▶',function(){stopPlay();put('ja',clip,function(ok){if(ok){HAS.ja=true;HAS.fut=false;FUT=null;s.ok=0;keep();try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}}fin()})}))}
+    if(clip){r.appendChild(btn('▶ きく',function(){playClip(clip)},1));r.appendChild(btn(D?'水晶に あずける ▶':'つぎは英語 ▶',function(){stopPlay();put('ja',clip,function(ok){if(ok){HAS.ja=true;HAS.fut=false;FUT=null;s.ok=0;keep();try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}}fin()})}))}
     else r.appendChild(btn('あとにする',fin,1))}
    function start(){stopPlay();r.textContent='';stl.textContent='じゅんび中…';
     recStart(function(){if(G.sid!==sid){drop();return}var t0=Date.now();stl.textContent='';var tx=el('span','rec','● 0秒');stl.appendChild(tx);
       var iv=setInterval(function(){if(G.sid!==sid||!REC){clearInterval(iv);return}tx.textContent='● '+Math.floor((Date.now()-t0)/1000)+'秒'},300);
       r.textContent='';r.appendChild(btn('■ おわり',stop));},
-     function(){if(G.sid!==sid)return;stl.textContent='マイクが使えないみたい。英語の宣言へ進もう。';r.textContent='';r.appendChild(btn('つぎへ ▶',fin))},stop)}
+     function(){if(G.sid!==sid)return;stl.textContent=D?'マイクが使えないみたい。':'マイクが使えないみたい。英語の宣言へ進もう。';r.textContent='';r.appendChild(btn('つぎへ ▶',fin))},stop)}
    function stop(){recStop(function(c2){if(G.sid!==sid)return;if(c2&&c2.ms>1500)clip=c2;stl.textContent=clip?'声が のこりました。▶ で聞けます。':'うまく のこらなかった。もういちど押してね。';idle()})}
    idle();panel.appendChild(c)}
   if(s.age==='y')paper();else if(s.age==='n'&&!opt.force)fin();else ask()}
 
- /* ===== (2) 3日目の夢: 賢者が水晶をくれる ===== */
+ /* ===== (2) 夢: 3日目から、賢者が「水晶がほしいか」と聞く。ほしい → 声のしくみの読みこみと声作りを裏で始める
+        (ダウンロードするかは聞かない。KING 2026-12-15「その場で1〜2分待たせるのをやめ、裏で作る形にします」) ===== */
+ var WAIT=180000;   /* もらってから約3分たった場面で、ルルのカバンが光る */
  function dayNow(fromRoom){try{var t=TRIP.state();if(!fromRoom&&t.days&&t.days.length)return t.days[t.days.length-1].d;return t.day}catch(e){return 0}}
- function due(fromRoom){var s=st();return !s.got&&dayNow(fromRoom)>=3}
+ function kid(){return st().age==='n'}
  function own(){var s=st();return s.age!=='n'&&(HAS.ja||HAS.fut)}
- function dream(done){
-  var s=st();s.got=1;keep();
-  if(own()&&!HAS.fut)make();   /* 夢を見ているあいだに、裏で作りはじめる */
-  var L=[{n:'Welcome back, King. Tonight, I have a gift for you.',jp:'おかえり、キング。今夜は、きみに贈りものがある。'},{y:'*A* *gift*?',jp:'贈りもの？'},
-   {n:'This is the Crystal of Your Future Voice.',jp:'これは「未来の声の水晶」。'}];
-  if(own())L.push({n:'Your voice from the first day is sleeping inside. It will say your promise in English.',jp:'旅の最初の日のきみの声が、中で眠っている。きみの約束を、英語で話してくれる。'});
-  else if(st().age==='n')L.push({n:'For now, my voice is inside. It will say your promise in English.',jp:'いまは、わたしの声が入っている。きみの約束を、英語で話してくれる。'});
-  else L.push({n:'It is empty for now. Leave your Japanese voice, and it will say your promise in English.',jp:'いまは からっぽ。日本語の声を のこせば、きみの約束を英語で話してくれる。'});
-  L.push({y:'*Thank* *you*.',jp:'ありがとう。'},{n:'Listen to it with Lulu, in your room.',jp:'部屋で、ルルといっしょに聞いてごらん。'});
-  DLG.dream_c245={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:L,words:[],ev:1,auto:1,kind:'ev',dream:1};
+ function has(){return !!st().got}
+ function ready(){return kid()||HAS.fut}
+ /* 作れなかった(ルルが「何も言わないね」と気づいた)水晶 → 次に眠ったとき、賢者がもういちど聞く */
+ function broken(){var s=st();return !!(s.got&&s.quiet&&!ready())}
+ function due(fromRoom){var s=st();if(dayNow(fromRoom)<3)return false;if(!s.got&&!s.no)return true;return broken()}
+ function dreamGo(vid,L,after){
+  DLG[vid]={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:L,words:[],ev:1,auto:1,kind:'ev',dream:1};
   var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
-  G.evCont=function(){done()};
-  try{dreamIn229(function(){startVid(pl,'dream_c245','ev')})}catch(e){startVid(pl,'dream_c245','ev')}}
+  G.evCont=function(){after()};
+  try{dreamIn229(function(){startVid(pl,vid,'ev')})}catch(e){startVid(pl,vid,'ev')}}
+ /* 夢の場面のまま、パネルに賢者の一言(英語＋日本語)とボタンだけ出す */
+ function sagePanel(n,jp,title){clearPanel();css();try{setMsgInstant(n,'Sage')}catch(e){}try{say(n,.9,.8,null,'sage')}catch(e){}
+  var b=box(),c=b[0];b[1].appendChild(el('span','',title||'未来の声の水晶'));c.appendChild(el('p','',jp));panel.appendChild(c);return c}
+ function bye(n,jp,done){var sid=G.sid;sagePanel(n,jp);later(2600,function(){if(G.sid===sid)done()})}
+ function giveNow(){var s=st();s.got=1;s.gt=Date.now();delete s.bag;delete s.quiet;delete s.no;keep();pocketBtn()}
+ function ask(done){
+  var L=[{n:'Welcome back, King. Tonight, I have a gift for you.',jp:'おかえり、キング。今夜は、きみに贈りものがある。'},{y:'*A* *gift*?',jp:'贈りもの？'},
+   {n:'This is the Crystal of Your Future Voice.',jp:'これは「未来の声の水晶」。'},
+   kid()?{n:'For now, my voice will be inside. It will say your promise in English.',jp:'いまは、わたしの声が入る。きみの約束を、英語で話してくれる。'}
+        :{n:'Your own voice will sleep inside, and say your promise in English.',jp:'きみの声が中で眠り、きみの約束を英語で話してくれる。'},
+   {n:'Do you want it?',jp:'未来の声の水晶が、ほしいかい？'}];
+  dreamGo('dream_c245',L,function(){
+   var c=sagePanel('Do you want it?','未来の声の水晶が、ほしいかい？'),r=el('div','bs');
+   r.appendChild(btn('ほしい',yes));r.appendChild(btn('いらない',no,1));c.appendChild(r)});
+  var GIVE=['Then it is yours. When it is ready, it will shine.','では、きみのものだ。できあがったら、光って知らせる。'];
+  function yes(){
+   if(kid()||HAS.fut){giveNow();bye(GIVE[0],GIVE[1],done);return}
+   if(HAS.ja){giveNow();make();bye(GIVE[0],GIVE[1],done);return}
+   /* 日本語の声がまだない(オープニングで残さなかった): 夢の中で残してから */
+   if(!micOk()){bye('Come back on a night when you can leave your voice.','声を あずけられる夜に、また会おう。',done);return}
+   jpScene(function(){
+    if(kid()){giveNow();bye(GIVE[0],GIVE[1],done)}
+    else if(HAS.ja){giveNow();make();bye(GIVE[0],GIVE[1],done)}
+    else bye('Come back on a night when you can leave your voice.','声を あずけられる夜に、また会おう。',done)},{bg:'dream',force:1,dream:1})}
+  function no(){var s=st();s.no=1;keep();bye('Very well. Sleep well, King.','わかった。ゆっくりおやすみ。',done)}}
 
- /* ===== (3) ホテルの部屋で、ルルと一緒に聞く ===== */
- function has(){var s=st();return !!s.got}
- function roomBg(){try{if(typeof ROOMSC!=='undefined'&&ROOMSC&&ROOMSC.bg)return ROOMSC.bg}catch(e){}return 'nroom'}
- function room(done,first){
-  var sid=sceneOn(roomBg(),'Lulu'),s=st(),heard=false,fe=0,ui=null,lastPh='';
-  lu(first?'キング、水晶が光ってる！':'水晶、聞いてみる？');
-  later(2200,function(){lu('声はこのスマホの中だけだよ。消したくなったら消せるよ。')});
-  function kid(){return st().age==='n'}
-  function busy(){return ST.ph==='load'||ST.ph==='make'||(own()&&!HAS.fut&&ST.ph==='idle')}
-  /* 読みこみ中・作っている途中は、文字と％だけを書きかえる(ボタンの並びは動かさない。KING 2026-12-15) */
-  function prog(){if(!ui)return;var p=ST.ph==='make'?ST.pct:ST.ph==='load'?ST.pct:0;
-   ui.t1.textContent=(ST.ph==='make'?'水晶の中で、きみの声を作っています':'声のしくみを読みこんでいます')+'　'+p+'%';
-   ui.fill.style.width=p+'%';
-   var e=ST.eta==null?-1:ST.eta;
-   ui.t2.textContent=(e<0?'残りの時間を はかっています。':(ST.ph==='make'?'できあがりまで ':'読みこみは ')+eta2jp(e)+'。')+'この画面のまま待ってね。'+(ST.ph==='make'?'':'(はじめだけ 約150MB。Wi-Fi のときがおすすめ)')}
-  function draw(){
-   if(G.sid!==sid)return;clearPanel();ui=null;lastPh=ST.ph;
-   var b=box(),c=b[0];b[1].appendChild(el('span','','未来の声の水晶'));
-   var mine=own(),stl=el('p','st','');
-   if(!(mine&&!HAS.fut&&busy()))c.appendChild(stl);
-   if(mine&&!HAS.fut&&busy()){
-    var t1=el('p','st',''),bar=el('div','bar'),fill=el('div','fill'),t2=el('p','st','');bar.appendChild(fill);
-    c.appendChild(t1);c.appendChild(bar);c.appendChild(t2);ui={t1:t1,fill:fill,t2:t2};prog()}
-   var r=el('div','bs');c.appendChild(r);
-   if(mine&&HAS.fut&&FUT&&FUT.gen==='pocket')c.appendChild(el('p','ai','この声はAIで作りました(きみの日本語の声をもとに、このスマホの中で)。'));
-   if(mine&&!HAS.fut&&busy()){
-    /* 待つあいだの並び(固定): ▶ 未来の声(まだ押せない)・日本語の声・はじめの英語・おわる */
-    var w=btn('▶ 未来の声',function(){});w.disabled=true;r.appendChild(w);
-    if(HAS.ja)r.appendChild(btn('▶ 日本語の声',function(){playKey('ja')},1));
-    if(fe)r.appendChild(btn('▶ はじめの英語',function(){playFirstEn()},1));
-    r.appendChild(btn('おわる ▶',leave))}
-   else if(mine&&!HAS.fut){
-    /* 作れなかった: 理由と「もういちど 作る」だけ(賢者の声には切りかえない) */
-    stl.textContent='水晶の声を作れませんでした。'+why2jp(ST.why);
-    r.appendChild(btn('もういちど 作る',function(){make(true);draw()}));
-    r.appendChild(btn('おわる ▶',leave,1))}
-   else if(!mine&&!kid()){
-    /* 日本語の声が のこっていない(マイクを使わなかった・消した): 理由と のこし方だけ */
-    stl.textContent='水晶の声を作れませんでした。日本語の声が のこっていないためです。';
-    if(micOk())r.appendChild(btn('日本語の声を のこす',function(){stopPlay();jpScene(function(){room(done)},{bg:roomBg(),force:1})}));
-    r.appendChild(btn('おわる ▶',leave,1))}
-   else{
-    if(kid())stl.textContent='いまは賢者の声が入っています。';
-    else stl.textContent='きみの声で、約束を英語で話します(約'+Math.round(((FUT&&FUT.ms)||13000)/1000)+'秒)。';
-    r.appendChild(btn('▶ 未来の声',function(){heard=true;luTalk=false;if(mine&&HAS.fut)playKey('fut',after);else playSage(after)}));
-    if(mine&&HAS.ja)r.appendChild(btn('▶ 日本語の声',function(){playKey('ja')},1));
-    if(fe)r.appendChild(btn('▶ はじめの英語',function(){playFirstEn()},1));
-    if(HAS.ja||HAS.fut)r.appendChild(btn('声を けす',confirmDel,1));
-    r.appendChild(btn('おわる ▶',leave))}
-   c.appendChild(el('p','cr','声のしくみ: Pocket TTS(Kyutai, CC BY 4.0)・pocket-tts-js(MIT)'));
-   panel.appendChild(c)}
-  function leave(){stopPlay();done();if(G.view==='scene'&&G.scene&&G.scene.id==='crys')showMap()}
-  function after(){if(G.sid!==sid)return;if(heard)lu(own()&&HAS.fut?'キングの声だ…！ 英語で約束してる。':'賢者の声だね。16さいになったら、キングの声で聞こう。')}
-  function confirmDel(){stopPlay();clearPanel();ui=null;lastPh='del';var b=box(),c=b[0];b[1].appendChild(el('span','','声を けす？'));
-   c.appendChild(el('p','','日本語の声と、水晶の声を このスマホから けします。'));
-   var r=el('div','bs');r.appendChild(btn('けす',function(){clearAll(function(){if(G.sid!==sid)return;lu('消したよ。水晶は からっぽ。また日本語の声を のこせば、作り直せるよ。');draw()})}));
-   r.appendChild(btn('やめる',draw,1));c.appendChild(r);panel.appendChild(c)}
-  /* 作る側の知らせ: 同じ段階なら％と文字だけ、段階が変わったら並べ直す */
-  var off=function(x){if(G.sid!==sid){var i=LS.indexOf(off);if(i>=0)LS.splice(i,1);return}
-   if(G.phase!=='crys'||lastPh==='del'||!panel.querySelector('.crys h4'))return;
-   var same=(ST.ph===lastPh)||((ST.ph==='load'||ST.ph==='make')&&ui);
-   if(same&&ui){lastPh=ST.ph;prog()}else if(!same)draw()};on(off);
-  if(own()&&!HAS.fut&&ST.ph==='idle')make();
-  firstEnCount(function(n){if(G.sid!==sid)return;fe=n;draw()})}
-
- /* ===== 夢のしくみへのつなぎ(conv.js の dreamStart から) ===== */
+ /* ===== (3) 作れなかったあと、次に眠った夢: 賢者が「もういちどチャレンジしてみますか？」 ===== */
+ function retry(done){
+  var L=[{n:'King, your crystal is silent.',jp:'キング、きみの水晶が だまっているね。'},
+   {n:'Where there is Wi-Fi, and room on your phone, it can wake again.',jp:'Wi-Fiのあるところで、スマホの空きを つくれたら、水晶は また目をさます。'},
+   {n:'Do you want to try once more?',jp:'もういちど チャレンジしてみますか？'}];
+  dreamGo('dream_c245r',L,function(){
+   var c=sagePanel('Do you want to try once more?','もういちど チャレンジしてみますか？'),r=el('div','bs');
+   r.appendChild(btn('チャレンジする',go));r.appendChild(btn('いまは しない',function(){bye('Another night, then.','では、また別の夜に。',done)},1));c.appendChild(r)});
+  function go(){var sid=G.sid;make(true);wait();
+   function wait(){if(G.sid!==sid)return;clearPanel();css();
+    var b=box(),c=b[0];b[1].appendChild(el('span','','水晶を目ざめさせています'));
+    var t1=el('p','st',''),bar=el('div','bar'),fill=el('div','fill');bar.appendChild(fill);
+    c.appendChild(el('p','','1〜2分お待ちください。この画面のまま待ってね。'));c.appendChild(t1);c.appendChild(bar);panel.appendChild(c);
+    function upd(){var p=(ST.ph==='load'||ST.ph==='make')?ST.pct:0;t1.textContent=(ST.ph==='make'?'声を作っています':'声のしくみを読みこんでいます')+'　'+p+'%';fill.style.width=p+'%'}
+    upd();
+    var off=function(){if(G.sid!==sid){var i=LS.indexOf(off);if(i>=0)LS.splice(i,1);return}
+     if(ST.ph==='load'||ST.ph==='make'){upd();return}
+     var i2=LS.indexOf(off);if(i2>=0)LS.splice(i2,1);
+     if(ST.ph==='done'&&HAS.fut){var s=st();delete s.quiet;s.bag=1;keep();woke()}
+     else bye('The crystal did not wake.','水晶は 復活しなかった。',done)};on(off);
+    if(ST.ph==='done'||ST.ph==='fail')off()}
+   function woke(){var c=sagePanel('Your crystal is awake. Listen.','水晶が目をさました。聞いてごらん。');
+    c.appendChild(el('p','ai','この声はAIで作りました(きみの日本語の声をもとに、このスマホの中で)。'));
+    var r=el('div','bs');r.appendChild(btn('▶ 水晶をなでる',function(){playKey('fut')}));r.appendChild(btn('目をさます ▶',function(){stopPlay();done()},1));c.appendChild(r);
+    c.appendChild(el('p','cr',CREDIT))}}}
  function take(done,fromRoom){
   if(!due(fromRoom))return false;
-  dream(function(){room(done,1)});return true}
+  if(broken())retry(done);else ask(done);return true}
+
+ /* ===== (4) もらって約3分たった場面で、ルルのカバンが光る(地図にいるときに、突然) ===== */
+ var OV=null,TK=0,CREDIT='声のしくみ: Pocket TTS(Kyutai, CC BY 4.0)・pocket-tts-js(MIT)';
+ function tick(){try{
+  var s=st();if(!s.got||s.bag||OV||G.view!=='map'){TK=0;return}
+  if(Date.now()-(s.gt||0)<WAIT)return;
+  var ok=ready(),bad=!ok&&ST.ph==='fail';
+  if(!ok&&!bad){if(ST.ph==='idle'&&own())make();return}   /* まだ作っている途中なら、できるまで待つ */
+  if(++TK<2)return;TK=0;   /* 地図に落ち着いてから(2回続けて地図のとき) */
+  s.bag=1;if(bad)s.quiet=1;keep();if(ok)bagEvent();else silentEvent()}catch(e){}}
+ setInterval(tick,2000);
+ function ovOpen(){ovClose(1);css();var o=document.createElement('div');o.className='crysov';OV=o;document.body.appendChild(o);return o}
+ function ovClose(keepBtn){stopPlay();if(OV){try{OV.parentNode.removeChild(OV)}catch(e){}}OV=null;if(!keepBtn)pocketBtn()}
+ function lulu(c,t){c.appendChild(el('p','lu','ルル「'+t+'」'))}
+ function hearIt(c){var r=el('div','bs');
+  r.appendChild(btn('▶ 水晶をなでる',function(){if(kid())playSage(af);else playKey('fut',af)}));
+  r.appendChild(btn('水晶をしまう',function(){ovClose()},1));c.appendChild(r);
+  if(!kid())c.appendChild(el('p','ai','この声はAIで作りました(きみの日本語の声をもとに、このスマホの中で)。'));
+  c.appendChild(el('p','cr',CREDIT));
+  var said=false;function af(){if(said||!OV)return;said=true;lulu(c,kid()?'賢者の声だね。16さいになったら、キングの声で聞こう。':'キングの声だ…！ 英語で約束してる。')}}
+ function bagEvent(){var o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
+  lulu(c,'キング、カバンが光ってる！');
+  var r=el('div','bs');r.appendChild(btn('とり出す',show));c.appendChild(r);o.appendChild(c);
+  function show(){o.textContent='';var b2=box(),c2=b2[0];b2[1].appendChild(el('span','','未来の声の水晶'));
+   lulu(c2,kid()?'水晶が光ってる！ 賢者の声が入ってるよ。':'水晶が光ってる！ できあがってるよ。');
+   lulu(c2,'声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。');
+   hearIt(c2);o.appendChild(c2)}}
+ function silentEvent(){var o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
+  lulu(c,'あれ？ 水晶、何も言わないね。');
+  var r=el('div','bs');r.appendChild(btn('水晶をしまう',function(){ovClose()}));c.appendChild(r);o.appendChild(c)}
+
+ /* ===== (5) ルルのポケット(持ち物): なでる・水晶を消す(確認つき) ===== */
+ function pocketBtn(){try{var s=st(),b=document.getElementById('crysPocket');
+  if(!s.got){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
+  if(b)return;var ref=document.getElementById('sndBtn');if(!ref||!ref.parentNode)return;
+  b=document.createElement('button');b.id='crysPocket';b.type='button';b.className='btn sub';b.textContent='🎒';b.setAttribute('aria-label','ルルのポケット');
+  b.addEventListener('click',function(){pocket()});ref.parentNode.insertBefore(b,ref)}catch(e){}}
+ function pocket(){var o=ovOpen(),b=box(),c=b[0],s=st();b[1].appendChild(el('span','','ルルのポケット'));
+  if(!s.got){c.appendChild(el('p','','ポケットは からっぽ。'));var r0=el('div','bs');r0.appendChild(btn('とじる',function(){ovClose()}));c.appendChild(r0);o.appendChild(c);return}
+  c.appendChild(el('p','','未来の声の水晶'));
+  var now=ready()&&s.bag?'光っている':ready()?'カバンの中で光をためている':(ST.ph==='load'||ST.ph==='make')?'カバンの中で光をためている':'何も言わない';
+  c.appendChild(el('p','st','いま: '+now));
+  if(ready()&&s.bag)hearIt(c);
+  var r=el('div','bs');if(!(ready()&&s.bag))r.appendChild(btn('とじる',function(){ovClose()},1));
+  r.appendChild(btn('水晶を消す',confirmDel,1));c.appendChild(r);o.appendChild(c);
+  function confirmDel(){stopPlay();o.textContent='';var b2=box(),c2=b2[0];b2[1].appendChild(el('span','','水晶を消す'));
+   c2.appendChild(el('p','',kid()?'未来の声の水晶は削除されます。削除しますか？':'録音した声と、未来の声のデータが削除されます。削除しますか？'));
+   var r2=el('div','bs');r2.appendChild(btn('削除する',function(){clearAll(function(){o.textContent='';var b3=box(),c3=b3[0];b3[1].appendChild(el('span','','ルルのポケット'));
+     lulu(c3,'消したよ。ポケットは からっぽ。');var r3=el('div','bs');r3.appendChild(btn('とじる',function(){ovClose()}));c3.appendChild(r3);o.appendChild(c3)})}));
+   r2.appendChild(btn('やめる',function(){pocket()},1));c2.appendChild(r2);o.appendChild(c2)}}
 
  /* ===== 点検モード(?check=1)の欄。check.js の build() から ===== */
  function chkSec(el2,sbtn,close,rebuild){
   var bx=el2('div','');bx.id='chkCrys';bx.appendChild(el2('h3','','未来の声の水晶(試作)'));var s=st();
   var r=el2('div','row');
   r.appendChild(sbtn('日本語の宣言を のこす',function(){close();jpScene(function(){showMap()},{force:1})}));
-  r.appendChild(sbtn('3日目の夢へ(水晶をもらう)',function(){close();showMap();var x=st();delete x.got;keep();dream(function(){room(function(){showMap()},1)})}));
-  r.appendChild(sbtn('部屋で水晶を聞く',function(){close();showMap();room(function(){showMap()})}));
+  r.appendChild(sbtn('3日目の夢へ(ほしいか聞かれる)',function(){close();showMap();var x=st();['got','gt','bag','quiet','no'].forEach(function(k){delete x[k]});keep();pocketBtn();ask(function(){showMap()})}));
+  r.appendChild(sbtn('カバンが光るまで待たない',function(){var x=st();if(x.got){x.gt=Date.now()-WAIT;keep()}close();showMap()}));
+  r.appendChild(sbtn('作れなかったあとの夢へ',function(){close();showMap();var x=st();if(!x.got){x.got=1;x.gt=Date.now()}x.quiet=1;x.bag=1;keep();if(!ST.ph||ST.ph==='idle')ST={ph:'fail',pct:0,why:'check'};retry(function(){showMap()})}));
+  r.appendChild(sbtn('ルルのポケットを開く',function(){close();showMap();pocket()}));
   r.appendChild(sbtn('水晶の声を けす',function(){clearAll(function(){rebuild()})}));
   r.appendChild(sbtn('16さいの答えを消す',function(){var x=st();delete x.age;delete x.jd;keep();rebuild()}));
   bx.appendChild(r);
-  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 作る '+ST.ph+(ST.ph==='fail'&&ST.why?'('+ST.why.slice(0,60)+')':'')+(ST.rtfx?' / 速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
-  bx.appendChild(el2('p','','順番: ①日本語の宣言を のこす → ②3日目の夢へ → 夢のあと部屋で聞く。はじめて作るときは声のしくみ(約150MB)を読みこみます。声は端末の中だけ(この欄の「日本語の声」は通常の遊びと同じ置き場)。'));
+  var left=s.got&&!s.bag?Math.max(0,Math.ceil((WAIT-(Date.now()-(s.gt||0)))/1000)):-1;
+  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 水晶 '+(s.no?'いらない':s.got?'もらった':'まだ')+(left>=0?'(カバンが光るまで あと'+left+'秒)':'')+(s.quiet?' / 何も言わない':'')+' / 作る '+ST.ph+(ST.pct&&(ST.ph==='load'||ST.ph==='make')?' '+ST.pct+'%':'')+(ST.ph==='fail'&&ST.why?'('+why2jp(ST.why)+' '+ST.why.slice(0,60)+')':'')+(ST.rtfx?' / 速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
+  bx.appendChild(el2('p','','順番: ①日本語の宣言を のこす → ②3日目の夢へ(「ほしい」で裏で作りはじめる) → ③約3分後、地図でカバンが光る(「カバンが光るまで待たない」で早められる)。はじめて作るときは声のしくみ(約150MB)を読みこみます。声は端末の中だけ。'));
   return bx}
 
- return {jpDue:jpDue,jpScene:jpScene,due:due,take:take,dream:dream,room:room,has:has,make:make,clearAll:clearAll,chkSec:chkSec,
-  state:function(){return {store:STORE,has:HAS,st:ST,save:st()}},TEXT:TEXT,EN:EN,JP:JP,_refresh:refresh,_imp:function(f){IMP=f}};
+ /* ページを開いたとき: 作っている途中でアプリを閉じた(止まった)なら、続きから作る(KING 2026-12-15)。
+    読みこんだ声のしくみのファイルは Cache Storage に残るので、続きは残りのファイルと声作りだけ。
+    ただし3回続けて途中で止まったら、同じ所で落ちている見こみが高いので「作れなかった」にする(ルルの「何も言わないね」→ 夢でもういちど) */
+ var MKMAX=3;
+ (function resume(){var n=0;(function w(){if(STORE===null&&n++<20){setTimeout(w,200);return}
+  try{var s=st();pocketBtn();
+   if(s.got&&s.mk&&!HAS.fut&&!kid()){if(s.mk>=MKMAX||!HAS.ja){delete s.mk;keep();ST={ph:'fail',pct:0,why:'stopped'};note()}else make()}
+   else if(s.mk&&(HAS.fut||!s.got)){delete s.mk;keep()}}catch(e){}})()})();
+
+ return {jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,pocket:pocket,
+  state:function(){return {store:STORE,has:HAS,st:ST,save:st()}},TEXT:TEXT,EN:EN,JP:JP,WAIT:WAIT,_tick:tick,_refresh:refresh,_imp:function(f){IMP=f}};
 })();
 try{window.CRYS=CRYS}catch(e){}
 

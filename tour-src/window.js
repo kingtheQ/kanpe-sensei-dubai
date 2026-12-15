@@ -53,7 +53,7 @@ function winRun(){
  while(WSTEP[W.step]&&winSkip(W,WSTEP[W.step]))W.step++;
  var k=WSTEP[W.step];if(!k){showMap();return}
  if(k==='win_decl'&&voiceNeedConsent()){winConsent();return}
- if(k==='win_decl'&&typeof CRYS!=='undefined'&&CRYS.jpDue()){CRYS.jpScene(winRun);return}   /* 未来の声の水晶(試作): 英語の宣言の前に、日本語の5文を声に残す(端末の中だけ) */   /* 宣言の直前に、声を送ってよいかを一度だけ聞く(013 3-3) */
+ /* 宣言の直前に、声を送ってよいかを一度だけ聞く(013 3-3) */
  if(k==='win_rec')winRecBuild();
  if(k==='win_back'){W.bk=1;storeSave()}
  var vid=winVid(k),pl=PBY.ticket;

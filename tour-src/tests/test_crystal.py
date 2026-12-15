@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
-"""未来の声の水晶(試作・キング 2026-12-15)の恒常テスト。ブラウザ不要。使い方: python3 tour-src/tests/test_crystal.py
+"""未来の声の水晶(試作・キング 2026-12-15 裏で作る形に書き直し)の恒常テスト。ブラウザ不要。使い方: python3 tour-src/tests/test_crystal.py
 確かめること:
-  A. オープニング: 英語の宣言(win_decl)の前、同意の1枚のあとに、日本語の宣言5文を声に残す場面が出る。16さい以上か先に聞く。
+  A. オープニングでは録音しない。3日目の夢で「ほしい」を選んだら、その夢の中で日本語の宣言5文を残す(前の録音があれば使う)。16さい以上か先に聞く。
   B. 16さい未満は声を残さない(マイクを開かない)。水晶の中身は賢者の声のお手本。
-  C. 3日目の夢で賢者が水晶をくれる(2日目まではくれない。1回だけ)。夢のあいだに、スマホの中で声を作りはじめる。
-  D. 夢のあと、ホテルの部屋でルルと聞く。ルル「声はこのスマホの中だけだよ。消したくなったら消せるよ。」・「この声はAIで作りました」・クレジット。
-  E. 部屋の「声を けす」で日本語の声・水晶の声・声のしくみのファイルが消える(点検モードの欄からも)。せっていの消すボタンは 238 の文言どおりで変えない。
-  F. 作れなかったとき・マイクが使えないとき・こえを ださない モードは、静かに進む(賢者の声で聞ける)。
+  C. 3日目からの夢で賢者が「未来の声の水晶が、ほしいかい？」。答えるまで何も読みこまない。「ほしい」で裏で作りはじめる(ダウンロードの問い・％・待ての文は出さない)。
+  D. もらって約3分たち、できあがっていたら、地図でルル「キング、カバンが光ってる！」→ とり出す → ▶ 水晶をなでる / 水晶をしまう。できていなければ、できてから。
+  E. ルルのポケット(🎒)の「水晶を消す」は「録音した声と、未来の声のデータが削除されます。削除しますか？」の確認のあと、録音・水晶の声・声のしくみのファイルを消す。
+     せっていの消すボタンは 238 の文言どおりで変えない。作っている途中で消したら、あとから届いた声も残さない。
+  F. 作れなかったら ルル「あれ？ 水晶、何も言わないね。」(賢者の声で代わりに聞かせない)。次に眠った夢で「もういちど チャレンジしてみますか？」
+     → その場で「1〜2分お待ちください」と％(戻らない・ボタン固定)→ できたら その場で聞ける。だめなら「水晶は 復活しなかった」。
+  L. アプリを閉じて止まった分は、次に開いたときに続きから作る(3回続けて止まったら「作れなかった」)。
   G. 声を外へ出さない: 水晶の部分に fetch / XMLHttpRequest / sendBeacon / WebSocket が無い。動かしても通信の呼び出しが0回。
-     声を作る部品(ptts/)の通信は、声のしくみのファイルを読むところだけ。
-  H. 水晶はナイロビ(tour/)だけ。点検モードに「3日目の夢へ」の欄がある。
-声の出来・作る速さ・iPhone の Safari で動くか・実マイクは見ない(実機で確認)。"""
+  H. 水晶はナイロビ(tour/)だけ。点検モードの欄から、夢・カバン・作れなかった夢・ポケットへ直接。
+  I. Android の Chrome: webm で録る・作るあいだ画面を消さない・録音を消さないようたのむ。
+声の出来・作る速さ・実機で動くか・実マイクは見ない(実機で確認)。"""
 import os, re, sys, json, subprocess
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 bad = []
@@ -48,12 +51,11 @@ for ext in ('*.wav', '*.m4a'):
     chk(ext in rd('.gitignore'), 'G 声のファイル ' + ext + ' はリポジトリに入れない(.gitignore)')
 
 # ---- つなぎ目 ----
-wi = main.find("if(k==='win_decl'&&voiceNeedConsent()){winConsent();return}"); wj = main.find("if(k==='win_decl'&&typeof CRYS!=='undefined'&&CRYS.jpDue()){CRYS.jpScene(winRun);return}")
-chk(0 < wi < wj, 'A 同意の1枚のあと・英語の宣言の前に、日本語の宣言の場面')
+chk("CRYS.jpDue" not in main and "CRYS.jpScene(winRun)" not in main, 'A オープニングでは日本語の宣言を録音しない(夢の中で録る)')
 chk("if(typeof DREC!=='undefined')DREC.clearAll()}" in main and 'CRYS.clearAll' not in main.replace(src, ''), 'E せっていの「こえの きろくを けす」は 238 の文言どおり(水晶はつながない)')
 chk("if(typeof CRYS!=='undefined'&&CRYS.take(done,fromRoom)){if(fromRoom)DREAMED=1;return}" in main, 'C 夢のしくみから水晶の夢へ')
+chk("window.__dreamRoom=function(done){dreamStart(done,1)}" in main and 'CRYS.room' not in main, 'C 部屋で待たせる流れは無い(裏で作る)')
 chk('CRYS.chkSec(el,sbtn,close,build)' in main, 'H 点検モードに水晶の欄')
-chk("G.scene.id===pl.id||G.scene.id==='crys'" in main, 'D 部屋で聞いたあとはロビーへ(241 と同じ)')
 
 # ---- 動かして確かめる ----
 r = subprocess.run(['node', os.path.join(ROOT, 'tour-src', 'tests', 'crystal_harness.js'), ROOT], capture_output=True, text=True, timeout=180)
@@ -62,54 +64,89 @@ try:
 except Exception:
     d = {'err': (r.stdout + r.stderr)[-800:]}
 chk(not d.get('err'), 'harness が最後まで動く', d.get('err', ''))
-chk(d.get('jpDue0') and d.get('ageAsk'), 'A はじめに 16さい以上か聞く')
+# A: 宣言を残す場面(点検モード・夢の中で使う)
+chk(d.get('ageAsk'), 'A はじめに 16さい以上か聞く')
 chk(d.get('paperJP') and d.get('paperN') == 5, 'A 日本語の宣言5文(1・2・7・8・9文目)を紙に出す')
 chk(d.get('noBadWords'), 'A 画面に「録音」「テスト」「測定」を出さない')
 chk(d.get('recShows') and d.get('canListen'), 'A 押して話す → 止める → ▶ きく')
-chk(d.get('jaSaved') and d.get('next1') == 1 and d.get('jd') == 1 and d.get('jpDueAfter') is False, 'A 日本語の声を端末に残して英語の宣言へ。2回目は出ない')
+chk(d.get('jaSaved') and d.get('next1') == 1 and d.get('jd') == 1, 'A 日本語の声を端末に残す')
 chk(d.get('micCalls') == 1, 'A マイクは押したときだけ開く', d.get('micCalls'))
-u = d.get('u16') or {}
-chk(u.get('next') == 1 and u.get('mic') == 0 and not u.get('ja') and u.get('age') == 'n', 'B 16さい未満は声を残さない(マイクを開かない)', u)
-chk(d.get('u16dream') and d.get('u16import') == 0 and d.get('u16text') and not d.get('u16ai'), 'B 16さい未満の水晶は賢者の声(声を作らない・AIの表示なし)')
-chk(len(d.get('u16said') or []) == 5 and d.get('u16noRecButton'), 'B 賢者の声で宣言5文を1文ずつ／声を残すボタンは出ない')
-chk(d.get('due2') is False and d.get('due3night') and d.get('due3room'), 'C 水晶は3日目から(2日目まではくれない)')
-chk(d.get('take') and d.get('dreamVid') == 'dream_c245' and d.get('dreamGift') and d.get('dreamOwn'), 'C 3日目の夢で賢者が水晶をくれる')
-chk(d.get('makeStartedInDream') == 1 and str(d.get('importUrl', '')).endswith('/kanpe/ptts/index.js'), 'C 夢のあいだに、スマホの中で声を作りはじめる', d.get('importUrl'))
+# C: 夢で聞く
+chk(d.get('due2') is False and d.get('due3night') and d.get('due3room'), 'C 水晶の夢は3日目から(2日目までは出ない)')
+chk(d.get('take') and d.get('dreamVid') == 'dream_c245' and d.get('dreamGift') and d.get('dreamOwn'), 'C 3日目の夢で賢者が水晶の話をする')
+chk((d.get('dreamAsk') or {}).get('jp') == '未来の声の水晶が、ほしいかい？' and d.get('askText') and d.get('askButtons') == ['ほしい', 'いらない'], 'C 賢者「未来の声の水晶が、ほしいかい？」→ ほしい / いらない', d.get('askButtons'))
+chk(d.get('importBeforeAnswer') == 0, 'C 答えるまで何も読みこまない')
+chk(d.get('noDownloadWord'), 'C 「ダウンロード」「MB」「読みこみ」を聞かない')
+chk(d.get('gotAtYes') == 1 and d.get('byeText') and d.get('waitText'), 'C 「ほしい」でその場で水晶をもらい、待たせずに夢が終わる')
+chk(d.get('finished') == 1, 'C 夢のあと、そのまま旅を続けられる')
+chk(d.get('futSaved') and d.get('futGen') == 'pocket' and d.get('ph') == 'done' and d.get('mkCleared'), 'C 声は裏で作って端末に残す')
 cl = (d.get('cloned') or [{}])[0]
 chk(cl.get('isF32') and cl.get('len', 0) > 0, 'C 日本語の声を手本にする(声は部品に渡すだけ)', cl)
 chk(d.get('genText', '').count('.') + d.get('genText', '').count('!') == 5 and len(d.get('genText', '').split()) == 36, 'C 作る英語は宣言A(5文・36語)', len(d.get('genText', '').split()))
-chk(d.get('gotFlag') == 1 and d.get('takeAgain') is False, 'C 水晶の夢は1回だけ')
-chk(d.get('roomBg') == 'hroom' and d.get('luluSays'), 'D 夢のあと、ホテルの部屋でルルと')
-chk(d.get('luluDelete'), 'D ルル「声はこのスマホの中だけだよ。消したくなったら消せるよ。」')
-chk(d.get('futSaved') and d.get('futGen') == 'pocket', 'D できた声を端末に残す')
-chk(d.get('aiLabel') and d.get('credit'), 'D 「この声はAIで作りました」とクレジット(CC BY 4.0)')
-chk(d.get('playedFuture') == ['blob:audio/wav'], 'D ▶ 未来の声 は端末の中の声を鳴らす')
-chk(d.get('finished') == 1, 'D 「おわる」で先へ進む')
-ad = d.get('afterDel') or {}
-chk(d.get('confirm') and ad.get('ja') and ad.get('fut') and ad.get('cache') == ['pocket-tts-js-v1'], 'E 「声を けす」で日本語の声・水晶の声・声のしくみのファイルが消える', ad)
-chk(d.get('relearn'), 'E 消したあと、日本語の声を残し直せる')
-chk(d.get('net1') == [], 'G 動かしても通信の呼び出しが0回', d.get('net1'))
-f = d.get('fail') or {}
-chk(f.get('ph') == 'fail' and f.get('reason') and f.get('buttons') == ['もういちど 作る', 'おわる ▶'] and not f.get('fut') and d.get('failSage') == 0, 'F 作れなかったときは理由と「もういちど 作る」だけ(賢者の声は鳴らさない)', f)
-chk(f.get('retried') == 2, 'F 「もういちど 作る」でまた作りはじめる', f.get('retried'))
-l10 = d.get('load10') or {}
-pc = [x for x in (l10.get('pcts') or []) if x is not None]
-chk(len(pc) >= 20 and all(b >= a for a, b in zip(pc, pc[1:])) and pc[0] < 10 and pc[-1] >= 95, 'J ％は戻らない(1ファイルずつ読みこんでも)', pc)
-chk(l10.get('btns') == ['▶ 未来の声|▶ 日本語の声|▶ はじめの英語|おわる ▶'], 'J 読みこみ中・作る途中はボタンの並びが変わらない', l10.get('btns'))
-chk(l10.get('dis') and l10.get('sage') == 0, 'J 待つあいだ ▶ 未来の声 は押せない(賢者の声で終わらない)', l10.get('sage'))
-chk(l10.get('loadText') and l10.get('makeText'), 'J 「声のしくみを読みこんでいます ◯%」「この画面のまま待ってね」→「きみの声を作っています」', l10)
-chk(l10.get('ph') == 'done' and l10.get('fut') and '声を けす' in (l10.get('after') or []), 'J できたら いつもの並びに戻る', l10.get('after'))
+chk(d.get('takeAgain') is False, 'C 水晶をもらったら、同じ夢はもう出ない')
 nj = d.get('noja') or {}
-chk(nj.get('line') and nj.get('text') and nj.get('buttons') == ['日本語の声を のこす', 'おわる ▶'] and nj.get('import') == 0, 'K 日本語の声がないときは理由と のこし方だけ(賢者の声にしない)', nj)
+chk(nj.get('paper') and nj.get('bg') == 'dream' and nj.get('btn') and nj.get('got') == 1 and nj.get('import') == 1 and nj.get('fut'), 'A 録音がなければ、「ほしい」のあと夢の中で日本語を残し、それから裏で作る', nj)
+chk((nj.get('noMic') or {}).get('text') and (nj.get('noMic') or {}).get('import') == 0, 'A マイクが使えないときは「声を あずけられる夜に、また会おう」(水晶はまだ渡さない)', nj.get('noMic'))
+no = d.get('no') or {}
+chk(no.get('import') == 0 and no.get('no') == 1 and no.get('dueAgain') is False and not no.get('pocket') and no.get('text'), 'C 「いらない」なら何も読みこまず、もう聞かない', no)
+# D: カバンが光る
+chk(d.get('pocketShown') and d.get('pocketAria') == 'ルルのポケット' and d.get('pocketOrder') == ['crysPocket', 'sndBtn'], 'E 水晶をもらったら、地図の 🔊 の隣に ルルのポケット 🎒', d.get('pocketOrder'))
+chk(d.get('before3min') is False and d.get('notInScene') is False and d.get('firstTick') is False, 'D 3分たつまで・場面の途中・地図に戻った直後は光らない')
+chk(d.get('bag') and d.get('bagButtons') == ['とり出す'], 'D 約3分後、地図でルル「キング、カバンが光ってる！」→ とり出す')
+chk(d.get('shine') and d.get('openButtons') == ['▶ 水晶をなでる', '水晶をしまう'], 'D 水晶が光っている → ▶ 水晶をなでる / 水晶をしまう', d.get('openButtons'))
+chk(d.get('luluDelete'), 'D ルル「声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。」')
+chk(d.get('aiLabel') and d.get('credit'), 'D 「この声はAIで作りました」とクレジット(CC BY 4.0)')
+chk(d.get('playedFuture') == ['blob:audio/wav'] and d.get('afterPat'), 'D なでると端末の中の未来の声が出る')
+chk(d.get('closed') and d.get('bagFlag') == 1 and d.get('bagOnce'), 'D しまうと閉じる。カバンが光るのは1回だけ')
+lt = d.get('late') or {}
+chk(lt.get('before') is False and lt.get('ph') == 'load' and lt.get('after') and lt.get('ph2') == 'done', 'D 3分たってもできていなければ光らせず、できてから光る', lt)
+# E: ポケットで消す
+pk = d.get('pocket') or {}
+chk(pk.get('text') and pk.get('buttons') == ['▶ 水晶をなでる', '水晶をしまう', '水晶を消す'], 'E ポケットから なでる・水晶を消す', pk.get('buttons'))
+chk(pk.get('confirm') == '録音した声と、未来の声のデータが削除されます。削除しますか？' and pk.get('confirmButtons') == ['削除する', 'やめる'], 'E 確認「録音した声と、未来の声のデータが削除されます。削除しますか？」', pk.get('confirm'))
+chk(pk.get('cancelKeeps'), 'E 「やめる」なら何も消さない')
+ad = d.get('afterDel') or {}
+chk(ad.get('ja') and ad.get('fut') and ad.get('cache') == ['pocket-tts-js-v1'] and 'got' not in ad and ad.get('text') and ad.get('pocketGone'), 'E 消すと録音・水晶の声・声のしくみのファイル・水晶の印が消え、ポケットのボタンも消える', ad)
+ca = d.get('cancel') or {}
+chk(not ca.get('fut') and not ca.get('ja') and ca.get('ph') == 'idle' and not ca.get('pocket'), 'E 作っている途中で消したら、あとから届いた声も残さない', ca)
+chk(d.get('u16confirm'), 'E 16さい未満は「未来の声の水晶は削除されます。削除しますか？」(録音がないため)')
+chk(d.get('net1') == [] and d.get('netAll') == [], 'G 動かしても通信の呼び出しが0回', d.get('netAll'))
+# B: 16さい未満
+u = d.get('u16') or {}
+chk(u.get('next') == 1 and u.get('mic') == 0 and not u.get('ja') and u.get('age') == 'n', 'B 16さい未満は声を残さない(マイクを開かない)', u)
+chk(d.get('u16dream') and d.get('u16import') == 0 and d.get('u16bag') and d.get('u16text') and not d.get('u16ai'), 'B 16さい未満の水晶は賢者の声(声を作らない・AIの表示なし)')
+chk(len(d.get('u16said') or []) == 5, 'B なでると賢者の声で宣言5文')
+# F: 作れなかった
+f = d.get('fail') or {}
+chk(f.get('ph') == 'fail' and not f.get('fut') and f.get('dueBeforeLulu') is False, 'F 作れなかった(通信)。ルルが気づくまでは夢を出さない', f)
+chk(f.get('silent') and f.get('silentButtons') == ['水晶をしまう'] and f.get('sageVoice') == 0, 'F ルル「あれ？ 水晶、何も言わないね。」(賢者の声で代わりに聞かせない)', f)
+chk(f.get('quiet') == 1 and f.get('dueRoom'), 'F 次にホテルで眠ると、夢に賢者が出る')
+chk(d.get('retryVid') == 'dream_c245r' and d.get('retryLines') == ['キング、きみの水晶が だまっているね。', 'Wi-Fiのあるところで、スマホの空きを つくれたら、水晶は また目をさます。', 'もういちど チャレンジしてみますか？'], 'F 賢者「Wi-Fiのあるところで…」「もういちど チャレンジしてみますか？」', d.get('retryLines'))
+chk(d.get('retryButtons') == ['チャレンジする', 'いまは しない'] and d.get('retryWait'), 'F チャレンジ → その場で「1〜2分お待ちください」')
+rf = d.get('retryFail') or {}
+chk(rf.get('text') and rf.get('done') == 1 and rf.get('dueAgain'), 'F だめなら賢者「水晶は 復活しなかった」で目がさめる(次の夜もまた聞ける)', rf)
+ro = d.get('retryOk') or {}
+pc = [x for x in (ro.get('pcts') or []) if x is not None]
+chk(len(pc) >= 20 and ro.get('mono') and pc[0] < 10 and pc[-1] >= 95 and ro.get('wait'), 'F 再チャレンジの％は戻らない(1ファイルずつ読みこんでも)', pc)
+chk(ro.get('btns') == [''], 'F 待つあいだボタンの並びは変わらない(押すものを出さない)', ro.get('btns'))
+chk(ro.get('text') and ro.get('buttons') == ['▶ 水晶をなでる', '目をさます ▶'] and ro.get('fut') and ro.get('played') == ['blob:audio/wav'] and not ro.get('quiet') and ro.get('bag') == 1, 'F できたら その場で聞ける', ro)
+chk(ro.get('done') == 1 and ro.get('dueAfter') is False, 'F 目をさますと旅に戻る。夢はもう出ない')
+# L: 続きから
+rs = d.get('resume') or {}
+chk(rs.get('import') == 1 and rs.get('fut') and rs.get('ph') == 'done' and 'mk' not in rs and rs.get('pocket'), 'L アプリを閉じて止まった分は、次に開いたときに続きから作る', rs)
+r3 = d.get('resume3') or {}
+chk(r3.get('ph') == 'fail' and r3.get('import') == 0 and r3.get('silent'), 'L 3回続けて止まったら作れなかったことにする(「何も言わないね」)', r3)
 md = d.get('micDeny') or {}
-chk(md.get('msg') and not md.get('ja') and md.get('next') == 1, 'F マイクが使えないときは英語の宣言へ進む')
-chk(d.get('silentDue') is False, 'F こえを ださない モードでは日本語の宣言の場面を出さない')
-chk('水晶の声を けす' in (d.get('chkButtons') or []) and '3日目の夢へ(水晶をもらう)' in (d.get('chkButtons') or []) and d.get('chkDream') == 'dream_c245', 'H 点検モードから3日目の夢へ直接', d.get('chkButtons'))
+chk(md.get('msg') and not md.get('ja') and md.get('next') == 1, 'F マイクが使えないときは先へ進む')
+cb = d.get('chkButtons') or []
+chk(cb == ['日本語の宣言を のこす', '3日目の夢へ(ほしいか聞かれる)', 'カバンが光るまで待たない', '作れなかったあとの夢へ', 'ルルのポケットを開く', '水晶の声を けす', '16さいの答えを消す'], 'H 点検モードの欄のボタン', cb)
+cd = d.get('chkDream') or {}
+chk(cd.get('vid') == 'dream_c245' and d.get('chkBag') and d.get('chkRetry') == 'dream_c245r', 'H 点検モードから夢・カバン・作れなかった夢へ直接', [cd, d.get('chkBag'), d.get('chkRetry')])
 
 an = d.get('and') or {}
 chk(an.get('recTy') == ['audio/webm;codecs=opus'] and d.get('iosRecTy') == ['audio/mp4'], 'I Android の Chrome は webm(opus)で録る／iPhone は mp4 のまま', [an.get('recTy'), d.get('iosRecTy')])
 chk(an.get('ja') and an.get('persist', 0) >= 1, 'I 日本語の声を残すとき、ブラウザに消さないようたのむ', an.get('persist'))
-chk(an.get('wakeAfter', [])[:1] == ['on:screen'] and an.get('wakeAfter', [])[-1:] == ['off'] and an.get('wakeAfter', []).count('on:screen') == 1, 'I 声を作るあいだだけ画面を消さない(できたら戻す)', an.get('wakeAfter'))
+chk(an.get('wakeAfter', [])[:1] == ['on:screen'] and an.get('wakeAfter', [])[-1:] == ['off'] and an.get('wakeAfter', []).count('on:screen') == 1, 'I 裏で作るあいだだけ画面を消さない(できたら戻す)', an.get('wakeAfter'))
 chk(an.get('fut') and an.get('ph') == 'done', 'I Android でも水晶の声ができて端末に残る', an)
 
 print('\n' + ('全部OK' if not bad else 'NG %d件: %s' % (len(bad), bad)))

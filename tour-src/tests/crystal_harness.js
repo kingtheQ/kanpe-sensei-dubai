@@ -1,6 +1,7 @@
 /* 未来の声の水晶(試作)の恒常テストの道具・ブラウザ不要。
    生成ページ(tour/index.html)から CRYS の部分だけを取り出し、node の vm で動かす。画面・マイク・保存(IndexedDB)・声を作る部品は作り物。
-   見るもの: 日本語の宣言を残す流れ / 16さい未満は残さない / 3日目の夢 / 部屋で聞く / 消す / 作れなかったときの賢者の声 / 通信に声を出さない / 点検の欄。
+   見るもの: 日本語の宣言を残す流れ / 16さい未満は残さない / 3日目の夢で「ほしいか」 / 裏で作る / 約3分後にカバンが光る /
+   作れなかったら「何も言わないね」→ 次の夢で「もういちど チャレンジ」/ ルルのポケットで消す(確認つき) / 通信に声を出さない / 点検の欄。
    声の出来・速さ・iPhone の Safari で動くかは見ない(実機で確認)。
    使い方: node crystal_harness.js <リポジトリの根> → 標準出力の最後の行に JSON */
 const fs=require('fs'),vm=require('vm'),path=require('path');
@@ -14,18 +15,22 @@ async function settle(n){for(let i=0;i<(n||30);i++){await tick();if(i%5===4)awai
 
 function make(opt){
  opt=opt||{};
- const net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[],wake=[],persist=[],recTy=[];
+ const ivs=[],net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[],wake=[],persist=[],recTy=[];
  /* ---- 小さな DOM ---- */
  function node(tag,cls,text){const n={tag,cls:cls||'',_t:text==null?'':String(text),kids:[],l:{},disabled:false,style:{},id:'',type:'',
-  appendChild(c){this.kids.push(c);return c},insertBefore(c,ref){const i=this.kids.indexOf(ref);if(i<0)this.kids.push(c);else this.kids.splice(i,0,c);return c},
+  parentNode:null,setAttribute(k,v){this['_a_'+k]=v},get className(){return this.cls},set className(v){this.cls=String(v)},
+  appendChild(c){this.kids.push(c);c.parentNode=this;return c},insertBefore(c,ref){const i=this.kids.indexOf(ref);if(i<0)this.kids.push(c);else this.kids.splice(i,0,c);c.parentNode=this;return c},
+  removeChild(c){const i=this.kids.indexOf(c);if(i>=0)this.kids.splice(i,1);c.parentNode=null;return c},
   addEventListener(t,f){(this.l[t]=this.l[t]||[]).push(f)},click(){(this.l.click||[]).slice().forEach(f=>f({}))},
   querySelector(sel){const want=sel.split(' ').pop().replace(/^\./,'');let hit=null;(function w(x){if(hit)return;if(x.tag===want||String(x.cls).split(' ').includes(want))hit=x;x.kids.forEach(w)})(this);return hit},
   get textContent(){return this._t+this.kids.map(k=>k.textContent).join('')},set textContent(v){this._t=String(v);this.kids=[]}};return n}
  const panel=node('div','');
  function all(x,out){out=out||[];out.push(x);x.kids.forEach(k=>all(k,out));return out}
- function buttons(){return all(panel).filter(n=>n.tag==='button')}
+ /* 地図の上の帯(🔊 sndBtn の隣に、ルルのポケット 🎒 が入る) */
+ const body=node('body'),head=node('head'),mapbar=node('div','mapbar'),snd=node('button','btn sub','🔊');snd.id='sndBtn';mapbar.appendChild(snd);body.appendChild(mapbar);
+ function buttons(){return all(panel).concat(all(body)).filter(n=>n.tag==='button'&&n.id!=='sndBtn'&&n.id!=='crysPocket')}
  function press(re){const b=buttons().find(n=>re.test(n.textContent));if(!b)throw new Error('no button '+re+' in ['+buttons().map(x=>x.textContent).join('|')+']');b.click();return b}
- const doc={getElementById:()=>null,createElement:t=>node(t),head:node('head')};
+ const doc={getElementById:id=>all(body).concat(all(head)).find(n=>n.id===id)||null,createElement:t=>node(t),head,body};
  /* ---- IndexedDB(メモリ。非同期) ---- */
  const DB=opt.db||{};
  const indexedDB={open(){const q={};setImmediate(()=>{q.result={transaction(){const tx={};const os={get(k){const r={};setImmediate(()=>{r.result=DB[k]===undefined?undefined:DB[k];r.onsuccess&&r.onsuccess()});return r},
@@ -64,10 +69,10 @@ function make(opt){
  /* ---- ゲームの外側 ---- */
  const G={sid:0,timers:[],view:'map',scene:null,phase:'',evCont:null};
  const save=opt.save||{};const trip=opt.trip||{day:1,days:[]};
- const ctx={console,setTimeout:(f,ms)=>{const t=setTimeout(f,(+ms||0)>=20000?1e7:Math.min(+ms||0,5));if((+ms||0)>=20000)t.unref();return t},clearTimeout,setInterval:()=>0,clearInterval:()=>{},
+ const ctx={console,setTimeout:(f,ms)=>{const t=setTimeout(f,(+ms||0)>=20000?1e7:Math.min(+ms||0,5));if((+ms||0)>=20000)t.unref();return t},clearTimeout,setInterval:(f,ms)=>{ivs.push(f);return 0},clearInterval:()=>{},
   document:doc,indexedDB,MediaRecorder,navigator,Blob,URL:URL0,Audio,AudioContext,Float32Array,ArrayBuffer,Promise,Math,JSON,Object,Array,String,Error,
   location:{href:'https://example.invalid/kanpe/tour/'},
-  Date:(function(){let T=1.7e12;const D=function(){return new Date(T)};D.now=()=>(T+=1600);return D})(),
+  Date:(function(){let T=1.7e12;const D=function(){return new Date(T)};D.now=()=>(T+=1600);D.jump=ms=>{T+=ms};return D})(),
   caches:{delete(n){cacheDel.push(n);return Promise.resolve(true)}},
   fetch:(...x)=>{net.push(['fetch',String(x[0])]);return new Promise(()=>{})},XMLHttpRequest:function(){net.push(['xhr'])},WebSocket:function(u){net.push(['ws',u])},
   G,save,storeSave(){},PREF:{voice:100,silent:!!opt.silent},panel,
@@ -81,16 +86,21 @@ function make(opt){
   speaker:null,cam:0,spX:0,spSay:false,luTalk:false};
  ctx.window=ctx;vm.createContext(ctx);
  vm.runInContext(SRC,ctx,{filename:'crystal'});
- const C=ctx.CRYS;C._imp(u=>{imported.push(u);return opt.importFail?Promise.reject(new Error('import failed')):Promise.resolve(FAKE)});
- return {C,ctx,G,save,trip,DB,panel,press,buttons,net,said,mic,played,cacheDel,started,imported,cloned,gen,wake,persist,recTy,msg:()=>ctx.MSG,text:()=>panel.textContent};
+ ctx.__FAKE=FAKE;const C=ctx.CRYS;C._imp(u=>{imported.push(u);return opt.importFail?Promise.reject(new Error('import failed')):Promise.resolve(FAKE)});
+ return {C,ctx,G,save,trip,DB,panel,body,press,buttons,ivs,opt,jump:ms=>ctx.Date.jump(ms),
+  ov:()=>all(body).find(n=>n.cls==='crysov')||null,ovText:()=>{const o=all(body).find(n=>n.cls==='crysov');return o?o.textContent:''},pocketBtn:()=>doc.getElementById('crysPocket'),
+  net,said,mic,played,cacheDel,started,imported,cloned,gen,wake,persist,recTy,msg:()=>ctx.MSG,text:()=>panel.textContent};
 }
 
+const JA={buf:new ArrayBuffer(9),type:'audio/mp4',ms:9000};
+const FILES=[['mimi_encoder',20e6],['text_conditioner',5e6],['flow_lm_main',80e6],['flow_lm_flow',20e6],['mimi_decoder',21e6]];
+/* 地図にいるときの見回り(2秒ごと)を、時間を進めて回す */
+async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle(4);h.C._tick();await settle(10)}
 (async()=>{
  const out={};
  try{
   /* 1. オープニング: はい → 5文 → 残す → 次は英語 */
   let h=make();await settle();
-  out.jpDue0=h.C.jpDue();
   let nexted=0;h.C.jpScene(()=>{nexted++});await settle();
   out.ageAsk=/16さい以上？/.test(h.text());
   h.press(/^はい$/);await settle();
@@ -101,83 +111,138 @@ function make(opt){
   h.press(/■ おわり/);await settle(40);
   out.canListen=/▶ きく/.test(h.text());
   h.press(/つぎは英語/);await settle(40);
-  out.jaSaved=!!(h.DB.ja&&h.DB.ja.buf);out.next1=nexted;out.jd=h.save.crys.jd;out.age=h.save.crys.age;out.jpDueAfter=h.C.jpDue();
+  out.jaSaved=!!(h.DB.ja&&h.DB.ja.buf);out.next1=nexted;out.jd=h.save.crys.jd;out.age=h.save.crys.age;
   out.micCalls=h.mic.length;
   /* 2. 3日目より前は水晶の夢にならない */
   h.trip.day=2;h.trip.days=[{d:1},{d:2}];out.due2=h.C.due(false)||h.C.due(true);
   h.trip.day=3;h.trip.days=[{d:1},{d:2},{d:3}];out.due3night=h.C.due(false);out.due3room=h.C.due(true);
-  /* 3. 3日目の夢 → 部屋で聞く */
+  /* 3. 3日目の夢: 賢者が「ほしいかい？」。答えるまでは何も読みこまない */
   let fin=0;out.take=h.C.take(()=>{fin++},false);await settle();
   out.dreamVid=h.started.slice(-1)[0];
-  const L=h.ctx.DLG.dream_c245.lines;out.dreamOwn=L.some(l=>/Your voice from the first day/.test(l.n||''));out.dreamGift=L.some(l=>/Crystal of Your Future Voice/.test(l.n||''));
-  out.sayLines=L.filter(l=>l.y).map(l=>l.y);
-  out.makeStartedInDream=h.imported.length;out.importUrl=h.imported[0];
-  h.G.evCont();await settle(80);
-  out.roomBg=h.ctx.CTX&&h.ctx.CTX.bg;out.luluSays=h.msg()[0]==='Lulu';
-  out.luluDelete=/声はこのスマホの中だけだよ。消したくなったら消せるよ。/.test(h.msg()[1]);
-  out.futSaved=!!(h.DB.fut&&h.DB.fut.buf);out.futGen=h.DB.fut&&h.DB.fut.gen;out.futMs=h.DB.fut&&h.DB.fut.ms;
-  out.cloned=h.cloned;out.genText=h.gen[0];
-  out.aiLabel=/この声はAIで作りました/.test(h.text());out.credit=/CC BY 4\.0/.test(h.text());
-  const p0=h.played.length;h.press(/▶ 未来の声/);await settle();out.playedFuture=h.played.slice(p0);
-  out.gotFlag=h.save.crys.got;out.takeAgain=h.C.take(()=>{},false);
-  h.press(/おわる/);await settle();out.finished=fin;
-  /* 4. 消す */
-  h.C.room(()=>{});await settle();
-  h.press(/声を けす/);await settle();out.confirm=/けす？/.test(h.text());
-  h.press(/^けす$/);await settle(40);
-  out.afterDel={ja:h.DB.ja===undefined,fut:h.DB.fut===undefined,cache:h.cacheDel.slice(),got:h.save.crys.got,jd:h.save.crys.jd};
-  out.relearn=/日本語の声を のこす/.test(h.text());
-  out.net1=h.net.slice();
+  const L=h.ctx.DLG.dream_c245.lines;out.dreamGift=L.some(l=>/Crystal of Your Future Voice/.test(l.n||''));out.dreamAsk=L.slice(-1)[0];
+  out.dreamOwn=L.some(l=>/Your own voice will sleep inside/.test(l.n||''));
+  out.importBeforeAnswer=h.imported.length;
+  h.G.evCont();await settle();
+  out.askText=/未来の声の水晶が、ほしいかい？/.test(h.text());out.askButtons=h.buttons().map(b=>b.textContent);
+  out.noDownloadWord=!/ダウンロード|MB|読みこ/.test(h.text());
+  h.press(/^ほしい$/);
+  out.importRightAway=h.imported.length;out.gotAtYes=h.save.crys.got;out.waitText=!/お待ちください|待ってね/.test(h.text());
+  out.byeText=/できあがったら、光って知らせる/.test(h.text());
+  await settle(80);out.finished=fin;out.futSaved=!!(h.DB.fut&&h.DB.fut.buf);out.futGen=h.DB.fut&&h.DB.fut.gen;out.cloned=h.cloned;out.genText=h.gen[0];
+  out.mkCleared=h.save.crys.mk===undefined;out.ph=h.C.state().st.ph;
+  out.pocketShown=!!h.pocketBtn();out.pocketAria=h.pocketBtn()&&h.pocketBtn()['_a_aria-label'];
+  const mb=h.body.kids[0].kids.map(n=>n.id);out.pocketOrder=mb;
+  /* 4. 約3分たつまでは光らない → たったら(地図に2回続けていたら)ルルのカバンが光る */
+  h.ctx.showMap();h.C._tick();h.C._tick();await settle();out.before3min=!!h.ov();
+  h.G.view='scene';h.jump(181000);h.C._tick();h.C._tick();await settle();out.notInScene=!!h.ov();
+  h.G.view='map';h.C._tick();await settle();out.firstTick=!!h.ov();h.C._tick();await settle();
+  out.bag=/キング、カバンが光ってる！/.test(h.ovText());out.bagButtons=h.buttons().map(b=>b.textContent);
+  h.press(/とり出す/);await settle();
+  out.shine=/水晶が光ってる！ できあがってるよ。/.test(h.ovText());out.luluDelete=/声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。/.test(h.ovText());
+  out.openButtons=h.buttons().map(b=>b.textContent);out.aiLabel=/この声はAIで作りました/.test(h.ovText());out.credit=/CC BY 4\.0/.test(h.ovText());
+  const p0=h.played.length;h.press(/▶ 水晶をなでる/);await settle(20);out.playedFuture=h.played.slice(p0);out.afterPat=/キングの声だ…！/.test(h.ovText());
+  h.press(/水晶をしまう/);await settle();out.closed=!h.ov();out.bagFlag=h.save.crys.bag;
+  h.C._tick();h.C._tick();await settle();out.bagOnce=!h.ov();out.takeAgain=h.C.take(()=>{},false);
+  /* 5. ルルのポケット: なでる・水晶を消す(確認つき) */
+  h.pocketBtn().click();await settle();
+  out.pocket={text:/ルルのポケット/.test(h.ovText())&&/いま: 光っている/.test(h.ovText()),buttons:h.buttons().map(b=>b.textContent)};
+  h.press(/水晶を消す/);await settle();
+  out.pocket.confirm=h.ovText().replace(/^.*水晶を消す/,'').replace(/削除する.*$/,'');out.pocket.confirmButtons=h.buttons().map(b=>b.textContent);
+  h.press(/^やめる$/);await settle();out.pocket.cancelKeeps=!!(h.DB.fut&&h.DB.ja)&&/いま: 光っている/.test(h.ovText());
+  h.press(/水晶を消す/);await settle();h.press(/^削除する$/);await settle(40);
+  out.afterDel={ja:h.DB.ja===undefined,fut:h.DB.fut===undefined,cache:h.cacheDel.slice(),got:h.save.crys.got,jd:h.save.crys.jd,bag:h.save.crys.bag,
+   text:/消したよ/.test(h.ovText()),pocketGone:!h.pocketBtn()};
+  h.press(/とじる/);await settle();out.net1=h.net.slice();
 
-  /* 5. 16さい未満: 声を残さない・水晶の中身は賢者の声 */
+  /* 6. いらない: 何も読みこまない・水晶はもらわない・もう聞かない */
+  let n=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();
+  n.C.take(()=>{},false);await settle();n.G.evCont();await settle();n.press(/^いらない$/);await settle(20);
+  out.no={import:n.imported.length,got:n.save.crys.got,no:n.save.crys.no,dueAgain:n.C.due(false),pocket:!!n.pocketBtn(),text:/ゆっくりおやすみ/.test(n.text())};
+
+  /* 7. 16さい未満: 声を残さない・水晶の中身は賢者の声 */
   let k=make();await settle();let n2=0;k.C.jpScene(()=>{n2++});await settle();k.press(/^いいえ$/);await settle(20);
   out.u16={next:n2,mic:k.mic.length,ja:!!k.DB.ja,age:k.save.crys.age};
   k.trip.day=3;k.trip.days=[{d:3}];k.C.take(()=>{},false);await settle();
-  out.u16dream=k.ctx.DLG.dream_c245.lines.some(l=>/my voice is inside/.test(l.n||''));out.u16import=k.imported.length;
-  k.G.evCont();await settle(20);out.u16text=/賢者の声/.test(k.text());out.u16ai=/AIで作りました/.test(k.text());
-  k.press(/▶ 未来の声/);await settle(30);out.u16said=k.said.filter(s=>s.who==='sage').map(s=>s.t);
-  out.u16noRecButton=!/日本語の声を のこす/.test(k.text());
+  out.u16dream=k.ctx.DLG.dream_c245.lines.some(l=>/my voice will be inside/.test(l.n||''));
+  k.G.evCont();await settle();k.press(/^ほしい$/);await settle(20);out.u16import=k.imported.length;
+  await bagTime(k);out.u16bag=/カバンが光ってる/.test(k.ovText());k.press(/とり出す/);await settle();
+  out.u16text=/賢者の声が入ってる/.test(k.ovText());out.u16ai=/AIで作りました/.test(k.ovText());
+  k.press(/▶ 水晶をなでる/);await settle(30);out.u16said=k.said.filter(s=>s.who==='sage'&&k.C.EN.includes(s.t)).map(s=>s.t);
+  k.press(/水晶をしまう/);await settle();k.pocketBtn().click();await settle();k.press(/水晶を消す/);await settle();
+  out.u16confirm=/未来の声の水晶は削除されます。削除しますか？/.test(k.ovText());
 
-  /* 6. 作れなかった(通信なし): 賢者の声で聞ける・もう一度作れる */
-  let f=make({loadFail:true,db:{ja:{buf:new ArrayBuffer(9),type:'audio/mp4',ms:9000}},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle(20);
-  f.C.take(()=>{},false);await settle();f.G.evCont();await settle(60);
-  out.fail={ph:f.C.state().st.ph,why:f.C.state().st.why,text:/目をさまさなかった/.test(f.text()),retry:/もういちど 作る/.test(f.text()),fut:!!f.DB.fut};
-  out.fail.buttons=f.buttons().map(b=>b.textContent);out.fail.reason=/水晶の声を作れませんでした。声のしくみを読みこめませんでした。通信/.test(f.text());out.failSage=f.said.filter(s=>s.who==='sage').length;
-  f.press(/もういちど 作る/);await settle(60);out.fail.retried=f.imported.length;
+  /* 8. 作れなかった(通信なし) → ルル「何も言わないね」→ 次に眠った夢で「もういちど チャレンジ」 */
+  let f=make({loadFail:true,db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle(20);
+  f.C.take(()=>{},false);await settle();f.G.evCont();await settle();f.press(/^ほしい$/);await settle(60);
+  out.fail={ph:f.C.state().st.ph,why:f.C.state().st.why,fut:!!f.DB.fut,dueBeforeLulu:f.C.due(true)};
+  await bagTime(f);out.fail.silent=/あれ？ 水晶、何も言わないね。/.test(f.ovText());out.fail.silentButtons=f.buttons().map(b=>b.textContent);
+  out.fail.sageVoice=f.said.filter(s=>f.C.EN.includes(s.t)).length;
+  f.press(/水晶をしまう/);await settle();out.fail.quiet=f.save.crys.quiet;out.fail.dueRoom=f.C.due(true);
+  /* 8a. もういちど(まだ通信なし) → 「水晶は 復活しなかった」で目がさめる */
+  let fd=0;f.C.take(()=>{fd++},true);await settle();out.retryVid=f.started.slice(-1)[0];
+  out.retryLines=f.ctx.DLG.dream_c245r.lines.map(l=>l.jp);
+  f.G.evCont();await settle();out.retryButtons=f.buttons().map(b=>b.textContent);
+  f.press(/チャレンジする/);out.retryWait=/1〜2分お待ちください/.test(f.text());await settle(60);
+  out.retryFail={text:/水晶は 復活しなかった/.test(f.text()),done:fd,quiet:f.save.crys.quiet,dueAgain:f.C.due(true)};
+  /* 8b. 通信がもどった夜: その場で「1〜2分お待ちください」→ ％は戻らない → その場で聞ける */
+  f.opt.loadFail=false;f.opt.files=FILES;const snaps=[];
+  f.opt.onP=ph=>{const t=f.text(),m=t.match(/(\d+)%/);snaps.push({ph,pct:m?+m[1]:null,wait:/1〜2分お待ちください/.test(t),btn:f.buttons().map(b=>b.textContent).join('|')})};
+  let fd2=0;f.C.take(()=>{fd2++},true);await settle();f.G.evCont();await settle();f.press(/チャレンジする/);await settle(200);f.opt.onP=null;
+  const pc=snaps.map(x=>x.pct);out.retryOk={n:snaps.length,pcts:pc,mono:pc.every((v,i)=>i===0||v>=pc[i-1]),wait:snaps.every(x=>x.wait),btns:[...new Set(snaps.map(x=>x.btn))],
+   text:/水晶が目をさました/.test(f.text()),buttons:f.buttons().map(b=>b.textContent),fut:!!f.DB.fut,quiet:f.save.crys.quiet,bag:f.save.crys.bag};
+  const p1=f.played.length;f.press(/▶ 水晶をなでる/);await settle(20);out.retryOk.played=f.played.slice(p1);
+  f.press(/目をさます/);await settle();out.retryOk.done=fd2;out.retryOk.dueAfter=f.C.due(true);
 
-  /* 10. 読みこみ中: ％は戻らない・ボタンの並びは固定・▶ 未来の声は押せない(賢者の声で終わらない) */
-  const o10={db:{ja:{buf:new ArrayBuffer(9),type:'audio/mp4',ms:9000}},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]},en:1,
-   files:[['mimi_encoder',20e6],['text_conditioner',5e6],['flow_lm_main',80e6],['flow_lm_flow',20e6],['mimi_decoder',21e6]]};
-  const snaps=[];let g=make(o10);
-  o10.onP=ph=>{const t=g.text(),m=t.match(/(\d+)%/);const fb=g.buttons().find(b=>/未来の声/.test(b.textContent));
-   snaps.push({ph,pct:m?+m[1]:null,btn:g.buttons().map(b=>b.textContent).join('|'),dis:fb?fb.disabled:null,load:/声のしくみを読みこんでいます/.test(t),mk:/きみの声を作っています/.test(t),wait:/この画面のまま待ってね/.test(t)})};
-  await settle();g.C.take(()=>{},false);g.G.evCont();await settle(200);
-  const sn=snaps.filter(x=>x.btn);out.load10pre=snaps.length-sn.length;snaps.length=0;sn.forEach(x=>snaps.push(x));
-  out.load10={n:snaps.length,pcts:snaps.map(x=>x.pct),btns:[...new Set(snaps.filter(x=>x.btn).map(x=>x.btn))],dis:snaps.every(x=>x.dis!==false),
-   loadText:snaps.filter(x=>x.ph==='load').every(x=>x.load&&x.wait),makeText:snaps.filter(x=>x.ph==='make').every(x=>x.mk),
-   sage:g.said.filter(s=>s.who==='sage').length,ph:g.C.state().st.ph,fut:!!g.DB.fut,after:g.buttons().map(b=>b.textContent)};
-  o10.onP=null;
-  /* 11. 大人で日本語の声がない: 理由と「日本語の声を のこす」(賢者の声に切りかえない) */
-  let q=make({save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();q.C.take(()=>{},false);await settle();
-  out.noja={line:q.ctx.DLG.dream_c245.lines.some(l=>/Leave your Japanese voice/.test(l.n||''))};q.G.evCont();await settle(40);
-  out.noja.text=/日本語の声が のこっていないため/.test(q.text());out.noja.buttons=q.buttons().map(b=>b.textContent);out.noja.import=q.imported.length;
+  /* 9. 大人で日本語の声がまだない: 「ほしい」→ 夢の中で日本語を残す → 裏で作る */
+  let q=make({save:{crys:{age:'y'}},trip:{day:3,days:[{d:3}]}});await settle();q.C.take(()=>{},false);await settle();q.G.evCont();await settle();q.press(/^ほしい$/);await settle();
+  out.noja={paper:q.C.JP.every(t=>q.text().includes(t)),bg:q.ctx.CTX&&q.ctx.CTX.bg};
+  q.press(/声を のこす/);await settle();q.press(/■ おわり/);await settle(40);out.noja.btn=/水晶に あずける/.test(q.text());q.press(/水晶に あずける/);await settle(80);
+  out.noja.got=q.save.crys.got;out.noja.import=q.imported.length;out.noja.fut=!!(q.DB.fut&&q.DB.fut.buf);
+  let qm=make({noMic:true,save:{crys:{age:'y'}},trip:{day:3,days:[{d:3}]}});await settle();qm.C.take(()=>{},false);await settle();qm.G.evCont();await settle();qm.press(/^ほしい$/);await settle(20);
+  out.noja.noMic={text:/声を あずけられる夜に、また会おう/.test(qm.text()),got:qm.save.crys.got,import:qm.imported.length};
 
-  /* 7. マイクが使えない・こえを ださない モード */
+  /* 10. 作っている途中でアプリを閉じた → 次に開いたら続きから作る。3回続けて止まったら「作れなかった」 */
+  let r=make({db:{ja:JA},save:{crys:{age:'y',jd:1,got:1,gt:1,mk:1}},trip:{day:3,days:[{d:3}]}});await settle(80);
+  out.resume={ph:r.C.state().st.ph,fut:!!(r.DB.fut&&r.DB.fut.buf),mk:r.save.crys.mk,import:r.imported.length,pocket:!!r.pocketBtn()};
+  let r3=make({db:{ja:JA},save:{crys:{age:'y',jd:1,got:1,gt:1,mk:3}},trip:{day:3,days:[{d:3}]}});await settle(80);
+  out.resume3={ph:r3.C.state().st.ph,why:r3.C.state().st.why,mk:r3.save.crys.mk,import:r3.imported.length};
+  await bagTime(r3);out.resume3.silent=/何も言わないね/.test(r3.ovText());
+
+  /* 11. 作っている途中で「水晶を消す」→ あとから届いた声は残さない */
+  const o11={db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]},files:FILES};let x=make(o11);await settle();
+  let cut=0;o11.onP=()=>{if(!cut){cut=1;x.C.clearAll()}};
+  x.C.take(()=>{},false);await settle();x.G.evCont();await settle();x.press(/^ほしい$/);await settle(200);o11.onP=null;
+  out.cancel={fut:!!x.DB.fut,ja:!!x.DB.ja,ph:x.C.state().st.ph,got:x.save.crys.got,pocket:!!x.pocketBtn()};
+
+  /* 11b. 3分たっても できていなければ光らせない → できてから光る */
+  let lt=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();let go=null;
+  lt.C._imp(u=>{lt.imported.push(u);return new Promise(ok=>{go=ok})});
+  lt.C.take(()=>{},false);await settle();lt.G.evCont();await settle();lt.press(/^ほしい$/);await settle(20);
+  await bagTime(lt);lt.C._tick();lt.C._tick();await settle();out.late={before:!!lt.ov(),ph:lt.C.state().st.ph,bag:lt.save.crys.bag};
+  go(lt.ctx.__FAKE);await settle(80);lt.C._tick();await settle();lt.C._tick();await settle();
+  out.late.after=/カバンが光ってる/.test(lt.ovText());out.late.ph2=lt.C.state().st.ph;
+  /* 12. マイクが使えない・こえを ださない モード */
   let m=make({micDeny:true});await settle();let n3=0;m.C.jpScene(()=>{n3++});await settle();m.press(/^はい$/);await settle();m.press(/声を のこす/);await settle(20);
   out.micDeny={msg:/マイクが使えない/.test(m.text()),ja:!!m.DB.ja};m.press(/つぎへ/);await settle();out.micDeny.next=n3;
-  let s=make({silent:true});await settle();out.silentDue=s.C.jpDue();
 
-  /* 9. Android の Chrome: webm で録る・声を作るあいだ画面を消さない・録音を消されないようにたのむ */
+  /* 13. Android の Chrome: webm で録る・裏で作るあいだ画面を消さない・録音を消されないようにたのむ */
   let a=make({android:true});await settle();a.C.jpScene(()=>{});await settle();a.press(/^はい$/);await settle();a.press(/声を のこす/);await settle();a.press(/■ おわり/);await settle(40);a.press(/つぎは英語/);await settle(40);
   out.and={recTy:a.recTy.slice(),persist:a.persist.length,ja:!!(a.DB.ja&&a.DB.ja.buf)};
-  a.trip.day=3;a.trip.days=[{d:3}];a.C.take(()=>{},false);await settle();out.and.wakeDuring=a.wake.slice();a.G.evCont();await settle(80);
+  a.trip.day=3;a.trip.days=[{d:3}];a.C.take(()=>{},false);await settle();a.G.evCont();await settle();a.press(/^ほしい$/);out.and.wakeDuring=a.wake.slice();await settle(80);
   out.and.wakeAfter=a.wake.slice();out.and.fut=!!(a.DB.fut&&a.DB.fut.buf);out.and.ph=a.C.state().st.ph;
-  out.iosRecTy=h.recTy.slice();
-  /* 8. 点検の欄 */
-  let c=make();await settle();const sec=c.C.chkSec((t,cl,x)=>c.ctx.el(t,cl,x),(t,fn)=>{const b=c.ctx.el('button','',t);b.addEventListener('click',fn);return b},()=>{},()=>{});
-  out.chkButtons=all2(sec).filter(n=>n.tag==='button').map(n=>n.textContent);
-  c.save.crys={got:1};const b3=all2(sec).find(n=>n.tag==='button'&&/3日目の夢/.test(n.textContent));b3.click();await settle();
-  out.chkDream=c.started.slice(-1)[0];
+  out.iosRecTy=h.recTy.slice();out.interval=h.ivs.length;
+  out.netAll=[h,n,k,f,q,qm,r,r3,x,m,a].reduce((t,y)=>t.concat(y.net),[]);
+
+  /* 14. 点検の欄 */
+  let c=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:1,days:[]}});await settle();
+  const sec=c.C.chkSec((t,cl,x2)=>c.ctx.el(t,cl,x2),(t,fn)=>{const b=c.ctx.el('button','',t);b.addEventListener('click',fn);return b},()=>{},()=>{});
+  out.chkButtons=all2(sec).filter(nn=>nn.tag==='button').map(nn=>nn.textContent);
+  c.save.crys.got=1;c.save.crys.no=1;const b3=all2(sec).find(nn=>nn.tag==='button'&&/3日目の夢/.test(nn.textContent));b3.click();await settle();
+  out.chkDream={vid:c.started.slice(-1)[0],got:c.save.crys.got,no:c.save.crys.no};
+  c.G.evCont();await settle();c.press(/^ほしい$/);await settle(60);c.ctx.showMap();
+  const b4=all2(sec).find(nn=>nn.tag==='button'&&/カバンが光るまで待たない/.test(nn.textContent));b4.click();c.C._tick();await settle();c.C._tick();await settle();
+  out.chkBag=/カバンが光ってる/.test(c.ovText());
+  const b5=all2(sec).find(nn=>nn.tag==='button'&&/作れなかったあとの夢へ/.test(nn.textContent));b5.click();await settle();out.chkRetry=c.started.slice(-1)[0];
  }catch(e){out.err=String(e&&e.stack||e)}
  console.log(JSON.stringify(out));
 })();

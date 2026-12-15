@@ -6404,7 +6404,7 @@ function dreamStart(done,fromRoom){
  var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
  G.evCont=function(){try{done()}finally{if(G.view==='scene'&&G.scene&&G.scene.vid==='dream_1')showMap()}};
  dreamIn229(function(){startVid(pl,'dream_1','ev')})}
-(function(){try{if(typeof TRIP!=='undefined'&&TRIP.hooks)TRIP.hooks.dream=function(done){dreamStart(done)};window.__dreamRoom=function(done){if(typeof CRYS!=='undefined'&&CRYS.has()&&!CRYS.due(1)){dreamStart(function(){CRYS.room(done)},1);return}dreamStart(done,1)}}catch(e){}})();
+(function(){try{if(typeof TRIP!=='undefined'&&TRIP.hooks)TRIP.hooks.dream=function(done){dreamStart(done)};window.__dreamRoom=function(done){dreamStart(done,1)}}catch(e){}})();
 SP.dream={pitch:.8,m:[[trav({}),P(4,{o:'#5a3a8a',p:'#3a2a5a',h:'#d9d4c6'})]]};
 BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
  for(var i=0;i<30;i++){var sx=(i*53)%320,sy=(i*31)%70;if((Math.floor(t*2)+i)%6)R('#ffe9a8',sx,sy,2,2);else R('#fff',sx,sy,1,1)}
