@@ -195,7 +195,7 @@ def add(D):
         ("Sure, this way. Here is the menu.", "はい、こちらへ。メニューです。",
          "*What* *is* *popular* *here*?", "ここでは何が人気ですか。"),
         OT("The grilled fish, and the lamb with rice. We also have hammour. Which one?", "焼き魚と、羊肉のごはんです。ハムールもあります。どれにしますか。", [
-    O('fish', "The grilled fish, please. A friend told us about it.", "焼き魚をお願いします。友だちに聞いたんです。", card='焼き魚', ico='🐟',
+    O('fish', "The grilled fish, please. It sounds delicious.", "焼き魚をお願いします。おいしそうです。", card='焼き魚', ico='🐟',
       rep=("The grilled fish. Good choice.", "焼き魚ですね。いい選択です。")),
     O('lamb', "The lamb with rice, please.", "羊肉のごはんをお願いします。", card='羊肉', ico='🍖',
       rep=("The lamb with rice. Good choice.", "羊肉のごはんですね。いい選択です。")),
@@ -329,12 +329,12 @@ def add(D):
          "*I'm* *from* *Japan*. *I'm* *traveling* *around* *the* *world*.", "日本からです。世界一周の旅をしています。"),
         ("Wow! How long is your trip?", "わあ！旅はどのくらいの長さですか。",
          "*About* *one* *month*. *Doha* *is* *our* *second* *stop*.", "1か月くらいです。ドーハは2番目の立ち寄り先です。"),
-        OT("Your English is good! What was your favorite food here?", "英語上手ですよ！ここで好きだった食べ物は？", [
-    O('fish', "The grilled fish. It was so good!", "焼き魚です。とてもおいしかった！", card='焼き魚', ico='🐟',
+        OT("Your English is good! What is your favorite food here?", "英語上手ですよ！ここで好きな食べ物は？", [
+    O('fish', "The grilled fish. It looks so good!", "焼き魚です。とてもおいしそう！", card='焼き魚', ico='🐟',
       rep=("Grilled fish! Nice.", "焼き魚！いいですね。")),
-    O('tea', "The sweet tea. I had two cups!", "あまいお茶です。2杯飲みました！", card='あまいお茶', ico='🍵',
+    O('tea', "The sweet tea. I want two cups!", "あまいお茶です。2杯飲みたい！", card='あまいお茶', ico='🍵',
       rep=("Sweet tea! Nice.", "あまいお茶！いいですね。")),
-    O('dates', "The dates. They were so sweet!", "デーツです。とてもあまかった！", card='デーツ', ico='🌴',
+    O('dates', "The dates. They look so sweet!", "デーツです。とてもあまそう！", card='デーツ', ico='🌴',
       rep=("Dates! Nice.", "デーツ！いいですね。"))],
    cards=1, fork={'tw': ['favorite']}),
         ("Me too! Thank you for talking with me. Good luck!", "ぼくも！話してくれてありがとう。がんばって！",

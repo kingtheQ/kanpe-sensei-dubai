@@ -3294,10 +3294,26 @@ var TRIP=(function(){
  function canDepart(){if(!stayOn())return true;var c=S().c;if(pend230())return !!c.f;return !!(c.lg||c.f||(reqDone()&&elapsed()))}
  /* 着いてから24時間たっていない(出発を押すと、スタッフが時刻を言って断る) */
  function depWait(){if(!stayOn())return false;if(pend230())return false;var c=S().c;return !c.lg&&!c.f&&!elapsed()}   /* 230: 時計が止まっている間は、出発の時刻を出さない */
+ /* ====================== 先取りの台詞を出さない順番の決まり(2026-12-15 キング実機) ======================
+    キング指摘 2026-12-15「ロヴァニエミで、まだサンタに会っていないのにホテルで『We met Santa Claus!』と言ってしまう」「ホテルの夜は、その日の必須スポットを終えてから開く」「ほかの都市でも、まだやっていないことをやったと言う会話がないか全部確認」。
+    ・滞在の都市(スター券)は、着いたら街が全部開く(210・214)ので、「もう済んだこと」を話す台詞が、まだ遊んでいない場所の話を先に言うことがあった。
+    ・PRE215: その組は、ここに書いた組を全部終えてから開く。ロヴァニエミのホテルの夜=村・郵便局・サンタ・トナカイのあと(「We met Santa Claus!」が本当になる)。ナイロビの空港のカフェ=マサイマーケットとサファリのあと(Artcaffe で「サファリでキリンとサイを見た」と言うので)。
+    ・MORN215: その組は、着いた次の朝から開く。ドーハの「ホテルの朝」は「Did you sleep well?」と聞かれるので、夜を1回こえてから。
+    ・止める範囲: スター券で、いまいる都市(stayOn)のときだけ。チェックモード(__CHK)・oneworld(日ごとの決まり)・旅の外・羽田は何も変えない。出発の日(c.f)は街へ戻れない(210)のまま。
+    ・文だけで直したもの(順番に頼らない): ドーハのレストラン「A friend told us」・ドーハのコルニーシュの学生「favorite food」(どの順番で来ても本当の文)。ロヴァニエミのサンタは「Back again?」があるので、サンタの部屋・ナイロビの Artcaffe は場面を上から順に出す(build.py の seq=1)。
+    ・恒常テスト: tour-src/tests/test_ahead215.py */
+ var PRE215={rvn_night:['rvn_stay'],nbo_air:['nbo_market','nbo_safari']};
+ var MORN215={doh_hotel_am:1};
+ function pre215(g){
+  try{var s=S(),c=s.c,i,p;if(!stayOn())return false;
+   if(has(MORN215,g)&&!(c.n>=1))return true;
+   p=PRE215[g];if(p)for(i=0;i<p.length;i++)if(!groupDone(p[i]))return true;
+   return false}catch(e){return false}}
  function stayLockedGroup(g){
   var s=S(),c=s.c;
   if(GCITY[g]!==c.code)return true;                       /* ほかの都市(先の都市・もう出た都市)は鍵 */
   if(c.n===0&&s.ph==='morning')return true;               /* 着いた朝の1枚を開く前 */
+  if(pre215(g))return true;                               /* 2026-12-15: 先取りの台詞を出さない順番(ホテルの夜はその日の必須のあと) */
   if(g===DEP210[c.code])return !gateShown();
   return !!c.f}                                           /* 出発の日は街へ戻れない */
  function stayRef(){
@@ -3479,7 +3495,7 @@ var TRIP=(function(){
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,bed:bed,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
-  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
