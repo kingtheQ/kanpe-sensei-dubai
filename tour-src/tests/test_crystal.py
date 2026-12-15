@@ -90,7 +90,17 @@ chk(d.get('confirm') and ad.get('ja') and ad.get('fut') and ad.get('cache') == [
 chk(d.get('relearn'), 'E 消したあと、日本語の声を残し直せる')
 chk(d.get('net1') == [], 'G 動かしても通信の呼び出しが0回', d.get('net1'))
 f = d.get('fail') or {}
-chk(f.get('ph') == 'fail' and f.get('text') and f.get('retry') and not f.get('fut') and d.get('failSage') == 5, 'F 作れなかったときは賢者の声で聞ける・もう一度作れる', f)
+chk(f.get('ph') == 'fail' and f.get('reason') and f.get('buttons') == ['もういちど 作る', 'おわる ▶'] and not f.get('fut') and d.get('failSage') == 0, 'F 作れなかったときは理由と「もういちど 作る」だけ(賢者の声は鳴らさない)', f)
+chk(f.get('retried') == 2, 'F 「もういちど 作る」でまた作りはじめる', f.get('retried'))
+l10 = d.get('load10') or {}
+pc = [x for x in (l10.get('pcts') or []) if x is not None]
+chk(len(pc) >= 20 and all(b >= a for a, b in zip(pc, pc[1:])) and pc[0] < 10 and pc[-1] >= 95, 'J ％は戻らない(1ファイルずつ読みこんでも)', pc)
+chk(l10.get('btns') == ['▶ 未来の声|▶ 日本語の声|▶ はじめの英語|おわる ▶'], 'J 読みこみ中・作る途中はボタンの並びが変わらない', l10.get('btns'))
+chk(l10.get('dis') and l10.get('sage') == 0, 'J 待つあいだ ▶ 未来の声 は押せない(賢者の声で終わらない)', l10.get('sage'))
+chk(l10.get('loadText') and l10.get('makeText'), 'J 「声のしくみを読みこんでいます ◯%」「この画面のまま待ってね」→「きみの声を作っています」', l10)
+chk(l10.get('ph') == 'done' and l10.get('fut') and '声を けす' in (l10.get('after') or []), 'J できたら いつもの並びに戻る', l10.get('after'))
+nj = d.get('noja') or {}
+chk(nj.get('line') and nj.get('text') and nj.get('buttons') == ['日本語の声を のこす', 'おわる ▶'] and nj.get('import') == 0, 'K 日本語の声がないときは理由と のこし方だけ(賢者の声にしない)', nj)
 md = d.get('micDeny') or {}
 chk(md.get('msg') and not md.get('ja') and md.get('next') == 1, 'F マイクが使えないときは英語の宣言へ進む')
 chk(d.get('silentDue') is False, 'F こえを ださない モードでは日本語の宣言の場面を出さない')

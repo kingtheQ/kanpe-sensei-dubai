@@ -53,9 +53,13 @@ function make(opt){
  AudioContext.prototype.close=function(){};
  /* ---- 声を作る部品(作り物) ---- */
  const FAKE={PocketTTS:function(o){this.o=o;this.sampleRate=24000},chunksToWavBlob:(ch,sr)=>new Blob([{size:ch.reduce((s,c)=>s+c.length*2,44)}],{type:'audio/wav'})};
- FAKE.PocketTTS.prototype.load=function(p){[['flow',50,100],['flow',100,100],['enc',21,21]].forEach(x=>p({type:'progress',label:x[0],loaded:x[1],total:x[2]}));return opt.loadFail?Promise.reject(new Error('Failed to fetch flow: 403')):Promise.resolve()};
+ FAKE.PocketTTS.prototype.load=function(p){
+  if(opt.files){/* 本物と同じく1ファイルずつ: 1つ終わるたびに次のファイルの合計が増える */
+   return new Promise((ok,ng)=>{const F=opt.files.slice();(function nx(){const f=F.shift();if(!f){ok();return}let i=0;(function st(){i++;p({type:'progress',label:f[0],loaded:Math.min(f[1],Math.round(f[1]*i/4)),total:f[1]});opt.onP&&opt.onP('load');
+     if(i<4)setImmediate(st);else setImmediate(nx)})()})()})}
+  [['flow',50,100],['flow',100,100],['enc',21,21]].forEach(x=>p({type:'progress',label:x[0],loaded:x[1],total:x[2]}));return opt.loadFail?Promise.reject(new Error('Failed to fetch flow: 403')):Promise.resolve()};
  FAKE.PocketTTS.prototype.cloneVoice=function(pcm,o){cloned.push({len:pcm.length,sr:o.inputSampleRate,isF32:pcm instanceof Float32Array});return Promise.resolve('clone:1')};
- FAKE.PocketTTS.prototype.generate=function(t,o){gen.push(t);o.onChunk(new Float32Array(24000*13));return Promise.resolve({rtfx:1.4,genTime:9.3,audioDuration:13.2})};
+ FAKE.PocketTTS.prototype.generate=function(t,o){gen.push(t);if(opt.files){for(let i=0;i<5;i++){o.onChunk(new Float32Array(24000*13/5));opt.onP&&opt.onP('make')}}else o.onChunk(new Float32Array(24000*13));return Promise.resolve({rtfx:1.4,genTime:9.3,audioDuration:13.2})};
  FAKE.PocketTTS.prototype.destroy=function(){};
  /* ---- ゲームの外側 ---- */
  const G={sid:0,timers:[],view:'map',scene:null,phase:'',evCont:null};
@@ -138,7 +142,25 @@ function make(opt){
   let f=make({loadFail:true,db:{ja:{buf:new ArrayBuffer(9),type:'audio/mp4',ms:9000}},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle(20);
   f.C.take(()=>{},false);await settle();f.G.evCont();await settle(60);
   out.fail={ph:f.C.state().st.ph,why:f.C.state().st.why,text:/目をさまさなかった/.test(f.text()),retry:/もういちど 作る/.test(f.text()),fut:!!f.DB.fut};
-  f.press(/▶ 未来の声/);await settle(30);out.failSage=f.said.filter(s=>s.who==='sage').length;
+  out.fail.buttons=f.buttons().map(b=>b.textContent);out.fail.reason=/水晶の声を作れませんでした。声のしくみを読みこめませんでした。通信/.test(f.text());out.failSage=f.said.filter(s=>s.who==='sage').length;
+  f.press(/もういちど 作る/);await settle(60);out.fail.retried=f.imported.length;
+
+  /* 10. 読みこみ中: ％は戻らない・ボタンの並びは固定・▶ 未来の声は押せない(賢者の声で終わらない) */
+  const o10={db:{ja:{buf:new ArrayBuffer(9),type:'audio/mp4',ms:9000}},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]},en:1,
+   files:[['mimi_encoder',20e6],['text_conditioner',5e6],['flow_lm_main',80e6],['flow_lm_flow',20e6],['mimi_decoder',21e6]]};
+  const snaps=[];let g=make(o10);
+  o10.onP=ph=>{const t=g.text(),m=t.match(/(\d+)%/);const fb=g.buttons().find(b=>/未来の声/.test(b.textContent));
+   snaps.push({ph,pct:m?+m[1]:null,btn:g.buttons().map(b=>b.textContent).join('|'),dis:fb?fb.disabled:null,load:/声のしくみを読みこんでいます/.test(t),mk:/きみの声を作っています/.test(t),wait:/この画面のまま待ってね/.test(t)})};
+  await settle();g.C.take(()=>{},false);g.G.evCont();await settle(200);
+  const sn=snaps.filter(x=>x.btn);out.load10pre=snaps.length-sn.length;snaps.length=0;sn.forEach(x=>snaps.push(x));
+  out.load10={n:snaps.length,pcts:snaps.map(x=>x.pct),btns:[...new Set(snaps.filter(x=>x.btn).map(x=>x.btn))],dis:snaps.every(x=>x.dis!==false),
+   loadText:snaps.filter(x=>x.ph==='load').every(x=>x.load&&x.wait),makeText:snaps.filter(x=>x.ph==='make').every(x=>x.mk),
+   sage:g.said.filter(s=>s.who==='sage').length,ph:g.C.state().st.ph,fut:!!g.DB.fut,after:g.buttons().map(b=>b.textContent)};
+  o10.onP=null;
+  /* 11. 大人で日本語の声がない: 理由と「日本語の声を のこす」(賢者の声に切りかえない) */
+  let q=make({save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();q.C.take(()=>{},false);await settle();
+  out.noja={line:q.ctx.DLG.dream_c245.lines.some(l=>/Leave your Japanese voice/.test(l.n||''))};q.G.evCont();await settle(40);
+  out.noja.text=/日本語の声が のこっていないため/.test(q.text());out.noja.buttons=q.buttons().map(b=>b.textContent);out.noja.import=q.imported.length;
 
   /* 7. マイクが使えない・こえを ださない モード */
   let m=make({micDeny:true});await settle();let n3=0;m.C.jpScene(()=>{n3++});await settle();m.press(/^はい$/);await settle();m.press(/声を のこす/);await settle(20);
