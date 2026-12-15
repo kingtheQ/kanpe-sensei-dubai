@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
     pg = newpage(br); go(pg)
     seen0 = pg.evaluate("JSON.stringify(__T.save.seen)"); keys0 = sorted(pg.evaluate("Object.keys(localStorage)"))
-    chk('メニューは場所3つ(プール・バー・部屋)+「マップに もどる」の4ボタン(タスク117・241)', nbtn(pg) == 4 and pg.evaluate("Array.from(document.querySelectorAll('button.dq')).map(function(b){return b.innerText.replace('▶','').replace('✓','').trim()})") == ['The swimming pool', 'The Balcony Bar', 'Our room', 'マップに もどる'])
+    chk('メニューは場所3つ(プール・バー・部屋)+「マップに もどる」の4ボタン(タスク117・241)', nbtn(pg) == 4 and pg.evaluate("Array.from(document.querySelectorAll('button.dq')).map(function(b){return b.classList.contains('map244')?'マップに もどる':b.innerText.replace('▶','').replace('✓','').trim()})") == ['The swimming pool', 'The Balcony Bar', 'Our room', 'マップに もどる'])
     # 既存 npool の定義は不変
     npool = pg.evaluate("JSON.parse(JSON.stringify(__T.ART.npool))")
     chk('既存 npool の定義は変えていない(stage の歌手 x=790・by=734、観客5人、ルル・キング、2ストリップ)', npool['stage']['singer']['x'] == 790 and npool['stage']['singer']['by'] == 734 and len(npool['stage']['people']) == 5 and (npool['stage']['lulu']['x'], npool['stage']['king']['x']) == (712, 838) and len(npool['strips']) == 2 and npool['bg'] == 'nairobi-pool-v2.png')

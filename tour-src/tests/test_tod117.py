@@ -50,7 +50,7 @@ INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEven
 def canvas(p): return Image.open(io.BytesIO(base64.b64decode(p.evaluate("document.getElementById('sceneA').toDataURL('image/png')").split(',')[1]))).convert('RGB')
 def msgt(p): return p.evaluate("document.querySelector('#msgText').innerText").strip()
 def nbtn(p): return p.evaluate("document.querySelectorAll('button.dq').length")
-def labels(p): return p.evaluate("Array.from(document.querySelectorAll('button.dq')).map(function(b){return b.innerText.replace('▶','').replace('✓','').trim()})")
+def labels(p): return p.evaluate("Array.from(document.querySelectorAll('button.dq')).map(function(b){return b.classList.contains('map244')?'マップに もどる':b.innerText.replace('▶','').replace('✓','').trim()})")
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 ART = os.path.join(ROOT, 'tour/assets/art')
 # ナイロビは UTC+3(夏時間なし)。現地の時 → UTC の固定時刻

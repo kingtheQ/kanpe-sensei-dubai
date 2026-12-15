@@ -690,6 +690,17 @@ body.abroad #msg .tag,body.abroad #msg .pa{right:90px}
 body.abroad #msg .who{max-width:calc(100% - 100px)}
 body.abroad #msg:has(>.setbtn.wb[style*="none"]) .tag,body.abroad #msg:has(>.setbtn.wb[style*="none"]) .pa{right:90px}
 body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100px)}
+/* ===== タスク244(キング 2026-12-15): 「マップにもどる」は地図の絵だけ(文字なし)。ui239.css のあとに書く(あとに書いたものが勝つ) ===== */
+#sceneView .stage #exitBtn.b239.m244{width:auto;min-width:52px;height:38px;padding:0 9px 0 7px;gap:4px;border-radius:19px;justify-content:center}
+#sceneView .stage #exitBtn.b239.m244 .mp244{display:block;width:24px;height:21px}
+.dqbox .dq.map244 .mp244{display:inline-block;width:24px;height:21px;vertical-align:middle}
+/* ===== タスク244: 聞き返された単語(言うはずだった単語)と発音記号を、舞台の右上に出す。紫は聞き返しの文字(141 の .clw)と同じ色 ===== */
+#sceneView .stage .clw244{position:absolute;right:calc(6px + env(safe-area-inset-right,0px));top:calc(6px + env(safe-area-inset-top,0px));
+ max-width:58%;display:flex;flex-direction:column;align-items:flex-end;gap:3px;z-index:5;pointer-events:none}
+#sceneView .stage .clw244[hidden]{display:none}
+#sceneView .stage .clw244 .it{background:rgba(5,7,15,.84);border:2px solid #c79bff;border-radius:8px;padding:2px 9px 4px;text-align:right;line-height:1.15;max-width:100%}
+#sceneView .stage .clw244 b{display:block;font-size:18px;font-weight:800;color:#fff;letter-spacing:.02em;overflow-wrap:anywhere}
+#sceneView .stage .clw244 .ip{display:block;font-size:14px;color:#c79bff;font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode","Arial Unicode MS","Segoe UI",sans-serif;overflow-wrap:anywhere}
 
 </style>
 
@@ -708,7 +719,7 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100p
     <div class="stage">
       <canvas id="scene" width="320" height="150" aria-label="場面"></canvas>
       <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>
-      <button id="exitBtn" class="b239" type="button" aria-label="マップにもどる"><span class="ar239" aria-hidden="true">◀</span>マップにもどる</button>
+      <button id="exitBtn" class="b239 m244" type="button" aria-label="マップにもどる"><span class="ar239" aria-hidden="true">◀</span><svg class="mp244" viewBox="0 0 16 14" width="24" height="21" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h5v11H0zM11 2h5v11h-5z"/><path fill="currentColor" opacity=".6" d="M5 1h6v11H5z"/><path fill="#05070f" d="M2 5h1v1H2zM4 7h2v1H4zM7 6h1v1H7zM9 4h1v1H9zM12 8h1v1h-1z"/><path fill="#ff5a5a" d="M12 4h3v2h-3zM13 6h1v2h-1z"/></svg></button>
     </div>
     <div class="win" id="msg"><span class="who" id="who"></span><p id="msgText"></p><span class="tap" id="tapHint"></span></div>
     <div id="panel"></div>
@@ -5277,7 +5288,7 @@ if(plh&&plh.menu){
   var first=0;
   if(plh.id==='sage'){first=-1;plh.menu.forEach(function(m,i){if(first<0&&!save.seen[m[1]])first=i});if(first<0)first=0}
   if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv]||(window.__lob241&&__lob241.done(plh,m[1])),function(){runStory(rv)})});
-  item('マップに もどる',0,function(){showMap()});
+  item('マップに もどる',0,function(){showMap()});map244Item(box.lastChild);
   dqFinish(box,first);return}
  if(w==='tv'){
   setMsgInstant('どのチャンネルを見る？（壁の大きなテレビ）','');
@@ -6401,6 +6412,53 @@ BGS.dream=function(){grad(0,98,'#1b1646','#4a3a8a',16);
   who.textContent=T.ctx?T.ctx.who:S.d.who;spSay=true;panel.appendChild(el('div','stat',''));
   stg197(T.npc,who.textContent,function(t,cb){(paTurn(S,T)?paSay:sayNpc)(t,T.fast||.95,S.pitch,cb)},function(){if(G.phase==='npc')later((window.gap213?gap213('cue',250):250),showCue)})};
 })();
+
+/* ===== タスク244(キング 2026-12-15) =====
+   (2)「「マップにもどる」ボタンは日本語の文字をやめ、地図のマークや記号だけにしてください。全場面でそろえてください。」
+      場面の左上のボタン(239)と、ホテルのロビー・賢者の広間のメニューの「マップに もどる」を、同じ地図の絵(MAP244_SVG)だけにする。
+      読み上げ用の名前(マップにもどる)は残す。押したときの動き(今いる都市の地図にもどる)は変えない。
+   (4)「紫色で聞き返された単語は、次の発音場面でその単語だけを画面のどこかに出し、発音記号も添えてください。口の形を作りやすくするためです。例：slowly が何度やっても通らなかった。」
+      ・相手が紫の文字で聞き返したとき(onClarify)、言うはずだった単語(例 slowly)を覚える。
+        紫の文字は「聞こえてしまった単語」なので、出すのは言うはずだった単語(119 の tgt)。
+      ・次の自分の番(showCue)から、舞台の右上に その単語と発音記号(例 /ˈsloʊli/)を出す。聞き返されたその番には出さない。
+      ・出しつづけるのは、聞き返された場面のつづきと、その次の発音のある場面の終わりまで。その場面が終わったら消える。
+      ・同時に出すのは新しい順に3語まで。文字は英語の単語と発音記号だけ(日本語の説明は出さない)。押しても何も起きない(場面のタップのじゃまをしない)。
+      ・保存はしない(このページの中だけ。保存キー・保存の記録は増やさない)。
+      ・発音記号は cmudict(211 と同じ ipa.py)から、このページの自分の番の文に出る単語の分を build.py が作る(CLW244_IPA)。無い単語は場面の単語表・合宿の辞書(ipaOf)を見る。 */
+var MAP244_SVG="<svg class=\"mp244\" viewBox=\"0 0 16 14\" width=\"24\" height=\"21\" aria-hidden=\"true\" focusable=\"false\" shape-rendering=\"crispEdges\"><path fill=\"currentColor\" d=\"M0 2h5v11H0zM11 2h5v11h-5z\"/><path fill=\"currentColor\" opacity=\".6\" d=\"M5 1h6v11H5z\"/><path fill=\"#05070f\" d=\"M2 5h1v1H2zM4 7h2v1H4zM7 6h1v1H7zM9 4h1v1H9zM12 8h1v1h-1z\"/><path fill=\"#ff5a5a\" d=\"M12 4h3v2h-3zM13 6h1v2h-1z\"/></svg>";   /* 絵は tour-src/map244.svg(build.py が入れる) */
+function map244Item(b){   /* ロビー・賢者の広間のメニュー(hubMenu)の「マップに もどる」の行を、地図の絵だけにする */
+ if(!b)return;b.classList.add('map244');b.setAttribute('aria-label','マップにもどる');
+ var s=b.querySelectorAll('span');if(s.length>1)s[1].innerHTML=MAP244_SVG}
+var CLW244={q:[],box:null,max:3};
+var CLW244_IPA={"ababa":"əˈbɑːbə","about":"əˈbaʊt","act":"ˈækt","addis":"ˈɑːdɪs","advice":"æˈdvaɪs","after":"ˈæftɚ","afternoon":"ˌæftɚˈnuːn","again":"əˈɡɛn","airplane":"ˈɛrˌpleɪn","aisle":"ˈaɪl","all":"ˈɔːl","always":"ˈɔːˌlweɪz","am":"ˈæm","amazing":"əˈmeɪzɪŋ","an":"ˈæn","and":"ənd","any":"ˈɛni","anything":"ˈɛniˌθɪŋ","anyway":"ˈɛniˌweɪ","aquarium":"əˈkwɛriəm","are":"ˈɑːr","around":"ɚˈaʊnd","arrive":"ɚˈaɪv","ask":"ˈæsk","at":"ˈæt","athens":"ˈæθənz","auckland":"ˈɑːklənd","automatic":"ˌɔːtəˈmætɪk","autumn":"ˈɔːtəm","backpack":"ˈbæˌkpæk","bad":"ˈbæd","bag":"ˈbæɡ","bags":"ˈbæɡz","bangkok":"bæˈŋkɑːk","bar":"ˈbɑːr","be":"ˈbiː","beautiful":"ˈbjuːtəfəl","beginner":"bɪˈɡɪnɚ","belt":"ˈbɛlt","best":"ˈbɛst","big":"ˈbɪɡ","black":"ˈblæk","blanket":"ˈblæŋkət","blue":"ˈbluː","board":"ˈbɔːrd","boarding":"ˈbɔːrdɪŋ","boat":"ˈboʊt","bogota":"ˌboʊɡəˈtɑː","boxes":"ˈbɑːksəz","breakfast":"ˈbrɛkfəst","bring":"ˈbrɪŋ","brown":"ˈbraʊn","bus":"ˈbʌs","busy":"ˈbɪzi","but":"ˈbʌt","buy":"ˈbaɪ","by":"ˈbaɪ","caesar":"ˈsiːzɚ","cafe":"kəˈfeɪ","call":"ˈkɔːl","calm":"ˈkɑːm","came":"ˈkeɪm","camera":"ˈkæmɚə","can":"ˈkæn","can't":"ˈkænt","card":"ˈkɑːrd","care":"ˈkɛr","carpet":"ˈkɑːrpət","carry":"ˈkæri","cash":"ˈkæʃ","center":"ˈsɛntɚ","charge":"ˈtʃɑːrdʒ","check":"ˈtʃɛk","checked":"ˈtʃɛkt","cheers":"ˈtʃɪrz","chicken":"ˈtʃɪkən","chocolate":"ˈtʃɔːklət","city":"ˈsɪti","clean":"ˈkliːn","club":"ˈklʌb","cocktail":"ˈkɑːˌkteɪl","coffee":"ˈkɑːfi","come":"ˈkʌm","coming":"ˈkʌmɪŋ","computer":"kəmˈpjuːtɚ","control":"kənˈtroʊl","cork":"ˈkɔːrk","could":"ˈkʊd","crazy":"ˈkreɪzi","cruise":"ˈkruːz","dallas":"ˈdæləs","danced":"ˈdænst","day":"ˈdeɪ","days":"ˈdeɪz","de":"ˈdiː","deal":"ˈdiːl","deck":"ˈdɛk","degrees":"dɪˈɡriːz","delicious":"dɪˈlɪʃəs","deliver":"dɪˈlɪvɚ","did":"ˈdɪd","different":"ˈdɪfɚənt","dinner":"ˈdɪnɚ","discount":"dɪˈskaʊnt","do":"ˈduː","does":"ˈdʌz","doha":"ˈdoʊhɑː","dollars":"ˈdɑːlɚz","domes":"ˈdoʊmz","don't":"ˈdoʊnt","dream":"ˈdriːm","drink":"ˈdrɪŋk","drinks":"ˈdrɪŋks","drive":"ˈdraɪv","dubai":"duːˈbaɪ","early":"ˈɚli","eat":"ˈiːt","emirates":"ˈɛmɚəts","enjoy":"ˌɛnˈdʒɔɪ","enough":"ɪˈnʌf","evening":"ˈiːvnɪŋ","everywhere":"ˈɛvriˌwɛr","excited":"ɪˈksaɪtəd","excuse":"ɪksˈkjuːs","expensive":"ɪkˈspɛnsɪv","family":"ˈfæməli","famous":"ˈfeɪməs","far":"ˈfɑːr","fast":"ˈfæst","favorite":"ˈfeɪvɚɪt","fifteen":"fɪˈftiːn","fifty":"ˈfɪfti","fine":"ˈfaɪn","first":"ˈfɚst","five":"ˈfaɪv","flight":"ˈflaɪt","flowers":"ˈflaʊɚz","fly":"ˈflaɪ","food":"ˈfuːd","for":"ˈfɔːr","frankfurt":"ˈfræŋkfɚt","free":"ˈfriː","friend":"ˈfrɛnd","friends":"ˈfrɛndz","from":"ˈfrʌm","front":"ˈfrʌnt","fun":"ˈfʌn","gate":"ˈɡeɪt","gates":"ˈɡeɪts","get":"ˈɡɛt","gift":"ˈɡɪft","gigabytes":"ˈɡɪɡəˌbaɪts","give":"ˈɡɪv","glad":"ˈɡlæd","glass":"ˈɡlæs","go":"ˈɡoʊ","going":"ˈɡoʊɪŋ","good":"ˈɡʊd","goodbye":"ˌɡʊˈdbaɪ","goodnight":"ˈɡʊˌdnaɪt","great":"ˈɡreɪt","guam":"ˈɡwɑːm","guided":"ˈɡaɪdəd","had":"ˈhæd","happened":"ˈhæpənd","has":"ˈhæz","hat":"ˈhæt","have":"ˈhæv","hello":"həˈloʊ","help":"ˈhɛlp","helping":"ˈhɛlpɪŋ","helsinki":"ˈhɛlsɪŋki","her":"ˈhɚ","here":"ˈhiːr","here's":"ˈhɪrz","high":"ˈhaɪ","hold":"ˈhoʊld","honolulu":"ˌhɑːnəˈluːluː","hope":"ˈhoʊp","hot":"ˈhɑːt","hotel":"hoʊˈtɛl","hour":"ˈaʊɚ","hours":"ˈaʊɚz","houston":"ˈhjuːstən","how":"ˈhaʊ","hundred":"ˈhʌndrəd","i'd":"ˈaɪd","i'll":"ˈaɪl","i'm":"ˈaɪm","ice":"ˈaɪs","idea":"aɪˈdiːə","if":"ˈɪf","in":"ɪn","include":"ˌɪnˈkluːd","inside":"ˌɪˈnsaɪd","instead":"ˌɪnˈstɛd","interesting":"ˈɪntrəstɪŋ","is":"ˈɪz","istanbul":"ˌɪstɑːˈnbuːl","it":"ˈɪt","it's":"ˈɪts","japan":"dʒəˈpæn","japanese":"ˌdʒæpəˈniːz","juice":"ˈdʒuːs","just":"ˈdʒʌst","keep":"ˈkiːp","ken":"ˈkɛn","kind":"ˈkaɪnd","king":"ˈkɪŋ","know":"ˈnoʊ","la":"ˈlɑː","laptop":"ˈlæˌptɑːp","late":"ˈleɪt","later":"ˈleɪtɚ","leaves":"ˈliːvz","left":"ˈlɛft","legs":"ˈlɛɡz","leite":"ˈliːt","let":"ˈlɛt","let's":"ˈlɛts","like":"ˈlaɪk","lima":"ˈlaɪmə","line":"ˈlaɪn","liquids":"ˈlɪkwədz","lisbon":"ˈlɪzbən","little":"ˈlɪtəl","london":"ˈlʌndən","long":"ˈlɔːŋ","look":"ˈlʊk","looking":"ˈlʊkɪŋ","looks":"ˈlʊks","lost":"ˈlɔːst","lot":"ˈlɑːt","lovely":"ˈlʌvli","luck":"ˈlʌk","lulu":"ˈluːˌluː","machine":"məˈʃiːn","made":"ˈmeɪd","madrid":"məˈdrɪd","many":"ˈmɛni","map":"ˈmæp","marquis":"ˌmɑːˈrkiː","marriott":"ˈmɛriət","may":"ˈmeɪ","maybe":"ˈmeɪbi","me":"ˈmiː","meat":"ˈmiːt","meet":"ˈmiːt","memory":"ˈmɛmɚi","metro":"ˈmɛˌtroʊ","mia":"ˈmiːə","miami":"maɪˈæmi","mine":"ˈmaɪn","minutes":"ˈmɪnəts","miss":"ˈmɪs","moment":"ˈmoʊmənt","money":"ˈmʌni","more":"ˈmɔːr","morning":"ˈmɔːrnɪŋ","mosque":"ˈmɑːsk","much":"ˈmʌtʃ","music":"ˈmjuːzɪk","my":"ˈmaɪ","myself":"ˌmaɪˈsɛlf","nairobi":"naɪˈroʊbi","name":"ˈneɪm","natural":"ˈnætʃɚəl","near":"ˈnɪr","need":"ˈniːd","nervous":"ˈnɚvəs","new":"ˈnuː","news":"ˈnuːz","next":"ˈnɛkst","nice":"ˈnaɪs","night":"ˈnaɪt","nine":"ˈnaɪn","no":"ˈnoʊ","not":"ˈnɑːt","now":"ˈnaʊ","of":"ˈʌv","often":"ˈɔːfən","oh":"ˈoʊ","okay":"ˌoʊˈkeɪ","on":"ˈɑːn","one":"ˈwʌn","only":"ˈoʊnli","orange":"ˈɔːrəndʒ","order":"ˈɔːrdɚ","our":"ˈaʊɚ","ours":"ˈaʊɚz","ourselves":"aʊɚˈsɛlvz","out":"ˈaʊt","package":"ˈpækədʒ","packed":"ˈpækt","paintings":"ˈpeɪntɪŋz","pass":"ˈpæs","passport":"ˈpæˌspɔːrt","past":"ˈpæst","pay":"ˈpeɪ","people":"ˈpiːpəl","perfect":"pɚˈfɛkt","phone":"ˈfoʊn","photo":"ˈfoʊˌtoʊ","photos":"ˈfoʊˌtoʊz","place":"ˈpleɪs","plane":"ˈpleɪn","platform":"ˈplæˌtfɔːrm","please":"ˈpliːz","point":"ˈpɔɪnt","polite":"pəˈlaɪt","portion":"ˈpɔːrʃən","present":"ˈprɛzənt","pretty":"ˈprɪti","promise":"ˈprɑːməs","put":"ˈpʊt","quiet":"ˈkwaɪət","ready":"ˈrɛdi","real":"ˈriːl","really":"ˈrɪli","recommend":"ˌrɛkəˈmɛnd","recommendations":"ˌrɛkəməˈndeɪʃənz","red":"ˈrɛd","registration":"ˌrɛdʒɪsˈtreɪʃən","remember":"rɪˈmɛmbɚ","remembers":"rɪˈmɛmbɚz","rest":"ˈrɛst","restaurant":"ˈrɛstɚˌɑːnt","ride":"ˈraɪd","right":"ˈraɪt","rome":"ˈroʊm","room":"ˈruːm","round":"ˈraʊnd","rovaniemi":"roʊˌvæniˈɛmi","safe":"ˈseɪf","salad":"ˈsæləd","sandwich":"ˈsændwɪtʃ","say":"ˈseɪ","seat":"ˈsiːt","second":"ˈsɛkənd","see":"ˈsiː","set":"ˈsɛt","seven":"ˈsɛvən","she":"ˈʃiː","shines":"ˈʃaɪnz","shopping":"ˈʃɑːpɪŋ","shops":"ˈʃɑːps","should":"ˈʃʊd","show":"ˈʃoʊ","sightseeing":"ˈsaɪˈtsiːɪŋ","sign":"ˈsaɪn","signed":"ˈsaɪnd","sim":"sɪm","singapore":"ˈsɪŋəˌpɔːr","sit":"ˈsɪt","six":"ˈsɪks","size":"ˈsaɪz","sleep":"ˈsliːp","slowly":"ˈsloʊli","small":"ˈsmɔːl","smaller":"ˈsmɔːlɚ","smart":"ˈsmɑːrt","smells":"ˈsmɛlz","so":"ˈsoʊ","sofas":"ˈsoʊfəz","some":"ˈsʌm","something":"ˈsʌmθɪŋ","soon":"ˈsuːn","sorry":"ˈsɑːri","sounds":"ˈsaʊndz","sparkling":"ˈspɑːrklɪŋ","staff":"ˈstæf","stand":"ˈstænd","star":"ˈstɑːr","starting":"ˈstɑːrtɪŋ","station":"ˈsteɪʃən","stay":"ˈsteɪ","strap":"sˈtræp","strong":"sˈtrɔːŋ","suitcase":"ˈsuːˌtkeɪs","sunny":"ˈsʌni","sure":"ˈʃʊr","sweet":"ˈswiːt","sydney":"ˈsɪdni","tag":"ˈtæɡ","take":"ˈteɪk","tart":"ˈtɑːrt","taxi":"ˈtæksi","tea":"ˈtiː","tell":"ˈtɛl","telling":"ˈtɛlɪŋ","ten":"ˈtɛn","terrible":"ˈtɛrəbəl","thank":"ˈθæŋk","thanks":"ˈθæŋks","that":"ˈðæt","that's":"ˈðæts","the":"ðə","them":"ˈðɛm","then":"ˈðɛn","there":"ˈðɛr","these":"ˈðiːz","they":"ˈðeɪ","think":"ˈθɪŋk","thirty":"ˈθɚˌdiː","this":"ˈðɪs","three":"ˈθriː","ticket":"ˈtɪkət","tickets":"ˈtɪkəts","tight":"ˈtaɪt","tile":"ˈtaɪl","tiles":"ˈtaɪlz","time":"ˈtaɪm","tip":"ˈtɪp","tired":"ˈtaɪɚd","to":"ˈtuː","together":"təˈɡɛðɚ","tokyo":"ˈtoʊkiˌoʊ","tomorrow":"təˈmɑːˌroʊ","too":"ˈtuː","tour":"ˈtʊr","tourist":"ˈtʊrəst","train":"ˈtreɪn","tram":"ˈtræm","travel":"ˈtrævəl","traveling":"ˈtrævəlɪŋ","trip":"ˈtrɪp","try":"ˈtraɪ","twelve":"ˈtwɛlv","twenty":"ˈtwɛnti","two":"ˈtuː","under":"ˈʌndɚ","up":"ˈʌp","upper":"ˈʌpɚ","us":"ˈʌs","use":"ˈjuːs","vegetarian":"ˌvɛdʒəˈtɛˌriːən","very":"ˈvɛri","view":"ˈvjuː","visit":"ˈvɪzɪt","wait":"ˈweɪt","waiting":"ˈweɪtɪŋ","walk":"ˈwɔːk","wallet":"ˈwɔːlət","want":"ˈwɑːnt","warm":"ˈwɔːrm","warning":"ˈwɔːrnɪŋ","was":"ˈwɑːz","watch":"ˈwɑːtʃ","water":"ˈwɔːtɚ","waters":"ˈwɔːtɚz","way":"ˈweɪ","we":"ˈwiː","we'll":"ˈwiːl","wear":"ˈwɛr","week":"ˈwiːk","weeks":"ˈwiːks","welcome":"ˈwɛlkəm","well":"ˈwɛl","were":"ˈwɚ","what":"ˈwʌt","where":"ˈwɛr","which":"ˈwɪtʃ","white":"ˈwaɪt","will":"ˈwɪl","window":"ˈwɪndoʊ","wine":"ˈwaɪn","with":"ˈwɪð","without":"wɪˈθaʊt","wonderful":"ˈwʌndɚfəl","world":"ˈwɚld","worth":"ˈwɚθ","would":"ˈwʊd","wow":"ˈwaʊ","wrap":"ˈræp","yellow":"ˈjɛloʊ","yes":"ˈjɛs","york":"ˈjɔːrk","you":"ˈjuː","you're":"ˈjʊr","your":"ˈjɔːr","zurich":"ˈzʊrɪk"};
+function clw244Ipa(w){var k=String(w||'').toLowerCase().replace(/[^a-z']/g,'');if(!k)return '';
+ if(CLW244_IPA[k])return '/'+CLW244_IPA[k]+'/';var v='';try{v=ipaOf(k)}catch(e){}return v||''}
+function clw244Add(tgt){
+ var w=String(tgt||'').toLowerCase().replace(/[^a-z']/g,'');if(!w||!G.scene)return;
+ CLW244.q=CLW244.q.filter(function(x){return x.w!==w});
+ CLW244.q.unshift({w:w,ip:clw244Ipa(w),s:G.scene,ti:G.ti,nxt:null})}
+function clw244Hide(){if(CLW244.box){CLW244.box.hidden=true;CLW244.box.textContent=''}}
+function clw244Vis(){var S=G.scene;if(!S||G.camp||G.view!=='scene')return [];
+ return CLW244.q.filter(function(x){return !(x.s===S&&x.ti===G.ti)}).slice(0,CLW244.max)}
+function clw244Show(){
+ var L=clw244Vis();if(!L.length){clw244Hide();return}
+ L.forEach(function(x){if(x.s!==G.scene)x.nxt=G.scene});   /* 聞き返された場面のあとで、いま出している場面=「次の発音場面」。これが終わったら消える */
+ var st=document.querySelector('#sceneView .stage');if(!st)return;
+ var b=CLW244.box;if(!b||b.parentNode!==st){b=document.createElement('div');b.className='clw244';b.setAttribute('role','note');b.setAttribute('aria-label','聞き返された単語');st.appendChild(b);CLW244.box=b}
+ b.textContent='';
+ L.forEach(function(x){var it=document.createElement('div');it.className='it';
+  var wd=document.createElement('b');wd.setAttribute('lang','en');wd.textContent=x.w;it.appendChild(wd);
+  if(x.ip){var ip=document.createElement('span');ip.className='ip';ip.textContent=x.ip;it.appendChild(ip)}
+  b.appendChild(it)});
+ b.hidden=false}
+function clw244Done(S){   /* 場面が終わった: その場面を「次の発音場面」として出していた単語は消す */
+ if(S)CLW244.q=CLW244.q.filter(function(x){return x.nxt!==S});clw244Hide()}
+var __oc244=onClarify;onClarify=function(heard,tgt,T){try{clw244Add(tgt)}catch(e){}return __oc244.apply(this,arguments)};
+var __sc244=showCue;showCue=function(){var r=__sc244.apply(this,arguments);try{clw244Show()}catch(e){}return r};
+var __fs244=finishScene;finishScene=function(){try{clw244Done(G.scene)}catch(e){}return __fs244.apply(this,arguments)};
+var __sm244=showMap;showMap=function(){try{clw244Hide()}catch(e){}return __sm244.apply(this,arguments)};
+var __sv244=startVid;startVid=function(){try{clw244Hide()}catch(e){}return __sv244.apply(this,arguments)};
+if(typeof enterHub==='function'){var __eh244=enterHub;enterHub=function(){try{clw244Hide()}catch(e){}return __eh244.apply(this,arguments)}}
 /* ===== タスク238(キング 2026-12-14「世界地図は出発準備のときだけ出してください」「ホテルのロビーの地球アイコンは消してください」) =====
    🌏(世界マップへ)を出すのは、出発の手続きの間だけ。
    ・出発の手続きの間 = いまの地図のモードが 出発(dep)・羽田の出発(hdep)・ナイロビの空港の日(air)のどれか。

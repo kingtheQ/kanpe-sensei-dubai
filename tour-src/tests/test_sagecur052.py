@@ -47,7 +47,7 @@ with sync_playwright() as pw:
           T.enterHub(T.PBY.sage);var bs=[].slice.call(document.querySelectorAll('.dqbox .dq'));
           return {n:bs.length,sel:bs.map(function(b){return b.classList.contains('sel')}).indexOf(true),
                   nsel:bs.filter(function(b){return b.classList.contains('sel')}).length,
-                  labels:bs.map(function(b){return b.children[1].textContent}),
+                  labels:bs.map(function(b){return b.classList.contains('map244')?'マップに もどる':b.children[1].textContent}),
                   ok:bs.map(function(b){return !!b.querySelector('.ok')}),err:window.__errs.length}}""", [done])
         chk('%s → ▶は%d番目(実測 %d番目 / 選択中%d個)' % (name, want + 1, r['sel'] + 1, r['nsel']), r['sel'] == want and r['nsel'] == 1 and r['err'] == 0)
         chk('  項目3つ(180: 賢者2つ＋もどる)・最後は「マップに もどる」・✓表示が完了と一致', r['n'] == 3 and r['labels'][2] == 'マップに もどる' and r['ok'] == [v in done for v in IDS] + [False], str(r['ok']))

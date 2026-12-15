@@ -85,7 +85,7 @@ chk('A6b 場面: 絵 %spx＋すき間＋「せってい」%spx×4字 が枠の�
 X = (XR, XR + BW); S = (SR, SR + SW); WB = (WR, WR + BW)   # 右からの距離 [右端, 左端]
 def sep(a, b, gap=4): return a[1] + gap <= b[0] or b[1] + gap <= a[0]
 # タスク239: ✕ は舞台の左上の「マップにもどる」になり、枠の上辺から外れた(ui197.js はもう移さない)。上辺に並ぶのは せってい と 🌏 だけ
-noX = "#sceneView .stage #exitBtn,#sceneView .stage .setbtn'" not in P and 'class="b239"' in P
+noX = "#sceneView .stage #exitBtn,#sceneView .stage .setbtn'" not in P and ('class="b239"' in P or 'class="b239 m244"' in P)   # 244: 地図の絵だけのボタン(class に m244 が付く)
 chk('A7 せってい(右%d〜%d)・🌏(右%d〜%d)が重ならない(すき間 4px 以上)。✕ は枠の上辺に無い(239)' % (S + WB), sep(S, WB) and noX)
 WHO = last('#msg .who', STY); TAG = last('#msg .tag,#msg .pa', STY)
 HID = '#msg:has(>.setbtn.wb[style*="none"])'

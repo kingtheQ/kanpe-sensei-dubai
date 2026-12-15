@@ -10,7 +10,7 @@ BATTLE="""()=>{var ch=[].slice.call(document.querySelectorAll('.choices .ch'));i
 def click_any(p, avoid=('✕','🌏','もういちど','おてほん','ヘルプ','')):
     r=p.evaluate(BATTLE)
     if r: return r
-    r=p.evaluate("""()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return !x.disabled&&x.offsetParent&&x.textContent.indexOf('マップに もどる')>=0});if(b.length){b[0].click();return 'MAPBACK'}return null}""")
+    r=p.evaluate("""()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return !x.disabled&&x.offsetParent&&x.classList.contains('map244')});if(b.length){b[0].click();return 'MAPBACK'}return null}""")
     if r:
         p.wait_for_timeout(800); print('MAPDOM',p.evaluate("()=>document.getElementById('mapView').innerHTML")[:1500]); raise SystemExit
     return p.evaluate("""(av)=>{var pref=%s;var b=[].slice.call(document.querySelectorAll('#panel button, #panel .opt, .wmodal button, button')).filter(function(x){return !x.disabled&&x.offsetParent});

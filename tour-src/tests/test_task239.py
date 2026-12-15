@@ -90,10 +90,11 @@ import glob
 PAGES = sorted(f for f in glob.glob(os.path.join(ROOT, 'tour', '**', 'index.html'), recursive=True) if 'id="exitBtn"' in open(f, encoding='utf-8').read())
 U239 = rd('tour-src/ui239.css').strip()
 ok(len(PAGES) == 15, 'B0 場面のある tour のページは15(羽田・ナイロビ・13都市・エンディング)', len(PAGES))
-BTN = '<button id="exitBtn" class="b239" type="button" aria-label="マップにもどる"><span class="ar239" aria-hidden="true">◀</span>マップにもどる</button>'
+# タスク244(キング 2026-12-15): 文字をやめ、◀と地図の絵(tour-src/map244.svg)だけ。読み上げの名前(aria-label)は残す。test_task244.py も見る
+BTN = '<button id="exitBtn" class="b239 m244" type="button" aria-label="マップにもどる"><span class="ar239" aria-hidden="true">◀</span>' + rd('tour-src/map244.svg').strip() + '</button>'
 for f in PAGES:
     h = open(f, encoding='utf-8').read(); nm = os.path.relpath(f, ROOT)
-    ok(h.count('id="exitBtn"') == 1 and BTN in h, 'B1 %s: 場面のボタンは文字つきの「マップにもどる」(✕ だけではない)' % nm)
+    ok(h.count('id="exitBtn"') == 1 and BTN in h, 'B1 %s: 場面のボタンは ◀と地図の絵の「マップにもどる」(✕ だけではない。244 で文字をやめた)' % nm)
     ok(re.search(r'<div class="stage">(?:(?!<div class="win" id="msg">).)*?' + re.escape(BTN), h, re.S) is not None,
        'B2 %s: ボタンは舞台(絵)の中にあり、メッセージ枠(#msg)の外(枠が隠れる場面でも見える)' % nm)
     ok("querySelectorAll('#sceneView .stage .setbtn')" in h and "'#sceneView .stage #exitBtn,#sceneView .stage .setbtn'" not in h,
@@ -105,12 +106,15 @@ for f in PAGES:
 def px(prop, block):
     m = re.search(r'(?:^|[;{\s])' + prop + r':(-?\d+(?:\.\d+)?)px', block); return float(m.group(1)) if m else None
 rule = re.search(r'#sceneView \.stage #exitBtn\.b239\{([^}]*)\}', U239).group(1)
-BH, FS = px('height', rule), px('font-size', rule)
-pl = re.search(r'padding:0 (\d+)px 0 (\d+)px', rule); gap = px('gap', rule); afs = px('font-size', re.search(r'\.ar239\{([^}]*)\}', U239).group(1))
-BW = int(pl.group(1)) + int(pl.group(2)) + 4 + afs + gap + len('マップにもどる') * FS   # 枠2px×2・◀・すき間・7文字
+FS = px('font-size', rule)
+# タスク244: 大きさは ui244.css(あとに書いたものが勝つ)。文字のかわりに地図の絵(幅 24px)
+U244 = rd('tour-src/ui244.css'); r244 = re.search(r'#sceneView \.stage #exitBtn\.b239\.m244\{([^}]*)\}', U244).group(1)
+BH = px('height', r244)
+pl = re.search(r'padding:0 (\d+)px 0 (\d+)px', r244); gap = px('gap', r244); afs = px('font-size', re.search(r'\.ar239\{([^}]*)\}', U239).group(1))
+BW = max(px('min-width', r244), int(pl.group(1)) + int(pl.group(2)) + 4 + afs + gap + 24)   # 枠2px×2・◀・すき間・地図の絵
 TOP, LEFT = 6, 6
 ok('left:calc(6px' in rule and 'top:calc(6px' in rule and 'right:auto' in rule and 'position:absolute' in rule, 'B6 ボタンは舞台の左上(上 6px・左 6px、ノッチの分は下げる)')
-ok(BH >= 34 and FS >= 13, 'B7 ボタンは高さ %dpx・文字 %dpx(設定ボタンと同じ高さ。指で押せる大きさ)' % (BH, FS))
+ok(BH >= 34 and BW >= 44, 'B7 ボタンは高さ %dpx・幅 %dpx(指で押せる大きさ)' % (BH, BW))
 STAGE_H = 320 * 960 / 1536   # 舞台の絵は 1536×960。いちばん細い画面(320px)で 200px の高さ
 ok(TOP + BH < STAGE_H - 30 and LEFT + BW < 320 - 6, 'B8 いちばん細い画面(320px)でも、ボタン(幅約%dpx)は舞台の左上に収まり、右の端・枠の上辺の設定の列(枠の上 25px)に届かない' % BW, (BW, BH))
 CHK_TOP = 56   # チェックモードの CHECK の札(#chkBtn)は画面の上から 56px より下、左の端

@@ -37,7 +37,7 @@ STEP = r"""(cfg)=>{var T=window.__T;var vis=function(x){return x&&!x.disabled&&x
    var k=window.__MAP[en];var pick=bc.filter(function(x){return x.textContent===k})[0]||bc.filter(vis)[0];pick.click();return 'battle:'+en}
  // 4. ハブのメニュー(▶): まだ✓のない項目から。全部済みなら「マップに もどる」
  var dq=[].slice.call(document.querySelectorAll('.dqbox .dq')).filter(vis);
- if(dq.length){var dd=cfg.dqDone||[];var nx=dq.filter(function(x){return dd.indexOf(tx(x).slice(0,30))<0&&!x.querySelector('.ok')&&tx(x).indexOf('マップ')<0&&tx(x).indexOf('もどる')<0})[0];if(nx)return clickEl(nx,'dq');var bk=dq.filter(function(x){return tx(x).indexOf('マップ')>=0||tx(x).indexOf('もどる')>=0})[0];if(bk)return clickEl(bk,'dq-back');return clickEl(dq[0],'dq0')}
+ if(dq.length){var dd=cfg.dqDone||[];var nx=dq.filter(function(x){return dd.indexOf(tx(x).slice(0,30))<0&&!x.querySelector('.ok')&&!x.classList.contains('map244')&&tx(x).indexOf('マップ')<0&&tx(x).indexOf('もどる')<0})[0];if(nx)return clickEl(nx,'dq');var bk=dq.filter(function(x){return x.classList.contains('map244')||tx(x).indexOf('マップ')>=0||tx(x).indexOf('もどる')>=0})[0];if(bk)return clickEl(bk,'dq-back');return clickEl(dq[0],'dq0')}
  // 5. ▶選択肢(.opt)
  var op=[].slice.call(document.querySelectorAll('#panel .opt, #opts .opt, .opts .opt')).filter(vis);
  if(op.length&&!(T&&T.G.view==='map')){var oi=cfg.optPick?op.filter(function(x){return tx(x).indexOf(cfg.optPick)>=0})[0]:null;return clickEl(oi||op[0],'opt')}

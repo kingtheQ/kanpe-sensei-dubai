@@ -5,6 +5,7 @@ import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_dat
 import who_en   # タスク186: 話者の札を英語にそろえる(177報告 UI #10)
 import mapmusic231_data as MM231   # タスク231: マップの音楽(全都市同じメロディ・都市ごとに楽器だけ変える)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAP244_SVG = open(os.path.join(ROOT, 'tour-src', 'map244.svg'), encoding='utf-8').read().strip()   # タスク244: 「マップにもどる」の地図の絵(場面の左上のボタンとメニューで同じ絵)
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 
 # ---------- DLG ----------
@@ -1750,6 +1751,7 @@ import fr_data
 import conv_data, merchant_data
 EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False))
 EVJS += _rd('ui197.js')   # タスク197: 設定・✕の位置・窓口の吹き出し1文ずつ
+EVJS += _rd('ui244.js').replace("/*MAP244SVG*/''", json.dumps(MAP244_SVG, ensure_ascii=False))   # タスク244: マップにもどるは地図の絵だけ・聞き返された単語を次の発音場面で発音記号つきで出す
 EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の手続きの間だけ。ホテルのロビー・賢者の広間には出さない
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
 EVJS += r"""
@@ -1816,9 +1818,10 @@ def ev_patches(o):
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(evGate('enter',id,function(){enterPlace(id)}))return;")
     o = rep(o, "function startVid(pl,vid,from){\n", "function startVid(pl,vid,from){\n if(from!=='ev'&&evGate('vid',vid,function(){startVid(pl,vid,from)}))return;\n")
     # ---- タスク239: 場面の ✕ を、文字つきの「マップにもどる」ボタン(舞台の左上)にする。見た目は ui239.css ----
-    o = rep(o, '<button id="exitBtn" type="button" aria-label="マップにもどる">✕</button>', '<button id="exitBtn" class="b239" type="button" aria-label="マップにもどる"><span class="ar239" aria-hidden="true">◀</span>マップにもどる</button>')
+    o = rep(o, '<button id="exitBtn" type="button" aria-label="マップにもどる">✕</button>', '<button id="exitBtn" class="b239 m244" type="button" aria-label="マップにもどる"><span class="ar239" aria-hidden="true">◀</span>' + MAP244_SVG + '</button>')   # タスク244: 文字をやめ、◀と地図の絵だけ(読み上げの名前は残す)
+    o = rep(o, "item('マップに もどる',0,function(){showMap()});", "item('マップに もどる',0,function(){showMap()});map244Item(box.lastChild);")   # タスク244: ロビー・賢者の広間のメニューの「マップに もどる」も地図の絵だけ
     # ---- タスク138: カンペ画面の共通UI(世界一周編の全ページ)と、日本語カードの見た目(以前はナイロビのページにしか入っていなかった) ----
-    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css') + _rd('ui197.css') + _rd('ui211.css') + _rd('ui213.css') + _rd('ui226.css') + _rd('ui232.css') + _rd('ui239.css'))   # タスク226: 設定ボタンの「せってい」の文字(場面の行)。タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
+    o = rep(o, "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}", "body.micfab #panel>.btn.help,body.micfab #panel>.btn.sub{margin-right:96px}\n" + _rd('cards.css') + _rd('ui138.css') + _rd('fit158.css') + _rd('ui197.css') + _rd('ui211.css') + _rd('ui213.css') + _rd('ui226.css') + _rd('ui232.css') + _rd('ui239.css') + _rd('ui244.css'))   # タスク226: 設定ボタンの「せってい」の文字(場面の行)。タスク158: fit158.css は ui138.css のあと(カードの上の余白を上書きする)
     o = rep(o, "var act=el('button','btn','もういちど');act.type='button';row.appendChild(act);",
             "var act=el('button','btn','もういちど');act.type='button';row.className+=' microw';row.appendChild(act);")
     # マイク: 押す相手のボタンが隠れた列にいても働く／カンペがある画面では、枠の右下に置く
@@ -2794,6 +2797,16 @@ for _c in CARL168_CITIES:
     _t = carl168_city(open(_f, encoding='utf-8').read())
     open(_f, 'w', encoding='utf-8').write(_t)
 print('carl168 parts ->', len(CARL168_CITIES), 'city pages')
+
+# ---------- タスク244: 聞き返された単語の発音記号(CLW244_IPA)。全ページが出来たあとで、そのページの自分の番の文(y・en・cue)に出る単語の分を cmudict(ipa.py)から作る ----------
+import clw244_ipa
+_n244 = []
+for _c, _n in chk165_index.CITIES + [('ending', '')]:
+    _f = os.path.join(ROOT, 'tour', 'index.html' if _c == 'nbo' else _c + '/index.html')
+    _t = open(_f, encoding='utf-8').read()
+    _t, _k = clw244_ipa.fill(_t)
+    open(_f, 'w', encoding='utf-8').write(_t); _n244.append(_k)
+print('clw244 ipa ->', len(_n244), 'pages, words', min(_n244), '-', max(_n244))
 
 # ---------- 世界マップ(world/index.html は手書き。trip.js だけ マーカーの間に入れる) ----------
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()

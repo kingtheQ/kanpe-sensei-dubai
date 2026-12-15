@@ -36,11 +36,11 @@ with sync_playwright() as pw:
     rec('1 賢者の広間 見出し',ev(p,"()=>(document.querySelector('.mapbar h1')||{}).textContent"))
     # 賢者の会話(sage_1)を最後まで → 広間のメニューで マップに もどる
     def hub_menu(p):
-        return ev(p,"()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&x.textContent.indexOf('マップに もどる')>=0});return b.length>0}")
+        return ev(p,"()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&x.classList.contains('map244')});return b.length>0}")
     ok=play_until(p,160,hub_menu)
     rec('1 賢者の会話を終えて広間メニューに到達',ok)
     p.screenshot(path='/tmp/t025_shots/f1_hub.png')
-    ev(p,"()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.textContent.indexOf('マップに もどる')>=0});b[0].click()}")
+    ev(p,"()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.classList.contains('map244')});b[0].click()}")
     p.wait_for_timeout(800)
     rec('1 購入前 tour記録 ticket',ev(p,"()=>{var t=JSON.parse(localStorage.getItem('kanpe-tour-save-v1')||'null');return t&&t.ticket||null}"))
     p.screenshot(path='/tmp/t025_shots/f2_map.png')

@@ -42,11 +42,11 @@ if __name__ == '__main__':
         p.wait_for_timeout(1500)
         print('1 URL', p.url.replace(base, ''))
         ov = ev(p, OV); print('1 朝の1枚', ov); p.screenshot(path='/tmp/t030/a_day1.png')
-        hub = lambda q: ev(q, "()=>[].slice.call(document.querySelectorAll('button')).some(function(x){return x.offsetParent&&x.textContent.indexOf('マップに もどる')>=0})")
+        hub = lambda q: ev(q, "()=>[].slice.call(document.querySelectorAll('button')).some(function(x){return x.offsetParent&&x.classList.contains('map244')})")
         print('1 賢者の会話を終えた', play_until(p, 170, hub))
         print('1 trip', trip(p))
         # 188: 賢者(逆再生)のあとは券を選んでそのまま窓口へ続く(賢者のメニュー・「マップに もどる」は通常モードに無い)。メニューがあるときだけ従来どおり地図から窓口へ
-        if ev(p, "()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&x.textContent.indexOf('マップに もどる')>=0});if(b[0]){b[0].click();return true}return false}"):
+        if ev(p, "()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&x.classList.contains('map244')});if(b[0]){b[0].click();return true}return false}"):
             p.wait_for_timeout(800)
             ev(p, "()=>document.querySelector('.node[data-id=ticket]').click()"); p.wait_for_timeout(1500)
         print('2 窓口→world', play_until(p, 450, lambda q: '/world/' in q.url), p.url.replace(base, ''))
