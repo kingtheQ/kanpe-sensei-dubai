@@ -25,7 +25,7 @@
      FBP=.34;                      /* 静止画に使う一生の位置(広がりはじめ = 薄い緑の帯) */
  /* ホテルの夜の作り直し(キング 2026-12-15): 見える量を3段階(ホテルの夜 rvnnight.js が無作為に決めて opt.level で渡す)。1=暗い空で何も起こらない・2=ちょろっと出る・3=全開(今までのまま)。
     amp=光の強さの倍率・g=広がりの倍率・c=カーテンの倍率・cyc=一生の秒 */
- var LVL={1:{amp:0,g:0,c:0,cyc:34},2:{amp:.7,g:.55,c:0,cyc:62},3:{amp:1,g:1,c:1,cyc:CYCLE}};
+ var LVL={1:{amp:0,g:0,c:0,cyc:34},2:{amp:.6,g:.5,c:0,cyc:62},3:{amp:1,g:1,c:1,cyc:CYCLE}};
  var st=null;
  function $(i){return document.getElementById(i)}
  function ss(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
@@ -74,21 +74,21 @@
   +'   float inten=prof*shade*raymix*S*gain*(i==0?.9:.35)*(.25+.75*edge);\n'
   +'   float region=fbm(vec2(uv.x*1.3+fi*2.7, fi*8.));\n'
   +'   float dr=.5+.5*sin(T*.13+uv.x*3.1+fi*1.9);\n'
-  +'   vec3 c=mix(vec3(.00,1.0,.42),vec3(.00,.90,.74),clamp(region*.8+dr*.35,0.,1.));\n'
-  +'   c=mix(c,vec3(.55,1.0,.20),(.5+.5*sin(T*.21+uv.x*2.3+fi*2.6))*.35*smoothstep(0.,.12,hgt+.02));\n'
-  +'   c=mix(c,vec3(.90,.40,.95),smoothstep(.05,.32,hgt)*patch*dr*dr*1.);\n'
-  +'   c=mix(c,vec3(.95,.40,.72),smoothstep(.62,.85,region)*patch*dr*.6);\n'
-  +'   c=mix(c,vec3(.62,.98,.38),exp(-abs(hgt-.01)*16.)*.5);\n'
+  +'   float hs=.5+.5*sin(T*.30+uv.x*2.6+fi*1.7+hgt*3.);\n'   /* 2026-12-16 キング「もっとエメラルドグリーンに鮮やかに、動いて色が変わる」: エメラルド⇄青緑⇄黄緑が時間と場所で流れる。ピンク・紫は薄い縁だけ */
+  +'   vec3 c=mix(vec3(.00,1.00,.46),vec3(.00,.94,.80),clamp(region*.6+hs*.55,0.,1.));\n'
+  +'   c=mix(c,vec3(.50,1.00,.26),smoothstep(.5,1.,sin(T*.21+uv.x*1.9+fi*2.3)*.5+.5)*.55);\n'
+  +'   c=mix(c,vec3(.62,.40,.95),smoothstep(.12,.34,hgt)*patch*dr*dr*.22);\n'
+  +'   c=mix(c,vec3(.58,1.00,.34),exp(-abs(hgt-.01)*16.)*.5);\n'
   +'   float lum=dot(c,vec3(.35,.5,.15));\n'
   +'   c=mix(vec3(lum)*vec3(.92,1.05,.95),c,clamp(.45+inten*1.6,0.,1.));\n'
-  +'   acol+=c*inten;\n'
+  +'   acol+=c*inten*1.25;\n'
   +'   float core=pow(patch*rays,3.5)*prof*S*(i==0?.30:.10);\n'
   +'   acol+=vec3(.08,.95,.42)*core;\n'
   +' }\n'
-  +' acol=mix(vec3(dot(acol,vec3(.35,.5,.15))),acol,1.75);\n'
+  +' acol=mix(vec3(dot(acol,vec3(.35,.5,.15))),acol,1.7);\n'
   +' acol+=vec3(.30,.85,.55)*COR*.10*exp(-abs(uv.x-.5)*2.5)*smoothstep(.55,.95,uv.y)*S;\n'
   +' acol=min(acol,vec3(.92));\n'
-  +' col+=acol*.82;\n'
+  +' col+=acol*.86;\n'
   +' col+=vec3(.03,.10,.06)*exp(-abs(uv.y-.50)*6.)*S*.4;\n'
   +' float hill=.20+.045*fbm(vec2(uv.x*3.,7.));\n'
   +' float snow=smoothstep(hill,hill-.012,uv.y);\n'

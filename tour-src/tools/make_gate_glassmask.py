@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
-# タスク250: 出発ゲートの「窓の外だけに雪」用の型紙(窓ガラスの外側=1、枠・室内=0)を、背景 rovaniemi-gate-bit.png から作る。
-# 背景も雪の素材も加工しない(型紙は別ファイル)。窓の枠=暗い画素(青<46 かつ 最大<60)、室内=看板2枚・カウンター・ベンチ・観葉植物・天井(y<228)・床(y>=738)・窓の右端の柱。
+# 2026-12-16(v2): 出発ゲートの「窓の外だけに雪」用の型紙(窓ガラス=1、枠・看板・室内=0)を作る。背景も雪の素材も加工しない(型紙は別ファイル)。
+# 使い方: python3 make_gate_glassmask.py <rovaniemi-gate-v2.png> <出力.png>   (背景の画素は読まない。窓の位置は背景を測った数値)
+# ガラス: y 228〜604(天井の枠の下〜窓台の上。モニタの上端 y≈607 より上)。縦の柱: x 296〜312・604〜620・916〜932・1228〜1244(背景で実測)。
+# 看板2枚(Portti suljettu x20〜412・y237〜405 / ✈4)は雪が流れてきても重ならないよう、x0〜416・y228〜410 を除く。
 import sys
 from PIL import Image
 import numpy as np
-bg=np.array(Image.open(sys.argv[1]).convert('RGB')).astype(int)
-frame=(bg[...,2]<46)&(bg.max(2)<60)
-g=np.zeros(bg.shape[:2],bool); g[228:738,:]=True
-for x0,y0,x1,y1 in [(1095,315,1325,420),(1335,310,1510,405),(1125,540,1536,740),(0,545,100,750),(70,612,480,740),(1140,200,1170,740)]:
-    g[y0:y1,x0:x1]=False
-m=g&~frame
-out=np.zeros(bg.shape[:2]+(4,),np.uint8); out[...,:3]=255; out[...,3]=m*255
-Image.fromarray(out,'RGBA').save(sys.argv[2])
+W, H = 1536, 960
+g = np.zeros((H, W), bool)
+g[228:604, :] = True
+for x in (308, 616, 928, 1240):
+    g[:, x - 12:x + 4] = False
+g[228:410, 0:416] = False
+out = np.zeros((H, W, 4), np.uint8); out[..., :3] = 255; out[..., 3] = g * 255
+Image.fromarray(out, 'RGBA').save(sys.argv[2])

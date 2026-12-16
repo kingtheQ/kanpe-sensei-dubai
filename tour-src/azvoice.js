@@ -198,9 +198,9 @@ var SPK={TARGETS:{lulu:1},who:null,k:0,st:0,
  start:function(w){this.k++;this.who=this.TARGETS[w]?w:null;this.st=-1;this.sync();return this.k},
  end:function(k){if(k===this.k){this.who=null;this.sync()}},
  off:function(){this.k++;this.who=null;this.sync()},
- lit:function(w){return this.who===w&&(this.st===-1||this.st===sayTok)},
+ lit:function(w){return (this.who===w&&(this.st===-1||this.st===sayTok))||(w==='lulu'&&typeof CRYS!=='undefined'&&!!CRYS.lit&&CRYS.lit())},   /* 2026-12-16: 手紙の声の水晶玉ができたら、喋っていなくてもルルが光る(crystal.js の lit。カール・練習・ポケットの画面では光らない) */
  sync:function(){try{var s=this;Object.keys(s.TARGETS).forEach(function(w){document.body.classList.toggle('spk-'+w,s.lit(w))})}catch(e){}}};
-setInterval(function(){if(SPK.who)SPK.sync()},150);
+setInterval(function(){SPK.sync()},200);
 function say(text,rate,pitch,done,who){
  var k=SPK.start(AZV?AZV.who(text,pitch,who):null);
  sayVoiced(text,rate,pitch,function(){SPK.end(k);if(done)done()},who);

@@ -22,7 +22,7 @@ var CRYS=(function(){
  var EN=/*CRYSEN*/[],JP=/*CRYSJP*/[];   /* 宣言A(1・2・7・8・9文目)。build.py が window_data.DECL_SENT から入れる */
  var TEXT=EN.join(' ');
  var IMP=function(u){return import(u)};   /* 声を作る部品の読みこみ(同じサイトの ../ptts/ だけ。恒常テストはここを作り物に差しかえる) */
- var STORE=null,HAS={ja:false,fut:false},FUT=null,ST={ph:'idle',pct:0},LS=[],REC=null,NR=0,CUR=null,MK=0;
+ var LK=0,LET={busy:0},LOV=false,LSID=null,STORE=null,HAS={ja:false,fut:false},FUT=null,ST={ph:'idle',pct:0},LS=[],REC=null,NR=0,CUR=null,MK=0;
  var LU_PAPER='文章を、伝わるようにゆっくり声に出して読んでね。（声はこのスマホの中だけに記録されます）';   /* 日本語の宣言の画面でのルルの一言(夢の中も外も同じ。KING 2026-12-16) */
  var RULE_JP='「● 声を のこす」を押したら、上の5文を読んでね。25秒たつと、じどうで とまるよ。';
  function st(){try{if(!save.crys||typeof save.crys!=='object')save.crys={};return save.crys}catch(e){return {}}}
@@ -53,10 +53,11 @@ var CRYS=(function(){
  /* 全部消す(ルルのポケットの「水晶を消す」): 日本語の声・水晶の声・声のしくみのファイル・水晶をもらった印。
     作っている途中なら止める(MK を進めて、あとから届いた声は残さない) */
  function clearAll(cb){MK++;stopPlay();HAS={ja:false,fut:false};FUT=null;ST={ph:'idle',pct:0};note();
-  try{var s=st();['jd','ok','got','gt','bag','quiet','mk','no'].forEach(function(k){delete s[k]});keep()}catch(e){}
+  try{var s=st();['jd','ok','got','gt','bag','quiet','mk','no','cl'].forEach(function(k){delete s[k]});keep()}catch(e){}
+  try{LK++;LET.busy=0;LOV=false;LSID=null}catch(e){}
   try{pocketBtn()}catch(e){}
   try{if(typeof caches!=='undefined')caches.delete(PCACHE)}catch(e){}
-  idb(function(db,close){var tx=db.transaction(STO,'readwrite'),os=tx.objectStore(STO);os.delete('ja');os.delete('fut');
+  idb(function(db,close){var tx=db.transaction(STO,'readwrite'),os=tx.objectStore(STO);os.delete('ja');os.delete('fut');os.delete('cv');os.delete('cvb');
    tx.oncomplete=tx.onerror=tx.onabort=function(){close();if(cb)cb()}},function(){if(cb)cb()})}
 
  /* ---- 声を残す(マイクは押したときだけ開き、止めたらすぐ閉じる) ---- */
@@ -182,7 +183,10 @@ var CRYS=(function(){
    '.crys .st{font-size:12px;color:#d9d2f0;margin:4px 0}.crys .ai{font-size:12px;color:#ffe9a8;margin:2px 0}.crys .cr{font-size:10px;color:#9a92c0;margin-top:6px}'+
    '.crys .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.crys button{flex:1 1 130px;min-height:44px;font:700 14px system-ui,sans-serif;color:#10131f;background:#ffe9a8;border:2px solid #fff;border-radius:8px}'+
    '.crysov{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(8,8,24,.55)}.crys .lu{margin:4px 0;color:#ffe9a8}'+
-   '.crys.cdecl .bs button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;font-size:clamp(12px,3.8vw,14px)}.crys.cdecl{padding-bottom:0}.crys.cdecl .bs{position:sticky;bottom:0;margin:6px -12px 0;padding:8px 12px 10px;background:#181438;border-radius:0 0 8px 8px;box-shadow:0 -10px 10px -6px rgba(0,0,0,.65)}.crysov .crys{max-height:calc(100vh - 16px)}.crys button.sub{background:#2a2c54;color:#fff;border-color:#8a7ad0}.crys button[disabled]{opacity:.45}.crys .rec{color:#ff8a8a;font-weight:700}';
+   '.crys.cdecl .bs button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;font-size:clamp(12px,3.8vw,14px)}.crys.cdecl{padding-bottom:0}.crys.cdecl .bs{position:sticky;bottom:0;margin:6px -12px 0;padding:8px 12px 10px;background:#181438;border-radius:0 0 8px 8px;box-shadow:0 -10px 10px -6px rgba(0,0,0,.65)}.crysov .crys{max-height:calc(100vh - 16px)}'+
+   '.crys button.sub{background:#2a2c54;color:#fff;border-color:#8a7ad0}.crys button[disabled]{opacity:.45}.crys .rec{color:#ff8a8a;font-weight:700}'+
+   '.crys .copts{border:5px double #f4f1e8;border-radius:6px;background:#05070f;padding:8px 10px;display:flex;flex-direction:column;gap:2px;margin-top:8px}.crys .copts button.copt{flex:none;background:none;border:0;border-radius:0;text-align:left;min-height:52px;padding:8px 6px 8px 32px;position:relative;display:flex;align-items:center;color:#fff;font:800 19px "M PLUS Rounded 1c",system-ui,sans-serif}'+
+   '.crys .copt .cur{position:absolute;left:8px;font-size:20px;visibility:hidden;color:#fff}.crys .copt.sel .cur{visibility:visible;animation:crysBl 1.1s steps(1,end) infinite}@keyframes crysBl{50%{opacity:0}}.crys .copt:focus-visible{outline:none}.crys .copt[disabled]{opacity:1}';
   document.head.appendChild(s)}
  function sceneOn(bg,who){
   G.sid++;clearTimers();stopSay();try{Snd.go(null)}catch(e){}resetOUT();
@@ -239,7 +243,10 @@ var CRYS=(function(){
  function ready(){return kid()||HAS.fut}
  /* 作れなかった(ルルが「何も言わないね」と気づいた)水晶 → 次に眠ったとき、賢者がもういちど聞く */
  function broken(){var s=st();return !!(s.got&&s.quiet&&!ready())}
- function due(fromRoom){var s=st();if(dayNow(fromRoom)<3)return false;if(!s.got&&!s.no)return true;return broken()}
+ /* 2026-12-16(KING): 「いらない」で断った人にも、あとの国の夢で賢者がもう一度聞く(チャンスは1回で終わらない)。断った都市を s.no に覚え、別の都市の夢で聞き直す。
+    まだもらっていない人は、3日目からの夢のたびに聞かれる。作れなかった人は、夢のたびに「もういちど」を聞かれる(broken)。同じ都市の2日目に何度も聞かれることはない */
+ function cityKey(){try{return (typeof carlCity==='function'&&carlCity())||'-'}catch(e){return '-'}}
+ function due(fromRoom){var s=st();if(dayNow(fromRoom)<3)return false;if(!s.got&&(!s.no||s.no!==cityKey()))return true;return broken()}
  function dreamGo(vid,L,after){
   DLG[vid]={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:L,words:[],ev:1,auto:1,kind:'ev',dream:1};
   var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
@@ -269,7 +276,7 @@ var CRYS=(function(){
     if(kid()){giveNow();bye(GIVE[0],GIVE[1],done)}
     else if(HAS.ja){giveNow();make();bye(GIVE[0],GIVE[1],done)}
     else bye('Come back on a night when you can leave your voice.','声を あずけられる夜に、また会おう。',done)},{bg:'dream',force:1,dream:1,en:1})}
-  function no(){var s=st();s.no=1;keep();bye('Very well. Sleep well, King.','わかった。ゆっくりおやすみ。',done)}}
+  function no(){var s=st();s.no=cityKey();keep();bye('Very well. Sleep well, King.','わかった。ゆっくりおやすみ。',done)}}
 
  /* ===== (3) 作れなかったあと、次に眠った夢: 賢者が「もういちどチャレンジしてみますか？」 ===== */
  function retry(done){
@@ -330,6 +337,91 @@ var CRYS=(function(){
   lulu(c,'あれ？ 水晶、何も言わないね。');
   var r=el('div','bs');r.appendChild(btn('水晶をしまう',function(){ovClose()}));c.appendChild(r);o.appendChild(c)}
 
+
+ /* ===== (6) 手紙の声の水晶玉(2026-12-16 KING。カールの重ね聞きをやめた代わり) =====
+    カールの手紙を読んだあと、そのときの自分の発音(ビフォー)を残し、裏で、同じ手紙を自分の声のネイティブ発音(アフター)で作る(作り方は make と同じ:
+    手本を STRETCH_T 倍ゆっくり＋間と伸ばしで毎分 PACE_T 語)。できたら、どの場面でもルルが光り、あとの場面でルルが「水晶玉、光ってる！」→ ▶きく / ▶しまう。
+    「きく」ならビフォー→アフターを続けて鳴らす。声は端末の IndexedDB(cvb=ビフォー・cv=アフター)だけ。しまったら、その場で2つとも消す。「水晶を消す」でも消える。
+    作れなかったときは、何も言わず捨てる(無理に聞かせない)。次のカールのときにまた作る。水晶(もらっていて・作れていて・16さい以上)がない人は、何も起きない。 */
+ function letterOk(){var s=st();return !!(s.got&&s.age!=='n'&&HAS.ja&&HAS.fut)}
+ function wordsOf(t){var n=0,a=String(t||'').split(/\s+/),i;for(i=0;i<a.length;i++)if(a[i])n++;return n}
+ function synthText(text,live,cb){
+  var fin=false;function done(e,r){if(fin)return;fin=true;cb(e,r)}
+  get('ja',function(c){
+   if(!c||!c.buf){done('nojp');return}
+   decode(c,function(b){
+    if(!b){done('decode');return}
+    var pcm=trim(mono(b),b.sampleRate),sr=b.sampleRate,tts=null;
+    if(pcm.length<sr*1.5){done('short');return}
+    var url;try{url=new URL('../ptts/index.js',location.href).href}catch(e){done('url');return}
+    mvLoad(function(MV){
+     if(!live()){done('stop');return}
+     var ref=pcm,rr=sr,pre=0;
+     if(MV){try{var pp=MV.prepRef(pcm,sr,STRETCH_T);if(pp&&pp.pcm&&pp.pcm.length>0){ref=pp.pcm;rr=pp.rate;pre=1}}catch(e){ref=pcm;rr=sr;pre=0}}
+     IMP(url).then(function(m){
+      if(!live()){done('stop');return}
+      tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:1});
+      return tts.load(function(){}).then(function(){return tts.cloneVoice(ref,{inputSampleRate:rr})})
+       .then(function(v){var ch=[];return tts.generate(text,{voice:v,onChunk:function(a){ch.push(new Float32Array(a))}}).then(function(met){
+         if(!live()){try{tts.destroy()}catch(e){}done('stop');return}
+         var sr2=tts.sampleRate||24000,blob=null,ms=0,pace=0;
+         if(MV){try{var pr=MV.paceOut(MV.concat(ch),sr2,wordsOf(text),PACE_T);if(pr&&pr.pcm&&pr.pcm.length>0){blob=m.chunksToWavBlob([pr.pcm],sr2);ms=Math.round(pr.pcm.length/sr2*1000);pace=1}}catch(e){blob=null;pace=0}}
+         if(!pace){blob=m.chunksToWavBlob(ch,sr2);ms=Math.round(((met&&met.audioDuration)||0)*1000)}
+         return blob.arrayBuffer().then(function(buf){try{tts.destroy()}catch(e){}done(null,{buf:buf,type:'audio/wav',ms:ms,pace:pace,pre:pre})})})})
+     }).catch(function(e){try{if(tts)tts.destroy()}catch(x){}done(String(e&&e.message||'err'))})})})})}
+ function idbDel(keys,cb){idb(function(db,close){var tx=db.transaction(STO,'readwrite'),os=tx.objectStore(STO);keys.forEach(function(k){os.delete(k)});
+   tx.oncomplete=tx.onerror=tx.onabort=function(){close();if(cb)cb()}},function(){if(cb)cb()})}
+ function letterDrop(cb){try{var s=st();delete s.cl;keep()}catch(e){}LET.busy=0;LSID=null;wakeOff();idbDel(['cv','cvb'],cb)}
+ /* ビフォー(rec={blob,ms})を残して、text の英語を自分の声で作りはじめる。始められたら true。始められない(水晶がない・作っている最中)ときは false=何もしない */
+ function letterBegin(text,rec){
+  try{if(!letterOk()||LET.busy||ST.ph==='load'||ST.ph==='make'||!rec||!rec.blob||!text)return false;
+   var my=++LK;LET.busy=1;LOV=false;LSID=null;var s=st();s.cl={ph:'make',t:Date.now()};keep();wakeOn();
+   function live(){return my===LK}
+   function fail(){if(live())letterDrop()}
+   setTimeout(function(){if(live()&&LET.busy&&st().cl&&st().cl.ph==='make')fail()},300000);   /* 5分たっても作れなければ、あきらめる(次のカールのときに、また) */
+   idbDel(['cv','cvb'],function(){
+    if(!live())return;
+    rec.blob.arrayBuffer().then(function(buf){
+     if(!live())return;
+     put('cvb',{buf:buf,type:rec.blob.type||'audio/mp4',ms:rec.ms||0,ts:Date.now()},function(ok){
+      if(!live())return;if(!ok){fail();return}
+      synthText(text,live,function(err,r){
+       if(!live())return;if(err||!r){fail();return}
+       put('cv',{buf:r.buf,type:r.type,ms:r.ms,text:text,pace:r.pace,pre:r.pre,gen:'pocket',ts:Date.now()},function(ok2){
+        if(!live())return;if(!ok2){fail();return}
+        var s2=st();s2.cl={ph:'ready',t:Date.now()};keep();LET.busy=0;wakeOff()})})})},function(){fail()})});
+   return true}catch(e){try{letterDrop()}catch(x){}return false}}
+ /* ルルが光ってよいか: できていて、まだ聞いていなくて、カールの画面・練習・ルルのポケットの画面のどれでもないとき */
+ function lit(){try{var c=st().cl;return !!(c&&c.ph==='ready'&&!LOV&&!OV&&!(typeof CE!=='undefined'&&CE)&&!(typeof CARL_RUN!=='undefined'&&CARL_RUN))}catch(e){return false}}
+ function choose(c,rows){
+  var box2=el('div','copts'),btns=[],cur=0,used=false;
+  function sel(i){cur=i;btns.forEach(function(b,j){b.className='copt'+(j===i?' sel':'')})}
+  rows.forEach(function(q,i){var b=el('button','copt');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','nm',q[0]));
+   ['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})});
+   b.addEventListener('click',function(){if(used)return;used=true;btns.forEach(function(x){x.disabled=true});q[1]()});btns.push(b);box2.appendChild(b)});
+  box2.onkeydown=function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=(cur+1)%btns.length;sel(n);btns[n].focus({preventScroll:true})}};
+  sel(0);c.appendChild(box2);return box2}
+ function letterEnd(){stopPlay();LOV=false;letterDrop(function(){ovClose()})}
+ /* ビフォー(自分の発音)→アフター(自分の声のネイティブ発音)を続けて鳴らす。終わったら、また ▶きく / ▶しまう */
+ function letterPlay(done){
+  get('cvb',function(bf){get('cv',function(af){
+   if(!bf||!bf.buf||!af||!af.buf){letterEnd();return}
+   playClip(bf,function(){if(!OV)return;setTimeout(function(){if(!OV)return;playClip(af,function(){if(done)done()})},500)})})})}
+ function letterEvent(){
+  var o=ovOpen(),b=box(),c=b[0];LOV=true;try{SPK.sync()}catch(e){}b[1].appendChild(el('span','','声の水晶玉'));
+  lulu(c,'水晶玉、光ってる！');
+  c.appendChild(el('p','ai','この声はAIで作りました(きみの日本語の声をもとに、このスマホの中で)。'));
+  var holder=el('div','');c.appendChild(holder);c.appendChild(el('p','cr',CREDIT));o.appendChild(c);
+  function menu(){holder.textContent='';choose(holder,[['声の水晶玉をきく',function(){letterPlay(function(){if(OV)menu()})}],['水晶玉をしまう',letterEnd]])}
+  menu()}
+ var LT=0;
+ function letterTick(){try{var c=st().cl;
+  if(!c||c.ph!=='ready'||!lit()||!st().bag){LT=0;return}
+  if(LSID===null){LSID=G.sid;return}   /* 光りはじめた場面を覚える。場面が切りかわって、地図に落ち着いたら、ルルが言う */
+  if(G.sid===LSID||G.view!=='map'){LT=0;return}
+  if(++LT<2)return;LT=0;letterEvent()}catch(e){}}
+ setInterval(letterTick,2000);
+
  /* ===== (5) ルルのポケット(持ち物): なでる・水晶を消す(確認つき) ===== */
  function pocketBtn(){try{var s=st(),b=document.getElementById('crysPocket');
   if(!s.got){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
@@ -347,7 +439,7 @@ var CRYS=(function(){
   var r=el('div','bs');if(!(ready()&&s.bag))r.appendChild(btn('とじる',function(){ovClose()},1));
   r.appendChild(btn('水晶を消す',confirmDel,1));c.appendChild(r);kkRow(c);o.appendChild(c);
   function confirmDel(){stopPlay();o.textContent='';var b2=box(),c2=b2[0];b2[1].appendChild(el('span','','水晶を消す'));
-   c2.appendChild(el('p','',kid()?'未来の声の水晶は削除されます。削除しますか？':'録音した声と、未来の声のデータが削除されます。削除しますか？'));
+   c2.appendChild(el('p','',kid()?'未来の声の水晶は削除されます。削除しますか？':'録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？'));
    var r2=el('div','bs');r2.appendChild(btn('削除する',function(){clearAll(function(){o.textContent='';var b3=box(),c3=b3[0];b3[1].appendChild(el('span','','ルルのポケット'));
      lulu(c3,'消したよ。ポケットは からっぽ。');var r3=el('div','bs');r3.appendChild(btn('とじる',function(){ovClose()}));c3.appendChild(r3);o.appendChild(c3)})}));
    r2.appendChild(btn('やめる',function(){pocket()},1));c2.appendChild(r2);o.appendChild(c2)}}
@@ -381,11 +473,12 @@ var CRYS=(function(){
  (function resume(){var n=0;(function w(){if(STORE===null&&n++<20){setTimeout(w,200);return}
   try{var s=st();pocketBtn();
    if(s.got&&s.mk&&!HAS.fut&&!kid()){if(s.mk>=MKMAX||!HAS.ja){delete s.mk;keep();ST={ph:'fail',pct:0,why:'stopped'};note()}else make()}
-   else if(s.mk&&(HAS.fut||!s.got)){delete s.mk;keep()}}catch(e){}})()})();
+   else if(s.mk&&(HAS.fut||!s.got)){delete s.mk;keep()}
+   if(s.cl&&s.cl.ph==='make')letterDrop()}catch(e){}})()})();   /* 手紙の声を作っている途中で閉じたら、続けず捨てる(次の機会に回す) */
 
  /* 聞き比べ(crystal_cmp.js・チェックモードだけ)が借りる、読み取りと計算だけの口。水晶の声・印・夢には触らない */
  var CMPAPI={get:get,decode:decode,mono:mono,trim:trim,fitRate:fitRate,wordsN:wordsN,vol:vol,why2jp:why2jp,TEXT:TEXT,PCACHE:PCACHE};
- return {cmpApi:CMPAPI,jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,chkGo:chkGo,pocket:pocket,
+ return {cmpApi:CMPAPI,letterBegin:letterBegin,letterOk:letterOk,lit:lit,letterEvent:letterEvent,letterDrop:letterDrop,_letterTick:letterTick,jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,chkGo:chkGo,pocket:pocket,
   state:function(){return {store:STORE,has:HAS,st:ST,save:st()}},TEXT:TEXT,EN:EN,JP:JP,WAIT:WAIT,_tick:tick,_refresh:refresh,_imp:function(f){IMP=f}};
 })();
 try{window.CRYS=CRYS}catch(e){}
