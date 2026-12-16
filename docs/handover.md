@@ -9,6 +9,14 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/16・アテネのボリューム増量）17件→36件（ロヴァニエミと同じ）
+- 詳しくは `docs/pm/deliverables/ath-volume-report-v1.md`。台本は `tour-src/ath_vol_data.py`（`ath_data.add` の最後で読み込む）。
+- 差替6件（タベルナ ath_cafe2〜4・ホテル ath_hotel2〜3・地下鉄 ath_transit2）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（1回目は今のまま・`seq=1` で順に出る）。地下鉄は時間帯表(`tod_data.HUB_TABLES['ataxi']`)の値を配列にし、`TOD.res` が「いちばん見ていない場面」を選ぶ。
+- 任意13件は `ath_x_*`。地図の寄り道6か所（aacro・aplaka・alyca・amarket・afredo・aroof、`AOPT`、モード `opt`）。ホノルルの崖と同じ作りで、GROUPS・REQ210・DEP210・ATH_IDS に入らない（`XTRA214` で到着が終わるまで閉じる・`afterScene` が `x_` を素通し）。
+- 丸の位置は重なりテスト優先（実際の位置とは違う）。必須の丸は動かしていない。背景は借り物（足りない一覧は報告書）。
+- 次回に回した5件：ev_strike・ev_guard_change・ev_lulu_lost・airport_lounge_a・airport_gate_neighbor。
+- 恒常テスト：`tour-src/tests/test_ath_volume1216.py`。test_athens090 の「MODES の場所に10場面すべて」は増量前から落ちていた項目に、場面が増えた分が加わっている（下の注意）。
+
 ## 今回（12/16・アテネ到着後の移動）タクシーか地下鉄かを選べる形に戻した（アテネ・ローマ・バンコク・ドーハ）
 - 原因: アテネは「タクシー」と「地下鉄の切符」が別々の必須の場所で、タクシーのあとに地下鉄の切符の場面が来た。タクシー側には乗り物の絵が付いていなかった。ローマ(mtaxi/mtrain)・バンコク(ktaxi/krail)も同じ作り。ドーハは選べたが、メトロでもタクシーの車が出た。
 - 直したこと: 3都市の2つの場所を1つの▶の場所(ataxi/mtaxi/ktaxi。英文だけ)にまとめ、どちらか1本で到着が終わる組に変更。選んだ場面に合わせてホテルまでの乗り物(taxi/train)が出る。ホテルから先は歩く。ドーハも選んだ手段で乗り物が変わる。

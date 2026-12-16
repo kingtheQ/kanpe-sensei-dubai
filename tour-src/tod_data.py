@@ -24,7 +24,7 @@ HUB_TABLES = {
     # ドーハ到着のタクシー・メトロ(dride): どちらも本編の移動。全時間帯で同じ
     'dride': {'doh_taxi': _all('doh_taxi'), 'doh_metro': _all('doh_metro')},
     # アテネ・ローマ・バンコク到着のタクシーと電車(ataxi・mtaxi・ktaxi。2026-12-16: 選べる形に戻した): どちらも本編の移動。全時間帯で同じ
-    'ataxi': {'ath_taxi1': _all('ath_taxi1'), 'ath_transit1': _all('ath_transit1')},
+    'ataxi': {'ath_taxi1': _all('ath_taxi1'), 'ath_transit1': _all(['ath_transit1', 'ath_transit2'])},   # 2026-12-16 アテネ増量: 地下鉄は2回目から券売機で困る旅行者(差替。1回目は今のまま)
     'mtaxi': {'rom_taxi1': _all('rom_taxi1'), 'rom_train1': _all('rom_train1')},
     'ktaxi': {'bkk_taxi1': _all('bkk_taxi1'), 'bkk_rail1': _all('bkk_rail1')},
     # ドーハ出発のゲート・機内(dgate): 本編の進行場面。全時間帯で同じ(時刻で止めない)

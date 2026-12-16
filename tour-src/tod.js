@@ -26,7 +26,10 @@ var TOD=(function(){
   /* チェックモード用: 時間帯を選ぶ(null=自動) */
   set:function(s){if(!window.__CHK)return;force=ok(s)?s:null;try{if(force)localStorage.setItem(KEY,force);else localStorage.removeItem(KEY)}catch(e){}},
   /* ハブの選択肢(key)を、いまの時間帯の行き先の場面 id にする。表がない場所・時間帯は key のまま(現行どおり) */
-  res:function(pl,key){var t=pl&&pl.tbl&&pl.tbl[key],v=t&&t[now()];return v||key},
+  res:function(pl,key){var t=pl&&pl.tbl&&pl.tbl[key],v=t&&t[now()];
+   /* 2026-12-16(アテネ増量): 表の値が配列なら、その中でいちばん見ていない場面(同数なら先頭)。1回目は今までの場面のまま。値が文字列の場所は何も変わらない */
+   if(v&&typeof v==='object'&&v.length){var sn={};try{sn=(typeof save!=='undefined'&&save&&save.seen)||{}}catch(e){}var b=v[0],bn=sn[b]||0;for(var i=1;i<v.length;i++){var c=sn[v[i]]||0;if(c<bn){b=v[i];bn=c}}return b}
+   return v||key},
   /* ハブの案内の英文(時間帯の言い替えがあれば) */
   hubEn:function(pl){var b=pl&&pl.hubEnBy,v=b&&b[now()];return v||(pl&&pl.hubEn)},
   /* 会話の1番(T)に、いまの時間帯の台詞を当てる。tod がない番は何もしない */

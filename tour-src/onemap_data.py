@@ -80,7 +80,14 @@ SPOTS = {
  'athens': [
   S('aimmig', 85, 53.5, 'アテネ国際空港(実測 91.1,68.8)'), S('ataxi', 85, 64.5, 'アテネ国際空港(タクシー乗り場と地下鉄M3の券売機。▶で選ぶ)', ride='taxi', rb={'ath_taxi1': 'taxi', 'ath_transit1': 'train'}),
   S('acafe', 33, 55, '推定:タベルナ(店名なし)。プラカ(30.0,61.2)'), S('ashop', 21, 58, '推定:おみやげ屋(店名なし)。モナスティラキ(28.7,60.5)'), S('ahotel', 37, 64.5, 'なし:ホテル(名前なし)。シンタグマ(31.4,60.7)の東', ride='train'),
-  S('acheck', 77, 73, 'アテネ国際空港'), S('adepimm', 85, 77, 'アテネ国際空港'), S('agate', 77, 81, 'アテネ国際空港')],
+  S('acheck', 77, 73, 'アテネ国際空港'), S('adepimm', 85, 77, 'アテネ国際空港'), S('agate', 77, 81, 'アテネ国際空港'),
+  # 2026-12-16 アテネ増量: 寄り道(任意。出発の条件に入れない)。位置はどれも推定(実測の座標から地図の絵に合わせた)。枝分かれの元はいちばん近い必須の場所
+  S('aacro', 38, 83, '推定:アクロポリスの丘(28.8,61.5)と博物館(29.6,62.1)。タベルナから枝分かれ。地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)', branch='acafe'),
+  S('aplaka', 22, 85, '推定:プラカ(30.0,61.1)とアナフィオティカ(30.1,61.2)。タベルナから枝分かれ。地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)', branch='acafe'),
+  S('alyca', 62, 51, '推定:リカヴィトスの丘(33.7,59.2)。タベルナから枝分かれ。地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)', branch='acafe'),
+  S('amarket', 34, 79, '推定:中央市場(28.9,59.8)とモナスティラキ(28.7,60.3)。おみやげ屋から枝分かれ。地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)', branch='ashop'),
+  S('afredo', 51, 68, '推定:通りのカフェ(シンタグマ 31.3,60.6)。ホテルから枝分かれ。地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)', branch='ahotel'),
+  S('aroof', 28, 86, 'なし:ホテルの屋上(名前なし)。ホテルから枝分かれ。地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)', branch='ahotel')],
  # ローマ: フィウミチーノ(13.5, 66.1)・テルミニ(56.5,51.4)・コロッセオ(54.8,52.9)・トレヴィ(53.2,51.4)
  'rome': [
   S('mbag', 13, 56, 'フィウミチーノ空港(実測 13.5,66.1)'), S('minfo', 22, 61, 'フィウミチーノ空港'),
@@ -178,7 +185,7 @@ PAD = {}
 # ページ → 地図の並び。modes はその地図に入る MODE(タブ)。spots の順は物語順
 PAGES = {
  'tour': [('haneda', ['hdep', 'hret', 'sch']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
- 'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'sch'])],
+ 'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'rome': [('rome', ['arr', 'city', 'dep', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'sch'])],
  'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
  'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'sch'])],

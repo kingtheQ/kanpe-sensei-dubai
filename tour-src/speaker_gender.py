@@ -455,6 +455,25 @@ SPEAKER_ART = {
     'ath:a_ck': 'hexit-officer',
     'ath:a_dep': 'o-front-officer-blue',
     'ath:a_gate': 'w-front-pilot-fa',
+    'ath:a_waiter2': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
+    'ath:a_family': 't-woman-hijab-front',   # 2026-12-16 アテネ増量
+    'ath:a_bill': 'w-front-man-dashiki',   # 2026-12-16 アテネ増量
+    'ath:a_acro': 'o-front-officer-green-1',   # 2026-12-16 アテネ増量
+    'ath:a_guard': 'o-front-officer-blue',   # 2026-12-16 アテネ増量
+    'ath:a_view': 't-backpacker-front',   # 2026-12-16 アテネ増量
+    'ath:a_mdesk': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
+    'ath:a_mcafe': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
+    'ath:a_plaka': 't-backpacker-front',   # 2026-12-16 アテネ増量
+    'ath:a_cat': 'o-front-woman-blonde-coat',   # 2026-12-16 アテネ増量
+    'ath:a_lyca': 't-safari-front',   # 2026-12-16 アテネ増量
+    'ath:a_freddo': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
+    'ath:a_olive': 'w-front-man-dashiki',   # 2026-12-16 アテネ増量
+    'ath:a_fish': 't-safari-front',   # 2026-12-16 アテネ増量
+    'ath:a_flea': 't-woman-hijab-front',   # 2026-12-16 アテネ増量
+    'ath:a_bfast': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
+    'ath:a_checkout': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
+    'ath:a_roof': 'o-front-woman-blonde-coat',   # 2026-12-16 アテネ増量
+    'ath:a_metro2': 't-backpacker-front',   # 2026-12-16 アテネ増量
     'fra:f_guide': 'n145h56-f_guide',
     'fra:f_baker': 'n145h56-f_baker',
     'fra:f_tram': 'n145h56-f_tram',
@@ -693,6 +712,25 @@ SPEAKER_CODE = {
     'rvn:r_gate2': ('m', 'h'),
     'ath:a_tout': ('m', 'w'),
     'ath:a_driver': ('m', 'h'),
+    'ath:a_waiter2': ('m', 'v'),
+    'ath:a_family': ('f', 'v'),
+    'ath:a_bill': ('m', 'v'),
+    'ath:a_acro': ('m', 'v'),
+    'ath:a_guard': ('f', 'v'),
+    'ath:a_view': ('m', 'v'),
+    'ath:a_mdesk': ('f', 'v'),
+    'ath:a_mcafe': ('m', 'v'),
+    'ath:a_plaka': ('m', 'v'),
+    'ath:a_cat': ('f', 'v'),
+    'ath:a_lyca': ('m', 'v'),
+    'ath:a_freddo': ('f', 'v'),
+    'ath:a_olive': ('m', 'v'),
+    'ath:a_fish': ('m', 'v'),
+    'ath:a_flea': ('f', 'v'),
+    'ath:a_bfast': ('f', 'v'),
+    'ath:a_checkout': ('m', 'v'),
+    'ath:a_roof': ('f', 'v'),
+    'ath:a_metro2': ('m', 'v'),
     'rom:m_tout': ('m', 'w'),
     'rom:m_info': ('f', 'h'),
     'rom:m_rank': ('m', 'h'),

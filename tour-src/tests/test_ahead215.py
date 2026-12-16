@@ -66,6 +66,8 @@ REVIEWED = {
     'doh_city_r2': ('ok', '「ナイロビから来た」は前の都市の話(ルート順で必ず済んでいる)'),
     'rvn_reindeer2': ('ok', '「オーロラを見に来た」は目的の話で、見たという話ではない'),
     'ath_cafe1': ('ok', '「Come back again」は店員の呼びかけ'),
+    'ath_cafe4': ('seq', 'acafe', 'ath_cafe1'),                               # 2026-12-16 アテネ増量: 「it was delicious」食べたあとの会計。タベルナは ath_cafe1(注文)→2→3→4(会計) の順(seq=1)
+    'ath_hotel3': ('seq', 'ahotel', 'ath_hotel1'),                             # 2026-12-16 アテネ増量: 「Did you enjoy your stay?」チェックアウト。ホテルは ath_hotel1(チェックイン)→2(朝食)→3(チェックアウト) の順(seq=1)
     'hnl_cafe1': ('ok', '「Did you make one?」は予約をしたかの質問(答えは「いいえ」「知らなかった」)'),
     'hnl_hotel1': ('ok', '「stayed in many hotels on this trip」は前の都市のホテル(ルート順で済んでいる)'),
     'syd_shop1': ('ok', '「been to many souvenir shops on this trip」は前の都市(ルート順で済んでいる)'),

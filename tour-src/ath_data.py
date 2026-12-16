@@ -310,3 +310,6 @@ def add(D):
         ],
         words=[("change", "変更"), ("gate", "搭乗口"), ("screen", "画面"), ("announcement", "アナウンス"), ("later", "もっとあとに")],
         conv=1, flow2=1))
+
+    import ath_vol_data   # 2026-12-16 ボリューム増量(17件→36件): 差替6件(必須スポットの別会話)＋任意13件(地図の寄り道)。台本は ath_vol_data.py
+    ath_vol_data.add(D)

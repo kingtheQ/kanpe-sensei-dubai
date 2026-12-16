@@ -128,8 +128,8 @@ var TRIP=(function(){
   rvn_stay:[['rvn_village1','rvn_village2'],['rvn_post1','rvn_post2'],['rvn_santa1','rvn_santa2'],['rvn_reindeer1','rvn_reindeer2']],   /* 072: ロヴァニエミの滞在(両ルートとも11日目) */
   rvn_night:[['rvn_hotel1','rvn_hotel2']],   /* 072: 夜のオーロラ待ち(oneworld編12日目)。157: スター編も9日目に載せた(全都市の GROUPS をルート順に1回ずつ) */
   rvn_dep:[['rvn_checkin1','rvn_checkin2'],['rvn_sec1','rvn_sec2'],['rvn_shop1','rvn_shop2'],['rvn_ahkio1','rvn_ahkio2'],['rvn_gate1','rvn_gate2']],   /* 072: ロヴァニエミの出発(oneworld編13日目・スター編12日目)。 065: ロヴァニエミの到着(両方の券とも10日目。ドーハの次の到着枠) */
-  ath_arr:[['ath_immig1','ath_immig2'],['ath_taxi1','ath_transit1']],   /* 090: アテネ到着(入国審査は2場面を順に。どちらか1本で場所は終わり)。タクシーか地下鉄かは▶で選ぶ(1つの場所 ataxi。2026-12-16: 選ぶ形に戻した。どちらか1本でホテルへ行ける) */
-  ath_city:[['ath_cafe1'],['ath_shop1'],['ath_hotel1']],   /* 091: アテネの街(タベルナ・おみやげ屋・ホテル) */
+  ath_arr:[['ath_immig1','ath_immig2'],['ath_taxi1','ath_transit1','ath_transit2']],   /* 090: アテネ到着(入国審査は2場面を順に。どちらか1本で場所は終わり)。タクシーか地下鉄かは▶で選ぶ(1つの場所 ataxi。2026-12-16: 選ぶ形に戻した。どちらか1本でホテルへ行ける) */
+  ath_city:[['ath_cafe1','ath_cafe2','ath_cafe3','ath_cafe4'],['ath_shop1'],['ath_hotel1','ath_hotel2','ath_hotel3']],   /* 091: アテネの街(タベルナ・おみやげ屋・ホテル) */
   ath_dep:[['ath_checkin1'],['ath_depimmig1'],['ath_gate1']],   /* 091: アテネの出発(チェックイン→保安検査の列→搭乗口。順に開く。キングの決定 2026-12-14: ローマ行きはシェンゲン圏内なので出国審査なし) */
   fra_arr:[['fra_arr1'],['fra_bakery1'],['fra_tram1'],['fra_info1']],   /* 097: フランクフルト到着(鉄道着。入国審査なし。最初の駅の場面→ベーカリー・市内切符・案内所) */
   fra_city:[['fra_cafe1'],['fra_shop1'],['fra_hotel1']],   /* 097: フランクフルトの街(カフェ・おみやげ屋・ホテル) */
@@ -1067,7 +1067,7 @@ var TRIP=(function(){
     ・終えるまで、その都市の街のスポットは開かない: 街の組(REQ210 の到着以外)と、組を持たない街の場所(XTRA214: ホテルのロビーと部屋・英会話カフェ・英語スクール・崖のトランポリン)。
     ・終えたら街は全部開く(210 の決まり)。出発(DEP210)は今までどおり(必須を全部終えたら。出発の日は必須が残っていても進める)。
     ・チェックモード(__CHK)は全部開く。旅の外(券を買う前)・羽田は何も変えない。スター券だけ(oneworld は2周目用で今までどおり=到着の日と街の日が別の日なので、到着を終えないと街の日が来ない) */
- var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',romschool:'FCO',zurschool:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
+ var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',aacro:'ATH',aplaka:'ATH',alyca:'ATH',amarket:'ATH',afredo:'ATH',aroof:'ATH',romschool:'FCO',zurschool:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
  /* その都市の到着の手続きがまだ残っているか(残っていれば街は閉じる) */
  function arrPending214(code){
   try{var s=S();if(s.tk!=='star'||!has(ARRGRP,code))return false;if(typeof window!=='undefined'&&window.__CHK)return false;
@@ -1275,7 +1275,7 @@ var TRIP=(function(){
  function afterScene(S0,cont){
   var steps=[];
   if(S0&&/^[a-z]{3}_cafe242[br]?$/.test(S0.vid||'')){try{if(typeof STALK!=='undefined'&&STALK.done(S0,cont))return}catch(e){}cont();return}
-  if(S0&&/^[a-z]{3}_(chat[2-5]|ft|rv_\w+)$/.test(S0.vid||'')){try{if(typeof STALK!=='undefined'&&STALK.done(S0,cont))return}catch(e){}cont();return}   /* 知らない人との雑談・再訪の任意会話も寄り道(日付・お金・進み具合・クリアに何も足さない) */   /* タスク242: その国のカフェも寄り道(夜の1枚・日付・お金・券に何も足さない) */
+  if(S0&&/^[a-z]{3}_(chat[2-5]|ft|rv_\w+|x_\w+)$/.test(S0.vid||'')){try{if(typeof STALK!=='undefined'&&STALK.done(S0,cont))return}catch(e){}cont();return}   /* 知らない人との雑談・再訪の任意会話も寄り道(日付・お金・進み具合・クリアに何も足さない) */   /* タスク242: その国のカフェも寄り道(夜の1枚・日付・お金・券に何も足さない) */
   if(S0&&(S0.vid==='nbo_eikaiwa1'||/^[a-z]{3}_sch_[fm]\d\d$/.test(S0.vid||''))){try{if(typeof SCH208!=='undefined'&&SCH208.after){SCH208.after(S0,cont);return}}catch(e){}cont();return}   /* 210: 先生との会話の直後に、その場で「Change teacher?」(出さないときは素通し) */   /* 208: 英語スクールの先生も寄り道(同じ) */
    /* タスク203: 英会話カフェは寄り道。夜の1枚・日付・お金の記録・券に何も足さず、地図へ戻るだけ(チェックモードと同じ) */
   try{

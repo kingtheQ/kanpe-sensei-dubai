@@ -239,3 +239,6 @@
 - シドニー フェリー：銀行のカードやスマホのタッチで乗れる（NSW州交通局・二次）: https://www.transport.nsw.gov.au/data-and-research/nsw-future-mobility-prospectus/nsw-future-mobility-case-studies/innovative-2 ・ https://www.itnews.com.au/news/nsw-expands-contactless-transport-payments-486825 。「降りるときにもタッチするか」は路線で違う記述があったので、台詞は「同じカードを使う」とだけ言う。桟橋の番号は出していない。
 - 未確認：実機（マイク・早口の聞こえ方・カンペなしの番の手ざわり）。ダイヤモンドヘッドの「最後は階段が多い」は一般に知られた案内で、今回は公式ページの文面までは確かめていない。
 
+## タスク（アテネのボリューム増量、2026-12-16確認・調査メモ経由）
+- アクロポリス博物館（一般20ユーロ・割引10ユーロ）: https://www.theacropolismuseum.gr/en/plan-your-visit
+- アクロポリス入場券（時間指定・一般30ユーロ・割引15ユーロ）・リカヴィトス277m・中央市場1884年開業・アナフィオティカ: 調査メモ `docs/pm/deliverables/volume-research-v1/ath.md` の出典を参照
