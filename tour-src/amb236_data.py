@@ -104,11 +104,11 @@ PLACE = {
     'rchk': 'rvn-terminal', 'rsec': 'rvn-terminal', 'rshop': 'rvn-terminal', 'rahk': 'rvn-indoor', 'rgate': 'rvn-terminal',
     'rvnschool': 'classroom',
     # アテネ
-    'aimmig': 'ath-terminal', 'ataxi': 'ath-street', 'ametro': 'metro',
+    'aimmig': 'ath-terminal', 'ataxi': 'ath-street',
     'acafe': 'ath-taverna', 'ashop': 'ath-street', 'ahotel': 'room',
     'acheck': 'ath-terminal', 'adepimm': 'ath-terminal', 'agate': 'ath-terminal', 'athschool': 'classroom',
     # ローマ
-    'mbag': 'rom-terminal', 'minfo': 'rom-terminal', 'mtaxi': 'rom-street', 'mtrain': 'rom-station',
+    'mbag': 'rom-terminal', 'minfo': 'rom-terminal', 'mtaxi': 'rom-street',
     'mcafe': 'rom-street', 'mshop': 'rom-street', 'mhotel': 'room',
     'mdtick': 'rom-station', 'mdplat': 'rom-station', 'mdtrain': 'train', 'romschool': 'classroom',
     # チューリッヒ
@@ -145,7 +145,7 @@ PLACE = {
     'ucafe': 'lon-street', 'ushop': 'lon-street', 'uhotel': 'room',
     'udboard': 'lon-terminal', 'udtick': 'lon-terminal', 'udgate': 'lon-terminal', 'lonschool': 'classroom',
     # バンコク
-    'kimm2': 'bkk-terminal', 'kimm1': 'bkk-terminal', 'ktaxi': 'bkk-street', 'krail': 'train',
+    'kimm2': 'bkk-terminal', 'kimm1': 'bkk-terminal', 'ktaxi': 'bkk-street',
     'kpier': 'bkk-river', 'kcafe': 'bkk-market', 'khotel': 'room',
     'kdtax': 'bkk-terminal', 'kdcheck': 'bkk-terminal', 'kdgate': 'bkk-terminal', 'bkkschool': 'classroom',
 }
@@ -153,6 +153,9 @@ PLACE = {
 # 同じ場所の中で場面ごとに分けたいとき: (場所の id, 背景の名前) → 音
 PLACE_BG = {
     ('dride', 'dmetro'): 'metro',         # ドーハの乗り場: タクシーは外、メトロは駅
+    ('ataxi', 'ametro'): 'metro',         # アテネの乗り場(2026-12-16: タクシーと地下鉄を1つの場所にした): タクシーは外、地下鉄は駅
+    ('mtaxi', 'mtrain'): 'rom-station',   # ローマの乗り場: タクシーは外、空港電車は駅
+    ('ktaxi', 'krail'): 'train',          # バンコクの乗り場: タクシーは外、空港電車は駅
     ('dgate', 'dcabin'): 'cabin',          # ドーハのゲートのあと機内へ
     ('dnorth', 'dorch'): 'doh-terminal',   # 北の広場の果樹園(屋内の大きな広場)。ラウンジだけ lounge
     ('eikai', 'schoolK'): 'classroom',     # 英会話カフェの奥の教室

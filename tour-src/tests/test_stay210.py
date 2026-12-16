@@ -101,7 +101,7 @@ with sync_playwright() as pw:
         side = [s for s in sp if s['id'] not in T['PG'] and s['m'] != 'arr']   # ナイロビのホテル(歌・部屋)は到着の並びの中=タクシーのあと
         chk('%s (1) 到着直後(214): 街スポットは鍵(%d か所)' % (code, len(city)), len(city) >= 3 and all(s['lock'] for s in city), [s['id'] for s in city if not s['lock']])
         chk('%s (1) 到着直後(214): 寄り道も鍵(%d か所)' % (code, len(side)), all(s['lock'] for s in side), [s['id'] for s in side if not s['lock']])
-        chk('%s (1) 到着の手続きは順に開く(最初だけ開く)' % code, len(arr) >= 3 and not arr[0]['lock'] and all(s['lock'] for s in arr[1:]), [(s['id'], s['lock']) for s in arr])
+        chk('%s (1) 到着の手続きは順に開く(最初だけ開く)' % code, len(arr) >= 2 and not arr[0]['lock'] and all(s['lock'] for s in arr[1:]), [(s['id'], s['lock']) for s in arr])
         chk('%s (2) 必須が残っている間、出発は鍵(錠前の表示)' % code, len(dp) >= 3 and all(s['lock'] and ' lock' in s['cls'] for s in dp), [(s['id'], s['lock']) for s in dp])
         wx = q.evaluate("()=>{var w=document.getElementById('omwx');return w?{c:w.getAttribute('data-clock'),u:w.getAttribute('data-until'),t:w.innerText}:null}")
         chk('%s (9) 地図のチップに都市の時刻(デジタル)だけ。出発できる時刻(2つ目の時刻)は出さない(232)' % code, bool(wx) and bool(CLOCK.match(wx['c'] or '')) and (wx['u'] or '') == '' and 'から' not in (wx['t'] or ''), wx)

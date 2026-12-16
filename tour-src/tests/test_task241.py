@@ -74,7 +74,8 @@ for fn in ['function hearScene', 'function roomRest', 'function songListen']:
     chk('C7 %s の終わりは leave241(ロビーから来たらロビーへ)。showMap を直接呼ばない' % fn.split()[1], 'leave241()' in body and 'showMap()' not in body.replace('later(700,function(){showMap()})', 'X'), fn)
 
 # ---------- (D) 全都市の hub の点検 ----------
-EXPECT = {'index': [('sage', False), ('hsong', False)], 'doha': [('dride', True), ('dgate', True)]}
+EXPECT = {'index': [('sage', False), ('hsong', False)], 'doha': [('dride', True), ('dgate', True)],
+          'athens': [('ataxi', True)], 'rome': [('mtaxi', True)], 'bangkok': [('ktaxi', True)]}   # 2026-12-16: アテネ・ローマ・バンコクの到着のタクシーと電車(地下鉄)も、ドーハと同じ▶の選択の場所にした
 pages = ['index'] + sorted(n for n in os.listdir(os.path.join(ROOT, 'tour')) if os.path.isfile(os.path.join(ROOT, 'tour', n, 'index.html')) and n not in ('maptest', 'ending'))
 for pg in pages:
     f = TOUR if pg == 'index' else os.path.join(ROOT, 'tour', pg, 'index.html')

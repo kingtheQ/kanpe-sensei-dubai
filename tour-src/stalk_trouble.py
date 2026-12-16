@@ -19,7 +19,7 @@ SCENES = {
                ("Yes, it closed at midday today.", "What time does it reopen?"),
                ("It's closed until five because of the heat.", "Is there somewhere cool to go nearby?")],
         end="Try the museum. It's nice and cool."),
-   dict(k='t3', place='ametro', title='ストライキで地下鉄やフェリーが動かない',
+   dict(k='t3', place='ataxi', base='ath_transit1', title='ストライキで地下鉄やフェリーが動かない',
         lulu="The metro looks very quiet today. Let's ask the staff.",
         turns=[("Hello. Do you need help?", "Is the metro running today?"),
                ("Only for part of the day, I'm afraid.", "Is there a strike today?"),
@@ -47,7 +47,7 @@ SCENES = {
                ("Sorry, no shorts. Long pants only.", "Where can I get long pants?"),
                ("There's a shop by the gate. They sell them.", "Is a scarf OK for my shoulders?")],
         end="Yes, a scarf is fine."),
-   dict(k='t4', place='krail', title='地下鉄の古いカードが使えない → 銀行カードでタッチ',
+   dict(k='t4', place='ktaxi', base='bkk_rail1', title='地下鉄の古いカードが使えない → 銀行カードでタッチ',
         lulu="My old train card won't work. Let's ask the staff.",
         turns=[("Hello. Is there a problem?", "Can I tap my credit card here?"),
                ("Yes, that's fine. Which card did you use?", "My card doesn't work."),
@@ -329,7 +329,7 @@ SCENES = {
         end="Sure thing. Here you go!"),
  ],
  'rom': [
-   dict(k='t3', place='mtrain', title='バスでカードをタッチし忘れる（1人1枚・乗りかえのたびにタッチ）',
+   dict(k='t3', place='mtaxi', base='rom_train1', title='バスでカードをタッチし忘れる（1人1枚・乗りかえのたびにタッチ）',
         lulu="We're both on the bus. How do we pay?",
         turns=[("Hello. Tickets, please.", "Can I pay for two people with my card?"),
                ("No, one card per person, sorry.", "Do I tap again on the next bus?"),
@@ -526,7 +526,7 @@ def places():
 
 def scene(code, it, by):
     from window_data import T
-    base = by[places()[it['place']][0]]
+    base = by[it.get('base') or places()[it['place']][0]]   # base: 場所の1つ目の場面でなく別の場面の絵・声を使うとき(乗り場を1つにした 2026-12-16)
     tv = it['turns']
     pairs = [T(it['lulu'], '', tv[0][1], '', cx={'sp': 'lulu', 'who': 'Lulu'})]   # ルルが場面を見せる → プレイヤーが話しかける
     for (a, b) in tv[1:]:
@@ -552,4 +552,4 @@ def revisits(code):
 
 def bases(code):
     """実行時: 再訪の場面id → 絵・声のもとにする場面id(その場所の1つ目の場面)"""
-    return dict((vid(code, it['k']), places()[it['place']][0]) for it in SCENES.get(code, []))
+    return dict((vid(code, it['k']), it.get('base') or places()[it['place']][0]) for it in SCENES.get(code, []))

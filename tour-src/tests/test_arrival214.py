@@ -108,7 +108,7 @@ console.log(JSON.stringify(R));
 R = json.loads(node(HARNESS + TRIPJS + SCEN).strip().splitlines()[-1])
 for c in CODES:
     r = R[c]; n = r['n']; tag = '%s(街%d・寄り道%d・到着%d)' % (c, n['town'], n['xt'], n['arr'])
-    ok(r['on'] and n['town'] >= 3 and n['arr'] >= 3 and n['dep'] >= 3, 'C0 %s 作り物の旅: 滞在中・表の数' % tag, r)
+    ok(r['on'] and n['town'] >= 3 and n['arr'] >= 2 and n['dep'] >= 3, 'C0 %s 作り物の旅: 滞在中・表の数(到着は2組以上。2026-12-16: アテネのタクシーと地下鉄を1つの組にした)' % tag, r)
     ok(r['c1']['town'] and r['c1']['xt'] and r['c1']['dep'] and r['c1']['arr'] and r['c1']['pend'], 'C1 %s 着いた直後: 街・寄り道・出発は鍵、到着は開く' % tag, r['c1'])
     ok(r['c2']['town'] and r['c2']['xt'], 'C2 %s 到着の途中(最後の1か所が残る): 街はまだ鍵' % c, r['c2'])
     ok(r['c3']['town'] and r['c3']['g'] and r['c3']['xt'] and r['c3']['dep'] and not r['c3']['pend'], 'C3 %s 到着を全部終えた: 街は全部開く(順番の決まりがかかる組=ホテルの夜・ナイロビの空港のカフェ・ドーハのホテルの朝だけは、先に終える所があるので鍵のまま)・出発は必須が残るので鍵' % c, r['c3'])

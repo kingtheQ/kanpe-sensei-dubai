@@ -224,8 +224,9 @@ ORDER_GROUPS['rvn'] = [('arr', RARR), ('stay', RSTAY), ('dep', RDEP)]
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。値段・便の時刻・ゲート番号は台詞にも説明にも出さない。
 AARR = [
  place('aimmig', '入国審査', 'info', 80, 52, '🛂', ['入国審査', '窓口に並ぶ・帽子とサングラスをとる・顔と指'], ['ath_immig1', 'ath_immig2'], seq=1),
- place('ataxi', 'タクシー乗り場', 'hall', 49, 68, '🚕', ['タクシー乗り場', '客引きを断って、正規の乗り場へ'], ['ath_taxi1']),
- place('ametro', '地下鉄の切符', 'info', 81, 80, '🚇', ['地下鉄の券売機', '空港用の切符をえらぶ'], ['ath_transit1'])]
+ place('ataxi', 'タクシー・地下鉄', 'hall', 49, 68, '🚕', ['タクシーか地下鉄か', 'どちらで街へ行く？'], ['ath_taxi1', 'ath_transit1'],
+       hub=True, hubMap=1, hubBg='ataxi', hubHero='blue', hubEn='Would you like a taxi, or the metro?', hubMsg='タクシー乗り場と地下鉄の案内。',
+       menu=[['Taxi', 'ath_taxi1'], ['Metro', 'ath_transit1']], tbl=tod_data.HUB_TABLES['ataxi'])]   # 2026-12-16: 選べる形に戻した(ドーハの dride と同じ)。選んだ手段の場面だけ流れ、ホテルまでは選んだ乗り物で行く
 ACITY = [
  place('acafe', 'タベルナ', 'cafe', 22, 49, '🥙', ['タベルナ(ギリシャの食堂)', 'ギロを注文・持ち帰り'], ['ath_cafe1']),
  place('ashop', 'おみやげ屋', 'souk', 60, 58, '🛍️', ['おみやげ屋', '革のサンダルとマスティハ'], ['ath_shop1']),
@@ -243,8 +244,9 @@ ORDER_GROUPS['ath'] = [('arr', AARR), ('city', ACITY), ('dep', ADEP)]
 MARR = [
  place('mbag', '手荷物の窓口', 'hall', 19, 49, '🧳', ['バゲージクレーム', 'ベルトの番号が急に変わる'], ['rom_bag1']),
  place('minfo', '到着ロビー', 'info', 56, 62, '🙅', ['到着ロビー', '客引きを断って、案内所へ'], ['rom_info1']),
- place('mtaxi', 'タクシー乗り場', 'hall', 55, 84, '🚕', ['正規のタクシー乗り場', '定額かどうかを確かめて乗る'], ['rom_taxi1']),
- place('mtrain', '空港駅の窓口', 'info', 23, 76, '🚆', ['空港駅の切符売り場', 'レオナルド・エクスプレスの切符'], ['rom_train1'])]
+ place('mtaxi', 'タクシー・空港電車', 'hall', 55, 84, '🚕', ['タクシーか空港電車か', 'どちらで街へ行く？'], ['rom_taxi1', 'rom_train1'],
+       hub=True, hubMap=1, hubBg='mtaxi', hubHero='blue', hubEn='Would you like a taxi, or the train?', hubMsg='タクシー乗り場と空港電車の案内。',
+       menu=[['Taxi', 'rom_taxi1'], ['Train', 'rom_train1']], tbl=tod_data.HUB_TABLES['mtaxi'])]   # 2026-12-16: 選べる形に戻した(アテネ・バンコクと同じ)
 MCITY = [
  place('mcafe', 'ジェラテリア', 'cafe', 44, 38, '🍦', ['ジェラテリア', 'コロッセオの入場券・時間と名前'], ['rom_cafe1']),
  place('mshop', 'おみやげ屋', 'souk', 36, 55, '🛍️', ['おみやげ屋', '値段と大きさを聞く'], ['rom_shop1']),
@@ -414,8 +416,9 @@ BKARR = [
 # 内容検証1213: 通路と列(kimm2)を先に、窓口(kimm1)をあとに(窓口で「ようこそ」のあとに「入国審査はこちら」と言う逆順を直した。座標はそのまま)
  place('kimm2', '入国審査の列', 'hall', 72, 36, '🚶', ['入国審査までの長い通路と列', 'あとどれくらいですか'], ['bkk_immig2']),
  place('kimm1', '入国審査場', 'info', 24, 16, '🛂', ['入国審査場(Passport Control)', '電子の入国カード(TDAC)を入力せずに着いた・ここで入力できますか'], ['bkk_immig1']),
- place('ktaxi', 'タクシー乗り場', 'info', 28, 58, '🚕', ['公式タクシー乗り場(1階)', '番号札・メーターでお願いします'], ['bkk_taxi1']),
- place('krail', '空港の電車', 'hall', 72, 80, '🚆', ['エアポート・レイル・リンク', 'この電車で市内まで行けますか'], ['bkk_rail1'])]
+ place('ktaxi', 'タクシー・空港電車', 'info', 28, 58, '🚕', ['タクシーか空港電車か', 'どちらで街へ行く？'], ['bkk_taxi1', 'bkk_rail1'],
+       hub=True, hubMap=1, hubBg='ktaxi', hubHero='blue', hubEn='Would you like a taxi, or the train?', hubMsg='タクシー乗り場と空港電車の案内。',
+       menu=[['Taxi', 'bkk_taxi1'], ['Airport Rail Link', 'bkk_rail1']], tbl=tod_data.HUB_TABLES['ktaxi'])]   # 2026-12-16: 選べる形に戻した(アテネ・ローマと同じ)
 BKCITY = [
  place('kpier', '船着き場', 'hall', 24, 18, '⛴️', ['通りの先の船着き場', 'ワット・アルンの向こう岸へ・この船で行けますか'], ['bkk_street1']),
  place('kcafe', '屋台', 'cafe', 72, 46, '🍜', ['パッタイの屋台', '辛くないものはどれですか'], ['bkk_cafe1']),
@@ -2345,7 +2348,7 @@ print('missing IPA (all):', missing)
 da = sub('ath_')
 main = MAIN_ATH % dict(dlg=J(frm(da, 'ath')), sp=SPA + SPMER, bg=BGA, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(AARR), city=J(ACITY), dep=J(ADEP), ids=J(ATH_IDS))
 main += _rd('check.js', main, 'athens')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1')return'athmetro';if(v==='ath_cafe1')return'athcafe';if(v==='ath_shop1')return'athshop';if(v==='ath_hotel1')return'athhotel';if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1')return'athmetro';if(v==='ath_cafe1')return'athcafe';if(v==='ath_shop1')return'athshop';if(v==='ath_hotel1')return'athhotel';if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ataxi')return'athtaxi';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
 main += chat_js('ath', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Athens'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2383,7 +2386,7 @@ main = MAIN_ROM % dict(dlg=J(frm(dm, 'rom')), sp=SPM + SPMER, bg=BGM, world=WORL
 main += _rd('check.js', main, 'rome')
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
         'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='mtaxi')return'romtaxi';return null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
 main += chat_js('rom', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Rome'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2722,7 +2725,7 @@ main = MAIN_BKK % dict(dlg=J(frm(dn, 'bkk')), sp=SPBK + SPMER, bg=BGBK, world=WO
 main += _rd('check.js', main, 'bangkok')   # タスク103が入ったので、前の寄港地(シンガポール)への点検リンクにした
 _BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi', 'bkk_rail1': 'bkkrail', 'bkk_street1': 'bkkpier', 'bkk_cafe1': 'bkkcafe',
         'bkk_hotel1': 'bkkhotel', 'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(bangkok-arrival)・街(bangkok-street / bangkok-hotel-v2)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)。読めないときは BGBK(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}")   # 実画: 到着(bangkok-arrival)・街(bangkok-street / bangkok-hotel-v2)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)。読めないときは BGBK(コード描画)にもどる
 main += chat_js('bkk', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Bangkok'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
