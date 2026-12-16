@@ -310,3 +310,5 @@ def add(D):
         ],
         words=[("seat", "席"), ("rack", "(頭上の)荷物棚"), ("conductor", "車掌"), ("ticket", "切符"), ("straight", "まっすぐ・直通で")],
         conv=1, flow2=1))
+    import zur_vol_data   # 2026-12-16 ボリューム増量(17件→36件): 差替9件(必須スポットの別会話)＋任意10件(地図の寄り道)。台本は zur_vol_data.py
+    zur_vol_data.add(D)

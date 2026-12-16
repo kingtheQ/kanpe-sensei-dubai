@@ -282,16 +282,26 @@ ORDER_GROUPS['rom'] = [('arr', MARR), ('city', MCITY), ('dep', MDEP)]
 ZARR = [
  place('zarr', '駅に着く', 'info', 36, 43, '🚉', ['チューリッヒ中央駅', '大ホールで大時計と発車標を見る'], ['zur_arr1']),
  place('zlock', 'コインロッカー', 'hall', 67, 54, '🧳', ['コインロッカー', '大きい荷物を預ける'], ['zur_locker1']),
- place('ztram', 'トラムの切符', 'hall', 31, 64, '🚋', ['トラム乗り場', '切符の買い方と、ホテルへ行くトラム'], ['zur_tram1']),
+ place('ztram', 'トラムの切符', 'hall', 31, 64, '🚋', ['トラム乗り場', '切符の買い方と、ホテルへ行くトラム。通うたびに別の人'], ['zur_tram1', 'zur_tram_ticket', 'zur_tram_lost'], seq=1),
  place('zinfo', '案内所', 'info', 62, 77, 'ℹ️', ['案内所', '明日のホームと駅の出口をたずねる'], ['zur_info1'])]
 ZCITY = [
- place('zcafe', 'カフェ', 'cafe', 69, 60, '☕', ['バンホフ通りのカフェ', '高さにびっくり・噴水の水は無料'], ['zur_cafe1']),
- place('zshop', 'おみやげ屋', 'souk', 47, 66, '🍫', ['おみやげ屋', 'スイスチョコと小さい時計'], ['zur_shop1']),
- place('zhotel', 'ホテル', 'hotel', 25, 60, '🏨', ['ホテル', 'チェックインと朝食'], ['zur_hotel1'])]
+ place('zcafe', 'カフェ', 'cafe', 69, 60, '☕', ['バンホフ通りのカフェ', '高さにびっくり・噴水の水は無料・フォンデュ。通うたびに別の人'], ['zur_cafe1', 'zur_fondue_1', 'zur_fondue_neighbor', 'zur_fondue_bill'], seq=1),
+ place('zshop', 'おみやげ屋', 'souk', 47, 66, '🍫', ['おみやげ屋', 'スイスチョコと小さい時計。通うたびに別の店'], ['zur_shop1', 'zur_bahnhofstrasse', 'zur_bahnhofstrasse_choc'], seq=1),
+ place('zhotel', 'ホテル', 'hotel', 25, 60, '🏨', ['ホテル', 'チェックインと朝食・チェックアウト'], ['zur_hotel1', 'zur_hotel_breakfast', 'zur_hotel_checkout'], seq=1)]
 ZDEP = [
  place('zboard', '発車標', 'info', 67, 59, '📋', ['大きな発車標', 'フランクフルト行きのホームを読む'], ['zur_dep_board1']),
  place('zticket', '切符の窓口', 'info', 32, 59, '🎫', ['切符の窓口', '時刻と席・直通かどうか'], ['zur_dep_ticket1']),
  place('ztrain', 'ホームと車内', 'hall', 48, 80, '🚆', ['ホームと車内', '席を探して、車掌に切符を見せる'], ['zur_dep_train1'])]
+# 2026-12-16 チューリッヒ増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は zur_vol_data.py の zur_x_*
+ZOPT = [
+ place('zlinden', '丘の上の広場', 'hall', 30, 40, '🌳', ['旧市街の丘の上の広場', '川と古い屋根をながめる'], ['zur_x_lindenhof']),
+ place('zgross', '塔が2本の教会', 'hall', 50, 30, '⛪', ['川のそばの大きな教会', '塔に上るか、下で見るか'], ['zur_x_grossmunster']),
+ place('zfrau', 'シャガールの窓', 'hall', 70, 30, '🪟', ['細い塔の教会', 'シャガールの色の窓'], ['zur_x_fraumunster']),
+ place('zalley', '旧市街の路地', 'souk', 20, 52, '🏘️', ['石だたみの細い路地', '角の噴水の水'], ['zur_x_altstadt_alley']),
+ place('zlake', '湖', 'cafe', 40, 78, '⛴️', ['湖の船着き場と湖畔のカフェ', '船のデッキ・白鳥のそばでひと休み'], ['zur_x_lake_boat', 'zur_x_lake_swim'], seq=1),
+ place('zlindt', 'チョコの博物館', 'souk', 62, 78, '🍫', ['湖ぞいのチョコレートの博物館', 'チョコレートの泉・ルルが夢中'], ['zur_x_lindt_museum', 'zur_x_ev_lulu_choc'], seq=1),
+ place('zmarket', '朝の市場', 'souk', 80, 52, '🧀', ['朝の市場のチーズ屋', '山のチーズを量ってもらう'], ['zur_x_market_cheese']),
+ place('znight', '静かな夜', 'hotel', 82, 72, '🌙', ['ホテルの夜の廊下', 'となりの部屋の人と小さなやり取り'], ['zur_x_hotel_night_quiet'])]
 ZUR_IDS = [i for p in ZARR + ZCITY + ZDEP for i in p['v']]
 ORDER_GROUPS['zur'] = [('arr', ZARR), ('city', ZCITY), ('dep', ZDEP)]
 # フランクフルト(タスク097 到着4場面＋街3場面＋出発3場面)。鉄道の旅(到着=チューリッヒからのICE・出発=ブリュッセル乗りかえでロンドンへ)。入国審査の場面は作らない。
@@ -1066,6 +1076,26 @@ SP.z_board={pitch:1.04,m:[[trav({hair:'cap'}),P(4,{o:'#1b3a6a',p:'#2b2b33',h:'#2
 SP.z_window={pitch:1.14,m:[[trav({hair:'long'}),P(5,{o:'#c8182a',p:'#2a2a33',h:'#241a14'})]]};
 SP.z_pass={pitch:1.08,m:[[trav({hair:'curly'}),P(3,{o:'#6a8a5a',p:'#2a2a33',h:'#a07a4a'})]]};
 SP.z_conductor={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#c8182a',p:'#2b2b33',h:'#3b2a1f'})]]};
+/* 2026-12-16 チューリッヒ増量の話者(19人)。絵は art.js の npcS(既存の人物素材の流用) */
+SP.z_watch={pitch:0.84,m:[[trav({}),P(5,{o:'#2a2a3a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.z_choc={pitch:0.85,m:[[trav({hair:'long'}),P(4,{o:'#5a2a1a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.z_fondue={pitch:0.86,m:[[trav({}),P(1,{o:'#f0ece0',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_fneigh={pitch:0.87,m:[[trav({hair:'curly'}),P(2,{o:'#3a6a8a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.z_fbill={pitch:0.89,m:[[trav({hair:'long'}),P(4,{o:'#8a2a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_zone={pitch:0.91,m:[[trav({hair:'long'}),P(4,{o:'#4a5a6a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.z_lost={pitch:0.93,m:[[trav({hair:'cap'}),P(3,{o:'#6a5a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_bfast={pitch:0.94,m:[[trav({hair:'long'}),P(4,{o:'#f0ece0',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.z_checkout={pitch:0.95,m:[[trav({}),P(5,{o:'#1b2a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_linden={pitch:0.97,m:[[trav({hair:'long'}),P(2,{o:'#2a6a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_gross={pitch:0.99,m:[[trav({hair:'cap'}),P(5,{o:'#2f4a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_frau={pitch:1.01,m:[[trav({hair:'long'}),P(4,{o:'#3a3a5a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.z_alley={pitch:1.02,m:[[trav({}),P(1,{o:'#a05a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_boat={pitch:1.03,m:[[trav({hair:'cap'}),P(5,{o:'#1f4a7a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.z_lake={pitch:1.05,m:[[trav({hair:'long'}),P(4,{o:'#c8d8e8',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.z_lindt={pitch:1.06,m:[[trav({hair:'long'}),P(4,{o:'#5a1a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_choc2={pitch:1.07,m:[[trav({hair:'long'}),P(2,{o:'#c9701a',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_cheese={pitch:1.09,m:[[trav({}),P(1,{o:'#e8d8a0',p:'#2a2a33',h:'#241a14'})]]};
+SP.z_quiet={pitch:1.1,m:[[trav({hair:'curly'}),P(3,{o:'#4a4a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
 /* タスク145: スタッフの正式な絵(作り方 tour-src/art/prep_npc145.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['z_info','z_locker','z_tram','z_info2','z_waiter','z_shop','z_front','z_board','z_window','z_pass','z_conductor'].forEach(function(k){SP[k].png='n145-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
@@ -1092,13 +1122,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_ZARR=%(arr)s,PLACES_ZCITY=%(city)s,PLACES_ZDEP=%(dep)s;
+var PLACES_ZARR=%(arr)s,PLACES_ZCITY=%(city)s,PLACES_ZDEP=%(dep)s,PLACES_ZOPT=%(opt)s;
 PLACES_AIR=PLACES_ZARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_ZARR.concat(PLACES_ZCITY,PLACES_ZDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_ZARR.concat(PLACES_ZCITY,PLACES_ZDEP,PLACES_ZOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_ZARR,b:'🚉 到着',h:'チューリッヒに到着<small>チューリッヒ中央駅</small>',snd:'zur'},
  city:{p:PLACES_ZCITY,b:'🏙 街',h:'チューリッヒの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'zur'},
- dep:{p:PLACES_ZDEP,b:'🚆 出発',h:'チューリッヒから出発<small>発車標から車内まで</small>',snd:'zur'}};
+ dep:{p:PLACES_ZDEP,b:'🚆 出発',h:'チューリッヒから出発<small>発車標から車内まで</small>',snd:'zur'},
+ opt:{p:PLACES_ZOPT,b:'🏘',h:'チューリッヒの寄り道<small>丘の上・教会・湖・チョコの博物館</small>',snd:'zur'}};   /* 2026-12-16: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('zurich');
 """
 
@@ -2485,9 +2516,16 @@ print('rome built', len(o), 'bytes; dialogues', len(dm), 'words', sum(len(v['wor
 print('missing IPA (rome):', missing)
 # ---------- チューリッヒ(tour/zurich/index.html。タスク096 到着・街・出発。アテネの作りと同じ) ----------
 dz = sub('zur_')
-main = MAIN_ZUR % dict(dlg=J(frm(dz, 'zur')), sp=SPZ + SPMER, bg=BGZ, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(ZARR), city=J(ZCITY), dep=J(ZDEP), ids=J(ZUR_IDS))
+main = MAIN_ZUR % dict(dlg=J(frm(dz, 'zur')), sp=SPZ + SPMER, bg=BGZ, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(ZARR), city=J(ZCITY), dep=J(ZDEP), opt=J(ZOPT), ids=J(ZUR_IDS))
 main += _rd('check.js', main, 'zurich')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={zur_arr1:'zurarr1',zur_locker1:'zurlock',zur_tram1:'zurtram',zur_info1:'zurinfo',zur_cafe1:'zurcafe',zur_shop1:'zurshop',zur_hotel1:'zurhotel',zur_dep_board1:'zurboard',zur_dep_ticket1:'zurticket',zur_dep_train1:'zurtrain'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(zurich-arrival)・街(zurich-street / zurich-hotel)・出発(zurich-departure)。発車標は zurich-board-fra-v1.png を重ねる。読めないときは BGZ(コード描画)にもどる
+_ZID = {'zur_arr1': 'zurarr1', 'zur_locker1': 'zurlock', 'zur_tram1': 'zurtram', 'zur_info1': 'zurinfo', 'zur_cafe1': 'zurcafe', 'zur_shop1': 'zurshop', 'zur_hotel1': 'zurhotel',
+        'zur_dep_board1': 'zurboard', 'zur_dep_ticket1': 'zurticket', 'zur_dep_train1': 'zurtrain',
+        # 2026-12-16 ボリューム増量: 街の通り(zurich-street)・ホテル(zurich-hotel)を借りる。足りない背景は報告書(zur-volume-report-v1.md)に一覧
+        'zur_bahnhofstrasse': 'zurshop', 'zur_bahnhofstrasse_choc': 'zurshop', 'zur_fondue_1': 'zurcafe', 'zur_fondue_neighbor': 'zurcafe', 'zur_fondue_bill': 'zurcafe',
+        'zur_tram_ticket': 'zurtram', 'zur_tram_lost': 'zurtram', 'zur_hotel_breakfast': 'zurhotel', 'zur_hotel_checkout': 'zurhotel',
+        'zur_x_lindenhof': 'zurshop', 'zur_x_grossmunster': 'zurshop', 'zur_x_fraumunster': 'zurcafe', 'zur_x_altstadt_alley': 'zurshop', 'zur_x_lake_boat': 'zurcafe',
+        'zur_x_lake_swim': 'zurcafe', 'zur_x_lindt_museum': 'zurcafe', 'zur_x_ev_lulu_choc': 'zurcafe', 'zur_x_market_cheese': 'zurshop', 'zur_x_hotel_night_quiet': 'zurhotel'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_ZID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(zurich-arrival)・街(zurich-street / zurich-hotel)・出発(zurich-departure)。発車標は zurich-board-fra-v1.png を重ねる。読めないときは BGZ(コード描画)にもどる
 main += chat_js('zur', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Zurich'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2512,7 +2550,7 @@ o = rep(o, "showMap();/*ZUR_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#d8202a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: スイスの赤
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'zurich');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'zurich', dict(ORDER_GROUPS[OM_CODE['zurich']]))   # タスク198
+o = onemap_patch(o, 'zurich', dict(ORDER_GROUPS[OM_CODE['zurich']], opt=ZOPT))   # 2026-12-16 寄り道 opt を足した(ローマと同じ)   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'zurich'), exist_ok=True)
 o = citymap_patch(o, 'zurich-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'zurich', 'index.html'), 'w', encoding='utf-8').write(o)

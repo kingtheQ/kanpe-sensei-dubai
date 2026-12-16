@@ -47,7 +47,8 @@ def _adjacent(a, b):
     return abs(o.index(a) - o.index(b)) == 1
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('場面は10本', sorted(SC) == sorted(ALL), len(SC))
-chk('入国審査・出国審査・搭乗口の場面を作っていない(ID に immig/depimmig/gate が無い・zur_ は10本だけ)', len([x for x in data.D if x['id'].startswith('zur_') and not x['id'].endswith('_ev_merchant') and not x['id'].endswith('_ltfront')]) == 10 and not any(re.search('immig|gate|passport', i) for i in ALL))
+VOL1216 = set(['zur_bahnhofstrasse', 'zur_bahnhofstrasse_choc', 'zur_fondue_1', 'zur_fondue_neighbor', 'zur_fondue_bill', 'zur_tram_ticket', 'zur_tram_lost', 'zur_hotel_breakfast', 'zur_hotel_checkout'])   # 2026-12-16 チューリッヒ増量: 差替9(寄り道10は zur_x_*)。10場面のほかに足された
+chk('入国審査・出国審査・搭乗口の場面を作っていない(ID に immig/depimmig/gate が無い・zur_ の本編は10本。増量の差替9・寄り道10、雑談・再訪・学校・カフェは別に数える)', len([x for x in data.D if x['id'].startswith('zur_') and not x['id'].endswith('_ev_merchant') and not x['id'].endswith('_ltfront') and x['id'] not in VOL1216 and not re.match(r'^zur_(x_|chat|ft$|rv_|sch_|cafe242|les242|lvis)', x['id'])]) == 10 and not any(re.search('immig|gate|passport|airport', x['id']) for x in data.D if x['id'].startswith('zur_')))
 txt = {}
 for i, x in SC.items():
     ps = x['pairs']
@@ -95,7 +96,8 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.route(re.compile(r'/tour/zurich/index\.html(\?.*)?$'), hooked); pg.goto(base + '/tour/zurich/index.html?check=1'); pg.wait_for_timeout(1000)
     ids = pg.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
-    chk('チェックモード: MODES の場所に10場面すべてがある(到着4・街3・出発3)', sorted(set(ids)) == sorted(ALL) and len(ids) == 10, ids)
+    EXTRA = VOL1216 | set(i for i in ids if i.startswith('zur_x_') or i.startswith('zur_sch_'))   # 2026-12-16 チューリッヒ増量: 差替9・寄り道10は10場面のほかに足された
+    chk('チェックモード: MODES の場所に10場面すべてがある(到着4・街3・出発3)。増量で足した差替・寄り道のほかに余計な場面がない', set(ALL) <= set(ids) and set(ids) - set(ALL) == EXTRA and len([i for i in ids if i.startswith('zur_x_')]) == 10, sorted(set(ids) ^ set(ALL))[:8])
     nm = pg.evaluate("(function(){var M=window.__T.MODES;return Object.keys(M).map(function(k){return k+':'+M[k].p.length})})()")
     chk('チェックモード: タブは 到着4・街3・出発3 の場所', sorted(nm) == ['arr:4', 'city:3', 'dep:3'], nm)
     ctx.close()
@@ -109,7 +111,7 @@ chk('世界地図: チューリッヒの点(url ../tour/zurich/)がある・既�
 chk('世界地図: ローマ→チューリッヒ→フランクフルト(rome:[athens,zurich]・zurich:[rome,frankfurt]・frankfurt:[zurich(+タスク098でlondon)])。アテネ→ローマは変えていない', "rome:['athens','zurich']" in wd and "zurich:['rome','frankfurt']" in wd and "frankfurt:['zurich'" in wd and "athens:['rovaniemi','rome']" in wd)
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の骨組み: ZRH を空港に・IMPL に入れた', "ZRH:{id:'zurich'" in tj and re.search(r"var IMPL=\{[^}]*ZRH:1", tj) is not None)
-chk('旅の骨組み: まとまり zur_arr/zur_city/zur_dep が10場面すべて', all("'%s'" % v in tj for v in ALL) and "zur_arr:[['zur_arr1'],['zur_locker1'],['zur_tram1'],['zur_info1']]" in tj)
+chk('旅の骨組み: まとまり zur_arr/zur_city/zur_dep が10場面すべて', all("'%s'" % v in tj for v in ALL) and "zur_arr:[['zur_arr1'],['zur_locker1'],['zur_tram1','zur_tram_ticket','zur_tram_lost'],['zur_info1']]" in tj)   # 2026-12-16 増量: トラムの組の2回目からは別の人(差替)
 chk('旅の骨組み: 場所10か所が PLACEGRP・THEME・HOUR に入っている', all(re.search(r'\b%s:' % p, tj) for p in ['zarr', 'zlock', 'ztram', 'zinfo', 'zcafe', 'zshop', 'zhotel', 'zboard', 'zticket', 'ztrain']) and tj.count('zboard:') >= 3)
 chk('旅の骨組み: MODEGRP の arr/dep/city に zurich', "zurich:'zur_arr'" in tj and "zurich:'zur_dep'" in tj and "zurich:'zur_city'" in tj)
 # 157: 「LEGS/ROWS は変えていない」は 096 当時の未決(PM確認待ち)の見張りだった。157 で正本ルートの表に差し替えたので、スター券の表に ローマ→チューリッヒ→フランクフルト の鉄道2区間が順にあることを見る

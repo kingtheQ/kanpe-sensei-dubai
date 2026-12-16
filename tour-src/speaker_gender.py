@@ -565,6 +565,25 @@ SPEAKER_ART = {
     'zur:z_window': 'n145h114-z_window',
     'zur:z_pass': 'n145h56-z_pass',
     'zur:z_conductor': 'n145h56-z_conductor',
+    'zur:z_watch': 'w-front-man-suit-1',   # 2026-12-16 チューリッヒ増量
+    'zur:z_choc': 'o-front-woman-blonde-suit',   # 2026-12-16 チューリッヒ増量
+    'zur:z_fondue': 'w-front-man-dashiki',   # 2026-12-16 チューリッヒ増量
+    'zur:z_fneigh': 't-backpacker-front',   # 2026-12-16 チューリッヒ増量
+    'zur:z_fbill': 'o-front-woman-blonde-coat',   # 2026-12-16 チューリッヒ増量
+    'zur:z_zone': 'o-front-woman-blonde-coat',   # 2026-12-16 チューリッヒ増量
+    'zur:z_lost': 't-safari-front',   # 2026-12-16 チューリッヒ増量
+    'zur:z_bfast': 'o-front-woman-blonde-suit',   # 2026-12-16 チューリッヒ増量
+    'zur:z_checkout': 'w-front-man-suit-1',   # 2026-12-16 チューリッヒ増量
+    'zur:z_linden': 't-woman-hijab-front',   # 2026-12-16 チューリッヒ増量
+    'zur:z_gross': 'o-front-officer-green-1',   # 2026-12-16 チューリッヒ増量
+    'zur:z_frau': 'o-front-woman-blonde-suit',   # 2026-12-16 チューリッヒ増量
+    'zur:z_alley': 'w-front-man-dashiki',   # 2026-12-16 チューリッヒ増量
+    'zur:z_boat': 'o-front-officer-green-1',   # 2026-12-16 チューリッヒ増量
+    'zur:z_lake': 'o-front-woman-blonde-coat',   # 2026-12-16 チューリッヒ増量
+    'zur:z_lindt': 'o-front-woman-blonde-suit',   # 2026-12-16 チューリッヒ増量
+    'zur:z_choc2': 't-woman-hijab-front',   # 2026-12-16 チューリッヒ増量
+    'zur:z_cheese': 'w-front-man-dashiki',   # 2026-12-16 チューリッヒ増量
+    'zur:z_quiet': 't-backpacker-front',   # 2026-12-16 チューリッヒ増量
     'lon:l_guide': 'n146h56-lon_guide',
     'lon:l_tube': 'n146h56-lon_tube',
     'lon:l_info': 'n146h56-lon_info',
@@ -775,6 +794,25 @@ SPEAKER_CODE = {
     'rom:m_keyhole': ('f', 'v'),
     'rom:m_market': ('m', 'v'),
     'rom:m_terrace': ('f', 'v'),
+    'zur:z_watch': ('m', 'v'),
+    'zur:z_choc': ('f', 'v'),
+    'zur:z_fondue': ('m', 'v'),
+    'zur:z_fneigh': ('m', 'v'),
+    'zur:z_fbill': ('f', 'v'),
+    'zur:z_zone': ('f', 'v'),
+    'zur:z_lost': ('m', 'v'),
+    'zur:z_bfast': ('f', 'v'),
+    'zur:z_checkout': ('m', 'v'),
+    'zur:z_linden': ('f', 'v'),
+    'zur:z_gross': ('m', 'v'),
+    'zur:z_frau': ('f', 'v'),
+    'zur:z_alley': ('m', 'v'),
+    'zur:z_boat': ('m', 'v'),
+    'zur:z_lake': ('f', 'v'),
+    'zur:z_lindt': ('f', 'v'),
+    'zur:z_choc2': ('f', 'v'),
+    'zur:z_cheese': ('m', 'v'),
+    'zur:z_quiet': ('m', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),

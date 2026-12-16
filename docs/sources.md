@@ -246,3 +246,13 @@
 ## タスク（ローマのボリューム増量、2026-12-16確認）
 - ATAC の切符 BIT（乗る前に刻印・100分有効・メトロの乗り換えは1回の乗車扱い・カードのタッチでも乗れる）: https://www.atac.roma.it/en/tickets-and-passes/bit
 - コロッセオは時間指定の入場（colosseo.it）: 調査メモ `docs/pm/deliverables/volume-research-v1/rom.md` を参照。冬季の時間、トレヴィの泉・パンテオンの入場料、穴場の出典は未確認のため台詞に入れていない。
+
+## タスク（チューリッヒのボリューム増量、2026-12-16確認）
+- ZVV の1回券（ゾーン制。チューリッヒ市内は2ゾーンとして数える・券売機やアプリで買う・どの切符にもゾーンと時間が書いてある）: https://www.zvv.ch/en/travelcards-and-tickets/tickets/single-tickets.html
+- ZVV の24時間券: https://www.zvv.ch/en/travelcards-and-tickets/tickets/24h-tickets.html
+- フラウミュンスターの窓はマルク・シャガール作: https://www.zuerich.com/en/visit/attractions/chagalls-church-windows
+- グロスミュンスターの塔（カール塔）に上れて、旧市街と湖が見える: https://www.zuerich.com/en/visit/attractions/karlsturm-grossmuenster
+- グロスミュンスターは街のシンボル: https://www.zuerich.com/de/besuchen/sehenswuerdigkeiten/grossmuenster
+- 街の噴水の水はほとんど飲める: https://www.zuerich.com/en/visit/fountain-city-zurich
+- チョコレートの博物館（キルヒベルク）の泉・お店・カフェは切符なしで入れる、見学は切符が要る: https://www.zuerich.com/en/visit/culture/lindt-home-of-chocolate （施設名・営業時間は台詞に入れていない）
+- 遊覧船の1日券の料金と有効期限、ユトリベルクの遠足券、博物館の営業時間（掲載が食い違い）、朝食のビルヒャーミューズリは未確認のため台詞に入れていない。

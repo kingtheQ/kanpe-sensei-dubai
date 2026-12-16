@@ -20,6 +20,16 @@
 - 未確認: 実機(Android)の文字の見え方・声。ほかのテストで、変更前から落ちているもの(decl116・opening180/188・carl206・window089 ほか)は今回の変更とは無関係(変更前の作業木でも同じ失敗の組)。
 - 次の候補: 宣言(日本語)の画面(`crystal.js` の日本語5文・18〜22px)の文字も大きくするかはキングの判断。
 
+## 今回（12/16・チューリッヒのボリューム増量）17件→36件（ロヴァニエミ・アテネ・ローマと同じ）
+- 詳しくは `docs/pm/deliverables/zur-volume-report-v1.md`。台本は `tour-src/zur_vol_data.py`（`zur_data.add` の最後で読み込む）。キングの実体験の棚卸しにチューリッヒはないので調査（`volume-research-v1/zur.md`）の内容で書いた。
+- 差替9件（時計・チョコ＝zshop、フォンデュ3＝zcafe、券売機・乗り間違い＝ztram、朝食・チェックアウト＝zhotel）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（`seq=1`）。
+- 任意10件は `zur_x_*`。地図の寄り道8か所（zlinden・zgross・zfrau・zalley・zlake・zlindt・zmarket・znight、`ZOPT`、モード `opt`）。GROUPS・REQ210・DEP210・ZUR_IDS に入らない（`XTRA214`）。
+- 声：新しい19人は `voice_data.VOL_LATE` で割り当て順の最後（他の人の声は変わらない）。人物の絵は汎用の絵を借りている（専用の絵が要る。報告書の表）。
+- 台詞に数字は1つもない（ゾーンは two zones、24時間券は twenty-four hours と綴る）。未確認の事実（遊覧船の1日券・ユトリベルクの遠足券・博物館の営業時間・ビルヒャーミューズリ）は入れていない。
+- コンタクトシートは `tour-src/tests/zur_contact_sheet.py`（データから組み立てた画像。スクリーンショットではない）。
+- 次回に回した5件：uetli_hike・airport_lounge・airport_gate・airport_train_platform・ev_cowbell（空港の場面はこの都市の流れに合わないので入れない）。
+- test_stalk の「雑談が足す新しい語」は、増量より前の本編と比べる数え方にした（増量で本編の語が増えると自然に減るため）。
+
 ## 今回（12/16・ローマのボリューム増量）17件→36件（ロヴァニエミ・アテネと同じ）
 - 詳しくは `docs/pm/deliverables/rom-volume-report-v1.md`。台本は `tour-src/rom_vol_data.py`（`rom_data.add` の最後で読み込む）。キングの実体験（パスタが主役・コロッセオは山場にしない・夕日と遺跡）を反映。
 - 差替10件（トラットリア3・バール2・ジェラート・コロッセオの客引き＝mcafe/mshop、ホテル2＝mhotel、メトロの改札＝mtaxi）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（`seq=1`）。改札は `tod_data.HUB_TABLES['rom_train1']` を配列に。

@@ -252,6 +252,25 @@ zur_hotel1:3 hotel | call=Wake-up call | alarm=Alarm
 zur_dep_board1:2 status | see=Found it | help=Help me
 zur_dep_ticket1:2 seat | window=Window | aisle=Aisle
 zur_dep_train1:2 luggage | rack=Rack | feet=Feet
+zur_bahnhofstrasse:1 shop | simple=Simple | date=With date
+zur_bahnhofstrasse_choc:2 shop | box=Box | bag=Bag
+zur_fondue_1:1 order | classic=Classic | mild=Mild
+zur_fondue_neighbor:2 chat | careful=Be careful | sing=Bad singer
+zur_fondue_bill:2 pay | together=Together | separate=Separately
+zur_tram_ticket:3 transit | single=Single | day=24 hours
+zur_tram_lost:2 ask | next=Next stop | screen=How?
+zur_hotel_breakfast:2 order | coffee=Coffee | tea=Tea
+zur_hotel_checkout:2 luggage | bags=Keep bags | way=Way to station
+zur_x_lindenhof:2 status | see=I see | where=Where?
+zur_x_grossmunster:2 plan | climb=Climb | stay=Stay down
+zur_x_fraumunster:2 chat | blue=Blue | green=Green
+zur_x_altstadt_alley:2 plan | drink=Fill bottle | lulu=Lulu too
+zur_x_lake_boat:2 seat | inside=Inside | deck=Deck
+zur_x_lake_swim:1 order | choc=Hot chocolate | coffee=Coffee
+zur_x_lindt_museum:2 plan | tour=Tour | shop=Shop
+zur_x_ev_lulu_choc:3 shop | buy=Buy | later=Later
+zur_x_market_cheese:2 shop | small=Small | more=Bigger
+zur_x_hotel_night_quiet:3 chat | back=Came back | out=Going out
 lon_arr1:2 transit | hotel=Underground | sign=Signs
 lon_tube1:2 transit | touch=Touch in | out=Touch out
 lon_info1:2 transit | taxi=Taxi | heathrow=Heathrow
