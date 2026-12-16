@@ -1,0 +1,171 @@
+{
+ "kokoro1": {
+  "wer": 7.2,
+  "words": 167,
+  "errs": 12,
+  "detail": [
+   [
+    "en-GB-AlfieNeural",
+    "bm_lewis",
+    3,
+    "Good evening. Welcome to Rovar near me. Passport, please."
+   ],
+   [
+    "en-CA-ClaraNeural",
+    "af_nicole(近似)",
+    2,
+    "Windows seat, do you have any bags to check in?"
+   ],
+   [
+    "en-AU-DarrenNeural",
+    "am_michael(近似)",
+    2,
+    "Ha, you cross the date line. Whole day is still in the Pacific."
+   ],
+   [
+    "en-IE-ConnorNeural",
+    "bm_lewis(近似)",
+    3,
+    "in rovan near me at night yes it is very cold do you have a warm hat?"
+   ],
+   [
+    "en-US-JaneNeural",
+    "af_nova",
+    2,
+    "Off please do you have any?"
+   ]
+  ]
+ },
+ "kokoro019": {
+  "wer": 3.3,
+  "words": 60,
+  "errs": 2,
+  "detail": [
+   [
+    "en-GB-AlfieNeural",
+    "bm_lewis",
+    1,
+    "Good evening. Welcome to Ravana. Passport, please."
+   ],
+   [
+    "en-US-JaneNeural",
+    "af_sarah",
+    1,
+    "\"Jackets off please, you have any liquids.\" //"
+   ]
+  ]
+ },
+ "piper_vctk": {
+  "wer": 12.9,
+  "words": 70,
+  "errs": 9,
+  "detail": [
+   [
+    "en-GB-AlfieNeural",
+    "p254 M Surrey",
+    1,
+    "Good evening, welcome to Rovnemy, passport please."
+   ],
+   [
+    "en-AU-DarrenNeural",
+    "p326 M Australia",
+    2,
+    "or you cross the date line, a whole day is still in the Pacific."
+   ],
+   [
+    "en-IN-ArjunNeural",
+    "p251 M India",
+    5,
+    "Good evening. T. We have no T and MENTE"
+   ],
+   [
+    "en-IE-ConnorNeural",
+    "p245 M Ireland",
+    1,
+    "in Ravnami at night, yes, it is very cold. Do you have a warm hat?"
+   ]
+  ]
+ },
+ "piper_libritts": {
+  "wer": 5.1,
+  "words": 39,
+  "errs": 2,
+  "detail": [
+   [
+    "en-US-JaneNeural",
+    "spk77 F",
+    2,
+    "jacket soft please do you have any liquids?"
+   ]
+  ]
+ },
+ "supertonic": {
+  "wer": 2.7,
+  "words": 74,
+  "errs": 2,
+  "detail": [
+   [
+    "en-US-JaneNeural",
+    "F",
+    2,
+    "Jack it's off please. Do you have any liquids?"
+   ]
+  ]
+ },
+ "kitten": {
+  "wer": 4.8,
+  "words": 42,
+  "errs": 2,
+  "detail": [
+   [
+    "en-US-AnaNeural",
+    "voice0 F",
+    1,
+    "When I feel afraid I breathe and stink of you,"
+   ],
+   [
+    "en-US-JaneNeural",
+    "voice4 F",
+    1,
+    "\"Jackets off, please do you have any liquidism?\""
+   ]
+  ]
+ },
+ "pocket": {
+  "wer": 11.8,
+  "words": 93,
+  "errs": 11,
+  "detail": [
+   [
+    "en-AU-DarrenNeural",
+    "ref=VCTK p326(豪)",
+    3,
+    "You cross the date line, the whole day is still in the Pacific."
+   ],
+   [
+    "en-IN-ArjunNeural",
+    "ref=VCTK p251(印)",
+    1,
+    "Good evening tea. We have milk tea and then tea."
+   ],
+   [
+    "en-TZ-ImaniNeural",
+    "ref=VCTK p248(印女・近似)",
+    1,
+    "little strong. Many people add milk and sugar."
+   ],
+   [
+    "en-IE-ConnorNeural",
+    "ref=VCTK p245(愛)",
+    2,
+    "in rovin emmy at night yes it is very cold do you have a warm hat"
+   ],
+   [
+    "en-US-GuyNeural",
+    "ref=Kokoro US男",
+    4,
+    "Oh, oh, go, woo, come in, come in. Welcome to my office."
+   ]
+  ]
+ }
+}

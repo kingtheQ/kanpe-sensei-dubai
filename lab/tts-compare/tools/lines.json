@@ -1,0 +1,86 @@
+[
+ {
+  "key": "3cd201b2dc7e58bcaa97",
+  "azure_voice": "en-GB-ThomasNeural",
+  "text": "Look at the card. These are coins. What are these?",
+  "rate": 0.95
+ },
+ {
+  "key": "d8f783b3eefb7e89eab3",
+  "azure_voice": "en-US-AnaNeural",
+  "text": "When I feel afraid, I breathe and think of you.",
+  "rate": 1.15
+ },
+ {
+  "key": "6a21de22deeec16d8f82",
+  "azure_voice": "en-GB-AlfieNeural",
+  "text": "Good evening. Welcome to Rovaniemi. Passport, please.",
+  "rate": 1.0
+ },
+ {
+  "key": "c155f295a065b3f90834",
+  "azure_voice": "en-GB-OliviaNeural",
+  "text": "Hello. What can I get you? Quick, please. The show is about to start.",
+  "rate": 0.95
+ },
+ {
+  "key": "45d8b1c6f499fe923d59",
+  "azure_voice": "en-CA-ClaraNeural",
+  "text": "A window seat. Do you have any bags to check in?",
+  "rate": 1.0
+ },
+ {
+  "key": "ea1aa0af169e2ead0d1f",
+  "azure_voice": "en-AU-DarrenNeural",
+  "text": "Ha! You crossed the date line. A whole day is still in the Pacific.",
+  "rate": 1.0
+ },
+ {
+  "key": "24868ad70a53f8267d27",
+  "azure_voice": "en-AU-JoanneNeural",
+  "text": "Look at the board. Find Singapore. The gate is on the right side of the row.",
+  "rate": 1.0
+ },
+ {
+  "key": "a4b2fa09a5d39538db74",
+  "azure_voice": "en-IN-ArjunNeural",
+  "text": "Good evening! Tea? We have milk tea and mint tea.",
+  "rate": 0.95
+ },
+ {
+  "key": "421c22e60d3571eae6fe",
+  "azure_voice": "en-TZ-ImaniNeural",
+  "text": "A little strong. Many people add milk and sugar.",
+  "rate": 0.95
+ },
+ {
+  "key": "1d16b3c03b2e650ac389",
+  "azure_voice": "en-KE-ChilembaNeural",
+  "text": "And look at this wooden giraffe and this mask. Our family made them by hand.",
+  "rate": 0.95
+ },
+ {
+  "key": "d2ccef500f4d60d11934",
+  "azure_voice": "en-IE-ConnorNeural",
+  "text": "In Rovaniemi at night, yes. It is very cold. Do you have a warm hat?",
+  "rate": 0.95
+ },
+ {
+  "key": "6fe4a526f6c55446077c",
+  "azure_voice": "en-ZA-LukeNeural",
+  "text": "Yes, you can pay by card. Where is your hotel? I will show you the right tram.",
+  "rate": 0.95
+ },
+ {
+  "key": "cc98aa68c89c25512371",
+  "azure_voice": "en-US-GuyNeural",
+  "text": "Ho ho ho. Come in, come in. Welcome to my office.",
+  "rate": 0.78
+ },
+ {
+  "key": "941cdd34e0a5facaa9ac",
+  "azure_voice": "en-US-JaneNeural",
+  "text": "Jackets off, please. Do you have any liquids?",
+  "rate": 1.0
+ }
+]

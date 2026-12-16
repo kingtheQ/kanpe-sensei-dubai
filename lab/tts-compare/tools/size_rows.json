@@ -1,0 +1,79 @@
+[
+ {
+  "engine": "kokoro1",
+  "n": 14,
+  "chars_per_sec": 15.5,
+  "total_hours": 1.64,
+  "mp3_Bps": 6162,
+  "opus_Bps": 3059,
+  "total_mp3_MB": 36,
+  "total_opus_MB": 18,
+  "rtf_median": 0.456
+ },
+ {
+  "engine": "kokoro019",
+  "n": 6,
+  "chars_per_sec": 15.1,
+  "total_hours": 1.67,
+  "mp3_Bps": 6170,
+  "opus_Bps": 3103,
+  "total_mp3_MB": 37,
+  "total_opus_MB": 19,
+  "rtf_median": 0.538
+ },
+ {
+  "engine": "piper_vctk",
+  "n": 6,
+  "chars_per_sec": 19.4,
+  "total_hours": 1.3,
+  "mp3_Bps": 6178,
+  "opus_Bps": 3173,
+  "total_mp3_MB": 29,
+  "total_opus_MB": 15,
+  "rtf_median": 0.085
+ },
+ {
+  "engine": "piper_libritts",
+  "n": 4,
+  "chars_per_sec": 20.7,
+  "total_hours": 1.22,
+  "mp3_Bps": 6263,
+  "opus_Bps": 3187,
+  "total_mp3_MB": 28,
+  "total_opus_MB": 14,
+  "rtf_median": 0.086
+ },
+ {
+  "engine": "supertonic",
+  "n": 7,
+  "chars_per_sec": 12.4,
+  "total_hours": 2.04,
+  "mp3_Bps": 6129,
+  "opus_Bps": 2696,
+  "total_mp3_MB": 45,
+  "total_opus_MB": 20,
+  "rtf_median": 0.238
+ },
+ {
+  "engine": "kitten",
+  "n": 4,
+  "chars_per_sec": 13.8,
+  "total_hours": 1.84,
+  "mp3_Bps": 6149,
+  "opus_Bps": 3062,
+  "total_mp3_MB": 41,
+  "total_opus_MB": 20,
+  "rtf_median": 0.231
+ },
+ {
+  "engine": "pocket",
+  "n": 8,
+  "chars_per_sec": 15.5,
+  "total_hours": 1.63,
+  "mp3_Bps": 6174,
+  "opus_Bps": 3074,
+  "total_mp3_MB": 36,
+  "total_opus_MB": 18,
+  "rtf_median": 0.75
+ }
+]

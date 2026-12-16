@@ -1,0 +1,65 @@
+{
+ "kokoro1": {
+  "en-GB-ThomasNeural": {"sid":25,"variant":"gb","label":"bm_george"},
+  "en-US-AnaNeural": {"sid":3,"label":"af_heart"},
+  "en-GB-AlfieNeural": {"sid":26,"variant":"gb","label":"bm_lewis"},
+  "en-GB-OliviaNeural": {"sid":20,"variant":"gb","label":"bf_emma"},
+  "en-CA-ClaraNeural": {"sid":6,"label":"af_nicole(近似)"},
+  "en-AU-DarrenNeural": {"sid":16,"label":"am_michael(近似)"},
+  "en-AU-JoanneNeural": {"sid":9,"label":"af_sarah(近似)"},
+  "en-IN-ArjunNeural": {"sid":11,"label":"am_adam(近似)"},
+  "en-TZ-ImaniNeural": {"sid":8,"label":"af_river(近似)"},
+  "en-KE-ChilembaNeural": {"sid":15,"label":"am_liam(近似)"},
+  "en-IE-ConnorNeural": {"sid":26,"variant":"gb","label":"bm_lewis(近似)"},
+  "en-ZA-LukeNeural": {"sid":17,"label":"am_onyx(近似)"},
+  "en-US-GuyNeural": {"sid":13,"label":"am_eric"},
+  "en-US-JaneNeural": {"sid":7,"label":"af_nova"}
+ },
+ "kokoro019": {
+  "en-GB-ThomasNeural": {"sid":9,"label":"bm_george"},
+  "en-US-AnaNeural": {"sid":1,"label":"af_bella"},
+  "en-GB-AlfieNeural": {"sid":10,"label":"bm_lewis"},
+  "en-GB-OliviaNeural": {"sid":7,"label":"bf_emma"},
+  "en-US-GuyNeural": {"sid":6,"label":"am_michael"},
+  "en-US-JaneNeural": {"sid":3,"label":"af_sarah"}
+ },
+ "piper_vctk": {
+  "en-GB-ThomasNeural": {"sid":60,"label":"p232 M England"},
+  "en-GB-AlfieNeural": {"sid":76,"label":"p254 M Surrey"},
+  "en-GB-OliviaNeural": {"sid":107,"label":"p225 F England"},
+  "en-AU-DarrenNeural": {"sid":71,"label":"p326 M Australia"},
+  "en-IN-ArjunNeural": {"sid":92,"label":"p251 M India"},
+  "en-IE-ConnorNeural": {"sid":97,"label":"p245 M Ireland"}
+ },
+ "piper_libritts": {
+  "en-US-AnaNeural": {"sid":66,"label":"spk66 F"},
+  "en-US-GuyNeural": {"sid":132,"label":"spk132 M"},
+  "en-US-JaneNeural": {"sid":77,"label":"spk77 F"},
+  "en-GB-ThomasNeural": {"sid":187,"label":"spk187 M(米)"}
+ },
+ "supertonic": {
+  "en-GB-ThomasNeural": {"sid":5,"label":"M"},
+  "en-US-AnaNeural": {"sid":1,"label":"F"},
+  "en-GB-AlfieNeural": {"sid":7,"label":"M"},
+  "en-GB-OliviaNeural": {"sid":3,"label":"F"},
+  "en-AU-DarrenNeural": {"sid":8,"label":"M"},
+  "en-US-GuyNeural": {"sid":9,"label":"M"},
+  "en-US-JaneNeural": {"sid":2,"label":"F"}
+ },
+ "kitten": {
+  "en-GB-ThomasNeural": {"sid":2,"label":"voice2 M"},
+  "en-US-AnaNeural": {"sid":0,"label":"voice0 F"},
+  "en-GB-OliviaNeural": {"sid":3,"label":"voice3 F"},
+  "en-US-JaneNeural": {"sid":4,"label":"voice4 F"}
+ },
+ "pocket": {
+  "en-GB-ThomasNeural": {"ref":"/home/claude/work/refs/kk_gbM.wav","label":"ref=Kokoro GB男"},
+  "en-US-AnaNeural": {"ref":"/home/claude/work/refs/kk_usF.wav","label":"ref=Kokoro US女"},
+  "en-GB-OliviaNeural": {"ref":"/home/claude/work/refs/kk_gbF.wav","label":"ref=Kokoro GB女"},
+  "en-US-GuyNeural": {"ref":"/home/claude/work/refs/kk_usM.wav","label":"ref=Kokoro US男"},
+  "en-AU-DarrenNeural": {"ref":"/home/claude/work/refs/vctk_auM.wav","label":"ref=VCTK p326(豪)"},
+  "en-IN-ArjunNeural": {"ref":"/home/claude/work/refs/vctk_inM.wav","label":"ref=VCTK p251(印)"},
+  "en-IE-ConnorNeural": {"ref":"/home/claude/work/refs/vctk_ieM.wav","label":"ref=VCTK p245(愛)"},
+  "en-TZ-ImaniNeural": {"ref":"/home/claude/work/refs/vctk_inF.wav","label":"ref=VCTK p248(印女・近似)"}
+ }
+}
