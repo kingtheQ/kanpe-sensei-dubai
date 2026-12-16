@@ -7996,27 +7996,28 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
    rchk: 床の帯 y≥848(板の継ぎ目 884・908・936)。足もと y=908。係員はカウンターの向こう(カウンター天板 y=572 で切る)。1人目は右のカウンター(x=1130)・2人目(となり)は真ん中のカウンター(x=770) */
 ART.rhotel={bg:'rovaniemi-hotel-room-bit.png',mode:'wide',cast:'room',walkH:264,base:928,lulu:480,king:620,nosuit:1,npc:{x:960,px:24},fx:'',
  npcS:{r_hfront:'n153h114-guide',r_nguest:'n131s-rvn-blanket'},npcZ:{r_hfront:1.25,r_nguest:6},   /* 夜の旅行者(毛布の人。頭25px×6=150px=キングの頭140pxの1.07倍。粒は整数倍のまま) */
- strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:8,fw:1536,fh:352,step:.6},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
-ART.rsanta={bg:'rovaniemi-santa-office-bit.png',mode:'wide',cast:'room',walkH:264,base:892,dir:-1,lulu:1210,king:1360,nosuit:1,npc:{x:950,px:24},fx:'',
- npcS:{r_santa:'n250h145-r_santa'},
- strips:[{img:'rovaniemi-santa-fire-strip.png',x:436,y:596,n:4,fw:200,fh:108,step:.18}]};
+ strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:16,fw:1536,fh:352,step:.3},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
 ART.rchk={bg:'rovaniemi-airport-counter-bit.png',mode:'wide',cast:'room',walkH:264,base:908,dir:-1,lulu:1000,king:1140,suit:1250,npc:{x:1130,px:12,top:420,clip:572},fx:'',
  npcS:{r_ck1:'n139h114-desk_ow',r_ck2:'n139h114-desk_star'},npcP:{r_ck1:{x:1130,top:420},r_ck2:{x:770,top:420}}};
-/* タスク250(キング 2026-12-16): ロヴァニエミの背景4枚(おちゃが実写真から描き直した完成素材。加工しない): 保安検査場(rsec)・ギフトショップ Napapiirin Lahja(rshop)・レストラン Ahkio(rahk)・出発ゲート(rgate)。いずれも正面の壁+まっすぐな床。
-   足もとの線は背景を測った壁と床の境(保安 y≈736・ギフト y≈726・Ahkio 床の板の始まり y≈771・ゲート 窓下の枠 y≈736)に合わせ、その少し下(+6px)に足裏を置く(指示書の「720/700」は目安。実測と食い違う分は完了報告に記載)。
-   人物は室内の大きさ(キング248px・頭140px)。スタッフは頭114pxの絵を npcZ 1.25 で頭142px(キングの1.02倍)にそろえる。ルルが左・キングが右(右から歩いて入る)。
-   別素材(ovl): 保安=トレーとバッグ(ベルトの上を左から右へ流れて、機械の口 x=700 で消える。1/3の最近傍)・Ahkio=サーモンスープ(カウンターの上。1/5の最近傍。湯気だけ小さく揺れる)・ゲート=窓の外の雪(窓ガラスの外側だけに型紙 rovaniemi-gate-snow-glassmask.png で切り抜く。室内には降らない。0.35秒ごとに整数画素ずらして瞬く)。 */
-ART.rsec={bg:'rovaniemi-security-bit.png',mode:'wide',cast:'room',walkH:264,base:742,dir:-1,lulu:1150,king:1290,nosuit:1,npc:{x:1010,px:24},fx:'',
+/* タスク251(キング 2026-12-16): ロヴァニエミの背景5枚を、おちゃが実写真から描き直した完成素材(v2・v4)に入れ替え(加工しない): 保安検査場(rsec)・ギフトショップ Napapiirin Lahja(rshop)・レストラン Ahkio(rahk)・出発ゲート(rgate)・サンタの部屋(rsanta。v4=暖炉・ツリー・ガーランドあり。炎は描かれていない)。いずれも正面の壁+まっすぐな床。
+   足もとの線は指示書の数値どおり: 保安 y=720(テーブル・装置の脚の底)・ギフト y=780(床の境目)・Ahkio y=875(テーブル・椅子の脚の底 870〜880)・ゲート y=875(870〜880)・サンタ y=830(ラグ上端 820付近〜椅子の脚)。
+   人物は室内の大きさ(キング248px・頭140px)。スタッフは頭114pxの絵を npcZ 1.25 で頭142px(キングの1.02倍)にそろえる(巨大化・ちび化しない)。サンタは頭をキング以上(npcZ 1.2 で頭174px=1.24倍)。ルルが左・キングが右(右から歩いて入る)。
+   別素材(ovl。指示書の数値): 保安=トレーとバッグ(幅340・トレーの底 y=642・中心 x=700 を通る。ベルトの上を左から右へ横に動き、機械の口 x=860 で消える)・ギフト=トムテ人形(66×144 を (700,496)。棚板に足をつけ、足もとを軸に上へいくほど大きくゆらゆら)・Ahkio=サーモンスープ(幅144・中心 x=768・器の底 y=662=中央テーブルの天板。湯気だけ揺れる)・ゲート=窓の雪(窓ガラスの中だけをゆっくり下へ流してループ。型紙 rovaniemi-gate-snow-glassmask-v2.png。看板・枠・室内には出ない)・サンタ=炎(200×225・中心 x=545・底 y=775 を暖炉の口に重ねて揺らす)。すべて最近傍(ぼかさない)・整数画素。 */
+ART.rsec={bg:'rovaniemi-security-v2.png',mode:'wide',cast:'room',walkH:264,base:720,dir:-1,lulu:1150,king:1290,nosuit:1,npc:{x:1010,px:24},fx:'',
  npcS:{r_sec1:'n139h114-sec_n1',r_sec2:'n139h114-sec_n2'},npcZ:{r_sec1:1.25,r_sec2:1.25},
- ovl:[{k:'tray',img:'rovaniemi-security-tray-bag.png',w:693,h:283,s:3,bot:612,x0:380,x1:700,t:10,over:0}]};
-ART.rshop={bg:'rovaniemi-giftshop-bit.png',mode:'wide',cast:'room',walkH:264,base:732,dir:-1,lulu:1020,king:1160,nosuit:1,npc:{x:640,px:24},fx:'',
- npcS:{r_shop1:'n145h114-z_shop',r_shop2:'n139h114-qr_checkin2'},npcZ:{r_shop1:1.25,r_shop2:1.25}};
-ART.rahk={bg:'rovaniemi-ahkio-bit.png',mode:'wide',cast:'room',walkH:264,base:778,dir:-1,lulu:1040,king:1180,nosuit:1,npc:{x:400,px:24},fx:'',
+ ovl:[{k:'tray',img:'rovaniemi-security-tray-bag-v2.png',w:640,h:236,dw:340,bot:642,x0:495,x1:860,t:10,over:0}]};
+ART.rshop={bg:'rovaniemi-giftshop-v2.png',mode:'wide',cast:'room',walkH:264,base:780,dir:-1,lulu:1020,king:1160,nosuit:1,npc:{x:640,px:24},fx:'',
+ npcS:{r_shop1:'n145h114-z_shop',r_shop2:'n139h114-qr_checkin2'},npcZ:{r_shop1:1.25,r_shop2:1.25},
+ ovl:[{k:'sway',img:'rovaniemi-giftshop-gnome-sprite.png',w:132,h:288,dw:66,x:700,bot:640,amp:6,per:2.4,over:0}]};
+ART.rahk={bg:'rovaniemi-ahkio-v2.png',mode:'wide',cast:'room',walkH:264,base:875,dir:-1,lulu:1040,king:1180,nosuit:1,npc:{x:400,px:24},fx:'',
  npcS:{r_waiter1:'n139h114-duty_staff',r_diner:'n153h114-guide',waiter:'n139h114-duty_staff'},npcZ:{r_waiter1:1.25,r_diner:1.25,waiter:1.25},
- ovl:[{k:'soup',img:'rovaniemi-ahkio-salmon-soup.png',w:812,h:903,s:5,cx:790,bot:572,steamH:263,bowlY:280,over:1}]};
-ART.rgate={bg:'rovaniemi-gate-bit.png',mode:'wide',cast:'room',walkH:264,base:742,dir:-1,lulu:900,king:1040,nosuit:1,npc:{x:580,px:24},fx:'',
+ ovl:[{k:'soup',img:'rovaniemi-ahkio-salmon-soup-v2.png',w:256,h:280,dw:144,cx:768,bot:662,steamH:80,over:0}]};
+ART.rgate={bg:'rovaniemi-gate-v2.png',mode:'wide',cast:'room',walkH:264,base:875,dir:-1,lulu:900,king:1040,nosuit:1,npc:{x:580,px:24},fx:'',
  npcS:{r_gate1:'n139h114-gate_agent',r_gate2:'n139h114-gate_agent2'},npcZ:{r_gate1:1.25,r_gate2:1.25},
- ovl:[{k:'snow',img:'rovaniemi-gate-snow-overlay.png',mask:'rovaniemi-gate-snow-glassmask.png',step:.35,off:[[0,0],[2,3],[-1,6],[3,2]],over:0}]};
+ ovl:[{k:'flow',img:'rovaniemi-gate-snow-overlay-v2.png',mask:'rovaniemi-gate-snow-glassmask-v2.png',y0:228,y1:604,v:24,over:0}]};
+ART.rsanta={bg:'rovaniemi-santa-office-v4.png',mode:'wide',cast:'room',walkH:264,base:830,dir:-1,lulu:1210,king:1360,nosuit:1,npc:{x:950,px:24},fx:'',
+ npcS:{r_santa:'n250h145-r_santa'},npcZ:{r_santa:1.2},
+ ovl:[{k:'flame',img:'rovaniemi-santa-fireplace-flame.png',w:128,h:144,cx:545,bot:775,dw:200,dh:225,over:0}]};
 /* ドーハ・スークの実画(タスク071): 人なしの背景(1536×960。文字は一切なし)。人物は mode:'wide' の前向きのキング・ルル(足もとの位置は同梱プレビューが正本)。相手(c_tea・c_man など)は今までのドット絵のまま、場面の既存の仕組みで出す。
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
@@ -8668,18 +8669,28 @@ function artCup(C){
  var h=Math.round(f*40/4)*4;
  if(h>0){artR('#6b3f23',bx+8,top+52-h,80,h);artR('#8f5a34',bx+8,top+52-h,80,4)}   /* コーヒー。h=0〜40 */
  if(f>.05){var ph;for(i=0;i<2;i++){ph=(Math.floor(t*1.5)+i*2)%4;ca.globalAlpha=.5;artR('#fff',bx+28+i*28+(ph%2)*4,top-14-ph*6,8,8)}ca.globalAlpha=1}}
-/* タスク250: 背景に重ねる別素材(ovl)。over=0 は人の後ろ(奥)、over=1 は人の前。すべて最近傍(ぼかさない)・整数画素。時間だけで動く。
-   k:'tray' ベルトの上を左(x0)から右(x1)へ流れ、機械の口(x1)で切れて消える(1/s・周期 t 秒・4px単位)/ k:'soup' カウンターの上のスープ(1/s。湯気だけ 0.6秒ごとに 2px 揺れる)/
-   k:'snow' 窓の外の雪(型紙 mask の白い所だけに残す。step秒ごとに off の整数画素ずれた1枚へ)。 */
+/* タスク250・251: 背景に重ねる別素材(ovl)。over=0 は人の後ろ(奥)、over=1 は人の前。すべて最近傍(ぼかさない)・整数画素。時間だけで動く。
+   k:'tray'  ベルトの上を左(x0)から右(x1)へ横に流れ、機械の口(x1)で切れて消える(幅 dw・底 bot・周期 t 秒・4px単位)。中心 x=700 を通る。
+   k:'sway'  棚の上のトムテ人形(幅 dw・左端 x・底 bot)。足もとを軸に、上へいくほど大きく左右へゆらゆら(per 秒周期・最大 amp px。4px幅の横縞ごとにずらす=ぼかさない)。
+   k:'soup'  カウンターの上のスープ(幅 dw・中心 cx・器の底 bot)。湯気(上の steamH 行)だけ 0.6秒ごとに2px揺れる。
+   k:'flow'  窓の外の雪。素材(窓の範囲だけ)を、窓ガラス y0〜y1 の中でゆっくり下へ(v px/秒)流してループ。型紙 mask の白い所だけに残す(看板・枠・室内には出ない)。
+   k:'flame' 暖炉の炎(幅 dw・高さ dh・中心 cx・底 bot)。0.16秒ごとに4通りの形(高さ・幅・横ずれ)へ切りかえて揺らす。底は動かさない。 */
 var ARTSNOW={};
 function artOvl(cf,over,te){var L=cf.ovl;if(!L)return;for(var i=0;i<L.length;i++){var q=L[i];if(!!q.over!==!!over)continue;var im=artImg(q.img);if(im.bad||!artOKimg(im))continue;
-  if(q.k==='tray'){var dw=Math.round(q.w/q.s),dh=Math.round(q.h/q.s),ph=(t%q.t)/q.t,x=Math.round((q.x0-dw+ph*(q.x1-q.x0+dw))/4)*4;
+  if(q.k==='tray'){var dw=q.dw,dh=Math.round(q.h*q.dw/q.w),ph=(t%q.t)/q.t,x=Math.round((q.x0-dw+ph*(q.x1-q.x0+dw))/4)*4;
    ca.save();ca.beginPath();ca.rect(q.x0,0,q.x1-q.x0,AH);ca.clip();ca.drawImage(im,0,0,q.w,q.h,x,q.bot-dh,dw,dh);ca.restore()}
-  else if(q.k==='soup'){var dw2=Math.round(q.w/q.s),x0=Math.round(q.cx-dw2/2),y0=q.bot-Math.round(q.h/q.s),sh=Math.round(q.steamH/q.s),by=Math.round(q.bowlY/q.s),ph2=Math.floor(t/.6)%2;
-   ca.drawImage(im,0,q.bowlY,q.w,q.h-q.bowlY,x0,y0+by,dw2,Math.round((q.h-q.bowlY)/q.s));ca.drawImage(im,0,0,q.w,q.steamH,x0+(ph2?2:0),y0-(ph2?2:0),dw2,sh)}
-  else if(q.k==='snow'){var mk=artImg(q.mask);if(mk.bad||!artOKimg(mk))continue;var f=Math.floor(t/q.step)%q.off.length,c=ARTSNOW[q.img+f];
-   if(!c){c=document.createElement('canvas');c.width=AW;c.height=AH;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,q.off[f][0],q.off[f][1]);g.globalCompositeOperation='destination-in';g.drawImage(mk,0,0);ARTSNOW[q.img+f]=c}
-   ca.drawImage(c,0,0)}}}
+  else if(q.k==='sway'){var sdw=q.dw,sdh=Math.round(q.h*q.dw/q.w),top=q.bot-sdh,sl=4,sy;
+   for(sy=0;sy<sdh;sy+=sl){var hh=Math.min(sl,sdh-sy),k=1-(sy+hh/2)/sdh,dx=Math.round(Math.sin(t*6.2832/q.per)*q.amp*k*k),sy0=Math.round(sy*q.h/sdh),sh0=Math.max(1,Math.round(hh*q.h/sdh));
+    ca.drawImage(im,0,sy0,q.w,sh0,q.x+dx,top+sy,sdw,hh)}}
+  else if(q.k==='soup'){var sc=q.dw/q.w,dh2=Math.round(q.h*sc),x0=Math.round(q.cx-q.dw/2),y0=q.bot-dh2,ph2=Math.floor(t/.6)%2,sth=Math.round(q.steamH*sc),by=sth;
+   ca.drawImage(im,0,q.steamH,q.w,q.h-q.steamH,x0,y0+by,q.dw,dh2-by);ca.drawImage(im,0,0,q.w,q.steamH,x0+(ph2?2:0),y0-(ph2?2:0),q.dw,sth)}
+  else if(q.k==='flow'){var mk=artImg(q.mask);if(mk.bad||!artOKimg(mk))continue;var H=q.y1-q.y0,c=ARTSNOW[q.img];
+   if(!c){c=document.createElement('canvas');c.width=AW;c.height=H;ARTSNOW[q.img]=c;c.mk=document.createElement('canvas');c.mk.width=AW;c.mk.height=H;var mg=c.mk.getContext('2d');mg.imageSmoothingEnabled=false;mg.drawImage(mk,0,q.y0,AW,H,0,0,AW,H);c.st=-1}
+   var d=Math.floor(t*q.v)%H;if(c.st!==d){c.st=d;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';g.clearRect(0,0,AW,H);
+    g.drawImage(im,0,q.y0,AW,H-d,0,d,AW,H-d);g.drawImage(im,0,q.y0+H-d,AW,d,0,0,AW,d);g.globalCompositeOperation='destination-in';g.drawImage(c.mk,0,0)}   /* 窓の範囲を下へ d px ずらし、はみ出した分は上から入れる(ループ) */
+   ca.drawImage(c,0,q.y0)}
+  else if(q.k==='flame'){var fm=[[0,0,0],[-6,-10,3],[4,-4,-3],[-4,6,2]][Math.floor(t/.16)%4],fw=q.dw+fm[0],fh=q.dh+fm[1];   /* [幅の差,高さの差,横ずれ] */
+   ca.drawImage(im,0,0,q.w,q.h,Math.round(q.cx-fw/2+fm[2]),q.bot-fh,fw,fh)}}}
 /* 背景に重ねる小さな動き(タスク051)。strips=[{img,x,y,n,fw,fh,step}]。NEARESTの粒のまま(拡大縮小しない)。会話の進み方にはかかわらず、時間だけで切り替わる */
 /* strips の絵の名前。imgs=[...] があるときは、場面に入るたびに決めた乱数(ARTRND)で1枚を選ぶ(img だけのときは従来どおり) */
 function artStripSrc(q){return q.imgs?q.imgs[ARTRND%q.imgs.length]:q.img}

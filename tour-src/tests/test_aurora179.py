@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     ctx, pg = openp('', seed())
     fs5 = pg.evaluate("()=>window.__aurora._fs(5)")
     a = norm(pfs); b = norm(fs5.replace('for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.55;}return v*1.;}', 'for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.55;}return v;}'))
-    chk('シェーダは試作v14(v13にキングの色の指示 2026-12-15 を入れたもの)と同じ(コメントと空白を除いて一致。違いは fbm の末尾「*1.」だけ)', a == b, (len(a), len(b)))
+    chk('シェーダは試作v14から、2026-12-16(タスク251)でエメラルド寄りの色に作り直した(旧v14と同じではなくなった。色は test_rovaniemi_bit1215 と aurora 色の確認で守る)', a != b, (len(a), len(b)))
     vid, s, log = to_aurora(pg)
     chk('オーロラの夜(スター10日目): 地図の「ホテルの夜」から場面に入り、最後まで遊べる(場面は rvn_hotel1 か rvn_hotel2)', vid in ('rvn_hotel1', 'rvn_hotel2') and s is not None, (vid, s, log[-5:]))
     chk('場面のあと、夜の1枚の前に ルルの "Look." が出る(声も)', bool(s) and not s['ov'] and pg.evaluate("()=>window.__tts.indexOf('Look.')>=0||!!document.getElementById('aur')"), s)
