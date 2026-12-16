@@ -23,6 +23,7 @@ var CRYS=(function(){
  var TEXT=EN.join(' ');
  var IMP=function(u){return import(u)};   /* 声を作る部品の読みこみ(同じサイトの ../ptts/ だけ。恒常テストはここを作り物に差しかえる) */
  var STORE=null,HAS={ja:false,fut:false},FUT=null,ST={ph:'idle',pct:0},LS=[],REC=null,NR=0,CUR=null,MK=0;
+ var LU_PAPER='文章を、伝わるようにゆっくり声に出して読んでね。（声はこのスマホの中だけに記録されます）';   /* 日本語の宣言の画面でのルルの一言(夢の中も外も同じ。KING 2026-12-16) */
  var RULE_JP='「● 声を のこす」を押したら、上の5文を読んでね。25秒たつと、じどうで とまるよ。';
  function st(){try{if(!save.crys||typeof save.crys!=='object')save.crys={};return save.crys}catch(e){return {}}}
  function keep(){try{storeSave()}catch(e){}}
@@ -174,14 +175,14 @@ var CRYS=(function(){
 
  /* ---- 場面の共通(ホテルの部屋 roomRest と同じ作り。会話の型は使わない) ---- */
  function css(){if(document.getElementById('crys245css'))return;var s=document.createElement('style');s.id='crys245css';
-  s.textContent='.crys{margin:6px auto;max-width:420px;padding:10px 12px;border:2px solid #b9a7ff;border-radius:10px;background:rgba(24,20,56,.92);color:#fff;font-size:14px;line-height:1.5}'+
+  s.textContent='.crys{margin:6px auto;max-width:420px;box-sizing:border-box;max-height:calc(100% - 12px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px;border:2px solid #b9a7ff;border-radius:10px;background:rgba(24,20,56,.92);color:#fff;font-size:14px;line-height:1.5}'+
    '.crys h4{margin:0 0 6px;font-size:15px;color:#ffe9a8;display:flex;align-items:center;gap:8px}.crys .gem{display:inline-block;width:16px;height:20px;background:linear-gradient(160deg,#e8e2ff,#8a7ad0 60%,#4a3a8a);clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);animation:crysG 1.6s ease-in-out infinite}'+
    '@keyframes crysG{50%{filter:brightness(1.6) drop-shadow(0 0 4px #fff3c0)}}.crys ol{margin:4px 0 8px 18px;padding:0}.crys li{margin:2px 0}.crys ol.decl{margin:6px 0 10px 24px}.crys ol.decl li{margin:6px 0;font-size:clamp(18px,5.2vw,22px);line-height:1.6;font-weight:700}.crys .rule{font-size:15px;color:#fff;margin:6px 0}'+
    '.crys .bar{height:10px;border:1px solid #b9a7ff;border-radius:6px;background:#2a2c54;overflow:hidden;margin:4px 0}.crys .fill{height:100%;width:0;background:#ffe9a8;transition:width .4s}'+
    '.crys .st{font-size:12px;color:#d9d2f0;margin:4px 0}.crys .ai{font-size:12px;color:#ffe9a8;margin:2px 0}.crys .cr{font-size:10px;color:#9a92c0;margin-top:6px}'+
    '.crys .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.crys button{flex:1 1 130px;min-height:44px;font:700 14px system-ui,sans-serif;color:#10131f;background:#ffe9a8;border:2px solid #fff;border-radius:8px}'+
    '.crysov{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(8,8,24,.55)}.crys .lu{margin:4px 0;color:#ffe9a8}'+
-   '.crys button.sub{background:#2a2c54;color:#fff;border-color:#8a7ad0}.crys button[disabled]{opacity:.45}.crys .rec{color:#ff8a8a;font-weight:700}';
+   '.crys.cdecl .bs button{flex:1 1 0;min-width:0;min-height:44px;padding:0 4px;font-size:clamp(12px,3.8vw,14px)}.crys.cdecl{padding-bottom:0}.crys.cdecl .bs{position:sticky;bottom:0;margin:6px -12px 0;padding:8px 12px 10px;background:#181438;border-radius:0 0 8px 8px;box-shadow:0 -10px 10px -6px rgba(0,0,0,.65)}.crysov .crys{max-height:calc(100vh - 16px)}.crys button.sub{background:#2a2c54;color:#fff;border-color:#8a7ad0}.crys button[disabled]{opacity:.45}.crys .rec{color:#ff8a8a;font-weight:700}';
   document.head.appendChild(s)}
  function sceneOn(bg,who){
   G.sid++;clearTimers();stopSay();try{Snd.go(null)}catch(e){}resetOUT();
@@ -205,13 +206,13 @@ var CRYS=(function(){
   opt=opt||{};var sid=sceneOn(opt.bg||'tdesk','Lulu'),s=st(),clip=null;
   function fin(en){drop();stopPlay();s.jd=1;keep();if(en&&opt.en)declEn(next,opt.bg==='dream'?'dream':null);else next()}
   var D=!!opt.dream;
-  function ask(){clearPanel();lu(D?'水晶に、キングの声をあずけるんだって。':'宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。');
+  function ask(){clearPanel();lu(D?'水晶に、キングの声をあずけるんだって。宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。':'宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。');
    var b=box(),c=b[0];b[1].appendChild(el('span','','ひとつ、聞かせて'));
    c.appendChild(el('p','','16さい以上？'));c.appendChild(el('p','st','答えは このスマホの中にだけ のこります。'));
    var r=el('div','bs');r.appendChild(btn('はい',function(){s.age='y';keep();paper()}));r.appendChild(btn('いいえ',function(){s.age='n';keep();
     clearPanel();lu(D?'じゃあ、水晶には賢者の声を入れてもらおう。':'じゃあ、英語の宣言だけにしよう。');later(1800,fin)},1));c.appendChild(r);panel.appendChild(c)}
-  function paper(){clearPanel();lu(D?'宣言を日本語で1回読んでね。声は、このスマホの中だけに残るよ。':'声は、このスマホの中だけに残るよ。ゆっくりでいいよ。');
-   var b=box(),c=b[0];b[1].appendChild(el('span','','宣言(日本語)'));
+  function paper(){clearPanel();lu(LU_PAPER);
+   var b=box(),c=b[0];b[1].appendChild(el('span','','宣言 1/2　日本語 → つぎは英語'));c.className+=' cdecl';
    var ol=el('ol','decl');JP.forEach(function(t){ol.appendChild(el('li','',t))});c.appendChild(ol);
    var stl=el('p',clip?'st':'rule',clip?'声が のこりました。':RULE_JP);c.appendChild(stl);
    var r=el('div','bs');c.appendChild(r);
