@@ -171,7 +171,6 @@ var CRYSCMP=(function(){
    bx.appendChild(el2('p','','同じ日本語の宣言の声から、2つの版で英語の声を作って比べます。声と数字はこのスマホの中だけ。'));
    var r=el2('div','row'),r2=el2('div','row'),r3=el2('div','row');
    r.appendChild(sbtn(BUSY?'作っています…':'くらべる(2つ作る)',function(){if(!BUSY)compare()}));
-   r.appendChild(sbtn('日本語の宣言を のこす',function(){if(BUSY)return;close();CRYS.jpScene(function(){showMap()},{force:1})}));
    bx.appendChild(r);
    if(STAGE)bx.appendChild(el2('p','',STAGE.indexOf('warm:')===0?'声のしくみを読みこんでいます('+STAGE.slice(5)+'MB・時間には入れません)':STAGE));
    if(NOTE)bx.appendChild(el2('p','',NOTE));

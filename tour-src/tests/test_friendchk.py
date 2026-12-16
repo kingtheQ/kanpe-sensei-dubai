@@ -67,8 +67,9 @@ with sync_playwright() as pw:
         chk('B %s: 点検パネルに友達の欄が14行ある' % pg, len(rows) == 14, len(rows))
         chk('B %s: 友達ごとのボタン数(困りごと・イベントのある12人=6・バンコク/ナイロビ=2)' % pg, [r[1] for r in rows] == [6] * 12 + [2, 2], [r[1] for r in rows])
         # 友達の欄はパネルの上の方(全都市インデックスのすぐ下)にある
-        order = q.evaluate("()=>[].map.call(document.querySelectorAll('#chkPan h3'),function(h){return h.textContent}).slice(0,3)")
-        chk('B %s: 友達の欄は全都市インデックスの次にある' % pg, '友達' in order[1] and 'インデックス' in order[0], order)
+        order = q.evaluate("()=>[].map.call(document.querySelectorAll('#chkPan h3'),function(h){return h.textContent}).slice(0,4)")
+        fi = [i for i, t in enumerate(order) if '友達' in t]
+        chk('B %s: 友達の欄は全都市インデックスのあと(水晶の欄をはさむ)・パネルの上のほうにある' % pg, 'インデックス' in order[0] and len(fi) == 1 and fi[0] <= 3 and all(('水晶' in t) for t in order[1:fi[0]]), order)
         small = q.evaluate("()=>[].filter.call(document.querySelectorAll('#chkFr button'),function(b){return b.getBoundingClientRect().height<40}).length")
         chk('B %s: 友達のボタンは高さ40px以上' % pg, small == 0, small)
         chk('B %s: パネルが横にはみ出さない(友達の欄)' % pg, q.evaluate("()=>{var f=document.getElementById('chkFr');return f.scrollWidth<=f.clientWidth+1}"))
