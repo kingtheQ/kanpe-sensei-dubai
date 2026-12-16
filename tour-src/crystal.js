@@ -11,6 +11,7 @@
      1. 日本語の声・できた英語の声は、この端末の IndexedDB(kanpe-crystal-v1)だけに置く。送り先はない。
         このファイルに fetch / XMLHttpRequest / sendBeacon / WebSocket は無い。
         声を作る部品(../ptts/ = pocket-tts-js 0.1.0, MIT)が取りに行くのは、声のしくみのファイル(モデル・ONNX Runtime)だけ。声は Worker に渡すだけで、外には出ない。
+        作り方の改善(手本をゆっくり・間と伸ばしで毎分150語。2026-12-16)の計算は、同じサイトの ../lab/myvoice-en/core.js(計算だけ。通信・録音・保存はしない)。声はここでも端末の中だけ。
      2. ポケットの「水晶を消す」(と点検モードの欄)で、日本語の声・水晶の声・声のしくみのファイル(Cache Storage)・水晶の印が消える。
         せってい「こえの きろくを けす」は 238 でキングの文言(比べる記録だけ消す)に合わせてあるので、ここにはつながない。
      3. 16さい未満(ルルが聞く)は声を残さない。水晶の中身は賢者の声のお手本になる(計画書 v1 のおすすめ)。
@@ -80,9 +81,20 @@ var CRYS=(function(){
     そこで鳴らすとき、できた声の長さ(ms)と文の語数から毎分の語数を出し、WPM_T をこえていたら playbackRate で WPM_T に落とす(下限 .6)。165 は、前の試作の約13秒(36語)と同じ速さ。
     遅い声は速くしない。すでにできている声にも効く(作り直し不要)。WPM_T はここ1か所 */
  var WPM_T=165;
+ /* 水晶の英語を、自然な速さで作る(KING 実機の聞き比べ 2026-12-16: 3回とも改善版のほうが抑揚がついて自然)。計算は ../lab/myvoice-en/core.js(計算だけの部品。同じサイト)。
+    ① 作る前: 日本語の声の手本を、音の高さを変えずに STRETCH_T 倍ゆっくりにする(prepRef)。声のモデルは手本の話しぶりをまねるので、早口の手本から早口の英語ができるのを防ぐ
+    ② 作ったあと: 文の区切りの間を長くし、声を最大1.25倍に伸ばして、話している部分を毎分 PACE_T 語へ寄せる(paceOut。遅い声は速くしない)
+    ②を入れた声(pace=1)は長さがもう整っているので、鳴らすとき再生を遅くしない(fitRate は1を返す)。以前に作った声(pace なし)は、これまでどおり WPM_T で落とす
+    core.js が読みこめないときだけ、①②なしで作る(これまでと同じ。声は作れる) */
+ var STRETCH_T=1.3,PACE_T=150;
+ function mvLoad(cb){var d=0;function fin(v){if(d)return;d=1;cb(v)}
+  try{if(window.MVCORE){fin(window.MVCORE);return}
+   var s=document.createElement('script');s.src=new URL('../lab/myvoice-en/core.js',location.href).href;
+   s.onload=function(){fin(window.MVCORE||null)};s.onerror=function(){fin(null)};document.head.appendChild(s);
+   setTimeout(function(){fin(window.MVCORE||null)},8000)}catch(e){fin(null)}}
  function wordsN(){var n=0,i,t=String(TEXT||'').split(/\s+/);for(i=0;i<t.length;i++)if(t[i])n++;return n}
  function wpmOf(c){return(c&&c.ms>0)?wordsN()/(c.ms/60000):0}
- function fitRate(c){if(!c||c.gen!=='pocket')return 1;var w=wpmOf(c);return w>WPM_T?Math.max(.6,Math.round(WPM_T/w*100)/100):1}
+ function fitRate(c){if(!c||c.gen!=='pocket'||c.pace)return 1;var w=wpmOf(c);return w>WPM_T?Math.max(.6,Math.round(WPM_T/w*100)/100):1}
 
  /* ---- 鳴らす(端末内の blob: だけ) ---- */
  function stopPlay(){var o=CUR;CUR=null;if(!o)return;try{if(o.au)o.au.pause()}catch(e){}try{if(o.url)URL.revokeObjectURL(o.url)}catch(e){}try{if(o.stop)o.stop()}catch(e){}}
@@ -125,23 +137,30 @@ var CRYS=(function(){
     var pcm=trim(mono(b),b.sampleRate),sr=b.sampleRate,tot={},got={},tts=null,tl=0,ll=0;
     if(pcm.length<sr*1.5){fail('short');return}
     var url;try{url=new URL('../ptts/index.js',location.href).href}catch(e){fail('url');return}
+    mvLoad(function(MV){
+    if(!live())return;
+    var ref=pcm,rr=sr,pre=0;   /* ① 手本をゆっくりに(音の高さは変えない) */
+    if(MV){try{var pp=MV.prepRef(pcm,sr,STRETCH_T);if(pp&&pp.pcm&&pp.pcm.length>0){ref=pp.pcm;rr=pp.rate;pre=1}}catch(e){ref=pcm;rr=sr;pre=0}}
     IMP(url).then(function(m){
      if(!live())return;
      tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:1});
      return tts.load(function(p){if(p&&p.label&&p.total){tot[p.label]=p.total;got[p.label]=p.loaded||0;var T=0,L=0,k;for(k in tot){T+=tot[k];L+=got[k]}
        T=Math.max(T,EXPB);var now=Date.now(),eta=-1;if(!tl){tl=now;ll=L}else if(now-tl>=3000&&L>ll){eta=Math.round((T-L)*(now-tl)/(L-ll)/1000)}
        prog('load',L*80/T,eta)}})
-      .then(function(){prog('make',80,-1);return tts.cloneVoice(pcm,{inputSampleRate:sr})})
+      .then(function(){prog('make',80,-1);return tts.cloneVoice(ref,{inputSampleRate:rr})})
       .then(function(v){var ch=[],sec=0,m0=Date.now();return tts.generate(TEXT,{voice:v,onChunk:function(a){ch.push(new Float32Array(a));sec+=a.length/(tts.sampleRate||24000);
         var f=Math.min(1,sec/EXPS),dt=(Date.now()-m0)/1000;prog('make',80+19*f,f>.05?Math.max(0,Math.round(dt*(1-f)/f)):-1)}}).then(function(met){
         if(!live()){try{tts.destroy()}catch(e){}return}
-        var blob=m.chunksToWavBlob(ch,tts.sampleRate),ms=Math.round(((met&&met.audioDuration)||0)*1000);
-        return blob.arrayBuffer().then(function(buf){return new Promise(function(ok){put('fut',{buf:buf,type:'audio/wav',ms:ms,ts:Date.now(),gen:'pocket',rtfx:met&&met.rtfx},ok)})}).then(function(saved){
+        var sr2=tts.sampleRate||24000,blob=null,ms=0,pace=0;   /* ② 間を足し、最大1.25倍に伸ばして毎分 PACE_T 語へ */
+        if(MV){try{var pr=MV.paceOut(MV.concat(ch),sr2,wordsN(),PACE_T);if(pr&&pr.pcm&&pr.pcm.length>0){blob=m.chunksToWavBlob([pr.pcm],sr2);ms=Math.round(pr.pcm.length/sr2*1000);pace=1}}catch(e){blob=null;pace=0}}
+        if(!pace){blob=m.chunksToWavBlob(ch,sr2);ms=Math.round(((met&&met.audioDuration)||0)*1000)}
+        return blob.arrayBuffer().then(function(buf){return new Promise(function(ok){put('fut',{buf:buf,type:'audio/wav',ms:ms,ts:Date.now(),gen:'pocket',pace:pace,pre:pre,rtfx:met&&met.rtfx},ok)})}).then(function(saved){
          try{tts.destroy()}catch(e){}
          if(!live()){try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}return}
          if(!saved){fail('save');return}
          HAS.fut=true;FUT={gen:'pocket',ms:ms};var s2=st();s2.ok=1;delete s2.mk;keep();ST={ph:'done',pct:100,rtfx:met&&met.rtfx,gen:met&&met.genTime};note()})})})
-    }).catch(function(e){try{if(tts)tts.destroy()}catch(x){}fail(e&&e.message)})})})}
+    }).catch(function(e){try{if(tts)tts.destroy()}catch(x){}fail(e&&e.message)})
+    })})})}
 
  /* 作れなかった理由を、ふつうのことばで(賢者の声には切りかえない。KING 2026-12-15) */
  function why2jp(w){w=String(w||'');

@@ -15,7 +15,7 @@ async function settle(n){for(let i=0;i<(n||30);i++){await tick();if(i%5===4)awai
 
 function make(opt){
  opt=opt||{};
- const froms=[],ivs=[],net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[],wake=[],persist=[],recTy=[];
+ const rates=[],lastCh=[],froms=[],ivs=[],net=[],said=[],mic=[],played=[],cacheDel=[],started=[],imported=[],cloned=[],gen=[],wake=[],persist=[],recTy=[];
  /* ---- 小さな DOM ---- */
  function node(tag,cls,text){const n={tag,cls:cls||'',_t:text==null?'':String(text),kids:[],l:{},disabled:false,style:{},id:'',type:'',
   parentNode:null,setAttribute(k,v){this['_a_'+k]=v},get className(){return this.cls},set className(v){this.cls=String(v)},
@@ -51,20 +51,20 @@ function make(opt){
  Blob.prototype.arrayBuffer=function(){return Promise.resolve(new ArrayBuffer(Math.max(8,this.size)))};
  const URL0=function(u,base){this.href=new URL(u,base).href};
  URL0.createObjectURL=b=>'blob:'+(b&&b.type);URL0.revokeObjectURL=()=>{};
- function Audio(u){this.src=u;played.push(u);const me=this;this.play=()=>{setImmediate(()=>me.onended&&me.onended());return Promise.resolve()};this.pause=()=>{}}
+ function Audio(u){this.src=u;played.push(u);const me=this;Object.defineProperty(this,'playbackRate',{set(v){rates.push(v)},get(){return 1}});this.play=()=>{setImmediate(()=>me.onended&&me.onended());return Promise.resolve()};this.pause=()=>{}}
  function AudioContext(){this.sampleRate=48000}
  AudioContext.prototype.decodeAudioData=function(buf,ok){const n=48000*(opt.refSec||4),x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=Math.sin(i/7)*.3;
   setImmediate(()=>ok({length:n,numberOfChannels:1,sampleRate:48000,getChannelData:()=>x}))};
  AudioContext.prototype.close=function(){};
  /* ---- 声を作る部品(作り物) ---- */
- const FAKE={PocketTTS:function(o){this.o=o;this.sampleRate=24000},chunksToWavBlob:(ch,sr)=>new Blob([{size:ch.reduce((s,c)=>s+c.length*2,44)}],{type:'audio/wav'})};
+ const FAKE={PocketTTS:function(o){this.o=o;this.sampleRate=24000},chunksToWavBlob:(ch,sr)=>{lastCh.length=0;ch.forEach(c=>lastCh.push(c))||0;return new Blob([{size:ch.reduce((s,c)=>s+c.length*2,44)}],{type:'audio/wav'})}};
  FAKE.PocketTTS.prototype.load=function(p){
   if(opt.files){/* 本物と同じく1ファイルずつ: 1つ終わるたびに次のファイルの合計が増える */
    return new Promise((ok,ng)=>{const F=opt.files.slice();(function nx(){const f=F.shift();if(!f){ok();return}let i=0;(function st(){i++;p({type:'progress',label:f[0],loaded:Math.min(f[1],Math.round(f[1]*i/4)),total:f[1]});opt.onP&&opt.onP('load');
      if(i<4)setImmediate(st);else setImmediate(nx)})()})()})}
   [['flow',50,100],['flow',100,100],['enc',21,21]].forEach(x=>p({type:'progress',label:x[0],loaded:x[1],total:x[2]}));return opt.loadFail?Promise.reject(new Error('Failed to fetch flow: 403')):Promise.resolve()};
  FAKE.PocketTTS.prototype.cloneVoice=function(pcm,o){cloned.push({len:pcm.length,sr:o.inputSampleRate,isF32:pcm instanceof Float32Array});return Promise.resolve('clone:1')};
- FAKE.PocketTTS.prototype.generate=function(t,o){gen.push(t);if(opt.files){for(let i=0;i<5;i++){o.onChunk(new Float32Array(24000*13/5));opt.onP&&opt.onP('make')}}else o.onChunk(new Float32Array(24000*13));return Promise.resolve({rtfx:1.4,genTime:9.3,audioDuration:13.2})};
+ FAKE.PocketTTS.prototype.generate=function(t,o){gen.push(t);if(opt.files){for(let i=0;i<5;i++){o.onChunk(new Float32Array(24000*13/5));opt.onP&&opt.onP('make')}}else if(opt.speech){/* 話している声(2秒×5文・文のあいだに0.3秒の間)= 約11.2秒・36語 → 毎分約193語(速すぎる声) */const sr=24000;for(let k=0;k<5;k++){const x=new Float32Array(sr*2);for(let i=0;i<x.length;i++)x[i]=Math.sin(i/9)*.3;o.onChunk(x);if(k<4)o.onChunk(new Float32Array(Math.round(sr*.3)))}}else o.onChunk(new Float32Array(24000*13));return Promise.resolve({rtfx:1.4,genTime:9.3,audioDuration:13.2})};
  FAKE.PocketTTS.prototype.destroy=function(){};
  /* ---- ゲームの外側 ---- */
  const G={sid:0,timers:[],view:'map',scene:null,phase:'',evCont:null};
@@ -89,6 +89,7 @@ function make(opt){
    playClip:(c,cb)=>{played.push('decl');setImmediate(cb)},stop(){}},
   speaker:null,cam:0,spX:0,spSay:false,luTalk:false};
  ctx.window=ctx;vm.createContext(ctx);
+ if(!opt.noCore)vm.runInContext(fs.readFileSync(path.join(root,'lab','myvoice-en','core.js'),'utf8'),ctx,{filename:'core'});   /* 計算だけの部品(同じサイトの core.js)。noCore は読みこめない場合 */
  vm.runInContext(SRC,ctx,{filename:'crystal'});
  /* 本物の winAfter(生成ページから)。場面の終わり finishScene は d.win があると winAfter へ行く(本物と同じ1行) */
  const wa=html.indexOf('function winAfter(S){'),wb=html.indexOf('\n}',html.indexOf('W.step++;storeSave();winRun()',wa));
@@ -97,7 +98,7 @@ function make(opt){
  ctx.__FAKE=FAKE;const C=ctx.CRYS;C._imp(u=>{imported.push(u);return opt.importFail?Promise.reject(new Error('import failed')):Promise.resolve(FAKE)});
  return {C,ctx,G,save,trip,DB,panel,body,froms,press,buttons,ivs,opt,jump:ms=>ctx.Date.jump(ms),
   ov:()=>all(body).find(n=>n.cls==='crysov')||null,ovText:()=>{const o=all(body).find(n=>n.cls==='crysov');return o?o.textContent:''},pocketBtn:()=>doc.getElementById('crysPocket'),
-  net,said,mic,played,cacheDel,started,imported,cloned,gen,wake,persist,recTy,msg:()=>ctx.MSG,text:()=>panel.textContent};
+  net,rates,lastCh,said,mic,played,cacheDel,started,imported,cloned,gen,wake,persist,recTy,msg:()=>ctx.MSG,text:()=>panel.textContent};
 }
 
 const JA={buf:new ArrayBuffer(9),type:'audio/mp4',ms:9000};
@@ -229,6 +230,19 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   await bagTime(lt);lt.C._tick();lt.C._tick();await settle();out.late={before:!!lt.ov(),ph:lt.C.state().st.ph,bag:lt.save.crys.bag};
   go(lt.ctx.__FAKE);await settle(80);lt.C._tick();await settle();lt.C._tick();await settle();
   out.late.after=/カバンが光ってる/.test(lt.ovText());out.late.ph2=lt.C.state().st.ph;
+  /* 14b. 作り方の改善: ① 手本を音の高さそのまま1.3倍ゆっくり ② 文の区切りに間＋最大1.25倍で毎分150語へ(KING 実機 2026-12-16) */
+  let pz=make({speech:true,db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();
+  pz.C.take(()=>{},false);await settle();pz.G.evCont();await settle();pz.press(/^ほしい$/);await settle(80);
+  const MVc=pz.ctx.MVCORE,pcmOut=MVc.concat(pz.lastCh),fut=pz.DB.fut||{};
+  out.pz={fut:!!fut.buf,gen:fut.gen,pace:fut.pace,pre:fut.pre,ms:fut.ms,chunks:pz.lastCh.length,clone:pz.cloned[0]||{},
+   wpm:Math.round(MVc.speechWpm(pcmOut,24000,36)*10)/10,sec:Math.round(pcmOut.length/24000*100)/100,words:pz.gen[0].split(/\s+/).length,imports:pz.imported.length,ph:pz.C.state().st.ph};
+  await bagTime(pz);pz.press(/とり出す/);await settle();pz.press(/▶ 水晶をなでる/);await settle(20);
+  out.pz.rates=pz.rates.slice();out.pz.played=pz.played.slice(-1);
+  out.pz.fit={newClip:pz.C.cmpApi.fitRate({gen:'pocket',ms:5000,pace:1}),oldClip:pz.C.cmpApi.fitRate({gen:'pocket',ms:5000}),slow:pz.C.cmpApi.fitRate({gen:'pocket',ms:20000})};
+  /* 14c. core.js が読みこめないときだけ、これまでどおり(①②なし)で作る */
+  let nc=make({noCore:true,speech:true,db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();
+  nc.C.take(()=>{},false);await settle();nc.G.evCont();await settle();nc.press(/^ほしい$/);await settle(120);
+  const nf=nc.DB.fut||{};out.nc={fut:!!nf.buf,pace:nf.pace,pre:nf.pre,ms:nf.ms,cloneSr:(nc.cloned[0]||{}).sr,cloneLen:(nc.cloned[0]||{}).len,ph:nc.C.state().st.ph};
   /* 15. 点検モード: 「日本語の宣言を のこす」→ 日本語 →「つぎは英語 ▶」→ 英語の宣言 → 地図(最初から最後まで) */
   let e1=make({save:{crys:{}},trip:{day:1,days:[]}});await settle();
   const sec1=e1.C.chkSec((t,cl,x2)=>e1.ctx.el(t,cl,x2),(t,fn)=>{const b=e1.ctx.el('button','',t);b.addEventListener('click',fn);return b},()=>{},()=>{});
@@ -258,7 +272,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   a.trip.day=3;a.trip.days=[{d:3}];a.C.take(()=>{},false);await settle();a.G.evCont();await settle();a.press(/^ほしい$/);out.and.wakeDuring=a.wake.slice();await settle(80);
   out.and.wakeAfter=a.wake.slice();out.and.fut=!!(a.DB.fut&&a.DB.fut.buf);out.and.ph=a.C.state().st.ph;
   out.iosRecTy=h.recTy.slice();out.interval=h.ivs.length;
-  out.netAll=[h,n,k,f,q,qm,r,r3,x,m,a,e1,e2].reduce((t,y)=>t.concat(y.net),[]);
+  out.netAll=[h,n,k,f,q,qm,r,r3,x,m,a,e1,e2,pz,nc].reduce((t,y)=>t.concat(y.net),[]);
 
   /* 14. 点検の欄 */
   let c=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:1,days:[]}});await settle();

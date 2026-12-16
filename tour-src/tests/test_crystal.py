@@ -162,5 +162,28 @@ chk(an.get('ja') and an.get('persist', 0) >= 1, 'I 日本語の声を残すと�
 chk(an.get('wakeAfter', [])[:1] == ['on:screen'] and an.get('wakeAfter', [])[-1:] == ['off'] and an.get('wakeAfter', []).count('on:screen') == 1, 'I 裏で作るあいだだけ画面を消さない(できたら戻す)', an.get('wakeAfter'))
 chk(an.get('fut') and an.get('ph') == 'done', 'I Android でも水晶の声ができて端末に残る', an)
 
+# P: 作り方の改善(①手本をゆっくり ②間と伸ばしで毎分150語)
+def chkP(m, c, v=''):
+    chk(c, m, v)
+
+
+chkP('P ①②の数字: 手本は1.3倍・目標は毎分150語', 'var STRETCH_T=1.3,PACE_T=150;' in src)
+chkP('P ①②は実験室の計算だけの部品(prepRef・paceOut)を使う', 'MV.prepRef(pcm,sr,STRETCH_T)' in src and 'MV.paceOut(MV.concat(ch),sr2,wordsN(),PACE_T)' in src)
+chkP('P 手本を ①に通した声で作る(cloneVoice に渡すのは ref)', 'tts.cloneVoice(ref,{inputSampleRate:rr})' in src and 'tts.cloneVoice(pcm,' not in src)
+chkP('P core.js は同じサイトの ../lab/myvoice-en/core.js だけ(script 読みこみ。通信の呼び出しではない)', src.count("new URL('../lab/myvoice-en/core.js',location.href)") == 1 and "document.createElement('script')" in src)
+chkP('P 水晶の部分に import( は1つだけ(声を作る部品)', src.count('import(') == 1)
+pz = d.get('pz') or {}
+cl2 = pz.get('clone') or {}
+chk(pz.get('fut') and pz.get('ph') == 'done' and pz.get('pace') == 1 and pz.get('pre') == 1 and pz.get('gen') == 'pocket', 'P 声ができ、①②の両方を通した印がつく', pz)
+chk(cl2.get('sr') == 24000 and abs(cl2.get('len', 0) - 124800) <= 1500 and cl2.get('isF32'), 'P ①: 手本は24kHz・元(4秒)の約1.3倍の長さ(約124800サンプル)になって声の部品に渡る', cl2)
+chk(pz.get('chunks') == 1 and pz.get('words') == 36, 'P ②: 声は間を足した1本にして残す(36語)', [pz.get('chunks'), pz.get('words')])
+chk(148 <= (pz.get('wpm') or 0) <= 152, 'P ②: 話している部分が毎分150語に寄る(速い声は毎分約193語)', pz.get('wpm'))
+chk(14000 <= (pz.get('ms') or 0) <= 15000 and abs((pz.get('sec') or 0) * 1000 - (pz.get('ms') or 0)) < 20, 'P ②: 長さ(ms)は実際に残す声の長さ(約14.6秒)', [pz.get('ms'), pz.get('sec')])
+chk(pz.get('rates') == [] and pz.get('played') == ['blob:audio/wav'], 'P 鳴らすとき再生は遅くしない(1倍)', pz.get('rates'))
+ft = pz.get('fit') or {}
+chk(ft.get('newClip') == 1 and ft.get('oldClip') == 0.6 and ft.get('slow') == 1, 'P 以前に作った声(印なし)は、これまでどおり毎分165語をこえたら遅くして鳴らす', ft)
+ncd = d.get('nc') or {}
+chk(ncd.get('fut') and ncd.get('ph') == 'done' and ncd.get('pace') == 0 and ncd.get('pre') == 0 and ncd.get('cloneSr') == 48000 and ncd.get('cloneLen') == 192000, 'P core.js が読みこめないときだけ、これまでどおり(①②なし)で作れる', ncd)
+
 print('\n' + ('全部OK' if not bad else 'NG %d件: %s' % (len(bad), bad)))
 sys.exit(1 if bad else 0)
