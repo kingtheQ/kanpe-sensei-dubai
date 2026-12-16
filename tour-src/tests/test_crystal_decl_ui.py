@@ -2,7 +2,7 @@
 """日本語の宣言を残す画面(crystal.js の paper)の見た目・文言の恒常テスト(2026-12-16 キング指摘)。使い方: python3 -I tour-src/tests/test_crystal_decl_ui.py
 確かめること:
   A. ルールの文が「押す → 上の5文を読む → 25秒で自動で止まる」を、初めての人にも分かる言い方で書いてある。旧文「押してから、上の5文を読んでね(25秒まで)。」は無い。
-  B. 「声は、このスマホの中だけに残るよ」の説明が(夢の中でも夢の外でも)残っている。
+  B. ルルの説明(LU_PAPER)が「文章を、伝わるようにゆっくり声に出して読んでね。（声はこのスマホの中だけに記録されます）」で、夢の中も外も同じ文を使う。旧文(いきなり「声は、このスマホの中だけに残るよ」)は画面に出ない。
   C. 宣言の5文は大きい字(18px以上)・太字で、360px幅の画面でもはみ出さない(ヘッドレス Chrome で実測。無ければ A〜C のうち実測だけ飛ばす)。
   D. 25秒の自動停止(CAP=25000)と文言の25秒が食い違わない。
   E. 生成ページ(tour/index.html)にも同じ文言・大きさが入っている。
@@ -23,7 +23,14 @@ chk('押してから、上の5文を読んでね(25秒まで)' not in src + page
 chk('押' in rule and '上の5文を読んで' in rule and '25秒' in rule and '自動' not in rule.replace('じどう', ''), 'A 押す→読む→25秒で止まる、が入っている')
 chk('「● 声を のこす」' in rule, 'A 押すボタンの名前を、画面のボタンと同じ字で書いている')
 chk("btn(clip?'● もういちど':'● 声を のこす'" in src, 'A ボタンの文字が rule と一致', '')
-chk(src.count('声は、このスマホの中だけに残るよ') >= 2, 'B 「声は、このスマホの中だけに残るよ」を夢の中・外の両方で残している', src.count('声は、このスマホの中だけに残るよ'))
+LU = '文章を、伝わるようにゆっくり声に出して読んでね。（声はこのスマホの中だけに記録されます）'
+chk("var LU_PAPER='" + LU + "'" in src, 'B ルルの説明が指定どおりの文')
+chk("lu(LU_PAPER)" in src and src.count('lu(LU_PAPER)') == 1 and 'lu(D?' not in src.split('function paper(){')[1].split('\n')[0], 'B paper() は夢の中も外も LU_PAPER を使う(場合分けなし)')
+chk('声は、このスマホの中だけに残るよ。ゆっくりでいいよ' not in src + page, 'B 旧文が生成ページにも残っていない')
+chk('宣言 1/2　日本語 → つぎは英語' in src, 'F 見出しで「日本語 → つぎは英語」(1回ずつ言う流れ)が分かる')
+chk("日本語と英語で1回ずつ" in src and src.count('日本語と英語で1回ずつ') >= 2, 'F ルルの最初の説明にも「日本語と英語で1回ずつ」(夢の中・外とも)')
+chk("c.className+=' cdecl'" in src and '.crys.cdecl .bs{position:sticky;bottom:0' in src, 'G 宣言の枠は、中でスクロールでき、ボタンの行は下に貼りつく')
+chk('max-height:calc(100% - 12px);overflow-y:auto' in src, 'G 枠の高さは画面(パネル)に収める')
 cap = re.search(r'CAP=(\d+)', src)
 chk(bool(cap) and int(cap.group(1)) == 25000 and '25秒' in rule, 'D 自動停止25000ms と文言の25秒が一致')
 chk('RULE_JP' in page and rule in page, 'E 生成ページに同じ文言が入っている')

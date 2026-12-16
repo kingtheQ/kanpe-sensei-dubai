@@ -248,12 +248,12 @@ ART.nduty2={bg:'nairobi-dutyfree-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1130,by:
    時計の針の中心(850,222)(954,222)(1058,222)・TV画面 x826〜1082 / y348〜476。丸ブースのマサイ男性だけ、正本どおり手前のテーブルが下半身を隠す(after) */
 var LOUNGEFX=[{k:'clock',img:'nairobi-lounge-clock-hands.png',fw:64,fh:64,n:12,every:1,c:[[850,222],[954,222],[1058,222]],off:[0,4,8]},
  {k:'strip',img:'nairobi-lounge-tv-strip.png',x:826,y:348,fw:256,fh:128,n:4,every:2.5}];
-var LOUNGEPPL=[{id:'hijab',sit:1,n:'t-woman-hijab-sit-front',x:576,by:720},{id:'dashiki',sit:1,n:'t-man-dashiki-sit-front',x:672,by:848},
+var LOUNGEPPL=[{id:'hijab',sit:1,n:'t-woman-hijab-sit-front',x:576,by:720},{id:'dashiki',sit:1,n:'t-man-dashiki-sit-front',x:590,by:848},
  {id:'maasai',sit:1,n:'t-maasai-sit-front',x:1305,by:882,after:{img:'nairobi-lounge-front-054.png',x:1256,y:667}},{id:'backpacker',sit:1,n:'t-backpacker-sit-front',x:1380,by:950},
  {id:'safari',sit:1,n:'t-safari-sit-front',x:545,by:952},{id:'thobe',sit:1,n:'t-man-thobe-sit-front',x:1051,by:938,after:{img:'lounge-front-thobe-table.png',x:0,y:0}}];
-ART.nlounge1={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
+ART.nlounge1={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{noLay252:1,lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
  npcS:{lounge_staff:'n139h114-lounge_staff'},bubble:{x:1030,y:310},fx:LOUNGEFX,people:LOUNGEPPL}};
-ART.nlounge2={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
+ART.nlounge2={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{noLay252:1,lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
  npcS:{lounge_guest:{p:'dashiki'}},bubble:{x:1030,y:310},fx:LOUNGEFX,people:LOUNGEPPL.map(function(q){return q.id==='dashiki'?Object.assign({},q,{z:1.3}):q})}};   /* タスク142: 客(dashiki)だけ×1.3(頭85→110px。キングの頭108pxの1.02倍) */
 /* ゲート: 窓の外の飛行機=重ね絵を左へゆっくりタキシング(柱・桟の手前には出ない)。FIDS は (1184,356) に静止。受付の机(14番)の上端は y=660 */
 var GATEFX=[{k:'plane',img:'nairobi-gate-plane.png',dx0:70,span:320,v:8,fade:2.5,pause:3,clip:[22,86,1490,506],front:[[760,86,27,506],[1140,86,26,506],[1218,86,39,506],[380,86,26,506],[280,86,42,506],[0,336,1536,16]]},
@@ -288,7 +288,7 @@ ART.nzakka={bg:'nairobi-market-v1.png',mode:'wide',dep:{shF:'rgba(3,10,21,.4)',l
    街(athens-street-v2): 左がタベルナ(戸口 x30〜240・y660〜880・メニュー板 y775〜)・右がおみやげの壁(x1212〜)。店員は戸口の前(x150・足もと y775)、おみやげ屋の人は右の壁ぎわの石畳(x1140・足もと y915)。ホテル(athens-hotel-v2)は手前が一面のベッド(y745〜)なので、3人はベッドの奥の縁(足もと y=752)に立つ。
    出発(athens-departure-v2): 受付は1本(カウンター上面 y=595・看板の隙間 x=775)。チェックインの係員は看板「123」と「eTicket」の間でカウンターの向こう(y=595 で切る)。出国審査の列と搭乗口の係員は、ふたりの右に立つ。 */
 ART.athimm1={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:688,by:884,w:138,h:215,sh:84},king:{n:TKG,x:846,by:884,w:143,h:240,sh:98},clerk:{x:769,top:459,clip:585},npcS:{a_officer:'hexit-officer'},bubble:{x:769,y:417}}};
-ART.athimm2={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},clerk:{x:769,top:449,clip:585},npcS:{a_officer2:'o-front-officer-blue'},bubble:{x:769,y:417}}};
+ART.athimm2={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},clerk:{x:769,top:449,clip:585,zs:{a_officer2:2.15}},npcS:{a_officer2:'o-front-officer-blue'},bubble:{x:769,y:417}}};
 ART.athtaxi={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'tout',n:'n144h56-a_tout',x:1040,by:890,sw:90},{id:'drv',n:'n144h56-a_driver',x:1250,by:850,sw:70}],npcS:{a_tout:{p:'tout',n:'n144h56-a_tout'},a_driver:{p:'drv',n:'n144h56-a_driver'}}}};
 ART.athmetro={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_metro:{n:'o-front-officer-blue',x:1040,by:890,sw:70}}}};
 ART.athcafe={bg:'athens-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_waiter:{n:'w-front-man-dashiki',x:150,by:775,sw:90}}}};
@@ -308,9 +308,9 @@ ART.romtrain={bg:'rome-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back'
 ART.romcafe={bg:'rome-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{m_gelato:{n:'w-front-man-dashiki',x:300,by:860,sw:90}}}};
 ART.romshop={bg:'rome-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{m_shop:{n:'t-woman-hijab-front',x:1180,by:940,sw:79}}}};
 ART.romhotel={bg:'rome-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:900},king:{n:'hall-king-back',x:776,by:900},npcS:{m_front:{n:'w-front-man-suit-1',x:1010,by:900,sw:70}}}};
-ART.romdtick={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:900,by:884,w:138,h:215,sh:84},king:{n:TKG,x:1058,by:884,w:143,h:240,sh:98},clerk:{x:765,top:620,clip:745},npcS:{m_tk:'hexit-officer'},bubble:{x:765,y:588}}};
+ART.romdtick={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:900,by:884,w:138,h:215,sh:84},king:{n:TKG,x:1058,by:884,w:143,h:240,sh:98},clerk:{x:765,top:620,clip:745,zs:{m_tk:1.06}},npcS:{m_tk:'hexit-officer'},bubble:{x:765,y:588}}};
 ART.romdplat={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'rome-departure-board-strip.png',x:714,y:142,fw:420,fh:240,n:2,every:1}],npcS:{m_board:{n:'o-front-officer-blue',x:1010,by:900,sw:70}}}};
-ART.romdtrain={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1020,by:900},king:{n:'hall-king-back',x:1150,by:900},people:[{id:'pax',n:'n144h52-m_pax',x:1290,by:905,sw:79},{id:'cond',n:'n144h54-m_cond',x:1410,by:905,sw:80}],npcS:{m_pax:{p:'pax',n:'n144h52-m_pax'},m_cond:{p:'cond',n:'n144h54-m_cond'}}}};
+ART.romdtrain={bg:'rome-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1020,by:884},king:{n:'hall-king-back',x:1150,by:884},people:[{id:'pax',n:'n144h52-m_pax',x:1290,by:889,sw:79},{id:'cond',n:'n144h54-m_cond',x:1410,by:889,sw:80}],npcS:{m_pax:{p:'pax',n:'n144h52-m_pax'},m_cond:{p:'cond',n:'n144h54-m_cond'}}}};
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -385,29 +385,28 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
    rchk: 床の帯 y≥848(板の継ぎ目 884・908・936)。足もと y=908。係員はカウンターの向こう(カウンター天板 y=572 で切る)。1人目は右のカウンター(x=1130)・2人目(となり)は真ん中のカウンター(x=770) */
 ART.rhotel={bg:'rovaniemi-hotel-room-bit.png',mode:'wide',cast:'room',walkH:264,base:928,lulu:480,king:620,nosuit:1,npc:{x:960,px:24},fx:'',
  npcS:{r_hfront:'n153h114-guide',r_nguest:'n131s-rvn-blanket'},npcZ:{r_hfront:1.25,r_nguest:6},   /* 夜の旅行者(毛布の人。頭25px×6=150px=キングの頭140pxの1.07倍。粒は整数倍のまま) */
- strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:8,fw:1536,fh:352,step:.6},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
-ART.rsanta={bg:'rovaniemi-santa-office-bit.png',mode:'wide',cast:'room',walkH:264,base:892,dir:-1,lulu:1210,king:1360,nosuit:1,npc:{x:950,px:24},fx:'',
- /* 2026-12-16 キング指摘: サンタはちびにしない。n144-r_santa(31×45・頭25px幅)を整数7倍=217×315(頭の高さ=帽子の上端〜ひげの下 約175px・幅175px=キング(room-king-idle の頭 高さ134px・幅131px)の約1.3倍。キング以上でちびにしない)。
-    足もとは赤い椅子の脚の線 y=840(ラグ y816〜900の中)・椅子の前(x=935)に立つ。ふたりは今までどおり右の机の前(足もと892) */
- npcS:{r_santa:'n144-r_santa'},npcZ:{r_santa:7},npcP:{r_santa:{x:935,by:840}},
- strips:[{img:'rovaniemi-santa-fire-strip.png',x:436,y:596,n:4,fw:200,fh:108,step:.18}]};
+ strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:16,fw:1536,fh:352,step:.3},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
 ART.rchk={bg:'rovaniemi-airport-counter-bit.png',mode:'wide',cast:'room',walkH:264,base:908,dir:-1,lulu:1000,king:1140,suit:1250,npc:{x:1130,px:12,top:420,clip:572},fx:'',
  npcS:{r_ck1:'n139h114-desk_ow',r_ck2:'n139h114-desk_star'},npcP:{r_ck1:{x:1130,top:420},r_ck2:{x:770,top:420}}};
-/* タスク250(キング 2026-12-16): ロヴァニエミの背景4枚(おちゃが実写真から描き直した完成素材。加工しない): 保安検査場(rsec)・ギフトショップ Napapiirin Lahja(rshop)・レストラン Ahkio(rahk)・出発ゲート(rgate)。いずれも正面の壁+まっすぐな床。
-   足もとの線は背景を測った壁と床の境(保安 y≈736・ギフト y≈726・Ahkio 床の板の始まり y≈771・ゲート 窓下の枠 y≈736)に合わせ、その少し下(+6px)に足裏を置く(指示書の「720/700」は目安。実測と食い違う分は完了報告に記載)。
-   人物は室内の大きさ(キング248px・頭140px)。スタッフは頭114pxの絵を npcZ 1.25 で頭142px(キングの1.02倍)にそろえる。ルルが左・キングが右(右から歩いて入る)。
-   別素材(ovl): 保安=トレーとバッグ(ベルトの上を左から右へ流れて、機械の口 x=700 で消える。1/3の最近傍)・Ahkio=サーモンスープ(カウンターの上。1/5の最近傍。湯気だけ小さく揺れる)・ゲート=窓の外の雪(窓ガラスの外側だけに型紙 rovaniemi-gate-snow-glassmask.png で切り抜く。室内には降らない。0.35秒ごとに整数画素ずらして瞬く)。 */
-ART.rsec={bg:'rovaniemi-security-bit.png',mode:'wide',cast:'room',walkH:264,base:742,dir:-1,lulu:1150,king:1290,nosuit:1,npc:{x:1010,px:24},fx:'',
+/* タスク251(キング 2026-12-16): ロヴァニエミの背景5枚を、おちゃが実写真から描き直した完成素材(v2・v4)に入れ替え(加工しない): 保安検査場(rsec)・ギフトショップ Napapiirin Lahja(rshop)・レストラン Ahkio(rahk)・出発ゲート(rgate)・サンタの部屋(rsanta。v4=暖炉・ツリー・ガーランドあり。炎は描かれていない)。いずれも正面の壁+まっすぐな床。
+   足もとの線は指示書の数値どおり: 保安 y=720(テーブル・装置の脚の底)・ギフト y=780(床の境目)・Ahkio y=875(テーブル・椅子の脚の底 870〜880)・ゲート y=875(870〜880)・サンタ y=830(ラグ上端 820付近〜椅子の脚)。
+   人物は室内の大きさ(キング248px・頭140px)。スタッフは頭114pxの絵を npcZ 1.25 で頭142px(キングの1.02倍)にそろえる(巨大化・ちび化しない)。サンタは頭をキング以上(npcZ 1.2 で頭174px=1.24倍)。ルルが左・キングが右(右から歩いて入る)。
+   別素材(ovl。指示書の数値): 保安=トレーとバッグ(幅340・トレーの底 y=642・中心 x=700 を通る。ベルトの上を左から右へ横に動き、機械の口 x=860 で消える)・ギフト=トムテ人形(66×144 を (700,496)。棚板に足をつけ、足もとを軸に上へいくほど大きくゆらゆら)・Ahkio=サーモンスープ(幅144・中心 x=768・器の底 y=662=中央テーブルの天板。湯気だけ揺れる)・ゲート=窓の雪(窓ガラスの中だけをゆっくり下へ流してループ。型紙 rovaniemi-gate-snow-glassmask-v2.png。看板・枠・室内には出ない)・サンタ=炎(200×225・中心 x=545・底 y=775 を暖炉の口に重ねて揺らす)。すべて最近傍(ぼかさない)・整数画素。 */
+ART.rsec={bg:'rovaniemi-security-v2.png',mode:'wide',cast:'room',walkH:264,base:720,dir:-1,lulu:1150,king:1290,nosuit:1,npc:{x:1010,px:24},fx:'',
  npcS:{r_sec1:'n139h114-sec_n1',r_sec2:'n139h114-sec_n2'},npcZ:{r_sec1:1.25,r_sec2:1.25},
- ovl:[{k:'tray',img:'rovaniemi-security-tray-bag.png',w:693,h:283,s:3,bot:612,x0:380,x1:700,t:10,over:0}]};
-ART.rshop={bg:'rovaniemi-giftshop-bit.png',mode:'wide',cast:'room',walkH:264,base:732,dir:-1,lulu:1020,king:1160,nosuit:1,npc:{x:640,px:24},fx:'',
- npcS:{r_shop1:'n145h114-z_shop',r_shop2:'n139h114-qr_checkin2'},npcZ:{r_shop1:1.25,r_shop2:1.25}};
-ART.rahk={bg:'rovaniemi-ahkio-bit.png',mode:'wide',cast:'room',walkH:264,base:778,dir:-1,lulu:1040,king:1180,nosuit:1,npc:{x:400,px:24},fx:'',
+ ovl:[{k:'tray',img:'rovaniemi-security-tray-bag-v2.png',w:640,h:236,dw:340,bot:642,x0:495,x1:860,t:10,over:0}]};
+ART.rshop={bg:'rovaniemi-giftshop-v2.png',mode:'wide',cast:'room',walkH:264,base:780,dir:-1,lulu:1020,king:1160,nosuit:1,npc:{x:640,px:24},fx:'',
+ npcS:{r_shop1:'n145h114-z_shop',r_shop2:'n139h114-qr_checkin2'},npcZ:{r_shop1:1.25,r_shop2:1.25},
+ ovl:[{k:'sway',img:'rovaniemi-giftshop-gnome-sprite.png',w:132,h:288,dw:66,x:700,bot:640,amp:6,per:2.4,over:0}]};
+ART.rahk={bg:'rovaniemi-ahkio-v2.png',mode:'wide',cast:'room',walkH:264,base:875,dir:-1,lulu:1040,king:1180,nosuit:1,npc:{x:400,px:24},fx:'',
  npcS:{r_waiter1:'n139h114-duty_staff',r_diner:'n153h114-guide',waiter:'n139h114-duty_staff'},npcZ:{r_waiter1:1.25,r_diner:1.25,waiter:1.25},
- ovl:[{k:'soup',img:'rovaniemi-ahkio-salmon-soup.png',w:812,h:903,s:5,cx:790,bot:572,steamH:263,bowlY:280,over:1}]};
-ART.rgate={bg:'rovaniemi-gate-bit.png',mode:'wide',cast:'room',walkH:264,base:742,dir:-1,lulu:900,king:1040,nosuit:1,npc:{x:580,px:24},fx:'',
+ ovl:[{k:'soup',img:'rovaniemi-ahkio-salmon-soup-v2.png',w:256,h:280,dw:144,cx:768,bot:662,steamH:80,over:0}]};
+ART.rgate={bg:'rovaniemi-gate-v2.png',mode:'wide',cast:'room',walkH:264,base:875,dir:-1,lulu:900,king:1040,nosuit:1,npc:{x:580,px:24},fx:'',
  npcS:{r_gate1:'n139h114-gate_agent',r_gate2:'n139h114-gate_agent2'},npcZ:{r_gate1:1.25,r_gate2:1.25},
- ovl:[{k:'snow',img:'rovaniemi-gate-snow-overlay.png',mask:'rovaniemi-gate-snow-glassmask.png',step:.35,off:[[0,0],[2,3],[-1,6],[3,2]],over:0}]};
+ ovl:[{k:'flow',img:'rovaniemi-gate-snow-overlay-v2.png',mask:'rovaniemi-gate-snow-glassmask-v2.png',y0:228,y1:604,v:24,over:0}]};
+ART.rsanta={bg:'rovaniemi-santa-office-v4.png',mode:'wide',cast:'room',walkH:264,base:830,dir:-1,lulu:1210,king:1360,nosuit:1,npc:{x:950,px:24},fx:'',
+ npcS:{r_santa:'n250h145-r_santa'},npcZ:{r_santa:1.2},
+ ovl:[{k:'flame',img:'rovaniemi-santa-fireplace-flame.png',w:128,h:144,cx:545,bot:775,dw:200,dh:225,over:0}]};
 /* ドーハ・スークの実画(タスク071): 人なしの背景(1536×960。文字は一切なし)。人物は mode:'wide' の前向きのキング・ルル(足もとの位置は同梱プレビューが正本)。相手(c_tea・c_man など)は今までのドット絵のまま、場面の既存の仕組みで出す。
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
@@ -562,6 +561,41 @@ ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-b
 /* タスク142: 歩いて入らない立ち絵の場面(dep)で、ふたりの頭が54pxのまま(hall-*)の場面は、ふたりを大きい後ろ姿(tk-、既存の絵)×1.3(頭140px)にし、話し相手も頭140pxの倍率にする。並びはキング+12・ルル=キング−160 */
 Object.keys(ART).forEach(function(id){var c=ART[id],D=c&&c.dep;if(!D||!D.king||D.king.n!=='hall-king-back'||D.king.h||D.clerk||ART_NOBIG142[id])return;
  D.big2=1;var kx=D.king.x+12,by=D.king.by;D.king={n:TKG,x:kx,by:by,w:177,h:298,sh:100};D.lulu={n:TLU,x:kx-160,by:by,w:170,h:267,sh:84};artBigLay(D)});
+/* タスク252(キング指摘 2026-12-16): 人物の大きさと背景の合わせ方を全場面で見直す。
+   基準(1か所): ふたり(キング)の頭は ARTSZ252.std=140.5px(tk- の後ろ姿 177×298。頭の高さ=帽子の上端〜あご)。足もとは、その背景の床のライン(テスト test_size252 が測る、背景ごとに1本の値(同じ背景なら ±6px))。
+   話し相手・背景の人・窓口の向こうの人は、キングの頭に対する比(タスク237の表)で決まるので、キングの頭を標準にそろえればそろう。
+   原因: 窓口の係官つきの場面(clerk)と、tk- の大きさ指定なしの dep 場面は、タスク142・159の「頭140pxにそろえる」から漏れ、古い小さい大きさ(頭54・108・113・117px)のまま残っていた
+        (同じ背景 athens-arrival で 54/113/140px の3種類・nairobi-baggage は 54px だが doha-baggage は 140px、など)。
+   直し方: 下の ARTSZ252.exempt に理由つきで書いた場面以外は、すべて標準の大きさ・並び(キング+0・ルル=キング−160)にする。恒常テスト tests/test_size252.py が、全場面のキングの頭(標準±10%)と足もと(背景の床の線)を測る。 */
+var ARTSZ252={std:140.5,band:.1,
+ king:{n:TKG,w:177,h:298,sh:100},lulu:{n:TLU,w:170,h:267,sh:84},
+ /* 標準にしない場面(理由つき。値は測った頭px。テストが値を固定して、黙って変わらないようにする) */
+ exempt:{sage:[54,'賢者の広間: 広い広間を玉座の奥まで見渡す場面で、ふたりは遠くを歩いて入る小さい姿(タスク222のキング決定の賢者の広間)'],
+  ticket:[108,'冒頭の窓口(チケット売り場): すでに作った冒頭3場面は作り直さない(キング 2026-11-11)'],
+  immig:[70,'ナイロビの入国審査: 窓口の列を奥まで見渡す前向きの場面。奥の列と同じ遠近(要判断・報告書)'],
+  cabinseat:[254.6,'機内の座席の近景(座った上半身。タスク063)'],
+  eikai:[117.5,'ナイロビの英会話カフェ: 丸テーブルの手前の席に座る後ろ姿(座る場面)'],
+  school:[164.4,'英語スクールの教室: 机が大きく見えないよう人物を大きく(タスク213 キング決定)']}};
+(function(){var X=ARTSZ252;
+ function isStd(K){return K&&K.w===X.king.w&&K.h===X.king.h}
+ function conv(K0,L0,id){var kx=K0.x,lx=L0?L0.x:kx-160;if(K0.n==='hall-king-back'&&!K0.h)kx+=12;   /* 従来の big 変換(タスク142)と同じ: 小さい hall- の絵はキング+12 */
+  if(!L0||kx-lx<160)lx=kx-160;else if(L0.n==='hall-lulu-back'&&!L0.h)lx=kx-160;
+  var K={n:X.king.n,x:kx,by:K0.by,w:X.king.w,h:X.king.h,sh:X.king.sh},L={n:X.lulu.n,x:lx,by:L0?L0.by:K0.by,w:X.lulu.w,h:X.lulu.h,sh:X.lulu.sh};
+  ['rx','bx','shF'].forEach(function(k){if(K0[k]!=null)K[k]=K0[k];if(L0&&L0[k]!=null)L[k]=L0[k]});
+  var tk=K0.n===TKG,oldH=(tk?108:54)*(K0.h?K0.h/(tk?229:114):1);K.f252=Math.round(X.std/oldH*1000)/1000;return [K,L]}
+ /* キングが標準になったぶん、同じ場面の人(背景の人・立つ人・座る人・手荷物の旅行者・係員)も同じ倍率で大きくする(キングとの比を変えない)。窓口の向こうの人(clerk)は窓口の高さで決まるので別(zs) */
+ function scaleCast(c,f){if(!f||Math.abs(f-1)<.005)return;
+  var D=c.dep,H=c.hall;
+  var kby=(D&&D.king&&D.king.by)||(H&&H.king&&H.king.by)||884;
+  function sz(q){if(q&&typeof q==='object'&&q.n&&!q.p&&q.by!=null&&!q.s252){q.s252=1;var z0=q.z||1,hp=artNHead(q.n),z1=z0*f;   /* s252: 場面どうしで共有している人(LOUNGEPPL など)を二重に拡大しない */
+    if(hp&&q.by<kby-150&&hp*z1>118)z1=118/hp;   /* 窓口・カウンターの向こう(キングより150px超奥)の人は、頭を 118px までにする(タスク237の基準: 奥なのに大きい頭にしない) */
+    q.z=Math.round(z1*1000)/1000;if(q.sw)q.sw=Math.round(q.sw)}}
+  if(D){(D.people||[]).forEach(sz);for(var k in (D.npcS||{}))sz(D.npcS[k])}
+  if(H){if(H.trav)sz(H.trav);if(H.staff&&H.staff.n)sz(H.staff);else if(H.staff&&H.staff.z)H.staff.z=Math.round(H.staff.z*f*1000)/1000}
+  [c.trav,c.staff,c.wet].forEach(function(q){if(q&&q.n)sz(q)})}
+ Object.keys(ART).forEach(function(id){var c=ART[id];if(!c||X.exempt[id]||/^sch_/.test(id))return;
+  var D=c.dep;if(D&&D.king&&!isStd(D.king)&&(D.king.n===TKG||D.king.n==='hall-king-back')){var r=conv(D.king,D.lulu,id);D.king=r[0];D.lulu=r[1];D.big2=D.big2||1;D.std252=1;scaleCast(c,r[0].f252);if(!D.noLay252)artBigLay(D)}
+  var H=c.hall;if(H&&H.king&&!H.sage&&!isStd(H.king)&&(H.king.n===TKG||H.king.n==='hall-king-back')&&id!=='nroom'){var r2=conv(H.king,H.lulu,id);H.king=r2[0];H.lulu=r2[1];H.std252=1;scaleCast(c,r2[0].f252)}})})();
 /* 商人(タスク124): 6都市の街の背景(各都市のカフェ・屋台と同じ背景と、ルル・キングの位置)に、商人(t-merchant-front)を足した場面。ルルが右寄り(x>900)なら商人は左、そうでなければ右 */
 var MRCH={nyc_ev_merchant:'nyccafe',bkk_ev_merchant:'bkkcafe',rom_ev_merchant:'romcafe',lon_ev_merchant:'loncafe',ath_ev_merchant:'athcafe',zur_ev_merchant:'zurcafe'};
 (function(){Object.keys(MRCH).forEach(function(v){var bn=MRCH[v],b=ART[bn];if(!b||!b.dep)return;var d=b.dep,o={},od={};for(var k in b)o[k]=b[k];for(var k2 in d)od[k2]=d[k2];
@@ -674,7 +708,6 @@ function ARTframe(S,A0,dt){
  if(cf.hall){artPeople(cf.people,exi);if(cf.bartender&&cf.bartender.n&&exi[cf.bartender.n])artClerk(cf.bartender,exi);artHall(cf.hall,exi,S);return true}   /* バーテンダー(077b)はカウンターの向こう。ルル・キングより先(奥)に描く */
  if(cf.tk){artTicket(cf.tk,exi,S);return true}
  if(cf.fx==='night')artFxNight();else if(cf.fx==='hotel')artFxHotel();
- (cf.fxs||[]).forEach(function(f){artFx(f,te,bg)});   /* 2026-12-16: 人物より奥に重ねる動く別素材(ベルトの荷物・窓の外の雪)。dep を使わない場面用 */
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
  /* 窓口の係官(入国審査): 頭と肩だけ見せる(窓口の台の高さで切る)。話し相手の窓口は、話すとき小さくうなずいて「…」を出す。そのほかの窓口もゆっくり小さく動く */
  if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null;
@@ -690,10 +723,9 @@ function ARTframe(S,A0,dt){
  if(cf.vbubble&&!cf.booths&&SAYN240()&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
- var NCL=(cf.npcP&&sk&&cf.npcP[sk]&&cf.npcP[sk].clip!=null)?cf.npcP[sk].clip:(cf.npc&&cf.npc.clip);   /* 2026-12-16: カウンター越しにするかを話し相手ごとに(npcP[キー].clip。0=立つ人) */
- if(spr&&NCL){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
+ if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=ctop+(SAYN240()&&Math.floor(t*6)%2?-3:0),cx3=(TP&&TP.x!=null?TP.x:cf.npc.x)+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
-  ca.drawImage(spr,0,0,cw,(NCL-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,NCL-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
+  ca.drawImage(spr,0,0,cw,(cf.npc.clip-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,cf.npc.clip-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
  else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
   var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6*nz2);if(nz2!==1)artSprH(spr,spx,spy,Math.round(spr.naturalHeight*nz2),false);else artSpr(spr,spx,spy,false);if(SAYN240())artBubble(spx+Math.round(spw*nz2*.3),spy-Math.round(spr.naturalHeight*nz2)-18)}
@@ -771,7 +803,9 @@ function artShadowP(cx,by,sw){ca.fillStyle='rgba(68,70,82,.62)';for(var r=0;r<9;
 function artSwayD(ph,per){return Math.floor(t*(per||1.1)+(ph||0))%2?3:0}
 /* 荷物受け取りの旅行者。ベルトの右端の横。絵が読めないときは SP.traveler(コードで描いたドット絵)で同じ高さに描く */
 function artTrav(T){var im=artImg('npc/'+T.n+'.png');
- if(!im.bad&&artOKimg(im)){artShadowP(T.x,T.by,T.sw);artSway(im,T.x,T.by,artSwayD(.7,.9));return}
+ if(!im.bad&&artOKimg(im)){var z=T.z||1;   /* タスク252: z=キングの頭の標準にそろえる倍率 */
+  if(z!==1){artShadowP(T.x,T.by,Math.round(T.sw*z));artSwayZ(im,T.x,T.by,artSwayD(.7,.9),Math.round(im.naturalWidth*z),Math.round(im.naturalHeight*z));return}
+  artShadowP(T.x,T.by,T.sw);artSway(im,T.x,T.by,artSwayD(.7,.9));return}
  var sp=SP[T.sp||'traveler'],m=sp&&sp.m&&sp.m[0];if(!m)return;var nm=m[0],px=Math.max(1,Math.round(126/nm.length));
  artShadowP(T.x,T.by,T.sw);artSpA(nm,m[1],Math.round(T.x-nm[0].length*px/2),T.by-nm.length*px,px,0)}
 /* 人なし背景の場面に置く旅行者。list=[{n:'t-safari-front',x:足もとの中心,by:足もとの高さ,sw:影の幅,sit:座り(影なし。座面に足が着く)}]。端の位置に置くのは場面を入れる側 */
@@ -988,16 +1022,7 @@ function artFx(f,te,bg){var im=f.img?artImg(f.img):null,i,k;
  else if(f.k==='clock'){var cn=Math.floor(t/f.every);for(i=0;i<f.c.length;i++){var fc=(cn+(f.off[i]||0))%f.n;ca.drawImage(im,fc*f.fw,0,f.fw,f.fh,f.c[i][0]-f.fw/2,f.c[i][1]-f.fh/2,f.fw,f.fh)}}
  else if(f.k==='shuttle'){   /* ベルトの上の荷物1個。左のカウンターの奥から出て右のカウンターの奥へ消え、wait 秒あいてまた出てくる */
   var W=f.x1-f.x0+f.w,mv=W/f.v,u=(te%(mv+f.wait))*f.v;if(u>W)return;
-  ca.save();ca.beginPath();ca.rect(f.x0,f.by-f.h-4,f.x1-f.x0,f.h+8);ca.clip();if(f.sc)ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h,f.w,f.h);else ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h);ca.restore()}
- else if(f.k==='soup'){   /* 2026-12-16 ロヴァニエミ Ahkio: 湯気つきスープ(別素材)。器は動かさず、湯気(上の steam 画素ぶん)だけ左右にゆっくり揺らす。NEAREST。w=表示の幅・x=中心・by=器の底 */
-  var iw=im.naturalWidth,ih=im.naturalHeight,sw=f.w,sh=Math.round(ih*sw/iw),cut=f.steam||270,cs=Math.round(cut*sw/iw),sx0=Math.round(f.x-sw/2),sy0=f.by-sh,off=Math.round(Math.sin(te*2.1)*(f.amp||3));
-  ca.drawImage(im,0,cut,iw,ih-cut,sx0,sy0+cs,sw,sh-cs);ca.drawImage(im,0,0,iw,cut,sx0+off,sy0,sw,cs)}
- else if(f.k==='twinkle'){   /* 2026-12-16 ロヴァニエミ ゲート: 窓の外の雪(1536×960の透過)。素材の粒だけを使い、コマごとに粒の一部だけを出して「チラチラ」させる(素材にない場所には出さない=室内側に雪が出ない)。n コマ・every 秒ごと */
-  if(!f._v){f._v=[];try{var W0=im.naturalWidth,H0=im.naturalHeight,o0=document.createElement('canvas');o0.width=W0;o0.height=H0;var g0=o0.getContext('2d');g0.drawImage(im,0,0);var d0=g0.getImageData(0,0,W0,H0).data;
-   for(var vk=0;vk<f.n;vk++){var c1=document.createElement('canvas');c1.width=W0;c1.height=H0;var g1=c1.getContext('2d'),id1=g1.createImageData(W0,H0),d1=id1.data;
-    for(var yy=0;yy<H0;yy++)for(var xx=0;xx<W0;xx++){var ii=(yy*W0+xx)*4;if(d0[ii+3]===0)continue;var hh=(((xx/f.cell|0)*73856093)^((yy/f.cell|0)*19349663))>>>0;if(((hh>>>3)+vk)%f.n<f.keep){d1[ii]=d0[ii];d1[ii+1]=d0[ii+1];d1[ii+2]=d0[ii+2];d1[ii+3]=d0[ii+3]}}
-    g1.putImageData(id1,0,0);f._v.push(c1)}}catch(e){f._v=null}}
-  if(f._v&&f._v.length)ca.drawImage(f._v[Math.floor((te+(f.ph||0))/f.every)%f._v.length],0,0);else ca.drawImage(im,0,0)}
+  ca.save();ca.beginPath();ca.rect(f.x0,f.by-f.h-4,f.x1-f.x0,f.h+8);ca.clip();ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h);ca.restore()}
  else if(f.k==='queue'){   /* トレイ(と中身)が列でベルトを流れる。x0〜x1の外は描かない(機械に入る・出てくる)。large=112×96のコマ(トレイの底は y=86)、small=88×60のコマ(底は y=58) */
   var L=f.x1-f.x0+f.gap,p;ca.save();ca.beginPath();ca.rect(f.x0,f.by-100,f.x1-f.x0,104);ca.clip();
   for(i=0;i<f.items.length;i++){var it=f.items[i],sm=it.s?1:0,cw=sm?88:112,ch=sm?60:96,bt=sm?58:86;
@@ -1070,18 +1095,28 @@ function artCup(C){
  var h=Math.round(f*40/4)*4;
  if(h>0){artR('#6b3f23',bx+8,top+52-h,80,h);artR('#8f5a34',bx+8,top+52-h,80,4)}   /* コーヒー。h=0〜40 */
  if(f>.05){var ph;for(i=0;i<2;i++){ph=(Math.floor(t*1.5)+i*2)%4;ca.globalAlpha=.5;artR('#fff',bx+28+i*28+(ph%2)*4,top-14-ph*6,8,8)}ca.globalAlpha=1}}
-/* タスク250: 背景に重ねる別素材(ovl)。over=0 は人の後ろ(奥)、over=1 は人の前。すべて最近傍(ぼかさない)・整数画素。時間だけで動く。
-   k:'tray' ベルトの上を左(x0)から右(x1)へ流れ、機械の口(x1)で切れて消える(1/s・周期 t 秒・4px単位)/ k:'soup' カウンターの上のスープ(1/s。湯気だけ 0.6秒ごとに 2px 揺れる)/
-   k:'snow' 窓の外の雪(型紙 mask の白い所だけに残す。step秒ごとに off の整数画素ずれた1枚へ)。 */
+/* タスク250・251: 背景に重ねる別素材(ovl)。over=0 は人の後ろ(奥)、over=1 は人の前。すべて最近傍(ぼかさない)・整数画素。時間だけで動く。
+   k:'tray'  ベルトの上を左(x0)から右(x1)へ横に流れ、機械の口(x1)で切れて消える(幅 dw・底 bot・周期 t 秒・4px単位)。中心 x=700 を通る。
+   k:'sway'  棚の上のトムテ人形(幅 dw・左端 x・底 bot)。足もとを軸に、上へいくほど大きく左右へゆらゆら(per 秒周期・最大 amp px。4px幅の横縞ごとにずらす=ぼかさない)。
+   k:'soup'  カウンターの上のスープ(幅 dw・中心 cx・器の底 bot)。湯気(上の steamH 行)だけ 0.6秒ごとに2px揺れる。
+   k:'flow'  窓の外の雪。素材(窓の範囲だけ)を、窓ガラス y0〜y1 の中でゆっくり下へ(v px/秒)流してループ。型紙 mask の白い所だけに残す(看板・枠・室内には出ない)。
+   k:'flame' 暖炉の炎(幅 dw・高さ dh・中心 cx・底 bot)。0.16秒ごとに4通りの形(高さ・幅・横ずれ)へ切りかえて揺らす。底は動かさない。 */
 var ARTSNOW={};
 function artOvl(cf,over,te){var L=cf.ovl;if(!L)return;for(var i=0;i<L.length;i++){var q=L[i];if(!!q.over!==!!over)continue;var im=artImg(q.img);if(im.bad||!artOKimg(im))continue;
-  if(q.k==='tray'){var dw=Math.round(q.w/q.s),dh=Math.round(q.h/q.s),ph=(t%q.t)/q.t,x=Math.round((q.x0-dw+ph*(q.x1-q.x0+dw))/4)*4;
+  if(q.k==='tray'){var dw=q.dw,dh=Math.round(q.h*q.dw/q.w),ph=(t%q.t)/q.t,x=Math.round((q.x0-dw+ph*(q.x1-q.x0+dw))/4)*4;
    ca.save();ca.beginPath();ca.rect(q.x0,0,q.x1-q.x0,AH);ca.clip();ca.drawImage(im,0,0,q.w,q.h,x,q.bot-dh,dw,dh);ca.restore()}
-  else if(q.k==='soup'){var dw2=Math.round(q.w/q.s),x0=Math.round(q.cx-dw2/2),y0=q.bot-Math.round(q.h/q.s),sh=Math.round(q.steamH/q.s),by=Math.round(q.bowlY/q.s),ph2=Math.floor(t/.6)%2;
-   ca.drawImage(im,0,q.bowlY,q.w,q.h-q.bowlY,x0,y0+by,dw2,Math.round((q.h-q.bowlY)/q.s));ca.drawImage(im,0,0,q.w,q.steamH,x0+(ph2?2:0),y0-(ph2?2:0),dw2,sh)}
-  else if(q.k==='snow'){var mk=artImg(q.mask);if(mk.bad||!artOKimg(mk))continue;var f=Math.floor(t/q.step)%q.off.length,c=ARTSNOW[q.img+f];
-   if(!c){c=document.createElement('canvas');c.width=AW;c.height=AH;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,q.off[f][0],q.off[f][1]);g.globalCompositeOperation='destination-in';g.drawImage(mk,0,0);ARTSNOW[q.img+f]=c}
-   ca.drawImage(c,0,0)}}}
+  else if(q.k==='sway'){var sdw=q.dw,sdh=Math.round(q.h*q.dw/q.w),top=q.bot-sdh,sl=4,sy;
+   for(sy=0;sy<sdh;sy+=sl){var hh=Math.min(sl,sdh-sy),k=1-(sy+hh/2)/sdh,dx=Math.round(Math.sin(t*6.2832/q.per)*q.amp*k*k),sy0=Math.round(sy*q.h/sdh),sh0=Math.max(1,Math.round(hh*q.h/sdh));
+    ca.drawImage(im,0,sy0,q.w,sh0,q.x+dx,top+sy,sdw,hh)}}
+  else if(q.k==='soup'){var sc=q.dw/q.w,dh2=Math.round(q.h*sc),x0=Math.round(q.cx-q.dw/2),y0=q.bot-dh2,ph2=Math.floor(t/.6)%2,sth=Math.round(q.steamH*sc),by=sth;
+   ca.drawImage(im,0,q.steamH,q.w,q.h-q.steamH,x0,y0+by,q.dw,dh2-by);ca.drawImage(im,0,0,q.w,q.steamH,x0+(ph2?2:0),y0-(ph2?2:0),q.dw,sth)}
+  else if(q.k==='flow'){var mk=artImg(q.mask);if(mk.bad||!artOKimg(mk))continue;var H=q.y1-q.y0,c=ARTSNOW[q.img];
+   if(!c){c=document.createElement('canvas');c.width=AW;c.height=H;ARTSNOW[q.img]=c;c.mk=document.createElement('canvas');c.mk.width=AW;c.mk.height=H;var mg=c.mk.getContext('2d');mg.imageSmoothingEnabled=false;mg.drawImage(mk,0,q.y0,AW,H,0,0,AW,H);c.st=-1}
+   var d=Math.floor(t*q.v)%H;if(c.st!==d){c.st=d;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';g.clearRect(0,0,AW,H);
+    g.drawImage(im,0,q.y0,AW,H-d,0,d,AW,H-d);g.drawImage(im,0,q.y0+H-d,AW,d,0,0,AW,d);g.globalCompositeOperation='destination-in';g.drawImage(c.mk,0,0)}   /* 窓の範囲を下へ d px ずらし、はみ出した分は上から入れる(ループ) */
+   ca.drawImage(c,0,q.y0)}
+  else if(q.k==='flame'){var fm=[[0,0,0],[-6,-10,3],[4,-4,-3],[-4,6,2]][Math.floor(t/.16)%4],fw=q.dw+fm[0],fh=q.dh+fm[1];   /* [幅の差,高さの差,横ずれ] */
+   ca.drawImage(im,0,0,q.w,q.h,Math.round(q.cx-fw/2+fm[2]),q.bot-fh,fw,fh)}}}
 /* 背景に重ねる小さな動き(タスク051)。strips=[{img,x,y,n,fw,fh,step}]。NEARESTの粒のまま(拡大縮小しない)。会話の進み方にはかかわらず、時間だけで切り替わる */
 /* strips の絵の名前。imgs=[...] があるときは、場面に入るたびに決めた乱数(ARTRND)で1枚を選ぶ(img だけのときは従来どおり) */
 function artStripSrc(q){return q.imgs?q.imgs[ARTRND%q.imgs.length]:q.img}

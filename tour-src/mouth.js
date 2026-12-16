@@ -328,7 +328,7 @@ function mthRecGo(mo,onLive,onDone){
 function mthRecCue(on){
  try{clearPanel();if(!on)return;var c=el('div','mtRec209');c.setAttribute('role','img');c.setAttribute('aria-label','mic');c.appendChild(el('i','ring'));c.appendChild(el('span','ic','🎤'));panel.appendChild(c)}catch(e){}}
 function mthStep1(){   /* タスク209: 紙を読む。先に ①マイクを開く(静かなうちに雑音を測る) ②先生「Listen, then copy me!」③お手本(紙の全文) ④言い終わった瞬間に録音開始 */
- mthStep('copy');mthCardSent();mthOvWarm('after');
+ mthStep('copy');mthCardSent();if(!MTH.rec209.noOv)mthOvWarm('after');   /* 2026-12-16: カールの練習は重ね聞きをしない(noOv)ので、重ね聞きの用意もしない */
  var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=mthMicOpen();
  later(MTH.rec209.leadMs,function(){if(!MT||G.sid!==sd)return;
   mthLine(MTH.lines.copy,function(){if(!MT||G.sid!==sd)return;
@@ -350,6 +350,7 @@ function mthRecDone(r){
    MT.mic=mthMicOpen();mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}
   mthStore('after',null);later(300,mthFin);return}   /* 上限を超えたら、その声は使わず先へ(止まらない) */
  MT.bad=0;mthStore('after',r);
+ if(MTH.rec209.noOv){later(MTH.rec209.beatMs,function(){if(MT&&G.sid===sd)mthFin()});return}   /* 2026-12-16(KING): 重ね聞きをやめた。話し終えたら一拍おいて、そのまま終わる(カールの小話へ) */
  later(MTH.rec209.beatMs,function(){   /* 一拍 → 先生の一言 → 重ね聞き(突然に鳴らさない) */
   if(!MT||G.sid!==sd)return;mthStep('cue');
   mthLine(MTH.lines.listen,function(){if(!MT||G.sid!==sd)return;later(MTH.rec209.cueMs,function(){if(!MT||G.sid!==sd)return;mthStep('ov');mthOverlay('after',mthAgain)})})})}

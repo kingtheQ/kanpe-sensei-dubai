@@ -298,7 +298,7 @@ var OM198=(function(){
    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onNode(s.id)}})});
   st.lpos=-2;
   /* キングとルル・乗り物 */
-  st.king=actor(gAct);st.lulu=actor(gAct);
+  st.king=actor(gAct);st.lulu=actor(gAct);st.lulu.g.setAttribute('class','om-actor om-lulu');
   st.veh=E('g',{'class':'om-veh',opacity:0},gAct);
   st.first=false;
   return true}

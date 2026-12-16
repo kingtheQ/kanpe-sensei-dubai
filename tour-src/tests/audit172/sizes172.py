@@ -14,7 +14,9 @@ NPC.update((_t['art'].split('/')[-1], _TD.HEAD[_t['id']]) for _t in _TD.TEACHERS
 # タスク237(2026-12-14): 背景の人も含めて全場面を測るため、絵を目で見て測った頭px(帽子の上端〜あご。後ろ向きはえりまで)を足した
 NPC237 = {'w-back-backpacker': 48, 'w-back-man-thobe': 52, 'w-back-woman-hijab': 54, 'w-back-man-suit-1': 44, 'w-back-maasai': 48,
           't-backpacker-front': 56, 'o-front-officer-green-passport': 58, 'hgate-staff-st-m': 108, 'hgate-staff-ow-f': 108, 'ca-front': 102, 't-cafe-java': 132,
-          'tk-desk-rtw-f': 114, 'hall-sage': 62}   # tk-desk-rtw-f は desk_star(h114)と同じ形の青い制服。hall-sage は賢者(帽子の上端〜ひげの下)
+          'tk-desk-rtw-f': 114, 'hall-sage': 62,
+          'o-front-woman-blonde-coat': 112,   # タスク252: main の ARTNHEAD(112)と同じ値。表から漏れていて測定の外だった
+          'n144-r_santa': 25}   # タスク252: サンタ(31×45・頭25px幅。整数7倍で描く)。素材の頭の値   # tk-desk-rtw-f は desk_star(h114)と同じ形の青い制服。hall-sage は賢者(帽子の上端〜ひげの下)
 NPC.update(NPC237)
 LO, HI, DY = 1.0, 1.1, 60
 EPS = .005      # 測定の丸め(NEAREST の整数拡大・息の上下)で頭の比・全身比が最大 ±0.005 ぶれるため、判定の端にだけ許す(タスク201)

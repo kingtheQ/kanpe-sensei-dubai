@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """恒常テスト: ロヴァニエミ背景3枚(ビット感・平面版)の差し替え(キング実機指摘 2026-12-15夜)。
 使い方: python3 -I -B tour-src/tests/test_rovaniemi_bit1215.py   (先に python3 tour-src/build.py)
-  ホテルの部屋(rhotel)=rovaniemi-hotel-room-bit.png / サンタの部屋(rsanta)=rovaniemi-santa-office-bit.png / 空港チェックインカウンター(rchk)=rovaniemi-airport-counter-bit.png
+  ホテルの部屋(rhotel)=rovaniemi-hotel-room-bit.png / 空港チェックインカウンター(rchk)=rovaniemi-airport-counter-bit.png
+  (2026-12-16 タスク251: サンタの部屋は v4 に入れ替えた=背景・炎は test_rovaniemi_bg1216.py。オーロラの別素材は 16コマ・色の帯が流れる版に作り直した)
 (1) 背景3枚: 1536×960・指示書の版そのもの(画素のハッシュ)・旧版(斜め・ビット感不足の平面)を使わない・コード側の結びつき(rvn_hotel/santa/checkin → 3つの絵)
 (2) ホテル: 雪(別素材・16コマ)はガラスの範囲だけ・背景に雪やオーロラは描かない(壁・ベッドの領域が背景と一致)・オーロラは別素材で 鮮やかなエメラルドグリーン・
     3段階(うすい<ふつう<濃い)・コマごとに色が動く・空の画素だけ(木・枠の手前に出ない)・場面に入るたびにランダム(3段階とも出る)
-(3) サンタの部屋: 暖炉の炎は別素材(4コマ・ゆらぐ)・暖炉の口の外は背景と一致・サンタの頭はキングの頭の 1.00〜1.10 倍・声はおじさん(男声・ピッチ低め)で速さ .8 以下
+(3) サンタ: サンタの絵・声(男声・ピッチ低め)で速さ .8 以下(炎・背景は test_rovaniemi_bg1216.py)
 (4) 足裏: ルル・キング・相手の足もとが床の帯の中(ホテル y≥896・サンタ ラグ y816〜900・カウンター y≥848)で、決めた線(928 / 892 / 908)にある
 (5) 3場面×2本(hotel1/2・santa1/2・checkin1/2)が絵で出て、JSエラー0
 マイク・実機の見え方・実機の声は確認できない。"""
@@ -24,7 +25,7 @@ def chk(name, ok, val=''):
 def img(n): return Image.open(os.path.join(ART, n)).convert('RGBA')
 def rgb(n): return np.array(img(n).convert('RGB')).astype(int)
 
-BG = {'hotel': 'rovaniemi-hotel-room-bit.png', 'santa': 'rovaniemi-santa-office-bit.png', 'chk': 'rovaniemi-airport-counter-bit.png'}
+BG = {'hotel': 'rovaniemi-hotel-room-bit.png', 'chk': 'rovaniemi-airport-counter-bit.png'}
 # 指示書(README-指示書.md)といっしょに届いた3枚の画素のハッシュ(sha256 の先頭16桁。画素=RGB の生バイト)。差し替えられたら落ちる
 def pix_hash(n): return hashlib.sha256(np.array(img(n).convert('RGB')).astype('uint8').tobytes()).hexdigest()[:16]
 EXPECT = json.load(open(os.path.join(HERE, 'fixtures', 'rovaniemi-bit1215-hash.json'), encoding='utf-8'))
@@ -35,18 +36,18 @@ for k, n in BG.items():
     chk('背景 %s は指示書の版(画素のハッシュが一致)' % n, pix_hash(n) == EXPECT[k], (pix_hash(n), EXPECT[k]))
 artjs = open(os.path.join(ROOT, 'tour-src/art.js'), encoding='utf-8').read()
 bldpy = open(os.path.join(ROOT, 'tour-src/build.py'), encoding='utf-8').read()
-for k, aid in [('hotel', 'rhotel'), ('santa', 'rsanta'), ('chk', 'rchk')]:
+for k, aid in [('hotel', 'rhotel'), ('chk', 'rchk')]:
     m = re.search(r"^ART\.%s=\{bg:'([^']+)'" % aid, artjs, re.M)
     chk('ART.%s の背景は %s' % (aid, BG[k]), bool(m) and m.group(1) == BG[k], m and m.group(1))
 # 旧版(旧・斜め/ビット感不足の平面/旧・質素なカウンター)の名前を、この3場面の結びつきに使わない
 old_names = ['rovaniemi-hotel-room-v', 'rovaniemi-santa-office-v', 'rovaniemi-airport-counter-v', 'rovaniemi-hotel-igloo', 'rovaniemi-postoffice-v1.png']
 seg = artjs[artjs.index('ART.rhotel='):artjs.index('ART.rchk=')]
-chk('rhotel・rsanta は旧版の背景名を使わない', not any(o in seg for o in old_names[:4]))
+chk('rhotel は旧版の背景名を使わない', not any(o in seg for o in old_names[:4]))
 m = re.search(r"function artIdFor\(S\)\{var v=String\(S&&S\.vid\|\|''\);if\(v==='rvn_ev_shop2'\)return'rsouv';return ([^}]+)\}", bldpy)
 idfor = m.group(1) if m else ''
 for vid, aid in [('rvn_hotel1', 'rhotel'), ('rvn_hotel2', 'rhotel'), ('rvn_santa1', 'rsanta'), ('rvn_santa2', 'rsanta'), ('rvn_checkin1', 'rchk'), ('rvn_checkin2', 'rchk')]:
     chk('build.py の artIdFor: %s → %s' % (vid, aid), ("'%s'" % aid) in idfor)
-chk('背景に動くものを描き込まない(雪・オーロラ・炎は別素材=ART の strips)', all(("%s-strip" % n) in artjs for n in ['rovaniemi-hotel-snow', 'rovaniemi-hotel-aurora-1', 'rovaniemi-hotel-aurora-2', 'rovaniemi-hotel-aurora-3', 'rovaniemi-santa-fire']))
+chk('背景に動くものを描き込まない(雪・オーロラ・炎は別素材=ART の strips)', all(("%s-strip" % n) in artjs for n in ['rovaniemi-hotel-snow', 'rovaniemi-hotel-aurora-1', 'rovaniemi-hotel-aurora-2', 'rovaniemi-hotel-aurora-3']))
 
 # ---------------- (2) ホテル: 雪・オーロラの素材 ----------------
 import prep_rovaniemi_bit as PR
@@ -71,41 +72,27 @@ chk('雪の粒がチラチラ(ときどき薄い粒)・白っぽい色', (sa[...
 au = {}
 for lv in (1, 2, 3):
     n = 'rovaniemi-hotel-aurora-%d-strip.png' % lv
-    im = img(n); chk('オーロラ%d 素材: 8コマ×(1536×352)' % lv, im.size == (1536 * 8, 352), im.size)
+    im = img(n); chk('オーロラ%d 素材: 16コマ×(1536×352)' % lv, im.size == (1536 * 16, 352), im.size)
     au[lv] = np.array(im)
 ma = {lv: float(au[lv][..., 3].astype(float).mean() / 255) for lv in au}
 chk('オーロラ 3段階: うすい < ふつう < 濃い(平均の濃さ)', ma[1] < ma[2] < ma[3] and ma[1] > .004, {k: round(v, 4) for k, v in ma.items()})
 for lv in (1, 2, 3):
     A = au[lv]; op = A[..., 3] > 100
     R_, G_, B_ = [A[..., i].astype(int)[op] for i in range(3)]
-    chk('オーロラ%d: 鮮やかなエメラルドグリーン(緑が赤より100以上・青より20以上強い画素が 95%%以上。緑 ≥200)' % lv, op.sum() > 3000 and ((G_ - R_ >= 100) & (G_ - B_ >= 20) & (G_ >= 200)).mean() > .95, (int(op.sum()), round(float(((G_ - R_ >= 100) & (G_ - B_ >= 20) & (G_ >= 200)).mean()), 3)))
-    fr = [A[:, f * 1536:(f + 1) * 1536] for f in range(8)]
+    chk('オーロラ%d: 鮮やかなエメラルドグリーン系(緑 ≥200・緑が赤より60以上・青より10以上強い画素が 95%%以上)' % lv, op.sum() > 3000 and ((G_ - R_ >= 60) & (G_ - B_ >= 10) & (G_ >= 200)).mean() > .95, (int(op.sum()), round(float(((G_ - R_ >= 60) & (G_ - B_ >= 10) & (G_ >= 200)).mean()), 3)))
+    fr = [A[:, f * 1536:(f + 1) * 1536] for f in range(16)]
     cols = []
     for f in fr:
         o = f[..., 3] > 100; cols.append(f[..., :3][o].astype(float).mean(axis=0))
-    cd = max(float(np.abs(cols[i] - cols[j]).max()) for i in range(8) for j in range(i + 1, 8))
-    chk('オーロラ%d: コマごとに色が動く(平均色の差 ≥ 15)' % lv, cd >= 15, round(cd, 1))
-    shape = [float((fr[i][..., 3] != fr[(i + 1) % 8][..., 3]).mean()) for i in range(8)]
-    chk('オーロラ%d: 形も動く(隣のコマとちがう)・8→1もちがう' % lv, min(shape) > .003, round(min(shape), 4))
+    cd = max(float(np.abs(cols[i] - cols[j]).max()) for i in range(16) for j in range(i + 1, 16))
+    chk('オーロラ%d: コマごとに色が動く(青緑〜エメラルド〜黄緑。平均色の差 ≥ 25)' % lv, cd >= 25, round(cd, 1))
+    chk('オーロラ%d: 色の変わりは1周でつながる(最後のコマ→最初のコマの色の差が、いちばん大きい差より小さい)' % lv, float(np.abs(cols[15] - cols[0]).max()) < cd, round(float(np.abs(cols[15] - cols[0]).max()), 1))
+    shape = [float((fr[i][..., 3] != fr[(i + 1) % 16][..., 3]).mean()) for i in range(16)]
+    chk('オーロラ%d: 形も動く(隣のコマとちがう)・16→1もちがう' % lv, min(shape) > .003, round(min(shape), 4))
     ou = sum(int(((f[..., 3] > 0) & ~sky).sum()) for f in fr)
     chk('オーロラ%d: 空の画素だけ(木・枠・星・雪の枝の手前に出ない=はみ出し0)' % lv, ou == 0, ou)
 
-# ---------------- (3) サンタ: 炎・サンタの絵 ----------------
-fs = img('rovaniemi-santa-fire-strip.png'); chk('炎 strip: 4コマ×(200×108)', fs.size == (800, 108), fs.size)
-santa = rgb(BG['santa'])
-FX0, FY0 = 436, 596
-fa = np.array(fs)
-chk('炎 strip は不透明のはめ込み(背景の炎を消して描き直す)', (fa[..., 3] == 255).all())
-fr4 = [fa[:, i * 200:(i + 1) * 200, :3].astype(int) for i in range(4)]
-d4 = [float(np.abs(fr4[i] - fr4[(i + 1) % 4]).sum(axis=2).astype(bool).mean()) for i in range(4)]
-chk('炎: 隣のコマがちがう(ゆらぐ)・4→1もちがう', min(d4) > .02, [round(x, 3) for x in d4])
-# はめ込みのふち(外側4画素の輪)は背景と画素が近い(つなぎ目が出ない)
-def ring(a):
-    m = np.zeros(a.shape[:2], bool); m[:4] = m[-4:] = True; m[:, :4] = m[:, -4:] = True; return m
-bgp = santa[FY0:FY0 + 108, FX0:FX0 + 200]
-rm = ring(bgp)
-chk('炎のはめ込みのふちは背景とほぼ同じ(平均の差 < 6)', all(float(np.abs(f - bgp).sum(axis=2)[rm].mean()) < 6 for f in fr4), [round(float(np.abs(f - bgp).sum(axis=2)[rm].mean()), 2) for f in fr4])
-chk('炎の色: 橙・黄・赤(背景の炎をぬりつぶしたあとに炎の画素が増えている)', all(((f[..., 0] > 220) & (f[..., 2] < 110)).sum() > 1500 for f in fr4))
+# ---------------- (3) サンタ: サンタの絵・声 ----------------
 SP = 'n250h145-r_santa.png'
 sp = Image.open(os.path.join(ART, 'npc', SP)).convert('RGBA'); sarr = np.array(sp)
 rows = np.nonzero(sarr[..., 3].max(axis=1) > 0)[0]
@@ -113,14 +100,14 @@ chk('サンタの絵: 名前の h145 は「頭=帽子の上端〜ひげの下」
 # 頭=帽子の上端(絵の最上行)〜ひげの下(29行×5px)。作り方の定数(prep_rovaniemi_bit.py)と、ファイル名の h145 と、実際の絵の高さ(47行×5px=235)が合う
 chk('サンタの頭 = 29行×5px = 145px = ファイル名の h145・絵の高さ 235(頭は身長の約6割=キング 140/248 と同じつくり)', PR.SANTA_HEAD_PX == 145 and sp.size[1] == 47 * PR.SANTA_U and abs(145 / sp.size[1] - 140 / 248) < .06, (PR.SANTA_HEAD_PX, sp.size))
 kh = 140
-chk('サンタの頭÷キングの頭(室内140px) = 1.00〜1.10', 1.0 <= 145 / kh <= 1.10, round(145 / kh, 3))
+chk('サンタの頭÷キングの頭(室内140px): 絵の頭145px × npcZ 1.2 = 174px = 1.10〜1.35(キング以上・ちびにしない。タスク251)', 'r_santa:1.2' in artjs and 1.10 <= 145 * 1.2 / kh <= 1.35, round(145 * 1.2 / kh, 3))
 import voice_data as VD
 chk('サンタの声: en-US-GuyNeural(男声・年配)・ピッチ -12%・速さ .78(≤ .8。早口にしない)・カール・賢者と別の声', VD.SANTA == {'voice': 'en-US-GuyNeural', 'pitch': '-12%', 'rate': 0.78} and VD.SANTA['voice'] not in (VD.CARL['voice'], VD.SAGE['voice']))
 pay, _ = VD.azv_payload(__import__('data').D)
 # 話し相手の頭 ÷ キングの頭(室内140px)= 1.00〜1.10(同じ足もとの線。タスク237の基準)
-for who, nm, head, z in [('ホテルのフロント', 'n153h114-guide', 114, 1.25), ('夜の旅行者(毛布)', 'n131s-rvn-blanket', 25, 6), ('サンタ', 'n250h145-r_santa', 145, 1), ('チェックイン(男)', 'n139h114-desk_ow', 114, 1)]:
+for who, nm, head, z in [('ホテルのフロント', 'n153h114-guide', 114, 1.25), ('夜の旅行者(毛布)', 'n131s-rvn-blanket', 25, 6), ('サンタ', 'n250h145-r_santa', 145, 1.2), ('チェックイン(男)', 'n139h114-desk_ow', 114, 1)]:
     r_ = head * z / 140
-    ok_ = (1.0 <= r_ <= 1.10) if who != 'チェックイン(男)' else (.75 <= r_ <= 1.10 and head * z <= 120)   # カウンターの向こう=150px以上奥は 0.75〜1.10・頭120px以内
+    ok_ = ((1.10 <= r_ <= 1.35) if who == 'サンタ' else (1.0 <= r_ <= 1.10)) if who != 'チェックイン(男)' else (.75 <= r_ <= 1.10 and head * z <= 120)   # カウンターの向こう=150px以上奥は 0.75〜1.10・頭120px以内
     chk('頭の比(%s): %s の頭 %dpx×%s ÷ 140 = %.3f' % (who, nm, head, z, r_), ok_)
 chk('夜の旅行者は整数倍(粒がそろう)・ART の倍率と一致', 'r_nguest:6' in artjs and 'npcZ:{r_hfront:1.25,r_nguest:6}' in artjs)
 K = 'rvn:r_santa'
@@ -159,10 +146,10 @@ def newpage(br, sd):
     pg.goto(base + '/tour/rovaniemi/index.html'); pg.wait_for_timeout(1300); return pg
 def dismiss(pg): pg.mouse.click(4, 450); pg.wait_for_timeout(900)
 def play(p, pl, vid): p.evaluate("(a)=>{var T=window.__T;T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid])
-SCN = [('rhotel', 'rvn_hotel1'), ('rhotel', 'rvn_hotel2'), ('rsanta', 'rvn_santa1'), ('rsanta', 'rvn_santa2'), ('rchk', 'rvn_checkin1'), ('rchk', 'rvn_checkin2')]
-BASE = {'rhotel': 928, 'rsanta': 892, 'rchk': 908}
-BAND = {'rhotel': (896, 960), 'rsanta': (816, 900), 'rchk': (848, 960)}
-KEY = {'rhotel': 'hotel', 'rsanta': 'santa', 'rchk': 'chk'}
+SCN = [('rhotel', 'rvn_hotel1'), ('rhotel', 'rvn_hotel2'), ('rchk', 'rvn_checkin1'), ('rchk', 'rvn_checkin2')]
+BASE = {'rhotel': 928, 'rchk': 908}
+BAND = {'rhotel': (896, 960), 'rchk': (848, 960)}
+KEY = {'rhotel': 'hotel', 'rchk': 'chk'}
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     for pl, vid in SCN:
@@ -183,26 +170,12 @@ with sync_playwright() as pw:
             chk('%s: ガラスの中は雪・オーロラで背景から変わっている(%.1f%%)・変わった画素はガラスの範囲(枠をのぞく)だけ' % (vid, 100 * gl.mean()), gl.mean() > .01 and int((gl & ~glass).sum()) == 0, (float(gl.mean()), int((gl & ~glass).sum())))
             rr = pg.evaluate("window.__T.G.scene.artRnd")
             chk('%s: オーロラの段階(0〜2)が場面ごとに決まっている' % vid, rr in (0, 1, 2), rr)
-        if aid == 'rsanta':
-            reg = (slice(596, 704), slice(436, 636))
-            # 炎の口の外(暖炉の石・ツリー・椅子)は背景と一致
-            ext = (slice(440, 580), slice(330, 780))
-            chk('%s: 暖炉まわり(石・飾り)は背景と一致' % vid, float((s[ext] == b[ext]).all(axis=2).mean()) > .999, float((s[ext] == b[ext]).all(axis=2).mean()))
-            seen = []
-            for i in range(24):
-                a = s[reg] if i == 0 else snap(pg)[reg]
-                ds = [float(np.abs(a - f).sum(axis=2).mean()) for f in fr4]
-                k = int(np.argmin(ds))
-                # ふたりは右の机の前に立つので、炎の領域に人は入らない。コマの画素と一致(平均差 < 1)なら、そのコマ
-                if ds[k] < 1.0: seen.append(k)
-                pg.wait_for_timeout(70)
-            chk('%s: 炎が4コマとも出る(暖炉の口の中が素材の画素どおり)' % vid, set(seen) >= {0, 1, 2, 3}, sorted(set(seen)))
         if aid == 'rchk':
             ext = (slice(100, 400), slice(0, 1536))   # 係員(頭は y≥420)より上
             chk('%s: カウンターの上のモニタ・壁は背景と一致(動くものがない)' % vid, float((s[ext] == b[ext]).all(axis=2).mean()) > .999, float((s[ext] == b[ext]).all(axis=2).mean()))
         chk('%s: JSエラーなし' % vid, pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
         # 足裏: 描かれたキングの足もと(靴の底〜影)が決めた線 base にある(base の少し上〜+12 が最下行)。線より下の床には何も描かれない
-        kx = {'rhotel': 620, 'rsanta': 1360, 'rchk': 1140}[aid]; bs = BASE[aid]
+        kx = {'rhotel': 620, 'rchk': 1140}[aid]; bs = BASE[aid]
         dm = (s[bs - 200:bs + 60, kx - 70:kx + 70] != b[bs - 200:bs + 60, kx - 70:kx + 70]).any(axis=2)
         yy = np.nonzero(dm.any(axis=1))[0]; bottom = bs - 200 + int(yy.max()) if len(yy) else -1
         chk('%s: キングの足裏が床の線 y=%d にある(最下行 %d。影を含めて base-2〜base+12)' % (vid, bs, bottom), bs - 2 <= bottom <= bs + 12, bottom)

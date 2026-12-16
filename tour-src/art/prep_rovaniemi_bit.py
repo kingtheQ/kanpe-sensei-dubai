@@ -3,9 +3,8 @@
 使い方: python3 tour-src/art/prep_rovaniemi_bit.py [背景3枚のある場所(既定: tour/assets/art)]
 作るもの(すべて tour/assets/art/ に出す。背景そのものは変えない):
   rovaniemi-hotel-snow-strip.png        ホテルのガラス天井の外に降る雪。16コマ×(1536×352)。ガラスの範囲(枠の内側)だけに描く
-  rovaniemi-hotel-aurora-{1,2,3}-strip.png  ガラス天井の外のオーロラ。3段階(うすい/ふつう/濃い)×8コマ×(1536×352)。鮮やかなエメラルドグリーン。
-                                        コマごとに色が緑〜青緑〜黄緑へ動く。空の色の画素だけに描く(木・枠・星の手前には出ない)
-  rovaniemi-santa-fire-strip.png        サンタの部屋の暖炉の炎。4コマ×(200×108)。背景に描かれた炎を消した上に、ゆらぐ炎を描いた不透明のはめ込み
+  rovaniemi-hotel-aurora-{1,2,3}-strip.png  ガラス天井の外のオーロラ。3段階(うすい/ふつう/濃い)×16コマ×(1536×352)。鮮やかなエメラルドグリーン。
+                                        コマごとに色の帯(青緑→エメラルド→黄緑)が上下へ流れて色が変わる。空の色の画素だけに描く(木・枠・星の手前には出ない)
   npc/n250h145-r_santa.png              サンタ(前向き・点絵)。頭(帽子の上端〜ひげの下。29セル×5px)145px=キング室内の頭140pxの1.04倍
 """
 import os, sys, random, math
@@ -77,35 +76,34 @@ def snow_strip(glass):
     return Image.fromarray(sheet, 'RGBA')
 
 
-# ---------------- オーロラ(3段階×8コマ) ----------------
-EMERALD = np.array([0, 255, 108], float)      # 鮮やかなエメラルドグリーン(2026-12-16: もっと鮮やかに)
-TEAL = np.array([0, 232, 196], float)         # 青緑へ
-LIME = np.array([150, 255, 56], float)         # 黄緑へ
-VIOLET = np.array([176, 84, 255], float)       # カーテンの上のふちの紫
-PINK = np.array([255, 84, 190], float)         # 上のふちのピンク
+# ---------------- オーロラ(3段階×16コマ。2026-12-16 キング「もっとエメラルドグリーンに鮮やかに、動いて色が変わる別素材」) ----------------
+# 色: カーテンの上(うすい所)=青緑 → 中=鮮やかなエメラルド → 下のふち=黄緑。この3色の帯がコマごとに上下へ流れ、色がはっきり変わる(1周=16コマ。つなぎ目なし)。
+AQUA = np.array([0, 226, 208], float)         # 上: 青緑
+EMERALD = np.array([0, 255, 122], float)      # 中: エメラルドグリーン(鮮やか)
+LIME = np.array([150, 255, 64], float)        # 下のふち: 黄緑
+NF = 16                                       # コマ数(1周)
 
 
-def hue_at(f, N, u=0.0):
-    """色が動く(エメラルド→青緑→エメラルド→黄緑→…。1周でつながる)。u=横の位置(0〜1)で位相をずらす=同じコマでも場所で色がちがい、コマが進むと色が流れて変わる"""
-    t = 2 * math.pi * (f / N + .3 * u)
-    w = math.sin(t)
-    base = EMERALD.copy()
-    return base + (TEAL - base) * max(0, w) * .9 + (LIME - base) * max(0, -w) * .85
+def grad(h):
+    """h 0..1 → 青緑→エメラルド→黄緑(h を 0〜1 に切る)"""
+    h = np.clip(h, 0, 1)[..., None]
+    lo = AQUA + (EMERALD - AQUA) * np.clip(h * 2, 0, 1)
+    return lo + (LIME - EMERALD) * np.clip(h * 2 - 1, 0, 1)
 
 
 def aurora_strip(level, sky):
-    N = 8
+    N = NF
     CELL = 8
     cw, ch = FW // CELL, GLASS_H // CELL
     sheet = np.zeros((GLASS_H, FW * N, 4), np.uint8)
     rnd = random.Random(900 + level)
     # 段階ごとの強さ。うすい=細い帯1本・ふつう=帯2本・濃い=大きなカーテンと光の筋
-    P = {1: dict(bands=1, top=.44, thick=.22, amax=.80, ray=.0), 2: dict(bands=2, top=.28, thick=.34, amax=.96, ray=.35), 3: dict(bands=3, top=.10, thick=.46, amax=1.0, ray=.7)}[level]
-    seeds = [(rnd.random() * 6.28, rnd.uniform(.8, 1.6), rnd.uniform(.5, 1.0)) for _ in range(P['bands'])]
+    P = {1: dict(bands=1, top=.44, thick=.26, amax=.92, ray=.0), 2: dict(bands=2, top=.28, thick=.34, amax=1.0, ray=.35), 3: dict(bands=3, top=.10, thick=.56, amax=1.0, ray=.45)}[level]
+    seeds = [(rnd.random() * 6.28, rnd.uniform(.8, 1.6), rnd.uniform(.7, 1.0)) for _ in range(P['bands'])]
     xs = np.arange(cw)
     for f in range(N):
         alpha = np.zeros((ch, cw), float)
-        vtop = np.zeros((ch, cw), float)
+        hpos = np.zeros((ch, cw), float)                             # カーテンの中の位置(0=上のうすい所 1=下のふち)
         for bi, (ph, fx, ws) in enumerate(seeds):
             for cx in xs:
                 u = cx / cw
@@ -118,25 +116,21 @@ def aurora_strip(level, sky):
                     d = base_y - cy
                     if 0 <= d <= th:
                         v = 1 - d / th                              # 下のふちが明るく上へ薄く
-                        av = (v ** .8) * ray * ws
-                        if av >= alpha[cy, cx]:
-                            alpha[cy, cx] = av; vtop[cy, cx] = d / th   # 0=下のふち・1=上のふち
-        # 画素へ(セルの粒のまま。段は4つに量子化=ビット感)
-        a = np.clip(alpha * P['amax'], 0, 1)
-        a = np.round(a * 4) / 4
+                        al = (v ** .6) * ray * ws
+                        if al > alpha[cy, cx]:
+                            alpha[cy, cx] = al; hpos[cy, cx] = v
+        # 色の帯がコマごとに流れる(位置 + 時間の波。うねりは帯ごとにずらす)
+        yy = np.arange(ch)[:, None] / ch
+        flow = .5 * np.sin(2 * math.pi * (f / N + yy * 1.3 + np.arange(cw)[None, :] / cw * .6))
+        hh = hpos * .75 + .22 + flow * .6
+        a = np.clip(alpha * P['amax'] * 1.15, 0, 1)
+        a = np.round(a * 5) / 5                                      # 段は5つ(ビット感)
+        hh = np.round(np.clip(hh, 0, 1) * 8) / 8                     # 色も8段(粒のまま)
         a = np.kron(a, np.ones((CELL, CELL)))[:GLASS_H, :FW]
+        hq = np.kron(hh, np.ones((CELL, CELL)))[:GLASS_H, :FW]
         a = a * sky                                                  # 空の画素だけ(木・枠・星の手前には出さない)
-        u = (np.arange(FW) / FW)[None, :, None]
-        tt = 2 * math.pi * (f / N + .3 * u)
-        wv = np.sin(tt)
-        rgb = EMERALD[None, None, :] + (TEAL - EMERALD)[None, None, :] * np.maximum(0, wv) * .9 + (LIME - EMERALD)[None, None, :] * np.maximum(0, -wv) * .85
-        rgb = np.broadcast_to(rgb, (GLASS_H, FW, 3)).copy()
-        vt = np.kron(vtop, np.ones((CELL, CELL)))[:GLASS_H, :FW][..., None]
-        fr_amt = {1: 0.0, 2: .35, 3: .7}[level]
-        up = np.clip((vt - .5) / .5, 0, 1) ** 1.2 * fr_amt                               # カーテンの上のふちは 紫〜ピンクへ(コマごとに紫とピンクが入れかわる)
-        mixc = VIOLET[None, None, :] + (PINK - VIOLET)[None, None, :] * (.5 + .5 * math.sin(2 * math.pi * f / N))
-        rgb = rgb * (1 - up) + mixc * up
-        core = np.clip((a - .8) / .2, 0, 1)[..., None] * (np.array([190, 255, 215]) - rgb) * .35    # いちばん濃いところだけ少し白い緑(色を保つ)
+        rgb = grad(hq)
+        core = np.clip((a - .8) / .2, 0, 1)[..., None] * (np.array([190, 255, 210]) - rgb) * .35    # いちばん濃いところだけ少し明るい緑
         rgb = rgb + core
         blk = sheet[:, f * FW:(f + 1) * FW]
         blk[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
@@ -267,14 +261,12 @@ def santa_sprite():
 
 def main():
     hotel = load('rovaniemi-hotel-room-bit.png')
-    santa = load('rovaniemi-santa-office-bit.png')
     glass, frame = glass_mask(hotel)
     sky = sky_mask(hotel, glass)
     print('ガラス画素', int(glass.sum()), '枠', int(frame.sum()), '空(オーロラが出る所)', int(sky.sum()))
     snow_strip(glass).save(os.path.join(OUT, 'rovaniemi-hotel-snow-strip.png'))
     for lv in (1, 2, 3):
         aurora_strip(lv, sky).save(os.path.join(OUT, 'rovaniemi-hotel-aurora-%d-strip.png' % lv))
-    fire_strip(santa).save(os.path.join(OUT, 'rovaniemi-santa-fire-strip.png'))
     sp = santa_sprite()
     print('サンタの絵', sp.size)
     sp.save(os.path.join(OUT, 'npc', 'n250h%d-r_santa.png' % SANTA_HEAD_PX))
