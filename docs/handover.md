@@ -9,6 +9,23 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/16・ローマのボリューム増量）17件→36件（ロヴァニエミ・アテネと同じ）
+- 詳しくは `docs/pm/deliverables/rom-volume-report-v1.md`。台本は `tour-src/rom_vol_data.py`（`rom_data.add` の最後で読み込む）。キングの実体験（パスタが主役・コロッセオは山場にしない・夕日と遺跡）を反映。
+- 差替10件（トラットリア3・バール2・ジェラート・コロッセオの客引き＝mcafe/mshop、ホテル2＝mhotel、メトロの改札＝mtaxi）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（`seq=1`）。改札は `tod_data.HUB_TABLES['rom_train1']` を配列に。
+- 任意9件は `rom_x_*`。地図の寄り道7か所（mforum・mmouth・munder・mtrevi・mkey・mmarket・mterrace、`MOPT`、モード `opt`）。アテネと同じ作りで、GROUPS・REQ210・DEP210・ROM_IDS に入らない（`XTRA214`）。
+- 声：新しい19人は `voice_data.VOL_LATE` で割り当て順の最後に回した（他の都市の既存の声を動かさないため。st_ と同じ扱い）。
+- コンタクトシートはブラウザ不要の `tour-src/tests/rom_contact_sheet.py`（size237_harness.js の記録から組み立てる。スクリーンショットではない）。
+- 次回に回した8件：colo_queue・palatine_garden・pantheon_door・spanish_steps・vatican_line・airport_lounge・airport_gate・ev_pickpocket_warning。背景が足りない場面の一覧は報告書。
+- 注意：test_task217・test_task233・test_task235 はナイロビ・ドーハ・ロヴァニエミの到着後の光り方で、増量前のmain(3847552)でも同じ項目が落ちる。
+
+## 今回（12/16・アテネのボリューム増量）17件→36件（ロヴァニエミと同じ）
+- 詳しくは `docs/pm/deliverables/ath-volume-report-v1.md`。台本は `tour-src/ath_vol_data.py`（`ath_data.add` の最後で読み込む）。
+- 差替6件（タベルナ ath_cafe2〜4・ホテル ath_hotel2〜3・地下鉄 ath_transit2）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（1回目は今のまま・`seq=1` で順に出る）。地下鉄は時間帯表(`tod_data.HUB_TABLES['ataxi']`)の値を配列にし、`TOD.res` が「いちばん見ていない場面」を選ぶ。
+- 任意13件は `ath_x_*`。地図の寄り道6か所（aacro・aplaka・alyca・amarket・afredo・aroof、`AOPT`、モード `opt`）。ホノルルの崖と同じ作りで、GROUPS・REQ210・DEP210・ATH_IDS に入らない（`XTRA214` で到着が終わるまで閉じる・`afterScene` が `x_` を素通し）。
+- 丸の位置は重なりテスト優先（実際の位置とは違う）。必須の丸は動かしていない。背景は借り物（足りない一覧は報告書）。
+- 次回に回した5件：ev_strike・ev_guard_change・ev_lulu_lost・airport_lounge_a・airport_gate_neighbor。
+- 恒常テスト：`tour-src/tests/test_ath_volume1216.py`。test_athens090 の「MODES の場所に10場面すべて」は増量前から落ちていた項目に、場面が増えた分が加わっている（下の注意）。
+
 ## 今回（12/16・アテネ到着後の移動）タクシーか地下鉄かを選べる形に戻した（アテネ・ローマ・バンコク・ドーハ）
 - 原因: アテネは「タクシー」と「地下鉄の切符」が別々の必須の場所で、タクシーのあとに地下鉄の切符の場面が来た。タクシー側には乗り物の絵が付いていなかった。ローマ(mtaxi/mtrain)・バンコク(ktaxi/krail)も同じ作り。ドーハは選べたが、メトロでもタクシーの車が出た。
 - 直したこと: 3都市の2つの場所を1つの▶の場所(ataxi/mtaxi/ktaxi。英文だけ)にまとめ、どちらか1本で到着が終わる組に変更。選んだ場面に合わせてホテルまでの乗り物(taxi/train)が出る。ホテルから先は歩く。ドーハも選んだ手段で乗り物が変わる。
@@ -46,6 +63,11 @@
 - きっかけ帳：ルルのポケット（🎒）の持ち物。型ごとに並べるだけ（点数・「復習」の語なし）。相手の声はAIの表示つき。
 - 新規：`tour-src/stalk.js`・`stalk_data.py`・`stalk_trouble.py`、テスト `tests/test_stalk.py`（`stalk_harness.js`）。変更：`build.py`・`data.py`・`trip.js`・`freetalk.js`（startStranger）・`cafe242.js`・`crystal.js`・`speaker_gender.py`・`voice_data.py`（知らない人 `st_<都市>` の声は最後に決める＝今までの声は変えない）・`relay/worker.js`（知らない人の役。**Cloudflare への反映はキングの手作業**、反映までは先生の役で返事）。
 - 条件つき：新しく言う語は今の数え方で +431種類（設計の +600 は数え方がちがう）、お金の困りごとは入れていない、知らない人14人の絵とチューリッヒのベンチの背景は art-fix-list の st-1〜14。報告：`docs/pm/deliverables/smalltalk-build-report-v1.md`。参考にしたURL：なし（資料は smalltalk-research-v1・experience-research-v2 の中の出典）。
+
+## 今回（12/16・タスク253 大きさ・向き・声）人物の大きさを背景に合わせ、会話相手の方を向かせた
+- 結論: 背景117枚で基準物（ドア・カウンター・机・椅子・窓・看板）とキングの身長の比を測り、頭140.5pxと両立しない37枚に倍率0.75〜1.3（art.js ARTBG253、理由つき）。相手が左右にいる場面はキングとルルが横向きの絵で相手の方を向く（342場面）。Nia=en-GB-HollieNeural・Aled=en-GB-ElliotNeural。
+- 新しい場面の置き方: 背景の倍率は自動で掛かる（同じ背景の人物も）。相手が横にいれば向きも自動。看板・家具の上に立たせない、相手は400px以内。恒常テスト test_size253・test_voice253。
+- 道具: tour-src/tests/audit253/（コンタクトシート contact253.py・向き face253.py・すき間 gap253.py・基準物 bg253_survey.json）。報告 docs/pm/deliverables/253-size-report-v1.md。
 
 ## 今回（12/16・タスク252）人物の大きさを全場面で標準にそろえた
 - 結論: 全534場面・背景116枚を測り、外れていた44場面（頭54/108/113/117/125px）を標準（キングの頭140.5px・足もと=背景の床の線）に一括で直した。外れ 44→0。報告・一覧: `docs/pm/deliverables/252-size-report-v1.md`・コンタクトシート `docs/pm/deliverables/252-size-contact-sheets/`。

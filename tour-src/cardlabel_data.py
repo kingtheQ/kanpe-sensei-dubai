@@ -143,6 +143,25 @@ ath_hotel1:3 dine | rest=Restaurant | room=Room
 ath_checkin1:2 seat | win=Window | aisle=Aisle
 ath_depimmig1:1 help | prio=Priority | hurry=Hurry
 ath_gate1:2 help | show=Show us | self=Myself
+ath_cafe2:1 order | mous=Moussaka | salad=Salad
+ath_cafe3:2 chat | try=Try some | thanks=No thanks
+ath_cafe4:1 order | more=Coffee | bill=Bill
+ath_hotel2:2 order | honey=Honey | plain=Plain
+ath_hotel3:2 luggage | keep=Keep bags | take=Take bags
+ath_transit2:2 help | card=Card | screen=Screen
+ath_x_acro_ticket:2 ask | price=Price | long=How long
+ath_x_acro_guard:2 plan | photo=Photo | later=Later
+ath_x_acro_view:2 chat | love=Love it | scary=Scary
+ath_x_museum_desk:2 plan | slow=Slowly | quick=Main things
+ath_x_museum_cafe:2 order | lemon=Lemonade | coffee=Coffee
+ath_x_plaka_walk:2 ask | straight=Straight | corner=Left turn
+ath_x_anafi_cat:2 chat | pet=Pet him | look=Just look
+ath_x_lyca_sunset:2 plan | yes=Photo | no=View only
+ath_x_market_olive:2 shop | small=Small bag | big=Big bag
+ath_x_market_fish:2 ask | names=Names | fav=Favorite
+ath_x_mona_flea:2 price | offer=Offer | think=Think
+ath_x_coffee_freddo:2 order | esp=Espresso | cap=Cappuccino
+ath_x_hotel_roof:2 order | tea=Tea | lemon=Lemonade
 fra_arr1:2 transit | exit=Exit | center=Travel center
 fra_bakery1:2 order | coffee=Coffee | tea=Tea
 fra_tram1:2 ask | map=Map | name=Landmark
@@ -204,6 +223,25 @@ rom_hotel1:3 dine | dining=Dining room | room=Room
 rom_dep_ticket1:2 ask | use=Use it? | seat=Seat
 rom_dep_platform1:2 transit | zurich=Zurich | milan=Milan
 rom_dep_train1:2 luggage | up=Overhead | help=Help me
+rom_trat_1:1 order | carb=Carbonara | cacio=Cacio e pepe
+rom_trat_neighbor:2 chat | first=First time | again=Came before
+rom_trat_bill:1 order | sweet=Tiramisu | bill=Bill
+rom_bar_standing:2 order | cream=Cream | plain=Plain
+rom_bar_coperto:2 plan | sit=Sit | stand=Stand
+rom_trevi_gelato:2 order | cone=Cone | cup=Cup
+rom_colo_guide:2 chat | map=Have a map | photo=No photo
+rom_hotel_breakfast:1 order | capp=Cappuccino | tea=Tea
+rom_hotel_checkout:2 luggage | keep=Keep bags | take=Take bags
+rom_metro_validate:2 ask | line=Change lines | tap=Tap card
+rom_x_forum_view:2 plan | photo=Photo | look=Just look
+rom_x_evening_walk:2 ask | fountain=Fountain | hotel=Hotel
+rom_x_trevi_coin:3 plan | yes=Throw | later=Later
+rom_x_ev_lulu_coin:3 chat | back=Come back | pasta=Pasta
+rom_x_mouth_truth:3 chat | true=True | lie=Brave face
+rom_x_underground:2 chat | see=I see it | where=Where?
+rom_x_keyhole:2 plan | look=Look | lulu=Lulu first
+rom_x_market_testaccio:1 order | cheese=Cheese | tomato=Tomato
+rom_x_hotel_terrace:2 order | tea=Tea | no=Just look
 zur_arr1:3 transit | stop=Tram stop | machine=Ticket machine
 zur_locker1:2 shop | large=Large | medium=Medium
 zur_tram1:2 doc | here=Machine | app=Phone

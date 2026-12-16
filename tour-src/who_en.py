@@ -66,7 +66,7 @@ WHO_EN = {
  '駅の窓口の係': 'Ticket staff', '空港駅の窓口の係員': 'Ticket staff', '窓口の駅員': 'Ticket staff', '切符の窓口の係員': 'Ticket staff', '窓口の係員': 'Ticket staff',
  'トラム乗り場の係員': 'Tram staff', '地下鉄の係員': 'Metro staff', '無人電車の係員': 'Train staff', '船着き場の係員': 'Pier staff', '車掌': 'Conductor',
  'カフェの店員': 'Cafe staff', 'Artcaffeの店員': 'Artcaffe staff', 'Java Houseの店員': 'Java House staff', 'バリスタ': 'Barista', 'パン屋の店員': 'Baker',
- 'レストランの店員': 'Restaurant staff', 'タベルナの店員': 'Taverna staff', 'デリの店員': 'Deli staff', 'ジェラテリアの店員': 'Gelateria staff',
+ 'レストランの店員': 'Restaurant staff', 'トラットリアの店員': 'Trattoria staff', 'バールの店員': 'Bar staff', 'ガイドの客引き': 'Tour tout', 'メトロの駅員': 'Metro staff', '夕日を見る旅行者': 'Traveler at sunset', '夕方に散歩する人': 'Local on an evening walk', 'コインを投げる旅行者': 'Traveler with a coin', '泉のそばのおばあさん': 'Woman by the fountain', '真実の口の前の見物客': 'Visitor in line', '地下の案内係': 'Underground guide', '鍵穴の列の人': 'Person in line', '市場の店主': 'Market seller', '屋上テラスの宿泊客': 'Hotel guest', 'ホテルの朝食のスタッフ': 'Breakfast staff', '券売機で困っている旅行者': 'Traveler at the ticket machine', '入口の係員': 'Entrance staff', '遺跡の係員': 'Site staff', '見晴らし台の見学者': 'Visitor at the viewpoint', '博物館の受付': 'Museum desk', '道をたずねる旅行者': 'Lost traveler', 'アナフィオティカの住人': 'Local resident', '夕景の旅行者': 'Traveler at sunset', 'オリーブ屋の店主': 'Olive seller', '魚屋': 'Fishmonger', '蚤の市の店主': 'Flea market seller', 'ホテルの屋上の宿泊客': 'Hotel guest', 'タベルナの店員': 'Taverna staff', 'デリの店員': 'Deli staff', 'ジェラテリアの店員': 'Gelateria staff',
  'レイスタンドの店員': 'Lei stand staff', 'シェイブアイスの店員': 'Shave ice staff', '屋台の店員': 'Stall vendor', 'お茶の屋台の人': 'Tea seller',
  '香辛料の店の人': 'Spice seller', '布の店の人': 'Cloth seller', 'マーケットの店の人': 'Market vendor',
  'Safaricomの店員': 'Safaricom staff', 'Ooredooの店員': 'Ooredoo staff',

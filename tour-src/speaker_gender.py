@@ -455,6 +455,25 @@ SPEAKER_ART = {
     'ath:a_ck': 'hexit-officer',
     'ath:a_dep': 'o-front-officer-blue',
     'ath:a_gate': 'w-front-pilot-fa',
+    'ath:a_waiter2': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
+    'ath:a_family': 't-woman-hijab-front',   # 2026-12-16 アテネ増量
+    'ath:a_bill': 'w-front-man-dashiki',   # 2026-12-16 アテネ増量
+    'ath:a_acro': 'o-front-officer-green-1',   # 2026-12-16 アテネ増量
+    'ath:a_guard': 'o-front-officer-blue',   # 2026-12-16 アテネ増量
+    'ath:a_view': 't-backpacker-front',   # 2026-12-16 アテネ増量
+    'ath:a_mdesk': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
+    'ath:a_mcafe': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
+    'ath:a_plaka': 't-backpacker-front',   # 2026-12-16 アテネ増量
+    'ath:a_cat': 'o-front-woman-blonde-coat',   # 2026-12-16 アテネ増量
+    'ath:a_lyca': 't-safari-front',   # 2026-12-16 アテネ増量
+    'ath:a_freddo': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
+    'ath:a_olive': 'w-front-man-dashiki',   # 2026-12-16 アテネ増量
+    'ath:a_fish': 't-safari-front',   # 2026-12-16 アテネ増量
+    'ath:a_flea': 't-woman-hijab-front',   # 2026-12-16 アテネ増量
+    'ath:a_bfast': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
+    'ath:a_checkout': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
+    'ath:a_roof': 'o-front-woman-blonde-coat',   # 2026-12-16 アテネ増量
+    'ath:a_metro2': 't-backpacker-front',   # 2026-12-16 アテネ増量
     'fra:f_guide': 'n145h56-f_guide',
     'fra:f_baker': 'n145h56-f_baker',
     'fra:f_tram': 'n145h56-f_tram',
@@ -516,6 +535,25 @@ SPEAKER_ART = {
     'rom:m_front': 'w-front-man-suit-1',
     'rom:m_tk': 'hexit-officer',
     'rom:m_board': 'o-front-officer-blue',
+    'rom:m_trat': 'w-front-man-suit-1',   # 2026-12-16 ローマ増量
+    'rom:m_neighbor': 't-backpacker-front',   # 2026-12-16 ローマ増量
+    'rom:m_bill': 'w-front-man-dashiki',   # 2026-12-16 ローマ増量
+    'rom:m_barista': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_bar2': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
+    'rom:m_gelato2': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
+    'rom:m_guide': 't-safari-front',   # 2026-12-16 ローマ増量
+    'rom:m_bfast': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_checkout': 'w-front-man-suit-1',   # 2026-12-16 ローマ増量
+    'rom:m_metro': 'o-front-officer-green-1',   # 2026-12-16 ローマ増量
+    'rom:m_forum': 't-backpacker-front',   # 2026-12-16 ローマ増量
+    'rom:m_walk': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
+    'rom:m_coin': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
+    'rom:m_coin2': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_mouth': 't-safari-front',   # 2026-12-16 ローマ増量
+    'rom:m_under': 'o-front-officer-green-1',   # 2026-12-16 ローマ増量
+    'rom:m_keyhole': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
+    'rom:m_market': 'w-front-man-dashiki',   # 2026-12-16 ローマ増量
+    'rom:m_terrace': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
     'zur:z_info': 'n145h56-z_info',
     'zur:z_locker': 'n145h56-z_locker',
     'zur:z_tram': 'n145h56-z_tram',
@@ -693,12 +731,50 @@ SPEAKER_CODE = {
     'rvn:r_gate2': ('m', 'h'),
     'ath:a_tout': ('m', 'w'),
     'ath:a_driver': ('m', 'h'),
+    'ath:a_waiter2': ('m', 'v'),
+    'ath:a_family': ('f', 'v'),
+    'ath:a_bill': ('m', 'v'),
+    'ath:a_acro': ('m', 'v'),
+    'ath:a_guard': ('f', 'v'),
+    'ath:a_view': ('m', 'v'),
+    'ath:a_mdesk': ('f', 'v'),
+    'ath:a_mcafe': ('m', 'v'),
+    'ath:a_plaka': ('m', 'v'),
+    'ath:a_cat': ('f', 'v'),
+    'ath:a_lyca': ('m', 'v'),
+    'ath:a_freddo': ('f', 'v'),
+    'ath:a_olive': ('m', 'v'),
+    'ath:a_fish': ('m', 'v'),
+    'ath:a_flea': ('f', 'v'),
+    'ath:a_bfast': ('f', 'v'),
+    'ath:a_checkout': ('m', 'v'),
+    'ath:a_roof': ('f', 'v'),
+    'ath:a_metro2': ('m', 'v'),
     'rom:m_tout': ('m', 'w'),
     'rom:m_info': ('f', 'h'),
     'rom:m_rank': ('m', 'h'),
     'rom:m_driver': ('m', 'p'),
     'rom:m_pax': ('m', 'p'),
     'rom:m_cond': ('m', 'h'),
+    'rom:m_trat': ('m', 'v'),
+    'rom:m_neighbor': ('m', 'v'),
+    'rom:m_bill': ('m', 'v'),
+    'rom:m_barista': ('f', 'v'),
+    'rom:m_bar2': ('f', 'v'),
+    'rom:m_gelato2': ('f', 'v'),
+    'rom:m_guide': ('m', 'v'),
+    'rom:m_bfast': ('f', 'v'),
+    'rom:m_checkout': ('m', 'v'),
+    'rom:m_metro': ('m', 'v'),
+    'rom:m_forum': ('m', 'v'),
+    'rom:m_walk': ('f', 'v'),
+    'rom:m_coin': ('f', 'v'),
+    'rom:m_coin2': ('f', 'v'),
+    'rom:m_mouth': ('m', 'v'),
+    'rom:m_under': ('m', 'v'),
+    'rom:m_keyhole': ('f', 'v'),
+    'rom:m_market': ('m', 'v'),
+    'rom:m_terrace': ('f', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),

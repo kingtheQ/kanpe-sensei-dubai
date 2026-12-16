@@ -35,7 +35,7 @@ M = json.load(open(out, encoding='utf-8'))['M']
 ok('0 全場面を記録できた(%d)' % len(M), len(M) >= 1100)
 
 SV = {x['bg']: x for x in json.load(open(os.path.join(HERE, 'audit253', 'bg253_survey.json'), encoding='utf-8'))}
-NOSURVEY = {}
+NOSURVEY = {'athens-hotel-v4.png': 'おちゃの完成素材 v4(足もと865・頭の大きさは test_athens_room_v4 で固定)。調べた v2 からの差し替えなので倍率は掛けない'}
 used = sorted({v['cfg'].get('bg') for v in M.values() if v['cfg'].get('bg')})
 miss = [b for b in used if b not in SV and b not in NOSURVEY]
 norefs = [b for b in used if b in SV and not SV[b].get('refs') and b not in NOSURVEY]

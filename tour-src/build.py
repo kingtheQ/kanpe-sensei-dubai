@@ -224,18 +224,27 @@ ORDER_GROUPS['rvn'] = [('arr', RARR), ('stay', RSTAY), ('dep', RDEP)]
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。値段・便の時刻・ゲート番号は台詞にも説明にも出さない。
 AARR = [
  place('aimmig', '入国審査', 'info', 80, 52, '🛂', ['入国審査', '窓口に並ぶ・帽子とサングラスをとる・顔と指'], ['ath_immig1', 'ath_immig2'], seq=1),
- place('ataxi', 'タクシー・地下鉄', 'hall', 49, 68, '🚕', ['タクシーか地下鉄か', 'どちらで街へ行く？'], ['ath_taxi1', 'ath_transit1'],
+ place('ataxi', 'タクシー・地下鉄', 'hall', 49, 68, '🚕', ['タクシーか地下鉄か', 'どちらで街へ行く？'], ['ath_taxi1', 'ath_transit1', 'ath_transit2'],
        hub=True, hubMap=1, hubBg='ataxi', hubHero='blue', hubEn='Would you like a taxi, or the metro?', hubMsg='タクシー乗り場と地下鉄の案内。',
        menu=[['Taxi', 'ath_taxi1'], ['Metro', 'ath_transit1']], tbl=tod_data.HUB_TABLES['ataxi'])]   # 2026-12-16: 選べる形に戻した(ドーハの dride と同じ)。選んだ手段の場面だけ流れ、ホテルまでは選んだ乗り物で行く
 ACITY = [
- place('acafe', 'タベルナ', 'cafe', 22, 49, '🥙', ['タベルナ(ギリシャの食堂)', 'ギロを注文・持ち帰り'], ['ath_cafe1']),
+ place('acafe', 'タベルナ', 'cafe', 22, 49, '🥙', ['タベルナ(ギリシャの食堂)', 'ギロを注文・持ち帰り。通うたびに別の人'], ['ath_cafe1', 'ath_cafe2', 'ath_cafe3', 'ath_cafe4'], seq=1),   # 2026-12-16 ボリューム増量: 2回目以降は別の店員・となりの家族・会計(1回目は今のまま。必須はどれか1本で終わり)
  place('ashop', 'おみやげ屋', 'souk', 60, 58, '🛍️', ['おみやげ屋', '革のサンダルとマスティハ'], ['ath_shop1']),
- place('ahotel', 'ホテル', 'hotel', 30, 74, '🏨', ['ホテル', 'チェックインと朝食'], ['ath_hotel1'])]
+ place('ahotel', 'ホテル', 'hotel', 30, 74, '🏨', ['ホテル', 'チェックイン・朝食・チェックアウト'], ['ath_hotel1', 'ath_hotel2', 'ath_hotel3'], seq=1)]   # 2026-12-16 ボリューム増量: 2回目=朝食・3回目=チェックアウト(1回目は今のまま)
 ADEP = [
  place('acheck', 'チェックイン', 'info', 82, 51, '🎫', ['チェックイン', '荷物と席・早めに審査へ'], ['ath_checkin1'], seq=1),
  place('adepimm', '保安検査の列', 'info', 53, 70, '🛃', ['保安検査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
  place('agate', '搭乗口', 'hall', 83, 80, '🛫', ['搭乗口', '時刻と搭乗口の変更を確かめる'], ['ath_gate1'], seq=1)]
 ATH_IDS = [i for p in AARR + ACITY + ADEP for i in p['v']]
+# 2026-12-16 ボリューム増量(+13件): 地図の寄り道(onemap_data の branch)。ATH_IDS(「n / 全部」の数え)・到着/街/出発の完了条件・旅の骨組み(trip.js の GROUPS・REQ210)には入れない。
+# 行かなくても進行に影響なし・日付もお金も動かない(trip.js の afterScene が ath_x_ を寄り道として素通しにする)。場面の絵は既存の背景を借りる(足りない背景は報告書に一覧)。
+AOPT = [
+ place('aacro', 'アクロポリス', 'hall', 25, 67, '🏛️', ['アクロポリスの丘と博物館', '入口・係員・見晴らし台・博物館の受付とカフェ'], ['ath_x_acro_ticket', 'ath_x_acro_guard', 'ath_x_acro_view', 'ath_x_museum_desk', 'ath_x_museum_cafe'], seq=1),
+ place('aplaka', 'プラカ', 'hall', 39, 59, '🐈', ['プラカの路地とアナフィオティカ', '道をたずねる旅行者・白い壁の小さな道'], ['ath_x_plaka_walk', 'ath_x_anafi_cat'], seq=1),
+ place('alyca', 'リカヴィトス', 'beach', 45, 55, '🌇', ['リカヴィトスの丘', '夕景の街とアクロポリス'], ['ath_x_lyca_sunset']),
+ place('amarket', '市場めぐり', 'souk', 16, 53, '🫒', ['中央市場と蚤の市', 'オリーブ屋・魚屋・古いランプ'], ['ath_x_market_olive', 'ath_x_market_fish', 'ath_x_mona_flea'], seq=1),
+ place('afredo', 'フレド', 'cafe', 46, 62, '🧊', ['通りのカフェ', 'フレド(冷たいコーヒー)'], ['ath_x_coffee_freddo']),
+ place('aroof', '屋上', 'hotel', 43, 69, '🌃', ['ホテルの屋上', 'ライトアップされた丘をながめる夜'], ['ath_x_hotel_roof'])]
 ORDER_GROUPS['ath'] = [('arr', AARR), ('city', ACITY), ('dep', ADEP)]
 
 # ローマ(タスク094 到着4・街3・出発3)。到着は4か所(入国審査なし=シェンゲン圏内)、街は3か所、出発は3か所(鉄道。順に開く=seq)。
@@ -244,18 +253,28 @@ ORDER_GROUPS['ath'] = [('arr', AARR), ('city', ACITY), ('dep', ADEP)]
 MARR = [
  place('mbag', '手荷物の窓口', 'hall', 19, 49, '🧳', ['バゲージクレーム', 'ベルトの番号が急に変わる'], ['rom_bag1']),
  place('minfo', '到着ロビー', 'info', 56, 62, '🙅', ['到着ロビー', '客引きを断って、案内所へ'], ['rom_info1']),
- place('mtaxi', 'タクシー・空港電車', 'hall', 55, 84, '🚕', ['タクシーか空港電車か', 'どちらで街へ行く？'], ['rom_taxi1', 'rom_train1'],
+ place('mtaxi', 'タクシー・空港電車', 'hall', 55, 84, '🚕', ['タクシーか空港電車か', 'どちらで街へ行く？'], ['rom_taxi1', 'rom_train1', 'rom_metro_validate'],
        hub=True, hubMap=1, hubBg='mtaxi', hubHero='blue', hubEn='Would you like a taxi, or the train?', hubMsg='タクシー乗り場と空港電車の案内。',
        menu=[['Taxi', 'rom_taxi1'], ['Train', 'rom_train1']], tbl=tod_data.HUB_TABLES['mtaxi'])]   # 2026-12-16: 選べる形に戻した(アテネ・バンコクと同じ)
 MCITY = [
- place('mcafe', 'ジェラテリア', 'cafe', 44, 38, '🍦', ['ジェラテリア', 'コロッセオの入場券・時間と名前'], ['rom_cafe1']),
- place('mshop', 'おみやげ屋', 'souk', 36, 55, '🛍️', ['おみやげ屋', '値段と大きさを聞く'], ['rom_shop1']),
- place('mhotel', 'ホテル', 'hotel', 68, 50, '🏨', ['ホテル', 'チェックインと朝食'], ['rom_hotel1'])]
+ place('mcafe', 'ジェラテリア', 'cafe', 44, 38, '🍦', ['ジェラテリアとトラットリア', 'コロッセオの入場券・パスタ・バール。通うたびに別の人'], ['rom_cafe1', 'rom_trat_1', 'rom_trat_neighbor', 'rom_trat_bill', 'rom_bar_standing', 'rom_bar_coperto', 'rom_trevi_gelato'], seq=1),   # 2026-12-16 ボリューム増量: 2回目以降はトラットリア(パスタ)・バール・別のジェラート(1回目は今のまま。必須はどれか1本で終わり)
+ place('mshop', 'おみやげ屋', 'souk', 36, 55, '🛍️', ['おみやげ屋', '値段と大きさを聞く・ガイドの客引きを断る'], ['rom_shop1', 'rom_colo_guide'], seq=1),   # 2026-12-16 ボリューム増量: 2回目=コロッセオの前のガイドの客引き
+ place('mhotel', 'ホテル', 'hotel', 68, 50, '🏨', ['ホテル', 'チェックイン・朝食・チェックアウト'], ['rom_hotel1', 'rom_hotel_breakfast', 'rom_hotel_checkout'], seq=1)]   # 2026-12-16 ボリューム増量: 2回目=朝食・3回目=チェックアウト(1回目は今のまま)
 MDEP = [
  place('mdtick', '切符の窓口', 'info', 40, 36, '🎫', ['テルミニ駅の切符の窓口', 'チューリッヒ行き・ミラノで乗り換え'], ['rom_dep_ticket1'], seq=1),
  place('mdplat', '発車標とホーム', 'hall', 71, 51, '📟', ['発車標とホーム', '発車標の見方・ホームの番号'], ['rom_dep_platform1'], seq=1),
  place('mdtrain', '車内', 'hall', 39, 60, '🚄', ['ミラノ行きの電車の中', '席を探す・荷物・車掌'], ['rom_dep_train1'], seq=1)]
 ROM_IDS = [i for p in MARR + MCITY + MDEP for i in p['v']]
+# 2026-12-16 ボリューム増量(+9件): 地図の寄り道(onemap_data の branch)。到着/街/出発の完了条件・旅の骨組み(trip.js の GROUPS・REQ210)には入れない。
+# 行かなくても進行に影響なし・日付もお金も動かない(trip.js の afterScene が rom_x_ を寄り道として素通しにする)。場面の絵は既存の背景を借りる(足りない背景は報告書に一覧)。
+MOPT = [
+ place('mforum', '夕日の遺跡', 'hall', 30, 70, '🌇', ['夕方の遺跡', '柱の影に夕日が当たる・夕方の散歩'], ['rom_x_forum_view', 'rom_x_evening_walk'], seq=1),
+ place('mmouth', '真実の口', 'hall', 24, 78, '🗿', ['真実の口', '手を入れる小さな勇気'], ['rom_x_mouth_truth']),
+ place('munder', '地下の古い場所', 'hall', 58, 78, '🕯️', ['街の下の古い場所', 'ひんやりした地下を歩く'], ['rom_x_underground']),
+ place('mtrevi', 'トレヴィの泉', 'hall', 30, 30, '⛲', ['トレヴィの泉', 'コインを肩ごしに投げる'], ['rom_x_trevi_coin', 'rom_x_ev_lulu_coin'], seq=1),
+ place('mkey', '鍵穴の扉', 'hall', 22, 40, '🔑', ['丘の上の扉', '小さな鍵穴をのぞく列'], ['rom_x_keyhole']),
+ place('mmarket', '地元の市場', 'souk', 14, 48, '🍅', ['屋根つきの市場', 'トマトとチーズ・お昼のサンドイッチ'], ['rom_x_market_testaccio']),
+ place('mterrace', '屋上テラス', 'hotel', 80, 60, '🌙', ['ホテルの屋上テラス', '夜のドームをながめる'], ['rom_x_hotel_terrace'])]
 ORDER_GROUPS['rom'] = [('arr', MARR), ('city', MCITY), ('dep', MDEP)]
 # チューリッヒ(タスク096)。到着4か所・街3か所・出発3か所。到着も出発も鉄道(Zürich HB)なので入国審査・出国審査・搭乗口は無い。
 # 背景はどれも実画(art.js の zurarr1 ほか。到着=zurich-arrival / 街=zurich-street・zurich-hotel / 出発=zurich-departure)。発車標の中身は別素材(zurich-board-fra-v1.png)。
@@ -906,6 +925,26 @@ SP.a_front={pitch:1.08,m:[[trav({hair:'long'}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#
 SP.a_ck={pitch:1.16,m:[[trav({hair:'long'}),P(5,{o:'#143a8a',p:'#2a2a33',h:'#241a14'})]]};
 SP.a_dep={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#3a4a5a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.a_gate={pitch:1.02,m:[[trav({}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
+/* 2026-12-16 ボリューム増量の話者(絵は art.js の npcS。これは絵が読めないときの保険)。声の高さは既存の係員とずらした */
+SP.a_waiter2={pitch:.88,m:[[trav({hair:'cap'}),P(1,{o:'#f0ece0',p:'#2a2a33',h:'#241a14'})]]};
+SP.a_family={pitch:1.1,m:[[trav({hair:'long'}),P(2,{o:'#c9701a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.a_bill={pitch:.97,m:[[trav({}),P(1,{o:'#e8e4d8',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.a_bfast={pitch:1.15,m:[[trav({hair:'long'}),P(5,{o:'#8a3a2a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.a_checkout={pitch:.94,m:[[trav({}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.a_metro2={pitch:.84,m:[[trav({hair:'curly'}),P(2,{o:'#5a7a4a',p:'#2a2a33',h:'#a07a4a',pack:1})]]};
+SP.a_acro={pitch:.92,m:[[trav({hair:'cap'}),P(4,{o:'#3a5a3a',p:'#2b2b33',h:'#241a14'})]]};
+SP.a_guard={pitch:1.12,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#5a3a24'})]]};
+SP.a_view={pitch:.9,m:[[trav({}),P(3,{o:'#8a6a2a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.a_mdesk={pitch:1.14,m:[[trav({hair:'long'}),P(5,{o:'#5c1a2a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.a_mcafe={pitch:.96,m:[[trav({}),P(1,{o:'#e8e4d8',p:'#2a2a33',h:'#241a14'})]]};
+SP.a_plaka={pitch:.86,m:[[trav({hair:'curly'}),P(3,{o:'#3a5a8a',p:'#2a2a33',h:'#a07a4a',pack:1})]]};
+SP.a_cat={pitch:1.18,m:[[trav({hair:'long'}),P(2,{o:'#f0ece0',p:'#2a2a33',h:'#9a9a9a'})]]};
+SP.a_lyca={pitch:.9,m:[[trav({hair:'cap'}),P(3,{o:'#c9701a',p:'#2a2a33',h:'#241a14'})]]};
+SP.a_olive={pitch:.82,m:[[trav({hair:'curly'}),P(1,{o:'#5a7a3a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.a_fish={pitch:.8,m:[[trav({hair:'cap'}),P(4,{o:'#2b5a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.a_flea={pitch:1.12,m:[[trav({hair:'curly'}),P(2,{o:'#a02a2a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.a_freddo={pitch:1.0,m:[[trav({}),P(1,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
+SP.a_roof={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#3a2a5a',p:'#2a2a33',h:'#5a3a24'})]]};
 """
 # 背景のコード描画は、実画(art.js)が読めないときの保険だけ(色の面と場所の名前)
 BGA = r"""
@@ -929,13 +968,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_AARR=%(arr)s,PLACES_ACITY=%(city)s,PLACES_ADEP=%(dep)s;
+var PLACES_AARR=%(arr)s,PLACES_ACITY=%(city)s,PLACES_ADEP=%(dep)s,PLACES_AOPT=%(opt)s;
 PLACES_AIR=PLACES_AARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_AARR.concat(PLACES_ACITY,PLACES_ADEP).forEach(function(p){PBY[p.id]=p});
+PLACES_AARR.concat(PLACES_ACITY,PLACES_ADEP,PLACES_AOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_AARR,b:'🛬 到着',h:'アテネに到着<small>アテネ国際空港</small>',snd:'ath'},
  city:{p:PLACES_ACITY,b:'🏛 街',h:'アテネの街<small>タベルナ・おみやげ屋・ホテル</small>',snd:'ath'},
- dep:{p:PLACES_ADEP,b:'🛫 出発',h:'アテネから出発<small>チェックインから搭乗口まで</small>',snd:'ath'}};
+ dep:{p:PLACES_ADEP,b:'🛫 出発',h:'アテネから出発<small>チェックインから搭乗口まで</small>',snd:'ath'},
+ opt:{p:PLACES_AOPT,b:'🏛',h:'アテネの寄り道<small>アクロポリス・市場・丘</small>',snd:'ath'}};   /* 2026-12-16: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('athens');
 """
 
@@ -955,6 +995,26 @@ SP.m_tk={pitch:.92,m:[[trav({hair:'cap'}),P(4,{o:'#c8182a',p:'#2a2a33',h:'#241a1
 SP.m_board={pitch:1.18,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
 SP.m_pax={pitch:.98,m:[[trav({}),P(2,{o:'#3a5a8a',p:'#2a2a33',h:'#14141a',pack:1})]]};
 SP.m_cond={pitch:.88,m:[[trav({hair:'cap'}),P(5,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
+/* 2026-12-16 ローマ増量の話者(19人)。絵は art.js の npcS(既存の人物素材の流用) */
+SP.m_trat={pitch:0.86,m:[[trav({}),P(5,{o:'#e8e4d8',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_neighbor={pitch:0.87,m:[[trav({hair:'curly'}),P(2,{o:'#3a6a4a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.m_bill={pitch:0.89,m:[[trav({}),P(1,{o:'#f4f0e6',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_barista={pitch:0.91,m:[[trav({hair:'long'}),P(4,{o:'#2a2a33',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.m_bar2={pitch:0.93,m:[[trav({hair:'long'}),P(4,{o:'#7a2a2a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.m_gelato2={pitch:0.94,m:[[trav({hair:'long'}),P(2,{o:'#e8a0b0',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_guide={pitch:0.95,m:[[trav({hair:'cap'}),P(3,{o:'#c9a14a',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_bfast={pitch:0.97,m:[[trav({hair:'long'}),P(4,{o:'#f0ece0',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.m_checkout={pitch:0.99,m:[[trav({}),P(5,{o:'#5c1a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_metro={pitch:1.01,m:[[trav({hair:'cap'}),P(5,{o:'#2f6a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_forum={pitch:1.02,m:[[trav({hair:'curly'}),P(2,{o:'#c9701a',p:'#2a2a33',h:'#3b2a1f'})]]};
+SP.m_walk={pitch:1.03,m:[[trav({hair:'long'}),P(4,{o:'#6a4a8a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.m_coin={pitch:1.04,m:[[trav({hair:'long'}),P(2,{o:'#1f5a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_coin2={pitch:1.06,m:[[trav({hair:'long'}),P(4,{o:'#8a8a9a',p:'#2a2a33',h:'#d8d8d8'})]]};
+SP.m_mouth={pitch:1.07,m:[[trav({hair:'cap'}),P(3,{o:'#4a6a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_under={pitch:1.09,m:[[trav({}),P(5,{o:'#3a3a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_keyhole={pitch:1.11,m:[[trav({hair:'long'}),P(2,{o:'#a05a2a',p:'#2a2a33',h:'#5a3a24'})]]};
+SP.m_market={pitch:1.13,m:[[trav({hair:'cap'}),P(1,{o:'#e8e4d8',p:'#2a2a33',h:'#241a14'})]]};
+SP.m_terrace={pitch:1.15,m:[[trav({hair:'long'}),P(4,{o:'#2b3a5a',p:'#2a2a33',h:'#c9a45a'})]]};
 /* タスク144: スタッフ絵バッチ2(ローマ6人)。絵が読めないときは、今までのドット絵のまま */
 ['m_tout','m_info','m_rank','m_driver','m_pax','m_cond'].forEach(function(k){SP[k].png='n144-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
@@ -981,13 +1041,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_MARR=%(arr)s,PLACES_MCITY=%(city)s,PLACES_MDEP=%(dep)s;
+var PLACES_MARR=%(arr)s,PLACES_MCITY=%(city)s,PLACES_MDEP=%(dep)s,PLACES_MOPT=%(opt)s;
 PLACES_AIR=PLACES_MARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_MARR.concat(PLACES_MCITY,PLACES_MDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_MARR.concat(PLACES_MCITY,PLACES_MDEP,PLACES_MOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_MARR,b:'🛬 到着',h:'ローマに到着<small>フィウミチーノ空港</small>',snd:'rom'},
  city:{p:PLACES_MCITY,b:'🏛 街',h:'ローマの街<small>ジェラテリア・おみやげ屋・ホテル</small>',snd:'rom'},
- dep:{p:PLACES_MDEP,b:'🚄 出発',h:'ローマから出発<small>テルミニ駅から電車へ</small>',snd:'rom'}};
+ dep:{p:PLACES_MDEP,b:'🚄 出発',h:'ローマから出発<small>テルミニ駅から電車へ</small>',snd:'rom'},
+ opt:{p:PLACES_MOPT,b:'🏛',h:'ローマの寄り道<small>夕日の遺跡・泉・真実の口</small>',snd:'rom'}};   /* 2026-12-16: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('rome');
 """
 
@@ -2346,9 +2407,9 @@ print('missing IPA (all):', missing)
 
 # ---------- アテネ(tour/athens/index.html。タスク090 到着・タスク091 街と出発) ----------
 da = sub('ath_')
-main = MAIN_ATH % dict(dlg=J(frm(da, 'ath')), sp=SPA + SPMER, bg=BGA, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(AARR), city=J(ACITY), dep=J(ADEP), ids=J(ATH_IDS))
+main = MAIN_ATH % dict(dlg=J(frm(da, 'ath')), sp=SPA + SPMER, bg=BGA, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(AARR), city=J(ACITY), dep=J(ADEP), opt=J(AOPT), ids=J(ATH_IDS))
 main += _rd('check.js', main, 'athens')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1')return'athmetro';if(v==='ath_cafe1')return'athcafe';if(v==='ath_shop1')return'athshop';if(v==='ath_hotel1')return'athhotel';if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ataxi')return'athtaxi';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1'||v==='ath_transit2')return'athmetro';if(v==='ath_cafe1'||v==='ath_cafe2'||v==='ath_cafe3'||v==='ath_cafe4')return'athcafe';if(v==='ath_shop1'||/^ath_x_(market|mona)/.test(v))return'athshop';if(v==='ath_hotel1'||v==='ath_hotel2'||v==='ath_hotel3'||v==='ath_x_hotel_roof')return'athhotel';if(/^ath_x_/.test(v))return'athcafe';/*寄り道の残りは街の背景(足りない背景は報告書)*/if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ataxi')return'athtaxi';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
 main += chat_js('ath', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Athens'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2373,7 +2434,7 @@ o = rep(o, "showMap();/*ATH_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f5aa8';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'athens');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'athens', dict(ORDER_GROUPS[OM_CODE['athens']]))   # タスク198
+o = onemap_patch(o, 'athens', dict(ORDER_GROUPS[OM_CODE['athens']], opt=AOPT))   # タスク198(2026-12-16 寄り道 opt を足した)
 os.makedirs(os.path.join(ROOT, 'tour', 'athens'), exist_ok=True)
 o = citymap_patch(o, 'athens-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'athens', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2382,10 +2443,15 @@ print('missing IPA (athens):', missing)
 
 # ---------- ローマ(tour/rome/index.html。タスク094 到着4・街3・出発3) ----------
 dm = sub('rom_')
-main = MAIN_ROM % dict(dlg=J(frm(dm, 'rom')), sp=SPM + SPMER, bg=BGM, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(MARR), city=J(MCITY), dep=J(MDEP), ids=J(ROM_IDS))
+main = MAIN_ROM % dict(dlg=J(frm(dm, 'rom')), sp=SPM + SPMER, bg=BGM, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(MARR), city=J(MCITY), dep=J(MDEP), opt=J(MOPT), ids=J(ROM_IDS))
 main += _rd('check.js', main, 'rome')
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
-        'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain'}
+        'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain',
+        # 2026-12-16 ボリューム増量: 街の通り(rome-street)・ホテル(rome-hotel)・テルミニ駅(rome-departure)を借りる。足りない背景は報告書に一覧
+        'rom_trat_1': 'romcafe', 'rom_trat_neighbor': 'romcafe', 'rom_trat_bill': 'romcafe', 'rom_bar_standing': 'romcafe', 'rom_bar_coperto': 'romcafe', 'rom_trevi_gelato': 'romcafe',
+        'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'romhotel', 'rom_hotel_checkout': 'romhotel', 'rom_metro_validate': 'romdplat',
+        'rom_x_forum_view': 'romcafe', 'rom_x_evening_walk': 'romcafe', 'rom_x_trevi_coin': 'romcafe', 'rom_x_ev_lulu_coin': 'romcafe', 'rom_x_mouth_truth': 'romcafe',
+        'rom_x_underground': 'romcafe', 'rom_x_keyhole': 'romcafe', 'rom_x_market_testaccio': 'romshop', 'rom_x_hotel_terrace': 'romhotel'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='mtaxi')return'romtaxi';return null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
 main += chat_js('rom', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Rome'))
@@ -2411,7 +2477,7 @@ o = rep(o, "showMap();/*ROM_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1538';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rome');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'rome', dict(ORDER_GROUPS[OM_CODE['rome']]))   # タスク198
+o = onemap_patch(o, 'rome', dict(ORDER_GROUPS[OM_CODE['rome']], opt=MOPT))   # タスク198(2026-12-16 寄り道 opt を足した)
 os.makedirs(os.path.join(ROOT, 'tour', 'rome'), exist_ok=True)
 o = citymap_patch(o, 'rome-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'rome', 'index.html'), 'w', encoding='utf-8').write(o)

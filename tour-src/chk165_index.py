@@ -89,7 +89,8 @@ def build_index(main, city, ev_slots, ending=False):
                 for k in p['tbl']:
                     for sl in ('m', 'd', 'e', 'n'):
                         v = (p['tbl'][k] or {}).get(sl)
-                        if v and v not in dlg and v not in hv: hv.append(v)
+                        for v in (v if isinstance(v, list) else [v]):   # 2026-12-16: 値が配列(差替: 地下鉄の2回目)のときは全部を一覧に入れる
+                            if v and v not in dlg and v not in hv: hv.append(v)
                 for v in hv: rows.append({'v': v, 'p': p['id'], 'n': p.get('name') or p['id'], 'k': 'hl'})
             if not vs or p.get('listen') or p.get('rest'):
                 rows.append({'v': p['id'], 'p': p['id'], 'n': p.get('name') or p['id'], 'k': 'place'})

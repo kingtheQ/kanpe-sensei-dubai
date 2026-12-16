@@ -107,9 +107,13 @@ PLACE = {
     'aimmig': 'ath-terminal', 'ataxi': 'ath-street',
     'acafe': 'ath-taverna', 'ashop': 'ath-street', 'ahotel': 'room',
     'acheck': 'ath-terminal', 'adepimm': 'ath-terminal', 'agate': 'ath-terminal', 'athschool': 'classroom',
+    # 2026-12-16 アテネ増量の寄り道(既存の音を使う。新しい音は作っていない)
+    'aacro': 'ath-street', 'aplaka': 'ath-street', 'alyca': 'ath-street', 'amarket': 'ath-street', 'afredo': 'cafe', 'aroof': 'ath-street',
     # ローマ
     'mbag': 'rom-terminal', 'minfo': 'rom-terminal', 'mtaxi': 'rom-street',
     'mcafe': 'rom-street', 'mshop': 'rom-street', 'mhotel': 'room',
+    # 2026-12-16 ローマ増量の寄り道(既存の音を使う。新しい音は作っていない)
+    'mforum': 'rom-street', 'mmouth': 'rom-street', 'munder': 'room', 'mtrevi': 'rom-street', 'mkey': 'rom-street', 'mmarket': 'rom-street', 'mterrace': 'rom-street',
     'mdtick': 'rom-station', 'mdplat': 'rom-station', 'mdtrain': 'train', 'romschool': 'classroom',
     # チューリッヒ
     'zarr': 'zur-station', 'zlock': 'zur-station', 'ztram': 'zur-street', 'zinfo': 'zur-station',

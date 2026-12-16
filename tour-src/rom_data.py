@@ -321,3 +321,5 @@ def add(D):
         ],
         words=[("seat", "席"), ("luggage", "荷物"), ("rack", "荷物棚"), ("carriage", "車両"), ("conductor", "車掌")],
         conv=1, flow2=1))
+    import rom_vol_data   # 2026-12-16 ボリューム増量(17件→36件): 差替10件(必須スポットの別会話)＋任意9件(地図の寄り道)。台本は rom_vol_data.py
+    rom_vol_data.add(D)

@@ -64,6 +64,8 @@ function boot(file){
  /* 声の出口を記録係に(声は出たことにして、少し後に「言い終わった」を返す)。sayVoiced / sayNative がなければ say を包む */
  ctx.__rec240=function(text,done){spoken.push(String(text));if(done)st(done,300)};
  try{ev("if(typeof sayVoiced==='function'){sayVoiced=function(t,r,p,d){__rec240(t,d)};sayNative=function(t,r,p,d){__rec240(t,d)}}else{say=function(t,r,p,d){__rec240(t,d)}}")}catch(e){errs.push('hook: '+e.message)}
+ /* タスク253: 暗くする板を実際に描いた回数(濃さ>.003)を数える。話者が変わっても背景の明るさが変わらないこと(0回)を test_nodim253.py が見る */
+ try{ev("window.__dimN=0;var __dp253=dimPaint240;dimPaint240=function(g,W,H,b,a){if(a>.003)window.__dimN++;return __dp253.apply(this,arguments)}")}catch(e){errs.push('hook253: '+e.message)}
  return {ctx,ev,run,made,spoken,rec,errs,ids,
   buttons(){return made.filter(e=>e.tagName==='BUTTON'&&!e.gone)},
   press(fn){for(let i=made.length-1;i>=0;i--){const e=made[i];if(e.tagName==='BUTTON'&&!e.gone&&fn(e)&&(e.l.click||[]).length){e.click();return e}}return null}};
@@ -79,11 +81,12 @@ const WHO="(function(){var S=G.scene,d=S.d||{},r=[];function self(w){w=String(w|
 /* 1場面: 行を出して数コマ描き、暗さの最大を返す */
 const PROBE="(function(tag,ph){G.phase=ph||'listen';setMsgInstant('Hello, this is a test line for the scene.',tag);spSay=false;luTalk=(tag==='Lulu')})";
 const DRAW="(function(){var id=null;try{id=artIdFor(G.scene)}catch(e){}var r=0;if(id&&ART[id]){try{ARTframe(G.scene,null,.016)}catch(e){}}try{drawFront()}catch(e){}return TALK240.a})()";
-function measure(B,c,tags){let mx=0;const per={};
+function measure(B,c,tags){let mx=0;const per={};try{c('window.__dimN=0')}catch(e){}
  for(const [tag,ph] of tags){try{c(PROBE+'('+JSON.stringify(tag)+','+JSON.stringify(ph||'')+')')}catch(e){per[tag+'/'+(ph||'')]='ERR '+e.message;continue}
   let m=0;for(let i=0;i<12;i++){B.run(60);let a=0;try{a=+c(DRAW)||0}catch(e){}if(a>m)m=a}
   per[tag+'/'+(ph||'')]=Math.round(m*1000)/1000;if(m>mx)mx=m}
- return {max:Math.round(mx*1000)/1000,per}}
+ let pn=0;try{pn=+c('window.__dimN')||0}catch(e){}
+ return {max:Math.round(mx*1000)/1000,per,paints:pn}}
 PAGES.forEach(pg=>{
  const B=boot(file(pg)),c=B.ev;B.run(600);out.boot[pg]=B.errs.filter(e=>!/toFixed/.test(e)).slice(0,3);
  const R=out.scenes[pg]={};
@@ -96,7 +99,7 @@ PAGES.forEach(pg=>{
   const npc=who[0]||'Staff';
   /* 3つの名前札と、キングのカンペの番。最後にもう一度ルル(相手の行を見たあとでも暗くならないか) */
   const M=measure(B,c,[['Lulu'],['King'],['King','cue'],[npc],['Lulu']]);
-  R[vid]={others:who,max:M.max,per:M.per};
+  R[vid]={others:who,max:M.max,per:M.per,paints:M.paints};
   try{c('G.sid++')}catch(e){}
  }
 });
@@ -110,10 +113,13 @@ PAGES.forEach(pg=>{
   const B=boot(file('nbo')),c=B.ev;B.run(600);
   try{start(c);B.run(200)}catch(e){out.hotel[nm]={err:e.message};return}
   /* バー・歌は、相手が話す前(ルル・キングの行が先)でも暗くならないこと */
-  const M=measure(B,c,tags.map(t=>[t]));out.hotel[nm]={max:M.max,per:M.per,errs:B.errs.filter(e=>!/toFixed/.test(e)).slice(0,3)};
+  const M=measure(B,c,tags.map(t=>[t]));out.hotel[nm]={max:M.max,per:M.per,paints:M.paints,errs:B.errs.filter(e=>!/toFixed/.test(e)).slice(0,3)};
  });
 }
 /* エンディング(アルバム) */
 {const B=boot(path.join(ROOT,'tour','ending','index.html')),c=B.ev;B.run(600);
- const M=measure(B,c,[['Lulu'],['King']]);out.ending={max:M.max,per:M.per,errs:B.errs.filter(e=>!/toFixed/.test(e)).slice(0,3)}}
+ const M=measure(B,c,[['Lulu'],['King']]);out.ending={max:M.max,per:M.per,paints:M.paints,errs:B.errs.filter(e=>!/toFixed/.test(e)).slice(0,3)}}
+/* タスク253: 計測が効いていること(スイッチ TK240.dimOn を一時的に入れたナイロビの部屋では、ルルの番に暗くなり、板を描く回数が数えられる) */
+{const PL=id=>({id,name:id,snd:'hotel',tip:['',''],v:[]});const B=boot(file('nbo')),c=B.ev;B.run(600);
+ try{c('roomRest')(PL('hroom'));B.run(200);c('TK240.dimOn=1');const M=measure(B,c,[['Lulu'],['King']]);out.self253={max:M.max,paints:M.paints}}catch(e){out.self253={err:e.message}}}
 console.log(JSON.stringify(out));
