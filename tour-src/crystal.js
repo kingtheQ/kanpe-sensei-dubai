@@ -355,7 +355,9 @@ var CRYS=(function(){
    if(s.got&&s.mk&&!HAS.fut&&!kid()){if(s.mk>=MKMAX||!HAS.ja){delete s.mk;keep();ST={ph:'fail',pct:0,why:'stopped'};note()}else make()}
    else if(s.mk&&(HAS.fut||!s.got)){delete s.mk;keep()}}catch(e){}})()})();
 
- return {jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,pocket:pocket,
+ /* 聞き比べ(crystal_cmp.js・チェックモードだけ)が借りる、読み取りと計算だけの口。水晶の声・印・夢には触らない */
+ var CMPAPI={get:get,decode:decode,mono:mono,trim:trim,fitRate:fitRate,wordsN:wordsN,vol:vol,why2jp:why2jp,TEXT:TEXT,PCACHE:PCACHE};
+ return {cmpApi:CMPAPI,jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,pocket:pocket,
   state:function(){return {store:STORE,has:HAS,st:ST,save:st()}},TEXT:TEXT,EN:EN,JP:JP,WAIT:WAIT,_tick:tick,_refresh:refresh,_imp:function(f){IMP=f}};
 })();
 try{window.CRYS=CRYS}catch(e){}
