@@ -14,7 +14,7 @@ def chk(n, ok, v=''):
     print(('OK  ' if ok else 'NG  ') + n, v if v != '' else '')
     if not ok: bad.append(n)
 SHA = {
-    'athens-hotel-v2.png': 'c84ed7ea75498dd3621e6fee9a75dedd64e531f504c56731e712cba47e58f958',
+    'athens-hotel-v4.png': '8c90247a89e38fad59cfb4e216109159d2da0873aa08de92ca065f90f68cf0b3',   # 2026-12-16: アテネは v4(おちゃの完成素材・無加工)
     'rome-hotel-v2.png': 'fd57f12cd8aa19c79212f7e67b8d9ff0d7c4e9211148555255700c7c1f8d7b07',
     'zurich-hotel-v2.png': 'de3da8ab122c6abb6cc797db149eeebd5b8306f9bafe3c9ce538b6ca889495f8',
     'frankfurt-hotel-v2.png': 'da0708d01f99c5a2a965ff282501fc09bee1705be90fd186c38121d32200bdc7',
@@ -28,7 +28,7 @@ for f, h in SHA.items():
     ok = os.path.exists(p) and hashlib.sha256(open(p, 'rb').read()).hexdigest() == h and Image.open(p).size == (1536, 960)
     chk('%s が同梱素材と同一(無加工)・1536×960' % f, ok)
 src = open(os.path.join(ROOT, 'tour-src/art.js'), encoding='utf-8').read()
-MAP = {'athhotel': 'athens-hotel-v2.png', 'romhotel': 'rome-hotel-v2.png', 'zurhotel': 'zurich-hotel-v2.png', 'frafhotel': 'frankfurt-hotel-v2.png',
+MAP = {'athhotel': 'athens-hotel-v4.png', 'romhotel': 'rome-hotel-v2.png', 'zurhotel': 'zurich-hotel-v2.png', 'frafhotel': 'frankfurt-hotel-v2.png',
        'honhotel': 'honolulu-hotel-v2.png', 'sydhotel': 'sydney-hotel-v2.png', 'lishotel': 'lisbon-hotel-v2.png', 'nroom': 'nairobi-hotel-room-v2.png'}
 pos = {}
 for k, f in MAP.items():
