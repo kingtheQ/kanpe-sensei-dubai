@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """ロヴァニエミ 保安検査場・ギフト・Ahkio・ゲートの実画(おちゃ・2026-12-16)と 重ね素材・サンタの大きさの恒常テスト。使い方: python3 -I -B tour-src/tests/test_rovaniemi_dep1216.py
-見るもの: 背景7枚が納品のまま(sha256)/vid→art id/足元の線(壁と床の境い目)/重ね素材(トレー=ベルトの上だけ・スープの湯気=ゆれるが器は動かない・雪=ガラスの中だけ4コマ)/
+見るもの(4場面の足元・重ね素材の動きは test_rovaniemi_bg1216.py): 背景7枚が納品のまま(sha256)/vid→art id/足元の線(壁と床の境い目)/重ね素材(トレー=ベルトの上だけ・スープの湯気=ゆれるが器は動かない・雪=ガラスの中だけ4コマ)/
           頭の大きさがシーンで揃う(キング=131px幅の0.9〜1.4倍)/サンタの頭はキング以上・足は椅子の脚の線/表示はぼかさない(sceneA は pixelated・imageSmoothing 切り)/エラーなし。
 確認できないこと: 実機の見え方・速さ。"""
 import os, re, sys, json, hashlib, threading, http.server, socketserver
@@ -47,31 +47,13 @@ with sync_playwright() as pw:
         pg.evaluate("(a)=>{var T=window.__T;T.startVid(T.PBY[a[0]],a[1],'ev')}", [pl, vid]); pg.wait_for_timeout(2600)
         r = pg.evaluate("(function(){var T=__T,A=T.ART[T.artIdFor(T.G.scene)]||{};var c=document.getElementById('sceneA');return {id:T.artIdFor(T.G.scene),fail:T.ARTFAIL[T.artIdFor(T.G.scene)]||0,w:c.width,h:c.height,ir:getComputedStyle(c).imageRendering,hid:c.hidden,npcS:A.npcS,npcZ:A.npcZ,npcP:A.npcP,base:A.base}})()")
         chk('%s: art id = %s・実画が読めている・1536×960・表示はぼかさない' % (vid, aid), r['id'] == aid and not r['fail'] and not r['hid'] and r['w'] == 1536 and r['h'] == 960 and re.search('pixel|crisp', r['ir']), r)
-        chk('%s: 足元の線(壁と床の境い目)= %d' % (vid, feet), (r['npcP'] or {}).get('r_santa', {}).get('by') == feet if aid == 'rsanta' else r['base'] == feet, (r['base'], r['npcP']))
+        if aid == 'rsanta': chk('サンタの足の線(椅子の脚の線)= %d' % feet, (r['npcP'] or {}).get('r_santa', {}).get('by') == feet, r['npcP'])
         if aid == 'rsanta':
             wz = pg.evaluate("(function(){var A=__T.ART.rsanta;var z=A.npcZ.r_santa;return z})()")
             sprw = 25  # n144-r_santa の頭の幅(セル。×6で150pxと実測)。整数倍で拡大=ドットが潰れない
             hw = sprw * wz
             chk('サンタの頭はキング以上(頭の幅 %dpx ≥ キング %dpx)・整数倍(%d倍)でぼかさない' % (hw, KING_HEAD, wz), hw >= KING_HEAD and isinstance(wz, int), (hw, wz))
         pg.screenshot(path='/tmp/dep1216_%s.png' % aid)
-    # 重ね素材
-    pg.evaluate("(a)=>{var T=window.__T;T.startVid(T.PBY[a[0]],a[1],'ev')}", ['rsec', 'rvn_sec1']); pg.wait_for_timeout(1500)
-    xs = []
-    for _ in range(14):
-        xs.append(pg.evaluate("(function(){var T=__T,A=T.ART.rsec,f=A.fxs[0];return f._x==null?null:Math.round(f._x)})()")); pg.wait_for_timeout(450)
-    A = pg.evaluate("(function(){var f=__T.ART.rsec.fxs[0];return {k:f.k,x0:f.x0,x1:f.x1,by:f.by,w:f.w}})()")
-    chk('トレーとバッグ(overlay)はベルトの上(x %d〜%d・by %d)だけを動く' % (A['x0'], A['x1'], A['by']), A['k'] == 'shuttle' and A['x0'] >= 380 and A['x1'] <= 690 and 590 <= A['by'] <= 600, A)
-    pg.evaluate("(a)=>{var T=window.__T;T.startVid(T.PBY[a[0]],a[1],'ev')}", ['rahk', 'rvn_ahkio1']); pg.wait_for_timeout(1500)
-    S = pg.evaluate("(function(){var f=__T.ART.rahk.fg[0];return {k:f.k,x:f.x,by:f.by,w:f.w,steam:f.steam,amp:f.amp}})()")
-    chk('サーモンスープ: 前面(fg)に置く・湯気だけゆれる(器は動かない)', S['k'] == 'soup' and S['amp'] >= 1 and S['steam'] > 0, S)
-    pg.evaluate("(a)=>{var T=window.__T;T.startVid(T.PBY[a[0]],a[1],'ev')}", ['rgate', 'rvn_gate1']); pg.wait_for_timeout(1500)
-    G = pg.evaluate("(function(){var f=__T.ART.rgate.fxs[0];return {k:f.k,img:f.img,n:f.n}})()")
-    chk('窓の外の雪: ガラスの中の画素だけ(-glass)・4コマで点滅', G['k'] == 'twinkle' and G['img'].endswith('gate-snow-glass.png') and G['n'] == 4, G)
-    from PIL import Image
-    bg = Image.open(os.path.join(ROOT, 'tour/assets/art/rovaniemi-gate-bit.png')).convert('RGB'); gl = Image.open(os.path.join(ROOT, 'tour/assets/art/rovaniemi-gate-snow-glass.png')).convert('RGBA')
-    pts = [(x, y) for y in range(0, 960, 2) for x in range(0, 1536, 2) if gl.getpixel((x, y))[3] > 0]
-    inside = [(x, y) for x, y in pts if 215 <= y <= 699]
-    chk('雪は窓の高さ(y215〜699)だけ・室内(椅子・観葉植物・カウンター・看板)には出ない', len(pts) > 500 and len(inside) == len(pts) and not any((60 <= x <= 490 and 600 <= y <= 770) or (0 <= x <= 110 and 540 <= y <= 760) or (1115 <= x and 380 <= y <= 800) for x, y in pts), len(pts))
     chk('ページのエラーなし', pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
     br.close()
 print('FAILED:' if bad else 'ALL OK', bad); sys.exit(1 if bad else 0)

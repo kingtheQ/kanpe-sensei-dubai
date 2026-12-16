@@ -1,13 +1,13 @@
 # 248 人物のドット(全場面の確認と、外れている場面の一覧)
 
-測り方: `tour-src/tests/dot248_harness.js`(全14ページの全場面を開いて、#sceneA に描かれた絵を drawImage ごとに記録)。人物の描き 20422 回・場面 1032。
+測り方: `tour-src/tests/dot248_harness.js`(全14ページの全場面を開いて、#sceneA に描かれた絵を drawImage ごとに記録)。人物の描き 25056 回・場面 1177。
 
 基準: ①#sceneA を pixelated で表示(ぼかさない) ②人物は平滑化オフ(NEAREST)で描く ③整数倍で描く(1倍・2倍…=粒がそろう)。
 
 ## 結果
 - ① 全14ページで OK(修正済み。以前は #sceneA だけ image-rendering:auto でぼかしていた。実測: 修正前は画面の人物の領域の色の約18%がキャンバスに無い補間色=ぼけ、修正後は 0.00%。DPR 1・2.625・4 のどれでも)。世界マップの「前回の最後の写真」(.cphoto)にも pixelated を足した。
 - ② 全場面・全コマで OK(平滑化オンの描きは人物の描き込みには無い)。
-- ③ 整数倍でない人物の絵が **179 種・383 場面**(下の一覧)。これは絵の大きさを頭の基準(237・243)や場面の配置で決めているため。大きさはキングの決定なので直していない。
+- ③ 整数倍でない人物の絵が **185 種・534 場面**(下の一覧)。これは絵の大きさを頭の基準(237・243)や場面の配置で決めているため。大きさはキングの決定なので直していない。
 
 ## ③ 整数倍でない人物の絵(外れている場面の一覧)
 
@@ -18,34 +18,40 @@
 | npc/n139h114-desk_ow | 131×243 | 0.4・1 | nbo:hnd_board_ow(hgate_ow), nbo:hnd_checkin_ow(hcheckin_ow), nbo:ticket_ow(ticket), rovaniemi:rvn_checkin1(rchk) |
 | art/teacher-sit-front | 202×360 | 0.79 | nbo:nbo_eikaiwa1(eikai) |
 | npc/t-cafe-java | 189×300 | 0.91 | nbo:nbo_java2(javaK) |
-| art/room-king-idle | 137×248 | 1・1.82 | doha:doh_bag1(dbag), doha:doh_bag2(dbag), doha:doh_cafe242(dalley), doha:doh_cafe242b(dalley), doha:doh_cafe242r(dalley), doha:doh_city_c1(dcorn) ほか50 |
-| art/room-lulu-idle | 138×184 | 1・1.83 | doha:doh_bag1(dbag), doha:doh_bag2(dbag), doha:doh_cafe242(dalley), doha:doh_cafe242b(dalley), doha:doh_cafe242r(dalley), doha:doh_city_c1(dcorn) ほか48 |
+| art/room-king-idle | 137×248 | 1・1.82 | doha:doh_bag1(dbag), doha:doh_bag2(dbag), doha:doh_cafe242(dalley), doha:doh_cafe242b(dalley), doha:doh_cafe242r(dalley), doha:doh_chat2(dalley) ほか75 |
+| art/room-lulu-idle | 138×184 | 1・1.83 | doha:doh_bag1(dbag), doha:doh_bag2(dbag), doha:doh_cafe242(dalley), doha:doh_cafe242b(dalley), doha:doh_cafe242r(dalley), doha:doh_chat2(dalley) ほか73 |
 | art/wide-king-idle | 69×124 | 1・2.13 | nbo:arr_immig(immig), nbo:hnd_exit(hexit), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
 | art/wide-lulu-idle | 69×92 | 1・2.13 | nbo:arr_immig(immig), nbo:hnd_exit(hexit), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
 | npc/hall-king-back | 68×114 | 1・2.18・2.32・3.04 | athens:ath_immig2(athimm2), athens:ath_sch_f09(sch_ath_sch_f09), athens:ath_sch_m09(sch_ath_sch_m09), bangkok:bkk_sch_f01(sch_bkk_sch_f01), bangkok:bkk_sch_m01(sch_bkk_sch_m01), doha:doh_sch_f06(sch_doh_sch_f06) ほか41 |
 | npc/hall-lulu-back | 66×102 | 1・1.95・2.32・2.74 | athens:ath_immig2(athimm2), athens:ath_sch_f09(sch_ath_sch_f09), athens:ath_sch_m09(sch_ath_sch_m09), bangkok:bkk_sch_f01(sch_bkk_sch_f01), bangkok:bkk_sch_m01(sch_bkk_sch_m01), doha:doh_sch_f06(sch_doh_sch_f06) ほか41 |
+| npc/n139h114-duty_staff | 117×228 | 1・1.25 | nbo:nbo_duty1(nduty1), rovaniemi:rvn_ahkio1(rahk) |
+| npc/n139h114-gate_agent | 129×292 | 1・1.25 | nbo:nbo_gate1(ngate1), rovaniemi:rvn_gate1(rgate) |
+| npc/n139h114-gate_agent2 | 127×226 | 1・1.25 | nbo:nbo_gate2(ngate2), rovaniemi:rvn_gate2(rgate) |
 | npc/n139h114-qr_checkin | 103×228 | 1・1.05・1.3 | doha:doh_dep_checkin(dcheck), doha:doh_dep_gate(dgate), nbo:nbo_checkin1(ncheckin1) |
+| npc/n139h114-qr_checkin2 | 131×243 | 1・1.25 | nbo:nbo_checkin2(ncheckin2), rovaniemi:rvn_shop2(rshop) |
+| npc/n139h114-sec_n1 | 129×228 | 1・1.25 | nbo:nbo_sec1(nsec1), rovaniemi:rvn_sec1(rsec) |
+| npc/n139h114-sec_n2 | 158×295 | 1・1.25 | nbo:nbo_sec2(nsec2), rovaniemi:rvn_sec2(rsec) |
 | npc/o-front-officer-blue | 55×136 | 1・1.25・2.22・2.85 | athens:ath_depimmig1(athdep), athens:ath_immig2(athimm2), athens:ath_transit1(athmetro), doha:doh_dep_passport(dimmig), doha:doh_immig1(dimmig), doha:doh_immig2(dimmig2) ほか4 |
-| npc/t-backpacker-front | 66×126 | 1・2.61・2.76 | nbo:arr_taxi(nairobi), nbo:nbo_bag1(bagclaim), nbo:nbo_taxi1(nairobi), nbo:nbo_taxi2(nairobi), rovaniemi:rvn_lobby1(rvnlobby), rovaniemi:rvn_village2(rvillage) |
+| npc/t-backpacker-front | 66×126 | 1・2.61・2.76 | nbo:arr_taxi(nairobi), nbo:nbo_bag1(bagclaim), nbo:nbo_rv_t4(nairobi), nbo:nbo_rv_t6(nairobi), nbo:nbo_taxi1(nairobi), nbo:nbo_taxi2(nairobi) ほか2 |
 | npc/t-man-dashiki-front | 66×126 | 1・2.5・2.76 | lisbon:fr_lon_trouble(frx_fr_lon_trouble), nbo:nbo_ev_b_leak(bagclaim), rome:fr_ath_trouble(frx_fr_ath_trouble), sydney:fr_hon_trouble(frx_fr_hon_trouble) |
 | npc/t-man-dashiki-sit-front | 104×198 | 1・1.3 | nbo:nbo_lounge1(nlounge1), nbo:nbo_lounge2(nlounge2) |
 | npc/t2-backpacker-back | 131×252 | 1・1.32 | doha:doh_dep_passport(dimmig), doha:doh_immig1(dimmig), doha:doh_immig2(dimmig2), nbo:nbo_checkin2(ncheckin2), nbo:nbo_duty2(nduty2), nbo:nbo_sec2(nsec2) |
 | npc/t2-man-dashiki-front | 132×252 | 1・1.3 | doha:doh_dep_lounge(dlng), nbo:nbo_checkin2(ncheckin2) |
 | npc/t2-man-thobe-back | 137×252 | 1・1.32 | doha:doh_dep_passport(dimmig), doha:doh_immig1(dimmig), doha:doh_immig2(dimmig2), nbo:nbo_checkin1(ncheckin1), nbo:nbo_duty1(nduty1), nbo:nbo_ev_c_phone(ncheckin1) ほか3 |
 | npc/t2-woman-hijab-front | 132×252 | 1・1.08・1.3 | doha:doh_city_h3(dbreak), doha:doh_city_r2(drest), doha:doh_sim2(dsim2), nbo:nbo_checkin1(ncheckin1), nbo:nbo_ev_c_phone(ncheckin1), nbo:nbo_ev_d_lulu(nduty1) |
-| npc/tk-king-back | 136×229 | 1・1.05・1.09・1.3・1.31 | athens:ath_cafe1(athcafe), athens:ath_cafe242(athcafe), athens:ath_cafe242b(athcafe), athens:ath_cafe242r(athcafe), athens:ath_checkin1(athck), athens:ath_depimmig1(athdep) ほか269 |
-| npc/tk-lulu-back | 131×205 | 1・1.05・1.07・1.3・1.31 | athens:ath_cafe1(athcafe), athens:ath_cafe242(athcafe), athens:ath_cafe242b(athcafe), athens:ath_cafe242r(athcafe), athens:ath_checkin1(athck), athens:ath_depimmig1(athdep) ほか268 |
-| npc/o-front-woman-blonde-suit | 105×273 | 1.07・1.38 | doha:doh_city_h1(hotel), doha:doh_city_h4(hotel2), rovaniemi:rvn_post1(rpostoffice) |
+| npc/tk-king-back | 136×229 | 1・1.05・1.09・1.3・1.31 | athens:ath_cafe1(athcafe), athens:ath_cafe242(athcafe), athens:ath_cafe242b(athcafe), athens:ath_cafe242r(athcafe), athens:ath_chat2(athcafe), athens:ath_chat3(athcafe) ほか395 |
+| npc/tk-lulu-back | 131×205 | 1・1.05・1.07・1.3・1.31 | athens:ath_cafe1(athcafe), athens:ath_cafe242(athcafe), athens:ath_cafe242b(athcafe), athens:ath_cafe242r(athcafe), athens:ath_chat2(athcafe), athens:ath_chat3(athcafe) ほか394 |
+| npc/o-front-woman-blonde-suit | 105×273 | 1.07・1.38 | doha:doh_city_h1(hotel), doha:doh_city_h4(hotel2), doha:doh_rv_t5(hotel), rovaniemi:rvn_post1(rpostoffice), rovaniemi:rvn_rv_t3(rpostoffice) |
 | npc/fr19h108-nbo | 158×216 | 1.09 | nbo:fr_nbo_meet(frx_fr_nbo_meet) |
-| npc/n145h114-z_shop | 150×217 | 1.23 | zurich:zur_shop1(zurshop) |
+| npc/n145h114-z_shop | 150×217 | 1.23・1.25 | rovaniemi:rvn_rv_t1(rshop), rovaniemi:rvn_shop1(rshop), zurich:zur_shop1(zurshop) |
 | npc/n147h114-ticket | 149×216 | 1.23 | newyork:nyc_dep_ticket1(nycticket) |
-| npc/n153h114-guide | 125×217 | 1.25・1.35 | rovaniemi:rvn_hotel1(rhotel), singapore:sin_immig1(sinimm1) |
+| npc/n153h114-guide | 125×217 | 1.25・1.35 | rovaniemi:rvn_ahkio2(rahk), rovaniemi:rvn_hotel1(rhotel), rovaniemi:rvn_rv_food(rhotel), rovaniemi:rvn_rv_t6(rhotel), singapore:sin_immig1(sinimm1) |
 | npc/o-front-officer-green-1 | 59×136 | 1.25・2.66 | nbo:arr_immig(immig), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig), rome:rom_train1(romtrain), zurich:fr_rom_trouble(frx_fr_rom_trouble) |
 | npc/o-front-officer-green-2 | 64×136 | 1.25 | nbo:arr_immig(immig), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
 | npc/o-front-officer-green-passport | 64×136 | 1.25 | nbo:nbo_ev_a_dropped(immig) |
 | npc/n139h56-officer2 | 57×112 | 1.3 | nbo:nbo_immig2(immig) |
 | npc/t2-backpacker-front | 132×252 | 1.3 | doha:doh_bag2(dbag), doha:doh_ev_k_ribbon(dgate), doha:doh_metro(dmetro) |
-| npc/t2-man-thobe-front | 132×252 | 1.3 | doha:doh_city_s3(dsouq), doha:doh_city_t3(dalley), doha:doh_dep_train(dtrain) |
+| npc/t2-man-thobe-front | 132×252 | 1.3 | doha:doh_city_s3(dsouq), doha:doh_city_t3(dalley), doha:doh_dep_train(dtrain), doha:doh_rv_t3(dtrain) |
 | npc/w-front-pilot-fa | 92×136 | 1.3・2.76 | athens:ath_gate1(athdep), nbo:arr_immig(immig), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
 | npc/w-front-safari | 92×136 | 1.3 | nbo:arr_immig(immig), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
 | npc/n139h56-officer | 72×120 | 1.31 | nbo:arr_immig(immig), nbo:nbo_immig1(immig) |
@@ -67,7 +73,7 @@
 | npc/n152h114-tax | 121×217 | 1.36 | bangkok:bkk_dep_tax1(bkkdtax) |
 | npc/n153h114-front | 143×216 | 1.36 | singapore:sin_hotel1(sinhotel), singapore:sin_ltfront(sinhotel) |
 | npc/n139h114-qr_crew2 | 123×291 | 1.37 | nbo:nbo_plane2(cabinQ) |
-| npc/o-front-woman-blonde-coat | 105×273 | 1.38 | rovaniemi:rvn_cafe242(rvillage), rovaniemi:rvn_cafe242b(rvillage), rovaniemi:rvn_cafe242r(rvillage), rovaniemi:rvn_village1(rvillage) |
+| npc/o-front-woman-blonde-coat | 105×273 | 1.38 | rovaniemi:rvn_cafe242(rvillage), rovaniemi:rvn_cafe242b(rvillage), rovaniemi:rvn_cafe242r(rvillage), rovaniemi:rvn_rv_t2(rvillage), rovaniemi:rvn_rv_t5(rvillage), rovaniemi:rvn_village1(rvillage) |
 | npc/w-back-man-thobe | 84×136 | 1.39 | nbo:arr_immig(immig), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
 | npc/w-back-couple-colorful | 89×136 | 1.46 | nbo:arr_immig(immig), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
 | npc/w-back-family | 192×136 | 1.46 | nbo:arr_immig(immig), nbo:nbo_ev_a_dropped(immig), nbo:nbo_immig1(immig), nbo:nbo_immig2(immig) |
@@ -97,8 +103,8 @@
 | npc/rvn-souvenir-keeper | 76×133 | 2.14 | rovaniemi:rvn_ev_shop2(rsouv) |
 | npc/n139h56-sim_staff | 62×124 | 2.15 | nbo:arr_sim(simshop), nbo:nbo_sim1(simshop) |
 | npc/t-maasai-front | 68×126 | 2.15 | nbo:nbo_market(nmarket) |
-| npc/t-safari-front | 71×126 | 2.15・2.76 | bangkok:fr_sin_trouble(frx_fr_sin_trouble), nbo:arr_sim(simshop), nbo:nbo_ev_feed(nsafari), nbo:nbo_safari(nsafari), nbo:nbo_sim1(simshop), nbo:nbo_sim2(simshop) ほか1 |
-| npc/t-woman-hijab-front | 66×126 | 2.15・2.5・2.76 | athens:ath_shop1(athshop), frankfurt:fr_zur_trouble(frx_fr_zur_trouble), honolulu:fr_nyc_trouble(frx_fr_nyc_trouble), nbo:arr_sim(simshop), nbo:nbo_sim1(simshop), nbo:nbo_sim2(simshop) ほか1 |
+| npc/t-safari-front | 71×126 | 2.15・2.76 | bangkok:fr_sin_trouble(frx_fr_sin_trouble), nbo:arr_sim(simshop), nbo:nbo_ev_feed(nsafari), nbo:nbo_rv_t1(simshop), nbo:nbo_safari(nsafari), nbo:nbo_sim1(simshop) ほか2 |
+| npc/t-woman-hijab-front | 66×126 | 2.15・2.5・2.76 | athens:ath_shop1(athshop), frankfurt:fr_zur_trouble(frx_fr_zur_trouble), honolulu:fr_nyc_trouble(frx_fr_nyc_trouble), nbo:arr_sim(simshop), nbo:nbo_rv_t1(simshop), nbo:nbo_sim1(simshop) ほか2 |
 | npc/n139h56-sim_staff2 | 57×119 | 2.16 | nbo:nbo_sim2(simshop) |
 | npc/ca-front | 139×266 | 2.17 | nbo:hnd_ev_ca_ow(cabinseat), nbo:hnd_ev_ca_star(cabinseat) |
 | npc/n139h52-d_officer | 61×106 | 2.31 | doha:doh_immig1(dimmig) |
@@ -114,12 +120,12 @@
 | npc/w-front-man-dashiki | 83×136 | 2.51・2.76 | athens:ath_cafe1(athcafe), athens:ath_cafe242(athcafe), athens:ath_cafe242b(athcafe), athens:ath_cafe242r(athcafe), rome:rom_cafe1(romcafe), rome:rom_cafe242(romcafe) ほか2 |
 | npc/n139h56-driver | 64×112 | 2.59 | nbo:nbo_taxi2(nairobi) |
 | npc/n139h56-taxi_staff | 59×106 | 2.61 | nbo:arr_taxi(nairobi), nbo:nbo_taxi1(nairobi) |
-| npc/t-man-thobe-front | 66×126 | 2.61 | nbo:arr_taxi(nairobi), nbo:nbo_taxi1(nairobi), nbo:nbo_taxi2(nairobi) |
+| npc/t-man-thobe-front | 66×126 | 2.61 | nbo:arr_taxi(nairobi), nbo:nbo_rv_t4(nairobi), nbo:nbo_rv_t6(nairobi), nbo:nbo_taxi1(nairobi), nbo:nbo_taxi2(nairobi) |
 | npc/n131-rvn-staff | 56×114 | 2.75 | rovaniemi:rvn_lobby2(rvnlobby) |
-| npc/n144h56-a_driver | 64×106 | 2.75 | athens:ath_taxi1(athtaxi) |
+| npc/n144h56-a_driver | 64×106 | 2.75 | athens:ath_rv_t5(athtaxi), athens:ath_taxi1(athtaxi) |
 | npc/n144h56-m_driver | 69×106 | 2.75 | rome:rom_taxi1(romtaxi) |
 | npc/n144h56-m_rank | 56×106 | 2.75 | rome:rom_taxi1(romtaxi) |
-| npc/n144h56-m_tout | 72×106 | 2.75 | rome:rom_info1(rominfo) |
+| npc/n144h56-m_tout | 72×106 | 2.75 | rome:rom_info1(rominfo), rome:rom_rv_t5(rominfo) |
 | npc/n145h56-f_board | 48×106 | 2.75 | frankfurt:fra_dep_board1(frafboard) |
 | npc/n145h56-f_pax | 64×106 | 2.75 | frankfurt:fra_dep_train1(fraftrain) |
 | npc/n145h56-z_info | 72×106 | 2.75 | zurich:zur_arr1(zurarr1) |
@@ -146,8 +152,8 @@
 | npc/n153h56-cust | 61×106 | 2.75 | singapore:sin_customs1(sincust) |
 | npc/n153h56-lane | 56×106 | 2.75 | singapore:sin_immig2(sinimm2) |
 | npc/t-merchant-front | 101×126 | 2.75 | athens:ath_ev_merchant(mr_ath_ev_merchant), bangkok:bkk_ev_merchant(mr_bkk_ev_merchant), london:lon_ev_merchant(mr_lon_ev_merchant), newyork:nyc_ev_merchant(mr_nyc_ev_merchant), rome:rom_ev_merchant(mr_rom_ev_merchant), zurich:zur_ev_merchant(mr_zur_ev_merchant) |
-| npc/n144h56-a_tout | 83×106 | 2.76 | athens:ath_taxi1(athtaxi) |
-| npc/n144h56-m_info | 84×106 | 2.76 | rome:rom_info1(rominfo) |
+| npc/n144h56-a_tout | 83×106 | 2.76 | athens:ath_rv_t5(athtaxi), athens:ath_taxi1(athtaxi) |
+| npc/n144h56-m_info | 84×106 | 2.76 | rome:rom_info1(rominfo), rome:rom_rv_t5(rominfo) |
 | npc/n145h56-f_front | 59×106 | 2.76 | frankfurt:fra_hotel1(frafhotel), frankfurt:fra_ltfront(frafhotel) |
 | npc/n145h56-f_guide | 51×106 | 2.76 | frankfurt:fra_arr1(frafarr) |
 | npc/n145h56-f_info | 63×107 | 2.76 | frankfurt:fra_info1(frafinfo) |
