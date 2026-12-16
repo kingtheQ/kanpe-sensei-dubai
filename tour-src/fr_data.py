@@ -134,6 +134,9 @@ def fr19w(c):   # 絵の横幅(PNG の IHDR から読む)。frArt が、ふた�
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tour', 'assets', 'art', 'npc', fr19(c) + '.png'), 'rb') as f:
         return struct.unpack('>I', f.read(24)[16:20])[0]
 HOSTS = ['doh', 'rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis', 'nyc', 'hon', 'syd', 'sin', 'bkk', 'hnd']
+# 友達の国コード(と、チャットが届く国のコード)→ ページの id(tour/<id>/。羽田とナイロビは tour/ の nbo)。点検モード(?check=1)の「友達」の入口が、別の都市の場面へ移るために使う
+PAGE = {'hnd': 'nbo', 'nbo': 'nbo', 'doh': 'doha', 'rvn': 'rovaniemi', 'ath': 'athens', 'rom': 'rome', 'zur': 'zurich', 'fra': 'frankfurt', 'lon': 'london',
+        'lis': 'lisbon', 'nyc': 'newyork', 'hon': 'honolulu', 'syd': 'sydney', 'sin': 'singapore', 'bkk': 'bangkok'}
 
 # ---- チャット(host国で届く)。msgs=友達の吹き出し(最後の1つが「さりげない忠告」)。cands=返信の候補(タップ可。声が基本)。
 #      react=ゆるいキーワード反応(間違いの指摘はしない)。bye=最後の一言。afterT/afterE=困りごとのあと・イベントのあとに届く一言 ----
@@ -500,7 +503,7 @@ def chat_data():
         if x['tr']:
             scn['fr_%s_trouble' % c] = dict(art=x['tr']['art'], png=x['tr']['png'], sp='fr_n_' + x['host'], sw=80)
             scn['fr_%s_event' % c] = dict(art=x['evt']['art'], png=WINTER_EVT.get(c, fr19(c)), hd=FR19_CHIN[c], w=fr19w(c), sp='fr_' + c, sw=90)   # 2026-12-15: 雪のロヴァニエミの広場に立つドーハの友達は冬のコート版(見た目だけ。頭・大きさ・幅は同じ)
-    return dict(f=f, hosts=HOSTS, scn=scn)
+    return dict(f=f, hosts=HOSTS, scn=scn, pg=PAGE)
 
 
 def page_scenes(dl, code):

@@ -156,6 +156,12 @@ function frClose(){
  u.pan.hidden=true;frCur=null;
  /* つづき(困りごとのあとの一言など)がまだ残っていれば、地図に戻ったとき自動では出さない。ボタンのしるしだけ */
  if(typeof G!=='undefined'&&G.view==='map')FR.btn(1)}
+/* ---- 点検モード(?check=1)の「友達」の入口から: 友達のチャットを直接開く。k='C'=最初のチャット / 'T'=困りごとのあとの一言 / 'E'=イベントのあとの一言。
+   出会ったか・読んだかに関係なく開く。通常のプレイからは呼ばれない(__CHK が無ければ何もしない)。記録は点検の専用の置き場(chk1:)だけに書かれる ---- */
+FR.chk=function(c,k){
+ if(!window.__CHK||!FRD.f[c])return false;
+ var d=FRD.f[c];k=(k==='T'||k==='E')?k:'C';if((k==='T'&&!d.afterT)||(k==='E'&&!d.afterE))return false;
+ if(frCur)frClose();frOpen({c:c,k:k});return true};
 /* ---- 地図に戻ったとき: 届いたチャットがあれば開く。場面中はボタンを隠す ---- */
 FR.onMap=function(){
  if(window.__CHK||/[?&]fr=off/.test(location.search))return;

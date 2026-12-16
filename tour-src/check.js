@@ -137,6 +137,42 @@ function cidxOpen(r){
  if(k==='hl'){close();var mk=modeOf(pl.id);if(mk&&MODE!==mk)setMode(mk);G.at=pl.id;showMap();enterPlace(pl.id);runStory(v);return true}
  if(!DLG[v])return false;
  start(pl,v,pl.hub?'hub':null);return true}
+/* ===== 友達(世界の友達13人+ナイロビの歌手): 出会い・チャット・困りごと・イベントへ直接 =====
+   点検モードは割りこみ(出来事)を切ってあり(EVQ='off')、地図に戻ってもチャットは自動で開かない(FR.onMap)。そのため、このモードでは友達に会えない。
+   ここから、友達ごとに4つの場面を直接開く。出会い=その友達の国のページ / 困りごと・イベント=チャットが届く次の国のページ(別の都市なら、そのページへ移って自動で開く) /
+   チャット=どのページでもその場で開く。本番の起こり方(順番・条件)は変えない: 本番どおりに起こすのは通常モード。記録は専用の置き場(chk1:)だけ */
+function frScene(vid){
+ var sl=null;(typeof EVSLOTS!=='undefined'?EVSLOTS:[]).forEach(function(s){if(!sl&&s.vid===vid&&DLG[vid])sl=s});
+ if(!sl)return false;start(PBY[sl.key]||PBY[Object.keys(PBY)[0]],vid,'ev');return true}
+function frRun(c,k){
+ if(!window.FR)return false;
+ if(k==='m')return frScene('fr_'+c+'_meet');
+ if(k==='t')return frScene('fr_'+c+'_trouble');
+ if(k==='e')return frScene('fr_'+c+'_event');
+ var h=FR.D.f[c]&&(k==='c'||(k==='u'&&FR.D.f[c].afterT)||(k==='v'&&FR.D.f[c].afterE));
+ if(!h)return false;close();return FR.chk(c,k==='u'?'T':k==='v'?'E':'C')}
+function frPage(c,k){var D=FR.D,f=D.f[c];return k==='m'?D.pg[c]:(k==='t'||k==='e')?D.pg[f.host]:C149M}
+function frGo(c,k){
+ var pg=frPage(c,k);
+ if(pg===C149M){if(!frRun(c,k)){build();pan.hidden=false;pan.insertBefore(el('p','pd','この場面はここから直接は開けませんでした: '+c+' '+k),pan.children[2])}return}
+ location.href=C149R+(pg==='nbo'?'':pg+'/')+'?check=1&frgo='+c+'.'+k}
+function frauto(){
+ var m=location.search.match(/[?&]frgo=([a-z]+)\.([mcteuv])/);if(!m)return;
+ try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}
+ setTimeout(function(){if(!frRun(m[1],m[2])){build();pan.hidden=false;pan.insertBefore(el('p','pd','自動で開けませんでした: '+m[1]+' '+m[2]+'。下の一覧から開いてください。'),pan.children[2])}},900)}
+function frSec(){
+ var box=el('div','');box.id='chkFr';box.appendChild(el('h3','','友達(出会い・チャット・困りごと・イベントへ直接)'));
+ var D=window.FR&&FR.D;if(!D||!D.f){box.appendChild(el('p','','このページには友達のデータがありません'));return box}
+ box.appendChild(el('p','','点検モードでは友達の出会いは自動で起きません(割りこみを切ってあるため)。ここから直接開きます。別の都市の場面は、その都市へ移って自動で開きます。チャットはこのページでそのまま開きます。'));
+ var nm={};CIDX.cities.forEach(function(c){nm[c.id]=c.n});
+ Object.keys(D.f).forEach(function(c){
+  var f=D.f[c],row=el('div','row'),pg0=D.pg[c],hs=D.pg[f.host],hasT=!!D.scn['fr_'+c+'_trouble'];
+  row.appendChild(el('div','pn',f.name+'  ['+c+']  出会い: '+(nm[pg0]||pg0)+(hasT?' / 困りごと・イベント: '+(nm[hs]||hs):' / チャット: '+(nm[hs]||hs)+'に着いたとき')));
+  function b(t,k,pg){row.appendChild(sbtn(t+(pg&&pg!==C149M?' →'+(nm[pg]||pg):''),function(){frGo(c,k)}))}
+  b('出会う','m',pg0);b('チャット','c');
+  if(hasT){b('困りごと','t',hs);b('困りごとのあとの一言','u');b('イベント','e',hs);b('イベントのあとの一言','v')}
+  box.appendChild(row)});
+ return box}
 function cidxSec(){
  var box=el('div','cix');box.appendChild(el('h3','','全都市・全場面インデックス(タスク165)'));
  box.appendChild(el('p','','都市をタップ: 別の都市はそのページへ移って、このパネルが開いた状態になります。今いる都市は全場面を「開く」で開けます。'));
@@ -203,6 +239,7 @@ function build(){
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
  pan.appendChild(cidxSec());
+ pan.appendChild(frSec());   /* 友達(出会い・チャット・困りごと・イベントへ直接) */
  pan.appendChild(open235sec());   /* タスク235: 地図の開き方(全部開く／通常の開き方で見る) */
  if(window.CRYS&&CRYS.chkSec)pan.appendChild(CRYS.chkSec(el,sbtn,close,build));
  if(window.CRYSCMP&&CRYSCMP.chkSec)pan.appendChild(CRYSCMP.chkSec(el,sbtn,close,build));   /* 水晶の聞き比べ(本編の版 と 実験室の改善版。チェックモードだけ) */   /* 未来の声の水晶(試作): 3日目の夢へ直接 */
@@ -270,6 +307,7 @@ try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)if(ms[i].targe
 window.addEventListener('resize',q235);
 setTimeout(mark235,0);
 c149auto();
+frauto();   /* 友達の入口から別の都市へ移ってきたとき */
 /* タスク165: 他の都市から ?check=1&chkidx=1 で来る。タスク169: 着いた先ではパネルを自動で開かず、その都市の画面にそのまま着地する(クエリは使ったら消す。点検パネルは CHECK ボタンで開く) */
 if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}}
 })();
