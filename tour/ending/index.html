@@ -3442,7 +3442,11 @@ function pxLit(who,map,pal,x,y,px){
    ・色分け: メッセージ欄のわくと名前札を、話す人の色にする(TK240.col)。ルルの色は話者ハイライト(タスク172)と同じ黄色。
    数値の決定値はここ1か所(恒常テスト test_task240.py が見る)。 */
 var TK240={dim:.45,fade:.18,inner:.72,outer:1.18,readMs:[600,80,9000],bobArt:6,bobPx:2,
- col:{lulu:'#ffe600',king:'#7cc8ff',npc:'#ffa463'},kingPh:['cue','sample','opts','retry']};
+ col:{lulu:'#ffe600',king:'#7cc8ff',npc:'#ffa463'},kingPh:['cue','sample','opts','retry'],dimOn:0};
+/* タスク253(キング 2026-12-16 実機「ナイロビの部屋の無言会話で、ルルの番に部屋が暗くなり、キングの番に明るくなる。ロヴァニエミのベッド会話のように暗転なしが正解」):
+   話者が変わっても画面の明るさは変えない。dimOn が 0 のあいだ(いま)は、どの場面でも暗くしない(暗さ TALK240.a は 0 のまま・dimPaint240 は何も描かない)。
+   タスク245の暗くする表示は、キングとルルだけの場面(ナイロビのホテルの部屋・プール・閉まっているバー・エンディングほか全14ページで計11場面)で
+   部屋全体の暗転として出ていたため、同じ仕組みごと止めた。話す人の色分け(わく・名前札)・小さな動き・▼送りは残す。恒常テスト test_nodim253.py。 */
 var TALK240={w:null,t0:0,len:0,lastWho:null,a:0,ts:0,box:null};
 function talkKind240(w){var s=String(w==null?'':w).replace(/\s+/g,' ').trim();if(!s)return null;var l=s.toLowerCase();
  if(l==='lulu'||s==='ルル')return 'lulu';if(l==='king'||s==='キング')return 'king';return 'npc'}
@@ -3500,6 +3504,7 @@ function dimPaint240(g,W,H,b,a){
  g.fillStyle=gr;g.fillRect(-cx,-cy/sy,W,H/sy);g.restore()}
 /* 毎コマ: 濃さを目標へなめらかに近づける。話す人がいて、その人の場所が分かるときだけ暗くする */
 function focusAlpha240(b){var n=talkNow240(),dt=Math.min(.1,Math.max(0,(n-(TALK240.ts||n))/1000));TALK240.ts=n;
+ if(!TK240.dimOn){TALK240.a=0;return 0}   /* タスク253: 話者が変わっても明るさは変えない */
  if(!b&&others245()){TALK240.a=0;return 0}   /* タスク245: ほかの人が話す場面は、前の場面の暗さも残さず、すぐ明るいまま */
 
  var tg=b?TK240.dim:0,k=Math.min(1,dt/Math.max(.01,TK240.fade));TALK240.a+=(tg-TALK240.a)*k;if(Math.abs(tg-TALK240.a)<.004)TALK240.a=tg;return TALK240.a}
