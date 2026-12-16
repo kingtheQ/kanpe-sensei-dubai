@@ -75,7 +75,7 @@ function make(opt){
   Date:(function(){let T=1.7e12;const D=function(){return new Date(T)};D.now=()=>(T+=1600);D.jump=ms=>{T+=ms};return D})(),
   caches:{delete(n){cacheDel.push(n);return Promise.resolve(true)}},
   fetch:(...x)=>{net.push(['fetch',String(x[0])]);return new Promise(()=>{})},XMLHttpRequest:function(){net.push(['xhr'])},WebSocket:function(u){net.push(['ws',u])},
-  G,save,storeSave(){},PREF:{voice:100,silent:!!opt.silent},panel,
+  G,save,storeSave(){},PREF:{voice:100,silent:!!opt.silent},panel,carlCity:()=>ctx.__city||'',
   el:(t,c,x)=>node(t,c,x),clearPanel(){panel.textContent=''},setMsgInstant(t,w){ctx.MSG=[w,t]},later:(ms,fn)=>{const s=G.sid;setTimeout(()=>{if(G.sid===s)fn()},1)},
   clearTimers(){},stopSay(){},Snd:{go(){}},resetOUT(){},applyCtx(c){ctx.CTX=c},$m:()=>({hidden:false}),
   say(t,r,p,cb,who){said.push({t,who});setImmediate(()=>cb&&cb())},
@@ -167,6 +167,14 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   let n=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();
   n.C.take(()=>{},false);await settle();n.G.evCont();await settle();n.press(/^いらない$/);await settle(20);
   out.no={import:n.imported.length,got:n.save.crys.got,no:n.save.crys.no,dueAgain:n.C.due(false),pocket:!!n.pocketBtn(),text:/ゆっくりおやすみ/.test(n.text())};
+  /* 6b. いらない でも、あとの国の夢でもう一度聞く(2026-12-16 KING: チャンスは1回で終わらない) */
+  {const q=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();q.ctx.__city='NBO';
+   const first=q.C.due(false);q.C.take(()=>{},false);await settle();q.G.evCont();await settle();q.press(/^いらない$/);await settle(20);
+   const sameCity=q.C.due(false);q.ctx.__city='DOH';const laterCity=q.C.due(false);const asked=q.C.take(()=>{},false);await settle();q.G.evCont();await settle();
+   const askedText=/ほしいかい/.test(q.text())||q.started.slice(-1)[0]==='dream_c245';q.press(/^いらない$/);await settle(20);const sameAgain=q.C.due(false);const noKey=q.save.crys.no;q.ctx.__city='RVN';
+   const third=q.C.due(false);q.ctx.__city='DOH';q.save.crys.no=undefined;
+   /* もらっていない人(夢をまだ見ていない・マイクが使えなかった夜)は、次の夢でも聞かれる */
+   out.reoffer={first,sameCity,laterCity,asked,sameAgain,third,noKey,askedText,vid:q.started.slice(-1)[0]}}
 
   /* 7. 16さい未満: 声を残さない・水晶の中身は賢者の声 */
   let k=make();await settle();let n2=0;k.C.jpScene(()=>{n2++});await settle();k.press(/^いいえ$/);await settle(20);
@@ -284,6 +292,51 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   const b4=all2(sec).find(nn=>nn.tag==='button'&&/カバンが光るまで待たない/.test(nn.textContent));b4.click();c.C._tick();await settle();c.C._tick();await settle();
   out.chkBag=/カバンが光ってる/.test(c.ovText());
   const b5=all2(sec).find(nn=>nn.tag==='button'&&/作れなかったあとの夢へ/.test(nn.textContent));b5.click();await settle();out.chkRetry=c.started.slice(-1)[0];
+
+  /* 9. 手紙の声の水晶玉(2026-12-16 KING。カールの重ね聞きをやめた代わり) */
+  {
+   const TXT='Dear Grandpa, are you in Japan now? I put a little gift in your bag.';
+   const base=()=>({db:{ja:JA,fut:{buf:new ArrayBuffer(9),type:'audio/wav',ms:12000,gen:'pocket',pace:1}},save:{crys:{age:'y',jd:1,got:1,gt:1,bag:1}},trip:{day:4,days:[{d:4}]}});
+   const rec=x=>({blob:new x.ctx.Blob([{size:4000}],{type:'audio/webm'}),ms:2400});
+   const OUT={};out.L=OUT;
+   let L=make(base());await settle();
+   OUT.ok=L.C.letterOk();OUT.begin=L.C.letterBegin(TXT,rec(L));OUT.beginAgain=L.C.letterBegin(TXT,rec(L));   /* 作っている最中の2回目は始めない */
+   OUT.makingPh=L.save.crys.cl&&L.save.crys.cl.ph;OUT.litWhileMaking=L.C.lit();
+   await settle(120);
+   OUT.ph=L.save.crys.cl&&L.save.crys.cl.ph;OUT.cv=L.DB.cv?{type:L.DB.cv.type,ms:L.DB.cv.ms,text:L.DB.cv.text,pace:L.DB.cv.pace,pre:L.DB.cv.pre}:null;OUT.cvb=L.DB.cvb?{type:L.DB.cvb.type,ms:L.DB.cvb.ms}:null;
+   OUT.gen=L.gen.slice();OUT.refSec=L.cloned[0]?+(L.cloned[0].len/L.cloned[0].sr).toFixed(2):0;OUT.futKept=!!L.DB.fut&&L.DB.fut.ms===12000;
+   OUT.lit=L.C.lit();L.ctx.CE={};OUT.litKarl=L.C.lit();L.ctx.CE=null;L.ctx.CARL_RUN={};OUT.litRun=L.C.lit();L.ctx.CARL_RUN=null;
+   /* 光りはじめた場面のままでは言わない → 場面が切りかわって地図に落ち着いたら、ルルが言う */
+   L.G.view='map';L.G.sid=5;L.C._letterTick();L.C._letterTick();L.C._letterTick();await settle();OUT.noEarly=!L.ov();
+   L.G.sid=6;L.G.view='scene';L.C._letterTick();L.C._letterTick();await settle();OUT.noInScene=!L.ov();
+   L.G.view='map';L.C._letterTick();await settle();OUT.oneTick=!L.ov();L.C._letterTick();await settle();
+   OUT.ev=L.ovText();OUT.evBtns=L.buttons().map(b=>b.textContent);OUT.evSel=all2(L.ov()||{kids:[]}).filter(n=>/copt/.test(n.cls)).map(n=>n.cls);OUT.litInOv=L.C.lit();
+   const p0=L.played.length;L.press(/声の水晶玉をきく/);await settle(80);OUT.played=L.played.slice(p0);OUT.menuAgain=L.buttons().map(b=>b.textContent);
+   L.press(/水晶玉をしまう/);await settle(40);
+   OUT.after={ov:!!L.ov(),cv:L.DB.cv===undefined,cvb:L.DB.cvb===undefined,cl:L.save.crys.cl===undefined,lit:L.C.lit(),futKept:!!L.DB.fut,jaKept:!!L.DB.ja};
+   L.C._letterTick();L.C._letterTick();await settle();OUT.afterNoEvent=!L.ov();OUT.net=L.net.slice();
+   /* 作れなかった: 何も言わず捨てる(無理に聞かせない) */
+   let F=make(Object.assign(base(),{importFail:true}));await settle();OUT.fBegin=F.C.letterBegin(TXT,rec(F));await settle(80);
+   F.G.sid=3;F.G.view='map';F.C._letterTick();F.G.sid=4;F.C._letterTick();F.C._letterTick();await settle();
+   OUT.fail={cl:F.save.crys.cl===undefined,cv:F.DB.cv===undefined,cvb:F.DB.cvb===undefined,lit:F.C.lit(),ov:!!F.ov(),fut:!!F.DB.fut,again:F.C.letterOk()};
+   /* 水晶がない・16さい未満・まだ水晶の声ができていない人は、何も起きない */
+   const N1=make({db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:4,days:[{d:4}]}});await settle();
+   const N2=make(Object.assign(base(),{save:{crys:{age:'n',jd:1,got:1,bag:1}}}));await settle();
+   const b3=base();delete b3.db.fut;const N3=make(b3);await settle();
+   const N4=make(Object.assign(base(),{silent:true}));await settle();
+   OUT.none={noGot:N1.C.letterBegin(TXT,rec(N1)),kid:N2.C.letterBegin(TXT,rec(N2)),noFut:N3.C.letterBegin(TXT,rec(N3)),emptyRec:L.C.letterBegin(TXT,null),noText:N1.C.letterBegin('',rec(N1)),gen:N1.gen.length+N2.gen.length+N3.gen.length};
+   /* 作っている途中で「水晶を消す」: あとから届いた声は残さない */
+   let D=make(base());await settle();D.C.letterBegin(TXT,rec(D));D.C.clearAll();await settle(120);
+   OUT.clear={cv:D.DB.cv===undefined,cvb:D.DB.cvb===undefined,cl:D.save.crys.cl===undefined,ja:D.DB.ja===undefined,lit:D.C.lit()};
+   /* できたあとに「水晶を消す」(ポケット)でも消える */
+   let E=make(base());await settle();E.C.letterBegin(TXT,rec(E));await settle(120);const hadE=!!E.DB.cv&&!!E.DB.cvb;E.C.clearAll();await settle(60);
+   OUT.clear2={had:hadE,cv:E.DB.cv===undefined,cvb:E.DB.cvb===undefined,cl:E.save.crys.cl===undefined};
+   /* 作りかけでアプリを閉じたら、続けず捨てる(次の機会に回す) */
+   const R0=base();R0.save.crys.cl={ph:'make',t:1};R0.db.cvb={buf:new ArrayBuffer(9),type:'audio/webm',ms:1};let R=make(R0);await settle(60);
+   OUT.resume={cl:R.save.crys.cl===undefined,cvb:R.DB.cvb===undefined};
+   /* 通信なし: 手紙の声の部分に fetch などの呼び出しが無い */
+   OUT.netCalls=[L,F,D,E,R].reduce((n,x)=>n+x.net.length,0);
+  }
  }catch(e){out.err=String(e&&e.stack||e)}
  console.log(JSON.stringify(out));
 })();

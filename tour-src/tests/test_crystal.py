@@ -5,7 +5,7 @@
   B. 16さい未満は声を残さない(マイクを開かない)。水晶の中身は賢者の声のお手本。
   C. 3日目からの夢で賢者が「未来の声の水晶が、ほしいかい？」。答えるまで何も読みこまない。「ほしい」で裏で作りはじめる(ダウンロードの問い・％・待ての文は出さない)。
   D. もらって約3分たち、できあがっていたら、地図でルル「キング、カバンが光ってる！」→ とり出す → ▶ 水晶をなでる / 水晶をしまう。できていなければ、できてから。
-  E. ルルのポケット(🎒)の「水晶を消す」は「録音した声と、未来の声のデータが削除されます。削除しますか？」の確認のあと、録音・水晶の声・声のしくみのファイルを消す。
+  E. ルルのポケット(🎒)の「水晶を消す」は「録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？」の確認のあと、録音・水晶の声・声のしくみのファイルを消す。
      せっていの消すボタンは 238 の文言どおりで変えない。作っている途中で消したら、あとから届いた声も残さない。
   F. 作れなかったら ルル「あれ？ 水晶、何も言わないね。」(賢者の声で代わりに聞かせない)。次に眠った夢で「もういちど チャレンジしてみますか？」
      → その場で「1〜2分お待ちください」と％(戻らない・ボタン固定)→ できたら その場で聞ける。だめなら「水晶は 復活しなかった」。
@@ -89,7 +89,7 @@ chk(nj.get('paper') and nj.get('bg') == 'dream' and nj.get('btn') and nj.get('go
 chk(nj.get('en') == 'win_decl_crys' and nj.get('enBg') == 'dream', 'A 夢の中でも「つぎは英語 ▶」で英語の宣言へ(夢の背景のまま)', nj)
 chk((nj.get('noMic') or {}).get('text') and (nj.get('noMic') or {}).get('import') == 0, 'A マイクが使えないときは「声を あずけられる夜に、また会おう」(水晶はまだ渡さない)', nj.get('noMic'))
 no = d.get('no') or {}
-chk(no.get('import') == 0 and no.get('no') == 1 and no.get('dueAgain') is False and not no.get('pocket') and no.get('text'), 'C 「いらない」なら何も読みこまず、もう聞かない', no)
+chk(no.get('import') == 0 and no.get('no') == '-' and no.get('dueAgain') is False and not no.get('pocket') and no.get('text'), 'C 「いらない」なら何も読みこまず、同じ都市ではもう聞かない', no)
 # D: カバンが光る
 chk(d.get('pocketShown') and d.get('pocketAria') == 'ルルのポケット' and d.get('pocketOrder') == ['crysPocket', 'sndBtn'], 'E 水晶をもらったら、地図の 🔊 の隣に ルルのポケット 🎒', d.get('pocketOrder'))
 chk(d.get('before3min') is False and d.get('notInScene') is False and d.get('firstTick') is False, 'D 3分たつまで・場面の途中・地図に戻った直後は光らない')
@@ -104,7 +104,7 @@ chk(lt.get('before') is False and lt.get('ph') == 'load' and lt.get('after') and
 # E: ポケットで消す
 pk = d.get('pocket') or {}
 chk(pk.get('text') and pk.get('buttons') == ['▶ 水晶をなでる', '水晶をしまう', '水晶を消す'], 'E ポケットから なでる・水晶を消す', pk.get('buttons'))
-chk(pk.get('confirm') == '録音した声と、未来の声のデータが削除されます。削除しますか？' and pk.get('confirmButtons') == ['削除する', 'やめる'], 'E 確認「録音した声と、未来の声のデータが削除されます。削除しますか？」', pk.get('confirm'))
+chk(pk.get('confirm') == '録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？' and pk.get('confirmButtons') == ['削除する', 'やめる'], 'E 確認「録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？」', pk.get('confirm'))
 chk(pk.get('cancelKeeps'), 'E 「やめる」なら何も消さない')
 ad = d.get('afterDel') or {}
 chk(ad.get('ja') and ad.get('fut') and ad.get('cache') == ['pocket-tts-js-v1'] and 'got' not in ad and ad.get('text') and ad.get('pocketGone'), 'E 消すと録音・水晶の声・声のしくみのファイル・水晶の印が消え、ポケットのボタンも消える', ad)
@@ -184,6 +184,40 @@ ft = pz.get('fit') or {}
 chk(ft.get('newClip') == 1 and ft.get('oldClip') == 0.6 and ft.get('slow') == 1, 'P 以前に作った声(印なし)は、これまでどおり毎分165語をこえたら遅くして鳴らす', ft)
 ncd = d.get('nc') or {}
 chk(ncd.get('fut') and ncd.get('ph') == 'done' and ncd.get('pace') == 0 and ncd.get('pre') == 0 and ncd.get('cloneSr') == 48000 and ncd.get('cloneLen') == 192000, 'P core.js が読みこめないときだけ、これまでどおり(①②なし)で作れる', ncd)
+
+# ---- Q. 「いらない」でも、あとの国の夢でもう一度聞く(2026-12-16 KING) ----
+ro = d.get('reoffer') or {}
+chk(ro.get('first') and ro.get('sameCity') is False, 'Q 「いらない」と断った同じ都市では、もう聞かない(同じ都市の2日目に何度も聞かれない)', ro)
+chk(ro.get('laterCity') and ro.get('asked') and ro.get('vid') == 'dream_c245', 'Q 次の都市(あとの国)の夢で、賢者がもう一度「ほしいかい？」と聞く(チャンスは1回で終わらない)', ro)
+chk(ro.get('noKey') == 'DOH' and ro.get('sameAgain') is False and ro.get('third'), 'Q もう一度断ると、その都市では聞かず、さらに次の都市でまた聞く(何度でも)', ro)
+
+# ---- W. 手紙の声の水晶玉(カールの重ね聞きの代わり。2026-12-16 KING) ----
+W = d.get('L') or {}
+chk(W.get('ok') and W.get('begin') and W.get('beginAgain') is False and W.get('makingPh') == 'make' and W.get('litWhileMaking') is False, 'W 水晶をもらって水晶の声もある人だけ、手紙の声を裏で作りはじめる(作っている最中の2回目は始めない・できるまで光らない)', W)
+cv = W.get('cv') or {}; cvb = W.get('cvb') or {}
+chk(W.get('ph') == 'ready' and cv.get('type') == 'audio/wav' and cv.get('text') == W.get('gen', [''])[0] and cvb.get('type') == 'audio/webm' and cvb.get('ms') == 2400, 'W できあがり: アフター(自分の声の英語)と ビフォー(自分の発音)が端末に残り、作った文は読んだ手紙の文そのもの', W)
+chk(cv.get('pace') == 1 and cv.get('pre') == 1 and W.get('refSec', 0) >= 4 * 1.3 - 0.4, 'W 今日の水晶の技術で作る: 手本を約1.3倍ゆっくり(手本4秒→約5.2秒)＋間と伸ばし(毎分150語)', [cv, W.get('refSec')])
+chk(W.get('futKept'), 'W 最初の水晶の声(宣言)は手紙の声で上書きされない')
+chk(W.get('lit') and W.get('litKarl') is False and W.get('litRun') is False, 'W できたらルルが光る(喋っていなくても)。カールの画面・練習の画面では光らない', [W.get('lit'), W.get('litKarl'), W.get('litRun')])
+chk(W.get('noEarly') and W.get('noInScene') and W.get('oneTick'), 'W 光りはじめた場面のままでは言わない。場面が切りかわって地図に落ち着くまで、ルルは言わない', [W.get('noEarly'), W.get('noInScene'), W.get('oneTick')])
+chk('水晶玉、光ってる！' in W.get('ev', '') and 'この声はAIで作りました' in W.get('ev', ''), 'W 場面が切りかわったあと、ルル「水晶玉、光ってる！」(AIで作った声と表示)', W.get('ev'))
+chk(W.get('evBtns') == ['▶声の水晶玉をきく', '▶水晶玉をしまう'] and W.get('evSel') == ['copts', 'copt sel', 'copt'] and W.get('litInOv') is False, 'W 選択肢は ▶声の水晶玉をきく／▶水晶玉をしまう(▶ は選んでいる行だけ・最初は先頭)。出ているあいだ光は消える', W.get('evBtns'))
+chk(W.get('played') == ['blob:audio/webm', 'blob:audio/wav'] and W.get('menuAgain') == W.get('evBtns'), 'W 「きく」: ビフォー(自分の発音)→アフター(自分の声のネイティブ発音)を続けて鳴らし、終わったらまた2択', W.get('played'))
+af = W.get('after') or {}
+chk(af.get('ov') is False and af.get('cv') and af.get('cvb') and af.get('cl') and af.get('lit') is False and af.get('futKept') and af.get('jaKept') and W.get('afterNoEvent'), 'W 「しまう」: 手紙の声(ビフォー・アフター)をその場で消す。水晶本体(日本語の声・宣言の声)は残る・もう光らない', af)
+chk(W.get('net') == [] and W.get('netCalls') == 0, 'W 声を外へ出さない: 手紙の声の作る・聞く・消すで通信の呼び出しが0回', [W.get('net'), W.get('netCalls')])
+fl = W.get('fail') or {}
+chk(W.get('fBegin') and fl.get('cl') and fl.get('cv') and fl.get('cvb') and fl.get('lit') is False and fl.get('ov') is False and fl.get('fut') and fl.get('again'), 'W 作れなかったら何も言わず捨てる(光らない・ルルも言わない・聞かせない)。水晶の声は残り、次の機会にまた作れる', fl)
+nn = W.get('none') or {}
+chk(nn.get('noGot') is False and nn.get('kid') is False and nn.get('noFut') is False and nn.get('emptyRec') is False and nn.get('noText') is False and nn.get('gen') == 0, 'W 水晶をもらっていない・16さい未満・水晶の声がまだない・録音が空・文が空なら、何も作らない(声のしくみも読みこまない)', nn)
+cr = W.get('clear') or {}; cr2 = W.get('clear2') or {}
+chk(cr.get('cv') and cr.get('cvb') and cr.get('cl') and cr.get('ja') and cr.get('lit') is False, 'W 作っている途中に「水晶を消す」: あとから届いた声も残さない', cr)
+chk(cr2.get('had') and cr2.get('cv') and cr2.get('cvb') and cr2.get('cl'), 'W できたあとにポケットの「水晶を消す」: 手紙の声も消える', cr2)
+rs = W.get('resume') or {}
+chk(rs.get('cl') and rs.get('cvb'), 'W 作っている途中でアプリを閉じたら、次に開いたとき続けず捨てる(次の機会に回す)', rs)
+src = rd('tour-src/crystal.js'); a6 = src.index('(6) 手紙の声の水晶玉'); b6 = src.index('(5) ルルのポケット', a6)
+chk(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', src[a6:b6]), 'W 手紙の声の部分に通信の呼び出しが無い')
+chk(not re.search(r'録音|テスト|測定', W.get('ev', '') + ''.join(W.get('evBtns', []))), 'W 画面に「録音」「テスト」「測定」が出ない')
 
 print('\n' + ('全部OK' if not bad else 'NG %d件: %s' % (len(bad), bad)))
 sys.exit(1 if bad else 0)

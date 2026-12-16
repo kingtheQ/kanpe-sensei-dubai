@@ -5986,9 +5986,9 @@ var SPK={TARGETS:{lulu:1},who:null,k:0,st:0,
  start:function(w){this.k++;this.who=this.TARGETS[w]?w:null;this.st=-1;this.sync();return this.k},
  end:function(k){if(k===this.k){this.who=null;this.sync()}},
  off:function(){this.k++;this.who=null;this.sync()},
- lit:function(w){return this.who===w&&(this.st===-1||this.st===sayTok)},
+ lit:function(w){return (this.who===w&&(this.st===-1||this.st===sayTok))||(w==='lulu'&&typeof CRYS!=='undefined'&&!!CRYS.lit&&CRYS.lit())},   /* 2026-12-16: 手紙の声の水晶玉ができたら、喋っていなくてもルルが光る(crystal.js の lit。カール・練習・ポケットの画面では光らない) */
  sync:function(){try{var s=this;Object.keys(s.TARGETS).forEach(function(w){document.body.classList.toggle('spk-'+w,s.lit(w))})}catch(e){}}};
-setInterval(function(){if(SPK.who)SPK.sync()},150);
+setInterval(function(){SPK.sync()},200);
 function say(text,rate,pitch,done,who){
  var k=SPK.start(AZV?AZV.who(text,pitch,who):null);
  sayVoiced(text,rate,pitch,function(){SPK.end(k);if(done)done()},who);
@@ -8017,29 +8017,28 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
    rchk: 床の帯 y≥848(板の継ぎ目 884・908・936)。足もと y=908。係員はカウンターの向こう(カウンター天板 y=572 で切る)。1人目は右のカウンター(x=1130)・2人目(となり)は真ん中のカウンター(x=770) */
 ART.rhotel={bg:'rovaniemi-hotel-room-bit.png',mode:'wide',cast:'room',walkH:264,base:928,lulu:480,king:620,nosuit:1,npc:{x:960,px:24},fx:'',
  npcS:{r_hfront:'n153h114-guide',r_nguest:'n131s-rvn-blanket'},npcZ:{r_hfront:1.25,r_nguest:6},   /* 夜の旅行者(毛布の人。頭25px×6=150px=キングの頭140pxの1.07倍。粒は整数倍のまま) */
- strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:8,fw:1536,fh:352,step:.6},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
-ART.rsanta={bg:'rovaniemi-santa-office-bit.png',mode:'wide',cast:'room',walkH:264,base:892,dir:-1,lulu:1210,king:1360,nosuit:1,npc:{x:950,px:24},fx:'',
- /* 2026-12-16 キング指摘: サンタはちびにしない。n144-r_santa(31×45・頭25px幅)を整数7倍=217×315(頭の高さ=帽子の上端〜ひげの下 約175px・幅175px=キング(room-king-idle の頭 高さ134px・幅131px)の約1.3倍。キング以上でちびにしない)。
-    足もとは赤い椅子の脚の線 y=840(ラグ y816〜900の中)・椅子の前(x=935)に立つ。ふたりは今までどおり右の机の前(足もと892) */
- npcS:{r_santa:'n144-r_santa'},npcZ:{r_santa:7},npcP:{r_santa:{x:935,by:840}},
- strips:[{img:'rovaniemi-santa-fire-strip.png',x:436,y:596,n:4,fw:200,fh:108,step:.18}]};
+ strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:16,fw:1536,fh:352,step:.3},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
 ART.rchk={bg:'rovaniemi-airport-counter-bit.png',mode:'wide',cast:'room',walkH:264,base:908,dir:-1,lulu:1000,king:1140,suit:1250,npc:{x:1130,px:12,top:420,clip:572},fx:'',
  npcS:{r_ck1:'n139h114-desk_ow',r_ck2:'n139h114-desk_star'},npcP:{r_ck1:{x:1130,top:420},r_ck2:{x:770,top:420}}};
-/* タスク250(キング 2026-12-16): ロヴァニエミの背景4枚(おちゃが実写真から描き直した完成素材。加工しない): 保安検査場(rsec)・ギフトショップ Napapiirin Lahja(rshop)・レストラン Ahkio(rahk)・出発ゲート(rgate)。いずれも正面の壁+まっすぐな床。
-   足もとの線は背景を測った壁と床の境(保安 y≈736・ギフト y≈726・Ahkio 床の板の始まり y≈771・ゲート 窓下の枠 y≈736)に合わせ、その少し下(+6px)に足裏を置く(指示書の「720/700」は目安。実測と食い違う分は完了報告に記載)。
-   人物は室内の大きさ(キング248px・頭140px)。スタッフは頭114pxの絵を npcZ 1.25 で頭142px(キングの1.02倍)にそろえる。ルルが左・キングが右(右から歩いて入る)。
-   別素材(ovl): 保安=トレーとバッグ(ベルトの上を左から右へ流れて、機械の口 x=700 で消える。1/3の最近傍)・Ahkio=サーモンスープ(カウンターの上。1/5の最近傍。湯気だけ小さく揺れる)・ゲート=窓の外の雪(窓ガラスの外側だけに型紙 rovaniemi-gate-snow-glassmask.png で切り抜く。室内には降らない。0.35秒ごとに整数画素ずらして瞬く)。 */
-ART.rsec={bg:'rovaniemi-security-bit.png',mode:'wide',cast:'room',walkH:264,base:742,dir:-1,lulu:1150,king:1290,nosuit:1,npc:{x:1010,px:24},fx:'',
+/* タスク251(キング 2026-12-16): ロヴァニエミの背景5枚を、おちゃが実写真から描き直した完成素材(v2・v4)に入れ替え(加工しない): 保安検査場(rsec)・ギフトショップ Napapiirin Lahja(rshop)・レストラン Ahkio(rahk)・出発ゲート(rgate)・サンタの部屋(rsanta。v4=暖炉・ツリー・ガーランドあり。炎は描かれていない)。いずれも正面の壁+まっすぐな床。
+   足もとの線は指示書の数値どおり: 保安 y=720(テーブル・装置の脚の底)・ギフト y=780(床の境目)・Ahkio y=875(テーブル・椅子の脚の底 870〜880)・ゲート y=875(870〜880)・サンタ y=830(ラグ上端 820付近〜椅子の脚)。
+   人物は室内の大きさ(キング248px・頭140px)。スタッフは頭114pxの絵を npcZ 1.25 で頭142px(キングの1.02倍)にそろえる(巨大化・ちび化しない)。サンタは頭をキング以上(npcZ 1.2 で頭174px=1.24倍)。ルルが左・キングが右(右から歩いて入る)。
+   別素材(ovl。指示書の数値): 保安=トレーとバッグ(幅340・トレーの底 y=642・中心 x=700 を通る。ベルトの上を左から右へ横に動き、機械の口 x=860 で消える)・ギフト=トムテ人形(66×144 を (700,496)。棚板に足をつけ、足もとを軸に上へいくほど大きくゆらゆら)・Ahkio=サーモンスープ(幅144・中心 x=768・器の底 y=662=中央テーブルの天板。湯気だけ揺れる)・ゲート=窓の雪(窓ガラスの中だけをゆっくり下へ流してループ。型紙 rovaniemi-gate-snow-glassmask-v2.png。看板・枠・室内には出ない)・サンタ=炎(200×225・中心 x=545・底 y=775 を暖炉の口に重ねて揺らす)。すべて最近傍(ぼかさない)・整数画素。 */
+ART.rsec={bg:'rovaniemi-security-v2.png',mode:'wide',cast:'room',walkH:264,base:720,dir:-1,lulu:1150,king:1290,nosuit:1,npc:{x:1010,px:24},fx:'',
  npcS:{r_sec1:'n139h114-sec_n1',r_sec2:'n139h114-sec_n2'},npcZ:{r_sec1:1.25,r_sec2:1.25},
- ovl:[{k:'tray',img:'rovaniemi-security-tray-bag.png',w:693,h:283,s:3,bot:612,x0:380,x1:700,t:10,over:0}]};
-ART.rshop={bg:'rovaniemi-giftshop-bit.png',mode:'wide',cast:'room',walkH:264,base:732,dir:-1,lulu:1020,king:1160,nosuit:1,npc:{x:640,px:24},fx:'',
- npcS:{r_shop1:'n145h114-z_shop',r_shop2:'n139h114-qr_checkin2'},npcZ:{r_shop1:1.25,r_shop2:1.25}};
-ART.rahk={bg:'rovaniemi-ahkio-bit.png',mode:'wide',cast:'room',walkH:264,base:778,dir:-1,lulu:1040,king:1180,nosuit:1,npc:{x:400,px:24},fx:'',
+ ovl:[{k:'tray',img:'rovaniemi-security-tray-bag-v2.png',w:640,h:236,dw:340,bot:642,x0:495,x1:860,t:10,over:0}]};
+ART.rshop={bg:'rovaniemi-giftshop-v2.png',mode:'wide',cast:'room',walkH:264,base:780,dir:-1,lulu:1020,king:1160,nosuit:1,npc:{x:640,px:24},fx:'',
+ npcS:{r_shop1:'n145h114-z_shop',r_shop2:'n139h114-qr_checkin2'},npcZ:{r_shop1:1.25,r_shop2:1.25},
+ ovl:[{k:'sway',img:'rovaniemi-giftshop-gnome-sprite.png',w:132,h:288,dw:66,x:700,bot:640,amp:6,per:2.4,over:0}]};
+ART.rahk={bg:'rovaniemi-ahkio-v2.png',mode:'wide',cast:'room',walkH:264,base:875,dir:-1,lulu:1040,king:1180,nosuit:1,npc:{x:400,px:24},fx:'',
  npcS:{r_waiter1:'n139h114-duty_staff',r_diner:'n153h114-guide',waiter:'n139h114-duty_staff'},npcZ:{r_waiter1:1.25,r_diner:1.25,waiter:1.25},
- ovl:[{k:'soup',img:'rovaniemi-ahkio-salmon-soup.png',w:812,h:903,s:5,cx:790,bot:572,steamH:263,bowlY:280,over:1}]};
-ART.rgate={bg:'rovaniemi-gate-bit.png',mode:'wide',cast:'room',walkH:264,base:742,dir:-1,lulu:900,king:1040,nosuit:1,npc:{x:580,px:24},fx:'',
+ ovl:[{k:'soup',img:'rovaniemi-ahkio-salmon-soup-v2.png',w:256,h:280,dw:144,cx:768,bot:662,steamH:80,over:0}]};
+ART.rgate={bg:'rovaniemi-gate-v2.png',mode:'wide',cast:'room',walkH:264,base:875,dir:-1,lulu:900,king:1040,nosuit:1,npc:{x:580,px:24},fx:'',
  npcS:{r_gate1:'n139h114-gate_agent',r_gate2:'n139h114-gate_agent2'},npcZ:{r_gate1:1.25,r_gate2:1.25},
- ovl:[{k:'snow',img:'rovaniemi-gate-snow-overlay.png',mask:'rovaniemi-gate-snow-glassmask.png',step:.35,off:[[0,0],[2,3],[-1,6],[3,2]],over:0}]};
+ ovl:[{k:'flow',img:'rovaniemi-gate-snow-overlay-v2.png',mask:'rovaniemi-gate-snow-glassmask-v2.png',y0:228,y1:604,v:24,over:0}]};
+ART.rsanta={bg:'rovaniemi-santa-office-v4.png',mode:'wide',cast:'room',walkH:264,base:830,dir:-1,lulu:1210,king:1360,nosuit:1,npc:{x:950,px:24},fx:'',
+ npcS:{r_santa:'n250h145-r_santa'},npcZ:{r_santa:1.2},
+ ovl:[{k:'flame',img:'rovaniemi-santa-fireplace-flame.png',w:128,h:144,cx:545,bot:775,dw:200,dh:225,over:0}]};
 /* ドーハ・スークの実画(タスク071): 人なしの背景(1536×960。文字は一切なし)。人物は mode:'wide' の前向きのキング・ルル(足もとの位置は同梱プレビューが正本)。相手(c_tea・c_man など)は今までのドット絵のまま、場面の既存の仕組みで出す。
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
@@ -8306,7 +8305,6 @@ function ARTframe(S,A0,dt){
  if(cf.hall){artPeople(cf.people,exi);if(cf.bartender&&cf.bartender.n&&exi[cf.bartender.n])artClerk(cf.bartender,exi);artHall(cf.hall,exi,S);return true}   /* バーテンダー(077b)はカウンターの向こう。ルル・キングより先(奥)に描く */
  if(cf.tk){artTicket(cf.tk,exi,S);return true}
  if(cf.fx==='night')artFxNight();else if(cf.fx==='hotel')artFxHotel();
- (cf.fxs||[]).forEach(function(f){artFx(f,te,bg)});   /* 2026-12-16: 人物より奥に重ねる動く別素材(ベルトの荷物・窓の外の雪)。dep を使わない場面用 */
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
  /* 窓口の係官(入国審査): 頭と肩だけ見せる(窓口の台の高さで切る)。話し相手の窓口は、話すとき小さくうなずいて「…」を出す。そのほかの窓口もゆっくり小さく動く */
  if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null;
@@ -8322,10 +8320,9 @@ function ARTframe(S,A0,dt){
  if(cf.vbubble&&!cf.booths&&SAYN240()&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
- var NCL=(cf.npcP&&sk&&cf.npcP[sk]&&cf.npcP[sk].clip!=null)?cf.npcP[sk].clip:(cf.npc&&cf.npc.clip);   /* 2026-12-16: カウンター越しにするかを話し相手ごとに(npcP[キー].clip。0=立つ人) */
- if(spr&&NCL){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
+ if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=ctop+(SAYN240()&&Math.floor(t*6)%2?-3:0),cx3=(TP&&TP.x!=null?TP.x:cf.npc.x)+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
-  ca.drawImage(spr,0,0,cw,(NCL-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,NCL-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
+  ca.drawImage(spr,0,0,cw,(cf.npc.clip-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,cf.npc.clip-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
  else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
   var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6*nz2);if(nz2!==1)artSprH(spr,spx,spy,Math.round(spr.naturalHeight*nz2),false);else artSpr(spr,spx,spy,false);if(SAYN240())artBubble(spx+Math.round(spw*nz2*.3),spy-Math.round(spr.naturalHeight*nz2)-18)}
@@ -8620,16 +8617,7 @@ function artFx(f,te,bg){var im=f.img?artImg(f.img):null,i,k;
  else if(f.k==='clock'){var cn=Math.floor(t/f.every);for(i=0;i<f.c.length;i++){var fc=(cn+(f.off[i]||0))%f.n;ca.drawImage(im,fc*f.fw,0,f.fw,f.fh,f.c[i][0]-f.fw/2,f.c[i][1]-f.fh/2,f.fw,f.fh)}}
  else if(f.k==='shuttle'){   /* ベルトの上の荷物1個。左のカウンターの奥から出て右のカウンターの奥へ消え、wait 秒あいてまた出てくる */
   var W=f.x1-f.x0+f.w,mv=W/f.v,u=(te%(mv+f.wait))*f.v;if(u>W)return;
-  ca.save();ca.beginPath();ca.rect(f.x0,f.by-f.h-4,f.x1-f.x0,f.h+8);ca.clip();if(f.sc)ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h,f.w,f.h);else ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h);ca.restore()}
- else if(f.k==='soup'){   /* 2026-12-16 ロヴァニエミ Ahkio: 湯気つきスープ(別素材)。器は動かさず、湯気(上の steam 画素ぶん)だけ左右にゆっくり揺らす。NEAREST。w=表示の幅・x=中心・by=器の底 */
-  var iw=im.naturalWidth,ih=im.naturalHeight,sw=f.w,sh=Math.round(ih*sw/iw),cut=f.steam||270,cs=Math.round(cut*sw/iw),sx0=Math.round(f.x-sw/2),sy0=f.by-sh,off=Math.round(Math.sin(te*2.1)*(f.amp||3));
-  ca.drawImage(im,0,cut,iw,ih-cut,sx0,sy0+cs,sw,sh-cs);ca.drawImage(im,0,0,iw,cut,sx0+off,sy0,sw,cs)}
- else if(f.k==='twinkle'){   /* 2026-12-16 ロヴァニエミ ゲート: 窓の外の雪(1536×960の透過)。素材の粒だけを使い、コマごとに粒の一部だけを出して「チラチラ」させる(素材にない場所には出さない=室内側に雪が出ない)。n コマ・every 秒ごと */
-  if(!f._v){f._v=[];try{var W0=im.naturalWidth,H0=im.naturalHeight,o0=document.createElement('canvas');o0.width=W0;o0.height=H0;var g0=o0.getContext('2d');g0.drawImage(im,0,0);var d0=g0.getImageData(0,0,W0,H0).data;
-   for(var vk=0;vk<f.n;vk++){var c1=document.createElement('canvas');c1.width=W0;c1.height=H0;var g1=c1.getContext('2d'),id1=g1.createImageData(W0,H0),d1=id1.data;
-    for(var yy=0;yy<H0;yy++)for(var xx=0;xx<W0;xx++){var ii=(yy*W0+xx)*4;if(d0[ii+3]===0)continue;var hh=(((xx/f.cell|0)*73856093)^((yy/f.cell|0)*19349663))>>>0;if(((hh>>>3)+vk)%f.n<f.keep){d1[ii]=d0[ii];d1[ii+1]=d0[ii+1];d1[ii+2]=d0[ii+2];d1[ii+3]=d0[ii+3]}}
-    g1.putImageData(id1,0,0);f._v.push(c1)}}catch(e){f._v=null}}
-  if(f._v&&f._v.length)ca.drawImage(f._v[Math.floor((te+(f.ph||0))/f.every)%f._v.length],0,0);else ca.drawImage(im,0,0)}
+  ca.save();ca.beginPath();ca.rect(f.x0,f.by-f.h-4,f.x1-f.x0,f.h+8);ca.clip();ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h);ca.restore()}
  else if(f.k==='queue'){   /* トレイ(と中身)が列でベルトを流れる。x0〜x1の外は描かない(機械に入る・出てくる)。large=112×96のコマ(トレイの底は y=86)、small=88×60のコマ(底は y=58) */
   var L=f.x1-f.x0+f.gap,p;ca.save();ca.beginPath();ca.rect(f.x0,f.by-100,f.x1-f.x0,104);ca.clip();
   for(i=0;i<f.items.length;i++){var it=f.items[i],sm=it.s?1:0,cw=sm?88:112,ch=sm?60:96,bt=sm?58:86;
@@ -8702,18 +8690,28 @@ function artCup(C){
  var h=Math.round(f*40/4)*4;
  if(h>0){artR('#6b3f23',bx+8,top+52-h,80,h);artR('#8f5a34',bx+8,top+52-h,80,4)}   /* コーヒー。h=0〜40 */
  if(f>.05){var ph;for(i=0;i<2;i++){ph=(Math.floor(t*1.5)+i*2)%4;ca.globalAlpha=.5;artR('#fff',bx+28+i*28+(ph%2)*4,top-14-ph*6,8,8)}ca.globalAlpha=1}}
-/* タスク250: 背景に重ねる別素材(ovl)。over=0 は人の後ろ(奥)、over=1 は人の前。すべて最近傍(ぼかさない)・整数画素。時間だけで動く。
-   k:'tray' ベルトの上を左(x0)から右(x1)へ流れ、機械の口(x1)で切れて消える(1/s・周期 t 秒・4px単位)/ k:'soup' カウンターの上のスープ(1/s。湯気だけ 0.6秒ごとに 2px 揺れる)/
-   k:'snow' 窓の外の雪(型紙 mask の白い所だけに残す。step秒ごとに off の整数画素ずれた1枚へ)。 */
+/* タスク250・251: 背景に重ねる別素材(ovl)。over=0 は人の後ろ(奥)、over=1 は人の前。すべて最近傍(ぼかさない)・整数画素。時間だけで動く。
+   k:'tray'  ベルトの上を左(x0)から右(x1)へ横に流れ、機械の口(x1)で切れて消える(幅 dw・底 bot・周期 t 秒・4px単位)。中心 x=700 を通る。
+   k:'sway'  棚の上のトムテ人形(幅 dw・左端 x・底 bot)。足もとを軸に、上へいくほど大きく左右へゆらゆら(per 秒周期・最大 amp px。4px幅の横縞ごとにずらす=ぼかさない)。
+   k:'soup'  カウンターの上のスープ(幅 dw・中心 cx・器の底 bot)。湯気(上の steamH 行)だけ 0.6秒ごとに2px揺れる。
+   k:'flow'  窓の外の雪。素材(窓の範囲だけ)を、窓ガラス y0〜y1 の中でゆっくり下へ(v px/秒)流してループ。型紙 mask の白い所だけに残す(看板・枠・室内には出ない)。
+   k:'flame' 暖炉の炎(幅 dw・高さ dh・中心 cx・底 bot)。0.16秒ごとに4通りの形(高さ・幅・横ずれ)へ切りかえて揺らす。底は動かさない。 */
 var ARTSNOW={};
 function artOvl(cf,over,te){var L=cf.ovl;if(!L)return;for(var i=0;i<L.length;i++){var q=L[i];if(!!q.over!==!!over)continue;var im=artImg(q.img);if(im.bad||!artOKimg(im))continue;
-  if(q.k==='tray'){var dw=Math.round(q.w/q.s),dh=Math.round(q.h/q.s),ph=(t%q.t)/q.t,x=Math.round((q.x0-dw+ph*(q.x1-q.x0+dw))/4)*4;
+  if(q.k==='tray'){var dw=q.dw,dh=Math.round(q.h*q.dw/q.w),ph=(t%q.t)/q.t,x=Math.round((q.x0-dw+ph*(q.x1-q.x0+dw))/4)*4;
    ca.save();ca.beginPath();ca.rect(q.x0,0,q.x1-q.x0,AH);ca.clip();ca.drawImage(im,0,0,q.w,q.h,x,q.bot-dh,dw,dh);ca.restore()}
-  else if(q.k==='soup'){var dw2=Math.round(q.w/q.s),x0=Math.round(q.cx-dw2/2),y0=q.bot-Math.round(q.h/q.s),sh=Math.round(q.steamH/q.s),by=Math.round(q.bowlY/q.s),ph2=Math.floor(t/.6)%2;
-   ca.drawImage(im,0,q.bowlY,q.w,q.h-q.bowlY,x0,y0+by,dw2,Math.round((q.h-q.bowlY)/q.s));ca.drawImage(im,0,0,q.w,q.steamH,x0+(ph2?2:0),y0-(ph2?2:0),dw2,sh)}
-  else if(q.k==='snow'){var mk=artImg(q.mask);if(mk.bad||!artOKimg(mk))continue;var f=Math.floor(t/q.step)%q.off.length,c=ARTSNOW[q.img+f];
-   if(!c){c=document.createElement('canvas');c.width=AW;c.height=AH;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,q.off[f][0],q.off[f][1]);g.globalCompositeOperation='destination-in';g.drawImage(mk,0,0);ARTSNOW[q.img+f]=c}
-   ca.drawImage(c,0,0)}}}
+  else if(q.k==='sway'){var sdw=q.dw,sdh=Math.round(q.h*q.dw/q.w),top=q.bot-sdh,sl=4,sy;
+   for(sy=0;sy<sdh;sy+=sl){var hh=Math.min(sl,sdh-sy),k=1-(sy+hh/2)/sdh,dx=Math.round(Math.sin(t*6.2832/q.per)*q.amp*k*k),sy0=Math.round(sy*q.h/sdh),sh0=Math.max(1,Math.round(hh*q.h/sdh));
+    ca.drawImage(im,0,sy0,q.w,sh0,q.x+dx,top+sy,sdw,hh)}}
+  else if(q.k==='soup'){var sc=q.dw/q.w,dh2=Math.round(q.h*sc),x0=Math.round(q.cx-q.dw/2),y0=q.bot-dh2,ph2=Math.floor(t/.6)%2,sth=Math.round(q.steamH*sc),by=sth;
+   ca.drawImage(im,0,q.steamH,q.w,q.h-q.steamH,x0,y0+by,q.dw,dh2-by);ca.drawImage(im,0,0,q.w,q.steamH,x0+(ph2?2:0),y0-(ph2?2:0),q.dw,sth)}
+  else if(q.k==='flow'){var mk=artImg(q.mask);if(mk.bad||!artOKimg(mk))continue;var H=q.y1-q.y0,c=ARTSNOW[q.img];
+   if(!c){c=document.createElement('canvas');c.width=AW;c.height=H;ARTSNOW[q.img]=c;c.mk=document.createElement('canvas');c.mk.width=AW;c.mk.height=H;var mg=c.mk.getContext('2d');mg.imageSmoothingEnabled=false;mg.drawImage(mk,0,q.y0,AW,H,0,0,AW,H);c.st=-1}
+   var d=Math.floor(t*q.v)%H;if(c.st!==d){c.st=d;var g=c.getContext('2d');g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';g.clearRect(0,0,AW,H);
+    g.drawImage(im,0,q.y0,AW,H-d,0,d,AW,H-d);g.drawImage(im,0,q.y0+H-d,AW,d,0,0,AW,d);g.globalCompositeOperation='destination-in';g.drawImage(c.mk,0,0)}   /* 窓の範囲を下へ d px ずらし、はみ出した分は上から入れる(ループ) */
+   ca.drawImage(c,0,q.y0)}
+  else if(q.k==='flame'){var fm=[[0,0,0],[-6,-10,3],[4,-4,-3],[-4,6,2]][Math.floor(t/.16)%4],fw=q.dw+fm[0],fh=q.dh+fm[1];   /* [幅の差,高さの差,横ずれ] */
+   ca.drawImage(im,0,0,q.w,q.h,Math.round(q.cx-fw/2+fm[2]),q.bot-fh,fw,fh)}}}
 /* 背景に重ねる小さな動き(タスク051)。strips=[{img,x,y,n,fw,fh,step}]。NEARESTの粒のまま(拡大縮小しない)。会話の進み方にはかかわらず、時間だけで切り替わる */
 /* strips の絵の名前。imgs=[...] があるときは、場面に入るたびに決めた乱数(ARTRND)で1枚を選ぶ(img だけのときは従来どおり) */
 function artStripSrc(q){return q.imgs?q.imgs[ARTRND%q.imgs.length]:q.img}
@@ -9506,7 +9504,7 @@ var OM198=(function(){
  var CFG={"maps":[{"k":"london","hub":"uhotel","img":"london-map-bg-v1.png","city":"ロンドン","wx":"london","modes":["arr","city","dep","sch"],"spots":[{"id":"uarr","x":63,"y":35,"m":"arr"},{"id":"utube","x":72,"y":40,"m":"arr"},{"id":"uinfo","x":63,"y":45,"m":"arr"},{"id":"ubag","x":73,"y":51,"ride":"train","m":"arr"},{"id":"ucafe","x":56,"y":57,"m":"city"},{"id":"ushop","x":65,"y":62.5,"m":"city"},{"id":"uhotel","x":77,"y":58,"ride":"train","via":[[70,66.5],[36,66]],"m":"city"},{"id":"udboard","x":12,"y":60,"side":"R","m":"dep"},{"id":"udtick","x":22,"y":66.5,"side":"R","m":"dep"},{"id":"udgate","x":11,"y":73,"side":"R","m":"dep"},{"id":"lonschool","x":62.0,"y":72.5,"branch":"ucafe","m":"sch"}],"nm":{"x":750,"y":1560,"w":151,"h":39,"bg":"#ece0c2"}}]};
  if(!CFG||!CFG.maps||!CFG.maps.length)return null;
  var NS='http://www.w3.org/2000/svg',IW=920,IH=1610;
- (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-lead{stroke:#6b4527;stroke-linecap:round}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n#omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}\n#omap .om-spot.future .om-ico{opacity:.55}\n#omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}\n#omap .om-lbl{cursor:pointer}\n#omap .om-lbl.future .om-plate{fill:#f3ead2;stroke:#8a6a48}\n#omap .om-lbl.future .om-txt{fill:#4a3a2a}\n#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-stamp{transform-box:fill-box;transform-origin:center;transform:rotate(var(--r))}\n#omap .om-stamp.hit{animation:om-stampin .42s cubic-bezier(.2,1.6,.4,1) both}\n@keyframes om-stampin{0%{transform:scale(2.3) rotate(var(--r));opacity:0}55%{transform:scale(.92) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:1}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n/* タスク210: チップに都市の時刻(デジタル)と、出発できる時刻(24時間たつまで)。2段目は右寄せ。赤と緑は使わない */\n#omwx{display:grid;grid-template-columns:auto minmax(0,auto) auto;align-items:center;column-gap:5px;row-gap:2px}\n#omwx span{min-width:0}\n#omwx .omck{flex:none;margin-left:3px;padding:1px 6px;background:#10131f;color:#ffd23a;border-radius:2px;font:800 13px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}\n#omwx .omun{grid-column:1/-1;justify-self:end;text-align:right;font-style:normal;font-size:12px;line-height:1.3;color:#7a3a10}\n#omwx .omck[hidden],#omwx .omun[hidden]{display:none}\n/* 小さい画面: 天気の文は切らず、時刻と出発できる時刻を2段目に並べる */\n@media (max-width:359px){#omwx{display:flex;flex-wrap:wrap;width:calc(100% - 12px)}#omwx span{flex:1 0 calc(100% - 24px);font-size:12px}#omwx .omck{margin-left:0}#omwx .omun{flex:1 1 auto;margin-left:8px}}\n#omwx .omun.soon{animation:omsoon 1.2s steps(2) infinite}\n@keyframes omsoon{50%{opacity:.35}}\n/* 地図の夜と天気(2026-12-13): 夜の色づけ(背景・雲・道だけ)と、雨・雪のつぶの層。どちらも押せない(下のスポット・札がそのまま押せる) */\n#omap .om-tint,#omap .om-tint rect{pointer-events:none}\n#omfx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}\n#omfx[hidden]{display:none}\n#omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}\n";document.head.appendChild(c)})();
+ (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-lead{stroke:#6b4527;stroke-linecap:round}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n#omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}\n#omap .om-spot.future .om-ico{opacity:.55}\n#omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}\n#omap .om-lbl{cursor:pointer}\n#omap .om-lbl.future .om-plate{fill:#f3ead2;stroke:#8a6a48}\n#omap .om-lbl.future .om-txt{fill:#4a3a2a}\n#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-stamp{transform-box:fill-box;transform-origin:center;transform:rotate(var(--r))}\n#omap .om-stamp.hit{animation:om-stampin .42s cubic-bezier(.2,1.6,.4,1) both}\n@keyframes om-stampin{0%{transform:scale(2.3) rotate(var(--r));opacity:0}55%{transform:scale(.92) rotate(var(--r));opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:1}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n/* タスク210: チップに都市の時刻(デジタル)と、出発できる時刻(24時間たつまで)。2段目は右寄せ。赤と緑は使わない */\n#omwx{display:grid;grid-template-columns:auto minmax(0,auto) auto;align-items:center;column-gap:5px;row-gap:2px}\n#omwx span{min-width:0}\n#omwx .omck{flex:none;margin-left:3px;padding:1px 6px;background:#10131f;color:#ffd23a;border-radius:2px;font:800 13px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}\n#omwx .omun{grid-column:1/-1;justify-self:end;text-align:right;font-style:normal;font-size:12px;line-height:1.3;color:#7a3a10}\n#omwx .omck[hidden],#omwx .omun[hidden]{display:none}\n/* 小さい画面: 天気の文は切らず、時刻と出発できる時刻を2段目に並べる */\n@media (max-width:359px){#omwx{display:flex;flex-wrap:wrap;width:calc(100% - 12px)}#omwx span{flex:1 0 calc(100% - 24px);font-size:12px}#omwx .omck{margin-left:0}#omwx .omun{flex:1 1 auto;margin-left:8px}}\n#omwx .omun.soon{animation:omsoon 1.2s steps(2) infinite}\n@keyframes omsoon{50%{opacity:.35}}\n/* 地図の夜と天気(2026-12-13): 夜の色づけ(背景・雲・道だけ)と、雨・雪のつぶの層。どちらも押せない(下のスポット・札がそのまま押せる) */\n#omap .om-tint,#omap .om-tint rect{pointer-events:none}\n#omfx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}\n#omfx[hidden]{display:none}\n#omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}\n/* 2026-12-16: 手紙の声の水晶玉ができたら、地図のルルも光る(body.spk-lulu は azvoice.js の SPK。光の色・明滅は合宿のルルと同じ spkLulu) */\nbody.spk-lulu #omap .om-lulu image{animation:spkLulu 1.6s ease-in-out infinite}\n";document.head.appendChild(c)})();
  /* 画面px での大きさ(端末の大きさが変わっても同じ見た目) */
  var PX={R:15,f:14.3,lh:21,pad:5,gap:5,far:22,king:46,lulu:36,road:11,veh:30};   /* 札の文字 14.3px = タスク197 の「地図の札1.3倍」(小さい画面は fitPx で約12px) */
  var st={m:null,svg:null,built:'',pos:null,lastAt:null,walking:false,done:{},k:1,vb:null,spots:[],segs:[],wx:null,first:true};
@@ -9787,7 +9785,7 @@ var OM198=(function(){
    g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onNode(s.id)}})});
   st.lpos=-2;
   /* キングとルル・乗り物 */
-  st.king=actor(gAct);st.lulu=actor(gAct);
+  st.king=actor(gAct);st.lulu=actor(gAct);st.lulu.g.setAttribute('class','om-actor om-lulu');
   st.veh=E('g',{'class':'om-veh',opacity:0},gAct);
   st.first=false;
   return true}
@@ -10700,7 +10698,7 @@ function mthRecGo(mo,onLive,onDone){
 function mthRecCue(on){
  try{clearPanel();if(!on)return;var c=el('div','mtRec209');c.setAttribute('role','img');c.setAttribute('aria-label','mic');c.appendChild(el('i','ring'));c.appendChild(el('span','ic','🎤'));panel.appendChild(c)}catch(e){}}
 function mthStep1(){   /* タスク209: 紙を読む。先に ①マイクを開く(静かなうちに雑音を測る) ②先生「Listen, then copy me!」③お手本(紙の全文) ④言い終わった瞬間に録音開始 */
- mthStep('copy');mthCardSent();mthOvWarm('after');
+ mthStep('copy');mthCardSent();if(!MTH.rec209.noOv)mthOvWarm('after');   /* 2026-12-16: カールの練習は重ね聞きをしない(noOv)ので、重ね聞きの用意もしない */
  var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=mthMicOpen();
  later(MTH.rec209.leadMs,function(){if(!MT||G.sid!==sd)return;
   mthLine(MTH.lines.copy,function(){if(!MT||G.sid!==sd)return;
@@ -10722,6 +10720,7 @@ function mthRecDone(r){
    MT.mic=mthMicOpen();mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}
   mthStore('after',null);later(300,mthFin);return}   /* 上限を超えたら、その声は使わず先へ(止まらない) */
  MT.bad=0;mthStore('after',r);
+ if(MTH.rec209.noOv){later(MTH.rec209.beatMs,function(){if(MT&&G.sid===sd)mthFin()});return}   /* 2026-12-16(KING): 重ね聞きをやめた。話し終えたら一拍おいて、そのまま終わる(カールの小話へ) */
  later(MTH.rec209.beatMs,function(){   /* 一拍 → 先生の一言 → 重ね聞き(突然に鳴らさない) */
   if(!MT||G.sid!==sd)return;mthStep('cue');
   mthLine(MTH.lines.listen,function(){if(!MT||G.sid!==sd)return;later(MTH.rec209.cueMs,function(){if(!MT||G.sid!==sd)return;mthStep('ov');mthOverlay('after',mthAgain)})})})}
@@ -10942,6 +10941,11 @@ function carlTeachChime(){
  carlTeachChime.last={n:L.length,ok:ok,len:Math.max.apply(null,T.notes.map(function(n){return n[0]+n[2]}))};
  return ok}
 /* ===== カールおじさんの突然登場(タスク167・2026-12-10 キング決定) =====
+   ・2026-12-16(キング決定): 流れの組み替え。「先生の声と自分の声を重ねて聞く」(重ね聞き)は、うまく聞こえず効果がなさそうなのでやめた。新しい流れ:
+     ① 登場のセリフは1吹き出しだけ(挨拶＋お願い。CARL.meet1 / greetNamed＋ask) → ② ▶選択肢 → ③ 手紙の文を発音する(先生の一言→お手本→録音。重ね聞き・もう一度のボタンはなし。MTH.rec209.noOv)
+     → ④ カールの小話(お礼＋会話)。小話が始まるとき、読んだ声(ビフォー・CARL_RUN.take)と手紙の文を CRYS.letterBegin へ渡し、裏で自分の声のネイティブ発音(アフター)を作る(crystal.js の「(6) 手紙の声の水晶玉」)
+     → ⑤ カールと別れたあと、できたらどの場面でもルルが光る(SPK.lit)→ ⑥ 場面が切りかわって地図に落ち着いたら、ルル「水晶玉、光ってる！」→ ⑦ ▶声の水晶玉をきく／▶水晶玉をしまう → ⑧「きく」でビフォー→アフターを続けて鳴らす。
+     水晶玉のない人(もらっていない・作れていない・16さい未満)は、③のあと小話で終わる(声づくりは何も起きない)。作れなかったときは何も言わず捨てて、次のカールのときにまた作る。
    ・タスク183: 「場面を進めた数」(carl_count.js の sc)でも現れる(失敗が少ない人にも。どちらか一方が目安に届けば次の移動で)。無声モードは従来どおり来ない。
    ・旧「ルル5回で合宿」(ヘルプを使い切ると強化合宿)の代わり。裏で数えた「ルルに発音させた回数」(carl_count.js)が目安(1回目5・以後4〜6)に届くと、
      次の「場所の移動」(地図で別の場所へ歩いたとき。onNode の歩きのあと)で、ドラクエの敵のように画面が切り替わってカールが現れる。
@@ -11052,6 +11056,7 @@ var CARL={
    thanks:[['smile','A red dot on every place! He made a map of my trip.'],['smile','I have so many stories for him now. And you are in them, too! Thank you!']]}},
  /* 会うときの挨拶(読んであげた回数ごと)。名乗る前は名前を言わない。名乗ったあとは毎回「It's me, Carl.」を入れて順に */
  greet:['Oh! Hello there!',"Oh! It's you again!",'Oh! There you are!'],
+ meet1:['Oh! Hello there! My eyes are too old. Could you read this for me?',"Oh! It's you again! Could you read it for me?",'Oh! There you are! Could you help me again?'],   /* 名乗る前の登場の1吹き出し(n回目) */
  greetNamed:["Oh! Hello again! It's me, Carl.","Well, well! It's me, Carl. Remember me?","Ah, my reading friend! It's me, Carl.","What luck! It's me, Carl, again.","Hello, hello! It's me, Carl.","Oh! Look who it is! It's me, Carl."],
  eyes:"Hmm... I can't read it. My eyes are too old.",
  ask:['Could you read it for me?','Would you read it for me?','Could you help me again?','Can you read it for me, please?'],
@@ -11096,7 +11101,8 @@ function carlVisit(k){try{var s=TRIP.state(),n=k==='HND'?1:0;(s.legs||[]).forEac
 function carlScript(n,key){
  var k=key&&CARL.letters[key]?key:carlKey(),L=CARL.letters[k],named=false;try{named=!!carlSv().named}catch(e){}
  var g=named?CARL.greetNamed[Math.max(0,n-CARL.nameAt-1)%CARL.greetNamed.length]:CARL.greet[Math.min(n,CARL.greet.length-1)];
- var meet=[['surprise',g],['base',L.have]];if(n===0&&!named)meet.push(['base',CARL.eyes]);meet.push(['offer',CARL.ask[n%CARL.ask.length]]);
+ /* 2026-12-16(KING「吹き出しが3回くらい出てまどろっこしい」): 登場のセリフは1吹き出しだけ(挨拶＋お願いを1つに。手紙の説明の一言・目の話の一言は出さない) */
+ var meet=[['offer',(named?g:CARL.meet1[Math.min(n,CARL.meet1.length-1)])+(named?' '+CARL.ask[n%CARL.ask.length]:'')]];
  var ch=n<CARL.chat.length?CARL.chat[n]:CARL.tips[(n-CARL.chat.length)%CARL.tips.length];
  return {key:k,ja:L.ja,item:L.item,look:L.look||null,paper:L.paper,sent:L.sent,meet:meet,thanks:L.thanks.concat(ch)}}
 /* 遭遇できるページ・状態か(161の部品・合宿の場面があり、旅が始まっていて、賢者の広間でも合宿のタブでもない。声を出さないモードでは来ない) */
@@ -11219,7 +11225,7 @@ function carlRead(){
  CE.ui.opts.hidden=true;
  carlLines(CARL.bridge,function(){
   var chimed=CE.chimed,c=carlClose(true),sc=c.sc;
-  CARL_RUN={n:c.n,sc:sc,dest:c.dest,chimed:chimed?1:0};carlMth(sc);
+  CARL_RUN={n:c.n,sc:sc,dest:c.dest,chimed:chimed?1:0,take:null};carlMth(sc);MTH.rec209.noOv=1;   /* 2026-12-16: 重ね聞きはしない。読んだ声(ビフォー)は take に控える */
   mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})})}
 function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice(),paper:MTH.paper};
  if(sc){MTH.paper=sc.paper.slice();MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.paper=CARL_MTH0.paper;MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
@@ -11227,6 +11233,8 @@ function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH
 function carlDone(){
  var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
  var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);c.sc=0;c.sth=carlSth(c.n);storeSave();
+ /* 2026-12-16(KING): カールが小話をしているあいだに、裏で水晶玉の声(自分の声のネイティブ発音)を作りはじめる。作れない・水晶がない人は何も起きない */
+ try{if(r.take&&typeof CRYS!=='undefined'&&CRYS.letterBegin)CRYS.letterBegin(r.sc.sent,r.take)}catch(e){}
  showMap();try{Snd.go(null)}catch(e){}
  CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(r.dest),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
  var ui=CE.ui;ui.root.classList.add('on');ui.lu.classList.add('on');ui.lu.parentNode.classList.add('lu');carlFit();   /* ルルは練習のあともその場にいる */
@@ -11266,6 +11274,8 @@ var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈�
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;
+ /* 2026-12-16: 読んだ声(ビフォー)を控える。練習の録音が通ったとき(mthStore('after',録音))だけ。空のまま終わったときは控えない */
+ if(typeof mthStore==='function'){var ms0=mthStore;mthStore=function(k,r){if(CARL_RUN&&k==='after')CARL_RUN.take=(r&&r.blob)?{blob:r.blob,ms:r.ms}:null;return ms0.apply(this,arguments)}}
  gsEnd=function(){if(!CARL_RUN||!GS||!GS.mth)return end0.apply(this,arguments);
   gsHi(null);G.phase='clear';Snd.jingle('clear');later(1600,carlDone)};
  /* 練習の画面を閉じたら(読み終わり・途中で ✕): 文を161の元に戻す。途中でやめたときは読んだことにならない(数えた回数はそのまま=後の移動でまた来る) */

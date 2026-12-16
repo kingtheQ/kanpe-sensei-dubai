@@ -156,7 +156,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(500); p.screenshot(path=SHOTS + '/e_read_go.png')
     card, steps, words = run161(p)
     chk('6a ▶ 読む: 161の練習の黒板にカールの紙(孫の手紙・5文)が出る(タスク209)', card == 'Dear Grandpa, I drew a picture of you. It is in the red box. Please come to my school on Friday. I will wait for you at the gate. Love, your grandson.', card)
-    chk('6b 流れは 紙を読む→お手本→録音→一拍→Listen!→重ね聞き→もう一度のボタン(単語ごとの練習・口の実演・聞き比べの段は出ない。タスク209)', steps == ['copy', 'rec', 'cue', 'ov', 'again'], steps)
+    chk('6b 流れは 紙を読む→お手本→録音(重ね聞き・Listen!・もう一度のボタンはなし。12/16の組み替え)', steps == ['copy', 'rec'], steps)
     chk('6c 単語の練習の段(words)・単語カードは出ない', 'words' not in steps and 'you' not in steps and 'show' not in steps, steps)
     wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=1", 20)
     p.wait_for_timeout(300); p.screenshot(path=SHOTS + '/f_thanks.png')
@@ -195,7 +195,7 @@ with sync_playwright() as pw:
     via_panel('カール 3回目')
     wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 30)
     c = ce(p)
-    chk('7c 3回目: はじめは札が「おじいさん」(名前はまだ不明)', c['who'] == 'おじいさん' and c['log'] == ['surprise', 'base', 'offer'], c)
+    chk('7c 3回目: はじめは札が「おじいさん」(名前はまだ不明)', c['who'] == 'おじいさん' and c['log'] == ['offer'], c)  # 12/16: 登場は1吹き出し
     p.click('#carlEnc .ceOpt[data-k="read"]')
     card, steps, words = run161(p)
     wait(p, "()=>__T.CE&&__T.CE.after&&__T.CE.log.length>=3", 30)
