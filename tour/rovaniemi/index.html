@@ -8121,10 +8121,27 @@ ART.rhotel={bg:'rovaniemi-hotel-room-bit.png',mode:'wide',cast:'room',walkH:264,
  npcS:{r_hfront:'n153h114-guide',r_nguest:'n131s-rvn-blanket'},npcZ:{r_hfront:1.25,r_nguest:6},   /* 夜の旅行者(毛布の人。頭25px×6=150px=キングの頭140pxの1.07倍。粒は整数倍のまま) */
  strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:8,fw:1536,fh:352,step:.6},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
 ART.rsanta={bg:'rovaniemi-santa-office-bit.png',mode:'wide',cast:'room',walkH:264,base:892,dir:-1,lulu:1210,king:1360,nosuit:1,npc:{x:950,px:24},fx:'',
- npcS:{r_santa:'n250h145-r_santa'},
+ /* 2026-12-16 キング指摘: サンタはちびにしない。n144-r_santa(31×45・頭25px幅)を整数7倍=217×315(頭の高さ=帽子の上端〜ひげの下 約175px・幅175px=キング(room-king-idle の頭 高さ134px・幅131px)の約1.3倍。キング以上でちびにしない)。
+    足もとは赤い椅子の脚の線 y=840(ラグ y816〜900の中)・椅子の前(x=935)に立つ。ふたりは今までどおり右の机の前(足もと892) */
+ npcS:{r_santa:'n144-r_santa'},npcZ:{r_santa:7},npcP:{r_santa:{x:935,by:840}},
  strips:[{img:'rovaniemi-santa-fire-strip.png',x:436,y:596,n:4,fw:200,fh:108,step:.18}]};
 ART.rchk={bg:'rovaniemi-airport-counter-bit.png',mode:'wide',cast:'room',walkH:264,base:908,dir:-1,lulu:1000,king:1140,suit:1250,npc:{x:1130,px:12,top:420,clip:572},fx:'',
  npcS:{r_ck1:'n139h114-desk_ow',r_ck2:'n139h114-desk_star'},npcP:{r_ck1:{x:1130,top:420},r_ck2:{x:770,top:420}}};
+/* ロヴァニエミ出発の4場面(2026-12-16 おちゃの描き直し背景 *-bit.png 1536×960。README は tour-src/art/rvn1216/README-指示書.md。背景は描き直さない・色も構図も変えない)。
+   人物は室内の大きさ(cast:'room'。キング248px・頭131px幅)、ぼかさない(NEAREST・#sceneA は image-rendering:pixelated)。足もとは「壁と床の境目」から少し床へ入った線: 保安 y=760・ギフト y=762・Ahkio y=784・ゲート y=748
+   (指示書の「約720/700」は壁の上に当たるので、画像の画素で測った境目 752/752/771/736 に合わせた)。話し相手はn144の48px絵を整数5倍(頭の幅 130〜160px=キングの 0.99〜1.22 倍)。
+   別素材: 保安=トレーとバッグ(ベルトの上を右の機械の口へ。ベルトの外は描かない)/Ahkio=サーモンスープ(カウンターの手前。湯気だけ揺れる)/ゲート=窓の外の雪(素材の粒だけチラチラ・室内側に出ない) */
+ART.rsec={bg:'rovaniemi-security-bit.png',mode:'wide',cast:'room',walkH:264,base:760,dir:1,lulu:150,king:290,nosuit:1,npc:{x:1060,px:24},fx:'',
+ npcS:{r_sec1:'n144-r_sec1',r_sec2:'n144-r_sec2'},npcZ:{r_sec1:5,r_sec2:5},npcP:{r_sec1:{x:1060,by:760},r_sec2:{x:1060,by:760}},
+ fxs:[{k:'shuttle',img:'rovaniemi-security-tray-bag.png',sc:1,x0:380,x1:690,w:200,h:82,by:596,v:60,wait:2}]};
+ART.rshop={bg:'rovaniemi-giftshop-bit.png',mode:'wide',cast:'room',walkH:264,base:762,dir:1,lulu:480,king:620,nosuit:1,npc:{x:960,px:24},fx:'',
+ npcS:{r_shop1:'n144-r_shop1',r_shop2:'n144-r_shop2'},npcZ:{r_shop1:5,r_shop2:5},npcP:{r_shop1:{x:960,by:762},r_shop2:{x:960,by:762}}};
+ART.rahk={bg:'rovaniemi-ahkio-bit.png',mode:'wide',cast:'room',walkH:264,base:784,dir:1,lulu:330,king:470,nosuit:1,npc:{x:900,px:24,top:335,clip:558},fx:'',
+ npcS:{r_waiter1:'n144-r_waiter1',r_diner:'n144-r_diner'},npcZ:{r_waiter1:5,r_diner:5},npcP:{r_waiter1:{x:900,top:335,clip:558},r_diner:{x:1140,by:784,clip:0}},
+ fg:[{k:'soup',img:'rovaniemi-ahkio-salmon-soup.png',x:1230,by:584,w:150,steam:270,amp:3}]};
+ART.rgate={bg:'rovaniemi-gate-bit.png',mode:'wide',cast:'room',walkH:264,base:748,dir:1,lulu:560,king:700,nosuit:1,npc:{x:1330,px:24,top:395,clip:614},fx:'',
+ npcS:{r_gate1:'n144-r_gate1',r_gate2:'n144-r_gate2'},npcZ:{r_gate1:5,r_gate2:5},npcP:{r_gate1:{x:1330,top:395,clip:614},r_gate2:{x:1330,top:395,clip:614}},
+ fxs:[{k:'twinkle',img:'rovaniemi-gate-snow-glass.png',n:4,every:.35,cell:6,keep:3}]};
 /* ドーハ・スークの実画(タスク071): 人なしの背景(1536×960。文字は一切なし)。人物は mode:'wide' の前向きのキング・ルル(足もとの位置は同梱プレビューが正本)。相手(c_tea・c_man など)は今までのドット絵のまま、場面の既存の仕組みで出す。
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
@@ -8284,7 +8301,7 @@ var MRCH={nyc_ev_merchant:'nyccafe',bkk_ev_merchant:'bkkcafe',rom_ev_merchant:'r
 (function(){Object.keys(MRCH).forEach(function(v){var bn=MRCH[v],b=ART[bn];if(!b||!b.dep)return;var d=b.dep,o={},od={};for(var k in b)o[k]=b[k];for(var k2 in d)od[k2]=d[k2];
  delete od.people;delete od.clerk;delete od.bubble;var lx=od.lulu?od.lulu.x:700,by=od.lulu?od.lulu.by:884;
  od.npcS={merchant:{n:'t-merchant-front',x:lx>900?420:1120,by:by,sw:90}};o.dep=od;ART['mr_'+v]=o;MRCH[v]='mr_'+v})})();
-function artIdFor(S){var v=String(S&&S.vid||'');if(v==='rvn_ev_shop2')return'rsouv';return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':/^rvn_hotel[12]$/.test(v)?'rhotel':/^rvn_santa[12]$/.test(v)?'rsanta':/^rvn_checkin[12]$/.test(v)?'rchk':null}
+function artIdFor(S){var v=String(S&&S.vid||'');if(v==='rvn_ev_shop2')return'rsouv';return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':/^rvn_hotel[12]$/.test(v)?'rhotel':/^rvn_santa[12]$/.test(v)?'rsanta':/^rvn_checkin[12]$/.test(v)?'rchk':/^rvn_sec[12]$/.test(v)?'rsec':/^rvn_shop[12]$/.test(v)?'rshop':/^rvn_ahkio[12]$/.test(v)?'rahk':/^rvn_gate[12]$/.test(v)?'rgate':null}
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){return(S&&S.d&&S.d.dream&&ART.dream)?'dream':o(S)}})();   /* タスク229: 夢の場面(dream_1)は、どの都市のページでも夢の広間の絵 */
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
@@ -8376,7 +8393,8 @@ function ARTframe(S,A0,dt){
  if(cf.belt){var bt=[artImg(cf.belt.isl),artImg(cf.belt.bags)];for(var bi=0;bi<2;bi++){if(bt[bi].bad){ARTFAIL[id]=1;artShow(0);return false}if(!artOKimg(bt[bi]))ok=false}
   if(cf.trav){var ti=artImg('npc/'+cf.trav.n+'.png');if(!ti.bad&&!artOKimg(ti))ok=false}}   /* 旅行者の絵だけは、読めなくても場面は出す(フォールバックで描く) */
  if(S&&S.artRnd==null)S.artRnd=Math.floor(Math.random()*3);ARTRND=S&&S.artRnd||0;
- (cf.strips||[]).forEach(function(q){var si=artImg(artStripSrc(q));if(!si.bad&&!artOKimg(si))ok=false});   /* 動きの絵が読めないときは、動きだけ出さない(背景と人は出す) */
+ (cf.strips||[]).forEach(function(q){var si=artImg(artStripSrc(q));if(!si.bad&&!artOKimg(si))ok=false});
+ (cf.fxs||[]).concat(cf.fg||[]).forEach(function(q){var si=artImg(q.img);if(!si.bad&&!artOKimg(si))ok=false});   /* 2026-12-16 */   /* 動きの絵が読めないときは、動きだけ出さない(背景と人は出す) */
  artShow(1);
  if(!ok){artR('#10131f',0,0,AW,AH);return true}
  if(S.artT0==null)S.artT0=t;
@@ -8390,6 +8408,7 @@ function ARTframe(S,A0,dt){
  if(cf.hall){artPeople(cf.people,exi);if(cf.bartender&&cf.bartender.n&&exi[cf.bartender.n])artClerk(cf.bartender,exi);artHall(cf.hall,exi,S);return true}   /* バーテンダー(077b)はカウンターの向こう。ルル・キングより先(奥)に描く */
  if(cf.tk){artTicket(cf.tk,exi,S);return true}
  if(cf.fx==='night')artFxNight();else if(cf.fx==='hotel')artFxHotel();
+ (cf.fxs||[]).forEach(function(f){artFx(f,te,bg)});   /* 2026-12-16: 人物より奥に重ねる動く別素材(ベルトの荷物・窓の外の雪)。dep を使わない場面用 */
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
  /* 窓口の係官(入国審査): 頭と肩だけ見せる(窓口の台の高さで切る)。話し相手の窓口は、話すとき小さくうなずいて「…」を出す。そのほかの窓口もゆっくり小さく動く */
  if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null;
@@ -8405,9 +8424,10 @@ function ARTframe(S,A0,dt){
  if(cf.vbubble&&!cf.booths&&SAYN240()&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
- if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
+ var NCL=(cf.npcP&&sk&&cf.npcP[sk]&&cf.npcP[sk].clip!=null)?cf.npcP[sk].clip:(cf.npc&&cf.npc.clip);   /* 2026-12-16: カウンター越しにするかを話し相手ごとに(npcP[キー].clip。0=立つ人) */
+ if(spr&&NCL){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=ctop+(SAYN240()&&Math.floor(t*6)%2?-3:0),cx3=(TP&&TP.x!=null?TP.x:cf.npc.x)+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
-  ca.drawImage(spr,0,0,cw,(cf.npc.clip-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,cf.npc.clip-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
+  ca.drawImage(spr,0,0,cw,(NCL-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,NCL-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
  else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
   var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6*nz2);if(nz2!==1)artSprH(spr,spx,spy,Math.round(spr.naturalHeight*nz2),false);else artSpr(spr,spx,spy,false);if(SAYN240())artBubble(spx+Math.round(spw*nz2*.3),spy-Math.round(spr.naturalHeight*nz2)-18)}
@@ -8444,6 +8464,7 @@ function ARTframe(S,A0,dt){
   else{kimg=im['king-idle'];ky=(Math.floor(t*1.6)%2?-BOB:0)+kbob240()}   /* タスク240: 文字だけの行を読むあいだ、キングも小さくゆれる */
   var kh=(walking&&(cf.walkH||(cf.big2?280:0)))||cf.kh;artShadow(kx,B,shw*(cf.kh?cf.kh/kimg.naturalHeight:1));if(kh)artSprH(kimg,kx,B+ky,kh,walking&&dir>0);else artSpr(kimg,kx,B+ky,walking&&dir>0)}});   /* 右へ歩くときは、元の左向きのコマを左右反転(左へ歩くときは元のまま) */
  L.sort(function(a,b){return a.by-b.by});for(var li=0;li<L.length;li++)L[li].f();
+ (cf.fg||[]).forEach(function(f){artFx(f,te,bg)});   /* 2026-12-16: 人物より手前に重ねる別素材(カウンターのスープ) */
  return true}
 /* 荷物受け取りを描く(タスク045)。荷物6個が楕円の経路を1周 period 秒でまわる(時間だけで動く。会話の進み方にはかかわらない)。
    θ=i/n の等間隔 − 2π×経過/period(θは減る向き=手前の縁で左→右、奥の縁で右→左)。接地点 x=cx+rx cosθ, y=cy+ry sinθ(半分の大きさの座標。四捨五入して2画素単位)。
@@ -8701,7 +8722,16 @@ function artFx(f,te,bg){var im=f.img?artImg(f.img):null,i,k;
  else if(f.k==='clock'){var cn=Math.floor(t/f.every);for(i=0;i<f.c.length;i++){var fc=(cn+(f.off[i]||0))%f.n;ca.drawImage(im,fc*f.fw,0,f.fw,f.fh,f.c[i][0]-f.fw/2,f.c[i][1]-f.fh/2,f.fw,f.fh)}}
  else if(f.k==='shuttle'){   /* ベルトの上の荷物1個。左のカウンターの奥から出て右のカウンターの奥へ消え、wait 秒あいてまた出てくる */
   var W=f.x1-f.x0+f.w,mv=W/f.v,u=(te%(mv+f.wait))*f.v;if(u>W)return;
-  ca.save();ca.beginPath();ca.rect(f.x0,f.by-f.h-4,f.x1-f.x0,f.h+8);ca.clip();ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h);ca.restore()}
+  ca.save();ca.beginPath();ca.rect(f.x0,f.by-f.h-4,f.x1-f.x0,f.h+8);ca.clip();if(f.sc)ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h,f.w,f.h);else ca.drawImage(im,2*Math.round((f.x0-f.w+u)/2),f.by-f.h);ca.restore()}
+ else if(f.k==='soup'){   /* 2026-12-16 ロヴァニエミ Ahkio: 湯気つきスープ(別素材)。器は動かさず、湯気(上の steam 画素ぶん)だけ左右にゆっくり揺らす。NEAREST。w=表示の幅・x=中心・by=器の底 */
+  var iw=im.naturalWidth,ih=im.naturalHeight,sw=f.w,sh=Math.round(ih*sw/iw),cut=f.steam||270,cs=Math.round(cut*sw/iw),sx0=Math.round(f.x-sw/2),sy0=f.by-sh,off=Math.round(Math.sin(te*2.1)*(f.amp||3));
+  ca.drawImage(im,0,cut,iw,ih-cut,sx0,sy0+cs,sw,sh-cs);ca.drawImage(im,0,0,iw,cut,sx0+off,sy0,sw,cs)}
+ else if(f.k==='twinkle'){   /* 2026-12-16 ロヴァニエミ ゲート: 窓の外の雪(1536×960の透過)。素材の粒だけを使い、コマごとに粒の一部だけを出して「チラチラ」させる(素材にない場所には出さない=室内側に雪が出ない)。n コマ・every 秒ごと */
+  if(!f._v){f._v=[];try{var W0=im.naturalWidth,H0=im.naturalHeight,o0=document.createElement('canvas');o0.width=W0;o0.height=H0;var g0=o0.getContext('2d');g0.drawImage(im,0,0);var d0=g0.getImageData(0,0,W0,H0).data;
+   for(var vk=0;vk<f.n;vk++){var c1=document.createElement('canvas');c1.width=W0;c1.height=H0;var g1=c1.getContext('2d'),id1=g1.createImageData(W0,H0),d1=id1.data;
+    for(var yy=0;yy<H0;yy++)for(var xx=0;xx<W0;xx++){var ii=(yy*W0+xx)*4;if(d0[ii+3]===0)continue;var hh=(((xx/f.cell|0)*73856093)^((yy/f.cell|0)*19349663))>>>0;if(((hh>>>3)+vk)%f.n<f.keep){d1[ii]=d0[ii];d1[ii+1]=d0[ii+1];d1[ii+2]=d0[ii+2];d1[ii+3]=d0[ii+3]}}
+    g1.putImageData(id1,0,0);f._v.push(c1)}}catch(e){f._v=null}}
+  if(f._v&&f._v.length)ca.drawImage(f._v[Math.floor((te+(f.ph||0))/f.every)%f._v.length],0,0);else ca.drawImage(im,0,0)}
  else if(f.k==='queue'){   /* トレイ(と中身)が列でベルトを流れる。x0〜x1の外は描かない(機械に入る・出てくる)。large=112×96のコマ(トレイの底は y=86)、small=88×60のコマ(底は y=58) */
   var L=f.x1-f.x0+f.gap,p;ca.save();ca.beginPath();ca.rect(f.x0,f.by-100,f.x1-f.x0,104);ca.clip();
   for(i=0;i<f.items.length;i++){var it=f.items[i],sm=it.s?1:0,cw=sm?88:112,ch=sm?60:96,bt=sm?58:86;
@@ -9248,7 +9278,8 @@ setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
   +'   float inten=prof*shade*raymix*S*gain*(i==0?.9:.35)*(.25+.75*edge);\n'
   +'   float region=fbm(vec2(uv.x*1.3+fi*2.7, fi*8.));\n'
   +'   float dr=.5+.5*sin(T*.13+uv.x*3.1+fi*1.9);\n'
-  +'   vec3 c=mix(vec3(.06,.95,.50),vec3(.05,.80,.70),clamp(region*.8+dr*.35,0.,1.));\n'
+  +'   vec3 c=mix(vec3(.00,1.0,.42),vec3(.00,.90,.74),clamp(region*.8+dr*.35,0.,1.));\n'
+  +'   c=mix(c,vec3(.55,1.0,.20),(.5+.5*sin(T*.21+uv.x*2.3+fi*2.6))*.35*smoothstep(0.,.12,hgt+.02));\n'
   +'   c=mix(c,vec3(.90,.40,.95),smoothstep(.05,.32,hgt)*patch*dr*dr*1.);\n'
   +'   c=mix(c,vec3(.95,.40,.72),smoothstep(.62,.85,region)*patch*dr*.6);\n'
   +'   c=mix(c,vec3(.62,.98,.38),exp(-abs(hgt-.01)*16.)*.5);\n'
@@ -9258,10 +9289,10 @@ setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
   +'   float core=pow(patch*rays,3.5)*prof*S*(i==0?.30:.10);\n'
   +'   acol+=vec3(.08,.95,.42)*core;\n'
   +' }\n'
-  +' acol=mix(vec3(dot(acol,vec3(.35,.5,.15))),acol,1.3);\n'
+  +' acol=mix(vec3(dot(acol,vec3(.35,.5,.15))),acol,1.75);\n'
   +' acol+=vec3(.30,.85,.55)*COR*.10*exp(-abs(uv.x-.5)*2.5)*smoothstep(.55,.95,uv.y)*S;\n'
-  +' acol=min(acol,vec3(.80));\n'
-  +' col+=acol*.68;\n'
+  +' acol=min(acol,vec3(.92));\n'
+  +' col+=acol*.82;\n'
   +' col+=vec3(.03,.10,.06)*exp(-abs(uv.y-.50)*6.)*S*.4;\n'
   +' float hill=.20+.045*fbm(vec2(uv.x*3.,7.));\n'
   +' float snow=smoothstep(hill,hill-.012,uv.y);\n'
@@ -9487,13 +9518,12 @@ setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
        └ ▶ 部屋     : 部屋の場面。ルルが "Look at the window! Let's go see the aurora!" → 外へ(同じオーロラ・無作為3段階)→ 部屋へ戻る → 寝る前の会話 → k
    無作為3段階(aurora.js の opt.level): 1=暗い空で何も起こらない / 2=ちょろっと出る / 3=全開。三分の一ずつ。外では二人が暗闇の中に立っている。
    寝る前の会話は 1・2・3 で変わる(LINES)。夜の1枚(trip.js)のルルの一言も、見えた量に合わせて変える(window.__rvnNightLine)。
-   部屋の絵は差し替え口つき: tour/assets/art/rovaniemi-hotel-room-v1.png (部屋) と rovaniemi-hotel-bed-v1.png (ベッド。なければ部屋の絵を暗くして使う)。
-     どちらも無いあいだは、コード描画の部屋(窓・ベッド・ランプ)を出す。絵を置くだけで入れ替わる(コードの変更なし)。
+   部屋の絵(2026-12-16 作り直し): 本編のホテルの部屋と同じ rovaniemi-hotel-room-bit.png にキングとルルを重ねる(部屋に立つ/ベッドに入る)。コード描画の小さな部屋と差し替え口(room-v1・bed-v1)はやめた。
+   ベッドの場面の会話は無音(声なし・文字だけ)。見えた量(1=見れなかった/2=少し/3=しっかり)で会話が変わる。
    保存・進行・日数・お金には何も書かない(localStorage・save・storeSave・finishScene・TRIP の書きこみを呼ばない)。
    画面に出るのは英語だけ(日本語なし)。キングの寝る前の台詞は見本の声で読む(マイクは使わない)。
    ============================================================ */
 (function(){
- var ROOMIMG='rovaniemi-hotel-room-v1.png',BEDIMG='rovaniemi-hotel-bed-v1.png';   /* 差し替え口 */
  var MENU={q:'What shall we do tonight?',aur:'Go and see the aurora.',room:'Go to the room.'};
  var WINDOW_LINE='Look at the window! Let\'s go see the aurora!';
  var LINES={   /* 寝る前の会話。[話す人, 英文]。見えた量 1=見れなかった 2=少し見れた 3=全開に見れた */
@@ -9520,12 +9550,9 @@ setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
  function css(){if($('rncss'))return;var s=document.createElement('style');s.id='rncss';
   s.textContent='#rn{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:99990;background:#04060e;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none;opacity:0;transition:opacity 600ms linear}'
    +'#rn.on{opacity:1}#rn.clear{background:transparent}#rn.out{transition-duration:1400ms}'
-   +'#rn canvas.rb{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}'
-   +'#rn img.ri{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;image-rendering:crisp-edges;display:none}#rn img.ri.ok{display:block}#rn.dim img.ri{filter:brightness(.55)}'
-   +'#rn .kl{position:absolute;left:50%;bottom:30%;height:22%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:1.6vh;pointer-events:none}'
-   +'#rn .kl img{display:block;width:auto;image-rendering:pixelated;image-rendering:crisp-edges}#rn .kl .k{height:100%}#rn .kl .l{height:89.5%}'
+   +'#rn canvas.rb{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}'
    +'#rn .bx{position:absolute;left:3vw;right:3vw;bottom:max(14px,env(safe-area-inset-bottom));background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:10px 12px;color:#f4f1e8;min-height:20vh;box-sizing:border-box}'
-   +'#rn .bx .nm{font-size:13px;font-weight:800;letter-spacing:.08em;color:#9fe8b4;margin-bottom:6px}#rn .bx .nm.k{color:#9fc4ff}'
+   +'#rn .bx .nm{font-size:13px;font-weight:800;letter-spacing:.08em;color:#ffe600;margin-bottom:6px}'
    +'#rn .bx .tx{font-size:clamp(17px,4.6vw,24px);line-height:1.5;font-weight:700}'
    +'#rn .bx .hn{position:absolute;right:12px;bottom:6px;font-size:16px;animation:rnblink 1.1s steps(1,end) infinite}@keyframes rnblink{50%{opacity:0}}'
    +'#rn .mn{position:absolute;left:3vw;right:3vw;bottom:max(14px,env(safe-area-inset-bottom))}#rn .mn .dqbox{width:100%;box-sizing:border-box}'
@@ -9538,53 +9565,75 @@ setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
  function drop(r,cb,ms){   /* 暗転して消す */
   r.classList.remove('on');setTimeout(function(){try{r.remove()}catch(e){}if(cb)cb()},ms||650)}
 
- /* ---------- 部屋の絵(コード描画。差し替え画が読めれば、その上に重なる) ---------- */
+ /* ---------- 部屋の絵(2026-12-16 作り直し) ----------
+    背景は本編のホテルの部屋と同じ rovaniemi-hotel-room-bit.png(1536×960。ふたつのベッド・ガラス天井。ルルのベッドが左・キングのベッドが右)。
+    ベッドの場面(bed): ルルは左のベッドの右の枕・キングは右のベッドの左の枕に頭をのせ、毛布をかぶっている。頭は room-lulu-idle / room-king-idle の頭(あごまで)をそのまま使う(ぼかさない)。
+    窓(ガラス天井)の外は 見えた量どおり: 1=雪と星だけ / 2=うすいオーロラ(素材 aurora-1) / 3=濃いオーロラ(素材 aurora-3)。素材は本編のホテルの部屋(ART.rhotel)と同じ別素材。
+    描くのは 1536×960 の canvas を object-fit:contain で出す(スマホの縦でも ふたりのベッドが両方見える)。拡大してもドットはぼかさない(image-rendering:pixelated)。
+    話している人の側を明るく、もう一方を暗く(キングとルルだけの場面。タスク240・245 と同じ0.45)。最後は明かりが消えて Z z z。 */
+ var AW=1536,AH=960,IMG={},IMGN=['rovaniemi-hotel-room-bit.png','room-king-idle.png','room-lulu-idle.png','rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-3-strip.png','rovaniemi-hotel-snow-strip.png'];
+ function loadImgs(cb){var left=IMGN.length;IMGN.forEach(function(n){if(IMG[n]){if(--left===0)cb();return}var im=new Image();im.onload=function(){IMG[n]=im;if(--left===0)cb()};im.onerror=function(){IMG[n]=null;if(--left===0)cb()};im.src=base()+n})}
  function R(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
- function drawRoom(cv,mode,lv){   /* 160x90 のドット。mode='room' 立っている(窓にうっすら緑) / 'bed' ベッドで寝る(窓は見えた量どおり) */
-  cv.width=160;cv.height=90;var g=cv.getContext('2d'),i;
-  R(g,'#2b1d14',0,0,160,62);for(i=0;i<160;i+=10)R(g,'#24170f',i,0,1,62);   /* 壁(丸太) */
-  R(g,'#3d2a1b',0,62,160,28);for(i=0;i<160;i+=16)R(g,'#33231a',i,62,1,28);R(g,'#1d130d',0,61,160,2);   /* 床 */
-  /* 窓 */
-  R(g,'#6b4a2b',14,8,58,44);R(g,'#0a1633',18,12,50,36);
-  for(i=0;i<14;i++)R(g,'#e8f0fa',19+((i*37)%48),13+((i*19)%20),1,1);
-  var a=mode==='room'?.5:(lv===3?1:lv===2?.45:0);
-  if(a>0){g.globalAlpha=.9*a;R(g,'#17d97a',18,34,50,6);g.globalAlpha=.7*a;R(g,'#2ff0a8',18,30,50,5);g.globalAlpha=.55*a;R(g,'#7a52d6',18,24,50,5);if(lv===3&&mode==='bed'){R(g,'#d94fb0',30,20,18,5)}g.globalAlpha=1}
-  R(g,'#06101a',18,44,50,4);for(i=0;i<9;i++)R(g,'#030a10',20+i*5,41+(i%2)*2,2,6);   /* 雪の丘と木 */
-  R(g,'#6b4a2b',41,12,2,36);R(g,'#6b4a2b',18,29,50,2);
-  /* ランプ */
-  R(g,'#5a3a22',84,34,3,18);R(g,'#f6d27a',80,28,11,7);g.globalAlpha=.18;R(g,'#f6d27a',70,22,31,30);g.globalAlpha=1;
-  /* ベッド */
-  R(g,'#4b2f1c',96,40,60,6);R(g,'#5a3a22',96,46,60,22);R(g,'#7a1f2b',98,50,56,16);R(g,'#c0303f',98,50,56,5);R(g,'#ece4d2',100,44,16,7);R(g,'#ece4d2',120,44,16,7);
-  if(mode==='bed'){   /* ふたりの頭(ルルが左・キングが右)と毛布のふくらみ */
-   R(g,'#f2c9a0',104,45,7,5);R(g,'#2a1a10',104,44,7,2);R(g,'#f2c9a0',124,45,7,5);R(g,'#c78a3a',124,44,7,2);
-   R(g,'#a82838',100,52,22,10);R(g,'#a82838',120,52,22,10);R(g,'#7a1f2b',100,60,42,3)}
-  R(g,'#2b1b10',96,66,4,8);R(g,'#2b1b10',152,66,4,8)}
- function roomBack(r,mode,lv){   /* 絵の土台。コード描画を下に敷き、差し替え画(読めたとき)をその上に重ねる */
-  var cv=document.createElement('canvas');cv.className='rb';try{drawRoom(cv,mode,lv)}catch(e){}r.appendChild(cv);
-  var im=new Image();im.className='ri';im.alt='';im.draggable=false;
-  var tryList=mode==='bed'?[BEDIMG,ROOMIMG]:[ROOMIMG],ix=0;
-  (function nxt(){if(ix>=tryList.length)return;var n=tryList[ix++];im.onerror=function(){nxt()};im.onload=function(){im.classList.add('ok');if(mode==='bed'&&n===ROOMIMG)r.classList.add('dim')};im.src=base()+n})();
-  r.appendChild(im);return im}
- function figures(r){   /* 立っているふたり(後ろ姿。窓のほうを向く)。ルルが左・キングが右 */
-  var kl=document.createElement('div');kl.className='kl';
-  [['l','hall-lulu-back.png'],['k','hall-king-back.png']].forEach(function(q){var im=new Image();im.className=q[0];im.alt='';im.draggable=false;im.onerror=function(){kl.style.display='none'};im.src=npc()+q[1];kl.appendChild(im)});
-  r.appendChild(kl);return kl}
+ /* 毛布(ふち取り・折り返しの白い帯・色の帯)。x0〜x1=ベッドの幅、cx=頭の中心 */
+ function blanket(g,x0,x1,cx,C){
+  var O='#1a1420',y0=706;
+  R(g,O,cx-82,y0-6,164,48);R(g,C.m,cx-76,y0,152,40);R(g,C.l,cx-76,y0,152,8);   /* 肩のふくらみ(あごの下) */
+  R(g,O,x0,y0+22,x1-x0,172);R(g,C.m,x0+6,y0+28,x1-x0-12,160);                   /* 毛布の本体 */
+  R(g,O,x0,y0+22,x1-x0,34);R(g,'#f7f1e3',x0+6,y0+28,x1-x0-12,22);R(g,'#d9cfb8',x0+6,y0+46,x1-x0-12,4);   /* 折り返しの白い帯 */
+  for(var y=y0+64;y<y0+180;y+=38)R(g,C.d,x0+6,y,x1-x0-12,6);                       /* 毛布の色の帯 */
+  R(g,C.l,x0+6,y0+56,x1-x0-12,6)}
+ var BL={m:'#2aa59a',d:'#1c7c74',l:'#5bd2c4'},BK={m:'#3a6fcf',d:'#274e9b',l:'#6c9cee'};   /* ルル=青緑・キング=青(ふたりの服の色) */
+ function zPix(g,x,y,u){['11111','00010','00100','01000','11111'].forEach(function(row,j){for(var i=0;i<5;i++)if(row.charAt(i)==='1')R(g,'#e8f0fa',x+i*u,y+j*u,u,u)})}
+ function zzz(g,x,y,k){var n=k%3+1,sz=[6,8,10];for(var i=0;i<n;i++)zPix(g,x+i*40,y-i*46,sz[i])}   /* Z z z が頭の上へ昇っていく(1〜3個) */
+ /* mode: 'bed'(ベッド)/'stand'(部屋に立つ)。o={lv,who:'L'|'K'|null,dark:0〜1,t:秒,zz:true} */
+ function compose(cv,mode,o){
+  if(cv.width!==AW){cv.width=AW;cv.height=AH}
+  var g=cv.getContext('2d');g.imageSmoothingEnabled=false;var bg=IMG[IMGN[0]],kg=IMG[IMGN[1]],lg=IMG[IMGN[2]];
+  if(!bg){R(g,'#10131f',0,0,AW,AH);return}
+  g.drawImage(bg,0,0);
+  var t=o.t||0,lv=o.lv||1;
+  /* ガラスの外: オーロラ(見えた量)と雪(別素材) */
+  var au=(mode==='bed')?(lv===3?IMG[IMGN[4]]:lv===2?IMG[IMGN[3]]:null):(IMG[IMGN[3]]);
+  if(au){g.globalAlpha=(mode==='stand'?.55:1);g.drawImage(au,(Math.floor(t/.6)%8)*AW,0,AW,352,0,0,AW,352);g.globalAlpha=1}
+  var sn=IMG[IMGN[5]];if(sn)g.drawImage(sn,(Math.floor(t/.35)%16)*AW,0,AW,352,0,0,AW,352);
+  if(mode==='bed'){
+   if(lg)g.drawImage(lg,0,0,lg.width,108,507-Math.round(lg.width/2),592,lg.width,108);
+   if(kg)g.drawImage(kg,0,0,kg.width,134,735-Math.round(kg.width/2),566,kg.width,134);
+   blanket(g,190,572,507,BL);blanket(g,648,1022,735,BK);
+   if(o.who==='L'){R(g,'rgba(2,4,14,.45)',620,520,430,400)}else if(o.who==='K'){R(g,'rgba(2,4,14,.45)',150,520,470,400)}
+  }else{
+   var b=Math.floor(t*1.6)%2?4:0;
+   if(lg)g.drawImage(lg,470-Math.round(lg.width/2),928-lg.height-b);
+   if(kg)g.drawImage(kg,620-Math.round(kg.width/2),928-kg.height-(b?0:4));
+  }
+  if(o.dark){g.fillStyle='rgba(3,5,16,'+o.dark+')';g.fillRect(0,0,AW,AH)}
+  if(o.zz&&mode==='bed'){var k=Math.floor(t/.8);zzz(g,545,500,k);zzz(g,773,500,k+1)}}
+ var loop=null;
+ function startLoop(cv,mode,getO){var t0=Date.now();function tick(){var o=getO();o.t=(Date.now()-t0)/1000;try{compose(cv,mode,o)}catch(e){}}
+  loadImgs(function(){tick();loop=setInterval(tick,180)});return function(){if(loop){clearInterval(loop);loop=null}}}
+ function roomCanvas(r){var cv=document.createElement('canvas');cv.className='rb';cv.width=AW;cv.height=AH;r.appendChild(cv);return cv}
 
- /* ---------- 台詞の画面(部屋)。タップ・Enter・Space で次へ ---------- */
- function talk(r,seq,done){
+ /* ---------- 台詞の画面(部屋)。話す人の色(タスク240: ルル黄 #ffe600・キング青 #7cc8ff)。
+    opt.voice=false の場面は声を出さない(無音。文字だけ。読む時間のあと自動で次へ・タップ/Enter/Space で先へ)。▼は台詞の右下 ---------- */
+ var COL={L:'#ffe600',K:'#7cc8ff'};
+ function talk(r,seq,done,opt){
+  opt=opt||{};var voice=opt.voice!==false;
   var bx=document.createElement('div');bx.className='bx';var nm=document.createElement('div'),tx=document.createElement('div'),hn=document.createElement('div');
-  nm.className='nm';tx.className='tx';hn.className='hn';hn.textContent='▶';bx.appendChild(nm);bx.appendChild(tx);bx.appendChild(hn);r.appendChild(bx);
-  var i=-1,busy=false,over=false,sid=0;
+  nm.className='nm';tx.className='tx';hn.className='hn';hn.textContent='▼';bx.appendChild(nm);bx.appendChild(tx);bx.appendChild(hn);r.appendChild(bx);
+  var i=-1,busy=false,over=false,sid=0,timer=null;
   function next(){
-   if(over||busy)return;i++;
+   if(over||busy)return;if(timer){clearTimeout(timer);timer=null}i++;
    if(i>=seq.length){over=true;r.removeEventListener('pointerdown',tap);document.removeEventListener('keydown',kd,true);bx.remove();if(done)done();return}
-   var q=seq[i];busy=true;var my=++sid;nm.textContent=q[0]==='L'?'LULU':'KING';nm.className='nm'+(q[0]==='K'?' k':'');tx.textContent=q[1];hn.style.visibility='hidden';
-   speak(q[0],q[1],function(){if(my!==sid||over)return;busy=false;hn.style.visibility='visible'})}
+   var q=seq[i];busy=true;var my=++sid;nm.textContent=q[0]==='L'?'LULU':'KING';nm.className='nm';nm.style.color=COL[q[0]];bx.style.borderColor=COL[q[0]];tx.textContent=q[1];hn.style.visibility='hidden';
+   if(opt.onLine)opt.onLine(q[0],i);
+   var fin=function(){if(my!==sid||over)return;busy=false;hn.style.visibility='visible';
+    if(!voice){timer=setTimeout(function(){if(my===sid&&!over)next()},1400)}};
+   if(voice)speak(q[0],q[1],fin);else setTimeout(fin,Math.min(4200,q[1].length*70+1100))}   /* 文字だけ: 読む時間のあと ▼ が出て、さらに少し待つと自動で次へ */
   function tap(){if(over)return;if(busy){sid++;stopVoice();busy=false}next()}
   function kd(ev){if(!st||over)return;if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();tap()}}
   r.addEventListener('pointerdown',tap);document.addEventListener('keydown',kd,true);
   setTimeout(next,700);
-  return {stop:function(){over=true;sid++;stopVoice();try{document.removeEventListener('keydown',kd,true)}catch(e){}}}}
+  return {stop:function(){over=true;sid++;if(timer)clearTimeout(timer);stopVoice();try{document.removeEventListener('keydown',kd,true)}catch(e){}}}}
 
  /* ---------- ▶ の選択(世界マップの搭乗ゲートと同じ: 1つの二重枠・選んでいる行だけ ▶ が点滅・最初は先頭) ---------- */
  function menu(S,k){
@@ -9614,30 +9663,32 @@ setTimeout(function(){try{LT.repair();LT.tick()}catch(e){}},1800);
   var lv=pick();st={stage:which,level:lv,root:null};
   window.__rvnNightLine=null;
   if(which==='room')roomLook(lv,k);else outside(lv,k)}
- function roomLook(lv,k){   /* 部屋: ルルが窓の外を見つけて誘う */
-  var r=mk();st.stage='room';st.root=r;roomBack(r,'room',lv);figures(r);
-  talk(r,[['L',WINDOW_LINE]],function(){drop(r,function(){outside(lv,k)},700)})}
+ function roomLook(lv,k){   /* 部屋: ふたりが部屋に立ち、ルルが窓の外を見つけて誘う(声あり。ルルの1行だけ) */
+  var r=mk();st.stage='room';st.root=r;var cv=roomCanvas(r),o={lv:lv,who:null,dark:0};var stopL=startLoop(cv,'stand',function(){return o});
+  var tk=talk(r,[['L',WINDOW_LINE]],function(){stopL();drop(r,function(){outside(lv,k)},700)},{voice:true});st.talk=tk}
  function outside(lv,k){   /* 外: オーロラの場面(aurora.js)。二人が暗闇の中に立つ */
   st=st||{};st.stage='outside';st.level=lv;st.root=null;
   var A=window.__aurora;
   if(!A||!A.open){back(lv,k);return}
   var opened=false;try{opened=A.open(function(){back(lv,k)},{level:lv})}catch(e){opened=false}
   if(opened===false)back(lv,k)}
- function back(lv,k){   /* 部屋へ戻る → ベッドで寝る前の会話 → 暗転 → もとの流れへ */
+ function back(lv,k){   /* 部屋へ戻る → ベッドに入ったふたりの無音の会話(見えた量で変わる) → 明かりが消えて暗転 → もとの流れへ */
   st=st||{};st.stage='bed';st.level=lv;
-  var r=mk();st.root=r;roomBack(r,'bed',lv);
+  var r=mk();st.root=r;var cv=roomCanvas(r),o={lv:lv,who:null,dark:0,zz:false};var stopL=startLoop(cv,'bed',function(){return o});
   window.__rvnNightLine=NIGHT[lv];
   var tk=talk(r,LINES[lv],function(){
-   r.classList.add('out');r.classList.remove('on');
-   setTimeout(function(){try{r.remove()}catch(e){}last={level:lv,stage:'end'};st=null;if(k)k()},1500)});
+   o.who=null;o.dark=.62;o.zz=true;   /* 明かりを消す: 暗く・Z z z */
+   setTimeout(function(){r.classList.add('out');r.classList.remove('on');
+    setTimeout(function(){stopL();try{r.remove()}catch(e){}last={level:lv,stage:'end'};st=null;if(k)k()},1500)},1800)},
+   {voice:false,onLine:function(who){o.who=who}});   /* 無音の場面: 声を出さない(文字だけ・ルルの番はルルが明るく、キングの番はキングが明るく) */
   st.talk=tk}
 
  function run(S,k){
   if(st&&st.root){try{st.root.remove()}catch(e){}}
   menu(S,k)}
- window.__rvnNight={run:run,pick:pick,LINES:LINES,NIGHT:NIGHT,MENU:MENU,WINDOW_LINE:WINDOW_LINE,ROOMIMG:ROOMIMG,BEDIMG:BEDIMG,
+ window.__rvnNight={run:run,pick:pick,LINES:LINES,NIGHT:NIGHT,MENU:MENU,WINDOW_LINE:WINDOW_LINE,ROOMBG:IMGN[0],
   info:function(){return st?{on:true,stage:st.stage,level:st.level,sel:st.sel}:{on:false,last:last}},
-  _drawRoom:drawRoom};
+  _compose:compose,_o:function(){return null}};
 })();
 
 setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rovaniemi');

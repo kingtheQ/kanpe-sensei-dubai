@@ -78,17 +78,19 @@ def snow_strip(glass):
 
 
 # ---------------- オーロラ(3段階×8コマ) ----------------
-EMERALD = np.array([20, 244, 112], float)     # 鮮やかなエメラルドグリーン
-TEAL = np.array([16, 236, 158], float)        # 青緑へ
-LIME = np.array([118, 246, 84], float)         # 黄緑へ
+EMERALD = np.array([0, 255, 108], float)      # 鮮やかなエメラルドグリーン(2026-12-16: もっと鮮やかに)
+TEAL = np.array([0, 232, 196], float)         # 青緑へ
+LIME = np.array([150, 255, 56], float)         # 黄緑へ
+VIOLET = np.array([176, 84, 255], float)       # カーテンの上のふちの紫
+PINK = np.array([255, 84, 190], float)         # 上のふちのピンク
 
 
-def hue_at(f, N):
-    """コマごとに色が動く(エメラルド→青緑→エメラルド→黄緑→…。1周でつながる)"""
-    t = 2 * math.pi * f / N
+def hue_at(f, N, u=0.0):
+    """色が動く(エメラルド→青緑→エメラルド→黄緑→…。1周でつながる)。u=横の位置(0〜1)で位相をずらす=同じコマでも場所で色がちがい、コマが進むと色が流れて変わる"""
+    t = 2 * math.pi * (f / N + .3 * u)
     w = math.sin(t)
     base = EMERALD.copy()
-    return base + (TEAL - base) * max(0, w) + (LIME - base) * max(0, -w) * .8
+    return base + (TEAL - base) * max(0, w) * .9 + (LIME - base) * max(0, -w) * .85
 
 
 def aurora_strip(level, sky):
@@ -98,12 +100,12 @@ def aurora_strip(level, sky):
     sheet = np.zeros((GLASS_H, FW * N, 4), np.uint8)
     rnd = random.Random(900 + level)
     # 段階ごとの強さ。うすい=細い帯1本・ふつう=帯2本・濃い=大きなカーテンと光の筋
-    P = {1: dict(bands=1, top=.44, thick=.22, amax=.66, ray=.0), 2: dict(bands=2, top=.28, thick=.34, amax=.86, ray=.35), 3: dict(bands=3, top=.10, thick=.46, amax=1.0, ray=.7)}[level]
+    P = {1: dict(bands=1, top=.44, thick=.22, amax=.80, ray=.0), 2: dict(bands=2, top=.28, thick=.34, amax=.96, ray=.35), 3: dict(bands=3, top=.10, thick=.46, amax=1.0, ray=.7)}[level]
     seeds = [(rnd.random() * 6.28, rnd.uniform(.8, 1.6), rnd.uniform(.5, 1.0)) for _ in range(P['bands'])]
     xs = np.arange(cw)
     for f in range(N):
-        col = hue_at(f, N)
         alpha = np.zeros((ch, cw), float)
+        vtop = np.zeros((ch, cw), float)
         for bi, (ph, fx, ws) in enumerate(seeds):
             for cx in xs:
                 u = cx / cw
@@ -116,16 +118,26 @@ def aurora_strip(level, sky):
                     d = base_y - cy
                     if 0 <= d <= th:
                         v = 1 - d / th                              # 下のふちが明るく上へ薄く
-                        alpha[cy, cx] = max(alpha[cy, cx], (v ** .8) * ray * ws)
+                        av = (v ** .8) * ray * ws
+                        if av >= alpha[cy, cx]:
+                            alpha[cy, cx] = av; vtop[cy, cx] = d / th   # 0=下のふち・1=上のふち
         # 画素へ(セルの粒のまま。段は4つに量子化=ビット感)
         a = np.clip(alpha * P['amax'], 0, 1)
         a = np.round(a * 4) / 4
         a = np.kron(a, np.ones((CELL, CELL)))[:GLASS_H, :FW]
         a = a * sky                                                  # 空の画素だけ(木・枠・星の手前には出さない)
-        rgb = np.zeros((GLASS_H, FW, 3), float)
-        rgb[:] = col
-        core = np.clip((a - .7) / .3, 0, 1)[..., None] * (np.array([200, 255, 220]) - col) * .55    # 濃いところは白っぽい緑
-        rgb += core
+        u = (np.arange(FW) / FW)[None, :, None]
+        tt = 2 * math.pi * (f / N + .3 * u)
+        wv = np.sin(tt)
+        rgb = EMERALD[None, None, :] + (TEAL - EMERALD)[None, None, :] * np.maximum(0, wv) * .9 + (LIME - EMERALD)[None, None, :] * np.maximum(0, -wv) * .85
+        rgb = np.broadcast_to(rgb, (GLASS_H, FW, 3)).copy()
+        vt = np.kron(vtop, np.ones((CELL, CELL)))[:GLASS_H, :FW][..., None]
+        fr_amt = {1: 0.0, 2: .35, 3: .7}[level]
+        up = np.clip((vt - .5) / .5, 0, 1) ** 1.2 * fr_amt                               # カーテンの上のふちは 紫〜ピンクへ(コマごとに紫とピンクが入れかわる)
+        mixc = VIOLET[None, None, :] + (PINK - VIOLET)[None, None, :] * (.5 + .5 * math.sin(2 * math.pi * f / N))
+        rgb = rgb * (1 - up) + mixc * up
+        core = np.clip((a - .8) / .2, 0, 1)[..., None] * (np.array([190, 255, 215]) - rgb) * .35    # いちばん濃いところだけ少し白い緑(色を保つ)
+        rgb = rgb + core
         blk = sheet[:, f * FW:(f + 1) * FW]
         blk[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
         blk[..., 3] = np.clip(a * 255, 0, 255).astype(np.uint8)

@@ -159,12 +159,19 @@ with sync_playwright() as pw:
         pg.click('#aurX'); pg.wait_for_function("()=>window.__rvnNight.info().on&&window.__rvnNight.info().stage==='bed'", timeout=8000); pg.wait_for_timeout(600)
         hs = pg.evaluate(HOLD)
         chk('段階%d: オーロラのあと、部屋に戻ってベッドの場面になる(夜の1枚はまだ)' % L, pg.evaluate(OV) is None and pg.evaluate("()=>!!document.querySelector('#rn canvas.rb')"))
+        pg.wait_for_timeout(500)
+        BED = pg.evaluate("""()=>{var c=document.querySelector('#rn canvas.rb');var g=c.getContext('2d');var cs=getComputedStyle(c);
+          function px(x,y){var d=g.getImageData(x,y,1,1).data;return [d[0],d[1],d[2]]}
+          return {w:c.width,h:c.height,ir:cs.imageRendering,fit:cs.objectFit,lulu:px(507,640),king:px(735,640),lb:px(420,820),kb:px(840,820)}}""")
+        NUM['bed%d' % L] = BED
+        chk('段階%d: ベッドの絵は1536×960・拡大してもぼかさない(pixelated)・全体が見える(contain)' % L, BED['w'] == 1536 and BED['h'] == 960 and __import__('re').search('pixel|crisp', BED['ir']) and BED['fit'] == 'contain', BED)
+        chk('段階%d: ベッドにルルとキングの頭と毛布がある(ルルは青緑の毛布・キングは青の毛布)' % L, BED['lb'][1] > BED['lb'][0] + 30 and BED['kb'][2] > BED['kb'][0] + 40, BED)
         chk('段階%d: ここまで保存データは1文字も変わらない' % L, hs == snap0)
         shot(pg, '03-bed-level%d' % L)
         seen = tap_through(pg, len(rj and [0] * 5))
         want = [t for _, t in json.loads(pg.evaluate("()=>JSON.stringify(window.__rvnNight.LINES[%d])" % L))]
         chk('段階%d: 寝る前の会話はその段階の台詞(5行・英語だけ)' % L, seen == want and not any(JA.search(t) for t in seen), seen)
-        chk('段階%d: 台詞は声でも読まれる(ルル・キング)' % L, all(t in tts(pg) for t in want), [t for t in want if t not in tts(pg)])
+        chk('段階%d: ベッドの会話は無音(声=読み上げが1つも出ない。文字だけ)' % L, not any(t in tts(pg) for t in want), [t for t in want if t in tts(pg)])
         chk('段階%d: 夜の1枚のルルの一言が見えた量に合う' % L, pg.evaluate("()=>window.__rvnNightLine") == json.loads(pg.evaluate("()=>JSON.stringify(window.__rvnNight.NIGHT)"))[str(L)], pg.evaluate("()=>window.__rvnNightLine"))
         pg.wait_for_timeout(2500)
         for _ in range(40):   # もとの流れ(212の「上達したね」の一言などの旅の1枚)を閉じながら、地図へ戻るのを待つ
@@ -179,7 +186,7 @@ with sync_playwright() as pw:
     pg.evaluate("()=>document.querySelector('#rn .dq[data-rn=room]').click()"); wait_stage(pg, 'room', 8000); pg.wait_for_timeout(1300)
     t = pg.evaluate("()=>document.querySelector('#rn .bx .tx').textContent"); nmx = pg.evaluate("()=>document.querySelector('#rn .bx .nm').textContent")
     chk('▶部屋を選ぶと部屋の場面。ルルが「Look at the window! Let\'s go see the aurora!」と言う', t == "Look at the window! Let's go see the aurora!" and nmx == 'LULU' and "Look at the window! Let's go see the aurora!" in tts(pg), (t, nmx))
-    chk('部屋の場面にキングとルルが立っている・部屋の絵(コード描画)がある', pg.evaluate("()=>!!document.querySelector('#rn .kl .k')&&!!document.querySelector('#rn .kl .l')&&!!document.querySelector('#rn canvas.rb')"))
+    chk('部屋の場面は部屋の絵(1536×960の canvas・ぼかさない)の上にキングとルルが立つ', pg.evaluate("()=>{var c=document.querySelector('#rn canvas.rb');if(!c)return false;var g=c.getContext('2d');var a=g.getImageData(470,800,1,1).data,b=g.getImageData(620,800,1,1).data;return c.width===1536&&c.height===960&&/pixel|crisp/.test(getComputedStyle(c).imageRendering)&&(a[0]+a[1]+a[2])>30&&(b[0]+b[1]+b[2])>30}"))
     shot(pg, '04-room-look')
     pg.wait_for_timeout(1500); pg.mouse.click(195, 300)
     pg.wait_for_function("()=>window.__aurora.info().on", timeout=10000)
@@ -214,15 +221,9 @@ with sync_playwright() as pw:
     chk('時間がたつと色合いが変わる(赤・青の割合かピンクの画素数が動く)', max(abs(x['magenta'] - y['magenta']) for x, y in ((a, b), (b, c3), (a, c3))) > 100 or max(abs(x['r'] / x['g'] - y['r'] / y['g']) for x, y in ((a, b), (b, c3), (a, c3))) > .03, (a, b, c3))
     shot(pg, '05-color-A'); ctx.close()
 
-    # ===== 6. 部屋の絵の差し替え口 =====
-    ctx, pg = openp('&rvnaur=2', seed(), room_png=True); vid, ok = to_menu(pg); assert ok
-    pg.evaluate("()=>document.querySelector('#rn .dq[data-rn=room]').click()"); wait_stage(pg, 'room', 8000); pg.wait_for_timeout(900)
-    chk('部屋の絵(rovaniemi-hotel-room-v1.png)を置くと、コード描画の上に入れ替わる(コードの変更なし)', pg.evaluate("()=>document.querySelector('#rn img.ri').classList.contains('ok')"))
-    ctx.close()
-    ctx, pg = openp('&rvnaur=2', seed()); vid, ok = to_menu(pg); assert ok
-    pg.evaluate("()=>document.querySelector('#rn .dq[data-rn=room]').click()"); wait_stage(pg, 'room', 8000); pg.wait_for_timeout(900)
-    chk('絵がまだ無いあいだは、コード描画の部屋が出る(エラーなし)', not pg.evaluate("()=>document.querySelector('#rn img.ri').classList.contains('ok')") and pg.evaluate("()=>!!document.querySelector('#rn canvas.rb')"))
-    ctx.close()
+    # ===== 6. 部屋の絵はホテルの部屋の素材そのもの(コード描画・差し替え口はなくなった) =====
+    chk('部屋の絵は rovaniemi-hotel-room-bit.png(本編のホテルの部屋と同じ)で、旧い差し替え口(room-v1/bed-v1)は使わない', pg0 if False else ("rovaniemi-hotel-room-bit.png" in rj and 'hotel-room-v1' not in rj and 'hotel-bed-v1' not in rj))
+    chk('ベッドの会話は声を出さない(talk の voice:false。bed では speak を呼ばない)', "{voice:false," in rj)
 
     # ===== 7. WebGL なしでも流れる(静止画) =====
     ctx, pg = openp('&rvnaur=3', seed() + NOGL); vid, ok = to_menu(pg); assert ok

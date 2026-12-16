@@ -294,7 +294,7 @@ with sync_playwright() as pw:
         ph = pg.evaluate("[__T.G.scene.vid,__T.G.phase,!!document.querySelector('.cue'),document.querySelector('#msgText').textContent]")
         txt = pg.evaluate("document.body.innerText")
         # 2026-12-15(キング実機指摘): ホテルの部屋・サンタの部屋・チェックインカウンターは、ビット感の実画(ART.rhotel / rsanta / rchk)になった(test_rovaniemi_bit1215.py)。それ以外はコード描画のまま
-        ART1215 = {'rvn_hotel': 'rhotel', 'rvn_santa': 'rsanta', 'rvn_checkin': 'rchk'}.get(vid[:-1])
+        ART1215 = {'rvn_hotel': 'rhotel', 'rvn_santa': 'rsanta', 'rvn_checkin': 'rchk', 'rvn_sec': 'rsec', 'rvn_shop': 'rshop', 'rvn_ahkio': 'rahk', 'rvn_gate': 'rgate'}.get(vid[:-1])   # 2026-12-16: 保安検査場・ギフト・Ahkio・ゲートもおちゃの実画(test_rovaniemi_dep1216.py)
         chk('%s: %s・会話が進む・エラーなし・禁止語なし' % (vid, ('実画(art id %s)' % ART1215) if ART1215 else 'コード描画(art id なし)'), aid == ART1215 and vis == ([False, False] if ART1215 else [True, True]) and ph[0] == vid and ph[2] is True and len(ph[3]) > 10 and not any(w in txt for w in FORBID) and pg.evaluate('window.__errs') == [], (aid, vis, ph[:3], pg.evaluate('window.__errs')))
         pg.context.close()
     # トナカイ: 動物は背景のコード描画(静止)。別素材の動物は無い
