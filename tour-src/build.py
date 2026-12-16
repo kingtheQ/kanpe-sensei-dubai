@@ -2035,7 +2035,8 @@ FULLBLEED_CSS = (
  ".stage{margin:calc(-8px - env(safe-area-inset-top,0px)) calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}\n"
  "@media (min-width:512px){.stage{margin-left:0;margin-right:0}}\n"
  "#scene,#sceneA{display:block;width:100%;border:0;border-radius:0;background:#222}\n"
- "#scene{aspect-ratio:320/150;image-rendering:pixelated}#sceneA{aspect-ratio:1536/960}\n"
+ "#scene{aspect-ratio:320/150;image-rendering:pixelated}#sceneA{aspect-ratio:1536/960;image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated}\n"   # タスク248: 人物のドットを拡大でぼかさない(#sceneA にも #scene と同じ pixelated。人物は NEAREST で #sceneA に描かれるので、あとは表示の拡大・縮小でぼかさなければ粒が保たれる)
+
  "#sceneView .stage #exitBtn,#sceneView .stage #tip,#sceneView .stage .setbtn{top:calc(6px + env(safe-area-inset-top,0px))}")
 def song_js():
     sc = dict(who_en.deep(song_data.SONG_SCENE)); sc['listen'] = 1; sc['lobby'] = who_en.deep(song_data.LOBBY_HUB['lines'])

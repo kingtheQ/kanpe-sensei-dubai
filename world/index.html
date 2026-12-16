@@ -126,7 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes rise{from{transform:translateY(30px);opacity:0}}
 .cmdwin{background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;color:#f4f1e8}
 .cinfo{font-size:13px;color:#9aa6c4;padding:4px 6px 4px}
-.cphoto{display:block;width:100%;max-width:300px;height:auto;margin:2px auto 6px;border:3px solid #f4f1e8;border-radius:4px;box-sizing:border-box;background:#10131f}   /* 212: つづきから の上の、前回の最後の写真 */
+.cphoto{display:block;width:100%;max-width:300px;height:auto;margin:2px auto 6px;border:3px solid #f4f1e8;border-radius:4px;box-sizing:border-box;background:#10131f;image-rendering:pixelated}   /* 212: つづきから の上の、前回の最後の写真 */
 /* タスク211: オープニングの説明は声なしの字幕だけ。1行ずつ出て、時間で進む(タップで次へ) */
 .narrsub{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:1500;background:#05070f;border:5px double #f4f1e8;border-radius:6px;padding:14px 16px;min-height:96px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:20px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;animation:rise .25s steps(4,end)}
 .narrsub[hidden]{display:none}
