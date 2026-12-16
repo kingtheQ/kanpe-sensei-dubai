@@ -7528,16 +7528,36 @@ function open235sec(){var box=el('div','');box.id='chk235';box.appendChild(el('h
  return box}
 /* 切替がオンのあいだは、CHECK の札に「通常」と出す(どちらの開き方で見ているか分かるように) */
 function mark235(){try{btn.textContent=(window.OM198&&OM198.chkNormal&&OM198.chkNormal())?'CHECK 通常':'CHECK'}catch(e){}}
+/* ===== 水晶の入口(キング指摘 2026-12-16「チェックモードに水晶の入口が見当たりません」) =====
+   水晶の本体(crystal.js・crystal_cmp.js)はナイロビ(tour/)にだけある。ナイロビの点検パネルでは本体の欄をそのまま出し、
+   ほかの都市の点検パネルでは「ナイロビへ移って開く」入口を出す(別の都市から友達へ移るのと同じやり方: ?check=1&crys=…)。
+   どちらも都市インデックスのすぐ下(友達の欄より上)。入口の動きは CRYS.chkGo の1か所だけ */
+function crysTop(){
+ var box=el('div','');box.id='chkCrysTop';
+ if(window.CRYS&&CRYS.chkSec){box.appendChild(CRYS.chkSec(el,sbtn,close,build));
+  if(window.CRYSCMP&&CRYSCMP.chkSec)box.appendChild(CRYSCMP.chkSec(el,sbtn,close,build));return box}
+ box.appendChild(el('h3','','未来の声の水晶'));
+ box.appendChild(el('p','','水晶はナイロビにあります。ここから、ナイロビへ移って直接開きます(点検モードのまま)。'));
+ var r=el('div','row');r.id='chkCrysGo';
+ [['日本語の宣言を のこす →ナイロビ','jp'],['3日目の夢へ(ほしいか聞かれる) →ナイロビ','dream'],['水晶の聞き比べ →ナイロビ','cmp']].forEach(function(q){
+  r.appendChild(sbtn(q[0],function(){location.href=C149R+'?check=1&crys='+q[1]}))});
+ box.appendChild(r);return box}
+function crysauto(){
+ var m=location.search.match(/[?&]crys=(jp|dream|cmp)(?:&|#|$)/);if(!m)return;
+ try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}
+ setTimeout(function(){
+  if(m[1]==='cmp'){build();pan.hidden=false;var t=document.getElementById('chkCrysCmp');if(t&&t.scrollIntoView)t.scrollIntoView();return}
+  if(window.CRYS&&CRYS.chkGo&&CRYS.chkGo(m[1]))return;
+  build();pan.hidden=false;pan.insertBefore(el('p','pd','水晶を自動で開けませんでした。下の水晶の欄から開いてください。'),pan.children[2])},900)}
 function build(){
  pan.textContent='';
  var x=sbtn('閉じる',close);x.className='x';pan.appendChild(x);
  pan.appendChild(el('h2','','点検モード(?check=1)'));
  pan.appendChild(el('p','','記録は専用の置き場。通常のセーブは読みも書きも消しもしません。'));
  pan.appendChild(cidxSec());
+ pan.appendChild(crysTop());   /* 水晶(日本語の宣言をのこす／3日目の夢へ／聞き比べ): 都市インデックスのすぐ下。友達の欄より上 */
  pan.appendChild(frSec());   /* 友達(出会い・チャット・困りごと・イベントへ直接) */
  pan.appendChild(open235sec());   /* タスク235: 地図の開き方(全部開く／通常の開き方で見る) */
- if(window.CRYS&&CRYS.chkSec)pan.appendChild(CRYS.chkSec(el,sbtn,close,build));
- if(window.CRYSCMP&&CRYSCMP.chkSec)pan.appendChild(CRYSCMP.chkSec(el,sbtn,close,build));   /* 水晶の聞き比べ(本編の版 と 実験室の改善版。チェックモードだけ) */   /* 未来の声の水晶(試作): 3日目の夢へ直接 */
  if(typeof carlTest==='function'){var ch=el('h3','','カールおじさん(遭遇をすぐ出す)');ch.id='chkCarl';pan.appendChild(ch);var rk=el('div','row');[0,1,2,3].forEach(function(k){rk.appendChild(sbtn('カール '+(k+1)+'回目',function(){close();carlTest(k)}))});rk.appendChild(sbtn('次の移動で出す',function(){carlArm();close()}));pan.appendChild(rk);if(typeof CARL!=='undefined'&&CARL.order){var rl=el('div','row'),sl=document.createElement('select');sl.id='chkCarlLetter';var o0=document.createElement('option');o0.value='';o0.textContent='手紙: このページの都市';sl.appendChild(o0);CARL.order.forEach(function(kk){var o=document.createElement('option');o.value=kk;o.textContent=kk+' '+CARL.letters[kk].ja;sl.appendChild(o)});rl.appendChild(sl);rl.appendChild(sbtn('この手紙で出す',function(){var kk=sl.value;close();carlTest(Math.max(0,(carlSv().n|0)),kk)}));pan.appendChild(rl)}}   /* タスク246: 16通の手紙をどのページでも選んで出せる(回数=いまの読んだ回数) */   /* タスク199: 全都市ページの点検パネルで、都市インデックスのすぐ下・変更点チェックより上に出す(インデックスが先頭=タスク165は守る)。1〜3回目=手紙／チケット／伝言メモ(3回目で名乗る)・4回目=名前が分かったあと。次の移動で出す=裏の回数を目安まで進める */
  pan.appendChild(c149sec());
  pan.appendChild(ng211sec());   /* タスク211: 表に出さない3語の点検 */
@@ -7603,6 +7623,7 @@ window.addEventListener('resize',q235);
 setTimeout(mark235,0);
 c149auto();
 frauto();   /* 友達の入口から別の都市へ移ってきたとき */
+crysauto();   /* 水晶の入口から、ナイロビへ移ってきたとき */
 /* タスク165: 他の都市から ?check=1&chkidx=1 で来る。タスク169: 着いた先ではパネルを自動で開かず、その都市の画面にそのまま着地する(クエリは使ったら消す。点検パネルは CHECK ボタンで開く) */
 if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+'?check=1'+location.hash)}catch(e){}}
 })();

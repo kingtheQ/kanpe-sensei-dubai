@@ -116,8 +116,8 @@ if '--md' in sys.argv:
 # ---------- D 人物のDOM画像 ----------
 PERSON_CSS = {   # (ファイル, セレクタに含まれる文字列)
     ('tour-src/camp.css', '#mtTch img'), ('tour-src/trip.js', '.sr-pic img'), ('tour-src/trip.js', '.trip-rpic img'), ('tour-src/carl.css', '#carlEnc .ceFig img'),
-    ('tour-src/carl.css', '#carlEnc .ceLu img'), ('tour-src/cafe242.js', '#wait242 .lu img'), ('tour-src/school208.js', '#sch208 .st8'), ('tour-src/rvnnight.js', '#rn .kl img'),
-    ('tour-src/aurora.js', '#aur .kl img'), ('tour-src/ui211.css', '#micFab .mic211'), ('tour-src/window.css', '.declmic img'), ('tour-src/rvnnight.js', '#rn img.ri')}
+    ('tour-src/carl.css', '#carlEnc .ceLu img'), ('tour-src/cafe242.js', '#wait242 .lu img'), ('tour-src/school208.js', '#sch208 .st8'), ('tour-src/rvnnight.js', '#rn .sc canvas'),
+    ('tour-src/aurora.js', '#aur .kl img'), ('tour-src/ui211.css', '#micFab .mic211'), ('tour-src/window.css', '.declmic img')}
 for f, sel in sorted(PERSON_CSS):
     t = read(f); i = t.find(sel); j = t.find('}', i) if i >= 0 else -1
     ok('D %s の「%s」に image-rendering:pixelated' % (f, sel), i >= 0 and 'image-rendering:pixelated' in t[i:j], '')

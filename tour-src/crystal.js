@@ -352,11 +352,16 @@ var CRYS=(function(){
    r2.appendChild(btn('やめる',function(){pocket()},1));c2.appendChild(r2);o.appendChild(c2)}}
 
  /* ===== 点検モード(?check=1)の欄。check.js の build() から ===== */
+ /* 点検の直行口(欄のボタンと、他の都市から ?check=1&crys=jp|dream で移ってきたとき check.js が使う。入口の動きはここ1か所だけ) */
+ function chkGo(k){
+  if(k==='jp'){jpScene(function(){showMap()},{force:1,en:1});return true}
+  if(k==='dream'){showMap();var x=st();['got','gt','bag','quiet','no'].forEach(function(q){delete x[q]});keep();pocketBtn();ask(function(){showMap()});return true}
+  return false}
  function chkSec(el2,sbtn,close,rebuild){
-  var bx=el2('div','');bx.id='chkCrys';bx.appendChild(el2('h3','','未来の声の水晶(試作)'));var s=st();
+  var bx=el2('div','');bx.id='chkCrys';bx.appendChild(el2('h3','','未来の声の水晶'));var s=st();
   var r=el2('div','row');
-  r.appendChild(sbtn('日本語の宣言を のこす',function(){close();jpScene(function(){showMap()},{force:1,en:1})}));
-  r.appendChild(sbtn('3日目の夢へ(ほしいか聞かれる)',function(){close();showMap();var x=st();['got','gt','bag','quiet','no'].forEach(function(k){delete x[k]});keep();pocketBtn();ask(function(){showMap()})}));
+  r.appendChild(sbtn('日本語の宣言を のこす',function(){close();chkGo('jp')}));
+  r.appendChild(sbtn('3日目の夢へ(ほしいか聞かれる)',function(){close();chkGo('dream')}));
   r.appendChild(sbtn('カバンが光るまで待たない',function(){var x=st();if(x.got){x.gt=Date.now()-WAIT;keep()}close();showMap()}));
   r.appendChild(sbtn('作れなかったあとの夢へ',function(){close();showMap();var x=st();if(!x.got){x.got=1;x.gt=Date.now()}x.quiet=1;x.bag=1;keep();if(!ST.ph||ST.ph==='idle')ST={ph:'fail',pct:0,why:'check'};retry(function(){showMap()})}));
   r.appendChild(sbtn('ルルのポケットを開く',function(){close();showMap();pocket()}));
@@ -379,7 +384,7 @@ var CRYS=(function(){
 
  /* 聞き比べ(crystal_cmp.js・チェックモードだけ)が借りる、読み取りと計算だけの口。水晶の声・印・夢には触らない */
  var CMPAPI={get:get,decode:decode,mono:mono,trim:trim,fitRate:fitRate,wordsN:wordsN,vol:vol,why2jp:why2jp,TEXT:TEXT,PCACHE:PCACHE};
- return {cmpApi:CMPAPI,jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,pocket:pocket,
+ return {cmpApi:CMPAPI,jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,chkGo:chkGo,pocket:pocket,
   state:function(){return {store:STORE,has:HAS,st:ST,save:st()}},TEXT:TEXT,EN:EN,JP:JP,WAIT:WAIT,_tick:tick,_refresh:refresh,_imp:function(f){IMP=f}};
 })();
 try{window.CRYS=CRYS}catch(e){}
