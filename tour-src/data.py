@@ -581,3 +581,6 @@ break184_data.apply(D)
 
 import cafe242_data   # タスク242: レッスン(15都市)・その国のカフェ(14都市×初回/2回目/顔なじみ)。どの都市の場面もそろったあとに足す
 cafe242_data.add(D)
+
+import os as _os, stalk_data   # 知らない人との雑談(地元のカフェ2〜5回目)・再訪の任意会話(トラブル・食べ物)。必須の流れには入れない(stalk.js が任意で出す)
+stalk_data.add(D, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))

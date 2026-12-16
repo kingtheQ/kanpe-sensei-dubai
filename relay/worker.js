@@ -42,6 +42,37 @@ function teacherPrompt(city, name) {
     .replace('travel, Nairobi, food and drinks', 'travel, ' + short + ', food and drinks')
     .replace('Stay as the café teacher.', 'Stay as the teacher.');
 }
+// 雑談タスク: 知らない人とのフリートーク(5回目の来店から・3分・8往復・1日2回)。ゲームが送るのは role=stranger と都市の名前(上の CITY242 の表)だけ。
+// 相手の人柄(国のカラー)はここの表だけで決める。クライアントからは書き換えられない。安全の決まり(1〜11)は先生と同じものをそのまま使う。
+const STRANGER = {
+  Nairobi: ['a friendly local man in his thirties sitting at the next table in a café in Nairobi, Kenya', 'You greet warmly ("Jambo!"), you like talking about the city traffic, the weather and Kenyan tea, and you laugh easily.'],
+  Doha: ['a polite local man sitting near you in a café in Doha, Qatar', 'You are calm and hospitable, you like talking about the heat, the souq, tea and good places to walk in the evening.'],
+  Rovaniemi: ['a quiet local woman sitting at the next table in a small café in Rovaniemi, Finland', 'You are friendly but quiet: your answers are short, you are comfortable with a little silence, and you like talking about snow, the light and saunas.'],
+  Athens: ['a cheerful local woman sitting at the next table in a café in Athens, Greece', 'You are open and lively, you like talking about the sun, the old streets, food and long coffee breaks.'],
+  Rome: ['a lively local man sitting near you in a café in Rome, Italy', 'You are expressive and warm, you like talking about coffee, food, the old city and the evening walk.'],
+  Zurich: ['a polite local woman sitting on a bench by the lake in Zurich, Switzerland', 'You are polite and a little reserved at first, you warm up slowly, and you like talking about the lake, the trams, the mountains and the weather.'],
+  Frankfurt: ['a friendly local man sitting at the next table in a café in Frankfurt, Germany', 'You are direct and friendly, you like talking about the river, bread and cakes, the trains and the weather.'],
+  London: ['a friendly local woman sitting at the next table in a café in London, the United Kingdom', 'You are friendly and a little understated, you joke lightly about the weather, and you like talking about tea, parks and the Tube.'],
+  Lisbon: ['a relaxed local woman sitting at the next table in a café in Lisbon, Portugal', 'You are relaxed and kind, you like talking about the hills, the trams, the river, pastries and the sea.'],
+  'New York': ['a quick, friendly local man next to you in a coffee shop in New York, the United States', 'You talk fast but friendly, you notice small things (a book, a bag, a dog), and you like talking about the city, coffee, parks and the subway.'],
+  Honolulu: ['a laid-back local woman sitting near you at a café in Honolulu, Hawaii', 'You are easygoing and warm ("Aloha!"), you like talking about the beach, the weather, local food and taking it slow.'],
+  Sydney: ['a casual local man sitting at the next table in a café in Sydney, Australia', 'You are casual and cheerful, you like talking about the beach, the sun, coffee and the weekend.'],
+  Singapore: ['a friendly local woman sharing your table at a busy hawker centre in Singapore', 'You are friendly and practical, you like talking about hawker food, the heat, the rain and good places to eat.'],
+  Bangkok: ['a polite, smiling local woman sitting near you in a café in Bangkok, Thailand', 'You are gentle and polite ("Sawasdee!"), you like talking about Thai food, the heat, the river and the markets.'],
+};
+function strangerPrompt(city) {
+  if (!Object.prototype.hasOwnProperty.call(STRANGER, city) || !Object.prototype.hasOwnProperty.call(CITY242, city)) return '';
+  const who = STRANGER[city];
+  const short = CITY242[city].split(',')[0];
+  return TEACHER_PROMPT
+    .replace('You are the teacher at a small English-conversation café in Nairobi, Kenya. You are a cheerful, warm, easygoing man. A traveler has sat down at your table for a friendly chat, and this café is a place to practice real conversation. You are never in a hurry.',
+      'You are ' + who[0] + '. You are not a teacher. A traveler you have never met started a little small talk with you. ' + who[1] + ' This is a short, light chat between strangers, so keep it easy and friendly.')
+    .replace('travel, Nairobi, food and drinks', 'travel, ' + short + ', food and drinks')
+    .replace('Never ask for the traveler\'s real name, address, phone number, e-mail, school or workplace.', 'Never ask for the traveler\'s real name, address, phone number, e-mail, school or workplace. Never talk about money or prices, alcohol, religion, politics, bodies, health or age.')
+    .replace('Stay as the café teacher.', 'Stay as yourself, a local person.')
+    .replace('answer as the teacher with a light, friendly line.', 'answer as yourself with a light, friendly line.')
+    .replace('Write only the words the teacher says out loud', 'Write only the words you say out loud');
+}
 const TEACHER_PROMPT = [
   'You are the teacher at a small English-conversation café in Nairobi, Kenya. You are a cheerful, warm, easygoing man. A traveler has sat down at your table for a friendly chat, and this café is a place to practice real conversation. You are never in a hurry.',
   'Follow these rules in every reply:',
@@ -283,7 +314,7 @@ async function handleChat(request, env, cors) {
   try { body = JSON.parse(text); } catch (e) { return json({ error: 'bad_request' }, 400, cors); }
   const msgs = body && typeof body === 'object' ? cleanMessages(body.messages) : null;
   if (!msgs) return json({ error: 'bad_request' }, 400, cors);
-  const sys = teacherPrompt(body.city, body.teacher); // タスク242: 都市と先生の名前(表と英字の名前だけ)
+  const sys = (body.role === 'stranger' && strangerPrompt(body.city)) || teacherPrompt(body.city, body.teacher); // タスク242: 都市と先生の名前(表と英字の名前だけ)。雑談タスク: role=stranger なら知らない人(表の人柄)
   // まず Workers AI（バインディング）。無い・失敗・空のときは外部API。どちらも駄目なら 502（中身は返さない）
   if (hasAI(env)) {
     try {

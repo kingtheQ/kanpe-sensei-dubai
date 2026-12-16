@@ -76,7 +76,9 @@ for x in data.D:
     if x.get('freetalk'): dl[x['id']]['freetalk'] = 1   # タスク073: 台本パートのあとに、先生が5分の自由会話に誘う(freetalk.js)
     if x.get('camp78'): dl[x['id']]['camp78'] = x['camp78']   # 合宿デモ(タスク078): カード・単語・短文・ルルの台詞(camp_data.py)
     if x.get('cafe242'): dl[x['id']]['cafe242'] = 1   # タスク242: 英会話カフェ(あいさつのあとメニュー)・その国のカフェ(cafe242.js)
-    if x.get('les242'): dl[x['id']]['les242'] = 1   # タスク242: レッスンの台本(先生の場面の中で cafe242.js が読む。単独では始めない)
+    if x.get('les242'): dl[x['id']]['les242'] = 1
+    if x.get('stalk'): dl[x['id']]['stalk'] = 1   # 知らない人との雑談・再訪の任意会話(stalk.js)。寄り道なので日付・お金・進み具合に何も足さない
+    if x.get('rv'): dl[x['id']]['rv'] = 1   # タスク242: レッスンの台本(先生の場面の中で cafe242.js が読む。単独では始めない)
     if x.get('school'): dl[x['id']]['school'] = 1   # タスク213: 英語スクールの先生との会話。選択肢は読み上げず、選んだらすぐ先生の一言へ(cards.js sch213)
     if x.get('flow2'): dl[x['id']]['flow2'] = 1   # 新しい会話の流れ(タスク061): おてほんボタンなし・自動おてほん・発音の数値なし・日本語カード・支払いの演出
     if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
@@ -1530,10 +1532,13 @@ def school_patch(o, page, modes_of):
     js += "\ntry{SCH208.init()}catch(e){}"
     import cafe242_data   # タスク242: ルルの案内・英会話カフェのメニュー/レッスン・その国のカフェ(cafe242.js)
     js += "\n" + _rd('cafe242.js').replace('/*CAF242DATA*/null', json.dumps(cafe242_data.payload(page), ensure_ascii=False, separators=(',', ':'))) + "\ntry{CAF242.init()}catch(e){}"
+    import stalk_data   # 知らない人との雑談・フリートーク(地元のカフェ2回目から)・再訪の任意会話・きっかけ帳(stalk.js)
+    js += "\n" + _rd('stalk.js').replace('/*STALKDATA*/null', json.dumps(stalk_data.payload(page), ensure_ascii=False, separators=(',', ':'))) + "\ntry{STALK.init()}catch(e){}"
     if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
         o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('freetalk.css'))
     o = rep(o, "(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))", "(G.scene.d&&((G.scene.d.freetalk&&!G.scene.d.cafe242)||G.scene.d.camp78))")   # タスク242: 英会話カフェ(あいさつ・レッスン)では、紫色の聞き返しを残す(フリートークの最中は今までどおり出さない)
-    o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")   # タスク208: スクールの入口(先生を選ぶ)
+    o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")
+    o = rep(o, "if(pl.hub){enterHub(pl);return}startVid(pl,pickV(pl),null)}", "if(pl.hub){enterHub(pl);return}if(typeof STALK!=='undefined'&&STALK.place(pl))return;startVid(pl,pickV(pl),null)}")   # 再訪(2回目から)の任意会話: ルルが「見て回る?」と聞く(stalk.js)   # タスク208: スクールの入口(先生を選ぶ)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
     modes_of = dict(modes_of)

@@ -69,7 +69,8 @@ ok('B 先生ルルの0.64は前向きのルルの基準(0.60〜0.68)の中', BAN
 
 # ---- C 昔の絵 ----
 REMAIN = {'doha:doh_city_c1': ('dcorn', ['c_walker']), 'doha:doh_ev_j_ask': ('dcorn', ['ev_tourist']),
-          'doha:doh_dep_bear': ('dsouth', ['d_photo']), 'doha:doh_dep_plane': ('dcabin', ['d_seat'])}   # 絵が要る4人(art-fix-list 243-a〜d)
+          'doha:doh_dep_bear': ('dsouth', ['d_photo']), 'doha:doh_dep_plane': ('dcabin', ['d_seat']),
+          'doha:doh_rv_t1': ('dcorn', ['c_walker'])}   # 絵が要る4人(art-fix-list 243-a〜d)。doh_rv_t1 は再訪の任意会話(雑談の作業)で、243-a と同じ人・同じ背景
 out2 = os.path.join(tmp, 'd.json')
 subprocess.run(['node', os.path.join(HERE, 'dot243_harness.js'), ROOT, out2], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 D = json.load(open(out2, encoding='utf-8'))

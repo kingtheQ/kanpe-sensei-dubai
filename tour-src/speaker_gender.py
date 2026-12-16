@@ -699,6 +699,21 @@ SPEAKER_CODE = {
     'rom:m_driver': ('m', 'p'),
     'rom:m_pax': ('m', 'p'),
     'rom:m_cond': ('m', 'h'),
+    # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
+    'nbo:st_nbo': ('m', 's'),
+    'doh:st_doh': ('m', 's'),
+    'rvn:st_rvn': ('f', 's'),
+    'ath:st_ath': ('f', 's'),
+    'rom:st_rom': ('m', 's'),
+    'zur:st_zur': ('f', 's'),
+    'fra:st_fra': ('m', 's'),
+    'lon:st_lon': ('f', 's'),
+    'lis:st_lis': ('f', 's'),
+    'nyc:st_nyc': ('m', 's'),
+    'hnl:st_hnl': ('f', 's'),
+    'syd:st_syd': ('m', 's'),
+    'sin:st_sin': ('f', 's'),
+    'bkk:st_bkk': ('f', 's'),
 }
 
 # ---- 声が固定の話者(絵の性別)。ルル=Ana / 先生=Thomas / 賢者=Alfie ----
@@ -707,7 +722,8 @@ import teacher_data   # タスク208: 先生30人(話者ID tch_f01〜tch_m15。�
 FIXED.update(teacher_data.gender_fixed())
 BASIS = {'n': 'ファイル名・表示名が性別を示す', 'v': '絵を見て判断(はっきり)', 'g': '絵を見て判断(曖昧=推測)', 'h': 'コード描画の髪型(long=女・cap=男)',
          'w': '場面の表示名が性別を示す', 'p': 'コード描画で手がかり無し(pitchから推測)',
-         'x': '絵を外した話者(外す前の絵の性別のまま。新しい絵が届くまで声だけ)'}
+         'x': '絵を外した話者(外す前の絵の性別のまま。新しい絵が届くまで声だけ)',
+         's': '雑談・フリートークの知らない人(絵がまだ無い。声だけ先に決めた)'}
 GUESS = ('g', 'p')   # 推測で決めたもの(報告に一覧する)
 
 

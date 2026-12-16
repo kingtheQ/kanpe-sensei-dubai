@@ -9,6 +9,13 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/16・雑談）知らない人との雑談・フリートーク・再訪の任意会話・きっかけ帳
+- 地元のカフェ（タスク242）の注文のあと：1回目は今のまま、2〜4回目はきっかけ2→3→4択の雑談（`<都市>_chat2〜4`）、5回目から知らない人とのフリートーク（3分・8往復・1日2回。3回目と声で話せない時は `<都市>_chat5`）。英会話カフェは今のまま（別物）。
+- 地図の場所に2回目以降：ルルが聞く任意の困りごと・食べ物の場面（`<都市>_rv_<k>`、14都市75場面）。必須の流れ（play_order の chain）は変えていない。来た回数は端末の `kanpe-stalk-v1`。
+- きっかけ帳：ルルのポケット（🎒）の持ち物。型ごとに並べるだけ（点数・「復習」の語なし）。相手の声はAIの表示つき。
+- 新規：`tour-src/stalk.js`・`stalk_data.py`・`stalk_trouble.py`、テスト `tests/test_stalk.py`（`stalk_harness.js`）。変更：`build.py`・`data.py`・`trip.js`・`freetalk.js`（startStranger）・`cafe242.js`・`crystal.js`・`speaker_gender.py`・`voice_data.py`（知らない人 `st_<都市>` の声は最後に決める＝今までの声は変えない）・`relay/worker.js`（知らない人の役。**Cloudflare への反映はキングの手作業**、反映までは先生の役で返事）。
+- 条件つき：新しく言う語は今の数え方で +431種類（設計の +600 は数え方がちがう）、お金の困りごとは入れていない、知らない人14人の絵とチューリッヒのベンチの背景は art-fix-list の st-1〜14。報告：`docs/pm/deliverables/smalltalk-build-report-v1.md`。参考にしたURL：なし（資料は smalltalk-research-v1・experience-research-v2 の中の出典）。
+
 ## 今回（12/16・タスク248）人物のドットが、アップで崩れて見える問題を直した
 - キングの指摘：キング・ルル・スタッフをアップにするとドットが崩れて見える。→ 人物は拡大でぼかさず、粒を潰さない表示にする。全場面で同じ基準か確認し、外れる場面を一覧にする。恒常テストを足す。背景は触らない。
 - 原因（実測）：人物は #sceneA（1536×960）に NEAREST で描かれていた（全1032場面・人物の描き20422回、すべて平滑化オフ）のに、#sceneA の表示だけ image-rendering:auto（=ぼかす）だった。修正＝ `tour-src/build.py` の FULLBLEED_CSS で #sceneA に pixelated（全13都市ページに反映）。世界マップの「前回の最後の写真」（`world/index.html` の .cphoto）にも pixelated。

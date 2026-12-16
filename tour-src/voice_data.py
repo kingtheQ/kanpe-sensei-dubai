@@ -341,20 +341,21 @@ def build_map(D, table=None, sp_info=None, order=None):
     used_n, used_g = collections.Counter(), collections.Counter()
     # 2周目は、タスク156までの2人(PASS1_OLD)を先に、2026-12-15のキング指摘で足した話者をあとに。足した話者の1周目は従来どおりの性別なので、先の2人の声は今までと同じになる(玉突きを起こさない)
     finals = [k for k in order_keys if k in VOICE_PASS1 and k in PASS1_OLD] + [k for k in order_keys if k in VOICE_PASS1 and k not in PASS1_OLD]
-    for key, final in [(k, False) for k in order_keys] + [(k, True) for k in finals]:
+    LATE = set(k for k in order_keys if rows[k]['sp'].startswith('st_'))   # 雑談の知らない人(タスク雑談): 最後に決める。前からいる話者の声を玉突きで動かさない
+    def _assign(key, final):
         r = rows[key]; sp, country = r['sp'], r['country']
-        if final and key not in out: continue
+        if final and key not in out: return
         if (r['voice'] and not final) or sp in NO_AZURE:
             if sp in NO_AZURE: r['how'] = '全世界共通の固定キャラ。割り当て表に行が無い（PMが声を1つ決めるまで従来の読み上げのまま。タスク124）'
-            continue
+            return
         # 絵の性別(登録表)
         host = country
         if sp.startswith('fr_n_'): host = FR_TABLE.get(sp[5:], sp[5:])   # 困りごとの相手: その国(host)の表の声
         if not host or not table.get(host):
-            r['how'] = '割り当て表に行が無い（従来の読み上げのまま）'; continue
+            r['how'] = '割り当て表に行が無い（従来の読み上げのまま）'; return
         g = SG.gender_of(key)
         if g is None:
-            r['how'] = '性別の登録が無い（従来の読み上げのまま。speaker_gender.py に登録する）'; continue
+            r['how'] = '性別の登録が無い（従来の読み上げのまま。speaker_gender.py に登録する）'; return
         r.update(gender=g[0], basis=g[1], memo=g[2], sprite=g[0])
         gv = VOICE_HOLD.get(key, g[0])   # 声の選び方に使う性別(通常は絵の性別と同じ)
         if key in VOICE_PASS1 and not final: gv = VOICE_PASS1[key]   # 1周目だけ従来の性別
@@ -396,6 +397,9 @@ def build_map(D, table=None, sp_info=None, order=None):
         r['voice'] = pick; r['how'] = how + ('／【据え置き(タスク150)】絵は%s・声は%sのまま。PMの判断待ち' % ('女性' if g[0] == 'f' else '男性', '男' if gv == 'm' else '女') if key in VOICE_HOLD else '')
         r['rate'] = PRO_RATE if pro else NPC_RATE
         out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
+
+    for key, final in [(k, False) for k in order_keys if k not in LATE] + [(k, True) for k in finals]:
+        _assign(key, final)
     # ---- 2026-12-15のキング指摘: 絵が年配の話者は、年齢感が「落ち着いた」の声へ(ほかの話者の声は動かさない) ----
     for key in order_keys:
         r = rows[key]
@@ -418,6 +422,8 @@ def build_map(D, table=None, sp_info=None, order=None):
         out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
         r['voice'] = pick
         r['how'] += '／【年配の絵に合わせ、声の年齢感を「落ち着いた」へ(2026-12-15のキング指摘)】従来は%s' % cur
+    for key in order_keys:   # 雑談の知らない人は、ほかの話者がすべて決まったあとに
+        if key in LATE: _assign(key, False)
     return out, list(rows.values())
 
 

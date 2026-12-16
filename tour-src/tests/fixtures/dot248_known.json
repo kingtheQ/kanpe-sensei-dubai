@@ -180,5 +180,6 @@
   "npc/w-front-pilot-fa",
   "npc/w-front-safari"
  ],
- "n_scenes": 383
+ "n_scenes": 525,
+ "note": "2026-12-16 雑談・再訪の任意会話(smalltalk-build-report-v1.md)で +142 場面。どれも今までの絵(sprites の179種のまま)を同じ背景で使うので、新しい種類の粒の不ぞろいはない。元の場面は383のまま"
 }

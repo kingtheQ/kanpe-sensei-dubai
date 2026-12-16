@@ -117,5 +117,6 @@ var CAF242=(function(){
   if(typeof npcTurn==='function'){var n0=npcTurn;npcTurn=function(){var r=n0.apply(this,arguments);try{card()}catch(e){}return r}}
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){hideCard();return m0.apply(this,arguments)}}}
  window.WAIT242={want:want,ask:ask};
- return {init:init,menu:menu,lesson:lesson,ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
+ function css(){if(!document.getElementById('wait242css')){var st=document.createElement('style');st.id='wait242css';st.textContent=CSS;document.head.appendChild(st)}}
+ return {init:init,css:css,menu:menu,lesson:lesson,ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
   reset:function(){mem={v:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();

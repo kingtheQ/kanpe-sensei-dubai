@@ -335,14 +335,16 @@ var CRYS=(function(){
   if(b)return;var ref=document.getElementById('sndBtn');if(!ref||!ref.parentNode)return;
   b=document.createElement('button');b.id='crysPocket';b.type='button';b.className='btn sub';b.textContent='🎒';b.setAttribute('aria-label','ルルのポケット');
   b.addEventListener('click',function(){pocket()});ref.parentNode.insertBefore(b,ref)}catch(e){}}
+ /* 知らない人との雑談の「きっかけ帳」(stalk.js)。たまっていればポケットの中にボタン */
+ function kkRow(c){try{if(typeof STALK!=='undefined'&&STALK.cards().length){var r=el('div','bs');r.appendChild(btn('きっかけ帳',function(){ovClose();STALK.book()},1));c.appendChild(r)}}catch(e){}}
  function pocket(){var o=ovOpen(),b=box(),c=b[0],s=st();b[1].appendChild(el('span','','ルルのポケット'));
-  if(!s.got){c.appendChild(el('p','','ポケットは からっぽ。'));var r0=el('div','bs');r0.appendChild(btn('とじる',function(){ovClose()}));c.appendChild(r0);o.appendChild(c);return}
+  if(!s.got){c.appendChild(el('p','','ポケットは からっぽ。'));kkRow(c);var r0=el('div','bs');r0.appendChild(btn('とじる',function(){ovClose()}));c.appendChild(r0);o.appendChild(c);return}
   c.appendChild(el('p','','未来の声の水晶'));
   var now=ready()&&s.bag?'光っている':ready()?'カバンの中で光をためている':(ST.ph==='load'||ST.ph==='make')?'カバンの中で光をためている':'何も言わない';
   c.appendChild(el('p','st','いま: '+now));
   if(ready()&&s.bag)hearIt(c);
   var r=el('div','bs');if(!(ready()&&s.bag))r.appendChild(btn('とじる',function(){ovClose()},1));
-  r.appendChild(btn('水晶を消す',confirmDel,1));c.appendChild(r);o.appendChild(c);
+  r.appendChild(btn('水晶を消す',confirmDel,1));c.appendChild(r);kkRow(c);o.appendChild(c);
   function confirmDel(){stopPlay();o.textContent='';var b2=box(),c2=b2[0];b2[1].appendChild(el('span','','水晶を消す'));
    c2.appendChild(el('p','',kid()?'未来の声の水晶は削除されます。削除しますか？':'録音した声と、未来の声のデータが削除されます。削除しますか？'));
    var r2=el('div','bs');r2.appendChild(btn('削除する',function(){clearAll(function(){o.textContent='';var b3=box(),c3=b3[0];b3[1].appendChild(el('span','','ルルのポケット'));
