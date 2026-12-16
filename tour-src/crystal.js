@@ -22,6 +22,7 @@ var CRYS=(function(){
  var TEXT=EN.join(' ');
  var IMP=function(u){return import(u)};   /* 声を作る部品の読みこみ(同じサイトの ../ptts/ だけ。恒常テストはここを作り物に差しかえる) */
  var STORE=null,HAS={ja:false,fut:false},FUT=null,ST={ph:'idle',pct:0},LS=[],REC=null,NR=0,CUR=null,MK=0;
+ var RULE_JP='「● 声を のこす」を押したら、上の5文を読んでね。25秒たつと、じどうで とまるよ。';
  function st(){try{if(!save.crys||typeof save.crys!=='object')save.crys={};return save.crys}catch(e){return {}}}
  function keep(){try{storeSave()}catch(e){}}
  function vol(){return Math.max(0,Math.min(1,(typeof PREF!=='undefined'&&PREF.voice!=null?PREF.voice:100)/100))}
@@ -156,7 +157,7 @@ var CRYS=(function(){
  function css(){if(document.getElementById('crys245css'))return;var s=document.createElement('style');s.id='crys245css';
   s.textContent='.crys{margin:6px auto;max-width:420px;padding:10px 12px;border:2px solid #b9a7ff;border-radius:10px;background:rgba(24,20,56,.92);color:#fff;font-size:14px;line-height:1.5}'+
    '.crys h4{margin:0 0 6px;font-size:15px;color:#ffe9a8;display:flex;align-items:center;gap:8px}.crys .gem{display:inline-block;width:16px;height:20px;background:linear-gradient(160deg,#e8e2ff,#8a7ad0 60%,#4a3a8a);clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);animation:crysG 1.6s ease-in-out infinite}'+
-   '@keyframes crysG{50%{filter:brightness(1.6) drop-shadow(0 0 4px #fff3c0)}}.crys ol{margin:4px 0 8px 18px;padding:0}.crys li{margin:2px 0}'+
+   '@keyframes crysG{50%{filter:brightness(1.6) drop-shadow(0 0 4px #fff3c0)}}.crys ol{margin:4px 0 8px 18px;padding:0}.crys li{margin:2px 0}.crys ol.decl{margin:6px 0 10px 24px}.crys ol.decl li{margin:6px 0;font-size:clamp(18px,5.2vw,22px);line-height:1.6;font-weight:700}.crys .rule{font-size:15px;color:#fff;margin:6px 0}'+
    '.crys .bar{height:10px;border:1px solid #b9a7ff;border-radius:6px;background:#2a2c54;overflow:hidden;margin:4px 0}.crys .fill{height:100%;width:0;background:#ffe9a8;transition:width .4s}'+
    '.crys .st{font-size:12px;color:#d9d2f0;margin:4px 0}.crys .ai{font-size:12px;color:#ffe9a8;margin:2px 0}.crys .cr{font-size:10px;color:#9a92c0;margin-top:6px}'+
    '.crys .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.crys button{flex:1 1 130px;min-height:44px;font:700 14px system-ui,sans-serif;color:#10131f;background:#ffe9a8;border:2px solid #fff;border-radius:8px}'+
@@ -192,8 +193,8 @@ var CRYS=(function(){
     clearPanel();lu(D?'じゃあ、水晶には賢者の声を入れてもらおう。':'じゃあ、英語の宣言だけにしよう。');later(1800,fin)},1));c.appendChild(r);panel.appendChild(c)}
   function paper(){clearPanel();lu(D?'宣言を日本語で1回読んでね。声は、このスマホの中だけに残るよ。':'声は、このスマホの中だけに残るよ。ゆっくりでいいよ。');
    var b=box(),c=b[0];b[1].appendChild(el('span','','宣言(日本語)'));
-   var ol=el('ol','');JP.forEach(function(t){ol.appendChild(el('li','',t))});c.appendChild(ol);
-   var stl=el('p','st',clip?'声が のこりました。':'押してから、上の5文を読んでね(25秒まで)。');c.appendChild(stl);
+   var ol=el('ol','decl');JP.forEach(function(t){ol.appendChild(el('li','',t))});c.appendChild(ol);
+   var stl=el('p',clip?'st':'rule',clip?'声が のこりました。':RULE_JP);c.appendChild(stl);
    var r=el('div','bs');c.appendChild(r);
    function idle(){r.textContent='';
     r.appendChild(btn(clip?'● もういちど':'● 声を のこす',start));
