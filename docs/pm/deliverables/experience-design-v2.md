@@ -339,15 +339,25 @@ Azure の無料の枠は、ニューラルの読み上げで **月50万字**（M
 
 **条件**：
 1. 音声ファイルを作るには Azure の鍵が要る（スクリプトは鍵を環境変数でだけ受け取る）。キングのPCで1回動かすか、鍵を渡せる場所で動かす。
-2. 作った音声を公開リポジトリに置いて配ってよいか：Microsoft Q&A のボランティアの回答（2026-08-27）は「有料の枠で作った音声なら、AIの声だと示せば配ってよい」としているが、Microsoft の社員の回答ではない【二次・弱】。作る前に Microsoft の製品規約（Product Terms）の Text-to-Speech の項を読む必要がある。無料の枠で作った音声で同じことができるかは、この回答からは分からない。
+2. 作った音声を使ってよいか（2026-12-16 確認）：Microsoft の製品規約（Product Terms、Azure サービス、「TTS Service output use rights」）に **「有料の枠（paid tier）の客に限り、既製のニューラル音声の出力を、商用も含めて使ってよい」** とある【確認】。無料の枠（F0）には、この使う権利の文がない。Microsoft Q&A の司会役の回答（2026-03-03）も「無料の枠は試すための枠で、出力を使う権利はない」と読んでいる【二次】。
+   - なので、音声ファイルを作って公開リポジトリで配るなら、**Azure の Speech を有料の枠（S0）に切り替えてから作る**。
+   - 同じ理由で、**今の本編が無料の枠でその場に声を作って鳴らしていることも、同じ文に当たる可能性がある**。有料の枠にすれば両方とも条件を満たす。
+   - 規約の行動規範（Code of conduct、2026-05-01 更新）では、声がAIだと分かるように示すことが求められている【確認】。本編の画面か説明に「相手の声はAIで作っています」を出す必要がある。
+   - 有料の枠の値段は、料金ページで数字が表示されず、価格の一覧（prices.azure.com）はこの作業場所からつながらなかった。切り替えるときに Azure の画面で見られる。今回使う量は、1回だけの約11万字と、毎月のフリートーク分。
 3. ルル・賢者・先生の決まった台詞も `voice_pregen.py` の対象に足すと、毎月の消費がさらに減る。
 
 ### 12-4. 結論
 
 - +600語は、**必須の流れを延ばさずに** 入れられる（再訪の任意会話・トラブル体験・食べ物の場面、合計約702行）。
 - 相手の声は **今のやり方のままでは足りない**。決まった台詞を先に音声ファイルにすれば、フリートーク月約520回まで無料の枠に収まる。
-- キングに決めてほしいこと：①音声ファイルを先に作るか（作るなら、規約の確認と、鍵をどこで使うか）、②ルル・賢者・先生の台詞も対象に入れるか。
+- 2026-12-16 キング「先に作る方向で進める」。規約を読んだ結果、作る前に **Azure の Speech を有料の枠（S0）に切り替える** ことが条件になった（上の2）。
+- 鍵を使う場所の提案：GitHub の「Actions」で手で動かす仕組みを1つ置き、鍵は GitHub のリポジトリの秘密の欄（Secrets）にだけ入れる。動かすと `voice_pregen.py` が音声を作り、`tour/assets/voice/` に入れる。鍵はゲームにもファイルにも残らない。台詞を足したときも、ボタン1つで足りない分だけ作る。キングのPCで動かす形より手間が少ない。
+- キングに決めてほしいこと：①有料の枠に切り替えるか、②ルル・賢者・先生の台詞も対象に入れるか。
 
 出典：
 - Azure AI Speech の料金（無料 月50万字）：https://azure.microsoft.com/en-us/pricing/details/speech/ （2026-12-16 閲覧）
-- 作った音声を配ってよいかの Q&A（ボランティアの回答、2026-08-27）：https://learn.microsoft.com/answers/a/12933078 （2026-12-16 閲覧）
+- Microsoft 製品規約（Azure サービス、TTS Service output use rights）：https://www.microsoft.com/licensing/terms/product/MicrosoftAzureServices/all （2026-12-16 閲覧、発効日の欄は空欄）
+- Azure Speech 読み上げの行動規範（2026-05-01 更新）：https://learn.microsoft.com/en-us/legal/cognitive-services/speech-service/tts-code-of-conduct
+- 読み上げの透明性のメモ（2026-03-31 更新）：https://learn.microsoft.com/en-us/legal/cognitive-services/speech-service/text-to-speech/transparency-note
+- Microsoft Q&A「無料の枠は商用に使えるか」（2026-03-03）：https://learn.microsoft.com/en-us/answers/questions/5805156/please-clarify-the-conflicting-information-regardi
+- Microsoft Q&A「作った音声を配ってよいか」（ボランティアの回答、2026-08-27）：https://learn.microsoft.com/answers/a/12933078
