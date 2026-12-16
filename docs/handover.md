@@ -25,6 +25,12 @@
 - 新規：`tour-src/stalk.js`・`stalk_data.py`・`stalk_trouble.py`、テスト `tests/test_stalk.py`（`stalk_harness.js`）。変更：`build.py`・`data.py`・`trip.js`・`freetalk.js`（startStranger）・`cafe242.js`・`crystal.js`・`speaker_gender.py`・`voice_data.py`（知らない人 `st_<都市>` の声は最後に決める＝今までの声は変えない）・`relay/worker.js`（知らない人の役。**Cloudflare への反映はキングの手作業**、反映までは先生の役で返事）。
 - 条件つき：新しく言う語は今の数え方で +431種類（設計の +600 は数え方がちがう）、お金の困りごとは入れていない、知らない人14人の絵とチューリッヒのベンチの背景は art-fix-list の st-1〜14。報告：`docs/pm/deliverables/smalltalk-build-report-v1.md`。参考にしたURL：なし（資料は smalltalk-research-v1・experience-research-v2 の中の出典）。
 
+## 今回（12/16・タスク252）人物の大きさを全場面で標準にそろえた
+- 結論: 全534場面・背景116枚を測り、外れていた44場面（頭54/108/113/117/125px）を標準（キングの頭140.5px・足もと=背景の床の線）に一括で直した。外れ 44→0。報告・一覧: `docs/pm/deliverables/252-size-report-v1.md`・コンタクトシート `docs/pm/deliverables/252-size-contact-sheets/`。
+- 仕組み: art.js の ARTSZ252（標準と例外）。恒常テスト `tour-src/tests/test_size252.py`（9項目）。新しい場面は標準の大きさで置く。
+- 未確認: 実機の見え方。判断待ち: ナイロビ入国審査(70px)を標準にそろえるか。
+- 参考: docs/rules.md（タスク252）・docs/pm/DECISIONS.md（237/252）
+
 ## 今回（12/16・タスク250）ロヴァニエミの背景4枚（保安検査場・ギフトショップ・Ahkio・出発ゲート）を本編に入れた
 - 決まったこと: おちゃの完成素材は加工しない(7枚を tour/assets/art/ にそのまま置き、画素のハッシュを tests/fixtures/rovaniemi-bg1216-hash.json で固定)。コード描画(BGS.rsec/rshop/rahk/rgate)には戻らない(ART.rsec/rshop/rahk/rgate に結んだ)。
 - 別素材の重ね方(art.js の ovl): トレーとバッグ=ベルトの上を流れて機械の口(x=700)で消える / サーモンスープ=Ahkioのカウンターの上(湯気だけ揺れる) / 雪=窓ガラスの外側だけ(型紙 rovaniemi-gate-snow-glassmask.png を背景から作った。素材の雪は無加工)。

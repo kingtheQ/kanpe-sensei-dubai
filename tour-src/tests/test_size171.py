@@ -37,7 +37,7 @@ P = pairs(M)
 print('測った場面 %d(キングの絵が描かれた場面 %d)・頭の比を測った組 %d・開けなかった %d' % (len(M), len({p['scene'] for p in P} | {k for k, v in M.items() if any(f['n'].startswith(('tk-king', 'hall-king', 'room-king', 'wide-king')) for f in v['figs'])}), len(P), len(ERR)))
 chk('d 全場面が開けた', bool(M) and not ERR, list(ERR.items())[:3])
 # (a)
-T = [p for p in P if p['cls'] == 'same' and p['partner']]
+T = [p for p in P if p['cls'] == 'same' and p['partner'] and not p['npc'].endswith('r_santa')]   # サンタはキング以上(頭1.2〜1.45倍)と決めた(2026-12-16)。test_size252 が範囲を固定する
 out = [p for p in T if not (LO - EPS <= p['r'] <= HI + EPS)]
 rs = sorted(p['r'] for p in T)
 if rs: print('     同じ足もとの線の話し相手 %d組: 頭の比 最小 %.3f・中央 %.3f・最大 %.3f' % (len(rs), rs[0], rs[len(rs) // 2], rs[-1]))

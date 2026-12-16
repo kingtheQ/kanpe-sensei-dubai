@@ -95,7 +95,7 @@ for r in rows:
 ok('F ルルの頭がキングの 0.80〜1.30 倍(並んで立つ)', not bad, bad[:8])
 # サンタ
 P = sizes172.pairs({k: M[k] for k, v in M.items() if v['cfg'].get('id')})
-sa = [p for p in P if p['npc'] == 'n144-r_santa']
+sa = [p for p in P if p['npc'].endswith('r_santa')]
 ok('G サンタ(%d場面)の頭はキングの 1.2〜1.45 倍(キング以上と決めた)' % len(sa), sa and all(1.2 - sizes172.EPS <= p['r'] <= 1.45 + sizes172.EPS for p in sa), [(p['scene'], p['r']) for p in sa][:5])
 print('\n%d項目中 失敗 %d' % (count[0], len(fails)), fails)
 sys.exit(1 if fails else 0)
