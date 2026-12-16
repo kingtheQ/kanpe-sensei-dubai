@@ -54,15 +54,19 @@ for k, v in M.items():
 bgs = {}
 for r in rows: bgs.setdefault(r['bg'], []).append(r)
 def exempt(r): return r['id'] in EXEMPT or r['id'].startswith('sch_')
-def expected(r): return EXEMPT.get(r['id'], SCHOOL if r['id'].startswith('sch_') else STD)
+# タスク253(キング 2026-12-16「背景に対して人物の大きさで測れば？」): 背景ごとの倍率 f(art.js の ARTBG253。基準物=ドア・カウンター・机などとの比で決めた)。標準の頭 = 140.5 × f
+_art = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
+BGF = {b: float(f) for b, f in re.findall(r"'([\w.-]+\.png)':\{f:([\d.]+)", _art[_art.index('var ARTBG253'):])}
+def expected(r): return EXEMPT.get(r['id'], SCHOOL if r['id'].startswith('sch_') else STD * BGF.get(r['bg'], 1))
 
 ok('A 全場面を測った(キングの場面 %d・背景 %d)' % (len(rows), len(bgs)), len(rows) >= 520 and len(bgs) >= 110 and not {k: v for k, v in raw['ERR'].items() if not k.endswith(':camp_demo1')})
 
 bad = sorted((r['scene'], round(r['kh'], 1)) for r in rows if abs(r['kh'] / expected(r) - 1) > BAND and not r['cut'])
-ok('B キングの頭が標準 %.1fpx ±%d%%(例外は決めた値)に入っている(全 %d場面)' % (STD, BAND * 100, len(rows)), not bad, bad[:10])
+ok('B キングの頭が標準 %.1fpx×背景の倍率 ±%d%%(例外は決めた値)に入っている(全 %d場面)' % (STD, BAND * 100, len(rows)), not bad, bad[:10])
 std_rows = [r for r in rows if not exempt(r)]
-spread = [round(r['kh'], 1) for r in std_rows]
-ok('B2 標準の場面(%d)の頭の幅: %.1f〜%.1f px' % (len(std_rows), min(spread), max(spread)), max(spread) / min(spread) <= 1.04, (min(spread), max(spread)))
+spread = [round(r['kh'] / BGF.get(r['bg'], 1), 1) for r in std_rows]
+ok('B2 標準の場面(%d)の頭÷背景の倍率の幅: %.1f〜%.1f px' % (len(std_rows), min(spread), max(spread)), max(spread) / min(spread) <= 1.04, (min(spread), max(spread)))
+ok('B4 背景の倍率は 0.75〜1.30 で、30枚以上の背景で決めてある(%d枚)' % len(BGF), len(BGF) >= 30 and all(.75 <= f <= 1.3 for f in BGF.values()), {b: f for b, f in BGF.items() if not .75 <= f <= 1.3})
 ex_found = {r['id'] for r in rows if r['id'] in EXEMPT}
 ok('B3 例外の場面は実在する(使われなくなった例外を残さない)', ex_found == set(EXEMPT), set(EXEMPT) - ex_found)
 

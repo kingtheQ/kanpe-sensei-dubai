@@ -188,7 +188,7 @@
 | ナイロビ | Clara（en-CA-ClaraNeural・Kind・速さ1.0） | Liam（en-CA-LiamNeural・Kind・速さ1.0） |
 | ドーハ | Sonia（en-GB-SoniaNeural・Elegant・速さ1.0） | Thomas（en-GB-ThomasNeural・Elegant・速さ1.0） |
 | ロヴァニエミ | Emily（en-IE-EmilyNeural・Musical・速さ1.0） | Connor（en-IE-ConnorNeural・Cheerful・速さ1.0） |
-| アテネ | Nia（cy-GB-NiaNeural・Gentle・速さ1.0） | Aled（cy-GB-AledNeural・Gentle・速さ1.0） |
+| アテネ | Nia（en-GB-HollieNeural・Gentle・速さ1.0・出身ウェールズ） | Aled（en-GB-ElliotNeural・Gentle・速さ1.0・出身ウェールズ） |
 | ローマ | Monica（en-US-MonicaNeural・Social・速さ1.0） | Jason（en-US-JasonNeural・Social・速さ1.0） |
 | チューリッヒ | Elizabeth（en-US-ElizabethNeural・Steady・速さ1.0） | Eric（en-US-EricNeural・Steady・速さ1.0） |
 | フランクフルト | Ashley（en-US-AshleyNeural・Friendly・速さ1.0） | Jacob（en-US-JacobNeural・Friendly・速さ1.0） |
@@ -200,4 +200,4 @@
 | シンガポール | Amber（en-US-AmberNeural・Lively・速さ0.92） | Davis（en-US-DavisNeural・Reliable・速さ0.92） |
 | バンコク | Sara（en-US-SaraNeural・Warm・速さ0.88） | Roger（en-US-RogerNeural・Warm・速さ0.88） |
 - 先生チェンジで選ばれた先生の声は、カールの練習のお手本・重ね聞きの左耳（`window.TEACHER_NOW()`・タスク209）と、旅の始め・終わりの宣言の相手になる。未選択は先生ルル。
-- Nia・Aled は cy-GB（ウェールズ語の声）。英語を読ませたときの聞こえは本物の Azure で未確認（このセッションは Azure に届かない）。変な発音なら en-GB の声へ差し替える。
+- Nia・Aled はウェールズ出身の先生だが、声は英国英語の en-GB-HollieNeural・en-GB-ElliotNeural（タスク253 キング指摘 2026-12-16: cy-GB はウェールズ語の声で、英語の文を読ませると英語に聞こえなかった）。英語の台詞を読む声は全員 en-* だけ（恒常テスト tour-src/tests/test_voice253.py）。

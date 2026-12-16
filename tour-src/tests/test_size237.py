@@ -63,7 +63,7 @@ ok('D 同じ線の背景の人(%d組)も頭がキングの 1.00〜1.10 倍' % le
 for c, (lo, hi) in RNG.items():
     bad = sorted({(p['scene'], p['npc'], p['r']) for p in T if p['cls'] == c and not (lo - EPS <= p['r'] <= hi + EPS)})
     ok('E %s の人は頭がキングの %.2f〜%.2f 倍' % (c, lo, hi), not bad, bad[:8])
-big = sorted({(p['scene'], p['npc'], round(p['kh'] * p['r'])) for p in T if p['cls'] == 'counter' and p['kh'] * p['r'] > 122})
+big = sorted({(p['scene'], p['npc'], round(p['kh'] * p['r'])) for p in T if p['cls'] == 'counter' and p['kh'] * p['r'] > 122 * max(1, p['kh'] / 140.5)})   # タスク253: 背景に合わせてキングを大きくした背景では、上限もその倍率だけ上げる(キングの頭 140.5px のとき 120px)
 ok('F カウンター・窓口の向こうの人の頭は 120px 以下(Safaricom の店員のような「奥なのに大きい頭」の再発防止)', not big, big[:8])
 order = []
 by = {}

@@ -31,9 +31,9 @@ BANNED = ['復習', 'テスト', '測定']
 
 # ---------- (1) データ ----------
 BRIEF_F = ['en-US-SaraNeural', 'en-US-AriaNeural', 'en-US-JennyNeural', 'en-US-AmberNeural', 'en-US-MichelleNeural', 'en-GB-SoniaNeural', 'en-GB-LibbyNeural', 'en-IE-EmilyNeural',
-           'cy-GB-NiaNeural', 'en-AU-NatashaNeural', 'en-CA-ClaraNeural', 'en-US-AshleyNeural', 'en-US-ElizabethNeural', 'en-US-MonicaNeural', 'en-GB-MiaNeural']
+           'en-GB-HollieNeural', 'en-AU-NatashaNeural', 'en-CA-ClaraNeural', 'en-US-AshleyNeural', 'en-US-ElizabethNeural', 'en-US-MonicaNeural', 'en-GB-MiaNeural']
 BRIEF_M = ['en-US-RogerNeural', 'en-US-GuyNeural', 'en-US-ChristopherNeural', 'en-US-DavisNeural', 'en-US-BrianNeural', 'en-GB-ThomasNeural', 'en-GB-RyanNeural', 'en-IE-ConnorNeural',
-           'cy-GB-AledNeural', 'en-AU-WilliamNeural', 'en-CA-LiamNeural', 'en-US-JacobNeural', 'en-US-EricNeural', 'en-US-JasonNeural', 'en-US-KenNeural']
+           'en-GB-ElliotNeural', 'en-AU-WilliamNeural', 'en-CA-LiamNeural', 'en-US-JacobNeural', 'en-US-EricNeural', 'en-US-JasonNeural', 'en-US-KenNeural']
 BRIEF_M[14] = 'en-AU-KenNeural'   # 指示書: 豪 Ken
 chk('1a 30人の声が指示書どおり(女15・男15)', [t['voice'] for t in TD.TEACHERS if t['g'] == 'f'] == BRIEF_F and [t['voice'] for t in TD.TEACHERS if t['g'] == 'm'] == BRIEF_M)
 rates = dict((t['name'], t['rate']) for t in TD.TEACHERS)

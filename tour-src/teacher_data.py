@@ -6,7 +6,7 @@
 未選択のあいだは先生ルル(従来どおり)。進行・日付・お金に影響しない。「復習」「テスト」「測定」は出さない。
 
 声(Azure)は BRIEF の30人どおり。速さ(rate)は BRIEF の「(-12%)」「(+8%)」を SSML の速さ(話す速さの増減)として読んだ(ピッチではない)。無印は 1.00。
-  ※ ウェールズの Nia・Aled は cy-GB(ウェールズ語)の声。英語の文を読ませたときの聞こえは Azure に届かないこの環境では確かめられない(報告に書く)。差しかえは下の VOICE の1行だけ。
+  ※ ウェールズの Nia・Aled は、出身はウェールズのまま、声は英国英語(en-GB)の Hollie・Elliot(タスク253 キング指摘: cy-GB=ウェールズ語の声に英語を読ませると英語に聞こえない)。英語の台詞を読む声は en-* だけ(恒常テスト test_voice253)。
 話者ID: 'tch_f01'〜'tch_f15'・'tch_m01'〜'tch_m15'。場面の話者であり、voice_data.azv_payload が対応表(AZV_MAP.sp)と、先生の一覧(AZV_MAP.tch)に入れる。
 場面ID: '<国コード>_sch_<f|m><番号>'(国コードは nbo doh rvn ath rom zur fra lon lis nyc hnl syd sin bkk hnd)。"""
 import re
@@ -21,7 +21,7 @@ F = [
     (6, 'Sonia', 'en-GB-SoniaNeural', 1.0, '上品で落ち着いている', 'England'),
     (7, 'Libby', 'en-GB-LibbyNeural', 1.0, 'おしゃれで明るい', 'London'),
     (8, 'Emily', 'en-IE-EmilyNeural', 1.0, '歌うような声', 'Ireland'),
-    (9, 'Nia', 'cy-GB-NiaNeural', 1.0, '穏やかで音楽好き', 'Wales'),
+    (9, 'Nia', 'en-GB-HollieNeural', 1.0, '穏やかで音楽好き', 'Wales'),
     (10, 'Natasha', 'en-AU-NatashaNeural', 1.0, '開放的で明るい', 'Sydney'),
     (11, 'Clara', 'en-CA-ClaraNeural', 1.0, '優しく丁寧', 'Canada'),
     (12, 'Ashley', 'en-US-AshleyNeural', 1.0, '親しみやすく元気', 'the United States'),
@@ -38,7 +38,7 @@ M = [
     (6, 'Thomas', 'en-GB-ThomasNeural', 1.0, '上品で落ち着いている', 'England'),
     (7, 'Ryan', 'en-GB-RyanNeural', 1.0, 'おしゃれで明るい', 'London'),
     (8, 'Connor', 'en-IE-ConnorNeural', 1.0, '陽気で歌好き', 'Ireland'),
-    (9, 'Aled', 'cy-GB-AledNeural', 1.0, '穏やかで音楽好き', 'Wales'),
+    (9, 'Aled', 'en-GB-ElliotNeural', 1.0, '穏やかで音楽好き', 'Wales'),
     (10, 'William', 'en-AU-WilliamNeural', 1.0, '開放的で明るい', 'Sydney'),
     (11, 'Liam', 'en-CA-LiamNeural', 1.0, '優しく丁寧', 'Canada'),
     (12, 'Jacob', 'en-US-JacobNeural', 1.0, '親しみやすく元気', 'the United States'),
@@ -184,6 +184,7 @@ def check():
     from collections import Counter
     for t in TEACHERS:
         if not re.match(r'^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$', t['voice']): bad.append('声名の形: ' + t['voice'])
+        if not t['voice'].startswith('en-'): bad.append('英語の台詞を読む声は en-* だけ(タスク253): %s %s' % (t['id'], t['voice']))
         if t['voice'] in ('en-US-AnaNeural', 'en-GB-MaisieNeural', 'en-US-AvaNeural'): bad.append('使えない声: %s %s' % (t['id'], t['voice']))
         if not (.8 <= t['rate'] <= 1.2): bad.append('速さ: ' + t['id'])
         for s in t['line']:

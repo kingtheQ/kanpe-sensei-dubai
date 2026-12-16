@@ -35,8 +35,10 @@ raw = json.load(open(out, encoding='utf-8'))
 src = open(os.path.join(HERE, 'audit172', 'measure172.py'), encoding='utf-8').read()
 ns = {'os': os, 'ROOT': ROOT, 'Image': Image}
 exec(src[src.index('ART = os.path.join'):src.index('PAGES = [')], ns)
-LU = {'room-lulu-idle': (90, 'front'), 'wide-lulu-idle': (45, 'front'), 'tk-lulu-back': (97, 'back'), 'hall-lulu-back': (48, 'back')}
-BAND = {'front': (.60, .68), 'back': (.85, .95), 'in075': (.78, .84)}
+LU = {'room-lulu-idle': (90, 'front'), 'wide-lulu-idle': (45, 'front'), 'tk-lulu-back': (97, 'back'), 'hall-lulu-back': (48, 'back'), 'room-lulu-walk-b': (96, 'side')}   # タスク253: 横向き(相手の方を向く)。頭96 = 後ろ姿と同じ描き方(高さ×0.943)で後ろ姿の頭97/205と同じになる値
+BAND = {'front': (.60, .68), 'back': (.85, .95), 'in075': (.78, .84), 'side_dep': (.85, .95), 'side_walk': (.60, .70)}   # 横向きは、その場面の立ち絵の大きさを引き継ぐ(並ぶ場面=後ろ姿・歩いて入る場面=前向き)
+import re as _re
+HALL253 = set(_re.findall(r"(?:^|\s|ART\.)(\w+)(?::|=)\{bg:'[^']*',mode:'\w+',hall:\{", open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read(), _re.M))   # 後ろ姿で並ぶ荷物の場面(hall)
 def in075(i): return i == 'eikai' or i.startswith('sch_')
 rows = []; unknown = []; ME = {}
 for key, v in raw['M'].items():
@@ -49,16 +51,17 @@ for key, v in raw['M'].items():
     if L['n'] not in LU: unknown.append((key, L['n'])); continue
     h, side = LU[L['n']]
     q = h * L['kmin'] / (sizes172.KING[K['n']] * K['kmin'])
+    if side == 'side': side = 'side_dep' if (v['cfg'].get('dep') or i in HALL253) else 'side_walk'
     rows.append((key, i, L['n'], 'in075' if in075(i) else side, q))
 ok('A ルルとキングが両方いる場面を測った(%d場面)' % len(rows), len(rows) >= 300, len(rows))
 ok('A ルルの絵はすべて頭の表にある', not unknown, unknown[:5])
-for side in ('front', 'back', 'in075'):
+for side in ('front', 'back', 'in075', 'side_dep', 'side_walk'):
     rs = [r for r in rows if r[3] == side]; lo, hi = BAND[side]
     bad = [(r[0], r[1], round(r[4], 3)) for r in rs if not lo <= r[4] <= hi]
     rng = (round(min(r[4] for r in rs), 3), round(max(r[4] for r in rs), 3)) if rs else None
-    ok('A %s %d場面のルルの頭の比が %.2f〜%.2f(実際 %s)' % ({'front': '前向き', 'back': '後ろ向き', 'in075': '室内の基準075(eikai・sch_)'}[side], len(rs), lo, hi, rng), rs and not bad, bad[:8])
+    ok('A %s %d場面のルルの頭の比が %.2f〜%.2f(実際 %s)' % ({'front': '前向き', 'back': '後ろ向き', 'in075': '室内の基準075(eikai・sch_)', 'side_dep': '横向き(並ぶ場面)', 'side_walk': '横向き(歩いて入る場面)'}[side], len(rs), lo, hi, rng), rs and not bad, bad[:8])
 hx = [r for r in rows if r[1] == 'hexit']
-ok('A 羽田の出口(hexit)のルルは前向きの基準内(直す前 0.77)', hx and all(.60 <= r[4] <= .68 for r in hx), [(r[0], round(r[4], 3)) for r in hx])
+ok('A 羽田の出口(hexit)のルルは後ろ姿の基準内(タスク253で窓口の方を向く後ろ姿にした。前向きのころ直す前 0.77)', hx and all(.85 <= r[4] <= .95 for r in hx), [(r[0], round(r[4], 3)) for r in hx])
 
 # ---- B カール ----
 cj = read('tour-src/carl.js')
