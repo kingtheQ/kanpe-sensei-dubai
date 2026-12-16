@@ -875,3 +875,9 @@
 - 決まったこと: DECISIONS.md の同日の2行。
 - 未確認(実機が必要): 実機での見え方(雪・オーロラ・炎の動き)、en-US-GuyNeural の実際の聞こえ方(おじさんらしさ・ゆっくりさ)。サンタの台詞の事前生成音声は作り直していないので、最初は画面上の合成音声で読み上げる。
 - 元から落ちていたテスト(最新mainの時点で失敗): voice135(A6 carl・D1・D2)、rovaniemi072(背景文字・Star210・郵便局の画素)、arrival065、aurora179、check149(f)、stay210(4件)。
+
+## 2026-12-16 固定台詞の音声ファイル化：容量と速さの試作測定
+- 結論：都市ごとに1つの束で配る形がよい。形式は Opus 24kbps(.ogg)が第一候補、安全側は mp3 48kbps。報告 `docs/pm/deliverables/voice-size-report-v1.md`、聞き比べページ `lab/voice-size/index.html`、測定スクリプト `lab/voice-size/tools/`。
+- 参考にしたURL：なし（リポジトリの `voice_pregen.py`・`azvoice.js`・`lab/tts-compare/REPORT.md` と実測）。
+- 未確認：本番の Azure の声での聞こえ、Azure ライブ合成の実際の待ち時間、実機（Android）の再生開始の速さ、iPhone での Opus。拾えている台詞は 91,121字で、約11万字との差(約1.9万字)は未集計。
+- 決まっていない(キングの判断待ち)：下限の設定、束にするための `azvoice.js` の変更。
