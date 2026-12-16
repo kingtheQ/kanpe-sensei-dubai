@@ -8,7 +8,7 @@
    無作為3段階(aurora.js の opt.level): 1=暗い空で何も起こらない / 2=ちょろっと出る / 3=全開。三分の一ずつ。外では二人が暗闇の中に立っている。
    寝る前の会話は 1・2・3 で変わる(LINES)。夜の1枚(trip.js)のルルの一言も、見えた量に合わせて変える(window.__rvnNightLine)。
    部屋の絵(2026-12-16 作り直し): 本編のホテルの背景そのもの(rovaniemi-hotel-room-bit.png)に、別素材(オーロラ・雪の strip)を重ねる。背景には何も描き込まない。
-     寝る前の場面はベッドにキングとルルがいる(ルルが左・キングが右・毛布をかけて頭だけ見える)。窓のオーロラは見えた量どおり(1=星だけ・2=うすい・3=濃い)。
+     寝る前の場面はベッドにキングとルルがいる(ルルが左・キングが右・毛布をかけて頭だけ見える)。窓のオーロラは見えた量どおり(1=星だけ・2=うすい・3=濃い)。部屋(立っているふたり)もロビーも同じ。ロビー(rvn_hotel1/2)は結果が決まる前なので、窓にオーロラを出さない(星だけ)。
      この場面の会話は無音(声を出さない・文字だけ。タップ・Enter・Space で次へ)。
    保存・進行・日数・お金には何も書かない(localStorage・save・storeSave・finishScene・TRIP の書きこみを呼ばない)。
    画面に出るのは英語だけ(日本語なし)。キングの寝る前の台詞は見本の声で読む(マイクは使わない)。
@@ -16,7 +16,12 @@
 (function(){
  var ROOMBG='rovaniemi-hotel-room-bit.png',SNOWSTRIP='rovaniemi-hotel-snow-strip.png',AURSTRIP={2:'rovaniemi-hotel-aurora-1-strip.png',3:'rovaniemi-hotel-aurora-3-strip.png'};   /* 本編のホテルの背景と別素材 */
  var MENU={q:'What shall we do tonight?',aur:'Go and see the aurora.',room:'Go to the room.'};
- var WINDOW_LINE='Look at the window! Let\'s go see the aurora!';
+ var WINDOW_LINES={   /* 部屋のルルの誘い。窓の絵(winStrip)と同じ「見えた量」で言い分ける(2026-12-16 食い違いの修正)。1=星だけ 2=うすい緑 3=濃い緑 */
+  1:'Look at the window! So many stars! Let\'s go outside!',
+  2:'Look at the window! I see a little green light! Let\'s go see it!',
+  3:'Look at the window! Let\'s go see the aurora!'};
+ var WINDOW_LINE=WINDOW_LINES[3];
+ function winStrip(lv){return lv>=3?AURSTRIP[3]:lv===2?AURSTRIP[2]:null}   /* 窓に重ねるオーロラの別素材。結果と必ず一致: 1=なし(星だけ)・2=うすい・3=濃い。部屋・ベッド・ロビー(art.js は出さない)で同じ表を使う */
  var LINES={   /* 寝る前の会話。[話す人, 英文]。見えた量 1=見れなかった 2=少し見れた 3=全開に見れた */
   1:[['L','The sky was dark tonight. No lights.'],['K','That is okay. The stars were so many.'],['L','Maybe we can see them next time.'],['K','Good night, Lulu.'],['L','Good night, King.']],
   2:[['L','We saw a little green light!'],['K','Yes. It was small, but it was real.'],['L','A small light is still a light.'],['K','Good night, Lulu.'],['L','Good night, King. Sweet dreams.']],
@@ -71,11 +76,11 @@
     if(((x-B[0])/4|0)%10===3)px(g,'#255a86',x,top+34,4,846-top-34)}
    px(g,'#1b3f60',B[0],846,B[1]-B[0],6)})}
  function sheet(g,im,fw,f,x,y,w,h){if(okI(im))g.drawImage(im,f*fw,0,fw,h,x,y,w,h)}
- function scene(r,mode,lv){   /* mode='room' 立っているふたり(窓に弱いオーロラ) / 'bed' ベッドに寝ているふたり(窓は見えた量どおり) */
+ function scene(r,mode,lv){   /* mode='room' 立っているふたり / 'bed' ベッドに寝ているふたり。どちらも窓は見えた量(lv)どおり */
   var box=document.createElement('div');box.className='sc';var cv=document.createElement('canvas');cv.width=1536;cv.height=960;box.appendChild(cv);r.appendChild(box);
-  var g=cv.getContext('2d'),bg=ld(ROOMBG),sn=ld(SNOWSTRIP),au=mode==='bed'?(lv>=3?ld(AURSTRIP[3]):lv===2?ld(AURSTRIP[2]):null):ld(AURSTRIP[2]),
+  var g=cv.getContext('2d'),bg=ld(ROOMBG),sn=ld(SNOWSTRIP),ws=winStrip(lv),au=ws?ld(ws):null,
       pk=ld('room-king-idle.png'),pl=ld('room-lulu-idle.png'),t0=performance.now(),tm=0,dead=false;
-  g.imageSmoothingEnabled=false;
+  g.imageSmoothingEnabled=false;if(st)st.win={mode:mode,level:lv,strip:ws};
   function draw(){
    var t=(performance.now()-t0)/1000;g.clearRect(0,0,1536,960);
    if(okI(bg))g.drawImage(bg,0,0);else px(g,'#0b1226',0,0,1536,960);
@@ -138,7 +143,7 @@
   if(which==='room')roomLook(lv,k);else outside(lv,k)}
  function roomLook(lv,k){   /* 部屋: ルルが窓の外を見つけて誘う */
   var r=mk();st.stage='room';st.root=r;var sc=scene(r,'room',lv);
-  talk(r,[['L',WINDOW_LINE]],function(){sc.stop();drop(r,function(){outside(lv,k)},700)})}
+  talk(r,[['L',WINDOW_LINES[lv]]],function(){sc.stop();drop(r,function(){outside(lv,k)},700)})}
  function outside(lv,k){   /* 外: オーロラの場面(aurora.js)。二人が暗闇の中に立つ */
   st=st||{};st.stage='outside';st.level=lv;st.root=null;
   var A=window.__aurora;
@@ -157,6 +162,6 @@
  function run(S,k){
   if(st&&st.root){try{st.root.remove()}catch(e){}}
   menu(S,k)}
- window.__rvnNight={run:run,pick:pick,LINES:LINES,NIGHT:NIGHT,MENU:MENU,WINDOW_LINE:WINDOW_LINE,ROOMBG:ROOMBG,
-  info:function(){return st?{on:true,stage:st.stage,level:st.level,sel:st.sel}:{on:false,last:last}},};
+ window.__rvnNight={run:run,pick:pick,LINES:LINES,NIGHT:NIGHT,MENU:MENU,WINDOW_LINE:WINDOW_LINE,WINDOW_LINES:WINDOW_LINES,winStrip:winStrip,AURSTRIP:AURSTRIP,ROOMBG:ROOMBG,
+  info:function(){return st?{on:true,stage:st.stage,level:st.level,sel:st.sel,win:st.win||null}:{on:false,last:last}},};
 })();

@@ -8023,12 +8023,12 @@ ART.rpostoffice={bg:'rovaniemi-postoffice-v1.png',mode:'wide',strips:[{img:'rova
   npcS:{r_postclerk:{n:'o-front-woman-blonde-suit',x:980,by:890,sw:70},r_poststand:{n:'w-front-man-suit-1',x:980,by:890,sw:70}}}};
 /* ロヴァニエミの背景3枚(2026-12-15 キング実機指摘。ビット感・平面版 *-bit.png。足裏は床の帯の線に合わせる): ホテルの部屋(rhotel。サンタの村ガラスイグルー)・サンタの部屋(rsanta)・空港チェックインカウンター(rchk)。
    人物は室内の大きさ(cast:'room'。キング248px・頭140px)。同じ足もとの線の人の頭はキングの頭の 1.00〜1.10 倍(タスク237)。
-   rhotel: 床の帯 y≥896。足もと y=928。ガラス天井(三角。窓の高さ y<352)の外に、別素材で雪(16コマ・0.35秒。ガラスの範囲だけ)とオーロラ(エメラルドグリーン。3段階=うすい/ふつう/濃い を場面に入るたびにランダムに1つ。8コマ・0.6秒で色が緑〜青緑〜黄緑へ動く)を重ねる(背景には描かない)。
+   rhotel: 床の帯 y≥896。足もと y=928。ガラス天井(三角。窓の高さ y<352)の外に、別素材で雪(16コマ・0.35秒。ガラスの範囲だけ)を重ねる(背景には描かない)。オーロラはここには出さない(2026-12-16: ロビーの会話は「星だけ」。結果が決まる前の場面にランダムで出すと台詞と食い違うため)。窓のオーロラは結果(1=星だけ・2=うすい・3=濃い)に合わせて rvnnight.js が別素材で出す。
    rsanta: 赤いラグ y816〜900。足もと y=892。暖炉の炎は別素材(4コマ・0.18秒。暖炉の口の中 (436,596) 200×108。背景に描かれた炎を消して描き直した不透明のはめ込み)。サンタは頭145px(キングの頭140pxの1.04倍)・赤い椅子の前(x=950)。ふたりは右の机の前(ルル x=1210・キング x=1360。右から歩いて入る)=炎をかくさない。
    rchk: 床の帯 y≥848(板の継ぎ目 884・908・936)。足もと y=908。係員はカウンターの向こう(カウンター天板 y=572 で切る)。1人目は右のカウンター(x=1130)・2人目(となり)は真ん中のカウンター(x=770) */
 ART.rhotel={bg:'rovaniemi-hotel-room-bit.png',mode:'wide',cast:'room',walkH:264,base:928,lulu:480,king:620,nosuit:1,npc:{x:960,px:24},fx:'',
  npcS:{r_hfront:'n153h114-guide',r_nguest:'n131s-rvn-blanket'},npcZ:{r_hfront:1.25,r_nguest:6},   /* 夜の旅行者(毛布の人。頭25px×6=150px=キングの頭140pxの1.07倍。粒は整数倍のまま) */
- strips:[{imgs:['rovaniemi-hotel-aurora-1-strip.png','rovaniemi-hotel-aurora-2-strip.png','rovaniemi-hotel-aurora-3-strip.png'],x:0,y:0,n:16,fw:1536,fh:352,step:.3},{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
+ strips:[{img:'rovaniemi-hotel-snow-strip.png',x:0,y:0,n:16,fw:1536,fh:352,step:.35}]};
 ART.rchk={bg:'rovaniemi-airport-counter-bit.png',mode:'wide',cast:'room',walkH:264,base:908,dir:-1,lulu:1000,king:1140,suit:1250,npc:{x:1130,px:12,top:420,clip:572},fx:'',
  npcS:{r_ck1:'n139h114-desk_ow',r_ck2:'n139h114-desk_star'},npcP:{r_ck1:{x:1130,top:420},r_ck2:{x:770,top:420}}};
 /* タスク251(キング 2026-12-16): ロヴァニエミの背景5枚を、おちゃが実写真から描き直した完成素材(v2・v4)に入れ替え(加工しない): 保安検査場(rsec)・ギフトショップ Napapiirin Lahja(rshop)・レストラン Ahkio(rahk)・出発ゲート(rgate)・サンタの部屋(rsanta。v4=暖炉・ツリー・ガーランドあり。炎は描かれていない)。いずれも正面の壁+まっすぐな床。
@@ -8419,7 +8419,6 @@ function ARTframe(S,A0,dt){
  if(cf.dep){var dfi=artDepImgs(cf.dep);for(var dk=0;dk<dfi.length;dk++){var dim=artImg(dfi[dk]);if(!dim.bad&&!artOKimg(dim))ok=false}}   /* 出発まわり(054): 動く別素材が読めないときは、その動きだけ描かない(場面は出す)。読み込み中は暗い板 */
  if(cf.belt){var bt=[artImg(cf.belt.isl),artImg(cf.belt.bags)];for(var bi=0;bi<2;bi++){if(bt[bi].bad){ARTFAIL[id]=1;artShow(0);return false}if(!artOKimg(bt[bi]))ok=false}
   if(cf.trav){var ti=artImg('npc/'+cf.trav.n+'.png');if(!ti.bad&&!artOKimg(ti))ok=false}}   /* 旅行者の絵だけは、読めなくても場面は出す(フォールバックで描く) */
- if(S&&S.artRnd==null)S.artRnd=Math.floor(Math.random()*3);ARTRND=S&&S.artRnd||0;
  (cf.strips||[]).forEach(function(q){var si=artImg(artStripSrc(q));if(!si.bad&&!artOKimg(si))ok=false});
  (cf.ovl||[]).forEach(function(q){[q.img,q.mask].forEach(function(n){if(!n)return;var oi=artImg(n);if(!oi.bad&&!artOKimg(oi))ok=false})});   /* タスク250: 別素材(ovl)が読めないときは、その動きだけ描かない(場面は出す)。読み込み待ちのあいだは暗転 */   /* 動きの絵が読めないときは、動きだけ出さない(背景と人は出す) */
  artShow(1);

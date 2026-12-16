@@ -47,7 +47,8 @@ m = re.search(r"function artIdFor\(S\)\{var v=String\(S&&S\.vid\|\|''\);if\(v===
 idfor = m.group(1) if m else ''
 for vid, aid in [('rvn_hotel1', 'rhotel'), ('rvn_hotel2', 'rhotel'), ('rvn_santa1', 'rsanta'), ('rvn_santa2', 'rsanta'), ('rvn_checkin1', 'rchk'), ('rvn_checkin2', 'rchk')]:
     chk('build.py の artIdFor: %s → %s' % (vid, aid), ("'%s'" % aid) in idfor)
-chk('背景に動くものを描き込まない(雪・オーロラ・炎は別素材=ART の strips)', all(("%s-strip" % n) in artjs for n in ['rovaniemi-hotel-snow', 'rovaniemi-hotel-aurora-1', 'rovaniemi-hotel-aurora-2', 'rovaniemi-hotel-aurora-3']))
+rvnjs = open(os.path.join(ROOT, 'tour-src', 'rvnnight.js'), encoding='utf-8').read()
+chk('背景に動くものを描き込まない(雪=ART の strips・窓のオーロラ=結果に応じて rvnnight.js が別素材で重ねる。ロビーの rhotel には出さない)', 'rovaniemi-hotel-snow-strip' in artjs and 'aurora-' not in seg.split('strips:')[1].split('ART.rchk')[0] and all(("rovaniemi-hotel-aurora-%d-strip" % n) in rvnjs for n in (1, 3)))
 
 # ---------------- (2) ホテル: 雪・オーロラの素材 ----------------
 import prep_rovaniemi_bit as PR
@@ -167,9 +168,8 @@ with sync_playwright() as pw:
             wall = (slice(380, 600), slice(0, 300))
             chk('%s: ガラスの外(壁)は背景と一致(雪・オーロラがはみ出さない)' % vid, float((s[wall] == b[wall]).all(axis=2).mean()) > .999, float((s[wall] == b[wall]).all(axis=2).mean()))
             gl = (s[:352] != b[:352]).any(axis=2)
-            chk('%s: ガラスの中は雪・オーロラで背景から変わっている(%.1f%%)・変わった画素はガラスの範囲(枠をのぞく)だけ' % (vid, 100 * gl.mean()), gl.mean() > .01 and int((gl & ~glass).sum()) == 0, (float(gl.mean()), int((gl & ~glass).sum())))
-            rr = pg.evaluate("window.__T.G.scene.artRnd")
-            chk('%s: オーロラの段階(0〜2)が場面ごとに決まっている' % vid, rr in (0, 1, 2), rr)
+            chk('%s: ガラスの中は雪(ロビーはオーロラなし)で背景から変わっている(%.1f%%)・変わった画素はガラスの範囲(枠をのぞく)だけ' % (vid, 100 * gl.mean()), gl.mean() > .003 and int((gl & ~glass).sum()) == 0, (float(gl.mean()), int((gl & ~glass).sum())))
+            chk('%s: ロビーの窓はオーロラを出さない(星だけ。段階の乱数も持たない。2026-12-16)' % vid, pg.evaluate("window.__T.G.scene.artRnd") is None and not any(q.get('imgs') or 'aurora' in (q.get('img') or '') for q in pg.evaluate("(function(){return (window.__T.ART.rhotel.strips||[])})()")), pg.evaluate("window.__T.ART.rhotel.strips"))
         if aid == 'rchk':
             ext = (slice(100, 400), slice(0, 1536))   # 係員(頭は y≥420)より上
             chk('%s: カウンターの上のモニタ・壁は背景と一致(動くものがない)' % vid, float((s[ext] == b[ext]).all(axis=2).mean()) > .999, float((s[ext] == b[ext]).all(axis=2).mean()))
@@ -181,17 +181,13 @@ with sync_playwright() as pw:
         chk('%s: キングの足裏が床の線 y=%d にある(最下行 %d。影を含めて base-2〜base+12)' % (vid, bs, bottom), bs - 2 <= bottom <= bs + 12, bottom)
         pg.context.close()
 
-    # 場面に入るたびにランダム(3段階とも出る)・段階ごとにガラスの中の明るさが変わる
+    # ロビーの窓: 何度入っても同じ(オーロラなし)。ランダムで台詞と食い違わない
     pg = newpage(br, seed(5, 12, 12)); dismiss(pg)
-    got = []; lum = {}
-    for i in range(14):
-        play(pg, 'rhotel', 'rvn_hotel1'); pg.wait_for_timeout(500)
-        rr = pg.evaluate("window.__T.G.scene.artRnd"); got.append(rr)
-        a = snap(pg)[:352]
-        lum.setdefault(rr, []).append(float(a[..., 1].mean()))
-    chk('オーロラの段階は場面に入るたびにランダム(14回で 0・1・2 が全部出る)', set(got) == {0, 1, 2}, got)
-    mm = {k: round(sum(v) / len(v), 1) for k, v in sorted(lum.items())}
-    chk('実際の見た目: 段階が上がるほど、ガラスの中の緑が強い', mm[0] < mm[1] < mm[2], mm)
+    lum = []
+    for i in range(8):
+        play(pg, 'rhotel', 'rvn_hotel2' if i % 2 else 'rvn_hotel1'); pg.wait_for_timeout(500)
+        lum.append(float(snap(pg)[:352][..., 1].mean()))
+    chk('ロビーの窓の明るさは何度入っても同じ(オーロラのランダムがない。ばらつき 8 以下)', max(lum) - min(lum) <= 8, [round(x, 1) for x in lum])
     # 雪が動く(同じ段階でも時間でガラスの中が変わる)
     a1 = snap(pg)[:352]; pg.wait_for_timeout(900); a2 = snap(pg)[:352]
     chk('ガラスの中が時間で動く(雪・オーロラ)', float((a1 != a2).any(axis=2).mean()) > .002, float((a1 != a2).any(axis=2).mean()))

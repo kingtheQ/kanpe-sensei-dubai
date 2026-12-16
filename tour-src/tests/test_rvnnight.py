@@ -235,6 +235,40 @@ with sync_playwright() as pw:
     chk('コード描画の古い部屋(160×90 のドット)は出さない(#rn canvas.rb も画像 img.ri も無い)', not pg.evaluate("()=>!!document.querySelector('#rn canvas.rb, #rn img.ri')") and pg.evaluate("()=>!!document.querySelector('#rn .sc canvas')"))
     ctx.close()
 
+    # ===== 6. 結果(星だけ/少し/よく見える)と、窓の絵・台詞が必ず一致する(2026-12-16 キング実機: 「星だけ」と言うのに窓にオーロラが見えた) =====
+    EMER = "(function(c,h){var g=c.getContext('2d'),W=c.width,H=Math.round(c.height*h),d=g.getImageData(0,0,W,H).data,n=0;for(var i=0;i<d.length;i+=4){var r=d[i],gg=d[i+1],b=d[i+2];if(gg>170&&r<150&&gg>b*1.3&&gg>r*1.6)n++}return n})"
+    WIN = {1: None, 2: 'rovaniemi-hotel-aurora-1-strip.png', 3: 'rovaniemi-hotel-aurora-3-strip.png'}   # 結果→窓に出す別素材(1=なし・2=うすい・3=濃い)
+    WANT = {1: "Look at the window! So many stars! Let's go outside!", 2: "Look at the window! I see a little green light! Let's go see it!", 3: "Look at the window! Let's go see the aurora!"}
+    EM = {}
+    for L in (1, 2, 3):
+        ctx, pg = openp('&rvnaur=%d' % L, seed()); vid, ok = to_menu(pg); assert ok
+        lobby = pg.evaluate("()=>(%s)(document.getElementById('sceneA'),352/960)" % EMER)
+        chk('段階%d: ロビーの会話(結果が決まる前・台詞は「星だけ/運しだい」)の窓にオーロラは出ない(緑の画素 %d)' % (L, lobby), lobby == 0, lobby)
+        tbl = json.loads(pg.evaluate("()=>JSON.stringify({w:[1,2,3].map(window.__rvnNight.winStrip),l:window.__rvnNight.WINDOW_LINES})"))
+        chk('段階%d: 窓の表(winStrip)と誘いの台詞の表が期待どおり' % L, tbl['w'] == [WIN[1], WIN[2], WIN[3]] and {int(k): v for k, v in tbl['l'].items()} == WANT, tbl)
+        pg.evaluate("()=>document.querySelector('#rn .dq[data-rn=room]').click()"); wait_stage(pg, 'room', 8000); pg.wait_for_timeout(1400)
+        w = pg.evaluate("()=>window.__rvnNight.info().win"); t = pg.evaluate("()=>document.querySelector('#rn .bx .tx').textContent")
+        chk('段階%d: 部屋の窓の素材が結果どおり(%s)' % (L, WIN[L]), w and w['mode'] == 'room' and w['level'] == L and w['strip'] == WIN[L], w)
+        chk('段階%d: 部屋のルルの台詞が結果と合う' % L, t == WANT[L] and WANT[L] in tts(pg), t)
+        room_em = pg.evaluate("()=>(%s)(document.querySelector('#rn .sc canvas'),352/960)" % EMER)
+        EM[('room', L)] = room_em
+        pg.mouse.click(195, 300)
+        pg.wait_for_function("()=>window.__aurora.info().on", timeout=10000)
+        chk('段階%d: 外のオーロラの段階も同じ結果(level=%d)' % (L, L), pg.evaluate("()=>window.__aurora.info().level") == L)
+        pg.evaluate("()=>{window.__aurora._st().speed=40}")
+        wait_stage(pg, 'bed', 15000); pg.wait_for_timeout(1400)
+        w = pg.evaluate("()=>window.__rvnNight.info().win"); bed_em = pg.evaluate("()=>(%s)(document.querySelector('#rn .sc canvas'),352/960)" % EMER)
+        EM[('bed', L)] = bed_em
+        chk('段階%d: ベッドの窓の素材が結果どおり(%s)・部屋と同じ' % (L, WIN[L]), w and w['mode'] == 'bed' and w['level'] == L and w['strip'] == WIN[L], w)
+        seen = tap_through(pg, 5)
+        chk('段階%d: ベッドの会話が結果と合う(%s)' % (L, seen[0] if seen else None), seen and seen == [t for _, t in json.loads(pg.evaluate("()=>JSON.stringify(window.__rvnNight.LINES[%d])" % L))], seen)
+        ctx.close()
+    chk('星だけ(1): 部屋の窓にもベッドの窓にも緑の画素がない', EM[('room', 1)] == 0 and EM[('bed', 1)] == 0, EM)
+    chk('少し(2)と濃い(3): 窓に緑がある。濃いほうが多い(部屋・ベッドとも 1 < 2 < 3)',
+        0 < EM[('room', 2)] < EM[('room', 3)] and 0 < EM[('bed', 2)] < EM[('bed', 3)], EM)
+    chk('部屋とベッドで同じ結果なら窓の見え方が同じ(緑の画素が±35%以内。雪・コマ送りの差だけ)',
+        all(abs(EM[('room', L)] - EM[('bed', L)]) <= 0.35 * max(1, EM[('bed', L)]) for L in (2, 3)), EM)
+
     # ===== 7. WebGL なしでも流れる(静止画) =====
     ctx, pg = openp('&rvnaur=3', seed() + NOGL); vid, ok = to_menu(pg); assert ok
     pg.evaluate("()=>document.querySelector('#rn .dq[data-rn=aur]').click()"); pg.wait_for_function("()=>window.__aurora.info().on", timeout=12000); pg.wait_for_timeout(1200)
