@@ -118,7 +118,7 @@ nm = [t for t in S[na]['thanks'] if len(t) > 2 and t[2] and t[2].get('name')]
 ok(len(nm) == 1 and 'my name is Carl' in nm[0][1], 'N3 3回目のお礼のあとの会話で「my name is Carl」と名乗る(この台詞から札が「カール」に)', S[na]['thanks'])
 ok(all("It's me, Carl" in s['meet'][0][1] for s in S[na + 1:]), "N4 名乗ったあとの挨拶は毎回「It's me, Carl.」", [s['meet'][0][1] for s in S[na + 1:]])
 ok(all(not any(len(t) > 2 and t[2] and t[2].get('name') for t in s['thanks']) for s in S if s['n'] != na), 'N5 名乗りは1回だけ')
-ok(S[0]['meet'][1][1] == L['ATH']['have'] and any('eyes are too old' in m[1] for m in S[0]['meet']) and not any('eyes are too old' in m[1] for s in S[1:] for m in s['meet']), 'N6 はじめて会うときだけ「目が年をとって読めない」と言う')
+ok(len(S[0]['meet']) == 1 and any('eyes are too old' in m[1] for m in S[0]['meet']) and not any('eyes are too old' in m[1] for s in S[1:] for m in s['meet']), 'N6 はじめて会うときだけ「目が年をとって読めない」と言う')
 lp = T['lap']['star']['o']
 ok(not any('Carl' in t for x in lp[:na] for t in x['thanks']) and any('my name is Carl' in t for t in lp[na]['thanks']), 'N7 1周目のまね: 3回目の都市で名乗る(都市が変わっても流れは読んだ回数で決まる)', [x['city'] for x in lp[:na + 1]])
 

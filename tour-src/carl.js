@@ -1,4 +1,9 @@
 /* ===== カールおじさんの突然登場(タスク167・2026-12-10 キング決定) =====
+   ・2026-12-16(キング決定): 流れの組み替え。「先生の声と自分の声を重ねて聞く」(重ね聞き)は、うまく聞こえず効果がなさそうなのでやめた。新しい流れ:
+     ① 登場のセリフは1吹き出しだけ(挨拶＋お願い。CARL.meet1 / greetNamed＋ask) → ② ▶選択肢 → ③ 手紙の文を発音する(先生の一言→お手本→録音。重ね聞き・もう一度のボタンはなし。MTH.rec209.noOv)
+     → ④ カールの小話(お礼＋会話)。小話が始まるとき、読んだ声(ビフォー・CARL_RUN.take)と手紙の文を CRYS.letterBegin へ渡し、裏で自分の声のネイティブ発音(アフター)を作る(crystal.js の「(6) 手紙の声の水晶玉」)
+     → ⑤ カールと別れたあと、できたらどの場面でもルルが光る(SPK.lit)→ ⑥ 場面が切りかわって地図に落ち着いたら、ルル「水晶玉、光ってる！」→ ⑦ ▶声の水晶玉をきく／▶水晶玉をしまう → ⑧「きく」でビフォー→アフターを続けて鳴らす。
+     水晶玉のない人(もらっていない・作れていない・16さい未満)は、③のあと小話で終わる(声づくりは何も起きない)。作れなかったときは何も言わず捨てて、次のカールのときにまた作る。
    ・タスク183: 「場面を進めた数」(carl_count.js の sc)でも現れる(失敗が少ない人にも。どちらか一方が目安に届けば次の移動で)。無声モードは従来どおり来ない。
    ・旧「ルル5回で合宿」(ヘルプを使い切ると強化合宿)の代わり。裏で数えた「ルルに発音させた回数」(carl_count.js)が目安(1回目5・以後4〜6)に届くと、
      次の「場所の移動」(地図で別の場所へ歩いたとき。onNode の歩きのあと)で、ドラクエの敵のように画面が切り替わってカールが現れる。
@@ -109,6 +114,7 @@ var CARL={
    thanks:[['smile','A red dot on every place! He made a map of my trip.'],['smile','I have so many stories for him now. And you are in them, too! Thank you!']]}},
  /* 会うときの挨拶(読んであげた回数ごと)。名乗る前は名前を言わない。名乗ったあとは毎回「It's me, Carl.」を入れて順に */
  greet:['Oh! Hello there!',"Oh! It's you again!",'Oh! There you are!'],
+ meet1:['Oh! Hello there! My eyes are too old. Could you read this for me?',"Oh! It's you again! Could you read it for me?",'Oh! There you are! Could you help me again?'],   /* 名乗る前の登場の1吹き出し(n回目) */
  greetNamed:["Oh! Hello again! It's me, Carl.","Well, well! It's me, Carl. Remember me?","Ah, my reading friend! It's me, Carl.","What luck! It's me, Carl, again.","Hello, hello! It's me, Carl.","Oh! Look who it is! It's me, Carl."],
  eyes:"Hmm... I can't read it. My eyes are too old.",
  ask:['Could you read it for me?','Would you read it for me?','Could you help me again?','Can you read it for me, please?'],
@@ -153,7 +159,8 @@ function carlVisit(k){try{var s=TRIP.state(),n=k==='HND'?1:0;(s.legs||[]).forEac
 function carlScript(n,key){
  var k=key&&CARL.letters[key]?key:carlKey(),L=CARL.letters[k],named=false;try{named=!!carlSv().named}catch(e){}
  var g=named?CARL.greetNamed[Math.max(0,n-CARL.nameAt-1)%CARL.greetNamed.length]:CARL.greet[Math.min(n,CARL.greet.length-1)];
- var meet=[['surprise',g],['base',L.have]];if(n===0&&!named)meet.push(['base',CARL.eyes]);meet.push(['offer',CARL.ask[n%CARL.ask.length]]);
+ /* 2026-12-16(KING「吹き出しが3回くらい出てまどろっこしい」): 登場のセリフは1吹き出しだけ(挨拶＋お願いを1つに。手紙の説明の一言・目の話の一言は出さない) */
+ var meet=[['offer',(named?g:CARL.meet1[Math.min(n,CARL.meet1.length-1)])+(named?' '+CARL.ask[n%CARL.ask.length]:'')]];
  var ch=n<CARL.chat.length?CARL.chat[n]:CARL.tips[(n-CARL.chat.length)%CARL.tips.length];
  return {key:k,ja:L.ja,item:L.item,look:L.look||null,paper:L.paper,sent:L.sent,meet:meet,thanks:L.thanks.concat(ch)}}
 /* 遭遇できるページ・状態か(161の部品・合宿の場面があり、旅が始まっていて、賢者の広間でも合宿のタブでもない。声を出さないモードでは来ない) */
@@ -276,7 +283,7 @@ function carlRead(){
  CE.ui.opts.hidden=true;
  carlLines(CARL.bridge,function(){
   var chimed=CE.chimed,c=carlClose(true),sc=c.sc;
-  CARL_RUN={n:c.n,sc:sc,dest:c.dest,chimed:chimed?1:0};carlMth(sc);
+  CARL_RUN={n:c.n,sc:sc,dest:c.dest,chimed:chimed?1:0,take:null};carlMth(sc);MTH.rec209.noOv=1;   /* 2026-12-16: 重ね聞きはしない。読んだ声(ビフォー)は take に控える */
   mthEnter(function(){G.view='map';startVid(PBY.camp,'camp_demo1',null)})})}
 function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH.words.slice(),paper:MTH.paper};
  if(sc){MTH.paper=sc.paper.slice();MTH.sent=sc.sent;MTH.words=carlWords(sc.sent)}else{MTH.paper=CARL_MTH0.paper;MTH.sent=CARL_MTH0.sent;MTH.words=CARL_MTH0.words.slice()}}
@@ -284,6 +291,8 @@ function carlMth(sc){carlFont();if(!CARL_MTH0)CARL_MTH0={sent:MTH.sent,words:MTH
 function carlDone(){
  var r=CARL_RUN;CARL_RUN=null;if(!r){showMap();return}
  var c=carlSv();c.n=Math.max(c.n,r.n+1);c.lu=0;c.th=carlTh(c.n);c.sc=0;c.sth=carlSth(c.n);storeSave();
+ /* 2026-12-16(KING): カールが小話をしているあいだに、裏で水晶玉の声(自分の声のネイティブ発音)を作りはじめる。作れない・水晶がない人は何も起きない */
+ try{if(r.take&&typeof CRYS!=='undefined'&&CRYS.letterBegin)CRYS.letterBegin(r.sc.sent,r.take)}catch(e){}
  showMap();try{Snd.go(null)}catch(e){}
  CE={n:r.n,sc:r.sc,dest:r.dest,ui:carlBuild(r.dest),log:[],tok:0,picked:'read',t0:Date.now(),after:1};G.view='carl';
  var ui=CE.ui;ui.root.classList.add('on');ui.lu.classList.add('on');ui.lu.parentNode.classList.add('lu');carlFit();   /* ルルは練習のあともその場にいる */
@@ -323,6 +332,8 @@ var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈�
 (function(){
  if(typeof gsEnd!=='function'||typeof mthOff!=='function'||typeof mthEnter!=='function')return;
  var end0=gsEnd,off0=mthOff,ent0=mthEnter;
+ /* 2026-12-16: 読んだ声(ビフォー)を控える。練習の録音が通ったとき(mthStore('after',録音))だけ。空のまま終わったときは控えない */
+ if(typeof mthStore==='function'){var ms0=mthStore;mthStore=function(k,r){if(CARL_RUN&&k==='after')CARL_RUN.take=(r&&r.blob)?{blob:r.blob,ms:r.ms}:null;return ms0.apply(this,arguments)}}
  gsEnd=function(){if(!CARL_RUN||!GS||!GS.mth)return end0.apply(this,arguments);
   gsHi(null);G.phase='clear';Snd.jingle('clear');later(1600,carlDone)};
  /* 練習の画面を閉じたら(読み終わり・途中で ✕): 文を161の元に戻す。途中でやめたときは読んだことにならない(数えた回数はそのまま=後の移動でまた来る) */
