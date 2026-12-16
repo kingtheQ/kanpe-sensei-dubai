@@ -88,7 +88,8 @@ with sync_playwright() as pw:
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
     q.route(re.compile(r'/tour/rome/(index\.html)?(\?.*)?$'), hooked); q.goto(base + '/tour/rome/index.html?check=1'); q.wait_for_timeout(1500); q.evaluate(POLL)
     ids = q.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
-    chk('C: チェックモードの MODES に10場面すべてがある(到着4・街3・出発3)', sorted(set(ids)) == sorted(ALL) and len(ids) == 10, ids)
+    EXTRA = set(['rom_trat_1', 'rom_trat_neighbor', 'rom_trat_bill', 'rom_bar_standing', 'rom_bar_coperto', 'rom_trevi_gelato', 'rom_colo_guide', 'rom_hotel_breakfast', 'rom_hotel_checkout', 'rom_metro_validate']) | set(i for i in ids if i.startswith('rom_x_') or i.startswith('rom_sch_'))   # 2026-12-16 ローマ増量: 差替10・寄り道9は10場面のほかに足された
+    chk('C: チェックモードの MODES に10場面すべてがある(到着4・街3・出発3)。増量で足した差替・寄り道のほかに余計な場面がない', set(ALL) <= set(ids) and set(ids) - set(ALL) == EXTRA and len([i for i in ids if i.startswith('rom_x_')]) == 9, sorted(set(ids) ^ set(ALL))[:8])
     chk('C: チェックモードの「場面一覧」に10場面のボタンが並ぶ', (q.click('#chkBtn') or True) and all(q.evaluate("(v)=>[].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent.trim()===v})", v) for v in ALL))
     q.evaluate("()=>{document.getElementById('chkPan').hidden=true}")
     for vid in ALL:
@@ -126,7 +127,7 @@ with sync_playwright() as pw:
         chk('C %s: おてほんボタン・点・復習の文字は出ない' % vid, not any(w in ' '.join(s['btn']) for w in ['おてほん', '点', '復習', 'テスト']), s['btn'])
     # ---------- 声の替わり(客引き→案内係・乗り場の係→運転手・乗客→車掌) ----------
     SPP = q.evaluate("()=>{var o={};Object.keys(__T.SP).forEach(function(k){if(/^m_/.test(k))o[k]=__T.SP[k].pitch});return o}")
-    chk('C: 13の声のピッチがすべて違う(聞き分けられる)', len(set(SPP.values())) == 13 and len(SPP) == 13, SPP)
+    chk('C: 32の声のピッチがすべて違う(聞き分けられる。2026-12-16 ローマ増量で13→32)', len(set(SPP.values())) == 32 and len(SPP) == 32, SPP)
     def pitch_of(vid, line_idx):
         res = {}
         q.evaluate("()=>{window.__sp.length=0;window.__ph.length=0}")

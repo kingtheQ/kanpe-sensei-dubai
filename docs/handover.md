@@ -9,6 +9,15 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/16・ローマのボリューム増量）17件→36件（ロヴァニエミ・アテネと同じ）
+- 詳しくは `docs/pm/deliverables/rom-volume-report-v1.md`。台本は `tour-src/rom_vol_data.py`（`rom_data.add` の最後で読み込む）。キングの実体験（パスタが主役・コロッセオは山場にしない・夕日と遺跡）を反映。
+- 差替10件（トラットリア3・バール2・ジェラート・コロッセオの客引き＝mcafe/mshop、ホテル2＝mhotel、メトロの改札＝mtaxi）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（`seq=1`）。改札は `tod_data.HUB_TABLES['rom_train1']` を配列に。
+- 任意9件は `rom_x_*`。地図の寄り道7か所（mforum・mmouth・munder・mtrevi・mkey・mmarket・mterrace、`MOPT`、モード `opt`）。アテネと同じ作りで、GROUPS・REQ210・DEP210・ROM_IDS に入らない（`XTRA214`）。
+- 声：新しい19人は `voice_data.VOL_LATE` で割り当て順の最後に回した（他の都市の既存の声を動かさないため。st_ と同じ扱い）。
+- コンタクトシートはブラウザ不要の `tour-src/tests/rom_contact_sheet.py`（size237_harness.js の記録から組み立てる。スクリーンショットではない）。
+- 次回に回した8件：colo_queue・palatine_garden・pantheon_door・spanish_steps・vatican_line・airport_lounge・airport_gate・ev_pickpocket_warning。背景が足りない場面の一覧は報告書。
+- 注意：test_task217・test_task233・test_task235 はナイロビ・ドーハ・ロヴァニエミの到着後の光り方で、増量前のmain(3847552)でも同じ項目が落ちる。
+
 ## 今回（12/16・アテネのボリューム増量）17件→36件（ロヴァニエミと同じ）
 - 詳しくは `docs/pm/deliverables/ath-volume-report-v1.md`。台本は `tour-src/ath_vol_data.py`（`ath_data.add` の最後で読み込む）。
 - 差替6件（タベルナ ath_cafe2〜4・ホテル ath_hotel2〜3・地下鉄 ath_transit2）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（1回目は今のまま・`seq=1` で順に出る）。地下鉄は時間帯表(`tod_data.HUB_TABLES['ataxi']`)の値を配列にし、`TOD.res` が「いちばん見ていない場面」を選ぶ。

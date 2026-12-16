@@ -146,8 +146,8 @@ var TRIP=(function(){
   nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1']],   /* 100: ニューヨーク到着(飛行機・米国の入国審査(CBP)あり。入国審査→荷物→税関→タクシー。順に開く) */
   nyc_city:[['nyc_cafe1'],['nyc_shop1'],['nyc_hotel1']],   /* 100: ニューヨークの街(デリ・おみやげ屋・ホテル) */
   nyc_dep:[['nyc_dep_board1'],['nyc_dep_ticket1'],['nyc_dep_gate1']],   /* 100: ニューヨークの出発(ホノルル行きの国内線。出国審査なし。案内板→チェックイン→保安検査。順に開く) */
-  rom_arr:[['rom_bag1'],['rom_info1'],['rom_taxi1','rom_train1']],   /* 094: ローマ到着(入国審査なし=シェンゲン圏内。荷物・客引き・タクシー・空港電車) */
-  rom_city:[['rom_cafe1'],['rom_shop1'],['rom_hotel1']],   /* 094: ローマの街(ジェラテリア・おみやげ屋・ホテル) */
+  rom_arr:[['rom_bag1'],['rom_info1'],['rom_taxi1','rom_train1','rom_metro_validate']],   /* 094: ローマ到着(入国審査なし=シェンゲン圏内。荷物・客引き・タクシー・空港電車) */
+  rom_city:[['rom_cafe1','rom_trat_1','rom_trat_neighbor','rom_trat_bill','rom_bar_standing','rom_bar_coperto','rom_trevi_gelato'],['rom_shop1','rom_colo_guide'],['rom_hotel1','rom_hotel_breakfast','rom_hotel_checkout']],   /* 094: ローマの街(ジェラテリア・おみやげ屋・ホテル) */
   rom_dep:[['rom_dep_ticket1'],['rom_dep_platform1'],['rom_dep_train1']],   /* 094: ローマの出発(鉄道。切符の窓口→発車標とホーム→車内。順に開く。ミラノで1回乗り換え) */
   zur_arr:[['zur_arr1'],['zur_locker1'],['zur_tram1'],['zur_info1']],   /* 096: チューリッヒ到着(鉄道・審査なし。ローマ出発 rom_dep_* の次) */
   zur_city:[['zur_cafe1'],['zur_shop1'],['zur_hotel1']],   /* 096: チューリッヒの街(カフェ・おみやげ屋・ホテル) */
@@ -1067,7 +1067,7 @@ var TRIP=(function(){
     ・終えるまで、その都市の街のスポットは開かない: 街の組(REQ210 の到着以外)と、組を持たない街の場所(XTRA214: ホテルのロビーと部屋・英会話カフェ・英語スクール・崖のトランポリン)。
     ・終えたら街は全部開く(210 の決まり)。出発(DEP210)は今までどおり(必須を全部終えたら。出発の日は必須が残っていても進める)。
     ・チェックモード(__CHK)は全部開く。旅の外(券を買う前)・羽田は何も変えない。スター券だけ(oneworld は2周目用で今までどおり=到着の日と街の日が別の日なので、到着を終えないと街の日が来ない) */
- var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',aacro:'ATH',aplaka:'ATH',alyca:'ATH',amarket:'ATH',afredo:'ATH',aroof:'ATH',romschool:'FCO',zurschool:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
+ var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',aacro:'ATH',aplaka:'ATH',alyca:'ATH',amarket:'ATH',afredo:'ATH',aroof:'ATH',romschool:'FCO',mforum:'FCO',mmouth:'FCO',munder:'FCO',mtrevi:'FCO',mkey:'FCO',mmarket:'FCO',mterrace:'FCO',zurschool:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
  /* その都市の到着の手続きがまだ残っているか(残っていれば街は閉じる) */
  function arrPending214(code){
   try{var s=S();if(s.tk!=='star'||!has(ARRGRP,code))return false;if(typeof window!=='undefined'&&window.__CHK)return false;

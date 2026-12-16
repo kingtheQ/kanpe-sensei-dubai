@@ -268,6 +268,8 @@ PASS1_OLD = ('hnl:h_bagst', 'bkk:b_guide')
 VOICE_PASS1 = {'hnl:h_bagst': 'm', 'bkk:b_guide': 'm',
                'rvn:r_ck1': 'f', 'rvn:r_ck2': 'm', 'rvn:r_wifi': 'm', 'rvn:r_stop': 'f', 'rvn:r_hfront': 'f',
                'lon:l_front': 'm', 'lon:l_info': 'm', 'lon:l_cafe': 'm', 'lon:l_ck': 'm'}
+# 2026-12-16 ローマのボリューム増量で足した話者(19人)。最後に声を決める(LATE)ので、前からいる話者(ほかの都市も)の声は玉突きで動かない。隣り合う場面の重なりは今までどおり避ける
+VOL_LATE = frozenset(['rom:m_trat', 'rom:m_neighbor', 'rom:m_bill', 'rom:m_barista', 'rom:m_bar2', 'rom:m_gelato2', 'rom:m_guide', 'rom:m_bfast', 'rom:m_checkout', 'rom:m_metro', 'rom:m_forum', 'rom:m_walk', 'rom:m_coin', 'rom:m_coin2', 'rom:m_mouth', 'rom:m_under', 'rom:m_keyhole', 'rom:m_market', 'rom:m_terrace'])
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
@@ -341,7 +343,7 @@ def build_map(D, table=None, sp_info=None, order=None):
     used_n, used_g = collections.Counter(), collections.Counter()
     # 2周目は、タスク156までの2人(PASS1_OLD)を先に、2026-12-15のキング指摘で足した話者をあとに。足した話者の1周目は従来どおりの性別なので、先の2人の声は今までと同じになる(玉突きを起こさない)
     finals = [k for k in order_keys if k in VOICE_PASS1 and k in PASS1_OLD] + [k for k in order_keys if k in VOICE_PASS1 and k not in PASS1_OLD]
-    LATE = set(k for k in order_keys if rows[k]['sp'].startswith('st_'))   # 雑談の知らない人(タスク雑談): 最後に決める。前からいる話者の声を玉突きで動かさない
+    LATE = set(k for k in order_keys if rows[k]['sp'].startswith('st_') or k in VOL_LATE)   # 雑談の知らない人(タスク雑談)・ボリューム増量であとから足した話者(VOL_LATE): 最後に決める。前からいる話者の声を玉突きで動かさない
     def _assign(key, final):
         r = rows[key]; sp, country = r['sp'], r['country']
         if final and key not in out: return

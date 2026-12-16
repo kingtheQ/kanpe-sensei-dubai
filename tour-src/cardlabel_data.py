@@ -223,6 +223,25 @@ rom_hotel1:3 dine | dining=Dining room | room=Room
 rom_dep_ticket1:2 ask | use=Use it? | seat=Seat
 rom_dep_platform1:2 transit | zurich=Zurich | milan=Milan
 rom_dep_train1:2 luggage | up=Overhead | help=Help me
+rom_trat_1:1 order | carb=Carbonara | cacio=Cacio e pepe
+rom_trat_neighbor:2 chat | first=First time | again=Came before
+rom_trat_bill:1 order | sweet=Tiramisu | bill=Bill
+rom_bar_standing:2 order | cream=Cream | plain=Plain
+rom_bar_coperto:2 plan | sit=Sit | stand=Stand
+rom_trevi_gelato:2 order | cone=Cone | cup=Cup
+rom_colo_guide:2 chat | map=Have a map | photo=No photo
+rom_hotel_breakfast:1 order | capp=Cappuccino | tea=Tea
+rom_hotel_checkout:2 luggage | keep=Keep bags | take=Take bags
+rom_metro_validate:2 ask | line=Change lines | tap=Tap card
+rom_x_forum_view:2 plan | photo=Photo | look=Just look
+rom_x_evening_walk:2 ask | fountain=Fountain | hotel=Hotel
+rom_x_trevi_coin:3 plan | yes=Throw | later=Later
+rom_x_ev_lulu_coin:3 chat | back=Come back | pasta=Pasta
+rom_x_mouth_truth:3 chat | true=True | lie=Brave face
+rom_x_underground:2 chat | see=I see it | where=Where?
+rom_x_keyhole:2 plan | look=Look | lulu=Lulu first
+rom_x_market_testaccio:1 order | cheese=Cheese | tomato=Tomato
+rom_x_hotel_terrace:2 order | tea=Tea | no=Just look
 zur_arr1:3 transit | stop=Tram stop | machine=Ticket machine
 zur_locker1:2 shop | large=Large | medium=Medium
 zur_tram1:2 doc | here=Machine | app=Phone

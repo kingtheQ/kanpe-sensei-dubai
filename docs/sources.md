@@ -242,3 +242,7 @@
 ## タスク（アテネのボリューム増量、2026-12-16確認・調査メモ経由）
 - アクロポリス博物館（一般20ユーロ・割引10ユーロ）: https://www.theacropolismuseum.gr/en/plan-your-visit
 - アクロポリス入場券（時間指定・一般30ユーロ・割引15ユーロ）・リカヴィトス277m・中央市場1884年開業・アナフィオティカ: 調査メモ `docs/pm/deliverables/volume-research-v1/ath.md` の出典を参照
+
+## タスク（ローマのボリューム増量、2026-12-16確認）
+- ATAC の切符 BIT（乗る前に刻印・100分有効・メトロの乗り換えは1回の乗車扱い・カードのタッチでも乗れる）: https://www.atac.roma.it/en/tickets-and-passes/bit
+- コロッセオは時間指定の入場（colosseo.it）: 調査メモ `docs/pm/deliverables/volume-research-v1/rom.md` を参照。冬季の時間、トレヴィの泉・パンテオンの入場料、穴場の出典は未確認のため台詞に入れていない。

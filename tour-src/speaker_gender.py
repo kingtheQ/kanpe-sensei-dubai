@@ -535,6 +535,25 @@ SPEAKER_ART = {
     'rom:m_front': 'w-front-man-suit-1',
     'rom:m_tk': 'hexit-officer',
     'rom:m_board': 'o-front-officer-blue',
+    'rom:m_trat': 'w-front-man-suit-1',   # 2026-12-16 ローマ増量
+    'rom:m_neighbor': 't-backpacker-front',   # 2026-12-16 ローマ増量
+    'rom:m_bill': 'w-front-man-dashiki',   # 2026-12-16 ローマ増量
+    'rom:m_barista': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_bar2': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
+    'rom:m_gelato2': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
+    'rom:m_guide': 't-safari-front',   # 2026-12-16 ローマ増量
+    'rom:m_bfast': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_checkout': 'w-front-man-suit-1',   # 2026-12-16 ローマ増量
+    'rom:m_metro': 'o-front-officer-green-1',   # 2026-12-16 ローマ増量
+    'rom:m_forum': 't-backpacker-front',   # 2026-12-16 ローマ増量
+    'rom:m_walk': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
+    'rom:m_coin': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
+    'rom:m_coin2': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_mouth': 't-safari-front',   # 2026-12-16 ローマ増量
+    'rom:m_under': 'o-front-officer-green-1',   # 2026-12-16 ローマ増量
+    'rom:m_keyhole': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
+    'rom:m_market': 'w-front-man-dashiki',   # 2026-12-16 ローマ増量
+    'rom:m_terrace': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
     'zur:z_info': 'n145h56-z_info',
     'zur:z_locker': 'n145h56-z_locker',
     'zur:z_tram': 'n145h56-z_tram',
@@ -737,6 +756,25 @@ SPEAKER_CODE = {
     'rom:m_driver': ('m', 'p'),
     'rom:m_pax': ('m', 'p'),
     'rom:m_cond': ('m', 'h'),
+    'rom:m_trat': ('m', 'v'),
+    'rom:m_neighbor': ('m', 'v'),
+    'rom:m_bill': ('m', 'v'),
+    'rom:m_barista': ('f', 'v'),
+    'rom:m_bar2': ('f', 'v'),
+    'rom:m_gelato2': ('f', 'v'),
+    'rom:m_guide': ('m', 'v'),
+    'rom:m_bfast': ('f', 'v'),
+    'rom:m_checkout': ('m', 'v'),
+    'rom:m_metro': ('m', 'v'),
+    'rom:m_forum': ('m', 'v'),
+    'rom:m_walk': ('f', 'v'),
+    'rom:m_coin': ('f', 'v'),
+    'rom:m_coin2': ('f', 'v'),
+    'rom:m_mouth': ('m', 'v'),
+    'rom:m_under': ('m', 'v'),
+    'rom:m_keyhole': ('f', 'v'),
+    'rom:m_market': ('m', 'v'),
+    'rom:m_terrace': ('f', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),

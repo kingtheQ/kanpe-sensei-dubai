@@ -112,6 +112,8 @@ PLACE = {
     # ローマ
     'mbag': 'rom-terminal', 'minfo': 'rom-terminal', 'mtaxi': 'rom-street',
     'mcafe': 'rom-street', 'mshop': 'rom-street', 'mhotel': 'room',
+    # 2026-12-16 ローマ増量の寄り道(既存の音を使う。新しい音は作っていない)
+    'mforum': 'rom-street', 'mmouth': 'rom-street', 'munder': 'room', 'mtrevi': 'rom-street', 'mkey': 'rom-street', 'mmarket': 'rom-street', 'mterrace': 'rom-street',
     'mdtick': 'rom-station', 'mdplat': 'rom-station', 'mdtrain': 'train', 'romschool': 'classroom',
     # チューリッヒ
     'zarr': 'zur-station', 'zlock': 'zur-station', 'ztram': 'zur-street', 'zinfo': 'zur-station',
