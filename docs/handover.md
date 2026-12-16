@@ -16,6 +16,15 @@
 - 新規：`tour-src/stalk.js`・`stalk_data.py`・`stalk_trouble.py`、テスト `tests/test_stalk.py`（`stalk_harness.js`）。変更：`build.py`・`data.py`・`trip.js`・`freetalk.js`（startStranger）・`cafe242.js`・`crystal.js`・`speaker_gender.py`・`voice_data.py`（知らない人 `st_<都市>` の声は最後に決める＝今までの声は変えない）・`relay/worker.js`（知らない人の役。**Cloudflare への反映はキングの手作業**、反映までは先生の役で返事）。
 - 条件つき：新しく言う語は今の数え方で +431種類（設計の +600 は数え方がちがう）、お金の困りごとは入れていない、知らない人14人の絵とチューリッヒのベンチの背景は art-fix-list の st-1〜14。報告：`docs/pm/deliverables/smalltalk-build-report-v1.md`。参考にしたURL：なし（資料は smalltalk-research-v1・experience-research-v2 の中の出典）。
 
+## 今回（12/16・タスク250）ロヴァニエミの背景4枚（保安検査場・ギフトショップ・Ahkio・出発ゲート）を本編に入れた
+- 決まったこと: おちゃの完成素材は加工しない(7枚を tour/assets/art/ にそのまま置き、画素のハッシュを tests/fixtures/rovaniemi-bg1216-hash.json で固定)。コード描画(BGS.rsec/rshop/rahk/rgate)には戻らない(ART.rsec/rshop/rahk/rgate に結んだ)。
+- 別素材の重ね方(art.js の ovl): トレーとバッグ=ベルトの上を流れて機械の口(x=700)で消える / サーモンスープ=Ahkioのカウンターの上(湯気だけ揺れる) / 雪=窓ガラスの外側だけ(型紙 rovaniemi-gate-snow-glassmask.png を背景から作った。素材の雪は無加工)。
+- 足もと: 実測の壁と床の境 736/726/771/736 の +6px(742/732/778/742)。頭の大きさ: スタッフ頭142px ÷ キング頭140px = 1.02。
+- 参考にしたもの: 添付 zip の README-指示書.md(URLなし)・docs/rules.md・docs/pm/DECISIONS.md(タスク250)。
+- キングのルール(新しい決定): なし(既存のルールどおり)。
+- 未確認: 実機(Android)での見え方・マイク・実機の声。
+- 次の候補: スタッフの絵を、背景の雰囲気に合わせた専用の絵にする(いまは既存の頭114pxの係員の絵を流用)/ 整数倍でない倍率(1.25)の絵を整数倍にそろえるか(タスク248の未決の続き)/ 床の市松が「もっと平らに」なら、おちゃへ(Claudeは背景を加工しない)。
+
 ## 今回（12/16・タスク248）人物のドットが、アップで崩れて見える問題を直した
 - キングの指摘：キング・ルル・スタッフをアップにするとドットが崩れて見える。→ 人物は拡大でぼかさず、粒を潰さない表示にする。全場面で同じ基準か確認し、外れる場面を一覧にする。恒常テストを足す。背景は触らない。
 - 原因（実測）：人物は #sceneA（1536×960）に NEAREST で描かれていた（全1032場面・人物の描き20422回、すべて平滑化オフ）のに、#sceneA の表示だけ image-rendering:auto（=ぼかす）だった。修正＝ `tour-src/build.py` の FULLBLEED_CSS で #sceneA に pixelated（全13都市ページに反映）。世界マップの「前回の最後の写真」（`world/index.html` の .cphoto）にも pixelated。
