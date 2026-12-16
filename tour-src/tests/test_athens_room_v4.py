@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """アテネのホテルの部屋 v4(2026-12-16。おちゃが実写真から描き直した完成素材)の常設テスト。使い方: python3 -I tour-src/tests/test_athens_room_v4.py
 (1) 素材: athens-hotel-v4.png(1536×960・無加工=sha256 固定)と athens-hotel-cloud.png(144×80・透過)が入っている
-(2) アテネの部屋を使う場面(ath_hotel1 チェックイン・ath_hotel2 朝食=朝・ath_hotel3 チェックアウト・ath_x_hotel_roof 屋上の人)は全部 ART.athhotel=v4。
+(2) アテネの部屋を使う場面は ath_hotel1(チェックイン)だけ=ART.athhotel=v4(2026-12-17: ath_hotel2 朝食・ath_hotel3 チェックアウト・ath_x_hotel_roof 屋上は、おちゃの別の完成背景に差し替え)。
     ソース(art.js・weather.js)にも全都市の生成ページにも、アテネの部屋の v1・v2 を指す箇所(背景・窓の連動)が残っていない。別の部屋絵・部屋の背景名(ahotel の BGS だけはコード描画の予備)を持たない
 (3) 足元: 3人(ルル・キング・係員4種)は足裏 y=850〜880(床の帯の上端 y≈840)。人物の大きさは他の都市と同じ決め方のまま(by だけ変えた)=キングの頭が他の都市の部屋と同じ倍率
 (4) 画面(ヘッドレス): 背景は v4 そのもの(人と窓の外以外は画素が同じ)。窓の外の雲は窓のガラス(x440〜712・y262〜562)の中だけを動き、窓の外は動かない・時間で位置が変わる。
@@ -45,8 +45,8 @@ for p in pages:
     if 'athens-hotel-v4.png' not in t and "ART.athhotel" in t: left.append(p + '(v4 なし)')
 chk('全ページ(%d)に、アテネの部屋の v1・v2 を指す背景・窓の連動が残っていない(アルバム用の旧い記録の名前の文字だけは別)' % len(pages), not left, left)
 ath = open(os.path.join(ROOT, 'tour/athens/index.html'), encoding='utf-8').read()
-m = re.search(r"if\(v==='ath_hotel1'\|\|v==='ath_hotel2'\|\|v==='ath_hotel3'\|\|v==='ath_x_hotel_roof'\)return'athhotel'", ath)
-chk('アテネの部屋の4場面(ath_hotel1/2/3・ath_x_hotel_roof)は artIdFor で athhotel(1つの部屋絵)に結ばれる', m is not None)
+m = re.search(r"if\(v==='ath_hotel1'\)return'athhotel'", ath)   # 2026-12-17: 朝食・チェックアウト・屋上は、おちゃの別の完成背景(athbfast・athlobby・athroof。test_ath_rome_bg1217.py)に差し替わった
+chk('アテネの部屋 v4 の場面は ath_hotel1(チェックイン)。artIdFor で athhotel に結ばれる(朝食・チェックアウト・屋上は 2026-12-17 に別の完成背景へ)', m is not None)
 # アテネの全場面のうち、部屋の絵を使うのは athhotel だけ(ほかの art は街・到着・出発)
 others = [k for k in re.findall(r"ART\.(\w+)=\{bg:'(athens-[a-z]+-v\d+\.png)'", ath) if 'hotel' in k[1]]
 chk('アテネの ART で hotel の絵を持つのは athhotel(v4)だけ', others == [('athhotel', 'athens-hotel-v4.png')], others)
@@ -76,7 +76,7 @@ def diff_box(a, b, box, thr=24):   # box 内で画素が違う点の (最小y, �
     return (min(ys), max(ys), len(ys)) if ys else (None, None, 0)
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
-    for v in ['ath_hotel1', 'ath_hotel2', 'ath_hotel3', 'ath_x_hotel_roof']:
+    for v in ['ath_hotel1']:   # 2026-12-17: ath_hotel2(朝食)・ath_hotel3(チェックアウト)・ath_x_hotel_roof(屋上)は別の完成背景に差し替え済み
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
         pg = ctx.new_page(); pg.route(re.compile(r'/tour/athens/index\.html(\?.*)?$'), hooked)
         pg.goto(base + '/tour/athens/index.html?check=1'); pg.wait_for_timeout(1000)
