@@ -145,6 +145,171 @@
     return { pcm: y, rate: REF_RATE, sec: y.length / REF_RATE, factor: factor };
   }
 
+
+  // ---- 速さをそろえる（声を作ったあとで、間と長さで毎分◯語に寄せる）2026-12-16 追加 ----
+  // ねらい：手本をゆっくりにするだけでは毎分131〜254語とばらつく（キングの実機計測）。
+  // 声を作ったあとに、①前後の無音を除いた「話している長さ」で速さを測り、②文の中の間を少し長くし、
+  // ③それでも速いぶんだけ音の高さを変えずに伸ばす。遅すぎる・作られた感じを避けるため伸ばしは1.25倍まで。
+  var PACE_TARGETS = [0, 140, 150, 160, 175];   // 0 = そろえない
+  var PACE_DEFAULT = 150;
+  var PACE_MAX_STRETCH = 1.25;   // これ以上伸ばすと声がにごりやすい（WSOLA の目安）
+  var PACE_GAP_ADD = 0.18;       // 1つの間に足す無音の上限（秒）
+  var PACE_GAP_MIN = 0.06;       // これより長い無音を「間」とみなす（秒）
+
+  // 20ms ごとの音の強さ（RMS）
+  function frameRms(x, sr, ms) {
+    var F = Math.max(1, Math.round(sr * (ms || 20) / 1000)), n = Math.ceil(x.length / F), r = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var a = i * F, b = Math.min(x.length, a + F), s = 0;
+      for (var j = a; j < b; j++) s += x[j] * x[j];
+      r[i] = Math.sqrt(s / Math.max(1, b - a));
+    }
+    return { r: r, F: F };
+  }
+  // 話している部分（前後の無音を除いた範囲）と、その中の間
+  function speechMap(x, sr, th) {
+    th = th == null ? 0.01 : th;
+    var fr = frameRms(x, sr, 20), r = fr.r, F = fr.F, a = 0, b = r.length - 1;
+    while (a < r.length && r[a] < th) a++;
+    while (b > a && r[b] < th) b--;
+    if (a >= r.length) return { start: 0, end: 0, sec: 0, gaps: [] };
+    var gaps = [], g = -1, minF = Math.ceil(PACE_GAP_MIN * 1000 / 20);
+    for (var i = a; i <= b + 1; i++) {
+      var quiet = i <= b && r[i] < th;
+      if (quiet && g < 0) g = i;
+      if (!quiet && g >= 0) { if (i - g >= minF) gaps.push([g * F, i * F]); g = -1; }
+    }
+    var start = a * F, end = Math.min(x.length, (b + 1) * F);
+    return { start: start, end: end, sec: (end - start) / sr, gaps: gaps };
+  }
+  function speechWpm(x, sr, words) { var m = speechMap(x, sr); return wpm(m.sec * 1000, words); }
+
+  function concat(list) {
+    var n = 0, i; for (i = 0; i < list.length; i++) n += list[i].length;
+    var y = new Float32Array(n), o = 0; for (i = 0; i < list.length; i++) { y.set(list[i], o); o += list[i].length; }
+    return y;
+  }
+  // 毎分 target 語に寄せる。遅い声は速くしない。戻り値の pcm は前後に少しだけ余白を残す
+  function paceOut(x, sr, words, target, opt) {
+    opt = opt || {};
+    var maxS = opt.maxStretch || PACE_MAX_STRETCH, gapAdd = opt.gapAdd == null ? PACE_GAP_ADD : opt.gapAdd;
+    var m = speechMap(x, sr), before = wpm(m.sec * 1000, words);
+    var lead = Math.floor(sr * 0.05), tail = Math.floor(sr * 0.15);
+    var res = { before: before, after: before, stretch: 1, pauseAddMs: 0, speechSec: m.sec };
+    if (!(m.sec > 0) || !(words > 0)) { res.pcm = Float32Array.from(x); return res; }
+    var body = x.subarray ? x.subarray(m.start, m.end) : x.slice(m.start, m.end);
+    target = Number(target);
+    if (!(target > 0) || !(before > target)) {
+      res.pcm = concat([new Float32Array(lead), body, new Float32Array(tail)]);
+      return res;
+    }
+    var want = words * 60 / target, cur = m.sec;
+    // ② 間を長くする（全部の間に同じだけ足す。1つ PACE_GAP_ADD 秒まで）
+    var ng = m.gaps.length, perGap = ng ? Math.min(gapAdd, Math.max(0, want - cur) / ng) : 0;
+    var gapOrig = 0; for (var gi = 0; gi < ng; gi++) gapOrig += (m.gaps[gi][1] - m.gaps[gi][0]) / sr;
+    var voiced = Math.max(1e-6, cur - gapOrig);   // 声が出ている部分だけを伸ばす
+    // ③ 残りを伸ばす（1.25倍まで）。区切りごとに伸ばし、間の無音は伸ばさずに足す
+    var f = Math.min(maxS, Math.max(1, (want - gapOrig - perGap * ng) / voiced));
+    var parts = [new Float32Array(lead)], pos = m.start, gapSec = 0;
+    for (var i = 0; i < ng; i++) {
+      var g0 = m.gaps[i][0], g1 = m.gaps[i][1];
+      parts.push(stretch(x.subarray ? x.subarray(pos, g0) : x.slice(pos, g0), sr, f));
+      var len = (g1 - g0) + Math.round(perGap * sr);
+      parts.push(new Float32Array(len)); gapSec += len / sr;
+      pos = g1;
+    }
+    parts.push(stretch(x.subarray ? x.subarray(pos, m.end) : x.slice(pos, m.end), sr, f));
+    parts.push(new Float32Array(tail));
+    var y = concat(parts);
+    var outSec = (y.length - lead - tail) / sr;
+    res.pcm = y; res.stretch = Math.round(f * 100) / 100; res.pauseAddMs = Math.round(perGap * ng * 1000);
+    res.after = wpm(outSec * 1000, words);
+    return res;
+  }
+
+  // ---- 流しながら鳴らす（実験）2026-12-16 追加 ----
+  // 声は少しずつ（約1秒ごと）できる。作る速さが鳴らす速さより遅いと、すぐ鳴らすと途中で止まる。
+  // rtf = 作る時間 ÷ 声の長さ（キングの実機で約2.4〜2.5）。slow = 速さをそろえて長くなった倍率。
+  // 途中で止まらない最短の待ち時間 ≒ 声の長さ × (rtf − slow)。
+  function streamLeadMs(estSec, rtf, slow, firstMs) {
+    var need = Math.max(0, estSec * ((rtf > 0 ? rtf : 2.5) - (slow > 0 ? slow : 1))) * 1000;
+    return Math.round(Math.max(firstMs || 0, need + (need > 0 ? 300 : 0)));
+  }
+  // 鳴らす計画のまねごと：chunks = [{at:届いた時刻ms, sec:長さ}]。startMs から順に鳴らし、届いていなければ止まる
+  function streamSim(chunks, startMs) {
+    var t = null, stalls = 0, stallMs = 0;
+    for (var i = 0; i < chunks.length; i++) {
+      var c = chunks[i];
+      if (t === null) t = Math.max(startMs || 0, c.at);
+      else if (c.at > t) { stalls++; stallMs += c.at - t; t = c.at; }
+      t += c.sec * 1000;
+    }
+    return { startMs: chunks.length ? Math.max(startMs || 0, chunks[0].at) : 0, endMs: t || 0, stalls: stalls, stallMs: Math.round(stallMs) };
+  }
+
+  // 途中で止まらない最短の鳴り始め（ms）：i番目が届く時刻 − それより前の長さの合計、の最大
+  function streamMinStart(chunks) {
+    var s = 0, acc = 0;
+    for (var i = 0; i < chunks.length; i++) { s = Math.max(s, chunks[i].at - acc); acc += chunks[i].sec * 1000; }
+    return Math.round(s);
+  }
+
+  // 少しずつ届く音を、音の高さを変えずに伸ばす（stretch と同じ計算を、届いたぶんずつ行う）
+  function StreamStretch(sr, factor) {
+    this.sr = sr; this.f = Number(factor) > 0 ? Number(factor) : 1;
+    this.N = Math.max(64, Math.round(sr * 0.03)) & ~1; this.Hs = this.N >> 1; this.Ha = this.Hs / this.f;
+    this.tol = Math.max(8, Math.round(sr * 0.01));
+    this.x = new Float32Array(0); this.k = 0; this.prev = 0; this.emitted = 0;
+    this.y = new Float32Array(0); this.w = new Float32Array(0);
+    this.win = new Float32Array(this.N);
+    for (var i = 0; i < this.N; i++) this.win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / this.N);
+  }
+  StreamStretch.prototype._grow = function (n) {
+    if (this.y.length >= n) return;
+    var m = Math.max(n, this.y.length * 2 || 4096), y = new Float32Array(m), w = new Float32Array(m);
+    y.set(this.y); w.set(this.w); this.y = y; this.w = w;
+  };
+  StreamStretch.prototype._frames = function (final) {
+    var N = this.N, x = this.x;
+    for (;;) {
+      var target = Math.round(this.k * this.Ha), out = this.k * this.Hs;
+      if (final) { if (out >= Math.round(x.length * this.f)) break; }
+      else if (target + this.tol + N > x.length || this.prev + this.Hs + N > x.length) break;
+      var best = target;
+      if (this.k > 0) {
+        var nat = this.prev + this.Hs, bestC = -Infinity;
+        for (var d = -this.tol; d <= this.tol; d += 2) {
+          var c = 0, st = target + d;
+          if (st < 0 || st + N > x.length) continue;
+          for (var j = 0; j < N; j += 2) c += x[st + j] * (x[nat + j] || 0);
+          if (c > bestC) { bestC = c; best = st; }
+        }
+      }
+      if (best + N > x.length) best = Math.max(0, x.length - N);
+      this._grow(out + N);
+      for (var m = 0; m < N; m++) { this.y[out + m] += (x[best + m] || 0) * this.win[m]; this.w[out + m] += this.win[m]; }
+      this.prev = best; this.k++;
+    }
+  };
+  StreamStretch.prototype._take = function (upto) {
+    var n = Math.max(0, upto - this.emitted), z = new Float32Array(n);
+    for (var q = 0; q < n; q++) { var i = this.emitted + q; z[q] = this.w[i] > 1e-3 ? this.y[i] / this.w[i] : 0; }
+    this.emitted += n; return z;
+  };
+  // 届いた音を入れて、もう変わらない部分を返す
+  StreamStretch.prototype.push = function (a) {
+    if (Math.abs(this.f - 1) < 1e-3) return Float32Array.from(a);
+    var x = new Float32Array(this.x.length + a.length); x.set(this.x); x.set(a, this.x.length); this.x = x;
+    this._frames(false);
+    return this._take(this.k * this.Hs);   // 次の区切りの書き出し位置より前は、もう足されない
+  };
+  // 最後に残りを全部返す（長さは offline の stretch と同じになる）
+  StreamStretch.prototype.end = function () {
+    if (Math.abs(this.f - 1) < 1e-3) return new Float32Array(0);
+    this._frames(true);
+    return this._take(Math.round(this.x.length * this.f));
+  };
+
   // 実機の計測結果を、コピーして送れる文字にする（声や文は入れない。数字と端末の情報だけ）
   function summaryText(runs, env) {
     runs = runs || []; env = env || {};
@@ -158,6 +323,11 @@
       if (m.audioSec > 0) parts.push('声の長さ ' + m.audioSec.toFixed(1) + '秒');
       if (m.wpm > 0) parts.push('毎分' + Math.round(m.wpm) + '語');
       if (m.stretch) parts.push('手本×' + m.stretch);
+      if (m.wpmSpeech > 0) parts.push('話している部分だけで毎分' + Math.round(m.wpmSpeech) + '語');
+      if (m.pace > 0) parts.push('そろえた後 毎分' + Math.round(m.wpmOut) + '語（伸ばし×' + m.paceStretch + '・間+' + m.pauseAddMs + 'ms）');
+      if (m.rtf > 0) parts.push('作る時間÷声の長さ ' + m.rtf);
+      if (m.simNow) parts.push('すぐ流したら途中で止まる ' + m.simNow.stalls + '回 ' + fmtMs(m.simNow.stallMs) + '・止まらない最短の鳴り始め ' + fmtMs(m.simMinStartMs));
+      if (m.stream) parts.push('流しながら：鳴り始め ' + fmtMs(m.stream.waitMs) + '・途中で止まった ' + m.stream.stalls + '回 ' + fmtMs(m.stream.stallMs));
       L.push((i + 1) + '回目：' + parts.join('、'));
     });
     return L.join('\n');
@@ -180,6 +350,10 @@
     if (m.audioSec > 0) out.push('英語の声の長さ：' + m.audioSec.toFixed(1) + '秒');
     if (m.genMs > 0 && m.audioSec > 0) out.push('作る速さ：実時間の' + (m.audioSec / (m.genMs / 1000)).toFixed(2) + '倍');
     if (m.wpm > 0) out.push('話す速さ：毎分' + Math.round(m.wpm) + '語' + (m.rate < 1 ? '（毎分' + m.target + '語に落として鳴らす）' : ''));
+    if (m.wpmSpeech > 0) out.push('話している部分だけの速さ：毎分' + Math.round(m.wpmSpeech) + '語（前後の無音を除く）');
+    if (m.pace > 0) out.push('速さをそろえた後：毎分' + Math.round(m.wpmOut) + '語（目標' + m.pace + '、伸ばし×' + m.paceStretch + '、間を' + m.pauseAddMs + 'ms足した）');
+    if (m.simNow) out.push('流しながら鳴らした場合（計算）：最初の音ですぐ鳴らすと途中で' + m.simNow.stalls + '回止まる（合計' + fmtMs(m.simNow.stallMs) + '）。止まらずに鳴らすには ' + fmtMs(m.simMinStartMs) + ' 待つ');
+    if (m.stream) out.push('流しながら鳴らす：ボタンから鳴り始めまで ' + fmtMs(m.stream.waitMs) + '、途中で止まった ' + m.stream.stalls + '回（合計' + fmtMs(m.stream.stallMs) + '）');
     if (m.cached) out.push('（声のしくみ・手本は前の分を使った）');
     return out;
   }
@@ -203,6 +377,9 @@
     cleanJa: cleanJa, cleanEn: cleanEn, wordsOf: wordsOf, wpm: wpm, clampWpm: clampWpm, fitRate: fitRate,
     pickEngine: pickEngine, refCheck: refCheck, trimSilence: trimSilence, report: report, fmtMs: fmtMs,
     STRETCHES: STRETCHES, STRETCH_DEFAULT: STRETCH_DEFAULT, REF_RATE: REF_RATE,
-    resample: resample, stretch: stretch, prepRef: prepRef, summaryText: summaryText
+    resample: resample, stretch: stretch, prepRef: prepRef, summaryText: summaryText,
+    PACE_TARGETS: PACE_TARGETS, PACE_DEFAULT: PACE_DEFAULT, PACE_MAX_STRETCH: PACE_MAX_STRETCH, PACE_GAP_ADD: PACE_GAP_ADD,
+    speechMap: speechMap, speechWpm: speechWpm, paceOut: paceOut, concat: concat,
+    streamLeadMs: streamLeadMs, streamSim: streamSim, streamMinStart: streamMinStart, StreamStretch: StreamStretch
   };
 });

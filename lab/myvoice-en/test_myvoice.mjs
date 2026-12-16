@@ -305,4 +305,91 @@ await t('声のファイル・録音・鍵を置いていない', () => {
   for (const [f, s] of Object.entries(src)) assert.ok(!/(api[_-]?key|secret|token)\s*[:=]\s*['"][A-Za-z0-9_\-]{12,}/i.test(s), f);
 });
 
+// ---- 速さをそろえる・流しながら鳴らす（2026-12-16 追加） ----
+const SR = 24000;
+const tone = (sec, f = 200, amp = 0.5) => { const n = Math.round(sec * SR), x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = amp * Math.sin(2 * Math.PI * f * i / SR) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 4 * i / SR)); return x; };
+const sil = (sec) => new Float32Array(Math.round(sec * SR));
+const crossings = (x) => { let c = 0; for (let i = 1; i < x.length; i++) if ((x[i - 1] < 0) !== (x[i] < 0)) c++; return c; };
+const phrase = (lead, trail) => MV.concat([sil(lead), tone(1.2), sil(0.12), tone(1.0), sil(0.2), tone(0.8), sil(trail)]);
+await t('speechMap: 前後の無音を除き、文の中の間を見つける', () => {
+  const m = MV.speechMap(phrase(0.4, 0.5), SR);
+  assert.ok(Math.abs(m.sec - 3.32) < 0.03, m.sec);
+  assert.equal(m.gaps.length, 2);
+});
+await t('speechWpm: 前後の無音の長さが違っても速さは2%以内（短い文のばらつき対策）', () => {
+  const a = MV.speechWpm(phrase(0.05, 0.05), SR, 12), b = MV.speechWpm(phrase(0.6, 0.9), SR, 12);
+  assert.ok(Math.abs(a - b) / a < 0.02, a + ' ' + b);
+  assert.ok(MV.wpm(phrase(0.6, 0.9).length / SR * 1000, 12) < a * 0.8);   // 全体の長さで割ると遅く出てしまう
+});
+await t('paceOut: 毎分約217語を150に寄せる。伸ばしは1.25倍まで・間は1つ0.18秒まで・目標より遅くしない', () => {
+  const x = phrase(0.4, 0.5);
+  const r = MV.paceOut(x, SR, 12, 150);
+  assert.ok(r.before > 210 && r.before < 225, r.before);
+  assert.ok(r.stretch <= MV.PACE_MAX_STRETCH + 1e-9);
+  assert.ok(r.pauseAddMs <= 2 * MV.PACE_GAP_ADD * 1000 + 1);
+  assert.ok(r.after >= 150 && r.after < r.before, r.after);
+  assert.ok(Math.abs(MV.speechWpm(r.pcm, SR, 12) - r.after) / r.after < 0.02);
+  const r2 = MV.paceOut(x, SR, 12, 175);
+  assert.ok(Math.abs(r2.after - 175) < 3, r2.after);     // 上限の中なら目標どおり
+});
+await t('paceOut: 遅い声は速くしない・目標0はそろえない・音の高さは変えない', () => {
+  const x = phrase(0.1, 0.1);
+  const slowR = MV.paceOut(x, SR, 8, 160);                // 毎分約145語
+  assert.equal(slowR.stretch, 1); assert.equal(slowR.pauseAddMs, 0);
+  const off = MV.paceOut(x, SR, 12, 0);
+  assert.equal(off.stretch, 1);
+  const one = tone(2), r = MV.paceOut(one, SR, 10, 240);  // 間のない1かたまり（毎分300語）
+  const per = (y) => crossings(y) / (y.length / SR);
+  assert.ok(Math.abs(per(r.pcm.subarray(1200, r.pcm.length - 3600)) - per(one)) / per(one) < 0.03);
+});
+await t('StreamStretch: 少しずつ入れても、まとめて伸ばしたのと同じ音になる', () => {
+  const x = phrase(0.2, 0.2);
+  for (const f of [1, 1.15, 1.25, 1.6]) {
+    for (const step of [1920 * 3, 1920 * 12, 777]) {
+      const ss = new MV.StreamStretch(SR, f), parts = [];
+      for (let i = 0; i < x.length; i += step) parts.push(ss.push(x.subarray(i, i + step)));
+      parts.push(ss.end());
+      const on = MV.concat(parts), off = MV.stretch(x, SR, f);
+      assert.equal(on.length, off.length, f + '/' + step);
+      let md = 0; for (let i = 0; i < on.length; i++) md = Math.max(md, Math.abs(on[i] - off[i]));
+      assert.ok(md < 1e-6, f + '/' + step + ' ' + md);
+    }
+  }
+});
+await t('streamSim / streamMinStart: 作るのが遅いと、すぐ鳴らすと止まる。最短の待ち時間なら止まらない', () => {
+  // 1秒分の声を2.5秒かけて作る（キングの実機に近い）。最初の音は約1秒
+  const ch = []; for (let i = 0; i < 6; i++) ch.push({ at: 1000 + i * 2500, sec: 1 });
+  const now = MV.streamSim(ch, 0);
+  assert.equal(now.stalls, 5);
+  const ms = MV.streamMinStart(ch);
+  assert.equal(ms, 8500);                                // 最後が届く13.5秒 − それより前の声5秒
+  assert.equal(MV.streamSim(ch, ms).stalls, 0);
+  // 1.6倍に伸ばすと待ち時間は短くなる
+  const ch2 = ch.map((c) => ({ at: c.at, sec: c.sec * 1.6 }));
+  assert.ok(MV.streamMinStart(ch2) < ms);
+  assert.equal(MV.streamSim(ch2, MV.streamMinStart(ch2)).stalls, 0);
+  // 見積もりの式：声の長さ×(作る倍率−伸ばし)＋余裕
+  assert.equal(MV.streamLeadMs(6, 2.5, 1, 1000), 9300);
+  assert.equal(MV.streamLeadMs(6, 0.5, 1, 800), 800);
+});
+await t('speak: 速さをそろえると再生は1倍・計算の結果が入る', async () => {
+  const tts = { sampleRate: 24000, async cloneVoice() { return 'v'; },
+    async generate(text, o) { o.onChunk(phrase(0.4, 0).subarray(0, 48000)); o.onChunk(phrase(0.4, 0.5).subarray(48000)); return { audioDuration: 4.22 }; } };
+  const r = await speak({ en: 'one two three four five six seven eight nine ten eleven twelve', makeTts: async () => tts, refPcm: new Float32Array(32000), refRate: 16000, refKey: 'p', state: {}, pace: 150 });
+  const m = r.metrics;
+  assert.equal(r.chunks.length, 1); assert.equal(r.rawChunks.length, 2);
+  assert.equal(m.rate, 1); assert.equal(m.pace, 150);
+  assert.ok(m.wpmSpeech > 210 && m.wpmOut >= 150 && m.wpmOut < m.wpmSpeech);
+  assert.ok(m.simNow && typeof m.simMinStartMs === 'number' && m.rtf >= 0);
+  const txt = MV.summaryText([m], {});
+  assert.ok(txt.includes('話している部分だけで毎分') && txt.includes('そろえた後'));
+  assert.ok(!txt.includes('one two'));                    // 文は入らない
+});
+await t('ページ：速さの目標と流しながら鳴らすの切りかえがある・保存の口は増やしていない', () => {
+  const h = src['index.html'];
+  assert.ok(h.includes('id="pace"') && h.includes('value="150" selected') && h.includes('id="stream"'));
+  assert.ok(h.includes('この声はAIで作りました。'));
+  assert.ok(!/download=|showSaveFilePicker|navigator\.share\(/.test(h));
+});
+
 console.log('myvoice tests OK (' + n + '/' + n + ')');

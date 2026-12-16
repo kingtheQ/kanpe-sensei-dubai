@@ -49,6 +49,15 @@ ul{padding-left:18px;font-size:13px}
 <h4>③ 自分の声で話す</h4>
 <label class="small" for="wpm">速さの上限：毎分 <span id="wpmv">165</span> 語（これより速い声だけ遅くする）</label>
 <input id="wpm" type="range" min="110" max="220" step="5" value="165" style="width:100%">
+<label class="small" for="pace">速さをそろえる（声を作ったあとで、間を少し長くし、音の高さを変えずに伸ばす。伸ばしは1.25倍まで）</label>
+<select id="pace">
+  <option value="0">そろえない（前のまま）</option>
+  <option value="140">毎分140語</option>
+  <option value="150" selected>毎分150語</option>
+  <option value="160">毎分160語</option>
+  <option value="175">毎分175語</option>
+</select>
+<label class="small"><input id="stream" type="checkbox" style="width:auto"> 流しながら鳴らす（実験：できた所から鳴らす。途中で止まった回数を数える）</label>
 <button id="go">自分の声で話す</button>
 <button id="again">▶ もう一度聞く</button>
 <button id="cmp">くらべる（手本「そのまま」と「ゆっくり」で1回ずつ作って聞く）</button>
@@ -250,15 +259,64 @@ function playLast() {
 let busy = false;
 function lock(on) { busy = on; for (const id of ['go', 'cmp', 'bench']) $(id).disabled = on; }
 // 1回分：日本語（英語の欄が空なら翻訳）→ 自分の声
-async function once({ en, stretch, translate }) {
+async function once({ en, stretch, translate, live }) {
   const enNow = translate ? '' : MV.cleanEn(en);
   const t = enNow ? null : await ensureTr();
   if (t && t.id === 'manual') throw new Error('manual');
-  return speak({
+  const pl = live ? livePlayer() : null;
+  const r = await speak({
     ja: $('ja').value, en: enNow, translator: t, makeTts,
     refPcm: ref.pcm, refRate: ref.sr, refKey: ref.key, refStretch: stretch, state,
-    targetWpm: $('wpm').value, onStage: (s) => say('stage', STAGE_TEXT[s] || s)
+    targetWpm: $('wpm').value, pace: $('pace').value,
+    onStage: (s) => { if (pl && s === 'generate') pl.mark(); say('stage', STAGE_TEXT[s] || s); },
+    onChunk: pl ? (a, meta) => pl.push(a, meta) : undefined
   });
+  if (pl) { r.metrics.stream = await pl.end(); last.rtf = r.metrics.rtf; last.wpmSpeech = r.metrics.wpmSpeech; last.words = r.metrics.words; }
+  return r;
+}
+
+/* ---- 流しながら鳴らす（実験）：届いた声を、前回の計測から決めた分だけ待ってから順に鳴らす ----
+   伸ばす倍率は前回の「話している部分の速さ」から決める（1.25倍まで）。途中で足りなくなったら止まった回数として数える。 */
+const last = { rtf: 0, wpmSpeech: 0, words: 0 };
+function livePlayer() {
+  const C = window.AudioContext || window.webkitAudioContext;
+  const ac = new C(); try { ac.resume(); } catch (e) {}
+  const p = Number($('pace').value) || 0;
+  const f = (p > 0 && last.wpmSpeech > p) ? Math.min(MV.PACE_MAX_STRETCH, last.wpmSpeech / p) : 1;
+  const words = MV.wordsOf($('en').value) || last.words || 8;
+  const natWpm = last.wpmSpeech || 200;
+  const lead = MV.streamLeadMs(words * 60 / natWpm, last.rtf || 2.5, f, 0);   // 前回の速さから見積もった待ち時間
+  let t0 = performance.now(); let ss = null, started = false, next = 0, stalls = 0, stallMs = 0, firstAt = -1;
+  const q = [];
+  const sched = (pcm) => {
+    if (!pcm.length) return;
+    const b = ac.createBuffer(1, pcm.length, 24000); b.copyToChannel(pcm, 0);
+    const src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination);
+    const nowT = ac.currentTime;
+    if (next && nowT > next + 0.02) { stalls++; stallMs += (nowT - next) * 1000; next = nowT + 0.03; }
+    if (!next) next = nowT + 0.03;
+    src.start(next); next += b.duration;
+  };
+  const flush = () => { started = true; while (q.length) sched(q.shift()); };
+  let timer = null;
+  return {
+    mark() { t0 = performance.now(); },   // 声を作り始めた時刻から数える
+    push(a) {
+      if (!ss) ss = new MV.StreamStretch(24000, f);
+      if (firstAt < 0) { firstAt = performance.now() - t0; timer = setTimeout(flush, Math.max(0, lead - firstAt)); }
+      const y = ss.push(a);
+      if (started) sched(y); else q.push(y);
+    },
+    async end() {
+      if (ss) { const y = ss.end(); if (started) sched(y); else q.push(y); }
+      if (!started) { clearTimeout(timer); flush(); }
+      const startedAt = Math.max(firstAt, lead);
+      const waitMs = Math.round(startedAt);
+      const left = Math.max(0, next - ac.currentTime);
+      setTimeout(() => { try { ac.close(); } catch (e) {} }, (left + 0.5) * 1000);
+      return { waitMs, stalls, stallMs: Math.round(stallMs), stretch: Math.round(f * 100) / 100, leadMs: lead };
+    }
+  };
 }
 function keep(r) {
   if (lastUrl) URL.revokeObjectURL(lastUrl);
@@ -276,10 +334,11 @@ async function run(fn) {
 }
 $('go').onclick = () => run(async () => {
   say('met', '');
-  const r = await once({ en: $('en').value, stretch: $('stretch').value });
+  const live = $('stream').checked;
+  const r = await once({ en: $('en').value, stretch: $('stretch').value, live });
   $('en').value = r.en; keep(r);
   say('met', MV.report(r.metrics).join('\n') + '\n手本：' + r.metrics.stretch + '倍ゆっくり');
-  playLast();
+  if (!live) playLast();
 });
 // くらべる：同じ英語を「そのまま」と「ゆっくり」の手本で1回ずつ作り、続けて鳴らす（速さを毎分◯語で並べる）
 $('cmp').onclick = () => run(async () => {
