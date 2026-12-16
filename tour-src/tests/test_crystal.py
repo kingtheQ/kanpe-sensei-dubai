@@ -103,7 +103,7 @@ lt = d.get('late') or {}
 chk(lt.get('before') is False and lt.get('ph') == 'load' and lt.get('after') and lt.get('ph2') == 'done', 'D 3分たってもできていなければ光らせず、できてから光る', lt)
 # E: ポケットで消す
 pk = d.get('pocket') or {}
-chk(pk.get('text') and pk.get('buttons') == ['▶ 水晶をなでる', '水晶をしまう', '水晶を消す'], 'E ポケットから なでる・水晶を消す', pk.get('buttons'))
+chk(pk.get('text') and pk.get('buttons') == ['▶ 水晶をきく', '水晶をしまう', '水晶を消す'], 'E ポケットから ▶ 水晶をきく・水晶を消す', pk.get('buttons'))
 chk(pk.get('confirm') == '録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？' and pk.get('confirmButtons') == ['削除する', 'やめる'], 'E 確認「録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？」', pk.get('confirm'))
 chk(pk.get('cancelKeeps'), 'E 「やめる」なら何も消さない')
 ad = d.get('afterDel') or {}
@@ -218,6 +218,26 @@ chk(rs.get('cl') and rs.get('cvb'), 'W 作っている途中でアプリを閉�
 src = rd('tour-src/crystal.js'); a6 = src.index('(6) 手紙の声の水晶玉'); b6 = src.index('(5) ルルのポケット', a6)
 chk(not re.search(r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket', src[a6:b6]), 'W 手紙の声の部分に通信の呼び出しが無い')
 chk(not re.search(r'録音|テスト|測定', W.get('ev', '') + ''.join(W.get('evBtns', []))), 'W 画面に「録音」「テスト」「測定」が出ない')
+
+# N: 水晶がなかなか聞けない(2026-12-16 KING 実機「カバンの中で光をためている」のまま、ポケットに聞くボタンがない)
+N = d.get('pocket1216') or {}
+nr = N.get('ready') or {}
+chk('いま: 光っている(できあがり)' in nr.get('text', '') and nr.get('buttons') == ['▶ 水晶をきく', '水晶をしまう', '水晶を消す'], 'N できあがっていれば、地図の知らせの前でも ポケットに「▶ 水晶をきく」', nr.get('buttons'))
+chk(nr.get('played') == ['blob:audio/wav'] and nr.get('bag') == 1 and nr.get('noBagAfter'), 'N ポケットで聞くと自分の声の英語が流れ、あとで地図の「カバンが光ってる」は重ねて出さない', nr)
+nw = N.get('work') or {}
+chk(re.search(r'声のしくみを読みこんでいます\s*\d+%', nw.get('text', '')) and 'できあがると、ここに「▶ 水晶をきく」が出ます' in nw.get('text', '') and nw.get('buttons') == ['とじる', '水晶を消す'], 'N 作っている途中は ％ と「できあがるとここで聞ける・裏で作りつづける」を出す', nw.get('text'))
+chk(N.get('hiddenPh') == 'load', 'N 画面が消えている・裏にいる時間は「止まった」と数えない')
+ns = N.get('stall') or {}
+chk(ns.get('ph') == 'fail' and ns.get('why') == 'stall' and 17 <= (ns.get('ticks') or 0) <= 19 and ns.get('destroyed') == 1 and ns.get('mk') is None, 'N 見えているあいだ約3分なにも進まなければ、止まった部品を閉じて「作れなかった」にする(待ちつづけない)', ns)
+chk('止まったまま' in ns.get('text', '') and '夢で賢者が もういちど' in ns.get('text', '') and ns.get('quiet') == 1 and ns.get('bag') == 1, 'N 作れなかったら ポケットに理由と「次にホテルで眠ると夢で賢者がもういちど」(賢者の声での代用はしない)', ns.get('text'))
+chk(ns.get('due') and ns.get('dream') == 'dream_c245r', 'N 作れなかったあと、次の夢は賢者の「もういちどチャレンジ」', [ns.get('due'), ns.get('dream')])
+nst = N.get('start') or {}
+chk(nst.get('imported') == 1 and nst.get('ph') == 'done' and nst.get('buttons') == ['▶ 水晶をきく', '水晶をしまう', '水晶を消す'] and nst.get('seen', 0) >= 5 and nst.get('mono'), 'N 声はあるのに作っていなかったら、ポケットで作りはじめ、％は戻らず、できたらその場で「水晶をきく」に変わる', nst)
+src = rd('tour-src/crystal.js')
+chk('setInterval(tick,700)' in src and 'setInterval(letterTick,700)' in src, 'N 地図に約1.4秒いれば知らせる(前は約4秒・すぐ次を押すと来なかった)。カールの水晶玉の知らせも同じ')
+chk("STORE!==true&&n++<75" in src and "STORE===null&&!ready()&&!working()" in src, 'N 開いた直後に端末の中を読みおえる前に「作れなかった」と決めない(続きから作る・ポケットも待つ)')
+chk('if(LTTS)LTTS.destroy()' in src, 'N 手紙の声(カール)を5分であきらめたら、止まった部品を閉じる(メモリに残さない)')
+chk('playSage' not in src[src.index('function make('):src.index('function why2jp')], 'N 作れなかったときに賢者の声で代用しない')
 
 print('\n' + ('全部OK' if not bad else 'NG %d件: %s' % (len(bad), bad)))
 sys.exit(1 if bad else 0)

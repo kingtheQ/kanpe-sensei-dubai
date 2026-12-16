@@ -121,16 +121,27 @@ var CRYS=(function(){
   try{var p=ac.decodeAudioData(c.buf.slice(0),function(b){fin(b)},function(){fin(null)});if(p&&p.catch)p.catch(function(){fin(null)})}catch(e){fin(null)}}
  function mono(b){var n=b.length,x=new Float32Array(n),ch=b.numberOfChannels,i,k;for(k=0;k<ch;k++){var d=b.getChannelData(k);for(i=0;i<n;i++)x[i]+=d[i]/ch}return x}
  var EXPB=146e6,EXPS=13;   /* 声のしくみの合計(約146MB)と、できる英語の長さ(約13秒)の見こみ */
+ /* 止まった声作りの見はり(2026-12-16 KING 実機「カバンの中で光をためている」のまま聞けない)。
+    声を作る部品(Worker)が落ちたり、読みこみが止まったりすると、知らせ(進み具合・声のかけら)が来ないまま待ちつづけていた。
+    画面が見えているあいだに STALL ミリ秒、何の知らせもなければ、部品を閉じて「作れなかった」にする(ルルの「何も言わないね」→ 次の夢で賢者がもういちど)。
+    画面が消えている・アプリの裏にいる時間は数えない(Android はその間止まるため)。1回の見回りで数えるのは最大10秒(眠っていた時間を数えないため) */
+ var STALL=180000,STL=0,WLAST=0,KILL=null;
+ function beat(){STL=0}
+ function hidden(){try{return document.visibilityState==='hidden'}catch(e){return false}}
+ function watch(){try{if(ST.ph!=='load'&&ST.ph!=='make'){STL=0;WLAST=0;return}
+  var now=Date.now();if(!WLAST){WLAST=now;return}var d=Math.min(10000,Math.max(0,now-WLAST));WLAST=now;
+  if(hidden())return;STL+=d;if(STL>=STALL&&KILL){var k=KILL;KILL=null;k()}}catch(e){}}   /* 声のしくみの合計(約146MB)と、できる英語の長さ(約13秒)の見こみ */
  function make(force){
   if(ST.ph==='load'||ST.ph==='make')return;
   if(HAS.fut&&!force)return;
   /* ％は読みこみ0〜80・作る80〜99・できたら100 の1本。戻らない(KING 実機 2026-12-15)。
      ファイルは1つずつ読みこむので、合計は先に約146MB(INT8 5本)と置く。残り時間は読みこみの速さから出す */
-  var t0=Date.now(),P=0,my=++MK;ST={ph:'load',pct:0,eta:-1,t0:t0};note();
+  var t0=Date.now(),P=0,my=++MK,TTS=null;ST={ph:'load',pct:0,eta:-1,t0:t0};STL=0;WLAST=0;note();
+  KILL=function(){if(!live())return;MK++;try{if(TTS)TTS.destroy()}catch(e){}try{delete st().mk;keep()}catch(e){}ST={ph:'fail',pct:0,why:'stall'};note()};
   /* 作っている途中の印。途中でページが閉じたら、次に開いたとき「作れなかった」にする(Android で同じ所で落ちつづけないように) */
   try{var s0=st();s0.mk=(s0.mk||0)+1;keep()}catch(e){}
   function live(){return my===MK}
-  function prog(ph,pct,eta){if(!live())return;P=Math.max(P,Math.min(99,Math.floor(pct)));ST={ph:ph,pct:P,eta:eta,t0:t0};note()}
+  function prog(ph,pct,eta){if(!live())return;beat();P=Math.max(P,Math.min(99,Math.floor(pct)));ST={ph:ph,pct:P,eta:eta,t0:t0};note()}
   function fail(why){if(!live())return;try{delete st().mk;keep()}catch(e){}ST={ph:'fail',pct:0,why:String(why||'')};note()}
   get('ja',function(c){
    if(!c||!c.buf){fail('nojp');return}
@@ -140,13 +151,13 @@ var CRYS=(function(){
     if(pcm.length<sr*1.5){fail('short');return}
     var url;try{url=new URL('../ptts/index.js',location.href).href}catch(e){fail('url');return}
     mvLoad(function(MV){
-    if(!live())return;
+    if(!live())return;beat();
     var ref=pcm,rr=sr,pre=0;   /* ① 手本をゆっくりに(音の高さは変えない) */
     if(MV){try{var pp=MV.prepRef(pcm,sr,STRETCH_T);if(pp&&pp.pcm&&pp.pcm.length>0){ref=pp.pcm;rr=pp.rate;pre=1}}catch(e){ref=pcm;rr=sr;pre=0}}
     IMP(url).then(function(m){
      if(!live())return;
-     tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:1});
-     return tts.load(function(p){if(p&&p.label&&p.total){tot[p.label]=p.total;got[p.label]=p.loaded||0;var T=0,L=0,k;for(k in tot){T+=tot[k];L+=got[k]}
+     tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:1});TTS=tts;
+     return tts.load(function(p){if(live())beat();if(p&&p.label&&p.total){tot[p.label]=p.total;got[p.label]=p.loaded||0;var T=0,L=0,k;for(k in tot){T+=tot[k];L+=got[k]}
        T=Math.max(T,EXPB);var now=Date.now(),eta=-1;if(!tl){tl=now;ll=L}else if(now-tl>=3000&&L>ll){eta=Math.round((T-L)*(now-tl)/(L-ll)/1000)}
        prog('load',L*80/T,eta)}})
       .then(function(){prog('make',80,-1);return tts.cloneVoice(ref,{inputSampleRate:rr})})
@@ -160,7 +171,7 @@ var CRYS=(function(){
          try{tts.destroy()}catch(e){}
          if(!live()){try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}return}
          if(!saved){fail('save');return}
-         HAS.fut=true;FUT={gen:'pocket',ms:ms};var s2=st();s2.ok=1;delete s2.mk;keep();ST={ph:'done',pct:100,rtfx:met&&met.rtfx,gen:met&&met.genTime};note()})})})
+         KILL=null;HAS.fut=true;FUT={gen:'pocket',ms:ms};var s2=st();s2.ok=1;delete s2.mk;keep();ST={ph:'done',pct:100,rtfx:met&&met.rtfx,gen:met&&met.genTime};note()})})})
     }).catch(function(e){try{if(tts)tts.destroy()}catch(x){}fail(e&&e.message)})
     })})})}
 
@@ -170,6 +181,8 @@ var CRYS=(function(){
   if(w==='decode')return '日本語の声を、このスマホで読みとれませんでした。';
   if(w==='short')return '日本語の声が短すぎました(1.5秒より長く話してね)。';
   if(w==='save'||/quota/i.test(w))return 'スマホの空きが足りなくて、声を残せませんでした。';
+  if(w==='stall')return '声を作る部品が、とちゅうで止まったままになりました(3分 何も進まなかった)。';
+  if(w==='stopped')return 'アプリが3回つづけて、作るとちゅうで閉じました。';
   if(/memory|allocat|RangeError|out of/i.test(w))return 'スマホのメモリが足りなくて、とちゅうで止まりました。ほかのアプリを閉じてから作ってね。';
   if(w==='url'||/fetch|network|import|load|40\d|50\d|Failed/i.test(w))return '声のしくみを読みこめませんでした。通信(Wi-Fi)を確かめてね。';
   return '声を作るとちゅうで止まりました。'}
@@ -309,19 +322,19 @@ var CRYS=(function(){
 
  /* ===== (4) もらって約3分たった場面で、ルルのカバンが光る(地図にいるときに、突然) ===== */
  var OV=null,TK=0,CREDIT='声のしくみ: Pocket TTS(Kyutai, CC BY 4.0)・pocket-tts-js(MIT)';
- function tick(){try{
+ function tick(){watch();try{
   var s=st();if(!s.got||s.bag||OV||G.view!=='map'){TK=0;return}
   if(Date.now()-(s.gt||0)<WAIT)return;
   var ok=ready(),bad=!ok&&ST.ph==='fail';
   if(!ok&&!bad){if(ST.ph==='idle'&&own())make();return}   /* まだ作っている途中なら、できるまで待つ */
   if(++TK<2)return;TK=0;   /* 地図に落ち着いてから(2回続けて地図のとき) */
   s.bag=1;if(bad)s.quiet=1;keep();if(ok)bagEvent();else silentEvent()}catch(e){}}
- setInterval(tick,2000);
+ setInterval(tick,700);   /* 地図に約1.4秒いたら知らせる(前は2秒ごと×2回=約4秒。すぐ次の場所を押すと毎回数えなおしになり、知らせが来なかった) */
  function ovOpen(){ovClose(1);css();var o=document.createElement('div');o.className='crysov';OV=o;document.body.appendChild(o);return o}
  function ovClose(keepBtn){stopPlay();if(OV){try{OV.parentNode.removeChild(OV)}catch(e){}}OV=null;if(!keepBtn)pocketBtn()}
  function lulu(c,t){c.appendChild(el('p','lu','ルル「'+t+'」'))}
- function hearIt(c){var r=el('div','bs');
-  r.appendChild(btn('▶ 水晶をなでる',function(){if(kid())playSage(af);else playKey('fut',af)}));
+ function hearIt(c,lab){var r=el('div','bs');
+  r.appendChild(btn(lab||'▶ 水晶をなでる',function(){if(kid())playSage(af);else playKey('fut',af)}));
   r.appendChild(btn('水晶をしまう',function(){ovClose()},1));c.appendChild(r);
   if(!kid())c.appendChild(el('p','ai','この声はAIで作りました(きみの日本語の声をもとに、このスマホの中で)。'));
   c.appendChild(el('p','cr',CREDIT));
@@ -360,7 +373,7 @@ var CRYS=(function(){
      if(MV){try{var pp=MV.prepRef(pcm,sr,STRETCH_T);if(pp&&pp.pcm&&pp.pcm.length>0){ref=pp.pcm;rr=pp.rate;pre=1}}catch(e){ref=pcm;rr=sr;pre=0}}
      IMP(url).then(function(m){
       if(!live()){done('stop');return}
-      tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:1});
+      tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:1});LTTS=tts;
       return tts.load(function(){}).then(function(){return tts.cloneVoice(ref,{inputSampleRate:rr})})
        .then(function(v){var ch=[];return tts.generate(text,{voice:v,onChunk:function(a){ch.push(new Float32Array(a))}}).then(function(met){
          if(!live()){try{tts.destroy()}catch(e){}done('stop');return}
@@ -371,7 +384,8 @@ var CRYS=(function(){
      }).catch(function(e){try{if(tts)tts.destroy()}catch(x){}done(String(e&&e.message||'err'))})})})})}
  function idbDel(keys,cb){idb(function(db,close){var tx=db.transaction(STO,'readwrite'),os=tx.objectStore(STO);keys.forEach(function(k){os.delete(k)});
    tx.oncomplete=tx.onerror=tx.onabort=function(){close();if(cb)cb()}},function(){if(cb)cb()})}
- function letterDrop(cb){try{var s=st();delete s.cl;keep()}catch(e){}LET.busy=0;LSID=null;wakeOff();idbDel(['cv','cvb'],cb)}
+ var LTTS=null;   /* 手紙の声を作っている部品。5分たっても作れずにあきらめたとき、止まったままの部品(Worker)を閉じる(メモリに残さない) */
+ function letterDrop(cb){try{if(LTTS)LTTS.destroy()}catch(e){}LTTS=null;try{var s=st();delete s.cl;keep()}catch(e){}LET.busy=0;LSID=null;wakeOff();idbDel(['cv','cvb'],cb)}
  /* ビフォー(rec={blob,ms})を残して、text の英語を自分の声で作りはじめる。始められたら true。始められない(水晶がない・作っている最中)ときは false=何もしない */
  function letterBegin(text,rec){
   try{if(!letterOk()||LET.busy||ST.ph==='load'||ST.ph==='make'||!rec||!rec.blob||!text)return false;
@@ -389,7 +403,7 @@ var CRYS=(function(){
        if(!live())return;if(err||!r){fail();return}
        put('cv',{buf:r.buf,type:r.type,ms:r.ms,text:text,pace:r.pace,pre:r.pre,gen:'pocket',ts:Date.now()},function(ok2){
         if(!live())return;if(!ok2){fail();return}
-        var s2=st();s2.cl={ph:'ready',t:Date.now()};keep();LET.busy=0;wakeOff()})})})},function(){fail()})});
+        LTTS=null;var s2=st();s2.cl={ph:'ready',t:Date.now()};keep();LET.busy=0;wakeOff()})})})},function(){fail()})});
    return true}catch(e){try{letterDrop()}catch(x){}return false}}
  /* ルルが光ってよいか: できていて、まだ聞いていなくて、カールの画面・練習・ルルのポケットの画面のどれでもないとき */
  function lit(){try{var c=st().cl;return !!(c&&c.ph==='ready'&&!LOV&&!OV&&!(typeof CE!=='undefined'&&CE)&&!(typeof CARL_RUN!=='undefined'&&CARL_RUN))}catch(e){return false}}
@@ -420,7 +434,7 @@ var CRYS=(function(){
   if(LSID===null){LSID=G.sid;return}   /* 光りはじめた場面を覚える。場面が切りかわって、地図に落ち着いたら、ルルが言う */
   if(G.sid===LSID||G.view!=='map'){LT=0;return}
   if(++LT<2)return;LT=0;letterEvent()}catch(e){}}
- setInterval(letterTick,2000);
+ setInterval(letterTick,700);   /* 水晶の知らせと同じ速さ */
 
  /* ===== (5) ルルのポケット(持ち物): なでる・水晶を消す(確認つき) ===== */
  function pocketBtn(){try{var s=st(),b=document.getElementById('crysPocket');
@@ -430,13 +444,41 @@ var CRYS=(function(){
   b.addEventListener('click',function(){pocket()});ref.parentNode.insertBefore(b,ref)}catch(e){}}
  /* 知らない人との雑談の「きっかけ帳」(stalk.js)。たまっていればポケットの中にボタン */
  function kkRow(c){try{if(typeof STALK!=='undefined'&&STALK.cards().length){var r=el('div','bs');r.appendChild(btn('きっかけ帳',function(){ovClose();STALK.book()},1));c.appendChild(r)}}catch(e){}}
+ /* ポケットの「いま」(2026-12-16 KING 実機: 「光をためている」だけでは待つ理由が分からない、聞くボタンがない)
+    できている → ▶ 水晶をきく(ここで聞いたら、地図の「カバンが光ってる」はもう出さない)
+    作っている → 読みこみ・作るの％と残り時間(戻らない％。閉じても旅を続けても裏で作りつづける)
+    まだ始まっていない(声はあるのに止まっている) → ここで作りはじめる
+    作れなかった → 理由と「次にホテルで眠ると、夢で賢者がもういちど」(ここで気づいたら、次の夢で賢者が聞く印をつける) */
+ function etaJP(e){if(!(e>=0))return '';if(e<60)return '(のこり約'+Math.max(1,e)+'秒)';return '(のこり約'+Math.round(e/60)+'分)'}
+ function workJP(){return (ST.ph==='make'?'声を作っています':'声のしくみを読みこんでいます')+'　'+(ST.pct||0)+'%'+etaJP(ST.eta)}
+ function working(){return ST.ph==='load'||ST.ph==='make'}
  function pocket(){var o=ovOpen(),b=box(),c=b[0],s=st();b[1].appendChild(el('span','','ルルのポケット'));
   if(!s.got){c.appendChild(el('p','','ポケットは からっぽ。'));kkRow(c);var r0=el('div','bs');r0.appendChild(btn('とじる',function(){ovClose()}));c.appendChild(r0);o.appendChild(c);return}
   c.appendChild(el('p','','未来の声の水晶'));
-  var now=ready()&&s.bag?'光っている':ready()?'カバンの中で光をためている':(ST.ph==='load'||ST.ph==='make')?'カバンの中で光をためている':'何も言わない';
-  c.appendChild(el('p','st','いま: '+now));
-  if(ready()&&s.bag)hearIt(c);
-  var r=el('div','bs');if(!(ready()&&s.bag))r.appendChild(btn('とじる',function(){ovClose()},1));
+  if(STORE===null&&!ready()&&!working()){   /* 開いた直後で、まだ端末の中を読みおわっていない: 読みおわってから見せる(早まって「何も言わない」にしない) */
+   c.appendChild(el('p','st','いま: たしかめています…'));var rw=el('div','bs');rw.appendChild(btn('とじる',function(){ovClose()},1));c.appendChild(rw);o.appendChild(c);
+   var me0=o;setTimeout(function(){if(OV===me0)pocket()},400);return}
+  if(!ready()&&!working()&&ST.ph!=='fail'&&!s.quiet&&own())make();   /* 声はあるのに作っていない(止まっていた)なら、ここで作りはじめる */
+  var stl=el('p','st',''),r=el('div','bs');c.appendChild(stl);
+  if(ready()){
+   if(!s.bag){s.bag=1;keep()}   /* ポケットで取り出した＝もう地図で「カバンが光ってる」とは言わない */
+   stl.textContent='いま: 光っている(できあがり)';hearIt(c,'▶ 水晶をきく')}
+  else if(working()){
+   stl.textContent='いま: カバンの中で光をためている';
+   var t1=el('p','',workJP()),bar=el('div','bar'),fill=el('div','fill');bar.appendChild(fill);fill.style.width=(ST.pct||0)+'%';
+   c.appendChild(t1);c.appendChild(bar);
+   c.appendChild(el('p','st','できあがると、ここに「▶ 水晶をきく」が出ます。とじても、旅を続けても、裏で作りつづけます。'));
+   if(!HAS.fut&&ST.ph==='load')c.appendChild(el('p','st','はじめては 声のしくみ(約150MB)を読みこみます。Wi-Fiがおすすめです。'));
+   var me=o,off=function(){if(OV!==me){var i=LS.indexOf(off);if(i>=0)LS.splice(i,1);return}
+    if(working()){t1.textContent=workJP();fill.style.width=(ST.pct||0)+'%';return}
+    var i2=LS.indexOf(off);if(i2>=0)LS.splice(i2,1);pocket()};on(off);
+   r.appendChild(btn('とじる',function(){ovClose()},1))}
+  else{
+   stl.textContent='いま: 何も言わない';
+   if(ST.ph==='fail'&&ST.why)c.appendChild(el('p','',why2jp(ST.why)));
+   lulu(c,'つぎにホテルで眠ると、夢で賢者が もういちど ためしてくれるよ。');
+   if(!s.quiet||!s.bag){s.quiet=1;s.bag=1;keep()}   /* ルルが気づいた印(地図の「何も言わないね」と同じ)。次の夢で賢者が「もういちど」を聞く */
+   r.appendChild(btn('とじる',function(){ovClose()},1))}
   r.appendChild(btn('水晶を消す',confirmDel,1));c.appendChild(r);kkRow(c);o.appendChild(c);
   function confirmDel(){stopPlay();o.textContent='';var b2=box(),c2=b2[0];b2[1].appendChild(el('span','','水晶を消す'));
    c2.appendChild(el('p','',kid()?'未来の声の水晶は削除されます。削除しますか？':'録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？'));
@@ -470,7 +512,7 @@ var CRYS=(function(){
     読みこんだ声のしくみのファイルは Cache Storage に残るので、続きは残りのファイルと声作りだけ。
     ただし3回続けて途中で止まったら、同じ所で落ちている見こみが高いので「作れなかった」にする(ルルの「何も言わないね」→ 夢でもういちど) */
  var MKMAX=3;
- (function resume(){var n=0;(function w(){if(STORE===null&&n++<20){setTimeout(w,200);return}
+ (function resume(){var n=0;(function w(){if(STORE!==true&&n++<75){setTimeout(w,200);return}   /* 端末の中を読みおわるまで最大15秒待つ(前は約4秒。おそいスマホで「日本語の声がない」とまちがえて作れなかった扱いになった) */
   try{var s=st();pocketBtn();
    if(s.got&&s.mk&&!HAS.fut&&!kid()){if(s.mk>=MKMAX||!HAS.ja){delete s.mk;keep();ST={ph:'fail',pct:0,why:'stopped'};note()}else make()}
    else if(s.mk&&(HAS.fut||!s.got)){delete s.mk;keep()}
@@ -479,6 +521,6 @@ var CRYS=(function(){
  /* 聞き比べ(crystal_cmp.js・チェックモードだけ)が借りる、読み取りと計算だけの口。水晶の声・印・夢には触らない */
  var CMPAPI={get:get,decode:decode,mono:mono,trim:trim,fitRate:fitRate,wordsN:wordsN,vol:vol,why2jp:why2jp,TEXT:TEXT,PCACHE:PCACHE};
  return {cmpApi:CMPAPI,letterBegin:letterBegin,letterOk:letterOk,lit:lit,letterEvent:letterEvent,letterDrop:letterDrop,_letterTick:letterTick,jpScene:jpScene,due:due,take:take,ask:ask,retry:retry,has:has,make:make,clearAll:clearAll,chkSec:chkSec,chkGo:chkGo,pocket:pocket,
-  state:function(){return {store:STORE,has:HAS,st:ST,save:st()}},TEXT:TEXT,EN:EN,JP:JP,WAIT:WAIT,_tick:tick,_refresh:refresh,_imp:function(f){IMP=f}};
+  state:function(){return {store:STORE,has:HAS,st:ST,save:st()}},TEXT:TEXT,EN:EN,JP:JP,WAIT:WAIT,STALL:STALL,_tick:tick,_watch:watch,_refresh:refresh,_imp:function(f){IMP=f}};
 })();
 try{window.CRYS=CRYS}catch(e){}

@@ -62,10 +62,11 @@ function make(opt){
   if(opt.files){/* 本物と同じく1ファイルずつ: 1つ終わるたびに次のファイルの合計が増える */
    return new Promise((ok,ng)=>{const F=opt.files.slice();(function nx(){const f=F.shift();if(!f){ok();return}let i=0;(function st(){i++;p({type:'progress',label:f[0],loaded:Math.min(f[1],Math.round(f[1]*i/4)),total:f[1]});opt.onP&&opt.onP('load');
      if(i<4)setImmediate(st);else setImmediate(nx)})()})()})}
+  if(opt.hang){p({type:'progress',label:'flow_lm_main',loaded:30e6,total:80e6});return new Promise(()=>{})}   /* 部品が止まったまま(Worker が落ちた・読みこみが止まった) */
   [['flow',50,100],['flow',100,100],['enc',21,21]].forEach(x=>p({type:'progress',label:x[0],loaded:x[1],total:x[2]}));return opt.loadFail?Promise.reject(new Error('Failed to fetch flow: 403')):Promise.resolve()};
  FAKE.PocketTTS.prototype.cloneVoice=function(pcm,o){cloned.push({len:pcm.length,sr:o.inputSampleRate,isF32:pcm instanceof Float32Array});return Promise.resolve('clone:1')};
  FAKE.PocketTTS.prototype.generate=function(t,o){gen.push(t);if(opt.files){for(let i=0;i<5;i++){o.onChunk(new Float32Array(24000*13/5));opt.onP&&opt.onP('make')}}else if(opt.speech){/* 話している声(2秒×5文・文のあいだに0.3秒の間)= 約11.2秒・36語 → 毎分約193語(速すぎる声) */const sr=24000;for(let k=0;k<5;k++){const x=new Float32Array(sr*2);for(let i=0;i<x.length;i++)x[i]=Math.sin(i/9)*.3;o.onChunk(x);if(k<4)o.onChunk(new Float32Array(Math.round(sr*.3)))}}else o.onChunk(new Float32Array(24000*13));return Promise.resolve({rtfx:1.4,genTime:9.3,audioDuration:13.2})};
- FAKE.PocketTTS.prototype.destroy=function(){};
+ FAKE.PocketTTS.prototype.destroy=function(){opt.destroyed=(opt.destroyed||0)+1};
  /* ---- ゲームの外側 ---- */
  const G={sid:0,timers:[],view:'map',scene:null,phase:'',evCont:null};
  const save=opt.save||{};if(!save.win)save.win={step:0,m:{}};const trip=opt.trip||{day:1,days:[]};
@@ -292,6 +293,34 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   const b4=all2(sec).find(nn=>nn.tag==='button'&&/カバンが光るまで待たない/.test(nn.textContent));b4.click();c.C._tick();await settle();c.C._tick();await settle();
   out.chkBag=/カバンが光ってる/.test(c.ovText());
   const b5=all2(sec).find(nn=>nn.tag==='button'&&/作れなかったあとの夢へ/.test(nn.textContent));b5.click();await settle();out.chkRetry=c.started.slice(-1)[0];
+
+  /* 10. 水晶がなかなか聞けない(2026-12-16 KING 実機「カバンの中で光をためている」のまま、ポケットに聞くボタンがない) */
+  {
+   const FUT={buf:new ArrayBuffer(9),type:'audio/wav',ms:12000,gen:'pocket',pace:1};const N={};
+   /* (1) できあがっているのに、まだ地図で知らせていない(3分前・地図に寄っていない) → ポケットで聞ける */
+   let a=make({db:{ja:JA,fut:FUT},save:{crys:{age:'y',jd:1,got:1,gt:9e12}},trip:{day:3,days:[{d:3}]}});await settle();
+   a.pocketBtn().click();await settle();
+   N.ready={text:a.ovText(),buttons:a.buttons().map(b=>b.textContent),bag:a.save.crys.bag};
+   const p0=a.played.length;a.press(/水晶をきく/);await settle(20);N.ready.played=a.played.slice(p0);
+   a.press(/^水晶をしまう$/);await settle();a.G.view='map';a.jump(400000);a.C._tick();a.C._tick();a.C._tick();await settle();N.ready.noBagAfter=!a.ov();
+   /* (2) 作っている途中: ％と残り時間・「とじる」「水晶を消す」だけ(聞くボタンはまだ) */
+   const ho={db:{ja:JA},save:{crys:{age:'y',jd:1,got:1,gt:9e12}},trip:{day:3,days:[{d:3}]},hang:true};
+   let w=make(ho);await settle();w.C.make();await settle(20);
+   w.pocketBtn().click();await settle();
+   N.work={text:w.ovText(),buttons:w.buttons().map(b=>b.textContent),ph:w.C.state().st.ph,pct:w.C.state().st.pct};
+   /* (3) 止まったまま: 画面が消えている時間は数えない → 見えているあいだ3分なにも来なければ「作れなかった」 */
+   w.ctx.document.visibilityState='hidden';for(let i=0;i<40;i++){w.jump(10000);w.C._watch()}N.hiddenPh=w.C.state().st.ph;
+   w.ctx.document.visibilityState='visible';let n=0;while(w.C.state().st.ph!=='fail'&&n<60){w.jump(10000);w.C._watch();n++}await settle(20);
+   N.stall={ph:w.C.state().st.ph,why:w.C.state().st.why,ticks:n,destroyed:ho.destroyed||0,mk:w.save.crys.mk,text:w.ovText(),buttons:w.buttons().map(b=>b.textContent),quiet:w.save.crys.quiet,bag:w.save.crys.bag};
+   w.press(/^とじる$/);await settle();
+   N.stall.due=w.C.due(false);let fin=0;w.C.take(()=>{fin++},false);await settle();N.stall.dream=w.started.slice(-1)[0];
+   /* (4) 声はあるのに作っていない(止まっていた) → ポケットを開くと作りはじめ、できたらその場で「水晶をきく」に変わる */
+   let r=make({db:{ja:JA},save:{crys:{age:'y',jd:1,got:1,gt:9e12}},trip:{day:3,days:[{d:3}]},files:FILES});await settle();
+   r.pocketBtn().click();const seen=[];r.opt.onP=()=>{const t=r.ovText();if(/%/.test(t))seen.push((t.match(/(\d+)%/)||[])[1]|0)};await settle(200);
+   N.start={imported:r.imported.length,ph:r.C.state().st.ph,text:r.ovText(),buttons:r.buttons().map(b=>b.textContent),seen:seen.length,mono:seen.every((v,i)=>i===0||v>=seen[i-1])};
+   /* (5) 開いた直後(端末の中をまだ読んでいる)にポケットを開いても、早まって「何も言わない」にしない */
+   out.pocket1216=N;
+  }
 
   /* 9. 手紙の声の水晶玉(2026-12-16 KING。カールの重ね聞きをやめた代わり) */
   {
