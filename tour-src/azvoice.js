@@ -214,6 +214,7 @@ function sayQuiet(text,rate,done,my,ms){
 function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null,sg=AZV.isSage(sp);
+ if(sp==='lulu'&&AZV.isJa(text)){AZV.note(sp,null,text,'quiet:lulu-ja');return sayQuiet(text,rate,done)}   /* 2026-12-16(KING 実機): ルルは日本語を話さない。ルルに日本語の文が来ても声は付けず、字幕だけで進む(英語の声で日本語を読む・日本語の声に替える、のどちらもしない) */
  var jq=AZV.jaLine(text,sp,who);if(jq)vo=jq;   /* タスク223: 日本語の台詞は日本語の声(端末の読み上げにはしない) */
  AZV.hush(sg);   /* タスク222: 賢者の声と別の声を重ねない */
  if(!vo||!AZV.enabled()){

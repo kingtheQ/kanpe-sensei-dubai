@@ -1707,7 +1707,7 @@ SHARED = [
  ("var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;",
   "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
  ("function advance(){\n",
-  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}\n"
+  "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:(D0.rep.who==='Lulu'?sayLulu:sayNpc))(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}\n"
   " if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}\n"),
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),

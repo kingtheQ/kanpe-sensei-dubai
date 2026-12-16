@@ -5,7 +5,7 @@
      (3) 下限でも収まらない文は、カードの中だけを縦にスクロールできるようにする(1行目を上端にそろえて、上が切れないようにする)。
    ・元の作りで1行目が上で切れたのは、カードが中央ぞろえ(align-content:center)のまま中身があふれていたため。あふれるときは上ぞろえにする。
    ・台詞の文面・カンペの出し方(どの語を強調するか・チップの並び)は変えない。 */
-var FIT_MIN_S=20,FIT_MIN_W=16;
+var FIT_MIN_S=20,FIT_MIN_W=16,FIT_MAX_D=52;   /* 2026-12-16: 宣言(.diag)の発音文は、枠に収まる範囲でいちばん大きく(上限は強調の語 .w.s と同じ 52px。下限は FIT_MIN_W) */
 function fitCue(card){
  if(!card||!card.isConnected)return;
  var ws=[].slice.call(card.querySelectorAll('.w'));
@@ -21,6 +21,15 @@ function fitCue(card){
  function over(){return need()>avail()+.5}
  function setK(k){ws.forEach(function(w,j){w.style.fontSize=Math.max(flo[j],base[j]*k).toFixed(1)+'px'})}
  function atFloor(k){return ws.every(function(w,j){return base[j]*k<=flo[j]+.05})}
+ /* 2026-12-16(KING 実機): 宣言(.diag)の発音文は、ほかの発音文より小さかった(19px固定)。枠に収まる範囲でいちばん大きくする(二分探索)。
+    収まる大きさが下限(FIT_MIN_W)より小さい長い文は、これまでどおり (3) のスクロールに任せる。声を言い終えて文字を見せる(.shown)あとは測り直さない */
+ if(card.classList.contains('diag')&&!card.classList.contains('shown')){
+  var dlo=FIT_MIN_W,dhi=FIT_MAX_D;
+  function dsz(f){ws.forEach(function(w){w.style.fontSize=f.toFixed(1)+'px'})}
+  dsz(dhi);
+  if(over()){while(dhi-dlo>.1){var dmid=(dlo+dhi)/2;dsz(dmid);if(over())dhi=dmid;else dlo=dmid}dsz(dlo);dhi=dlo}
+  base=ws.map(function(){return dhi});flo=ws.map(function(){return Math.min(dhi,FIT_MIN_W)});
+  card.style.setProperty('--dfs',dhi.toFixed(1)+'px')}
  /* (1) チップの箱を詰める: 下限の文字で2行ぶん入る高さがカードにないとき */
  var two=2*Math.ceil(FIT_MIN_S*1.2)+2;
  if(tray&&avail()<two){tray.classList.add('t1');if(avail()<two)tray.classList.add('t2')}

@@ -161,7 +161,7 @@ def add(D):
         if i == 0: kw['df'] = 1
         if i == len(DECL_SENT) - 1:
             kw['dl'] = 1
-            kw['rep'] = ("That was beautiful, King.", "すてきだったよ、キング。")
+            kw['rep'] = ("That was beautiful, King.", "", "Lulu")   # 2026-12-16(KING 実機): ルルは日本語を話さない。英語の文字＋ルルの英語の声だけ(日本語の訳は付けない)
         decl.append(T(en, jp, en, jp, **kw))
     scene(D, 'win_decl', decl, intro='The Round the World desk. Lulu is beside you.', auto=0)
 

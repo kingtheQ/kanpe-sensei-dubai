@@ -3882,7 +3882,7 @@ function fitCueOld(card){
      (3) 下限でも収まらない文は、カードの中だけを縦にスクロールできるようにする(1行目を上端にそろえて、上が切れないようにする)。
    ・元の作りで1行目が上で切れたのは、カードが中央ぞろえ(align-content:center)のまま中身があふれていたため。あふれるときは上ぞろえにする。
    ・台詞の文面・カンペの出し方(どの語を強調するか・チップの並び)は変えない。 */
-var FIT_MIN_S=20,FIT_MIN_W=16;
+var FIT_MIN_S=20,FIT_MIN_W=16,FIT_MAX_D=52;   /* 2026-12-16: 宣言(.diag)の発音文は、枠に収まる範囲でいちばん大きく(上限は強調の語 .w.s と同じ 52px。下限は FIT_MIN_W) */
 function fitCue(card){
  if(!card||!card.isConnected)return;
  var ws=[].slice.call(card.querySelectorAll('.w'));
@@ -3898,6 +3898,15 @@ function fitCue(card){
  function over(){return need()>avail()+.5}
  function setK(k){ws.forEach(function(w,j){w.style.fontSize=Math.max(flo[j],base[j]*k).toFixed(1)+'px'})}
  function atFloor(k){return ws.every(function(w,j){return base[j]*k<=flo[j]+.05})}
+ /* 2026-12-16(KING 実機): 宣言(.diag)の発音文は、ほかの発音文より小さかった(19px固定)。枠に収まる範囲でいちばん大きくする(二分探索)。
+    収まる大きさが下限(FIT_MIN_W)より小さい長い文は、これまでどおり (3) のスクロールに任せる。声を言い終えて文字を見せる(.shown)あとは測り直さない */
+ if(card.classList.contains('diag')&&!card.classList.contains('shown')){
+  var dlo=FIT_MIN_W,dhi=FIT_MAX_D;
+  function dsz(f){ws.forEach(function(w){w.style.fontSize=f.toFixed(1)+'px'})}
+  dsz(dhi);
+  if(over()){while(dhi-dlo>.1){var dmid=(dlo+dhi)/2;dsz(dmid);if(over())dhi=dmid;else dlo=dmid}dsz(dlo);dhi=dlo}
+  base=ws.map(function(){return dhi});flo=ws.map(function(){return Math.min(dhi,FIT_MIN_W)});
+  card.style.setProperty('--dfs',dhi.toFixed(1)+'px')}
  /* (1) チップの箱を詰める: 下限の文字で2行ぶん入る高さがカードにないとき */
  var two=2*Math.ceil(FIT_MIN_S*1.2)+2;
  if(tray&&avail()<two){tray.classList.add('t1');if(avail()<two)tray.classList.add('t2')}
@@ -4411,7 +4420,7 @@ function luSayCue(T){
 function A_shake(){var a=$m('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
 function advance(){
  if(G.scene&&G.scene.d&&G.scene.d.camp78){gsAfter();return}
- if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:sayNpc)(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}
+ if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:(D0.rep.who==='Lulu'?sayLulu:sayNpc))(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
  G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
@@ -6011,6 +6020,7 @@ function sayQuiet(text,rate,done,my,ms){
 function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null,sg=AZV.isSage(sp);
+ if(sp==='lulu'&&AZV.isJa(text)){AZV.note(sp,null,text,'quiet:lulu-ja');return sayQuiet(text,rate,done)}   /* 2026-12-16(KING 実機): ルルは日本語を話さない。ルルに日本語の文が来ても声は付けず、字幕だけで進む(英語の声で日本語を読む・日本語の声に替える、のどちらもしない) */
  var jq=AZV.jaLine(text,sp,who);if(jq)vo=jq;   /* タスク223: 日本語の台詞は日本語の声(端末の読み上げにはしない) */
  AZV.hush(sg);   /* タスク222: 賢者の声と別の声を重ねない */
  if(!vo||!AZV.enabled()){
