@@ -82,7 +82,7 @@ pages.forEach(pg=>{
    /* 230ms の間の何コマか(本物は 60コマ/秒)。息の上下・揺れの位相を変えて描く */
    for(let k=0;k<14;k++){c("t="+(100+k*0.0167*1)+";(function(){var S0=G.scene;if(!S0)return;var an0=S0.anim,A0=an0&&ANIM[an0.n],p0=an0?t-an0.t0:0;spX=0;if(A0&&A0.tick)A0.tick(p0,S0);ARTframe(S0,A0,.0167)})()")}
    B.rec.on=false;
-   const cfg=c("(function(){var r={id:null,pt:[],sit:[],clerk:0};try{var id=artIdFor(G.scene),cf=id&&ART[id];r.id=id||null;if(!cf)return r;"
+   const cfg=c("(function(){var r={id:null,pt:[],sit:[],clerk:0};try{var id=artIdFor(G.scene),cf=id&&ART[id];r.id=id||null;if(!cf)return r;r.bg=cf.bg||null;r.mode=cf.mode||null;r.dep=cf.dep?1:0;"
     +"var D=cf.dep,ns=(D?D.npcS:cf.npcS)||{},pp=(D&&D.people)||[];r.clerk=D&&D.clerk?1:0;"
     +"for(var k in ns){var v=ns[k];if(typeof v==='string')r.pt.push(v);else if(v&&v.n)r.pt.push(v.n);else if(v&&v.p)pp.forEach(function(q){if(q.id===v.p)r.pt.push(q.n)})}"
     +"pp.forEach(function(q){if(q.sit)r.sit.push(q.n);if(q.spk&&r.pt.indexOf(q.n)<0)r.pt.push(q.n)});r.spk=artSpKey()}catch(e){r.err=String(e)}return r})()");

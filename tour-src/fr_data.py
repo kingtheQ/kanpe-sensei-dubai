@@ -485,7 +485,8 @@ MEET_CFG = {
  'nbo': dict(bg='nairobi-pool-v2.png', mode='wide',
              strips=[dict(img='nairobi-pool-sparkle-strip-v2.png', x=56, y=484, n=4, fw=1148, fh=206, step=.9),
                      dict(img='nairobi-pool-lights-strip.png', x=0, y=0, n=4, fw=1536, fh=960, step=1.6, sync='beat')],
-             dep=dict(lulu=dict(n='tk-lulu-back', x=712, by=886), king=dict(n='tk-king-back', x=838, by=890),
+             dep=dict(lulu=dict(n='tk-lulu-back', x=678, by=890, w=170, h=267, sh=84), king=dict(n='tk-king-back', x=838, by=890, w=177, h=298, sh=100),   # タスク250: 標準の大きさ(頭140.5px)・足もとはプールの床の線 y=890(静かなプール nbo_pool と同じ)
+
                       npcS=dict(fr_nbo=dict(n='fr19h108-nbo', x=1060, by=880, sw=90)), bubble=dict(x=1060, y=520))),
 }
 

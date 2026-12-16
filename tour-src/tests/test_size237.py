@@ -51,7 +51,8 @@ P = sizes172.pairs({k: M[k] for k in ART})
 RNG = {'same': (1.0, 1.1), 'front': (1.0, 1.2), 'back': (.85, 1.1), 'counter': (.75, 1.1)}
 EPS = sizes172.EPS
 EXC_ID = {'cabinseat'}         # キングが席に座っている(CAはタスク063の「キングの頭がCAの1.2倍以内」)
-EXC_NPC = {'hall-sage'}        # 賢者(玉座の上・頭の比1.15)。キングの決定 2026-12-14: 物語の人物として大きいまま残す
+EXC_NPC = {'hall-sage', 'n144-r_santa'}   # n144-r_santa: キングの決定 2026-12-16「サンタはちびにしない。キング以上(頭がキングの約1.3倍)」。test_size252 が 1.2〜1.45 倍を固定する
+#        # 賢者(玉座の上・頭の比1.15)。キングの決定 2026-12-14: 物語の人物として大きいまま残す
 def exc(p): return p['cls'] == 'sit' or M[p['scene']]['cfg'].get('id') in EXC_ID or p['npc'] in EXC_NPC
 T = [p for p in P if not exc(p)]
 print('     測った組 %d(同じ線 %d・手前 %d・奥 %d・カウンターの向こう %d・例外 %d)' % (len(P), *(sum(p['cls'] == c for p in T) for c in ('same', 'front', 'back', 'counter')), len(P) - len(T)))
