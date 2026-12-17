@@ -4,17 +4,18 @@
 import os, re, sys, json
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# 話者 → 素材。チューリッヒの話し相手17人は 2026-12-17 の専用の絵(n1217h<頭px>-<話者>。tour-src/art/prep_zur_chars1217.py)、z_zone・z_lost は art.js の zurtram、フランクフルトは今までの汎用の絵(そのまま)。head: 56=w-/t-/o-front-officer、112=o-front-woman
+# 話者 → 素材。チューリッヒの話し相手17人は 2026-12-17 の専用の絵(n1217h<頭px>-<話者>。tour-src/art/prep_zur_chars1217.py)、z_zone・z_lost は art.js の zurtram。フランクフルトの話し相手19人も 2026-12-17 の専用の絵(tour-src/art/prep_fra_chars1217.py。f_baker2 は art.js の frafbakery、f_tram は以前の絵のまま)。
+# 注意: art.js のこのブロックはここから作り直すので、絵を差し替えるときは art.js ではなくここを直す(恒常テスト test_zurfra_gen_sync.py が食い違いを見つける)。head: 56=w-/t-/o-front-officer、112=o-front-woman
 SPR = {'z_watch': ('n1217h107-z_watch', 0), 'z_choc': ('n1217h107-z_choc', 0), 'z_linden': ('n1217h123-z_linden', 151), 'z_gross': ('n1217h131-z_gross', 142),
        'z_alley': ('n1217h116-z_alley', 136), 'z_cheese': ('n1217h152-z_cheese', 0), 'z_fondue': ('n1217h193-z_fondue', 272), 'z_fneigh': ('n1217h193-z_fneigh', 303),
        'z_fbill': ('n1217h193-z_fbill', 248), 'z_frau': ('n1217h123-z_frau', 128), 'z_boat': ('n1217h123-z_boat', 126), 'z_lake': ('n1217h116-z_lake', 129),
        'z_lindt': ('n1217h118-z_lindt', 0), 'z_choc2': ('n1217h118-z_choc2', 0), 'z_bfast': ('n1217h193-z_bfast', 195), 'z_checkout': ('n1217h107-z_checkout', 0),
        'z_quiet': ('n1217h170-z_quiet', 245),
-       'f_tavern': ('w-front-man-suit-1', 70), 'f_gruene': ('o-front-woman-blonde-suit', 70), 'f_bench': ('o-front-woman-blonde-coat', 70), 'f_tbill': ('w-front-man-dashiki', 90),
-       'f_square': ('t-safari-front', 79), 'f_stand': ('w-front-man-dashiki', 90), 'f_machine': ('t-woman-hijab-front', 79), 'f_tram': ('n145h56-f_tram', 79), 'f_lost': ('w-front-man-suit-1', 70),
-       'f_fruit': ('w-front-man-dashiki', 90), 'f_wurst': ('o-front-woman-blonde-coat', 70), 'f_cheese': ('t-woman-hijab-front', 79), 'f_bridge': ('o-front-woman-blonde-coat', 70),
-       'f_goethe': ('o-front-woman-blonde-suit', 70), 'f_museum': ('w-front-man-suit-1', 70), 'f_tower': ('o-front-officer-blue', 70), 'f_deck': ('t-backpacker-front', 79),
-       'f_night': ('o-front-woman-blonde-suit', 70), 'f_bfast': ('t-woman-hijab-front', 79), 'f_checkout': ('w-front-man-suit-1', 70)}
+       'f_tavern': ('n1217h185-f_tavern', 149), 'f_gruene': ('n1217h185-f_gruene', 143), 'f_bench': ('n1217h185-f_bench', 244), 'f_tbill': ('n1217h185-f_tbill', 123),
+       'f_square': ('n1217h123-f_square', 90), 'f_stand': ('n1217h118-f_stand', 0), 'f_machine': ('n1217h116-f_machine', 86), 'f_tram': ('n145h56-f_tram', 79), 'f_lost': ('n1217h185-f_lost', 142),
+       'f_fruit': ('n1217h118-f_fruit', 0), 'f_wurst': ('n1217h118-f_wurst', 0), 'f_cheese': ('n1217h118-f_cheese', 0), 'f_bridge': ('n1217h185-f_bridge', 114),
+       'f_goethe': ('n1217h154-f_goethe', 98), 'f_museum': ('n1217h118-f_museum', 0), 'f_tower': ('n1217h118-f_tower', 0), 'f_deck': ('n1217h131-f_deck', 92),
+       'f_night': ('n1217h185-f_night', 112), 'f_bfast': ('n1217h193-f_bfast', 97), 'f_checkout': ('n1217h118-f_checkout', 0)}
 HEAD = lambda n: int(re.match(r'n1217h(\d+)-', n).group(1)) if n.startswith('n1217h') else 112 if n.startswith('o-front-woman') else {'o-front-officer-blue': 54, 'o-front-officer-green-1': 58}.get(n, 56)   # art.js の ARTNHEAD と同じ
 CL = 190   # カウンターの向こうの係員: 見える高さ(f を掛ける前。頭118px＋胸まで)
 # id: (背景, ルルx, キングx, 足もと by, 倍率f(ARTBG253と同じ値), {話者: 立つ人 (x, by) / カウンター ('c', x, clip)})
