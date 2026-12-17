@@ -1085,3 +1085,8 @@
 - 決まったこと: docs/pm/DECISIONS.md の 251 を参照。旧パック(v1)のファイルと test_rovaniemi_dep1216 は削除。
 - 未確認: Android 実機での見え方・動きの滑らかさ・声(夜の会話は無音)。
 - 次の候補: 「Look at the window!」の場面も無音にするか(キングの判断)・ゲート職員の絵の背が高い(頭はキング基準でそろえた)ので体の大きさを描き直すか。
+
+## 12/17 単語カードのカタカナ語除外
+- カタカナ語・和製英語を全部除外 → 15語そろう都市は0、合計87語（hnd3 nbo7 doh7 rvn11 ath11 rom7 zur8 fra7 lon2 lis5 nyc1 hnl7 syd7 sin3 bkk1）。詳細は docs/pm/deliverables/words15-katakana-report-v1.md。
+- 除外リスト: tour-src/katakana_words.py（tests/test_words15.py が毎回確認）。
+- 未決: 少ない都市の台詞を足して語を増やすか（PM/台本側）。
