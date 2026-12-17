@@ -122,7 +122,14 @@ SPOTS = {
   S('farr', 34, 50, 'フランクフルト中央駅(実測 33.9,56.1)'), S('fbakery', 24, 51, 'フランクフルト中央駅'), S('ftram', 18, 57.5, 'フランクフルト中央駅'),
   S('finfo', 27, 62.5, 'フランクフルト中央駅', ride='tram'),
   S('fcafe', 42, 51.5, 'レーマー広場(38.6,55.3)'), S('fshop', 52, 55.5, '推定:おみやげ屋(店名なし)。レーマー広場(38.6,55.3)'), S('fhotel', 50, 46, 'なし:ホテル(名前なし)', ride='tram'),
-  S('fboard', 40, 42.5, 'フランクフルト中央駅'), S('fticket', 30, 41, 'フランクフルト中央駅'), S('ftrain', 21, 36, 'フランクフルト中央駅から西へ')],
+  S('fboard', 40, 42.5, 'フランクフルト中央駅'), S('fticket', 30, 41, 'フランクフルト中央駅'), S('ftrain', 21, 36, 'フランクフルト中央駅から西へ'),
+  # 2026-12-17 フランクフルト増量: 寄り道(任意。出発の条件に入れない)。位置はどれも推定で、地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)。川の上には置かない。枝分かれの元はいちばん近い必須の場所
+  S('froemer', 62, 49, '推定:レーマー広場(38.6,55.3)。丸が混むので東へずらした。おみやげ屋から枝分かれ', branch='fshop'),
+  S('fsteg', 60, 63, '推定:鉄の橋 Eiserner Steg(旧市街の南の川)。丸は川の南の岸。おみやげ屋から枝分かれ', branch='fshop'),
+  S('fgoethe', 33, 30, '推定:ゲーテハウス(旧市街の北西)。丸が混まない北西へ置いた。ホテルから枝分かれ', branch='fhotel'),
+  S('fmuseum', 38, 70, '推定:博物館の岸 Museumsufer(川の南の岸)。カフェから枝分かれ', branch='fcafe'),
+  S('ftower', 60, 37, '推定:高いビルの展望台(銀行街)。ホテルから枝分かれ', branch='fhotel'),
+  S('fnight', 46, 33, 'なし:ホテルの部屋の夜(名前なし)。ホテルから枝分かれ', branch='fhotel')],
  # ホノルル: HNL(28.8, 47.1)・ワイキキ(51.5,55.2)・ダイヤモンドヘッド(63.2,58.4)
  'honolulu': [
   S('hnform', 20.3, 41, 'ダニエル・K・イノウエ国際空港(実測 28.8,47.1)'), S('hnbag', 26, 37, 'ホノルル空港'), S('hnlei', 36, 39, 'ホノルル空港'),
@@ -203,7 +210,7 @@ PAD = {}
 PAGES = {
  'tour': [('haneda', ['hdep', 'hret', 'sch']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
- 'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'sch'])],
+ 'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
  'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}

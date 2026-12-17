@@ -79,6 +79,81 @@
 "old": false,
 "sha1": "b90e9b8a1c9313f7"
 },
+"n1217h116-m_barista": {
+"g": "f",
+"old": false,
+"sha1": "1bbe273836f4844f"
+},
+"n1217h116-m_coin": {
+"g": "m",
+"old": false,
+"sha1": "c387d063d8d0bd6b"
+},
+"n1217h116-m_coin2": {
+"g": "f",
+"old": true,
+"sha1": "20fe446731137c63"
+},
+"n1217h154-m_forum": {
+"g": "f",
+"old": false,
+"sha1": "beff4c98d75dcffa"
+},
+"n1217h116-m_gelato2": {
+"g": "m",
+"old": false,
+"sha1": "0f776ce11297dcd1"
+},
+"n1217h116-m_guide": {
+"g": "m",
+"old": false,
+"sha1": "f600a1699c359566"
+},
+"n1217h201-m_keyhole": {
+"g": "m",
+"old": false,
+"sha1": "b2625b943aa034f5"
+},
+"n1217h170-m_market": {
+"g": "m",
+"old": false,
+"sha1": "7df196dc0b5f752b"
+},
+"n1217h154-m_metro": {
+"g": "m",
+"old": false,
+"sha1": "33f15d1c4c6ee6f8"
+},
+"n1217h170-m_mouth": {
+"g": "m",
+"old": false,
+"sha1": "7f6b5559acc938f9"
+},
+"n1217h116-m_neighbor": {
+"g": "f",
+"old": false,
+"sha1": "ae78a5bc6fb95057"
+},
+"n1217h116-m_trat": {
+"g": "m",
+"old": false,
+"sha1": "daef763e717cd50f"
+},
+"n1217h116-m_under": {
+"g": "f",
+"old": false,
+"sha1": "e6b2f7d6556c9708"
+},
+"n1217h154-m_bfast": {
+"g": "f",
+"old": false,
+"sha1": "552df47cb986cd24"
+},
+"n1217h123-m_terrace": {
+"g": "f",
+"old": false,
+"sha1": "86ff82c36a8b8f40"
+},
 "n131-doh-cloth": {
 "g": "m",
 "old": true,
@@ -888,6 +963,81 @@
 "g": "f",
 "old": false,
 "sha1": "a3c5bb36cb7f406f"
+},
+"n254h116-a_cat": {
+"g": "f",
+"old": true,
+"sha1": "ec9cfc4afec7bd23"
+},
+"n254h116-a_waiter2": {
+"g": "m",
+"old": false,
+"sha1": "3f0176af62cab5b1"
+},
+"n254h118-a_fish": {
+"g": "m",
+"old": false,
+"sha1": "9ec32747ba5c6e67"
+},
+"n254h118-a_hotelc": {
+"g": "f",
+"old": false,
+"sha1": "b82ed15dfc07c480"
+},
+"n254h118-a_mcafe": {
+"g": "f",
+"old": false,
+"sha1": "1ed0ce970580e2ce"
+},
+"n254h118-a_mdesk": {
+"g": "f",
+"old": false,
+"sha1": "95949ad6cb046a67"
+},
+"n254h118-a_olive": {
+"g": "m",
+"old": false,
+"sha1": "a63c0e652efa649b"
+},
+"n254h123-a_acro": {
+"g": "f",
+"old": false,
+"sha1": "cfd56a8bbfcb8893"
+},
+"n254h123-a_family": {
+"g": "f",
+"old": false,
+"sha1": "819a9cb6a480d715"
+},
+"n254h123-a_guard": {
+"g": "m",
+"old": false,
+"sha1": "33d2bf7012038aa2"
+},
+"n254h123-a_plaka": {
+"g": "f",
+"old": false,
+"sha1": "f098d422055b4fd2"
+},
+"n254h131-a_lyca": {
+"g": "m",
+"old": false,
+"sha1": "639a6aa95cb21da3"
+},
+"n254h154-a_flea": {
+"g": "m",
+"old": true,
+"sha1": "9aa5ebd1c5968c42"
+},
+"n254h154-a_freddo": {
+"g": "f",
+"old": false,
+"sha1": "37a709ca9af26544"
+},
+"n254h154-a_hotel": {
+"g": "f",
+"old": false,
+"sha1": "48781442346eea37"
 },
 "nbo-zakka-keeper": {
 "g": "f",

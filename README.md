@@ -54,6 +54,10 @@
 `tour-src/data.py` に会話、`tour-src/build.py` に場所・人物・背景・音を書き、`python3 tour-src/build.py` で `dubai/index.html` から `tour/index.html` と `tour/doha/index.html` を作る(`pip install cmudict` が必要)。環境音(`tour/assets/amb/*.mp3`)を作り直すときは `pip install numpy espeakng-loader` と ffmpeg が要る(`python3 tour-src/amb236_gen.py <音の名前>`。空港・駅の音の現地語＋英語の放送は `tour-src/pa_ann_data.py` の台本から合成)。
 旅の骨組み(DAY・券の束・日ごとの記録 `kanpe-trip-v1`・精算とアルバム)は `tour-src/trip.js` 1か所。ビルドが tour/・tour/doha/・tour/ending/ と、`world/index.html` の `/*TRIPJS-BEGIN*/…/*TRIPJS-END*/` の間に入れる。どの日にどの場面を載せるかは `trip.js` の `ROWS`(30日の表)と `GROUPS`(場面のまとまり)。確認は `tour-src/tests/test_trip030*.py`。
 
+## 移動音(2026-12-17)
+
+地図で移動するときの音は、手段ごとに分けてある(タクシー=ブーン／電車=ガタゴト／歩き=足音／飛行機=離陸・着陸。路面電車・バス・船も)。部品は `tour-src/movesnd.js` 1か所(すべてコードで作る。録音・外部の音源なし)。`python3 tour-src/build.py` が、全都市ページの `Snd.move` と、世界マップ(`world/index.html` の `MOVESND` の間)に入れる。確認は `python3 -I -B tour-src/tests/test_move_snd1217.py`。手段と音の一覧は `docs/handover.md` の「12/17・移動音」。
+
 ## 発音記号について
 
 強化合宿の発音記号は、CMU Pronouncing Dictionary(米国英語の公開辞書)から、このゲームの会話に出る単語分を作って埋め込んでいます。

@@ -269,7 +269,9 @@ VOICE_PASS1 = {'hnl:h_bagst': 'm', 'bkk:b_guide': 'm',
                'rvn:r_ck1': 'f', 'rvn:r_ck2': 'm', 'rvn:r_wifi': 'm', 'rvn:r_stop': 'f', 'rvn:r_hfront': 'f',
                'lon:l_front': 'm', 'lon:l_info': 'm', 'lon:l_cafe': 'm', 'lon:l_ck': 'm'}
 # 2026-12-16 ローマ・チューリッヒのボリューム増量で足した話者(各19人)。最後に声を決める(LATE)ので、前からいる話者(ほかの都市も)の声は玉突きで動かない。隣り合う場面の重なりは今までどおり避ける
-VOL_LATE = frozenset(['rom:m_trat', 'rom:m_neighbor', 'rom:m_bill', 'rom:m_barista', 'rom:m_bar2', 'rom:m_gelato2', 'rom:m_guide', 'rom:m_bfast', 'rom:m_checkout', 'rom:m_metro', 'rom:m_forum', 'rom:m_walk', 'rom:m_coin', 'rom:m_coin2', 'rom:m_mouth', 'rom:m_under', 'rom:m_keyhole', 'rom:m_market', 'rom:m_terrace', 'zur:z_watch', 'zur:z_choc', 'zur:z_fondue', 'zur:z_fneigh', 'zur:z_fbill', 'zur:z_zone', 'zur:z_lost', 'zur:z_bfast', 'zur:z_checkout', 'zur:z_linden', 'zur:z_gross', 'zur:z_frau', 'zur:z_alley', 'zur:z_boat', 'zur:z_lake', 'zur:z_lindt', 'zur:z_choc2', 'zur:z_cheese', 'zur:z_quiet'])
+VOL_LATE = frozenset(['rom:m_trat', 'rom:m_neighbor', 'rom:m_bill', 'rom:m_barista', 'rom:m_bar2', 'rom:m_gelato2', 'rom:m_guide', 'rom:m_bfast', 'rom:m_checkout', 'rom:m_metro', 'rom:m_forum', 'rom:m_walk', 'rom:m_coin', 'rom:m_coin2', 'rom:m_mouth', 'rom:m_under', 'rom:m_keyhole', 'rom:m_market', 'rom:m_terrace', 'zur:z_watch', 'zur:z_choc', 'zur:z_fondue', 'zur:z_fneigh', 'zur:z_fbill', 'zur:z_zone', 'zur:z_lost', 'zur:z_bfast', 'zur:z_checkout', 'zur:z_linden', 'zur:z_gross', 'zur:z_frau', 'zur:z_alley', 'zur:z_boat', 'zur:z_lake', 'zur:z_lindt', 'zur:z_choc2', 'zur:z_cheese', 'zur:z_quiet', 'fra:f_baker2', 'fra:f_machine', 'fra:f_lost', 'fra:f_fruit', 'fra:f_wurst', 'fra:f_cheese', 'fra:f_tavern', 'fra:f_gruene', 'fra:f_bench', 'fra:f_tbill', 'fra:f_bfast', 'fra:f_checkout', 'fra:f_square', 'fra:f_stand', 'fra:f_bridge', 'fra:f_goethe', 'fra:f_museum', 'fra:f_tower', 'fra:f_deck', 'fra:f_night'])
+# 2026-12-17 フランクフルト増量の話者(20人)。VOL_LATE の中でもいちばん最後に決める(その時点でもう決まっている雑談の知らない人 st_* の声も動かさない)
+VOL_LAST = frozenset(['fra:f_baker2', 'fra:f_machine', 'fra:f_lost', 'fra:f_fruit', 'fra:f_wurst', 'fra:f_cheese', 'fra:f_tavern', 'fra:f_gruene', 'fra:f_bench', 'fra:f_tbill', 'fra:f_bfast', 'fra:f_checkout', 'fra:f_square', 'fra:f_stand', 'fra:f_bridge', 'fra:f_goethe', 'fra:f_museum', 'fra:f_tower', 'fra:f_deck', 'fra:f_night'])
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
@@ -403,29 +405,34 @@ def build_map(D, table=None, sp_info=None, order=None):
     for key, final in [(k, False) for k in order_keys if k not in LATE] + [(k, True) for k in finals]:
         _assign(key, final)
     # ---- 2026-12-15のキング指摘: 絵が年配の話者は、年齢感が「落ち着いた」の声へ(ほかの話者の声は動かさない) ----
-    for key in order_keys:
-        r = rows[key]
-        if key not in out or SG.age_of(key) != 'old' or key in FIXED_SP: continue
-        host = r['country']; g = SG.gender_of(key)[0]
-        if not host or host not in table: continue
-        cur = out[key]
-        calm = [v for v, x in allv.items() if x['gender'] == g and '落ち着いた' in x['meta'] and v != CARL['voice'] and v != SAGE['voice']]
-        if cur in calm: continue
-        hard = set(out[k] for k in nb[key] if k in out)
-        soft = set(out[k] for k in grp[key] if k in out) | set(v for k_, v in fv.items() if k_ not in FR_SHARED)
-        fam = STD_PREF.get(host, STD_LOCALES) if r['pro'] else LOCAL_FAMILY.get(host, ())
-        rank = lambda v: fam.index(allv[v]['locale']) if allv[v]['locale'] in fam else 99
-        pick = None
-        for soft_on in (True, False):
-            free = [v for v in calm if v not in hard and (not soft_on or v not in soft)]
-            if free: pick = min(free, key=lambda v: (rank(v), used_g[v])); break
-        if pick is None: continue   # 空きなし: 重ねない(従来の声のまま)
-        used_n[(host, cur)] -= 1; used_g[cur] -= 1
-        out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
-        r['voice'] = pick
-        r['how'] += '／【年配の絵に合わせ、声の年齢感を「落ち着いた」へ(2026-12-15のキング指摘)】従来は%s' % cur
+    def _elder(keys):
+        for key in keys:
+            r = rows[key]
+            if key not in out or SG.age_of(key) != 'old' or key in FIXED_SP: continue
+            host = r['country']; g = SG.gender_of(key)[0]
+            if not host or host not in table: continue
+            cur = out[key]
+            calm = [v for v, x in allv.items() if x['gender'] == g and '落ち着いた' in x['meta'] and v != CARL['voice'] and v != SAGE['voice']]
+            if cur in calm: continue
+            hard = set(out[k] for k in nb[key] if k in out)
+            soft = set(out[k] for k in grp[key] if k in out) | set(v for k_, v in fv.items() if k_ not in FR_SHARED)
+            fam = STD_PREF.get(host, STD_LOCALES) if r['pro'] else LOCAL_FAMILY.get(host, ())
+            rank = lambda v: fam.index(allv[v]['locale']) if allv[v]['locale'] in fam else 99
+            pick = None
+            for soft_on in (True, False):
+                free = [v for v in calm if v not in hard and (not soft_on or v not in soft)]
+                if free: pick = min(free, key=lambda v: (rank(v), used_g[v])); break
+            if pick is None: continue   # 空きなし: 重ねない(従来の声のまま)
+            used_n[(host, cur)] -= 1; used_g[cur] -= 1
+            out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
+            r['voice'] = pick
+            r['how'] += '／【年配の絵に合わせ、声の年齢感を「落ち着いた」へ(2026-12-15のキング指摘)】従来は%s' % cur
+    _elder(order_keys)
     for key in order_keys:   # 雑談の知らない人は、ほかの話者がすべて決まったあとに
-        if key in LATE: _assign(key, False)
+        if key in LATE and key not in VOL_LAST: _assign(key, False)
+    _elder([k for k in order_keys if k in LATE and k not in VOL_LAST])   # 2026-12-17: 後から決める(LATE)話者にも年配の絵がいる(ローマの泉のおばあさん)。LATE の声が決まったあとで「落ち着いた」へ(ほかの話者の声は動かさない)
+    for key in order_keys:   # 2026-12-17: そのあとに足した増量の話者(VOL_LAST)は、雑談の知らない人・年配の声の調整よりもあと(前からいる人の声を動かさない)
+        if key in VOL_LAST: _assign(key, False)
     return out, list(rows.values())
 
 

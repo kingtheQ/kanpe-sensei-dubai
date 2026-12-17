@@ -50,7 +50,7 @@ chk('1c 登録(SPRITE_GENDER)が、目で見て確かめた audit の性別と�
 mis = [(k, audit[png]['g'], out[k], vg.get(out[k])) for k, png in spk if png in audit and vg.get(out[k]) != audit[png]['g']]
 chk('1d 全員の声の性別が、絵の性別と同じ', not mis, mis[:5])
 old_keys = [k for k, png in spk if png in audit and audit[png]['old']]
-chk('1e 年配の絵の話者(%d人)は、声の年齢感が「落ち着いた」' % len(old_keys), len(old_keys) == 6 and all('落ち着いた' in meta.get(out[k], '') for k in old_keys), [(k, out[k], meta.get(out[k])) for k in old_keys if '落ち着いた' not in meta.get(out[k], '')])
+chk('1e 年配の絵の話者(%d人)は、声の年齢感が「落ち着いた」' % len(old_keys), len(old_keys) == 7 and all('落ち着いた' in meta.get(out[k], '') for k in old_keys), [(k, out[k], meta.get(out[k])) for k in old_keys if '落ち着いた' not in meta.get(out[k], '')])
 chk('1f 年配の登録(SPRITE_ELDER)が audit と同じ', sorted(SG.SPRITE_ELDER) == sorted(p for p, v in audit.items() if v['old']))
 # ---- 2. 指摘の本件: ロヴァニエミのチェックイン ----
 chk('2a rvn:r_ck1(制服の男性)は男声・rvn:r_ck2(長い金髪の女性)は女声', vg.get(out['rvn:r_ck1']) == 'm' and vg.get(out['rvn:r_ck2']) == 'f', (out['rvn:r_ck1'], out['rvn:r_ck2']))

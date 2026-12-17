@@ -466,6 +466,11 @@ var OM198=(function(){
   P.forEach(function(x){var sg=st.segs[x.e],p=sg.path,L=p.getTotalLength(),n=Math.max(2,Math.ceil(L/(4*st.k)));
    for(var j=0;j<=n;j++){var t=x.rev?1-j/n:j/n,q=p.getPointAtLength(t*L);out.push([q.x,q.y,sg.ride?rideFor(sg.from):''])}});
   return out}
+ /* ---------- 移動音(2026-12-17): 手段ごとに音を分ける(movesnd.js。Snd.move)。音が使えないページ・音オフでは何も鳴らさない ---------- */
+ function mvo(){try{return (typeof Snd!=='undefined'&&Snd.move)||null}catch(e){return null}}
+ function mvSet(k){var m=mvo();if(m)try{m.set(k)}catch(e){}}
+ function mvStep(){var m=mvo();if(m)try{m.step()}catch(e){}}
+ function mvStop(){var m=mvo();if(m)try{m.stop()}catch(e){}}
  function travel(fromId,toId,cb){
   var i0=idx(fromId),i1=idx(toId);
   if(i0<0||i1<0||i0===i1||!st.segs.length){stand(toId);cb();return}
@@ -478,28 +483,29 @@ var OM198=(function(){
   /* 各点に「その点までの時間」を割り当てる */
   var tm=[0];for(j=1;j<pts.length;j++){var dl=(acc[j]-acc[j-1])/k;tm.push(tm[j-1]+(pts[j][2]?dl/430:dl/190)*sc)}
   var TT=tm[tm.length-1]*1000||1;
-  var endS=standPos(i1),t0=null,lastRide=null;
+  var endS=standPos(i1),t0=null,lastRide=null,lastMv=null,lastFk=-1;   /* lastMv/lastFk: 移動音(2026-12-17)。いまの手段と、足の絵の番号 */
   st.walking=true;G.view='walk';
   var veh=st.veh;
   /* 乗り物は、目的地のマーカーの手前(半径+18px)で止める＝マーカーを覆わない */
   var stopR=R+18*k,bx=st.spots[i1].X,by=st.spots[i1].Y;
   function at(ms){var lo=0,hi=tm.length-1;var s=ms/1000;while(lo<hi){var m=(lo+hi)>>1;if(tm[m]<s)lo=m+1;else hi=m}var j=Math.max(1,lo),a=pts[j-1],b=pts[j],sp=(tm[j]-tm[j-1])||1,u=Math.max(0,Math.min(1,(s-tm[j-1])/sp));return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,b[2]||a[2],j]}
   function frame(ts){
-   if(!st.walking)return;
+   if(!st.walking){mvStop();return}
    if(t0===null)t0=ts;var e=ts-t0,u=Math.min(1,e/TT);
    var p=at(e),q=at(Math.min(TT,e+40)),flip=(q[0]-p[0])<-.01;
    var near=Math.sqrt((p[0]-bx)*(p[0]-bx)+(p[1]-by)*(p[1]-by))<stopR;
+   var mvK=(p[2]&&!near)?p[2]:'walk';if(mvK!==lastMv){lastMv=mvK;mvSet(mvK)}   /* 手段が変わったとき(歩き→乗り物→歩き)に移動音を切りかえる */
    if(p[2]&&!near){
     if(lastRide!==p[2]){clear(veh);var rows=VEH[p[2]]||VEH.taxi;pixC(veh,rows,0,0,PX.veh*k/rows[0].length);lastRide=p[2];veh.setAttribute('data-ride',p[2])}   /* 恒常テストが、いま出している乗り物の種類を読む */
     veh.setAttribute('opacity',1);veh.setAttribute('transform','translate('+p[0].toFixed(1)+' '+(p[1]-6*k+(Math.round(ts/70)%2)*k).toFixed(1)+')'+(flip?' scale(-1 1)':''));
     st.king.g.style.opacity=0;st.lulu.g.style.opacity=0}
    else{
     veh.setAttribute('opacity',0);st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;
-    var fk=Math.floor(ts/150)%2,fl=Math.floor(ts/130)%3,lp=at(Math.max(0,e-170));
+    var fk=Math.floor(ts/150)%2,fl=Math.floor(ts/130)%3,lp=at(Math.max(0,e-170));if(fk!==lastFk){lastFk=fk;mvStep()}   /* 絵の足が替わるたびに足音を1つ */
     setSpr(st.king,SPR.kw[fk],ASP.kw,PX.king*.9,p[0],p[1]+R*.55,flip);
     setSpr(st.lulu,SPR.lw[fl],ASP.lw,PX.lulu*1.05,lp[0],lp[1]+R*.6,(p[0]-lp[0])<-.01)}
    if(u<1)requestAnimationFrame(frame);
-   else{st.walking=false;veh.setAttribute('opacity',0);stand(toId);cb()}}
+   else{st.walking=false;mvStop();veh.setAttribute('opacity',0);stand(toId);cb()}}
   requestAnimationFrame(frame)}
 
  /* ---------- 押したとき ---------- */

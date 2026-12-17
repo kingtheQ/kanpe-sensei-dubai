@@ -256,3 +256,17 @@
 - 街の噴水の水はほとんど飲める: https://www.zuerich.com/en/visit/fountain-city-zurich
 - チョコレートの博物館（キルヒベルク）の泉・お店・カフェは切符なしで入れる、見学は切符が要る: https://www.zuerich.com/en/visit/culture/lindt-home-of-chocolate （施設名・営業時間は台詞に入れていない）
 - 遊覧船の1日券の料金と有効期限、ユトリベルクの遠足券、博物館の営業時間（掲載が食い違い）、朝食のビルヒャーミューズリは未確認のため台詞に入れていない。
+
+## タスク（フランクフルトのボリューム増量、2026-12-17確認）
+- マイン・タワーの展望台（切符売り場で買う・家族券がある・最後のエレベーターは閉まる45分前・金土は遅くまで。夏冬の切り替え日は書かれていない＝未確認）: https://www.maintower.de/en/eintrittspreise-oeffnungszeiten/
+- クラインマルクトハレ（60をこえる店・果物/野菜/肉/チーズ/パン・ソーセージの店・日祝休み）: https://www.kleinmarkthalle.de/
+- アルト・ザクセンハウゼン（りんご酒の酒場・木のテーブルの長いベンチ・方言で Stöffche・牛肉と緑のソース・ハントケーゼ）: https://frankfurt.de/english/discover-and-experience/sightseeing/historical-buildings/old-sachsenhausen
+- 緑のソースは必ず7種類のハーブ・ゆでたじゃがいもに添える・卵が入る（ドイツ観光局のレシピ）: https://www.germany.travel/media/redaktion/kampagne/media_folder_culinay_germany/rezepte_3/DZT_CG_Rezepte_EN_GrueneSosse.pdf
+- レーマー（3つの段々屋根の家のまん中が本来のレーマー・1405年から市役所）: https://frankfurt.de/english/discover-and-experience/sightseeing/online-city-tour/roemer ／ https://frankfurt.de/english/discover-and-experience/sightseeing/historical-buildings/roemer
+- 鉄の橋 Eiserner Steg（高いビルの景色の写真の名所）: https://frankfurt.de/english/discover-and-experience/sightseeing/online-city-tour/iron-bridge ／（旧市街からザクセンハウゼンへ歩く人の橋）https://www.visitfrankfurt.travel/en/poi/footbridge-eiserner-steg
+- 橋の鍵を、照明の工事のために市が一部外した（2025年7月。公共放送が市の発表として報道＝二次情報）: https://www.hessenschau.de/panorama/liebesschloesser-am-eisernen-steg-in-frankfurt-entfernt-v2,liebesschloesser-frankfurt-104.html
+- ゲーテハウス（ゲーテが生まれ育った家・戦争でこわれ1951年に元どおりに再建・台所/食堂/音楽の部屋）: https://visitfrankfurt.travel/en/poi/frankfurter-goethe-haus-und-freies-deutsches-hochstift-frankfurt-goethe-museum-and-goethe-house ／（階段だけ）https://www.visitfrankfurt.travel/frankfurt/guide/detail/Stadtrundgang-Das-Frankfurter-Goethe-Haus-NDS00020140483830322
+- 博物館の岸の共通券（2日続けて使える・どの博物館でも買える）: https://museumsufer.de/en/admission-tickets/season-tickets/museumsuferticket
+- RMV の券売機（行き先→切符の種類。1回券・短距離券・1日券）: https://www.rmv.de/c/en/tickets/purchase-tickets/rmv-ticket-machines ／ 1日券（1日に何回でも・2回目からは1回券より安いことが多い）: https://www.rmv.de/c/en/tickets/your-ticket/tickets-overview/single-tickets/day-ticket
+- 「マインハッタン」の呼び名: https://frankfurt.de/english/discover-and-experience/about-frankfurt/frankfurt-on-the-up-and-up
+- マイン・タワーの冬時間への切り替え日と屋外デッキの閉鎖、ゲーテハウスの営業時間、クリスマス市の日程、見本市の日程、りんごジュースの現地の呼び名（一次情報に記載なし）は未確認のため台詞に入れていない。
