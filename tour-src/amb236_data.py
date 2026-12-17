@@ -3,6 +3,7 @@
 
 - 音はすべて、このゲームのために tour-src/amb236_gen.py がコードで作ったもの(録音・外部の素材は使っていない)。
   置き場所は tour/assets/amb/<名前>.mp3。作り直すときは `python3 tour-src/amb236_gen.py`(numpy と ffmpeg が要る)。
+- 空港・駅の音(terminal 系・station 系の 17 本)には、現地語＋英語の場内放送が入っている(台本 pa_ann_data.py。作り方は amb236_gen.py の announce_layer)。
 - 場面の音の決め方(art.js の ambKeyFor): ① 場面の id の決まり(VID) → ② 場所の id と背景(PLACE_BG) → ③ 場所の id(PLACE。全ページで重ならない) → ④ 背景の名前(BG)。
   どれにも当たらなければ鳴らさない。地図・歩いている間・カール・発音教室・カラオケでは鳴らさない(場面の外は KIND だけ)。
 - 音量はファイルの中で決めてある(iPhone は音声ファイルの音量を変えられないため)。再生の音量は 設定の「おんがく」のつまみに合わせて上下し、「まわりの おと」で消せる。
@@ -20,61 +21,61 @@ SOUNDS = {
     'cafe':       ('カフェ・店の中: 話し声と食器の小さな音', 'cafe'),
     'sage':       ('賢者の広間・チケット窓口・夢: 広い石の広間の低い響き', 'sage'),
     # --- 羽田 ---
-    'hnd-terminal': ('羽田の出発ロビー: ざわめき、スーツケースの車輪、やわらかい案内チャイムと遠い案内放送', 'terminal_hnd'),
+    'hnd-terminal': ('羽田の出発ロビー: ざわめき、スーツケースの車輪、やわらかい案内チャイムと、日本語と英語の案内放送', 'terminal_hnd'),
     # --- ナイロビ ---
-    'nbo-terminal': ('ナイロビの空港: ざわめき、スーツケース、2音のチャイム', 'terminal_nbo'),
+    'nbo-terminal': ('ナイロビの空港: ざわめき、スーツケース、2音のチャイムと、スワヒリ語と英語の案内放送', 'terminal_nbo'),
     'nbo-outside':  ('ナイロビの空港の外: 夕方の風、遠い車、ハトの「クッ・クー」', 'nbo_outside'),
     'nbo-market':   ('マサイマーケット: にぎやかな人の声、木をたたく音、遠いクラクション', 'nbo_market'),
     'nbo-savanna':  ('サファリ: 草原の風、ハトの声、遠くで止まっている車のエンジン', 'nbo_savanna'),
     'nbo-cafe':     ('ナイロビのカフェ: 話し声、カップの音、窓の外の車', 'nbo_cafe'),
     # --- ドーハ ---
-    'doh-terminal': ('ハマド空港: とても広い天井の響き、ざわめき、3音のチャイム', 'terminal_doh'),
+    'doh-terminal': ('ハマド空港: とても広い天井の響き、ざわめき、3音のチャイムと、アラビア語と英語の案内放送', 'terminal_doh'),
     'doh-street':   ('ドーハの空港の外・駅: あたたかい風と車の流れ', 'doh_street'),
     'doh-souq':     ('スーク・ワキーフ: 路地の人の声、荷車の車輪、足音', 'doh_souq'),
     'doh-corniche': ('コルニーシュ: 海の小さな波と風', 'doh_corniche'),
     # --- ロヴァニエミ ---
-    'rvn-terminal': ('ロヴァニエミ空港: 小さくて静かなロビー、2音のチャイム', 'terminal_rvn'),
+    'rvn-terminal': ('ロヴァニエミ空港: 小さくて静かなロビー、2音のチャイムと、フィンランド語と英語の案内放送', 'terminal_rvn'),
     'rvn-snow':     ('雪の外: 静かな風と、雪をふむ足音', 'rvn_snow'),
     'rvn-indoor':   ('ロヴァニエミの室内: 木の部屋、暖炉の小さなパチパチ', 'rvn_indoor'),
     # --- アテネ ---
-    'ath-terminal': ('アテネ空港: ざわめきとチャイム', 'terminal_ath'),
+    'ath-terminal': ('アテネ空港: ざわめきとチャイムと、ギリシャ語と英語の案内放送', 'terminal_ath'),
     'ath-street':   ('アテネの街: 人の声、スクーター、ハトの声', 'ath_street'),
     'ath-taverna':  ('タベルナ: 外の席の話し声と皿の音', 'ath_taverna'),
     # --- ローマ ---
-    'rom-terminal': ('フィウミチーノ空港: ざわめきとチャイム', 'terminal_rom'),
+    'rom-terminal': ('フィウミチーノ空港: ざわめきとチャイムと、イタリア語と英語の案内放送', 'terminal_rom'),
     'rom-street':   ('ローマの広場: 噴水、人の声、スクーター、遠い教会の鐘', 'rom_street'),
-    'rom-station':  ('テルミニ駅: 駅の広い響き、電車、ホームのチャイム', 'station_rom'),
+    'rom-station':  ('テルミニ駅: 駅の広い響き、電車、ホームのチャイムと、イタリア語と英語の案内放送', 'station_rom'),
     # --- チューリッヒ ---
-    'zur-station':  ('チューリッヒ中央駅: 駅の響き、電車、ホームのチャイム', 'station_zur'),
+    'zur-station':  ('チューリッヒ中央駅: 駅の響き、電車、ホームのチャイムと、ドイツ語と英語の案内放送', 'station_zur'),
     'zur-street':   ('チューリッヒの街: トラムの「チンチン」、人の声、遠い教会の鐘', 'zur_street'),
     # --- フランクフルト ---
-    'fra-station':  ('フランクフルト中央駅: 駅の響き、電車、ホームのチャイム', 'station_fra'),
+    'fra-station':  ('フランクフルト中央駅: 駅の響き、電車、ホームのチャイムと、ドイツ語と英語の案内放送', 'station_fra'),
     'fra-street':   ('フランクフルトの街: 車の流れ、人の声、教会の鐘', 'fra_street'),
     # --- ホノルル ---
-    'hnl-terminal': ('ホノルル空港: 外に開いたロビーの風とざわめき', 'terminal_hnl'),
+    'hnl-terminal': ('ホノルル空港: 外に開いたロビーの風とざわめきと、英語の案内放送', 'terminal_hnl'),
     'hnl-street':   ('ワイキキの通り: 遠い波、そよ風、人の声', 'hnl_street'),
     'hnl-hotel':    ('ホノルルのホテル: 窓の外の波', 'hnl_hotel'),
     'hnl-sea':      ('ホノルルの海辺: 近い波とそよ風', 'hnl_sea'),
     # --- シドニー ---
-    'syd-terminal': ('シドニー空港: ざわめきとチャイム', 'terminal_syd'),
+    'syd-terminal': ('シドニー空港: ざわめきとチャイムと、英語の案内放送', 'terminal_syd'),
     'syd-harbour':  ('シドニーの港: 岸の小さな波、カモメ、遠いフェリーの汽笛', 'syd_harbour'),
     # --- シンガポール ---
-    'sin-terminal': ('チャンギ空港: 静かでよく響くロビー、やわらかいチャイム', 'terminal_sin'),
+    'sin-terminal': ('チャンギ空港: 静かでよく響くロビー、やわらかいチャイムと、英語の案内放送', 'terminal_sin'),
     'sin-hawker':   ('ホーカーセンター: にぎやかな人の声と、中華鍋の「カン」', 'sin_hawker'),
     'sin-bay':      ('マリーナベイ: 水の音と街の低い音', 'sin_bay'),
     # --- ニューヨーク ---
-    'nyc-terminal': ('JFK空港: ざわめきとチャイム', 'terminal_nyc'),
+    'nyc-terminal': ('JFK空港: ざわめきとチャイムと、英語の案内放送', 'terminal_nyc'),
     'nyc-street':   ('ニューヨークの通り: 車の流れ、ときどきクラクション', 'nyc_street'),
     'nyc-hotel':    ('ニューヨークのホテル: 窓の外の街の低い音', 'nyc_hotel'),
     # --- リスボン ---
-    'lis-terminal': ('リスボン空港: ざわめきとチャイム', 'terminal_lis'),
+    'lis-terminal': ('リスボン空港: ざわめきとチャイムと、ポルトガル語と英語の案内放送', 'terminal_lis'),
     'lis-street':   ('リスボンの街: 路面電車の鐘、カモメ、人の声', 'lis_street'),
     # --- ロンドン ---
-    'lon-station':  ('セントパンクラス駅: 高い屋根の響き、電車、チャイム', 'station_lon'),
+    'lon-station':  ('セントパンクラス駅: 高い屋根の響き、電車、チャイムと、英語の案内放送', 'station_lon'),
     'lon-street':   ('ロンドンの街: バス、人の声、遠い大きな鐘', 'lon_street'),
-    'lon-terminal': ('ヒースロー空港: ざわめきとチャイム', 'terminal_lon'),
+    'lon-terminal': ('ヒースロー空港: ざわめきとチャイムと、英語の案内放送', 'terminal_lon'),
     # --- バンコク ---
-    'bkk-terminal': ('スワンナプーム空港: 広いロビーのざわめきとチャイム', 'terminal_bkk'),
+    'bkk-terminal': ('スワンナプーム空港: 広いロビーのざわめきとチャイムと、タイ語と英語の案内放送', 'terminal_bkk'),
     'bkk-street':   ('バンコクの通り: トゥクトゥクのエンジン、車の流れ', 'bkk_street'),
     'bkk-river':    ('チャオプラヤー川の船着き場: 船のエンジンと水の音', 'bkk_river'),
     'bkk-market':   ('バンコクの屋台: にぎやかな人の声と鍋の音', 'bkk_market'),
