@@ -87,20 +87,20 @@ def lesson_vid(code):
 # ---------- その国のカフェの飲み物(確認済みのものだけ。2〜3品) ----------
 # (表示と注文の言い方, 店員が出すときの呼び名, 仮の絵)
 DRINKS = {
-    'nbo': [('a chai', 'chai', '🍵'), ('a Kenyan coffee', 'Kenyan coffee', '☕'), ('cash', '💵', 'mass'), ('cloth', '🧵', 'mass'), ('juice', '🧃', 'mass'), ('car', '🚗', 'a'), ('cake', '🍰', 'a'), ('bread', '🍞', 'mass'), ('paper', '📄', 'mass'), ('museum', '🏛️', 'a'), ('vegetable', '🥦', 'a'), ('milk', '🥛', 'mass')],
-    'doh': [('a karak tea', 'karak tea', '🍵'), ('an Arabic coffee', 'Arabic coffee', '☕'), ('sea', '🌊', 'a'), ('market', '🧺', 'a'), ('shop', '🏪', 'a'), ('fish', '🐟', 'a'), ('train', '🚆', 'a'), ('hotel', '🏨', 'a'), ('door', '🚪', 'a'), ('breakfast', '🍳', 'mass'), ('mint', '🍃', 'mass'), ('lamb', '🍖', 'mass')],
-    'rvn': [('a filter coffee', 'filter coffee', '☕'), ('a blueberry juice', 'blueberry juice', '🫐'), ('a non-alcoholic glogi', 'glogi', '🍷'), ('sky', '🌌', 'a'), ('lights', '💡', 'pl'), ('village', '🏘️', 'a'), ('snow', '❄️', 'mass'), ('soup', '🍲', 'mass'), ('gift', '🎁', 'a'), ('office', '🏢', 'an'), ('clothes', '👕', 'pl'), ('boots', '🥾', 'pl'), ('jacket', '🧥', 'a')],
-    'ath': [('a Greek coffee', 'Greek coffee', '☕'), ('a frappe', 'frappe', '🧋'), ('a freddo espresso', 'freddo espresso', '🧊'), ('coffee', '☕', 'mass'), ('hill', '⛰️', 'a'), ('honey', '🍯', 'mass'), ('flower', '🌼', 'a'), ('lemonade', '🥤', 'mass'), ('stones', '🪨', 'pl'), ('orange', '🍊', 'an'), ('eyes', '👀', 'pl'), ('yogurt', '🥣', 'mass'), ('olives', '🫒', 'pl')],
-    'rom': [('an espresso', 'espresso', '☕'), ('a cappuccino', 'cappuccino', '☕'), ('a caffe macchiato', 'caffe macchiato', '☕'), ('pasta', '🍝', 'mass'), ('cheese', '🧀', 'mass'), ('platform', '🛤️', 'a'), ('street', '🛣️', 'a'), ('hand', '✋', 'a'), ('plate', '🍽️', 'a'), ('pepper', '🫑', 'mass'), ('tomato', '🍅', 'a'), ('piano', '🎹', 'a'), ('pistachio', '🥜', 'mass')],
-    'zur': [('a hot chocolate', 'hot chocolate', '🍫'), ('an Ovomaltine', 'Ovomaltine', '🥛'), ('a Rivella', 'Rivella', '🥤'), ('lake', '🏞️', 'a'), ('locker', '🔐', 'a'), ('fondue', '🫕', 'mass'), ('receipt', '🧾', 'a'), ('pot', '🥘', 'a'), ('mountains', '🏔️', 'pl'), ('box', '📦', 'a'), ('sign', '🪧', 'a'), ('towers', '🗼', 'pl'), ('sun', '☀️', 'a')],
-    'fra': [('an apple spritzer', 'apple spritzer', '🍏'), ('a coffee', 'coffee', '☕'), ('a Spezi', 'Spezi', '🥤'), ('apple', '🍎', 'an'), ('station', '🚉', 'a'), ('mug', '🍵', 'a'), ('ice', '🧊', 'mass'), ('sauce', '🥫', 'mass'), ('onions', '🧅', 'pl'), ('football', '⚽', 'a'), ('lift', '🛗', 'a'), ('bakery', '🥖', 'a'), ('cathedral', '⛪', 'a')],
-    'lon': [('a tea with milk', 'tea', '🫖'), ('a flat white', 'flat white', '☕'), ('a hot chocolate', 'hot chocolate', '🍫'), ('underground', '🚇', 'an'), ('dog', '🐕', 'a'), ('lounge', '🛋️', 'a'), ('liquids', '🧪', 'pl'), ('pounds', '💷', 'pl'), ('pudding', '🍮', 'mass'), ('key', '🔑', 'a'), ('escalator', '⏫', 'an'), ('officer', '👮', 'an'), ('terminal', '🏬', 'a')],
-    'lis': [('a bica', 'bica', '☕'), ('a galao', 'galao', '🥛'), ('a meia de leite', 'meia de leite', '☕'), ('screen', '🖥️', 'a'), ('coriander', '🌱', 'mass'), ('wallet', '👛', 'a'), ('money', '💰', 'mass'), ('clams', '🦪', 'pl'), ('pastry', '🥐', 'a'), ('fingers', '☝️', 'pl'), ('aisle', '🚶', 'an'), ('festival', '🎉', 'a'), ('driver', '🧑', 'a')],
-    'nyc': [('a coffee', 'coffee', '☕'), ('an egg cream', 'egg cream', '🥤'), ('an iced coffee', 'iced coffee', '🧊'), ('music', '🎵', 'mass'), ('bagel', '🥯', 'a'), ('umbrella', '☂️', 'an'), ('pastrami', '🥩', 'mass'), ('dollars', '💲', 'pl'), ('stickers', '🏷️', 'pl'), ('park', '🌳', 'a'), ('gallery', '🖼️', 'a'), ('steps', '🪜', 'pl'), ('list', '📋', 'a')],
-    'hnl': [('a Kona coffee', 'Kona coffee', '☕'), ('a POG juice', 'POG juice', '🧃'), ('a pineapple juice', 'pineapple juice', '🍍'), ('fruit', '🍇', 'mass'), ('book', '📖', 'a'), ('salad', '🥗', 'a'), ('nuts', '🥜', 'pl'), ('plants', '🪴', 'pl'), ('cart', '🛒', 'a'), ('shuttle', '🚐', 'a'), ('rainbow', '🌈', 'a'), ('sunscreen', '🧴', 'mass'), ('diamond', '🔷', 'a')],
-    'syd': [('a flat white', 'flat white', '☕'), ('a long black', 'long black', '☕'), ('an iced coffee', 'iced coffee', '🧊'), ('beach', '🏖️', 'a'), ('house', '🏠', 'a'), ('harbour', '⚓', 'a'), ('flags', '🚩', 'pl'), ('biscuits', '🍪', 'pl'), ('shopkeeper', '🧑‍💼', 'a'), ('pocket', '👝', 'a'), ('lifeguard', '🏊', 'a'), ('baby', '👶', 'a'), ('souvenir', '🛍️', 'a')],
-    'sin': [('a kopi', 'kopi', '☕'), ('a teh tarik', 'teh tarik', '🍵'), ('a bandung', 'bandung', '🥤'), ('stall', '🍢', 'a'), ('gum', '🍬', 'mass'), ('merlion', '🧜', 'a'), ('tissue', '🧻', 'mass'), ('tray', '🥡', 'a'), ('noodles', '🍜', 'pl'), ('drinks', '🍹', 'pl'), ('room', '🛌', 'a'), ('table', '🍴', 'a'), ('food', '🍱', 'mass')],
-    'bkk': [('a Thai iced tea', 'Thai iced tea', '🧋'), ('a Thai iced coffee', 'Thai iced coffee', '🧊'), ('a coconut water', 'coconut water', '🥥'), ('stamp', '🔖', 'a'), ('building', '🏬', 'a'), ('website', '🌐', 'a'), ('temple', '🛕', 'a'), ('skytrain', '🚈', 'a'), ('shorts', '🩳', 'pl'), ('pants', '👖', 'pl'), ('peanuts', '🥜', 'pl'), ('button', '🔘', 'a'), ('gem', '💎', 'a')],
+    'nbo': [('a chai', 'chai', '🍵'), ('a Kenyan coffee', 'Kenyan coffee', '☕')],
+    'doh': [('a karak tea', 'karak tea', '🍵'), ('an Arabic coffee', 'Arabic coffee', '☕')],
+    'rvn': [('a filter coffee', 'filter coffee', '☕'), ('a blueberry juice', 'blueberry juice', '🫐'), ('a non-alcoholic glogi', 'glogi', '🍷')],
+    'ath': [('a Greek coffee', 'Greek coffee', '☕'), ('a frappe', 'frappe', '🧋'), ('a freddo espresso', 'freddo espresso', '🧊')],
+    'rom': [('an espresso', 'espresso', '☕'), ('a cappuccino', 'cappuccino', '☕'), ('a caffe macchiato', 'caffe macchiato', '☕')],
+    'zur': [('a hot chocolate', 'hot chocolate', '🍫'), ('an Ovomaltine', 'Ovomaltine', '🥛'), ('a Rivella', 'Rivella', '🥤')],
+    'fra': [('an apple spritzer', 'apple spritzer', '🍏'), ('a coffee', 'coffee', '☕'), ('a Spezi', 'Spezi', '🥤')],
+    'lon': [('a tea with milk', 'tea', '🫖'), ('a flat white', 'flat white', '☕'), ('a hot chocolate', 'hot chocolate', '🍫')],
+    'lis': [('a bica', 'bica', '☕'), ('a galao', 'galao', '🥛'), ('a meia de leite', 'meia de leite', '☕')],
+    'nyc': [('a coffee', 'coffee', '☕'), ('an egg cream', 'egg cream', '🥤'), ('an iced coffee', 'iced coffee', '🧊')],
+    'hnl': [('a Kona coffee', 'Kona coffee', '☕'), ('a POG juice', 'POG juice', '🧃'), ('a pineapple juice', 'pineapple juice', '🍍')],
+    'syd': [('a flat white', 'flat white', '☕'), ('a long black', 'long black', '☕'), ('an iced coffee', 'iced coffee', '🧊')],
+    'sin': [('a kopi', 'kopi', '☕'), ('a teh tarik', 'teh tarik', '🍵'), ('a bandung', 'bandung', '🥤')],
+    'bkk': [('a Thai iced tea', 'Thai iced tea', '🧋'), ('a Thai iced coffee', 'Thai iced coffee', '🧊'), ('a coconut water', 'coconut water', '🥥')],
 }
 ALCOHOL = ('beer', 'wine', 'whisky', 'whiskey', 'ouzo', 'raki', 'sake', 'gin', 'rum', 'vodka', 'cocktail', 'mulled wine', 'liqueur', 'grappa', 'schnapps')
 
