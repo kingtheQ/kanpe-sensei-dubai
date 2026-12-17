@@ -9,11 +9,12 @@ push のたびに、`tour-src/tests/test_*.py`(ブラウザのテストを含む
   - **直った**: 既知の失敗の一覧に載っているのに通った。一覧から消してよい合図(消すまでは赤くしない)。
   - **不安定**: 1回目に失敗し、やり直しで通った。赤くしないが、一覧に出す。
   - **結果がない**: 分割のジョブが最後まで動かなかった。CI が赤くなる(ワークフローが壊れた合図)。
+- 失敗したら1回だけやり直す(時間切れと既知の失敗はやり直さない)。
 - 失敗したテストの出力は、実行ページの下の成果物 `ci-results-<分割>` の `logs/` にある(14日残る)。
 
 ## 決まり
 - 使うのは公開リポジトリの標準ランナー(ubuntu-24.04)の無料枠だけ。有料ランナー・Secrets・鍵は使わない。
-- テストは1本ずつ `python3 tour-src/tests/test_x.py` で起動し、終了コード 0 で成功。時間切れは1本 420秒(`timings.json` の `"timeout"` で1本ずつ上書きできる)。終了コードを返さない古いテスト(sys.exit を書いていない9本)は、出力の「NG  」で始まる行で失敗とみなす。そのうち判定の行もないもの(test_routes・test_trip030 など)は、途中で止まったときだけ失敗になる。
+- テストは1本ずつ別のプロセスで `python3 tour-src/tests/test_x.py` として起動し、終了コード 0 で成功。1つの分割の中では同時に2本ずつ回す(`--jobs 2`)。時間切れは1本 420秒(`timings.json` の `"timeout"` で1本ずつ上書きできる。長いテスト14本は1500秒)。分割の持ち時間は38分(`--budget`)で、使い切ったら残りは「回せなかった」として赤くする(ジョブの上限45分より前に結果を残すため)。終了コードを返さない古いテスト(sys.exit を書いていない9本)は、出力の「NG  」で始まる行で失敗とみなす。そのうち判定の行もないもの(test_routes・test_trip030 など)は、途中で止まったときだけ失敗になる。
 - 分割の数は `tests.yml` の `env.SHARDS` と `matrix.shard`(1..N)の2か所。変えるときは両方とジョブ名の「/N」をそろえる(`test_ci_workflow.py` が見張る)。全体の目安は30分以内。長くなったら分割を増やす(無料の同時実行はアカウント全体で20ジョブまで。Pages の公開にも1つ使うので、16にしている)。
 - 分割は `timings.json`(前回の秒数)を使って時間がそろうように分ける。新しい時間は実行ごとに成果物 `ci-report` の `timings.json` に出るので、ずれてきたらそれで置きかえる。
 - 依存は `requirements.txt`(版を固定)。ブラウザ(Playwright の Chromium)はキャッシュする。日本語フォント(Noto CJK)を入れて回す。
@@ -27,5 +28,5 @@ push のたびに、`tour-src/tests/test_*.py`(ブラウザのテストを含む
 ```
 pip install -r tour-src/ci/requirements.txt && python3 -m playwright install chromium
 python3 tour-src/ci/run_tests.py --only test_x.py test_y.py
-python3 tour-src/ci/run_tests.py --plan --of 16     # 分割の中身の見積もり
+python3 tour-src/ci/run_tests.py --plan --of 16 --jobs 2   # 分割の中身の見積もり
 ```

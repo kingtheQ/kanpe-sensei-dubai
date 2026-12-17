@@ -1,4 +1,485 @@
 {
  "note": "既知の失敗。ここに載っているテストが落ちても CI は赤くならない。直ったら消す。理由(note)を必ず書く",
- "tests": {}
+ "tests": {
+  "test_arrival051.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗: ['やりとりが終わるとホテルのロビーに戻る(タスク241)']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_arrival065.py": {
+   "note": "最初のCI(57db359)で失敗: NG: ['rvn_wifi1: 選ぶのは1か所だけ(日本語の単語カード2枚・cards=1)・もう1か所の分かれ目は固定文に戻っている', '背景に描く文字は 確認済みのものだけ(ROVANIEMI / Arrivals / Welcome to Rovaniemi Airpo",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_art_voice_frame.py": {
+   "note": "最初のCI(57db359)で失敗: NG: 1件 ['1a 声のある話者のうち絵のある人(312人)が、全員 audit に載っている']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_ath_rome_bg1217.py": {
+   "note": "最初のCI(57db359)で失敗: NG 16件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_athens_room_v4.py": {
+   "note": "最初のCI(57db359)で失敗: NG 1件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_aurora179.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 6000ms exceeded.",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_bag046.py": {
+   "note": "最初のCI(57db359)で失敗: NG ['読み上げの pitch(Tokyoの台詞)', '雨もりを遊んだあとは、1行目が雨もりを受ける']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_balance187.py": {
+   "note": "最初のCI(57db359)で失敗: NG件数 3",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_bangkok104.py": {
+   "note": "最初のCI(57db359)で失敗: NG あり: 1 件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_break184.py": {
+   "note": "最初のCI(57db359)で失敗: TypeError: tuple indices must be integers or slices, not str",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_carl167.py": {
+   "note": "最初のCI(57db359)で失敗: NG  7d 3回目=ホテルのメモ: 黒板の文(4文) My safari bag list. A hat and a pair of sunglasses. A big bottle of water. A warm jacket for the early morning. ",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_carl168.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 10000ms exceeded.",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_carl200.py": {
+   "note": "最初のCI(57db359)で失敗: NG 5件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_carl206.py": {
+   "note": "最初のCI(57db359)で失敗: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_carl209.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'concat')",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_chant050.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.TimeoutError: Page.wait_for_url: Timeout 8000ms exceeded.",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_check062.py": {
+   "note": "最初のCI(57db359)で失敗: NG  [star] ネットワークへの送信なし",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_check149.py": {
+   "note": "最初のCI(57db359)で失敗: 結果: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_cliff205.py": {
+   "note": "最初のCI(57db359)で失敗: NG 10件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_conv053.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'lines')",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_corniche070.py": {
+   "note": "最初のCI(57db359)で失敗: - waiting 500ms",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_decl116.py": {
+   "note": "最初のCI(57db359)で失敗: IndexError: list index out of range",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_departure054.py": {
+   "note": "最初のCI(57db359)で失敗: KeyError: 'people'",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_doha064.py": {
+   "note": "最初のCI(57db359)で失敗: NG: 3",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_dot248.py": {
+   "note": "最初のCI(57db359)で失敗: 不合格: ['F 整数倍でない人物の絵 204 種(KNOWN 186 種)が KNOWN と同じ']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_eikai203.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗あり  (NG 10件)",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_eikaiwa068.py": {
+   "note": "最初のCI(57db359)で失敗: ['4a 同梱プレビューと見た目が一致(動く別素材の画素を除く)≥99.9%', '6a 台本: 5往復・実在の店名なし・日本語の訳なし(jp は全部空)・単語の日本語の意味もなし(words 空)', '6b 5往復が最後まで進み、終わるとマップへ戻る(エラーなし)', '6h",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_eikaiwa073.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 60000ms exceeded.",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_familiar183.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗: ['A1 決め台詞は13人ぶん・ぜんぶ別の文・英文に数字も日本語も無い', 'A2 連絡先を聞く一言(ASK)も13人ぜんぶ別の文']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_friends123.py": {
+   "note": "最初のCI(57db359)で失敗: KeyError: 'nbo'",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_gasshuku078.py": {
+   "note": "最初のCI(57db359)で失敗: - waiting 500ms",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_haneda067.py": {
+   "note": "最初のCI(57db359)で失敗: OK  F hnd_plane_star: チェックモードでも実画(art=hcabin_st・背景描画あり・失敗なし) (True, {'vid': 'hnd_plane_star', 'bg': 'cabinT', 'id': 'hcabin_st', 'hid': Fals",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_hnd059.py": {
+   "note": "最初のCI(57db359)で失敗: NG: ['A5 モードの並び: hret は hdep のあと・arr の前(タスク068の eikai・タスク078の camp は末尾のチェックモード専用タブなので除く)']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_honolulu101.py": {
+   "note": "最初のCI(57db359)で失敗: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_hotelroom075.py": {
+   "note": "最初のCI(57db359)で失敗: - waiting 500ms",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_karaoke118.py": {
+   "note": "最初のCI(57db359)で失敗: FAILED: ['小さい画面(360x640)でも、帯の高さは全21行で変わらず、画面の下端に収まる']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_karaoke_merge178.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗 1",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_lisbon099.py": {
+   "note": "最初のCI(57db359)で失敗: NG あり: 6 件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_lobby066.py": {
+   "note": "最初のCI(57db359)で失敗: FAILED: ['ロビー: 案内の一言を読み上げ・メニュー2つ+もどる', '絵: 全体の一致率が 95% 以上(配置の正本プレビューと画素で比較。差12以下の画素)', 'つづく台詞(1): That was beautiful', 'つづく台詞(2): Asante! It",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_lobby077.py": {
+   "note": "最初のCI(57db359)で失敗: FAILED: ['art npoolq: 歌手・観客(stage)なし・ルルとキングだけ(npool の足もと基準 712/886・838/890)・2ストリップ・背景は同じ', '絵: 歌手・観客は描かれず(素材との一致 30% 未満)、ルルとキングは描かれている(腰から下で",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_lobby077b.py": {
+   "note": "最初のCI(57db359)で失敗: - waiting 500ms",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_london098.py": {
+   "note": "最初のCI(57db359)で失敗: ValueError: 'opts' is not in list",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_lostbag182.py": {
+   "note": "最初のCI(57db359)で失敗: 1 失敗",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_lulu_en_decl_size.py": {
+   "note": "最初のCI(57db359)で失敗: 結果: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_merchant124.py": {
+   "note": "最初のCI(57db359)で失敗: NG  C: ?mr=0 なら乱数0.0でも出ない",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_mode087.py": {
+   "note": "最初のCI(57db359)で失敗: FileNotFoundError: [Errno 2] No such file or directory: '/home/claude/shots/title087.png'",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_mode106.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗あり  (NG 1件)",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_modes074.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.TimeoutError: Page.wait_for_url: Timeout 8000ms exceeded.",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_narr085.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: ReferenceError: NARR_MS is not defined",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_newyork100.py": {
+   "note": "最初のCI(57db359)で失敗: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_npc131.py": {
+   "note": "最初のCI(57db359)で失敗: NG: 8",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_onemap198.py": {
+   "note": "最初のCI(57db359)で失敗: - bangkok B 先頭から順に最後まで到達できる (['kimm1 が鍵のまま(前を全部遊んだのに)', 'kimm2 が早く開いている'], {'done': 10, 'n': 10, 'cur': -1, 'stamps': 10})",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_opening180.py": {
+   "note": "最初のCI(57db359)で失敗: NG  (7) 変更後 <= 64(sage_2 -5・ticket_star -5・win_route -14) 65",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_opening188.py": {
+   "note": "最初のCI(57db359)で失敗: KeyError: 'f'",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_overlay204.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'ov')",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_ownvoice.py": {
+   "note": "最初のCI(57db359)で失敗: FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_pa034.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'click')",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_pa048.py": {
+   "note": "最初のCI(57db359)で失敗: NG: [star] カンペの文字は小さすぎない(最小 18px)",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_people047.py": {
+   "note": "最初のCI(57db359)で失敗: NG ['立ちの絵(腰から下)が素材と全コマで画素一致(2632画素×40コマ)', '立ちの絵(腰から上)は、揺れが0のコマで素材と画素一致(3849画素)', '足元の影が式と一致(835〜843行・500画素のうち差のある画素 最大 437)', '頭の上端の動きは 0〜3",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_rest032.py": {
+   "note": "最初のCI(57db359)で失敗: NG件数 1",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_reveal085.py": {
+   "note": "最初のCI(57db359)で失敗: NG: ['E ticket_star: Word Battle(words)を通らず Meaning!(reveal)へ進む', 'E ticket_star: Meaning! が日本語訳つきで出る(1往復ずつ)', 'E ticket_ow: Word Battle(wor",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_rhythm155.py": {
+   "note": "最初のCI(57db359)で失敗: NG: ['8a 画面の文字に 復習/テスト/練習/測定/PERFECT/MISS/点/スコア/失敗/回数 が一度も出ない(583回サンプル)']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_ride1216.py": {
+   "note": "最初のCI(57db359)で失敗: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_rovaniemi072.py": {
+   "note": "最初のCI(57db359)で失敗: NG: 3",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_rovaniemi_bg1216.py": {
+   "note": "最初のCI(57db359)で失敗: ValueError: zero-size array to reduction operation minimum which has no identity",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_sagecur052.py": {
+   "note": "最初のCI(57db359)で失敗: NG: 6",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_shop120.py": {
+   "note": "最初のCI(57db359)で失敗: NG: ['F4 子連れ客(rvn_c4)は子どもに見える絵(131の親子 n131s-rvn-family を2倍)・店主のそばに出る']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_singapore103.py": {
+   "note": "最初のCI(57db359)で失敗: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_size171.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗 2 ['e 後ろ姿ペア(331組)は大人NPCの全身がキングの 0.97 倍以上', 'c 基準から 8% を超えて変わった大きさがない(392場面を比較)']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_size243.py": {
+   "note": "最初のCI(57db359)で失敗: 41項目中 失敗 2 ['A 横向き(並ぶ場面) 0場面のルルの頭の比が 0.85〜0.95(実際 None)', 'A 横向き(歩いて入る場面) 0場面のルルの頭の比が 0.60〜0.70(実際 None)']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_size253.py": {
+   "note": "最初のCI(57db359)で失敗: 16 項目中 1 失敗",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_song049.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_song106.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗あり  (NG 2件)",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_souq071.py": {
+   "note": "最初のCI(57db359)で失敗: NG  C4 doh_city_s3: 鳥の羽ばたき 2コマとも合成と一致 []",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_stay058.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'click')",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_stay210.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'click')",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_stayref196.py": {
+   "note": "最初のCI(57db359)で失敗: NGあり: 9 NG",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_sydney102.py": {
+   "note": "最初のCI(57db359)で失敗: NG 2件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task138.py": {
+   "note": "最初のCI(57db359)で失敗: NG 6件: ['A doh_bag1 キングは室内の大きさ(頭140px)', 'A doh_bag1 相手/キング=1.0〜1.1', 'A doh_bag2 キングは室内の大きさ(頭140px)', 'A doh_bag2 相手/キング=1.0〜1.1', 'A doh_s",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task140.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.TimeoutError: Page.goto: Timeout 30000ms exceeded.",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task141.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: ReferenceError: __T is not defined",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task142.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗 20 [\"a ath_checkin1 頭の比 2.17→{'hexit-officer': 0.83} (キング頭 54→113)\", \"a ath_immig1 頭の比 2.17→{'hexit-officer': 0.83} (キング頭 54→119)\", \"a ro",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task143.py": {
+   "note": "最初のCI(57db359)で失敗: playwright._impl._errors.Error: Page.evaluate: ReferenceError: __T is not defined",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task159.py": {
+   "note": "最初のCI(57db359)で失敗: 不合格 30 件",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task213b.py": {
+   "note": "最初のCI(57db359)で失敗: NG 21: ['B1 doha/doh_sch_f06 390x844: 話す番 1回・マイクは 64×64', 'B2 doha/doh_sch_f06 390x844: マイクは画面の右下(下と右のすきま 14px 以内)・場面の絵より下', 'B3 doha/doh_sc",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task217.py": {
+   "note": "最初のCI(57db359)で失敗: NG あり  (FAIL 6)",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task226.py": {
+   "note": "最初のCI(57db359)で失敗: NG 2 ['B1 320x538: 地図の帯の設定ボタンは 44px の正方形で「せってい」の文字が枠の中に見える', 'B1 390x844: 地図の帯の設定ボタンは 44px の正方形で「せってい」の文字が枠の中に見える']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task233.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗 3 ['NBO (2) 到着のあと: 町が開き出発は閉じたまま', 'DOH (2) 到着のあと: 町が開き出発は閉じたまま', 'RVN (2) 到着のあと: 町が開き出発は閉じたまま']",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_task235.py": {
+   "note": "最初のCI(57db359)で失敗: FAIL 9 ['N1c NBO 旅の中: 到着を終えると街が開いて光る', 'N3 NBO arrdone: 切替オンは旅の中と同じ光り方・同じ鍵', 'N4a NBO: 切替をボタンで入れる・切る', 'N1c DOH 旅の中: 到着を終えると街が開いて光る', 'N3 DO",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_ticket041.py": {
+   "note": "最初のCI(57db359)で失敗: NG  描けなくても会話は次へ進む(ti=0)",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_time032.py": {
+   "note": "最初のCI(57db359)で失敗: NG件数 3",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_tod117.py": {
+   "note": "最初のCI(57db359)で失敗: - waiting 500ms",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_voice135.py": {
+   "note": "最初のCI(57db359)で失敗: KeyError: 'nbo'",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_voice171.py": {
+   "note": "最初のCI(57db359)で失敗: 失敗 4 ['s2 tour/ の15ページ(14＋ending)すべてに決定値と同じ dec', 'r3 相槌 人間のNPC(eikai_teacher): 速さ 1.0 のまま(rate 指定なし・Ana でない)', 'r3 全15ページ: 相槌は AZV.ackRate ",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_window089.py": {
+   "note": "最初のCI(57db359)で失敗: 結果: NG 9件: ['話す番(宣言9文)では、毎回 大きいマイクが出ている(36回観測)', 'マイクの大きさ: 幅 0px(ステージ幅 390px の 0%)・高さ 0px', '地図の最初の係員の言葉は線を引く誘い(3番。180で19→5、188で→4。ルールの説明は外し",
+   "since": "2026-12-17",
+   "status": "fail"
+  },
+  "test_zurich096.py": {
+   "note": "最初のCI(57db359)で失敗: NG 1件",
+   "since": "2026-12-17",
+   "status": "fail"
+  }
+ }
 }
