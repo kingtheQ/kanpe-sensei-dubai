@@ -36,6 +36,8 @@ def T(n, njp, y, yjp, **kw):
     return d
 
 
+# 2026-12-17 リスボン増量(キングの決まり「会話と場面を合わせる」): lis_hotel1 は最初の挨拶(Good evening)が時刻で入れかわるので、
+#   「夕方がきれい」「Sleep well」「Good night」「今夜のうちに」を外した(朝に遊ぶと「おはよう…おやすみ」になっていた。ロンドンの lon_hotel1 と同じ直し)
 # 声(SP)は build.py に置く: l_guide(到着の案内係)・l_officer(入国審査官)・l_bag(荷物の窓口)・l_metro(地下鉄の係員)・
 #   l_waiter・l_shop・l_front・l_ck(チェックイン)・l_exit(出国審査官)・l_gate(搭乗口)
 def add(D):
@@ -213,19 +215,19 @@ def add(D):
             T("Thank you. Please check your name here, and sign here. No hurry.",
               "ありがとうございます。こちらでお名前を確認して、こちらにサインをお願いします。急がなくて大丈夫です。",
               "Here you are. I checked my name, and I signed.", "どうぞ。名前を確かめて、サインしました。"),
-            T("Your room has a view of the river. On the other side, you can see a big statue. It is nice in the evening.",
-              "お部屋から川が見えます。向こう岸には、大きな像が見えます。夕方がきれいですよ。",
+            T("Your room has a view of the river. On the other side, you can see a big statue. It is lovely at any time of day.",
+              "お部屋から川が見えます。向こう岸には、大きな像が見えます。どの時間に見てもきれいですよ。",
               "Wonderful. What time is breakfast tomorrow?", "すてき。明日の朝食は何時ですか。"),
             OT("Breakfast is in the restaurant on the ground floor. It starts early in the morning. Would you like it there, or in your room?",
                "朝食は、1階のレストランです。朝早くからです。そこがいいですか、お部屋がいいですか。",
                [O('rest', "We will have it in the restaurant.", "レストランでいただきます。", "レストラン", "🍳",
                   ("Great. The restaurant is next to the lobby. You can walk there from the lift.", "わかりました。レストランはロビーのとなりです。エレベーターから歩いて行けます。")),
                 O('room', "Can we have breakfast in our room?", "朝食を部屋でとれますか。", "部屋で", "🛏️",
-                  ("Yes. Please tell me tonight, and I will arrange it.", "はい。今夜のうちにお知らせください。手配します。"))],
+                  ("Yes. Please call the front desk the day before, and we will arrange it.", "はい。前の日にフロントへお電話ください。手配します。"))],
                cards=1, fork={'tw': ['breakfast']}),
-            T("That is all. If you need anything, call the front desk. Sleep well.",
-              "以上です。ご用があれば、フロントにお電話ください。ゆっくりおやすみください。",
-              "Thank you. The view is beautiful. Good night.", "ありがとう。景色がきれいですね。おやすみなさい。"),
+            T("That is all. If you need anything, call the front desk. Enjoy your stay.",
+              "以上です。ご用があれば、フロントにお電話ください。ごゆっくりどうぞ。",
+              "Thank you. The view is beautiful.", "ありがとう。景色がきれいですね。"),
         ],
         words=[("reservation", "予約"), ("sign", "サインする"), ("view", "景色"), ("breakfast", "朝食"), ("ground floor", "1階")],
         conv=1, flow2=1))
@@ -311,3 +313,5 @@ def add(D):
         ],
         words=[("bus", "バス"), ("airplane", "飛行機"), ("line up", "並ぶ"), ("crew", "乗務員"), ("slowly", "ゆっくり")],
         conv=1, flow2=1))
+    import lis_vol_data   # 2026-12-17 ボリューム増量(16件→36件): 差替7件(必須スポットの別会話)＋任意13件(地図の寄り道)。台本は lis_vol_data.py
+    lis_vol_data.add(D)

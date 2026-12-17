@@ -320,6 +320,26 @@ lon_x_hotel_night_tea:2 comfort | sugar=Sugar | biscuits=Biscuits
 lon_dep_board1:2 ask | gate=Gate | wait=Wait
 lon_dep_ticket1:2 ask | together=Together | ontime=On time
 lon_dep_gate1:2 declare | bottle=Bottle | full=Full
+lis_metro_card:2 transit | machine=Machine | window=Window
+lis_nata:2 order | cinnamon=Cinnamon | sugar=Just sugar
+lis_sardines:2 order | potatoes=Potatoes | salad=Salad
+lis_market:2 dine | share=Share | wait=Wait
+lis_tinned_fish:2 shop | sardines=Sardines | tuna=Tuna
+lis_hotel_breakfast:2 dine | terrace=Terrace | inside=Inside
+lis_hotel_checkout:2 hotel | leave=Leave bags | take=Take them
+lis_x_tram_ticket:2 transit | ticket=Ticket | card=Card first
+lis_x_tram_ride:2 plan | window=Window | sit=Sit
+lis_x_view_luzia:2 plan | photo=Photo | view=View
+lis_x_castle_peacock:3 plan | walls=Walls | watch=Birds
+lis_x_fado_museum:3 plan | songs=Songs | history=History
+lis_x_fado_house:2 seat | near=Near | back=Back
+lis_x_belem_nata:3 dine | here=Eat here | box=Box
+lis_x_belem_tower:2 plan | tower=Tower | monastery=Monastery
+lis_x_river_bridge:3 transit | ferry=Ferry | here=Stay here
+lis_x_river_ferry:2 seat | inside=Inside | deck=Deck
+lis_x_ev_lulu_hill:2 transit | bench=Bench | tram=Tram
+lis_x_arr_info:2 ask | tram=Tram | view=Viewpoints
+lis_x_dep_taxfree:3 help | show=Show me | signs=Signs
 lis_immig1:2 ask | where=Where | how=How
 lis_immig2:1 purpose | tour=Tourist | world=World trip
 lis_bag1:2 status | sure=Not sure | tag=Check tag

@@ -146,6 +146,7 @@ PLACE = {
     # リスボン
     'limmig': 'lis-terminal', 'lbag': 'lis-terminal', 'lmetro': 'metro',
     'lcafe': 'lis-street', 'lshop': 'lis-street', 'lhotel': 'room',
+    'ltram': 'lis-street', 'lview': 'lis-street', 'lfado': 'lis-street', 'lhill': 'lis-street', 'lbelem': 'lis-street', 'lriver': 'lis-street', 'larrinfo': 'lis-terminal', 'ltaxfree': 'lis-terminal',   # 2026-12-17 リスボン増量の寄り道
     'lcheck': 'lis-terminal', 'ldepexit': 'lis-terminal', 'lgate': 'lis-terminal', 'lisschool': 'classroom',
     # ロンドン
     'uarr': 'lon-station', 'utube': 'metro', 'uinfo': 'lon-station', 'ubag': 'lon-station',

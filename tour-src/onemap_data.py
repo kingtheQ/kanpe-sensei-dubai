@@ -159,7 +159,16 @@ SPOTS = {
  'lisbon': [
   S('limmig', 51, 39.5, 'リスボン空港(実測 45.6,42.1)'), S('lbag', 43, 37.5, 'リスボン空港'), S('lmetro', 39, 43.5, 'リスボン空港駅', ride='train'),
   S('lcafe', 53, 51.5, 'アルファマの坂(台本に坂道と黄色い路面電車。47.2,55.0)'), S('lshop', 44, 53, '推定:おみやげ屋(店名なし)。バイシャ(45.0,55.2)'), S('lhotel', 37, 50, 'なし:ホテル(名前なし)。シアード(43.7,55.1)', ride='train'),
-  S('lcheck', 50, 45.5, 'リスボン空港'), S('ldepexit', 57, 42, 'リスボン空港'), S('lgate', 53, 34.5, 'リスボン空港')],
+  S('lcheck', 50, 45.5, 'リスボン空港'), S('ldepexit', 57, 42, 'リスボン空港'), S('lgate', 53, 34.5, 'リスボン空港'),
+  # 2026-12-17 リスボン増量の寄り道(進行に数えない枝)。海に落ちない陸の上、ほかの丸から9.5以上はなす
+  S('larrinfo', 45.5, 27.5, '推定:空港の到着ロビーの観光案内所。荷物から枝分かれ', branch='lbag'),
+  S('ltram', 33.5, 35, '推定:路面電車の坂道(28番の線)。丸が混むので北西へずらした。カフェから枝分かれ', branch='lcafe'),
+  S('lview', 29.5, 44, '推定:サンタ・ルジア展望台とサン・ジョルジェ城(実測 47,54.5)。丸が混むので西へずらした。カフェから枝分かれ', branch='lcafe'),
+  S('lfado', 20.5, 47.5, '推定:アルファマのファド博物館とファドの店。丸が混むので西へずらした。おみやげ屋から枝分かれ', branch='lshop'),
+  S('lhill', 24, 36, 'なし:坂道(場所の名前なし)。おみやげ屋から枝分かれ', branch='lshop'),
+  S('lbelem', 25.5, 56, '推定:ベレン地区(実測 26,58.6)。ホテルから枝分かれ', branch='lhotel'),
+  S('lriver', 39, 71.5, '推定:テージョ川の対岸(アルマダ/カシーリャス・クリスト・レイ)。ホテルから枝分かれ', branch='lhotel'),
+  S('ltaxfree', 63, 32.5, '推定:空港の出発ホールの免税の窓口。チェックインから枝分かれ', branch='lcheck')],
  # ロンドン: セントパンクラス(68.1, 55.4)・コヴェント・ガーデン(68.3,58.6)・ウェストミンスター(68.2,60.4)・ヒースロー(11.3, 65.2)
  'london': [
   S('uarr', 63, 35, 'セントパンクラス駅(実測 68.1,55.4)'), S('utube', 72, 40, 'セントパンクラス駅'), S('uinfo', 63, 45, 'セントパンクラス駅'),
@@ -220,7 +229,7 @@ PAGES = {
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
- 'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
+ 'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'opt', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}
 
 def config(page, modes_of):

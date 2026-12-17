@@ -275,6 +275,9 @@ VOL_LAST = frozenset(['fra:f_baker2', 'fra:f_machine', 'fra:f_lost', 'fra:f_frui
 # 2026-12-17 ロンドン増量の話者(19人)。フランクフルトと同じく VOL_LATE と VOL_LAST に足す(前からいる話者・雑談の人の声は動かさない)
 VOL_LATE = VOL_LATE | frozenset(['lon:l_platform', 'lon:l_rain', 'lon:l_chippy', 'lon:l_pub', 'lon:l_kebab', 'lon:l_mdesk', 'lon:l_mlost', 'lon:l_tea', 'lon:l_bus', 'lon:l_cheese', 'lon:l_lead', 'lon:l_yeoman', 'lon:l_tbridge', 'lon:l_bigben', 'lon:l_park', 'lon:l_cab', 'lon:l_bfast', 'lon:l_out', 'lon:l_night'])
 VOL_LAST = VOL_LAST | frozenset(['lon:l_platform', 'lon:l_rain', 'lon:l_chippy', 'lon:l_pub', 'lon:l_kebab', 'lon:l_mdesk', 'lon:l_mlost', 'lon:l_tea', 'lon:l_bus', 'lon:l_cheese', 'lon:l_lead', 'lon:l_yeoman', 'lon:l_tbridge', 'lon:l_bigben', 'lon:l_park', 'lon:l_cab', 'lon:l_bfast', 'lon:l_out', 'lon:l_night'])
+# 2026-12-17 リスボン増量の話者(20人)。ロンドンと同じく VOL_LATE と VOL_LAST に足す(前からいる話者・雑談の人の声は動かさない)
+VOL_LATE = VOL_LATE | frozenset(['lis:l_card', 'lis:l_nata', 'lis:l_sardine', 'lis:l_market', 'lis:l_tins', 'lis:l_brk', 'lis:l_cko', 'lis:l_tram', 'lis:l_rider', 'lis:l_luzia', 'lis:l_castle', 'lis:l_fmuseum', 'lis:l_fado', 'lis:l_belem', 'lis:l_tower', 'lis:l_bridge', 'lis:l_ferry', 'lis:l_hill', 'lis:l_askme', 'lis:l_taxfree'])
+VOL_LAST = VOL_LAST | frozenset(['lis:l_card', 'lis:l_nata', 'lis:l_sardine', 'lis:l_market', 'lis:l_tins', 'lis:l_brk', 'lis:l_cko', 'lis:l_tram', 'lis:l_rider', 'lis:l_luzia', 'lis:l_castle', 'lis:l_fmuseum', 'lis:l_fado', 'lis:l_belem', 'lis:l_tower', 'lis:l_bridge', 'lis:l_ferry', 'lis:l_hill', 'lis:l_askme', 'lis:l_taxfree'])
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG

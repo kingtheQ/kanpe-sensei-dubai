@@ -596,6 +596,26 @@ SPEAKER_ART = {
     'lon:l_bfast': 't-woman-hijab-front',   # 2026-12-17 ロンドン増量
     'lon:l_out': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
     'lon:l_night': 'o-front-woman-blonde-suit',   # 2026-12-17 ロンドン増量
+    'lis:l_card': 'o-front-officer-blue',   # 2026-12-17 リスボン増量
+    'lis:l_nata': 'o-front-woman-blonde-coat',   # 2026-12-17 リスボン増量
+    'lis:l_sardine': 'w-front-man-dashiki',   # 2026-12-17 リスボン増量
+    'lis:l_market': 't-safari-front',   # 2026-12-17 リスボン増量
+    'lis:l_tins': 't-woman-hijab-front',   # 2026-12-17 リスボン増量
+    'lis:l_brk': 'o-front-woman-blonde-suit',   # 2026-12-17 リスボン増量
+    'lis:l_cko': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
+    'lis:l_tram': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
+    'lis:l_rider': 't-woman-hijab-front',   # 2026-12-17 リスボン増量
+    'lis:l_luzia': 't-backpacker-front',   # 2026-12-17 リスボン増量
+    'lis:l_castle': 'o-front-officer-blue',   # 2026-12-17 リスボン増量
+    'lis:l_fmuseum': 'o-front-woman-blonde-suit',   # 2026-12-17 リスボン増量
+    'lis:l_fado': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
+    'lis:l_belem': 'o-front-woman-blonde-suit',   # 2026-12-17 リスボン増量
+    'lis:l_tower': 'w-front-man-dashiki',   # 2026-12-17 リスボン増量
+    'lis:l_bridge': 'o-front-woman-blonde-coat',   # 2026-12-17 リスボン増量
+    'lis:l_ferry': 't-safari-front',   # 2026-12-17 リスボン増量
+    'lis:l_hill': 't-woman-hijab-front',   # 2026-12-17 リスボン増量
+    'lis:l_askme': 'o-front-officer-blue',   # 2026-12-17 リスボン増量
+    'lis:l_taxfree': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
     'hnl:h_agri': 'n150h56-h_agri',
     'hnl:h_bagst': 'n150h56-h_bagst',
     'hnl:h_lei': 'n150h56-h_lei',
@@ -963,6 +983,26 @@ SPEAKER_CODE = {
     'lon:l_bfast': ('f', 'v'),
     'lon:l_out': ('m', 'v'),
     'lon:l_night': ('f', 'v'),
+    'lis:l_card': ('f', 'v'),
+    'lis:l_nata': ('f', 'v'),
+    'lis:l_sardine': ('m', 'v'),
+    'lis:l_market': ('m', 'v'),
+    'lis:l_tins': ('f', 'v'),
+    'lis:l_brk': ('f', 'v'),
+    'lis:l_cko': ('m', 'v'),
+    'lis:l_tram': ('m', 'v'),
+    'lis:l_rider': ('f', 'v'),
+    'lis:l_luzia': ('m', 'v'),
+    'lis:l_castle': ('f', 'v'),
+    'lis:l_fmuseum': ('f', 'v'),
+    'lis:l_fado': ('m', 'v'),
+    'lis:l_belem': ('f', 'v'),
+    'lis:l_tower': ('m', 'v'),
+    'lis:l_bridge': ('f', 'v'),
+    'lis:l_ferry': ('m', 'v'),
+    'lis:l_hill': ('f', 'v'),
+    'lis:l_askme': ('f', 'v'),
+    'lis:l_taxfree': ('m', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),

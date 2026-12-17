@@ -91,7 +91,7 @@ mis2 = [n for k, t, n in jobs if SG.SPRITE_GENDER.get(n, ('',))[0] != TABLE[k]]
 chk('E 絵%d点すべてが SPRITE_GENDER に表の性別で登録' % len(jobs), not mis2, mis2)
 # 2026-12-17 ロンドン増量: 増やした19人(voice_data.VOL_LAST の lon:)は専用絵がまだ無く汎用の絵を借りている(絵はキング側で作る。lon-volume-report-v1.md)。この20人の話ではないので除く
 import voice_data as _VD
-LONVOL = {k for k in _VD.VOL_LAST if k.startswith('lon:')}
+LONVOL = {k for k in _VD.VOL_LAST if k.startswith(('lon:', 'lis:'))}   # 2026-12-17 リスボン増量の20人も同じ(lis-volume-report-v1.md)
 left = [k for k in SG.SPEAKER_ART if (k.startswith('lon:') or k.startswith('lis:')) and k not in LONVOL and not SG.SPEAKER_ART[k].startswith('n146h56-')]
 chk('E SPEAKER_ART の lon:/lis: はすべて専用絵(汎用PNGが残っていない)', not left, left)
 # ---- F・G・H ----

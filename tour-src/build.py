@@ -416,15 +416,25 @@ ORDER_GROUPS['nyc'] = [('arr', NYARR), ('city', NYCITY), ('dep', NYDEP)]
 LARR = [
  place('limmig', '入国審査', 'info', 24, 16, '🛂', ['入国審査(EES)', '登録の機械で顔と指・そのあと窓口'], ['lis_immig1', 'lis_immig2'], seq=1),
  place('lbag', '荷物受取', 'hall', 72, 46, '🧳', ['荷物受取エリア', '似たスーツケースを札で確かめる'], ['lis_bag1']),
- place('lmetro', '地下鉄', 'info', 28, 78, '🚇', ['空港の地下鉄の駅', 'カードの買い方とチャージ'], ['lis_metro1'])]
+ place('lmetro', '地下鉄', 'info', 28, 78, '🚇', ['空港の地下鉄の駅', 'カードの買い方とチャージ。通うたびに別の人'], ['lis_metro1', 'lis_metro_card'], seq=1)]   # 2026-12-17 ボリューム増量: 2回目=カードは1人1枚
 LCITY = [
- place('lcafe', 'カフェ', 'cafe', 24, 18, '🥐', ['坂道のカフェ', '黄色い路面電車の乗り方・パステル・デ・ナタ'], ['lis_cafe1']),
- place('lshop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', 'コルク製品とアズレージョ'], ['lis_shop1']),
- place('lhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['lis_hotel1'])]
+ place('lcafe', 'カフェ', 'cafe', 24, 18, '🥐', ['坂道のカフェと街の食べ物', '路面電車の乗り方・菓子店のナタ・焼きイワシ・川ぞいの市場。通うたびに別の店'], ['lis_cafe1', 'lis_nata', 'lis_sardines', 'lis_market'], seq=1),   # 2026-12-17 ボリューム増量: 2回目以降は菓子店・焼きイワシ・市場の食堂
+ place('lshop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋と缶詰の店', 'コルク製品とアズレージョ・魚の缶詰。通うたびに別の店'], ['lis_shop1', 'lis_tinned_fish'], seq=1),   # 2026-12-17 ボリューム増量: 2回目=魚の缶詰
+ place('lhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックイン・朝食・チェックアウト'], ['lis_hotel1', 'lis_hotel_breakfast', 'lis_hotel_checkout'], seq=1)]   # 2026-12-17 ボリューム増量: 2回目=朝食(朝だけ)・3回目=チェックアウト
 LDEP = [
  place('lcheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン', '切符・荷物・出国審査の場所'], ['lis_dep_checkin1'], seq=1),
  place('ldepexit', '出国審査', 'info', 72, 46, '🛂', ['出国審査', 'パスポートを見せる・列の長さ'], ['lis_dep_exit1'], seq=1),
  place('lgate', '搭乗口', 'hall', 28, 78, '🛫', ['搭乗口', 'バスで飛行機まで'], ['lis_dep_gate1'], seq=1)]
+# 2026-12-17 リスボン増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は lis_vol_data.py の lis_x_*
+LXOPT = [
+ place('ltram', '路面電車', 'info', 30, 30, '🚋', ['黄色い古い路面電車', '運転手から切符・古い坂道をのぼる'], ['lis_x_tram_ticket', 'lis_x_tram_ride'], seq=1),
+ place('lview', '展望台とお城', 'hall', 50, 30, '🌅', ['展望台とお城', 'タイルと川の景色・お城のクジャク'], ['lis_x_view_luzia', 'lis_x_castle_peacock'], seq=1),
+ place('lfado', 'ファド', 'hall', 70, 30, '🎸', ['アルファマのファド', '博物館・ファドの店(夕方と夜)'], ['lis_x_fado_museum', 'lis_x_fado_house'], seq=1),
+ place('lhill', '坂道', 'hall', 20, 52, '⛰️', ['石の坂道', 'のぼっても、のぼっても'], ['lis_x_ev_lulu_hill']),
+ place('lbelem', 'ベレン', 'cafe', 40, 72, '🗼', ['ベレン', '元祖のナタ・塔と修道院'], ['lis_x_belem_nata', 'lis_x_belem_tower'], seq=1),
+ place('lriver', '川と橋', 'hall', 62, 78, '🌉', ['テージョ川', '赤い橋と像・オレンジ色の渡し船'], ['lis_x_river_bridge', 'lis_x_river_ferry'], seq=1),
+ place('larrinfo', '観光案内所', 'info', 86, 45, '💁', ['空港の到着ロビー', '街の地図と路面電車のコツ'], ['lis_x_arr_info']),
+ place('ltaxfree', '免税の払いもどし', 'info', 82, 72, '🧾', ['空港の出発ホール', 'チェックインのあと・保安検査のあと'], ['lis_x_dep_taxfree'])]
 LIS_IDS = [i for p in LARR + LCITY + LDEP for i in p['v']]
 ORDER_GROUPS['lis'] = [('arr', LARR), ('city', LCITY), ('dep', LDEP)]
 # ロンドン(タスク098 到着4・街3・出発3)。到着はユーロスターでセントパンクラス駅(入国審査はブリュッセルで済み=場面なし)、街は3か所、出発は飛行機(ヒースロー第2ターミナル→リスボン。順に開く=seq)。
@@ -1531,6 +1541,27 @@ SP.l_front={pitch:1.06,m:[[trav({hair:'long'}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#
 SP.l_ck={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#1b5a3a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.l_exit={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.l_gate={pitch:1.0,m:[[trav({}),P(5,{o:'#1b3a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
+/* 2026-12-17 リスボン増量の話者(20人)。絵は art.js の npcS(既存の人物素材の流用。正式な絵はPM側で描く) */
+SP.l_card={pitch:1.08,m:[[trav({hair:'long'}),P(1,{o:'#1f5a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_nata={pitch:1.14,m:[[trav({hair:'long'}),P(2,{o:'#f4f0e6',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_sardine={pitch:0.88,m:[[trav({}),P(3,{o:'#2a6a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_market={pitch:0.97,m:[[trav({}),P(4,{o:'#5a3a24',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_tins={pitch:1.16,m:[[trav({hair:'curly'}),P(5,{o:'#b01f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_brk={pitch:1.18,m:[[trav({hair:'long'}),P(1,{o:'#1b3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_cko={pitch:0.92,m:[[trav({}),P(2,{o:'#1b3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_tram={pitch:0.86,m:[[trav({hair:'cap'}),P(3,{o:'#e0a21a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_rider={pitch:1.2,m:[[trav({hair:'long'}),P(4,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_luzia={pitch:0.84,m:[[trav({}),P(5,{o:'#2f4a2a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.l_castle={pitch:1.05,m:[[trav({hair:'long'}),P(1,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_fmuseum={pitch:1.13,m:[[trav({hair:'long'}),P(2,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_fado={pitch:0.89,m:[[trav({}),P(3,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_belem={pitch:1.17,m:[[trav({hair:'long'}),P(4,{o:'#1f5a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_tower={pitch:0.95,m:[[trav({}),P(5,{o:'#2b3a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_bridge={pitch:1.09,m:[[trav({hair:'long'}),P(1,{o:'#b01f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_ferry={pitch:0.91,m:[[trav({hair:'cap'}),P(2,{o:'#e07a1a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_hill={pitch:1.15,m:[[trav({hair:'curly'}),P(3,{o:'#5a3a24',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.l_askme={pitch:1.11,m:[[trav({hair:'long'}),P(4,{o:'#e0a21a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_taxfree={pitch:0.99,m:[[trav({}),P(5,{o:'#1b5a3a',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク146: スタッフの正式な絵(リスボン10人。作り方 tour-src/art/prep_npc146.py)。png=コード描画の画面用(頭25px。名前に lis を含める=ロンドンの同名と取り違えない) */
 ['l_guide','l_officer','l_bag','l_metro','l_waiter','l_shop','l_front','l_ck','l_exit','l_gate'].forEach(function(k){SP[k].png='n146-lis_'+k.slice(2);SP[k].pcx=228;SP[k].pby=147});
 """
@@ -1572,6 +1603,12 @@ MAIN_NYC = MAIN_LIS.replace("/* ===== 世界一周編: リスボン(到着4場�
     .replace("b:'🏛 街',h:'リスボンの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'lis'","b:'🗽 街',h:'ニューヨークの街<small>デリ・おみやげ屋・ホテル</small>',snd:'nyc'") \
     .replace("h:'リスボンから出発<small>チェックインから搭乗口まで</small>',snd:'lis'","h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'") \
     .replace("worldAt('lisbon')","worldAt('newyork')")
+# 2026-12-17 リスボン増量: 寄り道 opt を足す(ニューヨークは MAIN_LIS から作るので、そのあとで足す。ロンドンの PLACES_LOPT とは別の名前)
+MAIN_LIS = MAIN_LIS.replace("PLACES_LDEP=%(dep)s;", "PLACES_LDEP=%(dep)s,PLACES_LXOPT=%(opt)s;") \
+    .replace("PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP)", "PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP,PLACES_LXOPT)") \
+    .replace("h:'リスボンから出発<small>チェックインから搭乗口まで</small>',snd:'lis'}};",
+             "h:'リスボンから出発<small>チェックインから搭乗口まで</small>',snd:'lis'},\n opt:{p:PLACES_LXOPT,b:'🚋',h:'リスボンの寄り道<small>路面電車・展望台・ファド・ベレン・川</small>',snd:'lis'}};   /* 2026-12-17: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */")
+assert 'PLACES_LXOPT=%(opt)s' in MAIN_LIS and 'opt:{p:PLACES_LXOPT' in MAIN_LIS
 
 # ---------- 窓口の地図(線を引く): 多角形から 92x16 の陸地ビットマップを作る ----------
 def wmap_rows():
@@ -2051,13 +2088,15 @@ def ev_patches(o):
   var sub=idx.map(function(i){return keys[i]}),ord=chipShuffle(idx.length,sub);
   ord.forEach(function(o){var i=idx[o],b=el('button','wchip',toks[i].txt);b.type='button';b.setAttribute('data-k',keys[i]);
    b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)});
-  if(pos>=n&&!diag)done()}""", """  chipFill(pos);
-  if(pos>=n&&!diag)done()}
+  if(pos>=n&&!diag)done()}""", """  ORD={};PGE=null;chipFill(pos);
+  if(pos>=n&&!diag)done();
+  else requestAnimationFrame(function(){if(alive())chipPager()})}
  var PGE=null;   /* タスク158: チップを区切って出すときの、各ページの終わりの位置(null=全部いっしょに出す) */
+ var ORD={};     /* 2026-12-18 CI: 同じチップの組の並びは、ターンの間(言い直しの並べ直しまで)おぼえておく。前は chipFill のたびに並べ直していたので、ページ分けで「入る」と測った並びと、実際に出す並びが別になり、チップが3段に折り返してカードが縮み、文字がカードの下にはみ出すことがあった(test_kanpefit158 が通ったり落ちたりした原因) */
  function chipFill(lo){
   tray.textContent='';btns=[];var hi=n;if(PGE){for(var p=0;p<PGE.length;p++)if(PGE[p]>lo){hi=PGE[p];break}}tray.__hi=hi;
   var idx=[];keys.forEach(function(k,i){if(k&&i>=lo&&i<hi)idx.push(i)});
-  var sub=idx.map(function(i){return keys[i]}),ord=chipShuffle(idx.length,sub);
+  var sub=idx.map(function(i){return keys[i]}),ok=idx.join(','),ord=ORD[ok]||(ORD[ok]=chipShuffle(idx.length,sub));
   ord.forEach(function(o){var i=idx[o],b=el('button','wchip',toks[i].txt);b.type='button';b.setAttribute('data-k',keys[i]);
    b.addEventListener('click',function(){tap(b)});tray.appendChild(b);btns.push(b)})}
  function chipPager(){
@@ -2078,9 +2117,7 @@ def ev_patches(o):
    if(pos>=n){done();return}""", """   b.classList.add('used');spans[pos].classList.add('on');fitShow(spans[pos]);pos++;skip();
    if(pos>=n){done();return}
    if(PGE&&pos>=tray.__hi){chipFill(pos);fitCue(card);fitShow(spans[Math.max(0,pos-1)])}""")
-    o = rep(o, """ card.parentNode.insertBefore(tray,card.nextSibling);
- build()}""", """ card.parentNode.insertBefore(tray,card.nextSibling);
- build();requestAnimationFrame(function(){if(alive())chipPager()})}""")
+    # 2026-12-18: ページ分け(chipPager)は build() の中から呼ぶ(上の置きかえ)。言い直しで並べ直すときも、並べ直した並びで測り直す
     # ---- タスク158: 強化合宿の「たんご」(段階2)のカードの本文が空だった(単語と発音記号を上のボードにしか出していなかった)。フォニックス(段階1)と同じく、カードにも単語と発音記号を出す ----
     o = rep(o, "  }else{\n   var al=el('div','atts');",
             "  }else{\n   var b2=el('div','big w2'),bb2=el('b');bb2.appendChild(el('i',null,w));b2.appendChild(bb2);var ip3=ipaOf(w);if(ip3)b2.appendChild(el('span',null,ip3));card.appendChild(b2);\n   var al=el('div','atts');")
@@ -2845,9 +2882,9 @@ print('missing IPA (newyork):', missing)
 
 # ---------- リスボン(tour/lisbon/index.html。タスク099 到着・街・出発) ----------
 dl_ = sub('lis_')
-main = MAIN_LIS % dict(dlg=J(frm(dl_, 'lis')), sp=SPL, bg=BGL, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LARR), city=J(LCITY), dep=J(LDEP), ids=J(LIS_IDS))
+main = MAIN_LIS % dict(dlg=J(frm(dl_, 'lis')), sp=SPL, bg=BGL, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LARR), city=J(LCITY), dep=J(LDEP), opt=J(LXOPT), ids=J(LIS_IDS))
 main += _rd('check.js', main, 'lisbon')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={lis_immig1:'lisimm1',lis_immig2:'lisimm2',lis_bag1:'lisbag',lis_metro1:'lismetro',lis_cafe1:'liscafe',lis_shop1:'lisshop',lis_hotel1:'lishotel',lis_dep_checkin1:'lisck',lis_dep_exit1:'lisexit',lis_dep_gate1:'lisgate'};return m[v]||null}")   # 実画: 到着=lisbon-arrival-v1・街=lisbon-street-v1 / lisbon-hotel-v1・出発=lisbon-departure-v1。読めないときは BGL(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={lis_immig1:'lisimm1',lis_immig2:'lisimm2',lis_bag1:'lisbag',lis_metro1:'lismetro',lis_cafe1:'liscafe',lis_shop1:'lisshop',lis_hotel1:'lishotel',lis_dep_checkin1:'lisck',lis_dep_exit1:'lisexit',lis_dep_gate1:'lisgate',lis_metro_card:'lismetro',lis_nata:'liscafe',lis_sardines:'liscafe',lis_market:'liscafe',lis_tinned_fish:'lisshop',lis_hotel_breakfast:'lishotel',lis_hotel_checkout:'lishotel',lis_x_tram_ticket:'liscafe',lis_x_tram_ride:'liscafe',lis_x_view_luzia:'lisshop',lis_x_castle_peacock:'lisshop',lis_x_fado_museum:'lisshop',lis_x_fado_house:'lisshop',lis_x_belem_nata:'liscafe',lis_x_belem_tower:'lisshop',lis_x_river_bridge:'lisshop',lis_x_river_ferry:'lisshop',lis_x_ev_lulu_hill:'lisshop',lis_x_arr_info:'lisbag',lis_x_dep_taxfree:'lisck'};return m[v]||null}")   # 実画: 到着=lisbon-arrival-v1・街=lisbon-street-v1 / lisbon-hotel-v1・出発=lisbon-departure-v1。読めないときは BGL(コード描画)にもどる
 main += chat_js('lis', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Lisbon'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2872,7 +2909,16 @@ o = rep(o, "showMap();/*LIS_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f6a4a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'lisbon');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'lisbon', dict(ORDER_GROUPS[OM_CODE['lisbon']]))   # タスク198
+# 2026-12-17 リスボン増量(キングの決まり「会話と場面を合わせる」): 朝食はリスボンの朝(tod.js の m)だけ、ファドの店は夕方と夜(e・n)だけ選ぶ。
+# seq=1 の場所は、ロンドンと同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
+# 2026-12-17 増量: 足りない背景は報告書(lis-volume-report-v1.md)に一覧。今は到着(lisbon-arrival)・街(lisbon-street)・ホテル(lisbon-hotel)・出発(lisbon-departure)を借りる
+import lis_vol_data
+o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n",
+        "window.TODONLY=" + J(lis_vol_data.TODONLY) + ";\nfunction pickV(pl){\n var ids=pl.v,min=1e9;"
+        "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
+        "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
+        " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+o = onemap_patch(o, 'lisbon', dict(ORDER_GROUPS[OM_CODE['lisbon']], opt=LXOPT))   # 2026-12-17 寄り道 opt を足した(ロンドンと同じ)   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'lisbon'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'lisbon', 'index.html'), 'w', encoding='utf-8').write(o)
 print('lisbon built', len(o), 'bytes; dialogues', len(dl_), 'words', sum(len(v['words']) for v in dl_.values()))
