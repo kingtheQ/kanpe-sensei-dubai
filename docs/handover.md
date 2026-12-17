@@ -1106,3 +1106,6 @@
 - カタカナ語・和製英語を全部除外 → 15語そろう都市は0、合計87語（hnd3 nbo7 doh7 rvn11 ath11 rom7 zur8 fra7 lon2 lis5 nyc1 hnl7 syd7 sin3 bkk1）。詳細は docs/pm/deliverables/words15-katakana-report-v1.md。
 - 除外リスト: tour-src/katakana_words.py（tests/test_words15.py が毎回確認）。
 - 未決: 少ない都市の台詞を足して語を増やすか（PM/台本側）。
+
+## 2026-12-17 フランクフルト人物20人を設置
+キング作成の完成素材20人を `tour-src/art/prep_fra_chars1217.py` で切り抜き・縮小して設置(元絵 `tour-src/art/fra1217-src/`)。02・15・19は人物だけ、09はベンチごと。テスト `tour-src/tests/test_fra_chars1217.py`(99項目)・コンタクトシート `tests/fra_chars_sheet.py`。報告 `docs/pm/deliverables/fra-chars-report-v1.md`。ビルドは cmudict を入れない状態で行うとコミット済みの生成ページと一致する。

@@ -79,6 +79,11 @@
 "old": false,
 "sha1": "b90e9b8a1c9313f7"
 },
+"n1217h116-f_machine": {
+"g": "f",
+"old": false,
+"sha1": "e8c22db6c48aca66"
+},
 "n1217h116-m_barista": {
 "g": "f",
 "old": false,
@@ -94,11 +99,6 @@
 "old": true,
 "sha1": "20fe446731137c63"
 },
-"n1217h154-m_forum": {
-"g": "f",
-"old": false,
-"sha1": "beff4c98d75dcffa"
-},
 "n1217h116-m_gelato2": {
 "g": "m",
 "old": false,
@@ -108,26 +108,6 @@
 "g": "m",
 "old": false,
 "sha1": "f600a1699c359566"
-},
-"n1217h201-m_keyhole": {
-"g": "m",
-"old": false,
-"sha1": "b2625b943aa034f5"
-},
-"n1217h170-m_market": {
-"g": "m",
-"old": false,
-"sha1": "7df196dc0b5f752b"
-},
-"n1217h154-m_metro": {
-"g": "m",
-"old": false,
-"sha1": "33f15d1c4c6ee6f8"
-},
-"n1217h170-m_mouth": {
-"g": "m",
-"old": false,
-"sha1": "7f6b5559acc938f9"
 },
 "n1217h116-m_neighbor": {
 "g": "f",
@@ -144,15 +124,135 @@
 "old": false,
 "sha1": "e6b2f7d6556c9708"
 },
-"n1217h154-m_bfast": {
+"n1217h118-f_checkout": {
+"g": "m",
+"old": false,
+"sha1": "15208a51e02b081f"
+},
+"n1217h118-f_cheese": {
 "g": "f",
 "old": false,
-"sha1": "552df47cb986cd24"
+"sha1": "5f17b35388653d53"
+},
+"n1217h118-f_fruit": {
+"g": "m",
+"old": false,
+"sha1": "4079b3405b6f8dd1"
+},
+"n1217h118-f_museum": {
+"g": "m",
+"old": false,
+"sha1": "2eceb613707ea47b"
+},
+"n1217h118-f_stand": {
+"g": "m",
+"old": false,
+"sha1": "c05e57d85b16ebe9"
+},
+"n1217h118-f_tower": {
+"g": "f",
+"old": false,
+"sha1": "dcb5c556702acb74"
+},
+"n1217h118-f_wurst": {
+"g": "f",
+"old": false,
+"sha1": "e8de42aa31bddad3"
+},
+"n1217h119-f_baker2": {
+"g": "f",
+"old": false,
+"sha1": "aed4b7fc0a5b6616"
+},
+"n1217h123-f_square": {
+"g": "m",
+"old": false,
+"sha1": "741514cb5bc4123a"
 },
 "n1217h123-m_terrace": {
 "g": "f",
 "old": false,
 "sha1": "86ff82c36a8b8f40"
+},
+"n1217h131-f_deck": {
+"g": "m",
+"old": false,
+"sha1": "3ac7fa9c8747d270"
+},
+"n1217h154-f_goethe": {
+"g": "f",
+"old": false,
+"sha1": "23e3f7d69cdfe3df"
+},
+"n1217h154-m_bfast": {
+"g": "f",
+"old": false,
+"sha1": "552df47cb986cd24"
+},
+"n1217h154-m_forum": {
+"g": "f",
+"old": false,
+"sha1": "beff4c98d75dcffa"
+},
+"n1217h154-m_metro": {
+"g": "m",
+"old": false,
+"sha1": "33f15d1c4c6ee6f8"
+},
+"n1217h170-m_market": {
+"g": "m",
+"old": false,
+"sha1": "7df196dc0b5f752b"
+},
+"n1217h170-m_mouth": {
+"g": "m",
+"old": false,
+"sha1": "7f6b5559acc938f9"
+},
+"n1217h185-f_bench": {
+"g": "f",
+"old": false,
+"sha1": "b38ba9e0f927ac62"
+},
+"n1217h185-f_bridge": {
+"g": "f",
+"old": false,
+"sha1": "2e82c4732bb18de2"
+},
+"n1217h185-f_gruene": {
+"g": "f",
+"old": false,
+"sha1": "998cacb66b22d810"
+},
+"n1217h185-f_lost": {
+"g": "m",
+"old": false,
+"sha1": "52078928ab5324ef"
+},
+"n1217h185-f_night": {
+"g": "f",
+"old": false,
+"sha1": "9acdb32e2556bfc1"
+},
+"n1217h185-f_tavern": {
+"g": "m",
+"old": false,
+"sha1": "88f20b7d74eb3ca8"
+},
+"n1217h185-f_tbill": {
+"g": "m",
+"old": false,
+"sha1": "b0826f852e60b244"
+},
+"n1217h193-f_bfast": {
+"g": "f",
+"old": false,
+"sha1": "44550fc268be1a25"
+},
+"n1217h201-m_keyhole": {
+"g": "m",
+"old": false,
+"sha1": "b2625b943aa034f5"
 },
 "n131-doh-cloth": {
 "g": "m",
