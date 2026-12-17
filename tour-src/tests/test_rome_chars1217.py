@@ -47,7 +47,7 @@ chk('ふちに白い輪がない(透明に接する画素のうちほぼ白が4%
 # ---- (2) 対応・声の性別 ----
 art = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 vol = open(os.path.join(ROOT, 'tour-src', 'rom_vol_data.py'), encoding='utf-8').read()
-badmap = [key for key in P.FILES.values() if not re.search(r"\b%s:\{n:'n1217h%d-%s',x:\d+,by:\d+,sw:\d+" % (key, P.HEAD[key], key), art)]
+badmap = [key for key in P.FILES.values() if not (re.search(r"\b%s:\{n:'n1217h%d-%s',x:\d+,by:\d+,sw:\d+" % (key, P.HEAD[key], key), art) or (key == 'm_barista' and "m_barista:'n1217h116-m_barista'" in art))]   # バーの係員はカウンター越しの clerk 形式(文字列)
 chk('art.js の npcS が 15人とも新しい絵を指す', not badmap, badmap)
 chk('1話者に1枚(15話者・15ファイル。重複なし)', len(set(P.FILES.values())) == 15 == len(P.FILES))
 speakers = {'m_trat': 'トラットリア', 'm_neighbor': '旅行者', 'm_barista': 'バール', 'm_gelato2': 'ジェラテリア', 'm_guide': 'ガイド', 'm_bfast': '朝食', 'm_metro': 'メトロ', 'm_forum': '夕日', 'm_coin': 'コイン', 'm_coin2': 'おばあさん', 'm_mouth': '真実の口', 'm_under': '地下', 'm_keyhole': '鍵穴', 'm_market': '市場', 'm_terrace': 'テラス'}
@@ -77,13 +77,20 @@ with sync_playwright() as pw:
         chk('%s: 入れる・%s が描かれる・読み込み失敗なし' % (vid, nm), ok, (r, info, [d[0] for d in dr][:6]))
         if not ok: continue
         top = min(b[1] for b in N); bot = max(b[1] + b[3] for b in N); n = (0, top, 0, bot - top)   # ゆれ(帯に分けて描く)の全部の和=人物の絵の四角
-        z = n[3] / Image.open(os.path.join(NPC, nm)).height
+        im0 = Image.open(os.path.join(NPC, nm))
+        if key == 'm_barista':   # カウンター越し(clerk)。カウンターの縁で切るので高さは測れない=幅で縮尺を測る。頭は 118px(タスク237)に揃う(116×zs.925×f1.1)
+            zw = max(b[0] + b[2] for b in N) - min(b[0] for b in N); zw = zw / im0.width
+            hd = P.HEAD[key] * zw
+            chk('%s: カウンター越しの係員の頭 %.0fpx(118±4。幅の縮尺 %.3f)' % (vid, hd, zw), abs(hd - 118) <= 4, hd)
+            chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))
+            continue
+        z = n[3] / im0.height
         chk('%s: 縮尺 %.3f(1.00±0.05。1回だけの縮小=ぼかさない)' % (vid, z), abs(z - 1) <= .05, z)
         feet = n[1] + n[3]; kfeet = max(b[1] + b[3] for b in K) if K else 0
         gap = int(re.search(r'ART254GAP=(\d+)', art).group(1))   # タスク254: 横に立つ話し相手はふたりの向こう側(足もと GAP px 奥)に立つ決まり。ふたりと同じ線(by)に立つ場面は GAP=0
         chk('%s: 足もと y=%d が床の線(キングの足もと y=%d、または横に立つ決まりの %dpx 奥。±10px)' % (vid, feet, kfeet, gap), K and (abs(feet - kfeet) <= 10 or abs(feet - (kfeet - gap)) <= 10), (feet, kfeet, gap))
         # キングの頭 = 140.5px × 背景の倍率(ローマの通り・出発 .75 / ホテル 1。art.js の ARTBG253)。人物の頭 = 頭px × 縮尺
-        khd = 140.5 * (1 if 'hotel' in (info['bg'] or '') else .75)
+        mf = re.search(r"'%s':\{f:([0-9.]+)" % re.escape(info['bg'] or ''), art); khd = 140.5 * (float(mf.group(1)) if mf else 1.0)
         ratio = P.HEAD[key] * z / khd
         chk('%s: 頭の大きさ(キングの頭 %.0fpx に対して %.2f倍。0.9〜1.25)' % (vid, khd, ratio), .9 <= ratio <= 1.25, ratio)
         chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))

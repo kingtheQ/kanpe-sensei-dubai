@@ -77,7 +77,7 @@ chk('各 ART の背景が対応表の完成背景', not badbg, badbg)
 tm = open(os.path.join(ROOT, 'tour-src', 'build.py'), encoding='utf-8').read()
 rid = re.search(r"_RID = \{(.*?)\}\n", tm, re.S).group(1)
 RS = [k for k, v in re.findall(r"'(rom_\w+)':\s*'(\w+)'", rid) if v in ('romcafe', 'romshop')]
-chk('ローマの通りの場面(romcafe・romshop。%d場面)を数えた' % len(RS), len(RS) >= 17, RS)
+chk('ローマの通りの場面(romcafe・romshop。%d場面)を数えた(2026-12-17 のローマ背景10枚で 専用の背景に移した14場面は除く)' % len(RS), len(RS) == 7, RS)
 chk('ART.romcafe と ART.romshop の背景は rome-street.png(通りを借りる場面は全部)', "bg:'rome-street.png'" in entry('romcafe') and "bg:'rome-street.png'" in entry('romshop'))
 pages = ['tour/index.html'] + ['tour/%s/index.html' % d for d in ['doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok']]
 left = []

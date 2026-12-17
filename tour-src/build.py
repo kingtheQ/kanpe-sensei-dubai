@@ -2478,11 +2478,11 @@ main = MAIN_ROM % dict(dlg=J(frm(dm, 'rom')), sp=SPM + SPMER, bg=BGM, world=WORL
 main += _rd('check.js', main, 'rome')
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
         'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain',
-        # 2026-12-16 ボリューム増量: 街の通り(rome-street)・ホテル(rome-hotel)・テルミニ駅(rome-departure)を借りる。足りない背景は報告書に一覧
-        'rom_trat_1': 'romcafe', 'rom_trat_neighbor': 'romcafe', 'rom_trat_bill': 'romcafe', 'rom_bar_standing': 'romcafe', 'rom_bar_coperto': 'romcafe', 'rom_trevi_gelato': 'romcafe',
-        'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'romhotel', 'rom_hotel_checkout': 'romhotel', 'rom_metro_validate': 'romdplat',
-        'rom_x_forum_view': 'romcafe', 'rom_x_evening_walk': 'romcafe', 'rom_x_trevi_coin': 'romcafe', 'rom_x_ev_lulu_coin': 'romcafe', 'rom_x_mouth_truth': 'romcafe',
-        'rom_x_underground': 'romcafe', 'rom_x_keyhole': 'romcafe', 'rom_x_market_testaccio': 'romshop', 'rom_x_hotel_terrace': 'romhotel'}
+        # 2026-12-16 ボリューム増量: 街の通り(rome-street)・ホテル(rome-hotel)・テルミニ駅(rome-departure)を借りていた。2026-12-17 完成背景10枚(rome-bg-pack・README-指示書.md)で、借り物だった場面のうち下の14場面を専用の背景に差し替えた(rom_trevi_gelato はトレヴィの『近くの通り』のジェラテリアなので、通りのまま)
+        'rom_trat_1': 'romcafe', 'rom_trat_neighbor': 'romcafe', 'rom_trat_bill': 'romcafe', 'rom_bar_standing': 'rombar', 'rom_bar_coperto': 'rombar', 'rom_trevi_gelato': 'romcafe',
+        'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'rombfast', 'rom_hotel_checkout': 'rombfast', 'rom_metro_validate': 'rommetro',
+        'rom_x_forum_view': 'romforum', 'rom_x_evening_walk': 'romforum', 'rom_x_trevi_coin': 'romtrevi', 'rom_x_ev_lulu_coin': 'romtrevi', 'rom_x_mouth_truth': 'rommouth',
+        'rom_x_underground': 'romunder', 'rom_x_keyhole': 'romkey', 'rom_x_market_testaccio': 'rommarket', 'rom_x_hotel_terrace': 'romterrace'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='mtaxi')return'romtaxi';return null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
 main += chat_js('rom', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Rome'))

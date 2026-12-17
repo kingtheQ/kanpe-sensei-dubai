@@ -8,6 +8,9 @@
 - 15場面すべて：倍率 1.00±0.05、足裏＝キングの足裏、または相手を60px奥に置く決まり(タスク254)の位置±10px、頭の大きさはキングの 1.11〜1.12 倍(許容 0.9〜1.25)。JSエラー0。
 - コンタクトシート：`docs/pm/deliverables/rome-chars-shots/contact-sheet.png`（場面ごとの画像も同じ場所）。
 
+## 大きさ(最新mainのローマ専用背景に合わせた)
+人物の頭px = 154.3×背景の倍率f(art.js の ARTBG253)。通り・地下・トレビ・出発=116、テラス123、朝食・地下鉄・フォロ=154、口・市場=170、鍵穴=201。バーの係員だけはカウンター越しの切り方(zs .925)で頭118px。どれも1回の縮小だけ(拡大しない)。
+
 ## 対応
 素材ファイル名とローマの話者ID(`rom_vol_data.py`)の照合で決めた（zipのREADMEに対応表はなかった）。
 01→m_trat／02→m_neighbor／03→m_barista／04→m_gelato2／05→m_guide／06→m_bfast／07→m_metro(ローマ出発ホームも)／08→m_forum／09→m_coin／10→m_coin2／11→m_mouth／12→m_under／13→m_keyhole／14→m_market／15→m_terrace。m_bar2 は汎用の絵のまま。

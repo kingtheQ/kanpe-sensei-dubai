@@ -22,7 +22,8 @@ FILES = {'01-trattoria-staff': 'm_trat', '02-neighbor': 'm_neighbor', '03-bar-st
 # 画面で描かれる頭の高さ(px)。ローマの通り・ローマ出発の背景は倍率 0.75(キングの頭 140.5×0.75×1.098)・ホテルの背景は倍率なし(140.5×1.098)
 HEAD_STREET, HEAD_HOTEL = 116, 154
 HEAD = {k: HEAD_STREET for k in FILES.values()}
-HEAD['m_bfast'] = HEAD['m_terrace'] = HEAD_HOTEL
+# 背景ごとの倍率 f(art.js の ARTBG253。無い背景は1)に合わせた頭px = round(154.3×f)。バーの係員(m_barista)だけは、カウンター越しの切り方(clerk の zs)で 118px に揃えるため 116 のまま
+HEAD.update({'m_bfast': 154, 'm_metro': 154, 'm_forum': 154, 'm_terrace': 123, 'm_mouth': 170, 'm_market': 170, 'm_keyhole': 201})
 # あご(切り抜いた絵の上端からの元絵の画素)。顔の肌色の塊の「行ごとの幅」が最大幅の45%を下回る手前の行(face_chin)を基本にし、
 # 目で見て線がずれた6人だけ直した値(CHIN)。コンタクトシート(tests/rome_chars_sheet.py)に線を重ねて確認する
 CHIN = {'m_keyhole': 415, 'm_mouth': 370, 'm_coin': 314, 'm_market': 328, 'm_under': 352, 'm_forum': 292}
