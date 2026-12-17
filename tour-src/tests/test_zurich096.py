@@ -48,7 +48,7 @@ def _adjacent(a, b):
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('場面は10本', sorted(SC) == sorted(ALL), len(SC))
 VOL1216 = set(['zur_bahnhofstrasse', 'zur_bahnhofstrasse_choc', 'zur_fondue_1', 'zur_fondue_neighbor', 'zur_fondue_bill', 'zur_tram_ticket', 'zur_tram_lost', 'zur_hotel_breakfast', 'zur_hotel_checkout'])   # 2026-12-16 チューリッヒ増量: 差替9(寄り道10は zur_x_*)。10場面のほかに足された
-chk('入国審査・出国審査・搭乗口の場面を作っていない(ID に immig/depimmig/gate が無い・zur_ の本編は10本。増量の差替9・寄り道10、雑談・再訪・学校・カフェは別に数える)', len([x for x in data.D if x['id'].startswith('zur_') and not x['id'].endswith('_ev_merchant') and not x['id'].endswith('_ltfront') and x['id'] not in VOL1216 and not re.match(r'^zur_(x_|chat|ft$|rv_|sch_|cafe242|les242|lvis)', x['id'])]) == 10 and not any(re.search('immig|gate|passport|airport', x['id']) for x in data.D if x['id'].startswith('zur_')))
+chk('入国審査・出国審査・搭乗口の場面を作っていない(ID に immig/depimmig/gate が無い・zur_ の本編は10本。増量の差替9・寄り道10、雑談・再訪・学校・カフェは別に数える)', len([x for x in data.D if x['id'].startswith('zur_') and not x['id'].endswith('_ev_merchant') and not x['id'].endswith('_ltfront') and x['id'] not in VOL1216 and not re.match(r'^zur_(x_|chat|ft$|rv_|sch_|cafe242|les242|lvis)', x['id'])]) == 10 and not any(re.search('immig|gate|passport|airport', x['id']) for x in data.D if x['id'].startswith('zur_') and not x['id'].startswith('zur_x_apt_')))   # 2026-12-17 空港イベント(キングの依頼): 空港の寄り道 zur_x_apt_* は本編の外
 txt = {}
 for i, x in SC.items():
     ps = x['pairs']
@@ -97,9 +97,11 @@ with sync_playwright() as pw:
     pg = ctx.new_page(); pg.route(re.compile(r'/tour/zurich/index\.html(\?.*)?$'), hooked); pg.goto(base + '/tour/zurich/index.html?check=1'); pg.wait_for_timeout(1000)
     ids = pg.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
     EXTRA = VOL1216 | set(i for i in ids if i.startswith('zur_x_') or i.startswith('zur_sch_'))   # 2026-12-16 チューリッヒ増量: 差替9・寄り道10は10場面のほかに足された
-    chk('チェックモード: MODES の場所に10場面すべてがある(到着4・街3・出発3)。増量で足した差替・寄り道のほかに余計な場面がない', set(ALL) <= set(ids) and set(ids) - set(ALL) == EXTRA and len([i for i in ids if i.startswith('zur_x_')]) == 10, sorted(set(ids) ^ set(ALL))[:8])
+    chk('チェックモード: MODES の場所に10場面すべてがある(到着4・街3・出発3)。増量で足した差替・寄り道のほかに余計な場面がない', set(ALL) <= set(ids) and set(ids) - set(ALL) == EXTRA and len([i for i in ids if i.startswith('zur_x_') and not i.startswith('zur_x_apt_')]) == 10, sorted(set(ids) ^ set(ALL))[:8])   # 空港の寄り道(zur_x_apt_*)は増量の10件とは別
     nm = pg.evaluate("(function(){var M=window.__T.MODES;return Object.keys(M).map(function(k){return k+':'+M[k].p.length})})()")
-    chk('チェックモード: タブは 到着4・街3・出発3 の場所', sorted(nm) == ['arr:4', 'city:3', 'dep:3'], nm)
+    # 2026-12-17: 096 のあとで学校のタブ(sch)、12/16 の増量で寄り道のタブ(opt・8か所)、12/17 の空港イベントで空港の寄り道のタブ(apt)が足された。到着4・街3・出発3 は変わっていないことを見る
+    nmd = dict(x.split(':') for x in nm)
+    chk('チェックモード: タブは 到着4・街3・出発3 の場所(ほかは学校 sch・寄り道 opt 8か所・空港の寄り道 apt だけ)', {k: nmd.get(k) for k in ('arr', 'city', 'dep')} == {'arr': '4', 'city': '3', 'dep': '3'} and set(nmd) - {'arr', 'city', 'dep'} <= {'sch', 'opt', 'apt'} and nmd.get('opt') == '8', nm)
     ctx.close()
     for path in ['/tour/index.html', '/tour/athens/index.html', '/tour/rome/index.html', '/tour/zurich/index.html']:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + path); pg.wait_for_timeout(900)
