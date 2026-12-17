@@ -546,11 +546,6 @@
    "since": "2026-12-17",
    "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: NG P12 BKK 旅の中: 出発の日は出発の最初(kdtax)だけ光る ['kdtax', 'bkkapt2']"
   },
-  "test_task244.py": {
-   "status": "fail",
-   "since": "2026-12-17",
-   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: NG W20b tour/zurich/index.html(arr:zarr, arr:zlock): 言い終えたあとに聞き返されたら、また出る {'name': 'clarified-again', 'scene': 'zur_arr1"
-  },
   "test_task239.py": {
    "status": "fail",
    "since": "2026-12-17",

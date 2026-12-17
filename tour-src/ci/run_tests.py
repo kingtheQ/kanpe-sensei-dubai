@@ -31,6 +31,7 @@ EXTRA = {
     'lab/asr-ternary/test_align.js': ['node', 'test_align.js'],
 }
 EXTRA_CWD = {'lab/asr-ternary/test_align.js': 'lab/asr-ternary'}
+FAIL_LINES = 200   # 落ちたテストはジョブのログに最後の200行を出す
 DEFAULT_TIMEOUT = 420   # 1本の時間切れ(秒)。timings.json の "timeout" で1本ずつ変えられる
 NG_LINE = re.compile(r'^NG  ', re.M)   # chk() の書式「NG  名前」
 
@@ -186,7 +187,9 @@ def run_one(t, timeout, logdir):
         f.write('$ %s  (cwd=%s)\n' % (' '.join(cmd), os.path.relpath(cwd, ROOT)))
         f.write(text)
         f.write('\n[%s] rc=%s %.1fs\n\n' % (status, rc, dur))
-    return {'status': status, 'rc': rc, 'sec': round(dur, 1), 'tail': text.strip().splitlines()[-15:]}
+    lines = text.strip().splitlines()
+    # 落ちたときは、ジョブのログだけで原因が分かるように長めに残す(成果物を開けない人のため)。通ったときは15行
+    return {'status': status, 'rc': rc, 'sec': round(dur, 1), 'tail': lines[-15:] if status == 'pass' else lines[-FAIL_LINES:]}
 
 
 def classify(name, status, known):
@@ -266,7 +269,7 @@ def cmd_shard(a):
             r2 = run_one(t, to, logdir)
             tries.append(r2['status'])
             if r2['status'] == 'pass':
-                r = dict(r2, status='flaky')
+                r = dict(r2, status='flaky', tail=['--- 1回目(失敗)の出力 ---'] + r['tail'] + ['--- 2回目(成功)の出力 ---'] + r2['tail'])
         r['tries'] = tries
         r['class'] = classify(name, r['status'], known)
         with lock:

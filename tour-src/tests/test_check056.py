@@ -35,11 +35,19 @@ def hk(route):
 def real_state(_pg):
     # 点検ページの中では getItem が専用キーへ向くため、本物の記録は別のタブ(スクリプトなしの静的ページ)から読む
     return PG2.evaluate("()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('chk1:')!==0)o[k]=localStorage.getItem(k)}return o}")
+def diff(a, b):
+    # 食い違ったキーと、その前後の値(先頭80字)。NG のときに何が変わったかをログで見られるように
+    return [(k, (a.get(k) or '')[:80], (b.get(k) or '')[:80]) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+def same_real(pg):
+    now = real_state(pg); return now == real0, diff(real0, now)
 def chk_keys(pg):
     return pg.evaluate("()=>{var a=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('chk1:')===0)a.push(k)}return a}")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': 390, 'height': 800}); ctx.add_init_script(INIT)
+    # 天気(タスク122)の取得は止める。通常のページは取れた天気を kanpe-wx-v1 に時刻つきで書くので、
+    # 外の通信の速さしだいで「通常のセーブ」と比べる点検が通ったり落ちたりしていた(2026-12-18)。天気の動きは test_weather122 が見る
+    ctx.route(re.compile(r'api\.open-meteo\.com'), lambda r: r.abort())
     PG2 = ctx.new_page(); PG2.goto('http://127.0.0.1:%d/README.md' % PORT)
     pg = ctx.new_page(); pg.route(re.compile(r'/index\.html'), hk)
     def go(path):
@@ -117,11 +125,11 @@ with sync_playwright() as p:
     # 再読み込み: 進行は専用キーから戻る・通常は不変
     go('tour/index.html?check=1')
     chk('点検: 再読み込みで進行が戻る(専用キーから)', pg.evaluate("()=>window.__T.save.seen.nbo_gate1>0"))
-    chk('点検: 再読み込み後も通常のセーブは不変', real_state(pg) == real0)
+    chk('点検: 再読み込み後も通常のセーブは不変', *same_real(pg))
     # 通常に戻ると、点検の進行は見えない
     go('tour/index.html')
     chk('通常に戻る: 点検の進行は混ざらない(nbo_gate1 なし・見本の seen のまま)', pg.evaluate("()=>!window.__T.save.seen.nbo_gate1&&window.__T.save.seen.nbo_immig1>0&&window.__T.save.ticket==='star'"))
-    chk('通常に戻る: 通常のセーブ(見本)は同じ', real_state(pg) == real0)
+    chk('通常に戻る: 通常のセーブ(見本)は同じ', *same_real(pg))
     # ---------- ドーハ ----------
     go('tour/doha/index.html?check=1')
     for mode in ['arr', 'city', 'dep']:
@@ -135,12 +143,13 @@ with sync_playwright() as p:
         r = pg.evaluate("()=>{var G=window.__T.G;return [G.view,G.scene&&G.scene.vid]}")
         if r != ['scene', v]: df.append((v, r))
     chk('ドーハ点検: 一覧のどの場面も直接始まる(%d)' % len(dv), len(dv) >= 20 and not df, df[:5])
-    chk('ドーハ点検: 通常のセーブは不変', real_state(pg) == real0)
+    chk('ドーハ点検: 通常のセーブは不変', *same_real(pg))
     ck0 = sorted(chk_keys(pg))
     go('tour/doha/index.html')
     chk('ドーハ通常: CHECKボタンなし・専用キーを増やさない・通常のセーブ不変', pg.evaluate("()=>!document.getElementById('chkBtn')") and sorted(chk_keys(pg)) == ck0)
     # IndexedDB(CAアナウンスの録音 kanpe-pa-rec-v1)も専用の名前へ向く。点検ページだけを開いた新しい環境で、通常の名前のDBが作られないこと
     ctx2 = b.new_context(viewport={'width': 390, 'height': 800}); ctx2.add_init_script(INIT)
+    ctx2.route(re.compile(r'api\.open-meteo\.com'), lambda r: r.abort())
     pa = ctx2.new_page(); pa.route(re.compile(r'/index\.html'), hk); pb = ctx2.new_page(); pb.goto('http://127.0.0.1:%d/README.md' % PORT)
     pa.goto('http://127.0.0.1:%d/tour/index.html?check=1' % PORT); pa.wait_for_timeout(1500)
     pa.evaluate("()=>new Promise(function(res){var q=indexedDB.open('kanpe-pa-rec-v1',1);q.onupgradeneeded=function(){q.result.createObjectStore('rec')};q.onsuccess=function(){q.result.close();res()};q.onerror=function(){res()}})")
