@@ -196,7 +196,7 @@ for s in data.D:
     else:
         for y in ys(s):
             allb |= WR(y)
-            if not isvol(s.get('id', '')): base |= WR(y)
+            if not isvol(s.get('id', '')) and not s.get('les242'): base |= WR(y)   # 2026-12-17 英会話カフェの単語カードを15語にした: レッスン(les242)の台詞は「本編」に数えない(増やすたびにこの数が減るため)
 add = len(new - base)
 print('INFO 今プレイヤーが言う語 %d種類 / 新しい任意会話のプレイヤーの行 %d / 新しい語 +%d種類(形のまま。増量後の本編と比べると +%d)' % (len(allb), nl, add, len(new - allb)))
 ok(nl >= 700, 'W1 任意会話のプレイヤーの行が700以上(設計の約702行)', nl)
