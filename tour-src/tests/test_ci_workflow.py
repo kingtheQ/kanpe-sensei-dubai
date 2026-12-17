@@ -61,6 +61,7 @@ chk('(6) run_tests.py --list が動く', lst.returncode == 0, lst.stderr[-300:])
 chk('(6) tour-src/tests/test_*.py を全部見つける', set(files) <= set(names), sorted(set(files) - set(names))[:5])
 chk('(6) このテスト自身も一覧に入る', 'test_ci_workflow.py' in names)
 sys.path.insert(0, CI)
+sys.dont_write_bytecode = True   # tour-src/ci/__pycache__ を作らない
 import run_tests as RT
 tests = RT.discover()
 parts, est = RT.partition(tests, n, RT.load(RT.TIMINGS, {}))

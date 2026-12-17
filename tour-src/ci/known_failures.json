@@ -480,6 +480,126 @@
    "note": "最初のCI(57db359)で失敗: NG 1件",
    "since": "2026-12-17",
    "status": "fail"
+  },
+  "test_stalk.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: NG 1"
+  },
+  "test_rovaniemi_bit1215.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は必要な部品が入っておらず動かなかった): NG一覧: ['rvn_checkin1: カウンターの上のモニタ・壁は背景と一致(動くものがない)', 'rvn_checkin2: カウンターの上のモニタ・壁は背景と一致(動くものがない)']"
+  },
+  "test_trip030.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は時間切れで結果なし): playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'textContent')"
+  },
+  "test_npc144.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は必要な部品が入っておらず動かなかった): NG: 19"
+  },
+  "test_rollout057_4.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は時間切れで結果なし)"
+  },
+  "test_frankfurt097.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: NG 1件"
+  },
+  "test_script186.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: NG 1件"
+  },
+  "test_check165.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は時間切れで結果なし): NG  (f) doha 幅320px: 横にはみ出さない・ボタンと見出しは高さ40px以上 {'sw': 397, 'cw': 320, 'over': [], 'small': []}"
+  },
+  "test_task170.py": {
+   "status": "timeout",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)でも時間切れ"
+  },
+  "test_title190.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は結果なし): NG: ['W6 すすむ を押すと、閉じて旅(tour/)が始まる', 'W7 2回目の はじめから では、設定を自動では出さず、そのまま旅へ']"
+  },
+  "test_fra_volume1217.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: 失敗 2件 ['1 フランクフルトの場面は36件(旧16+差替12+任意8)', '7 寄り道の丸はほかの丸から離す(地図の%で9以上)']"
+  },
+  "test_npc139.py": {
+   "status": "timeout",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)でも時間切れ"
+  },
+  "test_task224.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: NG P12 BKK 旅の中: 出発の日は出発の最初(kdtax)だけ光る ['kdtax', 'bkkapt2']"
+  },
+  "test_task244.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた: NG W20b tour/zurich/index.html(arr:zarr, arr:zlock): 言い終えたあとに聞き返されたら、また出る {'name': 'clarified-again', 'scene': 'zur_arr1"
+  },
+  "test_task239.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた"
+  },
+  "test_npc151.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は必要な部品が入っておらず動かなかった): NG: 1"
+  },
+  "test_rollout057_2.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は時間切れで結果なし): playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'click')"
+  },
+  "test_rollout057_3.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は時間切れで結果なし)"
+  },
+  "test_kanpefit158.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は時間切れで結果なし)"
+  },
+  "test_pa_ann.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "1回目のCI(57db359)では通り、2回目(9bb3800)で失敗。あいだの別作業で壊れた"
+  },
+  "test_ui197.py": {
+   "status": "timeout",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)でも時間切れ"
+  },
+  "test_hnd043.py": {
+   "status": "timeout",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)でも時間切れ"
+  },
+  "test_school208.py": {
+   "status": "fail",
+   "since": "2026-12-17",
+   "note": "2回目のCI(9bb3800)で失敗(1回目は時間切れで結果なし)"
+  },
+  "test_cards192.py": {
+   "status": "timeout",
+   "since": "2026-12-17",
+   "note": "2回とも時間切れ(2回目は止まったまま40分以上動かなかった)"
   }
  }
 }

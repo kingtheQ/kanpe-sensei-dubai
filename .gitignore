@@ -8,3 +8,4 @@ ownvoice-out/
 # GitHub Actions のテスト結果(tour-src/ci/run_tests.py の出力)
 ci-results/
 all-results/
+tour-src/ci/__pycache__/

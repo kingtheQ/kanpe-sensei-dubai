@@ -5,112 +5,112 @@
    "sec": 0.0
   },
   "relay/test/worker.test.mjs": {
-   "sec": 0.2
+   "sec": 0.1
   },
   "test_ahead215.py": {
-   "sec": 0.3
-  },
-  "test_arrival051.py": {
-   "sec": 116.8
-  },
-  "test_arrival065.py": {
-   "sec": 125.6
-  },
-  "test_arrival214.py": {
    "sec": 0.7
   },
+  "test_arrival051.py": {
+   "sec": 115.6
+  },
+  "test_arrival065.py": {
+   "sec": 125.8
+  },
+  "test_arrival214.py": {
+   "sec": 0.6
+  },
   "test_art_voice_frame.py": {
-   "sec": 18.2
+   "sec": 17.8
   },
   "test_ath_rome_bg1217.py": {
-   "sec": 97.2
+   "sec": 93.0
   },
   "test_ath_volume1216.py": {
    "sec": 0.2
   },
   "test_athens090.py": {
-   "sec": 37.9
+   "sec": 36.5
   },
   "test_athens254.py": {
-   "sec": 0.2
+   "sec": 60.1
   },
   "test_athens_room_v4.py": {
-   "sec": 11.3
+   "sec": 11.0
   },
   "test_aurora179.py": {
-   "sec": 68.5
+   "sec": 68.9
   },
   "test_azgain153.py": {
-   "sec": 18.5
+   "sec": 17.6
   },
   "test_azure127.py": {
-   "sec": 47.0
+   "sec": 48.7
   },
   "test_bag045.py": {
-   "sec": 52.5
+   "sec": 54.3
   },
   "test_bag046.py": {
-   "sec": 30.3
+   "sec": 36.7
   },
   "test_balance187.py": {
-   "sec": 98.5
+   "sec": 97.8
   },
   "test_bangkok104.py": {
-   "sec": 116.8
+   "sec": 115.6
   },
   "test_break184.py": {
-   "sec": 1.0
+   "sec": 0.7
   },
   "test_bundle033.py": {
-   "sec": 14.3
+   "sec": 14.4
   },
   "test_camp158.py": {
-   "sec": 900.0,
+   "sec": 549.1,
    "timeout": 1500
   },
   "test_cards192.py": {
-   "sec": 900.0,
-   "timeout": 1500
+   "sec": 600,
+   "timeout": 600
   },
   "test_carl167.py": {
-   "sec": 185.7
+   "sec": 185.3
   },
   "test_carl168.py": {
-   "sec": 109.8
+   "sec": 110.5
   },
   "test_carl200.py": {
-   "sec": 42.7
+   "sec": 41.7
   },
   "test_carl206.py": {
-   "sec": 19.6
+   "sec": 19.7
   },
   "test_carl209.py": {
-   "sec": 4.2
+   "sec": 3.8
   },
   "test_carlcrystal.py": {
-   "sec": 105.5
+   "sec": 105.1
   },
   "test_chant050.py": {
-   "sec": 17.4
+   "sec": 17.0
   },
   "test_chatinput191.py": {
-   "sec": 95.6
+   "sec": 95.2
   },
   "test_check056.py": {
-   "sec": 35.6
+   "sec": 34.4
   },
   "test_check062.py": {
-   "sec": 47.5
+   "sec": 46.6
   },
   "test_check149.py": {
-   "sec": 48.5
+   "sec": 60.3
   },
   "test_check165.py": {
-   "sec": 900.0,
+   "sec": 520.6,
    "timeout": 1500
   },
   "test_check199.py": {
-   "sec": 89.2
+   "sec": 86.4
   },
   "test_check202.py": {
    "sec": 38.2
@@ -119,97 +119,97 @@
    "sec": 0.1
   },
   "test_citymap126.py": {
-   "sec": 83.0
+   "sec": 82.4
   },
   "test_clarify119.py": {
    "sec": 40.6
   },
   "test_cliff205.py": {
-   "sec": 85.0
+   "sec": 83.8
   },
   "test_conv053.py": {
-   "sec": 79.1
+   "sec": 78.6
   },
   "test_corniche070.py": {
-   "sec": 83.9
+   "sec": 86.5
   },
   "test_crystal.py": {
-   "sec": 13.1
+   "sec": 12.8
   },
   "test_crystal_cmp.py": {
-   "sec": 15.4
+   "sec": 16.3
   },
   "test_crystal_decl_fit.py": {
-   "sec": 33.3
+   "sec": 24.5
   },
   "test_crystal_decl_ui.py": {
-   "sec": 7.8
+   "sec": 0.6
   },
   "test_crystalchk_entry.py": {
-   "sec": 48.6
+   "sec": 49.6
   },
   "test_decl116.py": {
-   "sec": 208.6
+   "sec": 266.5
   },
   "test_declaration_jp.py": {
    "sec": 0.0
   },
   "test_departure054.py": {
-   "sec": 35.6
+   "sec": 38.6
   },
   "test_desk130.py": {
-   "sec": 90.3
+   "sec": 89.2
   },
   "test_doha023.py": {
-   "sec": 267.0
+   "sec": 272.8
   },
   "test_doha064.py": {
-   "sec": 49.8
+   "sec": 49.7
   },
   "test_dot248.py": {
-   "sec": 25.0
+   "sec": 30.2
   },
   "test_eikai203.py": {
-   "sec": 285.9
+   "sec": 282.5
   },
   "test_eikaiwa068.py": {
-   "sec": 267.3
+   "sec": 285.9
   },
   "test_eikaiwa073.py": {
-   "sec": 64.5
+   "sec": 64.1
   },
   "test_ending185.py": {
-   "sec": 23.4
+   "sec": 22.7
   },
   "test_entry174.py": {
-   "sec": 173.0
+   "sec": 173.8
   },
   "test_familiar183.py": {
-   "sec": 8.9
+   "sec": 8.2
   },
   "test_feed193.py": {
-   "sec": 67.4
+   "sec": 66.7
   },
   "test_flow061.py": {
-   "sec": 120.0
+   "sec": 120.1
   },
   "test_fra_volume1217.py": {
-   "sec": 0.3
+   "sec": 0.2
   },
   "test_frankfurt097.py": {
-   "sec": 39.7
+   "sec": 42.2
   },
   "test_friendchk.py": {
-   "sec": 378.0
+   "sec": 379.8
   },
   "test_friends123.py": {
-   "sec": 200.4
+   "sec": 198.2
   },
   "test_gasshuku078.py": {
-   "sec": 242.7
+   "sec": 244.8
   },
   "test_haneda067.py": {
-   "sec": 26.6
+   "sec": 45.7
   },
   "test_haneda211.py": {
    "sec": 1.4
@@ -218,430 +218,431 @@
    "sec": 0.5
   },
   "test_hnd043.py": {
-   "sec": 900.0,
-   "timeout": 1500
+   "sec": 600,
+   "timeout": 600
   },
   "test_hnd059.py": {
-   "sec": 44.5
+   "sec": 44.7
   },
   "test_honolulu101.py": {
-   "sec": 39.4
+   "sec": 38.4
   },
   "test_hotelroom075.py": {
-   "sec": 40.4
+   "sec": 40.9
   },
   "test_hotelrooms125.py": {
    "sec": 0.2
   },
   "test_kanpefit158.py": {
-   "sec": 900.0,
+   "sec": 1120.5,
    "timeout": 1500
   },
   "test_karaoke118.py": {
-   "sec": 52.5
+   "sec": 52.7
   },
   "test_karaoke_box176.py": {
-   "sec": 51.5
+   "sec": 51.4
   },
   "test_karaoke_merge178.py": {
-   "sec": 115.4
+   "sec": 118.4
   },
   "test_letters148.py": {
-   "sec": 44.0
+   "sec": 43.6
   },
   "test_lisbon099.py": {
-   "sec": 104.0
+   "sec": 103.6
   },
   "test_lobby066.py": {
-   "sec": 64.4
+   "sec": 64.0
   },
   "test_lobby077.py": {
-   "sec": 99.5
+   "sec": 100.1
   },
   "test_lobby077b.py": {
-   "sec": 66.1
+   "sec": 65.9
   },
   "test_london098.py": {
-   "sec": 84.9
+   "sec": 117.4
   },
   "test_lostbag182.py": {
-   "sec": 9.1
+   "sec": 8.7
   },
   "test_lulu_en_decl_size.py": {
-   "sec": 227.5
+   "sec": 240.3
   },
   "test_mapnight1213.py": {
-   "sec": 0.5
+   "sec": 0.7
   },
   "test_merchant124.py": {
-   "sec": 77.9
+   "sec": 83.8
   },
   "test_mode087.py": {
-   "sec": 74.0
+   "sec": 76.3
   },
   "test_mode106.py": {
-   "sec": 56.4
+   "sec": 56.6
   },
   "test_modes074.py": {
-   "sec": 84.7
+   "sec": 86.3
   },
   "test_money189.py": {
-   "sec": 26.8
+   "sec": 26.1
   },
   "test_morning1214.py": {
    "sec": 0.2
   },
   "test_mouth161.py": {
-   "sec": 254.7
+   "sec": 256.3
   },
   "test_move_snd1217.py": {
-   "sec": 102.1
+   "sec": 96.9
   },
   "test_narr085.py": {
-   "sec": 1.8
+   "sec": 1.5
   },
   "test_newyork100.py": {
-   "sec": 41.7
+   "sec": 42.9
   },
   "test_night181.py": {
-   "sec": 140.1
+   "sec": 139.9
   },
   "test_nodim253.py": {
-   "sec": 14.9
+   "sec": 10.8
   },
   "test_noresult086.py": {
-   "sec": 76.7
+   "sec": 76.3
   },
   "test_npc131.py": {
-   "sec": 149.8
+   "sec": 157.2
   },
   "test_npc139.py": {
-   "sec": 0.2
+   "sec": 600,
+   "timeout": 600
   },
   "test_npc144.py": {
-   "sec": 0.3
+   "sec": 307.3
   },
   "test_npc145.py": {
-   "sec": 0.3
+   "sec": 357.8
   },
   "test_npc146.py": {
-   "sec": 0.2
+   "sec": 318.2
   },
   "test_npc147.py": {
-   "sec": 0.2
+   "sec": 207.4
   },
   "test_npc150.py": {
-   "sec": 0.3
+   "sec": 177.8
   },
   "test_npc151.py": {
-   "sec": 0.3
+   "sec": 257.8
   },
   "test_npc152.py": {
-   "sec": 0.3
+   "sec": 247.7
   },
   "test_npc153.py": {
-   "sec": 0.3
+   "sec": 226.2
   },
   "test_onemap198.py": {
-   "sec": 171.6
+   "sec": 171.8
   },
   "test_opening180.py": {
-   "sec": 53.1
+   "sec": 56.7
   },
   "test_opening188.py": {
    "sec": 0.2
   },
   "test_orient254.py": {
-   "sec": 4.1
+   "sec": 2.8
   },
   "test_overlay204.py": {
-   "sec": 267.4
+   "sec": 271.0
   },
   "test_ownvoice.py": {
-   "sec": 0.2
+   "sec": 0.3
   },
   "test_pa034.py": {
-   "sec": 34.0
+   "sec": 45.4
   },
   "test_pa048.py": {
-   "sec": 56.7
+   "sec": 56.9
   },
   "test_pa_ann.py": {
-   "sec": 0.4
+   "sec": 0.5
   },
   "test_people047.py": {
-   "sec": 23.1
+   "sec": 22.6
   },
   "test_phocard128.py": {
-   "sec": 87.3
+   "sec": 88.8
   },
   "test_photo195.py": {
-   "sec": 65.1
+   "sec": 66.0
   },
   "test_playtest134.py": {
-   "sec": 18.0
+   "sec": 3.7
   },
   "test_raw032.py": {
-   "sec": 11.1
+   "sec": 10.7
   },
   "test_readback024.py": {
-   "sec": 337.3
+   "sec": 345.2
   },
   "test_rest032.py": {
-   "sec": 10.6
+   "sec": 10.1
   },
   "test_reveal085.py": {
-   "sec": 209.1
+   "sec": 209.5
   },
   "test_rhythm155.py": {
-   "sec": 87.7
+   "sec": 87.6
   },
   "test_ride1216.py": {
-   "sec": 61.6
+   "sec": 58.6
   },
   "test_rollout057_1.py": {
-   "sec": 900.0,
+   "sec": 2.3,
    "timeout": 1500
   },
   "test_rollout057_2.py": {
-   "sec": 900.0,
+   "sec": 1226.9,
    "timeout": 1500
   },
   "test_rollout057_3.py": {
-   "sec": 900.0,
+   "sec": 1041.1,
    "timeout": 1500
   },
   "test_rollout057_4.py": {
-   "sec": 900.0,
+   "sec": 960.5,
    "timeout": 1500
   },
   "test_rom_volume1216.py": {
-   "sec": 0.2
-  },
-  "test_rome094.py": {
-   "sec": 138.0
-  },
-  "test_rome_bg1217.py": {
-   "sec": 62.0
-  },
-  "test_rome_chars1217.py": {
    "sec": 0.1
   },
+  "test_rome094.py": {
+   "sec": 139.4
+  },
+  "test_rome_bg1217.py": {
+   "sec": 63.5
+  },
+  "test_rome_chars1217.py": {
+   "sec": 70.7
+  },
   "test_routes.py": {
-   "sec": 900.0,
+   "sec": 464.1,
    "timeout": 1500
   },
   "test_rovaniemi072.py": {
-   "sec": 295.9
+   "sec": 301.8
   },
   "test_rovaniemi_bg1216.py": {
-   "sec": 38.7
+   "sec": 40.3
   },
   "test_rovaniemi_bit1215.py": {
-   "sec": 0.5
+   "sec": 45.9
   },
   "test_rvnnight.py": {
-   "sec": 390.0
+   "sec": 394.2
   },
   "test_sagecur052.py": {
-   "sec": 5.1
+   "sec": 4.3
   },
   "test_school208.py": {
-   "sec": 900.0,
+   "sec": 1103.0,
    "timeout": 1500
   },
   "test_script186.py": {
    "sec": 0.4
   },
   "test_settle032.py": {
-   "sec": 12.8
+   "sec": 13.2
   },
   "test_shop120.py": {
-   "sec": 207.4
+   "sec": 206.2
   },
   "test_showtime076.py": {
-   "sec": 35.7
+   "sec": 36.2
   },
   "test_silent148.py": {
-   "sec": 66.9
+   "sec": 67.5
   },
   "test_singapore103.py": {
-   "sec": 45.2
+   "sec": 44.8
   },
   "test_singapore_ktv132.py": {
-   "sec": 10.2
+   "sec": 10.3
   },
   "test_size171.py": {
-   "sec": 243.6
+   "sec": 258.0
   },
   "test_size237.py": {
-   "sec": 3.3
+   "sec": 3.0
   },
   "test_size243.py": {
-   "sec": 4.4
+   "sec": 8.9
   },
   "test_size252.py": {
-   "sec": 3.4
+   "sec": 3.1
   },
   "test_size253.py": {
-   "sec": 3.3
+   "sec": 2.9
   },
   "test_size_sch.py": {
-   "sec": 0.6
+   "sec": 0.5
   },
   "test_song049.py": {
-   "sec": 33.0
+   "sec": 33.3
   },
   "test_song060.py": {
    "sec": 0.0
   },
   "test_song106.py": {
-   "sec": 12.8
+   "sec": 12.7
   },
   "test_souq071.py": {
-   "sec": 115.9
+   "sec": 114.4
   },
   "test_sparta032.py": {
-   "sec": 15.6
+   "sec": 16.1
   },
   "test_stalk.py": {
-   "sec": 5.3
+   "sec": 4.4
   },
   "test_star088.py": {
-   "sec": 91.4
+   "sec": 89.5
   },
   "test_stay058.py": {
-   "sec": 20.4
+   "sec": 20.7
   },
   "test_stay210.py": {
-   "sec": 171.9
+   "sec": 168.1
   },
   "test_stayref196.py": {
-   "sec": 123.6
+   "sec": 126.3
   },
   "test_sydney102.py": {
-   "sec": 40.2
+   "sec": 40.5
   },
   "test_task138.py": {
    "sec": 85.3
   },
   "test_task140.py": {
-   "sec": 277.1
+   "sec": 277.3
   },
   "test_task141.py": {
-   "sec": 16.6
+   "sec": 15.9
   },
   "test_task142.py": {
-   "sec": 395.2
+   "sec": 420.1
   },
   "test_task143.py": {
-   "sec": 15.8
+   "sec": 15.1
   },
   "test_task159.py": {
-   "sec": 231.7
+   "sec": 236.4
   },
   "test_task170.py": {
-   "sec": 900.0,
-   "timeout": 1500
+   "sec": 600,
+   "timeout": 600
   },
   "test_task194.py": {
-   "sec": 0.5
+   "sec": 0.9
   },
   "test_task212.py": {
-   "sec": 0.2
+   "sec": 0.3
   },
   "test_task213.py": {
    "sec": 0.4
   },
   "test_task213b.py": {
-   "sec": 329.6
+   "sec": 328.4
   },
   "test_task217.py": {
-   "sec": 64.4
+   "sec": 85.7
   },
   "test_task218.py": {
-   "sec": 0.6
+   "sec": 0.5
   },
   "test_task219.py": {
-   "sec": 9.7
+   "sec": 9.3
   },
   "test_task220.py": {
    "sec": 0.1
   },
   "test_task221.py": {
-   "sec": 0.6
+   "sec": 0.8
   },
   "test_task222.py": {
-   "sec": 2.1
+   "sec": 1.7
   },
   "test_task223.py": {
-   "sec": 1.3
+   "sec": 1.2
   },
   "test_task224.py": {
-   "sec": 129.4
+   "sec": 101.5
   },
   "test_task226.py": {
-   "sec": 10.8
+   "sec": 10.2
   },
   "test_task228.py": {
-   "sec": 0.4
+   "sec": 0.3
   },
   "test_task229.py": {
-   "sec": 3.3
+   "sec": 2.9
   },
   "test_task231.py": {
    "sec": 0.7
   },
   "test_task232.py": {
-   "sec": 1.9
-  },
-  "test_task233.py": {
-   "sec": 12.6
-  },
-  "test_task235.py": {
-   "sec": 42.9
-  },
-  "test_task236.py": {
    "sec": 2.6
   },
+  "test_task233.py": {
+   "sec": 26.0
+  },
+  "test_task235.py": {
+   "sec": 101.1
+  },
+  "test_task236.py": {
+   "sec": 3.1
+  },
   "test_task238.py": {
-   "sec": 6.2
+   "sec": 6.3
   },
   "test_task239.py": {
-   "sec": 7.1
+   "sec": 9.1
   },
   "test_task240.py": {
-   "sec": 7.0
+   "sec": 9.5
   },
   "test_task241.py": {
-   "sec": 4.4
+   "sec": 4.3
   },
   "test_task244.py": {
-   "sec": 13.3
+   "sec": 10.2
   },
   "test_task245.py": {
-   "sec": 11.2
+   "sec": 17.3
   },
   "test_task246.py": {
-   "sec": 1.9
+   "sec": 1.5
   },
   "test_task247.py": {
-   "sec": 2.9
+   "sec": 2.1
   },
   "test_ticket041.py": {
-   "sec": 48.1
+   "sec": 48.2
   },
   "test_time032.py": {
-   "sec": 14.8
+   "sec": 14.5
   },
   "test_tod117.py": {
-   "sec": 59.3
+   "sec": 59.2
   },
   "test_train035.py": {
-   "sec": 103.0
+   "sec": 112.1
   },
   "test_trip030.py": {
-   "sec": 900.0,
+   "sec": 626.0,
    "timeout": 1500
   },
   "test_trip030_doha.py": {
@@ -651,14 +652,14 @@
    "sec": 111.5
   },
   "test_ui197.py": {
-   "sec": 900.0,
-   "timeout": 1500
+   "sec": 600,
+   "timeout": 600
   },
   "test_voice135.py": {
-   "sec": 264.2
+   "sec": 261.6
   },
   "test_voice171.py": {
-   "sec": 135.4
+   "sec": 136.3
   },
   "test_voice253.py": {
    "sec": 0.6
@@ -667,28 +668,46 @@
    "sec": 0.2
   },
   "test_weather122.py": {
-   "sec": 28.8
+   "sec": 31.6
   },
   "test_window089.py": {
-   "sec": 230.1
+   "sec": 236.8
   },
   "test_winter_outdoor.py": {
    "sec": 0.2
   },
   "test_words15.py": {
-   "sec": 0.1
+   "sec": 0.2
   },
   "test_words171.py": {
-   "sec": 99.1
+   "sec": 102.9
   },
   "test_wordspace158.py": {
-   "sec": 31.6
+   "sec": 31.1
   },
   "test_zur_volume1216.py": {
    "sec": 0.2
   },
   "test_zurich096.py": {
-   "sec": 41.1
+   "sec": 40.3
+  },
+  "test_airport_events1217.py": {
+   "sec": 0.2
+  },
+  "test_task230.py": {
+   "sec": 247.8
+  },
+  "test_zurfra_bg1217.py": {
+   "sec": 35.2
+  },
+  "test_task242.py": {
+   "sec": 0.2
+  },
+  "test_title190.py": {
+   "sec": 32.4
+  },
+  "test_fra_chars1217.py": {
+   "sec": 92.8
   }
  }
 }

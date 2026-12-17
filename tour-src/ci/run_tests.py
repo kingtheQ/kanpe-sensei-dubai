@@ -19,7 +19,7 @@
 - 分割は tour-src/ci/timings.json(前回の実行時間)を使い、時間がそろうように分ける。
   知らないテストはブラウザありなら 90秒、なしなら 10秒 と見積もる。
 鍵・メールアドレスなど個人の情報は使わない・書かない。"""
-import argparse, concurrent.futures, glob, json, os, re, signal, subprocess, sys, threading, time
+import argparse, concurrent.futures, glob, json, os, re, signal, subprocess, sys, tempfile, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CI = os.path.join(ROOT, 'tour-src', 'ci')
@@ -81,15 +81,72 @@ def estimate(t, tim):
     return 90.0 if uses_browser(t) else 10.0
 
 
-def partition(tests, n, tim):
-    """長いものから順に、いちばん空いている分割へ入れる(決まった順で、何度やっても同じ結果)。
-    見積もりは合計の秒数(分割の中で同時に回すので、かかる時間はおよそ 合計÷同時の本数)"""
+def exclusive(t, tim=None):
+    """ページを作り直す(build.py などを動かす)テストか。ほかのテストと同時に回すと、
+    書きかけのページを別のテストが読んでしまうので、1本だけで回す。timings.json の "exclusive" で上書きできる"""
+    e = (tim or {}).get('tests', {}).get(short(t), {})
+    if 'exclusive' in e:
+        return bool(e['exclusive'])
+    if not t.endswith('.py'):
+        return False
+    try:
+        s = open(os.path.join(ROOT, t), encoding='utf-8').read()
+    except OSError:
+        return False
+    return 'build.py' in s or 'runpy' in s
+
+
+def cost(t, tim, jobs=1):
+    """分割の中でかかるおよその時間(秒)。1本だけで回すものはそのまま、ほかは同時の本数で割る"""
+    e = estimate(t, tim)
+    return e if exclusive(t, tim) else e / max(1, jobs)
+
+
+def partition(tests, n, tim, jobs=1):
+    """かかる時間の長いものから順に、いちばん空いている分割へ入れる(決まった順で、何度やっても同じ結果)。
+    返す見積もりは分割ごとのおよその時間(秒)"""
     bins = [[0.0, i, []] for i in range(n)]
-    for t in sorted(tests, key=lambda t: (-estimate(t, tim), t)):
+    for t in sorted(tests, key=lambda t: (-cost(t, tim, jobs), t)):
         b = min(bins, key=lambda b: (b[0], b[1]))
-        b[0] += estimate(t, tim)
+        b[0] += cost(t, tim, jobs)
         b[2].append(t)
     return [sorted(b[2]) for b in bins], [b[0] for b in bins]
+
+
+def descendants(pid):
+    """pid の子・孫…をすべて(/proc から)"""
+    kids = {}
+    for d in os.listdir('/proc'):
+        if not d.isdigit():
+            continue
+        try:
+            with open('/proc/%s/stat' % d, 'rb') as f:
+                st = f.read().decode('utf-8', 'replace')
+            ppid = int(st[st.rindex(')') + 2:].split()[1])
+        except (OSError, ValueError, IndexError):
+            continue
+        kids.setdefault(ppid, []).append(int(d))
+    out, todo = [], [pid]
+    while todo:
+        for c in kids.get(todo.pop(), []):
+            out.append(c)
+            todo.append(c)
+    return out
+
+
+def kill_tree(pid):
+    """テストのプロセスと、その下で動くもの(別グループのブラウザも)をすべて止める"""
+    pids = descendants(pid) if os.path.isdir('/proc') else []
+    for g in [pid] + pids:
+        try:
+            os.killpg(os.getpgid(g), signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+    for q in pids:
+        try:
+            os.kill(q, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
 
 
 def run_one(t, timeout, logdir):
@@ -99,17 +156,22 @@ def run_one(t, timeout, logdir):
         cmd, cwd = [sys.executable, t], ROOT
     env = dict(os.environ, PYTHONUNBUFFERED='1', PYTHONDONTWRITEBYTECODE='1')
     t0 = time.time()
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, start_new_session=True)
-    try:
-        out, _ = p.communicate(timeout=timeout)
-        rc, status = p.returncode, None
-    except subprocess.TimeoutExpired:
+    # 出力は管ではなくファイルに受ける。ブラウザは別のプロセスグループで動くので、管だと
+    # 時間切れで止めても残ったブラウザが管を開けたままにして、いつまでも終わらないことがある
+    with tempfile.TemporaryFile() as buf:
+        p = subprocess.Popen(cmd, cwd=cwd, stdout=buf, stderr=subprocess.STDOUT, env=env, start_new_session=True)
         try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        out, _ = p.communicate()
-        rc, status = None, 'timeout'
+            p.wait(timeout=timeout)
+            rc, status = p.returncode, None
+        except subprocess.TimeoutExpired:
+            kill_tree(p.pid)
+            try:
+                p.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                pass
+            rc, status = None, 'timeout'
+        buf.seek(0)
+        out = buf.read()
     dur = time.time() - t0
     text = out.decode('utf-8', 'replace')
     if status is None:
@@ -161,7 +223,7 @@ def cmd_shard(a):
         parts = [tests]
         k = 1
     else:
-        parts, _ = partition(tests, a.of, load(TIMINGS, {}))
+        parts, _ = partition(tests, a.of, load(TIMINGS, {}), a.jobs)
         k = a.shard
     mine = parts[k - 1]
     tim = load(TIMINGS, {}).get('tests', {})
@@ -180,7 +242,9 @@ def cmd_shard(a):
         return out
     print('分割 %d/%d: %d本(同時に %d本ずつ)' % (k, a.of, len(mine), a.jobs), flush=True)
     lock = threading.Lock()
-    order = sorted(mine, key=lambda t: (-estimate(t, load(TIMINGS, {})), t))   # 長いものから始める
+    timall = load(TIMINGS, {})
+    solo = sorted([t for t in mine if exclusive(t, timall)], key=lambda t: (-estimate(t, timall), t))   # ページを作り直すテストは1本ずつ
+    order = sorted([t for t in mine if not exclusive(t, timall)], key=lambda t: (-estimate(t, timall), t))   # 長いものから始める
     done = [0]
 
     def work(t):
@@ -221,11 +285,14 @@ def cmd_shard(a):
             elif r['class'] == 'flaky':
                 print('::warning file=%s,title=不安定 %s::1回目は失敗、やり直しで成功。' % (t, name))
             sys.stdout.flush()
+    print('ページを作り直すテスト %d本は1本ずつ、残り %d本は同時に %d本ずつ' % (len(solo), len(order), a.jobs), flush=True)
+    for t in solo:
+        work(t)
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
         list(ex.map(work, order))
     # テストがリポジトリのファイルを書き換えていないか
     dirty = subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
-    dirty = [d for d in dirty if d not in before and not d[3:].startswith(os.path.relpath(a.out, ROOT))]
+    dirty = [d for d in dirty if d not in before and not d[3:].startswith(os.path.relpath(a.out, ROOT)) and not d.endswith('.pyc')]   # pyc はテストの中の python -I が作り直すだけなので数えない
     out = save(dirty)
     cnt = {}
     for r in res.values():
@@ -337,9 +404,9 @@ def main():
         print('\n'.join(short(t) for t in discover()))
         return 0
     if a.plan:
-        parts, est = partition(discover(), a.of, load(TIMINGS, {}))
+        parts, est = partition(discover(), a.of, load(TIMINGS, {}), a.jobs)
         for i, (p, e) in enumerate(zip(parts, est), 1):
-            print('%2d  %3d本  テスト時間の合計 %.1f分 → 同時%d本でおよそ %.1f分' % (i, len(p), e / 60, a.jobs, e / 60 / max(1, a.jobs)))
+            print('%2d  %3d本(1本ずつ %d本)  およそ %.1f分' % (i, len(p), sum(1 for t in p if exclusive(t, load(TIMINGS, {}))), e / 60))
         return 0
     if a.report:
         return cmd_report(a)
