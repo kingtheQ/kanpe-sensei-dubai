@@ -18,6 +18,21 @@
 
 # ---- 絵(PNG)ごとの性別。キー=ファイル名(拡張子なし) 値=(性別, 根拠, 絵のメモ) ----
 SPRITE_GENDER = {
+    'n254h116-a_waiter2': ('m', 'v', 'タスク254・キング制作の絵(2026-12-17): 料理の皿を持つ男の店員'),
+    'n254h123-a_family': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): ベンチに座る母親と子ども(話すのは母親)'),
+    'n254h123-a_acro': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): ポニーテールの女性の係員'),
+    'n254h123-a_guard': ('m', 'v', 'タスク254・キング制作の絵(2026-12-17): 帽子の年配寄りの男性の係員'),
+    'n254h118-a_mdesk': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): 白いシャツの女性の受付(窓口の向こう)'),
+    'n254h118-a_mcafe': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): コーヒーを持つエプロンの女性(窓口の向こう)'),
+    'n254h123-a_plaka': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): 地図を持つ長い髪の女性の旅行者'),
+    'n254h116-a_cat': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): 杖をつく白髪の女性(おばあさん)'),
+    'n254h131-a_lyca': ('m', 'v', 'タスク254・キング制作の絵(2026-12-17): カメラを持つ男の旅行者'),
+    'n254h118-a_olive': ('m', 'v', 'タスク254・キング制作の絵(2026-12-17): オリーブの皿を持つ男の店主(窓口の向こう)'),
+    'n254h118-a_fish': ('m', 'v', 'タスク254・キング制作の絵(2026-12-17): 魚を持つ男の魚屋(窓口の向こう)'),
+    'n254h154-a_flea': ('m', 'v', 'タスク254・キング制作の絵(2026-12-17): ランタンを持つ白ひげの男の店主'),
+    'n254h154-a_freddo': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): アイスコーヒーを持つ長い髪の女性'),
+    'n254h154-a_hotel': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): 紺のスーツのポニーテールの女性のホテルスタッフ'),
+    'n254h118-a_hotelc': ('f', 'v', 'タスク254・キング制作の絵(2026-12-17): 紺のスーツのポニーテールの女性のホテルスタッフ(窓口の向こう)'),
     # タスク150: キング制作の絵バッチ7(ホノルル10人。性別は指示書150の表)。n150- と n150h<頭px>- は同じ元絵の大きさ違い。h_bagst は絵が女性(声は女声。PM決定で絵に追従)
     'n150-h_agri': ('m', 'n', '指示書150の表'),
     'n150h56-h_agri': ('m', 'n', '指示書150の表'),
@@ -455,23 +470,23 @@ SPEAKER_ART = {
     'ath:a_ck': 'hexit-officer',
     'ath:a_dep': 'o-front-officer-blue',
     'ath:a_gate': 'w-front-pilot-fa',
-    'ath:a_waiter2': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
-    'ath:a_family': 't-woman-hijab-front',   # 2026-12-16 アテネ増量
+    'ath:a_waiter2': 'n254h116-a_waiter2',   # 2026-12-16 アテネ増量
+    'ath:a_family': 'n254h123-a_family',   # 2026-12-16 アテネ増量
     'ath:a_bill': 'w-front-man-dashiki',   # 2026-12-16 アテネ増量
-    'ath:a_acro': 'o-front-officer-green-1',   # 2026-12-16 アテネ増量
-    'ath:a_guard': 'o-front-officer-blue',   # 2026-12-16 アテネ増量
+    'ath:a_acro': 'n254h123-a_acro',   # 2026-12-16 アテネ増量
+    'ath:a_guard': 'n254h123-a_guard',   # 2026-12-16 アテネ増量
     'ath:a_view': 't-backpacker-front',   # 2026-12-16 アテネ増量
-    'ath:a_mdesk': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
-    'ath:a_mcafe': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
-    'ath:a_plaka': 't-backpacker-front',   # 2026-12-16 アテネ増量
-    'ath:a_cat': 'o-front-woman-blonde-coat',   # 2026-12-16 アテネ増量
-    'ath:a_lyca': 't-safari-front',   # 2026-12-16 アテネ増量
-    'ath:a_freddo': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
-    'ath:a_olive': 'w-front-man-dashiki',   # 2026-12-16 アテネ増量
-    'ath:a_fish': 't-safari-front',   # 2026-12-16 アテネ増量
-    'ath:a_flea': 't-woman-hijab-front',   # 2026-12-16 アテネ増量
-    'ath:a_bfast': 'o-front-woman-blonde-suit',   # 2026-12-16 アテネ増量
-    'ath:a_checkout': 'w-front-man-suit-1',   # 2026-12-16 アテネ増量
+    'ath:a_mdesk': 'n254h118-a_mdesk',   # 2026-12-16 アテネ増量
+    'ath:a_mcafe': 'n254h118-a_mcafe',   # 2026-12-16 アテネ増量
+    'ath:a_plaka': 'n254h123-a_plaka',   # 2026-12-16 アテネ増量
+    'ath:a_cat': 'n254h116-a_cat',   # 2026-12-16 アテネ増量
+    'ath:a_lyca': 'n254h131-a_lyca',   # 2026-12-16 アテネ増量
+    'ath:a_freddo': 'n254h154-a_freddo',   # 2026-12-16 アテネ増量
+    'ath:a_olive': 'n254h118-a_olive',   # 2026-12-16 アテネ増量
+    'ath:a_fish': 'n254h118-a_fish',   # 2026-12-16 アテネ増量
+    'ath:a_flea': 'n254h154-a_flea',   # 2026-12-16 アテネ増量
+    'ath:a_bfast': 'n254h154-a_hotel',   # 2026-12-16 アテネ増量
+    'ath:a_checkout': 'n254h118-a_hotelc',   # 2026-12-16 アテネ増量
     'ath:a_roof': 'o-front-woman-blonde-coat',   # 2026-12-16 アテネ増量
     'ath:a_metro2': 't-backpacker-front',   # 2026-12-16 アテネ増量
     'fra:f_guide': 'n145h56-f_guide',
@@ -753,20 +768,20 @@ SPEAKER_CODE = {
     'ath:a_waiter2': ('m', 'v'),
     'ath:a_family': ('f', 'v'),
     'ath:a_bill': ('m', 'v'),
-    'ath:a_acro': ('m', 'v'),
-    'ath:a_guard': ('f', 'v'),
+    'ath:a_acro': ('f', 'v'),
+    'ath:a_guard': ('m', 'v'),
     'ath:a_view': ('m', 'v'),
     'ath:a_mdesk': ('f', 'v'),
-    'ath:a_mcafe': ('m', 'v'),
-    'ath:a_plaka': ('m', 'v'),
+    'ath:a_mcafe': ('f', 'v'),
+    'ath:a_plaka': ('f', 'v'),
     'ath:a_cat': ('f', 'v'),
     'ath:a_lyca': ('m', 'v'),
     'ath:a_freddo': ('f', 'v'),
     'ath:a_olive': ('m', 'v'),
     'ath:a_fish': ('m', 'v'),
-    'ath:a_flea': ('f', 'v'),
+    'ath:a_flea': ('m', 'v'),
     'ath:a_bfast': ('f', 'v'),
-    'ath:a_checkout': ('m', 'v'),
+    'ath:a_checkout': ('f', 'v'),
     'ath:a_roof': ('f', 'v'),
     'ath:a_metro2': ('m', 'v'),
     'rom:m_tout': ('m', 'w'),
@@ -858,6 +873,8 @@ def gender_of(key):
 # 絵が正本。白髪・白ひげ・しわなど、絵ではっきり年配と分かる人だけを登録する(キーは絵のファイル名)。登録された人は「落ち着いた」年齢感の声にする(voice_data.py の ELDER 処理)。
 # 登録に無い人は、成人の中堅として扱う(この作品の絵に子どもはいない。2026-12-15に全234人の絵を目で見て確認)。
 SPRITE_ELDER = {
+    'n254h116-a_cat': '白髪でしわのあるおばあさん(杖)',
+    'n254h154-a_flea': '白いひげの年配男性(ランタン)',
     'n144-r_santa': '白ひげのサンタクロース',
     'n131-rvn-staff': '灰色の口ひげの年配男性',
     'n144-r_shop2': '白髪の年配男性',

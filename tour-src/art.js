@@ -291,7 +291,7 @@ ART.athimm1={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:688,by:88
 ART.athimm2={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},clerk:{x:769,top:449,clip:585,zs:{a_officer2:2.15}},npcS:{a_officer2:'o-front-officer-blue'},bubble:{x:769,y:417}}};
 ART.athtaxi={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},people:[{id:'tout',n:'n144h56-a_tout',x:1040,by:890,sw:90},{id:'drv',n:'n144h56-a_driver',x:1250,by:850,sw:70}],npcS:{a_tout:{p:'tout',n:'n144h56-a_tout'},a_driver:{p:'drv',n:'n144h56-a_driver'}}}};
 ART.athmetro={bg:'athens-arrival-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_metro:{n:'o-front-officer-blue',x:1040,by:890,sw:70},a_metro2:{n:'t-backpacker-front',x:1040,by:890,sw:79}}}};
-ART.athcafe={bg:'athens-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_waiter:{n:'w-front-man-dashiki',x:150,by:775,sw:90},a_waiter2:{n:'w-front-man-suit-1',x:1000,by:890,sw:70},a_family:{n:'t-woman-hijab-front',x:1140,by:915,sw:79},a_bill:{n:'w-front-man-dashiki',x:150,by:775,sw:90},a_acro:{n:'o-front-officer-green-1',x:1050,by:890,sw:70},a_guard:{n:'o-front-officer-blue',x:1050,by:890,sw:70},a_view:{n:'t-backpacker-front',x:1050,by:890,sw:79},a_mdesk:{n:'o-front-woman-blonde-suit',x:1050,by:890,sw:70},a_mcafe:{n:'w-front-man-suit-1',x:1000,by:890,sw:70},a_plaka:{n:'t-backpacker-front',x:1050,by:890,sw:79},a_cat:{n:'o-front-woman-blonde-coat',x:1050,by:890,sw:70},a_lyca:{n:'t-safari-front',x:1050,by:890,sw:79},a_freddo:{n:'o-front-woman-blonde-suit',x:1050,by:890,sw:70}}}};
+ART.athcafe={bg:'athens-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_waiter:{n:'w-front-man-dashiki',x:150,by:775,sw:90},a_waiter2:{n:'n254h116-a_waiter2',x:1050,by:890,sw:130},a_family:{n:'n254h123-a_family',x:1080,by:890,sw:300},a_bill:{n:'w-front-man-dashiki',x:150,by:775,sw:90},a_acro:{n:'o-front-officer-green-1',x:1050,by:890,sw:70},a_guard:{n:'o-front-officer-blue',x:1050,by:890,sw:70},a_view:{n:'t-backpacker-front',x:1050,by:890,sw:79},a_mdesk:{n:'o-front-woman-blonde-suit',x:1050,by:890,sw:70},a_mcafe:{n:'w-front-man-suit-1',x:1000,by:890,sw:70},a_plaka:{n:'n254h123-a_plaka',x:1050,by:890,sw:120},a_cat:{n:'o-front-woman-blonde-coat',x:1050,by:890,sw:70},a_lyca:{n:'t-safari-front',x:1050,by:890,sw:79},a_freddo:{n:'o-front-woman-blonde-suit',x:1050,by:890,sw:70}}}};
 ART.athshop={bg:'athens-street-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_shop:{n:'t-woman-hijab-front',x:1140,by:915,sw:79},a_olive:{n:'w-front-man-dashiki',x:1140,by:860,sw:90},a_fish:{n:'t-safari-front',x:1140,by:890,sw:79},a_flea:{n:'t-woman-hijab-front',x:1140,by:915,sw:79}}}};
 /* 2026-12-16 アテネの部屋 v4(おちゃが実写真から描き直した完成素材。無加工): 床の帯の上端 y=840 → 3人の足裏は y=865(850〜880)。大きさは他の都市と同じ決め方(artBigLay)のまま変えない。
    窓(ガラス x440〜712・y262〜562)の外を、雲 athens-hotel-cloud.png(144×80)が ゆっくり右へ流れてループ(ovl の drift。窓の中だけ・上端 y=256 前後・神殿は隠しすぎない)。アテネの部屋を使う場面は ath_hotel1(チェックイン)・ath_hotel2(朝食=朝)・ath_hotel3(チェックアウト)・ath_x_hotel_roof(屋上の人)の4つ全部がこの ART.athhotel(別の部屋絵は持たない)。 */
@@ -302,20 +302,20 @@ ART.athhotel={bg:'athens-hotel-v4.png',mode:'wide',ovl:[{k:'drift',img:'athens-h
    / athens-flea-market=ath_x_mona_flea(athflea) / athens-freddo-cafe=ath_x_coffee_freddo(athfreddo) / athens-hotel-breakfast=ath_hotel2(athbfast) / athens-hotel-lobby=ath_hotel3(athlobby) / athens-hotel-roof=ath_x_hotel_roof(athroof)。
    人物の大きさは背景の物(ドア・カウンター・机・窓・柱・手すり)に合わせる=ARTBG253 の f(キングの頭 140.5px×f)。足もとは背景ごとの床の線(by)1本。話し相手は同じ線に立ち、ふたりが相手の方を向く(artFace253)。
    カウンター越しの係員(clerk)は、カウンターの手前の縁(clip)で切る。頭は 118px(タスク237の決めごと: カウンター越しの人の頭は120px以下)=118÷(素材の頭px×f) の zs(art253 が f を掛けて 118px になる)。 */
-ART.athacro={bg:'athens-acropolis-entrance.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:905},king:{n:'hall-king-back',x:748,by:905},npcS:{a_acro:{n:'o-front-officer-green-1',x:1060,by:905,sw:70},a_guard:{n:'o-front-officer-blue',x:1060,by:905,sw:70}}}};
+ART.athacro={bg:'athens-acropolis-entrance.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:905},king:{n:'hall-king-back',x:748,by:905},npcS:{a_acro:{n:'n254h123-a_acro',x:1060,by:905,sw:110},a_guard:{n:'n254h123-a_guard',x:1060,by:905,sw:150}}}};
 ART.athview={bg:'athens-acropolis-view.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:905},king:{n:'hall-king-back',x:836,by:905},npcS:{a_view:{n:'t-backpacker-front',x:1120,by:905,sw:79}}}};
-ART.athmdesk={bg:'athens-museum-desk.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:540,by:905},king:{n:'hall-king-back',x:640,by:905},clerk:{x:900,top:521,clip:656,zs:{a_mdesk:1.054}},npcS:{a_mdesk:'o-front-woman-blonde-suit'},bubble:{x:900,y:470}}};
-ART.athmcafe={bg:'athens-museum-cafe.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:905},king:{n:'hall-king-back',x:760,by:905},clerk:{x:370,top:513,clip:648,zs:{a_mcafe:2.107}},npcS:{a_mcafe:'w-front-man-suit-1'},bubble:{x:370,y:466}}};
-ART.athanafi={bg:'athens-anafiotika.png',mode:'wide',strips:[{img:'athens-anafiotika-cat-strip.png',x:1136,y:841,n:4,fw:72,fh:64,step:.7}],dep:{lulu:{n:'hall-lulu-back',x:600,by:905},king:{n:'hall-king-back',x:748,by:905},npcS:{a_cat:{n:'o-front-woman-blonde-coat',x:1040,by:905,sw:105}}}};
+ART.athmdesk={bg:'athens-museum-desk.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:540,by:905},king:{n:'hall-king-back',x:640,by:905},clerk:{x:900,top:521,clip:656,zs:{a_mdesk:1}},npcS:{a_mdesk:'n254h118-a_mdesk'},bubble:{x:900,y:470}}};
+ART.athmcafe={bg:'athens-museum-cafe.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:905},king:{n:'hall-king-back',x:760,by:905},clerk:{x:370,top:513,clip:648,zs:{a_mcafe:1}},npcS:{a_mcafe:'n254h118-a_mcafe'},bubble:{x:370,y:466}}};
+ART.athanafi={bg:'athens-anafiotika.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:905},king:{n:'hall-king-back',x:748,by:905},npcS:{a_cat:{n:'n254h116-a_cat',x:1040,by:905,sw:120}},cat254:{img:'athens-cat-v1.png',x:1175,by:905,sw:60}}};
 ART.athlyca={bg:'athens-lycabettus-sunset.png',mode:'wide',
  ovl:[{k:'drift',img:'athens-lycabettus-cloud-1.png',w:224,h:64,x0:0,y0:60,x1:1536,y1:200,y:92,t:240,over:0},{k:'drift',img:'athens-lycabettus-cloud-2.png',w:176,h:48,x0:0,y0:60,x1:1536,y1:200,y:150,t:360,over:0}],
  strips:[{img:'athens-lycabettus-sun-strip.png',x:604,y:366,n:6,fw:192,fh:192,step:3}],
- dep:{lulu:{n:'hall-lulu-back',x:700,by:905},king:{n:'hall-king-back',x:836,by:905},npcS:{a_lyca:{n:'t-safari-front',x:1120,by:905,sw:79}}}};
-ART.athmarket={bg:'athens-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:935},king:{n:'hall-king-back',x:700,by:935},clerk:{x:1285,top:511,clip:634,zs:{a_olive:1.915,a_fish:1.915},tops:{a_fish:521}},npcS:{a_olive:'w-front-man-dashiki',a_fish:'t-safari-front'},bubble:{x:1285,y:450}}};
-ART.athflea={bg:'athens-flea-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:500,by:905},king:{n:'hall-king-back',x:640,by:905},npcS:{a_flea:{n:'t-woman-hijab-front',x:1080,by:905,sw:79}}}};
-ART.athfreddo={bg:'athens-freddo-cafe.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:895},king:{n:'hall-king-back',x:748,by:895},npcS:{a_freddo:{n:'o-front-woman-blonde-suit',x:1060,by:895,sw:105}}}};
-ART.athbfast={bg:'athens-hotel-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:890},king:{n:'hall-king-back',x:748,by:890},npcS:{a_bfast:{n:'o-front-woman-blonde-suit',x:1000,by:890,sw:105}}}};
-ART.athlobby={bg:'athens-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},clerk:{x:900,top:457,clip:592,zs:{a_checkout:2.107}},npcS:{a_checkout:'w-front-man-suit-1'},bubble:{x:900,y:410}}};
+ dep:{lulu:{n:'hall-lulu-back',x:700,by:905},king:{n:'hall-king-back',x:836,by:905},npcS:{a_lyca:{n:'n254h131-a_lyca',x:1120,by:905,sw:140}}}};
+ART.athmarket={bg:'athens-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:935},king:{n:'hall-king-back',x:700,by:935},clerk:{x:1285,top:511,clip:634,zs:{a_olive:1/1.1,a_fish:1/1.1},tops:{a_fish:521}},npcS:{a_olive:'n254h118-a_olive',a_fish:'n254h118-a_fish'},bubble:{x:1285,y:450}}};
+ART.athflea={bg:'athens-flea-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:500,by:905},king:{n:'hall-king-back',x:640,by:905},npcS:{a_flea:{n:'n254h154-a_flea',x:1080,by:905,sw:170}}}};
+ART.athfreddo={bg:'athens-freddo-cafe.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:895},king:{n:'hall-king-back',x:748,by:895},npcS:{a_freddo:{n:'n254h154-a_freddo',x:1060,by:895,sw:170}}}};
+ART.athbfast={bg:'athens-hotel-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:890},king:{n:'hall-king-back',x:748,by:890},npcS:{a_bfast:{n:'n254h154-a_hotel',x:1000,by:890,sw:110}}}};
+ART.athlobby={bg:'athens-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},clerk:{x:900,top:457,clip:592,zs:{a_checkout:1}},npcS:{a_checkout:'n254h118-a_hotelc'},bubble:{x:900,y:410}}};
 ART.athroof={bg:'athens-hotel-roof.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:905},king:{n:'hall-king-back',x:748,by:905},npcS:{a_roof:{n:'o-front-woman-blonde-coat',x:1060,by:905,sw:105}}}};
 ART.athck={bg:'athens-departure-v2.png',mode:'wide',dep:{lulu:{n:TLU,x:688,by:884,w:138,h:215,sh:84},king:{n:TKG,x:846,by:884,w:143,h:240,sh:98},clerk:{x:775,top:473,clip:595},npcS:{a_ck:'hexit-officer'},bubble:{x:775,y:433}}};
 ART.athdep={bg:'athens-departure-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{a_dep:{n:'o-front-officer-blue',x:1160,by:890,sw:70},a_gate:{n:'w-front-pilot-fa',x:1160,by:890,sw:80}}}};
@@ -478,7 +478,7 @@ var ARTFIT={r:1.098,dy:60};
 var ARTKHEAD={'tk-king-back':108,'hall-king-back':54,'room-king-idle':140,'room-king-walk-a':102,'room-king-walk-b':102,'wide-king-idle':70,'wide-king-walk-a':51,'wide-king-walk-b':51};
 var ARTNHEAD={'o-front-officer-blue':54,'o-front-officer-green-1':58,'o-front-officer-green-2':58,'o2-front-officer-blue':118,'o-front-woman-blonde-suit':112,'o-front-woman-blonde-coat':112,'hexit-officer':117,'ca-front-274':114,'t2-woman-hijab-front':110};
 /* タスク142: 素材の幅(w-・t-・o-・o2- の正面絵)。ふたりと話し相手が重ならないよう並びを決めるのに使う */
-var ARTW={"o-front-officer-blue":55,"o-front-officer-green-1":59,"o-front-officer-green-2":64,"o-front-officer-green-passport":64,"o-front-woman-blonde-suit":105,"o-front-woman-blonde-coat":105,"o2-front-officer-blue":110,"o2-front-officer-green-1":118,"o2-front-officer-green-2":128,"t-backpacker-front":66,"t-backpacker-sit-front":104,"t-maasai-front":68,"t-maasai-sit-front":108,"t-man-dashiki-front":66,"t-man-dashiki-sit-front":104,"t-man-thobe-front":66,"t-man-thobe-sit-front":104,"t-merchant-front":101,"t-safari-front":71,"t-safari-sit-front":112,"t-woman-hijab-front":66,"t-woman-hijab-sit-front":104,"w-front-man-dashiki":83,"w-front-man-suit-1":55,"w-front-pilot-fa":92,"w-front-safari":92};
+var ARTW={"o-front-officer-blue":55,"o-front-officer-green-1":59,"o-front-officer-green-2":64,"o-front-officer-green-passport":64,"o-front-woman-blonde-suit":105,"o-front-woman-blonde-coat":105,"o2-front-officer-blue":110,"o2-front-officer-green-1":118,"o2-front-officer-green-2":128,"t-backpacker-front":66,"t-backpacker-sit-front":104,"t-maasai-front":68,"t-maasai-sit-front":108,"t-man-dashiki-front":66,"t-man-dashiki-sit-front":104,"t-man-thobe-front":66,"t-man-thobe-sit-front":104,"t-merchant-front":101,"t-safari-front":71,"t-safari-sit-front":112,"t-woman-hijab-front":66,"t-woman-hijab-sit-front":104,"w-front-man-dashiki":83,"w-front-man-suit-1":55,"w-front-pilot-fa":92,"w-front-safari":92,"n254h116-a_waiter2":176,"n254h123-a_family":330,"n254h123-a_acro":143,"n254h123-a_guard":168,"n254h118-a_mdesk":143,"n254h118-a_mcafe":174,"n254h123-a_plaka":155,"n254h116-a_cat":137,"n254h131-a_lyca":157,"n254h118-a_olive":189,"n254h118-a_fish":174,"n254h154-a_flea":217,"n254h154-a_freddo":217,"n254h154-a_hotel":174,"n254h118-a_hotelc":133};
 function artBigLay(D){var K=D.king,Lu=D.lulu,sp=[],k,v;
  for(k in (D.npcS||{})){v=D.npcS[k];if(v&&typeof v==='object'){if(v.p)(D.people||[]).forEach(function(q){if(q.id===v.p&&sp.indexOf(q)<0)sp.push(q)});else if(v.n&&v.x!=null)sp.push(v)}}   /* タスク172: p(人の id)を先に見る。p と n の両方を持つ相手は、以前は位置(x)の無い方を見ていて並びの計算から漏れていた */
  /* タスク172: 話し相手の幅は、頭でキングの ARTFIT.r 倍にした大きさ(artFitZ と同じ倍率。ふたりの頭は 108×298/229px)で見込む。頭px が分からない絵は今までどおり artHeadZ */
@@ -1001,6 +1001,13 @@ function artSpot(sg,part){
  ca.restore()}
 /* 大きさを指定して描く artSway(タスク068。同梱プレビューの大きさに合わせる。NEAREST)。dw×dh=描く大きさ(素材を一様に拡大)、clipY=これより下(画面の y)は描かない(テーブルの天板で下半身が隠れる)。
    揺れていないコマ(d=0)は1回で描く(同梱プレビューと同じ画素になる)。上半身は d 画素ふくらむ(artSway と同じ)。 */
+function artCat254(img,cx,by){var w=img.naturalWidth,h=img.naturalHeight,x=Math.round(cx-w/2),y=by-h,cut=Math.round(h*.58),eb=Math.round(h*.16),tb=h-Math.round(h*.31),tw=Math.round(w*.53),
+ d=Math.floor(t*.9)%2?2:0,e=(t%4)<.3?3:0,tl=[0,2,4,5,4,2][Math.floor(t*2.4)%6];
+ ca.drawImage(img,0,eb,w,cut-eb,x,y+eb-d,w,cut-eb+d);   /* 頭〜胸 */
+ ca.drawImage(img,0,0,w,eb,x,y-d-e,w,eb+e);   /* 耳の帯 */
+ ca.drawImage(img,0,cut,w,tb-cut,x,y+cut,w,tb-cut);   /* 腰〜足の上 */
+ ca.drawImage(img,tw,tb,w-tw,h-tb,x+tw,y+tb,w-tw,h-tb);   /* 足もと(しっぽ以外) */
+ ca.drawImage(img,0,tb,tw,h-tb,x-tl,y+tb,tw+tl,h-tb)}   /* しっぽの帯 */
 function artSwayZ(img,cx,by,d,dw,dh,clipY){var w=img.naturalWidth,h=img.naturalHeight,x=Math.round(cx-dw/2),y=by-dh;
  ca.save();if(clipY){ca.beginPath();ca.rect(0,0,AW,clipY);ca.clip()}
  if(!d)ca.drawImage(img,x,y,dw,dh);
@@ -1167,7 +1174,7 @@ function artCounterNpc(img,x,top,clip,d,z){var w=img.naturalWidth,h=img.naturalH
  var cx=Math.round(x-w/2);
  ca.drawImage(img,0,0,w,Math.min(cut,vis),cx,top-d,w,Math.min(cut,vis)+d);if(vis>cut)ca.drawImage(img,0,cut,w,vis-cut,cx,top+cut,w,vis-cut)}
 /* タスク142: 頭が約140pxになる倍率。素材の頭の高さは約56px(w-・t-・o-front-officer 系)、o2-系は118px、o-front-woman-blonde-suit は112px */
-function artHeadZ(n){var m=/^n1(?:39|45|46|47|50|52|53|51)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:(n==='o-front-woman-blonde-suit'||n==='o-front-woman-blonde-coat')?1.25:2.5}
+function artHeadZ(n){var m=/^n(?:1(?:39|45|46|47|50|52|53|51)|254)h(\d+)-/.exec(n);if(m)return Math.round(14000/(+m[1]))/100;return /^o2-/.test(n)?1.2:(n==='o-front-woman-blonde-suit'||n==='o-front-woman-blonde-coat')?1.25:2.5}
 /* タスク172(キングの決定 2026-12-11): 人物の大きさは「頭で合わせる。全身では合わせない」(タスク131)に戻す。タスク170の「全身でキングの1.04倍」は廃止。
    キングと同じ足もとの線(|足もとの差|≤ARTFIT.dy)に立つ話し相手は、頭の大きさ(帽子の上端〜あご。後ろ向きはえりまで)がキングの頭の ARTFIT.r 倍(1.05＝1.0〜1.1の中央)になる倍率で描く。
    大きすぎる人は縮め、小さすぎる人は広げる(足もと起点。絵は作り直さない)。座る人・カウンター越し(clerk)・奥に立つ人(60px超奥)・背景の人(npcS に入っていない人)は今までどおり。
@@ -1176,7 +1183,8 @@ function artNHead(n){n=String(n||'').split('/').pop().replace(/\.png.*$/,'');var
 function artKHead(D,big,kimg){var K=D.king,n=big?TKG:K.n,hp=ARTKHEAD[n];if(!hp)return 0;   /* キングの頭の表示px: 大きさ指定(h)があれば その高さ÷素材の高さ(kimg=描くキングの絵)、なければ s(既定1) */
  if(K.h&&!big){if(!kimg||kimg.bad||!kimg.naturalHeight)return 0;return hp*K.h/kimg.naturalHeight}return hp*(big?1:(K.s||1))}
 function artIsPt(D,q){if(!q.id||!D.npcS)return false;for(var k in D.npcS){var v=D.npcS[k];if(v&&typeof v==='object'&&v.p===q.id)return true}return false}
-function artFitZ(D,q,im,qz,isP,big,kimg){
+function artFitZ(D,q,im,qz,isP,big,kimg){var z=artFitZ0(D,q,im,qz,isP,big,kimg);return(z&&/^n254h/.test(q.n))?1:z}   /* タスク254: アテネの新人物は その背景でのキングの頭×1.098 に作ってある(ファイル名の h○○)→ ちょうど倍率1で描く(粒が1列落ちたり潰れたりしない) */
+function artFitZ0(D,q,im,qz,isP,big,kimg){
  if(D.king&&!q.sit&&D.hz253!=null&&(q.by||0)<(D.king.by||0)-ARTFIT.dy){var kh3=artKHead(D,big,kimg),hp3=artNHead(q.n);   /* タスク253: キングより奥(60px超)に立つ人は、地平線(hz253)からの距離の比で小さくする(話し相手=その大きさ、ほかの人=それより大きくしない) */
   if(kh3&&hp3){var off3=(D.king.by||0)-(q.by||0),dk=Math.max(off3>150?.75/ARTFIT.r:.85/ARTFIT.r,Math.min(1,((q.by||0)-D.hz253)/((D.king.by||0)-D.hz253))),z3=Math.round(kh3*ARTFIT.r*dk/hp3*1000)/1000;if(off3>150&&kh3*ARTFIT.r*dk>120)z3=Math.round(120/hp3*1000)/1000;   /* 下限はタスク237の決めごと(60〜150px奥=0.85倍・それより奥=0.75倍)、窓口の向こうは頭120px以下 */if(isP)return z3;if(qz&&qz>z3)return z3}}
  if(!D.king||!isP||q.sit||Math.abs((q.by||0)-(D.king.by||0))>ARTFIT.dy)return qz;
@@ -1218,6 +1226,7 @@ function artDep(cf,exi,S,te){
    if(qz)artSwayZ(im,q.x,q.by,artSwayD(qi*.37+.2,1),Math.round(im.naturalWidth*qz),Math.round(im.naturalHeight*qz),q.clipY);else artSway(im,q.x,q.by,artSwayD(qi*.37+.2,1));
    if(q.after){var ai=artImg(q.after.img);if(artOKimg(ai))ca.drawImage(ai,q.after.x,q.after.y)}
    if(SAYN240()&&speaker&&(q.spk||(sv&&sv.p&&sv.p===q.id))){artBubble(q.x+Math.round(im.naturalWidth*(qz||1)*.3),q.by-Math.round(im.naturalHeight*(qz||1))-18);said=true}}})});
+ var ck=D.cat254;if(ck){var cim=artImg(ck.img);if(artOKimg(cim))L.push({by:ck.by,f:function(){artShadowP(ck.x,ck.by,ck.sw);artCat254(cim,ck.x,ck.by)}})}   /* タスク254: アテネの猫(15-cat。別素材。しっぽ・耳・呼吸で少し動く。場面にいつもいる) */
  var fc='',fk=fc&&D.king.h&&artImg('room-king-walk-b.png'),fl=fc&&D.lulu&&D.lulu.h&&artImg('room-lulu-walk-b.png');if(fk&&!artOKimg(fk))fk=null;if(fl&&!artOKimg(fl))fl=null;   /* タスク253: 話し相手が横に立つ場面は、ふたりとも相手の方を向く横向きの絵 */
  var big=artDepBig(D,sv),lu=D.lulu&&exi[big?TLU:D.lulu.n],kg=D.king&&exi[big?TKG:D.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  if(lu&&OUT.lvis)L.push({by:D.lulu.by,f:function(){if(D.lulu.h&&fl){var lh2=Math.round(D.lulu.h*ARTSIDE253),lw2=Math.round(fl.naturalWidth*lh2/fl.naturalHeight);if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,lw2,lh2+3,function(){artSide253(fl,D.lulu.x,D.lulu.by,ld,lh2,fc==='L')});
