@@ -79,6 +79,81 @@
 "old": false,
 "sha1": "b90e9b8a1c9313f7"
 },
+"n1217h116-m_barista": {
+"g": "f",
+"old": false,
+"sha1": "1bbe273836f4844f"
+},
+"n1217h116-m_coin": {
+"g": "m",
+"old": false,
+"sha1": "c387d063d8d0bd6b"
+},
+"n1217h116-m_coin2": {
+"g": "f",
+"old": true,
+"sha1": "20fe446731137c63"
+},
+"n1217h116-m_forum": {
+"g": "f",
+"old": false,
+"sha1": "ac491515dea01c6f"
+},
+"n1217h116-m_gelato2": {
+"g": "m",
+"old": false,
+"sha1": "0f776ce11297dcd1"
+},
+"n1217h116-m_guide": {
+"g": "m",
+"old": false,
+"sha1": "f600a1699c359566"
+},
+"n1217h116-m_keyhole": {
+"g": "m",
+"old": false,
+"sha1": "d34b9a4199af89a6"
+},
+"n1217h116-m_market": {
+"g": "m",
+"old": false,
+"sha1": "8335401a2cbc6118"
+},
+"n1217h116-m_metro": {
+"g": "m",
+"old": false,
+"sha1": "b931784097f7ad96"
+},
+"n1217h116-m_mouth": {
+"g": "m",
+"old": false,
+"sha1": "646472ceffca07b5"
+},
+"n1217h116-m_neighbor": {
+"g": "f",
+"old": false,
+"sha1": "ae78a5bc6fb95057"
+},
+"n1217h116-m_trat": {
+"g": "m",
+"old": false,
+"sha1": "daef763e717cd50f"
+},
+"n1217h116-m_under": {
+"g": "f",
+"old": false,
+"sha1": "e6b2f7d6556c9708"
+},
+"n1217h154-m_bfast": {
+"g": "f",
+"old": false,
+"sha1": "552df47cb986cd24"
+},
+"n1217h154-m_terrace": {
+"g": "f",
+"old": false,
+"sha1": "4c2eddb3120d3b06"
+},
 "n131-doh-cloth": {
 "g": "m",
 "old": true,

@@ -18,6 +18,22 @@
 
 # ---- 絵(PNG)ごとの性別。キー=ファイル名(拡張子なし) 値=(性別, 根拠, 絵のメモ) ----
 SPRITE_GENDER = {
+    # 2026-12-17 ローマの人物15人(おちゃの素材 rome-chars-pack。絵が正本=絵を見て決めた。m_gelato2 だけ曖昧(g))
+    'n1217h116-m_trat': ('m', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): 白シャツ・黒エプロンの男性'),
+    'n1217h116-m_neighbor': ('f', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): ベンチに座る茶髪の女性・リュック'),
+    'n1217h116-m_barista': ('f', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): カップを持つ茶髪の女性'),
+    'n1217h116-m_gelato2': ('m', 'g', '2026-12-17 ローマの人物15人(おちゃの素材): 緑の帽子・短髪(髪が短く男性に見える。帽子で曖昧)'),
+    'n1217h116-m_guide': ('m', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): 麦わら帽子・地図を持つ男性'),
+    'n1217h154-m_bfast': ('f', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): ポットとトレイを持つ茶髪の女性'),
+    'n1217h116-m_metro': ('m', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): 制帽・紺の制服の男性'),
+    'n1217h116-m_forum': ('f', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): 長い茶髪・カメラを持つ女性'),
+    'n1217h116-m_coin': ('m', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): コインを持つ短髪の男性'),
+    'n1217h116-m_coin2': ('f', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): 赤い頭巾・白髪の年配の女性'),
+    'n1217h116-m_mouth': ('m', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): ベストを着て手を広げる男性'),
+    'n1217h116-m_under': ('f', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): ヘルメット・ポニーテールの女性'),
+    'n1217h116-m_keyhole': ('m', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): カメラをさげた短髪の男性'),
+    'n1217h116-m_market': ('m', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): 緑のエプロン・トマトのかごの男性'),
+    'n1217h154-m_terrace': ('f', 'v', '2026-12-17 ローマの人物15人(おちゃの素材): トレイを持つ茶髪の女性'),
     # タスク150: キング制作の絵バッチ7(ホノルル10人。性別は指示書150の表)。n150- と n150h<頭px>- は同じ元絵の大きさ違い。h_bagst は絵が女性(声は女声。PM決定で絵に追従)
     'n150-h_agri': ('m', 'n', '指示書150の表'),
     'n150h56-h_agri': ('m', 'n', '指示書150の表'),
@@ -535,25 +551,25 @@ SPEAKER_ART = {
     'rom:m_front': 'w-front-man-suit-1',
     'rom:m_tk': 'hexit-officer',
     'rom:m_board': 'o-front-officer-blue',
-    'rom:m_trat': 'w-front-man-suit-1',   # 2026-12-16 ローマ増量
-    'rom:m_neighbor': 't-backpacker-front',   # 2026-12-16 ローマ増量
+    'rom:m_trat': 'n1217h116-m_trat',   # 2026-12-16 ローマ増量
+    'rom:m_neighbor': 'n1217h116-m_neighbor',   # 2026-12-16 ローマ増量
     'rom:m_bill': 'w-front-man-dashiki',   # 2026-12-16 ローマ増量
-    'rom:m_barista': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_barista': 'n1217h116-m_barista',   # 2026-12-16 ローマ増量
     'rom:m_bar2': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
-    'rom:m_gelato2': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
-    'rom:m_guide': 't-safari-front',   # 2026-12-16 ローマ増量
-    'rom:m_bfast': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
+    'rom:m_gelato2': 'n1217h116-m_gelato2',   # 2026-12-16 ローマ増量
+    'rom:m_guide': 'n1217h116-m_guide',   # 2026-12-16 ローマ増量
+    'rom:m_bfast': 'n1217h154-m_bfast',   # 2026-12-16 ローマ増量
     'rom:m_checkout': 'w-front-man-suit-1',   # 2026-12-16 ローマ増量
-    'rom:m_metro': 'o-front-officer-green-1',   # 2026-12-16 ローマ増量
-    'rom:m_forum': 't-backpacker-front',   # 2026-12-16 ローマ増量
+    'rom:m_metro': 'n1217h116-m_metro',   # 2026-12-16 ローマ増量
+    'rom:m_forum': 'n1217h116-m_forum',   # 2026-12-16 ローマ増量
     'rom:m_walk': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
-    'rom:m_coin': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
-    'rom:m_coin2': 'o-front-woman-blonde-suit',   # 2026-12-16 ローマ増量
-    'rom:m_mouth': 't-safari-front',   # 2026-12-16 ローマ増量
-    'rom:m_under': 'o-front-officer-green-1',   # 2026-12-16 ローマ増量
-    'rom:m_keyhole': 't-woman-hijab-front',   # 2026-12-16 ローマ増量
-    'rom:m_market': 'w-front-man-dashiki',   # 2026-12-16 ローマ増量
-    'rom:m_terrace': 'o-front-woman-blonde-coat',   # 2026-12-16 ローマ増量
+    'rom:m_coin': 'n1217h116-m_coin',   # 2026-12-16 ローマ増量
+    'rom:m_coin2': 'n1217h116-m_coin2',   # 2026-12-16 ローマ増量
+    'rom:m_mouth': 'n1217h116-m_mouth',   # 2026-12-16 ローマ増量
+    'rom:m_under': 'n1217h116-m_under',   # 2026-12-16 ローマ増量
+    'rom:m_keyhole': 'n1217h116-m_keyhole',   # 2026-12-16 ローマ増量
+    'rom:m_market': 'n1217h116-m_market',   # 2026-12-16 ローマ増量
+    'rom:m_terrace': 'n1217h154-m_terrace',   # 2026-12-16 ローマ増量
     'zur:z_info': 'n145h56-z_info',
     'zur:z_locker': 'n145h56-z_locker',
     'zur:z_tram': 'n145h56-z_tram',
@@ -776,22 +792,22 @@ SPEAKER_CODE = {
     'rom:m_pax': ('m', 'p'),
     'rom:m_cond': ('m', 'h'),
     'rom:m_trat': ('m', 'v'),
-    'rom:m_neighbor': ('m', 'v'),
+    'rom:m_neighbor': ('f', 'v'),
     'rom:m_bill': ('m', 'v'),
     'rom:m_barista': ('f', 'v'),
     'rom:m_bar2': ('f', 'v'),
-    'rom:m_gelato2': ('f', 'v'),
+    'rom:m_gelato2': ('m', 'g'),
     'rom:m_guide': ('m', 'v'),
     'rom:m_bfast': ('f', 'v'),
     'rom:m_checkout': ('m', 'v'),
     'rom:m_metro': ('m', 'v'),
-    'rom:m_forum': ('m', 'v'),
+    'rom:m_forum': ('f', 'v'),
     'rom:m_walk': ('f', 'v'),
-    'rom:m_coin': ('f', 'v'),
+    'rom:m_coin': ('m', 'v'),
     'rom:m_coin2': ('f', 'v'),
     'rom:m_mouth': ('m', 'v'),
-    'rom:m_under': ('m', 'v'),
-    'rom:m_keyhole': ('f', 'v'),
+    'rom:m_under': ('f', 'v'),
+    'rom:m_keyhole': ('m', 'v'),
     'rom:m_market': ('m', 'v'),
     'rom:m_terrace': ('f', 'v'),
     'zur:z_watch': ('m', 'v'),
@@ -858,6 +874,7 @@ def gender_of(key):
 # 絵が正本。白髪・白ひげ・しわなど、絵ではっきり年配と分かる人だけを登録する(キーは絵のファイル名)。登録された人は「落ち着いた」年齢感の声にする(voice_data.py の ELDER 処理)。
 # 登録に無い人は、成人の中堅として扱う(この作品の絵に子どもはいない。2026-12-15に全234人の絵を目で見て確認)。
 SPRITE_ELDER = {
+    'n1217h116-m_coin2': '白髪・しわのある年配の女性(泉のそばのおばあさん)',
     'n144-r_santa': '白ひげのサンタクロース',
     'n131-rvn-staff': '灰色の口ひげの年配男性',
     'n144-r_shop2': '白髪の年配男性',

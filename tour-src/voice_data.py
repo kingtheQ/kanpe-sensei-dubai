@@ -403,29 +403,32 @@ def build_map(D, table=None, sp_info=None, order=None):
     for key, final in [(k, False) for k in order_keys if k not in LATE] + [(k, True) for k in finals]:
         _assign(key, final)
     # ---- 2026-12-15のキング指摘: 絵が年配の話者は、年齢感が「落ち着いた」の声へ(ほかの話者の声は動かさない) ----
-    for key in order_keys:
-        r = rows[key]
-        if key not in out or SG.age_of(key) != 'old' or key in FIXED_SP: continue
-        host = r['country']; g = SG.gender_of(key)[0]
-        if not host or host not in table: continue
-        cur = out[key]
-        calm = [v for v, x in allv.items() if x['gender'] == g and '落ち着いた' in x['meta'] and v != CARL['voice'] and v != SAGE['voice']]
-        if cur in calm: continue
-        hard = set(out[k] for k in nb[key] if k in out)
-        soft = set(out[k] for k in grp[key] if k in out) | set(v for k_, v in fv.items() if k_ not in FR_SHARED)
-        fam = STD_PREF.get(host, STD_LOCALES) if r['pro'] else LOCAL_FAMILY.get(host, ())
-        rank = lambda v: fam.index(allv[v]['locale']) if allv[v]['locale'] in fam else 99
-        pick = None
-        for soft_on in (True, False):
-            free = [v for v in calm if v not in hard and (not soft_on or v not in soft)]
-            if free: pick = min(free, key=lambda v: (rank(v), used_g[v])); break
-        if pick is None: continue   # 空きなし: 重ねない(従来の声のまま)
-        used_n[(host, cur)] -= 1; used_g[cur] -= 1
-        out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
-        r['voice'] = pick
-        r['how'] += '／【年配の絵に合わせ、声の年齢感を「落ち着いた」へ(2026-12-15のキング指摘)】従来は%s' % cur
+    def _elder(keys):
+        for key in keys:
+            r = rows[key]
+            if key not in out or SG.age_of(key) != 'old' or key in FIXED_SP: continue
+            host = r['country']; g = SG.gender_of(key)[0]
+            if not host or host not in table: continue
+            cur = out[key]
+            calm = [v for v, x in allv.items() if x['gender'] == g and '落ち着いた' in x['meta'] and v != CARL['voice'] and v != SAGE['voice']]
+            if cur in calm: continue
+            hard = set(out[k] for k in nb[key] if k in out)
+            soft = set(out[k] for k in grp[key] if k in out) | set(v for k_, v in fv.items() if k_ not in FR_SHARED)
+            fam = STD_PREF.get(host, STD_LOCALES) if r['pro'] else LOCAL_FAMILY.get(host, ())
+            rank = lambda v: fam.index(allv[v]['locale']) if allv[v]['locale'] in fam else 99
+            pick = None
+            for soft_on in (True, False):
+                free = [v for v in calm if v not in hard and (not soft_on or v not in soft)]
+                if free: pick = min(free, key=lambda v: (rank(v), used_g[v])); break
+            if pick is None: continue   # 空きなし: 重ねない(従来の声のまま)
+            used_n[(host, cur)] -= 1; used_g[cur] -= 1
+            out[key] = pick; used_n[(host, pick)] += 1; used_g[pick] += 1
+            r['voice'] = pick
+            r['how'] += '／【年配の絵に合わせ、声の年齢感を「落ち着いた」へ(2026-12-15のキング指摘)】従来は%s' % cur
+    _elder(order_keys)
     for key in order_keys:   # 雑談の知らない人は、ほかの話者がすべて決まったあとに
         if key in LATE: _assign(key, False)
+    _elder([k for k in order_keys if k in LATE])   # 2026-12-17: 後から決める(LATE)話者にも年配の絵がいる(ローマの泉のおばあさん)。LATE の声が決まったあとで「落ち着いた」へ(ほかの話者の声は動かさない)
     return out, list(rows.values())
 
 
