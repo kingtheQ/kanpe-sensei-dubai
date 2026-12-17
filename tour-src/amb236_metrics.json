@@ -18,12 +18,12 @@
   "seconds": 30.6
  },
  "ath-terminal": {
-  "above4k": 1e-05,
+  "above4k": 4e-05,
   "bytes": 242807,
-  "peak_db": -19.82,
+  "peak_db": -19.83,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9973,
+  "seam_corr": 0.9974,
   "seconds": 60.6
  },
  "bkk-market": {
@@ -54,12 +54,12 @@
   "seconds": 60.6
  },
  "bkk-terminal": {
-  "above4k": 1e-05,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -21.67,
+  "peak_db": -20.87,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9935,
+  "seam_corr": 0.9928,
   "seconds": 60.6
  },
  "cabin": {
@@ -117,18 +117,18 @@
   "seconds": 30.6
  },
  "doh-terminal": {
-  "above4k": 1e-05,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -22.09,
+  "peak_db": -21.92,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9958,
+  "seam_corr": 0.9966,
   "seconds": 60.6
  },
  "fra-station": {
-  "above4k": 0.0,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -18.9,
+  "peak_db": -20.09,
   "period": 60.0,
   "rms_db": -36.44,
   "seam_corr": 0.9967,
@@ -144,12 +144,12 @@
   "seconds": 60.6
  },
  "hnd-terminal": {
-  "above4k": 1e-05,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -19.91,
+  "peak_db": -21.19,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9953,
+  "seam_corr": 0.9955,
   "seconds": 60.6
  },
  "hnl-hotel": {
@@ -180,12 +180,12 @@
   "seconds": 30.6
  },
  "hnl-terminal": {
-  "above4k": 0.0,
+  "above4k": 1e-05,
   "bytes": 242807,
-  "peak_db": -20.3,
+  "peak_db": -19.48,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9936,
+  "seam_corr": 0.9946,
   "seconds": 60.6
  },
  "lis-street": {
@@ -198,21 +198,21 @@
   "seconds": 60.6
  },
  "lis-terminal": {
-  "above4k": 1e-05,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -21.13,
+  "peak_db": -20.32,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9961,
+  "seam_corr": 0.9959,
   "seconds": 60.6
  },
  "lon-station": {
-  "above4k": 0.0,
+  "above4k": 1e-05,
   "bytes": 242807,
-  "peak_db": -19.91,
+  "peak_db": -20.47,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9961,
+  "seam_corr": 0.9957,
   "seconds": 60.6
  },
  "lon-street": {
@@ -227,10 +227,10 @@
  "lon-terminal": {
   "above4k": 1e-05,
   "bytes": 242807,
-  "peak_db": -19.89,
+  "peak_db": -18.97,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9947,
+  "seam_corr": 0.9944,
   "seconds": 60.6
  },
  "lounge": {
@@ -288,12 +288,12 @@
   "seconds": 30.6
  },
  "nbo-terminal": {
-  "above4k": 1e-05,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -20.83,
+  "peak_db": -20.64,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9951,
+  "seam_corr": 0.9953,
   "seconds": 60.6
  },
  "nyc-hotel": {
@@ -315,21 +315,21 @@
   "seconds": 60.6
  },
  "nyc-terminal": {
-  "above4k": 1e-05,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -19.86,
+  "peak_db": -20.43,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9941,
+  "seam_corr": 0.9933,
   "seconds": 60.6
  },
  "rom-station": {
-  "above4k": 0.0,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -20.6,
+  "peak_db": -19.28,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9966,
+  "seam_corr": 0.9969,
   "seconds": 60.6
  },
  "rom-street": {
@@ -342,12 +342,12 @@
   "seconds": 60.6
  },
  "rom-terminal": {
-  "above4k": 0.0,
+  "above4k": 3e-05,
   "bytes": 242807,
-  "peak_db": -21.56,
+  "peak_db": -19.94,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9939,
+  "seam_corr": 0.9942,
   "seconds": 60.6
  },
  "room": {
@@ -378,12 +378,12 @@
   "seconds": 30.6
  },
  "rvn-terminal": {
-  "above4k": 0.0,
+  "above4k": 3e-05,
   "bytes": 242807,
-  "peak_db": -20.38,
+  "peak_db": -19.91,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9945,
+  "seam_corr": 0.9963,
   "seconds": 60.6
  },
  "sage": {
@@ -416,10 +416,10 @@
  "sin-terminal": {
   "above4k": 1e-05,
   "bytes": 242807,
-  "peak_db": -20.97,
+  "peak_db": -19.88,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9965,
+  "seam_corr": 0.9958,
   "seconds": 60.6
  },
  "syd-harbour": {
@@ -432,12 +432,12 @@
   "seconds": 60.6
  },
  "syd-terminal": {
-  "above4k": 0.0,
+  "above4k": 1e-05,
   "bytes": 242807,
-  "peak_db": -21.1,
+  "peak_db": -19.05,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9945,
+  "seam_corr": 0.9948,
   "seconds": 60.6
  },
  "train": {
@@ -450,12 +450,12 @@
   "seconds": 30.6
  },
  "zur-station": {
-  "above4k": 0.0,
+  "above4k": 2e-05,
   "bytes": 242807,
-  "peak_db": -19.58,
+  "peak_db": -20.42,
   "period": 60.0,
   "rms_db": -36.44,
-  "seam_corr": 0.9948,
+  "seam_corr": 0.9951,
   "seconds": 60.6
  },
  "zur-street": {

@@ -1,0 +1,651 @@
+{
+ "ath-terminal": {
+  "bed_db": -40.74,
+  "bed_frames": 93,
+  "events": [
+   {
+    "chime": [
+     6.0,
+     9.85
+    ],
+    "en": [
+     15.63,
+     20.86
+    ],
+    "end": 20.86,
+    "loc": [
+     8.85,
+     15.03
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     35.0,
+     38.85
+    ],
+    "en": [
+     46.62,
+     53.92
+    ],
+    "end": 53.92,
+    "loc": [
+     37.85,
+     46.02
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 3.98,
+  "speech_db": -36.76,
+  "speech_frames": 96
+ },
+ "bkk-terminal": {
+  "bed_db": -39.67,
+  "bed_frames": 70,
+  "events": [
+   {
+    "chime": [
+     3.0,
+     7.4
+    ],
+    "en": [
+     15.17,
+     20.75
+    ],
+    "end": 20.75,
+    "loc": [
+     6.4,
+     14.57
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     33.0,
+     37.4
+    ],
+    "en": [
+     47.27,
+     54.72
+    ],
+    "end": 54.72,
+    "loc": [
+     36.4,
+     46.67
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 2.44,
+  "speech_db": -37.23,
+  "speech_frames": 116
+ },
+ "doh-terminal": {
+  "bed_db": -39.71,
+  "bed_frames": 63,
+  "events": [
+   {
+    "chime": [
+     4.0,
+     7.85
+    ],
+    "en": [
+     17.96,
+     23.42
+    ],
+    "end": 23.42,
+    "loc": [
+     6.85,
+     17.36
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     33.0,
+     36.85
+    ],
+    "en": [
+     47.22,
+     54.64
+    ],
+    "end": 54.64,
+    "loc": [
+     35.85,
+     46.62
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 2.33,
+  "speech_db": -37.38,
+  "speech_frames": 125
+ },
+ "fra-station": {
+  "bed_db": -40.74,
+  "bed_frames": 96,
+  "events": [
+   {
+    "chime": [
+     4.0,
+     7.1
+    ],
+    "en": [
+     13.28,
+     20.05
+    ],
+    "end": 20.05,
+    "loc": [
+     6.1,
+     12.68
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     33.0,
+     36.1
+    ],
+    "en": [
+     42.57,
+     50.1
+    ],
+    "end": 50.1,
+    "loc": [
+     35.1,
+     41.97
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 2.88,
+  "speech_db": -37.86,
+  "speech_frames": 102
+ },
+ "hnd-terminal": {
+  "bed_db": -40.33,
+  "bed_frames": 82,
+  "events": [
+   {
+    "chime": [
+     6.0,
+     10.4
+    ],
+    "en": [
+     17.06,
+     21.63
+    ],
+    "end": 21.63,
+    "loc": [
+     9.4,
+     16.46
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     35.0,
+     39.4
+    ],
+    "en": [
+     48.41,
+     55.69
+    ],
+    "end": 55.69,
+    "loc": [
+     38.4,
+     47.81
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 2.23,
+  "speech_db": -38.1,
+  "speech_frames": 104
+ },
+ "hnl-terminal": {
+  "bed_db": -40.24,
+  "bed_frames": 145,
+  "events": [
+   {
+    "chime": [
+     6.0,
+     9.85
+    ],
+    "en": [
+     8.85,
+     16.71
+    ],
+    "end": 16.71,
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     35.0,
+     38.85
+    ],
+    "en": [
+     37.85,
+     44.99
+    ],
+    "end": 44.99,
+    "t": "final"
+   }
+  ],
+  "gain_db": 3.65,
+  "speech_db": -36.59,
+  "speech_frames": 55
+ },
+ "lis-terminal": {
+  "bed_db": -40.43,
+  "bed_frames": 93,
+  "events": [
+   {
+    "chime": [
+     7.0,
+     10.85
+    ],
+    "en": [
+     15.91,
+     21.26
+    ],
+    "end": 21.26,
+    "loc": [
+     9.85,
+     15.31
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     36.0,
+     39.85
+    ],
+    "en": [
+     48.25,
+     55.48
+    ],
+    "end": 55.48,
+    "loc": [
+     38.85,
+     47.65
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 2.45,
+  "speech_db": -37.98,
+  "speech_frames": 97
+ },
+ "lon-station": {
+  "bed_db": -40.87,
+  "bed_frames": 155,
+  "events": [
+   {
+    "chime": [
+     7.0,
+     10.55
+    ],
+    "en": [
+     9.55,
+     15.9
+    ],
+    "end": 15.9,
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     36.0,
+     39.55
+    ],
+    "en": [
+     38.55,
+     45.35
+    ],
+    "end": 45.35,
+    "t": "final"
+   }
+  ],
+  "gain_db": 4.14,
+  "speech_db": -36.73,
+  "speech_frames": 48
+ },
+ "lon-terminal": {
+  "bed_db": -40.06,
+  "bed_frames": 147,
+  "events": [
+   {
+    "chime": [
+     6.0,
+     9.85
+    ],
+    "en": [
+     8.85,
+     16.23
+    ],
+    "end": 16.23,
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     35.0,
+     38.85
+    ],
+    "en": [
+     37.85,
+     44.98
+    ],
+    "end": 44.98,
+    "t": "final"
+   }
+  ],
+  "gain_db": 4.42,
+  "speech_db": -35.64,
+  "speech_frames": 53
+ },
+ "nbo-terminal": {
+  "bed_db": -40.93,
+  "bed_frames": 58,
+  "events": [
+   {
+    "chime": [
+     5.0,
+     8.3
+    ],
+    "en": [
+     18.57,
+     24.82
+    ],
+    "end": 24.82,
+    "loc": [
+     7.3,
+     17.97
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     34.0,
+     37.3
+    ],
+    "en": [
+     49.1,
+     56.8
+    ],
+    "end": 56.8,
+    "loc": [
+     36.3,
+     48.5
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 3.43,
+  "speech_db": -37.5,
+  "speech_frames": 139
+ },
+ "nyc-terminal": {
+  "bed_db": -40.69,
+  "bed_frames": 151,
+  "events": [
+   {
+    "chime": [
+     4.0,
+     7.3
+    ],
+    "en": [
+     6.3,
+     13.89
+    ],
+    "end": 13.89,
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     33.0,
+     36.3
+    ],
+    "en": [
+     35.3,
+     42.32
+    ],
+    "end": 42.32,
+    "t": "final"
+   }
+  ],
+  "gain_db": 5.13,
+  "speech_db": -35.56,
+  "speech_frames": 54
+ },
+ "rom-station": {
+  "bed_db": -40.51,
+  "bed_frames": 86,
+  "events": [
+   {
+    "chime": [
+     5.0,
+     8.55
+    ],
+    "en": [
+     15.19,
+     21.91
+    ],
+    "end": 21.91,
+    "loc": [
+     7.55,
+     14.59
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     34.0,
+     37.55
+    ],
+    "en": [
+     45.46,
+     52.49
+    ],
+    "end": 52.49,
+    "loc": [
+     36.55,
+     44.86
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 1.99,
+  "speech_db": -38.52,
+  "speech_frames": 107
+ },
+ "rom-terminal": {
+  "bed_db": -40.47,
+  "bed_frames": 96,
+  "events": [
+   {
+    "chime": [
+     5.0,
+     8.85
+    ],
+    "en": [
+     13.61,
+     18.96
+    ],
+    "end": 18.96,
+    "loc": [
+     7.85,
+     13.01
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     34.0,
+     37.85
+    ],
+    "en": [
+     45.76,
+     53.06
+    ],
+    "end": 53.06,
+    "loc": [
+     36.85,
+     45.16
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 3.64,
+  "speech_db": -36.83,
+  "speech_frames": 94
+ },
+ "rvn-terminal": {
+  "bed_db": -39.83,
+  "bed_frames": 65,
+  "events": [
+   {
+    "chime": [
+     8.0,
+     11.3
+    ],
+    "en": [
+     20.5,
+     28.75
+    ],
+    "end": 28.75,
+    "loc": [
+     10.3,
+     19.9
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     37.0,
+     40.3
+    ],
+    "en": [
+     49.78,
+     57.1
+    ],
+    "end": 57.1,
+    "loc": [
+     39.3,
+     49.18
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 2.14,
+  "speech_db": -37.69,
+  "speech_frames": 132
+ },
+ "sin-terminal": {
+  "bed_db": -39.55,
+  "bed_frames": 140,
+  "events": [
+   {
+    "chime": [
+     7.0,
+     11.4
+    ],
+    "en": [
+     10.4,
+     18.34
+    ],
+    "end": 18.34,
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     36.0,
+     40.4
+    ],
+    "en": [
+     39.4,
+     46.82
+    ],
+    "end": 46.82,
+    "t": "final"
+   }
+  ],
+  "gain_db": 3.2,
+  "speech_db": -36.35,
+  "speech_frames": 56
+ },
+ "syd-terminal": {
+  "bed_db": -40.23,
+  "bed_frames": 147,
+  "events": [
+   {
+    "chime": [
+     5.0,
+     8.85
+    ],
+    "en": [
+     7.85,
+     15.24
+    ],
+    "end": 15.24,
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     34.0,
+     37.85
+    ],
+    "en": [
+     36.85,
+     44.03
+    ],
+    "end": 44.03,
+    "t": "final"
+   }
+  ],
+  "gain_db": 3.37,
+  "speech_db": -36.86,
+  "speech_frames": 53
+ },
+ "zur-station": {
+  "bed_db": -40.94,
+  "bed_frames": 91,
+  "events": [
+   {
+    "chime": [
+     6.0,
+     9.55
+    ],
+    "en": [
+     15.84,
+     22.48
+    ],
+    "end": 22.48,
+    "loc": [
+     8.55,
+     15.24
+    ],
+    "t": "boarding"
+   },
+   {
+    "chime": [
+     35.0,
+     38.55
+    ],
+    "en": [
+     45.11,
+     52.65
+    ],
+    "end": 52.65,
+    "loc": [
+     37.55,
+     44.51
+    ],
+    "t": "final"
+   }
+  ],
+  "gain_db": 3.03,
+  "speech_db": -37.91,
+  "speech_frames": 102
+ }
+}

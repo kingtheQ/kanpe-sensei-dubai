@@ -8,6 +8,8 @@
   - 1周ぶん(30秒か60秒)を「くり返しても切れ目がない」形で作る(フィルタは円の形で計算し、できごとは端をまたいで置く)。
   - ファイルは「最後の0.3秒 + 1周 + 最初の0.3秒」。再生側は 0.3秒〜0.3秒+1周 をくり返すので、MP3 の頭の余白がずれても切れ目が出ない。
   - 全体を 3.5kHz より上で切る(シャカシャカした高い音を入れない、rules.md)。
+  - 空港・駅の音(terminal 系・station 系)には、現地語＋英語の場内放送が入る(pa_ann_data.py の台本・pa_tts.py の合成。要 pip install espeakng-loader)。
+    放送の時刻・大きさの記録は tour-src/pa_ann_metrics.json。
 """
 import hashlib
 import json
@@ -20,10 +22,13 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import amb236_data as D  # noqa: E402
+import pa_ann_data as PA  # noqa: E402
 
 SR = D.SR
 OUT = os.path.join(HERE, '..', 'tour', 'assets', 'amb')
 METRICS = os.path.join(HERE, 'amb236_metrics.json')
+ANN_METRICS_PATH = os.path.join(HERE, 'pa_ann_metrics.json')
+ANN_METRICS = {}
 TOP = 3500.0
 
 
@@ -383,6 +388,49 @@ def s_bp_band(sig, lo, hi):
     return sfilt(sig, lambda f: 1.0 / np.sqrt((1 + (lo / np.maximum(f, 1e-3)) ** 4) * (1 + (f / hi) ** 4)))
 
 
+def pa_clip(voice, text):
+    """合成した放送の1文(現地語か英語)を、場内スピーカーの帯域にして、頭と終わりをなめらかにする(RMS=1)"""
+    import pa_tts
+    x = pa_tts.synth(voice, text)
+    x = s_bp_band(x, 330, 3000)
+    x = x * fade(len(x), 0.03, 0.12)
+    return x / (rms(x) + 1e-12)
+
+
+def announce_layer(c, notes, step=0.55):
+    """空港・駅の場内放送(タスク: 空港アナウンス)。1周に2回、チャイム → 現地語 → 英語(英語圏は英語だけ)。
+    台本と声は pa_ann_data.ANN[音の名前]。置いた時刻は c.ann_spans に残す(測定とテストが使う)。
+    声は espeak-ng で合成(pa_tts.py。録音・外部の音は使わない)。便名は実在しない数字だけの架空の便。"""
+    spec = PA.ANN[c.key]
+    ann = c.z()
+    ch = chime(notes, step)
+    ch = ch / (rms(ch) + 1e-12)
+    spans = []
+    end_prev = 0.0
+    for ev in spec['events']:
+        t0 = ev['at']
+        t_voice = t0 + len(ch) / SR - 1.0
+        sp = {'t': ev['t'], 'chime': [t0, t0 + len(ch) / SR]}
+        t = t_voice
+        if ev['loc']:
+            v = pa_clip(*ev['loc'])
+            sp['loc'] = [t, t + len(v) / SR]
+            c.put(ann, v * 0.8, t)
+            t += len(v) / SR + PA.GAP_LOC_EN
+        v = pa_clip(*ev['en'])
+        sp['en'] = [t, t + len(v) / SR]
+        c.put(ann, v * 0.8, t)
+        t += len(v) / SR
+        assert t0 >= end_prev, 'amb236: 放送が重なる %s %s' % (c.key, ev['t'])
+        assert t <= c.P - 0.5, 'amb236: 放送が1周に収まらない %s %s %.1f秒' % (c.key, ev['t'], t)
+        c.put(ann, ch, t0)
+        end_prev = t + 0.5
+        sp['end'] = t
+        spans.append(sp)
+    c.ann_spans = spans
+    return ann
+
+
 # ---------------- 場面の音のレシピ ----------------
 def mixdown(c, layers):
     """layers: [(信号, 相対dB)]。それぞれ RMS=1 にそろえてから dB で混ぜる"""
@@ -418,13 +466,7 @@ def r_terminal(c, city, talkers=12, rt=1.8, extra=None):
     for t in c.times(5):
         walker(c, s, t, steps=c.rng.integers(6, 12), gap=0.52)
     x.append((c.reverb(s, rt * 0.5, 0.5), -14))
-    ann = c.z()
-    t0 = c.rng.uniform(8, 20)
-    ch = chime(TERMINAL_CHIME[city])
-    c.put(ann, ch / (rms(ch) + 1e-12), t0)
-    v = pa_voice(c, 5.5)
-    c.put(ann, v / (rms(v) + 1e-12) * 0.7, t0 + len(ch) / SR - 1.0)
-    x.append((c.reverb(ann, rt * 1.3, 0.55), -10))
+    x.append((c.reverb(announce_layer(c, TERMINAL_CHIME[city]), rt * 1.3, 0.55), PA.LAYER_DB))
     if extra:
         x += extra
     return mixdown(c, x)
@@ -443,11 +485,8 @@ def r_station(c, city, rt=2.6):
         clack[a:a + len(c_)] += c_ * pass_env(n, 0.5, 0.3)[a]
     c.put(tr, rumble + 0.6 * clack, t0)
     x.append((c.reverb(tr, rt, 0.6), -4))
-    ch = c.z()
     notes = {'rom': (523.3, 659.3, 784.0), 'zur': (587.3, 740.0, 880.0), 'fra': (440.0, 554.4), 'lon': (659.3, 523.3, 587.3)}[city]
-    c.put(ch, chime(notes, 0.45), t0 + 20)
-    c.put(ch, pa_voice(c, 4.5), t0 + 22)
-    x.append((c.reverb(ch, rt, 0.6), -9))
+    x.append((c.reverb(announce_layer(c, notes, 0.45), rt, 0.6), PA.LAYER_DB))
     s = c.z()
     for t in c.times(6):
         walker(c, s, t, steps=c.rng.integers(6, 12), gap=0.5)
@@ -748,12 +787,45 @@ def measure(key, path):
     }
 
 
+def ann_measure(key, path, spans):
+    """放送の窓(現地語・英語が鳴っている間)と、放送もチャイムもない窓のあいだの大きさの差(声の帯域 300〜3000Hz、dB)を、書き出した mp3 を読み直して測る"""
+    P = D.period_of(key)
+    N = int(round(P * SR))
+    pad = int(D.PAD * SR)
+    y = decode(path)[pad:pad + N]
+    f = np.fft.rfftfreq(len(y), 1.0 / SR)
+    spec = np.fft.rfft(y)
+    spec[(f < 300) | (f > 3000)] = 0
+    yb = np.fft.irfft(spec, len(y))
+    hop = int(0.25 * SR)
+    fr = np.array([rms(yb[i:i + hop]) for i in range(0, len(yb) - hop + 1, hop)])
+    tt = np.arange(len(fr)) * 0.25 + 0.125
+    sp = np.zeros(len(fr), bool)
+    quiet = np.ones(len(fr), bool)
+    for s_ in spans:
+        for nm in ('loc', 'en'):
+            if nm in s_:
+                sp |= (tt > s_[nm][0] + 0.3) & (tt < s_[nm][1] - 0.3)
+        quiet &= ~((tt > s_['chime'][0] - 0.5) & (tt < s_['end'] + 1.0))
+    return {
+        'events': spans,
+        'speech_db': round(db(float(np.sqrt(np.mean(fr[sp] ** 2)))), 2),
+        'bed_db': round(db(float(np.sqrt(np.mean(fr[quiet] ** 2)))), 2) if quiet.any() else None,
+        'speech_frames': int(sp.sum()), 'bed_frames': int(quiet.sum()),
+    }
+
+
 def build(key):
     c = Ctx(key)
     x = RECIPES[D.SOUNDS[key][1]](c)
     x = finish(c, x)
     path = encode(key, x, D.PAD)
-    return measure(key, path)
+    m = measure(key, path)
+    if key in PA.ANN:
+        a = ann_measure(key, path, [{k: ([round(v, 2) for v in vv] if isinstance(vv, list) else (round(vv, 2) if isinstance(vv, float) else vv)) for k, vv in sp.items()} for sp in c.ann_spans])
+        a['gain_db'] = None if a['bed_db'] is None else round(a['speech_db'] - a['bed_db'], 2)
+        ANN_METRICS[key] = a
+    return m
 
 
 def main(argv):
@@ -769,6 +841,12 @@ def main(argv):
     met = {k: met[k] for k in D.SOUNDS if k in met}
     with open(METRICS, 'w') as fh:
         json.dump(met, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        fh.write('\n')
+    am = json.load(open(ANN_METRICS_PATH)) if os.path.exists(ANN_METRICS_PATH) else {}
+    am.update(ANN_METRICS)
+    am = {k: am[k] for k in PA.ANN if k in am}
+    with open(ANN_METRICS_PATH, 'w') as fh:
+        json.dump(am, fh, ensure_ascii=False, indent=1, sort_keys=True)
         fh.write('\n')
 
 
