@@ -432,17 +432,26 @@ ORDER_GROUPS['lis'] = [('arr', LARR), ('city', LCITY), ('dep', LDEP)]
 # ホテル・店の名前は指示書に無いので出さない(PM確認の点)。運賃・時刻・ゲート番号・商品の値段は台詞にも説明にも出さない。
 LNARR = [
  place('uarr', '駅に着く', 'hall', 24, 16, '🚆', ['セントパンクラス駅', 'ユーロスターを降りて・大きな時計と案内表示'], ['lon_arr1']),
- place('utube', '地下鉄の乗り場', 'info', 72, 36, '🚇', ['地下鉄の入口', 'カードをタッチして乗る'], ['lon_tube1']),
- place('uinfo', '案内所', 'info', 28, 58, '💁', ['駅の案内所', '明日のヒースロー行き・出口とタクシー乗り場'], ['lon_info1']),
+ place('utube', '地下鉄の乗り場', 'info', 72, 36, '🚇', ['地下鉄の入口', 'カードをタッチして乗る。通うたびに別の人'], ['lon_tube1', 'lon_tube_lost'], seq=1),   # 2026-12-17 ボリューム増量: 2回目=反対方向のホーム
+ place('uinfo', '案内所', 'info', 28, 58, '💁', ['駅の案内所', '明日のヒースロー行き・出口とタクシー乗り場。通うたびに別の人'], ['lon_info1', 'lon_info_rain'], seq=1),   # 2026-12-17 ボリューム増量: 2回目=急な雨とかさ
  place('ubag', '荷物預かり', 'hall', 72, 80, '🧳', ['荷物預かり(Left Luggage)', '大きい荷物を預ける'], ['lon_luggage1'])]
 LNCITY = [
- place('ucafe', 'カフェ', 'cafe', 24, 18, '🤹', ['コヴェント・ガーデンのカフェ', '大道芸のショー・紅茶'], ['lon_cafe1']),
- place('ushop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋', '小さなビッグ・ベン・値段を聞く'], ['lon_shop1']),
- place('uhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['lon_hotel1'])]
+ place('ucafe', 'カフェ', 'cafe', 24, 18, '🤹', ['コヴェント・ガーデンのカフェと街の食べ物', '大道芸・フィッシュ＆チップス・パブ・夜のケバブ。通うたびに別の店'], ['lon_cafe1', 'lon_fish_chips', 'lon_pub_order', 'lon_kebab'], seq=1),   # 2026-12-17 ボリューム増量: 2回目以降はフィッシュ＆チップス・パブ・夜のケバブ
+ place('ushop', 'おみやげ屋', 'souk', 72, 46, '🛍️', ['おみやげ屋と古い市場', '小さなビッグ・ベン・市場のチーズ・屋根つきの市場。通うたびに別の店'], ['lon_shop1', 'lon_borough_cheese', 'lon_leadenhall'], seq=1),   # 2026-12-17 ボリューム増量: 2回目=バラ・マーケット・3回目=レドンホール・マーケット
+ place('uhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックイン・朝食・チェックアウト'], ['lon_hotel1', 'lon_hotel_breakfast', 'lon_hotel_checkout'], seq=1)]   # 2026-12-17 ボリューム増量: 2回目=朝食・3回目=チェックアウト
 LNDEP = [
  place('udboard', '出発案内', 'hall', 24, 16, '📟', ['ヒースロー第2ターミナルの出発案内', 'リスボン行きを案内板で確かめる'], ['lon_dep_board1'], seq=1),
  place('udtick', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン', '世界一周の航空券・荷物はリスボンまで'], ['lon_dep_ticket1'], seq=1),
  place('udgate', '保安検査と搭乗口', 'hall', 28, 78, '🛫', ['保安検査と搭乗口', '液体の決まり・パソコン'], ['lon_dep_gate1'], seq=1)]
+# 2026-12-17 ロンドン増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は lon_vol_data.py の lon_x_*
+LNOPT = [
+ place('umuseum', '博物館', 'hall', 30, 40, '🏛️', ['大英博物館', '無料の入口・中で迷ったら'], ['lon_x_museum_ticket', 'lon_x_museum_lost'], seq=1),
+ place('uwalk', '川ぞいの散歩', 'hall', 50, 30, '🕰️', ['時計の塔と公園', 'ビッグ・ベンの本当の名前・公園のリス'], ['lon_x_big_ben', 'lon_x_park_squirrel'], seq=1),
+ place('utower', 'ロンドン塔', 'hall', 70, 30, '🏰', ['ロンドン塔とタワーブリッジ', '衛兵とカラス・開く橋'], ['lon_x_tower_ravens', 'lon_x_tower_bridge'], seq=1),
+ place('utaxi', 'タクシー', 'info', 20, 52, '🚕', ['黒いタクシー', '道を覚えた運転手・メーターで払う'], ['lon_x_taxi']),
+ place('utea', 'アフタヌーンティー', 'cafe', 62, 78, '🫖', ['ティールーム', '三段のお皿・スコーンにジャムとクリーム'], ['lon_x_afternoon_tea']),
+ place('ubus', '二階建てバス', 'info', 40, 72, '🚌', ['赤い二階建てバス', 'ルルは二階のいちばん前へ'], ['lon_x_ev_lulu_bus']),
+ place('unight', 'ホテルの部屋', 'hotel', 82, 72, '☕', ['ホテルの部屋', '部屋で紅茶を入れる'], ['lon_x_hotel_night_tea'])]
 LON_IDS = [i for p in LNARR + LNCITY + LNDEP for i in p['v']]
 ORDER_GROUPS['lon'] = [('arr', LNARR), ('city', LNCITY), ('dep', LNDEP)]
 # バンコク(タスク104 到着4・街3・出発3)。1周目ルート最終の寄港地。到着も出発も飛行機(スワンナプーム空港 BKK。シンガポールから着き、羽田へ帰る。グアムは1周目から外れた)。出発は順に開く(seq)。
@@ -1373,6 +1382,26 @@ SP.l_front={pitch:1.12,m:[[trav({hair:'long'}),P(5,{o:'#2b2b3a',p:'#2a2a33',h:'#
 SP.l_board={pitch:.92,m:[[trav({}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#14141a'})]]};
 SP.l_ck={pitch:1.2,m:[[trav({hair:'long'}),P(3,{o:'#8a1538',p:'#2a2a33',h:'#241a14'})]]};
 SP.l_sec={pitch:.82,m:[[trav({hair:'cap'}),P(5,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+/* 2026-12-17 ロンドン増量の話者(19人)。絵は art.js の npcS(既存の人物素材の流用。正式な絵はPM側で描く) */
+SP.l_platform={pitch:1.06,m:[[trav({hair:'long'}),P(1,{o:'#1f2f55',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_rain={pitch:0.89,m:[[trav({}),P(2,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_chippy={pitch:0.93,m:[[trav({}),P(3,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_pub={pitch:1.17,m:[[trav({hair:'long'}),P(4,{o:'#5a3a24',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_kebab={pitch:0.87,m:[[trav({}),P(5,{o:'#3a6a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_mdesk={pitch:1.1,m:[[trav({hair:'long'}),P(1,{o:'#1f2f55',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_mlost={pitch:0.96,m:[[trav({}),P(2,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_tea={pitch:1.13,m:[[trav({hair:'long'}),P(3,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_bus={pitch:1.04,m:[[trav({hair:'long'}),P(4,{o:'#5a3a24',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_cheese={pitch:1.09,m:[[trav({hair:'long'}),P(5,{o:'#3a6a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_lead={pitch:0.94,m:[[trav({}),P(1,{o:'#1f2f55',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_yeoman={pitch:0.84,m:[[trav({}),P(2,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_tbridge={pitch:1.18,m:[[trav({hair:'long'}),P(3,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_bigben={pitch:0.91,m:[[trav({}),P(4,{o:'#5a3a24',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_park={pitch:1.14,m:[[trav({hair:'long'}),P(5,{o:'#3a6a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_cab={pitch:0.88,m:[[trav({}),P(1,{o:'#1f2f55',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_bfast={pitch:1.16,m:[[trav({hair:'long'}),P(2,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_out={pitch:0.97,m:[[trav({}),P(3,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.l_night={pitch:1.19,m:[[trav({hair:'long'}),P(4,{o:'#5a3a24',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク146: スタッフの正式な絵(ロンドン10人。作り方 tour-src/art/prep_npc146.py)。png=コード描画の画面用(頭25px。名前に lon を含める=リスボンの同名と取り違えない)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['l_guide','l_tube','l_info','l_lug','l_cafe','l_shop','l_front','l_board','l_ck','l_sec'].forEach(function(k){SP[k].png='n146-lon_'+k.slice(2);SP[k].pcx=228;SP[k].pby=147});
 """
@@ -1399,13 +1428,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_LARR=%(arr)s,PLACES_LCITY=%(city)s,PLACES_LDEP=%(dep)s;
+var PLACES_LARR=%(arr)s,PLACES_LCITY=%(city)s,PLACES_LDEP=%(dep)s,PLACES_LOPT=%(opt)s;
 PLACES_AIR=PLACES_LARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP,PLACES_LOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_LARR,b:'🚆 到着',h:'ロンドンに到着<small>セントパンクラス駅</small>',snd:'lon'},
  city:{p:PLACES_LCITY,b:'🎡 街',h:'ロンドンの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'lon'},
- dep:{p:PLACES_LDEP,b:'🛫 出発',h:'ロンドンから出発<small>ヒースロー第2ターミナルからリスボンへ</small>',snd:'lon'}};
+ dep:{p:PLACES_LDEP,b:'🛫 出発',h:'ロンドンから出発<small>ヒースロー第2ターミナルからリスボンへ</small>',snd:'lon'},
+ opt:{p:PLACES_LOPT,b:'🏛',h:'ロンドンの寄り道<small>博物館・川ぞい・ロンドン塔・お茶</small>',snd:'lon'}};   /* 2026-12-17: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('london');
 """
 
@@ -2851,10 +2881,12 @@ print('missing IPA (lisbon):', missing)
 
 # ---------- ロンドン(tour/london/index.html。タスク098 到着4・街3・出発3) ----------
 dn = sub('lon_')
-main = MAIN_LON % dict(dlg=J(frm(dn, 'lon')), sp=SPLN + SPMER, bg=BGLN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LNARR), city=J(LNCITY), dep=J(LNDEP), ids=J(LON_IDS))
+main = MAIN_LON % dict(dlg=J(frm(dn, 'lon')), sp=SPLN + SPMER, bg=BGLN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LNARR), city=J(LNCITY), dep=J(LNDEP), opt=J(LNOPT), ids=J(LON_IDS))
 main += _rd('check.js', main, 'london')
 _LID = {'lon_arr1': 'lonarr', 'lon_tube1': 'lontube', 'lon_info1': 'loninfo', 'lon_luggage1': 'lonbag', 'lon_cafe1': 'loncafe', 'lon_shop1': 'lonshop',
-        'lon_hotel1': 'lonhotel', 'lon_dep_board1': 'londboard', 'lon_dep_ticket1': 'londtick', 'lon_dep_gate1': 'londgate'}
+        'lon_hotel1': 'lonhotel', 'lon_dep_board1': 'londboard', 'lon_dep_ticket1': 'londtick', 'lon_dep_gate1': 'londgate',
+        # 2026-12-17 ボリューム増量: 駅(london-arrival)・街(london-street)・ホテルの部屋(london-hotel)を借りる。足りない背景は報告書(lon-volume-report-v1.md)に一覧
+        'lon_tube_lost': 'lontube', 'lon_info_rain': 'loninfo', 'lon_fish_chips': 'loncafe', 'lon_pub_order': 'loncafe', 'lon_kebab': 'loncafe', 'lon_borough_cheese': 'lonshop', 'lon_leadenhall': 'lonshop', 'lon_hotel_breakfast': 'lonhotel', 'lon_hotel_checkout': 'lonhotel', 'lon_x_museum_ticket': 'loncafe', 'lon_x_museum_lost': 'loncafe', 'lon_x_big_ben': 'lonshop', 'lon_x_park_squirrel': 'lonshop', 'lon_x_tower_ravens': 'lonshop', 'lon_x_tower_bridge': 'lonshop', 'lon_x_taxi': 'lonshop', 'lon_x_afternoon_tea': 'loncafe', 'lon_x_ev_lulu_bus': 'loncafe', 'lon_x_hotel_night_tea': 'lonhotel'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_LID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(london-arrival)・街(london-street / london-hotel)・出発(london-departure＋出発案内の別素材)。読めないときは BGLN(コード描画)にもどる
 main += chat_js('lon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/London'))
@@ -2880,7 +2912,15 @@ o = rep(o, "showMap();/*LON_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f2f55';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'london');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'london', dict(ORDER_GROUPS[OM_CODE['london']]))   # タスク198
+# 2026-12-17 ロンドン増量(キングの決まり「会話と場面を合わせる」): 朝の場面(朝食)は、ロンドンの朝(tod.js の m)にだけ選ぶ。ほかの時間帯はその場所のほかの場面から選ぶ。
+# seq=1 の場所は、ドーハと同じく場面を上から順に出す(1回目は今までの場面・チェックインの前にチェックアウトが来ない。ロンドンのページには入っていなかった)
+import lon_vol_data
+o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n",
+        "window.TODONLY=" + J(lon_vol_data.TODONLY) + ";\nfunction pickV(pl){\n var ids=pl.v,min=1e9;"
+        "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
+        "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
+        " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+o = onemap_patch(o, 'london', dict(ORDER_GROUPS[OM_CODE['london']], opt=LNOPT))   # 2026-12-17 寄り道 opt を足した(フランクフルトと同じ)   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'london'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'london', 'index.html'), 'w', encoding='utf-8').write(o)
 print('london built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))

@@ -298,6 +298,25 @@ lon_luggage1:2 ask | big=Big bags | safe=Safe?
 lon_cafe1:2 plan | front=Front | back=Back
 lon_shop1:2 price | howmuch=How much? | price=Price tag
 lon_hotel1:2 ask | time=Time | where=Where
+lon_tube_lost:2 help | sign=Sign | show=Show me
+lon_info_rain:2 shop | umbrella=Umbrella | coat=Raincoat
+lon_fish_chips:2 order | peas=Mushy peas | curry=Curry sauce
+lon_pub_order:2 order | lemonade=Lemonade | juice=Orange juice
+lon_kebab:2 order | garlic=Garlic | chilli=Chilli
+lon_borough_cheese:2 shop | mild=Mild | strong=Strong
+lon_leadenhall:2 plan | photo=Photo | walk=Walk
+lon_hotel_breakfast:2 order | fried=Fried | scrambled=Scrambled
+lon_hotel_checkout:2 hotel | bags=Leave bags | map=Map
+lon_x_museum_ticket:2 carry | small=Small bag | cloak=Cloakroom
+lon_x_museum_lost:2 ask | court=Great Court | exit=Exit
+lon_x_big_ben:2 plan | photo=Photo | listen=Listen
+lon_x_park_squirrel:3 plan | photo=Photo | sit=Bench
+lon_x_tower_ravens:2 ask | legend=Legend | tour=Tour
+lon_x_tower_bridge:2 ask | when=Since when | how=How
+lon_x_taxi:3 pay | card=Card | round=Round up
+lon_x_afternoon_tea:2 dine | jam=Jam first | cream=Cream first
+lon_x_ev_lulu_bus:2 seat | front=Front | down=Downstairs
+lon_x_hotel_night_tea:2 comfort | sugar=Sugar | biscuits=Biscuits
 lon_dep_board1:2 ask | gate=Gate | wait=Wait
 lon_dep_ticket1:2 ask | together=Together | ontime=On time
 lon_dep_gate1:2 declare | bottle=Bottle | full=Full

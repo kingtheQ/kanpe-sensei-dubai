@@ -223,7 +223,7 @@ def add(D):
               "Thank you. Could we have a wake-up call tomorrow?", "ありがとう。明日、モーニングコールをお願いできますか。"),
             T("Certainly. I will call your room early in the morning. Enjoy your stay.",
               "かしこまりました。朝早く、お部屋にお電話します。ごゆっくりどうぞ。",
-              "Thank you. We will be down early. Good night!", "ありがとう。朝は早めに下りてきます。おやすみなさい！"),
+              "Thank you. We will be down early.", "ありがとう。朝は早めに下りてきます。"),   # 2026-12-17: 「Good night!」を外した(冒頭の挨拶は時刻で入れかわるので、朝に遊ぶと「おはよう…おやすみ」になっていた。キングの決まり「会話と場面を合わせる」)
         ],
         words=[("reservation", "予約"), ("passport", "パスポート"), ("breakfast", "朝食"), ("key card", "カードキー"), ("view", "眺め")],
         conv=1, flow2=1))
@@ -309,3 +309,5 @@ def add(D):
         ],
         words=[("security", "保安検査"), ("tray", "トレー"), ("liquid", "液体"), ("laptop", "パソコン"), ("bottle", "水筒")],
         conv=1, flow2=1))
+    import lon_vol_data   # 2026-12-17 ボリューム増量(17件→36件): 差替9件(必須スポットの別会話)＋任意10件(地図の寄り道)。台本は lon_vol_data.py
+    lon_vol_data.add(D)

@@ -150,6 +150,7 @@ PLACE = {
     # ロンドン
     'uarr': 'lon-station', 'utube': 'metro', 'uinfo': 'lon-station', 'ubag': 'lon-station',
     'ucafe': 'lon-street', 'ushop': 'lon-street', 'uhotel': 'room',
+    'umuseum': 'lon-street', 'uwalk': 'lon-street', 'utower': 'lon-street', 'utaxi': 'lon-street', 'utea': 'lon-street', 'ubus': 'lon-street', 'unight': 'room',   # 2026-12-17 ロンドン増量の寄り道
     'udboard': 'lon-terminal', 'udtick': 'lon-terminal', 'udgate': 'lon-terminal', 'lonschool': 'classroom',
     # バンコク
     'kimm2': 'bkk-terminal', 'kimm1': 'bkk-terminal', 'ktaxi': 'bkk-street',

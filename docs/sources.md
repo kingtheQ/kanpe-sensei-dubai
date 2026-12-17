@@ -270,3 +270,16 @@
 - RMV の券売機（行き先→切符の種類。1回券・短距離券・1日券）: https://www.rmv.de/c/en/tickets/purchase-tickets/rmv-ticket-machines ／ 1日券（1日に何回でも・2回目からは1回券より安いことが多い）: https://www.rmv.de/c/en/tickets/your-ticket/tickets-overview/single-tickets/day-ticket
 - 「マインハッタン」の呼び名: https://frankfurt.de/english/discover-and-experience/about-frankfurt/frankfurt-on-the-up-and-up
 - マイン・タワーの冬時間への切り替え日と屋外デッキの閉鎖、ゲーテハウスの営業時間、クリスマス市の日程、見本市の日程、りんごジュースの現地の呼び名（一次情報に記載なし）は未確認のため台詞に入れていない。
+
+## タスク（ロンドンのボリューム増量、2026-12-17確認）
+- 大英博物館（入場無料・無料の券の予約をすすめる・荷物を調べる・大きな荷物は不可・クローク・グレート・コート）: https://www.britishmuseum.org/visit
+- 王立公園「野生動物は野生のままに」（リスなどにえさをあげない）: https://www.royalparks.org.uk/nature-wildlife/wildlife/keep-wildlife-wild
+- ロンドン交通局 タクシー料金（メーター・カードで払える・カードの手数料なし）: https://tfl.gov.uk/modes/taxis-and-minicabs/taxi-fares
+- ロンドン観光局 豆知識（アフタヌーンティーの始まり・ナレッジ・ビッグ・ベンは鐘・時計は手で巻く・赤いバス・大英博物館の点数・ロンドン塔のカラス6羽）: https://www.visitlondon.com/blog/facts-about-london
+- ロンドン観光局 イギリスの食べ物（フィッシュ＆チップス・マッシーピー・カレーソース・フル・イングリッシュ・アフタヌーンティー）: https://www.visitlondon.com/blog/british-food-to-try-in-london
+- ロンドン観光局 チップ（パブのカウンターではふつうなし・タクシーは端数を切り上げ）: https://www.visitlondon.com/traveller-information/essential-information/money/tipping
+- ロンドン塔のカラス（言い伝え・えさをあげない）: https://www.hrp.org.uk/tower-of-london/whats-on/the-ravens/ ／ 衛兵の案内: https://www.hrp.org.uk/tower-of-london/whats-on/yeoman-warder-tours/
+- タワーブリッジが上がる理由（背の高い船・1894年から）: https://www.towerbridge.org.uk/discover/history/how-often-and-why-does-tower-bridge-open
+- バラ・マーケット（約千年）: https://boroughmarket.org.uk/our-story/
+- レドンホール・マーケット（1321年から・鉄とガラスの屋根）: https://www.leadenhallmarket.co.uk/history-of-leadenhall-market/
+- 料金・営業時間・タワーブリッジが上がる日時・衛兵の案内の時刻は変わるので台詞に入れていない。

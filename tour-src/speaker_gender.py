@@ -577,6 +577,25 @@ SPEAKER_ART = {
     'fra:f_tower': 'n1217h118-f_tower',   # 2026-12-17 フランクフルト増量
     'fra:f_deck': 'n1217h131-f_deck',   # 2026-12-17 フランクフルト増量
     'fra:f_night': 'n1217h185-f_night',   # 2026-12-17 フランクフルト増量
+    'lon:l_platform': 'o-front-officer-blue',   # 2026-12-17 ロンドン増量
+    'lon:l_rain': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
+    'lon:l_chippy': 'w-front-man-dashiki',   # 2026-12-17 ロンドン増量
+    'lon:l_pub': 'o-front-woman-blonde-coat',   # 2026-12-17 ロンドン増量
+    'lon:l_kebab': 't-safari-front',   # 2026-12-17 ロンドン増量
+    'lon:l_mdesk': 'o-front-woman-blonde-suit',   # 2026-12-17 ロンドン増量
+    'lon:l_mlost': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
+    'lon:l_tea': 't-woman-hijab-front',   # 2026-12-17 ロンドン増量
+    'lon:l_bus': 'o-front-officer-blue',   # 2026-12-17 ロンドン増量
+    'lon:l_cheese': 't-woman-hijab-front',   # 2026-12-17 ロンドン増量
+    'lon:l_lead': 't-backpacker-front',   # 2026-12-17 ロンドン増量
+    'lon:l_yeoman': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
+    'lon:l_tbridge': 'o-front-woman-blonde-coat',   # 2026-12-17 ロンドン増量
+    'lon:l_bigben': 't-safari-front',   # 2026-12-17 ロンドン増量
+    'lon:l_park': 'o-front-officer-blue',   # 2026-12-17 ロンドン増量
+    'lon:l_cab': 'w-front-man-dashiki',   # 2026-12-17 ロンドン増量
+    'lon:l_bfast': 't-woman-hijab-front',   # 2026-12-17 ロンドン増量
+    'lon:l_out': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
+    'lon:l_night': 'o-front-woman-blonde-suit',   # 2026-12-17 ロンドン増量
     'hnl:h_agri': 'n150h56-h_agri',
     'hnl:h_bagst': 'n150h56-h_bagst',
     'hnl:h_lei': 'n150h56-h_lei',
@@ -925,6 +944,25 @@ SPEAKER_CODE = {
     'fra:f_tower': ('f', 'v'),
     'fra:f_deck': ('m', 'v'),
     'fra:f_night': ('f', 'v'),
+    'lon:l_platform': ('f', 'v'),
+    'lon:l_rain': ('m', 'v'),
+    'lon:l_chippy': ('m', 'v'),
+    'lon:l_pub': ('f', 'v'),
+    'lon:l_kebab': ('m', 'v'),
+    'lon:l_mdesk': ('f', 'v'),
+    'lon:l_mlost': ('m', 'v'),
+    'lon:l_tea': ('f', 'v'),
+    'lon:l_bus': ('f', 'v'),
+    'lon:l_cheese': ('f', 'v'),
+    'lon:l_lead': ('m', 'v'),
+    'lon:l_yeoman': ('m', 'v'),
+    'lon:l_tbridge': ('f', 'v'),
+    'lon:l_bigben': ('m', 'v'),
+    'lon:l_park': ('f', 'v'),
+    'lon:l_cab': ('m', 'v'),
+    'lon:l_bfast': ('f', 'v'),
+    'lon:l_out': ('m', 'v'),
+    'lon:l_night': ('f', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),

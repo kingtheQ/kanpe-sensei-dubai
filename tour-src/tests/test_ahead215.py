@@ -76,6 +76,7 @@ REVIEWED = {
     'hnl_hotel1': ('ok', '「stayed in many hotels on this trip」は前の都市のホテル(ルート順で済んでいる)'),
     'syd_shop1': ('ok', '「been to many souvenir shops on this trip」は前の都市(ルート順で済んでいる)'),
     'lis_hotel1': ('ok', '「Sleep well」は「おやすみ」のあいさつ'),
+    'lon_hotel_checkout': ('seq', 'uhotel', 'lon_hotel1'),                    # 2026-12-17 ロンドン増量: 「We slept well」チェックアウト。ホテルは lon_hotel1(チェックイン)→朝食→チェックアウトの順(seq=1。ロンドンのページの pickV も上から順)
 }
 hits = {}
 for d in data.D:

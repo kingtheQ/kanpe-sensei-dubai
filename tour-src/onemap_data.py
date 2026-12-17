@@ -165,7 +165,15 @@ SPOTS = {
   S('uarr', 63, 35, 'セントパンクラス駅(実測 68.1,55.4)'), S('utube', 72, 40, 'セントパンクラス駅'), S('uinfo', 63, 45, 'セントパンクラス駅'),
   S('ubag', 73, 51, 'セントパンクラス駅', ride='train'),
   S('ucafe', 56, 57, 'コヴェント・ガーデン(68.3,58.6)'), S('ushop', 65, 62.5, '推定:おみやげ屋(店名なし・ビッグ・ベンの置物)。ウェストミンスター(68.2,60.4)'), S('uhotel', 77, 58, 'なし:ホテル(名前なし)', ride='train', via=[(70, 66.5), (36, 66)]),
-  S('udboard', 12, 60, 'ヒースロー空港(実測 11.3,65.2)', side='R'), S('udtick', 22, 66.5, 'ヒースロー空港', side='R'), S('udgate', 11, 73, 'ヒースロー空港', side='R')],
+  S('udboard', 12, 60, 'ヒースロー空港(実測 11.3,65.2)', side='R'), S('udtick', 22, 66.5, 'ヒースロー空港', side='R'), S('udgate', 11, 73, 'ヒースロー空港', side='R'),
+  # 2026-12-17 ロンドン増量: 寄り道(任意。出発の条件に入れない)。実際の場所は街の中心(68,57〜77,60)に固まっているので、位置はどれも推定で丸と札が重ならない配置を優先(実際の位置とは違う)。川の上には置かない
+  S('umuseum', 46, 48, '推定:大英博物館(実測 67.8,57.2)。丸が混むので北西へずらした。カフェから枝分かれ', branch='ucafe'),
+  S('uwalk', 40, 58, '推定:ビッグ・ベンとセント・ジェームズ・パーク(68.2,60.2)。丸が混むので西へずらした。ホテルから枝分かれ', branch='uhotel'),
+  S('utower', 75, 75, '推定:ロンドン塔とタワーブリッジ(76.6,59.2)。丸は川の南。おみやげ屋から枝分かれ', branch='ushop'),
+  S('utaxi', 86, 45, 'なし:タクシー(場所なし)。ホテルから枝分かれ', branch='uhotel'),
+  S('utea', 84, 72, 'なし:ティールーム(名前なし)。ホテルから枝分かれ', branch='uhotel'),
+  S('ubus', 34, 44, 'なし:二階建てバス(停留所の名前なし)。カフェから枝分かれ', branch='ucafe'),
+  S('unight', 90, 83, 'なし:ホテルの部屋(名前なし)。ホテルから枝分かれ', branch='uhotel')],
  # バンコク: スワンナプーム(86.7, 32.0)・ター・ティアン船着き場(40.5,25.9)・アヴァニ＋リバーサイド(40.5,30.1)・ワット・アルン(39.6,26.2)
  'bangkok': [
   S('kimm1', 83, 36, 'スワンナプーム空港(実測 86.7,32.0)'), S('kimm2', 74, 40, 'スワンナプーム空港'), 
@@ -212,7 +220,7 @@ PAGES = {
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
- 'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'sch'])],
+ 'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}
 
 def config(page, modes_of):
