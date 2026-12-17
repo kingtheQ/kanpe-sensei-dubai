@@ -1,0 +1,7 @@
+# GitHub Actions でテストを回すときに入れるもの(版を固定)。手元で回すときも同じものを入れる。
+playwright==1.66.0
+pillow==13.0.0
+numpy==2.5.5
+cmudict==1.1.3
+espeakng-loader==0.2.4
+pyyaml==6.0.3

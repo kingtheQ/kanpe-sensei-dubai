@@ -271,6 +271,26 @@ zur_x_lindt_museum:2 plan | tour=Tour | shop=Shop
 zur_x_ev_lulu_choc:3 shop | buy=Buy | later=Later
 zur_x_market_cheese:2 shop | small=Small | more=Bigger
 zur_x_hotel_night_quiet:3 chat | back=Came back | out=Going out
+fra_bakery_2:2 order | plain=Plain | seeds=Seeds
+fra_tram_ticket:3 transit | once=Single | many=Day ticket
+fra_tram_lost:2 ask | repeat=Say again | button=Button?
+fra_kleinmarkt_1:2 shop | apples=Apples | grapes=Grapes
+fra_kleinmarkt_wurst:2 order | beef=Beef | pork=Pork
+fra_kleinmarkt_cheese:3 shop | thin=Thin | thick=Thick
+fra_sachs_apple:2 order | plain=Plain | mixed=Sparkling
+fra_sachs_gruene:3 order | eggs=Eggs | beef=Beef
+fra_sachs_neighbor:2 chat | like=I like it | shy=Shy
+fra_sachs_bill:2 pay | card=Card | cash=Cash
+fra_hotel_breakfast:2 order | boiled=Boiled | scrambled=Scrambled
+fra_hotel_checkout:2 luggage | leave=Keep bags | take=Take bags
+fra_x_roemer_square:3 help | photo=Photo please | selfie=Selfie
+fra_x_ev_lulu_wurst:3 order | with=Mustard | without=No mustard
+fra_x_eisernersteg:3 plan | locks=Locks | skyline=Buildings
+fra_x_goethe_house:3 status | ok=Fine | slow=Slowly
+fra_x_museum_embankment:3 plan | one=One museum | pass=Two days
+fra_x_main_tower_ticket:3 time | now=Now | later=Sunset
+fra_x_main_tower_deck:2 chat | towers=Towers | old=Old town
+fra_x_hotel_night_skyline:2 chat | towers=Buildings | river=River
 lon_arr1:2 transit | hotel=Underground | sign=Signs
 lon_tube1:2 transit | touch=Touch in | out=Touch out
 lon_info1:2 transit | taxi=Taxi | heathrow=Heathrow

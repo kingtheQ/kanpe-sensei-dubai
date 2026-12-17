@@ -124,6 +124,7 @@ PLACE = {
     # フランクフルト
     'farr': 'fra-station', 'fbakery': 'cafe', 'ftram': 'fra-station', 'finfo': 'fra-station',
     'fcafe': 'cafe', 'fshop': 'fra-street', 'fhotel': 'room',
+    'froemer': 'fra-street', 'fsteg': 'fra-street', 'fgoethe': 'fra-street', 'fmuseum': 'fra-street', 'ftower': 'fra-street', 'fnight': 'room',   # 2026-12-17 フランクフルト増量の寄り道
     'fboard': 'fra-station', 'fticket': 'fra-station', 'ftrain': 'train', 'fraschool': 'classroom',
     # ホノルル
     'hnform': 'hnl-terminal', 'hnbag': 'hnl-terminal', 'hnlei': 'hnl-terminal', 'hntrolley': 'hnl-street',

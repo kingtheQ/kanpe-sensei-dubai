@@ -33,18 +33,18 @@ def texts(d):
 
 # ---------- 10: レッスン ----------
 chk('10 レッスンは15都市', sorted(C.WORDS) == sorted(C.CODES) and len(C.CODES) == 15)
-chk('10 単語は各都市5語', all(len(C.WORDS[c]) == 5 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
+chk('10 単語は各都市15語(もとの5語＋足した10語。tests/test_words15.py)', all(1 <= len(C.WORDS[c]) <= 15 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
 # 単語が、その都市の(このタスクで足したもの以外の)場面に実際に出てくる
 miss = []
 for (code, _pg, _en, pre) in C.CITY:
     blob = ' '.join(' '.join(texts(d)) for v, d in D.items() if v.startswith(pre) and not d.get('les242') and not d.get('cafe242')).lower()
     for (w, _e, _f) in C.WORDS[code]:
         if not re.search(r'\b%s\b' % re.escape(w.lower()), blob): miss.append((code, w))
-chk('10 レッスンの単語は、その都市の場面の台詞に出てくる語だけ(75語)', not miss, miss)
+chk('10 レッスンの単語は、その都市の場面の台詞に出てくる語だけ', not miss, miss)
 les = [D.get(C.lesson_vid(c)) for c in C.CODES]
-chk('10 レッスンの場面が15都市ぶんある(先生・英語だけ)', all(d and d.get('les242') and d['sp'] == 'eikai_teacher' for d in les))
-chk('10 レッスンの台詞に日本語の訳が無い(日本語なしで教える)', all(not JP.search(' '.join(texts(d))) for d in les))
-chk('10 レッスンは「カードを見て」と聞く形で、単語ごとに1往復', all(len(d['pairs']) == 5 and all('card' in t[0] for t in d['pairs']) for d in les))
+chk('10 レッスンの場面が15都市ぶんある(先生・英語だけ)', all(d and d.get('les242') and d['sp'] == 'eikai_teacher' for d, c in zip(les, C.CODES)))
+chk('10 レッスンの台詞に日本語の訳が無い(日本語なしで教える)', all(not JP.search(' '.join(texts(d))) for d, c in zip(les, C.CODES)))
+chk('10 レッスンは「カードを見て」と聞く形で、単語ごとに1往復', all(len(d['pairs']) == len(C.WORDS[c]) and all('card' in t[0] for t in d['pairs']) for d, c in zip(les, C.CODES)))
 # 先生の場面(英会話カフェ)は全都市同じ仕組み: あいさつ2往復のあと、メニュー
 tch = [d for d in data.D if d.get('cafe242') and d.get('freetalk')]
 chk('10 英会話カフェの先生の場面(各都市の英語スクール30人＋ナイロビの英会話カフェ)はぜんぶ同じ形', len(tch) == 31 and all(len(d['pairs']) == 2 for d in tch), len(tch))

@@ -33,23 +33,26 @@ CITY = [
 CODES = [c[0] for c in CITY]
 
 # ---------- レッスンの単語(10): その都市の場面の台詞に実際に出てくる語(test_task242.py が台本の中にあるか確かめる) ----------
+# 単語カードは、日本語のカタカナ語として日常で使われ意味が分かる語(passport・taxi・coffee など)と、カタカナ語だが意味がずれる語(stamp・pants・sign など)を使わない。
+# 除いた語の一覧は katakana_words.py(tests/test_words15.py が、戻っていないか毎回確かめる)。
+# 各都市は最大15語。台詞に出る、絵で伝わる名詞のうち、カタカナ語でないものだけが入る(足りない都市は15語に届かない)。語はどの都市ともダブらない(単複・派生形も同じ語。並び CITY の先の都市が持つ)。
 # (語, 絵カードの仮の絵(絵文字。本物の絵は PM 側。art-fix-list), 形) 形: a / an / pl(複数) / mass(数えない)
 WORDS = {
-    'hnd': [('passport', '🛂', 'a'), ('suitcase', '🧳', 'a'), ('boarding pass', '🎫', 'a'), ('airplane', '✈️', 'an'), ('ticket', '🎟️', 'a')],
-    'nbo': [('giraffe', '🦒', 'a'), ('zebra', '🦓', 'a'), ('lion', '🦁', 'a'), ('rhino', '🦏', 'a'), ('mask', '🎭', 'a')],
-    'doh': [('scarf', '🧣', 'a'), ('boat', '⛵', 'a'), ('cardamom', '🌿', 'mass'), ('dates', '🌴', 'pl'), ('ribbon', '🎀', 'a')],
-    'rvn': [('reindeer', '🦌', 'a'), ('sleigh', '🛷', 'a'), ('postcard', '📮', 'a'), ('gloves', '🧤', 'pl'), ('blanket', '🛏️', 'a')],
-    'ath': [('sandals', '🩴', 'pl'), ('sunglasses', '🕶️', 'pl'), ('camera', '📷', 'a'), ('taxi', '🚕', 'a'), ('restaurant', '🍽️', 'a')],
-    'rom': [('cone', '🍦', 'a'), ('dome', '⛪', 'a'), ('taxi', '🚕', 'a'), ('carriage', '🚃', 'a'), ('ticket', '🎫', 'a')],
-    'zur': [('tram', '🚋', 'a'), ('chocolate', '🍫', 'mass'), ('watch', '⌚', 'a'), ('fountain', '⛲', 'a'), ('map', '🗺️', 'a')],
-    'fra': [('pretzel', '🥨', 'a'), ('tram', '🚋', 'a'), ('statue', '🗿', 'a'), ('sword', '🗡️', 'a'), ('jug', '🏺', 'a')],
-    'lon': [('clock', '🕰️', 'a'), ('hat', '🎩', 'a'), ('tea', '☕', 'mass'), ('coins', '🪙', 'pl'), ('suitcase', '🧳', 'a')],
-    'lis': [('tram', '🚋', 'a'), ('tile', '🟦', 'a'), ('cork', '🍾', 'mass'), ('bus', '🚌', 'a'), ('airplane', '✈️', 'an')],
-    'nyc': [('taxi', '🚕', 'a'), ('magnet', '🧲', 'a'), ('statue', '🗽', 'a'), ('shoes', '👟', 'pl'), ('laptop', '💻', 'a')],
-    'hnl': [('lei', '🌺', 'a'), ('ukulele', '🎸', 'a'), ('orchid', '🌸', 'an'), ('shave ice', '🍧', 'mass'), ('trolley', '🚎', 'a')],
-    'syd': [('koala', '🐨', 'a'), ('kangaroo', '🦘', 'a'), ('ferry', '⛴️', 'a'), ('bridge', '🌉', 'a'), ('toy', '🧸', 'a')],
-    'sin': [('chicken rice', '🍛', 'mass'), ('microphone', '🎤', 'a'), ('phone', '📱', 'a'), ('camera', '📷', 'a'), ('chili', '🌶️', 'mass')],
-    'bkk': [('boat', '🚤', 'a'), ('shrimp', '🦐', 'mass'), ('lime', '🍋', 'a'), ('river', '🏞️', 'a'), ('coins', '🪙', 'pl')],
+    'hnd': [('aisle', '🚶', 'an'), ('son', '👦', 'a'), ('leaves', '🍃', 'pl')],
+    'nbo': [('giraffe', '🦒', 'a'), ('rhino', '🦏', 'a'), ('daughter', '👧', 'a'), ('maize', '🌽', 'mass'), ('passengers', '🧳', 'pl'), ('wall', '🧱', 'a'), ('trees', '🌳', 'pl')],
+    'doh': [('cardamom', '🌿', 'mass'), ('dates', '🌴', 'pl'), ('dhow', '🛶', 'a'), ('clothes', '👚', 'pl'), ('tooth', '🦷', 'a'), ('shelf', '🗄️', 'a'), ('shoulders', '💪', 'pl')],
+    'rvn': [('reindeer', '🦌', 'a'), ('sleigh', '🛷', 'a'), ('dill', '🌿', 'mass'), ('antlers', '🫎', 'pl'), ('grandson', '🧒', 'a'), ('liquorice', '🍬', 'mass'), ('toes', '🦶', 'pl'), ('luggage', '🧳', 'mass'), ('farm', '🚜', 'a'), ('meal', '🍽️', 'a'), ('nose', '👃', 'a')],
+    'ath': [('mastic', '🌳', 'mass'), ('bream', '🐠', 'a'), ('grandfather', '👴', 'a'), ('grandmother', '👵', 'a'), ('octopus', '🐙', 'an'), ('parents', '👪', 'pl'), ('souvlaki', '🍢', 'mass'), ('moussaka', '🍆', 'mass'), ('pita', '🫓', 'a'), ('gyros', '🥙', 'pl'), ('sardine', '🐟', 'a')],
+    'rom': [('carriage', '🚃', 'a'), ('stairs', '🪜', 'pl'), ('keyhole', '🗝️', 'a'), ('mouth', '👄', 'a'), ('student', '🧑\u200d🎓', 'a'), ('neck', '🧣', 'a'), ('oxtail', '🍲', 'mass')],
+    'zur': [('fountain', '⛲', 'a'), ('colleagues', '🧑\u200d💼', 'pl'), ('railway', '🚂', 'a'), ('stroller', '👶', 'a'), ('veal', '🥩', 'mass'), ('painter', '🎨', 'a'), ('swans', '🦢', 'pl'), ('feet', '🦶', 'pl')],
+    'fra': [('statue', '🗿', 'a'), ('jug', '🏺', 'a'), ('embankment', '🏗️', 'an'), ('horseradish', '🥬', 'mass'), ('furniture', '🛋️', 'mass'), ('voucher', '🎟️', 'a'), ('children', '🧒', 'pl')],
+    'lon': [('unicycle', '🚲', 'a'), ('pets', '🐾', 'pl')],
+    'lis': [('bark', '🪵', 'mass'), ('cod', '🎣', 'a'), ('funicular', '🚡', 'a'), ('shore', '🏖️', 'a'), ('paddle', '🛶', 'a')],
+    'nyc': [('breed', '🐕', 'a')],
+    'hnl': [('aunt', '👩', 'an'), ('insect', '🪲', 'an'), ('plumeria', '🌺', 'a'), ('lanai', '🏡', 'a'), ('poi', '🥣', 'mass'), ('poke', '🥗', 'mass'), ('taro', '🍠', 'mass')],
+    'syd': [('bluebottles', '🪼', 'pl'), ('shopkeeper', '🧑\u200d💼', 'a'), ('wharf', '⚓', 'a'), ('brim', '🧢', 'a'), ('jellyfish', '🪼', 'a'), ('persimmons', '🟠', 'pl'), ('oat', '🌾', 'mass')],
+    'sin': [('nephew', '🧑', 'a'), ('hawker', '🧑\u200d🍳', 'a'), ('seller', '🧑\u200d🌾', 'a')],
+    'bkk': [('corridor', '🏢', 'a')],
 }
 
 
@@ -115,7 +118,7 @@ def _cafe_scene(code, k, base):
 
 
 def add(D):
-    """data.D に足す: レッスン(15都市×5語)・その国のカフェ(14都市×3=初回・2回目・顔なじみ)"""
+    """data.D に足す: レッスン(15都市×15語)・その国のカフェ(14都市×3=初回・2回目・顔なじみ)"""
     by = dict((x['id'], x) for x in D)
     for code in CODES:
         D.append(dict(id=lesson_vid(code), who='Teacher', bg='schoolK', sp='eikai_teacher', intro='',
@@ -148,6 +151,10 @@ def city_topics(code):
     out = []
     for (w, _e, f) in WORDS[code][:5]:
         out.append("Did you see %s here?" % (w if f in ('pl', 'mass') else ('an ' if f == 'an' else 'a ') + w))
+    # 単語が5語に足りない都市(カタカナ語を除いたため)は、単語に関係ない軽い質問で5つにそろえる
+    for q in ("How was your day?", "What did you like here?", "Is this your first time here?", "What will you do next?", "Do you like this city?"):
+        if len(out) >= 5: break
+        out.append(q)
     return out
 
 

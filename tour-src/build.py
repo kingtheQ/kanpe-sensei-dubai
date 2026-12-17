@@ -309,17 +309,25 @@ ORDER_GROUPS['zur'] = [('arr', ZARR), ('city', ZCITY), ('dep', ZDEP)]
 # ホテル・店の名前は出さない。値段・正確な発車時刻・ホーム番号・トラムの路線番号は台詞にも説明にも出さない。
 FARR = [
  place('farr', '駅に着く', 'hall', 32, 41, '🚉', ['フランクフルト中央駅', '大きな発車標と時計・ホテルへの行き方'], ['fra_arr1'], seq=1),
- place('fbakery', 'ベーカリー', 'cafe', 59, 49, '🥨', ['駅のベーカリー', 'プレッツェルとコーヒー・持ち帰り'], ['fra_bakery1']),
- place('ftram', '市内切符', 'info', 63, 71, '🚋', ['トラム乗り場', '市内切符の買い方と、トラムの選び方'], ['fra_tram1']),
+ place('fbakery', 'ベーカリー', 'cafe', 59, 49, '🥨', ['駅のベーカリー', 'プレッツェルとコーヒー・持ち帰り。通うたびに別の人'], ['fra_bakery1', 'fra_bakery_2'], seq=1),   # 2026-12-17 ボリューム増量: 2回目=朝の別の店員(1回目は今のまま。必須はどれか1本で終わり)
+ place('ftram', '市内切符', 'info', 63, 71, '🚋', ['トラム乗り場', '市内切符の買い方と、トラムの選び方。通うたびに別の人'], ['fra_tram1', 'fra_tram_ticket', 'fra_tram_lost'], seq=1),   # 2026-12-17 ボリューム増量: 2回目=券売機・3回目=反対方向
  place('finfo', '案内所', 'info', 32, 65, 'ℹ️', ['案内所(Reisezentrum)', 'ロンドン行きの確かめ方・出口の場所'], ['fra_info1'])]
 FCITY = [
- place('fcafe', 'カフェ', 'cafe', 20, 55, '🍎', ['レーマー広場のカフェ', '正義の女神の像・りんごジュース'], ['fra_cafe1']),
- place('fshop', 'おみやげ屋', 'souk', 48, 55, '🏺', ['おみやげ屋', 'りんご酒用の水差し「ベンペル」'], ['fra_shop1']),
- place('fhotel', 'ホテル', 'hotel', 38, 71, '🏨', ['ホテル', 'チェックインと朝食'], ['fra_hotel1'])]
+ place('fcafe', 'カフェ', 'cafe', 20, 55, '🍎', ['レーマー広場のカフェと川の南の酒場', '正義の女神の像・りんごジュース・緑のソース。通うたびに別の人'], ['fra_cafe1', 'fra_sachs_apple', 'fra_sachs_gruene', 'fra_sachs_neighbor', 'fra_sachs_bill'], seq=1),   # 2026-12-17 ボリューム増量: 2回目以降はザクセンハウゼンの酒場(相席・りんごジュース)
+ place('fshop', 'おみやげ屋', 'souk', 48, 55, '🏺', ['おみやげ屋と屋根つきの市場', '水差し「ベンペル」・市場の量り売り。通うたびに別の店'], ['fra_shop1', 'fra_kleinmarkt_1', 'fra_kleinmarkt_wurst', 'fra_kleinmarkt_cheese'], seq=1),   # 2026-12-17 ボリューム増量: 2回目以降は市場(クラインマルクトハレ)
+ place('fhotel', 'ホテル', 'hotel', 38, 71, '🏨', ['ホテル', 'チェックイン・朝食・チェックアウト'], ['fra_hotel1', 'fra_hotel_breakfast', 'fra_hotel_checkout'], seq=1)]   # 2026-12-17 ボリューム増量: 2回目=朝食・3回目=チェックアウト
 FDEP = [
  place('fboard', '発車標', 'hall', 34, 41, '🪧', ['大きな発車標', 'ブリュッセル行きのICEを探す'], ['fra_dep_board1'], seq=1),
  place('fticket', '窓口', 'info', 63, 56, '🎫', ['窓口(Reisezentrum)', '切符の鉄道区間・座席・乗りかえ'], ['fra_dep_ticket1'], seq=1),
  place('ftrain', 'ホームと車内', 'hall', 34, 65, '🚆', ['ホームと車内', '席を探す・荷物・車掌に切符を見せる'], ['fra_dep_train1'], seq=1)]
+# 2026-12-17 フランクフルト増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は fra_vol_data.py の fra_x_*
+FOPT = [
+ place('froemer', '広場', 'hall', 30, 40, '🏛️', ['段々の屋根の3つの家', '市役所の話・ソーセージの屋台'], ['fra_x_roemer_square', 'fra_x_ev_lulu_wurst'], seq=1),
+ place('fsteg', '鉄の橋', 'hall', 50, 30, '🔒', ['川にかかる歩く人の橋', '手すりの鍵と、高いビルの景色'], ['fra_x_eisernersteg']),
+ place('fgoethe', 'ゲーテの家', 'hall', 70, 30, '📖', ['作家が生まれた家', '台所・食堂・音楽の部屋'], ['fra_x_goethe_house']),
+ place('fmuseum', '博物館', 'hall', 20, 52, '🖼️', ['川ぞいに並ぶ博物館', '1か所か、2日の券か'], ['fra_x_museum_embankment']),
+ place('ftower', '展望台', 'hall', 62, 78, '🏙️', ['高いビルの展望台', '切符売り場・上からのながめ'], ['fra_x_main_tower_ticket', 'fra_x_main_tower_deck'], seq=1),
+ place('fnight', '夜景', 'hotel', 82, 72, '🌙', ['ホテルの部屋の夜', '窓の向こうの高いビルの明かり'], ['fra_x_hotel_night_skyline'])]
 FRA_IDS = [i for p in FARR + FCITY + FDEP for i in p['v']]
 ORDER_GROUPS['fra'] = [('arr', FARR), ('city', FCITY), ('dep', FDEP)]
 # ホノルル(タスク101 到着4場面＋街3場面＋出発3場面)。到着=ニューヨークからの国内線(入国審査なし・中心は農産物申告書)。出発=シドニー行き国際線(米国の出国審査なし)。
@@ -1147,6 +1155,27 @@ SP.f_board={pitch:1.02,m:[[trav({hair:'cap'}),P(5,{o:'#8a1f2a',p:'#2b2b33',h:'#5
 SP.f_ticket={pitch:.92,m:[[trav({}),P(4,{o:'#8a1f2a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.f_conductor={pitch:.88,m:[[trav({hair:'cap'}),P(5,{o:'#8a1f2a',p:'#2b2b33',h:'#241a14'})]]};
 SP.f_pax={pitch:1.14,m:[[trav({hair:'curly'}),P(2,{o:'#3a6a4a',p:'#2a2a33',h:'#a07a4a'})]]};
+/* 2026-12-17 フランクフルト増量の話者(20人)。絵は art.js の npcS(既存の人物素材の流用) */
+SP.f_baker2={pitch:0.84,m:[[trav({hair:'long'}),P(3,{o:'#f0ece0',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.f_machine={pitch:0.85,m:[[trav({hair:'long'}),P(4,{o:'#3a6a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_lost={pitch:0.86,m:[[trav({}),P(5,{o:'#2a2a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_fruit={pitch:0.87,m:[[trav({}),P(1,{o:'#c9701a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_wurst={pitch:0.89,m:[[trav({hair:'long'}),P(4,{o:'#8a2a3a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.f_cheese={pitch:0.91,m:[[trav({hair:'long'}),P(2,{o:'#e8d8a0',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_tavern={pitch:0.93,m:[[trav({}),P(1,{o:'#2a2a3a',p:'#1b1b22',h:'#241a14'})]]};
+SP.f_gruene={pitch:0.94,m:[[trav({hair:'long'}),P(4,{o:'#2f6a3a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.f_bench={pitch:0.97,m:[[trav({hair:'long'}),P(3,{o:'#8a2a3a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.f_tbill={pitch:0.98,m:[[trav({}),P(1,{o:'#c9a01a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_bfast={pitch:0.99,m:[[trav({hair:'long'}),P(4,{o:'#f0ece0',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_checkout={pitch:1.01,m:[[trav({}),P(5,{o:'#1b2a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_square={pitch:1.03,m:[[trav({hair:'cap'}),P(3,{o:'#6a5a2a',p:'#2a2a33',h:'#a07a4a'})]]};
+SP.f_stand={pitch:1.04,m:[[trav({}),P(1,{o:'#a05a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_bridge={pitch:1.05,m:[[trav({hair:'long'}),P(2,{o:'#8a2a3a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.f_goethe={pitch:1.07,m:[[trav({hair:'long'}),P(4,{o:'#2a2a3a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.f_museum={pitch:1.08,m:[[trav({}),P(5,{o:'#3a3a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_tower={pitch:1.09,m:[[trav({hair:'cap'}),P(5,{o:'#1f4a7a',p:'#2a2a33',h:'#241a14'})]]};
+SP.f_deck={pitch:1.11,m:[[trav({hair:'curly'}),P(3,{o:'#2f6a5a',p:'#2a2a33',h:'#c9a45a'})]]};
+SP.f_night={pitch:1.13,m:[[trav({hair:'long'}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#c9a45a'})]]};
 /* タスク145: スタッフの正式な絵(作り方 tour-src/art/prep_npc145.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['f_guide','f_baker','f_tram','f_info','f_waiter','f_shop','f_front','f_board','f_ticket','f_pax','f_conductor'].forEach(function(k){SP[k].png='n145-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
@@ -1219,13 +1248,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_FARR=%(arr)s,PLACES_FCITY=%(city)s,PLACES_FDEP=%(dep)s;
+var PLACES_FARR=%(arr)s,PLACES_FCITY=%(city)s,PLACES_FDEP=%(dep)s,PLACES_FOPT=%(opt)s;
 PLACES_AIR=PLACES_FARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_FARR.concat(PLACES_FCITY,PLACES_FDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_FARR.concat(PLACES_FCITY,PLACES_FDEP,PLACES_FOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_FARR,b:'🚉 到着',h:'フランクフルトに到着<small>中央駅(Frankfurt Hbf)</small>',snd:'fra'},
  city:{p:PLACES_FCITY,b:'🏛 街',h:'フランクフルトの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'fra'},
- dep:{p:PLACES_FDEP,b:'🚆 出発',h:'フランクフルトから出発<small>発車標からホームまで</small>',snd:'fra'}};
+ dep:{p:PLACES_FDEP,b:'🚆 出発',h:'フランクフルトから出発<small>発車標からホームまで</small>',snd:'fra'},
+ opt:{p:PLACES_FOPT,b:'🏛',h:'フランクフルトの寄り道<small>広場・橋・博物館・展望台</small>',snd:'fra'}};   /* 2026-12-17: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('frankfurt');
 """
 
@@ -1719,6 +1749,9 @@ def frm(d, code):
 
 def sub(pref): return dict((k, v) for k, v in dl.items() if k.startswith(pref))
 KBASE = "K.fountain=K.hall;K.safari=K.ahlan;K.marina=K.s34;K.beach=K.costa;"
+# 2026-12-17: 移動音(Snd の中に入れる版。音を出す口は Snd の AC・master・on。音量は「おんがく」のつまみ(PREF.bgm)に合わせる)
+MOVESND_SND = _rd('movesnd.js') + ("\nvar MOVE241=makeMove241({ac:function(){return on?(AC||(init()?AC:null)):null},out:function(){return master},on:function(){return on},"
+    "vol:function(){var b=70;try{if(typeof PREF!=='undefined'&&PREF&&typeof PREF.bgm==='number')b=PREF.bgm}catch(e){}return Math.max(0,Math.min(1.5,b/70))}});\n")
 REC = "b.appendChild(s4);\n $m('setView').hidden=false;"
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
@@ -2065,6 +2098,8 @@ def ja223_patches(o):
 def common(o, tz):
     # ---- タスク231: マップの音楽の部品(メロディ・低音・楽器)を全ページの Snd に入れる。都市の K は MM231.k で作る ----
     o = rep(o, KBASE, KBASE + MM231.js())
+    # ---- 2026-12-17: 移動音(タクシー・電車・路面電車・バス・船・歩き)。環境音(amb236)とは別の層。部品は movesnd.js(Snd の中に入れ、Snd.move で使う) ----
+    o = rep(o, KBASE, KBASE + MOVESND_SND)
     # ---- タスク140: 絵(art.js)が無い場面のドットのルルも、声が出ている間は光る ----
     o = rep(o, "sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);", "pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);")
     o = rep(o, "function drawFront(){", "function pxLit(who,map,pal,x,y,px){\n if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;\n var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q,LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};for(q in pal)yl[q]=LC.col;\n c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}\nfunction drawFront(){")
@@ -2108,6 +2143,7 @@ def common(o, tz):
     o = rep(o, "return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat};",
             "function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}\n"
             " return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};")
+    o = rep(o, "return {go:go,duck:duck,fx:fx,", "return {move:MOVE241,go:go,duck:duck,fx:fx,")   # 2026-12-17: Snd.move(移動音)
     # ---- 場面の絵は枠なし・フルブリード(タスク028): 画面の横と上にぴったり。会話欄とカンペは下のまま ----
     o = rep(o, '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>',
             '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>\n      <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>')
@@ -2495,11 +2531,11 @@ main = MAIN_ROM % dict(dlg=J(frm(dm, 'rom')), sp=SPM + SPMER, bg=BGM, world=WORL
 main += _rd('check.js', main, 'rome')
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
         'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain',
-        # 2026-12-16 ボリューム増量: 街の通り(rome-street)・ホテル(rome-hotel)・テルミニ駅(rome-departure)を借りる。足りない背景は報告書に一覧
-        'rom_trat_1': 'romcafe', 'rom_trat_neighbor': 'romcafe', 'rom_trat_bill': 'romcafe', 'rom_bar_standing': 'romcafe', 'rom_bar_coperto': 'romcafe', 'rom_trevi_gelato': 'romcafe',
-        'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'romhotel', 'rom_hotel_checkout': 'romhotel', 'rom_metro_validate': 'romdplat',
-        'rom_x_forum_view': 'romcafe', 'rom_x_evening_walk': 'romcafe', 'rom_x_trevi_coin': 'romcafe', 'rom_x_ev_lulu_coin': 'romcafe', 'rom_x_mouth_truth': 'romcafe',
-        'rom_x_underground': 'romcafe', 'rom_x_keyhole': 'romcafe', 'rom_x_market_testaccio': 'romshop', 'rom_x_hotel_terrace': 'romhotel'}
+        # 2026-12-16 ボリューム増量: 街の通り(rome-street)・ホテル(rome-hotel)・テルミニ駅(rome-departure)を借りていた。2026-12-17 完成背景10枚(rome-bg-pack・README-指示書.md)で、借り物だった場面のうち下の14場面を専用の背景に差し替えた(rom_trevi_gelato はトレヴィの『近くの通り』のジェラテリアなので、通りのまま)
+        'rom_trat_1': 'romcafe', 'rom_trat_neighbor': 'romcafe', 'rom_trat_bill': 'romcafe', 'rom_bar_standing': 'rombar', 'rom_bar_coperto': 'rombar', 'rom_trevi_gelato': 'romcafe',
+        'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'rombfast', 'rom_hotel_checkout': 'rombfast', 'rom_metro_validate': 'rommetro',
+        'rom_x_forum_view': 'romforum', 'rom_x_evening_walk': 'romforum', 'rom_x_trevi_coin': 'romtrevi', 'rom_x_ev_lulu_coin': 'romtrevi', 'rom_x_mouth_truth': 'rommouth',
+        'rom_x_underground': 'romunder', 'rom_x_keyhole': 'romkey', 'rom_x_market_testaccio': 'rommarket', 'rom_x_hotel_terrace': 'romterrace'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='mtaxi')return'romtaxi';return null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
 main += chat_js('rom', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Rome'))
@@ -2576,9 +2612,17 @@ print('missing IPA (zurich):', missing)
 
 # ---------- フランクフルト(tour/frankfurt/index.html。タスク097 到着・街・出発) ----------
 df = sub('fra_')
-main = MAIN_FRA % dict(dlg=J(frm(df, 'fra')), sp=SPF, bg=BGF, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(FARR), city=J(FCITY), dep=J(FDEP), ids=J(FRA_IDS))
+main = MAIN_FRA % dict(dlg=J(frm(df, 'fra')), sp=SPF, bg=BGF, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(FARR), city=J(FCITY), dep=J(FDEP), opt=J(FOPT), ids=J(FRA_IDS))
 main += _rd('check.js', main, 'frankfurt')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={fra_arr1:'frafarr',fra_bakery1:'frafbakery',fra_tram1:'fraftram',fra_info1:'frafinfo',fra_cafe1:'frafcafe',fra_shop1:'frafshop',fra_hotel1:'frafhotel',fra_dep_board1:'frafboard',fra_dep_ticket1:'frafticket',fra_dep_train1:'fraftrain'};return m[v]||null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
+_FID = {'fra_arr1': 'frafarr', 'fra_bakery1': 'frafbakery', 'fra_tram1': 'fraftram', 'fra_info1': 'frafinfo', 'fra_cafe1': 'frafcafe', 'fra_shop1': 'frafshop', 'fra_hotel1': 'frafhotel',
+        'fra_dep_board1': 'frafboard', 'fra_dep_ticket1': 'frafticket', 'fra_dep_train1': 'fraftrain',
+        # 2026-12-17 ボリューム増量: 駅のホール(frankfurt-arrival)・街の広場(frankfurt-street)・ホテルの部屋(frankfurt-hotel)を借りる。足りない背景は報告書(fra-volume-report-v1.md)に一覧
+        'fra_bakery_2': 'frafbakery', 'fra_tram_ticket': 'fraftram', 'fra_tram_lost': 'fraftram', 'fra_kleinmarkt_1': 'frafshop',
+        'fra_kleinmarkt_wurst': 'frafshop', 'fra_kleinmarkt_cheese': 'frafshop', 'fra_sachs_apple': 'frafcafe', 'fra_sachs_gruene': 'frafcafe',
+        'fra_sachs_neighbor': 'frafcafe', 'fra_sachs_bill': 'frafcafe', 'fra_hotel_breakfast': 'frafhotel', 'fra_hotel_checkout': 'frafhotel',
+        'fra_x_roemer_square': 'frafcafe', 'fra_x_ev_lulu_wurst': 'frafcafe', 'fra_x_eisernersteg': 'frafshop', 'fra_x_goethe_house': 'frafshop',
+        'fra_x_museum_embankment': 'frafshop', 'fra_x_main_tower_ticket': 'frafhotel', 'fra_x_main_tower_deck': 'frafhotel', 'fra_x_hotel_night_skyline': 'frafhotel'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_FID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
 main += chat_js('fra', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Berlin'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2603,7 +2647,7 @@ o = rep(o, "showMap();/*FRA_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1f2a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'frankfurt');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'frankfurt', dict(ORDER_GROUPS[OM_CODE['frankfurt']]))   # タスク198
+o = onemap_patch(o, 'frankfurt', dict(ORDER_GROUPS[OM_CODE['frankfurt']], opt=FOPT))   # 2026-12-17 寄り道 opt を足した(ローマ・チューリッヒと同じ)   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'frankfurt'), exist_ok=True)
 o = citymap_patch(o, 'frankfurt-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'frankfurt', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -2949,6 +2993,9 @@ print('clw244 ipa ->', len(_n244), 'pages, words', min(_n244), '-', max(_n244))
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*TRIPJS-BEGIN*/'), _w.index('/*TRIPJS-END*/')
 _w = _w[:_i] + '/*TRIPJS-BEGIN*/' + _rd('trip.js') + _w[_j:]
+# 2026-12-17: 飛ぶ画面の移動音(離陸・巡航・着陸)。世界マップは Snd を持たないので、このページの ac()/sndOn() に つなぐ
+_i, _j = _w.index('/*MOVESND-BEGIN*/'), _w.index('/*MOVESND-END*/')
+_w = _w[:_i] + '/*MOVESND-BEGIN*/' + _rd('movesnd.js') + "\nvar MV241=makeMove241({ac:function(){return ac()},out:function(a){return a.destination},on:sndOn,vol:function(){return 1}});\n" + _w[_j:]
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*CHANTJS-BEGIN*/'), _w.index('/*CHANTJS-END*/')
