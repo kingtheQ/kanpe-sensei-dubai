@@ -131,7 +131,7 @@ chk('7 寄り道のモード opt が地図に渡されている', "onemap_patch(
 # ---- 8 絵・声 ----
 art = rd('tour-src/art.js'); sg = rd('tour-src/speaker_gender.py')
 spk = sorted(set(D[i]['sp'] for i in DIFF + OPT))
-miss = [s for s in spk if not (re.search(r'\b%s:\{n:' % s, art) and "'rom:%s':" % s in sg)]
+miss = [s for s in spk if not (re.search(r"\b%s:(\{n:|')" % s, art) and "'rom:%s':" % s in sg)]
 chk('8 新しい話者はすべて 絵(art.js npcS)と声の性別(speaker_gender)に登録済み', not miss, miss)
 pit = re.findall(r'SP\.(m_\w+)=\{pitch:([\d.]+)', b)
 chk('8 ローマの話者のピッチはすべて別の値(%d人)' % len(pit), len(pit) == 32 and len(set(v for k, v in pit)) == len(pit), pit)

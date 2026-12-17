@@ -19,6 +19,13 @@
 - 参考にしたURL: なし(リポジトリ内の実物のみ)。キングの新ルール・決定: `docs/rules.md` と `docs/pm/DECISIONS.md`（12/17）。
 - 未確認: 実機(Android)の見え方。他のテストで変更前から落ちているもの(ネットワーク403・decl116・opening180/188・carl206・window089・task217/233/235 ほか)は今回の変更とは無関係。
 - 次の候補: 座っている相手の3場面を、座る位置ごと奥へ動かすか（キングの判断）。
+## 今回（12/17・ローマの完成背景10枚）14場面を専用の背景に移した
+- 詳しくは `docs/pm/deliverables/rome-bg-report-v1.md`。素材は rome-bg-pack（README-指示書.md に対応表がなく、`rom-volume-report-v1.md` の「背景が足りない場面」の表から対応を取った）。
+- 参考にしたURL: なし。キングのルール: 描き直し・色や構図の変更禁止／人物は背景に合わせた大きさ・足裏は床の線・向きは後ろ向き多め／動くものは別素材／コンタクトシートで目視／恒常テスト／最新mainを取り込んでからプッシュ。
+- 決まったこと: `build.py` の `_RID` で14場面を ART（rommouth・romunder・romkey・rommarket・romforum・romtrevi・romterrace・rombfast・rombar・rommetro）へ。通りの7場面は rome-street のまま。rom_hotel_checkout はロビーの絵がないので朝食室を使用。
+- 未確認: 実機（Android）の見え方・マイク。全271テストの完走はしていない（関連テストのみ。報告書に記載）。
+- 次の候補: ロビーの背景が来たら rom_hotel_checkout を差し替え／朝食・テラスの天気の窓の連動／動くもの（別素材）の追加。
+
 ## 今回（12/17・アテネ・ローマの完成背景）背景13枚を差し替え
 - 詳しくは `docs/pm/deliverables/ath-rome-bg-report-v1.md`。素材は athens-rome-bg-pack（README-指示書.md の対応表どおり）。アテネ14場面は `build.py` の `AX` 表→`ART.ath*`、ローマの通り17場面（romcafe/romshop）は `rome-street.png`。商人（mr_rom_ev_merchant）も同じ背景を使う。
 - 動く素材: 夕景の雲2・夕日6コマ・猫4コマ（`tour-src/art/prep_athens_overlays.py` で生成した透過PNG・4pxの粒）。
