@@ -21,7 +21,7 @@ def chk(n, ok, v=''):
 CITIES = {  # 接頭辞: (ページ, 置き場の場所ID2つ, 都市の背景, 品物のことば)
     'nyc': ('newyork', ['nycafe', 'nyshop'], 'newyork-street-v1.png', 'cd'),
     'bkk': ('bangkok', ['kpier', 'kcafe'], 'bangkok-street-v1.png', 'gem'),
-    'rom': ('rome', ['mcafe', 'mshop'], 'rome-street-v2.png', 'piano bar'),
+    'rom': ('rome', ['mcafe', 'mshop'], 'rome-street.png', 'piano bar'),
     'lon': ('london', ['ucafe', 'ushop'], 'london-street-v1.png', 'ticket'),
     'ath': ('athens', ['acafe', 'ashop'], 'athens-street-v2.png', 'flower'),
     'zur': ('zurich', ['zcafe', 'zshop'], 'zurich-street-v1.png', 'bag')}

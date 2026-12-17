@@ -27,7 +27,7 @@ chk('A: 生成物に v1 背景への参照が残っていない', re.search(r"ro
 BGMAP = {'rombag': 'arrival', 'rominfo': 'arrival', 'romtaxi': 'arrival', 'romtrain': 'arrival', 'romcafe': 'street', 'romshop': 'street', 'romhotel': 'hotel', 'romdtick': 'departure', 'romdplat': 'departure', 'romdtrain': 'departure'}
 for k, n in BGMAP.items():
     m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, rom)
-    chk('A: %s の背景は rome-%s-v2.png' % (k, n), m is not None and m.group(1) == 'rome-%s-v2.png' % n, m.group(1) if m else None)
+    chk('A: %s の背景は rome-%s-v2.png' % (k, n), m is not None and m.group(1) == ('rome-street.png' if n == 'street' else 'rome-%s-v2.png' % n), m.group(1) if m else None)   # 2026-12-17: 通りは完成背景 rome-street.png に差し替え
 def art(k): return re.search(r"ART\.%s=\{[^\n]*" % k, rom).group(0)
 chk('A: 発車標の別素材は、発車標の場面にだけ重ねる(fx strip・(714,142)・420x240・2コマ)', 'rome-departure-board-strip.png' in art('romdplat') and 'x:714,y:142,fw:420,fh:240,n:2' in art('romdplat') and all('board-strip' not in art(k) for k in BGMAP if k != 'romdplat'))
 # ---------- B. 台本 ----------
