@@ -1732,6 +1732,9 @@ def frm(d, code):
 
 def sub(pref): return dict((k, v) for k, v in dl.items() if k.startswith(pref))
 KBASE = "K.fountain=K.hall;K.safari=K.ahlan;K.marina=K.s34;K.beach=K.costa;"
+# 2026-12-17: 移動音(Snd の中に入れる版。音を出す口は Snd の AC・master・on。音量は「おんがく」のつまみ(PREF.bgm)に合わせる)
+MOVESND_SND = _rd('movesnd.js') + ("\nvar MOVE241=makeMove241({ac:function(){return on?(AC||(init()?AC:null)):null},out:function(){return master},on:function(){return on},"
+    "vol:function(){var b=70;try{if(typeof PREF!=='undefined'&&PREF&&typeof PREF.bgm==='number')b=PREF.bgm}catch(e){}return Math.max(0,Math.min(1.5,b/70))}});\n")
 REC = "b.appendChild(s4);\n $m('setView').hidden=false;"
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
@@ -2078,6 +2081,8 @@ def ja223_patches(o):
 def common(o, tz):
     # ---- タスク231: マップの音楽の部品(メロディ・低音・楽器)を全ページの Snd に入れる。都市の K は MM231.k で作る ----
     o = rep(o, KBASE, KBASE + MM231.js())
+    # ---- 2026-12-17: 移動音(タクシー・電車・路面電車・バス・船・歩き)。環境音(amb236)とは別の層。部品は movesnd.js(Snd の中に入れ、Snd.move で使う) ----
+    o = rep(o, KBASE, KBASE + MOVESND_SND)
     # ---- タスク140: 絵(art.js)が無い場面のドットのルルも、声が出ている間は光る ----
     o = rep(o, "sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);", "pxLit('lulu',ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);sp2(ab?BUDDYAB:BUDDYMAP,ab?BPALAB:BPAL,lx,by,4);")
     o = rep(o, "function drawFront(){", "function pxLit(who,map,pal,x,y,px){\n if(!(typeof SPK!=='undefined'&&SPK.lit(who)))return;\n var k=.5+.5*Math.sin(t*6.2832/1.6),yl={},q,LC=typeof ARTLITC!=='undefined'?ARTLITC:{col:'#ffe600',spread:1.25};for(q in pal)yl[q]=LC.col;\n c.save();c.globalAlpha=.55+.45*k;c.shadowColor=LC.col;c.shadowBlur=(6+6*k)*LC.spread;[[2,0],[-2,0],[0,2],[0,-2]].forEach(function(d){sp2(map,yl,x+d[0],y+d[1],px)});c.restore()}\nfunction drawFront(){")
@@ -2121,6 +2126,7 @@ def common(o, tz):
     o = rep(o, "return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat};",
             "function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}\n"
             " return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};")
+    o = rep(o, "return {go:go,duck:duck,fx:fx,", "return {move:MOVE241,go:go,duck:duck,fx:fx,")   # 2026-12-17: Snd.move(移動音)
     # ---- 場面の絵は枠なし・フルブリード(タスク028): 画面の横と上にぴったり。会話欄とカンペは下のまま ----
     o = rep(o, '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>',
             '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>\n      <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>')
@@ -2970,6 +2976,9 @@ print('clw244 ipa ->', len(_n244), 'pages, words', min(_n244), '-', max(_n244))
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*TRIPJS-BEGIN*/'), _w.index('/*TRIPJS-END*/')
 _w = _w[:_i] + '/*TRIPJS-BEGIN*/' + _rd('trip.js') + _w[_j:]
+# 2026-12-17: 飛ぶ画面の移動音(離陸・巡航・着陸)。世界マップは Snd を持たないので、このページの ac()/sndOn() に つなぐ
+_i, _j = _w.index('/*MOVESND-BEGIN*/'), _w.index('/*MOVESND-END*/')
+_w = _w[:_i] + '/*MOVESND-BEGIN*/' + _rd('movesnd.js') + "\nvar MV241=makeMove241({ac:function(){return ac()},out:function(a){return a.destination},on:sndOn,vol:function(){return 1}});\n" + _w[_j:]
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*CHANTJS-BEGIN*/'), _w.index('/*CHANTJS-END*/')
