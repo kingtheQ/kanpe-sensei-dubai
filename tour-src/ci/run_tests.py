@@ -262,7 +262,7 @@ def cmd_shard(a):
         to = int(min(to, left))
         r = run_one(t, to, logdir)
         tries = [r['status']]
-        if r['status'] == 'fail' and a.retries > 0 and name not in known:   # 時間切れはやり直さない(時間がかかるだけ)
+        if r['status'] == 'fail' and a.retries > 0 and name not in known and r['sec'] < 300:   # 時間切れと、5分以上かかって落ちたものはやり直さない(時間がかかるだけ)
             r2 = run_one(t, to, logdir)
             tries.append(r2['status'])
             if r2['status'] == 'pass':
