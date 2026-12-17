@@ -8,7 +8,7 @@
 確認すること:
  (1) 素材: 10枚が 1536×960・画素が同梱素材(webp)と同一(png に変換しただけ)
  (2) 対応表: 借り物だった14場面が専用の背景を指す(build.py の _RID → 生成物の artIdFor → ART の bg)。残りの通りの場面(8)は rome-street のまま。使わない話者の旧い登録が残っていない
- (3) 大きさ・床: 背景ごとの倍率 ARTBG253 の f(0.75〜1.3・理由つき)・基準物÷キングの身長(298×f)が決めた範囲(外れる3枚は理由つき)・足もとは背景ごとに1本
+ (3) 大きさ・床: 背景ごとの倍率 ARTBG253 の f(0.75〜1.3・理由つき)・基準物÷キングの身長(298×f)が決めた範囲(外れる4項目は理由つき)・足もとは背景ごとに1本
  (4) 画面(ヘッドレス Chrome): 14場面すべてで 背景が無加工で出る・読み込み失敗なし・ふたりは後ろ姿・キングの高さ=298×f・足もとが床の線(±10px)・話し相手は前向きでふたりの150〜260px先・
      カウンター越しの係員の頭は120px以下・#sceneA は pixelated・JS エラーなし
 実機(スマホ)の見え方・マイクは確認できない(未確認)。"""
@@ -88,22 +88,23 @@ chk('足もと: キング・ルル・話し相手の by が背景ごとの床の
 tab = art[art.index('var ARTBG253'):]; tab = tab[:tab.index('};')]
 F = {b: float(f) for b, f in re.findall(r"'([\w.-]+\.png)':\{f:([\d.]+)", tab)}
 W = {b: w for b, w in re.findall(r"'([\w.-]+\.png)':\{f:[\d.]+,(?:hz:\d+,)?w:'([^']*)'", tab)}
-EXPF = {'rome-mouth.png': 1.1, 'rome-underground.png': .75, 'rome-keyhole.png': 1.3, 'rome-market.png': 1.1, 'rome-trevi.png': .75, 'rome-terrace.png': .8, 'rome-bar.png': 1.3}   # 書かない2枚(forum・breakfast・metro)は 1.0
-chk('倍率 f: 決めた値(mouth 1.1・underground .75・keyhole 1.3・market 1.1・trevi .75・terrace .8・bar 1.3。forum・breakfast・metro は 1.0=書かない)・すべて 0.75〜1.3・理由(w)つき',
+EXPF = {'rome-mouth.png': 1.1, 'rome-underground.png': .75, 'rome-keyhole.png': 1.3, 'rome-market.png': 1.1, 'rome-trevi.png': .75, 'rome-terrace.png': .8, 'rome-bar.png': 1.1}   # 書かない2枚(forum・breakfast・metro)は 1.0
+chk('倍率 f: 決めた値(mouth 1.1・underground .75・keyhole 1.3・market 1.1・trevi .75・terrace .8・bar 1.1。forum・breakfast・metro は 1.0=書かない)・すべて 0.75〜1.3・理由(w)つき',
     all(F.get(b) == f and W.get(b) for b, f in EXPF.items()) and all(b not in F for b in ['rome-forum-sunset.png', 'rome-breakfast.png', 'rome-metro.png']) and all(.75 <= f <= 1.3 for f in F.values() if True), (F, list(W)))
-# 基準物の高さ÷キングの身長(298×f)。範囲(タスク253の表): ドア1.2〜1.9・カウンター/売り台/改札機0.45〜0.80・テーブル/壁0.30〜0.55。外れる3枚は理由つき
+# 基準物の高さ÷キングの身長(298×f)。範囲(タスク253の表): ドア1.2〜1.9・カウンター/売り台/改札機0.45〜0.80・テーブル/壁0.30〜0.55。外れる4項目は理由つき
 REF = [('rome-mouth.png', 'ドア', 620, 1.2, 1.9), ('rome-underground.png', '奥のアーチの通路', 240, 1.2, 1.9), ('rome-keyhole.png', '鍵穴の大扉(上が見切れる)', 800, 1.2, 1.9), ('rome-market.png', '売り台', 205, .45, .80),
        ('rome-forum-sunset.png', '石積みの低い壁', 125, .30, .55), ('rome-trevi.png', '泉の縁', 50, .30, .55), ('rome-terrace.png', 'テーブル', 85, .30, .55), ('rome-terrace.png', '手すり', 120, .30, .80),
        ('rome-breakfast.png', '手前のテーブル', 150, .30, .55), ('rome-bar.png', 'カウンター', 240, .45, .80), ('rome-bar.png', 'スツール', 185, .30, .55), ('rome-metro.png', '改札機の本体', 180, .45, .80)]
 EXC = {('rome-underground.png', '奥のアーチの通路'): '通路が低い(約240px)。倍率の下限 0.75 でも 1.07(これ以上はちび化)',
        ('rome-keyhole.png', '鍵穴の大扉(上が見切れる)'): '巨大な門(高さ800px超)。倍率の上限 1.3 でも 2.07(これ以上は巨大化)',
+       ('rome-bar.png', 'スツール'): 'カウンター越しの係員の頭(120px以下)をキングの0.75倍以上に保つ倍率の上限(1.12)に合わせたため、スツールは0.56(基準の上限0.55をわずかに超える)',
        ('rome-trevi.png', '泉の縁'): '縁が低い(約50px)。倍率の下限 0.75 でも 0.22(これ以上はちび化)'}
 badr = []
 for b, nm, h, lo, hi in REF:
     f = F.get(b, 1.0); r = h / (298.0 * f)
     if not (lo <= r <= hi) and (b, nm) not in EXC: badr.append((b, nm, round(r, 2), f))
     if (b, nm) in EXC and (lo <= r <= hi): badr.append((b, nm, '例外のはずが範囲内', round(r, 2)))
-chk('キングの身長(298×f)に対する基準物の高さが決めた範囲(12項目。範囲外の3つは理由つきの例外で、倍率が上限・下限にある)', not badr, badr)
+chk('キングの身長(298×f)に対する基準物の高さが決めた範囲(12項目。範囲外の4つは理由つきの例外で、倍率が上限・下限にある)', not badr, badr)
 
 # ---- (4) 画面 ----
 from playwright.sync_api import sync_playwright

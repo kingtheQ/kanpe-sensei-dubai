@@ -8120,7 +8120,7 @@ ART.romforum={bg:'rome-forum-sunset.png',mode:'wide',dep:{lulu:{n:'hall-lulu-bac
 ART.romtrevi={bg:'rome-trevi.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{m_coin:{n:'t-woman-hijab-front',x:1060,by:905,sw:79},m_coin2:{n:'o-front-woman-blonde-suit',x:1060,by:905,sw:70}}}};
 ART.romterrace={bg:'rome-terrace.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:548,by:905},npcS:{m_terrace:{n:'o-front-woman-blonde-coat',x:820,by:905,sw:70}}}};
 ART.rombfast={bg:'rome-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:460,by:900},king:{n:'hall-king-back',x:600,by:900},npcS:{m_bfast:{n:'o-front-woman-blonde-suit',x:860,by:900,sw:70},m_checkout:{n:'w-front-man-suit-1',x:860,by:900,sw:70}}}};
-ART.rombar={bg:'rome-bar.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},clerk:{x:800,top:536,clip:640,zs:{m_barista:.81,m_bar2:.81}},npcS:{m_barista:'o-front-woman-blonde-suit',m_bar2:'o-front-woman-blonde-coat'},bubble:{x:800,y:454}}};
+ART.rombar={bg:'rome-bar.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},clerk:{x:800,top:536,clip:640,zs:{m_barista:.95,m_bar2:.95}},npcS:{m_barista:'o-front-woman-blonde-suit',m_bar2:'o-front-woman-blonde-coat'},bubble:{x:800,y:454}}};
 ART.rommetro={bg:'rome-metro.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:905},king:{n:'hall-king-back',x:780,by:905},npcS:{m_metro:{n:'o-front-officer-green-1',x:1060,by:905,sw:70}}}};
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
@@ -8452,7 +8452,7 @@ var ARTBG253={
  'rome-market.png':{f:1.1,w:'2026-12-17 完成背景。屋台の売り台(高さ約205px・幅広)に対して少し小さい(売り台÷キング=0.69→0.63)'},
  'rome-trevi.png':{f:.75,w:'2026-12-17 完成背景。泉の縁(高さ約50px)に対して大きい(縁÷キング=0.17→0.22。倍率の下限 0.75 まで。壁龕の像は約150px)'},
  'rome-terrace.png':{f:.8,w:'2026-12-17 完成背景。テラスのテーブル(高さ約85px)と手すり(約120px)に対して大きい(テーブル÷キング=0.29→0.36)'},
- 'rome-bar.png':{f:1.3,w:'2026-12-17 完成背景。バーのカウンター(高さ約240px)とスツール(約185px)に対して小さい(カウンター÷キング=0.81→0.62)'},
+ 'rome-bar.png':{f:1.1,w:'2026-12-17 完成背景。バーのカウンター(高さ約240px)に対して小さい(カウンター÷キング=0.81→0.73)。倍率はカウンター越しの係員の頭(120px以下)がキングの0.75倍以上に収まる上限(1.12)に合わせた(タスク237)。スツール(約185px)は0.56で、基準の上限0.55をわずかに超える例外'},
  'athens-acropolis-entrance.png':{f:.8,w:'入口の大扉の開口(高さ約315px)に対して大きい(扉÷キング=1.06→1.3)'},
  'athens-anafiotika.png':{f:.75,w:'白い家の青い戸口(高さ約165px)と鉢植えに対して大きい(戸口÷キング=0.55。倍率の下限 0.75 まで)'},
  'athens-lycabettus-sunset.png':{f:.85,w:'丘の見晴らしの手すり壁(高さ約110px)に対して大きい(壁÷キング=0.37→0.43)'},
