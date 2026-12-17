@@ -70,9 +70,12 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.route(URL, hooked); pg.goto(base + '/tour/frankfurt/index.html?check=1'); pg.wait_for_timeout(1000)
     ids = pg.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
-    chk('MODES の場所に10場面すべてがある', sorted(set(ids)) == sorted(ALL), ids)
+    VOL1217 = set(['fra_bakery_2', 'fra_tram_ticket', 'fra_tram_lost', 'fra_kleinmarkt_1', 'fra_kleinmarkt_wurst', 'fra_kleinmarkt_cheese', 'fra_sachs_apple', 'fra_sachs_gruene', 'fra_sachs_neighbor', 'fra_sachs_bill', 'fra_hotel_breakfast', 'fra_hotel_checkout'])   # 2026-12-17 フランクフルト増量: 差替12(寄り道8は fra_x_*)。10場面のほかに足された
+    EXTRA = VOL1217 | set(i for i in ids if i.startswith('fra_x_') or i.startswith('fra_sch_'))
+    chk('MODES の場所に10場面すべてがある。増量で足した差替・寄り道・英語スクールのほかに余計な場面がない', set(ALL) <= set(ids) and set(ids) - set(ALL) == EXTRA and len(set(i for i in ids if i.startswith('fra_x_'))) == 8, sorted(set(ids) ^ set(ALL))[:8])
     cnt = pg.evaluate("(function(){var M=window.__T.MODES,o={};Object.keys(M).forEach(function(k){var s={};M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){s[v]=1})});o[k]=Object.keys(s).length});return o})()")
-    chk('モードごとの場面数 到着4・街3・出発3', sorted(cnt.values()) == [3, 3, 4], cnt)
+    nm = pg.evaluate("(function(){var M=window.__T.MODES,o={};Object.keys(M).forEach(function(k){o[k]=M[k].p.length});return o})()")
+    chk('モードごとの場所の数 到着4・街3・出発3(増量後も同じ。寄り道は6か所で別のモード opt)', (nm.get('arr'), nm.get('city'), nm.get('dep'), nm.get('opt')) == (4, 3, 3, 6) and cnt.get('dep') == 3, (nm, cnt))
     ctx.close()
     for path in ['/tour/index.html', '/tour/athens/index.html', '/tour/frankfurt/index.html', '/world/index.html']:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + path); pg.wait_for_timeout(900)

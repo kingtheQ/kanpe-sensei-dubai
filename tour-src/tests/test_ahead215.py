@@ -71,6 +71,7 @@ REVIEWED = {
     'rom_trat_bill': ('seq', 'mcafe', 'rom_cafe1'),                           # 2026-12-16 ローマ増量: 「It was very delicious」食べたあとの会計。mcafe は rom_cafe1→trat_1(注文)→neighbor→trat_bill(会計) の順(seq=1)
     'rom_hotel_checkout': ('seq', 'mhotel', 'rom_hotel1'),                     # 2026-12-16 ローマ増量: 「Did you enjoy your stay?」チェックアウト。ホテルは rom_hotel1(チェックイン)→朝食→チェックアウト の順(seq=1)
     'rom_trat_neighbor': ('ok', '「昨日同じのを食べた」はとなりの旅行者自身の話。「前に一度来た」はプレイヤーが選ぶ自己紹介(ローマが2回目か)で、ゲームの中の出来事ではない'),
+    'fra_sachs_neighbor': ('ok', '「チューリッヒから電車で来た」は前の都市の話(ルート順で必ず済んでいる。フランクフルトの到着は鉄道だけ)'),   # 2026-12-17 フランクフルト増量
     'hnl_cafe1': ('ok', '「Did you make one?」は予約をしたかの質問(答えは「いいえ」「知らなかった」)'),
     'hnl_hotel1': ('ok', '「stayed in many hotels on this trip」は前の都市のホテル(ルート順で済んでいる)'),
     'syd_shop1': ('ok', '「been to many souvenir shops on this trip」は前の都市(ルート順で済んでいる)'),

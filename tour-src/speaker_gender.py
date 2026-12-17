@@ -516,6 +516,26 @@ SPEAKER_ART = {
     'fra:f_ticket': 'n145h56-f_ticket',
     'fra:f_pax': 'n145h56-f_pax',
     'fra:f_conductor': 'n145h56-f_conductor',
+    'fra:f_baker2': 'o-front-woman-blonde-suit',   # 2026-12-17 フランクフルト増量
+    'fra:f_machine': 't-woman-hijab-front',   # 2026-12-17 フランクフルト増量
+    'fra:f_lost': 'w-front-man-suit-1',   # 2026-12-17 フランクフルト増量
+    'fra:f_fruit': 'w-front-man-dashiki',   # 2026-12-17 フランクフルト増量
+    'fra:f_wurst': 'o-front-woman-blonde-coat',   # 2026-12-17 フランクフルト増量
+    'fra:f_cheese': 't-woman-hijab-front',   # 2026-12-17 フランクフルト増量
+    'fra:f_tavern': 'w-front-man-suit-1',   # 2026-12-17 フランクフルト増量
+    'fra:f_gruene': 'o-front-woman-blonde-suit',   # 2026-12-17 フランクフルト増量
+    'fra:f_bench': 'o-front-woman-blonde-coat',   # 2026-12-17 フランクフルト増量
+    'fra:f_tbill': 'w-front-man-dashiki',   # 2026-12-17 フランクフルト増量
+    'fra:f_bfast': 't-woman-hijab-front',   # 2026-12-17 フランクフルト増量
+    'fra:f_checkout': 'w-front-man-suit-1',   # 2026-12-17 フランクフルト増量
+    'fra:f_square': 't-safari-front',   # 2026-12-17 フランクフルト増量
+    'fra:f_stand': 'w-front-man-dashiki',   # 2026-12-17 フランクフルト増量
+    'fra:f_bridge': 'o-front-woman-blonde-coat',   # 2026-12-17 フランクフルト増量
+    'fra:f_goethe': 'o-front-woman-blonde-suit',   # 2026-12-17 フランクフルト増量
+    'fra:f_museum': 'w-front-man-suit-1',   # 2026-12-17 フランクフルト増量
+    'fra:f_tower': 'o-front-officer-blue',   # 2026-12-17 フランクフルト増量
+    'fra:f_deck': 't-backpacker-front',   # 2026-12-17 フランクフルト増量
+    'fra:f_night': 'o-front-woman-blonde-suit',   # 2026-12-17 フランクフルト増量
     'hnl:h_agri': 'n150h56-h_agri',
     'hnl:h_bagst': 'n150h56-h_bagst',
     'hnl:h_lei': 'n150h56-h_lei',
@@ -844,6 +864,26 @@ SPEAKER_CODE = {
     'zur:z_choc2': ('f', 'v'),
     'zur:z_cheese': ('m', 'v'),
     'zur:z_quiet': ('m', 'v'),
+    'fra:f_baker2': ('f', 'v'),
+    'fra:f_machine': ('f', 'v'),
+    'fra:f_lost': ('m', 'v'),
+    'fra:f_fruit': ('m', 'v'),
+    'fra:f_wurst': ('f', 'v'),
+    'fra:f_cheese': ('f', 'v'),
+    'fra:f_tavern': ('m', 'v'),
+    'fra:f_gruene': ('f', 'v'),
+    'fra:f_bench': ('f', 'v'),
+    'fra:f_tbill': ('m', 'v'),
+    'fra:f_bfast': ('f', 'v'),
+    'fra:f_checkout': ('m', 'v'),
+    'fra:f_square': ('m', 'v'),
+    'fra:f_stand': ('m', 'v'),
+    'fra:f_bridge': ('f', 'v'),
+    'fra:f_goethe': ('f', 'v'),
+    'fra:f_museum': ('m', 'v'),
+    'fra:f_tower': ('f', 'v'),
+    'fra:f_deck': ('m', 'v'),
+    'fra:f_night': ('f', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),
