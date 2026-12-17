@@ -79,6 +79,21 @@
 "old": false,
 "sha1": "b90e9b8a1c9313f7"
 },
+"n1217h107-z_checkout": {
+"g": "m",
+"old": false,
+"sha1": "5ef20ea63c7f0797"
+},
+"n1217h107-z_choc": {
+"g": "f",
+"old": false,
+"sha1": "a0f6321e907f4fc7"
+},
+"n1217h107-z_watch": {
+"g": "m",
+"old": false,
+"sha1": "61e31be5ce513a95"
+},
 "n1217h116-f_machine": {
 "g": "f",
 "old": false,
@@ -124,6 +139,16 @@
 "old": false,
 "sha1": "e6b2f7d6556c9708"
 },
+"n1217h116-z_alley": {
+"g": "m",
+"old": false,
+"sha1": "8f77242777bf9c1e"
+},
+"n1217h116-z_lake": {
+"g": "f",
+"old": false,
+"sha1": "aeea587014deb3b0"
+},
 "n1217h118-f_checkout": {
 "g": "m",
 "old": false,
@@ -159,6 +184,16 @@
 "old": false,
 "sha1": "e8de42aa31bddad3"
 },
+"n1217h118-z_choc2": {
+"g": "f",
+"old": false,
+"sha1": "e542e47c92e8fa76"
+},
+"n1217h118-z_lindt": {
+"g": "m",
+"old": false,
+"sha1": "9c2a7fe7f3421a0f"
+},
 "n1217h119-f_baker2": {
 "g": "f",
 "old": false,
@@ -174,10 +209,45 @@
 "old": false,
 "sha1": "86ff82c36a8b8f40"
 },
+"n1217h123-z_boat": {
+"g": "m",
+"old": false,
+"sha1": "83fb9671b686da6f"
+},
+"n1217h123-z_frau": {
+"g": "f",
+"old": false,
+"sha1": "145d78483ba9ebf4"
+},
+"n1217h123-z_linden": {
+"g": "m",
+"old": false,
+"sha1": "26ecbedcaf2031fb"
+},
 "n1217h131-f_deck": {
 "g": "m",
 "old": false,
 "sha1": "3ac7fa9c8747d270"
+},
+"n1217h131-z_gross": {
+"g": "f",
+"old": false,
+"sha1": "1aeb88fdb577018c"
+},
+"n1217h131-z_lost": {
+"g": "m",
+"old": false,
+"sha1": "4aea45de2dd4a7b0"
+},
+"n1217h131-z_zone": {
+"g": "f",
+"old": false,
+"sha1": "d50ac0eeccfac32c"
+},
+"n1217h152-z_cheese": {
+"g": "m",
+"old": false,
+"sha1": "676b5df73ed4d26f"
 },
 "n1217h154-f_goethe": {
 "g": "f",
@@ -208,6 +278,11 @@
 "g": "m",
 "old": false,
 "sha1": "7f6b5559acc938f9"
+},
+"n1217h170-z_quiet": {
+"g": "f",
+"old": false,
+"sha1": "89d42ef5f8d4564e"
 },
 "n1217h185-f_bench": {
 "g": "f",
@@ -248,6 +323,26 @@
 "g": "f",
 "old": false,
 "sha1": "44550fc268be1a25"
+},
+"n1217h193-z_bfast": {
+"g": "f",
+"old": false,
+"sha1": "00a4bb690ecebb60"
+},
+"n1217h193-z_fbill": {
+"g": "f",
+"old": false,
+"sha1": "cec7c57acea17b6c"
+},
+"n1217h193-z_fneigh": {
+"g": "f",
+"old": false,
+"sha1": "cc1c1de3d4867360"
+},
+"n1217h193-z_fondue": {
+"g": "m",
+"old": false,
+"sha1": "95b592601610d467"
 },
 "n1217h201-m_keyhole": {
 "g": "m",

@@ -1109,3 +1109,6 @@
 
 ## 2026-12-17 フランクフルト人物20人を設置
 キング作成の完成素材20人を `tour-src/art/prep_fra_chars1217.py` で切り抜き・縮小して設置(元絵 `tour-src/art/fra1217-src/`)。02・15・19は人物だけ、09はベンチごと。テスト `tour-src/tests/test_fra_chars1217.py`(99項目)・コンタクトシート `tests/fra_chars_sheet.py`。報告 `docs/pm/deliverables/fra-chars-report-v1.md`。ビルドは cmudict を入れない状態で行うとコミット済みの生成ページと一致する。
+
+## 2026-12-17 チューリッヒ人物19人を設置
+キング作成の完成素材19人を `tour-src/art/prep_zur_chars1217.py` で切り抜き・縮小して設置(元絵 `tour-src/art/zur1217-src/`)。人物だけ切り取り(机・券売機・手すり・椅子などを除去)、04 は座る椅子の一部つき。テスト `tour-src/tests/test_zur_chars1217.py`(97項目)・コンタクトシート `tour-src/tests/zur_chars_sheet.py`。報告 `docs/pm/deliverables/zur-chars-report-v1.md`。声の性別を絵に合わせて5人変更。生成ページは cmudict なしでビルドした状態。
