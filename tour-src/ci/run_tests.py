@@ -1,0 +1,321 @@
+# -*- coding: utf-8 -*-
+"""全テストを GitHub Actions で回すための実行役(ブラウザのテストも含む)。
+
+使い方(リポジトリの一番上で):
+  python3 tour-src/ci/run_tests.py --list                     # 回すテストの一覧
+  python3 tour-src/ci/run_tests.py --shard 3 --of 20 --out ci-results
+                                                               # 20分割の3つめを回す(結果は ci-results/shard-03.json)
+  python3 tour-src/ci/run_tests.py --report ci-results        # 全分割の結果を合わせて、既知の失敗と見比べる
+  python3 tour-src/ci/run_tests.py --only test_x.py test_y.py # 指定したテストだけ回す(手元用)
+
+決まり:
+- テストは 1本ずつ別のプロセスで起動する(いままでどおり `python3 tour-src/tests/test_x.py`)。
+  終了コード 0 なら成功、0 以外・時間切れなら失敗。終了コードを返さない古いテスト(sys.exit を書いていない)は、
+  出力に「NG  」(chk の書式)で始まる行があれば失敗として扱う。
+- 失敗したテストは 1回だけやり直す(時間切れと既知の失敗はやり直さない)。やり直しで通れば「不安定」(失敗には数えない・一覧に出す)。
+- 既知の失敗は tour-src/ci/known_failures.json。ここに載っているテストが落ちても CI は赤くしない。
+  載っていないテストが落ちたら「新しい失敗」で CI を赤くする。載っているのに通ったら「直った」と出す
+  (一覧から消してよい合図。消すまでは赤くしない)。
+- 分割は tour-src/ci/timings.json(前回の実行時間)を使い、時間がそろうように分ける。
+  知らないテストはブラウザありなら 90秒、なしなら 10秒 と見積もる。
+鍵・メールアドレスなど個人の情報は使わない・書かない。"""
+import argparse, glob, json, os, re, signal, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CI = os.path.join(ROOT, 'tour-src', 'ci')
+KNOWN = os.path.join(CI, 'known_failures.json')
+TIMINGS = os.path.join(CI, 'timings.json')
+# python のテスト以外に回すもの(名前 → コマンド)。名前は一覧・既知の失敗で使う
+EXTRA = {
+    'relay/test/worker.test.mjs': ['node', 'relay/test/worker.test.mjs'],
+    'lab/asr-ternary/test_align.js': ['node', 'test_align.js'],
+}
+EXTRA_CWD = {'lab/asr-ternary/test_align.js': 'lab/asr-ternary'}
+DEFAULT_TIMEOUT = 420   # 1本の時間切れ(秒)。timings.json の "timeout" で1本ずつ変えられる
+NG_LINE = re.compile(r'^NG  ', re.M)   # chk() の書式「NG  名前」
+
+
+def discover():
+    py = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, 'tour-src', 'tests', 'test_*.py')))
+    return py + sorted(k for k in EXTRA if os.path.exists(os.path.join(ROOT, k)))
+
+
+def short(t):
+    """一覧・既知の失敗で使う名前。tour-src/tests/ の下はファイル名だけ"""
+    return os.path.basename(t) if t.startswith('tour-src/tests/') else t
+
+
+def load(path, default):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return default
+
+
+def uses_browser(t):
+    if not t.endswith('.py'):
+        return False
+    try:
+        s = open(os.path.join(ROOT, t), encoding='utf-8').read()
+    except OSError:
+        return False
+    return 'playwright' in s or 'chromium' in s or 'harness' in s
+
+
+def sets_exit(t):
+    """終了コードで結果を返すテストか(sys.exit / SystemExit を書いている)"""
+    if not t.endswith('.py'):
+        return True
+    try:
+        s = open(os.path.join(ROOT, t), encoding='utf-8').read()
+    except OSError:
+        return True
+    return 'sys.exit' in s or 'SystemExit' in s
+
+
+def estimate(t, tim):
+    e = tim.get('tests', {}).get(short(t))
+    if e and e.get('sec'):
+        return float(e['sec'])
+    return 90.0 if uses_browser(t) else 10.0
+
+
+def partition(tests, n, tim):
+    """長いものから順に、いちばん空いている分割へ入れる(決まった順で、何度やっても同じ結果)"""
+    bins = [[0.0, i, []] for i in range(n)]
+    for t in sorted(tests, key=lambda t: (-estimate(t, tim), t)):
+        b = min(bins, key=lambda b: (b[0], b[1]))
+        b[0] += estimate(t, tim)
+        b[2].append(t)
+    return [sorted(b[2]) for b in bins], [b[0] for b in bins]
+
+
+def run_one(t, timeout, logdir):
+    if t in EXTRA:
+        cmd, cwd = EXTRA[t], os.path.join(ROOT, EXTRA_CWD.get(t, '.'))
+    else:
+        cmd, cwd = [sys.executable, t], ROOT
+    env = dict(os.environ, PYTHONUNBUFFERED='1', PYTHONDONTWRITEBYTECODE='1')
+    t0 = time.time()
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, start_new_session=True)
+    try:
+        out, _ = p.communicate(timeout=timeout)
+        rc, status = p.returncode, None
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        out, _ = p.communicate()
+        rc, status = None, 'timeout'
+    dur = time.time() - t0
+    text = out.decode('utf-8', 'replace')
+    if status is None:
+        if rc != 0:
+            status = 'fail'
+        elif not sets_exit(t) and NG_LINE.search(text):
+            status = 'fail'   # 終了コードを返さない古いテストの「NG  」行
+        else:
+            status = 'pass'
+    os.makedirs(logdir, exist_ok=True)
+    with open(os.path.join(logdir, short(t).replace('/', '__') + '.log'), 'a', encoding='utf-8') as f:
+        f.write('$ %s  (cwd=%s)\n' % (' '.join(cmd), os.path.relpath(cwd, ROOT)))
+        f.write(text)
+        f.write('\n[%s] rc=%s %.1fs\n\n' % (status, rc, dur))
+    return {'status': status, 'rc': rc, 'sec': round(dur, 1), 'tail': text.strip().splitlines()[-15:]}
+
+
+def classify(name, status, known):
+    """status: pass / fail / timeout / flaky → 分類"""
+    k = name in known
+    if status == 'pass':
+        return 'fixed' if k else 'pass'
+    if status == 'flaky':
+        return 'flaky'
+    return 'known' if k else 'new'
+
+
+def gh_escape(s):
+    return s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+
+def summary(md):
+    p = os.environ.get('GITHUB_STEP_SUMMARY')
+    if p:
+        with open(p, 'a', encoding='utf-8') as f:
+            f.write(md + '\n')
+    else:
+        print(md)
+
+
+LABEL = {'pass': '成功', 'new': '新しい失敗', 'known': '既知の失敗', 'fixed': '直った(既知の失敗の一覧から消せる)', 'flaky': '不安定(やり直しで成功)'}
+
+
+def cmd_shard(a):
+    tests = discover()
+    if a.only:
+        want = set(a.only)
+        tests = [t for t in tests if t in want or short(t) in want]
+        parts = [tests]
+        k = 1
+    else:
+        parts, _ = partition(tests, a.of, load(TIMINGS, {}))
+        k = a.shard
+    mine = parts[k - 1]
+    tim = load(TIMINGS, {}).get('tests', {})
+    known = load(KNOWN, {}).get('tests', {})
+    logdir = os.path.join(a.out, 'logs')
+    res = {}
+    t_start = time.time()
+    print('分割 %d/%d: %d本' % (k, a.of, len(mine)), flush=True)
+    for i, t in enumerate(mine, 1):
+        name = short(t)
+        to = int(tim.get(name, {}).get('timeout', DEFAULT_TIMEOUT))
+        print('::group::[%d/%d] %s' % (i, len(mine), name), flush=True)
+        r = run_one(t, to, logdir)
+        tries = [r['status']]
+        if r['status'] == 'fail' and a.retries > 0 and name not in known:   # 時間切れはやり直さない(時間がかかるだけ)
+            r2 = run_one(t, to, logdir)
+            tries.append(r2['status'])
+            if r2['status'] == 'pass':
+                r = dict(r2, status='flaky')
+        r['tries'] = tries
+        r['class'] = classify(name, r['status'], known)
+        res[name] = r
+        print('\n'.join(r['tail']))
+        print('::endgroup::')
+        print('%-9s %-48s %6.1fs %s' % (r['status'].upper(), name, r['sec'], LABEL[r['class']]), flush=True)
+        if r['class'] == 'new':
+            msg = '新しい失敗(%s)。最後の出力:\n' % ('時間切れ %d秒' % to if r['status'] == 'timeout' else '終了コード %s' % r['rc']) + '\n'.join(r['tail'][-8:])
+            print('::error file=%s,title=新しい失敗 %s::%s' % (t, name, gh_escape(msg)))
+        elif r['class'] == 'fixed':
+            print('::notice file=%s,title=直った %s::既知の失敗の一覧に載っているが今回は通った。tour-src/ci/known_failures.json から消してよい。' % (t, name))
+        elif r['class'] == 'flaky':
+            print('::warning file=%s,title=不安定 %s::1回目は失敗、やり直しで成功。' % (t, name))
+    # テストがリポジトリのファイルを書き換えていないか
+    dirty = subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    dirty = [d for d in dirty if not d[3:].startswith(os.path.relpath(a.out, ROOT))]
+    out = {'shard': k, 'of': a.of, 'tests': res, 'sec': round(time.time() - t_start, 1), 'dirty': dirty, 'planned': [short(t) for t in mine]}
+    os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, 'shard-%02d.json' % k), 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    cnt = {}
+    for r in res.values():
+        cnt[r['class']] = cnt.get(r['class'], 0) + 1
+    md = ['### 分割 %d/%d(%d本・%.1f分)' % (k, a.of, len(mine), out['sec'] / 60), '',
+          ' / '.join('%s %d' % (LABEL[c], cnt.get(c, 0)) for c in ['pass', 'new', 'known', 'fixed', 'flaky']), '']
+    bad = sorted(n for n, r in res.items() if r['class'] == 'new')
+    if bad:
+        md += ['**新しい失敗**', ''] + ['- `%s`(%s, %.0f秒)' % (n, res[n]['status'], res[n]['sec']) for n in bad] + ['']
+    if dirty:
+        md += ['テストのあとでリポジトリのファイルが変わっていた: ' + ', '.join('`%s`' % d for d in dirty[:20]), '']
+    summary('\n'.join(md))
+    return 1 if bad else 0
+
+
+def cmd_report(a):
+    tests = [short(t) for t in discover()]
+    known = load(KNOWN, {}).get('tests', {})
+    shards = []
+    for p in sorted(glob.glob(os.path.join(a.report, '**', 'shard-*.json'), recursive=True)):
+        with open(p, encoding='utf-8') as f:
+            shards.append(json.load(f))
+    res = {}
+    for s in shards:
+        res.update(s['tests'])
+    missing = sorted(set(tests) - set(res))
+    by = {}
+    for n, r in res.items():
+        by.setdefault(r['class'], []).append(n)
+    total_sec = sum(r['sec'] for r in res.values())
+    exp_of = shards[0]['of'] if shards else a.of
+    got = sorted(s['shard'] for s in shards)
+    md = ['## テストの結果', '',
+          '| 分類 | 本数 |', '|---|---|']
+    for c in ['pass', 'new', 'known', 'fixed', 'flaky']:
+        md.append('| %s | %d |' % (LABEL[c], len(by.get(c, []))))
+    md += ['| 結果がない(分割が動かなかった等) | %d |' % len(missing), '| 合計(見つけたテスト) | %d |' % len(tests), '',
+           'テスト時間の合計 %.1f分 / 分割 %d個(届いた結果 %d個)' % (total_sec / 60, exp_of, len(shards)), '']
+    if by.get('new'):
+        md += ['### 新しい失敗(CI を赤くしたもの)', '']
+        for n in sorted(by['new']):
+            r = res[n]
+            md.append('- `%s` — %s, %.0f秒: %s' % (n, '時間切れ' if r['status'] == 'timeout' else '終了コード %s' % r['rc'], r['sec'], (r['tail'][-1] if r['tail'] else '')[:160].replace('|', '/')))
+        md.append('')
+    if missing:
+        md += ['### 結果がないテスト', ''] + ['- `%s`' % n for n in missing] + ['']
+    if by.get('fixed'):
+        md += ['### 直った(known_failures.json から消してよい)', ''] + ['- `%s`' % n for n in sorted(by['fixed'])] + ['']
+    if by.get('flaky'):
+        md += ['### 不安定(1回目に失敗・やり直しで成功)', ''] + ['- `%s`' % n for n in sorted(by['flaky'])] + ['']
+    if by.get('known'):
+        md += ['<details><summary>既知の失敗(%d本・CI は赤くしない)</summary>' % len(by['known']), '']
+        md += ['- `%s` — %s' % (n, known.get(n, {}).get('note', '')) for n in sorted(by['known'])] + ['', '</details>', '']
+    stale = sorted(set(known) - set(tests))
+    if stale:
+        md += ['既知の失敗の一覧に、もう無いテストが載っている: ' + ', '.join('`%s`' % n for n in stale), '']
+    md += ['### 分割ごとの時間', '', '| 分割 | 本数 | 分 |', '|---|---|---|']
+    for s in sorted(shards, key=lambda s: s['shard']):
+        md.append('| %d | %d | %.1f |' % (s['shard'], len(s['tests']), s['sec'] / 60))
+    md += ['', '<details><summary>時間の長いテスト(上位20本)</summary>', '']
+    for n, r in sorted(res.items(), key=lambda x: -x[1]['sec'])[:20]:
+        md.append('- `%s` %.0f秒(%s)' % (n, r['sec'], r['status']))
+    md += ['', '</details>']
+    summary('\n'.join(md))
+    # 次の分割のための時間(成果物にする。リポジトリへは人が入れる)
+    old = load(TIMINGS, {}).get('tests', {})
+    newt = {}
+    for n in tests:
+        e = dict(old.get(n, {}))
+        if n in res:
+            e['sec'] = res[n]['sec']
+        if e:
+            newt[n] = e
+    os.makedirs(a.report, exist_ok=True)
+    with open(os.path.join(a.report, 'timings.json'), 'w', encoding='utf-8') as f:
+        json.dump({'note': '前回の実行時間(秒)。分割に使う。timeout は1本の時間切れ(秒)の上書き', 'tests': newt}, f, ensure_ascii=False, indent=1, sort_keys=True)
+    with open(os.path.join(a.report, 'results.json'), 'w', encoding='utf-8') as f:
+        json.dump({n: {k: v for k, v in r.items() if k != 'tail'} for n, r in sorted(res.items())}, f, ensure_ascii=False, indent=1)
+    for n in sorted(by.get('new', [])):
+        print('::error title=新しい失敗::%s' % n)
+    for n in missing:
+        print('::error title=結果がない::%s(分割のジョブが最後まで動かなかった可能性)' % n)
+    if shards and sorted(got) != list(range(1, exp_of + 1)):
+        print('::error title=分割が欠けた::届いた分割 %s / %d' % (got, exp_of))
+    print('成功 %d / 新しい失敗 %d / 既知の失敗 %d / 直った %d / 不安定 %d / 結果なし %d / 合計 %d' % (
+        len(by.get('pass', [])), len(by.get('new', [])), len(by.get('known', [])), len(by.get('fixed', [])), len(by.get('flaky', [])), len(missing), len(tests)))
+    return 1 if (by.get('new') or missing or not shards) else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--list', action='store_true')
+    ap.add_argument('--plan', action='store_true', help='分割の中身と見積もり時間を出す')
+    ap.add_argument('--shard', type=int)
+    ap.add_argument('--of', type=int, default=1)
+    ap.add_argument('--only', nargs='*')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'ci-results'))
+    ap.add_argument('--retries', type=int, default=1)
+    ap.add_argument('--report')
+    a = ap.parse_args()
+    if a.list:
+        print('\n'.join(short(t) for t in discover()))
+        return 0
+    if a.plan:
+        parts, est = partition(discover(), a.of, load(TIMINGS, {}))
+        for i, (p, e) in enumerate(zip(parts, est), 1):
+            print('%2d  %3d本  見積もり %.1f分' % (i, len(p), e / 60))
+        return 0
+    if a.report:
+        return cmd_report(a)
+    if a.only:
+        a.of = 1
+    elif not a.shard or not (1 <= a.shard <= a.of):
+        ap.error('--shard は 1〜--of の数')
+    a.out = os.path.abspath(a.out)
+    return cmd_shard(a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
