@@ -9,6 +9,12 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/17・チューリッヒ・フランクフルトの完成背景28枚）対応表どおりに設置
+- [決定 2026-12-17 キング] 背景の場面割り当ては対応表のとおり（zur_bahnhofstrasse_choc は zur-shop、fra_tram1 も fra-tram-stop）。豆ちびは船着き場とゲーテハウス全景だけ。動くもの（白鳥・噴水）は別素材。
+- [実装の状況] 報告 `docs/pm/deliverables/zurfra-bg-report-v1.md`。数値は `tour-src/art/gen_zurfra_art1217.py` の1か所。テスト `test_zurfra_bg1217.py`（400/0）。参考URL: おちゃ素材 zurich-frankfurt-bg-pack（`tour-src/art/zurfra1217-src/`）。
+- [未確認] 実機(Android・マイク)。白鳥・噴水の別素材は未作成。豆ちびの場面は初回のみ。
+- [次の候補] 別素材（白鳥・噴水）の作成と設置、実機確認。
+
 ## 今回（12/17・単語カード）英会話カフェの単語カード 各都市5語→15語
 - 詳しくは `docs/pm/deliverables/words15-report-v1.md`（各都市15語と出現回数）。表は `tour-src/cafe242_data.py` の `WORDS`（もとの5語＋足した10語）。足した150語はその都市の台詞に2回以上出る名詞で、都市間・もとの語とダブらない（並び CITY の先の都市が持つ）。絵は仮の絵文字（本物はPM側）。
 - 恒常テスト: `tour-src/tests/test_words15.py`（15語・もとの5語が残る・2回以上出現・ダブりなし・絵と形・レッスン15往復）。`test_task242.py` は15語に更新、`test_stalk.py` は「本編の語」にレッスンを数えない。

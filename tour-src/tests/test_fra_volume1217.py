@@ -162,7 +162,7 @@ chk('7 寄り道のモード opt が地図に渡されている', "onemap_patch(
 art = rd('tour-src/art.js'); sg = rd('tour-src/speaker_gender.py')
 spk = sorted(set(D[i]['sp'] for i in DIFF + OPT))
 chk('8 新しい話者は20人(1場面に1人)', len(spk) == 20, len(spk))
-miss = [s for s in spk if not (re.search(r'\b%s:\{n:' % s, art) and "'fra:%s':" % s in sg)]
+miss = [s for s in spk if not (re.search(r"\b%s:(\{n:|')" % s, art) and "'fra:%s':" % s in sg)]
 chk('8 新しい話者はすべて 絵(art.js npcS)と声の性別(speaker_gender)に登録済み', not miss, miss)
 pit = re.findall(r'SP\.(f_\w+)=\{pitch:([\d.]+)', b)
 chk('8 フランクフルトの話者のピッチはすべて別の値(%d人)' % len(pit), len(pit) == 31 and len(set(float(v) for k, v in pit)) == len(pit), pit)
@@ -177,7 +177,7 @@ bad = []
 for i in DIFF + OPT:
     aid = re.search(r"'%s': '(\w+)'" % i, fid).group(1)
     line = [l for l in art.split('\n') if l.startswith('ART.%s=' % aid)][0]
-    if not re.search(r'\b%s:\{n:' % D[i]['sp'], line): bad.append((i, aid, D[i]['sp']))
+    if not re.search(r"\b%s:(\{n:|')" % D[i]['sp'], line): bad.append((i, aid, D[i]['sp']))
 chk('8 話し相手の絵は、その場面の背景の npcS に登録されている', not bad, bad)
 html = rd('tour/frankfurt/index.html')
 chk('8 フランクフルトのページに20場面と寄り道の地図が入っている', all('"%s"' % i in html for i in DIFF + OPT) and 'PLACES_FOPT' in html)

@@ -1766,7 +1766,7 @@ GO190_JS = r"""/* タスク190 */
 var C190=(function(){var m=/\/tour\/([a-z]+)\//.exec(location.pathname);return m?m[1]:'nbo'})();   /* 都市ページごと(同じ場所の id が別の都市でも使われるため、都市を頭につける)。tour/ はナイロビ */
 var GO190={key:function(S){var k=S&&(S.goKey||(S.pl&&S.pl.id));return k?C190+':'+k:''},
  skip:function(S){try{var k=GO190.key(S);return !!(k&&save.go&&save.go[k]===1)}catch(e){return false}},
- mark:function(S){try{var k=GO190.key(S);if(!k)return;if(!save.go||typeof save.go!=='object')save.go={};if(save.go[k]!==1){save.go[k]=1;storeSave()}}catch(e){}}};
+ mark:function(S){if(S)S.go1217=1;try{var k=GO190.key(S);if(!k)return;if(!save.go||typeof save.go!=='object')save.go={};if(save.go[k]!==1){save.go[k]=1;storeSave()}}catch(e){}}};
 if(PREF.intro!==1)PREF.intro=0;
 var JP190=/[぀-ヿ㐀-鿿]/,I190=null;
 function INTRO190(t){return (PREF.intro===1&&t&&JP190.test(t))?'':t}
@@ -2574,11 +2574,12 @@ main += _rd('check.js', main, 'zurich')
 _ZID = {'zur_arr1': 'zurarr1', 'zur_locker1': 'zurlock', 'zur_tram1': 'zurtram', 'zur_info1': 'zurinfo', 'zur_cafe1': 'zurcafe', 'zur_shop1': 'zurshop', 'zur_hotel1': 'zurhotel',
         'zur_dep_board1': 'zurboard', 'zur_dep_ticket1': 'zurticket', 'zur_dep_train1': 'zurtrain',
         # 2026-12-16 ボリューム増量: 街の通り(zurich-street)・ホテル(zurich-hotel)を借りる。足りない背景は報告書(zur-volume-report-v1.md)に一覧
-        'zur_bahnhofstrasse': 'zurshop', 'zur_bahnhofstrasse_choc': 'zurshop', 'zur_fondue_1': 'zurcafe', 'zur_fondue_neighbor': 'zurcafe', 'zur_fondue_bill': 'zurcafe',
-        'zur_tram_ticket': 'zurtram', 'zur_tram_lost': 'zurtram', 'zur_hotel_breakfast': 'zurhotel', 'zur_hotel_checkout': 'zurhotel',
-        'zur_x_lindenhof': 'zurshop', 'zur_x_grossmunster': 'zurshop', 'zur_x_fraumunster': 'zurcafe', 'zur_x_altstadt_alley': 'zurshop', 'zur_x_lake_boat': 'zurcafe',
-        'zur_x_lake_swim': 'zurcafe', 'zur_x_lindt_museum': 'zurcafe', 'zur_x_ev_lulu_choc': 'zurcafe', 'zur_x_market_cheese': 'zurshop', 'zur_x_hotel_night_quiet': 'zurhotel'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_ZID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(zurich-arrival)・街(zurich-street / zurich-hotel)・出発(zurich-departure)。発車標は zurich-board-fra-v1.png を重ねる。読めないときは BGZ(コード描画)にもどる
+        'zur_bahnhofstrasse': 'zurwshop', 'zur_bahnhofstrasse_choc': 'zurwshop', 'zur_fondue_1': 'zurfond', 'zur_fondue_neighbor': 'zurfond', 'zur_fondue_bill': 'zurfond',
+        'zur_tram_ticket': 'zurtram', 'zur_tram_lost': 'zurtram', 'zur_hotel_breakfast': 'zurbf', 'zur_hotel_checkout': 'zurlob',
+        'zur_x_lindenhof': 'zurlind', 'zur_x_grossmunster': 'zurgross', 'zur_x_fraumunster': 'zurfrau', 'zur_x_altstadt_alley': 'zuralley', 'zur_x_lake_boat': 'zurpier',
+        'zur_x_lake_swim': 'zurlakec', 'zur_x_lindt_museum': 'zurchoc', 'zur_x_ev_lulu_choc': 'zurchoc', 'zur_x_market_cheese': 'zurmkt', 'zur_x_hotel_night_quiet': 'zurcorr'}
+_ZVIEW = {'zur_x_lake_boat': 'zurpiert'}   # 2026-12-17 豆ちび: 風景を眺める短い場面(導入文とGOの間)=zur-pier-tiny。GOのあとは通常サイズの zurpier
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_ZID) + ";var w=" + json.dumps(_ZVIEW) + ";if(Object.prototype.hasOwnProperty.call(w,v)&&S&&!S.go1217)return w[v];return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着(zurich-arrival)・街(zurich-street / zurich-hotel)・出発(zurich-departure)。発車標は zurich-board-fra-v1.png を重ねる。読めないときは BGZ(コード描画)にもどる
 main += chat_js('zur', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Zurich'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2614,15 +2615,16 @@ print('missing IPA (zurich):', missing)
 df = sub('fra_')
 main = MAIN_FRA % dict(dlg=J(frm(df, 'fra')), sp=SPF, bg=BGF, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(FARR), city=J(FCITY), dep=J(FDEP), opt=J(FOPT), ids=J(FRA_IDS))
 main += _rd('check.js', main, 'frankfurt')
-_FID = {'fra_arr1': 'frafarr', 'fra_bakery1': 'frafbakery', 'fra_tram1': 'fraftram', 'fra_info1': 'frafinfo', 'fra_cafe1': 'frafcafe', 'fra_shop1': 'frafshop', 'fra_hotel1': 'frafhotel',
+_FID = {'fra_arr1': 'frafarr', 'fra_bakery1': 'frafbakery', 'fra_tram1': 'fratst', 'fra_info1': 'frafinfo', 'fra_cafe1': 'frafcafe', 'fra_shop1': 'frafshop', 'fra_hotel1': 'frafhotel',
         'fra_dep_board1': 'frafboard', 'fra_dep_ticket1': 'frafticket', 'fra_dep_train1': 'fraftrain',
         # 2026-12-17 ボリューム増量: 駅のホール(frankfurt-arrival)・街の広場(frankfurt-street)・ホテルの部屋(frankfurt-hotel)を借りる。足りない背景は報告書(fra-volume-report-v1.md)に一覧
-        'fra_bakery_2': 'frafbakery', 'fra_tram_ticket': 'fraftram', 'fra_tram_lost': 'fraftram', 'fra_kleinmarkt_1': 'frafshop',
-        'fra_kleinmarkt_wurst': 'frafshop', 'fra_kleinmarkt_cheese': 'frafshop', 'fra_sachs_apple': 'frafcafe', 'fra_sachs_gruene': 'frafcafe',
-        'fra_sachs_neighbor': 'frafcafe', 'fra_sachs_bill': 'frafcafe', 'fra_hotel_breakfast': 'frafhotel', 'fra_hotel_checkout': 'frafhotel',
-        'fra_x_roemer_square': 'frafcafe', 'fra_x_ev_lulu_wurst': 'frafcafe', 'fra_x_eisernersteg': 'frafshop', 'fra_x_goethe_house': 'frafshop',
-        'fra_x_museum_embankment': 'frafshop', 'fra_x_main_tower_ticket': 'frafhotel', 'fra_x_main_tower_deck': 'frafhotel', 'fra_x_hotel_night_skyline': 'frafhotel'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_FID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
+        'fra_bakery_2': 'frafbakery', 'fra_tram_ticket': 'fratst', 'fra_tram_lost': 'fratrm', 'fra_kleinmarkt_1': 'framkt',
+        'fra_kleinmarkt_wurst': 'framkt', 'fra_kleinmarkt_cheese': 'framkt', 'fra_sachs_apple': 'fratav', 'fra_sachs_gruene': 'fratav',
+        'fra_sachs_neighbor': 'fratav', 'fra_sachs_bill': 'fratav', 'fra_hotel_breakfast': 'frabf', 'fra_hotel_checkout': 'fralob',
+        'fra_x_roemer_square': 'fraroem', 'fra_x_ev_lulu_wurst': 'fraroem', 'fra_x_eisernersteg': 'frabridge', 'fra_x_goethe_house': 'fragoeth',
+        'fra_x_museum_embankment': 'framus', 'fra_x_main_tower_ticket': 'fratkt', 'fra_x_main_tower_deck': 'fradeck', 'fra_x_hotel_night_skyline': 'franite'}
+_FVIEW = {'fra_x_goethe_house': 'fragoethf'}   # 2026-12-17 豆ちび: ゲーテハウスの全景(導入文とGOの間)。GOのあとは入口で通常サイズの fragoeth
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_FID) + ";var w=" + json.dumps(_FVIEW) + ";if(Object.prototype.hasOwnProperty.call(w,v)&&S&&!S.go1217)return w[v];return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=frankfurt-arrival-v1(発車標の中身は別素材)・街=frankfurt-street-v1 / frankfurt-hotel-v1・出発=frankfurt-departure-v1。読めないときは BGF(コード描画)にもどる
 main += chat_js('fra', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Berlin'))
 for _a, _b in SHARED: o = rep(o, _a, _b)

@@ -350,6 +350,39 @@ ART.romterrace={bg:'rome-terrace.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',
 ART.rombfast={bg:'rome-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:460,by:900},king:{n:'hall-king-back',x:600,by:900},npcS:{m_bfast:{n:'n1217h154-m_bfast',x:860,by:900,sw:176},m_checkout:{n:'w-front-man-suit-1',x:860,by:900,sw:70}}}};
 ART.rombar={bg:'rome-bar.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},clerk:{x:800,top:536,clip:640,zs:{m_barista:.925,m_bar2:.95}},npcS:{m_barista:'n1217h116-m_barista',m_bar2:'o-front-woman-blonde-coat'},bubble:{x:800,y:454}}};
 ART.rommetro={bg:'rome-metro.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:905},king:{n:'hall-king-back',x:780,by:905},npcS:{m_metro:{n:'n1217h154-m_metro',x:1060,by:905,sw:101}}}};
+/*ZURFRA1217*/
+/* 2026-12-17 チューリッヒ・フランクフルトの完成背景28枚(おちゃの zurich-frankfurt-bg-pack。無加工・webp→png の可逆変換)。数値は tour-src/art/gen_zurfra_art1217.py の1か所(このブロックはそこから作る)。
+   ふたりは後ろ姿(hall-*-back)・足もとは背景ごとの床の線 by・倍率は ARTBG253。話し相手は立つ人(足もとはふたりより60px奥=タスク254)か、カウンター・売り台の向こう(clerk。頭は118px)。
+   豆ちび(zurpiert・fragoethf)= 風景を眺める特別な場面だけ。wide の小さい人物が右から歩いて登場して止まる。通常サイズの場面(zurpier・fragoeth ほか)は立ったまま。 */
+ART.zurwshop={bg:'zur-shop.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:450,by:905},king:{n:'hall-king-back',x:590,by:905},clerk:{x:1180,top:410,clip:600,zs:{z_watch: 1.916, z_choc: 0.958}},npcS:{z_watch:'w-front-man-suit-1',z_choc:'o-front-woman-blonde-suit'},bubble:{x:1180,y:328}}};
+ART.zurchoc={bg:'zur-chocolate.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:900,by:905},king:{n:'hall-king-back',x:1040,by:905},clerk:{x:1260,top:450,clip:640,zs:{z_lindt: 1.054, z_choc2: 2.107}},npcS:{z_lindt:'o-front-woman-blonde-suit',z_choc2:'t-woman-hijab-front'},bubble:{x:1260,y:368}}};
+ART.zurfond={bg:'zur-fondue.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1010,by:905},king:{n:'hall-king-back',x:1150,by:905},npcS:{z_fondue:{n:'w-front-man-dashiki',x:640,by:845,sw:90},z_fneigh:{n:'t-backpacker-front',x:640,by:845,sw:79},z_fbill:{n:'o-front-woman-blonde-coat',x:640,by:845,sw:70}}}};
+ART.zurbf={bg:'zur-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:905},king:{n:'hall-king-back',x:470,by:905},npcS:{z_bfast:{n:'o-front-woman-blonde-suit',x:840,by:845,sw:70}}}};
+ART.zurlob={bg:'zur-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:560,by:905},clerk:{x:760,top:392,clip:582,zs:{z_checkout: 1.916}},npcS:{z_checkout:'w-front-man-suit-1'},bubble:{x:760,y:310}}};
+ART.zurlind={bg:'zur-lindenhof.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{z_linden:{n:'t-woman-hijab-front',x:900,by:845,sw:79}}}};
+ART.zurgross={bg:'zur-grossmunster.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{z_gross:{n:'o-front-officer-green-1',x:900,by:845,sw:70}}}};
+ART.zurfrau={bg:'zur-fraumunster.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1130,by:905},king:{n:'hall-king-back',x:1270,by:905},npcS:{z_frau:{n:'o-front-woman-blonde-suit',x:1440,by:845,sw:70}}}};
+ART.zuralley={bg:'zur-alley.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:300,by:905},king:{n:'hall-king-back',x:440,by:905},npcS:{z_alley:{n:'w-front-man-dashiki',x:640,by:845,sw:90}}}};
+ART.zurpier={bg:'zur-pier.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:780,by:905},king:{n:'hall-king-back',x:920,by:905},npcS:{z_boat:{n:'o-front-officer-green-1',x:1120,by:845,sw:70}}}};
+ART.zurlakec={bg:'zur-lake-cafe.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{z_lake:{n:'o-front-woman-blonde-coat',x:900,by:845,sw:70}}}};
+ART.zurmkt={bg:'zur-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},clerk:{x:860,top:515,clip:705,zs:{z_cheese: 2.71}},npcS:{z_cheese:'w-front-man-dashiki'},bubble:{x:860,y:433}}};
+ART.zurcorr={bg:'zur-corridor.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{z_quiet:{n:'t-backpacker-front',x:900,by:845,sw:79}}}};
+ART.fratav={bg:'fra-tavern.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},npcS:{f_tavern:{n:'w-front-man-suit-1',x:940,by:845,sw:70},f_gruene:{n:'o-front-woman-blonde-suit',x:940,by:845,sw:70},f_bench:{n:'o-front-woman-blonde-coat',x:940,by:845,sw:70},f_tbill:{n:'w-front-man-dashiki',x:940,by:845,sw:90}}}};
+ART.fraroem={bg:'fra-romer.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},clerk:{x:1280,top:480,clip:670,zs:{f_stand: 2.634}},npcS:{f_square:{n:'t-safari-front',x:960,by:845,sw:79},f_stand:'w-front-man-dashiki'},bubble:{x:1280,y:398}}};
+ART.fratst={bg:'fra-tram-stop.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:785},king:{n:'hall-king-back',x:700,by:785},npcS:{f_machine:{n:'t-woman-hijab-front',x:900,by:725,sw:79},f_tram:{n:'n145h56-f_tram',x:900,by:725,sw:79}}}};
+ART.fratrm={bg:'fra-tram.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{f_lost:{n:'w-front-man-suit-1',x:900,by:845,sw:70}}}};
+ART.framkt={bg:'fra-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:460,by:905},king:{n:'hall-king-back',x:600,by:905},clerk:{x:820,top:500,clip:690,zs:{f_fruit: 2.479, f_wurst: 1.239, f_cheese: 2.479}},npcS:{f_fruit:'w-front-man-dashiki',f_wurst:'o-front-woman-blonde-coat',f_cheese:'t-woman-hijab-front'},bubble:{x:820,y:418}}};
+ART.frabridge={bg:'fra-iron-bridge.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:915},king:{n:'hall-king-back',x:700,by:915},npcS:{f_bridge:{n:'o-front-woman-blonde-coat',x:990,by:855,sw:70}}}};
+ART.fragoeth={bg:'fra-goethe.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1000,by:930},king:{n:'hall-king-back',x:1140,by:930},npcS:{f_goethe:{n:'o-front-woman-blonde-suit',x:770,by:870,sw:70}}}};
+ART.framus={bg:'fra-museum.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:905},king:{n:'hall-king-back',x:470,by:905},clerk:{x:650,top:430,clip:620,zs:{f_museum: 2.107}},npcS:{f_museum:'w-front-man-suit-1'},bubble:{x:650,y:348}}};
+ART.fratkt={bg:'fra-observation-ticket.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:240,by:905},king:{n:'hall-king-back',x:380,by:905},clerk:{x:520,top:475,clip:665,zs:{f_tower: 2.571}},npcS:{f_tower:'o-front-officer-blue'},bubble:{x:520,y:393}}};
+ART.fradeck={bg:'fra-observation-deck.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{f_deck:{n:'t-backpacker-front',x:900,by:845,sw:79}}}};
+ART.franite={bg:'fra-night-window.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:905},king:{n:'hall-king-back',x:840,by:905},npcS:{f_night:{n:'o-front-woman-blonde-suit',x:1040,by:845,sw:70}}}};
+ART.frabf={bg:'fra-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1000,by:905},king:{n:'hall-king-back',x:1140,by:905},npcS:{f_bfast:{n:'t-woman-hijab-front',x:620,by:845,sw:79}}}};
+ART.fralob={bg:'fra-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:400,by:905},king:{n:'hall-king-back',x:540,by:905},clerk:{x:760,top:372,clip:562,zs:{f_checkout: 2.107}},npcS:{f_checkout:'w-front-man-suit-1'},bubble:{x:760,y:290}}};
+ART.zurpiert={bg:'zur-pier-tiny.png',mode:'wide',base:820,dir:-1,lulu:1290,king:1400,nosuit:1,suit:0,fx:''};
+ART.fragoethf={bg:'fra-goethe-full.png',mode:'wide',base:905,dir:-1,lulu:660,king:800,nosuit:1,suit:0,fx:''};
+/*ZURFRA1217-END*/
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -360,9 +393,9 @@ ART.zurarr1={bg:'zurich-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 ART.zurlock={bg:'zurich-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_locker:{n:'n145h56-z_locker',x:1040,by:890,sw:70}}}};
 ART.zurtram={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_tram:{n:'n145h56-z_tram',x:1040,by:890,sw:70},z_zone:{n:'o-front-woman-blonde-coat',x:1040,by:890,sw:70},z_lost:{n:'t-safari-front',x:1040,by:890,sw:79}}}};
 ART.zurinfo={bg:'zurich-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_info2:{n:'n145h114-z_info2',x:1040,by:890,sw:70}}}};
-ART.zurcafe={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_waiter:{n:'n145h56-z_waiter',x:1130,by:880,sw:70},z_fondue:{n:'w-front-man-dashiki',x:1130,by:880,sw:90},z_fneigh:{n:'t-backpacker-front',x:1130,by:880,sw:79},z_fbill:{n:'o-front-woman-blonde-coat',x:1130,by:880,sw:70},z_frau:{n:'o-front-woman-blonde-suit',x:1130,by:880,sw:70},z_boat:{n:'o-front-officer-green-1',x:1130,by:880,sw:70},z_lake:{n:'o-front-woman-blonde-coat',x:1130,by:880,sw:70},z_lindt:{n:'o-front-woman-blonde-suit',x:1130,by:880,sw:70},z_choc2:{n:'t-woman-hijab-front',x:1130,by:880,sw:79}}}};
-ART.zurshop={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_shop:{n:'n145h114-z_shop',x:300,by:800,sw:70},z_watch:{n:'w-front-man-suit-1',x:360,by:884,sw:70},z_choc:{n:'o-front-woman-blonde-suit',x:360,by:884,sw:70},z_linden:{n:'t-woman-hijab-front',x:360,by:884,sw:79},z_gross:{n:'o-front-officer-green-1',x:360,by:884,sw:70},z_alley:{n:'w-front-man-dashiki',x:360,by:884,sw:90},z_cheese:{n:'w-front-man-dashiki',x:360,by:884,sw:90}}}};
-ART.zurhotel={bg:'zurich-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:960,by:925},king:{n:'hall-king-back',x:1096,by:925},npcS:{z_front:{n:'n145h56-z_front',x:1310,by:925,sw:70},z_bfast:{n:'o-front-woman-blonde-suit',x:1310,by:925,sw:70},z_checkout:{n:'w-front-man-suit-1',x:1310,by:925,sw:70},z_quiet:{n:'t-backpacker-front',x:1310,by:925,sw:79}}}};
+ART.zurcafe={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_waiter:{n:'n145h56-z_waiter',x:1130,by:880,sw:70}}}};
+ART.zurshop={bg:'zurich-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_shop:{n:'n145h114-z_shop',x:300,by:800,sw:70}}}};
+ART.zurhotel={bg:'zurich-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:960,by:925},king:{n:'hall-king-back',x:1096,by:925},npcS:{z_front:{n:'n145h56-z_front',x:1310,by:925,sw:70}}}};
 ART.zurboard={bg:'zurich-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'still',img:'zurich-board-fra-v1.png',x:232,y:226}],npcS:{z_board:{n:'n145h114-z_board',x:1040,by:890,sw:70}}}};
 ART.zurticket={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_window:{n:'n145h114-z_window',x:1040,by:890,sw:70}}}};
 ART.zurtrain={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{z_pass:{n:'n145h56-z_pass',x:1040,by:890,sw:80},z_conductor:{n:'n145h56-z_conductor',x:1160,by:890,sw:70}}}};
@@ -516,12 +549,12 @@ function artBigLay(D){var K=D.king,Lu=D.lulu,sp=[],k,v;
    街=frankfurt-street-v1(カフェ=左の黄色いパラソル x130〜300・おみやげ屋=「Souvenirs」の戸口 x585〜625)・frankfurt-hotel-v1(窓・ベッド y736〜・右のテーブル)。出発=frankfurt-departure-v1(トレインシェッド。ICE=左 x344〜630・赤い近郊列車=右 x1128〜1350)。 */
 ART.frafarr={bg:'frankfurt-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_guide:{n:'n145h56-f_guide',x:1100,by:890,sw:70}}}};
 ART.frafbakery={bg:'frankfurt-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_baker:{n:'n145h56-f_baker',x:560,by:800,sw:79},f_baker2:{n:'o-front-woman-blonde-suit',x:560,by:800,sw:70}}}};
-ART.fraftram={bg:'frankfurt-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_tram:{n:'n145h56-f_tram',x:1100,by:890,sw:79},f_machine:{n:'t-woman-hijab-front',x:1100,by:890,sw:79},f_lost:{n:'w-front-man-suit-1',x:1100,by:890,sw:70}}}};
+ART.fraftram={bg:'frankfurt-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{}}};
 ART.frafinfo={bg:'frankfurt-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_info:{n:'n145h56-f_info',x:1000,by:890,sw:70}}}};
 ART.frafboard={bg:'frankfurt-arrival-v1.png',mode:'wide',strips:[{img:'frankfurt-board-rows-strip.png',x:96,y:224,n:2,fw:1346,fh:118,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_board:{n:'n145h56-f_board',x:1100,by:890,sw:70}}}};
-ART.frafcafe={bg:'frankfurt-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_waiter:{n:'n145h56-f_waiter',x:230,by:790,sw:70},f_tavern:{n:'w-front-man-suit-1',x:1100,by:884,sw:70},f_gruene:{n:'o-front-woman-blonde-suit',x:1100,by:884,sw:70},f_bench:{n:'o-front-woman-blonde-coat',x:1100,by:884,sw:70},f_tbill:{n:'w-front-man-dashiki',x:1100,by:884,sw:90},f_square:{n:'t-safari-front',x:1100,by:884,sw:79},f_stand:{n:'w-front-man-dashiki',x:1100,by:884,sw:90}}}};
-ART.frafshop={bg:'frankfurt-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_shop:{n:'n145h56-f_shop',x:560,by:790,sw:79},f_fruit:{n:'w-front-man-dashiki',x:1100,by:884,sw:90},f_wurst:{n:'o-front-woman-blonde-coat',x:1100,by:884,sw:70},f_cheese:{n:'t-woman-hijab-front',x:1100,by:884,sw:79},f_bridge:{n:'o-front-woman-blonde-coat',x:1100,by:884,sw:70},f_goethe:{n:'o-front-woman-blonde-suit',x:1100,by:884,sw:70},f_museum:{n:'w-front-man-suit-1',x:1100,by:884,sw:70}}}};
-ART.frafhotel={bg:'frankfurt-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{f_front:{n:'n145h56-f_front',x:860,by:884,sw:70},f_bfast:{n:'t-woman-hijab-front',x:860,by:884,sw:79},f_checkout:{n:'w-front-man-suit-1',x:860,by:884,sw:70},f_tower:{n:'o-front-officer-blue',x:860,by:884,sw:70},f_deck:{n:'t-backpacker-front',x:860,by:884,sw:79},f_night:{n:'o-front-woman-blonde-suit',x:860,by:884,sw:70}}}};
+ART.frafcafe={bg:'frankfurt-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_waiter:{n:'n145h56-f_waiter',x:230,by:790,sw:70}}}};
+ART.frafshop={bg:'frankfurt-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_shop:{n:'n145h56-f_shop',x:560,by:790,sw:79}}}};
+ART.frafhotel={bg:'frankfurt-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{f_front:{n:'n145h56-f_front',x:860,by:884,sw:70}}}};
 ART.frafticket={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_ticket:{n:'n145h56-f_ticket',x:1000,by:890,sw:70}}}};
 ART.fraftrain={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{f_pax:{n:'n145h56-f_pax',x:1010,by:890,sw:79},f_conductor:{n:'n145h56-f_conductor',x:1010,by:890,sw:80}}}};
 /* リスボン(タスク099): 背景は PM 制作の v1(実写真を下絵に描き直した版。1536×960・人なし・2px粒)。ふたりは後ろ姿で足もと y=884(ルル x=700・キング x=836。アテネ・フランクフルトと同じ)。相手は、ふたりの近くの床に立つ。
@@ -681,6 +714,28 @@ var ARTBG253={
  'rome-trevi.png':{f:.75,w:'2026-12-17 完成背景。泉の縁(高さ約50px)に対して大きい(縁÷キング=0.17→0.22。倍率の下限 0.75 まで。壁龕の像は約150px)'},
  'rome-terrace.png':{f:.8,w:'2026-12-17 完成背景。テラスのテーブル(高さ約85px)と手すり(約120px)に対して大きい(テーブル÷キング=0.29→0.36)'},
  'rome-bar.png':{f:1.1,w:'2026-12-17 完成背景。バーのカウンター(高さ約240px)に対して小さい(カウンター÷キング=0.81→0.73)。倍率はカウンター越しの係員の頭(120px以下)がキングの0.75倍以上に収まる上限(1.12)に合わせた(タスク237)。スツール(約185px)は0.56で、基準の上限0.55をわずかに超える例外'},
+ 'zur-shop.png':{f:1.1,w:'2026-12-17 完成背景。時計の店のガラスのカウンター(高さ約255px)に対して小さい(カウンター÷キング=0.78。倍率はカウンター越しの係員の頭(118px)がキングの0.75倍以上に収まる上限 1.1)'},
+ 'zur-fondue.png':{f:1.25,w:'2026-12-17 完成背景。フォンデュのテーブル(高さ約196px)に対して小さい(テーブル÷キング=0.53。範囲 0.30〜0.55)'},
+ 'zur-breakfast.png':{f:1.25,w:'2026-12-17 完成背景。朝食の丸テーブル(高さ約190px)に対して小さい(テーブル÷キング=0.51)'},
+ 'zur-lobby.png':{f:1.1,w:'2026-12-17 完成背景。フロントのカウンター(高さ約275px)に対して小さい(カウンター÷キング=0.84。範囲 0.45〜0.80 をわずかに超える例外。倍率は係員の頭の上限 1.1)'},
+ 'zur-lindenhof.png':{f:0.8,w:'2026-12-17 完成背景。丘の石の手すり壁(高さ約110px)に対して大きい(壁÷キング=0.47)'},
+ 'zur-grossmunster.png':{f:0.85,w:'2026-12-17 完成背景。広場の街灯・木に対して大きい(ほかの通りと同じ 0.85。チューリッヒの通りの倍率)'},
+ 'zur-fraumunster.png':{f:0.8,w:'2026-12-17 完成背景。礼拝堂の長椅子(高さ約110px)に対して大きい(長椅子÷キング=0.46)'},
+ 'zur-alley.png':{f:0.75,w:'2026-12-17 完成背景。路地の家の戸口(高さ約130px)と噴水に対して大きい(戸口÷キング=0.58。倍率の下限 0.75 まで。戸口は奥にあって小さい)'},
+ 'zur-pier.png':{f:0.8,w:'2026-12-17 完成背景。船着き場のベンチ(高さ約110px)に対して大きい(ベンチ÷キング=0.47)'},
+ 'zur-lake-cafe.png':{f:0.75,w:'2026-12-17 完成背景。湖畔のテラスのテーブル(高さ約90px)に対して大きい(テーブル÷キング=0.40。倍率の下限 0.75 まで)'},
+ 'zur-market.png':{f:0.75,w:'2026-12-17 完成背景。チーズの屋台の売り台(高さ約107px)に対して大きい(売り台÷キング=0.48。倍率の下限 0.75 まで)'},
+ 'zur-corridor.png':{f:1.1,w:'2026-12-17 完成背景。ホテルの廊下のドア(高さ約585px)に対して小さい(ドア÷キング=1.78。範囲 1.2〜1.9)'},
+ 'fra-tavern.png':{f:1.2,w:'2026-12-17 完成背景。酒場の長いテーブルとベンチ(高さ約160px)に対して小さい(テーブル÷キング=0.45)'},
+ 'fra-romer.png':{f:0.8,w:'2026-12-17 完成背景。広場の屋台の売り台(高さ約140px)と家の戸口に対して大きい(売り台÷キング=0.59)'},
+ 'fra-tram-stop.png':{f:0.75,w:'2026-12-17 完成背景。停留所のベンチ(高さ約80px)に対して大きい(ベンチ÷キング=0.36。倍率の下限 0.75 まで。ホームのせまい床(y約725〜790)に足もとを置く)'},
+ 'fra-tram.png':{f:1.2,w:'2026-12-17 完成背景。トラムの座席(高さ約190px)に対して小さい(座席÷キング=0.53)'},
+ 'fra-market.png':{f:0.85,w:'2026-12-17 完成背景。市場の売り台(高さ約160px)に対して大きい(売り台÷キング=0.63)'},
+ 'fra-iron-bridge.png':{f:1.2,w:'2026-12-17 完成背景。橋の手すり(高さ約200px)に対して小さい(手すり÷キング=0.56)'},
+ 'fra-observation-ticket.png':{f:0.85,w:'2026-12-17 完成背景。切符売り場のカウンター(高さ約160px)とエレベーター(高さ約470px)に対して大きい(カウンター÷キング=0.64・エレベーター÷キング=1.85)'},
+ 'fra-observation-deck.png':{f:0.85,w:'2026-12-17 完成背景。展望デッキの手すり(高さ約140px)に対して大きい(手すり÷キング=0.56)'},
+ 'fra-night-window.png':{f:1.2,w:'2026-12-17 完成背景。ベッドとサイドテーブル(高さ約110px)に対して小さい(frankfurt-hotel-v2 と同じ 1.2)'},
+ 'fra-breakfast.png':{f:1.25,w:'2026-12-17 完成背景。朝食の丸テーブル(高さ約200px)に対して小さい(テーブル÷キング=0.54)'},
  'athens-acropolis-entrance.png':{f:.8,w:'入口の大扉の開口(高さ約315px)に対して大きい(扉÷キング=1.06→1.3)'},
  'athens-anafiotika.png':{f:.75,w:'白い家の青い戸口(高さ約165px)と鉢植えに対して大きい(戸口÷キング=0.55。倍率の下限 0.75 まで)'},
  'athens-lycabettus-sunset.png':{f:.85,w:'丘の見晴らしの手すり壁(高さ約110px)に対して大きい(壁÷キング=0.37→0.43)'},
