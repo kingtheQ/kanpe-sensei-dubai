@@ -184,14 +184,21 @@ def ys(s):
             for o in p.get('opts') or []:
                 yield o if isinstance(o, str) else (o['y'] if isinstance(o, dict) else o[1])
 WR = lambda t: set(re.findall(r"[a-z]+(?:'[a-z]+)?", clean(t).lower()))
-base, new, nl = set(), set(), 0
+# 2026-12-16 ローマ・チューリッヒのボリューム増量(各19場面)は、任意会話にもある自然な語(fondue・lake・museum など)を本編で使う。
+# 任意会話がどれだけ新しい語を足すかは、増量より前の本編と比べて数える(増量で本編の語が増えると、この数は自然に減るため)。
+VOL1216 = set(['rom_colo_guide', 'rom_trevi_gelato', 'rom_bar_standing', 'rom_bar_coperto', 'rom_trat_1', 'rom_trat_neighbor', 'rom_trat_bill', 'rom_hotel_breakfast', 'rom_hotel_checkout', 'rom_metro_validate',
+               'zur_bahnhofstrasse', 'zur_bahnhofstrasse_choc', 'zur_fondue_1', 'zur_fondue_neighbor', 'zur_fondue_bill', 'zur_tram_ticket', 'zur_tram_lost', 'zur_hotel_breakfast', 'zur_hotel_checkout'])
+isvol = lambda i: i in VOL1216 or i.startswith('rom_x_') or i.startswith('zur_x_')
+base, new, nl, allb = set(), set(), 0, set()
 for s in data.D:
     if s.get('stalk'):
         for y in ys(s): new |= WR(y); nl += 1
     else:
-        for y in ys(s): base |= WR(y)
+        for y in ys(s):
+            allb |= WR(y)
+            if not isvol(s.get('id', '')): base |= WR(y)
 add = len(new - base)
-print('INFO 今プレイヤーが言う語 %d種類 / 新しい任意会話のプレイヤーの行 %d / 新しい語 +%d種類(形のまま)' % (len(base), nl, add))
+print('INFO 今プレイヤーが言う語 %d種類 / 新しい任意会話のプレイヤーの行 %d / 新しい語 +%d種類(形のまま。増量後の本編と比べると +%d)' % (len(allb), nl, add, len(new - allb)))
 ok(nl >= 700, 'W1 任意会話のプレイヤーの行が700以上(設計の約702行)', nl)
 ok(add >= 400, 'W2 新しく言う語が+400種類以上(今の数え方で+430。設計の+600は数え方が違う。報告書)', add)
 

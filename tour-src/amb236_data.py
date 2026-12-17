@@ -119,6 +119,7 @@ PLACE = {
     # チューリッヒ
     'zarr': 'zur-station', 'zlock': 'zur-station', 'ztram': 'zur-street', 'zinfo': 'zur-station',
     'zcafe': 'cafe', 'zshop': 'zur-street', 'zhotel': 'room',
+    'zlinden': 'zur-street', 'zgross': 'zur-street', 'zfrau': 'zur-street', 'zalley': 'zur-street', 'zlake': 'zur-street', 'zlindt': 'zur-street', 'zmarket': 'zur-street', 'znight': 'room',   # 2026-12-16 チューリッヒ増量の寄り道
     'zboard': 'zur-station', 'zticket': 'zur-station', 'ztrain': 'train', 'zurschool': 'classroom',
     # フランクフルト
     'farr': 'fra-station', 'fbakery': 'cafe', 'ftram': 'fra-station', 'finfo': 'fra-station',

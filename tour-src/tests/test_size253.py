@@ -6,10 +6,10 @@
   基準:
    1) 背景の倍率 ARTBG253: 0.75〜1.3、全部に理由(w)がある。
    2) 場面に出る背景は全部 bg253_survey.json に基準物つきで載っている(羽田のトルコ航空カウンターなど記録の無い背景は理由つきで NOSURVEY)。
-   3) 横向きのキング(room-king-walk-b)が話し相手のいる場面に出るとき、相手の方を向く(背を向けない)。
+   3) 立って話す場面に横向きのキング(room-king-walk-b)は出ない(タスク254: 後ろ向き多め・横向きは歩く場面だけ。向きは test_orient254)。
    4) 話し相手が画面の端で切れない。キング・ルルと重ならない(NEAR は NEAROK の理由つきだけ)。
    5) 窓口・ブース・クリップの歩きこみは後ろ姿(tk-king-back)を使う(都市ごとの場面数を下限で固定)。
-   6) アテネのカフェ: 店員とふたりの足もとが同じ線、店員は画面内、キングは店員の方を向く。おみやげ屋・露店: 相手はキングから400px以内で、キングは相手の方を向く。
+   6) アテネのカフェ: ふたりは後ろ姿、店員はふたりの向こう側(奥)・画面内(タスク254)。おみやげ屋・露店: 相手はキングから400px以内で、キングは相手の方を向く。
    7) 同じ床の線に立つ話し相手の背の高さはキングの1.35倍まで(巨大に見えない)。例外は TALLOK の理由つきだけ。
   実行: python3 -I -B tour-src/tests/test_size253.py(先に python3 tour-src/build.py)
   見え方(実機での大きさ・向きの感じ)は実機で確認する。"""
@@ -82,7 +82,7 @@ for key, v in M.items():
         if (-1 if pc < kc else 1) != kl: badface.append((key, p[0], int(pc), int(kc)))
         if abs((k[2] + k[4]) - (p[2] + p[4])) <= 30 and p[4] > k[4] * 1.35 and not any(sid.startswith(x) for x in TALLOK) and not (p[0] in TALLSPRITE and p[4] <= k[4] * 1.42):
             tall.append((key, p[0], round(p[4] / k[4], 2)))
-ok('3 横向きのキングは話し相手の方を向く(%d 場面を確認)' % n3, n3 >= 250 and not badface, badface[:12])
+ok('3 立って話す場面に横向きのキングは出ない(横向きは歩く場面だけ。タスク254で後ろ向きに変更。横向き %d 場面)' % n3, n3 == 0, badface[:12])
 ok('4 話し相手が画面の端で切れない', not cut, cut[:12])
 ok('4b 話し相手がキング・ルルと重ならない', not near, near[:12])
 ok('7 同じ線に立つ話し相手はキングの1.35倍まで(巨大に見えない)', not tall, tall[:12])
@@ -94,9 +94,9 @@ ok('5 窓口・ブース・歩きこみは後ろ姿(都市ごとの下限)', not
 def one(key):
     v = M.get(key); return (v, figs(v)) if v else (None, [])
 v, F = one('athens:ath_cafe1')
-K = [f for f in F if f[0] == 'room-king-walk-b']; P = partner(v, F) if v else []
-ok('6 アテネのカフェ: 店員とキングの足もとが同じ線(±10px)で店員は画面内',
-   bool(K and P) and abs((K[-1][2] + K[-1][4]) - (P[0][2] + P[0][4])) <= 10 and P[0][1] >= 0, (K[-1:], P[:1]))
+K = [f for f in F if f[0] == 'tk-king-back']; P = partner(v, F) if v else []
+ok('6 アテネのカフェ(タスク254): ふたりは後ろ姿で、店員はふたりの向こう側(足もとが60px以上奥)・画面の中',
+   bool(K and P) and (K[-1][2] + K[-1][4]) - (P[0][2] + P[0][4]) >= 60 and P[0][1] >= 0, (K[-1:], P[:1]))
 for key in [k for k in M if re.search(r':(athshop|\w+_ev_merchant)$', k)]:
     v, F = one(key); K = [f for f in F if f[0] in ('room-king-walk-b', 'tk-king-back')]; P = partner(v, F)
     d = abs((P[0][1] + P[0][3] / 2) - (K[-1][1] + K[-1][3] / 2)) if K and P else 9999

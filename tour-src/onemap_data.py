@@ -107,7 +107,16 @@ SPOTS = {
   S('zarr', 50, 53.5, 'チューリッヒ中央駅(実測 50.1,58.7)'), S('zlock', 58, 51.5, 'チューリッヒ中央駅'), S('ztram', 61, 57, 'チューリッヒ中央駅'),
   S('zinfo', 43, 56.5, 'チューリッヒ中央駅', ride='tram'),
   S('zcafe', 46, 63.5, 'バンホフ通り(49.7,60.2)'), S('zshop', 63, 63, '推定:おみやげ屋(店名なし)。旧市街(51.1,59.9)'), S('zhotel', 39, 62, 'なし:ホテル(名前なし)', ride='tram'),
-  S('zboard', 45, 49, 'チューリッヒ中央駅'), S('zticket', 40, 51, 'チューリッヒ中央駅'), S('ztrain', 36, 45, 'チューリッヒ中央駅から北へ')],
+  S('zboard', 45, 49, 'チューリッヒ中央駅'), S('zticket', 40, 51, 'チューリッヒ中央駅'), S('ztrain', 36, 45, 'チューリッヒ中央駅から北へ'),
+  # 2026-12-16 チューリッヒ増量: 寄り道(任意。出発の条件に入れない)。位置はどれも推定で、地図上の位置は丸と札が重ならない配置を優先(実際の位置とは違う)。枝分かれの元はいちばん近い必須の場所
+  S('zlinden', 72, 52, '推定:リンデンホフの丘(旧市街 51.1,59.9 のあたり)。おみやげ屋から枝分かれ', branch='zshop'),
+  S('zgross', 78, 64, '推定:グロスミュンスター(旧市街の川の東)。おみやげ屋から枝分かれ', branch='zshop'),
+  S('zfrau', 30, 72, '推定:フラウミュンスター(旧市街の川の西)。カフェから枝分かれ', branch='zcafe'),
+  S('zalley', 70, 74, 'なし:旧市街の路地(名前なし)。おみやげ屋から枝分かれ', branch='zshop'),
+  S('zlake', 52, 82, '推定:湖の船着き場と湖畔のカフェ(湖は駅の南)。カフェから枝分かれ', branch='zcafe'),
+  S('zlindt', 36, 86, '推定:湖ぞいのチョコレートの博物館(キルヒベルク。湖の南西)。カフェから枝分かれ', branch='zcafe'),
+  S('zmarket', 82, 46, 'なし:朝の市場(名前は出さない)。おみやげ屋から枝分かれ', branch='zshop'),
+  S('znight', 24, 55, 'なし:ホテルの夜の廊下(名前なし)。ホテルから枝分かれ', branch='zhotel')],
  # フランクフルト: 中央駅(33.9, 56.1)・レーマー広場(38.6, 55.3)・マイン川(y≈56)
  'frankfurt': [
   S('farr', 34, 50, 'フランクフルト中央駅(実測 33.9,56.1)'), S('fbakery', 24, 51, 'フランクフルト中央駅'), S('ftram', 18, 57.5, 'フランクフルト中央駅'),
@@ -194,7 +203,7 @@ PAD = {}
 PAGES = {
  'tour': [('haneda', ['hdep', 'hret', 'sch']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
- 'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'sch'])],
+ 'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'sch'])],
  'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
  'newyork': [('newyork', ['arr', 'city', 'dep', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}

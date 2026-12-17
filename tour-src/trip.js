@@ -149,8 +149,8 @@ var TRIP=(function(){
   rom_arr:[['rom_bag1'],['rom_info1'],['rom_taxi1','rom_train1','rom_metro_validate']],   /* 094: ローマ到着(入国審査なし=シェンゲン圏内。荷物・客引き・タクシー・空港電車) */
   rom_city:[['rom_cafe1','rom_trat_1','rom_trat_neighbor','rom_trat_bill','rom_bar_standing','rom_bar_coperto','rom_trevi_gelato'],['rom_shop1','rom_colo_guide'],['rom_hotel1','rom_hotel_breakfast','rom_hotel_checkout']],   /* 094: ローマの街(ジェラテリア・おみやげ屋・ホテル) */
   rom_dep:[['rom_dep_ticket1'],['rom_dep_platform1'],['rom_dep_train1']],   /* 094: ローマの出発(鉄道。切符の窓口→発車標とホーム→車内。順に開く。ミラノで1回乗り換え) */
-  zur_arr:[['zur_arr1'],['zur_locker1'],['zur_tram1'],['zur_info1']],   /* 096: チューリッヒ到着(鉄道・審査なし。ローマ出発 rom_dep_* の次) */
-  zur_city:[['zur_cafe1'],['zur_shop1'],['zur_hotel1']],   /* 096: チューリッヒの街(カフェ・おみやげ屋・ホテル) */
+  zur_arr:[['zur_arr1'],['zur_locker1'],['zur_tram1','zur_tram_ticket','zur_tram_lost'],['zur_info1']],   /* 096: チューリッヒ到着(鉄道・審査なし。ローマ出発 rom_dep_* の次)。2026-12-16 増量: トラムの切符は2回目から別の人(差替) */
+  zur_city:[['zur_cafe1','zur_fondue_1','zur_fondue_neighbor','zur_fondue_bill'],['zur_shop1','zur_bahnhofstrasse','zur_bahnhofstrasse_choc'],['zur_hotel1','zur_hotel_breakfast','zur_hotel_checkout']],   /* 096: チューリッヒの街(カフェ・おみやげ屋・ホテル)。2026-12-16 増量: 2回目から別の人(差替) */
   zur_dep:[['zur_dep_board1'],['zur_dep_ticket1'],['zur_dep_train1']],   /* 096: チューリッヒの出発(発車標→窓口→ホームと車内。フランクフルト行き直通。順に開く) */
   lis_arr:[['lis_immig1','lis_immig2'],['lis_bag1'],['lis_metro1']],   /* 099: リスボン到着(入国審査EESは2場面を順に。どちらか1本で場所は終わり→荷物→地下鉄) */
   lis_city:[['lis_cafe1'],['lis_shop1'],['lis_hotel1']],   /* 099: リスボンの街(カフェ・おみやげ屋・ホテル) */
@@ -1067,7 +1067,7 @@ var TRIP=(function(){
     ・終えるまで、その都市の街のスポットは開かない: 街の組(REQ210 の到着以外)と、組を持たない街の場所(XTRA214: ホテルのロビーと部屋・英会話カフェ・英語スクール・崖のトランポリン)。
     ・終えたら街は全部開く(210 の決まり)。出発(DEP210)は今までどおり(必須を全部終えたら。出発の日は必須が残っていても進める)。
     ・チェックモード(__CHK)は全部開く。旅の外(券を買う前)・羽田は何も変えない。スター券だけ(oneworld は2周目用で今までどおり=到着の日と街の日が別の日なので、到着を終えないと街の日が来ない) */
- var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',aacro:'ATH',aplaka:'ATH',alyca:'ATH',amarket:'ATH',afredo:'ATH',aroof:'ATH',romschool:'FCO',mforum:'FCO',mmouth:'FCO',munder:'FCO',mtrevi:'FCO',mkey:'FCO',mmarket:'FCO',mterrace:'FCO',zurschool:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
+ var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',aacro:'ATH',aplaka:'ATH',alyca:'ATH',amarket:'ATH',afredo:'ATH',aroof:'ATH',romschool:'FCO',mforum:'FCO',mmouth:'FCO',munder:'FCO',mtrevi:'FCO',mkey:'FCO',mmarket:'FCO',mterrace:'FCO',zurschool:'ZRH',zlinden:'ZRH',zgross:'ZRH',zfrau:'ZRH',zalley:'ZRH',zlake:'ZRH',zlindt:'ZRH',zmarket:'ZRH',znight:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
  /* その都市の到着の手続きがまだ残っているか(残っていれば街は閉じる) */
  function arrPending214(code){
   try{var s=S();if(s.tk!=='star'||!has(ARRGRP,code))return false;if(typeof window!=='undefined'&&window.__CHK)return false;

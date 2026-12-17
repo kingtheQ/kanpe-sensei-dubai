@@ -17,6 +17,24 @@
 - 参考にしたURL：https://github.com/espeak-ng/espeak-ng ・ https://pypi.org/project/espeakng-loader/
 - 次の候補：残りの空港(3周目以降)を作るときも、`pa_ann_data.py` に台本を足して `amb236_gen.py` で作る。
 
+## 今回（12/17・向き）キングとルルを後ろ向き基本に直した（タスク254）
+- キングの指摘: 「人物と背景を合わせる」(タスク253)のあと全部横向きになった。基本方針は後ろ向き多め（情報量を減らし、プレイヤーを英語に向かわせる）。
+- 決まり: 後ろ向きが基本／正面は相手の顔が要る場面だけ／横向きは歩く場面だけ／会話相手に背を向けて並ばない（カウンター越しは後ろ向きでよい）。タスク253の「相手に顔を向ける横向き」は取りやめ。
+- 実測(572場面でキングが絵に出る・全1215場面を記録): 後ろ 218→560／正面 12→12／横 342→0。ノードの記録と実Chromeの全場面スクリーンショットで一致。
+- 直し方: `tour-src/art.js` の `artRS254`（相手が二人と同じ床の線で真横に並ぶとき、二人の端から150〜260px離して60px奥へ）を3経路（artDep／部屋モード／ベルト・ホール）で共通使用。座っている相手の3場面(nbo_lounge2・doh_city_t2・doh_rv_t4)は動かせず横に残る。
+- 恒常テスト: `tour-src/tests/test_orient254.py`（10項目、変更前の木では5項目落ちる）。`test_size253.py` は新しい決まりに更新(16項目OK)。確認用: `tour-src/tests/audit254/`（shots254.py・contact254.py・report254.py）。
+- 一覧と前後比較: `docs/pm/deliverables/254-orient-report-v1.md`、画像は `254-contact/`。
+- 参考にしたURL: なし(リポジトリ内の実物のみ)。キングの新ルール・決定: `docs/rules.md` と `docs/pm/DECISIONS.md`（12/17）。
+- 未確認: 実機(Android)の見え方。他のテストで変更前から落ちているもの(ネットワーク403・decl116・opening180/188・carl206・window089・task217/233/235 ほか)は今回の変更とは無関係。
+- 次の候補: 座っている相手の3場面を、座る位置ごと奥へ動かすか（キングの判断）。
+## 今回（12/17・アテネ・ローマの完成背景）背景13枚を差し替え
+- 詳しくは `docs/pm/deliverables/ath-rome-bg-report-v1.md`。素材は athens-rome-bg-pack（README-指示書.md の対応表どおり）。アテネ14場面は `build.py` の `AX` 表→`ART.ath*`、ローマの通り17場面（romcafe/romshop）は `rome-street.png`。商人（mr_rom_ev_merchant）も同じ背景を使う。
+- 動く素材: 夕景の雲2・夕日6コマ・猫4コマ（`tour-src/art/prep_athens_overlays.py` で生成した透過PNG・4pxの粒）。
+- 倍率 f は ARTBG253（入口.8・アナフィオティカ.75・夕景.85・市場1.1・屋上.75・ローマ.75）。アナフィオティカ・屋上・ローマは下限0.75でも基準物が小さい（制約）。
+- 恒常テスト: `tour-src/tests/test_ath_rome_bg1217.py`（素材の画素ハッシュ・対応表・床の線・倍率・画面・動き）。コンタクトシート: `docs/pm/deliverables/athrome-bg-shots/`。
+- 未確認: 実機の見え方。朝食・ロビー背景に天気の窓の連動は付けていない（次の候補）。変更前から落ちているテスト（dot248・merchant124のC・zurich096 ほか）は今回の変更とは無関係。
+- 参考にしたURL: なし。キングの新ルール: 背景は描き直さない・人物はキングの頭が基準・足裏は床の線・拡大でぼかさない。
+
 ## 今回（12/16・宣言の場面）ルルの日本語をやめ、宣言文の文字を大きくした
 - キングの指摘(実機 23:43〜23:45): 羽田の窓口で宣言のあと、ルルが「すてきだったよ、キング」と日本語で言った／宣言の英文(This is my promise, Lulu. など)の文字が小さい。
 - 原因(実物で確認): 窓口(`win_*`)は羽田の日本語化(`ja223.apply`)の対象。宣言の最後の一言(rep・話者なし)が係員の日本語(字幕＋Nanami/Keitaの声)に置きかわっていた。生成ページの `TOURDLG.win_decl` の最後が `"n":"すてきだったよ、キング。"` だった。文字は `.cue.diag .w{font-size:19px}` 固定(ふつうの発音文は28px・強調語52px)。
@@ -27,6 +45,16 @@
 - 参考にしたURL: なし(リポジトリ内の実物のみ)。キングの新ルール: ルルは日本語を話さない(文字だけの合いの手を除く)。宣言の発音文は枠に収まる最大の大きさ。
 - 未確認: 実機(Android)の文字の見え方・声。ほかのテストで、変更前から落ちているもの(decl116・opening180/188・carl206・window089 ほか)は今回の変更とは無関係(変更前の作業木でも同じ失敗の組)。
 - 次の候補: 宣言(日本語)の画面(`crystal.js` の日本語5文・18〜22px)の文字も大きくするかはキングの判断。
+
+## 今回（12/16・チューリッヒのボリューム増量）17件→36件（ロヴァニエミ・アテネ・ローマと同じ）
+- 詳しくは `docs/pm/deliverables/zur-volume-report-v1.md`。台本は `tour-src/zur_vol_data.py`（`zur_data.add` の最後で読み込む）。キングの実体験の棚卸しにチューリッヒはないので調査（`volume-research-v1/zur.md`）の内容で書いた。
+- 差替9件（時計・チョコ＝zshop、フォンデュ3＝zcafe、券売機・乗り間違い＝ztram、朝食・チェックアウト＝zhotel）は、必須スポットの `v` と trip.js の GROUPS の同じ組に入れた（`seq=1`）。
+- 任意10件は `zur_x_*`。地図の寄り道8か所（zlinden・zgross・zfrau・zalley・zlake・zlindt・zmarket・znight、`ZOPT`、モード `opt`）。GROUPS・REQ210・DEP210・ZUR_IDS に入らない（`XTRA214`）。
+- 声：新しい19人は `voice_data.VOL_LATE` で割り当て順の最後（他の人の声は変わらない）。人物の絵は汎用の絵を借りている（専用の絵が要る。報告書の表）。
+- 台詞に数字は1つもない（ゾーンは two zones、24時間券は twenty-four hours と綴る）。未確認の事実（遊覧船の1日券・ユトリベルクの遠足券・博物館の営業時間・ビルヒャーミューズリ）は入れていない。
+- コンタクトシートは `tour-src/tests/zur_contact_sheet.py`（データから組み立てた画像。スクリーンショットではない）。
+- 次回に回した5件：uetli_hike・airport_lounge・airport_gate・airport_train_platform・ev_cowbell（空港の場面はこの都市の流れに合わないので入れない）。
+- test_stalk の「雑談が足す新しい語」は、増量より前の本編と比べる数え方にした（増量で本編の語が増えると自然に減るため）。
 
 ## 今回（12/16・ローマのボリューム増量）17件→36件（ロヴァニエミ・アテネと同じ）
 - 詳しくは `docs/pm/deliverables/rom-volume-report-v1.md`。台本は `tour-src/rom_vol_data.py`（`rom_data.add` の最後で読み込む）。キングの実体験（パスタが主役・コロッセオは山場にしない・夕日と遺跡）を反映。

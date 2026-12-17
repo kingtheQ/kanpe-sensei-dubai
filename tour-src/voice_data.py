@@ -268,8 +268,8 @@ PASS1_OLD = ('hnl:h_bagst', 'bkk:b_guide')
 VOICE_PASS1 = {'hnl:h_bagst': 'm', 'bkk:b_guide': 'm',
                'rvn:r_ck1': 'f', 'rvn:r_ck2': 'm', 'rvn:r_wifi': 'm', 'rvn:r_stop': 'f', 'rvn:r_hfront': 'f',
                'lon:l_front': 'm', 'lon:l_info': 'm', 'lon:l_cafe': 'm', 'lon:l_ck': 'm'}
-# 2026-12-16 ローマのボリューム増量で足した話者(19人)。最後に声を決める(LATE)ので、前からいる話者(ほかの都市も)の声は玉突きで動かない。隣り合う場面の重なりは今までどおり避ける
-VOL_LATE = frozenset(['rom:m_trat', 'rom:m_neighbor', 'rom:m_bill', 'rom:m_barista', 'rom:m_bar2', 'rom:m_gelato2', 'rom:m_guide', 'rom:m_bfast', 'rom:m_checkout', 'rom:m_metro', 'rom:m_forum', 'rom:m_walk', 'rom:m_coin', 'rom:m_coin2', 'rom:m_mouth', 'rom:m_under', 'rom:m_keyhole', 'rom:m_market', 'rom:m_terrace'])
+# 2026-12-16 ローマ・チューリッヒのボリューム増量で足した話者(各19人)。最後に声を決める(LATE)ので、前からいる話者(ほかの都市も)の声は玉突きで動かない。隣り合う場面の重なりは今までどおり避ける
+VOL_LATE = frozenset(['rom:m_trat', 'rom:m_neighbor', 'rom:m_bill', 'rom:m_barista', 'rom:m_bar2', 'rom:m_gelato2', 'rom:m_guide', 'rom:m_bfast', 'rom:m_checkout', 'rom:m_metro', 'rom:m_forum', 'rom:m_walk', 'rom:m_coin', 'rom:m_coin2', 'rom:m_mouth', 'rom:m_under', 'rom:m_keyhole', 'rom:m_market', 'rom:m_terrace', 'zur:z_watch', 'zur:z_choc', 'zur:z_fondue', 'zur:z_fneigh', 'zur:z_fbill', 'zur:z_zone', 'zur:z_lost', 'zur:z_bfast', 'zur:z_checkout', 'zur:z_linden', 'zur:z_gross', 'zur:z_frau', 'zur:z_alley', 'zur:z_boat', 'zur:z_lake', 'zur:z_lindt', 'zur:z_choc2', 'zur:z_cheese', 'zur:z_quiet'])
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
