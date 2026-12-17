@@ -498,7 +498,7 @@ var TRIP=(function(){
   bkk_dep:[['bkk_dep_tax1'],['bkk_dep_checkin1'],['bkk_dep_gate1']],   /* 104: バンコクの出発(飛行機。BKK→羽田。税関のスタンプ→チェックイン→別棟SAT-1の無人電車と搭乗口。順に開く。税金の払い戻しは荷物を預ける前のスタンプが要るので、税関を先に置く) */
   doh_dep:[['doh_dep_checkin','doh_dep_passport'],['doh_dep_bear'],['doh_dep_train'],['doh_dep_orchard','doh_dep_lounge'],['doh_dep_gate','doh_dep_plane']]};
  /* 場所の名前(各ページの place id) → まとまり。鍵(ロック)と、タブの開きに使う */
- var PLACEGRP={hreturn:'hnd_ret',hcheckin:'hnd_dep',hsec:'hnd_dep',hexit:'hnd_dep',hgate:'hnd_dep',hboard:'hnd_dep',hplane:'hnd_dep',immig:'nbo_arr',bag:'nbo_arr',sim:'nbo_arr',taxi:'nbo_arr',market:'nbo_market',safari:'nbo_safari',java:'nbo_air',art:'nbo_air',lounge:'nbo_dep',duty:'nbo_dep',
+ var PLACEGRP={/*apt1217*/dohapt2:'doh_dep',rvnapt2:'rvn_dep',athapt2:'ath_dep',romapt2:'rom_dep',zurapt2:'zur_dep',fraapt2:'fra_dep',lonapt2:'lon_dep',lisapt2:'lis_dep',nycapt2:'nyc_dep',hnlapt2:'hnl_dep',sydapt2:'syd_dep',sinapt2:'sin_dep',bkkapt2:'bkk_dep',hreturn:'hnd_ret',hcheckin:'hnd_dep',hsec:'hnd_dep',hexit:'hnd_dep',hgate:'hnd_dep',hboard:'hnd_dep',hplane:'hnd_dep',immig:'nbo_arr',bag:'nbo_arr',sim:'nbo_arr',taxi:'nbo_arr',market:'nbo_market',safari:'nbo_safari',java:'nbo_air',art:'nbo_air',lounge:'nbo_dep',duty:'nbo_dep',
   qcheckin:'nbo_dep',nsec:'nbo_dep',gate:'nbo_dep',qplane:'nbo_dep',dimmig:'doh_arr',dbag:'doh_arr',dsim:'doh_arr',dride:'doh_arr',
   calley:'doh_city',chotel:'doh_city',csouq:'doh_city',crest:'doh_city',ccorn:'doh_city',cbreak:'doh_hotel_am',
   dcounter:'doh_dep',dsouth:'doh_dep',dtrain:'doh_dep',dnorth:'doh_dep',dgate:'doh_dep',
@@ -1402,7 +1402,7 @@ var TRIP=(function(){
     ・終えるまで、その都市の街のスポットは開かない: 街の組(REQ210 の到着以外)と、組を持たない街の場所(XTRA214: ホテルのロビーと部屋・英会話カフェ・英語スクール・崖のトランポリン)。
     ・終えたら街は全部開く(210 の決まり)。出発(DEP210)は今までどおり(必須を全部終えたら。出発の日は必須が残っていても進める)。
     ・チェックモード(__CHK)は全部開く。旅の外(券を買う前)・羽田は何も変えない。スター券だけ(oneworld は2周目用で今までどおり=到着の日と街の日が別の日なので、到着を終えないと街の日が来ない) */
- var XTRA214={hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',aacro:'ATH',aplaka:'ATH',alyca:'ATH',amarket:'ATH',afredo:'ATH',aroof:'ATH',romschool:'FCO',mforum:'FCO',mmouth:'FCO',munder:'FCO',mtrevi:'FCO',mkey:'FCO',mmarket:'FCO',mterrace:'FCO',zurschool:'ZRH',zlinden:'ZRH',zgross:'ZRH',zfrau:'ZRH',zalley:'ZRH',zlake:'ZRH',zlindt:'ZRH',zmarket:'ZRH',znight:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
+ var XTRA214={/*apt1217*/dohapt1:'DOH',rvnapt1:'RVN',athapt1:'ATH',romapt1:'FCO',zurapt1:'ZRH',fraapt1:'FRA',lonapt1:'LON',lisapt1:'LIS',nycapt1:'JFK',hnlapt1:'HNL',sydapt1:'SYD',sinapt1:'SIN',bkkapt1:'BKK',hsong:'NBO',hroom:'NBO',eikai:'NBO',hncliff:'HNL',dohschool:'DOH',rvnschool:'RVN',athschool:'ATH',aacro:'ATH',aplaka:'ATH',alyca:'ATH',amarket:'ATH',afredo:'ATH',aroof:'ATH',romschool:'FCO',mforum:'FCO',mmouth:'FCO',munder:'FCO',mtrevi:'FCO',mkey:'FCO',mmarket:'FCO',mterrace:'FCO',zurschool:'ZRH',zlinden:'ZRH',zgross:'ZRH',zfrau:'ZRH',zalley:'ZRH',zlake:'ZRH',zlindt:'ZRH',zmarket:'ZRH',znight:'ZRH',fraschool:'FRA',lonschool:'LON',lisschool:'LIS',nycschool:'JFK',hnlschool:'HNL',sydschool:'SYD',sinschool:'SIN',bkkschool:'BKK'};
  /* その都市の到着の手続きがまだ残っているか(残っていれば街は閉じる) */
  function arrPending214(code){
   try{var s=S();if(s.tk!=='star'||!has(ARRGRP,code))return false;if(typeof window!=='undefined'&&window.__CHK)return false;

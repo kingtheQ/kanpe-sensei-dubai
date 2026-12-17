@@ -29,8 +29,8 @@ OLD10 = ['rom_bag1', 'rom_info1', 'rom_taxi1', 'rom_train1', 'rom_cafe1', 'rom_s
 NEXT8 = ['colo_queue', 'palatine_garden', 'pantheon_door', 'spanish_steps', 'vatican_line', 'airport_lounge', 'airport_gate', 'ev_pickpocket_warning']
 
 # ---- 1 ----
-rest = [i for i in ids if not re.match(r'^rom_(chat|les242|ev_merchant|ltfront)', i) and i not in OLD10 + DIFF + OPT]
-chk('1 ローマの場面は36件(旧17+差替10+任意9)', len(ids) == 36 and not rest, (len(ids), rest))
+rest = [i for i in ids if not re.match(r'^rom_(chat|les242|ev_merchant|ltfront|x_apt_)', i) and i not in OLD10 + DIFF + OPT]
+chk('1 ローマの場面は40件(旧17+差替10+任意9+空港イベント4)', len(ids) == 40 and not rest, (len(ids), rest))
 chk('1 差替10件・任意9件の台本がある', all(i in D for i in DIFF + OPT) and len(DIFF) == 10 and len(OPT) == 9)
 chk('1 次回に回した8件は入っていない', not [i for i in ids if any(n in i for n in NEXT8)])
 

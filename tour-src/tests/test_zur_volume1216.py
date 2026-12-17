@@ -31,8 +31,8 @@ OLD10 = ['zur_arr1', 'zur_locker1', 'zur_tram1', 'zur_info1', 'zur_cafe1', 'zur_
 NEXT5 = ['uetli', 'airport', 'cowbell']
 
 # ---- 1 ----
-rest = [i for i in ids if not re.match(r'^zur_(chat|les242|ev_merchant|ltfront)', i) and i not in OLD10 + DIFF + OPT]
-chk('1 チューリッヒの場面は36件(旧17+差替9+任意10)', len(ids) == 36 and not rest, (len(ids), rest))
+rest = [i for i in ids if not re.match(r'^zur_(chat|les242|ev_merchant|ltfront|x_apt_)', i) and i not in OLD10 + DIFF + OPT]
+chk('1 チューリッヒの場面は40件(旧17+差替9+任意10+空港イベント4)', len(ids) == 40 and not rest, (len(ids), rest))
 chk('1 差替9件・任意10件の台本がある', all(i in D for i in DIFF + OPT) and len(DIFF) == 9 and len(OPT) == 10)
 chk('1 次回に回した5件(ユトリベルク・空港3つ・カウベル)は入っていない', not [i for i in D if i.startswith('zur_') and any(n in i for n in NEXT5)])
 

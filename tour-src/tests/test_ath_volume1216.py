@@ -27,8 +27,8 @@ OPT = ['ath_x_' + s for s in ['acro_ticket', 'acro_guard', 'acro_view', 'museum_
 OLD10 = ['ath_immig1', 'ath_immig2', 'ath_taxi1', 'ath_transit1', 'ath_cafe1', 'ath_shop1', 'ath_hotel1', 'ath_checkin1', 'ath_depimmig1', 'ath_gate1']
 
 # ---- 1 ----
-rest = [i for i in ids if not re.match(r'^ath_(chat|les242|ev_|ltfront)', i) and i not in OLD10 + DIFF + OPT]
-chk('1 アテネの場面は36件(旧17+差替6+任意13)', len(ids) == 36 and not rest, (len(ids), rest))
+rest = [i for i in ids if not re.match(r'^ath_(chat|les242|ev_|ltfront|x_apt_)', i) and i not in OLD10 + DIFF + OPT]
+chk('1 アテネの場面は40件(旧17+差替6+任意13+空港イベント4)', len(ids) == 40 and not rest, (len(ids), rest))
 chk('1 差替6件・任意13件の台本がある', all(i in D for i in DIFF + OPT) and len(DIFF) == 6 and len(OPT) == 13)
 
 # ---- 2・3 ----

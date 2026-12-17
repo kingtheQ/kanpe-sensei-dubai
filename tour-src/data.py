@@ -575,6 +575,9 @@ letter_data.add(D)   # タスク148: 友達からの手紙を受け取るフロ�
 import lost_bag_data
 lost_bag_data.add(D)   # タスク182: 荷物ロストの回収(ホノルルのホテルで届く)
 
+import apt_data   # 2026-12-17 空港イベント(13都市×4場面。寄り道 <都市>_x_apt_*)。台本は apt_<都市>.py
+apt_data.add(D)
+
 # ---- タスク184(後半10都市の型破り): 同じ型の場面に、条件(早口・カンペが見えない番)の印をつける。表は break184_data.py の1か所 ----
 import break184_data
 break184_data.apply(D)

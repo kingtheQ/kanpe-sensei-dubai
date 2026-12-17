@@ -22,6 +22,7 @@
 - `dubai/` : ドバイ編(以前はトップにあった)。世界一周編の元になる本体。
 - `tour/` : 世界一周編 賢者・窓口・ナイロビ(到着・空港・出発)。機内の会話を終えると、世界マップの飛ぶ画面をはさんでドーハへ。
 - `tour/doha/` : 世界一周編 ドーハ(到着)。
+- 空港イベント(2026-12-17): ナイロビ以外の13都市に、空港の寄り道を1都市2か所・4場面(計52場面)。台本 `tour-src/apt_<都市>.py`、説明は `docs/pm/deliverables/airport-events-report-v1.md`。
 - `tour/rovaniemi/` : 世界一周編 ロヴァニエミ(到着)。ホテルの夜の流れ(2026-12-15): ロビーのあと▶オーロラ／▶部屋→外のオーロラ(無作為3段階)→ベッドで寝る前の会話(`tour-src/rvnnight.js`・テスト `test_rvnnight.py`)。部屋の絵は `tour/assets/art/rovaniemi-hotel-room-v1.png`(と任意で `rovaniemi-hotel-bed-v1.png`)を置けば差し替わる。オーロラの夜(タスク179): ホテルの夜(`rhotel`)の場面がその日(`rvn_night` の日＝スター10日目・oneworld 12日目。指示書179の「DAY 9」)を終えるとき、夜の1枚の前に全画面のオーロラ(約105秒・タップで次の段階・✕で抜ける・保存なし)。本体は `tour-src/aurora.js`(WebGL。使えないときは静止画)、テスト `tour-src/tests/test_aurora179.py`。点検用の直行口は `?check=1&aurora=1`(静止画は `aurora=fb`)。
 - `tour/honolulu/` : 世界一周編 ホノルル(到着4・街3・出発3の10場面。到着は国内線で入国審査なし・出発はシドニー行き)。`tour/frankfurt/` の次(ニューヨーク100との接続は未)。
 - `tour/frankfurt/` : 世界一周編 フランクフルト(鉄道の到着・街・出発の10場面。入国審査なし)。`tour/athens/` の次。

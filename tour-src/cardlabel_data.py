@@ -304,6 +304,8 @@ bkk_dep_gate1:2 ask | haneda=Haneda | main=Main building
 """
 import teacher_data   # タスク208: 先生の場面の選択カード(30か所)
 _RAW += '\n'.join(teacher_data.card_rows()) + '\n'
+import apt_data   # 2026-12-17 空港イベントの選択カード(台本 apt_<都市>.py の CARDS)
+_RAW += '\n'.join(apt_data.card_rows()) + '\n'
 CARD = {}   # {'場面ID:番号': (種類, {選択肢キー: 英語ラベル})}
 for _ln in _RAW.strip().splitlines():
     _p = [x.strip() for x in _ln.split('|')]

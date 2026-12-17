@@ -167,6 +167,29 @@ PLACE_BG = {
     ('eikai', 'schoolK'): 'classroom',     # 英会話カフェの奥の教室
 }
 
+# 2026-12-17 空港イベント(apt_data.py): 寄り道の場所には、その場面の背景(bg)と同じ音(空港の中は放送入りの terminal/station)をつける
+def _apt_amb():
+    try:
+        import apt_data as _a
+    except ImportError:
+        return
+    for _c in _a.CODES:
+        try:
+            _m = _a.city(_c)
+        except ImportError:
+            continue
+        _bg = dict((s['id'], s['bg']) for s in _m.scenes())
+        for _p in _m.PLACES:
+            _first = None
+            for _v in _p['v']:
+                _b = _bg.get(_v)
+                if _b in PLACE:
+                    PLACE_BG[(_p['id'], _b)] = PLACE[_b]
+                    _first = _first or PLACE[_b]
+            if _first:
+                PLACE[_p['id']] = _first
+_apt_amb()
+
 # 場面の id の決まり(正規表現 → 音)。場所より先に見る
 VID = [
     (r'^dream', 'sage'),                   # 夢の場面(229)は賢者の広間と同じ

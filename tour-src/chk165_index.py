@@ -68,6 +68,18 @@ def _school_rows(city, dlg):
     return rows
 
 
+def _apt_rows(city, dlg):
+    """2026-12-17 空港イベント: 各都市の寄り道2か所の場面(実行時に build.py の apt_patch が足す場所なので、ここで一覧に入れる)"""
+    import apt_data
+    rows = []
+    for c in apt_data.CODES:
+        if apt_data.PAGE[c] != city: continue
+        for p in apt_data.places(c):
+            for v in p['v']:
+                if v in dlg: rows.append({'v': v, 'p': p['id'], 'n': p['name']})
+    return rows
+
+
 def build_index(main, city, ev_slots, ending=False):
     """そのページの全場面。行: v=場面ID p=場所ID n=場所の名前 k=開き方(省略=s: start / hl=ハブの聞くだけ / place=場所 / ev=出来事 / pa / win / desk / none)"""
     dlg = _decode_after(main, 'var TOURDLG=', '{') or {}
@@ -97,6 +109,8 @@ def build_index(main, city, ev_slots, ending=False):
         if rows: groups.append({'t': label, 'r': rows})
     sch = _school_rows(city, dlg)   # タスク208: 英語スクールの先生の場面(実行時に school208.js が足す場所なので、ここで一覧に入れる)
     if sch: groups.append({'t': '🏫 英語スクール(208)', 'r': sch})
+    apt = _apt_rows(city, dlg)
+    if apt: groups.append({'t': '✈ 空港イベント(寄り道)', 'r': apt})
     ev, seen = [], set()
     for s in ev_slots:
         v = s.get('vid')

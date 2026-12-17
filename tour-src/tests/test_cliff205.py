@@ -127,8 +127,8 @@ with sync_playwright() as pw:
         r = p.evaluate("""()=>{var st=OM198.st,ids=st.spots.map(function(s){return s.id}),h=ids.indexOf('hncafe'),e=ids.indexOf('hncliff');var br=st.segs.filter(function(g){return g.br});
           return {n:ids.length,segs:st.segs.length,nbr:br.length,from:br[0]&&br[0].from,to:br[0]&&br[0].to,h:h,e:e,dom:document.querySelectorAll('#omap .om-seg.br').length}}""")
         chk('3b %s 道はスポット数-1本・崖の道は hncafe から枝分かれする1本だけ' % tag, r['segs'] == r['n'] - 1 and r['nbr'] == 1 and r['dom'] == 1 and r['from'] == r['h'] and r['to'] == r['e'], r)
-        ids = p.evaluate("()=>OM198.st.spots.map(function(s){return s.id})")
-        want = [s['id'] for s in onemap_data.SPOTS['honolulu']]
+        ids = [i for i in p.evaluate("()=>OM198.st.spots.map(function(s){return s.id})") if 'apt' not in i]   # 2026-12-17 空港イベントの寄り道は数えない
+        want = [s['id'] for s in onemap_data.SPOTS['honolulu'] if 'apt' not in s['id']]
         chk('3c %s スポットの並び=onemap_data の物語順(崖は最後)・11個(通常で10→11)' % tag, ids == want and len(ids) == 11, ids[-3:])
         probs = []
         for at in ids: probs += [at + 'に立つ: ' + x for x in p.evaluate(GEOM, at)]

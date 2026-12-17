@@ -1635,9 +1635,26 @@ def school_patch(o, page, modes_of):
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")
     o = rep(o, "if(pl.hub){enterHub(pl);return}startVid(pl,pickV(pl),null)}", "if(pl.hub){enterHub(pl);return}if(typeof STALK!=='undefined'&&STALK.place(pl))return;startVid(pl,pickV(pl),null)}")   # 再訪(2回目から)の任意会話: ルルが「見て回る?」と聞く(stalk.js)   # タスク208: スクールの入口(先生を選ぶ)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
+def apt_patch(o, page, modes_of):
+    """2026-12-17 空港イベント: 都市の寄り道2か所(MODES.apt)・場面の絵(既存の ART のキーを借りる)。台本は apt_<都市>.py。必須の進行・クリアには入れない"""
+    import apt_data
+    code = [c for c in apt_data.CODES if apt_data.PAGE[c] == page]
+    pl = apt_data.places(code[0]) if code else []
+    if not pl: return o
+    modes_of['apt'] = pl
+    am = apt_data.art_map(code[0])
+    js = ("(function(){var A=%s,M=%s,X=%s;A.forEach(function(p){PBY[p.id]=p});"
+          "X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}"
+          "if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));"
+          "if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});"
+          "MODES.apt={p:A,b:'✈',h:'%sの空港<small>お店・街への行き方・出発前</small>',snd:MODES.arr.snd};"
+          "var f0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');return M[v]||f0(S)}})();"
+          % (J(pl), J(am), J(apt_data.art_mix(code[0])), apt_data.CITY_JA[code[0]]))
+    return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
     modes_of = dict(modes_of)
     o = school_patch(o, page, modes_of)
+    o = apt_patch(o, page, modes_of)
     mo = dict((k, [p['id'] for p in v if 'x' in p]) for k, v in modes_of.items())
     cfg = onemap_data.config(page, mo)
     js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))

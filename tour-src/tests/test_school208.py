@@ -60,7 +60,7 @@ chk('1i school208.js: 画面の文字に「復習/テスト/測定」がなく�
 for c in TD.CITIES:
     if c[0] == 'nbo': continue
     sp = [s for s in onemap_data.SPOTS[c[1]] if s['id'] == c[0] + 'school']
-    chk('1j %s: 地図のスクールは親(%s)から枝分かれする寄り道' % (c[1], c[7]), len(sp) == 1 and sp[0].get('branch', '').split('|')[0] == c[7] and onemap_data.SPOTS[c[1]][-1]['id'] == c[0] + 'school')
+    chk('1j %s: 地図のスクールは親(%s)から枝分かれする寄り道' % (c[1], c[7]), len(sp) == 1 and sp[0].get('branch', '').split('|')[0] == c[7] and [x['id'] for x in onemap_data.SPOTS[c[1]] if 'apt' not in x['id']][-1] == c[0] + 'school')   # 2026-12-17 空港イベントの寄り道(apt)は、スクールのあとに足される
 
 # ---------- ヘルパ ----------
 HOOK = "requestAnimationFrame(frame);\n})();"

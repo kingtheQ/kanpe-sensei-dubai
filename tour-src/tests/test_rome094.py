@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT); ctx.add_init_script(SPY)
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
     q.route(re.compile(r'/tour/rome/(index\.html)?(\?.*)?$'), hooked); q.goto(base + '/tour/rome/index.html?check=1'); q.wait_for_timeout(1500); q.evaluate(POLL)
-    ids = q.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
+    ids = q.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){if(v.indexOf('_x_apt_')<0)o.push(v)})})});return o})()")
     EXTRA = set(['rom_trat_1', 'rom_trat_neighbor', 'rom_trat_bill', 'rom_bar_standing', 'rom_bar_coperto', 'rom_trevi_gelato', 'rom_colo_guide', 'rom_hotel_breakfast', 'rom_hotel_checkout', 'rom_metro_validate']) | set(i for i in ids if i.startswith('rom_x_') or i.startswith('rom_sch_'))   # 2026-12-16 ローマ増量: 差替10・寄り道9は10場面のほかに足された
     chk('C: チェックモードの MODES に10場面すべてがある(到着4・街3・出発3)。増量で足した差替・寄り道のほかに余計な場面がない', set(ALL) <= set(ids) and set(ids) - set(ALL) == EXTRA and len([i for i in ids if i.startswith('rom_x_')]) == 9, sorted(set(ids) ^ set(ALL))[:8])
     chk('C: チェックモードの「場面一覧」に10場面のボタンが並ぶ', (q.click('#chkBtn') or True) and all(q.evaluate("(v)=>[].some.call(document.querySelectorAll('#chkPan button'),function(b){return b.textContent.trim()===v})", v) for v in ALL))

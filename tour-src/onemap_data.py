@@ -227,3 +227,13 @@ def config(page, modes_of):
         m.update(PAD.get(city, {}))
         maps.append(m)
     return {'maps': maps}
+
+
+# 2026-12-17 空港イベント: 都市ごとの寄り道2か所(apt_data.py)。物語順の最後に足し、枝(branch)でつなぐ
+import apt_data as _apt
+for _page in PAGES:
+    for _city, _modes in PAGES[_page]:
+        _sp = _apt.spots(_page)
+        if _sp:
+            _modes.insert(_modes.index('sch'), 'apt')   # 寄り道のタブ(MODES.apt は build.py の apt_patch が作る)
+            SPOTS[_city] += [S(s['id'], s['x'], s['y'], s['anchor'], branch=s['branch']) for s in _sp]
