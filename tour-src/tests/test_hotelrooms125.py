@@ -19,6 +19,7 @@ SHA = {
     'zurich-hotel-v2.png': 'de3da8ab122c6abb6cc797db149eeebd5b8306f9bafe3c9ce538b6ca889495f8',
     'frankfurt-hotel-v2.png': 'da0708d01f99c5a2a965ff282501fc09bee1705be90fd186c38121d32200bdc7',
     'honolulu-hotel-v2.png': 'ed70c9ac448107492e5dcd4b773a66105613c7acd96d10d9778fba748b9e2a0c',
+    'honolulu-hotel-v3.png': 'b181c9b7db51351f4ba3fc847157c166400583a3889a441f5537da17a41d03da',   # 2026-12-18: ホノルルは v3(キング承認の部屋。webp→png の可逆変換。test_hnl_hotel1218 が元絵と画素を比べる)
     'sydney-hotel-v2.png': 'c0e372152e8bde83644c5a0633432d6fefccb9d32189bdb801659db89bae12fc',
     'lisbon-hotel-v2.png': '9603bfb856d9cf6ee6e468a4b4f576a9a4dffde01d11ae24a041931725a5b2e7',
     'nairobi-hotel-room-v2.png': 'bec67f593000ea3d13d90447ad4b9788eca91b821bbf0401e7a377437dd6f812',
@@ -29,7 +30,7 @@ for f, h in SHA.items():
     chk('%s が同梱素材と同一(無加工)・1536×960' % f, ok)
 src = open(os.path.join(ROOT, 'tour-src/art.js'), encoding='utf-8').read()
 MAP = {'athhotel': 'athens-hotel-v4.png', 'romhotel': 'rome-hotel-v2.png', 'zurhotel': 'zurich-hotel-v2.png', 'frafhotel': 'frankfurt-hotel-v2.png',
-       'honhotel': 'honolulu-hotel-v2.png', 'sydhotel': 'sydney-hotel-v2.png', 'lishotel': 'lisbon-hotel-v2.png', 'nroom': 'nairobi-hotel-room-v2.png'}
+       'honhotel': 'honolulu-hotel-v3.png', 'sydhotel': 'sydney-hotel-v2.png', 'lishotel': 'lisbon-hotel-v2.png', 'nroom': 'nairobi-hotel-room-v2.png'}
 pos = {}
 for k, f in MAP.items():
     m = re.search(r"(?:ART\.%s=|\b%s:)\{bg:'([^']+)'" % (k, k), src)
@@ -56,6 +57,6 @@ for nm, f, pts in [('ズーリッヒ', 'zurich-hotel-v2.png', [(960, 925), (1096
 for city in ['', 'athens/', 'rome/', 'zurich/', 'frankfurt/', 'honolulu/', 'sydney/', 'lisbon/']:
     t = open(os.path.join(ROOT, 'tour/%sindex.html' % city), encoding='utf-8').read()
     chk('tour/%sindex.html: v2 の背景が入り、v1 の部屋を指さない' % city,
-        all(f in t for f in ['zurich-hotel-v2.png', 'frankfurt-hotel-v2.png', 'honolulu-hotel-v2.png', 'sydney-hotel-v2.png', 'lisbon-hotel-v2.png', 'nairobi-hotel-room-v2.png'])
+        all(f in t for f in ['zurich-hotel-v2.png', 'frankfurt-hotel-v2.png', 'honolulu-hotel-v3.png', 'sydney-hotel-v2.png', 'lisbon-hotel-v2.png', 'nairobi-hotel-room-v2.png'])
         and not re.search(r"bg:'(zurich|frankfurt|honolulu|sydney|lisbon)-hotel-v1\.png'|bg:'nairobi-hotel-room-v1\.png'", t))
 print('\n不合格:', bad if bad else 'なし'); sys.exit(1 if bad else 0)

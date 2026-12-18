@@ -303,4 +303,4 @@
 - 真珠湾（中が見えないカバンは不可・預け所）: https://www.nps.gov/perl/faq-s.htm ・ https://www.nps.gov/perl/planyourvisit/safety.htm
 - フラ・ショー（クヒオ・ビーチ、無料）: https://www.gohawaii.com/ 。デューク・カハナモク: https://www.teamusa.com/ 。ウミガメから離れる: https://www.fisheries.noaa.gov/
 - 日焼け止め（HRS §342D-21）・州の魚（HRS §5-11.5）はハワイ州法。マラサダ・ポケ・ア・フイ・ホウ・ホヌは二次情報で、一般的な言い方にとどめた。
-- ホテルの提案（未決定）: https://www.marriott.com/en-us/hotels/hnlwi-moana-surfrider-a-westin-resort-and-spa-waikiki-beach/rooms/wings-suites/tower
+- ホテル（2026-12-18 キングが決定。部屋の絵は honolulu-hotel-v3）: Hilton Hawaiian Village Waikiki Beach Resort、公式の部屋のページ https://www.hilton.com/en/hotels/hnlhvhh-hilton-hawaiian-village-waikiki/rooms/ （ラグーン側の部屋の例「Rainbow Corner Ocnfrnt Lagoon Vw 1 King」）。最初の提案（モアナ サーフライダー https://www.marriott.com/en-us/hotels/hnlwi-moana-surfrider-a-westin-resort-and-spa-waikiki-beach/rooms/wings-suites/tower ）は使わない
