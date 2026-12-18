@@ -167,7 +167,7 @@ chk('8 新しい話者はすべて 絵(art.js npcS)と声の性別(speaker_gende
 pit = re.findall(r'SP\.(f_\w+)=\{pitch:([\d.]+)', b)
 chk('8 フランクフルトの話者のピッチはすべて別の値(%d人)' % len(pit), len(pit) == 31 and len(set(float(v) for k, v in pit)) == len(pit), pit)
 import voice_data
-chk('8 新しい話者は声をいちばん最後に決める(前からいる話者・雑談の人の声を玉突きで動かさない)', set('fra:' + s for s in spk) <= set(voice_data.VOL_LAST) and all(k.startswith(('fra:', 'lon:', 'lis:', 'nyc:')) for k in voice_data.VOL_LAST) and set(voice_data.VOL_LAST) <= set(voice_data.VOL_LATE))   # 2026-12-17: ロンドン増量の話者も VOL_LAST に入ったので、等しい→含まれる に
+chk('8 新しい話者は声をいちばん最後に決める(前からいる話者・雑談の人の声を玉突きで動かさない)', set('fra:' + s for s in spk) <= set(voice_data.VOL_LAST) and all(k.startswith(('fra:', 'lon:', 'lis:', 'nyc:', 'hnl:')) for k in voice_data.VOL_LAST) and set(voice_data.VOL_LAST) <= set(voice_data.VOL_LATE))   # 2026-12-17: ロンドン増量の話者も VOL_LAST に入ったので、等しい→含まれる に / 2026-12-18: ホノルル増量(hnl:)も増量都市として許す
 card = rd('tour-src/cardlabel_data.py')
 chk('8 cards=1 の番はすべて cardlabel_data にある', all(re.search(r'^%s:\d+ ' % i, card, re.M) for i in DIFF + OPT))
 fid = re.search(r"_FID = \{.*?\}", b, re.S).group(0)
