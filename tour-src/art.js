@@ -452,6 +452,33 @@ ART.nvskate={bg:'nyc-skate-rink.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x
 ART.nvpier={bg:'nyc-liberty-pier.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:925},king:{n:'hall-king-back',x:700,by:925},npcS:{}}};
 ART.nvpizza={bg:'nyc-pizza.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:720,by:840,w:87,h:134,sh:0,clipY:790},king:{n:'hall-king-back',x:830,by:840,w:89,h:150,sh:0,clipY:790},npcS:{n_pizza:{n:'n1218h78-n_pizza',x:1140,by:780,sw:77}}}};
 /*NYC1218-END*/
+/*SYD1219*/
+/* 2026-12-19 シドニー21枚の完成背景(キング作成 シドニー素材パック。単調化見本v2の情報量の新版。無加工・webp→png の可逆変換)と、話し相手19人の専用の絵(n1219h<頭px>-<話者>。tour-src/art/prep_syd_chars1219.py)。
+   数値は tour-src/art/gen_syd_art1219.py の1か所(このブロックはそこから作る)。ふたりは後ろ姿(hall-*-back)・足もとは背景ごとの床の線 by・倍率は ARTBG253。
+   話し相手は立つ人(足もとはふたりより60px奥=タスク254)か、カウンターの向こう(clerk。頭は118px)。
+   豆ちび(sydflagsw・sydchipsw)= ボンダイ昼・夕方の広い版。豆キング・豆ルルが横から歩いて登場する風景の場面(導入文とGOの間)。GOのあとは svflags・svchips(アップ版・通常サイズの会話) */
+ART.svcoffee={bg:'syd-coffee-shop.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},clerk:{x:900,top:430,clip:620,zs:{s_coffee: 1.0}},npcS:{s_coffee:'n1219h118-s_coffee'},bubble:{x:900,y:348}}};
+ART.svpie={bg:'syd-pie-shop.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{s_pie:{n:'n1219h154-s_pie',x:1100,by:845,sw:174}}}};
+ART.svhat={bg:'syd-hat-shop.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{s_hat:{n:'n1219h154-s_hat',x:1100,by:845,sw:136}}}};
+ART.svpost={bg:'syd-post-office.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},clerk:{x:840,top:355,clip:545,zs:{s_post: 0.909}},npcS:{s_post:'n1219h118-s_post'},bubble:{x:840,y:273}}};
+ART.svbfast={bg:'syd-hotel-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:620,by:905},npcS:{s_bfast:{n:'n1219h154-s_bfast',x:1380,by:845,sw:108}}}};
+ART.svlobby={bg:'syd-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},clerk:{x:820,top:325,clip:515,zs:{s_cko: 1.0}},npcS:{s_cko:'n1219h118-s_cko'},bubble:{x:820,y:243}}};
+ART.svlounge={bg:'syd-arrival-lounge.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:890},king:{n:'hall-king-back',x:660,by:890},npcS:{s_lounge:{n:'n1219h116-s_lounge',x:1050,by:830,sw:106}}}};
+ART.svwharf={bg:'syd-circular-quay-wharf.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{s_wharf:{n:'n1219h170-s_wharf',x:1000,by:845,sw:137}}}};
+ART.svsteps={bg:'syd-opera-steps.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{s_guide:{n:'n1219h154-s_guide',x:1000,by:845,sw:169}}}};
+ART.svchair={bg:'syd-mrs-macquarie-chair.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:260,by:915},king:{n:'hall-king-back',x:400,by:915},npcS:{s_photo:{n:'n1219h154-s_photo',x:1180,by:855,sw:132}}}};
+ART.svmanly={bg:'syd-manly-ferry-deck.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:320,by:930},king:{n:'hall-king-back',x:450,by:930},npcS:{s_deck:{n:'n1219h139-s_deck',x:740,by:880,sw:121}}}};
+ART.svopnight={bg:'syd-opera-night.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:945},king:{n:'hall-king-back',x:700,by:945},npcS:{s_stroll:{n:'n1219h154-s_stroll',x:1050,by:945,sw:228}}}};
+ART.svbridge={bg:'syd-harbour-bridge-walkway.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:910},king:{n:'hall-king-back',x:700,by:910},npcS:{s_walker:{n:'n1219h123-s_walker',x:1000,by:850,sw:155}}}};
+ART.svmarket={bg:'syd-rocks-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:540,by:905},king:{n:'hall-king-back',x:680,by:905},npcS:{s_market:{n:'n1219h154-s_market',x:900,by:845,sw:182}}}};
+ART.svobs={bg:'syd-observatory-hill-night.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:560,by:905},npcS:{s_astro:{n:'n1219h154-s_astro',x:1000,by:845,sw:135}}}};
+ART.svcoast={bg:'syd-coastwalk-cliff.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{s_coast:{n:'n1219h154-s_coast',x:1000,by:845,sw:146}}}};
+ART.svflags={bg:'syd-bondi-flags-close.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:900},king:{n:'hall-king-back',x:700,by:900},npcS:{s_lifeguard:{n:'n1219h154-s_lifeguard',x:1000,by:840,sw:149}}}};
+ART.svchips={bg:'syd-bondi-evening-close.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:540,by:905},king:{n:'hall-king-back',x:680,by:905},npcS:{s_chips:{n:'n1219h154-s_chips',x:1000,by:845,sw:172}}}};
+ART.svtrs={bg:'syd-trs-counter.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:905},king:{n:'hall-king-back',x:660,by:905},clerk:{x:1050,top:315,clip:505,zs:{s_trs: 1.176}},npcS:{s_trs:'n1219h118-s_trs'},bubble:{x:1050,y:233}}};
+ART.sydflagsw={bg:'syd-bondi-flags.png',mode:'wide',base:880,dir:-1,lulu:640,king:780,nosuit:1,suit:0,fx:''};
+ART.sydchipsw={bg:'syd-bondi-evening.png',mode:'wide',base:890,dir:-1,lulu:640,king:780,nosuit:1,suit:0,fx:''};
+/*SYD1219-END*/
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -661,12 +688,12 @@ ART.hongate={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-
 ART.sydimm1={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_smart:{n:'n151h56-smart',x:1100,by:890,sw:70}}}};
 ART.sydimm2={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_abf:{n:'n151h56-abf',x:1000,by:890,sw:70}}}};
 ART.sydquar={bg:'sydney-arrival-v1.png',mode:'wide',strips:[{img:'sydney-dog-strip.png',x:862,y:758,n:8,fw:178,fh:140,step:0.6}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_quar:{n:'n151h114-quar',x:1040,by:890,sw:70}}}};
-ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'n151h56-train',x:1100,by:890,sw:79},s_lounge:{n:'ca-back',x:1100,by:890,sw:70}}}};
-ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'n151h56-barista',x:230,by:790,sw:79},s_coffee:{n:'w-back-woman-blonde-suit',x:300,by:884,sw:70},s_pie:{n:'w-back-man-dashiki',x:300,by:884,sw:90},s_wharf:{n:'ca-back',x:300,by:884,sw:70},s_guide:{n:'t-safari-back',x:300,by:884,sw:79},s_photo:{n:'w-back-man-suit-2',x:300,by:884,sw:90},s_deck:{n:'t-man-dashiki-back',x:300,by:884,sw:79},s_stroll:{n:'t-woman-hijab-back',x:300,by:884,sw:79},s_lifeguard:{n:'t-safari-back',x:300,by:884,sw:79},s_coast:{n:'w-back-woman-blonde-suit',x:300,by:884,sw:70},s_chips:{n:'w-back-man-dashiki',x:300,by:884,sw:90}}}};
-ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'n151h56-shop',x:380,by:790,sw:79},s_hat:{n:'w-back-woman-blonde-suit',x:380,by:790,sw:70},s_post:{n:'w-back-man-suit-1',x:380,by:790,sw:70},s_walker:{n:'t-backpacker-back',x:380,by:790,sw:79},s_market:{n:'w-back-woman-hijab',x:380,by:790,sw:79},s_astro:{n:'w-back-man-suit-2',x:380,by:790,sw:70}}}};
-ART.sydhotel={bg:'sydney-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{s_front:{n:'n151h56-front',x:1010,by:925,sw:70},s_bfast:{n:'w-back-woman-blonde-suit',x:1010,by:925,sw:70},s_cko:{n:'w-back-man-suit-1',x:1010,by:925,sw:70}}}};
+ART.sydtrain={bg:'sydney-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_train:{n:'n151h56-train',x:1100,by:890,sw:79}}}};
+ART.sydcafe={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_barista:{n:'n151h56-barista',x:230,by:790,sw:79}}}};
+ART.sydshop={bg:'sydney-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{s_shop:{n:'n151h56-shop',x:380,by:790,sw:79}}}};
+ART.sydhotel={bg:'sydney-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:925},king:{n:'hall-king-back',x:606,by:925},npcS:{s_front:{n:'n151h56-front',x:1010,by:925,sw:70}}}};
 ART.sydcheck={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_check:{n:'n151h114-check',x:1000,by:890,sw:70}}}};
-ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'n151h56-sec',x:1000,by:890,sw:70},s_pcheck:{n:'n151h56-pcheck',x:1000,by:890,sw:70},s_trs:{n:'ca-back',x:1000,by:890,sw:70}}}};
+ART.sydexit={bg:'sydney-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_sec:{n:'n151h56-sec',x:1000,by:890,sw:70},s_pcheck:{n:'n151h56-pcheck',x:1000,by:890,sw:70}}}};
 ART.syddgate={bg:'sydney-departure-v1.png',mode:'wide',strips:[{img:'sydney-board-sin-strip.png',x:206,y:396,n:2,fw:310,fh:114,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{s_board:{n:'n151h114-board',x:1000,by:890,sw:70}}}};
 /* シンガポール(タスク103): 背景は PM 制作(到着・街・出発=v1・ホテル=v2。1536×960・人なし・2px粒)。ふたりは後ろ姿(ルル左・キング右)。
    到着=singapore-arrival-v1(入国審査場。大看板 y100〜170・レーン札 y236〜318・自動ゲート x28〜422・y392〜500・カウンター x600〜1490・y366〜494。床 y≥500)。ふたりは足もと y=884(ルル x=700・キング x=836。シドニーと同じ)、相手は右の床(x1000前後)。
@@ -851,6 +878,29 @@ var ARTBG253={
  'nyc-liberty-pier.png':{f:1,w:'2026-12-18 完成背景。船着き場の手すり(高さ約150px)に対して 0.51倍。対応する場面の指定が無い背景(キング判断待ち。人物は無し)'},
  'nyc-pizza.png':{w:'2026-12-18 完成背景。トランプタワー1階の豆キングの場面(ARTSZ252.exempt)。テーブル(高さ約80px)に対して、立つと約1.9倍の小さい姿'},
 /*NYC1218-BG-END*/
+/*SYD1219-BG*/
+ 'syd-coffee-shop.png':{f:1,w:'2026-12-19 完成背景。コーヒーのカウンター(高さ約180px)に対して 0.61倍。床の帯は y800〜960'},
+ 'syd-pie-shop.png':{f:1,w:'2026-12-19 完成背景。ミートパイの大きなショーケースは近景で基準にならない。床の帯 y800〜960 に立つ(ほかの屋内の店と同じ 1.0倍)'},
+ 'syd-hat-shop.png':{f:1,w:'2026-12-19 完成背景。帽子の壁は近景で基準にならない。床の板の帯 y760〜960 に立つ(ほかの屋内の店と同じ 1.0倍)'},
+ 'syd-post-office.png':{f:1.1,w:'2026-12-19 完成背景。郵便局のカウンター(高さ約220px)に対して 0.68倍。f の上限 1.1(係員の頭118px)'},
+ 'syd-hotel-breakfast.png':{f:1,w:'2026-12-19 完成背景。朝食の丸テーブル(天板から床まで約130px)に対して 0.44倍(範囲 0.30〜0.55)。出窓のベンチに背を向けて立つ'},
+ 'syd-hotel-lobby.png':{f:1,w:'2026-12-19 完成背景。ロビーのフロント(高さ約175px)に対して 0.60倍'},
+ 'syd-arrival-lounge.png':{f:0.75,w:'2026-12-19 完成背景。シャワー室の入口(高さ約265px)に対して 1.2倍(範囲 1.2〜1.9)・ソファ(約100px)に対して 0.45倍'},
+ 'syd-circular-quay-wharf.png':{f:1.1,w:'2026-12-19 完成背景。改札(Opal)の機械(高さ約230px)に対して 0.71倍(範囲 0.45〜0.80)。床の木の帯は y810〜960'},
+ 'syd-opera-steps.png':{f:1,w:'2026-12-19 完成背景。階段の全体(高さ約230px)に対して 0.78倍。階段の前の広場の床(y800〜960)に立つ'},
+ 'syd-mrs-macquarie-chair.png':{f:1,w:'2026-12-19 完成背景。岩の椅子(高さ約265px)に対して 0.90倍。椅子の左の岩の平らな面に立ち、椅子には重ならない'},
+ 'syd-manly-ferry-deck.png':{f:0.9,w:'2026-12-19 完成背景。甲板のベンチの背(高さ約120px)に対して 0.45倍。ベンチの手前左の甲板の床に立つ'},
+ 'syd-opera-night.png':{f:1,w:'2026-12-19 完成背景。手前は水面で床の帯も基準になる物も無い(キング判断待ち)。ほかの屋外の通りと同じ 1.0倍で、足裏は画面の下端のすぐ上'},
+ 'syd-harbour-bridge-walkway.png':{f:0.8,w:'2026-12-19 完成背景。歩道の手すり(高さ約105px)に対して 0.45倍。歩道の灰色の帯は y810〜960'},
+ 'syd-rocks-market.png':{f:1,w:'2026-12-19 完成背景。手前の屋台のテーブル(高さ約90px)に対して 0.31倍(範囲 0.30〜0.55)。石畳の通りに立つ'},
+ 'syd-observatory-hill-night.png':{f:1,w:'2026-12-19 完成背景。天文台の入口の窓(高さ約100px)に対して 0.34倍。芝生の広場に立つ(丘の小道は y820〜845)'},
+ 'syd-coastwalk-cliff.png':{f:1,w:'2026-12-19 完成背景。遊歩道の床の帯(y800〜960)に基準になる物が無い。崖は遠景。ほかの屋外の道と同じ 1.0倍'},
+ 'syd-bondi-flags-close.png':{f:1,w:'2026-12-19 完成背景。アップ版(通常サイズ)。見張り台(高さ約230px)に対して 0.78倍。砂浜の平らな面(y700〜960)に立つ'},
+ 'syd-bondi-evening-close.png':{f:1,w:'2026-12-19 完成背景。アップ版(通常サイズ)。テント(高さ約350px)に対して 1.19倍(範囲 1.2〜1.9)。芝生(y640〜960)に立ち、ベンチ・テントには重ならない'},
+ 'syd-trs-counter.png':{f:0.85,w:'2026-12-19 完成背景。払い戻しの機械(高さ約300px)に対して 1.2倍(範囲 1.2〜1.9)・カウンター(約105px)に対して 0.42倍。床はカーペット(y760〜960)'},
+ 'syd-bondi-flags.png':{w:'2026-12-19 完成背景。ボンダイの広い版=豆ちび(豆キング・豆ルルが横から歩いて登場。基準になる家具が無い風景)'},
+ 'syd-bondi-evening.png':{w:'2026-12-19 完成背景。ボンダイの広い版=豆ちび(豆キング・豆ルルが横から歩いて登場。基準になる家具が無い風景)'},
+/*SYD1219-BG-END*/
  'zur-lobby.png':{f:1.1,w:'2026-12-17 完成背景。フロントのカウンター(高さ約275px)に対して小さい(カウンター÷キング=0.84。範囲 0.45〜0.80 をわずかに超える例外。倍率は係員の頭の上限 1.1)'},
  'zur-lindenhof.png':{f:0.8,w:'2026-12-17 完成背景。丘の石の手すり壁(高さ約110px)に対して大きい(壁÷キング=0.47)'},
  'zur-grossmunster.png':{f:0.85,w:'2026-12-17 完成背景。広場の街灯・木に対して大きい(ほかの通りと同じ 0.85。チューリッヒの通りの倍率)'},

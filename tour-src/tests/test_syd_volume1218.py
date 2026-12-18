@@ -218,10 +218,8 @@ for i in NEW:
     if not line or not re.search(r"\b%s:(\{n:|')" % D[i]['sp'], line[0]): bad.append((i, aid, D[i]['sp']))
 chk('9 話し相手の絵は、その場面の背景の npcS に登録されている', not bad, bad)
 chk('9 キングとルルは後ろ姿(hall-*-back)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW))
-# 2026-12-18 キング「相手も後ろ姿に」: 新しい19人の話し相手も後ろ姿の絵(専用の絵が届くまでは共通の後ろ姿の絵を借りる)
-chk('9 新しい話し相手19人も後ろ姿の絵(-back)', all(re.search(r'(?:^|-)back(?:-|$)', SG.SPEAKER_ART['syd:' + s]) for s in spk), [s for s in spk if 'back' not in SG.SPEAKER_ART['syd:' + s]])
-nh = art[art.index('var ARTNHEAD='):]; nh = nh[:nh.index('};')]
-chk('9 借りた後ろ姿の絵は頭の大きさが登録されている(キングに合わせた大きさで出る)', all("'%s':" % SG.SPEAKER_ART['syd:' + s] in nh for s in spk))
+# 2026-12-19 シドニー素材パックの専用の絵(n1219h<頭>-s_*)に置き換わった(詳しい検査は test_syd_chars1219.py)
+chk('9 新しい話し相手19人は専用の絵(n1219h)', all(SG.SPEAKER_ART['syd:' + s].startswith('n1219h') for s in spk), [s for s in spk if not SG.SPEAKER_ART['syd:' + s].startswith('n1219h')])
 rs = art[art.index('var ART254GAP='):]; rs = rs[:rs.index('\nfunction artSide253')]
 js = rs + "\nvar D={king:{x:656,by:884},lulu:{x:520,by:884}};var a=artRS254(D,{n:'w-back-man-dashiki',x:300,by:884}),b=artRS254(D,{n:'w-front-man-dashiki',x:300,by:884});console.log(JSON.stringify([a.x,a.by,b.x,b.by]))"
 r = json.loads(subprocess.check_output(['node', '-e', js]).decode())

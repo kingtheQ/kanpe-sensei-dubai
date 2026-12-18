@@ -354,6 +354,101 @@
 "old": false,
 "sha1": "b2625b943aa034f5"
 },
+"n1219h116-s_lounge": {
+"g": "f",
+"old": false,
+"sha1": "962f3ce3f6229b28"
+},
+"n1219h118-s_cko": {
+"g": "m",
+"old": false,
+"sha1": "17eb62cf6257d6a7"
+},
+"n1219h118-s_coffee": {
+"g": "f",
+"old": false,
+"sha1": "6f775e8153bd4dc4"
+},
+"n1219h118-s_post": {
+"g": "m",
+"old": false,
+"sha1": "7dbf2a2803f51060"
+},
+"n1219h118-s_trs": {
+"g": "f",
+"old": false,
+"sha1": "9c59798918824ed1"
+},
+"n1219h123-s_walker": {
+"g": "m",
+"old": false,
+"sha1": "a0c6412f5fb5e9ba"
+},
+"n1219h139-s_deck": {
+"g": "m",
+"old": false,
+"sha1": "a5dfba6c449335b9"
+},
+"n1219h154-s_astro": {
+"g": "m",
+"old": false,
+"sha1": "70a32734602616ed"
+},
+"n1219h154-s_bfast": {
+"g": "f",
+"old": false,
+"sha1": "e386d045480c0cd0"
+},
+"n1219h154-s_chips": {
+"g": "m",
+"old": false,
+"sha1": "2b5b81475dd5e0c9"
+},
+"n1219h154-s_coast": {
+"g": "f",
+"old": false,
+"sha1": "796c21ba1fe60d35"
+},
+"n1219h154-s_guide": {
+"g": "m",
+"old": false,
+"sha1": "09a9e36b578f818e"
+},
+"n1219h154-s_hat": {
+"g": "f",
+"old": false,
+"sha1": "325a3c3415908bca"
+},
+"n1219h154-s_lifeguard": {
+"g": "m",
+"old": false,
+"sha1": "772032f9912cb4a4"
+},
+"n1219h154-s_market": {
+"g": "f",
+"old": false,
+"sha1": "65e0d533044fff87"
+},
+"n1219h154-s_photo": {
+"g": "m",
+"old": false,
+"sha1": "99a31cf80a827404"
+},
+"n1219h154-s_pie": {
+"g": "m",
+"old": false,
+"sha1": "ef454cb303a830b9"
+},
+"n1219h154-s_stroll": {
+"g": "f",
+"old": false,
+"sha1": "3783b0abde2898a7"
+},
+"n1219h170-s_wharf": {
+"g": "f",
+"old": false,
+"sha1": "02e2df77e3fb190b"
+},
 "n131-doh-cloth": {
 "g": "m",
 "old": true,

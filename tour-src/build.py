@@ -2888,11 +2888,10 @@ main = MAIN_SYD % dict(dlg=J(frm(ds, 'syd')), sp=SPS, bg=BGS_SYD, world=WORLDJS,
 main += _rd('check.js', main, 'sydney')
 _SID = {'syd_immig1': 'sydimm1', 'syd_immig2': 'sydimm2', 'syd_quarantine1': 'sydquar', 'syd_train1': 'sydtrain', 'syd_cafe1': 'sydcafe', 'syd_shop1': 'sydshop', 'syd_hotel1': 'sydhotel',
         'syd_dep_checkin1': 'sydcheck', 'syd_dep_exit1': 'sydexit', 'syd_dep_gate1': 'syddgate', 'syd_ev_dateline': 'sydimm1',
-        # 2026-12-18 増量19場面: 新しい背景の絵が届くまで、今の絵(港の通り=sydcafe・sydshop、ホテルの部屋=sydhotel、空港=sydtrain・sydexit)を借りる。必要な背景は報告書 syd-volume-report-v1.md
-        'syd_cafe_coffee': 'sydcafe', 'syd_cafe_pie': 'sydcafe', 'syd_shop_hat': 'sydshop', 'syd_shop_post': 'sydshop', 'syd_hotel_breakfast': 'sydhotel', 'syd_hotel_checkout': 'sydhotel',
-        'syd_x_arr_lounge': 'sydtrain', 'syd_x_wharf_tap': 'sydcafe', 'syd_x_opera_tour': 'sydcafe', 'syd_x_chair': 'sydcafe', 'syd_x_manly': 'sydcafe', 'syd_x_opera_night': 'sydcafe',
-        'syd_x_bridgewalk': 'sydshop', 'syd_x_market': 'sydshop', 'syd_x_observatory': 'sydshop', 'syd_x_flags': 'sydcafe', 'syd_x_coastwalk': 'sydcafe', 'syd_x_chips': 'sydcafe', 'syd_x_dep_trs': 'sydexit'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_SID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
+        # 2026-12-19 増量19場面: シドニー素材パックの完成背景(gen_syd_art1219.py)
+        'syd_cafe_coffee': 'svcoffee', 'syd_cafe_pie': 'svpie', 'syd_shop_hat': 'svhat', 'syd_shop_post': 'svpost', 'syd_hotel_breakfast': 'svbfast', 'syd_hotel_checkout': 'svlobby', 'syd_x_arr_lounge': 'svlounge', 'syd_x_wharf_tap': 'svwharf', 'syd_x_opera_tour': 'svsteps', 'syd_x_chair': 'svchair', 'syd_x_manly': 'svmanly', 'syd_x_opera_night': 'svopnight', 'syd_x_bridgewalk': 'svbridge', 'syd_x_market': 'svmarket', 'syd_x_observatory': 'svobs', 'syd_x_coastwalk': 'svcoast', 'syd_x_flags': 'svflags', 'syd_x_chips': 'svchips', 'syd_x_dep_trs': 'svtrs'}
+_SVIEW = {'syd_x_flags': 'sydflagsw', 'syd_x_chips': 'sydchipsw'}   # 2026-12-19 豆ちび: ボンダイの広い版(導入文とGOの間)。GOのあとはアップ版・通常サイズの svflags・svchips
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_SID) + ";var w=" + json.dumps(_SVIEW) + ";if(Object.prototype.hasOwnProperty.call(w,v)&&S&&!S.go1217)return w[v];return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
 main += chat_js('syd', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Australia/Sydney'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
