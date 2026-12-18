@@ -295,3 +295,12 @@
 - ささやきの回廊（MTA）: https://away.mta.info/articles/grand-central-terminal-tour-secrets-fun-facts-history/
 - JFKのタクシー（声かけの注意・定額）: https://www.jfkairport.com/transportation/taxi-service ・ https://www.nyc.gov/site/tlc/passengers/taxi-fare.page
 - ゴスペルの礼拝の作法（二次情報）: https://freetoursbyfoot.com/visit-a-gospel-church-in-new-york-city/
+
+## ホノルル増量（2026-12-18確認。くわしくは docs/pm/deliverables/hnl-volume-report-v1.md）
+- 空港のレンタカーの建物（第2ターミナルの向かい・「Rental Car Return」の看板）: https://airports.hawaii.gov/hnl/ground-transportation/car-rentals/
+- ダイヤモンドヘッド（州外の人は予約・トンネルと急な階段）: https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/ ・ https://gostateparks.hawaii.gov/diamondhead/faq
+- ハナウマ湾（予約制・全員がビデオ・えさをあげない）: https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/
+- 真珠湾（中が見えないカバンは不可・預け所）: https://www.nps.gov/perl/faq-s.htm ・ https://www.nps.gov/perl/planyourvisit/safety.htm
+- フラ・ショー（クヒオ・ビーチ、無料）: https://www.gohawaii.com/ 。デューク・カハナモク: https://www.teamusa.com/ 。ウミガメから離れる: https://www.fisheries.noaa.gov/
+- 日焼け止め（HRS §342D-21）・州の魚（HRS §5-11.5）はハワイ州法。マラサダ・ポケ・ア・フイ・ホウ・ホヌは二次情報で、一般的な言い方にとどめた。
+- ホテルの提案（未決定）: https://www.marriott.com/en-us/hotels/hnlwi-moana-surfrider-a-westin-resort-and-spa-waikiki-beach/rooms/wings-suites/tower

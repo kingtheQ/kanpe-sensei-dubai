@@ -225,11 +225,11 @@ def add(D):
                [O('rest', "We will eat in the restaurant.", "レストランで食べます。", "レストラン", "🍳",
                   ("Excellent. The restaurant is next to the garden, past the lobby.", "わかりました。レストランは、ロビーを抜けた庭のとなりです。")),
                 O('lanai', "Can we eat on our lanai?", "ラナイで食べられますか。", "ラナイで", "🌴",
-                  ("Yes, we can bring breakfast to your room. Please tell me tonight.", "はい、お部屋にお持ちできます。今夜のうちにお知らせください。"))],
+                  ("Yes, we can bring breakfast to your room. Please tell us the day before.", "はい、お部屋にお持ちできます。前の日にお知らせください。"))],
                cards=1, fork={'tw': ['breakfast']}),
-            T("That is all. If you need anything, call the front desk. Have a lovely evening.",
-              "以上です。ご用があれば、フロントにお電話ください。すてきな夜を。",
-              "Thank you. Good night, and mahalo.", "ありがとう。おやすみなさい、マハロ。"),
+            T("That is all. If you need anything, call the front desk. Enjoy your stay.",   # 2026-12-18 時間帯のずれをなくした(朝に遊んでも「すてきな夜を」「おやすみ」にならない)
+              "以上です。ご用があれば、フロントにお電話ください。ごゆっくりお過ごしください。",
+              "Thank you. We will call if we need anything. Mahalo.", "ありがとう。何かあれば電話します。マハロ。"),
         ],
         words=[("reservation", "予約"), ("passport", "パスポート"), ("lanai", "ラナイ(バルコニー)"), ("breakfast", "朝食"), ("view", "景色")],
         conv=1, flow2=1))
@@ -315,3 +315,5 @@ def add(D):
         ],
         words=[("shoes", "靴"), ("laptop", "ノートパソコン"), ("bin", "トレー"), ("pocket", "ポケット"), ("lane", "レーン")],
         conv=1, flow2=1))
+    import hnl_vol_data   # 2026-12-18 ボリューム増量(18件→36件): 差替6件(必須スポットの別会話)＋任意12件(地図の寄り道)。台本は hnl_vol_data.py
+    hnl_vol_data.add(D)

@@ -107,6 +107,9 @@ def deep(o):
         return [deep(x) for x in o]
     return o
 
+# 2026-12-18 ホノルル増量の話し相手
+WHO_EN.update({'マラサダの店員': 'Malasada stand staff', 'ポケの店員': 'Poke shop staff', 'スーパーの店員': 'Supermarket staff', 'スーパーのレジの人': 'Cashier', 'ホテルの駐車係': 'Valet', 'レンタカーの係員': 'Rental car staff', 'ライフガード': 'Lifeguard', 'シュノーケルの人': 'Snorkeler', 'シャワーのおじさん': 'Man at the shower', 'さんぽの人': 'Walker', 'サーフボード貸しの人': 'Surfboard rental staff', 'となりの席の人': 'Next table', 'フラの踊り手': 'Hula dancer', '州立公園のレンジャー': 'Park ranger', '自然保護区の係員': 'Preserve staff', '記念館の係員': 'Memorial staff', 'となりのレンタカー屋の人': 'Rental car staff'})
+
 # タスク208: 英語スクールの先生30人の札(名前だけ)
 import teacher_data
 WHO_EN.update(teacher_data.who_en())

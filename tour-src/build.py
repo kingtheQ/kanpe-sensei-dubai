@@ -341,9 +341,9 @@ HARR = [
  place('hnlei', 'レイスタンド', 'cafe', 50, 40, '🌺', ['レイスタンド', '生花のレイを買う'], ['hnl_lei1']),
  place('hntrolley', 'ワイキキへ', 'info', 83, 43, '🚌', ['乗り場', 'バスとシャトルでワイキキへ'], ['hnl_trolley1'])]
 HCITY = [
- place('hncafe', 'シェイブアイス', 'cafe', 30, 40, '🍧', ['シェイブアイスの店', 'ダイヤモンドヘッドの予約・レインボー'], ['hnl_cafe1']),
- place('hnshop', 'おみやげ屋', 'souk', 72, 40, '🎁', ['おみやげ屋', 'マカダミアナッツと小さいウクレレ'], ['hnl_shop1']),
- place('hnhotel', 'ホテル', 'hotel', 52, 58, '🏨', ['ホテル', 'チェックインとラナイ'], ['hnl_hotel1'])]
+ place('hncafe', 'シェイブアイス', 'cafe', 30, 40, '🍧', ['シェイブアイスの店', 'ダイヤモンドヘッドの予約・レインボー'], ['hnl_cafe1', 'hnl_malasada', 'hnl_poke'], seq=1),   # 2026-12-18 増量: 2回目はマラサダ・3回目はポケ
+ place('hnshop', 'おみやげ屋', 'souk', 72, 40, '🎁', ['おみやげ屋', 'マカダミアナッツと小さいウクレレ'], ['hnl_shop1', 'hnl_super_snorkel', 'hnl_super_breakfast'], seq=1),   # 2026-12-18 増量: 2回目はスーパーで足ひれとマスク・3回目は浜辺の朝ごはん(朝だけ)
+ place('hnhotel', 'ホテル', 'hotel', 52, 58, '🏨', ['ホテル', 'チェックインとラナイ'], ['hnl_hotel1', 'hnl_hotel_parking', 'hnl_hotel_checkout'], seq=1)]   # 2026-12-18 増量: 2回目はレンタカーで戻る・3回目はチェックアウト
 HDEP = [
  place('hnboard', '出発案内', 'hall', 21, 27, '📋', ['大きな案内板', 'オークランド行きのゲートを探す'], ['hnl_dep_board1'], seq=1),
  place('hnticket', 'チェックイン', 'info', 50, 40, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['hnl_dep_ticket1'], seq=1),
@@ -352,6 +352,14 @@ HDEP = [
 # TOUR_IDS・到着/街/出発の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない(行かなくても進行に影響なし・日付もお金も動かない)。地図には寄り道(branch)として出る
 HCLIFF = [
  place('hncliff', '崖のトランポリン', 'hon', 80, 62, '🪂', ['崖の上のトランポリン', 'ルルと、ジャンプ'], [], cliff=1)]
+# 2026-12-18 ホノルル増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は hnl_vol_data.py の hnl_x_*
+HXOPT = [
+ place('hnrental', 'レンタカー', 'info', 82, 60, '🚗', ['空港のレンタカーの建物', '第2ターミナルの向かい・返すときの看板'], ['hnl_x_arr_rental']),
+ place('hnbeach', '東の浜辺', 'hall', 30, 30, '🏖️', ['レンタカーで行く東側の浜辺', 'のんびり・シュノーケル・外のシャワー'], ['hnl_x_beach_relax', 'hnl_x_snorkel', 'hnl_x_shower'], seq=1),
+ place('hnwaikiki', 'ワイキキの浜辺', 'hall', 50, 30, '🌅', ['ワイキキの浜辺', '朝ごはん・夕日・フラ・デュークの像'], ['hnl_x_beach_breakfast', 'hnl_x_sunset', 'hnl_x_hula', 'hnl_x_duke'], seq=1),
+ place('hndiamond', 'ダイヤモンドヘッド', 'hall', 70, 30, '⛰️', ['ダイヤモンドヘッドとハナウマ湾', '頂上への階段・サンゴの湾(全員がビデオを見る)'], ['hnl_x_diamond', 'hnl_x_hanauma'], seq=1),
+ place('hnpearl', '真珠湾', 'info', 45, 52, '⚓', ['真珠湾の記念館', '静かに・カバンの決まり'], ['hnl_x_pearl']),
+ place('hnreturn', 'レンタカー返却', 'info', 82, 72, '🚙', ['空港へ向かう道', '返す場所が見つからない！'], ['hnl_x_dep_rental_return'])]
 HON_IDS = [i for p in HARR + HCITY + HDEP for i in p['v']]
 ORDER_GROUPS['hon'] = [('arr', HARR), ('city', HCITY), ('dep', HDEP)]
 # シドニー(タスク102 到着4場面＋街3場面＋出発3場面)。到着は入国(SmartGate→ゲートと窓口)→検疫→空港の駅。出発は保安→出国の順(実際のT1国際線の並びに合わせた)。
@@ -1246,6 +1254,25 @@ SP.h_front={pitch:1.04,m:[[trav({hair:'long'}),P(3,{o:'#e8e2d0',p:'#2a2a33',h:'#
 SP.h_board={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#1f5a8a',p:'#2b2b33',h:'#3b2a1f'})]]};
 SP.h_ticket={pitch:.98,m:[[trav({}),P(4,{o:'#1f5a8a',p:'#2a2a33',h:'#241a14'})]]};
 SP.h_tsa={pitch:.92,m:[[trav({hair:'cap'}),P(5,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
+/* 2026-12-18 増量の話し相手18人(絵は借りもの。art.js の npcS)。ピッチはたがいにも今までの10人とも別の値 */
+SP.h_mala={pitch:1.16,m:[[trav({hair:'long'}),P(1,{o:'#e8743a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_poke={pitch:0.94,m:[[trav({hair:'cap'}),P(2,{o:'#2a7a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_mart={pitch:1.18,m:[[trav({hair:'long'}),P(3,{o:'#c23a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_cashier={pitch:0.96,m:[[trav({}),P(4,{o:'#3a6ac2',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_valet={pitch:0.9,m:[[trav({hair:'cap'}),P(5,{o:'#1f2a44',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_out={pitch:1.08,m:[[trav({hair:'long'}),P(1,{o:'#e8e2d0',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_rent={pitch:1.2,m:[[trav({hair:'long'}),P(2,{o:'#f2c21a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_guard={pitch:0.88,m:[[trav({hair:'cap'}),P(3,{o:'#d62a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_snork={pitch:1.13,m:[[trav({hair:'long'}),P(4,{o:'#2ab0c8',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_uncle={pitch:0.86,m:[[trav({}),P(5,{o:'#5a8a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_walker={pitch:1.15,m:[[trav({hair:'long'}),P(1,{o:'#f08aa8',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_duke={pitch:0.93,m:[[trav({}),P(2,{o:'#2a9ad6',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_dinner={pitch:1.11,m:[[trav({hair:'long'}),P(3,{o:'#a85ac8',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_hula={pitch:1.17,m:[[trav({hair:'long'}),P(4,{o:'#d9467a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_ranger={pitch:0.95,m:[[trav({hair:'cap'}),P(5,{o:'#6a5a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_reef={pitch:1.07,m:[[trav({hair:'long'}),P(1,{o:'#1f8a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_pearl={pitch:0.91,m:[[trav({hair:'cap'}),P(2,{o:'#2b3a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.h_return={pitch:0.97,m:[[trav({hair:'cap'}),P(3,{o:'#e0603a',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク150: ホノルルのスタッフ10人の正式な絵(作り方 tour-src/art/prep_npc150.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['h_agri','h_bagst','h_lei','h_bus','h_ice','h_shop','h_front','h_board','h_ticket','h_tsa'].forEach(function(k){SP[k].png='n150-'+k;SP[k].pcx=228;SP[k].pby=147});
 """
@@ -1268,14 +1295,15 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_HARR=%(arr)s,PLACES_HCITY=%(city)s,PLACES_HDEP=%(dep)s,PLACES_HCLIFF=%(cliff)s;
+var PLACES_HARR=%(arr)s,PLACES_HCITY=%(city)s,PLACES_HDEP=%(dep)s,PLACES_HCLIFF=%(cliff)s,PLACES_HXOPT=%(opt)s;
 PLACES_AIR=PLACES_HARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_HARR.concat(PLACES_HCITY,PLACES_HDEP,PLACES_HCLIFF).forEach(function(p){PBY[p.id]=p});
+PLACES_HARR.concat(PLACES_HCITY,PLACES_HDEP,PLACES_HCLIFF,PLACES_HXOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_HARR,b:'🛬 到着',h:'ホノルルに到着<small>ダニエル・K・イノウエ国際空港(HNL)</small>',snd:'hon'},
  city:{p:PLACES_HCITY,b:'🌴 街',h:'ホノルルの街<small>シェイブアイス・おみやげ屋・ホテル</small>',snd:'hon'},
  dep:{p:PLACES_HDEP,b:'🛫 出発',h:'ホノルルから出発<small>案内板からチェックインと保安検査まで</small>',snd:'hon'},
- cliff:{p:PLACES_HCLIFF,b:'🪂',h:'ホノルルの海辺<small>崖の上のトランポリン</small>',snd:'hon'}};   /* 205: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
+ cliff:{p:PLACES_HCLIFF,b:'🪂',h:'ホノルルの海辺<small>崖の上のトランポリン</small>',snd:'hon'},
+ opt:{p:PLACES_HXOPT,b:'🌺',h:'ホノルルの寄り道<small>レンタカー・浜辺・ダイヤモンドヘッド・ハナウマ湾・真珠湾</small>',snd:'hon'}};   /* 205: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('honolulu');
 """
 
@@ -2774,9 +2802,15 @@ print('missing IPA (frankfurt):', missing)
 
 # ---------- ホノルル(tour/honolulu/index.html。タスク101 到着・街・出発。フランクフルトの作りと同じ) ----------
 dh = sub('hnl_')
-main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), cliff=J(HCLIFF), ids=J(HON_IDS))
+main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), cliff=J(HCLIFF), opt=J(HXOPT), ids=J(HON_IDS))
 main += _rd('check.js', main, 'honolulu')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={hnl_form1:'honform',hnl_bag1:'honbag',hnl_lei1:'honlei',hnl_trolley1:'hontrolley',hnl_cafe1:'honcafe',hnl_shop1:'honshop',hnl_hotel1:'honhotel',hnl_dep_board1:'honboard',hnl_dep_ticket1:'honticket',hnl_dep_gate1:'hongate',hnl_ev_sea:'honhotel'};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
+_HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl_trolley1': 'hontrolley', 'hnl_cafe1': 'honcafe', 'hnl_shop1': 'honshop', 'hnl_hotel1': 'honhotel',
+        'hnl_dep_board1': 'honboard', 'hnl_dep_ticket1': 'honticket', 'hnl_dep_gate1': 'hongate', 'hnl_ev_sea': 'honhotel',
+        # 2026-12-18 増量18場面: 新しい背景の絵が届くまで、今の4枚(街=honcafe・honshop、ホテル=honhotel、空港=hontrolley・honticket)を借りる。必要な背景は報告書 hnl-volume-report-v1.md
+        'hnl_malasada': 'honcafe', 'hnl_poke': 'honcafe', 'hnl_super_snorkel': 'honshop', 'hnl_super_breakfast': 'honshop', 'hnl_hotel_parking': 'honhotel', 'hnl_hotel_checkout': 'honhotel',
+        'hnl_x_arr_rental': 'hontrolley', 'hnl_x_beach_relax': 'honcafe', 'hnl_x_snorkel': 'honcafe', 'hnl_x_shower': 'honcafe', 'hnl_x_beach_breakfast': 'honshop', 'hnl_x_duke': 'honshop',
+        'hnl_x_sunset': 'honhotel', 'hnl_x_hula': 'honshop', 'hnl_x_diamond': 'honcafe', 'hnl_x_hanauma': 'honcafe', 'hnl_x_pearl': 'honshop', 'hnl_x_dep_rental_return': 'honticket'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_HID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 main += _rd('cliff.js')   # タスク205: 崖のトランポリン(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
 main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Pacific/Honolulu'))
@@ -2806,7 +2840,15 @@ SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"  
           "h0()}})();")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'honolulu', dict(ORDER_GROUPS[OM_CODE['honolulu']], cliff=HCLIFF))   # タスク198・205(寄り道の崖)
+# 2026-12-18 ホノルル増量(キングの決まり「会話と場面を合わせる」): 朝ごはん2件はホノルルの朝(tod.js の m)だけ、夕日とフラは夕方(e)だけ選ぶ。
+# seq=1 の場所は、ほかの都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
+import hnl_vol_data
+o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n",
+        "window.TODONLY=" + J(hnl_vol_data.TODONLY) + ";\nfunction pickV(pl){\n var ids=pl.v,min=1e9;"
+        "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
+        "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
+        " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+o = onemap_patch(o, 'honolulu', dict(ORDER_GROUPS[OM_CODE['honolulu']], cliff=HCLIFF, opt=HXOPT))   # タスク198・205(寄り道の崖)・2026-12-18 寄り道 opt
 os.makedirs(os.path.join(ROOT, 'tour', 'honolulu'), exist_ok=True)
 o = citymap_patch(o, 'honolulu-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'honolulu', 'index.html'), 'w', encoding='utf-8').write(o)

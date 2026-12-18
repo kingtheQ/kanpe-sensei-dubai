@@ -220,6 +220,24 @@ nyc_x_brooklyn_bridge:3 plan | go=Keep going | back=Turn back
 nyc_x_night_skyline:3 plan | sit=Sit | walk=Walk
 nyc_x_central_park:2 plan | bow=Bow Bridge | fountain=Fountain
 nyc_x_whisper:3 chat | hello=Hello | secret=Best friend
+hnl_malasada:2 order | plain=Plain | fill=Filled
+hnl_poke:2 order | shoyu=Shoyu | spicy=Spicy
+hnl_super_snorkel:2 shop | try=Try on | shoe=Shoe size
+hnl_super_breakfast:2 shop | own=Own bag | bag=One bag
+hnl_hotel_parking:2 hotel | valet=Valet | self=Self-park
+hnl_hotel_checkout:2 doc | print=Printed | email=Email
+hnl_x_arr_rental:2 plan | beach=Beach | town=Town
+hnl_x_beach_relax:2 plan | relax=Relax | swim=Swim
+hnl_x_snorkel:3 chat | look=From far | fish=Fish
+hnl_x_shower:2 chat | turtle=Turtle | notyet=Not yet
+hnl_x_beach_breakfast:2 dine | stay=Stay | move=Shade
+hnl_x_duke:3 chat | yes=Someday | watch=Watch
+hnl_x_sunset:2 chat | watch=Watch | eat=Eat
+hnl_x_hula:2 chat | learn=Learn | lulu=Watch Lulu
+hnl_x_diamond:2 status | yes=Big bottle | little=A little
+hnl_x_hanauma:2 ask | shallow=Shallow | ask=Good spot
+hnl_x_pearl:3 doc | yes=Reserved | no=No booking
+hnl_x_dep_rental_return:2 help | again=Once more | paper=Paper
 nyc_x_arr_welcome:3 transit | taxi=Taxi stand | train=Train
 nyc_x_dep_group:2 ask | sit=Wait | ask=Which group
 nyc_immig1:2 doc | paper=Ticket | phone=Phone

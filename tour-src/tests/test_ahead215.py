@@ -79,6 +79,8 @@ REVIEWED = {
     'lon_hotel_checkout': ('seq', 'uhotel', 'lon_hotel1'),                    # 2026-12-17 ロンドン増量: 「We slept well」チェックアウト。ホテルは lon_hotel1(チェックイン)→朝食→チェックアウトの順(seq=1。ロンドンのページの pickV も上から順)
     'nyc_hotel_checkout': ('seq', 'nyhotel', 'nyc_hotel1'),                    # 2026-12-18 ニューヨーク増量: 「We walked all over the city」チェックアウト。ホテルは nyc_hotel1→ロビー→朝食→チェックアウトの順(seq=1。ニューヨークのページの pickV も上から順)
     'lis_hotel_checkout': ('seq', 'lhotel', 'lis_hotel1'),                    # 2026-12-17 リスボン増量: 「We slept well」チェックアウト。ホテルは lis_hotel1→朝食→チェックアウトの順(seq=1。リスボンのページの pickV も上から順)
+    'hnl_hotel_parking': ('seq', 'hnhotel', 'hnl_hotel1'),                   # 2026-12-18 ホノルル増量: 「welcome back! Is this your rental car?」レンタカーで戻る場面。ホテルは hnl_hotel1(チェックイン)→駐車→チェックアウトの順(seq=1)
+    'hnl_hotel_checkout': ('seq', 'hnhotel', 'hnl_hotel1'),                  # 2026-12-18 ホノルル増量: 「How was your stay?」チェックアウト。同じく seq=1 でいちばん最後
 }
 hits = {}
 for d in data.D:

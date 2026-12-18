@@ -136,7 +136,15 @@ SPOTS = {
   S('hntrolley', 30, 45.5, 'ホノルル空港', ride='bus'),
   S('hncafe', 46, 48, '推定:シェイブアイスの店(店名なし)。ワイキキ(51.5,55.2)'), S('hnshop', 55, 45.5, '推定:おみやげ屋(店名なし)。ワイキキ(51.5,55.2)'), S('hnhotel', 58, 51, 'なし:ホテル(名前なし)。ワイキキ(51.5,55.2)のそば', ride='bus', side='L', via=[(50, 54), (34, 51.5), (20, 48.5)]),
   S('hnboard', 11.5, 45.5, 'ホノルル空港'), S('hnticket', 4.5, 41.5, 'ホノルル空港'), S('hngate', 12, 37.5, 'ホノルル空港'),
-  S('hncliff', 39, 50, 'なし:崖のトランポリン(場所は決まっていない)。海辺を歩いていて出会う寄り道。シェイブアイスの店から枝分かれ(タスク205)', branch='hncafe')],
+  S('hncliff', 39, 50, 'なし:崖のトランポリン(場所は決まっていない)。海辺を歩いていて出会う寄り道。シェイブアイスの店から枝分かれ(タスク205)', branch='hncafe'),
+  # 2026-12-18 増量の寄り道6か所(場面12件)。空港とワイキキのまわりは丸が混むので、空いた陸地(地図の青の上は避ける)へずらした所は注記に書いた。
+  # 丸を東(右)へ広げると縦持ちの画面で地図全体が縮み、道が別の丸の下を通るので、丸は x 64 までに収めた(test_morning1214 の (B))
+  S('hnrental', 25.5, 27, '推定:空港のレンタカーの建物(第2ターミナルの向かい)。空港のまわりは丸が混むので、北の空いた所へずらした。荷物から枝分かれ', branch='hnbag'),
+  S('hnpearl', 4.5, 28.5, '推定:真珠湾の国立記念館(空港の西)。レンタカーで行くので、レンタカーから枝分かれ(どちらも寄り道で、開くのは同じとき)', branch='hnrental'),
+  S('hndiamond', 63, 56, '推定:ダイヤモンドヘッド(火口の絵は実測 63,58)。ハナウマ湾(ココ・ヘッドの東。絵の火口は 90,54)の場面もここで出す(東へ丸を置くと地図が縮むため)。ホテルから枝分かれ', branch='hnhotel'),
+  S('hnwaikiki', 63, 46.5, '推定:ワイキキの浜辺(デュークの像・フラのバニヤンの木)。浜ぞいは丸が混むので、ホテルの北東へずらした。ホテルから枝分かれ', branch='hnhotel'),
+  S('hnbeach', 63, 18, '推定:島の東側の浜辺(カイルア方面。浜の名前は出さない)。島の北東の陸。レンタカーで行くので、レンタカーから枝分かれ(どちらも寄り道で、開くのは同じとき)', branch='hnrental'),
+  S('hnreturn', 28.5, 31.5, '推定:空港へもどる道(返却の場所をさがして回った道)。レンタカーの建物の近く。出発案内から枝分かれ', branch='hnticket')],
  # シドニー: 空港(42.3, 76.1)・オペラハウス(55.1,55.6)・サーキュラー・キー(53.7,56.7)・ザ・ロックス(53.0,56.3)
  'sydney': [
   S('simmig1', 40, 71, 'シドニー空港(実測 42.3,76.1)'), S('simmig2', 32, 67.5, 'シドニー空港'), S('squar', 27, 72.5, 'シドニー空港'),
@@ -241,7 +249,7 @@ PAGES = {
  'tour': [('haneda', ['hdep', 'hret', 'sch']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'opt', 'sch'])],
- 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
+ 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'opt', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
  'newyork': [('newyork', ['arr', 'city', 'dep', 'opt', 'skate', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'opt', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}
 

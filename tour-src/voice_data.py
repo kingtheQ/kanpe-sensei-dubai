@@ -284,6 +284,9 @@ VOL_LAST = VOL_LAST | frozenset(['nyc:n_cab', 'nyc:n_bagel', 'nyc:n_pizza', 'nyc
 # 2026-12-18 スケート場のスタッフ n_skate(寄り道ミニゲーム skate.js の話し相手。1人)。声は前の話者を動かさないよう、いちばん最後に決める
 VOL_LATE = VOL_LATE | frozenset(['nyc:n_skate'])
 VOL_LAST = VOL_LAST | frozenset(['nyc:n_skate'])
+# 2026-12-18 ホノルル増量の話者(18人)。ロンドン・リスボン・ニューヨークと同じく VOL_LATE と VOL_LAST に足す(前からいる話者・雑談の人の声は動かさない)
+VOL_LATE = VOL_LATE | frozenset(['hnl:h_mala', 'hnl:h_poke', 'hnl:h_mart', 'hnl:h_cashier', 'hnl:h_valet', 'hnl:h_out', 'hnl:h_rent', 'hnl:h_guard', 'hnl:h_snork', 'hnl:h_uncle', 'hnl:h_walker', 'hnl:h_duke', 'hnl:h_dinner', 'hnl:h_hula', 'hnl:h_ranger', 'hnl:h_reef', 'hnl:h_pearl', 'hnl:h_return'])
+VOL_LAST = VOL_LAST | frozenset(['hnl:h_mala', 'hnl:h_poke', 'hnl:h_mart', 'hnl:h_cashier', 'hnl:h_valet', 'hnl:h_out', 'hnl:h_rent', 'hnl:h_guard', 'hnl:h_snork', 'hnl:h_uncle', 'hnl:h_walker', 'hnl:h_duke', 'hnl:h_dinner', 'hnl:h_hula', 'hnl:h_ranger', 'hnl:h_reef', 'hnl:h_pearl', 'hnl:h_return'])
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG

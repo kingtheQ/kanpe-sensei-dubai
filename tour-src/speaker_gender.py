@@ -687,6 +687,24 @@ SPEAKER_ART = {
     'hnl:h_board': 'n150h56-h_board',
     'hnl:h_ticket': 'n150h56-h_ticket',
     'hnl:h_tsa': 'n150h56-h_tsa',
+    'hnl:h_mala': 'o-front-woman-blonde-coat',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_poke': 'w-front-man-suit-1',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_mart': 'o-front-woman-blonde-suit',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_cashier': 'w-front-man-dashiki',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_valet': 'w-front-man-suit-1',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_out': 'o-front-woman-blonde-suit',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_rent': 'o-front-officer-blue',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_guard': 't-safari-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_snork': 'o-front-woman-blonde-coat',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_uncle': 't-backpacker-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_walker': 't-woman-hijab-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_duke': 't-backpacker-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_dinner': 'o-front-woman-blonde-coat',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_hula': 'o-front-woman-blonde-suit',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_ranger': 'w-front-safari',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_reef': 'o-front-officer-blue',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_pearl': 'w-front-man-suit-1',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_return': 'w-front-man-dashiki',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'syd:s_smart': 'n151h56-smart',
     'syd:s_abf': 'n151h56-abf',
     'syd:s_quar': 'n151h114-quar',
@@ -899,6 +917,24 @@ SPEAKER_ART = {
 
 # ---- コード描画(PNGなし)の話者。値=(性別, 根拠 h/w/p) ----
 SPEAKER_CODE = {
+    'hnl:h_mala': ('f', 'v'),
+    'hnl:h_poke': ('m', 'v'),
+    'hnl:h_mart': ('f', 'v'),
+    'hnl:h_cashier': ('m', 'v'),
+    'hnl:h_valet': ('m', 'v'),
+    'hnl:h_out': ('f', 'v'),
+    'hnl:h_rent': ('f', 'v'),
+    'hnl:h_guard': ('m', 'v'),
+    'hnl:h_snork': ('f', 'v'),
+    'hnl:h_uncle': ('m', 'v'),
+    'hnl:h_walker': ('f', 'v'),
+    'hnl:h_duke': ('m', 'v'),
+    'hnl:h_dinner': ('f', 'v'),
+    'hnl:h_hula': ('f', 'v'),
+    'hnl:h_ranger': ('m', 'v'),
+    'hnl:h_reef': ('f', 'v'),
+    'hnl:h_pearl': ('m', 'v'),
+    'hnl:h_return': ('m', 'v'),
     'hnd:desk_star': ('f', 'h'),
     'hnd:desk_ow': ('m', 'h'),
     'nbo:officer': ('m', 'h'),

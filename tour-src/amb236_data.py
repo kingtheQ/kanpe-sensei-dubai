@@ -131,6 +131,7 @@ PLACE = {
     'hncafe': 'hnl-street', 'hnshop': 'hnl-street', 'hnhotel': 'hnl-hotel',
     'hnboard': 'hnl-terminal', 'hnticket': 'hnl-terminal', 'hngate': 'hnl-terminal',
     'hncliff': 'hnl-sea', 'hnlschool': 'classroom',
+    'hnrental': 'hnl-terminal', 'hnreturn': 'hnl-terminal', 'hnbeach': 'hnl-sea', 'hnwaikiki': 'hnl-sea', 'hndiamond': 'hnl-street', 'hnpearl': 'hnl-street',   # 2026-12-18 ホノルル増量の寄り道
     # シドニー
     'simmig1': 'syd-terminal', 'simmig2': 'syd-terminal', 'squar': 'syd-terminal', 'strain': 'metro',
     'scafe': 'syd-harbour', 'sshop': 'syd-harbour', 'shotel': 'room',

@@ -159,7 +159,7 @@ chk('7 朝食は朝だけ、夜景は夕方と夜だけ、橋を歩くのは朝�
 html7 = rd('tour/newyork/index.html')
 chk('7 ニューヨークのページの pickV が TODONLY で時間帯をしぼる', 'window.TODONLY=' in html7 and 'TODONLY[i];return !t||t.indexOf(s0)>=0' in html7)
 chk('7 ニューヨークのページの pickV は seq=1 の場所で場面を上から順に出す', ' if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}' in html7.split('window.TODONLY=')[1][:700])
-chk('7 ホノルル・シドニー・シンガポール・バンコクのページは変えない(TODONLY なし)', all('TODONLY' not in rd('tour/%s/index.html' % c) for c in ['honolulu', 'sydney', 'singapore', 'bangkok']))
+chk('7 シドニー・シンガポール・バンコクのページは変えない(TODONLY なし)', all('TODONLY' not in rd('tour/%s/index.html' % c) for c in ['sydney', 'singapore', 'bangkok']))
 import shutil, subprocess, json
 if shutil.which('node'):
     a7 = html7.index('window.TODONLY='); end = 'return pool[Math.floor(Math.random()*pool.length)]}'; b7 = html7.index(end, a7) + len(end)
