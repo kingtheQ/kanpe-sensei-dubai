@@ -217,8 +217,15 @@ for i in NEW:
     line = [l for l in art.split('\n') if l.startswith('ART.%s=' % aid)]
     if not line or not re.search(r"\b%s:(\{n:|')" % D[i]['sp'], line[0]): bad.append((i, aid, D[i]['sp']))
 chk('9 話し相手の絵は、その場面の背景の npcS に登録されている', not bad, bad)
-chk('9 キングとルルは後ろ姿(hall-*-back)。話し相手はこちら向きの絵(-front)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW)
-    and all('front' in SG.SPEAKER_ART['syd:' + s] for s in spk))
+chk('9 キングとルルは後ろ姿(hall-*-back)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW))
+# 2026-12-18 キング「相手も後ろ姿に」: 新しい19人の話し相手も後ろ姿の絵(専用の絵が届くまでは共通の後ろ姿の絵を借りる)
+chk('9 新しい話し相手19人も後ろ姿の絵(-back)', all(re.search(r'(?:^|-)back(?:-|$)', SG.SPEAKER_ART['syd:' + s]) for s in spk), [s for s in spk if 'back' not in SG.SPEAKER_ART['syd:' + s]])
+nh = art[art.index('var ARTNHEAD='):]; nh = nh[:nh.index('};')]
+chk('9 借りた後ろ姿の絵は頭の大きさが登録されている(キングに合わせた大きさで出る)', all("'%s':" % SG.SPEAKER_ART['syd:' + s] in nh for s in spk))
+rs = art[art.index('var ART254GAP='):]; rs = rs[:rs.index('\nfunction artSide253')]
+js = rs + "\nvar D={king:{x:656,by:884},lulu:{x:520,by:884}};var a=artRS254(D,{n:'w-back-man-dashiki',x:300,by:884}),b=artRS254(D,{n:'w-front-man-dashiki',x:300,by:884});console.log(JSON.stringify([a.x,a.by,b.x,b.by]))"
+r = json.loads(subprocess.check_output(['node', '-e', js]).decode())
+chk('9 後ろ姿の話し相手も、タスク254の決まりどおり ふたりの斜め奥(少し先)に立つ(前向きの相手と同じ位置)', r[:2] == r[2:] and r[1] < 884, r)
 html = rd('tour/sydney/index.html')
 chk('9 シドニーのページに19場面と寄り道の地図が入っている', all('"%s"' % i in html for i in NEW) and 'PLACES_SXOPT' in html)
 

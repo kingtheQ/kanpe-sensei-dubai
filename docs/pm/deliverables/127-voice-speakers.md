@@ -151,24 +151,24 @@
 | s_sec | 保安検査の係 / 保安検査の係員 | en-AU-DarrenNeural | 1.00 | 男(n) | 表の役「駅・空港係員」 |
 | s_pcheck | 出国の係 | en-AU-FreyaNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
 | s_board | 案内の係 | en-AU-JoanneNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
-| s_coffee | コーヒーの店員 | en-AU-CarlyNeural | 0.95 | 女(n) | 表の役「カフェ店員」(SHOP→CAFEに寄せた) |
-| s_pie | パイの店員 | en-GB-NoahNeural | 0.95 | 男(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
-| s_hat | 帽子の店員 | en-AU-FreyaNeural | 0.95 | 女(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
-| s_post | 郵便局の係 | en-GB-OliverNeural | 0.95 | 男(n) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
-| s_bfast | ルームサービスの係 | en-AU-JoanneNeural | 1.00 | 女(n) | その国の声から(標準ロケール)／隣の話者と声が重ならないよう別の声へ |
-| s_cko | チェックアウトの係 | en-GB-ElliotNeural | 1.00 | 男(n) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
+| s_coffee | コーヒーの店員 | en-AU-CarlyNeural | 0.95 | 女(v) | 表の役「カフェ店員」(SHOP→CAFEに寄せた) |
+| s_pie | パイの店員 | en-GB-NoahNeural | 0.95 | 男(v) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
+| s_hat | 帽子の店員 | en-AU-FreyaNeural | 0.95 | 女(v) | その国の声から／隣の話者と声が重ならないよう別の声へ |
+| s_post | 郵便局の係 | en-GB-OliverNeural | 0.95 | 男(v) | 近いロケールの声から(その国の表の声では足りない)／隣の話者と声が重ならないよう別の声へ |
+| s_bfast | ルームサービスの係 | en-AU-JoanneNeural | 1.00 | 女(v) | その国の声から(標準ロケール)／隣の話者と声が重ならないよう別の声へ |
+| s_cko | チェックアウトの係 | en-GB-ElliotNeural | 1.00 | 男(v) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | s_lounge | ラウンジの係 | en-AU-ElsieNeural | 1.00 | 女(v) | その国の声から(標準ロケール) |
 | s_wharf | 桟橋の係員 | en-AU-CarlyNeural | 1.00 | 女(v) | その国の声から(標準ロケール) |
 | s_guide | ツアーのガイド | en-AU-DarrenNeural | 0.95 | 男(g) | 表の役「駅・空港係員」 |
 | s_photo | 写真をとる人 | en-AU-DarrenNeural | 1.00 | 男(v) | 表の役「駅・空港係員」 |
-| s_deck | となりの乗客 | en-AU-DarrenNeural | 0.95 | 男(n) | その国の声から／隣の話者と声が重ならないよう別の声へ |
-| s_stroll | さんぽの人 | en-AU-ElsieNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
+| s_deck | となりの乗客 | en-AU-DarrenNeural | 0.95 | 男(v) | その国の声から／隣の話者と声が重ならないよう別の声へ |
+| s_stroll | さんぽの人 | en-AU-ElsieNeural | 1.00 | 女(v) | その国の声から(標準ロケール) |
 | s_walker | 橋を歩く人 | en-AU-DarrenNeural | 1.00 | 男(v) | 表の役「駅・空港係員」 |
-| s_market | 市場の店の人 | en-AU-ElsieNeural | 0.95 | 女(n) | 表の役「店員」 |
-| s_astro | 星を見る人 | en-AU-DarrenNeural | 1.00 | 男(n) | 表の役「駅・空港係員」 |
+| s_market | 市場の店の人 | en-AU-ElsieNeural | 0.95 | 女(v) | 表の役「店員」 |
+| s_astro | 星を見る人 | en-AU-DarrenNeural | 1.00 | 男(v) | 表の役「駅・空港係員」 |
 | s_lifeguard | ライフガード | en-AU-DarrenNeural | 1.00 | 男(g) | 表の役「駅・空港係員」 |
-| s_coast | 海ぞいを歩く人 | en-AU-FreyaNeural | 1.00 | 女(n) | その国の声から(標準ロケール) |
-| s_chips | フィッシュ・アンド・チップスの店員 | en-AU-DarrenNeural | 0.95 | 男(n) | 表の役「駅・空港係員」 |
+| s_coast | 海ぞいを歩く人 | en-AU-FreyaNeural | 1.00 | 女(v) | その国の声から(標準ロケール) |
+| s_chips | フィッシュ・アンド・チップスの店員 | en-AU-DarrenNeural | 0.95 | 男(v) | 表の役「駅・空港係員」 |
 | s_trs | 税の払い戻しの係 | en-AU-JoanneNeural | 1.00 | 女(v) | その国の声から(標準ロケール) |
 | st_syd | Local | en-AU-DarrenNeural | 0.95 | 男(s) | その国の声から／隣の話者と声が重ならないよう別の声へ |
 

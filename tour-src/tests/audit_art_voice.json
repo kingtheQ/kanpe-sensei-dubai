@@ -1,4 +1,9 @@
 {
+"ca-back": {
+"g": "f",
+"old": false,
+"sha1": "6cf68d2ecf443990"
+},
 "ca-front-274": {
 "g": "f",
 "old": false,
@@ -1264,6 +1269,11 @@
 "old": true,
 "sha1": "34ce95aea19a611f"
 },
+"t-backpacker-back": {
+"g": "m",
+"old": false,
+"sha1": "de3acaf469a2dc9e"
+},
 "t-backpacker-front": {
 "g": "m",
 "old": false,
@@ -1279,15 +1289,30 @@
 "old": false,
 "sha1": "a2081c826c817046"
 },
+"t-man-dashiki-back": {
+"g": "m",
+"old": false,
+"sha1": "426024100dc1e9ca"
+},
 "t-man-dashiki-front": {
 "g": "m",
 "old": false,
 "sha1": "7e6b0b57e55d944b"
 },
+"t-safari-back": {
+"g": "m",
+"old": false,
+"sha1": "4c66dc00b6c8ed1b"
+},
 "t-safari-front": {
 "g": "m",
 "old": false,
 "sha1": "81c04858e24cf75f"
+},
+"t-woman-hijab-back": {
+"g": "f",
+"old": false,
+"sha1": "67f0effb4e9cad1d"
 },
 "t-woman-hijab-front": {
 "g": "f",
@@ -1313,6 +1338,31 @@
 "g": "f",
 "old": false,
 "sha1": "73ef4d09eb0aa93c"
+},
+"w-back-man-dashiki": {
+"g": "m",
+"old": false,
+"sha1": "eb59ae560c24dd28"
+},
+"w-back-man-suit-1": {
+"g": "m",
+"old": false,
+"sha1": "8d7bae8caee8ca26"
+},
+"w-back-man-suit-2": {
+"g": "m",
+"old": false,
+"sha1": "4a0bc17ae1baba50"
+},
+"w-back-woman-blonde-suit": {
+"g": "f",
+"old": false,
+"sha1": "a0681946514e4917"
+},
+"w-back-woman-hijab": {
+"g": "f",
+"old": false,
+"sha1": "6472f3b6f5094bf3"
 },
 "w-front-man-dashiki": {
 "g": "m",
