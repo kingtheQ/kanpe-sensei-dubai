@@ -4,6 +4,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data, cardlabel_data
 import who_en   # タスク186: 話者の札を英語にそろえる(177報告 UI #10)
 import mapmusic231_data as MM231   # タスク231: マップの音楽(全都市同じメロディ・都市ごとに楽器だけ変える)
+import mapmusic1218_data as MM1218   # タスク1218: キングがOKした都市は国ごとのオリジナル曲(ファイル)を地図で鳴らす
+MM1218.install()
+MM231.k = MM1218.wrap(MM231.k)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP244_SVG = open(os.path.join(ROOT, 'tour-src', 'map244.svg'), encoding='utf-8').read().strip()   # タスク244: 「マップにもどる」の地図の絵(場面の左上のボタンとメニューで同じ絵)
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
@@ -2210,7 +2213,7 @@ def ja223_patches(o):
 
 def common(o, tz):
     # ---- タスク231: マップの音楽の部品(メロディ・低音・楽器)を全ページの Snd に入れる。都市の K は MM231.k で作る ----
-    o = rep(o, KBASE, KBASE + MM231.js())
+    o = rep(o, KBASE, KBASE + MM231.js() + MM1218.js())
     # ---- 2026-12-17: 移動音(タクシー・電車・路面電車・バス・船・歩き)。環境音(amb236)とは別の層。部品は movesnd.js(Snd の中に入れ、Snd.move で使う) ----
     o = rep(o, KBASE, KBASE + MOVESND_SND)
     # ---- タスク140: 絵(art.js)が無い場面のドットのルルも、声が出ている間は光る ----

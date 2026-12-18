@@ -10,6 +10,8 @@
   R 鳴らしてみる(作り物の Web Audio・tests/mapmusic231_harness.js): 昼と夜で、
      どの都市もメロディの高さと長さの並び・低音・打楽器の位置・1歩の秒数が同じ / 音色(発振器の形と倍音)は15都市みな違う
   耳で聞いた感じ(その都市らしく聞こえるか・音量のつりあい)は実機で確認する(ここでは確かめられない)。
+  タスク1218(2026-12-18): キングがチェックリストでOKした都市は、国ごとのオリジナル曲(mm1218K)に入れかえた。
+   その都市は S で mm1218K を確かめ、R(鳴らしてみる)はまだ入れかえていない都市だけで見る(入れかえた都市は test_mapmusic1218_install.py)。
   実行: python3 -I -B tour-src/tests/test_task231.py(先に python3 tour-src/build.py)"""
 import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +19,9 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import mapmusic231_data as MM
+import mapmusic1218_data as MM18
+INST = set(c for c in MM.CITY if MM18.track_of(c) in MM18.INSTALLED)   # タスク1218で曲を入れかえた都市
+REST_KEYS = dict((pg, dict((k, c) for k, c in km.items() if c not in INST)) for pg, km in MM.PAGE_KEYS.items())
 fails = []; count = [0]
 def ok(c, m, info=''):
     count[0] += 1
@@ -51,7 +56,8 @@ for page, km in MM.PAGE_KEYS.items():
     t = read(page)
     ok(t.count('mm231D.d=' + DATA + ')') == 1, 'S %s 同じメロディのデータが1回だけ入っている' % page, t.count('mm231D.d='))
     for snd, city in km.items():
-        ok(("K.%s=mm231K('%s');" % (snd, city)) in t, 'S %s K.%s は %s の楽器(mm231K)' % (page, snd, city))
+        if city in INST: ok(("K.%s=mm1218K('%s'," % (snd, city)) in t and ("K.%s=mm231K(" % snd) not in t, 'S %s K.%s は %s のオリジナル曲(mm1218K、タスク1218)' % (page, snd, city))
+        else: ok(("K.%s=mm231K('%s');" % (snd, city)) in t, 'S %s K.%s は %s の楽器(mm231K)' % (page, snd, city))
         ok(('K.%s={bpm' % snd) not in t, 'S %s K.%s に都市だけのメロディ(古い定義)が残っていない' % (page, snd))
         seen_city.add(city)
     mi = t.rfind('MODES={'); tabs = dict(TAB.findall(t[mi:t.find('};', mi) + 2]))
@@ -68,7 +74,7 @@ for page, km in MM.PAGE_KEYS.items():
 ok(seen_city == set(want), 'S 15都市すべてがどこかのページの地図で鳴る', set(want) - seen_city)
 
 # ---- R 鳴らしてみる ----
-r = subprocess.run(['node', os.path.join(HERE, 'mapmusic231_harness.js'), ROOT, json.dumps(MM.PAGE_KEYS)], capture_output=True, text=True, timeout=600)
+r = subprocess.run(['node', os.path.join(HERE, 'mapmusic231_harness.js'), ROOT, json.dumps(REST_KEYS)], capture_output=True, text=True, timeout=600)
 ok(r.returncode == 0, 'R0 ページの音の部品を node で動かせた', r.stderr[-600:])
 D = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {'pages': {}}
 def seq(rec, part, cut=64):
@@ -89,7 +95,7 @@ def want_seq(sq):
 MEL_W, BASS_W = want_seq(MM.MEL), want_seq(MM.BASS)
 PERC_W = [(b * 8 + s, w) for b in range(8) for s, w in MM.PERC]
 sig = {}; step = {}
-for page, km in MM.PAGE_KEYS.items():
+for page, km in REST_KEYS.items():
     P = D['pages'].get(page, {'errs': ['なし'], 'keys': {}})
     ok(not P['errs'], 'R %s 鳴らしてもエラーなし' % page, P['errs'])
     for snd, city in km.items():
@@ -107,9 +113,10 @@ for page, km in MM.PAGE_KEYS.items():
             step.setdefault(night, set()).add(K['stepSec'])
             if not night: sig[city] = tuple(K.get('sig') or [])
 ok(step.get(False) == {round(60 / MM.BPM_DAY / 2, 4)} and step.get(True) == {round(60 / MM.BPM_NIGHT / 2, 4)}, 'R 速さ(1歩の秒数)は全都市同じ(昼・夜)', step)
-ok(len(sig) == 15 and all(sig.values()), 'R 15都市の音色(メロディだけが鳴る歩の、発振器の形と倍音)をとれた', sorted(sig))
-ok(len(set(sig.values())) == 15, 'R 音色は15都市みな違う', [k for k in sig if list(sig.values()).count(sig[k]) > 1])
-ok(sig.get('hnd') != sig.get('nbo') and sig.get('hnd') and sig.get('nbo'), 'R 羽田とナイロビの音色は違う', (sig.get('hnd'), sig.get('nbo')))
+NREST = 15 - len(INST)
+ok(len(sig) == NREST and all(sig.values()), 'R まだ入れかえていない%d都市の音色' % NREST + '(メロディだけが鳴る歩の、発振器の形と倍音)をとれた', sorted(sig))
+ok(len(set(sig.values())) == NREST, 'R 音色はみな違う', [k for k in sig if list(sig.values()).count(sig[k]) > 1])
+ok('hnd' in INST or (sig.get('hnd') != sig.get('nbo') and sig.get('hnd') and sig.get('nbo')), 'R 羽田とナイロビの音色は違う(羽田はタスク1218の曲なら別物)', (sig.get('hnd'), sig.get('nbo')))
 
 print(('OK %d' % count[0]) if not fails else ('NG %d / %d' % (len(fails), count[0])))
 sys.exit(1 if fails else 0)

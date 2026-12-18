@@ -1102,6 +1102,25 @@ function mm231K(city){var D=mm231D(),c=D.cities[city];
    if(b){MM231B[c.bass](hz(b[0]),t,e*b[1],.07*nv);if(R)R.push([city,'bass',b[0],q,b[1],c.bass,t])}
    if(p&&c.perc!=='none'){MM231P[c.perc](t,p);if(R)R.push([city,'perc',p,q,0,c.perc,t])}}}}
 
+ /* タスク1218: キングがOKした都市は、国ごとのオリジナル曲(録音した音のファイル)を地図で鳴らす。
+    地図を開いたときに初めて読みこむ(最初の読みこみを重くしない)。同じ曲は1回だけ読みこむ。読めなかったら音なし */
+ var MM1218B={},MM1218W={};
+ function mm1218Base(){try{if(typeof ARTBASE==='string'&&ARTBASE)return ARTBASE.replace(/art\/$/,'mapmusic/')}catch(e){}return 'assets/mapmusic/'}
+ function mm1218Load(f,cb){
+  if(MM1218B[f]){cb(MM1218B[f]);return}
+  if(MM1218W[f]){MM1218W[f].push(cb);return}
+  MM1218W[f]=[cb];
+  function done(b){var w=MM1218W[f]||[];delete MM1218W[f];if(b)MM1218B[f]=b;w.forEach(function(c){try{c(b)}catch(e){}})}
+  try{fetch(mm1218Base()+f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){
+   var p=AC.decodeAudioData(ab,done,function(){done(null)});if(p&&p.catch)p.catch(function(){done(null)})}).catch(function(){done(null)})}catch(e){done(null)}}
+ function mm1218K(city,f,a,b,lv){return {city:city,mm1218:1,bpm:function(){return 120},st:function(){},
+  amb:function(){var my=kg;if(!my||!AC)return;mm1218Load(f,function(buf){
+   if(!buf||kg!==my||!AC)return;
+   var s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime,v=lv*(ngt?.7:1);
+   s.buffer=buf;s.loop=true;s.loopStart=a;s.loopEnd=Math.min(b,buf.duration);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+1.2);s.connect(g);g.connect(master);s.start(t,a);
+   nodes.push({stop:function(){try{var u=AC.currentTime;g.gain.cancelScheduledValues(u);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),u);g.gain.linearRampToValueAtTime(.0001,u+.3);s.stop(u+.4)}catch(e){}}})})}}}
+
  function fade(g){if(!g)return;try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(Math.max(.0001,g.gain.value),AC.currentTime);g.gain.linearRampToValueAtTime(.0001,AC.currentTime+.3)}catch(e){}
   setTimeout(function(){try{g.disconnect()}catch(e){}},700)}
  function halt(){
