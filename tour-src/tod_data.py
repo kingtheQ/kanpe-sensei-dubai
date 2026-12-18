@@ -27,6 +27,8 @@ HUB_TABLES = {
     'ataxi': {'ath_taxi1': _all('ath_taxi1'), 'ath_transit1': _all(['ath_transit1', 'ath_transit2'])},   # 2026-12-16 アテネ増量: 地下鉄は2回目から券売機で困る旅行者(差替。1回目は今のまま)
     'mtaxi': {'rom_taxi1': _all('rom_taxi1'), 'rom_train1': _all(['rom_train1', 'rom_metro_validate'])},   # 2026-12-16 ローマ増量: 空港電車は2回目からテルミニ駅で地下鉄の切符(差替。1回目は今のまま)
     'ktaxi': {'bkk_taxi1': _all('bkk_taxi1'), 'bkk_rail1': _all('bkk_rail1')},
+    # 2026-12-18 ニューヨーク増量: 自由の女神(nyliberty。寄り道)は「船で近くを通る／島に上陸する」を▶で選ぶ。全時間帯で同じ
+    'nyliberty': {'nyc_x_liberty_ferry': _all('nyc_x_liberty_ferry'), 'nyc_x_liberty_island': _all('nyc_x_liberty_island')},
     # ドーハ出発のゲート・機内(dgate): 本編の進行場面。全時間帯で同じ(時刻で止めない)
     'dgate': {'doh_dep_gate': _all('doh_dep_gate'), 'doh_dep_plane': _all('doh_dep_plane')},
 }

@@ -650,6 +650,25 @@ SPEAKER_ART = {
     'sin:sg_gate': 'n153h56-gate',
     # タスク147: ニューヨーク10人の専用絵(汎用PNGから差し替え)
     'nyc:n_cbp': 'n147h56-cbp',
+    'nyc:n_cab': 'w-front-man-dashiki',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_bagel': 'o-front-woman-blonde-coat',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_pizza': 'w-front-man-dashiki',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_bell': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_brk': 'o-front-woman-blonde-suit',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_out': 't-woman-hijab-front',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_usher': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_box': 'o-front-woman-blonde-suit',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_church': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_lib': 'o-front-woman-blonde-suit',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_pooh': 'o-front-officer-blue',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_ferry': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_ranger': 't-safari-front',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_bridge': 't-backpacker-front',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_night': 'o-front-woman-blonde-coat',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_park': 't-safari-front',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_gct': 't-woman-hijab-front',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_welcome': 'o-front-officer-blue',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_gateag': 'o-front-officer-blue',   # 2026-12-18 ニューヨーク増量
     'nyc:n_bagst': 'n147h56-bagst',
     'nyc:n_cust': 'n147h114-cust',
     'nyc:n_taxi': 'n147h56-taxi',
@@ -1003,6 +1022,25 @@ SPEAKER_CODE = {
     'lis:l_hill': ('f', 'v'),
     'lis:l_askme': ('f', 'v'),
     'lis:l_taxfree': ('m', 'v'),
+    'nyc:n_cab': ('m', 'v'),
+    'nyc:n_bagel': ('f', 'v'),
+    'nyc:n_pizza': ('m', 'v'),
+    'nyc:n_bell': ('m', 'v'),
+    'nyc:n_brk': ('f', 'v'),
+    'nyc:n_out': ('f', 'v'),
+    'nyc:n_usher': ('m', 'v'),
+    'nyc:n_box': ('f', 'v'),
+    'nyc:n_church': ('m', 'v'),
+    'nyc:n_lib': ('f', 'v'),
+    'nyc:n_pooh': ('f', 'v'),
+    'nyc:n_ferry': ('m', 'v'),
+    'nyc:n_ranger': ('m', 'v'),
+    'nyc:n_bridge': ('m', 'v'),
+    'nyc:n_night': ('f', 'v'),
+    'nyc:n_park': ('m', 'v'),
+    'nyc:n_gct': ('f', 'v'),
+    'nyc:n_welcome': ('f', 'v'),
+    'nyc:n_gateag': ('f', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),

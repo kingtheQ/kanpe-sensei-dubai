@@ -77,6 +77,7 @@ REVIEWED = {
     'syd_shop1': ('ok', '「been to many souvenir shops on this trip」は前の都市(ルート順で済んでいる)'),
     'lis_hotel1': ('ok', '「Sleep well」は「おやすみ」のあいさつ'),
     'lon_hotel_checkout': ('seq', 'uhotel', 'lon_hotel1'),                    # 2026-12-17 ロンドン増量: 「We slept well」チェックアウト。ホテルは lon_hotel1(チェックイン)→朝食→チェックアウトの順(seq=1。ロンドンのページの pickV も上から順)
+    'nyc_hotel_checkout': ('seq', 'nyhotel', 'nyc_hotel1'),                    # 2026-12-18 ニューヨーク増量: 「We walked all over the city」チェックアウト。ホテルは nyc_hotel1→ロビー→朝食→チェックアウトの順(seq=1。ニューヨークのページの pickV も上から順)
     'lis_hotel_checkout': ('seq', 'lhotel', 'lis_hotel1'),                    # 2026-12-17 リスボン増量: 「We slept well」チェックアウト。ホテルは lis_hotel1→朝食→チェックアウトの順(seq=1。リスボンのページの pickV も上から順)
 }
 hits = {}

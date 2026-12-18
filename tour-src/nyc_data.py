@@ -208,7 +208,7 @@ def add(D):
 
     D.append(dict(
         id='nyc_hotel1', who='ホテルのフロント', bg='nyhotel', sp='n_front',
-        intro='ホテルのフロント。夕方。部屋の窓からはワン・ワールド・トレードセンターとハドソン川が見える。フロントの人は手早く、感じよく案内してくれる。',
+        intro='ホテルのフロント。部屋の窓からはワン・ワールド・トレードセンターとハドソン川が見える。フロントの人は手早く、感じよく案内してくれる。',
         pairs=[
             T("Hi, welcome! Checking in?",
               "こんにちは、いらっしゃいませ！チェックインですか。",
@@ -224,11 +224,11 @@ def add(D):
                [O('rest', "We will eat in the restaurant.", "レストランで食べます。", "レストラン", "🍳",
                   ("Good. The restaurant is on the first floor, past the lobby.", "わかりました。レストランは1階、ロビーの奥です。")),
                 O('room', "Can we eat in our room?", "部屋で食べられますか。", "部屋で", "🛏️",
-                  ("Sure. Call the front desk tonight, and we will bring it up.", "もちろん。今夜フロントに電話をください。お持ちします。"))],
+                  ("Sure. Call the front desk the day before, and we will bring it up.", "もちろん。前の日にフロントに電話をください。お持ちします。"))],
                cards=1, fork={'tw': ['breakfast']}),
             T("That's all. Call the front desk any time. Welcome to New York!",
               "以上です。いつでもフロントに電話してくださいね。ニューヨークへようこそ！",
-              "Thank you. We will call if we need anything. Good night.", "ありがとう。何かあったら電話します。おやすみなさい。"),
+              "Thank you. We will call if we need anything.", "ありがとう。何かあったら電話します。"),   # 2026-12-18 ニューヨーク増量: 「夕方」「tonight」「Good night」を外した(キングの決まり「会話と場面を合わせる」。朝に遊んでも合う。ロンドン・リスボンの hotel1 と同じ直し)
         ],
         words=[("reservation", "予約"), ("key", "鍵"), ("view", "景色"), ("breakfast", "朝食"), ("front desk", "フロント")],
         conv=1, flow2=1))
@@ -314,3 +314,5 @@ def add(D):
         ],
         words=[("shoes", "靴"), ("laptop", "ノートパソコン"), ("bin", "トレー"), ("bottle", "ボトル"), ("scanner", "スキャナー")],
         conv=1, flow2=1))
+    import nyc_vol_data   # 2026-12-18 ボリューム増量(17件→36件): 差替6件(必須スポットの別会話)＋任意13件(地図の寄り道)。台本は nyc_vol_data.py
+    nyc_vol_data.add(D)

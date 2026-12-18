@@ -283,3 +283,15 @@
 - バラ・マーケット（約千年）: https://boroughmarket.org.uk/our-story/
 - レドンホール・マーケット（1321年から・鉄とガラスの屋根）: https://www.leadenhallmarket.co.uk/history-of-leadenhall-market/
 - 料金・営業時間・タワーブリッジが上がる日時・衛兵の案内の時刻は変わるので台詞に入れていない。
+
+## ニューヨーク増量（2026-12-18確認。くわしくは docs/pm/deliverables/nyc-volume-report-v1.md）
+- アラジンの抽選（Broadway Direct）: https://lottery.broadwaydirect.com/show/aladdin/
+- ホテル・エジソン（歴史・部屋）: https://www.edisonhotelnyc.com/our-hotel/history/ ・ https://www.edisonhotelnyc.com/rooms/ ・ https://www.edisonhotelnyc.com/rooms-suites ・ https://www.nyctourism.com/places/hotel-edison
+- 図書館のライオンとプーさん（NYPL）: https://www.nypl.org/blog/2017/04/01/11-facts-nypl ・ https://www.nypl.org/events/tours/schwarzman
+- 自由の女神（国立公園局）: https://www.nps.gov/stli/planyourvisit/index.htm ・ https://www.nps.gov/stli/planyourvisit/safety.htm
+- スタテン島フェリー（NYC DOT）: https://www.nyc.gov/html/dot/html/ferrybus/ferry-facts.shtml
+- ブルックリン・ブリッジ・パーク: https://brooklynbridgepark.org/places-to-see/pebble-beach/ ・ https://www.nycgovparks.org/parks/brooklynbridgepark
+- セントラルパーク: https://www.centralparknyc.org/locations/bow-bridge ・ https://www.centralparknyc.org/locations/bethesda-terrace
+- ささやきの回廊（MTA）: https://away.mta.info/articles/grand-central-terminal-tour-secrets-fun-facts-history/
+- JFKのタクシー（声かけの注意・定額）: https://www.jfkairport.com/transportation/taxi-service ・ https://www.nyc.gov/site/tlc/passengers/taxi-fare.page
+- ゴスペルの礼拝の作法（二次情報）: https://freetoursbyfoot.com/visit-a-gospel-church-in-new-york-city/

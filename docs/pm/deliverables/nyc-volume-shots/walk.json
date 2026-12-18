@@ -1,0 +1,226 @@
+{
+ "nyc_taxi_ride": {
+  "place": "nytaxi",
+  "art": "nyctaxi",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_bagel": {
+  "place": "nycafe",
+  "art": "nyccafe",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_pizza": {
+  "place": "nycafe",
+  "art": "nyccafe",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_hotel_edison": {
+  "place": "nyhotel",
+  "art": "nychotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_hotel_breakfast": {
+  "place": "nyhotel",
+  "art": "nychotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_hotel_checkout": {
+  "place": "nyhotel",
+  "art": "nychotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_aladdin_lottery": {
+  "place": "nybway",
+  "art": "nycshop",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_aladdin_win": {
+  "place": "nybway",
+  "art": "nycshop",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_gospel": {
+  "place": "nygospel",
+  "art": "nyccafe",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_library_lions": {
+  "place": "nylib",
+  "art": "nycshop",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_library_pooh": {
+  "place": "nylib",
+  "art": "nychotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_liberty_ferry": {
+  "place": "nyliberty",
+  "art": "nyccafe",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_liberty_island": {
+  "place": "nyliberty",
+  "art": "nycshop",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_brooklyn_bridge": {
+  "place": "nybridge",
+  "art": "nyccafe",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_night_skyline": {
+  "place": "nybridge",
+  "art": "nycshop",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_central_park": {
+  "place": "nypark",
+  "art": "nyccafe",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_whisper": {
+  "place": "nygct",
+  "art": "nychotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_arr_welcome": {
+  "place": "nyarrinfo",
+  "art": "nycbag",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "nyc_x_dep_group": {
+  "place": "nydepgrp",
+  "art": "nycgate",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "_hub": {
+  "hub": true,
+  "hubMap": 1,
+  "menu": [
+   [
+    "Sail past the statue",
+    "nyc_x_liberty_ferry"
+   ],
+   [
+    "Land on the island",
+    "nyc_x_liberty_island"
+   ]
+  ],
+  "en": "Sail past the statue, or land on the island?",
+  "modes": [
+   "arr",
+   "city",
+   "dep",
+   "opt",
+   "sch",
+   "apt"
+  ],
+  "opt": [
+   "nybway",
+   "nygospel",
+   "nylib",
+   "nyliberty",
+   "nybridge",
+   "nypark",
+   "nygct",
+   "nyarrinfo",
+   "nydepgrp"
+  ]
+ }
+}

@@ -85,9 +85,9 @@ with sync_playwright() as pw:
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     pg = ctx.new_page(); pg.route(URL, hooked); pg.goto(base + '/tour/newyork/index.html?check=1'); pg.wait_for_timeout(1000)
     ids = pg.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
-    chk('MODES の場所に10場面すべてがある', sorted(set(ids)) == sorted(ALL), ids)
+    chk('MODES の場所に10場面すべてがある', set(ALL) <= set(ids), ids)   # 2026-12-18 ニューヨーク増量: 差替・寄り道・英語スクール・空港イベントの場面も同じ MODES に入るので「10場面が全部入っている」を見る
     cnt = pg.evaluate("(function(){var M=window.__T.MODES,o={};Object.keys(M).forEach(function(k){var s={};M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){s[v]=1})});o[k]=Object.keys(s).length});return o})()")
-    chk('モードごとの場面数 到着4・街3・出発3', sorted(cnt.values()) == [3, 3, 4], cnt)
+    chk('モードごとの場面数 到着5(本編4＋差替1)・街8(本編3＋差替5)・出発3', (cnt.get('arr'), cnt.get('city'), cnt.get('dep')) == (5, 8, 3), cnt)   # 2026-12-18 ニューヨーク増量(差替6件。寄り道13件は opt)
     ctx.close()
     for path in ['/tour/index.html', '/tour/lisbon/index.html', '/tour/honolulu/index.html', '/tour/newyork/index.html', '/world/index.html']:
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + path); pg.wait_for_timeout(900)
@@ -100,7 +100,7 @@ chk('世界地図: ニューヨーク⇄ホノルルの道がある', "newyork:[
 chk('世界地図: リスボン(099)の点にニューヨークへの道(lisbon:[newyork])がある・ニューヨークの点の url が ../tour/newyork/', "lisbon:{n:'リスボン'" in wd and "url:'../tour/lisbon/'" in wd and ("lisbon:['newyork']" in wd or "lisbon:['london','newyork']" in wd) and "url:'../tour/newyork/'" in wd)
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の表: IMPL.JFK・nyc_arr/nyc_city/nyc_dep・PLACEGRP・MODEGRP・HOUR', all(s in tj for s in ['JFK:1', 'nyc_arr', 'nyc_city', 'nyc_dep', "nyimmig:'nyc_arr'", "newyork:'nyc_arr'", "newyork:'nyc_dep'", "newyork:'nyc_city'", 'nyimmig:15']))
-chk('旅の表: 4本とも順に開く(GROUPS は1場所1本)', "nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1']]" in tj and "nyc_dep:[['nyc_dep_board1'],['nyc_dep_ticket1'],['nyc_dep_gate1']]" in tj)
+chk('旅の表: 4本とも順に開く(GROUPS は1場所1本)', "nyc_arr:[['nyc_immig1'],['nyc_bag1'],['nyc_customs1'],['nyc_taxi1','nyc_taxi_ride']]" in tj and "nyc_dep:[['nyc_dep_board1'],['nyc_dep_ticket1'],['nyc_dep_gate1']]" in tj)
 def _cidx_order():   # タスク199: 前の都市/次の都市は手書きでなく、全都市インデックス(CIDX。旅の順)の並びから作る
     import json as _j
     _t = open(os.path.join(ROOT, 'tour/index.html'), encoding='utf-8').read()

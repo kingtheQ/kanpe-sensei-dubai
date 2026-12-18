@@ -246,11 +246,6 @@
    "since": "2026-12-17",
    "status": "fail"
   },
-  "test_newyork100.py": {
-   "note": "最初のCI(57db359)で失敗: NG 2件",
-   "since": "2026-12-17",
-   "status": "fail"
-  },
   "test_npc131.py": {
    "note": "最初のCI(57db359)で失敗: NG: 8",
    "since": "2026-12-17",

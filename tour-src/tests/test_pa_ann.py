@@ -76,7 +76,7 @@ CITY = {
     'hnl-terminal': ['hnform', 'hnbag', 'hnlei', 'hnboard', 'hnticket', 'hngate'],
     'syd-terminal': ['simmig1', 'simmig2', 'squar', 'scheck', 'sexit', 'sgate'],
     'sin-terminal': ['sgimm1', 'sgimm2', 'sgcust', 'sgcheck', 'sgboard', 'sggate'],
-    'nyc-terminal': ['nyimmig', 'nybag', 'nycust', 'nyboard', 'nyticket', 'nygate'],
+    'nyc-terminal': ['nyimmig', 'nybag', 'nycust', 'nyboard', 'nyticket', 'nygate', 'nyarrinfo', 'nydepgrp'],   # 2026-12-18 ニューヨーク増量: 空港の寄り道2か所(到着の案内所・搭乗口)にも場内放送が当たる
     'lis-terminal': ['limmig', 'lbag', 'lcheck', 'ldepexit', 'lgate'],
     'lon-station': ['uarr', 'uinfo', 'ubag'],
     'lon-terminal': ['udboard', 'udtick', 'udgate'],

@@ -397,15 +397,29 @@ NYARR = [
  place('nyimmig', '入国審査', 'info', 24, 16, '🛂', ['入国審査(Passport Control)', '目的と期間を答え、指紋と顔写真をとる'], ['nyc_immig1'], seq=1),
  place('nybag', '荷物受取', 'hall', 72, 32, '🧳', ['荷物受取エリア', 'ベルトと、荷物が出てこないとき'], ['nyc_bag1']),
  place('nycust', '税関', 'info', 28, 56, '🛃', ['税関の出口', '申告と、日本のお菓子'], ['nyc_customs1']),
- place('nytaxi', 'タクシー乗り場', 'info', 72, 78, '🚕', ['タクシー乗り場', '黄色いタクシーと、定額かどうか'], ['nyc_taxi1'])]
+ place('nytaxi', 'タクシー乗り場', 'info', 72, 78, '🚕', ['タクシー乗り場', '黄色いタクシーと、定額かどうか。2回目は車内'], ['nyc_taxi1', 'nyc_taxi_ride'], seq=1)]   # 2026-12-18 ボリューム増量: 2回目=タクシーの車内(差替)
 NYCITY = [
- place('nycafe', 'デリ', 'cafe', 24, 18, '🥪', ['タイムズスクエアのデリ', '今夜のショーの当日券・パストラミ'], ['nyc_cafe1']),
+ place('nycafe', 'デリ', 'cafe', 24, 18, '🥪', ['デリと街の食べ物', 'ショーの当日券とパストラミ・ベーグル・1切れのピザ。通うたびに別の店'], ['nyc_cafe1', 'nyc_bagel', 'nyc_pizza'], seq=1),   # 2026-12-18 ボリューム増量: 2回目以降はベーグル屋・ピザ屋(差替)
  place('nyshop', 'おみやげ屋', 'souk', 72, 46, '🗽', ['おみやげ屋', '小さい自由の女神とマグネット'], ['nyc_shop1']),
- place('nyhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックインと朝食'], ['nyc_hotel1'])]
+ place('nyhotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテル', 'チェックイン・ロビー・朝食・チェックアウト'], ['nyc_hotel1', 'nyc_hotel_edison', 'nyc_hotel_breakfast', 'nyc_hotel_checkout'], seq=1)]   # 2026-12-18 ボリューム増量: 2回目=ホテル・エジソンのロビー・3回目=朝食(朝だけ)・4回目=チェックアウト
 NYDEP = [
  place('nyboard', '出発案内', 'hall', 24, 16, '📋', ['大きな出発案内板', 'ホノルル行きのゲートを探す'], ['nyc_dep_board1'], seq=1),
  place('nyticket', 'チェックイン', 'info', 72, 46, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['nyc_dep_ticket1'], seq=1),
  place('nygate', '保安検査', 'hall', 28, 78, '🛃', ['保安検査(TSA)', '靴・パソコン・ボトル'], ['nyc_dep_gate1'], seq=1)]
+# 2026-12-18 ニューヨーク増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は nyc_vol_data.py の nyc_x_*
+# 自由の女神(nyliberty)は▶で選ぶ(キングの依頼「船で近くまで行くか、上陸するか選べる形」。アテネの ataxi と同じ仕組み)
+NYXOPT = [
+ place('nybway', '劇場', 'hall', 30, 30, '🎭', ['ブロードウェイの劇場', '「アラジン」の抽選・当たった券の受け取り'], ['nyc_x_aladdin_lottery', 'nyc_x_aladdin_win'], seq=1),
+ place('nygospel', 'ゴスペル', 'hall', 50, 30, '🎶', ['ハーレムの教会', 'ゴスペルの聖歌隊'], ['nyc_x_gospel']),
+ place('nylib', '図書館', 'info', 70, 30, '🦁', ['五番街の図書館', 'ライオン像・本物のくまのプーさん'], ['nyc_x_library_lions', 'nyc_x_library_pooh'], seq=1),
+ place('nyliberty', '自由の女神', 'hall', 20, 52, '🗽', ['自由の女神', '船で近くを通る？島に上陸する？'], ['nyc_x_liberty_ferry', 'nyc_x_liberty_island'],
+       hub=True, hubMap=1, hubBg='nyliberty', hubHero='blue', hubEn='Sail past the statue, or land on the island?', hubMsg='自由の女神への行き方。',
+       menu=[['Sail past the statue', 'nyc_x_liberty_ferry'], ['Land on the island', 'nyc_x_liberty_island']], tbl=tod_data.HUB_TABLES['nyliberty']),
+ place('nybridge', '橋と夜景', 'hall', 40, 72, '🌉', ['ブルックリン橋', '橋を歩く・対岸からの夜景(夕方と夜)'], ['nyc_x_brooklyn_bridge', 'nyc_x_night_skyline'], seq=1),
+ place('nypark', '公園', 'hall', 62, 78, '🌳', ['セントラルパーク', '橋と噴水、どちらへ行く？'], ['nyc_x_central_park']),
+ place('nygct', '駅の回廊', 'info', 86, 45, '🤫', ['グランド・セントラル駅', '角でささやくと、反対の角で聞こえる'], ['nyc_x_whisper']),
+ place('nyarrinfo', '案内所', 'info', 82, 60, '💁', ['JFK空港の到着ロビー', '声をかけられたら・公式のタクシー乗り場'], ['nyc_x_arr_welcome']),
+ place('nydepgrp', '搭乗口', 'info', 82, 72, '🎟️', ['JFK空港の搭乗口', '搭乗はグループ順'], ['nyc_x_dep_group'])]
 NYC_IDS = [i for p in NYARR + NYCITY + NYDEP for i in p['v']]
 ORDER_GROUPS['nyc'] = [('arr', NYARR), ('city', NYCITY), ('dep', NYDEP)]
 
@@ -1514,6 +1528,26 @@ SP.n_front={pitch:1.06,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#3b2a1f'})]]
 SP.n_board={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#1f4a8a',p:'#2b2b33',h:'#5a3a24'})]]};
 SP.n_ticket={pitch:1.08,m:[[trav({hair:'long'}),P(5,{o:'#1f4a8a',p:'#2a2a33',h:'#c9a45a'})]]};
 SP.n_tsa={pitch:.9,m:[[trav({hair:'cap'}),P(4,{o:'#2b3a5a',p:'#2b2b33',h:'#241a14'})]]};
+/* 2026-12-18 ニューヨーク増量の話者(19人)。絵は art.js の npcS(既存の人物素材の流用。正式な絵はキング側で作る) */
+SP.n_cab={pitch:0.94,m:[[trav({hair:'cap'}),P(3,{o:'#f2c21a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_bagel={pitch:1.14,m:[[trav({hair:'long'}),P(2,{o:'#f4f0e6',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_pizza={pitch:0.86,m:[[trav({}),P(4,{o:'#c8382a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_bell={pitch:0.98,m:[[trav({hair:'cap'}),P(5,{o:'#7a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_brk={pitch:1.18,m:[[trav({hair:'long'}),P(1,{o:'#1b3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_out={pitch:1.1,m:[[trav({hair:'long'}),P(2,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_usher={pitch:0.91,m:[[trav({}),P(3,{o:'#7a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_box={pitch:1.2,m:[[trav({hair:'long'}),P(4,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_church={pitch:0.84,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_lib={pitch:1.04,m:[[trav({hair:'long'}),P(1,{o:'#2f4a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_pooh={pitch:1.13,m:[[trav({hair:'long'}),P(2,{o:'#2b3a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_ferry={pitch:0.89,m:[[trav({}),P(3,{o:'#2b3a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_ranger={pitch:0.95,m:[[trav({hair:'cap'}),P(4,{o:'#5a6a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_bridge={pitch:0.87,m:[[trav({}),P(5,{o:'#2a6a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_night={pitch:1.09,m:[[trav({hair:'long'}),P(1,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_park={pitch:0.99,m:[[trav({}),P(2,{o:'#2f6a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_gct={pitch:1.15,m:[[trav({hair:'curly'}),P(3,{o:'#5a3a24',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_welcome={pitch:1.07,m:[[trav({hair:'long'}),P(4,{o:'#1f4a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_gateag={pitch:1.17,m:[[trav({hair:'long'}),P(5,{o:'#1f4a8a',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク147: ニューヨーク10人の専用絵(作り方 tour-src/art/prep_npc147.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['cbp','bagst','cust','taxi','deli','shop','front','board','ticket','tsa'].forEach(function(k){SP['n_'+k].png='n147-'+k;SP['n_'+k].pcx=228;SP['n_'+k].pby=147});
 """
@@ -1527,6 +1561,7 @@ BGS.nyhotel=function(){nFlat('#d9c8ae','#f0ede6','HOTEL')};
 BGS.nyboard=function(){nFlat('#e9e9ec','#4a4c58','DEPARTURES')};
 BGS.nyticket=function(){nFlat('#e9e9ec','#4a4c58','CHECK-IN')};
 BGS.nygate=function(){nFlat('#e9e9ec','#4a4c58','SECURITY CHECK')};
+BGS.nyliberty=function(){nFlat('#9fc8ea','#a8a094','STATUE OF LIBERTY')};   /* 2026-12-18 増量: 自由の女神の▶選択画面(実画はまだ無い。報告書の背景一覧) */
 """
 # ---------- リスボン(タスク099)の話者・背景・ページの枠 ----------
 # 話者: おだやかで気さく、急がせないが列は長い(PM指示)。アテネ(声が大きい・身ぶり)より落ち着いたピッチ。絵は art.js の lis〜(既存の人物素材を流用)。
@@ -1603,6 +1638,12 @@ MAIN_NYC = MAIN_LIS.replace("/* ===== 世界一周編: リスボン(到着4場�
     .replace("b:'🏛 街',h:'リスボンの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'lis'","b:'🗽 街',h:'ニューヨークの街<small>デリ・おみやげ屋・ホテル</small>',snd:'nyc'") \
     .replace("h:'リスボンから出発<small>チェックインから搭乗口まで</small>',snd:'lis'","h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'") \
     .replace("worldAt('lisbon')","worldAt('newyork')")
+# 2026-12-18 ニューヨーク増量: 寄り道 opt を足す(リスボンと同じ形。名前は PLACES_NXOPT)
+MAIN_NYC = MAIN_NYC.replace("PLACES_NDEP=%(dep)s;", "PLACES_NDEP=%(dep)s,PLACES_NXOPT=%(opt)s;") \
+    .replace("PLACES_NARR.concat(PLACES_NCITY,PLACES_NDEP)", "PLACES_NARR.concat(PLACES_NCITY,PLACES_NDEP,PLACES_NXOPT)") \
+    .replace("h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'}};",
+             "h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'},\n opt:{p:PLACES_NXOPT,b:'🗽',h:'ニューヨークの寄り道<small>ブロードウェイ・ゴスペル・図書館・自由の女神・橋と夜景</small>',snd:'nyc'}};   /* 2026-12-18: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */")
+assert 'PLACES_NXOPT=%(opt)s' in MAIN_NYC and 'opt:{p:PLACES_NXOPT' in MAIN_NYC
 # 2026-12-17 リスボン増量: 寄り道 opt を足す(ニューヨークは MAIN_LIS から作るので、そのあとで足す。ロンドンの PLACES_LOPT とは別の名前)
 MAIN_LIS = MAIN_LIS.replace("PLACES_LDEP=%(dep)s;", "PLACES_LDEP=%(dep)s,PLACES_LXOPT=%(opt)s;") \
     .replace("PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP)", "PLACES_LARR.concat(PLACES_LCITY,PLACES_LDEP,PLACES_LXOPT)") \
@@ -2844,11 +2885,31 @@ print('missing IPA (singapore):', missing)
 
 # ---------- ニューヨーク(tour/newyork/index.html。タスク100 到着・街・出発) ----------
 dn = sub('nyc_')
-main = MAIN_NYC % dict(dlg=J(frm(dn, 'nyc')), sp=SPN + SPMER, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), ids=J(NYC_IDS))
+main = MAIN_NYC % dict(dlg=J(frm(dn, 'nyc')), sp=SPN + SPMER, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), opt=J(NYXOPT), ids=J(NYC_IDS))
 # チェックモードのリンク: 前はリスボン(099)、次はホノルル
 main += _rd('check.js', main, 'newyork')
 _NID = {'nyc_immig1': 'nycimm', 'nyc_bag1': 'nycbag', 'nyc_customs1': 'nyccust', 'nyc_taxi1': 'nyctaxi', 'nyc_cafe1': 'nyccafe', 'nyc_shop1': 'nycshop',
-        'nyc_hotel1': 'nychotel', 'nyc_dep_board1': 'nycboard', 'nyc_dep_ticket1': 'nycticket', 'nyc_dep_gate1': 'nycgate'}
+        'nyc_hotel1': 'nychotel', 'nyc_dep_board1': 'nycboard', 'nyc_dep_ticket1': 'nycticket', 'nyc_dep_gate1': 'nycgate',
+        # 2026-12-18 増量: 足りない背景は報告書(nyc-volume-report-v1.md)に一覧。今は到着・街・ホテル・出発の4枚を借りる
+        'nyc_taxi_ride': 'nyctaxi',
+        'nyc_bagel': 'nyccafe',
+        'nyc_pizza': 'nyccafe',
+        'nyc_hotel_edison': 'nychotel',
+        'nyc_hotel_breakfast': 'nychotel',
+        'nyc_hotel_checkout': 'nychotel',
+        'nyc_x_aladdin_lottery': 'nycshop',
+        'nyc_x_aladdin_win': 'nycshop',
+        'nyc_x_gospel': 'nyccafe',
+        'nyc_x_library_lions': 'nycshop',
+        'nyc_x_library_pooh': 'nychotel',
+        'nyc_x_liberty_ferry': 'nyccafe',
+        'nyc_x_liberty_island': 'nycshop',
+        'nyc_x_brooklyn_bridge': 'nyccafe',
+        'nyc_x_night_skyline': 'nycshop',
+        'nyc_x_central_park': 'nyccafe',
+        'nyc_x_whisper': 'nychotel',
+        'nyc_x_arr_welcome': 'nycbag',
+        'nyc_x_dep_group': 'nycgate'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_NID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=newyork-arrival-v1・街=newyork-street-v1(タクシー乗り場も) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。読めないときは BGNYC(コード描画)にもどる
 main += chat_js('nyc', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'America/New_York'))
@@ -2874,7 +2935,15 @@ o = rep(o, "showMap();/*NYC_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#c28a12';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: タクシーの黄色
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'newyork');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'newyork', dict(ORDER_GROUPS[OM_CODE['newyork']]))   # タスク198
+# 2026-12-18 ニューヨーク増量(キングの決まり「会話と場面を合わせる」): 朝食はニューヨークの朝(tod.js の m)だけ、対岸の夜景は夕方と夜(e・n)だけ、橋を歩くのは朝・昼・夕だけ選ぶ。
+# seq=1 の場所は、ロンドン・リスボンと同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
+import nyc_vol_data
+o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n",
+        "window.TODONLY=" + J(nyc_vol_data.TODONLY) + ";\nfunction pickV(pl){\n var ids=pl.v,min=1e9;"
+        "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
+        "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
+        " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+o = onemap_patch(o, 'newyork', dict(ORDER_GROUPS[OM_CODE['newyork']], opt=NYXOPT))   # 2026-12-18 寄り道 opt を足した(ロンドン・リスボンと同じ)   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'newyork'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'newyork', 'index.html'), 'w', encoding='utf-8').write(o)
 print('newyork built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))

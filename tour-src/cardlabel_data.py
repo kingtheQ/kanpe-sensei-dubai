@@ -203,6 +203,25 @@ sin_ktv1:2 order | each=One each | share=Share
 sin_dep_checkin1:2 doc | paper=Paper | phone=Phone
 sin_dep_board1:2 plan | wait=Wait | shops=Shops
 sin_dep_gate1:2 declare | yes=Yes | no=No
+nyc_taxi_ride:2 pay | card=Card | cash=Cash
+nyc_bagel:2 order | toasted=Toasted | fresh=Not toasted
+nyc_pizza:2 order | plain=Plain | pepperoni=Pepperoni
+nyc_hotel_edison:3 ask | shows=Shows | food=Food
+nyc_hotel_breakfast:2 order | sunny=Sunny-side up | scrambled=Scrambled
+nyc_hotel_checkout:3 hotel | leave=Leave bags | take=Take them
+nyc_x_aladdin_lottery:3 plan | lottery=Lottery | box=Box office
+nyc_x_aladdin_win:2 doc | passport=Passport | photo=Photo
+nyc_x_gospel:3 plan | clap=Clap | listen=Listen
+nyc_x_library_lions:3 plan | patience=Patience | fortitude=Fortitude
+nyc_x_library_pooh:3 plan | tour=Tour | stay=Stay
+nyc_x_liberty_ferry:3 seat | deck=Deck | window=Window
+nyc_x_liberty_island:3 plan | walk=Walk around | museum=Museum
+nyc_x_brooklyn_bridge:3 plan | go=Keep going | back=Turn back
+nyc_x_night_skyline:3 plan | sit=Sit | walk=Walk
+nyc_x_central_park:2 plan | bow=Bow Bridge | fountain=Fountain
+nyc_x_whisper:3 chat | hello=Hello | secret=Best friend
+nyc_x_arr_welcome:3 transit | taxi=Taxi stand | train=Train
+nyc_x_dep_group:2 ask | sit=Wait | ask=Which group
 nyc_immig1:2 doc | paper=Ticket | phone=Phone
 nyc_bag1:2 status | none=None | one=One missing
 nyc_customs1:2 declare | sealed=Sealed | open=Opened
