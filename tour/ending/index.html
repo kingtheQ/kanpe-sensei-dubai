@@ -930,10 +930,11 @@ function mm231K(city){var D=mm231D(),c=D.cities[city];
   cur=kind;step=0;next=AC.currentTime+.08;K[kind].amb();tm=setInterval(sched,100);sched()}
  function nightNow(){try{var h=TRIP.hourNow('Africa/Nairobi');return h>=19||h<5}catch(e){return false}}
  function go(kind){want=kind||null;if(window.__ambGo)window.__ambGo(want);if(!AC)return;if(want)begin(want);else halt()}
+ var DUCK_OUT=.25,DUCK_IN=1.5,duckS=0,ducked=0;   /* タスク1218: マイクの前は 0.25秒でなめらかに消してから止め、終わったら 1.5秒でゆっくり戻す(ピタッと切れて途切れる感じをなくす) */
  function duck(flag){                       /* マイクで聞いているあいだは音を止める(BGMがマイクに入らないように) */
-  if(window.__ambDuck)window.__ambDuck(flag);if(!AC)return;clearTimeout(duckT);
-  if(flag){master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(master.gain.value,AC.currentTime);master.gain.linearRampToValueAtTime(.0001,AC.currentTime+.08);master.gain.value=.0001;try{AC.suspend()}catch(e){}duckT=setTimeout(function(){duck(0)},20000)}
-  else{try{AC.resume()}catch(e){}master.gain.cancelScheduledValues(AC.currentTime);master.gain.setValueAtTime(Math.max(.0001,master.gain.value),AC.currentTime);master.gain.linearRampToValueAtTime(mv,AC.currentTime+.5)}}
+  if(window.__ambDuck)window.__ambDuck(flag);if(!AC)return;clearTimeout(duckT);clearTimeout(duckS);var t=AC.currentTime,g=master.gain,c;try{c=g.value}catch(e){c=mv}
+  if(flag){ducked=1;try{g.cancelScheduledValues(t);g.setValueAtTime(Math.max(.0001,c),t);g.linearRampToValueAtTime(.0001,t+DUCK_OUT)}catch(e){g.value=.0001}duckS=setTimeout(function(){if(ducked){try{AC.suspend()}catch(e){}}},DUCK_OUT*1000+80);duckT=setTimeout(function(){duck(0)},20000)}
+  else{ducked=0;try{AC.resume()}catch(e){}try{g.cancelScheduledValues(t);g.setValueAtTime(Math.max(.0001,c),t);g.linearRampToValueAtTime(mv,t+DUCK_IN)}catch(e){g.value=mv}}}
  function setOn(v){on=v;try{localStorage.setItem('kd_snd',v?'on':'off')}catch(e){}if(window.__ambSync)setTimeout(window.__ambSync,0);if(v){if(init())go(want)}else if(AC)halt();label()}
  var btn=document.getElementById('sndBtn');
  function label(){if(btn){btn.textContent=on?'🔊':'🔇';btn.setAttribute('aria-pressed',on?'true':'false')}}

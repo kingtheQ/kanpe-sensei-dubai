@@ -1515,11 +1515,16 @@ function artSpKey(){if(!speaker)return null;for(var k in SP)if(SP[k]===speaker)r
    - 場面→音の表(AMB236)は build.py が tour-src/amb236_data.py から入れる。音は tour/assets/amb/ (amb236_gen.py がコードで作ったもの)
    - 鳴るのは場面の中だけ。地図(231 の地図の音楽)・歩いている間・カール・発音教室・カラオケでは鳴らさない
    - Web Audio で鳴らす(iPhone は音声ファイルの音量を変えられないため)。ファイルは「のりしろ+1周+のりしろ」で、a〜b をくり返す
-   - 音量: ファイルで小さく作ってあり、設定の「おんがく」つまみに合わせて上下。「まわりの おと」(PREF.amb)と 🔇(kd_snd)で消える。マイクで聞いている間は 0
+   - 音量: ファイルで小さく作ってあり、設定の「おんがく」つまみに合わせて上下。「まわりの おと」(PREF.amb)と 🔇(kd_snd)で消える。マイクで聞いている間は 0(タスク1218: 0.25秒で下げ、終わったら1.5秒で戻す)
    ============================================================ */
 var AMBBASE=ARTBASE.replace(/art\/$/,'amb/');
 var AMB236=/*AMB236*/null;
-var AMB_LEVEL=.8;
+/* タスク1218: 環境音の初期の大きさを .8 → .5 に下げた(最初から小さければ、マイクのときに消えても気になりにくい)。
+   すでに「おんがく」つまみを自分で動かしていた人(保存された値が 70 以外)は前の .8 のまま(その人が決めた大きさを変えない)。どちらにしたかは端末に1回だけ覚える */
+var AMB_LEVEL=(function(){var K='kd_amb_level1218',v;try{v=localStorage.getItem(K);if(v==='old')return .8;if(v==='new')return .5;
+ var p=JSON.parse(localStorage.getItem('kd_prefs_v1')||'null'),mine=!!(p&&typeof p==='object'&&typeof p.bgm==='number'&&p.bgm!==70);
+ localStorage.setItem(K,mine?'old':'new');return mine?.8:.5}catch(e){return .5}})();
+var AMB_FADE_OUT=.25,AMB_FADE_IN=1.5,ambDuckWas=false,ambFadeEnd=0;   /* マイクの前は 0.25秒で消し、終わったら 1.5秒でゆっくり戻す(Snd.duck と同じ数字) */
 var ambAC=null,ambOut=null,ambNow=null,ambWant=null,ambKind=null,ambDuck=false,ambT=0,ambBufs={},ambUse=[],ambWait={};
 function ambPref(k,d){try{if(typeof PREF!=='undefined'&&PREF&&typeof PREF[k]==='number')return PREF[k]}catch(e){}return d}
 function ambOn(){try{if(localStorage.getItem('kd_snd')==='off')return false}catch(e){}return ambPref('amb',1)!==0}
@@ -1532,7 +1537,11 @@ function ambKeyFor(kind){var T=AMB236;if(!T)return null;
  return T.pb[pl+'|'+bg]||T.pl[pl]||T.bg[bg]||null}
 function ambCtx(){if(ambAC)return ambAC;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
  try{ambAC=new C();ambOut=ambAC.createGain();ambOut.gain.value=0;ambOut.connect(ambAC.destination)}catch(e){ambAC=null}return ambAC}
-function ambLevel(){if(!ambOut)return;var v=ambDuck?0:ambVol(),t=ambAC.currentTime;try{ambOut.gain.cancelScheduledValues(t);ambOut.gain.setTargetAtTime(v,t,ambDuck?.08:.25)}catch(e){ambOut.gain.value=v}}
+function ambLevel(){if(!ambOut)return;var v=ambDuck?0:ambVol(),t=ambAC.currentTime,g=ambOut.gain,chg=ambDuck!==ambDuckWas,c;ambDuckWas=ambDuck;
+ try{c=g.value;
+  if(chg)ambFadeEnd=t+(ambDuck?AMB_FADE_OUT:AMB_FADE_IN);
+  if(chg||t<ambFadeEnd){g.cancelScheduledValues(t);g.setValueAtTime(c,t);g.linearRampToValueAtTime(v,ambFadeEnd)}   /* マイクの前後: まっすぐ下げる/上げる */
+  else{g.cancelScheduledValues(t);g.setTargetAtTime(v,t,.25)}}catch(e){g.value=v}}
 function ambLoad(k,cb){if(ambBufs[k]){cb(ambBufs[k]);return}if(ambWait[k]){ambWait[k].push(cb);return}ambWait[k]=[cb];
  var done=function(b){var w=ambWait[k]||[];delete ambWait[k];if(!b)return;ambBufs[k]=b;ambUse.push(k);while(ambUse.length>4){var o=ambUse.shift();if(!ambNow||ambNow.k!==o)delete ambBufs[o]}w.forEach(function(f){f(b)})};
  try{fetch(AMBBASE+AMB236.snd[k].f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(ab){ambAC.decodeAudioData(ab,done,function(){done(null)})}).catch(function(){done(null)})}catch(e){done(null)}}
