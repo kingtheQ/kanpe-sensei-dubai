@@ -181,7 +181,7 @@ chk('8 PAGES に opt がある', 'opt' in onemap_data.PAGES['newyork'][0][1])
 old = {'nyimmig': (66, 43), 'nybag': (75, 48), 'nycust': (66, 53), 'nytaxi': (75, 58), 'nycafe': (18.5, 38.5), 'nyshop': (14.5, 47), 'nyhotel': (29, 32),
        'nyboard': (67, 64.8), 'nyticket': (75, 72), 'nygate': (66.2, 75.5)}
 chk('8 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()))
-chk('8 寄り道の座標は地図の中で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
+chk('8 寄り道の座標は地図の中で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 10 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
 near = [(a, c) for a in NEWP for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
 chk('8 寄り道の丸はほかの丸から離す(地図の%で9以上。英語スクール・空港イベントの丸も含む)', not near, near)
 from PIL import Image

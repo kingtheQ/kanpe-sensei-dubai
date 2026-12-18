@@ -75,7 +75,9 @@ for fn in ['function hearScene', 'function roomRest', 'function songListen']:
 
 # ---------- (D) 全都市の hub の点検 ----------
 EXPECT = {'index': [('sage', False), ('hsong', False)], 'doha': [('dride', True), ('dgate', True)],
-          'athens': [('ataxi', True)], 'rome': [('mtaxi', True)], 'bangkok': [('ktaxi', True)]}   # 2026-12-16: アテネ・ローマ・バンコクの到着のタクシーと電車(地下鉄)も、ドーハと同じ▶の選択の場所にした
+          'athens': [('ataxi', True)], 'rome': [('mtaxi', True)], 'bangkok': [('ktaxi', True)],
+          'newyork': [('nyliberty', True)]}   # 2026-12-18 ニューヨーク増量: 自由の女神(寄り道)は「船で近くを通る／島に上陸する」を▶で選ぶ(キングの依頼。選ぶとその場面が始まり、終わるとマップへ出る作り)
+# 2026-12-16: アテネ・ローマ・バンコクの到着のタクシーと電車(地下鉄)も、ドーハと同じ▶の選択の場所にした
 pages = ['index'] + sorted(n for n in os.listdir(os.path.join(ROOT, 'tour')) if os.path.isfile(os.path.join(ROOT, 'tour', n, 'index.html')) and n not in ('maptest', 'ending'))
 for pg in pages:
     f = TOUR if pg == 'index' else os.path.join(ROOT, 'tour', pg, 'index.html')
