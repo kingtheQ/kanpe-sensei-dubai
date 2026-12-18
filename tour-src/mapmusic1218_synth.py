@@ -313,3 +313,117 @@ def master(loop, rev_s=2.0, damp=4500, lp=7200, hp=45):
         g *= 1.0 / np.sqrt(1.0 + (hp / np.maximum(f, 1e-3)) ** 4)
         out.append(np.fft.irfft(X * g, len(ch)))
     return np.stack(out, 1)
+
+
+# ---------- 2回目(キングの「直し」7都市): 本物の弦に近いはじく音 ----------
+# カープラス・ストロング法: 雑音を1周ぶんの長さの輪に入れ、少しずつならしながら回すと、弦をはじいた音になる。
+# 倍音を足すだけの音(pluck)より、立ち上がりと消え方が自然で「安っぽく」聞こえにくい。
+def ks(f, dur, vel=1.0, t60=2.0, damp=0.5, bright=0.6, pick_pos=0.18, ring=1.0, tail=None, seed=None, glide=None,
+       noise=0.35):
+    """f: 高さ、t60: 基音が -60dB になるまでの秒、damp: 0.5=高い音が早く消える(やわらかい) ~ 0.95=明るい、
+    bright: はじく強さの明るさ(0..1)、pick_pos: はじく位置(駒からの割合)、ring<1: dur のあと早く止める"""
+    r = RNG if seed is None else np.random.default_rng(seed)
+    tail = min(t60 * ring, 5.0) if tail is None else tail
+    n = int((dur + tail) * SR) + 2
+    N = max(8, int(SR / f))
+    a = float(np.clip(damp, 0.5, 0.99))
+    f_eff = SR / (N + (1 - a))
+    g = 10 ** (-3.0 / (t60 * f_eff))
+    # はじく前の弦の形(はじく位置がとがった三角)に、少しだけ雑音(指・つめの当たり)をまぜる
+    xx = np.arange(N) / N
+    pp = float(np.clip(pick_pos, 0.05, 0.5))
+    tri = np.where(xx < pp, xx / pp, (1 - xx) / (1 - pp))
+    nz = r.uniform(-1, 1, N)
+    nz = nz - np.roll(nz, max(1, int(pp * N)))
+    exc = 2 * (tri - tri.mean()) + noise * nz
+    w = max(1, int(1 + (1 - bright) * N / 6))
+    if w > 1:
+        exc = np.convolve(np.concatenate([exc, exc, exc]), np.ones(w) / w, 'same')[N:2 * N]
+    exc -= exc.mean()
+    exc *= (0.6 + 0.4 * vel)
+    m = int(n * (f / f_eff)) + N + 4      # あとで高さを合わせて縮めるので少し長めに作る
+    z = np.zeros(m + 1)
+    z[1:N + 1] = exc
+    s = N + 1
+    while s < m + 1:
+        e = min(s + N, m + 1)
+        k = e - s
+        z[s:e] = g * (a * z[s - N:s - N + k] + (1 - a) * z[s - N - 1:s - N - 1 + k])
+        s = e
+    y = z[1:]
+    ratio = f / f_eff
+    if glide:
+        st, gt = glide          # (半音, 秒): 最初は st 半音ずれて、gt 秒で正しい高さへすべる
+        tt = np.arange(n) / SR
+        k2 = np.clip(tt / gt, 0, 1)
+        rr = ratio * 2 ** (st * (1 - k2) ** 2 / 12)
+        pos = np.cumsum(rr) - rr[0]
+    else:
+        pos = np.arange(n) * ratio
+    y = np.interp(pos, np.arange(len(y)), y)
+    nd = int(dur * SR)
+    if ring < 1.0 and nd < n:
+        y[nd:] *= np.exp(-np.arange(n - nd) / (0.10 * SR))
+    y *= env_ar(n, 0.0015, 0.03)
+    return vel * y * 0.5
+
+
+def body_ir(modes, seconds=0.25, direct=1.0):
+    """木の胴の響き: (Hz, 大きさ, 残る秒) の組で作る短い響き"""
+    n = int(seconds * SR)
+    t = t_axis(n)
+    h = np.zeros(n)
+    h[0] = direct
+    for fr, amp, dec in modes:
+        tau = dec / 6.9
+        h += amp * np.exp(-t / tau) * np.sin(2 * np.pi * fr * t) * (2.0 / (tau * SR))   # 響きの山の高さ ≒ amp 倍
+    return h
+
+
+GUITAR_BODY = [(98, .5, .18), (196, .45, .12), (390, .4, .08), (560, .3, .06)]
+SMALL_BODY = [(260, .45, .1), (520, .4, .07), (900, .3, .05)]           # ウクレレ・マンドリン
+BOX_BODY = [(140, .45, .2), (300, .4, .14), (610, .3, .08)]            # カンテレ(木の箱)
+BOUZ_BODY = [(150, .45, .14), (310, .4, .1), (700, .3, .06)]
+
+
+def wood(f, dur, vel=1.0, ratios=(1, 3.98, 9.1), amps=(1, .18, .05), t60=None, mallet=0.25, resonator=1.0):
+    """木琴・マリンバ: 木の板をやわらかいばちで打つ音。低い音ほど長く響く。resonator: 共鳴管で基音を長く"""
+    if t60 is None:
+        t60 = float(np.clip(2.2 * (220 / f) ** 0.6, 0.35, 2.4))
+    n = int((t60 * 1.1 + 0.05) * SR)
+    t = t_axis(n)
+    y = np.zeros(n)
+    for i, (rt, am) in enumerate(zip(ratios, amps)):
+        fr = f * rt
+        if fr > 8000:
+            continue
+        d = t60 * (resonator if i == 0 else 0.35 / (i + 0.5))
+        y += am * np.exp(-t * 6.9 / d) * np.sin(2 * np.pi * fr * t + RNG.uniform(0, 6.28))
+    if mallet:
+        k = int(0.02 * SR)
+        y[:k] += mallet * lp_fft(RNG.standard_normal(k), 900, 2) * np.exp(-np.arange(k) / (0.003 * SR))
+    y *= env_ar(n, 0.002, 0.03)
+    return vel * y / 2.2
+
+
+def epiano(f, dur, vel=1.0):
+    """エレクトリック・ピアノ(ローズ風): 丸い基音、打った瞬間の小さな金属の響き"""
+    tail = 1.6
+    n = int((dur + tail) * SR)
+    t = t_axis(n)
+    d1 = float(np.clip(3.2 * (220 / f) ** 0.5, 0.9, 4.5))
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t * 6.9 / d1)
+    y += 0.22 * (0.5 + vel) * np.sin(2 * np.pi * 2 * f * t + 0.3) * np.exp(-t * 6.9 / (d1 * 0.4))
+    y += 0.10 * vel * np.sin(2 * np.pi * 7.03 * f * t) * np.exp(-t / 0.025) if f * 7 < 8000 else 0
+    nd = int(dur * SR)
+    if nd < n:
+        y[nd:] *= np.exp(-np.arange(n - nd) / (0.12 * SR))
+    y *= env_ar(n, 0.002, 0.03)
+    return vel * y / 3.0
+
+
+def shaker(dur=0.1, vel=1.0):
+    n = int(dur * SR)
+    t = t_axis(n)
+    y = bp_noise(n, 2500, 6000) * np.minimum(t / 0.012, 1) * np.exp(-t / 0.03)
+    return vel * y / 5.0

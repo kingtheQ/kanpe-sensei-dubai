@@ -58,7 +58,7 @@ leads = {}
 SONG = {}
 for k in CITIES:
     # 曲を組み立てて主旋律だけ取り出す(書き出しはしない)
-    song, _rev = G.SONGS[k]()
+    song = G.SONGS[k]()[0]
     SONG[k] = song
     ev = sorted(song.lead, key=lambda e: e[0])
     tun = song.tuning
@@ -101,6 +101,14 @@ for w in ['▶ 聞く', '▶ つなぎ目を聞く', 'OK', '直し', '結果を�
     ok(w in html, 'P1 ページに「%s」がある' % w)
 ok(not re.search(r'https?://', html), 'P2 ページは外部へ通信しない(http の住所が無い)')
 ok('min-height:44px' in html, 'P3 ボタンは指で押せる大きさ(44px)')
+# 2回目(2026-12-18): 作り直した曲だけ判定・設置ずみは聞き比べ用
+for w in ["mapmusic-check-v2", "jk(t)", "'設置ずみ'", "t.fix1", "t.change2", "'-'+(t.ver||1)"]:
+    ok(w in html, 'P4 2回目のページに「%s」がある' % w)
+import mapmusic1218_data as D18  # noqa: E402
+meta2 = json.load(open(os.path.join(LAB, 'tracks.json'), encoding='utf-8'))['tracks']
+ok(all(t.get('installed') == (t['key'] in D18.INSTALLED) for t in meta2), 'P5 tracks.json の設置ずみ印が本編の設置と一致')
+ok(all(('fix1' in t) == (t.get('ver', 1) >= 2) for t in meta2), 'P6 作り直した曲には前回の直しと変えたことが付いている')
+ok(not any(t.get('installed') and t.get('ver', 1) >= 2 for t in meta2), 'P7 作り直した曲はまだ本編に設置していない(キングの判定前)')
 
 # ---- N ----
 hit = []

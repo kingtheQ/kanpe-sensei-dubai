@@ -137,6 +137,25 @@ class Song:
         self.sec = beats * 60.0 / bpm
         self.loop = S.Loop(self.sec)
         self.rng = np.random.default_rng(seed)
+        self.buses = []   # (木の胴の響き, その楽器だけの輪っか): 2回目の7都市で使う
+
+    def bus(self, body):
+        if body is None:
+            return self.loop
+        for b, lp in self.buses:
+            if b is body:
+                return lp
+        lp = S.Loop(self.sec)
+        self.buses.append((body, lp))
+        return lp
+
+    def flush(self):
+        """楽器ごとの輪っかに胴の響きをかけて、曲の輪っかへ足す"""
+        for body, lp in self.buses:
+            ir = S.body_ir(body)
+            for nm in ('L', 'R', 'wetL', 'wetR'):
+                getattr(self.loop, nm)[:] += S.circ_conv(getattr(lp, nm), ir)
+        self.buses = []
 
     def bt(self, b):
         """拍 → 秒(スイングあり)"""
@@ -148,7 +167,7 @@ class Song:
         return (whole + fr) * 60.0 / self.bpm
 
     def play(self, inst, pat, pan=0.0, gain=1.0, wet=0.25, start=0.0, human=0.006, vhuman=0.08, strum=0.0,
-             each=None, lead=False):
+             each=None, lead=False, body=None):
         ev, end = parse(pat, self.tuning, start) if isinstance(pat, str) else (pat, None)
         if lead:
             self.lead = ev
@@ -162,12 +181,12 @@ class Song:
                 kw = each(i, f) if each else {}
                 x = inst(f, dur, max(0.05, vv), **kw)
                 jit = human * self.rng.standard_normal()
-                self.loop.add(x, t0 + jit + j * strum, pan=pan, gain=gain, wet=wet)
+                self.bus(body).add(x, t0 + jit + j * strum, pan=pan, gain=gain, wet=wet)
         return end
 
-    def hit(self, x_fn, beats_list, pan=0.0, gain=1.0, wet=0.2, human=0.004):
+    def hit(self, x_fn, beats_list, pan=0.0, gain=1.0, wet=0.2, human=0.004, body=None):
         for b, v in beats_list:
-            self.loop.add(x_fn(v), self.bt(b) + human * self.rng.standard_normal(), pan=pan, gain=gain, wet=wet)
+            self.bus(body).add(x_fn(v), self.bt(b) + human * self.rng.standard_normal(), pan=pan, gain=gain, wet=wet)
 
 
 def every(bar_beats, bars, offsets_vels, skip=()):
@@ -360,92 +379,14 @@ def hnd():
     return s, 2.6
 
 
-def nbo():
-    """ナイロビ: ベンガ風。2本のギターが3度で重なる明るい旋律、カリンバ、はずむベース。96"""
-    s = Song('nbo', 96, 48, seed=2)
-    chords = ['C', 'C', 'F', 'F', 'C', 'C', 'G', 'G', 'F', 'F', 'G', 'G']
-    lead = ("E5/.5 G5/.5 E5/.5 D5/.5 C5/1 -/.5 E5/.5 | D5/.5 C5/.5 A4/.5 G4/.5 -/2 | "
-            "F5/.5 A5/.5 F5/.5 E5/.5 C5/1 -/.5 F5/.5 | E5/.5 C5/.5 A4/.5 F4/.5 -/2 | "
-            "G5/.5 E5/.5 G5/.5 A5/.5 G5/1 E5/1 | C5/.5 D5/.5 E5/.5 C5/.5 -/2 | "
-            "D5/.5 B4/.5 D5/.5 G5/.5 F5/1 D5/1 | B4/.5 C5/.5 D5/1 -/2 | "
-            "A5/.5 G5/.5 F5/.5 A5/.5 C6/1 A5/1 | G5/.5 F5/.5 E5/.5 C5/.5 -/2 | "
-            "B4/.5 D5/.5 G5/.5 F5/.5 D5/1 B4/1 | D5/.5 C5/.5 B4/.5 G4/.5 -/2")
-    s.play(eguitar_clean, lead, lead=True, pan=0.3, gain=0.42, wet=0.18)
-    s.play(eguitar_clean, diatonic_below(lead, [0, 2, 4, 5, 7, 9, 11]), pan=-0.3, gain=0.32, wet=0.18,
-           start=0.0)
-    s.play(kalimba, chordpat(chords, "R5/.5@.7 T5/.5@.5 F4/.5@.6 T5/.5@.5 R5/.5@.6 F5/.5@.5 T5/.5@.5 F4/.5@.5"),
-           pan=-0.05, gain=0.33, wet=0.22)
-    s.play(fbass, chordpat(chords, "R2/1 F2/.5 O2/.5 T2/.5 F2/.5 R2/1"), gain=0.62, wet=0.05)
-    s.hit(lambda v: S.drum(95, 60, 0.35, v, noise=0.1), every(4, 12, [(0, .7), (2, .55)]), gain=0.45, wet=0.08)
-    s.hit(lambda v: S.tap(0.07, v, band=(500, 1600), res=[640]),
-          every(4, 12, [(0.5, .45), (1.5, .55), (2.5, .45), (3.5, .55)]), pan=0.15, gain=0.28, wet=0.1)
-    return s, 1.4
 
 
-def doh():
-    """ドーハ: ウード(弦)とネイ(笛)。ヒジャーズ旋法 D Eb F# G A Bb C。ハリージの太鼓。90"""
-    s = Song('doh', 90, 48, seed=3)
-    o1 = ("D4/.5 Eb4/.5 F#4/.5 G4/.5 A4/1 G4/.5 F#4/.5 | Eb4/.5 F#4/.5 Eb4/.5 D4/.5 D4/2 | "
-          "A4/.5 Bb4/.5 A4/.5 G4/.5 F#4/1 G4/.5 A4/.5 | Bb4/.5 A4/.5 G4/.5 F#4/.5 Eb4/1 D4/1 | "
-          "D3/1 -/1 A3/1 -/1 | G3/1 -/1 D3/1 -/1 | D3/1 -/1 F#3/1 -/1 | G3/1 -/1 A3/1 -/1 | "
-          "D4/.5 A3/.5 C4/.5 Bb3/.5 A3/.5 D3/.5 G3/1 | F#3/.5 A3/.5 G3/.5 A3/.5 Bb3/1 A3/1 | "
-          "A3/.5 F#3/.5 G3/.5 F#3/.5 Eb3/.5 D3/.5 F#3/1 | D3/1 A2/1 D3/2")
-    s.play(oud, o1, lead=True, pan=-0.2, gain=1.0, wet=0.25)
-    n1 = ("-/16 | A4/2 Bb4/1 A4/1 | G4/1.5 F#4/.5 Eb4/2 | F#4/1 G4/1 A4/1 C5/1 | Bb4/3 A4/1 | "
-          "D5/1 C5/.5 Bb4/.5 A4/1 G4/1 | F#4/1 G4/.5 A4/.5 Bb4/2 | A4/1 G4/.5 F#4/.5 Eb4/1 F#4/1 | D4/3 -/1")
-    s.play(ney, n1, pan=0.22, gain=0.55, wet=0.4)
-    s.play(oud, "D2/4@.5 " * 4 + "D2/4@.4 G2/4@.4 D2/4@.4 G2/2@.4 A2/2@.4 " + "D2/4@.45 " * 4,
-           pan=-0.05, gain=0.4, wet=0.2)
-    dum = lambda v: S.drum(78, 55, 0.5, v, noise=0.25, noise_band=(120, 700))
-    tak = lambda v: S.tap(0.09, v, band=(700, 2000), res=[430], res_decay=0.03)
-    s.hit(dum, every(4, 12, [(0, .8), (2, .6), (2.5, .5)]), gain=0.42, wet=0.15)
-    s.hit(tak, every(4, 12, [(1, .55), (3, .6), (3.5, .35)]), pan=0.1, gain=0.3, wet=0.15)
-    return s, 2.0
 
 
-def rvn():
-    """ロヴァニエミ: 静かなピアノ、カンテレ(フィンランドの竪琴)、小さな鈴、薄いパッド。D短調 60"""
-    s = Song('rvn', 60, 32, seed=4)
-    chords = ['Dm', 'Bb', 'F', 'C', 'Dm', 'Gm', 'Bb', 'A']
-    mel = ("A4/2 G4/1 F4/1 | F4/1.5 E4/.5 D4/2 | C4/1 F4/1 A4/1 C5/1 | G4/3 -/1 | "
-           "A4/1 D5/1 C5/1 A4/1 | Bb4/1.5 A4/.5 G4/2 | F4/1 G4/1 A4/1 D5/1 | E4/2 C#4/1 E4/1")
-    s.play(piano, mel, lead=True, pan=0.1, gain=0.6, wet=0.4)
-    s.play(piano, chordpat(chords, "R2+F2/4@.55"), pan=-0.1, gain=0.5, wet=0.4)
-    s.play(kantele, chordpat(chords, "R5/1@.5 F5/1@.4 T5/1@.45 F5/1@.4"), pan=-0.35, gain=0.32, wet=0.45)
-    s.play(pad, chordpat(chords, "R3+T3+F3/4@.5"), gain=0.22, wet=0.5)
-    s.hit(lambda v: S.bell(1174.7, 0.1, v, ratios=(1, 2.76, 5.4), amps=(1, .3, .1), decays=(2.8, 1.0, .3)),
-          [(0, .5), (8.5, .35), (16, .45), (24.5, .35)], pan=0.4, gain=0.25, wet=0.5)
-    s.hit(lambda v: S.bell(1760, 0.1, v, ratios=(1, 2.76), amps=(1, .25), decays=(2.0, .7)),
-          [(2.5, .3), (18.5, .3)], pan=-0.4, gain=0.2, wet=0.5)
-    return s, 3.2
 
 
-def ath():
-    """アテネ: ブズーキのトレモロ、ギターの「ズン・チャ」。D短調(導音C#)、ハサピコ風 100"""
-    s = Song('ath', 100, 48, seed=5)
-    chords = ['Dm', 'Dm', 'Gm', 'Gm', 'Dm', 'Dm', 'A', 'A', 'Gm', 'Dm', 'A', 'A']
-    mel = ("A4/1 D5/.5 C#5/.5 D5/1 E5/1 | F5/1.5 E5/.5 D5/2 | G4/.5 A4/.5 Bb4/.5 C5/.5 D5/1 Bb4/1 | "
-           "A4/1 G4/.5 F4/.5 G4/2 | F4/.5 A4/.5 D5/.5 F5/.5 E5/1 C5/1 | Bb4/1.5 G4/.5 A4/2 | "
-           "E4/.5 F4/.5 G4/.5 A4/.5 Bb4/1 C#5/1 | D5/1 C#5/.5 Bb4/.5 A4/2 | Bb4/1 D5/1 G5/1 F5/.5 E5/.5 | "
-           "F5/1 E5/.5 D5/.5 A4/2 | G4/.5 F4/.5 E4/.5 F4/.5 G4/1 A4/1 | C#5/1 Bb4/.5 G4/.5 E4/2")
-    s.play(bouzouki, mel, lead=True, pan=0.15, gain=0.5, wet=0.22)
-    s.play(cguitar, chordpat(chords, "R2/1@.8 T3+F3+O3/1@.5 F2/1@.7 T3+F3+O3/1@.5"), pan=-0.25, gain=0.42,
-           wet=0.2, strum=0.012)
-    s.play(fbass, chordpat(chords, "R2/2@.6 F2/2@.5"), gain=0.35, wet=0.05)
-    return s, 1.6
 
 
-def rom():
-    """ローマ: マンドリンのトレモロとギターの分散和音。セレナータ風 G長調 76"""
-    s = Song('rom', 76, 40, seed=6)
-    chords = ['G', 'Em', 'C', 'D', 'G', 'B7', 'Em', 'A7', 'D', 'D7']
-    mel = ("D5/1.5 B4/.5 G4/1 B4/1 | E5/2 D5/1 B4/1 | C5/1.5 E5/.5 G5/1 E5/1 | D5/3 -/1 | "
-           "B4/1 D5/1 G5/1.5 F#5/.5 | F#5/1 E5/1 D#5/2 | E5/1.5 G5/.5 B4/1 E5/1 | C#5/2 A4/1 G4/1 | "
-           "F#4/1 A4/1 D5/1 E5/1 | F#5/2 C5/1 A4/1")
-    s.play(mandolin, mel, lead=True, pan=0.2, gain=0.5, wet=0.3)
-    s.play(cguitar, chordpat(chords, "R2/.5@.8 F2/.5@.5 O2/.5@.55 T3/.5@.5 O3/.5@.5 T3/.5@.45 O2/.5@.5 F2/.5@.45"),
-           pan=-0.25, gain=0.5, wet=0.28)
-    return s, 2.2
 
 
 def zur():
@@ -563,38 +504,8 @@ def nyc():
     return s, 1.5
 
 
-def hnl():
-    """ホノルル: ウクレレのかき鳴らし、スラックキー・ギター、スチールギターのすべる音。G長調 84"""
-    s = Song('hnl', 84, 48, seed=12)
-    chords = ['G', 'G', 'C', 'G', 'D7', 'D7', 'G', 'E7', 'A7', 'D7', 'G', 'D7']
-    mel = ("B4/2 D5/1 B4/1 | A4/1 G4/1 E4/2 | E5/2 D5/1 C5/1 | B4/3 -/1 | A4/1 C5/1 F#5/1.5 E5/.5 | D5/3 -/1 | "
-           "B4/1.5 D5/.5 G5/2 | G#5/1 F#5/1 E5/1 D5/1 | C#5/2 E5/1 G5/1 | F#5/2 E5/1 C5/1 | B4/1 A4/1 G4/2 | "
-           "-/1 D5/1 C5/1 A4/1")
-    s.play(steel, mel, lead=True, pan=0.22, gain=0.5, wet=0.32,
-           each=lambda i, f: {'slide': (-2.0 if i % 5 == 0 else -1.0)})
-    s.play(ukulele, chordpat(chords, "R4+T4+F4/1@.55 R4+T4+F4/.5@.4 R4+T4+F4/.5@.3 -/.5 R4+T4+F4/.5@.35 R4+T4+F4/.5@.45 R4+T4+F4/.5@.3"),
-           pan=-0.28, gain=0.36, wet=0.2, strum=0.014)
-    s.play(slackkey, chordpat(chords, "R2/1@.6 F2/1@.45 O2/1@.5 F2/1@.45"), pan=-0.08, gain=0.5, wet=0.22)
-    return s, 2.0
 
 
-def syd():
-    """シドニー: ディジュリドゥの低い持続音、クラップスティック、ブッシュ・バラッド風のフィドルとギター。D長調 92"""
-    s = Song('syd', 92, 48, seed=13)
-    chords = ['D', 'D', 'G', 'D', 'D', 'Bm', 'A', 'A', 'G', 'D', 'A', 'A']
-    beat = 60 / 92
-    s.loop.add(S.didgeridoo(73.42, s.sec, 1.0, pattern=[0.15, 0.75, 0.35, 0.9, 0.2, 0.6, 0.4, 0.95], beat=beat / 2,
-                            seamless=True), 0.0, pan=0.0, gain=0.55, wet=0.2)
-    mel = ("F#5/1 A5/1 F#5/.5 E5/.5 D5/1 | E5/.5 F#5/.5 E5/.5 D5/.5 B4/1 A4/1 | B4/1 D5/1 G5/1.5 F#5/.5 | "
-           "F#5/2 E5/1 D5/1 | A4/.5 D5/.5 F#5/.5 A5/.5 B5/1 A5/1 | F#5/1 D5/.5 B4/.5 D5/2 | "
-           "E5/1 C#5/1 A4/1 C#5/1 | E5/3 -/1 | D5/1 B4/.5 D5/.5 G5/1 B5/1 | A5/1.5 F#5/.5 D5/2 | "
-           "E5/.5 F#5/.5 E5/.5 C#5/.5 A4/1 C#5/1 | E5/2 G5/1 E5/1")
-    s.play(fiddle, mel, lead=True, pan=0.22, gain=0.38, wet=0.3)
-    s.play(cguitar, chordpat(chords, "R3+F3+O3+T4/1@.5 R3+F3+O3+T4/1@.35 R3+F3+O3+T4/1@.45 R3+F3+O3+T4/1@.35"),
-           pan=-0.25, gain=0.32, wet=0.2, strum=0.016)
-    sticks = lambda v: S.tap(0.1, v, band=(800, 2400), res=[1240, 1830], res_decay=0.025)
-    s.hit(sticks, every(4, 12, [(0, .7), (1, .5), (2, .6), (3, .5), (3.5, .35)]), pan=-0.1, gain=0.22, wet=0.15)
-    return s, 1.8
 
 
 def sin():
@@ -652,25 +563,274 @@ def bkk():
     return s, 1.8
 
 
+# ---------------- 2回目の楽器(キングの「直し」7都市) ----------------
+# 弦はカープラス・ストロング法(本物の弦に近い消え方)、木琴・マリンバは木の板の音。
+# 高い音はやわらかく(うるさく・目立たないように)、胴の響きをつけて「安っぽく」ならないようにする。
+LYRE_BODY = [(170, .45, .12), (380, .4, .08), (820, .3, .05)]
+
+
+def nyatiti(f, d, v):
+    """ケニアの竪琴ニャティティ風: 明るいが角のない弦"""
+    return S.ks(f, d, v, t60=1.8, damp=0.9, bright=0.9, pick_pos=0.1, noise=0.7, ring=0.9)
+
+
+def marimba(f, d, v):
+    return S.wood(f, d, v, ratios=(1, 3.98, 9.1), amps=(1, .14, .04), mallet=0.2, resonator=1.0)
+
+
+def xylo(f, d, v):
+    """素朴な木琴: やわらかいばち"""
+    return S.wood(f, d, v, ratios=(1, 3.0, 5.97), amps=(1, .1, .03),
+                  t60=float(np.clip(1.1 * (440 / f) ** 0.5, .35, 1.4)), mallet=0.15, resonator=0.9)
+
+
+def kantele2(f, d, v):
+    return S.ks(f, d, v, t60=3.6, damp=0.9, bright=0.85, pick_pos=0.15, noise=0.5)
+
+
+def nylon(f, d, v):
+    """ナイロン弦のギター(やわらかい)"""
+    return S.ks(f, d, v, t60=2.0, damp=0.75, bright=0.7, pick_pos=0.18, noise=0.4)
+
+
+def kbass(f, d, v):
+    return S.ks(f, d, v, t60=1.4, damp=0.5, bright=0.35, pick_pos=0.25, noise=0.1, ring=0.7)
+
+
+def bouz2(f, d, v):
+    """ブズーキ(2回目): 金属弦だが高い音を落とし、トレモロは長い音だけ、ゆっくり弱く"""
+    kw = dict(t60=1.3, damp=0.88, bright=0.75, pick_pos=0.12, noise=0.5)
+    x = S.tremolo(S.ks, f, d, 8.0, vel=v * 0.7, **kw) if d >= 1.5 else S.ks(f, d, v, **kw)
+    return mix(x, 0.22 * S.ks(2 * f, d, v * 0.7, t60=1.0, damp=0.7, bright=0.4, noise=0.15))
+
+
+def mand2(f, d, v):
+    """マンドリン(2回目): やわらかく、トレモロは長い音だけ"""
+    kw = dict(t60=1.0, damp=0.86, bright=0.7, pick_pos=0.12, noise=0.5)
+    if d >= 1.5:
+        return S.tremolo(S.ks, f, d, 9.0, vel=v * 0.65, **kw)
+    return mix(S.ks(f, d, v, **kw), 0.6 * S.ks(f * 1.0025, d, v, **kw))
+
+
+def uke2(f, d, v):
+    return S.ks(f, d, v, t60=1.2, damp=0.8, bright=0.75, pick_pos=0.16, noise=0.45, ring=0.8)
+
+
+def slack2(f, d, v):
+    return S.ks(f, d, v, t60=2.5, damp=0.82, bright=0.7, pick_pos=0.18, noise=0.4)
+
+
+def steel2(f, d, v, slide=-1.0):
+    """ハワイのスチールギター: 下からすべりこみ、ゆったりゆれる"""
+    x = S.sustained(f, d, v, harm=(1, .38, .18, .08, .03), attack=0.03, release=0.6, vib=0.13, vib_rate=5.2,
+                    vib_delay=0.3, slide_from=slide, slide_t=0.16)
+    t = np.arange(len(x)) / SR
+    return x * (0.4 + 0.6 * np.exp(-t / 1.8))
+
+
+def egtr(f, d, v):
+    """きれいなエレキギター(都会的・ひずみなし)"""
+    return S.ks(f, d, v, t60=2.2, damp=0.93, bright=0.85, pick_pos=0.18, noise=0.4)
+
+
+def sixth_below(ev, scale_pcs, min_d=1.0):
+    """長い音だけ、音階にそって6度下を重ねる(ハワイアンのスチールの2声)"""
+    out = []
+    for b, d, fs, v in ev:
+        m = int(round(69 + 12 * np.log2(fs[0] / 440)))
+        if d < min_d or m % 12 not in scale_pcs:
+            continue
+        cands = [x for x in range(m - 12, m) if x % 12 in scale_pcs]
+        out.append((b, d, [440 * 2 ** ((cands[-5] - 69) / 12)], v * 0.8))
+    return out
+
+
+def nbo():
+    """ナイロビ(2回目): 東アフリカの竪琴(ニャティティ風)の旋律、木のマリンバ2人のかけ合い、手太鼓、シェイカー。
+    12/8拍子(1拍=8分音符、216/分)。G長調"""
+    s = Song('nbo', 216, 96, seed=22)
+    chords = ['G', 'D', 'C', 'G', 'Em', 'C', 'D', 'G']
+    mel = ("G4/2 G4/1 B4/2 D5/1 E5/3 D5/3 | F#4/2 A4/1 D5/2 C5/1 A4/6 | "
+           "E5/2 E5/1 G5/2 E5/1 C5/3 E5/3 | D5/2 B4/1 G4/3 B4/6 | "
+           "E5/2 E5/1 B4/2 E5/1 G5/3 F#5/3 | E5/3 C5/3 G4/6 | "
+           "A4/2 A4/1 F#4/2 A4/1 D5/3 C5/3 | B4/2 A4/1 G4/9")
+    s.play(nyatiti, mel, lead=True, pan=0.18, gain=0.5, wet=0.2, body=LYRE_BODY)
+    s.play(marimba, chordpat(chords, "R3/2@.6 F3/2@.45 T4/2@.5 F3/2@.45 R4/2@.5 F3/2@.45"), pan=-0.3, gain=0.42,
+           wet=0.18)
+    s.play(marimba, chordpat(chords, "-/1 T4/2@.35 F4/2@.3 O4/2@.35 T4/2@.3 F4/2@.3 R5/1@.3"), pan=0.35, gain=0.3,
+           wet=0.2)
+    s.play(kbass, chordpat(chords, "R2/6@.6 F2/3@.45 O2/3@.4"), gain=0.5, wet=0.05)
+    low = lambda v: S.drum(88, 70, 0.45, v, sweep=0.03, noise=0.06, noise_band=(100, 500))
+    slap = lambda v: S.drum(230, 200, 0.12, v * 0.6, sweep=0.01, noise=0.25, noise_band=(400, 1500))
+    s.hit(low, every(12, 8, [(0, .6), (6, .45), (9, .35)]), pan=-0.1, gain=0.4, wet=0.1)
+    s.hit(slap, every(12, 8, [(3, .35), (10, .3)]), pan=0.1, gain=0.3, wet=0.1)
+    s.hit(lambda v: S.shaker(0.1, v), every(12, 8, [(i, .4 if i % 3 == 0 else .2) for i in range(12)]),
+          pan=0.25, gain=0.25, wet=0.05)
+    s.hit(lambda v: S.tap(0.08, v, band=(700, 1800), res=[1050], res_decay=0.04),
+          every(12, 8, [(i, .28) for i in (0, 2, 4, 5, 7, 9, 11)]), pan=-0.3, gain=0.16, wet=0.1)
+    return s, 1.4, {'lp': 6200}
+
+
+def doh():
+    """ドーハ: ウード2本(旋律と、後半のもう1本の旋律)と低いウード、ハリージの太鼓。ヒジャーズ旋法 D Eb F# G A Bb C。90
+    2回目: キング「途中からのざーっという音はいらない、はじめの音色だけでいい」→ ネイ(笛の息の音)をやめ、その旋律もウードで"""
+    s = Song('doh', 90, 48, seed=3)
+    o1 = ("D4/.5 Eb4/.5 F#4/.5 G4/.5 A4/1 G4/.5 F#4/.5 | Eb4/.5 F#4/.5 Eb4/.5 D4/.5 D4/2 | "
+          "A4/.5 Bb4/.5 A4/.5 G4/.5 F#4/1 G4/.5 A4/.5 | Bb4/.5 A4/.5 G4/.5 F#4/.5 Eb4/1 D4/1 | "
+          "D3/1 -/1 A3/1 -/1 | G3/1 -/1 D3/1 -/1 | D3/1 -/1 F#3/1 -/1 | G3/1 -/1 A3/1 -/1 | "
+          "D4/.5 A3/.5 C4/.5 Bb3/.5 A3/.5 D3/.5 G3/1 | F#3/.5 A3/.5 G3/.5 A3/.5 Bb3/1 A3/1 | "
+          "A3/.5 F#3/.5 G3/.5 F#3/.5 Eb3/.5 D3/.5 F#3/1 | D3/1 A2/1 D3/2")
+    s.play(oud, o1, lead=True, pan=-0.2, gain=1.0, wet=0.25)
+    n1 = ("-/16 | A4/2 Bb4/1 A4/1 | G4/1.5 F#4/.5 Eb4/2 | F#4/1 G4/1 A4/1 C5/1 | Bb4/3 A4/1 | "
+          "D5/1 C5/.5 Bb4/.5 A4/1 G4/1 | F#4/1 G4/.5 A4/.5 Bb4/2 | A4/1 G4/.5 F#4/.5 Eb4/1 F#4/1 | D4/3 -/1")
+    s.play(oud, n1, pan=0.25, gain=0.62, wet=0.28)
+    s.play(oud, "D2/4@.5 " * 4 + "D2/4@.4 G2/4@.4 D2/4@.4 G2/2@.4 A2/2@.4 " + "D2/4@.45 " * 4,
+           pan=-0.05, gain=0.4, wet=0.2)
+    dum = lambda v: S.drum(78, 55, 0.5, v, noise=0.25, noise_band=(120, 700))
+    tak = lambda v: S.tap(0.09, v, band=(700, 2000), res=[430], res_decay=0.03)
+    s.hit(dum, every(4, 12, [(0, .8), (2, .6), (2.5, .5)]), gain=0.42, wet=0.15)
+    s.hit(tak, every(4, 12, [(1, .55), (3, .6), (3.5, .35)]), pan=0.1, gain=0.3, wet=0.15)
+    return s, 2.0
+
+
+def rvn():
+    """ロヴァニエミ(2回目): カンテレ(フィンランドの木の箱の竪琴)の旋律と和音、素朴な木琴、小さな鈴。D短調 60
+    キング「シンセサイザーが合わない、木琴か素朴な音」→ パッド(シンセ)とピアノをやめた。旋律は同じ"""
+    s = Song('rvn', 60, 32, seed=24)
+    chords = ['Dm', 'Bb', 'F', 'C', 'Dm', 'Gm', 'Bb', 'A']
+    mel = ("A4/2 G4/1 F4/1 | F4/1.5 E4/.5 D4/2 | C4/1 F4/1 A4/1 C5/1 | G4/3 -/1 | "
+           "A4/1 D5/1 C5/1 A4/1 | Bb4/1.5 A4/.5 G4/2 | F4/1 G4/1 A4/1 D5/1 | E4/2 C#4/1 E4/1")
+    s.play(kantele2, mel, lead=True, pan=0.1, gain=0.62, wet=0.35, body=S.BOX_BODY)
+    s.play(kantele2, chordpat(chords, "R3/1@.45 F3/1@.35 T4/1@.4 F3/1@.35"), pan=-0.3, gain=0.38, wet=0.4,
+           body=S.BOX_BODY)
+    s.play(kantele2, chordpat(chords, "R2/4@.5"), pan=-0.1, gain=0.34, wet=0.3, body=S.BOX_BODY)
+    ev, _ = parse(mel)
+    s.play(xylo, [(b, d, [f * 2 for f in fs], v * 0.6) for b, d, fs, v in ev if b >= 16], pan=0.35, gain=0.3,
+           wet=0.4)
+    s.play(xylo, chordpat(chords[:4], "-/2.5 F5/.5@.3 T5/1@.3"), pan=0.4, gain=0.22, wet=0.45)
+    s.hit(lambda v: S.bell(1174.7, 0.1, v, ratios=(1, 2.76, 5.4), amps=(1, .3, .1), decays=(2.8, 1.0, .3)),
+          [(0, .45), (16, .4)], pan=0.4, gain=0.18, wet=0.5)
+    return s, 3.0, {'lp': 6000}
+
+
+def ath():
+    """アテネ(2回目): ブズーキ(やわらかくした金属弦、長い音だけ弱いトレモロ)、ギターの「ズン・チャ」。D短調 100
+    キング「リズムはいいけど音がうるさい」→ 旋律とリズムは同じ、音をやわらかく・伴奏を小さく"""
+    s = Song('ath', 100, 48, seed=25)
+    chords = ['Dm', 'Dm', 'Gm', 'Gm', 'Dm', 'Dm', 'A', 'A', 'Gm', 'Dm', 'A', 'A']
+    mel = ("A4/1 D5/.5 C#5/.5 D5/1 E5/1 | F5/1.5 E5/.5 D5/2 | G4/.5 A4/.5 Bb4/.5 C5/.5 D5/1 Bb4/1 | "
+           "A4/1 G4/.5 F4/.5 G4/2 | F4/.5 A4/.5 D5/.5 F5/.5 E5/1 C5/1 | Bb4/1.5 G4/.5 A4/2 | "
+           "E4/.5 F4/.5 G4/.5 A4/.5 Bb4/1 C#5/1 | D5/1 C#5/.5 Bb4/.5 A4/2 | Bb4/1 D5/1 G5/1 F5/.5 E5/.5 | "
+           "F5/1 E5/.5 D5/.5 A4/2 | G4/.5 F4/.5 E4/.5 F4/.5 G4/1 A4/1 | C#5/1 Bb4/.5 G4/.5 E4/2")
+    s.play(bouz2, mel, lead=True, pan=0.15, gain=0.5, wet=0.22, body=S.BOUZ_BODY)
+    s.play(nylon, chordpat(chords, "R2/1@.7 T3+F3+O3/1@.4 F2/1@.6 T3+F3+O3/1@.4"), pan=-0.25, gain=0.34,
+           wet=0.2, strum=0.014, body=S.GUITAR_BODY)
+    s.play(kbass, chordpat(chords, "R2/2@.55 F2/2@.45"), gain=0.32, wet=0.05)
+    return s, 1.6, {'lp': 5200}
+
+
+def rom():
+    """ローマ(2回目): マンドリン(やわらかく、長い音だけ弱いトレモロ)とナイロン弦ギターの分散和音。セレナータ風 G長調 76
+    キング「メロディはいいが使ってる音がうるさい」→ 旋律と和音は同じ、音をやわらかく"""
+    s = Song('rom', 76, 40, seed=26)
+    chords = ['G', 'Em', 'C', 'D', 'G', 'B7', 'Em', 'A7', 'D', 'D7']
+    mel = ("D5/1.5 B4/.5 G4/1 B4/1 | E5/2 D5/1 B4/1 | C5/1.5 E5/.5 G5/1 E5/1 | D5/3 -/1 | "
+           "B4/1 D5/1 G5/1.5 F#5/.5 | F#5/1 E5/1 D#5/2 | E5/1.5 G5/.5 B4/1 E5/1 | C#5/2 A4/1 G4/1 | "
+           "F#4/1 A4/1 D5/1 E5/1 | F#5/2 C5/1 A4/1")
+    s.play(mand2, mel, lead=True, pan=0.2, gain=0.48, wet=0.3, body=S.SMALL_BODY)
+    s.play(nylon, chordpat(chords, "R2/.5@.7 F2/.5@.45 O2/.5@.5 T3/.5@.45 O3/.5@.45 T3/.5@.4 O2/.5@.45 F2/.5@.4"),
+           pan=-0.25, gain=0.46, wet=0.28, body=S.GUITAR_BODY)
+    return s, 2.2, {'lp': 5200}
+
+
+def hnl():
+    """ホノルル(2回目): スチールギターが下からすべりこむ旋律(長い音は6度下も重ねる)、ウクレレのかき鳴らし、
+    スラックキー・ギターの低音。のんびり 80。最後はハワイアンの決まりの終わり方(A7→D7→G)。旋律は新しく作り直した"""
+    s = Song('hnl', 80, 48, seed=27)
+    chords = ['G', 'G', 'C', 'C', 'G', 'E7', 'A7', 'D7', 'G', 'C']
+    mel = ("D5/1 E5/.5 D5/.5 B4/2 | D5/1 E5/1 G5/1.5 E5/.5 | E5/3 D5/.5 C5/.5 | A4/2.5 C5/.5 D5/.5 E5/.5 | "
+           "D5/1 B4/1 G4/1 B4/1 | G#4/1 B4/1 E5/1.5 D5/.5 | C#5/2 E5/1 A4/1 | F#4/2 A4/1 C5/1 | "
+           "B4/1.5 D5/.5 G5/2 | E5/1 G5/1 E5/1 C5/1 | E5/1 C#5/1 D5/1 F#4/1 | G4/3 -/1")
+    starts = {0, 4, 9, 14, 19, 26, 34}
+    end = s.play(steel2, mel, lead=True, pan=0.2, gain=0.46, wet=0.32,
+                 each=lambda i, f: {'slide': (-2.0 if i in starts else -0.6)})
+    ev, _ = parse(mel)
+    s.play(steel2, sixth_below(ev, [7, 9, 11, 0, 2, 4, 6], min_d=1.5), pan=0.3, gain=0.26, wet=0.32,
+           each=lambda i, f: {'slide': -1.0})
+    strum = "R4+T4+F4+O4/1@.5 R4+T4+F4+O4/.5@.35 R4+T4+F4+O4/1@.3 R4+T4+F4+O4/.5@.35 R4+T4+F4+O4/.5@.28 R4+T4+F4+O4/.5@.32"
+    half = "R4+T4+F4+O4/1@.45 R4+T4+F4+O4/1@.32"
+    s.play(uke2, chordpat(chords, strum) + ' ' + chordpat(['A7', 'D7'], half) + ' ' + chordpat(['G'], strum),
+           pan=-0.28, gain=0.34, wet=0.2, strum=0.012, body=S.SMALL_BODY)
+    s.play(slack2, chordpat(chords, "R2/1@.6 F2/1@.45 O2/1@.5 F2/1@.45") + ' ' +
+           chordpat(['A7', 'D7'], "R2/1@.55 F2/1@.45") + ' ' + chordpat(['G'], "R2/2@.6 F2/1@.45 R2/1@.4"),
+           pan=-0.08, gain=0.48, wet=0.22, body=S.GUITAR_BODY)
+    return s, 2.0, {'lp': 6000}
+
+
+def syd():
+    """シドニー(2回目): 都会的。きれいなエレキギターの旋律、エレクトリック・ピアノの和音(メジャー7th)、
+    やわらかいベース、小さな太鼓とシェイカー。D長調 92。キング「もっと都会的、ボワンボワンの音がうるさい」→ ディジュリドゥをやめた"""
+    s = Song('syd', 92, 48, seed=28)
+    chords = ['Dmaj7', 'F#m7', 'Gmaj7', 'Asus4', 'Dmaj7', 'F#m7', 'Gmaj7', 'A7', 'Bm7', 'F#m7', 'Gmaj7', 'Asus4']
+    mel = ("-/.5 A4/.5 C#5/.5 E5/.5 F#5/1 E5/1 | C#5/1.5 A4/.5 -/2 | -/.5 B4/.5 D5/.5 F#5/.5 A5/1 F#5/1 | "
+           "E5/2 D5/1 -/1 | F#5/.5 E5/.5 F#5/.5 A5/.5 -/1 E5/1 | C#5/1 E5/.5 C#5/.5 A4/2 | "
+           "B4/.5 D5/.5 F#5/1 G5/.5 F#5/.5 D5/1 | E5/3 -/1 | D5/1 F#5/.5 A5/.5 B5/1 A5/1 | "
+           "A5/1 E5/1 C#5/2 | D5/1 B4/.5 D5/.5 F#5/1 E5/1 | E5/1 D5/1 A4/2")
+    s.play(egtr, mel, lead=True, pan=0.2, gain=0.46, wet=0.28)
+    s.play(S.epiano, chordpat(chords, "R3+F3+S3+T4/1.5@.45 -/1 R3+F3+S3+T4/1.5@.35"), pan=-0.22, gain=0.36,
+           wet=0.25, strum=0.006)
+    s.play(kbass, chordpat(chords, "R2/1.5@.6 R2/.5@.4 -/1 F2/1@.45"), gain=0.55, wet=0.05)
+    kick = lambda v: S.drum(62, 46, 0.35, v, sweep=0.03, noise=0.02)
+    rim = lambda v: S.tap(0.07, v, band=(900, 2400), res=[1650], res_decay=0.02)
+    s.hit(kick, every(4, 12, [(0, .55), (2.5, .4)]), gain=0.4, wet=0.05)
+    s.hit(rim, every(4, 12, [(1, .4), (3, .42)]), pan=0.12, gain=0.2, wet=0.12)
+    s.hit(lambda v: S.shaker(0.08, v), every(4, 12, [(i * 0.5, .3 if i % 2 else .18) for i in range(8)]),
+          pan=0.3, gain=0.18, wet=0.05)
+    return s, 1.6, {'lp': 6500}
+
+
 SONGS = {k: globals()[k] for k in ['hnd', 'nbo', 'doh', 'rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis',
                                    'nyc', 'hnl', 'syd', 'sin', 'bkk']}
 
 INFO = {
     'hnd': ('羽田', '琴と尺八', 'ゆったりした4拍子・72', '日本の箏曲。都節(みやこぶし)音階、尺八の息とゆれ'),
-    'nbo': ('ナイロビ', '2本のギター(3度で重ねる)・カリンバ・ベース・手太鼓', 'はずむ4拍子・96', 'ケニアのベンガ'),
-    'doh': ('ドーハ', 'ウード・ネイ(葦の笛)・枠太鼓', 'ハリージの太鼓のリズム・90', '湾岸アラブ音楽。ヒジャーズ旋法'),
-    'rvn': ('ロヴァニエミ', '静かなピアノ・カンテレ・小さな鈴・うすいパッド', 'ゆっくり4拍子・60', 'フィンランド・北欧の民謡風(短調)'),
-    'ath': ('アテネ', 'ブズーキのトレモロ・ギターの伴奏', 'ハサピコ風の2拍子感・100', 'ギリシャのレベティコ・ライコ'),
-    'rom': ('ローマ', 'マンドリンのトレモロ・ギターの分散和音', 'セレナータ風・76', 'イタリアのカンツォーネ'),
+    'nbo': ('ナイロビ', '竪琴(ニャティティ風)・木のマリンバ2台・手太鼓・シェイカー', '12/8拍子のかけ合い・8分音符216', '東アフリカ(ケニア)の竪琴とマリンバ'),
+    'doh': ('ドーハ', 'ウード2本・低いウード・枠太鼓', 'ハリージの太鼓のリズム・90', '湾岸アラブ音楽。ヒジャーズ旋法(笛はなし)'),
+    'rvn': ('ロヴァニエミ', 'カンテレ(木の箱の竪琴)・素朴な木琴・小さな鈴', 'ゆっくり4拍子・60', 'フィンランドの民謡風(短調)。シンセなし'),
+    'ath': ('アテネ', 'ブズーキ(やわらかめ)・ナイロン弦ギターの伴奏・低音', 'ハサピコ風の2拍子感・100', 'ギリシャのレベティコ・ライコ'),
+    'rom': ('ローマ', 'マンドリン(やわらかめ)・ナイロン弦ギターの分散和音', 'セレナータ風・76', 'イタリアのカンツォーネ'),
     'zur': ('チューリッヒ', 'アルプホルン・アコーディオン・遠くのカウベル', 'レントラーの3拍子・112', 'スイスの民俗音楽'),
     'fra': ('フランクフルト', 'チェンバロ・リコーダー・チェロ', '歩くようなバロックの4拍子・80', 'ドイツ・バロック(通奏低音)'),
     'lon': ('ロンドン', 'リュート・ヴィオール(古楽の弦)・小太鼓', '6/8拍子', 'イギリスのルネサンス古楽'),
     'lis': ('リスボン', 'ポルトガルギター(ギターラ)・ギター・低音', 'ファドの2拍子の伴奏・72', 'ポルトガルのファド(哀愁)'),
     'nyc': ('ニューヨーク', 'ジャズピアノ・ウッドベース・ブラシ', 'スイング・120', 'ニューヨークのジャズ・トリオ'),
-    'hnl': ('ホノルル', 'ウクレレ・スラックキーギター・スチールギター', 'のんびり4拍子・84', 'ハワイアン'),
-    'syd': ('シドニー', 'ディジュリドゥ・クラップスティック・フィドル・ギター', '4拍子・92', 'オーストラリアの先住民の楽器とブッシュ・バラッド'),
+    'hnl': ('ホノルル', 'スチールギター(6度の2声)・ウクレレ・スラックキーギター', 'のんびり4拍子・80', 'ハワイアン(最後はA7→D7→Gの決まりの終わり方)'),
+    'syd': ('シドニー', 'エレキギター(ひずみなし)・エレクトリックピアノ・ベース・小さな太鼓', '軽い4拍子・92', '港町シドニーの都会的なポップス(メジャー7th)'),
     'sin': ('シンガポール', '古箏(グージェン)・二胡', 'ゆったり4拍子・70', '中華系の伝統音楽(五音音階)'),
     'bkk': ('バンコク', 'ラナート・エーク(木琴)・コーン・ウォン(ゴング)・チン・太鼓', '4拍子・80', 'タイのピーパート(7平均律)'),
+}
+
+# 曲の版: 2 = キングの「直し」(2026-12-18)をうけて作り直した曲
+VER = {k: 2 for k in ['nbo', 'doh', 'rvn', 'ath', 'rom', 'hnl', 'syd']}
+
+# 1回目のチェックで出た直し(キングのことば)と、2回目で変えたこと
+FIX1 = {
+    'nbo': '音が安っぽい・国らしくない',
+    'doh': '曲はいい感じだけど、途中からざーーっという音が入るのがいらない。はじめの音色だけでいい',
+    'rvn': '音が安っぽい。シンセサイザーが合わない、もっと木琴か素朴な音がいい',
+    'ath': 'うるさい・目立つ・音が安っぽい。リズムはいいけど音がうるさい',
+    'rom': 'うるさい・目立つ・音が安っぽい。メロディはいいが使ってる音がうるさい',
+    'hnl': '国らしくない。もう少しハワイアンっぽいメロディがいい、ゆったりしてる感じは合ってる',
+    'syd': 'うるさい・目立つ・国らしくない。もっと都会的な感じ、ボワンボワン出てる音がうるさい',
+}
+CHANGE2 = {
+    'nbo': '旋律を作り直し、ケニアの竪琴ニャティティ風の弦とマリンバ2台のかけ合いに。弦を本物に近い作り方(弦の振動を計算)に変えた',
+    'doh': '曲はそのまま。ざーっという笛の息の音と笛をなくし、はじめのウードの音色だけにした',
+    'rvn': 'シンセとパッドをやめ、カンテレ(木の箱の竪琴)と素朴な木琴と小さな鈴だけにした',
+    'ath': '旋律とリズムはそのまま。ブズーキのトレモロを長い音だけにし、伴奏をやわらかいナイロン弦ギターに',
+    'rom': '旋律はそのまま。マンドリンのトレモロを長い音だけにし、伴奏をやわらかいナイロン弦ギターの分散和音に',
+    'hnl': '旋律を新しく作り直し。スチールギターのすべる音と6度下のハモり、ウクレレ、最後はハワイアンの決まりの終わり方',
+    'syd': '全部作り直し。ボワンという低い笛(ディジュリドゥ)をやめ、エレキギターとエレピの都会的なポップスに',
 }
 
 
@@ -691,8 +851,10 @@ def softclip(x, ceil):
 
 
 def render(key):
-    s, rev = SONGS[key]()
-    x = S.master(s.loop, rev_s=rev)
+    r = SONGS[key]()
+    s, rev = r[0], r[1]
+    s.flush()
+    x = S.master(s.loop, rev_s=rev, **(r[2] if len(r) > 2 else {}))
     # 大きさをそろえる(ループを2周つないで測る)
     lu = loudness(np.concatenate([x, x]))
     x *= 10 ** ((TARGET_LUFS - lu) / 20)
@@ -737,7 +899,7 @@ def measure(key, s, x, path):
     return {
         'key': key, 'name': INFO[key][0], 'inst': INFO[key][1], 'rhythm': INFO[key][2], 'image': INFO[key][3],
         'file': 'audio/' + key + '.mp3', 'a': PAD, 'b': round(PAD + N / SR, 6), 'loop_s': round(N / SR, 3),
-        'bpm': s.bpm, 'bytes': os.path.getsize(path), 'lufs': round(loudness(np.concatenate([body, body])), 1),
+        'ver': VER.get(key, 1), 'bpm': s.bpm, 'bytes': os.path.getsize(path), 'lufs': round(loudness(np.concatenate([body, body])), 1),
         'peak_db': round(20 * np.log10(np.max(np.abs(y)) + 1e-12), 1), 'seam_corr': round(corr, 4),
         'mp3_snr_db': round(float(snr), 1), 'above4k': round(float(spec[f > 4000].sum() / spec.sum()), 4),
     }
@@ -752,6 +914,15 @@ def main(keys):
         s, x, path = render(k)
         old[k] = measure(k, s, x, path)
         print(json.dumps(old[k], ensure_ascii=False))
+    try:
+        import mapmusic1218_data as D
+        inst = set(D.INSTALLED)
+    except Exception:
+        inst = set()
+    for k, t in old.items():
+        t['installed'] = k in inst
+        if k in FIX1:
+            t['fix1'], t['change2'] = FIX1[k], CHANGE2[k]
     tracks = [old[k] for k in SONGS if k in old]
     json.dump({'version': 1, 'pad': PAD, 'bitrate': BITRATE, 'target_lufs': TARGET_LUFS, 'tracks': tracks},
               open(meta_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

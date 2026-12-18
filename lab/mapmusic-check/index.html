@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>マップ音楽 15都市 チェックリスト</title>
+<title>マップ音楽 チェックリスト（2回目）</title>
 <style>
 body{font:16px/1.6 system-ui,sans-serif;margin:0;background:#fff;color:#111}
 main{max-width:760px;margin:0 auto;padding:12px 14px 80px}
@@ -25,19 +25,26 @@ button.fixb.sel{background:#c0392b;color:#fff;border-color:#c0392b}
 .chips button.sel{background:#fde2df;border-color:#c0392b}
 textarea{display:none;width:100%;box-sizing:border-box;font:inherit;font-size:15px;min-height:64px;border:2px solid #222;border-radius:6px;padding:6px}
 .card.fix textarea{display:block}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;border:2px solid #222}
+.badge.re{background:#fff3c4}
+.badge.in{background:#1a7f37;color:#fff;border-color:#1a7f37}
+.card.done{border-color:#999;background:#fafafa}
+.hist{font-size:14px;margin:4px 0 6px;padding:6px 8px;background:#fff;border-left:4px solid #c0392b}
+.hist.chg{border-left-color:#2c5aa0}
+h2{font-size:17px;margin:18px 0 4px}
 .time{font-size:14px;color:#333;min-width:7em}
 .top{position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:2px solid #222;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #sum{white-space:pre-wrap;font-size:14px;border:2px solid #222;padding:8px;margin:8px 0;display:none}
 </style></head><body><main>
-<h1>マップ音楽 15都市 チェックリスト</h1>
-<div class="note">マップで流す曲を、都市ごとに別の旋律・楽器・リズムで作り直しました。<b>まだゲームには入っていません。</b>1曲ずつ聞いて「OK」か「直し」を押してください。「直し」のときは理由を押すか、メモに書いてください。判定はこの端末に保存されます。最後に「結果をコピー」でそのまま送れます。</div>
-<div class="note">曲はループします（1周 26〜34秒）。「つなぎ目を聞く」は、最後から最初へ戻る所の4秒前から鳴らします。全曲同じ大きさにそろえてあります。音はすべてコードで作ったオリジナルで、録音や既存の曲は使っていません。</div>
+<h1>マップ音楽 チェックリスト（2回目）</h1>
+<div class="note">前回「直し」になった7都市を作り直しました。<b>この7曲はまだゲームに入っていません。</b>1曲ずつ聞いて「OK」か「直し」を押してください。「直し」のときは理由を押すか、メモに書いてください。判定はこの端末に保存されます。最後に「結果をコピー」でそのまま送れます。<br>下の8曲は前回OKをもらい、ゲームに設置ずみです。聞き比べ用に置いてあります（判定はいりません）。</div>
+<div class="note">曲はループします（1周 26〜36秒）。「つなぎ目を聞く」は、最後から最初へ戻る所の4秒前から鳴らします。全曲同じ大きさにそろえてあります。音はすべてコードで作ったオリジナルで、録音や既存の曲は使っていません。</div>
 <div class="top"><button id="stopall">■ 止める</button><button id="reveal">結果を見る</button><button id="copy">結果をコピー</button><button id="clear">判定を消す</button><span id="prog"></span></div>
 <div id="sum"></div>
 <div id="cards">読みこみ中…</div>
 </main>
 <script>
-var KEY='mapmusic-check-v1',R={},T=[],AC=null,cur=null,bufs={},tick=null;
+var KEY='mapmusic-check-v2',R={},T=[],AC=null,cur=null,bufs={},tick=null;
 var REASONS=['国らしくない','うるさい・目立つ','さみしい・暗い','単調で飽きる','音が安っぽい','つなぎ目が気になる','テンポが合わない'];
 try{R=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){R={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
@@ -51,7 +58,7 @@ function ctx(){
  return AC}
 function load(t){
  if(bufs[t.key])return Promise.resolve(bufs[t.key]);
- return fetch(t.file+'?v='+t.bytes).then(function(r){if(!r.ok)throw 'http'+r.status;return r.arrayBuffer()})
+ return fetch(t.file+'?v='+t.bytes+'-'+(t.ver||1)).then(function(r){if(!r.ok)throw 'http'+r.status;return r.arrayBuffer()})
   .then(function(ab){return new Promise(function(res,rej){AC.decodeAudioData(ab,res,rej)})})
   .then(function(b){bufs[t.key]=b;return b})}
 function stop(){
@@ -73,25 +80,33 @@ function play(t,btn,seam,tm){
    var p=off-t.a+(A.currentTime-t0),L=t.b-t.a,n=Math.floor(p/L);
    tm.textContent=(seam&&p<L?'つなぎ目まで '+Math.max(0,Math.ceil(L-p))+'秒 / ':'')+fmt(p%L)+' / '+fmt(L)+(n>0?'（'+(n+1)+'周目）':'')},250);
  }).catch(function(e){btn.classList.remove('on');tm.textContent='読みこめませんでした'})}
+function jk(t){return t.key+'@'+(t.ver||1)}
+function J(){return T.filter(function(t){return !t.installed})}
 function setJ(k,v,card){
  R[k]=R[k]||{};R[k].j=(R[k].j===v?null:v);save();paint(card,k);prog()}
 function paint(card,k){
  var r=R[k]||{};card.classList.toggle('ok',r.j==='ok');card.classList.toggle('fix',r.j==='fix');
  card.querySelector('.okb').classList.toggle('sel',r.j==='ok');card.querySelector('.fixb').classList.toggle('sel',r.j==='fix');
  card.querySelectorAll('.chips button').forEach(function(b){b.classList.toggle('sel',(r.why||[]).indexOf(b.textContent)>=0)})}
-function prog(){var n=T.filter(function(t){return R[t.key]&&R[t.key].j}).length;$('prog').textContent=n+' / '+T.length+' 都市 判定ずみ'}
+function prog(){var L=J(),n=L.filter(function(t){return R[jk(t)]&&R[jk(t)].j}).length;$('prog').textContent=n+' / '+L.length+' 都市 判定ずみ'}
 function summary(){
  var ok=[],fx=[],no=[];
- T.forEach(function(t){var r=R[t.key]||{};
+ J().forEach(function(t){var r=R[jk(t)]||{};
   if(r.j==='ok')ok.push(t.name);
   else if(r.j==='fix')fx.push(t.name+'：'+[(r.why||[]).join('・'),(r.memo||'').trim()].filter(Boolean).join(' / '));
   else no.push(t.name)});
- return 'マップ音楽チェックの結果\nOK（'+ok.length+'）：'+(ok.join('、')||'なし')+'\n直し（'+fx.length+'）：'+(fx.length?'\n- '+fx.join('\n- '):'なし')+(no.length?'\nまだ（'+no.length+'）：'+no.join('、'):'')}
+ return 'マップ音楽チェックの結果（2回目）\nOK（'+ok.length+'）：'+(ok.join('、')||'なし')+'\n直し（'+fx.length+'）：'+(fx.length?'\n- '+fx.join('\n- '):'なし')+(no.length?'\nまだ（'+no.length+'）：'+no.join('、'):'')}
 function build(){
  var box=$('cards');box.textContent='';
- T.forEach(function(t){
-  var c=h('div','card');c.id='c-'+t.key;
-  c.appendChild(h('div','city',t.name));
+ var L=J().concat(T.filter(function(t){return t.installed})),hd=0;
+ L.forEach(function(t){
+  var K=jk(t);
+  if(t.installed&&!hd){hd=1;box.appendChild(h('h2',null,'設置ずみ（前回OK・聞き比べ用）'))}
+  else if(!t.installed&&!box.childNodes.length)box.appendChild(h('h2',null,'作り直した曲（判定してください）'));
+  var c=h('div','card'+(t.installed?' done':''));c.id='c-'+t.key;
+  var nm=h('div','city',t.name);nm.appendChild(h('span','badge '+(t.installed?'in':'re'),t.installed?'設置ずみ':'作り直し（'+(t.ver||1)+'回目）'));c.appendChild(nm);
+  if(t.fix1)c.appendChild(h('div','hist','前回の直し：'+t.fix1));
+  if(t.change2)c.appendChild(h('div','hist chg','変えたこと：'+t.change2));
   var d=h('div','desc');
   [['楽器',t.inst],['リズム',t.rhythm],['イメージ',t.image]].forEach(function(p){var l=h('div');l.appendChild(h('b',null,p[0]));l.appendChild(document.createTextNode(p[1]));d.appendChild(l)});
   c.appendChild(d);
@@ -100,16 +115,17 @@ function build(){
   var p=h('button','play','▶ 聞く');p.onclick=function(){play(t,p,false,tm)};
   var sj=h('button','play','▶ つなぎ目を聞く');sj.onclick=function(){play(t,sj,true,tm)};
   row.appendChild(p);row.appendChild(sj);row.appendChild(tm);c.appendChild(row);
+  if(t.installed){box.appendChild(c);return}
   var jr=h('div','row');
-  var ok=h('button','okb','OK');ok.onclick=function(){setJ(t.key,'ok',c)};
-  var fx=h('button','fixb','直し');fx.onclick=function(){setJ(t.key,'fix',c)};
+  var ok=h('button','okb','OK');ok.onclick=function(){setJ(K,'ok',c)};
+  var fx=h('button','fixb','直し');fx.onclick=function(){setJ(K,'fix',c)};
   jr.appendChild(ok);jr.appendChild(fx);c.appendChild(jr);
   var ch=h('div','chips');
-  REASONS.forEach(function(w){var b=h('button',null,w);b.onclick=function(){var r=R[t.key]=R[t.key]||{};r.why=r.why||[];var i=r.why.indexOf(w);if(i>=0)r.why.splice(i,1);else r.why.push(w);save();paint(c,t.key)};ch.appendChild(b)});
+  REASONS.forEach(function(w){var b=h('button',null,w);b.onclick=function(){var r=R[K]=R[K]||{};r.why=r.why||[];var i=r.why.indexOf(w);if(i>=0)r.why.splice(i,1);else r.why.push(w);save();paint(c,K)};ch.appendChild(b)});
   c.appendChild(ch);
-  var ta=h('textarea');ta.placeholder='メモ（どこをどう直すか。例：もっと明るく、笛を小さく）';ta.value=(R[t.key]||{}).memo||'';
-  ta.oninput=function(){var r=R[t.key]=R[t.key]||{};r.memo=ta.value;save()};c.appendChild(ta);
-  box.appendChild(c);paint(c,t.key)});
+  var ta=h('textarea');ta.placeholder='メモ（どこをどう直すか。例：もっと明るく、笛を小さく）';ta.value=(R[K]||{}).memo||'';
+  ta.oninput=function(){var r=R[K]=R[K]||{};r.memo=ta.value;save()};c.appendChild(ta);
+  box.appendChild(c);paint(c,K)});
  prog()}
 $('stopall').onclick=stop;
 $('reveal').onclick=function(){var s=$('sum');s.textContent=summary();s.style.display=s.style.display==='block'?'none':'block'};
