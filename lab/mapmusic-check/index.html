@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>マップ音楽 15都市 チェックリスト</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;margin:0;background:#fff;color:#111}
+main{max-width:760px;margin:0 auto;padding:12px 14px 80px}
+h1{font-size:20px;margin:8px 0}
+.note{background:#f4f4f4;border:1px solid #ddd;padding:8px 10px;font-size:14px;margin:8px 0}
+.card{border:2px solid #222;margin:14px 0;padding:10px}
+.card.ok{border-color:#1a7f37;background:#f3fbf5}
+.card.fix{border-color:#c0392b;background:#fdf4f3}
+.city{font-size:20px;font-weight:700;margin:0 0 4px}
+.desc{font-size:14px;margin:0 0 6px}
+.desc b{display:inline-block;min-width:4.5em}
+.meta{font-size:12px;color:#555;margin:2px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+button{font:inherit;padding:10px 12px;border:2px solid #222;background:#fff;border-radius:6px;min-height:44px;color:#111}
+button.play{min-width:104px;background:#eef}
+button.on{background:#222;color:#fff}
+button.okb.sel{background:#1a7f37;color:#fff;border-color:#1a7f37}
+button.fixb.sel{background:#c0392b;color:#fff;border-color:#c0392b}
+.chips{display:none;flex-wrap:wrap;gap:6px;margin:6px 0}
+.card.fix .chips{display:flex}
+.chips button{font-size:14px;padding:6px 10px;min-height:40px}
+.chips button.sel{background:#fde2df;border-color:#c0392b}
+textarea{display:none;width:100%;box-sizing:border-box;font:inherit;font-size:15px;min-height:64px;border:2px solid #222;border-radius:6px;padding:6px}
+.card.fix textarea{display:block}
+.time{font-size:14px;color:#333;min-width:7em}
+.top{position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:2px solid #222;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#sum{white-space:pre-wrap;font-size:14px;border:2px solid #222;padding:8px;margin:8px 0;display:none}
+</style></head><body><main>
+<h1>マップ音楽 15都市 チェックリスト</h1>
+<div class="note">マップで流す曲を、都市ごとに別の旋律・楽器・リズムで作り直しました。<b>まだゲームには入っていません。</b>1曲ずつ聞いて「OK」か「直し」を押してください。「直し」のときは理由を押すか、メモに書いてください。判定はこの端末に保存されます。最後に「結果をコピー」でそのまま送れます。</div>
+<div class="note">曲はループします（1周 26〜34秒）。「つなぎ目を聞く」は、最後から最初へ戻る所の4秒前から鳴らします。全曲同じ大きさにそろえてあります。音はすべてコードで作ったオリジナルで、録音や既存の曲は使っていません。</div>
+<div class="top"><button id="stopall">■ 止める</button><button id="reveal">結果を見る</button><button id="copy">結果をコピー</button><button id="clear">判定を消す</button><span id="prog"></span></div>
+<div id="sum"></div>
+<div id="cards">読みこみ中…</div>
+</main>
+<script>
+var KEY='mapmusic-check-v1',R={},T=[],AC=null,cur=null,bufs={},tick=null;
+var REASONS=['国らしくない','うるさい・目立つ','さみしい・暗い','単調で飽きる','音が安っぽい','つなぎ目が気になる','テンポが合わない'];
+try{R=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){R={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function kb(n){return Math.round(n/1024)+'KB'}
+function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),x=Math.floor(s%60);return m+':'+(x<10?'0':'')+x}
+function ctx(){
+ if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}
+ if(AC.state==='suspended'){try{AC.resume()}catch(e){}}
+ return AC}
+function load(t){
+ if(bufs[t.key])return Promise.resolve(bufs[t.key]);
+ return fetch(t.file+'?v='+t.bytes).then(function(r){if(!r.ok)throw 'http'+r.status;return r.arrayBuffer()})
+  .then(function(ab){return new Promise(function(res,rej){AC.decodeAudioData(ab,res,rej)})})
+  .then(function(b){bufs[t.key]=b;return b})}
+function stop(){
+ if(cur){try{cur.src.stop()}catch(e){}cur=null}
+ clearInterval(tick);tick=null;
+ document.querySelectorAll('button.on').forEach(function(b){b.classList.remove('on')});
+ document.querySelectorAll('.time').forEach(function(e){e.textContent=''})}
+function play(t,btn,seam,tm){
+ var was=cur&&cur.btn===btn;stop();if(was)return;
+ var A=ctx();if(!A){tm.textContent='この端末では鳴らせません';return}
+ btn.classList.add('on');tm.textContent='読みこみ中…';
+ load(t).then(function(b){
+  if(!btn.classList.contains('on'))return;
+  var s=A.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=t.a;s.loopEnd=t.b;
+  var g=A.createGain();g.gain.value=1;s.connect(g);g.connect(A.destination);
+  var off=seam?Math.max(t.a,t.b-4):t.a,t0=A.currentTime;
+  s.start(0,off);cur={src:s,btn:btn};
+  tick=setInterval(function(){
+   var p=off-t.a+(A.currentTime-t0),L=t.b-t.a,n=Math.floor(p/L);
+   tm.textContent=(seam&&p<L?'つなぎ目まで '+Math.max(0,Math.ceil(L-p))+'秒 / ':'')+fmt(p%L)+' / '+fmt(L)+(n>0?'（'+(n+1)+'周目）':'')},250);
+ }).catch(function(e){btn.classList.remove('on');tm.textContent='読みこめませんでした'})}
+function setJ(k,v,card){
+ R[k]=R[k]||{};R[k].j=(R[k].j===v?null:v);save();paint(card,k);prog()}
+function paint(card,k){
+ var r=R[k]||{};card.classList.toggle('ok',r.j==='ok');card.classList.toggle('fix',r.j==='fix');
+ card.querySelector('.okb').classList.toggle('sel',r.j==='ok');card.querySelector('.fixb').classList.toggle('sel',r.j==='fix');
+ card.querySelectorAll('.chips button').forEach(function(b){b.classList.toggle('sel',(r.why||[]).indexOf(b.textContent)>=0)})}
+function prog(){var n=T.filter(function(t){return R[t.key]&&R[t.key].j}).length;$('prog').textContent=n+' / '+T.length+' 都市 判定ずみ'}
+function summary(){
+ var ok=[],fx=[],no=[];
+ T.forEach(function(t){var r=R[t.key]||{};
+  if(r.j==='ok')ok.push(t.name);
+  else if(r.j==='fix')fx.push(t.name+'：'+[(r.why||[]).join('・'),(r.memo||'').trim()].filter(Boolean).join(' / '));
+  else no.push(t.name)});
+ return 'マップ音楽チェックの結果\nOK（'+ok.length+'）：'+(ok.join('、')||'なし')+'\n直し（'+fx.length+'）：'+(fx.length?'\n- '+fx.join('\n- '):'なし')+(no.length?'\nまだ（'+no.length+'）：'+no.join('、'):'')}
+function build(){
+ var box=$('cards');box.textContent='';
+ T.forEach(function(t){
+  var c=h('div','card');c.id='c-'+t.key;
+  c.appendChild(h('div','city',t.name));
+  var d=h('div','desc');
+  [['楽器',t.inst],['リズム',t.rhythm],['イメージ',t.image]].forEach(function(p){var l=h('div');l.appendChild(h('b',null,p[0]));l.appendChild(document.createTextNode(p[1]));d.appendChild(l)});
+  c.appendChild(d);
+  c.appendChild(h('div','meta','1周 '+t.loop_s.toFixed(1)+'秒・'+kb(t.bytes)+'（'+t.bitrate+'）'));
+  var row=h('div','row'),tm=h('span','time');
+  var p=h('button','play','▶ 聞く');p.onclick=function(){play(t,p,false,tm)};
+  var sj=h('button','play','▶ つなぎ目を聞く');sj.onclick=function(){play(t,sj,true,tm)};
+  row.appendChild(p);row.appendChild(sj);row.appendChild(tm);c.appendChild(row);
+  var jr=h('div','row');
+  var ok=h('button','okb','OK');ok.onclick=function(){setJ(t.key,'ok',c)};
+  var fx=h('button','fixb','直し');fx.onclick=function(){setJ(t.key,'fix',c)};
+  jr.appendChild(ok);jr.appendChild(fx);c.appendChild(jr);
+  var ch=h('div','chips');
+  REASONS.forEach(function(w){var b=h('button',null,w);b.onclick=function(){var r=R[t.key]=R[t.key]||{};r.why=r.why||[];var i=r.why.indexOf(w);if(i>=0)r.why.splice(i,1);else r.why.push(w);save();paint(c,t.key)};ch.appendChild(b)});
+  c.appendChild(ch);
+  var ta=h('textarea');ta.placeholder='メモ（どこをどう直すか。例：もっと明るく、笛を小さく）';ta.value=(R[t.key]||{}).memo||'';
+  ta.oninput=function(){var r=R[t.key]=R[t.key]||{};r.memo=ta.value;save()};c.appendChild(ta);
+  box.appendChild(c);paint(c,t.key)});
+ prog()}
+$('stopall').onclick=stop;
+$('reveal').onclick=function(){var s=$('sum');s.textContent=summary();s.style.display=s.style.display==='block'?'none':'block'};
+$('copy').onclick=function(){var x=summary(),b=$('copy');
+ function done(){b.textContent='コピーしました';setTimeout(function(){b.textContent='結果をコピー'},1500)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).then(done,function(){fallback(x);done()});else{fallback(x);done()}};
+function fallback(x){var ta=document.createElement('textarea');ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)}
+$('clear').onclick=function(){if(!confirm('判定とメモをぜんぶ消しますか？'))return;R={};save();build()};
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+fetch('tracks.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+ T=j.tracks.map(function(t){t.bitrate=j.bitrate;return t});build()}).catch(function(){$('cards').textContent='曲の一覧を読みこめませんでした'});
+</script>
+</body></html>
