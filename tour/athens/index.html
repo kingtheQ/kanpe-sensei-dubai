@@ -8188,6 +8188,48 @@ ART.fralob={bg:'fra-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:400,b
 ART.zurpiert={bg:'zur-pier-tiny.png',mode:'wide',base:820,dir:-1,lulu:1290,king:1400,nosuit:1,suit:0,fx:''};
 ART.fragoethf={bg:'fra-goethe-full.png',mode:'wide',base:905,dir:-1,lulu:660,king:800,nosuit:1,suit:0,fx:''};
 /*ZURFRA1217-END*/
+/*LONLIS1218*/
+/* 2026-12-18 ロンドン17場面・リスボン20場面の完成背景37枚(キング承認済み v2=粗いビット感の版。無加工・webp→png の可逆変換)と、話し相手39人の専用の絵(n1218h<頭px>-<話者>。tour-src/art/prep_lonlis_chars1218.py)。
+   数値は tour-src/art/gen_lonlis_art1218.py の1か所(このブロックはそこから作る)。ふたりは後ろ姿(hall-*-back)・足もとは背景ごとの床の線 by・倍率は ARTBG253。
+   話し相手は立つ人(足もとはふたりより60px奥=タスク254)か、カウンター・売り台の向こう(clerk。頭は118px)。リス・カラス・クジャクは別素材(背景に描き込まれていない)。 */
+ART.lntube={bg:'lon-tube.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:900},king:{n:'hall-king-back',x:470,by:900},npcS:{l_platform:{n:'n1218h154-l_platform',x:900,by:840,sw:102}}}};
+ART.lnfish={bg:'lon-fish-chips.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:930},king:{n:'hall-king-back',x:560,by:930},clerk:{x:1100,top:385,clip:575,zs:{l_chippy: 0.909}},npcS:{l_chippy:'n1218h118-l_chippy'},bubble:{x:1100,y:303}}};
+ART.lnpub={bg:'lon-pub.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:935},king:{n:'hall-king-back',x:470,by:935},clerk:{x:1060,top:410,clip:600,zs:{l_pub: 0.909}},npcS:{l_pub:'n1218h118-l_pub'},bubble:{x:1060,y:328}}};
+ART.lnkebab={bg:'lon-kebab.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:200,by:930},king:{n:'hall-king-back',x:340,by:930},clerk:{x:760,top:380,clip:570,zs:{l_kebab: 0.909}},npcS:{l_kebab:'n1218h118-l_kebab'},bubble:{x:760,y:298}}};
+ART.lncheese={bg:'lon-borough-cheese.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:940},king:{n:'hall-king-back',x:700,by:940},clerk:{x:1000,top:410,clip:600,zs:{l_cheese: 0.909}},npcS:{l_cheese:'n1218h118-l_cheese'},bubble:{x:1000,y:328}}};
+ART.lnlead={bg:'lon-leadenhall.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:905},king:{n:'hall-king-back',x:470,by:905},npcS:{l_lead:{n:'n1218h185-l_lead',x:1000,by:845,sw:187}}}};
+ART.lnbf={bg:'lon-hotel-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:690,by:905},king:{n:'hall-king-back',x:830,by:905},npcS:{l_bfast:{n:'n1218h193-l_bfast',x:1130,by:845,sw:144}}}};
+ART.lnlob={bg:'lon-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:925},king:{n:'hall-king-back',x:660,by:925},clerk:{x:1040,top:365,clip:555,zs:{l_out: 0.909}},npcS:{l_out:'n1218h118-l_out'},bubble:{x:1040,y:283}}};
+ART.lnmuse={bg:'lon-museum-entrance.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:930},king:{n:'hall-king-back',x:700,by:930},npcS:{l_mdesk:{n:'n1218h201-l_mdesk',x:1160,by:870,sw:161}}}};
+ART.lngall={bg:'lon-museum-gallery.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:760,by:935},king:{n:'hall-king-back',x:900,by:935},npcS:{l_mlost:{n:'n1218h201-l_mlost',x:1200,by:875,sw:217}}}};
+ART.lnben={bg:'lon-big-ben.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:930},king:{n:'hall-king-back',x:700,by:930},npcS:{l_bigben:{n:'n1218h123-l_bigben',x:1100,by:870,sw:125}}}};
+ART.lnpark={bg:'lon-park.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1000,by:920},king:{n:'hall-king-back',x:1140,by:920},npcS:{l_park:{n:'n1218h185-l_park',x:250,by:860,sw:131}}}};
+ART.lntower={bg:'lon-tower.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:920},king:{n:'hall-king-back',x:840,by:920},npcS:{l_yeoman:{n:'n1218h131-l_yeoman',x:1180,by:860,sw:102}}}};
+ART.lntbr={bg:'lon-tower-bridge.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:920},king:{n:'hall-king-back',x:840,by:920},npcS:{l_tbridge:{n:'n1218h131-l_tbridge',x:1180,by:860,sw:143}}}};
+ART.lntaxi={bg:'lon-taxi.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:925},king:{n:'hall-king-back',x:840,by:925},npcS:{l_cab:{n:'n1218h201-l_cab',x:1200,by:865,sw:157}}}};
+ART.lntea={bg:'lon-afternoon-tea.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:150,by:900},king:{n:'hall-king-back',x:290,by:900},npcS:{l_tea:{n:'n1218h201-l_tea',x:1330,by:840,sw:189}}}};
+ART.lnbus={bg:'lon-bus.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:200,by:925},king:{n:'hall-king-back',x:340,by:925},npcS:{l_bus:{n:'n1218h201-l_bus',x:1180,by:865,sw:135}}}};
+ART.lsmetro={bg:'lis-metro.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:930},king:{n:'hall-king-back',x:660,by:930},npcS:{l_card:{n:'n1218h154-l_card',x:1020,by:870,sw:110}}}};
+ART.lsnata={bg:'lis-nata.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:230,by:930},king:{n:'hall-king-back',x:370,by:930},clerk:{x:1280,top:410,clip:600,zs:{l_nata: 1.0}},npcS:{l_nata:'n1218h118-l_nata'},bubble:{x:1280,y:328}}};
+ART.lssard={bg:'lis-sardines.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:250,by:935},king:{n:'hall-king-back',x:390,by:935},clerk:{x:1200,top:385,clip:575,zs:{l_sardine: 0.909}},npcS:{l_sardine:'n1218h118-l_sardine'},bubble:{x:1200,y:303}}};
+ART.lsmkt={bg:'lis-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1150,by:930},king:{n:'hall-king-back',x:1290,by:930},clerk:{x:740,top:500,clip:690,zs:{l_market: 1.0}},npcS:{l_market:'n1218h118-l_market'},bubble:{x:740,y:418}}};
+ART.lstins={bg:'lis-tinned-fish.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:300,by:935},king:{n:'hall-king-back',x:440,by:935},clerk:{x:960,top:514,clip:704,zs:{l_tins: 0.909}},npcS:{l_tins:'n1218h118-l_tins'},bubble:{x:960,y:432}}};
+ART.lsbf={bg:'lis-hotel-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:200,by:940},king:{n:'hall-king-back',x:340,by:940},clerk:{x:940,top:500,clip:690,zs:{l_brk: 0.909}},npcS:{l_brk:'n1218h118-l_brk'},bubble:{x:940,y:418}}};
+ART.lslob={bg:'lis-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:500,by:925},king:{n:'hall-king-back',x:640,by:925},clerk:{x:1050,top:430,clip:620,zs:{l_cko: 0.909}},npcS:{l_cko:'n1218h118-l_cko'},bubble:{x:1050,y:348}}};
+ART.lstrams={bg:'lis-tram-stop.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:250,by:935},king:{n:'hall-king-back',x:390,by:935},npcS:{l_tram:{n:'n1218h116-l_tram',x:700,by:875,sw:99}}}};
+ART.lstrami={bg:'lis-tram-inside.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:935},king:{n:'hall-king-back',x:470,by:935},npcS:{l_rider:{n:'n1218h201-l_rider',x:1050,by:875,sw:183}}}};
+ART.lsview={bg:'lis-view.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:930},king:{n:'hall-king-back',x:700,by:930},npcS:{l_luzia:{n:'n1218h154-l_luzia',x:1200,by:870,sw:157}}}};
+ART.lscastle={bg:'lis-castle.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:925},king:{n:'hall-king-back',x:840,by:925},npcS:{l_castle:{n:'n1218h116-l_castle',x:1230,by:865,sw:100}}}};
+ART.lsfadom={bg:'lis-fado-museum.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:930},king:{n:'hall-king-back',x:470,by:930},clerk:{x:1230,top:440,clip:630,zs:{l_fmuseum: 1.0}},npcS:{l_fmuseum:'n1218h118-l_fmuseum'},bubble:{x:1230,y:358}}};
+ART.lsfadoh={bg:'lis-fado-house.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:935},king:{n:'hall-king-back',x:840,by:935},npcS:{l_fado:{n:'n1218h154-l_fado',x:1060,by:875,sw:143}}}};
+ART.lsbnata={bg:'lis-belem-nata.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:930},king:{n:'hall-king-back',x:700,by:930},clerk:{x:1300,top:390,clip:580,zs:{l_belem: 0.909}},npcS:{l_belem:'n1218h118-l_belem'},bubble:{x:1300,y:308}}};
+ART.lsbtower={bg:'lis-belem-tower.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:620,by:840},king:{n:'hall-king-back',x:760,by:840},npcS:{l_tower:{n:'n1218h116-l_tower',x:1080,by:780,sw:116}}}};
+ART.lsbridge={bg:'lis-river-bridge.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:945},king:{n:'hall-king-back',x:840,by:945},npcS:{l_bridge:{n:'n1218h116-l_bridge',x:1180,by:885,sw:101}}}};
+ART.lsferry={bg:'lis-ferry.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:930},king:{n:'hall-king-back',x:620,by:930},npcS:{l_ferry:{n:'n1218h116-l_ferry',x:1100,by:870,sw:101}}}};
+ART.lshill={bg:'lis-hill.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1000,by:920},king:{n:'hall-king-back',x:1140,by:920},npcS:{l_hill:{n:'n1218h116-l_hill',x:700,by:860,sw:110}}}};
+ART.lsinfo={bg:'lis-airport-info.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:240,by:930},king:{n:'hall-king-back',x:380,by:930},clerk:{x:760,top:380,clip:570,zs:{l_askme: 0.909}},npcS:{l_askme:'n1218h118-l_askme'},bubble:{x:760,y:298}}};
+ART.lstax={bg:'lis-airport-taxfree.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:300,by:925},king:{n:'hall-king-back',x:440,by:925},npcS:{l_taxfree:{n:'n1218h185-l_taxfree',x:900,by:865,sw:213}}}};
+/*LONLIS1218-END*/
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -8211,12 +8253,12 @@ ART.zurtrain={bg:'zurich-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-b
    出発(london-departure-v1): 出発ホールの床(y≥688)。右の案内板2枚(x1060〜1510・y428〜602)の中身は背景に描いていないので、別素材 london-departure-board-strip.png(460×180・2コマ・1秒ごと)を (1055,422) に重ねる(fx strip。
    行き先だけ・時刻は「--:--」・ゲートは「Wait in lounge」=ヒースローは搭乗口を出発の少し前に出す)。相手は x=1000(ふたりの右・案内板の左)。 */
 ART.lonarr={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'n146h56-lon_guide',x:1380,by:890,sw:66}}}};
-ART.lontube={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_tube:{n:'n146h56-lon_tube',x:1380,by:890,sw:70},l_platform:{n:'o-front-officer-blue',x:1380,by:890,sw:70}}}};
-ART.loninfo={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_info:{n:'n146h56-lon_info',x:1380,by:890,sw:80},l_rain:{n:'w-front-man-suit-1',x:1380,by:890,sw:70}}}};
+ART.lontube={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_tube:{n:'n146h56-lon_tube',x:1380,by:890,sw:70}}}};
+ART.loninfo={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_info:{n:'n146h56-lon_info',x:1380,by:890,sw:80},l_rain:{n:'n1218h154-l_rain',x:1380,by:890,sw:146}}}};
 ART.lonbag={bg:'london-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_lug:{n:'n146h56-lon_lug',x:230,by:890,sw:72}}}};
-ART.loncafe={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_cafe:{n:'n146h56-lon_cafe',x:1010,by:890,sw:73},l_chippy:{n:'w-front-man-dashiki',x:1010,by:890,sw:70},l_pub:{n:'o-front-woman-blonde-coat',x:1010,by:890,sw:70},l_kebab:{n:'t-safari-front',x:1010,by:890,sw:70},l_mdesk:{n:'o-front-woman-blonde-suit',x:1010,by:890,sw:70},l_mlost:{n:'w-front-man-suit-1',x:1010,by:890,sw:70},l_tea:{n:'t-woman-hijab-front',x:1010,by:890,sw:70},l_bus:{n:'o-front-officer-blue',x:1010,by:890,sw:70}}}};
-ART.lonshop={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'n146h56-lon_shop',x:1250,by:930,sw:83},l_cheese:{n:'t-woman-hijab-front',x:1250,by:930,sw:70},l_lead:{n:'t-backpacker-front',x:1250,by:930,sw:70},l_yeoman:{n:'w-front-man-suit-1',x:1250,by:930,sw:70},l_tbridge:{n:'o-front-woman-blonde-coat',x:1250,by:930,sw:70},l_bigben:{n:'t-safari-front',x:1250,by:930,sw:70},l_park:{n:'o-front-officer-blue',x:1250,by:930,sw:70},l_cab:{n:'w-front-man-dashiki',x:1250,by:930,sw:70}}}};
-ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1006,by:940},king:{n:'hall-king-back',x:1142,by:940},npcS:{l_front:{n:'n146h56-lon_front',x:1380,by:945,sw:76,z:2.6},l_bfast:{n:'t-woman-hijab-front',x:1380,by:945,sw:70},l_out:{n:'w-front-man-suit-1',x:1380,by:945,sw:70},l_night:{n:'o-front-woman-blonde-suit',x:1380,by:945,sw:70}}}};   /* タスク159: 大きい見え方(142の big2)にするため、ふたりをベッドの足もとの手前(x1006/1142)・フロントの人を右のカーペット(x1380)へ。フロントの人は頭56px×2.6=146px(キングの頭140pxの1.04倍) */
+ART.loncafe={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_cafe:{n:'n146h56-lon_cafe',x:1010,by:890,sw:73}}}};
+ART.lonshop={bg:'london-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'n146h56-lon_shop',x:1250,by:930,sw:83}}}};
+ART.lonhotel={bg:'london-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1006,by:940},king:{n:'hall-king-back',x:1142,by:940},npcS:{l_front:{n:'n1218h154-l_front',x:1380,by:945,sw:117},l_night:{n:'o-front-woman-blonde-suit',x:1380,by:945,sw:70}}}};   /* タスク159: 大きい見え方(142の big2)にするため、ふたりをベッドの足もとの手前(x1006/1142)・フロントの人を右のカーペット(x1380)へ。フロントの人は頭56px×2.6=146px(キングの頭140pxの1.04倍) */
 ART.londboard={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'london-departure-board-strip.png',x:1055,y:422,fw:460,fh:180,n:2,every:1}],npcS:{l_board:{n:'n146h56-lon_board',x:1000,by:900,sw:62}}}};
 ART.londtick={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'n146h56-lon_ck',x:1000,by:900,sw:68}}}};
 ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_sec:{n:'n146h56-lon_sec',x:1000,by:900,sw:66}}}};
@@ -8369,12 +8411,12 @@ ART.fraftrain={bg:'frankfurt-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lu
    ホテル=lisbon-hotel-v1(窓 x452〜1086・ベッド x88〜662 y712〜904・右のキャビネット x1200〜1400 y660〜904。床は y904〜960 の細い帯なので、3人は y=936 に立つ)。出発=lisbon-departure-v1(赤いチェックインのひさし 左 x0〜500・右 x1036〜1536・円柱・床 y≥660)。 */
 ART.lisimm1={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_guide:{n:'n146h56-lis_guide',x:1060,by:890,sw:84}}}};
 ART.lisimm2={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_officer:{n:'n146h56-lis_officer',x:1060,by:890,sw:71}}}};
-ART.lisbag={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_bag:{n:'n146h56-lis_bag',x:1060,by:890,sw:79},l_askme:{n:'o-front-officer-blue',x:1060,by:890,sw:70}}}};
-ART.lismetro={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_metro:{n:'n146h56-lis_metro',x:1060,by:890,sw:76},l_card:{n:'o-front-officer-blue',x:1060,by:890,sw:70}}}};
-ART.liscafe={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_waiter:{n:'n146h56-lis_waiter',x:1060,by:850,sw:72},l_nata:{n:'o-front-woman-blonde-coat',x:1060,by:850,sw:70},l_sardine:{n:'w-front-man-dashiki',x:1060,by:850,sw:70},l_market:{n:'t-safari-front',x:1060,by:850,sw:70},l_tram:{n:'w-front-man-suit-1',x:1060,by:850,sw:70},l_rider:{n:'t-woman-hijab-front',x:1060,by:850,sw:70},l_belem:{n:'o-front-woman-blonde-suit',x:1060,by:850,sw:70}}}};
-ART.lisshop={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'n146h56-lis_shop',x:400,by:850,sw:89},l_tins:{n:'t-woman-hijab-front',x:400,by:850,sw:70},l_luzia:{n:'t-backpacker-front',x:400,by:850,sw:70},l_castle:{n:'o-front-officer-blue',x:400,by:850,sw:70},l_fmuseum:{n:'o-front-woman-blonde-suit',x:400,by:850,sw:70},l_fado:{n:'w-front-man-suit-1',x:400,by:850,sw:70},l_tower:{n:'w-front-man-dashiki',x:400,by:850,sw:70},l_bridge:{n:'o-front-woman-blonde-coat',x:400,by:850,sw:70},l_ferry:{n:'t-safari-front',x:400,by:850,sw:70},l_hill:{n:'t-woman-hijab-front',x:400,by:850,sw:70}}}};
-ART.lishotel={bg:'lisbon-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:760,by:936},king:{n:'hall-king-back',x:896,by:936},npcS:{l_front:{n:'n146h56-lis_front',x:1060,by:936,sw:79},l_brk:{n:'o-front-woman-blonde-suit',x:1060,by:936,sw:70},l_cko:{n:'w-front-man-suit-1',x:1060,by:936,sw:70}}}};
-ART.lisck={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'n146h56-lis_ck',x:1060,by:890,sw:92},l_taxfree:{n:'w-front-man-suit-1',x:1060,by:890,sw:70}}}};
+ART.lisbag={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_bag:{n:'n146h56-lis_bag',x:1060,by:890,sw:79}}}};
+ART.lismetro={bg:'lisbon-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_metro:{n:'n146h56-lis_metro',x:1060,by:890,sw:76}}}};
+ART.liscafe={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_waiter:{n:'n146h56-lis_waiter',x:1060,by:850,sw:72}}}};
+ART.lisshop={bg:'lisbon-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_shop:{n:'n146h56-lis_shop',x:400,by:850,sw:89}}}};
+ART.lishotel={bg:'lisbon-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:760,by:936},king:{n:'hall-king-back',x:896,by:936},npcS:{l_front:{n:'n146h56-lis_front',x:1060,by:936,sw:79}}}};
+ART.lisck={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_ck:{n:'n146h56-lis_ck',x:1060,by:890,sw:92}}}};
 ART.lisexit={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_exit:{n:'n146h56-lis_exit',x:1060,by:890,sw:74}}}};
 ART.lisgate={bg:'lisbon-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{l_gate:{n:'n146h56-lis_gate',x:1060,by:890,sw:73}}}};
 /* ホノルル(タスク101): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=honolulu-arrival-v1(レイスタンド x1130〜1290・Aloha 看板 x980〜1095・床 y≥660)・街=honolulu-street-v1(歩道 y≥855)・honolulu-hotel-v1(床 y≥776)・出発=honolulu-departure-v1(青い「WAIT TIMES」板 x72〜538・y112〜374・SECURITY x552〜786・Check-In 案内 x826〜1048・カウンター x1040〜1536・床 y≥660)。
@@ -8522,6 +8564,45 @@ var ARTBG253={
  'zur-shop.png':{f:1.1,w:'2026-12-17 完成背景。時計の店のガラスのカウンター(高さ約255px)に対して小さい(カウンター÷キング=0.78。倍率はカウンター越しの係員の頭(118px)がキングの0.75倍以上に収まる上限 1.1)'},
  'zur-fondue.png':{f:1.25,w:'2026-12-17 完成背景。フォンデュのテーブル(高さ約196px)に対して小さい(テーブル÷キング=0.53。範囲 0.30〜0.55)'},
  'zur-breakfast.png':{f:1.25,w:'2026-12-17 完成背景。朝食の丸テーブル(高さ約190px)に対して小さい(テーブル÷キング=0.51)'},
+/*LONLIS1218-BG*/
+ 'lon-tube.png':{f:1,w:'2026-12-18 完成背景。ホームのベンチ(座面〜背もたれ約130px)に対して 0.44倍(f=1.0。ホームは床のタイル y770〜960)'},
+ 'lon-fish-chips.png':{f:1.1,w:'2026-12-18 完成背景。店のカウンター(高さ約240px)に対して 0.75倍(範囲 0.45〜0.80。カウンター越しの係員の頭118pxがキングの0.75倍以上に収まる上限 1.1)'},
+ 'lon-pub.png':{f:1.1,w:'2026-12-18 完成背景。バーのカウンター(高さ約240px)に対して 0.75倍。スツール(約140px)は0.43倍。f の上限 1.1(係員の頭118px)'},
+ 'lon-kebab.png':{f:1.1,w:'2026-12-18 完成背景。ケバブ店のカウンター(高さ約240px)に対して 0.75倍。f の上限 1.1(係員の頭118px)'},
+ 'lon-borough-cheese.png':{f:1.1,w:'2026-12-18 完成背景。チーズ屋の売り台(高さ約250px)に対して 0.78倍(範囲 0.45〜0.80。f の上限 1.1)'},
+ 'lon-leadenhall.png':{f:1.2,w:'2026-12-18 完成背景。屋根つき市場の中央アーチ(高さ約620px)に対して 1.76倍(範囲 1.2〜1.9)'},
+ 'lon-hotel-breakfast.png':{f:1.25,w:'2026-12-18 完成背景。朝食の丸テーブル(高さ約180px)に対して 0.49倍(範囲 0.30〜0.55)'},
+ 'lon-hotel-lobby.png':{f:1.1,w:'2026-12-18 完成背景。フロントのカウンター(高さ約220px)に対して 0.68倍。f の上限 1.1(係員の頭118px)'},
+ 'lon-museum-entrance.png':{f:1.3,w:'2026-12-18 完成背景。博物館の柱(高さ約540px)に対して 1.42倍(範囲 1.2〜1.9。倍率の上限 1.3 まで)'},
+ 'lon-museum-gallery.png':{f:1.3,w:'2026-12-18 完成背景。展示ケース(高さ約360px)と台座つきの像(約450px)に対して小さい(ケース÷キング=0.95。倍率の上限 1.3 まで。巨大な展示物のため)'},
+ 'lon-big-ben.png':{f:0.8,w:'2026-12-18 完成背景。川ぞいの街灯(高さ約260px)に対して 1.1倍(f=0.8。街灯は人の約1.1〜1.5倍)'},
+ 'lon-park.png':{f:1.2,w:'2026-12-18 完成背景。公園のベンチ(高さ約120px)に対して 0.34倍(範囲 0.15〜0.35。リスは別素材=背景に描き込まれていない)'},
+ 'lon-tower.png':{f:0.85,w:'2026-12-18 完成背景。城門のアーチ(高さ約240px・奥)と街灯に対して大きい(0.96倍。ほかの通りと同じ 0.85。カラスは別素材=背景に描き込まれていない)'},
+ 'lon-tower-bridge.png':{f:0.85,w:'2026-12-18 完成背景。橋の欄干と塔(奥)に対して大きい(ほかの通りと同じ 0.85)'},
+ 'lon-taxi.png':{f:1.3,w:'2026-12-18 完成背景。タクシーの座席(高さ約390px)に対して小さい(座席÷キング=1.0。倍率の上限 1.3 まで。車内の絵)'},
+ 'lon-afternoon-tea.png':{f:1.3,w:'2026-12-18 完成背景。ティールームの丸テーブル(高さ約300px)と椅子(約340px)に対して小さい(テーブル÷キング=0.79。倍率の上限 1.3 まで)'},
+ 'lon-bus.png':{f:1.3,w:'2026-12-18 完成背景。バスの座席(高さ約310px)に対して小さい(座席÷キング=0.82。倍率の上限 1.3 まで。バスの車内の絵)'},
+ 'lis-metro.png':{f:1,w:'2026-12-18 完成背景。改札機(高さ約170px)に対して 0.58倍(範囲 0.45〜0.80)'},
+ 'lis-nata.png':{f:1,w:'2026-12-18 完成背景。菓子店のカウンター(高さ約216px)に対して 0.74倍。カウンター越しの係員の頭118pxがキングの頭の0.77倍'},
+ 'lis-sardines.png':{f:1.1,w:'2026-12-18 完成背景。魚料理の店のカウンター(高さ約265px)に対して 0.82倍(範囲 0.45〜0.80 をわずかに超える例外。f の上限 1.1)'},
+ 'lis-market.png':{f:1,w:'2026-12-18 完成背景。市場の売り台(高さ約140px)に対して 0.48倍'},
+ 'lis-tinned-fish.png':{f:1.1,w:'2026-12-18 完成背景。缶詰の店の売り台(高さ約170px)に対して 0.53倍'},
+ 'lis-hotel-breakfast.png':{f:1.1,w:'2026-12-18 完成背景。朝食の長いテーブル(高さ約220px)に対して 0.68倍。f の上限 1.1(係員の頭118px)'},
+ 'lis-hotel-lobby.png':{f:1.1,w:'2026-12-18 完成背景。フロントのカウンター(高さ約210px)に対して 0.65倍'},
+ 'lis-tram-stop.png':{f:0.75,w:'2026-12-18 完成背景。路面電車(高さ約290px)に対して 1.3倍(範囲 1.2〜1.9。倍率の下限 0.75 まで)'},
+ 'lis-tram-inside.png':{f:1.3,w:'2026-12-18 完成背景。車内の長椅子(高さ約180px)に対して 0.47倍(範囲 0.15〜0.35 を超える例外。倍率の上限 1.3 まで)'},
+ 'lis-view.png':{f:1,w:'2026-12-18 完成背景。展望台の手すり壁(高さ約160px)に対して 0.55倍'},
+ 'lis-castle.png':{f:0.75,w:'2026-12-18 完成背景。城の木の扉(高さ約240px)に対して 1.09倍(倍率の下限 0.75 まで。クジャクは別素材=背景に描き込まれていない)'},
+ 'lis-fado-museum.png':{f:1,w:'2026-12-18 完成背景。展示ケース(高さ約196px)に対して 0.67倍'},
+ 'lis-fado-house.png':{f:1,w:'2026-12-18 完成背景。ファドの店のテーブル(高さ約120px)に対して 0.41倍'},
+ 'lis-belem-nata.png':{f:1.1,w:'2026-12-18 完成背景。菓子店のカウンター(高さ約225px)に対して 0.70倍。f の上限 1.1(係員の頭118px)'},
+ 'lis-belem-tower.png':{f:0.75,w:'2026-12-18 完成背景。塔の入口(高さ約150px・奥)に対して大きい(倍率の下限 0.75 まで。岸の石畳の幅が狭い=足もと y840)'},
+ 'lis-river-bridge.png':{f:0.75,w:'2026-12-18 完成背景。「LISBOA」の看板(高さ約140px)に対して 0.64倍(倍率の下限 0.75 まで。床は絵の下のふち y900〜960 だけ)'},
+ 'lis-ferry.png':{f:0.75,w:'2026-12-18 完成背景。船着き場の建物の入口(高さ約190px)と船に対して大きい(倍率の下限 0.75 まで)'},
+ 'lis-hill.png':{f:0.75,w:'2026-12-18 完成背景。坂道の街灯(高さ約400px)に対して 1.8倍(倍率の下限 0.75 まで)'},
+ 'lis-airport-info.png':{f:1.1,w:'2026-12-18 完成背景。観光案内所のカウンター(高さ約230px)に対して 0.71倍。f の上限 1.1(係員の頭118px)'},
+ 'lis-airport-taxfree.png':{f:1.2,w:'2026-12-18 完成背景。免税の棚の壁(高さ約660px)に対して 1.88倍(範囲 1.2〜1.9)'},
+/*LONLIS1218-BG-END*/
  'zur-lobby.png':{f:1.1,w:'2026-12-17 完成背景。フロントのカウンター(高さ約275px)に対して小さい(カウンター÷キング=0.84。範囲 0.45〜0.80 をわずかに超える例外。倍率は係員の頭の上限 1.1)'},
  'zur-lindenhof.png':{f:0.8,w:'2026-12-17 完成背景。丘の石の手すり壁(高さ約110px)に対して大きい(壁÷キング=0.47)'},
  'zur-grossmunster.png':{f:0.85,w:'2026-12-17 完成背景。広場の街灯・木に対して大きい(ほかの通りと同じ 0.85。チューリッヒの通りの倍率)'},
@@ -8566,7 +8647,7 @@ var ARTBG253={
 /* 立ち位置の直し(タスク253。家具・看板の上に立つ・床から浮く・画面の端で切れる・ふたりに重なる配置)。見た場面と理由は報告書の一覧 */
 var ARTPOS253={
  athcafe:function(c){var D=c.dep;D.npcS.a_waiter.x=470;D.npcS.a_waiter.by=884;D.lulu.x=760;D.king.x=890},   /* 店員がメニュー看板の上(足もと775)に立って見えた→タベルナの前の道(足もと884)。ふたりは右へ寄せて店員の方を向く */
- lonhotel:function(c){var D=c.dep;D.lulu.x=1160;D.king.x=1290;D.npcS.l_front.x=1440},   /* ルルがベッドの端に乗って見えた→ベッドの右の床 */
+ lonhotel:function(c){var D=c.dep;D.lulu.x=1090;D.king.x=1230;D.npcS.l_front.x=1440},   /* ルルがベッドの端に乗って見えた→ベッドの右の床。2026-12-18 フロントの人の絵が新しく大きくなったので、ふたりを少し左(1160/1290→1090/1230。ベッドは画面の左はし(x〜400)で、まだ十分右)へ寄せて、フロントの人との間を210pxにした */
  sydcafe:function(c){var D=c.dep;D.npcS.s_barista.x=300;D.npcS.s_barista.by=884},   /* 店員が CAFE の帯の上(足もと790)に立って見えた→ふたりと同じ歩道 */
  rsouv:function(c){var v=c.dep.npcS.rvn_keeper;v.x=1010;v.by=890;delete v.z},   /* 店番が奥の家の前で手前のふたりと同じ大きさ・ふたりの頭の上に見えた→ふたりの右の広場 */
  zurshop:function(c){var v=c.dep.npcS.z_shop;v.by=884;v.x=360},   /* 奥(800)なのにキングと同じ頭→ふたりと同じ線 */

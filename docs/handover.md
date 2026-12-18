@@ -9,6 +9,15 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/18・ロンドン・リスボンの完成素材76点）背景37枚＋人物39人を設置
+- 詳しくは `docs/pm/deliverables/lonlis-art-report-v1.md`（登録数の前後表・README気になる点・未確認）。素材は `tour-src/art/lonlis1218-src/`、人物の加工は `tour-src/art/prep_lonlis_chars1218.py`、配置は `tour-src/art/gen_lonlis_art1218.py`（art.js の /*LONLIS1218*/ と /*LONLIS1218-BG*/ はここから作る。直すならスクリプト側）。
+- [キングのルール 2026-12-18] 絵は完成品（描き直し・色変更・新規生成なし、設置と位置調整だけ）／人物の大きさは背景の家具・窓・カウンター・床との比／足裏は床の線／キングとルルは後ろ向き・話し相手は斜め後ろ／白背景は透明に／**他都市の人物登録を減らさない（設置前後で全都市を数えて報告）**／リス・カラス・クジャクは別素材。
+- [決定] 場面の割り当ては README-指示書.md の表どおり。声は39人とも変えていない（絵の性別が従来の声と一致）。lon_hotel1 はフロントの人が大きくなったのでキングとルルを左へ寄せた（1090/1230）。
+- 恒常テスト：`test_lonlis_bg1218.py`・`test_lonlis_chars1218.py`（全都市の登録数は `tests/people_counts_floor1218.json` を下回らない）・`test_lonlis_gen_sync1218.py`。コンタクトシート：`tests/lonlis_contact1218.py` → `docs/pm/deliverables/lonlis-bg-shots/`。
+- [未確認] 実機(Android・マイク)。公園・リスボンの丘は最初の台詞がルルなので相手の位置を画面で見ていない。ホテルのフロントが l_front と l_night の2人いて素材は1人（l_front に使用）。
+- 参考にしたURL: なし（リポジトリ内の実物とおちゃのzipのREADMEのみ）。
+- [次の候補] リス・カラス・クジャクの別素材、実機確認、l_night のフロント素材。
+
 ## 今回（12/17・チューリッヒ・フランクフルトの完成背景28枚）対応表どおりに設置
 - [決定 2026-12-17 キング] 背景の場面割り当ては対応表のとおり（zur_bahnhofstrasse_choc は zur-shop、fra_tram1 も fra-tram-stop）。豆ちびは船着き場とゲーテハウス全景だけ。動くもの（白鳥・噴水）は別素材。
 - [実装の状況] 報告 `docs/pm/deliverables/zurfra-bg-report-v1.md`。数値は `tour-src/art/gen_zurfra_art1217.py` の1か所。テスト `test_zurfra_bg1217.py`（400/0）。参考URL: おちゃ素材 zurich-frankfurt-bg-pack（`tour-src/art/zurfra1217-src/`）。

@@ -77,6 +77,9 @@ for n in SAME:
         if a.shape == b.shape and np.array_equal(a, b): outsame.append((pre, n))
 chk('D 同名4点の出力(小・大)が、ロンドンとリスボンで別の絵', not outsame, outsame)
 chk('D 同名4点の出力が8組・合計80点でなく40点(都市接頭辞あり)', len([f for f in os.listdir(NPC) if f.startswith('n146')]) == 40)
+# 2026-12-18 ロンドン・リスボンの完成素材: lon_front(ホテルのフロント)の絵は、おちゃの完成素材 n1218h154-l_front に差し替わった(キング承認済みの設置。lonlis-art-report-v1.md)。
+# この20人のうち1人はそちらを見る(n146 の絵は残るが使われない)。ほかの19人は今まで通り。
+SUPER = {'lon_front': 'n1218h154-l_front'}
 # ---- E 性別・登録 ----
 payload, rep = V.azv_payload(data.D, V.load_order()); vg = V.voice_gender_map(V.parse_table())
 R = dict((r['key'], r) for r in rep)
@@ -84,7 +87,7 @@ mis = []
 for k, g in TABLE.items():
     city, nm = k.split('_', 1); sk = '%s:l_%s' % (city, nm)
     r = R.get(sk)
-    if not (SG.gender_of(sk) and SG.gender_of(sk)[0] == g and r and r['voice'] and vg[r['voice']] == g and SG.SPEAKER_ART.get(sk) == 'n146h56-' + k):
+    if not (SG.gender_of(sk) and SG.gender_of(sk)[0] == g and r and r['voice'] and vg[r['voice']] == g and SG.SPEAKER_ART.get(sk) == SUPER.get(k, 'n146h56-' + k)):
         mis.append((sk, SG.gender_of(sk), r and r['voice'], SG.SPEAKER_ART.get(sk)))
 chk('E 20人の性別: 指示書の表 = 絵の登録 = 声の性別。SPEAKER_ART は専用絵', not mis, mis[:4])
 mis2 = [n for k, t, n in jobs if SG.SPRITE_GENDER.get(n, ('',))[0] != TABLE[k]]
@@ -92,7 +95,7 @@ chk('E 絵%d点すべてが SPRITE_GENDER に表の性別で登録' % len(jobs),
 # 2026-12-17 ロンドン増量: 増やした19人(voice_data.VOL_LAST の lon:)は専用絵がまだ無く汎用の絵を借りている(絵はキング側で作る。lon-volume-report-v1.md)。この20人の話ではないので除く
 import voice_data as _VD
 LONVOL = {k for k in _VD.VOL_LAST if k.startswith(('lon:', 'lis:'))}   # 2026-12-17 リスボン増量の20人も同じ(lis-volume-report-v1.md)
-left = [k for k in SG.SPEAKER_ART if (k.startswith('lon:') or k.startswith('lis:')) and k not in LONVOL and not SG.SPEAKER_ART[k].startswith('n146h56-')]
+left = [k for k in SG.SPEAKER_ART if (k.startswith('lon:') or k.startswith('lis:')) and k not in LONVOL and not SG.SPEAKER_ART[k].startswith('n146h56-') and SG.SPEAKER_ART[k] not in SUPER.values()]
 chk('E SPEAKER_ART の lon:/lis: はすべて専用絵(汎用PNGが残っていない)', not left, left)
 # ---- F・G・H ----
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
@@ -109,11 +112,12 @@ INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEven
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
-SC = [('lon_guide', 'lon_arr1'), ('lon_tube', 'lon_tube1'), ('lon_info', 'lon_info1'), ('lon_lug', 'lon_luggage1'), ('lon_cafe', 'lon_cafe1'), ('lon_shop', 'lon_shop1'),
+SC0 = [('lon_guide', 'lon_arr1'), ('lon_tube', 'lon_tube1'), ('lon_info', 'lon_info1'), ('lon_lug', 'lon_luggage1'), ('lon_cafe', 'lon_cafe1'), ('lon_shop', 'lon_shop1'),
       ('lon_front', 'lon_hotel1'), ('lon_board', 'lon_dep_board1'), ('lon_ck', 'lon_dep_ticket1'), ('lon_sec', 'lon_dep_gate1'),
       ('lis_guide', 'lis_immig1'), ('lis_officer', 'lis_immig2'), ('lis_bag', 'lis_bag1'), ('lis_metro', 'lis_metro1'), ('lis_waiter', 'lis_cafe1'), ('lis_shop', 'lis_shop1'),
       ('lis_front', 'lis_hotel1'), ('lis_ck', 'lis_dep_checkin1'), ('lis_exit', 'lis_dep_exit1'), ('lis_gate', 'lis_dep_gate1')]
-chk('F0 確認する場面は20人ぶん', sorted(k for k, v in SC) == sorted(TABLE))
+SC = [x for x in SC0 if x[0] not in SUPER]
+chk('F0 確認する場面は20人ぶん(1人は完成素材に差し替え)', sorted([k for k, v in SC] + list(SUPER)) == sorted(TABLE) and len(SC) == 19)
 with sync_playwright() as pw:
     srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d' % srv.server_address[1]
@@ -141,7 +145,7 @@ with sync_playwright() as pw:
         ok = r['found'] and r['vid'] == vid and r['art'] and bool(names) and not other and not r['err'] and not r['fail']
         if ok: shown.append(key)
         chk('F %s(%s): 専用絵で表示・ほかの都市の絵なし・エラー0・読み込み失敗0' % (key, vid), ok, names if ok else r)
-    chk('F 20人中 %d人が表示' % len(shown), len(shown) == 20)
+    chk('F 19人中 %d人が表示(残り1人は n1218 の完成素材。test_lonlis_chars1218 が確認)' % len(shown), len(shown) == 19)
     for key, vid in SC:
         r = run(vid, block=r'.*/npc/n146h\d+-.*', shot='fb1_' + key)
         ok = not r['art'] and r['drawn'].get('n146-' + key) == 'scene' and not r['err']

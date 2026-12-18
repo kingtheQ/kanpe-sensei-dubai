@@ -454,6 +454,46 @@ SPRITE_GENDER = {
     'hgate-staff-ow-f': ('f', 'n', 'タスク225: n139h114-desk_star の制服をえんじにした絵(同じ人物)'),
     'hgate-staff-st-m': ('m', 'n', 'タスク225: n139h114-desk_ow の制服を赤にした絵(同じ人物)'),
     'tk-desk-rtw-f': ('f', 'n', 'タスク225: n139h114-desk_star の制服を青にした絵(同じ人物)'),
+    # 2026-12-18 ロンドン19人・リスボン20人(声の性別は今までと同じ=39人とも変わらない)
+    'n1218h154-l_platform': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-tube-woman が性別を示す): 青い制帽・紺の制服の女性の駅員(茶髪)'),
+    'n1218h154-l_rain': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-info-man が性別を示す): 紺のスーツ・赤いネクタイ・名札の男性'),
+    'n1218h118-l_chippy': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-fish-chips-man が性別を示す): 紺のエプロン(魚とユニオンジャック)・白いシャツの男性'),
+    'n1218h118-l_pub': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-pub-woman が性別を示す): 黒い服・茶色の長い髪の女性'),
+    'n1218h118-l_kebab': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-kebab-man が性別を示す): 黒い帽子・エプロンでケバブを持つ男性'),
+    'n1218h118-l_cheese': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-cheese-woman が性別を示す): 赤茶の髪・緑のエプロンの女性'),
+    'n1218h185-l_lead': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-market-man が性別を示す): 赤いスカーフ・紺のコートの男性'),
+    'n1218h193-l_bfast': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-breakfast-woman が性別を示す): 茶髪のお団子・黒いベストの女性'),
+    'n1218h118-l_out': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-checkout-man が性別を示す): 紺のスーツ・赤いネクタイの男性'),
+    'n1218h201-l_mdesk': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-museum-entrance-woman が性別を示す): 茶色の長い髪・紺のポロシャツ・名札の女性'),
+    'n1218h201-l_mlost': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-museum-gallery-man が性別を示す): 紺の服・首かけ名札(BRITISH MUSEUM)の男性'),
+    'n1218h123-l_bigben': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-thames-man が性別を示す): 赤いスカーフ・紺のコートの男性'),
+    'n1218h185-l_park': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-park-woman が性別を示す): 緑の帽子・緑のベストの女性'),
+    'n1218h131-l_yeoman': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-tower-guard-man が性別を示す): 黒い毛皮の高い帽子をかぶった衛兵(男性)'),
+    'n1218h131-l_tbridge': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-bridge-woman が性別を示す): 茶色の長い髪・チェックのマフラー・青いコートの女性'),
+    'n1218h201-l_cab': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-taxi-man が性別を示す): 黒い帽子・ひげ・黒いジャケットの男性'),
+    'n1218h201-l_tea': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-tearoom-woman が性別を示す): 黒髪・白いカチューシャのティールームの制服の女性'),
+    'n1218h201-l_bus': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-bus-woman が性別を示す): 紺の制帽・紺の制服の女性'),
+    'n1218h154-l_front': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-front-woman が性別を示す): 黒髪・紺のスーツの女性のホテルスタッフ'),
+    'n1218h154-l_card': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-metro-woman が性別を示す): 茶髪・赤いリボンタイ・紺の制服の女性'),
+    'n1218h118-l_nata': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-nata-woman が性別を示す): 茶髪・白いエプロンの女性'),
+    'n1218h118-l_sardine': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-sardines-man が性別を示す): 茶髪・紺のエプロン・赤いタイの男性'),
+    'n1218h118-l_market': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-market-man が性別を示す): 黒い帽子・緑のエプロンの男性'),
+    'n1218h118-l_tins': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-tinned-fish-woman が性別を示す): 茶髪・赤いリボン・赤い服の女性'),
+    'n1218h118-l_brk': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-breakfast-woman が性別を示す): 黒髪・黒いベストの女性'),
+    'n1218h118-l_cko': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-checkout-man が性別を示す): 黒髪・紺のスーツ・赤いネクタイの男性'),
+    'n1218h116-l_tram': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-tram-driver-man が性別を示す): 紺の制帽・紺の制服の男性'),
+    'n1218h201-l_rider': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-tram-passenger-woman が性別を示す): 茶色のウェーブの長い髪・黄色いジャケットの女性'),
+    'n1218h154-l_luzia': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-view-man が性別を示す): 黒髪・白いシャツの男性'),
+    'n1218h116-l_castle': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-castle-woman が性別を示す): 茶色の長い髪・紺のジャケットの女性(ポルトガルの旗の印)'),
+    'n1218h118-l_fmuseum': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-fado-museum-woman が性別を示す): 茶髪・黒いジャケット・首かけ名札の女性'),
+    'n1218h154-l_fado': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-fado-house-man が性別を示す): 黒髪・黒い服の男性'),
+    'n1218h118-l_belem': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-belem-nata-woman が性別を示す): 茶髪・白いエプロンの女性'),
+    'n1218h116-l_tower': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-belem-tower-man が性別を示す): 茶髪・紺のポロシャツの男性'),
+    'n1218h116-l_bridge': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-river-woman が性別を示す): 茶色の長い髪・赤い服の女性'),
+    'n1218h116-l_ferry': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-ferry-man が性別を示す): 白い帽子・紺の制服の男性(船の係員)'),
+    'n1218h116-l_hill': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-hill-woman が性別を示す): 茶色の長い髪・白と紺のしましまの服の女性'),
+    'n1218h118-l_askme': ('f', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-airport-info-woman が性別を示す): 茶色の長い髪・赤いリボンタイ・紺の制服の女性'),
+    'n1218h185-l_taxfree': ('m', 'n', '2026-12-18 リスボンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lis-taxfree-man が性別を示す): 黒髪・紺のスーツ・赤いネクタイの男性'),
 }
 
 # ---- 絵(PNG)で出る話者。キー=「国:話者ID」(国なしの話者は話者IDだけ) 値=PNGファイル名。fr_<国コード>=友達 / fr_n_<国コード>=その国の困りごとの相手 ----
@@ -577,45 +617,45 @@ SPEAKER_ART = {
     'fra:f_tower': 'n1217h118-f_tower',   # 2026-12-17 フランクフルト増量
     'fra:f_deck': 'n1217h131-f_deck',   # 2026-12-17 フランクフルト増量
     'fra:f_night': 'n1217h185-f_night',   # 2026-12-17 フランクフルト増量
-    'lon:l_platform': 'o-front-officer-blue',   # 2026-12-17 ロンドン増量
-    'lon:l_rain': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
-    'lon:l_chippy': 'w-front-man-dashiki',   # 2026-12-17 ロンドン増量
-    'lon:l_pub': 'o-front-woman-blonde-coat',   # 2026-12-17 ロンドン増量
-    'lon:l_kebab': 't-safari-front',   # 2026-12-17 ロンドン増量
-    'lon:l_mdesk': 'o-front-woman-blonde-suit',   # 2026-12-17 ロンドン増量
-    'lon:l_mlost': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
-    'lon:l_tea': 't-woman-hijab-front',   # 2026-12-17 ロンドン増量
-    'lon:l_bus': 'o-front-officer-blue',   # 2026-12-17 ロンドン増量
-    'lon:l_cheese': 't-woman-hijab-front',   # 2026-12-17 ロンドン増量
-    'lon:l_lead': 't-backpacker-front',   # 2026-12-17 ロンドン増量
-    'lon:l_yeoman': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
-    'lon:l_tbridge': 'o-front-woman-blonde-coat',   # 2026-12-17 ロンドン増量
-    'lon:l_bigben': 't-safari-front',   # 2026-12-17 ロンドン増量
-    'lon:l_park': 'o-front-officer-blue',   # 2026-12-17 ロンドン増量
-    'lon:l_cab': 'w-front-man-dashiki',   # 2026-12-17 ロンドン増量
-    'lon:l_bfast': 't-woman-hijab-front',   # 2026-12-17 ロンドン増量
-    'lon:l_out': 'w-front-man-suit-1',   # 2026-12-17 ロンドン増量
+    'lon:l_platform': 'n1218h154-l_platform',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_rain': 'n1218h154-l_rain',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_chippy': 'n1218h118-l_chippy',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_pub': 'n1218h118-l_pub',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_kebab': 'n1218h118-l_kebab',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_mdesk': 'n1218h201-l_mdesk',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_mlost': 'n1218h201-l_mlost',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_tea': 'n1218h201-l_tea',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_bus': 'n1218h201-l_bus',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_cheese': 'n1218h118-l_cheese',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_lead': 'n1218h185-l_lead',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_yeoman': 'n1218h131-l_yeoman',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_tbridge': 'n1218h131-l_tbridge',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_bigben': 'n1218h123-l_bigben',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_park': 'n1218h185-l_park',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_cab': 'n1218h201-l_cab',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_bfast': 'n1218h193-l_bfast',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lon:l_out': 'n1218h118-l_out',   # 2026-12-18 ロンドン・リスボンの話し相手39人
     'lon:l_night': 'o-front-woman-blonde-suit',   # 2026-12-17 ロンドン増量
-    'lis:l_card': 'o-front-officer-blue',   # 2026-12-17 リスボン増量
-    'lis:l_nata': 'o-front-woman-blonde-coat',   # 2026-12-17 リスボン増量
-    'lis:l_sardine': 'w-front-man-dashiki',   # 2026-12-17 リスボン増量
-    'lis:l_market': 't-safari-front',   # 2026-12-17 リスボン増量
-    'lis:l_tins': 't-woman-hijab-front',   # 2026-12-17 リスボン増量
-    'lis:l_brk': 'o-front-woman-blonde-suit',   # 2026-12-17 リスボン増量
-    'lis:l_cko': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
-    'lis:l_tram': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
-    'lis:l_rider': 't-woman-hijab-front',   # 2026-12-17 リスボン増量
-    'lis:l_luzia': 't-backpacker-front',   # 2026-12-17 リスボン増量
-    'lis:l_castle': 'o-front-officer-blue',   # 2026-12-17 リスボン増量
-    'lis:l_fmuseum': 'o-front-woman-blonde-suit',   # 2026-12-17 リスボン増量
-    'lis:l_fado': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
-    'lis:l_belem': 'o-front-woman-blonde-suit',   # 2026-12-17 リスボン増量
-    'lis:l_tower': 'w-front-man-dashiki',   # 2026-12-17 リスボン増量
-    'lis:l_bridge': 'o-front-woman-blonde-coat',   # 2026-12-17 リスボン増量
-    'lis:l_ferry': 't-safari-front',   # 2026-12-17 リスボン増量
-    'lis:l_hill': 't-woman-hijab-front',   # 2026-12-17 リスボン増量
-    'lis:l_askme': 'o-front-officer-blue',   # 2026-12-17 リスボン増量
-    'lis:l_taxfree': 'w-front-man-suit-1',   # 2026-12-17 リスボン増量
+    'lis:l_card': 'n1218h154-l_card',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_nata': 'n1218h118-l_nata',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_sardine': 'n1218h118-l_sardine',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_market': 'n1218h118-l_market',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_tins': 'n1218h118-l_tins',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_brk': 'n1218h118-l_brk',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_cko': 'n1218h118-l_cko',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_tram': 'n1218h116-l_tram',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_rider': 'n1218h201-l_rider',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_luzia': 'n1218h154-l_luzia',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_castle': 'n1218h116-l_castle',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_fmuseum': 'n1218h118-l_fmuseum',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_fado': 'n1218h154-l_fado',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_belem': 'n1218h118-l_belem',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_tower': 'n1218h116-l_tower',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_bridge': 'n1218h116-l_bridge',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_ferry': 'n1218h116-l_ferry',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_hill': 'n1218h116-l_hill',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_askme': 'n1218h118-l_askme',   # 2026-12-18 ロンドン・リスボンの話し相手39人
+    'lis:l_taxfree': 'n1218h185-l_taxfree',   # 2026-12-18 ロンドン・リスボンの話し相手39人
     'hnl:h_agri': 'n150h56-h_agri',
     'hnl:h_bagst': 'n150h56-h_bagst',
     'hnl:h_lei': 'n150h56-h_lei',
@@ -740,7 +780,7 @@ SPEAKER_ART = {
     'lon:l_lug': 'n146h56-lon_lug',
     'lon:l_cafe': 'n146h56-lon_cafe',
     'lon:l_shop': 'n146h56-lon_shop',
-    'lon:l_front': 'n146h56-lon_front',
+    'lon:l_front': 'n1218h154-l_front',   # 2026-12-18 ロンドン・リスボンの話し相手39人
     'lon:l_board': 'n146h56-lon_board',
     'lon:l_ck': 'n146h56-lon_ck',
     'lon:l_sec': 'n146h56-lon_sec',
