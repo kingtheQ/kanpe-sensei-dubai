@@ -425,6 +425,33 @@ ART.lshill={bg:'lis-hill.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1000,b
 ART.lsinfo={bg:'lis-airport-info.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:240,by:930},king:{n:'hall-king-back',x:380,by:930},clerk:{x:760,top:380,clip:570,zs:{l_askme: 0.909}},npcS:{l_askme:'n1218h118-l_askme'},bubble:{x:760,y:298}}};
 ART.lstax={bg:'lis-airport-taxfree.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:300,by:925},king:{n:'hall-king-back',x:440,by:925},npcS:{l_taxfree:{n:'n1218h185-l_taxfree',x:900,by:865,sw:213}}}};
 /*LONLIS1218-END*/
+/*NYC1218*/
+/* 2026-12-18 ニューヨーク21場面の完成背景(キング作成 newyork-art-pack-20261218。無加工・webp→png の可逆変換)と、話し相手20人の専用の絵(n1218h<頭px>-<話者>。tour-src/art/prep_nyc_chars1218.py)。
+   数値は tour-src/art/gen_nyc_art1218.py の1か所(このブロックはそこから作る)。ふたりは後ろ姿(hall-*-back)・足もとは背景ごとの床の線 by・倍率は ARTBG253。
+   話し相手は立つ人(足もとはふたりより60px奥=タスク254)か、カウンター・売り台・座席の向こう(clerk。頭は118px)。
+   nvpizza = トランプタワー1階のカフェ席(豆キング=ふたりを小さく出す・席の高さ clipY で下を切って座って見せる)。nvskate = スケート場(skate.js のミニゲームの背景・人物の登録)。nvpier = 対応する場面の指定が無い背景 */
+ART.nvtaxi={bg:'nyc-taxi.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:925},king:{n:'hall-king-back',x:840,by:925},clerk:{x:1200,top:610,clip:800,zs:{n_cab: 1.053}},npcS:{n_cab:'n1218h118-n_cab'},bubble:{x:1200,y:528}}};
+ART.nvbagel={bg:'nyc-bagel.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:945},king:{n:'hall-king-back',x:560,by:945},clerk:{x:1130,top:600,clip:790,zs:{n_bagel: 1.0}},npcS:{n_bagel:'n1218h118-n_bagel'},bubble:{x:1130,y:518}}};
+ART.nvbell={bg:'nyc-hotel-front.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:925},king:{n:'hall-king-back',x:660,by:925},npcS:{n_bell:{n:'n1218h170-n_bell',x:1100,by:865,sw:158}}}};
+ART.nvbrk={bg:'nyc-hotel-breakfast.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:600,by:930},king:{n:'hall-king-back',x:740,by:930},npcS:{n_brk:{n:'n1218h154-n_brk',x:1150,by:870,sw:98}}}};
+ART.nvout={bg:'nyc-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:925},king:{n:'hall-king-back',x:660,by:925},clerk:{x:1040,top:370,clip:560,zs:{n_out: 0.909}},npcS:{n_out:'n1218h118-n_out'},bubble:{x:1040,y:288}}};
+ART.nvusher={bg:'nyc-theatre.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:935},king:{n:'hall-king-back',x:700,by:935},npcS:{n_usher:{n:'n1218h131-n_usher',x:1230,by:875,sw:130}}}};
+ART.nvbox={bg:'nyc-boxoffice.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:950},king:{n:'hall-king-back',x:560,by:950},clerk:{x:1050,top:620,clip:810,zs:{n_box: 1.0}},npcS:{n_box:'n1218h118-n_box'},bubble:{x:1050,y:538}}};
+ART.nvgospel={bg:'nyc-gospel.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:440,by:945},king:{n:'hall-king-back',x:580,by:945},npcS:{n_church:{n:'n1218h154-n_church',x:1080,by:885,sw:158}}}};
+ART.nvlions={bg:'nyc-library-lions.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:925},king:{n:'hall-king-back',x:560,by:925},npcS:{n_lib:{n:'n1218h154-n_lib',x:1150,by:865,sw:104}}}};
+ART.nvpooh={bg:'nyc-library-pooh.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:260,by:945},king:{n:'hall-king-back',x:400,by:945},npcS:{n_pooh:{n:'n1218h170-n_pooh',x:1260,by:890,sw:131}}}};
+ART.nvferry={bg:'nyc-ferry.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:950},king:{n:'hall-king-back',x:780,by:950},npcS:{n_ferry:{n:'n1218h154-n_ferry',x:1000,by:890,sw:218}}}};
+ART.nvisland={bg:'nyc-liberty-island.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:945},king:{n:'hall-king-back',x:560,by:945},npcS:{n_ranger:{n:'n1218h154-n_ranger',x:1250,by:885,sw:163}}}};
+ART.nvbridge={bg:'nyc-brooklyn-bridge.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{n_bridge:{n:'n1218h154-n_bridge',x:1180,by:845,sw:192}}}};
+ART.nvnight={bg:'nyc-night-skyline.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:935},king:{n:'hall-king-back',x:560,by:935},npcS:{n_night:{n:'n1218h154-n_night',x:1150,by:876,sw:191}}}};
+ART.nvpark={bg:'nyc-central-park.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{n_park:{n:'n1218h154-n_park',x:1100,by:845,sw:229}}}};
+ART.nvwhisper={bg:'nyc-whisper.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:925},king:{n:'hall-king-back',x:660,by:925},npcS:{n_gct:{n:'n1218h154-n_gct',x:1270,by:865,sw:168}}}};
+ART.nvwelcome={bg:'nyc-airport-info.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:640,by:925},king:{n:'hall-king-back',x:780,by:925},clerk:{x:1290,top:405,clip:595,zs:{n_welcome: 1.0}},npcS:{n_welcome:'n1218h118-n_welcome'},bubble:{x:1290,y:323}}};
+ART.nvgate={bg:'nyc-airport-gate.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:900},king:{n:'hall-king-back',x:560,by:900},npcS:{n_gateag:{n:'n1218h154-n_gateag',x:1000,by:840,sw:109}}}};
+ART.nvskate={bg:'nyc-skate-rink.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:300,by:925},king:{n:'hall-king-back',x:440,by:925},npcS:{n_skate:{n:'n1218h154-n_skate',x:330,by:850,sw:102}}}};
+ART.nvpier={bg:'nyc-liberty-pier.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:925},king:{n:'hall-king-back',x:700,by:925},npcS:{}}};
+ART.nvpizza={bg:'nyc-pizza.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:720,by:840,w:87,h:134,sh:0,clipY:790},king:{n:'hall-king-back',x:830,by:840,w:89,h:150,sh:0,clipY:790},npcS:{n_pizza:{n:'n1218h78-n_pizza',x:1140,by:780,sw:77}}}};
+/*NYC1218-END*/
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -664,15 +691,15 @@ ART.singate={bg:'singapore-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu
    出発=newyork-departure-v1(中央に出発案内板 x632〜906・y412〜586。床は y≥680)。
    nycboard=出発案内板の行の中身は背景に描いていないので、別素材 newyork-board-hnl-strip.png(2コマ・246×108・(646,472)・1秒ごと。Los Angeles / Honolulu / San Francisco / Miami の4行、Honolulu の行が2コマ目で光る。時刻は「--:--」・ゲートは「-」)を重ねる(作り方 tour-src/art/prep_newyork100.py)。 */
 ART.nycimm={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_cbp:{n:'n147h56-cbp',x:1100,by:890,sw:70}}}};
-ART.nycbag={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_bagst:{n:'n147h56-bagst',x:1100,by:890,sw:70},n_welcome:{n:'o-front-officer-blue',x:1100,by:890,sw:70}}}};
+ART.nycbag={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_bagst:{n:'n147h56-bagst',x:1100,by:890,sw:70}}}};
 ART.nyccust={bg:'newyork-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_cust:{n:'n147h114-cust',x:1040,by:890,sw:70}}}};
-ART.nyctaxi={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_taxi:{n:'n147h56-taxi',x:1440,by:900,sw:79},n_cab:{n:'w-front-man-dashiki',x:1440,by:900,sw:70}}}};
-ART.nyccafe={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:70,by:900},king:{n:'hall-king-back',x:206,by:900},npcS:{n_deli:{n:'n147h56-deli',x:350,by:880,sw:79},n_bagel:{n:'o-front-woman-blonde-coat',x:350,by:880,sw:70},n_pizza:{n:'w-front-man-dashiki',x:350,by:880,sw:70},n_church:{n:'w-front-man-suit-1',x:350,by:880,sw:70},n_ferry:{n:'w-front-man-suit-1',x:350,by:880,sw:70},n_bridge:{n:'t-backpacker-front',x:350,by:880,sw:70},n_park:{n:'t-safari-front',x:350,by:880,sw:70}}}};
-ART.nycshop={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_shop:{n:'n147h56-shop',x:1440,by:900,sw:79},n_usher:{n:'w-front-man-suit-1',x:1440,by:900,sw:70},n_box:{n:'o-front-woman-blonde-suit',x:1440,by:900,sw:70},n_lib:{n:'o-front-woman-blonde-suit',x:1440,by:900,sw:70},n_ranger:{n:'t-safari-front',x:1440,by:900,sw:70},n_night:{n:'o-front-woman-blonde-coat',x:1440,by:900,sw:70}}}};
-ART.nychotel={bg:'newyork-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1130,by:930},king:{n:'hall-king-back',x:1266,by:930},npcS:{n_front:{n:'n147h56-front',x:1420,by:930,sw:70},n_bell:{n:'w-front-man-suit-1',x:1420,by:930,sw:70},n_brk:{n:'o-front-woman-blonde-suit',x:1420,by:930,sw:70},n_out:{n:'t-woman-hijab-front',x:1420,by:930,sw:70},n_pooh:{n:'o-front-officer-blue',x:1420,by:930,sw:70},n_gct:{n:'t-woman-hijab-front',x:1420,by:930,sw:70}}}};
+ART.nyctaxi={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_taxi:{n:'n147h56-taxi',x:1440,by:900,sw:79}}}};
+ART.nyccafe={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:70,by:900},king:{n:'hall-king-back',x:206,by:900},npcS:{n_deli:{n:'n147h56-deli',x:350,by:880,sw:79}}}};
+ART.nycshop={bg:'newyork-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1160,by:900},king:{n:'hall-king-back',x:1296,by:900},npcS:{n_shop:{n:'n147h56-shop',x:1440,by:900,sw:79}}}};
+ART.nychotel={bg:'newyork-hotel-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1130,by:930},king:{n:'hall-king-back',x:1266,by:930},npcS:{n_front:{n:'n147h56-front',x:1420,by:930,sw:70}}}};
 ART.nycboard={bg:'newyork-departure-v1.png',mode:'wide',strips:[{img:'newyork-board-hnl-strip.png',x:646,y:472,n:2,fw:246,fh:108,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_board:{n:'n147h114-board',x:1100,by:890,sw:70}}}};
 ART.nycticket={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_ticket:{n:'n147h114-ticket',x:1300,by:800,sw:70}}}};
-ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_tsa:{n:'n147h56-tsa',x:1000,by:890,sw:70},n_gateag:{n:'o-front-officer-blue',x:1000,by:890,sw:70}}}};
+ART.nycgate={bg:'newyork-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{n_tsa:{n:'n147h56-tsa',x:1000,by:890,sw:70}}}};
 /* タスク142: 歩いて入らない立ち絵の場面(dep)で、ふたりの頭が54pxのまま(hall-*)の場面は、ふたりを大きい後ろ姿(tk-、既存の絵)×1.3(頭140px)にし、話し相手も頭140pxの倍率にする。並びはキング+12・ルル=キング−160 */
 Object.keys(ART).forEach(function(id){var c=ART[id],D=c&&c.dep;if(!D||!D.king||D.king.n!=='hall-king-back'||D.king.h||D.clerk||ART_NOBIG142[id])return;
  D.big2=1;var kx=D.king.x+12,by=D.king.by;D.king={n:TKG,x:kx,by:by,w:177,h:298,sh:100};D.lulu={n:TLU,x:kx-160,by:by,w:170,h:267,sh:84};artBigLay(D)});
@@ -690,7 +717,8 @@ var ARTSZ252={std:140.5,band:.1,
   immig:[70,'ナイロビの入国審査: 窓口の列を奥まで見渡す前向きの場面。奥の列と同じ遠近(要判断・報告書)'],
   cabinseat:[254.6,'機内の座席の近景(座った上半身。タスク063)'],
   eikai:[117.5,'ナイロビの英会話カフェ: 丸テーブルの手前の席に座る後ろ姿(座る場面)'],
-  school:[164.4,'英語スクールの教室: 机が大きく見えないよう人物を大きく(タスク213 キング決定)']}};
+  school:[164.4,'英語スクールの教室: 机が大きく見えないよう人物を大きく(タスク213 キング決定)'],
+  nvpizza:[71,'トランプタワー1階の豆キング: キング指定(2026-12-18)。ふたりを小さく出して、カフェ席に座ってピザを食べる(席の高さで下を切る=座って見せる)']}};
 (function(){var X=ARTSZ252;
  function isStd(K){return K&&K.w===X.king.w&&K.h===X.king.h}
  function conv(K0,L0,id){var kx=K0.x,lx=L0?L0.x:kx-160;if(K0.n==='hall-king-back'&&!K0.h)kx+=12;   /* 従来の big 変換(タスク142)と同じ: 小さい hall- の絵はキング+12 */
@@ -798,6 +826,29 @@ var ARTBG253={
  'lis-airport-info.png':{f:1.1,w:'2026-12-18 完成背景。観光案内所のカウンター(高さ約230px)に対して 0.71倍。f の上限 1.1(係員の頭118px)'},
  'lis-airport-taxfree.png':{f:1.2,w:'2026-12-18 完成背景。免税の棚の壁(高さ約660px)に対して 1.88倍(範囲 1.2〜1.9)'},
 /*LONLIS1218-BG-END*/
+/*NYC1218-BG*/
+ 'nyc-taxi.png':{f:0.95,w:'2026-12-18 完成背景。前席の背もたれ(高さ約300px)に対して 1.0倍(車内の絵。運転手は座席の向こうに頭と肩だけ=係員と同じ。係員の頭118pxがキングの0.85倍以上に収まる上限 0.98 の内側の 0.95)'},
+ 'nyc-bagel.png':{f:1,w:'2026-12-18 完成背景。ベーグル店のカウンター(高さ約155px)に対して 0.53倍(床は下の約60pxだけ)'},
+ 'nyc-hotel-front.png':{f:1.1,w:'2026-12-18 完成背景。フロントのカウンター(高さ約220px)に対して 0.68倍。ベルスタッフはカウンターの前の床に立つ'},
+ 'nyc-hotel-breakfast.png':{f:1,w:'2026-12-18 完成背景。朝食の丸テーブル(高さ約130px)に対して 0.44倍(範囲 0.30〜0.55)'},
+ 'nyc-hotel-lobby.png':{f:1.1,w:'2026-12-18 完成背景。ロビーのフロント(高さ約200px)に対して 0.62倍。f の上限 1.1(係員の頭118px)'},
+ 'nyc-theatre.png':{f:0.85,w:'2026-12-18 完成背景。劇場の入口の扉(高さ約310px)に対して 1.24倍(範囲 1.2〜1.9。倍率の下限 0.75 まで)'},
+ 'nyc-boxoffice.png':{f:1,w:'2026-12-18 完成背景。チケット窓口の台(高さ約130px)に対して 0.44倍(床は下の約50pxだけ)'},
+ 'nyc-gospel.png':{f:1,w:'2026-12-18 完成背景。長椅子(高さ約130px)に対して 0.44倍・説教台(約170px)に対して 0.58倍(床は下の約60pxだけ)'},
+ 'nyc-library-lions.png':{f:1,w:'2026-12-18 完成背景。ライオン像の台座(高さ約200px)に対して 0.68倍(階段の下の床に立つ)'},
+ 'nyc-library-pooh.png':{f:1.1,w:'2026-12-18 完成背景。展示ケース(高さ約560px)に対して 1.7倍(範囲 1.2〜1.9。床は下の約80pxだけ)'},
+ 'nyc-ferry.png':{f:1,w:'2026-12-18 完成背景。甲板の手すり(高さ約150px)に対して 0.51倍(床は下の約70pxだけ)'},
+ 'nyc-liberty-island.png':{f:1,w:'2026-12-18 完成背景。島の柵(高さ約80px)に対して 0.27倍(ひくい柵・女神の台座は巨大)'},
+ 'nyc-brooklyn-bridge.png':{f:1,w:'2026-12-18 完成背景。橋の欄干(高さ約155px)に対して 0.53倍'},
+ 'nyc-night-skyline.png':{f:1,w:'2026-12-18 完成背景。街灯(高さ約340px)に対して 1.16倍(範囲 1.1〜1.5)'},
+ 'nyc-central-park.png':{f:1,w:'2026-12-18 完成背景。手前の道と芝生に基準になる物が無い。木・池は遠景。ほかの屋外の通りと同じ 1.0'},
+ 'nyc-whisper.png':{f:1,w:'2026-12-18 完成背景。回廊の側の入口アーチ(高さ約350px)に対して 1.2倍(範囲 1.2〜1.9)'},
+ 'nyc-airport-info.png':{f:1,w:'2026-12-18 完成背景。案内所のカウンター(高さ約180px)に対して 0.61倍'},
+ 'nyc-airport-gate.png':{f:1,w:'2026-12-18 完成背景。待合の椅子の座面(高さ約100px)に対して 0.34倍(範囲 0.15〜0.35)'},
+ 'nyc-skate-rink.png':{f:1,w:'2026-12-18 完成背景。氷の上は基準になる物が無い。リンクの壁(高さ約50px)。スケートの寄り道は skate.js(豆キング)で遊ぶ。この ART は絵と人物の登録のため(場面の入口ではない)'},
+ 'nyc-liberty-pier.png':{f:1,w:'2026-12-18 完成背景。船着き場の手すり(高さ約150px)に対して 0.51倍。対応する場面の指定が無い背景(キング判断待ち。人物は無し)'},
+ 'nyc-pizza.png':{w:'2026-12-18 完成背景。トランプタワー1階の豆キングの場面(ARTSZ252.exempt)。テーブル(高さ約80px)に対して、立つと約1.9倍の小さい姿'},
+/*NYC1218-BG-END*/
  'zur-lobby.png':{f:1.1,w:'2026-12-17 完成背景。フロントのカウンター(高さ約275px)に対して小さい(カウンター÷キング=0.84。範囲 0.45〜0.80 をわずかに超える例外。倍率は係員の頭の上限 1.1)'},
  'zur-lindenhof.png':{f:0.8,w:'2026-12-17 完成背景。丘の石の手すり壁(高さ約110px)に対して大きい(壁÷キング=0.47)'},
  'zur-grossmunster.png':{f:0.85,w:'2026-12-17 完成背景。広場の街灯・木に対して大きい(ほかの通りと同じ 0.85。チューリッヒの通りの倍率)'},
@@ -1390,13 +1441,13 @@ function artDep(cf,exi,S,te){
  var big=artDepBig(D,sv),lu=D.lulu&&exi[big?TLU:D.lulu.n],kg=D.king&&exi[big?TKG:D.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
  if(lu&&OUT.lvis)L.push({by:D.lulu.by,f:function(){if(D.lulu.h&&fl){var lh2=Math.round(D.lulu.h*ARTSIDE253),lw2=Math.round(fl.naturalWidth*lh2/fl.naturalHeight);if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,lw2,lh2+3,function(){artSide253(fl,D.lulu.x,D.lulu.by,ld,lh2,fc==='L')});
    if(SAYL240())artBubble(D.lulu.x+20,D.lulu.by-lh2-26);return}
-  if(D.lulu.h){if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,D.lulu.w,D.lulu.h+3,function(){artSwayZ(lu,D.lulu.x,D.lulu.by,ld,D.lulu.w,D.lulu.h)});   /* 大きさ指定の後ろ姿(068): 影は描かない(同梱プレビューと同じ) */
+  if(D.lulu.h){if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,D.lulu.w,D.lulu.h+3,function(){artSwayZ(lu,D.lulu.x,D.lulu.by,ld,D.lulu.w,D.lulu.h,D.lulu.clipY)});   /* 大きさ指定の後ろ姿(068): 影は描かない(同梱プレビューと同じ) */
    if(SAYL240())artBubble(D.lulu.x+20,D.lulu.by-D.lulu.h-26);return}
   if(D.shF)artShadowF(D.lulu.x,D.lulu.by-7,84,D.shF);else artShadow(D.lulu.x,D.lulu.by,56);artLit('lulu',D.lulu.x,D.lulu.by,lu.naturalWidth,lu.naturalHeight+3,function(){artSway(lu,D.lulu.x,D.lulu.by,ld)});
   if(SAYL240())artBubble(D.lulu.x+20,D.lulu.by-lu.naturalHeight-26);
   if(luHelp){ca.fillStyle='#e8452c';ca.font='800 26px sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText('♪',D.lulu.x+Math.round(lu.naturalWidth*.5),D.lulu.by-lu.naturalHeight-12)}}});
  if(kg&&OUT.hvis)L.push({by:D.king.by,f:function(){if(D.king.h&&fk){if(D.king.sh)artShadow(D.king.x,D.king.by,D.king.sh);artSide253(fk,D.king.x,D.king.by,kd,Math.round(D.king.h*ARTSIDE253),fc==='R');return}
-  if(D.king.h){if(D.king.sh)artShadow(D.king.x,D.king.by,D.king.sh);artSwayZ(kg,D.king.x,D.king.by,kd,D.king.w,D.king.h);return}
+  if(D.king.h){if(D.king.sh)artShadow(D.king.x,D.king.by,D.king.sh);artSwayZ(kg,D.king.x,D.king.by,kd,D.king.w,D.king.h,D.king.clipY);return}
   if(D.shF)artShadowF(D.king.x,D.king.by-7,84,D.shF);else artShadow(D.king.x,D.king.by,70);artSway(kg,D.king.x,D.king.by,kd)}});
  L.sort(function(a,b){return a.by-b.by});for(i=0;i<L.length;i++)L[i].f();
  if(D.cup)artCup(D.cup);

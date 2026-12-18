@@ -420,6 +420,10 @@ NYXOPT = [
  place('nygct', '駅の回廊', 'info', 86, 45, '🤫', ['グランド・セントラル駅', '角でささやくと、反対の角で聞こえる'], ['nyc_x_whisper']),
  place('nyarrinfo', '案内所', 'info', 82, 60, '💁', ['JFK空港の到着ロビー', '声をかけられたら・公式のタクシー乗り場'], ['nyc_x_arr_welcome']),
  place('nydepgrp', '搭乗口', 'info', 82, 72, '🎟️', ['JFK空港の搭乗口', '搭乗はグループ順'], ['nyc_x_dep_group'])]
+# 2026-12-18 スケート場(ウォルマン・リンク・セントラルパーク)の寄り道ミニゲーム(キング指定。tour-src/skate.js)。場面(台本)ではない: v は空・skate=1。
+# TOUR_IDS・到着/街/出発の完了条件・旅の骨組み(trip.js)・セーブの進行には入れない(行かなくても進行に影響なし・日付もお金も動かない)。ホノルルの崖(HCLIFF)と同じ作り。
+NYSKATE = [
+ place('nyskate', 'スケート場', 'nyc', 50, 40, '⛸️', ['セントラルパークのスケート場', 'ルルと、リンクをひとまわり'], [], skate=1)]
 NYC_IDS = [i for p in NYARR + NYCITY + NYDEP for i in p['v']]
 ORDER_GROUPS['nyc'] = [('arr', NYARR), ('city', NYCITY), ('dep', NYDEP)]
 
@@ -1548,6 +1552,7 @@ SP.n_park={pitch:0.99,m:[[trav({}),P(2,{o:'#2f6a3a',p:'#2a2a33',h:'#241a14'})]]}
 SP.n_gct={pitch:1.15,m:[[trav({hair:'curly'}),P(3,{o:'#5a3a24',p:'#2a2a33',h:'#241a14'})]]};
 SP.n_welcome={pitch:1.07,m:[[trav({hair:'long'}),P(4,{o:'#1f4a8a',p:'#2a2a33',h:'#241a14'})]]};
 SP.n_gateag={pitch:1.17,m:[[trav({hair:'long'}),P(5,{o:'#1f4a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.n_skate={pitch:1.19,m:[[trav({hair:'long'}),P(2,{o:'#2a6fd6',p:'#2a2a33',h:'#241a14'})]]};   /* 2026-12-18 スケート場のスタッフ(女性。寄り道ミニゲーム skate.js) */
 /* タスク147: ニューヨーク10人の専用絵(作り方 tour-src/art/prep_npc147.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['cbp','bagst','cust','taxi','deli','shop','front','board','ticket','tsa'].forEach(function(k){SP['n_'+k].png='n147-'+k;SP['n_'+k].pcx=228;SP['n_'+k].pby=147});
 """
@@ -1639,10 +1644,10 @@ MAIN_NYC = MAIN_LIS.replace("/* ===== 世界一周編: リスボン(到着4場�
     .replace("h:'リスボンから出発<small>チェックインから搭乗口まで</small>',snd:'lis'","h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'") \
     .replace("worldAt('lisbon')","worldAt('newyork')")
 # 2026-12-18 ニューヨーク増量: 寄り道 opt を足す(リスボンと同じ形。名前は PLACES_NXOPT)
-MAIN_NYC = MAIN_NYC.replace("PLACES_NDEP=%(dep)s;", "PLACES_NDEP=%(dep)s,PLACES_NXOPT=%(opt)s;") \
-    .replace("PLACES_NARR.concat(PLACES_NCITY,PLACES_NDEP)", "PLACES_NARR.concat(PLACES_NCITY,PLACES_NDEP,PLACES_NXOPT)") \
+MAIN_NYC = MAIN_NYC.replace("PLACES_NDEP=%(dep)s;", "PLACES_NDEP=%(dep)s,PLACES_NXOPT=%(opt)s,PLACES_NSKATE=%(skate)s;") \
+    .replace("PLACES_NARR.concat(PLACES_NCITY,PLACES_NDEP)", "PLACES_NARR.concat(PLACES_NCITY,PLACES_NDEP,PLACES_NXOPT,PLACES_NSKATE)") \
     .replace("h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'}};",
-             "h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'},\n opt:{p:PLACES_NXOPT,b:'🗽',h:'ニューヨークの寄り道<small>ブロードウェイ・ゴスペル・図書館・自由の女神・橋と夜景</small>',snd:'nyc'}};   /* 2026-12-18: 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */")
+             "h:'ニューヨークから出発<small>案内板からチェックインと保安検査まで</small>',snd:'nyc'},\n opt:{p:PLACES_NXOPT,b:'🗽',h:'ニューヨークの寄り道<small>ブロードウェイ・ゴスペル・図書館・自由の女神・橋と夜景</small>',snd:'nyc'},\n skate:{p:PLACES_NSKATE,b:'⛸️',h:'セントラルパークのスケート場<small>ルルと、リンクをひとまわり</small>',snd:'nyc'}};   /* 2026-12-18: スケート場の寄り道ミニゲーム(skate.js)。通常の地図にも・チェックモードにも出る */")
 assert 'PLACES_NXOPT=%(opt)s' in MAIN_NYC and 'opt:{p:PLACES_NXOPT' in MAIN_NYC
 # 2026-12-17 リスボン増量: 寄り道 opt を足す(ニューヨークは MAIN_LIS から作るので、そのあとで足す。ロンドンの PLACES_LOPT とは別の名前)
 MAIN_LIS = MAIN_LIS.replace("PLACES_LDEP=%(dep)s;", "PLACES_LDEP=%(dep)s,PLACES_LXOPT=%(opt)s;") \
@@ -2885,32 +2890,33 @@ print('missing IPA (singapore):', missing)
 
 # ---------- ニューヨーク(tour/newyork/index.html。タスク100 到着・街・出発) ----------
 dn = sub('nyc_')
-main = MAIN_NYC % dict(dlg=J(frm(dn, 'nyc')), sp=SPN + SPMER, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), opt=J(NYXOPT), ids=J(NYC_IDS))
+main = MAIN_NYC % dict(dlg=J(frm(dn, 'nyc')), sp=SPN + SPMER, bg=BGNYC, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(NYARR), city=J(NYCITY), dep=J(NYDEP), opt=J(NYXOPT), skate=J(NYSKATE), ids=J(NYC_IDS))
 # チェックモードのリンク: 前はリスボン(099)、次はホノルル
 main += _rd('check.js', main, 'newyork')
 _NID = {'nyc_immig1': 'nycimm', 'nyc_bag1': 'nycbag', 'nyc_customs1': 'nyccust', 'nyc_taxi1': 'nyctaxi', 'nyc_cafe1': 'nyccafe', 'nyc_shop1': 'nycshop',
         'nyc_hotel1': 'nychotel', 'nyc_dep_board1': 'nycboard', 'nyc_dep_ticket1': 'nycticket', 'nyc_dep_gate1': 'nycgate',
         # 2026-12-18 増量: 足りない背景は報告書(nyc-volume-report-v1.md)に一覧。今は到着・街・ホテル・出発の4枚を借りる
-        'nyc_taxi_ride': 'nyctaxi',
-        'nyc_bagel': 'nyccafe',
-        'nyc_pizza': 'nyccafe',
-        'nyc_hotel_edison': 'nychotel',
-        'nyc_hotel_breakfast': 'nychotel',
-        'nyc_hotel_checkout': 'nychotel',
-        'nyc_x_aladdin_lottery': 'nycshop',
-        'nyc_x_aladdin_win': 'nycshop',
-        'nyc_x_gospel': 'nyccafe',
-        'nyc_x_library_lions': 'nycshop',
-        'nyc_x_library_pooh': 'nychotel',
-        'nyc_x_liberty_ferry': 'nyccafe',
-        'nyc_x_liberty_island': 'nycshop',
-        'nyc_x_brooklyn_bridge': 'nyccafe',
-        'nyc_x_night_skyline': 'nycshop',
-        'nyc_x_central_park': 'nyccafe',
-        'nyc_x_whisper': 'nychotel',
-        'nyc_x_arr_welcome': 'nycbag',
-        'nyc_x_dep_group': 'nycgate'}
+        'nyc_taxi_ride': 'nvtaxi',
+        'nyc_bagel': 'nvbagel',
+        'nyc_pizza': 'nvpizza',
+        'nyc_hotel_edison': 'nvbell',
+        'nyc_hotel_breakfast': 'nvbrk',
+        'nyc_hotel_checkout': 'nvout',
+        'nyc_x_aladdin_lottery': 'nvusher',
+        'nyc_x_aladdin_win': 'nvbox',
+        'nyc_x_gospel': 'nvgospel',
+        'nyc_x_library_lions': 'nvlions',
+        'nyc_x_library_pooh': 'nvpooh',
+        'nyc_x_liberty_ferry': 'nvferry',
+        'nyc_x_liberty_island': 'nvisland',
+        'nyc_x_brooklyn_bridge': 'nvbridge',
+        'nyc_x_night_skyline': 'nvnight',
+        'nyc_x_central_park': 'nvpark',
+        'nyc_x_whisper': 'nvwhisper',
+        'nyc_x_arr_welcome': 'nvwelcome',
+        'nyc_x_dep_group': 'nvgate'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_NID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=newyork-arrival-v1・街=newyork-street-v1(タクシー乗り場も) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。読めないときは BGNYC(コード描画)にもどる
+main += _rd('skate.js')   # 2026-12-18: スケート場のミニゲーム(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
 main += chat_js('nyc', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'America/New_York'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2920,6 +2926,7 @@ o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
 o = rep(o, "worldMark('dubai')", "worldMark('newyork')")   # 到着の場所を全部あそんだら印(PLACES_AIR=PLACES_NARR)
+o = rep(o, "function enterPlace(id){var pl=PBY[id];if(evGate(", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.skate&&typeof SKATE1218!=='undefined'){SKATE1218.open(pl);return}if(evGate(")   # 2026-12-18: スケート場は場面でなくミニゲーム(割りこみ・進行・日付に触れない。ホノルルの崖と同じ)
 o = rep(o, "Snd.go(MODE==='city'?'city':'map')", "Snd.go(MODES[MODE].snd)")
 # 番ごとに話す人を替える(T.cx。今回は使っていないが、他の都市と同じ部品をそろえておく)
 o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
@@ -2943,7 +2950,7 @@ o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){m
         "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
         "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
         " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
-o = onemap_patch(o, 'newyork', dict(ORDER_GROUPS[OM_CODE['newyork']], opt=NYXOPT))   # 2026-12-18 寄り道 opt を足した(ロンドン・リスボンと同じ)   # タスク198
+o = onemap_patch(o, 'newyork', dict(ORDER_GROUPS[OM_CODE['newyork']], opt=NYXOPT, skate=NYSKATE))   # 2026-12-18 寄り道 opt を足した(ロンドン・リスボンと同じ)   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'newyork'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'newyork', 'index.html'), 'w', encoding='utf-8').write(o)
 print('newyork built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))

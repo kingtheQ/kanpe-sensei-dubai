@@ -18,7 +18,7 @@ def chk(n, ok, v=''):
     if not ok: bad.append((n, v)); print('NG ', n, v, flush=True)
 art = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 NPC = os.path.join(ROOT, 'tour', 'assets', 'art', 'npc')
-files = sorted(f for f in os.listdir(NPC) if f.startswith('n1218h'))
+files = sorted(f for f in os.listdir(NPC) if f.startswith('n1218h') and re.match(r'n1218h\d+-l_', f))   # 2026-12-18 ニューヨークの n1218h…-n_* は test_nyc_chars1218.py が見る
 lon = sorted('n1218h%d-%s.png' % (0, '') for _ in [])  # 置き換えるので空
 SPR = {}
 for st, k in P.FILES.items(): SPR[('lon:' if st.startswith('london') else 'lis:') + k] = None

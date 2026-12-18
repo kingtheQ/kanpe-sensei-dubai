@@ -454,6 +454,27 @@ SPRITE_GENDER = {
     'hgate-staff-ow-f': ('f', 'n', 'タスク225: n139h114-desk_star の制服をえんじにした絵(同じ人物)'),
     'hgate-staff-st-m': ('m', 'n', 'タスク225: n139h114-desk_ow の制服を赤にした絵(同じ人物)'),
     'tk-desk-rtw-f': ('f', 'n', 'タスク225: n139h114-desk_star の制服を青にした絵(同じ人物)'),
+    # 2026-12-18 ニューヨーク20人(声の性別は今までと同じ。n_skate だけ新しい話者=女性)
+    'n1218h118-n_bagel': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-bagel-woman が性別を示す)'),
+    'n1218h170-n_bell': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-bellman-man が性別を示す)'),
+    'n1218h118-n_box': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-boxoffice-woman が性別を示す)'),
+    'n1218h154-n_bridge': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-bridge-man が性別を示す)'),
+    'n1218h154-n_brk': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-breakfast-woman が性別を示す)'),
+    'n1218h118-n_cab': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-taxi-driver-man が性別を示す)'),
+    'n1218h154-n_church': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-gospel-man が性別を示す)'),
+    'n1218h154-n_ferry': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-ferry-man が性別を示す)'),
+    'n1218h154-n_gateag': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-gate-woman が性別を示す)'),
+    'n1218h154-n_gct': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-station-woman が性別を示す)'),
+    'n1218h154-n_lib': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-library-guide-woman が性別を示す)'),
+    'n1218h154-n_night': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-river-woman が性別を示す)'),
+    'n1218h118-n_out': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-checkout-woman が性別を示す)'),
+    'n1218h154-n_park': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-park-volunteer-man が性別を示す)'),
+    'n1218h78-n_pizza': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-pizza-man が性別を示す)'),
+    'n1218h170-n_pooh': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-library-exhibit-woman が性別を示す)'),
+    'n1218h154-n_ranger': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-ranger-man が性別を示す)'),
+    'n1218h154-n_skate': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-skate-woman が性別を示す)'),
+    'n1218h131-n_usher': ('m', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-theatre-usher-man が性別を示す)'),
+    'n1218h118-n_welcome': ('f', 'n', '2026-12-18 ニューヨークの話し相手(キング作成の完成素材 newyork-art-pack-20261218。ファイル名 nyc-airport-info-woman が性別を示す)'),
     # 2026-12-18 ロンドン19人・リスボン20人(声の性別は今までと同じ=39人とも変わらない)
     'n1218h154-l_platform': ('f', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-tube-woman が性別を示す): 青い制帽・紺の制服の女性の駅員(茶髪)'),
     'n1218h154-l_rain': ('m', 'n', '2026-12-18 ロンドンの話し相手(キング承認済みの完成素材 london-lisbon-art-pack-v2。ファイル名 lon-info-man が性別を示す): 紺のスーツ・赤いネクタイ・名札の男性'),
@@ -690,25 +711,26 @@ SPEAKER_ART = {
     'sin:sg_gate': 'n153h56-gate',
     # タスク147: ニューヨーク10人の専用絵(汎用PNGから差し替え)
     'nyc:n_cbp': 'n147h56-cbp',
-    'nyc:n_cab': 'w-front-man-dashiki',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_bagel': 'o-front-woman-blonde-coat',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_pizza': 'w-front-man-dashiki',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_bell': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_brk': 'o-front-woman-blonde-suit',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_out': 't-woman-hijab-front',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_usher': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_box': 'o-front-woman-blonde-suit',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_church': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_lib': 'o-front-woman-blonde-suit',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_pooh': 'o-front-officer-blue',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_ferry': 'w-front-man-suit-1',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_ranger': 't-safari-front',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_bridge': 't-backpacker-front',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_night': 'o-front-woman-blonde-coat',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_park': 't-safari-front',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_gct': 't-woman-hijab-front',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_welcome': 'o-front-officer-blue',   # 2026-12-18 ニューヨーク増量
-    'nyc:n_gateag': 'o-front-officer-blue',   # 2026-12-18 ニューヨーク増量
+    'nyc:n_cab': 'n1218h118-n_cab',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_bagel': 'n1218h118-n_bagel',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_pizza': 'n1218h78-n_pizza',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_bell': 'n1218h170-n_bell',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_brk': 'n1218h154-n_brk',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_out': 'n1218h118-n_out',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_usher': 'n1218h131-n_usher',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_box': 'n1218h118-n_box',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_church': 'n1218h154-n_church',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_lib': 'n1218h154-n_lib',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_pooh': 'n1218h170-n_pooh',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_ferry': 'n1218h154-n_ferry',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_ranger': 'n1218h154-n_ranger',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_bridge': 'n1218h154-n_bridge',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_night': 'n1218h154-n_night',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_park': 'n1218h154-n_park',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_gct': 'n1218h154-n_gct',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_welcome': 'n1218h118-n_welcome',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_gateag': 'n1218h154-n_gateag',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
+    'nyc:n_skate': 'n1218h154-n_skate',   # 2026-12-18 スケート場のスタッフ(寄り道ミニゲーム skate.js の話し相手)
     'nyc:n_bagst': 'n147h56-bagst',
     'nyc:n_cust': 'n147h114-cust',
     'nyc:n_taxi': 'n147h56-taxi',
@@ -1081,6 +1103,7 @@ SPEAKER_CODE = {
     'nyc:n_gct': ('f', 'v'),
     'nyc:n_welcome': ('f', 'v'),
     'nyc:n_gateag': ('f', 'v'),
+    'nyc:n_skate': ('f', 'v'),
     # 雑談・フリートーク(知らない人)。絵がまだ無いので声だけ先に決めた(国ごとに男女を交互に)
     'nbo:st_nbo': ('m', 's'),
     'doh:st_doh': ('m', 's'),

@@ -142,7 +142,7 @@ PLACE = {
     # ニューヨーク
     'nyimmig': 'nyc-terminal', 'nybag': 'nyc-terminal', 'nycust': 'nyc-terminal', 'nytaxi': 'nyc-street',
     'nycafe': 'nyc-street', 'nyshop': 'nyc-street', 'nyhotel': 'nyc-hotel',
-    'nybway': 'nyc-street', 'nygospel': 'nyc-street', 'nylib': 'nyc-street', 'nyliberty': 'nyc-street', 'nybridge': 'nyc-street', 'nypark': 'nyc-street', 'nygct': 'nyc-street', 'nyarrinfo': 'nyc-terminal', 'nydepgrp': 'nyc-terminal',   # 2026-12-18 ニューヨーク増量の寄り道
+    'nyskate': 'nyc-street', 'nybway': 'nyc-street', 'nygospel': 'nyc-street', 'nylib': 'nyc-street', 'nyliberty': 'nyc-street', 'nybridge': 'nyc-street', 'nypark': 'nyc-street', 'nygct': 'nyc-street', 'nyarrinfo': 'nyc-terminal', 'nydepgrp': 'nyc-terminal',   # 2026-12-18 ニューヨーク増量の寄り道
     'nyboard': 'nyc-terminal', 'nyticket': 'nyc-terminal', 'nygate': 'nyc-terminal', 'nycschool': 'classroom',
     # リスボン
     'limmig': 'lis-terminal', 'lbag': 'lis-terminal', 'lmetro': 'metro',

@@ -281,6 +281,9 @@ VOL_LAST = VOL_LAST | frozenset(['lis:l_card', 'lis:l_nata', 'lis:l_sardine', 'l
 # 2026-12-18 ニューヨーク増量の話者(19人)。ロンドン・リスボンと同じく VOL_LATE と VOL_LAST に足す(前からいる話者・雑談の人の声は動かさない)
 VOL_LATE = VOL_LATE | frozenset(['nyc:n_cab', 'nyc:n_bagel', 'nyc:n_pizza', 'nyc:n_bell', 'nyc:n_brk', 'nyc:n_out', 'nyc:n_usher', 'nyc:n_box', 'nyc:n_church', 'nyc:n_lib', 'nyc:n_pooh', 'nyc:n_ferry', 'nyc:n_ranger', 'nyc:n_bridge', 'nyc:n_night', 'nyc:n_park', 'nyc:n_gct', 'nyc:n_welcome', 'nyc:n_gateag'])
 VOL_LAST = VOL_LAST | frozenset(['nyc:n_cab', 'nyc:n_bagel', 'nyc:n_pizza', 'nyc:n_bell', 'nyc:n_brk', 'nyc:n_out', 'nyc:n_usher', 'nyc:n_box', 'nyc:n_church', 'nyc:n_lib', 'nyc:n_pooh', 'nyc:n_ferry', 'nyc:n_ranger', 'nyc:n_bridge', 'nyc:n_night', 'nyc:n_park', 'nyc:n_gct', 'nyc:n_welcome', 'nyc:n_gateag'])
+# 2026-12-18 スケート場のスタッフ n_skate(寄り道ミニゲーム skate.js の話し相手。1人)。声は前の話者を動かさないよう、いちばん最後に決める
+VOL_LATE = VOL_LATE | frozenset(['nyc:n_skate'])
+VOL_LAST = VOL_LAST | frozenset(['nyc:n_skate'])
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG

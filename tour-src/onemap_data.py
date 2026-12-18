@@ -166,7 +166,8 @@ SPOTS = {
   S('nybridge', 26.0, 51.5, '推定:ブルックリン橋とブルックリン側の川べり。おみやげ屋から枝分かれ', branch='nyshop'),
   S('nypark', 14.0, 17.0, '推定:セントラルパーク(実測 24.0,33.7)。ホテルから枝分かれ', branch='nyhotel'),
   S('nygospel', 28.5, 22.0, '推定:ハーレムの教会(名前なし)。ホテルから枝分かれ', branch='nyhotel'),
-  S('nydepgrp', 47.5, 61.0, '推定:JFK空港の搭乗口。保安検査から枝分かれ。空港のまわりは丸が混むので、西の空いた所へずらした', branch='nygate')],
+  S('nydepgrp', 47.5, 61.0, '推定:JFK空港の搭乗口。保安検査から枝分かれ。空港のまわりは丸が混むので、西の空いた所へずらした', branch='nygate'),
+  S('nyskate', 39.0, 26.0, '推定:セントラルパークのウォルマン・リンク(実測 24.0,33.7 の近く)。地図の丸が混むので、重ならない空き(39,26)に置いた(地図の端を広げると他の札が重なるため)。ホテルから枝分かれ(キング指定 2026-12-18 のスケートのミニゲーム)', branch='nyhotel')],
  # リスボン: 空港(45.6, 42.1)・アルファマ(47.2,55.0)・バイシャ(45.0,55.2)。城(49.0,54.5)の絵は避ける
  'lisbon': [
   S('limmig', 51, 39.5, 'リスボン空港(実測 45.6,42.1)'), S('lbag', 43, 37.5, 'リスボン空港'), S('lmetro', 39, 43.5, 'リスボン空港駅', ride='train'),
@@ -241,7 +242,7 @@ PAGES = {
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
- 'newyork': [('newyork', ['arr', 'city', 'dep', 'opt', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'opt', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
+ 'newyork': [('newyork', ['arr', 'city', 'dep', 'opt', 'skate', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'opt', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}
 
 def config(page, modes_of):

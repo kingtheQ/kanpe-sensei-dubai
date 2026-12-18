@@ -192,7 +192,7 @@ def wet(k):   # 丸の中心と周り(横±2%・縦±1.5%)の9点に、地図の
 chk('8 寄り道の丸を川や海の上に置かない(地図の絵の色で確かめる)', not [k for k in NEWP if wet(k)], [k for k in NEWP if wet(k)])
 for k in NEWP:
     chk('8 場所 %s の場面は寄り道の台本(nyc_x_*)' % k, any(("place('%s'" % k) in line and 'nyc_x_' in line for line in b.split('\n')))
-chk('8 寄り道のモード opt が地図に渡されている', "onemap_patch(o, 'newyork', dict(ORDER_GROUPS[OM_CODE['newyork']], opt=NYXOPT))" in b and 'opt:{p:PLACES_NXOPT' in b)
+chk('8 寄り道のモード opt が地図に渡されている', "onemap_patch(o, 'newyork', dict(ORDER_GROUPS[OM_CODE['newyork']], opt=NYXOPT, skate=NYSKATE))" in b and 'opt:{p:PLACES_NXOPT' in b)
 
 # ---- 9 絵・声 ----
 art = rd('tour-src/art.js'); sg = rd('tour-src/speaker_gender.py')
@@ -206,7 +206,7 @@ chk('9 借りている絵の性別と、声の性別が合っている', not gm,
 spn = b[b.index('SPN = r"""') + 11:]; spn = spn[:spn.index('"""')]
 pit = re.findall(r'SP\.(n_\w+)=\{pitch:([\d.]+)', spn)
 pv = dict((k, float(v)) for k, v in pit); newv = [pv.get(s) for s in spk]; oldv = [v for k, v in pv.items() if k not in spk]
-chk('9 新しい話者19人のピッチは、たがいにも今までの話者とも別の値', None not in newv and len(set(newv)) == len(newv) and not set(newv) & set(oldv), [(s, pv.get(s)) for s in spk])
+chk('9 新しい話者19人のピッチは、たがいにも今までの話者とも別の値(スケート場の n_skate=1.19 も別の値)', None not in newv and len(set(newv)) == len(newv) and not set(newv) & set(oldv) and pv.get('n_skate') not in newv, [(s, pv.get(s)) for s in spk])
 import voice_data
 chk('9 新しい話者は声をいちばん最後に決める(VOL_LAST)', set('nyc:' + s for s in spk) <= set(voice_data.VOL_LAST) and set(voice_data.VOL_LAST) <= set(voice_data.VOL_LATE))
 card = rd('tour-src/cardlabel_data.py')
@@ -221,7 +221,7 @@ for i in NEW:
     if not line or not re.search(r"\b%s:(\{n:|')" % D[i]['sp'], line[0]): bad.append((i, aid, D[i]['sp']))
 chk('9 話し相手の絵は、その場面の背景の npcS に登録されている', not bad, bad)
 chk('9 キングとルルは後ろ姿(hall-*-back)。話し相手はこちら向きの絵(-front)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW)
-    and all(SG.SPEAKER_ART['nyc:' + s].endswith(('-front', 'front-officer-blue', 'front-woman-blonde-coat', 'front-woman-blonde-suit', 'front-man-dashiki', 'front-man-suit-1')) for s in spk))
+    and all(SG.SPEAKER_ART['nyc:' + s].startswith('n1218h') or SG.SPEAKER_ART['nyc:' + s].endswith(('-front', 'front-officer-blue', 'front-woman-blonde-coat', 'front-woman-blonde-suit', 'front-man-dashiki', 'front-man-suit-1')) for s in spk))   # 2026-12-18 完成素材 n1218h(こちら向き)に差し替えた
 html = rd('tour/newyork/index.html')
 chk('9 ニューヨークのページに19場面と寄り道の地図が入っている', all('"%s"' % i in html for i in NEW) and 'PLACES_NXOPT' in html)
 print('\n失敗 %d件 %s' % (len(ng), ng))
