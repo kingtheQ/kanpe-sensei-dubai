@@ -37,7 +37,7 @@ h2{font-size:17px;margin:18px 0 4px}
 #sum{white-space:pre-wrap;font-size:14px;border:2px solid #222;padding:8px;margin:8px 0;display:none}
 </style></head><body><main>
 <h1>マップ音楽 チェックリスト（2回目）</h1>
-<div class="note">前回「直し」になった7都市を作り直しました。<b>この7曲はまだゲームに入っていません。</b>1曲ずつ聞いて「OK」か「直し」を押してください。「直し」のときは理由を押すか、メモに書いてください。判定はこの端末に保存されます。最後に「結果をコピー」でそのまま送れます。<br>下の8曲は前回OKをもらい、ゲームに設置ずみです。聞き比べ用に置いてあります（判定はいりません）。</div>
+<div class="note"><b>2回目のチェックで作り直した7曲もOKになり、15都市すべての曲をゲームに設置しました</b>（2026-12-18）。このページは聞き比べ用に残しています。判定のボタンは、まだ設置していない曲があるときだけ出ます。</div>
 <div class="note">曲はループします（1周 26〜36秒）。「つなぎ目を聞く」は、最後から最初へ戻る所の4秒前から鳴らします。全曲同じ大きさにそろえてあります。音はすべてコードで作ったオリジナルで、録音や既存の曲は使っていません。</div>
 <div class="top"><button id="stopall">■ 止める</button><button id="reveal">結果を見る</button><button id="copy">結果をコピー</button><button id="clear">判定を消す</button><span id="prog"></span></div>
 <div id="sum"></div>
@@ -101,8 +101,8 @@ function build(){
  var L=J().concat(T.filter(function(t){return t.installed})),hd=0;
  L.forEach(function(t){
   var K=jk(t);
-  if(t.installed&&!hd){hd=1;box.appendChild(h('h2',null,'設置ずみ（前回OK・聞き比べ用）'))}
-  else if(!t.installed&&!box.childNodes.length)box.appendChild(h('h2',null,'作り直した曲（判定してください）'));
+  if(t.installed&&!hd){hd=1;box.appendChild(h('h2',null,'設置ずみ（OK・聞き比べ用）'))}
+  else if(!t.installed&&!box.childNodes.length)box.appendChild(h('h2',null,'まだ設置していない曲（判定してください）'));
   var c=h('div','card'+(t.installed?' done':''));c.id='c-'+t.key;
   var nm=h('div','city',t.name);nm.appendChild(h('span','badge '+(t.installed?'in':'re'),t.installed?'設置ずみ':'作り直し（'+(t.ver||1)+'回目）'));c.appendChild(nm);
   if(t.fix1)c.appendChild(h('div','hist','前回の直し：'+t.fix1));

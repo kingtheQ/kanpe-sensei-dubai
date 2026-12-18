@@ -17,7 +17,7 @@ DEST = os.path.join(ROOT, 'tour', 'assets', 'mapmusic')
 TARGET_LUFS = -39.8            # 今のマップ音楽(タスク231)の大きさ。15都市を40秒ずつ鳴らして測ったまんなか(モノラル -42.8 → 左右 -39.8)
 MASTER = .85                   # Snd の master の大きさ(設定の音量 70 のとき)
 # キングがチェックリストでOKした曲(2026-12-18 11:22 UTC の判定)。キー: チェックリストの曲のキー
-INSTALLED = ['hnd', 'zur', 'fra', 'lon', 'lis', 'nyc', 'sin', 'bkk']
+INSTALLED = ['hnd', 'nbo', 'doh', 'rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis', 'nyc', 'hnl', 'syd', 'sin', 'bkk']   # 2026-12-18 1回目OK8・2回目OK7
 CITY2TRACK = {'hon': 'hnl'}     # タスク231の都市キー → チェックリストの曲のキー(ちがうものだけ)
 
 

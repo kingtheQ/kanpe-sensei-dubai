@@ -26,18 +26,19 @@ def read(p):
 def sha(p):
     with open(os.path.join(ROOT, p), 'rb') as f: return hashlib.sha256(f.read()).hexdigest()
 
-OKS = ['hnd', 'zur', 'fra', 'lon', 'lis', 'nyc', 'sin', 'bkk']
-NG = ['nbo', 'doh', 'rvn', 'ath', 'rom', 'hnl', 'syd']
+# 1回目(2026-12-18 11:22 UTC)OKの8曲 + 2回目(14:44 UTC)OKの7曲 = 全15都市
+OKS = ['hnd', 'zur', 'fra', 'lon', 'lis', 'nyc', 'sin', 'bkk'] + ['nbo', 'doh', 'rvn', 'ath', 'rom', 'hnl', 'syd']
+NG = []
 # ---- F ファイル ----
-ok(sorted(M18.INSTALLED) == sorted(OKS), 'F 入れるのはキングがOKした8曲だけ', M18.INSTALLED)
-ok(not set(M18.INSTALLED) & set(NG), 'F 直しの7都市は入れない')
+ok(sorted(M18.INSTALLED) == sorted(OKS), 'F 入れるのはキングがOKした15曲', M18.INSTALLED)
+ok(not set(M18.INSTALLED) & set(NG), 'F 直しの都市は入れない')
 D = 'tour/assets/mapmusic'
 files = sorted(os.listdir(os.path.join(ROOT, D)))
-ok(files == sorted([k + '.mp3' for k in OKS] + ['tracks.json']), 'F 置き場はOKの8曲と tracks.json だけ', files)
+ok(files == sorted([k + '.mp3' for k in OKS] + ['tracks.json']), 'F 置き場はOKの15曲と tracks.json だけ', files)
 CK = dict((t['key'], t) for t in json.loads(read('lab/mapmusic-check/tracks.json'))['tracks'])
 TJ = json.loads(read(D + '/tracks.json'))
 T = dict((t['key'], t) for t in TJ['tracks'])
-ok(sorted(T) == sorted(OKS), 'F tracks.json にOKの8曲', sorted(T))
+ok(sorted(T) == sorted(OKS), 'F tracks.json にOKの15曲', sorted(T))
 tot = 0
 for k in OKS:
     p = '%s/%s.mp3' % (D, k); sz = os.path.getsize(os.path.join(ROOT, p)); tot += sz
@@ -66,7 +67,7 @@ for page, km in MM.PAGE_KEYS.items():
             ok(("K.%s=mm231K('%s');" % (snd, city)) in t and 'K.%s=mm1218K(' % snd not in t, 'S %s K.%s は直しの都市なので今の音(mm231K)のまま' % (page, snd))
     ok(t.count('function mm1218K(') == 1, 'S %s 曲を鳴らす部品は1回だけ' % page)
     ok(not re.search(r"(src|href)=['\"][^'\"]*mapmusic", t) and 'preload' not in t.split('function mm1218K(')[0][-3000:], 'S %s ページを開いただけで曲を読みこむ書き方はない' % page)
-ok(set(c for km in inst_keys.values() for c in km.values()) == set(OKS), 'S OKの8都市はどれもどこかのページの地図で鳴る', inst_keys)
+ok(set(M18.track_of(c) for km in inst_keys.values() for c in km.values()) == set(OKS), 'S OKの15都市はどれもどこかのページの地図で鳴る', inst_keys)
 ok('mapmusic-check' not in ''.join(read(p) for p in MM.PAGE_KEYS), 'S 本編はチェックリストのページを参照しない')
 
 # ---- R 鳴らしてみる ----

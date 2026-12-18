@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import mapmusic231_data as MM
 import mapmusic1218_data as MM18
 INST = set(c for c in MM.CITY if MM18.track_of(c) in MM18.INSTALLED)   # タスク1218で曲を入れかえた都市
+REST_ALL = [c for c in MM.CITY if c not in INST]
 REST_KEYS = dict((pg, dict((k, c) for k, c in km.items() if c not in INST)) for pg, km in MM.PAGE_KEYS.items())
 fails = []; count = [0]
 def ok(c, m, info=''):
@@ -112,7 +113,7 @@ for page, km in REST_KEYS.items():
             ok({x[5] for x in rec if x[1] == 'mel'} == {c['lead']} and {x[5] for x in rec if x[1] == 'bass'} == {c['bass']}, 'R %s 鳴っている楽器は %s / %s' % (tag, c['lead'], c['bass']))
             step.setdefault(night, set()).add(K['stepSec'])
             if not night: sig[city] = tuple(K.get('sig') or [])
-ok(step.get(False) == {round(60 / MM.BPM_DAY / 2, 4)} and step.get(True) == {round(60 / MM.BPM_NIGHT / 2, 4)}, 'R 速さ(1歩の秒数)は全都市同じ(昼・夜)', step)
+ok(not REST_ALL or (step.get(False) == {round(60 / MM.BPM_DAY / 2, 4)} and step.get(True) == {round(60 / MM.BPM_NIGHT / 2, 4)}), 'R 速さ(1歩の秒数)は全都市同じ(昼・夜)' + ('' if REST_ALL else '(全都市タスク1218の曲になったので対象なし)'), step)
 NREST = 15 - len(INST)
 ok(len(sig) == NREST and all(sig.values()), 'R まだ入れかえていない%d都市の音色' % NREST + '(メロディだけが鳴る歩の、発振器の形と倍音)をとれた', sorted(sig))
 ok(len(set(sig.values())) == NREST, 'R 音色はみな違う', [k for k in sig if list(sig.values()).count(sig[k]) > 1])

@@ -108,7 +108,7 @@ import mapmusic1218_data as D18  # noqa: E402
 meta2 = json.load(open(os.path.join(LAB, 'tracks.json'), encoding='utf-8'))['tracks']
 ok(all(t.get('installed') == (t['key'] in D18.INSTALLED) for t in meta2), 'P5 tracks.json の設置ずみ印が本編の設置と一致')
 ok(all(('fix1' in t) == (t.get('ver', 1) >= 2) for t in meta2), 'P6 作り直した曲には前回の直しと変えたことが付いている')
-ok(not any(t.get('installed') and t.get('ver', 1) >= 2 for t in meta2), 'P7 作り直した曲はまだ本編に設置していない(キングの判定前)')
+ok(all(t.get('installed') for t in meta2), 'P7 2回目のチェック(2026-12-18)で全15曲OK、すべて設置ずみ')
 
 # ---- N ----
 hit = []
@@ -117,7 +117,7 @@ for d, _, fs in os.walk(os.path.join(ROOT, 'tour')):
         if f.endswith(('.html', '.js')):
             if 'mapmusic-check' in open(os.path.join(d, f), encoding='utf-8', errors='ignore').read():
                 hit.append(f)
-ok(not hit, 'N1 本編はまだ新しい曲を読まない(キングの判定前)', hit)
+ok(not hit, 'N1 本編はチェックリストのページの曲を読まない(本編は tour/assets/mapmusic から読む)', hit)
 
 print('NG %d' % len(fails) if fails else 'ALL OK')
 sys.exit(1 if fails else 0)
