@@ -273,4 +273,4 @@ for _page in PAGES:
         _sp = _apt.spots(_page)
         if _sp:
             _modes.insert(_modes.index('sch'), 'apt')   # 寄り道のタブ(MODES.apt は build.py の apt_patch が作る)
-            SPOTS[_city] += [S(s['id'], s['x'], s['y'], s['anchor'], branch=s['branch']) for s in _sp]
+            SPOTS[_city] += [S(s['id'], s['x'], s['y'], s['anchor'], branch=s['branch'], via=s.get('via')) for s in _sp]
