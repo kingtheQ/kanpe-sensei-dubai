@@ -222,7 +222,7 @@ def add(D):
               "Thank you. Is there Wi-Fi in the room, and is it free?", "ありがとう。部屋にWi-Fiはありますか。無料ですか。"),
             T("Yes, there is, and it is free. The details are on the card. Enjoy your stay!",
               "はい、あります。無料です。くわしくはカードに書いてあります。ごゆっくり！",
-              "Thank you very much. Have a good night!", "どうもありがとう。おやすみなさい！"),
+              "Thank you very much. See you later!", "どうもありがとう。またあとで！"),
         ],
         words=[("booking", "予約"), ("passport", "パスポート"), ("view", "景色"), ("key card", "カードキー"), ("breakfast", "朝食")],
         conv=1, flow2=1))
@@ -290,7 +290,7 @@ def add(D):
         pairs=[
             T("Hello! Can I help you find your gate?",
               "こんにちは！ゲートを探すお手伝いをしましょうか。",
-              "Yes, please. We are going to Singapore this morning.", "はい、お願いします。今朝、シンガポールへ行きます。"),
+              "Yes, please. We are going to Singapore today.", "はい、お願いします。今日、シンガポールへ行きます。"),
             T("Look at the board. Find Singapore. The gate is on the right side of the row.",
               "案内板を見てください。シンガポールを探して。ゲートは、その行の右側にあります。",
               "I see it. It is on the same row. Is the gate far from here?", "見えました。同じ行にありますね。ゲートはここから遠いですか。"),
@@ -310,3 +310,7 @@ def add(D):
         ],
         words=[("board", "案内板"), ("gate", "ゲート"), ("boarding", "搭乗"), ("flight", "飛行"), ("far", "遠い")],
         conv=1, flow2=1))
+
+    # 2026-12-18 シドニー増量(差替6・寄り道13。syd_vol_data.py)
+    import syd_vol_data
+    syd_vol_data.add(D)

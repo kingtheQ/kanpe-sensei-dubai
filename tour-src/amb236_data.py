@@ -136,6 +136,7 @@ PLACE = {
     'simmig1': 'syd-terminal', 'simmig2': 'syd-terminal', 'squar': 'syd-terminal', 'strain': 'metro',
     'scafe': 'syd-harbour', 'sshop': 'syd-harbour', 'shotel': 'room',
     'scheck': 'syd-terminal', 'sexit': 'syd-terminal', 'sgate': 'syd-terminal', 'sydschool': 'classroom',
+    'slounge': 'syd-terminal', 'strs': 'syd-terminal', 'sharbour': 'syd-harbour', 'sbridge': 'syd-harbour', 'sbondi': 'hnl-sea',   # 2026-12-18 シドニー増量の寄り道(ボンダイは港の汽笛でなく、近い波とそよ風の音を借りる)
     # シンガポール
     'sgimm1': 'sin-terminal', 'sgimm2': 'sin-terminal', 'sgcust': 'sin-terminal', 'sgmrt': 'metro',
     'sghawk': 'sin-hawker', 'sgstreet': 'sin-bay', 'sghotel': 'room', 'sgktv': 'lounge',

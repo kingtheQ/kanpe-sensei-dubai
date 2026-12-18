@@ -238,6 +238,25 @@ hnl_x_diamond:2 status | yes=Big bottle | little=A little
 hnl_x_hanauma:2 ask | shallow=Shallow | ask=Good spot
 hnl_x_pearl:3 doc | yes=Reserved | no=No booking
 hnl_x_dep_rental_return:2 help | again=Once more | paper=Paper
+syd_cafe_coffee:2 order | long=Long black | piccolo=Piccolo
+syd_cafe_pie:2 order | sauce=Sauce | plain=Plain
+syd_shop_hat:2 shop | wide=Wide brim | bucket=Bucket hat
+syd_shop_post:2 shop | one=One | few=A few
+syd_hotel_breakfast:2 dine | try=Try it | jam=Jam
+syd_hotel_checkout:2 help | leave=Leave bags | take=Take them
+syd_x_arr_lounge:2 time | shower=Shower | coffee=Coffee
+syd_x_wharf_tap:2 pay | phone=Phone | card=Card
+syd_x_opera_tour:2 status | ok=Fine | slow=Slowly
+syd_x_chair:2 plan | sit=Sit | stand=Stand
+syd_x_manly:2 plan | stay=Deck | inside=Inside
+syd_x_opera_night:2 chat | view=View | show=Show
+syd_x_bridgewalk:2 plan | up=Tower | walk=Walk
+syd_x_market:2 shop | gift=Gift | me=For me
+syd_x_observatory:2 chat | look=Look | eyes=My eyes
+syd_x_flags:2 status | strong=Flags | weak=Shallow
+syd_x_coastwalk:2 status | yes=Have one | no=Need one
+syd_x_chips:2 order | chicken=Chicken salt | salt=Salt
+syd_x_dep_trs:2 doc | app=App code | help=Help
 nyc_x_arr_welcome:3 transit | taxi=Taxi stand | train=Train
 nyc_x_dep_group:2 ask | sit=Wait | ask=Which group
 nyc_immig1:2 doc | paper=Ticket | phone=Phone

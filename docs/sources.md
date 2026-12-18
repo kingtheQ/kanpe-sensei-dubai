@@ -304,3 +304,13 @@
 - フラ・ショー（クヒオ・ビーチ、無料）: https://www.gohawaii.com/ 。デューク・カハナモク: https://www.teamusa.com/ 。ウミガメから離れる: https://www.fisheries.noaa.gov/
 - 日焼け止め（HRS §342D-21）・州の魚（HRS §5-11.5）はハワイ州法。マラサダ・ポケ・ア・フイ・ホウ・ホヌは二次情報で、一般的な言い方にとどめた。
 - ホテル（2026-12-18 キングが決定。部屋の絵は honolulu-hotel-v3）: Hilton Hawaiian Village Waikiki Beach Resort、公式の部屋のページ https://www.hilton.com/en/hotels/hnlhvhh-hilton-hawaiian-village-waikiki/rooms/ （ラグーン側の部屋の例「Rainbow Corner Ocnfrnt Lagoon Vw 1 King」）。最初の提案（モアナ サーフライダー https://www.marriott.com/en-us/hotels/hnlwi-moana-surfrider-a-westin-resort-and-spa-waikiki-beach/rooms/wings-suites/tower ）は使わない
+
+## シドニー増量（2026-12-18確認。くわしくは docs/pm/deliverables/syd-volume-report-v1.md）
+- 一度はしたいこと（シドニー市）: https://news.cityofsydney.nsw.gov.au/articles/things-you-should-do-in-sydney-at-least-once
+- 穴場（オーストラリア政府観光局）: https://www.australia.com/en/places/sydney-and-surrounds/hidden-gems.html
+- オペラハウスのツアー（約一時間・英語・階段が多い）: https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour
+- ボンダイからクージーの海ぞいの道: https://www.sydney.com/things-to-do/nature-and-parks/walks/bondi-to-coogee-coastal-walk
+- ザ・ロックスの市場: https://www.therocks.com/whats-on/market-overview
+- 空港の税の払い戻し（TRS。品物・元のレシート・アプリのコード）: https://sydneyairport.com.au/info-sheet/tourist-refund-scheme-article
+- タップオン・タップオフ、旗のあいだで泳ぐ、スリップ・スロップ・スラップ、コーヒーの呼び名は experience-research-v2/trouble/syd.md・volume-research-v1/syd.md の確認済みの出典
+- ホテル（部屋の写真の出典。名前は台詞に出さない）: Four Seasons Sydney https://www.fourseasons.com/sydney/accommodations/guest_rooms/deluxe_partial_harbour_room/ ・ https://www.fourseasons.com/sydney/accommodations/

@@ -716,6 +716,25 @@ SPEAKER_ART = {
     'syd:s_sec': 'n151h56-sec',
     'syd:s_pcheck': 'n151h56-pcheck',
     'syd:s_board': 'n151h114-board',
+    'syd:s_coffee': 'o-front-woman-blonde-coat',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_pie': 'w-front-man-dashiki',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_hat': 'o-front-woman-blonde-suit',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_post': 'w-front-man-suit-1',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_bfast': 'o-front-woman-blonde-suit',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_cko': 'w-front-man-suit-1',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_lounge': 'o-front-officer-blue',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_wharf': 'o-front-officer-blue',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_guide': 'w-front-safari',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_photo': 't-merchant-front',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_deck': 't-man-dashiki-front',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_stroll': 't-woman-hijab-front',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_walker': 't-backpacker-front',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_market': 't-woman-hijab-front',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_astro': 'w-front-man-suit-1',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_lifeguard': 't-safari-front',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_coast': 'o-front-woman-blonde-coat',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_chips': 'w-front-man-dashiki',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
+    'syd:s_trs': 'o-front-officer-blue',   # 2026-12-18 シドニー増量(絵が届くまで共通の絵を借りる)
     'sin:sg_guide': 'n153h114-guide',
     'sin:sg_lane': 'n153h56-lane',
     'sin:sg_cust': 'n153h56-cust',
@@ -917,6 +936,25 @@ SPEAKER_ART = {
 
 # ---- コード描画(PNGなし)の話者。値=(性別, 根拠 h/w/p) ----
 SPEAKER_CODE = {
+    'syd:s_coffee': ('f', 'v'),
+    'syd:s_pie': ('m', 'v'),
+    'syd:s_hat': ('f', 'v'),
+    'syd:s_post': ('m', 'v'),
+    'syd:s_bfast': ('f', 'v'),
+    'syd:s_cko': ('m', 'v'),
+    'syd:s_lounge': ('f', 'v'),
+    'syd:s_wharf': ('f', 'v'),
+    'syd:s_guide': ('m', 'v'),
+    'syd:s_photo': ('m', 'v'),
+    'syd:s_deck': ('m', 'v'),
+    'syd:s_stroll': ('f', 'v'),
+    'syd:s_walker': ('m', 'v'),
+    'syd:s_market': ('f', 'v'),
+    'syd:s_astro': ('m', 'v'),
+    'syd:s_lifeguard': ('m', 'v'),
+    'syd:s_coast': ('f', 'v'),
+    'syd:s_chips': ('m', 'v'),
+    'syd:s_trs': ('f', 'v'),
     'hnl:h_mala': ('f', 'v'),
     'hnl:h_poke': ('m', 'v'),
     'hnl:h_mart': ('f', 'v'),

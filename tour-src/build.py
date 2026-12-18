@@ -370,13 +370,20 @@ SARR = [
  place('squar', '検疫', 'hall', 24, 83, '🧳', ['検疫の申告', '食べ物は全部ことばで伝える'], ['syd_quarantine1']),
  place('strain', '空港の駅', 'info', 29, 60, '🚆', ['空港の駅', '街への電車・カードでタッチ'], ['syd_train1'])]
 SCITY = [
- place('scafe', 'カフェ', 'cafe', 74, 56, '☕', ['港のカフェ', 'フェリーの乗り方・フラット・ホワイト'], ['syd_cafe1']),
- place('sshop', 'おみやげ屋', 'souk', 52, 63, '🐨', ['おみやげ屋', 'コアラとカンガルーのぬいぐるみ'], ['syd_shop1']),
- place('shotel', 'ホテル', 'hotel', 29, 57, '🏨', ['ホテル', 'チェックインと部屋えらび'], ['syd_hotel1'])]
+ place('scafe', 'カフェ', 'cafe', 74, 56, '☕', ['港のカフェ', 'フェリーの乗り方・フラット・ホワイト'], ['syd_cafe1', 'syd_cafe_coffee', 'syd_cafe_pie'], seq=1),   # 2026-12-18 増量: 2回目はコーヒーの呼び名(朝だけ)・3回目はミートパイ(昼だけ)
+ place('sshop', 'おみやげ屋', 'souk', 52, 63, '🐨', ['おみやげ屋', 'コアラとカンガルーのぬいぐるみ'], ['syd_shop1', 'syd_shop_hat', 'syd_shop_post'], seq=1),   # 2026-12-18 増量: 2回目はつばの広い帽子と日焼け止め・3回目は絵はがきと切手
+ place('shotel', 'ホテル', 'hotel', 29, 57, '🏨', ['ホテル', 'チェックインと部屋えらび'], ['syd_hotel1', 'syd_hotel_breakfast', 'syd_hotel_checkout'], seq=1)]   # 2026-12-18 増量: 2回目は部屋の朝食(朝だけ)・3回目はチェックアウト(朝と昼)
 SDEP = [
  place('scheck', 'チェックイン', 'info', 33, 59, '🎫', ['チェックイン', '荷物と席・シンガポール行き'], ['syd_dep_checkin1'], seq=1),
  place('sexit', '保安と出国', 'info', 25, 80, '🛂', ['保安検査と出国の確認', 'トレイ・液体・パスポート'], ['syd_dep_exit1'], seq=1),
  place('sgate', '搭乗口', 'hall', 62, 75, '🛫', ['出発案内板と搭乗口', 'シンガポール行きの行を探す'], ['syd_dep_gate1'], seq=1)]
+# 2026-12-18 シドニー増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は syd_vol_data.py の syd_x_*
+SXOPT = [
+ place('slounge', '到着ラウンジ', 'info', 82, 60, '🚿', ['到着ロビーのラウンジ', '長い飛行のあとのシャワー'], ['syd_x_arr_lounge']),
+ place('sharbour', 'オペラハウスと港', 'hall', 30, 30, '🎭', ['オペラハウスと港', '桟橋のタッチ・英語のツアー・岬の写真・マンリーへのフェリー・夜の帆'], ['syd_x_wharf_tap', 'syd_x_opera_tour', 'syd_x_chair', 'syd_x_manly', 'syd_x_opera_night'], seq=1),
+ place('sbridge', 'ハーバーブリッジ', 'hall', 50, 30, '🌉', ['ハーバーブリッジとザ・ロックス', '橋を歩いて渡る・ザ・ロックスの市場・天文台の丘の星'], ['syd_x_bridgewalk', 'syd_x_market', 'syd_x_observatory'], seq=1),
+ place('sbondi', 'ボンダイ', 'hall', 70, 30, '🏄', ['ボンダイの浜辺', '赤と黄色の旗・海ぞいの道・フィッシュ・アンド・チップス'], ['syd_x_flags', 'syd_x_coastwalk', 'syd_x_chips'], seq=1),
+ place('strs', '税の払い戻し', 'info', 82, 72, '🧾', ['出国のあとの払い戻しの窓口', '品物・レシート・アプリのコード'], ['syd_x_dep_trs'])]
 SYD_IDS = [i for p in SARR + SCITY + SDEP for i in p['v']]
 ORDER_GROUPS['syd'] = [('arr', SARR), ('city', SCITY), ('dep', SDEP)]
 # シンガポール(タスク103 到着4場面＋街3場面＋出発3場面)。到着は飛行機(チャンギ)。SG Arrival Card→自動ゲート→税関→空港の駅(MRT)。出発はバンコク行き(保安検査は搭乗口)。
@@ -1341,6 +1348,26 @@ SP.s_check={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#e0a020',p:'#2a2a33',h:'#c
 SP.s_sec={pitch:.98,m:[[trav({hair:'cap'}),P(4,{o:'#2a5a8a',p:'#2b2b33',h:'#241a14'})]]};
 SP.s_pcheck={pitch:1.02,m:[[trav({}),P(5,{o:'#1f3a6a',p:'#2a2a33',h:'#3b2a1f'})]]};
 SP.s_board={pitch:1.06,m:[[trav({hair:'cap'}),P(5,{o:'#2a5a8a',p:'#2b2b33',h:'#5a3a24'})]]};
+/* 2026-12-18 シドニー増量の話し相手19人(コード描画は保険。絵は art.js の npcS で共通の絵を借りる。声は英語・ピッチは都市の中で重ならない) */
+SP.s_coffee={pitch:1.16,m:[[trav({hair:'long'}),P(1,{o:'#c0703a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_pie={pitch:0.92,m:[[trav({hair:'cap'}),P(2,{o:'#2a6a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_hat={pitch:1.18,m:[[trav({hair:'long'}),P(1,{o:'#e0a020',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_post={pitch:0.96,m:[[trav({}),P(5,{o:'#c02a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_bfast={pitch:1.13,m:[[trav({hair:'long'}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_cko={pitch:0.99,m:[[trav({}),P(5,{o:'#1f3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_lounge={pitch:1.15,m:[[trav({hair:'long'}),P(5,{o:'#5a2a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_guide={pitch:0.93,m:[[trav({hair:'cap'}),P(3,{o:'#2a7a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_photo={pitch:1.11,m:[[trav({}),P(2,{o:'#8a5a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_stroll={pitch:1.17,m:[[trav({hair:'long'}),P(1,{o:'#6a8ac0',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_wharf={pitch:1.01,m:[[trav({hair:'cap'}),P(5,{o:'#2a5a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_deck={pitch:1.19,m:[[trav({hair:'cap'}),P(3,{o:'#d65a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_walker={pitch:0.97,m:[[trav({}),P(3,{o:'#3a7a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_market={pitch:1.03,m:[[trav({hair:'long'}),P(2,{o:'#c04a7a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_astro={pitch:1.09,m:[[trav({}),P(5,{o:'#2a2a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_lifeguard={pitch:0.95,m:[[trav({hair:'cap'}),P(3,{o:'#e8c020',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_coast={pitch:0.91,m:[[trav({hair:'long'}),P(1,{o:'#2a8a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_chips={pitch:1.07,m:[[trav({hair:'cap'}),P(2,{o:'#3a6ac0',p:'#2a2a33',h:'#241a14'})]]};
+SP.s_trs={pitch:0.9,m:[[trav({hair:'long'}),P(5,{o:'#1f3a6a',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク151: シドニー11人の専用絵(作り方 tour-src/art/prep_npc151.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['smart','abf','quar','train','barista','shop','front','check','sec','pcheck','board'].forEach(function(k){SP['s_'+k].png='n151-'+k;SP['s_'+k].pcx=228;SP['s_'+k].pby=147});
 """
@@ -1367,13 +1394,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_SARR=%(arr)s,PLACES_SCITY=%(city)s,PLACES_SDEP=%(dep)s;
+var PLACES_SARR=%(arr)s,PLACES_SCITY=%(city)s,PLACES_SDEP=%(dep)s,PLACES_SXOPT=%(opt)s;
 PLACES_AIR=PLACES_SARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_SARR.concat(PLACES_SCITY,PLACES_SDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_SARR.concat(PLACES_SCITY,PLACES_SDEP,PLACES_SXOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_SARR,b:'🛬 到着',h:'シドニーに到着<small>入国・検疫・空港の駅</small>',snd:'syd'},
  city:{p:PLACES_SCITY,b:'🏛 街',h:'シドニーの街<small>カフェ・おみやげ屋・ホテル</small>',snd:'syd'},
- dep:{p:PLACES_SDEP,b:'🛫 出発',h:'シドニーから出発<small>チェックインから搭乗口まで</small>',snd:'syd'}};
+ dep:{p:PLACES_SDEP,b:'🛫 出発',h:'シドニーから出発<small>チェックインから搭乗口まで</small>',snd:'syd'},
+ opt:{p:PLACES_SXOPT,b:'🦘',h:'シドニーの寄り道<small>オペラハウス・ハーバーブリッジ・ボンダイ・空港のラウンジと払い戻し</small>',snd:'syd'}};   /* 2026-12-18 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('sydney');
 """
 
@@ -2856,9 +2884,15 @@ print('honolulu built', len(o), 'bytes; dialogues', len(dh), 'words', sum(len(v[
 print('missing IPA (honolulu):', missing)
 # ---------- シドニー(tour/sydney/index.html。タスク102 到着・街・出発) ----------
 ds = sub('syd_')
-main = MAIN_SYD % dict(dlg=J(frm(ds, 'syd')), sp=SPS, bg=BGS_SYD, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SARR), city=J(SCITY), dep=J(SDEP), ids=J(SYD_IDS))
+main = MAIN_SYD % dict(dlg=J(frm(ds, 'syd')), sp=SPS, bg=BGS_SYD, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SARR), city=J(SCITY), dep=J(SDEP), opt=J(SXOPT), ids=J(SYD_IDS))
 main += _rd('check.js', main, 'sydney')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={syd_immig1:'sydimm1',syd_immig2:'sydimm2',syd_quarantine1:'sydquar',syd_train1:'sydtrain',syd_cafe1:'sydcafe',syd_shop1:'sydshop',syd_hotel1:'sydhotel',syd_dep_checkin1:'sydcheck',syd_dep_exit1:'sydexit',syd_dep_gate1:'syddgate',syd_ev_dateline:'sydimm1'};return m[v]||null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
+_SID = {'syd_immig1': 'sydimm1', 'syd_immig2': 'sydimm2', 'syd_quarantine1': 'sydquar', 'syd_train1': 'sydtrain', 'syd_cafe1': 'sydcafe', 'syd_shop1': 'sydshop', 'syd_hotel1': 'sydhotel',
+        'syd_dep_checkin1': 'sydcheck', 'syd_dep_exit1': 'sydexit', 'syd_dep_gate1': 'syddgate', 'syd_ev_dateline': 'sydimm1',
+        # 2026-12-18 増量19場面: 新しい背景の絵が届くまで、今の絵(港の通り=sydcafe・sydshop、ホテルの部屋=sydhotel、空港=sydtrain・sydexit)を借りる。必要な背景は報告書 syd-volume-report-v1.md
+        'syd_cafe_coffee': 'sydcafe', 'syd_cafe_pie': 'sydcafe', 'syd_shop_hat': 'sydshop', 'syd_shop_post': 'sydshop', 'syd_hotel_breakfast': 'sydhotel', 'syd_hotel_checkout': 'sydhotel',
+        'syd_x_arr_lounge': 'sydtrain', 'syd_x_wharf_tap': 'sydcafe', 'syd_x_opera_tour': 'sydcafe', 'syd_x_chair': 'sydcafe', 'syd_x_manly': 'sydcafe', 'syd_x_opera_night': 'sydcafe',
+        'syd_x_bridgewalk': 'sydshop', 'syd_x_market': 'sydshop', 'syd_x_observatory': 'sydshop', 'syd_x_flags': 'sydcafe', 'syd_x_coastwalk': 'sydcafe', 'syd_x_chips': 'sydcafe', 'syd_x_dep_trs': 'sydexit'}
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_SID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=sydney-arrival-v1・街=sydney-street-v1 / sydney-hotel-v1・出発=sydney-departure-v1(案内板の中身は別素材)。読めないときは BGS_SYD(コード描画)にもどる
 main += chat_js('syd', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Australia/Sydney'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2883,7 +2917,15 @@ o = rep(o, "showMap();/*SYD_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1a6a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'sydney');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'sydney', dict(ORDER_GROUPS[OM_CODE['sydney']]))   # タスク198
+# 2026-12-18 シドニー増量(キングの決まり「会話と場面を合わせる」): 朝だけ・昼だけ・夜だけの場面は syd_vol_data.TODONLY の時間帯にだけ選ぶ。
+# seq=1 の場所は、ほかの増量した都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
+import syd_vol_data
+o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n",
+        "window.TODONLY=" + J(syd_vol_data.TODONLY) + ";\nfunction pickV(pl){\n var ids=pl.v,min=1e9;"
+        "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
+        "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
+        " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+o = onemap_patch(o, 'sydney', dict(ORDER_GROUPS[OM_CODE['sydney']], opt=SXOPT))   # タスク198・2026-12-18 寄り道 opt
 os.makedirs(os.path.join(ROOT, 'tour', 'sydney'), exist_ok=True)
 o = citymap_patch(o, 'sydney-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'sydney', 'index.html'), 'w', encoding='utf-8').write(o)

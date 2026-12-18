@@ -110,6 +110,9 @@ def deep(o):
 # 2026-12-18 ホノルル増量の話し相手
 WHO_EN.update({'マラサダの店員': 'Malasada stand staff', 'ポケの店員': 'Poke shop staff', 'スーパーの店員': 'Supermarket staff', 'スーパーのレジの人': 'Cashier', 'ホテルの駐車係': 'Valet', 'レンタカーの係員': 'Rental car staff', 'ライフガード': 'Lifeguard', 'シュノーケルの人': 'Snorkeler', 'シャワーのおじさん': 'Man at the shower', 'さんぽの人': 'Walker', 'サーフボード貸しの人': 'Surfboard rental staff', 'となりの席の人': 'Next table', 'フラの踊り手': 'Hula dancer', '州立公園のレンジャー': 'Park ranger', '自然保護区の係員': 'Preserve staff', '記念館の係員': 'Memorial staff', 'となりのレンタカー屋の人': 'Rental car staff'})
 
+# 2026-12-18 シドニー増量の話し相手
+WHO_EN.update({"コーヒーの店員": "Coffee window staff", "パイの店員": "Pie shop staff", "帽子の店員": "Hat shop staff", "郵便局の係": "Post office staff", "ルームサービスの係": "Room service", "チェックアウトの係": "Front desk", "ラウンジの係": "Lounge staff", "桟橋の係員": "Wharf staff", "ツアーのガイド": "Tour guide", "写真をとる人": "Photographer", "となりの乗客": "Passenger", "さんぽの人": "Walker", "橋を歩く人": "Walker", "市場の店の人": "Market stallholder", "星を見る人": "Stargazer", "ライフガード": "Lifeguard", "海ぞいを歩く人": "Coastal walker", "フィッシュ・アンド・チップスの店員": "Fish and chips shop staff", "税の払い戻しの係": "Tax refund officer"})
+
 # タスク208: 英語スクールの先生30人の札(名前だけ)
 import teacher_data
 WHO_EN.update(teacher_data.who_en())

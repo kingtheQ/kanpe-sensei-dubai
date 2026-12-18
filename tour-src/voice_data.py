@@ -287,6 +287,11 @@ VOL_LAST = VOL_LAST | frozenset(['nyc:n_skate'])
 # 2026-12-18 ホノルル増量の話者(18人)。ロンドン・リスボン・ニューヨークと同じく VOL_LATE と VOL_LAST に足す(前からいる話者・雑談の人の声は動かさない)
 VOL_LATE = VOL_LATE | frozenset(['hnl:h_mala', 'hnl:h_poke', 'hnl:h_mart', 'hnl:h_cashier', 'hnl:h_valet', 'hnl:h_out', 'hnl:h_rent', 'hnl:h_guard', 'hnl:h_snork', 'hnl:h_uncle', 'hnl:h_walker', 'hnl:h_duke', 'hnl:h_dinner', 'hnl:h_hula', 'hnl:h_ranger', 'hnl:h_reef', 'hnl:h_pearl', 'hnl:h_return'])
 VOL_LAST = VOL_LAST | frozenset(['hnl:h_mala', 'hnl:h_poke', 'hnl:h_mart', 'hnl:h_cashier', 'hnl:h_valet', 'hnl:h_out', 'hnl:h_rent', 'hnl:h_guard', 'hnl:h_snork', 'hnl:h_uncle', 'hnl:h_walker', 'hnl:h_duke', 'hnl:h_dinner', 'hnl:h_hula', 'hnl:h_ranger', 'hnl:h_reef', 'hnl:h_pearl', 'hnl:h_return'])
+VOL_LATE = VOL_LATE | frozenset(['syd:s_coffee', 'syd:s_pie', 'syd:s_hat', 'syd:s_post', 'syd:s_bfast', 'syd:s_cko', 'syd:s_lounge', 'syd:s_wharf', 'syd:s_guide', 'syd:s_photo', 'syd:s_deck', 'syd:s_stroll', 'syd:s_walker', 'syd:s_market', 'syd:s_astro', 'syd:s_lifeguard', 'syd:s_coast', 'syd:s_chips', 'syd:s_trs'])   # 2026-12-18 シドニー増量の話し相手19人(声はいちばん最後に決める＝ほかの都市の声を玉突きで変えない)
+VOL_LAST = VOL_LAST | frozenset(['syd:s_coffee', 'syd:s_pie', 'syd:s_hat', 'syd:s_post', 'syd:s_bfast', 'syd:s_cko', 'syd:s_lounge', 'syd:s_wharf', 'syd:s_guide', 'syd:s_photo', 'syd:s_deck', 'syd:s_stroll', 'syd:s_walker', 'syd:s_market', 'syd:s_astro', 'syd:s_lifeguard', 'syd:s_coast', 'syd:s_chips', 'syd:s_trs'])
+# 2026-12-18 シドニー増量で分かったこと: VOL_LAST の中は登場順に決めるので、必須の流れに入った新しい話者(差替)が、前の都市の寄り道の話者(例 fra:f_museum)より先に決まり、その声を玉突きで動かしていた。
+# これからの増量の話者は VOL_BATCHES に1組ずつ足す。VOL_LAST のほかの話者をすべて決めたあとに、組の順で決める(前からいる話者の声は1人も動かない)
+VOL_BATCHES = [frozenset(['syd:s_coffee', 'syd:s_pie', 'syd:s_hat', 'syd:s_post', 'syd:s_bfast', 'syd:s_cko', 'syd:s_lounge', 'syd:s_wharf', 'syd:s_guide', 'syd:s_photo', 'syd:s_deck', 'syd:s_stroll', 'syd:s_walker', 'syd:s_market', 'syd:s_astro', 'syd:s_lifeguard', 'syd:s_coast', 'syd:s_chips', 'syd:s_trs'])]
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG
@@ -446,8 +451,12 @@ def build_map(D, table=None, sp_info=None, order=None):
     for key in order_keys:   # 雑談の知らない人は、ほかの話者がすべて決まったあとに
         if key in LATE and key not in VOL_LAST: _assign(key, False)
     _elder([k for k in order_keys if k in LATE and k not in VOL_LAST])   # 2026-12-17: 後から決める(LATE)話者にも年配の絵がいる(ローマの泉のおばあさん)。LATE の声が決まったあとで「落ち着いた」へ(ほかの話者の声は動かさない)
+    _later = frozenset().union(*VOL_BATCHES)
     for key in order_keys:   # 2026-12-17: そのあとに足した増量の話者(VOL_LAST)は、雑談の知らない人・年配の声の調整よりもあと(前からいる人の声を動かさない)
-        if key in VOL_LAST: _assign(key, False)
+        if key in VOL_LAST and key not in _later: _assign(key, False)
+    for batch in VOL_BATCHES:   # 2026-12-18: 新しい増量の組は、それより前の増量の話者がすべて決まったあとに(組の中は登場順)
+        for key in order_keys:
+            if key in batch: _assign(key, False)
     return out, list(rows.values())
 
 

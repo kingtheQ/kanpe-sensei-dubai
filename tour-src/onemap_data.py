@@ -150,7 +150,14 @@ SPOTS = {
   S('simmig1', 40, 71, 'シドニー空港(実測 42.3,76.1)'), S('simmig2', 32, 67.5, 'シドニー空港'), S('squar', 27, 72.5, 'シドニー空港'),
   S('strain', 35, 76.5, 'シドニー空港駅', ride='train', via=[(36, 69)]),
   S('scafe', 57, 59.5, 'サーキュラー・キー(53.7,56.7)'), S('sshop', 47, 60.5, '推定:おみやげ屋(店名なし)。ザ・ロックス(53.0,56.3)'), S('shotel', 53, 63, 'なし:ホテル(名前なし)。タウンホール(52.0,59.4)のそば', ride='train'),
-  S('scheck', 47, 70.5, 'シドニー空港'), S('sexit', 54, 74, 'シドニー空港'), S('sgate', 46.3, 76.3, 'シドニー空港')],
+  S('scheck', 47, 70.5, 'シドニー空港'), S('sexit', 54, 74, 'シドニー空港'), S('sgate', 46.3, 76.3, 'シドニー空港'),
+  # 2026-12-18 増量の寄り道5か所(場面13件)。港と空港のまわりは丸が混み、港の近くの陸には75px空く所がないので、空いた陸(地図の青の上は避ける)へずらした所は注記に書いた。
+  # 丸の範囲は増量前(x 27〜70・y 52.5〜90)の中に収めた(広げると縦持ちの画面で地図全体が縮み、道が別の丸の下を通る: test_morning1214 の (B))
+  S('slounge', 27, 81, '推定:到着ロビーのラウンジ(第1ターミナルの到着側)。空港のまわりは丸が混むので、南西の空いた陸へずらした(y82だと電車→空港の道が丸の下を通るので81)。検疫から枝分かれ', branch='squar'),
+  S('sharbour', 65.5, 60, '推定:オペラハウス(実測 55.1,55.6)の東の植物園と、岬の岩の椅子(ミセス・マッコーリーズ・チェア)。桟橋とマンリーへのフェリーの場面もここで出す(港の近くの陸に丸を置く空きがないため)。カフェから枝分かれ', branch='scafe'),
+  S('sbridge', 40, 57, '推定:ハーバーブリッジの南のたもと・ザ・ロックス(53.0,56.3)・天文台の丘。港ぞいは丸が混むので、西の陸へずらした。おみやげ屋から枝分かれ', branch='sshop'),
+  S('sbondi', 68.5, 53.5, '推定:ボンダイの浜辺(市の東の海岸。絵の海岸線は x 80 より東)。地図を縮めないよう x 70 までに収め、東の空いた陸に置いた。街のカフェから枝分かれ(ホテルからだと道がカフェの丸の下を通る)', branch='scafe'),
+  S('strs', 62, 77, '推定:出国の確認と保安のあとの、税の払い戻しの窓口(免税店のそば)。出国から枝分かれ', branch='sexit')],
  # シンガポール: チャンギ(87.0, 47.5)・マリーナベイ(60.0,57.9)・マクスウェル(54.4,58.2)
  'singapore': [
   S('sgimm1', 81, 45, 'チャンギ空港(実測 87.0,47.5)'), S('sgimm2', 73.5, 48, 'チャンギ空港'), S('sgcust', 79.5, 51.5, 'チャンギ空港'),
@@ -249,7 +256,7 @@ PAGES = {
  'tour': [('haneda', ['hdep', 'hret', 'sch']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'opt', 'sch'])],
- 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'opt', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
+ 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'opt', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'opt', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
  'newyork': [('newyork', ['arr', 'city', 'dep', 'opt', 'skate', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'opt', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}
 

@@ -81,6 +81,7 @@ REVIEWED = {
     'lis_hotel_checkout': ('seq', 'lhotel', 'lis_hotel1'),                    # 2026-12-17 リスボン増量: 「We slept well」チェックアウト。ホテルは lis_hotel1→朝食→チェックアウトの順(seq=1。リスボンのページの pickV も上から順)
     'hnl_hotel_parking': ('seq', 'hnhotel', 'hnl_hotel1'),                   # 2026-12-18 ホノルル増量: 「welcome back! Is this your rental car?」レンタカーで戻る場面。ホテルは hnl_hotel1(チェックイン)→駐車→チェックアウトの順(seq=1)
     'hnl_hotel_checkout': ('seq', 'hnhotel', 'hnl_hotel1'),                  # 2026-12-18 ホノルル増量: 「How was your stay?」チェックアウト。同じく seq=1 でいちばん最後
+    'syd_hotel_checkout': ('seq', 'shotel', 'syd_hotel1'),                   # 2026-12-18 シドニー増量: 「Did you enjoy your stay?」「We came in on it」チェックアウト。ホテルは syd_hotel1(チェックイン)→朝ごはん→チェックアウトの順(seq=1)。電車で来たのは到着の strain(必須)で済んでいる
 }
 hits = {}
 for d in data.D:
