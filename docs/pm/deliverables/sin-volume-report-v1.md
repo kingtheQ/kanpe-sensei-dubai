@@ -188,10 +188,12 @@
   - `test_nyc_volume1218`：「時間でしぼる場面がない都市」の一覧からシンガポールを外した。
   - `test_fra_volume1217`（既知の失敗）：項目8の「増量した都市」の一覧に sin を足した。残りの失敗は前からの2項目だけ。
   - `test_ahead215`：ホテルの4回目（チェックアウト）の「Did you like your room?」「We chose it ourselves」を、見た行の一覧に足した（部屋えらびが必ず先に済む順番）。
-- 手元で回した関係するテスト・CI の結果は、下の「CI」に書きます。
 
 ## CI（GitHub Actions）
-（プッシュのあとに追記）
+緑（全16分割成功）。main b931dc3 のテストは日本時間 2026-12-19 18:37:49 に動き出し、19:08:07 に終わった（**30分18秒**）。成功136・新しい失敗0・既知の失敗118・直った0・不安定0・合計254。
+https://github.com/kingtheQ/kanpe-sensei-dubai/actions/runs/50471698364
+
+手元（プッシュの前）で回したもの：`test_sin_volume1219`・`test_singapore103`・`test_singapore_ktv132`・`test_karaoke_box176`・`test_size237`・`test_size252`・`test_orient254`・`test_morning1214`・`test_airport_events1217`・`test_ahead215`・`test_syd_volume1218`・`test_nyc_volume1218`・`test_task241` は失敗0件。`test_onemap198`（既知の失敗）は、シンガポールの札の重なりを上の「地図」の数で確認。
 
 ## 実機（Android）で未確認
 - 地図の寄り道4か所の丸と札の見え方（幅390の画面で札が5か所重なる）。縦持ち 320×538 で地図が縮んでいないこと
