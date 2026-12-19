@@ -140,6 +140,7 @@ PLACE = {
     # シンガポール
     'sgimm1': 'sin-terminal', 'sgimm2': 'sin-terminal', 'sgcust': 'sin-terminal', 'sgmrt': 'metro',
     'sghawk': 'sin-hawker', 'sgstreet': 'sin-bay', 'sghotel': 'room', 'sgktv': 'lounge',
+    'sggarden': 'sin-bay', 'sgsentosa': 'sin-bay', 'sgkatong': 'sin-bay', 'sgjewel': 'sin-terminal',   # 2026-12-19 シンガポール増量の寄り道(庭園・セントーサ・カトンは湾の音を借りる)
     'sgcheck': 'sin-terminal', 'sgboard': 'sin-terminal', 'sggate': 'sin-terminal', 'sinschool': 'classroom',
     # ニューヨーク
     'nyimmig': 'nyc-terminal', 'nybag': 'nyc-terminal', 'nycust': 'nyc-terminal', 'nytaxi': 'nyc-street',

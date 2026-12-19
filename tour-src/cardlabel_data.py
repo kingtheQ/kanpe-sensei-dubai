@@ -200,6 +200,25 @@ sin_hawker1:2 dine | here=Eat here | take=Take away
 sin_street1:2 plan | merlion=Merlion | sands=Marina Bay
 sin_hotel1:2 help | help=Help me | self=Myself
 sin_ktv1:2 order | each=One each | share=Share
+sin_hawker_laksa:2 order | more=More chilli | less=Less chilli
+sin_hawker_kopi:2 order | kopi=Kopi | kopio=Kopi O
+sin_hawker_tray:2 ask | see=I see it | where=Where?
+sin_bay_pose:2 plan | drink=Drink | hold=Hold
+sin_bay_night:2 plan | stay=Stay | walk=Walk across
+sin_hotel_rooms:2 status | two=Skylight | three=Quietest
+sin_hotel_fridge:2 order | juice=Juice | water=Water
+sin_hotel_checkout:2 help | leave=Leave bags | take=Take them
+sin_arr_tickets:2 shop | now=Tickets | later=Later
+sin_x_supertree:2 plan | up=Go up | down=From below
+sin_x_cloud:2 plan | close=Go close | back=Stay back
+sin_x_rhapsody:2 plan | watch=Just watch | video=Video
+sin_x_cable_ticket:2 transit | round=Round trip | one=One way
+sin_x_cable_ride:2 plan | beach=Beach | look=Lookout
+sin_x_sentosa_beach:2 plan | palawan=Bridge | tanjong=Quiet beach
+sin_x_mrt_ride:2 chat | houses=Houses | laksa=Laksa
+sin_x_katong:2 chat | pink=Pink | green=Green
+sin_x_dep_butterfly:2 plan | still=Stand still | look=Look
+sin_x_dep_jewel:2 plan | bottom=Bottom | bridge=Bridge
 sin_dep_checkin1:2 doc | paper=Paper | phone=Phone
 sin_dep_board1:2 plan | wait=Wait | shops=Shops
 sin_dep_gate1:2 declare | yes=Yes | no=No

@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     ids = pg.evaluate("(function(){var o=[];var M=window.__T.MODES;Object.keys(M).forEach(function(k){M[k].p.forEach(function(p){(p.v||[]).forEach(function(v){o.push(v)})})});return o})()")
     chk('チェックモード(MODES)で sin_ktv1 を選べる・sin_box1 は選べない(入口は受付だけ)', 'sin_ktv1' in ids and 'sin_box1' not in ids, ids)
     cnt = pg.evaluate("(function(){var M=window.__T.MODES;return M.city.p.reduce(function(a,p){return a+(p.v||[]).length},0)})()")
-    chk('街のモードの場面数は4(ホーカー・マリーナベイ・ホテル・カラオケ受付)', cnt == 4, cnt)
+    chk('街のモードの場面数は12(ホーカー4・マリーナベイ3・ホテル4・カラオケ受付1。2026-12-19 シンガポール増量で差替8件が入った。増量前は4)', cnt == 12, cnt)
     r = pg.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});if(!pl)return null;T.startVid(pl,v,'ev');return pl.id}", 'sin_ktv1'); pg.wait_for_timeout(1500)
     i = pg.evaluate("(function(){var T=window.__T;return {art:T.artIdFor(T.G.scene),fail:Object.keys(T.ARTFAIL),vid:T.G.scene&&T.G.scene.vid}})()")
     chk('sin_ktv1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし', r == 'sgktv' and i['vid'] == 'sin_ktv1' and i['art'] == 'sinktv' and not i['fail'] and pg.evaluate('window.__errs') == [], (r, i))

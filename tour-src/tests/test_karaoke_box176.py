@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     chk('地図に sgbox(部屋への直接スポット)はない(タスク178: 入口は受付だけ)', pl is None, pl)
     city = T("window.__T.MODES.city.p.map(function(p){return p.id})")
     chk('街のスポットは4つ(ホーカー・マリーナベイ・ホテル・カラオケ受付)', city == ['sghawk', 'sgstreet', 'sghotel', 'sgktv'], city)
-    chk('場面の数え TOUR_IDS には入らない(10+カラオケ132=11のまま)', 'sin_box1' not in T("window.__T.TOUR_IDS") and len(T("window.__T.TOUR_IDS")) == 11, len(T("window.__T.TOUR_IDS")))
+    chk('場面の数え TOUR_IDS には入らない(10+カラオケ132=11に、2026-12-19 シンガポール増量の差替9件が入って20。部屋は数えない)', 'sin_box1' not in T("window.__T.TOUR_IDS") and len(T("window.__T.TOUR_IDS")) == 20, len(T("window.__T.TOUR_IDS")))
     T("(function(){var T=window.__T;T.startVid(T.PBY.sgktv,'sin_ktv1','ev')})()"); pg.wait_for_timeout(800)
     T("window.__T.finishScene()"); pg.wait_for_timeout(1000)   # 受付の会話が終わる → 部屋(sin_box1)へ(178)
     chk('受付(sin_ktv1)が終わると部屋(sin_box1)に入る・場所は受付のまま(sgktv)', T("window.__T.G.scene.vid") == 'sin_box1' and T("window.__T.G.scene.pl.id") == 'sgktv', T("window.__T.G.scene.vid"))

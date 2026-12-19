@@ -314,3 +314,18 @@
 - 空港の税の払い戻し（TRS。品物・元のレシート・アプリのコード）: https://sydneyairport.com.au/info-sheet/tourist-refund-scheme-article
 - タップオン・タップオフ、旗のあいだで泳ぐ、スリップ・スロップ・スラップ、コーヒーの呼び名は experience-research-v2/trouble/syd.md・volume-research-v1/syd.md の確認済みの出典
 - ホテル（部屋の写真の出典。名前は台詞に出さない）: Four Seasons Sydney https://www.fourseasons.com/sydney/accommodations/guest_rooms/deluxe_partial_harbour_room/ ・ https://www.fourseasons.com/sydney/accommodations/
+
+## シンガポール増量（2026-12-19確認。くわしくは docs/pm/deliverables/sin-volume-report-v1.md）
+- ラクサ（カトンでは麺が短く、スプーンだけで食べる店がある）: https://www.visitsingapore.com/dining-drinks-singapore/local-dishes/laksa
+- カトン・ジョーチャット（クーン・セン通りの色とりどりの家は1920年代）: https://www.visitsingapore.com/see-do-singapore/places-to-see/geylang-serai
+- コピの頼み方（Kopi・Kopi-O・Kopi C）: https://visitsingapore.com/editorials/order-kopi-like-a-local/ 。カヤトーストと半熟卵（しょうゆ・こしょう）: https://www.sg101.gov.sg/resources/archives/heritage-traditional-kaya-toast-in-singapore/
+- トレーの返却（NEA 2021-05-14）と席取り（chope。二次情報）は experience-research-v2/trouble/sin.md の出典
+- マーライオン公園（頭がライオン・体が魚）: https://visitsingapore.com/see-do-singapore/recreation-leisure/viewpoints/merlion-park
+- マリーナベイ・サンズの光と水のショー（毎晩・無料・イベントプラザ）: https://marinabaysands.com/attractions/spectra.html 。マーライオン公園からも見える: https://www.marinabaysands.com/guides/singapore-culture-arts/merlion-turns-50.html
+- スーパーツリー（縦の庭・いちばん高い木は16階建てくらい・7本は太陽の光で発電）: https://gardensbythebay.com.sg/en/things-to-do/attractions/supertree-grove.html 。外の庭とドームの営業: https://gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html
+- ロープウェイ（Mount Faber Line: マウント・フェーバー → ハーバーフロント → セントーサ）: https://mountfaberleisure.com/attraction/singapore-cable-car/
+- セントーサの浜（シロソ・パラワン・タンジョン、浜のシャトル、パラワンの小さな島）: https://www.sentosa.com.sg/-/media/sentosa/discovery-guide/2026/sdg-may-2026_en_r3-web.pdf
+- MRT トムソン・イーストコースト線（マクスウェル駅はマクスウェル・フードセンターのとなり・マリン・パレード駅はカトンの食べ物の向かい）: https://www.lta.gov.sg/content/ltagov/en/newsroom/2022/10/news-releases/thomson---east-coast-line-stage-3-to-open-for-passenger-service-.html ・ https://lta.gov.sg/content/ltagov/en/who_we_are/statistics_and_publications/Connect/tel4.html
+- バスで国境を越える（乗客は全員荷物を持って降り、入国審査のあとまた乗る）: https://www.causewaylink.com.my/?p=3701 ・ https://www.ica.gov.sg/about-ica/news-and-publications/media-room/ica-s-plans-to-address-traffic-congestion-and-enhance-traveller-experience-at-the-land-checkpoints
+- チャンギ空港: 到着ロビーの旅行カウンター（観光の切符・SIM）: https://changiairport.com/en/airport-guide/arriving/getting-started-in-singapore.html 。蝶の庭（第3ターミナルの乗りつぎエリア・世界で最初・明るい時間に飛ぶ）: https://www.changiairport.com/in/en/experience/attractions-directory/butterfly-garden.html 。ジュエルの滝（雨水・光と音のショー）: https://changiairport.com/corporate/media-centre/changijourneys/the-airport-never-sleeps/behind-the-rain-vortex.html ・ https://changiairport.com/content/jca/en/attractions/rain-vortex.html
+- ホテル（2026-12-19 キングの決定。部屋の写真の出典）: The Scarlet Singapore（33 Erskine Road）。https://en.wikipedia.org/wiki/The_Scarlet_Singapore ・ https://www.oyster.com/singapore/hotels/the-scarlet-singapore/ ・ https://www.booking.com/hotel/sg/the-scarlet.html ・ https://www.hotels.com/ho224635 ・ https://sg.news.yahoo.com/scarlet-singapore-boutique-hotel-review-054608423.html 。いまの建物の案内: https://thescarletsingapore.com/about 。休業の表示: https://www.expedia.com.sg/Singapore-Hotels-The-Scarlet-Hotel.h1141522.Hotel-Information

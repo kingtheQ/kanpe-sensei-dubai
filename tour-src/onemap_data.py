@@ -256,7 +256,7 @@ PAGES = {
  'tour': [('haneda', ['hdep', 'hret', 'sch']), ('nairobi', ['arr', 'stay', 'air', 'dep', 'eikai'])],
  'doha': [('doha', ['arr', 'city', 'dep', 'sch'])], 'rovaniemi': [('rovaniemi', ['arr', 'stay', 'dep', 'sch'])], 'athens': [('athens', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'rome': [('rome', ['arr', 'city', 'dep', 'opt', 'sch'])], 'zurich': [('zurich', ['arr', 'city', 'dep', 'opt', 'sch'])], 'frankfurt': [('frankfurt', ['arr', 'city', 'dep', 'opt', 'sch'])],
- 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'opt', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'opt', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'sch'])],
+ 'honolulu': [('honolulu', ['arr', 'city', 'dep', 'cliff', 'opt', 'sch'])], 'sydney': [('sydney', ['arr', 'city', 'dep', 'opt', 'sch'])], 'singapore': [('singapore', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'newyork': [('newyork', ['arr', 'city', 'dep', 'opt', 'skate', 'sch'])], 'lisbon': [('lisbon', ['arr', 'city', 'dep', 'opt', 'sch'])], 'london': [('london', ['arr', 'city', 'dep', 'opt', 'sch'])],
  'bangkok': [('bangkok', ['arr', 'city', 'dep', 'sch'])]}
 
@@ -289,3 +289,12 @@ for _page in PAGES:
         if _sp:
             _modes.insert(_modes.index('sch'), 'apt')   # 寄り道のタブ(MODES.apt は build.py の apt_patch が作る)
             SPOTS[_city] += [S(s['id'], s['x'], s['y'], s['anchor'], branch=s['branch'], via=s.get('via')) for s in _sp]
+
+# 2026-12-19 シンガポール増量の寄り道4か所(場面10件)。空港の寄り道(上の apt)のあとに足す: 先に足すと、あとに続く道(sgmrt→sinapt1)の曲がる向きが変わり、マリーナベイの丸の下を通る。
+# 街と空港のまわりは丸と札が混む。島のまんなか(x 56〜70・y 38〜50)に丸を足すと、空港の丸の札が押されて重なった(実ブラウザで測った)ので、西の空いた陸と海峡の北に置いた(注記はすべて「推定」。本当の位置とは違う)。
+# 丸の範囲は増量前(x 44〜83・y 22〜61.5)の中に収めた(広げると縦持ちの画面で地図全体が縮む)。札は短くした(巨大な木・セントーサ・カトン・蝶と滝)
+SPOTS['singapore'] += [
+ S('sgjewel', 83, 27, '推定:チャンギ空港の蝶の庭(第3ターミナルの乗りつぎエリア 実測 85.9,48.6)とジュエルの滝(実測 86.5,48.1)。出発の丸のそばの空いた陸に置いた。出発案内から枝分かれ', branch='sgboard'),
+ S('sggarden', 53.5, 44.5, '推定:ガーデンズ・バイ・ザ・ベイ(実測 58.6,58.0)。湾のまわりは丸と札が混むので、北西の空いた陸へずらした。ホテルから枝分かれ', branch='sghotel'),
+ S('sgsentosa', 44, 45.5, '推定:セントーサ島へのロープウェイ(マウント・フェーバー 48.8,59.3・セントーサ 48.6,61.4)。南の海ぞいは丸が混むので、北西の陸へずらした。ホーカーセンターから枝分かれ', branch='sghawk'),
+ S('sgkatong', 46, 39.5, '推定:カトン(クーン・セン通り 実測 67.1,54.2)。東の海ぞいは丸と札が混むので、北西の空いた陸へずらした(本当は東)。ホーカーセンターから枝分かれ(MRTで行く)', branch='sghawk')]

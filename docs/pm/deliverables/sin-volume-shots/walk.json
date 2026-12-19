@@ -1,0 +1,243 @@
+{
+ "sin_arr_tickets": {
+  "place": "sgmrt",
+  "art": "sinmrt",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_hawker_laksa": {
+  "place": "sghawk",
+  "art": "sinhawk",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_hawker_kopi": {
+  "place": "sghawk",
+  "art": "sinhawk",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_hawker_tray": {
+  "place": "sghawk",
+  "art": "sinhawk",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_bay_pose": {
+  "place": "sgstreet",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_bay_night": {
+  "place": "sgstreet",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_hotel_rooms": {
+  "place": "sghotel",
+  "art": "sinhotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_hotel_fridge": {
+  "place": "sghotel",
+  "art": "sinhotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_hotel_checkout": {
+  "place": "sghotel",
+  "art": "sinhotel",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_supertree": {
+  "place": "sggarden",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_cloud": {
+  "place": "sggarden",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_rhapsody": {
+  "place": "sggarden",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_cable_ticket": {
+  "place": "sgsentosa",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_cable_ride": {
+  "place": "sgsentosa",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_sentosa_beach": {
+  "place": "sgsentosa",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_mrt_ride": {
+  "place": "sgkatong",
+  "art": "sinmrt",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_katong": {
+  "place": "sgkatong",
+  "art": "sinstreet",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_dep_butterfly": {
+  "place": "sgjewel",
+  "art": "sinboard",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "sin_x_dep_jewel": {
+  "place": "sgjewel",
+  "art": "sincheck",
+  "done": true,
+  "turns": 5,
+  "artfail": {},
+  "errs": [],
+  "seen": true,
+  "npc_lines_spoken": 5
+ },
+ "_map_430x900": {
+  "modes": [
+   "arr",
+   "city",
+   "dep",
+   "opt",
+   "sch",
+   "apt"
+  ],
+  "opt": [
+   "sggarden",
+   "sgsentosa",
+   "sgkatong",
+   "sgjewel"
+  ],
+  "errs": []
+ },
+ "_map_320x538": {
+  "modes": [
+   "arr",
+   "city",
+   "dep",
+   "opt",
+   "sch",
+   "apt"
+  ],
+  "opt": [
+   "sggarden",
+   "sgsentosa",
+   "sgkatong",
+   "sgjewel"
+  ],
+  "errs": []
+ },
+ "_map_768x900": {
+  "modes": [
+   "arr",
+   "city",
+   "dep",
+   "opt",
+   "sch",
+   "apt"
+  ],
+  "opt": [
+   "sggarden",
+   "sgsentosa",
+   "sgkatong",
+   "sgjewel"
+  ],
+  "errs": []
+ }
+}

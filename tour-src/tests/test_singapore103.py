@@ -32,7 +32,7 @@ BG = {'sinimm1':'arrival','sinimm2':'arrival','sincust':'arrival','sinmrt':'arri
 for k, n in BG.items():
     fn = 'singapore-%s-%s.png' % (n, 'v2' if n == 'hotel' else 'v1'); m = re.search(r"ART\.%s=\{bg:'([^']+)'" % k, sg); chk('%s の背景は %s' % (k, fn), m and m.group(1) == fn)
 chk('出発案内板の重ねは sinboard の strips にある(56,540・2コマ・372x128)', re.search(r"ART\.sinboard=\{[^\n]*strips:\[\{img:'singapore-board-bkk-strip\.png',x:56,y:540,n:2,fw:372,fh:128", sg) is not None)
-chk('ホテルはv2(Mandarin Oriental, Singapore の部屋)を使う(v1は使わない)', 'singapore-hotel-v1' not in sg and 'singapore-hotel-v2.png' in sg)
+chk('ホテルの絵は今は v2 のまま(v1は使わない。2026-12-19 キングの決定でホテルは The Scarlet Singapore になった。吹き抜けと部屋3枚の絵が届くまで v2 を借りる)', 'singapore-hotel-v1' not in sg and 'singapore-hotel-v2.png' in sg)
 import data
 SC = {x['id']: x for x in data.D if x['id'] in ALL}
 chk('場面は10本', sorted(SC) == sorted(ALL), len(SC))
@@ -72,8 +72,8 @@ chk('ホーカー: チキンライス・人気・辛くない(chili は別添え
 st = txt['sin_street1'].lower()
 chk('マリーナベイ: 写真を頼む・マーライオン・マリーナベイ・サンズ', all(w in st for w in ['take our photo', 'merlion', 'marina bay sands']))
 ht = txt['sin_hotel1']
-chk('ホテル名は Mandarin Oriental, Singapore で統一(フロントの最初の一言)', ht.count('Mandarin Oriental, Singapore') == 1 and ht.index('Mandarin') < 80)
-chk('ホテル: マリーナベイが見える部屋・明日の朝食の時間と場所を聞く', 'marina bay' in ht.lower() and 'what time is breakfast tomorrow' in ht.lower() and 'where is it' in ht.lower())
+chk('ホテル名は The Scarlet Singapore で統一(フロントの最初の一言。2026-12-19 キングの決定: 泊まったホテル。それまでは Mandarin Oriental, Singapore)', ht.count('The Scarlet Singapore') == 1 and ht.index('The Scarlet') < 80 and 'mandarin' not in ht.lower())
+chk('ホテル: 部屋を三つ見て選ぶと案内される(2026-12-19 キングの実体験)・明日の朝食の時間と場所を聞く', 'show you three rooms' in ht.lower() and 'marina bay' not in ht.lower() and 'what time is breakfast tomorrow' in ht.lower() and 'where is it' in ht.lower())
 ck = txt['sin_dep_checkin1'].lower()
 chk('チェックイン: この切符で乗れますか・荷物はバンコクまで・航空会社名なし', 'can we fly with this ticket' in ck and 'all the way to bangkok' in ck and 'bangkok' in ck)
 bd = txt['sin_dep_board1'].lower()

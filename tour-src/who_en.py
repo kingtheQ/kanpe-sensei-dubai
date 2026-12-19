@@ -116,3 +116,5 @@ WHO_EN.update({"コーヒーの店員": "Coffee window staff", "パイの店員"
 # タスク208: 英語スクールの先生30人の札(名前だけ)
 import teacher_data
 WHO_EN.update(teacher_data.who_en())
+# 2026-12-19 シンガポール増量の話し相手
+WHO_EN.update({"ラクサの屋台の店員": "Laksa stall staff", "コピの店の店員": "Coffee stall staff", "相席の人": "Diner", "写真をとる旅行者": "Tourist", "夜景を見る人": "Local", "部屋を案内する係": "Hotel staff", "荷物を運ぶ係": "Porter", "旅行カウンターの係": "Travel counter staff", "庭園の案内係": "Garden guide", "ドームの係": "Dome staff", "となりで見る人": "Visitor", "ロープウェイの係": "Cable car staff", "同じゴンドラの旅行者": "Traveler", "浜辺のシャトルの係": "Beach shuttle staff", "近所の人": "Neighbour", "蝶の庭の係": "Garden staff", "滝のそばの係": "Jewel staff"})

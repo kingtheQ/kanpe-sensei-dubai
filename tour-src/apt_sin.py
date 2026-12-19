@@ -2,6 +2,7 @@
 # シンガポール チャンギ空港(SIN)の寄り道 4場面。調査: docs/pm/deliverables/airport-research-v1/sin-singapore.md(確認日 2026-12-17)
 # 使った事実(公式 A): Jewel Changi Airport の Rain Vortex(世界一高い屋内の滝。昼は日差し・夜は光と音のショー) / T3 トランジットの Singapore Food Street(バクテーなどの屋台飯) /
 #   MRT は東西線でタナ・メラで乗りかえる / Jewel で早めのチェックインができ、荷物を預けて身軽に遊べる(公式メディア)。
+# 2026-12-19(キング「チャンギの滝は出発場面の締めに置くと効く」): 滝の場面(vortex)を到着の寄り道(sinapt1)から出発の寄り道(sinapt2)へ移した。荷物を預ける→滝を見に行く の順(seq)。台本は変えていない
 # 使わなかった事実: 高さ・開業日・店の数(数字)・ショーの時刻・MRT の所要と運賃・SIM・Wi-Fi・両替・荷物預かりの料金と場所・店のお酒。数字は台詞に入れない。
 from apt_kit import Kit
 
@@ -9,10 +10,10 @@ K = Kit('sin')
 
 PLACES = [
     dict(id='sinapt1', name='空港の食堂と電車', ico='🍜', side='arr', parent='sgmrt', x=56, y=40, anchor='チャンギ空港',
-         tip=['屋台飯・滝・MRT', '空港のお店と、街への行き方'],
-         v=['sin_x_apt_foodstreet', 'sin_x_apt_vortex', 'sin_x_apt_mrt']),
+         tip=['屋台飯・MRT', '空港のお店と、街への行き方'],
+         v=['sin_x_apt_foodstreet', 'sin_x_apt_mrt']),
     dict(id='sinapt2', name='ジュエルで荷物', ico='🌧️', side='dep', parent='sggate', x=44, y=22, anchor='チャンギ空港',
-         tip=['出発前に、手ぶらでジュエルへ', '荷物を預けて滝を見に行く'], v=['sin_x_apt_checkin'])]
+         tip=['出発前に、手ぶらでジュエルへ', '荷物を預けて滝を見に行く'], v=['sin_x_apt_checkin', 'sin_x_apt_vortex'])]
 
 K.scene('foodstreet', '屋台の店員', 'sghawk', 'sg_hawk', ('sincheck', 'sg_hawk', 'sinhawk'),
         '空港の屋台通り。湯気の立つ鍋と、いろいろな料理の香りが、ごちゃまぜになっている。',

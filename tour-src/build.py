@@ -393,11 +393,11 @@ SGARR = [
  place('sgimm1', '入国審査場', 'info', 24, 16, '📱', ['SG Arrival Card', 'カードを出さずに来てしまったとき'], ['sin_immig1'], seq=1),
  place('sgimm2', '自動ゲートの列', 'info', 72, 30, '🚪', ['自動ゲートの列', 'All Passports の列でいいか聞く'], ['sin_immig2']),
  place('sgcust', '税関', 'hall', 28, 56, '🛃', ['税関の検査台', '電子タバコとガムのこと。正直に答える'], ['sin_customs1']),
- place('sgmrt', '空港の駅', 'info', 72, 78, '🚆', ['空港の駅(MRT)', '市内への電車と、交通カード'], ['sin_mrt1'])]
+ place('sgmrt', '空港の駅', 'info', 72, 78, '🚆', ['空港の駅(MRT)', '市内への電車と、交通カード'], ['sin_mrt1', 'sin_arr_tickets'], seq=1)]   # 2026-12-19 増量: 2回目は到着ロビーの旅行カウンター(到着の再訪)
 SGCITY = [
- place('sghawk', 'ホーカーセンター', 'cafe', 24, 18, '🍗', ['ホーカーセンター', 'チキンライスを頼む'], ['sin_hawker1']),
- place('sgstreet', 'マリーナベイ', 'souk', 72, 46, '📸', ['マリーナベイの遊歩道', 'マーライオンの前で写真を頼む'], ['sin_street1']),
- place('sghotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテルのフロント', 'チェックインと、明日の朝食'], ['sin_hotel1']),
+ place('sghawk', 'ホーカーセンター', 'cafe', 24, 18, '🍗', ['ホーカーセンター', 'チキンライスを頼む'], ['sin_hawker1', 'sin_hawker_laksa', 'sin_hawker_kopi', 'sin_hawker_tray'], seq=1),   # 2026-12-19 増量: 2回目はラクサ・3回目はコピとカヤトースト(朝だけ)・4回目は席取りとトレーの返却
+ place('sgstreet', 'マリーナベイ', 'souk', 72, 46, '📸', ['マリーナベイの遊歩道', 'マーライオンの前で写真を頼む'], ['sin_street1', 'sin_bay_pose', 'sin_bay_night'], seq=1),   # 2026-12-19 増量: 2回目はマーライオンで決めポーズ(朝昼夕)・3回目は夜景(夕方と夜)
+ place('sghotel', 'ホテル', 'hotel', 28, 76, '🏨', ['ホテルのフロント', 'チェックインと、明日の朝食'], ['sin_hotel1', 'sin_hotel_rooms', 'sin_hotel_fridge', 'sin_hotel_checkout'], seq=1),   # 2026-12-19 増量: 2回目は部屋を3つ見て選ぶ・3回目は無料の冷蔵庫・4回目はチェックアウト(朝と昼)
  place('sgktv', 'カラオケ', 'hall', 72, 78, '🎤', ['カラオケの受付', '部屋を頼んで、ルルと歌う'], ['sin_ktv1'])]
 # タスク178: カラオケの入口は受付(sgktv / sin_ktv1)ひとつだけ。タスク176 の部屋 sin_box1 は、地図のスポットを持たず、受付の会話が終わったあとにだけ進む先(finishScene → startVid)。
 # 旧プレイヤー(タスク132 の ktv.js)は撤去した。sin_box1 は SGCITY に入れない(地図・チェックモードの場所・SIN_IDS・保存・進行・日に入らない)。登場順(play_order)にだけ、受付のすぐ後ろに置く
@@ -406,6 +406,12 @@ SGDEP = [
  place('sgcheck', 'チェックイン', 'info', 24, 16, '🎫', ['チェックイン・カウンター', '世界一周航空券と、預ける荷物'], ['sin_dep_checkin1'], seq=1),
  place('sgboard', '出発案内', 'hall', 72, 46, '📋', ['出発案内板', 'バンコク行きのゲートを探す'], ['sin_dep_board1'], seq=1),
  place('sggate', '搭乗口の保安検査', 'info', 28, 78, '🛃', ['搭乗口の保安検査', 'パソコン・水筒・ポケット'], ['sin_dep_gate1'], seq=1)]
+# 2026-12-19 シンガポール増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は sin_vol_data.py の sin_x_*
+SGXOPT = [
+ place('sggarden', '巨大な木', 'hall', 30, 30, '🌳', ['ガーデンズ・バイ・ザ・ベイ', '巨大な木・霧のドーム・光と音楽のショー'], ['sin_x_supertree', 'sin_x_cloud', 'sin_x_rhapsody'], seq=1),
+ place('sgsentosa', 'セントーサ', 'hall', 50, 30, '🚡', ['セントーサ島', 'ロープウェイで渡る・ゴンドラの中・浜辺のシャトル'], ['sin_x_cable_ticket', 'sin_x_cable_ride', 'sin_x_sentosa_beach'], seq=1),
+ place('sgkatong', 'カトン', 'hall', 70, 30, '🏘️', ['カトンの色とりどりの家', 'MRTで行く・家の写真・スプーンで食べるラクサ'], ['sin_x_mrt_ride', 'sin_x_katong'], seq=1),
+ place('sgjewel', '蝶と滝', 'info', 82, 72, '💧', ['空港の蝶の庭と、ジュエルの滝', '出発の前に、花と蝶、そして滝を見に行く'], ['sin_x_dep_butterfly', 'sin_x_dep_jewel'], seq=1)]   # 滝は出発の締め(2回目)
 SIN_IDS = [i for p in SGARR + SGCITY + SGDEP for i in p['v']]   # sin_box1 は場所に入っていないので、「かいわ n / N」の数・保存の記録に入らない(タスク176・178)
 ORDER_GROUPS['sin'] = [('arr', SGARR), ('city', SGCITY + SGROOM), ('dep', SGDEP)]   # 登場順だけ: 受付(sin_ktv1)のすぐ後ろに部屋(sin_box1)
 # ニューヨーク(タスク100 到着4場面＋街3場面＋出発3場面)。到着は飛行機(JFK)で米国の入国審査(CBP)あり。出発はホノルル行きの国内線(出国審査なし)。
@@ -1419,6 +1425,26 @@ SP.sg_front={pitch:1.08,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]
 SP.sg_check={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_board={pitch:1.04,m:[[trav({hair:'cap'}),P(5,{o:'#1f3a6a',p:'#2b2b33',h:'#3b2a1f'})]]};
 SP.sg_gate={pitch:1.0,m:[[trav({hair:'cap'}),P(4,{o:'#2a5a3a',p:'#2b2b33',h:'#241a14'})]]};
+/* 2026-12-19 シンガポール増量の話し相手19人(コード描画は保険。絵は art.js の npcS で共通の後ろ姿の絵を借りる。声は英語・ピッチは都市の中で重ならない) */
+SP.sg_laksa={pitch:0.9,m:[[trav({}),P(1,{o:'#c0703a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_kopi={pitch:1.01,m:[[trav({hair:'long'}),P(2,{o:'#2a6a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_table={pitch:0.91,m:[[trav({}),P(3,{o:'#e0a020',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_poser={pitch:1.03,m:[[trav({hair:'long'}),P(4,{o:'#c02a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_night={pitch:0.92,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_rooms={pitch:1.07,m:[[trav({hair:'long'}),P(1,{o:'#1f3a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_porter={pitch:0.93,m:[[trav({}),P(2,{o:'#5a2a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_cko={pitch:1.09,m:[[trav({hair:'long'}),P(3,{o:'#2a7a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_counter={pitch:1.11,m:[[trav({hair:'long'}),P(4,{o:'#8a5a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_gguide={pitch:0.94,m:[[trav({}),P(5,{o:'#6a8ac0',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_dome={pitch:1.12,m:[[trav({hair:'long'}),P(1,{o:'#2a5a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_show={pitch:1.13,m:[[trav({hair:'long'}),P(2,{o:'#d65a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_cable={pitch:0.95,m:[[trav({}),P(3,{o:'#3a7a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_rider={pitch:0.97,m:[[trav({}),P(4,{o:'#c04a7a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_tram={pitch:1.15,m:[[trav({hair:'long'}),P(5,{o:'#2a2a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_commuter={pitch:1.16,m:[[trav({hair:'long'}),P(1,{o:'#e8c020',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_katong={pitch:0.98,m:[[trav({}),P(2,{o:'#2a8a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_bfly={pitch:1.17,m:[[trav({hair:'long'}),P(3,{o:'#3a6ac0',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_jewel={pitch:0.99,m:[[trav({}),P(4,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク153: シンガポール11人の専用絵(作り方 tour-src/art/prep_npc153.py)。png=コード描画の画面用(頭25px)。足もとは139・147と同じ(pcx=228・pby=147。表示の既定値と同じ)。読めないときはドット絵のまま */
 ['guide','lane','cust','mrt','hawk','pass','front','ktv','check','board','gate'].forEach(function(k){SP['sg_'+k].png='n153-'+k;SP['sg_'+k].pcx=228;SP['sg_'+k].pby=147});
 """
@@ -1446,13 +1472,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_GARR=%(arr)s,PLACES_GCITY=%(city)s,PLACES_GDEP=%(dep)s;
+var PLACES_GARR=%(arr)s,PLACES_GCITY=%(city)s,PLACES_GDEP=%(dep)s,PLACES_GXOPT=%(opt)s;
 PLACES_AIR=PLACES_GARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_GARR.concat(PLACES_GCITY,PLACES_GDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_GARR.concat(PLACES_GCITY,PLACES_GDEP,PLACES_GXOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_GARR,b:'🛬 到着',h:'シンガポールに到着<small>入国カード・自動ゲート・税関・MRT</small>',snd:'sin'},
  city:{p:PLACES_GCITY,b:'🏛 街',h:'シンガポールの街<small>ホーカー・マリーナベイ・ホテル</small>',snd:'sin'},
- dep:{p:PLACES_GDEP,b:'🛫 出発',h:'シンガポールから出発<small>チェックインから搭乗口まで</small>',snd:'sin'}};
+ dep:{p:PLACES_GDEP,b:'🛫 出発',h:'シンガポールから出発<small>チェックインから搭乗口まで</small>',snd:'sin'},
+ opt:{p:PLACES_GXOPT,b:'🦁',h:'シンガポールの寄り道<small>巨大な木・セントーサ・カトン・空港の蝶の庭と滝</small>',snd:'sin'}};   /* 2026-12-19 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('singapore');
 """
 
@@ -2933,11 +2960,16 @@ print('missing IPA (sydney):', missing)
 
 # ---------- シンガポール(tour/singapore/index.html。タスク103 到着・街・出発) ----------
 dg = sub('sin_')
-main = MAIN_SIN % dict(dlg=J(frm(dg, 'sin')), sp=SPG, bg=BGS_SIN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SGARR), city=J(SGCITY), dep=J(SGDEP), ids=J(SIN_IDS))
+main = MAIN_SIN % dict(dlg=J(frm(dg, 'sin')), sp=SPG, bg=BGS_SIN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SGARR), city=J(SGCITY), dep=J(SGDEP), opt=J(SGXOPT), ids=J(SIN_IDS))
 # チェックモードのリンク: 前はシドニー(102)、次はバンコク(104)
 main += _rd('check.js', main, 'singapore')
 _GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
-        'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_box1': 'sinbox', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate'}
+        'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_box1': 'sinbox', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate',
+        # 2026-12-19 増量19場面: 新しい背景の絵が届くまで、今の絵(街=sinhawk・sinstreet、ホテルの部屋=sinhotel、空港=sinmrt・sinboard・sincheck)を借りる。必要な背景は報告書 sin-volume-report-v1.md
+        'sin_hawker_laksa': 'sinhawk', 'sin_hawker_kopi': 'sinhawk', 'sin_hawker_tray': 'sinhawk', 'sin_bay_pose': 'sinstreet', 'sin_bay_night': 'sinstreet',
+        'sin_hotel_rooms': 'sinhotel', 'sin_hotel_fridge': 'sinhotel', 'sin_hotel_checkout': 'sinhotel', 'sin_arr_tickets': 'sinmrt', 'sin_x_supertree': 'sinstreet',
+        'sin_x_cloud': 'sinstreet', 'sin_x_rhapsody': 'sinstreet', 'sin_x_cable_ticket': 'sinstreet', 'sin_x_cable_ride': 'sinstreet', 'sin_x_sentosa_beach': 'sinstreet',
+        'sin_x_mrt_ride': 'sinmrt', 'sin_x_katong': 'sinstreet', 'sin_x_dep_butterfly': 'sinboard', 'sin_x_dep_jewel': 'sincheck'}
 main += _rd('box.js').replace('/*BOXDATA*/null', J(box_data.table()))   # タスク176: カラオケボックス(選曲・動画と音源の同期再生・掛け合い)
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
 main += chat_js('sin', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
@@ -2968,7 +3000,15 @@ o = rep(o, "showMap();/*SIN_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#a01c28';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: 国旗の赤
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'singapore');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'singapore', dict(ORDER_GROUPS[OM_CODE['singapore']]))   # タスク198
+# 2026-12-19 シンガポール増量(キングの決まり「会話と場面を合わせる」): 朝だけ・夕方と夜だけの場面は sin_vol_data.TODONLY の時間帯にだけ選ぶ。
+# seq=1 の場所は、ほかの増量した都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前に部屋えらびやチェックアウトが来ない)
+import sin_vol_data
+o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n",
+        "window.TODONLY=" + J(sin_vol_data.TODONLY) + ";\nfunction pickV(pl){\n var ids=pl.v,min=1e9;"
+        "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
+        "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
+        " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+o = onemap_patch(o, 'singapore', dict(ORDER_GROUPS[OM_CODE['singapore']], opt=SGXOPT))   # タスク198・2026-12-19 寄り道 opt
 os.makedirs(os.path.join(ROOT, 'tour', 'singapore'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'singapore', 'index.html'), 'w', encoding='utf-8').write(o)
 print('singapore built', len(o), 'bytes; dialogues', len(dg), 'words', sum(len(v['words']) for v in dg.values()))

@@ -292,6 +292,9 @@ VOL_LAST = VOL_LAST | frozenset(['syd:s_coffee', 'syd:s_pie', 'syd:s_hat', 'syd:
 # 2026-12-18 シドニー増量で分かったこと: VOL_LAST の中は登場順に決めるので、必須の流れに入った新しい話者(差替)が、前の都市の寄り道の話者(例 fra:f_museum)より先に決まり、その声を玉突きで動かしていた。
 # これからの増量の話者は VOL_BATCHES に1組ずつ足す。VOL_LAST のほかの話者をすべて決めたあとに、組の順で決める(前からいる話者の声は1人も動かない)
 VOL_BATCHES = [frozenset(['syd:s_coffee', 'syd:s_pie', 'syd:s_hat', 'syd:s_post', 'syd:s_bfast', 'syd:s_cko', 'syd:s_lounge', 'syd:s_wharf', 'syd:s_guide', 'syd:s_photo', 'syd:s_deck', 'syd:s_stroll', 'syd:s_walker', 'syd:s_market', 'syd:s_astro', 'syd:s_lifeguard', 'syd:s_coast', 'syd:s_chips', 'syd:s_trs'])]
+VOL_LATE = VOL_LATE | frozenset(['sin:sg_laksa', 'sin:sg_kopi', 'sin:sg_table', 'sin:sg_poser', 'sin:sg_night', 'sin:sg_rooms', 'sin:sg_porter', 'sin:sg_cko', 'sin:sg_counter', 'sin:sg_gguide', 'sin:sg_dome', 'sin:sg_show', 'sin:sg_cable', 'sin:sg_rider', 'sin:sg_tram', 'sin:sg_commuter', 'sin:sg_katong', 'sin:sg_bfly', 'sin:sg_jewel'])   # 2026-12-19 シンガポール増量の話し相手19人(声はいちばん最後に決める＝ほかの都市の声を玉突きで変えない)
+VOL_LAST = VOL_LAST | frozenset(['sin:sg_laksa', 'sin:sg_kopi', 'sin:sg_table', 'sin:sg_poser', 'sin:sg_night', 'sin:sg_rooms', 'sin:sg_porter', 'sin:sg_cko', 'sin:sg_counter', 'sin:sg_gguide', 'sin:sg_dome', 'sin:sg_show', 'sin:sg_cable', 'sin:sg_rider', 'sin:sg_tram', 'sin:sg_commuter', 'sin:sg_katong', 'sin:sg_bfly', 'sin:sg_jewel'])
+VOL_BATCHES = VOL_BATCHES + [frozenset(['sin:sg_laksa', 'sin:sg_kopi', 'sin:sg_table', 'sin:sg_poser', 'sin:sg_night', 'sin:sg_rooms', 'sin:sg_porter', 'sin:sg_cko', 'sin:sg_counter', 'sin:sg_gguide', 'sin:sg_dome', 'sin:sg_show', 'sin:sg_cable', 'sin:sg_rider', 'sin:sg_tram', 'sin:sg_commuter', 'sin:sg_katong', 'sin:sg_bfly', 'sin:sg_jewel'])]   # 2026-12-19: シドニーの組のあとに決める
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG

@@ -16,6 +16,7 @@ NPC237 = {'w-back-backpacker': 48, 'w-back-man-thobe': 52, 'w-back-woman-hijab':
           't-backpacker-front': 56, 'o-front-officer-green-passport': 58, 'hgate-staff-st-m': 108, 'hgate-staff-ow-f': 108, 'ca-front': 102, 't-cafe-java': 132,
           'tk-desk-rtw-f': 114, 'hall-sage': 62,
           'o-front-woman-blonde-coat': 112,   # タスク252: main の ARTNHEAD(112)と同じ値。表から漏れていて測定の外だった
+          't-safari-back': 56, 't-backpacker-back': 56, 't-woman-hijab-back': 56, 't-man-dashiki-back': 56, 'ca-back': 109,   # 2026-12-19 シンガポール増量: 話し相手に借りる後ろ姿の絵。前向きの同じ人の絵(t-*-front=56・ca-front-274=114)と同じ形なので、頭も同じ値(art.js の ARTNHEAD と同じ)
           'n144-r_santa': 25}   # タスク252: サンタ(31×45・頭25px幅。整数7倍で描く)。素材の頭の値   # tk-desk-rtw-f は desk_star(h114)と同じ形の青い制服。hall-sage は賢者(帽子の上端〜ひげの下)
 NPC.update(NPC237)
 LO, HI, DY = 1.0, 1.1, 60

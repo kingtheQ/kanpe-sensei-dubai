@@ -20,7 +20,7 @@
 #     ノートパソコンは別のトレイに(第1〜第3)。ポケットを空に。上着・帽子・底の高いくつは脱ぐ。かばんはベルトへ。水筒は空にする(Changi の案内)。
 #     → 出発ターミナルは台詞に出さない(指示書)。第4ターミナルの話(バス移動)は作らない。
 # 台詞に出さないもの(指示書): 航空会社名・便名・未確認の数字(運賃・罰金額・商品の値段・時刻・搭乗口の番号)。数字(0〜9)は1つも入れない。
-#   値段は「看板」と言う。店名は出さない。ホテル名は Mandarin Oriental, Singapore(指示書どおり、フロントの最初の一言だけ)。個人名なし。
+#   値段は「看板」と言う。店名は出さない。ホテル名は The Scarlet Singapore(2026-12-19 キングの決定: 泊まったホテル。フロントの最初の一言だけ。それまでは Mandarin Oriental, Singapore)。個人名なし。
 import window_data as W
 from window_data import star, OT
 
@@ -180,8 +180,8 @@ def add(D):
         id='sin_street1', who='通りすがりの人', bg='sgstreet', sp='sg_pass',
         intro='マリーナベイの遊歩道。目の前にマーライオンがいる。通りがかった人に、写真をお願いする。',
         pairs=[
-            T("Hello! It is a nice evening. The bay looks beautiful tonight.",
-              "こんにちは！いい夕方ですね。今夜は湾がきれいです。",
+            T("Hello! What a view. The bay looks beautiful from here.",
+              "こんにちは！いいながめですね。ここから見る湾はきれいです。",
               "Yes, it is beautiful. Excuse me, could you take our photo?", "ええ、きれいです。すみません、写真を撮ってもらえますか。"),
             T("Certainly! Do you want the Merlion in the photo?",
               "もちろん！マーライオンも入れますか。",
@@ -191,41 +191,41 @@ def add(D):
                [O('merlion', "With the Merlion, please.", "マーライオンでお願いします。", "マーライオン", "🦁",
                   ("Great. Stand a little closer to it. Smile!", "いいですね。もう少し近くに立って。笑って！")),
                 O('sands', "With Marina Bay Sands, please.", "マリーナベイ・サンズでお願いします。", "三つの塔", "🌃",
-                  ("Okay. Stand here. The lights will be behind you.", "わかりました。ここに立って。うしろに灯りが入ります。"))],
+                  ("Okay. Stand here. The three towers will be behind you.", "わかりました。ここに立って。うしろに三つの塔が入ります。"))],
                cards=1, fork={'tw': ['behind']}),
             T("Ready? Say cheese!",
               "いいですか。はい、チーズ！",
-              "Cheese! Thank you. Can you take one more, with the lights?", "チーズ！ありがとう。明かりも入れて、もう一枚お願いできますか。"),
+              "Cheese! Thank you. Can you take one more, with the bay?", "チーズ！ありがとう。湾も入れて、もう一枚お願いできますか。"),
             T("Sure. Here you are. It is a lovely photo. Enjoy Singapore!",
               "いいですよ。どうぞ。すてきな写真です。シンガポールを楽しんで！",
-              "It is perfect. Thank you very much! Have a nice evening.", "完ぺきです。どうもありがとう！すてきな夜を。"),
+              "It is perfect. Thank you very much! Take care.", "完ぺきです。どうもありがとう！お元気で。"),
         ],
         words=[("photo", "写真"), ("bay", "湾"), ("behind", "うしろに"), ("smile", "笑う"), ("one more", "もう一枚")],
         conv=1, flow2=1))
 
     D.append(dict(
         id='sin_hotel1', who='フロントの係', bg='sghotel', sp='sg_front',
-        intro='ホテルのフロント。窓からマリーナベイが見える部屋。係が、てきぱきと手続きしてくれる。',
+        intro='チャイナタウンの坂の上の、小さなホテルのフロント。古い街並みの建物の中は、赤と金の世界。係が、てきぱきと手続きしてくれる。',
         pairs=[
-            T("Good evening. Welcome to Mandarin Oriental, Singapore. Do you have a reservation?",
-              "こんばんは。マンダリン オリエンタル シンガポールへようこそ。ご予約はありますか。",
+            T("Good evening. Welcome to The Scarlet Singapore. Do you have a reservation?",
+              "こんばんは。ザ・スカーレット・シンガポールへようこそ。ご予約はありますか。",
               "Good evening. Yes, we do. We would like to check in, please.", "こんばんは。はい、あります。チェックインをお願いします。"),
             T("Thank you. May I see your passports, please? And please sign here.",
               "ありがとうございます。パスポートを見せていただけますか。そして、こちらにサインをお願いします。",
               "Here are our passports. Where do I sign?", "パスポートです。どこにサインしますか。"),
-            OT("All set. Your room is ready. It looks out over Marina Bay. Would you like help with your bags?",
-               "ありがとうございます。お部屋の準備ができています。マリーナベイが見えるお部屋です。荷物をお運びしましょうか。",
+            OT("All set. Our staff will show you three rooms, and you can choose the one you like. Would you like help with your bags?",
+               "ありがとうございます。スタッフがお部屋を三つお見せしますので、お好きなお部屋をお選びください。荷物をお運びしましょうか。",
                [O('help', "Yes, please. Can you take our bags to the room?", "はい、お願いします。荷物を部屋まで運んでもらえますか。", "運んでもらう", "🧳",
-                  ("Of course. Our porter will bring them up.", "もちろん。ポーターがお部屋まで運びます。")),
+                  ("Of course. Our porter will bring them to the room you choose.", "もちろん。お選びになったお部屋まで、ポーターが運びます。")),
                 O('self', "No, thank you. We can carry them ourselves.", "いいえ、けっこうです。自分たちで運べます。", "自分で運ぶ", "💪",
                   ("No problem. The lifts are just over there.", "大丈夫です。エレベーターはすぐそこです。"))],
                cards=1, fork={'tw': ['bags']}),
-            T("Here is your key card. Is there anything else you need?",
-              "こちらがカードキーです。ほかに必要なものはありますか。",
+            T("You will get your key card after you choose your room. Is there anything else you need?",
+              "カードキーは、お部屋を選んだあとにお渡しします。ほかに必要なものはありますか。",
               "Yes. What time is breakfast tomorrow? And where is it?", "はい。明日の朝食は何時ですか。それと、どこですか。"),
             T("Breakfast is in the restaurant. I will write the time and the place on this card. Enjoy your stay!",
               "朝食はレストランです。時間と場所を、このカードに書いておきます。ご滞在を楽しんで！",
-              "Thank you very much. The view is wonderful.", "どうもありがとうございます。すばらしい眺めですね。"),
+              "Thank you very much. We cannot wait to see the rooms.", "どうもありがとうございます。お部屋を見るのが楽しみです。"),
         ],
         words=[("reservation", "予約"), ("check in", "チェックインする"), ("bags", "荷物"), ("key card", "カードキー"), ("breakfast", "朝食")],
         conv=1, flow2=1))
@@ -344,3 +344,7 @@ def add(D):
         ],
         words=[("security", "保安検査"), ("laptop", "ノートパソコン"), ("tray", "トレイ"), ("liquid", "液体"), ("empty", "空にする")],
         conv=1, flow2=1))
+
+    # 2026-12-19 シンガポール増量(差替8・寄り道11。sin_vol_data.py)
+    import sin_vol_data
+    sin_vol_data.add(D)

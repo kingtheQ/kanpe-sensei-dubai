@@ -775,6 +775,25 @@ SPEAKER_ART = {
     'sin:sg_check': 'n153h114-check',
     'sin:sg_board': 'n153h56-board',
     'sin:sg_gate': 'n153h56-gate',
+    'sin:sg_laksa': 't-man-dashiki-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_kopi': 't-woman-hijab-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_table': 't-backpacker-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_poser': 't-woman-hijab-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_night': 't-safari-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_rooms': 'ca-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_porter': 't-man-dashiki-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_cko': 'ca-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_counter': 'ca-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_gguide': 't-safari-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_dome': 'ca-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_show': 't-woman-hijab-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_cable': 't-backpacker-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_rider': 't-backpacker-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_tram': 'ca-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_commuter': 't-woman-hijab-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_katong': 't-man-dashiki-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_bfly': 'ca-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
+    'sin:sg_jewel': 't-safari-back',   # 2026-12-19 シンガポール増量(絵が届くまで共通の後ろ姿の絵を借りる)
     # タスク147: ニューヨーク10人の専用絵(汎用PNGから差し替え)
     'nyc:n_cbp': 'n147h56-cbp',
     'nyc:n_cab': 'n1218h118-n_cab',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
@@ -984,6 +1003,25 @@ SPEAKER_CODE = {
     'syd:s_coast': ('f', 'v'),
     'syd:s_chips': ('m', 'v'),
     'syd:s_trs': ('f', 'v'),
+    'sin:sg_laksa': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_kopi': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_table': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_poser': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_night': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_rooms': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_porter': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_cko': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_counter': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_gguide': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_dome': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_show': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_cable': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_rider': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_tram': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_commuter': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_katong': ('m', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_bfly': ('f', 'v'),   # 2026-12-19 シンガポール増量
+    'sin:sg_jewel': ('m', 'v'),   # 2026-12-19 シンガポール増量
     'hnl:h_mala': ('f', 'v'),
     'hnl:h_poke': ('m', 'v'),
     'hnl:h_mart': ('f', 'v'),
