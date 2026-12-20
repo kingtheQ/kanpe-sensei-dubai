@@ -67,5 +67,8 @@ names += [(p['id'], p['name']) for c in apt_data.CODES for p in apt_data.city(c)
 BAD = r'めぐり|に会う|に着く|アプリ|^夜景$|静かな夜|^フレド$|切符$|払い戻し$|払いもどし$|返却$|へ$|^サファリ$|^タクシー$|二階建てバス|^トナカイ$|^ゴスペル$|^搭乗$|をえらぶ|^達人賢者$|ホテルの夜|ホテルの朝|ゲートの変更|ホームの変更|出発前の遅れ|最終案内|早口の係員|ターミナルの変更|ジュエルで荷物|保安検査の列'
 bad = [(i, n) for i, n in names if re.search(BAD, n)]
 chk('M3 地図の札に場所でない名前を使わない(出来事・行動・時間・乗り物の種類だけの名前)', not bad, bad)
+ny = rd('tour/newyork/index.html')
+chk('P1 女神の▶の画面(ハブ nyliberty)は完成背景 ART.nvpier(nyc-liberty-pier.png)', "if(h==='nyliberty')return'nvpier'" in ny and "ART.nvpier={bg:'nyc-liberty-pier.png'" in ny)
+chk('P1 nvpier はほかの場面に使わない(_NID に入れない)', not re.search(r"'nyc_\w+': 'nvpier'", b))
 print('\n%s: %d 件の NG' % ('NG' if ng else 'ALL OK', len(ng)))
 sys.exit(1 if ng else 0)

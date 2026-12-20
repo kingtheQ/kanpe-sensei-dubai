@@ -40,6 +40,7 @@ with sync_playwright() as pw:
             pg.goto(base + '/tour/newyork/index.html?check=1'); pg.wait_for_timeout(1500)
             pg.evaluate("()=>{__T.save.seen={};__T.enterHub(__T.PBY.nyliberty)}"); pg.wait_for_timeout(800)
             pg.screenshot(path=os.path.join(OUT, key + '_hub.png'))
+            pier = pg.evaluate("()=>({show:typeof ARTSHOW!=='undefined'?ARTSHOW:null,fail:typeof ARTFAIL!=='undefined'?!!ARTFAIL.nvpier:null,img:[].some.call(performance.getEntriesByType('resource'),function(r){return /nyc-liberty-pier\\.png/.test(r.name)})})")   # 2026-12-21 女神の▶の背景は nyc-liberty-pier.png
             ok = pg.evaluate("(l)=>{var b=[].filter.call(document.querySelectorAll('button.dq'),function(x){return x.textContent.indexOf(l)>=0})[0];if(!b)return false;b.click();return true}", label)
             pg.wait_for_timeout(1500)
             try: pg.click('.btn.go', timeout=2500)
@@ -64,7 +65,7 @@ with sync_playwright() as pw:
                 if same > 150: break
             pg.screenshot(path=os.path.join(OUT, key + '_end.png'))
             plog = pg.evaluate("()=>{try{return JSON.parse(localStorage.getItem('kanpe-pron-v1')||'[]').filter(function(r){return /liberty/.test(r.v)}).map(function(r){return r.ok+'/'+r.n+' ['+r.hd+'] miss='+JSON.stringify(r.miss)})}catch(e){return [String(e)]}}")
-            res[key] = dict(plog=plog, menu_clicked=ok, done=done, last=st, errs=errs + pg.evaluate("()=>window.__errs"), timeline=tl)
+            res[key] = dict(pier=pier, plog=plog, menu_clicked=ok, done=done, last=st, errs=errs + pg.evaluate("()=>window.__errs"), timeline=tl)
             print(key, 'done=%s' % done, 'last=', json.dumps(st, ensure_ascii=False), 'errs=', errs[:5], flush=True)
             ctx.close()
     # ゴスペル: 会話のあと歌の▶が出て、曲を選ぶと歌詞が色づけされる
@@ -116,6 +117,8 @@ for k in ['nyc_x_liberty_ferry_m0', 'nyc_x_liberty_ferry_m1', 'nyc_x_liberty_isl
     v = res[k]
     pe = [e for e in v['errs'] if not e.startswith('console:')]
     chk('F %s: 地図の▶から入り、最後まで進んで地図へ戻る(ページのエラーなし)' % k, v['menu_clicked'] and v['done'] and not pe, (v['last'], pe[:2]))
+pr = res['nyc_x_liberty_ferry_m0']['pier']
+chk('P 女神の▶の画面に完成背景 nyc-liberty-pier.png が出る(読みこみ済み・失敗なし)', pr.get('show') == 1 and pr.get('fail') is False and pr.get('img'), pr)
 fr = res['nyc_x_liberty_ferry_m1'].get('plog') or []
 t2 = [x for x in fr if 'everyday' in x]
 chk('F フェリーの2番目の番: 「everyday」と1語で聞こえても全部合格(6/6)', t2 and all(x.startswith('6/6') for x in t2), t2[:3])

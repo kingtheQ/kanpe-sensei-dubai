@@ -5723,7 +5723,7 @@ BGS.nyhotel=function(){nFlat('#d9c8ae','#f0ede6','HOTEL')};
 BGS.nyboard=function(){nFlat('#e9e9ec','#4a4c58','DEPARTURES')};
 BGS.nyticket=function(){nFlat('#e9e9ec','#4a4c58','CHECK-IN')};
 BGS.nygate=function(){nFlat('#e9e9ec','#4a4c58','SECURITY CHECK')};
-BGS.nyliberty=function(){nFlat('#9fc8ea','#a8a094','STATUE OF LIBERTY')};   /* 2026-12-18 増量: 自由の女神の▶選択画面(実画はまだ無い。報告書の背景一覧) */
+BGS.nyliberty=function(){nFlat('#9fc8ea','#a8a094','STATUE OF LIBERTY')};   /* 2026-12-18 増量: 自由の女神の▶選択画面。2026-12-21 から実画は ART.nvpier(nyc-liberty-pier.png)。これは絵が読めないときの保険 */
 
 
 /* 世界マップの「いま いる 空港」を合わせる(クリアは変えない) */
@@ -8257,7 +8257,7 @@ ART.lstax={bg:'lis-airport-taxfree.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 /* 2026-12-18 ニューヨーク21場面の完成背景(キング作成 newyork-art-pack-20261218。無加工・webp→png の可逆変換)と、話し相手20人の専用の絵(n1218h<頭px>-<話者>。tour-src/art/prep_nyc_chars1218.py)。
    数値は tour-src/art/gen_nyc_art1218.py の1か所(このブロックはそこから作る)。ふたりは後ろ姿(hall-*-back)・足もとは背景ごとの床の線 by・倍率は ARTBG253。
    話し相手は立つ人(足もとはふたりより60px奥=タスク254)か、カウンター・売り台・座席の向こう(clerk。頭は118px)。
-   nvpizza = トランプタワー1階のカフェ席(豆キング=ふたりを小さく出す・席の高さ clipY で下を切って座って見せる)。nvskate = スケート場(skate.js のミニゲームの背景・人物の登録)。nvpier = 対応する場面の指定が無い背景 */
+   nvpizza = トランプタワー1階のカフェ席(豆キング=ふたりを小さく出す・席の高さ clipY で下を切って座って見せる)。nvskate = スケート場(skate.js のミニゲームの背景・人物の登録)。nvpier = 自由の女神の▶選択画面(ハブ nyliberty。場面ではないので _NID ではなく artIdFor の S.hub で選ぶ) */
 ART.nvtaxi={bg:'nyc-taxi.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:925},king:{n:'hall-king-back',x:840,by:925},clerk:{x:1200,top:610,clip:800,zs:{n_cab: 1.053}},npcS:{n_cab:'n1218h118-n_cab'},bubble:{x:1200,y:528}}};
 ART.nvbagel={bg:'nyc-bagel.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:945},king:{n:'hall-king-back',x:560,by:945},clerk:{x:1130,top:600,clip:790,zs:{n_bagel: 1.0}},npcS:{n_bagel:'n1218h118-n_bagel'},bubble:{x:1130,y:518}}};
 ART.nvbell={bg:'nyc-hotel-front.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:925},king:{n:'hall-king-back',x:660,by:925},npcS:{n_bell:{n:'n1218h170-n_bell',x:1100,by:865,sw:158}}}};
@@ -8740,7 +8740,7 @@ var ARTBG253={
  'nyc-airport-info.png':{f:1,w:'2026-12-18 完成背景。案内所のカウンター(高さ約180px)に対して 0.61倍'},
  'nyc-airport-gate.png':{f:1,w:'2026-12-18 完成背景。待合の椅子の座面(高さ約100px)に対して 0.34倍(範囲 0.15〜0.35)'},
  'nyc-skate-rink.png':{f:1,w:'2026-12-18 完成背景。氷の上は基準になる物が無い。リンクの壁(高さ約50px)。スケートの寄り道は skate.js(豆キング)で遊ぶ。この ART は絵と人物の登録のため(場面の入口ではない)'},
- 'nyc-liberty-pier.png':{f:1,w:'2026-12-18 完成背景。船着き場の手すり(高さ約150px)に対して 0.51倍。対応する場面の指定が無い背景(キング判断待ち。人物は無し)'},
+ 'nyc-liberty-pier.png':{f:1,w:'2026-12-18 完成背景。船着き場の手すり(高さ約150px)に対して 0.51倍。自由の女神の▶選択画面(ハブ nyliberty。2026-12-21 キング「差しかえる」)の背景。人物は無し'},
  'nyc-pizza.png':{w:'2026-12-18 完成背景。トランプタワー1階の豆キングの場面(ARTSZ252.exempt)。テーブル(高さ約80px)に対して、立つと約1.9倍の小さい姿'},
 /*NYC1218-BG-END*/
 /*SYD1219-BG*/
@@ -8865,7 +8865,7 @@ var ARTPOS253={
   if(c.people){c.people=c.people.map(function(q){return Object.assign({},q)});c.people.forEach(function(q){q.s253=0;sc(q,f)})}   /* 背景の人(z)も同じ倍率 */
   c.cz253=f}
  ART253SC=art253})();   /* 友達の場面(chat.js frArt)で写した設定にも使う */
-function artIdFor(S){var v=String(S&&S.vid||''),m={"nyc_immig1": "nycimm", "nyc_bag1": "nycbag", "nyc_customs1": "nyccust", "nyc_taxi1": "nyctaxi", "nyc_cafe1": "nyccafe", "nyc_shop1": "nycshop", "nyc_hotel1": "nychotel", "nyc_dep_board1": "nycboard", "nyc_dep_ticket1": "nycticket", "nyc_dep_gate1": "nycgate", "nyc_taxi_ride": "nvtaxi", "nyc_bagel": "nvbagel", "nyc_pizza": "nvpizza", "nyc_hotel_edison": "nvbell", "nyc_hotel_breakfast": "nvbrk", "nyc_hotel_checkout": "nvout", "nyc_x_aladdin_lottery": "nvusher", "nyc_x_aladdin_win": "nvbox", "nyc_x_gospel": "nvgospel", "nyc_x_library_lions": "nvlions", "nyc_x_library_pooh": "nvpooh", "nyc_x_liberty_ferry": "nvferry", "nyc_x_liberty_island": "nvisland", "nyc_x_brooklyn_bridge": "nvbridge", "nyc_x_night_skyline": "nvnight", "nyc_x_central_park": "nvpark", "nyc_x_whisper": "nvwhisper", "nyc_x_arr_welcome": "nvwelcome", "nyc_x_dep_group": "nvgate"};return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}
+function artIdFor(S){var v=String(S&&S.vid||''),m={"nyc_immig1": "nycimm", "nyc_bag1": "nycbag", "nyc_customs1": "nyccust", "nyc_taxi1": "nyctaxi", "nyc_cafe1": "nyccafe", "nyc_shop1": "nycshop", "nyc_hotel1": "nychotel", "nyc_dep_board1": "nycboard", "nyc_dep_ticket1": "nycticket", "nyc_dep_gate1": "nycgate", "nyc_taxi_ride": "nvtaxi", "nyc_bagel": "nvbagel", "nyc_pizza": "nvpizza", "nyc_hotel_edison": "nvbell", "nyc_hotel_breakfast": "nvbrk", "nyc_hotel_checkout": "nvout", "nyc_x_aladdin_lottery": "nvusher", "nyc_x_aladdin_win": "nvbox", "nyc_x_gospel": "nvgospel", "nyc_x_library_lions": "nvlions", "nyc_x_library_pooh": "nvpooh", "nyc_x_liberty_ferry": "nvferry", "nyc_x_liberty_island": "nvisland", "nyc_x_brooklyn_bridge": "nvbridge", "nyc_x_night_skyline": "nvnight", "nyc_x_central_park": "nvpark", "nyc_x_whisper": "nvwhisper", "nyc_x_arr_welcome": "nvwelcome", "nyc_x_dep_group": "nvgate"};if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='nyliberty')return'nvpier';return null}
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){return(S&&S.d&&S.d.dream&&ART.dream)?'dream':o(S)}})();   /* タスク229: 夢の場面(dream_1)は、どの都市のページでも夢の広間の絵 */
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
