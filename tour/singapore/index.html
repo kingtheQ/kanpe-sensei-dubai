@@ -4136,6 +4136,7 @@ function normHeard134(tg,hd,hown){
   if(TY134[hd[j]]&&mvTeen[TY134[hd[j]]]){hd[j]=TY134[hd[j]];continue}
   if(TEENSTEM134[hd[j]]&&hd[j+1]==='teen'&&mvTeen[TEENSTEM134[hd[j]]]){hd[j]=TEENSTEM134[hd[j]];hd.splice(j+1,1);hown.splice(j+1,1)}}}
 /* tgToks: 画面に出ている単語(句読点つき) / heardText: 聞こえた文字 → 単語ごとの結果 */
+function splitJoined1220(tg,hd,hown){var j,i,w;for(j=hd.length-1;j>=0;j--){w=hd[j];if(tg.indexOf(w)>=0)continue;for(i=0;i+1<tg.length;i++){if(tg[i]+tg[i+1]===w){hd.splice(j,1,tg[i],tg[i+1]);hown.splice(j,1,hown[j],hown[j]);break}}}}
 function analyze(tgToks,heardText){
  var tg=[],own=[],i;
  tgToks.forEach(function(t,q){expandTok(t).forEach(function(w){tg.push(w);own.push(q)})});
@@ -4143,7 +4144,7 @@ function analyze(tgToks,heardText){
  var tc={};tgToks.forEach(function(t){var key=String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9']/g,'');if(key.indexOf("'")>0&&CT[key])tc[key.replace(/'/g,'')]=CT[key]});
  var rawH=String(heardText||'').trim().split(/\s+/).filter(Boolean),hd=[],hown=[];
  rawH.forEach(function(t,j){var e=expandTok(t);if(e.length===1&&tc[e[0]])e=tc[e[0]];e.forEach(function(w){hd.push(w);hown.push(j)})});
- normHeard134(tg,hd,hown);
+ splitJoined1220(tg,hd,hown);normHeard134(tg,hd,hown);
  var al=alignWords(tg,hd),parts=tgToks.map(function(){return []});
  al.t.forEach(function(r,q){parts[own[q]].push({w:tg[q],ok:r.ok,hj:r.hj})});
  var words=[],n=0,okN=0;

@@ -8,7 +8,7 @@ from apt_kit import Kit
 K = Kit('rvn')
 
 PLACES = [
-    dict(id='rvnapt1', name='空港の外と街へ', ico='🚌', side='arr', parent='rlobby', x=91, y=19, anchor='ロヴァニエミ空港',
+    dict(id='rvnapt1', name='空港の外', ico='🚌', side='arr', parent='rlobby', x=91, y=19, anchor='ロヴァニエミ空港',
          tip=['ATM・あたたかい待合い・空港バス', '空港のサービスと、街への行き方'],
          v=['rvn_x_apt_atm', 'rvn_x_apt_warm', 'rvn_x_apt_express']),
     dict(id='rvnapt2', name='出発前の遅れ', ico='⏰', side='dep', parent='rgate', x=88, y=12, anchor='ロヴァニエミ空港',

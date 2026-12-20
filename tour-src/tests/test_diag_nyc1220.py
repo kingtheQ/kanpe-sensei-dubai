@@ -59,7 +59,8 @@ with sync_playwright() as pw:
                 if st['view'] == 'map': done = True; break
                 if same > 150: break
             pg.screenshot(path=os.path.join(OUT, key + '_end.png'))
-            res[key] = dict(menu_clicked=ok, done=done, last=st, errs=errs + pg.evaluate("()=>window.__errs"), timeline=tl)
+            plog = pg.evaluate("()=>{try{return JSON.parse(localStorage.getItem('kanpe-pron-v1')||'[]').filter(function(r){return /liberty/.test(r.v)}).map(function(r){return r.ok+'/'+r.n+' ['+r.hd+'] miss='+JSON.stringify(r.miss)})}catch(e){return [String(e)]}}")
+            res[key] = dict(plog=plog, menu_clicked=ok, done=done, last=st, errs=errs + pg.evaluate("()=>window.__errs"), timeline=tl)
             print(key, 'done=%s' % done, 'last=', json.dumps(st, ensure_ascii=False), 'errs=', errs[:5], flush=True)
             ctx.close()
     # ゴスペル: 会話のあと歌の▶が出て、曲を選ぶと歌詞が色づけされる
@@ -94,6 +95,8 @@ with sync_playwright() as pw:
     br.close()
 json.dump(res, open(os.path.join(OUT, 'diag.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 # CI のログには最後の15行しか残らないので、1件1行にまとめる
+for k, v in res.items():
+    if v.get('plog'): print('PLOG', k, ' || '.join(v['plog'])[:1500])
 for k, v in res.items():
     seq = []
     for st in v['timeline']:

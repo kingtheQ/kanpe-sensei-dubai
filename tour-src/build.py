@@ -236,7 +236,7 @@ ACITY = [
  place('ahotel', 'ホテル', 'hotel', 30, 74, '🏨', ['ホテル', 'チェックイン・朝食・チェックアウト'], ['ath_hotel1', 'ath_hotel2', 'ath_hotel3'], seq=1)]   # 2026-12-16 ボリューム増量: 2回目=朝食・3回目=チェックアウト(1回目は今のまま)
 ADEP = [
  place('acheck', 'チェックイン', 'info', 82, 51, '🎫', ['チェックイン', '荷物と席・早めに審査へ'], ['ath_checkin1'], seq=1),
- place('adepimm', '保安検査の列', 'info', 53, 70, '🛃', ['保安検査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
+ place('adepimm', '保安検査', 'info', 53, 70, '🛃', ['保安検査の列', '出発30分前・優先をたのむ'], ['ath_depimmig1'], seq=1),
  place('agate', '搭乗口', 'hall', 83, 80, '🛫', ['搭乗口', '時刻と搭乗口の変更を確かめる'], ['ath_gate1'], seq=1)]
 ATH_IDS = [i for p in AARR + ACITY + ADEP for i in p['v']]
 # 2026-12-16 ボリューム増量(+13件): 地図の寄り道(onemap_data の branch)。ATH_IDS(「n / 全部」の数え)・到着/街/出発の完了条件・旅の骨組み(trip.js の GROUPS・REQ210)には入れない。
@@ -2336,6 +2336,10 @@ def ja223_patches(o):
 
 
 def common(o, tz):
+    # ---- 2026-12-20(ニューヨークのフェリーで先に進めない件): 音声認識は「every day」を「everyday」と1語で返すことが多い。
+    #      カンペの隣どうしの2語をつなげた1語が聞こえたら、2語として数える(everyday・anymore・maybe・cannot・into など)。聞こえた語がカンペにそのままあるときは分けない ----
+    o = rep(o, "function analyze(tgToks,heardText){", "function splitJoined1220(tg,hd,hown){var j,i,w;for(j=hd.length-1;j>=0;j--){w=hd[j];if(tg.indexOf(w)>=0)continue;for(i=0;i+1<tg.length;i++){if(tg[i]+tg[i+1]===w){hd.splice(j,1,tg[i],tg[i+1]);hown.splice(j,1,hown[j],hown[j]);break}}}}\nfunction analyze(tgToks,heardText){")
+    o = rep(o, " normHeard134(tg,hd,hown);\n var al=alignWords(tg,hd)", " splitJoined1220(tg,hd,hown);normHeard134(tg,hd,hown);\n var al=alignWords(tg,hd)")
     # ---- タスク231: マップの音楽の部品(メロディ・低音・楽器)を全ページの Snd に入れる。都市の K は MM231.k で作る ----
     o = rep(o, KBASE, KBASE + MM231.js() + MM1218.js())
     # ---- 2026-12-17: 移動音(タクシー・電車・路面電車・バス・船・歩き)。環境音(amb236)とは別の層。部品は movesnd.js(Snd の中に入れ、Snd.move で使う) ----
