@@ -311,6 +311,25 @@ def _gender(key):
     return r[0] if r else None
 
 
+# 2026-12-20 キング「(バンコクの空港の)タクシーと空港電車は外して」: 地図の乗り場はパタヤ行きのバスだけになり、
+# bkk_taxi1・bkk_rail1 は旅の並び(chain)から外れた(データと話者は残す)。声は並びから決めるので、そのままだと
+# バンコクの話者11人の声が玉突きで変わる。声を決めるときだけ、外す前と同じ位置(bkk_arr_bus のすぐ後ろ)に戻して、
+# だれの声も変えない。
+VOICE_KEEP_AFTER = {'bkk_arr_bus': ['bkk_taxi1', 'bkk_rail1']}
+
+
+def _keep_voice_order(chain, isolated):
+    placed = set(v for v, _ in chain)
+    out = []
+    for vid, g in chain:
+        out.append((vid, g))
+        for x in VOICE_KEEP_AFTER.get(vid, []):
+            if x not in placed and x in isolated:
+                out.append((x, g)); placed.add(x)
+    return out, [v for v in isolated if v not in placed]
+
+
+
 def build_map(D, table=None, sp_info=None, order=None):
     """話者 → 声 の対応表を作る(v2)。返す: (map, report)
        map:    {'国:話者ID': 声名, 'lulu': 声名, 'eikai_teacher': 声名, 'sage': 声名, 'fr_<国>': 声名 ...}（声が決まった話者だけ）
@@ -319,6 +338,7 @@ def build_map(D, table=None, sp_info=None, order=None):
     import speaker_gender as SG
     table = table or parse_table()
     chain, isolated = order if order else load_order()
+    chain, isolated = _keep_voice_order(chain, isolated)
     spk = speakers_of(D)
     sp_info = sp_info or load_sp_info()
     for extra, vid in SPECIAL_NBO:
