@@ -256,5 +256,10 @@ chk('10 配車アプリ(Grab)は街の小回り(空港ではなく、街の背�
 chk('10 ピンクのガネーシャだけ「時間がかかる遠出」・パタヤは遠出ではない(ホテルの町)', '時間がかかる' in [l for l in b.split('\n') if "place('kganesha'" in l][0] and "place('kpattaya', 'パタヤ'," in b and 'パタヤ(遠出)' not in b)
 chk('10 空港のバスの係は後ろ姿の絵(到着の背景の npcS)・声は英語', SG.SPEAKER_ART.get('bkk:b_pbus', '').endswith('-back') and re.search(r"b_pbus:\{n:'ca-back'", [l for l in art.split('\n') if l.startswith('ART.bkktaxi=')][0]) is not None
     and str(az.get('bkk:b_pbus', '')).startswith('en-'))
+# 外したタクシーと空港電車: 声は外す前のまま(声を決める並びにだけ残す)・点検モードの変更点チェックは「直接は開けない」
+import voice_data as _VD
+chk('10 声: 外したタクシーと空港電車は、声を決める並びでバスのすぐ後ろに残す(ほかの話者の声が玉突きで変わらない)', _VD.VOICE_KEEP_AFTER.get('bkk_arr_bus') == ['bkk_taxi1', 'bkk_rail1'])
+_c149 = rd('tour-src/chk149_data.js')
+chk('10 点検モードの変更点チェック: タクシーと空港電車の行は「直接は開けない」(k none と理由)', all(re.search(r'\{"v":"%s"[^}]*"k":"none","why":"[^"]*外して' % v, _c149) for v in ['bkk_taxi1', 'bkk_rail1']))
 print('\n失敗 %d件 %s' % (len(ng), ng))
 sys.exit(1 if ng else 0)
