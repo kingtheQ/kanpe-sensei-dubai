@@ -251,7 +251,7 @@ chk('10 ホテルはパタヤだけ(キッチン付きの部屋・ホテル名�
     and not re.search(r'avani|chao phraya|river view|rooftop|skytrain|shuttle boat', H))
 allbkk = ' '.join(json.dumps(x.get('pairs'), ensure_ascii=False) for x in data.D if x['id'].startswith('bkk_')).lower()
 chk('10 バンコクの台詞のどこにも前のホテル名(Avani)がない', 'avani' not in allbkk)
-chk('10 配車アプリ(Grab)は街の小回り(空港ではなく、街の背景・ちょっとの移動・渋滞の運転手)', amap.get('bkk_x_arr_grab') == 'bkkcafe' and 'short ride' in T('bkk_x_arr_grab') and 'every day, the same' in T('bkk_x_arr_grab')
+chk('10 配車アプリ(Grab)は街の小回り(空港ではなく、街の移動・ちょっとの移動・渋滞の運転手。背景は2026-12-20 v4 のGrab車内 ptygrab)', amap.get('bkk_x_arr_grab') == 'ptygrab' and 'short ride' in T('bkk_x_arr_grab') and 'every day, the same' in T('bkk_x_arr_grab')
     and 'Grab' in D['bkk_street1']['intro'] and 'Grab' in [l for l in b.split('\n') if "place('kgrab'" in l][0])
 chk('10 ピンクのガネーシャだけ「時間がかかる遠出」・パタヤは遠出ではない(ホテルの町)', '時間がかかる' in [l for l in b.split('\n') if "place('kganesha'" in l][0] and "place('kpattaya', 'パタヤ'," in b and 'パタヤ(遠出)' not in b)
 chk('10 空港のバスの係は後ろ姿の絵(到着の背景の npcS)・声は英語', SG.SPEAKER_ART.get('bkk:b_pbus', '').endswith('-back') and re.search(r"b_pbus:\{n:'ca-back'", [l for l in art.split('\n') if l.startswith('ART.bkktaxi=')][0]) is not None

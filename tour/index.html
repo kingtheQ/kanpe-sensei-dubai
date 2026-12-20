@@ -8842,6 +8842,12 @@ ART.gvbfly={bg:'sin-butterfly-garden.png',mode:'wide',dep:{lulu:{n:'hall-lulu-ba
 ART.gvjewel={bg:'sin-jewel-bg-dark.png',mode:'wide',ovl:[{k:'vortex',img:'sin-jewel-waterfall-overlay.png',x:0,y:0,bx:448,by:224,bw:644,bh:604,per:18,over:0}],dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:560,by:905},npcS:{sg_jewel:{n:'n1220h154-sg_jewel',x:1180,by:845,sw:121}}}};
 ART.gvtix={bg:'sin-airport-counter.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:560,by:905},clerk:{x:1150,top:395,clip:585,zs:{sg_counter: 0.909}},npcS:{sg_counter:'n1220h118-sg_counter'},bubble:{x:1150,y:313}}};
 /*SIN1220-END*/
+/*PTY1220*/
+/* 2026-12-20 パタヤ素材パック v4(キング作成 pattaya-art-pack-20261220-v4)のGrab車内 pty-grab-car(1536×960。無加工・webp→png の可逆変換。実写真を下絵に描き直した後部座席から見た車内)。
+   前席シートは左1/4・窓とドア内張りが右。ふたり(ルル左・キング右)は後部ベンチ座面(y約800〜960の黒い帯)の右中央の空き(x約600〜1350・belt の赤いバックルは x1090〜1180)に、後ろ姿(hall-*-back)で通常の大きさ(f 1.0)で座る=足もとはベンチ座面の帯の中。
+   運転手(b_grab)は左の前席にいる: 前席ヘッドレストの上に頭と肩だけ出す(clerk 方式。後ろ姿の絵)。場面は bkk_x_arr_grab(build.py _BID)。 */
+ART.ptygrab={bg:'pty-grab-car.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:830,by:905},king:{n:'hall-king-back',x:966,by:905},clerk:{x:290,top:96,clip:198,zs:{b_grab:2.6}},npcS:{b_grab:'t-man-dashiki-back'},bubble:{x:420,y:150}}};
+/*PTY1220-END*/
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -9285,6 +9291,9 @@ var ARTBG253={
  'sin-jewel-bg-dark.png':{f:1,w:'2026-12-20 完成背景。ジュエルの滝。床(y805〜)に立つ。滝の池のふち(x415〜1120・y700〜830)には重ならない。滝は別素材で色が変わる(ovl vortex)'},
  'sin-airport-counter.png':{f:1.1,w:'2026-12-20 完成背景。旅行カウンター(高さ約225px)に対して 0.70倍。床は y810〜960'},
 /*SIN1220-BG-END*/
+/*PTY1220-BG*/
+ 'pty-grab-car.png':{f:1,w:'2026-12-20 完成背景(v4)。後部ベンチ座面(y約800〜960)の右中央の空きに座る。窓・ドア内張りに対して通常の大きさ 1.0倍(座面の帯の高さ約160pxに足もとが入る)。前席シートは左側。ドア内張りの取っ手(x1070〜1170・y570〜595)とシートベルトのバックル(x1090〜1180・y770〜830)には重ならない'},
+/*PTY1220-BG-END*/
  'zur-lobby.png':{f:1.1,w:'2026-12-17 完成背景。フロントのカウンター(高さ約275px)に対して小さい(カウンター÷キング=0.84。範囲 0.45〜0.80 をわずかに超える例外。倍率は係員の頭の上限 1.1)'},
  'zur-lindenhof.png':{f:0.8,w:'2026-12-17 完成背景。丘の石の手すり壁(高さ約110px)に対して大きい(壁÷キング=0.47)'},
  'zur-grossmunster.png':{f:0.85,w:'2026-12-17 完成背景。広場の街灯・木に対して大きい(ほかの通りと同じ 0.85。チューリッヒの通りの倍率)'},
