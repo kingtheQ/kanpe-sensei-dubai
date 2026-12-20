@@ -6,31 +6,31 @@ on:
 permissions:
   contents: write
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      m: ${{ steps.m.outputs.m }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: m
+        shell: bash
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          ALL = [{"page": "tour", "part": "1/4"}, {"page": "tour", "part": "2/4"}, {"page": "tour", "part": "3/4"}, {"page": "tour", "part": "4/4"}, {"page": "doha", "part": "1/1"}, {"page": "rovaniemi", "part": "1/1"}, {"page": "athens", "part": "1/1"}, {"page": "rome", "part": "1/1"}, {"page": "zurich", "part": "1/1"}, {"page": "frankfurt", "part": "1/1"}, {"page": "london", "part": "1/1"}, {"page": "lisbon", "part": "1/1"}, {"page": "newyork", "part": "1/1"}, {"page": "honolulu", "part": "1/1"}, {"page": "sydney", "part": "1/1"}, {"page": "singapore", "part": "1/1"}, {"page": "bangkok", "part": "1/1"}, {"page": "first10", "part": "1/1"}]
+          only = json.load(open('tour-src/tests/night1220_cfg.json')).get('only') or []
+          sel = [x for x in ALL if not only or x['page'] in only]
+          print('m=' + json.dumps({'include': sel}))
+          PY
   walk:
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - {page: tour, part: 1/4}
-          - {page: tour, part: 2/4}
-          - {page: tour, part: 3/4}
-          - {page: tour, part: 4/4}
-          - {page: doha, part: 1/1}
-          - {page: rovaniemi, part: 1/1}
-          - {page: athens, part: 1/1}
-          - {page: rome, part: 1/1}
-          - {page: zurich, part: 1/1}
-          - {page: frankfurt, part: 1/1}
-          - {page: london, part: 1/1}
-          - {page: lisbon, part: 1/1}
-          - {page: newyork, part: 1/1}
-          - {page: honolulu, part: 1/1}
-          - {page: sydney, part: 1/1}
-          - {page: singapore, part: 1/1}
-          - {page: bangkok, part: 1/1}
-          - {page: first10, part: 1/1}
+      matrix: ${{ fromJSON(needs.plan.outputs.m) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

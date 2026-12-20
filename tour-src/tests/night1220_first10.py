@@ -22,9 +22,9 @@ if(me.onstart)try{me.onstart({})}catch(e){}if(me.onaudiostart)try{me.onaudiostar
 var rs=[{transcript:t,confidence:.9}];rs.isFinal=true;if(me.onresult)me.onresult({results:[rs],resultIndex:0});setTimeout(function(){if(me.onend)me.onend({})},20)},900)};
 FS.prototype.abort=FS.prototype.stop=function(){};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();
 try{navigator.mediaDevices.getUserMedia=function(){return Promise.reject(new Error('no mic in test'))}}catch(e){}"""
-LOOK = r"""()=>{function vis(e){if(!e)return false;var r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;if(r.bottom<0||r.top>innerHeight)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05}
- var bad=/消す|削除|リセット|せってい|設定|やめる|閉じる|もどる|マップ|戻る|あとで|スキップ|はい、消|ログ|×|✕/;
- var bs=[].slice.call(document.querySelectorAll('button,[role=button],a.btn,.jcard,.dq,.om-spot.cur')).filter(vis).map(function(b){var r=b.getBoundingClientRect();return {t:(b.innerText||b.getAttribute('aria-label')||'').trim().slice(0,40),cls:String(b.className&&b.className.baseVal!=null?b.className.baseVal:b.className).slice(0,60),id:b.id||'',x:r.left+r.width/2,y:r.top+r.height/2,a:r.width*r.height}});
+LOOK = r"""()=>{function vis(e){if(!e)return false;var r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'&&+s.opacity>.05}
+ var bad=/うたを|せつめい|説明|ヘルプ|消す|削除|リセット|せってい|設定|やめる|閉じる|もどる|マップ|戻る|あとで|スキップ|はい、消|ログ|×|✕/;
+ var bs=[].slice.call(document.querySelectorAll('button,[role=button],a.btn,.jcard,.dq,.om-spot.cur')).filter(vis).map(function(b,i){var r=b.getBoundingClientRect();b.setAttribute('data-f10',String(i));return {n:i,off:(r.bottom<0||r.top>innerHeight),t:(b.innerText||b.getAttribute('aria-label')||'').trim().slice(0,40),cls:String(b.className&&b.className.baseVal!=null?b.className.baseVal:b.className).slice(0,60),id:b.id||'',x:r.left+r.width/2,y:r.top+r.height/2,a:r.width*r.height}});
  var txt=document.body.innerText||'';var g=(typeof G!=='undefined')?G:null;
  return {url:location.pathname+location.search,view:g?g.view:null,ph:g?g.phase:null,vid:g&&g.scene?g.scene.vid:null,ti:g?g.ti:null,chars:txt.replace(/\s/g,'').length,text:txt.slice(0,600),btn:bs,bad:bad.source}}"""
 log = []; shots = []
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
             if score(b) == 5 and idle <= 4: b = None
             if b:
                 try:
-                    pg.mouse.click(b['x'], b['y']); act = b['t'] or b['cls']; taps += 1
+                    (pg.locator('[data-f10="%d"]' % b['n']).first.click(timeout=3000) if b.get('off') else pg.mouse.click(b['x'], b['y'])); act = b['t'] or b['cls']; taps += 1
                 except Exception: pass
         elif idle > 6:
             pg.mouse.click(206, 600); act = 'tap-screen'; taps += 1
