@@ -39,6 +39,8 @@ if lu and ki:
     chk('ふたりの間隔は標準(130〜170px)', 130 <= kx - lx <= 170, kx - lx)
 chk('ARTBG253 に pty-grab-car.png の行があり倍率は 1(通常の大きさ)', re.search(r"'pty-grab-car\.png':\{f:1,w:'", page) is not None)
 chk('運転手は左の前席ヘッドレストの上(clerk x<400・clip≤200)に頭だけ出る', re.search(r"clerk:\{x:(\d+),top:(\d+),clip:(\d+)", row) is not None and int(re.search(r"clerk:\{x:(\d+)", row).group(1)) < 400 and int(re.search(r"clip:(\d+)", row).group(1)) <= 200)
+zs = re.search(r"zs:\{b_grab:([0-9.]+)", row)
+chk('運転手の頭は 120px 以下(test_size237 の「奥なのに大きい頭」の再発防止。後ろ姿の絵は zs 1倍で頭約56px)', zs is not None and float(zs.group(1)) * 56.2 <= 120, zs and zs.group(1))
 chk('運転手 b_grab の絵が npcS にある(登録を減らさない)', "npcS:{b_grab:'t-man-dashiki-back'}" in row and SG.SPEAKER_ART.get('bkk:b_grab') == 't-man-dashiki-back')
 bp = open(os.path.join(ROOT, 'tour-src', 'build.py'), encoding='utf-8').read()
 chk("build.py: 'bkk_x_arr_grab' は 'ptygrab'", "'bkk_x_arr_grab': 'ptygrab'" in bp)
