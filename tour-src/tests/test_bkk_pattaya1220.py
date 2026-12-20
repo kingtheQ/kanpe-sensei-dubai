@@ -44,7 +44,8 @@ chk('2 パタヤの場所は到着が終わるまで開かない(XTRA214。ほ�
 chk('2 BKK_IDS は必須の場所だけから作る(BKXOPT を足さない)', re.search(r"BKK_IDS = \[i for p in BKARR \+ BKCITY \+ BKDEP for i in p\['v'\]\]", b) is not None)
 sx = b[b.index('BKXOPT = ['):]; sx = sx[:sx.index('BKK_IDS')]
 line = [l for l in sx.split('\n') if "place('kpattaya'" in l]
-chk('2 寄り道「パタヤ(遠出)」に7場面が上から順(seq=1)に入っている', len(line) == 1 and "[%s], seq=1" % ', '.join("'%s'" % i for i in NEW) in line[0], line)
+chk('2 寄り道「パタヤ」に7場面が入っている(2026-12-21 キング「1場面で終わるなら直す」: 行くたびに次の場面(seq)ではなく、▶で行き先を選ぶ場所。選択肢=ホテルと7つ・英語の場所の名前だけ)', len(line) == 1 and "[%s]," % ', '.join("'%s'" % i for i in NEW) in line[0] and 'seq=1' not in line[0]
+    and "hub=True, hubMap=1, hubBg='kpattaya'" in b and "menu=[['Hotel', '@khotel'], ['Money exchange', 'bkk_x_pty_exchange'], ['Tiger park', 'bkk_x_pty_tiger'], ['Elephant ride', 'bkk_x_pty_elephant'], ['Riverside cafe', 'bkk_x_pty_cafe']," in b, line)
 nb = b[:b.index('BKXOPT = [')]
 chk('2 7場面は必須の場所(BKARR・BKCITY・BKDEP)に入らない', not any("'%s'" % i in nb for i in NEW))
 chk('2 寄り道の地図のモード opt にのる', "onemap_patch(o, 'bangkok', dict(ORDER_GROUPS[OM_CODE['bangkok']], opt=BKXOPT))" in b)
@@ -155,11 +156,11 @@ sp = onemap_data.SPOTS['bangkok']; byid = dict((s['id'], s) for s in sp); order 
 k = byid.get('kpattaya')
 chk('7 地図にパタヤの丸がある(ホテルから枝分かれ・ホテルより後ろ・いちばん最後に足す)', k is not None and k.get('branch') == 'khotel' and order.index('khotel') < order.index('kpattaya') and order[-1] == 'kpattaya')
 chk('7 座標は「推定」と注記', k['anchor'][:2] == '推定')
-old = {'kimm1': (83, 36), 'kimm2': (74, 40), 'ktaxi': (74, 48), 'kpier': (44, 22.5), 'kcafe': (49, 28), 'khotel': (37, 31.5), 'kdtax': (83, 20), 'kdcheck': (74, 24), 'kdgate': (83, 28),
-       'bkkschool': (49.0, 35.0), 'bkkapt1': (70, 50), 'kwat': (52, 20.5), 'kmassage': (38, 49), 'kganesha': (60, 66), 'kgrab': (82, 56), 'kdep': (56, 45)}
-chk('7 前からの丸の位置は動かさない', all((byid[i]['x'], byid[i]['y']) == v for i, v in old.items()), [(i, byid[i]['x'], byid[i]['y']) for i in old if (byid[i]['x'], byid[i]['y']) != old[i]])
+old = {'kimm1': (84, 43.5), 'kimm2': (84, 49.5), 'ktaxi': (84, 55.5), 'kpier': (40, 22), 'kcafe': (31, 31.5), 'khotel': (64, 72), 'kdtax': (84, 19.5), 'kdcheck': (84, 25.5), 'kdgate': (84, 31.5),
+       'bkkschool': (30.0, 44.5), 'bkkapt1': (70, 61.5), 'kwat': (30, 18), 'kmassage': (40, 40.5), 'kganesha': (80, 85.5), 'kgrab': (50, 31.5), 'kdep': (84, 37.5)}   # 2026-12-21 キング「上半分に札が密集して道と重なり、下半分が空いている」「ホテルはパタヤ側へ」で置き直した位置(ここから動かさない)
+chk('7 丸の位置は 2026-12-21 に置き直した位置のまま', all((byid[i]['x'], byid[i]['y']) == v for i, v in old.items()), [(i, byid[i]['x'], byid[i]['y']) for i in old if (byid[i]['x'], byid[i]['y']) != old[i]])
 xs = [s['x'] for s in sp] + [q[0] for q in onemap_data.EXT.get('bangkok', [])]; ys = [s['y'] for s in sp] + [q[1] for q in onemap_data.EXT.get('bangkok', [])]   # 2026-12-20: 丸をなくした出発前の出来事も、地図の枠(EXT)に入る
-chk('7 地図を広げない(丸の範囲は x 37〜83・y 20〜88 のまま)', (min(xs), max(xs), min(ys), max(ys)) == (37, 83, 20, 88), (min(xs), max(xs), min(ys), max(ys)))
+chk('7 丸の範囲は x 30〜84・y 18〜88(2026-12-21 の置き直し。縦持ちの画面では地図の絵が縦いっぱいに見えるので、この幅 54%+余白は見える幅 約83%に収まり、地図は縮まない)', (min(xs), max(xs), min(ys), max(ys)) == (30, 84, 18, 88), (min(xs), max(xs), min(ys), max(ys)))
 near = [(c, round(math.hypot((k['x'] - byid[c]['x']) * 9.2, (k['y'] - byid[c]['y']) * 16.1))) for c in order if c != 'kpattaya' and math.hypot((k['x'] - byid[c]['x']) * 9.2, (k['y'] - byid[c]['y']) * 16.1) < 75]
 chk('7 パタヤの丸はほかの丸から離す(地図の絵の上で75px以上)', not near, near)
 from PIL import Image

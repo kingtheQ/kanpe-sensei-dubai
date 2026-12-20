@@ -188,13 +188,13 @@ if shutil.which('node'):
 sp = onemap_data.SPOTS['bangkok']; byid = dict((s['id'], s) for s in sp); order = [s['id'] for s in sp]
 chk('8 寄り道5か所(13場面)は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWP))
 chk('8 寄り道の親は必須の場所', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWP))
-chk('8 空港の寄り道の親は空港の場所(到着=タクシー・空港電車、出発=チェックイン)', byid['kgrab']['branch'] == 'ktaxi' and byid['kdep']['branch'] in ('kdtax', 'kdcheck', 'kdgate'))
+chk('8 寄り道の親: 出発ロビーの像=空港の出発の丸 / Grabの車=バンコクの街の丸(2026-12-20 キング「バンコク市内はGrabで小回り」。空港の乗り場ではない)', byid['kgrab']['branch'] in ('kpier', 'kcafe') and byid['kdep']['branch'] in ('kdtax', 'kdcheck', 'kdgate'))
 chk('8 PAGES に opt がある', 'opt' in onemap_data.PAGES['bangkok'][0][1])
-old = {'kimm1': (83, 36), 'kimm2': (74, 40), 'ktaxi': (74, 48), 'kpier': (44, 22.5), 'kcafe': (49, 28), 'khotel': (37, 31.5), 'kdtax': (83, 20), 'kdcheck': (74, 24), 'kdgate': (83, 28),
-       'bkkschool': (49.0, 35.0), 'bkkapt1': (70, 50)}
-chk('8 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()), [(k, byid[k]['x'], byid[k]['y']) for k in old if (byid[k]['x'], byid[k]['y']) != old[k]])
+old = {'kimm1': (84, 43.5), 'kimm2': (84, 49.5), 'ktaxi': (84, 55.5), 'kpier': (40, 22), 'kcafe': (31, 31.5), 'khotel': (64, 72), 'kdtax': (84, 19.5), 'kdcheck': (84, 25.5), 'kdgate': (84, 31.5),
+       'bkkschool': (30.0, 44.5), 'bkkapt1': (70, 61.5)}   # 2026-12-21 キングの依頼(札の密集・ホテルはパタヤ側)で置き直した位置
+chk('8 必須の丸の位置は 2026-12-21 に置き直した位置のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()), [(k, byid[k]['x'], byid[k]['y']) for k in old if (byid[k]['x'], byid[k]['y']) != old[k]])
 xs = [s['x'] for s in sp] + [q[0] for q in onemap_data.EXT.get('bangkok', [])]; ys = [s['y'] for s in sp] + [q[1] for q in onemap_data.EXT.get('bangkok', [])]   # 2026-12-20: 丸をなくした出発前の出来事も、地図の枠(EXT)に入る
-chk('8 地図を広げない(丸の範囲は増量前と同じ x 37〜83・y 20〜88。広げると縦持ちの地図が縮む)', (min(xs), max(xs), min(ys), max(ys)) == (37, 83, 20, 88), (min(xs), max(xs), min(ys), max(ys)))
+chk('8 丸の範囲は x 30〜84・y 18〜88(2026-12-21 の置き直し。縦持ちの画面では地図は縮まない)', (min(xs), max(xs), min(ys), max(ys)) == (30, 84, 18, 88), (min(xs), max(xs), min(ys), max(ys)))
 chk('8 寄り道の座標はすべて「推定」と注記', all(byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
 near = [(a, c) for a in NEWP for c in order if a != c and math.hypot((byid[a]['x'] - byid[c]['x']) * 9.2, (byid[a]['y'] - byid[c]['y']) * 16.1) < 75]
 chk('8 寄り道の丸はほかの丸から離す(地図の絵の上で75px以上)', not near, near)

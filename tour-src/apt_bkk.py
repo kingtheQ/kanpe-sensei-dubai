@@ -8,7 +8,7 @@ from apt_kit import Kit
 K = Kit('bkk')
 
 PLACES = [
-    dict(id='bkkapt1', name='空港の屋台とシャトル', ico='🍳', side='arr', parent='ktaxi', x=70, y=50, anchor='スワンナプーム空港',
+    dict(id='bkkapt1', name='空港の屋台とシャトル', ico='🍳', side='arr', parent='ktaxi', x=70, y=61.5, anchor='スワンナプーム空港',
          tip=['屋台飯・荷物預かり・無料シャトル', '空港のお店と、移動'],
          v=['bkk_x_apt_food', 'bkk_x_apt_luggage', 'bkk_x_apt_shuttle']),
     dict(id='bkkapt2', name='ゲートの変更', ico='⏰', side='dep', parent='kdgate', x=70, y=88, anchor='スワンナプーム空港',

@@ -518,10 +518,10 @@ BKARR = [
 BKCITY = [
  place('kpier', '船着き場', 'hall', 24, 18, '⛴️', ['通りの先の船着き場', 'ワット・アルンの向こう岸へ・この船で行けますか'], ['bkk_street1', 'bkk_pier_arun'], seq=1),   # 2026-12-19 増量: 2回目は渡ったあとのワット・アルン(朝と昼)
  place('kcafe', '屋台', 'cafe', 72, 46, '🍜', ['パッタイの屋台', '辛くないものはどれですか'], ['bkk_cafe1', 'bkk_cafe_tomyum', 'bkk_cafe_curry'], seq=1),   # 2026-12-19 増量: 2回目はトムヤム・3回目はグリーンカレー(どちらもパクチー抜き)
- place('khotel', 'ホテル', 'hotel', 28, 76, '🏨', ['Avani+ Riverside Bangkok Hotel', 'チェックインと朝食'], ['bkk_hotel1', 'bkk_hotel_boat', 'bkk_hotel_pool', 'bkk_hotel_checkout'], seq=1)]   # 2026-12-19 増量: 2回目は無料のシャトルボート・3回目は屋上のプール(朝昼夕)・4回目はチェックアウトと配車アプリ(朝と昼)
+ place('khotel', 'パタヤのホテル', 'hotel', 28, 76, '🏨', ['パタヤのホテル(キッチン付きの部屋)', 'チェックイン・キッチン・プール・チェックアウト'], ['bkk_hotel1', 'bkk_hotel_boat', 'bkk_hotel_pool', 'bkk_hotel_checkout'], seq=1)]   # 2026-12-19 増量: 2回目は無料のシャトルボート・3回目は屋上のプール(朝昼夕)・4回目はチェックアウトと配車アプリ(朝と昼)
 BKDEP = [
  place('kdtax', '税関の検査所', 'info', 24, 16, '🧾', ['税金の払い戻し・税関', '荷物を預ける前にスタンプをもらえますか'], ['bkk_dep_tax1'], seq=1),
- place('kdcheck', 'チェックイン', 'info', 72, 46, '🎫', ['本館のチェックイン', '世界一周の航空券・荷物は羽田まで'], ['bkk_dep_checkin1'], seq=1),
+ place('kdcheck', '空港チェックイン', 'info', 72, 46, '🎫', ['空港の本館のチェックイン(帰りの飛行機)', '世界一周の航空券・荷物は羽田まで'], ['bkk_dep_checkin1'], seq=1),
  place('kdgate', '無人電車と搭乗口', 'hall', 28, 78, '🚆', ['別棟SAT-1への無人電車と搭乗口', '出発案内で羽田行きを確かめる'], ['bkk_dep_gate1'], seq=1)]
 # 2026-12-19 バンコク増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は bkk_vol_data.py の bkk_x_*
 BKXOPT = [
@@ -530,7 +530,10 @@ BKXOPT = [
  place('kganesha', 'ガネーシャ(遠出)', 'hall', 70, 30, '🐘', ['ピンクのガネーシャ(時間がかかる遠出)', 'ここだけは時間がかかる。別の窓口でバスの切符・乗り継ぎ・暑くて一時間ほどで帰る'], ['bkk_x_gan_counter', 'bkk_x_gan_change', 'bkk_x_gan_temple'], seq=1),
  place('kgrab', 'Grabの車', 'info', 30, 70, '📱', ['配車アプリ(Grab)の車', 'バンコクの街の小回りの移動。渋滞の中で'], ['bkk_x_arr_grab'], seq=1),
  place('kdep', '出発ロビーの像', 'info', 70, 70, '🐍', ['出発ロビーの大きな像', '乳海攪拌の像と、王宮と同じ鬼。羽田へ帰ろう'], ['bkk_x_dep_ocean', 'bkk_x_dep_farewell'], seq=1),   # 鬼の像は1周目の締め(2回目)
- place('kpattaya', 'パタヤ', 'hall', 50, 70, '🐯', ['パタヤ(ホテルの町)', '両替・トラ・象・川べりのカフェ・ラン島・木の寺院・浜の夕日'], ['bkk_x_pty_exchange', 'bkk_x_pty_tiger', 'bkk_x_pty_elephant', 'bkk_x_pty_cafe', 'bkk_x_pty_larn', 'bkk_x_pty_truth', 'bkk_x_pty_sunset'], seq=1)]   # 2026-12-20 パタヤの遠出の寄り道(キングの実体験 2024年2月。bkk_pty_data.py)
+ place('kpattaya', 'パタヤ', 'hall', 50, 70, '🐯', ['パタヤ(ホテルの町)', '行き先を選ぶ: ホテル・両替・トラ・象・川べりのカフェ・ラン島・木の寺院・浜の夕日'], ['bkk_x_pty_exchange', 'bkk_x_pty_tiger', 'bkk_x_pty_elephant', 'bkk_x_pty_cafe', 'bkk_x_pty_larn', 'bkk_x_pty_truth', 'bkk_x_pty_sunset'],
+       hub=True, hubMap=1, hubBg='kpattaya', hubHero='blue', hubEn='Pattaya. Where would you like to go?', hubMsg='パタヤ(ホテルの町)。', todHide=1,
+       menu=[['Hotel', '@khotel'], ['Money exchange', 'bkk_x_pty_exchange'], ['Tiger park', 'bkk_x_pty_tiger'], ['Elephant ride', 'bkk_x_pty_elephant'], ['Riverside cafe', 'bkk_x_pty_cafe'],
+             ['Koh Larn', 'bkk_x_pty_larn'], ['Sanctuary of Truth', 'bkk_x_pty_truth'], ['Beach Road sunset', 'bkk_x_pty_sunset']], tbl=tod_data.HUB_TABLES['kpattaya'])]   # 2026-12-20 パタヤの寄り道(キングの実体験 2024年2月。bkk_pty_data.py)。2026-12-21 キング「パタヤがトラの丸1つだけに見える。1場面で終わるなら直す」: 行くたびに次の場面(seq)をやめて、▶で行き先を選ぶ場所に(寄り道7つとホテル。選択肢は英語の場所の名前だけ・その時間に出ない場面は出さない=todHide)
 BKK_IDS = [i for p in BKARR + BKCITY + BKDEP for i in p['v']]
 ORDER_GROUPS['bkk'] = [('arr', BKARR), ('city', BKCITY), ('dep', BKDEP)]
 
@@ -1614,6 +1617,7 @@ BGS.kimm2=function(){kFlat('#b8c0d8','#bbb8b0','PASSPORT CONTROL')};
 BGS.ktaxi=function(){kFlat('#b8c0d8','#bbb8b0','TAXI')};
 BGS.krail=function(){kFlat('#b8c0d8','#bbb8b0','AIRPORT RAIL LINK')};
 BGS.kpier=function(){kFlat('#bfe0f4','#9a948a','PIER')};
+BGS.kpattaya=function(){kFlat('#8fd4f0','#f3ecd4','PATTAYA')};   /* 2026-12-21 パタヤの▶選択画面(実画=ラン島の浜 ptlarn が読めないときだけ) */
 BGS.kcafe=function(){kFlat('#bfe0f4','#9a948a','PAD THAI')};
 BGS.khotel=function(){kFlat('#f0e8d6','#a87b50','HOTEL')};
 BGS.kdtax=function(){kFlat('#1a2a4a','#a8a8b0','CUSTOMS')};
@@ -3255,7 +3259,7 @@ for _e in _BP.E:
     if _e[0] != 'ptygrab': _BID[_e[2]] = _e[0]
 # Grab の車(キング「Grab車内ではキングとルルを後部ベンチ座面に」): 1往復目(車が来た)は街の道 bkgrab0、2往復目から(乗った)は車内 ptygrab
 _BSW = "if(v==='bkk_x_arr_grab'){var i=0;try{i=G.ti||0}catch(e){}return (S&&S.go1217&&i>=1)?'ptygrab':'bkgrab0'}"
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";" + _BSW + "if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}")   # 実画: 到着(bangkok-arrival)・船着き場とパッタイの屋台(bangkok-street)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)・2026-12-21 の完成背景26枚。読めないときは BGBK(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";" + _BSW + "if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';if(h==='kpattaya')return'ptlarn';return null}")   # 2026-12-21 パタヤの▶選択画面はラン島の浜の絵。実画: 到着(bangkok-arrival)・船着き場とパッタイの屋台(bangkok-street)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)・2026-12-21 の完成背景26枚。読めないときは BGBK(コード描画)にもどる
 main += chat_js('bkk', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Bangkok'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -3288,6 +3292,12 @@ o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){m
         "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
         "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
         " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+# 2026-12-21 パタヤの▶選択画面(kpattaya): '@場所' の行はその場所(ホテル)の次の場面へ・todHide の場所は、その時間に出ない場面(TODONLY)の行を出さない
+o = rep(o, "plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv]||(window.__lob241&&__lob241.done(plh,m[1])),function(){runStory(rv)})});",
+        "plh.menu.forEach(function(m){if(m[1].charAt(0)==='@'){var hp=PBY[m[1].slice(1)];if(hp)item(m[0],hp.v.every(function(i){return save.seen[i]}),function(){G.at=hp.id;startVid(hp,pickV(hp),null)});return}"
+        "if(plh.todHide&&window.TODONLY&&typeof TOD!=='undefined'){var tt=TODONLY[m[1]];if(tt&&tt.indexOf(TOD.now())<0)return}"
+        "var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv]||(window.__lob241&&__lob241.done(plh,m[1])),function(){runStory(rv)})});if(plh.todHide)box.className+=' dq8';")
+o = rep(o, ".dq .ok{margin-left:auto;", ".dqbox.dq8 .dq{min-height:46px;padding-top:4px;padding-bottom:4px;font-size:20px}\n.dq .ok{margin-left:auto;")   # 行き先が8つまである選択(パタヤ): 390×844 の画面で「マップにもどる」まで見えるよう行を少し低く(46px=指で押せる高さ)
 o = onemap_patch(o, 'bangkok', dict(ORDER_GROUPS[OM_CODE['bangkok']], opt=BKXOPT))   # タスク198・2026-12-19 寄り道 opt
 os.makedirs(os.path.join(ROOT, 'tour', 'bangkok'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'bangkok', 'index.html'), 'w', encoding='utf-8').write(o)

@@ -10974,7 +10974,8 @@ var OM198=(function(){
   if(!st.pos||idx(st.pos)<0){
    var kp=posLoad();if(kp&&!lockedIn(kp,st.spots[idx(kp)].m)){st.pos=kp;return}   /* 210: 前に閉じた場所から */
    /* 最初: 最後に済んだスポット(今のスポットの手前)に立つ */
-   var S=states(),p=0;if(S.cur>0)p=S.cur-1;else if(S.cur<0){for(var i=st.spots.length-1;i>=0;i--)if(S.a[i].done&&!S.a[i].br){p=i;break}}
+   var S=states(),p=0;if(S.cur>0){p=S.cur-1;if(!S.a[p].done)p=S.cur}   /* 2026-12-21 キング「キングとルルが今いる場所と離れている」: 手前のスポットがまだ済んでいない(バンコク=地図の並びと場面の順がちがう: 列→窓口)ときは、今のスポットに立つ */
+   else if(S.cur<0){for(var i=st.spots.length-1;i>=0;i--)if(S.a[i].done&&!S.a[i].br){p=i;break}}
    st.pos=st.spots[p]?st.spots[p].id:null}}
  function show(){
   var bar=document.getElementById('modeBar');if(bar)bar.hidden=true;

@@ -29,6 +29,9 @@ HUB_TABLES = {
     'ktaxi': {'bkk_arr_bus': _all('bkk_arr_bus')},   # 2026-12-20 パタヤ行きバスだけ(タクシーと空港電車はキング「外して」。ktaxi は▶の選択の場所ではなくなった)
     # 2026-12-18 ニューヨーク増量: 自由の女神(nyliberty。寄り道)は「船で近くを通る／島に上陸する」を▶で選ぶ。全時間帯で同じ
     'nyliberty': {'nyc_x_liberty_ferry': _all('nyc_x_liberty_ferry'), 'nyc_x_liberty_island': _all('nyc_x_liberty_island')},
+    # 2026-12-21 バンコク: パタヤ(kpattaya。寄り道)は行き先を▶で選ぶ(キング「入るとパタヤの寄り道7件とホテルへ行ける形」)。場面は1つずつで、時間帯で中身は変わらない。
+    # その時間に出ない場面(朝と昼だけ・夕方だけ = bkk_vol_data.TODONLY)は、選択肢に出さない(build.py の todHide)。ホテルの行('@khotel')は表に入れない(ホテルの場所の次の場面へ)
+    'kpattaya': dict((v, _all(v)) for v in ['bkk_x_pty_exchange', 'bkk_x_pty_tiger', 'bkk_x_pty_elephant', 'bkk_x_pty_cafe', 'bkk_x_pty_larn', 'bkk_x_pty_truth', 'bkk_x_pty_sunset']),
     # ドーハ出発のゲート・機内(dgate): 本編の進行場面。全時間帯で同じ(時刻で止めない)
     'dgate': {'doh_dep_gate': _all('doh_dep_gate'), 'doh_dep_plane': _all('doh_dep_plane')},
 }
