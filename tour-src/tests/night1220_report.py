@@ -49,6 +49,9 @@ for pg, P in PAGES.items():
             if o.get('read_before'): issues.append(('文字', '選択肢が選ぶ前に読み上げられた: %s' % o['read_before'][0][:40], 'opts'))
             if any(o.get('imgs') or []): issues.append(('文字', '選択肢に絵・記号がある', 'opts'))
             if not o.get('spoken_after'): issues.append(('文字', '選んだ文が選んだあとに読まれなかった(ti=%s)' % o.get('ti'), 'opts'))
+        for c in r.get('cards', []):
+            if any(x.get('ico') for x in c['cards']): issues.append(('文字', '選択肢のカードに絵文字の絵がある: %s' % ' / '.join(x['t'] for x in c['cards'])[:50], 'cards'))
+            if c.get('read_before'): issues.append(('文字', 'カードが選ぶ前に読み上げられた', 'cards'))
         for b in r.get('banned', []): issues.append(('文字', '画面に「復習/テスト/測定」: %s' % b[:40], 'turn'))
         for c in r.get('cuejp', []): issues.append(('文字', 'カンペの下に日本語訳: %s' % c[:30], 'cue'))
         # 声

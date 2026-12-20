@@ -136,6 +136,11 @@ def walk(br, v, plid):
                   if(bs.length){bs[0].click();return 'first'}return 'none'}catch(e){return 'err'}}""")
                 rec.setdefault('words', []).append(a); pg.wait_for_timeout(500); last_t = time.time(); continue
             if st['jc']:
+                n0 = pg.evaluate("()=>window.__sp.length"); pg.wait_for_timeout(700)
+                jc = pg.evaluate("()=>[].slice.call(document.querySelectorAll('.jcard')).map(function(c){return {t:c.innerText.replace(/\\s+/g,' ').trim().slice(0,40),ico:(c.querySelector('.ic,.ico,img,svg')?1:0)||(/[\\u{1F300}-\\u{1FAFF}\\u2600-\\u27BF]/u.test(c.innerText)?1:0)}})")
+                spk = pg.evaluate("(n)=>window.__sp.slice(n).map(function(x){return x.t})", n0)
+                if 'cards' not in rec['shots']: rec['shots']['cards'] = shot(pg, v + '_4cards')
+                rec.setdefault('cards', []).append(dict(ti=st['ti'], cards=jc, read_before=[t for t in spk if any(c['t'] and c['t'].split(' ')[-1][:8] in t for c in jc)][:2]))
                 pg.evaluate("()=>{var c=document.querySelectorAll('.jcard')[0];if(c)c.click()}"); last_t = time.time(); continue
             if st['go']:
                 pg.evaluate("()=>{var b=document.querySelector('.btn.go');if(b)b.click()}"); pg.wait_for_timeout(200)
