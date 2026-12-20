@@ -6957,12 +6957,14 @@ var FT=(function(){
   if(last&&last.role===role)last.content=(last.content+' '+text).slice(0,200);else h.push({role:role,content:text.slice(0,200)});
   if(h.length>40)h.splice(0,h.length-40)}
  /* 聞き取りの部品。micOff=🎤の脈打ちを止める / abortRec=認識を捨てる(画面の表示は触らない=再開で「聞いてない」ように見えない) / clearSil=沈黙の計時を全部止める */
- function micOff(){if(st&&st.mic){st.mic.classList.remove('down');st.mic.classList.remove('ftlisten')}}
+ function micOff(){if(st&&st.mic){st.mic.classList.remove('down');st.mic.classList.remove('ftlisten')}duck(0)}
+ /* 2026-12-20 夜間テスト: 聞いているあいだは、ほかの場面と同じく環境音・曲を下げる(Snd.duck → __ambDuck。0.25秒で消し、終われば1.5秒で戻す)。下げたまま残さないよう、片づけでも戻す */
+ function duck(f){try{if(typeof Snd!=='undefined'&&Snd.duck)Snd.duck(f?1:0)}catch(e){}}
  function clearSil(){if(!st)return;if(st.sT){clearTimeout(st.sT);st.sT=0}if(st.capT){clearTimeout(st.capT);st.capT=0}if(st.noT){clearTimeout(st.noT);st.noT=0}}
  function abortRec(){if(st&&st.rec){var r=st.rec;st.rec=null;try{r.abort()}catch(e){}}}
  function killRec(){clearSil();abortRec();micOff()}
  function killNet(){if(st){st.tok++;if(st.ac){try{st.ac.abort()}catch(e){}st.ac=null}}}
- function cleanup(s){s=s||st;if(!s)return;s.dead=1;s.on=0;if(s.rec){try{s.rec.abort()}catch(e){}s.rec=null}s.tok++;if(s.ac){try{s.ac.abort()}catch(e){}s.ac=null}
+ function cleanup(s){s=s||st;if(!s)return;duck(0);s.dead=1;s.on=0;if(s.rec){try{s.rec.abort()}catch(e){}s.rec=null}s.tok++;if(s.ac){try{s.ac.abort()}catch(e){}s.ac=null}
   if(s.sT)clearTimeout(s.sT);if(s.capT)clearTimeout(s.capT);if(s.noT)clearTimeout(s.noT);s.sT=s.capT=s.noT=0;s.hist=[];s.used=[];s.redo=null;s.buf='';s.interim='';if(s.guard)clearInterval(s.guard);if(st===s)st=null}
  /* 先生の台詞を出して読み上げる。読み終わったら done */
  function teacherSays(text,done,noHist){
@@ -7044,7 +7046,7 @@ var FT=(function(){
   stopSay();spSay=false;killRec();st.mode='listen';st.seq=0;st.buf='';st.interim='';st.spoke=false;st.restarts=0;
   st.heard.className='ftheard live';st.heard.textContent='…';
   if(st.mic){st.mic.classList.add('down');st.mic.classList.add('ftlisten')}
-  armNo();startRec()}
+  duck(1);armNo();startRec()}
  /* 何も話さないまま長く続いたら、無音として扱う(話し始めたら止める) */
  function armNo(){if(st.noT)clearTimeout(st.noT);st.noT=later(LISTENWAIT,function(){if(alive()&&st.mode==='listen'&&!curText()){var sp=st.spoke;abortRec();clearSil();if(sp)missed();else silent()}})}
  /* 沈黙の計時: 話が続いている間(途中経過も含む)は伸ばし続け、止まって約2.8秒たったら送る */
