@@ -429,7 +429,7 @@ ART.lstax={bg:'lis-airport-taxfree.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back
 /* 2026-12-18 ニューヨーク21場面の完成背景(キング作成 newyork-art-pack-20261218。無加工・webp→png の可逆変換)と、話し相手20人の専用の絵(n1218h<頭px>-<話者>。tour-src/art/prep_nyc_chars1218.py)。
    数値は tour-src/art/gen_nyc_art1218.py の1か所(このブロックはそこから作る)。ふたりは後ろ姿(hall-*-back)・足もとは背景ごとの床の線 by・倍率は ARTBG253。
    話し相手は立つ人(足もとはふたりより60px奥=タスク254)か、カウンター・売り台・座席の向こう(clerk。頭は118px)。
-   nvpizza = トランプタワー1階のカフェ席(豆キング=ふたりを小さく出す・席の高さ clipY で下を切って座って見せる)。nvskate = スケート場(skate.js のミニゲームの背景・人物の登録)。nvpier = 対応する場面の指定が無い背景 */
+   nvpizza = トランプタワー1階のカフェ席(豆キング=ふたりを小さく出す・席の高さ clipY で下を切って座って見せる)。nvskate = スケート場(skate.js のミニゲームの背景・人物の登録)。nvpier = 自由の女神の▶選択画面(ハブ nyliberty。場面ではないので _NID ではなく artIdFor の S.hub で選ぶ) */
 ART.nvtaxi={bg:'nyc-taxi.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:925},king:{n:'hall-king-back',x:840,by:925},clerk:{x:1200,top:610,clip:800,zs:{n_cab: 1.053}},npcS:{n_cab:'n1218h118-n_cab'},bubble:{x:1200,y:528}}};
 ART.nvbagel={bg:'nyc-bagel.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:945},king:{n:'hall-king-back',x:560,by:945},clerk:{x:1130,top:600,clip:790,zs:{n_bagel: 1.0}},npcS:{n_bagel:'n1218h118-n_bagel'},bubble:{x:1130,y:518}}};
 ART.nvbell={bg:'nyc-hotel-front.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:925},king:{n:'hall-king-back',x:660,by:925},npcS:{n_bell:{n:'n1218h170-n_bell',x:1100,by:865,sw:158}}}};
@@ -940,7 +940,7 @@ var ARTBG253={
  'nyc-airport-info.png':{f:1,w:'2026-12-18 完成背景。案内所のカウンター(高さ約180px)に対して 0.61倍'},
  'nyc-airport-gate.png':{f:1,w:'2026-12-18 完成背景。待合の椅子の座面(高さ約100px)に対して 0.34倍(範囲 0.15〜0.35)'},
  'nyc-skate-rink.png':{f:1,w:'2026-12-18 完成背景。氷の上は基準になる物が無い。リンクの壁(高さ約50px)。スケートの寄り道は skate.js(豆キング)で遊ぶ。この ART は絵と人物の登録のため(場面の入口ではない)'},
- 'nyc-liberty-pier.png':{f:1,w:'2026-12-18 完成背景。船着き場の手すり(高さ約150px)に対して 0.51倍。対応する場面の指定が無い背景(キング判断待ち。人物は無し)'},
+ 'nyc-liberty-pier.png':{f:1,w:'2026-12-18 完成背景。船着き場の手すり(高さ約150px)に対して 0.51倍。自由の女神の▶選択画面(ハブ nyliberty。2026-12-21 キング「差しかえる」)の背景。人物は無し'},
  'nyc-pizza.png':{w:'2026-12-18 完成背景。トランプタワー1階の豆キングの場面(ARTSZ252.exempt)。テーブル(高さ約80px)に対して、立つと約1.9倍の小さい姿'},
 /*NYC1218-BG-END*/
 /*SYD1219-BG*/

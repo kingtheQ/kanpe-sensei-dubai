@@ -17,7 +17,7 @@ srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=
 HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text(); assert HOOK in b
-    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,enterHub:enterHub,save:save};" + HOOK, 1))
+    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,enterHub:enterHub,save:save,artIdFor:artIdFor,ARTFAIL:ARTFAIL};" + HOOK, 1))
 def init(mode):
     return ("window.__CARDALL=1;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});window.__sp=[];window.__MODE=%s;"
         "try{speechSynthesis.speak=function(u){try{window.__sp.push({t:u.text,r:Math.round(u.rate*100)/100})}catch(e){}setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
@@ -40,6 +40,7 @@ with sync_playwright() as pw:
             pg.goto(base + '/tour/newyork/index.html?check=1'); pg.wait_for_timeout(1500)
             pg.evaluate("()=>{__T.save.seen={};__T.enterHub(__T.PBY.nyliberty)}"); pg.wait_for_timeout(800)
             pg.screenshot(path=os.path.join(OUT, key + '_hub.png'))
+            pier = pg.evaluate("()=>({id:__T.artIdFor(__T.G.scene),show:!document.getElementById('sceneA').hidden,fail:Object.keys(__T.ARTFAIL),img:[].some.call(performance.getEntriesByType('resource'),function(r){return /nyc-liberty-pier\\.png/.test(r.name)})})")   # 2026-12-21 女神の▶の背景は nyc-liberty-pier.png
             ok = pg.evaluate("(l)=>{var b=[].filter.call(document.querySelectorAll('button.dq'),function(x){return x.textContent.indexOf(l)>=0})[0];if(!b)return false;b.click();return true}", label)
             pg.wait_for_timeout(1500)
             try: pg.click('.btn.go', timeout=2500)
@@ -64,7 +65,7 @@ with sync_playwright() as pw:
                 if same > 150: break
             pg.screenshot(path=os.path.join(OUT, key + '_end.png'))
             plog = pg.evaluate("()=>{try{return JSON.parse(localStorage.getItem('kanpe-pron-v1')||'[]').filter(function(r){return /liberty/.test(r.v)}).map(function(r){return r.ok+'/'+r.n+' ['+r.hd+'] miss='+JSON.stringify(r.miss)})}catch(e){return [String(e)]}}")
-            res[key] = dict(plog=plog, menu_clicked=ok, done=done, last=st, errs=errs + pg.evaluate("()=>window.__errs"), timeline=tl)
+            res[key] = dict(pier=pier, plog=plog, menu_clicked=ok, done=done, last=st, errs=errs + pg.evaluate("()=>window.__errs"), timeline=tl)
             print(key, 'done=%s' % done, 'last=', json.dumps(st, ensure_ascii=False), 'errs=', errs[:5], flush=True)
             ctx.close()
     # ゴスペル: 会話のあと歌の▶が出て、曲を選ぶと歌詞が色づけされる
@@ -116,6 +117,8 @@ for k in ['nyc_x_liberty_ferry_m0', 'nyc_x_liberty_ferry_m1', 'nyc_x_liberty_isl
     v = res[k]
     pe = [e for e in v['errs'] if not e.startswith('console:')]
     chk('F %s: 地図の▶から入り、最後まで進んで地図へ戻る(ページのエラーなし)' % k, v['menu_clicked'] and v['done'] and not pe, (v['last'], pe[:2]))
+pr = res['nyc_x_liberty_ferry_m0']['pier']
+chk('P 女神の▶の画面に完成背景 nyc-liberty-pier.png が出る(読みこみ済み・失敗なし)', pr.get('id') == 'nvpier' and pr.get('show') is True and 'nvpier' not in (pr.get('fail') or []) and pr.get('img'), pr)
 fr = res['nyc_x_liberty_ferry_m1'].get('plog') or []
 t2 = [x for x in fr if 'everyday' in x]
 chk('F フェリーの2番目の番: 「everyday」と1語で聞こえても全部合格(6/6)', t2 and all(x.startswith('6/6') for x in t2), t2[:3])

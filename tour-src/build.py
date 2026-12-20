@@ -1692,7 +1692,7 @@ BGS.nyhotel=function(){nFlat('#d9c8ae','#f0ede6','HOTEL')};
 BGS.nyboard=function(){nFlat('#e9e9ec','#4a4c58','DEPARTURES')};
 BGS.nyticket=function(){nFlat('#e9e9ec','#4a4c58','CHECK-IN')};
 BGS.nygate=function(){nFlat('#e9e9ec','#4a4c58','SECURITY CHECK')};
-BGS.nyliberty=function(){nFlat('#9fc8ea','#a8a094','STATUE OF LIBERTY')};   /* 2026-12-18 増量: 自由の女神の▶選択画面(実画はまだ無い。報告書の背景一覧) */
+BGS.nyliberty=function(){nFlat('#9fc8ea','#a8a094','STATUE OF LIBERTY')};   /* 2026-12-18 増量: 自由の女神の▶選択画面。2026-12-21 から実画は ART.nvpier(nyc-liberty-pier.png)。これは絵が読めないときの保険 */
 """
 # ---------- リスボン(タスク099)の話者・背景・ページの枠 ----------
 # 話者: おだやかで気さく、急がせないが列は長い(PM指示)。アテネ(声が大きい・身ぶり)より落ち着いたピッチ。絵は art.js の lis〜(既存の人物素材を流用)。
@@ -3107,7 +3107,7 @@ _NID = {'nyc_immig1': 'nycimm', 'nyc_bag1': 'nycbag', 'nyc_customs1': 'nyccust',
         'nyc_x_whisper': 'nvwhisper',
         'nyc_x_arr_welcome': 'nvwelcome',
         'nyc_x_dep_group': 'nvgate'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_NID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=newyork-arrival-v1・街=newyork-street-v1(タクシー乗り場も) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。読めないときは BGNYC(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_NID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='nyliberty')return'nvpier';return null}")   # 2026-12-21 キング「差しかえる」: 自由の女神の▶選択画面(ハブ nyliberty)は完成背景 nyc-liberty-pier.png(ART.nvpier)。読めないときは BGS.nyliberty(コード描画)   # 実画: 到着=newyork-arrival-v1・街=newyork-street-v1(タクシー乗り場も) / newyork-hotel-v1・出発=newyork-departure-v1(案内板の中身は別素材 newyork-board-hnl-strip.png)。読めないときは BGNYC(コード描画)にもどる
 import gospel1220_data
 main += _rd('gospel1220.js').replace('/*GOSDATA*/null', J(gospel1220_data.table()))   # 2026-12-20: ハーレムの教会の会話のあと、聖歌隊の歌を聞いていっしょに歌う(音はコードで作った自作。録音なし)
 main += _rd('skate.js')   # 2026-12-18: スケート場のミニゲーム(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
