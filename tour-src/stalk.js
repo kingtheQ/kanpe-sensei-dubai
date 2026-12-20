@@ -106,7 +106,7 @@ var STALK=(function(){
   if(document.getElementById('crysPocket')){if(b&&b.parentNode)b.parentNode.removeChild(b);return}   /* 水晶のポケットがあるときは、その中に「きっかけ帳」 */if(!cards().length){if(b&&b.parentNode)b.parentNode.removeChild(b);return}if(b)return;
   var ref=document.getElementById('sndBtn');if(!ref||!ref.parentNode)return;
   b=document.createElement('button');b.id='stalkPocket';b.type='button';b.className='btn sub';b.textContent='🎒';b.setAttribute('aria-label','ルルのポケット');
-  b.addEventListener('click',function(){book()});ref.parentNode.insertBefore(b,ref)}
+  b.addEventListener('click',function(){if(typeof PKMAP!=='undefined'&&PKMAP.menu)PKMAP.menu([{t:'きっかけ帳',f:book}]);else book()});ref.parentNode.insertBefore(b,ref)}   /* 2026-12-20: ポケットの中に「世界マップ」と「きっかけ帳」(pocketmap.js) */
  /* ---------- 寄り道の場面の後(trip.js afterScene から) ---------- */
  function done(S0,cont){
   var v=String(S0&&S0.vid||'');

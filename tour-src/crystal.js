@@ -443,6 +443,8 @@ var CRYS=(function(){
   b=document.createElement('button');b.id='crysPocket';b.type='button';b.className='btn sub';b.textContent='🎒';b.setAttribute('aria-label','ルルのポケット');
   b.addEventListener('click',function(){pocket()});ref.parentNode.insertBefore(b,ref)}catch(e){}}
  /* 知らない人との雑談の「きっかけ帳」(stalk.js)。たまっていればポケットの中にボタン */
+ /* 2026-12-20 キング: ポケットの中に「世界マップ」(pocketmap.js。都市の地図があるページだけ) */
+ function wmRow(c){try{if(typeof PKMAP!=='undefined'&&PKMAP.open){var r=el('div','bs');r.appendChild(btn('🗺 世界マップ',function(){ovClose();PKMAP.open()}));c.appendChild(r)}}catch(e){}}
  function kkRow(c){try{if(typeof STALK!=='undefined'&&STALK.cards().length){var r=el('div','bs');r.appendChild(btn('きっかけ帳',function(){ovClose();STALK.book()},1));c.appendChild(r)}}catch(e){}}
  /* ポケットの「いま」(2026-12-16 KING 実機: 「光をためている」だけでは待つ理由が分からない、聞くボタンがない)
     できている → ▶ 水晶をきく(ここで聞いたら、地図の「カバンが光ってる」はもう出さない)
@@ -452,7 +454,7 @@ var CRYS=(function(){
  function etaJP(e){if(!(e>=0))return '';if(e<60)return '(のこり約'+Math.max(1,e)+'秒)';return '(のこり約'+Math.round(e/60)+'分)'}
  function workJP(){return (ST.ph==='make'?'声を作っています':'声のしくみを読みこんでいます')+'　'+(ST.pct||0)+'%'+etaJP(ST.eta)}
  function working(){return ST.ph==='load'||ST.ph==='make'}
- function pocket(){var o=ovOpen(),b=box(),c=b[0],s=st();b[1].appendChild(el('span','','ルルのポケット'));
+ function pocket(){var o=ovOpen(),b=box(),c=b[0],s=st();b[1].appendChild(el('span','','ルルのポケット'));wmRow(c);
   if(!s.got){c.appendChild(el('p','','ポケットは からっぽ。'));kkRow(c);var r0=el('div','bs');r0.appendChild(btn('とじる',function(){ovClose()}));c.appendChild(r0);o.appendChild(c);return}
   c.appendChild(el('p','','未来の声の水晶'));
   if(STORE===null&&!ready()&&!working()){   /* 開いた直後で、まだ端末の中を読みおわっていない: 読みおわってから見せる(早まって「何も言わない」にしない) */
