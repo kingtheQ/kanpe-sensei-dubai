@@ -298,6 +298,9 @@ VOL_BATCHES = VOL_BATCHES + [frozenset(['sin:sg_laksa', 'sin:sg_kopi', 'sin:sg_t
 VOL_LATE = VOL_LATE | frozenset(['bkk:b_arun', 'bkk:b_tomyum', 'bkk:b_curry', 'bkk:b_boat', 'bkk:b_pool', 'bkk:b_cko', 'bkk:b_pho', 'bkk:b_palace', 'bkk:b_marble', 'bkk:b_chom', 'bkk:b_riverside', 'bkk:b_mfoot', 'bkk:b_mthai', 'bkk:b_gticket', 'bkk:b_gchange', 'bkk:b_gtemple', 'bkk:b_grab', 'bkk:b_ocean', 'bkk:b_yaksha'])   # 2026-12-19 バンコク増量の話し相手19人(声はいちばん最後に決める＝ほかの都市の声を玉突きで変えない)
 VOL_LAST = VOL_LAST | frozenset(['bkk:b_arun', 'bkk:b_tomyum', 'bkk:b_curry', 'bkk:b_boat', 'bkk:b_pool', 'bkk:b_cko', 'bkk:b_pho', 'bkk:b_palace', 'bkk:b_marble', 'bkk:b_chom', 'bkk:b_riverside', 'bkk:b_mfoot', 'bkk:b_mthai', 'bkk:b_gticket', 'bkk:b_gchange', 'bkk:b_gtemple', 'bkk:b_grab', 'bkk:b_ocean', 'bkk:b_yaksha'])
 VOL_BATCHES = VOL_BATCHES + [frozenset(['bkk:b_arun', 'bkk:b_tomyum', 'bkk:b_curry', 'bkk:b_boat', 'bkk:b_pool', 'bkk:b_cko', 'bkk:b_pho', 'bkk:b_palace', 'bkk:b_marble', 'bkk:b_chom', 'bkk:b_riverside', 'bkk:b_mfoot', 'bkk:b_mthai', 'bkk:b_gticket', 'bkk:b_gchange', 'bkk:b_gtemple', 'bkk:b_grab', 'bkk:b_ocean', 'bkk:b_yaksha'])]   # 2026-12-19: シンガポールの組のあとに決める
+VOL_LATE = VOL_LATE | frozenset(['bkk:b_pxchg', 'bkk:b_ptiger', 'bkk:b_pmahout', 'bkk:b_pcafe', 'bkk:b_plarn', 'bkk:b_ptruth', 'bkk:b_psunset'])   # 2026-12-20 パタヤの寄り道の話し相手7人(声はいちばん最後に決める＝ほかの話者の声を玉突きで変えない)
+VOL_LAST = VOL_LAST | frozenset(['bkk:b_pxchg', 'bkk:b_ptiger', 'bkk:b_pmahout', 'bkk:b_pcafe', 'bkk:b_plarn', 'bkk:b_ptruth', 'bkk:b_psunset'])
+VOL_BATCHES = VOL_BATCHES + [frozenset(['bkk:b_pxchg', 'bkk:b_ptiger', 'bkk:b_pmahout', 'bkk:b_pcafe', 'bkk:b_plarn', 'bkk:b_ptruth', 'bkk:b_psunset'])]   # 2026-12-20: バンコク増量の組のあとに決める
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG

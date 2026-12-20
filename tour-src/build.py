@@ -531,7 +531,8 @@ BKXOPT = [
  place('kmassage', 'タイマッサージ', 'hall', 50, 30, '💆', ['タイマッサージ', '朝と昼はお寺の学校で足、夕方と夜は街のお店でタイ式'], ['bkk_x_massage_day', 'bkk_x_massage_night'], seq=1),
  place('kganesha', 'ガネーシャ(遠出)', 'hall', 70, 30, '🐘', ['ピンクのガネーシャ(遠出)', '別の窓口でバスの切符・乗り継ぎ・暑くて一時間ほどで帰る'], ['bkk_x_gan_counter', 'bkk_x_gan_change', 'bkk_x_gan_temple'], seq=1),
  place('kgrab', '配車アプリ', 'info', 30, 70, '📱', ['空港で配車アプリの車', '渋滞の中、ホテルへ'], ['bkk_x_arr_grab'], seq=1),
- place('kdep', '出発ロビーの像', 'info', 70, 70, '🐍', ['出発ロビーの大きな像', '乳海攪拌の像と、王宮と同じ鬼。羽田へ帰ろう'], ['bkk_x_dep_ocean', 'bkk_x_dep_farewell'], seq=1)]   # 鬼の像は1周目の締め(2回目)
+ place('kdep', '出発ロビーの像', 'info', 70, 70, '🐍', ['出発ロビーの大きな像', '乳海攪拌の像と、王宮と同じ鬼。羽田へ帰ろう'], ['bkk_x_dep_ocean', 'bkk_x_dep_farewell'], seq=1),   # 鬼の像は1周目の締め(2回目)
+ place('kpattaya', 'パタヤ(遠出)', 'hall', 50, 70, '🐯', ['パタヤ(遠出)', 'バンコクで両替→バスでパタヤ。トラ・象・川べりのカフェ・ラン島・木の寺院・浜の夕日'], ['bkk_x_pty_exchange', 'bkk_x_pty_tiger', 'bkk_x_pty_elephant', 'bkk_x_pty_cafe', 'bkk_x_pty_larn', 'bkk_x_pty_truth', 'bkk_x_pty_sunset'], seq=1)]   # 2026-12-20 パタヤの遠出の寄り道(キングの実体験 2024年2月。bkk_pty_data.py)
 BKK_IDS = [i for p in BKARR + BKCITY + BKDEP for i in p['v']]
 ORDER_GROUPS['bkk'] = [('arr', BKARR), ('city', BKCITY), ('dep', BKDEP)]
 
@@ -1595,6 +1596,14 @@ SP.b_gtemple={pitch:1.13,m:[[trav({hair:'long'}),P(1,{o:'#e07aa0',p:'#2a2a33',h:
 SP.b_grab={pitch:0.92,m:[[trav({}),P(2,{o:'#2a8a4a',p:'#2a2a33',h:'#241a14'})]]};
 SP.b_ocean={pitch:1.15,m:[[trav({hair:'long'}),P(3,{o:'#5a2a8a',p:'#2a2a33',h:'#241a14'})]]};
 SP.b_yaksha={pitch:0.93,m:[[trav({}),P(4,{o:'#3a6ac0',p:'#2a2a33',h:'#241a14'})]]};
+/* 2026-12-20 パタヤの遠出の寄り道の話し相手7人(絵は art.js の npcS で共通の後ろ姿の絵を借りる。ピッチはバンコクの中で重ならない) */
+SP.b_pxchg={pitch:1.17,m:[[trav({hair:'long'}),P(1,{o:'#2a6a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_ptiger={pitch:0.83,m:[[trav({}),P(2,{o:'#e08a20',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_pmahout={pitch:0.85,m:[[trav({}),P(3,{o:'#6a5a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_pcafe={pitch:1.18,m:[[trav({hair:'long'}),P(4,{o:'#3a9a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_plarn={pitch:0.94,m:[[trav({}),P(5,{o:'#20a0b0',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_ptruth={pitch:1.19,m:[[trav({hair:'long'}),P(1,{o:'#8a5a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_psunset={pitch:0.95,m:[[trav({}),P(2,{o:'#e06a30',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク152: バンコク11人の専用絵(作り方 tour-src/art/prep_npc152.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['immig','guide','tguide','driver','rail','pier','cafe','front','ck','tax','sat'].forEach(function(k){SP['b_'+k].png='n152-'+k;SP['b_'+k].pcx=228;SP['b_'+k].pby=147});
 """
@@ -1628,7 +1637,7 @@ var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_KARR,b:'🛬 到着',h:'バンコクに到着<small>スワンナプーム空港</small>',snd:'bkk'},
  city:{p:PLACES_KCITY,b:'🛺 街',h:'バンコクの街<small>船着き場・屋台・ホテル</small>',snd:'bkk'},
  dep:{p:PLACES_KDEP,b:'🛫 出発',h:'バンコクから出発<small>スワンナプーム空港から羽田へ</small>',snd:'bkk'},
- opt:{p:PLACES_KXOPT,b:'🐘',h:'バンコクの寄り道<small>お寺めぐり・タイマッサージ・ピンクのガネーシャ・空港の配車アプリと出発ロビーの像</small>',snd:'bkk'}};   /* 2026-12-19 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
+ opt:{p:PLACES_KXOPT,b:'🐘',h:'バンコクの寄り道<small>お寺めぐり・タイマッサージ・ピンクのガネーシャ・パタヤ・空港の配車アプリと出発ロビーの像</small>',snd:'bkk'}};   /* 2026-12-19 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('bangkok');
 """
 
@@ -3220,7 +3229,9 @@ _BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi'
         'bkk_pier_arun': 'bkkpier', 'bkk_cafe_tomyum': 'bkkcafe', 'bkk_cafe_curry': 'bkkcafe', 'bkk_hotel_boat': 'bkkhotel', 'bkk_hotel_pool': 'bkkhotel', 'bkk_hotel_checkout': 'bkkhotel',
         'bkk_x_pho': 'bkkpier', 'bkk_x_palace': 'bkkpier', 'bkk_x_marble': 'bkkpier', 'bkk_x_chom_sunset': 'bkkpier', 'bkk_x_river_night': 'bkkpier',
         'bkk_x_massage_day': 'bkkpier', 'bkk_x_massage_night': 'bkkhotel', 'bkk_x_gan_counter': 'bkkcafe', 'bkk_x_gan_change': 'bkkcafe', 'bkk_x_gan_temple': 'bkkcafe',
-        'bkk_x_arr_grab': 'bkktaxi', 'bkk_x_dep_ocean': 'bkkdcheck', 'bkk_x_dep_farewell': 'bkkdcheck'}
+        'bkk_x_arr_grab': 'bkktaxi', 'bkk_x_dep_ocean': 'bkkdcheck', 'bkk_x_dep_farewell': 'bkkdcheck',
+        # 2026-12-20 パタヤの遠出の寄り道7場面: 絵が届くまで街の絵を借りる(両替=bkkcafe・パタヤ=bkkpier)。必要な背景は報告書 bkk-pattaya-report-v1.md
+        'bkk_x_pty_exchange': 'bkkcafe', 'bkk_x_pty_tiger': 'bkkpier', 'bkk_x_pty_elephant': 'bkkpier', 'bkk_x_pty_cafe': 'bkkpier', 'bkk_x_pty_larn': 'bkkpier', 'bkk_x_pty_truth': 'bkkpier', 'bkk_x_pty_sunset': 'bkkpier'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}")   # 実画: 到着(bangkok-arrival)・街(bangkok-street / bangkok-hotel-v2)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)。読めないときは BGBK(コード描画)にもどる
 main += chat_js('bkk', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Bangkok'))

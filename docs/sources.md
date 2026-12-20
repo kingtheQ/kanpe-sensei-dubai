@@ -341,3 +341,12 @@
 - ピンクのガネーシャ: https://theo-courant.com/en/giant-pink-ganesh-chachoengsao/ ・ https://newt.net/tha/bkk/mag-789652283291 ・ https://hibitabi-bkk.com/wat-saman/ ・ https://www.busonlineticket.co.th/?p=28778
 - 空港の像と鬼: https://www.thedailyjagran.com/world/bangkok-suvarnabhumi-airport-stunning-samudra-manthan-vishnu-garuda-and-demons-statue-leaves-indians-amazed-watch-10276278 ・ https://www.timeout.com/bangkok/art/meet-the-giant-guardians-of-suvarnabhumi-airport
 - ホテル（部屋の写真の出典）: Avani+ Riverside Bangkok Hotel。公式の部屋一覧 https://www.avanihotels.com/en/riverside-bangkok/rooms ・ 公式の案内 https://www.minorhotels.com/en/destinations/thailand/bangkok/avani-riverside-bangkok-hotel
+
+## パタヤの寄り道（2026-12-20確認。くわしくは docs/pm/deliverables/bkk-pattaya-report-v1.md）
+- サンクチュアリー・オブ・トゥルース（全部が木・ヘルメット・工事が続く。TAT News 2015-01-27）: https://www.tatnews.org/2015/01/the-sanctuary-of-truth-one-of-the-wonders-of-southeast-asia/
+- 両替（本人確認。The Nation 2026-11-30）: https://www.nationthailand.com/business/banking-finance/40074114 。レート表を見る（Western Union 2026-11-01）: https://www.westernunion.com/blog/en/how-to-find-the-best-exchange-rate-in-thailand/
+- バス（エカマイ→パタヤ）: https://www.busonlineticket.co.th/booking/eastern-bus-terminal-bangkok-ekkamai-to-pattaya-bus-tickets
+- トラ（係の案内・顔と足にさわらない。Chiang Rai Times 2026-07-19）: https://www.chiangraitimes.com/destinations/tiger-park-pattaya-what-to-expect/
+- 象（象使い）: https://pattayacitytourcoltd.com/elephant-trekking-photos
+- ラン島（桟橋の窓口で切符・すんだ水。Pattaya Mail 2026-08-16）: https://www.pattayamail.com/latestnews/news/how-to-get-from-pattaya-to-koh-larn-ferry-times-prices-and-beach-guide-for-2026-561423
+- パタヤの浜の夕日: https://pattaya.holidayinn.com/blog/top-sunset-viewing-spots-in-pattaya

@@ -56,6 +56,8 @@ NOCORI = "No coriander, please."   # キングの実体験: レストランで�
 TODONLY = {'bkk_pier_arun': 'md', 'bkk_hotel_boat': 'mde', 'bkk_hotel_pool': 'mde', 'bkk_hotel_checkout': 'md',
            'bkk_x_pho': 'md', 'bkk_x_palace': 'md', 'bkk_x_marble': 'md', 'bkk_x_chom_sunset': 'e', 'bkk_x_river_night': 'n',
            'bkk_x_massage_day': 'md', 'bkk_x_massage_night': 'en', 'bkk_x_gan_change': 'md', 'bkk_x_gan_temple': 'md'}
+import bkk_pty_data as _pty   # 2026-12-20 パタヤの遠出の寄り道(トラ・象・ラン島・木の寺院は朝昼、カフェは朝昼夕、夕日は夕方だけ。両替はいつでも)
+TODONLY.update(_pty.TODONLY)
 
 
 def add(D):

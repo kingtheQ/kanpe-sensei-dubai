@@ -325,3 +325,6 @@ def add(D):
     # 2026-12-19 バンコク増量(差替6・寄り道13。bkk_vol_data.py)
     import bkk_vol_data
     bkk_vol_data.add(D)
+    # 2026-12-20 パタヤの遠出の寄り道7件(bkk_pty_data.py)
+    import bkk_pty_data
+    bkk_pty_data.add(D)

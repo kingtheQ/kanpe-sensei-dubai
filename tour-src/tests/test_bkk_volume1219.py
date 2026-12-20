@@ -25,7 +25,7 @@ def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 import data, onemap_data, bkk_vol_data
 D = dict((x['id'], x) for x in data.D)
 SKIP = r'^bkk_(sch_|ft$|rv|lvis|cafe242)'
-bkk = [x for x in data.D if x['id'].startswith('bkk_') and not re.search(SKIP + '|^bkk_x_apt_', x['id'])]
+bkk = [x for x in data.D if x['id'].startswith('bkk_') and not re.search(SKIP + '|^bkk_x_apt_|^bkk_x_pty_', x['id'])]   # 2026-12-20: パタヤの遠出の寄り道7件(bkk_x_pty_*)は別の追加なので、この増量の数には入れない(test_bkk_pattaya1220 が見る)
 ids = [x['id'] for x in bkk]
 DIFF = ['bkk_pier_arun', 'bkk_cafe_tomyum', 'bkk_cafe_curry', 'bkk_hotel_boat', 'bkk_hotel_pool', 'bkk_hotel_checkout']
 OPT = ['bkk_x_' + s for s in ['pho', 'palace', 'marble', 'chom_sunset', 'river_night', 'massage_day', 'massage_night', 'gan_counter', 'gan_change', 'gan_temple',
@@ -281,6 +281,6 @@ BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': 
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'sin': (30, 16, 20), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
 less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('10 ほかの都市の話者・絵・声の性別の登録数は増量前と同じか多い(減らさない)', not less, less)
-chk('10 バンコクの登録は 話者11→30・絵11→16・声の性別1→20', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (30, 16, 20), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
+chk('10 バンコクの登録は 話者11→30・絵11→16・声の性別1→20(2026-12-20 パタヤの寄り道の7人を足して 37・16・27)', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (37, 16, 27), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
 print('\n失敗 %d件 %s' % (len(ng), ng))
 sys.exit(1 if ng else 0)

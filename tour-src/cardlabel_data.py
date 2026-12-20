@@ -454,6 +454,13 @@ bkk_x_gan_temple:2 ask | know=My color | ask=Which color?
 bkk_x_arr_grab:2 comfort | music=Music | quiet=Quiet
 bkk_x_dep_ocean:2 plan | giants=Giants | gods=Gods
 bkk_x_dep_farewell:2 chat | arun=River dinner | feet=Buddha's feet
+bkk_x_pty_exchange:2 help | show=Passport | why=Why?
+bkk_x_pty_tiger:2 plan | touch=Touch its back | stand=Just stand
+bkk_x_pty_elephant:2 plan | dry=Stay dry | splash=Splash
+bkk_x_pty_cafe:2 order | ice=With ice | noice=No ice
+bkk_x_pty_larn:2 plan | swim=Swim | rest=Rest first
+bkk_x_pty_truth:2 plan | inside=Walk inside | sea=Sea side
+bkk_x_pty_sunset:2 plan | walk=Walk | sit=Sit and watch
 """
 import teacher_data   # タスク208: 先生の場面の選択カード(30か所)
 _RAW += '\n'.join(teacher_data.card_rows()) + '\n'
