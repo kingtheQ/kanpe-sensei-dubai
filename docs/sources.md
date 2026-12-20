@@ -343,6 +343,7 @@
 - ホテル（部屋の写真の出典）: Avani+ Riverside Bangkok Hotel。公式の部屋一覧 https://www.avanihotels.com/en/riverside-bangkok/rooms ・ 公式の案内 https://www.minorhotels.com/en/destinations/thailand/bangkok/avani-riverside-bangkok-hotel
 
 ## パタヤの寄り道（2026-12-20確認。くわしくは docs/pm/deliverables/bkk-pattaya-report-v1.md）
+- 空港からパタヤ行きのバス（本館1階・8番の出口。AOT公式）: https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK ・ https://thailand.go.th/useful-information-detail/001_01_104
 - サンクチュアリー・オブ・トゥルース（全部が木・ヘルメット・工事が続く。TAT News 2015-01-27）: https://www.tatnews.org/2015/01/the-sanctuary-of-truth-one-of-the-wonders-of-southeast-asia/
 - 両替（本人確認。The Nation 2026-11-30）: https://www.nationthailand.com/business/banking-finance/40074114 。レート表を見る（Western Union 2026-11-01）: https://www.westernunion.com/blog/en/how-to-find-the-best-exchange-rate-in-thailand/
 - バス（エカマイ→パタヤ）: https://www.busonlineticket.co.th/booking/eastern-bus-terminal-bangkok-ekkamai-to-pattaya-bus-tickets

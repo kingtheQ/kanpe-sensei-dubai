@@ -9,7 +9,9 @@
   6. 時間帯: トラ・象・ラン島・木の寺院は朝昼、カフェは朝昼夕、夕日は夕方だけ。両替はいつでも(どの時間にも出せる場面がある)。「おやすみ」「今夜」なし
   7. 地図: 丸の範囲は前と同じ・川の上に置かない・ほかの丸から75px以上・新しい道が丸の下を通らない・必須の丸は動かさない
   8. 絵・声: 7人すべて art.js の npcS(その場面の背景)・speaker_gender(後ろ姿の絵を借りる・絵と声の性別が合う)。声は英語で、いちばん最後の組で決める
-  9. 登録数: バンコクは 話者30→37・絵16→16・声の性別20→27。ほかの都市は減らさない
+  9. 登録数: バンコクは 話者30→38(パタヤ7人・空港のバスの係1人)・絵16→16・声の性別20→28。ほかの都市は減らさない
+ 10. 追加修正(キング 2026-12-20): ホテルはパタヤだけ(キッチン付きの部屋)。到着後は空港からバスでパタヤへ(必須はバス・タクシーと空港電車はハブで選べる)。
+     バンコク市内は配車アプリ(Grab)で小回り(地図の船着き場→屋台→ホテルは車)。ピンクのガネーシャだけ時間がかかる遠出。必須の進行は延ばさない(組の数は同じ)
 """
 import os, re, sys, math, json, shutil, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -28,12 +30,12 @@ NEW = ['bkk_x_pty_exchange', 'bkk_x_pty_tiger', 'bkk_x_pty_elephant', 'bkk_x_pty
 chk('1 パタヤの7場面の台本がある(両替→トラ→象→カフェ→ラン島→木の寺院→夕日)', PT.IDS == NEW and all(i in D for i in NEW))
 SKIP = r'^bkk_(sch_|ft$|rv|lvis|cafe242|x_apt_)'
 bkk = [x['id'] for x in data.D if x['id'].startswith('bkk_') and not re.search(SKIP, x['id'])]
-chk('1 バンコクの場面は 36 → 43件(空港イベント4件は別)', len(bkk) == 43, len(bkk))
+chk('1 バンコクの場面は 36 → 44件(パタヤ7・空港のパタヤ行きバス1。空港イベント4件は別)', len(bkk) == 44, len(bkk))
 
 # ---- 2 ----
 trip = rd('tour-src/trip.js'); b = rd('tour-src/build.py')
 g = lambda k: re.search(r'\b%s:(\[\[.*?\]\]),' % k, trip).group(1)
-chk('2 必須の組は前と同じ(到着・街・出発)', g('bkk_arr') == "[['bkk_immig1'],['bkk_immig2'],['bkk_taxi1','bkk_rail1']]"
+chk('2 必須の組の数は前と同じ(到着3・街3・出発3)。到着の3つめだけ、タクシーか空港電車 → パタヤ行きのバス(キング 2026-12-20)', g('bkk_arr') == "[['bkk_immig1'],['bkk_immig2'],['bkk_arr_bus']]"
     and g('bkk_city') == "[['bkk_street1','bkk_pier_arun'],['bkk_cafe1','bkk_cafe_tomyum','bkk_cafe_curry'],['bkk_hotel1','bkk_hotel_boat','bkk_hotel_pool','bkk_hotel_checkout']]"
     and g('bkk_dep') == "[['bkk_dep_tax1'],['bkk_dep_checkin1'],['bkk_dep_gate1']]")
 chk('2 REQ210・DEP210 のバンコクは前と同じ', re.search(r"BKK:\[\s*'bkk_arr'\s*,\s*'bkk_city'\s*\]", trip) is not None and re.search(r"BKK:'bkk_dep'", trip) is not None)
@@ -110,9 +112,10 @@ chk('5 実体験: 川べりのカフェ(緑のビーズクッション・スイ�
 chk('5 実体験: ラン島(パラソルの下・エメラルドの海で泳ぐ)', all(w in T('bkk_x_pty_larn') for w in ['umbrella', 'emerald', 'swim']) and 'ラン島' in D['bkk_x_pty_larn']['intro'])
 chk('5 実体験: サンクチュアリー・オブ・トゥルース(木造の巨大寺院・ヘルメットをかぶって見学)', all(w in T('bkk_x_pty_truth') for w in ['please wear this helmet', 'whole building is made of wood']))
 chk('5 実体験: パタヤの夕日(ヤシの木の並ぶ浜ぞいの道)', all(w in T('bkk_x_pty_sunset') for w in ['sunset', 'palm trees', 'beach road']))
-chk('5 実体験: 両替所でレート表を見て両替(バンコク市内)', 'change money' in T('bkk_x_pty_exchange') and 'バンコクの通りの両替所' in D['bkk_x_pty_exchange']['intro'])
-chk('5 バンコクからバスでパタヤへつなぐ(両替の最後で「パタヤ行きのバス」→トラの場面はバスで着いたところ→夕日のあとはバスでバンコクへ)',
-    'take the bus to pattaya' in T('bkk_x_pty_exchange') and 'バンコクからバスに乗って' in D['bkk_x_pty_tiger']['intro'] and 'back to bangkok by bus' in T('bkk_x_pty_sunset'))
+chk('5 実体験: 両替所でレート表を見て両替(ホテルがパタヤになったのでパタヤの通り。キング「バンコク市内でも可」)', 'change money' in T('bkk_x_pty_exchange') and 'パタヤの通りの両替所' in D['bkk_x_pty_exchange']['intro'])
+chk('5 バンコクからバスでパタヤへつなぐ(空港のパタヤ行きバス→パタヤのホテルでチェックイン→トラはホテルから車で→夕日のあとはホテルへ帰ってキッチンで料理)',
+    'to pattaya' in T('bkk_arr_bus') and '空港からバスでパタヤへ' in D['bkk_hotel1']['intro'] and 'ホテルから車で' in D['bkk_x_pty_tiger']['intro'] and 'back to our hotel' in T('bkk_x_pty_sunset')
+    and 'bus to pattaya' not in T('bkk_x_pty_exchange'))
 chk('5 パクチー抜きのくせ(ジュースでも言ってしまう)', 'no coriander, please' in ' '.join(king(D['bkk_x_pty_cafe'])).lower() and 'no coriander in juice' in T('bkk_x_pty_cafe'))
 chk('5 1周目の最後の国で、お寺だけでなく自然と動物も(夕日の場面のしめ)', 'not only temples' in T('bkk_x_pty_sunset') and 'nature' in T('bkk_x_pty_sunset'))
 
@@ -206,7 +209,8 @@ pv = dict((kk, float(v)) for kk, v in re.findall(r'SP\.(b_\w+)=\{pitch:([\d.]+)'
 newv = [pv.get(s) for s in spk]; oldv = [v for kk, v in pv.items() if kk not in spk]
 chk('8 7人のピッチは、たがいにも今までのバンコクの話者とも別の値', None not in newv and len(set(newv)) == 7 and not set(newv) & set(oldv), newv)
 import voice_data
-chk('8 7人の声はいちばん最後の組で決める(前の話者の声を玉突きで動かさない)', set('bkk:' + s for s in spk) == set(voice_data.VOL_BATCHES[-1]) and set('bkk:' + s for s in spk) <= set(voice_data.VOL_LAST) <= set(voice_data.VOL_LATE))
+chk('8 7人の声は最後から2つめの組・空港のバスの係はいちばん最後の組で決める(前の話者の声を玉突きで動かさない)', set('bkk:' + s for s in spk) == set(voice_data.VOL_BATCHES[-2]) and set(voice_data.VOL_BATCHES[-1]) == {'bkk:b_pbus'}
+    and set('bkk:' + s for s in spk + ['b_pbus']) <= set(voice_data.VOL_LAST) <= set(voice_data.VOL_LATE))
 az = json.loads(re.search(r'AZV_MAP=(\{.*?\});', html).group(1))['sp']
 mine = dict((kk, v) for kk, v in az.items() if kk.startswith('bkk:') and kk.split(':')[-1] in spk)
 chk('8 7人の声はすべて英語の声(en-)', len(mine) == 7 and all(str(v).startswith('en-') for v in mine.values()), mine)
@@ -225,6 +229,29 @@ BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': 
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'sin': (30, 30, 20), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
 less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('9 ほかの都市の話者・絵・声の性別の登録数は前と同じか多い(減らさない)', not less, less)
-chk('9 バンコクの登録は 話者30→37・絵16→16(借りる後ろ姿の絵は前と同じ5種類)・声の性別20→27', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (37, 16, 27), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
+chk('9 バンコクの登録は 話者30→38・絵16→16(借りる後ろ姿の絵は前と同じ5種類)・声の性別20→28', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 16, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
+chk('9 友達の話者(fr_*)は 26人のまま', sum(1 for kk in SG.SPEAKER_ART if kk.startswith('fr_')) == 26)
+
+# ---- 10 追加修正(キング 2026-12-20) ----
+B = D['bkk_arr_bus']
+chk('10 空港のパタヤ行きバスの場面(5往復・選択1回2択・3番目・単語5語・英語・数字なし)', len(B['pairs']) == 5 and [k for k, p in enumerate(B['pairs']) if p.get('opts')] == [2] and len(B['pairs'][2]['opts']) == 2
+    and len(B['words']) == 5 and all(w.lower() in ' '.join(texts(B)).lower() for w, j in B['words']) and not re.findall(r'\d', ' '.join(texts(B))) and not any(re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', t) for t in texts(B)))
+chk('10 バスは本館1階・8番の出口から(AOT公式)。時刻・料金は言わない', all(w in T('bkk_arr_bus') for w in ['gate eight', 'on this floor', 'pattaya']) and not re.search(r'baht|\$|o\'clock', T('bkk_arr_bus')))
+hub = [l for l in b.split('\n') if "place('ktaxi'" in l][0] + [l for l in b.split('\n') if "menu=[['Bus to Pattaya'" in l][0]
+chk('10 到着のハブはバスがいちばん上(タクシー・空港電車も選べる)', "['bkk_arr_bus', 'bkk_taxi1', 'bkk_rail1']" in hub and "menu=[['Bus to Pattaya', 'bkk_arr_bus'], ['Taxi', 'bkk_taxi1'], ['Airport Rail Link', 'bkk_rail1']]" in hub)
+import tod_data
+chk('10 ハブの時間の表にバスがある', 'bkk_arr_bus' in tod_data.HUB_TABLES['ktaxi'])
+chk('10 地図: 乗り場からはバスでパタヤのホテルへ(rb のバス)・船着き場→屋台→ホテルは配車アプリの車', byid['ktaxi'].get('ride') == 'bus' and byid['ktaxi']['rb'].get('bkk_arr_bus') == 'bus' and byid['kpier'].get('ride') == 'taxi' and byid['kcafe'].get('ride') == 'taxi')
+H = ' '.join(T(i) for i in ['bkk_hotel1', 'bkk_hotel_boat', 'bkk_hotel_pool', 'bkk_hotel_checkout'])
+chk('10 ホテルはパタヤだけ(キッチン付きの部屋・ホテル名なし・川や屋上の話なし)', 'pattaya' in T('bkk_hotel1') and 'kitchen' in T('bkk_hotel1') and 'kitchen' in T('bkk_hotel_boat') and 'kitchen' in T('bkk_hotel_checkout')
+    and not re.search(r'avani|chao phraya|river view|rooftop|skytrain|shuttle boat', H))
+allbkk = ' '.join(json.dumps(x.get('pairs'), ensure_ascii=False) for x in data.D if x['id'].startswith('bkk_')).lower()
+chk('10 バンコクの台詞のどこにも前のホテル名(Avani)がない', 'avani' not in allbkk)
+chk('10 タクシーを選んでも行き先はパタヤのホテル', 'our hotel in pattaya' in T('bkk_taxi1'))
+chk('10 配車アプリ(Grab)は街の小回り(空港ではなく、街の背景・ちょっとの移動・渋滞の運転手)', amap.get('bkk_x_arr_grab') == 'bkkcafe' and 'short ride' in T('bkk_x_arr_grab') and 'every day, the same' in T('bkk_x_arr_grab')
+    and 'Grab' in D['bkk_street1']['intro'] and 'Grab' in [l for l in b.split('\n') if "place('kgrab'" in l][0])
+chk('10 ピンクのガネーシャだけ「時間がかかる遠出」・パタヤは遠出ではない(ホテルの町)', '時間がかかる' in [l for l in b.split('\n') if "place('kganesha'" in l][0] and "place('kpattaya', 'パタヤ'," in b and 'パタヤ(遠出)' not in b)
+chk('10 空港のバスの係は後ろ姿の絵(到着の背景の npcS)・声は英語', SG.SPEAKER_ART.get('bkk:b_pbus', '').endswith('-back') and re.search(r"b_pbus:\{n:'ca-back'", [l for l in art.split('\n') if l.startswith('ART.bkktaxi=')][0]) is not None
+    and str(az.get('bkk:b_pbus', '')).startswith('en-'))
 print('\n失敗 %d件 %s' % (len(ng), ng))
 sys.exit(1 if ng else 0)

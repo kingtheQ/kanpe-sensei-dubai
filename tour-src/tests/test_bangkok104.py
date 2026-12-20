@@ -54,7 +54,7 @@ chk('B: 税関は荷物を預ける前(before check-in)・金額と率を言わ�
 chk('B: タクシー: メーター(meter)・番号札を渡さない(do not give it)', 'meter' in txt['bkk_taxi1'].lower() and 'do not give it to the driver' in txt['bkk_taxi1'].lower())
 chk('B: 入国: TDACは公式サイト・無料(free)・他のサイトを使わない', 'official website' in txt['bkk_immig1'].lower() and 'free' in txt['bkk_immig1'].lower() and 'other websites' in txt['bkk_immig1'].lower())
 chk('B: 電車: Rabbitカードは空港の電車では使えない', "rabbit card is for the city skytrain" in txt['bkk_rail1'].lower())
-chk('B: ホテル名は実名 Avani+ Riverside Bangkok Hotel', 'avani+ riverside bangkok hotel' in (txt['bkk_hotel1'] + txt['bkk_taxi1']).lower())
+chk('B: ホテルはパタヤのキッチン付きの部屋(2026-12-20 キング「ホテルはパタヤだけ」。それまでは実名 Avani+ Riverside Bangkok Hotel)', 'pattaya' in txt['bkk_hotel1'].lower() and 'kitchen' in txt['bkk_hotel1'].lower() and 'our hotel in pattaya' in txt['bkk_taxi1'].lower())
 chk('B: 個人名を入れていない', not re.search(r"\b(mr|mrs|ms|sir|madam)\b", TL))
 chk('B: 無人電車の場面: Gates can change・出発案内を確かめる', 'gates can change' in txt['bkk_dep_gate1'].lower() and 'departure board' in txt['bkk_dep_gate1'].lower())
 SPS = ['b_immig', 'b_guide', 'b_tguide', 'b_driver', 'b_rail', 'b_pier', 'b_cafe', 'b_front', 'b_ck', 'b_tax', 'b_sat']

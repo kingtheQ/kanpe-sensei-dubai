@@ -25,7 +25,7 @@ def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 import data, onemap_data, bkk_vol_data
 D = dict((x['id'], x) for x in data.D)
 SKIP = r'^bkk_(sch_|ft$|rv|lvis|cafe242)'
-bkk = [x for x in data.D if x['id'].startswith('bkk_') and not re.search(SKIP + '|^bkk_x_apt_|^bkk_x_pty_', x['id'])]   # 2026-12-20: パタヤの遠出の寄り道7件(bkk_x_pty_*)は別の追加なので、この増量の数には入れない(test_bkk_pattaya1220 が見る)
+bkk = [x for x in data.D if x['id'].startswith('bkk_') and not re.search(SKIP + '|^bkk_x_apt_|^bkk_x_pty_|^bkk_arr_bus$', x['id'])]   # 2026-12-20: パタヤの遠出の寄り道7件(bkk_x_pty_*)は別の追加なので、この増量の数には入れない(test_bkk_pattaya1220 が見る)
 ids = [x['id'] for x in bkk]
 DIFF = ['bkk_pier_arun', 'bkk_cafe_tomyum', 'bkk_cafe_curry', 'bkk_hotel_boat', 'bkk_hotel_pool', 'bkk_hotel_checkout']
 OPT = ['bkk_x_' + s for s in ['pho', 'palace', 'marble', 'chom_sunset', 'river_night', 'massage_day', 'massage_night', 'gan_counter', 'gan_change', 'gan_temple',
@@ -45,7 +45,7 @@ chk('1 空港イベント4件を入れると40件で、ほかの増量した都�
 trip = rd('tour-src/trip.js')
 g = lambda k: re.search(r'\b%s:(\[\[.*?\]\]),' % k, trip).group(1)
 arr_g, city_g, dep_g = g('bkk_arr'), g('bkk_city'), g('bkk_dep')
-chk('3 到着の組は増量前と同じ', arr_g == "[['bkk_immig1'],['bkk_immig2'],['bkk_taxi1','bkk_rail1']]", arr_g)
+chk('3 到着の組は増量前と同じ(2026-12-20 キング「到着後は空港からバスでパタヤへ」で3つめの組はパタヤ行きのバスに。test_bkk_pattaya1220 が見る)', arr_g == "[['bkk_immig1'],['bkk_immig2'],['bkk_arr_bus']]", arr_g)
 chk('3 街の組は3つで、先頭は今までの場面', city_g == "[['bkk_street1','bkk_pier_arun'],['bkk_cafe1','bkk_cafe_tomyum','bkk_cafe_curry'],['bkk_hotel1','bkk_hotel_boat','bkk_hotel_pool','bkk_hotel_checkout']]", city_g)
 chk('3 出発の組は増量前と同じ', dep_g == "[['bkk_dep_tax1'],['bkk_dep_checkin1'],['bkk_dep_gate1']]", dep_g)
 chk('3 REQ210 の BKK は bkk_arr と bkk_city のまま', re.search(r"BKK:\[\s*'bkk_arr'\s*,\s*'bkk_city'\s*\]", trip) is not None)
@@ -109,7 +109,7 @@ chk('5 王宮: 開いている・短パンだめ・肩をかくす・エメラ�
 chk('5 大理石寺院: イタリアの大理石・ならぶ仏像はどれもちがう・硬貨の裏(Wikipedia)', all(w in T('bkk_x_marble') for w in ['marble from italy', 'each one is different', 'back of a small thai coin']))
 chk('5 チョム・アルン: 川の向かいにワット・アルン・夕日のあと明かりがつく(phuket101・trvlogue)', all(w in T('bkk_x_chom_sunset') for w in ['across the river', 'sun is going down', 'lights will come on']))
 chk('5 トムヤム: 葉を上にのせる・グリーンカレーのペーストに種(National Geographic)', 'green leaves on top' in T('bkk_cafe_tomyum') and 'coriander seeds in the curry paste' in T('bkk_cafe_curry'))
-chk('5 ホテル: 無料のシャトルボートがスカイトレインの駅のそばへ・屋上のプール(minorhotels.com)', all(w in T('bkk_hotel_boat') for w in ['free', 'skytrain station']) and 'rooftop pool' in T('bkk_hotel_pool'))
+chk('5 ホテル: 2026-12-20 キング「ホテルはパタヤだけ」で、シャトルボートはキッチン付きの部屋に・プールはパタヤのホテルのプールに(前の Avani の屋上・川の話はしない)', 'kitchen' in T('bkk_hotel_boat') and 'pool' in T('bkk_hotel_pool') and not any(w in T('bkk_hotel_boat') + T('bkk_hotel_pool') for w in ['skytrain', 'rooftop', 'river']))
 chk('5 ガネーシャ: 窓口の上の板に値段・駅のうしろから小さなバス・満員で出る・帰りの最後は午後・ネズミの耳にささやく', 'board above me' in T('bkk_x_gan_counter') and 'back of the station' in T('bkk_x_gan_counter')
     and all(w in T('bkk_x_gan_change') for w in ['leaves when it is full', 'last truck back', 'afternoon']) and all(w in T('bkk_x_gan_temple') for w in ['whisper your wish', 'cover the other ear', 'color of your birthday']))
 chk('5 出発ロビー: 鬼と神さまが大きな蛇を引く像・王宮と同じ鬼', all(w in T('bkk_x_dep_ocean') for w in ['giants pull', 'gods pull', 'snake']) and 'palace gate' in T('bkk_x_dep_farewell'))
@@ -129,7 +129,7 @@ chk('6 実体験: 配車アプリで呼ぶ・渋滞でイライラの運転手',
 chk('6 実体験: ピンクのガネーシャは遠出の一続き(日本語の窓口は高い口コミ→別の窓口で値段を聞く→直行の車を断る→乗り継ぎ→暑くて一時間ほどで帰る)',
     'japanese sign is expensive' in T('bkk_x_gan_counter') and 'how much is a ticket' in T('bkk_x_gan_counter') and 'no, thank you. no private van' in T('bkk_x_gan_counter')
     and 'where do we change' in T('bkk_x_gan_change') and 'so hot' in T('bkk_x_gan_temple') and 'about an hour was enough' in T('bkk_x_gan_temple'))
-chk('6 ピンクのガネーシャとパタヤは市内の必須進行に入らない(寄り道だけ)', not re.search(r'ganesha|pattaya', ' '.join(T(i) for i in OLD + DIFF)))
+chk('6 ピンクのガネーシャは市内の必須進行に入らない(寄り道だけ。パタヤは 2026-12-20 キングの追加修正でホテルの町になったので、ホテルの場面に出てよい)', not re.search(r'ganesha', ' '.join(T(i) for i in OLD + DIFF)))
 chk('6 空港(到着の寄り道=配車アプリ・出発の寄り道=像と鬼。背景は空港の絵)', D['bkk_x_arr_grab']['bg'] == 'ktaxi' and D['bkk_x_dep_ocean']['bg'] == 'kdcheck' and D['bkk_x_dep_farewell']['bg'] == 'kdcheck')
 chk('6 1周目の締め: 出発の寄り道の最後で「羽田へ帰ろう」', 'next stop, haneda' in T('bkk_x_dep_farewell') and "let's go home" in T('bkk_x_dep_farewell'))
 ALC = r'\b(beer|ale|lager|pint|wine|cider|gin|cocktail|whisky|whiskey|vodka|rum|champagne|martini|sling|sangsom|chang|singha|leo)\b'
@@ -281,6 +281,6 @@ BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': 
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'sin': (30, 16, 20), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
 less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('10 ほかの都市の話者・絵・声の性別の登録数は増量前と同じか多い(減らさない)', not less, less)
-chk('10 バンコクの登録は 話者11→30・絵11→16・声の性別1→20(2026-12-20 パタヤの寄り道の7人を足して 37・16・27)', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (37, 16, 27), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
+chk('10 バンコクの登録は 話者11→30・絵11→16・声の性別1→20(2026-12-20 パタヤの寄り道の7人と空港のバスの係1人を足して 38・16・28)', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 16, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
 print('\n失敗 %d件 %s' % (len(ng), ng))
 sys.exit(1 if ng else 0)

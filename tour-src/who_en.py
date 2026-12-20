@@ -122,3 +122,5 @@ WHO_EN.update({"ラクサの屋台の店員": "Laksa stall staff", "コピの店
 WHO_EN.update({"お寺の係": "Temple staff", "トムヤムの屋台の店員": "Tom yum stall staff", "カレーの屋台の店員": "Curry stall staff", "シャトルボートの係": "Shuttle boat staff", "プールの係": "Pool staff", "お寺の案内係": "Temple guide", "王宮の入口の係": "Palace gate staff", "寺の受付の人": "Temple staff", "川べりの人": "Local", "マッサージの生徒": "Massage student", "マッサージ店の人": "Massage staff", "切符売り場の係": "Ticket counter staff", "乗りかえの案内の人": "Local", "お寺の売店の人": "Temple shop staff", "アプリの車の運転手": "Driver", "空港の案内係": "Airport guide"})
 # 2026-12-20 パタヤの寄り道の話し相手
 WHO_EN.update({"両替所の係": "Money changer", "トラの係": "Tiger keeper", "象使い": "Mahout", "川べりのカフェの店員": "Cafe staff", "パラソルの係": "Beach staff", "木の寺院の係": "Sanctuary staff", "浜ぞいの道の人": "Local"})
+# 2026-12-20 追加修正(パタヤのホテル・空港のバス)
+WHO_EN.update({"バスの切符売り場の係": "Bus ticket staff", "ホテルの係": "Hotel staff"})

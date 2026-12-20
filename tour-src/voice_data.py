@@ -301,6 +301,9 @@ VOL_BATCHES = VOL_BATCHES + [frozenset(['bkk:b_arun', 'bkk:b_tomyum', 'bkk:b_cur
 VOL_LATE = VOL_LATE | frozenset(['bkk:b_pxchg', 'bkk:b_ptiger', 'bkk:b_pmahout', 'bkk:b_pcafe', 'bkk:b_plarn', 'bkk:b_ptruth', 'bkk:b_psunset'])   # 2026-12-20 パタヤの寄り道の話し相手7人(声はいちばん最後に決める＝ほかの話者の声を玉突きで変えない)
 VOL_LAST = VOL_LAST | frozenset(['bkk:b_pxchg', 'bkk:b_ptiger', 'bkk:b_pmahout', 'bkk:b_pcafe', 'bkk:b_plarn', 'bkk:b_ptruth', 'bkk:b_psunset'])
 VOL_BATCHES = VOL_BATCHES + [frozenset(['bkk:b_pxchg', 'bkk:b_ptiger', 'bkk:b_pmahout', 'bkk:b_pcafe', 'bkk:b_plarn', 'bkk:b_ptruth', 'bkk:b_psunset'])]   # 2026-12-20: バンコク増量の組のあとに決める
+VOL_LATE = VOL_LATE | frozenset(['bkk:b_pbus'])   # 2026-12-20 追加修正: 空港のパタヤ行きバスの係(パタヤの7人の声を動かさないよう、別の組でいちばん最後に)
+VOL_LAST = VOL_LAST | frozenset(['bkk:b_pbus'])
+VOL_BATCHES = VOL_BATCHES + [frozenset(['bkk:b_pbus'])]
 _GEN_CACHE = {}
 def _gender(key):
     import speaker_gender as SG

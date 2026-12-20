@@ -839,6 +839,7 @@ SPEAKER_ART = {
     'bkk:b_plarn': 't-backpacker-back',   # 2026-12-20 パタヤの寄り道(絵が届くまで共通の後ろ姿の絵を借りる)
     'bkk:b_ptruth': 'ca-back',   # 2026-12-20 パタヤの寄り道(絵が届くまで共通の後ろ姿の絵を借りる)
     'bkk:b_psunset': 't-man-dashiki-back',   # 2026-12-20 パタヤの寄り道(絵が届くまで共通の後ろ姿の絵を借りる)
+    'bkk:b_pbus': 'ca-back',   # 2026-12-20 空港のパタヤ行きバス(絵が届くまで共通の後ろ姿の絵を借りる)
     # タスク147: ニューヨーク10人の専用絵(汎用PNGから差し替え)
     'nyc:n_cbp': 'n147h56-cbp',
     'nyc:n_cab': 'n1218h118-n_cab',   # 2026-12-18 ニューヨークの話し相手20人(完成素材 newyork-art-pack-20261218)
@@ -1093,6 +1094,7 @@ SPEAKER_CODE = {
     'bkk:b_plarn': ('m', 'v'),   # 2026-12-20 パタヤの寄り道
     'bkk:b_ptruth': ('f', 'v'),   # 2026-12-20 パタヤの寄り道
     'bkk:b_psunset': ('m', 'v'),   # 2026-12-20 パタヤの寄り道
+    'bkk:b_pbus': ('f', 'v'),   # 2026-12-20 空港のパタヤ行きバス
     'hnl:h_mala': ('f', 'v'),
     'hnl:h_poke': ('m', 'v'),
     'hnl:h_mart': ('f', 'v'),

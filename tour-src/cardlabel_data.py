@@ -431,14 +431,14 @@ bkk_taxi1:2 transit | meter=Meter | nofixed=No fixed price
 bkk_rail1:2 transit | rabbit=Rabbit card | machine=Machine
 bkk_street1:2 transit | gate=Entrance | pay=Pay
 bkk_cafe1:2 order | reco=Recommend | mild=Less spicy
-bkk_hotel1:2 ask | time=Time | where=Where
+bkk_hotel1:2 ask | cook=Cook? | market=Market
 bkk_dep_tax1:2 ask | late=After check-in | money=Money
 bkk_dep_checkin1:2 ask | bag=Bag | sat=SAT-1
 bkk_dep_gate1:2 ask | haneda=Haneda | main=Main building
 bkk_pier_arun:2 plan | climb=Climb | stay=Look from here
 bkk_cafe_tomyum:2 order | little=A little spicy | thai=Thai spicy
 bkk_cafe_curry:2 order | rice=Rice | noodles=Noodles
-bkk_hotel_boat:2 transit | train=Skytrain | temples=River boat
+bkk_hotel_boat:2 plan | cook=Cook | fruit=Fruit
 bkk_hotel_pool:2 plan | swim=Swim | chair=Relax
 bkk_hotel_checkout:2 help | now=Leave now | bags=Keep bags
 bkk_x_pho:2 plan | look=Look closely | photo=Photo
@@ -461,6 +461,7 @@ bkk_x_pty_cafe:2 order | ice=With ice | noice=No ice
 bkk_x_pty_larn:2 plan | swim=Swim | rest=Rest first
 bkk_x_pty_truth:2 plan | inside=Walk inside | sea=Sea side
 bkk_x_pty_sunset:2 plan | walk=Walk | sit=Sit and watch
+bkk_arr_bus:2 ask | front=Front seats | any=Anywhere
 """
 import teacher_data   # タスク208: 先生の場面の選択カード(30か所)
 _RAW += '\n'.join(teacher_data.card_rows()) + '\n'

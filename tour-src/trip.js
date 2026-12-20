@@ -158,7 +158,7 @@ var TRIP=(function(){
   lon_arr:[['lon_arr1'],['lon_tube1','lon_tube_lost'],['lon_info1','lon_info_rain'],['lon_luggage1']],   /* 2026-12-17 増量: 地下鉄・案内所は2回目から別の人(差替) */   /* 098: ロンドン到着(ユーロスター着。入国審査はブリュッセルで済み=場面なし。駅・地下鉄・案内所・荷物預かり) */
   lon_city:[['lon_cafe1','lon_fish_chips','lon_pub_order','lon_kebab'],['lon_shop1','lon_borough_cheese','lon_leadenhall'],['lon_hotel1','lon_hotel_breakfast','lon_hotel_checkout']],   /* 2026-12-17 増量: 2回目から別の人(差替) */   /* 098: ロンドンの街(コヴェント・ガーデンのカフェ・おみやげ屋・ホテル) */
   lon_dep:[['lon_dep_board1'],['lon_dep_ticket1'],['lon_dep_gate1']],   /* 098: ロンドンの出発(飛行機。ヒースロー第2ターミナル→リスボン。出発案内→チェックイン→保安検査と搭乗口。順に開く) */
-  bkk_arr:[['bkk_immig1'],['bkk_immig2'],['bkk_taxi1','bkk_rail1']],   /* 104: バンコク到着(飛行機。入国審査TDAC→審査の列→公式タクシー乗り場→空港の電車) */
+  bkk_arr:[['bkk_immig1'],['bkk_immig2'],['bkk_arr_bus']],   /* 2026-12-20 キング: 到着後は空港からバスでパタヤへ(タクシー・空港電車はハブで選べるが、必須はバス) */   /* 104: バンコク到着(飛行機。入国審査TDAC→審査の列→公式タクシー乗り場→空港の電車) */
   bkk_city:[['bkk_street1','bkk_pier_arun'],['bkk_cafe1','bkk_cafe_tomyum','bkk_cafe_curry'],['bkk_hotel1','bkk_hotel_boat','bkk_hotel_pool','bkk_hotel_checkout']],   /* 2026-12-19 増量: 各組の先頭が今までの場面(どれか1つで組はクリア) */   /* 104: バンコクの街(通りの先の船着き場・パッタイの屋台・ホテル) */
   bkk_dep:[['bkk_dep_tax1'],['bkk_dep_checkin1'],['bkk_dep_gate1']],   /* 104: バンコクの出発(飛行機。BKK→羽田。税関のスタンプ→チェックイン→別棟SAT-1の無人電車と搭乗口。順に開く。税金の払い戻しは荷物を預ける前のスタンプが要るので、税関を先に置く) */
   doh_dep:[['doh_dep_checkin','doh_dep_passport'],['doh_dep_bear'],['doh_dep_train'],['doh_dep_orchard','doh_dep_lounge'],['doh_dep_gate','doh_dep_plane']]};

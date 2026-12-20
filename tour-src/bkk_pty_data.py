@@ -27,12 +27,17 @@
 #   キングとルルはお酒を飲まない。ルルの台詞は英語だけ。動物は係・象使いの言うとおりにする(安全)。海は浜の近くで泳ぐ・船に気をつける。
 # 時間帯(キングの決まり「会話と場面を合わせる」): 時刻で入れかわる挨拶・「おやすみ」「今夜」は使わない。
 #   トラ・象・ラン島・木の寺院は朝と昼だけ(md)。川べりのカフェは朝昼夕(mde)。夕日は夕方だけ(e)。両替はいつでも(夜に来ても両替の場面が出る)。
+# 2026-12-20 追加修正(キング): ホテルはパタヤだけ(バンコクのホテル場面はパタヤのキッチン付き部屋に置き換え)。到着後は空港からバスでパタヤへ移動してチェックイン。
+#   バンコク市内のイベントはGrab(スマホで呼ぶ配車)で小回り移動。ピンクのガネーシャだけは時間がかかる寄り道。バンコク滞在は2日(場面が多くても次の日に回せる)。必須進行は延ばさない。
+#   → 到着の3つめの組を bkk_arr_bus(空港の1階・8番の出口のそばのパタヤ行きバス。AOT公式)に。パタヤの寄り道は「遠出」ではなくなる(ホテルの町)。
+#   使ってよい事実: スワンナプーム空港からパタヤ行きのバスは本館1階・8番の出口(Gate 8)から(AOT公式 suvarnabhumi.airportthai.co.th・タイ政府 thailand.go.th)。時刻・料金・所要時間は言わない。
 from bkk_data import T, O
 from window_data import OT
 
 LU = {'sp': 'lulu', 'who': 'ルル'}
 NOCORI = "No coriander, please."   # キングの実体験: いつもパクチー抜き(ジュースでもつい言ってしまう)
 
+ARR_BUS = 'bkk_arr_bus'   # 2026-12-20 到着の必須(空港からバスでパタヤへ)。寄り道ではない
 IDS = ['bkk_x_pty_exchange', 'bkk_x_pty_tiger', 'bkk_x_pty_elephant', 'bkk_x_pty_cafe', 'bkk_x_pty_larn', 'bkk_x_pty_truth', 'bkk_x_pty_sunset']
 TODONLY = {'bkk_x_pty_tiger': 'md', 'bkk_x_pty_elephant': 'md', 'bkk_x_pty_cafe': 'mde', 'bkk_x_pty_larn': 'md', 'bkk_x_pty_truth': 'md', 'bkk_x_pty_sunset': 'e'}
 # 話者: (sp, 名前, 性別, 借りる後ろ姿の絵, ピッチ, 英語の札)
@@ -43,6 +48,7 @@ SPEAKERS = [('b_pxchg', '両替所の係', 'f', 'ca-back', 1.17, 'Money changer'
             ('b_plarn', 'パラソルの係', 'm', 't-backpacker-back', 0.94, 'Beach staff'),
             ('b_ptruth', '木の寺院の係', 'f', 'ca-back', 1.19, 'Sanctuary staff'),
             ('b_psunset', '浜ぞいの道の人', 'm', 't-man-dashiki-back', 0.95, 'Local')]
+BUS_SPEAKER = ('b_pbus', 'バスの切符売り場の係', 'f', 'ca-back', 1.21, 'Bus ticket staff')   # 2026-12-20 追加修正(声は別の組でいちばん最後に決める)
 
 
 def add(D):
@@ -51,7 +57,7 @@ def add(D):
 
     # ---- 1 両替所(バンコクの通り。レート表を見て両替。どの時間でも) → バスでパタヤへ ----
     S('bkk_x_pty_exchange', '両替所の係', 'kcafe', 'b_pxchg',
-      'パタヤへ出かける前に、バンコクの通りの両替所へ。ガラスの窓口の上に、国の旗と数字のならんだレート表が光っている。',
+      'パタヤの通りの両替所。ガラスの窓口の上に、国の旗と数字のならんだレート表が光っている。',   # 2026-12-20: ホテルがパタヤになったので、両替もパタヤの通りで(キング「バンコク市内でも可」)
       [T("Hello. Do you want to change money?",
          "こんにちは。両替ですか。",
          "Yes, please. We want to change Japanese yen into Thai money.", "はい、お願いします。日本円をタイのお金に両替したいです。"),
@@ -67,15 +73,15 @@ def add(D):
           cards=1, fork={'tw': ['passport']}),
        T("Here is your money and your receipt. Please count it here, in front of me.",
          "こちらがお金と明細です。ここで、わたしの前で数えてくださいね。",
-         "Okay. It is all here. Now we can take the bus to Pattaya.", "はい。全部あります。これでパタヤ行きのバスに乗れます。"),
+         "Okay. It is all here. Now we can enjoy Pattaya.", "はい。全部あります。これでパタヤを楽しめます。"),
        T("King, why do we need so much Thai money today?",
          "キング、どうして今日はタイのお金がそんなにいるの？",
-         "Because Pattaya is waiting. Tigers, elephants, and the sea!", "パタヤが待ってるからさ。トラに、象に、海！", cx=LU)],
+         "Because Pattaya is full of fun. Tigers, elephants, and the sea!", "パタヤは楽しいことだらけだからさ。トラに、象に、海！", cx=LU)],
       [("change", "両替する"), ("rate", "レート(交換の割合)"), ("passport", "パスポート"), ("count", "数える"), ("receipt", "明細・領収書")])
 
     # ---- 2 トラ(キングの実体験: トラと写真。朝と昼) ----
     S('bkk_x_pty_tiger', 'トラの係', 'kpier', 'b_ptiger',
-      'バンコクからバスに乗って、海の町パタヤへ。最初に来たのはトラの公園。囲いの中に入ると、大きなトラが目の前で寝そべっている。',
+      'パタヤのホテルから車で、トラの公園へ。囲いの中に入ると、大きなトラが目の前で寝そべっている。',
       [T("Welcome! Would you like to take a photo with the tiger?",
          "ようこそ！トラといっしょに写真を撮りますか。",
          "A photo with a real tiger? Yes, please! Is it safe?", "本物のトラと写真？はい、お願いします！安全ですか。"),
@@ -209,10 +215,34 @@ def add(D):
            O('sit', "We will sit on the sand and watch.", "砂浜にすわって見ます。", "すわって見る", "🌅",
              ("Good choice. Some of the best colors come just after the sun goes down.", "いい選択。いちばんきれいな色は、日がしずんだすぐあとに来ることもあるんだ。"))],
           cards=1, fork={'tw': ['palm']}),
-       T("Where are you going after Pattaya?",
-         "パタヤのあとは、どこへ行くの？",
-         "Back to Bangkok by bus, and then home to Japan.", "バスでバンコクへ戻って、それから日本へ帰ります。"),
+       T("Where are you going after the sunset?",
+         "夕日のあとは、どこへ行くの？",
+         "Back to our hotel. Our room has a kitchen, so we will cook dinner.", "ホテルへ帰ります。部屋にキッチンがあるので、晩ごはんを作るんです。"),
        T("King, tigers, an elephant, an island, and this sunset. What a trip!",
          "キング、トラに、象に、島に、この夕日。なんて旅！",
          "Not only temples. Thailand has so much nature, too.", "お寺だけじゃない。タイには自然もたくさんあるんだね。", cx=LU)],
       [("sunset", "夕日"), ("palm trees", "ヤシの木"), ("sand", "砂・砂浜"), ("along", "…にそって"), ("calm", "静かな・おだやかな")])
+
+    # ---- 到着(必須。ktaxi の3つめの組): 空港からバスでパタヤへ(2026-12-20 キング「到着後は空港からバスでパタヤへ移動してチェックイン」) ----
+    S('bkk_arr_bus', 'バスの切符売り場の係', 'ktaxi', 'b_pbus',
+      'スワンナプーム空港の1階。8番の出口のそばに、パタヤ行きのバスの切符売り場。大きな荷物を持った旅行者がならんでいる。',
+      [T("Hello. Where are you going today?",
+         "こんにちは。今日はどこへ行きますか。",
+         "To Pattaya, please. Two tickets for the bus.", "パタヤまでお願いします。バスの切符を二枚。"),
+       T("Okay, two tickets to Pattaya. The bus leaves from Gate Eight, on this floor.",
+         "はい、パタヤまで二枚ですね。バスはこの階の、八番の出口から出ます。",
+         "Gate Eight, on this floor. And we have two big suitcases.", "この階の八番の出口ですね。それと、大きなスーツケースが二つあります。"),
+       OT("That is fine. Keep your passports and phones with you on the bus. Do you want seats near the front, or anywhere?",
+          "大丈夫ですよ。パスポートとスマホは、バスの中でも持っていてくださいね。席は前のほうがいいですか、それともどこでもいいですか。",
+          [O('front', "Near the front, please. We want to see the road.", "前のほうでお願いします。道を見たいので。", "前の席", "🚌",
+             ("Okay. Two seats near the front. Enjoy the view.", "わかりました。前のほうの席を二つ。景色を楽しんでくださいね。")),
+           O('any', "Anywhere is fine. We may sleep on the bus.", "どこでもいいです。バスで寝るかもしれないので。", "どこでも", "😴",
+             ("Then sit back and rest. You had a long flight.", "それなら、ゆっくり休んでください。長いフライトでしたものね。"))],
+          cards=1, fork={'tw': ['suitcases']}),
+       T("Please be at the gate a little early. The driver checks your tickets.",
+         "出口には少し早めに来てくださいね。運転手さんが切符を確かめます。",
+         "A little early, at Gate Eight. Thank you!", "少し早めに、八番の出口へ。ありがとう！"),
+       T("King, no taxi and no train. We are taking a bus to the sea!",
+         "キング、タクシーでも電車でもなくて、バスで海の町へ行くんだね！",
+         "Yes. Our last hotel is in Pattaya, by the sea. Let's go!", "うん。最後のホテルは、海のそばのパタヤなんだ。さあ、行こう！", cx=LU)],
+      [("tickets", "切符"), ("floor", "階"), ("suitcases", "スーツケース"), ("seats", "席"), ("passports", "パスポート")])

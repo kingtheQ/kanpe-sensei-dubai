@@ -22,6 +22,7 @@
 #   - 税金の払い戻し: 出発日、荷物を預ける前に税関の検査所で品物・申請書・領収書の原本を見せてスタンプをもらう。払い戻しの窓口は出国審査のあと(税務局 rd.go.th・AOT公式)。
 #   - ワット・アルンへの渡し船: 川の対岸へ行く小さな渡し船は、急行船の乗り場とは別の入口。小銭を用意する(phuket101・khaosanroad)。
 #   - ホテル名: Avani+ Riverside Bangkok Hotel で統一(PM指示書)。
+# 2026-12-20 キング「ホテルはパタヤだけ」: bkk_hotel1 はパタヤのキッチン付き部屋(ホテル名は出さない)。空港からバスでパタヤへ(bkk_arr_bus。bkk_pty_data)。タクシーの行き先もパタヤのホテルに。船着き場へは配車アプリ(Grab)で。
 # 2026-12-19 バンコク増量(キングの決まり「会話と場面を合わせる」): bkk_hotel1 は朝や昼にも出るので「今夜は特別」「おやすみなさい」を外した。bkk_dep_checkin1 の場面の説明の「(夜)」も外した(羽田行きは昼の便もある)。
 # 台詞に出さないもの: 運賃・タクシー代・手数料・SIMの値段・払い戻しの率や下限・時刻・便名・ゲート番号・航空会社名・個人名。
 #   数字は「Gate Four / Gate Seven」(AOT公式の乗り場の位置)と、施設の名前「SAT-1」だけ。
@@ -119,7 +120,7 @@ def add(D):
                cx={'sp': 'b_driver', 'who': 'タクシーの運転手'}),
             T("Ha ha, you know Bangkok! Hmm... fixed price is better, no?",
               "ははは、バンコクをよく知っていますね！うーん…定額のほうがいいでしょ？",
-              "No, thank you. Meter, please. We go to the Avani+ Riverside Bangkok Hotel.", "いいえ、けっこうです。メーターでお願いします。アヴァニ+ リバーサイド バンコク ホテルまで行きます。",
+              "No, thank you. Meter, please. We are going to our hotel in Pattaya.", "いいえ、けっこうです。メーターでお願いします。パタヤのホテルまで行きます。",
               cx={'sp': 'b_driver', 'who': 'タクシーの運転手'}),
             T("Okay. Meter on. Now we go. Sit back, my friend, and enjoy Bangkok!",
               "はい。メーターを入れました。出発です。ゆったり座って、バンコクを楽しんでください！",
@@ -159,7 +160,7 @@ def add(D):
     # =================== 街 ===================
     D.append(dict(
         id='bkk_street1', who='船着き場の係員', bg='kpier', sp='b_pier',
-        intro='通りの先の船着き場。川の向こうにワット・アルンが見える。係員はのんびりと、手ぶりで教えてくれる。',
+        intro='配車アプリ(Grab)の車で、通りの先の船着き場へ。川の向こうにワット・アルンが見える。係員はのんびりと、手ぶりで教えてくれる。',
         pairs=[
             T("Hello! Looking for the boat? This is the pier.",
               "こんにちは！船をお探しですか。ここが船着き場です。",
@@ -213,29 +214,29 @@ def add(D):
 
     D.append(dict(
         id='bkk_hotel1', who='フロント係', bg='khotel', sp='b_front',
-        intro='ホテルのフロント。窓の外にチャオプラヤー川が見える部屋。この旅で最後のホテル。フロント係はゆったりと、にこやかに迎える。',
+        intro='空港からバスでパタヤへ。海の町のホテルのフロント。この旅で最後のホテルで、部屋には小さなキッチンがついている。フロント係はゆったりと、にこやかに迎える。',   # 2026-12-20 キング「ホテルはパタヤだけ」(パタヤのキッチン付き部屋。ホテル名は出さない)
         pairs=[
-            T("Good evening, and welcome to the Avani+ Riverside Bangkok Hotel. Do you have a reservation?",
-              "こんばんは。アヴァニ+ リバーサイド バンコク ホテルへようこそ。ご予約はありますか。",
+            T("Good evening, and welcome to our hotel in Pattaya. Do you have a reservation?",
+              "こんばんは。パタヤのホテルへようこそ。ご予約はありますか。",
               "Good evening. Yes, we do. We would like to check in, please.", "こんばんは。はい、あります。チェックインをお願いします。"),
             T("Welcome. Passports, please. Thank you. Please sign here.",
               "ようこそ。パスポートをお願いします。ありがとうございます。こちらにサインをお願いします。",
               "Here you are. This is the last hotel of our trip.", "どうぞ。ここが、この旅で最後のホテルなんです。"),
-            OT("The last one? Then let's make your stay special. Your room has a lovely view of the Chao Phraya River. Any questions?",
-               "最後の？では、特別なご滞在にしましょう。お部屋からは、チャオプラヤー川のすてきな眺めが見えます。質問はありますか。",
-               [O('time', "What time is breakfast tomorrow?", "明日の朝食は何時からですか。", "朝食の時間", "⏰",
-                  ("Breakfast is in the morning. I will write the exact time for you on this paper.", "朝食は朝です。正確な時間を、この紙に書いてお渡ししますね。")),
-                O('where', "Where do we have breakfast tomorrow?", "明日の朝食は、どこでとりますか。", "朝食の場所", "🍳",
-                  ("Take the lift down, and follow the signs. I will show you on the hotel map.", "エレベーターで下りて、案内表示について行ってください。ホテルの地図でお見せしますね。"))],
-               cards=1, fork={'tw': ['time']}),
+            OT("The last one? Then let's make your stay special. Your room has a small kitchen, so you can cook. Any questions?",
+               "最後の？では、特別なご滞在にしましょう。お部屋には小さなキッチンがあるので、お料理もできますよ。質問はありますか。",
+               [O('cook', "Can we really cook in the room?", "本当に部屋で料理していいんですか。", "料理できる？", "🍳",
+                  ("Yes. There are pans and plates in the kitchen. I will show you everything later.", "はい。キッチンになべとお皿があります。あとで全部ご案内しますね。")),
+                O('market', "Is there a market near the hotel?", "ホテルの近くに市場はありますか。", "近くの市場", "🛒",
+                  ("Yes, a short walk away. I will show you on the hotel map.", "はい、歩いてすぐです。ホテルの地図でお見せしますね。"))],
+               cards=1, fork={'tw': ['kitchen']}),
             T("Here are your key cards. The lift is on your left.",
               "ルームキーです。エレベーターは左にあります。",
-              "Thank you. Could you call us a taxi to the airport tomorrow?", "ありがとう。明日、空港までのタクシーを呼んでもらえますか。"),
-            T("Absolutely! Tell me the time, and I will call a metered taxi for you. Enjoy your stay.",
-              "もちろんです！時間を教えてください。メーターのタクシーをお呼びします。ごゆっくりどうぞ。",
+              "Thank you. Tomorrow we want to go into Bangkok. We will call a car with an app.", "ありがとう。明日はバンコクの街へ行きたいんです。アプリで車を呼びます。"),
+            T("Good idea. The road to Bangkok can be busy, so leave early. Enjoy your stay.",
+              "いい考えですね。バンコクへの道は混むことがあるので、早めに出てください。ごゆっくりどうぞ。",
               "Thank you for everything. See you later!", "いろいろありがとう。またあとで！"),
         ],
-        words=[("reservation", "予約"), ("check in", "チェックインする"), ("key card", "ルームキー"), ("breakfast", "朝食"), ("lift", "エレベーター")],
+        words=[("reservation", "予約"), ("check in", "チェックインする"), ("key card", "ルームキー"), ("kitchen", "キッチン・台所"), ("lift", "エレベーター")],
         conv=1, flow2=1))
 
     # =================== 出発(飛行機。BKK → 羽田) ===================
