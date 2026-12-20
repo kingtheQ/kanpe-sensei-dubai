@@ -55,9 +55,19 @@ var CAF242=(function(){
  /* ---------- レッスン: その都市の5語。先生の場面のまま、番(turns)だけレッスンの台本に入れかえる。終わると "Clear!" → メニューへ戻る ---------- */
  function lesson(){
   var S=G.scene,c=D.c[codeOf(S.vid)];if(!c||typeof DLG==='undefined'||!DLG[c.les]){menu();return}
-  var t0=S.turns[0]||{},ts=shuffle(turnsOf(c.les));
+  var t0=S.turns[0]||{},ts=shuffle(lesPick(codeOf(S.vid),turnsOf(c.les)));
   ts.forEach(function(T){T.ctx=t0.ctx||null;T.pitch=t0.pitch||S.pitch});
   S.turns=ts;S.les242=c.les;G.ti=0;G.tries=0;npcTurn()}
+ /* 2026-12-20(キング「2回目に行っても同じ単語カードしか出てこない」): 1回のレッスンは D.ln 語(5語)。行くたびに、まだ出ていない語(出た回数が少ない語)から選ぶ。
+    15語なら3回で全部ちがうカードが出て、4回目からまた少ない順。出た回数だけ端末に残す(kanpe-les1220-v1 = {都市:[語ごとの回数]}) */
+ var LKEY='kanpe-les1220-v1';
+ function lesMem(){try{var o=JSON.parse(localStorage.getItem(LKEY)||'null');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return {}}}
+ function lesPick(code,all){
+  var n=Math.min(all.length,D.ln||5),m=lesMem(),cnt=Array.isArray(m[code])?m[code]:[];
+  var idx=all.map(function(_t,i){return i});idx=shuffle(idx).sort(function(a,b){return (cnt[a]|0)-(cnt[b]|0)});
+  var pick=idx.slice(0,n),nc=all.map(function(_t,i){return Math.max(0,Math.min(999,cnt[i]|0))});pick.forEach(function(i){nc[i]++});
+  m[code]=nc;try{localStorage.setItem(LKEY,JSON.stringify(m))}catch(e){}
+  return pick.map(function(i){return all[i]})}
  /* 先生が右上に出す絵のカード(いまは仮の絵=絵文字と英語の語。本物の絵は PM 側。docs/pm/deliverables/art-fix-list-v1.md) */
  var cardEl=null;
  function hideCard(){if(cardEl)cardEl.hidden=true}
@@ -118,5 +128,5 @@ var CAF242=(function(){
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){hideCard();return m0.apply(this,arguments)}}}
  window.WAIT242={want:want,ask:ask};
  function css(){if(!document.getElementById('wait242css')){var st=document.createElement('style');st.id='wait242css';st.textContent=CSS;document.head.appendChild(st)}}
- return {init:init,css:css,menu:menu,lesson:lesson,ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
+ return {init:init,css:css,menu:menu,lesson:lesson,lesPick:lesPick,ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
   reset:function(){mem={v:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();

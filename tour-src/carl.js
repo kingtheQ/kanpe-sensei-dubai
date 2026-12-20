@@ -167,7 +167,18 @@ function carlScript(n,key){
 function carlReady(){
  try{return typeof mthEnter==='function'&&typeof gsReady==='function'&&!!PBY.camp&&!!DLG.camp_demo1&&(!!save.ticket||!!window.__CHK)&&MODE!=='sage'&&MODE!=='camp'&&!PREF.silent&&!G.camp&&!CE}catch(e){return false}}
 /* onNode の歩きのあと(build.py の差しこみ)。現れたら true(行き先には、カールのあとで入る) */
-function carlMove(id){if(!carlReady()||!carlDue()||!carlCityOk())return false;carlCityMark();carlMeet(carlSv().n,id);return true}   /* 210: 1つの都市で1回まで */
+/* 2026-12-20(キング): 出来事の振り分け。その国の出来事の何回目か(ek)がカールの番(slot)に届いたらカール(1つの国で1回まで)。それ以外は友達の再登場か知らない人(enc1220.js の ENC.meet)。
+   1つの国の出来事は CARLC.cmax 回まで。点検モードと点検パネルの「次の移動で出す」(arm)は今までどおりカール。友達も知らない人も出せないときはカール(その国でまだなら) */
+function carlMove(id){
+ if(!carlReady()||!carlDue())return false;
+ if(carlOld()){if(!carlCityOk())return false;carlCityMark();carlMeet(carlSv().n,id);return true}   /* 点検モード・?ev=off: 今までどおり */
+ var c=encCity(),nth=c.ek+1,arm=!!c.arm;
+ function carl(){if(!carlCityOk())return false;c.ek=nth;c.arm=0;carlCityMark();carlMeet(c.n,id);return true}
+ if(arm)return carl();
+ if(c.ek>=CARLC.cmax)return false;
+ if(nth>=c.slot&&carl())return true;
+ if(typeof ENC!=='undefined'&&ENC.meet&&ENC.meet(id)){c=carlSv();c.ek=nth;storeSave();encDone();return true}
+ return carl()}
 /* ---- 画面 ---- */
 function carlImg(f){var i=new Image();i.alt='';i.draggable=false;i.src=CARL.dir+CARL.img[f];return i}
 /* タスク206: 背景。練習の画面(mouth.js の mthTeach)と同じ黒板の教室の絵を、カールの画面にも敷く(黒い背景から明るい教室へ瞬間移動しないように)。
@@ -350,6 +361,6 @@ var CARL_LOOK={letter:['✉️','LETTER'],ticket:['✈️','BOARDING PASS','✈�
 /* チェックモードの確認(点検パネル): k回目の遭遇をすぐ出す(k=0,1,2…)。名前の札は k に合わせる(3回目=名前不明から始まって名乗る) */
 function carlTest(k,key){var c=carlSv();c.n=k;c.named=k>CARL.nameAt?1:0;storeSave();CARL_FORCE=key&&CARL.letters[key]?key:'';if(G.view!=='map')showMap();carlMeet(k,null)}   /* 246: key=点検パネルで選んだ手紙(空=このページの都市) */
 /* チェックモード: 次の移動で出るようにする(回数を目安まで進める) */
-function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);storeSave()}
+function carlArm(){var c=carlSv();c.lu=Math.max(c.lu,c.th);c.arm=1;storeSave()}
 
 try{window.addEventListener('resize',function(){if(CE)carlFit()})}catch(e){}   /* タスク232: 画面の向き・大きさが変わったら置き直す */

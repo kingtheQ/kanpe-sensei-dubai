@@ -584,12 +584,26 @@ def azv_payload(D, order=None):
     for r in rep:
         if r['key'] == 'rvn:r_santa':
             r.update(voice=SANTA['voice'], rate=SANTA['rate'], how='サンタ専用(2026-12-15 キング指摘: おじさんの声・低め・ゆっくり。ピッチ%s・速さ%s)' % (SANTA['pitch'], SANTA['rate']))
+    # 2026-12-20(キング): ルル呼び出しの出来事の「知らない人」(enc1220_data.py)。話者ID enc_<国>_<性別>。国の英語の声(表にある声・性別一致)、
+    # Azure に国の英語の声がない韓国・日本・中国(台湾)は、その国の多言語の声(英語として読む。azvoice.js の ml)
+    import enc1220_data
+    ml = {}
+    for _sp, (_v, _ml) in sorted(enc1220_data.voices().items()):
+        _g = _sp.rsplit('_', 1)[1]
+        if _ml:
+            assert re.match(r'^(ko-KR|ja-JP|zh-CN)-[A-Za-z]+MultilingualNeural$', _v), ('知らない人の多言語の声', _sp, _v)
+            ml[_sp] = 1
+        else:
+            assert VOICE_RE.match(_v) and _v not in FORBIDDEN and _v not in RESERVED, ('知らない人の声が決まりに合わない', _sp, _v)
+            assert vg.get(_v) == _g, ('知らない人の声の性別が表と違う', _sp, _v, vg.get(_v))
+        assert _v not in (CARL['voice'], SAGE['voice'], SANTA['voice']), ('知らない人の声がカール・賢者・サンタと同じ', _sp)
+        out[_sp] = _v
     # タスク208: 先生30人(声は BRIEF-208 のとおり teacher_data の1か所)。先生の一覧(tch)を渡す(先生チェンジで選んだ先生の声を、カールの重ね聞きと宣言で使う)
     tsp, trate, tch = teacher_data.azv_entries()
     bad = teacher_data.check()
     if bad: raise SystemExit('先生の声・台詞が決まりに合いません:\n  ' + '\n  '.join(bad))
     # 先生30人は sp/rate の表(285人の割り当て・性別と絵の照合)には入れず、tch(先生ID→声・速さ)だけに置く。azvoice.js の voiceOf が tch_ の話者をここから引く
-    return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec, 'tch': tch}, rep
+    return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec, 'tch': tch, 'ml': ml}, rep
 
 
 def report_md(rep):

@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         E = []
         for k in [0, 1, 3, 5]:
             p = mk(br); open_carl(p)
-            p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.named=k>=3?1:0;__T.storeSave()}", k)
+            p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.arm=1;c.named=k>=3?1:0;__T.storeSave()}", k)
             p.evaluate("()=>__T.onNode('bag')")
             wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 40)
             r = p.evaluate("()=>({log:__T.CE.log.map(function(x){return [x.f,x.t]}),opts:document.querySelectorAll('#carlEnc .ceOpt').length,sel:document.querySelector('#carlEnc .ceOpt.sel .nm').textContent})")
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
     chk('G2 場面の中でもルルが光る(場面の絵のルルに、話者ハイライトと同じ光の描きかたが当たる)', g2['n'] > n0, g2)
     # カールの画面では光らない
     p.evaluate("()=>{window.__T.showMap()}"); p.wait_for_timeout(300)
-    p.evaluate("()=>{var c=__T.carlSv();c.n=0;c.lu=5;c.named=0;__T.storeSave();__T.onNode('bag')}"); p.wait_for_timeout(1500)
+    p.evaluate("()=>{var c=__T.carlSv();c.n=0;c.lu=5;c.arm=1;c.named=0;__T.storeSave();__T.onNode('bag')}"); p.wait_for_timeout(1500)
     g3 = p.evaluate("()=>({lit:window.CRYS.lit(),spk:window.__T.SPK.lit('lulu'),ce:!!window.__T.CE})")
     chk('G3 カールの画面のあいだは、光らない(光るのは別れたあと)', g3['ce'] and not g3['lit'], g3)
     p.close()

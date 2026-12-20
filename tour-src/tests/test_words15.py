@@ -49,8 +49,13 @@ for (code, _pg, _en, pre) in C.CITY:
     blobs[code] = ' '.join(' '.join(texts(d)) for v, d in D.items() if v.startswith(pre) and not d.get('les242') and not d.get('cafe242')).lower()
     for (w, _e, _f) in C.WORDS[code]:
         counts[(code, w)] = len(re.findall(r'\b%s\b' % re.escape(w.lower()), blobs[code]))
-allc = [(c, w) for c in C.CODES for (w, _e, _f) in C.WORDS[c] if counts[(c, w)] < 1]
-chk('全語、その都市の台詞にそのままの形で1回以上出てくる', not allc, allc)
+allc = [(c, w) for c in C.CODES for (w, _e, _f) in C.WORDS[c] if counts[(c, w)] < 1 and w not in C.THEME.get(c, [])]
+chk('全語、その都市の台詞にそのままの形で1回以上出てくる(2026-12-20: 台詞で足りない分は、その都市に合う語 THEME。THEME 以外はこれまでどおり台詞に出る)', not allc, allc)
+chk('2026-12-20 全15都市がちょうど15語(キング「都市ごとに15語」)', all(len(C.WORDS[c]) == 15 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
+chk('2026-12-20 THEME の語はその都市の語の中にある', all(w in [x[0] for x in C.WORDS[c]] for c in C.THEME for w in C.THEME[c]))
+chk('2026-12-20 1回のレッスンは5語(行くたびに入れかわる・cafe242.js lesPick)', C.LESSON_N == 5 and C.payload('tour')['ln'] == 5)
+JS = open(os.path.join(SRC, 'cafe242.js'), encoding='utf-8').read()
+chk('2026-12-20 レッスンは lesPick で語を選ぶ(出た回数の少ない語から・端末に kanpe-les1220-v1)', 'lesPick(codeOf(S.vid),turnsOf(c.les))' in JS and "'kanpe-les1220-v1'" in JS)
 
 # ダブり(足した語)
 seen = collections.defaultdict(list)

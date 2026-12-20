@@ -17,6 +17,12 @@ def ok(m, c, info=''):
 VOICE = re.compile(r'\b[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural\b')
 JA = {'ja-JP-NanamiNeural', 'ja-JP-KeitaNeural'}
 JA_SRC = {'ja223.py', 'azvoice.js', 'narr220.js'}
+# 2026-12-20(キング「韓国人は普通の韓国人の英語の声」): 知らない人の旅行者のうち、Azure に国の英語の声がない国は、その国の多言語の声に英語を読ませる
+# (azvoice.js が <lang xml:lang="en-US"> で包む=英語しか話さない)。例外はこの声だけ・enc1220_data.py の表と、ページの声の表(AZV_MAP.ml の印つき)だけ
+sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
+import enc1220_data as _E
+ML = set(v for (v, ml) in _E.voices().values() if ml)
+ML_SRC = {'enc1220_data.py'}
 bad_src = []
 for f in sorted(glob.glob(os.path.join(ROOT, 'tour-src', '*.py')) + glob.glob(os.path.join(ROOT, 'tour-src', '*.js'))):
     s = open(f, encoding='utf-8').read(); b = os.path.basename(f)
@@ -24,6 +30,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'tour-src', '*.py')) + glob.glob(os
         v = m.group(0)
         if v.startswith('en-'): continue
         if v in JA and b in JA_SRC: continue
+        if v in ML and b in ML_SRC: continue
         bad_src.append((b, v))
 ok('1a tour-src の声名は en-* だけ(日本語の台詞の ja-JP は ja223/azvoice/narr220 だけ)', not bad_src, bad_src[:10])
 pages = sorted(glob.glob(os.path.join(ROOT, 'tour', '**', 'index.html'), recursive=True))
@@ -35,9 +42,11 @@ for f in pages:
         if v.startswith('en-'): continue
         ctx = s[max(0, m.start() - 40):m.start()]
         if v in JA and ('"ja":{' in ctx or '"m":"' in ctx[-6:] or 'NanamiNeural' in ctx or '声で読む' in s[max(0, m.start() - 300):m.start()]): continue
+        if v in ML and '"ml":{' in s and v.endswith('MultilingualNeural'): continue   # 2026-12-20: 知らない人の多言語の声(英語として読む)
         bad_pg.append((rel, v))
 ok('1b できあがった全ページ(%d)の声名(%d か所・%d 種類)は en-* だけ(日本語の台詞の表 "ja" を除く)' % (len(pages), used, len(allv)), pages and not bad_pg, bad_pg[:10])
 ok('1c ウェールズ語の声(cy-GB)がどこにも無い', not [v for v in allv if v.startswith('cy-')])
+ok('1d 2026-12-20 en-* 以外の多言語の声は、知らない人の声(英語として読む)だけ', all(v.startswith('en-') or v in JA or v in ML for v in allv), sorted(v for v in allv if not (v.startswith('en-') or v in JA or v in ML)))
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
 import teacher_data as TD
 T = TD.TEACHERS

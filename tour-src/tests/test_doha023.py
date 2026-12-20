@@ -53,7 +53,7 @@ def main():
         ctx.route(re.compile(r'.*/tour/doha/(index\.html)?(\?.*)?$'), hooked)
         page = ctx.new_page()
         page.on('pageerror', lambda e: out['errors'].append(str(e)[:200]))
-        page.goto(base + '/tour/doha/index.html?ev=all'); page.wait_for_timeout(800)
+        page.goto(base + '/tour/doha/index.html?ev=all&enc=off')   # 2026-12-20: ルル呼び出しの出来事(知らない人・友達)は切って、ドーハの流れだけを通す; page.wait_for_timeout(800)
         modes = page.evaluate("()=>Object.keys(window.__T.MODES)"); out['tabs'] = modes
         if SHOTS: os.makedirs(SHOTS, exist_ok=True)
 
