@@ -3242,7 +3242,7 @@ _BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi'
         'bkk_pier_arun': 'bkkpier', 'bkk_cafe_tomyum': 'bkkcafe', 'bkk_cafe_curry': 'bkkcafe', 'bkk_hotel_boat': 'bkkhotel', 'bkk_hotel_pool': 'bkkhotel', 'bkk_hotel_checkout': 'bkkhotel',
         'bkk_x_pho': 'bkkpier', 'bkk_x_palace': 'bkkpier', 'bkk_x_marble': 'bkkpier', 'bkk_x_chom_sunset': 'bkkpier', 'bkk_x_river_night': 'bkkpier',
         'bkk_x_massage_day': 'bkkpier', 'bkk_x_massage_night': 'bkkhotel', 'bkk_x_gan_counter': 'bkkcafe', 'bkk_x_gan_change': 'bkkcafe', 'bkk_x_gan_temple': 'bkkcafe',
-        'bkk_x_arr_grab': 'bkkcafe', 'bkk_arr_bus': 'bkktaxi',   # 2026-12-20 配車アプリは街の移動に(背景は街の絵)・空港のパタヤ行きバスは到着の絵
+        'bkk_x_arr_grab': 'ptygrab', 'bkk_arr_bus': 'bkktaxi',   # 2026-12-20 配車アプリは街の移動に(背景は街の絵)・空港のパタヤ行きバスは到着の絵
         'bkk_x_dep_ocean': 'bkkdcheck', 'bkk_x_dep_farewell': 'bkkdcheck',
         # 2026-12-20 パタヤの遠出の寄り道7場面: 絵が届くまで街の絵を借りる(両替=bkkcafe・パタヤ=bkkpier)。必要な背景は報告書 bkk-pattaya-report-v1.md
         'bkk_x_pty_exchange': 'bkkcafe', 'bkk_x_pty_tiger': 'bkkpier', 'bkk_x_pty_elephant': 'bkkpier', 'bkk_x_pty_cafe': 'bkkpier', 'bkk_x_pty_larn': 'bkkpier', 'bkk_x_pty_truth': 'bkkpier', 'bkk_x_pty_sunset': 'bkkpier'}
