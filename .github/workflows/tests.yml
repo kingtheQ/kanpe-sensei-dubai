@@ -6,6 +6,7 @@ name: tests
 
 on:
   push:
+    branches-ignore: [night1220-shots]
   pull_request:
     branches: [main]
   workflow_dispatch:

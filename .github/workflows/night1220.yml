@@ -1,0 +1,50 @@
+# 夜間テスト(2026-12-20)の撮影だけを回す一時的なワークフロー。このブランチ(night1220-shots)だけで動く。main には入れない。
+name: night1220
+on:
+  push:
+    branches: [night1220-shots]
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {page: newyork, part: 1/1}
+          - {page: tour, part: 1/4}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tour-src/ci/requirements.txt
+      - run: python3 -m pip install -r tour-src/ci/requirements.txt
+      - name: browser cache
+        id: pwcache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tour-src/ci/requirements.txt') }}
+      - if: steps.pwcache.outputs.cache-hit != 'true'
+        run: python3 -m playwright install chromium
+      - shell: bash
+        run: |
+          python3 -m playwright install-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - name: walk
+        shell: bash
+        run: |
+          LIM=$(python3 -c "import json;print(json.load(open('tour-src/tests/night1220_cfg.json')).get('limit',0))")
+          python3 -I tour-src/tests/night1220_walk.py "${{ matrix.page }}" --part "${{ matrix.part }}" --limit "$LIM" --out night-out
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: night-${{ matrix.page }}-${{ strategy.job-index }}
+          path: night-out
+          retention-days: 7
