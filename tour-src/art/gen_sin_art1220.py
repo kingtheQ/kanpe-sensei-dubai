@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 NPC = os.path.join(ROOT, 'tour', 'assets', 'art', 'npc')
 CL = 190   # カウンターの向こうの係員: 見える高さ(f を掛ける前。頭118px＋胸まで)
-# id: (背景, 場面(代表), ルルx, キングx, 足もと by, 倍率f(ARTBG253と同じ値), {話者: 立つ人 ('p', x, by) / カウンター ('c', x, clip) / 座る人 ('s', x, by)}, f の理由(基準物と比))
+# id: (背景, 場面(代表), ルルx, キングx, 足もと by, 倍率f(ARTBG253と同じ値), {話者: 立つ人 ('p', x, by) / カウンター ('c', x, clip) }, f の理由(基準物と比))
 # 数値の出どころ: 背景を座標つきで目で見て決めた(原寸1536×960。100pxごとの格子を重ねて測った)。基準物の高さ÷キングの身長(頭140.5px×f の約2.1頭身=293px×f)が自然な範囲
 #   (ドア・建物の入口1.2〜1.9・カウンター0.45〜0.80・テーブル0.30〜0.55・椅子の座面0.15〜0.35)に入る f を 0.75〜1.3 から選んだ
 SIN = [
@@ -27,11 +27,11 @@ SIN = [
  ('gvfridge0', 'sin-scarlet-atrium.webp', 'sin_hotel_fridge', 460, 600, 905, 1.0, {'sg_porter': ('p', 1060, 845)}, '同じ吹き抜け。冷蔵庫の場面の導入(GOの前)。荷物を運ぶ係'),
  ('gvroom1', 'sin-scarlet-room-balcony.webp', 'sin_hotel_rooms', 360, 500, 935, 1.3, {}, 'バルコニーのドア(高さ約734px)に対して 1.93倍(範囲 1.2〜1.9 の上限)・ベッド脇の台(約177px)に対して 0.46倍。部屋に係の人はいない'),
  ('gvroom2', 'sin-scarlet-room-bath.webp', 'sin_hotel_rooms', 480, 620, 925, 1.2, {}, '洗面台(高さ約225px)に対して 0.64倍・浴そう(約247px)の手前の床に立つ。部屋に係の人はいない'),
- ('gvroom3', 'sin-scarlet-room-quiet.webp', 'sin_hotel_rooms', 1040, 1180, 925, 1.2, {}, 'ベッド(マットレスの上まで約195px)に対して 0.55倍。ベッドの右のカーペットに立ち、ベッドには重ならない。部屋に係の人はいない(冷蔵庫の場面もGOのあとはこの部屋)'),
+ ('gvroom3', 'sin-scarlet-room-quiet.webp', 'sin_hotel_rooms', 1080, 1220, 925, 1.2, {}, 'ベッド(マットレスの上まで約195px)に対して 0.55倍。ベッドの右のカーペットに立ち、ベッドには重ならない。部屋に係の人はいない(冷蔵庫の場面もGOのあとはこの部屋)'),
  ('gvlaksa', 'sin-hawker-laksa.webp', 'sin_hawker_laksa', 460, 600, 935, 1.0, {'sg_laksa': ('c', 1000, 683)}, '屋台のカウンター(高さ約210px)に対して 0.72倍。床のタイルの帯は y895〜960'),
  ('gvkopi', 'sin-hawker-kopi.webp', 'sin_hawker_kopi', 420, 560, 910, 1.0, {'sg_kopi': ('c', 1230, 683)}, 'コーヒーの店のカウンター(高さ約157px)に対して 0.54倍。床は y840〜960'),
  ('gvhawk1', 'sin-hawker-tables.webp', 'sin_hawker1', 440, 580, 950, 1.0, {'sg_hawk': ('p', 1060, 890)}, '屋台の前の通路(床 y795〜)。丸テーブルの天板(高さ約100px)に対して 0.34倍。ふたりはいちばん手前の床に立つ'),
- ('gvtray', 'sin-hawker-tables.webp', 'sin_hawker_tray', 440, 580, 950, 1.0, {'sg_table': ('s', 1040, 952)}, '同じホーカーのテーブル席。相席の人は丸いすに座った絵(座る人。テーブルのあいだの床)'),
+ ('gvtray', 'sin-hawker-tables.webp', 'sin_hawker_tray', 440, 580, 950, 1.0, {'sg_table': ('p', 1060, 890)}, '同じホーカーのテーブル席。相席の人は丸いすに座った絵(丸いすごとテーブルのあいだの床に置く。話し相手なので立つ人と同じ扱い=ふたりの斜め奥)'),
  ('gvmerl1', 'sin-merlion-day.webp', 'sin_street1', 420, 560, 890, 1.0, {'sg_pass': ('p', 1050, 830)}, '昼のマーライオン公園。手前の遊歩道(y780〜900)に基準になる家具が無い。ほかの屋外の通りと同じ 1.0倍'),
  ('gvpose', 'sin-merlion-day.webp', 'sin_bay_pose', 420, 560, 890, 1.0, {'sg_poser': ('p', 1050, 830)}, '同じ昼のマーライオン公園(決めポーズ)'),
  ('gvtree', 'sin-supertree-day.webp', 'sin_x_supertree', 460, 600, 905, 1.0, {'sg_gguide': ('p', 1050, 845)}, '昼のスーパーツリー。手前の砂の小道(y825〜920)に立つ。木は遠景。ほかの屋外の道と同じ 1.0倍'),
@@ -90,7 +90,6 @@ def line(e):
     for k, v in sp.items():
         n = sname(k)
         if v[0] == 'p': npcS.append("%s:{n:'%s',x:%d,by:%d,sw:%d}" % (k, n, v[1], v[2], shadow_w(k)))
-        elif v[0] == 's': npcS.append("%s:{n:'%s',x:%d,by:%d,sw:%d,sit:1}" % (k, n, v[1], v[2], shadow_w(k)))
         else:
             npcS.append("%s:'%s'" % (k, n)); hp = SPECIAL_HEAD.get(k) or HEAD_PX[k]
             zs[k] = round(min(118.0, 1.08 * 140.5 * f) / hp / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)

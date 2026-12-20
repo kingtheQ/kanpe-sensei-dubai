@@ -27,7 +27,7 @@ for x in data.D:
     if x['id'].startswith('sin_'): SP[x['id']] = x['sp']
 # (場面, GO の前に期待する絵, GO のあとに期待する絵, 写真の名前)
 CASES = [(e[2], None, e[0], e[0]) for e in G.SIN if e[0] not in ('gvrooms0', 'gvfridge0', 'gvroom1', 'gvroom2', 'gvroom3')]
-CASES += [('sin_hotel_fridge', 'gvfridge0', 'gvroom3', 'fridge'), ('sin_bay_night', None, 'sinstreet', 'bay_night'), ('sin_x_apt_vortex', None, 'apt_sin_x_apt_vortex', 'apt_vortex')]
+CASES += [('sin_hotel_rooms', 'gvrooms0', 'gvroom1', 'rooms'), ('sin_hotel_fridge', 'gvfridge0', 'gvroom3', 'fridge'), ('sin_bay_night', None, 'sinstreet', 'bay_night'), ('sin_x_apt_vortex', None, 'apt_sin_x_apt_vortex', 'apt_vortex')]
 def drawn(pg):
     return pg.evaluate("window.__dr.slice(-400)")
 def last_frame(pg):
@@ -78,8 +78,7 @@ with sync_playwright() as pw:
         if k: info['king'] = [round(x) for x in k[-1]]
         rec[lab] = info; shots.append((lab, im)); ctx.close()
     for v, pre, post, lab in CASES:
-        pre2 = 'gvrooms0' if v == 'sin_hotel_rooms' else pre
-        run(v, pre2, post, lab)
+        run(v, pre, post, lab)
     # 部屋えらびの番(番を進めた状態にして絵を写す)
     for ti, pick, want in [(1, None, 'gvroom2'), (2, None, 'gvroom3'), (3, 'two', 'gvroom2'), (3, 'three', 'gvroom3')]:
         run('sin_hotel_rooms', None, want, 'rooms_t%d%s' % (ti, '_' + pick if pick else ''), extra="__T.G.ti=%d;%s" % (ti, ("__T.G.scene.pick='%s'" % pick) if pick else ''))
