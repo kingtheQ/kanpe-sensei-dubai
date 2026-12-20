@@ -98,12 +98,13 @@ with sync_playwright() as pw:
     srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d' % srv.server_address[1]
     br = pw.chromium.launch(args=['--no-sandbox'])
+    # 2026-12-20 キング「空港のタクシーと空港電車は外して」: bkk_taxi1・bkk_rail1 は地図の場所から外した(台本と絵は残す)。絵の点検は空港の乗り場(ktaxi)から直接開いて続ける
     def run(vid, block=None, shot=None, page='tour/bangkok', cx=None):
         ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
         pg = ctx.new_page(); pg.route(re.compile(r'.*/index\.html.*'), hooked)
         if block: pg.route(re.compile(block), lambda route: route.abort())
         pg.goto('%s/%s/index.html?check=1' % (base, page)); pg.wait_for_timeout(1000)
-        found = pg.evaluate("(v)=>{var T=window.__T,pl=null;for(var k in T.PBY){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=k}if(!pl)return false;T.startVid(T.PBY[pl],v,'ev');return true}", vid)
+        found = pg.evaluate("(v)=>{var T=window.__T,pl=null;for(var k in T.PBY){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=k}if(!pl&&(v==='bkk_taxi1'||v==='bkk_rail1')&&T.PBY.ktaxi)pl='ktaxi';if(!pl)return false;T.startVid(T.PBY[pl],v,'ev');return true}", vid)
         pg.wait_for_timeout(3500)
         r0 = None
         if cx:   # cx のターン(番ごとに話す人が替わる)を、番号を指定して再生する。表示の記録を空にしてから、その番だけの表示を見る

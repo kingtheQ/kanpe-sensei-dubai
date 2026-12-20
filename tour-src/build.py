@@ -514,9 +514,7 @@ BKARR = [
 # 内容検証1213: 通路と列(kimm2)を先に、窓口(kimm1)をあとに(窓口で「ようこそ」のあとに「入国審査はこちら」と言う逆順を直した。座標はそのまま)
  place('kimm2', '入国審査の列', 'hall', 72, 36, '🚶', ['入国審査までの長い通路と列', 'あとどれくらいですか'], ['bkk_immig2']),
  place('kimm1', '入国審査場', 'info', 24, 16, '🛂', ['入国審査場(Passport Control)', '電子の入国カード(TDAC)を入力せずに着いた・ここで入力できますか'], ['bkk_immig1']),
- place('ktaxi', 'パタヤ行きバス', 'info', 28, 58, '🚌', ['パタヤ行きのバス(1階・8番の出口)', 'バスでパタヤのホテルへ。タクシーと空港電車も選べる'], ['bkk_arr_bus', 'bkk_taxi1', 'bkk_rail1'],
-       hub=True, hubMap=1, hubBg='ktaxi', hubHero='blue', hubEn='Would you like the bus to Pattaya, a taxi, or the train?', hubMsg='パタヤ行きのバスの切符売り場・タクシー乗り場・空港電車の案内。',
-       menu=[['Bus to Pattaya', 'bkk_arr_bus'], ['Taxi', 'bkk_taxi1'], ['Airport Rail Link', 'bkk_rail1']], tbl=tod_data.HUB_TABLES['ktaxi'])]   # 2026-12-20 キング「到着後は空港からバスでパタヤへ移動してチェックイン」: 必須の組はバスだけ(trip.js bkk_arr)。タクシーと空港電車は選べるまま残す   # 2026-12-16: 選べる形に戻した(アテネ・ローマと同じ)
+ place('ktaxi', 'パタヤ行きバス', 'info', 28, 58, '🚌', ['パタヤ行きのバス(1階・8番の出口)', 'バスでパタヤのホテルへ'], ['bkk_arr_bus'])]   # 2026-12-20 キング「到着後は空港からバスでパタヤへ移動してチェックイン」、タクシーと空港電車は「外して」: ▶の選択(hub)をやめてバスだけ。bkk_taxi1・bkk_rail1 の台本と話者の登録は残す(地図からは行かない)   # 2026-12-16: 選べる形に戻した(アテネ・ローマと同じ)
 BKCITY = [
  place('kpier', '船着き場', 'hall', 24, 18, '⛴️', ['通りの先の船着き場', 'ワット・アルンの向こう岸へ・この船で行けますか'], ['bkk_street1', 'bkk_pier_arun'], seq=1),   # 2026-12-19 増量: 2回目は渡ったあとのワット・アルン(朝と昼)
  place('kcafe', '屋台', 'cafe', 72, 46, '🍜', ['パッタイの屋台', '辛くないものはどれですか'], ['bkk_cafe1', 'bkk_cafe_tomyum', 'bkk_cafe_curry'], seq=1),   # 2026-12-19 増量: 2回目はトムヤム・3回目はグリーンカレー(どちらもパクチー抜き)

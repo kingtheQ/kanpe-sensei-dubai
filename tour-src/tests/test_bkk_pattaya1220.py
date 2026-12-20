@@ -10,7 +10,7 @@
   7. 地図: 丸の範囲は前と同じ・川の上に置かない・ほかの丸から75px以上・新しい道が丸の下を通らない・必須の丸は動かさない
   8. 絵・声: 7人すべて art.js の npcS(その場面の背景)・speaker_gender(後ろ姿の絵を借りる・絵と声の性別が合う)。声は英語で、いちばん最後の組で決める
   9. 登録数: バンコクは 話者30→38(パタヤ7人・空港のバスの係1人)・絵16→16・声の性別20→28。ほかの都市は減らさない
- 10. 追加修正(キング 2026-12-20): ホテルはパタヤだけ(キッチン付きの部屋)。到着後は空港からバスでパタヤへ(必須はバス・タクシーと空港電車はハブで選べる)。
+ 10. 追加修正(キング 2026-12-20): ホテルはパタヤだけ(キッチン付きの部屋)。到着後は空港からバスでパタヤへ(タクシーと空港電車はキング「外して」で地図から外した)。
      バンコク市内は配車アプリ(Grab)で小回り(地図の船着き場→屋台→ホテルは車)。ピンクのガネーシャだけ時間がかかる遠出。必須の進行は延ばさない(組の数は同じ)
 """
 import os, re, sys, math, json, shutil, subprocess
@@ -237,17 +237,20 @@ B = D['bkk_arr_bus']
 chk('10 空港のパタヤ行きバスの場面(5往復・選択1回2択・3番目・単語5語・英語・数字なし)', len(B['pairs']) == 5 and [k for k, p in enumerate(B['pairs']) if p.get('opts')] == [2] and len(B['pairs'][2]['opts']) == 2
     and len(B['words']) == 5 and all(w.lower() in ' '.join(texts(B)).lower() for w, j in B['words']) and not re.findall(r'\d', ' '.join(texts(B))) and not any(re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', t) for t in texts(B)))
 chk('10 バスは本館1階・8番の出口から(AOT公式)。時刻・料金は言わない', all(w in T('bkk_arr_bus') for w in ['gate eight', 'on this floor', 'pattaya']) and not re.search(r'baht|\$|o\'clock', T('bkk_arr_bus')))
-hub = [l for l in b.split('\n') if "place('ktaxi'" in l][0] + [l for l in b.split('\n') if "menu=[['Bus to Pattaya'" in l][0]
-chk('10 到着のハブはバスがいちばん上(タクシー・空港電車も選べる)', "['bkk_arr_bus', 'bkk_taxi1', 'bkk_rail1']" in hub and "menu=[['Bus to Pattaya', 'bkk_arr_bus'], ['Taxi', 'bkk_taxi1'], ['Airport Rail Link', 'bkk_rail1']]" in hub)
+kt = [l for l in b.split('\n') if "place('ktaxi'" in l][0].split('#')[0]
+chk('10 空港の乗り場はパタヤ行きのバスだけ(キング「タクシーと空港電車は外して」。▶の選択をやめた)', "['bkk_arr_bus'])" in kt and 'hub=' not in kt and 'bkk_taxi1' not in kt and 'bkk_rail1' not in kt
+    and not [l for l in b[:b.index('BKK_IDS')].split('\n') if re.match(r"\s*place\('k", l) and ('bkk_taxi1' in l.split('#')[0] or 'bkk_rail1' in l.split('#')[0])])
+chk('10 タクシーと空港電車の台本と話者の登録は残す(地図からは行かない)', 'bkk_taxi1' in D and 'bkk_rail1' in D and all(('bkk:' + s) in SG.SPEAKER_ART for s in ['b_tguide', 'b_driver', 'b_rail']))
+import stalk_trouble
+chk('10 空港の乗り場の「2回目のトラブル」もバスの場面(空港電車のカードの話はやめた)', [x for x in stalk_trouble.SCENES['bkk'] if x['k'] == 't4'][0]['base'] == 'bkk_arr_bus')
 import tod_data
-chk('10 ハブの時間の表にバスがある', 'bkk_arr_bus' in tod_data.HUB_TABLES['ktaxi'])
-chk('10 地図: 乗り場からはバスでパタヤのホテルへ(rb のバス)・船着き場→屋台→ホテルは配車アプリの車', byid['ktaxi'].get('ride') == 'bus' and byid['ktaxi']['rb'].get('bkk_arr_bus') == 'bus' and byid['kpier'].get('ride') == 'taxi' and byid['kcafe'].get('ride') == 'taxi')
+chk('10 時間の表(ktaxi)はバスだけ', list(tod_data.HUB_TABLES['ktaxi']) == ['bkk_arr_bus'])
+chk('10 地図: 乗り場からはバスでパタヤのホテルへ(rb のバス)・船着き場→屋台→ホテルは配車アプリの車', byid['ktaxi'].get('ride') == 'bus' and not byid['ktaxi'].get('rb') and byid['kpier'].get('ride') == 'taxi' and byid['kcafe'].get('ride') == 'taxi')
 H = ' '.join(T(i) for i in ['bkk_hotel1', 'bkk_hotel_boat', 'bkk_hotel_pool', 'bkk_hotel_checkout'])
 chk('10 ホテルはパタヤだけ(キッチン付きの部屋・ホテル名なし・川や屋上の話なし)', 'pattaya' in T('bkk_hotel1') and 'kitchen' in T('bkk_hotel1') and 'kitchen' in T('bkk_hotel_boat') and 'kitchen' in T('bkk_hotel_checkout')
     and not re.search(r'avani|chao phraya|river view|rooftop|skytrain|shuttle boat', H))
 allbkk = ' '.join(json.dumps(x.get('pairs'), ensure_ascii=False) for x in data.D if x['id'].startswith('bkk_')).lower()
 chk('10 バンコクの台詞のどこにも前のホテル名(Avani)がない', 'avani' not in allbkk)
-chk('10 タクシーを選んでも行き先はパタヤのホテル', 'our hotel in pattaya' in T('bkk_taxi1'))
 chk('10 配車アプリ(Grab)は街の小回り(空港ではなく、街の背景・ちょっとの移動・渋滞の運転手)', amap.get('bkk_x_arr_grab') == 'bkkcafe' and 'short ride' in T('bkk_x_arr_grab') and 'every day, the same' in T('bkk_x_arr_grab')
     and 'Grab' in D['bkk_street1']['intro'] and 'Grab' in [l for l in b.split('\n') if "place('kgrab'" in l][0])
 chk('10 ピンクのガネーシャだけ「時間がかかる遠出」・パタヤは遠出ではない(ホテルの町)', '時間がかかる' in [l for l in b.split('\n') if "place('kganesha'" in l][0] and "place('kpattaya', 'パタヤ'," in b and 'パタヤ(遠出)' not in b)

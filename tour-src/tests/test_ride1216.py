@@ -23,11 +23,12 @@ def ok(c, m, info=''):
 
 # 到着の手段の場面 → 乗り物(正本。新しい手段の場面を足したら、ここにも足す)。ロンドンの地下鉄(1種類・乗り物の区間は荷物預かり側)は手段の選択がないので入れない
 KIND = {
-    'ath_taxi1': 'taxi', 'ath_transit1': 'train', 'rom_taxi1': 'taxi', 'rom_train1': 'train', 'bkk_taxi1': 'taxi', 'bkk_rail1': 'train',
+    'ath_taxi1': 'taxi', 'ath_transit1': 'train', 'rom_taxi1': 'taxi', 'rom_train1': 'train', 'bkk_arr_bus': 'bus',   # 2026-12-20 バンコクはパタヤ行きのバスだけ(タクシーと空港電車はキング「外して」)
+   
     'doh_taxi': 'taxi', 'doh_metro': 'train', 'nbo_taxi1': 'taxi', 'nbo_taxi2': 'taxi', 'nyc_taxi1': 'taxi', 'lis_metro1': 'train',
     'syd_train1': 'train', 'sin_mrt1': 'train', 'fra_tram1': 'tram', 'zur_tram1': 'tram', 'hnl_trolley1': 'bus', 'rvn_bus1': 'bus', 'rvn_bus2': 'bus'}
 CITY_OF = {'nbo': 'NBO', 'doh': 'DOH', 'rvn': 'RVN', 'ath': 'ATH', 'rom': 'FCO', 'zur': 'ZRH', 'fra': 'FRA', 'lon': 'LON', 'lis': 'LIS', 'nyc': 'JFK', 'hnl': 'HNL', 'syd': 'SYD', 'sin': 'SIN', 'bkk': 'BKK'}
-CHOICE = {'ATH': ('ataxi', 'ahotel', 'athens'), 'FCO': ('mtaxi', 'mhotel', 'rome'), 'BKK': ('ktaxi', 'khotel', 'bangkok'), 'DOH': ('dride', 'chotel', 'doha')}
+CHOICE = {'ATH': ('ataxi', 'ahotel', 'athens'), 'FCO': ('mtaxi', 'mhotel', 'rome'), 'DOH': ('dride', 'chotel', 'doha')}   # 2026-12-20 バンコク(ktaxi)は選択の場所ではなくなった
 
 r = subprocess.run(['node', os.path.join(HERE, 'ride1216_harness.js'), ROOT], capture_output=True, text=True, timeout=300)
 if r.returncode: raise SystemExit('harness 失敗: ' + r.stderr[:800])

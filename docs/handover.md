@@ -15,6 +15,7 @@
 - 時間：`bkk_pty_data.TODONLY` を `bkk_vol_data.TODONLY` に足す（トラ・象・ラン島・木の寺院は朝昼、カフェは朝昼夕、夕日は夕方）。
 - 声：`voice_data.VOL_BATCHES` に4組め（パタヤの7人）を足した。ほかの話者の声は1人も変わっていない。絵は作っていない（後ろ姿の汎用の絵5種類を借りる）。
 - 追加修正（同じ日。キング）：ホテルはパタヤだけ（`bkk_hotel1`・`bkk_hotel_boat`(キッチン)・`bkk_hotel_pool`・`bkk_hotel_checkout` をパタヤのキッチン付き部屋に。ホテル名なし。Avani の台詞はなくした）。到着の3つめの必須の組は `bkk_arr_bus`（空港の1階・8番の出口のパタヤ行きバス。タクシーと空港電車はハブで選べるまま）。街の道（船着き場→屋台→ホテル）は配車アプリの車、`bkk_x_arr_grab` は街の小回り。ガネーシャだけ「時間がかかる遠出」、パタヤは「ホテルの町」。バスの係の声は `VOL_BATCHES` の5組め。バンコク 44件。
+- 3回目（キング「外して」）：空港の乗り場 `ktaxi` は hub をやめてバス `bkk_arr_bus` だけ。`bkk_taxi1`・`bkk_rail1` は地図から行かない（台本と話者は残す）。`stalk_trouble` の bkk t4 はバスの満席の話に。
 
 ## 今回（12/20・シンガポールの完成素材）背景19枚＋人物19人を設置、ジュエルの滝は別素材で色が変わる
 - 詳しくは `docs/pm/deliverables/sin-art-report-v1.md`。素材は `tour-src/art/sin1220-src/`、人物の加工は `tour-src/art/prep_sin_chars1220.py`（scipy を使わない）、配置は `tour-src/art/gen_sin_art1220.py`（art.js の /*SIN1220*/ と /*SIN1220-BG*/ はここから作る）。場面と番の切りかえは build.py の `_GSW`。
