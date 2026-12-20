@@ -54,7 +54,7 @@ VIS = """()=>{var o=[];document.querySelectorAll('button,a,[role=button]').forEa
  var r=x.getBoundingClientRect(),cs=getComputedStyle(x);
  if((!x.offsetParent&&cs.position!=='fixed')||r.width<2||r.height<2||cs.visibility==='hidden'||cs.display==='none')return;
  o.push({id:x.id||'',cls:String(x.className||''),t:x.textContent.trim().replace(/\\s+/g,' ').slice(0,30)})});return o}"""
-ALLOWED_ID = {'worldBtn', 'sndBtn', 'chkBtn'}
+ALLOWED_ID = {'worldBtn', 'sndBtn', 'chkBtn', 'mapPocket'}   # 2026-12-20: ルルのポケット 🎒(世界マップ。pocketmap.js)は通常の地図にも出るボタン
 def allowed(b): return b['id'] in ALLOWED_ID or 'setbtn' in b['cls'].split() or 'node' in b['cls'].split()
 
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
