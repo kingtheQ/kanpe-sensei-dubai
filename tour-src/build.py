@@ -518,13 +518,20 @@ BKARR = [
        hub=True, hubMap=1, hubBg='ktaxi', hubHero='blue', hubEn='Would you like a taxi, or the train?', hubMsg='タクシー乗り場と空港電車の案内。',
        menu=[['Taxi', 'bkk_taxi1'], ['Airport Rail Link', 'bkk_rail1']], tbl=tod_data.HUB_TABLES['ktaxi'])]   # 2026-12-16: 選べる形に戻した(アテネ・ローマと同じ)
 BKCITY = [
- place('kpier', '船着き場', 'hall', 24, 18, '⛴️', ['通りの先の船着き場', 'ワット・アルンの向こう岸へ・この船で行けますか'], ['bkk_street1']),
- place('kcafe', '屋台', 'cafe', 72, 46, '🍜', ['パッタイの屋台', '辛くないものはどれですか'], ['bkk_cafe1']),
- place('khotel', 'ホテル', 'hotel', 28, 76, '🏨', ['Avani+ Riverside Bangkok Hotel', 'チェックインと朝食'], ['bkk_hotel1'])]
+ place('kpier', '船着き場', 'hall', 24, 18, '⛴️', ['通りの先の船着き場', 'ワット・アルンの向こう岸へ・この船で行けますか'], ['bkk_street1', 'bkk_pier_arun'], seq=1),   # 2026-12-19 増量: 2回目は渡ったあとのワット・アルン(朝と昼)
+ place('kcafe', '屋台', 'cafe', 72, 46, '🍜', ['パッタイの屋台', '辛くないものはどれですか'], ['bkk_cafe1', 'bkk_cafe_tomyum', 'bkk_cafe_curry'], seq=1),   # 2026-12-19 増量: 2回目はトムヤム・3回目はグリーンカレー(どちらもパクチー抜き)
+ place('khotel', 'ホテル', 'hotel', 28, 76, '🏨', ['Avani+ Riverside Bangkok Hotel', 'チェックインと朝食'], ['bkk_hotel1', 'bkk_hotel_boat', 'bkk_hotel_pool', 'bkk_hotel_checkout'], seq=1)]   # 2026-12-19 増量: 2回目は無料のシャトルボート・3回目は屋上のプール(朝昼夕)・4回目はチェックアウトと配車アプリ(朝と昼)
 BKDEP = [
  place('kdtax', '税関の検査所', 'info', 24, 16, '🧾', ['税金の払い戻し・税関', '荷物を預ける前にスタンプをもらえますか'], ['bkk_dep_tax1'], seq=1),
  place('kdcheck', 'チェックイン', 'info', 72, 46, '🎫', ['本館のチェックイン', '世界一周の航空券・荷物は羽田まで'], ['bkk_dep_checkin1'], seq=1),
  place('kdgate', '無人電車と搭乗口', 'hall', 28, 78, '🚆', ['別棟SAT-1への無人電車と搭乗口', '出発案内で羽田行きを確かめる'], ['bkk_dep_gate1'], seq=1)]
+# 2026-12-19 バンコク増量: 寄り道(任意。出発の解放条件・必須に入れない。onemap_data の branch)。場面は bkk_vol_data.py の bkk_x_*
+BKXOPT = [
+ place('kwat', 'お寺めぐり', 'hall', 30, 30, '🛕', ['ワット・ポー・王宮・大理石寺院', '朝と昼はお寺、夕方はチョム・アルンの夕日、夜は川べり'], ['bkk_x_pho', 'bkk_x_palace', 'bkk_x_marble', 'bkk_x_chom_sunset', 'bkk_x_river_night'], seq=1),   # 締めはチョム・アルン(夕方だけ)
+ place('kmassage', 'タイマッサージ', 'hall', 50, 30, '💆', ['タイマッサージ', '朝と昼はお寺の学校で足、夕方と夜は街のお店でタイ式'], ['bkk_x_massage_day', 'bkk_x_massage_night'], seq=1),
+ place('kganesha', 'ガネーシャ(遠出)', 'hall', 70, 30, '🐘', ['ピンクのガネーシャ(遠出)', '別の窓口でバスの切符・乗り継ぎ・暑くて一時間ほどで帰る'], ['bkk_x_gan_counter', 'bkk_x_gan_change', 'bkk_x_gan_temple'], seq=1),
+ place('kgrab', '配車アプリ', 'info', 30, 70, '📱', ['空港で配車アプリの車', '渋滞の中、ホテルへ'], ['bkk_x_arr_grab'], seq=1),
+ place('kdep', '出発ロビーの像', 'info', 70, 70, '🐍', ['出発ロビーの大きな像', '乳海攪拌の像と、王宮と同じ鬼。羽田へ帰ろう'], ['bkk_x_dep_ocean', 'bkk_x_dep_farewell'], seq=1)]   # 鬼の像は1周目の締め(2回目)
 BKK_IDS = [i for p in BKARR + BKCITY + BKDEP for i in p['v']]
 ORDER_GROUPS['bkk'] = [('arr', BKARR), ('city', BKCITY), ('dep', BKDEP)]
 
@@ -1568,6 +1575,26 @@ SP.b_front={pitch:1.16,m:[[trav({hair:'long'}),P(5,{o:'#2b2b3a',p:'#2a2a33',h:'#
 SP.b_ck={pitch:1.12,m:[[trav({hair:'long'}),P(3,{o:'#5a2a8a',p:'#2a2a33',h:'#241a14'})]]};
 SP.b_tax={pitch:.88,m:[[trav({}),P(4,{o:'#3a4a2a',p:'#2b2b33',h:'#14141a'})]]};
 SP.b_sat={pitch:1.0,m:[[trav({hair:'cap'}),P(5,{o:'#14141a',p:'#2a2a33',h:'#241a14'})]]};
+/* 2026-12-19 バンコク増量の話し相手19人(コード描画は保険。絵は art.js の npcS で共通の後ろ姿の絵を借りる。声は英語・ピッチは都市の中で重ならない) */
+SP.b_arun={pitch:1.01,m:[[trav({hair:'long'}),P(1,{o:'#c08a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_tomyum={pitch:0.82,m:[[trav({}),P(2,{o:'#c0303a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_curry={pitch:1.02,m:[[trav({hair:'long'}),P(3,{o:'#3a8a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_boat={pitch:0.84,m:[[trav({}),P(4,{o:'#2a5a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_pool={pitch:1.03,m:[[trav({hair:'long'}),P(5,{o:'#2a8aa0',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_cko={pitch:1.04,m:[[trav({hair:'long'}),P(1,{o:'#2b2b3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_pho={pitch:0.86,m:[[trav({}),P(2,{o:'#e0a020',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_palace={pitch:0.87,m:[[trav({hair:'cap'}),P(3,{o:'#f0f0f0',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_marble={pitch:1.05,m:[[trav({hair:'long'}),P(4,{o:'#d8d0c0',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_chom={pitch:1.06,m:[[trav({hair:'long'}),P(5,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_riverside={pitch:0.89,m:[[trav({}),P(1,{o:'#3a3a5a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_mfoot={pitch:1.07,m:[[trav({hair:'long'}),P(2,{o:'#e8c040',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_mthai={pitch:1.09,m:[[trav({hair:'long'}),P(3,{o:'#6a3a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_gticket={pitch:1.11,m:[[trav({hair:'long'}),P(4,{o:'#1f5a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_gchange={pitch:0.91,m:[[trav({hair:'cap'}),P(5,{o:'#8a6a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_gtemple={pitch:1.13,m:[[trav({hair:'long'}),P(1,{o:'#e07aa0',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_grab={pitch:0.92,m:[[trav({}),P(2,{o:'#2a8a4a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_ocean={pitch:1.15,m:[[trav({hair:'long'}),P(3,{o:'#5a2a8a',p:'#2a2a33',h:'#241a14'})]]};
+SP.b_yaksha={pitch:0.93,m:[[trav({}),P(4,{o:'#3a6ac0',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク152: バンコク11人の専用絵(作り方 tour-src/art/prep_npc152.py)。png=コード描画の画面用(頭25px)。足もとは今までのドット絵と同じ x=228・y=147。読めないときはドット絵のまま */
 ['immig','guide','tguide','driver','rail','pier','cafe','front','ck','tax','sat'].forEach(function(k){SP['b_'+k].png='n152-'+k;SP['b_'+k].pcx=228;SP['b_'+k].pby=147});
 """
@@ -1594,13 +1621,14 @@ for(var _k in TOURDLG)DLG[_k]=TOURDLG[_k];
 %(world)s
 %(voice)s
 %(ev)s
-var PLACES_KARR=%(arr)s,PLACES_KCITY=%(city)s,PLACES_KDEP=%(dep)s;
+var PLACES_KARR=%(arr)s,PLACES_KCITY=%(city)s,PLACES_KDEP=%(dep)s,PLACES_KXOPT=%(opt)s;
 PLACES_AIR=PLACES_KARR;   /* 世界マップのクリアの印: 到着の場所を全部(各1つ以上)あそんだら */
-PLACES_KARR.concat(PLACES_KCITY,PLACES_KDEP).forEach(function(p){PBY[p.id]=p});
+PLACES_KARR.concat(PLACES_KCITY,PLACES_KDEP,PLACES_KXOPT).forEach(function(p){PBY[p.id]=p});
 var TOUR_IDS=%(ids)s;
 MODES={arr:{p:PLACES_KARR,b:'🛬 到着',h:'バンコクに到着<small>スワンナプーム空港</small>',snd:'bkk'},
  city:{p:PLACES_KCITY,b:'🛺 街',h:'バンコクの街<small>船着き場・屋台・ホテル</small>',snd:'bkk'},
- dep:{p:PLACES_KDEP,b:'🛫 出発',h:'バンコクから出発<small>スワンナプーム空港から羽田へ</small>',snd:'bkk'}};
+ dep:{p:PLACES_KDEP,b:'🛫 出発',h:'バンコクから出発<small>スワンナプーム空港から羽田へ</small>',snd:'bkk'},
+ opt:{p:PLACES_KXOPT,b:'🐘',h:'バンコクの寄り道<small>お寺めぐり・タイマッサージ・ピンクのガネーシャ・空港の配車アプリと出発ロビーの像</small>',snd:'bkk'}};   /* 2026-12-19 寄り道(onemap_data の branch)。通常の地図にも・チェックモードにも出る */
 worldAt('bangkok');
 """
 
@@ -3177,10 +3205,15 @@ print('missing IPA (london):', missing)
 
 # ---------- バンコク(tour/bangkok/index.html。タスク104 到着4・街3・出発3) ----------
 dn = sub('bkk_')
-main = MAIN_BKK % dict(dlg=J(frm(dn, 'bkk')), sp=SPBK + SPMER, bg=BGBK, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(BKARR), city=J(BKCITY), dep=J(BKDEP), ids=J(BKK_IDS))
+main = MAIN_BKK % dict(dlg=J(frm(dn, 'bkk')), sp=SPBK + SPMER, bg=BGBK, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(BKARR), city=J(BKCITY), dep=J(BKDEP), opt=J(BKXOPT), ids=J(BKK_IDS))
 main += _rd('check.js', main, 'bangkok')   # タスク103が入ったので、前の寄港地(シンガポール)への点検リンクにした
 _BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi', 'bkk_rail1': 'bkkrail', 'bkk_street1': 'bkkpier', 'bkk_cafe1': 'bkkcafe',
-        'bkk_hotel1': 'bkkhotel', 'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate'}
+        'bkk_hotel1': 'bkkhotel', 'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate',
+        # 2026-12-19 増量19場面: 新しい背景の絵が届くまで、今の絵(街=bkkpier・bkkcafe、ホテル=bkkhotel、空港=bkktaxi・bkkdcheck)を借りる。必要な背景は報告書 bkk-volume-report-v1.md
+        'bkk_pier_arun': 'bkkpier', 'bkk_cafe_tomyum': 'bkkcafe', 'bkk_cafe_curry': 'bkkcafe', 'bkk_hotel_boat': 'bkkhotel', 'bkk_hotel_pool': 'bkkhotel', 'bkk_hotel_checkout': 'bkkhotel',
+        'bkk_x_pho': 'bkkpier', 'bkk_x_palace': 'bkkpier', 'bkk_x_marble': 'bkkpier', 'bkk_x_chom_sunset': 'bkkpier', 'bkk_x_river_night': 'bkkpier',
+        'bkk_x_massage_day': 'bkkpier', 'bkk_x_massage_night': 'bkkhotel', 'bkk_x_gan_counter': 'bkkcafe', 'bkk_x_gan_change': 'bkkcafe', 'bkk_x_gan_temple': 'bkkcafe',
+        'bkk_x_arr_grab': 'bkktaxi', 'bkk_x_dep_ocean': 'bkkdcheck', 'bkk_x_dep_farewell': 'bkkdcheck'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}")   # 実画: 到着(bangkok-arrival)・街(bangkok-street / bangkok-hotel-v2)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)。読めないときは BGBK(コード描画)にもどる
 main += chat_js('bkk', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Bangkok'))
@@ -3206,7 +3239,15 @@ o = rep(o, "showMap();/*BKK_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2d2a6e';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'bangkok');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
-o = onemap_patch(o, 'bangkok', dict(ORDER_GROUPS[OM_CODE['bangkok']]))   # タスク198
+# 2026-12-19 バンコク増量(キングの決まり「会話と場面を合わせる」): 朝と昼だけ・夕方だけ・夜だけの場面は bkk_vol_data.TODONLY の時間帯にだけ選ぶ。
+# seq=1 の場所は、ほかの増量した都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
+import bkk_vol_data
+o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n",
+        "window.TODONLY=" + J(bkk_vol_data.TODONLY) + ";\nfunction pickV(pl){\n var ids=pl.v,min=1e9;"
+        "if(typeof TOD!=='undefined'&&window.TODONLY){var s0=TOD.now(),al=ids.filter(function(i){var t=TODONLY[i];return !t||t.indexOf(s0)>=0});if(al.length)ids=al}"
+        "ids.forEach(function(i){min=Math.min(min,save.seen[i]||0)});\n"
+        " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
+o = onemap_patch(o, 'bangkok', dict(ORDER_GROUPS[OM_CODE['bangkok']], opt=BKXOPT))   # タスク198・2026-12-19 寄り道 opt
 os.makedirs(os.path.join(ROOT, 'tour', 'bangkok'), exist_ok=True)
 open(os.path.join(ROOT, 'tour', 'bangkok', 'index.html'), 'w', encoding='utf-8').write(o)
 print('bangkok built', len(o), 'bytes; dialogues', len(dn), 'words', sum(len(v['words']) for v in dn.values()))

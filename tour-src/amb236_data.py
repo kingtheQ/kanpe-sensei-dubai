@@ -161,6 +161,7 @@ PLACE = {
     'kimm2': 'bkk-terminal', 'kimm1': 'bkk-terminal', 'ktaxi': 'bkk-street',
     'kpier': 'bkk-river', 'kcafe': 'bkk-market', 'khotel': 'room',
     'kdtax': 'bkk-terminal', 'kdcheck': 'bkk-terminal', 'kdgate': 'bkk-terminal', 'bkkschool': 'classroom',
+    'kwat': 'bkk-river', 'kmassage': 'room', 'kganesha': 'bkk-market', 'kgrab': 'bkk-street', 'kdep': 'bkk-terminal',   # 2026-12-19 バンコク増量の寄り道(お寺=川・マッサージ=部屋・ガネーシャ=市場・配車アプリ=街・出発ロビー=空港の音を借りる)
 }
 
 # 同じ場所の中で場面ごとに分けたいとき: (場所の id, 背景の名前) → 音

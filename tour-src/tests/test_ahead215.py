@@ -82,6 +82,7 @@ REVIEWED = {
     'hnl_hotel_parking': ('seq', 'hnhotel', 'hnl_hotel1'),                   # 2026-12-18 ホノルル増量: 「welcome back! Is this your rental car?」レンタカーで戻る場面。ホテルは hnl_hotel1(チェックイン)→駐車→チェックアウトの順(seq=1)
     'hnl_hotel_checkout': ('seq', 'hnhotel', 'hnl_hotel1'),                  # 2026-12-18 ホノルル増量: 「How was your stay?」チェックアウト。同じく seq=1 でいちばん最後
     'sin_hotel_checkout': ('seq', 'sghotel', 'sin_hotel1'),                  # 2026-12-19 シンガポール増量: 「Did you like your room?」「We chose it ourselves」チェックアウト。ホテルは sin_hotel1(チェックイン)→部屋えらび→冷蔵庫→チェックアウトの順(seq=1。部屋えらびと冷蔵庫はどの時間でも出るので、必ず先に済む)
+    'bkk_hotel_checkout': ('seq', 'khotel', 'bkk_hotel1'),                  # 2026-12-19 バンコク増量: 「How was your stay?」「We loved the river view」チェックアウト。ホテルは bkk_hotel1(チェックイン)→シャトル→プール→チェックアウトの順(seq=1。シャトルとプールは朝昼夕に出るので、朝と昼だけのチェックアウトより必ず先に済む)
     'syd_hotel_checkout': ('seq', 'shotel', 'syd_hotel1'),                   # 2026-12-18 シドニー増量: 「Did you enjoy your stay?」「We came in on it」チェックアウト。ホテルは syd_hotel1(チェックイン)→朝ごはん→チェックアウトの順(seq=1)。電車で来たのは到着の strain(必須)で済んでいる
 }
 hits = {}

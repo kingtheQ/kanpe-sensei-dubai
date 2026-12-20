@@ -22,6 +22,7 @@
 #   - 税金の払い戻し: 出発日、荷物を預ける前に税関の検査所で品物・申請書・領収書の原本を見せてスタンプをもらう。払い戻しの窓口は出国審査のあと(税務局 rd.go.th・AOT公式)。
 #   - ワット・アルンへの渡し船: 川の対岸へ行く小さな渡し船は、急行船の乗り場とは別の入口。小銭を用意する(phuket101・khaosanroad)。
 #   - ホテル名: Avani+ Riverside Bangkok Hotel で統一(PM指示書)。
+# 2026-12-19 バンコク増量(キングの決まり「会話と場面を合わせる」): bkk_hotel1 は朝や昼にも出るので「今夜は特別」「おやすみなさい」を外した。bkk_dep_checkin1 の場面の説明の「(夜)」も外した(羽田行きは昼の便もある)。
 # 台詞に出さないもの: 運賃・タクシー代・手数料・SIMの値段・払い戻しの率や下限・時刻・便名・ゲート番号・航空会社名・個人名。
 #   数字は「Gate Four / Gate Seven」(AOT公式の乗り場の位置)と、施設の名前「SAT-1」だけ。
 import window_data as W
@@ -220,8 +221,8 @@ def add(D):
             T("Welcome. Passports, please. Thank you. Please sign here.",
               "ようこそ。パスポートをお願いします。ありがとうございます。こちらにサインをお願いします。",
               "Here you are. This is the last hotel of our trip.", "どうぞ。ここが、この旅で最後のホテルなんです。"),
-            OT("The last one? Then tonight is special. Your room has a lovely view of the Chao Phraya River. Any questions?",
-               "最後の？では今夜は特別ですね。お部屋からは、チャオプラヤー川のすてきな眺めが見えます。質問はありますか。",
+            OT("The last one? Then let's make your stay special. Your room has a lovely view of the Chao Phraya River. Any questions?",
+               "最後の？では、特別なご滞在にしましょう。お部屋からは、チャオプラヤー川のすてきな眺めが見えます。質問はありますか。",
                [O('time', "What time is breakfast tomorrow?", "明日の朝食は何時からですか。", "朝食の時間", "⏰",
                   ("Breakfast is in the morning. I will write the exact time for you on this paper.", "朝食は朝です。正確な時間を、この紙に書いてお渡ししますね。")),
                 O('where', "Where do we have breakfast tomorrow?", "明日の朝食は、どこでとりますか。", "朝食の場所", "🍳",
@@ -232,7 +233,7 @@ def add(D):
               "Thank you. Could you call us a taxi to the airport tomorrow?", "ありがとう。明日、空港までのタクシーを呼んでもらえますか。"),
             T("Absolutely! Tell me the time, and I will call a metered taxi for you. Enjoy your stay.",
               "もちろんです！時間を教えてください。メーターのタクシーをお呼びします。ごゆっくりどうぞ。",
-              "Thank you for everything. Good night!", "いろいろありがとう。おやすみなさい！"),
+              "Thank you for everything. See you later!", "いろいろありがとう。またあとで！"),
         ],
         words=[("reservation", "予約"), ("check in", "チェックインする"), ("key card", "ルームキー"), ("breakfast", "朝食"), ("lift", "エレベーター")],
         conv=1, flow2=1))
@@ -240,7 +241,7 @@ def add(D):
     # =================== 出発(飛行機。BKK → 羽田) ===================
     D.append(dict(
         id='bkk_dep_checkin1', who='航空会社の係員', bg='kdcheck', sp='b_ck',
-        intro='本館のチェックイン・カウンター(夜)。世界一周の航空券を見せて、羽田へ帰る手続きをする。係員はゆったりと、にこやかに応じる。',
+        intro='本館のチェックイン・カウンター。世界一周の航空券を見せて、羽田へ帰る手続きをする。係員はゆったりと、にこやかに応じる。',
         pairs=[
             T("Good evening. Welcome to check-in. Passports and ticket, please.",
               "こんばんは。チェックインへようこそ。パスポートと航空券をお願いします。",
@@ -320,3 +321,7 @@ def add(D):
         ],
         words=[("gate", "ゲート"), ("departure board", "出発案内の板"), ("underground", "地下の"), ("building", "建物"), ("safe", "安全な")],
         conv=1, flow2=1))
+
+    # 2026-12-19 バンコク増量(差替6・寄り道13。bkk_vol_data.py)
+    import bkk_vol_data
+    bkk_vol_data.add(D)

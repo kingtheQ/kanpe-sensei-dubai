@@ -329,3 +329,15 @@
 - バスで国境を越える（乗客は全員荷物を持って降り、入国審査のあとまた乗る）: https://www.causewaylink.com.my/?p=3701 ・ https://www.ica.gov.sg/about-ica/news-and-publications/media-room/ica-s-plans-to-address-traffic-congestion-and-enhance-traveller-experience-at-the-land-checkpoints
 - チャンギ空港: 到着ロビーの旅行カウンター（観光の切符・SIM）: https://changiairport.com/en/airport-guide/arriving/getting-started-in-singapore.html 。蝶の庭（第3ターミナルの乗りつぎエリア・世界で最初・明るい時間に飛ぶ）: https://www.changiairport.com/in/en/experience/attractions-directory/butterfly-garden.html 。ジュエルの滝（雨水・光と音のショー）: https://changiairport.com/corporate/media-centre/changijourneys/the-airport-never-sleeps/behind-the-rain-vortex.html ・ https://changiairport.com/content/jca/en/attractions/rain-vortex.html
 - ホテル（2026-12-19 キングの決定。部屋の写真の出典）: The Scarlet Singapore（33 Erskine Road）。https://en.wikipedia.org/wiki/The_Scarlet_Singapore ・ https://www.oyster.com/singapore/hotels/the-scarlet-singapore/ ・ https://www.booking.com/hotel/sg/the-scarlet.html ・ https://www.hotels.com/ho224635 ・ https://sg.news.yahoo.com/scarlet-singapore-boutique-hotel-review-054608423.html 。いまの建物の案内: https://thescarletsingapore.com/about 。休業の表示: https://www.expedia.com.sg/Singapore-Hotels-The-Scarlet-Hotel.h1141522.Hotel-Information
+
+## バンコク増量（2026-12-19確認。くわしくは docs/pm/deliverables/bkk-volume-report-v1.md）
+- ワット・ポー（寝そべる仏像・金ぱく・足の裏の貝の模様・百八の鉢）: https://www.lonelyplanet.com/points-of-interest/wat-pho/1148214 。マッサージ学校（タイ外務省 Thailand Foundation）: https://thailandfoundation.mfa.go.th/en/content/53131-feeling-heavenly-at-wat-pho-after-a-thai-massage
+- ワット・アルン（陶器のかけら・急な階段・服装）: https://www.lonelyplanet.com/pois/407510
+- 王宮（服装。公式）: https://royalgrandpalace.th/en/visit/practical-information 。「今日は閉まってる」の客引き: https://coconuts.co/bangkok/news/tuk-tuk-taxi-drivers-grand-palace-arrested-hustling-tourists-lying-landmark-closed
+- 大理石寺院: https://en.wikipedia.org/wiki/Wat_Benchamabophit
+- チョム・アルン: https://www.phuket101.net/bangkok/chom-arun-bangkok/ ・ https://www.trvlogue.com/en/bangkok-chom-arun-dinner-review
+- パクチー（トムヤムの葉・カレーのペーストの種）: https://www.nationalgeographic.com/travel/article/why-coriander-is-an-essential-part-of-thai-cooking
+- 配車アプリ（政府）: https://www.thailand.go.th/issue-focus-detail/001_08_017?hl=en 。渋滞: https://www.tomtom.com/traffic-index/city/bangkok/
+- ピンクのガネーシャ: https://theo-courant.com/en/giant-pink-ganesh-chachoengsao/ ・ https://newt.net/tha/bkk/mag-789652283291 ・ https://hibitabi-bkk.com/wat-saman/ ・ https://www.busonlineticket.co.th/?p=28778
+- 空港の像と鬼: https://www.thedailyjagran.com/world/bangkok-suvarnabhumi-airport-stunning-samudra-manthan-vishnu-garuda-and-demons-statue-leaves-indians-amazed-watch-10276278 ・ https://www.timeout.com/bangkok/art/meet-the-giant-guardians-of-suvarnabhumi-airport
+- ホテル（部屋の写真の出典）: Avani+ Riverside Bangkok Hotel。公式の部屋一覧 https://www.avanihotels.com/en/riverside-bangkok/rooms ・ 公式の案内 https://www.minorhotels.com/en/destinations/thailand/bangkok/avani-riverside-bangkok-hotel

@@ -435,6 +435,25 @@ bkk_hotel1:2 ask | time=Time | where=Where
 bkk_dep_tax1:2 ask | late=After check-in | money=Money
 bkk_dep_checkin1:2 ask | bag=Bag | sat=SAT-1
 bkk_dep_gate1:2 ask | haneda=Haneda | main=Main building
+bkk_pier_arun:2 plan | climb=Climb | stay=Look from here
+bkk_cafe_tomyum:2 order | little=A little spicy | thai=Thai spicy
+bkk_cafe_curry:2 order | rice=Rice | noodles=Noodles
+bkk_hotel_boat:2 transit | train=Skytrain | temples=River boat
+bkk_hotel_pool:2 plan | swim=Swim | chair=Relax
+bkk_hotel_checkout:2 help | now=Leave now | bags=Keep bags
+bkk_x_pho:2 plan | look=Look closely | photo=Photo
+bkk_x_palace:2 status | have=I have them | buy=I need some
+bkk_x_marble:2 plan | row=Buddhas | shade=Shade
+bkk_x_chom_sunset:2 order | crab=Crab curry | tomyum=Tom yum
+bkk_x_river_night:2 transit | car=App car | walk=Walk
+bkk_x_massage_day:2 order | strong=Strong | soft=Softer
+bkk_x_massage_night:2 order | stronger=Stronger | softer=Softer
+bkk_x_gan_counter:2 transit | bus=Bus | no=No van
+bkk_x_gan_change:2 ask | wait=Wait | ask=How long?
+bkk_x_gan_temple:2 ask | know=My color | ask=Which color?
+bkk_x_arr_grab:2 comfort | music=Music | quiet=Quiet
+bkk_x_dep_ocean:2 plan | giants=Giants | gods=Gods
+bkk_x_dep_farewell:2 chat | arun=River dinner | feet=Buddha's feet
 """
 import teacher_data   # タスク208: 先生の場面の選択カード(30か所)
 _RAW += '\n'.join(teacher_data.card_rows()) + '\n'
