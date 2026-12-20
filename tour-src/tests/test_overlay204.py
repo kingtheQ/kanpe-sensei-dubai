@@ -59,7 +59,7 @@ def open_carl(p, k=0, url='/tour/index.html'):
     p.evaluate("()=>{__T.save.seen.nbo_immig1=1;__T.storeSave();__T.showMap()}"); p.wait_for_timeout(500)
 
 def to_practice(p, k=0):
-    p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.named=k>=3?1:0;__T.storeSave()}", k)
+    p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.arm=1;c.named=k>=3?1:0;__T.storeSave()}", k)
     p.evaluate("()=>__T.onNode('bag')")
     wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 40)
     p.click('#carlEnc .ceOpt[data-k="read"]')

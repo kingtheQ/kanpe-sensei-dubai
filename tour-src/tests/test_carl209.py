@@ -57,7 +57,7 @@ def open_carl(p, url='/tour/index.html'):
     p.goto(base + url); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(900); spy(p); spy2(p); fake_az(p)
     p.evaluate("()=>{__T.save.seen.nbo_immig1=1;__T.storeSave();__T.showMap()}"); p.wait_for_timeout(500)
 def to_choice(p, k=0):
-    p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.named=k>=3?1:0;__T.storeSave()}", k)
+    p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.arm=1;c.named=k>=3?1:0;__T.storeSave()}", k)   # 2026-12-20: arm=1=次の移動でカール(ほかの回は知らない人・友達になったため)
     p.evaluate("()=>__T.onNode('bag')")
     wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 40)
 def to_go(p):

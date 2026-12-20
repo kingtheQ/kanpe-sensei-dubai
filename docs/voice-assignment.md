@@ -201,3 +201,31 @@
 | バンコク | Sara（en-US-SaraNeural・Warm・速さ0.88） | Roger（en-US-RogerNeural・Warm・速さ0.88） |
 - 先生チェンジで選ばれた先生の声は、カールの練習のお手本・重ね聞きの左耳（`window.TEACHER_NOW()`・タスク209）と、旅の始め・終わりの宣言の相手になる。未選択は先生ルル。
 - Nia・Aled はウェールズ出身の先生だが、声は英国英語の en-GB-HollieNeural・en-GB-ElliotNeural（タスク253 キング指摘 2026-12-16: cy-GB はウェールズ語の声で、英語の文を読ませると英語に聞こえなかった）。英語の台詞を読む声は全員 en-* だけ（恒常テスト tour-src/tests/test_voice253.py）。
+
+## 知らない人の声（ルル呼び出しの出来事・2026-12-20 キング決定）
+
+話者ID `enc_<国>_<性別>`（`tour-src/enc1220_data.py` の NAT）。英語の声はこの表の声で性別も同じ（voice_data.py が確かめる）。
+Azure にその国の英語の声がない韓国・日本・中国・台湾は、その国の多言語の声（Multilingual）に英語として読ませる（azvoice.js が SSML の `<lang xml:lang="en-US">` で包む。英語以外の言葉は話さない）。
+トルコ・ベトナム・インドネシア・タイは、その国の英語の声も多言語の声もないため、近い英語の声で代用。
+
+- 韓国（男）: ko-KR-HyunsuMultilingualNeural（多言語の声）
+- インド（男）: en-IN-ArjunNeural
+- インド（女）: en-IN-AnanyaNeural
+- 中国（男）: zh-CN-YunyiMultilingualNeural（多言語の声）
+- 中国（女）: zh-CN-XiaoxiaoMultilingualNeural（多言語の声）
+- 日本（男）: ja-JP-MasaruMultilingualNeural（多言語の声）
+- トルコ（男）: en-GB-EthanNeural
+- トルコ（女）: en-GB-HollieNeural
+- ベトナム（男）: en-SG-WayneNeural
+- ベトナム（女）: en-SG-LunaNeural
+- イギリス（男）: en-GB-NoahNeural
+- イギリス（女）: en-GB-AbbiNeural
+- 台湾（女）: zh-CN-XiaochenMultilingualNeural（多言語の声）
+- フィリピン（男）: en-PH-JamesNeural
+- フィリピン（女）: en-PH-RosaNeural
+- インドネシア（男）: en-SG-WayneNeural
+- インドネシア（女）: en-PH-RosaNeural
+- タイ（男）: en-HK-SamNeural
+- タイ（女）: en-HK-YanNeural
+- オーストラリア（男）: en-AU-DarrenNeural
+- オーストラリア（女）: en-AU-ElsieNeural

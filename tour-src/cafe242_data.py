@@ -38,22 +38,44 @@ CODES = [c[0] for c in CITY]
 # 各都市は最大15語。台詞に出る、絵で伝わる名詞のうち、カタカナ語でないものだけが入る(足りない都市は15語に届かない)。語はどの都市ともダブらない(単複・派生形も同じ語。並び CITY の先の都市が持つ)。
 # (語, 絵カードの仮の絵(絵文字。本物の絵は PM 側。art-fix-list), 形) 形: a / an / pl(複数) / mass(数えない)
 WORDS = {
-    'hnd': [('aisle', '🚶', 'an'), ('son', '👦', 'a'), ('leaves', '🍃', 'pl')],
-    'nbo': [('giraffe', '🦒', 'a'), ('rhino', '🦏', 'a'), ('daughter', '👧', 'a'), ('maize', '🌽', 'mass'), ('passengers', '🧳', 'pl'), ('wall', '🧱', 'a'), ('trees', '🌳', 'pl')],
-    'doh': [('cardamom', '🌿', 'mass'), ('dates', '🌴', 'pl'), ('dhow', '🛶', 'a'), ('clothes', '👚', 'pl'), ('tooth', '🦷', 'a'), ('shelf', '🗄️', 'a'), ('shoulders', '💪', 'pl')],
-    'rvn': [('reindeer', '🦌', 'a'), ('sleigh', '🛷', 'a'), ('dill', '🌿', 'mass'), ('antlers', '🫎', 'pl'), ('grandson', '🧒', 'a'), ('liquorice', '🍬', 'mass'), ('toes', '🦶', 'pl'), ('luggage', '🧳', 'mass'), ('farm', '🚜', 'a'), ('meal', '🍽️', 'a'), ('nose', '👃', 'a')],
-    'ath': [('mastic', '🌳', 'mass'), ('bream', '🐠', 'a'), ('grandfather', '👴', 'a'), ('grandmother', '👵', 'a'), ('octopus', '🐙', 'an'), ('parents', '👪', 'pl'), ('souvlaki', '🍢', 'mass'), ('moussaka', '🍆', 'mass'), ('pita', '🫓', 'a'), ('gyros', '🥙', 'pl'), ('sardine', '🐟', 'a')],
-    'rom': [('carriage', '🚃', 'a'), ('stairs', '🪜', 'pl'), ('keyhole', '🗝️', 'a'), ('mouth', '👄', 'a'), ('student', '🧑\u200d🎓', 'a'), ('neck', '🧣', 'a'), ('oxtail', '🍲', 'mass')],
-    'zur': [('fountain', '⛲', 'a'), ('colleagues', '🧑\u200d💼', 'pl'), ('railway', '🚂', 'a'), ('stroller', '👶', 'a'), ('veal', '🥩', 'mass'), ('painter', '🎨', 'a'), ('swans', '🦢', 'pl'), ('feet', '🦶', 'pl')],
-    'fra': [('statue', '🗿', 'a'), ('jug', '🏺', 'a'), ('embankment', '🏗️', 'an'), ('horseradish', '🥬', 'mass'), ('furniture', '🛋️', 'mass'), ('voucher', '🎟️', 'a'), ('children', '🧒', 'pl')],
-    'lon': [('unicycle', '🚲', 'a'), ('pets', '🐾', 'pl')],
-    'lis': [('bark', '🪵', 'mass'), ('cod', '🎣', 'a'), ('funicular', '🚡', 'a'), ('shore', '🏖️', 'a'), ('paddle', '🛶', 'a')],
-    'nyc': [('breed', '🐕', 'a')],
-    'hnl': [('aunt', '👩', 'an'), ('insect', '🪲', 'an'), ('plumeria', '🌺', 'a'), ('lanai', '🏡', 'a'), ('poi', '🥣', 'mass'), ('poke', '🥗', 'mass'), ('taro', '🍠', 'mass')],
-    'syd': [('bluebottles', '🪼', 'pl'), ('shopkeeper', '🧑\u200d💼', 'a'), ('wharf', '⚓', 'a'), ('brim', '🧢', 'a'), ('jellyfish', '🪼', 'a'), ('persimmons', '🟠', 'pl'), ('oat', '🌾', 'mass')],
-    'sin': [('nephew', '🧑', 'a'), ('hawker', '🧑\u200d🍳', 'a'), ('seller', '🧑\u200d🌾', 'a')],
-    'bkk': [('corridor', '🏢', 'a')],
+    'hnd': [('aisle', '🚶', 'an'), ('son', '👦', 'a'), ('leaves', '🍃', 'pl'), ('chopsticks', '🥢', 'pl'), ('shrine', '⛩️', 'a'), ('kite', '🪁', 'a'), ('blossoms', '🌸', 'pl'), ('bamboo', '🎋', 'mass'), ('goldfish', '🐟', 'a'), ('frog', '🐸', 'a'), ('fox', '🦊', 'a'), ('pond', '🪷', 'a'), ('crow', '🐦\u200d⬛', 'a'), ('envelope', '✉️', 'an'), ('carp', '🎏', 'a')],
+    'nbo': [('giraffe', '🦒', 'a'), ('rhino', '🦏', 'a'), ('daughter', '👧', 'a'), ('maize', '🌽', 'mass'), ('passengers', '🧳', 'pl'), ('wall', '🧱', 'a'), ('trees', '🌳', 'pl'), ('hippo', '🦛', 'a'), ('leopard', '🐆', 'a'), ('warthog', '🐗', 'a'), ('hut', '🛖', 'a'), ('vulture', '🦅', 'a'), ('nest', '🪺', 'a'), ('ostrich', '🐦', 'an'), ('antelope', '🦌', 'an')],
+    'doh': [('cardamom', '🌿', 'mass'), ('dates', '🌴', 'pl'), ('dhow', '🛶', 'a'), ('clothes', '👚', 'pl'), ('tooth', '🦷', 'a'), ('shelf', '🗄️', 'a'), ('shoulders', '💪', 'pl'), ('dunes', '🏜️', 'pl'), ('incense', '🪔', 'mass'), ('lizard', '🦎', 'a'), ('scorpion', '🦂', 'a'), ('pomegranate', '🍎', 'a'), ('goat', '🐐', 'a'), ('sheep', '🐑', 'a'), ('beard', '🧔', 'a')],
+    'rvn': [('reindeer', '🦌', 'a'), ('sleigh', '🛷', 'a'), ('dill', '🌿', 'mass'), ('antlers', '🫎', 'pl'), ('grandson', '🧒', 'a'), ('liquorice', '🍬', 'mass'), ('toes', '🦶', 'pl'), ('luggage', '🧳', 'mass'), ('farm', '🚜', 'a'), ('meal', '🍽️', 'a'), ('nose', '👃', 'a'), ('owl', '🦉', 'an'), ('icicle', '🧊', 'an'), ('woodpecker', '🐦', 'a'), ('chimney', '🏠', 'a')],
+    'ath': [('mastic', '🌳', 'mass'), ('bream', '🐠', 'a'), ('grandfather', '👴', 'a'), ('grandmother', '👵', 'a'), ('octopus', '🐙', 'an'), ('parents', '👪', 'pl'), ('souvlaki', '🍢', 'mass'), ('moussaka', '🍆', 'mass'), ('pita', '🫓', 'a'), ('gyros', '🥙', 'pl'), ('sardine', '🐟', 'a'), ('ruins', '🏛️', 'pl'), ('donkey', '🫏', 'a'), ('figs', '🟣', 'pl'), ('bees', '🐝', 'pl')],
+    'rom': [('carriage', '🚃', 'a'), ('stairs', '🪜', 'pl'), ('keyhole', '🗝️', 'a'), ('mouth', '👄', 'a'), ('student', '🧑\u200d🎓', 'a'), ('neck', '🧣', 'a'), ('oxtail', '🍲', 'mass'), ('chestnuts', '🌰', 'pl'), ('dough', '🫓', 'mass'), ('cobblestones', '🪨', 'pl'), ('sparrow', '🐦', 'a'), ('puddle', '💧', 'a'), ('awning', '⛱️', 'an'), ('bricks', '🧱', 'pl'), ('vines', '🍇', 'pl')],
+    'zur': [('fountain', '⛲', 'a'), ('colleagues', '🧑\u200d💼', 'pl'), ('railway', '🚂', 'a'), ('stroller', '👶', 'a'), ('veal', '🥩', 'mass'), ('painter', '🎨', 'a'), ('swans', '🦢', 'pl'), ('feet', '🦶', 'pl'), ('cow', '🐄', 'a'), ('glacier', '🏔️', 'a'), ('marmot', '🐿️', 'a'), ('ducks', '🦆', 'pl'), ('meadow', '🌼', 'a'), ('hedgehog', '🦔', 'a'), ('acorns', '🌰', 'pl')],
+    'fra': [('statue', '🗿', 'a'), ('jug', '🏺', 'a'), ('embankment', '🏗️', 'an'), ('horseradish', '🥬', 'mass'), ('furniture', '🛋️', 'mass'), ('voucher', '🎟️', 'a'), ('children', '🧒', 'pl'), ('barge', '🚢', 'a'), ('stork', '🐦', 'a'), ('broom', '🧹', 'a'), ('dumplings', '🥟', 'pl'), ('pears', '🍐', 'pl'), ('crumbs', '🍞', 'pl'), ('rooster', '🐓', 'a'), ('goose', '🪿', 'a')],
+    'lon': [('unicycle', '🚲', 'a'), ('pets', '🐾', 'pl'), ('fog', '🌫️', 'mass'), ('drizzle', '🌦️', 'mass'), ('raven', '🐦\u200d⬛', 'a'), ('robin', '🐦', 'a'), ('badger', '🦡', 'a'), ('postbox', '📮', 'a'), ('moat', '🏰', 'a'), ('drawbridge', '🌉', 'a'), ('crumpet', '🥞', 'a'), ('busker', '🎻', 'a'), ('moss', '🌿', 'mass'), ('horse', '🐎', 'a'), ('dustbin', '🗑️', 'a')],
+    'lis': [('bark', '🪵', 'mass'), ('cod', '🎣', 'a'), ('funicular', '🚡', 'a'), ('shore', '🏖️', 'a'), ('paddle', '🛶', 'a'), ('seagull', '🕊️', 'a'), ('lighthouse', '🗼', 'a'), ('cliff', '🪨', 'a'), ('rooftops', '🏠', 'pl'), ('alley', '🏘️', 'an'), ('fisherman', '🎣', 'a'), ('crab', '🦀', 'a'), ('squid', '🦑', 'a'), ('peacock', '🦚', 'a'), ('hilltop', '⛰️', 'a')],
+    'nyc': [('breed', '🐕', 'a'), ('skyscraper', '🏙️', 'a'), ('raccoon', '🦝', 'a'), ('hydrant', '🚒', 'a'), ('crosswalk', '🚸', 'a'), ('sidewalk', '🛣️', 'a'), ('doorman', '🧑\u200d💼', 'a'), ('carousel', '🎠', 'a'), ('newsstand', '📰', 'a'), ('mural', '🖼️', 'a'), ('pothole', '🕳️', 'a'), ('ladder', '🪜', 'a'), ('lamppost', '💡', 'a'), ('chipmunk', '🐿️', 'a'), ('squirrel', '🐿️', 'a')],
+    'hnl': [('aunt', '👩', 'an'), ('insect', '🪲', 'an'), ('plumeria', '🌺', 'a'), ('lanai', '🏡', 'a'), ('poi', '🥣', 'mass'), ('poke', '🥗', 'mass'), ('taro', '🍠', 'mass'), ('turtle', '🐢', 'a'), ('whale', '🐋', 'a'), ('volcano', '🌋', 'a'), ('seaweed', '🌿', 'mass'), ('coral', '🪸', 'mass'), ('shark', '🦈', 'a'), ('sandcastle', '🏰', 'a'), ('gecko', '🦎', 'a')],
+    'syd': [('bluebottles', '🪼', 'pl'), ('shopkeeper', '🧑\u200d💼', 'a'), ('wharf', '⚓', 'a'), ('brim', '🧢', 'a'), ('jellyfish', '🪼', 'a'), ('persimmons', '🟠', 'pl'), ('oat', '🌾', 'mass'), ('possum', '🐭', 'a'), ('cockatoo', '🦜', 'a'), ('magpie', '🐦', 'a'), ('ibis', '🐦', 'an'), ('pebbles', '🪨', 'pl'), ('crayfish', '🦞', 'a'), ('flies', '🪰', 'pl'), ('sunflower', '🌻', 'a')],
+    'sin': [('nephew', '🧑', 'a'), ('hawker', '🧑\u200d🍳', 'a'), ('seller', '🧑\u200d🌾', 'a'), ('parrot', '🦜', 'a'), ('otter', '🦦', 'an'), ('skewers', '🍢', 'pl'), ('lightning', '⚡', 'mass'), ('kingfisher', '🐦', 'a'), ('hornbill', '🐦', 'a'), ('waterfall', '🏞️', 'a'), ('ferns', '🌿', 'pl'), ('lotus', '🪷', 'a'), ('bicycle', '🚲', 'a'), ('butterflies', '🦋', 'pl'), ('mosquito', '🦟', 'a')],
+    'bkk': [('corridor', '🏢', 'a'), ('eel', '🐍', 'an'), ('canal', '🏞️', 'a'), ('wok', '🍳', 'a'), ('spire', '🗼', 'a'), ('pottery', '🏺', 'mass'), ('raft', '🛶', 'a'), ('dragonfly', '🦋', 'a'), ('prawns', '🦐', 'pl'), ('riverbank', '🌊', 'a'), ('tortoise', '🐢', 'a'), ('doorway', '🚪', 'a'), ('fireflies', '✨', 'pl'), ('orchard', '🌳', 'an'), ('longboat', '🛶', 'a')],
 }
+
+# 2026-12-20(キング「2回目に行っても同じ単語カードしか出てこない。行くたびに違う単語カードが出る形に(都市ごとに15語、カタカナ語なし、都市間でダブりなしのルールは維持)」):
+# 全都市を15語にした。台詞に出る名詞だけでは15語に届かない都市があるため(words15-katakana-report-v1.md)、足りない分はその都市に合う、絵で伝わる名詞(カタカナ語でない・ダブりなし)を足した。
+# 台詞に出ない語は THEME に名前がある(tests/test_words15.py が「台詞に出る か THEME にある」を確かめる)。レッスンは1回5語で、行くたびにまだ出ていない語から選ぶ(cafe242.js)。
+THEME = {c: [w for (w, _e, _f) in ws] for c, ws in {
+    'hnd': [('chopsticks', '🥢', 'pl'), ('shrine', '⛩️', 'a'), ('kite', '🪁', 'a'), ('blossoms', '🌸', 'pl'), ('bamboo', '🎋', 'mass'), ('goldfish', '🐟', 'a'), ('frog', '🐸', 'a'), ('fox', '🦊', 'a'), ('pond', '🪷', 'a'), ('crow', '🐦\u200d⬛', 'a'), ('envelope', '✉️', 'an'), ('carp', '🎏', 'a')],
+    'nbo': [('hippo', '🦛', 'a'), ('leopard', '🐆', 'a'), ('warthog', '🐗', 'a'), ('hut', '🛖', 'a'), ('vulture', '🦅', 'a'), ('nest', '🪺', 'a'), ('ostrich', '🐦', 'an'), ('antelope', '🦌', 'an')],
+    'doh': [('dunes', '🏜️', 'pl'), ('incense', '🪔', 'mass'), ('lizard', '🦎', 'a'), ('scorpion', '🦂', 'a'), ('pomegranate', '🍎', 'a'), ('goat', '🐐', 'a'), ('sheep', '🐑', 'a'), ('beard', '🧔', 'a')],
+    'rvn': [('owl', '🦉', 'an'), ('icicle', '🧊', 'an'), ('woodpecker', '🐦', 'a'), ('chimney', '🏠', 'a')],
+    'ath': [('ruins', '🏛️', 'pl'), ('donkey', '🫏', 'a'), ('figs', '🟣', 'pl'), ('bees', '🐝', 'pl')],
+    'rom': [('chestnuts', '🌰', 'pl'), ('dough', '🫓', 'mass'), ('cobblestones', '🪨', 'pl'), ('sparrow', '🐦', 'a'), ('puddle', '💧', 'a'), ('awning', '⛱️', 'an'), ('bricks', '🧱', 'pl'), ('vines', '🍇', 'pl')],
+    'zur': [('cow', '🐄', 'a'), ('glacier', '🏔️', 'a'), ('marmot', '🐿️', 'a'), ('ducks', '🦆', 'pl'), ('meadow', '🌼', 'a'), ('hedgehog', '🦔', 'a'), ('acorns', '🌰', 'pl')],
+    'fra': [('barge', '🚢', 'a'), ('stork', '🐦', 'a'), ('broom', '🧹', 'a'), ('dumplings', '🥟', 'pl'), ('pears', '🍐', 'pl'), ('crumbs', '🍞', 'pl'), ('rooster', '🐓', 'a'), ('goose', '🪿', 'a')],
+    'lon': [('fog', '🌫️', 'mass'), ('drizzle', '🌦️', 'mass'), ('raven', '🐦\u200d⬛', 'a'), ('robin', '🐦', 'a'), ('badger', '🦡', 'a'), ('postbox', '📮', 'a'), ('moat', '🏰', 'a'), ('drawbridge', '🌉', 'a'), ('crumpet', '🥞', 'a'), ('busker', '🎻', 'a'), ('moss', '🌿', 'mass'), ('horse', '🐎', 'a'), ('dustbin', '🗑️', 'a')],
+    'lis': [('seagull', '🕊️', 'a'), ('lighthouse', '🗼', 'a'), ('cliff', '🪨', 'a'), ('rooftops', '🏠', 'pl'), ('alley', '🏘️', 'an'), ('fisherman', '🎣', 'a'), ('crab', '🦀', 'a'), ('squid', '🦑', 'a'), ('peacock', '🦚', 'a'), ('hilltop', '⛰️', 'a')],
+    'nyc': [('skyscraper', '🏙️', 'a'), ('raccoon', '🦝', 'a'), ('hydrant', '🚒', 'a'), ('crosswalk', '🚸', 'a'), ('sidewalk', '🛣️', 'a'), ('doorman', '🧑\u200d💼', 'a'), ('carousel', '🎠', 'a'), ('newsstand', '📰', 'a'), ('mural', '🖼️', 'a'), ('pothole', '🕳️', 'a'), ('ladder', '🪜', 'a'), ('lamppost', '💡', 'a'), ('chipmunk', '🐿️', 'a'), ('squirrel', '🐿️', 'a')],
+    'hnl': [('turtle', '🐢', 'a'), ('whale', '🐋', 'a'), ('volcano', '🌋', 'a'), ('seaweed', '🌿', 'mass'), ('coral', '🪸', 'mass'), ('shark', '🦈', 'a'), ('sandcastle', '🏰', 'a'), ('gecko', '🦎', 'a')],
+    'syd': [('possum', '🐭', 'a'), ('cockatoo', '🦜', 'a'), ('magpie', '🐦', 'a'), ('ibis', '🐦', 'an'), ('pebbles', '🪨', 'pl'), ('crayfish', '🦞', 'a'), ('flies', '🪰', 'pl'), ('sunflower', '🌻', 'a')],
+    'sin': [('parrot', '🦜', 'a'), ('otter', '🦦', 'an'), ('skewers', '🍢', 'pl'), ('lightning', '⚡', 'mass'), ('kingfisher', '🐦', 'a'), ('hornbill', '🐦', 'a'), ('waterfall', '🏞️', 'a'), ('ferns', '🌿', 'pl'), ('lotus', '🪷', 'a'), ('bicycle', '🚲', 'a'), ('butterflies', '🦋', 'pl'), ('mosquito', '🦟', 'a')],
+    'bkk': [('eel', '🐍', 'an'), ('canal', '🏞️', 'a'), ('wok', '🍳', 'a'), ('spire', '🗼', 'a'), ('pottery', '🏺', 'mass'), ('raft', '🛶', 'a'), ('dragonfly', '🦋', 'a'), ('prawns', '🦐', 'pl'), ('riverbank', '🌊', 'a'), ('tortoise', '🐢', 'a'), ('doorway', '🚪', 'a'), ('fireflies', '✨', 'pl'), ('orchard', '🌳', 'an'), ('longboat', '🛶', 'a')],
+}.items()}
+LESSON_N = 5   # 1回のレッスンで出す語の数(行くたびに入れかわる)
 
 
 def lesson_pair(w, form):
@@ -166,4 +188,4 @@ def payload(page):
                        cafe=dict((k, cafe_vid(code, k)) for k in ('', 'b', 'r')) if code in CAFE_BASE else None,
                        base=CAFE_BASE.get(code), top=city_topics(code))
     return dict(c=c, g=dict(q=GUIDE_Q, o=GUIDE, sleep=SLEEP_LINE), m=dict(q=MENU_Q, o=MENU, done=FREE_DONE),
-                ack=ACK, top=TOPIC, reg=REGULAR_AT)
+                ack=ACK, top=TOPIC, reg=REGULAR_AT, ln=LESSON_N)

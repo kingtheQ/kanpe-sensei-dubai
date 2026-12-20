@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         p = mk(br); p.set_viewport_size({'width': vp[0], 'height': vp[1]}); p.add_init_script("window.__holdSR=1")
         p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(900)
         p.evaluate("()=>{__T.save.seen.nbo_immig1=1;__T.storeSave();__T.showMap()}"); p.wait_for_timeout(500)
-        p.evaluate("()=>{var c=__T.carlSv();c.lu=5;__T.storeSave()}")
+        p.evaluate("()=>{var c=__T.carlSv();c.lu=5;c.arm=1;__T.storeSave()}")
         p.evaluate("()=>__T.onNode('bag')")
         wait(p, "()=>__T.CE&&__T.CE.log.length>=1", 10)
         seen = []
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         p = mk(br); p.set_viewport_size({'width': vp[0], 'height': vp[1]}); item = item
         p.add_init_script("window.__holdSR=1"); p.goto(base + '/tour/index.html'); p.wait_for_timeout(1500); p.mouse.click(4, 450); p.wait_for_timeout(900); spy(p)
         p.evaluate("()=>{__T.save.seen.nbo_immig1=1;__T.storeSave();__T.showMap()}"); p.wait_for_timeout(500)
-        p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.named=k>=3?1:0;__T.storeSave();window.__notes=[]}", k)
+        p.evaluate("(k)=>{var c=__T.carlSv();c.n=k;c.lu=5;c.arm=1;c.named=k>=3?1:0;__T.storeSave();window.__notes=[]}", k)
         p.evaluate("()=>__T.onNode('bag')")
         wait(p, "()=>document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden", 40)
         p.evaluate("()=>{window.__notes=[]}")

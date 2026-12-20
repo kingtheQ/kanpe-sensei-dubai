@@ -39,8 +39,9 @@ miss = []
 for (code, _pg, _en, pre) in C.CITY:
     blob = ' '.join(' '.join(texts(d)) for v, d in D.items() if v.startswith(pre) and not d.get('les242') and not d.get('cafe242')).lower()
     for (w, _e, _f) in C.WORDS[code]:
+        if w in getattr(C, 'THEME', {}).get(code, []): continue   # 2026-12-20: 15語に足りない分の、その都市に合う語(cafe242_data.THEME)
         if not re.search(r'\b%s\b' % re.escape(w.lower()), blob): miss.append((code, w))
-chk('10 レッスンの単語は、その都市の場面の台詞に出てくる語だけ', not miss, miss)
+chk('10 レッスンの単語は、その都市の場面の台詞に出てくる語(2026-12-20: 15語に足りない分は THEME の語)', not miss, miss)
 les = [D.get(C.lesson_vid(c)) for c in C.CODES]
 chk('10 レッスンの場面が15都市ぶんある(先生・英語だけ)', all(d and d.get('les242') and d['sp'] == 'eikai_teacher' for d, c in zip(les, C.CODES)))
 chk('10 レッスンの台詞に日本語の訳が無い(日本語なしで教える)', all(not JP.search(' '.join(texts(d))) for d, c in zip(les, C.CODES)))

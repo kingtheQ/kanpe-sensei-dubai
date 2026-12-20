@@ -162,3 +162,32 @@
 - 5・6 は bg-swap-rail-mrt-research-v1.md の「絵が届いたらやること」（コード2か所＋テスト2か所）。
 - 8・9 は art.js の ART にロヴァニエミの絵を足す。
 - 28〜31（タスク225）は art.js の ART に絵の名前を足す（28=ART.hsec.dep.npcS の sec_n1、29=ART.hexit の booths に戻して vbubble を外す、30=people、31=npcS／hall.staff）。speaker_gender.py の登録と test_haneda225.py の JP_STAFF にも足す。
+
+## 知らない人の旅行者(2026-12-20 ルル呼び出しの出来事・enc-1〜21)
+いまは仮の絵(n254h131-a_lyca・n1220h170-sg_commuter・n254h123-a_plaka・n1217h116-m_neighbor を借用)。届いたら enc1220_data.py の TEMP_ART を話者ごとの絵に替える。正面・全身。
+
+| 番号 | 話者 | 人 |
+|---|---|---|
+| enc-1 | `enc_kor_m` | 韓国からの旅行者（男性） |
+| enc-2 | `enc_ind_m` | インドからの旅行者（男性） |
+| enc-3 | `enc_ind_f` | インドからの旅行者（女性） |
+| enc-4 | `enc_chn_m` | 中国からの旅行者（男性） |
+| enc-5 | `enc_chn_f` | 中国からの旅行者（女性） |
+| enc-6 | `enc_jpn_m` | 日本からの旅行者（男性） |
+| enc-7 | `enc_tur_m` | トルコからの旅行者（男性） |
+| enc-8 | `enc_tur_f` | トルコからの旅行者（女性） |
+| enc-9 | `enc_vnm_m` | ベトナムからの旅行者（男性） |
+| enc-10 | `enc_vnm_f` | ベトナムからの旅行者（女性） |
+| enc-11 | `enc_gbr_m` | イギリスからの旅行者（男性） |
+| enc-12 | `enc_gbr_f` | イギリスからの旅行者（女性） |
+| enc-13 | `enc_twn_f` | 台湾からの旅行者（女性） |
+| enc-14 | `enc_phl_m` | フィリピンからの旅行者（男性） |
+| enc-15 | `enc_phl_f` | フィリピンからの旅行者（女性） |
+| enc-16 | `enc_idn_m` | インドネシアからの旅行者（男性） |
+| enc-17 | `enc_idn_f` | インドネシアからの旅行者（女性） |
+| enc-18 | `enc_tha_m` | タイからの旅行者（男性） |
+| enc-19 | `enc_tha_f` | タイからの旅行者（女性） |
+| enc-20 | `enc_aus_m` | オーストラリアからの旅行者（男性） |
+| enc-21 | `enc_aus_f` | オーストラリアからの旅行者（女性） |
+
+単語カードの絵: 15都市×15語=225枚(仮の絵文字)。語の一覧は tour-src/cafe242_data.py の WORDS。

@@ -44,7 +44,7 @@ var AZV=(function(){
   if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
   if(sp.indexOf('tch_')===0){var TC=(A.map.tch||{})[sp.slice(4)];return TC?{v:TC.v,p:'',r:TC.r}:null}   /* タスク208: 英語スクールの先生(声・速さは tch の表) */
   var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
-  if(v)return {v:v,p:pt[sp]||'',r:rt[sp]||0};
+  if(v)return {v:v,p:pt[sp]||'',r:rt[sp]||0,ml:(A.map.ml&&A.map.ml[sp])?1:0};   /* 2026-12-20: ml=多言語の声(韓国・日本・中国の旅行者)。英語として読ませる(ssml の lang) */
   var S=(typeof G!=='undefined')?G.scene:null,c=S&&A.country(S.vid);
   if(c&&m[c+':'+sp])return {v:m[c+':'+sp],p:pt[c+':'+sp]||'',r:rt[c+':'+sp]||0};   /* 2026-12-15: 国つきの鍵もピッチを引く(サンタ rvn:r_santa の低め。ほかの国つきの鍵にピッチの指定はないので変わらない) */
   return null};
@@ -125,6 +125,7 @@ var AZV=(function(){
   if(vo.p)pr+=' pitch="'+vo.p+'"';
   var tx=vo.ph?'<phoneme alphabet="ipa" ph="'+esc(vo.ph)+'">'+esc(text)+'</phoneme>':esc(text);   /* タスク164: 文中の弱形(a=ə など)で読ませる語だけ。vo.ph が無ければ従来どおり */
   var body=pr?'<prosody'+pr+'>'+tx+'</prosody>':tx;
+  if(vo.ml)body='<lang xml:lang="en-US">'+body+'</lang>';   /* 2026-12-20: 多言語の声は英語として読む(その国の人の英語になる) */
   return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+vo.v.slice(0,5)+'"><voice name="'+vo.v+'">'+body+'</voice></speak>'};
  /* 事前に作った音声ファイルを探すキー(voice_pregen.py と同じ式): sha256(声|ピッチ|rate(小数2桁)|文) の先頭20文字 */
  A.keyStr=function(vo,text,rate){return vo.v+'|'+(vo.p||'')+'|'+(+rate||1).toFixed(2)+'|'+text+(vo.ph?'|ph:'+vo.ph:'')};   /* ph(弱形)つきは別のキー。無ければ従来と同じ式 */
