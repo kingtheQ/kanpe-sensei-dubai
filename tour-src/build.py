@@ -3247,16 +3247,15 @@ dn = sub('bkk_')
 main = MAIN_BKK % dict(dlg=J(frm(dn, 'bkk')), sp=SPBK + SPMER, bg=BGBK, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(BKARR), city=J(BKCITY), dep=J(BKDEP), opt=J(BKXOPT), ids=J(BKK_IDS))
 main += _rd('check.js', main, 'bangkok')   # タスク103が入ったので、前の寄港地(シンガポール)への点検リンクにした
 _BID = {'bkk_immig1': 'bkkimm1', 'bkk_immig2': 'bkkimm2', 'bkk_taxi1': 'bkktaxi', 'bkk_rail1': 'bkkrail', 'bkk_street1': 'bkkpier', 'bkk_cafe1': 'bkkcafe',
-        'bkk_hotel1': 'bkkhotel', 'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate',
-        # 2026-12-19 増量19場面: 新しい背景の絵が届くまで、今の絵(街=bkkpier・bkkcafe、ホテル=bkkhotel、空港=bkktaxi・bkkdcheck)を借りる。必要な背景は報告書 bkk-volume-report-v1.md
-        'bkk_pier_arun': 'bkkpier', 'bkk_cafe_tomyum': 'bkkcafe', 'bkk_cafe_curry': 'bkkcafe', 'bkk_hotel_boat': 'bkkhotel', 'bkk_hotel_pool': 'bkkhotel', 'bkk_hotel_checkout': 'bkkhotel',
-        'bkk_x_pho': 'bkkpier', 'bkk_x_palace': 'bkkpier', 'bkk_x_marble': 'bkkpier', 'bkk_x_chom_sunset': 'bkkpier', 'bkk_x_river_night': 'bkkpier',
-        'bkk_x_massage_day': 'bkkpier', 'bkk_x_massage_night': 'bkkhotel', 'bkk_x_gan_counter': 'bkkcafe', 'bkk_x_gan_change': 'bkkcafe', 'bkk_x_gan_temple': 'bkkcafe',
-        'bkk_x_arr_grab': 'ptygrab', 'bkk_arr_bus': 'bkktaxi',   # 2026-12-20 配車アプリは街の移動に(背景は街の絵)・空港のパタヤ行きバスは到着の絵
-        'bkk_x_dep_ocean': 'bkkdcheck', 'bkk_x_dep_farewell': 'bkkdcheck',
-        # 2026-12-20 パタヤの遠出の寄り道7場面: 絵が届くまで街の絵を借りる(両替=bkkcafe・パタヤ=bkkpier)。必要な背景は報告書 bkk-pattaya-report-v1.md
-        'bkk_x_pty_exchange': 'bkkcafe', 'bkk_x_pty_tiger': 'bkkpier', 'bkk_x_pty_elephant': 'bkkpier', 'bkk_x_pty_cafe': 'bkkpier', 'bkk_x_pty_larn': 'bkkpier', 'bkk_x_pty_truth': 'bkkpier', 'bkk_x_pty_sunset': 'bkkpier'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}")   # 実画: 到着(bangkok-arrival)・街(bangkok-street / bangkok-hotel-v2)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)。読めないときは BGBK(コード描画)にもどる
+        'bkk_dep_tax1': 'bkkdtax', 'bkk_dep_checkin1': 'bkkdcheck', 'bkk_dep_gate1': 'bkkdgate', 'bkk_arr_bus': 'bkktaxi'}   # 前からの絵(到着・船着き場・パッタイの屋台・出発)。空港のパタヤ行きバスは到着の絵
+# 2026-12-21 バンコク15枚＋パタヤ11枚の完成背景(キング作成)。場面→絵は tour-src/art/gen_bkkpty_art1221.py の表(E)から作る。ホテルはパタヤだけ(フロント ptfront・ptcko / 客室 ptroom=係の人を置かない / プール ptpool)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art'))
+import gen_bkkpty_art1221 as _BP
+for _e in _BP.E:
+    if _e[0] != 'ptygrab': _BID[_e[2]] = _e[0]
+# Grab の車(キング「Grab車内ではキングとルルを後部ベンチ座面に」): 1往復目(車が来た)は街の道 bkgrab0、2往復目から(乗った)は車内 ptygrab
+_BSW = "if(v==='bkk_x_arr_grab'){var i=0;try{i=G.ti||0}catch(e){}return (S&&S.go1217&&i>=1)?'ptygrab':'bkgrab0'}"
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_BID) + ";" + _BSW + "if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}")   # 実画: 到着(bangkok-arrival)・船着き場とパッタイの屋台(bangkok-street)・出発(bangkok-departure＋出発案内の行と無人電車の別素材)・2026-12-21 の完成背景26枚。読めないときは BGBK(コード描画)にもどる
 main += chat_js('bkk', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Bangkok'))
 for _a, _b in SHARED: o = rep(o, _a, _b)

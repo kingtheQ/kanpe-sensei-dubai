@@ -196,14 +196,16 @@ spk = [D[i]['sp'] for i in NEW]
 chk('8 話し相手は7人(1場面に1人・ほかの場面と重ならない)', len(set(spk)) == 7 and not [x for x in data.D if x['id'].startswith('bkk_') and x['id'] not in NEW and x.get('sp') in spk])
 chk('8 7人すべて speaker_gender に絵と声の性別がある', all('bkk:' + s in SG.SPEAKER_ART and 'bkk:' + s in SG.SPEAKER_CODE for s in spk))
 chk('8 借りている絵の性別と、声の性別が合っている', all(SG.SPRITE_GENDER[SG.SPEAKER_ART['bkk:' + s]][0] == SG.SPEAKER_CODE['bkk:' + s][0] for s in spk))
-chk('8 7人は後ろ姿の絵を借りている(キング「相手も後ろ姿に」。専用の絵が届いたら置きかえる)', all(SG.SPEAKER_ART['bkk:' + s].endswith('-back') for s in spk))
+chk('8 2026-12-21 専用の絵が届いた6人は素材パックの正面の絵(n1221h…。キング「店員・話し相手は正面のまま」)・まだ絵の無い1人(浜ぞいの道の人)だけ後ろ姿の絵を借りる', sorted(x for x in spk if SG.SPEAKER_ART['bkk:' + x].endswith('-back')) == ['b_psunset'] and all(SG.SPEAKER_ART['bkk:' + x].startswith('n1221h') for x in spk if x != 'b_psunset'), [(x, SG.SPEAKER_ART['bkk:' + x]) for x in spk])
 chk('8 借りる絵のファイルがある', all(os.path.exists(os.path.join(ROOT, 'tour/assets/art/npc', SG.SPEAKER_ART['bkk:' + s] + '.png')) for s in spk))
 sid = b[b.index("_BID = {"):]; sid = sid[:sid.index('}')]
 amap = dict(re.findall(r"'(\w+)': '(\w+)'", sid))
+sys.path.insert(0, os.path.join(ROOT, 'tour-src', 'art')); import gen_bkkpty_art1221 as _BP
+amap.update({e[2]: e[0] for e in _BP.E if e[0] != 'ptygrab'})   # 2026-12-21 バンコク・パタヤの完成背景26枚: 場面→絵は gen_bkkpty_art1221.py の表から(build.py も同じ表を読む)
 bad = []
 for i in NEW:
     ln = [l for l in art.split('\n') if l.startswith('ART.%s=' % amap.get(i, '?'))]
-    if not ln or not re.search(r"\b%s:\{n:'%s'" % (D[i]['sp'], SG.SPEAKER_ART['bkk:' + D[i]['sp']]), ln[0]) or not re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", ln[0]): bad.append(i)
+    if not ln or not re.search(r"\b%s:(?:\{n:)?'%s'" % (D[i]['sp'], SG.SPEAKER_ART['bkk:' + D[i]['sp']]), ln[0]) or not re.search(r"lulu:\{n:'(?:hall|tk)-lulu-back'.*king:\{n:'(?:hall|tk)-king-back'", ln[0]): bad.append(i)
 chk('8 7場面すべてに背景の割り当て(_BID)があり、話し相手の絵がその背景の npcS にある・キングとルルは後ろ姿', not bad, bad)
 pv = dict((kk, float(v)) for kk, v in re.findall(r'SP\.(b_\w+)=\{pitch:([\d.]+)', b[b.index('SPBK = r"""'):b.index('BGBK = r"""')]))
 newv = [pv.get(s) for s in spk]; oldv = [v for kk, v in pv.items() if kk not in spk]
@@ -229,7 +231,7 @@ BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': 
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'sin': (30, 30, 20), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
 less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('9 ほかの都市の話者・絵・声の性別の登録数は前と同じか多い(減らさない)', not less, less)
-chk('9 バンコクの登録は 話者30→38・絵16→16(借りる後ろ姿の絵は前と同じ5種類)・声の性別20→28', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 16, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
+chk('9 バンコクの登録は 話者30→38・絵16→37(2026-12-21 素材パックの専用の絵24人ぶん。減っていない)・声の性別20→28', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 37, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
 chk('9 友達の話者(fr_*)は 26人のまま', sum(1 for kk in SG.SPEAKER_ART if kk.startswith('fr_')) == 26)
 
 # ---- 10 追加修正(キング 2026-12-20) ----
@@ -251,7 +253,7 @@ chk('10 ホテルはパタヤだけ(キッチン付きの部屋・ホテル名�
     and not re.search(r'avani|chao phraya|river view|rooftop|skytrain|shuttle boat', H))
 allbkk = ' '.join(json.dumps(x.get('pairs'), ensure_ascii=False) for x in data.D if x['id'].startswith('bkk_')).lower()
 chk('10 バンコクの台詞のどこにも前のホテル名(Avani)がない', 'avani' not in allbkk)
-chk('10 配車アプリ(Grab)は街の小回り(空港ではなく、街の移動・ちょっとの移動・渋滞の運転手。背景は2026-12-20 v4 のGrab車内 ptygrab)', amap.get('bkk_x_arr_grab') == 'ptygrab' and 'short ride' in T('bkk_x_arr_grab') and 'every day, the same' in T('bkk_x_arr_grab')
+chk('10 配車アプリ(Grab)は街の小回り(空港ではなく、街の移動・ちょっとの移動・渋滞の運転手。背景は1往復目=街の道 bkgrab0・2往復目から=2026-12-20 v4 のGrab車内 ptygrab)', amap.get('bkk_x_arr_grab') == 'bkgrab0' and "return (S&&S.go1217&&i>=1)?'ptygrab':'bkgrab0'" in b and 'short ride' in T('bkk_x_arr_grab') and 'every day, the same' in T('bkk_x_arr_grab')
     and 'Grab' in D['bkk_street1']['intro'] and 'Grab' in [l for l in b.split('\n') if "place('kgrab'" in l][0])
 chk('10 ピンクのガネーシャだけ「時間がかかる遠出」・パタヤは遠出ではない(ホテルの町)', '時間がかかる' in [l for l in b.split('\n') if "place('kganesha'" in l][0] and "place('kpattaya', 'パタヤ'," in b and 'パタヤ(遠出)' not in b)
 chk('10 空港のバスの係は後ろ姿の絵(到着の背景の npcS)・声は英語', SG.SPEAKER_ART.get('bkk:b_pbus', '').endswith('-back') and re.search(r"b_pbus:\{n:'ca-back'", [l for l in art.split('\n') if l.startswith('ART.bkktaxi=')][0]) is not None

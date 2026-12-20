@@ -255,18 +255,21 @@ card = rd('tour-src/cardlabel_data.py')
 chk('9 cards=1 の番はすべて cardlabel_data にある(番の番号も一致)', all(re.search(r'^%s:%d ' % (i, [k for k, p in enumerate(D[i]['pairs']) if p.get('opts')][0]), card, re.M) for i in NEW))
 sid = b[b.index("_BID = {"):]; sid = sid[:sid.index('}')]
 amap = dict(re.findall(r"'(\w+)': '(\w+)'", sid))
+sys.path.insert(0, os.path.join(ROOT, 'tour-src', 'art')); import gen_bkkpty_art1221 as _BP
+amap.update({e[2]: e[0] for e in _BP.E if e[0] != 'ptygrab'})   # 2026-12-21 バンコク・パタヤの完成背景26枚: 場面→絵は gen_bkkpty_art1221.py の表から(build.py も同じ表を読む)
 chk('9 19場面すべてに背景の割り当て(_BID)がある', all(i in amap for i in NEW), [i for i in NEW if i not in amap])
 bad = []
 for i in NEW:
     aid = amap.get(i, '')
     line = [l for l in art.split('\n') if l.startswith('ART.%s=' % aid)]
+    if aid == 'ptroom': continue   # 2026-12-21 キング「客室にスタッフを置かない」: キッチン付きの客室の絵には係の人を描かない(声と字幕だけ)
     if not line or not re.search(r"\b%s:(\{n:|')" % D[i]['sp'], line[0]): bad.append((i, aid, D[i]['sp']))
 chk('9 話し相手の絵は、その場面の背景の npcS に登録されている', not bad, bad)
-chk('9 キングとルルは後ろ姿(hall-*-back)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW))
+chk('9 キングとルルは後ろ姿(hall-*-back)', all(re.search(r"lulu:\{n:'(?:hall|tk)-lulu-back'.*king:\{n:'(?:hall|tk)-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW))
 # キング(2026-12-19)「話し相手はキングたちの斜め後ろ姿を基本に」: 専用の絵が届くまで、借りる絵は後ろ姿の汎用の絵
-chk('9 新しい話し相手19人は後ろ姿の絵を借りている(専用の絵が届いたら置きかえる)', all(re.search(r'-back$', SG.SPEAKER_ART['bkk:' + s]) for s in spk), [(s, SG.SPEAKER_ART['bkk:' + s]) for s in spk if not re.search(r'-back$', SG.SPEAKER_ART['bkk:' + s])])
+chk('9 2026-12-21 専用の絵が届いた17人は素材パックの正面の絵(n1221h…。キング「話し相手は正面のまま」)・まだ絵の無い2人(ホテルの係・プールの係)は後ろ姿の絵を借りる', sorted(s for s in spk if re.search(r'-back$', SG.SPEAKER_ART['bkk:' + s])) == ['b_boat', 'b_pool'] and all(SG.SPEAKER_ART['bkk:' + s].startswith('n1221h') for s in spk if s not in ('b_boat', 'b_pool')), [(s, SG.SPEAKER_ART['bkk:' + s]) for s in spk])
 nh = re.search(r"var ARTNHEAD=\{(.*?)\};", art).group(1)
-chk('9 借りる後ろ姿の絵は頭の大きさ(ARTNHEAD)を登録している(前向きの絵と同じ大きさで出る)', all("'%s':" % SG.SPEAKER_ART['bkk:' + s] in nh for s in spk), [SG.SPEAKER_ART['bkk:' + s] for s in spk if "'%s':" % SG.SPEAKER_ART['bkk:' + s] not in nh])
+chk('9 借りる後ろ姿の絵は頭の大きさ(ARTNHEAD)を登録している(前向きの絵と同じ大きさで出る)', all("'%s':" % SG.SPEAKER_ART['bkk:' + s] in nh for s in spk if SG.SPEAKER_ART['bkk:' + s].endswith('-back')), [SG.SPEAKER_ART['bkk:' + s] for s in spk if SG.SPEAKER_ART['bkk:' + s].endswith('-back') and "'%s':" % SG.SPEAKER_ART['bkk:' + s] not in nh])
 chk('9 借りる絵のファイルがある', all(os.path.exists(os.path.join(ROOT, 'tour/assets/art/npc', SG.SPEAKER_ART['bkk:' + s] + '.png')) for s in spk), [s for s in spk if not os.path.exists(os.path.join(ROOT, 'tour/assets/art/npc', SG.SPEAKER_ART['bkk:' + s] + '.png'))])
 chk('9 バンコクのページに19場面と寄り道の地図が入っている', all('"%s"' % i in html7 for i in NEW) and 'PLACES_KXOPT' in html7)
 
@@ -281,6 +284,6 @@ BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': 
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'sin': (30, 16, 20), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
 less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('10 ほかの都市の話者・絵・声の性別の登録数は増量前と同じか多い(減らさない)', not less, less)
-chk('10 バンコクの登録は 話者11→30・絵11→16・声の性別1→20(2026-12-20 パタヤの寄り道の7人と空港のバスの係1人を足して 38・16・28)', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 16, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
+chk('10 バンコクの登録は 話者11→30・絵11→16・声の性別1→20(2026-12-20 パタヤの寄り道の7人と空港のバスの係1人を足して 38・16・28 → 2026-12-21 素材パックの専用の絵で 絵37)', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 37, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
 print('\n失敗 %d件 %s' % (len(ng), ng))
 sys.exit(1 if ng else 0)

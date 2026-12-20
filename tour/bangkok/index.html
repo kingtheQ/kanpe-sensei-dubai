@@ -8348,12 +8348,40 @@ ART.gvbfly={bg:'sin-butterfly-garden.png',mode:'wide',dep:{lulu:{n:'hall-lulu-ba
 ART.gvjewel={bg:'sin-jewel-bg-dark.png',mode:'wide',ovl:[{k:'vortex',img:'sin-jewel-waterfall-overlay.png',x:0,y:0,bx:448,by:224,bw:644,bh:604,per:18,over:0}],dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:560,by:905},npcS:{sg_jewel:{n:'n1220h154-sg_jewel',x:1180,by:845,sw:121}}}};
 ART.gvtix={bg:'sin-airport-counter.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:560,by:905},clerk:{x:1150,top:395,clip:585,zs:{sg_counter: 0.909}},npcS:{sg_counter:'n1220h118-sg_counter'},bubble:{x:1150,y:313}}};
 /*SIN1220-END*/
-/*PTY1220*/
-/* 2026-12-20 パタヤ素材パック v4(キング作成 pattaya-art-pack-20261220-v4)のGrab車内 pty-grab-car(1536×960。無加工・webp→png の可逆変換。実写真を下絵に描き直した後部座席から見た車内)。
-   前席シートは左1/4・窓とドア内張りが右。ふたり(ルル左・キング右)は後部ベンチ座面(y約800〜960の黒い帯)の右中央の空き(x約600〜1350・belt の赤いバックルは x1090〜1180)に、後ろ姿(hall-*-back)で通常の大きさ(f 1.0)で座る=足もとはベンチ座面の帯の中。
-   運転手(b_grab)は左の前席にいる: 前席ヘッドレストの上に頭と肩だけ出す(clerk 方式。後ろ姿の絵)。場面は bkk_x_arr_grab(build.py _BID)。 */
-ART.ptygrab={bg:'pty-grab-car.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:830,by:905},king:{n:'hall-king-back',x:966,by:905},clerk:{x:290,top:96,clip:198,zs:{b_grab:2.0}},npcS:{b_grab:'t-man-dashiki-back'},bubble:{x:420,y:150}}};
-/*PTY1220-END*/
+/*BKKPTY1221*/
+/* 2026-12-21 バンコク15枚＋パタヤ11枚の完成背景(キング作成 バンコク素材 v9・パタヤ素材 最終合体パック。無加工・webp→png の可逆変換)と、話し相手24人の専用の絵(n1221h<頭px>-<話者>。tour-src/art/prep_bkkpty_chars1221.py)。
+   数値は tour-src/art/gen_bkkpty_art1221.py の1か所(このブロックはそこから作る)。ふたりは後ろ姿(hall-*-back)・足もとは背景ごとの床の線 by・倍率は ARTBG253。話し相手は正面の絵のまま、立つ人(足もとはふたりより60px奥)か、カウンターの向こう(clerk。頭は118px)。
+   ホテルはパタヤだけ: ptfront・ptcko=フロント / ptroom=キッチン付きの客室(係の人を置かない) / ptpool=プール。bkgan=ガネーシャ(手前のネズミ像を隠さない・床の中央の空き)。
+   ptele=象: 重ね絵 pty-elephant-overlay.png(ovl ride)と、背の座席のふたり・首の象使い(dep.ride)が、いっしょに上下にゆっくり揺れる。bkgrab0→ptygrab=Grab(1往復目は街の道・2往復目から車内。build.py の artIdFor)。 */
+ART.bkocean={bg:'bkk-airport-ocean.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:180,by:940},king:{n:'hall-king-back',x:320,by:940},npcS:{b_ocean:{n:'n1221h154-b_ocean',x:1330,by:880,sw:120}}}};
+ART.bkyaksha={bg:'bkk-airport-yaksha.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:880,by:925},king:{n:'hall-king-back',x:1020,by:925},npcS:{b_yaksha:{n:'n1221h154-b_yaksha',x:1320,by:865,sw:153}}}};
+ART.bkbus2={bg:'bkk-bus-change.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:880,by:935},king:{n:'hall-king-back',x:1041,by:935},npcS:{b_gchange:{n:'n1221h177-b_gchange',x:1380,by:875,sw:159}}}};
+ART.bkbus1={bg:'bkk-bus-counter.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:760,by:920},king:{n:'hall-king-back',x:900,by:920},clerk:{x:1208,top:422,clip:612,zs:{b_gticket: 1.0}},npcS:{b_gticket:'n1221h118-b_gticket'},bubble:{x:1208,y:340}}};
+ART.bkgrab0={bg:'bkk-car-traffic.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:925},king:{n:'hall-king-back',x:672,by:925},npcS:{b_grab:{n:'n1221h123-b_grab',x:960,by:877,sw:149}}}};
+ART.bkchom={bg:'bkk-chom-arun.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1090,by:935},king:{n:'hall-king-back',x:1230,by:935},npcS:{b_chom:{n:'n1221h154-b_chom',x:800,by:875,sw:127}}}};
+ART.bkgan={bg:'bkk-ganesha.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:620,by:945},king:{n:'hall-king-back',x:760,by:945},npcS:{b_gtemple:{n:'n1221h154-b_gtemple',x:935,by:885,sw:105}}}};
+ART.bkmarble={bg:'bkk-marble-temple.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:940,by:940},king:{n:'hall-king-back',x:1052,by:940},npcS:{b_marble:{n:'n1221h123-b_marble',x:1260,by:892,sw:91}}}};
+ART.bkmnight={bg:'bkk-massage-night.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:950},king:{n:'hall-king-back',x:484,by:950},npcS:{b_mthai:{n:'n1221h170-b_mthai',x:1060,by:890,sw:142}}}};
+ART.bkmschool={bg:'bkk-massage-school.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:935},king:{n:'hall-king-back',x:660,by:935},npcS:{b_mfoot:{n:'n1221h154-b_mfoot',x:1000,by:875,sw:126}}}};
+ART.bkpalace={bg:'bkk-palace-gate.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:470,by:935},king:{n:'hall-king-back',x:610,by:935},npcS:{b_palace:{n:'n1221h154-b_palace',x:870,by:875,sw:142}}}};
+ART.bkriver={bg:'bkk-river-night.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:950},king:{n:'hall-king-back',x:449,by:950},npcS:{b_riverside:{n:'n1221h131-b_riverside',x:1250,by:899,sw:120}}}};
+ART.bkstall1={bg:'bkk-stall.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:110,by:950},king:{n:'hall-king-back',x:250,by:950},clerk:{x:1400,top:400,clip:590,zs:{b_tomyum: 1.0}},npcS:{b_tomyum:'n1221h118-b_tomyum'},bubble:{x:1400,y:318}}};
+ART.bkstall2={bg:'bkk-stall.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:110,by:950},king:{n:'hall-king-back',x:250,by:950},clerk:{x:1400,top:400,clip:590,zs:{b_curry: 1.0}},npcS:{b_curry:'n1221h118-b_curry'},bubble:{x:1400,y:318}}};
+ART.bkarun={bg:'bkk-wat-arun-base.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:220,by:940},king:{n:'hall-king-back',x:360,by:940},npcS:{b_arun:{n:'n1221h154-b_arun',x:1140,by:880,sw:227}}}};
+ART.bkpho={bg:'bkk-wat-pho.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:960,by:945},king:{n:'hall-king-back',x:1100,by:945},npcS:{b_pho:{n:'n1221h154-b_pho',x:1360,by:885,sw:135}}}};
+ART.ptsunset={bg:'pty-beach-sunset.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:860},king:{n:'hall-king-back',x:686,by:860},npcS:{b_psunset:{n:'t-man-dashiki-back',x:1010,by:800,sw:50}}}};
+ART.ptele={bg:'pty-elephant-river.png',mode:'wide',ovl:[{k:'ride',img:'pty-elephant-overlay.png',x:330,y:130,dw:877,dh:674,per:2.6,amp:4,over:1}],dep:{ride:{per:2.6,amp:4},lulu:{n:'tk-lulu-back',x:800,by:306,w:170,h:267},king:{n:'tk-king-back',x:880,by:306,w:177,h:298},npcS:{b_pmahout:{n:'n1221h154-b_pmahout',x:622,by:322,sw:0,sit:1}}}};
+ART.ptxchg={bg:'pty-exchange.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:300,by:955},king:{n:'hall-king-back',x:440,by:955},clerk:{x:1250,top:505,clip:695,zs:{b_pxchg: 1.0}},npcS:{b_pxchg:'n1221h118-b_pxchg'},bubble:{x:1250,y:423}}};
+ART.ptygrab={bg:'pty-grab-car.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:830,by:905},king:{n:'hall-king-back',x:966,by:905},clerk:{x:290,top:96,clip:198,zs:{b_grab: 0.959}},npcS:{b_grab:'n1221h123-b_grab'},bubble:{x:420,y:150}}};
+ART.ptfront={bg:'pty-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:290,by:935},king:{n:'hall-king-back',x:444,by:935},clerk:{x:800,top:345,clip:535,zs:{b_front: 1.916}},npcS:{b_front:'n152h56-front'},bubble:{x:800,y:263}}};
+ART.ptcko={bg:'pty-hotel-lobby.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:290,by:935},king:{n:'hall-king-back',x:444,by:935},clerk:{x:800,top:345,clip:535,zs:{b_cko: 0.909}},npcS:{b_cko:'n1221h118-b_cko'},bubble:{x:800,y:263}}};
+ART.ptpool={bg:'pty-hotel-pool.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1090,by:660},king:{n:'hall-king-back',x:1202,by:660},npcS:{b_pool:{n:'ca-back',x:620,by:600,sw:101}}}};
+ART.ptroom={bg:'pty-hotel-room.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1100,by:945},king:{n:'hall-king-back',x:1261,by:945},npcS:{}}};
+ART.ptlarn={bg:'pty-kolan-beach.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:905},king:{n:'hall-king-back',x:660,by:905},npcS:{b_plarn:{n:'n1221h154-b_plarn',x:1020,by:845,sw:161}}}};
+ART.ptcafe={bg:'pty-riverside-cafe.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:120,by:940},king:{n:'hall-king-back',x:288,by:940},npcS:{b_pcafe:{n:'n1221h185-b_pcafe',x:1400,by:880,sw:121}}}};
+ART.pttruth={bg:'pty-sanctuary.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1010,by:925},king:{n:'hall-king-back',x:1136,by:925},npcS:{b_ptruth:{n:'n1221h139-b_ptruth',x:1390,by:871,sw:176}}}};
+ART.pttiger={bg:'pty-tiger-park.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:880,by:952},king:{n:'hall-king-back',x:1020,by:952},npcS:{b_ptiger:{n:'n1221h154-b_ptiger',x:1400,by:892,sw:141}}}};
+/*BKKPTY1221-END*/
 /* チューリッヒ(タスク096 到着4・街3・出発3): 人なしの背景(1536×960)。到着も出発も鉄道(Zürich HB)。ふたりは後ろ姿(足もと y=884。ルルが左 x=700・キングが右 x=836。アテネと同じ大きさ)。
    相手の人物は既存の素材の流用(チューリッヒ専用の人物素材はまだ無い)。画像が読めないときは build.py の BGZ(コード描画)にもどる。
    到着(zurich-arrival-v1): 床は y=712〜。相手はふたりの右の床に立つ。発車標(zur_dep_board1)は fx の still(zurich-board-fra-v1.png=フランクフルト行きの1行。Fernverkehr の最初の行 x=232,y=226 に重ねる。時刻は出さない)。
@@ -8394,12 +8422,12 @@ ART.londgate={bg:'london-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-b
    SAT-1行きの無人電車は動くものなので背景に描かず、別素材 bangkok-sat1-train-strip.png(496×44・3両つなぎ)を、窓ガラスの帯(y286〜330)に左から右へ走らせる(fx shuttle。x0=0〜x1=1536・v=140px/秒・走り終えて5秒あく)。どちらも bkk_dep_gate1 だけ。作り方: tour-src/art/prep_bangkok_overlays.py。 */
 ART.bkkimm1={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_immig:{n:'n152h56-immig',x:1380,by:890,sw:70}}}};
 ART.bkkimm2={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_guide:{n:'n152h56-guide',x:1380,by:890,sw:70}}}};
-ART.bkktaxi={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tguide:{n:'n152h56-tguide',x:1380,by:890,sw:80},b_driver:{n:'n152h56-driver',x:1380,by:890,sw:70},b_grab:{n:'t-man-dashiki-back',x:1380,by:890,sw:79},b_pbus:{n:'ca-back',x:1380,by:890,sw:70}}}};
+ART.bkktaxi={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tguide:{n:'n152h56-tguide',x:1380,by:890,sw:80},b_driver:{n:'n152h56-driver',x:1380,by:890,sw:70},b_pbus:{n:'ca-back',x:1380,by:890,sw:70}}}};
 ART.bkkrail={bg:'bangkok-arrival-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_rail:{n:'n152h114-rail',x:1380,by:890,sw:70}}}};
-ART.bkkpier={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_pier:{n:'n152h114-pier',x:1030,by:930,sw:70},b_arun:{n:'ca-back',x:1030,by:930,sw:70},b_pho:{n:'t-safari-back',x:1030,by:930,sw:79},b_palace:{n:'t-safari-back',x:1030,by:930,sw:79},b_marble:{n:'t-woman-hijab-back',x:1030,by:930,sw:79},b_chom:{n:'ca-back',x:1030,by:930,sw:70},b_riverside:{n:'t-man-dashiki-back',x:1030,by:930,sw:79},b_mfoot:{n:'t-woman-hijab-back',x:1030,by:930,sw:79},b_ptiger:{n:'t-safari-back',x:1030,by:930,sw:79},b_pmahout:{n:'t-man-dashiki-back',x:1030,by:930,sw:79},b_pcafe:{n:'t-woman-hijab-back',x:1030,by:930,sw:79},b_plarn:{n:'t-backpacker-back',x:1030,by:930,sw:79},b_ptruth:{n:'ca-back',x:1030,by:930,sw:70},b_psunset:{n:'t-man-dashiki-back',x:1030,by:930,sw:79}}}};
-ART.bkkcafe={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_cafe:{n:'n152h56-cafe',x:1030,by:930,sw:90},b_tomyum:{n:'t-man-dashiki-back',x:1030,by:930,sw:79},b_curry:{n:'t-woman-hijab-back',x:1030,by:930,sw:79},b_gticket:{n:'ca-back',x:1030,by:930,sw:70},b_gchange:{n:'t-backpacker-back',x:1030,by:930,sw:79},b_gtemple:{n:'t-woman-hijab-back',x:1030,by:930,sw:79},b_pxchg:{n:'ca-back',x:1030,by:930,sw:70},b_grab:{n:'t-man-dashiki-back',x:1030,by:930,sw:79}}}};
-ART.bkkhotel={bg:'bangkok-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{b_front:{n:'n152h56-front',x:860,by:884,sw:80},b_boat:{n:'t-backpacker-back',x:860,by:884,sw:79},b_pool:{n:'ca-back',x:860,by:884,sw:70},b_cko:{n:'ca-back',x:860,by:884,sw:70},b_mthai:{n:'ca-back',x:860,by:884,sw:70}}}};
-ART.bkkdcheck={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_ck:{n:'n152h56-ck',x:1000,by:900,sw:80},b_ocean:{n:'ca-back',x:1000,by:900,sw:70},b_yaksha:{n:'t-backpacker-back',x:1000,by:900,sw:79}}}};
+ART.bkkpier={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_pier:{n:'n152h114-pier',x:1030,by:930,sw:70}}}};
+ART.bkkcafe={bg:'bangkok-street-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_cafe:{n:'n152h56-cafe',x:1030,by:930,sw:90},b_grab:{n:'t-man-dashiki-back',x:1030,by:930,sw:79}}}};
+ART.bkkhotel={bg:'bangkok-hotel-v2.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:520,by:884},king:{n:'hall-king-back',x:656,by:884},npcS:{b_boat:{n:'t-backpacker-back',x:860,by:884,sw:79}}}};
+ART.bkkdcheck={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_ck:{n:'n152h56-ck',x:1000,by:900,sw:80}}}};
 ART.bkkdtax={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{b_tax:{n:'n152h114-tax',x:1000,by:900,sw:70}}}};
 ART.bkkdgate={bg:'bangkok-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},fx:[{k:'strip',img:'bangkok-departure-board-strip.png',x:1370,y:488,fw:70,fh:140,n:2,every:1},{k:'shuttle',img:'bangkok-sat1-train-strip.png',x0:0,x1:1536,w:496,h:44,by:330,v:140,wait:5}],npcS:{b_sat:{n:'n152h56-sat',x:1000,by:900,sw:70}}}};
 /* ロヴァニエミの到着ロビー(タスク065): 人なしの背景(1536×960。天窓の光が床に描く北極圏ラインが主役)に、オーロラの別素材(4コマ。1コマ1376×172)を左上(80,128)=窓帯の空の部分に重ねる。
@@ -8797,9 +8825,34 @@ var ARTBG253={
  'sin-jewel-bg-dark.png':{f:1,w:'2026-12-20 完成背景。ジュエルの滝。床(y805〜)に立つ。滝の池のふち(x415〜1120・y700〜830)には重ならない。滝は別素材で色が変わる(ovl vortex)'},
  'sin-airport-counter.png':{f:1.1,w:'2026-12-20 完成背景。旅行カウンター(高さ約225px)に対して 0.70倍。床は y810〜960'},
 /*SIN1220-BG-END*/
-/*PTY1220-BG*/
- 'pty-grab-car.png':{f:1,w:'2026-12-20 完成背景(v4)。後部ベンチ座面(y約800〜960)の右中央の空きに座る。窓・ドア内張りに対して通常の大きさ 1.0倍(座面の帯の高さ約160pxに足もとが入る)。前席シートは左側。ドア内張りの取っ手(x1070〜1170・y570〜595)とシートベルトのバックル(x1090〜1180・y770〜830)には重ならない'},
-/*PTY1220-BG-END*/
+/*BKKPTY1221-BG*/
+ 'bkk-airport-ocean.png':{f:1,w:'2026-12-21 完成背景。出発ロビーの乳海攪拌の像。床(y830〜960)に立つ。像は台ごと大きい(高さ約760px)。ほかの屋内の広場と同じ 1.0倍'},
+ 'bkk-airport-yaksha.png':{f:1,w:'2026-12-21 完成背景。出発ロビーの鬼の像(台まで約770px=キングの約2.6倍の巨像)。床(y800〜960)に立つ。像(x235〜685)には重ならない'},
+ 'bkk-bus-change.png':{f:1.15,w:'2026-12-21 完成背景。荷台にベンチの小さなトラック(高さ約590px)に対して 1.75倍(車の高さ÷キング)。道(y780〜960)に立つ'},
+ 'bkk-bus-counter.png':{f:1,w:'2026-12-21 完成背景。窓口の台(床 y760 から台の上 y612=約150px)に対して 0.51倍。日本語の札の窓口(右はし)に係'},
+ 'bkk-car-traffic.png':{f:0.8,w:'2026-12-21 完成背景。渋滞の道。車(高さ約130px)は道の向こう側で、歩道(y790〜960)の手前に立つ。車÷キング=0.55(奥の車なので小さめ)'},
+ 'bkk-chom-arun.png':{f:1,w:'2026-12-21 完成背景。川ぞいのテラス(床 y800〜960)。テーブル(高さ約90px)に対して 0.31倍。ワット・アルン(x784〜1104・y200〜560)には重ならない'},
+ 'bkk-ganesha.png':{f:1,w:'2026-12-21 完成背景。ピンクのガネーシャ。床(y810〜960)の中央の空き(x520〜1020)に立つ。手前のネズミ像(赤 x220〜450・ピンク x1040〜1300・クリーム x1400〜)は隠さない'},
+ 'bkk-marble-temple.png':{f:0.8,w:'2026-12-21 完成背景。大理石寺院。とびら(高さ約280px)に対して 1.2倍(範囲 1.2〜1.9 の下限)。石だたみ(y830〜960)に立つ'},
+ 'bkk-massage-night.png':{f:1.1,w:'2026-12-21 完成背景。夜のマッサージ店。マット(長さ約500px)に対して 0.64倍(キングの身長÷マット)。床の手前に立つ'},
+ 'bkk-massage-school.png':{f:1,w:'2026-12-21 完成背景。ワット・ポーのマッサージ学校。柱のあいだの床(y760〜960)に立つ。マットの列は奥'},
+ 'bkk-palace-gate.png':{f:1,w:'2026-12-21 完成背景。王宮の門(門の口 高さ約440px)に対して 1.5倍。石だたみ(y800〜960)に立つ。門の鬼の像(x940〜)には重ならない'},
+ 'bkk-river-night.png':{f:0.85,w:'2026-12-21 完成背景。夜の川べり。手すり(高さ約80px)に対して 0.32倍。向こう岸のワット・アルン(x700〜1120)には重ならない'},
+ 'bkk-stall.png':{f:1,w:'2026-12-21 完成背景。屋台(トムヤム)。売り台の向こうに店員。ふたりは左はし(なべ x330〜1300 には重ならない)'},
+ 'bkk-wat-arun-base.png':{f:1,w:'2026-12-21 完成背景。ワット・アルンの塔の下。石だたみ(y830〜960)に立つ。階段(1段 約30px)は奥へ続く'},
+ 'bkk-wat-pho.png':{f:1,w:'2026-12-21 完成背景。ワット・ポーの寝そべる仏像。床(y820〜960)に立つ。仏像の顔(x280〜600)には重ならない'},
+ 'pty-beach-sunset.png':{f:0.9,w:'2026-12-21 完成背景。パタヤの浜ぞいの道(夕方)。車道の手前側(y800〜)に立つ。ヤシ(高さ約300px)に対して 1.1倍(ヤシ÷キング)'},
+ 'pty-elephant-river.png':{f:1,w:'2026-12-21 完成背景。象の背の座席(柱 x741〜931・座面の上 y228)に通常の大きさ 1.0倍で座る。象は重ね絵(幅877px=キングの約3倍の体長)'},
+ 'pty-exchange.png':{f:1,w:'2026-12-21 完成背景。両替所。台(高さ約200px)に対して 0.68倍。レートの板(x514〜1024)には重ならない'},
+ 'pty-grab-car.png':{f:1,w:'2026-12-21 完成背景。後部ベンチ座面(y約800〜960)の右中央の空きに座る。通常の大きさ 1.0倍。取っ手(x1070〜1170)とベルトのバックル(x1090〜1180)には重ならない'},
+ 'pty-hotel-lobby.png':{f:1.1,w:'2026-12-21 完成背景。パタヤのホテルのフロント。カウンター(高さ約250px)に対して 0.78倍(範囲 0.45〜0.80)'},
+ 'pty-hotel-pool.png':{f:0.8,w:'2026-12-21 完成背景。ホテルのプール。プールサイド(y590〜665)に立つ。パラソル(高さ約340px)に対して 1.45倍(パラソル÷キング)'},
+ 'pty-hotel-room.png':{f:1.15,w:'2026-12-21 完成背景。キッチン付きの客室。冷蔵庫(高さ約430px)に対して 1.28倍・とびら(約570px)に対して 1.69倍・調理台(約220px)に対して 0.65倍。客室に係の人はいない(声と字幕だけ)'},
+ 'pty-kolan-beach.png':{f:1,w:'2026-12-21 完成背景。ラン島の浜。砂浜(y690〜960)に立つ。ほかの屋外と同じ 1.0倍'},
+ 'pty-riverside-cafe.png':{f:1.2,w:'2026-12-21 完成背景。川べりのカフェ。ビーズクッション(高さ約300px)に対して 0.85倍。クッション(x404〜744・x954〜1264)には重ならない'},
+ 'pty-sanctuary.png':{f:0.9,w:'2026-12-21 完成背景。木の寺院(サンクチュアリー・オブ・トゥルース)。砂(y720〜960)に立つ。寺院は遠景'},
+ 'pty-tiger-park.png':{f:1,w:'2026-12-21 完成背景。トラの公園。木の台(高さ約340px)の手前の石の道に立つ。トラの顔と前足(y200〜660)には重ならない'},
+/*BKKPTY1221-BG-END*/
  'zur-lobby.png':{f:1.1,w:'2026-12-17 完成背景。フロントのカウンター(高さ約275px)に対して小さい(カウンター÷キング=0.84。範囲 0.45〜0.80 をわずかに超える例外。倍率は係員の頭の上限 1.1)'},
  'zur-lindenhof.png':{f:0.8,w:'2026-12-17 完成背景。丘の石の手すり壁(高さ約110px)に対して大きい(壁÷キング=0.47)'},
  'zur-grossmunster.png':{f:0.85,w:'2026-12-17 完成背景。広場の街灯・木に対して大きい(ほかの通りと同じ 0.85。チューリッヒの通りの倍率)'},
@@ -8875,7 +8928,7 @@ var ARTPOS253={
   if(c.people){c.people=c.people.map(function(q){return Object.assign({},q)});c.people.forEach(function(q){q.s253=0;sc(q,f)})}   /* 背景の人(z)も同じ倍率 */
   c.cz253=f}
  ART253SC=art253})();   /* 友達の場面(chat.js frArt)で写した設定にも使う */
-function artIdFor(S){var v=String(S&&S.vid||''),m={"bkk_immig1": "bkkimm1", "bkk_immig2": "bkkimm2", "bkk_taxi1": "bkktaxi", "bkk_rail1": "bkkrail", "bkk_street1": "bkkpier", "bkk_cafe1": "bkkcafe", "bkk_hotel1": "bkkhotel", "bkk_dep_tax1": "bkkdtax", "bkk_dep_checkin1": "bkkdcheck", "bkk_dep_gate1": "bkkdgate", "bkk_pier_arun": "bkkpier", "bkk_cafe_tomyum": "bkkcafe", "bkk_cafe_curry": "bkkcafe", "bkk_hotel_boat": "bkkhotel", "bkk_hotel_pool": "bkkhotel", "bkk_hotel_checkout": "bkkhotel", "bkk_x_pho": "bkkpier", "bkk_x_palace": "bkkpier", "bkk_x_marble": "bkkpier", "bkk_x_chom_sunset": "bkkpier", "bkk_x_river_night": "bkkpier", "bkk_x_massage_day": "bkkpier", "bkk_x_massage_night": "bkkhotel", "bkk_x_gan_counter": "bkkcafe", "bkk_x_gan_change": "bkkcafe", "bkk_x_gan_temple": "bkkcafe", "bkk_x_arr_grab": "ptygrab", "bkk_arr_bus": "bkktaxi", "bkk_x_dep_ocean": "bkkdcheck", "bkk_x_dep_farewell": "bkkdcheck", "bkk_x_pty_exchange": "bkkcafe", "bkk_x_pty_tiger": "bkkpier", "bkk_x_pty_elephant": "bkkpier", "bkk_x_pty_cafe": "bkkpier", "bkk_x_pty_larn": "bkkpier", "bkk_x_pty_truth": "bkkpier", "bkk_x_pty_sunset": "bkkpier"};if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}
+function artIdFor(S){var v=String(S&&S.vid||''),m={"bkk_immig1": "bkkimm1", "bkk_immig2": "bkkimm2", "bkk_taxi1": "bkktaxi", "bkk_rail1": "bkkrail", "bkk_street1": "bkkpier", "bkk_cafe1": "bkkcafe", "bkk_dep_tax1": "bkkdtax", "bkk_dep_checkin1": "bkkdcheck", "bkk_dep_gate1": "bkkdgate", "bkk_arr_bus": "bkktaxi", "bkk_x_dep_ocean": "bkocean", "bkk_x_dep_farewell": "bkyaksha", "bkk_x_gan_change": "bkbus2", "bkk_x_gan_counter": "bkbus1", "bkk_x_arr_grab": "bkgrab0", "bkk_x_chom_sunset": "bkchom", "bkk_x_gan_temple": "bkgan", "bkk_x_marble": "bkmarble", "bkk_x_massage_night": "bkmnight", "bkk_x_massage_day": "bkmschool", "bkk_x_palace": "bkpalace", "bkk_x_river_night": "bkriver", "bkk_cafe_tomyum": "bkstall1", "bkk_cafe_curry": "bkstall2", "bkk_pier_arun": "bkarun", "bkk_x_pho": "bkpho", "bkk_x_pty_sunset": "ptsunset", "bkk_x_pty_elephant": "ptele", "bkk_x_pty_exchange": "ptxchg", "bkk_hotel1": "ptfront", "bkk_hotel_checkout": "ptcko", "bkk_hotel_pool": "ptpool", "bkk_hotel_boat": "ptroom", "bkk_x_pty_larn": "ptlarn", "bkk_x_pty_cafe": "ptcafe", "bkk_x_pty_truth": "pttruth", "bkk_x_pty_tiger": "pttiger"};if(v==='bkk_x_arr_grab'){var i=0;try{i=G.ti||0}catch(e){}return (S&&S.go1217&&i>=1)?'ptygrab':'bkgrab0'}if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ktaxi')return'bkktaxi';return null}
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){return(S&&S.d&&S.d.dream&&ART.dream)?'dream':o(S)}})();   /* タスク229: 夢の場面(dream_1)は、どの都市のページでも夢の広間の絵 */
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
@@ -9369,12 +9422,13 @@ function artSide253(img,cx,by,d,h,flip){var w=Math.round(img.naturalWidth*h/img.
  if(flip){ca.save();ca.translate(Math.round(cx)*2,0);ca.scale(-1,1);artSwayZ(img,Math.round(cx),by,d,w,h);ca.restore()}else artSwayZ(img,Math.round(cx),by,d,w,h)}
 function artDep(cf,exi,S,te){
  var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
+ if(D.ride){if(D.king)D.king.sh=0;if(D.lulu)D.lulu.sh=0}   /* 乗っている場面: 足もとの影は描かない */
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
  /* 話し相手が カウンター越しの係員 */
  if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(SAYN240()&&Math.floor(t*6)%2?-3:0);
   var czs=((D.clerk.zs&&D.clerk.zs[sk])||1)*(D.clerk.zf||1);artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs,czs);if(SAYN240()&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*czs*.3),ct-18);said=true}
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
- var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n&&!sv.p)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,z:sv.z,spk:1});
+ var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n&&!sv.p)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,z:sv.z,sit:sv.sit,spk:1});   /* 2026-12-21 sit=乗っている・座っている話し相手(象使い): 影なし・立たせ直さない・大きさは絵のまま */
  var rs254=D.king&&D.lulu&&D.king.h;ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;
   if(rs254&&(q.spk||(sv&&sv.p&&sv.p===q.id)||artIsPt(D,q)))q=artRS254(D,q);   /* タスク254: 横に立つ話し相手はふたりの向こう側へ(ふたりは後ろ姿のまま相手の方を向く) */
   var qz=q.z||((D.big2&&(q.spk||(sv&&sv.p&&sv.p===q.id)))?artHeadZ(q.n):0);   /* タスク142: big2=ふたりを約140pxの見え方(tk-×1.3)にした場面では、話し相手も頭が140pxになる倍率(artHeadZ)で出す */
@@ -9400,7 +9454,9 @@ function artDep(cf,exi,S,te){
  if(kg&&OUT.hvis)L.push({by:D.king.by,f:function(){if(D.king.h&&fk){if(D.king.sh)artShadow(D.king.x,D.king.by,D.king.sh);artSide253(fk,D.king.x,D.king.by,kd,Math.round(D.king.h*ARTSIDE253),fc==='R');return}
   if(D.king.h){if(D.king.sh)artShadow(D.king.x,D.king.by,D.king.sh);artSwayZ(kg,D.king.x,D.king.by,kd,D.king.w,D.king.h,D.king.clipY);return}
   if(D.shF)artShadowF(D.king.x,D.king.by-7,84,D.shF);else artShadow(D.king.x,D.king.by,70);artSway(kg,D.king.x,D.king.by,kd)}});
- L.sort(function(a,b){return a.by-b.by});for(i=0;i<L.length;i++)L[i].f();
+ /* 2026-12-21 象(キング「象は背景に焼き込まず別素材。少し動かす=上下に数pxのゆっくりした揺れ」): dep.ride={per,amp} の場面は、乗っている人(ふたり・象使い)を重ね絵(ovl の ride・over:1)と同じ上下の揺れで描き、そのあと重ね絵を上に描く(足は座面のうしろに隠れる) */
+ var rdy=D.ride?Math.round(Math.sin(t*6.2832/D.ride.per)*D.ride.amp):0;
+ L.sort(function(a,b){return a.by-b.by});if(D.ride){ca.save();ca.translate(0,rdy)}for(i=0;i<L.length;i++)L[i].f();if(D.ride){ca.restore();artOvl(cf,1,te)}
  if(D.cup)artCup(D.cup);
  if(D.pay&&typeof payFg==='function'&&typeof PAYFX!=='undefined'&&PAYFX){var c0=c;c=ca;ca.save();ca.translate(D.pay.ox,D.pay.oy);ca.scale(D.pay.k,D.pay.k);try{payFg(1)}catch(e){}ca.restore();c=c0}   /* 支払いの演出(061): 旧画面の座標を ox,oy + k倍で重ねる(背景を塗りつぶす片づけは art では出さない) */
  artStrips(cf.strips,1);
@@ -9449,6 +9505,7 @@ function artOvl(cf,over,te){var L=cf.ovl;if(!L)return;for(var i=0;i<L.length;i++
    var vcol=function(u){u=(((u%1)+1)%1)*3;var i=Math.floor(u)%3,f=u-Math.floor(u),a=VC[i],b=VC[(i+1)%3];return 'rgba('+Math.round(a[0]+(b[0]-a[0])*f)+','+Math.round(a[1]+(b[1]-a[1])*f)+','+Math.round(a[2]+(b[2]-a[2])*f)+',.55)'};
    var vgr=vg.createLinearGradient(0,0,0,bh);vgr.addColorStop(0,vcol(vph));vgr.addColorStop(.5,vcol(vph+.15));vgr.addColorStop(1,vcol(vph+.3));
    vg.globalCompositeOperation='source-atop';vg.fillStyle=vgr;vg.fillRect(0,0,bw,bh);vg.globalCompositeOperation='source-over';ca.drawImage(vc,q.x+bx,q.y+by)}
+  else if(q.k==='ride'){ca.drawImage(im,q.x,q.y+Math.round(Math.sin(t*6.2832/q.per)*q.amp),q.dw,q.dh)}   /* 2026-12-21 象の重ね絵: 合成見本の位置と大きさ(dw,dh)に置き、per 秒でひと揺れ・上下 amp px(NEAREST) */
   else if(q.k==='flame'){var fm=[[0,0,0],[-6,-10,3],[4,-4,-3],[-4,6,2]][Math.floor(t/.16)%4],fw=q.dw+fm[0],fh=q.dh+fm[1];   /* [幅の差,高さの差,横ずれ] */
    ca.drawImage(im,0,0,q.w,q.h,Math.round(q.cx-fw/2+fm[2]),q.bot-fh,fw,fh)}}}
 /* 背景に重ねる小さな動き(タスク051)。strips=[{img,x,y,n,fw,fh,step}]。NEARESTの粒のまま(拡大縮小しない)。会話の進み方にはかかわらず、時間だけで切り替わる */
