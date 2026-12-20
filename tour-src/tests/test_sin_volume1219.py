@@ -236,7 +236,7 @@ miss = [s for s in spk if not (re.search(r"\b%s:(\{n:|')" % s, art) and "'sin:%s
 chk('9 新しい話者はすべて 絵(art.js npcS)と声の性別(speaker_gender)に登録済み', not miss, miss)
 import speaker_gender as SG
 gm = [s for s in spk if SG.SPRITE_GENDER[SG.SPEAKER_ART['sin:' + s]][0] != SG.SPEAKER_CODE['sin:' + s][0]]
-chk('9 借りている絵の性別と、声の性別が合っている', not gm, gm)
+chk('9 絵の性別と、声の性別が合っている', not gm, gm)
 pv = dict((k, float(v)) for k, v in re.findall(r'SP\.(sg_\w+)=\{pitch:([\d.]+)', b))
 newv = [pv.get(s) for s in spk]; oldv = [v for k, v in pv.items() if k not in spk]
 chk('9 新しい話者19人のピッチは、たがいにも今までのシンガポールの話者とも別の値', None not in newv and len(set(newv)) == len(newv) and not set(newv) & set(oldv), [(s, pv.get(s)) for s in spk])
@@ -253,16 +253,16 @@ sid = b[b.index("_GID = {"):]; sid = sid[:sid.index('}')]
 amap = dict(re.findall(r"'(\w+)': '(\w+)'", sid))
 chk('9 19場面すべてに背景の割り当て(_GID)がある', all(i in amap for i in NEW), [i for i in NEW if i not in amap])
 bad = []
+INTRO = {'sin_hotel_rooms': 'gvrooms0', 'sin_hotel_fridge': 'gvfridge0'}   # 2026-12-20 キング「客室にスタッフを置かない」: 係の人は GO の前の吹き抜け(フロント)の絵にだけいる(部屋の絵は声と字幕だけ)
 for i in NEW:
-    aid = amap.get(i, '')
+    aid = INTRO.get(i) or amap.get(i, '')
     line = [l for l in art.split('\n') if l.startswith('ART.%s=' % aid)]
     if not line or not re.search(r"\b%s:(\{n:|')" % D[i]['sp'], line[0]): bad.append((i, aid, D[i]['sp']))
 chk('9 話し相手の絵は、その場面の背景の npcS に登録されている', not bad, bad)
 chk('9 キングとルルは後ろ姿(hall-*-back)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW))
 # キング(2026-12-19)「話し相手はキングたちの斜め後ろ姿を基本に」: 専用の絵が届くまで、借りる絵は後ろ姿の汎用の絵
-chk('9 新しい話し相手19人は後ろ姿の絵を借りている(専用の絵が届いたら置きかえる)', all(re.search(r'-back$', SG.SPEAKER_ART['sin:' + s]) for s in spk), [(s, SG.SPEAKER_ART['sin:' + s]) for s in spk if not re.search(r'-back$', SG.SPEAKER_ART['sin:' + s])])
-nh = re.search(r"var ARTNHEAD=\{(.*?)\};", art).group(1)
-chk('9 借りる後ろ姿の絵は頭の大きさ(ARTNHEAD)を登録している(前向きの絵と同じ大きさで出る)', all("'%s':" % SG.SPEAKER_ART['sin:' + s] in nh for s in spk), [SG.SPEAKER_ART['sin:' + s] for s in spk if "'%s':" % SG.SPEAKER_ART['sin:' + s] not in nh])
+# 2026-12-20 シンガポール素材パックの専用の絵(n1220h<頭>-sg_*。こちら向き=素材パックのまま)に置き換わった(詳しい検査は test_sin_chars1220.py)
+chk('9 新しい話し相手19人は専用の絵(n1220h)', all(SG.SPEAKER_ART['sin:' + s].startswith('n1220h') for s in spk), [s for s in spk if not SG.SPEAKER_ART['sin:' + s].startswith('n1220h')])
 chk('9 借りる絵のファイルがある', all(os.path.exists(os.path.join(ROOT, 'tour/assets/art/npc', SG.SPEAKER_ART['sin:' + s] + '.png')) for s in spk), [s for s in spk if not os.path.exists(os.path.join(ROOT, 'tour/assets/art/npc', SG.SPEAKER_ART['sin:' + s] + '.png'))])
 rs = art[art.index('var ART254GAP='):]; rs = rs[:rs.index('\nfunction artSide253')]
 js = rs + "\nvar D={king:{x:656,by:884},lulu:{x:520,by:884}};var a=artRS254(D,{n:'t-man-dashiki-back',x:900,by:890}),b=artRS254(D,{n:'n153h56-hawk',x:900,by:890});console.log(JSON.stringify([a.x,a.by,b.x,b.by]))"
@@ -281,6 +281,6 @@ BEFORE = {'ath': (30, 25, 22), 'bkk': (11, 11, 1), 'doh': (29, 20, 23), 'fra': (
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
 less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('10 ほかの都市の話者・絵・声の性別の登録数は増量前と同じか多い(減らさない)', not less, less)
-chk('10 シンガポールの登録は 話者11→30・絵11→16・声の性別1→20', (cnt.get('sin'), len(arts.get('sin', ())), codes.get('sin')) == (30, 16, 20), (cnt.get('sin'), len(arts.get('sin', ())), codes.get('sin')))
+chk('10 シンガポールの登録は 話者11→30・絵11→30(2026-12-20 素材パックの専用の絵19枚。増量のときは16)・声の性別1→20', (cnt.get('sin'), len(arts.get('sin', ())), codes.get('sin')) == (30, 30, 20), (cnt.get('sin'), len(arts.get('sin', ())), codes.get('sin')))
 print('\n失敗 %d件 %s' % (len(ng), ng))
 sys.exit(1 if ng else 0)

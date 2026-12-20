@@ -3,6 +3,7 @@
 # 使った事実(公式 A): Jewel Changi Airport の Rain Vortex(世界一高い屋内の滝。昼は日差し・夜は光と音のショー) / T3 トランジットの Singapore Food Street(バクテーなどの屋台飯) /
 #   MRT は東西線でタナ・メラで乗りかえる / Jewel で早めのチェックインができ、荷物を預けて身軽に遊べる(公式メディア)。
 # 2026-12-19(キング「チャンギの滝は出発場面の締めに置くと効く」): 滝の場面(vortex)を到着の寄り道(sinapt1)から出発の寄り道(sinapt2)へ移した。荷物を預ける→滝を見に行く の順(seq)。台本は変えていない
+# 2026-12-20(シンガポール素材パック): 滝の場面の絵の土台を出発ホール(sincheck)からジュエルの滝(gvjewel。色が変わる滝の重ね絵つき)へ。話し相手は前と同じ(sincust の sg_cust を借りる)
 # 使わなかった事実: 高さ・開業日・店の数(数字)・ショーの時刻・MRT の所要と運賃・SIM・Wi-Fi・両替・荷物預かりの料金と場所・店のお酒。数字は台詞に入れない。
 from apt_kit import Kit
 
@@ -37,7 +38,7 @@ K.scene('foodstreet', '屋台の店員', 'sghawk', 'sg_hawk', ('sincheck', 'sg_h
           "Thank you! It smells great.", "ありがとう！いい香りです。")],
         [("soup", "スープ"), ("rice", "ごはん"), ("noodles", "麺"), ("pepper", "こしょう"), ("hot", "熱い")], 'order')
 
-K.scene('vortex', '通りがかりの旅行者', 'sgcust', 'sg_cust', ('sincheck', 'sg_cust', 'sincust'),
+K.scene('vortex', '通りがかりの旅行者', 'sgcust', 'sg_cust', ('gvjewel', 'sg_cust', 'sincust'),
         'ジュエルの大きな吹き抜け。上から、水が白く、まっすぐに落ちている。旅行者が、見上げて立ち止まっている。',
         [("Wow, look at that! It is a huge waterfall, inside the airport!",
           "わあ、見て！空港の中に、すごく大きな滝がある！",

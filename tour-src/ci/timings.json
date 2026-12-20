@@ -711,6 +711,19 @@
   },
   "test_zur_chars1217.py": {
    "sec": 88.9
+  },
+  "test_sin_shots1220.py": {
+   "sec": 300.0,
+   "timeout": 1200
+  },
+  "test_sin_bg1220.py": {
+   "sec": 5.0
+  },
+  "test_sin_chars1220.py": {
+   "sec": 5.0
+  },
+  "test_sin_gen_sync1220.py": {
+   "sec": 3.0
   }
  }
 }

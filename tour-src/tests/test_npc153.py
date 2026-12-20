@@ -114,12 +114,15 @@ with sync_playwright() as pw:
         if ok: shown.append(key)
         chk('C %s(%s): n153h%d-%s のPNGで表示・汎用(%s)は出ない・エラー0・読み込み失敗0' % (key, vid, hp, key, old), ok, '' if ok else r)
     chk('C 11人中 %d人が表示' % len(shown), len(shown) == 11)
+    # 2026-12-20 シンガポール素材パック: チェックイン(front)は吹き抜けのフロントのカウンターの向こうの係員(頭118px以下・キングの頭の0.75倍以上=タスク237の決まり)
+    CLERK1220 = {'front'}
     # C2. 頭の大きさの基準(タスク138・142): ふたりは大きい後ろ姿(tk-。キングの頭108px×画面の縮尺)で、相手の頭(素材の頭px×画面の縮尺)÷キングの頭 = 0.98〜1.12
     for key, (g, vid, old, hp) in TABLE.items():
         r = run(vid); sc = r['sc']; nm = 'n153h%d-%s' % (hp, key)
         ok = all(w in r['drawn'] for w in ('tk-lulu-back', 'tk-king-back')) and not any(o in r['drawn'] for o in ('hall-lulu-back', 'hall-king-back')) and nm in sc and 'tk-king-back' in sc
         ratio = hp * sc[nm] / (108 * sc['tk-king-back']) if ok else None
-        chk('C2 %s(頭%d): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = %s(0.98〜1.12)' % (key, hp, ratio and round(ratio, 3)), bool(ratio) and .98 <= ratio <= 1.12, '' if ok else sorted(r['drawn']))
+        lo, hi = (.75, .9) if key in CLERK1220 else (.98, 1.12)
+        chk('C2 %s(頭%d): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = %s(%s〜%s)' % (key, hp, ratio and round(ratio, 3), lo, hi), bool(ratio) and lo <= ratio <= hi, '' if ok else sorted(r['drawn']))
     for key, (g, vid, old, hp) in TABLE.items():
         r = run(vid, block=r'.*/npc/n153h\d+-.*', shot='fb1_' + key)
         ok = not r['art'] and r['drawn'].get('n153-' + key) == 'scene' and not r['err']
