@@ -22,7 +22,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
 HOOK = "requestAnimationFrame(frame);\n})();"
-EXP = ['G', 'PBY', 'DLG', 'PLACES', 'startVid', 'save', 'artIdFor', 'ARTFAIL', 'ART', 'MODES', 'MODE', 'showMap', 'refreshMap', 'storeSave', 'lockedPlace', 'AMB236']
+EXP = ['G', 'PBY', 'DLG', 'PLACES', 'startVid', 'save', 'artIdFor', 'ARTFAIL', 'ART', 'MODES', 'MODE', 'showMap', 'refreshMap', 'storeSave', 'lockedPlace', 'AMB236', 'AZV']
 INJ = "window.__T={};" + "".join("try{__T.%s=%s}catch(e){}" % (k, k) for k in EXP) + "window.__T.getMODE=function(){try{return MODE}catch(e){return null}};"
 def hooked(route):
     r = route.fetch(); b = r.text()
@@ -45,7 +45,7 @@ STATE = """()=>{var T=window.__T||{},G=T.G||{},S=G.scene,p=document.getElementBy
  var dq=[].slice.call(document.querySelectorAll('#panel .dq')).filter(function(b){return b.offsetParent!==null});
  return {view:G.view||null,ph:G.phase||null,ti:(G.ti==null?null:G.ti),vid:S?S.vid:null,n:S&&S.turns?S.turns.length:null,
   msg:m?m.textContent.slice(0,120):'',pan:p?p.innerText.slice(0,400):'',go:!!document.querySelector('.btn.go'),jc:document.querySelectorAll('.jcard').length,dq:dq.map(function(b){return {t:b.innerText.slice(0,120),img:b.querySelectorAll('img,svg,canvas').length}}),
-  body:document.body.innerText.slice(0,6000),sp:window.__sp.length,tr:(window.AZV&&AZV.trace?AZV.trace.length:0)}}"""
+  body:document.body.innerText.slice(0,6000),sp:window.__sp.length,tr:(__T.AZV&&__T.AZV.trace?__T.AZV.trace.length:0)}}"""
 BANNED = re.compile('復習|テスト|測定')
 def jp(s): return bool(re.search(r'[\u3040-\u30ff\u3400-\u9fff]', s or ''))
 
@@ -115,7 +115,7 @@ def walk(br, v, plid):
                 sp0 = pg.evaluate("()=>window.__sp.map(function(x){return x.t})"); n0 = len(sp0)
                 pg.wait_for_timeout(900)
                 sp1 = pg.evaluate("()=>window.__sp.map(function(x){return x.t})")
-                tr1 = pg.evaluate("()=>(window.AZV&&AZV.trace?AZV.trace.slice(-3):[])")
+                tr1 = pg.evaluate("()=>(__T.AZV&&__T.AZV.trace?__T.AZV.trace.slice(-3):[])")
                 opts = [d['t'].replace('▶', '').strip() for d in st['dq']]
                 read_before = [t for t in sp1[n0:] if any(o[:20] and o[:20] in t for o in opts)]
                 if 'opts' not in rec['shots']: rec['shots']['opts'] = shot(pg, v + '_3opts')
@@ -124,7 +124,7 @@ def walk(br, v, plid):
                 except Exception: pass
                 pg.wait_for_timeout(1500)
                 sp2 = pg.evaluate("()=>window.__sp.map(function(x){return x.t})")
-                tr2 = pg.evaluate("()=>(window.AZV&&AZV.trace?AZV.trace.map(function(x){return x.t}):[])")
+                tr2 = pg.evaluate("()=>(__T.AZV&&__T.AZV.trace?__T.AZV.trace.map(function(x){return x.t}):[])")
                 after = [t for t in sp2[len(sp1):] + tr2[-4:] if pick[:20] and pick[:20].replace('*', '') in t.replace('*', '')]
                 rec['opts'].append(dict(ti=st['ti'], opts=opts, imgs=[d['img'] for d in st['dq']], read_before=read_before[:2], spoken_after=bool(after)))
                 last_t = time.time(); continue
@@ -153,7 +153,7 @@ def walk(br, v, plid):
         else:
             st = pg.evaluate(STATE); rec['stuck'] = dict(ph=st['ph'], ti=st['ti'], msg=st['msg'][:120], pan=st['pan'][:160], why='time'); rec['shots']['stuck'] = shot(pg, v + '_9stuck')
         rec['turns'] = maxti + 1
-        info = pg.evaluate("""()=>({tr:(window.AZV&&AZV.trace)?AZV.trace.slice():[],sp:window.__sp.map(function(x){return [x.t.slice(0,80),x.r,x.lang,x.vn]}),dr:window.__dr,errs:window.__errs,snd:window.__snd,
+        info = pg.evaluate("""()=>({tr:(__T.AZV&&__T.AZV.trace)?__T.AZV.trace.slice():[],sp:window.__sp.map(function(x){return [x.t.slice(0,80),x.r,x.lang,x.vn]}),dr:window.__dr,errs:window.__errs,snd:window.__snd,
              fail:Object.keys(__T.ARTFAIL||{})})""")
         rec['trace'] = info['tr']; rec['sp'] = info['sp']; rec['dr'] = info['dr']; rec['errs'] += info['errs'] + pg.errs; rec['snd'] = info['snd'][:30]; rec['artfail'] = info['fail']
         try: rec['art'] = pg.evaluate("([v,pid])=>{try{return __T.artIdFor({vid:v,id:pid})}catch(e){return 'err'}}", [v, plid])
