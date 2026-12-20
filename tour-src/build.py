@@ -1433,23 +1433,23 @@ SP.sg_check={pitch:1.1,m:[[trav({hair:'long'}),P(5,{o:'#8a1f2a',p:'#2a2a33',h:'#
 SP.sg_board={pitch:1.04,m:[[trav({hair:'cap'}),P(5,{o:'#1f3a6a',p:'#2b2b33',h:'#3b2a1f'})]]};
 SP.sg_gate={pitch:1.0,m:[[trav({hair:'cap'}),P(4,{o:'#2a5a3a',p:'#2b2b33',h:'#241a14'})]]};
 /* 2026-12-19 シンガポール増量の話し相手19人(コード描画は保険。絵は art.js の npcS で共通の後ろ姿の絵を借りる。声は英語・ピッチは都市の中で重ならない) */
-SP.sg_laksa={pitch:0.9,m:[[trav({}),P(1,{o:'#c0703a',p:'#2a2a33',h:'#241a14'})]]};
-SP.sg_kopi={pitch:1.01,m:[[trav({hair:'long'}),P(2,{o:'#2a6a3a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_laksa={pitch:1.11,m:[[trav({hair:'long'}),P(1,{o:'#c0703a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_kopi={pitch:0.97,m:[[trav({}),P(2,{o:'#2a6a3a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_table={pitch:0.91,m:[[trav({}),P(3,{o:'#e0a020',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_poser={pitch:1.03,m:[[trav({hair:'long'}),P(4,{o:'#c02a2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_night={pitch:0.92,m:[[trav({}),P(5,{o:'#2a2a33',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_rooms={pitch:1.07,m:[[trav({hair:'long'}),P(1,{o:'#1f3a6a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_porter={pitch:0.93,m:[[trav({}),P(2,{o:'#5a2a6a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_cko={pitch:1.09,m:[[trav({hair:'long'}),P(3,{o:'#2a7a8a',p:'#2a2a33',h:'#241a14'})]]};
-SP.sg_counter={pitch:1.11,m:[[trav({hair:'long'}),P(4,{o:'#8a5a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_counter={pitch:1.01,m:[[trav({}),P(4,{o:'#8a5a2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_gguide={pitch:0.94,m:[[trav({}),P(5,{o:'#6a8ac0',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_dome={pitch:1.12,m:[[trav({hair:'long'}),P(1,{o:'#2a5a8a',p:'#2a2a33',h:'#241a14'})]]};
-SP.sg_show={pitch:1.13,m:[[trav({hair:'long'}),P(2,{o:'#d65a2a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_show={pitch:0.98,m:[[trav({}),P(2,{o:'#d65a2a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_cable={pitch:0.95,m:[[trav({}),P(3,{o:'#3a7a3a',p:'#2a2a33',h:'#241a14'})]]};
-SP.sg_rider={pitch:0.97,m:[[trav({}),P(4,{o:'#c04a7a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_rider={pitch:1.13,m:[[trav({hair:'long'}),P(4,{o:'#c04a7a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_tram={pitch:1.15,m:[[trav({hair:'long'}),P(5,{o:'#2a2a4a',p:'#2a2a33',h:'#241a14'})]]};
-SP.sg_commuter={pitch:1.16,m:[[trav({hair:'long'}),P(1,{o:'#e8c020',p:'#2a2a33',h:'#241a14'})]]};
-SP.sg_katong={pitch:0.98,m:[[trav({}),P(2,{o:'#2a8a6a',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_commuter={pitch:0.9,m:[[trav({}),P(1,{o:'#e8c020',p:'#2a2a33',h:'#241a14'})]]};
+SP.sg_katong={pitch:1.16,m:[[trav({hair:'long'}),P(2,{o:'#2a8a6a',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_bfly={pitch:1.17,m:[[trav({hair:'long'}),P(3,{o:'#3a6ac0',p:'#2a2a33',h:'#241a14'})]]};
 SP.sg_jewel={pitch:0.99,m:[[trav({}),P(4,{o:'#8a1f2a',p:'#2a2a33',h:'#241a14'})]]};
 /* タスク153: シンガポール11人の専用絵(作り方 tour-src/art/prep_npc153.py)。png=コード描画の画面用(頭25px)。足もとは139・147と同じ(pcx=228・pby=147。表示の既定値と同じ)。読めないときはドット絵のまま */
@@ -2991,15 +2991,22 @@ dg = sub('sin_')
 main = MAIN_SIN % dict(dlg=J(frm(dg, 'sin')), sp=SPG, bg=BGS_SIN, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SGARR), city=J(SGCITY), dep=J(SGDEP), opt=J(SGXOPT), ids=J(SIN_IDS))
 # チェックモードのリンク: 前はシドニー(102)、次はバンコク(104)
 main += _rd('check.js', main, 'singapore')
-_GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'sinhawk', 'sin_street1': 'sinstreet',
-        'sin_hotel1': 'sinhotel', 'sin_ktv1': 'sinktv', 'sin_box1': 'sinbox', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate',
-        # 2026-12-19 増量19場面: 新しい背景の絵が届くまで、今の絵(街=sinhawk・sinstreet、ホテルの部屋=sinhotel、空港=sinmrt・sinboard・sincheck)を借りる。必要な背景は報告書 sin-volume-report-v1.md
-        'sin_hawker_laksa': 'sinhawk', 'sin_hawker_kopi': 'sinhawk', 'sin_hawker_tray': 'sinhawk', 'sin_bay_pose': 'sinstreet', 'sin_bay_night': 'sinstreet',
-        'sin_hotel_rooms': 'sinhotel', 'sin_hotel_fridge': 'sinhotel', 'sin_hotel_checkout': 'sinhotel', 'sin_arr_tickets': 'sinmrt', 'sin_x_supertree': 'sinstreet',
-        'sin_x_cloud': 'sinstreet', 'sin_x_rhapsody': 'sinstreet', 'sin_x_cable_ticket': 'sinstreet', 'sin_x_cable_ride': 'sinstreet', 'sin_x_sentosa_beach': 'sinstreet',
-        'sin_x_mrt_ride': 'sinmrt', 'sin_x_katong': 'sinstreet', 'sin_x_dep_butterfly': 'sinboard', 'sin_x_dep_jewel': 'sincheck'}
+_GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincust', 'sin_mrt1': 'sinmrt', 'sin_hawker1': 'gvhawk1', 'sin_street1': 'gvmerl1',
+        'sin_hotel1': 'gvfront', 'sin_ktv1': 'sinktv', 'sin_box1': 'sinbox', 'sin_dep_checkin1': 'sincheck', 'sin_dep_board1': 'sinboard', 'sin_dep_gate1': 'singate',
+        # 2026-12-20 シンガポール素材パックの完成背景(gen_sin_art1220.py)。夜景(sin_bay_night)は前からの夕景の絵(sinstreet)のまま
+        'sin_hawker_laksa': 'gvlaksa', 'sin_hawker_kopi': 'gvkopi', 'sin_hawker_tray': 'gvtray', 'sin_bay_pose': 'gvpose', 'sin_bay_night': 'sinstreet',
+        'sin_hotel_rooms': 'gvroom1', 'sin_hotel_fridge': 'gvroom3', 'sin_hotel_checkout': 'gvcko', 'sin_arr_tickets': 'gvtix', 'sin_x_supertree': 'gvtree',
+        'sin_x_cloud': 'gvdome', 'sin_x_rhapsody': 'gvtreen', 'sin_x_cable_ticket': 'gvrope', 'sin_x_cable_ride': 'gvgondola', 'sin_x_sentosa_beach': 'gvbeach',
+        'sin_x_mrt_ride': 'gvmrt', 'sin_x_katong': 'gvkatong', 'sin_x_dep_butterfly': 'gvbfly', 'sin_x_dep_jewel': 'gvjewel'}
+# 2026-12-20 場面と番で絵を切りかえる(キング「チェックイン=スカーレット吹き抜け(フロント)、部屋3枚は入ってから。客室にスタッフを置かない」):
+#   部屋えらび: GO の前=吹き抜けで係の人(gvrooms0) → 番0=バルコニーの部屋・番1=天窓と浴そうの部屋・番2=静かな部屋 → 番3から=選んだ部屋(two=浴そう・three=静かな部屋)。部屋に係の人は描かない(声と字幕)
+#   冷蔵庫: GO の前=吹き抜けで荷物を運ぶ係(gvfridge0) → GO のあと=静かな部屋(係の人は描かない)
+#   マーライオン(sin_street1・sin_bay_pose): 朝・昼=昼のマーライオン公園(gvmerl1・gvpose)、夕方・夜=前からの夕景のマリーナベイ(sinstreet)
+_GSW = ("if(v==='sin_hotel_rooms'){if(!(S&&S.go1217))return'gvrooms0';var i=0;try{i=G.ti||0}catch(e){}return i<=0?'gvroom1':i===1?'gvroom2':i===2?'gvroom3':(S.pick==='two'?'gvroom2':'gvroom3')}"
+        "if(v==='sin_hotel_fridge')return(S&&S.go1217)?'gvroom3':'gvfridge0';"
+        "if((v==='sin_street1'||v==='sin_bay_pose')&&typeof TOD!=='undefined'&&TOD.now&&/^[en]$/.test(TOD.now()))return'sinstreet';")
 main += _rd('box.js').replace('/*BOXDATA*/null', J(box_data.table()))   # タスク176: カラオケボックス(選曲・動画と音源の同期再生・掛け合い)
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";" + _GSW + "return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 2026-12-20 シンガポール素材パック(gen_sin_art1220.py・_GSW)。実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
 main += chat_js('sin', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Asia/Singapore'))
 for _a, _b in SHARED: o = rep(o, _a, _b)

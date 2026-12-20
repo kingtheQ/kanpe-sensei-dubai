@@ -1,0 +1,3 @@
+# Singapore art full set 2026-12-20
+Backgrounds 19 (1536x960), people 19. King approved: v4 character style, gaze directions varied (not all same), background roughness between v4 (too detailed) and v5 (too simple). Each background redrawn from a real photo (refs/sources in batchA-D ref/ + README), flat front wall + straight floor band, coarse bit, no black outline on backgrounds. People front-facing, black dot outline, head/full measured 0.47-0.50 (mostly 0.485).
+Concerns: mist dome/katong/jewel foliage still fairly detailed; scarlet atrium chandelier finest element, balcony rail straight not oval; room-quiet bed side-on; kopi clerk body compressed most; light-show neighbor legs short; gondola bench icon rows busy.
