@@ -30,7 +30,7 @@ def hooked(route):
     route.fulfill(response=r, body=b)
 INIT = (r"""window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message).slice(0,200))});window.__sp=[];window.__snd=[];window.__dr={};
 try{speechSynthesis.speak=function(u){try{window.__sp.push({t:u.text,r:Math.round(u.rate*100)/100,lang:u.lang||'',vn:(u.voice&&u.voice.name)||'',at:performance.now()})}catch(e){}setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
-(function(){function FS(){}FS.prototype.start=function(){var me=this;setTimeout(function(){var t=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');
+(function(){function FS(){}FS.prototype.start=function(){var me=this;try{setTimeout(function(){try{(window.__mic=window.__mic||[]).push({d:window.__AMB?__AMB.duck():null,w:window.__AMB?__AMB.want():null})}catch(e){}},150)}catch(e){}setTimeout(function(){var t=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');
 if(!t.replace(/\s/g,'')){for(var i=window.__sp.length-1;i>=0;i--){if(window.__sp[i].r===.8){t=window.__sp[i].t;break}}}
 if(!t.replace(/\s/g,'')&&window.__T&&__T.G&&__T.G.scene){try{var T=__T.G.scene.turns[__T.G.ti];t=String((T&&T.cue)||'').replace(/[*]/g,'')}catch(e){}}
 if(me.onstart)try{me.onstart({})}catch(e){}if(me.onaudiostart)try{me.onaudiostart({})}catch(e){}
@@ -144,7 +144,7 @@ def walk(br, v, plid):
             idle = time.time() - last_t
             if idle > 5 and nudge_i < 6:
                 # 止まって見える: 画面のボタンを順に押してみる(押した記録を残す)
-                what = pg.evaluate("""(i)=>{var cand=[].slice.call(document.querySelectorAll('#panel button,#sceneView button,.trip-ov button,[role=dialog] button')).filter(function(b){return b.offsetParent!==null&&!/exit|settings|mapBtn/.test(b.id||'')&&!/もどる|せってい|マップ/.test(b.innerText||'')});
+                what = pg.evaluate("""(i)=>{var cand=[].slice.call(document.querySelectorAll('#panel button,#sceneView button,.trip-ov button,[role=dialog] button')).filter(function(b){return b.offsetParent!==null&&!/exit|settings|mapBtn|set/i.test(b.id||'')&&!/setbtn|exit|map/i.test(String(b.className||''))&&!/もどる|せってい|マップ/.test(b.innerText||'')});
                   if(i<cand.length){cand[i].click();return 'btn:'+(cand[i].innerText||cand[i].className).slice(0,30)}var m=document.getElementById('msg');if(m){m.click();return 'msg'}return null}""", nudge_i)
                 rec['nudges'].append(dict(ph=st['ph'], ti=st['ti'], what=what, msg=st['msg'][:60])); nudge_i += 1; last_t = time.time() - 3
                 continue
@@ -154,8 +154,8 @@ def walk(br, v, plid):
             st = pg.evaluate(STATE); rec['stuck'] = dict(ph=st['ph'], ti=st['ti'], msg=st['msg'][:120], pan=st['pan'][:160], why='time'); rec['shots']['stuck'] = shot(pg, v + '_9stuck')
         rec['turns'] = maxti + 1
         info = pg.evaluate("""()=>({tr:(__T.AZV&&__T.AZV.trace)?__T.AZV.trace.slice():[],sp:window.__sp.map(function(x){return [x.t.slice(0,80),x.r,x.lang,x.vn]}),dr:window.__dr,errs:window.__errs,snd:window.__snd,
-             fail:Object.keys(__T.ARTFAIL||{})})""")
-        rec['trace'] = info['tr']; rec['sp'] = info['sp']; rec['dr'] = info['dr']; rec['errs'] += info['errs'] + pg.errs; rec['snd'] = info['snd'][:30]; rec['artfail'] = info['fail']
+             fail:Object.keys(__T.ARTFAIL||{}),mic:window.__mic||[]})""")
+        rec['trace'] = info['tr']; rec['sp'] = info['sp']; rec['dr'] = info['dr']; rec['errs'] += info['errs'] + pg.errs; rec['snd'] = info['snd'][:30]; rec['artfail'] = info['fail']; rec['mic'] = info['mic'][:20]
         try: rec['art'] = pg.evaluate("([v,pid])=>{try{return __T.artIdFor({vid:v,id:pid})}catch(e){return 'err'}}", [v, plid])
         except Exception: pass
     except Exception as e:

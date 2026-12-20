@@ -81,8 +81,8 @@ for pg, P in PAGES.items():
         # 音
         a = r.get('amb') or {}
         if r.get('amb') is not None and not a.get('want'): issues.append(('音', '環境音が決まっていない', 'turn'))
-        ac = r.get('amb_cue') or {}
-        if r.get('amb_cue') is not None and ac.get('want') and not ac.get('duck'): issues.append(('音', 'マイクの番で環境音が下がっていない', 'cue'))
+        mic = r.get('mic') or []
+        if any(m.get('w') and m.get('d') is False for m in mic): issues.append(('音', 'マイクが開いたとき環境音が下がっていない(%d回中%d回)' % (len(mic), sum(1 for m in mic if m.get('w') and m.get('d') is False)), 'cue'))
         if r.get('errs'): issues.append(('進行', 'JSエラー: %s' % str(r['errs'][0])[:80], 'turn'))
         seen = set(); iss = []
         for x in issues:
