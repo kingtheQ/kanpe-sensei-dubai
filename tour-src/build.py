@@ -1931,7 +1931,15 @@ def onemap_patch(o, page, modes_of):
     cfg = onemap_data.config(page, mo)
     js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))
     js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
+    js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
+def pocketmap_js():
+    # 陸の形は 世界マップ(world/index.html・手書き)の LAND をそのまま使う(1か所の正本)
+    _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
+    _i = _w.index("var LAND='"); _j = _w.index("';", _i)
+    _land = _w[_i + len("var LAND='"):_j]
+    if _land.count('<polygon') < 10 or "'" in _land: raise SystemExit('PATCH MISS (pocketmap LAND)')
+    return _rd('pocketmap.js').replace("/*PKLAND*/''", "'" + _land + "'")
 OM_CODE = {'doha': 'doh', 'rovaniemi': 'rvn', 'athens': 'ath', 'rome': 'rom', 'zurich': 'zur', 'frankfurt': 'fra', 'honolulu': 'hon', 'sydney': 'syd',
            'singapore': 'sin', 'newyork': 'nyc', 'lisbon': 'lis', 'london': 'lon', 'bangkok': 'bkk'}
 def citymap_patch(o, spec):

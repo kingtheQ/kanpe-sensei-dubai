@@ -1,0 +1,161 @@
+/* ===== ルルのポケットの「世界マップ」(キング 2026-12-20) =====
+   キングの言葉: 「ルルのポケット(道具箱)の中に『世界マップ』を入れてください。クリックすると世界一周のルートが見られ、
+   今いる都市が分かり、済んだ都市にはスタンプが付く形。設定画面には入れないこと。」
+   「世界マップを開いたときの音は、小さめのタイトル/オープニング曲ではなく、もう一つのテーマソングが流れる形に。」
+   ・ポケット(🎒)は 地図の 🔊 の左。ナイロビは水晶をもらうと水晶のポケット(crystal.js の #crysPocket)、ほかの都市は
+     きっかけ帳がたまるとそのポケット(stalk.js の #stalkPocket)になる。どちらも無いときは、このファイルの #mapPocket を出す(🎒は いつも1つだけ)。
+   ・中身: 「世界マップ」(いつも)。水晶とポケットは今までどおりで、その画面に「世界マップ」のボタンを足す(crystal.js / stalk.js から PKMAP を呼ぶ)。
+   ・世界マップ: 日本が真ん中の世界地図(陸の形は world/index.html の LAND をビルドで入れる)。旅の券(TRIP の tk。無ければスター券)の区間を順に線で結ぶ。
+     着いた区間は実線、これからの区間は点線。いまの都市は黄色い輪と「いま」。済んだ都市(世界マップの保存 kanpe-world-v1 の cleared)は赤いスタンプ。
+     乗り継ぎだけの空港(オークランド・ヘルシンキ)は小さい点で、スタンプは付けない。下に同じ順番の一覧(番号・都市・スタンプ/いま)。
+   ・曲: メインテーマ「This Is My Promise, Lulu」(tour/assets/song/song-theme.mp3・74.6秒)を くり返し。タイトルの曲(song-chant.mp3 =
+     Travel Together・音量0.2)ではない。開いたときに少しずつ大きく、閉じるときは少しずつ小さく(ピタッと止めない)。
+     鳴っているあいだは 地図の音楽と環境音(Snd.go)を止め、閉じたら元の音に戻す。音オフ(kd_snd=off)なら鳴らさない。タブが見えないあいだは止める。
+   ・保存データには何も書かない(読むだけ)。通信しない。絵の素材は使わない(線と丸と文字だけ)。 */
+var PKMAP=(function(){
+ var LAND=/*PKLAND*/'';
+ var SONGF=(typeof ARTBASE==='string'?ARTBASE:'assets/art/').replace(/art\/$/,'song/')+'song-theme.mp3',VOL=.55;
+ var TRANSIT={AKL:1,HEL:1};
+ var X0=-30,VW=360,Y0=-78,VH=130;   /* 経度 -30〜330(日本が真ん中)。緯度 78N〜52S */
+ var OV=null,AU=null,FT=null,HOLD=false,WANT,HASW=false;
+ function $(id){return document.getElementById(id)}
+ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+ function W(){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');return w&&typeof w==='object'?w:{}}catch(e){return {}}}
+ function sndOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
+ function tk(){try{var s=TRIP.state();return s&&s.tk&&TRIP.LEGS[s.tk]?s.tk:'star'}catch(e){return 'star'}}
+ /* 旅の順番: [{code,id,n,lon,lat,tr(乗り継ぎ),last(羽田に帰る)}] と、区間ごとの着いた印 */
+ function route(){var L=TRIP.LEGS[tk()]||[],out=[],st=null;try{st=TRIP.state()}catch(e){}
+  var lg=(st&&Array.isArray(st.legs))?st.legs:[];
+  function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:!!TRANSIT[c],last:i===L.length}}
+  if(L.length)out.push(stop(L[0][0],0));
+  L.forEach(function(l,i){out.push(stop(l[1],i+1))});
+  var landed=L.map(function(l,i){var g=lg.filter(function(x){return x&&x.i===i})[0];return !!(g&&g.l)});
+  var dm=demo();if(dm>=0)landed=L.map(function(l,i){return i<dm});
+  return {s:out,landed:landed}}
+ /* 点検モードだけの見本(?check=1&pkdemo=N): 保存を変えずに「N区間 着いた・その都市まで済み・いまはN番目の都市」で描く(スクリーンショット用) */
+ function demo(){try{if(!window.__CHK)return -1;var m=/[?&]pkdemo=(\d{1,2})/.exec(location.search);return m?Math.min(16,+m[1]):-1}catch(e){return -1}}
+ function px(lon){var x=lon;if(x<X0)x+=360;return x}
+ function NSv(t,a,p){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+ function stamp(g,x,y,r,i){var s=NSv('g',{'class':'pkm-stamp',transform:'rotate('+(((i*37)%24)-12)+' '+x+' '+y+')'},g);
+  NSv('circle',{cx:x,cy:y,r:r+1.6,fill:'none',stroke:'#d23a2e','stroke-width':.9,opacity:.95},s);
+  NSv('circle',{cx:x,cy:y,r:r+.5,fill:'none',stroke:'#d23a2e','stroke-width':.35,'stroke-dasharray':'.8 .6',opacity:.85},s);
+  NSv('rect',{x:x-.8,y:y-r-3,width:1.6,height:1.6,fill:'#d23a2e',transform:'rotate(45 '+x+' '+(y-r-2.2)+')'},s);return s}
+ function css(){if($('pkmCss'))return;var s=el('style');s.id='pkmCss';s.textContent=
+  '.pkmov{position:fixed;inset:0;z-index:10060;background:rgba(10,16,34,.82);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}'+
+  '.pkmbox{background:#f4f1e8;color:#1d2a4d;border:3px solid #1d2a4d;border-radius:8px;box-shadow:0 0 0 3px #f4f1e8,0 6px 18px rgba(0,0,0,.4);width:min(760px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:10px 12px;font-size:15px;line-height:1.5}'+
+  '.pkmbox h2{margin:0 0 6px;font-size:17px}.pkmbox .lu{margin:4px 0 8px;color:#7a5a00;font-weight:bold}'+
+  '.pkmscr{overflow-x:auto;overflow-y:hidden;border:2px solid #1d2a4d;border-radius:4px;background:#2a5b8c;-webkit-overflow-scrolling:touch}'+
+  '.pkmscr svg{display:block;height:min(52vh,380px);width:auto;aspect-ratio:'+VW+'/'+VH+'}'+
+  '.pkm-land{fill:#6aa84f;stroke:#2d7a2c;stroke-width:.5;stroke-linejoin:round}'+
+  '.pkmkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:13px}.pkmkey i{font-style:normal;display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}'+
+  '.pkmlist{list-style:none;margin:6px 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}'+
+  '.pkmlist li{border:1px solid #9aa3b8;border-radius:12px;padding:1px 8px;font-size:13px;background:#fff}'+
+  '.pkmlist li.done{border-color:#d23a2e;color:#a3261c}.pkmlist li.now{border:2px solid #e0a800;background:#fff6cf;font-weight:bold}.pkmlist li.tr{color:#7a8296;font-size:12px}'+
+  '.pkmbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pkmbs button{font:inherit;padding:8px 14px;border:2px solid #1d2a4d;border-radius:6px;background:#fff;color:#1d2a4d;cursor:pointer}'+
+  '.pkmbs button.main{background:#1d2a4d;color:#f4f1e8}'+
+  '@keyframes pkmPulse{0%{opacity:.95}50%{opacity:.35}100%{opacity:.95}}.pkm-now{animation:pkmPulse 1.4s ease-in-out infinite}';
+  document.head.appendChild(s)}
+ /* ---------- 曲(メインテーマ) ---------- */
+ function fade(to,ms,done){if(!AU){if(done)done();return}clearInterval(FT);var a=AU,from=a.volume,t0=Date.now();
+  FT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1){clearInterval(FT);FT=null;if(done)done()}},40)}
+ function songOn(){songOff(true);if(!sndOn())return false;
+  try{if(typeof CHANT!=='undefined'&&CHANT.has&&CHANT.has())CHANT.stop()}catch(e){}
+  hold(true);
+  var a=new Audio(SONGF);a.preload='auto';a.loop=true;a.volume=0;AU=a;
+  var p;try{p=a.play()}catch(e){p=null}
+  if(p&&p.catch)p.catch(function(){if(AU===a){AU=null;hold(false)}});
+  fade(VOL,700);return true}
+ function songOff(now){var a=AU;if(!a){hold(false);return}
+  function end(){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}if(AU===a)AU=null;hold(false)}
+  if(now){clearInterval(FT);AU=null;try{a.pause()}catch(e){}end();return}
+  fade(0,450,end)}
+ /* 地図の音楽と環境音: 開いているあいだは止め、閉じたら最後に頼まれた音へ戻す */
+ var G0=null;
+ function wrapSnd(){if(G0||typeof Snd==='undefined'||!Snd||typeof Snd.go!=='function')return;G0=Snd.go;
+  Snd.go=function(k){WANT=k;HASW=true;if(HOLD)return;return G0.call(Snd,k)}}
+ function hold(on){if(on===HOLD)return;HOLD=on;if(!G0)return;try{if(on)G0.call(Snd,null);else if(HASW)G0.call(Snd,WANT)}catch(e){}}
+ document.addEventListener('visibilitychange',function(){if(!AU)return;try{if(document.hidden)AU.pause();else{var p=AU.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}});
+ /* ---------- 世界マップ ---------- */
+ function close(){songOff(false);if(OV){try{OV.parentNode.removeChild(OV)}catch(e){}}OV=null;sync()}
+ function draw(){
+  var R=route(),w=W(),at=w.at||'',cl=w.cleared&&typeof w.cleared==='object'?w.cleared:{};
+  var dm=demo();if(dm>=0){cl={};R.s.forEach(function(p,i){if(i<dm&&i>0)cl[p.id]=1});at=(R.s[dm]||{}).id||at;if(R.s[dm]&&R.s[dm].tr)at=(R.s[dm+1]||{}).id||at}
+  var s=NSv('svg',{viewBox:X0+' '+Y0+' '+VW+' '+VH,role:'img','aria-label':'世界一周のルート',preserveAspectRatio:'xMidYMid meet'});
+  /* 海の目安の線(経度30度・緯度30度ごと) */
+  var gr=NSv('g',{stroke:'#3d70a3','stroke-width':.25},s);
+  for(var gx=0;gx<=330;gx+=30)NSv('line',{x1:gx,y1:Y0,x2:gx,y2:Y0+VH},gr);
+  for(var gy=-60;gy<=30;gy+=30)NSv('line',{x1:X0,y1:gy,x2:X0+VW,y2:gy},gr);
+  /* 陸(2つ並べて、日本が真ん中の窓で切る) */
+  var lg=NSv('g',{},s);lg.innerHTML='<g class="pkm-land">'+LAND+'</g><g class="pkm-land" transform="translate(360 0)">'+LAND+'</g>';
+  try{[].forEach.call(lg.querySelectorAll('polygon'),function(p){p.removeAttribute('class')})}catch(e){}
+  /* 道 */
+  var rg=NSv('g',{fill:'none','stroke-linecap':'round'},s),S2=R.s;
+  for(var i=0;i+1<S2.length;i++){var a=S2[i],b=S2[i+1],x1=px(a.lon),y1=-a.lat,x2=px(b.lon),y2=-b.lat,on=R.landed[i];
+   var st={stroke:on?'#ffd23f':'#ffffff','stroke-width':on?1.3:.8,opacity:on?1:.85};if(!on)st['stroke-dasharray']='2 1.6';
+   function seg(ax,ay,bx,by){var mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,ln=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(10,ln*.18),cx=mx,cy=my-k;
+    var o={d:'M'+ax.toFixed(2)+' '+ay.toFixed(2)+' Q'+cx.toFixed(2)+' '+cy.toFixed(2)+' '+bx.toFixed(2)+' '+by.toFixed(2)};for(var q in st)o[q]=st[q];return NSv('path',o,rg)}
+   if(Math.abs(x2-x1)>180){   /* 窓の端をまたぐ区間(大西洋): 左の端へ出て、右の端から入る */
+    var x2b=x2>x1?x2-360:x2+360,x1b=x1>x2?x1-360:x1+360;seg(x1,y1,x2b,y2);seg(x1b,y1,x2,y2)}
+   else seg(x1,y1,x2,y2)}
+  /* 大西洋で地図の端をまたぐ所: 行き先の札(右の端=ヨーロッパへ、左の端=アメリカへ) */
+  [[X0+VW-1.5,-54,'end','ヨーロッパへ ▶'],[X0+1.5,-26,'start','◀ アメリカへ']].forEach(function(e){var t=NSv('text',{x:e[0],y:e[1],'font-size':3.6,'text-anchor':e[2],fill:'#e8f0fa',stroke:'#1d2a4d','stroke-width':.9,'paint-order':'stroke','class':'pkm-edge'},s);t.textContent=e[3]});
+  /* 都市 */
+  var cg=NSv('g',{},s),nowXY=null,seen={};
+  S2.forEach(function(p,i){if(seen[p.code]&&!p.last)return;var x=px(p.lon),y=-p.lat,id=p.id;
+   if(p.last)return;   /* 帰りの羽田は はじめの羽田と同じ点 */
+   seen[p.code]=1;
+   if(p.tr){NSv('circle',{cx:x,cy:y,r:.9,fill:'#ffffff',stroke:'#1d2a4d','stroke-width':.3},cg);return}
+   var done=p.code!=='HND'&&!!cl[id],now=at===id;
+   NSv('circle',{cx:x,cy:y,r:1.7,fill:done?'#ffeee8':'#ffffff',stroke:'#1d2a4d','stroke-width':.45},cg);
+   if(done)stamp(cg,x,y,1.7,i);
+   if(now){nowXY=[x,y];NSv('circle',{'class':'pkm-now',cx:x,cy:y,r:3.6,fill:'none',stroke:'#ffd23f','stroke-width':1.1},cg)}
+   var lb=NSv('text',{x:x+(p.code==='HND'?2.6:0),y:y+(p.lat<-20?6.6:-3.4),'font-size':now?4.8:4.2,'font-weight':now?'bold':'normal','text-anchor':p.code==='HND'?'start':'middle',fill:'#ffffff',stroke:'#1d2a4d','stroke-width':1,'paint-order':'stroke','data-c':p.code},cg);
+   lb.textContent=(now?'いま ':'')+p.n+(p.code==='HND'?'(スタート)':'')});
+  return {svg:s,now:nowXY,R:R,at:at,cl:cl}}
+ /* 札の置き場所 [横, 縦, 寄せ]。ヨーロッパは都市が近いので、1つずつ重ならない向きに決めておく(単位は経度・緯度の1度) */
+ var LBL={HND:[2.6,1.4,'start'],NBO:[0,7,'middle'],DOH:[3.6,4.6,'start'],RVN:[0,-3.6,'middle'],ATH:[3,1.4,'start'],FCO:[-2.4,2.2,'end'],
+  ZRH:[2.4,3.4,'start'],FRA:[2.4,-1.6,'start'],LON:[3,-3.2,'end'],LIS:[0,6.2,'middle'],JFK:[0,-3.6,'middle'],HNL:[0,-3.6,'middle'],
+  SYD:[0,6.4,'middle'],SIN:[0,6.2,'middle'],BKK:[0,-3.6,'middle']};
+ function nudge(svg){try{[].forEach.call(svg.querySelectorAll('text[data-c]'),function(t){var c=t.getAttribute('data-c'),L=LBL[c];
+   if(L){var a=TRIP.AIRP[c],x=px(a.lon),y=-a.lat;t.setAttribute('x',(x+L[0]).toFixed(2));t.setAttribute('y',(y+L[1]).toFixed(2));t.setAttribute('text-anchor',L[2])}})}catch(e){}}
+ function open(){close();css();wrapSnd();
+  var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
+  b.appendChild(el('h2','','🗺 世界マップ'));
+  var D=draw(),here='';D.R.s.forEach(function(p){if(p.id===D.at)here=p.n});
+  var nDone=0,nAll=0,seen={};D.R.s.forEach(function(p){if(p.tr||p.last||p.code==='HND'||seen[p.code])return;seen[p.code]=1;nAll++;if(D.cl[p.id])nDone++});
+  b.appendChild(el('p','lu','ルル「'+(here?'いまは '+here+' だよ。':'世界一周の道だよ。')+(nDone?'スタンプは '+nDone+'こ。':'')+'」'));
+  var sc=el('div','pkmscr');nudge(D.svg);sc.appendChild(D.svg);b.appendChild(sc);
+  var k=el('div','pkmkey');
+  [['#ffd23f','いま いる都市(黄色い輪)'],['#d23a2e','赤いスタンプ = 済んだ都市'],['#ffffff','点線 = これからの道']].forEach(function(r){var sp=el('span');var i=el('i');i.style.background=r[0];i.style.border='1px solid #1d2a4d';sp.appendChild(i);sp.appendChild(document.createTextNode(r[1]));k.appendChild(sp)});
+  b.appendChild(k);
+  var ul=el('ol','pkmlist'),num=0,seen2={};
+  D.R.s.forEach(function(p){if(seen2[p.code]&&!p.last)return;seen2[p.code]=1;var li=el('li');
+   if(p.tr){li.className='tr';li.textContent='(乗り継ぎ '+p.n+')';ul.appendChild(li);return}
+   num++;var done=p.code!=='HND'&&!!D.cl[p.id],now=!p.last&&D.at===p.id;
+   li.className=(done?'done':'')+(now?' now':'');li.textContent=num+' '+p.n+(p.last?'(ゴール)':p.code==='HND'?'(スタート)':'')+(now?' ← いま':done?' 済':'');ul.appendChild(li)});
+  b.appendChild(ul);
+  var bs=el('div','pkmbs'),x=el('button','main','とじる');x.type='button';x.addEventListener('click',close);bs.appendChild(x);b.appendChild(bs);
+  o.addEventListener('click',function(e){if(e.target===o)close()});
+  document.body.appendChild(o);
+  /* いまの都市が見えるところまで横にずらす */
+  try{if(D.now){var r=sc.scrollWidth/VW;sc.scrollLeft=Math.max(0,(D.now[0]-X0)*r-sc.clientWidth/2)}}catch(e){}
+  songOn();sync();return o}
+ /* ---------- ポケットの中(どの都市でも「世界マップ」。ほかの持ち物は呼ぶ側が足す) ---------- */
+ function menu(items){close();css();var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
+  b.appendChild(el('h2','','ルルのポケット'));b.appendChild(el('p','lu','ルル「なにを 出す？」'));
+  var bs=el('div','pkmbs'),m=el('button','main','🗺 世界マップ');m.type='button';m.addEventListener('click',function(){open()});bs.appendChild(m);
+  (items||[]).forEach(function(it){var x=el('button','',it.t);x.type='button';x.addEventListener('click',function(){close();it.f()});bs.appendChild(x)});
+  var c=el('button','','とじる');c.type='button';c.addEventListener('click',close);bs.appendChild(c);b.appendChild(bs);
+  o.addEventListener('click',function(e){if(e.target===o)close()});document.body.appendChild(o);return o}
+ /* ---------- 地図の 🎒(水晶・きっかけ帳のポケットが無いときだけ) ---------- */
+ function sync(){try{var m=$('mapPocket'),other=$('crysPocket')||$('stalkPocket');
+  if(other){if(m&&m.parentNode)m.parentNode.removeChild(m);return}
+  if(m&&m.isConnected)return;var ref=$('sndBtn');if(!ref||!ref.parentNode)return;
+  m=el('button','btn sub','🎒');m.id='mapPocket';m.type='button';m.setAttribute('aria-label','ルルのポケット');
+  m.addEventListener('click',function(){menu([])});ref.parentNode.insertBefore(m,ref)}catch(e){}}
+ function init(){wrapSnd();sync();setInterval(sync,700);
+  if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{sync()}catch(e){}return r}}}
+ return {init:init,open:open,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
+})();
+try{window.PKMAP=PKMAP}catch(e){}   /* 水晶(crystal.js)・きっかけ帳(stalk.js)・恒常テストから呼ぶ(ページの部品は関数の中にあるので、窓に置く) */
+try{PKMAP.init()}catch(e){}
