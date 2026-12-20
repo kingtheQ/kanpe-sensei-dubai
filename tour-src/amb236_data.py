@@ -188,6 +188,13 @@ def _apt_amb():
             continue
         _bg = dict((s['id'], s['bg']) for s in _m.scenes())
         for _p in _m.PLACES:
+            if _p['id'] in getattr(_a, 'MERGE', {}):   # 2026-12-20: 出発前の出来事は地図の丸にせず、起きる場所(into)の▶へ。音はその場所の音
+                _into = _a.MERGE[_p['id']]['into']
+                for _v in _p['v']:
+                    _b = _bg.get(_v)
+                    if _b in PLACE and (_into, _b) not in PLACE_BG:
+                        PLACE_BG[(_into, _b)] = PLACE[_b]
+                continue
             _first = None
             for _v in _p['v']:
                 _b = _bg.get(_v)

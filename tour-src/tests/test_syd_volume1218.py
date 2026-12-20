@@ -172,9 +172,9 @@ chk('8 寄り道5か所(13場面)は branch で、親が自分より前にある
 chk('8 寄り道の親は必須の場所', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWP))
 chk('8 PAGES に opt がある', 'opt' in onemap_data.PAGES['sydney'][0][1])
 old = {'simmig1': (40, 71), 'simmig2': (32, 67.5), 'squar': (27, 72.5), 'strain': (35, 76.5), 'scafe': (57, 59.5), 'sshop': (47, 60.5), 'shotel': (53, 63),
-       'scheck': (47, 70.5), 'sexit': (54, 74), 'sgate': (46.3, 76.3), 'sydschool': (57.0, 52.5), 'sydapt1': (32, 90), 'sydapt2': (70, 70)}
+       'scheck': (47, 70.5), 'sexit': (54, 74), 'sgate': (46.3, 76.3), 'sydschool': (57.0, 52.5), 'sydapt1': (32, 90)}
 chk('8 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()), [(k, byid[k]['x'], byid[k]['y']) for k in old if (byid[k]['x'], byid[k]['y']) != old[k]])
-xs = [s['x'] for s in sp]; ys = [s['y'] for s in sp]
+xs = [s['x'] for s in sp] + [q[0] for q in onemap_data.EXT.get('sydney', [])]; ys = [s['y'] for s in sp] + [q[1] for q in onemap_data.EXT.get('sydney', [])]   # 2026-12-20: 丸をなくした出発前の出来事も、地図の枠(EXT)に入る
 chk('8 地図を広げない(丸の範囲は増量前と同じ x 27〜70・y 52.5〜90。広げると縦持ちの地図が縮む)', (min(xs), max(xs), min(ys), max(ys)) == (27, 70, 52.5, 90), (min(xs), max(xs), min(ys), max(ys)))
 chk('8 寄り道の座標はすべて「推定」と注記', all(byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
 near = [(a, c) for a in NEWP for c in order if a != c and math.hypot((byid[a]['x'] - byid[c]['x']) * 9.2, (byid[a]['y'] - byid[c]['y']) * 16.1) < 75]

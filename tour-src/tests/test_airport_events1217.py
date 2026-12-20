@@ -64,7 +64,11 @@ for c in CITIES:
     chk(tag + '(3) 場所の場面 = 台本の4場面', sorted(vs) == sorted(ids), vs)
     pg = PAGE[c]
     for p in pl:
-        chk(tag + '(3) %s: id が重ならない・親が地図にある・地図に点がある' % p['id'], p['id'] not in seen_places and p['parent'] in spots[pg] and p['id'] in spots[pg] and spots[pg][p['id']].get('branch') == p['parent'], (p['id'], p['parent']))
+        if p['id'] in apt_data.MERGE:   # 2026-12-20 キング「地図の項目は全部行ける場所だけ」: 出発前の出来事は丸にせず、起きる場所の▶へ
+            into = apt_data.MERGE[p['id']]['into']
+            chk(tag + '(3) %s: 地図に丸がなく、出来事は場所 %s(地図にある)の▶に入る' % (p['id'], into), p['id'] not in seen_places and p['id'] not in spots[pg] and into in spots[pg], (p['id'], into))
+        else:
+            chk(tag + '(3) %s: id が重ならない・親が地図にある・地図に点がある' % p['id'], p['id'] not in seen_places and p['parent'] in spots[pg] and p['id'] in spots[pg] and spots[pg][p['id']].get('branch') == p['parent'], (p['id'], p['parent']))
         seen_places.add(p['id'])
     # 絵(既存のキーだけ)
     ok_art = True; why = []

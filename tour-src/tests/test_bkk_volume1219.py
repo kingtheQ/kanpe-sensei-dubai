@@ -191,9 +191,9 @@ chk('8 寄り道の親は必須の場所', all(byid[byid[k]['branch']].get('bran
 chk('8 空港の寄り道の親は空港の場所(到着=タクシー・空港電車、出発=チェックイン)', byid['kgrab']['branch'] == 'ktaxi' and byid['kdep']['branch'] in ('kdtax', 'kdcheck', 'kdgate'))
 chk('8 PAGES に opt がある', 'opt' in onemap_data.PAGES['bangkok'][0][1])
 old = {'kimm1': (83, 36), 'kimm2': (74, 40), 'ktaxi': (74, 48), 'kpier': (44, 22.5), 'kcafe': (49, 28), 'khotel': (37, 31.5), 'kdtax': (83, 20), 'kdcheck': (74, 24), 'kdgate': (83, 28),
-       'bkkschool': (49.0, 35.0), 'bkkapt1': (70, 50), 'bkkapt2': (70, 88)}
+       'bkkschool': (49.0, 35.0), 'bkkapt1': (70, 50)}
 chk('8 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()), [(k, byid[k]['x'], byid[k]['y']) for k in old if (byid[k]['x'], byid[k]['y']) != old[k]])
-xs = [s['x'] for s in sp]; ys = [s['y'] for s in sp]
+xs = [s['x'] for s in sp] + [q[0] for q in onemap_data.EXT.get('bangkok', [])]; ys = [s['y'] for s in sp] + [q[1] for q in onemap_data.EXT.get('bangkok', [])]   # 2026-12-20: 丸をなくした出発前の出来事も、地図の枠(EXT)に入る
 chk('8 地図を広げない(丸の範囲は増量前と同じ x 37〜83・y 20〜88。広げると縦持ちの地図が縮む)', (min(xs), max(xs), min(ys), max(ys)) == (37, 83, 20, 88), (min(xs), max(xs), min(ys), max(ys)))
 chk('8 寄り道の座標はすべて「推定」と注記', all(byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
 near = [(a, c) for a in NEWP for c in order if a != c and math.hypot((byid[a]['x'] - byid[c]['x']) * 9.2, (byid[a]['y'] - byid[c]['y']) * 16.1) < 75]
@@ -204,7 +204,7 @@ def wet(k):
     x, y = byid[k]['x'], byid[k]['y']
     return any(b_ > r_ + 15 and b_ > g_ for r_, g_, b_ in [im.getpixel((min(W - 1, int((x + dx) * W / 100)), min(H - 1, int((y + dy) * H / 100)))) for dx in (-2, 0, 2) for dy in (-1.5, 0, 1.5)])
 chk('8 寄り道の丸を川の上に置かない(地図の絵の色で確かめる)', not [k for k in NEWP if wet(k)], [k for k in NEWP if wet(k)])
-chk('8 寄り道の丸は空港の寄り道(bkkapt1・bkkapt2)のあとに足す', all(order.index(k) > order.index('bkkapt2') for k in NEWP))
+chk('8 寄り道の丸は空港の寄り道(bkkapt1。出発前の出来事 bkkapt2 は2026-12-20に搭乗口の▶へ統合して丸なし)のあとに足す', all(order.index(k) > order.index('bkkapt1') for k in NEWP) and 'bkkapt2' not in order)
 chk('8 チョム・アルンは寺めぐりの締め(ワット・ポー→王宮→大理石寺院→チョム・アルン→夜の川べり。seq=1)', re.search(r"place\('kwat'.*\['bkk_x_pho', 'bkk_x_palace', 'bkk_x_marble', 'bkk_x_chom_sunset', 'bkk_x_river_night'\], seq=1\)", b) is not None)
 chk('8 出発の寄り道の締めは鬼の像(像→鬼。seq=1)', re.search(r"place\('kdep'.*\['bkk_x_dep_ocean', 'bkk_x_dep_farewell'\], seq=1\)", b) is not None)
 # 新しい道が別の丸の下を通らない・新しい丸が前からの道の下に来ない(test_morning1214 の (B) と同じ式・6つの画面サイズ。前からある重なりは増量前と同じ数のまま)

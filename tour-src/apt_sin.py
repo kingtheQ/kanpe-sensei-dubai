@@ -13,7 +13,7 @@ PLACES = [
     dict(id='sinapt1', name='空港の食堂と電車', ico='🍜', side='arr', parent='sgmrt', x=56, y=40, anchor='チャンギ空港',
          tip=['屋台飯・MRT', '空港のお店と、街への行き方'],
          v=['sin_x_apt_foodstreet', 'sin_x_apt_mrt']),
-    dict(id='sinapt2', name='ジュエルで荷物', ico='🌧️', side='dep', parent='sggate', x=44, y=22, anchor='チャンギ空港',
+    dict(id='sinapt2', name='ジュエルのチェックイン', ico='🌧️', side='dep', parent='sggate', x=44, y=22, anchor='チャンギ空港',
          tip=['出発前に、手ぶらでジュエルへ', '荷物を預けて滝を見に行く'], v=['sin_x_apt_checkin', 'sin_x_apt_vortex'])]
 
 K.scene('foodstreet', '屋台の店員', 'sghawk', 'sg_hawk', ('sincheck', 'sg_hawk', 'sinhawk'),

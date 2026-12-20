@@ -28,7 +28,7 @@ res = {}
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     for vid, label in [('nyc_x_liberty_ferry', 'Sail past the statue'), ('nyc_x_liberty_island', 'Land on the island')]:
-        for mode in (0, 1, 2):
+        for mode in (0, 1):
             key = '%s_m%d' % (vid, mode); errs = []
             ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(init(mode))
             pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append('console:' + m.text[:160]) if m.type == 'error' else None)
@@ -62,8 +62,42 @@ with sync_playwright() as pw:
             res[key] = dict(menu_clicked=ok, done=done, last=st, errs=errs + pg.evaluate("()=>window.__errs"), timeline=tl)
             print(key, 'done=%s' % done, 'last=', json.dumps(st, ensure_ascii=False), 'errs=', errs[:5], flush=True)
             ctx.close()
+    # ゴスペル: 会話のあと歌の▶が出て、曲を選ぶと歌詞が色づけされる
+    ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(init(0)); pg = ctx.new_page(); gerr = []
+    pg.on('pageerror', lambda e: gerr.append(str(e)[:160])); pg.route(re.compile(r'/tour/newyork/(index\.html)?(\?.*)?$'), hooked)
+    pg.goto(base + '/tour/newyork/index.html?check=1'); pg.wait_for_timeout(1500)
+    pg.evaluate("()=>{__T.save.seen={};__T.startVid(__T.PBY.nygospel,'nyc_x_gospel',null)}"); pg.wait_for_timeout(1200)
+    try: pg.click('.btn.go', timeout=2500)
+    except Exception: pass
+    gm = None
+    for i in range(600):
+        pg.wait_for_timeout(100)
+        if pg.evaluate("()=>document.querySelectorAll('.jcard').length"): pg.evaluate("()=>document.querySelectorAll('.jcard')[0].click()")
+        gm = pg.evaluate("()=>[].map.call(document.querySelectorAll('button.dq'),function(b){return b.textContent})")
+        if gm and any('Saints' in x for x in gm): break
+    pg.screenshot(path=os.path.join(OUT, 'gospel_menu.png'))
+    pg.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('button.dq'),function(x){return x.textContent.indexOf('Amazing')>=0})[0];if(b)b.click()}")
+    pg.wait_for_timeout(9000); pg.screenshot(path=os.path.join(OUT, 'gospel_sing.png'))
+    gs = pg.evaluate("()=>({on:document.querySelectorAll('#msgText .g12w.on').length,words:document.querySelectorAll('#msgText .g12w').length,msg:document.getElementById('msgText').textContent.slice(0,60),stop:!!document.getElementById('gos1220stop')})")
+    res['gospel'] = dict(done=bool(gm), last=dict(who='', msg=str(gm), cue=json.dumps(gs, ensure_ascii=False), btn=[]), errs=gerr, timeline=[])
+    ctx.close()
+    # 統合した出発の▶(アテネの搭乗口・ニューヨークのチェックイン)
+    for page, pid in [('athens', 'agate'), ('newyork', 'nyticket'), ('doha', 'dgate')]:
+        ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(init(0)); pg = ctx.new_page(); herr = []
+        pg.on('pageerror', lambda e: herr.append(str(e)[:160])); pg.route(re.compile(r'/tour/%s/(index\.html)?(\?.*)?$' % page), hooked)
+        pg.goto(base + '/tour/%s/index.html?check=1' % page); pg.wait_for_timeout(1500)
+        pg.evaluate("(p)=>{__T.enterHub(__T.PBY[p])}", pid); pg.wait_for_timeout(1200)
+        pg.screenshot(path=os.path.join(OUT, 'hub_%s.png' % pid))
+        hm = pg.evaluate("()=>[].map.call(document.querySelectorAll('button.dq'),function(b){return b.textContent})")
+        res['hub_' + pid] = dict(done=len(hm) >= 3, last=dict(who='', msg=str(hm), cue=pg.evaluate("()=>document.getElementById('msgText').textContent"), btn=[]), errs=herr, timeline=[])
+        ctx.close()
     br.close()
 json.dump(res, open(os.path.join(OUT, 'diag.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+# CI のログには最後の15行しか残らないので、1件1行にまとめる
 for k, v in res.items():
-    print('==', k, 'done', v['done'])
-    for s in v['timeline']: print('   ', json.dumps(s, ensure_ascii=False))
+    seq = []
+    for st in v['timeline']:
+        x = '%s%s' % (st['ti'], st['ph'][:3])
+        if not seq or seq[-1] != x: seq.append(x)
+    L = v['last']
+    print('SUM', k, 'done=%s' % v['done'], 'seq=' + '>'.join(seq[-14:]), '| last who=%s msg=%s cue=%s btn=%s errs=%s' % (L['who'], L['msg'][:50], L['cue'][:50], L['btn'][:3], v['errs'][:2]))

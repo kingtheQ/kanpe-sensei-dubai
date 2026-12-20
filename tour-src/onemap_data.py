@@ -250,6 +250,7 @@ _hub_via()
 
 # 札を外側(右/左)に出すため、表示の窓をその分(画像の幅の%)広げる地図
 PAD = {}
+EXT = {}   # 都市 → 地図の枠に入れるだけの点([x%, y%])。丸は描かない
 
 # ページ → 地図の並び。modes はその地図に入る MODE(タブ)。spots の順は物語順
 PAGES = {
@@ -277,6 +278,7 @@ def config(page, modes_of):
         m = {'k': city, 'hub': HUB.get(city), 'img': city + '-map-bg-v1.png', 'city': CITY[city][0], 'wx': CITY[city][1], 'modes': modes, 'spots': sp,
              'nm': {'x': nb[0], 'y': nb[1], 'w': nb[2], 'h': nb[3], 'bg': nb[4]}}
         m.update(PAD.get(city, {}))
+        if EXT.get(city): m['ext'] = EXT[city]   # 2026-12-20: 丸をなくした所も、地図の枠(見える範囲)には今までどおり入れる
         maps.append(m)
     return {'maps': maps}
 
@@ -286,6 +288,8 @@ import apt_data as _apt
 for _page in PAGES:
     for _city, _modes in PAGES[_page]:
         _sp = _apt.spots(_page)
+        _gone = _apt.gone_spots(_page)   # 2026-12-20: 出発前の出来事は丸にせず場所の▶へ(apt_data.MERGE)。地図の枠は丸があったときと同じにする
+        if _gone: EXT[_city] = [[g['x'], g['y']] for g in _gone]
         if _sp:
             _modes.insert(_modes.index('sch'), 'apt')   # 寄り道のタブ(MODES.apt は build.py の apt_patch が作る)
             SPOTS[_city] += [S(s['id'], s['x'], s['y'], s['anchor'], branch=s['branch'], via=s.get('via')) for s in _sp]

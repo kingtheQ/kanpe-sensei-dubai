@@ -156,9 +156,9 @@ k = byid.get('kpattaya')
 chk('7 地図にパタヤの丸がある(ホテルから枝分かれ・ホテルより後ろ・いちばん最後に足す)', k is not None and k.get('branch') == 'khotel' and order.index('khotel') < order.index('kpattaya') and order[-1] == 'kpattaya')
 chk('7 座標は「推定」と注記', k['anchor'][:2] == '推定')
 old = {'kimm1': (83, 36), 'kimm2': (74, 40), 'ktaxi': (74, 48), 'kpier': (44, 22.5), 'kcafe': (49, 28), 'khotel': (37, 31.5), 'kdtax': (83, 20), 'kdcheck': (74, 24), 'kdgate': (83, 28),
-       'bkkschool': (49.0, 35.0), 'bkkapt1': (70, 50), 'bkkapt2': (70, 88), 'kwat': (52, 20.5), 'kmassage': (38, 49), 'kganesha': (60, 66), 'kgrab': (82, 56), 'kdep': (56, 45)}
+       'bkkschool': (49.0, 35.0), 'bkkapt1': (70, 50), 'kwat': (52, 20.5), 'kmassage': (38, 49), 'kganesha': (60, 66), 'kgrab': (82, 56), 'kdep': (56, 45)}
 chk('7 前からの丸の位置は動かさない', all((byid[i]['x'], byid[i]['y']) == v for i, v in old.items()), [(i, byid[i]['x'], byid[i]['y']) for i in old if (byid[i]['x'], byid[i]['y']) != old[i]])
-xs = [s['x'] for s in sp]; ys = [s['y'] for s in sp]
+xs = [s['x'] for s in sp] + [q[0] for q in onemap_data.EXT.get('bangkok', [])]; ys = [s['y'] for s in sp] + [q[1] for q in onemap_data.EXT.get('bangkok', [])]   # 2026-12-20: 丸をなくした出発前の出来事も、地図の枠(EXT)に入る
 chk('7 地図を広げない(丸の範囲は x 37〜83・y 20〜88 のまま)', (min(xs), max(xs), min(ys), max(ys)) == (37, 83, 20, 88), (min(xs), max(xs), min(ys), max(ys)))
 near = [(c, round(math.hypot((k['x'] - byid[c]['x']) * 9.2, (k['y'] - byid[c]['y']) * 16.1))) for c in order if c != 'kpattaya' and math.hypot((k['x'] - byid[c]['x']) * 9.2, (k['y'] - byid[c]['y']) * 16.1) < 75]
 chk('7 パタヤの丸はほかの丸から離す(地図の絵の上で75px以上)', not near, near)
@@ -178,7 +178,7 @@ def unders(sp):
         segs.append((order.index(a_['id']), j, ns['curve'](ns['seg_pts'](pos[a_['id']], pos[b_['id']], j - 1, rd_, b_.get('via') if bp >= 0 else a_.get('via')))))
     out = set()
     for (w, h) in [(320, 538), (350, 742), (390, 700), (430, 800), (768, 900), (1280, 720)]:
-        r_ = 15 * ns['view_k'](list(pos.values()), w, h, 'bangkok')
+        r_ = 15 * ns['view_k'](list(pos.values()) + [(q[0] * 920 / 100, q[1] * 1610 / 100) for q in onemap_data.EXT.get('bangkok', [])], w, h, 'bangkok')   # 2026-12-20: 地図の枠は丸をなくした所(EXT)も入れて決まる(onemap.js の view)
         for ia, ib, P in segs:
             for q, sid in enumerate(order):
                 if q in (ia, ib): continue

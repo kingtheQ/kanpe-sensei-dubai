@@ -201,6 +201,7 @@ var OM198=(function(){
   /* スポットの範囲(札の分だけ横に余白) */
   var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   st.spots.forEach(function(s){x0=Math.min(x0,s.X);x1=Math.max(x1,s.X);y0=Math.min(y0,s.Y);y1=Math.max(y1,s.Y)});
+  if(st.m&&st.m.ext)st.m.ext.forEach(function(q){var X=q[0]*IW/100,Y=q[1]*IH/100;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)});   /* 2026-12-20: 丸をなくした所(出発前の出来事)も、地図の枠には今までどおり入れる */
   if(x0>x1){x0=0;x1=IW;y0=0;y1=IH}
   var k0=cw/w,mx=(PX.R+14)*k0;   /* 横はマーカー＋14px、上は天気のチップの分、下は2人の分を空ける */
   var top=46+(wait210()?20:0);   /* 210: チップが2段(出発できる時刻)のあいだは、その分だけ上を空ける */
