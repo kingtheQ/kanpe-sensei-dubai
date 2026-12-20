@@ -7,7 +7,8 @@
 import os, sys, json
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from zurfra1217_lib import serve, hooked, open_scene, press_go, grab, box, ROOT
+from zurfra1217_lib import serve, hooked, open_scene, press_go, grab, box, ROOT, INIT
+import re
 from PIL import Image, ImageDraw
 import numpy as np
 sys.path.insert(0, os.path.join(ROOT, 'tour-src', 'art'))
@@ -38,8 +39,15 @@ srv, base = serve()
 shots = []
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
-    def run(v, pre, post, lab, setup=None, extra=None):
-        ctx, pg, r = open_scene(br, base, 'singapore', v)
+    def open2(v, tod=None):
+        if not tod: return open_scene(br, base, 'singapore', v)
+        ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT + "window.__TODFORCE='%s';" % tod)   # 時間帯をしぼる(チェックモードの TOD の force)
+        pg = ctx.new_page(); pg.route(re.compile(r'/tour/singapore/index\.html(\?.*)?$'), hooked)
+        pg.goto(base + '/tour/singapore/index.html?check=1'); pg.wait_for_timeout(900)
+        r = pg.evaluate("(v)=>{var T=window.__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});if(!pl)return null;T.startVid(pl,v,'ev');return pl.id}", v)
+        return ctx, pg, r
+    def run(v, pre, post, lab, setup=None, extra=None, tod=None):
+        ctx, pg, r = open2(v, tod)
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
         if not r: chk(v + ' に入れる', False); ctx.close(); return
         if setup: pg.evaluate(setup); pg.wait_for_timeout(300)
@@ -76,8 +84,9 @@ with sync_playwright() as pw:
     for ti, pick, want in [(1, None, 'gvroom2'), (2, None, 'gvroom3'), (3, 'two', 'gvroom2'), (3, 'three', 'gvroom3')]:
         run('sin_hotel_rooms', None, want, 'rooms_t%d%s' % (ti, '_' + pick if pick else ''), extra="__T.G.ti=%d;%s" % (ti, ("__T.G.scene.pick='%s'" % pick) if pick else ''))
     # マーライオンの夜(夕景の絵)
-    run('sin_street1', None, 'sinstreet', 'street1_night', setup="TOD.set('n')")
-    run('sin_bay_pose', None, 'sinstreet', 'pose_evening', setup="TOD.set('e')")
+    run('sin_street1', None, 'sinstreet', 'street1_night', tod='n')
+    run('sin_bay_pose', None, 'sinstreet', 'pose_evening', tod='e')
+    run('sin_street1', None, 'gvmerl1', 'street1_morning', tod='m')
     # ジュエルの滝: 2つの時刻で滝の色が違う(時間で色が変わる)
     ctx, pg, r = open_scene(br, base, 'singapore', 'sin_x_dep_jewel'); pg.wait_for_timeout(1500); press_go(pg); pg.wait_for_timeout(1500)
     cols = []
@@ -98,4 +107,11 @@ for k in range(0, len(shots), 12):
     S.save(os.path.join(OUT, 'contact-%02d.jpg' % (k // 12 + 1)), quality=88)
 for lab, im in shots: im.save(os.path.join(OUT, lab + '.png'))
 print(len(shots), 'shots ->', OUT)
+# DEBUG-B64(作業用の枝だけ): 写した絵をログに出す
+import base64, io
+for lab, im in shots:
+    bio = io.BytesIO(); im.resize((768, 480), Image.NEAREST).save(bio, 'JPEG', quality=80); b = base64.b64encode(bio.getvalue()).decode()
+    for i in range(0, len(b), 60000): print('B64 %s %d %s' % (lab, i // 60000, b[i:i + 60000]))
+print('B64END', json.dumps(rec, ensure_ascii=False)[:60000])
+bad.append('DEBUG-B64')
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)
