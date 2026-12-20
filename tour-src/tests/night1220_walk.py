@@ -103,6 +103,9 @@ def walk(br, v, plid):
                     if c not in rec['banned']: rec['banned'].append(c[:80])
             if st['ph'] == 'npc' and not got_turn and (st['ti'] or 0) >= 0:
                 pg.wait_for_timeout(700); rec['shots']['turn'] = shot(pg, v + '_1turn'); got_turn = True
+                rec['amb'] = pg.evaluate("()=>window.__AMB?{want:__AMB.want(),now:__AMB.now(),duck:__AMB.duck()}:null")
+            if st['ph'] == 'cue' and 'amb_cue' not in rec:
+                pg.wait_for_timeout(450); rec['amb_cue'] = pg.evaluate("()=>window.__AMB?{want:__AMB.want(),now:__AMB.now(),duck:__AMB.duck()}:null")
             if st['ph'] == 'cue':
                 cj = pg.evaluate("()=>{try{var T=__T.G.scene.turns[__T.G.ti];return [T.cueJp||'',T.npcJp||'']}catch(e){return ['','']}}")
                 pan = st['pan']
