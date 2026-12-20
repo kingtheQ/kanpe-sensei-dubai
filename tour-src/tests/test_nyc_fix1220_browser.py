@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
-"""タスク(2026-12-20) ニューヨークのフェリーで止まる件の調べ(一時的な調査用。test_ ではないので CI の本番の一覧には入らない)。
-地図の▶(自由の女神のハブ)から入り、3通りの聞き取り(カンペそのまま / 実機に近い小文字・句読点なし・everyday / 何も聞こえない)で最後まで進めるかを記録する。"""
+"""2026-12-20 ニューヨークの直しと地図の項目の、実ブラウザ(ヘッドレス)の恒常テスト。使い方: python3 -I -B tour-src/tests/test_nyc_fix1220_browser.py
+  F. 自由の女神の▶(地図のハブ)から「船で近くを通る」「島に上陸する」に入り、聞き取り2通り(カンペそのまま／実機に近い小文字・句読点なし・
+     every day を everyday と1語)で、5往復を最後まで進めて地図に戻る。フェリーの2番目の番(Free, all day, every day. Amazing.)は everyday でも全部合格
+  G. 教会の会話のあと、歌の▶(2曲＋Leave)が出て、曲を選ぶと歌詞が出て、いま歌う語が色づき、Stop がある
+  H. 出発前の出来事を入れた場所の▶(アテネの搭乗口・ニューヨークのチェックイン・ドーハのゲート)に、出来事の行がある
+音声認識は「カンペの語を返す」偽物に差しかえる(マイク・実機の聞こえ方は確認できない)。スクリーンショットは ci-results/diag1220/(CI の成果物)に残す。"""
 import os, re, sys, json, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -103,4 +107,23 @@ for k, v in res.items():
         x = '%s%s' % (st['ti'], st['ph'][:3])
         if not seq or seq[-1] != x: seq.append(x)
     L = v['last']
-    print('SUM', k, 'done=%s' % v['done'], 'seq=' + '>'.join(seq[-14:]), '| last who=%s msg=%s cue=%s btn=%s errs=%s' % (L['who'], L['msg'][:50], L['cue'][:50], L['btn'][:3], v['errs'][:2]))
+    print('SUM', k, 'done=%s' % v['done'], 'seq=' + '>'.join(seq[-14:]), '| last who=%s msg=%s cue=%s' % (L['who'], L['msg'][:50], L['cue'][:50]))
+ng = []
+def chk(name, ok, info=''):
+    if not ok: ng.append(name)
+    print(('OK  ' if ok else 'NG  ') + name + ('' if ok else ' ' + str(info)[:300]))
+for k in ['nyc_x_liberty_ferry_m0', 'nyc_x_liberty_ferry_m1', 'nyc_x_liberty_island_m0', 'nyc_x_liberty_island_m1']:
+    v = res[k]
+    pe = [e for e in v['errs'] if not e.startswith('console:')]
+    chk('F %s: 地図の▶から入り、最後まで進んで地図へ戻る(ページのエラーなし)' % k, v['menu_clicked'] and v['done'] and not pe, (v['last'], pe[:2]))
+fr = res['nyc_x_liberty_ferry_m1'].get('plog') or []
+t2 = [x for x in fr if 'everyday' in x]
+chk('F フェリーの2番目の番: 「everyday」と1語で聞こえても全部合格(6/6)', t2 and all(x.startswith('6/6') for x in t2), t2[:3])
+g = res['gospel']; gm = g['last']['msg']; gs = json.loads(g['last']['cue'])
+chk('G 教会の会話のあと、歌の▶(Amazing Grace・When the Saints Go Marching In・Leave)が出る', 'Amazing Grace' in gm and 'When the Saints Go Marching In' in gm and 'Leave' in gm and not g['errs'], (gm, g['errs']))
+chk('G 曲を選ぶと歌詞が出て、いま歌う語が色づき、Stop がある', gs.get('words', 0) >= 3 and gs.get('on') == 1 and gs.get('stop'), gs)
+for pid, lab in [('agate', 'Ask about the gate change'), ('nyticket', 'Ask the agent again'), ('dgate', 'Gate change')]:
+    h = res['hub_' + pid]
+    chk('H %s の▶に出来事の行(%s)がある' % (pid, lab), lab in h['last']['msg'] and not h['errs'], (h['last']['msg'], h['errs']))
+print('\n%s: %d 件の NG' % ('NG' if ng else 'ALL OK', len(ng)))
+sys.exit(1 if ng else 0)
