@@ -4,7 +4,7 @@ on:
   push:
     branches: [night1220-shots]
 permissions:
-  contents: read
+  contents: write
 jobs:
   walk:
     runs-on: ubuntu-24.04
@@ -13,8 +13,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {page: newyork, part: 1/1}
           - {page: tour, part: 1/4}
+          - {page: tour, part: 2/4}
+          - {page: tour, part: 3/4}
+          - {page: tour, part: 4/4}
+          - {page: doha, part: 1/1}
+          - {page: rovaniemi, part: 1/1}
+          - {page: athens, part: 1/1}
+          - {page: rome, part: 1/1}
+          - {page: zurich, part: 1/1}
+          - {page: frankfurt, part: 1/1}
+          - {page: london, part: 1/1}
+          - {page: lisbon, part: 1/1}
+          - {page: newyork, part: 1/1}
+          - {page: honolulu, part: 1/1}
+          - {page: sydney, part: 1/1}
+          - {page: singapore, part: 1/1}
+          - {page: bangkok, part: 1/1}
+          - {page: first10, part: 1/1}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,7 +57,16 @@ jobs:
         shell: bash
         run: |
           LIM=$(python3 -c "import json;print(json.load(open('tour-src/tests/night1220_cfg.json')).get('limit',0))")
-          python3 -I tour-src/tests/night1220_walk.py "${{ matrix.page }}" --part "${{ matrix.part }}" --limit "$LIM" --out night-out
+          if [ "${{ matrix.page }}" = first10 ]; then python3 -I tour-src/tests/night1220_first10.py --out night-out --mins 12; else
+          python3 -I tour-src/tests/night1220_walk.py "${{ matrix.page }}" --part "${{ matrix.part }}" --limit "$LIM" --out night-out; fi
+      - name: push results to a branch
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BR="night1220-out-${{ matrix.page }}-${{ strategy.job-index }}"
+          cd night-out && git init -q && git checkout -q -b "$BR" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -qm "night1220 out" && git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BR"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

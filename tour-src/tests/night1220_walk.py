@@ -49,9 +49,17 @@ STATE = """()=>{var T=window.__T||{},G=T.G||{},S=G.scene,p=document.getElementBy
 BANNED = re.compile('復習|テスト|測定')
 def jp(s): return bool(re.search(r'[\u3040-\u30ff\u3400-\u9fff]', s or ''))
 
+sys.path.insert(0, os.path.join(ROOT, 'tour-src')); sys.dont_write_bytecode = True
+import data as _data
+IDS = [x['id'] for x in _data.D]
+CODE = {'tour': ('nbo', 'hnd', 'sage', 'ticket', 'win', 'camp'), 'doha': ('doh',), 'rovaniemi': ('rvn',), 'athens': ('ath',), 'rome': ('rom',), 'zurich': ('zur',), 'frankfurt': ('fra',),
+        'london': ('lon',), 'lisbon': ('lis',), 'newyork': ('nyc',), 'honolulu': ('hnl', 'hon'), 'sydney': ('syd',), 'singapore': ('sin',), 'bangkok': ('bkk',)}[PAGE]
+def mine(v): return any(v.startswith(c + '_') or v.startswith('fr_' + c + '_') for c in CODE)
 def scene_list(pg):
-    return pg.evaluate("""()=>{var T=__T,out=[],seen={};Object.keys(T.PBY||{}).forEach(function(k){var p=T.PBY[k];(p.v||[]).forEach(function(v){if(!seen[v]){seen[v]=1;out.push([v,k])}})});
+    got = pg.evaluate("""()=>{var T=__T,out=[],seen={};Object.keys(T.PBY||{}).forEach(function(k){var p=T.PBY[k];(p.v||[]).forEach(function(v){if(!seen[v]){seen[v]=1;out.push([v,k])}})});
       Object.keys(T.DLG||{}).forEach(function(v){if(!seen[v]){seen[v]=1;out.push([v,null])}});return out}""")
+    ids = set(IDS)
+    return [x for x in got if mine(x[0]) and (x[0] in ids or x[1])]
 
 def open_page(br, w=430, h=900, check=True, extra=''):
     ctx = br.new_context(viewport={'width': w, 'height': h}); ctx.add_init_script(INIT)
@@ -80,7 +88,7 @@ def walk(br, v, plid):
         pg.wait_for_timeout(1600)
         rec['shots']['intro'] = shot(pg, v + '_0intro')
         t0 = time.time(); last_sig = None; last_t = time.time(); maxti = -1; got_turn = False; got_cue = False; nudge_i = 0
-        while time.time() - t0 < 110:
+        while time.time() - t0 < 150:
             pg.wait_for_timeout(120)
             try: st = pg.evaluate(STATE)
             except Exception as e: rec['errs'].append('eval:' + str(e)[:120]); break
@@ -117,6 +125,13 @@ def walk(br, v, plid):
                 after = [t for t in sp2[len(sp1):] + tr2[-4:] if pick[:20] and pick[:20].replace('*', '') in t.replace('*', '')]
                 rec['opts'].append(dict(ti=st['ti'], opts=opts, imgs=[d['img'] for d in st['dq']], read_before=read_before[:2], spoken_after=bool(after)))
                 last_t = time.time(); continue
+            if st['ph'] == 'words':
+                a = pg.evaluate("""()=>{try{var en=(document.querySelector('#panel .prompt .en')||{}).textContent||'';var ws=__T.G.scene.words||[],ans=null;
+                  for(var i=0;i<ws.length;i++)if(ws[i][0]===en){ans=ws[i][2];break}
+                  var bs=[].slice.call(document.querySelectorAll('#panel button')).filter(function(b){return b.offsetParent!==null});
+                  for(var j=0;j<bs.length;j++)if(ans&&bs[j].innerText.trim()===ans){bs[j].click();return 'ok'}
+                  if(bs.length){bs[0].click();return 'first'}return 'none'}catch(e){return 'err'}}""")
+                rec.setdefault('words', []).append(a); pg.wait_for_timeout(500); last_t = time.time(); continue
             if st['jc']:
                 pg.evaluate("()=>{var c=document.querySelectorAll('.jcard')[0];if(c)c.click()}"); last_t = time.time(); continue
             if st['go']:
