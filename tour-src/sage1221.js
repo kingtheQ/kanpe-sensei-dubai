@@ -17,6 +17,9 @@ function sptStyle(){
   +'body.pt1221 #sceneView .stage>canvas#sceneA,body.pt1221 #sceneView .stage>canvas#scene{visibility:hidden;position:absolute}'
   +'#spt1221{display:none}body.pt1221 #spt1221{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;image-rendering:crisp-edges}'
   +'body.pt1221 #sceneView{justify-content:flex-end}'
+  +'body.pt1221:not(.oath1221) #sceneView>#panel{order:-1;justify-content:flex-end}'
+  +'body.pt1221:not(.oath1221) #sceneView>#msg{margin-bottom:max(10px,env(safe-area-inset-bottom))}'
+  +'body.pt1221 #lead1221{background:rgba(8,10,30,.86);color:#fff;border-left-color:#ffd23f;padding:10px 12px;border-radius:6px;text-shadow:none}'
   +'body.pt1221 #sceneView>.win,body.pt1221 #sceneView>#panel{position:relative;z-index:2}'
   +'body.pt1221.ptfirst #exitBtn{display:none!important}'
   /* 旅立ちの誓い(sage_decl): キングが言う文は、巻物ふうの別枠に大きな文字(ほかの発音の英文と見た目を変える)。ルルのお手本はいつもの枠(#msg)。マイクはいつもの右下のまま */
@@ -74,4 +77,4 @@ function sptTick(){
  if(!want){if(body&&body.classList.contains('sage221'))sptImg();return}
  if(!sptCanvas())return;
  try{sptDraw()}catch(e){}}
-try{sptStyle();sptTick()}catch(e){}
+try{window.SPT=SPT;sptStyle();sptTick()}catch(e){}

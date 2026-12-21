@@ -72,7 +72,7 @@ function ticketSilent(pl,vid){
 function winAfter(S){var W=save.win,k=WSTEP[W.step];
  if(S&&S.d&&S.d.crys){var cc=G.evCont;G.evCont=null;if(cc)cc();else showMap();return}   /* 未来の声の水晶: 日本語のあとの英語の宣言(写し)。窓口の段(W.step・W.dd)は進めない */
  if(W.gh===2){W.gh=0;storeSave();winRun();return}
- if(S&&S.vid==='sage_decl'){W.dd=1;storeSave();oathDone1221();return}   /* 2026-12-21: 賢者の広間の旅立ちの誓いのあと → チケットセンターへ(窓口の段 W.step は進めない) */
+ if(S&&S.vid==='sage_decl'){W.dd=1;W.od=1;storeSave();oathDone1221();return}   /* 2026-12-21: 賢者の広間の旅立ちの誓いのあと → チケットセンターへ(窓口の段 W.step は進めない) */
  if(S&&S.vid==='win_explain'){W.ex=1;storeSave();pickRun(S);return}   /* 2026-12-21: 説明の最後に券を選ぶ */
 
  if(k==='win_decl')W.dd=1;
@@ -211,7 +211,7 @@ function revDlg(){DLG.sage_rev=DLG.sage_rev||{who:'Sage',story:0,bg:'sage',sp:'s
  DLG.pick221=DLG.pick221||{who:'Lulu',story:0,bg:'sage',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick',view:1}}   /* タスク221: チェックモードで賢者の広間のチケット選びだけを見る(選んでも記録は変えず、地図へ戻る) */
 revDlg();
 /* 券を選んでよいか: まだ発券前で、窓口の会話(宣言・説明・段)に入っていない人だけ。古いセーブで窓口の途中の人には出さない(券は従来どおりスター) */
-function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)return true;return !(W.step>0||W.dd||W.rr)}
+function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)return true;return !(W.step>0||(W.dd&&!W.od)||W.rr)}   /* 2026-12-21: 賢者の広間で誓いを読んだ人(od)は、誓いのあとチケットセンターで券を選ぶ */
 function pickDue(){var W=save.win;return pickOpen()&&!(W&&!W.done&&(W.tk==='star'||W.tk==='ow'))}
 function tkNow(){var W=save.win;return (W&&W.tk==='ow')?'ow':'star'}
 function revStart(){revPre(0);startVid(PBY.sage,'sage_rev','hub')}   /* タスク222: 1行目の声を先に作りはじめる */

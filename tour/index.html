@@ -7544,7 +7544,7 @@ function ticketSilent(pl,vid){
 function winAfter(S){var W=save.win,k=WSTEP[W.step];
  if(S&&S.d&&S.d.crys){var cc=G.evCont;G.evCont=null;if(cc)cc();else showMap();return}   /* 未来の声の水晶: 日本語のあとの英語の宣言(写し)。窓口の段(W.step・W.dd)は進めない */
  if(W.gh===2){W.gh=0;storeSave();winRun();return}
- if(S&&S.vid==='sage_decl'){W.dd=1;storeSave();oathDone1221();return}   /* 2026-12-21: 賢者の広間の旅立ちの誓いのあと → チケットセンターへ(窓口の段 W.step は進めない) */
+ if(S&&S.vid==='sage_decl'){W.dd=1;W.od=1;storeSave();oathDone1221();return}   /* 2026-12-21: 賢者の広間の旅立ちの誓いのあと → チケットセンターへ(窓口の段 W.step は進めない) */
  if(S&&S.vid==='win_explain'){W.ex=1;storeSave();pickRun(S);return}   /* 2026-12-21: 説明の最後に券を選ぶ */
 
  if(k==='win_decl')W.dd=1;
@@ -7683,7 +7683,7 @@ function revDlg(){DLG.sage_rev=DLG.sage_rev||{who:'Sage',story:0,bg:'sage',sp:'s
  DLG.pick221=DLG.pick221||{who:'Lulu',story:0,bg:'sage',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'pick',view:1}}   /* タスク221: チェックモードで賢者の広間のチケット選びだけを見る(選んでも記録は変えず、地図へ戻る) */
 revDlg();
 /* 券を選んでよいか: まだ発券前で、窓口の会話(宣言・説明・段)に入っていない人だけ。古いセーブで窓口の途中の人には出さない(券は従来どおりスター) */
-function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)return true;return !(W.step>0||W.dd||W.rr)}
+function pickOpen(){var W=save.win;if(save.ticket)return false;if(!W||W.done)return true;return !(W.step>0||(W.dd&&!W.od)||W.rr)}   /* 2026-12-21: 賢者の広間で誓いを読んだ人(od)は、誓いのあとチケットセンターで券を選ぶ */
 function pickDue(){var W=save.win;return pickOpen()&&!(W&&!W.done&&(W.tk==='star'||W.tk==='ow'))}
 function tkNow(){var W=save.win;return (W&&W.tk==='ow')?'ow':'star'}
 function revStart(){revPre(0);startVid(PBY.sage,'sage_rev','hub')}   /* タスク222: 1行目の声を先に作りはじめる */
@@ -10215,6 +10215,9 @@ function sptStyle(){
   +'body.pt1221 #sceneView .stage>canvas#sceneA,body.pt1221 #sceneView .stage>canvas#scene{visibility:hidden;position:absolute}'
   +'#spt1221{display:none}body.pt1221 #spt1221{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;image-rendering:crisp-edges}'
   +'body.pt1221 #sceneView{justify-content:flex-end}'
+  +'body.pt1221:not(.oath1221) #sceneView>#panel{order:-1;justify-content:flex-end}'
+  +'body.pt1221:not(.oath1221) #sceneView>#msg{margin-bottom:max(10px,env(safe-area-inset-bottom))}'
+  +'body.pt1221 #lead1221{background:rgba(8,10,30,.86);color:#fff;border-left-color:#ffd23f;padding:10px 12px;border-radius:6px;text-shadow:none}'
   +'body.pt1221 #sceneView>.win,body.pt1221 #sceneView>#panel{position:relative;z-index:2}'
   +'body.pt1221.ptfirst #exitBtn{display:none!important}'
   /* 旅立ちの誓い(sage_decl): キングが言う文は、巻物ふうの別枠に大きな文字(ほかの発音の英文と見た目を変える)。ルルのお手本はいつもの枠(#msg)。マイクはいつもの右下のまま */
@@ -10272,7 +10275,7 @@ function sptTick(){
  if(!want){if(body&&body.classList.contains('sage221'))sptImg();return}
  if(!sptCanvas())return;
  try{sptDraw()}catch(e){}}
-try{sptStyle();sptTick()}catch(e){}
+try{window.SPT=SPT;sptStyle();sptTick()}catch(e){}
 /* ===== 世界の友達とスマホチャット(タスク123。設計の正本: TASK.md 2026-11-29) =====
    友達A(A国で友達になる)から、次の国Bに着いたときにチャットが届く。チャットは「イベントの誘い＋最後にさりげない一言の忠告」。
    そのあとBで本当に困りごとが起き(チャットを読んだあと)、最後にAの友達のイベントへ行く。場面そのものは fr_data.py(fr_<A>_meet/_trouble/_event)。
