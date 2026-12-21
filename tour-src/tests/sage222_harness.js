@@ -61,7 +61,8 @@ function boot(file,opt){
   A.enabled=()=>true;A.warm=()=>{};
   const g=function(vo,text,rate){const p=plan(text,vo)||{};L.log.push({get:text,v:vo.v,at:now});
    return new Promise((res,rej)=>{st(()=>{if(p.fail)rej('synth_fail');else res({url:'az|'+vo.v+'|'+text,src:'live'})},p.ms||600)})};
-  if(typeof A.get0==='function')A.get0=g;else A.get=g;   /* 変更前のページ(get0 が無い)でも同じ条件で比べられるように */
+  if(typeof A.get0==='function')A.get0=g;else A.get=g;
+  if(A.pend)A.pend={};   /* 2026-12-21: はじめから(券を買う前)は DAY 1 の1枚を待たずに、ページを開いたときに賢者が始まる。そのとき本物の get0 で作りかけた行を捨てる */   /* 変更前のページ(get0 が無い)でも同じ条件で比べられるように */
   const stop0=A.stop;
   A.stop=function(){if(L.az)L.az.stopped=1;L.az=null;return stop0.apply(this,arguments)};
   A.play=function(url,onStart,onEnd,onErr,who){

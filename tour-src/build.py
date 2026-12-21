@@ -85,7 +85,9 @@ for x in data.D:
     if x.get('school'): dl[x['id']]['school'] = 1   # タスク213: 英語スクールの先生との会話。選択肢は読み上げず、選んだらすぐ先生の一言へ(cards.js sch213)
     if x.get('flow2'): dl[x['id']]['flow2'] = 1   # 新しい会話の流れ(タスク061): おてほんボタンなし・自動おてほん・発音の数値なし・日本語カード・支払いの演出
     if x.get('echo'): dl[x['id']]['echo'] = x['echo']   # タスク116: 賢者の水晶が、プレイヤーの直前の声を残響つきで返す(at=何番目の自分の番のあとか / line=賢者の一言)
-    if x.get('keep'): dl[x['id']]['keep'] = x['keep']   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
+    if x.get('keep'): dl[x['id']]['keep'] = x['keep']
+    for _k in ('sage1221', 'oath'):   # 2026-12-21: 賢者の広間で読む旅立ちの誓い(sage_decl)。sage1221=冒頭の流れの場面(◀を出さない) / oath=誓いの巻物の見た目
+        if x.get(_k): dl[x['id']][_k] = 1   # 秘密イベントの下地(タスク043): この場面を遊び終えたらルルが拾い物をする(画面には出さない)
 print('who_en missing (日本語のまま残る札):', who_en.MISSING)
 # ---------- 持ち越し(005案B): 相手のセリフの差しかえ。種の場面(save.seen)を遊んでいたときだけ返る ----------
 import event_data, window_data, doha_data, shop_data, merchant_data, lost_bag_data
@@ -1809,7 +1811,7 @@ def wmap_rows():
             row += '#' if any(inside(lon, lat, pg) for pg in polys) else '.'
         rows.append(row)
     return rows
-WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False)).replace('/*PICK221*/null', json.dumps(pick221_data.js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
+WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False)).replace('/*PICK221*/null', json.dumps(pick221_data.js(), ensure_ascii=False)).replace('/*OATH1221*/null', json.dumps(window_data.oath_js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chk165_index
@@ -1822,6 +1824,9 @@ def _rd(n, main=None, city=None):
         import stayref_data
         assert t.count('/*STAYREF_JSON*/null') == 1
         t = t.replace('/*STAYREF_JSON*/null', json.dumps(stayref_data.payload(), ensure_ascii=False, separators=(',', ':')))
+        import window_data as _wd1221
+        assert t.count("/*MAP1221*/''") == 1
+        t = t.replace("/*MAP1221*/''", json.dumps(_wd1221.MAP1221, ensure_ascii=False))   # 2026-12-21: 世界マップを渡す言葉(キング案のまま)
     # タスク165: 全都市・全場面インデックスのデータ(そのページの場所・台詞・出来事から機械的に作る。手書きの場面リストはない)
     if n == 'check.js' and main is not None:
         t = t.replace('/*CIDXDATA*/', 'var CIDX=' + chk165_index.build_index(main, city, json.loads(EVSLOTS_ALL)) + ';var CIDXCNT=/*CIDXCNT*/{};')
@@ -2458,7 +2463,7 @@ def song_js():
 def pa_js():   # CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ。声は端末の中だけ(外へ送るコードなし)
     return _rd('pa.js').replace('/*PADATA*/null', J(dict((k, {'chunks': pa_data.chunks(k), 'text': pa_data.text(k)}) for k in pa_data.VARIANTS)))
 def chant_js(base): return _rd('chant.js').replace('/*CHANTBASE*/', base)   # タイトルのチャント(タスク050): world/(開始・ループ)と tour/(続きから)に同じものを入れる
-def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel).replace("/*AMB236*/null", J(amb236_data.js_table())) + "\n" + _rd('art240.js')   # タスク236: 場面ごとの環境音の表
+def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel).replace("/*AMB236*/null", J(amb236_data.js_table())) + "\n" + _rd('art240.js') + "\n" + _rd('sage1221.js')   # 2026-12-21: 賢者の広間・夢を縦長の全画面に。タスク236: 場面ごとの環境音の表
 
 # ---- タスク168: 161の練習(合宿の場面 camp_demo1 と口の形 mth)を動かすための差しこみ。tour/ と13都市ページの両方で使う(同じ文字列を機械的に配る) ----
 def break184_patches(o):

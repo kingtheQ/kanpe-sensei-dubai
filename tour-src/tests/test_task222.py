@@ -54,16 +54,16 @@ for name, label, need_all in [('normal', 'ふつう', True), ('slowFirst', '1行
     ok(all(x['how'] == 'azure' and x.get('v') == VOICE for x in ss), 'R %s: 賢者の行はすべて %s(端末の声なし)' % (label, VOICE),
        [(x['how'], x.get('v'), x['text']) for x in ss])
     ok(not S['over'], 'R %s: 2つの声が重ならない' % label, S['over'])
-    ok(S['phase'] == 'pick', 'R %s: 5行のあと券えらびまで進む' % label, S['phase'])
+    ok(S['phase'] in ('pick', 'oath1221', 'oathfeel'), 'R %s: 5行のあと先へ進む(2026-12-21 からは賢者の一言→ルル→旅立ちの誓い)' % label, S['phase'])
     if need_all:
-        ok([x['text'] for x in ss] == REV, 'R %s: 5行とも賢者の声で鳴る' % label, [x['text'] for x in ss])
+        ok([x['text'] for x in ss][:5] == REV, 'R %s: 5行とも賢者の声で鳴る' % label, [x['text'] for x in ss])
     tx = [x['text'] for x in ss]
     ok(len(tx) == len(set(tx)), 'R %s: 同じ行が2回鳴らない(遅れて届いた声も鳴らさない)' % label, tx)
 
 O = D['offline']
 ok(not O['errs'], 'R Azure なし: エラーなし', O['errs'])
 ok(not [x for x in O['said'] if x['text'] in REV], 'R Azure なし: 賢者の行は端末の声にしない(字幕だけ)', O['said'])
-ok(O['phase'] == 'pick', 'R Azure なし: 字幕だけで券えらびまで進む', O['phase'])
+ok(O['phase'] in ('pick', 'oath1221', 'oathfeel'), 'R Azure なし: 字幕だけで先へ進む', O['phase'])
 
 V = D['overlap']
 ok(not V['errs'], 'O エラーなし', V['errs'])
