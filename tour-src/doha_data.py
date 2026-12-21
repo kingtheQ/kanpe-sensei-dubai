@@ -227,7 +227,7 @@ def add(D):
         [("food", "食べ物"), ("a lot of", "たくさんの"), ("try", "食べてみる・試す"), ("still", "まだ"), ("warm", "あたたかい")], kind='trav', conv=1, flow2=1)
 
     d('doh_city_r3', 'レストランの店員', 'crest', 'c_waiter2', '食べ終わった。年配の店員が、ていねいにお会計の紙を置いた。', [
-        ("How was everything? Was the fish good?", "いかがでしたか。お魚はおいしかったですか。",
+        ("How was everything? I hope you enjoyed it.", "いかがでしたか。お口に合いましたか。",
          "*It* *was* *delicious*. *Can* *we* *have* *the* *bill*, *please*?", "とてもおいしかったです。お会計をお願いします。"),
         ("Of course. Here it is. Ninety riyals.", "かしこまりました。こちらです。90リヤルです。",
          "*Ninety*? *Let* *me* *check*.", "90？確認させてください。"),

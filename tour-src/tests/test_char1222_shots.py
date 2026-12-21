@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         shown = ''
         for _ in range(40):
             pg.wait_for_timeout(300)
-            shown = pg.evaluate("(function(){var e=document.getElementById('msgText');return e?e.textContent:''})()") or ''
+            shown = pg.evaluate("(function(){var g=document.querySelector('.btn.go');if(g&&g.offsetParent)g.click();var e=document.getElementById('msgText');return e?e.textContent:''})()") or ''
             if want in shown: break
         pg.wait_for_timeout(600)
         pg.screenshot(path=os.path.join(OUT, '%s.png' % v)); ctx.close()
