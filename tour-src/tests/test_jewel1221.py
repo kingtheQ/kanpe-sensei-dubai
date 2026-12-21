@@ -44,8 +44,7 @@ with sync_playwright() as pw:
     while time.time() - t0 < 120 and not pg.query_selector('[data-jw]'):
         ph = pg.evaluate("()=>__T.G.phase")
         if ph in ('cue', 'cuing', 'listen', 'rep'): pg.evaluate("()=>__T.onPass()")
-        elif pg.query_selector('#panel .dq'): pg.click('#panel .dq >> nth=0')
-        elif pg.query_selector('.btn.go'): pg.click('.btn.go')
+        elif pg.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('#panel button'),function(x){return x.offsetParent&&!/help|sub|setbtn/.test(x.className)})[0];if(b){b.click();return true}return false}"): pass   # 選択(場面の中の Bottom / Bridge など)は先頭を選ぶ
         else: pg.click('#msg')
         pg.wait_for_timeout(350)
     opts = pg.evaluate("()=>[].map.call(document.querySelectorAll('[data-jw]'),function(b){return [b.dataset.jw,b.textContent]})")
