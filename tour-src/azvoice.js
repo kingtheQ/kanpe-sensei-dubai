@@ -38,7 +38,7 @@ var AZV=(function(){
  A.jaLine=function(text,sp,who){
   if(who==='king'||who==='lulu'||sp==='lulu'||A.isSage(sp)||!A.isJa(text))return null;
   var J=A.map.ja;if(!J||!J.f)return null;var g=(J.g||{})[sp];
-  return {v:g==='m'?J.m:J.f,p:'',r:1,ja:1}};   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
+  return {v:g==='m'?J.m:J.f,p:'',r:+J.r||1,ja:1}};   /* 2026-12-21: 日本語の台詞の基準の速さ(ja223.JA_RATE=1.15)。基準 .95 で呼ばれた行だけ置きかえる(A.rate) */   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
  /* 2026-12-21(キング決定): ルルの日本語は、羽田より前の案内の文(map.ja.luok)だけ。声は map.ja.lu(Aoi・速さ1.15・ピッチ+5%)。ほかの日本語の文は今までどおり字幕だけ */
  A.luJa=function(text){var J=A.map.ja;if(!J||!J.lu||!J.lu.v||!Array.isArray(J.luok)||J.luok.indexOf(String(text))<0)return null;return {v:J.lu.v,p:J.lu.p||'',r:+J.lu.r||1,ja:1,luja:1}};
  A.voiceOf=function(sp){

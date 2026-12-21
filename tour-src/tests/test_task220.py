@@ -26,7 +26,7 @@ def ok(c, m, info=''):
 W = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 LINES = re.findall(r"'([^']*)'", re.search(r"var OPENING_LINES=\[(.*?)\];", W, re.S).group(1))
 ok(len(LINES) == 3 and LINES[0] == 'ようこそ、空港えいご物語へ！' and LINES[-1] == '楽しんで、いってらっしゃい！', 'V0 説明は3行(2026-12-21 羽田の短縮 候補3。あいさつ・あなたはキング・いってらっしゃい)', LINES)
-VOICE = 'ja-JP-NanamiNeural'
+VOICE = 'ja-JP-AoiNeural'   # 2026-12-21(キング決定): Nanami → Aoi・速さ1.15・ピッチ+5%
 
 r = subprocess.run(['node', os.path.join(HERE, 'narr220_harness.js'), ROOT], capture_output=True, text=True, timeout=600)
 ok(r.returncode == 0, 'H0 部品を node で動かせた', r.stderr[-600:] + r.stdout[-300:])
@@ -35,7 +35,7 @@ if r.returncode:
 D = json.loads(r.stdout.strip().splitlines()[-1])
 
 s1 = D['s1']
-want = ['<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP"><voice name="%s">%s</voice></speak>' % (VOICE, t) for t in LINES]
+want = ['<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP"><voice name="%s"><prosody rate="+15%%" pitch="+5%%">%s</prosody></voice></speak>' % (VOICE, t) for t in LINES]
 ok(s1['lines'] == LINES and s1['done'] == 1 and s1['hiddenAtEnd'], 'V1a 6行が順に出て、最後まで行き、枠が閉じる', s1['lines'])
 ok(s1['ssml'] == want, 'V1b 6行すべてを %s(xml:lang ja-JP・女性)で合成する' % VOICE, s1['ssml'])
 ok(s1['plays'] == len(LINES) and s1['playTimes'][1:] == s1['times'][1:], 'V1c 全行とも声が鳴り、2行目からは字幕が出たときに声が鳴る', (s1['playTimes'], s1['times']))
@@ -70,7 +70,7 @@ ok(not re.search(r'Ocp-Apim-Subscription-Key|subscriptionKey|fromSubscription|\b
 hosts = set(re.findall(r'https://([A-Za-z0-9.-]+)', nv))
 ok(hosts == {relay.split('/')[2], sdk_url.split('/')[2]}, 'V5d 外へ出る先は既存の中継と SDK の配布元だけ', hosts)
 ok(not re.search(r'speechSynthesis\.|SpeechSynthesisUtterance\(|sayNative\(', nv + flow), 'V3b 部品と説明の流れに機械の読み上げの呼び出しがない')
-ok(re.search(r"var NV_VOICE='ja-JP-NanamiNeural',NV_LANG='ja-JP';", nv) is not None, 'V5e 声名は部品の1か所(NV_VOICE)')
+ok(re.search(r"var NV_VOICE='ja-JP-AoiNeural',NV_LANG='ja-JP',NV_RATE='\+15%',NV_PITCH='\+5%';", nv) is not None, 'V5e 声名は部品の1か所(NV_VOICE)')
 
 # P1 枠の位置(スクリプト)
 p = D['s12']
