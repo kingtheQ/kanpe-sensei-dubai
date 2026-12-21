@@ -2161,7 +2161,7 @@ function paSay(text,rate,pitch,done){
 """
 import fr_data
 import conv_data, merchant_data
-EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False))
+EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False)).replace('DREAMTIP1221_JSON', json.dumps(conv_data.DREAM_TIP1221, ensure_ascii=False))
 EVJS += _rd('ui197.js')   # タスク197: 設定・✕の位置・窓口の吹き出し1文ずつ
 EVJS += _rd('ui244.js').replace("/*MAP244SVG*/''", json.dumps(MAP244_SVG, ensure_ascii=False))   # タスク244: マップにもどるは地図の絵だけ・聞き返された単語を次の発音場面で発音記号つきで出す
 EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の手続きの間だけ。ホテルのロビー・賢者の広間には出さない
@@ -2528,7 +2528,7 @@ main += _rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload()))   # �
 main += _rd('rhythm.js')   # タスク155: 合宿リズムタップ(チェックモード限定のテスト版。camp.js の GS を使う)
 main += _rd('mouth.js') + _rd('overlay.js') + _rd('carl_theme.js') + _rd('carl.js')   # タスク167: カールおじさんの突然登場(161の練習を包む。mouth.js のあと)。タスク161: 口の形アニメ＋ルルの実演(チェックモード限定の試作版。camp.js の GS を使う)
 main += chant_js('assets/song/') + song_js() + pa_js()   # 宣言文ソング(タスク049): テーマ(ホテルのロビーの歌手イベント)。チャントはタイトルの曲(タスク050)で再生は chant.js だけ。ナイロビ(tour/)だけ
-main += _rd('crystal.js').replace('/*CRYSEN*/[]', json.dumps([window_data.DECL_SENT[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False)).replace('/*CRYSJP*/[]', json.dumps([window_data.DECL_SENT_JP[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False))   # 未来の声の水晶(試作・キング 2026-12-15): 宣言A(5文)。ナイロビ(tour/)だけ。声は端末の中だけ。声を作る部品は ../ptts/(pocket-tts-js, MIT)
+main += _rd('crystal.js').replace('/*CRYSJPT*/null', json.dumps(window_data.CRYS_JP_TEXT, ensure_ascii=False)).replace('/*CRYSLU*/null', json.dumps(window_data.CRYS_LU, ensure_ascii=False)).replace('/*CRYSEN*/[]', json.dumps([window_data.DECL_SENT[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False)).replace('/*CRYSJP*/[]', json.dumps([window_data.DECL_SENT_JP[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False))   # 未来の声の水晶(試作・キング 2026-12-15): 宣言A(5文)。ナイロビ(tour/)だけ。声は端末の中だけ。声を作る部品は ../ptts/(pocket-tts-js, MIT)
 main += _rd('crystal_cmp.js')   # 水晶の聞き比べ(チェックモード専用。window.__CHK が無ければ何もしない。入口は check.js の点検パネルだけ)
 main += _rd('stumble1221.js')   # 2026-12-21(羽田の短縮 候補3)
 main += _rd('wplane228.js')   # タスク228: 木の飛行機を拾う場面の絵(ゲートの絵の上に重ねる。ANIM.wp228)。ANIM と art.js のあと

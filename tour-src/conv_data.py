@@ -58,3 +58,8 @@ DREAM229_FIRST = [
 # 2回目からの夢: 最初の練習の語の前に、賢者がひと言そえる(番は増やさない)
 DREAM229_OPEN = ("Welcome back. These are the words you could not say. Let us catch them.",
                  "おかえり。言えなかった言葉が、ここに浮かんでいる。つかまえよう。")
+
+# 2026-12-21夜(キング決定): 英語・発音の豆知識を、1つの国で1回、賢者の夢で(賢者は英語・日本語は字幕)。
+# キーは空港のコード(NBO・DOH・RVN・ATH・FCO・ZRH・FRA・LON・LIS・JFK・HNL・SYD・SIN・BKK)、値は夢の行の並び(DREAM229_FIRST と同じ形 n/jp と y/jp)。
+# 文はキングの判定待ちなので、いまは空。候補は docs/pm/deliverables/fix1221-pack-report-v1.md。入れた国だけ夢に出る(conv.js tip1221)。
+DREAM_TIP1221 = {}

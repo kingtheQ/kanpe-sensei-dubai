@@ -86,7 +86,7 @@ chk(d.get('genText', '').count('.') + d.get('genText', '').count('!') == 5 and l
 chk(d.get('takeAgain') is False, 'C 水晶をもらったら、同じ夢はもう出ない')
 nj = d.get('noja') or {}
 chk(nj.get('paper') and nj.get('bg') == 'dream' and nj.get('btn') and nj.get('got') == 1 and nj.get('import') == 1 and nj.get('fut'), 'A 録音がなければ、「ほしい」のあと夢の中で日本語を残し、それから裏で作る', nj)
-chk(nj.get('en') == 'win_decl_crys' and nj.get('enBg') == 'dream', 'A 夢の中でも「つぎは英語 ▶」で英語の宣言へ(夢の背景のまま)', nj)
+chk(not nj.get('enCrys') and 'win_decl_crys' not in (nj.get('en') or []), 'A 夢の中は日本語の録音だけ(2026-12-21夜: 誓いと同じ英文をもう一度宣言しない)', nj)
 chk((nj.get('noMic') or {}).get('text') and (nj.get('noMic') or {}).get('import') == 0, 'A マイクが使えないときは「声を あずけられる夜に、また会おう」(水晶はまだ渡さない)', nj.get('noMic'))
 no = d.get('no') or {}
 chk(no.get('import') == 0 and no.get('no') == '-' and no.get('dueAgain') is False and not no.get('pocket') and no.get('text'), 'C 「いらない」なら何も読みこまず、同じ都市ではもう聞かない', no)
@@ -137,16 +137,15 @@ rs = d.get('resume') or {}
 chk(rs.get('import') == 1 and rs.get('fut') and rs.get('ph') == 'done' and 'mk' not in rs and rs.get('pocket'), 'L アプリを閉じて止まった分は、次に開いたときに続きから作る', rs)
 r3 = d.get('resume3') or {}
 chk(r3.get('ph') == 'fail' and r3.get('import') == 0 and r3.get('silent'), 'L 3回続けて止まったら作れなかったことにする(「何も言わないね」)', r3)
-# M: 「つぎは英語 ▶」で英語の宣言の録音へ(KING 実機 2026-12-15: マップに戻ってしまった)
+# M: 2026-12-21夜(キング「誓いと同じ英文を水晶でもう一度宣言させるのはくどい」): 日本語のあと「これで決まり ▶」で終わる。英語の宣言の写し(win_decl_crys)は始まらない
 e1 = d.get('e1') or {}
-chk(e1.get('vid') == 'win_decl_crys' and e1.get('from') == 'win' and e1.get('view') == 'scene', 'M 点検モード: 日本語のあと「つぎは英語 ▶」で英語の宣言の場面へ進む(マップに戻らない)', e1)
-chk(e1.get('crys') == 1 and e1.get('win') == 1 and e1.get('sameTurns') and e1.get('bg') == 'desk_rtw', 'M 英語の宣言は窓口と同じ中身(文ごとに声を残す形のまま)')
+chk(not e1.get('crysScene') and 'win_decl_crys' not in (e1.get('started') or []), 'M 点検モード: 日本語のあと英語の宣言は始まらない', e1)
 chk(e1.get('ja') and e1.get('jd') == 1, 'M 日本語の声は残る')
 ea = e1.get('after') or {}
-chk(ea.get('view') == 'map' and ea.get('winRun') == 0 and ea.get('winSame') and ea.get('ja'), 'M 英語の宣言が終わると地図へ。窓口の段は進めない・日本語の声はそのまま', ea)
+chk(ea.get('view') == 'map' and ea.get('winRun') == 0 and ea.get('winSame') and ea.get('ja'), 'M 日本語のあと地図へ。窓口の段は進めない・日本語の声はそのまま', ea)
 e2 = d.get('e2') or {}
-chk(e2.get('age') and e2.get('paper') and e2.get('vid') == 'win_decl_crys' and e2.get('bg') == 'dream' and e2.get('import0') == 0, 'M 本編: 夢で「ほしい」→ 16さい以上 → 日本語 →「つぎは英語 ▶」→ 英語の宣言(夢の背景)', e2)
-chk(e2.get('bye') and e2.get('got') == 1 and e2.get('import') == 1 and e2.get('fut') and e2.get('ja') and e2.get('winRun') == 0, 'M 本編: 英語の宣言のあと賢者が水晶を渡し、裏で作って目がさめる', e2)
+chk(e2.get('age') and e2.get('paper') and not e2.get('crysScene') and 'win_decl_crys' not in (e2.get('started') or []), 'M 本編: 夢で「ほしい」→ 16さい以上 → 日本語 →「これで決まり ▶」(英語の宣言はしない)', e2)
+chk(e2.get('bye') and e2.get('got') == 1 and e2.get('import') == 1 and e2.get('fut') and e2.get('ja') and e2.get('winRun') == 0, 'M 本編: 日本語のあと賢者が水晶を渡し、裏で作って目がさめる', e2)
 chk(e2.get('bag') and e2.get('played') == ['blob:audio/wav'], 'M 本編: 約3分後にカバンが光り、なでると未来の声', e2)
 chk("if(S&&S.d&&S.d.crys){var cc=G.evCont;G.evCont=null;if(cc)cc();else showMap();return}" in main and "if(S.d&&S.d.win){save.seen[S.vid]=(save.seen[S.vid]||0)+1;storeSave();winAfter(S);return}" in main, 'M 場面の終わり(finishScene → winAfter)が水晶の写しを戻す')
 md = d.get('micDeny') or {}

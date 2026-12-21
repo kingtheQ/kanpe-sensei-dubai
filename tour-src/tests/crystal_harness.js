@@ -120,7 +120,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   out.recShows=/■ おわり/.test(h.text());
   h.press(/■ おわり/);await settle(40);
   out.canListen=/▶ きく/.test(h.text());
-  h.press(/つぎは英語/);await settle(40);
+  h.press(/これで決まり/);await settle(40);
   out.jaSaved=!!(h.DB.ja&&h.DB.ja.buf);out.next1=nexted;out.jd=h.save.crys.jd;out.age=h.save.crys.age;
   out.micCalls=h.mic.length;
   /* 2. 3日目より前は水晶の夢にならない */
@@ -214,7 +214,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   /* 9. 大人で日本語の声がまだない: 「ほしい」→ 夢の中で日本語を残す → 裏で作る */
   let q=make({save:{crys:{age:'y'}},trip:{day:3,days:[{d:3}]}});await settle();q.C.take(()=>{},false);await settle();q.G.evCont();await settle();q.press(/^ほしい$/);await settle();
   out.noja={paper:q.C.JP.every(t=>q.text().includes(t)),bg:q.ctx.CTX&&q.ctx.CTX.bg};
-  q.press(/声を のこす/);await settle();q.press(/■ おわり/);await settle(40);out.noja.btn=/つぎは英語/.test(q.text());q.press(/つぎは英語/);await settle(20);out.noja.en=q.started.slice(-1)[0];out.noja.enBg=q.ctx.DLG.win_decl_crys&&q.ctx.DLG.win_decl_crys.bg;q.ctx.finishScene();await settle(80);
+  q.press(/声を のこす/);await settle();q.press(/■ おわり/);await settle(40);out.noja.btn=/これで決まり/.test(q.text());const qn0=q.started.length;q.press(/これで決まり/);await settle(20);out.noja.en=q.started.slice(qn0);out.noja.enCrys=!!q.ctx.DLG.win_decl_crys;await settle(80);
   out.noja.got=q.save.crys.got;out.noja.import=q.imported.length;out.noja.fut=!!(q.DB.fut&&q.DB.fut.buf);
   let qm=make({noMic:true,save:{crys:{age:'y'}},trip:{day:3,days:[{d:3}]}});await settle();qm.C.take(()=>{},false);await settle();qm.G.evCont();await settle();qm.press(/^ほしい$/);await settle(20);
   out.noja.noMic={text:/声を あずけられる夜に、また会おう/.test(qm.text()),got:qm.save.crys.got,import:qm.imported.length};
@@ -252,23 +252,22 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   let nc=make({noCore:true,speech:true,db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();
   nc.C.take(()=>{},false);await settle();nc.G.evCont();await settle();nc.press(/^ほしい$/);await settle(120);
   const nf=nc.DB.fut||{};out.nc={fut:!!nf.buf,pace:nf.pace,pre:nf.pre,ms:nf.ms,cloneSr:(nc.cloned[0]||{}).sr,cloneLen:(nc.cloned[0]||{}).len,ph:nc.C.state().st.ph};
-  /* 15. 点検モード: 「日本語の宣言を のこす」→ 日本語 →「つぎは英語 ▶」→ 英語の宣言 → 地図(最初から最後まで) */
+  /* 15. 点検モード: 「日本語の宣言を のこす」→ 日本語 →「これで決まり ▶」→ 地図(2026-12-21夜: 英語の宣言はもう言わない。英語は旅立ちの誓いの声) */
   let e1=make({save:{crys:{}},trip:{day:1,days:[]}});await settle();
   const sec1=e1.C.chkSec((t,cl,x2)=>e1.ctx.el(t,cl,x2),(t,fn)=>{const b=e1.ctx.el('button','',t);b.addEventListener('click',fn);return b},()=>{},()=>{});
   all2(sec1).find(nn=>nn.tag==='button'&&/日本語の宣言を のこす/.test(nn.textContent)).click();await settle();
   e1.press(/^はい$/);await settle();e1.press(/声を のこす/);await settle();e1.press(/■ おわり/);await settle(40);
-  const w0=JSON.stringify(e1.save.win);e1.press(/つぎは英語/);await settle(40);
-  const dc=e1.ctx.DLG.win_decl_crys||{};
-  out.e1={vid:e1.started.slice(-1)[0],from:e1.froms.slice(-1)[0],view:e1.G.view,crys:dc.crys,win:dc.win,sameTurns:dc.turns===e1.ctx.DLG.win_decl.turns,bg:dc.bg,ja:!!(e1.DB.ja&&e1.DB.ja.buf),jd:e1.save.crys.jd};
-  e1.ctx.finishScene();await settle(20);
+  const w0=JSON.stringify(e1.save.win),en0=e1.started.length;e1.press(/これで決まり/);await settle(40);
+  out.e1={started:e1.started.slice(en0),crysScene:!!e1.ctx.DLG.win_decl_crys,ja:!!(e1.DB.ja&&e1.DB.ja.buf),jd:e1.save.crys.jd};
+  await settle(20);
   out.e1.after={view:e1.G.view,winRun:e1.ctx.WINRUN||0,winSame:JSON.stringify(e1.save.win)===w0,ended:e1.ctx.ENDED||0,ja:!!(e1.DB.ja&&e1.DB.ja.buf),evCont:e1.G.evCont};
-  /* 16. 本編: 3日目の夢 → ほしい → 16さい以上 → 日本語 → つぎは英語 → 英語の宣言(夢の背景)→ 賢者 → 目がさめる → 約3分後にカバン → なでる */
+  /* 16. 本編: 3日目の夢 → ほしい → 16さい以上 → 日本語 → これで決まり → 賢者 → 目がさめる → 約3分後にカバン → なでる(2026-12-21夜: 英語の宣言はもう言わない) */
   let e2=make({save:{crys:{}},trip:{day:3,days:[{d:3}]}});await settle();let e2d=0;
   e2.C.take(()=>{e2d++;e2.ctx.showMap()},false);await settle();e2.G.evCont();await settle();e2.press(/^ほしい$/);await settle();
   out.e2={age:/16さい以上？/.test(e2.text())};e2.press(/^はい$/);await settle();out.e2.paper=e2.C.JP.every(t=>e2.text().includes(t));
-  e2.press(/声を のこす/);await settle();e2.press(/■ おわり/);await settle(40);e2.press(/つぎは英語/);await settle(40);
-  out.e2.vid=e2.started.slice(-1)[0];out.e2.bg=(e2.ctx.DLG.win_decl_crys||{}).bg;out.e2.import0=e2.imported.length;out.e2.got0=e2.save.crys.got;
-  e2.ctx.finishScene();await settle(80);
+  e2.press(/声を のこす/);await settle();e2.press(/■ おわり/);await settle(40);const e2n0=e2.started.length;e2.press(/これで決まり/);await settle(40);
+  out.e2.started=e2.started.slice(e2n0);out.e2.crysScene=!!e2.ctx.DLG.win_decl_crys;
+  await settle(80);
   out.e2.bye=e2d===1;out.e2.got=e2.save.crys.got;out.e2.import=e2.imported.length;out.e2.fut=!!(e2.DB.fut&&e2.DB.fut.buf);out.e2.ja=!!(e2.DB.ja&&e2.DB.ja.buf);out.e2.winRun=e2.ctx.WINRUN||0;
   await bagTime(e2);out.e2.bag=/カバンが光ってる/.test(e2.ovText());e2.press(/とり出す/);await settle();const p2=e2.played.length;e2.press(/▶ 水晶をなでる/);await settle(20);out.e2.played=e2.played.slice(p2);
   /* 12. マイクが使えない・こえを ださない モード */
@@ -276,7 +275,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   out.micDeny={msg:/マイクが使えない/.test(m.text()),ja:!!m.DB.ja};m.press(/つぎへ/);await settle();out.micDeny.next=n3;
 
   /* 13. Android の Chrome: webm で録る・裏で作るあいだ画面を消さない・録音を消されないようにたのむ */
-  let a=make({android:true});await settle();a.C.jpScene(()=>{});await settle();a.press(/^はい$/);await settle();a.press(/声を のこす/);await settle();a.press(/■ おわり/);await settle(40);a.press(/つぎは英語/);await settle(40);
+  let a=make({android:true});await settle();a.C.jpScene(()=>{});await settle();a.press(/^はい$/);await settle();a.press(/声を のこす/);await settle();a.press(/■ おわり/);await settle(40);a.press(/これで決まり/);await settle(40);
   out.and={recTy:a.recTy.slice(),persist:a.persist.length,ja:!!(a.DB.ja&&a.DB.ja.buf)};
   a.trip.day=3;a.trip.days=[{d:3}];a.C.take(()=>{},false);await settle();a.G.evCont();await settle();a.press(/^ほしい$/);out.and.wakeDuring=a.wake.slice();await settle(80);
   out.and.wakeAfter=a.wake.slice();out.and.fut=!!(a.DB.fut&&a.DB.fut.buf);out.and.ph=a.C.state().st.ph;
