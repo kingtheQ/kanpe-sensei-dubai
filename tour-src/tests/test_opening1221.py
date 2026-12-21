@@ -39,7 +39,7 @@ SNAP = ("()=>{var G=__T.G,S=G.scene;return {vid:S&&S.vid,ph:G.phase,view:G.view,
         "ov:[].map.call(document.querySelectorAll('.trip-ov'),function(o){return o.textContent}).join(' | '),pk:!!document.getElementById('pkmOv'),pt:document.body.classList.contains('pt1221'),mode:__T.getMode()}}")
 GEOM = ("()=>{function R(e){if(!e)return null;var r=e.getBoundingClientRect();return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),vis:getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&r.width>0}}"
         "var c=document.getElementById('spt1221'),m=document.getElementById('msg'),p=document.getElementById('panel'),x=document.getElementById('exitBtn'),f=document.getElementById('micFab'),cue=document.querySelector('#panel .cue');"
-        "return {vw:innerWidth,vh:innerHeight,cv:R(c),msg:R(m),panel:R(p),exit:R(x),mic:R(f),cue:R(cue),feet:(window.SPT&&SPT.feet)||0,mics:document.querySelectorAll('#micFab,[id*=mic][id*=1221],.mic1221').length,"
+        "return {vw:innerWidth,vh:innerHeight,cv:R(c),msg:R(m),panel:R(p),exit:R(x),mic:R(f),cue:R(cue),feet:(window.SPT&&SPT.feet)||0,mics:document.querySelectorAll('#micFab').length+document.querySelectorAll('[id*=mic][id$=x1221]').length,"
         "render:c?getComputedStyle(c).imageRendering:'',fit:c?getComputedStyle(c).objectFit:'',scroll:cue?getComputedStyle(cue,'::before').content:''}}")
 n = [0]
 def shot(pg, name):
