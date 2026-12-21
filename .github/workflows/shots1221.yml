@@ -18,6 +18,7 @@ jobs:
         run: |
           python3 -m pip install -r tour-src/ci/requirements.txt
           python3 -m playwright install chromium
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft*.list || true
           python3 -m playwright install-deps chromium
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
       - name: block relay
