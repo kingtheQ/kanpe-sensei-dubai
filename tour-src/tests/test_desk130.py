@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """タスク130「世界一周デスク」の動作確認(ヘッドレス)。使い方: python3 -I tour-src/tests/test_desk130.py
-(1) 流れ: 188 で win_desk は通常の流れから外した。賢者(逆再生 sage_rev) → [窓口] → 券選び(win_pick) → 窓口の会話(win_decl…) → 発券。win_desk は出ない。羽田出発(hdep)のタブが出る
+(1) 流れ: 188 で win_desk は通常の流れから外した。賢者(逆再生 sage_rev) → [窓口] → 説明(win_explain)と券選び(2026-12-21) → 窓口の会話(win_decl…) → 発券。win_desk は出ない。羽田出発(hdep)のタブが出る
     (2)(3)のカードの中身は(5)チェックモードで確かめる
 (2) 画面: 題は "Round the World Desk"・背景は ticket-place-v1.png(ART.deskrtw)・カードは決まり5つ＋eチケット。日本語は出さない
 (3) 数字: カードの数字はタスク088の確定値(RULE・win_rules の台詞)だけ。新しい数字がない
@@ -65,9 +65,16 @@ with sync_playwright() as pw:
     pf = newpage()
     chk('はじめから: 最初は逆再生の賢者(sage_rev。188)', wait_vid(pf, 'sage_rev'), snap(pf)['vid'])
     enter_desk_place(pf)
-    chk('窓口に入ると、券をまだ選んでいなければ券選び(win_pick)。win_desk は出ない', wait_vid(pf, 'win_pick', 60) and snap(pf)['vid'] != 'win_desk', snap(pf))
+    # 2026-12-21(キング決定): 券はチケットセンターで、世界一周航空券の説明(win_explain)を聞いた最後に「どっちにしますか？」で選ぶ
+    chk('窓口に入ると、券をまだ選んでいなければ説明(win_explain)のあと券選び。win_desk は出ない', wait_vid(pf, 'win_explain', 60) and snap(pf)['vid'] != 'win_desk', snap(pf))
+    for _ in range(200):
+        if pf.query_selector('.tkc-star'): break
+        s0 = snap(pf)
+        if s0['ph'] == 'cue': pf.evaluate("()=>__T.onPass()")
+        else: pf.evaluate("()=>{var m=document.getElementById('msg');if(m)m.click()}")
+        pf.wait_for_timeout(150)
     pf.evaluate("()=>document.querySelector('.tkc-star').click()")
-    seen = ['win_pick']
+    seen = ['win_explain']
     def note():
         v = snap(pf)['vid']
         if v and (not seen or seen[-1] != v): seen.append(v)
@@ -84,7 +91,7 @@ with sync_playwright() as pw:
         elif s['ph'] == 'cue': pf.evaluate("()=>__T.onPass()")
     seen = [v for v in seen if v != 'win_consent']
     print('   通しの流れ:', ' > '.join(seen))
-    chk('通し: 券選び → 窓口(win_decl…) → ticket_star。win_desk は1回も出ない', fin and seen[:2] == ['win_pick', 'win_decl'] and seen[-1] == 'ticket_star' and 'win_desk' not in seen, seen)
+    chk('通し: 説明と券選び → 窓口(win_decl…) → ticket_star。win_desk は1回も出ない', fin and seen[:2] == ['win_explain', 'win_decl'] and seen[-1] == 'ticket_star' and 'win_desk' not in seen, seen)
     dp = False
     for i in range(3000):
         pf.wait_for_timeout(50)
@@ -93,7 +100,7 @@ with sync_playwright() as pw:
         if s['ph'] == 'opts': pf.evaluate("()=>{var b=document.querySelector('.dq');if(b)b.click()}")
         elif pf.query_selector('.btn.go'): pf.evaluate("()=>document.querySelector('.btn.go').click()")
         elif s['ph'] == 'cue': pf.evaluate("()=>__T.onPass()")
-        else: pf.evaluate("()=>{var o=document.querySelector('.trip-ov button');if(o)o.click()}")
+        else: pf.evaluate("()=>{var p=document.querySelector('#pkmOv');if(p){var b=p.querySelector('.pkmbs .main');if(b&&!b.hidden)b.click();else p.click();return}var o=document.querySelector('.trip-ov');if(o){var b2=o.querySelector('button');if(b2)b2.click();else o.click()}}")   # 2026-12-21: 世界マップを渡す1枚・飛行機・DAY 1 もタップで進む
     chk('ticket_star のあと: 旅の骨組みが「羽田で出発待ち」(departPending)になり、羽田出発(hdep)へ進める', dp and pf.evaluate("()=>!!__T.hdepOn()"), dp)
     pf.evaluate("()=>__T.setMode('hdep')"); pf.wait_for_timeout(800)
     chk('羽田出発のモード(hdep)に入れる', snap(pf)['mode'] == 'hdep', snap(pf)['mode'])
