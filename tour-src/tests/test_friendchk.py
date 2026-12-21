@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         q = newpage(ctx, start_pg); q.goto(url(base, start_pg, '?check=1')); q.wait_for_timeout(1500)
         lab = press(q, c, r'^出会う')
         if own == start_pg: q.wait_for_timeout(1200)
-        else: q.wait_for_url(url(base, own, '?check=1'), timeout=8000); q.wait_for_timeout(300)   # 移った先で、使ったクエリ(frgo)は消える
+        else: q.wait_for_url(url(base, own, '?check=1'), timeout=30000); q.wait_for_timeout(300)   # 移った先で、使ったクエリ(frgo)は消える。重いページへの移動は混んだランナーで8秒を超えたことがある(2026-12-21 main 06a4d3c の1回目)ので30秒まで待つ
         chk('C %s: 「出会う」を押すと %s のページへ移る(ラベル %s)' % (c, own, lab), q.url.startswith(url(base, own)) and ('→' in (lab or '') or own == start_pg), (lab, q.url))
         ctx.close()
         ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
