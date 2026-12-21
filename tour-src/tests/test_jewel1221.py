@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         shot(pg, 'jewel-view-%s-390' % nm)
     fl = pg.evaluate("()=>{var a=document.getAnimations().filter(function(a){return a.animationName==='jwHue'})[0];var ks=a?a.effect.getKeyframes():[];return ks.map(function(k){return k.filter})}")
     hues = sorted(set(int(re.search(r'hue-rotate\((\d+)deg', f).group(1)) for f in fl if f))
-    chk('(2) 色は赤・黄・青(と白)だけ(緑・紫で止まらない)', hues == [0, 55, 230, 360], hues)
+    chk('(2) 色は赤・黄・青(と白)だけ(緑・紫で止まらない)', hues == [0, 72, 230, 360], hues)
     pg.evaluate("()=>{document.getAnimations().forEach(function(a){a.play()})}")
     pg.mouse.click(195, 400); pg.wait_for_timeout(1200)
     chk('(2) タップで選択にもどる', not pg.query_selector('#jw1221') and pg.query_selector('[data-jw="net"]') is not None)
