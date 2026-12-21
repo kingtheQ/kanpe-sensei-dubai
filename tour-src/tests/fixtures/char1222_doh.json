@@ -1,0 +1,386 @@
+{
+ "_": "2026-12-22 ドーハの人物メモからの書き直し(試作・キングの判定待ち)。npc=書き直した相手の台詞(番号は0始まりのターン)、intro=[旧, 新]。test_rollout057_3 はここにある分を「整えた分」として扱う。",
+ "doh_immig1": {
+  "npc": {
+   "0": "Passport.",
+   "1": "How long in Qatar?",
+   "2": "Your onward ticket?",
+   "3": "Look at the camera. Do not smile.",
+   "4": "Good. You may go. ...Enjoy your stay."
+  },
+  "intro": [
+   "ドーハのハマド国際空港に到着。広くてしずかな入国審査。係官は、短くていねいに話す。",
+   "ドーハのハマド国際空港に到着。広くてしずかな入国審査。係官は、目線も声もほとんど動かさない。"
+  ]
+ },
+ "doh_immig2": {
+  "npc": {
+   "0": "Next. Where will you stay tonight?",
+   "1": "And the name of the hotel?",
+   "2": "Take your time. I am not going anywhere. The booking, maybe?",
+   "3": "Found it. Purpose of your visit?",
+   "4": "Done. Welcome to Qatar."
+  },
+  "intro": [
+   "別の窓口。ホテルの名前を聞かれて、頭がまっ白になった。",
+   "別の窓口。きびきびした係官に、ホテルの名前を聞かれて、頭がまっ白になった。"
+  ]
+ },
+ "doh_bag1": {
+  "npc": {
+   "0": "Good evening, sir! May I help you? Anything at all.",
+   "1": "Nairobi... belt number eight. I checked it myself.",
+   "2": "No, sir. Just over there, on your right. A trolley for you?",
+   "3": "Please wait by the belt, sir. Your bags will come soon.",
+   "4": "About ten minutes. Thank you for waiting. It is my pleasure!"
+  },
+  "intro": [
+   "手荷物受け取り。制服のスタッフが、すぐに気づいて声をかけてくれた。",
+   "手荷物受け取り。真新しい制服のスタッフが、背すじをのばして、すぐに声をかけてくれた。"
+  ]
+ },
+ "doh_bag2": {
+  "npc": {
+   "0": "Sorry, sorry. This blue suitcase is mine, I think.",
+   "1": "Oh no. Not my name. So sorry! Long day.",
+   "2": "Mine has a red ribbon on the handle. For days like this.",
+   "3": "That's it! Thank you. My head is still in Nairobi.",
+   "4": "I live in Doha. Work trip to Nairobi. Welcome to Doha!"
+  },
+  "intro": [
+   "ベルトの前。同じ青いスーツケースに、となりの人も手をのばした。",
+   "ベルトの前。同じ青いスーツケースに、となりの人もあわてて手をのばした。仕事帰りで、つかれた顔だ。"
+  ]
+ },
+ "doh_sim1": {
+  "npc": {
+   "0": "Hi, welcome to Ooredoo! SIM card? Everybody needs one.",
+   "1": "One day? Take the visitor SIM. Seven days. Trust me.",
+   "2": "Thirty riyals. Card or cash?",
+   "3": "Give me your phone. I will set it up. Thirty seconds.",
+   "4": "Ready. I told you. Thirty seconds!"
+  },
+  "intro": [
+   "到着ロビーのOoredoo。店員は手ぎわがよく、話もはやい。",
+   "到着ロビーのOoredoo。店員は、客が口を開く前にもう答えを出している。"
+  ]
+ },
+ "doh_sim2": {
+  "npc": {
+   "0": "You look worried. Phone problem?",
+   "1": "Same thing happened to me, my first day. May I see?",
+   "2": "See? Mobile data is off. Everyone does this. I will turn it on.",
+   "3": "Done. Now open a map and try.",
+   "4": "There you go. Next time, check that setting first. Free lesson!"
+  },
+  "intro": [
+   "SIMを入れたのに、地図が開かない。Ooredooのカウンターの列で、となりの人が声をかけてくれた。",
+   "SIMを入れたのに、地図が開かない。Ooredooの列で、となりの人がのぞきこんできた。スマホにくわしそうだ。"
+  ]
+ },
+ "doh_taxi": {
+  "npc": {
+   "0": "Good evening. Taxi? ...This way.",
+   "1": "Souq Waqif. Mm. About twenty minutes.",
+   "2": "Yes. All Karwa taxis use a meter. Always. How will you pay?",
+   "3": "The next taxi in line. That one.",
+   "4": "Have a pleasant evening. ...My shift ends at two."
+  },
+  "intro": [
+   "到着ロビーのはしにあるタクシー乗り場。係員が、しずかに手で列を案内している。",
+   "到着ロビーのはしにあるタクシー乗り場。夜の長い列。係員は、同じ動きで、しずかに手で列を案内している。"
+  ]
+ },
+ "doh_metro": {
+  "npc": {
+   "0": "Hi. Going into the city?",
+   "1": "Red Line to Msheireb. Main station. Easy.",
+   "2": "Got a travel card?",
+   "3": "This machine. A day pass is good for all day. Or a single. Which one?",
+   "4": "Twenty-five minutes. Trains come every few minutes. Oh, that's mine! Bye!"
+  },
+  "intro": [
+   "空港の下にあるDoha Metroの駅。ぴかぴかの改札の前で、となりの乗客が声をかけてくれた。",
+   "空港の下にあるDoha Metroの駅。ぴかぴかの改札の前で、イヤホンを片方はずした乗客が声をかけてくれた。"
+  ]
+ },
+ "doh_city_t1": {
+  "npc": {
+   "0": "Tea, tea! Good evening! Milk tea, mint tea, very good!",
+   "1": "Milk and black tea. Sweet, sweet! Or karak. Which one?",
+   "2": "Small cup? Big cup? Big is better!",
+   "3": "Two riyals. Careful, very hot! Hot like Doha in summer.",
+   "4": "Come back tomorrow morning, my friend. I am here at six."
+  },
+  "intro": [
+   "路地の小さなお茶の屋台。湯気と、あまい香り。",
+   "路地の小さなお茶の屋台。湯気と、あまい香り。店の人の声が、路地のはしまでひびいている。"
+  ]
+ },
+ "doh_city_t2": {
+  "npc": {
+   "0": "Good evening, my friend. You look lost. Everybody does, here.",
+   "1": "Ah, near the souq. Many hotels, many. The name?",
+   "2": "No problem. Show me. The booking, or the map.",
+   "3": "Yes, yes. Go straight, then turn left at the tea shop. Two minutes.",
+   "4": "Have some tea first. The hotel can wait. Tea cannot. Welcome to Qatar!"
+  },
+  "intro": [
+   "夜のスーク。ベンチにすわった男性が、地図を見ているキングに声をかけた。",
+   "夜のスーク。ベンチでお茶を飲んでいたおじいさんが、地図を見ているキングに声をかけた。"
+  ]
+ },
+ "doh_city_t3": {
+  "npc": {
+   "1": "No worries. The souq is like a maze. I grew up here, and I still get lost.",
+   "4": "Look! Is that your friend? She is waving at you. See? Shops!"
+  },
+  "intro": [
+   "路地の角。ふり返ると、ルルがいない！",
+   "路地の角。ふり返ると、ルルがいない！スマホを持った若者が、こちらに気づいた。"
+  ]
+ },
+ "doh_city_h1": {
+  "npc": {
+   "0": "Good evening, and welcome. May I have your reservation, please?",
+   "1": "Thank you. Two nights, checking out the day after tomorrow. Is that correct?",
+   "2": "And may I see your passports, please?",
+   "3": "Your room is on the fourth floor. Breakfast starts at six thirty, exactly. Would you like a wake-up call?",
+   "4": "The breakfast room is on the first floor, next to the garden. Here are your keys. Sleep well."
+  },
+  "intro": [
+   "ホテルのフロント。夕方、しずかなロビー。",
+   "ホテルのフロント。しずかなロビー。フロント係は、ほほえみも声の高さも、ずっと同じ。"
+  ]
+ },
+ "doh_city_h2": {
+  "npc": {
+   "0": "Hi. Staying here too? I come every month.",
+   "1": "Are you hungry? I know the best place for dinner.",
+   "2": "It is in the souq, near the main street. The grilled fish... wow.",
+   "3": "Not too expensive. But busy, very busy. Go early.",
+   "4": "Enjoy! Tell them a friend sent you. They don't know me, but tell them!"
+  },
+  "intro": [
+   "ロビーのソファ。となりのお客さんが、地図をのぞきこんでいる。",
+   "ロビーのソファ。出張でよく来るらしいお客さんが、地図をのぞきこんできた。"
+  ]
+ },
+ "doh_city_h3": {
+  "npc": {
+   "1": "Good. Is this your first time in Doha?",
+   "2": "Only two nights? I said that too, eleven years ago! You must see the sea.",
+   "3": "Very close. You can walk along the Corniche, or take a dhow. Mornings are the best.",
+   "4": "Try the dates, too. Now my breakfast is half dates!"
+  },
+  "intro": [
+   "ホテルの朝食の部屋。窓から朝の光。となりの人が、コーヒーを手にほほえんだ。",
+   "ホテルの朝食の部屋。窓から朝の光。となりの年配の旅行者が、コーヒーを手にほほえんだ。"
+  ]
+ },
+ "doh_city_h4": {
+  "npc": {
+   "0": "Good morning! Leaving us already? How can I help?",
+   "3": "Then it goes on the top shelf. Here is your ticket.",
+   "4": "Yes. No ticket, no suitcase! Show it to me when you come back."
+  },
+  "intro": [
+   "チェックアウトの時間。フロントの人が、にこやかに顔を上げた。",
+   "チェックアウトの時間。朝のフロント係は、ゆうべの人とちがって、冗談が多い。"
+  ]
+ },
+ "doh_city_s1": {
+  "npc": {
+   "0": "Come in, come in. Close your eyes. Smell this.",
+   "1": "Cardamom. Queen of spices. For coffee and tea.",
+   "2": "Taste, taste! And this, for rice. My grandfather's mix.",
+   "3": "Only a little! Which one?",
+   "4": "Ten riyals. A good gift. Your family will smell Doha."
+  },
+  "intro": [
+   "スークの香辛料の店。袋の山から、いろんな香りがする。",
+   "スークの香辛料の店。袋の山から、いろんな香りがする。店の人は、客の顔を見る前に袋を開けている。"
+  ]
+ },
+ "doh_city_s2": {
+  "npc": {
+   "0": "Good evening. Please, look around. No hurry.",
+   "1": "Photos of the scarves are fine. But please, no photos of people.",
+   "2": "Thank you. A gift, maybe?",
+   "3": "Touch. Light and soft. Good for the sun, too.",
+   "4": "Take your time. My shop has been here for fifty years. It can wait."
+  },
+  "intro": [
+   "布の店。色とりどりのスカーフが、天井までかかっている。",
+   "布の店。色とりどりのスカーフが、天井までかかっている。店の人は、小さな声でゆっくり話す。"
+  ]
+ },
+ "doh_city_s3": {
+  "npc": {
+   "1": "Look, this small wooden box. Made by hand. My cousin made it.",
+   "2": "Thirty riyals. But for you, my friend, twenty-five.",
+   "3": "Okay, okay. Twenty-two. Last price!",
+   "4": "Ha! You are good, my friend. Come again!"
+  },
+  "intro": [
+   "みやげ物の店。小さなランプや、木の箱がならんでいる。",
+   "みやげ物の店。小さなランプや、木の箱がならんでいる。店の人は、値段の話が楽しくてしかたない顔だ。"
+  ]
+ },
+ "doh_city_r1": {
+  "npc": {
+   "0": "Good evening! Busy night. A table for two?",
+   "1": "Outside? Sure, this way. Here is the menu.",
+   "2": "Grilled fish. Lamb with rice. And hammour. Which one?",
+   "4": "Coming soon! Enjoy your evening. Sorry, table nine is calling me."
+  },
+  "intro": [
+   "スークの中のレストラン。外の席に、夜風がきもちいい。",
+   "スークの中のレストラン。外の席に、夜風がきもちいい。店員は、お皿を3つ持ったまま話しかけてきた。"
+  ]
+ },
+ "doh_city_r2": {
+  "npc": {
+   "1": "Japan! Welcome, welcome! Did you fly here from Japan?",
+   "2": "Nairobi! And the food? Good food there?",
+   "3": "Here, try our food. Bread, or dates? You cannot say no!",
+   "4": "Enjoy your time in Doha. Next time, come to our house!"
+  },
+  "intro": [
+   "長いテーブル。となりの家族が、笑顔で話しかけてきた。",
+   "長いテーブル。となりの大家族のお父さんが、大きな声で話しかけてきた。"
+  ]
+ },
+ "doh_city_r3": {
+  "npc": {
+   "0": "How was everything? Was the fish good?",
+   "2": "Please, take your time.",
+   "3": "Oh, you are right. My mistake. So sorry. Eighty riyals.",
+   "4": "Thank you for telling me. Not everyone does. Have a good night!"
+  },
+  "intro": [
+   "食べ終わった。お会計の紙が、テーブルにとどいた。",
+   "食べ終わった。年配の店員が、ていねいにお会計の紙を置いた。"
+  ]
+ },
+ "doh_city_c1": {
+  "npc": {
+   "1": "Sure! With the boats, or with the tall buildings?",
+   "2": "Okay. Move a little to the right. More... stop!",
+   "4": "Sure. Done! You both look very happy. I should be a photographer!"
+  },
+  "intro": [
+   "コルニーシュ。三日月の形の湾にそって、遊歩道がつづく。",
+   "コルニーシュ。三日月の形の湾にそって、遊歩道がつづく。走っていた人が、息を切らして足を止めた。"
+  ]
+ },
+ "doh_city_c2": {
+  "npc": {
+   "0": "Hello, hello! Boat ride? Thirty minutes around the bay.",
+   "1": "Fifty riyals, two people. The boat is almost ready.",
+   "2": "Ten minutes. Wait here, by the steps. I will call you.",
+   "3": "For everyone. On the sea, safety first.",
+   "4": "Absolutely, the best view! Step in slowly... slowly. Welcome aboard!"
+  },
+  "intro": [
+   "湾に木の舟（ダウ）がならんでいる。舟の人が手まねきしている。",
+   "湾に木の舟（ダウ）がならんでいる。日にやけた舟の人が、大きく手まねきしている。"
+  ]
+ },
+ "doh_city_c3": {
+  "npc": {
+   "0": "Excuse me... May I practice my English with you?",
+   "1": "That's okay! Mine too. Where are you from?",
+   "4": "Me too! Thank you for talking with me. Today, I was brave! Good luck!"
+  },
+  "intro": [
+   "ベンチの学生が、ノートを閉じて話しかけてきた。",
+   "ベンチの学生が、ノートを閉じて、勇気を出して話しかけてきた。"
+  ]
+ },
+ "doh_dep_checkin": {
+  "npc": {
+   "1": "Rovaniemi. Oh, cold! May I see your passports, please?",
+   "3": "A little heavy... but fine. Did you pack it yourself? Window or aisle seat?",
+   "4": "Here are your boarding passes. Passport control is on the left. Next, please!"
+  },
+  "intro": [
+   "ハマド国際空港の出発カウンター。天井が高く、しずかで広い。",
+   "ハマド国際空港の出発カウンター。天井が高く、しずかで広い。係員は、手を止めずに話す。"
+  ]
+ },
+ "doh_dep_passport": {
+  "npc": {
+   "0": "Passport. Boarding pass.",
+   "1": "You arrived yesterday. Leaving already?",
+   "3": "The camera. One more time.",
+   "4": "Done. Come back to Qatar. ...Stay longer next time."
+  },
+  "intro": [
+   "出国審査。係官は、きのうと同じように短くていねいに話す。",
+   "出国審査。係官は、きのうの係官と同じように、目線も声もほとんど動かさない。"
+  ]
+ },
+ "doh_dep_bear": {
+  "npc": {
+   "0": "Excuse me. Could you take a photo of us? The kids love this bear.",
+   "1": "Yes, please! The whole bear, the head too. Are we too close, or too far?",
+   "3": "Let me see... Oh, perfect! The bear looks happy too.",
+   "4": "We are going home. Finally. And you?"
+  },
+  "intro": [
+   "南の広場。大きなクマの前で、旅行者がスマホを手にこまっている。",
+   "南の広場。大きなクマの前で、子ども連れのお父さんがスマホを手にこまっている。"
+  ]
+ },
+ "doh_dep_train": {
+  "npc": {
+   "0": "Excuse me... is this the train to the north side? I hope so.",
+   "2": "The sign says the ride is very short. Look, here it comes!",
+   "4": "Here we are. The north side. We did it! Have a good flight!"
+  },
+  "intro": [
+   "空港の中の列車の乗り場。となりの人が、案内の表示を見上げている。",
+   "空港の中の列車の乗り場。となりの人が、不安そうに案内の表示を見上げている。"
+  ]
+ },
+ "doh_dep_orchard": {
+  "npc": {
+   "0": "Sorry... is anyone sitting here?",
+   "1": "Thank you. Ahh. Real trees inside an airport!",
+   "3": "Me? Five hours! I will sleep a little, here with the trees.",
+   "4": "It is okay. A good place to rest... Enjoy your trip."
+  },
+  "intro": [
+   "北の広場。空港の中に、本物の木がならんでいる。ベンチで休もう。",
+   "北の広場。空港の中に、本物の木がならんでいる。ベンチで休もう。ねむそうな旅行者がやってきた。"
+  ]
+ },
+ "doh_dep_lounge": {
+  "npc": {
+   "1": "Many people cannot find the door here. Me too, the first time. This is not the door. Follow me."
+  }
+ },
+ "doh_dep_gate": {
+  "npc": {
+   "1": "There is a small change. I am sorry. Boarding will start fifteen minutes later."
+  },
+  "intro": [
+   "ヘルシンキ行きのゲート。大きな窓の外に、飛行機が見える。",
+   "ヘルシンキ行きのゲート。大きな窓の外に、飛行機が見える。係員は、おわびの言葉も落ち着いている。"
+  ]
+ },
+ "doh_dep_plane": {
+  "npc": {
+   "0": "Hello. ...My seat, I think.",
+   "1": "The aisle seat. Here. My boarding pass.",
+   "2": "No problem. ...Holiday?",
+   "3": "Nice. Your last stop?",
+   "4": "Good. In Finland, we talk less. Enjoy the rest of your trip."
+  },
+  "intro": [
+   "機内。ヘルシンキへ。自分の席にすわろうとしたら、となりの人が声をかけてきた。",
+   "機内。ヘルシンキへ。自分の席にすわろうとしたら、となりの人が、短く声をかけてきた。言葉が少ない。"
+  ]
+ }
+}

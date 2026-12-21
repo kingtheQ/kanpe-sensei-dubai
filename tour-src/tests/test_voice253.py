@@ -15,7 +15,7 @@ def ok(m, c, info=''):
     n[0] += 1; print(('OK   ' if c else 'FAIL ') + m + ('' if c or info == '' else '  ' + str(info)[:600]))
     if not c: fails.append(m)
 VOICE = re.compile(r'\b[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural\b')
-JA = {'ja-JP-NanamiNeural', 'ja-JP-KeitaNeural', 'ja-JP-AoiNeural'}   # 2026-12-21: Aoi = ルルの日本語(羽田より前の案内だけ)とタイトルの説明
+JA = {'ja-JP-NanamiNeural', 'ja-JP-KeitaNeural', 'ja-JP-AoiNeural', 'ja-JP-ShioriNeural', 'ja-JP-DaichiNeural'}   # 2026-12-22(キング判定): Shiori・Daichi = 普通のスタッフの日本語   # 2026-12-21: Aoi = ルルの日本語(羽田より前の案内だけ)とタイトルの説明
 JA_SRC = {'ja223.py', 'azvoice.js', 'narr220.js'}
 # 2026-12-20(キング「韓国人は普通の韓国人の英語の声」): 知らない人の旅行者のうち、Azure に国の英語の声がない国は、その国の多言語の声に英語を読ませる
 # (azvoice.js が <lang xml:lang="en-US"> で包む=英語しか話さない)。例外はこの声だけ・enc1220_data.py の表と、ページの声の表(AZV_MAP.ml の印つき)だけ
@@ -41,7 +41,7 @@ for f in pages:
         v = m.group(0); allv.add(v); used += 1
         if v.startswith('en-'): continue
         ctx = s[max(0, m.start() - 40):m.start()]
-        if v in JA and ('"ja":{' in ctx or '"m":"' in ctx[-6:] or '"lu":{"v":"' in ctx or 'NanamiNeural' in ctx or '声で読む' in s[max(0, m.start() - 300):m.start()]): continue
+        if v in JA and ('"ja":{' in ctx or '"ca":{' in ctx or '"m":"' in ctx[-6:] or '"lu":{"v":"' in ctx or 'NanamiNeural' in ctx or '声で読む' in s[max(0, m.start() - 300):m.start()]): continue
         if v in ML and '"ml":{' in s and v.endswith('MultilingualNeural'): continue   # 2026-12-20: 知らない人の多言語の声(英語として読む)
         bad_pg.append((rel, v))
 ok('1b できあがった全ページ(%d)の声名(%d か所・%d 種類)は en-* だけ(日本語の台詞の表 "ja" を除く)' % (len(pages), used, len(allv)), pages and not bad_pg, bad_pg[:10])

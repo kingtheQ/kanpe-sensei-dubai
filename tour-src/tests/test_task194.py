@@ -37,7 +37,7 @@ for sid in ('hnd_gate_star', 'hnd_board_star', 'hnd_plane_star'):
     chk('A %s: 行き先は Istanbul / イスタンブール' % sid, 'Istanbul' in t and 'イスタンブール' in t)
     chk('A %s: 行き先に Nairobi / ナイロビ が出ない' % sid, not re.search(r'Nairobi|ナイロビ', t))
 t = alltext(SC['hnd_board_star'])
-chk('A hnd_board_star: Flight to Istanbul is now boarding.', 'Flight to Istanbul is now boarding.' in t and 'イスタンブール行きの搭乗がはじまりました' in t)
+chk('A hnd_board_star: Flight to Istanbul is now boarding.', 'Flight to Istanbul is now boarding.' in t and 'イスタンブール行き、ただいまより搭乗を開始いたします' in t)
 t = alltext(SC['hnd_gate_star'])
 chk('A hnd_gate_star: gate for Istanbul / イスタンブール行きのゲート', 'gate for Istanbul' in t.replace('*', '') and 'イスタンブール行きのゲートですか' in t)
 t = alltext(SC['hnd_plane_star'])
