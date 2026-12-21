@@ -1169,7 +1169,7 @@ function artFxHotel(){
 /* ---- 1フレーム描く。新しい絵の場面なら true ---- */
 function ARTframe(S,A0,dt){
  var id=(!A0&&S&&OUT.hero==='blue'&&OUT.lulu==='plain'&&typeof artIdFor==='function')?artIdFor(S):null,cf=id&&ART[id];
- try{var b221=document.body;var on221=(id==='sage'||id==='dream');if(b221&&b221.classList.contains('sage221')!==on221)b221.classList.toggle('sage221',on221)}catch(e){}   /* タスク221: 賢者の広間は背景を少し縮める(window.css) */
+ try{var b221=document.body;var on221=(id==='sage'||id==='dream');if(b221&&b221.classList.contains('sage221')!==on221)b221.classList.toggle('sage221',on221);if(b221&&b221.classList.contains('dream221')!==(id==='dream'))b221.classList.toggle('dream221',id==='dream')}catch(e){}   /* タスク221: 賢者の広間は背景を少し縮める(window.css) */
  if(!cf||ARTFAIL[id]){artShow(0);return false}
  var room=cf.mode==='room',m=cf.mode,bg=artImg(cf.bg),im={};
  var cast=cf.cast||(cf.big2?'room':m),big=room||cast==='room';   /* タスク138: cast='room' = 背景はワイドのまま、ふたりだけ室内の大きさの絵(room-*) */

@@ -140,6 +140,39 @@ var PKMAP=(function(){
   /* いまの都市が見えるところまで横にずらす */
   try{if(D.now){var r=sc.scrollWidth/VW;sc.scrollLeft=Math.max(0,(D.now[0]-X0)*r-sc.clientWidth/2)}}catch(e){}
   songOn();sync();return o}
+ /* ---------- 2026-12-21(キング決定): 券を買ったあと、チケットセンターで渡された世界マップを見る ----------
+    言葉で長く説明する代わりに、選んだ券の区間(TRIP.LEGS[券])を飛行機が都市から都市へ ちょん、ちょんと飛び、最後に羽田へ戻る。
+    1区間 0.42秒＋とまる 0.16秒(16区間で約9秒)。どこをタップしても最後まで飛ばす。飛び終わったら ▶ で次へ(cb)。保存には何も書かない */
+ var FLY={seg:420,stop:160};
+ function flight(cb){close();css();wrapSnd();
+  var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
+  b.appendChild(el('h2','','🗺 世界一周マップ'));
+  var D=draw();nudge(D.svg);
+  var sc=el('div','pkmscr');sc.appendChild(D.svg);b.appendChild(sc);
+  var S2=D.R.s,pts=[];
+  for(var i=0;i+1<S2.length;i++){var a=S2[i],c=S2[i+1],x1=px(a.lon),y1=-a.lat,x2=px(c.lon),y2=-c.lat;
+   if(Math.abs(x2-x1)>180){var x2b=x2>x1?x2-360:x2+360,x1b=x1>x2?x1-360:x1+360;pts.push({a:[x1,y1],b:[x2b,y2],cut:1});pts.push({a:[x1b,y1],b:[x2,y2],join:1})}
+   else pts.push({a:[x1,y1],b:[x2,y2]})}
+  var trail=NSv('g',{fill:'none',stroke:'#ffd23f','stroke-width':1.3,'stroke-linecap':'round'},D.svg);
+  var pl=NSv('text',{'font-size':7,'text-anchor':'middle','dominant-baseline':'central','class':'pkm-plane',fill:'#ffffff',stroke:'#1d2a4d','stroke-width':.6,'paint-order':'stroke'},D.svg);pl.textContent='✈';
+  var bs=el('div','pkmbs'),go=el('button','main','▶ 羽田へ');go.type='button';go.hidden=true;bs.appendChild(go);b.appendChild(bs);
+  document.body.appendChild(o);
+  function q(P,f){var ax=P.a[0],ay=P.a[1],bx=P.b[0],by=P.b[1],mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,ln=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(10,ln*.18),cx=mx,cy=my-k,u=1-f;
+   return [u*u*ax+2*u*f*cx+f*f*bx,u*u*ay+2*u*f*cy+f*f*by,Math.atan2(2*u*(cy-ay)+2*f*(by-cy),2*u*(cx-ax)+2*f*(bx-cx))]}
+  function put(P,f){var r=q(P,f);pl.setAttribute('x',r[0].toFixed(2));pl.setAttribute('y',r[1].toFixed(2));pl.setAttribute('transform','rotate('+(r[2]*180/Math.PI).toFixed(1)+' '+r[0].toFixed(2)+' '+r[1].toFixed(2)+')');
+   try{var sw=sc.scrollWidth/VW;sc.scrollLeft=Math.max(0,(r[0]-X0)*sw-sc.clientWidth/2)}catch(e){}}
+  function line(P){var c=q(P,.5);var ax=P.a[0],ay=P.a[1],bx=P.b[0],by=P.b[1],mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,ln=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(10,ln*.18);
+   NSv('path',{d:'M'+ax.toFixed(2)+' '+ay.toFixed(2)+' Q'+mx.toFixed(2)+' '+(my-k).toFixed(2)+' '+bx.toFixed(2)+' '+by.toFixed(2)},trail)}
+  var n=pts.length,t0=0,done=false,raf=0,drawn=0,per=FLY.seg+FLY.stop;
+  function fin(){if(done)return;done=true;cancelAnimationFrame(raf);for(;drawn<n;drawn++)line(pts[drawn]);if(n)put(pts[n-1],1);go.hidden=false;try{go.focus({preventScroll:true})}catch(e){}}
+  function step(ts){if(done)return;if(!t0)t0=ts;var e=ts-t0,i=Math.floor(e/per);
+   while(drawn<Math.min(i,n)){line(pts[drawn]);drawn++}
+   if(i>=n){fin();return}
+   var f=Math.min(1,(e-i*per)/FLY.seg);put(pts[i],f);raf=requestAnimationFrame(step)}
+  if(n){put(pts[0],0);raf=requestAnimationFrame(step)}else fin();
+  o.addEventListener('click',function(ev){if(!done){fin();return}if(ev.target===go||ev.target===o){}});
+  go.addEventListener('click',function(ev){ev.stopPropagation();close();if(cb)cb()});
+  songOn();sync();return o}
  /* ---------- ポケットの中(どの都市でも「世界マップ」。ほかの持ち物は呼ぶ側が足す) ---------- */
  function menu(items){close();css();var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','ルルのポケット'));b.appendChild(el('p','lu','ルル「なにを 出す？」'));
@@ -155,7 +188,7 @@ var PKMAP=(function(){
   m.addEventListener('click',function(){menu([])});ref.parentNode.insertBefore(m,ref)}catch(e){}}
  function init(){wrapSnd();sync();setInterval(sync,700);
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{sync()}catch(e){}return r}}}
- return {init:init,open:open,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
+ return {init:init,open:open,flight:flight,fly:FLY,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
 })();
 try{window.PKMAP=PKMAP}catch(e){}   /* 水晶(crystal.js)・きっかけ帳(stalk.js)・恒常テストから呼ぶ(ページの部品は関数の中にあるので、窓に置く) */
 try{PKMAP.init()}catch(e){}

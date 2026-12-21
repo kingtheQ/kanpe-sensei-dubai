@@ -139,6 +139,23 @@ SAGE_REV = [
 def rev_js():   # ページへは英文(声で読む)と字幕だけを渡す
     return [dict(jp=x['jp'], en=x['en']) for x in SAGE_REV]
 
+# ---- 2026-12-21(キング決定): 冒頭の流れ。賢者は王様の位置。賢者の広間で「旅立ちの誓い」→チケットセンターで説明・最後に券を選ぶ→世界マップを渡す→飛行機→DAY 1→羽田 ----
+#   賢者の言葉・ルルの言葉はキング案のまま(日本語)。賢者は英語の声で読み、日本語を字幕に出す(ほかの5行と同じ)。英文はクロードの訳。
+#   旧案「Say it out loud, and this hall will remember your voice...」・旧ルル「旅立ちの誓いだよ。読んだ声は水晶に残るよ...」は使わない
+SAGE1221 = dict(en="Now, speak English here in this hall. I will cast a spell on the voice you are about to speak.",
+                jp="今からこの広間で英語を話してみてくれ。これからあなたが発音する声に魔法をかけよう。")
+# ルルの日本語は羽田より前の案内だけ(Aoi の声・速さ1.15・ピッチ+5%・字幕も出す)。ルルが日本語で話してよい文は、この表(LULU_JA)の文だけ
+LULU1221 = "キング、私のあとに続いて、発音してみて。あとで魔法にかかったキングの声がプレゼントされるよ。"
+LULU_JA = [LULU1221]
+# 気持ちの選択肢(断る選択肢はない。どれを選んでも同じ発音の場面へ。文字だけ・読み上げない)
+FEEL1221 = ['素直に発音する', '緊張するけど、発音する', 'がんばって、発音する']
+OATH_TITLE = '旅立ちの誓い'
+# チケットセンターの人が世界マップを渡す言葉(キング案のまま)
+MAP1221 = 'これがあなたのこれからの旅の世界一周マップだよ'
+
+def oath_js():
+    return dict(sage=SAGE1221, lulu=LULU1221, feel=FEEL1221, title=OATH_TITLE, lead=OATH_LEAD, map=MAP1221)
+
 # ---- タスク188: ルールはジャストインタイム。賢者・窓口・デスクのカードから外した決まりを、旅の途中で「初めて効く場面」でスタッフが1行で言う。
 #      (決まり, 場面ID, 何番目の相手の台詞か(0から), 台詞に必ず入る語(テストで確かめる), 理由)。どれもスター券の旅の場面(ow の旅には無い場面)。 ----
 RULE_JIT = [
@@ -167,6 +184,22 @@ def add(D):
             kw['rep'] = ("That was beautiful, King.", "", "Lulu")   # 2026-12-16(KING 実機): ルルは日本語を話さない。英語の文字＋ルルの英語の声だけ(日本語の訳は付けない)
         decl.append(T(en, jp, en, jp, **kw))
     scene(D, 'win_decl', decl, intro='The Round the World desk. Lulu is beside you.', auto=0)
+    # 2026-12-21(キング決定): 旅立ちの誓いは賢者の広間で読む(sage_decl)。係員の導入の1往復はなく、ルルのお手本→キングが文ごとに言う、の9文。
+    #   win_decl は古いセーブ(窓口の途中)とチェックモードのために残す。誓いを終えた印は同じ save.win.dd(二重に読まない)
+    D.append(dict(id='sage_decl', who='Lulu', bg='sage', sp='lulu', intro='The Sage Hall. Lulu is beside you.', pairs=decl[1:], words=[], win=1, auto=0, sage1221=1, oath=1))
+
+    # ---------- 2026-12-21(キング決定): チケットセンターで世界一周航空券の説明 → 最後に「どっちにしますか？」で券を選ぶ(window.js の pickRun) ----------
+    #   数字は公式で確認済みのものだけ(pick221_data.py: スター=寄れる町2〜15・ワンワールド=値段は大陸の数・どちらも16便まで・東か西へ一方向)。必須の進行を延ばしすぎないよう3往復
+    scene(D, 'win_explain', [
+        T("A round the world ticket goes one way, east or west, and brings you back to Japan.",
+          "世界一周航空券は、東か西へ一方向に進んで、最後は日本に帰ってくる券です。",
+          "I see.", "なるほど。", lu='ぐるっと回って、日本に帰ってくるんだね'),
+        T("Both tickets allow up to sixteen flights.", "飛行機は、どちらの券も16便までです。",
+          "Okay.", "はい。"),
+        T("Star Alliance lets you stop in two to fifteen cities, and oneworld prices depend on how many continents you visit.",
+          "スターアライアンスは、寄れる町が2から15か所。ワンワールドは、行く大陸の数で値段が決まります。",
+          "Got it.", "わかりました。", lu='どっちの券にするか、選ぶんだね'),
+    ], intro='The Round the World desk.')
 
     # ---------- 会話1：はじめての人(089: 1つの吹き出しは1文まで) ----------
     scene(D, 'win_c1', [
