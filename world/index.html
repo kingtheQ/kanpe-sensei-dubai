@@ -1622,7 +1622,7 @@ var TRIP=(function(){
   if(!MAP1221){fly();return}
   var o=overlay('mor',function(){o.close();fly()});
   o.classList.add('trip-rules');o.setAttribute('lang','ja');
-  var box=E('div','trip-rule'),pic=E('div','trip-rpic'),tx=E('div','trip-rtx'),nm=E('b','','まどぐちの スタッフ'),p=E('p',MAP1221);
+  var box=E('div','trip-rule'),pic=E('div','trip-rpic'),tx=E('div','trip-rtx'),nm=E('b','','まどぐちの スタッフ'),p=E('p','',MAP1221);
   try{if(typeof ARTBASE!=='undefined'&&ARTBASE){var im=new Image();im.alt='';im.onerror=function(){pic.style.display='none'};im.src=ARTBASE+'npc/n139-desk_star.png';pic.appendChild(im)}else pic.style.display='none'}catch(e){pic.style.display='none'}
   tx.appendChild(nm);tx.appendChild(p);box.appendChild(pic);box.appendChild(tx);o.appendChild(box);
   var mp=E('div','trip-map1221','🗺');o.appendChild(mp);o.appendChild(E('div','trip-hint','▶'));fx('page')}
