@@ -146,10 +146,10 @@ for p in pages:
     f = os.path.join(ROOT, 'tour', p, 'index.html')
     if not os.path.exists(f): continue
     s = open(f, encoding='utf-8').read()
-    m = re.search(r'"ja":(\{"f":"[^"]+","m":"[^"]+","g":\{[^}]*\}(?:,"lu":\{[^}]*\})?(?:,"luok":\[[^\]]*\])?\})', s)
+    m = re.search(r'"ja":(\{"f":"[^"]+","m":"[^"]+"(?:,"r":[0-9.]+)?,"g":\{[^}]*\}(?:,"lu":\{[^}]*\})?(?:,"luok":\[[^\]]*\])?\})', s)
     J = json.loads(m.group(1)) if m else {}
-    ok(J.get('f') == NANAMI and J.get('m') == KEITA, 'V0 %s: 日本語の声の表(女性 Nanami・男性 Keita)' % (p or 'nairobi'), J)
-J = json.loads(re.search(r'"ja":(\{"f":"[^"]+","m":"[^"]+","g":\{[^}]*\}(?:,"lu":\{[^}]*\})?(?:,"luok":\[[^\]]*\])?\})', html).group(1))
+    ok(J.get('f') == NANAMI and J.get('m') == KEITA and J.get('r') == 1.15, 'V0 %s: 日本語の声の表(女性 Nanami・男性 Keita)' % (p or 'nairobi'), J)
+J = json.loads(re.search(r'"ja":(\{"f":"[^"]+","m":"[^"]+"(?:,"r":[0-9.]+)?,"g":\{[^}]*\}(?:,"lu":\{[^}]*\})?(?:,"luok":\[[^\]]*\])?\})', html).group(1))
 import speaker_gender as SG  # noqa: E402
 for sp, g in J['g'].items():
     r = SG.gender_of('hnd:' + sp) or SG.gender_of(sp)

@@ -1,6 +1,6 @@
 /* ===== タスク220: タイトルの説明(オープニングの字幕 OPENING_LINES)を、Azure の自然な女性の声で読む =====
    キング指摘 2026-12-14:「タイトル直後の説明文に、女性の Azure の自然な声をつけてください。機械音にはしないでください。」
-   ・声は ja-JP-NanamiNeural(日本語の女性のニューラル音声。説明文が日本語なので日本語の声)。声名はここ1か所(NV_VOICE)。
+   ・声は ja-JP-AoiNeural・速さ1.15・ピッチ+5%(2026-12-21 キング決定。前は Nanami)。声名・速さ・ピッチはここ1か所(NV_VOICE・NV_RATE・NV_PITCH)。
    ・キー(鍵)はページに置かない。既存の中継(relay/worker.js)の GET /token から10分だけ使えるトークンをもらい、
      既存と同じ Speech SDK(voice.js の SDK_URL・SDK_SRI。build.py が同じ値を差しこむ)で合成する。新しい外部サービスは足さない。
    ・機械の読み上げ(ブラウザの speechSynthesis)には絶対に落とさない。Azure が使えないとき(オフライン・中継の失敗・SDKが読めない・時間切れ・
@@ -12,7 +12,7 @@
 var NARRV=(function(){
  var RELAY=/*NV_RELAY*/'';
  /*NV_SDK*/var SDK_URL='',SDK_SRI='';
- var NV_VOICE='ja-JP-NanamiNeural',NV_LANG='ja-JP';
+ var NV_VOICE='ja-JP-AoiNeural',NV_LANG='ja-JP',NV_RATE='+15%',NV_PITCH='+5%';   /* 2026-12-21(キング決定): タイトルの説明はルルと同じ Aoi・速さ1.15・ピッチ+5%(前は Nanami) */
  var SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
  var A={voice:NV_VOICE,lang:NV_LANG,off:false,START_MS:4500,fails:0,downUntil:0,urls:{},ps:{},au:null,cur:null,unlocked:false,trace:[],tk:null,tkP:null,sdkP:null};
  try{A.off=/[?&]azv=off\b/.test(location.search)}catch(e){}
@@ -21,7 +21,7 @@ var NARRV=(function(){
  A.sound=function(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}};
  A.enabled=function(){try{return !A.off&&/^https:\/\//.test(RELAY)&&A.sound()&&A.vol()>0&&Date.now()>=A.downUntil&&typeof Audio!=='undefined'&&navigator.onLine!==false}catch(e){return false}};
  A.fail=function(why){A.trace.push('fail:'+why);A.fails++;if(A.fails>=2){A.fails=0;A.downUntil=Date.now()+60000}};
- A.ssml=function(text){return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+NV_LANG+'"><voice name="'+NV_VOICE+'">'+esc(text)+'</voice></speak>'};
+ A.ssml=function(text){return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+NV_LANG+'"><voice name="'+NV_VOICE+'"><prosody rate="'+NV_RATE+'" pitch="'+NV_PITCH+'">'+esc(text)+'</prosody></voice></speak>'};
  /* ---- トークン(8秒で見切る)と SDK(12秒で見切る)。voice.js の voiceToken / voiceSdk と同じやり方 ---- */
  A.token=function(){
   if(A.tk&&A.tk.exp>Date.now())return Promise.resolve(A.tk);
