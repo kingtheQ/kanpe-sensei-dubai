@@ -92,6 +92,30 @@ jobs:
         run: |
           python3 -m playwright install-deps chromium
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - name: 本物の中継に届かないようにする(テストで Cloudflare の1日の回数を使わない)
+        # 中継(relay/)の URL はゲームのページに入っているので、止めないとブラウザのテストが本物の中継に /token を取りに行く。
+        # 中継は断った呼び出しも1回に数え、無料枠(1日10万回)はアカウント全体で1つ。2026-12-21 にテストで枠を超えた。
+        # ここで中継の名前を行き止まり(0.0.0.0)にして、テストの中からは届かないようにする。テストが偽物を返す route はこれまでどおり動く。
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
+          if [ -z "$host" ]; then echo "中継の URL が空なので止めるものはない"; exit 0; fi
+          printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null
+          getent hosts "$host" || true
+          if curl -sS --max-time 5 -o /dev/null "https://$host/token"; then echo "::error::中継に届いてしまう: $host"; exit 1; fi
+          python3 - "$host" <<'EOF'
+          import sys
+          from playwright.sync_api import sync_playwright
+          url = 'https://%s/token' % sys.argv[1]
+          with sync_playwright() as p:
+              b = p.chromium.launch(args=['--no-sandbox'])
+              r = b.new_page().evaluate("u => fetch(u, {cache: 'no-store'}).then(r => 'reached ' + r.status, e => 'blocked ' + e)", url)
+              b.close()
+          print('ブラウザから中継へ:', r)
+          sys.exit(0 if r.startswith('blocked') else 1)
+          EOF
+          echo "中継 $host には、このテストの中からは届かない"
       - name: テストを回す
         shell: bash
         run: python3 tour-src/ci/run_tests.py --shard "${{ matrix.shard }}" --of "$SHARDS" --jobs 2 --budget 38 --out ci-results

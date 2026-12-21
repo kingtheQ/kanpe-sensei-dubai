@@ -8,7 +8,8 @@
 (5) 分割の数(env.SHARDS)と matrix の 1..N が合う・テストのジョブが run_tests.py --shard を呼ぶ・まとめのジョブは always() で動く
 (6) run_tests.py が tour-src/tests/test_*.py を全部見つけ、分割が全テストを1回ずつ受け持つ(空の分割なし)
 (7) known_failures.json・timings.json が読め、一覧のテストが実在し、理由が書いてある
-(8) requirements.txt は版を固定(==)"""
+(8) requirements.txt は版を固定(==)
+(9) テストを回す前に、本物の中継(tour-src/relay-url.txt)の名前を /etc/hosts で行き止まりにする(テストで Cloudflare の1日の回数を使わない。2026-12-21)"""
 import json, os, re, subprocess, sys, glob
 import yaml
 
@@ -87,4 +88,10 @@ chk('(7) timings.json が読める', ok)
 req = [l.strip() for l in open(os.path.join(CI, 'requirements.txt'), encoding='utf-8') if l.strip() and not l.startswith('#')]
 chk('(8) requirements.txt は版を固定', req and all(re.fullmatch(r'[A-Za-z0-9_.-]+==[0-9][\w.]*', l) for l in req), req)
 chk('(8) playwright が入る', any(l.startswith('playwright==') for l in req))
+steps = t.get('steps', [])
+blk = [i for i, st in enumerate(steps) if '/etc/hosts' in st.get('run', '') and 'relay-url.txt' in st.get('run', '')]
+runi = [i for i, st in enumerate(steps) if 'run_tests.py --shard' in st.get('run', '')]
+chk('(9) 本物の中継を /etc/hosts で行き止まりにする手順がある', len(blk) == 1, blk)
+chk('(9) その手順はテストを回す前', bool(blk) and bool(runi) and blk[0] < runi[0], (blk, runi))
+chk('(9) 届いてしまったら失敗にする(curl とブラウザの両方で確かめる)', bool(blk) and 'exit 1' in steps[blk[0]]['run'] and 'sync_playwright' in steps[blk[0]]['run'])
 print('\n失敗:', bad if bad else 'なし'); sys.exit(1 if bad else 0)
