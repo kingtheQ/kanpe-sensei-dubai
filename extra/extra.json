@@ -1,0 +1,23 @@
+{
+ "sage1-390": {
+  "pt": true,
+  "feet": 1302,
+  "err": []
+ },
+ "sage1-430": {
+  "pt": true,
+  "feet": 1323,
+  "err": []
+ },
+ "dream": {
+  "pt": true,
+  "dream": true,
+  "err": []
+ },
+ "jewel-ids": [
+  "sin_x_dep_jewel"
+ ],
+ "jewel": {
+  "err": []
+ }
+}
