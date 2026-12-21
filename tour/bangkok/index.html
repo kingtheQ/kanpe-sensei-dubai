@@ -4043,7 +4043,7 @@ function npcTurn(){
  msgText.textContent='';ja223LuClear();if(!npcHide())typeText(T.npc);
  spSay=true;panel.appendChild(el('div','stat',''));
  (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;ja223Lu(T);if(G.phase==='npc')later(gap213('cue',250),showCue)}))}
-$m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
+$m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T&&G.phase==='npc'&&typeof AZV!=='undefined'&&AZV.isJa&&AZV.isJa(T.npc))return;if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
 $m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});
 function fitCueOld(card){
  if(!card||!card.isConnected)return;var ws=[].slice.call(card.querySelectorAll('.w'));if(!ws.length)return;
