@@ -10546,6 +10546,23 @@ var ENC=(function(){
   cur:function(){return CUR},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem={ln:'',lt:[],fr:{}};sv()},_D:function(){return D}}})();
 
 try{ENC.init()}catch(e){}
+/* ===== 2026-12-21夜(キング実機): ナイロビ市場の店番(nbo_ev_shop1)で、店の人が代わりを頼むところに、気持ちの選択肢(日本語)を入れる =====
+ * キング指摘「英語が分からない人だと、突然自分が店員になったことが分からない。その後何人にも話しかけられて驚く」。
+ * 店の人の頼み(1往復目の相手の台詞)のあと、キングの番(カンペ)の前に、日本語の選択肢を3つ出す。どれを選んでも引き受ける(同じカンペへ進む・会話は足さない)。
+ * 誓いの選択肢(window.js の oathFeel1221)と同じ型: ▶・二重枠(dqbox)・文字だけ(読み上げない・タスク240)・選んだら進む。選んだ番号は save.shop1221 に残す(画面には何も足さない)。
+ * 恒常テスト: tour-src/tests/test_shop1221.py */
+var SHOP1221={nbo_ev_shop1:['スタッフの代わりに店員役を引き受ける','面倒くさいけど店員やる','大変だけど、店員の代わりをする']};
+function shop1221Due(){try{var S=G.scene;return !!(S&&SHOP1221[S.vid]&&G.ti===0&&!S.f1221&&!G.camp)}catch(e){return false}}
+function shop1221(go){
+ var S=G.scene,sid=G.sid,L=SHOP1221[S.vid];S.f1221=1;G.phase='shopfeel';clearPanel();try{$m('tapHint').textContent=''}catch(e){}
+ var box=el('div','dqbox feel1221 shop1221'),bs=[];box.setAttribute('lang','ja');
+ L.forEach(function(t,i){var b=el('button','dq');b.type='button';b.dataset.feel=String(i);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',t));
+  b.addEventListener('click',function(){if(G.sid!==sid||G.phase!=='shopfeel')return;G.phase='cue';try{save.shop1221=i;storeSave()}catch(e){}go()});box.appendChild(b);bs.push(b)});
+ panel.appendChild(box);
+ function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+ bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});sel(0)}
+(function(){if(typeof showCue!=='function')return;var sc0=showCue;showCue=function(){if(shop1221Due()){var a=arguments,self=this;shop1221(function(){sc0.apply(self,a)});return}return sc0.apply(this,arguments)}})();
+
 (function(){var A=[{"id": "sydapt1", "name": "空港のカフェと電車", "snd": "syd", "x": 50, "y": 50, "ico": "☕", "tip": ["国内線ターミナルへ・カフェ・免税", "空港のお店と、ターミナルの移動"], "v": ["syd_x_apt_link", "syd_x_apt_stitch", "syd_x_apt_dutyfree"], "seq": 1, "apt": 1}],M={"syd_x_apt_link": "sydtrain", "syd_x_apt_stitch": "apt_syd_x_apt_stitch", "syd_x_apt_dutyfree": "apt_syd_x_apt_dutyfree", "syd_x_apt_queue": "sydexit"},X=[["apt_syd_x_apt_stitch", "sydcheck", "s_shop", "sydshop"], ["apt_syd_x_apt_dutyfree", "sydcheck", "s_shop", "sydshop"]];A.forEach(function(p){PBY[p.id]=p});X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});MODES.apt={p:A,b:'✈',h:'シドニーの空港<small>お店・街への行き方・出発前</small>',snd:MODES.arr.snd};var f0=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hub1220&&S.pl.menu&&S.pl.menu[0])return artIdFor({vid:S.pl.menu[0][1],pl:S.pl});var v=String(S&&S.vid||'');return M[v]||f0(S)};var MG=[{"into": "sexit", "main": "Go through security", "ev": "Ask about the wait", "en": "This is the security line. What will you do?", "id": "sydapt2", "v": ["syd_x_apt_queue"]}];MG.forEach(function(g){var P=PBY[g.into];if(!P)return;if(P.hub&&P.menu){P.menu.push([g.ev,g.v[0]]);return}var d0=DLG[P.v[0]]||{};P.hub=true;P.hubMap=1;P.hubBg=d0.bg||'room';P.hubHero='blue';P.hubEn=g.en;P.hubMsg=P.name;P.hub1220=1;P.menu=[[g.main,P.v[0]],[g.ev,g.v[0]]]});var eh0=enterHub;enterHub=function(pl){if(pl&&pl.hub1220){try{pl.menu[0][1]=pickV(pl)}catch(e){}}return eh0.apply(this,arguments)}})();
 /* ===== タスク198: 都市ごとの1枚の地図(道型UI) =====
  * 到着／街／出発のタブをやめ、その都市の全スポットを1枚の地図(tour/assets/art/<city>-map-bg-v1.png)に置く。
