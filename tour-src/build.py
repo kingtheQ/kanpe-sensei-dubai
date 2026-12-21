@@ -3043,6 +3043,7 @@ _GID = {'sin_immig1': 'sinimm1', 'sin_immig2': 'sinimm2', 'sin_customs1': 'sincu
 _GSW = ("if(v==='sin_hotel_rooms'){if(!(S&&S.go1217))return'gvrooms0';var i=0;try{i=G.ti||0}catch(e){}return i<=0?'gvroom1':i===1?'gvroom2':i===2?'gvroom3':(S.pick==='two'?'gvroom2':'gvroom3')}"
         "if(v==='sin_hotel_fridge')return(S&&S.go1217)?'gvroom3':'gvfridge0';"
         "if((v==='sin_street1'||v==='sin_bay_pose')&&typeof TOD!=='undefined'&&TOD.now&&/^[en]$/.test(TOD.now()))return'sinstreet';")
+main += _rd('jewel1221.js')   # 2026-12-21: ジュエルの滝の「滝を見る」(全画面で眺める)。場面のあとの選択
 main += _rd('box.js').replace('/*BOXDATA*/null', J(box_data.table()))   # タスク176: カラオケボックス(選曲・動画と音源の同期再生・掛け合い)
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_GID) + ";" + _GSW + "return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 2026-12-20 シンガポール素材パック(gen_sin_art1220.py・_GSW)。実画: 到着=singapore-arrival-v1・街=singapore-street-v1(ホーカーも) / singapore-hotel-v2・出発=singapore-departure-v1(案内板の中身は別素材 singapore-board-bkk-strip.png)。読めないときは BGS_SIN(コード描画)にもどる
 main += chat_js('sin', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
@@ -3072,6 +3073,11 @@ o = trip_patches(o, 'singapore')
 o = rep(o, "showMap();/*SIN_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#a01c28';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: 国旗の赤
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'singapore');\nvar phoQ")
+# 2026-12-21: ジュエルの滝の場面のあとに選択(▶滝を見る)。場面の終わりの処理(save.seen など)は済ませ、TRIP.afterScene の前に __jwGate をはさむ(チェックモードも)
+_JW_K = "(window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){"
+assert o.count(_JW_K) == 1
+_jw_i = o.index(_JW_K); _jw_e = o.index("showMap()})}", _jw_i) + len("showMap()})")
+o = o[:_jw_i] + "var jwK=function(){" + o[_jw_i:_jw_e] + "};if(!(window.__jwGate&&window.__jwGate(S,jwK)))jwK()" + o[_jw_e:]
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 # 2026-12-19 シンガポール増量(キングの決まり「会話と場面を合わせる」): 朝だけ・夕方と夜だけの場面は sin_vol_data.TODONLY の時間帯にだけ選ぶ。
 # seq=1 の場所は、ほかの増量した都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前に部屋えらびやチェックアウトが来ない)
