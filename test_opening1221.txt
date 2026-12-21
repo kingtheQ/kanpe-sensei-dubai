@@ -1,0 +1,43 @@
+OK  (2)[star] はじめから: 最初は賢者の広間(sage_rev)。DAY 1 の1枚は出ない {'vid': 'sage_rev', 'ph': 'rev', 'view': 'scene', 'msg': '伝わらないところから、会話は始まる。', 'who': 'Sage', 'tk': None, 'dq': [], 'tkc': 0, 'ov': '', 'pk': False, 'pt': True, 'mode': 'sage'}
+OK  (3)[star] 賢者の広間は縦長の背景で画面いっぱい(pt1221・キャンバスが画面の幅と高さを覆う) {'x': -16, 'y': -8, 'w': 390, 'h': 852, 'b': 844, 'vis': True}
+OK  (3)[star] ぼかさない(image-rendering: pixelated)・object-fit: cover ('crisp-edges', 'cover')
+OK  (3)[star] 台詞の箱は画面の一番下(下の空白 24px 以下) (844, {'x': 16, 'y': 28, 'w': 358, 'h': 104, 'b': 132, 'vis': True}, {'x': 16, 'y': 140, 'w': 358, 'h': 696, 'b': 836, 'vis': True})
+OK  (3)[star] 最初の会話の間は ◀(#exitBtn) を出さない {'x': 0, 'y': 0, 'w': 0, 'h': 0, 'b': 0, 'vis': False}
+NG  (3)[star] キングとルルの足もとは台詞の箱のすぐ上(キャンバスの y 1000〜1500) 0
+OK  (1)[star] 賢者の心得5行のあと、賢者「今からこの広間で英語を話」 ['伝わらないところから、会話は始まる。', 'コミュニケーションを、楽しみなさい。', '大切なのは、大きな声で伝えようとする、その気持ちだ。', '言葉は、伝えるためにある。', '旅の中で、自分の声の先生を見つけなさい。', '今からこの広間で英語を話してみてくれ。これからあなたが発音する声に魔法をかけよう。']
+OK  (1)[star] 次にルルが日本語で「キング、私のあとに続…」 {'vid': 'sage_rev', 'ph': 'oath1221', 'view': 'scene', 'msg': 'キング、私のあとに続いて、発音してみて。あとで魔法にかかったキングの声がプレゼントされるよ。', 'who': 'Lulu', 'tk': None, 'dq': [], 'tkc': 0, 'ov': '', 'pk': False, 'pt': True, 'mode': 'sage'}
+OK  (1)[star] 気持ちの選択肢は3つ(断る選択肢なし・文字だけ) ['▶素直に発音する', '▶緊張するけど、発音する', '▶がんばって、発音する']
+OK  (1)[star] 誓いの前に「キングの使命…意味がわからなくても大丈夫…」(文字だけ) キングの使命は、聞こえた英語をひたすら声に出すこと。意味がわからなくても大丈夫。耳と口が、自然に覚えていきます。
+OK  (3)[star] 誓いも賢者の広間で、全画面(pt1221)・◀なし {'x': 0, 'y': 0, 'w': 0, 'h': 0, 'b': 0, 'vis': False}
+NG  (1)[star] 誓いの文は巻物の別枠(「旅立ちの誓い」)・マイクはいつもの右下 ('"旅立ちの誓い"', {'x': 0, 'y': 0, 'w': 0, 'h': 0, 'b': 0, 'vis': False})
+OK  (1)[star] 飛行機は最後に羽田に戻る [139.78, -35.55]
+   [star] 流れ: win_consent > sage_decl > win_route > win_rb_star > win_name > ticket_star > DAY1
+NG  (1)[star] 流れ: sage_rev > sage_decl > win_explain > win_route > win_rb_star > win_name > ticket_star (値段だけの往復・win_decl・win_pick は通らない) ['win_consent', 'sage_decl', 'win_route', 'win_rb_star', 'win_name', 'ticket_star', 'DAY1']
+NG  (1)(2)[star] 発券のあと 世界マップを渡す → 飛行機 → DAY 1 の順 ['win_consent', 'sage_decl', 'win_route', 'win_rb_star', 'win_name', 'ticket_star', 'DAY1']
+OK  (5)[star] 選んだ券が save.ticket・旅の表・羽田のチェックインになる・羽田(hdep)へ・エラーなし {'tk': 'star', 'ttk': 'star', 'hck': ['hnd_checkin_star'], 'mode': 'hdep', 'err': []}
+OK  (5)[star] 券の費用は1回だけ [['ticket', 958900, 'JPY']]
+OK  (4)[star] 誓いの印(dd)が残り、DAY 1 は1日目として1回だけ(印 d1221 は消える) (1, 1, 0)
+OK  (4)[star] 旧案の賢者・ルルの言葉は出ない 
+OK  (2)[ow] はじめから: 最初は賢者の広間(sage_rev)。DAY 1 の1枚は出ない {'vid': 'sage_rev', 'ph': 'rev', 'view': 'scene', 'msg': '伝わらないところから、会話は始まる。', 'who': 'Sage', 'tk': None, 'dq': [], 'tkc': 0, 'ov': '', 'pk': False, 'pt': True, 'mode': 'sage'}
+OK  (3)[ow] 賢者の広間は縦長の背景で画面いっぱい(pt1221・キャンバスが画面の幅と高さを覆う) {'x': -16, 'y': -8, 'w': 430, 'h': 940, 'b': 932, 'vis': True}
+OK  (3)[ow] ぼかさない(image-rendering: pixelated)・object-fit: cover ('crisp-edges', 'cover')
+OK  (3)[ow] 台詞の箱は画面の一番下(下の空白 24px 以下) (932, {'x': 16, 'y': 28, 'w': 398, 'h': 104, 'b': 132, 'vis': True}, {'x': 16, 'y': 140, 'w': 398, 'h': 784, 'b': 924, 'vis': True})
+OK  (3)[ow] 最初の会話の間は ◀(#exitBtn) を出さない {'x': 0, 'y': 0, 'w': 0, 'h': 0, 'b': 0, 'vis': False}
+NG  (3)[ow] キングとルルの足もとは台詞の箱のすぐ上(キャンバスの y 1000〜1500) 0
+OK  (1)[ow] 賢者の心得5行のあと、賢者「今からこの広間で英語を話」 ['伝わらないところから、会話は始まる。', 'コミュニケーションを、楽しみなさい。', '大切なのは、大きな声で伝えようとする、その気持ちだ。', '言葉は、伝えるためにある。', '旅の中で、自分の声の先生を見つけなさい。', '今からこの広間で英語を話してみてくれ。これからあなたが発音する声に魔法をかけよう。']
+OK  (1)[ow] 次にルルが日本語で「キング、私のあとに続…」 {'vid': 'sage_rev', 'ph': 'oath1221', 'view': 'scene', 'msg': 'キング、私のあとに続いて、発音してみて。あとで魔法にかかったキングの声がプレゼントされるよ。', 'who': 'Lulu', 'tk': None, 'dq': [], 'tkc': 0, 'ov': '', 'pk': False, 'pt': True, 'mode': 'sage'}
+OK  (1)[ow] 気持ちの選択肢は3つ(断る選択肢なし・文字だけ) ['▶素直に発音する', '▶緊張するけど、発音する', '▶がんばって、発音する']
+OK  (1)[ow] 誓いの前に「キングの使命…意味がわからなくても大丈夫…」(文字だけ) キングの使命は、聞こえた英語をひたすら声に出すこと。意味がわからなくても大丈夫。耳と口が、自然に覚えていきます。
+OK  (3)[ow] 誓いも賢者の広間で、全画面(pt1221)・◀なし {'x': 0, 'y': 0, 'w': 0, 'h': 0, 'b': 0, 'vis': False}
+NG  (1)[ow] 誓いの文は巻物の別枠(「旅立ちの誓い」)・マイクはいつもの右下 ('"旅立ちの誓い"', {'x': 0, 'y': 0, 'w': 0, 'h': 0, 'b': 0, 'vis': False})
+OK  (1)[ow] 飛行機は最後に羽田に戻る [139.78, -35.55]
+   [ow] 流れ: win_consent > sage_decl > win_route > win_rb_star > win_name > ticket_star > DAY1
+NG  (1)[ow] 流れ: sage_rev > sage_decl > win_explain > win_route_ow > win_rb_ow5 > win_name > ticket_ow (値段だけの往復・win_decl・win_pick は通らない) ['win_consent', 'sage_decl', 'win_route', 'win_rb_star', 'win_name', 'ticket_star', 'DAY1']
+NG  (1)(2)[ow] 発券のあと 世界マップを渡す → 飛行機 → DAY 1 の順 ['win_consent', 'sage_decl', 'win_route', 'win_rb_star', 'win_name', 'ticket_star', 'DAY1']
+NG  (5)[ow] 選んだ券が save.ticket・旅の表・羽田のチェックインになる・羽田(hdep)へ・エラーなし {'tk': 'star', 'ttk': 'star', 'hck': ['hnd_checkin_star'], 'mode': 'hdep', 'err': []}
+OK  (5)[ow] 券の費用は1回だけ [['ticket', 958900, 'JPY']]
+OK  (4)[ow] 誓いの印(dd)が残り、DAY 1 は1日目として1回だけ(印 d1221 は消える) (1, 1, 0)
+OK  (4)[ow] 旧案の賢者・ルルの言葉は出ない 
+
+9 項目 NG
+exit 1
