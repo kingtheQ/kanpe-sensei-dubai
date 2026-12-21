@@ -71,6 +71,7 @@ with sync_playwright() as pw:
         if pf.query_selector('.tkc-star'): break
         s0 = snap(pf)
         if s0['ph'] == 'cue': pf.evaluate("()=>__T.onPass()")
+        elif pf.query_selector('.btn.go'): pf.evaluate("()=>document.querySelector('.btn.go').click()")
         else: pf.evaluate("()=>{var m=document.getElementById('msg');if(m)m.click()}")
         pf.wait_for_timeout(150)
     pf.evaluate("()=>document.querySelector('.tkc-star').click()")
