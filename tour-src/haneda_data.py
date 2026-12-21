@@ -56,8 +56,8 @@ def add(D):
             O('none', "No, I have no liquids.", "いいえ、液体はありません。", card='液体なし', ico='🙅',
               rep=("No liquids. Thank you.", "液体はなし。ありがとうございます。"))],
            cards=1, fork={'tw': ['liquids']}),
-        ("That is fine. Please walk through the gate.", "大丈夫です。ゲートを通ってください。", "*Like* *this*? *Is* *it* *okay*?", "こうですか。大丈夫ですか。"),
-        ("Yes, all clear. Thank you. Have a safe flight.", "はい、問題ありません。ありがとうございます。よい空の旅を。", "*Thank* *you*. *Good* *night*!", "ありがとう。おやすみなさい！")],
+        # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(ゲートを通って/こうですか)を削り、ゲートの案内は締めの台詞へ移した
+        ("That is fine. Please walk through the gate. Have a safe flight.", "大丈夫です。ゲートを通ってください。よい空の旅を。", "*Thank* *you*. *Good* *night*!", "ありがとう。おやすみなさい！")],
         [("laptop", "ノートパソコン"), ("tray", "トレー"), ("jacket", "上着"), ("liquids", "液体"), ("empty", "空の")], conv=1, flow2=1)
 
     # ---- 出国審査(券によらず1本) ----
@@ -70,8 +70,8 @@ def add(D):
             O('vacation', "No. We are on vacation.", "いいえ。休暇で行きます。", card='休暇', ico='🏖️',
               rep=("A vacation. Lovely.", "休暇ですね。すてきです。"))],
            cards=1, fork={'tw': ['business trip']}),
-        ("Wonderful. Please look at the camera.", "すばらしい。カメラを見てください。", "*Like* *this*?", "こうですか。"),
-        ("Perfect. All done. Enjoy your trip!", "完ぺきです。終わりました。旅を楽しんで！", "*Thank* *you*. *Goodbye*!", "ありがとう。さようなら！")],
+        # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(カメラを見て/こうですか)を削った
+        ("Wonderful. All done. Enjoy your trip!", "すばらしい。終わりました。旅を楽しんで！", "*Thank* *you*. *Goodbye*!", "ありがとう。さようなら！")],
         [("passport", "パスポート"), ("business trip", "出張"), ("around the world", "世界じゅうを"), ("camera", "カメラ"), ("enjoy", "楽しむ")], conv=1, flow2=1)
 
     # ---- 出発ゲート(背景は券で出し分け。ルルの拾い物=秘密イベントの下地: keep='hnd1') ----
@@ -84,8 +84,8 @@ def add(D):
             O('sleepy', "I am a little sleepy.", "ちょっと眠いです。", card='眠い', ico='😴',
               rep=("It is late, I know.", "おそいですからね。"))],
            cards=1, fork={'tw': ['bench']}),
-        ("It is a late flight. Most people are already asleep.", "おそい便です。ほとんどの人はもう眠っています。", "*That* *is* *fine*. *We* *can* *sleep* *on* *the* *plane*.", "大丈夫です。機内で眠ります。"),
-        ("Good idea. I will call you when it is time.", "いい考えです。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
+        # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(おそい便です/機内で眠ります)を削った
+        ("Please wait here. I will call you when it is time.", "こちらでお待ちください。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
         [("gate", "ゲート"), ("bench", "ベンチ"), ("quiet", "静かな"), ("late", "おそい"), ("asleep", "眠っている")], keep='hnd1', conv=1, flow2=1)
     d('hnd_gate_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', '深夜の出発ゲート。大きな窓のむこうに、Turkish Airlinesの飛行機がとまっている。', [
         ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Istanbul*?", "はい、はじめてです。ここはイスタンブール行きのゲートですか。"),
@@ -96,8 +96,8 @@ def add(D):
             O('sleepy', "I am a little sleepy.", "ちょっと眠いです。", card='眠い', ico='😴',
               rep=("It is late, I know.", "おそいですからね。"))],
            cards=1, fork={'tw': ['bench']}),
-        ("It is a late flight. Most people are already asleep.", "おそい便です。ほとんどの人はもう眠っています。", "*That* *is* *fine*. *We* *can* *sleep* *on* *the* *plane*.", "大丈夫です。機内で眠ります。"),
-        ("Good idea. I will call you when it is time.", "いい考えです。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
+        # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(おそい便です/機内で眠ります)を削った
+        ("Please wait here. I will call you when it is time.", "こちらでお待ちください。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
         [("gate", "ゲート"), ("bench", "ベンチ"), ("quiet", "静かな"), ("late", "おそい"), ("asleep", "眠っている")], keep='hnd1', conv=1, flow2=1)
 
     # ---- 搭乗(同じゲート。ここで1区間めの券をちぎる) ----
@@ -110,8 +110,8 @@ def add(D):
             O('sleep', "Can we sleep on the plane?", "機内で眠れますか。", card='眠れる？', ico='😴',
               rep=("Of course you can.", "もちろん眠れますよ。"))],
            cards=1, fork={'tw': ['bridge']}),
-        ("It is a long flight. Please get some rest.", "長いフライトです。ゆっくり休んでください。", "*We* *will*. *Thank* *you* *for* *your* *help*.", "そうします。ありがとうございました。"),
-        ("My pleasure. Have a safe flight!", "どういたしまして。よい空の旅を！", "*Goodbye*, *Tokyo*!", "さよなら、東京！")],
+        # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(長いフライトです/ありがとうございました)を削り、「ゆっくり休んで」は締めの台詞へ移した
+        ("It is a long flight, so please get some rest. Have a safe flight!", "長いフライトです。ゆっくり休んでください。よい空の旅を！", "*Thank* *you*. *Goodbye*, *Tokyo*!", "ありがとう。さよなら、東京！")],
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
     d('hnd_board_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', 'アナウンスが流れた。搭乗がはじまる。', [
         ("Attention, please. Flight to Istanbul is now boarding.", "お知らせします。イスタンブール行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
@@ -122,8 +122,8 @@ def add(D):
             O('sleep', "Can we sleep on the plane?", "機内で眠れますか。", card='眠れる？', ico='😴',
               rep=("Of course you can.", "もちろん眠れますよ。"))],
            cards=1, fork={'tw': ['bridge']}),
-        ("It is a long flight. Please get some rest.", "長いフライトです。ゆっくり休んでください。", "*We* *will*. *Thank* *you* *for* *your* *help*.", "そうします。ありがとうございました。"),
-        ("My pleasure. Have a safe flight!", "どういたしまして。よい空の旅を！", "*Goodbye*, *Tokyo*!", "さよなら、東京！")],
+        # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(長いフライトです/ありがとうございました)を削り、「ゆっくり休んで」は締めの台詞へ移した
+        ("It is a long flight, so please get some rest. Have a safe flight!", "長いフライトです。ゆっくり休んでください。よい空の旅を！", "*Thank* *you*. *Goodbye*, *Tokyo*!", "ありがとう。さよなら、東京！")],
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
 
     # ---- 機内(深夜便。終わると世界マップの飛ぶ画面 → ナイロビ到着) ----

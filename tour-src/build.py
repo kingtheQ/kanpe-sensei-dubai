@@ -2523,6 +2523,7 @@ main += _rd('mouth.js') + _rd('overlay.js') + _rd('carl_theme.js') + _rd('carl.j
 main += chant_js('assets/song/') + song_js() + pa_js()   # 宣言文ソング(タスク049): テーマ(ホテルのロビーの歌手イベント)。チャントはタイトルの曲(タスク050)で再生は chant.js だけ。ナイロビ(tour/)だけ
 main += _rd('crystal.js').replace('/*CRYSEN*/[]', json.dumps([window_data.DECL_SENT[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False)).replace('/*CRYSJP*/[]', json.dumps([window_data.DECL_SENT_JP[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False))   # 未来の声の水晶(試作・キング 2026-12-15): 宣言A(5文)。ナイロビ(tour/)だけ。声は端末の中だけ。声を作る部品は ../ptts/(pocket-tts-js, MIT)
 main += _rd('crystal_cmp.js')   # 水晶の聞き比べ(チェックモード専用。window.__CHK が無ければ何もしない。入口は check.js の点検パネルだけ)
+main += _rd('stumble1221.js')   # 2026-12-21(羽田の短縮 候補3)
 main += _rd('wplane228.js')   # タスク228: 木の飛行機を拾う場面の絵(ゲートの絵の上に重ねる。ANIM.wp228)。ANIM と art.js のあと
 o = ev_patches(common(src, 'Africa/Nairobi'))
 o = rep(o, "(S.d.inter||[]).forEach(function(n){if(n.set&&n.set.gold)save.gold=1});storeSave();worldSync();",
@@ -2624,7 +2625,8 @@ o = camp161_patches(o)   # タスク078・083・161・164 の差しこみ(タス
 # ---- タスク116: 賢者が声を預かる(賢者の水晶の残響)。sage_1 の d.echo の番だけ効く。声は端末のメモリにだけ置き、保存しない ----
 o = rep(o, "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();r.start();listening=true;", "if(G.scene&&G.scene.d&&G.scene.d.camp78)gsRecOn();if(typeof DREC!=='undefined')DREC.echoArm();r.start();listening=true;")
 o = rep(o, "function onPass(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){", "function onPass(){\n if(typeof DREC!=='undefined'&&DREC.echoPass(onPass))return;\n if(G.scene&&G.scene.d&&G.scene.d.camp78){")
-o = rep(o, "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n", "function onFail(){\n if(typeof DREC!=='undefined')DREC.echoFail();\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
+o = rep(o, "function onFail(){\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n", "function onFail(){\n if(typeof DREC!=='undefined')DREC.echoFail();\n if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}\n")
+o = rep(o, " Snd.jingle('buzz');A_shake();G.tries++;\n", " Snd.jingle('buzz');A_shake();G.tries++;try{stumble1221()}catch(e){}\n")   # 2026-12-21(羽田の短縮 候補3): 初めてつまずいたときに1回だけ「言えないときは、ルルが助けてくれます。」   # 083: 聞き取りと同時に、自分の声を端末のメモリにだけ録る
 # ---- 合宿のカード(タスク128): 「ヘルプを使い切ったあとの強化合宿へ」の入口は、タスク199で ヘルプの回数ごと無くなった(addHelp はいつも『ヘルプ』。camp.js の gsFromHelp は呼ばれない)。
 o = rep(o, "if(typeof gsOff==='function')gsOff();\n G.view='map';", "if(typeof gsOff==='function')gsOff();if(typeof DREC!=='undefined')DREC.off();\n G.view='map';")   # 116: 地図に出るとき、録音と再生をやめる
 # 羽田の機内の会話が終わったとき、ほかの出来事より先に差しこむ(最初の長距離便で1回)

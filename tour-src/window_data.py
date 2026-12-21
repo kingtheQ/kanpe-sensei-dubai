@@ -150,12 +150,15 @@ RULE_JIT = [
      'ホノルル→オークランド→シドニー。旅の表で唯一の乗り継ぎ(オークランドは寄港に数えない)'),
 ]
 
+# 2026-12-21(羽田の短縮 候補3・キング決定): オープニングの語りから移した2行(キングの下書き074の文のまま)。誓いの前に、文字だけ(声なし)で出す
+OATH_LEAD = 'キングの使命は、聞こえた英語をひたすら声に出すこと。意味がわからなくても大丈夫。耳と口が、自然に覚えていきます。'
+
 def add(D):
     # ---------- 宣言(089) ----------
     # 係員の短い一言 → ルルがお手本(1文) → プレイヤーが言う(マイクの大きい絵)、を9文ぶん。前の旅のメモは win_memo(window.js が組む)に分けた。
     LULU = {'who': 'Lulu', 'sp': 'lulu'}
     decl = [T("This is a promise for your trip.", "これは、あなたの旅の約束です。",
-              "Okay. I'm ready.", "はい。いいですよ。")]
+              "Okay. I'm ready.", "はい。いいですよ。", lu=OATH_LEAD)]
     for i, (en, jp) in enumerate(zip(DECL_SENT, DECL_SENT_JP)):
         kw = dict(diag='decl', dp=1, di=i, cx=LULU)   # di=何文目か(タスク116: 声を文ごとに端末だけへ残す)
         if i == 0: kw['df'] = 1
@@ -291,6 +294,16 @@ def add(D):
     #      数字はルルが文字だけの合いの手(lu)で言う(声なし)。「上限」などの分かりにくいルールはここで言わず、羽田の各場面で少しずつ(ja223.LU_HND)。
     #      188 の4往復(数字の英語をキングが言う版)は win_route_v188 に残す(消さない。流れからは行かない)。MOVES/STOPS の数え上げ表示(route=16・stp=15)はそのまま ----
     scene(D, 'win_route', [
+        T("Let me draw your trip on the map.", "旅のルートを、地図に描きますね。",
+          "Thank you.", "ありがとう。", route=16,
+          lu="飛行機%d回と鉄道%d回で、移動は%d回なんだね" % (F['flights'], F['rail'], F['moves'])),
+        # 2026-12-21(羽田の短縮 候補1・キング決定): 3往復→2往復。「泊まる町を数える」と「この券で行けます」を1往復にまとめた。
+        #   数え上げの表示(MOVES n/16・STOPS n/15)と、上限の数字はそのまま。3往復の版は win_route_v223 に残す(消さない・流れからは行かない)
+        T("You will stay in fifteen cities, so your trip fits the ticket.", "泊まる町も数えると15か所なので、この旅は、この券で行けます。",
+          "Great. Thank you!", "よかった。ありがとう！", stp=15,
+          lu="泊まる町は%dか所なんだね" % F['stops']),
+    ], bg='rtmap', intro='Round the World ticket. Your route.')
+    scene(D, 'win_route_v223', [
         T("Let me draw your trip on the map.", "旅のルートを、地図に描きますね。",
           "Thank you.", "ありがとう。", route=16,
           lu="飛行機%d回と鉄道%d回で、移動は%d回なんだね" % (F['flights'], F['rail'], F['moves'])),
@@ -459,7 +472,19 @@ def add(D):
         cont_jp = {'Five': '5', 'Four': '4'}[cont]
         # タスク223: 券の中身はスタッフが日本語で読み上げ、キングは短い英語で「合っています」と答えるだけ(34語の読み上げ readback はやめた)。
         #      中身(30日・大陸の数・5日に羽田・最初はナイロビ)は、旧い読み上げ readback() と同じ。旧い版は win_rb_<券>_v188 に残す
+        # 2026-12-21(羽田の短縮 候補2・キング決定): 値段の往復(win_price_<券>)をやめ、券の中身の確認の1つ目で値段も言う。
+        #   燃油と税金が別なのは、ルルの合いの手で残す。値段だけの往復の版(win_price_<券>)はデータに残す(流れからは行かない)。前の版は win_rb_<券>_v223
         scene(D, 'win_rb_' + key, [
+            T("Let me check your ticket. Round the world, business class, %s continents in thirty days, for %s yen." % (cont.lower(), words),
+              "券の中身を確認します。世界一周、ビジネスクラス、30日で%s大陸、お値段は%s円です。" % (cont_jp, ja223.man_jp(num)),
+              "Yes. I'll take it.", "はい。これにします。",
+              lu="%s円で、燃油と税金は別なんだね" % ja223.man_jp(num)),
+            T("You leave Haneda on the fifth, and your first city is Nairobi.", "5日に羽田を出発して、最初の町はナイロビです。",
+              "Yes. Please issue the ticket.", "はい。発券してください。",
+              lu="5日に羽田を出て、最初はナイロビなんだね",
+              rep=("Thank you. Everything is right.", "ありがとうございます。すべて合っています。")),
+        ], intro='The Round the World desk. Your ticket is ready.')
+        scene(D, 'win_rb_' + key + '_v223', [
             T("Let me check your ticket. Round the world, business class, %s continents in thirty days." % cont.lower(),
               "券の中身を確認します。世界一周、ビジネスクラス、30日で%s大陸です。" % cont_jp,
               "Yes, that's right.", "はい、合っています。",

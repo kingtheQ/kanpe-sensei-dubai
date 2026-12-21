@@ -47,7 +47,7 @@ CAPS = ['となりのベンチの親子が、べつの便に呼ばれて走っ�
 for k in ('ow', 'star'):
     g = D[k]
     ok(not g.get('err') and not g['errs'], 'G0 %s エラーなし' % k, (g.get('err'), g['errs']))
-    ok(g['turns'] == 5, 'G1 %s 会話の番は5のまま(増やさない)' % k, g['turns'])
+    ok(g['turns'] == 4, 'G1 %s 会話の番は4(増やさない。2026-12-21 羽田の短縮 候補4で5→4)' % k, g['turns'])
     inter = json.loads(g['inter'])
     ok(len(inter) == 1 and inter[0]['anim'] == 'wp228' and inter[0]['after'] == g['turns'] - 1,
        'G2 %s 拾う場面は最後の会話のあと(after=4)' % k, inter)

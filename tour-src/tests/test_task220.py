@@ -25,7 +25,7 @@ def ok(c, m, info=''):
 
 W = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 LINES = re.findall(r"'([^']*)'", re.search(r"var OPENING_LINES=\[(.*?)\];", W, re.S).group(1))
-ok(len(LINES) == 6 and 'キングの使命は、聞こえた英語をひたすら声に出すこと。' in LINES, 'V0 説明は6行(キングの使命…を含む)', LINES)
+ok(len(LINES) == 3 and LINES[0] == 'ようこそ、空港えいご物語へ！' and LINES[-1] == '楽しんで、いってらっしゃい！', 'V0 説明は3行(2026-12-21 羽田の短縮 候補3。あいさつ・あなたはキング・いってらっしゃい)', LINES)
 VOICE = 'ja-JP-NanamiNeural'
 
 r = subprocess.run(['node', os.path.join(HERE, 'narr220_harness.js'), ROOT], capture_output=True, text=True, timeout=600)
@@ -38,10 +38,10 @@ s1 = D['s1']
 want = ['<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP"><voice name="%s">%s</voice></speak>' % (VOICE, t) for t in LINES]
 ok(s1['lines'] == LINES and s1['done'] == 1 and s1['hiddenAtEnd'], 'V1a 6行が順に出て、最後まで行き、枠が閉じる', s1['lines'])
 ok(s1['ssml'] == want, 'V1b 6行すべてを %s(xml:lang ja-JP・女性)で合成する' % VOICE, s1['ssml'])
-ok(s1['plays'] == 6 and s1['playTimes'][1:] == s1['times'][1:], 'V1c 6行とも声が鳴り、2行目からは字幕が出たときに声が鳴る', (s1['playTimes'], s1['times']))
+ok(s1['plays'] == len(LINES) and s1['playTimes'][1:] == s1['times'][1:], 'V1c 全行とも声が鳴り、2行目からは字幕が出たときに声が鳴る', (s1['playTimes'], s1['times']))
 gaps = [b - a for a, b in zip(s1['times'], s1['times'][1:])]
 ok(all(g == 1500 + 350 for g in gaps[1:]), 'V1d 声が出た行は、読み終わり(音の長さ1500ms)+間350msで次の行へ(時間で先へ行かない)', gaps)
-ok(s1['vol'] == [1] * 6, 'V1e 音量は設定の声(既定100)', s1['vol'])
+ok(s1['vol'] == [1] * len(LINES), 'V1e 音量は設定の声(既定100)', s1['vol'])
 ok(s1['chant'] == [True], 'V1f 説明のあいだタイトルの歌は一時停止(今までどおり)', s1['chant'])
 ok(s1['errs'] == [], 'V1g エラーなし', s1['errs'])
 
