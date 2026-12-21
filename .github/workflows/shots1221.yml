@@ -1,0 +1,44 @@
+# 確認用スクリーンショット(作業用の枝 shots1221* だけ。main には入れない)
+name: shots1221
+on:
+  push:
+    branches: ['shots1221*']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: deps
+        run: |
+          python3 -m pip install -r tour-src/ci/requirements.txt
+          python3 -m playwright install chromium
+          python3 -m playwright install-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - name: block relay
+        shell: bash
+        run: |
+          host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
+          [ -n "$host" ] && printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null || true
+      - name: shots
+        shell: bash
+        env:
+          SHOT_DIR: out/opening
+        run: |
+          mkdir -p out
+          (python3 -I tour-src/tests/test_opening1221.py > out/test_opening1221.txt 2>&1; echo "exit $?" >> out/test_opening1221.txt) || true
+          (JOBS="$(cat .shots-jobs 2>/dev/null || echo sage,dream)" python3 -I .shots/extra.py out/extra > out/extra.txt 2>&1; echo "exit $?" >> out/extra.txt) || true
+          for t in $(cat .shots-tests 2>/dev/null); do (python3 -I tour-src/tests/$t > out/$t.txt 2>&1; echo "exit $?" >> out/$t.txt) || true; done
+      - name: push out
+        shell: bash
+        run: |
+          set -e
+          cd out
+          git init -q -b main . && git config user.name ci && git config user.email ci@example.invalid
+          git add -A && git commit -q -m "shots out"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/${{ github.ref_name }}-out
