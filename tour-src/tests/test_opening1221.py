@@ -39,7 +39,7 @@ SNAP = ("()=>{var G=__T.G,S=G.scene;return {vid:S&&S.vid,ph:G.phase,view:G.view,
         "ov:[].map.call(document.querySelectorAll('.trip-ov'),function(o){return o.textContent}).join(' | '),pk:!!document.getElementById('pkmOv'),pt:document.body.classList.contains('pt1221'),mode:__T.getMode()}}")
 GEOM = ("()=>{function R(e){if(!e)return null;var r=e.getBoundingClientRect();return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom),vis:getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&r.width>0}}"
         "var c=document.getElementById('spt1221'),m=document.getElementById('msg'),p=document.getElementById('panel'),x=document.getElementById('exitBtn'),f=document.getElementById('micFab'),cue=document.querySelector('#panel .cue');"
-        "return {vw:innerWidth,vh:innerHeight,cv:R(c),msg:R(m),panel:R(p),exit:R(x),mic:R(f),cue:R(cue),feet:(window.SPT&&SPT.feet)||0,"
+        "return {vw:innerWidth,vh:innerHeight,cv:R(c),msg:R(m),panel:R(p),exit:R(x),mic:R(f),cue:R(cue),feet:(window.SPT&&SPT.feet)||0,mics:document.querySelectorAll('#micFab,[id*=mic][id*=1221],.mic1221').length,"
         "render:c?getComputedStyle(c).imageRendering:'',fit:c?getComputedStyle(c).objectFit:'',scroll:cue?getComputedStyle(cue,'::before').content:''}}")
 n = [0]
 def shot(pg, name):
@@ -62,9 +62,10 @@ with sync_playwright() as pw:
         chk('(3)[%s] 賢者の広間は縦長の背景で画面いっぱい(pt1221・キャンバスが画面の幅と高さを覆う)' % tk,
             st['pt'] and g['cv'] and g['cv']['vis'] and g['cv']['h'] >= g['vh'] - 2 and g['cv']['w'] >= min(g['vw'], 512) - 2, g['cv'])
         chk('(3)[%s] ぼかさない(image-rendering: pixelated)・object-fit: cover' % tk, g['render'] in ('pixelated', 'crisp-edges') and g['fit'] == 'cover', (g['render'], g['fit']))
-        chk('(3)[%s] 台詞の箱は画面の一番下(下の空白 24px 以下)' % tk, g['msg'] and g['vh'] - max(g['msg']['b'], g['panel']['b'] if g['panel'] else 0) <= 24, (g['vh'], g['msg'], g['panel']))
+        chk('(3)[%s] 台詞の箱は画面の一番下(下の空白 24px 以下)' % tk, g['msg'] and g['vh'] - g['msg']['b'] <= 24 and (not g['panel'] or g['panel']['b'] <= g['msg']['y'] + 1), (g['vh'], g['msg'], g['panel']))
         chk('(3)[%s] 最初の会話の間は ◀(#exitBtn) を出さない' % tk, not (g['exit'] and g['exit']['vis']), g['exit'])
-        chk('(3)[%s] キングとルルの足もとは台詞の箱のすぐ上(キャンバスの y 1000〜1500)' % tk, 1000 <= g['feet'] <= 1500, g['feet'])
+        fs = pg.evaluate("()=>{var c=document.getElementById('spt1221').getBoundingClientRect(),s=Math.max(c.width/864,c.height/1536);return c.top+c.height-(1536-SPT.feet)*s}") if g['feet'] else -1
+        chk('(3)[%s] キングとルルの足もとは台詞の箱のすぐ上(箱の上端から 0〜60px 上)' % tk, 1000 <= g['feet'] <= 1500 and 0 <= g['msg']['y'] - fs <= 60, (g['feet'], round(fs), g['msg']['y']))
         shot(pg, '%s-sage-first-line' % tk)
         seen = []; t0 = time.time()
         while time.time() - t0 < 120:
@@ -97,7 +98,7 @@ with sync_playwright() as pw:
             if st['vid'] == 'sage_decl' and 'oath' not in shots and st['ph'] in ('cue', 'cuing', 'listen'):
                 pg.wait_for_timeout(400); g = pg.evaluate(GEOM); shots.add('oath'); shot(pg, '%s-oath-scroll' % tk)
                 chk('(3)[%s] 誓いも賢者の広間で、全画面(pt1221)・◀なし' % tk, pg.evaluate(SNAP)['pt'] and not (g['exit'] and g['exit']['vis']), g['exit'])
-                chk('(1)[%s] 誓いの文は巻物の別枠(「旅立ちの誓い」)・マイクはいつもの右下' % tk, '旅立ちの誓い' in g['scroll'] and g['mic'] and g['mic']['vis'] and g['mic']['x'] > g['vw'] / 2, (g['scroll'], g['mic']))
+                chk('(1)[%s] 誓いの文は巻物の別枠(「旅立ちの誓い」)・マイクはいつもの右下' % tk, '旅立ちの誓い' in g['scroll'] and g['mics'] == 1 and (not (g['mic'] and g['mic']['vis']) or g['mic']['x'] > g['vw'] / 2), (g['scroll'], g['mic'], g['mics']))   # マイクは今までの #micFab 1つだけ(この試験の環境は音声認識なしのため隠れることがある)
             if st['ph'] == 'pick' and st['tkc'] == 2:
                 chk('(1)[%s] チケットセンターで「どっちにしますか？」と券2枚' % tk, st['vid'] == 'win_explain' and st['msg'] == 'どっちにしますか？', st)
                 shot(pg, '%s-pick-desk' % tk); pg.click('.tkc-' + tk); pg.wait_for_timeout(1300); continue
