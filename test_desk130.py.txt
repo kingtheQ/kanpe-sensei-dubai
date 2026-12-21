@@ -1,0 +1,30 @@
+OK  はじめから: 最初は逆再生の賢者(sage_rev。188) sage_rev
+OK  誓いのあと、チケットセンターの説明(win_explain)のあと券選び。win_desk は出ない {'vid': 'win_explain', 'ph': 'pick', 'view': 'scene', 'err': 0, 'tk': None, 'done': False, 'dk': 0, 'mode': 'sage'}
+   通しの流れ: win_explain > win_route > win_rb_star > win_name > ticket_star
+OK  通し: 説明と券選び → 窓口(ルート数え…。誓いは賢者の広間で済み) → ticket_star。win_desk は1回も出ない ['win_explain', 'win_route', 'win_rb_star', 'win_name', 'ticket_star']
+OK  ticket_star のあと: 旅の骨組みが「羽田で出発待ち」(departPending)になり、羽田出発(hdep)へ進める True
+OK  羽田出発のモード(hdep)に入れる hdep
+OK  羽田出発(hdep)のスポットが地図に出て、賢者は出ない(タブなし・198) {'ids': ['hcheckin', 'hsec', 'hexit', 'hgate', 'hboard', 'hplane', 'hndschool'], 'tabs': 0}
+OK  セーブの鍵: dk は付かない(デスクを通らない)・券は star・win.tk に選んだ券 {'step': 8, 'm': {}, 'cont': 5, 'pick': 'star', 'ver': 2, 'vis': 1, 'dd': 1, 'dk': 0, 'rr': 1, 'rrv': 1, 'od': 1, 'ex': 1, 'tk': 'star', 'done': 1}
+OK  通しでエラーなし 0
+OK  通常モード: 窓口の途中(step 3・説明済み) には win_desk を出さない win_back
+OK  通常モード: 宣言だけ済んだ(step 0・dd=1) には win_desk を出さない win_route
+OK  通常モード: 旧形式のセーブ(step 6・ver なし) には win_desk を出さない win_route
+OK  通常モード: デスク前の古いセーブ(step 0・dk なし) には win_desk を出さない win_explain
+OK  チェックモード: 窓口の流れに win_desk のボタンがある ['win_desk', 'win_memo', 'win_decl', 'win_c1', 'win_route', 'win_back', 'win_price', 'win_rb', 'win_name', 'win_pass']
+OK  win_desk は窓口の流れの先頭(win_memo より前) (837, 838)
+OK  チェックモード: win_desk を押すと世界一周デスクの1枚が出る win_desk
+OK  チェックモードでも同じカード(5つの決まり) ['Go one way. Come home to the country where you started.', 'Stop in 15 places at most. A stop is a stay of 24 hours or more.', 'Make 16 moves at most. A flight is one move. A train ride is one move too.', 'Visit the same country 3 times at most.', 'The trip is 10 days at least, and one year at most.']
+OK  題は英語で "Round the World Desk"(上のメッセージ枠に1回だけ。カードには重ねない) Round the World Desk
+OK  eチケットの一言(紙の受け取りはない) Your ticket is an e-ticket. There is no paper ticket to pick up.
+OK  ボタンは ▶ Next の1つだけ ['▶Next']
+OK  日本語は画面に出ない(題・決まり・eチケット・ボタン) 
+OK  背景の絵は deskrtw(ticket-place-v1.png) 
+OK  カードの数字は088の確定値(15・16・3・10・24)だけ: [3, 10, 15, 16, 24] set()
+OK  チェックモード: Next のあと窓口の最初(win_decl 等)へ続く win_consent
+OK  実際の保存キーはすべて chk1: か共有設定(kanpe-set-v1・kd_snd) ['chk1:kanpe-wx-v1', 'chk1:kd_amb_level1218', 'chk1:kanpe-tour-save-v1', 'kanpe-set-v1']
+OK  チェックモードでエラーなし 0
+OK  チェックモード: win_price などの段ボタンはデスクを飛ばして直接その段へ win_price_star
+
+結果: すべて OK
+exit 0
