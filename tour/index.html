@@ -1250,7 +1250,8 @@ function mm231K(city){var D=mm231D(),c=D.cities[city];
  function setBeat(v){bvol=v/100;if(bg)bg.gain.value=bvol}
  document.addEventListener('visibilitychange',function(){if(document.hidden)beatStop()});
  function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}
- return {move:MOVE241,go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};
+ function fxp1222(f){try{if(!on||!init())return false;try{AC.resume()}catch(e){}f(AC,master);return true}catch(e){return false}}
+ return {move:MOVE241,go:go,fxp:fxp1222,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};
 })();
 
 function R(col,x,y,w,h){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
@@ -13776,6 +13777,7 @@ var OM198=(function(){
   out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
   out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
   var pn=proc224(out);if(pn>=0)glow=[pn];   /* 224: 到着・出発の手続き中は、次に進む手続きのスポットだけが光る(2人が立っていても。寄り道・スクールは光らない) */
+  out.forEach(function(a,i){a.can=can(a,i)});   /* 2026-12-22(演出の試作): 行ける(済んでいない・鍵なし・旅の順番で閉じていない) */
   return {a:out,cur:cur,glow:glow}}
  /* タスク224(キング実機指摘 2026-12-14「羽田の地図で、チェックインが光らず英語スクールだけ光っている」):
     原因: 羽田の英語スクールは 214 の鍵(XTRA214)の外で、いつも行ける。2人はチェックインの前に立つので、214 の「立っている場所は光らせない」でチェックインが外れ、スクールだけが光っていた(帰りの日の出発ゲートも同じ)。
@@ -14089,18 +14091,23 @@ var OM198=(function(){
   st.pos=st.spots[i].id;
   setSpr(st.king,SPR.ki,ASP.ki,PX.king,p.k[0],p.k[1],p.dir<0);
   setSpr(st.lulu,SPR.li,ASP.li,PX.lulu,p.l[0],p.l[1],p.dir<0);
-  st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;st.veh.setAttribute('opacity',0)}
+  st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;st.veh.setAttribute('opacity',0);
+  var FX=fxo();if(FX)try{FX.stand(st.king.g,PX.king*st.k,st.lulu.g)}catch(e){}}
 
  /* ---------- 状態の反映 ---------- */
+ function fxo(){try{return (typeof MAPFX1222!=='undefined'&&MAPFX1222)||null}catch(e){return null}}
  function paint(){
   if(!st.spots.length)return;
   var S=states(),k=st.k,R=st.R;st.cur=S.cur;
+  /* 2026-12-22 マップ演出の試作(キング「いつの間にか黄色」): 演出の部品(MAPFX1222。試作の都市のページだけ)があれば、前の見た目と比べて
+     新しく済んだ(スタンプ)・新しく光った(解放)・出発が開いた、を渡す。演出が終わるまでは前の見た目のまま(fxhold)にしておく。部品のないページは今までどおり */
+  var FX=fxo(),H=null;if(FX){try{var pi=st.pos?idx(st.pos):-1;FX.diff(st.m&&st.m.k,st.spots.map(function(s,i){var a=S.a[i];return {id:s.id,done:a.done,gw:S.glow.indexOf(i)>=0||(i===pi&&a.can),br:a.br}}));H=FX.hold()}catch(e){H=null}}
   st.spots.forEach(function(s,i){
-   var gl=S.glow.indexOf(i)>=0,a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':'');   /* 214: cur=光る(行ける場所。いくつでも)。future=鍵で霞む */
+   var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':'');   /* 214: cur=光る(行ける場所。いくつでも)。future=鍵で霞む */
    s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    var was=st.done[s.id];st.done[s.id]=a.done;
-   s.stamp.setAttribute('opacity',a.done?1:0);
-   if(a.done&&was===false){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
+   s.stamp.setAttribute('opacity',a.done&&!(H&&H.s[s.id])?1:0);
+   if(a.done&&was===false&&!FX){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
    clear(s.glow);
    if(gl){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
   st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
@@ -14196,6 +14203,7 @@ var OM198=(function(){
   var TT=tm[tm.length-1]*1000||1;
   var endS=standPos(i1),t0=null,lastRide=null,lastMv=null,lastFk=-1;   /* lastMv/lastFk: 移動音(2026-12-17)。いまの手段と、足の絵の番号 */
   st.walking=true;G.view='walk';
+  var FX=fxo();if(FX)try{FX.walk(true)}catch(e){}
   var veh=st.veh;
   /* 乗り物は、目的地のマーカーの手前(半径+18px)で止める＝マーカーを覆わない */
   var stopR=R+18*k,bx=st.spots[i1].X,by=st.spots[i1].Y;
@@ -14212,11 +14220,11 @@ var OM198=(function(){
     st.king.g.style.opacity=0;st.lulu.g.style.opacity=0}
    else{
     veh.setAttribute('opacity',0);st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;
-    var fk=Math.floor(ts/150)%2,fl=Math.floor(ts/130)%3,lp=at(Math.max(0,e-170));if(fk!==lastFk){lastFk=fk;mvStep()}   /* 絵の足が替わるたびに足音を1つ */
+    var fk=Math.floor(ts/150)%2,fl=Math.floor(ts/130)%3,lp=at(Math.max(0,e-170));if(fk!==lastFk){lastFk=fk;mvStep();if(FX)try{FX.step(p[0],p[1]+R*.55,fk,st.k)}catch(e2){}}   /* 絵の足が替わるたびに足音を1つ(演出の試作: 足あと) */
     setSpr(st.king,SPR.kw[fk],ASP.kw,PX.king*.9,p[0],p[1]+R*.55,flip);
     setSpr(st.lulu,SPR.lw[fl],ASP.lw,PX.lulu*1.05,lp[0],lp[1]+R*.6,(p[0]-lp[0])<-.01)}
    if(u<1)requestAnimationFrame(frame);
-   else{st.walking=false;mvStop();veh.setAttribute('opacity',0);stand(toId);cb()}}
+   else{st.walking=false;mvStop();veh.setAttribute('opacity',0);if(FX)try{FX.walk(false)}catch(e2){}stand(toId);cb()}}
   requestAnimationFrame(frame)}
 
  /* ---------- 押したとき ---------- */
@@ -14308,6 +14316,9 @@ var OM198=(function(){
   hub:hubId,edges:function(){return edgesOf(st.spots,hubId()).map(function(e){return {a:st.spots[e.a].id,b:st.spots[e.b].id,ride:e.ride,br:e.br,hub:e.hub,via:e.via,w:e.w}})},
   legs:function(f,t){var E=edgesOf(st.spots,hubId()),P=pathOf(E,idx(f),idx(t));return P?P.map(function(x){var e=E[x.e],a=x.rev?e.b:e.a,b=x.rev?e.a:e.b;return {a:st.spots[a].id,b:st.spots[b].id,ride:e.ride?rideFor(e.fs):''}}):null},   /* 239: 恒常テストが移動の道すじ(乗り物/歩き)を読む。2026-12-16: 乗り物は選んだ場面の乗り物(rideFor) */
   choose:function(id,vid){SEL[id]=vid},   /* 2026-12-16: 恒常テストが「乗り場でどの場面を選んだか」を決める(ふだんは startVid が記録する) */
+  spot:function(id){var i=idx(id),s=st.spots[i];return s?{id:s.id,X:s.X,Y:s.Y,R:st.R,k:st.k,g:s.g,lg:s.lg,plate:s.plate,disc:s.disc,stamp:s.stamp}:null},   /* 2026-12-22 演出の試作(mapfx1222.js)が読む */
+  svg:function(){return st.svg},pos:function(){return st.pos},walking:function(){return st.walking},actors:function(){return st.king?{king:st.king.g,lulu:st.lulu.g}:null},repaint:function(){if(st.spots.length&&st.spots[0].g)paint()},
+  roadPts:function(f,t){var i0=idx(f),i1=idx(t);if(i0<0||i1<0||i0===i1||!st.segs.length)return null;return route(i0,i1).map(function(q){return [q[0],q[1]]})},
   place:function(id){return PBY[id]||null},modePlaces:function(m){return ((MODES[m]&&MODES[m].p)||[]).map(function(p){return p.id})}};   /* 224: 恒常テスト(glow224_harness.js)が場所の場面と並び順を読む */
  try{window.OM198=api}catch(e){}
  return api
