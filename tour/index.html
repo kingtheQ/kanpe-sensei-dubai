@@ -7488,7 +7488,7 @@ function winSkip(W,k){
  if(k==='win_decl')return !!W.dd;
  if(k==='win_c1')return true;   /* 188: 窓口は取引とルート数えだけ。はじめての人の相談(win_c1)は通常の流れから外した(データは残す・チェックモードで見られる) */
  if(k==='win_route')return !!W.rr;
- if(k==='win_price')return true;   /* 2026-12-21(羽田の短縮 候補2・キング決定): 値段は券の中身の確認(win_rb)の1つ目で言う。値段だけの往復は通常の流れから外した(データは残す・チェックモードで見られる) */
+ if(k==='win_price')return !window.__CHK;   /* 2026-12-21(羽田の短縮 候補2・キング決定): 値段は券の中身の確認(win_rb)の1つ目で言う。値段だけの往復は通常の流れから外した(データは残す・チェックモードで見られる) */
  if(k==='win_back')return !(W.rr&&(W.vis||0)>(W.rrv||0)&&!W.bk);
  return false}
 function winRun(){
