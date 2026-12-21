@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         shot(pg, '%s-feelings' % tk)
         said0 = len(pg.evaluate("()=>window.__said"))
         pg.click('#panel .dq >> nth=%d' % (1 if tk == 'ow' else 0)); pg.wait_for_timeout(700)
-        seq = []; last = None; idle = 0; shots = set(); t0 = time.time()
+        seq = ['sage_rev']; last = 'sage_rev'; idle = 0; shots = set(); t0 = time.time()
         while time.time() - t0 < 360:
             pg.wait_for_timeout(120)
             st = pg.evaluate(SNAP)

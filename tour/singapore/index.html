@@ -3609,7 +3609,7 @@ var TRIP=(function(){
   if(!MAP1221){fly();return}
   var o=overlay('mor',function(){o.close();fly()});
   o.classList.add('trip-rules');o.setAttribute('lang','ja');
-  var box=E('div','trip-rule'),pic=E('div','trip-rpic'),tx=E('div','trip-rtx'),nm=E('b','','まどぐちの スタッフ'),p=E('p',MAP1221);
+  var box=E('div','trip-rule'),pic=E('div','trip-rpic'),tx=E('div','trip-rtx'),nm=E('b','','まどぐちの スタッフ'),p=E('p','',MAP1221);
   try{if(typeof ARTBASE!=='undefined'&&ARTBASE){var im=new Image();im.alt='';im.onerror=function(){pic.style.display='none'};im.src=ARTBASE+'npc/n139-desk_star.png';pic.appendChild(im)}else pic.style.display='none'}catch(e){pic.style.display='none'}
   tx.appendChild(nm);tx.appendChild(p);box.appendChild(pic);box.appendChild(tx);o.appendChild(box);
   var mp=E('div','trip-map1221','🗺');o.appendChild(mp);o.appendChild(E('div','trip-hint','▶'));fx('page')}
@@ -9767,7 +9767,7 @@ function sptStyle(){
  st.textContent='body.pt1221 #sceneView .stage{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,512px);transform:translateX(-50%);z-index:0;background:#0d1030;overflow:hidden}'
   +'body.pt1221 #sceneView .stage>canvas#sceneA,body.pt1221 #sceneView .stage>canvas#scene{visibility:hidden;position:absolute}'
   +'#spt1221{display:none}body.pt1221 #spt1221{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;image-rendering:crisp-edges}'
-  +'body.pt1221 #sceneView{justify-content:flex-end}'
+  +'body.pt1221{overflow:hidden}body.pt1221 #sceneView{justify-content:flex-end}'
   +'body.pt1221:not(.oath1221) #sceneView:not(:has(#panel .cue))>#panel{order:-1;justify-content:flex-end}'
   +'body.pt1221:not(.oath1221) #sceneView:not(:has(#panel .cue))>#msg{margin-bottom:max(10px,env(safe-area-inset-bottom))}'
   +'body.pt1221 #lead1221{background:rgba(8,10,30,.86);color:#fff;border-left-color:#ffd23f;padding:10px 12px;border-radius:6px;text-shadow:none}'
