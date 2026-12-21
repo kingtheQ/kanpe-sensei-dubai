@@ -150,12 +150,27 @@ if True:
     pg.evaluate("(vs)=>{vs.forEach(function(v){OM198.seen(v,1)});OM198.render(false)}", [v for v in pg.evaluate("()=>OM198.place('rbag').v")])
     pg.wait_for_timeout(700)
     run1 = pg.evaluate("()=>MAPFX1222.dbg.running()")
-    pg.mouse.click(30, 700); pg.wait_for_timeout(120)
+    pg.evaluate("()=>document.getElementById('map').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(120)   # 地図のどこかをタップ
     st = pg.evaluate("()=>({run:MAPFX1222.dbg.running(),hold:MAPFX1222.dbg.hold(),fx:document.querySelectorAll('#omap .fx-layer *').length})")
     chk('C 画面をタップすると演出はすぐ終わり、今の見た目になる(飛ばせる)', run1 and not st['run'] and st['hold'] == {'g': {}, 's': {}} and st['fx'] == 0, (run1, st))
-    lg = pg.evaluate("()=>MAPFX1222.dbg.log()")
+    # 最後まで流す(到着の3つめ): 音が順に鳴る
+    n0 = len(pg.evaluate("()=>MAPFX1222.dbg.log()"))
+    pg.evaluate("(vs)=>{vs.forEach(function(v){OM198.seen(v,1)});OM198.render(false)}", [v for v in pg.evaluate("()=>OM198.place('rlobby').v")])
+    pg.wait_for_timeout(1000); shot(pg, '2e-realtime', '本物の時間で流したときの途中(1秒)')
+    pg.wait_for_timeout(3600)
+    lg = pg.evaluate("()=>MAPFX1222.dbg.log()")[n0:]
     names = [x['name'] for x in lg]
-    chk('C 音: スタンプ「ドン」・光の玉「シュッ」・解放「ピロリロリーン」(録音なし・コードで作る)', {'stamp', 'road', 'open'} <= set(names), names)
+    chk('C 音: スタンプ「ドン」0.35秒・光の玉「シュッ」0.45秒・解放「ピロリロリーン」0.75秒(録音なし・コードで作る)', names == ['stamp', 'road', 'open'] and [x['len'] for x in lg] == [.35, .45, .75], lg)
+    chk('C 最後まで流れると、ひとりでに終わる', not pg.evaluate("()=>MAPFX1222.dbg.running()"))
+    # 歩く: 空港の中を歩いて次の場所へ(乗り物なし)
+    here = pg.evaluate("()=>{var h=document.querySelector('#omap .om-act .fx-here');return !!h&&getComputedStyle(h).display!=='none'}")
+    chk('C 立っているときはキングの頭の上に▼(いまの場所)', here)
+    pg.evaluate("()=>OM198.tap('rwifi')"); pg.wait_for_timeout(650)
+    w = pg.evaluate("()=>({feet:document.querySelectorAll('#omap .fx-feet .fx-foot').length,walk:OM198.walking(),here:(function(){var h=document.querySelector('#omap .om-act .fx-here');return h?getComputedStyle(h).display:''})()})")
+    shot(pg, '4a-walk', '歩く: 2人が空港の中を次の場所(Wi-Fi)へ歩く。道に足あとが残って消えていく(▼は歩くあいだ消える)')
+    chk('C 歩くと足あとが残り、▼は消える', w['feet'] > 0 and w['here'] == 'none', w)
+    ne = pg.evaluate("()=>window.__errs") + ERR
+    chk('C 1つめのページ: JSのエラーなし', not ne, ne[:3])
     ctx.close()
     # ---- 3 出発ゲートが開く(街の必須を終えて地図に戻った) ----
     allv = VIDS['arr'] + VIDS['town']
@@ -179,16 +194,8 @@ if True:
         g = pg.evaluate("()=>document.querySelector('#omap .om-spot[data-id=rchk]').classList.contains('cur')")
         chk('C ゲートのあとは出発(チェックイン)が光る', g)
         shot(pg, '3e-gate-after', '後: 出発(チェックイン)が光る。ここから空港へ')
-    # ---- 4 歩く2人 ----
-    pg.evaluate("()=>MAPFX1222.dbg.pause(false)")
-    here = pg.evaluate("()=>{var h=document.querySelector('#omap .om-act .fx-here');return !!h&&getComputedStyle(h).display!=='none'}")
-    chk('C 立っているときはキングの頭の上に▼(いまの場所)', here)
-    pg.evaluate("()=>OM198.tap('rchk')"); pg.wait_for_timeout(700)
-    w = pg.evaluate("()=>({feet:document.querySelectorAll('#omap .fx-feet .fx-foot').length,walk:OM198.walking(),here:(function(){var h=document.querySelector('#omap .om-act .fx-here');return h?getComputedStyle(h).display:''})()})")
-    shot(pg, '4a-walk', '歩く: 2人がチェックインへ歩く。道に足あとが残って消えていく(▼は歩くあいだ消える)')
-    chk('C 歩くと足あとが残り、▼は消える', w['feet'] > 0 and w['here'] == 'none', w)
     ne = pg.evaluate("()=>window.__errs") + ERR
-    chk('C JSのエラーなし', not ne, ne[:3])
+    chk('C 2つめのページ: JSのエラーなし', not ne, ne[:3])
     txt = pg.evaluate("()=>document.getElementById('map').innerText")
     chk('C 地図に「復習」「テスト」「測定」が出ない', not re.search(r'復習|テスト|測定', txt))
     ctx.close()
@@ -202,7 +209,7 @@ if SHOTS and SH:
         for c in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']:
             if os.path.exists(c): fp = c; break
         groups = [('sheet-1-stamp-open', ['1a-stamp-before', '1b-stamp-during', '1c-stamp-hit', '2a-open-road', '2b-open-flash', '2c-open-lulu', '2d-open-after']),
-                  ('sheet-2-gate-walk', ['3a-gate-before', '3b-gate-pillar', '3c-gate-rays', '3d-gate-lulu', '3e-gate-after', '0-start', '4a-walk'])]
+                  ('sheet-2-gate-walk', ['3a-gate-before', '3b-gate-pillar', '3c-gate-rays', '3d-gate-lulu', '3e-gate-after', '0-start', '4a-walk', '2e-realtime'])]
         for gname, names in groups:
             ims = [(n, Image.open(os.path.join(SHOTS, n + '.png')).convert('RGB')) for n in names if os.path.exists(os.path.join(SHOTS, n + '.png'))]
             if not ims: continue
