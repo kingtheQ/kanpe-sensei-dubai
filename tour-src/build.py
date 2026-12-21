@@ -3394,6 +3394,8 @@ _w = _w[:_i] + '/*TRIPJS-BEGIN*/' + _rd('trip.js') + _w[_j:]
 # 2026-12-17: 飛ぶ画面の移動音(離陸・巡航・着陸)。世界マップは Snd を持たないので、このページの ac()/sndOn() に つなぐ
 _i, _j = _w.index('/*MOVESND-BEGIN*/'), _w.index('/*MOVESND-END*/')
 _w = _w[:_i] + '/*MOVESND-BEGIN*/' + _rd('movesnd.js') + "\nvar MV241=makeMove241({ac:function(){return ac()},out:function(a){return a.destination},on:sndOn,vol:function(){return 1}});\n" + _w[_j:]
+_i, _j = _w.index('/*PKMAPJS-BEGIN*/'), _w.index('/*PKMAPJS-END*/')   # 2026-12-21夜: 次の国への演出(pocketmap.js の legFly)
+_w = _w[:_i] + '/*PKMAPJS-BEGIN*/' + pocketmap_js() + _w[_j:]
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*CHANTJS-BEGIN*/'), _w.index('/*CHANTJS-END*/')
