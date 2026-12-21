@@ -1,0 +1,15 @@
+CARDALL 2
+  0.2 ["win_explain", "rev", 0, "The Round the World desk.", false, "", 0]
+  0.8 ["win_explain", "npc", 0, "世界一周", false, "", 0]
+  1.0 ["win_explain", "npc", 0, "世界一周航空券は、東か西", false, "", 0]
+  1.2 ["win_explain", "npc", 0, "世界一周航空券は、東か西へ一方向に進んで", false, "", 0]
+  1.4 ["win_explain", "npc", 0, "世界一周航空券は、東か西へ一方向に進んで、最後は日本に帰", false, "", 0]
+  1.6 ["win_explain", "npc", 0, "世界一周航空券は、東か西へ一方向に進んで、最後は日本に帰って", false, "", 0]
+errs []
+CARDALL 3
+  0.2 ["win_route", "rev", 0, "Round the World ticket. Your r", false, "", 0]
+  0.8 ["win_route", "npc", 0, "旅のルー", false, "", 0]
+  1.0 ["win_route", "npc", 0, "旅のルートを、地図に描き", false, "", 0]
+  1.2 ["win_route", "npc", 0, "旅のルートを、地図に描きますね。", false, "", 0]
+errs []
+exit 0
