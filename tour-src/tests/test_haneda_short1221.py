@@ -23,7 +23,7 @@ chk('(1) 前の3往復は win_route_v223 に残る', len(S['win_route_v223']['pa
 art = open(os.path.join(SRC, 'art.js'), encoding='utf-8').read()
 chk('(1) 上限の数字の表示(MOVES n/16・STOPS n/15)は残る', "plaque(350,'MOVES',mv,16)" in art and "plaque(850,'STOPS',S.stp,15)" in art)
 wj = open(os.path.join(SRC, 'window.js'), encoding='utf-8').read()
-chk('(2) 値段の往復は通常の流れから外した(winSkip)', "if(k==='win_price')return true" in wj)
+chk('(2) 値段の往復は通常の流れから外した(winSkip。チェックモードの段ボタンでは見られる)', "if(k==='win_price')return !window.__CHK" in wj)
 for key in ('star', 'ow5', 'ow4'):
     words, num, cont = WD.PRICE[key]; rb = S['win_rb_' + key]['pairs']
     chk('(2) win_rb_%s の1つ目で値段を言う(%s円)・燃油と税金は合いの手' % (key, ja223.man_jp(num)),
