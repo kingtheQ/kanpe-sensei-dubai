@@ -27,6 +27,9 @@ KEEP_EN = {
 }
 # 日本語の声(Azure の日本語のニューラル音声)。女性は 220 のタイトル説明と同じ Nanami。男性は Keita。声名はここ1か所
 JA_VOICE = {'f': 'ja-JP-NanamiNeural', 'm': 'ja-JP-KeitaNeural'}
+# 2026-12-21(キング決定): ルルが日本語で話すのは羽田より前の案内だけ(window_data.LULU_JA の文だけ)。声は Aoi・速さ1.15・ピッチ+5%(キングがサンプルで「ルルの声にぴったり」と判定)。
+#   海外ではルルは今までどおり英語だけ。LULU_JA にない日本語の文は、今までどおり声なしの字幕だけ
+LULU_JA_VOICE = {'v': 'ja-JP-AoiNeural', 'p': '+5%', 'r': 1.15}
 
 
 # 分かりづらい券のルールは、窓口で長々と言わず、羽田の各場面でルルが1つずつ文字だけで言う(キング指摘 2026-12-14)。
@@ -99,7 +102,8 @@ def payload(speakers):
         r = SG.gender_of('hnd:' + sp) or SG.gender_of(sp)
         assert r, ('話者の性別の登録がない', sp)
         g[sp] = r[0]
-    return {'f': JA_VOICE['f'], 'm': JA_VOICE['m'], 'g': g}
+    import window_data
+    return {'f': JA_VOICE['f'], 'm': JA_VOICE['m'], 'g': g, 'lu': dict(LULU_JA_VOICE), 'luok': list(window_data.LULU_JA)}
 
 
 def man_jp(num):

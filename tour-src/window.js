@@ -39,7 +39,7 @@ function winVid(k){
  if(k==='win_price')return ow?'win_price_ow5':'win_price_star';if(k==='win_rb')return ow?'win_rb_ow5':'win_rb_star';if(k==='win_pass')return ow?'ticket_ow':'ticket_star';return k}
 /* 089: 済んだ部分は飛ばす。前の旅のメモは中身があるときだけ。再訪の挨拶は「説明したのとは別の回に来たとき」だけ */
 function winSkip(W,k){
- if(k==='win_memo')return !!W.dd||!winMemoBuild();
+ if(k==='win_memo')return (!!W.dd&&W.step>0)||!!W.mm||!winMemoBuild();   /* 2026-12-21: 誓いは賢者の広間で先に読む(dd=1・step 0)ので、前の旅のメモは窓口に来たときに1回(mm) */
  if(k==='win_decl')return !!W.dd;
  if(k==='win_c1')return true;   /* 188: 窓口は取引とルート数えだけ。はじめての人の相談(win_c1)は通常の流れから外した(データは残す・チェックモードで見られる) */
  if(k==='win_route')return !!W.rr;
@@ -48,7 +48,7 @@ function winSkip(W,k){
  return false}
 function winRun(){
  var W=save.win;
- if(pickDue()&&!window.__CHK){startVid(PBY.ticket,'win_pick','win');return}   /* 188: 券をまだ選んでいない人(古いセーブで賢者のあと・窓口の前)は、窓口で選ぶ */
+ if(pickDue()&&!window.__CHK){startVid(PBY.ticket,'win_explain','win');return}   /* 2026-12-21(キング決定): 券はチケットセンターで選ぶ。世界一周航空券の説明(win_explain)を聞いた最後に「どっちにしますか？」(pickRun) */
  if(deskDue(W)){winDesk();return}   /* タスク130: 窓口の会話の前に、デスクの1枚(初回だけ) */
  if(W.gh===1&&!W.bk){W.bk=1;W.gh=2;storeSave();startVid(PBY.ticket,'win_back','win');return}   /* 挨拶だけ。終わったら同じ段にもどる */
  while(WSTEP[W.step]&&winSkip(W,WSTEP[W.step]))W.step++;
@@ -57,6 +57,7 @@ function winRun(){
  /* 宣言の直前に、声を送ってよいかを一度だけ聞く(013 3-3) */
  if(k==='win_rec')winRecBuild();
  if(k==='win_back'){W.bk=1;storeSave()}
+ if(k==='win_memo'){W.mm=1;storeSave()}
  var vid=winVid(k),pl=PBY.ticket;
  if(k==='win_pass'){var tk=tkNow();save.ticket=tk;W.pick=tk;W.done=1;storeSave();
   if(window.__CHK){startVid(pl,vid,'hub');return}   /* チェックモードは ticket_star の会話を従来どおり見られる */
@@ -71,6 +72,8 @@ function ticketSilent(pl,vid){
 function winAfter(S){var W=save.win,k=WSTEP[W.step];
  if(S&&S.d&&S.d.crys){var cc=G.evCont;G.evCont=null;if(cc)cc();else showMap();return}   /* 未来の声の水晶: 日本語のあとの英語の宣言(写し)。窓口の段(W.step・W.dd)は進めない */
  if(W.gh===2){W.gh=0;storeSave();winRun();return}
+ if(S&&S.vid==='sage_decl'){W.dd=1;storeSave();oathDone1221();return}   /* 2026-12-21: 賢者の広間の旅立ちの誓いのあと → チケットセンターへ(窓口の段 W.step は進めない) */
+ if(S&&S.vid==='win_explain'){W.ex=1;storeSave();pickRun(S);return}   /* 2026-12-21: 説明の最後に券を選ぶ */
 
  if(k==='win_decl')W.dd=1;
  if(k==='win_route'){W.rr=1;W.rrv=W.vis||1}
@@ -98,11 +101,12 @@ function deskScene(S){
 /* 同意の1枚: 賢者の見送りのあと、宣言の直前。ルルが紙をわたす。選んだら宣言へ進む */
 function winConsent(){
  DLG.win_consent=DLG.win_consent||{who:'Lulu',story:0,bg:'tdesk',sp:'',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:[],words:[],win:1,auto:1,hook:'consent'};
- startVid(PBY.ticket,'win_consent','win')}
+ var sg=!!G.c1221;DLG.win_consent.bg=sg?'sage':'tdesk';DLG.win_consent.sage1221=sg?1:0;   /* 2026-12-21: 誓いを賢者の広間で読むときは、同意の1枚も広間で */
+ startVid(sg?PBY.sage:PBY.ticket,'win_consent','win')}
 function consentScene(S){
- applyCtx({bg:'tdesk',who:'Lulu',sp:'lulu',hero:'blue',lulu:'plain',gold:0});
+ var sg=!!G.c1221;applyCtx({bg:sg?'sage':'tdesk',who:'Lulu',sp:'lulu',hero:'blue',lulu:'plain',gold:0});
  var en='King, one question before we start.';setMsgInstant(en,'Lulu');spSay=false;say(en,.95,1.35);
- consentCard(function(){winRun()})}
+ consentCard(function(){if(G.c1221){G.c1221=0;oathDecl1221();return}winRun()})}
 
 /* 前の旅のメモ・苦手な音があれば、宣言とは別の短いやり取りにする(089。係員の1つの吹き出しは1文まで)。なければ false を返し、この段は飛ばす */
 /* タスク223: 窓口のスタッフは日本語(文字+日本語の声)。キングの確認は短い英語。日本語訳(jp)は付けない(場面の ja=1) */
@@ -216,7 +220,7 @@ function revSndOff(){try{return localStorage.getItem('kd_snd')==='off'}catch(e){
 function revMs(L){return Math.max(REV211.min,Math.min(REV211.max,String(L.jp||'').length*REV211.perCh))}
 function revScene(S){
  try{if(typeof CHANT!=='undefined')CHANT.stop()}catch(e){}   /* 最初の会話が始まったときと同じく、オープニングのチャントは止める(050) */
- var sid=G.sid,i=0,tm=0,guard=0;G.phase='rev';clearPanel();$m('tapHint').textContent='';
+ var sid=G.sid,i=0,tm=0,guard=0,REVLINES=revLines1221();G.phase='rev';clearPanel();$m('tapHint').textContent='';
  function clr(){clearTimeout(tm);clearTimeout(guard)}
  function show(){
   if(G.sid!==sid)return;clr();
@@ -236,11 +240,11 @@ function revScene(S){
   if(i<REVLINES.length){show();return}
   G.phase='revdone';clearPanel();$m('tapHint').textContent='';
   if(window.__CHK&&!pickOpen()){showMap();return}
-  if(pickOpen()){pickRun(S);return}
+  if(oathDue1221()){oath1221(S);return}   /* 2026-12-21(キング決定): 賢者の広間で旅立ちの誓い。券はこのあとチケットセンターで選ぶ */
   winStart()}
  S.revNext=next;show()}
 /* 字幕の枠をタップしても次へ(1行ごとにタップで進む) */
-try{$m('msg').addEventListener('click',function(){var S=G.scene;if(G.phase==='rev'&&S&&S.revNext)S.revNext()})}catch(e){}
+try{$m('msg').addEventListener('click',function(){var S=G.scene;if((G.phase==='rev'||G.phase==='oath1221')&&S&&S.revNext)S.revNext()})}catch(e){}
 /* ---- チケットを選ぶ(物としての券2枚から1枚を取る) ----
    タスク221(キング決定 2026-12-14): どちらを選ぶか考えさせる表示。カタカナ名・世界一周・その券だけの決まり(大きく)・2枚に共通の決まり(下に1行)。
    数字は公式で確認できたものだけ(tour-src/pick221_data.py。出典と確認日は docs/pm/deliverables/221-report-v1.md)。選ぶしくみ(save.win.tk・窓口へ)は 188 のまま */
@@ -249,8 +253,10 @@ function pickLeg(tk){try{var L=TRIP.LEGS[tk][0];return L[0]+' → '+L[1]}catch(e
 var PICKCARDS=[['star','STAR ALLIANCE'],['ow','oneworld Explorer']];
 function pickRun(S){
  var sid=G.sid;G.phase='pick';
- applyCtx({bg:S&&S.d&&S.d.bg||'sage',who:'Lulu',sp:'lulu',hero:'blue',lulu:'plain',gold:0});
- var en='Which ticket, King?';setMsgInstant(en,'Lulu');spSay=true;say(en,.95,1.35,function(){spSay=false});
+ var desk=!!(S&&(S.vid==='win_explain'||S.vid==='win_pick'));   /* 2026-12-21(キング決定): チケットセンターで、係員が日本語で「どっちにしますか？」 */
+ if(desk){applyCtx({bg:'tdesk',who:'Desk agent',sp:'desk_rtw',hero:'blue',lulu:'plain',gold:0});var qj=PICKQ1221;setMsgInstant(qj,'Desk agent');spSay=true;say(qj,.95,1,function(){spSay=false},'desk_rtw')}
+ else{applyCtx({bg:S&&S.d&&S.d.bg||'sage',who:'Lulu',sp:'lulu',hero:'blue',lulu:'plain',gold:0});
+ var en='Which ticket, King?';setMsgInstant(en,'Lulu');spSay=true;say(en,.95,1.35,function(){spSay=false})}
  clearPanel();var P=PICK221||{},wrap=el('div','tkwrap'),box=el('div','tkpick'),used=false;
  if(P.q)wrap.appendChild(el('div','tkq',P.q));
  PICKCARDS.forEach(function(c){var b=el('button','tkc tkc-'+c[0]),D=(P.cards||{})[c[0]];b.type='button';b.dataset.tk=c[0];
@@ -264,10 +270,42 @@ function pickRun(S){
    var W=save.win;if(!W||typeof W!=='object'||W.done){W=save.win={step:0,m:{},cont:5,pick:null,ver:2,vis:0,dd:(W&&W.dd)?1:0,dk:(W&&W.dk)?1:0,rr:(W&&W.rr)?1:0,rrv:(W&&W.rrv)||0}}
    W.tk=c[0];storeSave();try{Snd.fx('sparkle')}catch(e){}
    later(900,function(){if(G.sid!==sid)return;G.phase='picked';
-    if(S&&S.vid==='win_pick'){winRun();return}   /* 窓口で選んだ(古いセーブ): そのまま窓口の流れへ */
+    if(S&&(S.vid==='win_pick'||S.vid==='win_explain')){winRun();return}   /* 窓口(チケットセンター)で選んだ: そのまま窓口の流れへ */
     winStart()})});
   box.appendChild(b)});
  wrap.appendChild(box);
  if(P.both&&P.both.length)wrap.appendChild(el('div','tkboth','どちらも：'+P.both.join('・')));
  panel.appendChild(wrap)}
 function pickScene(S){pickRun(S)}
+
+/* ===== 2026-12-21(キング決定): 冒頭の流れ =====
+   賢者の心得(5行) → 賢者「今からこの広間で英語を話してみてくれ。…」 → ルル(日本語・Aoi の声)「キング、私のあとに続いて…」 → 気持ちの選択肢(3つ・断る選択肢なし。どれも同じ)
+   → (声を送ってよいかの1枚・初回だけ) → 旅立ちの誓い(sage_decl: ルルのお手本はいつもの枠、キングの番は巻物の別枠に大きな文字。9文のまま)
+   → チケットセンター: 世界一周航空券の説明(win_explain) → 最後に「どっちにしますか？」で券を選ぶ → ルート数え・券の中身の確認(値段)・名前・発券(win_*)
+   → チケットセンターの人が世界マップを渡す → 世界一周の地図を飛行機が回って羽田へ戻る → DAY 1 → 羽田(trip.js の map1221)。
+   sage_1〜3(世界一周の説明・ナイロビ・アライアンス・英語のコツ)は通常の流れには入れない(メニュー・チェックモードのまま)。 */
+var OATH1221=/*OATH1221*/null,PICKQ1221='どっちにしますか？';
+/* 誓いをまだ読んでいない、券を買う前の人(券を選ぶ前・窓口の途中ではない) */
+function oathDue1221(){var W=save.win;return pickOpen()&&!(W&&W.dd)&&!!OATH1221}
+function revLines1221(){var L=REVLINES.slice();try{if(oathDue1221()&&OATH1221.sage)L.push(OATH1221.sage)}catch(e){}return L}
+function oathW1221(){var W=save.win;if(!W||typeof W!=='object'||W.done){W=save.win={step:0,m:{},cont:5,pick:null,ver:2,vis:0,dd:(W&&W.dd)?1:0,dk:(W&&W.dk)?1:0,rr:(W&&W.rr)?1:0,rrv:(W&&W.rrv)||0};storeSave()}return W}
+function oath1221(S){
+ var O=OATH1221,sid=G.sid,went=false;G.phase='oath1221';oathW1221();
+ applyCtx({bg:'sage',who:'Lulu',sp:'lulu',hero:'blue',lulu:'plain',gold:0});
+ clearPanel();setMsgInstant(O.lulu,'Lulu');$m('tapHint').textContent='▼';
+ function go(){if(went||G.sid!==sid||G.phase!=='oath1221')return;went=true;clearTimeout(gd);spSay=false;stopSay();oathFeel1221(S)}
+ spSay=true;say(O.lulu,.95,1.35,function(){later(400,go)},'lulu');   /* ルルの日本語(羽田より前の案内だけ)。声は azvoice.js の LULU_JA(Aoi)。Azure が使えなければ字幕だけ */
+ var gd=setTimeout(go,Math.max(9000,O.lulu.length*160+9000));
+ S.revNext=go}
+function oathFeel1221(S){
+ var O=OATH1221,sid=G.sid;G.phase='oathfeel';clearPanel();$m('tapHint').textContent='';
+ try{if(typeof ja223Css==='function')ja223Css();var p=el('p','lu223');p.id='lead1221';p.setAttribute('lang','ja');p.textContent=O.lead;panel.appendChild(p)}catch(e){}   /* オープニングの語りから移した2行(文字だけ・声なし) */
+ var box=el('div','dqbox feel1221'),bs=[];
+ O.feel.forEach(function(t,i){var b=el('button','dq');b.type='button';b.dataset.feel=String(i);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',t));
+  b.addEventListener('click',function(){if(G.sid!==sid||G.phase!=='oathfeel')return;G.phase='oathgo';stopSay();try{save.feel1221=i;storeSave()}catch(e){}oathGo1221()});box.appendChild(b);bs.push(b)});
+ panel.appendChild(box);
+ function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+ bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});sel(0)}   /* 選択肢は文字だけ(読み上げない・タスク240)。どれを選んでも同じ発音の場面へ(会話は足さない) */
+function oathGo1221(){if(voiceNeedConsent()){G.c1221=1;winConsent();return}oathDecl1221()}
+function oathDecl1221(){oathW1221();startVid(PBY.sage,'sage_decl','win')}
+function oathDone1221(){winStart()}   /* 誓いのあと: チケットセンターへ(winRun が説明 win_explain → 券えらび → 窓口の段) */

@@ -39,6 +39,8 @@ var AZV=(function(){
   if(who==='king'||who==='lulu'||sp==='lulu'||A.isSage(sp)||!A.isJa(text))return null;
   var J=A.map.ja;if(!J||!J.f)return null;var g=(J.g||{})[sp];
   return {v:g==='m'?J.m:J.f,p:'',r:1,ja:1}};   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
+ /* 2026-12-21(キング決定): ルルの日本語は、羽田より前の案内の文(map.ja.luok)だけ。声は map.ja.lu(Aoi・速さ1.15・ピッチ+5%)。ほかの日本語の文は今までどおり字幕だけ */
+ A.luJa=function(text){var J=A.map.ja;if(!J||!J.lu||!J.lu.v||!Array.isArray(J.luok)||J.luok.indexOf(String(text))<0)return null;return {v:J.lu.v,p:J.lu.p||'',r:+J.lu.r||1,ja:1,luja:1}};
  A.voiceOf=function(sp){
   if(!sp)return null;sp=A.ALIAS[sp]||sp;if(sp==='lulu'&&A.declT()){sp=A.declT()}   /* タスク208: 宣言の相手は、選んだ先生の声(未選択ならルルのまま) */
   if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
@@ -215,8 +217,9 @@ function sayQuiet(text,rate,done,my,ms){
 function sayVoiced(text,rate,pitch,done,who){
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null,sg=AZV.isSage(sp);
- if(sp==='lulu'&&AZV.isJa(text)){AZV.note(sp,null,text,'quiet:lulu-ja');return sayQuiet(text,rate,done)}   /* 2026-12-16(KING 実機): ルルは日本語を話さない。ルルに日本語の文が来ても声は付けず、字幕だけで進む(英語の声で日本語を読む・日本語の声に替える、のどちらもしない) */
- var jq=AZV.jaLine(text,sp,who);if(jq)vo=jq;   /* タスク223: 日本語の台詞は日本語の声(端末の読み上げにはしない) */
+ var lj=(sp==='lulu'&&AZV.isJa(text))?AZV.luJa(text):null;   /* 2026-12-21(キング決定): ルルの日本語は、羽田より前の案内の文(LULU_JA)だけ Aoi の声で読む */
+ if(sp==='lulu'&&AZV.isJa(text)&&!lj){AZV.note(sp,null,text,'quiet:lulu-ja');return sayQuiet(text,rate,done)}   /* 2026-12-16(KING 実機): ルルは日本語を話さない。ルルに日本語の文が来ても声は付けず、字幕だけで進む(英語の声で日本語を読む・日本語の声に替える、のどちらもしない) */
+ var jq=lj||AZV.jaLine(text,sp,who);if(jq)vo=jq;   /* タスク223: 日本語の台詞は日本語の声(端末の読み上げにはしない) */
  AZV.hush(sg);   /* タスク222: 賢者の声と別の声を重ねない */
  if(!vo||!AZV.enabled()){
   if(sg||jq){AZV.note(sp,vo,text,'quiet');return sayQuiet(text,rate,done)}   /* タスク222: 賢者は端末の声にしない。タスク223: 日本語の行も */

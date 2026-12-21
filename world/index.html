@@ -830,6 +830,7 @@ var TRIP=(function(){
  +'.trip-opt{display:flex;align-items:center;gap:8px;padding:8px 6px;border:0;background:none;color:#f4f1e8;font:inherit;font-weight:800;font-size:clamp(16px,4.8vw,20px);text-align:left;cursor:pointer}.trip-opt .cur{visibility:hidden;color:#ffc72c}.trip-opt.sel .cur{visibility:visible;animation:tripbl 1s steps(2) infinite}'
  +'.trip-rule{display:flex;align-items:flex-end;gap:10px;width:min(94vw,430px);box-sizing:border-box;padding:12px;border:4px solid #2a1a10;border-radius:8px;background:#fff6d8;color:#10131f;text-align:left;box-shadow:0 5px 0 #2a1a10}'
  +'.trip-rpic{flex:none;width:76px;height:100px;display:flex;align-items:flex-end;justify-content:center}.trip-rpic img{max-width:100%;max-height:100%;image-rendering:pixelated}'
+ +'.trip-map1221{margin-top:12px;font-size:56px;line-height:1;animation:trp1221 1.2s steps(2) infinite}@keyframes trp1221{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}'   /* 2026-12-21: 渡される世界マップ(絵の素材は使わない) */
  +'.trip-rtx{flex:1;min-width:0}.trip-rtx b{display:block;font-size:11px;letter-spacing:.08em;color:#7a4a10}.trip-rtx p{margin:4px 0 0;font-size:clamp(16px,4.6vw,19px);font-weight:800;line-height:1.6;min-height:4.8em}.trip-rn{font-size:12px;color:#9aa6c4}'
  +'.trip-hint{font-size:12px;color:#9aa6c4;animation:tripbl 1.2s steps(2) infinite}@keyframes tripbl{50%{opacity:.25}}'
  +'.trip-photo{display:block;width:min(92vw,400px);aspect-ratio:320/150;image-rendering:pixelated;border:6px solid #fffdf4;box-shadow:0 0 0 3px #2a1a10;background:#222;opacity:0}'   /* 181: 暗いかぶせ(brightness .35→1 を3.4秒)を外した。浮かぶのは不透明度だけ */
@@ -1124,6 +1125,11 @@ var TRIP=(function(){
  /* ---- 朝の1枚 ---- */
  function morning(cb){
   var m=openMorning();if(!m){if(cb)cb();return false}
+  return morningShow(m,cb)}
+ /* 2026-12-21(キング決定): 「DAY 1」は賢者の前ではなく、券を買って世界マップの飛行機を見たあと・羽田の前に出す。
+    はじめて遊ぶ人(券を買う前の1日目の朝)は、ページを開いたときに日付だけ進め(openMorning)、1枚は出さずに印 d1221 を残す。
+    券を買ったあと(map1221)で、同じ1枚(morningShow)を出して印を消す。古いセーブ・2日目からの朝は今までどおり */
+ function morningShow(m,cb){
   var o=overlay('mor',function(){o.close();
    if(m.rest){calm(m.td,function(){night(cb)});return}   /* 187: 休養日は、朝の1枚のあと「話さなくてよい1場面」(あれば)→夜の1枚 */
    if(m.sparta&&calmKind(m.td)){calm(m.td,function(){if(cb)cb();spartaGo()});return}   /* 187: ホノルルの海の日(スター23日目)は、海の場面のあとでその日が終わる */
@@ -1605,6 +1611,21 @@ var TRIP=(function(){
   tx.appendChild(nm);tx.appendChild(p);box.appendChild(pic);box.appendChild(tx);o.appendChild(box);o.appendChild(n);o.appendChild(E('div','trip-hint','▶'));
   function show(){p.textContent=RULES210[i];n.textContent=(i+1)+' / '+RULES210.length}   /* 声は出さない(タスク211のキング決定: 日本語の機械の読み上げは使わない)。文字だけ・タップで進む */
   show()}
+ /* ---------- 2026-12-21(キング決定): 券を買ったあと、チケットセンターの人が世界マップを渡す → 世界一周の地図で飛行機が都市をちょん、ちょんと回って羽田へ戻る → DAY 1 → 羽田 ----------
+    地図はルルのポケットの世界マップ(pocketmap.js の PKMAP)を流用する(別の地図アイテムは作らない)。ここで見せておくので、あとでポケットの中にあっても変じゃない。
+    言葉はキング案のまま(window_data.MAP1221)。係員の絵と文字だけ(声なし。rules210 と同じ形)。タップで進む */
+ var MAP1221="これがあなたのこれからの旅の世界一周マップだよ";
+ function map1221(k){
+  var s=S();
+  function day1(){if(s.d1221){s.d1221=0;save();var td=s.td,r=rowOf(td);if(r){morningShow({td:td,day:s.day,en:'Day '+s.day+'. '+r[4],rest:false,note:'',sparta:false,fly:legsOnDay(td)},k);return}}if(k)k()}
+  function fly(){try{if(typeof PKMAP!=='undefined'&&PKMAP.flight){PKMAP.flight(day1);return}}catch(e){}day1()}
+  if(!MAP1221){fly();return}
+  var o=overlay('mor',function(){o.close();fly()});
+  o.classList.add('trip-rules');o.setAttribute('lang','ja');
+  var box=E('div','trip-rule'),pic=E('div','trip-rpic'),tx=E('div','trip-rtx'),nm=E('b','','まどぐちの スタッフ'),p=E('p',MAP1221);
+  try{if(typeof ARTBASE!=='undefined'&&ARTBASE){var im=new Image();im.alt='';im.onerror=function(){pic.style.display='none'};im.src=ARTBASE+'npc/n139-desk_star.png';pic.appendChild(im)}else pic.style.display='none'}catch(e){pic.style.display='none'}
+  tx.appendChild(nm);tx.appendChild(p);box.appendChild(pic);box.appendChild(tx);o.appendChild(box);
+  var mp=E('div','trip-map1221','🗺');o.appendChild(mp);o.appendChild(E('div','trip-hint','▶'));fx('page')}
  /* ---------- 場面が終わったあと(ページから呼ぶ) ---------- */
  var GATEVID={nbo_gate1:1,nbo_gate2:1,hnd_board_ow:1,hnd_board_star:1};
  function afterScene(S0,cont){
@@ -1620,6 +1641,7 @@ var TRIP=(function(){
    if(S0&&GATEVID[S0.vid]&&s.tk){var nx=firstOpen();if(nx>=0&&IMPL[s.legs[nx].to]&&s.legs[nx].fr===here()&&!s.legs[nx].f){tearNow(nx);steps.push(function(k){tear(nx,k)})}}
    if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&s.tk==='star'&&!s.r210){s.r210=1;save();steps.push(function(k){rules210(k)})}   /* 210: 券を買った直後、日本語のスタッフが券の決まりを説明する */
    if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&s.tk&&!s.bun){s.bun=1;save();steps.push(function(k){bundle({hand:1},k)})}
+   if(S0&&(S0.vid==='ticket_ow'||S0.vid==='ticket_star')&&s.tk&&!s.mp1221){s.mp1221=1;save();steps.push(function(k){map1221(k)})}   /* 2026-12-21: 世界マップを渡す→飛行機→DAY 1→羽田 */
    if(up212Want(S0))steps.push(function(k){up212Live(S0,k)});   /* 212: 街の場面のあと、その場面のスタッフが「上達したね」の一言(都市ごとに1回) */
    steps.push(function(k){if(stayOn()){S().c.lp=now210();save();if(!stayTick(k))k();return}if(S().ph==='day'&&(dayDone(S().td)||isRest(S().td)))night(k);else k()})
   }catch(e){}
@@ -1633,7 +1655,9 @@ var TRIP=(function(){
   if(s.ph==='night'){night(cb);return}
   if(s.ph==='day'&&isRest(s.td)){calm(s.td,function(){night(cb)});return}   /* 休養日は 入口がない。朝の1枚のあと閉じて開き直したら、1場面(187。済みなら飛ばす)→夜へ */
   if(s.ph==='day'&&isSparta(s.td)&&calmKind(s.td)&&!(s.cur&&s.cur.sp)){calm(s.td,function(){if(cb)cb();spartaGo()});return}   /* 187: 海の日の途中で閉じて開き直したときも、海の場面から */   /* 185: ホノルルの海の出来事(hnl_ev_sea)は hooks.sparta が出す。海の場面(187)のあと spartaGo→hooks.sparta で続く。出来事が済みなら hooks.sparta は夜へ進めるだけ */
-  if(morningInfo()){morning(cb);return}
+  var mi=morningInfo();
+  if(mi&&PAGE==='tour'&&!s.tk&&mi.td===1&&s.day===0&&!s.d1221){openMorning();s=S();s.d1221=1;save();if(cb)cb();return}   /* 2026-12-21: DAY 1 は券を買ったあとに出す(map1221) */
+  if(mi){morning(cb);return}
   if(homeInfo()){homeCard(cb);return}
   if(cb)cb()}
  /* 記録帳: 数える言葉 */
