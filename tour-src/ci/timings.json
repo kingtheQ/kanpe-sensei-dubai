@@ -158,7 +158,8 @@
    "sec": 35.3
   },
   "test_desk130.py": {
-   "sec": 89.6
+   "sec": 600,
+   "timeout": 1500
   },
   "test_doha023.py": {
    "sec": 263.1
@@ -724,6 +725,13 @@
   },
   "test_sin_gen_sync1220.py": {
    "sec": 3.0
+  },
+  "test_opening1221.py": {
+   "sec": 400,
+   "timeout": 1200
+  },
+  "test_jewel1221.py": {
+   "sec": 60
   }
  }
 }

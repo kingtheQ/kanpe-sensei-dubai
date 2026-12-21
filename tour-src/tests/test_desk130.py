@@ -7,7 +7,7 @@
 (4) セーブ: 既存の鍵は変えない。足したのは save.win.dk だけ。Next で dk=1、途中で出たら次もまた出る。途中の古いセーブ(step>0・宣言済み・説明済み)には出さない
 (5) チェックモード(?check=1): 「CHECK」→ 窓口の流れ に win_desk があり、押すと同じ1枚が出て、Next で窓口の最初へ続く。専用の記録(chk1:)にだけ書く
 リポジトリの生成物は書き換えない。マイク・実機は確認できない。"""
-import os, sys, re, json, threading, http.server, socketserver
+import os, sys, re, json, threading, http.server, socketserver, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
@@ -66,8 +66,8 @@ with sync_playwright() as pw:
     chk('はじめから: 最初は逆再生の賢者(sage_rev。188)', wait_vid(pf, 'sage_rev'), snap(pf)['vid'])
     # 2026-12-21(キング決定): 賢者の広間で旅立ちの誓い(sage_decl)を読み、そのままチケットセンターへ。説明(win_explain)の最後に「どっちにしますか？」で券を選ぶ
     #   (賢者の広間の会話の途中で地図から窓口へ入る道はない: 最初の会話の間は ◀ を出さない)
-    exp = False
-    for _ in range(3000):
+    exp = False; t_end = time.time() + 900
+    while time.time() < t_end:
         pf.wait_for_timeout(80); s0 = snap(pf)
         if s0['vid'] == 'win_explain': exp = True
         if pf.query_selector('.tkc-star'): break
