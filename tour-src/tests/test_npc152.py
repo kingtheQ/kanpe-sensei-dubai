@@ -139,7 +139,8 @@ with sync_playwright() as pw:
         r = run(vid, cx='b_driver' if key == 'driver' else None); sc = r['sc']; nm = 'n152h%d-%s' % (hp, key)
         ok = all(w in r['drawn'] for w in ('tk-lulu-back', 'tk-king-back')) and not any(o in r['drawn'] for o in ('hall-lulu-back', 'hall-king-back')) and nm in sc and 'tk-king-back' in sc
         ratio = hp * sc[nm] / (108 * sc['tk-king-back']) if ok else None
-        chk('C2 %s(頭%d): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = %s(0.98〜1.12)' % (key, hp, ratio and round(ratio, 3)), bool(ratio) and .98 <= ratio <= 1.12, '' if ok else sorted(r['drawn']))
+        lo, hi = (.70, .85) if key == 'front' else (.98, 1.12)   # 2026-12-21 フロント係はパタヤのホテルのフロント(pty-hotel-lobby)のカウンターの向こうに立つ → カウンター越しの係員の決まり(頭118px。キングの頭 140.5px×背景の倍率1.1 の 0.76倍)
+        chk('C2 %s(頭%d): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = %s(%s〜%s)' % (key, hp, ratio and round(ratio, 3), lo, hi), bool(ratio) and lo <= ratio <= hi, '' if ok else sorted(r['drawn']))
     for key, (g, vid, old, hp) in TABLE.items():
         cxk = 'b_driver' if key == 'driver' else None
         r = run(vid, block=r'.*/npc/n152h\d+-.*', shot='fb1_' + key, cx=cxk)
