@@ -59,9 +59,10 @@ with sync_playwright() as pw:
         print('   流れ:', ' > '.join(seq))
         chk('[%s] 発券はスター(ticket=%s)' % (name, fin['tk']), fin['tk'] == 'star' and fin['done'] and not fin['err'], fin['err'])
         chk('[%s] ow の値段・読み上げ・券の場面に入らない' % name, not [v for v in seq if re.search(r'ow[45]|ticket_ow', v)] and seq[-1] in ('win_name', 'ticket_star'), seq[-4:])   # 180: ticket_star の会話は飛ばす(終わり処理だけ)。最後は win_name か、そのあとの ticket_star(会話0往復)
-        chk('[%s] 値段=star・読み上げ=star' % name, 'win_price_star' in seq and 'win_rb_star' in seq)
-        i = {v: (seq.index(v) if v in seq else -1) for v in ['win_c1', 'win_route', 'win_price_star']}
-        chk('[%s] 地図(win_route)が値段の前。はじめての人(win_c1)は188で通常の流れから外した %s' % (name, i), i['win_c1'] == -1 and 0 <= i['win_route'] < i['win_price_star'])
+        # 2026-12-21(羽田の短縮 候補2・キング決定): 値段は券の中身の確認(win_rb)の1つ目で言う。値段だけの往復(win_price)は通常の流れでは通らない
+        chk('[%s] 値段は読み上げの中=star(値段だけの往復はない)' % name, 'win_price_star' not in seq and 'win_rb_star' in seq)
+        i = {v: (seq.index(v) if v in seq else -1) for v in ['win_c1', 'win_route', 'win_rb_star']}
+        chk('[%s] 地図(win_route)が読み上げ(値段)の前。はじめての人(win_c1)は188で通常の流れから外した %s' % (name, i), i['win_c1'] == -1 and 0 <= i['win_route'] < i['win_rb_star'])
         chk('[%s] 旧ルール(win_rules)・旧数え(win_count)・おすすめ(win_rec)・c2/c5/c7/c8 には入らない(089)' % name, not [v for v in seq if re.search(r'win_rules|win_count|win_rec|win_c[2578]', v)])
     # (4) ow のデータが残っている
     r = pg.evaluate("()=>({t:!!__T.DLG.ticket_ow,p5:!!__T.DLG.win_price_ow5,p4:!!__T.DLG.win_price_ow4,r5:!!__T.DLG.win_rb_ow5,r4:!!__T.DLG.win_rb_ow4})")
