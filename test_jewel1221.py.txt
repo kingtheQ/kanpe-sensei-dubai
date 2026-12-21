@@ -1,0 +1,23 @@
+OK  (1) 会話のあとに選択3つ(英文だけ) 
+OK  (1) ルルの問いかけは英語 
+OK  (2) 全画面・2つの層(元の絵と光る所)・光る所だけ色相が回る 
+OK  (2) セリフなし(▼だけ)・ぼかさない 
+OK  (2) タップで選択にもどる 
+OK  (3) 空中ネットが開く(全画面) 
+OK  (3) はじめのルルの一言(英語) 
+OK  (3) タップしないと高さは上がらないだけ(罰なし) 
+OK  (3) 決まらないときの一言は英語(Almost! / You can do it!) 
+OK  (3) 空中(上がる途中)のタップは決まらない 
+OK  (3) 着地でタップ 1 回目: 高く跳ぶ・ルル「Higher!」 
+OK  (3) 着地でタップ 2 回目: 高く跳ぶ・ルル「Higher!」 
+OK  (3) 着地でタップ 3 回目: 高く跳ぶ・ルル「Higher!」 
+OK  (3) 4回で上まで跳んで滝を見る・Again / Back 
+OK  (3) 画面に日本語を出さない 
+OK  (3) Again でやり直し 
+OK  (3) ✕ で選択にもどる 
+Traceback (most recent call last):
+  File "/home/runner/work/kanpe-sensei-dubai/kanpe-sensei-dubai/tour-src/tests/test_jewel1221.py", line 105, in <module>
+    chk('(4) 寄り道はセーブ(日・お金・済み)を変えない(場面の済みは会話の終わりで付く)', json.loads(after)['d'] == json.loads(before)['d'] and json.loads(after)['m'] == json.loads(before)['m'], (before, after))
+                                                                                        ~~~~~~~~~~~~~~~~~^^^^^
+KeyError: 'd'
+exit 1
