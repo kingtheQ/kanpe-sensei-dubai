@@ -188,7 +188,7 @@ var AZV=(function(){
    A.get(vo,N.npc,A.rate(vo,N.fast||.95)).catch(function(){})}catch(e){}};   /* タスク184: 早口の番は、その速さで作っておく */
  /* タスク222: 賢者の次の行を、いまの行を読んでいるあいだに作っておく(最初の5行など。行が変わるたびに待たない) */
  A.pre=function(sp,text,rate){try{var vo=A.voiceOf(sp);if(!vo||!A.enabled()||!text)return;A.get(vo,text,A.rate(vo,rate)).catch(function(){})}catch(e){}};
- setTimeout(function(){try{A.warm()}catch(e){}},2000);
+ if(!/[?&]check=1(&|$)/.test(location.search||''))setTimeout(function(){try{A.warm()}catch(e){}},2000);   /* 2026-12-21: チェックモード(?check=1)では先に中継へ行かない(遊ぶ人のページは今までどおり) */
  return A})();
 
 /* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */

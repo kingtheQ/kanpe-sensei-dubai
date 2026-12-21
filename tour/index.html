@@ -5971,16 +5971,20 @@ function voiceSetMPart(kind,M,T){
 
 /* ---- 中継からトークンをもらう(8秒で見切る)・Speech SDK を読みこむ(同意した人が読むときだけ) ---- */
 var _vt=null,_sdkP=null;
+var _vtP=null;   /* 2026-12-21: 取りに行っている最中のトークンは1つにまとめる(warm と発話が重なっても中継へは1回) */
 function voiceToken(){
  if(_vt&&_vt.exp>Date.now())return Promise.resolve(_vt);
- return new Promise(function(res,rej){
+ if(_vtP)return _vtP;
+ _vtP=new Promise(function(res,rej){
   var done=false,ac=(typeof AbortController!=='undefined')?new AbortController():null;
   var tm=setTimeout(function(){if(done)return;done=true;try{if(ac)ac.abort()}catch(e){}rej('token_timeout')},8000);
   var fail=function(e){if(done)return;done=true;clearTimeout(tm);rej(String(e))};
   try{fetch(RELAY_URL.replace(/\/+$/,'')+'/token',{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 'http'+r.status;return r.json()}).then(function(j){
    if(done)return;if(!j||typeof j.token!=='string'||!j.token)throw 'bad_token';
    done=true;clearTimeout(tm);_vt={token:j.token,region:String(j.region||'eastus'),exp:Date.now()+Math.max(60,+j.expiresInSec||60)*1000-20000};res(_vt)}).catch(fail)}
-  catch(e){fail(e)}})}
+  catch(e){fail(e)}});
+ var clr=function(){_vtP=null};_vtP.then(clr,clr);
+ return _vtP}
 function voiceSdk(){
  if(window.SpeechSDK)return Promise.resolve(window.SpeechSDK);
  if(_sdkP)return _sdkP;
@@ -6351,7 +6355,7 @@ var AZV=(function(){
    A.get(vo,N.npc,A.rate(vo,N.fast||.95)).catch(function(){})}catch(e){}};   /* タスク184: 早口の番は、その速さで作っておく */
  /* タスク222: 賢者の次の行を、いまの行を読んでいるあいだに作っておく(最初の5行など。行が変わるたびに待たない) */
  A.pre=function(sp,text,rate){try{var vo=A.voiceOf(sp);if(!vo||!A.enabled()||!text)return;A.get(vo,text,A.rate(vo,rate)).catch(function(){})}catch(e){}};
- setTimeout(function(){try{A.warm()}catch(e){}},2000);
+ if(!/[?&]check=1(&|$)/.test(location.search||''))setTimeout(function(){try{A.warm()}catch(e){}},2000);   /* 2026-12-21: チェックモード(?check=1)では先に中継へ行かない(遊ぶ人のページは今までどおり) */
  return A})();
 
 /* 従来の say()(ブラウザの読み上げ)は sayNative に名前を変えてある(build.py)。say() は、声が決まった話者だけ Azure で読み、できなければ sayNative へ。 */
