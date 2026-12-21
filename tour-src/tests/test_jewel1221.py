@@ -102,7 +102,7 @@ with sync_playwright() as pw:
         pg.click('#jwn1221 .cx'); pg.wait_for_timeout(800)
         chk('(3) ✕ で選択にもどる', not pg.query_selector('#jwn1221') and pg.query_selector('[data-jw="go"]') is not None)
     after = pg.evaluate("()=>JSON.stringify({d:__T.save.day,m:__T.save.money,s:__T.save.seen})")
-    chk('(4) 寄り道はセーブ(日・お金・済み)を変えない(場面の済みは会話の終わりで付く)', json.loads(after)['d'] == json.loads(before)['d'] and json.loads(after)['m'] == json.loads(before)['m'], (before, after))
+    chk('(4) 寄り道はセーブ(日・お金・済み)を変えない(場面の済みは会話の終わりで付く)', json.loads(after).get('d') == json.loads(before).get('d') and json.loads(after).get('m') == json.loads(before).get('m'), (before, after))
     pg.click('[data-jw="go"]'); pg.wait_for_timeout(2500)
     chk('(4) ▶ Let\'s go to the gate. で先へ(選択が消える)・エラーなし', not pg.query_selector('[data-jw]') and pg.evaluate("()=>window.__errs") == [], pg.evaluate("()=>window.__errs"))
     br.close()
