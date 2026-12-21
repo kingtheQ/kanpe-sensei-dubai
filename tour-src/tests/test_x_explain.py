@@ -13,7 +13,7 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); body = r.text()
     route.fulfill(response=r, body=body.replace(HOOK, "window.__T={G:G,save:save,winStart:winStart,onPass:onPass};" + HOOK, 1))
-for cardall in (0, 1):
+for cardall in (0, 2):
     INIT = (("window.__CARDALL=1;window.__GAP213OLD=1;" if cardall else "") + "window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
             "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
             "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
@@ -33,6 +33,7 @@ for cardall in (0, 1):
             if k != last: log.append('%5.1f %s' % (time.time() - t0, k)); last = k
             if s[4]: pg.click('.btn.go')
             if s[1] == 'cue': pg.evaluate("()=>__T.onPass()")
+            if cardall == 2 and s[1] == 'npc': pg.evaluate("()=>{var m=document.getElementById('msg');if(m)m.click()}")   # ▼タップ送り
             if s[1] == 'pick': break
         print('CARDALL', cardall); print('\n'.join(log))
         print('errs', pg.evaluate("()=>window.__errs"))
