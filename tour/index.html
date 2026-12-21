@@ -2662,6 +2662,7 @@ var TRIP=(function(){
   ['day','td'].forEach(function(k){if(typeof r[k]==='number'&&r[k]>=0&&r[k]<=60)s[k]=Math.floor(r[k])});
   if(r.ph==='morning'||r.ph==='day'||r.ph==='night'||r.ph==='wait')s.ph=r.ph;
   if(r.bun)s.bun=1;if(r.r210)s.r210=1;
+  if(/^\d{4}-\d\d-\d\d$/.test(r.dd||''))s.dd=r.dd;   /* 2026-12-21夜: DAY を始めた現実の日付(その都市の時計)。無い古い記録は今までどおり */
   if(r.c&&typeof r.c==='object'&&typeof r.c.code==='string'&&has(TZ210,r.c.code)&&typeof r.c.t0==='number'){s.c={code:r.c.code,t0:r.c.t0,n:Math.max(0,Math.min(2,r.c.n|0)),ld:/^\d{4}-\d\d-\d\d$/.test(r.c.ld||'')?r.c.ld:''};['lg','f','wb','p230'].forEach(function(k){if(r.c[k])s.c[k]=1});if(r.c.ans==='stay'||r.c.ans==='go')s.c.ans=r.c.ans;if(typeof r.c.lp==='number')s.c.lp=r.c.lp}   /* 210: いる都市の滞在(到着時刻・何日目・都市の日付) */
   if(Array.isArray(r.legs))s.legs=r.legs.filter(function(l){return l&&typeof l.i==='number'}).slice(0,16).map(function(l){return {i:l.i,fr:String(l.fr||''),to:String(l.to||''),d:typeof l.d==='number'?l.d:null,f:l.f?1:0,l:l.l?1:0,dt:/^\d{4}-\d\d-\d\d$/.test(l.dt||'')?l.dt:''}});
   if(Array.isArray(r.days))s.days=r.days.filter(function(d){return d&&typeof d.d==='number'}).slice(0,48).map(function(d){
@@ -2815,9 +2816,9 @@ var TRIP=(function(){
   if(stayOn()&&s.c.n>0)return null;   /* 210: 滞在の都市の2日目からの朝は stayMorning */
   var td=s.td;if(!rowOf(td)||!reachable(td)){var n=nextTd(td-1);if(!n)return null;td=n}
   if(!openable(td)&&!(td===1&&s.day===0))return null;
-  var r=rowOf(td);return {td:td,day:s.day+1,en:'Day '+(s.day+1)+'. '+r[4],rest:r[2]==='rest',note:r[2]==='rest'&&has(NOTICES,s.tk+td)?NOTICES[s.tk+td]:'',sparta:isSparta(td),fly:legsOnDay(td)}}
+  var r=rowOf(td),dn=s.day+((s.tk==='star'&&td>2&&s.dd&&s.dd===dd1221())?0:1);return {td:td,day:dn,en:'Day '+dn+'. '+r[4],rest:r[2]==='rest',note:r[2]==='rest'&&has(NOTICES,s.tk+td)?NOTICES[s.tk+td]:'',sparta:isSparta(td),fly:legsOnDay(td)}}
  function legsOnDay(td){var s=S(),o=[],i;for(i=0;i<s.legs.length;i++)if(legInfo(i).td===td&&!s.legs[i].l)o.push(i);return o}
- function openMorning(){var m=morningInfo();if(!m)return null;var s=S();s.day=m.day;s.td=m.td;s.ph='day';s.cur={led:[],pick:[]};fillD();save();syncUI();try{var tm=todayMode();if(tm&&hooks.mode)hooks.mode(tm)}catch(e){}return m}
+ function openMorning(){var m=morningInfo();if(!m)return null;var s=S();s.day=m.day;s.td=m.td;s.ph='day';if(s.tk==='star')s.dd=dd1221();s.cur={led:[],pick:[]};fillD();save();syncUI();try{var tm=todayMode();if(tm&&hooks.mode)hooks.mode(tm)}catch(e){}return m}
  /* ---------- 夜の1枚の一言(タスク181・177レビュー優先6位) ----------
     夜の1枚の主役は「その日の写真＋ルルの一言1行」。出費は夜の1枚に出さない(お金の記録 led は残る=29日目の精算・アルバムが読む)。
     一言は、その日の出来事に即した英語1文(日本語・説明なし)。キー = 券の種類 + 表の日(NOTICES と同じ)。
@@ -3487,6 +3488,13 @@ var TRIP=(function(){
  var CALM210={NBO:['pick'],LON:['face'],HNL:['letter','sea']};
  var D24=864e5;
  function now210(){var o=0;try{o=+window.__CLK210||0}catch(e){}return Date.now()+o}
+ /* ====================== 2026-12-21夜(キング実機): DAY は現実の日付が変わったときだけ進む ======================
+    キング「本番モードで同じ日に遊んでいるのに DAY 4→5→6 と進む」。決まり: 現実の1日＝ゲームの1日。いる都市の時計で区切る。
+    dd = いまの DAY を始めた日付(その都市の時計)。スター券の DAY を進める所(朝の1枚・着いた時)は、日付が dd と同じなら進めない。
+    羽田→ナイロビ(羽田の夜→ナイロビの朝。旅の表の DAY 1→2)は同じ日の例外で、今までどおり openMorning が進める(表の日 td 1・2 は止めない)。それより先の朝の1枚(morningInfo)も同じ日なら DAY を足さない。dd の無い古い記録は1回目は今までどおり進む。
+    恒常テスト: tour-src/tests/test_day1221.py */
+ function dd1221(code){return cityYmd(code||here(),now210())}
+ function dayUp1221(code){var s=S(),y=dd1221(code);if(s.tk==='star'&&s.dd&&s.dd===y)return false;s.day++;if(s.tk==='star')s.dd=y;return true}
  var FMT210={};
  function fmt210(tz,k){var key=tz+'|'+k;if(!FMT210[key])FMT210[key]=k==='d'?new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}):new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true});return FMT210[key]}
  function cityYmd(code,ms){try{var o={};fmt210(TZ210[code]||'Asia/Tokyo','d').formatToParts(new Date(ms)).forEach(function(x){o[x.type]=x.value});return o.year+'-'+o.month+'-'+o.day}catch(e){return today()}}
@@ -3525,11 +3533,11 @@ var TRIP=(function(){
  function stayLand(code){
   var s=S();if(s.tk!=='star')return;
   var was=s.c&&s.c.code!==code;
-  if(code==='HND'){if(was){var i,m=0;for(i=0;i<s.legs.length;i++)m=Math.max(m,legInfo(i).td);s.td=m;if(s.ph==='morning'){s.day++;s.cur={led:[],pick:[]}}s.ph='night';s.nph=pickPhoto(s.td);delete s.c}return}
+  if(code==='HND'){if(was){var i,m=0;for(i=0;i<s.legs.length;i++)m=Math.max(m,legInfo(i).td);s.td=m;if(s.ph==='morning'){dayUp1221(code);s.cur={led:[],pick:[]}}s.ph='night';s.nph=pickPhoto(s.td);delete s.c}return}
   if(!has(REQ210,code))return;
   /* 夜の1枚・朝の1枚の途中で閉じて、そのまま世界マップから飛んだとき: 日の記録をそろえる(羽田からの最初の便は、着いた都市で朝の1枚を開く=今までどおり) */
   if(s.ph==='night'){var ph=s.nph||pickPhoto(s.td),rec={d:s.day,td:s.td,ph:ph,led:(s.cur&&s.cur.led)||[],pick:(s.cur&&s.cur.pick)||[],sp:0};if(was){rec.c=s.c.code;rec.n=s.c.n}s.days.push(rec);s.cur={led:[],pick:[]};delete s.nph;s.ph='morning';if(!was){var a0=groupTd(ARRGRP[code]);if(a0)s.td=a0}}
-  if(s.ph==='morning'&&was){s.day++;s.ph='day';s.cur={led:[],pick:[]}}
+  if(s.ph==='morning'&&was){dayUp1221(code);s.ph='day';s.cur={led:[],pick:[]}}
   var t=now210();s.c={code:code,t0:t,n:0,ld:cityYmd(code,t),lp:t};if(exc230(code))s.c.p230=1;   /* 230: ナイロビは到着の手続きを終えるまで時計を止める */
   var a=groupTd(ARRGRP[code]);if(a&&s.ph==='day')s.td=a}
  function reqList(code){code=code||(S().c&&S().c.code);return (REQ210[code]||[]).map(function(g){return {g:g,done:groupDone(g)}})}
@@ -3596,7 +3604,7 @@ var TRIP=(function(){
   return MOR210[c.code]||(AIRP[c.code].en+'. A new day.')}
  function stayMorning(cb){
   var s=S(),c=s.c;if(s.ph!=='morning'){if(cb)cb();return false}
-  s.day++;s.ph='day';s.cur={led:[],pick:[]};if(c.n>=2)c.f=1;var wb=c.wb;delete c.wb;c.lp=now210();save();syncUI();
+  dayUp1221(c.code);c.ld=cityYmd(c.code,now210());s.ph='day';s.cur={led:[],pick:[]};if(c.n>=2)c.f=1;var wb=c.wb;delete c.wb;c.lp=now210();save();syncUI();   /* 2026-12-21夜: 朝を開いた日を日の区切りの起点にする(前は夜を閉じた日のままで、日付をまたいで朝を開くと、次の場面ですぐ The day is over が出て DAY が2つ進んだ) */
   var line=morLine(c),o=overlay('mor',function(){o.close();stayNext(cb)});
   o.appendChild(E('div','trip-sun'));o.appendChild(E('div','trip-day','DAY '+s.day));o.appendChild(E('div','trip-sub',line));
   if(wb)o.appendChild(E('div','trip-lulu',WB210));
