@@ -7861,7 +7861,7 @@ if(/[?&]chkidx=1(?:&|#|$)/.test(location.search)){try{history.replaceState(null,
    ・ジュエルの滝の場面(sin_x_dep_jewel)の会話が終わったとき、▶ Watch the waterfall.(▶ Let's go to the gate.)を出す(英文だけ・選んだ1文だけ見本の声。タスク240の決まり)。
      任意の寄り道で、必須の進行・日付・お金・セーブには何も足さない。オーロラ(ロヴァニエミ)と同じ「場面のあとに選ぶ」方式。
    ・「滝を見る」: 縦長の背景 sin-jewel-portrait-v2-realphoto.webp(キングの実写真が元。864×1536)を画面いっぱいに出し、セリフなしでただ眺める。タップで選択に戻る。
-   ・色変化: 滝とドームの格子(赤く光るところ)だけを別の層にして、CSS の hue-rotate で一緒に色相を回す(実物は青・黄・赤・白に変わる。白は彩度を下げて明るく)。
+   ・色変化: 滝とドームの格子(赤く光るところ)だけを別の層にして、CSS の hue-rotate で一緒に色を変える(実物と同じ 赤→黄→白→青→赤。緑・紫は通らない。白は彩度を下げて明るく)。
      光る所の見分けは、絵の赤さ(R が G・B より十分に大きい)。左の橋は滝ではないので外す。絵を描き直さない(元の絵の画素の色相を回すだけ)。ぼかさない(pixelated)。
    ・空中ネット(段階4・2026-12-21): ▶ Bounce on the sky net. 豆キングがネットで跳ねる。着地の瞬間にタップすると高く跳ぶ。4回決めると上まで跳んで、上から滝を見る。
      失敗の罰はない(高さが上がらないだけ)。✕ でいつでも戻る。終わったら Again / Back。ルルは英語だけで応援(Higher! / You can do it! / Almost!)、声はルルの声(日本語の声はなし)。
@@ -7873,9 +7873,10 @@ var JW={vid:'sin_x_dep_jewel',bg:'sin-jewel-portrait-v2-realphoto.webp',W:864,H:
 function jwCss(){if(document.getElementById('jw1221css'))return;var s=document.createElement('style');s.id='jw1221css';
  s.textContent='#jw1221{position:fixed;inset:0;z-index:10050;background:#000;cursor:pointer}'
   +'#jw1221 .jwl,#jw1221 .jwh{position:absolute;inset:0}#jw1221 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated;image-rendering:crisp-edges}'
-  +'#jw1221 .jwh{animation:jwWhite 24s linear infinite}#jw1221 .jwh canvas{animation:jwHue 24s linear infinite}'
-  +'@keyframes jwHue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}'
-  +'@keyframes jwWhite{0%,40%,58%,100%{filter:none}47%,51%{filter:saturate(.18) brightness(1.25)}}'
+  +'#jw1221 .jwh canvas{animation:jwHue 24s linear infinite}'
+  /* 実物の色の順(赤→黄→白→青→赤)。緑や紫を通らないよう、黄から青・青から赤へは白っぽくしたまま色相を切りかえる */
+  +'@keyframes jwHue{0%,18%{filter:hue-rotate(0deg) saturate(1) brightness(1)}24%,40%{filter:hue-rotate(55deg) saturate(1) brightness(1.05)}46%,54%{filter:hue-rotate(55deg) saturate(.15) brightness(1.3)}'
+  +'54.2%{filter:hue-rotate(230deg) saturate(.15) brightness(1.3)}60%,78%{filter:hue-rotate(230deg) saturate(1) brightness(1)}84%{filter:hue-rotate(230deg) saturate(.15) brightness(1.15)}84.2%{filter:hue-rotate(360deg) saturate(.15) brightness(1.15)}90%,100%{filter:hue-rotate(360deg) saturate(1) brightness(1)}}'
   +'#jw1221 .jwtap{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));color:#f4f1e8;font-size:20px;opacity:.75;animation:jwTap 1.2s steps(2) infinite}@keyframes jwTap{50%{opacity:.25}}';
  document.head.appendChild(s)}
 /* 背景を2つの層に分ける: base=光る所を暗くした絵 / glow=光る所だけ(アルファ=光る強さ)。1回だけ作る */
@@ -7926,7 +7927,8 @@ window.__jwGate=function(S,k){if(!S||S.vid!==JW.vid)return false;try{jwMenu(S,k)
 
 /* ===== 段階4(2026-12-21 キング決定): ジュエルの空中ネット(キャノピーパーク)の寄り道ミニゲーム。ニューヨークのスケートと同じ作り =====
    寄り道: 進行・日数・お金・セーブの「済み」に何も足さない。罰なし。✕ でいつでも選択にもどる。画面の文字は英語の短い一言と記号だけ。 */
-var JWN={W:864,H:1536,NETY:1352,NX0:96,NX1:768,KX:432,KH:112,LX:132,LH:84,
+var JWN={W:864,H:1536,NETY:1352,NX0:270,NX1:594,KX:432,KH:112,LX:228,LH:84,   /* ネットとルルは、遊ぶあいだ(1.5倍)も画面に入る幅 */
+
  G:1500,H0:170,STEP:150,NEED:4,DIP:.26,PRE:.13,LOCK:.3,ZOOM:1.5,
  LINES:{start:"Let's bounce! Tap when you land.",up:'Higher!',miss:'Almost!',push:'You can do it!',top:'Wow! Look at the waterfall!'},
  st:null,root:null};
@@ -7934,7 +7936,7 @@ function jwnCss(){if(document.getElementById('jwn1221css'))return;var s=document
  s.textContent='#jwn1221{position:fixed;inset:0;z-index:10060;background:#000;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}'
   +'#jwn1221 .zw{position:absolute;inset:0;transform-origin:50% 100%;transition:transform 2.2s ease-in-out}'
   +'#jwn1221 .zw>div{position:absolute;inset:0}#jwn1221 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;image-rendering:crisp-edges}'
-  +'#jwn1221 .jwh{animation:jwWhite 24s linear infinite}#jwn1221 .jwh canvas{animation:jwHue 24s linear infinite}'
+  +'#jwn1221 .jwh canvas{animation:jwHue 24s linear infinite}'
   +'#jwn1221 .cx{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3;min-width:44px;min-height:44px;font:800 20px/1 monospace;color:#fff;background:rgba(16,19,31,.78);border:3px double #fff;border-radius:6px}'
   +'#jwn1221 .bub{position:absolute;z-index:2;left:64px;right:72px;top:calc(env(safe-area-inset-top,0px) + 12px);padding:7px 12px;font:800 18px/1.3 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:#fffaf0;border:3px solid #10131f;border-radius:6px;box-shadow:3px 3px 0 rgba(16,19,31,.35)}'
   +'#jwn1221 .bub[hidden]{display:none}'

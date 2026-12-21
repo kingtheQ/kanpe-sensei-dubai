@@ -59,7 +59,14 @@ with sync_playwright() as pw:
        r:(function(){var r=o.getBoundingClientRect();return [r.width,r.height]})()}}""")
     chk('(2) 全画面・2つの層(元の絵と光る所)・光る所だけ色相が回る', v and v['n'] == 2 and v['anim'] == 'jwHue' and v['r'] == [390, 844], v)
     chk('(2) セリフなし(▼だけ)・ぼかさない', v and v['txt'] in ('▼', '') and all(x in ('pixelated', 'crisp-edges') for x in v['rend']), v)
-    shot(pg, 'jewel-view-390'); pg.wait_for_timeout(5000); shot(pg, 'jewel-view2-390')
+    # 色の順(赤→黄→白→青)を、アニメーションの時刻を止めて1枚ずつ
+    for sec, nm in ((4, 'red'), (7.5, 'yellow'), (12, 'white'), (16, 'blue')):
+        pg.evaluate("(t)=>{document.getAnimations().forEach(function(a){if(a.animationName==='jwHue'){a.pause();a.currentTime=t*1000}})}", sec); pg.wait_for_timeout(250)
+        shot(pg, 'jewel-view-%s-390' % nm)
+    fl = pg.evaluate("()=>{var a=document.getAnimations().filter(function(a){return a.animationName==='jwHue'})[0];var ks=a?a.effect.getKeyframes():[];return ks.map(function(k){return k.filter})}")
+    hues = sorted(set(int(re.search(r'hue-rotate\((\d+)deg', f).group(1)) for f in fl if f))
+    chk('(2) 色は赤・黄・青(と白)だけ(緑・紫で止まらない)', hues == [0, 55, 230, 360], hues)
+    pg.evaluate("()=>{document.getAnimations().forEach(function(a){a.play()})}")
     pg.mouse.click(195, 400); pg.wait_for_timeout(1200)
     chk('(2) タップで選択にもどる', not pg.query_selector('#jw1221') and pg.query_selector('[data-jw="net"]') is not None)
     # (3) 空中ネット
