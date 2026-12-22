@@ -12606,7 +12606,12 @@ function carlReady(){
 /* onNode の歩きのあと(build.py の差しこみ)。現れたら true(行き先には、カールのあとで入る) */
 /* 2026-12-20(キング): 出来事の振り分け。その国の出来事の何回目か(ek)がカールの番(slot)に届いたらカール(1つの国で1回まで)。それ以外は友達の再登場か知らない人(enc1220.js の ENC.meet)。
    1つの国の出来事は CARLC.cmax 回まで。点検モードと点検パネルの「次の移動で出す」(arm)は今までどおりカール。友達も知らない人も出せないときはカール(その国でまだなら) */
+/* 2026-12-21夜(キング実機): 英会話カフェ(英語スクール。地図の school の場所)に入るときは、出来事(カール・友達・知らない人)を出さない。
+   前は入る直前に知らない人が出て、絵はスクールを飛ばした別の場所(羽田のチケットセンターなど)になり、そのあと先生選びになっていた。
+   資格(数え)はそのまま次の移動へ持ち越す(街の場所へ歩いたときに出る)。恒常テスト tour-src/tests/test_cafe1221.py */
+function carlNoEv(id){try{var p=id&&typeof PBY!=='undefined'?PBY[id]:null;return !!(p&&p.school)}catch(e){return false}}
 function carlMove(id){
+ if(carlNoEv(id))return false;
  if(!carlReady()||!carlDue())return false;
  if(carlOld()){if(!carlCityOk())return false;carlCityMark();carlMeet(carlSv().n,id);return true}   /* 点検モード・?ev=off: 今までどおり */
  var c=encCity(),nth=c.ek+1,arm=!!c.arm;
