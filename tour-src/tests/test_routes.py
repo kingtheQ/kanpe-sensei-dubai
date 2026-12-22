@@ -16,7 +16,8 @@ def build(variant, relay):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
     if relay is not None: env['KANPE_RELAY_URL'] = relay
     keep = {}
-    for f in ('tour/index.html', 'tour/doha/index.html', 'tour/ending/index.html'):
+    # build.py は全都市のページと world/ なども作り直す。3つだけ戻すと、残りがテスト用の中継先のまま後のテストに読まれる(2026-12-22 test_task220 が落ちた)
+    for f in subprocess.check_output(['git', '-C', ROOT, 'ls-files', '*.html'], text=True).splitlines():
         keep[f] = open(os.path.join(ROOT, f), 'rb').read()
     try:
         subprocess.check_call([sys.executable, os.path.join(ROOT, 'tour-src', 'build.py')], env=env, stdout=subprocess.DEVNULL)
