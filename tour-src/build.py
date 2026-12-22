@@ -29,6 +29,7 @@ def repo(v):   # 会話のあとの一言 (n, jp[, 話す人])
     return r
 import wplane228_data; wplane228_data.apply(data.D)   # タスク228: 羽田の出発ゲートで木の飛行機を拾う場面(最後の会話のあとに inter を1つ)
 cardlabel_data.apply(data.D)   # タスク192: カードの種類(ck)と英語ラベル(en)を足す。足りなければここで止まる
+import grow1222_data; grow1222_data.apply(data.D)   # 2026-12-22: キングの成長と気持ち・行動の選択(feel)。cardlabel のあとに重ねる(カードをやめた番の ck・en を外す)
 dl = {}
 for x in data.D:
     lines = []
@@ -48,6 +49,8 @@ for x in data.D:
             for _k in ('dp', 'df', 'dl', 'di'):   # 宣言を文ごとに区切る印(タスク089): dp=区切りの1文 / df=最初 / dl=最後 / di=何文目か(タスク116。声を文ごとに端末へ残す番号)
                 if _k in p: yl[_k] = p[_k]
             if 'fork' in p: yl['fork'] = p['fork']   # 分かれ目(タスク053): 選ぶまでの時間を測る語
+            if p.get('feel'): yl['feel'] = 1   # 2026-12-22: 気持ち・行動の選択(grow1222.js の feelOpts)
+            if p.get('kj'): yl['kj'] = p['kj']   # 2026-12-22: キングの心の声(日本語の文字だけ・声なし)
             if 'cards' in p: yl['cards'] = 1; yl['ck'] = p['ck']   # 単語カードで選ぶ分かれ目(タスク061)。タスク192: カードの文字は英語(opts の en)、初めての種類(ck)だけカードを出す
             if 'rep' in p:
                 yl['rep'] = {'n': p['rep'][0], 'jp': p['rep'][1]}
@@ -72,6 +75,7 @@ for x in data.D:
         for k in ('lvis', 'nohelp'):
             if x.get(k) is not None: dl[x['id']][k] = x[k]
     if x.get('kind'): dl[x['id']]['kind'] = x['kind']
+    if x.get('gst') is not None: dl[x['id']]['gst'] = x['gst']   # 2026-12-22: 成長の段階をこの場面だけ決める(帰りの羽田=後半)
     if x.get('box'): dl[x['id']]['box'] = 1   # タスク176: カラオケボックス。startScene が box.js(__boxStart)へ渡す(会話の台本なし)
     if x.get('shop'): dl[x['id']]['shop'] = 1   # 店番イベント(タスク120): ルルがいない間は、失敗の3回目を客が受ける
     if x.get('reveal'): dl[x['id']]['reveal'] = 1   # タスク085-E: Word Battle を挟まず Meaning!(日本語訳つき答え合わせ)だけ出す(賢者・チケット窓口の5場面)
@@ -2034,7 +2038,7 @@ function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}"""
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,feel:Y.feel,kj:Y.kj,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -2045,14 +2049,14 @@ SHARED = [
   " if(T.dw&&!T.dts)T.dts=Date.now();\n"
   " if(T.ctx)applyCtx(T.ctx);"),
  ("var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;",
-  "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
+  "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.feel?feelOpts:T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
  ("function advance(){\n",
   "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:(D0.rep.who==='Lulu'?sayLulu:sayNpc))(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}\n"
   " if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}\n"),
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
  ("setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)",
-  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)"),
+  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());later(PR0?Math.max(W0?1300:2000,1900):W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)"),
  ("if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub')return;",
   "if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;"),
  # 英会話カフェの5分自由会話(タスク073): 自由会話の最中に ✕ を押したら、先生が「バイバイ」に返してから出る(それ以外は今までどおり、すぐ出る)
@@ -2165,6 +2169,8 @@ EVJS += _rd('ui197.js')   # タスク197: 設定・✕の位置・窓口の吹�
 EVJS += _rd('ui244.js').replace("/*MAP244SVG*/''", json.dumps(MAP244_SVG, ensure_ascii=False))   # タスク244: マップにもどるは地図の絵だけ・聞き返された単語を次の発音場面で発音記号つきで出す
 EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の手続きの間だけ。ホテルのロビー・賢者の広間には出さない
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
+import grow1222_data
+EVJS += _rd('grow1222.js').replace('/*GROW1222*/null', json.dumps(grow1222_data.js(), ensure_ascii=False))   # 2026-12-22: キングの成長と気持ち・行動の選択・ルルの応援
 EVJS += r"""
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
    台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
