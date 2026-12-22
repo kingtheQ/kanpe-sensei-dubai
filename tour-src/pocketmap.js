@@ -2,7 +2,7 @@
    キングの言葉: 「ルルのポケット(道具箱)の中に『世界マップ』を入れてください。クリックすると世界一周のルートが見られ、
    今いる都市が分かり、済んだ都市にはスタンプが付く形。設定画面には入れないこと。」
    「世界マップを開いたときの音は、小さめのタイトル/オープニング曲ではなく、もう一つのテーマソングが流れる形に。」
-   ・ポケット(🎒)は 地図の 🔊 の左。ナイロビは水晶をもらうと水晶のポケット(crystal.js の #crysPocket)、ほかの都市は
+   ・ポケット(🎒)は 地図の音のボタンの左。ナイロビは水晶をもらうと水晶のポケット(crystal.js の #crysPocket)、ほかの都市は
      きっかけ帳がたまるとそのポケット(stalk.js の #stalkPocket)になる。どちらも無いときは、このファイルの #mapPocket を出す(🎒は いつも1つだけ)。
    ・中身: 「世界マップ」(いつも)。水晶とポケットは今までどおりで、その画面に「世界マップ」のボタンを足す(crystal.js / stalk.js から PKMAP を呼ぶ)。
    ・世界マップ: 日本が真ん中の世界地図(陸の形は world/index.html の LAND をビルドで入れる)。旅の券(TRIP の tk。無ければスター券)の区間を順に線で結ぶ。
@@ -77,8 +77,8 @@ var PKMAP=(function(){
  document.addEventListener('visibilitychange',function(){if(!AU)return;try{if(document.hidden)AU.pause();else{var p=AU.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}});
  /* ---------- 世界マップ ---------- */
  function close(){songOff(false);if(OV){try{OV.parentNode.removeChild(OV)}catch(e){}}OV=null;sync()}
- function draw(){
-  var R=route(),w=W(),at=w.at||'',cl=w.cleared&&typeof w.cleared==='object'?w.cleared:{};
+ function draw(atId){
+  var R=route(),w=W(),at=atId||w.at||'',cl=w.cleared&&typeof w.cleared==='object'?w.cleared:{};
   var dm=demo();if(dm>=0){cl={};R.s.forEach(function(p,i){if(i<dm&&i>0)cl[p.id]=1});at=(R.s[dm]||{}).id||at;if(R.s[dm]&&R.s[dm].tr)at=(R.s[dm+1]||{}).id||at}
   var s=NSv('svg',{viewBox:X0+' '+Y0+' '+VW+' '+VH,role:'img','aria-label':'世界一周のルート',preserveAspectRatio:'xMidYMid meet'});
   /* 海の目安の線(経度30度・緯度30度ごと) */
@@ -173,6 +173,54 @@ var PKMAP=(function(){
   o.addEventListener('click',function(ev){if(!done){fin();return}if(ev.target===go||ev.target===o){}});
   go.addEventListener('click',function(ev){ev.stopPropagation();close();if(cb)cb()});
   songOn();sync();return o}
+ /* ---------- 2026-12-21夜(キング決定): 次の国へ行くときの演出。この世界マップを土台に、いまの都市から次の都市へ乗り物が自動で進む ----------
+    キング「演出は単純に、作ってある世界マップを土台にして、飛行機が今いる都市から次の都市へプーンと飛んでいくだけ。タップなしで自動で進み、着いたら到着/DAYカードへ」。
+    ・飛行機は、羽田出発の飛ぶ画面の「キングとルルが窓から見える飛行機」(世界マップの PLANE_ROWS)をそのまま使う(呼ぶ側が opt.icon で渡す。新しい絵は作らない)。
+    ・鉄道の区間(ローマ→チューリッヒ→フランクフルト→ロンドン)は飛行機を使わない。線路の線が伸びていくだけ(合う電車の絵がないので、絵はおちゃの一覧へ)。
+    ・ルートの都市は全部名前つきで見える(羽田→ナイロビの「？」はやめた)。
+    ・時間で必ず次へ進む(T のあと cb。アニメーションが止まっても setTimeout で進む)。タップすると早送り。保存には何も書かない。
+    恒常テスト: tour-src/tests/test_legfly1221.py */
+ var LEG={T:3600,hold:500,planeW:34},LEGN=0;
+ var RAIL={FCO_ZRH:1,ZRH_FRA:1,FRA_LON:1};
+ function legHow(fr,to){return RAIL[fr+'_'+to]?'train':'plane'}
+ function legFly(fr,to,opt,cb){opt=opt||{};close();css();
+  var a=TRIP.AIRP[fr],c=TRIP.AIRP[to];if(!a||!c){if(cb)cb();return null}
+  var how=opt.how||legHow(fr,to),T=opt.T||LEG.T,o=el('div','pkmov');o.id='pkmOv';o.setAttribute('data-how',how);OV=o;var b=el('div','pkmbox');o.appendChild(b);
+  b.appendChild(el('h2','',(how==='train'?'🛤 ':'✈ ')+(a.n||fr)+' → '+(c.n||to)));
+  var D=draw(a.id||fr);nudge(D.svg);
+  var sc=el('div','pkmscr');sc.appendChild(D.svg);b.appendChild(sc);document.body.appendChild(o);
+  var ax=px(a.lon),ay=-a.lat,bx=px(c.lon),by=-c.lat;if(Math.abs(bx-ax)>180){if(bx>ax)bx-=360;else bx+=360}
+  var mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,ln=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(10,ln*.18),cx=mx,cy=my-k;
+  function q(f){var u=1-f;return [u*u*ax+2*u*f*cx+f*f*bx,u*u*ay+2*u*f*cy+f*f*by]}
+  var dd='M'+ax.toFixed(2)+' '+ay.toFixed(2)+' Q'+cx.toFixed(2)+' '+cy.toFixed(2)+' '+bx.toFixed(2)+' '+by.toFixed(2);
+  var rg=D.svg,mp=null;
+  if(how==='train'){   /* 線路(濃い線に白い枕木の点線)。まだ通っていない所はマスクで見せない=線路が伸びて見える */
+   var mid='pkmRail'+(++LEGN);var df=NSv('defs',{},D.svg),ms=NSv('mask',{id:mid,maskUnits:'userSpaceOnUse',x:X0,y:Y0,width:VW,height:VH},df);
+   mp=NSv('path',{d:dd,fill:'none',stroke:'#ffffff','stroke-width':4,'stroke-linecap':'butt'},ms);
+   rg=NSv('g',{mask:'url(#'+mid+')'},D.svg);NSv('path',{d:dd,fill:'none',stroke:'#1d2a4d','stroke-width':2.2,'stroke-linecap':'round'},rg)}
+  var tr=NSv('path',{d:dd,fill:'none',stroke:how==='train'?'#f4f1e8':'#ffd23f','stroke-width':how==='train'?1:1.3,'stroke-linecap':'round','class':'pkm-legtrail'},rg),L=0;
+  try{L=tr.getTotalLength()}catch(e){L=0}
+  if(how==='train')tr.setAttribute('stroke-dasharray','1.4 1.2');
+  var mk=null,W0=LEG.planeW,H0=W0;
+  if(how==='plane'&&opt.icon){try{mk=opt.icon();var vb=(mk.getAttribute('viewBox')||'0 0 72 34').split(/\s+/).map(Number);H0=W0*vb[3]/vb[2];mk.setAttribute('width',W0);mk.setAttribute('height',H0);
+   var gm=NSv('g',{'class':'pkm-legplane'},D.svg);var gi=NSv('g',{},gm);gi.appendChild(mk);mk=gm;mk._in=gi}catch(e){mk=null}}
+  if(!mk){mk=NSv('circle',{r:2.2,fill:'#ffd23f',stroke:'#1d2a4d','stroke-width':.6,'class':'pkm-legdot'},D.svg)}
+  var right=bx>ax;
+  function put(f){var r=q(f);
+   if(mk.tagName.toLowerCase()==='circle'){mk.setAttribute('cx',r[0].toFixed(2));mk.setAttribute('cy',r[1].toFixed(2))}
+   else{mk.setAttribute('transform','translate('+(r[0]-W0/2).toFixed(2)+' '+(r[1]-H0/2).toFixed(2)+')');mk._in.setAttribute('transform',right?'translate('+W0+' 0) scale(-1 1)':'')}
+   if(L&&how!=='train'){tr.setAttribute('stroke-dasharray',L.toFixed(2)+' '+L.toFixed(2));tr.setAttribute('stroke-dashoffset',(L*(1-f)).toFixed(2))}
+   o.setAttribute('data-f',f.toFixed(2));
+   try{var sw=sc.scrollWidth/VW;sc.scrollLeft=Math.max(0,(r[0]-X0)*sw-sc.clientWidth/2)}catch(e){}}
+  if(how==='train'&&mp&&L){var p0=put;put=function(f){p0(f);mp.setAttribute('stroke-dasharray',L.toFixed(2)+' '+L.toFixed(2));mp.setAttribute('stroke-dashoffset',(L*(1-f)).toFixed(2))};D.svg.appendChild(mk)}
+  var t0=0,raf=0,done=false,ended=false,tm1=0,tm2=0;
+  function end(){if(ended)return;ended=true;cancelAnimationFrame(raf);clearTimeout(tm1);clearTimeout(tm2);close();if(cb)cb()}
+  function fin(){if(done)return;done=true;cancelAnimationFrame(raf);put(1);o.setAttribute('data-done','1');tm2=setTimeout(end,LEG.hold)}
+  function step(ts){if(done)return;if(!t0)t0=ts;var f=Math.min(1,(ts-t0)/T);put(f);if(f>=1){fin();return}raf=requestAnimationFrame(step)}
+  put(0);raf=requestAnimationFrame(step);
+  tm1=setTimeout(fin,T+150);   /* 画面が描かれなくても(タブが裏・アニメーションが止まった)、時間で必ず次へ */
+  o.addEventListener('click',function(){if(!done)fin();else end()});
+  return o}
  /* ---------- ポケットの中(どの都市でも「世界マップ」。ほかの持ち物は呼ぶ側が足す) ---------- */
  function menu(items){close();css();var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','ルルのポケット'));b.appendChild(el('p','lu','ルル「なにを 出す？」'));
@@ -181,14 +229,14 @@ var PKMAP=(function(){
   var c=el('button','','とじる');c.type='button';c.addEventListener('click',close);bs.appendChild(c);b.appendChild(bs);
   o.addEventListener('click',function(e){if(e.target===o)close()});document.body.appendChild(o);return o}
  /* ---------- 地図の 🎒(水晶・きっかけ帳のポケットが無いときだけ) ---------- */
- function sync(){try{var m=$('mapPocket'),other=$('crysPocket')||$('stalkPocket');
+ function sync(){try{if(window.__PKM_NOINIT)return;var m=$('mapPocket'),other=$('crysPocket')||$('stalkPocket');
   if(other){if(m&&m.parentNode)m.parentNode.removeChild(m);return}
   if(m&&m.isConnected)return;var ref=$('sndBtn');if(!ref||!ref.parentNode)return;
   m=el('button','btn sub','🎒');m.id='mapPocket';m.type='button';m.setAttribute('aria-label','ルルのポケット');
   m.addEventListener('click',function(){menu([])});ref.parentNode.insertBefore(m,ref)}catch(e){}}
  function init(){wrapSnd();sync();setInterval(sync,700);
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{sync()}catch(e){}return r}}}
- return {init:init,open:open,flight:flight,fly:FLY,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
+ return {init:init,open:open,flight:flight,fly:FLY,legFly:legFly,legHow:legHow,LEG:LEG,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
 })();
 try{window.PKMAP=PKMAP}catch(e){}   /* 水晶(crystal.js)・きっかけ帳(stalk.js)・恒常テストから呼ぶ(ページの部品は関数の中にあるので、窓に置く) */
-try{PKMAP.init()}catch(e){}
+try{if(!window.__PKM_NOINIT)PKMAP.init()}catch(e){}   /* 世界マップのページ(world/)は、次の国への演出(legFly)だけに使う(🎒は出さない) */
