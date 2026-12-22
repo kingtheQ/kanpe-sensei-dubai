@@ -279,7 +279,7 @@ for k in SG.SPEAKER_CODE:
 # 増量の直前(main 0f45917)の数: (話者, 絵の種類, 声の性別の登録)
 BEFORE = {'ath': (30, 25, 22), 'bkk': (11, 11, 1), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': (6, 3, 7), 'hnl': (28, 19, 19), 'lis': (30, 30, 21), 'lon': (29, 29, 20),
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
-less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
+less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or cnt.get(c, 0) + codes.get(c, 0) < n[0] + n[2])   # 2026-12-22: 声だけ(SPEAKER_CODE)だった話者に絵が届いて SPEAKER_ART へ移るのは減ったことにしない(羽田の保安検査・出国審査の2人)。話者(絵あり)・絵の種類が減らず、合計(絵あり＋声だけ)が減っていなければよい
 chk('10 ほかの都市の話者・絵・声の性別の登録数は増量前と同じか多い(減らさない)', not less, less)
 chk('10 シンガポールの登録は 話者11→30・絵11→30(2026-12-20 素材パックの専用の絵19枚。増量のときは16)・声の性別1→20', (cnt.get('sin'), len(arts.get('sin', ())), codes.get('sin')) == (30, 30, 20), (cnt.get('sin'), len(arts.get('sin', ())), codes.get('sin')))
 print('\n失敗 %d件 %s' % (len(ng), ng))
