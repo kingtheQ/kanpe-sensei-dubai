@@ -70,7 +70,8 @@
 ## テスト
 - 新しい恒常テスト: `tour-src/tests/test_people1222.py`（全14ページ・456場面）・`tour-src/tests/test_lettervol1222.py`。道具 `tour-src/tests/audit1222b/people_audit.py`。
 - 手元で回して通ったもの: test_enc1220・test_cafe1221・test_voice253・test_orient254・test_mouth161。test_carl206・test_carl209・test_stalk は main の時点から既知の失敗（今回も同じ）。
-- CI の全16分割の結果は、この報告の下の「CI」に書く。
+- CI（GitHub Actions・全16分割）: 最新の main（`9d654343`）を取り込んだ `dc3e4d4e` で**緑**（実行 51118629191。成功 169／新しい失敗 0／既知の失敗 116／直った 2／不安定 0／合計 287。新しい2本 `test_people1222.py`・`test_lettervol1222.py` も成功）。
+- 取り込む前の1回目（`6ada8c08`）は赤だった: `test_letters148.py` と `test_rvnnight.py` が落ちた。原因は今回の直しではなく、同じ分割で先に回る `test_routes.py` が作り直したページを元に戻していなかったこと（main の `9d654343` で直っていた）。取り込んだあとは2本とも成功。
 
 ## 別セッションと重なりそうなファイル
 `tour-src/art.js`（描くところの guard 3か所と、ARTframe のあとの保険）・`tour-src/chat.js`（frArt）・`tour-src/enc1220.js`（baseOf）・`tour-src/mouth.js`（mthStep1・録り直し）と、作り直した `tour/**/index.html` 14ページ。場面のデータ（`*_data.py`・`apt_*.py`）と絵の設定（`ART.*` の行）は触っていない。
