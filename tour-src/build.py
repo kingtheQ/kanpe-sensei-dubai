@@ -2408,6 +2408,8 @@ def common(o, tz):
             "function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}\n"
             " return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};")
     o = rep(o, "return {go:go,duck:duck,fx:fx,", "return {move:MOVE241,go:go,duck:duck,fx:fx,")   # 2026-12-17: Snd.move(移動音)
+    # 2026-12-22(マップ演出の試作): 演出の効果音を鳴らす口。音はすべてコード(mapfx1222.js)。出口は master(音オフ・マイクの前のフェード・音量がそのまま効く)。音オフなら鳴らさない
+    o = rep(o, "return {move:MOVE241,go:go,", "function fxp1222(f){try{if(!on||!init())return false;try{AC.resume()}catch(e){}f(AC,master);return true}catch(e){return false}}\n return {move:MOVE241,go:go,fxp:fxp1222,")
     # ---- 場面の絵は枠なし・フルブリード(タスク028): 画面の横と上にぴったり。会話欄とカンペは下のまま ----
     o = rep(o, '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>',
             '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>\n      <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>')
@@ -2749,6 +2751,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rovaniemi');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 o = onemap_patch(o, 'rovaniemi', dict(ORDER_GROUPS[OM_CODE['rovaniemi']]))   # タスク198
+o = rep(o, "\nvar phoQ", "\n" + _rd('mapfx1222.js') + "\nvar phoQ")   # 2026-12-22 マップ演出の試作(解放・スタンプ・出発ゲート・歩く2人)。キングの判定まではロヴァニエミのページだけ
 os.makedirs(os.path.join(ROOT, 'tour', 'rovaniemi'), exist_ok=True)
 o = citymap_patch(o, 'rovaniemi-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'rovaniemi', 'index.html'), 'w', encoding='utf-8').write(o)
