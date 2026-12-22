@@ -31,6 +31,7 @@ def mk(br, base, friends, mode, seed=True):
         elif mode == 'jp': route.fulfill(status=200, headers=h, body=json.dumps({'letter': GOOD + ' ありがとう', 'via': 'ai'}))
         elif mode == 'down': route.fulfill(status=502, headers=h, body='{}')
     ctx.route('**/letter', handler)
+    ctx.on('requestfailed', lambda r: reqs.append({'method': 'FAILED', 'url': r.url, 'body': str(r.failure)}))   # 失敗の理由を NG の表示に出す(判定は変えない)
     ctx.route(re.compile(r'https://(?!127\.0\.0\.1)(?!kanpe-speech-relay).*'), lambda r: r.abort())
     if seed:
         ctx.add_init_script("try{if(!sessionStorage.getItem('__sd')){sessionStorage.setItem('__sd','1');localStorage.setItem('kanpe-friends-v1',%s);localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}))}}catch(e){}" % json.dumps(json.dumps(friends)))
@@ -53,7 +54,7 @@ with sync_playwright() as pw:
     # ---- ④ 生成→保存→読み返し ----
     ctx, reqs = mk(br, base, {'met': {'rvn': 1}}, 'ok'); p = load(ctx, base)
     s = store(p); lr = lreqs(reqs)
-    chk('L1 会った友達(ロヴァニエミ)の手紙が1回だけ頼まれ、保存される(gen=1・本文が保存・未渡し at=0・未読)', len(lr) == 1 and s and s['gen'].get('rvn') == 1 and len(s['list']) == 1 and s['list'][0]['text'] == GOOD and s['list'][0]['at'] == 0 and s['list'][0]['read'] == 0 and not s['list'][0].get('fb'), (len(lr), s))
+    chk('L1 会った友達(ロヴァニエミ)の手紙が1回だけ頼まれ、保存される(gen=1・本文が保存・未渡し at=0・未読)', len(lr) == 1 and s and s['gen'].get('rvn') == 1 and len(s['list']) == 1 and s['list'][0]['text'] == GOOD and s['list'][0]['at'] == 0 and s['list'][0]['read'] == 0 and not s['list'][0].get('fb'), (len(lr), s, [r for r in reqs if r['method'] == 'FAILED'][:3]))
     body = json.loads(lr[0]['body']) if lr else {}
     chk('L2 材料: friend(name,city,persona)・facts(1〜2件)・actions・place だけ・日本語なし', set(body.keys()) == {'friend', 'facts', 'actions', 'place'} and 1 <= len(body['facts']) <= 2 and set(body['friend'].keys()) == {'name', 'city', 'persona'} and not JP.search(lr[0]['body']), lr[0]['body'][:300] if lr else '')
     chk('L2b 材料に個人情報・声・保存データそのものが入らない(actions は met/read/fu/seen/weak だけ)', set(body.get('actions', {}).keys()) <= {'met', 'read', 'fu', 'seen', 'weak'}, body.get('actions'))
