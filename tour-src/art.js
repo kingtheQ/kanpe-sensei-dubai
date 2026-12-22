@@ -119,17 +119,18 @@ var ART={
   npcS:{qr_checkin:{n:'n139h114-desk_ow',x:1024,by:700,sw:150}},bubble:{x:1024,y:400},
   fx:[{k:'shuttle',img:'haneda-checkin-qatar-belt-bag.png',x0:1132,x1:1234,w:80,h:96,by:606,v:20,wait:2}]}},
  /* 保安検査(bg security・vid が hnd_ のときだけ。ナイロビの nsec とは別の絵)。トレイは別素材(strips)をベルトの上に重ねる(底がベルト面 y=636)。
-    タスク225: 看板を日本語が上の「保安検査場 / Security Checkpoint」に描き直した v2。係員(ドーハ・アテネと同じ o2-front-officer-blue)と並ぶ人(ナイロビの旅行者2人)は外し、
-    日本の空港スタッフの絵が届くまで係員は声だけ(右端のゲートの横に「…」)。足りない絵は docs/pm/deliverables/art-fix-list-v1.md */
+    タスク225: 看板を日本語が上の「保安検査場 / Security Checkpoint」に描き直した v2。係員(ドーハ・アテネと同じ o2-front-officer-blue)と並ぶ人(ナイロビの旅行者2人)は外した。
+    2026-12-22(キング実機指摘): 日本の空港の女性スタッフの絵が届いた。ふたりの向かい側・X線の先の床の線(足もと y=764)に全身で立つ */
  hsec:{bg:'haneda-security-v2.png',mode:'wide',strips:[{img:'haneda-security-trays-strip.png',x:0,y:504,n:4,fw:1536,fh:144,step:1}],
-  dep:{lulu:{n:'hall-lulu-back',x:690,by:884,w:153,h:236,sh:78},king:{n:'hall-king-back',x:774,by:884,w:158,h:264,sh:82},bubble:{x:1330,y:560}}},
+  dep:{lulu:{n:'hall-lulu-back',x:690,by:884,w:153,h:236,sh:78},king:{n:'hall-king-back',x:774,by:884,w:158,h:264,sh:82},npcS:{sec_n1:{n:'n262h133-hnd_security',x:1040,by:764,sw:100}},bubble:{x:1330,y:560}}},
  /* 出国審査(bg immigH・vid が hnd_ のときだけ)。窓口は3つ(中心 x=320/768/1216・ガラス帯 y380〜600・カウンター上端 y=600)。係官は中央の窓口の中に頭と肩だけ(top=482・clip=600。入国審査 immig と同じ booths の作法。絵はプレビューから切り出した hexit-officer=幅97。既存の o2-front-officer-blue は110幅で合わない)。
     青いスーツケースも既存の artSuit(四角い箱)ではなく、プレビューの絵(hexit-suitcase。suitImg)。
     ふたりは中央の窓口の前に正面の立ち姿(歩いて入らない: dist を極小にして止まった状態から)。青いスーツケースはキングの右 x=862。表示灯は別素材(strips・1秒ごと) */
  /* タスク225: 看板を「出国審査 / Departure Immigration」に描き直した v2。窓口の係官3人(アテネ・ローマと同じ hexit-officer)と並ぶ人(ナイロビの旅行者)は外し、
-    日本の空港スタッフの絵が届くまで係官は声だけ(中央の窓口に「…」= vbubble) */
- hexit:{bg:'haneda-exit-immigration-v2.png',mode:'wide',base:812,dist:.001,lulu:636,king:760,lh:196,kh:264,suit:862,suitImg:{n:'hexit-suitcase',x:862},   /* タスク243: ルルの高さ 236→196・位置 662→636(小さくなってキングの後ろに隠れないように)。ルルの頭がキングの0.77倍で、ほかの前向きの場面(0.64倍)より大きかった */
-  strips:[{img:'haneda-exit-lights-strip.png',x:0,y:300,n:2,fw:1536,fh:64,step:1}],vbubble:{x:768,y:440}},
+    2026-12-22(キング実機指摘): 日本の空港の男性係官の絵が届いた。中央の窓口の中に上半身だけ(カウンター上端 y=600 で切る)。
+    キングの後ろ姿に隠れないように、係官は窓口の右寄り x=880、ふたりは少し左(ルル 636→575・キング 760→710・スーツケース 862→812) */
+ hexit:{bg:'haneda-exit-immigration-v2.png',mode:'wide',base:812,dist:.001,lulu:575,king:710,lh:196,kh:264,suit:812,suitImg:{n:'hexit-suitcase',x:812},   /* タスク243: ルルの高さ 236→196・位置 662→636(小さくなってキングの後ろに隠れないように)。ルルの頭がキングの0.77倍で、ほかの前向きの場面(0.64倍)より大きかった */
+  strips:[{img:'haneda-exit-lights-strip.png',x:0,y:300,n:2,fw:1536,fh:64,step:1}],booths:[{n:'n262h118-hnd_immig',x:880,top:420,clip:600,lead:1,reg:1}]},
  /* 機内の会話場面(bg cabinQ=えんじ色の座席 / cabinT=赤いヘッドレスト・vid が hnd_plane_ のときだけ。048 の cabinseat・機内食 cabinmeal とは別の絵)。
     客室乗務員は ca-front を高さ274にした絵(npc/ca-front-274。頭105px＝この場面のキングの頭100pxの1.05倍)で通路に立つ(中心 x=1000・足もと y=896)。座席の画面と読書灯の明滅は別素材(全面・2社共通) */
  hcabin_ow:{bg:'haneda-cabin-qatar-pax-v1.png',mode:'wide',strips:[{img:'haneda-cabin-lights-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1}],

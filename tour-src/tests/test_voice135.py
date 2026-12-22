@@ -64,6 +64,7 @@ PG = dict(doh='doha', rvn='rovaniemi', ath='athens', rom='rome', zur='zurich', f
 for c, d in PG.items(): PAGES[c] = 'tour/%s/index.html' % d
 SPRJS = """()=>{var T=window.__T,o=[];Object.keys(T.DLG).forEach(function(vid){var d=T.DLG[vid],k=null,A=null;try{k=T.artIdFor({vid:vid,d:d,hub:null,ctx:null})}catch(e){}A=k&&T.ART[k];
  var m={};if(A){var s=(A.dep&&A.dep.npcS)||A.npcS||{};Object.keys(s).forEach(function(q){var v=s[q];m[q]=(v&&typeof v==='object')?v.n:v})}
+ ((A&&A.booths)||[]).forEach(function(b){if(b.reg)m[d.sp]=b.n});
  var sps=[];function add(x){if(x&&sps.indexOf(x)<0)sps.push(x)}add(d.sp);(function w(o,n){if(!o||typeof o!=='object'||n>8)return;if(o.cx&&o.cx.sp)add(o.cx.sp);Object.keys(o).forEach(function(k){if(k!=='cx')w(o[k],n+1)})})(d,0);
  o.push({vid:vid,sps:sps,npcS:m})});return o}"""
 def newctx(br, init=INIT):

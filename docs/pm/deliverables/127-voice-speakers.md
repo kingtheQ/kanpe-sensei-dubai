@@ -51,8 +51,8 @@
 | desk_rtw | 世界一周の窓口係 | en-CA-ClaraNeural | 1.00 | 女(h) | 表の役「空港係員」 |
 | qr_checkin | Qatar Airwaysのチェックイン係 | en-US-JasonNeural | 1.00 | 男(n) | 表の役「空港係員」 |
 | tk_checkin | Turkish Airlinesのチェックイン係 | en-CA-ClaraNeural | 1.00 | 女(n) | 表の役「空港係員」 |
-| sec_n1 | 保安検査の係員 | en-US-JaneNeural | 1.00 | 女(x) | その国の声から(標準ロケール) |
-| officer | 出国審査の係官 | en-US-GuyNeural | 1.00 | 男(h) | 表の役「入国審査官」 |
+| sec_n1 | 保安検査の係員 | en-US-JaneNeural | 1.00 | 女(v) | その国の声から(標準ロケール) |
+| officer | 出国審査の係官 | en-US-GuyNeural | 1.00 | 男(v) | 表の役「入国審査官」 |
 | gate_agent | 出発ゲートの係員 | en-US-AmberNeural | 1.00 | 女(h) | その国の声から(標準ロケール) |
 | gate_agent2 | 出発ゲートの係員 / 落とし物の持ち主 | en-US-TonyNeural | 1.00 | 男(h) | 標準ロケールの声から(その国の表の標準の声では足りない・無い)／隣の話者と声が重ならないよう別の声へ |
 | qr_crew | Qatar Airwaysの客室乗務員 | en-US-MichelleNeural | 1.00 | 女(v) | 標準ロケールの声から(その国の表の標準の声では足りない・無い) |

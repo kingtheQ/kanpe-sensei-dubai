@@ -10,7 +10,7 @@
       日本人スタッフの絵はほかの都市の場面に出ない。色をかえた3枚は、元の絵と制服の色のほかは同じ(形・顔は同じ)
     C ゲート: 羽田の出発ゲート(Qatar・Turkish)に係員が全身で出る。話し相手ごとに絵があり、性別が声と一致。
       ゲートの会話・搭乗の会話の話し相手は全員、絵が出る(落とし物の持ち主 hnd_return は係員でないので出さない)。キングより奥・キングより大きくない
-    D 声と登録: 絵を外した保安検査の係員は声の性別のまま(女性・根拠 x)。チェックインの係員の登録が、出る絵と一致。出国審査は窓口の絵なしで「…」が出る
+    D 声と登録: チェックイン・保安検査・出国審査の係員の登録が、出る絵と一致し、性別が声と同じ(2026-12-22 に保安検査・出国審査の絵を設置)
     E 足りない絵の一覧が docs/pm/deliverables/art-fix-list-v1.md にある(保安検査・出国審査・並ぶ旅行者)
   画面の見え方(ブラウザ・実機)は確かめていない(未確認)。実行: python3 -I -B tour-src/tests/test_haneda225.py(先に python3 tour-src/build.py)"""
 import hashlib, json, os, re, subprocess, sys
@@ -42,7 +42,8 @@ HANEDA = {
 HERO = {'hall-lulu-back', 'hall-king-back', 'tk-lulu-back', 'tk-king-back', 'hexit-suitcase'}
 JP_STAFF = {'n139h114-desk_star': None, 'n139h114-desk_ow': None,
             'hgate-staff-ow-f': ('n139h114-desk_star', (133, 44, 64)), 'hgate-staff-st-m': ('n139h114-desk_ow', (189, 46, 48)),
-            'tk-desk-rtw-f': ('n139h114-desk_star', (20, 63, 176))}
+            'tk-desk-rtw-f': ('n139h114-desk_star', (20, 63, 176)),
+            'n262h133-hnd_security': None, 'n262h118-hnd_immig': None}   # 2026-12-22: 保安検査・出国審査の日本の空港スタッフ
 EXEMPT = {'ca-front-274': '機内の客室乗務員(空港の人でなく航空会社の人)', 'hall-sage': '賢者(このゲームの人物)'}
 OLD = ['o2-front-officer-blue', 'hexit-officer', 'a-back-backpacker', 'a-back-dashiki', 'tk-clerk', 'tk-clerk-star']
 NAMES = set(f[:-4] for f in os.listdir(NPC) if f.endswith('.png'))
@@ -121,13 +122,15 @@ page = open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()
 ok('function artGateStaff(' in page and "'hgate-staff-ow-f'" in page and "'haneda-security-v2.png'" in page, 'C 生成ページ(本編)に入っている(ビルド済み)')
 
 # ---- D 声と登録 ----
-ok('hnd:sec_n1' not in SG.SPEAKER_ART and SG.gender_of('hnd:sec_n1')[:2] == ('f', 'x') and 'x' in SG.BASIS, 'D 保安検査の係員は絵を外し、声は女性のまま(根拠 x)', SG.gender_of('hnd:sec_n1'))
 for sp, k in (('qr_checkin', 'hcheckin_ow'), ('tk_checkin', 'hcheckin_st')):
     n = ART[k]['dep']['npcS'][sp]['n']
     ok(SG.SPEAKER_ART.get('hnd:' + sp) == n and n in JP_STAFF, 'D %s の登録と出る絵が同じ日本人スタッフ(%s)' % (sp, n), SG.SPEAKER_ART.get('hnd:' + sp))
     ok(SG.SPRITE_GENDER[n][0] == SG.gender_of('hnd:' + sp)[0], 'D %s の絵の性別が声と同じ' % sp)
-ok('npcS' not in ART['hsec']['dep'] and 'people' not in ART['hsec']['dep'] and ART['hsec']['dep'].get('bubble'), 'D 保安検査: 係員の絵なし・並ぶ人なし・声のぬしの場所に「…」')
-ok('booths' not in ART['hexit'] and 'people' not in ART['hexit'] and ART['hexit'].get('vbubble') and 'if(cf.vbubble&&!cf.booths' in SRC, 'D 出国審査: 窓口の係官の絵なし・並ぶ人なし・中央の窓口に「…」')
+for sp, k, n in (('sec_n1', 'hsec', 'n262h133-hnd_security'), ('officer', 'hexit', 'n262h118-hnd_immig')):
+    shown = ART['hsec']['dep']['npcS'][sp]['n'] if k == 'hsec' else ART['hexit']['booths'][0]['n']
+    ok(shown == n and SG.SPEAKER_ART.get('hnd:' + sp) == n, 'D %s に日本の空港スタッフの絵が出て、登録と同じ' % k, (shown, SG.SPEAKER_ART.get('hnd:' + sp)))
+    ok(SG.SPRITE_GENDER[n][0] == SG.gender_of('hnd:' + sp)[0], 'D %s の絵の性別が声と同じ' % sp)
+ok('people' not in ART['hsec']['dep'] and 'people' not in ART['hexit'], 'D 保安検査・出国審査に並ぶ人(ほかの都市の旅行者)は出ない')
 ok(ART['ticket']['tk']['by'].get('desk_rtw') == 'tk-desk-rtw-f' and ART['ticket']['tk']['clerk']['n'] in JP_STAFF and ART['ticket']['tk']['clerkS']['n'] in JP_STAFF, 'D チケット売り場の係員は全員 日本人スタッフ(世界一周の窓口も)')
 
 # ---- E 足りない絵の一覧 ----

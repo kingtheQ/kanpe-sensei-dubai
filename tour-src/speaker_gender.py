@@ -164,6 +164,8 @@ SPRITE_GENDER = {
     'n150-h_tsa': ('f', 'n', '指示書150の表'),
     'n150h56-h_tsa': ('f', 'n', '指示書150の表'),
     'ca-front-274': ('f', 'v', '客室乗務員（お団子髪・スカート）'),
+    'n262h133-hnd_security': ('f', 'v', '紺のベストの日本の空港スタッフ。後ろでまとめた髪'),
+    'n262h118-hnd_immig': ('m', 'v', '紺の制帽と制服・赤いネクタイの係官'),
     'hexit-officer': ('f', 'g', '青い制帽・笑顔。青い制服の女性の絵と同じ顔つき'),
     'n131-doh-cloth': ('m', 'v', 'ひげ・トーブ'),
     'n131-doh-dhow-captain': ('m', 'v', 'ひげ・白い服'),
@@ -637,7 +639,8 @@ SPEAKER_ART = {
     'doh:d_gate': 'n139h114-qr_checkin',
     'hnd:qr_checkin': 'n139h114-desk_ow',   # タスク225: 羽田のチェックインは日本人スタッフ(チケット売り場と同じ人)
     'hnd:tk_checkin': 'n139h114-desk_star',
-    # 'hnd:sec_n1' はタスク225で絵を外した(ドーハ・アテネと同じ係官の絵だったため)。声の性別は SPEAKER_CODE に引き継ぐ
+    'hnd:sec_n1': 'n262h133-hnd_security',   # 2026-12-22: 日本の空港スタッフの絵が届いた
+    'hnd:officer': 'n262h118-hnd_immig',
     'hnd:qr_crew': 'ca-front-274',
     'hnd:tk_crew': 'ca-front-274',
     'nbo:safari_guide': 't-safari-front',
@@ -1170,8 +1173,6 @@ SPEAKER_CODE = {
     'doh:d_gate': ('f', 'h'),
     'doh:d_seat': ('m', 'p'),
     'doh:ev_tourist': ('f', 'h'),
-    'hnd:officer': ('m', 'h'),
-    'hnd:sec_n1': ('f', 'x'),   # タスク225: 羽田の保安検査の係員。絵を外して声だけ(日本の空港スタッフの絵が届くまで)。性別は外す前の絵(o2-front-officer-blue=女性)のまま
     'hnd:gate_agent': ('f', 'h'),
     'hnd:gate_agent2': ('m', 'h'),
     'rvn:r_officer': ('m', 'h'),
