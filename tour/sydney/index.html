@@ -8105,7 +8105,7 @@ var ART={
     主人公は hall 方式: ルル x=716・キング x=800、ともに by=884(キング w148 h248 / ルル w140 h234。tk-*-back を拡大)。吹き出しは x=768, y=200。
     pay=支払いの演出(061 の payFg)をカウンター(上面 y≈510)の上に出すための原点と倍率(旧画面の座標×k を足した位置) */
  javaK:{bg:'nairobi-cafe-java-v1.png',mode:'wide',dep:{lulu:{n:'tk-lulu-back',x:716,by:884,w:140,h:234},king:{n:'tk-king-back',x:800,by:884,w:148,h:248},
-  clerk:{x:768,top:220,clip:520,tops:{cafe_staff:328,cafe_staff2:247},clips:{cafe_staff:508},zs:{cafe_staff2:.91}},npcS:{cafe_staff:'n139h120-cafe_staff',cafe_staff2:'t-cafe-java'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
+  clerk:{x:768,top:220,clip:520,tops:{cafe_staff:328},clips:{cafe_staff:508},idle:'cafe_staff'},npcS:{cafe_staff:'n139h120-cafe_staff',cafe_staff2:{n:'t-cafe-java',x:1030,by:816,sw:110,z:.8}},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},   /* 直しパック 2026-12-22(キング実機): 隣のお客さん(cafe_staff2)がカウンターの上に立って見えた(カウンター越しの係員の枠に全身を置いていた)→ 店の床・キングの右どなり(右のテーブルの手前)に立たせる。店員(cafe_staff)は、話していない番もカウンターの向こうにいる(idle) */
  artK:{bg:'nairobi-cafe-art-v1.png',mode:'wide',dep:{lulu:{n:'tk-lulu-back',x:716,by:884,w:140,h:234},king:{n:'tk-king-back',x:800,by:884,w:148,h:248},
   clerk:{x:768,top:220,clip:520,tops:{cafe_staff3:328,cafe_staff4:328},clips:{cafe_staff3:508,cafe_staff4:508}},npcS:{cafe_staff3:'n139h120-cafe_staff3',cafe_staff4:'n139h120-cafe_staff4'},bubble:{x:768,y:200},pay:{ox:380,oy:324,k:3}}},
  /* ナイロビ便の機内(タスク085-G): bg cabinQ・vid が nbo_ のとき(nbo_plane1/2)。bg は乗客入り haneda-cabin-qatar-pax-v1.png、配置・strips は hcabin_ow と同じ。 */
@@ -8181,11 +8181,11 @@ var ART={
    場面ごとの配置は、背景の画素から測った値(カウンターの上端・ベルトの面・床の線)に合わせてある */
 var TLU='tk-lulu-back',TKG='tk-king-back';
 /* チェックイン: 赤いカウンター7〜10番。係員(1)は8番、(2)は「となりのカウンター」の9番。カウンターの上端(濃い灰のふた)は y=528。荷物は8番/9番の右どなりのベルト(x 814〜920 / 1130〜1236, 面は y=604) */
-ART.ncheckin1={bg:'nairobi-checkin-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:690,by:925},king:{n:TKG,x:790,by:925},clerk:{x:709,top:388,clip:528},
+ART.ncheckin1={bg:'nairobi-checkin-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:690,by:925},king:{n:TKG,x:790,by:925},clerk:{x:709,top:388,clip:528,keep1222:1},
  npcS:{qr_checkin:'n139h114-qr_checkin',qr_checkin2:'n139h114-qr_checkin2'},bubble:{x:709,y:372},
  fx:[{k:'shuttle',img:'nairobi-checkin-belt-bag.png',x0:814,x1:920,w:80,h:96,by:604,v:20,wait:2}],
  people:[{n:'t2-safari-back',x:200,by:940},{n:'t2-man-thobe-back',x:330,by:945},{n:'t2-woman-hijab-front',x:1390,by:940}]}};
-ART.ncheckin2={bg:'nairobi-checkin-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1006,by:925},king:{n:TKG,x:1106,by:925},clerk:{x:1025,top:388,clip:528},
+ART.ncheckin2={bg:'nairobi-checkin-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1006,by:925},king:{n:TKG,x:1106,by:925},clerk:{x:1025,top:388,clip:528,keep1222:1},
  npcS:{qr_checkin:'n139h114-qr_checkin',qr_checkin2:'n139h114-qr_checkin2'},bubble:{x:1025,y:372},
  fx:[{k:'shuttle',img:'nairobi-checkin-belt-bag.png',x0:1130,x1:1236,w:80,h:96,by:604,v:20,wait:2}],
  people:[{n:'t2-maasai-back',x:200,by:940},{n:'t2-backpacker-back',x:330,by:945},{n:'t2-man-dashiki-front',x:1390,by:940}]}};
@@ -8204,7 +8204,7 @@ ART.nsec2={bg:'nairobi-security-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:700,by:93
 var DFAD={k:'strip',img:'nairobi-dutyfree-screen-strip.png',x:301,y:281,fw:176,fh:112,n:3,every:2.5};
 ART.nduty1={bg:'nairobi-dutyfree-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1130,by:935},king:{n:TKG,x:1240,by:935},clerk:{x:1280,top:417,clip:602},
  npcS:{duty_staff:'n139h114-duty_staff',duty_staff2:'n139h114-duty_staff2',ev_trav3:{n:'t2-woman-hijab-front',x:1010,by:900}},bubble:{x:1280,y:400},fx:[DFAD],
- people:[{n:'t2-man-thobe-back',x:170,by:930},{n:'t2-woman-hijab-back',x:300,by:940}]}};
+ people:[{n:'t2-man-thobe-back',x:170,by:930},{n:'t2-maasai-back',x:300,by:940}]}};   /* 直しパック 2026-12-22: 割りこみの旅行者(ev_trav3=ヒジャブの女性)と同じ人が後ろ姿でも立っていた → マサイの人に */
 ART.nduty2={bg:'nairobi-dutyfree-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1130,by:935},king:{n:TKG,x:1240,by:935},clerk:{x:1280,top:417,clip:602},
  npcS:{duty_staff:'n139h114-duty_staff',duty_staff2:'n139h114-duty_staff2'},bubble:{x:1280,y:400},fx:[{k:'strip',img:'nairobi-dutyfree-screen-strip.png',x:301,y:281,fw:176,fh:112,n:3,every:2.5,ph:2.5}],
  people:[{n:'t2-safari-back',x:170,by:930},{n:'t2-backpacker-back',x:300,by:940}]}};
@@ -8213,13 +8213,18 @@ ART.nduty2={bg:'nairobi-dutyfree-v1.png',mode:'wide',dep:{lulu:{n:TLU,x:1130,by:
    時計の針の中心(850,222)(954,222)(1058,222)・TV画面 x826〜1082 / y348〜476。丸ブースのマサイ男性だけ、正本どおり手前のテーブルが下半身を隠す(after) */
 var LOUNGEFX=[{k:'clock',img:'nairobi-lounge-clock-hands.png',fw:64,fh:64,n:12,every:1,c:[[850,222],[954,222],[1058,222]],off:[0,4,8]},
  {k:'strip',img:'nairobi-lounge-tv-strip.png',x:826,y:348,fw:256,fh:128,n:4,every:2.5}];
-var LOUNGEPPL=[{id:'hijab',sit:1,n:'t-woman-hijab-sit-front',x:576,by:720},{id:'dashiki',sit:1,n:'t-man-dashiki-sit-front',x:590,by:848},
- {id:'maasai',sit:1,n:'t-maasai-sit-front',x:1305,by:882,after:{img:'nairobi-lounge-front-054.png',x:1256,y:667}},{id:'backpacker',sit:1,n:'t-backpacker-sit-front',x:1380,by:950},
- {id:'safari',sit:1,n:'t-safari-sit-front',x:545,by:952},{id:'thobe',sit:1,n:'t-man-thobe-sit-front',x:1051,by:938,after:{img:'lounge-front-thobe-table.png',x:0,y:0}}];
-ART.nlounge1={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{noLay252:1,lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
- npcS:{lounge_staff:'n139h114-lounge_staff'},bubble:{x:1030,y:310},fx:LOUNGEFX,people:LOUNGEPPL}};
-ART.nlounge2={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{noLay252:1,lulu:{n:TLU,x:801,by:905},king:{n:TKG,x:904,by:905},clerk:{x:1030,top:330,clip:516},
- npcS:{lounge_guest:{p:'dashiki'}},bubble:{x:1030,y:310},fx:LOUNGEFX,people:LOUNGEPPL.map(function(q){return q.id==='dashiki'?Object.assign({},q,{z:1.3}):q})}};   /* タスク142: 客(dashiki)だけ×1.3(頭85→110px。キングの頭108pxの1.02倍) */
+/* 直しパック 2026-12-22(キング実機): 「人が多く重なる・受付の人が壁のテレビに埋まる・座る人と立つ人の大きさが合わない・キングとルルがでかい」。
+   - 大きさ: 背景の倍率(ARTBG253 nairobi-lounge-v2 = .77)で、全員を素材そのままの大きさにもどす(座る絵 104×198 は、椅子・ソファの足の底に足裏が合う作り。by=椅子の足の底)。
+   - 人数: 6人 → 4人。重なっていたサファリ帽(手前左の椅子)とトーブ(赤いソファ)を外し、ダシキの人はオレンジのソファの右寄りへ(後ろのソファの人と重ならない)。
+   - 受付: 背景に受付の机が無い(TVの下の棚をカウンターにしていたのでTVに埋まって見えた)→ 受付の人は床に全身で立つ(右の壁ぎわ・絵の前)。ふたりは入口がわ(右上の空いた床)に立つ。
+   - となりのお客さんの場面(nlounge2)は、ふたりがソファの手前(中央下の空いた床)に立つ。
+   床の空き(背景の画素から測定): 上の帯 y630〜710・x786〜1535 / 中央下 y830〜950・x710〜1000。 */
+var LOUNGEPPL=[{id:'hijab',sit:1,n:'t-woman-hijab-sit-front',x:576,by:720},{id:'dashiki',sit:1,n:'t-man-dashiki-sit-front',x:712,by:848},
+ {id:'maasai',sit:1,n:'t-maasai-sit-front',x:1305,by:882,after:{img:'nairobi-lounge-front-054.png',x:1256,y:667}},{id:'backpacker',sit:1,n:'t-backpacker-sit-front',x:1380,by:950}];
+ART.nlounge1={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{noLay252:1,lulu:{n:TLU,x:1060,by:684},king:{n:TKG,x:1220,by:684},
+ npcS:{lounge_staff:{n:'n139h114-lounge_staff',x:1448,by:650,sw:100}},bubble:{x:1448,y:380},fx:LOUNGEFX,people:LOUNGEPPL}};
+ART.nlounge2={bg:'nairobi-lounge-v2.png',mode:'wide',dep:{noLay252:1,lulu:{n:TLU,x:820,by:930},king:{n:TKG,x:980,by:930},
+ npcS:{lounge_guest:{p:'dashiki'}},bubble:{x:712,y:620},fx:LOUNGEFX,people:LOUNGEPPL.map(function(q){return Object.assign({},q)})}};
 /* ゲート: 窓の外の飛行機=重ね絵を左へゆっくりタキシング(柱・桟の手前には出ない)。FIDS は (1184,356) に静止。受付の机(14番)の上端は y=660 */
 var GATEFX=[{k:'plane',img:'nairobi-gate-plane.png',dx0:70,span:320,v:8,fade:2.5,pause:3,clip:[22,86,1490,506],front:[[760,86,27,506],[1140,86,26,506],[1218,86,39,506],[380,86,26,506],[280,86,42,506],[0,336,1536,16]]},
  {k:'still',img:'nairobi-gate-fids.png',x:1184,y:356}];
@@ -8831,6 +8836,9 @@ var ARTBG253={
  'nairobi-cafe-art-v1.png':{f:.85,w:'注文カウンターと手前の小さいテーブルに対して大きい'},
  'nairobi-cafe-java-v1.png':{f:.85,w:'注文カウンターと手前の小さいテーブルに対して大きい'},
  'nairobi-dutyfree-v1.png':{f:.85,w:'レジのカウンターと陳列棚に対して大きい'},
+ 'nairobi-checkin-v1.png':{f:.77,w:'2026-12-22 キング実機: 手前のお客・キング・ルルが、カウンターの係の人に対して大きすぎる。素材そのままの大きさ(tk- 136×229・t2- 252px)にもどす(タスク252で1.3倍にした分を打ち消す=1/1.3)'},
+ 'nairobi-security-v1.png':{f:.77,w:'2026-12-22 キング実機: 検査の機械とゲートに対して全員が大きい(ゲートの内のり約110pxにキングの幅177pxが入らない)。素材そのままの大きさにもどす(1/1.3)'},
+ 'nairobi-lounge-v2.png':{f:.77,w:'2026-12-22 キング実機: ソファ・椅子に対して立つ人も座る人も大きい。座る人が座面より上にずれて見える。素材そのままの大きさ(座る絵は椅子の足の底に足裏が合う作り)にもどす(1/1.3)'},
  'nairobi-pool-v2.png':{f:.85,w:'バーのカウンターとスツールに対して大きい'},
  'nairobi-safari-v1.png':{f:.75,hz:370,w:'シマウマ・サイに対して大きい'},
  'nairobi-taxi-v1.png':{f:.8,w:'手前のタクシーとガラス戸に対して大きい(歩いて入る前向きの場面)'},
@@ -9047,7 +9055,7 @@ var ARTPOS253={
    K.s253=1;K.w=Math.round(K.w*f);K.h=Math.round(K.h*f);K.sh=Math.round((K.sh||100)*f);
    if(Lu&&!Lu.s253){Lu.s253=1;Lu.x=K.x-Math.round((K.x-Lu.x)*f);Lu.w=Math.round(Lu.w*f);Lu.h=Math.round(Lu.h*f);Lu.sh=Math.round((Lu.sh||84)*f)}
    if(D.people)D.people=D.people.map(function(q){return Object.assign({},q)});(D.people||[]).forEach(function(q){sc(q,f)});for(var k in (D.npcS||{}))sc(D.npcS[k],f);
-   if(D.clerk){var C0=D.clerk,C=D.clerk=Object.assign({},C0);C.zf=f;if(C.top!=null&&C.clip!=null)C.top=Math.round(C.clip-(C.clip-C.top)*f);if(C0.tops){C.tops={};for(var k6 in C0.tops){var cp6=(C0.clips&&C0.clips[k6])||C0.clip;C.tops[k6]=Math.round(cp6-(cp6-C0.tops[k6])*f)}}}   /* カウンターの向こうの係員も同じ倍率 */
+   if(D.clerk&&!D.clerk.keep1222){var C0=D.clerk,C=D.clerk=Object.assign({},C0);C.zf=f;if(C.top!=null&&C.clip!=null)C.top=Math.round(C.clip-(C.clip-C.top)*f);if(C0.tops){C.tops={};for(var k6 in C0.tops){var cp6=(C0.clips&&C0.clips[k6])||C0.clip;C.tops[k6]=Math.round(cp6-(cp6-C0.tops[k6])*f)}}}   /* カウンターの向こうの係員も同じ倍率 */
    return}
   if(f===1||c.s253||c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return;   /* 歩いて入る場面(前向き) */
   c.s253=1;var rm=c.mode==='room'||c.cast==='room'||c.big2,ki=rm?248:124,kw=rm?204:102,li=rm?184:92;
@@ -9556,6 +9564,8 @@ function artDep(cf,exi,S,te){
  /* 話し相手が カウンター越しの係員 */
  if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(SAYN240()&&Math.floor(t*6)%2?-3:0);
   var czs=((D.clerk.zs&&D.clerk.zs[sk])||1)*(D.clerk.zf||1);artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs,czs);if(SAYN240()&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*czs*.3),ct-18);said=true}
+ else if(D.clerk&&D.clerk.idle&&D.npcS&&typeof D.npcS[D.clerk.idle]==='string'&&exi[D.npcS[D.clerk.idle]]&&artOKimg(exi[D.npcS[D.clerk.idle]])){var ik=D.clerk.idle,il=exi[D.npcS[ik]];   /* 直しパック 2026-12-22: 話し相手が別の人(となりのお客さん)の番も、店員はカウンターの向こうにいる(吹き出しなし) */
+  artCounterNpc(il,D.clerk.x,(D.clerk.tops&&D.clerk.tops[ik]!=null)?D.clerk.tops[ik]:D.clerk.top,(D.clerk.clips&&D.clerk.clips[ik])||D.clerk.clip,Math.floor(t*.8)%2?3:0,((D.clerk.zs&&D.clerk.zs[ik])||1)*(D.clerk.zf||1))}
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
  var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n&&!sv.p)ppl.push({n:sv.n,x:sv.x,by:sv.by,sw:sv.sw,z:sv.z,sit:sv.sit,spk:1});   /* 2026-12-21 sit=乗っている・座っている話し相手(象使い): 影なし・立たせ直さない・大きさは絵のまま */
  var rs254=D.king&&D.lulu&&D.king.h;ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;

@@ -80,9 +80,12 @@ for bg, l in bgs.items():
     hs = [r['kh'] for r in l if not r['cut']]
     if hs and max(hs) / min(hs) > 1.10: badbg.append((bg, round(min(hs), 1), round(max(hs), 1), [r['scene'] for r in l][:3]))
 ok('C 同じ背景なら場面が違ってもキングの頭は同じ(差 1.10倍以内。アテネ到着ロビーの 54/113/140 の再発防止)', not badbg, badbg[:6])
+# 床の線が2本ある背景(理由つき)。直しパック 2026-12-22: ナイロビのラウンジは家具で床がふさがり、空いた床が「入口がわの上の帯(受付の場面 684)」と「ソファの手前(となりの客の場面 930)」の2か所
+FLOOR2 = {'nairobi-lounge-v2.png': (684, 930)}
 badfeet = []
 for bg, l in bgs.items():
     bs = [r['bot'] for r in l if not r['cut']]
+    if bg in FLOOR2: continue
     if bs and max(bs) - min(bs) > 6: badfeet.append((bg, round(min(bs)), round(max(bs))))
 ok('D 同じ背景なら足もと(床の線)は1本(差 6px 以内。ローマ出発の 884/900 の再発防止)', not badfeet, badfeet[:6])
 # アテネ到着ロビー
