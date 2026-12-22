@@ -8,7 +8,7 @@
     1回目は何も聞かない / 2回目からルルが聞く(相手の声はAIの表示つき)・断るとそのまま続き /
     2・3・4回目は雑談の場面で、きっかけの選択肢が 2・3・4 / 使ったきっかけはきっかけ帳にたまる /
     5回目: 声で話せない時は決まった雑談、話せる時はフリートーク(3分・8往復)を1日2回まで、3回目は決まった雑談 /
-    地図の場所: 1回目は今のまま、2回目から「見て回る」→困りごとの場面、「前と同じ」→今の場面、両方見たら聞かない /
+    地図の場所: 1回目は今のまま、2回目から聞かずに困りごとの場面へ、見終わったらいつもの場面 /
     きっかけ帳がポケットから開く
   S 14都市のデータとソース:
     場面がそろっている・必須の流れ(play_order の chain)に新しい場面が入っていない・数字/お金/お酒などの語がない・
@@ -54,10 +54,13 @@ if N:
     ok(N['ftcalls'] == [{'ms': 180000, 'turns': 8}] * 2, 'N13 フリートークは3分・8往復で始める', N['ftcalls'])
     rv = N['rv']
     ok(rv.get('first') is False, 'N14 地図の場所に1回目に来たときは何も聞かない', rv)
-    ok(rv.get('second') is True and rv.get('dialog') and rv.get('scene') == rv['list'][0], 'N15 2回目は「見て回る」→困りごとの場面', rv)
-    ok(rv.get('rvSeen') == 1, 'N16 見た困りごとの場面は見たことになる', rv)
-    ok(rv.get('third') is True and rv.get('sameScene') in rv.get('pv', []), 'N17 「前と同じ」を選ぶと今の場面', rv)
-    ok(rv.get('fourth') is False, 'N18 「前と同じ」を選んだ場所では、もう聞かない', rv)
+    vs = rv.get('visits', [])
+    ok(vs and [x['scene'] for x in vs] == rv['list'] and all(x['ret'] is True for x in vs), 'N15 2回目からは、まだ見ていない再訪の会話へ順に直接入る', rv)
+    ok(vs and not any(x['dialog'] for x in vs), 'N16 ルルの2択は出ない', vs)
+    ok(vs and all(x['fin'] and x['seen'] == 1 for x in vs), 'N16b 再訪の会話は最後まで進んで地図に戻り、見たことになる', vs)
+    ok(rv.get('after') is False and not rv.get('afterDialog'), 'N17 再訪の会話を見終わった場所は、何も聞かない', rv)
+    ok(rv.get('afterScene') in rv.get('pv', []), 'N18 見終わった場所は、いつもの場面へ直接入る', rv)
+    ok(rv.get('look') is False, 'N18b 再訪の2択のデータは残っていない', rv)
     b = N.get('book', {})
     ok(b.get('open') and 'きっかけ帳' in b.get('text', ''), 'N19 きっかけ帳が開く', b.get('text', '')[:200])
     ok('復習' not in b.get('text', '') and not re.search(r'\d+\s*(点|%|％)', b.get('text', '')), 'N20 きっかけ帳に「復習」・点数がない', b.get('text', '')[:300])
