@@ -1984,9 +1984,13 @@ def trip_patches(o, page):
     o = rep(o, "storeSave();worldSync();\n if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}",
             "storeSave();worldSync();\n (window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}")
     # タスク210: 設定の記録帳に「いつ閉じても続きから」の1行(終了ボタンは作らない=自動セーブ)
+    # 2026-12-22(キング決定): 街の 🌏 は ルルのポケットの世界マップ(PKMAP)を開く。次の区間へ出る入口(搭乗ゲート)は、その世界マップの中の「✈ 搭乗ゲートにいく」
+    o, n = re.subn(r"location\.href='((?:\.\./)+world/\?map=1)'(?=(\}\);\$m|\);$|\}\);return b\}|\}\);\n))", r"openWorld1222('\1')", o, flags=re.M)
+    if n != 2: raise SystemExit('PATCH MISS (1222 world button %s: %d)' % (page, n))
+    o = rep(o, "function mkWorldBtn(){", "function openWorld1222(u){if(typeof PKMAP!=='undefined'&&PKMAP.open)PKMAP.open({gate:u});else location.href=u}\nfunction mkWorldBtn(){")
     _s5 = "var s5=sSec('ルルの カバンの きろくちょう');"
     if o.count(_s5) != 1: raise SystemExit('PATCH MISS (210 autosave note %s)' % page)
-    o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));")
+    o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));" + OLDMAP1222)
     # 場所の鍵・タブの鍵
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
@@ -2018,6 +2022,12 @@ KBASE = "K.fountain=K.hall;K.safari=K.ahlan;K.marina=K.s34;K.beach=K.costa;"
 MOVESND_SND = _rd('movesnd.js') + ("\nvar MOVE241=makeMove241({ac:function(){return on?(AC||(init()?AC:null)):null},out:function(){return master},on:function(){return on},"
     "vol:function(){var b=70;try{if(typeof PREF!=='undefined'&&PREF&&typeof PREF.bgm==='number')b=PREF.bgm}catch(e){}return Math.max(0,Math.min(1.5,b/70))}});\n")
 REC = "b.appendChild(s4);\n $m('setView').hidden=false;"
+# 2026-12-22(キング決定): 古い世界マップ画面をなくしたので、そこにしか無かった入口(チケットを みる・しゅっぱつ準備する・タイトルに もどる)を街の ⚙ へ移す
+OLDMAP1222 = ("(function(){var wb=/\\/tour\\/[^\\/]+\\/(index\\.html)?$/.test(location.pathname)?'../../world/':'../world/';"
+    "function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}"
+    "if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});"
+    "mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});"
+    "mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();")
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
     return ("b.appendChild(s4);voiceSetSection(b);\n var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));"

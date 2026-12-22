@@ -36,11 +36,12 @@ def seed(tk, td, day, ph, landed):
     return {'v': 1, 'trip': 1, 'rev': 187, 'tk': tk, 'day': day, 'td': td, 'ph': ph, 'bun': 1,
             'legs': [{'i': i, 'fr': a, 'to': b, 'd': None, 'f': 1 if i < landed else 0, 'l': 1 if i < landed else 0} for i, (a, b) in enumerate(legs)],
             'days': [], 'cur': {'led': [], 'pick': []}}
-def page(ctx, base, url, sd, tour=None, extra=''):
+def page(ctx, base, url, sd, tour=None, extra='', keep196=False):
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
     js = "localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kd_prefs_v1','{\"silent\":1}')" % (
         json.dumps(json.dumps(sd)), json.dumps(json.dumps(tour or {'seen': {}, 'ticket': sd.get('tk') or 'star'})))
-    q.add_init_script(js + ";localStorage.removeItem('kanpe-stay196-v1');" + extra); q.goto(base + url); q.wait_for_timeout(1300); return q
+    # keep196: ページを開き直しても「断られた回数」を残す(2026-12-22: 搭乗ゲートは world/?map=1 を開き直して入るため。最初の1回だけ消す)
+    q.add_init_script(js + (";if(!sessionStorage.getItem('sr1222')){sessionStorage.setItem('sr1222','1');localStorage.removeItem('kanpe-stay196-v1')};" if keep196 else ";localStorage.removeItem('kanpe-stay196-v1');") + extra); q.goto(base + url); q.wait_for_timeout(1300); return q
 OVT = "()=>{var o=document.querySelector('.sr-ov');return o?{staff:(o.querySelector('.sr-staff')||{}).textContent,lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):null,pic:!!o.querySelector('.sr-pic img,.sr-pic canvas'),all:o.innerText}:null}"
 def ov(q): return q.evaluate(OVT)
 def dep(q):
@@ -146,22 +147,22 @@ with sync_playwright() as pw:
     # ---------- (7) 世界マップの搭乗ゲート ----------
     def gate(td, landed, at, tk='star'):
         q = page(ctx, base, '/world/', seed(tk, td, td, 'day', landed),
-                 extra="localStorage.setItem('kanpe-world-v1',JSON.stringify({v:1,at:'%s',seen:{haneda:1,nairobi:1,doha:1},cleared:{haneda:1,nairobi:1}}))" % at)
+                 extra="localStorage.setItem('kanpe-world-v1',JSON.stringify({v:1,at:'%s',seen:{haneda:1,nairobi:1,doha:1},cleared:{haneda:1,nairobi:1}}))" % at, keep196=True)
         s0 = store(q)
-        q.evaluate("()=>document.getElementById('mGate').click()"); q.wait_for_timeout(600)
+        q.goto(base + '/world/?map=1'); q.wait_for_timeout(900)   # 2026-12-22: ?map=1 は搭乗ゲートを直接開く(古い世界マップは無い)
         r = q.evaluate("()=>({say:document.querySelector('#gSay p').textContent,opts:[].map.call(document.querySelectorAll('#opts button'),function(b){return b.textContent.trim()})})")
         return q, s0, r
     q, s0, r = gate(7, 2, 'doha')
     chk('(7) ゲート・滞在日: スタッフの台詞で断られ、行き先は出ない', m(t24('DOH'), r['say']) and r['opts'] == ['▶やめる'], r)
     q.evaluate("()=>document.querySelector('#opts button').click()"); q.wait_for_timeout(500)
-    chk('(7) ゲート・断られたあと: 飛ばない(ページはそのまま)・記録は変わらない', '/world/' in q.url and store(q) == s0, (q.url, store(q) == s0))
+    chk('(7) ゲート・断られたあと: 飛ばずに今いる都市の街マップへ戻る・券の記録は変わらない', '/tour/doha/' in q.url and store(q)[1] == s0[1], (q.url, store(q) == s0))
     q.close()
     q, s0, r = gate(8, 2, 'doha')
     chk('(7) ゲート・本当の出発日: いままでどおり行き先が出る', any('ロヴァニエミ' in x for x in r['opts']) and not m(t24('DOH'), r['say']), r)
     q.close()
     q, s0, r = gate(6, 2, 'doha')
     chk('(7) ゲート・到着日の二度目: 断られる(時刻を言う)', m(t24('DOH'), r['say']), r)
-    q.evaluate("()=>document.getElementById('mGate').click()"); q.wait_for_timeout(500)
+    q.goto(base + '/world/?map=1'); q.wait_for_timeout(900)
     r2 = q.evaluate("()=>document.querySelector('#gSay p').textContent")
     chk('(7) ゲート・同じ日の繰り返し: 短い版(again)', m(again('DOH'), r2), r2)
     chk('(7) ゲートでは旅で初めての印(ルールの言葉の番)を使わない(次のタブの場面まで取っておく)', json.loads(q.evaluate("()=>localStorage.getItem('kanpe-stay196-v1')")).get('f') is None)

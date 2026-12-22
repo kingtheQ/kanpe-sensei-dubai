@@ -4455,7 +4455,7 @@ function boothPractice(tokens,key){
   listen()});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
 function refreshBoothBtn(){}   /* 202: 地図の合宿ボタンは無い */
-$m('worldBtn').addEventListener('click',function(){if(G.view==='map')location.href='../../world/?map=1'});
+$m('worldBtn').addEventListener('click',function(){if(G.view==='map')openWorld1222('../../world/?map=1')});
 $m('boothBack').addEventListener('click',function(){showMap()});
 
 /* ---------- 単語タップ(タスク148): マイクを使わない発話ターン(無声・音声認識なし・マイク拒否)の返し方 ----------
@@ -4687,7 +4687,8 @@ function intro190On(raw){I190={sid:G.sid,raw:raw}}
 function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}
 var SETICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg>';
-function mkWorldBtn(){var b=el('button','setbtn','🌏');b.type='button';b.setAttribute('aria-label','世界マップへ');b.style.fontSize='18px';b.addEventListener('click',function(){location.href='../../world/?map=1'});return b}
+function openWorld1222(u){if(typeof PKMAP!=='undefined'&&PKMAP.open)PKMAP.open({gate:u});else location.href=u}
+function mkWorldBtn(){var b=el('button','setbtn','🌏');b.type='button';b.setAttribute('aria-label','世界マップへ');b.style.fontSize='18px';b.addEventListener('click',function(){openWorld1222('../../world/?map=1')});return b}
 function mkSetBtn(id){var b=id?$m(id):el('button','setbtn');b.type='button';b.setAttribute('aria-label','せってい');b.innerHTML=SETICON+'<span class="setlbl" aria-hidden="true">せってい</span>';b.classList.add('lb');b.addEventListener('click',openSettings);return b}   /* タスク226: 絵の横(下)に「せってい」の文字。読み上げは aria-label の「せってい」1回だけ */
 function viewName(){var v=G.view;if(v==='map')return 'マップ';if(v==='booth')return '羽田空港 発音教室';if(v==='pho')return 'フォニックス';if(v==='scene')return '会話の場面';return ''}
 function sSec(t){var s=el('section','sset');s.appendChild(el('span','stag',t));return s}
@@ -4713,7 +4714,7 @@ function openSettings(){
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
- var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','ロヴァニエミのの かいわ：'+dn+' / '+TOUR_IDS.length));b.appendChild(s5);
+ var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','ロヴァニエミのの かいわ：'+dn+' / '+TOUR_IDS.length));b.appendChild(s5);
  $m('setView').hidden=false;$m('setBack').focus()}
 function closeSettings(){$m('setView').hidden=true;
  if(G.view==='scene'&&G.scene&&!G.scene.hub&&G.cueSil!==undefined&&(G.cueSil!==PREF.silent||G.cueMode!==PREF.mode)&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist')){G.sid++;clearTimers();stopSay();showCue()}}
@@ -12029,7 +12030,7 @@ var PKMAP=(function(){
   SYD:[0,6.4,'middle'],SIN:[0,6.2,'middle'],BKK:[0,-3.6,'middle']};
  function nudge(svg){try{[].forEach.call(svg.querySelectorAll('text[data-c]'),function(t){var c=t.getAttribute('data-c'),L=LBL[c];
    if(L){var a=TRIP.AIRP[c],x=px(a.lon),y=-a.lat;t.setAttribute('x',(x+L[0]).toFixed(2));t.setAttribute('y',(y+L[1]).toFixed(2));t.setAttribute('text-anchor',L[2])}})}catch(e){}}
- function open(){close();css();wrapSnd();
+ function open(opt){close();css();wrapSnd();
   var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','🗺 世界マップ'));
   var D=draw(),here='';D.R.s.forEach(function(p){if(p.id===D.at)here=p.n});
@@ -12045,7 +12046,9 @@ var PKMAP=(function(){
    num++;var done=p.code!=='HND'&&!!D.cl[p.id],now=!p.last&&D.at===p.id;
    li.className=(done?'done':'')+(now?' now':'');li.textContent=num+' '+p.n+(p.last?'(ゴール)':p.code==='HND'?'(スタート)':'')+(now?' ← いま':done?' 済':'');ul.appendChild(li)});
   b.appendChild(ul);
-  var bs=el('div','pkmbs'),x=el('button','main','とじる');x.type='button';x.addEventListener('click',close);bs.appendChild(x);b.appendChild(bs);
+  var bs=el('div','pkmbs'),x=el('button','main','とじる');x.type='button';x.addEventListener('click',close);bs.appendChild(x);
+  if(opt&&opt.gate){var gb=el('button','','✈ 搭乗ゲートにいく');gb.type='button';gb.id='pkmGate';gb.addEventListener('click',function(){close();location.href=opt.gate});bs.appendChild(gb)}
+  b.appendChild(bs);
   o.addEventListener('click',function(e){if(e.target===o)close()});
   document.body.appendChild(o);
   /* いまの都市が見えるところまで横にずらす */

@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """タスク033: つづり(チケットを みる)が静止して読めることの確認(ヘッドレス・Android Chrome 相当の画面)。
 python3 tour-src/tests/test_bundle033.py
-Star / oneworld の両方で、券の高さ・アニメの有無・画面の変化(3.6秒間に画面が何通りか)・DOMの書き換えを見る。実機は未確認。"""
+Star / oneworld の両方で、券の高さ・アニメの有無・画面の変化(3.6秒間に画面が何通りか)・券の DOM の書き換えを見る(2026-12-22: 券は街の ⚙ から開くので、下の街の動きは数えない)。実機は未確認。"""
 import os, sys, json, hashlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
 from play import *
 STATE = {"v": 1, "trip": 1, "tk": "ow", "day": 1, "td": 1, "ph": "day", "bun": 1,
          "legs": [{"i": i, "fr": "", "to": "", "d": None, "f": 0, "l": 0, "dt": ""} for i in range(13)], "days": [], "cur": {"led": [], "pick": []}}
-OBS = """()=>{window.__m={mut:0};new MutationObserver(function(ms){window.__m.mut+=ms.length}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true});return 1}"""
+OBS = """()=>{window.__m={mut:0};new MutationObserver(function(ms){window.__m.mut+=ms.length}).observe(document.querySelector('.trip-ov'),{childList:true,subtree:true,characterData:true,attributes:true});return 1}"""
 UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36'
 bad = 0
 with sync_playwright() as pw:
@@ -18,8 +18,10 @@ with sync_playwright() as pw:
         ctx.add_init_script(INIT)
         ctx.add_init_script("try{localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1',JSON.stringify({ticket:'%s'}))}catch(e){}" % (json.dumps(json.dumps(dict(STATE, tk=tk))), tk))
         p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)[:160]))
-        p.goto(base + '/world/?map=1'); p.wait_for_timeout(1500)
-        p.evaluate(OBS); p.tap('#mBundle'); p.wait_for_timeout(400)
+        p.goto(base + '/tour/'); p.wait_for_timeout(1500)
+        # 2026-12-22: 「チケットを みる」は街の ⚙ へ移った(朝の1枚などが出ていても、ボタンは画面の部品として直接押す)
+        p.evaluate("()=>{[].forEach.call(document.querySelectorAll('.trip-ov'),function(o){o.parentNode.removeChild(o)});document.querySelector('#mapView .mapbar button[aria-label=せってい]').click()}")
+        p.evaluate("()=>document.getElementById('setBundle').click()"); p.wait_for_timeout(400); p.evaluate(OBS)
         m0 = p.evaluate("()=>window.__m.mut"); hs = set()
         for i in range(30):
             hs.add(hashlib.md5(p.screenshot(clip={'x': 0, 'y': 150, 'width': 412, 'height': 300})).hexdigest()); p.wait_for_timeout(120)
