@@ -6,7 +6,7 @@
   B. ボタンの行(声をのこす/あとにする)が画面の中に見えている。
   C. 5文のどれも、スクロールすれば全部読める(スクロールしても見えない文がない)。大きい画面ではスクロールなしで全部見える。
   D. 横にはみ出さない。
-  E. ルルの説明が指定の文で、見出しに「日本語 → つぎは英語」が出ている。
+  E. ルルの説明が指定の文で、見出しに「水晶にあずける声(日本語)」が出ている(2026-12-21夜: 英語の宣言はもうしない)。
 実マイク・実機の指の動きは見ない(実機で確認)。"""
 import os, sys, json, functools, threading, http.server, shutil
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -50,7 +50,7 @@ with sync_playwright() as p:
         if w >= 412: chk(not r['scrolls'], t + 'C 大きい画面ではスクロールなしで全部見える')
         chk(not r['hscroll'], t + 'D 横にはみ出さない')
         chk(LU in r['lu'], t + 'E ルルの説明が指定の文')
-        chk('日本語' in r['h4'] and '英語' in r['h4'], t + 'E 見出しに 日本語 → つぎは英語', r['h4'])
+        chk('日本語' in r['h4'] and '英語' not in r['h4'], t + 'E 見出しに 水晶にあずける声(日本語)', r['h4'])
         pg.close()
     b.close()
 print('\n結果:', 'ぜんぶ OK' if not bad else 'NG %d件' % len(bad))
