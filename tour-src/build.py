@@ -2443,7 +2443,13 @@ def common(o, tz):
     o = rep(o, "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}\n\n/* ---------- マップ", "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}\n\n/* ---------- マップ")
     # ---- 新しい絵の場面を描く(art.js)。新しい絵でなければ今までの描き方 ----
     o = rep(o, "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(A0&&A0.bg)A0.bg(p0,S0);else",
-            "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
+            "  if(A0&&A0.tick)A0.tick(p0,S0);\n"
+            "  /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */\n"
+            "  var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}\n"
+            "  if(af1222){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
+    # 2026-12-22夜: 絵のループ全体の保険。1コマの中で例外が出ても、次のコマを必ず予約する(例外は数えるだけ)
+    o = rep(o, " requestAnimationFrame(frame)}\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});",
+            " requestAnimationFrame(frame)}\nvar frame1222=frame;frame=function(ts){var ok=false;try{frame1222(ts);ok=true}catch(e1222){window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('frame',e1222)}catch(e2){}}if(!ok)requestAnimationFrame(frame)};\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});")
     # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
     o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
     # ---- 自分の声のお手本(試作): お手本(sayD)は、端末に声パックがあれば自分の声。無ければ今までどおり(タスク114の端末の読み上げ) ----

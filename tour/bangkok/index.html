@@ -3388,10 +3388,16 @@ var TRIP=(function(){
     ・時計は now210()(テストだけ window.__CLK210 でずらせる)。個人情報は持たない。 */
  var TZ210={HND:'Asia/Tokyo',NBO:'Africa/Nairobi',DOH:'Asia/Qatar',RVN:'Europe/Helsinki',ATH:'Europe/Athens',FCO:'Europe/Rome',ZRH:'Europe/Zurich',FRA:'Europe/Berlin',LON:'Europe/London',LIS:'Europe/Lisbon',JFK:'America/New_York',HNL:'Pacific/Honolulu',SYD:'Australia/Sydney',SIN:'Asia/Singapore',BKK:'Asia/Bangkok'};
  /* 必須: その都市の物語のスポット(到着の手続き＋街)。寄り道(英会話カフェ・崖のトランポリン)・ホテルの歌と部屋・再訪は入れない。出発(DEP210)は「出発ゲート」そのもの */
- var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city','doh_hotel_am'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
+ var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
   ZRH:['zur_arr','zur_city'],FRA:['fra_arr','fra_city'],LON:['lon_arr','lon_city'],LIS:['lis_arr','lis_city'],JFK:['nyc_arr','nyc_city'],HNL:['hnl_arr','hnl_city'],SYD:['syd_arr','syd_city'],SIN:['sin_arr','sin_city'],BKK:['bkk_arr','bkk_city']};
  var DEP210={NBO:'nbo_dep',DOH:'doh_dep',RVN:'rvn_dep',ATH:'ath_dep',FCO:'rom_dep',ZRH:'zur_dep',FRA:'fra_dep',LON:'lon_dep',LIS:'lis_dep',JFK:'nyc_dep',HNL:'hnl_dep',SYD:'syd_dep',SIN:'sin_dep',BKK:'bkk_dep'};
- var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k})();
+ /* 2026-12-22夜(キング実機: ドーハで街を全部終えたあと「光る場所がなくなったのに、鍵が開かない」):
+    ドーハの「ホテルの朝」(doh_hotel_am)は、着いた次の朝にしか開かない(MORN215。「Did you sleep well?」と聞かれるため)。これが必須に入っていたので、
+    着いた日に街を全部終えると、行ける必須がなくなったのに出発の鍵も開かず、次の日まで止まって見えた。
+    決まり: 「次の朝にしか開かない場所」は必須に入れない(その都市の街の場所のまま。次の朝に開く寄り道)。街の必須を終えたら、出発の鍵が外れる(24時間の決まりはそのまま)。
+    OPT1222 = 必須ではないが、その都市の街の組として鍵(ほかの都市では閉じる・出発の日は戻れない・次の朝から)を今までどおり受ける組。恒常テスト tests/test_stuck1222.py */
+ var OPT1222={DOH:['doh_hotel_am']};
+ var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k;for(k in OPT1222)OPT1222[k].forEach(function(g){GCITY[g]=k})})();
  /* ====================== タスク214: 到着の手続きの順番 ======================
     キング指摘 2026-12-14「到着直後に街の全スポットが解放されているのはおかしい」。
     ・都市に着いたら、まず到着の手続き(ARRGRP のまとまり=その都市の到着の流れ。入国審査・荷物・税関など。中は今までどおり上から順に開く)を終える。
@@ -3707,7 +3713,7 @@ var TRIP=(function(){
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,bed:bed,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
-  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
@@ -5699,10 +5705,13 @@ function frame(ts){
  wbSync();abSync();
  if(G.view==='scene'){var S0=G.scene,an0=S0&&S0.anim,A0=an0&&ANIM[an0.n],p0=an0?t-an0.t0:0;if(speaker&&spX>0)spX=Math.max(0,spX-dt*520);
   if(A0&&A0.tick)A0.tick(p0,S0);
-  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}
+  /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */
+  var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}
+  if(af1222){requestAnimationFrame(frame);return}
   if(A0&&A0.bg)A0.bg(p0,S0);else if(S0&&S0.ctx&&S0.ctx.bg&&BGS[S0.ctx.bg])BGS[S0.ctx.bg](S0.ctx,S0);else if(S0&&S0.tables){bgInside(S0.pl.id);drawTables(S0.tables,S0.pl.id)}else{bg();drawCrowd()}
   drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}
  requestAnimationFrame(frame)}
+var frame1222=frame;frame=function(ts){var ok=false;try{frame1222(ts);ok=true}catch(e1222){window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('frame',e1222)}catch(e2){}}if(!ok)requestAnimationFrame(frame)};
 window.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});
 /* グアム編の「強化合宿」から来たとき(?camp=1&back=guam): すぐ合宿を始め、終わったらグアムへ戻る */
 
@@ -9164,19 +9173,22 @@ function ARTframe(S,A0,dt){
  if(cf.fx==='night')artFxNight();else if(cf.fx==='hotel')artFxHotel();
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
  /* 窓口の係官(入国審査): 頭と肩だけ見せる(窓口の台の高さで切る)。話し相手の窓口は、話すとき小さくうなずいて「…」を出す。そのほかの窓口もゆっくり小さく動く */
- if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null;
-  cf.booths.forEach(function(b,bi){var ov=b.by&&b.by[artSpKey()],im2=exi[ov||((lead&&b.sw)?b.sw:b.n)],bw=im2.naturalWidth,bob2=b.lead&&speaker&&SAYN240()?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
+ if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null,bsk1222=artSpKey(),bx1222=!!(cf.npcS&&bsk1222&&cf.npcS[bsk1222]);   /* bx1222: 話しているのは窓口の係官ではない(友達・知らない人) */
+  cf.booths.forEach(function(b,bi){var ov=b.by&&b.by[artSpKey()],im2=exi[ov||((lead&&b.sw)?b.sw:b.n)],bw=im2.naturalWidth,bob2=b.lead&&!bx1222&&speaker&&SAYN240()?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
    var bsc=ov?(b.so||0):(b.s||0);   /* タスク142: so=話し相手専用の絵(by)の倍率 */
    if(bsc){var dw=Math.round(bw*bsc),dh=Math.round(im2.naturalHeight*bsc),vis=Math.min(b.clip-by0,dh);   /* 倍率つきの窓口(タスク064): 最近傍で拡大縮小し、頭と肩だけ(clip の高さで切る) */
     ca.drawImage(im2,0,0,bw,vis/bsc,Math.round(b.x-dw/2),by0,dw,vis);
-    if(b.lead&&speaker&&SAYN240())pb=[b.x+Math.round(dw*.4),b.top-18];return}
+    if(b.lead&&!bx1222&&speaker&&SAYN240())pb=[b.x+Math.round(dw*.4),b.top-18];return}
    ca.drawImage(im2,0,0,bw,b.clip-by0,x0,by0,bw,b.clip-by0);
-   if(b.lead&&speaker&&SAYN240())artBubble(b.x+Math.round(bw*.4),b.top-18)});
+   if(b.lead&&!bx1222&&speaker&&SAYN240())artBubble(b.x+Math.round(bw*.4),b.top-18)});
   if(cf.glass){ca.fillStyle=cf.glass.c;cf.glass.r.forEach(function(q){ca.fillRect(q[0],q[1],q[2],q[3])})}   /* ガラス越し(タスク064): 係官の上にガラスの薄い色を重ねる(正本プレビューと同じ)。「…」はガラスの手前 */
   if(pb)artBubble(pb[0],pb[1])}
  if(cf.vbubble&&!cf.booths&&SAYN240()&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
+ /* 2026-12-22夜(キング実機「再訪で誰もいない・声だけ」): 話し相手の立ち位置(cf.npc)がない背景に、絵の話し相手(npcS: 友達・知らない人)が来ると、cf.npc.clip で止まって
+    絵のループごと止まり、そのあとの場面が全部「背景だけ」になっていた。立ち位置がなければ、ふたりの横(キングの右。入らなければルルの左)に作る */
+ if(spr&&!cf.npc)cf.npc=artNpc1222(cf);
  var sd254=0;if(cf.npc&&!cf.npc.clip&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))){var P254=cf.npcP&&cf.npcP[sk],px254=P254&&P254.x!=null?P254.x:cf.npc.x,lo254=Math.min(cf.king,cf.lulu),hi254=Math.max(cf.king,cf.lulu);sd254=px254>hi254+ART254NEAR||px254<lo254-ART254NEAR?1:0;if(sd254&&!(ARTKHEAD[cast+'-king-idle']))sd254=0}   /* タスク254: 話し相手が(止まったふたりの)横に立つか */
  if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=ctop+(SAYN240()&&Math.floor(t*6)%2?-3:0),cx3=(TP&&TP.x!=null?TP.x:cf.npc.x)+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
@@ -9542,6 +9554,8 @@ var ARTSIDE253=0.943;
    話し相手がふたりの横(同じ足もとの線)に立つと、後ろ姿のふたりが相手に背を向けて見える → ふたりの向こう側(奥)へ相手を立たせ直す(ふたりの前に相手がいる形)。
    artRS254 = 相手の立ち位置を奥へ(座る相手・すでに奥にいる相手・カウンター越しは動かさない)。3つの経路(artDep・部屋の spr・ベルトの旅行者/係員)から呼ぶ。数値は下の ART254GAP/DX/MIN/NEAR の1か所。 */
 var ART254GAP=60,ART254DX=260,ART254MIN=150,ART254NEAR=20;
+/* 2026-12-22夜: 話し相手の立ち位置がない背景の、仮の立ち位置。キングの右 ART254DX。画面に入らなければルルの左 */
+function artNpc1222(cf){var k=+cf.king||0,l=+cf.lulu||0,hi=Math.max(k,l),lo=Math.min(k,l),x=hi+ART254DX;if(x>AW-140)x=lo-ART254DX;if(x<140)x=Math.min(AW-140,hi+ART254MIN);return {x:x,px:16}}
 function artRS254(D,q){var K=D.king,Lu=D.lulu;if(!K||!Lu||!q||q.sit||q.x==null||q.by==null)return q;
  var lo=Math.min(K.x,Lu.x),hi=Math.max(K.x,Lu.x);if(q.by<=K.by-ART254GAP||!(q.x>hi+ART254NEAR||q.x<lo-ART254NEAR))return q;   /* すでにふたりの向こう側(100px以上奥)なら動かさない */
  var sg=q.x>hi+ART254NEAR?1:-1,edge=sg>0?hi:lo,nd=Math.max(ART254MIN,Math.min(Math.abs(q.x-edge),ART254DX)),nx=Math.max(60,Math.min(1476,edge+sg*nd));
@@ -9844,7 +9858,7 @@ function frArt(v){
  var c;
  if(m.cfg){try{c=JSON.parse(JSON.stringify(m.cfg))}catch(e){ART[key]=0;return null}if(typeof ART253SC==='function')ART253SC(c,key)}   /* タスク253: 背景ごとの大きさ */   /* タスク242: 元の場面が DLG に無い友達(ナイロビの歌手=歌の場面のあと)は、fr_data.MEET_CFG の絵の設定をそのまま使う */
  else{var rv=DLG[m.art];if(!rv){ART[key]=0;return null}
- var b=null;try{b=__frAI({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}
+ var b=null;try{b=artIdFor({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}   /* 2026-12-22夜: 写すもとの絵は、いまの artIdFor(あとから足した場面の結び=空港の寄り道・再訪・スクールも含む)で探す。前は友達の仕組みを入れた時点の結び(__frAI)だけを見ていて、空港の寄り道では絵が見つからず、話し相手が出なかった */
  var cf=b&&ART[b];if(!cf){ART[key]=0;return null}
  try{c=JSON.parse(JSON.stringify(cf))}catch(e){ART[key]=0;return null}}
  /* タスク159: 友達(m.hd=絵の頭px)は、その場面のキングの頭×1.04 になる倍率(z)で出す。キングの頭: 後ろ姿 hall=54px・tk=108px(大きさ指定 h があればその割合)、
@@ -10551,16 +10565,24 @@ var ENC=(function(){
   try{if(!window.FR||!FR.S||!FR.D||!FR.D.f)return [];var h=here(),k=cityKey();if(mem.fr[k])return [];
    return Object.keys(FR.S.met||{}).filter(function(c){var f=FR.D.f[c];return f&&FR.D.scn&&FR.D.scn['fr_'+c+'_meet']&&AIR[c]!==h&&AIR[f.host]!==h})}catch(e){return []}}
  /* ---------- 場面の器: 行こうとしていた場所の場面(絵・音・背景)を借りる ---------- */
+ /* 2026-12-22夜(キング実機「背景だけの場面で、姿のない Traveler が話す」「英語スクールの先生を選んだ直後に、背景が入国審査になる」):
+    その場面の絵に、ふたり(キング・ルル)と話し相手の3人を立たせられるか。立たせられない絵(荷物のベルト・座席・食事・舞台・ロビーの広間・切符の窓・乗り物の上)は器にしない */
+ function artOk(v){
+  try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null}),c=a&&ART[a];if(!c)return false;
+   if(c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
+   if(c.dep)return !!(c.dep.king&&c.dep.lulu&&!c.dep.ride);
+   return c.king!=null&&c.lulu!=null}catch(e){return false}}
  function baseOf(dest){
-  /* 行き先の場所 → いまの地図の場所 → ほかの場所の順に、絵のある場面を探す(都市のページの PBY には、地図に出ないナイロビの土台の場所も残っているので、地図の場所を先に見る) */
+  /* 行き先の場所 → いま2人が立っている場所 → いまの地図のほかの場所 → ほかの場所の順に、3人を立たせられる絵の場面を探す。
+     英語スクール(先生の教室)は器にしない。▶で選ぶ場所(乗り場など)は、その中の場面を使う。
+     見つからなければ null(出来事を起こさない。姿のない声だけの場面は作らない)。場面の音・カメラは、絵を借りた場所のもの */
   var cand=[],seen={};function add(id){if(id&&!seen[id]&&typeof PBY!=='undefined'&&PBY[id]){seen[id]=1;cand.push(PBY[id])}}
-  add(dest);try{(MODES[MODE].p||[]).forEach(function(q){add(q&&q.id)})}catch(e){}try{Object.keys(MODES).forEach(function(m){(MODES[m].p||[]).forEach(function(q){add(q&&q.id)})})}catch(e){}
+  add(dest);try{add(G.at)}catch(e){}try{(MODES[MODE].p||[]).forEach(function(q){add(q&&q.id)})}catch(e){}try{Object.keys(MODES).forEach(function(m){(MODES[m].p||[]).forEach(function(q){add(q&&q.id)})})}catch(e){}
   try{Object.keys(PBY).forEach(add)}catch(e){}
-  var first=null;
-  for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.hub||p.school)continue;
-   for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;if(!first)first={pl:p,v:v};
-    var a=null;try{a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){a=null}if(a)return {pl:(dest&&PBY[dest])||p,v:v}}}
-  return first?{pl:(dest&&PBY[dest])||first.pl,v:first.v}:null}
+  for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.school)continue;
+   for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;
+    if(artOk(v))return {pl:p,v:v}}}
+  return null}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
  function spOf(sp){try{if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}
  function line(n){return {n:n,jp:''}}
@@ -10623,7 +10645,7 @@ var ENC=(function(){
   /* 出来事の場面の途中で地図にもどったら、続き(行き先へ入る)を消す(あとで別の場面の終わりに入ってしまわないように) */
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){try{if(G.evCont&&G.evCont.enc1220){G.evCont=null;CUR=null}}catch(e){}return sm0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(T,o){try{if(G.phase==='opts')branch(G.scene,T,o)}catch(e){}return ep0.apply(this,arguments)}}}
- return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,star:star,natList:natList,friendList:friendList,
+ return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,baseOf:baseOf,artOk:artOk,star:star,natList:natList,friendList:friendList,
   cur:function(){return CUR},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem={ln:'',lt:[],fr:{}};sv()},_D:function(){return D}}})();
 
 try{ENC.init()}catch(e){}
@@ -10701,6 +10723,13 @@ var OM198=(function(){
   var p=PBY[st.spots[i].id];if(vlist(p).length)return anySeen(p);
   for(var j=i+1;j<st.spots.length;j++){if(isBr(j))continue;var q=PBY[st.spots[j].id];if(vlist(q).length&&anySeen(q))return true}
   return false}
+ /* 2026-12-22夜(キング「到着手続きの場所に再び入れるのが変」): 到着の手続き(入国審査・荷物・SIM・乗り場など=その都市の ARRGRP の場所)は、1回通ったら終わり。
+    済んだあとは地図から入らない(押しても場面にならない。鍵のブザー・揺れも出さない)。再訪できるのは街の場所(カフェ・店・スクール・寄り道)だけ。全都市共通。
+    チェックモードは今までどおり全部入れる(点検のため)。済みの数え方・鍵・光り方・進行・セーブは変えない */
+ function arrFin(i){
+  try{if(chk()||typeof TRIP==='undefined'||!TRIP.PLACEGRP||!TRIP.ARRGRP)return false;
+   var g=TRIP.PLACEGRP[st.spots[i].id];if(!g)return false;var k,hit=false;for(k in TRIP.ARRGRP)if(TRIP.ARRGRP[k]===g)hit=true;
+   return hit&&isDone(i)}catch(e){return false}}
  function states(){
   var out=[],cur=-1;
   st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
@@ -11035,7 +11064,8 @@ var OM198=(function(){
   var FX=fxo(),H=null;if(FX){try{var pi=st.pos?idx(st.pos):-1;FX.diff(st.m&&st.m.k,st.spots.map(function(s,i){var a=S.a[i];return {id:s.id,done:a.done,gw:S.glow.indexOf(i)>=0||(i===pi&&a.can),br:a.br}}));H=FX.hold()}catch(e){H=null}}
   st.spots.forEach(function(s,i){
    var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':'');   /* 214: cur=光る(行ける場所。いくつでも)。future=鍵で霞む */
-   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
+   if(arrFin(i))cls+=' fin1222';
+   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',(a.lock||arrFin(i))?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    clear(s.glow);
    if(gl){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
   st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
@@ -11175,6 +11205,7 @@ var OM198=(function(){
    if(s.m==='dep'&&(lockedMode(s.m)||TRIP.depWait())){if(TRIP.refuseTab(s.m))return true}}   /* 出発: 24時間たつまではスタッフが時刻を言って断る／必須が残っていればルルが止める */
   if(lockedMode(s.m)){if(MODE!==s.m&&typeof TRIP!=='undefined'&&TRIP.refuseTab&&TRIP.refuseTab(s.m))return true;try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
   if(lockedIn(id,s.m)){try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
+  if(arrFin(i))return true;   /* 済んだ到着の手続き: 入らない(歩きもしない) */
   if(st.pos===id){modeTo(s.m,id);enterPlace(id);return true}
   /* 場所を移動したときは、今までの onNode と同じく カール(タスク167)の出番を先に見る */
   travel(st.pos,id,function(){st.pos=id;modeTo(s.m,id);if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)});
@@ -11210,7 +11241,15 @@ var OM198=(function(){
   show();
   var prevM=st.m;
   if(!build(force)||!st.spots.length||!st.spots[0].g)return true;
-  sync();paint();if(!st.walking)stand(st.pos);
+  sync();
+  /* 2026-12-22夜(キング実機「進み具合が 4/8 のまま」): ページを開いた直後の MODE はいつも最初(到着)で、街まで進んでいても題と「n / 全部」が到着のままだった。
+     開いたとき1回だけ、物語の進み具合のスポット(次に行ける本道のスポット。なければ・それがまだ始めていない出発なら、最後に済んだ本道のスポット)の MODE に合わせる。同じ地図の中だけ・チェックモードは今までどおり */
+  if(!st.mode0){st.mode0=1;try{if(!chk()&&G.view==='map'){var S0=states(),q0=S0.cur,j0,dg0={},k0,dd0=false;
+    /* 出発は、出発の場所を1つでも済ませてから(出発の鍵が開いただけの間は、街のまま。場面を遊んでいるときの切りかわり方と同じ) */
+    try{for(k0 in TRIP.DEP210)dg0[TRIP.DEP210[k0]]=1;st.spots.forEach(function(s,i){if(dg0[TRIP.PLACEGRP[s.id]]&&S0.a[i].done)dd0=true});if(q0>=0&&dg0[TRIP.PLACEGRP[st.spots[q0].id]]&&!dd0)q0=-1}catch(e){}
+    if(q0<0)for(j0=st.spots.length-1;j0>=0;j0--)if(S0.a[j0].done&&!S0.a[j0].br&&!(dg0[TRIP.PLACEGRP[st.spots[j0].id]]&&!dd0)){q0=j0;break}
+    var m0=q0>=0?st.spots[q0].m:null;if(m0&&m0!==MODE&&MODES[m0]&&mapOf(m0)===mapOf(MODE)&&!lockedMode(m0)){setMode(m0);return true}}}catch(e){}}
+  paint();if(!st.walking)stand(st.pos);
   if(prevM!==st.m||!st.wx.firstChild)weather();else{night();wxFx()}   /* 1213: 地図を組み直したとき(色の四角は作り直し)・場面から戻ったとき(つぶを動かし直す) */
   return true}
 
@@ -12112,9 +12151,13 @@ function mthRecGo(mo,onLive,onDone){
 /* 録音中の表示(音ではなく目に見えるだけ。お手本・自分の声を邪魔しない)。マイクの絵＋ふちが点滅する丸。文字は出さない */
 function mthRecCue(on){
  try{clearPanel();if(!on)return;var c=el('div','mtRec209');c.setAttribute('role','img');c.setAttribute('aria-label','mic');c.appendChild(el('i','ring'));c.appendChild(el('span','ic','🎤'));panel.appendChild(c)}catch(e){}}
-function mthStep1(){   /* タスク209: 紙を読む。先に ①マイクを開く(静かなうちに雑音を測る) ②先生「Listen, then copy me!」③お手本(紙の全文) ④言い終わった瞬間に録音開始 */
+function mthStep1(){   /* タスク209: 紙を読む。①先生「Listen, then copy me!」②お手本(紙の全文) ③言い終わった瞬間にマイクを開いて録音開始(2026-12-22夜: お手本の間はマイクを開かない=声が小さくならない) */
  mthStep('copy');mthCardSent();if(!MTH.rec209.noOv)mthOvWarm('after');   /* 2026-12-16: カールの練習は重ね聞きをしない(noOv)ので、重ね聞きの用意もしない */
- var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=mthMicOpen();
+ /* 2026-12-22夜(キング実機「カールの手紙のお手本の声が、いつもの場面より小さい」):
+    声の大きさの設定は、ほかの場面のお手本と同じ(PREF.voice×volMul・Azure のゲインも同じ1か所)。違いは、この場面だけ「お手本が鳴っている間、マイク(getUserMedia)を開いていた」こと。
+    スマホはマイクが開いている間、通話用の出力に切りかわって再生が小さくなる(上の注の iPhone と同じ。Android も同じ)。
+    決まり: お手本と先生の一言が鳴っている間は、マイクを開かない(ほかの場面と同じ)。お手本が言い終わった瞬間に開いて、開きしだい録音を始める(mthRecRound)。 */
+ var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=null;
  later(MTH.rec209.leadMs,function(){if(!MT||G.sid!==sd)return;
   mthLine(MTH.lines.copy,function(){if(!MT||G.sid!==sd)return;
    var T=mthTeacher();who.textContent=T.en;spSay=true;MT.t.model0=performance.now();
@@ -12132,7 +12175,7 @@ function mthRecDone(r){
  if(!ok){
   MT.bad=(MT.bad||0)+1;
   if(!(r&&r.err==='mic')&&MT.bad<=MTH.maxRetake){   /* 空(無音)のとき: 褒めずに「One more time.」→マイクをまた先に開いて録り直し(上限 maxRetake)。マイクが許可されないときは繰り返さず先へ */
-   MT.mic=mthMicOpen();mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}
+   MT.mic=null;mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}   /* 2026-12-22夜: 先生の「One more time.」が鳴っている間もマイクは開かない(声が小さくならないように)。言い終わってから開く */
   mthStore('after',null);later(300,mthFin);return}   /* 上限を超えたら、その声は使わず先へ(止まらない) */
  MT.bad=0;mthStore('after',r);
  if(MTH.rec209.noOv){later(MTH.rec209.beatMs,function(){if(MT&&G.sid===sd)mthFin()});return}   /* 2026-12-16(KING): 重ね聞きをやめた。話し終えたら一拍おいて、そのまま終わる(カールの小話へ) */

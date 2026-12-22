@@ -327,9 +327,13 @@ function mthRecGo(mo,onLive,onDone){
 /* 録音中の表示(音ではなく目に見えるだけ。お手本・自分の声を邪魔しない)。マイクの絵＋ふちが点滅する丸。文字は出さない */
 function mthRecCue(on){
  try{clearPanel();if(!on)return;var c=el('div','mtRec209');c.setAttribute('role','img');c.setAttribute('aria-label','mic');c.appendChild(el('i','ring'));c.appendChild(el('span','ic','🎤'));panel.appendChild(c)}catch(e){}}
-function mthStep1(){   /* タスク209: 紙を読む。先に ①マイクを開く(静かなうちに雑音を測る) ②先生「Listen, then copy me!」③お手本(紙の全文) ④言い終わった瞬間に録音開始 */
+function mthStep1(){   /* タスク209: 紙を読む。①先生「Listen, then copy me!」②お手本(紙の全文) ③言い終わった瞬間にマイクを開いて録音開始(2026-12-22夜: お手本の間はマイクを開かない=声が小さくならない) */
  mthStep('copy');mthCardSent();if(!MTH.rec209.noOv)mthOvWarm('after');   /* 2026-12-16: カールの練習は重ね聞きをしない(noOv)ので、重ね聞きの用意もしない */
- var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=mthMicOpen();
+ /* 2026-12-22夜(キング実機「カールの手紙のお手本の声が、いつもの場面より小さい」):
+    声の大きさの設定は、ほかの場面のお手本と同じ(PREF.voice×volMul・Azure のゲインも同じ1か所)。違いは、この場面だけ「お手本が鳴っている間、マイク(getUserMedia)を開いていた」こと。
+    スマホはマイクが開いている間、通話用の出力に切りかわって再生が小さくなる(上の注の iPhone と同じ。Android も同じ)。
+    決まり: お手本と先生の一言が鳴っている間は、マイクを開かない(ほかの場面と同じ)。お手本が言い終わった瞬間に開いて、開きしだい録音を始める(mthRecRound)。 */
+ var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=null;
  later(MTH.rec209.leadMs,function(){if(!MT||G.sid!==sd)return;
   mthLine(MTH.lines.copy,function(){if(!MT||G.sid!==sd)return;
    var T=mthTeacher();who.textContent=T.en;spSay=true;MT.t.model0=performance.now();
@@ -347,7 +351,7 @@ function mthRecDone(r){
  if(!ok){
   MT.bad=(MT.bad||0)+1;
   if(!(r&&r.err==='mic')&&MT.bad<=MTH.maxRetake){   /* 空(無音)のとき: 褒めずに「One more time.」→マイクをまた先に開いて録り直し(上限 maxRetake)。マイクが許可されないときは繰り返さず先へ */
-   MT.mic=mthMicOpen();mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}
+   MT.mic=null;mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}   /* 2026-12-22夜: 先生の「One more time.」が鳴っている間もマイクは開かない(声が小さくならないように)。言い終わってから開く */
   mthStore('after',null);later(300,mthFin);return}   /* 上限を超えたら、その声は使わず先へ(止まらない) */
  MT.bad=0;mthStore('after',r);
  if(MTH.rec209.noOv){later(MTH.rec209.beatMs,function(){if(MT&&G.sid===sd)mthFin()});return}   /* 2026-12-16(KING): 重ね聞きをやめた。話し終えたら一拍おいて、そのまま終わる(カールの小話へ) */

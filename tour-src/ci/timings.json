@@ -732,6 +732,15 @@
   },
   "test_jewel1221.py": {
    "sec": 60
+  },
+  "test_fix1222night.py": {
+   "sec": 150.0
+  },
+  "test_lettermic1222.py": {
+   "sec": 25.0
+  },
+  "test_stuck1222.py": {
+   "sec": 100.0
   }
  }
 }

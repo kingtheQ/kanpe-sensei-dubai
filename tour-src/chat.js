@@ -21,7 +21,7 @@ function frArt(v){
  var c;
  if(m.cfg){try{c=JSON.parse(JSON.stringify(m.cfg))}catch(e){ART[key]=0;return null}if(typeof ART253SC==='function')ART253SC(c,key)}   /* タスク253: 背景ごとの大きさ */   /* タスク242: 元の場面が DLG に無い友達(ナイロビの歌手=歌の場面のあと)は、fr_data.MEET_CFG の絵の設定をそのまま使う */
  else{var rv=DLG[m.art];if(!rv){ART[key]=0;return null}
- var b=null;try{b=__frAI({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}
+ var b=null;try{b=artIdFor({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}   /* 2026-12-22夜: 写すもとの絵は、いまの artIdFor(あとから足した場面の結び=空港の寄り道・再訪・スクールも含む)で探す。前は友達の仕組みを入れた時点の結び(__frAI)だけを見ていて、空港の寄り道では絵が見つからず、話し相手が出なかった */
  var cf=b&&ART[b];if(!cf){ART[key]=0;return null}
  try{c=JSON.parse(JSON.stringify(cf))}catch(e){ART[key]=0;return null}}
  /* タスク159: 友達(m.hd=絵の頭px)は、その場面のキングの頭×1.04 になる倍率(z)で出す。キングの頭: 後ろ姿 hall=54px・tk=108px(大きさ指定 h があればその割合)、

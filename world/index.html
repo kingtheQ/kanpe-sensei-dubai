@@ -1399,10 +1399,16 @@ var TRIP=(function(){
     ・時計は now210()(テストだけ window.__CLK210 でずらせる)。個人情報は持たない。 */
  var TZ210={HND:'Asia/Tokyo',NBO:'Africa/Nairobi',DOH:'Asia/Qatar',RVN:'Europe/Helsinki',ATH:'Europe/Athens',FCO:'Europe/Rome',ZRH:'Europe/Zurich',FRA:'Europe/Berlin',LON:'Europe/London',LIS:'Europe/Lisbon',JFK:'America/New_York',HNL:'Pacific/Honolulu',SYD:'Australia/Sydney',SIN:'Asia/Singapore',BKK:'Asia/Bangkok'};
  /* 必須: その都市の物語のスポット(到着の手続き＋街)。寄り道(英会話カフェ・崖のトランポリン)・ホテルの歌と部屋・再訪は入れない。出発(DEP210)は「出発ゲート」そのもの */
- var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city','doh_hotel_am'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
+ var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
   ZRH:['zur_arr','zur_city'],FRA:['fra_arr','fra_city'],LON:['lon_arr','lon_city'],LIS:['lis_arr','lis_city'],JFK:['nyc_arr','nyc_city'],HNL:['hnl_arr','hnl_city'],SYD:['syd_arr','syd_city'],SIN:['sin_arr','sin_city'],BKK:['bkk_arr','bkk_city']};
  var DEP210={NBO:'nbo_dep',DOH:'doh_dep',RVN:'rvn_dep',ATH:'ath_dep',FCO:'rom_dep',ZRH:'zur_dep',FRA:'fra_dep',LON:'lon_dep',LIS:'lis_dep',JFK:'nyc_dep',HNL:'hnl_dep',SYD:'syd_dep',SIN:'sin_dep',BKK:'bkk_dep'};
- var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k})();
+ /* 2026-12-22夜(キング実機: ドーハで街を全部終えたあと「光る場所がなくなったのに、鍵が開かない」):
+    ドーハの「ホテルの朝」(doh_hotel_am)は、着いた次の朝にしか開かない(MORN215。「Did you sleep well?」と聞かれるため)。これが必須に入っていたので、
+    着いた日に街を全部終えると、行ける必須がなくなったのに出発の鍵も開かず、次の日まで止まって見えた。
+    決まり: 「次の朝にしか開かない場所」は必須に入れない(その都市の街の場所のまま。次の朝に開く寄り道)。街の必須を終えたら、出発の鍵が外れる(24時間の決まりはそのまま)。
+    OPT1222 = 必須ではないが、その都市の街の組として鍵(ほかの都市では閉じる・出発の日は戻れない・次の朝から)を今までどおり受ける組。恒常テスト tests/test_stuck1222.py */
+ var OPT1222={DOH:['doh_hotel_am']};
+ var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k;for(k in OPT1222)OPT1222[k].forEach(function(g){GCITY[g]=k})})();
  /* ====================== タスク214: 到着の手続きの順番 ======================
     キング指摘 2026-12-14「到着直後に街の全スポットが解放されているのはおかしい」。
     ・都市に着いたら、まず到着の手続き(ARRGRP のまとまり=その都市の到着の流れ。入国審査・荷物・税関など。中は今までどおり上から順に開く)を終える。
@@ -1718,7 +1724,7 @@ var TRIP=(function(){
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,bed:bed,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
-  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
