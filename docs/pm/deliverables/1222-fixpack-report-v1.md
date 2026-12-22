@@ -75,7 +75,7 @@ Pride Lounge にシャワーがあり、使うときは受付に声をかける�
 - 実機で見ていないこと: 作り直した声が実際にどう聞こえるか。
 
 ## テスト
-- 新しい恒常テスト `tour-src/tests/test_crystal_remake1222.py`（22項目・全部OK）。
+- 新しい恒常テスト `tour-src/tests/test_crystal_remake1222.py`（20項目・全部OK）。
 - 手元で回して通ったもの: test_crystal / test_carlcrystal / test_crystal_cmp / test_crystalchk_entry / test_size237 / test_size252 / test_orient254 / test_nodim253 / test_haneda211 / test_task194 / test_ci_workflow。
 - 期待値を直したテスト: test_crystal（聞いたあとの文・作り方の値の通り道）、test_size252（ラウンジは床の線が2本。理由つき）、test_departure054（ラウンジ4人）。test_departure054 は main の時点から既知の失敗（KeyError）で、今回も通っていない。
 - CI の全16分割: 回っていない（プッシュしていないため）。

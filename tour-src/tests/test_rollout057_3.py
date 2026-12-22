@@ -34,6 +34,12 @@ ADJ = {('doh_bag1', 3): 'Please wait by the belt', ('doh_sim1', 3): 'Thank you. 
        ('doh_city_s3', 3): 'Okay, twenty-two. Last p', ('doh_city_r1', 3): 'Anything to drink?', ('doh_city_r2', 3): 'Here, please try some of',
        ('doh_city_r3', 4): 'Thank you for telling me', ('doh_dep_plane', 3): 'Nice! Where was your las'}
 ADJ = dict((k, v[:24]) for k, v in ADJ.items())
+# 2026-12-22(キングの「会話の厚み・キャラクター性パック」・ドーハの試作): 人物メモから書き直した相手の台詞と場面の説明は fixtures/char1222_doh.json。そこにある分は書き直した文と一致すること
+CH1222 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'char1222_doh.json'), encoding='utf-8'))
+for _s, _e in CH1222.items():
+    if _s == '_': continue
+    for _i, _n in _e.get('npc', {}).items(): ADJ[(_s, int(_i))] = _n[:24]
+def INTRO(sid, old): e = CH1222.get(sid, {}).get('intro'); return e[1] if e and e[0] == old else old
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 bad = []; ERR = []
 def chk(name, ok, val=''):
@@ -84,7 +90,7 @@ for sid in SCN:
     ci_ = CARD_AT[sid]
     chk('S3 %s: ターンの数(5)と相手の台詞の順番が元の台本のまま(整えた分を除く)・カードは %d 番目のターン(0始まり)' % (sid, ci_), len(npcs) == 5 and len(npcs) == 5 and all((n_.startswith(ADJ[(sid, i)]) if (sid, i) in ADJ else n_ == A141(h, n_)) for i, (n_, h) in enumerate(zip(npcs, o_['npc']))) and cl == [2 * ci_ + 1], (npcs, cl))
     chk('S3b %s: 既存の属性(who・bg・sp・intro・kind・lvis・nohelp・inter・keep)と単語5語は旧台本のまま' % sid,
-        (d_['who'], d_['bg'], d_['sp'], d_['intro'], d_.get('kind'), d_.get('lvis'), d_.get('nohelp'), d_.get('inter'), d_.get('keep')) == (__import__('who_en').en(o_['who']), o_['bg'], o_['sp'], o_['intro'], o_['kind'], o_['lvis'], o_['nohelp'], o_['inter'], o_['keep'])
+        (d_['who'], d_['bg'], d_['sp'], d_['intro'], d_.get('kind'), d_.get('lvis'), d_.get('nohelp'), d_.get('inter'), d_.get('keep')) == (__import__('who_en').en(o_['who']), o_['bg'], o_['sp'], INTRO(sid, o_['intro']), o_['kind'], o_['lvis'], o_['nohelp'], o_['inter'], o_['keep'])
         and [w[0] for w in d_['words']] == o_['words'], (d_.get('kind'), o_['kind']))
 chk('S3c kind=trav の場面・lvis=0/nohelp/inter を持つ doh_city_t3 が旧台本どおり残っている', sum(1 for s in SCN if dl[s].get('kind') == 'trav') == sum(1 for s in SCN if OLD[s]['kind'] == 'trav') == 15 and dl['doh_city_t3'].get('lvis') == 0 and dl['doh_city_t3'].get('nohelp') == 1 and dl['doh_city_t3']['inter'][0]['after'] == 3, [dl['doh_city_t3'].get('lvis'), dl['doh_city_t3'].get('inter')])
 import event_data, doha_data

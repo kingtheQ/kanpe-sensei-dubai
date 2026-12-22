@@ -31,6 +31,10 @@ LOCAL = {}   # 現地カード(then 付き)はロヴァニエミでは作って�
 P141 = set((k[:24], v[:24]) for k, v in __import__('json').load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'fixtures', 'ack141.json'), encoding='utf-8')).items())
 def A141(h, n): return n if (h, n) in P141 else h
 ADJ = {}   # 相手の台詞はすべて旧台本のまま(整えたターンなし)
+# 2026-12-22(キングの「会話の厚み・キャラクター性パック」): 人物メモから書き直した相手の台詞は fixtures/char1222_rvn.json。そこにある分は書き直した文と一致すること
+for _s, _e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'char1222_rvn.json'), encoding='utf-8')).items():
+    if _s == '_': continue
+    for _i, _n in _e.get('npc', {}).items(): ADJ[(_s, int(_i))] = _n[:24]
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 bad = []; ERR = []
 def chk(name, ok, val=''):

@@ -29,6 +29,7 @@ def repo(v):   # 会話のあとの一言 (n, jp[, 話す人])
     return r
 import wplane228_data; wplane228_data.apply(data.D)   # タスク228: 羽田の出発ゲートで木の飛行機を拾う場面(最後の会話のあとに inter を1つ)
 cardlabel_data.apply(data.D)   # タスク192: カードの種類(ck)と英語ラベル(en)を足す。足りなければここで止まる
+import grow1222_data; grow1222_data.apply(data.D)   # 2026-12-22: キングの成長と気持ち・行動の選択(feel)。cardlabel のあとに重ねる(カードをやめた番の ck・en を外す)
 dl = {}
 for x in data.D:
     lines = []
@@ -48,6 +49,8 @@ for x in data.D:
             for _k in ('dp', 'df', 'dl', 'di'):   # 宣言を文ごとに区切る印(タスク089): dp=区切りの1文 / df=最初 / dl=最後 / di=何文目か(タスク116。声を文ごとに端末へ残す番号)
                 if _k in p: yl[_k] = p[_k]
             if 'fork' in p: yl['fork'] = p['fork']   # 分かれ目(タスク053): 選ぶまでの時間を測る語
+            if p.get('feel'): yl['feel'] = 1   # 2026-12-22: 気持ち・行動の選択(grow1222.js の feelOpts)
+            if p.get('kj'): yl['kj'] = p['kj']   # 2026-12-22: キングの心の声(日本語の文字だけ・声なし)
             if 'cards' in p: yl['cards'] = 1; yl['ck'] = p['ck']   # 単語カードで選ぶ分かれ目(タスク061)。タスク192: カードの文字は英語(opts の en)、初めての種類(ck)だけカードを出す
             if 'rep' in p:
                 yl['rep'] = {'n': p['rep'][0], 'jp': p['rep'][1]}
@@ -72,6 +75,7 @@ for x in data.D:
         for k in ('lvis', 'nohelp'):
             if x.get(k) is not None: dl[x['id']][k] = x[k]
     if x.get('kind'): dl[x['id']]['kind'] = x['kind']
+    if x.get('gst') is not None: dl[x['id']]['gst'] = x['gst']   # 2026-12-22: 成長の段階をこの場面だけ決める(帰りの羽田=後半)
     if x.get('box'): dl[x['id']]['box'] = 1   # タスク176: カラオケボックス。startScene が box.js(__boxStart)へ渡す(会話の台本なし)
     if x.get('shop'): dl[x['id']]['shop'] = 1   # 店番イベント(タスク120): ルルがいない間は、失敗の3回目を客が受ける
     if x.get('reveal'): dl[x['id']]['reveal'] = 1   # タスク085-E: Word Battle を挟まず Meaning!(日本語訳つき答え合わせ)だけ出す(賢者・チケット窓口の5場面)
@@ -1905,6 +1909,7 @@ def school_patch(o, page, modes_of):
     js += "\n" + _rd('stalk.js').replace('/*STALKDATA*/null', json.dumps(stalk_data.payload(page), ensure_ascii=False, separators=(',', ':'))) + "\ntry{STALK.init()}catch(e){}"
     import enc1220_data   # 2026-12-20: ルル呼び出しの出来事のうち、カール以外の回(友達とばったり・知らない人の声かけ)。enc1220.js
     js += "\n" + _rd('enc1220.js').replace('/*ENCDATA*/null', json.dumps(enc1220_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{ENC.init()}catch(e){}"
+    js += "\n" + _rd('shop1221.js')   # 2026-12-21夜: ナイロビ市場の店番で、店の人の頼みのあとに気持ちの選択肢(日本語・文字だけ)
     if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
         o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('freetalk.css'))
     o = rep(o, "(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))", "(G.scene.d&&((G.scene.d.freetalk&&!G.scene.d.cafe242)||G.scene.d.camp78))")   # タスク242: 英会話カフェ(あいさつ・レッスン)では、紫色の聞き返しを残す(フリートークの最中は今までどおり出さない)
@@ -2034,7 +2039,7 @@ function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}"""
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,feel:Y.feel,kj:Y.kj,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -2045,14 +2050,14 @@ SHARED = [
   " if(T.dw&&!T.dts)T.dts=Date.now();\n"
   " if(T.ctx)applyCtx(T.ctx);"),
  ("var T=G.scene.turns[G.ti],toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;",
-  "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
+  "var T=G.scene.turns[G.ti];if(T.opts&&!T.pk){(T.feel?feelOpts:T.cards?cardsTurn:T.fork?forkOpts:((G.scene.d.ev||typeof winOpts!=='function')?evOpts:winOpts))(T);return}var toks=parseCue(T.cue);clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;"),
  ("function advance(){\n",
   "function advance(){\n if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:(D0.rep.who==='Lulu'?sayLulu:sayNpc))(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}\n"
   " if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}\n"),
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
  ("setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)",
-  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);setMsgInstant(G.scene.d.dream?'Good night.':W0?'Clear!':'Clear!  ぜんぶ いえた！',whoNow());later(W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)"),
+  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());later(PR0?Math.max(W0?1300:2000,1900):W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)"),
  ("if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub')return;",
   "if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;"),
  # 英会話カフェの5分自由会話(タスク073): 自由会話の最中に ✕ を押したら、先生が「バイバイ」に返してから出る(それ以外は今までどおり、すぐ出る)
@@ -2160,11 +2165,13 @@ function paSay(text,rate,pitch,done){
 """
 import fr_data
 import conv_data, merchant_data
-EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False))
+EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False)).replace('DREAMTIP1221_JSON', json.dumps(conv_data.DREAM_TIP1221, ensure_ascii=False))
 EVJS += _rd('ui197.js')   # タスク197: 設定・✕の位置・窓口の吹き出し1文ずつ
 EVJS += _rd('ui244.js').replace("/*MAP244SVG*/''", json.dumps(MAP244_SVG, ensure_ascii=False))   # タスク244: マップにもどるは地図の絵だけ・聞き返された単語を次の発音場面で発音記号つきで出す
 EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の手続きの間だけ。ホテルのロビー・賢者の広間には出さない
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
+import grow1222_data
+EVJS += _rd('grow1222.js').replace('/*GROW1222*/null', json.dumps(grow1222_data.js(), ensure_ascii=False))   # 2026-12-22: キングの成長と気持ち・行動の選択・ルルの応援
 EVJS += r"""
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
    台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
@@ -2408,6 +2415,8 @@ def common(o, tz):
             "function notes(L){try{if(!on||!init())return false;try{AC.resume()}catch(e){}var t=AC.currentTime+.03;L.forEach(function(n){jn(n[1],t+n[0],n[2],n[3]||'square',n[4]||.08)});return true}catch(e){return false}}\n"
             " return {go:go,duck:duck,fx:fx,jingle:jingle,beatStart:beatStart,beatStop:beatStop,setBgm:setBgm,setBeat:setBeat,notes:notes};")
     o = rep(o, "return {go:go,duck:duck,fx:fx,", "return {move:MOVE241,go:go,duck:duck,fx:fx,")   # 2026-12-17: Snd.move(移動音)
+    # 2026-12-22(マップ演出の試作): 演出の効果音を鳴らす口。音はすべてコード(mapfx1222.js)。出口は master(音オフ・マイクの前のフェード・音量がそのまま効く)。音オフなら鳴らさない
+    o = rep(o, "return {move:MOVE241,go:go,", "function fxp1222(f){try{if(!on||!init())return false;try{AC.resume()}catch(e){}f(AC,master);return true}catch(e){return false}}\n return {move:MOVE241,go:go,fxp:fxp1222,")
     # ---- 場面の絵は枠なし・フルブリード(タスク028): 画面の横と上にぴったり。会話欄とカンペは下のまま ----
     o = rep(o, '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>',
             '<canvas id="scene" width="320" height="150" aria-label="場面"></canvas>\n      <canvas id="sceneA" width="1536" height="960" aria-hidden="true" hidden></canvas>')
@@ -2527,7 +2536,7 @@ main += _rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload()))   # �
 main += _rd('rhythm.js')   # タスク155: 合宿リズムタップ(チェックモード限定のテスト版。camp.js の GS を使う)
 main += _rd('mouth.js') + _rd('overlay.js') + _rd('carl_theme.js') + _rd('carl.js')   # タスク167: カールおじさんの突然登場(161の練習を包む。mouth.js のあと)。タスク161: 口の形アニメ＋ルルの実演(チェックモード限定の試作版。camp.js の GS を使う)
 main += chant_js('assets/song/') + song_js() + pa_js()   # 宣言文ソング(タスク049): テーマ(ホテルのロビーの歌手イベント)。チャントはタイトルの曲(タスク050)で再生は chant.js だけ。ナイロビ(tour/)だけ
-main += _rd('crystal.js').replace('/*CRYSEN*/[]', json.dumps([window_data.DECL_SENT[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False)).replace('/*CRYSJP*/[]', json.dumps([window_data.DECL_SENT_JP[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False))   # 未来の声の水晶(試作・キング 2026-12-15): 宣言A(5文)。ナイロビ(tour/)だけ。声は端末の中だけ。声を作る部品は ../ptts/(pocket-tts-js, MIT)
+main += _rd('crystal.js').replace('/*CRYSJPT*/null', json.dumps(window_data.CRYS_JP_TEXT, ensure_ascii=False)).replace('/*CRYSLU*/null', json.dumps(window_data.CRYS_LU, ensure_ascii=False)).replace('/*CRYSEN*/[]', json.dumps([window_data.DECL_SENT[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False)).replace('/*CRYSJP*/[]', json.dumps([window_data.DECL_SENT_JP[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False))   # 未来の声の水晶(試作・キング 2026-12-15): 宣言A(5文)。ナイロビ(tour/)だけ。声は端末の中だけ。声を作る部品は ../ptts/(pocket-tts-js, MIT)
 main += _rd('crystal_cmp.js')   # 水晶の聞き比べ(チェックモード専用。window.__CHK が無ければ何もしない。入口は check.js の点検パネルだけ)
 main += _rd('stumble1221.js')   # 2026-12-21(羽田の短縮 候補3)
 main += _rd('wplane228.js')   # タスク228: 木の飛行機を拾う場面の絵(ゲートの絵の上に重ねる。ANIM.wp228)。ANIM と art.js のあと
@@ -2749,6 +2758,7 @@ o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)",
 o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'rovaniemi');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 o = onemap_patch(o, 'rovaniemi', dict(ORDER_GROUPS[OM_CODE['rovaniemi']]))   # タスク198
+o = rep(o, "\nvar phoQ", "\n" + _rd('mapfx1222.js') + "\nvar phoQ")   # 2026-12-22 マップ演出の試作(解放・スタンプ・出発ゲート・歩く2人)。キングの判定まではロヴァニエミのページだけ
 os.makedirs(os.path.join(ROOT, 'tour', 'rovaniemi'), exist_ok=True)
 o = citymap_patch(o, 'rovaniemi-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'rovaniemi', 'index.html'), 'w', encoding='utf-8').write(o)
@@ -3393,6 +3403,8 @@ _w = _w[:_i] + '/*TRIPJS-BEGIN*/' + _rd('trip.js') + _w[_j:]
 # 2026-12-17: 飛ぶ画面の移動音(離陸・巡航・着陸)。世界マップは Snd を持たないので、このページの ac()/sndOn() に つなぐ
 _i, _j = _w.index('/*MOVESND-BEGIN*/'), _w.index('/*MOVESND-END*/')
 _w = _w[:_i] + '/*MOVESND-BEGIN*/' + _rd('movesnd.js') + "\nvar MV241=makeMove241({ac:function(){return ac()},out:function(a){return a.destination},on:sndOn,vol:function(){return 1}});\n" + _w[_j:]
+_i, _j = _w.index('/*PKMAPJS-BEGIN*/'), _w.index('/*PKMAPJS-END*/')   # 2026-12-21夜: 次の国への演出(pocketmap.js の legFly)
+_w = _w[:_i] + '/*PKMAPJS-BEGIN*/' + pocketmap_js() + _w[_j:]
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*CHANTJS-BEGIN*/'), _w.index('/*CHANTJS-END*/')

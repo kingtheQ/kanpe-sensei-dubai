@@ -31,13 +31,16 @@ var AZV=(function(){
  A.isSage=function(sp){return sp==='sage'};
  A.SAGE_START_MS=10000;
  /* タスク223(キング指摘 2026-12-14): 羽田(日本)とチケット窓口のスタッフは日本語で話す。日本語の台詞(かな・漢字を含む行)は、日本語の Azure の声で読む。
-    声は絵の性別(speaker_gender.py が正本。ビルドが map.ja.g に入れる)で、女性=ja-JP-NanamiNeural(220 のタイトル説明と同じ)・男性=ja-JP-KeitaNeural。声名は ja223.py の1か所。
+    声は絵の性別(speaker_gender.py が正本。ビルドが map.ja.g に入れる)で、普通のスタッフは女性=Shiori・男性=Daichi、CA・アナウンス級は Nanami・Keita(2026-12-22 キング判定)。声名は ja223.py の1か所。
     ルル・賢者・キングの行は対象外(今までどおり)。日本語の行は、端末の機械の読み上げ(speechSynthesis)には絶対に落とさない: Azure が使えない・始まらないときは字幕だけで進む(222 の賢者と同じ sayQuiet)。 */
  A.JA_START_MS=8000;   /* 日本語の行が鳴りはじめるのを待つ時間(最初の1行は SDK・トークンの読み込みがある)。間に合わなければ字幕だけ */
  A.isJa=function(t){return /[\u3040-\u30ff\u3400-\u9fff]/.test(String(t==null?'':t))};
  A.jaLine=function(text,sp,who){
   if(who==='king'||who==='lulu'||sp==='lulu'||A.isSage(sp)||!A.isJa(text))return null;
-  var J=A.map.ja;if(!J||!J.f)return null;var g=(J.g||{})[sp];
+  var J=A.map.ja;if(!J||!J.f)return null;var g=(J.g||{})[sp],C=J.ca,tx=String(text);
+  /* 2026-12-22(キング判定): 普通のスタッフ=J.f/J.m(Shiori・Daichi)。CA・アナウンス級=J.ca(Nanami・Keita): J.cas の話者と、J.pa の言葉で始まる行(館内放送)だけ */
+  if(C&&C.f&&(J.pa||[]).some(function(w){return tx.indexOf(w)===0}))return {v:C.f,p:'',r:+J.r||1,ja:1};
+  if(C&&C.f&&(J.cas||[]).indexOf(sp)>=0)return {v:g==='m'?C.m:C.f,p:'',r:+J.r||1,ja:1};
   return {v:g==='m'?J.m:J.f,p:'',r:+J.r||1,ja:1}};   /* 2026-12-21: 日本語の台詞の基準の速さ(ja223.JA_RATE=1.15)。基準 .95 で呼ばれた行だけ置きかえる(A.rate) */   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
  /* 2026-12-21(キング決定): ルルの日本語は、羽田より前の案内の文(map.ja.luok)だけ。声は map.ja.lu(Aoi・速さ1.15・ピッチ+5%)。ほかの日本語の文は今までどおり字幕だけ */
  A.luJa=function(text){var J=A.map.ja;if(!J||!J.lu||!J.lu.v||!Array.isArray(J.luok)||J.luok.indexOf(String(text))<0)return null;return {v:J.lu.v,p:J.lu.p||'',r:+J.lu.r||1,ja:1,luja:1}};

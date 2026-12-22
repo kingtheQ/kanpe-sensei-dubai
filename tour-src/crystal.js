@@ -23,8 +23,13 @@ var CRYS=(function(){
  var TEXT=EN.join(' ');
  var IMP=function(u){return import(u)};   /* 声を作る部品の読みこみ(同じサイトの ../ptts/ だけ。恒常テストはここを作り物に差しかえる) */
  var LK=0,LET={busy:0},LOV=false,LSID=null,STORE=null,HAS={ja:false,fut:false},FUT=null,ST={ph:'idle',pct:0},LS=[],REC=null,NR=0,CUR=null,MK=0;
- var LU_PAPER='文章を、伝わるようにゆっくり声に出して読んでね。（声はこのスマホの中だけに記録されます）';   /* 日本語の宣言の画面でのルルの一言(夢の中も外も同じ。KING 2026-12-16) */
+ var LU_PAPER='文章を、伝わるようにゆっくり声に出して読んでね。（声はこのスマホの中だけに記録されます）';
+ /* 2026-12-21夜(キング「誓いと同じ英文を水晶でもう一度宣言させるのはくどい」): 水晶の場面は日本語の録音だけ。英語のビフォーは旅立ちの誓い(sage_decl)で DREC が残した声を使う。
+    日本語の録音の文は、英語・発音の豆知識に差しかえる予定(キングの判定待ち)。差しかえ口: window_data.CRYS_JP_TEXT(文の並び)・CRYS_LU(ルルの合いの手)。
+    None のあいだは今までの文(宣言Aの日本語5文・LU_PAPER)のまま。恒常テスト tour-src/tests/test_crystal1221.py */
+ var JPT=/*CRYSJPT*/null,LUT=/*CRYSLU*/null;if(JPT&&JPT.length)JP=JPT;if(LUT)LU_PAPER=LUT;   /* 日本語の宣言の画面でのルルの一言(夢の中も外も同じ。KING 2026-12-16) */
  var RULE_JP='「● 声を のこす」を押したら、上の5文を読んでね。25秒たつと、じどうで とまるよ。';
+ if(JPT&&JPT.length)RULE_JP='「● 声を のこす」を押したら、上の文を読んでね。25秒たつと、じどうで とまるよ。';
  function st(){try{if(!save.crys||typeof save.crys!=='object')save.crys={};return save.crys}catch(e){return {}}}
  function keep(){try{storeSave()}catch(e){}}
  function vol(){return Math.max(0,Math.min(1,(typeof PREF!=='undefined'&&PREF.voice!=null?PREF.voice:100)/100))}
@@ -233,34 +238,30 @@ var CRYS=(function(){
 
  /* ===== (1) 日本語の宣言を残す(3日目の夢で「ほしい」を選んだあと、その夢の中で。KING 2026-12-15 書き直し。
         前の版でオープニングに残した声があれば、それを使う) ===== */
- /* 日本語のあと「つぎは英語 ▶」: 窓口と同じ英語の宣言(win_decl。文ごとの声は 116 の DREC が端末に残す)を、
-    窓口と同じ見た目のまま、窓口の段を進めない写し(win_decl_crys。window.js の winAfter が crys の印を見て戻す)で通して、終わったら next へ(KING 実機 2026-12-15「つぎは英語で英語の宣言の録音画面に進むように」) */
- function declEn(next,bg){try{var d=DLG.win_decl;if(!d||typeof PBY==='undefined'||!PBY.ticket){next();return}
-   var c={},k;for(k in d)c[k]=d[k];c.crys=1;if(bg){c.bg=bg;c.intro='Zzz…'}DLG.win_decl_crys=c;
-   G.evCont=function(){next()};startVid(PBY.ticket,'win_decl_crys','win')}catch(e){next()}}
+ /* (2026-12-21夜) 日本語のあとの英語の宣言の写し(win_decl_crys・declEn)は外した。英語のビフォーは旅立ちの誓いの声(DREC) */
  function jpScene(next,opt){
   opt=opt||{};var sid=sceneOn(opt.bg||'tdesk','Lulu'),s=st(),clip=null;
-  function fin(en){drop();stopPlay();s.jd=1;keep();if(en&&opt.en)declEn(next,opt.bg==='dream'?'dream':null);else next()}
+  function fin(){drop();stopPlay();s.jd=1;keep();next()}   /* 2026-12-21夜: 日本語のあとの英語の宣言(declEn)はやめた。英語は旅立ちの誓いの声を使う */
   var D=!!opt.dream;
-  function ask(){clearPanel();lu(D?'水晶に、キングの声をあずけるんだって。宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。':'宣言は、日本語と英語で1回ずつ言うよ。まず日本語から。');
+  function ask(){clearPanel();lu(D?'水晶に、キングの声をあずけるんだって。日本語で1回読むよ。':'日本語で1回読むよ。');
    var b=box(),c=b[0];b[1].appendChild(el('span','','ひとつ、聞かせて'));
    c.appendChild(el('p','','16さい以上？'));c.appendChild(el('p','st','答えは このスマホの中にだけ のこります。'));
    var r=el('div','bs');r.appendChild(btn('はい',function(){s.age='y';keep();paper()}));r.appendChild(btn('いいえ',function(){s.age='n';keep();
-    clearPanel();lu(D?'じゃあ、水晶には賢者の声を入れてもらおう。':'じゃあ、英語の宣言だけにしよう。');later(1800,fin)},1));c.appendChild(r);panel.appendChild(c)}
+    clearPanel();lu(D?'じゃあ、水晶には賢者の声を入れてもらおう。':'じゃあ、日本語はやめておこう。');later(1800,fin)},1));c.appendChild(r);panel.appendChild(c)}
   function paper(){clearPanel();lu(LU_PAPER);
-   var b=box(),c=b[0];b[1].appendChild(el('span','','宣言 1/2　日本語 → つぎは英語'));c.className+=' cdecl';
+   var b=box(),c=b[0];b[1].appendChild(el('span','','水晶にあずける声(日本語)'));c.className+=' cdecl';
    var ol=el('ol','decl');JP.forEach(function(t){ol.appendChild(el('li','',t))});c.appendChild(ol);
    var stl=el('p',clip?'st':'rule',clip?'声が のこりました。':RULE_JP);c.appendChild(stl);
    var r=el('div','bs');c.appendChild(r);
    function idle(){r.textContent='';
     r.appendChild(btn(clip?'● もういちど':'● 声を のこす',start));
-    if(clip){r.appendChild(btn('▶ きく',function(){playClip(clip)},1));r.appendChild(btn('つぎは英語 ▶',function(){stopPlay();put('ja',clip,function(ok){if(ok){HAS.ja=true;HAS.fut=false;FUT=null;s.ok=0;keep();try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}}fin(1)})}))}
+    if(clip){r.appendChild(btn('▶ きく',function(){playClip(clip)},1));r.appendChild(btn('これで決まり ▶',function(){stopPlay();put('ja',clip,function(ok){if(ok){HAS.ja=true;HAS.fut=false;FUT=null;s.ok=0;keep();try{idb(function(db,close){var tx=db.transaction(STO,'readwrite');tx.objectStore(STO).delete('fut');tx.oncomplete=tx.onerror=tx.onabort=function(){close()}})}catch(e){}}fin()})}))}
     else r.appendChild(btn('あとにする',fin,1))}
    function start(){stopPlay();r.textContent='';stl.textContent='じゅんび中…';
     recStart(function(){if(G.sid!==sid){drop();return}var t0=Date.now();stl.textContent='';var tx=el('span','rec','● 0秒');stl.appendChild(tx);
       var iv=setInterval(function(){if(G.sid!==sid||!REC){clearInterval(iv);return}tx.textContent='● '+Math.floor((Date.now()-t0)/1000)+'秒'},300);
       r.textContent='';r.appendChild(btn('■ おわり',stop));},
-     function(){if(G.sid!==sid)return;stl.textContent=D?'マイクが使えないみたい。':'マイクが使えないみたい。英語の宣言へ進もう。';r.textContent='';r.appendChild(btn('つぎへ ▶',fin))},stop)}
+     function(){if(G.sid!==sid)return;stl.textContent='マイクが使えないみたい。';r.textContent='';r.appendChild(btn('つぎへ ▶',fin))},stop)}
    function stop(){recStop(function(c2){if(G.sid!==sid)return;if(c2&&c2.ms>1500)clip=c2;stl.textContent=clip?'声が のこりました。▶ で聞けます。':'うまく のこらなかった。もういちど押してね。';idle()})}
    idle();panel.appendChild(c)}
   if(s.age==='y')paper();else if(s.age==='n'&&!opt.force)fin();else ask()}
@@ -280,9 +281,22 @@ var CRYS=(function(){
  function cityKey(){try{return (typeof carlCity==='function'&&carlCity())||'-'}catch(e){return '-'}}
  function due(fromRoom){var s=st();if(dayNow(fromRoom)<3)return false;if(!s.got&&(!s.no||s.no!==cityKey()))return true;return broken()}
  function dreamGo(vid,L,after){
-  DLG[vid]={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:L,words:[],ev:1,auto:1,kind:'ev',dream:1};
+  /* 2026-12-22(fix1221 段階4で見つけた前からの不具合): 会話の組み立て(turnsOf)は「賢者の台詞＋キングの台詞」の組しか場面にしない。
+     ・賢者だけが話す夢(再チャレンジ dream_c245r)は場面が空になり、始めたとたんにページのエラーで止まっていた。
+     ・水晶をもらう夢(dream_c245)は、キングの「贈りもの？」のあとの賢者の台詞(水晶の説明)が飛ばされていた。
+     キングの台詞のあとに残った賢者の台詞は、夢の背景(縦長)のまま1つずつ(声＋字幕)流す。最後の台詞はパネル(after)が出すので流さない */
+  var k=-1;L.forEach(function(x,i){if(x&&x.y!==undefined)k=i});
+  var rest=L.slice(k+1,L.length-1);
+  function seq(){var sid=G.sid,i=0;
+   (function nx(){if(G.sid!==sid)return;if(i>=rest.length){after();return}
+    var x=rest[i++],ok=false,fw=function(){if(ok||G.sid!==sid)return;ok=true;later(500,nx)};
+    clearPanel();css();try{setMsgInstant(x.n,'Sage')}catch(e){}
+    var b=box(),c=b[0];b[1].appendChild(el('span','','未来の声の水晶'));c.appendChild(el('p','',x.jp||''));panel.appendChild(c);
+    try{say(x.n,.9,.8,fw,'sage')}catch(e){fw()}later(9000,fw)})()}
+  DLG[vid]={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:L,words:[],ev:1,auto:1,kind:'ev',dream:1};   /* lines は全部残す(場面になるのはキングの台詞までの組だけ) */
+  if(k<0){var go2=function(){sceneOn('dream','Sage');G.scene.vid=vid;seq()};try{dreamIn229(go2)}catch(e){go2()}return}
   var pl={id:'dream',name:'Dream',snd:'dream',tip:['Zzz…',''],v:[]};
-  G.evCont=function(){after()};
+  G.evCont=function(){seq()};
   try{dreamIn229(function(){startVid(pl,vid,'ev')})}catch(e){startVid(pl,vid,'ev')}}
  /* 夢の場面のまま、パネルに賢者の一言(英語＋日本語)とボタンだけ出す */
  function sagePanel(n,jp,title){clearPanel();css();try{setMsgInstant(n,'Sage')}catch(e){}try{say(n,.9,.8,null,'sage')}catch(e){}

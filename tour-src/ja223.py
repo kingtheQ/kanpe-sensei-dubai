@@ -25,8 +25,14 @@ KEEP_EN = {
     'hnd_sch_m05': '英語スクール(先生と英語で話す場所)',
     'hnd_les242': '英語スクールのレッスン(先生が絵カードで英語だけで教える。タスク242)',
 }
-# 日本語の声(Azure の日本語のニューラル音声)。女性は 220 のタイトル説明と同じ Nanami。男性は Keita。声名はここ1か所
-JA_VOICE = {'f': 'ja-JP-NanamiNeural', 'm': 'ja-JP-KeitaNeural'}
+# 日本語の声(Azure の日本語のニューラル音声)。声名はここ1か所。
+# 2026-12-22(キング判定・会話の厚みパック): Nanami はアナウンサー・CAのようにきちんとしすぎる。普通のスタッフは普通の人の声にする。
+#   普通のスタッフ(羽田の係員・チケット窓口の係員): 女性 Shiori・男性 Daichi(絵の性別)
+#   CA・アナウンス級: 女性 Nanami(Mayu も候補)・男性 Keita。JA_CA の話者と、JA_PA の言葉で始まる行(館内放送)だけ
+JA_VOICE = {'f': 'ja-JP-ShioriNeural', 'm': 'ja-JP-DaichiNeural'}
+JA_VOICE_CA = {'f': 'ja-JP-NanamiNeural', 'm': 'ja-JP-KeitaNeural'}
+JA_CA = []   # 日本語で話す CA・アナウンス級の話者ID(いまはなし。羽田の機内は外国の航空会社で英語)
+JA_PA = ['ご案内いたします']   # この言葉で始まる日本語の行は館内放送 → アナウンス級の女性の声(羽田の搭乗の場面の1行目)
 # 2026-12-21(キング決定): 日本語の台詞の基準の速さは 1.15(窓口の係員は Nanami のまま速く・Keita も同じ)。わざとゆっくり頼む所はそのまま
 JA_RATE = 1.15
 # 2026-12-21(キング決定): ルルが日本語で話すのは羽田より前の案内だけ(window_data.LULU_JA の文だけ)。声は Aoi・速さ1.15・ピッチ+5%(キングがサンプルで「ルルの声にぴったり」と判定)。
@@ -105,7 +111,7 @@ def payload(speakers):
         assert r, ('話者の性別の登録がない', sp)
         g[sp] = r[0]
     import window_data
-    return {'f': JA_VOICE['f'], 'm': JA_VOICE['m'], 'r': JA_RATE, 'g': g, 'lu': dict(LULU_JA_VOICE), 'luok': list(window_data.LULU_JA)}
+    return {'f': JA_VOICE['f'], 'm': JA_VOICE['m'], 'ca': dict(JA_VOICE_CA), 'cas': list(JA_CA), 'pa': list(JA_PA), 'r': JA_RATE, 'g': g, 'lu': dict(LULU_JA_VOICE), 'luok': list(window_data.LULU_JA)}
 
 
 def man_jp(num):

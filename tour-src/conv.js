@@ -4,7 +4,10 @@
       即答の線は WB(fastFrac)の1か所。時間切れ(LIMIT をこえても選ばない)は裏で記録するだけで、物語は止めない。
    2. 夢(dreamStart): 寝る場面(夜の1枚のあと)で、持ち越し(save.missed)の語が上位5語まで夢の会話に出る。3択にしない。
       自然に通じたら(発音が7割以上で、その語が言えていたら)持ち越しから外れる。通じなかった語は残す(会話は止めない)。 */
-var DREAMBANK=DREAMBANK_JSON,DREAMFB=DREAMFB_JSON,D229=DREAM229_JSON;
+var DREAMBANK=DREAMBANK_JSON,DREAMFB=DREAMFB_JSON,D229=DREAM229_JSON,TIP1221=DREAMTIP1221_JSON;
+/* 2026-12-21夜(キング決定): 英語・発音の豆知識は、1つの国で1回、賢者の夢で聞ける(賢者は英語・日本語は字幕)。文はキングが判定してから conv_data.DREAM_TIP1221 に入れる。
+   入っていない国では何も変わらない。聞いた国は save.tip1221 に残す。最初の夢(229)・水晶の夢(CRYS.take)の夜は出さない(1回の眠りに夢は1回) */
+function tip1221(){try{if(typeof TRIP==='undefined'||!TRIP.inTrip||!TRIP.inTrip())return null;var c=String(TRIP.here()),L=TIP1221&&TIP1221[c];if(!L||!L.length)return null;if(save.tip1221&&save.tip1221[c])return null;return {c:c,L:L}}catch(e){return null}}
 function forkWord(S,w){var ws=(S&&S.words)||[];for(var i=0;i<ws.length;i++)if(ws[i][0]===w)return ws[i];return [w,'','']}
 function forkNote(T,why,ms){var S=G.scene;((T.fork&&T.fork.tw)||[]).forEach(function(w){noteWord(forkWord(S,w),why,ms)})}
 function forkOpts(T){
@@ -83,10 +86,11 @@ function dreamStart(done,fromRoom){
  if(typeof CRYS!=='undefined'&&CRYS.take(done,fromRoom)){if(fromRoom)DREAMED=1;return}   /* 未来の声の水晶(試作): 3日目からの最初の夢は、賢者が水晶をくれる回。持ち越しの語は次の夢へ残る */
  var first=dreamFirst229();
  var seal=(typeof DREC!=='undefined'&&DREC.sealOn())?DREC.sealTake():null;   /* タスク116: 宣言の声が端末に残っていれば、最初の夢で賢者が「声を預かる」(1回だけ。説明はしない) */
- var ws=dreamWords();if(!ws.length&&!seal&&!first){done();return}
+ var ws=dreamWords(),tip=first?null:tip1221();if(!ws.length&&!seal&&!first&&!tip){done();return}
  if(fromRoom)DREAMED=1;
  if(first){try{save.dr229=1;if(typeof storeSave==='function')storeSave()}catch(e){}ws=[]}
  var lines=dreamLines229(seal,ws,first);
+ if(tip){lines=tip.L.map(function(l){return Object.assign({},l)}).concat(lines);try{if(!save.tip1221||typeof save.tip1221!=='object')save.tip1221={};save.tip1221[tip.c]=1;if(typeof storeSave==='function')storeSave()}catch(e){}}
  DLG.dream_1={who:'Sage',story:1,bg:'dream',sp:'dream',hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'Zzz…',lines:lines,
   words:ws.map(function(r){return [r[0],r[1],r[2]]}),ev:1,auto:1,kind:'ev',dream:1,first229:first?1:0};
  if(seal){DLG.dream_1.intro=DREC.SEALINTRO;DLG.dream_1.idelay=3400}
