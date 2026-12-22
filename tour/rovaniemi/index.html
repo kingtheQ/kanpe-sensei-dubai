@@ -9063,7 +9063,7 @@ var ARTPOS253={
   c.cz253=f}
  ART253SC=art253})();   /* 友達の場面(chat.js frArt)で写した設定にも使う */
 function artIdFor(S){var v=String(S&&S.vid||'');if(v==='rvn_ev_shop2')return'rsouv';return /^rvn_lobby[12]$/.test(v)?'rvnlobby':/^rvn_village[12]$/.test(v)?'rvillage':/^rvn_post[12]$/.test(v)?'rpostoffice':/^rvn_hotel[12]$/.test(v)?'rhotel':/^rvn_santa[12]$/.test(v)?'rsanta':/^rvn_checkin[12]$/.test(v)?'rchk':/^rvn_sec[12]$/.test(v)?'rsec':/^rvn_shop[12]$/.test(v)?'rshop':/^rvn_ahkio[12]$/.test(v)?'rahk':/^rvn_gate[12]$/.test(v)?'rgate':null}
-if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){return(S&&S.d&&S.d.dream&&ART.dream)?'dream':o(S)}})();   /* タスク229: 夢の場面(dream_1)は、どの都市のページでも夢の広間の絵 */
+if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var d=S&&S.d;if(d&&(d.dream||d.bg==='dream')&&ART.dream)return 'dream';if(d&&d.bg==='sage'&&ART.sage)return 'sage';return o(S)}})();   /* 2026-12-21夜(キング決定「賢者のシーンは全部縦長」): 夢の背景(bg dream)・賢者の広間(bg sage)の場面は、作り方(DLG の場面・水晶の場面 sceneOn・宣言の写し)にかかわらず同じ絵=縦長の全画面(sage1221.js)。前は水晶の日本語の録音(sceneOn)と夢の中の宣言(win_decl_crys)が横長のままだった */   /* タスク229: 夢の場面(dream_1)は、どの都市のページでも夢の広間の絵 */
 if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||''),m=Object.prototype.hasOwnProperty.call(MRCH,v)?MRCH[v]:'';return m&&ART[m]?m:o(S)}})();   /* 商人の場面だけ、上の mr_ の背景を返す(タスク124)。ほかは各都市の artIdFor のまま */
 function artImg(n){var i=ARTI[n];if(!i){i=ARTI[n]=new Image();i.onerror=function(){i.bad=1};i.src=ARTBASE+n}return i}
 function artShow(on){if(ARTSHOW===on)return;ARTSHOW=on;cv.hidden=!!on;cvA.hidden=!on}
