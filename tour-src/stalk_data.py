@@ -178,8 +178,6 @@ LULU_FREE = "You are getting good at this. Let's just chat!"
 LULU_AGAIN = "Let's say something new!"
 # 地元のカフェのあと、ルルが聞く(任意。やめてもマイナスにしない)
 ASK = dict(q="Shall we talk to someone here?", o=[('yes', "Let's say hello."), ('no', "Not today.")])
-# 地図の場所に2回目以降に来たとき、ルルが聞く(任意)
-LOOK = dict(q="We have been here before. What shall we do?", o=[('yes', "Let's look around."), ('no', "Same as last time.")])
 # 相手(知らない人)の話者。性別は speaker_gender.STRANGER(ドーハは同性=男性。キングの答え)
 def sp_of(code): return 'st_' + code
 WHO = 'Local'
@@ -275,7 +273,7 @@ def payload(page, scene_vids=None):
     for code in here:
         c[code] = dict(en=CITY[code], sp=sp_of(code), chat=dict((str(n), chat_vid(code, n)) for n in (2, 3, 4, 5)), ft=ft_vid(code), frm=FT_FROM,
                        base=cafe242_data.CAFE_BASE[code], k=kikkake_of(code), rv=stalk_trouble.revisits(code), rvb=stalk_trouble.bases(code))
-    return dict(c=c, ask=ASK, look=LOOK, types=TYPES, ft=dict(ms=FT_MS, turns=FT_TURNS, day=FT_PER_DAY),
+    return dict(c=c, ask=ASK, types=TYPES, ft=dict(ms=FT_MS, turns=FT_TURNS, day=FT_PER_DAY),
                 all=dict((cd, kikkake_of(cd)) for cd in CODES), city=CITY)
 
 

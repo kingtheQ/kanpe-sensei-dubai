@@ -228,9 +228,11 @@ for kk, v in SG.SPEAKER_ART.items():
 for kk in SG.SPEAKER_CODE:
     c = kk.split(':')[0]; codes[c] = codes.get(c, 0) + 1
 # 追加の直前(main c039a78)の数: (話者, 絵の種類, 声の性別の登録)
-BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': (6, 3, 7), 'hnl': (28, 19, 19), 'lis': (30, 30, 21), 'lon': (29, 29, 20),
+# 2026-12-22: 羽田の保安検査・出国審査は専用の絵が届き(e4d6162d)、性別は絵の登録(SPRITE_GENDER)から決まるので SPEAKER_CODE は 7→5。下で2人の性別が残っていることを確かめる
+BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': (6, 3, 5), 'hnl': (28, 19, 19), 'lis': (30, 30, 21), 'lon': (29, 29, 20),
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'sin': (30, 30, 20), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
-less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or cnt.get(c, 0) + codes.get(c, 0) < n[0] + n[2])   # 2026-12-22: 声だけ(SPEAKER_CODE)だった話者に絵が届いて SPEAKER_ART へ移るのは減ったことにしない(羽田の保安検査・出国審査の2人)。話者(絵あり)・絵の種類が減らず、合計(絵あり＋声だけ)が減っていなければよい
+assert all(SG.SPRITE_GENDER.get(SG.SPEAKER_ART.get(k)) for k in ('hnd:sec_n1', 'hnd:officer')), '羽田の2人の性別が無い'
+less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('9 ほかの都市の話者・絵・声の性別の登録数は前と同じか多い(減らさない)', not less, less)
 chk('9 バンコクの登録は 話者30→38・絵16→37(2026-12-21 素材パックの専用の絵24人ぶん。減っていない)・声の性別20→28', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 37, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
 chk('9 友達の話者(fr_*)は 26人のまま', sum(1 for kk in SG.SPEAKER_ART if kk.startswith('fr_')) == 26)
