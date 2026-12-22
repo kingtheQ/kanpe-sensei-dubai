@@ -2444,7 +2444,7 @@ def common(o, tz):
     o = rep(o, "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}\n\n/* ---------- マップ", "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}\n\n/* ---------- マップ")
     # ---- 新しい絵の場面を描く(art.js)。新しい絵でなければ今までの描き方 ----
     o = rep(o, "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(A0&&A0.bg)A0.bg(p0,S0);else",
-            "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
+            "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")   # 2026-12-22: 絵の場面を描いたあと、横から歩いて登場する人を重ねる(walkin1222.js。ARTframe は包まない)
     # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
     o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
     # ---- 自分の声のお手本(試作): お手本(sayD)は、端末に声パックがあれば自分の声。無ければ今までどおり(タスク114の端末の読み上げ) ----

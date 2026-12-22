@@ -37,7 +37,8 @@ var WK1222=(function(){
  function plan(c,A){
   var g=geom(c),hd,sw,shh;
   if(A.k==='walk'){var w=BY[A.who];hd=w.hd;sw=w.w;shh=w.h}else{hd=A.hd||140;sw=A.w||150;shh=A.h||0}
-  var z=Math.round(g.head*(A.k==='walk'?D.fit:D.fitfr)/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
+  var fit=(A.k==='walk'?D.fit:D.fitfr)*(g.back?D.dk:1);   /* ふたりが後ろ姿の場面は D.back px 奥に立つ → 奥の人を手前のキングより大きく見せない(タスク237・253: 60〜150px 奥は 0.85倍まで) */
+  var z=Math.round(g.head*fit/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
   var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
   var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
   function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+bw+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
@@ -60,7 +61,7 @@ var WK1222=(function(){
  function flipDraw(img,cx,by,h,flip){var w=Math.round(img.naturalWidth*h/img.naturalHeight),x=Math.round(cx-w/2),y=Math.round(by-h);
   ca.imageSmoothingEnabled=false;if(flip){ca.save();ca.translate(x+w,y);ca.scale(-1,1);ca.drawImage(img,0,0,w,h);ca.restore()}else ca.drawImage(img,x,y,w,h)}
  function draw(S){
-  var P=S&&S.wk1222;if(!P||P.t0==null)return;
+  var P=S&&S.wk1222;if(!P||P.t0==null||!S.d||!S.d.wk1222)return;
   var el=now()-P.t0,q=pose(P,el),img,h,flip=false,bob=0;
   if(P.k==='walk'){var w=BY[P.who];
    if(q.st==='front'){img=im(w.front);h=Math.round(img.naturalHeight*(P.z*w.hd/(w.fhd||w.hd)))}
@@ -128,7 +129,6 @@ var WK1222=(function(){
   return {text:text,fin:fin}}
  function init(){
   if(!D||typeof ARTframe!=='function'||typeof startScene!=='function')return;
-  var af0=ARTframe;ARTframe=function(S){var r=af0.apply(this,arguments);try{if(r&&S&&S.wk1222&&S.d&&S.d.wk1222)draw(S)}catch(e){}return r};
   var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;
    /* 地元のカフェの雑談・フリートークの相手(話者 st_<国>): 絵が無く声だけだった(いない人が話す形) → 同じ性別の人が歩いてきて話す */
    try{if(S&&S.d&&S.d.stalk&&D.st&&D.st[S.d.sp]&&!(S.d.wk1222&&S.d.wk1222.k!=='walk')){var wk=pick(D.st[S.d.sp]);preload(wk);S.d.wk1222={k:'walk',who:wk}}}catch(e){}
@@ -137,4 +137,4 @@ var WK1222=(function(){
   if(typeof typeText==='function'){var tt0=typeText;typeText=function(text){try{if(on())tyStart(String(text==null?'':text).length)}catch(e){}return tt0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(){try{if(on()&&G.phase==='opts'){tyStop();pik()}}catch(e){}return ep0.apply(this,arguments)}}
   setTimeout(function(){try{(typeof ARTWK1222!=='undefined'?ARTWK1222:[]).forEach(im)}catch(e){}},2500)}   /* 先読み(art.js の一覧) */
- return {init:init,ok:ok,geom:geom,strip:strip,pick:pick,plan:plan,pose:pose,preload:preload,meetMsg:meetMsg,on:on,log:function(){return LOG.slice()},_D:function(){return D},_snd:SND}})();
+ return {init:init,draw:draw,ok:ok,geom:geom,strip:strip,pick:pick,plan:plan,pose:pose,preload:preload,meetMsg:meetMsg,on:on,log:function(){return LOG.slice()},_D:function(){return D},_snd:SND}})();

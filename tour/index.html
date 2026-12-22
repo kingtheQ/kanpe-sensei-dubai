@@ -5801,7 +5801,7 @@ function frame(ts){
  wbSync();abSync();
  if(G.view==='scene'){var S0=G.scene,an0=S0&&S0.anim,A0=an0&&ANIM[an0.n],p0=an0?t-an0.t0:0;if(speaker&&spX>0)spX=Math.max(0,spX-dt*520);
   if(A0&&A0.tick)A0.tick(p0,S0);
-  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){requestAnimationFrame(frame);return}
+  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}
   if(A0&&A0.bg)A0.bg(p0,S0);else if(S0&&S0.ctx&&S0.ctx.bg&&BGS[S0.ctx.bg])BGS[S0.ctx.bg](S0.ctx,S0);else if(S0&&S0.tables){bgInside(S0.pl.id);drawTables(S0.tables,S0.pl.id)}else{bg();drawCrowd()}
   drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}
  requestAnimationFrame(frame)}
@@ -13687,7 +13687,7 @@ try{STALK.init()}catch(e){}
  * 位置: キングの外側(ルルと反対側)から入り、キングのとなりで止まる。ふたりが後ろ姿の場面は、足もとをふたりの D.back px 奥・端から D.near px 以上(タスク254の決まり)。
  * 端末には何も残さない。 */
 var WK1222=(function(){
- var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"near":150,"pad":16,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
+ var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"dk":0.85,"near":150,"pad":16,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
  (D&&D.w||[]).forEach(function(w){BY[w.k]=w});
  function now(){return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now()}
  function im(n){return artImg('npc/'+n+'.png')}
@@ -13713,7 +13713,8 @@ var WK1222=(function(){
  function plan(c,A){
   var g=geom(c),hd,sw,shh;
   if(A.k==='walk'){var w=BY[A.who];hd=w.hd;sw=w.w;shh=w.h}else{hd=A.hd||140;sw=A.w||150;shh=A.h||0}
-  var z=Math.round(g.head*(A.k==='walk'?D.fit:D.fitfr)/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
+  var fit=(A.k==='walk'?D.fit:D.fitfr)*(g.back?D.dk:1);   /* ふたりが後ろ姿の場面は D.back px 奥に立つ → 奥の人を手前のキングより大きく見せない(タスク237・253: 60〜150px 奥は 0.85倍まで) */
+  var z=Math.round(g.head*fit/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
   var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
   var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
   function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+bw+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
@@ -13736,7 +13737,7 @@ var WK1222=(function(){
  function flipDraw(img,cx,by,h,flip){var w=Math.round(img.naturalWidth*h/img.naturalHeight),x=Math.round(cx-w/2),y=Math.round(by-h);
   ca.imageSmoothingEnabled=false;if(flip){ca.save();ca.translate(x+w,y);ca.scale(-1,1);ca.drawImage(img,0,0,w,h);ca.restore()}else ca.drawImage(img,x,y,w,h)}
  function draw(S){
-  var P=S&&S.wk1222;if(!P||P.t0==null)return;
+  var P=S&&S.wk1222;if(!P||P.t0==null||!S.d||!S.d.wk1222)return;
   var el=now()-P.t0,q=pose(P,el),img,h,flip=false,bob=0;
   if(P.k==='walk'){var w=BY[P.who];
    if(q.st==='front'){img=im(w.front);h=Math.round(img.naturalHeight*(P.z*w.hd/(w.fhd||w.hd)))}
@@ -13804,7 +13805,6 @@ var WK1222=(function(){
   return {text:text,fin:fin}}
  function init(){
   if(!D||typeof ARTframe!=='function'||typeof startScene!=='function')return;
-  var af0=ARTframe;ARTframe=function(S){var r=af0.apply(this,arguments);try{if(r&&S&&S.wk1222&&S.d&&S.d.wk1222)draw(S)}catch(e){}return r};
   var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;
    /* 地元のカフェの雑談・フリートークの相手(話者 st_<国>): 絵が無く声だけだった(いない人が話す形) → 同じ性別の人が歩いてきて話す */
    try{if(S&&S.d&&S.d.stalk&&D.st&&D.st[S.d.sp]&&!(S.d.wk1222&&S.d.wk1222.k!=='walk')){var wk=pick(D.st[S.d.sp]);preload(wk);S.d.wk1222={k:'walk',who:wk}}}catch(e){}
@@ -13813,7 +13813,7 @@ var WK1222=(function(){
   if(typeof typeText==='function'){var tt0=typeText;typeText=function(text){try{if(on())tyStart(String(text==null?'':text).length)}catch(e){}return tt0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(){try{if(on()&&G.phase==='opts'){tyStop();pik()}}catch(e){}return ep0.apply(this,arguments)}}
   setTimeout(function(){try{(typeof ARTWK1222!=='undefined'?ARTWK1222:[]).forEach(im)}catch(e){}},2500)}   /* 先読み(art.js の一覧) */
- return {init:init,ok:ok,geom:geom,strip:strip,pick:pick,plan:plan,pose:pose,preload:preload,meetMsg:meetMsg,on:on,log:function(){return LOG.slice()},_D:function(){return D},_snd:SND}})();
+ return {init:init,draw:draw,ok:ok,geom:geom,strip:strip,pick:pick,plan:plan,pose:pose,preload:preload,meetMsg:meetMsg,on:on,log:function(){return LOG.slice()},_D:function(){return D},_snd:SND}})();
 
 try{WK1222.init()}catch(e){}
 /* ===== ルル呼び出しの出来事: 友達の再登場・知らない人の声かけ(キング 2026-12-20。データは enc1220_data.py) =====

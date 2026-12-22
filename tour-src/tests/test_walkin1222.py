@@ -114,7 +114,8 @@ with sync_playwright() as pw:
         if P:
             g = pg.evaluate("()=>{var c=__T.ART[__T.aid()],g=__T.WK.geom(c);return {head:g.head,kx:g.kx,lx:g.lx,by:g.by,back:g.back,npcS:JSON.stringify(c.dep?c.dep.npcS:c.npcS)}}")
             hd = P['z'] * W.HEAD
-            ok(abs(hd / g['head'] - W.FIT) < 0.02, 'C1 %s 知らない人: 通常サイズ(頭がキングの頭の %.3f 倍。巨大キャラにしない)' % (c, W.FIT), (hd, g['head']))
+            want = W.FIT * (W.DK if g['back'] else 1)
+            ok(abs(hd / g['head'] - want) < 0.02 and hd / g['head'] <= 1.12, 'C1 %s 知らない人: 通常サイズ(頭がキングの頭の %.2f 倍。奥に立つ場面は 0.85 倍して手前のキングより大きくしない。巨大キャラにしない)' % (c, want), (hd, g['head']))
             ok(g['npcS'] == '{}', 'C1 %s 知らない人: 場面の種類ごとの描き方では出さない(歩いてきた人だけが話し相手)' % c, g['npcS'])
             sg = 1 if g['kx'] >= g['lx'] else -1; kingside = (P['xs'] - g['kx']) * sg > 0; luluside = (g['lx'] - P['xs']) * sg > 0
             ok((kingside and abs(P['xs'] - g['kx']) <= 320) or (luluside and abs(P['xs'] - g['lx']) <= 320), 'C1 %s 知らない人: ふたりの外側(キングの側が先。場所が無い背景だけルルの側)・すぐ近くで止まる' % c, (P['xs'], g['kx'], g['lx']))
