@@ -397,11 +397,11 @@ def pa_clip(voice, text):
     return x / (rms(x) + 1e-12)
 
 
-def announce_layer(c, notes, step=0.55):
+def announce_layer(c, notes, step=0.55, key=None):
     """空港・駅の場内放送(タスク: 空港アナウンス)。1周に2回、チャイム → 現地語 → 英語(英語圏は英語だけ)。
     台本と声は pa_ann_data.ANN[音の名前]。置いた時刻は c.ann_spans に残す(測定とテストが使う)。
     声は espeak-ng で合成(pa_tts.py。録音・外部の音は使わない)。便名は実在しない数字だけの架空の便。"""
-    spec = PA.ANN[c.key]
+    spec = PA.ANN[key or c.key]   # key: 到着場面の音(arrival_*)は、その空港の音の台本をそのまま使う
     ann = c.z()
     ch = chime(notes, step)
     ch = ch / (rms(ch) + 1e-12)
@@ -469,6 +469,24 @@ def r_terminal(c, city, talkers=12, rt=1.8, extra=None):
     x.append((c.reverb(announce_layer(c, TERMINAL_CHIME[city]), rt * 1.3, 0.55), PA.LAYER_DB))
     if extra:
         x += extra
+    return mixdown(c, x)
+
+
+def r_arrival(c):
+    """到着場面の音(2026-12-22 キング決定): 人の密度に合ったざわめき＋現地語と英語の放送。数字は amb236_data.ARRIVAL"""
+    A = D.ARRIVAL[c.key]
+    rt = A['rt']
+    x = [(crowd(c, A['talkers'], rt, 0.65), A['crowd_db']), (c.bp(c.pink(), 60, 400), -12)]
+    if A['wheels']:
+        w = c.z()
+        for t in c.times(A['wheels']):
+            c.put(w, wheels(c.rng, c.rng.uniform(3.5, 6.0)), t)
+        x.append((c.reverb(w, rt * 0.6, 0.4), -10))
+    s = c.z()
+    for t in c.times(A['steps']):
+        walker(c, s, t, steps=c.rng.integers(8, 13), gap=A['gap'])
+    x.append((c.reverb(s, rt * 0.5, 0.5), -11))
+    x.append((c.reverb(announce_layer(c, TERMINAL_CHIME[A['city']], key=A['ann']), rt * 1.3, 0.55), A['ann_db']))
     return mixdown(c, x)
 
 
@@ -636,6 +654,7 @@ RECIPES = {
     'terminal_hnd': lambda c: r_terminal(c, 'hnd', 12, 2.0),
     'terminal_nbo': lambda c: r_terminal(c, 'nbo', 10, 1.5),
     'terminal_doh': lambda c: r_terminal(c, 'doh', 12, 3.0),
+    'arrival_doh': r_arrival,
     'terminal_rvn': lambda c: r_terminal(c, 'rvn', 4, 1.0),
     'terminal_ath': lambda c: r_terminal(c, 'ath', 10, 1.6),
     'terminal_rom': lambda c: r_terminal(c, 'rom', 11, 1.8),
@@ -821,6 +840,9 @@ def build(key):
     x = finish(c, x)
     path = encode(key, x, D.PAD)
     m = measure(key, path)
+    if key in D.ARRIVAL:   # 到着場面の音: 放送とざわめきの差も測って、音の記録(amb236_metrics.json)に残す
+        a = ann_measure(key, path, [{k: ([round(v, 2) for v in vv] if isinstance(vv, list) else (round(vv, 2) if isinstance(vv, float) else vv)) for k, vv in sp.items()} for sp in c.ann_spans])
+        m['ann_speech_db'] = a['speech_db']; m['ann_bed_db'] = a['bed_db']; m['ann_gain_db'] = None if a['bed_db'] is None else round(a['speech_db'] - a['bed_db'], 2)
     if key in PA.ANN:
         a = ann_measure(key, path, [{k: ([round(v, 2) for v in vv] if isinstance(vv, list) else (round(vv, 2) if isinstance(vv, float) else vv)) for k, vv in sp.items()} for sp in c.ann_spans])
         a['gain_db'] = None if a['bed_db'] is None else round(a['speech_db'] - a['bed_db'], 2)

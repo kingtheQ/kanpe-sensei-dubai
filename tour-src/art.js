@@ -1271,6 +1271,7 @@ function ARTframe(S,A0,dt){
   else if(wf253){kimg=im['king-walk-b'];ky=(Math.floor(t*1.6)%2?-BOB:0)+kbob240();var ki0=im['king-idle'],khs=Math.round((cf.kh||ki0.naturalHeight)*(ARTKHEAD[cast+'-king-idle']/ki0.naturalHeight)/(ARTKHEAD[cast+'-king-walk-b']/kimg.naturalHeight));artShadow(kx,B,shw*(cf.kh?cf.kh/ki0.naturalHeight:1));artSprH(kimg,kx,B+ky,khs,wf253>0);return}   /* タスク253: 横に立つ相手の方を向く(キングの横向きの絵は左向き。頭は正面と同じ大きさ) */
   else{kimg=im['king-idle'];ky=(Math.floor(t*1.6)%2?-BOB:0)+kbob240()}   /* タスク240: 文字だけの行を読むあいだ、キングも小さくゆれる */
   var kh=(walking&&(cf.walkH||(cf.big2?280:0)))||cf.kh;artShadow(kx,B,shw*(cf.kh?cf.kh/kimg.naturalHeight:1));if(kh)artSprH(kimg,kx,B+ky,kh,walking&&dir>0);else artSpr(kimg,kx,B+ky,walking&&dir>0)}});   /* 右へ歩くときは、元の左向きのコマを左右反転(左へ歩くときは元のまま) */
+ try{if(typeof ARR1222!=='undefined')ARR1222.push(id,cf,L,te)}catch(e){}   /* 2026-12-22: 到着場面の「その国の人の層」(arr1222.js。奥を横切る人・奥に立つ人。足もとの高さの順に重なる) */
  L.sort(function(a,b){return a.by-b.by});for(var li=0;li<L.length;li++)L[li].f();
  artOvl(cf,1,te);
  return true}
