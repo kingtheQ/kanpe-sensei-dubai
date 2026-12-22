@@ -36,7 +36,7 @@ K.scene('panella', 'パン屋の店員', 'mbag', 'm_shop', ('romtrain', 'm_shop'
           "Grazie! Arrivederci!", "グラツィエ！アリヴェデルチ！")],
         [("bread", "パン"), ("pastry", "お菓子"), ("fresh", "焼きたて"), ("breakfast", "朝ごはん"), ("delicious", "おいしい")], 'shop')
 
-K.scene('vergnano', 'コーヒーの店員', 'mbag', 'm_barista', ('romtrain', 'm_barista', 'romcafe'),
+K.scene('vergnano', 'コーヒーの店員', 'mbag', 'm_barista', 'rombar',
         '空港のコーヒーのカウンター。立ったままの人が、小さなカップを一気に飲んで、さっと出ていく。',
         [("Buongiorno. What would you like?",
           "ブォンジョルノ。何にしますか。",

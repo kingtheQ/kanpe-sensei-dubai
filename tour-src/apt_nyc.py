@@ -39,7 +39,7 @@ K.scene('airtrain', '案内の係員', 'nybag', 'n_bagst', 'nycbag',
           "Thanks! Goodbye!", "ありがとう！さようなら！")],
         [("AirTrain", "エアトレイン"), ("pay", "払う"), ("gate", "改札"), ("station", "駅"), ("subway", "地下鉄")], 'transit')
 
-K.scene('subway', '駅の案内係', 'nybag', 'n_cust', 'nyccust',
+K.scene('subway', '駅の案内係', 'nybag', 'n_cust', 'nyccust2',
         '到着ホールの案内の場所。壁に、地下鉄と鉄道の路線図がかかっている。',
         [("Hello. Can I help you?",
           "こんにちは。何かお手伝いしましょうか。",

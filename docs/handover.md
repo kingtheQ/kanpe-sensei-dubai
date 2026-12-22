@@ -1247,3 +1247,13 @@
 
 ## 2026-12-17 チューリッヒ人物19人を設置
 キング作成の完成素材19人を `tour-src/art/prep_zur_chars1217.py` で切り抜き・縮小して設置(元絵 `tour-src/art/zur1217-src/`)。人物だけ切り取り(机・券売機・手すり・椅子などを除去)、04 は座る椅子の一部つき。テスト `tour-src/tests/test_zur_chars1217.py`(97項目)・コンタクトシート `tour-src/tests/zur_chars_sheet.py`。報告 `docs/pm/deliverables/zur-chars-report-v1.md`。声の性別を絵に合わせて5人変更。生成ページは cmudict なしでビルドした状態。
+
+## 2026-12-22夜 ドーハ本番テストの直し4点
+報告 `docs/pm/deliverables/doha-play1222-report-v1.md`(一覧: `doha-play1222-fin-list.md`・`doha-play1222-size-list.md`・`doha-play1222-missing-art.md`)。
+- 締めの一言: 最後の番だけ、場面ごとの締め(`d.fin`)。表と決め方は `tour-src/fin1222_data.py`、画面側は `tour-src/fin1222.js`。新しい場面を足したら `test_fin1222.py` を回す(表に当たらない最後の台詞は `EXPLICIT` に1行)。
+- 大きさ: 立って話す相手の全身の上限は `art.js` の `ART1222`(同じ線1.1倍・60px奥は1.0倍・頭の下限0.8)。背景ごとの倍率は `ARTBG253`。床がせまい背景は `gap254`。
+- ルルの最後の一言: `tour-src/grow1222.js` の `grow1222Hold`・数字は `GROWHOLD`。テスト `test_luluhold1222.py`。
+- 足りない絵: 59種類＋10種類＋人物3人(一覧あり)。絵が届いたら、場面の絵の指定を足りない絵の一覧の順に入れ替える。
+- 全場面を写して測る道具(今回の作業用・リポジトリには入れていない): shots254.py と同じやり方で、場面ごとに人物の drawImage の位置と高さを記録して前後を比べた。
+- 判断待ち: 途中の番の相槌の硬い語／英語スクールの先生の全身の上限／お茶の店の場面を絵が届くまで出すか。
+

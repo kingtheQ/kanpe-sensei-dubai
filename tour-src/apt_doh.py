@@ -36,7 +36,7 @@ K.scene('karak', 'カラクの店員', 'dbag', 'd_bag', 'dbag',
           "Shukran! It smells wonderful.", "シュクラン！いい香りです。")],
         [("karak", "カラク"), ("tea", "お茶"), ("sweet", "甘い"), ("milk", "ミルク"), ("chapati", "チャパティ")], 'order')
 
-K.scene('sim', 'SIMのブースの係員', 'dbag', 'd_officer2', 'dbag',
+K.scene('sim', 'SIMのブースの係員', 'dsim', 'd_officer2', 'dsim3',
         '到着ホールのはしにある、SIMカードのブース。長いホールの向こうにも、同じブースが見える。',
         [("Hello. Do you need a SIM card?",
           "こんにちは。SIMカードが必要ですか。",
