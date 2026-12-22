@@ -11,6 +11,7 @@
 アルコールは入れない。値段・数字は出さない。確認元は docs/pm/deliverables/242-report-v1.md に書いた。
 """
 from window_data import star, OT, O
+from word_ipa_data import WORD_IPA
 
 # 都市コード → (ページ, 英語の都市名, 場面の頭)
 CITY = [
@@ -184,7 +185,7 @@ def payload(page):
     here = [c for c in CITY if c[1] == page]
     c = {}
     for (code, _p, en, _pre) in here:
-        c[code] = dict(en=en, les=lesson_vid(code), w=[[w, e] for (w, e, _f) in WORDS[code]],
+        c[code] = dict(en=en, les=lesson_vid(code), w=[[w, e, '/%s/' % WORD_IPA[w]] for (w, e, _f) in WORDS[code]],
                        cafe=dict((k, cafe_vid(code, k)) for k in ('', 'b', 'r')) if code in CAFE_BASE else None,
                        base=CAFE_BASE.get(code), top=city_topics(code))
     return dict(c=c, g=dict(q=GUIDE_Q, o=GUIDE, sleep=SLEEP_LINE), m=dict(q=MENU_Q, o=MENU, done=FREE_DONE),
