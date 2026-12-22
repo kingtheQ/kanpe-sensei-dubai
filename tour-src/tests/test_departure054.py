@@ -109,8 +109,8 @@ with sync_playwright() as pw:
     # (5) ラウンジ
     CEN = [(850, 222), (954, 222), (1058, 222)]; OFF = [0, 4, 8]
     # タスク084: 正面座り(sit-front・198px)。X=x-w/2, Y=by-198。hijab(576,720) dashiki(672,848) safari(545,952) maasai(1305,882) thobe(1051,938) backpacker(1380,950)
-    SIT = {'t-woman-hijab-sit-front.png': (524, 522), 't-man-dashiki-sit-front.png': (620, 650), 't-safari-sit-front.png': (489, 754),
-           't-maasai-sit-front.png': (1251, 684), 't-man-thobe-sit-front.png': (999, 740), 't-backpacker-sit-front.png': (1328, 752)}
+    # 直しパック 2026-12-22(キング実機「人が多く重なる」): 6人→4人(サファリ帽・トーブを外す)。ダシキの人はソファの右寄り(712,848)。大きさは素材のまま(104×198)
+    SIT = {'t-woman-hijab-sit-front.png': (524, 522), 't-man-dashiki-sit-front.png': (660, 650), 't-maasai-sit-front.png': (1251, 684), 't-backpacker-sit-front.png': (1328, 752)}
     for v in ('nbo_lounge1', 'nbo_lounge2'):
         start(p, v); okc = okt = True; seq = []
         for te in (0.2, 1.3, 2.4, 3.6, 5.7, 8.8, 11.5):
@@ -123,17 +123,15 @@ with sync_playwright() as pw:
         chk('ラウンジ %s: TV画面4コマが x826〜1082 / y348〜476 で2.5秒ごとに切り替え' % v, okt)
         fr, t_, te_ = at(p, 1.0); oks = True; det = []
         for n, (X, Y) in SIT.items():
-            if v == 'nbo_lounge2' and n == 't-man-dashiki-sit-front.png':   # タスク142: 話し相手の座る男性は×1.3(頭85→110)。位置は変わるので、描かれていることだけ確かめる
-                oks &= len(calls(fr, n)) >= 1; det.append(('dashiki', 'x1.3')); continue
             cs = calls(fr, n); w, h = isz(n); cut = round(h * .58)
             low = [c for c in cs if c[1] == cut]; up = [c for c in cs if c[1] == 0]
             ok1 = len(low) == 1 and low[0][4] == X and low[0][5] == Y + cut and low[0][5] + low[0][3] == Y + h and low[0][3] == h - cut     # 下半身まで全部(座面に足が着く所まで)
             ok2 = len(up) == 1 and up[0][4] == X and up[0][5] in (Y, Y - 3) and up[0][3] in (cut, cut + 3) and up[0][2] == w
             oks &= ok1 and ok2; det.append((n.split('-sit')[0][2:], X, Y))
-        chk('ラウンジ %s: 座る人6人が正本プレビューの位置に全身で(上半身だけでない)' % v, oks and len(SIT) == 6, det)   # (lounge2 の dashiki は描画の有無だけ)
+        chk('ラウンジ %s: 座る人4人が椅子の足の底の線に全身で(上半身だけでない・重ならない)' % v, oks and len(SIT) == 4, det)   # (lounge2 の dashiki は描画の有無だけ)
     fr, t_, te_ = at(p, 1.0)
     chk('ラウンジ: 丸ブースのマサイ男性だけ手前のテーブル(front-054)が下半身を隠す(正本と同じ)', len(calls(fr, 'nairobi-lounge-front-054.png')) == 1 and calls(fr, 'nairobi-lounge-front-054.png')[0][:2] == [1256, 667])
-    chk('ラウンジ(084): トーブの人の前に机だけの前面絵(lounge-front-thobe-table)が (0,0) に1枚', len(calls(fr, 'lounge-front-thobe-table.png')) == 1 and calls(fr, 'lounge-front-thobe-table.png')[0][:2] == [0, 0])
+    chk('ラウンジ(1222): トーブの人を外したので、机だけの前面絵(lounge-front-thobe-table)は描かない', not calls(fr, 'lounge-front-thobe-table.png'))
     chk('ラウンジ(084): 旧 sit-side は描かれない', not [c for c in fr if isinstance(c[0], str) and 'sit-side' in c[0]])
     # (6) ゲート
     for v in ('nbo_gate1', 'nbo_gate2'):

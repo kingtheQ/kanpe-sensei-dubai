@@ -232,12 +232,14 @@ d('nbo_lounge1','Pride Loungeの受付','lounge','lounge_staff','Pride Lounge �
 ("Welcome to the Pride Lounge. May I see your boarding pass?","Pride Loungeへようこそ。搭乗券を見せていただけますか。","*Here* *you* *are*.","どうぞ。"),
 ("Thank you. Please enjoy the lounge. Do you need Wi-Fi?","ありがとうございます。どうぞお楽しみください。Wi-Fiは必要ですか。","*Yes*, *please*. *What's* *the* *password*?","はい、お願いします。パスワードは何ですか。"),
 W.OT("It is on the card. Please connect to the lounge network.","カードに書いてあります。ラウンジのネットワークに接続してください。",[
-    W.O("drink","Where can I get a drink?","飲み物はどこでもらえますか。",card="飲み物",ico="🥤",
-        rep=("Sure. Let me show you.","もちろん。ご案内します。")),
-    W.O("food","Where can I get some food?","食べ物はどこでもらえますか。",card="食べ物",ico="🍽️",
-        rep=("Sure. Let me show you.","もちろん。ご案内します。"))],
+    # 直しパック 2026-12-22（キング実機）: 飲み物・食べ物は見れば分かるので聞かせない → その場で見ても分からないことを聞く（シャワーが使えるか／いつゲートへ向かうか）。
+    # Pride Lounge にシャワーがあり、使うときは受付に声をかける（空きしだい）: loungepair.com の Pride Lounge の案内（確認日 2026-12-22）
+    W.O("shower","Can I take a shower here?","ここでシャワーをあびられますか。",card="シャワー",ico="🚿",
+        rep=("Yes, you can. Please ask me first. I will check if a shower room is free.","はい、できます。先に私に声をかけてください。シャワー室が空いているか見ますね。")),
+    W.O("boarding","When should we leave for the gate?","いつゲートへ向かえばいいですか。",card="搭乗の時間",ico="🕐",
+        rep=("Good question. Please watch the screen. Leave when it shows boarding.","いい質問ですね。画面を見ていてください。搭乗の表示が出たら出発です。"))],
     cards=1, fork={'tw':['connect']}),
-("The bar is on the left. There is also food in the middle.","バーは左側です。中央には食事もあります。","*Great*. *Is* *there* *a* *quiet* *area*?","いいですね。静かな場所はありますか。"),
+("The bar is on the left, and the food is in the middle. Please help yourself.","バーは左側、食事は中央です。ご自由にどうぞ。","*Great*. *Is* *there* *a* *quiet* *area*?","いいですね。静かな場所はありますか。"),
 ("Yes, at the back. Please relax and enjoy.","はい、奥にあります。ゆっくりくつろいでください。","*Thank* *you* *very* *much*.","ありがとうございます。")],
 [("lounge","ラウンジ"),("password","パスワード"),("connect","接続する"),("quiet","静かな"),("relax","くつろぐ")],conv=1,flow2=1)
 d('nbo_lounge2','ラウンジの隣の席のお客さん','lounge','lounge_guest','ラウンジのソファ。隣のお客さんが笑顔であいさつしてくれた。',[

@@ -53,19 +53,28 @@ def add(D):
               rep=("Absolutely. Your flight is on time. Have a good trip!", "もちろん。便は定刻どおりです。よい旅を！"))])],
         fx='ring')
 
-    # d. 免税店のあと：ルルがいない。ルルの助けなしで言う。終わるとルルが布を持って走ってくる（005 #13）
+    # d. 免税店のあと：ルルが布を見にもどる → キングひとり。ルルの助けなしで言う。終わるとルルが布を持って走ってくる（005 #13）
+    #    直しパック 2026-12-22（キング実機）: 前は、始まったときからルルがいなくてヘルプも無く、いきなり「友だちを探している」話になっていた。
+    #    → 1番目に、ルルが「布をもう一度見てくる。ここで待ってて」と言って店にもどる番を足した（ルルがいない理由・「友だち」=ルルだと分かる）。
+    #    ヘルプが無いのは、ルルがいない2番目の番だけ（nh=1）。1番目と3番目はルルがいるのでヘルプが出る。
     ev(D, 'nbo_ev_d_lulu', 'Traveler', 'duty', 'ev_trav3', [
+        T("Oh! That colorful cloth! I want to see it one more time. Wait here, King. I will be right back!",
+          "あっ！あのカラフルな布！もう一度見たいな。ここで待ってて、キング。すぐもどるね！",
+          "OK, Lulu. I will wait here.", "わかった、ルル。ここで待ってるよ。",
+          rep=("Great! I will be quick!", "やった！すぐだからね！", 'Lulu')),
         OT("Excuse me. Are you looking for someone?", "すみません。どなたかをお探しですか。", [
             O('friend', "Yes. I am looking for my friend.", "はい。友だちを探しています。",
               rep=("Your friend? I saw her go back into the shop.", "お友だち？お店にもどっていくのを見ましたよ。")),
             O('seen', "Yes. Have you seen my friend?", "はい。友だちを見ませんでしたか。",
               rep=("She went back to look at the colorful cloth.", "カラフルな布を見にもどりましたよ。")),
             O('wait', "No, I am just waiting.", "いいえ、待っているだけです。",
-              rep=("Oh, I see. But look, your friend is coming!", "そうですか。でも見て、お友だちが来ましたよ！"))]),
+              rep=("Oh, I see. But look, your friend is coming!", "そうですか。でも見て、お友だちが来ましたよ！"))], nh=1),
         T("I'm back! Look, King! I found one more beautiful cloth!", "ただいま！見て、キング！もう1枚、すてきな布を見つけたよ！",
           "It is beautiful! Welcome back, Lulu.", "すてきだね！おかえり、ルル。")],
-        lvis=0, nohelp=1,
-        inter=[{'after': 0, 'anim': 'fade', 'ms': 1400, 'swapAt': 700, 'set': {'lvis': 1, 'sp': 'lulu', 'who': 'Lulu'}}])
+        # after=-1 は演出なしの「はじめの設定」(ctxAt は after<i の set を重ねる)。場面の登録(話者 ev_trav3・声の割り当て)は今までどおり Traveler のまま
+        inter=[{'after': -1, 'set': {'lvis': 1, 'sp': 'lulu', 'who': 'Lulu'}},
+               {'after': 0, 'anim': 'fade', 'ms': 1400, 'swapAt': 700, 'set': {'lvis': 0, 'sp': 'ev_trav3', 'who': 'Traveler'}},
+               {'after': 1, 'anim': 'fade', 'ms': 1400, 'swapAt': 700, 'set': {'lvis': 1, 'sp': 'lulu', 'who': 'Lulu'}}])
 
     # e. 搭乗ゲートへ向かう間：ゲート変更のアナウンス（005 #14。この区間の主役）
     ev(D, 'nbo_ev_e_gate', 'Announcement', 'gate', '', [

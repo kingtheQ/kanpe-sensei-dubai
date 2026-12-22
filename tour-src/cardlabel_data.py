@@ -58,7 +58,7 @@ nbo_java1:3 pay | card=Card | cash=Cash | mpesa=M-Pesa
 nbo_java2:3 ask | try=Try it | nyama=What is it?
 nbo_art1:2 order | juice=Juice | bread=Bread | both=Both
 nbo_art2:3 chat | saw=Giraffe | lion=Lion
-nbo_lounge1:2 ask | drink=Drink | food=Food
+nbo_lounge1:2 ask | shower=Shower | boarding=Boarding
 nbo_lounge2:2 chat | close=Up close | watched=Pictures
 nbo_duty1:3 shop | gift=Gift | plain=Plain
 nbo_duty2:3 shop | blue=Blue | red=Red | kikoi=Kikoi

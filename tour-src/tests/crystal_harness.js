@@ -150,7 +150,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   h.press(/とり出す/);await settle();
   out.shine=/水晶が光ってる！ できあがってるよ。/.test(h.ovText());out.luluDelete=/声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。/.test(h.ovText());
   out.openButtons=h.buttons().map(b=>b.textContent);out.aiLabel=/この声はAIで作りました/.test(h.ovText());out.credit=/CC BY 4\.0/.test(h.ovText());
-  const p0=h.played.length;h.press(/▶ 水晶をなでる/);await settle(20);out.playedFuture=h.played.slice(p0);out.afterPat=/キングの声だ…！/.test(h.ovText());
+  const p0=h.played.length;h.press(/▶ 水晶をなでる/);await settle(20);out.playedFuture=h.played.slice(p0);out.afterPat=/キングの声に聞こえる？|キングの声だ…！/.test(h.ovText());   /* 2026-12-22: 聞いたあとはルルの質問(作り直せる) */
   h.press(/水晶をしまう/);await settle();out.closed=!h.ov();out.bagFlag=h.save.crys.bag;
   h.C._tick();h.C._tick();await settle();out.bagOnce=!h.ov();out.takeAgain=h.C.take(()=>{},false);
   /* 5. ルルのポケット: なでる・水晶を消す(確認つき) */

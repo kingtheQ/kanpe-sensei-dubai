@@ -168,7 +168,7 @@ def chkP(m, c, v=''):
 
 
 chkP('P ①②の数字: 手本は1.3倍・目標は毎分150語', 'var STRETCH_T=1.3,PACE_T=150;' in src)
-chkP('P ①②は実験室の計算だけの部品(prepRef・paceOut)を使う', 'MV.prepRef(pcm,sr,STRETCH_T)' in src and 'MV.paceOut(MV.concat(ch),sr2,wordsN(),PACE_T)' in src)
+chkP('P ①②は実験室の計算だけの部品(prepRef・paceOut)を使う', 'MV.prepRef(pcm,sr,TU.st)' in src and 'MV.paceOut(MV.concat(ch),sr2,wordsN(),TU.pace)' in src and 'return {st:u.st||STRETCH_T,pace:u.pace||PACE_T}' in src)   # 2026-12-22: 作り直しで変えられるよう tune()(初期値は同じ 1.3倍・毎分150語)を通す
 chkP('P 手本を ①に通した声で作る(cloneVoice に渡すのは ref)', 'tts.cloneVoice(ref,{inputSampleRate:rr})' in src and 'tts.cloneVoice(pcm,' not in src)
 chkP('P core.js は同じサイトの ../lab/myvoice-en/core.js だけ(script 読みこみ。通信の呼び出しではない)', src.count("new URL('../lab/myvoice-en/core.js',location.href)") == 1 and "document.createElement('script')" in src)
 chkP('P 水晶の部分に import( は1つだけ(声を作る部品)', src.count('import(') == 1)
