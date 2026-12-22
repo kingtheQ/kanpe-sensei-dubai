@@ -154,6 +154,8 @@ with sync_playwright() as pw:
 base = json.load(open(os.path.join(HERE, 'people_counts_floor1218.json'), encoding='utf-8'))
 files = set(f[:-4] for f in os.listdir(NPC) if f.endswith('.png'))
 ok(all(n in files for n in W.sprite_names()), 'D1 歩きの絵 12枚が npc/ にある')
+art = open(os.path.join(SRC, 'art.js'), encoding='utf-8').read(); m = re.search(r"var ARTWK1222=\[([^\]]*)\]", art)
+ok(bool(m) and re.findall(r"'([^']+)'", m.group(1)) == W.sprite_names(), 'D3 art.js の歩きの絵の一覧(ARTWK1222)が、人の表(walk1222_data)と同じ')
 ok(all(a['png'] in files for L in E.TEMP_ART.values() for a in L), 'D2 今までの仮の絵(TEMP_ART)は消していない(保険として残す)')
 print('INFO npc/ の絵の数', len(files))
 print('NG %d' % len(fails) if fails else 'ALL OK'); sys.exit(1 if fails else 0)

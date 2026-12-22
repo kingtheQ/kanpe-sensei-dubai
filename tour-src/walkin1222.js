@@ -136,5 +136,5 @@ var WK1222=(function(){
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){hide(false);tyStop();return sm0.apply(this,arguments)}}
   if(typeof typeText==='function'){var tt0=typeText;typeText=function(text){try{if(on())tyStart(String(text==null?'':text).length)}catch(e){}return tt0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(){try{if(on()&&G.phase==='opts'){tyStop();pik()}}catch(e){}return ep0.apply(this,arguments)}}
-  setTimeout(function(){try{D.w.forEach(function(w){preload(w.k)})}catch(e){}},2500)}
+  setTimeout(function(){try{(typeof ARTWK1222!=='undefined'?ARTWK1222:[]).forEach(im)}catch(e){}},2500)}   /* 先読み(art.js の一覧) */
  return {init:init,ok:ok,geom:geom,strip:strip,pick:pick,plan:plan,pose:pose,preload:preload,meetMsg:meetMsg,on:on,log:function(){return LOG.slice()},_D:function(){return D},_snd:SND}})();
