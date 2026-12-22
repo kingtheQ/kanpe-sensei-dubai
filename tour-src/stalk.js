@@ -4,8 +4,8 @@
  *     1回目=何もしない / 2回目=ルル「Shall we talk to someone here?」→ きっかけ2択 / 3回目=3択 / 4回目=4択 /
  *     5回目から=知らない人とのフリートーク(3分・8往復・1日2回まで)。その日の3回目・声で話せないときは決まった台詞の雑談(<都市>_chat5)。
  *     「Not today.」を選んでも何も減らない。
- *  2. 地図の場所に2回目以降に来たとき、まだ見ていない再訪の会話(トラブル・食べ物)があれば、ルル「We have been here before. What shall we do?」
- *     ▶ Let's look around.(再訪の会話) ▶ Same as last time.(今までの場面)。1回目は今の本編のまま。
+ *  2. 地図の場所に2回目以降に来たとき、まだ見ていない再訪の会話(トラブル・食べ物)があれば、聞かずにそのままその会話に入る(キング 2026-12-22)。
+ *     見終わった場所は、いつもの場面。1回目は今の本編のまま。
  *  3. どれも寄り道(trip.js afterScene が素通し): 日付・お金・進み具合・都市のクリア・出発の条件に何も足さない=1回チェックインすればクリアのまま。
  *  4. きっかけ帳: 雑談で選んで言えたきっかけの一言がたまる、ルルのポケットの持ち物。型ごとに並べるだけ(点数・回数・「復習」の語は出さない)。
  *  - 選択肢は文字だけ見せて読み上げない。選んだ1文だけを読む(タスク240)。画面の会話は英語だけ。
@@ -64,16 +64,15 @@ var STALK=(function(){
  function free(){
   var S=G.scene;if(!S||!S.d||!S.d.stalk){finishScene();return}
   FT.startStranger({ms:D.ft.ms,turns:D.ft.turns},function(){finishScene()})}
- /* ---------- 2. 地図の場所に2回目以降に来たとき ---------- */
- var said={};   /* 「Same as last time.」を選んだ場所は、このページを開いているあいだは聞かない */
+ /* ---------- 2. 地図の場所に2回目以降に来たとき: まだ見ていない再訪の会話があれば、聞かずにそのまま入る(キング 2026-12-22) ---------- */
  function place(pl){
   try{
    if(!pl||!pl.v||!pl.v.length||pl.hub||pl.school||window.__STALK_OFF||G.view!=='map')return false;
    var code=here(),c=D.c[code];if(!c||!c.rv)return false;
-   var list=c.rv[pl.id];if(!list||said[pl.id])return false;
+   var list=c.rv[pl.id];if(!list)return false;
    var seen=0;pl.v.forEach(function(v){seen+=(save.seen&&save.seen[v])||0});if(seen<1)return false;   /* 1回目は今の本編のまま */
    var todo=list.filter(function(v){return !(save.seen&&save.seen[v])&&typeof DLG!=='undefined'&&DLG[v]});if(!todo.length)return false;
-   ask(D.look.q,D.look.o,function(k){if(k!=='yes'){said[pl.id]=1;startVid(pl,pickV(pl),null);return}startVid(pl,todo[0],'stalk')},AINOTE);
+   startVid(pl,todo[0],'stalk');
    return true}catch(e){return false}}
  /* ---------- 4. きっかけ帳 ---------- */
  function note(S0){

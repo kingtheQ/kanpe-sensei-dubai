@@ -286,11 +286,6 @@ var OM198=(function(){
    s.disc=E('circle',{cx:s.X,cy:s.Y,r:R,'class':'om-disc','stroke-width':(2.6*k).toFixed(1)},g);
    var ic=E('text',{x:s.X,y:s.Y,'class':'om-ico','font-size':(R*1.02).toFixed(1),'text-anchor':'middle','dominant-baseline':'central'},g);ic.textContent=s.p.ico||'•';s.ic=ic;
    s.lockG=E('g',{'class':'om-lock'},g);pix(s.lockG,LOCK,s.X+R*.45,s.Y-R*1.15,1.9*k);
-   s.stamp=E('g',{'class':'om-stamp',opacity:0},g);
-   var rot=((i*37)%24)-12;s.stamp.style.setProperty('--r',rot+'deg');
-   E('circle',{cx:s.X,cy:s.Y,r:R+4.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(3*k).toFixed(1),opacity:.92},s.stamp);
-   E('circle',{cx:s.X,cy:s.Y,r:R+1.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(1*k).toFixed(1),'stroke-dasharray':(2.5*k).toFixed(1)+' '+(2*k).toFixed(1),opacity:.85},s.stamp);
-   E('rect',{x:s.X-2.5*k,y:s.Y-R-8*k,width:5*k,height:5*k,fill:'#d23a2e',transform:'rotate(45 '+s.X+' '+(s.Y-R-5.5*k)+')'},s.stamp);
    /* 名前札は別の層(スポットの g の大きさ=丸だけ。押す所の中心が丸になる)。札を押してもそのスポット */
    var lg=E('g',{'class':'om-lbl','data-for':s.id},gLb);s.lead=E('line',{'class':'om-lead','stroke-width':(1.6*k).toFixed(1)},lg);s.lead.style.display='none';s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
    s.t=E('text',{'class':'om-txt','font-size':(PX.f*k).toFixed(1),'stroke-width':(3*k).toFixed(1)},lg);s.t.textContent=s.p.name;s.lg=lg;
@@ -389,14 +384,11 @@ var OM198=(function(){
   if(!st.spots.length)return;
   var S=states(),k=st.k,R=st.R;st.cur=S.cur;
   /* 2026-12-22 マップ演出の試作(キング「いつの間にか黄色」): 演出の部品(MAPFX1222。試作の都市のページだけ)があれば、前の見た目と比べて
-     新しく済んだ(スタンプ)・新しく光った(解放)・出発が開いた、を渡す。演出が終わるまでは前の見た目のまま(fxhold)にしておく。部品のないページは今までどおり */
+     新しく済んだ(光の道の出どころ)・新しく光った(解放)・出発が開いた、を渡す。演出が終わるまでは前の見た目のまま(fxhold)にしておく。部品のないページは今までどおり */
   var FX=fxo(),H=null;if(FX){try{var pi=st.pos?idx(st.pos):-1;FX.diff(st.m&&st.m.k,st.spots.map(function(s,i){var a=S.a[i];return {id:s.id,done:a.done,gw:S.glow.indexOf(i)>=0||(i===pi&&a.can),br:a.br}}));H=FX.hold()}catch(e){H=null}}
   st.spots.forEach(function(s,i){
    var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':'');   /* 214: cur=光る(行ける場所。いくつでも)。future=鍵で霞む */
    s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',a.lock?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
-   var was=st.done[s.id];st.done[s.id]=a.done;
-   s.stamp.setAttribute('opacity',a.done&&!(H&&H.s[s.id])?1:0);
-   if(a.done&&was===false&&!FX){s.stamp.classList.remove('hit');void s.stamp.getBBox();s.stamp.classList.add('hit');try{Snd.fx('pen')}catch(e){}}
    clear(s.glow);
    if(gl){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
   st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
@@ -605,7 +597,7 @@ var OM198=(function(){
   hub:hubId,edges:function(){return edgesOf(st.spots,hubId()).map(function(e){return {a:st.spots[e.a].id,b:st.spots[e.b].id,ride:e.ride,br:e.br,hub:e.hub,via:e.via,w:e.w}})},
   legs:function(f,t){var E=edgesOf(st.spots,hubId()),P=pathOf(E,idx(f),idx(t));return P?P.map(function(x){var e=E[x.e],a=x.rev?e.b:e.a,b=x.rev?e.a:e.b;return {a:st.spots[a].id,b:st.spots[b].id,ride:e.ride?rideFor(e.fs):''}}):null},   /* 239: 恒常テストが移動の道すじ(乗り物/歩き)を読む。2026-12-16: 乗り物は選んだ場面の乗り物(rideFor) */
   choose:function(id,vid){SEL[id]=vid},   /* 2026-12-16: 恒常テストが「乗り場でどの場面を選んだか」を決める(ふだんは startVid が記録する) */
-  spot:function(id){var i=idx(id),s=st.spots[i];return s?{id:s.id,X:s.X,Y:s.Y,R:st.R,k:st.k,g:s.g,lg:s.lg,plate:s.plate,disc:s.disc,stamp:s.stamp}:null},   /* 2026-12-22 演出の試作(mapfx1222.js)が読む */
+  spot:function(id){var i=idx(id),s=st.spots[i];return s?{id:s.id,X:s.X,Y:s.Y,R:st.R,k:st.k,g:s.g,lg:s.lg,plate:s.plate,disc:s.disc}:null},   /* 2026-12-22 演出の試作(mapfx1222.js)が読む */
   svg:function(){return st.svg},pos:function(){return st.pos},walking:function(){return st.walking},actors:function(){return st.king?{king:st.king.g,lulu:st.lulu.g}:null},repaint:function(){if(st.spots.length&&st.spots[0].g)paint()},
   roadPts:function(f,t){var i0=idx(f),i1=idx(t);if(i0<0||i1<0||i0===i1||!st.segs.length)return null;return route(i0,i1).map(function(q){return [q[0],q[1]]})},
   place:function(id){return PBY[id]||null},modePlaces:function(m){return ((MODES[m]&&MODES[m].p)||[]).map(function(p){return p.id})}};   /* 224: 恒常テスト(glow224_harness.js)が場所の場面と並び順を読む */

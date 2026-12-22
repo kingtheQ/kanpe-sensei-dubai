@@ -1,8 +1,8 @@
 /* ===== 2026-12-22 マップ演出の試作(キング「前よりスムーズ。ただドラクエ的なドキドキ感が足りない」「解放されたときの黄色が、いつの間にか黄色になっている」) =====
  * キングの判定まではロヴァニエミのページだけに入れる(build.py)。onemap.js(OM198)の地図の上に重ねる演出の部品。
- * 演出は4つ。どれも短く、画面のどこかをタップすればすぐ終わる(タップしたスポットにはそのまま入れる。押す回数は増えない)。
- *   1 スタンプ: 場面を終えて地図に戻ると、そのスポットに大きな赤いスタンプが上から落ちて「ドン」と押される(0.7秒)。インクの輪・ほこり・地図が少しゆれる。
- *   2 解放: 押したスタンプ(または2人のいる所)から、新しく行けるようになったスポットまで、道の上を光の玉が走り(0.45秒)、
+ * 2026-12-22 本番テストでキングが「赤い印はなくす」と決めた: スタンプの演出と赤い輪は出さない(済んだ場所は普通のアイコンのまま)。
+ * 演出は3つ。どれも短く、画面のどこかをタップすればすぐ終わる(タップしたスポットにはそのまま入れる。押す回数は増えない)。
+ *   2 解放: いま終えた場所(または2人のいる所)から、新しく行けるようになったスポットまで、道の上を光の玉が走り(0.45秒)、
  *          着いた所で「ピカーン」(白く光る→光の輪が2つ広がる→光の線→きらきら。0.9秒)。札がぽんと黄色に変わり、ルルが英語でひとこと(声つき)。
  *          演出が始まるまで、新しく光る場所は前の見た目のまま(いつの間にか黄色、をなくす)。
  *   3 出発ゲートが開く: 街の必須を終えて出発の最初の場所が開いたときだけ、解放の代わりに特別な演出(1.9秒)。光の柱・広がる光の輪3つ・回る光の線・紙ふぶき・ファンファーレ。
@@ -16,12 +16,12 @@
 var MAPFX1222=(function(){
  if(typeof OM198==='undefined'||!OM198)return null;
  var NS='http://www.w3.org/2000/svg';
- var DUR={stamp:700,hit:260,road:450,burst:900,gate:1900,line:2600,stag:140};
+ var DUR={road:450,burst:900,gate:1900,line:2600,stag:140};
  var LINES={
   one:['Look, King! A new place is open!','This way, King! It is shining!','Ooh, it is open now! Let\u2019s go!'],
   many:['Wow! Lots of places are open now!'],
   gate:['We did it, King! The gate is open!']};
- var prev=null,prevKey=null,Q=[],HOLD={g:{},s:{}},RUN=null,WAIT=null,lineN=0,LOG=[],DBG={paused:false};
+ var prev=null,prevKey=null,Q=[],HOLD={g:{}},RUN=null,WAIT=null,lineN=0,LOG=[],DBG={paused:false};
  (function(){if(document.getElementById('mapfx1222css'))return;var c=document.createElement('style');c.id='mapfx1222css';c.textContent=
   '#omap .fx-here{pointer-events:none}'+
   '#omap .fx-here .fx-bob{transform-box:fill-box;transform-origin:center;animation:fxbob 1.1s ease-in-out infinite}'+
@@ -55,10 +55,10 @@ var MAPFX1222=(function(){
    if(x.done&&!p.done)st.push(x.id);
    else if(x.gw&&!p.gw&&!x.done)un.push(x.id)});
   prev=cur;
-  if(!st.length&&!un.length)return;
+  if(!un.length)return;   /* 済んだだけ(新しく開いた所がない)なら演出はない */
   var gate=null;if(!depDone)un.forEach(function(id){if(!gate&&isDep(id))gate=id});
   Q.push({st:st,un:un,gate:gate});
-  st.forEach(function(id){HOLD.s[id]=1});un.forEach(function(id){HOLD.g[id]=1});
+  un.forEach(function(id){HOLD.g[id]=1});
   wait()}
  function hold(){return HOLD}
 
@@ -77,7 +77,7 @@ var MAPFX1222=(function(){
    if(!ready()){okT=0;return}
    if(!okT){okT=Date.now();return}
    if(Date.now()-okT>=220){clearInterval(WAIT);WAIT=null;start()}},60)}
- function release(){HOLD={g:{},s:{}};try{OM198.repaint()}catch(e){}}
+ function release(){HOLD={g:{}};try{OM198.repaint()}catch(e){}}
 
  /* ---------- 音(すべてコード。Snd.fxp の口から。音オフなら何もしない) ---------- */
  function snd(name,fn,len){LOG.push({name:name,len:len,at:RUN?RUN.e:0});
@@ -89,9 +89,6 @@ var MAPFX1222=(function(){
  var NB=null;
  function nz(AC,o,t,d,v,fr,type){if(!NB||NB.sampleRate!==AC.sampleRate){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var a=NB.getChannelData(0),s=7;for(var i=0;i<a.length;i++){s=(s*16807)%2147483647;a[i]=s/1073741823-1}}
   var b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=NB;f.type=type||'lowpass';f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(f);f.connect(g);g.connect(o);b.start(t);b.stop(t+d+.03)}
- /* スタンプ「ドン」: 低い太鼓(140→50Hz)＋紙を押す音(ローパスのノイズ)＋小さな2音。0.35秒 */
- function sStamp(){snd('stamp',function(AC,o,t){tn(AC,o,'sine',140,50,t,.26,.2);tn(AC,o,'triangle',220,90,t,.12,.06);nz(AC,o,t,.07,.09,900);
-  tn(AC,o,'square',587.33,0,t+.1,.07,.035);tn(AC,o,'square',880,0,t+.17,.16,.035)},.35)}
  /* 解放「ピロリロリーン」: 上がっていく4音(ソ・シ・レ・ソ、矩形波)＋1オクターブ下の三角波＋余韻。0.75秒 */
  function sOpen(){snd('open',function(AC,o,t){[783.99,987.77,1174.66,1567.98].forEach(function(f,i){tn(AC,o,'square',f,0,t+i*.075,.11,.04);tn(AC,o,'triangle',f/2,0,t+i*.075,.13,.05)});
   tn(AC,o,'sine',1567.98,0,t+.3,.45,.03,.02);tn(AC,o,'sine',2093,0,t+.34,.4,.015,.02)},.75)}
@@ -113,22 +110,6 @@ var MAPFX1222=(function(){
  function clamp(u){return Math.max(0,Math.min(1,u))}
  function plateScale(s,sc){var b=null;try{b=s.plate.getBBox()}catch(e){}if(!b||!s.lg)return;var cx=b.x+b.width/2,cy=b.y+b.height/2;
   if(sc===1)s.lg.removeAttribute('transform');else s.lg.setAttribute('transform','translate('+cx.toFixed(1)+' '+cy.toFixed(1)+') scale('+sc.toFixed(3)+') translate('+(-cx).toFixed(1)+' '+(-cy).toFixed(1)+')')}
- /* 1 スタンプ */
- function itStamp(id,t0){var s=OM198.spot(id);if(!s)return null;var g=null,R=s.R,k=s.k,dust=[];
-  return {kind:'stamp',id:id,t0:t0,dur:DUR.stamp,cues:[[0,function(){}],[DUR.hit,function(q){delete HOLD.s[id];OM198.repaint();if(!q)sStamp()}]],
-   draw:function(e){var L=layer();if(!L)return;if(!g){g=E('g',{'class':'fx-stamp'},L);
-     g.big=E('g',{},g);E('circle',{cx:0,cy:0,r:R+5*k,fill:'none',stroke:'#d23a2e','stroke-width':(3.5*k).toFixed(1)},g.big);E('circle',{cx:0,cy:0,r:R+1.5*k,fill:'none',stroke:'#d23a2e','stroke-width':(1.2*k).toFixed(1),'stroke-dasharray':(2.5*k).toFixed(1)+' '+(2*k).toFixed(1)},g.big);
-     E('rect',{x:-3*k,y:-R-10*k,width:6*k,height:6*k,fill:'#d23a2e',transform:'rotate(45 0 '+(-R-7*k)+')'},g.big);
-     g.ink=E('circle',{cx:0,cy:0,r:R+6*k,fill:'none',stroke:'#d23a2e'},g);
-     for(var i=0;i<8;i++){var a=i/8*Math.PI*2+.2;dust.push([E('rect',{width:3*k,height:3*k,fill:i%2?'#c9a46c':'#8a6a48'},g),Math.cos(a),Math.sin(a)])}}
-    g.setAttribute('transform','translate('+s.X.toFixed(1)+' '+s.Y.toFixed(1)+')');
-    var u=e/DUR.hit,rot=((id.length*37)%24)-12;
-    if(e<DUR.hit){var uu=ease(clamp(u));g.big.setAttribute('transform','rotate('+(rot-22*(1-uu)).toFixed(1)+') scale('+(2.8-1.8*uu).toFixed(3)+')');g.big.setAttribute('opacity',(.25+.75*uu).toFixed(2))}
-    else{var v=clamp((e-DUR.hit)/120);g.big.setAttribute('transform','rotate('+rot+')');g.big.setAttribute('opacity',(1-v).toFixed(2))}
-    var w=clamp((e-DUR.hit)/(DUR.stamp-DUR.hit));g.ink.setAttribute('opacity',e<DUR.hit?0:(.55*(1-w)).toFixed(2));g.ink.setAttribute('r',(R+6*k+12*k*ease(w)).toFixed(1));g.ink.setAttribute('stroke-width',(4*k*(1-w)+.5).toFixed(1));
-    dust.forEach(function(d){var dd=(R+6*k)+16*k*ease(w);d[0].setAttribute('x',(d[1]*dd-1.5*k).toFixed(1));d[0].setAttribute('y',(d[2]*dd-1.5*k).toFixed(1));d[0].setAttribute('opacity',e<DUR.hit?0:(1-w).toFixed(2))});
-    var m=OM198.svg();if(m){var sh=e>=DUR.hit&&e<DUR.hit+160?Math.round(3*(1-(e-DUR.hit)/160)*(Math.floor(e/40)%2?1:-1)):0;m.style.transform=sh?'translate('+sh+'px,'+(sh>0?1:0)+'px)':''}},
-   end:function(){if(g&&g.parentNode)g.parentNode.removeChild(g);g=null;var m=OM198.svg();if(m)m.style.transform=''}}}
  /* 2 道を走る光の玉 */
  function itRoad(from,to,t0){var a=OM198.spot(from),b=OM198.spot(to);if(!a||!b)return null;var pts=OM198.roadPts(from,to)||[[a.X,a.Y],[b.X,b.Y]],k=b.k,acc=[0],g=null;
   for(var i=1;i<pts.length;i++)acc.push(acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));var L0=acc[acc.length-1]||1;
@@ -184,8 +165,6 @@ var MAPFX1222=(function(){
  /* ---------- 並べて動かす ---------- */
  function plan(ev){
   var it=[],t=0;
-  ev.st.forEach(function(id,i){var x=itStamp(id,t+i*DUR.stag);if(x)it.push(x)});
-  if(ev.st.length)t+=DUR.stamp+(ev.st.length-1)*DUR.stag-120;
   var org=ev.st.length?ev.st[ev.st.length-1]:OM198.pos(),bt=null;
   var sg=ev.un.length>1?Math.min(DUR.stag,600/(ev.un.length-1)):0;   /* たくさん開いても、ずらすのは全部で0.6秒まで */
   ev.un.forEach(function(id,j){var tj=t+j*sg,g=id===ev.gate,r=org&&org!==id?itRoad(org,id,tj):null;if(r)it.push(r);var tb=tj+(r?DUR.road:0);if(bt===null)bt=tb;var b=itBurst(id,tb,g,j===0||g);if(b)it.push(b)});
@@ -193,7 +172,7 @@ var MAPFX1222=(function(){
   var tot=0;it.forEach(function(x){tot=Math.max(tot,x.t0+x.dur)});
   return {items:it,total:tot}}
  function merge(){var ev={st:[],un:[],gate:null};Q.forEach(function(q){q.st.forEach(function(x){if(ev.st.indexOf(x)<0)ev.st.push(x)});q.un.forEach(function(x){if(ev.un.indexOf(x)<0)ev.un.push(x)});if(q.gate&&!ev.gate)ev.gate=q.gate});Q=[];
-  ev.un=ev.un.filter(function(x){if(ev.st.indexOf(x)>=0||(prev&&prev[x]&&prev[x].done)){delete HOLD.g[x];return false}return true});   /* 光る前に済んだ所は、解放を出さずスタンプだけ */
+  ev.un=ev.un.filter(function(x){if(ev.st.indexOf(x)>=0||(prev&&prev[x]&&prev[x].done)){delete HOLD.g[x];return false}return true});   /* 光る前に済んだ所は、解放を出さない */
   if(ev.gate&&ev.un.indexOf(ev.gate)<0)ev.gate=null;
   if(ev.gate){ev.un.splice(ev.un.indexOf(ev.gate),1);ev.un.unshift(ev.gate)}   /* ゲートを先に(いちばん大事な所) */
   return ev}

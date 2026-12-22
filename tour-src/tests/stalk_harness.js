@@ -102,15 +102,17 @@ for(let i=0;i<3;i++){after(5);d=dlg('wait242');if(!d){out.ft.push({dialog:false}
  runUntil(()=>state().view==='scene'&&state().d,400);
  runUntil(()=>state().view==='map',6000);out.ft.push({scene:ev('(window.__svs||[]).slice(-1)[0]'),left:ev('STALK.ftLeft()')})}
 out.ftcalls=JSON.parse(ev('JSON.stringify(window.__ftcalls)')||'[]');out.ftstate=JSON.parse(ev('JSON.stringify(window.__ftst||null)')||'null');
-/* 地図の場所の再訪: 1回目は今のまま。2回目から「見て回る」→ 困りごとの場面 / 「前と同じ」→ 今の場面 */
+/* 地図の場所の再訪(キング 2026-12-22: 聞かずに直接): 1回目は今のまま。2回目から、まだ見ていない再訪の会話へそのまま入る。全部見たら、いつもの場面 */
 const rv=JSON.parse(ev('JSON.stringify(STALK._D().c["'+C+'"].rv)')||'{}');const pid=Object.keys(rv)[0];
-out.rv={pid,list:rv[pid]};
-if(pid){ev('showMap()');const pv=JSON.parse(ev('JSON.stringify(PBY["'+pid+'"].v)'));
+out.rv={pid,list:rv[pid],look:ev('"look" in STALK._D()'),visits:[]};
+if(pid){ev('showMap()');const pv=JSON.parse(ev('JSON.stringify(PBY["'+pid+'"].v)'));out.rv.pv=pv;
  ev('save.seen={};G.view="map"');out.rv.first=ev('STALK.place(PBY["'+pid+'"])');
- ev('showMap()');ev('save.seen["'+pv[0]+'"]=1');out.rv.second=ev('STALK.place(PBY["'+pid+'"])');d=dlg('wait242');out.rv.dialog=!!d;
- if(d){btnsIn(d).find(b=>b.getAttribute('data-stalk')==='yes').click();runUntil(()=>state().view==='scene'&&state().d,400);out.rv.scene=state().d;runUntil(()=>state().view==='map',6000)}
- ev('showMap()');out.rv.rvSeen=ev('save.seen["'+rv[pid][0]+'"]|0');ev('delete save.seen["'+rv[pid][0]+'"]');out.rv.third=ev('STALK.place(PBY["'+pid+'"])');d=dlg('wait242');if(d){btnsIn(d).find(b=>b.getAttribute('data-stalk')==='no').click();runUntil(()=>state().view==='scene'&&state().d,400);out.rv.sameScene=ev('(window.__svs||[]).slice(-1)[0]');out.rv.pv=pv;runUntil(()=>state().view==='map',6000)}
- ev('showMap()');out.rv.fourth=ev('STALK.place(PBY["'+pid+'"])')}
+ ev('save.seen["'+pv[0]+'"]=1');
+ for(let i=0;i<rv[pid].length;i++){ev('showMap()');const ret=ev('STALK.place(PBY["'+pid+'"])'),dialog=!!dlg('wait242');
+  runUntil(()=>state().view==='scene'&&state().d,400);const scene=state().d,fin=runUntil(()=>state().view==='map',6000);
+  out.rv.visits.push({ret,dialog,scene,fin,seen:ev('save.seen["'+rv[pid][i]+'"]|0')})}
+ ev('showMap()');out.rv.after=ev('STALK.place(PBY["'+pid+'"])');
+ ev('enterPlace("'+pid+'")');out.rv.afterDialog=!!dlg('wait242');runUntil(()=>state().view==='scene'&&state().d,400);out.rv.afterScene=ev('(window.__svs||[]).slice(-1)[0]');runUntil(()=>state().view==='map',6000)}
 /* きっかけ帳 */
 ev('STALK.book()');d=dlg('stalkBook');out.book={open:!!d,text:d?d.textContent:'',btns:d?btnsIn(d).length:0};
 out.pocket=!!ev('!!document.getElementById("stalkPocket")||!!document.getElementById("crysPocket")');

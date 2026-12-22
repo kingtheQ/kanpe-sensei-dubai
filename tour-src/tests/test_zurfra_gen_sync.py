@@ -36,7 +36,10 @@ uses = {}
 for k, n in re.findall(r"(\w+):\{n:'([^']+)'", art): uses.setdefault(k, set()).add(n)
 for k, n in re.findall(r"(\w+):'([^']+)'", art):
     if re.match(r'^(n\d|[wto]-|hall-)', n): uses.setdefault(k, set()).add(n)
-mism = [(key, n, sorted(uses[key.split(':', 1)[-1]])) for key, n in SG.SPEAKER_ART.items() if key.split(':', 1)[-1] in uses and n not in uses[key.split(':', 1)[-1]]]
+# 2026-12-22: 羽田の出国審査官は窓口の中の絵(hexit の booths。話者の名前のキーがない)で描く。そこに入っている絵は hnd:officer の分として数える
+booth = re.search(r"\n hexit:\{.*?booths:\[\{n:'([^']+)'", art, re.S)
+HND = {'hnd:officer': booth.group(1) if booth else None}
+mism = [(key, n, sorted(uses[key.split(':', 1)[-1]])) for key, n in SG.SPEAKER_ART.items() if key.split(':', 1)[-1] in uses and n not in uses[key.split(':', 1)[-1]] and HND.get(key) != n]
 chk('SPEAKER_ART(%d話者)の絵が art.js で使われている絵と同じ' % len(SG.SPEAKER_ART), not mism, mism[:5])
 # ---- (3) 置いた絵が使われている ----
 npc = os.listdir(os.path.join(ROOT, 'tour', 'assets', 'art', 'npc'))

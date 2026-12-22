@@ -280,8 +280,10 @@ for k, v in SG.SPEAKER_ART.items():
 for k in SG.SPEAKER_CODE:
     c = k.split(':')[0]; codes[c] = codes.get(c, 0) + 1
 # 増量の直前(main df155d0)の数: (話者, 絵の種類, 声の性別の登録)
-BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': (6, 3, 7), 'hnl': (28, 19, 19), 'lis': (30, 30, 21), 'lon': (29, 29, 20),
+# 2026-12-22: 羽田の保安検査・出国審査は専用の絵が届き(e4d6162d)、性別は絵の登録(SPRITE_GENDER)から決まるので SPEAKER_CODE は 7→5。下で2人の性別が残っていることを確かめる
+BEFORE = {'ath': (30, 25, 22), 'doh': (29, 20, 23), 'fra': (31, 31, 21), 'hnd': (6, 3, 5), 'hnl': (28, 19, 19), 'lis': (30, 30, 21), 'lon': (29, 29, 20),
           'nbo': (26, 26, 10), 'nyc': (30, 30, 21), 'rom': (32, 28, 26), 'rvn': (29, 27, 24), 'sin': (30, 16, 20), 'syd': (30, 30, 20), 'zur': (30, 30, 20)}
+assert all(SG.SPRITE_GENDER.get(SG.SPEAKER_ART.get(k)) for k in ('hnd:sec_n1', 'hnd:officer')), '羽田の2人の性別が無い'
 less = dict((c, (n, (cnt.get(c, 0), len(arts.get(c, ())), codes.get(c, 0)))) for c, n in BEFORE.items() if cnt.get(c, 0) < n[0] or len(arts.get(c, ())) < n[1] or codes.get(c, 0) < n[2])
 chk('10 ほかの都市の話者・絵・声の性別の登録数は増量前と同じか多い(減らさない)', not less, less)
 chk('10 バンコクの登録は 話者11→30・絵11→16・声の性別1→20(2026-12-20 パタヤの寄り道の7人と空港のバスの係1人を足して 38・16・28 → 2026-12-21 素材パックの専用の絵で 絵37)', (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')) == (38, 37, 28), (cnt.get('bkk'), len(arts.get('bkk', ())), codes.get('bkk')))
