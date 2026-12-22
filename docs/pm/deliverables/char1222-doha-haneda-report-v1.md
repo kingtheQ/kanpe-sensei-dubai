@@ -124,3 +124,7 @@
 | nbo_duty2 免税店 | お茶好き | We add milk and sugar. Lots of sugar! |
 | nbo_safari ガイド | 何度見ても好き | A lion, sleeping. I still love this. That is our safari! |
 変えていないもの: 機内の客室乗務員(CAの型どおりの言葉のまま)、館内放送・機長、割りこみの一部、店番の場面(nbo_ev_shop1)。
+
+## 追記 2026-12-22: ロヴァニエミ
+ロヴァニエミの台本は、もともと口数が少なく実のある話し方(「the north is slow. Be slow too.」など)で書かれていて、人物の色が出ていた。
+型どおりだった係員の6行だけを、短く・まっすぐな話し方に直した(保安検査「Jacket and bag in a tray, please.」、ゲート「Come back in summer. Then the sun does not sleep.」、空港の係員「Dress warm.」など)。長さ 2,008語 → 2,000語。単語5語はすべて残っている。

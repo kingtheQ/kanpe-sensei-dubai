@@ -1,0 +1,19 @@
+{
+ "_": "2026-12-22 ロヴァニエミの人物メモからの書き直し(試作)。npc=書き直した相手の台詞(番号は0始まりのターン)。test_rollout057_4 はここにある分を「整えた分」として扱う。",
+ "rvn_checkin1": {
+  "npc": {
+   "1": "Yes. Passports, please. Flying south today?"
+  }
+ },
+ "rvn_sec1": {
+  "npc": {
+   "0": "Good afternoon. Jacket and bag in a tray, please.",
+   "4": "All clear. Take your things. Good flight."
+  }
+ },
+ "rvn_gate1": {
+  "npc": {
+   "4": "Come back in summer. Then the sun does not sleep."
+  }
+ }
+}
