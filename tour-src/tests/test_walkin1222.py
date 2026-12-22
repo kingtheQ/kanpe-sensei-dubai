@@ -95,7 +95,7 @@ def check(tag, rec, walk=True):
     end = rec[-1]
     ok(end['st'] in ('stop', 'front') and end['x'] == P['xs'] and (not walk or end['f'] in (1, 3) or end['st'] == 'front'), '%s: キングのとなりで止まる(足を閉じたコマ)' % tag, end)
     ok(not end['hid'] and end['msg'] != '', '%s: 止まってから吹き出しが出る' % tag, end)
-    ok(6 <= P['xs'] - P['W'] / 2 and P['xs'] + P['W'] / 2 <= 1530, '%s: 止まった人が画面の中におさまる' % tag, P)
+    ok(6 <= P['xs'] - P['W'] * .38 and P['xs'] + P['W'] * .38 <= 1530, '%s: 止まった人が画面の中におさまる' % tag, P)
     return P
 srv = serve(ROOT); BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
@@ -116,7 +116,9 @@ with sync_playwright() as pw:
             hd = P['z'] * W.HEAD
             ok(abs(hd / g['head'] - W.FIT) < 0.02, 'C1 %s 知らない人: 通常サイズ(頭がキングの頭の %.3f 倍。巨大キャラにしない)' % (c, W.FIT), (hd, g['head']))
             ok(g['npcS'] == '{}', 'C1 %s 知らない人: 場面の種類ごとの描き方では出さない(歩いてきた人だけが話し相手)' % c, g['npcS'])
-            ok(abs(P['xs'] - g['kx']) <= 320 and (P['xs'] - g['kx']) * (g['kx'] - g['lx'] or 1) > 0, 'C1 %s 知らない人: キングの外側・キングのすぐ近くで止まる' % c, (P['xs'], g['kx'], g['lx']))
+            sg = 1 if g['kx'] >= g['lx'] else -1; kingside = (P['xs'] - g['kx']) * sg > 0; luluside = (g['lx'] - P['xs']) * sg > 0
+            ok((kingside and abs(P['xs'] - g['kx']) <= 320) or (luluside and abs(P['xs'] - g['lx']) <= 320), 'C1 %s 知らない人: ふたりの外側(キングの側が先。場所が無い背景だけルルの側)・すぐ近くで止まる' % c, (P['xs'], g['kx'], g['lx']))
+            if not kingside: print('INFO %s: キングの外側に場所が無く、ルルの外側に立った' % c)
             ok(pg.evaluate("()=>!document.querySelector('.carl,#carl,#wk1222m')&&__T.G.view==='scene'"), 'C1 %s 知らない人: 全画面のイベント表示ではない(ふつうの場面のまま)' % c)
         if page == 'doha':
             pg.wait_for_timeout(900); lg = pg.evaluate("()=>__T.WK.log()")

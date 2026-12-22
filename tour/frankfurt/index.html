@@ -10542,10 +10542,11 @@ var WK1222=(function(){
   if(A.k==='walk'){var w=BY[A.who];hd=w.hd;sw=w.w;shh=w.h}else{hd=A.hd||140;sw=A.w||150;shh=A.h||0}
   var z=Math.round(g.head*(A.k==='walk'?D.fit:D.fitfr)/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
   var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
-  function stopAt(sd){var edge=sd===side?g.kx:g.lx,ew=sd===side?g.kw:g.lw,d=Math.round(ew/2+W/2+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
+  var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
+  function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+bw+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
   var xs=stopAt(side);
-  if(xs+W/2>AWD-6||xs-W/2<6){side=-side;xs=stopAt(side)}
-  xs=Math.round(Math.max(6+W/2,Math.min(AWD-6-W/2,xs)));
+  if(xs+bw>AWD-6||xs-bw<6){side=-side;xs=stopAt(side)}   /* キングの外側に立つ場所が無い背景だけ、ルルの外側へ */
+  xs=Math.round(Math.max(6+bw,Math.min(AWD-6-bw,xs)));
   var P={k:A.k,who:A.who||'',png:A.png||'',z:z,W:W,H:H,side:side,xs:xs,by:by,back:g.back,n:0,ms:D.ms,step:0,off:0,dur:0,alt:A.alt||'',ahd:A.ahd||0};
   if(A.k==='walk'){
    var xo=side>0?AWD+Math.ceil(W/2)+4:-Math.ceil(W/2)-4,dist=Math.abs(xo-xs),step=Math.max(4,Math.round(D.step*H)),n=Math.ceil(dist/step),ms=D.ms;
