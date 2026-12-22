@@ -1911,6 +1911,7 @@ def school_patch(o, page, modes_of):
     import walk1222_data   # 2026-12-22: 知らない人・友達の「横から歩いて登場」(walkin1222.js)。ENC より先に入れる(ENC が WK1222 を使う)
     js += "\n" + _rd('walkin1222.js').replace('/*WK1222DATA*/null', json.dumps(walk1222_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{WK1222.init()}catch(e){}"   # ENC.init より先(場面の始まり・絵・文字・▶の入口に重ねる。ENC の差しこみが外側に来る)
     js += "\n" + _rd('enc1220.js').replace('/*ENCDATA*/null', json.dumps(enc1220_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{ENC.init()}catch(e){}"
+    js += "\n" + _rd('shop1221.js')   # 2026-12-21夜: ナイロビ市場の店番で、店の人の頼みのあとに気持ちの選択肢(日本語・文字だけ)
     if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
         o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('freetalk.css'))
     o = rep(o, "(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))", "(G.scene.d&&((G.scene.d.freetalk&&!G.scene.d.cafe242)||G.scene.d.camp78))")   # タスク242: 英会話カフェ(あいさつ・レッスン)では、紫色の聞き返しを残す(フリートークの最中は今までどおり出さない)
@@ -2166,7 +2167,7 @@ function paSay(text,rate,pitch,done){
 """
 import fr_data
 import conv_data, merchant_data
-EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False))
+EVJS += _rd('conv.js').replace('DREAMBANK_JSON', json.dumps(dict((k, [v[0], v[1], window_data.star(v[2]), v[3]]) for k, v in conv_data.DREAM.items()), ensure_ascii=False)).replace('DREAMFB_JSON', json.dumps(conv_data.FALLBACK, ensure_ascii=False)).replace('DREAM229_JSON', json.dumps({'first': conv_data.DREAM229_FIRST, 'open': conv_data.DREAM229_OPEN}, ensure_ascii=False)).replace('DREAMTIP1221_JSON', json.dumps(conv_data.DREAM_TIP1221, ensure_ascii=False))
 EVJS += _rd('ui197.js')   # タスク197: 設定・✕の位置・窓口の吹き出し1文ずつ
 EVJS += _rd('ui244.js').replace("/*MAP244SVG*/''", json.dumps(MAP244_SVG, ensure_ascii=False))   # タスク244: マップにもどるは地図の絵だけ・聞き返された単語を次の発音場面で発音記号つきで出す
 EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の手続きの間だけ。ホテルのロビー・賢者の広間には出さない
@@ -2537,7 +2538,7 @@ main += _rd('camp.js').replace('/*CAMPDATA*/null', J(camp_data.payload()))   # �
 main += _rd('rhythm.js')   # タスク155: 合宿リズムタップ(チェックモード限定のテスト版。camp.js の GS を使う)
 main += _rd('mouth.js') + _rd('overlay.js') + _rd('carl_theme.js') + _rd('carl.js')   # タスク167: カールおじさんの突然登場(161の練習を包む。mouth.js のあと)。タスク161: 口の形アニメ＋ルルの実演(チェックモード限定の試作版。camp.js の GS を使う)
 main += chant_js('assets/song/') + song_js() + pa_js()   # 宣言文ソング(タスク049): テーマ(ホテルのロビーの歌手イベント)。チャントはタイトルの曲(タスク050)で再生は chant.js だけ。ナイロビ(tour/)だけ
-main += _rd('crystal.js').replace('/*CRYSEN*/[]', json.dumps([window_data.DECL_SENT[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False)).replace('/*CRYSJP*/[]', json.dumps([window_data.DECL_SENT_JP[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False))   # 未来の声の水晶(試作・キング 2026-12-15): 宣言A(5文)。ナイロビ(tour/)だけ。声は端末の中だけ。声を作る部品は ../ptts/(pocket-tts-js, MIT)
+main += _rd('crystal.js').replace('/*CRYSJPT*/null', json.dumps(window_data.CRYS_JP_TEXT, ensure_ascii=False)).replace('/*CRYSLU*/null', json.dumps(window_data.CRYS_LU, ensure_ascii=False)).replace('/*CRYSEN*/[]', json.dumps([window_data.DECL_SENT[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False)).replace('/*CRYSJP*/[]', json.dumps([window_data.DECL_SENT_JP[i] for i in (0, 1, 6, 7, 8)], ensure_ascii=False))   # 未来の声の水晶(試作・キング 2026-12-15): 宣言A(5文)。ナイロビ(tour/)だけ。声は端末の中だけ。声を作る部品は ../ptts/(pocket-tts-js, MIT)
 main += _rd('crystal_cmp.js')   # 水晶の聞き比べ(チェックモード専用。window.__CHK が無ければ何もしない。入口は check.js の点検パネルだけ)
 main += _rd('stumble1221.js')   # 2026-12-21(羽田の短縮 候補3)
 main += _rd('wplane228.js')   # タスク228: 木の飛行機を拾う場面の絵(ゲートの絵の上に重ねる。ANIM.wp228)。ANIM と art.js のあと
@@ -3404,6 +3405,8 @@ _w = _w[:_i] + '/*TRIPJS-BEGIN*/' + _rd('trip.js') + _w[_j:]
 # 2026-12-17: 飛ぶ画面の移動音(離陸・巡航・着陸)。世界マップは Snd を持たないので、このページの ac()/sndOn() に つなぐ
 _i, _j = _w.index('/*MOVESND-BEGIN*/'), _w.index('/*MOVESND-END*/')
 _w = _w[:_i] + '/*MOVESND-BEGIN*/' + _rd('movesnd.js') + "\nvar MV241=makeMove241({ac:function(){return ac()},out:function(a){return a.destination},on:sndOn,vol:function(){return 1}});\n" + _w[_j:]
+_i, _j = _w.index('/*PKMAPJS-BEGIN*/'), _w.index('/*PKMAPJS-END*/')   # 2026-12-21夜: 次の国への演出(pocketmap.js の legFly)
+_w = _w[:_i] + '/*PKMAPJS-BEGIN*/' + pocketmap_js() + _w[_j:]
 open(os.path.join(ROOT, 'world', 'index.html'), 'w', encoding='utf-8').write(_w)
 _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 _i, _j = _w.index('/*CHANTJS-BEGIN*/'), _w.index('/*CHANTJS-END*/')
