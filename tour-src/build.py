@@ -108,6 +108,7 @@ for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS
 import ja223
 JA223_DONE = ja223.apply(dl)
 TOD_ROWS = tod_data.apply(dl)
+import fin1222_data; FIN1222 = fin1222_data.apply(dl)   # 2026-12-22夜: 会話の最後の、相手の締めの一言(人物とキングの最後の台詞から。硬い「Got it.」「Understood.」をやめる)
 J = lambda o: json.dumps(o, ensure_ascii=False)
 
 def place(id, name, snd, x, y, ico, tip, v, **kw):
@@ -2057,7 +2058,7 @@ SHARED = [
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
  ("setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)",
-  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());later(PR0?Math.max(W0?1300:2000,1900):W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)"),
+  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0?1300:2000,NX0)"),   # 2026-12-22夜: ルルの一言(PR0)は、声が終わってから少し置いて(またはタップで)次へ(grow1222.js の grow1222Hold)
  ("if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub')return;",
   "if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;"),
  # 英会話カフェの5分自由会話(タスク073): 自由会話の最中に ✕ を押したら、先生が「バイバイ」に返してから出る(それ以外は今までどおり、すぐ出る)
@@ -2172,6 +2173,7 @@ EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の�
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
 import grow1222_data
 EVJS += _rd('grow1222.js').replace('/*GROW1222*/null', json.dumps(grow1222_data.js(), ensure_ascii=False))   # 2026-12-22: キングの成長と気持ち・行動の選択・ルルの応援
+EVJS += _rd('fin1222.js')   # 2026-12-22夜: 会話の最後の、相手の締めの一言(場面ごとの d.fin)
 EVJS += r"""
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
    台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
@@ -2349,7 +2351,7 @@ def ja223_patches(o):
     """タスク223: 日本語で話す場面(ja=1)の聞き返し・相槌・耳学モード・ルルの合いの手(文字だけ)"""
     o = rep(o, "function npcTurn(){", _rd('ja223.js') + "\nfunction npcTurn(){")
     o = rep(o, "line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)]", "line=sl||(ja223On()?RETRYJA:RETRY)[Math.min(G.tries-1,RETRY.length-1)]")
-    o = rep(o, "var th=G.ack||(ackSkip()?'':pickAck());", "var th=ja223On()?ja223Ack():(G.ack||(ackSkip()?'':pickAck()));")
+    o = rep(o, "var th=G.ack||(ackSkip()?'':pickAck());", "var th=ja223On()?ja223Ack():(G.ack||(function(){var f1222=(typeof fin1222==='function')?fin1222():null;return f1222!=null?f1222:(ackSkip()?'':pickAck())})());")   # 2026-12-22夜: 最後の番は、場面ごとの締め(fin1222.js)
     o = rep(o, "function clarLine(heard){return CLAR_PRE+heard+'?'}", "function clarLine(heard){return ja223On()?ja223Clar(heard):CLAR_PRE+heard+'?'}")
     o = rep(o, " if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));\n msgText.appendChild(el('span','clw',heard+'?'))}",
             " if(ja223On()){msgText.appendChild(document.createTextNode('すみません、'));msgText.appendChild(el('span','clw',heard));msgText.appendChild(document.createTextNode(' ですか？'));return}\n"

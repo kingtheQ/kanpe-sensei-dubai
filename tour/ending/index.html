@@ -4405,7 +4405,7 @@ function advance(){
  if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:(D0.rep.who==='Lulu'?sayLulu:sayNpc))(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
- G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());later(PR0?Math.max(W0?1300:2000,1900):W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
+ G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0?1300:2000,NX0)}else npcTurn()})}
 function onPass(){
  var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
@@ -6792,13 +6792,41 @@ function grow1222Praise(){
   else{var c=[];GROW.praise.forEach(function(p,i){if(p[1]==='L'&&st<2)return;if(g.lp.indexOf(i)<0)c.push(i)});
    if(!c.length)c=GROW.praise.map(function(p,i){return i}).filter(function(i){return i!==g.lp[g.lp.length-1]});
    var k=c[Math.floor(Math.random()*c.length)];g.lp.push(k);while(g.lp.length>10)g.lp.shift();txt=GROW.praise[k][0]}
-  storeSave();spSay=true;sayLulu(txt,.95,G.scene.pitch,function(){spSay=false});return txt}catch(e){return null}}
+  storeSave();return txt}catch(e){return null}}
+/* 2026-12-22夜(キング実機「ルルの最後の一言が、言った瞬間に次の場面へ変わるので何と言ったか分からない」): ルルの一言は、文字を出したまま、声が終わってから少し置いて次へ進む。
+   ・文字: メッセージ枠に「Lulu」の札つきで出したまま(耳学モードでも出す。ルルが言う英文は文字と音を結びつける=087 と同じ)。右下に ▼(賢者の広間のルルの行と同じ印)。
+   ・声: クリアの音(約1.9秒)に重ならないよう、音が鳴りやむころ(GROWHOLD.pre)に言い始める。
+   ・次へ: 声が終わってから GROWHOLD.hold ミリ秒、かつ文字を出してから GROWHOLD.min ミリ秒たったら進む。メッセージ枠か場面の絵をタップしたら、すぐ進む(声は止める)。
+   ・保険: 声の終わりの合図が来ないときは GROWHOLD.max で進む(場面は止まらない)。数字はこの1か所。 */
+var GROWHOLD={pre:1300,hold:1100,min:2600,max:9000,guard:350};
+function grow1222Hold(txt,next){
+ var sid=G.sid,S=G.scene,t0=Date.now(),went=false,tm=0,hint=$m('tapHint'),box=$m('msg'),cvs=[$m('sceneA'),$m('scene')];
+ function off(){clearTimeout(tm);try{box.removeEventListener('click',tap);cvs.forEach(function(c){if(c)c.removeEventListener('click',tap)})}catch(e){}if(hint&&hint.textContent==='▼')hint.textContent=''}
+ function go(){if(went)return;went=true;off();if(G.sid!==sid||G.scene!==S||G.phase!=='clear')return;spSay=false;next()}
+ function tap(){if(Date.now()-t0<GROWHOLD.guard)return;if(G.sid===sid&&G.scene===S&&G.phase==='clear')stopSay();go()}
+ if(hint)hint.textContent='▼';
+ box.addEventListener('click',tap);cvs.forEach(function(c){if(c)c.addEventListener('click',tap)});
+ later(GROWHOLD.pre,function(){if(went)return;spSay=true;
+  sayLulu(txt,.95,S.pitch,function(){spSay=false;if(went||G.sid!==sid)return;later(Math.max(GROWHOLD.hold,GROWHOLD.min-(Date.now()-t0)),go)})});
+ tm=setTimeout(go,GROWHOLD.max)}
 (function(){try{var st=document.createElement('style');st.textContent=
  '.dqbox.feel1222 .dq.koko1222{border-color:#e8b33a;box-shadow:0 0 0 2px rgba(232,179,58,.55),0 0 14px rgba(232,179,58,.75);animation:koko1222 1.6s ease-in-out infinite}'
  +'.dqbox.feel1222 .dq.koko1222 .cur{color:#e8b33a}'
  +'@keyframes koko1222{0%,100%{box-shadow:0 0 0 2px rgba(232,179,58,.45),0 0 8px rgba(232,179,58,.5)}50%{box-shadow:0 0 0 2px rgba(232,179,58,.8),0 0 18px rgba(232,179,58,.95)}}'
  +'@media (prefers-reduced-motion:reduce){.dqbox.feel1222 .dq.koko1222{animation:none}}';
  document.head.appendChild(st)}catch(e){}})();
+/* ===== 2026-12-22夜(キング実機・ドーハ本番「砕けた会話のあとの締めの言葉が不自然」): 会話の最後の、相手の締めの一言 =====
+   前: 最後の番でも、共通の相槌(THANKS: Okay. / Got it. / Understood. / Very well. / Noted. …)から無作為に1つ。
+   後: 最後の番(その番に相手の一言 rep がないとき)は、場面ごとに決めた締め(d.fin。tour-src/fin1222_data.py が人物とキングの最後の台詞から決める)を言う。
+       d.fin が '' の場面は言わない(最後の相手がルル)。d.fin のない場面(その場で作る場面など)は、今までの相槌から硬い一言(FIN_STIFF)だけ外して選ぶ。
+   途中の番の相槌・言い直して通じたときの「Oh, close!」(G.ack)・羽田と窓口の日本語の相槌(ja223)は今までどおり。 */
+var FIN_STIFF=/^(?:got it|understood|very well|noted|certainly)\b/i;
+function fin1222(){
+ try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];
+  if(!S||G.camp||!T||G.ti!==S.turns.length-1||T.rep||(S.d&&S.d.camp78))return null;
+  var f=S.d&&S.d.fin;if(typeof f==='string')return f;
+  for(var i=0;i<8;i++){var a=pickAck();if(!FIN_STIFF.test(a))return a}
+  return 'Okay.'}catch(e){return null}}
 
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
    台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
