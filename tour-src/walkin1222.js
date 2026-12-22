@@ -41,7 +41,7 @@ var WK1222=(function(){
   var z=Math.round(g.head*fit/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
   var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
   var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
-  function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+bw+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
+  function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+W*.44+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
   var xs=stopAt(side);
   if(xs+bw>AWD-6||xs-bw<6){side=-side;xs=stopAt(side)}   /* キングの外側に立つ場所が無い背景だけ、ルルの外側へ */
   xs=Math.round(Math.max(6+bw,Math.min(AWD-6-bw,xs)));

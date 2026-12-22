@@ -13687,7 +13687,7 @@ try{STALK.init()}catch(e){}
  * 位置: キングの外側(ルルと反対側)から入り、キングのとなりで止まる。ふたりが後ろ姿の場面は、足もとをふたりの D.back px 奥・端から D.near px 以上(タスク254の決まり)。
  * 端末には何も残さない。 */
 var WK1222=(function(){
- var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"dk":0.85,"near":150,"pad":16,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
+ var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"dk":0.85,"near":150,"pad":34,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
  (D&&D.w||[]).forEach(function(w){BY[w.k]=w});
  function now(){return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now()}
  function im(n){return artImg('npc/'+n+'.png')}
@@ -13717,7 +13717,7 @@ var WK1222=(function(){
   var z=Math.round(g.head*fit/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
   var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
   var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
-  function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+bw+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
+  function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+W*.44+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
   var xs=stopAt(side);
   if(xs+bw>AWD-6||xs-bw<6){side=-side;xs=stopAt(side)}   /* キングの外側に立つ場所が無い背景だけ、ルルの外側へ */
   xs=Math.round(Math.max(6+bw,Math.min(AWD-6-bw,xs)));
