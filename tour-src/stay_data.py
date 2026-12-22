@@ -38,8 +38,8 @@ def add(D):
                   rep=("Great. The rhino cannot see well, but it hears very well.",
                        "いいですね。サイは目があまりよくありませんが、耳はとてもいいんです。"))],
                cards=1, fork={'tw': ['rhino']}),
-            ("Shh. Look in the grass. A lion, sleeping. That is our safari!",
-             "しーっ。草の中を見て。ライオンがねています。これがサファリです！",
+            ("Shh. Look in the grass. A lion, sleeping. I still love this. That is our safari!",
+             "しっ。草の中を見て。ライオンが寝ています。何度見ても好き。これがわたしたちのサファリ！",
              star("A real lion! He is so big. Asante sana!"), "本物のライオン！すごく大きい。ありがとう！"),
         ],
         words=[("giraffe", "キリン"), ("zebra", "シマウマ"), ("rhino", "サイ"), ("lion", "ライオン"), ("sleeping", "ねむっている")],
@@ -59,8 +59,8 @@ def add(D):
             ("And look at this wooden giraffe and this mask. Our family made them by hand.",
              "それから、この木のキリンとお面も見て。うちの家族が手で作ったんです。",
              star("They are beautiful. How much is the giraffe?"), "きれいですね。キリンはいくらですか。"),
-            OT("For you, my friend, a good price. Two thousand shillings.",
-               "あなたには、いい値段で。2000シリングです。", [
+            OT("For you, my friend, a special price. Only for you. Two thousand shillings.",
+               "あなたには、友よ、特別な値段。あなただけ。2000シリング。", [
                 O('cheaper', "That is a little expensive. Can you make it cheaper?", "ちょっと高いですね。もう少し安くなりますか。", card='値切る', ico='🪙',
                   rep=("Ah, you are smart! Okay, okay. One thousand five hundred shillings. Only for you.",
                        "おお、お上手ですね！わかりました。1500シリング。あなただけですよ。")),

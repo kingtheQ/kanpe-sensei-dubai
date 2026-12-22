@@ -99,7 +99,7 @@ def add(D):
             O('where', "Where can I buy one?", "どこで買えますか。",
               rep=("Over there. Just follow the signs.", "あちらです。案内に沿って進んでください。")),
             O('friend', "My friend has my card!", "友だちが私のカードを持っています！",
-              rep=("Your friend is already inside. Please come this way.", "お友だちはもう中にいますよ。こちらへどうぞ。"))])],
+              rep=("Your friend is already inside. She is waving. Please come this way.", "お友だちはもう中です。手をふっていますよ。こちらへどうぞ。"))])],
         fx='ding', lvis=0)
 
     # h. サファリのあと：餌やりの出来事（タスク193。186 判断待ち4 へのキング決定 2026-12-12）。「規則と誘惑と選択」。
@@ -161,7 +161,7 @@ def add(D):
     ev(D, 'doh_ev_f2_customs', 'Customs officer', 'dbag', 'd_officer2', [
         T("Sir. What is this long item?", "お客さま。この長いものは何ですか。",
           "It's a wooden giraffe. It's a souvenir.", "木のキリンです。おみやげです。"),
-        T("A giraffe. I see. Welcome to Qatar.", "キリン。なるほど。カタールへようこそ。",
+        T("A giraffe. ...I see. Welcome to Qatar.", "キリン。…なるほど。カタールへようこそ。",
           "Thank you. Have a good night!", "ありがとう。おやすみなさい！")],
         kind='short')
 
@@ -196,13 +196,13 @@ VARIANTS = [
     ('nbo_taxi1', 1, 'nbo_immig2',
      "Sure. Villa Rosa Kempinski? Nice choice. Please wait in this line. The next car is yours.", "かしこまりました。ヴィラ・ローザ・ケンピンスキー？いいですね。この列でお待ちください。次の車があなたたちのです。", None, None),
     ('nbo_sec2', 3, 'nbo_lounge2',
-     "Ah, a giraffe! Did you meet the real ones here? Very nice. No problem.", "ああ、キリンですね。こちらで本物には会えましたか。すてきです。問題ありません。",
+     "Ha! A giraffe! Did you meet the real ones here? Very nice. No problem.", "はは！キリン！本物には会えた？すてき。問題なし。",
      "Yes, we did! Can I close my bag?", "はい、会えました！かばんを閉めてもいいですか。"),
     ('doh_immig1', 1, 'nbo_checkin1',
-     "How long will you stay in Qatar? Two nights, yes?", "カタールにはどのくらい滞在しますか。2泊ですよね。",
+     "How long in Qatar? Two nights, yes?", "カタールに何日？2泊ですね。",
      "Yes. Two nights. Then we fly to Lapland.", "はい。2泊です。そのあとラップランドへ飛びます。"),
     ('doh_taxi', 1, 'doh_immig2',
-     "Souq Waqif, the old market? It takes about twenty minutes.", "スーク・ワキーフ、古い市場ですね。20分ほどです。", None, None),
+     "Souq Waqif. The old market. Mm. About twenty minutes.", "スーク・ワキーフ。古い市場。うん。20分くらい。", None, None),
     # 005 #7：入国で言った「2日」(2026-12-14 キングの決定: 1都市最大2日に合わせて3日→2日)が、運転手の口から返る（1行差しかえ）
     ('nbo_taxi2', 4, 'nbo_immig2',
      "Two days in Nairobi? Then you must see the giraffes. Sit back and enjoy the ride!", "ナイロビに2日？それならキリンを見なくちゃ。ゆったり座って、ドライブを楽しんで！", None, None),
@@ -212,7 +212,7 @@ VARIANTS = [
     ('nbo_bag1', 0, 'nbo_ev_b_leak',
      "Excuse me. The belt stopped for a while because of the rain. Is this the belt for our flight?", "すみません。雨でベルトがしばらく止まっていました。ここは私たちの便のベルトですか。", None, None),
     ('doh_bag2', 0, 'nbo_ev_f1_ribbon',
-     "Oh! You again! From the plane! I think this blue suitcase is mine.", "あっ！また会いましたね。飛行機の！この青いスーツケース、私のだと思います。", None, None),
+     "Oh! You again, from the plane! Sorry, sorry. This blue suitcase is mine, I think.", "あっ！また会った、飛行機の！ごめんなさい。この青いスーツケース、私のだと思う。", None, None),
 ]
 
 # ---- 置き場。at: enter=その場所に入るとき／after=その場所の場面が終わったとき／vid=その場面が始まるとき。

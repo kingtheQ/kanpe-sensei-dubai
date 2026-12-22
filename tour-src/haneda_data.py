@@ -21,109 +21,109 @@ def add(D):
 
     # ---- チェックイン(券ごとに航空会社がちがう) ----
     d('hnd_checkin_ow', 'Qatar Airwaysのチェックイン係', 'checkinQ', 'qr_checkin', '羽田空港の夜。Qatar Airwaysのカウンターで、係の人が笑顔で待っている。', [
-        ("Good evening. Welcome to Qatar Airways. Where are you flying tonight?", "こんばんは。カタール航空へようこそ。今夜はどちらへ？", "*We* *are* *flying* *to* *Doha*, *then* *Nairobi*.", "ドーハを通って、ナイロビへ行きます。"),
-        ("Passports, please. Do you have any bags to check in?", "パスポートをお願いします。預ける荷物はありますか。", "*Yes*. *One* *suitcase*, *please*.", "はい。スーツケースを1つお願いします。"),
-        OT("Please put it on the scale. Thank you. It is fine.", "はかりにのせてください。ありがとうございます。大丈夫です。", [
+        ("Good evening. Welcome to Qatar Airways. Where are you flying tonight?", "こんばんは。カタール航空です。本日はどちらまで？", "*We* *are* *flying* *to* *Doha*, *then* *Nairobi*.", "ドーハを通って、ナイロビへ行きます。"),
+        ("Passports, please. Do you have any bags to check in?", "パスポート、お預かりしますね。お預けのお荷物は？", "*Yes*. *One* *suitcase*, *please*.", "はい。スーツケースを1つお願いします。"),
+        OT("Please put it on the scale. Thank you. It is fine.", "では、こちらにのせてください。…はい、重さ大丈夫です。お席のご希望は？", [
             O('window', "Can I have a window seat?", "窓側の席をお願いできますか。", card='窓側', ico='🪟',
-              rep=("Yes, a window seat.", "はい、窓側です。")),
+              rep=("Yes, a window seat.", "窓側ですね。お取りしました。")),
             O('aisle', "Can I have an aisle seat, please?", "通路側の席をお願いできますか。", card='通路側', ico='🚶',
-              rep=("Yes, an aisle seat.", "はい、通路側です。"))],
+              rep=("Yes, an aisle seat.", "通路側ですね。お取りしました。"))],
            cards=1, fork={'tw': ['window seat']}),
-        ("Your flight leaves late tonight.", "便は今夜おそくに出発します。", "*What* *time* *does* *boarding* *start*?", "搭乗は何時からですか。"),
-        ("About forty minutes before. Here are your boarding passes. Have a good trip!", "出発の約40分前です。こちらが搭乗券です。よい旅を！", "*Thank* *you*. *See* *you* *later*!", "ありがとう。またあとで！")],
+        ("Your flight leaves late tonight.", "本日は、深夜の出発になりますね。", "*What* *time* *does* *boarding* *start*?", "搭乗は何時からですか。"),
+        ("About forty minutes before. Here are your boarding passes. Have a good trip!", "出発の40分前くらいからですね。こちら、搭乗券です。いってらっしゃいませ。", "*Thank* *you*. *See* *you* *later*!", "ありがとう。またあとで！")],
         [("check in", "チェックインする"), ("suitcase", "スーツケース"), ("window seat", "窓側の席"), ("boarding pass", "搭乗券"), ("tonight", "今夜")], conv=1, flow2=1)
     d('hnd_checkin_star', 'Turkish Airlinesのチェックイン係', 'checkinT', 'tk_checkin', '羽田空港の夜。Turkish Airlinesのカウンターで、係の人が手をあげている。', [
-        ("Good evening. Welcome to Turkish Airlines. Where are you flying tonight?", "こんばんは。ターキッシュ エアラインズへようこそ。今夜はどちらへ？", "*We* *are* *flying* *to* *Istanbul*, *then* *Nairobi*.", "イスタンブールを通って、ナイロビへ行きます。"),
-        ("Passports, please. Do you have any bags to check in?", "パスポートをお願いします。預ける荷物はありますか。", "*Yes*. *One* *suitcase*, *please*.", "はい。スーツケースを1つお願いします。"),
-        OT("Please put it on the scale. Thank you. It is fine.", "はかりにのせてください。ありがとうございます。大丈夫です。", [
+        ("Good evening. Welcome to Turkish Airlines. Where are you flying tonight?", "こんばんは。ターキッシュ エアラインズです。本日はどちらまで？", "*We* *are* *flying* *to* *Istanbul*, *then* *Nairobi*.", "イスタンブールを通って、ナイロビへ行きます。"),
+        ("Passports, please. Do you have any bags to check in?", "パスポート、お預かりしますね。お預けのお荷物は？", "*Yes*. *One* *suitcase*, *please*.", "はい。スーツケースを1つお願いします。"),
+        OT("Please put it on the scale. Thank you. It is fine.", "では、こちらにのせてください。…はい、重さ大丈夫です。お席のご希望は？", [
             O('window', "Can I have a window seat?", "窓側の席をお願いできますか。", card='窓側', ico='🪟',
-              rep=("Yes, a window seat.", "はい、窓側です。")),
+              rep=("Yes, a window seat.", "窓側ですね。お取りしました。")),
             O('aisle', "Can I have an aisle seat, please?", "通路側の席をお願いできますか。", card='通路側', ico='🚶',
-              rep=("Yes, an aisle seat.", "はい、通路側です。"))],
+              rep=("Yes, an aisle seat.", "通路側ですね。お取りしました。"))],
            cards=1, fork={'tw': ['window seat']}),
-        ("Your ticket starts tonight, and your trip can be ten days to one year.", "券は今夜から使います。旅は10日から1年までです。",   # タスク188: 決まり(10日〜1年)は、券を初めて使うここで初めて言う(window_data.RULE_JIT)
+        ("Your ticket starts tonight, and your trip can be ten days to one year.", "世界一周の券、今日からのご利用ですね。期間は10日から1年までになります。",   # タスク188: 決まり(10日〜1年)は、券を初めて使うここで初めて言う(window_data.RULE_JIT)
          "*What* *time* *does* *boarding* *start*?", "搭乗は何時からですか。"),
-        ("About forty minutes before. Here are your boarding passes. Have a good trip!", "出発の約40分前です。こちらが搭乗券です。よい旅を！", "*Thank* *you*. *See* *you* *later*!", "ありがとう。またあとで！")],
+        ("About forty minutes before. Here are your boarding passes. Have a good trip!", "出発の40分前くらいからですね。こちら、搭乗券です。いってらっしゃいませ。", "*Thank* *you*. *See* *you* *later*!", "ありがとう。またあとで！")],
         [("check in", "チェックインする"), ("suitcase", "スーツケース"), ("window seat", "窓側の席"), ("boarding pass", "搭乗券"), ("tonight", "今夜")], conv=1, flow2=1)
 
     # ---- 保安検査(券によらず1本) ----
-    d('hnd_sec', '保安検査の係員', 'security', 'sec_n1', '保安検査の列。係員がていねいに、ゆっくり案内している。', [
-        ("Next, please. Please put your bag on the belt.", "次の方どうぞ。かばんをベルトにのせてください。", "*Okay*. *Do* *I* *take* *out* *my* *laptop*?", "はい。ノートパソコンは出しますか。"),
-        ("Yes, please. Put it in a separate tray.", "はい、お願いします。べつのトレーに入れてください。", "*Here* *you* *are*. *What* *about* *my* *jacket*?", "どうぞ。上着はどうしますか。"),
-        OT("Jackets off, please. Do you have any liquids?", "上着はぬいでください。液体はお持ちですか。", [
+    d('hnd_sec', '保安検査の係員', 'security', 'sec_n1', '保安検査の列。係員が、手ぎわよく次々と案内している。', [
+        ("Next, please. Please put your bag on the belt.", "次の方どうぞー。かばんはこちらのベルトにお願いします。", "*Okay*. *Do* *I* *take* *out* *my* *laptop*?", "はい。ノートパソコンは出しますか。"),
+        ("Yes, please. Put it in a separate tray.", "はい、出してください。パソコンだけ別のトレーに。", "*Here* *you* *are*. *What* *about* *my* *jacket*?", "どうぞ。上着はどうしますか。"),
+        OT("Jackets off, please. Do you have any liquids?", "上着も脱いで、トレーにお願いします。液体物はお持ちですか？", [
             O('bottle', "Only a small bottle. It is empty.", "小さいボトルだけです。空です。", card='空のボトル', ico='🧴',
-              rep=("An empty bottle. Thank you.", "空のボトルですね。ありがとうございます。")),
+              rep=("An empty bottle. Thank you.", "空なら大丈夫です。どうぞ。")),
             O('none', "No, I have no liquids.", "いいえ、液体はありません。", card='液体なし', ico='🙅',
-              rep=("No liquids. Thank you.", "液体はなし。ありがとうございます。"))],
+              rep=("No liquids. Thank you.", "はい、ありがとうございます。"))],
            cards=1, fork={'tw': ['liquids']}),
         # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(ゲートを通って/こうですか)を削り、ゲートの案内は締めの台詞へ移した
-        ("That is fine. Please walk through the gate. Have a safe flight.", "大丈夫です。ゲートを通ってください。よい空の旅を。", "*Thank* *you*. *Good* *night*!", "ありがとう。おやすみなさい！")],
+        ("That is fine. Please walk through the gate. Have a safe flight.", "はい、ゲートどうぞ。…はい、大丈夫です。お気をつけて。", "*Thank* *you*. *Good* *night*!", "ありがとう。おやすみなさい！")],
         [("laptop", "ノートパソコン"), ("tray", "トレー"), ("jacket", "上着"), ("liquids", "液体"), ("empty", "空の")], conv=1, flow2=1)
 
     # ---- 出国審査(券によらず1本) ----
     d('hnd_exit', '出国審査の係官', 'immigH', 'officer', '出国審査の窓口。係官が、パスポートを受け取った。', [
         ("Passport and boarding pass, please.", "パスポートと搭乗券をお願いします。", "*Here* *you* *are*.", "どうぞ。"),
-        ("Thank you. Where are you going tonight?", "ありがとうございます。今夜はどちらへ？", "*We* *are* *going* *to* *Nairobi*, *in* *Kenya*.", "ケニアのナイロビへ行きます。"),
-        OT("Nairobi, nice. Is this a business trip?", "ナイロビですか、いいですね。お仕事ですか。", [
+        ("Thank you. Where are you going tonight?", "どちらまで行かれますか？", "*We* *are* *going* *to* *Nairobi*, *in* *Kenya*.", "ケニアのナイロビへ行きます。"),
+        OT("Nairobi, nice. Is this a business trip?", "ナイロビ…ケニアですね。お仕事で？", [
             O('world', "No. We are traveling around the world.", "いいえ。世界を旅しています。", card='世界一周', ico='🌏',
-              rep=("Around the world? Wow.", "世界一周？わあ。")),
+              rep=("Around the world? Wow.", "世界一周ですか。いいですね。")),
             O('vacation', "No. We are on vacation.", "いいえ。休暇で行きます。", card='休暇', ico='🏖️',
-              rep=("A vacation. Lovely.", "休暇ですね。すてきです。"))],
+              rep=("A vacation. Lovely.", "ご旅行ですね。"))],
            cards=1, fork={'tw': ['business trip']}),
         # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(カメラを見て/こうですか)を削った
-        ("Wonderful. All done. Enjoy your trip!", "すばらしい。終わりました。旅を楽しんで！", "*Thank* *you*. *Goodbye*!", "ありがとう。さようなら！")],
+        ("Wonderful. All done. Enjoy your trip!", "はい、どうぞ。お気をつけて。", "*Thank* *you*. *Goodbye*!", "ありがとう。さようなら！")],
         [("passport", "パスポート"), ("business trip", "出張"), ("around the world", "世界じゅうを"), ("camera", "カメラ"), ("enjoy", "楽しむ")], conv=1, flow2=1)
 
     # ---- 出発ゲート(背景は券で出し分け。ルルの拾い物=秘密イベントの下地: keep='hnd1') ----
     d('hnd_gate_ow', '出発ゲートの係員', 'hgateOW', 'gate_agent', '深夜の出発ゲート。大きな窓のむこうに、Qatar Airwaysの飛行機がとまっている。', [
-        ("Good evening. Is this your first time on Qatar Airways?", "こんばんは。カタール航空は、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Doha*?", "はい、はじめてです。ここはドーハ行きのゲートですか。"),
-        ("Yes, this is Gate 141. Boarding will start soon.", "はい、141番ゲートです。まもなく搭乗が始まります。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
-        OT("Certainly. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
+        ("Good evening. Is this your first time on Qatar Airways?", "こんばんは。カタール航空のご利用は、初めてですか？", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Doha*?", "はい、はじめてです。ここはドーハ行きのゲートですか。"),
+        ("Yes, this is Gate 141. Boarding will start soon.", "はい、こちら141番です。もうすぐ搭乗が始まりますね。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
+        OT("Certainly. Please sit on any bench.", "どうぞどうぞ。空いているところにおかけください。", [
             O('quiet', "It is very quiet tonight.", "今夜はとても静かですね。", card='静か', ico='🤫',
-              rep=("Yes, it is quiet at night.", "はい、夜は静かです。")),
+              rep=("Yes, it is quiet at night.", "この時間は静かですよね。")),
             O('sleepy', "I am a little sleepy.", "ちょっと眠いです。", card='眠い', ico='😴',
-              rep=("It is late, I know.", "おそいですからね。"))],
+              rep=("It is late, I know.", "遅い時間ですもんね。"))],
            cards=1, fork={'tw': ['bench']}),
         # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(おそい便です/機内で眠ります)を削った
-        ("Please wait here. I will call you when it is time.", "こちらでお待ちください。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
+        ("Please wait here. I will call you when it is time.", "では、こちらでお待ちください。時間になったらご案内しますね。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
         [("gate", "ゲート"), ("bench", "ベンチ"), ("quiet", "静かな"), ("late", "おそい"), ("asleep", "眠っている")], keep='hnd1', conv=1, flow2=1)
     d('hnd_gate_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', '深夜の出発ゲート。大きな窓のむこうに、Turkish Airlinesの飛行機がとまっている。', [
-        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズは、はじめてですか。", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Istanbul*?", "はい、はじめてです。ここはイスタンブール行きのゲートですか。"),
-        ("Yes, this is Gate 141. Boarding will start soon.", "はい、141番ゲートです。まもなく搭乗が始まります。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
-        OT("Certainly. Please sit on any bench.", "もちろん。どのベンチでもどうぞ。", [
+        ("Good evening. Is this your first time on Turkish Airlines?", "こんばんは。ターキッシュ エアラインズのご利用は、初めてですか？", "*Yes*, *it* *is*. *Is* *this* *the* *gate* *for* *Istanbul*?", "はい、はじめてです。ここはイスタンブール行きのゲートですか。"),
+        ("Yes, this is Gate 141. Boarding will start soon.", "はい、こちら141番です。もうすぐ搭乗が始まりますね。", "*Can* *we* *sit* *here* *and* *wait*?", "ここで座って待ってもいいですか。"),
+        OT("Certainly. Please sit on any bench.", "どうぞどうぞ。空いているところにおかけください。", [
             O('quiet', "It is very quiet tonight.", "今夜はとても静かですね。", card='静か', ico='🤫',
-              rep=("Yes, it is quiet at night.", "はい、夜は静かです。")),
+              rep=("Yes, it is quiet at night.", "この時間は静かですよね。")),
             O('sleepy', "I am a little sleepy.", "ちょっと眠いです。", card='眠い', ico='😴',
-              rep=("It is late, I know.", "おそいですからね。"))],
+              rep=("It is late, I know.", "遅い時間ですもんね。"))],
            cards=1, fork={'tw': ['bench']}),
         # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(おそい便です/機内で眠ります)を削った
-        ("Please wait here. I will call you when it is time.", "こちらでお待ちください。時間になったらお呼びします。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
+        ("Please wait here. I will call you when it is time.", "では、こちらでお待ちください。時間になったらご案内しますね。", "*Thank* *you*. *We* *will* *wait* *here*.", "ありがとう。ここで待っています。")],
         [("gate", "ゲート"), ("bench", "ベンチ"), ("quiet", "静かな"), ("late", "おそい"), ("asleep", "眠っている")], keep='hnd1', conv=1, flow2=1)
 
     # ---- 搭乗(同じゲート。ここで1区間めの券をちぎる) ----
     d('hnd_board_ow', '出発ゲートの係員', 'hgateOW', 'gate_agent2', 'アナウンスが流れた。搭乗がはじまる。', [
-        ("Attention, please. Flight to Doha is now boarding.", "お知らせします。ドーハ行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
-        ("May I see your boarding passes and passports?", "搭乗券とパスポートを見せていただけますか。", "*Here* *they* *are*.", "どうぞ。"),
-        OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。ブリッジを通って飛行機へどうぞ。", [
+        ("Attention, please. Flight to Doha is now boarding.", "ご案内いたします。ドーハ行き、ただいまより搭乗を開始いたします。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
+        ("May I see your boarding passes and passports?", "搭乗券とパスポート、拝見します。", "*Here* *they* *are*.", "どうぞ。"),
+        OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。そのまま、ブリッジをお進みください。", [
             O('length', "How long is the flight?", "フライトはどのくらいですか。", card='飛行時間', ico='⏱️',
-              rep=("More than twelve hours.", "12時間より少し長いです。")),
+              rep=("More than twelve hours.", "12時間ちょっと、ですね。")),
             O('sleep', "Can we sleep on the plane?", "機内で眠れますか。", card='眠れる？', ico='😴',
-              rep=("Of course you can.", "もちろん眠れますよ。"))],
+              rep=("Of course you can.", "ええ、ゆっくり眠れますよ。"))],
            cards=1, fork={'tw': ['bridge']}),
         # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(長いフライトです/ありがとうございました)を削り、「ゆっくり休んで」は締めの台詞へ移した
-        ("It is a long flight, so please get some rest. Have a safe flight!", "長いフライトです。ゆっくり休んでください。よい空の旅を！", "*Thank* *you*. *Goodbye*, *Tokyo*!", "ありがとう。さよなら、東京！")],
+        ("It is a long flight, so please get some rest. Have a safe flight!", "長旅ですね。どうぞ、いってらっしゃいませ。", "*Thank* *you*. *Goodbye*, *Tokyo*!", "ありがとう。さよなら、東京！")],
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
     d('hnd_board_star', '出発ゲートの係員', 'hgateST', 'gate_agent2', 'アナウンスが流れた。搭乗がはじまる。', [
-        ("Attention, please. Flight to Istanbul is now boarding.", "お知らせします。イスタンブール行きの搭乗がはじまりました。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
-        ("May I see your boarding passes and passports?", "搭乗券とパスポートを見せていただけますか。", "*Here* *they* *are*.", "どうぞ。"),
-        OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。ブリッジを通って飛行機へどうぞ。", [
+        ("Attention, please. Flight to Istanbul is now boarding.", "ご案内いたします。イスタンブール行き、ただいまより搭乗を開始いたします。", "*Excuse* *me*. *Can* *we* *board* *now*?", "すみません。いま乗れますか。"),
+        ("May I see your boarding passes and passports?", "搭乗券とパスポート、拝見します。", "*Here* *they* *are*.", "どうぞ。"),
+        OT("Thank you. Please go down the bridge to the plane.", "ありがとうございます。そのまま、ブリッジをお進みください。", [
             O('length', "How long is the flight?", "フライトはどのくらいですか。", card='飛行時間', ico='⏱️',
-              rep=("More than twelve hours.", "12時間より少し長いです。")),
+              rep=("More than twelve hours.", "12時間ちょっと、ですね。")),
             O('sleep', "Can we sleep on the plane?", "機内で眠れますか。", card='眠れる？', ico='😴',
-              rep=("Of course you can.", "もちろん眠れますよ。"))],
+              rep=("Of course you can.", "ええ、ゆっくり眠れますよ。"))],
            cards=1, fork={'tw': ['bridge']}),
         # 2026-12-21(羽田の短縮 候補4・キング決定): 締めの前の1往復(長いフライトです/ありがとうございました)を削り、「ゆっくり休んで」は締めの台詞へ移した
-        ("It is a long flight, so please get some rest. Have a safe flight!", "長いフライトです。ゆっくり休んでください。よい空の旅を！", "*Thank* *you*. *Goodbye*, *Tokyo*!", "ありがとう。さよなら、東京！")],
+        ("It is a long flight, so please get some rest. Have a safe flight!", "長旅ですね。どうぞ、いってらっしゃいませ。", "*Thank* *you*. *Goodbye*, *Tokyo*!", "ありがとう。さよなら、東京！")],
         [("board", "搭乗する"), ("bridge", "ブリッジ"), ("flight", "フライト"), ("rest", "休む"), ("safe", "安全な")], conv=1, flow2=1)
 
     # ---- 機内(深夜便。終わると世界マップの飛ぶ画面 → ナイロビ到着) ----

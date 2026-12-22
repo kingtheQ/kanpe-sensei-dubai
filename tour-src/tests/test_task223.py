@@ -14,7 +14,7 @@
     J  羽田の全スタッフ台詞が日本語(選択肢の英単語は可)・窓口の各場面も日本語・キングの番(カンペ)は英語・カンペの下の日本語(答え合わせ)なし
     K  キングの確認は短い英語(窓口の値段・券の中身・名前の確認。長い数字の英語全文を言わせない)
     L  ルルの合いの手: 文字だけ(声なし)・数字はその場面の数字・ルールは羽田の各場面に1つずつ
-    V  日本語の声: 女性 ja-JP-NanamiNeural・男性 ja-JP-KeitaNeural(絵の性別)。Azure が失敗・使えないときは字幕だけ(端末の機械の声にしない)
+    V  日本語の声: 普通のスタッフは女性 ja-JP-ShioriNeural・男性 ja-JP-DaichiNeural(絵の性別)、館内放送の行(ご案内いたします…)は ja-JP-NanamiNeural(2026-12-22 キング判定)。Azure が失敗・使えないときは字幕だけ(端末の機械の声にしない)
     C  聞き返し・言い直し・相槌も日本語(英語の場面は今までどおり英語)
     R  説明カード(スタッフの一言のカード)のちびスタッフを、文字の段の真ん中にそろえる
   生成ページを node で動かして確かめる(tests/ja223_harness.js。Azure と端末の読み上げを作り物にし、どちらで鳴ったかを記録)。
@@ -37,7 +37,19 @@ def read(p):
         return f.read()
 
 JP = ja223.JP
-NANAMI, KEITA = 'ja-JP-NanamiNeural', 'ja-JP-KeitaNeural'
+NANAMI, KEITA = 'ja-JP-NanamiNeural', 'ja-JP-KeitaNeural'   # CA・アナウンス級(2026-12-22 キング判定)
+SHIORI, DAICHI = 'ja-JP-ShioriNeural', 'ja-JP-DaichiNeural'   # 普通のスタッフ(2026-12-22 キング判定)
+JAV = (SHIORI, DAICHI, NANAMI, KEITA)
+
+def jaobj(s):
+    """ページの声の表 \"ja\":{...} を、かっこの対応で取り出す"""
+    i = s.find('"ja":{"f":')
+    if i < 0: return {}
+    i += 5; d = 0
+    for k in range(i, len(s)):
+        d += {'{': 1, '}': -1}.get(s[k], 0)
+        if d == 0: return json.loads(s[i:k + 1])
+    return {}
 BAD = ['復習', 'テスト', '測定']   # 画面に出さない言葉(CLAUDE.md)
 
 # ---------- 生成ページの会話データ ----------
@@ -146,10 +158,10 @@ for p in pages:
     f = os.path.join(ROOT, 'tour', p, 'index.html')
     if not os.path.exists(f): continue
     s = open(f, encoding='utf-8').read()
-    m = re.search(r'"ja":(\{"f":"[^"]+","m":"[^"]+"(?:,"r":[0-9.]+)?,"g":\{[^}]*\}(?:,"lu":\{[^}]*\})?(?:,"luok":\[[^\]]*\])?\})', s)
-    J = json.loads(m.group(1)) if m else {}
-    ok(J.get('f') == NANAMI and J.get('m') == KEITA and J.get('r') == 1.15, 'V0 %s: 日本語の声の表(女性 Nanami・男性 Keita)' % (p or 'nairobi'), J)
-J = json.loads(re.search(r'"ja":(\{"f":"[^"]+","m":"[^"]+"(?:,"r":[0-9.]+)?,"g":\{[^}]*\}(?:,"lu":\{[^}]*\})?(?:,"luok":\[[^\]]*\])?\})', html).group(1))
+    J = jaobj(s)
+    ok(J.get('f') == SHIORI and J.get('m') == DAICHI and J.get('ca') == {'f': NANAMI, 'm': KEITA} and J.get('pa') == ['ご案内いたします'] and J.get('r') == 1.15,
+       'V0 %s: 日本語の声の表(普通のスタッフ 女性 Shiori・男性 Daichi／CA・アナウンス級 Nanami・Keita)' % (p or 'nairobi'), J)
+J = jaobj(html)
 import speaker_gender as SG  # noqa: E402
 for sp, g in J['g'].items():
     r = SG.gender_of('hnd:' + sp) or SG.gender_of(sp)
@@ -181,16 +193,17 @@ if r.returncode == 0:
             ok(R.get('on') is True and R.get('hide') is False, 'H2 %s: 日本語の場面として動く(耳学モードでも台詞を隠さない)' % tag)
             said = [s for t in R['turns'] for s in t['said']]
             jsaid = [s for s in said if JP.search(s['text'])]
-            ok(jsaid and all(s['how'] == 'azure' and s.get('v') in (NANAMI, KEITA) for s in jsaid),
+            ok(jsaid and all(s['how'] == 'azure' and s.get('v') in JAV for s in jsaid),
                'H3 %s: スタッフの日本語の台詞は日本語の Azure の声(%d行)' % (tag, len(jsaid)), [(s['how'], s.get('v'), s['text'][:20]) for s in jsaid])
             sp = R['turns'][0]['sp'] if R['turns'] else None
             g = J['g'].get(sp)
             if g:
-                want = KEITA if g == 'm' else NANAMI
-                ok(all(s.get('v') == want for s in jsaid if s.get('who') in (None, 'npc')), 'H4 %s: 話者 %s の声は %s' % (tag, sp, want))
+                want = DAICHI if g == 'm' else SHIORI
+                ok(all(s.get('v') == (NANAMI if s['text'].startswith('ご案内いたします') else want) for s in jsaid if s.get('who') in (None, 'npc')),
+                   'H4 %s: 話者 %s の声は %s(館内放送の行だけ Nanami)' % (tag, sp, want), [(s.get('v'), s['text'][:12]) for s in jsaid])
             ok(all(s['how'] != 'native' for s in jsaid), 'H5 %s: 端末の機械の声で日本語を読まない' % tag)
             gets = [g_ for t in R['turns'] for g_ in t['gets']]
-            ok(all(x in (NANAMI, KEITA) for x in gets), 'H6 %s: 先読みも日本語の声だけ(英語の声で日本語を作らない)' % tag, gets)
+            ok(all(x in JAV for x in gets), 'H6 %s: 先読みも日本語の声だけ(英語の声で日本語を作らない)' % tag, gets)
             lus_shown = [x['t'] for x in R['lu'] if x['t']]
             ok(not any(any(l in s['text'] for l in lus_shown) for s in said), 'H7 %s: ルルの合いの手は声に出さない' % tag)
             want_lu = [t for i, ln in enumerate(D[v]['lines']) if 'lu' in ln for t in [ln['lu'] if isinstance(ln['lu'], str) else ln['lu'][k if k == 'ow' else 'star']]]
