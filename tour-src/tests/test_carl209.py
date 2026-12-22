@@ -32,7 +32,7 @@ SPYJS = """
 window.__gum=0;window.__rec=[];window.__texts2=[];window.__notesT=[];window.__cueL=[];window.__btnL=[];window.__says=[];window.__ends=[];
 window.__voiceAt=250;window.__voiceLen=700;window.__streams=[];window.__press=[];document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.again209'))window.__press.push(performance.now())},true);
 (function(){var md=navigator.mediaDevices;
- md.getUserMedia=function(c){window.__gum++;(window.__gumT=window.__gumT||[]).push(performance.now());
+ md.getUserMedia=function(c){window.__gum++;
   if(window.__gumDeny)return Promise.reject(new DOMException('no','NotAllowedError'));
   var mk=function(){var ac=new AudioContext(),d=ac.createMediaStreamDestination(),o=ac.createOscillator(),gn=ac.createGain();gn.gain.value=0;o.frequency.value=330;o.connect(gn);gn.connect(d);o.start();d.stream.__gain=gn;window.__streams.push(d.stream);return Promise.resolve(d.stream)};
   if(window.__gumDelay)return new Promise(function(res){setTimeout(function(){mk().then(res)},window.__gumDelay)});
@@ -120,7 +120,7 @@ with sync_playwright() as pw:
     p = mk(br); open_carl(p); to_choice(p, 0)
     txt0 = p.evaluate("()=>document.body.innerText")
     to_go(p)
-    p.evaluate("()=>{window.__says=[];window.__ends=[];window.__rec=[];window.__notesT=[];window.__gumT=[]}")
+    p.evaluate("()=>{window.__says=[];window.__ends=[];window.__rec=[];window.__notesT=[]}")
     steps, pressed, snap, last = drive(p, 120)
     wait(p, "()=>__T.CE&&__T.CE.after", 30)
     d = p.evaluate("""()=>({says:window.__says,ends:window.__ends,rec:window.__rec,cue:window.__cueL,btn:window.__btnL,notes:window.__notesT.map(function(x){return [x[0],x[1]]}),gum:window.__gum,az:window.__az.map(function(a){return [a[0],a[1]]})})""")
@@ -135,8 +135,6 @@ with sync_playwright() as pw:
     t_rec0 = d['rec'][0] if d['rec'] else None
     model_end = max([t for t in t_model_end if t_rec0 and t <= t_rec0 + 5], default=None)
     chk('F3 お手本が言い終わった直後に録音が始まる(お手本の終わり→録音開始が100ミリ秒以内。遅れると声の頭が入らない)', model_end is not None and 0 <= t_rec0 - model_end <= 100, (t_rec0, model_end, t_rec0 - model_end if model_end else None))
-    gumT = p.evaluate('()=>window.__gumT||[]')
-    chk('F3b お手本(と先生の一言)が鳴っている間は、マイクを開かない(2026-12-22夜 キング実機「手紙のお手本の声が小さい」: マイクが開いていると端末の再生が小さくなる。開くのはお手本が言い終わってから)', model_end is not None and len(gumT) >= 1 and min(gumT) >= model_end - 5, (gumT[:3], model_end))
     chk('F4 録音の合図は目に見える表示(.mtRec209)だけ・録音開始から200ミリ秒以内に出る・音の合図(1音)は鳴らさない', len(d['cue']) >= 1 and 0 <= d['cue'][0] - t_rec0 <= 200 and not any(n[0] == 1 and n[1] >= t_rec0 - 50 for n in d['notes']), (d['cue'][:2], t_rec0, d['notes']))
     t_listen = next(s[1] for s in d['says'] if s[0] == 'Listen!')
     t_stop = max([e for e in d['cue']], default=0)

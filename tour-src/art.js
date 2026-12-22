@@ -1207,27 +1207,24 @@ function ARTframe(S,A0,dt){
  if(cf.fx==='night')artFxNight();else if(cf.fx==='hotel')artFxHotel();
  /* 相手(いつもの顔のドット): 空港では右から入ってくる。カウンターの中は動かず、頭と肩だけ見せる(カウンターの高さで切る) */
  /* 窓口の係官(入国審査): 頭と肩だけ見せる(窓口の台の高さで切る)。話し相手の窓口は、話すとき小さくうなずいて「…」を出す。そのほかの窓口もゆっくり小さく動く */
- if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null,bsk1222=artSpKey(),bx1222=!!(cf.npcS&&bsk1222&&cf.npcS[bsk1222]);   /* bx1222: 話しているのは窓口の係官ではない(友達・知らない人) */
-  cf.booths.forEach(function(b,bi){var ov=b.by&&b.by[artSpKey()],im2=exi[ov||((lead&&b.sw)?b.sw:b.n)],bw=im2.naturalWidth,bob2=b.lead&&!bx1222&&speaker&&SAYN240()?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
+ if(cf.booths){var lead=S.d&&S.d.sp==='officer2',pb=null;
+  cf.booths.forEach(function(b,bi){var ov=b.by&&b.by[artSpKey()],im2=exi[ov||((lead&&b.sw)?b.sw:b.n)],bw=im2.naturalWidth,bob2=b.lead&&speaker&&SAYN240()?(Math.floor(t*6)%2?-3:0):(Math.floor(t*.9+bi*.37)%2?-2:0),by0=b.top+bob2,x0=Math.round(b.x-bw/2);
    var bsc=ov?(b.so||0):(b.s||0);   /* タスク142: so=話し相手専用の絵(by)の倍率 */
    if(bsc){var dw=Math.round(bw*bsc),dh=Math.round(im2.naturalHeight*bsc),vis=Math.min(b.clip-by0,dh);   /* 倍率つきの窓口(タスク064): 最近傍で拡大縮小し、頭と肩だけ(clip の高さで切る) */
     ca.drawImage(im2,0,0,bw,vis/bsc,Math.round(b.x-dw/2),by0,dw,vis);
-    if(b.lead&&!bx1222&&speaker&&SAYN240())pb=[b.x+Math.round(dw*.4),b.top-18];return}
+    if(b.lead&&speaker&&SAYN240())pb=[b.x+Math.round(dw*.4),b.top-18];return}
    ca.drawImage(im2,0,0,bw,b.clip-by0,x0,by0,bw,b.clip-by0);
-   if(b.lead&&!bx1222&&speaker&&SAYN240())artBubble(b.x+Math.round(bw*.4),b.top-18)});
+   if(b.lead&&speaker&&SAYN240())artBubble(b.x+Math.round(bw*.4),b.top-18)});
   if(cf.glass){ca.fillStyle=cf.glass.c;cf.glass.r.forEach(function(q){ca.fillRect(q[0],q[1],q[2],q[3])})}   /* ガラス越し(タスク064): 係官の上にガラスの薄い色を重ねる(正本プレビューと同じ)。「…」はガラスの手前 */
   if(pb)artBubble(pb[0],pb[1])}
  if(cf.vbubble&&!cf.booths&&SAYN240()&&speaker&&!speaker.ghost)artBubble(cf.vbubble.x,cf.vbubble.y);   /* タスク225: 相手を絵に出さない窓口(羽田の出国審査): 声のぬしの場所に「…」 */
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
- /* 2026-12-22夜(キング実機「再訪で誰もいない・声だけ」): 話し相手の立ち位置(cf.npc)がない背景に、絵の話し相手(npcS: 友達・知らない人)が来ると、cf.npc.clip で止まって
-    絵のループごと止まり、そのあとの場面が全部「背景だけ」になっていた。立ち位置がなければ、ふたりの横(キングの右。入らなければルルの左)に作る */
- if(spr&&!cf.npc)cf.npc=artNpc1222(cf);
  var sd254=0;if(cf.npc&&!cf.npc.clip&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))){var P254=cf.npcP&&cf.npcP[sk],px254=P254&&P254.x!=null?P254.x:cf.npc.x,lo254=Math.min(cf.king,cf.lulu),hi254=Math.max(cf.king,cf.lulu);sd254=px254>hi254+ART254NEAR||px254<lo254-ART254NEAR?1:0;if(sd254&&!(ARTKHEAD[cast+'-king-idle']))sd254=0}   /* タスク254: 話し相手が(止まったふたりの)横に立つか */
- if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
+ if(spr&&cf.npc&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=ctop+(SAYN240()&&Math.floor(t*6)%2?-3:0),cx3=(TP&&TP.x!=null?TP.x:cf.npc.x)+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
   ca.drawImage(spr,0,0,cw,(cf.npc.clip-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,cf.npc.clip-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
- else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
+ else if(spr&&cf.npc){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
   if(sd254&&!(NP&&NP.sit)){var rq254=artRS254({king:{x:cf.king,by:B},lulu:{x:cf.lulu,by:B}},{x:spx,by:B2});if(rq254.by!==B2||rq254.x!==spx){spy+=rq254.by-B2;B2=rq254.by;spx=rq254.x}}   /* タスク254 */
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
   var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6*nz2);if(nz2!==1)artSprH(spr,spx,spy,Math.round(spr.naturalHeight*nz2),false);else artSpr(spr,spx,spy,false);if(SAYN240())artBubble(spx+Math.round(spw*nz2*.3),spy-Math.round(spr.naturalHeight*nz2)-18)}
@@ -1250,7 +1247,7 @@ function ARTframe(S,A0,dt){
  var wf253=0;if(!walking&&cf.npc&&!cf.npc.clip&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))){var P253=cf.npcP&&cf.npcP[sk],px253=P253&&P253.x!=null?P253.x:cf.npc.x,lo253=Math.min(kx,lx),hi253=Math.max(kx,lx);wf253=px253>hi253+60?1:px253<lo253-60?-1:0;if(wf253&&!(artOKimg(im['king-walk-b'])&&artOKimg(im['lulu-walk-b'])&&ARTKHEAD[cast+'-king-idle']))wf253=0}
  wf253=0;   /* タスク254: 横向きは歩く場面だけ(話し相手が横に立つ場面でも、ふたりは後ろ姿。相手を奥へ立たせ直すのは上の sd254) */
  /* タスク253: 話し相手がふたりの前(カウンター越し・奥)にいるなら、ふたりとも相手の方を向く後ろ姿(tk-…-back。頭は正面と同じ大きさ) */
- var wb253=null;if(!walking&&!wf253&&ARTKHEAD[cast+'-king-idle']&&((cf.booths&&speaker&&!speaker.ghost)||(cf.vbubble&&speaker)||(cf.npc&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))))){var P2=cf.npcP&&cf.npcP[sk];if(sd254||cf.booths||cf.vbubble||cf.npc.clip||(P2&&P2.by!=null&&P2.by<B-60)){var bk=artImg('npc/'+TKG+'.png'),bl=artImg('npc/'+TLU+'.png');if(artOKimg(bk)&&artOKimg(bl)&&artOKimg(im['king-idle'])){var ki1=im['king-idle'],kb=Math.round((cf.kh||ki1.naturalHeight)*(ARTKHEAD[cast+'-king-idle']/ki1.naturalHeight)/(ARTKHEAD[TKG]/bk.naturalHeight));wb253={k:bk,l:bl,kh:kb,lh:Math.round(kb*bl.naturalHeight/bk.naturalHeight)}}}}
+ var wb253=null;if(!walking&&!wf253&&ARTKHEAD[cast+'-king-idle']&&((cf.booths&&speaker&&!speaker.ghost)||(cf.vbubble&&speaker)||(cf.npc&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))))){var P2=cf.npcP&&cf.npcP[sk];if(sd254||cf.booths||cf.vbubble||(cf.npc&&cf.npc.clip)||(P2&&P2.by!=null&&P2.by<B-60)){var bk=artImg('npc/'+TKG+'.png'),bl=artImg('npc/'+TLU+'.png');if(artOKimg(bk)&&artOKimg(bl)&&artOKimg(im['king-idle'])){var ki1=im['king-idle'],kb=Math.round((cf.kh||ki1.naturalHeight)*(ARTKHEAD[cast+'-king-idle']/ki1.naturalHeight)/(ARTKHEAD[TKG]/bk.naturalHeight));wb253={k:bk,l:bl,kh:kb,lh:Math.round(kb*bl.naturalHeight/bk.naturalHeight)}}}}
  /* 並ぶ人・歩く人: 小さく上下にゆれる(ふたりより小さく、ゆっくり。人ごとに周期をずらす)。歩く人は少し速く */
  (cf.people||[]).forEach(function(q,qi){L.push({by:q.by,f:function(){artPeople([q],exi)}})});
  (cf.crowd||[]).forEach(function(c,ci){L.push({by:c[2],f:function(){var img=exi[artCrowdN(c[0])],cz=artCrowdZ(cf,c[0]),bw=img.naturalWidth*cz,
@@ -1427,6 +1424,10 @@ function artCrystal(C){
  ca.fillStyle='#ffffff';ca.globalAlpha=.55+.4*k;ca.fillRect(x-12,cy-14,4,12);ca.fillRect(x-8,cy-20,4,4);ca.globalAlpha=1;
  if(k>.5){for(i=0;i<5;i++){var a=((tw+i*3)%12)/12*Math.PI*2,rr=h+22+((tw+i)%3)*8;ca.fillStyle='#e8f8ff';ca.globalAlpha=.8;ca.fillRect(Math.round(x+Math.cos(a)*rr)-2,Math.round(cy+Math.sin(a)*rr)-2,4,4);ca.globalAlpha=1}}
 }
+/* 2026-12-22夜(キング実機「再訪すると誰もいない」): 絵を描く途中で例外が1つ出ると、描画のくり返し(frame)ごと止まり、そのあとの場面も全部「背景だけ」になっていた。
+   例外が出ても描画のくり返しは止めない(その1コマだけあきらめる)。出た例外は window.__ARTERR に数えて、恒常テスト(test_people1222.py)が 0 を確かめる */
+window.__ARTERR={n:0,last:''};
+(function(){var f0=ARTframe;ARTframe=function(S,A0,dt){try{return f0(S,A0,dt)}catch(e){try{window.__ARTERR.n++;window.__ARTERR.last=String(e&&e.message||e).slice(0,160)+' @'+String(S&&S.vid||'');for(var i=0;i<8;i++)ca.restore();ca.globalAlpha=1}catch(e2){}return true}}})();
 function artHall(H,exi,S){var g=H.globe,gi=g&&artImg(g.img);
  if(H.crystal)artCrystal(H.crystal);
  if(H.words&&H.crystal)artDreamWords(H.crystal);
@@ -1588,8 +1589,6 @@ var ARTSIDE253=0.943;
    話し相手がふたりの横(同じ足もとの線)に立つと、後ろ姿のふたりが相手に背を向けて見える → ふたりの向こう側(奥)へ相手を立たせ直す(ふたりの前に相手がいる形)。
    artRS254 = 相手の立ち位置を奥へ(座る相手・すでに奥にいる相手・カウンター越しは動かさない)。3つの経路(artDep・部屋の spr・ベルトの旅行者/係員)から呼ぶ。数値は下の ART254GAP/DX/MIN/NEAR の1か所。 */
 var ART254GAP=60,ART254DX=260,ART254MIN=150,ART254NEAR=20;
-/* 2026-12-22夜: 話し相手の立ち位置がない背景の、仮の立ち位置。キングの右 ART254DX。画面に入らなければルルの左 */
-function artNpc1222(cf){var k=+cf.king||0,l=+cf.lulu||0,hi=Math.max(k,l),lo=Math.min(k,l),x=hi+ART254DX;if(x>AW-140)x=lo-ART254DX;if(x<140)x=Math.min(AW-140,hi+ART254MIN);return {x:x,px:16}}
 function artRS254(D,q){var K=D.king,Lu=D.lulu;if(!K||!Lu||!q||q.sit||q.x==null||q.by==null)return q;
  var lo=Math.min(K.x,Lu.x),hi=Math.max(K.x,Lu.x);if(q.by<=K.by-ART254GAP||!(q.x>hi+ART254NEAR||q.x<lo-ART254NEAR))return q;   /* すでにふたりの向こう側(100px以上奥)なら動かさない */
  var sg=q.x>hi+ART254NEAR?1:-1,edge=sg>0?hi:lo,nd=Math.max(ART254MIN,Math.min(Math.abs(q.x-edge),ART254DX)),nx=Math.max(60,Math.min(1476,edge+sg*nd));

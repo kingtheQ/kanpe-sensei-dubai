@@ -6,7 +6,8 @@
   4 「到着手続きの場所は、済んだらマップから入れない形に。再訪できるのは街の場所だけ」
   3 「進み具合は 4/8 のまま」(地図を開き直すと、題と n / 全部 が到着のままだった)
 原因(1): 話し相手の立ち位置(cf.npc)がない背景(窓口の並ぶ入国審査・一部の寄り道)で、知らない人・友達の場面が始まると、絵の1コマで例外が出て、絵のループが止まっていた。
-  止まったあとは、どの場面に入っても絵が動かず「前の背景だけ」になった(吹き出しは別の仕組みなので出る)。
+  止まったあとは、どの場面に入っても絵が動かず「前の背景だけ」になった(吹き出しは別の仕組みなので出る)。この直しは別のセッションが先に main に入れた(test_people1222.py)。
+  このテストは、その残り(スクールへ向かう途中の背景・絵のループの保険の2段め)と、4・3 を見る。
 確かめること:
   A (ブラウザ不要) 直しがソースと全ページに入っている。
   B (ブラウザ・チェックモード) 全ページ・全部の場所: 知らない人の場面の器(ENC.baseOf)は、3人を立たせられる絵の場面だけ。英語スクール・絵のない場所へ向かう途中でも、器は別の立てる場所になる。
@@ -27,18 +28,17 @@ rd = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
 PAGES = ['', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok']
 
 # ---------------- A ソース ----------------
-art = rd('tour-src/art.js')
-chk('A1 立ち位置のない背景に絵の話し相手が来たら、ふたりの横に立つ場所を作る(art.js artNpc1222)', 'function artNpc1222(cf)' in art and 'if(spr&&!cf.npc)cf.npc=artNpc1222(cf);' in art)
-chk('A2 窓口の係官でない人が話している間、係官の「…」は出さない', art.count('b.lead&&!bx1222&&speaker&&SAYN240()') == 3)
+art = rd('tour-src/art.js'); chat = rd('tour-src/chat.js')
+# 立ち位置のない背景の直し(art.js の guard・chat.js の立つ場所)は main に先に入った版(test_people1222.py が見張る)。ここでは、入っていることだけを見る
+chk('A1 立ち位置のない背景でも止まらない・話し相手はふたりの横に立つ(art.js・chat.js。test_people1222.py と同じ直し)', 'if(spr&&cf.npc&&cf.npc.clip)' in art and 'if(c.booths)c.booths.forEach' in chat)
 enc = rd('tour-src/enc1220.js')
-chk('A3 知らない人・友達の器は、3人を立たせられる絵の場面だけ(enc1220.js artOk)。見つからなければ出来事を起こさない', 'function artOk(v)' in enc and 'if(artOk(v))return {pl:p,v:v}' in enc and re.search(r'if\(artOk\(v\)\)return \{pl:p,v:v\}\}\}\s*return null\}', enc) is not None)
-chk('A4 英語スクールの教室は器にしない', 'if(!p||!p.v||p.school)continue;' in enc)
-chk('A5 写すもとの絵は、いまの場面の結び(artIdFor)で探す(空港の寄り道も見つかる)', 'try{b=artIdFor({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}' in rd('tour-src/chat.js'))
+chk('A3 知らない人・友達の器は、3人を立たせられる絵の場面だけ(enc1220.js artOk)。見つからなければ出来事を起こさない', 'function artOk(v)' in enc and re.search(r'if\(artOk\(v\)\)return \{pl:p,v:v\}\}\}\s*return null\}', enc) is not None)
+chk('A4 英語スクールの教室は器にしない・いま2人が立っている場所を先に見る', 'if(!p||!p.v||p.school)continue;' in enc and 'add(dest);try{add(G.at)}catch(e){}' in enc)
 om = rd('tour-src/onemap.js')
 chk('A6 済んだ到着の手続きは地図から入らない(onemap.js arrFin)。チェックモードは今までどおり', 'function arrFin(i)' in om and 'if(arrFin(i))return true;' in om and re.search(r'function arrFin\(i\)\{\s*try\{if\(chk\(\)', om) is not None)
 for p in PAGES:
     h = rd('tour/%sindex.html' % (p + '/' if p else ''))
-    chk('A7 絵のループの保険が入っている: %s' % (p or 'tour'), h.count('var frame1222=frame;frame=function(ts){') == 1 and 'catch(e1222){af1222=true;' in h and 'function artNpc1222(cf)' in h)
+    chk('A7 絵のループの保険が入っている: %s' % (p or 'tour'), h.count('var frame1222=frame;frame=function(ts){') == 1 and 'catch(e1222){af1222=true;' in h and 'window.__ARTERR={n:0' in h)
 
 # ---------------- ブラウザ ----------------
 from playwright.sync_api import sync_playwright
@@ -112,7 +112,7 @@ with sync_playwright() as pw:
             if p == 'doha' and d in ('dimmig', 'dride', 'dbag', 'dohschool', 'dohapt1'): pg.screenshot(path=os.path.join(OUT, 'enc-%s.png' % d))
         ng = dict((d, r) for d, r in res.items() if not all(r[i] for i in (0, 2, 3, 4, 5)))
         chk('C1 %s: 知らない人の場面(%d か所)に、キング・ルル・知らない人が描かれ、背景は器の場面の絵' % (name, len(res)), len(res) > 0 and not ng, ng)
-        chk('C2 %s: 絵の例外は0' % name, pg.evaluate('window.__ARTERR1222||0') == 0)
+        chk('C2 %s: 絵の例外は0' % name, pg.evaluate('(window.__ARTERR1222||0)+((window.__ARTERR&&window.__ARTERR.n)||0)') == 0)
         if p == 'doha':
             # ---------------- D 絵のループは止まらない ----------------
             ev(pg, "(function(){window.__af0=ARTframe;ARTframe=function(){throw new Error('test1222')}})()"); pg.wait_for_timeout(400)
@@ -153,7 +153,7 @@ with sync_playwright() as pw:
         rv[pid] = [ev(pg, "G.view"), ev(pg, "G.scene&&G.scene.vid"), k, l, len(npc)]
         pg.screenshot(path=os.path.join(OUT, 'doha-revisit-%s.png' % pid))
     chk('E4 街の場所はもう一度入れて、キング・ルル・相手が画面にいる(5か所)', all(v[0] == 'scene' and v[2] and v[3] and v[4] >= 1 for v in rv.values()), rv)
-    chk('E5 絵の例外は0', pg.evaluate('window.__ARTERR1222||0') == 0)
+    chk('E5 絵の例外は0', pg.evaluate('(window.__ARTERR1222||0)+((window.__ARTERR&&window.__ARTERR.n)||0)') == 0)
     json.dump(dict(arrival=st, revisit=rv, pips=pips), open(os.path.join(OUT, 'doha-real.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     ctx.close()
     br.close()
