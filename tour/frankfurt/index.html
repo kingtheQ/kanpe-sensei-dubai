@@ -10272,7 +10272,7 @@ try{SCH208.init()}catch(e){}
  *  - 選択肢は文字だけ見せて読み上げない。選んだ1文だけを読み上げる(タスク240と同じ決まり)。画面は英語だけ。
  *  - 進行・日付・お金・セーブの「済み」には何も足さない(trip.js の afterScene はその国のカフェを素通し)。 */
 var CAF242=(function(){
- var D={"c":{"fra":{"en":"Frankfurt","les":"fra_les242","w":[["statue","🗿"],["jug","🏺"],["embankment","🏗️"],["horseradish","🥬"],["furniture","🛋️"],["voucher","🎟️"],["children","🧒"],["barge","🚢"],["stork","🐦"],["broom","🧹"],["dumplings","🥟"],["pears","🍐"],["crumbs","🍞"],["rooster","🐓"],["goose","🪿"]],"cafe":{"":"fra_cafe242","b":"fra_cafe242b","r":"fra_cafe242r"},"base":"fra_cafe1","top":["Did you see a statue here?","Did you see a jug here?","Did you see an embankment here?","Did you see horseradish here?","Did you see furniture here?"]}},"g":{"q":"We have some time. Where shall we go?","o":[["eng","Let's go to the English cafe."],["local","Let's go to a local cafe."],["sleep","Let's go to bed early today."]],"sleep":"Good night, King."},"m":{"q":"What would you like to do next?","o":[["free","Let's have a free talk."],["lesson","Can I have a lesson?"],["home","I have to go home now."]],"done":["That was a nice talk!","I enjoyed our talk.","Thank you for the nice talk."]},"ack":["I see.","Oh, really?","That sounds nice.","Thank you for telling me.","Interesting!","Good to hear.","Ah, okay.","I like that."],"top":["What did you see today?","What did you eat today?","Do you like this city?","What is your favorite food?","Where do you want to go next?","Do you like tea or coffee?","What do you do on weekends?","Do you like sunny days or rainy days?","What is your favorite place here?","Did you take any photos today?","Do you like walking around the city?","What do you want to buy here?"],"reg":3,"ln":5};
+ var D={"c":{"fra":{"en":"Frankfurt","les":"fra_les242","w":[["statue","🗿","/ˈstætʃuː/"],["jug","🏺","/dʒʌɡ/"],["embankment","🏗️","/ɛmˈbæŋkmənt/"],["horseradish","🥬","/ˈhɔːrsˌrædɪʃ/"],["furniture","🛋️","/ˈfɚnɪtʃɚ/"],["voucher","🎟️","/ˈvaʊtʃɚ/"],["children","🧒","/ˈtʃɪldrən/"],["barge","🚢","/bɑːrdʒ/"],["stork","🐦","/stɔːrk/"],["broom","🧹","/bruːm/"],["dumplings","🥟","/ˈdʌmplɪŋz/"],["pears","🍐","/pɛrz/"],["crumbs","🍞","/krʌmz/"],["rooster","🐓","/ˈruːstɚ/"],["goose","🪿","/ɡuːs/"]],"cafe":{"":"fra_cafe242","b":"fra_cafe242b","r":"fra_cafe242r"},"base":"fra_cafe1","top":["Did you see a statue here?","Did you see a jug here?","Did you see an embankment here?","Did you see horseradish here?","Did you see furniture here?"]}},"g":{"q":"We have some time. Where shall we go?","o":[["eng","Let's go to the English cafe."],["local","Let's go to a local cafe."],["sleep","Let's go to bed early today."]],"sleep":"Good night, King."},"m":{"q":"What would you like to do next?","o":[["free","Let's have a free talk."],["lesson","Can I have a lesson?"],["home","I have to go home now."]],"done":["That was a nice talk!","I enjoyed our talk.","Thank you for the nice talk."]},"ack":["I see.","Oh, really?","That sounds nice.","Thank you for telling me.","Interesting!","Good to hear.","Ah, okay.","I like that."],"top":["What did you see today?","What did you eat today?","Do you like this city?","What is your favorite food?","Where do you want to go next?","Do you like tea or coffee?","What do you do on weekends?","Do you like sunny days or rainy days?","What is your favorite place here?","Did you take any photos today?","Do you like walking around the city?","What do you want to buy here?"],"reg":3,"ln":5};
  var KEY='kanpe-cafe242-v1';
  var mem=(function(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'&&o.v&&typeof o.v==='object'){var v={};Object.keys(o.v).forEach(function(k){if(/^[a-z]{3}$/.test(k)&&typeof o.v[k]==='number')v[k]=Math.max(0,Math.min(999,o.v[k]|0))});return {v:v}}}catch(e){}return {v:{}}})();
  function sv(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
@@ -10332,19 +10332,35 @@ var CAF242=(function(){
   var pick=idx.slice(0,n),nc=all.map(function(_t,i){return Math.max(0,Math.min(999,cnt[i]|0))});pick.forEach(function(i){nc[i]++});
   m[code]=nc;try{localStorage.setItem(LKEY,JSON.stringify(m))}catch(e){}
   return pick.map(function(i){return all[i]})}
- /* 先生が右上に出す絵のカード(いまは仮の絵=絵文字と英語の語。本物の絵は PM 側。docs/pm/deliverables/art-fix-list-v1.md) */
- var cardEl=null;
+ /* 先生が右に出す絵のカード(いまは仮の絵=絵文字・英語の語・発音記号。本物の絵は PM 側。docs/pm/deliverables/art-fix-list-v1.md)。
+    2026-12-22(キング): 画面の右側を時計の下から床まで使う大きさにして、絵の下に発音記号(アメリカ英語。word_ipa_data.py)を大きく出す。日本語・カタカナ読みは入れない。
+    左はその先生の立ち絵の右端(先生を隠さない)、上下は背景の絵の中の割合(時計の下=0.235・床=0.975)。吹き出しは背景の絵より下なので重ならない */
+ var cardEl=null,TOP=.235,BOT=.975,EDGE=.62;
  function hideCard(){if(cardEl)cardEl.hidden=true}
+ function place(){
+  if(!cardEl||cardEl.hidden)return;var sc=document.getElementById('sceneA');if(!sc||sc.hidden)sc=document.getElementById('scene');if(!sc)return;
+  var r=sc.getBoundingClientRect();if(!r.width||!r.height)return;
+  var left=r.left+r.width*(cardEl.__edge||EDGE)+4,w=r.right-4-left,h=r.height*(BOT-TOP),st=cardEl.style;
+  st.left=left+'px';st.right='auto';st.top=(r.top+r.height*TOP)+'px';st.width=w+'px';st.height=h+'px';
+  var e=cardEl.children[0],t=cardEl.children[1],p=cardEl.children[2],max=w-14;
+  e.style.fontSize=Math.floor(Math.min(w*.6,h*.46))+'px';
+  [[t,30],[p,28]].forEach(function(x){var el=x[0],f=Math.min(x[1],Math.floor(h*.16));el.style.fontSize=f+'px';while(f>12&&el.scrollWidth>max){f--;el.style.fontSize=f+'px'}})}
+ /* 立ち絵の右端(背景の絵の幅を1とした割合)。先生ごとに幅が違うので、絵を読んで測る(教室の場面の先生の中心は x=880/1536) */
+ function edgeOf(S){
+  var T=T208(),tid=tidOf(S.vid),t=tid&&T&&T.t[tid];cardEl.__edge=EDGE;if(!t)return;
+  var im=new Image();cardEl.__tid=tid;im.onload=function(){if(cardEl.__tid!==tid)return;cardEl.__edge=(880+im.naturalWidth*(t.z||1)/2)/1536;place()};im.src=base()+t.a+'.png'}
  function card(){
   var S=G.scene;if(!S||!S.les242||G.view!=='scene'){hideCard();return}
   var c=D.c[codeOf(S.vid)],T=S.turns[G.ti];if(!c||!T){hideCard();return}
   var low=String(T.npc||'').toLowerCase(),w=null;c.w.forEach(function(x){if(!w&&low.indexOf(' '+x[0].toLowerCase()+'.')>=0)w=x});if(!w){hideCard();return}
   if(!cardEl){cardEl=document.createElement('div');cardEl.id='les242card';cardEl.setAttribute('aria-hidden','true');
-   var st=document.createElement('style');st.textContent='#les242card{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 56px);right:12px;width:min(28vw,150px);aspect-ratio:3/4;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fffaf0;border:4px solid #10131f;border-radius:10px;box-shadow:4px 4px 0 rgba(16,19,31,.35);animation:les242in .35s ease-out;pointer-events:none}'
-    +'#les242card[hidden]{display:none}#les242card .e{font-size:min(14vw,72px);line-height:1}#les242card .w{font:800 clamp(13px,3.4vw,18px)/1.15 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;text-align:center;padding:0 4px}'
+   var st=document.createElement('style');st.textContent='#les242card{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 56px);right:6px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;background:#fffaf0;border:4px solid #10131f;border-radius:10px;box-shadow:4px 4px 0 rgba(16,19,31,.35);animation:les242in .35s ease-out;pointer-events:none}'
+    +'#les242card[hidden]{display:none}#les242card .e{line-height:1.05}#les242card .w,#les242card .p{flex:none;max-width:100%;white-space:nowrap;line-height:1.2;color:#10131f}'
+    +'#les242card .w{font-weight:800;font-family:"M PLUS Rounded 1c",system-ui,sans-serif}#les242card .p{font-weight:700;font-family:"Noto Sans",Roboto,"Segoe UI",system-ui,sans-serif}'
     +'@keyframes les242in{from{transform:translateY(-10px) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}';document.head.appendChild(st);
-   cardEl.appendChild(document.createElement('div')).className='e';cardEl.appendChild(document.createElement('div')).className='w';document.body.appendChild(cardEl)}
-  cardEl.firstChild.textContent=w[1];cardEl.lastChild.textContent=w[0];cardEl.hidden=false;cardEl.style.animation='none';void cardEl.offsetWidth;cardEl.style.animation=''}
+   ['e','w','p'].forEach(function(k){cardEl.appendChild(document.createElement('div')).className=k});document.body.appendChild(cardEl);
+   window.addEventListener('resize',place)}
+  cardEl.children[0].textContent=w[1];cardEl.children[1].textContent=w[0];cardEl.children[2].textContent=w[2]||'';cardEl.hidden=false;edgeOf(S);place();cardEl.style.animation='none';void cardEl.offsetWidth;cardEl.style.animation=''}
  /* ---------- その国のカフェ ---------- */
  function placeOf(vid){try{var ks=Object.keys(PBY);for(var i=0;i<ks.length;i++){var p=PBY[ks[i]];if(p&&p.v&&p.v.indexOf(vid)>=0)return p}}catch(e){}return null}
  function visits(code){return mem.v[code]||0}
