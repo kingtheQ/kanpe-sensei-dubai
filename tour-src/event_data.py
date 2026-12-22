@@ -196,7 +196,7 @@ VARIANTS = [
     ('nbo_taxi1', 1, 'nbo_immig2',
      "Sure. Villa Rosa Kempinski? Nice choice. Please wait in this line. The next car is yours.", "かしこまりました。ヴィラ・ローザ・ケンピンスキー？いいですね。この列でお待ちください。次の車があなたたちのです。", None, None),
     ('nbo_sec2', 3, 'nbo_lounge2',
-     "Ah, a giraffe! Did you meet the real ones here? Very nice. No problem.", "ああ、キリンですね。こちらで本物には会えましたか。すてきです。問題ありません。",
+     "Ha! A giraffe! Did you meet the real ones here? Very nice. No problem.", "はは！キリン！本物には会えた？すてき。問題なし。",
      "Yes, we did! Can I close my bag?", "はい、会えました！かばんを閉めてもいいですか。"),
     ('doh_immig1', 1, 'nbo_checkin1',
      "How long in Qatar? Two nights, yes?", "カタールに何日？2泊ですね。",

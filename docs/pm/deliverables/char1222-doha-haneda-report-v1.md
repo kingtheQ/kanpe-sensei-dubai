@@ -106,3 +106,21 @@
 - ドーハ以外の都市、ドーハの再訪のトラブル会話(stalk_trouble)・友だち(Khalid)・英語スクール・カフェ242は変えていない。
 - チケット窓口の日本語(win_・ticket_)の文は変えていない。声だけ普通のスタッフ(Shiori・Daichi)になった。
 - test_char1222_shots.py はスクショを撮るための試作用のテスト。main に入れるときは外すか、キングの判定に合わせて残すかを決める。
+
+## 追記 2026-12-22: ナイロビ(キングの「この方向でよい」のあと)
+国の空気(smalltalk-research-v1/nbo.md): あいさつで元気を聞く・よく笑う・遠回し・Uber の運転手は道路の話から。ドーハ(落ち着いた・ていねい)と差をつけ、明るく人なつこい。
+34場面のうち26場面で、相手の台詞44か所と場面の説明6か所を書き直した。キングの台詞・事実は不変。単語5語はすべて残っている。長さ 1,420語 → 1,495語(+5.3%)。
+
+| 場面 | 人物メモ | 変更後の一言(例) |
+|---|---|---|
+| nbo_immig1 入国審査 | 忙しくても「元気？」から | Good morning! How are you? Passport, please. |
+| nbo_bag1 同じ便の旅行者 | ふるさとに帰ってきたおばさん | Welcome to my country! Enjoy your trip! |
+| nbo_bag2 手荷物のスタッフ | レジ袋禁止をほこりに思う | We keep Kenya clean and green. We are proud of it. |
+| nbo_sim1 Safaricom | M-Pesa の話で目がかがやく | Now you are a little bit Kenyan! |
+| nbo_taxi2 Uber の運転手 | 道路の話とラジオ | Sit back and enjoy the ride! Bad traffic, good music. |
+| nbo_java2 となりの客 | 食べ物のほこり | Then you must try nyama choma before you leave. You must! |
+| nbo_checkin2 チェックイン | 申しわけなさそう→見つけて喜ぶ | Let me check. One moment... Yes! I have two seats in row thirty. |
+| nbo_sec2 保安検査 | 笑う(ドーハの税関は無表情) | Ha! A giraffe! Very nice. My son has one too. No problem. |
+| nbo_duty2 免税店 | お茶好き | We add milk and sugar. Lots of sugar! |
+| nbo_safari ガイド | 何度見ても好き | A lion, sleeping. I still love this. That is our safari! |
+変えていないもの: 機内の客室乗務員(CAの型どおりの言葉のまま)、館内放送・機長、割りこみの一部、店番の場面(nbo_ev_shop1)。
