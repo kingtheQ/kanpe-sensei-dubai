@@ -16,7 +16,10 @@ def build(variant, relay):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
     if relay is not None: env['KANPE_RELAY_URL'] = relay
     keep = {}
-    for f in ('tour/index.html', 'tour/doha/index.html', 'tour/ending/index.html'):
+    # 2026-12-22: build.py が書く生成物(tour/ の全ページと world/)を全部もとに戻す。以前は3ページだけ戻していたので、同じ分割であとに回るテスト
+    # (例: test_letters148 のアテネ)が「中継のURLを差し替えたページ」を読んで落ちた
+    import glob
+    for f in sorted(set(['tour/index.html', 'world/index.html'] + [os.path.relpath(x, ROOT) for x in glob.glob(os.path.join(ROOT, 'tour', '*', 'index.html'))])):
         keep[f] = open(os.path.join(ROOT, f), 'rb').read()
     try:
         subprocess.check_call([sys.executable, os.path.join(ROOT, 'tour-src', 'build.py')], env=env, stdout=subprocess.DEVNULL)
