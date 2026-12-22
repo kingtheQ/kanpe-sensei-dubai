@@ -693,6 +693,8 @@ var ART_NOBIG142={};
 var ARTFIT={r:1.098,dy:60};
 /* 2026-12-22: 横から歩いて登場する人の歩き4コマ(walkin1222.js が描く。素材の加工は art/prep_walk1222.py・人の表は walk1222_data.py)。ここは置いた絵の名前の一覧(test_walkin1222 が人の表と照らす)。絵は、その人が出る場面を始めるときに読む(ページを開いたときや、ほかの場面の途中では読まない) */
 var ARTWK1222=['n1222h140-wk_yjacket-1','n1222h140-wk_yjacket-2','n1222h140-wk_yjacket-3','n1222h140-wk_yjacket-4','n1222h140-wk_gshirt-1','n1222h140-wk_gshirt-2','n1222h140-wk_gshirt-3','n1222h140-wk_gshirt-4','n1222h140-wk_pshirt-1','n1222h140-wk_pshirt-2','n1222h140-wk_pshirt-3','n1222h140-wk_pshirt-4'];
+/* 2026-12-22夜: 到着場面の「その国の人の層」(arr1222.js)で奥を横切る人の小さい歩き4コマ(頭56px。art/prep_arr1222.py が上の歩き4コマを縮めただけ)。置いた絵の名前の一覧(test_arr1222 がデータと照らす) */
+var ARTARR1222=['n1222h56-wk_yjacket-1','n1222h56-wk_yjacket-2','n1222h56-wk_yjacket-3','n1222h56-wk_yjacket-4','n1222h56-wk_gshirt-1','n1222h56-wk_gshirt-2','n1222h56-wk_gshirt-3','n1222h56-wk_gshirt-4','n1222h56-wk_pshirt-1','n1222h56-wk_pshirt-2','n1222h56-wk_pshirt-3','n1222h56-wk_pshirt-4'];
 var ARTKHEAD={'tk-king-back':108,'hall-king-back':54,'room-king-idle':140,'room-king-walk-a':102,'room-king-walk-b':102,'wide-king-idle':70,'wide-king-walk-a':51,'wide-king-walk-b':51};
 var ARTNHEAD={'o-front-officer-blue':54,'o-front-officer-green-1':58,'o-front-officer-green-2':58,'o2-front-officer-blue':118,'o-front-woman-blonde-suit':112,'o-front-woman-blonde-coat':112,'hexit-officer':117,'ca-front-274':114,'t2-woman-hijab-front':110,'t-safari-back':56,'t-backpacker-back':56,'t-woman-hijab-back':56,'t-man-dashiki-back':56,'ca-back':109};   /* 2026-12-19 シンガポール増量の話し相手19人に借りる後ろ姿の絵(キング「話し相手は斜め後ろ姿が基本」)。頭は同じ人の前向きの絵と同じ(t- は56・ca-back は ca-front-274 の114×高さ261/274)。背景の人ごみに使う w-back-* は頭の測り方がちがう(えりまで)ので借りない */
 /* タスク142: 素材の幅(w-・t-・o-・o2- の正面絵)。ふたりと話し相手が重ならないよう並びを決めるのに使う */
@@ -1271,7 +1273,7 @@ function ARTframe(S,A0,dt){
   else if(wf253){kimg=im['king-walk-b'];ky=(Math.floor(t*1.6)%2?-BOB:0)+kbob240();var ki0=im['king-idle'],khs=Math.round((cf.kh||ki0.naturalHeight)*(ARTKHEAD[cast+'-king-idle']/ki0.naturalHeight)/(ARTKHEAD[cast+'-king-walk-b']/kimg.naturalHeight));artShadow(kx,B,shw*(cf.kh?cf.kh/ki0.naturalHeight:1));artSprH(kimg,kx,B+ky,khs,wf253>0);return}   /* タスク253: 横に立つ相手の方を向く(キングの横向きの絵は左向き。頭は正面と同じ大きさ) */
   else{kimg=im['king-idle'];ky=(Math.floor(t*1.6)%2?-BOB:0)+kbob240()}   /* タスク240: 文字だけの行を読むあいだ、キングも小さくゆれる */
   var kh=(walking&&(cf.walkH||(cf.big2?280:0)))||cf.kh;artShadow(kx,B,shw*(cf.kh?cf.kh/kimg.naturalHeight:1));if(kh)artSprH(kimg,kx,B+ky,kh,walking&&dir>0);else artSpr(kimg,kx,B+ky,walking&&dir>0)}});   /* 右へ歩くときは、元の左向きのコマを左右反転(左へ歩くときは元のまま) */
- try{if(typeof ARR1222!=='undefined')ARR1222.push(id,cf,L,te)}catch(e){}   /* 2026-12-22: 到着場面の「その国の人の層」(arr1222.js。奥を横切る人・奥に立つ人。足もとの高さの順に重なる) */
+ try{if(typeof ARR1222!=='undefined')ARR1222.push(id,cf,L,te,S)}catch(e){}   /* 2026-12-22: 到着場面の「その国の人の層」(arr1222.js。奥を横切る人・奥に立つ人。足もとの高さの順に重なる) */
  L.sort(function(a,b){return a.by-b.by});for(var li=0;li<L.length;li++)L[li].f();
  artOvl(cf,1,te);
  return true}

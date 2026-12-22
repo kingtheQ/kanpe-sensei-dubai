@@ -10,14 +10,15 @@ var ARR1222=(function(){
  var D=/*ARR1222DATA*/null,LAST=null;
  function im(n){return artImg('npc/'+n+'.png')}
  function good(i){return !!(i&&!i.bad&&i.complete&&i.naturalWidth>0)}
- function of(id){return (D&&D.sc&&id&&D.sc[id])||null}
+ /* この場面の人の層。絵の id が同じでも、到着の場面(vid の決まり)でなければ出さない(同じ絵を使う出発の場面がある) */
+ function of(id,vid){var Y=(D&&D.sc&&id&&D.sc[id])||null;if(!Y)return null;try{if(Y.vid&&!(new RegExp(Y.vid)).test(String(vid||'')))return null}catch(e){return null}return Y}
  /* 場面に入ってからの秒 te → 歩く人のいまの形(画面の外にいる間は null)。1コマごとに同じ量だけ進む */
  function pose(w,te){var cyc=w.every*1000,tau=((te+w.at)*1000)%cyc;if(tau<0)tau+=cyc;var i=Math.floor(tau/w.ms);if(i>=w.n)return null;return {x:w.x0+w.dir*i*w.step,f:i%4,i:i}}
  function spr(img,cx,by,flip){var w=img.naturalWidth,h=img.naturalHeight,x=Math.round(cx-w/2),y=Math.round(by-h);ca.imageSmoothingEnabled=false;
   if(flip){ca.save();ca.translate(x+w,y);ca.scale(-1,1);ca.drawImage(img,0,0);ca.restore()}else ca.drawImage(img,x,y)}
  /* ARTframe から呼ぶ: この場面の奥の人を、重ね順の表 L に足す(足もとの高さ by の順に描かれる) */
- function push(id,cf,L,te){
-  var Y=of(id);if(!Y)return;var rec={id:id,walk:[],stand:[]};LAST=rec;
+ function push(id,cf,L,te,S){
+  var Y=of(id,S&&S.vid);if(!Y){LAST=null;return}var rec={id:id,walk:[],stand:[]};LAST=rec;
   Y.walk.forEach(function(w){var q=pose(w,te);rec.walk.push(q?{k:w.k,x:q.x,f:q.f,i:q.i,by:w.by}:null);if(!q)return;
    var img=im(w.f[q.f]);if(!good(img))return;
    L.push({by:w.by,f:function(){var a=ca.globalAlpha;ca.globalAlpha=D.alpha;artShadowP(q.x,w.by,Math.round(w.w*.5));spr(img,q.x,w.by,w.dir<0);ca.globalAlpha=a}})});   /* 素材は右向き。左へ歩く人は左右反転 */

@@ -13,11 +13,14 @@
 
 進め方(キング): まず1都市(ドーハ)で試作 → キングが判定 → 全都市に広げる。いま入っているのはドーハだけ。
 
-置き方: 奥の人は、奥の窓口の係官・t- の人物と同じ頭の大きさ(HEAD_FAR=56px。キングの頭140pxの0.4倍)。足もとは窓口の台のすぐ手前の床。
+置き方: 奥の人の頭は HEAD_FAR=56px(t- の人物の素材の頭と同じ。画面のキングの頭の約0.35倍)。足もとは窓口の台のすぐ手前の床。
+  【判定待ち・2026-12-22】この大きさは、タスク237の決まり(背景の人の頭はキングの0.85〜1.10倍・奥の人を手前の人より大きく見せない)に合っていない。
+    窓口の係官は素材を2.22倍に描いていて頭がキングの約0.75倍 → その手前を歩く人(0.35倍)のほうが小さい。test_size237 の B・E・G が落ちる。
+    どちらを優先するかはキングの判断(docs/pm/deliverables/arr1222-report-v1.md)。決まるまで main に入れない。
   頭の上端が窓口のガラスの下(話し相手の係官の顔)にかからない高さにする(テスト test_arr1222 が見る)。重ね順は足もとの高さの順(ふたり・列の人より奥)。"""
 import walk1222_data as W
 
-HEAD_FAR = 56     # 奥の人の頭px(窓口の係官 o-front-officer-* の頭56px・t- の人物の頭56px と同じ)
+HEAD_FAR = 56     # 奥の人の頭px(t- の人物の素材の頭56px と同じ。窓口の係官は素材を2.22倍に描くので、係官より小さい=判定待ち)
 ALPHA = 0.9       # 奥の人は少しだけ弱く描く(話し相手より前に出ない)。半透明で幽霊のように見えない範囲
 AW = 1536
 EDGE = 4          # 画面の外に出きってから消す余白
@@ -50,6 +53,7 @@ CITIES = {
         ],
         scenes={
             'dimmig': dict(
+                vid=r'^doh_immig',   # 到着の入国審査だけ。同じ絵を使う出発の出国審査(doh_dep_passport)には出さない
                 walk=[dict(who='gshirt', by=724, dir=1, every=30, at=7.4),
                       dict(who='yjacket', by=720, dir=-1, every=30, at=20.0)],
                 stand=[dict(n='t-man-thobe-back', x=1338, by=706, ph=0.0),
@@ -84,7 +88,7 @@ def payload():
     sc = {}
     for c, C in CITIES.items():
         for sid, S in C['scenes'].items():
-            sc[sid] = dict(city=c, dens=C['dens'], walk=[_walk(c, w) for w in S.get('walk', [])], stand=[dict(s) for s in S.get('stand', [])])
+            sc[sid] = dict(city=c, dens=C['dens'], vid=S['vid'], walk=[_walk(c, w) for w in S.get('walk', [])], stand=[dict(s) for s in S.get('stand', [])])
         for a, b in C.get('alias', {}).items():
             sc[a] = sc[b]
     return dict(alpha=ALPHA, hd=HEAD_FAR, sc=sc)

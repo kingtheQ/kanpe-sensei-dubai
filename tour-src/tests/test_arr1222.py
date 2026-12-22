@@ -65,6 +65,9 @@ for c, C in sorted(A.CITIES.items()):
 ok(len(A.NEED) >= 1 and all(n['city'] in A.CITIES and n['what'] and n['move'] and n['n'] >= 1 for n in A.NEED), 'B13 足りない絵の一覧(NEED)がある(描いていない。絵はおちゃ)', len(A.NEED))
 print('INFO 足りない絵:', ['%s: %s／%s' % (n['city'], n['what'], n['move']) for n in A.NEED])
 used = sorted(set(n for S in P['sc'].values() for w in S['walk'] for n in w['f']) | set(s['n'] for S in P['sc'].values() for s in S['stand']))
+m = re.search(r"var ARTARR1222=\[([^\]]*)\]", art)
+ok(bool(m) and re.findall(r"'([^']+)'", m.group(1)) == A.sprite_names(), 'B15 art.js の小さい歩きの絵の一覧(ARTARR1222)が、データと同じ')
+ok(all(S.get('vid') for S in P['sc'].values()), 'B16 人の層は、到着の場面の id の決まり(vid)つき(同じ絵を使う出発の場面に出さない)')
 ok(all(os.path.exists(os.path.join(NPC, n + '.png')) for n in used), 'B14 使う絵はぜんぶ既存の人物素材(%d枚)' % len(used))
 
 # ---- D 音 ----
@@ -135,13 +138,15 @@ with sync_playwright() as pw:
     pg.evaluate('()=>{window.__ambDuck(true)}'); d1 = pg.evaluate('()=>__AMB.duck()'); pg.evaluate('()=>{window.__ambDuck(false)}')
     ok(d1 is True and pg.evaluate('()=>__AMB.duck()') is False, 'C9 マイクのあいだは今までどおりの口(__ambDuck)でなめらかに小さくなる(0.25秒で下げ・1.5秒で戻す。art.js AMB_FADE_*)')
     pg.evaluate(START, 'doh_bag1'); pg.wait_for_timeout(700)
-    ok(pg.evaluate('()=>__AMB.want()') == 'doh-terminal' and pg.evaluate("()=>__T.ARR.of(__T.aid())") is None, 'C10 ドーハのほかの場面(荷物)は今までどおり(音 doh-terminal・人の層なし)')
+    ok(pg.evaluate('()=>__AMB.want()') == 'doh-terminal' and pg.evaluate("()=>__T.ARR.of(__T.aid(),__T.G.scene.vid)") is None, 'C10 ドーハのほかの場面(荷物)は今までどおり(音 doh-terminal・人の層なし)')
+    pg.evaluate(START, 'doh_dep_passport'); pg.wait_for_timeout(900)
+    ok(pg.evaluate('()=>__T.aid()') in ('dimmig', 'dimmig2') and pg.evaluate("()=>__T.ARR.of(__T.aid(),__T.G.scene.vid)") is None and pg.evaluate('()=>__T.ARR.last()') is None, 'C10b 同じ絵を使う出発の出国審査(doh_dep_passport)には、人の層を出さない')
     ok(not pg.evaluate('()=>window.__errs'), 'C11 doha: 画面のエラーなし', pg.evaluate('()=>window.__errs'))
     ctx.close()
     ctx, pg = open_page(br, BASE, 'singapore')
     vid = pg.evaluate("()=>{for(var k in __T.PBY){var v=__T.PBY[k].v;if(v&&v.length)return v[0]}return null}")
     pg.evaluate(START, vid); pg.wait_for_timeout(900)
-    ok(pg.evaluate("()=>__T.ARR.of(__T.aid())") is None and not pg.evaluate('()=>window.__errs'), 'C12 ほかの都市(シンガポール %s)は変化なし・エラーなし(判定の前に広げていない)' % vid)
+    ok(pg.evaluate("()=>__T.ARR.of(__T.aid(),__T.G.scene.vid)") is None and not pg.evaluate('()=>window.__errs'), 'C12 ほかの都市(シンガポール %s)は変化なし・エラーなし(判定の前に広げていない)' % vid)
     ctx.close(); br.close()
 
 print('\n%d件 FAIL: %s' % (len(fails), fails) if fails else '\n全部OK')
