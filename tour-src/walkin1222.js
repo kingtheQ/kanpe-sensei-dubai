@@ -96,7 +96,7 @@ var WK1222=(function(){
   +'#wk1222m .dqbox{margin-top:10px}#wk1222m[hidden]{display:none}';
  function css(){if(document.getElementById('wk1222css'))return;var s=document.createElement('style');s.id='wk1222css';s.textContent=CSS;document.head.appendChild(s)}
  function hide(v){try{document.body.classList.toggle('wk1222in',!!v)}catch(e){}}
- var safeT=null,pre=0;
+ var safeT=null;
  function enter(S,ss0){
   var d=S.d,A=d.wk1222,id=null,c=null;
   try{id=artIdFor(S);c=id&&ART[id]}catch(e){c=null}
@@ -130,7 +130,6 @@ var WK1222=(function(){
  function init(){
   if(!D||typeof ARTframe!=='function'||typeof startScene!=='function')return;
   var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;
-   if(!pre){pre=1;setTimeout(function(){try{(typeof ARTWK1222!=='undefined'?ARTWK1222:[]).forEach(im)}catch(e){}},1500)}   /* 先読み(art.js の一覧)。ページを開いた直後には読まない(最初の場面が始まってから) */
    /* 地元のカフェの雑談・フリートークの相手(話者 st_<国>): 絵が無く声だけだった(いない人が話す形) → 同じ性別の人が歩いてきて話す */
    try{if(S&&S.d&&S.d.stalk&&D.st&&D.st[S.d.sp]&&!(S.d.wk1222&&S.d.wk1222.k!=='walk')){var wk=pick(D.st[S.d.sp]);preload(wk);S.d.wk1222={k:'walk',who:wk}}}catch(e){}
    try{if(S&&S.d&&S.d.wk1222&&enter(S,ss0))return}catch(e){hide(false)}return ss0.apply(this,arguments)};
