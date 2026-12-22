@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """2026-12-21夜(恒常テスト・実ブラウザ): 賢者のシーンは全部縦長(キング決定)。最初の賢者だけでなく、夢の賢者・水晶の場面も縦長の全画面(body.pt1221)。
   一覧(2026-12-21夜の合体パックで縦長になっていたもの): 賢者の広間 sage_rev・sage_1〜3・旅立ちの誓い sage_decl・夢 dream_1・水晶の夢 dream_c245(Welcome back, King...)・dream_c245r。
-  この直しで縦長にしたもの: 夢の中の水晶の日本語の録音(crystal.js jpScene・bg dream)・夢の中の宣言の写し(win_decl_crys・bg dream)。
+  この直しで縦長にしたもの: 夢の中の水晶の日本語の録音(crystal.js jpScene・bg dream)。夢の中の宣言の写し(win_decl_crys)は段階5で外した。
   見ること: body.pt1221・縦長の背景(#spt1221)が画面の幅と高さを覆う・台詞の箱(#msg)が下半分にある・ページのエラーなし。
   写した画面(390px幅): ci-results/sage1221-shots/。手元: python3 -I -B tour-src/tests/test_sage1221_all.py [出力フォルダ]"""
 import os, re, sys
