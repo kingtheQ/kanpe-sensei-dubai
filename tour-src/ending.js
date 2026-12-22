@@ -299,6 +299,6 @@ function e6(){
  if(memo){box.appendChild(el('div','erh')).appendChild(el('b','','Next trip memo'));
   var big=el('div','esk',memo.snd);box.appendChild(big);box.appendChild(el('div','sx',memo.w))}
  panel.appendChild(box);
- var go=el('button','btn sub','Close the album');go.type='button';go.addEventListener('click',function(){location.href='../../world/?map=1'});
+ var go=el('button','btn sub','Close the album');go.type='button';go.addEventListener('click',function(){location.href='../../world/'});
  var row=el('div','row cuerow');row.appendChild(go);panel.appendChild(row);
  endSay('Lulu','lulu',memo?"Next time, let's meet that sound on the road.":'Until the next trip.',null)}

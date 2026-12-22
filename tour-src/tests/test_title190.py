@@ -124,11 +124,11 @@ with sync_playwright() as pw:
     q.click('#cCont'); q.wait_for_timeout(400)
     chk('W9 つづきから を選んでも、直後に設定が1回出る(すすむ)', vis(q, '#sSet') and q.evaluate("()=>document.getElementById('setBackT').textContent") == 'すすむ')
     q.click('#setBack'); q.wait_for_timeout(500)
-    chk('W9b すすむ で、続きの世界マップへ', vis(q, '#sMap') and '/world/' in q.url)
-    q.reload(); q.wait_for_timeout(700)
-    q.evaluate("()=>{try{sessionStorage.removeItem('kw-started')}catch(e){}}"); q.reload(); q.wait_for_timeout(700); q.click('#startBtn'); q.wait_for_timeout(250)
-    q.click('#cCont'); q.wait_for_timeout(300)
-    chk('W10 2回目の つづきから は、設定を出さずにそのまま世界マップへ', vis(q, '#sMap') and not vis(q, '#sSet'))
+    q.wait_for_timeout(900)
+    chk('W9b すすむ で、今いる都市の街マップへ直接(古い世界マップは無い)', '/guam/' in q.url and q.evaluate("()=>!document.getElementById('sMap')"), q.url)   # 保存の「今いる都市」はグアム
+    q.goto(base + '/world/'); q.wait_for_timeout(700); q.click('#startBtn'); q.wait_for_timeout(250)
+    q.click('#cCont'); q.wait_for_timeout(1200)
+    chk('W10 2回目の つづきから は、設定を出さずにそのまま街マップへ', '/guam/' in q.url, q.url)
     ctx.close()
 
     # ---- G: 旅の中(チェックモード) ----

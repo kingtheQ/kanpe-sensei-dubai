@@ -52,10 +52,11 @@ if __name__ == '__main__':
         print('2 窓口→world', play_until(p, 450, lambda q: '/world/' in q.url), p.url.replace(base, ''))
         p.wait_for_timeout(1500)
         t = trip(p); print('2 trip', json.dumps(t)[:400], 'bytes', len(json.dumps(t)))
-        print('2 world: ', ev(p, "()=>[document.getElementById('curName').textContent,document.getElementById('cntClear').textContent,document.getElementById('pips').children.length,!document.getElementById('mBundle').hidden]"))
+        # 2026-12-22: 古い世界マップは無い。窓口のあと world/?map=1 は、出発前なら街(羽田)へ戻り、出発できるなら搭乗ゲートを直接開く。券は TRIP.bundle で見る
+        print('2 world: ', p.url.replace(base, ''), ev(p, "()=>!document.getElementById('sMap')"))
         p.screenshot(path='/tmp/t030/b_world.png')
-        p.click('#mBundle'); p.wait_for_timeout(900); p.screenshot(path='/tmp/t030/c_bundle.png'); print('2 bundle', ev(p, OV)); ev(p, "()=>document.querySelector('.trip-ov').click()")
-        p.click('#mGate'); p.wait_for_timeout(700)
+        ev(p, "()=>TRIP.bundle()"); p.wait_for_timeout(900); p.screenshot(path='/tmp/t030/c_bundle.png'); print('2 bundle', ev(p, OV)); ev(p, "()=>document.querySelector('.trip-ov').click()")
+        p.goto(base + '/world/?map=1'); p.wait_for_timeout(1200)
         print('3 gate', ev(p, "()=>[].map.call(document.querySelectorAll('#opts .opt'),function(x){return x.textContent.trim()})")); p.screenshot(path='/tmp/t030/d_gate.png')
         ev(p, "()=>{var o=[].slice.call(document.querySelectorAll('#opts .opt'));var t=o.filter(function(x){return x.textContent.indexOf('西へ')>=0})[0];t.click()}")
         # ちぎる→飛ぶ
