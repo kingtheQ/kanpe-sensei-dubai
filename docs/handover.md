@@ -9,6 +9,15 @@
 - PM試行（11/15〜）：PM＝おちゃ、設計案づくり＝Fable、コード＝クロ。決定は `docs/pm/DECISIONS.md`、運用は `docs/pm/README.md`。
 - 成果物（すべて**設計案であり決定ではない**。`docs/pm/deliverables/`）：003 冒頭（賢者＋窓口）、004 発音の弱点の把握、005 「飽きてきた」対策（台本の棚卸しつき）、006 強化合宿の設計レビュー（追補：筋トレの前提）、007 ゲームルール全体の監査（食いちがい22件）。
 
+## 今回（12/22夜〜23・再訪で誰もいない／カールの手紙のお手本の声）
+- 報告書：`docs/pm/deliverables/revisit-people-lettervol1222-report-v1.md`（原因・人物が消えていた場面の一覧・声の実測・別セッションと重なるファイル）。画面は `docs/pm/deliverables/1222-revisit-people/`。
+- 誰もいない原因：知らない人・友達の出来事（enc1220）が入国審査の絵を写すと、描く途中で例外 → 描画のくり返しごと止まる（以後の場面も人が出ない）。直し＝`chat.js` frArt・`enc1220.js` baseOf・`art.js`（例外でも止めない）。
+- 手紙の声：声の設定は同じ（1.00）。ちがいはマイク（お手本の前に開いていた）。直し＝`mouth.js`（お手本が言い終わってから開く）。
+- 恒常テスト：`test_people1222.py`（456場面）・`test_lettervol1222.py`。道具 `tests/audit1222b/people_audit.py`（`--kinds first,re` で再訪といつもの場面も調べられる）。
+- キングのルール（今回）：再訪でも人がいる・姿のない声だけの場面を作らない・お手本の声は他の場面とそろえる・全都市同じ形・CIが緑になってから main。別セッションと重なる場面は後回しにして報告。
+- 未確認：実機（Android）で手紙のお手本の大きさがそろったか。
+- 次の候補：ローマ空港の Caffè Vergnano（旧いドット絵）、知らない人の本物の絵、「横から歩いてきて止まって話す」（12/22決定）の実装。
+
 ## 今回（12/21・バンコク15枚＋パタヤ11枚の完成素材の設置と、バンコクの地図の直し）
 - 報告書：`docs/pm/deliverables/bkkpty-install-report-v1.md`（数字・指示ごとの実装・地図の5点・問題の一覧12件・できなかったこと）。写した絵は `docs/pm/deliverables/bkkpty1221-shots/`。
 - 絵：背景26枚・象の重ね絵1枚・人物23人（`bkk-driver` は置き場がなく未設置）。位置と倍率は `tour-src/art/gen_bkkpty_art1221.py` の1か所（art.js の /*BKKPTY1221*/ はここから作る）。切り抜きは `prep_bkkpty_chars1221.py`、元絵は `tour-src/art/bkkpty1221-src/`。

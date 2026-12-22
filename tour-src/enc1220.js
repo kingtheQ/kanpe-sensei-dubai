@@ -38,10 +38,14 @@ var ENC=(function(){
   var cand=[],seen={};function add(id){if(id&&!seen[id]&&typeof PBY!=='undefined'&&PBY[id]){seen[id]=1;cand.push(PBY[id])}}
   add(dest);try{(MODES[MODE].p||[]).forEach(function(q){add(q&&q.id)})}catch(e){}try{Object.keys(MODES).forEach(function(m){(MODES[m].p||[]).forEach(function(q){add(q&&q.id)})})}catch(e){}
   try{Object.keys(PBY).forEach(add)}catch(e){}
-  var first=null;
+  /* 2026-12-22夜(キング実機「姿のない声だけの場面を作らない」): 話し相手を立たせられない作りの絵(荷物のベルト・座席・食事・舞台・ゲート前の広間・券の窓口)は借りない。
+     その場所のほかの場面 → 地図のほかの場所の順に、相手が全身で立てる絵を探す(音は行き先の場所のまま)。どれも無いときだけ、今までどおり最初に見つけた絵 */
+  var first=null,alt=null;
   for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.hub||p.school)continue;
    for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;if(!first)first={pl:p,v:v};
-    var a=null;try{a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){a=null}if(a)return {pl:(dest&&PBY[dest])||p,v:v}}}
+    var a=null;try{a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){a=null}
+    if(a){var cf=ART[a];if(cf&&!(cf.belt||cf.seat||cf.meal||cf.stage||cf.hall||cf.tk))return {pl:(dest&&PBY[dest])||p,v:v};if(!alt)alt={pl:p,v:v}}}}
+  first=alt||first;
   return first?{pl:(dest&&PBY[dest])||first.pl,v:first.v}:null}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
  function spOf(sp){try{if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}

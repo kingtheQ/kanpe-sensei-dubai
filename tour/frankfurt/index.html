@@ -9219,10 +9219,10 @@ function ARTframe(S,A0,dt){
  /* 相手が素材の絵(w-:縮めた絵)のとき: 足もとをそろえて立ち、右から入ってくる。いつもの小さな動きは今までと同じ */
  var sk=artSpKey(),spr=(cf.npcS&&sk&&cf.npcS[sk])?exi[cf.npcS[sk]]:null;
  var sd254=0;if(cf.npc&&!cf.npc.clip&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))){var P254=cf.npcP&&cf.npcP[sk],px254=P254&&P254.x!=null?P254.x:cf.npc.x,lo254=Math.min(cf.king,cf.lulu),hi254=Math.max(cf.king,cf.lulu);sd254=px254>hi254+ART254NEAR||px254<lo254-ART254NEAR?1:0;if(sd254&&!(ARTKHEAD[cast+'-king-idle']))sd254=0}   /* タスク254: 話し相手が(止まったふたりの)横に立つか */
- if(spr&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
+ if(spr&&cf.npc&&cf.npc.clip){var TP=cf.npcP&&cf.npcP[sk],ctop=TP&&TP.top!=null?TP.top:cf.npc.top;   /* タスク139: 話し相手ごとの top(絵の高さがちがっても足もとの線を変えない) */   /* カウンター越しの係員: 頭と肩だけ(カウンターの高さで切る)。動かず、ゆっくり小さく揺れ、話すときうなずいて「…」 */
   var cw=spr.naturalWidth,cy=ctop+(SAYN240()&&Math.floor(t*6)%2?-3:0),cx3=(TP&&TP.x!=null?TP.x:cf.npc.x)+Math.round(Math.sin(t*1.3)*2)+(cf.npc.slide?spX*2:0),nz=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1),dw3=Math.round(cw*nz);   /* タスク142: npcZ=相手の絵の倍率(小さい側を大きくして頭の比をそろえる。NEAREST) */
   ca.drawImage(spr,0,0,cw,(cf.npc.clip-cy)/nz,Math.round(cx3-dw3/2),cy,dw3,cf.npc.clip-cy);if(SAYN240())artBubble(cx3+Math.round(dw3*.3),ctop-18)}
- else if(spr){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
+ else if(spr&&cf.npc){var NP=(cf.npcP&&sk&&cf.npcP[sk])||null,spw=spr.naturalWidth,B2=NP&&NP.by!=null?NP.by:B,spy=B2+(NP&&NP.sit?(Math.floor(t*1.6+.25)%2?-1:0):(Math.floor(t*1.6+.25)%2?-BOB/2:0))+(SAYN240()&&Math.floor(t*6)%2?-3:0),spx=(NP&&NP.x!=null?NP.x:cf.npc.x)+(NP&&NP.sit?0:Math.round(Math.sin(t*1.3)*2))+(cf.npc.slide?spX*2:0);
   if(sd254&&!(NP&&NP.sit)){var rq254=artRS254({king:{x:cf.king,by:B},lulu:{x:cf.lulu,by:B},gap254:cf.gap254},{x:spx,by:B2});if(rq254.by!==B2||rq254.x!==spx){spy+=rq254.by-B2;B2=rq254.by;spx=rq254.x}}   /* タスク254 */
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
   var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);
@@ -9250,7 +9250,7 @@ function ARTframe(S,A0,dt){
  var wf253=0;if(!walking&&cf.npc&&!cf.npc.clip&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))){var P253=cf.npcP&&cf.npcP[sk],px253=P253&&P253.x!=null?P253.x:cf.npc.x,lo253=Math.min(kx,lx),hi253=Math.max(kx,lx);wf253=px253>hi253+60?1:px253<lo253-60?-1:0;if(wf253&&!(artOKimg(im['king-walk-b'])&&artOKimg(im['lulu-walk-b'])&&ARTKHEAD[cast+'-king-idle']))wf253=0}
  wf253=0;   /* タスク254: 横向きは歩く場面だけ(話し相手が横に立つ場面でも、ふたりは後ろ姿。相手を奥へ立たせ直すのは上の sd254) */
  /* タスク253: 話し相手がふたりの前(カウンター越し・奥)にいるなら、ふたりとも相手の方を向く後ろ姿(tk-…-back。頭は正面と同じ大きさ) */
- var wb253=null;if(!walking&&!wf253&&ARTKHEAD[cast+'-king-idle']&&((cf.booths&&speaker&&!speaker.ghost)||(cf.vbubble&&speaker)||(cf.npc&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))))){var P2=cf.npcP&&cf.npcP[sk];if(sd254||cf.booths||cf.vbubble||cf.npc.clip||(P2&&P2.by!=null&&P2.by<B-60)){var bk=artImg('npc/'+TKG+'.png'),bl=artImg('npc/'+TLU+'.png');if(artOKimg(bk)&&artOKimg(bl)&&artOKimg(im['king-idle'])){var ki1=im['king-idle'],kb=Math.round((cf.kh||ki1.naturalHeight)*(ARTKHEAD[cast+'-king-idle']/ki1.naturalHeight)/(ARTKHEAD[TKG]/bk.naturalHeight));wb253={k:bk,l:bl,kh:kb,lh:Math.round(kb*bl.naturalHeight/bk.naturalHeight)}}}}
+ var wb253=null;if(!walking&&!wf253&&ARTKHEAD[cast+'-king-idle']&&((cf.booths&&speaker&&!speaker.ghost)||(cf.vbubble&&speaker)||(cf.npc&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))))){var P2=cf.npcP&&cf.npcP[sk];if(sd254||cf.booths||cf.vbubble||(cf.npc&&cf.npc.clip)||(P2&&P2.by!=null&&P2.by<B-60)){var bk=artImg('npc/'+TKG+'.png'),bl=artImg('npc/'+TLU+'.png');if(artOKimg(bk)&&artOKimg(bl)&&artOKimg(im['king-idle'])){var ki1=im['king-idle'],kb=Math.round((cf.kh||ki1.naturalHeight)*(ARTKHEAD[cast+'-king-idle']/ki1.naturalHeight)/(ARTKHEAD[TKG]/bk.naturalHeight));wb253={k:bk,l:bl,kh:kb,lh:Math.round(kb*bl.naturalHeight/bk.naturalHeight)}}}}
  /* 並ぶ人・歩く人: 小さく上下にゆれる(ふたりより小さく、ゆっくり。人ごとに周期をずらす)。歩く人は少し速く */
  (cf.people||[]).forEach(function(q,qi){L.push({by:q.by,f:function(){artPeople([q],exi)}})});
  (cf.crowd||[]).forEach(function(c,ci){L.push({by:c[2],f:function(){var img=exi[artCrowdN(c[0])],cz=artCrowdZ(cf,c[0]),bw=img.naturalWidth*cz,
@@ -9428,6 +9428,10 @@ function artCrystal(C){
  ca.fillStyle='#ffffff';ca.globalAlpha=.55+.4*k;ca.fillRect(x-12,cy-14,4,12);ca.fillRect(x-8,cy-20,4,4);ca.globalAlpha=1;
  if(k>.5){for(i=0;i<5;i++){var a=((tw+i*3)%12)/12*Math.PI*2,rr=h+22+((tw+i)%3)*8;ca.fillStyle='#e8f8ff';ca.globalAlpha=.8;ca.fillRect(Math.round(x+Math.cos(a)*rr)-2,Math.round(cy+Math.sin(a)*rr)-2,4,4);ca.globalAlpha=1}}
 }
+/* 2026-12-22夜(キング実機「再訪すると誰もいない」): 絵を描く途中で例外が1つ出ると、描画のくり返し(frame)ごと止まり、そのあとの場面も全部「背景だけ」になっていた。
+   例外が出ても描画のくり返しは止めない(その1コマだけあきらめる)。出た例外は window.__ARTERR に数えて、恒常テスト(test_people1222.py)が 0 を確かめる */
+window.__ARTERR={n:0,last:''};
+(function(){var f0=ARTframe;ARTframe=function(S,A0,dt){try{return f0(S,A0,dt)}catch(e){try{window.__ARTERR.n++;window.__ARTERR.last=String(e&&e.message||e).slice(0,160)+' @'+String(S&&S.vid||'');for(var i=0;i<8;i++)ca.restore();ca.globalAlpha=1}catch(e2){}return true}}})();
 function artHall(H,exi,S){var g=H.globe,gi=g&&artImg(g.img);
  if(H.crystal)artCrystal(H.crystal);
  if(H.words&&H.crystal)artDreamWords(H.crystal);
@@ -9912,7 +9916,7 @@ function frArt(v){
  var c;
  if(m.cfg){try{c=JSON.parse(JSON.stringify(m.cfg))}catch(e){ART[key]=0;return null}if(typeof ART253SC==='function')ART253SC(c,key)}   /* タスク253: 背景ごとの大きさ */   /* タスク242: 元の場面が DLG に無い友達(ナイロビの歌手=歌の場面のあと)は、fr_data.MEET_CFG の絵の設定をそのまま使う */
  else{var rv=DLG[m.art];if(!rv){ART[key]=0;return null}
- var b=null;try{b=__frAI({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}
+ var b=null;try{b=(/^(fr_|enc_)/.test(String(m.art))?__frAI:artIdFor)({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}   /* 2026-12-22夜: いまの artIdFor で引く(あとから足された絵の対応=空港の寄り道 apt_… も写せる。前は、この部品を読みこんだ時点の古い対応で引いて見つからず、旧いドット絵の場面になっていた) */
  var cf=b&&ART[b];if(!cf){ART[key]=0;return null}
  try{c=JSON.parse(JSON.stringify(cf))}catch(e){ART[key]=0;return null}}
  /* タスク159: 友達(m.hd=絵の頭px)は、その場面のキングの頭×1.04 になる倍率(z)で出す。キングの頭: 後ろ姿 hall=54px・tk=108px(大きさ指定 h があればその割合)、
@@ -9924,7 +9928,15 @@ function frArt(v){
    if(pos.x>=D.king.x){if(pos.x-hw<kr)pos.x=Math.min(kr+hw,1530-hw)}else if(pos.x<=D.lulu.x){if(pos.x+hw>ll)pos.x=Math.max(ll-hw,6+hw)}else pos.x=Math.max(pos.x,6+hw)}
   if(fz&&m.w)pos.x=Math.max(6+Math.round(m.w*fz*1.12/2),Math.min(1530-Math.round(m.w*fz*1.12/2),pos.x));   /* タスク170: 友達も実表示の高さをキングにそろえる拡大(約1.12倍。art.js の artFitZ)ぶんの横幅を見込む */
   ns[m.sp]={n:m.png,x:pos.x,by:pos.by,sw:Math.round(m.sw||90)};if(fz)ns[m.sp].z=fz;D.npcS=ns}
- else{c.npcS={};c.npcS[m.sp]=m.png;if(fz){c.npcZ=c.npcZ||{};c.npcZ[m.sp]=fz}}
+ else{c.npcS={};c.npcS[m.sp]=m.png;if(fz){c.npcZ=c.npcZ||{};c.npcZ[m.sp]=fz}
+  /* 2026-12-22夜(キング実機「入国審査の背景で Traveler が話すが、画面に誰もいない」): 写した場面が「窓口の係官」(booths)や「相手を絵に出さない窓口」(vbubble)だと、
+     相手の立つ場所(npc)が無く、描くところで例外になって絵の全体が止まっていた(キング・ルルも出ない)。友達・知らない人は、ふたりの横(同じ床)に全身で立たせる。
+     窓口の係官は、話し相手ではないので「…」を出さない(lead を外す)。立つ側は、画面に余白のある方(右が先) */
+  if(c.booths)c.booths.forEach(function(b){if(b){delete b.lead;delete b.by}});
+  if(c.vbubble)delete c.vbubble;
+  if(!c.npc||c.npc.x==null||c.npc.clip){var rm2=(c.mode==='room'||c.cast==='room'||c.big2),gap=rm2?230:150,hw2=Math.round((m.w||160)*(fz||1)/2)+8,hi=Math.max(c.king||0,c.lulu||0),lo=Math.min(c.king||1536,c.lulu||1536);
+   var nx=hi+gap;if(nx+hw2>1530){nx=lo-gap;if(nx-hw2<6)nx=Math.max(6+hw2,Math.min(1530-hw2,hi+gap))}
+   c.npc={x:nx,px:(c.npc&&c.npc.px)||12};if(c.npcP)delete c.npcP[m.sp]}}
  ART[key]=c;return key}
 /* ---- 場面を終えたとき(evFinish から) ---- */
 FR.fin=function(vid){
@@ -10640,10 +10652,14 @@ var ENC=(function(){
   var cand=[],seen={};function add(id){if(id&&!seen[id]&&typeof PBY!=='undefined'&&PBY[id]){seen[id]=1;cand.push(PBY[id])}}
   add(dest);try{(MODES[MODE].p||[]).forEach(function(q){add(q&&q.id)})}catch(e){}try{Object.keys(MODES).forEach(function(m){(MODES[m].p||[]).forEach(function(q){add(q&&q.id)})})}catch(e){}
   try{Object.keys(PBY).forEach(add)}catch(e){}
-  var first=null;
+  /* 2026-12-22夜(キング実機「姿のない声だけの場面を作らない」): 話し相手を立たせられない作りの絵(荷物のベルト・座席・食事・舞台・ゲート前の広間・券の窓口)は借りない。
+     その場所のほかの場面 → 地図のほかの場所の順に、相手が全身で立てる絵を探す(音は行き先の場所のまま)。どれも無いときだけ、今までどおり最初に見つけた絵 */
+  var first=null,alt=null;
   for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.hub||p.school)continue;
    for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;if(!first)first={pl:p,v:v};
-    var a=null;try{a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){a=null}if(a)return {pl:(dest&&PBY[dest])||p,v:v}}}
+    var a=null;try{a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){a=null}
+    if(a){var cf=ART[a];if(cf&&!(cf.belt||cf.seat||cf.meal||cf.stage||cf.hall||cf.tk))return {pl:(dest&&PBY[dest])||p,v:v};if(!alt)alt={pl:p,v:v}}}}
+  first=alt||first;
   return first?{pl:(dest&&PBY[dest])||first.pl,v:first.v}:null}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
  function spOf(sp){try{if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}
@@ -12131,8 +12147,11 @@ function mthRun(){
  mthWarm();if(MTH.flow==='old')mthStepOld1();else mthStep1()}
 function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
 /* ===== タスク209: 紙を読む(お手本→真似る→重ね聞き→もう一度) ===== */
-/* マイクを先に開いて待たせておく(録音はまだ始めない)。お手本が言い終わった瞬間に録音を始められる(getUserMedia の遅れで声の頭が欠けない)。
-   開いた直後の約 calibMs は、静かなうちの雑音の量(floor)を測る。録音が終わったら閉じる(iPhone は、マイクが開いたままだと再生が小さくなることがある=実機未確認。重ね聞きの前に必ず閉じる) */
+/* 2026-12-22夜(キング実機「カールの手紙のお手本の声が、いつもの場面より小さい」): マイクは、先生の声(一言・お手本)が終わってから開く。
+   前は、お手本の前にマイクを開いて待たせていた(言い終わった瞬間に録音を始めるため)。マイクが開いているあいだは、端末が通話用の音の出し方に切りかわって再生が小さくなることがある。
+   いつもの場面のお手本はマイクが閉じているときに鳴るので、手紙のお手本だけ条件がちがっていた。声の大きさの設定(PREF.voice × volMul)は、もとから同じ。
+   録音は、マイクが開いたらすぐ始まる(mthRecGo の begin は、マイクが開くのを待ってから始める)。目に見える合図(🎤)も、そのとき出る。
+   開いた直後の約 calibMs は、雑音の量(floor)を測る。録音が終わったら閉じる(iPhone は、マイクが開いたままだと再生が小さくなることがある=実機未確認。重ね聞きの前に必ず閉じる) */
 function mthRms(mo){
  if(!mo||!mo.ana||!mo.ctx||mo.ctx.state!=='running')return -1;
  try{mo.ana.getFloatTimeDomainData(mo.buf);var sum=0;for(var i=0;i<mo.buf.length;i++)sum+=mo.buf[i]*mo.buf[i];return Math.sqrt(sum/mo.buf.length)}catch(e){return -1}}
@@ -12196,9 +12215,9 @@ function mthRecGo(mo,onLive,onDone){
 /* 録音中の表示(音ではなく目に見えるだけ。お手本・自分の声を邪魔しない)。マイクの絵＋ふちが点滅する丸。文字は出さない */
 function mthRecCue(on){
  try{clearPanel();if(!on)return;var c=el('div','mtRec209');c.setAttribute('role','img');c.setAttribute('aria-label','mic');c.appendChild(el('i','ring'));c.appendChild(el('span','ic','🎤'));panel.appendChild(c)}catch(e){}}
-function mthStep1(){   /* タスク209: 紙を読む。先に ①マイクを開く(静かなうちに雑音を測る) ②先生「Listen, then copy me!」③お手本(紙の全文) ④言い終わった瞬間に録音開始 */
+function mthStep1(){   /* タスク209: 紙を読む。①先生「Listen, then copy me!」②お手本(紙の全文) ③言い終わったらマイクを開いて録音開始(2026-12-22夜: マイクはお手本のあと) */
  mthStep('copy');mthCardSent();if(!MTH.rec209.noOv)mthOvWarm('after');   /* 2026-12-16: カールの練習は重ね聞きをしない(noOv)ので、重ね聞きの用意もしない */
- var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=mthMicOpen();
+ var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=null;   /* 2026-12-22夜: マイクはお手本のあと(mthRecRound が開く) */
  later(MTH.rec209.leadMs,function(){if(!MT||G.sid!==sd)return;
   mthLine(MTH.lines.copy,function(){if(!MT||G.sid!==sd)return;
    var T=mthTeacher();who.textContent=T.en;spSay=true;MT.t.model0=performance.now();
@@ -12216,7 +12235,7 @@ function mthRecDone(r){
  if(!ok){
   MT.bad=(MT.bad||0)+1;
   if(!(r&&r.err==='mic')&&MT.bad<=MTH.maxRetake){   /* 空(無音)のとき: 褒めずに「One more time.」→マイクをまた先に開いて録り直し(上限 maxRetake)。マイクが許可されないときは繰り返さず先へ */
-   MT.mic=mthMicOpen();mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}
+   MT.mic=null;mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}   /* 2026-12-22夜: 「One more time.」の声もマイクを閉じたまま言う */
   mthStore('after',null);later(300,mthFin);return}   /* 上限を超えたら、その声は使わず先へ(止まらない) */
  MT.bad=0;mthStore('after',r);
  if(MTH.rec209.noOv){later(MTH.rec209.beatMs,function(){if(MT&&G.sid===sd)mthFin()});return}   /* 2026-12-16(KING): 重ね聞きをやめた。話し終えたら一拍おいて、そのまま終わる(カールの小話へ) */
