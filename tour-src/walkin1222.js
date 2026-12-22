@@ -19,7 +19,7 @@ var WK1222=(function(){
  /* ---- この場面の絵に、歩いて入る人を立たせられるか ---- */
  function ok(c){
   if(!c||c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
-  if(c.dep){var K=c.dep.king,L=c.dep.lulu;return !!(K&&L&&typeof K.x==='number'&&typeof K.by==='number'&&typeof L.x==='number'&&!c.dep.ride&&!K.clipY&&!c.dep.clerk)}
+  if(c.dep){var K=c.dep.king,L=c.dep.lulu;return !!(K&&L&&typeof K.x==='number'&&typeof K.by==='number'&&typeof L.x==='number'&&!c.dep.ride&&!K.clipY)}
   return typeof c.king==='number'&&typeof c.lulu==='number'&&typeof c.base==='number'}
  /* キングの足もと・頭px・絵の幅(chat.js frArt の kHead と同じ決まり) */
  function geom(c){
@@ -106,7 +106,7 @@ var WK1222=(function(){
   clearTimeout(safeT);safeT=setTimeout(function(){hide(false)},9000);   /* 保険: 何があっても吹き出しは戻す */
   var sid=G.sid,t00=now(),imgs=A.k==='walk'?BY[A.who].f.map(im):[im(A.png)];
   function go(){if(G.sid!==sid)return;P.t0=now();
-   later(P.dur+(A.k==='walk'?D.turn+D.after:D.after+200),function(){hide(false);clearTimeout(safeT);playInter(-1,npcTurn)})}
+   later(P.dur+(A.k==='walk'?D.turn+D.after:D.after+200),function(){hide(false);clearTimeout(safeT);if(d.auto)playInter(-1,npcTurn);else ss0()})}   /* 自動で始まる場面(出来事)はそのまま相手の番へ。ふつうの場面は、いつもの始まり方(GO！の決まりもそのまま) */
   (function wait(){if(G.sid!==sid)return;if(imgs.every(good)||imgs.some(function(i){return i.bad})||now()-t00>1500)go();else setTimeout(wait,40)})();
   return true}
  /* ---- 友達からの「会おう」のメッセージ(友達の再登場の前置き)。英語だけ。▶を選ぶ(またはタップ)と会いに行く ---- */
@@ -117,10 +117,10 @@ var WK1222=(function(){
   var nm=document.createElement('div');nm.className='nm';nm.textContent='\u2709 '+name;h.appendChild(av);h.appendChild(nm);c.appendChild(h);
   var tx=document.createElement('div');tx.className='tx';c.appendChild(tx);
   var box=document.createElement('div');box.className='dqbox';var b=document.createElement('button');b.className='dq sel';b.type='button';
-  var cur=document.createElement('span');cur.className='cur';cur.textContent='\u25B6';var lb=document.createElement('span');lb.textContent=D.ok;b.appendChild(cur);b.appendChild(lb);box.appendChild(b);box.style.visibility='hidden';c.appendChild(box);
+  var cur=document.createElement('span');cur.className='cur';cur.textContent='\u25B6';var lb=document.createElement('span');lb.textContent=D.ok;b.appendChild(cur);b.appendChild(lb);box.appendChild(b);box.style.display='none';c.appendChild(box);
   o.appendChild(c);document.body.appendChild(o);
   var text=D.msg[Math.floor(Math.random()*D.msg.length)].replace('%s',name),i=0,n=0;ring();
-  var tm=setInterval(function(){i++;tx.textContent=text.slice(0,i);if(i%3===0){note('txt');beep(SND.txt[n++%2],.03,.016)}if(i>=text.length){clearInterval(tm);box.style.visibility='visible';try{b.focus()}catch(e){}}},26);
+  var tm=setInterval(function(){i++;tx.textContent=text.slice(0,i);if(i%3===0){note('txt');beep(SND.txt[n++%2],.03,.016)}if(i>=text.length){clearInterval(tm);box.style.display='';try{b.focus()}catch(e){}}},26);
   function fin(){if(used)return;used=true;clearInterval(tm);document.removeEventListener('keydown',kd,true);pik();try{o.remove()}catch(e){}setTimeout(done,160)}
   function kd(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(i>=text.length)fin();else{i=text.length-1}}}
   b.addEventListener('click',fin);document.addEventListener('keydown',kd,true);
@@ -128,7 +128,10 @@ var WK1222=(function(){
  function init(){
   if(!D||typeof ARTframe!=='function'||typeof startScene!=='function')return;
   var af0=ARTframe;ARTframe=function(S){var r=af0.apply(this,arguments);try{if(r&&S&&S.wk1222&&S.d&&S.d.wk1222)draw(S)}catch(e){}return r};
-  var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;try{if(S&&S.d&&S.d.wk1222&&enter(S,ss0))return}catch(e){hide(false)}return ss0.apply(this,arguments)};
+  var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;
+   /* 地元のカフェの雑談・フリートークの相手(話者 st_<国>): 絵が無く声だけだった(いない人が話す形) → 同じ性別の人が歩いてきて話す */
+   try{if(S&&S.d&&S.d.stalk&&D.st&&D.st[S.d.sp]&&!(S.d.wk1222&&S.d.wk1222.k!=='walk')){var wk=pick(D.st[S.d.sp]);preload(wk);S.d.wk1222={k:'walk',who:wk}}}catch(e){}
+   try{if(S&&S.d&&S.d.wk1222&&enter(S,ss0))return}catch(e){hide(false)}return ss0.apply(this,arguments)};
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){hide(false);tyStop();return sm0.apply(this,arguments)}}
   if(typeof typeText==='function'){var tt0=typeText;typeText=function(text){try{if(on())tyStart(String(text==null?'':text).length)}catch(e){}return tt0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(){try{if(on()&&G.phase==='opts'){tyStop();pik()}}catch(e){}return ep0.apply(this,arguments)}}

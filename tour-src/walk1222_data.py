@@ -12,6 +12,7 @@
 人物(WALKERS): 歩き4コマは キング支給の3人。正面の止まった姿(front)は既存の人物素材から使う決まりだが、3人とも同じ人の正面の絵が既存の素材に無い
   → front=None(不足。勝手に描かない。絵は「おちゃ」が作る)。front が None のあいだは、止まったあと足を閉じた横向きのコマ(2コマ目)でキングの方を向いて立つ。
   正面の絵が届いたら tour/assets/art/npc/ に置いて front に名前(拡張子なし)・fhd に頭px を書くだけで、止まったあと正面を向く。
+地元のカフェの雑談・フリートークの相手(話者 st_<国>。stalk.js): 今まで絵が無く、声だけで「いない人が話す」形だった → 同じ性別の歩き4コマの人が歩いてきて話す。
 友達(13人): 正面の絵はある(fr19h…)。歩き4コマが無い(不足)ので、歩かせず、止まる位置に正面で立って出る。walk に4コマの名前を書けば歩いて入る。"""
 
 MS = 140          # 1コマの時間(ms)。キング承認の見本 walk-demo6.gif と同じ
@@ -53,7 +54,17 @@ def sprite_names():
     return [n for w in WALKERS for n in frame_names(w['k'])]
 
 
+def stranger_gender():
+    """地元のカフェの雑談・フリートークの相手(話者 st_<国>。stalk_data)の性別。声と同じ(speaker_gender.SPEAKER_CODE)。絵が無かったので、歩き4コマの人が歩いてくる。"""
+    import speaker_gender as SG
+    out = {}
+    for k, v in SG.SPEAKER_CODE.items():
+        c, sp = k.split(':', 1)
+        if sp == 'st_' + c: out[sp] = v[0]
+    return out
+
+
 def payload():
     return dict(ms=MS, step=STEP, max=MAX_MS, fast=FAST_MS, smax=STEP_MAX, turn=TURN_MS, after=AFTER_MS, fit=FIT, fitfr=FIT_FR, back=BACK, near=NEAR, pad=PAD,
                 w=[dict(k=w['k'], g=w['g'], w=w['w'], h=w['h'], hd=HEAD, f=frame_names(w['k']), front=w['front'], fhd=w['fhd']) for w in WALKERS],
-                msg=MEET_MSG, ok=MEET_OK)
+                msg=MEET_MSG, ok=MEET_OK, st=stranger_gender())

@@ -10423,7 +10423,7 @@ try{STALK.init()}catch(e){}
  * 位置: キングの外側(ルルと反対側)から入り、キングのとなりで止まる。ふたりが後ろ姿の場面は、足もとをふたりの D.back px 奥・端から D.near px 以上(タスク254の決まり)。
  * 端末には何も残さない。 */
 var WK1222=(function(){
- var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"near":150,"pad":16,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!"},AWD=1536,BY={};
+ var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"near":150,"pad":16,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
  (D&&D.w||[]).forEach(function(w){BY[w.k]=w});
  function now(){return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now()}
  function im(n){return artImg('npc/'+n+'.png')}
@@ -10431,7 +10431,7 @@ var WK1222=(function(){
  /* ---- この場面の絵に、歩いて入る人を立たせられるか ---- */
  function ok(c){
   if(!c||c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
-  if(c.dep){var K=c.dep.king,L=c.dep.lulu;return !!(K&&L&&typeof K.x==='number'&&typeof K.by==='number'&&typeof L.x==='number'&&!c.dep.ride&&!K.clipY&&!c.dep.clerk)}
+  if(c.dep){var K=c.dep.king,L=c.dep.lulu;return !!(K&&L&&typeof K.x==='number'&&typeof K.by==='number'&&typeof L.x==='number'&&!c.dep.ride&&!K.clipY)}
   return typeof c.king==='number'&&typeof c.lulu==='number'&&typeof c.base==='number'}
  /* キングの足もと・頭px・絵の幅(chat.js frArt の kHead と同じ決まり) */
  function geom(c){
@@ -10518,7 +10518,7 @@ var WK1222=(function(){
   clearTimeout(safeT);safeT=setTimeout(function(){hide(false)},9000);   /* 保険: 何があっても吹き出しは戻す */
   var sid=G.sid,t00=now(),imgs=A.k==='walk'?BY[A.who].f.map(im):[im(A.png)];
   function go(){if(G.sid!==sid)return;P.t0=now();
-   later(P.dur+(A.k==='walk'?D.turn+D.after:D.after+200),function(){hide(false);clearTimeout(safeT);playInter(-1,npcTurn)})}
+   later(P.dur+(A.k==='walk'?D.turn+D.after:D.after+200),function(){hide(false);clearTimeout(safeT);if(d.auto)playInter(-1,npcTurn);else ss0()})}   /* 自動で始まる場面(出来事)はそのまま相手の番へ。ふつうの場面は、いつもの始まり方(GO！の決まりもそのまま) */
   (function wait(){if(G.sid!==sid)return;if(imgs.every(good)||imgs.some(function(i){return i.bad})||now()-t00>1500)go();else setTimeout(wait,40)})();
   return true}
  /* ---- 友達からの「会おう」のメッセージ(友達の再登場の前置き)。英語だけ。▶を選ぶ(またはタップ)と会いに行く ---- */
@@ -10529,10 +10529,10 @@ var WK1222=(function(){
   var nm=document.createElement('div');nm.className='nm';nm.textContent='\u2709 '+name;h.appendChild(av);h.appendChild(nm);c.appendChild(h);
   var tx=document.createElement('div');tx.className='tx';c.appendChild(tx);
   var box=document.createElement('div');box.className='dqbox';var b=document.createElement('button');b.className='dq sel';b.type='button';
-  var cur=document.createElement('span');cur.className='cur';cur.textContent='\u25B6';var lb=document.createElement('span');lb.textContent=D.ok;b.appendChild(cur);b.appendChild(lb);box.appendChild(b);box.style.visibility='hidden';c.appendChild(box);
+  var cur=document.createElement('span');cur.className='cur';cur.textContent='\u25B6';var lb=document.createElement('span');lb.textContent=D.ok;b.appendChild(cur);b.appendChild(lb);box.appendChild(b);box.style.display='none';c.appendChild(box);
   o.appendChild(c);document.body.appendChild(o);
   var text=D.msg[Math.floor(Math.random()*D.msg.length)].replace('%s',name),i=0,n=0;ring();
-  var tm=setInterval(function(){i++;tx.textContent=text.slice(0,i);if(i%3===0){note('txt');beep(SND.txt[n++%2],.03,.016)}if(i>=text.length){clearInterval(tm);box.style.visibility='visible';try{b.focus()}catch(e){}}},26);
+  var tm=setInterval(function(){i++;tx.textContent=text.slice(0,i);if(i%3===0){note('txt');beep(SND.txt[n++%2],.03,.016)}if(i>=text.length){clearInterval(tm);box.style.display='';try{b.focus()}catch(e){}}},26);
   function fin(){if(used)return;used=true;clearInterval(tm);document.removeEventListener('keydown',kd,true);pik();try{o.remove()}catch(e){}setTimeout(done,160)}
   function kd(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(i>=text.length)fin();else{i=text.length-1}}}
   b.addEventListener('click',fin);document.addEventListener('keydown',kd,true);
@@ -10540,13 +10540,17 @@ var WK1222=(function(){
  function init(){
   if(!D||typeof ARTframe!=='function'||typeof startScene!=='function')return;
   var af0=ARTframe;ARTframe=function(S){var r=af0.apply(this,arguments);try{if(r&&S&&S.wk1222&&S.d&&S.d.wk1222)draw(S)}catch(e){}return r};
-  var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;try{if(S&&S.d&&S.d.wk1222&&enter(S,ss0))return}catch(e){hide(false)}return ss0.apply(this,arguments)};
+  var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;
+   /* 地元のカフェの雑談・フリートークの相手(話者 st_<国>): 絵が無く声だけだった(いない人が話す形) → 同じ性別の人が歩いてきて話す */
+   try{if(S&&S.d&&S.d.stalk&&D.st&&D.st[S.d.sp]&&!(S.d.wk1222&&S.d.wk1222.k!=='walk')){var wk=pick(D.st[S.d.sp]);preload(wk);S.d.wk1222={k:'walk',who:wk}}}catch(e){}
+   try{if(S&&S.d&&S.d.wk1222&&enter(S,ss0))return}catch(e){hide(false)}return ss0.apply(this,arguments)};
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){hide(false);tyStop();return sm0.apply(this,arguments)}}
   if(typeof typeText==='function'){var tt0=typeText;typeText=function(text){try{if(on())tyStart(String(text==null?'':text).length)}catch(e){}return tt0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(){try{if(on()&&G.phase==='opts'){tyStop();pik()}}catch(e){}return ep0.apply(this,arguments)}}
   setTimeout(function(){try{D.w.forEach(function(w){preload(w.k)})}catch(e){}},2500)}
  return {init:init,ok:ok,geom:geom,strip:strip,pick:pick,plan:plan,pose:pose,preload:preload,meetMsg:meetMsg,on:on,log:function(){return LOG.slice()},_D:function(){return D},_snd:SND}})();
 
+try{WK1222.init()}catch(e){}
 /* ===== ルル呼び出しの出来事: 友達の再登場・知らない人の声かけ(キング 2026-12-20。データは enc1220_data.py) =====
  * いつ起きるかは carl_count.js / carl.js の carlMove(その国の出来事の何回目か・カールの番)。ここは「カール以外の回」の中身だけ。
  *  ENC.meet(dest): 友達の再登場か知らない人の場面を始める(始めたら true)。場面がおわると、行こうとしていた場所(dest)へ入る(カールと同じ)。
@@ -10667,7 +10671,6 @@ var ENC=(function(){
   cur:function(){return CUR},msg:function(){return MSG},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem={ln:'',lt:[],fr:{}};sv()},_D:function(){return D}}})();
 
 try{ENC.init()}catch(e){}
-try{WK1222.init()}catch(e){}
 (function(){var A=[{"id": "lisapt1", "name": "空港の店と電車", "snd": "lis", "x": 50, "y": 50, "ico": "🥮", "tip": ["工芸品・お菓子・メトロ", "空港のお店と、街への行き方"], "v": ["lis_x_apt_craft", "lis_x_apt_pastry", "lis_x_apt_metro"], "seq": 1, "apt": 1}],M={"lis_x_apt_craft": "apt_lis_x_apt_craft", "lis_x_apt_pastry": "lisbag", "lis_x_apt_metro": "lismetro", "lis_x_apt_gate": "lisgate"},X=[["apt_lis_x_apt_craft", "lisbag", "l_shop", "lisshop"]];A.forEach(function(p){PBY[p.id]=p});X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});MODES.apt={p:A,b:'✈',h:'リスボンの空港<small>お店・街への行き方・出発前</small>',snd:MODES.arr.snd};var f0=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hub1220&&S.pl.menu&&S.pl.menu[0])return artIdFor({vid:S.pl.menu[0][1],pl:S.pl});var v=String(S&&S.vid||'');return M[v]||f0(S)};var MG=[{"into": "lgate", "main": "Go to the gate", "ev": "Ask about the gate change", "en": "This is the gate. What will you do?", "id": "lisapt2", "v": ["lis_x_apt_gate"]}];MG.forEach(function(g){var P=PBY[g.into];if(!P)return;if(P.hub&&P.menu){P.menu.push([g.ev,g.v[0]]);return}var d0=DLG[P.v[0]]||{};P.hub=true;P.hubMap=1;P.hubBg=d0.bg||'room';P.hubHero='blue';P.hubEn=g.en;P.hubMsg=P.name;P.hub1220=1;P.menu=[[g.main,P.v[0]],[g.ev,g.v[0]]]});var eh0=enterHub;enterHub=function(pl){if(pl&&pl.hub1220){try{pl.menu[0][1]=pickV(pl)}catch(e){}}return eh0.apply(this,arguments)}})();
 /* ===== タスク198: 都市ごとの1枚の地図(道型UI) =====
  * 到着／街／出発のタブをやめ、その都市の全スポットを1枚の地図(tour/assets/art/<city>-map-bg-v1.png)に置く。
