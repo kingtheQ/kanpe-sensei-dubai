@@ -9773,7 +9773,7 @@ function ARTframe(S,A0,dt){
   /* タスク131: npcP[話者キー]={x,by,sit} で相手の足もとを場面ごとに決める。sit=座り(絵に椅子・ベンチがついている。足裏=絵の下端=椅子の足の底のライン。影なし・横には揺れない) */
   var nz2=(cf.npcZ&&cf.npcZ[sk])||(cf.big2?2:1);
   if(!(NP&&NP.sit)&&!(NP&&NP.keep1222)){var ki7=im['king-idle'],hp7=ARTKHEAD[cast+'-king-idle'],kh7=(cf.kh||ki7.naturalHeight),khd7=hp7?kh7*hp7/ki7.naturalHeight:0,kH7=khd7?Math.round(khd7*229/ARTKHEAD[TKG]):kh7;   /* 2026-12-22夜: 立って話す相手の全身の上限(ART1222)。キングの高さ=後ろ姿(tk-)に直した高さ */
-   nz2=artZ1222(nz2,spr.naturalHeight,kH7,B2,B,khd7,artNHead(cf.npcS[sk]))}
+   nz2=artZ1222(nz2,spr.naturalHeight,kH7,B2,B,khd7,artNHead(cf.npcS[sk]),cf.npcS[sk])}
   if(!(NP&&NP.sit))artShadow(spx,B2,spw*.6*nz2);if(nz2!==1)artSprH(spr,spx,spy,Math.round(spr.naturalHeight*nz2),false);else artSpr(spr,spx,spy,false);if(SAYN240())artBubble(spx+Math.round(spw*nz2*.3),spy-Math.round(spr.naturalHeight*nz2)-18)}
  else if(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]&&cf.npc){var nm=speaker.m[0][0],np=speaker.m[0][1],px=cf.npc.px*(cf.big2?2:1);
   if(!cf.npc.clip&&ARTKHEAD[cast+'-king-idle']){var kq7=im['king-idle'],kHq=Math.round((cf.kh||kq7.naturalHeight)*ARTKHEAD[cast+'-king-idle']/kq7.naturalHeight*229/ARTKHEAD[TKG]),z7=cf.z3&&nm.length>8;while(px>1&&(z7?Math.round(6*px*1.9):nm.length*px)>kHq)px--}   /* 2026-12-22夜: 正式な絵がまだ無い相手(コードで描く人形)も、全身はキングの高さまで(ART1222 の奥の上限と同じ) */
@@ -9846,7 +9846,7 @@ function artBelt(cf,exi,te,S){var B=cf.belt,bi=artImg(B.bags),isl=artImg(B.isl),
   for(var k=0;k<g.length;k++){var o=g[k],lv=Math.max(0,Math.min(B.lv-1,Math.round((o.sn+1)/2*(B.lv-1))));
    ca.drawImage(bi,lv*B.cw,o.i*B.ch,B.cw,B.ch,o.x-B.ax,o.y-B.ay,B.cw,B.ch)}};
  drawG(true);ca.drawImage(isl,B.ix,B.iy);drawG(false);
- var hh254=cf.hall,rsq=function(q){if(!q||!hh254||!hh254.king||!hh254.lulu||!S||S.vid!==q.vid)return q;var r=artRS254({king:hh254.king,lulu:hh254.lulu},q);if(r!==q&&q.bub)r=Object.assign({},r,{bub:{x:q.bub.x+(r.x-q.x),y:q.bub.y+(r.by-q.by)}});var i9=r.n?artImg('npc/'+r.n+'.png'):null;if(i9&&!i9.bad&&artOKimg(i9)&&hh254.king.h){var z9=artZ1222(r.z||1,i9.naturalHeight,hh254.king.h,r.by,hh254.king.by,ARTSZ252.std*hh254.king.h/ARTSZ252.king.h,artNHead(r.n));if(z9!==(r.z||1))r=Object.assign({},r,{z:z9})}   /* 2026-12-22夜: 全身の上限(ART1222) */
+ var hh254=cf.hall,rsq=function(q){if(!q||!hh254||!hh254.king||!hh254.lulu||!S||S.vid!==q.vid)return q;var r=artRS254({king:hh254.king,lulu:hh254.lulu},q);if(r!==q&&q.bub)r=Object.assign({},r,{bub:{x:q.bub.x+(r.x-q.x),y:q.bub.y+(r.by-q.by)}});var i9=r.n?artImg('npc/'+r.n+'.png'):null;if(i9&&!i9.bad&&artOKimg(i9)&&hh254.king.h){var z9=artZ1222(r.z||1,i9.naturalHeight,hh254.king.h,r.by,hh254.king.by,ARTSZ252.std*hh254.king.h/ARTSZ252.king.h,artNHead(r.n),r.n);if(z9!==(r.z||1))r=Object.assign({},r,{z:z9})}   /* 2026-12-22夜: 全身の上限(ART1222) */
  return r};
  var tr254=rsq(cf.trav),we254=rsq(cf.wet),sf254=rsq(cf.staff);   /* タスク254: 横に立つ旅行者・係員はふたりの向こう側へ(ふたりは後ろ姿のまま。横向きは歩く場面だけ) */
  if(tr254&&S&&S.vid===tr254.vid)artTrav(tr254);
@@ -10141,12 +10141,15 @@ var ART254GAP=60,ART254DX=260,ART254MIN=150,ART254NEAR=20;
    ・ふたりより奥に立つ相手(タスク254で 60px 奥へ立たせ直した相手など): 奥のぶん上限を下げ、back(60)px 以上奥では capBack(1.0)倍まで = 画面の上でキングより背が高くならない
      (前は、奥に立たせ直しても大きさはそのままで、足もとが 60px 上・全身も 1.1〜1.5倍だったので、一回り大きく見えていた。頭でそろえる決まり(タスク172)だと、足の長い絵の人ほど全身が大きくなる)。
    ・上限より小さい相手は、そのまま(小さくしない)。縮めても、相手の頭はキングの頭の head(0.8)倍より小さくしない。
-   英語スクールの先生(絵の名前が @ で始まる)は対象外(教室は人物を大きくする決まり=タスク213。先生の倍率は teacher_data.zoom)。
+   仕上げの絵の人物(下の ART1222KEEP)と、英語スクールの先生(絵の名前が @ で始まる)は対象外(教室は人物を大きくする決まり=タスク213。先生の倍率は teacher_data.zoom)。
    gap254(場面ごと): 奥の床がせまい背景は、立たせ直す奥行きを 60px より浅くできる(回転台・車道の上に立たせない)。 */
 var ART1222={cap:1.1,capBack:1,back:60,head:.8};
+/* 対象外: 仕上げの絵として、その背景でのキングの頭に合わせた大きさで作ってある人物(アテネ n254h・ローマ/チューリッヒ/フランクフルト n1217h・ロンドン/リスボン/ニューヨーク n1218h・シドニー n1219h・シンガポール n1220h・バンコク/パタヤ n1221h)。
+   倍率1(±5%)で描く決まり(粒を欠けさせない。タスク248・各都市の人物のテスト)なので、コードでは縮めない。全身がキングより高い人は、絵の作り直しが要る人として報告した(docs/pm/deliverables/doha-play1222-size-list.md の末尾)。 */
+var ART1222KEEP=/^n(?:254|12(?:1[7-9]|2\d))h\d+-/;
 /* z=いまの倍率(0/未指定は1) imH=相手の絵の高さ kH=キングの表示の高さ by/kby=相手とキングの足もと kHead=キングの頭px nHead=相手の絵の頭px(分からなければ0) → 新しい倍率 */
-function artZ1222(z,imH,kH,by,kby,kHead,nHead){
- var z0=z||1;if(!(kH>0)||!(imH>0))return z0;
+function artZ1222(z,imH,kH,by,kby,kHead,nHead,name){
+ var z0=z||1;if(!(kH>0)||!(imH>0)||(name&&ART1222KEEP.test(String(name).split('/').pop())))return z0;
  var u=Math.max(0,Math.min(1,(kby-by)/ART1222.back)),zc=(ART1222.cap+(ART1222.capBack-ART1222.cap)*u)*kH/imH,z1=Math.min(z0,zc);
  if(kHead&&nHead){var zl=ART1222.head*kHead/nHead;if(z1<zl)z1=Math.min(z0,zl)}
  return Math.round(z1*1000)/1000}
@@ -10173,7 +10176,7 @@ function artDep(cf,exi,S,te){
   var qz=q.z||((D.big2&&(q.spk||(sv&&sv.p&&sv.p===q.id)))?artHeadZ(q.n):0);   /* タスク142: big2=ふたりを約140pxの見え方(tk-×1.3)にした場面では、話し相手も頭が140pxになる倍率(artHeadZ)で出す */
   var qz0=qz;qz=artFitZ(D,q,im,qz,q.spk||(sv&&sv.p&&sv.p===q.id)||artIsPt(D,q),artDepBig(D,sv),D.king&&exi[artDepBig(D,sv)?TKG:D.king.n]);   /* タスク172: 頭でキングの1.05倍(足もと起点)。話していない話し相手(npcS の p)も同じ大きさ */
   if(D.king&&!q.sit&&!q.keep1222&&q.n.charAt(0)!=='@'&&(q.spk||(sv&&sv.p&&sv.p===q.id)||artIsPt(D,q))){var kI2=exi[artDepBig(D,sv)?TKG:D.king.n],kH2=(D.king.h&&!artDepBig(D,sv))?D.king.h:(kI2&&artOKimg(kI2)?kI2.naturalHeight:0);   /* 2026-12-22夜: 立って話す相手の全身の上限(ART1222) */
-   if(kH2)qz=artZ1222(qz,im.naturalHeight,kH2,q.by||0,D.king.by||0,artKHead(D,artDepBig(D,sv),kI2),artNHead(q.n))}
+   if(kH2)qz=artZ1222(qz,im.naturalHeight,kH2,q.by||0,D.king.by||0,artKHead(D,artDepBig(D,sv),kI2),artNHead(q.n),q.n)}
   if(qz!==qz0){var fhw=Math.round(im.naturalWidth*qz/2);q=Object.assign({},q,{x:Math.max(6+fhw,Math.min(1530-fhw,q.x))})}   /* 拡大したぶん画面の端からはみ出さないよう中心をずらす */
   if(!q.sit&&D.king&&D.lulu&&D.king.w&&Math.abs(q.by-D.king.by)<=60){var pw5=im.naturalWidth*(qz||1),K5=D.king,L5=D.lulu,hw5=Math.round(pw5/2);   /* タスク253: 横に立つ人がふたりに重ならないよう、少しだけ離す(大きさを変えた背景で近づきすぎた場面) */
    if(q.x>=K5.x){var d5=Math.round(K5.w*.42+pw5*.36);if(q.x-K5.x<d5)q=Object.assign({},q,{x:Math.min(K5.x+d5,1530-hw5)})}
