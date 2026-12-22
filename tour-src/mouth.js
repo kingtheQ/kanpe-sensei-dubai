@@ -262,8 +262,11 @@ function mthRun(){
  mthWarm();if(MTH.flow==='old')mthStepOld1();else mthStep1()}
 function mthStep(s){MT.step=s;try{$m('sceneView').setAttribute('data-mth',s)}catch(e){}}
 /* ===== タスク209: 紙を読む(お手本→真似る→重ね聞き→もう一度) ===== */
-/* マイクを先に開いて待たせておく(録音はまだ始めない)。お手本が言い終わった瞬間に録音を始められる(getUserMedia の遅れで声の頭が欠けない)。
-   開いた直後の約 calibMs は、静かなうちの雑音の量(floor)を測る。録音が終わったら閉じる(iPhone は、マイクが開いたままだと再生が小さくなることがある=実機未確認。重ね聞きの前に必ず閉じる) */
+/* 2026-12-22夜(キング実機「カールの手紙のお手本の声が、いつもの場面より小さい」): マイクは、先生の声(一言・お手本)が終わってから開く。
+   前は、お手本の前にマイクを開いて待たせていた(言い終わった瞬間に録音を始めるため)。マイクが開いているあいだは、端末が通話用の音の出し方に切りかわって再生が小さくなることがある。
+   いつもの場面のお手本はマイクが閉じているときに鳴るので、手紙のお手本だけ条件がちがっていた。声の大きさの設定(PREF.voice × volMul)は、もとから同じ。
+   録音は、マイクが開いたらすぐ始まる(mthRecGo の begin は、マイクが開くのを待ってから始める)。目に見える合図(🎤)も、そのとき出る。
+   開いた直後の約 calibMs は、雑音の量(floor)を測る。録音が終わったら閉じる(iPhone は、マイクが開いたままだと再生が小さくなることがある=実機未確認。重ね聞きの前に必ず閉じる) */
 function mthRms(mo){
  if(!mo||!mo.ana||!mo.ctx||mo.ctx.state!=='running')return -1;
  try{mo.ana.getFloatTimeDomainData(mo.buf);var sum=0;for(var i=0;i<mo.buf.length;i++)sum+=mo.buf[i]*mo.buf[i];return Math.sqrt(sum/mo.buf.length)}catch(e){return -1}}
@@ -327,9 +330,9 @@ function mthRecGo(mo,onLive,onDone){
 /* 録音中の表示(音ではなく目に見えるだけ。お手本・自分の声を邪魔しない)。マイクの絵＋ふちが点滅する丸。文字は出さない */
 function mthRecCue(on){
  try{clearPanel();if(!on)return;var c=el('div','mtRec209');c.setAttribute('role','img');c.setAttribute('aria-label','mic');c.appendChild(el('i','ring'));c.appendChild(el('span','ic','🎤'));panel.appendChild(c)}catch(e){}}
-function mthStep1(){   /* タスク209: 紙を読む。先に ①マイクを開く(静かなうちに雑音を測る) ②先生「Listen, then copy me!」③お手本(紙の全文) ④言い終わった瞬間に録音開始 */
+function mthStep1(){   /* タスク209: 紙を読む。①先生「Listen, then copy me!」②お手本(紙の全文) ③言い終わったらマイクを開いて録音開始(2026-12-22夜: マイクはお手本のあと) */
  mthStep('copy');mthCardSent();if(!MTH.rec209.noOv)mthOvWarm('after');   /* 2026-12-16: カールの練習は重ね聞きをしない(noOv)ので、重ね聞きの用意もしない */
- var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=mthMicOpen();
+ var sd=G.sid;MT.rounds=0;MT.bad=0;MT.mic=null;   /* 2026-12-22夜: マイクはお手本のあと(mthRecRound が開く) */
  later(MTH.rec209.leadMs,function(){if(!MT||G.sid!==sd)return;
   mthLine(MTH.lines.copy,function(){if(!MT||G.sid!==sd)return;
    var T=mthTeacher();who.textContent=T.en;spSay=true;MT.t.model0=performance.now();
@@ -347,7 +350,7 @@ function mthRecDone(r){
  if(!ok){
   MT.bad=(MT.bad||0)+1;
   if(!(r&&r.err==='mic')&&MT.bad<=MTH.maxRetake){   /* 空(無音)のとき: 褒めずに「One more time.」→マイクをまた先に開いて録り直し(上限 maxRetake)。マイクが許可されないときは繰り返さず先へ */
-   MT.mic=mthMicOpen();mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}
+   MT.mic=null;mthLine(MTH.lines.again,function(){if(MT&&G.sid===sd)mthRecRound('retry')});return}   /* 2026-12-22夜: 「One more time.」の声もマイクを閉じたまま言う */
   mthStore('after',null);later(300,mthFin);return}   /* 上限を超えたら、その声は使わず先へ(止まらない) */
  MT.bad=0;mthStore('after',r);
  if(MTH.rec209.noOv){later(MTH.rec209.beatMs,function(){if(MT&&G.sid===sd)mthFin()});return}   /* 2026-12-16(KING): 重ね聞きをやめた。話し終えたら一拍おいて、そのまま終わる(カールの小話へ) */
