@@ -35,8 +35,13 @@ chk('B 曲はメインテーマ song-theme.mp3', "'song-theme.mp3'" in code and 
 for p in PAGES:
     t = rd(p + 'index.html')
     chk('A %s に世界マップのポケットが入っている' % p, t.count('var PKMAP=(function(){') == 1 and t.count('<polygon') >= 20 and "/*PKLAND*/''" not in t)
-for p in ['tour/ending/index.html', 'dubai/index.html', 'guam/index.html', 'world/index.html']:
+for p in ['tour/ending/index.html', 'dubai/index.html', 'guam/index.html']:
     chk('A %s には入らない' % p, 'var PKMAP=(function(){' not in rd(p))
+# 2026-12-21夜(fix1221 段階7「次の国への飛行機演出」): world/index.html には、次の都市へ飛ぶ演出(PKMAP.legFly)のためだけに入れる。
+# __PKM_NOINIT を先に立てるので、🎒 のボタンもポケットも出さない(地図の画面は前のまま)。
+_w = rd('world/index.html')
+chk('A world/index.html には飛ぶ演出(legFly)のためだけに入る(__PKM_NOINIT が先・ポケットは出さない)',
+    _w.count('var PKMAP=(function(){') == 1 and 0 <= _w.find('window.__PKM_NOINIT=1') < _w.find('var PKMAP=(function(){') and 'legFly' in _w)
 cj, sj = rd('tour-src/crystal.js'), rd('tour-src/stalk.js')
 chk('E 水晶のポケットの中に「🗺 世界マップ」', "btn('🗺 世界マップ',function(){ovClose();PKMAP.open()})" in cj and "'ルルのポケット'));wmRow(c);" in cj)
 chk('E きっかけ帳のポケットは、世界マップときっかけ帳の2つを出す', "PKMAP.menu([{t:'きっかけ帳',f:book}])" in sj)
