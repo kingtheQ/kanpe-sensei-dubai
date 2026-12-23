@@ -57,7 +57,7 @@ chk('ロンドンの専用の絵が19(n1218のl_)', sum(1 for k in keys if k.sta
 chk('リスボンの専用の絵が20', sum(1 for k in keys if k.startswith('lis:')) == 20)
 # (4) 背景の数
 chk('ロンドン背景17(ART の bg lon-)', len([m for m in re.findall(r"^ART\.\w+=\{bg:'(lon-[^']+)'", art, re.M)]) == 17)
-chk('リスボン背景20(ART の bg lis-)', len([m for m in re.findall(r"^ART\.\w+=\{bg:'(lis-[^']+)'", art, re.M)]) == 20)
+chk('リスボン背景20(ART の bg lis-。うち lis-metro は2つの ART: lsmetro と、2026-12-22夜に空港の地下鉄の駅の場面を入国審査の絵から替えた lismetro)', len(set(re.findall(r"^ART\.\w+=\{bg:'(lis-[^']+)'", art, re.M))) == 20 and len(re.findall(r"^ART\.\w+=\{bg:'(lis-[^']+)'", art, re.M)) == 21)
 print('登録数(話者) ' + ' '.join('%s=%d' % (c, len(sp[c])) for c in ('lon', 'lis', 'fra', 'zur', 'rom', 'ath', 'doh', 'nbo', 'rvn', 'nyc', 'hnl', 'sin', 'syd', 'bkk', 'hnd')))
 print('NG %d件' % len(bad) if bad else '全部OK')
 sys.exit(1 if bad else 0)

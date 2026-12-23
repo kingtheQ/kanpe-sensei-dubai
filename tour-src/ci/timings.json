@@ -736,6 +736,22 @@
   },
   "test_jewel1221.py": {
    "sec": 60
+  },
+  "test_lettervol1222.py": {
+   "sec": 70.0
+  },
+  "test_people1222.py": {
+   "sec": 270.0,
+   "timeout": 1500
+  },
+  "test_fix1222night.py": {
+   "sec": 150.0
+  },
+  "test_stuck1222.py": {
+   "sec": 100.0
+  },
+  "test_proc1223.py": {
+   "sec": 300.0
   }
  }
 }

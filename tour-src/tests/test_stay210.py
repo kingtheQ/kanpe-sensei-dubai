@@ -287,7 +287,7 @@ with sync_playwright() as pw:
     tapspot(q, 'mdtick'); r = ref(q); say = q.evaluate('()=>window.__lastSay||null')
     chk('(13) 鉄道の区間も同じ決まり: 駅の窓口が時刻を言って断る', bool(r) and 'train' in r['staff'].lower() and r['until'] in r['staff'], r); q.close()
     # 帰国便: 羽田に着いたら、今までの流れ(夜の1枚→羽田の朝/エンディングの入口)へ渡す
-    q = page(ctx, base, '/world/?map=1', seed('BKK', dict(t0=-50 * H, ld='', lp=0, n=2, f=1), day=30, td=28), wait=900)
+    q = page(ctx, base, '/world/?map=1', seed('BKK', dict(t0=-50 * H, ld='', lp=0, n=2, f=1), day=30, td=28), extra="localStorage.setItem('kanpe-world-v1',JSON.stringify({v:1,at:'bangkok',seen:{haneda:1,bangkok:1},cleared:{haneda:1}}));", wait=900)
     f = q.evaluate("()=>{var r=TRIP.fly('haneda');var s=TRIP.state();return {r:!!r,c:s.c||null,ph:s.ph,td:s.td,on:TRIP.stayOn(),landed:TRIP.landed(),total:TRIP.total()}}")
     chk('(13) 羽田へ帰り着く: 滞在の決まりは終わり、その日を夜にして今までの帰国の流れへ', f['r'] and f['c'] is None and f['ph'] == 'night' and f['td'] == 28 and not f['on'] and f['landed'] == f['total'], f); q.close()
 

@@ -21,7 +21,7 @@ function frArt(v){
  var c;
  if(m.cfg){try{c=JSON.parse(JSON.stringify(m.cfg))}catch(e){ART[key]=0;return null}if(typeof ART253SC==='function')ART253SC(c,key)}   /* タスク253: 背景ごとの大きさ */   /* タスク242: 元の場面が DLG に無い友達(ナイロビの歌手=歌の場面のあと)は、fr_data.MEET_CFG の絵の設定をそのまま使う */
  else{var rv=DLG[m.art];if(!rv){ART[key]=0;return null}
- var b=null;try{b=__frAI({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}
+ var b=null;try{b=(/^(fr_|enc_)/.test(String(m.art))?__frAI:artIdFor)({vid:m.art,d:rv,hub:null,ctx:null})}catch(e){}   /* 2026-12-22夜: いまの artIdFor で引く(あとから足された絵の対応=空港の寄り道 apt_… も写せる。前は、この部品を読みこんだ時点の古い対応で引いて見つからず、旧いドット絵の場面になっていた) */
  var cf=b&&ART[b];if(!cf){ART[key]=0;return null}
  try{c=JSON.parse(JSON.stringify(cf))}catch(e){ART[key]=0;return null}}
  /* タスク159: 友達(m.hd=絵の頭px)は、その場面のキングの頭×1.04 になる倍率(z)で出す。キングの頭: 後ろ姿 hall=54px・tk=108px(大きさ指定 h があればその割合)、
@@ -33,7 +33,15 @@ function frArt(v){
    if(pos.x>=D.king.x){if(pos.x-hw<kr)pos.x=Math.min(kr+hw,1530-hw)}else if(pos.x<=D.lulu.x){if(pos.x+hw>ll)pos.x=Math.max(ll-hw,6+hw)}else pos.x=Math.max(pos.x,6+hw)}
   if(fz&&m.w)pos.x=Math.max(6+Math.round(m.w*fz*1.12/2),Math.min(1530-Math.round(m.w*fz*1.12/2),pos.x));   /* タスク170: 友達も実表示の高さをキングにそろえる拡大(約1.12倍。art.js の artFitZ)ぶんの横幅を見込む */
   ns[m.sp]={n:m.png,x:pos.x,by:pos.by,sw:Math.round(m.sw||90)};if(fz)ns[m.sp].z=fz;D.npcS=ns}
- else{c.npcS={};c.npcS[m.sp]=m.png;if(fz){c.npcZ=c.npcZ||{};c.npcZ[m.sp]=fz}}
+ else{c.npcS={};c.npcS[m.sp]=m.png;if(fz){c.npcZ=c.npcZ||{};c.npcZ[m.sp]=fz}
+  /* 2026-12-22夜(キング実機「入国審査の背景で Traveler が話すが、画面に誰もいない」): 写した場面が「窓口の係官」(booths)や「相手を絵に出さない窓口」(vbubble)だと、
+     相手の立つ場所(npc)が無く、描くところで例外になって絵の全体が止まっていた(キング・ルルも出ない)。友達・知らない人は、ふたりの横(同じ床)に全身で立たせる。
+     窓口の係官は、話し相手ではないので「…」を出さない(lead を外す)。立つ側は、画面に余白のある方(右が先) */
+  if(c.booths)c.booths.forEach(function(b){if(b){delete b.lead;delete b.by}});
+  if(c.vbubble)delete c.vbubble;
+  if(!c.npc||c.npc.x==null||c.npc.clip){var rm2=(c.mode==='room'||c.cast==='room'||c.big2),gap=rm2?230:150,hw2=Math.round((m.w||160)*(fz||1)/2)+8,hi=Math.max(c.king||0,c.lulu||0),lo=Math.min(c.king||1536,c.lulu||1536);
+   var nx=hi+gap;if(nx+hw2>1530){nx=lo-gap;if(nx-hw2<6)nx=Math.max(6+hw2,Math.min(1530-hw2,hi+gap))}
+   c.npc={x:nx,px:(c.npc&&c.npc.px)||12};if(c.npcP)delete c.npcP[m.sp]}}
  ART[key]=c;return key}
 /* ---- 場面を終えたとき(evFinish から) ---- */
 FR.fin=function(vid){

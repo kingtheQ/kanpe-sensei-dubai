@@ -108,6 +108,7 @@ for (sc, ti, seed, nn, njp, yy, yjp) in event_data.VARIANTS + doha_data.VARIANTS
 import ja223
 JA223_DONE = ja223.apply(dl)
 TOD_ROWS = tod_data.apply(dl)
+import fin1222_data; FIN1222 = fin1222_data.apply(dl)   # 2026-12-22夜: 会話の最後の、相手の締めの一言(人物とキングの最後の台詞から。硬い「Got it.」「Understood.」をやめる)
 J = lambda o: json.dumps(o, ensure_ascii=False)
 
 def place(id, name, snd, x, y, ico, tip, v, **kw):
@@ -1916,7 +1917,7 @@ def school_patch(o, page, modes_of):
         o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('freetalk.css'))
     o = rep(o, "(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))", "(G.scene.d&&((G.scene.d.freetalk&&!G.scene.d.cafe242)||G.scene.d.camp78))")   # タスク242: 英会話カフェ(あいさつ・レッスン)では、紫色の聞き返しを残す(フリートークの最中は今までどおり出さない)
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")
-    o = rep(o, "if(pl.hub){enterHub(pl);return}startVid(pl,pickV(pl),null)}", "if(pl.hub){enterHub(pl);return}if(typeof STALK!=='undefined'&&STALK.place(pl))return;startVid(pl,pickV(pl),null)}")   # 再訪(2回目から)の任意会話: ルルが「見て回る?」と聞く(stalk.js)   # タスク208: スクールの入口(先生を選ぶ)
+    o = rep(o, "if(pl.hub){enterHub(pl);return}startVid(pl,pickV(pl),null)}", "if(pl.hub){if(typeof STALK!=='undefined'&&STALK.place(pl))return;enterHub(pl);return}if(typeof STALK!=='undefined'&&STALK.place(pl))return;startVid(pl,pickV(pl),null)}")   # 再訪(2回目から)の任意会話: ルルが「見て回る?」と聞く(stalk.js)   # タスク208: スクールの入口(先生を選ぶ)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def apt_patch(o, page, modes_of):
     """2026-12-17 空港イベント: 都市の寄り道2か所(MODES.apt)・場面の絵(既存の ART のキーを借りる)。台本は apt_<都市>.py。必須の進行・クリアには入れない"""
@@ -1985,9 +1986,13 @@ def trip_patches(o, page):
     o = rep(o, "storeSave();worldSync();\n if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}",
             "storeSave();worldSync();\n (window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}")
     # タスク210: 設定の記録帳に「いつ閉じても続きから」の1行(終了ボタンは作らない=自動セーブ)
+    # 2026-12-22(キング決定): 街の 🌏 は ルルのポケットの世界マップ(PKMAP)を開く。次の区間へ出る入口(搭乗ゲート)は、その世界マップの中の「✈ 搭乗ゲートにいく」
+    o, n = re.subn(r"location\.href='((?:\.\./)+world/\?map=1)'(?=(\}\);\$m|\);$|\}\);return b\}|\}\);\n))", r"openWorld1222('\1')", o, flags=re.M)
+    if n != 2: raise SystemExit('PATCH MISS (1222 world button %s: %d)' % (page, n))
+    o = rep(o, "function mkWorldBtn(){", "function openWorld1222(u){if(typeof PKMAP!=='undefined'&&PKMAP.open)PKMAP.open({gate:u});else location.href=u}\nfunction mkWorldBtn(){")
     _s5 = "var s5=sSec('ルルの カバンの きろくちょう');"
     if o.count(_s5) != 1: raise SystemExit('PATCH MISS (210 autosave note %s)' % page)
-    o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));")
+    o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));" + OLDMAP1222)
     # 場所の鍵・タブの鍵
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
@@ -2019,6 +2024,12 @@ KBASE = "K.fountain=K.hall;K.safari=K.ahlan;K.marina=K.s34;K.beach=K.costa;"
 MOVESND_SND = _rd('movesnd.js') + ("\nvar MOVE241=makeMove241({ac:function(){return on?(AC||(init()?AC:null)):null},out:function(){return master},on:function(){return on},"
     "vol:function(){var b=70;try{if(typeof PREF!=='undefined'&&PREF&&typeof PREF.bgm==='number')b=PREF.bgm}catch(e){}return Math.max(0,Math.min(1.5,b/70))}});\n")
 REC = "b.appendChild(s4);\n $m('setView').hidden=false;"
+# 2026-12-22(キング決定): 古い世界マップ画面をなくしたので、そこにしか無かった入口(チケットを みる・しゅっぱつ準備する・タイトルに もどる)を街の ⚙ へ移す
+OLDMAP1222 = ("(function(){var wb=/\\/tour\\/[^\\/]+\\/(index\\.html)?$/.test(location.pathname)?'../../world/':'../world/';"
+    "function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}"
+    "if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});"
+    "mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});"
+    "mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();")
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
     return ("b.appendChild(s4);voiceSetSection(b);\n var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));"
@@ -2059,7 +2070,7 @@ SHARED = [
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
  ("setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)",
-  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());later(PR0?Math.max(W0?1300:2000,1900):W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)"),
+  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0?1300:2000,NX0)"),   # 2026-12-22夜: ルルの一言(PR0)は、声が終わってから少し置いて(またはタップで)次へ(grow1222.js の grow1222Hold)
  ("if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub')return;",
   "if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;"),
  # 英会話カフェの5分自由会話(タスク073): 自由会話の最中に ✕ を押したら、先生が「バイバイ」に返してから出る(それ以外は今までどおり、すぐ出る)
@@ -2174,6 +2185,7 @@ EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の�
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
 import grow1222_data
 EVJS += _rd('grow1222.js').replace('/*GROW1222*/null', json.dumps(grow1222_data.js(), ensure_ascii=False))   # 2026-12-22: キングの成長と気持ち・行動の選択・ルルの応援
+EVJS += _rd('fin1222.js')   # 2026-12-22夜: 会話の最後の、相手の締めの一言(場面ごとの d.fin)
 EVJS += r"""
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
    台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
@@ -2351,7 +2363,7 @@ def ja223_patches(o):
     """タスク223: 日本語で話す場面(ja=1)の聞き返し・相槌・耳学モード・ルルの合いの手(文字だけ)"""
     o = rep(o, "function npcTurn(){", _rd('ja223.js') + "\nfunction npcTurn(){")
     o = rep(o, "line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)]", "line=sl||(ja223On()?RETRYJA:RETRY)[Math.min(G.tries-1,RETRY.length-1)]")
-    o = rep(o, "var th=G.ack||(ackSkip()?'':pickAck());", "var th=ja223On()?ja223Ack():(G.ack||(ackSkip()?'':pickAck()));")
+    o = rep(o, "var th=G.ack||(ackSkip()?'':pickAck());", "var th=ja223On()?ja223Ack():(G.ack||(function(){var f1222=(typeof fin1222==='function')?fin1222():null;return f1222!=null?f1222:(ackSkip()?'':pickAck())})());")   # 2026-12-22夜: 最後の番は、場面ごとの締め(fin1222.js)
     o = rep(o, "function clarLine(heard){return CLAR_PRE+heard+'?'}", "function clarLine(heard){return ja223On()?ja223Clar(heard):CLAR_PRE+heard+'?'}")
     o = rep(o, " if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));\n msgText.appendChild(el('span','clw',heard+'?'))}",
             " if(ja223On()){msgText.appendChild(document.createTextNode('すみません、'));msgText.appendChild(el('span','clw',heard));msgText.appendChild(document.createTextNode(' ですか？'));return}\n"
@@ -2445,7 +2457,13 @@ def common(o, tz):
     o = rep(o, "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}\n\n/* ---------- マップ", "R('#f4f1e8',bx-7,by2,15,10);T('…',bx,by2+4,8,'#05070f')}}}}\n\n/* ---------- マップ")
     # ---- 新しい絵の場面を描く(art.js)。新しい絵でなければ今までの描き方 ----
     o = rep(o, "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(A0&&A0.bg)A0.bg(p0,S0);else",
-            "  if(A0&&A0.tick)A0.tick(p0,S0);\n  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")   # 2026-12-22: 絵の場面を描いたあと、横から歩いて登場する人を重ねる(walkin1222.js。ARTframe は包まない)
+            "  if(A0&&A0.tick)A0.tick(p0,S0);\n"
+            "  /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */\n"
+            "  var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}\n"
+            "  if(af1222){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")   # 2026-12-22: 絵の場面を描いたあと、横から歩いて登場する人を重ねる(walkin1222.js。ARTframe は包まない)
+    # 2026-12-22夜: 絵のループ全体の保険。1コマの中で例外が出ても、次のコマを必ず予約する(例外は数えるだけ)
+    o = rep(o, " requestAnimationFrame(frame)}\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});",
+            " requestAnimationFrame(frame)}\nvar frame1222=frame;frame=function(ts){var ok=false;try{frame1222(ts);ok=true}catch(e1222){window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('frame',e1222)}catch(e2){}}if(!ok)requestAnimationFrame(frame)};\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});")
     # ---- 発話のAzure化(タスク127): 従来の say() は sayNative に。新しい say() は voice.js 側(azvoice.js) ----
     o = rep(o, "function say(text,rate,pitch,done,who){", "function sayNative(text,rate,pitch,done,who){")
     # ---- 自分の声のお手本(試作): お手本(sayD)は、端末に声パックがあれば自分の声。無ければ今までどおり(タスク114の端末の読み上げ) ----

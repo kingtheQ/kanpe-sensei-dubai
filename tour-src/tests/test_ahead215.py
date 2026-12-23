@@ -34,14 +34,14 @@ var LS={};var localStorage={getItem:function(k){return Object.prototype.hasOwnPr
 var window={};var document={createElement:function(){return {style:{},classList:{add:function(){}},appendChild:function(){},setAttribute:function(){}}},head:{appendChild:function(){}},body:{appendChild:function(){}},getElementById:function(){return null},addEventListener:function(){},removeEventListener:function(){}};
 var setTimeout=function(){return 0},clearTimeout=function(){},setInterval=function(){return 0},clearInterval=function(){};
 '''
-T = json.loads(node(HARNESS + TRIPJS + '\nconsole.log(JSON.stringify({G:TRIP.GROUPS,REQ:TRIP.REQ210,DEP:TRIP.DEP210,A:TRIP.ARRGRP,PG:TRIP.PLACEGRP,PRE:TRIP.PRE215,MORN:TRIP.MORN215}))').strip().splitlines()[-1])
+T = json.loads(node(HARNESS + TRIPJS + '\nconsole.log(JSON.stringify({G:TRIP.GROUPS,REQ:TRIP.REQ210,DEP:TRIP.DEP210,A:TRIP.ARRGRP,PG:TRIP.PLACEGRP,PRE:TRIP.PRE215,MORN:TRIP.MORN215,OPT:TRIP.OPT1222||{}}))').strip().splitlines()[-1])
 
 # ================= A 台本の点検 =================
 import data   # 全場面(tour-src/data.py が各都市のデータをまとめる)
 FREE = set()      # 街の自由順のスポットの場面(各都市の必須のうち、到着の組以外)
 SCENE_GROUP = {}
 for c in CODES:
-    for g in T['REQ'][c]:
+    for g in T['REQ'][c] + T['OPT'].get(c, []):   # 2026-12-22夜: 必須ではない街の組(OPT1222=次の朝にしか開かないドーハのホテルの朝)も、街の場面として点検する
         if g == T['A'][c]: continue
         for row in T['G'][g]:
             for sid in row: FREE.add(sid); SCENE_GROUP[sid] = g
@@ -114,8 +114,11 @@ for sid, v in REVIEWED.items():
 # nbo_art2 は art1 が先(seq)
 line = [l for l in BUILD.splitlines() if "place('art'" in l]
 ok(len(line) == 1 and 'seq=1' in line[0] and line[0].index('nbo_art1') < line[0].index('nbo_art2'), 'A7 Artcaffe は art1 → art2 の順(seq=1)', line)
-# 順番の決まりがかかる組は、必須の組(出発の鍵)に入っている=詰まない
-ok(all(g in T['REQ'][c] for g in list(T['PRE']) + list(T['MORN']) for c in [T['PG'].get('rhotel') and 'RVN' if g == 'rvn_night' else 'NBO' if g == 'nbo_air' else 'DOH']), 'A8 順番の決まりがかかる組は、その都市の必須に入っている')
+# 2026-12-22夜(キング実機・ドーハ「光る場所がなくなったのに鍵が開かない」): 前は「順番の決まりがかかる組は必須に入っている=詰まない」としていたが、
+# 次の朝にしか開かない組(MORN215)が必須に入っていると、着いた日に街を終えたあと次の日まで行き先がなくなった。
+# 決まり: 同じ日に開く順番(PRE215)の組は必須のまま。次の朝にしか開かない組(MORN215)は必須に入れず、街の組(OPT1222)に置く。恒常テスト test_stuck1222.py
+ok(all(g in T['REQ'][c] for g in list(T['PRE']) for c in ['RVN' if g == 'rvn_night' else 'NBO']), 'A8 同じ日に開く順番(PRE215)の組は、その都市の必須に入っている')
+ok(all(g not in T['REQ']['DOH'] and g in T['OPT'].get('DOH', []) for g in T['MORN']), 'A8b 次の朝にしか開かない組(MORN215)は必須に入れない(街の組 OPT1222 に置く)', (T['MORN'], T['OPT']))
 ok(sorted(T['PRE']) == ['nbo_air', 'rvn_night'] and sorted(T['MORN']) == ['doh_hotel_am'], 'A9 順番の決まりは3か所だけ(増やすときはこのテストと報告も直す)', (T['PRE'], T['MORN']))
 
 # ================= B 動き =================
