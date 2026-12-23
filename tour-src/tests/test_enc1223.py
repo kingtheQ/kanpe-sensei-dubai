@@ -78,6 +78,8 @@ ok(all(any(re.search(MEMO[c], h, re.I) for h, _ in P['hi'][:1]) and sum(1 for h,
    'F5 最初の一言は、前の国でいっしょにしたこと(カラク・ランタン・小皿・ジェラート…)を覚えている', [c for c, P in E.REUNION.items() if not re.search(MEMO[c], P['hi'][0][0], re.I)])
 allhi = [h for P in E.REUNION.values() for h, _ in P['hi']]; allask = [q for P in E.REUNION.values() for q, _ in P['ask']] + [q for L in E.CITY_ASK.values() for q, _ in L]
 ok(len(set(allhi)) == len(allhi) and len(set(allask)) == len(allask), 'F6 友達の最初の一言・問いかけは、友達どうし・都市どうしでも同じ文がない')
+bump = [x for P in E.REUNION.values() for h, me in P['hi'] for x in [h] + [y for p in me for y in p] if re.search(r"surprise|small world|is that you|can't believe|what are you doing here", x, re.I)]
+ok(not bump, 'F8 最初の一言は「ばったり・びっくり」に頼らない(12/22 決定の「先に友達から会おうのメッセージが届く」形でも、そのまま使える)', bump)
 ok(set(E.CITY_ASK) == AIR and all(len(L) >= 2 for L in E.CITY_ASK.values()), 'F7 15都市ぜんぶに、友達がその都市のことを聞く問いかけが2つ以上', sorted(AIR ^ set(E.CITY_ASK)))
 
 # ---- 生成ページを node で動かす(1周のまね) ----
