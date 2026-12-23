@@ -42,7 +42,7 @@ ok(combo >= 10000, 'D15 組み合わせは1万通り以上', combo)
 print('INFO 組み合わせ', combo)
 # ---- 国と声 ----
 NATK = [n['k'] for n in E.NAT]
-ok(NATK == ['kor', 'ind', 'chn', 'jpn', 'tur', 'vnm', 'gbr', 'twn', 'phl', 'idn', 'tha', 'aus'], 'V1 候補は12か国(韓国・インド・中国・日本・トルコ・ベトナム・イギリス系・台湾・フィリピン・インドネシア・タイ・オーストラリア)', NATK)
+ok(NATK[:12] == ['kor', 'ind', 'chn', 'jpn', 'tur', 'vnm', 'gbr', 'twn', 'phl', 'idn', 'tha', 'aus'] and NATK[12:] == ['can', 'irl', 'nzl', 'zaf', 'tza'], 'V1 候補は17か国(はじめの12か国＋2026-12-23 にカナダ・アイルランド・ニュージーランド・南アフリカ・タンザニア)', NATK)
 kor = [v for n in E.NAT if n['k'] == 'kor' for v in n['voices']]
 ok(kor and all(v[0].startswith('ko-KR-') for v in kor), 'V2 韓国の人は韓国(ko-KR)の声(北朝鮮の声は使わない)', kor)
 ok(all(v[0].startswith('en-IN-') for n in E.NAT if n['k'] == 'ind' for v in n['voices']), 'V3 インドの人はインドの英語(en-IN)')
@@ -84,7 +84,7 @@ ok(sorted(az) == sorted(E.voices()) and all(az[k] == E.voices()[k][0] for k in a
 ok(sorted(T['az']['ml']) == sorted(k for k, v in E.voices().items() if v[1]), 'S12 多言語の声の印(ml)が声の表に入る')
 ok('<lang xml:lang="en-US">Hello there.</lang>' in T['ssml'] and T['vo'].get('ml') == 1, 'S13 多言語の声は英語として読む(SSML の lang)', T['ssml'])
 ok(T['hook']['pick'], 'S14 選んだ答えでこのあとの番を組み立てる(evPick に差しこみ)')
-ok(sorted(T['nat']) == sorted(NATK), 'S15 旅の外では12か国ぜんぶが候補')
+ok(sorted(T['nat']) == sorted(NATK), 'S15 旅の外では%dか国ぜんぶが候補' % len(NATK))
 FRS = T['fr']
 ok(len(FRS) == 14 and all(f['sp'] == 'fr_' + f['c'] and f['n'] == 3 for f in FRS), 'F1 友達14人それぞれと、ばったり会う場面(3往復・友達の声)', [(f['c'], f['n']) for f in FRS])
 ok(all(f['lines'][0]['npc'].count(f['who']) == 1 for f in FRS), 'F2 友達は最初に名前を言う(前の国で会った人だと分かる)')

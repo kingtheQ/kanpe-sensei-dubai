@@ -11,8 +11,14 @@
 var ENC=(function(){
  var D=/*ENCDATA*/null,KEY='kanpe-enc1220-v1';
  var AIR={doh:'DOH',rvn:'RVN',ath:'ATH',rom:'FCO',zur:'ZRH',fra:'FRA',lon:'LON',lis:'LIS',nyc:'JFK',hon:'HNL',syd:'SYD',sin:'SIN',bkk:'BKK',nbo:'NBO',hnd:'HND'};
- var mem=(function(){var m={ln:'',lt:[],fr:{}};try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
-   if(typeof o.ln==='string'&&o.ln.length<6)m.ln=o.ln;if(Array.isArray(o.lt))m.lt=o.lt.filter(function(x){return typeof x==='string'&&x.length<20}).slice(-10);
+ /* 2026-12-23(キング「母数を増やす」「1周で同じ話題・同じ手紙を繰り返さない」): ut=この旅で出た話題 / fu=この旅で使った友達の台詞の組 / nl=旅の区間の数(減ったら新しい旅) /
+    ro=最近の声かけ・締め・話せないときの返し・自己紹介の番号(すぐに同じ言い回しにしない) / lk=すぐ前の話題の種類 */
+ function M0(){return {ln:'',lt:[],fr:{},ut:[],fu:[],nl:0,ro:{},lk:''}}
+ var mem=(function(){var m=M0();try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
+   function ss(a,n){return Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&x.length<20&&/^[A-Za-z0-9_:]+$/.test(x)}).slice(-n):[]}
+   if(typeof o.ln==='string'&&o.ln.length<6)m.ln=o.ln;m.lt=ss(o.lt,10);m.ut=ss(o.ut,200);m.fu=ss(o.fu,200);
+   if(typeof o.nl==='number'&&o.nl>=0&&o.nl<99)m.nl=o.nl|0;if(typeof o.lk==='string'&&/^[a-z]{0,6}$/.test(o.lk))m.lk=o.lk;
+   if(o.ro&&typeof o.ro==='object')['op','cl','nb','in'].forEach(function(k){if(Array.isArray(o.ro[k]))m.ro[k]=o.ro[k].filter(function(x){return typeof x==='number'&&x>=0&&x<99}).map(function(x){return x|0}).slice(-12)});
    if(o.fr&&typeof o.fr==='object')Object.keys(o.fr).forEach(function(k){if(/^[A-Za-z:\/._-]{1,80}$/.test(k)&&typeof o.fr[k]==='string'&&/^[a-z]{3}$/.test(o.fr[k]))m.fr[k]=o.fr[k]})}}catch(e){}return m})();
  function sv(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
  function rnd(a){return a[Math.floor(Math.random()*a.length)]}
@@ -27,7 +33,16 @@ var ENC=(function(){
  function natList(){var h=here(),v=visited();return D.nat.filter(function(n){return !(n.nv&&(n.nv===h||v[n.nv]))})}
  function natPick(){var c=natList(),c2=c.filter(function(n){return n.k!==mem.ln});return rnd(c2.length?c2:c)}
  function artPick(g){var h=here(),a=(D.art[g]||[]).filter(function(x){return x.city!==h});return rnd(a.length?a:D.art[g])}
- function topicPick(){var r=D.tp.filter(function(t){return mem.lt.indexOf(t.k)<0});return rnd(r.length?r:D.tp)}
+ /* 新しい旅(区間の数が前より減った)なら、この旅で出た話題・友達の台詞の記録を空にする */
+ function legsN(){try{return ((TRIP.state()||{}).legs||[]).length|0}catch(e){return 0}}
+ function tripChk(){var n=legsN();if(n<mem.nl){mem.ut=[];mem.fu=[];mem.fr={}}mem.nl=n}
+ /* 話題: この旅でまだ出ていない話題から。すぐ前と同じ種類(聞く・ほめる・変・怪しい・雑談)は続けない。全部出たら(2周目以降)最近の8つだけ避けて数え直す */
+ function topicPick(){var r=D.tp.filter(function(t){return mem.ut.indexOf(t.k)<0});
+  if(!r.length){mem.ut=mem.ut.slice(-8);r=D.tp.filter(function(t){return mem.ut.indexOf(t.k)<0})}
+  var r2=r.filter(function(t){return t.kind!==mem.lk});return rnd(r2.length?r2:r)}
+ /* 言い回し(声かけ・締めなど): 最近使った番号を避ける(表の数の半分まで覚える) */
+ function phr(k,a){var used=mem.ro[k]||[],keep=Math.max(1,Math.min(12,Math.floor(a.length/2))),c=[];for(var i=0;i<a.length;i++)if(used.indexOf(i)<0)c.push(i);
+  var i2=c.length?rnd(c):Math.floor(Math.random()*a.length);used=used.concat([i2]).slice(-keep);mem.ro[k]=used;return a[i2]}
  /* ---------- 友達(前の国で友達になった人。いまの国の友達・この国に来る約束の友達(host)は出さない。1つの国で1回まで) ---------- */
  function friendList(){
   try{if(!window.FR||!FR.S||!FR.D||!FR.D.f)return [];var h=here(),k=cityKey();if(mem.fr[k])return [];
@@ -69,7 +84,7 @@ var ENC=(function(){
   var B=baseOf(dest);if(!B)return false;
   var N=force&&force.nat?D.nat.filter(function(n){return n.k===force.nat})[0]:natPick();if(!N)return false;
   var V=rnd(N.v),g=V[1],sp='enc_'+N.k+'_'+g,A=artPick(g);
-  var nb=rnd(D.nb),op=rnd(D.op);
+  tripChk();var nb=phr('nb',D.nb),op=phr('op',D.op);
   var L=[line(op),{y:'',jp:'',opts:D.lv.map(function(x){return opt(x[0],x[1],x[0]==='no'?nb:null)})}];
   var bg=(DLG[B.v]&&DLG[B.v].bg)||'room';
   mem.ln=N.k;sv();
@@ -83,12 +98,12 @@ var ENC=(function(){
    T.lv2=1;S.turns.length=i+1;CUR.level=o.k;
    if(o.k==='no')return;   /* 話せない: 相手は「わかった」と言って、何も聞いてこない(o.rep だけ言って終わる) */
    var tp=CUR.info.topic?D.tp.filter(function(x){return x.k===CUR.info.topic})[0]:null;tp=tp||topicPick();CUR.topic=tp.k;
-   mem.lt.push(tp.k);mem.lt=mem.lt.slice(-8);sv();
+   mem.lt.push(tp.k);mem.lt=mem.lt.slice(-8);if(mem.ut.indexOf(tp.k)<0)mem.ut.push(tp.k);mem.lk=tp.kind;sv();
    var N=D.nat.filter(function(n){return n.k===CUR.info.nat})[0],q=o.k==='lit'?tp.lit:tp.can;
-   if(o.k==='can'&&N&&N.fr&&tp.kind!=='shady'&&Math.random()<.6)q=rnd(D.intro).replace('%s',N.fr)+' '+q;   /* 普通の長めの文: ときどき自己紹介から */
+   if(o.k==='can'&&N&&N.fr&&tp.kind!=='shady'&&Math.random()<.6)q=phr('in',D.intro).replace('%s',N.fr)+' '+q;   /* 普通の長めの文: ときどき自己紹介から */
    var os=shuf(tp.o).map(function(a,j){return opt('a'+j,a.y,a.rep,a.end?{end:1}:null)});
    S.turns.push(mk({npc:q,opts:os,tp2:1}));
-   if(tp.kind!=='shady'){var c=rnd(D.close);S.turns.push(mk({npc:c[0],cue:star(c[1])}))}
+   if(tp.kind!=='shady'){var c=phr('cl',D.close);sv();S.turns.push(mk({npc:c[0],cue:star(c[1])}))}
    return}
   if(T.tp2&&o.end){S.turns.length=i+1}}   /* 怪しい人から逃げる・断る: 締めなしで終わる */
  /* ---------- 友達とばったり ---------- */
@@ -96,17 +111,30 @@ var ENC=(function(){
   var cs=force&&force.fr?[force.fr]:friendList();if(!cs.length)return false;
   var c=rnd(cs),f=FR.D.f[c],m=FR.D.scn['fr_'+c+'_meet'];if(!f||!m)return false;
   var B=baseOf(dest);if(!B)return false;
-  var me=shuf(D.rm).slice(0,2),ask=rnd(D.ra),bye=rnd(D.rb),sp='fr_'+c;
-  var L=[line(rnd(D.rh).replace('%s',f.name)),{y:'',jp:'',opts:me.map(function(x,j){return opt('m'+j,x[0],x[1])})},
+  tripChk();var R=reunion(c),sp='fr_'+c,me=R.me,ask=R.ask,bye=R.bye;
+  var L=[line(R.hi.replace('%s',f.name)),{y:'',jp:'',opts:me.map(function(x,j){return opt('m'+j,x[0],x[1])})},
    line(ask[0]),{y:'',jp:'',opts:shuf(ask[1]).map(function(x,j){return opt('q'+j,x[0],x[1])})},
    line(bye[0]),{y:star(bye[1]),jp:''}];
   var bg=(DLG[B.v]&&DLG[B.v].bg)||'room';
   mem.fr[cityKey()]=c;sv();
   return begin('enc_fr',dl(f.name,sp,bg,L),B,{art:B.v,png:m.png,hd:m.hd,w:m.w,sp:sp,sw:m.sw||90},dest,{kind:'fr',fr:c})}
+ /* 2026-12-23: 友達ごとの再登場の台詞(enc1223_data.py の REUNION・CITY_ASK)。会うたびに、その友達のまだ使っていない組を使う(1周で同じ一言を言わない)。
+    2つ目の問いかけは、その友達らしい問い(fa)か、いまいる都市のことを聞く問い(ca)の、まだ使っていないもの。使い切ったら今までの共通の台詞(rh・ra・rb)へ */
+ function unused(pre,n){var o=[];for(var i=0;i<n;i++)if(mem.fu.indexOf(pre+i)<0)o.push(i);return o}
+ function use(k){if(mem.fu.indexOf(k)<0)mem.fu.push(k);mem.fu=mem.fu.slice(-200)}
+ function reunion(c){
+  var P=(D.ru||{})[c]||{hi:[],ask:[],bye:[]},h=here(),CA=(D.ca||{})[h]||[],out={};
+  var ih=unused('h:'+c+':',P.hi.length);
+  if(ih.length){var i=ih[0];use('h:'+c+':'+i);out.hi=P.hi[i][0];out.me=shuf(P.hi[i][1]).slice(0,2)}
+  else{var ig=unused('g:',D.rh.length),j=ig.length?rnd(ig):Math.floor(Math.random()*D.rh.length);use('g:'+j);out.hi=D.rh[j];out.me=shuf(D.rm).slice(0,2)}
+  var ca=[];unused('a:'+c+':',P.ask.length).forEach(function(i){ca.push(['a:'+c+':'+i,P.ask[i]])});unused('c:'+h+':',CA.length).forEach(function(i){ca.push(['c:'+h+':'+i,CA[i]])});
+  if(ca.length){var x=rnd(ca);use(x[0]);out.ask=x[1]}else out.ask=rnd(D.ra);
+  var ib=unused('b:'+c+':',P.bye.length);if(ib.length){use('b:'+c+':'+ib[0]);out.bye=P.bye[ib[0]]}else out.bye=rnd(D.rb);
+  return out}
  /* カール以外の回: 友達(会える友達がいれば半分くらい)か、知らない人 */
  function meet(dest){
   try{if(!D||typeof startVid!=='function'||typeof DLG==='undefined'||window.__ENC_OFF)return false;
-   var fl=friendList();if(fl.length&&Math.random()<.5&&friend(dest))return true;
+   tripChk();var fl=friendList();if(fl.length&&Math.random()<.5&&friend(dest))return true;
    return stranger(dest)}catch(e){return false}}
  function init(){
   if(typeof artIdFor==='function'&&typeof frArt==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^enc_/.test(v)){try{return frArt(v)}catch(e){return null}}return a0(S)}}
@@ -114,4 +142,4 @@ var ENC=(function(){
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){try{if(G.evCont&&G.evCont.enc1220){G.evCont=null;CUR=null}}catch(e){}return sm0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(T,o){try{if(G.phase==='opts')branch(G.scene,T,o)}catch(e){}return ep0.apply(this,arguments)}}}
  return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,baseOf:baseOf,artOk:artOk,star:star,natList:natList,friendList:friendList,
-  cur:function(){return CUR},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem={ln:'',lt:[],fr:{}};sv()},_D:function(){return D}}})();
+  cur:function(){return CUR},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem=M0();sv()},reunion:reunion,topicPick:topicPick,tripChk:tripChk,_D:function(){return D}}})();
