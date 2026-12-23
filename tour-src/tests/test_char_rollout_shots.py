@@ -44,5 +44,20 @@ with sync_playwright() as pw:
         if not ok: fails.append(v)
     br.close()
 json.dump(res, open(os.path.join(OUT, 'shots.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+# 都市ごとに1枚にまとめた絵(JPEG)を、テストの出力の最後に1行ずつ base64 で出す(成果物を手元に落とせないときでも、実行の記録から絵を取り出せる)
+import base64, io
+from PIL import Image
+cities = []
+for x in res:
+    c = x['vid'][:3]
+    if c not in cities: cities.append(c)
+for c in cities:
+    ims = [Image.open(os.path.join(OUT, '%s.png' % x['vid'])).convert('RGB') for x in res if x['vid'][:3] == c]
+    w = 300; ims = [im.resize((w, int(im.height * w / im.width))) for im in ims]
+    h = max(im.height for im in ims); sheet = Image.new('RGB', (w * len(ims) + 8 * (len(ims) - 1), h), 'white')
+    for i, im in enumerate(ims): sheet.paste(im, (i * (w + 8), 0))
+    sheet.save(os.path.join(OUT, 'sheet-%s.jpg' % c), quality=62)
+    buf = io.BytesIO(); sheet.save(buf, 'JPEG', quality=62)
+    print('SHEET64 %s %s' % (c, base64.b64encode(buf.getvalue()).decode()), flush=True)
 print('\n%d 項目中 %d OK' % (len(SHOTS), len(SHOTS) - len(fails)))
 sys.exit(1 if fails else 0)
