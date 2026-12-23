@@ -272,7 +272,7 @@ def payload(page, scene_vids=None):
     c = {}
     for code in here:
         c[code] = dict(en=CITY[code], sp=sp_of(code), chat=dict((str(n), chat_vid(code, n)) for n in (2, 3, 4, 5)), ft=ft_vid(code), frm=FT_FROM,
-                       base=cafe242_data.CAFE_BASE[code], k=kikkake_of(code), rv=stalk_trouble.revisits(code), rvb=stalk_trouble.bases(code))
+                       base=cafe242_data.CAFE_BASE[code], k=kikkake_of(code), rv=stalk_trouble.revisits(code), rvb=stalk_trouble.bases(code), rvn=stalk_trouble.needs(code))
     return dict(c=c, ask=ASK, types=TYPES, ft=dict(ms=FT_MS, turns=FT_TURNS, day=FT_PER_DAY),
                 all=dict((cd, kikkake_of(cd)) for cd in CODES), city=CITY)
 

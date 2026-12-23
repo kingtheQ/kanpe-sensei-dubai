@@ -104,5 +104,13 @@ K.scene('checkin', 'チェックインの係員', 'sgcheck', 'sg_check', 'sinche
           "Thank you. Goodbye!", "ありがとう。さようなら！")],
         [("early", "早めに"), ("bag", "荷物"), ("waterfall", "滝"), ("passport", "パスポート"), ("enjoy", "楽しむ")], 'carry')
 
+# 2026-12-23 キング「再訪と寄り道を増やす」: 寄り道の丸(到着 sinapt1・出発 sinapt2)は会話が2つだけだったので、同じ人との2回目を1つずつ足す(台本は rv1223_sin.py の KIT)。
+# 丸の場面は上から順(seq=1)に出る。絵・札・声は like の場面と同じ人(新しい絵・声は足さない)。
+import rv1223_sin as _r1223
+_like = dict((s['id'], s) for s in K.scenes())
+for _a in _r1223.KIT:
+    _b = _like[_a['like']]
+    PLACES[_a.get('spot', 0)]['v'].append(K.scene(_a['name'], _b['who'], _b['bg'], _b['sp'], _b['art'], _a['intro'], _a['t'], _a['words'], _a['kind']))
+
 CARDS = K.cards
 scenes = K.scenes

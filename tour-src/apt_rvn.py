@@ -102,5 +102,13 @@ K.scene('delay', 'ゲートの係員', 'rgate', 'r_gate1', 'rgate',
           "Thank you. Goodbye!", "ありがとう。さようなら！")],
         [("flight", "便"), ("delayed", "遅れている"), ("wait", "待つ"), ("screen", "画面"), ("announcement", "放送")], 'status')
 
+# 2026-12-23 キング「空港の寄り道が薄い都市は12以上まで足す」: 寄り道の丸(rvnapt1)に、同じ人ともう一度話す空港の場面を足す(台本は rv1223_rvn.py の KIT)。
+# 丸の場面は上から順(seq=1)に出るので、今の3場面を見たあと、来るたびに次の場面になる。絵・札・声は like の場面と同じ人(新しい絵・声は足さない)。
+import rv1223_rvn as _r1223
+_like = dict((s['id'], s) for s in K.scenes())
+for _a in _r1223.KIT:
+    _b = _like[_a['like']]
+    PLACES[0]['v'].append(K.scene(_a['name'], _b['who'], _b['bg'], _b['sp'], _b['art'], _a['intro'], _a['t'], _a['words'], _a['kind']))
+
 CARDS = K.cards
 scenes = K.scenes
