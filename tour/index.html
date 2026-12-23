@@ -10324,7 +10324,9 @@ function motAt1223(q,p){var a=p*6.2832/q.per,s=MOT1223.step;
  if(q.k==='fall'){var u=(p/q.per)%1;return {x:Math.round((q.x+Math.sin(a)*q.ax)/s)*s,y:Math.round((q.y+u*q.dy)/s)*s,a:Math.max(0,Math.min(1,u/.2,(1-u)/.2))}}
  return {x:Math.round((q.x+Math.sin(a)*q.ax)/s)*s,y:Math.round((q.y+Math.sin(a*2)*(q.ay||0))/s)*s,a:1}}
 function artMot1223(cf,over,S){var L=cf.mot;if(!L||!S)return;
- var M=S.mot1223||(S.mot1223={p:0,v:1,w:0,car:-1,next:null,last:t}),idle=motIdle1223(),mic=motMic1223(),i,q,im;
+ var M=S.mot1223||(S.mot1223={p:0,v:1,w:0,car:-1,next:null,last:t,ph:(typeof G!=='undefined'&&G)?G.phase:null}),i,q,im;
+ if(M.ph!==null&&G.phase!==M.ph)M.ph=null;   /* この場面で会話が進み始めるまでは、前の場面の段階の名前が残っていても「会話の前」とみなす */
+ var idle=M.ph!==null||motIdle1223(),mic=M.ph===null&&motMic1223();
  if(!over){var dt=Math.max(0,Math.min(.1,t-M.last));M.last=t;
   for(i=0;i<L.length;i++){q=L[i];if(q.k!=='car')continue;if(M.next===null)M.next=t+q.wait;
    if(M.car<0&&idle&&t>=M.next&&artOKimg(artImg(q.img)))M.car=0;

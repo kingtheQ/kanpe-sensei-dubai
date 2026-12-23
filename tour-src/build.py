@@ -2968,6 +2968,7 @@ _HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl
         'hnl_x_sunset': 'hbsun', 'hnl_x_hula': 'hbbany', 'hnl_x_diamond': 'hbdiam', 'hnl_x_hanauma': 'hbhana', 'hnl_x_pearl': 'hbpearl'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_HID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 main += _rd('cliff.js')   # タスク205: 崖のトランポリン(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
+main += _rd('sea1223.js')   # 2026-12-23: 海のミニゲーム「サメから逃げよう」(東の浜辺の寄り道。入口は下の finishScene の1行)
 main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Pacific/Honolulu'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2988,7 +2989,7 @@ o = rep(o, KBASE, KBASE +
         MM231.k('hon', 'hon'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('ホノルルの'))
 o = trip_patches(o, 'honolulu')
-o = rep(o, "showMap();/*HON_END*/}", "showMap()})}")
+o = rep(o, "showMap();/*HON_END*/}", "SEA1223.after(S,showMap)})}")   # 2026-12-23: 東の浜辺のあと、海のミニゲームに入るか ▶ で聞く(ほかの場所はそのまま地図へ。進行・日付・お金に触れない)
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f8a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"   # タスク185: ホノルル22日目(スパルタの日=強化合宿の入口は174で廃止済み)。朝の1枚のあと、海の出来事を1回だけ出してから、いつもどおり夜へ
           "try{if(!window.__CHK&&(TRIP.isSparta(TRIP.state().td)||TRIP.seaDay())&&DLG.hnl_ev_sea&&!(save.seen&&save.seen.hnl_ev_sea>0)){var pl=PBY.hnhotel||PBY[Object.keys(PBY)[0]];"
