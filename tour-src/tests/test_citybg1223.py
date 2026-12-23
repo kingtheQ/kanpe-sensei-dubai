@@ -13,7 +13,7 @@ def chk(n, ok, v=''):
 A = os.path.join(ROOT, 'tour/assets/art/')
 N = dict(rvn=13, ath=10, rom=9, zur=9, fra=5, lon=10, lis=6, nyc=4, syd=7)
 chk('1 73場面(都市ごとの数)', len(MAP) == 73 and all(sum(v.startswith(c) for v in MAP) == n for c, n in N.items()))
-FLOOR = dict(cbathtaxi=742, cbathexit=742, cbathrail=815, cbromtaxi=728, cblisgate=800)      # 905 が車道・線路・手前の座席になる絵だけ、床の線に合わせる
+FLOOR = dict(cbathtaxi=750, cbathexit=750, cbathrail=820, cbromtaxi=734, cblisgate=800, cbrvbag=923, cbsydsec=923)      # 905 が車道・線路・手前の座席になる絵と、ベルトの手前の床がせまい絵だけ、床の線に合わせる
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]; R = []; M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v}}"
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])

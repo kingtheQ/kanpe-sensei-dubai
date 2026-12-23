@@ -22,7 +22,8 @@ def S(i, bg, vids, kx, npc, by=905, clerk=None, mot=None, people=None, gap=None)
     for sp, v in npc.items():
         if isinstance(v, tuple):
             q = dict(n=v[0], x=v[1], by=v[2] if len(v) > 2 else 845, sw=v[3] if len(v) > 3 else 70)
-            if len(v) > 4: q['z'] = v[4]
+            if len(v) > 4 and v[4]: q['z'] = v[4]
+            if len(v) > 5: q['fl1223'] = v[5]      # 全身の下限(キングの何倍か)
             d['npcS'][sp] = q
         elif v.startswith('p:'): d['npcS'][sp] = dict(p=v[2:])
         else: d['npcS'][sp] = v
@@ -42,7 +43,7 @@ S('cbrvhot1', 'rovaniemi-hotel-lobby', 'rvn_hotel1', 700, {'r_hfront': 'n153h114
 S('cbrvhot2', 'rovaniemi-hotel-lobby', 'rvn_hotel2', 560, {'r_nguest': ('n131s-rvn-blanket', 800, 845, 16, 5.6)})
 S('cbrvimm', 'rovaniemi-immigration', 'rvn_immig1 rvn_immig2', 660, {'r_officer': 'n144-r_officer', 'r_officer2': 'n144-r_officer2'}, clerk=(620, 322, 500, {'r_officer': 5.5, 'r_officer2': 5.5}))
 _rb = [belt('rovaniemi-suitcases-1223.png', 188, 200, 772, 190, 1536, 46, 520)]
-S('cbrvbag', 'rovaniemi-baggage', 'rvn_bag1 rvn_bag2', 848, {'r_bag': R6('r_bag', 1130, 895), 'r_skier': R6('r_skier', 1130, 895)}, mot=_rb, gap=10)
+S('cbrvbag', 'rovaniemi-baggage', 'rvn_bag1 rvn_bag2', 848, {'r_bag': R6('r_bag', 1130, 881), 'r_skier': R6('r_skier', 1130, 881)}, by=923, mot=_rb, gap=42)
 S('cbrvinfo', 'rovaniemi-arrival-info', 'rvn_wifi1', 1010, {'r_info': 'n144-r_info'}, clerk=(610, 458, 640, {'r_info': 5.5}))
 S('cbrvwifi', 'rovaniemi-arrival-info', 'rvn_wifi2', 848, {'r_wifi': R6('r_wifi', 1130)})
 S('cbrvbus', 'rovaniemi-bus-stop-snow', 'rvn_bus1 rvn_bus2', 848, {'r_stop': R6('r_stop', 1130), 'r_driver': R6('r_driver', 1130)})
@@ -53,20 +54,20 @@ S('cbrvexp', 'rovaniemi-airport-bus', 'rvn_x_apt_express', 420, {'r_driver': R6(
 # ---- アテネ ----
 # 到着口の案内の人(a_officer)は、前の絵 hexit-officer が窓口ごしの頭だけの絵なので、外に立つ場面では同じ制服の全身の絵にする
 _at = [park('athens-taxi-1223.png', 685, 250, 1190, 892, 160)]
-S('cbathtaxi', 'athens-airport-taxi', 'ath_taxi1', 420, {'a_tout': 'p:tout'}, by=742, gap=10, mot=_at,
-  people=[('tout', 'n144h56-a_tout', 640, 732, 90), ('drv', 'n144h56-a_driver', 1010, 736, 70)])
-S('cbathexit', 'athens-airport-taxi', 'ath_x_apt_exitone', 420, {'a_officer': ('o-front-officer-blue', 660, 732)}, by=742, gap=10, mot=_at)
+S('cbathtaxi', 'athens-airport-taxi', 'ath_taxi1', 420, {'a_tout': 'p:tout'}, by=750, gap=42, mot=_at,
+  people=[('tout', 'n144h56-a_tout', 640, 708, 90), ('drv', 'n144h56-a_driver', 1010, 708, 70)])
+S('cbathexit', 'athens-airport-taxi', 'ath_x_apt_exitone', 420, {'a_officer': ('o-front-officer-blue', 660, 708)}, by=750, gap=42, mot=_at)
 S('cbathmet', 'athens-metro-ticket', 'ath_transit1 ath_transit2', 848, {'a_metro': ('o-front-officer-blue', 1120), 'a_metro2': ('t-backpacker-front', 1120, 845, 79)})
-S('cbathrail', 'athens-airport-rail-stairs', 'ath_x_apt_rail', 1010, {'a_metro': ('o-front-officer-blue', 1300, 805)}, by=815, gap=10)
+S('cbathrail', 'athens-airport-rail-stairs', 'ath_x_apt_rail', 1010, {'a_metro': ('o-front-officer-blue', 1300, 778)}, by=820, gap=42)
 S('cbathsec', 'athens-security-queue', 'ath_depimmig1', 848, {'a_dep': ('o-front-officer-blue', 1120)})
 S('cbathgate', 'athens-gate', 'ath_gate1 ath_x_apt_gate', 600, {'a_gate': 'w-front-pilot-fa'}, clerk=(200, 396, 576, {'a_gate': 2.5}))
 S('cbathmas', 'athens-mastiha-shop', 'ath_x_apt_mastiha', 640, {'a_shop': 't-woman-hijab-front'}, clerk=(960, 466, 648, {'a_shop': 2.5}))
-S('cbathacro', 'athens-acropolis-hill', 'ath_x_acro_guard', 848, {'a_guard': ('n254h123-a_guard', 1140, 845, 150)})
+S('cbathacro', 'athens-acropolis-hill', 'ath_x_acro_guard', 848, {'a_guard': ('n254h123-a_guard', 1140, 845, 150, None, .95)})
 
 # ---- ローマ(キング最終判定前) ----
 S('cbromexit', 'rome-arrival-exit', 'rom_info1', 700, {'m_tout': 'p:tout'}, people=[('tout', 'n144h56-m_tout', 960, 845, 90), ('info', 'n144h56-m_info', 1250, 845, 70)])
-S('cbromtaxi', 'rome-taxi-stand', 'rom_taxi1', 420, {'m_rank': 'p:rank'}, by=728, gap=10, mot=[park('rome-taxi-1223.png', 644, 269, 1190, 890, 160)],
-  people=[('rank', 'n144h56-m_rank', 640, 720, 70), ('drv', 'n144h56-m_driver', 1010, 722, 70)])
+S('cbromtaxi', 'rome-taxi-stand', 'rom_taxi1', 420, {'m_rank': 'p:rank'}, by=734, gap=42, mot=[park('rome-taxi-1223.png', 644, 269, 1190, 890, 160)],
+  people=[('rank', 'n144h56-m_rank', 640, 692, 70), ('drv', 'n144h56-m_driver', 1010, 692, 70)])
 S('cbromsta', 'rome-airport-station', 'rom_train1 rom_x_apt_express', 960, {'m_rail': ('o-front-officer-green-1', 1230)})
 S('cbrompan', 'rome-airport-bakery', 'rom_x_apt_panella', 440, {'m_shop': 't-woman-hijab-front'}, clerk=(660, 410, 590, {'m_shop': 2.5}))
 S('cbromtrn', 'rome-train-interior', 'rom_dep_train1', 700, {'m_pax': 'p:pax'}, people=[('pax', 'n144h52-m_pax', 960, 845, 79), ('cond', 'n144h54-m_cond', 1290, 845, 80)],
@@ -119,7 +120,7 @@ S('cbnycair', 'newyork-airtrain', 'nyc_x_apt_airtrain nyc_x_apt_terminal', 700, 
 
 # ---- シドニー ----
 S('cbsydsta', 'sydney-airport-station', 'syd_train1 syd_x_apt_link', 848, {'s_train': ('n151h56-train', 1130, 845, 79)})
-S('cbsydsec', 'sydney-security', 'syd_dep_exit1 syd_x_apt_queue', 700, {'s_sec': ('n151h56-sec', 980, 895)}, gap=10, mot=[belt('sydney-belt-bag.png', 180, 197, 688, 0, 1536, 286, 700, 0)])
+S('cbsydsec', 'sydney-security', 'syd_dep_exit1 syd_x_apt_queue', 700, {'s_sec': ('n151h56-sec', 980, 881)}, by=923, gap=42, mot=[belt('sydney-belt-bag.png', 180, 197, 688, 0, 1536, 286, 700, 0)])
 S('cbsydgate', 'sydney-gate', 'syd_dep_gate1', 820, {'s_board': 'n151h114-board'}, clerk=(570, 460, 641, {'s_board': 1.25}), mot=[plane('sydney-gate-plane.png', 380, 375), still('sydney-gate-foreground.png')])
 S('cbsydcof', 'sydney-coffee-stand', 'syd_x_apt_stitch', 800, {'s_shop': 'n151h56-shop'}, clerk=(1085, 472, 653, {'s_shop': 2.5}))
 S('cbsyddf', 'sydney-dutyfree', 'syd_x_apt_dutyfree', 700, {'s_shop': 'n151h56-shop'}, clerk=(1000, 540, 754, {'s_shop': 2.5}))
@@ -127,6 +128,6 @@ S('cbsyddf', 'sydney-dutyfree', 'syd_x_apt_dutyfree', 700, {'s_shop': 'n151h56-s
 if __name__ == '__main__':
     A, B = '/* CITYBG1223 ここから', '/* CITYBG1223 ここまで */'
     t = open(ART, encoding='utf-8').read(); a, b = t.index(A), t.index(B); a2 = t.index('\n', a) + 1
-    body = '\n'.join(OUT) + '\nvar CITYBG1223=' + js(MAP) + ';\n'
+    body = '\n'.join(OUT) + '\nvar CITYBG1223=' + js(dict((v, i) for v, i in MAP.items() if '_x_apt_' not in v)) + ';   /* 空港の寄り道の場面は build.py の apt_patch に渡す(寄り道の無いページに名前を入れない) */\n'
     open(ART, 'w', encoding='utf-8').write(t[:a2] + body + t[b:])
     print(len(OUT), '枚の結び', len(MAP), '場面')

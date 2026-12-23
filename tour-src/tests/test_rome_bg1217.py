@@ -47,15 +47,15 @@ chk('背景10枚が 1536×960・画素が同梱素材と同一(無加工)', not 
 MAP = {'rom_x_mouth_truth': ('rommouth', 'rome-mouth.png'), 'rom_x_underground': ('romunder', 'rome-underground.png'), 'rom_x_keyhole': ('romkey', 'rome-keyhole.png'),
        'rom_x_market_testaccio': ('rommarket', 'rome-market.png'), 'rom_x_forum_view': ('romforum', 'rome-forum-sunset.png'), 'rom_x_evening_walk': ('romforum', 'rome-forum-sunset.png'),
        'rom_x_trevi_coin': ('romtrevi', 'rome-trevi.png'), 'rom_x_ev_lulu_coin': ('romtrevi', 'rome-trevi.png'), 'rom_x_hotel_terrace': ('romterrace', 'rome-terrace.png'),
-       'rom_hotel_breakfast': ('rombfast', 'rome-breakfast.png'), 'rom_hotel_checkout': ('rombfast', 'rome-breakfast.png'),
-       'rom_bar_standing': ('rombar', 'rome-bar.png'), 'rom_bar_coperto': ('rombar', 'rome-bar.png'), 'rom_metro_validate': ('rommetro', 'rome-metro.png')}
+       'rom_hotel_breakfast': ('rombfast', 'rome-breakfast.png'),
+       'rom_bar_standing': ('rombar', 'rome-bar.png'), 'rom_metro_validate': ('rommetro', 'rome-metro.png')}
 STREET = ['rom_cafe1', 'rom_trat_1', 'rom_trat_neighbor', 'rom_trat_bill', 'rom_trevi_gelato', 'rom_colo_guide', 'rom_shop1']   # 通りのまま(rom_trevi_gelato は「トレヴィの近くの通り」のジェラテリア)
 art = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 def entry(i):
     m = re.search(r"\nART\.%s=\{.*?\n(?=ART\.|/\*|\n)" % i, art, re.S); return m.group(0) if m else ''
 tm = open(os.path.join(ROOT, 'tour-src', 'build.py'), encoding='utf-8').read()
 rid = dict(re.findall(r"'(rom_\w+)':\s*'(\w+)'", re.search(r"_RID = \{(.*?)\}\n", tm, re.S).group(1)))
-chk('build.py の _RID が対応表どおり(14場面)', all(rid.get(v) == a for v, (a, b) in MAP.items()), {v: rid.get(v) for v, (a, b) in MAP.items() if rid.get(v) != a})
+chk('build.py の _RID が対応表どおり(12場面。2026-12-23 rom_hotel_checkout・rom_bar_coperto は専用の平面の背景に移った=test_citybg1223)', all(rid.get(v) == a for v, (a, b) in MAP.items()), {v: rid.get(v) for v, (a, b) in MAP.items() if rid.get(v) != a})
 chk('通りのまま残す場面(%d)は romcafe / romshop' % len(STREET), all(rid.get(v) in ('romcafe', 'romshop') for v in STREET), {v: rid.get(v) for v in STREET})
 chk('rome-street を借りるのは通りの場面(%d)だけ(旧い借り物 romcafe/romshop に移した場面は残っていない)' % len(STREET), sorted(v for v, a in rid.items() if a in ('romcafe', 'romshop')) == sorted(STREET), sorted(v for v, a in rid.items() if a in ('romcafe', 'romshop')))
 badbg = [(i, b) for i, b in {a: b for a, b in MAP.values()}.items() if ("bg:'%s'" % b) not in entry(i)]
@@ -189,7 +189,7 @@ with sync_playwright() as pw:
         chk('%s: JS エラーなし' % v, pg.evaluate('window.__errs') == [], pg.evaluate('window.__errs'))
         ctx.close()
     br.close()
-chk('14場面すべてを画面で確認した', len(SEEN) == 14, len(SEEN))
+chk('12場面すべてを画面で確認した', len(SEEN) == 12, len(SEEN))
 chk('art.js: #sceneA の描画は平滑化オフ(imageSmoothingEnabled=false)', 'ca.imageSmoothingEnabled=false' in art)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK')
 sys.exit(1 if bad else 0)
