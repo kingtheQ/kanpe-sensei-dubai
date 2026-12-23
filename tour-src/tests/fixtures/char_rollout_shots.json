@@ -55,6 +55,26 @@
 "rome",
 "rom_trat_bill",
 "So? The pasta? Tell me. Be honest."
+],
+[
+"zurich",
+"zur_locker1",
+"Grüezi. Big suitcase. You need a locker, I think."
+],
+[
+"zurich",
+"zur_tram_ticket",
+"Äxgüsi... you look a little lost. Can I help?"
+],
+[
+"zurich",
+"zur_x_market_cheese",
+"Grüezi! Taste first, then talk. This one is from the mountains."
+],
+[
+"zurich",
+"zur_cafe1",
+"Grüezi. Sit anywhere you like. What can I get you?"
 ]
 ]
 }
