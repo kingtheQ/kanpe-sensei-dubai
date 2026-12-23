@@ -2959,12 +2959,13 @@ print('missing IPA (frankfurt):', missing)
 dh = sub('hnl_')
 main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), cliff=J(HCLIFF), opt=J(HXOPT), ids=J(HON_IDS))
 main += _rd('check.js', main, 'honolulu')
-_HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl_trolley1': 'hontrolley', 'hnl_cafe1': 'honcafe', 'hnl_shop1': 'honshop', 'hnl_hotel1': 'honhotel',
+_HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl_trolley1': 'hontrolley', 'hnl_hotel1': 'honhotel',
         'hnl_dep_board1': 'honboard', 'hnl_dep_ticket1': 'honticket', 'hnl_dep_gate1': 'hongate', 'hnl_ev_sea': 'honhotel',
-        # 2026-12-18 増量18場面: 新しい背景の絵が届くまで、今の4枚(街=honcafe・honshop、ホテル=honhotel、空港=hontrolley・honticket)を借りる。必要な背景は報告書 hnl-volume-report-v1.md
-        'hnl_malasada': 'honcafe', 'hnl_poke': 'honcafe', 'hnl_super_snorkel': 'honshop', 'hnl_super_breakfast': 'honshop', 'hnl_hotel_parking': 'honhotel', 'hnl_hotel_checkout': 'honhotel',
-        'hnl_x_arr_rental': 'hontrolley', 'hnl_x_beach_relax': 'honcafe', 'hnl_x_snorkel': 'honcafe', 'hnl_x_shower': 'honcafe', 'hnl_x_beach_breakfast': 'honshop', 'hnl_x_duke': 'honshop',
-        'hnl_x_sunset': 'honhotel', 'hnl_x_hula': 'honshop', 'hnl_x_diamond': 'honcafe', 'hnl_x_hanauma': 'honcafe', 'hnl_x_pearl': 'honshop', 'hnl_x_dep_rental_return': 'honticket'}
+        # 2026-12-23 平面の背景20枚(おちゃ制作)。1場面1枚(スーパーとレンタカーだけ2場面で同じ絵)。空港の店2場面の結びは apt_hnl.py
+        'hnl_cafe1': 'hbice', 'hnl_malasada': 'hbmala', 'hnl_poke': 'hbpoke', 'hnl_shop1': 'hbsouv', 'hnl_super_snorkel': 'hbmart', 'hnl_super_breakfast': 'hbcash',
+        'hnl_hotel_parking': 'hbpark', 'hnl_hotel_checkout': 'hbfront', 'hnl_x_arr_rental': 'hbrent', 'hnl_x_dep_rental_return': 'hbrent',
+        'hnl_x_beach_relax': 'hbrelax', 'hnl_x_snorkel': 'hbsnork', 'hnl_x_shower': 'hbshow', 'hnl_x_beach_breakfast': 'hbbfast', 'hnl_x_duke': 'hbduke',
+        'hnl_x_sunset': 'hbsun', 'hnl_x_hula': 'hbbany', 'hnl_x_diamond': 'hbdiam', 'hnl_x_hanauma': 'hbhana', 'hnl_x_pearl': 'hbpearl'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_HID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 main += _rd('cliff.js')   # タスク205: 崖のトランポリン(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
 main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット

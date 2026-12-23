@@ -15,7 +15,7 @@ PLACES = [
     dict(id='hnlapt2', name='出発前の遅れ', ico='⏰', side='dep', parent='hnboard', x=14, y=23,
          anchor='ホノルル空港', tip=['出発の案内板の前', '便の遅れとゲートの変更'], v=['hnl_x_apt_delay'])]
 
-K.scene('market', 'おみやげの店員', 'hnbag', 'h_lei', 'honlei',
+K.scene('market', 'おみやげの店員', 'hnbag', 'h_lei', 'hbaptm',
         '到着ロビーのおみやげの店。ハワイの食べものの小さな袋が、かごにたくさん並んでいる。となりは花とレイの店。',
         [("Aloha! Looking for a gift to take home?",
           "アロハ！持って帰るおみやげをお探しですか。",
@@ -37,7 +37,7 @@ K.scene('market', 'おみやげの店員', 'hnbag', 'h_lei', 'honlei',
           "Mahalo! Aloha!", "マハロ！アロハ！")],
         [("gift", "おみやげ"), ("package", "包み"), ("island", "島"), ("candy", "キャンディー"), ("share", "分ける")], 'shop')
 
-K.scene('plate', 'プレートランチの店員', 'hnbag', 'h_bagst', 'honbag',
+K.scene('plate', 'プレートランチの店員', 'hnbag', 'h_bagst', 'hbaptp',
         'ターミナルのプレートランチの店。持ち帰りの箱に、ごはんとおかずをよそってくれる。',
         [("Hi, this is Aloha Plate. Ready to order?",
           "いらっしゃい、アロハ・プレートです。ご注文は？",

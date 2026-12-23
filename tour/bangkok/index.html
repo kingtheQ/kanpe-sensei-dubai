@@ -8692,7 +8692,7 @@ var ART_NOBIG142={};
 var ARTFIT={r:1.098,dy:60};
 /* 2026-12-22: 横から歩いて登場する人の歩き4コマ(walkin1222.js が描く。素材の加工は art/prep_walk1222.py・人の表は walk1222_data.py)。ここは置いた絵の名前の一覧(test_walkin1222 が人の表と照らす)。絵は、その人が出る場面を始めるときに読む(ページを開いたときや、ほかの場面の途中では読まない) */
 var ARTWK1222=['n1222h140-wk_yjacket-1','n1222h140-wk_yjacket-2','n1222h140-wk_yjacket-3','n1222h140-wk_yjacket-4','n1222h140-wk_gshirt-1','n1222h140-wk_gshirt-2','n1222h140-wk_gshirt-3','n1222h140-wk_gshirt-4','n1222h140-wk_pshirt-1','n1222h140-wk_pshirt-2','n1222h140-wk_pshirt-3','n1222h140-wk_pshirt-4'];
-var ARTKHEAD={'tk-king-back':108,'hall-king-back':54,'room-king-idle':140,'room-king-walk-a':102,'room-king-walk-b':102,'wide-king-idle':70,'wide-king-walk-a':51,'wide-king-walk-b':51};
+var ARTKHEAD={'@honolulu-king-shower':141,'tk-king-back':108,'hall-king-back':54,'room-king-idle':140,'room-king-walk-a':102,'room-king-walk-b':102,'wide-king-idle':70,'wide-king-walk-a':51,'wide-king-walk-b':51};
 var ARTNHEAD={'o-front-officer-blue':54,'o-front-officer-green-1':58,'o-front-officer-green-2':58,'o2-front-officer-blue':118,'o-front-woman-blonde-suit':112,'o-front-woman-blonde-coat':112,'hexit-officer':117,'ca-front-274':114,'t2-woman-hijab-front':110,'t-safari-back':56,'t-backpacker-back':56,'t-woman-hijab-back':56,'t-man-dashiki-back':56,'ca-back':109};   /* 2026-12-19 シンガポール増量の話し相手19人に借りる後ろ姿の絵(キング「話し相手は斜め後ろ姿が基本」)。頭は同じ人の前向きの絵と同じ(t- は56・ca-back は ca-front-274 の114×高さ261/274)。背景の人ごみに使う w-back-* は頭の測り方がちがう(えりまで)ので借りない */
 /* タスク142: 素材の幅(w-・t-・o-・o2- の正面絵)。ふたりと話し相手が重ならないよう並びを決めるのに使う */
 var ARTW={"o-front-officer-blue":55,"o-front-officer-green-1":59,"o-front-officer-green-2":64,"o-front-officer-green-passport":64,"o-front-woman-blonde-suit":105,"o-front-woman-blonde-coat":105,"o2-front-officer-blue":110,"o2-front-officer-green-1":118,"o2-front-officer-green-2":128,"t-backpacker-front":66,"t-backpacker-sit-front":104,"t-maasai-front":68,"t-maasai-sit-front":108,"t-man-dashiki-front":66,"t-man-dashiki-sit-front":104,"t-man-thobe-front":66,"t-man-thobe-sit-front":104,"t-merchant-front":101,"t-safari-front":71,"t-safari-sit-front":112,"t-woman-hijab-front":66,"t-woman-hijab-sit-front":104,"w-front-man-dashiki":83,"w-front-man-suit-1":55,"w-front-pilot-fa":92,"w-front-safari":92,"n254h116-a_waiter2":176,"n254h123-a_family":330,"n254h123-a_acro":143,"n254h123-a_guard":168,"n254h118-a_mdesk":143,"n254h118-a_mcafe":174,"n254h123-a_plaka":155,"n254h116-a_cat":137,"n254h131-a_lyca":157,"n254h118-a_olive":189,"n254h118-a_fish":174,"n254h154-a_flea":217,"n254h154-a_freddo":217,"n254h154-a_hotel":174,"n254h118-a_hotelc":133};
@@ -8753,6 +8753,33 @@ ART.honhotel={bg:'honolulu-hotel-v3.png',mode:'wide',dep:{lulu:{n:'hall-lulu-bac
 ART.honboard={bg:'honolulu-departure-v1.png',mode:'wide',strips:[{img:'honolulu-board-rows-strip.png',x:76,y:116,n:2,fw:458,fh:254,step:1}],dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_board:{n:'n150h56-h_board',x:1100,by:890,sw:70}}}};
 ART.honticket={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_ticket:{n:'n150h56-h_ticket',x:1300,by:800,sw:70},h_return:{n:'w-front-man-dashiki',x:1300,by:800,sw:90}}}};
 ART.hongate={bg:'honolulu-departure-v1.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:884},king:{n:'hall-king-back',x:836,by:884},npcS:{h_tsa:{n:'n150h56-h_tsa',x:670,by:780,sw:70}}}};
+/* 2026-12-23 ホノルルの平面の背景20枚(おちゃ制作・無加工・1536×960・人なし。素材の説明 docs/pm/deliverables/hnl-bg1223-src/)。
+   ふたり: キングの高さ298px・足もと y=905(どの場面も同じ)。看板・商品・銅像に重ならない所に立つ。
+   店員はカウンターの向こう(話していない番も居る=idle。頭=キングの頭と同じ140px・肩まで見せる)。fore=カウンターの上の商品を店員の手前に描く切り抜き(背景の画素のまま。prep_hnl_fore1223.py)。
+   外の話し相手は足もと y=845(ふたりの60px奥=タスク254の決まり)。
+   mot=風の動き(artMot1223。場面ごとに1つ)。k: sine=ゆっくり往復 / fall=舞う葉 / car=横切る車 / frames=シャワーの水(over:1=人の手前)。 */
+ART.hbice={bg:'honolulu-shaveice-bit.png',mode:'wide',dep:{clerk:{idle:'h_ice',x:1340,top:450,clip:640,zs:{h_ice:2.5}},lulu:{n:'hall-lulu-back',x:728,by:905},king:{n:'hall-king-back',x:888,by:905},npcS:{h_ice:'n150h56-h_ice'},bubble:{x:1340,y:368}}};
+ART.hbmala={bg:'honolulu-malasada-bit.png',mode:'wide',dep:{clerk:{idle:'h_mala',x:1016,top:465,clip:655,zs:{h_mala:1.25}},lulu:{n:'hall-lulu-back',x:588,by:905},king:{n:'hall-king-back',x:748,by:905},npcS:{h_mala:'o-front-woman-blonde-coat'},bubble:{x:1016,y:383}}};
+ART.hbpoke={bg:'honolulu-poke-bit.png',mode:'wide',dep:{clerk:{idle:'h_poke',x:560,top:340,clip:530,zs:{h_poke:2.5}},lulu:{n:'hall-lulu-back',x:838,by:905},king:{n:'hall-king-back',x:998,by:905},npcS:{h_poke:'w-front-man-suit-1'},bubble:{x:560,y:258}}};
+ART.hbsouv={bg:'honolulu-souvenir-bit.png',mode:'wide',dep:{fore:'honolulu-souvenir-fore1223.png',clerk:{idle:'h_shop',x:1355,top:425,clip:650,zs:{h_shop:2.5}},lulu:{n:'hall-lulu-back',x:688,by:905},king:{n:'hall-king-back',x:848,by:905},npcS:{h_shop:'n150h56-h_shop'},bubble:{x:1355,y:343}}};
+ART.hbmart={bg:'honolulu-supermarket-bit.png',mode:'wide',dep:{fore:'honolulu-supermarket-fore1223.png',clerk:{idle:'h_mart',x:1284,top:500,clip:725,zs:{h_mart:1.25}},lulu:{n:'hall-lulu-back',x:628,by:905},king:{n:'hall-king-back',x:788,by:905},npcS:{h_mart:'o-front-woman-blonde-suit'},bubble:{x:1284,y:418}}};
+ART.hbcash={bg:'honolulu-supermarket-bit.png',mode:'wide',dep:{fore:'honolulu-supermarket-fore1223.png',clerk:{idle:'h_cashier',x:1284,top:500,clip:725,zs:{h_cashier:2.5}},lulu:{n:'hall-lulu-back',x:628,by:905},king:{n:'hall-king-back',x:788,by:905},npcS:{h_cashier:'w-front-man-dashiki'},bubble:{x:1284,y:418}}};
+ART.hbaptm={bg:'honolulu-apt-market-bit.png',mode:'wide',dep:{clerk:{idle:'h_lei',x:750,top:490,clip:680,zs:{h_lei:2.5}},lulu:{n:'hall-lulu-back',x:248,by:905},king:{n:'hall-king-back',x:408,by:905},npcS:{h_lei:'n150h56-h_lei'},bubble:{x:750,y:408}}};
+ART.hbaptp={bg:'honolulu-apt-plate-bit.png',mode:'wide',dep:{fore:'honolulu-apt-plate-fore1223.png',clerk:{idle:'h_bagst',x:1400,top:450,clip:640,zs:{h_bagst:2.5}},lulu:{n:'hall-lulu-back',x:728,by:905},king:{n:'hall-king-back',x:888,by:905},npcS:{h_bagst:'n150h56-h_bagst'},bubble:{x:1400,y:368}}};
+ART.hbfront={bg:'honolulu-hotel-front-bit.png',mode:'wide',dep:{clerk:{idle:'h_out',x:900,top:455,clip:645,zs:{h_out:1.25}},lulu:{n:'hall-lulu-back',x:388,by:905},king:{n:'hall-king-back',x:548,by:905},npcS:{h_out:'o-front-woman-blonde-suit'},bubble:{x:900,y:373}}};
+ART.hbsnork={bg:'honolulu-beach-snorkel-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-wave.png',x:300,y:428,ax:18,ay:3,per:9}],dep:{lulu:{n:'hall-lulu-back',x:628,by:905},king:{n:'hall-king-back',x:788,by:905},npcS:{h_snork:{n:'o-front-woman-blonde-coat',x:1330,by:845,sw:70}}}};
+ART.hbbfast={bg:'honolulu-beach-breakfast-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-cloud-pink.png',x:170,y:64,ax:28,ay:0,per:14}],dep:{lulu:{n:'hall-lulu-back',x:113,by:905},king:{n:'hall-king-back',x:273,by:905},npcS:{h_walker:{n:'t-woman-hijab-front',x:440,by:845,sw:79}}}};
+ART.hbbany={bg:'honolulu-banyan-bit.png',mode:'wide',mot:[{k:'fall',img:'honolulu-motion-leaves.png',x:1090,y:300,ax:10,dy:46,per:10}],dep:{lulu:{n:'hall-lulu-back',x:688,by:905},king:{n:'hall-king-back',x:848,by:905},npcS:{h_hula:{n:'o-front-woman-blonde-suit',x:1130,by:845,sw:70}}}};
+ART.hbduke={bg:'honolulu-duke-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-cloud.png',x:1010,y:64,ax:24,ay:0,per:14}],dep:{lulu:{n:'hall-lulu-back',x:1068,by:905},king:{n:'hall-king-back',x:1228,by:905},npcS:{h_duke:{n:'t-backpacker-front',x:1420,by:845,sw:79}}}};
+ART.hbrelax={bg:'honolulu-beach-relax-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-cloud.png',x:600,y:52,ax:28,ay:0,per:14}],dep:{lulu:{n:'hall-lulu-back',x:268,by:905},king:{n:'hall-king-back',x:428,by:905},npcS:{h_guard:{n:'t-safari-front',x:630,by:845,sw:79}}}};
+ART.hbdiam={bg:'honolulu-diamondhead-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-cloud.png',x:720,y:64,ax:28,ay:0,per:14}],dep:{lulu:{n:'hall-lulu-back',x:688,by:905},king:{n:'hall-king-back',x:848,by:905},npcS:{h_ranger:{n:'w-front-safari',x:1130,by:845,sw:79}}}};
+ART.hbhana={bg:'honolulu-hanauma-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-cloud.png',x:760,y:52,ax:24,ay:0,per:14}],dep:{lulu:{n:'hall-lulu-back',x:688,by:905},king:{n:'hall-king-back',x:848,by:905},npcS:{h_reef:{n:'o-front-officer-blue',x:1130,by:845,sw:70}}}};
+ART.hbpearl={bg:'honolulu-pearl-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-cloud.png',x:600,y:60,ax:24,ay:0,per:14}],dep:{lulu:{n:'hall-lulu-back',x:78,by:905},king:{n:'hall-king-back',x:238,by:905},npcS:{h_pearl:{n:'w-front-man-suit-1',x:1420,by:845,sw:70}}}};
+ART.hbpark={bg:'honolulu-hotel-parking-bit.png',mode:'wide',mot:[{k:'car',img:'honolulu-rental-car.png',w:560,h:183,by:905,sec:4,wait:.6,every:16},{k:'sine',img:'honolulu-motion-cloud.png',x:150,y:52,ax:24,ay:0,per:14,x1:428}],dep:{lulu:{n:'hall-lulu-back',x:688,by:905},king:{n:'hall-king-back',x:848,by:905},npcS:{h_valet:{n:'w-front-man-suit-1',x:1130,by:845,sw:70}}}};
+ART.hbsun={bg:'honolulu-sunset-terrace-bit.png',mode:'wide',mot:[{k:'sine',img:'honolulu-motion-wave-pink.png',x:330,y:652,ax:14,ay:2,per:10}],dep:{lulu:{n:'hall-lulu-back',x:678,by:905},king:{n:'hall-king-back',x:838,by:905},npcS:{h_dinner:{n:'o-front-woman-blonde-coat',x:1330,by:845,sw:70}}}};
+ART.hbrent={bg:'honolulu-rental-bit.png',mode:'wide',mot:[{k:'car',img:'honolulu-rental-car.png',w:560,h:183,by:905,sec:4,wait:.6,every:16},{k:'fall',img:'honolulu-motion-leaves.png',x:170,y:170,ax:12,dy:40,per:10}],dep:{lulu:{n:'hall-lulu-back',x:688,by:905},king:{n:'hall-king-back',x:848,by:905},npcS:{h_rent:{n:'o-front-officer-blue',x:1130,by:845,sw:70},h_return:{n:'w-front-man-dashiki',x:1130,by:845,sw:90}}}};
+/* 浜辺のシャワー: キングは専用の絵(前のキングの後ろ姿のまま両腕上げ・青のつなぎ風。246×298・中心 x=360・足もと905)。水3コマはキングの手前。会話・マイクのあいだは水を1コマに止める */
+ART.hbshow={bg:'honolulu-beach-shower-bit.png',mode:'wide',mot:[{k:'frames',imgs:['honolulu-shower-water-1.png','honolulu-shower-water-2.png','honolulu-shower-water-3.png'],x:270,y:262,step:.4,over:1}],dep:{big2:1,lulu:{n:'tk-lulu-back',x:140,by:905,w:170,h:267,sh:84},king:{n:'@honolulu-king-shower',x:360,by:905,w:246,h:298,sh:100},npcS:{h_uncle:{n:'t-backpacker-front',x:640,by:845,sw:79}}}};
 /* シドニー(タスク102): 背景は PM 制作の v1(1536×960・人なし)。ふたりは後ろ姿(ルル左・キング右)。到着=sydney-arrival-v1(左=SmartGateのキオスク x140〜890・y250〜600、中央に青い列の仕切り、右=Assistance Desk x950〜1180・BIOSECURITY の机と申告箱 x1130〜1400・y640〜860。床 y≥600)。
    街=sydney-street-v1(左の遊歩道だけが地面。右は海なので、ふたりは x520/656 に寄せる。カフェ=左下の赤白の日よけ x20〜260)・sydney-hotel-v1(窓・テーブル・右の木の壁。床の足もとは y925)。出発=sydney-departure-v1(左=出発案内板 x192〜528・y336〜516、右=チェックインの列 x620〜1500・y520〜640。床 y≥650)。
    syddgate=出発案内板の行の中身は背景に描いていないので、別素材 sydney-board-sin-strip.png(2コマ・620×114・(206,396)・1秒ごと。メルボルン/シンガポール/オークランド/ロサンゼルスの4行。シンガポール行きの行が2コマ目で光る。時刻と搭乗口は「--:--」「-」=未確認の数字は出さない。作り方 tour-src/art/prep_sydney102.py)を重ねる。
@@ -9202,7 +9229,7 @@ function ARTframe(S,A0,dt){
  if(!ok){artR('#10131f',0,0,AW,AH);return true}
  if(S.artT0==null)S.artT0=t;
  var te=t-S.artT0,B=cf.base,BOB=4;
- ca.globalAlpha=1;ca.drawImage(bg,0,0);artStrips(cf.strips);artOvl(cf,0,te);
+ ca.globalAlpha=1;ca.drawImage(bg,0,0);artStrips(cf.strips);artOvl(cf,0,te);artMot1223(cf,0,S);
  if(cf.belt){artBelt(cf,exi,te,S);return true}
  if(cf.seat){artSeat(cf.seat,im,exi,S);return true}
  if(cf.meal){artMeal(cf.meal);return true}
@@ -9541,7 +9568,7 @@ function artRoute(R,S){
    - 人は 047 の artSway(足と影は固定・上半身だけ小さく揺れる)。座る人(sit)は影なし。
    - npcS: 話し相手(SP のキー)→ 絵。文字列=カウンター越しの係員(頭と肩だけ。clerk の top〜clip で切って下は描かない)。{p:'id'}=座る人のひとりが話し相手。{n,x,by,sw}=立つ人
    - 相手を絵に出さない声だけの場面(電話・アナウンス)は bubble の位置に「…」 */
-function artDepImgs(D){var a=[];(D.fx||[]).forEach(function(f){if(f.img)a.push(f.img)});(D.people||[]).forEach(function(q){if(q.after)a.push(q.after.img)});return a}
+function artDepImgs(D){var a=[];if(D.fore)a.push(D.fore);(D.fx||[]).forEach(function(f){if(f.img)a.push(f.img)});(D.people||[]).forEach(function(q){if(q.after)a.push(q.after.img)});return a}
 /* タスク138: 室内の大きさ(×2)の相手が立つ場面では、ふたりも室内の大きさの後ろ姿(tk-)で出す(以前は ×1 のままで、相手の頭がキングの約2倍だった)。相手の絵はそのまま */
 var ART_BIG={'o2-front-officer-blue':1,'o2-front-officer-green-1':1,'o-front-woman-blonde-suit':1,'o-front-woman-blonde-coat':1,'n145h114-z_info2':1,'n145h114-z_shop':1,'n145h114-z_window':1,'n145h114-z_board':1,'n147h114-cust':1,'n147h114-board':1,'n147h114-ticket':1,'n153h114-guide':1,'n153h114-front':1,'n153h114-check':1,'n150h114-h_front':1,'n152h114-rail':1,'n152h114-pier':1,'n152h114-tax':1,'n151h114-quar':1,'n151h114-check':1,'n151h114-board':1};   /* タスク147: ニューヨークの専用絵(頭114px)も同じ扱い。差し替え前の汎用(o2-/blonde-suit)と頭の高さが同じなので、ふたりも大きい後ろ姿のまま */
 function artDepBig(D,v){return !!(v&&typeof v==='object'&&ART_BIG[v.n]&&D.king&&D.king.n==='hall-king-back'&&!D.king.h)}
@@ -9648,6 +9675,7 @@ function artDep(cf,exi,S,te){
   var czs=((D.clerk.zs&&D.clerk.zs[sk])||1)*(D.clerk.zf||1);artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs,czs);if(SAYN240()&&speaker&&!quiet)artBubble(D.clerk.x+Math.round(cl.naturalWidth*czs*.3),ct-18);said=true}
  else if(D.clerk&&D.clerk.idle&&D.npcS&&typeof D.npcS[D.clerk.idle]==='string'&&exi[D.npcS[D.clerk.idle]]&&artOKimg(exi[D.npcS[D.clerk.idle]])){var ik=D.clerk.idle,il=exi[D.npcS[ik]];   /* 直しパック 2026-12-22: 話し相手が別の人(となりのお客さん)の番も、店員はカウンターの向こうにいる(吹き出しなし) */
   artCounterNpc(il,D.clerk.x,(D.clerk.tops&&D.clerk.tops[ik]!=null)?D.clerk.tops[ik]:D.clerk.top,(D.clerk.clips&&D.clerk.clips[ik])||D.clerk.clip,Math.floor(t*.8)%2?3:0,((D.clerk.zs&&D.clerk.zs[ik])||1)*(D.clerk.zf||1))}
+ if(D.fore){var fo23=artImg(D.fore);if(artOKimg(fo23))ca.drawImage(fo23,0,0)}   /* 2026-12-23: カウンターの上の商品(店員の手前) */
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
  var ppl=(D.people||[]).slice();if(sv&&typeof sv==='object'&&sv.n&&!sv.p)ppl.push({n:sv.n,x:sv.x,slide:sv.slide||0,by:sv.by,sw:sv.sw,z:sv.z,sit:sv.sit,fl1223:sv.fl1223,spk:1});   /* 2026-12-21 sit=乗っている・座っている話し相手(象使い): 影なし・立たせ直さない・大きさは絵のまま。2026-12-23 slide=横から歩いて入ってくる(知らない人・友達とばったり。spX が 360→0 のあいだ。いつもの場面の npc.slide と同じ仕組み) */
  var rs254=D.king&&D.lulu&&D.king.h;ppl.forEach(function(q,qi){var im=exi[q.n];if(!im||im.bad||!artOKimg(im))return;
@@ -9685,7 +9713,7 @@ function artDep(cf,exi,S,te){
  L.sort(function(a,b){return a.by-b.by});if(D.ride){ca.save();ca.translate(0,rdy)}for(i=0;i<L.length;i++)L[i].f();if(D.ride){ca.restore();artOvl(cf,1,te)}
  if(D.cup)artCup(D.cup);
  if(D.pay&&typeof payFg==='function'&&typeof PAYFX!=='undefined'&&PAYFX){var c0=c;c=ca;ca.save();ca.translate(D.pay.ox,D.pay.oy);ca.scale(D.pay.k,D.pay.k);try{payFg(1)}catch(e){}ca.restore();c=c0}   /* 支払いの演出(061): 旧画面の座標を ox,oy + k倍で重ねる(背景を塗りつぶす片づけは art では出さない) */
- artStrips(cf.strips,1);
+ artStrips(cf.strips,1);artMot1223(cf,1,S);
  if(SAYN240()&&speaker&&!quiet&&!speaker.ghost&&!said&&D.bubble)artBubble(D.bubble.x,D.bubble.y)}   /* 絵に出ない相手(ghost=電話の声・アナウンス)には「…」を出さない。立つ人・係員・座る人が話し相手のとき、その人の上に出す */
 /* 自由会話のコーヒーカップ(タスク073): 残り時間の見せ方。数字・文字は出さない。FT.cup()=残り(1→0)。自由会話の最中だけ、テーブルの手前(先生とキング・ルルのあいだ)に大きめのカップを置き、コーヒーが少しずつ(4px刻みで12段)減っていく。cx=中心 by=受け皿の底 */
 function artCup(C){
@@ -9734,6 +9762,28 @@ function artOvl(cf,over,te){var L=cf.ovl;if(!L)return;for(var i=0;i<L.length;i++
   else if(q.k==='ride'){ca.drawImage(im,q.x,q.y+Math.round(Math.sin(t*6.2832/q.per)*q.amp),q.dw,q.dh)}   /* 2026-12-21 象の重ね絵: 合成見本の位置と大きさ(dw,dh)に置き、per 秒でひと揺れ・上下 amp px(NEAREST) */
   else if(q.k==='flame'){var fm=[[0,0,0],[-6,-10,3],[4,-4,-3],[-4,6,2]][Math.floor(t/.16)%4],fw=q.dw+fm[0],fh=q.dh+fm[1];   /* [幅の差,高さの差,横ずれ] */
    ca.drawImage(im,0,0,q.w,q.h,Math.round(q.cx-fw/2+fm[2]),q.bot-fh,fw,fh)}}}
+/* 2026-12-23 風の動き(キング「葉っぱとか海とか少し風感」「場面ごとに動きは1つだけ」「会話中・マイク中は止めるか極端に遅く」)。
+   進み具合 p は場面ごとに持ち、速さ v をなめらかに変える: 会話の前後=1 / 会話中=slow(ごくゆっくり) / マイク中=0。急に止めない(ease 秒)。
+   車は会話が始まる前だけ走り出し(走り出したら sec 秒で通りぬける)、走っているあいだは雲・葉を止める(同時に2つ動かさない)。粒を崩さないよう 2px ずつ・等倍。 */
+var MOT1223={slow:.1,ease:.6,step:2};
+function motIdle1223(){return typeof G==='undefined'||!G||!G.phase||G.phase==='idle'||G.phase==='clear'}
+function motMic1223(){return (typeof listening!=='undefined'&&!!listening)||(typeof G!=='undefined'&&!!G&&G.phase==='listen')}
+function motAt1223(q,p){var a=p*6.2832/q.per,s=MOT1223.step;
+ if(q.k==='fall'){var u=(p/q.per)%1;return {x:Math.round((q.x+Math.sin(a)*q.ax)/s)*s,y:Math.round((q.y+u*q.dy)/s)*s,a:Math.max(0,Math.min(1,u/.2,(1-u)/.2))}}
+ return {x:Math.round((q.x+Math.sin(a)*q.ax)/s)*s,y:Math.round((q.y+Math.sin(a*2)*(q.ay||0))/s)*s,a:1}}
+function artMot1223(cf,over,S){var L=cf.mot;if(!L||!S)return;
+ var M=S.mot1223||(S.mot1223={p:0,v:1,w:0,car:-1,next:null,last:t}),idle=motIdle1223(),mic=motMic1223(),i,q,im;
+ if(!over){var dt=Math.max(0,Math.min(.1,t-M.last));M.last=t;
+  for(i=0;i<L.length;i++){q=L[i];if(q.k!=='car')continue;if(M.next===null)M.next=t+q.wait;
+   if(M.car<0&&idle&&t>=M.next&&artOKimg(artImg(q.img)))M.car=0;
+   else if(M.car>=0){M.car+=dt;if(M.car>=q.sec){M.car=-1;M.next=t+q.every}}}
+  var tg=mic||M.car>=0?0:idle?1:MOT1223.slow;M.v+=(tg-M.v)*Math.min(1,dt/(MOT1223.ease/3));if(Math.abs(tg-M.v)<.01)M.v=tg;
+  M.p+=dt*M.v;if(idle)M.w+=dt}
+ for(i=0;i<L.length;i++){q=L[i];if(!!q.over!==!!over)continue;
+  if(q.k==='frames'){im=artImg(q.imgs[Math.floor(M.w/q.step)%q.imgs.length]);for(var j=0;j<q.imgs.length;j++)artImg(q.imgs[j]);if(artOKimg(im))ca.drawImage(im,q.x,q.y);continue}
+  im=artImg(q.img);if(im.bad||!artOKimg(im))continue;
+  if(q.k==='car'){if(M.car>=0)ca.drawImage(im,Math.round((-q.w+(AW+q.w)*M.car/q.sec)/2)*2,q.by-q.h);continue}
+  var r=motAt1223(q,M.p);if(r.a<=0)continue;ca.save();ca.globalAlpha=r.a;if(q.x1){ca.beginPath();ca.rect(0,0,q.x1,AH);ca.clip()}ca.drawImage(im,r.x,r.y);ca.restore()}}   /* x1=ここから右は描かない(雲がホテルの建物の手前に出ない) */
 /* 背景に重ねる小さな動き(タスク051)。strips=[{img,x,y,n,fw,fh,step}]。NEARESTの粒のまま(拡大縮小しない)。会話の進み方にはかかわらず、時間だけで切り替わる */
 /* strips の絵の名前。imgs=[...] があるときは、場面に入るたびに決めた乱数(ARTRND)で1枚を選ぶ(img だけのときは従来どおり) */
 function artStripSrc(q){return q.imgs?q.imgs[ARTRND%q.imgs.length]:q.img}
