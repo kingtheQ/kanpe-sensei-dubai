@@ -237,3 +237,31 @@ REVISITS = [
              ("See? Simple words work. You are a local now.", "ほらね？かんたんな言葉で通じる。もう地元の人だね。",
               "Mahalo for teaching me!", "教えてくれてマハロ！")]),
 ]
+
+# 2026-12-23 午後: 到着の店・案内・乗り場は何回でも入れるルール(proc1223)になったので、そこにも再訪を足す。
+REVISITS += [
+ dict(k='arr_lei_rest', place='hnlei', base='hnl_lei1', title='レイスタンドの店員がレイを覚えていて、元気がなくなった花の返し方を教える',
+      intro='また到着ロビーのレイスタンドに来た。赤白のひさしの下で、店員がふたりに気づいて、にっこり手をふった。',
+      turns=[("Aloha again! My lei friends! Did your flowers smell sweet on the trip?", "またアロハ！レイのおふたり！旅のあいだ、花はいい香りでしたか。",
+              "Yes, very sweet. Mahalo!", "はい、とてもいい香りでした。マハロ！"),
+             ("I am so happy. And now? Is the lei still with you?", "うれしい！それで、レイはまだ持っていますか。",
+              "Yes. But it looks a little tired.", "はい。でも、少し元気がないです。"),
+             ("That is fresh flowers. They give you their best, then they rest.", "生花だからね。いちばんいいところを見せて、それから休むんです。",
+              "What do we do with it now?", "これから、どうしたらいいですか。"),
+             ('LU', "King, let's say thank you to the flowers!", "キング、お花にありがとうって言おう！",
+              "Good idea, Lulu.", "いい考えだね、ルル。"),
+             ("Lovely. Many people give it back to nature, not the trash. Under a tree is nice.", "すてき。ごみ箱じゃなく、自然に返す人が多いんです。木の下がいいですよ。",
+              "We will do that. Mahalo nui loa!", "そうします。本当にありがとう！")]),
+ dict(k='arr_bus_small', place='hntrolley', base='hnl_trolley1', title='乗り場の係員が大きなスーツケースを覚えていて、今日は市バスをすすめる',
+      intro='また空港の外の乗り場に来た。レイスタンドの近くで、係員がふたりの荷物を見て目を丸くした。',
+      turns=[("Aloha! I remember you. The big suitcase people, right? Where is it now?", "アロハ！覚えてますよ。大きなスーツケースのおふたりですよね？いまはどこに？",
+              "It is at the hotel. Small bags today.", "ホテルにあります。今日は小さいかばんです。"),
+             ("Small bags! Then the city bus to Waikiki is easy for you.", "小さいかばん！それならワイキキへの市バスは楽ですよ。",
+              "Can I keep my bag with me?", "かばんは手元に置けますか。"),
+             ("Yes. Under your seat or between your feet. No problem at all.", "はい。座席の下か、足のあいだに。まったく問題なし。",
+              "Great. We will take the bus.", "よかった。バスにします。"),
+             ('LU', "King, no big suitcase. We are light today!", "キング、大きなスーツケースなし。今日は身軽だね！",
+              "Yes, Lulu. It is so easy.", "うん、ルル。すごく楽。"),
+             ("Good choice. The bus stop is outside, near the lei stands. Mahalo for coming back!", "いい選択です。バス停は外、レイスタンドの近く。また来てくれて、マハロ！",
+              "Mahalo! See you!", "マハロ！またね！")]),
+]

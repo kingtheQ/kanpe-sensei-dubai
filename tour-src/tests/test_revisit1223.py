@@ -40,6 +40,8 @@ for page, code in PAGES:
 BAN = re.compile(r"\b(price|prices|cheap|cheaper|expensive|how much|beer|wine|alcohol|drunk|cocktails?|bar|pub|whisky|religion|church|mosque|god|gods|politics|vote|election|weight|how old)\b", re.I)
 TIME = re.compile(r"\b(good morning|good afternoon|good evening|good night|tonight|this morning|this evening|yesterday)\b", re.I)
 places = ST.places()
+# 2026-12-23 キング判断(proc1223): 済んだら入れないのは「本当の手続き」だけ。店・案内・乗り場は何回でも入れる → そこには再訪を足してよい
+PROC = set(re.findall(r'([a-z0-9]+):[12]', re.search(r'var PROC1223=\{(.*?)\};', rd('tour-src/onemap.js'), re.S).group(1)))
 new = []; probs = []
 for code, its in R.SCENES.items():
     for it in its:
@@ -47,7 +49,7 @@ for code, its in R.SCENES.items():
         if v not in dlg[code]: probs.append((v, 'ページに無い')); continue
         if it['place'] not in places or it['base'] not in places[it['place']] and it['base'] not in [s for s in dlg[code] if s.startswith(code + '_')]: probs.append((v, 'base/場所'))
         g = grp[code].get(it['place'], '')
-        if g.endswith('_arr'): probs.append((v, '到着の手続きの場所 %s' % it['place']))
+        if it['place'] in PROC: probs.append((v, '本当の手続きの場所(済んだら入れない) %s' % it['place']))
         tv = it['turns']
         if not 4 <= len(tv) <= 5: probs.append((v, '往復 %d' % len(tv)))
         for t in tv:
@@ -56,7 +58,7 @@ for code, its in R.SCENES.items():
         last = tv[-1]
         if F.cue_type(last[2] if last[0] != 'LU' else last[3]) not in ('thanks', 'bye', 'wish'): probs.append((v, '最後はお礼か別れ'))
         if not re.match(r'^%s_(rv_[a-z0-9_]+|x_jkia_[a-z0-9_]+|x_dep_[a-z0-9_]+)$' % code, v): probs.append((v, 'id の形'))
-chk('A3 新しい再訪・寄り道の場面 %d(台本の決まり・場所・id)' % len(new), len(new) >= 230 and not probs, probs[:6])
+chk('A3 新しい再訪・寄り道の場面 %d(台本の決まり・場所・id)' % len(new), len(new) >= 270 and not probs, probs[:6])
 a4 = [v for c, v, it in new if v in dlg[c] and it['base'] in dlg[c] and dlg[c][v]['sp'] != dlg[c][it['base']]['sp']]
 chk('A4 新しい場面に話し手を足していない(base の人と同じ話し手=同じ声。絵は B3 で見る)', not a4, a4[:5])
 trip = rd('tour-src/trip.js')
@@ -79,9 +81,9 @@ for page, code in PAGES:
         own = [v for v in vs if v.startswith(code + '_') and v in dlg[code]]
         if not own: continue
         g = grp[code].get(pid, '')
-        if g.endswith('_arr') or g.endswith('_dep') or pid in ('eikai', 'camp'): continue   # 到着・出発の手続き・英会話カフェ(先生を選ぶ場所)・合宿は街の場所ではない
+        if pid in PROC or g.endswith('_dep') or pid in ('eikai', 'camp'): continue   # 本当の手続き(済んだら入れない)・出発の場所・英会話カフェ(先生を選ぶ場所)・合宿は対象外。到着の店・案内・乗り場は対象
         _blk = re.search(r"place\('%s',(.*?)(?=\n\s*place\(|\n\s*\]|\Z)" % pid, rd('tour-src/build.py'), re.S)
-        if _blk and re.search(r"hub=True|school=", _blk.group(1)): continue  # ▶選択の場所・英語スクールは対象外
+        if _blk and re.search(r"school=", _blk.group(1)): continue  # 英語スクールは対象外(▶で選ぶ場所は、選択肢を全部やったあとに再訪が出るので対象)
         n = len(set(own)) + len([v for v in rv.get(pid, []) if v in dlg[code]])
         if n < 3: gap.append((code, pid, n))
 chk('A9 街の場所・寄り道の場所は、どこも1回目・2回目・3回目の会話がある(空き 0)', not gap, gap)
@@ -137,6 +139,8 @@ with sync_playwright() as p:
             # base を見たあと: 台本の順(今までの再訪が先)
             olds = [v for v in ST.revisits(code).get(pid, []) if v not in [R.vid(code, x) for x in lst]]
             seen = dict((x['base'], 1) for x in lst); seen.update(dict((v, 1) for v in olds))
+            if ev(pg, "!!(PBY[%s]&&PBY[%s].hub)" % (json.dumps(pid), json.dumps(pid))):   # ▶で選ぶ場所: 選択肢を全部やったあとに再訪が出る(proc1223)
+                seen.update(dict((m, 1) for m in ev(pg, "(PBY[%s].menu||[]).map(function(m){return m[1]})" % json.dumps(pid)) or []))
             for i, it in enumerate(lst):
                 v = R.vid(code, it)
                 tl = ev(pg, "(window.TODONLY&&window.TODONLY[%s])||''" % json.dumps(it['base']))
@@ -173,7 +177,7 @@ with sync_playwright() as p:
         chk('B4 %s: 札は base の人と同じ・絵の例外 0' % code, not who_bad and not er, (who_bad[:3], er))
         chk('B6 %s: 時間帯の決まった人(朝食・夜景など)の再訪は、その時間帯の外では出ない' % code, not tod_bad, tod_bad[:3])
         ctx.close()
-    chk('B5 再訪・寄り道の場面をブラウザで入った数(230以上)', tot >= 230, tot)
+    chk('B5 再訪・寄り道の場面をブラウザで入った数(270以上)', tot >= 270, tot)
     br.close()
 print('NG %d' % len(bad) if bad else 'ALL OK')
 sys.exit(1 if bad else 0)

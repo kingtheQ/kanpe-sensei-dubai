@@ -234,3 +234,31 @@ KIT = [
       words=[("snow", "雪"), ("quiet", "静けさ"), ("signs", "表示"), ("departures", "出発"), ("trip", "旅")],
       kind='chat'),
 ]
+
+# 2026-12-23 午後: 到着の店・案内・乗り場は何回でも入れるルール(proc1223)になったので、そこにも再訪を足す。
+REVISITS += [
+ dict(k='arr_slow_cold', place='rlobby', base='rvn_lobby2', title='年配の職員が「空は見た？」と覚えていて、寒さとスマホの話になる',
+      intro='また到着ロビーの奥に来た。年配の職員が、床の線のそばで、ふたりに気づいてゆっくり手をあげた。',
+      turns=[("Moi, you two. You are on the line again. Did you look at the sky?", "モイ、おふたりさん。また線の上ですね。空は見ましたか。",
+              "Yes. We looked first, like you said.", "はい。言われたとおり、先に見ました。"),
+             ("Good. And were you slow? The north likes slow people.", "よかった。それで、ゆっくりできましたか。北は、ゆっくりな人が好きです。",
+              "Yes. We walked slowly in the snow.", "はい。雪の中をゆっくり歩きました。"),
+             ("Very good. Now, your phone. Is it still alive in this cold?", "とてもいい。さて、スマホは。この寒さで、まだ元気ですか。",
+              "No. The battery went down fast.", "いいえ。電池がすぐ減りました。"),
+             ('LU', "King, your phone is colder than me!", "キング、スマホがぼくより冷えてるよ！",
+              "Ha ha. Poor phone.", "はは。かわいそうなスマホ。"),
+             ("Keep it in your inside pocket, close to you. It stays warm there.", "上着の内ポケットに、体の近くに入れて。そこなら温かいままです。",
+              "Good idea. Kiitos! Bye!", "いい考えですね。キートス！さようなら！")]),
+ dict(k='arr_wifi_again', place='rwifi', base='rvn_wifi1', title='案内カウンターの係員がWi-Fiとバスのことを覚えていて、つなぎ直しを手伝う',
+      intro='また到着ロビーの案内カウンターに来た。係員が顔を上げて、「あ、Wi-Fiのふたり」という顔をした。',
+      turns=[("Hello again. The Wi-Fi people! Did the bus take you to Santa Claus Village?", "またこんにちは。Wi-Fiのおふたり！バスでサンタクロース村には行けましたか。",
+              "Yes. We went there. It was fun.", "はい。行きました。楽しかったです。"),
+             ("I am glad. So, how can I help you now?", "よかった。それで、今日はどうしましたか。",
+              "My phone lost the Wi-Fi.", "スマホのWi-Fiが切れてしまいました。"),
+             ("That happens. Open your settings again. Do you see Rovaniemi Airport Free Wi-Fi?", "よくあります。もう一度、設定を開いて。Rovaniemi Airport Free Wi-Fi は見えますか。",
+              "Yes, I see it. I will tap it.", "はい、見えます。タップします。"),
+             ('LU', "King, it says connected! Hooray!", "キング、つながったって！やったー！",
+              "Great. Now I can send a message.", "よかった。これでメッセージが送れる。"),
+             ("Good. Send your message home. Tell them you are in Lapland.", "よかった。おうちにメッセージを送って。ラップランドにいるって伝えて。",
+              "I will. Kiitos! Thank you!", "そうします。キートス！ありがとう！")]),
+]

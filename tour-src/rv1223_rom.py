@@ -237,3 +237,19 @@ REVISITS = [
              ("Thank you, my friend. Remember this quiet when you are home.", "ありがとう。おうちに帰ったら、この静けさを思い出してね。",
               "I will. Have a safe trip home!", "思い出します。気をつけて帰ってくださいね！")]),
 ]
+
+# 2026-12-23 午後: 到着の店・案内・乗り場は何回でも入れるルール(proc1223)になったので、そこにも再訪を足す。
+REVISITS += [
+ dict(k='arr_tout_ciao', place='minfo', base='rom_info1', title='客引きの男がふたりを覚えていて、今日は誘わずにイタリア語を教えてくれる',
+      intro='また到着ロビーに来た。首から札をさげた男が、ふたりを見つけて、笑いながら両手を上げた。',
+      turns=[("My friends! The no-thank-you friends! You found the white taxis, yes?", "おふたりさん！ノーサンキューのおふたり！白いタクシー、見つけたでしょ？",
+              "Yes. White, with Roma on the door.", "はい。白くて、ドアにRomaとありました。"),
+             ("Bravo! You listened. Today I do not ask. Today I only say ciao.", "ブラーボ！ちゃんと聞いたね。今日は誘わない。今日はチャオって言うだけ。",
+              "Ciao! That is nice of you.", "チャオ！やさしいですね。"),
+             ("So, you speak a little Italian now? Ciao, grazie... and what else?", "で、少しはイタリア語を話せるようになった？チャオ、グラツィエ…ほかには？",
+              "Only ciao and grazie.", "チャオとグラツィエだけです。"),
+             ('LU', "King, let's learn a new word!", "キング、新しいことばを覚えよう！",
+              "Yes. Please teach us.", "うん。教えてください。"),
+             ("Arrivederci. It means goodbye, see you again. Say it to your taxi driver!", "アリヴェデルチ。さようなら、また会おうね、という意味。タクシーの運転手さんに言ってみて！",
+              "Grazie! Arrivederci!", "グラツィエ！アリヴェデルチ！")]),
+]

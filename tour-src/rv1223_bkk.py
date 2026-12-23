@@ -178,3 +178,19 @@ REVISITS = [
              ("Snow and temples. What a trip. Have a safe trip home to Japan.", "雪とお寺。なんて旅でしょう。日本まで気をつけて帰ってね。",
               "Thank you. Safe flight to you, too!", "ありがとう。あなたも、よいフライトを！")]),
 ]
+
+# 2026-12-23 午後: 到着の店・案内・乗り場は何回でも入れるルール(proc1223)になったので、そこにも再訪を足す。
+REVISITS += [
+ dict(k='arr_pattaya_sea', place='ktaxi', base='bkk_arr_bus', title='切符売り場の係がパタヤ行きを覚えていて、海とバスの話をする',
+      intro='またスワンナプーム空港の、パタヤ行きのバスの切符売り場に来た。大きな荷物の列の向こうで、係の人がふたりに気づいて手をふった。',
+      turns=[("Sawasdee! The Pattaya friends! Did you see the sea?", "サワディー！パタヤのおふたり！海は見られた？",
+              "Yes. The sea was beautiful.", "はい。海はきれいでした。"),
+             ("I am happy for you. On the bus, did you sleep or watch the road?", "よかった。バスでは寝た？それとも道を見てた？",
+              "A little of both. Ha ha.", "両方ちょっとずつです。はは。"),
+             ("Ha ha, most people do. So, Pattaya again today?", "はは、みんなそう。それで、今日もパタヤ？",
+              "Yes. Tickets for us, please.", "はい。わたしたちの切符をお願いします。"),
+             ('LU', "King, listen! The announcement is in Thai, then English!", "キング、聞いて！放送がタイ語、それから英語だよ！",
+              "Yes. I am listening, Lulu.", "うん。聞いてるよ、ルル。"),
+             ("Here you are. Same gate, on this floor. Keep your passports and phones with you.", "はい、どうぞ。同じ乗り場、この階です。パスポートとスマホは身につけておいてね。",
+              "Khop khun! Thank you so much!", "コップンクン！本当にありがとう！")]),
+]

@@ -243,3 +243,19 @@ REVISITS = [
              ("Ha! Perfect. Come back to Sydney one day.", "はは！かんぺき。いつかまたシドニーに来てね。",
               "We will. Hooroo, and thank you!", "来ます。フルー、そしてありがとう！")]),
 ]
+
+# 2026-12-23 午後: 到着の店・案内・乗り場は何回でも入れるルール(proc1223)になったので、そこにも再訪を足す。
+REVISITS += [
+ dict(k='arr_missed_train', place='strain', base='syd_train1', title='駅の係員がタップオフを覚えていて、電車を逃しても大丈夫と言う',
+      intro='また空港の地下の駅に来た。券売機と改札の前で、係員がふたりに気づいて手をあげた。',
+      turns=[("G'day again! The city pair! Did you remember to tap off last time?", "またこんにちは！街へ行ったおふたり！前回はちゃんとタップオフできた？",
+              "Yes. We tapped on and tapped off.", "はい。タップオンも、タップオフもしました。"),
+             ("Good on you! Lots of people forget. The city again today?", "えらい！忘れる人、多いんだよ。今日もまた街へ？",
+              "Yes. But we just missed the train.", "はい。でも、電車を逃しちゃいました。"),
+             ("No worries, mate. The trains come often. Just wait on the platform.", "大丈夫。電車はよく来るから。ホームで待ってて。",
+              "Oh, good. We can wait.", "よかった。待てます。"),
+             ('LU', "King, more time to look at the map!", "キング、地図を見る時間がふえたね！",
+              "Yes. Which stop is ours?", "うん。わたしたちの駅はどれ？"),
+             ("Check the screen on the train. Then stay back from the edge, mate.", "電車の画面を見てね。それから、ホームのはしから下がってね。",
+              "Thanks, mate! Hooroo!", "ありがとう！じゃあね！")]),
+]

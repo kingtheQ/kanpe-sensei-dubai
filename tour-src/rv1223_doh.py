@@ -172,3 +172,31 @@ KIT = [
       words=[("departures", "出発"), ("cart", "カート"), ("bags", "荷物"), ("way", "道"), ("city", "街")],
       kind='transit'),
 ]
+
+# 2026-12-23 午後: 到着の店・案内・乗り場は何回でも入れるルール(proc1223)になったので、そこにも再訪を足す。
+REVISITS += [
+ dict(k='arr_sim_charge', place='dsim', base='doh_sim1', title='Ooredooの店員がSIMを覚えていて、電池切れを助けてくれる',
+      intro='また到着ロビーのOoredooに来た。店員は、ふたりが口を開く前に、もう笑ってうなずいていた。',
+      turns=[("Marhaba! The visitor SIM friends! It still works, yes? I told you. Trust me.", "マルハバ！ビジターSIMのおふたり！まだ使えてるでしょ？言ったとおり。信じてって。",
+              "Yes, it works great. Thank you.", "はい、ばっちりです。ありがとう。"),
+             ("Of course it does. So why the worried face now?", "当然です。じゃあ今度は、なんでそんな心配顔？",
+              "My battery is almost empty. I have a cable.", "電池がもうすぐ切れそうです。ケーブルはあります。"),
+             ("Give it to me. I charge it here, at the counter. Quick, quick.", "貸して。ここ、カウンターで充電してあげる。すぐ、すぐ。",
+              "Really? That is very kind.", "本当ですか。すごく親切ですね。"),
+             ('LU', "King, look! The battery is going up already!", "キング、見て！もう電池がふえてるよ！",
+              "Wow, so fast.", "わあ、速い。"),
+             ("See? Fast, like always. Now your map and your messages are safe.", "ね？いつもどおり速いでしょ。これで地図もメッセージも安心。",
+              "Shukran! Thank you so much!", "シュクラン！本当にありがとう！")]),
+ dict(k='arr_ride_bags', place='dride', base='doh_taxi', title='タクシーの係員が覚えていて、メトロのことも聞いてくる',
+      intro='また到着ロビーのはしのタクシー乗り場に来た。係員は同じ動きで列を案内していたが、ふたりに気づくと小さくうなずいた。',
+      turns=[("...Mm. You again. Souq Waqif, yes? I remember.", "…ん。またあなたたち。スーク・ワキーフでしょう？覚えています。",
+              "Yes! You remember us. Souq Waqif again.", "はい！覚えててくれたんですね。またスーク・ワキーフです。"),
+             ("Some people try the metro after the taxi. Did you?", "タクシーのあとで、メトロを試す人もいます。あなたたちは？",
+              "Yes. We took the Red Line too.", "はい。レッドラインにも乗りました。"),
+             ("Mm. Good train. So why the taxi today?", "ん。いい電車です。じゃあ、今日はなぜタクシーに？",
+              "Our bags are heavy today.", "今日は荷物が重いんです。"),
+             ('LU', "King, the taxi is our big bag helper!", "キング、タクシーは大きな荷物の味方だね！",
+              "Yes, Lulu. It is easy for us.", "うん、ルル。わたしたちには楽だね。"),
+             ("Heavy bags, taxi. Light bags, metro. ...That is my rule. The next taxi, there.", "荷物が重いならタクシー。軽いならメトロ。…それがわたしの決まりです。次のタクシー、あれです。",
+              "Thank you. Shukran!", "ありがとう。シュクラン！")]),
+]

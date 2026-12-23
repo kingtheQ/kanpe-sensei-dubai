@@ -287,3 +287,35 @@ REVISITS = [
              ("Get a snack before you board. It is a long way to Hawaii.", "乗る前に軽い食べ物を買っておいて。ハワイまでは長いから。",
               "Good idea. Mahalo!", "いい考えですね。マハロ！")]),
 ]
+
+# 2026-12-23 午後: 到着の店・案内・乗り場は何回でも入れるルール(proc1223)になったので、そこにも再訪を足す。
+REVISITS += [
+ dict(k='arr_cab_paper', place='nytaxi', base='nyc_taxi1', title='乗り場の係員が「住所はスマホ」を覚えていて、今度は紙の住所をほめる',
+      intro='また空港の外のタクシー乗り場に来た。黄色いタクシーの列は今日も長い。係員が、ふたりを見て指を鳴らした。',
+      turns=[("Hey, I know you! Manhattan hotel, address on the phone. Right?", "おっ、知ってる！マンハッタンのホテル、住所はスマホ。でしょ？",
+              "Yes! Manhattan again, please.", "はい！またマンハッタンへお願いします。"),
+             ("Easy. Yellow cab. You got the address on your phone again?", "簡単。黄色いタクシーね。また住所はスマホに？",
+              "My phone is almost dead.", "スマホの電池が切れそうなんです。"),
+             ("Uh-oh. No phone, no address. That is trouble.", "おっと。スマホなし、住所なし。それは困る。",
+              "It is OK. I wrote it on paper.", "大丈夫です。紙に書きました。"),
+             ('LU', "King, paper does not need a battery!", "キング、紙は電池いらないもんね！",
+              "That is right, Lulu.", "そのとおり、ルル。"),
+             ("Smart move! Show the paper to the driver. Here is your cab.", "かしこい！運転手さんに紙を見せて。ほら、おふたりのタクシーです。",
+              "Great. Thank you so much!", "よかった。本当にありがとう！")]),
+]
+
+# 2026-12-23 午後: ▶で選ぶ場所は、選択肢を全部やったあとに再訪が出る(proc1223 の stalk.js)。自由の女神(nyliberty)は会話が2つだけだったので、フェリーの通勤の人と3つ目を足す。
+REVISITS += [
+ dict(k='liberty_ferry_again', place='nyliberty', base='nyc_x_liberty_ferry', title='通勤の人と、またオレンジ色のフェリーで',
+      intro='また南のはしの船着き場から、オレンジ色のフェリーに乗った。前に話した通勤の人が、ふたりに気づいて手をふった。',
+      turns=[("Hey, it's you two again! Back on the free boat?", "おや、またおふたりだ！また無料の船かい？",
+              "Yes. We liked it so much.", "はい。とても気に入ったんです。"),
+             ("Last time you looked for the statue. Did you go to the island too?", "前は女神をさがしていたね。島にも行ったの？",
+              "Yes. We landed on the island.", "はい。島に上陸しました。"),
+             ("Nice! So today you just enjoy the ride, like me.", "いいね！じゃあ今日は、わたしみたいに、ただ乗るのを楽しむんだね。",
+              "Yes. Today we just relax.", "はい。今日はのんびりします。"),
+             ('LU', "King, look! The city is getting small!", "キング、見て！街がどんどん小さくなる！",
+              "Wow. It looks like a toy city.", "わあ。おもちゃの街みたいだ。"),
+             ("Every day I see this view, and I still love it.", "毎日この景色を見ているけど、今でも大好きなんだ。",
+              "We will remember it. Thank you!", "わたしたちも忘れません。ありがとう！")]),
+]
