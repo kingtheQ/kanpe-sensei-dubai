@@ -33,7 +33,7 @@ def texts(d):
 
 # ---------- 10: レッスン ----------
 chk('10 レッスンは15都市', sorted(C.WORDS) == sorted(C.CODES) and len(C.CODES) == 15)
-chk('10 単語は各都市15語(もとの5語＋足した10語。tests/test_words15.py)', all(1 <= len(C.WORDS[c]) <= 15 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
+chk('10 単語は各都市60語まで(2026-12-23 に増やした。tests/test_words1223.py)', all(1 <= len(C.WORDS[c]) <= 60 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
 # 単語が、その都市の(このタスクで足したもの以外の)場面に実際に出てくる
 miss = []
 for (code, _pg, _en, pre) in C.CITY:
