@@ -40,10 +40,19 @@ ART = {k for k, v in M.items() if v['cfg'].get('id')}
 err = {k: v for k, v in raw['ERR'].items() if not k.endswith(':camp_demo1')}
 ok('A 全14ページの場面が開けた(%d場面、絵の場面 %d)' % (len(M), len(ART)), len(M) >= 900 and len(ART) >= 330 and not err, list(err.items())[:3])
 
+# 2026-12-23(キング「背景の人々は会話相手より小さく弱く」= 到着の人の層の判定。おすすめどおり A): 到着の人の層(arr1222)の人は、この決まりの例外。
+#   大きさは arr1222_data.HEAD_FAR の決まりで、test_arr1222 が見張る(会話相手より小さい・係官の顔にかからない・ふたりより奥)。例外は、その層を出す場面の、その層の人だけ
+sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
+import arr1222_data as _ARR
+ARR_NPC = set(_ARR.sprite_names()) | {st['n'] for c in _ARR.CITIES.values() for sc in c['scenes'].values() for st in sc.get('stand', [])}
+ARR_VID = [re.compile(sc['vid']) for c in _ARR.CITIES.values() for sc in c['scenes'].values()]
+def arr_crowd(scene, npc): return npc in ARR_NPC and any(r.search(scene.split(':')[-1]) for r in ARR_VID)
+ARR_ONLY = {n for n in ARR_NPC if all(arr_crowd(k, n) for k in ART for f in M[k]['figs'] if f['n'] == n)}   # 人の層にしか出ない絵
+
 # 2) 頭の表にない人がいない(背景の人・列・人ごみも測る)
 PERSON = re.compile(r'^(?:t|t2|w|o|o2|ca|hgate|hexit|tk-desk|n\d+|n131s?|fr19|teacher|hall-sage)[-h]')
 nohead = sorted({f['n'] for k in ART for f in M[k]['figs'] if PERSON.match(f['n']) and not re.search(r'suitcase|-sit-', f['n'])
-                 and f['n'] not in sizes172.KING and 'lulu' not in f['n'] and sizes172.nhead(f['n']) is None})
+                 and f['n'] not in sizes172.KING and 'lulu' not in f['n'] and f['n'] not in ARR_ONLY and sizes172.nhead(f['n']) is None})
 ok('B 絵の場面に描かれた人は全員、頭の大きさの表にある(背景の人を含む)', not nohead, nohead[:10])
 
 # 3) 基準
@@ -53,7 +62,7 @@ EPS = sizes172.EPS
 EXC_ID = {'cabinseat'}         # キングが席に座っている(CAはタスク063の「キングの頭がCAの1.2倍以内」)
 EXC_NPC = {'hall-sage', 'n144-r_santa', 'n250h145-r_santa'}   # n144-r_santa: キングの決定 2026-12-16「サンタはちびにしない。キング以上(頭がキングの約1.3倍)」。test_size252 が 1.2〜1.45 倍を固定する
 #        # 賢者(玉座の上・頭の比1.15)。キングの決定 2026-12-14: 物語の人物として大きいまま残す
-def exc(p): return p['cls'] == 'sit' or M[p['scene']]['cfg'].get('id') in EXC_ID or p['npc'] in EXC_NPC
+def exc(p): return p['cls'] == 'sit' or M[p['scene']]['cfg'].get('id') in EXC_ID or p['npc'] in EXC_NPC or arr_crowd(p['scene'], p['npc'])
 T = [p for p in P if not exc(p)]
 print('     測った組 %d(同じ線 %d・手前 %d・奥 %d・カウンターの向こう %d・例外 %d)' % (len(P), *(sum(p['cls'] == c for p in T) for c in ('same', 'front', 'back', 'counter')), len(P) - len(T)))
 ok('C 組の数(背景の人を含めて 420組以上)', len(P) >= 420, len(P))
