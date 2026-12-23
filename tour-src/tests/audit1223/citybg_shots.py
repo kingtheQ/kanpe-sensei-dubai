@@ -10,7 +10,7 @@ from arr_shots import HOOK, INIT, PAGE
 from playwright.sync_api import sync_playwright
 import citybg1223_data
 MAP = citybg1223_data.MAP; CITIES = sorted(set(v[:3] for v in MAP), key=list(PAGE).index)
-EXPOSE = ("window.__T={G:G,PBY:PBY,startVid:startVid,DLG:DLG,ART:ART,ARTI:ARTI,artIdFor:artIdFor,frArt:typeof frArt==='function'?frArt:null,spk:function(k){speaker=SP[k];spX=0;spSay=true},"
+EXPOSE = ("window.__T={G:G,PBY:PBY,startVid:startVid,enterHub:enterHub,DLG:DLG,ART:ART,ARTI:ARTI,artIdFor:artIdFor,frArt:typeof frArt==='function'?frArt:null,spk:function(k){speaker=SP[k];spX=0;spSay=true},"
           "cv:function(){return document.getElementById('sceneA').toDataURL('image/png')}};")
 def page(br, base, code, w=390, h=844):
     ctx = br.new_context(viewport={'width': w, 'height': h}); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.errs = []
