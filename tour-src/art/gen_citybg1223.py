@@ -65,9 +65,9 @@ S('cbathgate', 'athens-gate', 'ath_gate1 ath_x_apt_gate', 600, {'a_gate': 'w-fro
 S('cbathmas', 'athens-mastiha-shop', 'ath_x_apt_mastiha', 640, {'a_shop': 't-woman-hijab-front'}, clerk=(960, 466, 648, {'a_shop': 2.5}))
 S('cbathacro', 'athens-acropolis-hill', 'ath_x_acro_guard', 848, {'a_guard': ('n254h123-a_guard', 1140, 845, 150, None, .95)})
 
-# ---- ローマ(キング最終判定前) ----
+# ---- ローマ(2026-12-24 キング判定OK) ----
 S('cbromexit', 'rome-arrival-exit', 'rom_info1', 700, {'m_tout': 'p:tout', 'm_info': 'p:info'}, people=[('tout', 'n144h56-m_tout', 960, 845, 90), ('info', 'n144h56-m_info', 1250, 845, 70)])
-S('cbromtaxi', 'rome-taxi-stand', 'rom_taxi1', 420, {'m_rank': 'p:rank', 'm_driver': 'p:drv'}, by=734, gap=42, mot=[park('rome-taxi-1223.png', 644, 269, 1190, 890, 160)],
+S('cbromtaxi', 'rome-taxi-stand', 'rom_taxi1', 420, {'m_rank': 'p:rank', 'm_driver': 'p:drv'}, by=734, gap=42, mot=[park('rome-taxi-1223.png', 644, 269, 1190, 890, -160, over=1)],   # 絵は右向き(左が後ろの赤いランプ)なので左から来る。over=歩道の運転手より手前
   people=[('rank', 'n144h56-m_rank', 640, 692, 70), ('drv', 'n144h56-m_driver', 1010, 692, 70)])
 S('cbromsta', 'rome-airport-station', 'rom_train1 rom_x_apt_express', 960, {'m_rail': ('o-front-officer-green-1', 1230)})
 S('cbrompan', 'rome-airport-bakery', 'rom_x_apt_panella', 440, {'m_shop': 't-woman-hijab-front'}, clerk=(660, 410, 590, {'m_shop': 2.5}))
@@ -77,7 +77,7 @@ S('cbromhot', 'rome-hotel-front', 'rom_hotel_checkout', 640, {'m_checkout': 'w-f
 S('cbrombar', 'rome-bar-outdoor', 'rom_bar_coperto', 1220, {'m_bar2': ('o-front-woman-blonde-coat', 1440)})
 S('cbromcof', 'rome-airport-coffee', 'rom_x_apt_vergnano', 1000, {'m_barista': 'n1217h116-m_barista'}, clerk=(1290, 468, 648, {'m_barista': 1.21}))
 
-# ---- チューリッヒ(キング最終判定前) ----
+# ---- チューリッヒ(2026-12-24 キング判定OK) ----
 S('cbzurair', 'zurich-airport-corridor', 'zur_x_apt_circle zur_x_apt_wifi zur_x_apt_train zur_x_apt_gate', 1080,
   {'z_shop': ('n145h114-z_shop', 1340), 'z_locker': ('n145h56-z_locker', 1340), 'z_info2': ('n145h114-z_info2', 1340), 'z_pass': ('n145h56-z_pass', 1340, 845, 80)})
 S('cbzurtram', 'zurich-tram-interior', 'zur_tram_lost', 760, {'z_lost': ('n1217h131-z_lost', 1060, 845, 213, None, None, 1)},

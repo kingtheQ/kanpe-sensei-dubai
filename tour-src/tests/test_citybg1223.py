@@ -14,7 +14,7 @@ A = os.path.join(ROOT, 'tour/assets/art/')
 N = dict(rvn=13, ath=10, rom=9, zur=9, fra=5, lon=10, lis=6, nyc=4, syd=7)
 chk('1 73場面(都市ごとの数)', len(MAP) == 73 and all(sum(v.startswith(c) for v in MAP) == n for c, n in N.items()))
 FLOOR = dict(cbathtaxi=750, cbathexit=750, cbathrail=820, cbromtaxi=734, cblisgate=800, cbrvbag=923, cbsydsec=923)      # 905 が車道・線路・手前の座席になる絵と、ベルトの手前の床がせまい絵だけ、床の線に合わせる
-srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]; R = []; M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v}}"
+srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]; R = []; shots = []; park = []; M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v}}"
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     for c in CITIES:
@@ -30,6 +30,9 @@ with sync_playwright() as pw:
             pg.evaluate(START, t); pg.wait_for_timeout(1300); a = pg.evaluate(M); pg.evaluate("()=>{__T.G.phase='cue'}"); pg.wait_for_timeout(1500); b = pg.evaluate(M)
             pg.evaluate("()=>{__T.G.phase='listen'}"); pg.wait_for_timeout(1500); d = pg.evaluate(M); pg.wait_for_timeout(400); e = pg.evaluate(M)
             chk('3 %s: 動きは 会話の前=1・会話中=0.1・マイク中=止まる' % t, a['v'] == 1 and abs(b['v'] - .1) < .011 and d['v'] == 0 and d['p'] == e['p'], (a['v'], b['v'], d['v']))
+        if c in ('rom', 'zur'):      # 車の向き・トラムの乗客の大きさを目で見るための 390px の写真(最後に SHEET64 で出す)
+            for v, w in (('rom_taxi1', 200), ('rom_taxi1', 1500), ('rom_taxi1', 5000)) if c == 'rom' else (('zur_tram_lost', 1500),):
+                pg.evaluate(START, v); pg.wait_for_timeout(w); shots.append((v, pg.screenshot())); park.append((v, w, (pg.evaluate(M) or {}).get('p', 0)))
         pg.context.close()
     br.close()
 chk('4 背景50枚・1536×960', len(set(r['bg'] for r in R)) == 50 and all(Image.open(A + r['bg']).size == (1536, 960) for r in R), len(set(r['bg'] for r in R)))
@@ -45,4 +48,11 @@ chk('10 飛行機: 位置・±6px/±1px・8秒・手前の絵が上', P('lon_x_a
 B = lambda v: [m['by'] for m in q[v] if m['k'] == 'belt']
 chk('11 荷物の底の線', B('lis_bag1') == [600] and B('nyc_bag1') == [660] and B('syd_dep_exit1') == [688] and 636 in B('lon_dep_gate1'))
 chk('12 AirTrain は動かさない', not q['nyc_x_apt_airtrain'] and not q['nyc_x_apt_terminal'])
+PK = [(r['v'], m) for r in R for m in r['mot'] if m['k'] == 'park']
+chk('13 車・バス・トナカイは前を向いて来る(絵が左向き=右から off>0 / ローマのタクシーだけ右向き=左から off<0)', len(PK) == 6 and all((m['off'] < 0) == (v == 'rom_taxi1') for v, m in PK), [(v, m['off']) for v, m in PK])
+chk('14 ローマのタクシーは、歩道の運転手より手前に描く', [m.get('over') for v, m in PK if v == 'rom_taxi1'] == [1])
+import base64, io
+sh = Image.new('RGB', (398 * len(shots) - 8, 450), 'white')
+for i, (v, b) in enumerate(shots): sh.paste(Image.open(io.BytesIO(b)).convert('RGB').crop((0, 0, 390, 450)), (398 * i, 0))
+buf = io.BytesIO(); sh.save(buf, 'JPEG', quality=80); print('SHEET64 citybg', base64.b64encode(buf.getvalue()).decode()); print('写真の順', park)
 print('NG %d' % len(bad) if bad else 'ALL OK'); sys.exit(1 if bad else 0)
