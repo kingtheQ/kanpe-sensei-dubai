@@ -24,6 +24,11 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 LU = '文章を、伝わるようにゆっくり声に出して読んでね。（声はこのスマホの中だけに記録されます）'
+# 2026-12-23 キング「おすすめどおり」: 差しかえ口(window_data.CRYS_JP_TEXT・CRYS_LU)に確定の文が入っていれば、それが画面に出る
+sys.path.insert(0, os.path.join(ROOT, 'tour-src')); sys.dont_write_bytecode = True
+import window_data as WD
+if WD.CRYS_LU: LU = WD.CRYS_LU
+NJP = len(WD.CRYS_JP_TEXT) if WD.CRYS_JP_TEXT else 5
 JS = """(()=>{const c=document.querySelector('.crys');if(!c)return {err:'no .crys'};const pn=document.getElementById('panel');
  const pr=pn.getBoundingClientRect(),cr=c.getBoundingClientRect(),bs=c.querySelector('.bs');const lis=[...c.querySelectorAll('ol.decl li')];
  function seen(li){const bt=bs.getBoundingClientRect().top;let ok=false;const max=Math.max(0,c.scrollHeight-c.clientHeight);
@@ -43,10 +48,10 @@ with sync_playwright() as p:
         r = pg.evaluate(JS); t = '%dx%d ' % (w, h)
         chk('err' not in r, t + '宣言の画面が出る', r.get('err', ''))
         if 'err' in r: pg.close(); continue
-        chk(r['n'] == 5, t + '宣言は5文', r['n'])
+        chk(r['n'] == NJP, t + '水晶の日本語の文は %d 行' % NJP, r['n'])
         chk(r['boxInPanel'] and r['boxInView'], t + 'A 枠が画面・下の領域に収まる(下が切れない)')
         chk(r['btnInView'], t + 'B ボタンの行が画面に見えている')
-        chk(r['seenAll'], t + 'C 5文ぜんぶ、スクロールすれば読める', r['seen'])
+        chk(r['seenAll'], t + 'C 文ぜんぶ、スクロールすれば読める', r['seen'])
         if w >= 412: chk(not r['scrolls'], t + 'C 大きい画面ではスクロールなしで全部見える')
         chk(not r['hscroll'], t + 'D 横にはみ出さない')
         chk(LU in r['lu'], t + 'E ルルの説明が指定の文')

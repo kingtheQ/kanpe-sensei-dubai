@@ -44,6 +44,9 @@ def listen(pg):
     click(pg, '水晶をなでる') or click(pg, '水晶をきく')
     return wait(pg, "(function(){var o=document.querySelector('.crysov');return !!o&&/聞こえる？|最後の水晶だね|英語で約束/.test(o.innerText)})()")
 srv, base = serve(); n = [0]
+sys.path.insert(0, os.path.join(ROOT, "tour-src")); sys.dont_write_bytecode = True
+import window_data as _WD   # 2026-12-23: 水晶の日本語の文は差しかえ口(CRYS_JP_TEXT)。null なら宣言Aの5文
+NJP = len(_WD.CRYS_JP_TEXT) if _WD.CRYS_JP_TEXT else 5
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'])
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, permissions=['microphone']); ctx.add_init_script(INIT)
@@ -74,7 +77,7 @@ with sync_playwright() as pw:
     pg.evaluate("(function(){var s=CRYS.state().save;delete s.rm;s.bag=1;s.tune={pace:130}})()")   # 失敗の知らせ(地図でルルが言う)のあとと同じ状態
     # ---- 3こめ: 抑揚がない → 読み直し → 賢者の一言 ----
     pg.evaluate("CRYS.pocket()"); pg.wait_for_timeout(400); listen(pg); click(pg, '抑揚がない'); pg.wait_for_timeout(300); t = pg.evaluate(TXT)
-    chk('3 3こめの説明: 「3こめ／3こまで」「つぎが最後の1こ」・日本語の5文の読み直し・手本ののばし方(1.3倍→1.15倍)', '3こめ／3こまで' in t and 'つぎが最後の1こ' in t and '1.3倍 → 1.15倍' in t and len(pg.evaluate("[].map.call(document.querySelectorAll('.crysov ol.decl li'),function(x){return x.textContent})")) == 5, t); shot('remake-flat-reread')
+    chk('3 3こめの説明: 「3こめ／3こまで」「つぎが最後の1こ」・日本語の文の読み直し・手本ののばし方(1.3倍→1.15倍)', '3こめ／3こまで' in t and 'つぎが最後の1こ' in t and '1.3倍 → 1.15倍' in t and len(pg.evaluate("[].map.call(document.querySelectorAll('.crysov ol.decl li'),function(x){return x.textContent})")) == NJP, t); shot('remake-flat-reread')
     click(pg, '● 声を のこす'); wait(pg, "(function(){var o=document.querySelector('.crysov .rec');return !!o&&/● [3-9]秒/.test(o.textContent)})()", 12000); click(pg, '■ おわり')
     okrec = wait(pg, "(function(){var o=document.querySelector('.crysov');return !!o&&/この声で 作り直す/.test(o.innerText)})()", 8000)
     chk('3 その場で読み直した声が残る(作り直すボタンが出る)', okrec, pg.evaluate(TXT)[-200:])
