@@ -23,7 +23,8 @@ def S(i, bg, vids, kx, npc, by=905, clerk=None, mot=None, people=None, gap=None)
         if isinstance(v, tuple):
             q = dict(n=v[0], x=v[1], by=v[2] if len(v) > 2 else 845, sw=v[3] if len(v) > 3 else 70)
             if len(v) > 4 and v[4]: q['z'] = v[4]
-            if len(v) > 5: q['fl1223'] = v[5]      # 全身の下限(キングの何倍か)
+            if len(v) > 6: q['z1'] = 1              # 仕上げの絵をそのままの大きさで(広げると全身がキングの1.26倍になる)
+            if len(v) > 5 and v[5]: q['fl1223'] = v[5]      # 全身の下限(キングの何倍か)
             d['npcS'][sp] = q
         elif v.startswith('p:'): d['npcS'][sp] = dict(p=v[2:])
         else: d['npcS'][sp] = v
@@ -54,7 +55,7 @@ S('cbrvexp', 'rovaniemi-airport-bus', 'rvn_x_apt_express', 420, {'r_driver': R6(
 # ---- アテネ ----
 # 到着口の案内の人(a_officer)は、前の絵 hexit-officer が窓口ごしの頭だけの絵なので、外に立つ場面では同じ制服の全身の絵にする
 _at = [park('athens-taxi-1223.png', 685, 250, 1190, 892, 160)]
-S('cbathtaxi', 'athens-airport-taxi', 'ath_taxi1', 420, {'a_tout': 'p:tout'}, by=750, gap=42, mot=_at,
+S('cbathtaxi', 'athens-airport-taxi', 'ath_taxi1', 420, {'a_tout': 'p:tout', 'a_driver': 'p:drv'}, by=750, gap=42, mot=_at,
   people=[('tout', 'n144h56-a_tout', 640, 708, 90), ('drv', 'n144h56-a_driver', 1010, 708, 70)])
 S('cbathexit', 'athens-airport-taxi', 'ath_x_apt_exitone', 420, {'a_officer': ('o-front-officer-blue', 660, 708)}, by=750, gap=42, mot=_at)
 S('cbathmet', 'athens-metro-ticket', 'ath_transit1 ath_transit2', 848, {'a_metro': ('o-front-officer-blue', 1120), 'a_metro2': ('t-backpacker-front', 1120, 845, 79)})
@@ -65,12 +66,12 @@ S('cbathmas', 'athens-mastiha-shop', 'ath_x_apt_mastiha', 640, {'a_shop': 't-wom
 S('cbathacro', 'athens-acropolis-hill', 'ath_x_acro_guard', 848, {'a_guard': ('n254h123-a_guard', 1140, 845, 150, None, .95)})
 
 # ---- ローマ(キング最終判定前) ----
-S('cbromexit', 'rome-arrival-exit', 'rom_info1', 700, {'m_tout': 'p:tout'}, people=[('tout', 'n144h56-m_tout', 960, 845, 90), ('info', 'n144h56-m_info', 1250, 845, 70)])
-S('cbromtaxi', 'rome-taxi-stand', 'rom_taxi1', 420, {'m_rank': 'p:rank'}, by=734, gap=42, mot=[park('rome-taxi-1223.png', 644, 269, 1190, 890, 160)],
+S('cbromexit', 'rome-arrival-exit', 'rom_info1', 700, {'m_tout': 'p:tout', 'm_info': 'p:info'}, people=[('tout', 'n144h56-m_tout', 960, 845, 90), ('info', 'n144h56-m_info', 1250, 845, 70)])
+S('cbromtaxi', 'rome-taxi-stand', 'rom_taxi1', 420, {'m_rank': 'p:rank', 'm_driver': 'p:drv'}, by=734, gap=42, mot=[park('rome-taxi-1223.png', 644, 269, 1190, 890, 160)],
   people=[('rank', 'n144h56-m_rank', 640, 692, 70), ('drv', 'n144h56-m_driver', 1010, 692, 70)])
 S('cbromsta', 'rome-airport-station', 'rom_train1 rom_x_apt_express', 960, {'m_rail': ('o-front-officer-green-1', 1230)})
 S('cbrompan', 'rome-airport-bakery', 'rom_x_apt_panella', 440, {'m_shop': 't-woman-hijab-front'}, clerk=(660, 410, 590, {'m_shop': 2.5}))
-S('cbromtrn', 'rome-train-interior', 'rom_dep_train1', 700, {'m_pax': 'p:pax'}, people=[('pax', 'n144h52-m_pax', 960, 845, 79), ('cond', 'n144h54-m_cond', 1290, 845, 80)],
+S('cbromtrn', 'rome-train-interior', 'rom_dep_train1', 700, {'m_pax': 'p:pax', 'm_cond': 'p:cond'}, people=[('pax', 'n144h52-m_pax', 960, 845, 79), ('cond', 'n144h54-m_cond', 1290, 845, 80)],
   mot=[win('rome-train-window-far-strip.png', 'rome-train-window-near-strip.png', 312, 220, [[100, 370], [582, 371], [1065, 371]], 154, 416)])
 S('cbromhot', 'rome-hotel-front', 'rom_hotel_checkout', 640, {'m_checkout': 'w-front-man-suit-1'}, clerk=(960, 392, 573, {'m_checkout': 2.5}))
 S('cbrombar', 'rome-bar-outdoor', 'rom_bar_coperto', 1220, {'m_bar2': ('o-front-woman-blonde-coat', 1440)})
@@ -79,9 +80,9 @@ S('cbromcof', 'rome-airport-coffee', 'rom_x_apt_vergnano', 1000, {'m_barista': '
 # ---- チューリッヒ(キング最終判定前) ----
 S('cbzurair', 'zurich-airport-corridor', 'zur_x_apt_circle zur_x_apt_wifi zur_x_apt_train zur_x_apt_gate', 1080,
   {'z_shop': ('n145h114-z_shop', 1340), 'z_locker': ('n145h56-z_locker', 1340), 'z_info2': ('n145h114-z_info2', 1340), 'z_pass': ('n145h56-z_pass', 1340, 845, 80)})
-S('cbzurtram', 'zurich-tram-interior', 'zur_tram_lost', 760, {'z_lost': ('n1217h131-z_lost', 1060, 845, 213)},
+S('cbzurtram', 'zurich-tram-interior', 'zur_tram_lost', 760, {'z_lost': ('n1217h131-z_lost', 1060, 845, 213, None, None, 1)},
   mot=[win('zurich-tram-window-far-strip.png', 'zurich-tram-window-near-strip.png', 327, 269, [[215, 335], [664, 334], [1111, 335]], 100, 270)])
-S('cbzurtrn', 'zurich-train-interior', 'zur_dep_train1', 760, {'z_pass': ('n145h56-z_pass', 1040, 845, 80)},
+S('cbzurtrn', 'zurich-train-interior', 'zur_dep_train1', 760, {'z_pass': ('n145h56-z_pass', 1040, 845, 80), 'z_conductor': ('n145h56-z_conductor', 1040)},
   mot=[win('zurich-train-window-far-strip.png', 'zurich-train-window-near-strip.png', 312, 240, [[13, 479], [528, 479], [1044, 480]], 140, 378)])
 S('cbzurchoc', 'zurich-chocolate-shop', 'zur_bahnhofstrasse_choc', 900, {'z_choc': 'n1217h107-z_choc'}, clerk=(1262, 440, 620, {'z_choc': 1.31}))
 S('cbzurlock', 'zurich-locker-info', 'zur_locker1 zur_info1', 800, {'z_locker': ('n145h56-z_locker', 1080), 'z_info2': ('n145h114-z_info2', 1080)})
@@ -120,7 +121,7 @@ S('cbnycair', 'newyork-airtrain', 'nyc_x_apt_airtrain nyc_x_apt_terminal', 700, 
 
 # ---- シドニー ----
 S('cbsydsta', 'sydney-airport-station', 'syd_train1 syd_x_apt_link', 848, {'s_train': ('n151h56-train', 1130, 845, 79)})
-S('cbsydsec', 'sydney-security', 'syd_dep_exit1 syd_x_apt_queue', 700, {'s_sec': ('n151h56-sec', 980, 881)}, by=923, gap=42, mot=[belt('sydney-belt-bag.png', 180, 197, 688, 0, 1536, 286, 700, 0)])
+S('cbsydsec', 'sydney-security', 'syd_dep_exit1 syd_x_apt_queue', 700, {'s_sec': ('n151h56-sec', 980, 881), 's_pcheck': ('n151h56-pcheck', 980, 881)}, by=923, gap=42, mot=[belt('sydney-belt-bag.png', 180, 197, 688, 0, 1536, 286, 700, 0)])
 S('cbsydgate', 'sydney-gate', 'syd_dep_gate1', 820, {'s_board': 'n151h114-board'}, clerk=(570, 460, 641, {'s_board': 1.25}), mot=[plane('sydney-gate-plane.png', 380, 375), still('sydney-gate-foreground.png')])
 S('cbsydcof', 'sydney-coffee-stand', 'syd_x_apt_stitch', 800, {'s_shop': 'n151h56-shop'}, clerk=(1085, 472, 653, {'s_shop': 2.5}))
 S('cbsyddf', 'sydney-dutyfree', 'syd_x_apt_dutyfree', 700, {'s_shop': 'n151h56-shop'}, clerk=(1000, 540, 754, {'s_shop': 2.5}))

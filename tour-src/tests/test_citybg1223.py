@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     for c in CITIES:
         pg = page(br, base, c); vs = [v for v in MAP if v.startswith(c + '_')]
-        r = pg.evaluate("""(vs)=>vs.map(function(v){var d=__T.DLG[v],id=__T.artIdFor({vid:v,d:d}),c=__T.ART[id],D=c.dep;return {v:v,id:id,bg:c.bg,h:D.king.h,by:D.king.by,left:D.lulu.x<D.king.x,npc:!!D.npcS[d.sp],
+        r = pg.evaluate("""(vs)=>vs.map(function(v){var d=__T.DLG[v],id=__T.artIdFor({vid:v,d:d}),c=__T.ART[id],D=c.dep;return {v:v,id:id,bg:c.bg,h:D.king.h,by:D.king.by,left:D.lulu.x<D.king.x,npc:(function(){var s={};(function w(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(w);return}if(typeof o.sp==='string')s[o.sp]=1;for(var k in o)if(typeof o[k]==='object')w(o[k])})(d);return Object.keys(s).filter(function(k){return k!=='lulu'&&!D.npcS[k]})})(),
             mot:(c.mot||[]),imgs:[c.bg].concat((c.mot||[]).reduce(function(a,q){return a.concat([q.img,q.far,q.near].filter(Boolean))},[]),Object.keys(D.npcS).map(function(k){return D.npcS[k]}).concat(D.people||[]).map(function(q){return q.p?null:'npc/'+(q.n||q)+'.png'}).filter(Boolean))}})""", vs); R += r
         for v in vs:
             pg.evaluate(START, v); pg.wait_for_timeout(500)
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
 chk('4 背景50枚・1536×960', len(set(r['bg'] for r in R)) == 50 and all(Image.open(A + r['bg']).size == (1536, 960) for r in R), len(set(r['bg'] for r in R)))
 chk('5 場面と背景の結び', all(r['id'] == MAP[r['v']] for r in R))
 chk('6 キングの高さ298px・足もと905(床の線がちがう絵だけ別)・ルルが左', all(r['h'] == 298 and r['by'] == FLOOR.get(r['id'], 905) and r['left'] for r in R), [(r['v'], r['h'], r['by']) for r in R if r['h'] != 298 or r['by'] != FLOOR.get(r['id'], 905)])
-chk('7 どの場面にも話し相手の絵がある', all(r['npc'] for r in R), [r['v'] for r in R if not r['npc']])
+chk('7 どの場面にも、話す人全員(2人目の車掌・運転手なども)の絵がある', all(not r['npc'] for r in R), [(r['v'], r['npc']) for r in R if r['npc']])
 miss = sorted(set(i for r in R for i in r['imgs'] if not os.path.exists(A + i))); chk('8 使う絵が全部ある', not miss, miss)
 q = dict((r['v'], r['mot']) for r in R)
 W = lambda v, y, h, xs, f, n: (lambda m: m['k'] == 'win' and m['y'] == y and m['h'] == h and [x[0] for x in m['r']] == xs and (m['vf'], m['vn']) == (f, n))(q[v][0])
