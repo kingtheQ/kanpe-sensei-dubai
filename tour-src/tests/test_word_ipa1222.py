@@ -12,9 +12,9 @@ def chk(n, ok, v=''):
     print(('OK  ' if ok else 'NG  ') + n, v if v != '' else '')
     if not ok: bad.append(n)
 words = [w for c in C.CODES for (w, _e, _f) in C.WORDS[c]]
-chk('単語カード225語すべてに発音記号がある', len(words) == 225 and not [w for w in words if not WORD_IPA.get(w)], len(words))
+chk('単語カードの全部の語に発音記号がある(2026-12-23 に225語から増やした)', len(words) >= 225 and not [w for w in words if not WORD_IPA.get(w)], len(words))
 chk('使っていない記号の行が無い', set(WORD_IPA) == set(words), sorted(set(WORD_IPA) - set(words)))
-odd = dict((w, s) for w, s in WORD_IPA.items() if not re.match(r'^[abdefhijklmnoprstuvwzæðŋɑɔəɚɛɡɪʃʊʌʒθːˈˌ]+$', s))
+odd = dict((w, s) for w, s in WORD_IPA.items() if not re.match(r'^[abdefhijklmnoprstuvwzæðŋɑɔəɚɛɡɪʃʊʌʒθːˈˌ]+( [abdefhijklmnoprstuvwzæðŋɑɔəɚɛɡɪʃʊʌʒθːˈˌ]+)?$', s))
 chk('発音記号の文字だけ(日本語・カタカナ・つづりの混ざりが無い)', not odd, odd)
 for pg, path in (('tour', 'tour/index.html'), ('doha', 'tour/doha/index.html'), ('london', 'tour/london/index.html')):
     s = open(os.path.join(ROOT, path), encoding='utf-8').read()
