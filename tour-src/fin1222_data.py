@@ -140,6 +140,7 @@ EXPLICIT = {
 }
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -211,6 +212,39 @@ CHAR1223 = {
     'ath_x_apt_exitone': 'Parakalo.',
     'ath_x_apt_rail': 'Yassas!',
     'ath_x_apt_gate': 'Goodbye now.',
+    # ---- ローマ ----
+    'rom_bag1': 'Go, go!',
+    'rom_info1': 'Prego!',
+    'rom_taxi1': 'Andiamo!',
+    'rom_train1': 'Prego, prego.',
+    'rom_cafe1': 'Coming right up!',
+    'rom_shop1': 'Lucky friend!',
+    'rom_hotel1': 'Buonanotte, buonanotte.',
+    'rom_dep_ticket1': 'Prego. Next!',
+    'rom_dep_platform1': 'Watch the board!',
+    'rom_dep_train1': 'Buon viaggio.',
+    'rom_trat_1': 'Not for long!',
+    'rom_trat_neighbor': 'Thanks! Ciao!',
+    'rom_trat_bill': 'Grazie a voi!',
+    'rom_bar_standing': 'Prego. Ciao!',
+    'rom_bar_coperto': "Isn't it?",
+    'rom_trevi_gelato': 'Tastes better, too!',
+    'rom_colo_guide': 'Ciao, ciao!',
+    'rom_hotel_breakfast': 'Buona giornata!',
+    'rom_hotel_checkout': 'Our pleasure.',
+    'rom_metro_validate': 'Prego. Ciao.',
+    'rom_x_forum_view': 'Enjoy the light.',
+    'rom_x_evening_walk': 'Ciao, ciao!',
+    'rom_x_trevi_coin': 'See you here!',
+    'rom_x_mouth_truth': 'Good luck, Lulu!',
+    'rom_x_underground': 'It always is.',
+    'rom_x_keyhole': 'No problem.',
+    'rom_x_market_testaccio': 'Buon appetito!',
+    'rom_x_hotel_terrace': 'Sweet dreams.',
+    'rom_x_apt_panella': 'Arrivederci!',
+    'rom_x_apt_vergnano': 'Prego. Ciao!',
+    'rom_x_apt_express': 'Prego, prego.',
+    'rom_x_apt_gate': 'Safe travels.',
 }
 EXPLICIT.update(CHAR1223)
 

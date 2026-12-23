@@ -35,6 +35,26 @@
 "athens",
 "ath_x_anafi_cat",
 "Kalimera. Are you lost? Or just looking? It's a quiet place, this."
+],
+[
+"rome",
+"rom_taxi1",
+"Buongiorno. Taxi? This is the real taxi rank. Where to?"
+],
+[
+"rome",
+"rom_bar_standing",
+"Ciao! At the counter? Tell me."
+],
+[
+"rome",
+"rom_dep_platform1",
+"Salve. Looking at the big board? Good idea. It's the departure board. Partenze."
+],
+[
+"rome",
+"rom_trat_bill",
+"So? The pasta? Tell me. Be honest."
 ]
 ]
 }
