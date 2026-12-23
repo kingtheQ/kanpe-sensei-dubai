@@ -1915,7 +1915,7 @@ def school_patch(o, page, modes_of):
         o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('freetalk.css'))
     o = rep(o, "(G.scene.d&&(G.scene.d.freetalk||G.scene.d.camp78))", "(G.scene.d&&((G.scene.d.freetalk&&!G.scene.d.cafe242)||G.scene.d.camp78))")   # タスク242: 英会話カフェ(あいさつ・レッスン)では、紫色の聞き返しを残す(フリートークの最中は今までどおり出さない)
     o = rep(o, "function enterPlace(id){var pl=PBY[id];", "function enterPlace(id){var pl=PBY[id];if(pl&&pl.school&&typeof SCH208!=='undefined'){SCH208.open(pl);return}")
-    o = rep(o, "if(pl.hub){enterHub(pl);return}startVid(pl,pickV(pl),null)}", "if(pl.hub){enterHub(pl);return}if(typeof STALK!=='undefined'&&STALK.place(pl))return;startVid(pl,pickV(pl),null)}")   # 再訪(2回目から)の任意会話: ルルが「見て回る?」と聞く(stalk.js)   # タスク208: スクールの入口(先生を選ぶ)
+    o = rep(o, "if(pl.hub){enterHub(pl);return}startVid(pl,pickV(pl),null)}", "if(pl.hub){if(typeof STALK!=='undefined'&&STALK.place(pl))return;enterHub(pl);return}if(typeof STALK!=='undefined'&&STALK.place(pl))return;startVid(pl,pickV(pl),null)}")   # 再訪(2回目から)の任意会話: ルルが「見て回る?」と聞く(stalk.js)   # タスク208: スクールの入口(先生を選ぶ)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def apt_patch(o, page, modes_of):
     """2026-12-17 空港イベント: 都市の寄り道2か所(MODES.apt)・場面の絵(既存の ART のキーを借りる)。台本は apt_<都市>.py。必須の進行・クリアには入れない"""

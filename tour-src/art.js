@@ -1628,12 +1628,15 @@ function artRS254(D,q){var K=D.king,Lu=D.lulu;if(!K||!Lu||!q||q.sit||q.x==null||
 function artSide253(img,cx,by,d,h,flip){var w=Math.round(img.naturalWidth*h/img.naturalHeight);
  if(flip){ca.save();ca.translate(Math.round(cx)*2,0);ca.scale(-1,1);artSwayZ(img,Math.round(cx),by,d,w,h);ca.restore()}else artSwayZ(img,Math.round(cx),by,d,w,h)}
 function artDep(cf,exi,S,te){
- var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
+ var D=cf.dep,bg=artImg(cf.bg),i,fx=D.fx||[],sk=artSpKey(),quiet=false;
+ var S1223=(typeof G!=='undefined'&&G)?G.scene:null;   /* 2026-12-23: 再訪の会話はルルの「聞いてみよう」で始まる。その番も話し相手を画面に出す(吹き出しは出さない)。姿のない相手に話しかける形にしない */
+ if((!sk||sk==='lulu')&&S1223&&/_rv_/.test(S1223.vid||'')&&S1223.d&&D.npcS&&D.npcS[S1223.d.sp]){sk=S1223.d.sp;quiet=true}
+ var sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
  if(D.ride){if(D.king)D.king.sh=0;if(D.lulu)D.lulu.sh=0}   /* 乗っている場面: 足もとの影は描かない */
  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
  /* 話し相手が カウンター越しの係員 */
  if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,cy=ct+(SAYN240()&&Math.floor(t*6)%2?-3:0);
-  var czs=((D.clerk.zs&&D.clerk.zs[sk])||1)*(D.clerk.zf||1);artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs,czs);if(SAYN240()&&speaker)artBubble(D.clerk.x+Math.round(cl.naturalWidth*czs*.3),ct-18);said=true}
+  var czs=((D.clerk.zs&&D.clerk.zs[sk])||1)*(D.clerk.zf||1);artCounterNpc(cl,D.clerk.x,cy,(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip,cs,czs);if(SAYN240()&&speaker&&!quiet)artBubble(D.clerk.x+Math.round(cl.naturalWidth*czs*.3),ct-18);said=true}
  else if(D.clerk&&D.clerk.idle&&D.npcS&&typeof D.npcS[D.clerk.idle]==='string'&&exi[D.npcS[D.clerk.idle]]&&artOKimg(exi[D.npcS[D.clerk.idle]])){var ik=D.clerk.idle,il=exi[D.npcS[ik]];   /* 直しパック 2026-12-22: 話し相手が別の人(となりのお客さん)の番も、店員はカウンターの向こうにいる(吹き出しなし) */
   artCounterNpc(il,D.clerk.x,(D.clerk.tops&&D.clerk.tops[ik]!=null)?D.clerk.tops[ik]:D.clerk.top,(D.clerk.clips&&D.clerk.clips[ik])||D.clerk.clip,Math.floor(t*.8)%2?3:0,((D.clerk.zs&&D.clerk.zs[ik])||1)*(D.clerk.zf||1))}
  /* 人: 座る人・立つ旅行者(話し相手が立つ人{n,x,by,sw}なら、それもここに入る) */
@@ -1651,7 +1654,7 @@ function artDep(cf,exi,S,te){
   L.push({by:q.by,f:function(){if(!q.sit)artShadowP(q.x,q.by,(q.sw||Math.round(im.naturalWidth*1.15))*(qz||1));
    if(qz)artSwayZ(im,q.x,q.by,artSwayD(qi*.37+.2,1),Math.round(im.naturalWidth*qz),Math.round(im.naturalHeight*qz),q.clipY);else artSway(im,q.x,q.by,artSwayD(qi*.37+.2,1));
    if(q.after){var ai=artImg(q.after.img);if(artOKimg(ai))ca.drawImage(ai,q.after.x,q.after.y)}
-   if(SAYN240()&&speaker&&(q.spk||(sv&&sv.p&&sv.p===q.id))){artBubble(q.x+Math.round(im.naturalWidth*(qz||1)*.3),q.by-Math.round(im.naturalHeight*(qz||1))-18);said=true}}})});
+   if(SAYN240()&&speaker&&!quiet&&(q.spk||(sv&&sv.p&&sv.p===q.id))){artBubble(q.x+Math.round(im.naturalWidth*(qz||1)*.3),q.by-Math.round(im.naturalHeight*(qz||1))-18);said=true}}})});
  var ck=D.cat254;if(ck){var cim=artImg(ck.img);if(artOKimg(cim))L.push({by:ck.by,f:function(){artShadowP(ck.x,ck.by,ck.sw);artCat254(cim,ck.x,ck.by)}})}   /* タスク254: アテネの猫(15-cat。別素材。しっぽ・耳・呼吸で少し動く。場面にいつもいる) */
  var fc='',fk=fc&&D.king.h&&artImg('room-king-walk-b.png'),fl=fc&&D.lulu&&D.lulu.h&&artImg('room-lulu-walk-b.png');if(fk&&!artOKimg(fk))fk=null;if(fl&&!artOKimg(fl))fl=null;   /* タスク253: 話し相手が横に立つ場面は、ふたりとも相手の方を向く横向きの絵 */
  var big=artDepBig(D,sv),lu=D.lulu&&exi[big?TLU:D.lulu.n],kg=D.king&&exi[big?TKG:D.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
@@ -1671,7 +1674,7 @@ function artDep(cf,exi,S,te){
  if(D.cup)artCup(D.cup);
  if(D.pay&&typeof payFg==='function'&&typeof PAYFX!=='undefined'&&PAYFX){var c0=c;c=ca;ca.save();ca.translate(D.pay.ox,D.pay.oy);ca.scale(D.pay.k,D.pay.k);try{payFg(1)}catch(e){}ca.restore();c=c0}   /* 支払いの演出(061): 旧画面の座標を ox,oy + k倍で重ねる(背景を塗りつぶす片づけは art では出さない) */
  artStrips(cf.strips,1);
- if(SAYN240()&&speaker&&!speaker.ghost&&!said&&D.bubble)artBubble(D.bubble.x,D.bubble.y)}   /* 絵に出ない相手(ghost=電話の声・アナウンス)には「…」を出さない。立つ人・係員・座る人が話し相手のとき、その人の上に出す */
+ if(SAYN240()&&speaker&&!quiet&&!speaker.ghost&&!said&&D.bubble)artBubble(D.bubble.x,D.bubble.y)}   /* 絵に出ない相手(ghost=電話の声・アナウンス)には「…」を出さない。立つ人・係員・座る人が話し相手のとき、その人の上に出す */
 /* 自由会話のコーヒーカップ(タスク073): 残り時間の見せ方。数字・文字は出さない。FT.cup()=残り(1→0)。自由会話の最中だけ、テーブルの手前(先生とキング・ルルのあいだ)に大きめのカップを置き、コーヒーが少しずつ(4px刻みで12段)減っていく。cx=中心 by=受け皿の底 */
 function artCup(C){
  var f=(typeof FT!=='undefined'&&FT.cup)?FT.cup():null;if(f==null)return;

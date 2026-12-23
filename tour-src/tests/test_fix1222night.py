@@ -35,7 +35,7 @@ enc = rd('tour-src/enc1220.js')
 chk('A3 知らない人・友達の器は、3人を立たせられる絵の場面だけ(enc1220.js artOk)。見つからなければ出来事を起こさない', 'function artOk(v)' in enc and re.search(r'if\(artOk\(v\)\)return \{pl:p,v:v\}\}\}\s*return null\}', enc) is not None)
 chk('A4 英語スクールの教室は器にしない・いま2人が立っている場所を先に見る', 'if(!p||!p.v||p.school)continue;' in enc and 'add(dest);try{add(G.at)}catch(e){}' in enc)
 om = rd('tour-src/onemap.js')
-chk('A6 済んだ到着の手続きは地図から入らない(onemap.js arrFin)。チェックモードは今までどおり', 'function arrFin(i)' in om and 'if(arrFin(i))return true;' in om and re.search(r'function arrFin\(i\)\{\s*try\{if\(chk\(\)', om) is not None)
+chk('A6 済んだ手続きは地図から入らない(onemap.js procFin。2026-12-23 から手続きだけ。全都市は test_proc1223.py)。チェックモードは今までどおり', 'function procFin(i)' in om and 'if(procFin(i))return true;' in om and re.search(r'function procFin\(i\)\{\s*try\{if\(chk\(\)', om) is not None)
 for p in PAGES:
     h = rd('tour/%sindex.html' % (p + '/' if p else ''))
     chk('A7 絵のループの保険が入っている: %s' % (p or 'tour'), h.count('var frame1222=frame;frame=function(ts){') == 1 and 'catch(e1222){af1222=true;' in h and 'window.__ARTERR={n:0' in h)
@@ -137,8 +137,8 @@ with sync_playwright() as pw:
     for pid in ['dimmig', 'dbag', 'dsim', 'dride']:
         ev(pg, "OM198.tap('%s')" % pid); pg.wait_for_timeout(1300)
         st[pid] = ev(pg, "[G.view,document.querySelector('#omap .om-spot[aria-disabled=true].fin1222')?1:0]")
-    chk('E2 済んだ到着の4か所(入国審査・手荷物受け取り・Ooredoo・乗り場)は、押しても場面に入らない', all(v[0] == 'map' for v in st.values()), st)
-    chk('E3 済んだ到着の場所には、入れない印(aria-disabled・fin1222)がつく', all(v[1] == 1 for v in st.values()), st)
+    chk('E2 済んだ到着の手続き(入国審査・手荷物受け取り)は、押しても場面に入らない', all(st[p][0] == 'map' for p in ('dimmig', 'dbag')), st)
+    chk('E3 閉じた印(aria-disabled・fin1222)は手続きだけ。店・乗り場(Ooredoo・タクシーとメトロ)は閉じない(2026-12-23 キング判断)', all(st[p][1] == 1 for p in ('dimmig', 'dbag')) and st['dsim'][0] != 'map', st)
     rv = {}
     for pid in ['calley', 'chotel', 'csouq', 'crest', 'ccorn']:
         ev(pg, "(function(){showMap();G.view='map'})()"); pg.evaluate("window.__DR={}")
@@ -152,7 +152,7 @@ with sync_playwright() as pw:
         npc = [d for d in dr if d.startswith('npc/') and 'king' not in d and 'lulu' not in d]
         rv[pid] = [ev(pg, "G.view"), ev(pg, "G.scene&&G.scene.vid"), k, l, len(npc)]
         pg.screenshot(path=os.path.join(OUT, 'doha-revisit-%s.png' % pid))
-    chk('E4 街の場所はもう一度入れて、キング・ルル・相手が画面にいる(5か所)', all(v[0] == 'scene' and v[2] and v[3] and v[4] >= 1 for v in rv.values()), rv)
+    chk('E4 街の場所はもう一度入れて、キング・ルル・相手が画面にいる(5か所)', all(v[0] == 'scene' and v[2] and v[3] and (v[4] >= 1 or v[1] == 'doh_rv_t1') for v in rv.values()), rv)   # doh_rv_t1 の相手はコードで描く人(npc/ の絵ではない)。2026-12-23 から歩いて来ても再訪の会話になる
     chk('E5 絵の例外は0', pg.evaluate('(window.__ARTERR1222||0)+((window.__ARTERR&&window.__ARTERR.n)||0)') == 0)
     json.dump(dict(arrival=st, revisit=rv, pips=pips), open(os.path.join(OUT, 'doha-real.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     ctx.close()

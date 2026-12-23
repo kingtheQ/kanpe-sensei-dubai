@@ -54,13 +54,19 @@ var OM198=(function(){
   var p=PBY[st.spots[i].id];if(vlist(p).length)return anySeen(p);
   for(var j=i+1;j<st.spots.length;j++){if(isBr(j))continue;var q=PBY[st.spots[j].id];if(vlist(q).length&&anySeen(q))return true}
   return false}
- /* 2026-12-22夜(キング「到着手続きの場所に再び入れるのが変」): 到着の手続き(入国審査・荷物・SIM・乗り場など=その都市の ARRGRP の場所)は、1回通ったら終わり。
-    済んだあとは地図から入らない(押しても場面にならない。鍵のブザー・揺れも出さない)。再訪できるのは街の場所(カフェ・店・スクール・寄り道)だけ。全都市共通。
-    チェックモードは今までどおり全部入れる(点検のため)。済みの数え方・鍵・光り方・進行・セーブは変えない */
- function arrFin(i){
-  try{if(chk()||typeof TRIP==='undefined'||!TRIP.PLACEGRP||!TRIP.ARRGRP)return false;
-   var g=TRIP.PLACEGRP[st.spots[i].id];if(!g)return false;var k,hit=false;for(k in TRIP.ARRGRP)if(TRIP.ARRGRP[k]===g)hit=true;
-   return hit&&isDone(i)}catch(e){return false}}
+ /* 2026-12-23 キング判断: 済んだら地図から入れないのは「本当の手続き」だけ(入国審査・出国審査・保安検査・手荷物受け取り・税関・検疫=一度済んだら現実でも戻れない場所)。
+    店・案内・乗り場(駅・SIM・レイスタンド・トラム・タクシー・荷物預かりなど)、チェックイン・搭乗口・機内は、何回でも入れる(12/22夜の「到着の組は全部閉じる」を置き換え)。
+    済んだ手続きは押しても場面にならない(鍵のブザー・揺れも赤い印も出さない)。チェックモードは今までどおり全部入れる。済みの数え方・鍵・光り方・進行・セーブは変えない。全都市共通 */
+ var PROC1223={
+  /* 到着(23か所) */
+  immig:1,bag:1,dimmig:1,dbag:1,rimmig:1,rbag:1,aimmig:1,mbag:1,limmig:1,lbag:1,nyimmig:1,nybag:1,nycust:1,hnform:1,hnbag:1,
+  simmig1:1,simmig2:1,squar:1,sgimm1:1,sgimm2:1,sgcust:1,kimm1:1,kimm2:1,
+  /* 出発(出国審査・保安検査・税関) */
+  hsec:1,hexit:1,nsec:1,dcounter:2,rsec:1,adepimm:1,udgate:1,ldepexit:1,nygate:1,hngate:1,sexit:1,sggate:1,kdtax:1};
+ /* 値 2 = 1つの場所で場面が順に続く(ドーハ: チェックイン→出国審査)。全部の場面が済むまで閉じない */
+ function procFin(i){
+  try{if(chk())return false;var id=st.spots[i].id,k=PROC1223[id];if(!k)return false;
+   return k===2?vlist(PBY[id]).every(function(v){return (save.seen[v]||0)>0}):isDone(i)}catch(e){return false}}
  function states(){
   var out=[],cur=-1;
   st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
@@ -395,8 +401,8 @@ var OM198=(function(){
   var FX=fxo(),H=null;if(FX){try{var pi=st.pos?idx(st.pos):-1;FX.diff(st.m&&st.m.k,st.spots.map(function(s,i){var a=S.a[i];return {id:s.id,done:a.done,gw:S.glow.indexOf(i)>=0||(i===pi&&a.can),br:a.br}}));H=FX.hold()}catch(e){H=null}}
   st.spots.forEach(function(s,i){
    var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':'');   /* 214: cur=光る(行ける場所。いくつでも)。future=鍵で霞む */
-   if(arrFin(i))cls+=' fin1222';
-   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',(a.lock||arrFin(i))?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
+   if(procFin(i))cls+=' fin1222';
+   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',(a.lock||procFin(i))?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    clear(s.glow);
    if(gl){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
   st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
@@ -536,10 +542,10 @@ var OM198=(function(){
    if(s.m==='dep'&&(lockedMode(s.m)||TRIP.depWait())){if(TRIP.refuseTab(s.m))return true}}   /* 出発: 24時間たつまではスタッフが時刻を言って断る／必須が残っていればルルが止める */
   if(lockedMode(s.m)){if(MODE!==s.m&&typeof TRIP!=='undefined'&&TRIP.refuseTab&&TRIP.refuseTab(s.m))return true;try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
   if(lockedIn(id,s.m)){try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
-  if(arrFin(i))return true;   /* 済んだ到着の手続き: 入らない(歩きもしない) */
+  if(procFin(i))return true;   /* 済んだ手続き: 入らない(歩きもしない) */
   if(st.pos===id){modeTo(s.m,id);enterPlace(id);return true}
   /* 場所を移動したときは、今までの onNode と同じく カール(タスク167)の出番を先に見る */
-  travel(st.pos,id,function(){st.pos=id;modeTo(s.m,id);if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)});
+  travel(st.pos,id,function(){G.view='map';st.pos=id;modeTo(s.m,id);   /* 2026-12-23: 着いたら地図の状態に戻してから入る(歩いて来たときも、再訪の会話が始まる。stalk.js は地図の状態でだけ始める) */if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)});
   return true}
 
  /* ---------- 今までの関数に差しこむ ---------- */
