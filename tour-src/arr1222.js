@@ -16,6 +16,8 @@ var ARR1222=(function(){
  function pose(w,te){var cyc=w.every*1000,tau=((te+w.at)*1000)%cyc;if(tau<0)tau+=cyc;var i=Math.floor(tau/w.ms);if(i>=w.n)return null;return {x:w.x0+w.dir*i*w.step,f:i%4,i:i}}
  function spr(img,cx,by,flip){var w=img.naturalWidth,h=img.naturalHeight,x=Math.round(cx-w/2),y=Math.round(by-h);ca.imageSmoothingEnabled=false;
   if(flip){ca.save();ca.translate(x+w,y);ca.scale(-1,1);ca.drawImage(img,0,0);ca.restore()}else ca.drawImage(img,x,y)}
+ /* 2026-12-23(キング「こびとみたい」): 奥に立つ人は z 倍で描く(全身がキングの 0.65 倍以上。最近傍=ドットをぼかさない) */
+ function sprZ(img,cx,by,z){var w=Math.round(img.naturalWidth*z),h=Math.round(img.naturalHeight*z);ca.imageSmoothingEnabled=false;ca.drawImage(img,Math.round(cx-w/2),Math.round(by-h),w,h)}
  /* ARTframe から呼ぶ: この場面の奥の人を、重ね順の表 L に足す(足もとの高さ by の順に描かれる) */
  function push(id,cf,L,te,S){
   var Y=of(id,S&&S.vid);if(!Y){LAST=null;return}var rec={id:id,walk:[],stand:[]};LAST=rec;
@@ -23,6 +25,6 @@ var ARR1222=(function(){
    var img=im(w.f[q.f]);if(!good(img))return;
    L.push({by:w.by,f:function(){var a=ca.globalAlpha;ca.globalAlpha=D.alpha;artShadowP(q.x,w.by,Math.round(w.w*.5));spr(img,q.x,w.by,w.dir<0);ca.globalAlpha=a}})});   /* 素材は右向き。左へ歩く人は左右反転 */
   Y.stand.forEach(function(s,si){var img=im(s.n);if(!good(img)){rec.stand.push(null);return}
-   var o=Math.floor(t*.9+(s.ph||0)*2)%2?-2:0;rec.stand.push({n:s.n,x:s.x,by:s.by});
-   L.push({by:s.by,f:function(){var a=ca.globalAlpha;ca.globalAlpha=D.alpha;artShadowP(s.x,s.by,Math.round(img.naturalWidth*.7));spr(img,s.x,s.by+o,false);ca.globalAlpha=a}})})}
+   var o=Math.floor(t*.9+(s.ph||0)*2)%2?-2:0;rec.stand.push({n:s.n,x:s.x,by:s.by,z:s.z||1});
+   L.push({by:s.by,f:function(){var a=ca.globalAlpha;ca.globalAlpha=D.alpha;artShadowP(s.x,s.by,Math.round(img.naturalWidth*(s.z||1)*.7));sprZ(img,s.x,s.by+o,s.z||1);ca.globalAlpha=a}})})}
  return {push:push,pose:pose,of:of,last:function(){return LAST},_D:function(){return D}}})();

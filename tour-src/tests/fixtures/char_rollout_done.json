@@ -1,0 +1,25 @@
+{
+ "_": "会話の厚みの書き直しが終わった都市(test_char_rollout.py の (5) を当てる)。都市の頭3文字 → 日付・報告",
+ "cities": {
+  "rvn": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-rvn-v1.md"
+  },
+  "ath": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-ath-v1.md"
+  },
+  "rom": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-rom-v1.md"
+  },
+  "zur": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-zur-v1.md"
+  },
+  "fra": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-fra-v1.md"
+  }
+ }
+}

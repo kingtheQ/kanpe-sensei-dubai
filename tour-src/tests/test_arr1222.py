@@ -38,7 +38,8 @@ for w in W.WALKERS:
 # ---- B データ ----
 P = A.payload()
 ok(sorted(A.CITIES) == ['doh'], 'B1 いま入っているのは試作の1都市(ドーハ)だけ(キングが判定してから広げる)', sorted(A.CITIES))
-ok(A.HEAD_FAR <= KING_HEAD * 0.45 and 0.8 <= A.ALPHA < 1.0, 'B2 奥の人の頭 %dpx はキングの頭 %dpx の半分より小さく、少し弱く描く(alpha %.2f)' % (A.HEAD_FAR, KING_HEAD, A.ALPHA))
+ok(A.FAR_MIN == 0.65 and 0.8 <= A.ALPHA < 1.0, 'B2 奥の人の全身の下限はキングの %.2f 倍(キング 2026-12-23「こびとみたい」。art.js ART1223.bgFar と同じ)。弱く見せるのは色で(alpha %.2f)。大きさでは弱めない' % (A.FAR_MIN, A.ALPHA))
+ok(re.search(r'bgFar:([\d.]+)', open(os.path.join(SRC, 'art.js'), encoding='utf-8').read()).group(1) == '.65', 'B2b art.js の ART1223.bgFar も .65')
 art = open(os.path.join(SRC, 'art.js'), encoding='utf-8').read()
 def booths(sid):
     m = re.search(r"\n " + sid + r":\{(.*?)\n (?=[a-z0-9]+:\{|\})", art, re.S); blk = m.group(1)
@@ -47,6 +48,8 @@ def booths(sid):
 for sid, S in sorted(P['sc'].items()):
     C = A.CITIES[S['city']]; bs, base = booths(sid); lead = [b for b in bs if b[2]][0]
     ok(len(bs) == 3, 'B3 %s: 窓口3つの場面の設定が読めた' % sid, bs)
+    ok(S['walk'] == [], 'B3b %s: 入国審査には奥を横切る人を置かない(0.65倍以上だと係官の顔の前を横切るか、こびとになる。キング 2026-12-23)' % sid, len(S['walk']))
+    KH = A.KING_H[sid]
     for w in S['walk']:
         ok(w['by'] - w['h'] >= lead[1], 'B4 %s %s: 横切る人の頭の上端(%d)が、話し相手の係官のガラスの下(%d)より下 = 顔にかからない' % (sid, w['k'], w['by'] - w['h'], lead[1]))
         ok(w['by'] <= base - 60, 'B5 %s %s: 足もと(%d)はふたりの足もと(%d)より 60px 以上奥' % (sid, w['k'], w['by'], base))
@@ -54,10 +57,12 @@ for sid, S in sorted(P['sc'].items()):
         ok(w['ms'] == C['pace'] and w['n'] * w['ms'] < w['every'] * 1000, 'B7 %s %s: 1コマ %dms(都市の歩く速さ)・1回の横切りは次の回より短い' % (sid, w['k'], w['ms']))
     for s in S['stand']:
         im = Image.open(os.path.join(NPC, s['n'] + '.png'))
-        ok(abs(s['x'] - lead[0]) > im.width / 2 + 60, 'B8 %s %s: 奥に立つ人は話し相手の窓口の前に立たない' % (sid, s['n']), (s['x'], lead[0]))
-        ok(im.height <= 140 and s['by'] <= base - 60, 'B9 %s %s: 奥に立つ人は小さい絵(高さ %dpx)・ふたりより奥' % (sid, s['n'], im.height))
+        zz = s.get('z', 1); full = im.height * zz / KH
+        ok(abs(s['x'] - lead[0]) > im.width * zz / 2 + 60, 'B8 %s %s: 奥に立つ人は話し相手の窓口の前に立たない' % (sid, s['n']), (s['x'], lead[0]))
+        ok(A.FAR_MIN <= full <= 1.1 and s['by'] <= base - 60, 'B9 %s %s: 奥に立つ人は全身がキングの %.2f 倍(下限 %.2f 以上・1.1 以下)・ふたりより奥' % (sid, s['n'], full, A.FAR_MIN), full)
+        ok(all(abs(s['x'] - b[0]) > im.width * zz / 2 + 55 for b in bs), 'B9b %s %s: 奥に立つ人は、どの窓口の係官の顔にも重ならない' % (sid, s['n']), (s['x'], [b[0] for b in bs]))
     onscreen = sum(w['n'] * w['ms'] / 1000.0 / w['every'] for w in S['walk'])
-    lim = {1: (0.3, 1.6, 2), 2: (0.8, 3, 4), 3: (1.5, 5, 6), 4: (3, 8, 9), 5: (4, 12, 12)}[C['dens']]
+    lim = {1: (0, 1.6, 2), 2: (0.8, 3, 4), 3: (1.5, 5, 6), 4: (3, 8, 9), 5: (4, 12, 12)}[C['dens']]
     ok(lim[0] <= onscreen <= lim[1] and len(S['stand']) <= lim[2], 'B10 %s: 密度 %d(%s)に合った人数 = 歩く人は平均 %.2f 人が画面の中・立つ人 %d 人' % (sid, C['dens'], '1=まばら…5=とても多い', onscreen, len(S['stand'])))
 for c, C in sorted(A.CITIES.items()):
     ok(len(C['src']) >= 3 and all(u.startswith('https://') for _, _, u in C['src']) and all(lv in 'ABC' for lv, _, _ in C['src']), 'B11 %s: 密度と色味の出典が3件以上(確認レベルつき)' % c, len(C['src']))
@@ -101,7 +106,7 @@ def open_page(br, BASE, page):
     ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT); pg = ctx.new_page()
     pg.route(re.compile(r'https?://(?!127\.0\.0\.1).*'), lambda r: r.abort())
     def hk(route):
-        x = route.fetch(); route.fulfill(response=x, body=x.text().replace(HOOK, EXPOSE + HOOK, 1))
+        x = route.fetch(); t0 = x.text(); i0 = t0.rindex(HOOK); route.fulfill(response=x, body=t0[:i0] + EXPOSE + t0[i0:])   # ゲーム本体の終わり = 最後の HOOK
     pg.route(re.compile(r'.*127\.0\.0\.1.*/index\.html.*'), hk)
     pg.goto('%s/tour/%sindex.html?ev=all&fr=quiet&mr=0' % (BASE, page + '/' if page else '')); pg.wait_for_function('!!window.__T', timeout=90000); pg.wait_for_timeout(500); pg.mouse.click(4, 375)
     return ctx, pg
@@ -113,26 +118,22 @@ with sync_playwright() as pw:
         pg.evaluate(START, vid); pg.wait_for_timeout(900)
         ok(pg.evaluate('()=>__T.aid()') == sid, 'C1 %s: 場面の絵は %s' % (vid, sid))
         phase0 = pg.evaluate('()=>__T.G.phase')
-        rec = []
-        for _ in range(60):
-            rec.append(pg.evaluate("()=>{var L=__T.ARR.last();return L&&L.walk.map(function(q){return q?[q.k,q.x,q.f,q.i]:null})}")); pg.wait_for_timeout(70)
-        seen = [r for r in rec if r and any(r)]
-        ok(len(seen) >= 40, 'C2 %s: 場面に入ってすぐ、奥を横切る人がいる(操作なし)' % vid, len(seen))
-        good = True; moved = 0
-        for wi, w in enumerate(P['sc'][sid]['walk']):
-            pts = sorted(set(tuple(r[wi]) for r in rec if r and r[wi]), key=lambda q: q[3])
-            for a, b in zip(pts, pts[1:]):
-                if (b[1] - a[1]) != w['dir'] * w['step'] * (b[3] - a[3]) or b[2] != b[3] % 4: good = False
-                moved += 1
-        ok(good and moved >= 8, 'C3 %s: 歩く人は1コマごとに同じ量だけ進み、4コマが順に回る(見たコマの組 %d)' % (vid, moved))
-        pg.evaluate('()=>{window.__dr=[]}'); pg.wait_for_timeout(260)
-        dr = pg.evaluate('()=>{var d=window.__dr;window.__dr=null;return d}') or []
-        names = [d[0] for d in dr]
-        far = [i for i, n in enumerate(names) if n.startswith('n1222h56-wk_') or n in ('t-man-thobe-back', 't-woman-hijab-back')]
-        king = [i for i, n in enumerate(names) if 'king' in n]
-        ok(any(names[i].startswith('n1222h56-wk_') for i in far) and any(names[i] == 't-man-thobe-back' for i in far) and any(names[i] == 't-woman-hijab-back' for i in far), 'C4 %s: 奥を横切る人・奥に立つ2人が実際に描かれている' % vid, sorted(set(names))[:30])
-        ok(bool(king) and bool(far) and all(any(k > i for k in king) for i in far[:3]) and all(abs(dr[i][1] - A.ALPHA) < 0.01 for i in far), 'C5 %s: 奥の人はキングより先(奥)に、少し弱く(alpha %.2f)描かれる' % (vid, A.ALPHA), [(dr[i][0], dr[i][1]) for i in far[:4]])
-        ok(all(dr[i][2] == 3 for i in far), 'C6 %s: 奥の人の絵は拡大・縮小せずそのままの大きさで描く(ドットをぼかさない)' % vid)
+        if sid not in P['sc']:
+            pg.wait_for_timeout(400)
+            ok(pg.evaluate("()=>__T.ARR.of(__T.aid(),__T.G.scene.vid)") is None and pg.evaluate('()=>__T.ARR.last()') is None, 'C2 %s: 話し相手が3番の窓口の場面には、人の層を出さない(立たせられる所がない)' % vid)
+        else:
+            pg.wait_for_timeout(600)
+            L = pg.evaluate('()=>__T.ARR.last()')
+            ok(bool(L) and L['walk'] == [] and len([q for q in L['stand'] if q]) == len(P['sc'][sid]['stand']), 'C2 %s: 場面に入ってすぐ、奥に立つ人がいる(操作なし)。横切る人はいない' % vid, L)
+            ok(all(q and A.FAR_MIN <= 252 * q['z'] / A.KING_H[sid] <= 1.1 for q in L['stand']), 'C3 %s: 奥に立つ人は全身がキングの %.2f 倍以上(こびとにしない)' % (vid, A.FAR_MIN), L['stand'])
+            pg.evaluate('()=>{window.__dr=[]}'); pg.wait_for_timeout(260)
+            dr = pg.evaluate('()=>{var d=window.__dr;window.__dr=null;return d}') or []
+            names = [d[0] for d in dr]
+            far = [i for i, n in enumerate(names) if n == 't2-woman-hijab-back' or (n == 't2-man-thobe-back' and abs(dr[i][1] - A.ALPHA) < 0.01)]
+            king = [i for i, n in enumerate(names) if 'king' in n]
+            ok(any(names[i] == 't2-man-thobe-back' for i in far) and any(names[i] == 't2-woman-hijab-back' for i in far), 'C4 %s: 奥に立つ2人が実際に描かれている' % vid, sorted(set(names))[:30])
+            ok(bool(king) and bool(far) and all(any(k > i for k in king) for i in far[:3]) and all(abs(dr[i][1] - A.ALPHA) < 0.01 for i in far), 'C5 %s: 奥の人はキングより先(奥)に、少し弱く(alpha %.2f)描かれる' % (vid, A.ALPHA), [(dr[i][0], dr[i][1]) for i in far[:4]])
+            ok(not any(n.startswith('n1222h56-wk_') for n in names), 'C6 %s: 小さい歩きの絵(頭56px=キングの0.35倍)は描かれない' % vid)
         ok(pg.evaluate('()=>__T.G.phase') == phase0 and pg.evaluate('()=>__T.G.view') == 'scene', 'C7 %s: 進行は今までどおり(待ち・操作を足していない)' % vid, phase0)
         ok(pg.evaluate('()=>window.__AMB&&__AMB.want()') == 'doh-arrival', 'C8 %s: 環境音は到着の音(doh-arrival)' % vid, pg.evaluate('()=>window.__AMB&&__AMB.want()'))
     pg.evaluate('()=>{window.__ambDuck(true)}'); d1 = pg.evaluate('()=>__AMB.duck()'); pg.evaluate('()=>{window.__ambDuck(false)}')

@@ -66,12 +66,13 @@ function boot(file){
 }
 const PAGES=['nbo','doha','rovaniemi','athens','rome','zurich','frankfurt','london','lisbon','newyork','honolulu','sydney','singapore','bangkok'];
 const ROOT=process.argv[2],OUT=process.argv[3],pages=process.argv.slice(4).length?process.argv.slice(4):PAGES;
-const res={M:{},ERR:{},BOOT:{},MAP:{}};
+const res={M:{},ERR:{},BOOT:{},MAP:{},GRP:{}};
 pages.forEach(pg=>{
  const file=path.join(ROOT,'tour',pg==='nbo'?'':pg,'index.html');
  const B=boot(file),c=B.ev;B.run(600);
  res.BOOT[pg]=B.errs.slice(0,5);
  let vids=[];try{vids=c("(function(){var r=[];for(var k in PBY){var v=PBY[k].v;if(v)v.forEach(function(x){r.push(x)})}Object.keys(DLG).forEach(function(v){if(r.indexOf(v)<0)r.push(v)});return r})()")}catch(e){res.ERR[pg+':*']=String(e.message);return}
+ try{res.GRP[pg]=c("(function(){var r={};for(var g in GROUPS){r[g]=[];GROUPS[g].forEach(function(p){p.forEach(function(v){r[g].push(v)})})}return r})()")}catch(e){}
  try{res.MAP[pg]=c("(function(){var r=[];for(var k in PBY){var v=PBY[k].v;if(v)v.forEach(function(x){if(r.indexOf(x)<0)r.push(x)})}return r})()")}catch(e){}
  const seen={};
  vids.forEach(vid=>{const key=pg+':'+vid;if(seen[key])return;seen[key]=1;
