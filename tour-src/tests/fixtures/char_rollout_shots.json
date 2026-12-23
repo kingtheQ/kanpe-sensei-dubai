@@ -135,6 +135,26 @@
 "lisbon",
 "lis_shop1",
 "Olá. Come in, come in. Look around. Take your time."
+],
+[
+"newyork",
+"nyc_immig1",
+"Next! Passport. What is the purpose of your visit?"
+],
+[
+"newyork",
+"nyc_cafe1",
+"Hey. What can I get you? ...First time in Times Square, huh?"
+],
+[
+"newyork",
+"nyc_taxi1",
+"Next! Where to?"
+],
+[
+"newyork",
+"nyc_pizza",
+"Hey, how you doing? What'll it be?"
 ]
 ]
 }
