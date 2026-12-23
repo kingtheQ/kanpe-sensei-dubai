@@ -75,6 +75,26 @@
 "zurich",
 "zur_cafe1",
 "Grüezi. Sit anywhere you like. What can I get you?"
+],
+[
+"frankfurt",
+"fra_kleinmarkt_1",
+"This is the Kleinmarkthalle. What do you need?"
+],
+[
+"frankfurt",
+"fra_tram_ticket",
+"Need help? This machine isn't easy the first time. Or the second."
+],
+[
+"frankfurt",
+"fra_sachs_apple",
+"Two? Sit here, at the long table."
+],
+[
+"frankfurt",
+"fra_arr1",
+"You've just arrived from Zurich, yes?"
 ]
 ]
 }

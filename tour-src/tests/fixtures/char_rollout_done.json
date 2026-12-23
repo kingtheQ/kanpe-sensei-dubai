@@ -16,6 +16,10 @@
   "zur": {
    "date": "2026-12-23",
    "report": "docs/pm/deliverables/char-rollout-zur-v1.md"
+  },
+  "fra": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-fra-v1.md"
   }
  }
 }
