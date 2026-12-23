@@ -5503,7 +5503,7 @@ function frame(ts){
   if(A0&&A0.tick)A0.tick(p0,S0);
   /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */
   var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}
-  if(af1222){requestAnimationFrame(frame);return}
+  if(af1222){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}
   if(A0&&A0.bg)A0.bg(p0,S0);else if(S0&&S0.ctx&&S0.ctx.bg&&BGS[S0.ctx.bg])BGS[S0.ctx.bg](S0.ctx,S0);else if(S0&&S0.tables){bgInside(S0.pl.id);drawTables(S0.tables,S0.pl.id)}else{bg();drawCrowd()}
   drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}
  requestAnimationFrame(frame)}

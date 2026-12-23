@@ -13,7 +13,7 @@
   - 話題 × 前置き(自己紹介 INTRO・can のときだけ) × 締め(CLOSE)をランダムに組み合わせる。何が来るか分からない形。少し変な話題も混ぜた(kind='odd')。
   - 怪しい人(kind='shady'): 逃げる選択肢(end=1)を必ず入れる。締めなしで終わる。
   - 道案内の話題は1つだけ(似た「〜はどこ?」の繰り返しにしない。tests/test_enc1220.py が確かめる)。
-友達の再登場: 前の国で友達になった人と、別の国でばったり(REUNION)。友達の声・絵は友達の場面と同じ(fr_<国>)。
+友達の再登場: 前の国で友達になった人と、別の国で会う(REUNION)。2026-12-22 から、先に友達から「会おう」のメッセージが届く(walk1222_data.MEET_MSG)。友達の声・絵は友達の場面と同じ(fr_<国>)。
 
 画面に出すのは英語だけ。選択肢は文字だけ見せ、選んだ文だけ発音する(タスク240。ふつうの場面と同じ evOpts)。
 台詞に数字・お金・お酒・政治・宗教は入れない。声(VOICES)は Azure の実在の声だけ(出典は報告書 encounter1220-report-v1.md)。"""
@@ -40,7 +40,8 @@ NAT = [
     dict(k='tha', ja='タイ', from_='Thailand', voices=[('en-HK-SamNeural', 'm', 0), ('en-HK-YanNeural', 'f', 0)], sub=1, never='BKK'),
     dict(k='aus', ja='オーストラリア', from_='Australia', voices=[('en-AU-DarrenNeural', 'm', 0), ('en-AU-ElsieNeural', 'f', 0)], never='SYD'),
 ]
-# 仮の絵(本物の絵は PM 側・art-fix-list)。性別は speaker_gender.SPRITE_GENDER の登録と同じ。いまの都市の人の絵は使わない(city)
+# 仮の絵。2026-12-22 から、知らない人は歩き4コマの3人(walk1222_data.WALKERS)が横から歩いて入る。ここの絵は、歩きの絵が読めないときの保険(立って出る)として残す。
+# 性別は speaker_gender.SPRITE_GENDER の登録と同じ。いまの都市の人の絵は使わない(city)
 TEMP_ART = {
     'm': [dict(png='n254h131-a_lyca', hd=131, w=157, city='ATH'), dict(png='n1220h170-sg_commuter', hd=170, w=180, city='SIN')],
     'f': [dict(png='n254h123-a_plaka', hd=123, w=155, city='ATH'), dict(png='n1217h116-m_neighbor', hd=116, w=187, city='FCO')],
@@ -186,14 +187,15 @@ TOPICS = [
             _o("No, sorry. I hope you find them.", "Thanks. Maybe they are at the cafe.")]),
 ]
 
+# 2026-12-22(キング): 友達に会う場面は、先に友達から「会おう」のメッセージが届く(walk1222_data.MEET_MSG)。なので「ばったり・びっくり」ではなく、待ち合わせて会えた言い方にする
 REUNION_HI = [
-    "Wait... is that you? It's me, %s! What a small world!",
-    "No way! Hello, my friend! It's %s! I can't believe it!",
-    "Hey! I know you! It's me, %s! What are you doing here?",
-    "Oh my! My friend from the trip! It's %s, remember?",
+    "There you are! It's me, %s! I'm so happy to see you again!",
+    "Hey! Over here! It's %s! Thank you for coming!",
+    "Hello, my friend! It's %s! You got my message!",
+    "Yes! You came! It's me, %s! I ran all the way here!",
 ]
-REUNION_ME = [("What a surprise!", "I know! I came here for a few days."), ("Hi! Long time no see!", "Not so long, but I missed you!"),
-              ("Wow, hello! You're here, too?", "Yes! I wanted to see this city.")]
+REUNION_ME = [("Hi! I got your message!", "Good! I wanted to see you so much."), ("Hi! Long time no see!", "Not so long, but I missed you!"),
+              ("Hello! Thanks for the message!", "Of course! I'm glad you are here, too.")]
 REUNION_ASK = [
     ("How is your trip going?", [("It's great!", "I'm so happy to hear that."), ("I'm a little tired, but it's fun.", "Rest well, my friend.")]),
     ("Did you eat something good here?", [("Yes, everything is delicious!", "Right? I eat too much here!"), ("Not yet. Any ideas?", "Try the place by the station!")]),

@@ -72,9 +72,11 @@ def enc_at(pg, dest, wait=1600):
     ok = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';return ENC.stranger('%s')})()" % dest)
     if ok is not True: return [ok, None, False, False, False, False]
     pg.wait_for_timeout(wait)
-    info = ev(pg, "[FR.D.scn.enc_st.art,FR.D.scn.enc_st.png,(function(){var a=artIdFor({vid:FR.D.scn.enc_st.art,d:DLG[FR.D.scn.enc_st.art]});return a&&ART[a]&&ART[a].bg})()]")
+    info = ev(pg, "[FR.D.scn.enc_st.art,FR.D.scn.enc_st.png,(function(){var a=artIdFor({vid:FR.D.scn.enc_st.art,d:DLG[FR.D.scn.enc_st.art]});return a&&ART[a]&&ART[a].bg})(),(function(){try{return ENC.cur().info.wk||''}catch(e){return ''}})()]")
     dr, k, l = drawn(pg)
-    return [True, info[0], k, l, any(info[1] in d for d in dr), bool(info[2]) and info[2] in dr]
+    # 2026-12-23: 知らない人は横から歩いて入る(walkin1222.js)。描かれるのは歩き4コマの絵(…-wk_<人>-<コマ>)。読めないときだけ仮の絵(png)
+    npc = any(info[1] in d for d in dr) or (bool(info[3]) and any(('wk_%s-' % info[3]) in d for d in dr))
+    return [True, info[0], k, l, npc, bool(info[2]) and info[2] in dr]
 
 # 本番モードの記録(スター券・ドーハに着いて、到着の手続きを終えたところ)
 L = [['HND', 'NBO'], ['NBO', 'DOH'], ['DOH', 'RVN'], ['RVN', 'ATH'], ['ATH', 'FCO'], ['FCO', 'ZRH'], ['ZRH', 'FRA'], ['FRA', 'LON'], ['LON', 'LIS'], ['LIS', 'JFK'], ['JFK', 'HNL'], ['HNL', 'AKL'], ['AKL', 'SYD'], ['SYD', 'SIN'], ['SIN', 'BKK'], ['BKK', 'HND']]
