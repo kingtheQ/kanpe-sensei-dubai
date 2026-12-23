@@ -17,6 +17,7 @@
 - 知らない人・友達は横から歩いて入ってきて止まる（`chat.js` frArt で slide を付け、`art.js` の既存の npc.slide＝spX で動く。dep の場面も）。
 - 恒常テスト：`test_enc1223.py`（1周の上限は trip.js から48回）・`test_enc1223_shots.py`（ブラウザ）。`test_task246.py` に種類の検査、`test_enc1220.py` は国17に。
 - 未確認：Android 実機、足した5か国の声。絵の依頼：知らない人の本物の絵（足した5か国の9人）。
+
 ## 今回（12/23・到着の場所の再入場ルール）
 - 報告書：`docs/pm/deliverables/proc1223-report-v1.md`（52か所の表・直したこと・判断待ち）。
 - 閉じるのは手続きだけ（`onemap.js` の `PROC1223`）。店・案内・乗り場は再訪できる。
