@@ -17,7 +17,7 @@ def S(i, bg, vids, kx, npc, by=905, clerk=None, mot=None, people=None, gap=None)
     if clerk:
         x, top, clip, zs = clerk
         d['clerk'] = dict(idle=list(zs)[0], x=x, top=top, clip=clip, zs=zs); d['bubble'] = dict(x=x, y=top - 82)
-    if people: d['people'] = [dict(id=q[0], n=q[1], x=q[2], by=q[3], sw=q[4], z=2.4) for q in people]   # z=話し相手でない番も、キングとほぼ同じ背(前の絵の倍率では小さすぎる)
+    if people: d['people'] = [dict(id=q[0], n=q[1], x=q[2], by=q[3], sw=q[4], z=2.74 if 'h54' in q[1] or 'h52' in q[1] else 2.64) for q in people]   # z=話し相手でない番も、キングとほぼ同じ背(前の絵の倍率では小さすぎる)
     d['npcS'] = {}
     for sp, v in npc.items():
         if isinstance(v, tuple):
@@ -89,7 +89,7 @@ S('cbzurlock', 'zurich-locker-info', 'zur_locker1 zur_info1', 800, {'z_locker': 
 _FZ = {'f_info': 2.5, 'f_tram': 2.5, 'f_guide': 2.5}
 S('cbfrainfo', 'frankfurt-airport-info-hall', 'fra_x_apt_stations fra_x_apt_skyline fra_x_apt_esim', 530,
   {'f_info': 'n145h56-f_info', 'f_tram': 'n145h56-f_tram', 'f_guide': 'n145h56-f_guide'}, clerk=(790, 418, 598, _FZ))
-S('cbfrarz', 'frankfurt-reisezentrum', 'fra_dep_ticket1', 700, {'f_ticket': 'n145h56-f_ticket'}, clerk=(890, 400, 562, {'f_ticket': 2.5}))
+S('cbfrarz', 'frankfurt-reisezentrum', 'fra_dep_ticket1', 560, {'f_ticket': 'n145h56-f_ticket'}, clerk=(232, 400, 562, {'f_ticket': 2.5}))
 S('cbfracafe', 'frankfurt-romer-cafe', 'fra_cafe1', 1150, {'f_waiter': ('n145h56-f_waiter', 1400)})
 
 # ---- ロンドン ----
