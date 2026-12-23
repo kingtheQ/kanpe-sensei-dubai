@@ -40,6 +40,10 @@
   "syd": {
    "date": "2026-12-23",
    "report": "docs/pm/deliverables/char-rollout-syd-v1.md"
+  },
+  "sin": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-sin-v1.md"
   }
  }
 }
