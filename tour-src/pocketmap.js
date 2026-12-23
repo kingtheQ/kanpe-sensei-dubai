@@ -118,7 +118,7 @@ var PKMAP=(function(){
   SYD:[0,6.4,'middle'],SIN:[0,6.2,'middle'],BKK:[0,-3.6,'middle']};
  function nudge(svg){try{[].forEach.call(svg.querySelectorAll('text[data-c]'),function(t){var c=t.getAttribute('data-c'),L=LBL[c];
    if(L){var a=TRIP.AIRP[c],x=px(a.lon),y=-a.lat;t.setAttribute('x',(x+L[0]).toFixed(2));t.setAttribute('y',(y+L[1]).toFixed(2));t.setAttribute('text-anchor',L[2])}})}catch(e){}}
- function open(){close();css();wrapSnd();
+ function open(opt){close();css();wrapSnd();
   var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','🗺 世界マップ'));
   var D=draw(),here='';D.R.s.forEach(function(p){if(p.id===D.at)here=p.n});
@@ -134,7 +134,9 @@ var PKMAP=(function(){
    num++;var done=p.code!=='HND'&&!!D.cl[p.id],now=!p.last&&D.at===p.id;
    li.className=(done?'done':'')+(now?' now':'');li.textContent=num+' '+p.n+(p.last?'(ゴール)':p.code==='HND'?'(スタート)':'')+(now?' ← いま':done?' 済':'');ul.appendChild(li)});
   b.appendChild(ul);
-  var bs=el('div','pkmbs'),x=el('button','main','とじる');x.type='button';x.addEventListener('click',close);bs.appendChild(x);b.appendChild(bs);
+  var bs=el('div','pkmbs'),x=el('button','main','とじる');x.type='button';x.addEventListener('click',close);bs.appendChild(x);
+  if(opt&&opt.gate){var gb=el('button','','✈ 搭乗ゲートにいく');gb.type='button';gb.id='pkmGate';gb.addEventListener('click',function(){close();location.href=opt.gate});bs.appendChild(gb)}
+  b.appendChild(bs);
   o.addEventListener('click',function(e){if(e.target===o)close()});
   document.body.appendChild(o);
   /* いまの都市が見えるところまで横にずらす */

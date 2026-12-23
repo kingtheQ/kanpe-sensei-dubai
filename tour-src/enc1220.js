@@ -35,17 +35,25 @@ var ENC=(function(){
   try{if(!window.FR||!FR.S||!FR.D||!FR.D.f)return [];var h=here(),k=cityKey();if(mem.fr[k])return [];
    return Object.keys(FR.S.met||{}).filter(function(c){var f=FR.D.f[c];return f&&FR.D.scn&&FR.D.scn['fr_'+c+'_meet']&&AIR[c]!==h&&AIR[f.host]!==h})}catch(e){return []}}
  /* ---------- 場面の器: 行こうとしていた場所の場面(絵・音・背景)を借りる ---------- */
+ /* 2026-12-22夜(キング実機「背景だけの場面で、姿のない Traveler が話す」「英語スクールの先生を選んだ直後に、背景が入国審査になる」):
+    その場面の絵に、ふたり(キング・ルル)と話し相手の3人を立たせられるか。立たせられない絵(荷物のベルト・座席・食事・舞台・ロビーの広間・切符の窓・乗り物の上)は器にしない */
+ function artOk(v){
+  try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null}),c=a&&ART[a];if(!c)return false;
+   if(c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
+   if(typeof WK1222!=='undefined'&&!WK1222.ok(c))return false;   /* 2026-12-22: 横から歩いて入る人(walkin1222.js)を立たせられる絵か */
+   if(c.dep)return !!(c.dep.king&&c.dep.lulu&&!c.dep.ride);
+   return c.king!=null&&c.lulu!=null}catch(e){return false}}
  function baseOf(dest){
-  /* 行き先の場所 → いまの地図の場所 → ほかの場所の順に、絵のある場面を探す(都市のページの PBY には、地図に出ないナイロビの土台の場所も残っているので、地図の場所を先に見る) */
+  /* 行き先の場所 → いま2人が立っている場所 → いまの地図のほかの場所 → ほかの場所の順に、3人を立たせられる絵の場面を探す。
+     英語スクール(先生の教室)は器にしない。▶で選ぶ場所(乗り場など)は、その中の場面を使う。
+     見つからなければ null(出来事を起こさない。姿のない声だけの場面は作らない)。場面の音・カメラは、絵を借りた場所のもの */
   var cand=[],seen={};function add(id){if(id&&!seen[id]&&typeof PBY!=='undefined'&&PBY[id]){seen[id]=1;cand.push(PBY[id])}}
-  add(dest);try{(MODES[MODE].p||[]).forEach(function(q){add(q&&q.id)})}catch(e){}try{Object.keys(MODES).forEach(function(m){(MODES[m].p||[]).forEach(function(q){add(q&&q.id)})})}catch(e){}
+  add(dest);try{add(G.at)}catch(e){}try{(MODES[MODE].p||[]).forEach(function(q){add(q&&q.id)})}catch(e){}try{Object.keys(MODES).forEach(function(m){(MODES[m].p||[]).forEach(function(q){add(q&&q.id)})})}catch(e){}
   try{Object.keys(PBY).forEach(add)}catch(e){}
-  var first=null;
-  for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.hub||p.school)continue;
-   for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;if(!first)first={pl:p,v:v};
-    var a=null;try{a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){a=null}if(a&&(typeof WK1222==='undefined'||WK1222.ok(ART[a])))return {pl:(dest&&PBY[dest])||p,v:v}}}
-  if(typeof WK1222!=='undefined')return null;   /* 2026-12-22: 人を立たせられる場面が1つも無いページでは出来事を起こさない(いない人が話す形にしない) */
-  return first?{pl:(dest&&PBY[dest])||first.pl,v:first.v}:null}
+  for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.school)continue;
+   for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;
+    if(artOk(v))return {pl:p,v:v}}}
+  return null}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
  function spOf(sp){try{if(typeof WK1222!=='undefined'){SP[sp]={pitch:(SP[sp]&&SP[sp].pitch)||1,m:[]};return}if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}   /* 2026-12-22: 話し相手は walkin1222.js が描く(コード描画の人形は出さない) */
  function line(n){return {n:n,jp:''}}
@@ -114,5 +122,5 @@ var ENC=(function(){
   /* 出来事の場面の途中で地図にもどったら、続き(行き先へ入る)を消す(あとで別の場面の終わりに入ってしまわないように) */
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){try{if(G.evCont&&G.evCont.enc1220){G.evCont=null;CUR=null}}catch(e){}return sm0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(T,o){try{if(G.phase==='opts')branch(G.scene,T,o)}catch(e){}return ep0.apply(this,arguments)}}}
- return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,star:star,natList:natList,friendList:friendList,
+ return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,baseOf:baseOf,artOk:artOk,star:star,natList:natList,friendList:friendList,
   cur:function(){return CUR},msg:function(){return MSG},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem={ln:'',lt:[],fr:{}};sv()},_D:function(){return D}}})();

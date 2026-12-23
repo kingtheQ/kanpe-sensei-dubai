@@ -1,0 +1,179 @@
+# -*- coding: utf-8 -*-
+"""2026-12-22夜(キング実機・ドーハ本番): 会話の最後の、相手の「締めの一言」。
+
+前: キングが最後の台詞を言い終えると、相手はどの人でも共通の相槌(Okay. / Got it. / Understood. / Very well. / Noted. …)から
+    無作為に1つ言っていた。砕けた会話のあとに「Got it.」「Understood.」で終わり、硬く事務的で浮いていた
+    (例: タクシー乗り場で「Thank you. Good night!」→「Got it.」/ SIMの列のとなりの人に「Thank you for your help.」→「Understood.」)。
+後: 最後の番だけ、その人物と、キングの最後の台詞に合う締めを言う(場面ごとに1つ決まる = dl[場面]['fin'])。
+    ・ドーハは人物メモ(docs/pm/deliverables/char1222-doha-haneda-report-v1.md)から1場面ずつ決めた(EXPLICIT)。
+    ・ほかの都市は、人物の種類(審査官・係員・店の人・運転手・旅の人・先生)× キングの最後の台詞の種類(お礼・別れ・おやすみ・相手への願い)の表(RULES)。
+      表に当てはまらない最後の台詞(33場面)は1場面ずつ決めた(EXPLICIT)。
+    ・最後の相手がルルの場面は、相手の締めを言わない(すぐあとにルルの一言が来るので、ルルが2回続かない)。
+    ・長さは増やさない: 締めは3語まで(前の相槌は1〜2語)。途中の番の相槌・相手の台詞・キングの台詞は変えていない。
+対象外(今までどおり): 最後の番が選択肢(▶)・相手の一言(rep)で終わる場面 / チケット窓口と羽田(日本語の相槌 ja223) / 放送・機長(絵に出ない声)。
+恒常テスト tests/test_fin1222.py。"""
+import re, zlib
+
+STIFF = ('got it', 'understood', 'very well', 'noted', 'certainly')   # 締めに使わない(硬い一言)
+MAXWORDS = 3
+
+THX = r"\b(thank|thanks|grazie|mahalo|obrigad[oa]|kiitos|shukran|asante|efharisto|danke|merci|khop khun|khob khun|cheers)\b"
+BYE = r"(\b(bye|goodbye|see you|ciao|arrivederci|aloha|yassas|uf widerluege|a hui hou|sawasdee)\b|ma'al salaama)"
+WISH = r"(have a |have an |enjoy your|enjoy the|good luck|buona giornata|buon viaggio|safe trip|safe flight|take care)"
+
+def cue_type(c):
+    c = c.lower().replace('\u2019', "'").replace('*', '')
+    if c.strip().endswith('?'): return 'q'
+    if re.search(r'good ?night', c): return 'night'
+    if re.search(WISH, c): return 'wish'
+    if re.search(BYE, c): return 'bye'
+    if re.search(THX, c): return 'thanks'
+    return 'other'
+
+# 人物の種類(札 who の英語から)。上から順に当てる
+ROLES = [
+    ('ghost', r'announcement|captain|^pa\b|radio|tv|news|nhk|bbc|jazeera'),
+    ('teacher', r'^teacher$'),
+    ('officer', r'officer|immigration|customs|security|smartgate|quarantine|ticket checker|police'),
+    ('driver', r'driver|taxi|boatman|mahout|tuk'),
+    ('shop', r'clerk|shop|seller|vendor|stall|baker|cafe|coffee|barista|restaurant|taverna|trattoria|waiter|cashier|money changer|gelateria|bar staff|pub|kiosk|market|店員|屋台|duty.?free|deli|bagel|poke|shave ice|lei stand|tea room|pastry'),
+    ('staff', r'staff|front desk|desk|crew|agent|guide|ranger|porter|valet|room service|concierge|lifeguard|volunteer|usher|keeper|係員|スタッフ|受付|attendant|check-in|information|lost and found|santa|elf|monk|instructor'),
+]
+def role_of(who, d=None):
+    w = (who or '').lower()
+    if d is not None and (d.get('school') or d.get('les242')): return 'teacher'
+    for r, pat in ROLES:
+        if re.search(pat, w): return r
+    return 'peer'   # 旅の人・となりの人・地元の人・友達
+
+# 締めの表: RULES[人物の種類][最後の台詞の種類] = 候補(場面の名前から決まる1つを使う。相手の直前の台詞と同じ言葉になる候補は飛ばす)
+RULES = {
+    'officer': {'thanks': ["You're welcome.", "Go ahead."], 'bye': ["Goodbye.", "Safe travels."], 'night': ["Good night."], 'wish': ["You too.", "Thank you."]},
+    'staff':   {'thanks': ["My pleasure.", "You're welcome.", "Anytime."], 'bye': ["Take care.", "Goodbye!", "See you."], 'night': ["Good night.", "Sleep well."], 'wish': ["You too.", "And you."]},
+    'shop':    {'thanks': ["Enjoy!", "My pleasure!", "Come again!"], 'bye': ["See you!", "Come again!", "Bye-bye!"], 'night': ["Good night!"], 'wish': ["You too!", "Thanks, you too!"]},
+    'driver':  {'thanks': ["No problem!", "Anytime!"], 'bye': ["Take care!", "Bye!"], 'night': ["Good night!"], 'wish': ["You too!", "Thanks, you too!"]},
+    'peer':    {'thanks': ["Anytime!", "No problem!", "Of course!"], 'bye': ["See you!", "Bye!", "Take care!"], 'night': ["Good night!", "Sleep well!"], 'wish': ["You too!", "Thanks, you too!"]},
+    'teacher': {'thanks': ["Anytime!", "My pleasure!"], 'bye': ["See you!", "Bye for now!"], 'night': ["Good night!"], 'wish': ["You too!"], 'other': ["That's right!", "Well done!", "Good job!"]},
+}
+# その土地の言い方(台本にすでに出ている言葉だけ): 都市の頭3文字 → {(種類の組, 最後の台詞の種類): 候補}
+LOCAL = {
+    'syd': {'thanks': ["No worries!"]},          # オーストラリア
+    'lon': {'thanks': ["No worries!", "Cheers!"]},
+    'hnl': {'bye': ["Aloha!"]}, 'hon': {'bye': ["Aloha!"]},
+    'rom': {'bye': ["Ciao!"]},
+}
+LOCAL_ROLES = ('shop', 'driver', 'peer')
+
+# 1場面ずつ決めた締め('' = 言わない)
+EXPLICIT = {
+    # ---- ドーハ(人物メモから) ----
+    'doh_immig1': "Next.",                  # 表情を変えない係官。最後の一言だけ少し人間 → すぐ仕事に戻る
+    'doh_immig2': "You too. Next!",         # きびきび
+    'doh_bag1': "Anytime, sir!",            # 研修を終えたばかりで張りきっている。sir をつける
+    'doh_bag2': "Good night!",     # 仕事帰りでつかれた住民
+    'doh_sim1': "Enjoy Doha!",              # 自信家の店員。売れてご機嫌
+    'doh_sim2': "Anytime!",                 # 世話好きな列のとなりの人(前は Understood.)
+    'doh_taxi': "Good night, sir.",         # 夜勤の終わりの係員。短く誠実(前は Got it.)
+    'doh_metro': "No problem!",             # 電車に乗りこみながら
+    'doh_ev_f2_customs': "Good night.",     # 無表情
+    'doh_city_t2': "Good, good.",           # のんびりしたおじいさん。くり返す
+    'doh_city_t1': "Then come early!",      # 陽気で押しの強いお茶の屋台
+    'doh_city_t3': "No worries!",           # 気楽な若者(口ぐせ)
+    'doh_city_h1': "Good night.",           # 完ぺき主義の夜のフロント
+    'doh_city_h2': "You'll love it!",       # 食通で話好き
+    'doh_city_s1': "Shukran, my friend!",   # 商売を芝居として楽しむ3代目
+    'doh_city_s2': "No hurry.",             # 静かで上品(口ぐせ)
+    'doh_city_s3': "Goodbye, my friend!",   # 大げさな値切りの芝居
+    'doh_city_r1': "Coming, coming!",       # 9番のテーブルに呼ばれて去る
+    'doh_city_r2': "Take more, take!",      # もてなし好きの家族(Take, take)
+    'doh_city_r3': "Good night, sir.",      # 誠実な年配の店員
+    'doh_city_h3': "Have another one!",     # アドバイス好きの旅の先輩
+    'doh_city_h4': "Don't lose it!",        # 冗談の多い朝のフロント(引換券の話)
+    'doh_city_c1': "My pleasure!",          # 写真好き
+    'doh_city_c2': "Sit down, please!",     # 陽気、でも安全にはまじめ
+    'doh_city_c3': "Thank you! Bye-bye!",   # 緊張しつつ勇気を出した学生
+    'doh_dep_checkin': "Safe travels!",     # テキパキ
+    'doh_dep_passport': "Goodbye.",         # 無表情
+    'doh_dep_bear': "You too! Bye!",        # 子ども連れのお父さん
+    'doh_dep_train': "Bye-bye!",            # ほっとした乗りあわせた人
+    'doh_dep_orchard': "Mm... thanks.",     # ねむい
+    'doh_dep_lounge': "Anytime!",           # 世話好きな旅人
+    'doh_dep_gate': "You're welcome.",      # 落ち着いている
+    'doh_dep_plane': "Mm. Good.",           # 言葉が少ないフィンランドの人
+    'doh_ev_k_ribbon': "See you!",
+    'doh_x_apt_karak': "Enjoy it hot!",     # カラクはいつも熱いまま
+    'doh_x_apt_sim': "You're welcome!",
+    'doh_x_apt_metro': "Goodbye! Red Line!",  # 「忘れないで、レッドライン」
+    'doh_x_apt_gate': "Goodbye!",
+    'doh_cafe242': "See you, friend!", 'doh_cafe242b': "See you, friend!", 'doh_cafe242r': "See you, friend!",
+    # ---- ほかの都市: 表に当てはまらない最後の台詞 ----
+    'sage_2': "Good. Go well.",
+    'nbo_sim2': "Enjoy Kenya!",
+    'nbo_sec1': "Thank you, sir.",
+    'nbo_ev_d_lulu': "",                    # 戻ってきたルルとのやりとりで終わる
+    'nbo_ev_feed': "Exactly!",
+    'nbo_eikaiwa1': "Wonderful!",
+    'rvn_hotel2': "Deal!",
+    'rom_x_mouth_truth': "Good luck, Lulu!",
+    'zur_bahnhofstrasse': "With pleasure.",
+    'zur_hotel_breakfast': "Coming right up!",
+    'zur_x_lake_swim': "Me too.",
+    'zur_x_lindt_museum': "Enjoy the visit!",
+    'zur_x_market_cheese': "Exactly!",
+    'fra_cafe1': "Coming right up!",
+    'fra_x_roemer_square': "Very good!",
+    'fra_x_goethe_house': "Thank you. Enjoy!",
+    'fra_x_main_tower_deck': "Thanks a lot!",
+    'lon_fish_chips': "Lovely! Cheers!",
+    'lon_x_afternoon_tea': "Quite right!",
+    'lis_shop1': "Of course!",
+    'lis_nata': "Never enough!",
+    'lis_x_tram_ride': "Hold on tight!",
+    'nyc_taxi_ride': "That's New York!",
+    'nyc_bagel': "Next!",
+    'nyc_x_aladdin_win': "Have fun!",
+    'nyc_x_liberty_ferry': "Beautiful, right?",
+    'nyc_x_liberty_island': "Glad to hear!",
+    'hnl_x_shower': "That's it! Aloha!",
+    'syd_ev_dateline': "No worries, mate!",
+    'bkk_dep_gate1': "Safe trip home!",
+}
+
+def _last(d):
+    L = d.get('lines') or []
+    pr = [(L[i], L[i + 1]) for i in range(0, len(L) - 1, 2) if 'n' in L[i] and 'y' in L[i + 1]]
+    return pr[-1] if pr else None
+
+def _key(s): return re.sub(r'[^a-z ]', '', s.lower()).strip()
+
+def pick(vid, d):
+    """場面 d の締め。None = 決めない(今までどおり) / '' = 言わない / 文字列 = その一言"""
+    lp = _last(d)
+    if not lp: return None
+    n, y = lp
+    if y.get('opts') or y.get('rep') or y.get('diag') or d.get('win') or d.get('ja') or d.get('camp78') or d.get('box'): return None
+    if (n.get('cx') or {}).get('sp') == 'lulu' or d.get('sp') == 'lulu' or (d.get('who') or '') == 'Lulu': return ''   # 最後の相手がルル
+    if vid in EXPLICIT: return EXPLICIT[vid]
+    role = role_of(d.get('who'), d)
+    if role == 'ghost': return None
+    t = cue_type(y.get('y') or '')
+    if re.search(r'_ft$', vid): return "Thanks!"                 # 「ごいっしょしても？」→「どうぞ、すわって」→「ありがとう！」
+    cands = list(RULES[role].get(t) or [])
+    if role == 'staff' and t == 'bye' and re.search(r'_dep_|gate|checkin|board|plane|_x_apt_.*(gate|delay)', vid): cands = ["Safe travels."] + cands   # 出発の場面の係員
+    loc = LOCAL.get(vid.split('_')[1][:3] if vid.startswith('fr_') else vid[:3], {})
+    if role in LOCAL_ROLES and t in loc: cands = loc[t] + cands
+    if not cands: return None
+    said = _key(n.get('n') or '')
+    ok = [c for c in cands if _key(c) and _key(c) not in said and _key(c.split('.')[0].split('!')[0]) not in said] or cands
+    return ok[zlib.crc32(vid.encode()) % len(ok)]
+
+def apply(dl):
+    """dl の各場面に fin を足す。返り値 = {場面: 締め}(報告・テスト用)"""
+    out = {}
+    for vid, d in dl.items():
+        f = pick(vid, d)
+        if f is None: continue
+        assert len(f.split()) <= MAXWORDS, (vid, f)
+        assert not any(s in f.lower() for s in STIFF), (vid, f)
+        d['fin'] = f; out[vid] = f
+    return out

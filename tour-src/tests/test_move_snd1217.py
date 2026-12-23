@@ -94,7 +94,7 @@ ok(not bad, 'B1 全15ページに移動音の部品・Snd.move・(地図のあ�
 W = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
 i, j = W.index('/*MOVESND-BEGIN*/'), W.index('/*MOVESND-END*/')
 ok(W[i + 17:j].startswith(SRC) and W.count('var MV241=makeMove241(') == 1 and W.count('MV241.plane(T/1000)') == 1, 'B2 world: 入っている部品が movesnd.js と同じ・飛ぶ画面から plane を1回呼ぶ')
-fi = W.index('function fly2(to)'); ni = W.index("\n$('mGate')", fi)
+fi = W.index('function fly2(to)'); ni = W.index("\n/* グアム編の ⚙", fi)
 seg = W[fi:ni]
 ok(seg.index('MV241.plane(T/1000)') < seg.rindex('flyTimer=requestAnimationFrame(step)') and 'var T=5500' in seg, 'B2 world: 飛ぶ画面の長さ T(5.5秒)で plane を始めてから動かす')
 OM = open(os.path.join(ROOT, 'tour-src', 'onemap.js'), encoding='utf-8').read()

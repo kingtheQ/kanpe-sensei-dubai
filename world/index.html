@@ -28,7 +28,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nglyph{text-anchor:middle;dominant-baseline:central;font-size:7px}
 .nwx{font-size:3.5px;fill:#cfe3ff;paint-order:stroke;stroke:#0d1226;stroke-width:1px;stroke-linejoin:round;text-anchor:middle}
 .nwx.typ{fill:#a9b6d4}
-.wxcr{font-size:10px;color:#5b6690;margin:2px 16px 8px;text-align:right}.wxcr a{color:#7e8bb5}
 .lower{flex:none;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
 .card{background:#05070f;border:4px double #f4f1e8;border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -219,36 +218,6 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button type="button" class="copt" id="cNo"><span class="cur">▶</span>いいえ</button>
     <button type="button" class="copt" id="cYes"><span class="cur">▶</span>はい</button>
    </div>
-  </div>
- </div>
-</main>
-
-<!-- 1 世界マップ -->
-<main class="screen" id="sMap" hidden>
- <div class="top">
-  <div><div class="ttl">せかい</div><div class="pips" id="pips"></div></div>
- </div>
- <div class="mapbox" id="mapBox"></div>
- <div class="lower">
-  <div class="card here">
-   <div class="row">
-    <div><div class="small dim">いまの ばしょ</div><div class="place" id="curName"></div></div>
-    <div class="mid" style="text-align:right"><div id="cntClear"></div><div id="cntOpen"></div></div>
-   </div>
-   <div class="hint">？を おすと、つぎの 行き先を えらべます。</div>
-  </div>
-  <div class="cmdwin cmdmap" id="mapCmd">
-   <button type="button" class="copt" id="mSet"><span class="cur">▶</span>しゅっぱつ準備する</button>
-   <button type="button" class="copt" id="mBundle" hidden><span class="cur">▶</span>チケットを みる</button>
-   <button type="button" class="copt" id="mGate"><span class="cur">▶</span>搭乗ゲートにいく</button>
-   <button type="button" class="copt sub" id="mTitle"><span class="cur">▶</span>タイトルに もどる</button>
-   <button type="button" class="copt sub" id="mBack" hidden><span class="cur">▶</span>くうこうに もどる</button>
-  </div>
-  <div class="wxcr">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div>
-  <div class="legend small dim">
-   <span><span class="sw" style="background:#ffc72c"></span> クリア</span>
-   <span><span class="sw" style="background:#ff5a3c"></span> いま いる</span>
-   <span><span class="sw" style="background:#fff6d8"></span> いける ？</span>
   </div>
  </div>
 </main>
@@ -1399,10 +1368,16 @@ var TRIP=(function(){
     ・時計は now210()(テストだけ window.__CLK210 でずらせる)。個人情報は持たない。 */
  var TZ210={HND:'Asia/Tokyo',NBO:'Africa/Nairobi',DOH:'Asia/Qatar',RVN:'Europe/Helsinki',ATH:'Europe/Athens',FCO:'Europe/Rome',ZRH:'Europe/Zurich',FRA:'Europe/Berlin',LON:'Europe/London',LIS:'Europe/Lisbon',JFK:'America/New_York',HNL:'Pacific/Honolulu',SYD:'Australia/Sydney',SIN:'Asia/Singapore',BKK:'Asia/Bangkok'};
  /* 必須: その都市の物語のスポット(到着の手続き＋街)。寄り道(英会話カフェ・崖のトランポリン)・ホテルの歌と部屋・再訪は入れない。出発(DEP210)は「出発ゲート」そのもの */
- var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city','doh_hotel_am'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
+ var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
   ZRH:['zur_arr','zur_city'],FRA:['fra_arr','fra_city'],LON:['lon_arr','lon_city'],LIS:['lis_arr','lis_city'],JFK:['nyc_arr','nyc_city'],HNL:['hnl_arr','hnl_city'],SYD:['syd_arr','syd_city'],SIN:['sin_arr','sin_city'],BKK:['bkk_arr','bkk_city']};
  var DEP210={NBO:'nbo_dep',DOH:'doh_dep',RVN:'rvn_dep',ATH:'ath_dep',FCO:'rom_dep',ZRH:'zur_dep',FRA:'fra_dep',LON:'lon_dep',LIS:'lis_dep',JFK:'nyc_dep',HNL:'hnl_dep',SYD:'syd_dep',SIN:'sin_dep',BKK:'bkk_dep'};
- var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k})();
+ /* 2026-12-22夜(キング実機: ドーハで街を全部終えたあと「光る場所がなくなったのに、鍵が開かない」):
+    ドーハの「ホテルの朝」(doh_hotel_am)は、着いた次の朝にしか開かない(MORN215。「Did you sleep well?」と聞かれるため)。これが必須に入っていたので、
+    着いた日に街を全部終えると、行ける必須がなくなったのに出発の鍵も開かず、次の日まで止まって見えた。
+    決まり: 「次の朝にしか開かない場所」は必須に入れない(その都市の街の場所のまま。次の朝に開く寄り道)。街の必須を終えたら、出発の鍵が外れる(24時間の決まりはそのまま)。
+    OPT1222 = 必須ではないが、その都市の街の組として鍵(ほかの都市では閉じる・出発の日は戻れない・次の朝から)を今までどおり受ける組。恒常テスト tests/test_stuck1222.py */
+ var OPT1222={DOH:['doh_hotel_am']};
+ var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k;for(k in OPT1222)OPT1222[k].forEach(function(g){GCITY[g]=k})})();
  /* ====================== タスク214: 到着の手続きの順番 ======================
     キング指摘 2026-12-14「到着直後に街の全スポットが解放されているのはおかしい」。
     ・都市に着いたら、まず到着の手続き(ARRGRP のまとまり=その都市の到着の流れ。入国審査・荷物・税関など。中は今までどおり上から順に開く)を終える。
@@ -1718,7 +1693,7 @@ var TRIP=(function(){
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,bed:bed,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
-  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
@@ -2248,73 +2223,19 @@ function baseMap(){
 function xy(id){var a=AP[id];return {x:a.mx!=null?a.mx:a.lon,y:-(a.my!=null?a.my:a.lat)}}
 
 /* ---------- 状態から見える空港 ---------- */
-function visibleSet(s){
- var v={};
- Object.keys(AP).forEach(function(id){
-  if(s.cleared[id]||s.seen[id]||s.at===id)v[id]=1;
-  else if(NEI[id].some(function(n){return s.cleared[n]||(AP[n].gw&&s.at===n)}))v[id]=1});
- Object.keys(AP).forEach(function(id){if(AP[id].soon)delete v[id]});var ns=nextSoon();if(ns)v[ns]=1;
- return v}
 /* タスク042: 券を買うまで(旅が始まるまで)は、ほかの場所を「開いている」扱いにしない。クリア記録・スタンプ・区間数の表示はそのまま */
 function isOpen(s,id){if(!bought())return false;return id!==s.at&&!s.cleared[id]&&(!!s.seen[id]||NEI[id].some(function(n){return s.cleared[n]||(AP[n].gw&&s.at===n)}))}
 
-function node(s,id,onTap){
- var p=xy(id),cur=s.at===id,cl=!!s.cleared[id];
- var g=se('g',{'class':'nd',transform:'translate('+p.x+' '+p.y+')',role:'button',tabindex:'0'});
- var known=cl||s.seen[id]||cur||!!AP[id].soon;
- g.setAttribute('aria-label',(known?AP[id].n:'？')+(cl?' クリア済み':cur?' いま いる':' いける'));
- var fill=cl?'#ffc72c':(cur?'#ff5a3c':'#fff6d8'),ink=cl?'#2a1a10':(cur?'#fff':'#27325a');
- g.appendChild(se('rect',{x:-6,y:-4.9,width:12,height:12,rx:1.6,fill:'#2a1a10'}));
- g.appendChild(se('rect',{'class':'main',x:-6,y:-6,width:12,height:12,rx:1.6,fill:fill,stroke:'#2a1a10','stroke-width':.9}));
- var t=se('text',{'class':'nglyph',x:0,y:.4,fill:ink});t.textContent=cl?'✓':(cur?'▶':'？');g.appendChild(t);
- if(known){var l=se('text',{'class':'nlabel',x:0,y:10.2});l.textContent=AP[id].n;g.appendChild(l);
-  if(WX.CITY[id]){var wx=se('text',{'class':'nwx','data-wx':id,x:0,y:14.3});wx.textContent=WX.label(WX.peek(id));g.appendChild(wx)}}
- if(cur){var w=pix(WALK_ROWS,WALK_PAL);w.setAttribute('x',-28);w.setAttribute('y',-5.4);w.setAttribute('width',20.7);w.setAttribute('height',10.8);g.appendChild(w)}
- g.addEventListener('click',onTap);
- g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();onTap()}});
- return g}
-
-function drawEdges(svg,pairs,s){
- pairs.forEach(function(p){
-  var a=xy(p[0]),b=xy(p[1]),solid=s.cleared[p[0]]&&s.cleared[p[1]];
-  svg.appendChild(se('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:solid?'#ffc72c':'#f4f1e8','stroke-width':solid?1.1:.9,'stroke-dasharray':solid?'none':'2 1.6',opacity:solid?1:.85}))})}
-
 var S=load();
 
-/* 「くうこうに もどる」の行き先。空港に場面がある所はその空港。羽田は、券を買ったあと出発の場面(チェックイン〜機内。タスク043)をまだ遊んでいないあいだだけ、世界一周編へ戻る */
-function backUrl(){var id=S.at;if(AP[id].url)return AP[id].url;if(id==='haneda'&&tripOn()&&(TRIP.departPending()||(TRIP.retToday&&TRIP.retToday())))return '../tour/';return null}
-function renderMap(){
- S=load();
- var vis=visibleSet(S),box=$('mapBox');box.textContent='';
- var svg=baseMap(),pairs=[],seen={};
- Object.keys(vis).forEach(function(a){NEI[a].forEach(function(b){
-  if(!vis[b])return;if(!(S.cleared[a]||S.cleared[b]||S.seen[a]&&S.seen[b]))return;
-  var k=[a,b].sort().join('-');if(seen[k])return;seen[k]=1;pairs.push([a,b])})});
- var ns=nextSoon();if(ns)pairs.push([S.at,ns]);
- drawEdges(svg,pairs,S);
- Object.keys(vis).forEach(function(id){svg.appendChild(node(S,id,openGate))});
- box.appendChild(svg);
- var nC=Object.keys(S.cleared).length,nO=Object.keys(vis).filter(function(id){return isOpen(S,id)}).length;
- $('curName').textContent='';
- var cn=document.createElement('span');cn.textContent=AP[S.at].n;$('curName').appendChild(cn);
- var en=document.createElement('span');en.className='small dim';en.textContent=' '+AP[S.at].en;$('curName').appendChild(en);
- var stN=TRIP.stamps();
- $('cntClear').textContent=tripOn()?'区間　'+TRIP.landed()+' / '+TRIP.total():'スタンプ　'+stN;
- $('cntOpen').textContent='いける　？ '+nO+'か所';
- var pips=$('pips');pips.textContent='';
- var pn=tripOn()?TRIP.total():stN;for(var i=0;i<pn;i++){var d=document.createElement('i');if(tripOn()?i<TRIP.landed():true)d.className='on';pips.appendChild(d)}
- $('mBundle').hidden=!tripOn();
- $('mBack').hidden=!backUrl();
- wxLabels(Object.keys(vis).filter(function(id){return WX.CITY[id]}));
-}
-/* 天気(タスク122): 地図の都市に 気温と湿度。実況が取れたら書きかえる。取れないときは典型値(~つき) */
-function wxLabels(ids){
- WX.get(ids,function(m){
-  var el=document.querySelectorAll('#mapBox .nwx');
-  for(var i=0;i<el.length;i++){var id=el[i].getAttribute('data-wx'),r=m[id];if(!r)continue;el[i].textContent=WX.label(r);el[i].setAttribute('class','nwx'+(r.typ?' typ':''))}})}
-
+/* 2026-12-22(キング決定): ？で行き先を隠した古い世界マップ画面はなくした。世界マップはルルのポケットの中(pocketmap.js の PKMAP)だけ。
+   このページは、タイトル・設定・搭乗ゲート・次の国への演出と、今いる都市の街マップへの道案内だけをする */
+function cityUrl(){S=load();return AP[S.at].url||'../tour/'}
+function goCity(replace){try{sessionStorage.setItem('kw-started',String(Date.now()))}catch(e){}var u=cityUrl();if(replace)location.replace(u);else location.href=u}
+/* 街の 🌏・出発の最後の場面から来たとき(?map=1): 次の区間がこの都市から出るなら搭乗ゲート(24時間ルールの断りもここ)。それ以外は街マップへ */
+function gateReady(){try{if(!tripOn())return false;var li=nextLeg();if(!li)return false;var a=TRIP.AIRP[li.fr];if(!a||a.id!==S.at)return false;return !(S.at==='haneda'&&TRIP.departPending())}catch(e){return false}}
 /* ---------- 画面の切りかえ ---------- */
-function show(id){var fromTitle=!$('sTitle').hidden;['sTitle','sMap','sSet','sGate','sFlight'].forEach(function(k){$(k).hidden=(k!==id)});window.scrollTo(0,0);if(id!=='sGate')gateOff();if(id==='sMap')mapMusicOn();else mapMusicOff();titleCtl(id==='sTitle');if(id==='sTitle')CHANT.arm();else if(id==='sSet'&&(fromTitle||SETTITLE)){/* タスク190: タイトルから設定を開いたときは、タイトルのチャントを止めない */}else{CHANT.leave();stopOpeningNarration()}}   /* タイトルのチャント(タスク050): タイトルに出たら最初のタッチを待つ・離れたら止める */
+function show(id){var fromTitle=!$('sTitle').hidden;['sTitle','sSet','sGate','sFlight'].forEach(function(k){$(k).hidden=(k!==id)});window.scrollTo(0,0);if(id!=='sGate')gateOff();titleCtl(id==='sTitle');if(id==='sTitle')CHANT.arm();else if(id==='sSet'&&(fromTitle||SETTITLE)){/* タスク190: タイトルから設定を開いたときは、タイトルのチャントを止めない */}else{CHANT.leave();stopOpeningNarration()}}   /* タイトルのチャント(タスク050): タイトルに出たら最初のタッチを待つ・離れたら止める */
 
 /* ---------- 搭乗ゲート ---------- */
 var GATE_EN='Where would you like to fly next?';
@@ -2423,51 +2344,8 @@ function gateOn(){
  GSP=setTimeout(function(){sayEn(GATE_EN)},350)}
 $('gSay').addEventListener('click',function(){sayEn(GATE_EN)});
 $('gSay').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sayEn(GATE_EN)}});
-/* ---------- 世界マップの音楽: 世界を めぐる(日本→インド→アラビア→アンデス→アフリカ)。ぜんぶ ブラウザの中で合成 ---------- */
-var WSEC=[
- {n:'日本',root:293.66,sc:[0,2,3,7,8],ty:'triangle',h2:.25,lp:3400,d:1.2,A:'0.2...3.2.0.....',B:'3...4.3.2...0...',th:80,thd:.34,thp:[0,8],slp:[12],sh:[]},
- {n:'インド',root:261.63,sc:[0,1,4,5,7,8,11],ty:'sawtooth',h2:.12,lp:2300,d:1.0,A:'0.1.2.4.5.4.2.1.',B:'4.5.6.7.6.4.2.0.',th:100,thd:.2,thp:[0,6,10],slp:[3,8,13],sh:[2,6,10,14]},
- {n:'アラビア',root:329.63,sc:[0,1,4,5,7,8,10],ty:'triangle',h2:.3,lp:2800,d:.8,A:'0.1.2.1.0.1.4.2.',B:'4.5.4.2.1.0...0.',th:105,thd:.18,thp:[0,6,8],slp:[4,10,12],sh:[2,6,10,14]},
- {n:'アンデス',root:220,sc:[0,3,5,7,10],ty:'square',h2:.15,lp:3000,d:.7,A:'0..2.3..5.3.2..0',B:'5..7.5..3.2.0...',th:110,thd:.16,thp:[0,3,8,11],slp:[6,14],sh:[2,4,6,10,12,14]},
- {n:'アフリカ',root:392,sc:[0,2,4,7,9],ty:'sine',h2:.5,lp:3600,d:.9,A:'0.2.4.7.4.2.0.2.',B:'4.7.9.7.4.2.4...',th:115,thd:.2,thp:[0,3,6,10,12],slp:[4,8,14],sh:[1,3,5,7,9,11,13,15]}];
-var MM=null,MMR=0;
-function mapMusic(a,dest,vol){
- var T0=a.currentTime+.15,SP=60/104/4,BAR=16,SEC=BAR*8,step=0,timer=0,nb=noiseBuf(a,1);
- var m=a.createGain();m.gain.value=0;m.connect(dest);m.gain.setValueAtTime(0,T0);m.gain.linearRampToValueAtTime(vol,T0+2.2);
- function env(g,t,v,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
- function pluck(f,t,d,v,S){
-  var lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=S.lp;var g=a.createGain();env(g,t,v,d);
-  var o=a.createOscillator();o.type=S.ty;o.frequency.value=f;o.connect(lp);o.start(t);o.stop(t+d+.05);
-  var o2=a.createOscillator();o2.type='sine';o2.frequency.value=f*2;var g2=a.createGain();g2.gain.value=S.h2;o2.connect(g2);g2.connect(lp);o2.start(t);o2.stop(t+d+.05);
-  lp.connect(g);g.connect(m)}
- function thump(t,f,d,v){var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f*1.9,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);env(g,t,v,d);o.connect(g);g.connect(m);o.start(t);o.stop(t+d+.05)}
- function nz(t,f,q,d,v,type){var s=a.createBufferSource();s.buffer=nb;var b=a.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;var g=a.createGain();env(g,t,v,d);s.connect(b);b.connect(g);g.connect(m);s.start(t,Math.random()*.5);s.stop(t+d+.03)}
- function freq(S,deg){var n=S.sc.length,oc=Math.floor(deg/n);return S.root*Math.pow(2,(S.sc[deg%n]+12*oc)/12)}
- function drone(S,t){
-  [[S.root/2,.05],[S.root*.75,.035]].forEach(function(x){
-   var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=x[0];
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(x[1],t+2);g.gain.setValueAtTime(x[1],t+SEC*SP-2);g.gain.linearRampToValueAtTime(0,t+SEC*SP+.5);
-   o.connect(g);g.connect(m);o.start(t);o.stop(t+SEC*SP+.6)})}
- function sched(i,t){
-  var si=Math.floor(i/SEC)%WSEC.length,S=WSEC[si],k=i%SEC,bar=Math.floor(k/BAR),st=k%BAR;
-  if(k===0){drone(S,t);[0,2,4].forEach(function(d,j){pluck(freq(S,d)*2,t+j*SP*2,1.4,.12,S)})}
-  var mo=(bar%2===0?S.A:S.B).charAt(st);
-  if(mo!=='.'&&!(k<6))pluck(freq(S,+mo),t,S.d,.2,S);
-  if(S.thp.indexOf(st)>=0)thump(t,S.th,S.thd,.42);
-  if(S.slp.indexOf(st)>=0)nz(t,1700,1.2,.07,.1,'bandpass');
-  if(S.sh.indexOf(st)>=0)nz(t,5200,.7,.045,.045,'highpass')}
- function fill(upTo){while(T0+step*SP<upTo){sched(step,T0+step*SP);step++}}
- function pump(){fill(a.currentTime+2.5)}
- pump();timer=setInterval(pump,250);
- return {m:m,fill:fill,T0:T0,stop:function(){clearInterval(timer);var t=a.currentTime;try{m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+.5)}catch(e){}setTimeout(function(){try{m.disconnect()}catch(e){}},900)}}}
-function mapMusicOff(){if(MM){MM.stop();MM=null}}
-function mapMusicOn(){
- mapMusicOff();
- var d=setLoad(),a=ac();if(!a||d.bgm!=='on')return;
- try{MM=mapMusic(a,a.destination,.6)}catch(e){MM=null}
- if(a.state!=='running'&&!MMR){MMR=1;var go=function(){MMR=0;document.removeEventListener('pointerdown',go,true);try{a.resume()}catch(e){}};document.addEventListener('pointerdown',go,true)}}
 var grs=0;window.addEventListener('resize',function(){clearTimeout(grs);grs=setTimeout(function(){if(!$('sGate').hidden)buildGate()},200)});
-document.addEventListener('visibilitychange',function(){if(document.hidden){gateOff();mapMusicOff()}else if(!$('sMap').hidden)mapMusicOn()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)gateOff()});
 
 /* 世界一周編(tour 側の ../tour/ ..)へ飛ぶには、窓口で買った券が要る。券の有無は tour の記録(kanpe-tour-save-v1)を読む */
 var GATE_EN_DEF='Where would you like to fly next?',GATE_JP_DEF='どこに 飛びますか。';
@@ -2493,7 +2371,7 @@ function noFlyToday(line){
  var b=document.createElement('button');b.type='button';b.className='opt sel';
  var c=document.createElement('span');c.className='cur';c.textContent='▶';b.appendChild(c);
  var nm=document.createElement('span');nm.className='nm';nm.textContent='やめる';b.appendChild(nm);
- b.addEventListener('click',function(){blip();renderMap();show('sMap')});
+ b.addEventListener('click',function(){blip();goCity()});
  /* タスク241: 24時間ルールで断られたときは、チケット(着いた時刻・出発できる時刻=大・いまの時刻=小)を「やめる」の上に出す */
  try{var tk=window.TRIP&&TRIP.gateTicket&&TRIP.gateTicket();if(tk){tk.style.marginBottom='10px';box.appendChild(tk)}}catch(e){}
  box.appendChild(b);box.onkeydown=null;
@@ -2521,7 +2399,7 @@ function openGate(){
   o.b.addEventListener('click',function(){fly(id)})});
  if(ns){var so=mk('opt',AP[ns].en);var sm2=document.createElement('small');sm2.textContent=' もうすぐ';so.nm.appendChild(sm2);var sd=document.createElement('span');sd.className='dist';sd.textContent=nextLeg().al||'';so.b.appendChild(sd);so.b.setAttribute('aria-disabled','true');so.b.addEventListener('click',function(){})}
  var q=mk('opt quit','やめる');
- q.b.addEventListener('click',function(){renderMap();show('sMap')});
+ q.b.addEventListener('click',function(){goCity()});
  btns.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
  box.onkeydown=function(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var n=(cur+(e.key==='ArrowDown'?1:btns.length-1))%btns.length;sel(n);btns[n].focus({preventScroll:true})}};
  sel(0);
@@ -2538,7 +2416,7 @@ function landUrl(id){var u=AP[id].url;if(u&&u.indexOf('../tour/')===0)return u;i
 function fly(to){
  if(!bought()||needTicket(to)){noTicket();return}
  if(tripOn()&&landUrl(to)&&TRIP.l212Pending&&TRIP.l212Pending()&&TRIP.canFly(to)){TRIP.letter212Go(function(){fly(to)});return}   /* 212: 夜を通らずに出発するとき、次の都市からの手紙をここで渡す(1回だけ) */
- if(tripOn()&&landUrl(to)){var r=TRIP.fly(to);if(!r){renderMap();show('sMap');return}if(r.tear.length){TRIP.tearAll(r.tear,function(){fly2(to)});return}}
+ if(tripOn()&&landUrl(to)){var r=TRIP.fly(to);if(!r){goCity();return}if(r.tear.length){TRIP.tearAll(r.tear,function(){fly2(to)});return}}
  fly2(to)}
 window.__fly2=function(to){fly2(to)};   /* 恒常テスト(test_legfly1221)が次の都市への演出を直接始めるための口。保存は fly2 と同じだけ書く */
 function fly2(to){
@@ -2577,21 +2455,15 @@ function fly2(to){
   inner.setAttribute('transform',flip?'translate('+PW+' 0) scale(-1 1)':'');
   fill.style.width=(p*100)+'%';bar.setAttribute('aria-valuenow',Math.round(p*100));
   if(p<1){flyTimer=requestAnimationFrame(step);return}
-  var lu=AP[to].url||(to==='haneda'&&tripOn()?'../tour/':null);if(lu){location.href=lu+'#w=1'}else{renderMap();show('sMap')}}
+  var lu=AP[to].url||(to==='haneda'&&tripOn()?'../tour/':null);if(lu){location.href=lu+'#w=1'}else{show('sTitle');openCmd()}}
  try{MV241.plane(T/1000)}catch(e){}   /* 2026-12-17: 離陸→巡航→着陸の音(飛ぶ画面の長さ T に合わせる) */
  flyTimer=requestAnimationFrame(step)}
 
-$('mGate').addEventListener('click',function(){blip();openGate()});
-$('mBundle').addEventListener('click',function(){blip();TRIP.bundle({},function(){})});
-$('mBack').addEventListener('click',function(){S=load();var u=backUrl();if(u)location.href=u+'#w=1'});
-$('mSet').addEventListener('click',function(){blip();openSet()});
-/* 記録を消したいとき: タイトルの はじめから(確認つき)へ戻る。30分のタイトル省略もここで外す */
-$('mTitle').addEventListener('click',function(){blip();try{sessionStorage.removeItem('kw-started')}catch(e){}show('sTitle');openCmd()});
 /* グアム編の ⚙ から来たとき(#set&from=guam): もどる→グアム、グアム専用のものも見られる */
 var FROMG=/[#&]from=guam/.test(location.hash);
 $('setInfo').hidden=!FROMG;
 $('setWorld').hidden=!FROMG;
-$('setWorld').addEventListener('click',function(){blip();renderMap();show('sMap')});
+$('setWorld').addEventListener('click',function(){blip();PKMAP.open()});
 $('setInfo').addEventListener('click',function(){blip();location.href='../guam/#w=1&info=1'});
 /* タスク190: しゅっぱつ準備の出口。タイトルで はじめから／つづきから を選んだ直後の1回は「すすむ」(そのまま旅へ)、タイトルの ⚙ からは「もどる」(タイトルへ) */
 var SETAFTER=null,SETTITLE=false;
@@ -2599,7 +2471,7 @@ $('setBack').addEventListener('click',function(){blip();
  stopOpeningNarration();if(SONGP.on)songClose();
  if(SETAFTER){var f=SETAFTER;SETAFTER=null;SETTITLE=false;f();return}
  if(SETTITLE){SETTITLE=false;show('sTitle');return}
- if(FROMG){location.href='../guam/#w=1';return}renderMap();show('sMap')});
+ if(FROMG){location.href='../guam/#w=1';return}goCity()});
 
 /* ---------- しゅっぱつ準備(環境せってい。どの空港のゲームも、ここの記録を読みます) ---------- */
 var SKEY='kanpe-set-v1';
@@ -2985,7 +2857,7 @@ var PKMAP=(function(){
   SYD:[0,6.4,'middle'],SIN:[0,6.2,'middle'],BKK:[0,-3.6,'middle']};
  function nudge(svg){try{[].forEach.call(svg.querySelectorAll('text[data-c]'),function(t){var c=t.getAttribute('data-c'),L=LBL[c];
    if(L){var a=TRIP.AIRP[c],x=px(a.lon),y=-a.lat;t.setAttribute('x',(x+L[0]).toFixed(2));t.setAttribute('y',(y+L[1]).toFixed(2));t.setAttribute('text-anchor',L[2])}})}catch(e){}}
- function open(){close();css();wrapSnd();
+ function open(opt){close();css();wrapSnd();
   var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','🗺 世界マップ'));
   var D=draw(),here='';D.R.s.forEach(function(p){if(p.id===D.at)here=p.n});
@@ -3001,7 +2873,9 @@ var PKMAP=(function(){
    num++;var done=p.code!=='HND'&&!!D.cl[p.id],now=!p.last&&D.at===p.id;
    li.className=(done?'done':'')+(now?' now':'');li.textContent=num+' '+p.n+(p.last?'(ゴール)':p.code==='HND'?'(スタート)':'')+(now?' ← いま':done?' 済':'');ul.appendChild(li)});
   b.appendChild(ul);
-  var bs=el('div','pkmbs'),x=el('button','main','とじる');x.type='button';x.addEventListener('click',close);bs.appendChild(x);b.appendChild(bs);
+  var bs=el('div','pkmbs'),x=el('button','main','とじる');x.type='button';x.addEventListener('click',close);bs.appendChild(x);
+  if(opt&&opt.gate){var gb=el('button','','✈ 搭乗ゲートにいく');gb.type='button';gb.id='pkmGate';gb.addEventListener('click',function(){close();location.href=opt.gate});bs.appendChild(gb)}
+  b.appendChild(bs);
   o.addEventListener('click',function(e){if(e.target===o)close()});
   document.body.appendChild(o);
   /* いまの都市が見えるところまで横にずらす */
@@ -3224,15 +3098,14 @@ function beginNew(){if(NARR.heard){enterTour();return}
  if(NARR.on){NARR.cb=enterTour;return}
  playOpeningNarration(enterTour)}
 function beginNewFromSet(){show('sTitle');beginNew()}   /* 設定のあと、タイトルへ戻って はじめから(語り→旅)へ */
-function enterMap(){try{sessionStorage.setItem('kw-started',String(Date.now()))}catch(e){}renderMap();show('sMap')}
 function openCmd(){
  NARR.heard=false;S=load();var hs=hasSave(S);
  var info=$('cInfo');info.hidden=!hs;
  if(hs)info.textContent=(TRIP.inTrip()?'区間　'+TRIP.landed()+' / '+TRIP.total():'スタンプ　'+TRIP.stamps())+'　いま '+AP[S.at].n;
  var pc=$('cPhoto'),lp=null;try{lp=hs&&TRIP.lastPhoto?TRIP.lastPhoto():null}catch(e){lp=null}pc.hidden=!lp;if(lp){try{TRIP.drawPhoto(pc,lp)}catch(e){pc.hidden=true}}   /* 212: 前回の最後の写真 */
- var cc=$('cCont');cc.setAttribute('aria-disabled',hs?'false':'true');
+ var cc=$('cCont');var co=hs||hasTour();cc.setAttribute('aria-disabled',co?'false':'true');
  modeShow();clearInterval(SONGP.timer);$('cmdSong').hidden=true;$('cmdNarr').hidden=true;$('cmdMain').hidden=false;$('cmdAsk').hidden=true;$('cmd').hidden=false;$('startBtn').hidden=true;
- (hs?cc:$('cNew')).focus({preventScroll:true})}
+ (co?cc:$('cNew')).focus({preventScroll:true})}
 $('startBtn').addEventListener('click',function(){jingle();openCmd();try{NARRV.warm()}catch(e){}});   /* 220: 説明の声のトークンと SDK だけ先に用意(合成は説明が始まってから) */
 function hasTour(){try{return localStorage.getItem('kanpe-tour-save-v1')!==null}catch(e){return false}}
 /* タスク208(キングの判断 2026-12-13): 「はじめから」で始めたら、選んだ先生(kanpe-teacher-v1)も未選択=先生ルルに戻す。「つづきから」と2周目(旅を終えて次の旅へ)は消さずに引き継ぐ。このキーを消すのはここだけ */
@@ -3241,8 +3114,8 @@ $('cNew').addEventListener('click',function(){blip();S=load();if(hasSave(S)||has
 /* タスク190: はじめから／つづきから を選んだ直後に、しゅっぱつ準備(設定)を端末で1回だけ見せる(設定の存在を知らせるため)。
    見たかどうかは kd_prefs_v1 の数値 setSeen。見せたあとは出さない(再び行くときは、タイトルの隅の ⚙)。「すすむ」で、選んだ続きへ */
 function viaSet(go){if(prefGet('setSeen')===1){go();return}prefPut('setSeen',1);openSet({after:go})}
-/* タスク210: 旅の途中で都市に滞在しているときの「つづきから」は、世界マップを通らず、その都市の地図(前に閉じた場所)へ直接戻る。それ以外は今までどおり世界マップ */
-function resume210(){try{S=load();if(tripOn()&&TRIP.stayOn&&TRIP.stayOn()){var u=landUrl(S.at);if(u&&TRIP.codeOf(S.at)===TRIP.here()){location.href=u;return}}}catch(e){}enterMap()}
+/* 「つづきから」は今いる都市の街マップへ直接入る(2026-12-22 キング決定。タスク210 の滞在中の扱いを、すべての都市に広げた) */
+function resume210(){goCity()}
 $('cCont').addEventListener('click',function(){if($('cCont').getAttribute('aria-disabled')==='true')return;blip();viaSet(resume210)});
 $('tSet').addEventListener('click',function(){blip();openSet({title:true})});
 $('cNarr').addEventListener('click',function(){blip();playOpeningNarration()});
@@ -3250,14 +3123,17 @@ $('cSong').addEventListener('click',function(){blip();songOpen()});$('cSongClose
 $('cGo').addEventListener('click',function(){blip();enterTour()});
 $('cNo').addEventListener('click',function(){blip();$('cmdAsk').hidden=true;$('cmdMain').hidden=false;$('cNew').focus({preventScroll:true})});
 $('cYes').addEventListener('click',function(){blip();try{localStorage.removeItem(KEY)}catch(e){}try{localStorage.removeItem('kanpe-tour-save-v1')}catch(e){}TRIP.reset();clearTeacher();viaSet(beginNewFromSet)});  /* 世界一周編の記録も消す(タスク022)。旅のメモ kanpe-tour-memo-v1 と 声の記録 kanpe-voice-v1 は残す。選んだ先生も消す(タスク208) */
-window.addEventListener('pageshow',function(e){cancelAnimationFrame(flyTimer);if(e.persisted){renderMap();show('sMap')}});
-renderMap();
-var skipTitle=/(^|[?&])map=1(&|$)/.test(location.search);
-try{var ks=parseInt(sessionStorage.getItem('kw-started')||'0',10);if(ks&&Date.now()-ks<30*60*1000)skipTitle=true}catch(e){}
+window.addEventListener('pageshow',function(e){cancelAnimationFrame(flyTimer);if(e.persisted){show('sTitle');openCmd()}});
+var fromCity=/(^|[?&])map=1(&|$)/.test(location.search);
 /* 機内の会話のあと(?fly=行き先): いまの空港から となりの空港へ 飛ぶ画面を出す */
 var flyQ=/(^|[?&])fly=([a-z]+)(&|$)/.exec(location.search);
-if(flyQ&&has(AP,flyQ[2])&&S.at!==flyQ[2]&&NEI[S.at].indexOf(flyQ[2])>=0){try{sessionStorage.setItem('kw-started',String(Date.now()))}catch(e){}show('sMap');(function(to){window.addEventListener('pageshow',function(e){if(!e.persisted)fly(to)},{once:true})})(flyQ[2])}
-else if(/[#&]set(&|$)/.test(location.hash))openSet();else if(skipTitle||flyQ)show('sMap');else show('sTitle');
+if(flyQ&&has(AP,flyQ[2])&&S.at!==flyQ[2]&&NEI[S.at].indexOf(flyQ[2])>=0){try{sessionStorage.setItem('kw-started',String(Date.now()))}catch(e){}show('');(function(to){window.addEventListener('pageshow',function(e){if(!e.persisted)fly(to)},{once:true})})(flyQ[2])}
+else if(/[#&]set(&|$)/.test(location.hash))openSet();
+else if(flyQ)goCity(true);
+/* 2026-12-22: グアム編・ドバイ編の 🌏 から来たとき(世界一周のルートの外)は、街へ はね返さず、タイトルの上にポケットの世界マップを開く */
+else if(fromCity&&(S.at==='guam'||S.at==='dubai')){show('sTitle');try{PKMAP.open()}catch(e){}}
+else if(fromCity&&bought()){if(gateReady())openGate();else goCity(true)}
+else show('sTitle');
 })();
 </script>
 </body>

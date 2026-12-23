@@ -6,7 +6,7 @@
   測り方: 生成した全14ページを node で動かし(tests/size237_harness.js)、全場面の絵に実際に描かれる人物の drawImage を記録 →
    audit172/measure172.py と同じやり方で人物を集め、audit172/sizes172.py の頭の表で「相手の頭px ÷ キングの頭px」を出す。
   基準(237で決めた。DECISIONS の 237):
-   same   キングと同じ足もとの線(足もとの差 60px 以内)      1.00〜1.10  ← 話し相手だけでなく背景の人も
+   same   キングと同じ足もとの線(足もとの差 60px 以内)      1.00〜1.10  ← 話し相手だけでなく背景の人も(2026-12-22夜: 話し相手は全身の上限 ART1222 で 0.80 まで下がる。下の RNG)
    front  キングより 60px 超手前                              1.00〜1.20
    back   キングより 60〜150px 奥                             0.85〜1.10
    counter 150px 以上奥(カウンター・窓口の向こう、遠くの人)    0.75〜1.10、しかも頭の絶対の大きさが 120px 以下
@@ -57,7 +57,10 @@ ok('B 絵の場面に描かれた人は全員、頭の大きさの表にある(�
 
 # 3) 基準
 P = sizes172.pairs({k: M[k] for k in ART})
-RNG = {'same': (1.0, 1.1), 'front': (1.0, 1.2), 'back': (.85, 1.1), 'counter': (.75, 1.1)}
+RNG = {'same': (.8, 1.1), 'front': (1.0, 1.2), 'back': (.8, 1.1), 'counter': (.75, 1.1)}
+# 2026-12-22夜(キング実機・ドーハ到着「相手の人物がキング・ルルより一回り大きく見える」): 立って話す相手の全身に上限を足した(art.js の ART1222。
+#   同じ線=キングの1.1倍まで・60px以上奥=キングの高さまで)。足の長い絵の相手は全身の上限で縮むので、頭はキングの 0.80 倍(ART1222.head)まで下がる。
+#   → 話し相手(same・back)の下限を 1.00/0.85 → 0.80 にした。上限 1.10 と、背景の人(下の D)の 1.00〜1.10 は変えていない
 EPS = sizes172.EPS
 EXC_ID = {'cabinseat'}         # キングが席に座っている(CAはタスク063の「キングの頭がCAの1.2倍以内」)
 EXC_NPC = {'hall-sage', 'n144-r_santa', 'n250h145-r_santa'}   # n144-r_santa: キングの決定 2026-12-16「サンタはちびにしない。キング以上(頭がキングの約1.3倍)」。test_size252 が 1.2〜1.45 倍を固定する
@@ -66,7 +69,7 @@ def exc(p): return p['cls'] == 'sit' or M[p['scene']]['cfg'].get('id') in EXC_ID
 T = [p for p in P if not exc(p)]
 print('     測った組 %d(同じ線 %d・手前 %d・奥 %d・カウンターの向こう %d・例外 %d)' % (len(P), *(sum(p['cls'] == c for p in T) for c in ('same', 'front', 'back', 'counter')), len(P) - len(T)))
 ok('C 組の数(背景の人を含めて 420組以上)', len(P) >= 420, len(P))
-bg = [p for p in T if p['cls'] == 'same' and not p['partner']]
+bg = [p for p in T if p['cls'] == 'same' and not p['partner'] and M[p['scene']]['cfg'].get('id') != 'bagclaim']   # bagclaim(ナイロビの荷物受取)の立つ人は話し相手(ベルトの場面の旅行者・係員)なので、上の全身の上限が当たる
 ok('D 同じ線の背景の人(%d組)も頭がキングの 1.00〜1.10 倍' % len(bg), len(bg) >= 40 and all(1.0 - EPS <= p['r'] <= 1.1 + EPS for p in bg),
    sorted({(p['scene'], p['npc'], p['r']) for p in bg if not (1.0 - EPS <= p['r'] <= 1.1 + EPS)})[:8])
 for c, (lo, hi) in RNG.items():

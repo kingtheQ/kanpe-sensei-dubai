@@ -46,33 +46,31 @@ with sync_playwright() as pw:
     chk('A: 世界マップの空港(17)は全部 WX に座標がある', p.evaluate("()=>['haneda','guam','dubai','nairobi','doha','rovaniemi','athens','rome','zurich','frankfurt','honolulu','sydney','singapore','london','lisbon','newyork','bangkok'].every(function(k){return !!WX.CITY[k]})"))
     chk('A: 典型値の気温・湿度は 範囲内(−90〜60 / 0〜100)で、夜は昼より気温が低い(ロンドン)', p.evaluate("()=>{var ok=Object.keys(WX.CITY).every(function(k){var r=WX.typical(k,12);return r.T>-90&&r.T<60&&r.H>=0&&r.H<=100});return ok&&WX.typical('london',3).T<WX.typical('london',14).T}"))
     chk('A: 送る先のURLは 固定の座標・current の3項目・キーなし', p.evaluate("()=>{var u=WX.url(['london','doha']);return /^https:\\/\\/api\\.open-meteo\\.com\\/v1\\/forecast\\?latitude=51\\.53,25\\.27&longitude=-0\\.13,51\\.61&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto$/.test(u)}"))
-    # ---------- B. 世界マップ ----------
-    def map_texts(q):
-        return q.evaluate("()=>{var o={};[].forEach.call(document.querySelectorAll('#mapBox .nwx'),function(e){o[e.getAttribute('data-wx')]=[e.textContent,e.getAttribute('class')]});return o}")
-    def open_map(q):
-        q.goto(base + '/world/?map=1'); q.wait_for_timeout(1200)
+    # ---------- B. 取得と記録(2026-12-22: 古い世界マップ画面をなくしたので、地図の気温の代わりに部品を直接確かめる) ----------
+    def fetch(q):
+        q.goto(base + '/world/'); q.wait_for_timeout(500)
+        return q.evaluate("()=>new Promise(function(res){var ids=['london','doha'];var f=function(){var o={};ids.forEach(function(i){o[i]=WX.label(WX.peek(i))});res(o)};WX.get(ids,function(){});setTimeout(f,900)})")
     ctx.unroute(re.compile(r'api\.open-meteo\.com')); ctx.route(re.compile(r'api\.open-meteo\.com'), api_ok([0, 61, 73]))
     q = ctx.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
     q.goto(base + '/world/'); q.evaluate("()=>localStorage.clear()")
-    open_map(q); q.wait_for_timeout(800)
-    t = map_texts(q)
-    chk('B: 地図の都市の下に「気温° 湿度%」が出る(実況・~なし)', len(t) >= 1 and all(re.match(r'^-?\d+° \d+%$', v[0]) and 'typ' not in v[1] for v in t.values()), t)
-    q.screenshot(path=OUT + '/map-live.png')
+    n0 = len(reqs); q.goto(base + '/world/?map=1'); q.wait_for_timeout(1200)
+    chk('B: 古い世界マップ画面は無い(地図を描かず、天気も取りにいかない)', q.evaluate("()=>!document.getElementById('sMap')&&!document.getElementById('mapBox')") and len(reqs) == n0, (n0, len(reqs)))
+    t = fetch(q)
+    chk('B: 「気温° 湿度%」が出る(実況・~なし)', all(re.match(r'^-?\d+° \d+%$', v) for v in t.values()), t)
     rec = json.loads(q.evaluate("()=>localStorage.getItem('kanpe-wx-v1')"))
     chk('B: 記録(kanpe-wx-v1)は 時刻と都市ごとの T/H/C/F/code だけ(個人情報・位置なし)', set(rec) == {'t', 'd'} and all(set(v) == {'T', 'H', 'C', 'F', 'code'} for v in rec['d'].values()))
-    n1 = len(reqs); open_map(q); q.wait_for_timeout(500)
+    n1 = len(reqs); fetch(q)
     chk('B: 30分以内に開き直しても取りにいかない', len(reqs) == n1, (n1, len(reqs)))
-    # 取れないとき
     ctx.unroute(re.compile(r'api\.open-meteo\.com')); ctx.route(re.compile(r'api\.open-meteo\.com'), lambda r: r.abort())
-    q.evaluate("()=>localStorage.clear()"); open_map(q); q.wait_for_timeout(800)
-    t = map_texts(q)
-    chk('B: 取れないとき(オフライン)は 典型値を「~」つき・色を弱めて出す', len(t) >= 1 and all(re.match(r'^~-?\d+° \d+%$', v[0]) and 'typ' in v[1] for v in t.values()), t)
-    q.screenshot(path=OUT + '/map-typical.png')
+    q.evaluate("()=>localStorage.clear()"); t = fetch(q)
+    chk('B: 取れないとき(オフライン)は 典型値を「~」つきで出す', all(re.match(r'^~-?\d+° \d+%$', v) for v in t.values()), t)
     # 6時間より古い記録は使わない・30分〜6時間は「古い実況」として使う
-    q.evaluate(seed({'haneda': [20, 50, 'rain']}, 7 * 3600 * 1000)); open_map(q)
-    chk('B: 6時間より古い記録は使わず 典型値', map_texts(q).get('haneda', ['', ''])[0].startswith('~'), map_texts(q).get('haneda'))
-    q.evaluate(seed({'haneda': [20, 50, 'rain']}, 3600 * 1000)); open_map(q)
-    chk('B: 1時間前の記録は 古い実況として使う(~なし)', map_texts(q).get('haneda', ['', ''])[0] == '20° 50%', map_texts(q).get('haneda'))
+    def lab(q):
+        return q.evaluate("()=>new Promise(function(res){WX.get(['haneda'],function(){});setTimeout(function(){res(WX.label(WX.peek('haneda')))},700)})")
+    q.evaluate(seed({'haneda': [20, 50, 'rain']}, 7 * 3600 * 1000)); q.goto(base + '/world/'); q.wait_for_timeout(500); v = lab(q)
+    chk('B: 6時間より古い記録は使わず 典型値', v.startswith('~'), v)
+    q.evaluate(seed({'haneda': [20, 50, 'rain']}, 3600 * 1000)); q.goto(base + '/world/'); q.wait_for_timeout(500); v = lab(q)
+    chk('B: 1時間前の記録は 古い実況として使う(~なし)', v == '20° 50%', v)
     # ---------- C. 場面 ----------
     def scene_page(path, rec, tz_city, vid, age=0, extra=None):
         pg = ctx.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)[:160]))
@@ -136,7 +134,7 @@ with sync_playwright() as pw:
     # ---------- E. 取れなかったあとの2分間 ----------
     ctx.unroute(re.compile(r'api\.open-meteo\.com')); ctx.route(re.compile(r'api\.open-meteo\.com'), lambda r: r.abort())
     pe = ctx.new_page(); pe.on('pageerror', lambda e: ERR.append(str(e)[:160]))
-    pe.goto(base + '/world/'); pe.evaluate("()=>localStorage.clear()"); pe.goto(base + '/world/?map=1'); pe.wait_for_timeout(900)
+    pe.goto(base + '/world/'); pe.evaluate("()=>localStorage.clear()"); pe.evaluate("()=>new Promise(function(r){WX.get(['london'],function(){});setTimeout(r,900)})")
     n1 = len([u for u in reqs]); pe.evaluate("()=>{WX.get(['london'],function(){})}"); pe.wait_for_timeout(600)
     chk('E: 取れなかったあとの2分間は、またすぐには取りにいかない', len(reqs) == n1, (n1, len(reqs)))
     allurl = ' '.join(reqs)

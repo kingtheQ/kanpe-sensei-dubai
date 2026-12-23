@@ -128,22 +128,20 @@ with sync_playwright() as pw:
     chk('D1 28日目をあそぶ最中は 羽田の地図に「出発ゲート(hreturn)」が出て、そこが今の区分(MODE=hret)。タブはない(198)', d['on'] and d['mode'] == 'hret' and 'hreturn' in d['ids'] and d['tabs'] == 0, d)
     chk('D2 同じ日、羽田の出発(hdep)のスポットは出ない', not any(i in d['ids'] for i in ['hcheckin', 'hsec', 'hexit', 'hgate', 'hboard', 'hplane']), d['ids'])
     q.close(); c.close()
-    # E. 世界マップ: 羽田の「くうこうに もどる」
-    c = br.new_context(viewport={'width': 430, 'height': 900}); c.add_init_script(INIT)
-    q = c.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
-    q.add_init_script("if(!localStorage.getItem('kanpe-tour-save-v1')){localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-world-v1',%s)}" % (
-        json.dumps(json.dumps(SV_KEEP)), json.dumps(json.dumps(dict(tseed('ow', 28, 28, 'day')))), json.dumps(json.dumps({'v': 1, 'at': 'haneda', 'seen': {'haneda': 1}, 'cleared': {'haneda': 1}}))))
-    q.goto(base + '/world/index.html'); q.wait_for_timeout(1800)
-    mb = q.evaluate("()=>{var b=document.getElementById('mBack');return b?b.hidden:'none'}")
-    q.close(); c.close()
-    c = br.new_context(viewport={'width': 430, 'height': 900}); c.add_init_script(INIT)
-    q = c.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
-    q.add_init_script("if(!localStorage.getItem('kanpe-tour-save-v1')){localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-world-v1',%s)}" % (
-        json.dumps(json.dumps(SV_NONE)), json.dumps(json.dumps(dict(tseed('ow', 28, 28, 'day')))), json.dumps(json.dumps({'v': 1, 'at': 'haneda', 'seen': {'haneda': 1}, 'cleared': {'haneda': 1}}))))
-    q.goto(base + '/world/index.html'); q.wait_for_timeout(1800)
-    mb0 = q.evaluate("()=>{var b=document.getElementById('mBack');return b?b.hidden:'none'}")
-    chk('E1 世界マップ(羽田)の「くうこうに もどる」: 28日目をあそぶ日(keep あり)だけ出る。keep なしの同じ日は出ない(今までどおり)', mb is False and mb0 is True, (mb, mb0))
-    q.close(); c.close()
+    # E. 2026-12-22(古い世界マップをなくした): 羽田の「くうこうに もどる」ボタンの代わりに、タイトルの「つづきから」が羽田のページ(tour/)へ直接入る
+    def cont(sv):
+        c = br.new_context(viewport={'width': 430, 'height': 900}); c.add_init_script(INIT)
+        q = c.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160]))
+        q.add_init_script("if(!localStorage.getItem('kanpe-tour-save-v1')){localStorage.setItem('kanpe-tour-save-v1',%s);localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-world-v1',%s)}" % (
+            json.dumps(json.dumps(sv)), json.dumps(json.dumps(dict(tseed('ow', 28, 28, 'day')))), json.dumps(json.dumps({'v': 1, 'at': 'haneda', 'seen': {'haneda': 1}, 'cleared': {'haneda': 1}}))))
+        q.goto(base + '/world/index.html'); q.wait_for_timeout(1200)
+        old = q.evaluate("()=>!!(document.getElementById('mBack')||document.getElementById('sMap'))")
+        q.click('#startBtn'); q.wait_for_timeout(250); q.click('#cCont'); q.wait_for_timeout(400)
+        if q.evaluate("()=>{var e=document.getElementById('sSet');return !!e&&!e.hidden}"): q.click('#setBack')
+        q.wait_for_timeout(1500); u = q.url.replace(base, '').split('?')[0]
+        q.close(); c.close(); return old, u
+    e1, e0 = cont(SV_KEEP), cont(SV_NONE)
+    chk('E1 羽田(28日目): 古い世界マップと「くうこうに もどる」は無く、つづきから で羽田のページ(tour/)へ直接入る(keep あり・なし とも)', e1 == (False, '/tour/') and e0 == (False, '/tour/'), (e1, e0))
     chk('Z ページのエラーなし', not ERR, ERR[:3])
 print('NG:', bad if bad else 'なし')
 sys.exit(1 if bad else 0)

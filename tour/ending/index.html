@@ -3199,10 +3199,16 @@ var TRIP=(function(){
     ・時計は now210()(テストだけ window.__CLK210 でずらせる)。個人情報は持たない。 */
  var TZ210={HND:'Asia/Tokyo',NBO:'Africa/Nairobi',DOH:'Asia/Qatar',RVN:'Europe/Helsinki',ATH:'Europe/Athens',FCO:'Europe/Rome',ZRH:'Europe/Zurich',FRA:'Europe/Berlin',LON:'Europe/London',LIS:'Europe/Lisbon',JFK:'America/New_York',HNL:'Pacific/Honolulu',SYD:'Australia/Sydney',SIN:'Asia/Singapore',BKK:'Asia/Bangkok'};
  /* 必須: その都市の物語のスポット(到着の手続き＋街)。寄り道(英会話カフェ・崖のトランポリン)・ホテルの歌と部屋・再訪は入れない。出発(DEP210)は「出発ゲート」そのもの */
- var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city','doh_hotel_am'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
+ var REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air'],DOH:['doh_arr','doh_city'],RVN:['rvn_arr','rvn_stay','rvn_night'],ATH:['ath_arr','ath_city'],FCO:['rom_arr','rom_city'],
   ZRH:['zur_arr','zur_city'],FRA:['fra_arr','fra_city'],LON:['lon_arr','lon_city'],LIS:['lis_arr','lis_city'],JFK:['nyc_arr','nyc_city'],HNL:['hnl_arr','hnl_city'],SYD:['syd_arr','syd_city'],SIN:['sin_arr','sin_city'],BKK:['bkk_arr','bkk_city']};
  var DEP210={NBO:'nbo_dep',DOH:'doh_dep',RVN:'rvn_dep',ATH:'ath_dep',FCO:'rom_dep',ZRH:'zur_dep',FRA:'fra_dep',LON:'lon_dep',LIS:'lis_dep',JFK:'nyc_dep',HNL:'hnl_dep',SYD:'syd_dep',SIN:'sin_dep',BKK:'bkk_dep'};
- var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k})();
+ /* 2026-12-22夜(キング実機: ドーハで街を全部終えたあと「光る場所がなくなったのに、鍵が開かない」):
+    ドーハの「ホテルの朝」(doh_hotel_am)は、着いた次の朝にしか開かない(MORN215。「Did you sleep well?」と聞かれるため)。これが必須に入っていたので、
+    着いた日に街を全部終えると、行ける必須がなくなったのに出発の鍵も開かず、次の日まで止まって見えた。
+    決まり: 「次の朝にしか開かない場所」は必須に入れない(その都市の街の場所のまま。次の朝に開く寄り道)。街の必須を終えたら、出発の鍵が外れる(24時間の決まりはそのまま)。
+    OPT1222 = 必須ではないが、その都市の街の組として鍵(ほかの都市では閉じる・出発の日は戻れない・次の朝から)を今までどおり受ける組。恒常テスト tests/test_stuck1222.py */
+ var OPT1222={DOH:['doh_hotel_am']};
+ var GCITY={};(function(){var k;for(k in REQ210)REQ210[k].forEach(function(g){GCITY[g]=k});for(k in DEP210)GCITY[DEP210[k]]=k;for(k in OPT1222)OPT1222[k].forEach(function(g){GCITY[g]=k})})();
  /* ====================== タスク214: 到着の手続きの順番 ======================
     キング指摘 2026-12-14「到着直後に街の全スポットが解放されているのはおかしい」。
     ・都市に着いたら、まず到着の手続き(ARRGRP のまとまり=その都市の到着の流れ。入国審査・荷物・税関など。中は今までどおり上から順に開く)を終える。
@@ -3518,7 +3524,7 @@ var TRIP=(function(){
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,bed:bed,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
-  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
@@ -4230,7 +4236,7 @@ function boothPractice(tokens,key){
   listen()});
  act.addEventListener('contextmenu',function(e){e.preventDefault()})}
 function refreshBoothBtn(){}   /* 202: 地図の合宿ボタンは無い */
-$m('worldBtn').addEventListener('click',function(){if(G.view==='map')location.href='../../world/?map=1'});
+$m('worldBtn').addEventListener('click',function(){if(G.view==='map')openWorld1222('../../world/?map=1')});
 $m('boothBack').addEventListener('click',function(){showMap()});
 
 /* ---------- 単語タップ(タスク148): マイクを使わない発話ターン(無声・音声認識なし・マイク拒否)の返し方 ----------
@@ -4405,7 +4411,7 @@ function advance(){
  if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:(D0.rep.who==='Lulu'?sayLulu:sayNpc))(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
- G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());later(PR0?Math.max(W0?1300:2000,1900):W0?1300:2000,G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords)}else npcTurn()})}
+ G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:W0?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0?1300:2000,NX0)}else npcTurn()})}
 function onPass(){
  var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
@@ -4460,7 +4466,8 @@ function intro190On(raw){I190={sid:G.sid,raw:raw}}
 function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}
 var SETICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="#05070f"/><circle cx="15" cy="12" r="2.4" fill="#05070f"/><circle cx="8" cy="17" r="2.4" fill="#05070f"/></svg>';
-function mkWorldBtn(){var b=el('button','setbtn','🌏');b.type='button';b.setAttribute('aria-label','世界マップへ');b.style.fontSize='18px';b.addEventListener('click',function(){location.href='../../world/?map=1'});return b}
+function openWorld1222(u){if(typeof PKMAP!=='undefined'&&PKMAP.open)PKMAP.open({gate:u});else location.href=u}
+function mkWorldBtn(){var b=el('button','setbtn','🌏');b.type='button';b.setAttribute('aria-label','世界マップへ');b.style.fontSize='18px';b.addEventListener('click',function(){openWorld1222('../../world/?map=1')});return b}
 function mkSetBtn(id){var b=id?$m(id):el('button','setbtn');b.type='button';b.setAttribute('aria-label','せってい');b.innerHTML=SETICON+'<span class="setlbl" aria-hidden="true">せってい</span>';b.classList.add('lb');b.addEventListener('click',openSettings);return b}   /* タスク226: 絵の横(下)に「せってい」の文字。読み上げは aria-label の「せってい」1回だけ */
 function viewName(){var v=G.view;if(v==='map')return 'マップ';if(v==='booth')return '羽田空港 発音教室';if(v==='pho')return 'フォニックス';if(v==='scene')return '会話の場面';return ''}
 function sSec(t){var s=el('section','sset');s.appendChild(el('span','stag',t));return s}
@@ -4486,7 +4493,7 @@ function openSettings(){
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
- var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);
+ var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);
  $m('setView').hidden=false;$m('setBack').focus()}
 function closeSettings(){$m('setView').hidden=true;
  if(G.view==='scene'&&G.scene&&!G.scene.hub&&G.cueSil!==undefined&&(G.cueSil!==PREF.silent||G.cueMode!==PREF.mode)&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist')){G.sid++;clearTimers();stopSay();showCue()}}
@@ -5494,10 +5501,13 @@ function frame(ts){
  wbSync();abSync();
  if(G.view==='scene'){var S0=G.scene,an0=S0&&S0.anim,A0=an0&&ANIM[an0.n],p0=an0?t-an0.t0:0;if(speaker&&spX>0)spX=Math.max(0,spX-dt*520);
   if(A0&&A0.tick)A0.tick(p0,S0);
-  if(typeof ARTframe==='function'&&ARTframe(S0,A0,dt)){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}
+  /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */
+  var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}
+  if(af1222){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}
   if(A0&&A0.bg)A0.bg(p0,S0);else if(S0&&S0.ctx&&S0.ctx.bg&&BGS[S0.ctx.bg])BGS[S0.ctx.bg](S0.ctx,S0);else if(S0&&S0.tables){bgInside(S0.pl.id);drawTables(S0.tables,S0.pl.id)}else{bg();drawCrowd()}
   drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}
  requestAnimationFrame(frame)}
+var frame1222=frame;frame=function(ts){var ok=false;try{frame1222(ts);ok=true}catch(e1222){window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('frame',e1222)}catch(e2){}}if(!ok)requestAnimationFrame(frame)};
 window.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});
 /* グアム編の「強化合宿」から来たとき(?camp=1&back=guam): すぐ合宿を始め、終わったらグアムへ戻る */
 
@@ -6792,13 +6802,41 @@ function grow1222Praise(){
   else{var c=[];GROW.praise.forEach(function(p,i){if(p[1]==='L'&&st<2)return;if(g.lp.indexOf(i)<0)c.push(i)});
    if(!c.length)c=GROW.praise.map(function(p,i){return i}).filter(function(i){return i!==g.lp[g.lp.length-1]});
    var k=c[Math.floor(Math.random()*c.length)];g.lp.push(k);while(g.lp.length>10)g.lp.shift();txt=GROW.praise[k][0]}
-  storeSave();spSay=true;sayLulu(txt,.95,G.scene.pitch,function(){spSay=false});return txt}catch(e){return null}}
+  storeSave();return txt}catch(e){return null}}
+/* 2026-12-22夜(キング実機「ルルの最後の一言が、言った瞬間に次の場面へ変わるので何と言ったか分からない」): ルルの一言は、文字を出したまま、声が終わってから少し置いて次へ進む。
+   ・文字: メッセージ枠に「Lulu」の札つきで出したまま(耳学モードでも出す。ルルが言う英文は文字と音を結びつける=087 と同じ)。右下に ▼(賢者の広間のルルの行と同じ印)。
+   ・声: クリアの音(約1.9秒)に重ならないよう、音が鳴りやむころ(GROWHOLD.pre)に言い始める。
+   ・次へ: 声が終わってから GROWHOLD.hold ミリ秒、かつ文字を出してから GROWHOLD.min ミリ秒たったら進む。メッセージ枠か場面の絵をタップしたら、すぐ進む(声は止める)。
+   ・保険: 声の終わりの合図が来ないときは GROWHOLD.max で進む(場面は止まらない)。数字はこの1か所。 */
+var GROWHOLD={pre:1300,hold:1100,min:2600,max:9000,guard:350};
+function grow1222Hold(txt,next){
+ var sid=G.sid,S=G.scene,t0=Date.now(),went=false,tm=0,hint=$m('tapHint'),box=$m('msg'),cvs=[$m('sceneA'),$m('scene')];
+ function off(){clearTimeout(tm);try{box.removeEventListener('click',tap);cvs.forEach(function(c){if(c)c.removeEventListener('click',tap)})}catch(e){}if(hint&&hint.textContent==='▼')hint.textContent=''}
+ function go(){if(went)return;went=true;off();if(G.sid!==sid||G.scene!==S||G.phase!=='clear')return;spSay=false;next()}
+ function tap(){if(Date.now()-t0<GROWHOLD.guard)return;if(G.sid===sid&&G.scene===S&&G.phase==='clear')stopSay();go()}
+ if(hint)hint.textContent='▼';
+ box.addEventListener('click',tap);cvs.forEach(function(c){if(c)c.addEventListener('click',tap)});
+ later(GROWHOLD.pre,function(){if(went)return;spSay=true;
+  sayLulu(txt,.95,S.pitch,function(){spSay=false;if(went||G.sid!==sid)return;later(Math.max(GROWHOLD.hold,GROWHOLD.min-(Date.now()-t0)),go)})});
+ tm=setTimeout(go,GROWHOLD.max)}
 (function(){try{var st=document.createElement('style');st.textContent=
  '.dqbox.feel1222 .dq.koko1222{border-color:#e8b33a;box-shadow:0 0 0 2px rgba(232,179,58,.55),0 0 14px rgba(232,179,58,.75);animation:koko1222 1.6s ease-in-out infinite}'
  +'.dqbox.feel1222 .dq.koko1222 .cur{color:#e8b33a}'
  +'@keyframes koko1222{0%,100%{box-shadow:0 0 0 2px rgba(232,179,58,.45),0 0 8px rgba(232,179,58,.5)}50%{box-shadow:0 0 0 2px rgba(232,179,58,.8),0 0 18px rgba(232,179,58,.95)}}'
  +'@media (prefers-reduced-motion:reduce){.dqbox.feel1222 .dq.koko1222{animation:none}}';
  document.head.appendChild(st)}catch(e){}})();
+/* ===== 2026-12-22夜(キング実機・ドーハ本番「砕けた会話のあとの締めの言葉が不自然」): 会話の最後の、相手の締めの一言 =====
+   前: 最後の番でも、共通の相槌(THANKS: Okay. / Got it. / Understood. / Very well. / Noted. …)から無作為に1つ。
+   後: 最後の番(その番に相手の一言 rep がないとき)は、場面ごとに決めた締め(d.fin。tour-src/fin1222_data.py が人物とキングの最後の台詞から決める)を言う。
+       d.fin が '' の場面は言わない(最後の相手がルル)。d.fin のない場面(その場で作る場面など)は、今までの相槌から硬い一言(FIN_STIFF)だけ外して選ぶ。
+   途中の番の相槌・言い直して通じたときの「Oh, close!」(G.ack)・羽田と窓口の日本語の相槌(ja223)は今までどおり。 */
+var FIN_STIFF=/^(?:got it|understood|very well|noted|certainly)\b/i;
+function fin1222(){
+ try{var S=G.scene,T=S&&S.turns&&S.turns[G.ti];
+  if(!S||G.camp||!T||G.ti!==S.turns.length-1||T.rep||(S.d&&S.d.camp78))return null;
+  var f=S.d&&S.d.fin;if(typeof f==='string')return f;
+  for(var i=0;i<8;i++){var a=pickAck();if(!FIN_STIFF.test(a))return a}
+  return 'Okay.'}catch(e){return null}}
 
 /* ===== 店番イベント(タスク120): 詰まったとき客がゆっくり言い直す／ルルがいない間は客が受ける =====
    台本の各ターンの slow=[1回目の言い直し, 2回目, 3回目の「わかりました」]。slow が無いターン・場面は今までどおり(RETRY の定型)。 */
@@ -7412,7 +7450,7 @@ function e6(){
  if(memo){box.appendChild(el('div','erh')).appendChild(el('b','','Next trip memo'));
   var big=el('div','esk',memo.snd);box.appendChild(big);box.appendChild(el('div','sx',memo.w))}
  panel.appendChild(box);
- var go=el('button','btn sub','Close the album');go.type='button';go.addEventListener('click',function(){location.href='../../world/?map=1'});
+ var go=el('button','btn sub','Close the album');go.type='button';go.addEventListener('click',function(){location.href='../../world/'});
  var row=el('div','row cuerow');row.appendChild(go);panel.appendChild(row);
  endSay('Lulu','lulu',memo?"Next time, let's meet that sound on the road.":'Until the next trip.',null)}
 

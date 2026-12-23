@@ -61,7 +61,23 @@ function grow1222Praise(){
   else{var c=[];GROW.praise.forEach(function(p,i){if(p[1]==='L'&&st<2)return;if(g.lp.indexOf(i)<0)c.push(i)});
    if(!c.length)c=GROW.praise.map(function(p,i){return i}).filter(function(i){return i!==g.lp[g.lp.length-1]});
    var k=c[Math.floor(Math.random()*c.length)];g.lp.push(k);while(g.lp.length>10)g.lp.shift();txt=GROW.praise[k][0]}
-  storeSave();spSay=true;sayLulu(txt,.95,G.scene.pitch,function(){spSay=false});return txt}catch(e){return null}}
+  storeSave();return txt}catch(e){return null}}
+/* 2026-12-22夜(キング実機「ルルの最後の一言が、言った瞬間に次の場面へ変わるので何と言ったか分からない」): ルルの一言は、文字を出したまま、声が終わってから少し置いて次へ進む。
+   ・文字: メッセージ枠に「Lulu」の札つきで出したまま(耳学モードでも出す。ルルが言う英文は文字と音を結びつける=087 と同じ)。右下に ▼(賢者の広間のルルの行と同じ印)。
+   ・声: クリアの音(約1.9秒)に重ならないよう、音が鳴りやむころ(GROWHOLD.pre)に言い始める。
+   ・次へ: 声が終わってから GROWHOLD.hold ミリ秒、かつ文字を出してから GROWHOLD.min ミリ秒たったら進む。メッセージ枠か場面の絵をタップしたら、すぐ進む(声は止める)。
+   ・保険: 声の終わりの合図が来ないときは GROWHOLD.max で進む(場面は止まらない)。数字はこの1か所。 */
+var GROWHOLD={pre:1300,hold:1100,min:2600,max:9000,guard:350};
+function grow1222Hold(txt,next){
+ var sid=G.sid,S=G.scene,t0=Date.now(),went=false,tm=0,hint=$m('tapHint'),box=$m('msg'),cvs=[$m('sceneA'),$m('scene')];
+ function off(){clearTimeout(tm);try{box.removeEventListener('click',tap);cvs.forEach(function(c){if(c)c.removeEventListener('click',tap)})}catch(e){}if(hint&&hint.textContent==='▼')hint.textContent=''}
+ function go(){if(went)return;went=true;off();if(G.sid!==sid||G.scene!==S||G.phase!=='clear')return;spSay=false;next()}
+ function tap(){if(Date.now()-t0<GROWHOLD.guard)return;if(G.sid===sid&&G.scene===S&&G.phase==='clear')stopSay();go()}
+ if(hint)hint.textContent='▼';
+ box.addEventListener('click',tap);cvs.forEach(function(c){if(c)c.addEventListener('click',tap)});
+ later(GROWHOLD.pre,function(){if(went)return;spSay=true;
+  sayLulu(txt,.95,S.pitch,function(){spSay=false;if(went||G.sid!==sid)return;later(Math.max(GROWHOLD.hold,GROWHOLD.min-(Date.now()-t0)),go)})});
+ tm=setTimeout(go,GROWHOLD.max)}
 (function(){try{var st=document.createElement('style');st.textContent=
  '.dqbox.feel1222 .dq.koko1222{border-color:#e8b33a;box-shadow:0 0 0 2px rgba(232,179,58,.55),0 0 14px rgba(232,179,58,.75);animation:koko1222 1.6s ease-in-out infinite}'
  +'.dqbox.feel1222 .dq.koko1222 .cur{color:#e8b33a}'

@@ -67,7 +67,8 @@ var STALK=(function(){
  /* ---------- 2. 地図の場所に2回目以降に来たとき: まだ見ていない再訪の会話があれば、聞かずにそのまま入る(キング 2026-12-22) ---------- */
  function place(pl){
   try{
-   if(!pl||!pl.v||!pl.v.length||pl.hub||pl.school||window.__STALK_OFF||G.view!=='map')return false;
+   if(!pl||!pl.v||!pl.v.length||pl.school||window.__STALK_OFF||G.view!=='map')return false;
+   if(pl.hub&&!(pl.menu&&pl.menu.every(function(m){return save.seen&&save.seen[m[1]]})))return false;   /* 2026-12-23: ▶で選ぶ場所(タクシーか地下鉄か)は、選択肢を全部やったあとの再訪で出す */
    var code=here(),c=D.c[code];if(!c||!c.rv)return false;
    var list=c.rv[pl.id];if(!list)return false;
    var seen=0;pl.v.forEach(function(v){seen+=(save.seen&&save.seen[v])||0});if(seen<1)return false;   /* 1回目は今の本編のまま */
