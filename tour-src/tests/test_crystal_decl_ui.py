@@ -34,6 +34,14 @@ chk('max-height:calc(100% - 12px);overflow-y:auto' in src, 'G 枠の高さは画
 cap = re.search(r'CAP=(\d+)', src)
 chk(bool(cap) and int(cap.group(1)) == 25000 and '25秒' in rule, 'D 自動停止25000ms と文言の25秒が一致')
 chk('RULE_JP' in page and rule in page, 'E 生成ページに同じ文言が入っている')
+# 2026-12-23 キング「おすすめどおり」: 水晶の日本語の文は差しかえ口(window_data.CRYS_JP_TEXT・CRYS_LU)の文。画面のルールは「上の文」、ルルの説明は CRYS_LU
+import json, sys as _s; _s.path.insert(0, os.path.join(ROOT, 'tour-src')); _s.dont_write_bytecode = True
+import window_data as WD
+if WD.CRYS_JP_TEXT:
+    m2 = re.search(r"if\(JPT&&JPT.length\)RULE_JP='([^']*)'", src); rule2 = m2.group(1) if m2 else ''
+    chk('上の文を読んで' in rule2 and '25秒' in rule2 and '「● 声を のこす」' in rule2, 'H 差しかえ口の文のときのルールは「上の文を読んでね」(5文と言わない)', rule2)
+    chk('var JPT=' + json.dumps(WD.CRYS_JP_TEXT, ensure_ascii=False) + ',LUT=' + json.dumps(WD.CRYS_LU, ensure_ascii=False) + ';' in page, 'H 生成ページに確定の文とルルの合いの手が入っている')
+    rule = rule2
 css = re.search(r"\.crys ol\.decl li\{[^}]*\}", src)
 chk(bool(css), 'C 宣言の5文用の大きい字のCSSがある')
 if css:
@@ -51,6 +59,7 @@ else:
     jp = re.search(r'DECL_SENT_JP = (\[.*?\])', rd('tour-src/window_data.py'), re.S)
     import ast
     allj = ast.literal_eval(jp.group(1)); five = [allj[i] for i in (0, 1, 6, 7, 8)]
+    if WD.CRYS_JP_TEXT: five = list(WD.CRYS_JP_TEXT)   # 2026-12-23: 画面に並ぶのは差しかえ口の文
     html = ('<meta charset=utf-8><meta name=viewport content="width=360"><style>body{margin:0;width:360px;font-family:sans-serif}' + sty + '</style>'
             '<div class=crys><ol class=decl>' + ''.join('<li>%s</li>' % t for t in five) + '</ol><p class=rule>' + rule + '</p></div>'
             '<script>var l=document.querySelector(".crys ol.decl li"),c=document.querySelector(".crys");'

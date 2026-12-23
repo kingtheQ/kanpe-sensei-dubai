@@ -66,8 +66,11 @@ ok('D 同じ線の背景の人(%d組)も頭がキングの 1.00〜1.10 倍' % le
 for c, (lo, hi) in RNG.items():
     bad = sorted({(p['scene'], p['npc'], p['r']) for p in T if p['cls'] == c and not (lo - EPS <= p['r'] <= hi + EPS)})
     ok('E %s の人は頭がキングの %.2f〜%.2f 倍' % (c, lo, hi), not bad, bad[:8])
-big = sorted({(p['scene'], p['npc'], round(p['kh'] * p['r'])) for p in T if p['cls'] == 'counter' and p['kh'] * p['r'] > 122 * max(1, p['kh'] / 140.5)})   # タスク253: 背景に合わせてキングを大きくした背景では、上限もその倍率だけ上げる(キングの頭 140.5px のとき 120px)
-ok('F カウンター・窓口の向こうの人の頭は 120px 以下(Safaricom の店員のような「奥なのに大きい頭」の再発防止)', not big, big[:8])
+# 2026-12-23(キング実機・ドーハ入国審査「窓口の人はこびと」): 到着の入国審査の窓口の係官は、頭をキングの頭の 0.9〜1.1 倍にする(art.js の ART1223。test_arrsize1223 が見張る)。
+#   → 到着の窓口・カウンターの絵(ドーハ dimmig/dimmig2=同じ絵を使う出国審査も・アテネ athimm1/athimm2・SIM 売り場 dsim/simshop)だけ、上限を「120px」から「キングの頭の 1.1 倍」に変える。ほかの場面の 120px はそのまま
+BOOTH1223 = {'dimmig', 'dimmig2', 'athimm1', 'athimm2', 'dsim', 'simshop'}   # dsim・simshop = 到着の SIM 売り場(カウンターの向こうの店員と、奥に立つ背景の人)
+big = sorted({(p['scene'], p['npc'], round(p['kh'] * p['r'])) for p in T if p['cls'] == 'counter' and (p['r'] > 1.1 + EPS if M[p['scene']]['cfg'].get('id') in BOOTH1223 else p['kh'] * p['r'] > 122 * max(1, p['kh'] / 140.5))})   # タスク253: 背景に合わせてキングを大きくした背景では、上限もその倍率だけ上げる(キングの頭 140.5px のとき 120px)
+ok('F カウンター・窓口の向こうの人の頭は 120px 以下(Safaricom の店員のような「奥なのに大きい頭」の再発防止。到着の入国審査の窓口はキングの頭の 1.1 倍以下)', not big, big[:8])
 order = []
 by = {}
 for p in T: by.setdefault(p['scene'], []).append(p)

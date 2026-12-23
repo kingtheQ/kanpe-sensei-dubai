@@ -66,7 +66,10 @@ except Exception:
 chk(not d.get('err'), 'harness が最後まで動く', d.get('err', ''))
 # A: 宣言を残す場面(点検モード・夢の中で使う)
 chk(d.get('ageAsk'), 'A はじめに 16さい以上か聞く')
-chk(d.get('paperJP') and d.get('paperN') == 5, 'A 日本語の宣言5文(1・2・7・8・9文目)を紙に出す')
+sys.path.insert(0, os.path.join(ROOT, 'tour-src')); sys.dont_write_bytecode = True
+import window_data as _WD   # 2026-12-23 キング「おすすめどおり」: 紙に出すのは差しかえ口(CRYS_JP_TEXT)の文。null なら宣言Aの5文
+_NJP = len(_WD.CRYS_JP_TEXT) if _WD.CRYS_JP_TEXT else 5
+chk(d.get('paperJP') and d.get('paperN') == _NJP, 'A 水晶の日本語の文(確定の%d行・差しかえ口が null なら宣言Aの5文)を紙に出す' % _NJP)
 chk(d.get('noBadWords'), 'A 画面に「録音」「テスト」「測定」を出さない')
 chk(d.get('recShows') and d.get('canListen'), 'A 押して話す → 止める → ▶ きく')
 chk(d.get('jaSaved') and d.get('next1') == 1 and d.get('jd') == 1, 'A 日本語の声を端末に残す')

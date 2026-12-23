@@ -114,6 +114,8 @@ var CRYS=(function(){
   flat:{rec:1,st:1.15,lab:'抑揚がない',say:'上げ下げをつけよう。日本語の5文を、気持ちをこめて読み直してね。',tip:'大げさなくらい、声の高さを上げ下げして。大事なことばは強く。',chg:function(u){return '声のもとを、気持ちをこめて読み直します。手本をのばす量を '+u.st+'倍 → 1.15倍 にへらします(読んだときの上げ下げを残すため)。'}},
   fast:{pace:130,lab:'はやすぎる',say:'ゆっくりにしよう。声のもとはそのままで、話す速さを下げるね。',chg:function(u){return '話す速さの目安を 毎分'+u.pace+'語 → 130語 に下げます。'}},
   slow:{pace:170,st:1,lab:'おそすぎる',say:'少し速くしよう。声のもとはそのままで、のばさずに作るね。',chg:function(u){return '手本をのばすのをやめます('+u.st+'倍 → 1倍)。話す速さの目安は 毎分'+u.pace+'語 → 170語。'}}};
+ /* 2026-12-23 キング「おすすめどおり」: 日本語の録音の文が差しかえ口(CRYS_JP_TEXT)の文になったので、作り直しの説明の「日本語の5文」は「日本語の文」と言う(差しかえ口が null なら今までどおり) */
+ if(JPT&&JPT.length){['voice','flat'].forEach(function(k){REMK[k].say=REMK[k].say.replace('日本語の5文','日本語の文')});(function(c0){REMK.voice.chg=function(u){return c0(u).replace('日本語の5文','日本語の文')}})(REMK.voice.chg)}
  function cnt(){var s=st();return s.n||(HAS.fut?1:0)}
  function pend(){var r=st().rm;return !!(r&&!r.ok)}
  function tune(){var u=st().tune||{};return {st:u.st||STRETCH_T,pace:u.pace||PACE_T}}
