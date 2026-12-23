@@ -39,7 +39,7 @@ chk('1 差替9件・寄り道10件の台本がある', all(i in D for i in NEW) 
 import subprocess, shutil
 html_s = rd('tour/singapore/index.html')
 apt = [x['id'] for x in data.D if x['id'].startswith('sin_x_apt_')]
-chk('1 空港イベント4件を入れると40件で、ほかの増量した都市と同じ', len(ids) + len(apt) == 40, (len(ids), len(apt)))
+chk('1 空港イベント6件を入れると42件(4件+2026-12-23 再訪と寄り道で丸の会話を2件足した)', len(ids) + len(apt) == 42, (len(ids), len(apt)))
 
 # ---- 2・3 ----
 trip = rd('tour-src/trip.js')
@@ -130,7 +130,7 @@ chk('6 穴場: カトンの色とりどりの家(人が住んでいるので道�
 chk('6 空港(到着の再訪=旅行カウンター・出発の寄り道=蝶の庭と滝)。背景は空港の絵', D['sin_arr_tickets']['bg'] == 'sgmrt' and D['sin_x_dep_butterfly']['bg'] == 'sgboard' and D['sin_x_dep_jewel']['bg'] == 'sgcheck')
 import apt_data
 ap = dict((p['id'], p) for p in apt_data.city('sin').PLACES)
-chk('6 チャンギの滝は出発の側(空港イベントの滝の場面も sinapt2=出発へ。荷物を預けてから滝)', ap['sinapt2']['side'] == 'dep' and ap['sinapt2']['v'] == ['sin_x_apt_checkin', 'sin_x_apt_vortex'] and 'sin_x_apt_vortex' not in ap['sinapt1']['v'])
+chk('6 チャンギの滝は出発の側(空港イベントの滝の場面も sinapt2=出発へ。荷物を預けてから滝)', ap['sinapt2']['side'] == 'dep' and ap['sinapt2']['v'][:2] == ['sin_x_apt_checkin', 'sin_x_apt_vortex'] and ap['sinapt2']['v'][2:] == ['sin_x_apt_checkin2'] and 'sin_x_apt_vortex' not in ap['sinapt1']['v'])
 ALC = r'\b(beer|ale|lager|pint|wine|cider|gin|cocktail|whisky|whiskey|vodka|rum|champagne|martini|sling)\b'
 kl = ' '.join(' '.join(king(D[i])) for i in NEW).lower()
 chk('6 キングはお酒を頼まない', not re.search(ALC, kl), re.findall(ALC, kl)[:3])

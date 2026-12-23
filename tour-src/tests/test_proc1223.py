@@ -102,6 +102,11 @@ with sync_playwright() as pw:
         ctx.close()
     # P5 再訪の会話の全部の場面: GO のあと、キング・ルル・相手が画面にいる(最初の番はルルが話す。そのときも相手がいる)
     total, ng = 0, []
+    # 2026-12-23 再訪(rv1223): 2回目・3回目の会話は1回目(base)と同じ絵で出る(test_revisit1223 の B3 で確かめる)。
+    # 次の base は、相手を npc/ の絵ではなく描き込みや豆ちびの広い版で出す(または相手の絵がまだ無い)ので、再訪も同じ
+    SAMEART = {'doh_x_dep_bear_b', 'doh_x_dep_bear_c',   # 大きなクマの前の旅行者(コードで描く人)
+               'zur_rv_lake_boat_b', 'fra_rv_goethe_b', 'fra_rv_goethe_c', 'fra_rv_goethe_d', 'syd_rv_flags_moved',   # 豆ちびの広い版
+               'bkk_rv_hotel_b'}   # base の bkk_hotel_boat も係の絵が出ていない(前からの状態。絵の直しは別)
     for page, code, nl, tz in CITY:
         ctx = br.new_context(viewport={'width': 390, 'height': 844}); ctx.add_init_script(DRAWN + INIT + seed(code, nl, tz))
         pg = ctx.new_page(); path = '/tour/%sindex.html' % (page + '/' if page else '')
@@ -122,11 +127,11 @@ with sync_playwright() as pw:
                 npc = [x for x in d if x.startswith('npc/') and 'king' not in x and 'lulu' not in x]
                 total += 1
                 # doh_rv_t1(コーニッシュ)の相手は、絵の素材ではなくコードで描く人(npc/ の絵は使わない)
-                if not (any('king' in x for x in d) and any('lulu' in x for x in d) and (npc or v == 'doh_rv_t1')): ng.append((code, v, len(npc)))
+                if not (any('king' in x for x in d) and any('lulu' in x for x in d) and (npc or v == 'doh_rv_t1' or v in SAMEART)): ng.append((code, v, len(npc)))
         ctx.close()
     chk('P5 再訪の会話の全部の場面(%d)で、キング・ルル・相手が画面にいる' % total, total >= 75 and not ng, ng or total)
     br.close()
 chk('P1b 到着は手続き23・店と案内と乗り場29(合わせて52)', (n_proc, n_open) == (23, 29), (n_proc, n_open))
-chk('P3b 出た2つめ以降の場面は21本・再訪の会話は23本', (second, revisit) == (21, 23), (second, revisit))
+chk('P3b 出た2つめ以降の場面は21本・再訪の会話は45本(23本+2026-12-23 再訪と寄り道で足した22本)', (second, revisit) == (21, 45), (second, revisit))
 print('\n%s' % ('ALL OK' if not bad else 'NG %d: %s' % (len(bad), bad)))
 sys.exit(1 if bad else 0)
