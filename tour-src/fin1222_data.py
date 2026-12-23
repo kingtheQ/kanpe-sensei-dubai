@@ -143,6 +143,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -314,6 +315,38 @@ CHAR1223 = {
     'fra_x_main_tower_ticket': 'You should be.',
     'fra_x_museum_embankment': 'Enjoy your visit.',
     'fra_x_roemer_square': 'Correct. Well done.',
+    # ---- ロンドン ----
+    'lon_arr1': 'Off you go.',
+    'lon_tube1': 'Mind the gap.',
+    'lon_info1': 'Safe travels.',
+    'lon_luggage1': "Don't lose it.",
+    'lon_cafe1': 'Enjoy the show.',
+    'lon_shop1': 'There you go.',
+    'lon_hotel1': 'Very good.',
+    'lon_dep_board1': 'Safe flight.',
+    'lon_dep_ticket1': 'Enjoy Lisbon.',
+    'lon_dep_gate1': 'Next, please.',
+    'lon_tube_lost': 'Anytime, love.',
+    'lon_info_rain': 'Mind the puddles.',
+    'lon_fish_chips': 'Told you. Cheers.',
+    'lon_pub_order': 'Grab it, quick.',
+    'lon_kebab': 'Enjoy, mate.',
+    'lon_borough_cheese': 'Come back soon.',
+    'lon_leadenhall': 'Not too many.',
+    'lon_hotel_breakfast': "That's the idea.",
+    'lon_hotel_checkout': 'Our pleasure.',
+    'lon_x_museum_ticket': 'Have fun.',
+    'lon_x_museum_lost': 'Happy exploring.',
+    'lon_x_big_ben': 'Tell your friends.',
+    'lon_x_tower_ravens': 'Wise choice.',
+    'lon_x_tower_bridge': 'Bye now.',
+    'lon_x_taxi': 'Cheers, then.',
+    'lon_x_afternoon_tea': 'So do we.',
+    'lon_x_hotel_night_tea': "It's no trouble.",
+    'lon_x_apt_trains': 'Cheers, bye.',
+    'lon_x_apt_express': 'Cheers.',
+    'lon_x_apt_layover': 'Watch the clock.',
+    'lon_x_apt_final': 'Go, go.',
 }
 EXPLICIT.update(CHAR1223)
 

@@ -95,6 +95,26 @@
 "frankfurt",
 "fra_arr1",
 "You've just arrived from Zurich, yes?"
+],
+[
+"london",
+"lon_arr1",
+"This is London St Pancras. Mind the gap as you step off, and keep moving, please."
+],
+[
+"london",
+"lon_x_museum_lost",
+"Excuse me. Can I help? That's the third time you've walked past me."
+],
+[
+"london",
+"lon_x_big_ben",
+"Beautiful, isn't it? Most visitors call the tower Big Ben. Most visitors are wrong."
+],
+[
+"london",
+"lon_fish_chips",
+"Right, who's next? What can I get you?"
 ]
 ]
 }
