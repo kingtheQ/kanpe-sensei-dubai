@@ -746,6 +746,8 @@
   "test_stuck1222.py": {
    "sec": 100.0
   },
-  "test_proc1223.py": 300
+  "test_proc1223.py": {
+   "sec": 300.0
+  }
  }
 }
