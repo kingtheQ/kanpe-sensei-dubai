@@ -26,13 +26,18 @@ var PKMAP=(function(){
  /* 旅の順番: [{code,id,n,lon,lat,tr(乗り継ぎ),last(羽田に帰る)}] と、区間ごとの着いた印 */
  function route(){var L=TRIP.LEGS[tk()]||[],out=[],st=null;try{st=TRIP.state()}catch(e){}
   var lg=(st&&Array.isArray(st.legs))?st.legs:[];
-  function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:!!TRANSIT[c],last:i===L.length}}
+  /* 1224: 旅の途中で2回通る空港(oneworld のドーハ・リマ)は、次の便までに旅の表(ROWS)にその都市の日がなければ「乗り継ぎ」。ドーハは 1回目=乗り継ぎ・2回目=滞在 */
+  var cnt={};L.forEach(function(l){cnt[l[1]]=(cnt[l[1]]||0)+1});
+  function pass(c,i){if(!(cnt[c]>1)||i<1||i>=L.length)return false;var R=(TRIP.ROWS&&TRIP.ROWS[tk()])||[],a=L[i-1][3],b=L[i][3];return !R.some(function(r){return r[1]===c&&r[0]>a&&r[0]<=b})}
+  function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:!!TRANSIT[c]||pass(c,i),ps:pass(c,i),last:i===L.length}}
   if(L.length)out.push(stop(L[0][0],0));
   L.forEach(function(l,i){out.push(stop(l[1],i+1))});
   var landed=L.map(function(l,i){var g=lg.filter(function(x){return x&&x.i===i})[0];return !!(g&&g.l)});
   var dm=demo();if(dm>=0)landed=L.map(function(l,i){return i<dm});
   return {s:out,landed:landed}}
  /* 点検モードだけの見本(?check=1&pkdemo=N): 保存を変えずに「N区間 着いた・その都市まで済み・いまはN番目の都市」で描く(スクリーンショット用) */
+ /* 1224: いまの都市は、旅の途中なら旅の記録(着いた区間の印)から決める。旅の外は今までどおり世界マップの保存 */
+ function hereId(){try{if(window.__CHK||!TRIP.exists()||!TRIP.inTrip())return '';var a=TRIP.AIRP[TRIP.here()];return (a&&a.id)||''}catch(e){return ''}}
  function demo(){try{if(!window.__CHK)return -1;var m=/[?&]pkdemo=(\d{1,2})/.exec(location.search);return m?Math.min(16,+m[1]):-1}catch(e){return -1}}
  function px(lon){var x=lon;if(x<X0)x+=360;return x}
  function NSv(t,a,p){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
@@ -78,7 +83,7 @@ var PKMAP=(function(){
  /* ---------- 世界マップ ---------- */
  function close(){songOff(false);if(OV){try{OV.parentNode.removeChild(OV)}catch(e){}}OV=null;sync()}
  function draw(atId){
-  var R=route(),w=W(),at=atId||w.at||'',cl=w.cleared&&typeof w.cleared==='object'?w.cleared:{};
+  var R=route(),w=W(),at=atId||hereId()||w.at||'',cl=w.cleared&&typeof w.cleared==='object'?w.cleared:{};
   var dm=demo();if(dm>=0){cl={};R.s.forEach(function(p,i){if(i<dm&&i>0)cl[p.id]=1});at=(R.s[dm]||{}).id||at;if(R.s[dm]&&R.s[dm].tr)at=(R.s[dm+1]||{}).id||at}
   var s=NSv('svg',{viewBox:X0+' '+Y0+' '+VW+' '+VH,role:'img','aria-label':'世界一周のルート',preserveAspectRatio:'xMidYMid meet'});
   /* 海の目安の線(経度30度・緯度30度ごと) */
@@ -101,7 +106,7 @@ var PKMAP=(function(){
   [[X0+VW-1.5,-54,'end','ヨーロッパへ ▶'],[X0+1.5,-26,'start','◀ アメリカへ']].forEach(function(e){var t=NSv('text',{x:e[0],y:e[1],'font-size':3.6,'text-anchor':e[2],fill:'#e8f0fa',stroke:'#1d2a4d','stroke-width':.9,'paint-order':'stroke','class':'pkm-edge'},s);t.textContent=e[3]});
   /* 都市 */
   var cg=NSv('g',{},s),nowXY=null,seen={};
-  S2.forEach(function(p,i){if(seen[p.code]&&!p.last)return;var x=px(p.lon),y=-p.lat,id=p.id;
+  S2.forEach(function(p,i){if(p.ps||(seen[p.code]&&!p.last))return;var x=px(p.lon),y=-p.lat,id=p.id;   /* 2回通る空港の乗り継ぎの回は、滞在の回の丸と同じ所なので描かない */
    if(p.last)return;   /* 帰りの羽田は はじめの羽田と同じ点 */
    seen[p.code]=1;
    if(p.tr){NSv('circle',{cx:x,cy:y,r:.9,fill:'#ffffff',stroke:'#1d2a4d','stroke-width':.3},cg);return}
@@ -129,7 +134,7 @@ var PKMAP=(function(){
   [['#ffd23f','いま いる都市(黄色い輪)'],['#d23a2e','赤いスタンプ = 済んだ都市'],['#ffffff','点線 = これからの道']].forEach(function(r){var sp=el('span');var i=el('i');i.style.background=r[0];i.style.border='1px solid #1d2a4d';sp.appendChild(i);sp.appendChild(document.createTextNode(r[1]));k.appendChild(sp)});
   b.appendChild(k);
   var ul=el('ol','pkmlist'),num=0,seen2={};
-  D.R.s.forEach(function(p){if(seen2[p.code]&&!p.last)return;seen2[p.code]=1;var li=el('li');
+  D.R.s.forEach(function(p){if(!p.ps&&seen2[p.code]&&!p.last)return;if(!p.ps)seen2[p.code]=1;var li=el('li');   /* 1224: 2回通る空港は、乗り継ぎの回も滞在の回も出す */
    if(p.tr){li.className='tr';li.textContent='(乗り継ぎ '+p.n+')';ul.appendChild(li);return}
    num++;var done=p.code!=='HND'&&!!D.cl[p.id],now=!p.last&&D.at===p.id;
    li.className=(done?'done':'')+(now?' now':'');li.textContent=num+' '+p.n+(p.last?'(ゴール)':p.code==='HND'?'(スタート)':'')+(now?' ← いま':done?' 済':'');ul.appendChild(li)});
