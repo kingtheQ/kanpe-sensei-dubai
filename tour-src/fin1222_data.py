@@ -145,6 +145,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -382,6 +383,35 @@ CHAR1223 = {
     'lis_dep_exit1': 'Goodbye. Next, please.',
     'lis_dep_gate1': 'Come back soon.',
     'lis_x_apt_gate': 'Bye now.',
+    # ---- ニューヨーク ----
+    'nyc_immig1': 'You too.',
+    'nyc_bag1': 'Smart. Go ahead.',
+    'nyc_customs1': 'Next, please.',
+    'nyc_taxi1': 'Take care. Next!',
+    'nyc_cafe1': 'Coming right up.',
+    'nyc_shop1': "Who doesn't? Bye!",
+    'nyc_hotel1': 'Enjoy your stay.',
+    'nyc_dep_board1': 'Easy, right?',
+    'nyc_dep_ticket1': 'Good. Next, please.',
+    'nyc_dep_gate1': 'Anytime. Next!',
+    'nyc_taxi_ride': "That's New York.",
+    'nyc_bagel': 'Next!',
+    'nyc_pizza': 'Best in town.',
+    'nyc_hotel_edison': 'Everybody does.',
+    'nyc_hotel_breakfast': 'Anytime, folks.',
+    'nyc_hotel_checkout': 'Lucky you. Aloha!',
+    'nyc_x_aladdin_win': 'Have a blast.',
+    'nyc_x_gospel': "That's the spirit.",
+    'nyc_x_library_pooh': 'It sure is.',
+    'nyc_x_liberty_ferry': 'Every single time.',
+    'nyc_x_liberty_island': 'Nobody does.',
+    'nyc_x_brooklyn_bridge': 'Enjoy the walk.',
+    'nyc_x_arr_welcome': "That's my job.",
+    'nyc_x_dep_group': 'Aloha. Enjoy Hawaii.',
+    'nyc_x_apt_airtrain': 'See ya.',
+    'nyc_x_apt_subway': 'Bye now.',
+    'nyc_x_apt_terminal': 'Take care.',
+    'nyc_x_apt_fast': 'Bye! Next!',
 }
 EXPLICIT.update(CHAR1223)
 
