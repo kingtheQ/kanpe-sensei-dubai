@@ -142,6 +142,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -279,6 +280,40 @@ CHAR1223 = {
     'zur_x_apt_wifi': 'Ade!',
     'zur_x_apt_train': 'Enjoy Zurich.',
     'zur_x_apt_gate': 'Bitte schön.',
+    # ---- フランクフルト ----
+    'fra_arr1': 'Enjoy Frankfurt.',
+    'fra_bakery1': 'You too. Bye.',
+    'fra_bakery_2': "Enjoy. It's warm.",
+    'fra_cafe1': 'Two. Coming up.',
+    'fra_dep_board1': "That's my job.",
+    'fra_dep_ticket1': 'Good. Safe travels.',
+    'fra_dep_train1': "You're welcome.",
+    'fra_hotel1': 'Sleep well.',
+    'fra_hotel_breakfast': 'It is. Enjoy.',
+    'fra_hotel_checkout': 'Goodbye. Remember: Brussels.',
+    'fra_info1': 'It should be.',
+    'fra_kleinmarkt_1': 'Come back soon.',
+    'fra_kleinmarkt_cheese': 'Good. Enjoy it.',
+    'fra_kleinmarkt_wurst': 'Hot. Careful.',
+    'fra_sachs_apple': 'Take your time.',
+    'fra_sachs_bill': 'Good night. Tschüss.',
+    'fra_sachs_gruene': 'Enjoy. Seven herbs.',
+    'fra_sachs_neighbor': 'Cheers. Come back.',
+    'fra_shop1': 'Enjoy the gift.',
+    'fra_tram1': 'No problem.',
+    'fra_tram_lost': "It's nothing.",
+    'fra_tram_ticket': 'My turn now.',
+    'fra_x_apt_esim': 'Bitte schön.',
+    'fra_x_apt_platform': 'Go, go. Bye.',
+    'fra_x_apt_skyline': 'Bitte. Goodbye.',
+    'fra_x_apt_stations': "You're welcome.",
+    'fra_x_eisernersteg': 'Enjoy the walk.',
+    'fra_x_goethe_house': 'Thank you. Enjoy.',
+    'fra_x_hotel_night_skyline': 'Sleep well.',
+    'fra_x_main_tower_deck': 'Great. Thank you.',
+    'fra_x_main_tower_ticket': 'You should be.',
+    'fra_x_museum_embankment': 'Enjoy your visit.',
+    'fra_x_roemer_square': 'Correct. Well done.',
 }
 EXPLICIT.update(CHAR1223)
 
