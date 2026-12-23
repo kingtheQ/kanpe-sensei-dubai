@@ -38,7 +38,7 @@ D = dict((d['id'], d) for d in data.D)
 JP = re.compile(r'[぀-ヿ一-鿿]')
 
 chk('15都市', sorted(C.WORDS) == sorted(C.CODES) == sorted(CODES15) and len(C.CODES) == 15)
-chk('各都市15語以内(足りない都市は報告書に書いてある)', all(1 <= len(C.WORDS[c]) <= 15 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
+chk('各都市60語以内(2026-12-23 に増やした。足りない都市は報告書 words1223-report-v1.md。tests/test_words1223.py)', all(1 <= len(C.WORDS[c]) <= 60 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
 kat = [(c, w) for c in C.CODES for (w, _e, _f) in C.WORDS[c] if w in KW or lemma(w) in KW or w + 's' in KW]
 chk('カタカナ語・和製英語の除外リスト(katakana_words.py)の語が、1語も入っていない', not kat, kat)
 
@@ -51,11 +51,11 @@ for (code, _pg, _en, pre) in C.CITY:
         counts[(code, w)] = len(re.findall(r'\b%s\b' % re.escape(w.lower()), blobs[code]))
 allc = [(c, w) for c in C.CODES for (w, _e, _f) in C.WORDS[c] if counts[(c, w)] < 1 and w not in C.THEME.get(c, [])]
 chk('全語、その都市の台詞にそのままの形で1回以上出てくる(2026-12-20: 台詞で足りない分は、その都市に合う語 THEME。THEME 以外はこれまでどおり台詞に出る)', not allc, allc)
-chk('2026-12-20 全15都市がちょうど15語(キング「都市ごとに15語」)', all(len(C.WORDS[c]) == 15 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
+chk('2026-12-20 全15都市が15語以上(2026-12-23 キング「欲張って60枚ぐらい/都市」で増やした)', all(len(C.WORDS[c]) >= 15 for c in C.CODES), dict((c, len(C.WORDS[c])) for c in C.CODES))
 chk('2026-12-20 THEME の語はその都市の語の中にある', all(w in [x[0] for x in C.WORDS[c]] for c in C.THEME for w in C.THEME[c]))
 chk('2026-12-20 1回のレッスンは5語(行くたびに入れかわる・cafe242.js lesPick)', C.LESSON_N == 5 and C.payload('tour')['ln'] == 5)
 JS = open(os.path.join(SRC, 'cafe242.js'), encoding='utf-8').read()
-chk('2026-12-20 レッスンは lesPick で語を選ぶ(出た回数の少ない語から・端末に kanpe-les1220-v1)', 'lesPick(codeOf(S.vid),turnsOf(c.les))' in JS and "'kanpe-les1220-v1'" in JS)
+chk('2026-12-20 レッスンは lesPick で語を選ぶ(まだ見ていない語から・端末に kanpe-les1223-v1(2026-12-23 から語ごと))', 'lesPick(codeOf(S.vid),turnsOf(c.les))' in JS and "'kanpe-les1223-v1'" in JS)
 
 # ダブり(足した語)
 seen = collections.defaultdict(list)
@@ -70,7 +70,7 @@ chk('同じ都市の語はぜんぶ違う語', not inner, inner)
 # 絵・形
 chk('仮の絵(絵文字)がぜんぶある', all(e and not re.match(r'^[A-Za-z0-9 ]+$', e) for c in C.CODES for (_w, e, _f) in C.WORDS[c]))
 chk('形は a / an / pl / mass のどれか', all(f in ('a', 'an', 'pl', 'mass') for c in C.CODES for (_w, _e, f) in C.WORDS[c]))
-vow = lambda w: w[0] in 'aeiou' and not w.startswith('uni')  # unicycle は「ユ」の音なので a
+vow = lambda w: (w[0] in 'aeiou' and not w.startswith('uni')) or w.startswith('hour')  # unicycle は「ユ」の音なので a・hourglass は h を読まないので an
 art = [(c, w, f) for c in C.CODES for (w, _e, f) in C.WORDS[c] if (f == 'an') != (f in ('a', 'an') and vow(w))]
 chk('a / an が語の頭の音と合っている(足した語)', not art, art)
 chk('語は英字とスペースだけ(日本語・数字なし)', all(re.match(r'^[a-z ]+$', w) for c in C.CODES for (w, _e, _f) in C.WORDS[c]))
