@@ -8,6 +8,10 @@
   "ath": {
    "date": "2026-12-23",
    "report": "docs/pm/deliverables/char-rollout-ath-v1.md"
+  },
+  "rom": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-rom-v1.md"
   }
  }
 }
