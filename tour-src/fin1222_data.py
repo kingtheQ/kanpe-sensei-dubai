@@ -150,6 +150,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -485,6 +486,34 @@ CHAR1223 = {
     'bkk_x_apt_gate': 'Sawasdee krap.',
     'bkk_x_apt_luggage': 'Have fun!',
     'bkk_x_apt_shuttle': 'Bye-bye!',
+    # ---- ナイロビ ----
+    'nbo_immig1': 'Next, please.',
+    'nbo_immig2': 'Go ahead, enjoy.',
+    'nbo_bag1': 'Asante, my dear!',
+    'nbo_bag2': 'You too!',
+    'nbo_sim1': 'Enjoy M-Pesa!',
+    'nbo_sim2': 'Enjoy Kenya!',
+    'nbo_taxi1': 'Enjoy Nairobi!',
+    'nbo_taxi2': "Let's go!",
+    'nbo_java1': 'Enjoy your latte!',
+    'nbo_java2': 'Anytime, my friend!',
+    'nbo_art1': 'Enjoy, enjoy!',
+    'nbo_art2': 'Safe travels!',
+    'nbo_lounge1': 'My pleasure.',
+    'nbo_lounge2': 'Ha! Nice accent!',
+    'nbo_duty1': 'Asante sana!',
+    'nbo_duty2': 'You too!',
+    'nbo_gate1': 'Bye for now!',
+    'nbo_gate2': 'Come back again!',
+    'nbo_checkin1': 'See you again!',
+    'nbo_checkin2': 'Sorry for that!',
+    'nbo_sec1': 'No rush.',
+    'nbo_sec2': 'You too!',
+    'nbo_plane1': 'Enjoy the flight.',
+    'nbo_plane2': 'Enjoy your tea.',
+    'nbo_safari': 'Shh. My pleasure.',
+    'nbo_market': 'Come back soon!',
+    'nbo_ev_f1_ribbon': 'Enjoy Doha!',
 }
 EXPLICIT.update(CHAR1223)
 

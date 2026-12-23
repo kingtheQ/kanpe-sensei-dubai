@@ -24,11 +24,11 @@ def add(D):
     ev(D, 'nbo_ev_a_dropped', 'Traveler', 'immig', 'ev_runner', [
         OT("Excuse me! Is this yours? You dropped it!", "すみません！これはあなたのですか。落としましたよ！", [
             O('yes', "Yes, it's mine. Thank you!", "はい、私のです。ありがとう！",
-              rep=("You are welcome! Safe travels!", "どういたしまして。よい旅を！")),
+              rep=("You're welcome! Safe travels.", "どういたしまして。よい旅を。")),
             O('no', "No, it's not mine.", "いいえ、私のではありません。",
-              rep=("Oh, sorry! Then I will take it to the officer.", "あ、失礼しました。では係官に届けます。")),
+              rep=("Oh, sorry! Then I'll take it to the officer.", "あ、ごめんなさい。じゃあ係官に届けますね。")),
             O('again', "Sorry, could you say that again?", "すみません、もう一度言ってもらえますか。",
-              rep=("Certainly. Is this yours? It was on the floor, near the line.", "もちろん。これはあなたのですか。列の近くの床にありました。"))])],
+              rep=("Sure. Is this yours? It was on the floor, near the line.", "うん。これはあなたのですか。列の近くの床にありました。"))])],
         fx='ding')
 
     # b. 手荷物の入口：雨もり。ぬれた旅行者がとなりにいる（005 #3。NBO #11 の出来事。配役はDの例どおり旅行者）
@@ -37,16 +37,16 @@ def add(D):
             O('what', "What happened?", "何があったのですか。",
               rep=("The roof is leaking! And the belt has stopped.", "屋根から雨もりです！ベルトも止まりました。")),
             O('belt', "Is the belt working?", "ベルトは動いていますか。",
-              rep=("No, it has stopped. We have to wait.", "いいえ、止まっています。待つしかありません。")),
+              rep=("No, it's stopped. We just have to wait.", "ううん、止まってる。待つしかないね。")),
             O('wait', "Where can I wait?", "どこで待てばいいですか。",
-              rep=("Over there, by the dry wall. Everyone is waiting there.", "あそこの、かわいた壁のそばです。みんなそこで待っています。"))])],
+              rep=("Over there, by the dry wall. We're all waiting there.", "あそこの、かわいた壁のそば。みんなそこで待ってるよ。"))])],
         fx='drip')
 
     # c. 出発の前：電話が鳴る。便は定刻どおり。何も起きない回（005 #8。NBO #3）
     ev(D, 'nbo_ev_c_phone', 'Qatar Airways', 'checkinQ', 'ev_phone', [
         OT("Hello. This is Qatar Airways. Your flight to Doha is on time.", "こんにちは。カタール航空です。ドーハ行きの便は定刻どおりです。", [
             O('thanks', "Thank you. We are on our way.", "ありがとう。いま向かっています。",
-              rep=("You are welcome. Have a good flight!", "どういたしまして。よい空の旅を！")),
+              rep=("You're welcome. Have a good flight!", "どういたしまして。よい空の旅を！")),
             O('board', "What time does boarding start?", "搭乗は何時に始まりますか。",
               rep=("Boarding starts forty minutes before the flight.", "搭乗は出発の40分前に始まります。")),
             O('again', "Could you say that again, please?", "もう一度言っていただけますか。",
@@ -58,10 +58,10 @@ def add(D):
     #    → 1番目に、ルルが「布をもう一度見てくる。ここで待ってて」と言って店にもどる番を足した（ルルがいない理由・「友だち」=ルルだと分かる）。
     #    ヘルプが無いのは、ルルがいない2番目の番だけ（nh=1）。1番目と3番目はルルがいるのでヘルプが出る。
     ev(D, 'nbo_ev_d_lulu', 'Traveler', 'duty', 'ev_trav3', [
-        T("Oh! That colorful cloth! I want to see it one more time. Wait here, King. I will be right back!",
+        T("Oh! That colorful cloth! I want to see it one more time. Wait here, King. I'll be right back!",
           "あっ！あのカラフルな布！もう一度見たいな。ここで待ってて、キング。すぐもどるね！",
           "OK, Lulu. I will wait here.", "わかった、ルル。ここで待ってるよ。",
-          rep=("Great! I will be quick!", "やった！すぐだからね！", 'Lulu')),
+          rep=("Great! I'll be quick!", "やった！すぐだからね！", 'Lulu')),
         OT("Excuse me. Are you looking for someone?", "すみません。どなたかをお探しですか。", [
             O('friend', "Yes. I am looking for my friend.", "はい。友だちを探しています。",
               rep=("Your friend? I saw her go back into the shop.", "お友だち？お店にもどっていくのを見ましたよ。")),
@@ -69,7 +69,7 @@ def add(D):
               rep=("She went back to look at the colorful cloth.", "カラフルな布を見にもどりましたよ。")),
             O('wait', "No, I am just waiting.", "いいえ、待っているだけです。",
               rep=("Oh, I see. But look, your friend is coming!", "そうですか。でも見て、お友だちが来ましたよ！"))], nh=1),
-        T("I'm back! Look, King! I found one more beautiful cloth!", "ただいま！見て、キング！もう1枚、すてきな布を見つけたよ！",
+        T("I'm back! Oops! Look, King, one more beautiful cloth!", "ただいま！おっとっと！見て、キング、もう1枚すてきな布！",
           "It is beautiful! Welcome back, Lulu.", "すてきだね！おかえり、ルル。")],
         # after=-1 は演出なしの「はじめの設定」(ctxAt は after<i の set を重ねる)。場面の登録(話者 ev_trav3・声の割り当て)は今までどおり Traveler のまま
         inter=[{'after': -1, 'set': {'lvis': 1, 'sp': 'lulu', 'who': 'Lulu'}},
@@ -162,7 +162,7 @@ def add(D):
     ev(D, 'nbo_ev_f1_ribbon', 'Traveler', 'cabinQ', 'ev_ribbon', [
         T("Hello! Are you flying to Doha too?", "こんにちは！あなたたちもドーハへ行くのですか。",
           "Yes, we are. Just two nights.", "はい、そうです。2泊だけです。"),
-        T("Only two nights? Then go to Souq Waqif tonight. It is lovely at night.", "2泊だけ？それなら今夜はスーク・ワキーフへ。夜はすてきですよ。",
+        T("Only two nights? Then go to Souq Waqif tonight. It's lovely at night.", "2泊だけ？それなら今夜はスーク・ワキーフへ。夜はすてきですよ。",
           "Thank you! We will go.", "ありがとう！行ってみます。")],
         kind='short')
 
