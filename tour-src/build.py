@@ -1910,6 +1910,8 @@ def school_patch(o, page, modes_of):
     import stalk_data   # 知らない人との雑談・フリートーク(地元のカフェ2回目から)・再訪の任意会話・きっかけ帳(stalk.js)
     js += "\n" + _rd('stalk.js').replace('/*STALKDATA*/null', json.dumps(stalk_data.payload(page), ensure_ascii=False, separators=(',', ':'))) + "\ntry{STALK.init()}catch(e){}"
     import enc1220_data   # 2026-12-20: ルル呼び出しの出来事のうち、カール以外の回(友達とばったり・知らない人の声かけ)。enc1220.js
+    import walk1222_data   # 2026-12-22: 知らない人・友達の「横から歩いて登場」(walkin1222.js)。ENC より先に入れる(ENC が WK1222 を使う)
+    js += "\n" + _rd('walkin1222.js').replace('/*WK1222DATA*/null', json.dumps(walk1222_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{WK1222.init()}catch(e){}"   # ENC.init より先(場面の始まり・絵・文字・▶の入口に重ねる。ENC の差しこみが外側に来る)
     js += "\n" + _rd('enc1220.js').replace('/*ENCDATA*/null', json.dumps(enc1220_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{ENC.init()}catch(e){}"
     js += "\n" + _rd('shop1221.js')   # 2026-12-21夜: ナイロビ市場の店番で、店の人の頼みのあとに気持ちの選択肢(日本語・文字だけ)
     if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
@@ -2461,7 +2463,7 @@ def common(o, tz):
             "  if(A0&&A0.tick)A0.tick(p0,S0);\n"
             "  /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */\n"
             "  var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}\n"
-            "  if(af1222){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
+            "  if(af1222){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")   # 2026-12-22: 絵の場面を描いたあと、横から歩いて登場する人を重ねる(walkin1222.js。ARTframe は包まない)
     # 2026-12-22夜: 絵のループ全体の保険。1コマの中で例外が出ても、次のコマを必ず予約する(例外は数えるだけ)
     o = rep(o, " requestAnimationFrame(frame)}\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});",
             " requestAnimationFrame(frame)}\nvar frame1222=frame;frame=function(ts){var ok=false;try{frame1222(ts);ok=true}catch(e1222){window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('frame',e1222)}catch(e2){}}if(!ok)requestAnimationFrame(frame)};\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});")

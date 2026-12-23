@@ -30,7 +30,7 @@ import people_audit as PA
 R = PA.main(None, ['--fast', '--kinds', 'enc,fr'] + sys.argv[1:])
 def K(o): return any('king' in n for n in o.get('figs', []))
 def L(o): return any('lulu' in n for n in o.get('figs', []))
-def N(o): return bool(o.get('png')) and o['png'] in o.get('figs', [])
+def N(o): return (bool(o.get('png')) and o['png'] in o.get('figs', [])) or (bool(o.get('wk')) and any(('wk_%s-' % o['wk']) in n for n in o.get('figs', [])))   # 2026-12-23: 知らない人は歩き4コマの絵で描かれる(walkin1222)
 enc = dict((k, o) for k, o in R.items() if ':enc:' in k); fr = dict((k, o) for k, o in R.items() if ':fr:' in k)
 npages = len(set(k.split(':')[0] for k in R))
 ok(len(enc) >= 10 * npages and npages == (len(sys.argv) - 1 or 14), 'B0 しらべた数: %d ページ・知らない人 %d 場所・友達 %d 場所' % (npages, len(enc), len(fr)))

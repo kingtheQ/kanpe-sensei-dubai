@@ -58,17 +58,33 @@ var CAF242=(function(){
   var t0=S.turns[0]||{},ts=shuffle(lesPick(codeOf(S.vid),turnsOf(c.les)));
   ts.forEach(function(T){T.ctx=t0.ctx||null;T.pitch=t0.pitch||S.pitch});
   S.turns=ts;S.les242=c.les;G.ti=0;G.tries=0;npcTurn()}
- /* 2026-12-20(キング「2回目に行っても同じ単語カードしか出てこない」): 1回のレッスンは D.ln 語(5語)。行くたびに、まだ出ていない語(出た回数が少ない語)から選ぶ。
-    15語なら3回で全部ちがうカードが出て、4回目からまた少ない順。出た回数だけ端末に残す(kanpe-les1220-v1 = {都市:[語ごとの回数]}) */
- var LKEY='kanpe-les1220-v1';
+ /* 2026-12-20(キング「2回目に行っても同じ単語カードしか出てこない」): 1回のレッスンは D.ln 語(5語)。行くたびに、まだ出ていない語から選ぶ。
+    2026-12-23(キング「やればやるほど味が出る形に。ただし出し方で縛らない。1周でやりたい人は何回やってもいい」): 語ごとの出た回数を端末に残す
+    (kanpe-les1223-v1 = {都市:{語:回数}})。並べ方は ①まだ見ていない語 ②出た回数の少ない語 ③「開いている組」の語 ④組の順(A→C→B→D) ⑤同じならランダム。
+    開いている組: A(初めの場面の語)・C(カフェの語)はいつも。B(再訪の場面の語)はその都市に再訪したら。D(何回も遊ぶ語)は前の旅を終えていたら。
+    開いていない組も「まだ見ていない語」が開いている組で足りなくなれば出る(回数で止めない)ので、レッスンを続ければ1周のうちに全部の語が集まる。
+    再訪・前の旅は、場面の記録(save.seen)と声の記録(kanpe-voice-v1 の旅の終わり)を読むだけ(書かない)。 */
+ var LKEY='kanpe-les1223-v1',GRANK={A:0,C:1,B:2,D:3};
  function lesMem(){try{var o=JSON.parse(localStorage.getItem(LKEY)||'null');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return {}}}
+ function revisited(code){
+  try{if(visits(code)>=2)return true}catch(e){}
+  try{var sn=(typeof save!=='undefined'&&save&&save.seen)||{},p=code+'_';
+   return Object.keys(sn).some(function(v){if(v.indexOf(p)!==0)return false;var k=sn[v]|0;if(k>=2)return true;return k>=1&&/^[a-z]{3}_(x_|rv_)/.test(v)})}catch(e){return false}}
+ function lapDone(){try{if(typeof vLoad!=='function')return false;return vLoad().trips.some(function(t){return t&&t.end})}catch(e){return false}}
+ function lesOpen(code){return {A:1,C:1,B:revisited(code)?1:0,D:lapDone()?1:0}}
  function lesPick(code,all){
-  var n=Math.min(all.length,D.ln||5),m=lesMem(),cnt=Array.isArray(m[code])?m[code]:[];
-  var idx=all.map(function(_t,i){return i});idx=shuffle(idx).sort(function(a,b){return (cnt[a]|0)-(cnt[b]|0)});
-  var pick=idx.slice(0,n),nc=all.map(function(_t,i){return Math.max(0,Math.min(999,cnt[i]|0))});pick.forEach(function(i){nc[i]++});
+  var n=Math.min(all.length,D.ln||5),m=lesMem(),c=D.c&&D.c[code],o=lesOpen(code);
+  var cnt=(m[code]&&typeof m[code]==='object'&&!Array.isArray(m[code]))?m[code]:{};
+  var key=function(i){return c&&c.w[i]?c.w[i][0]:String(i)},grp=function(i){return c&&c.w[i]?c.w[i][4]:'A'};
+  var idx=shuffle(all.map(function(_t,i){return i})).map(function(i){var k=cnt[key(i)]|0,g=grp(i);return {i:i,s:[k>0?1:0,k,o[g]?0:1,GRANK[g]|0]}});
+  idx.sort(function(a,b){for(var j=0;j<4;j++){if(a.s[j]!==b.s[j])return a.s[j]-b.s[j]}return 0});
+  var pick=idx.slice(0,n).map(function(x){return x.i}),nc={};
+  all.forEach(function(_t,i){var k=cnt[key(i)]|0;nc[key(i)]=Math.max(0,Math.min(999,k))});pick.forEach(function(i){nc[key(i)]++});
   m[code]=nc;try{localStorage.setItem(LKEY,JSON.stringify(m))}catch(e){}
   return pick.map(function(i){return all[i]})}
- /* 先生が右に出す絵のカード(いまは仮の絵=絵文字・英語の語・発音記号。本物の絵は PM 側。docs/pm/deliverables/art-fix-list-v1.md)。
+ /* 何枚集めたか(画面には出さない。確かめる用) */
+ function lesSeen(code){var m=lesMem(),c=D.c&&D.c[code];if(!c)return 0;var x=m[code]||{};return c.w.filter(function(w){return (x[w[0]]|0)>0}).length}
+ /* 先生が右に出す絵のカード(絵・英語の語・発音記号)。2026-12-23: 絵は1語1枚のドット絵 words/<語>.png(32x32 を整数倍で大きく。読めないときだけ仮の絵文字)。
     2026-12-22(キング): 画面の右側を時計の下から床まで使う大きさにして、絵の下に発音記号(アメリカ英語。word_ipa_data.py)を大きく出す。日本語・カタカナ読みは入れない。
     左はその先生の立ち絵の右端(先生を隠さない)、上下は背景の絵の中の割合(時計の下=0.235・床=0.975)。吹き出しは背景の絵より下なので重ならない */
  var cardEl=null,TOP=.235,BOT=.975,EDGE=.62;
@@ -79,7 +95,7 @@ var CAF242=(function(){
   var left=r.left+r.width*(cardEl.__edge||EDGE)+4,w=r.right-4-left,h=r.height*(BOT-TOP),st=cardEl.style;
   st.left=left+'px';st.right='auto';st.top=(r.top+r.height*TOP)+'px';st.width=w+'px';st.height=h+'px';
   var e=cardEl.children[0],t=cardEl.children[1],p=cardEl.children[2],max=w-14;
-  e.style.fontSize=Math.floor(Math.min(w*.6,h*.46))+'px';
+  var im=e.firstChild,sz=Math.floor(Math.min(w*.84,h*.56));e.style.fontSize=Math.floor(Math.min(w*.6,h*.46))+'px';if(im&&im.tagName==='IMG'){sz=Math.max(32,Math.floor(sz/32)*32||sz);im.style.width=im.style.height=sz+'px'}
   [[t,30],[p,28]].forEach(function(x){var el=x[0],f=Math.min(x[1],Math.floor(h*.16));el.style.fontSize=f+'px';while(f>12&&el.scrollWidth>max){f--;el.style.fontSize=f+'px'}})}
  /* 立ち絵の右端(背景の絵の幅を1とした割合)。先生ごとに幅が違うので、絵を読んで測る(教室の場面の先生の中心は x=880/1536) */
  function edgeOf(S){
@@ -91,12 +107,12 @@ var CAF242=(function(){
   var low=String(T.npc||'').toLowerCase(),w=null;c.w.forEach(function(x){if(!w&&low.indexOf(' '+x[0].toLowerCase()+'.')>=0)w=x});if(!w){hideCard();return}
   if(!cardEl){cardEl=document.createElement('div');cardEl.id='les242card';cardEl.setAttribute('aria-hidden','true');
    var st=document.createElement('style');st.textContent='#les242card{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 56px);right:6px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;background:#fffaf0;border:4px solid #10131f;border-radius:10px;box-shadow:4px 4px 0 rgba(16,19,31,.35);animation:les242in .35s ease-out;pointer-events:none}'
-    +'#les242card[hidden]{display:none}#les242card .e{line-height:1.05}#les242card .w,#les242card .p{flex:none;max-width:100%;white-space:nowrap;line-height:1.2;color:#10131f}'
+    +'#les242card[hidden]{display:none}#les242card .e{line-height:1.05}#les242card .e img{display:block;image-rendering:pixelated;image-rendering:crisp-edges}#les242card .w,#les242card .p{flex:none;max-width:100%;white-space:nowrap;line-height:1.2;color:#10131f}'
     +'#les242card .w{font-weight:800;font-family:"M PLUS Rounded 1c",system-ui,sans-serif}#les242card .p{font-weight:700;font-family:"Noto Sans",Roboto,"Segoe UI",system-ui,sans-serif}'
     +'@keyframes les242in{from{transform:translateY(-10px) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}';document.head.appendChild(st);
    ['e','w','p'].forEach(function(k){cardEl.appendChild(document.createElement('div')).className=k});document.body.appendChild(cardEl);
    window.addEventListener('resize',place)}
-  cardEl.children[0].textContent=w[1];cardEl.children[1].textContent=w[0];cardEl.children[2].textContent=w[2]||'';cardEl.hidden=false;edgeOf(S);place();cardEl.style.animation='none';void cardEl.offsetWidth;cardEl.style.animation=''}
+  var ce=cardEl.children[0];ce.textContent='';if(w[3]){var ci=document.createElement('img');ci.alt='';ci.decoding='async';ci.onerror=function(){if(ci.parentNode===ce)ce.textContent=w[1]};ci.src=base()+w[3];ce.appendChild(ci)}else ce.textContent=w[1];cardEl.children[1].textContent=w[0];cardEl.children[2].textContent=w[2]||'';cardEl.hidden=false;edgeOf(S);place();cardEl.style.animation='none';void cardEl.offsetWidth;cardEl.style.animation=''}
  /* ---------- その国のカフェ ---------- */
  function placeOf(vid){try{var ks=Object.keys(PBY);for(var i=0;i<ks.length;i++){var p=PBY[ks[i]];if(p&&p.v&&p.v.indexOf(vid)>=0)return p}}catch(e){}return null}
  function visits(code){return mem.v[code]||0}
@@ -144,5 +160,5 @@ var CAF242=(function(){
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){hideCard();return m0.apply(this,arguments)}}}
  window.WAIT242={want:want,ask:ask};
  function css(){if(!document.getElementById('wait242css')){var st=document.createElement('style');st.id='wait242css';st.textContent=CSS;document.head.appendChild(st)}}
- return {init:init,css:css,menu:menu,lesson:lesson,lesPick:lesPick,ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
+ return {init:init,css:css,menu:menu,lesson:lesson,lesPick:lesPick,lesSeen:lesSeen,lesOpen:lesOpen,_D:function(){return D},ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
   reset:function(){mem={v:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
