@@ -52,7 +52,7 @@ const ST=`(function(){
   var res={tp:tp.k,lv:lv,sp:got.d.sp,who:got.d.who,from:got.from,ev:got.d.ev,op:T.npc,opts:T.opts.map(function(x){return x.y}),rep:o.rep||null,n:S.turns.length,turns:S.turns.slice(1).map(function(t){return {npc:t.npc,cue:t.cue,opts:(t.opts||[]).map(function(x){return {y:x.y,rep:x.rep&&x.rep.n,end:x.end||0}})}})};
   if(S.turns[1]&&S.turns[1].opts){var e=S.turns[1].opts.filter(function(x){return x.end})[0];if(e){G.ti=1;var S2={vid:S.vid,d:S.d,turns:S.turns.slice()};ENC.branch(S2,S2.turns[1],e);res.endN=S2.turns.length}}
   out.push(res)})});
- var fr=[];if(window.FR&&FR.D){Object.keys(FR.D.f).forEach(function(c){got=null;ENC.friend(null,{fr:c});if(got)fr.push({c:c,who:got.d.who,sp:got.d.sp,n:got.turns.length,lines:got.turns.map(function(t){return {npc:t.npc,cue:t.cue,opts:(t.opts||[]).map(function(x){return x.y})}}),art:FR.D.scn.enc_fr})})}
+ var fr=[];if(window.FR&&FR.D){Object.keys(FR.D.f).forEach(function(c){got=null;ENC.friend(null,{fr:c,nomsg:1});if(got)fr.push({c:c,who:got.d.who,sp:got.d.sp,n:got.turns.length,lines:got.turns.map(function(t){return {npc:t.npc,cue:t.cue,opts:(t.opts||[]).map(function(x){return x.y})}}),art:FR.D.scn.enc_fr})})}
  startVid=sv0;ENC.reset();
  return JSON.stringify({st:out,fr:fr,az:{sp:Object.keys(AZV_MAP.sp).filter(function(k){return /^enc_/.test(k)}).map(function(k){return [k,AZV_MAP.sp[k]]}),ml:AZV_MAP.ml||{}},
   ssml:(function(){try{return AZV.ssml({v:'ko-KR-HyunsuMultilingualNeural',p:'',ml:1},'Hello there.',1)}catch(e){return 'ERR '+e}})(),
