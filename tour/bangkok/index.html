@@ -10806,6 +10806,7 @@ var ENC=(function(){
  function artOk(v){
   try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null}),c=a&&ART[a];if(!c)return false;
    if(c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
+   if(typeof WK1222!=='undefined'&&!WK1222.ok(c))return false;   /* 2026-12-22: 横から歩いて入る人(walkin1222.js)を立たせられる絵か */
    if(c.dep)return !!(c.dep.king&&c.dep.lulu&&!c.dep.ride);
    return c.king!=null&&c.lulu!=null}catch(e){return false}}
  function baseOf(dest){
@@ -10817,10 +10818,8 @@ var ENC=(function(){
   try{Object.keys(PBY).forEach(add)}catch(e){}
   for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.school)continue;
    for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;
-    if(artOk(v)&&wkOk(v))return {pl:p,v:v}}}
+    if(artOk(v))return {pl:p,v:v}}}
   return null}
- /* 2026-12-22: 歩き登場(walkin1222.js)の人を立たせられる絵か */
- function wkOk(v){if(typeof WK1222==='undefined')return true;try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null});return !!(a&&WK1222.ok(ART[a]))}catch(e){return false}}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
  function spOf(sp){try{if(typeof WK1222!=='undefined'){SP[sp]={pitch:(SP[sp]&&SP[sp].pitch)||1,m:[]};return}if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}   /* 2026-12-22: 話し相手は walkin1222.js が描く(コード描画の人形は出さない) */
  function line(n){return {n:n,jp:''}}

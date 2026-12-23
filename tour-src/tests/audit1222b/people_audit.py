@@ -31,14 +31,14 @@ JS_START = """(a)=>{var T=__T;window.__errs.length=0;try{T.ev('showMap()')}catch
   T.ev('G.evCont=null');var G=T.ev('G'),PBY=T.ev('PBY'),save=T.ev('save'),pl=PBY[a.id];
   try{var mm=T.ev('MODES'),k;if(a.m&&mm[a.m]&&T.ev('MODE')!==a.m)T.ev('MODE='+JSON.stringify(a.m))}catch(e){}
   if(a.k==='enc')return {ok:T.ev('ENC').stranger(a.id)};
-  if(a.k==='fr')return {ok:T.ev('ENC').friend(a.id,{fr:a.fr})};
+  if(a.k==='fr')return {ok:T.ev('ENC').friend(a.id,{fr:a.fr,nomsg:1})};   /* 2026-12-23: 前置きのメッセージ(walkin1222)は飛ばして場面を見る */
   if(a.k==='first'){save.seen[a.v]=0;T.ev('startVid')(pl,a.v,null);return {ok:true}}
   if(a.k==='re'){pl.v.forEach(function(v){save.seen[v]=1});(a.seen||[]).forEach(function(v){save.seen[v]=1});G.view='map';
     var r=false;try{r=T.ev('STALK').place(pl)}catch(e){}if(!r)T.ev('startVid')(pl,T.ev('pickV')(pl),null);return {ok:true,rv:r}}
   return {ok:false}}"""
 JS_READ = """()=>{var T=__T,S=T.ev('G.scene'),d=window.__dr||{};window.__dr=null;var cur=null;try{cur=T.ev('ENC').cur()}catch(e){}
   var a=null,cf=null;try{a=T.ev('artIdFor')(S);cf=T.ev('ART')[a]}catch(e){}
-  return {vid:S&&S.vid,view:T.ev('G.view'),figs:Object.keys(d).sort(),errs:window.__errs.slice(0,3),png:(cur&&cur.info&&(cur.info.png||(cur.info.fr&&(function(){try{return T.ev('FR.D').scn['fr_'+cur.info.fr+'_meet'].png}catch(e){return null}})())))||null,art:a,
+  return {vid:S&&S.vid,view:T.ev('G.view'),figs:Object.keys(d).sort(),wk:(cur&&cur.info&&cur.info.wk)||'',errs:window.__errs.slice(0,3),png:(cur&&cur.info&&(cur.info.png||(cur.info.fr&&(function(){try{return T.ev('FR.D').scn['fr_'+cur.info.fr+'_meet'].png}catch(e){return null}})())))||null,art:a,
    kind:cf?(cf.belt?'belt':cf.seat?'seat':cf.meal?'meal':cf.dep?'dep':cf.stage?'stage':cf.hall?'hall':cf.tk?'tk':cf.booths?'booths':'std'):null,
    arterr:(window.__ARTERR&&window.__ARTERR.n)||0,artlast:(window.__ARTERR&&window.__ARTERR.last)||'',lvis:S&&S.d?S.d.lvis:null,sp:S&&S.d&&S.d.sp,who:S&&S.d&&S.d.who}}"""
 FAST = False
