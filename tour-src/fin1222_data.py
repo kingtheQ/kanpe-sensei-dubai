@@ -149,6 +149,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -469,6 +470,21 @@ CHAR1223 = {
     'sin_x_apt_vortex': 'My pleasure!',
     'sin_x_katong': 'Eat well!',
     'sin_x_mrt_ride': 'Same here.',
+    # ---- バンコク ----
+    'bkk_immig1': 'Enjoy Thailand.',
+    'bkk_immig2': 'Yes, like that!',
+    'bkk_taxi1': 'Okay, okay. Meter.',
+    'bkk_rail1': 'Enjoy the city.',
+    'bkk_street1': 'Enjoy Wat Arun!',
+    'bkk_cafe1': 'Enjoy, enjoy!',
+    'bkk_hotel1': 'See you later.',
+    'bkk_dep_checkin1': 'Last one? Congratulations!',
+    'bkk_dep_tax1': 'Next, please.',
+    'bkk_dep_gate1': 'Then, welcome home.',
+    'bkk_x_apt_food': 'Khop khun ka!',
+    'bkk_x_apt_gate': 'Sawasdee krap.',
+    'bkk_x_apt_luggage': 'Have fun!',
+    'bkk_x_apt_shuttle': 'Bye-bye!',
 }
 EXPLICIT.update(CHAR1223)
 
