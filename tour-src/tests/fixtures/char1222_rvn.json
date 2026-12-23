@@ -1,19 +1,287 @@
 {
- "_": "2026-12-22 ロヴァニエミの人物メモからの書き直し(試作)。npc=書き直した相手の台詞(番号は0始まりのターン)。test_rollout057_4 はここにある分を「整えた分」として扱う。",
+ "_": "2026-12-22 ロヴァニエミの人物メモからの書き直し(試作)。npc=書き直した相手の台詞(番号は0始まりのターン)。test_rollout057_4 はここにある分を「整えた分」として扱う。 2026-12-23 会話の厚みの横展開(ロヴァニエミ)で書き直した行と場面の説明を足した(intro=[前, 後])。",
+ "rvn_immig1": {
+  "npc": {
+   "0": "Good evening. Passport, please.",
+   "2": "First time in Lapland?",
+   "4": "That is all. Welcome to Finland. Stay warm."
+  }
+ },
+ "rvn_immig2": {
+  "npc": {
+   "1": "Okay. Do you have a return ticket, or a ticket to your next country?",
+   "4": "All good. Go on through. Your bags are waiting for you."
+  }
+ },
+ "rvn_bag1": {
+  "npc": {
+   "0": "Good evening. Looking for your bags?",
+   "1": "Okay. The belt's over there. Your bags will come soon. What does your suitcase look like?",
+   "2": "Carts are by the wall. Take one.",
+   "3": "Outside, yes. Snow and ice. Walk slowly. Do you have boots?",
+   "4": "There's your bag, by the green board. Careful out there. Walk slowly."
+  }
+ },
+ "rvn_bag2": {
+  "npc": {
+   "1": "For Rovaniemi at night? Too thin. It's very cold. Do you have a warm hat?",
+   "2": "We're here for the skis. Every winter. And you? What brings you here?",
+   "4": "Oh, there's my family. Enjoy the north. And keep your head warm."
+  },
+  "intro": [
+   "ベルトの前。スキー板を持った旅行者が、キングのうすいコートを見ている。",
+   "ベルトの前。スキー板をかついだ旅行者が、キングのうすいコートを、さっきから気にしている。"
+  ]
+ },
+ "rvn_lobby1": {
+  "npc": {
+   "0": "Welcome to Rovaniemi Airport. First time here?",
+   "1": "Nice, you saw it. That's the Arctic Circle line. The light from the skylight draws it on the floor.",
+   "2": "Now look down. There's a small plate with the year on it. Most people walk right past it.",
+   "3": "Right, here's the fun part. The Arctic Circle moves a little every year. The plate shows the year.",
+   "4": "Look out the window. The sky's clear tonight. Maybe it's your lucky night."
+  },
+  "intro": [
+   "到着ロビー。天窓の光が、床に細い線を引いている。",
+   "到着ロビー。天窓の光が、床に細い線を引いている。何度も来ているらしい旅行者が、線の前で足を止めた。"
+  ]
+ },
+ "rvn_lobby2": {
+  "npc": {
+   "1": "Good, good. Lapland. In winter, the sun stays very low here. Some days, you hardly see it.",
+   "3": "Ah, good. Then go out and look at the sky first. ...It is worth it."
+  }
+ },
+ "rvn_wifi1": {
+  "npc": {
+   "0": "Good evening. How can I help?",
+   "1": "Sure. Open your phone settings and choose Rovaniemi Airport Free Wi-Fi.",
+   "2": "See it on your list?",
+   "3": "Okay. When it says connected, you're ready.",
+   "4": "Anything else? A map, or a bus time?"
+  }
+ },
+ "rvn_wifi2": {
+  "npc": {
+   "0": "Excuse me, sorry. Do you know the name of the Wi-Fi here?",
+   "1": "Oh, thank you. I tried, but my phone says it can't connect. Is yours working?",
+   "2": "Oh, it's working! Finally. I can see my messages. My mother sent so many.",
+   "3": "Okay. Thank you so much. So, where are you going now? Is someone waiting for you?",
+   "4": "Have a good stay. And thanks again. I was a little lost."
+  }
+ },
+ "rvn_bus1": {
+  "npc": {
+   "0": "Good evening. Cold one tonight. Are you waiting for a bus too?",
+   "1": "Right. The Airport Express goes to the village. You can also take bus number eight from the city.",
+   "2": "It's only about two or three kilometers from the airport.",
+   "3": "In the snow, at night? I wouldn't. Take the bus, and stay warm.",
+   "4": "Look, lights. I think that's your bus."
+  },
+  "intro": [
+   "空港の外。雪の夜のバス乗り場で、旅行者がバスを待っている。",
+   "空港の外。雪の夜のバス乗り場。寒さに慣れた様子の旅行者が、じっとバスを待っている。"
+  ]
+ },
+ "rvn_bus2": {
+  "npc": {
+   "1": "Sure. This is the Airport Express. Come in, come in. It's cold out there.",
+   "2": "Sit anywhere. Big bag near the door, please.",
+   "3": "It's free. Some people leave their bags on the seats. Not you. Good.",
+   "4": "We'll go soon. Sit back. It's warm in here."
+  },
+  "intro": [
+   "バスが止まった。運転手が、ドアを開けて待っている。",
+   "バスが止まった。運転手が、ドアを開けて「早く中へ」という顔で待っている。"
+  ]
+ },
+ "rvn_village1": {
+  "npc": {
+   "0": "Good afternoon. This is Santa Claus Village. Look down.",
+   "1": "That's right. At the airport, the light draws the line. Here, it runs across the square. You can step over it.",
+   "2": "So? How does it feel? Different from the airport?",
+   "3": "It is. Big sky, quiet village. Do you see the tall building with the tower?",
+   "4": "It's that way. Enjoy the Arctic. And keep your hands warm."
+  }
+ },
+ "rvn_village2": {
+  "npc": {
+   "0": "Hello. You look a little lost. Can I help?",
+   "1": "Ah, easy. That log house, Roosevelt Cottage. It was built in nineteen fifty. It's the oldest in the village.",
+   "2": "And the red one over there is the Mrs. Santa Claus Christmas Cottage. Do you like red?",
+   "3": "It does. So, what do you want to do first?",
+   "4": "Enjoy the village. It's a good place to slow down. Nobody hurries here."
+  },
+  "intro": [
+   "広場のベンチのそば。ここで働く人が、ふたりに声をかける。",
+   "広場のベンチのそば。ここで働く人が、まよっているふたりを見て、ゆっくり近づいてきた。"
+  ]
+ },
+ "rvn_post1": {
+  "npc": {
+   "0": "Good afternoon. Sending a card?",
+   "1": "Very good. This is Santa Claus' Main Post Office. The only official post office of Santa Claus. Who's the card for?",
+   "2": "You can write it at the table. A short message is enough.",
+   "3": "Good. When you're ready, I can put a special postmark on it. An Arctic Circle postmark.",
+   "4": "Put it in the yellow box by the door, or leave it with me. Have a warm day."
+  }
+ },
+ "rvn_post2": {
+  "npc": {
+   "0": "Excuse me. Do you have a pen? Mine doesn't work.",
+   "1": "Oh, thank you. I'm writing a letter to Santa Claus. ...Is that silly?",
+   "2": "The fire's warm, and the room's quiet. It's a good place to write. That's why I'm here.",
+   "3": "It does. Do you know what to write? I want to say thank you for a good year.",
+   "4": "Thanks for the pen. Now I can finish. Have a safe trip."
+  },
+  "intro": [
+   "郵便局のテーブル。手紙を書いている旅行者が、ペンを探している。",
+   "郵便局のテーブル。手紙を書いている大人の旅行者が、少し照れくさそうにペンを探している。"
+  ]
+ },
+ "rvn_santa1": {
+  "npc": {
+   "1": "Lovely. I am here every day, and visitors come in for free. Now, where are you from?",
+   "2": "And tell me about your trip. Are you going around the world?",
+   "3": "Around the world. My, my. Then you need good luck. What do you wish for your trip?"
+  }
+ },
+ "rvn_santa2": {
+  "npc": {
+   "0": "Ho ho ho. Back again? Sit down, sit down. The chair's warm.",
+   "3": "Ha ha. Thank you. Tonight the sky may show you something. Nobody can promise it. Not even me."
+  }
+ },
+ "rvn_reindeer1": {
+  "npc": {
+   "0": "Good afternoon. Want to meet the reindeer?",
+   "1": "Okay. This way. Slowly. The reindeer are calm, but they don't like loud voices.",
+   "2": "This one's the oldest. She knows every path in the snow. Better than me.",
+   "3": "Mm. In winter, she pulls a sleigh. Have you ever seen a real sleigh?",
+   "4": "Thank you for being quiet. The reindeer like you. Take a photo. Then go slowly."
+  },
+  "intro": [
+   "雪の道のわき。トナカイの世話をする人が、手綱を持って待っている。",
+   "雪の道のわき。トナカイの世話をする人が、手綱を持って待っている。人より、トナカイと話すほうが楽そうだ。"
+  ]
+ },
+ "rvn_reindeer2": {
+  "npc": {
+   "0": "Hello! Look, that reindeer's looking at us. My daughter loves it.",
+   "1": "It does! Oh, it's getting dark. Are you cold? My daughter says her nose is red.",
+   "2": "We came for the northern lights. But the reindeer came first. Now she only talks about reindeer.",
+   "3": "It is. So, where are you staying tonight? We're going to wait for the lights at our hotel."
+  }
+ },
+ "rvn_hotel1": {
+  "npc": {
+   "1": "Nice. A lucky day. And tonight is for the sky. Do you want to see the northern lights?",
+   "2": "Nobody can promise the lights. But the night is long. Stay warm.",
+   "3": "Good. If you want to wait inside, there are chairs by the window. Waiting is part of the night."
+  }
+ },
+ "rvn_hotel2": {
+  "npc": {
+   "0": "Shh. Hello. Sorry. I'm just watching the sky.",
+   "1": "Not yet. I've waited a long time, but the sky is only stars. My tea is cold now.",
+   "2": "Some people see the lights on the first night. Some never do. It's luck.",
+   "3": "Here. Would you like a blanket? There's a basket by the window.",
+   "4": "If you see a green light, call me. I'll call you, too. Deal?"
+  }
+ },
  "rvn_checkin1": {
   "npc": {
-   "1": "Yes. Passports, please. Flying south today?"
+   "0": "Good afternoon. This departure hall is new. Everything's easy to find. Even for me.",
+   "1": "Okay. Passports, please. Flying south today?",
+   "2": "A bag to check in? Put it on the belt, please.",
+   "3": "Right. Anything fragile in there? Anything made of glass?",
+   "4": "Here are your boarding passes. Security's that way. Have a good flight."
+  },
+  "intro": [
+   "ロヴァニエミ空港の出発ホール。広くて新しいホールの、チェックインカウンター。",
+   "ロヴァニエミ空港の出発ホール。広くて新しいホールの、チェックインカウンター。係員は、このホールが少し自慢らしい。"
+  ]
+ },
+ "rvn_checkin2": {
+  "npc": {
+   "1": "Okay. A window seat, or an aisle seat?",
+   "2": "Is this your only bag? Any hand luggage?",
+   "3": "Good. Please keep your passport and boarding pass together. You will need them at security.",
+   "4": "That is all. Safe travels. Come back to Lapland sometime."
   }
  },
  "rvn_sec1": {
   "npc": {
    "0": "Good afternoon. Jacket and bag in a tray, please.",
+   "1": "Yes. Jacket, and anything in your pockets. A laptop or a tablet?",
+   "2": "Walk through the gate. One at a time.",
+   "3": "Wait, please. Any liquids in your bag? Like water?",
    "4": "All clear. Take your things. Good flight."
   }
  },
+ "rvn_sec2": {
+  "npc": {
+   "1": "Hm. I think it's a snow globe. A gift?",
+   "2": "Please put it in a tray. Then the tray on the belt.",
+   "3": "That's right. Now, your belt. Any metal in it?",
+   "4": "All good. Your snow globe's safe. Have a nice trip."
+  }
+ },
+ "rvn_shop1": {
+  "npc": {
+   "0": "Hello. Looking for a gift?",
+   "1": "Then you're in the right place. We're Napapiirin Lahja. One shop before security, and this one, after security.",
+   "2": "Take your time. Look around. Touch, if you like.",
+   "3": "That's a little wooden reindeer. Want to hold it?",
+   "4": "Bring it to the counter. I'll put it in a bag."
+  }
+ },
+ "rvn_shop2": {
+  "npc": {
+   "0": "Hello. Need help, or just looking?",
+   "1": "Thanks. Look at the cards on the stand. They show the northern lights.",
+   "2": "Want a bag for those?",
+   "3": "Here you are. And you're lucky. It's the last card of this kind.",
+   "4": "Safe travels. Come back in the summer, too."
+  }
+ },
+ "rvn_ahkio1": {
+  "npc": {
+   "0": "Hello. A table for two?",
+   "1": "Okay. Sit anywhere. Here at Ahkio Kitchen and Bar, our famous dish is the creamy salmon soup. Would you like to try it?",
+   "3": "Sure. The soup's coming soon. Would you like bread with it?"
+  },
+  "intro": [
+   "保安検査の先のレストラン、Ahkio Kitchen and Bar。クリーミーなサーモンスープの、いい香りがする。",
+   "保安検査の先のレストラン、Ahkio Kitchen and Bar。クリーミーなサーモンスープの、いい香りがする。店員は、搭乗前のお客の時計まで気にかけている。"
+  ]
+ },
+ "rvn_ahkio2": {
+  "npc": {
+   "0": "Excuse me. Are you ordering? Try the reindeer burger. It's the local favorite.",
+   "1": "Right? I was surprised, too. But honestly, it's really good. Do you eat meat?",
+   "2": "Just call the waiter. He's very kind. He told me about the burger.",
+   "3": "No problem. Are you flying today? I'm staying one more night. I still want to see the northern lights."
+  },
+  "intro": [
+   "となりの席の旅行者が、ハンバーガーを食べながら、こちらを見ている。",
+   "となりの席の旅行者が、トナカイバーガーを両手で持ったまま、話しかけたそうにこちらを見ている。"
+  ]
+ },
  "rvn_gate1": {
   "npc": {
-   "4": "Come back in summer. Then the sun does not sleep."
+   "0": "Good afternoon. This is your gate. Boarding starts soon.",
+   "1": "So far, yes. Please sit near the gate. We will call you when it is time.",
+   "3": "Oh, good. I'm glad. What was your best memory of Lapland?",
+   "4": "Come back in summer. Then the sun doesn't sleep."
+  }
+ },
+ "rvn_gate2": {
+  "npc": {
+   "1": "Thanks. And your passport, please. Just a quick look.",
+   "2": "You're all set. Through the door, and follow the others to the plane.",
+   "3": "Oh, one more thing. Did you see the northern lights? The green ones?",
+   "4": "Safe flight. And remember, the north will wait for you."
   }
  }
 }
