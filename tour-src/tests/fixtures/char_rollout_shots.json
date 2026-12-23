@@ -1,1 +1,20 @@
-{"_": "会話の厚みの代表場面のスクリーンショット(test_char_rollout_shots.py)。[ページ, 場面, 最初の相手の台詞]", "shots": []}
+{
+"_": "会話の厚みの代表場面のスクリーンショット(test_char_rollout_shots.py)。[ページ, 場面, 最初の相手の台詞(時間帯で入れかわる挨拶は外した一部)]",
+"shots": [
+[
+"rovaniemi",
+"rvn_checkin1",
+"This departure hall is new."
+],
+[
+"rovaniemi",
+"rvn_hotel2",
+"Shh. Hello. Sorry. I'm just watching the sky."
+],
+[
+"rovaniemi",
+"rvn_wifi2",
+"Excuse me, sorry. Do you know the name of the Wi-Fi here?"
+]
+]
+}

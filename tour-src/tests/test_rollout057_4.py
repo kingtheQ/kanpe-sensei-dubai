@@ -32,9 +32,11 @@ P141 = set((k[:24], v[:24]) for k, v in __import__('json').load(open(__import__(
 def A141(h, n): return n if (h, n) in P141 else h
 ADJ = {}   # 相手の台詞はすべて旧台本のまま(整えたターンなし)
 # 2026-12-22(キングの「会話の厚み・キャラクター性パック」): 人物メモから書き直した相手の台詞は fixtures/char1222_rvn.json。そこにある分は書き直した文と一致すること
-for _s, _e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'char1222_rvn.json'), encoding='utf-8')).items():
+CH1222 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'char1222_rvn.json'), encoding='utf-8'))
+for _s, _e in CH1222.items():
     if _s == '_': continue
     for _i, _n in _e.get('npc', {}).items(): ADJ[(_s, int(_i))] = _n[:24]
+def INTRO(sid, old): e = CH1222.get(sid, {}).get('intro'); return e[1] if e and e[0] == old else old   # 2026-12-23: 書き直した場面の説明
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 bad = []; ERR = []
 def chk(name, ok, val=''):
@@ -80,7 +82,7 @@ for sid in SCN:
     ci_ = CARD_AT[sid]
     chk('S3 %s: ターンの数(5)と相手の台詞の順番が元の台本のまま(整えた分を除く)・カードは %d 番目のターン(0始まり)' % (sid, ci_), len(npcs) == 5 and len(npcs) == 5 and all((n_.startswith(ADJ[(sid, i)]) if (sid, i) in ADJ else n_ == A141(h, n_)) for i, (n_, h) in enumerate(zip(npcs, o_['npc']))) and cl == [2 * ci_ + 1], (npcs, cl))
     chk('S3b %s: 既存の属性(who・bg・sp・intro・kind・lvis・nohelp・inter・keep)と単語5語は旧台本のまま' % sid,
-        (d_['who'], d_['bg'], d_['sp'], d_['intro'], d_.get('kind'), d_.get('lvis'), d_.get('nohelp'), d_.get('inter'), d_.get('keep')) == (__import__('who_en').en(o_['who']), o_['bg'], o_['sp'], o_['intro'], o_['kind'], o_['lvis'], o_['nohelp'], o_['inter'], o_['keep'])
+        (d_['who'], d_['bg'], d_['sp'], d_['intro'], d_.get('kind'), d_.get('lvis'), d_.get('nohelp'), d_.get('inter'), d_.get('keep')) == (__import__('who_en').en(o_['who']), o_['bg'], o_['sp'], INTRO(sid, o_['intro']), o_['kind'], o_['lvis'], o_['nohelp'], o_['inter'], o_['keep'])
         and [w[0] for w in d_['words']] == o_['words'], (d_.get('kind'), o_['kind']))
 chk('S3c ロヴァニエミ30場面に kind・lvis・nohelp・inter・keep はもともと無く、変換後も付いていない(旧台本と同じ)', all(OLD[x]['kind'] is None and OLD[x]['lvis'] is None and not OLD[x]['nohelp'] and OLD[x]['inter'] == [] and OLD[x]['keep'] is None and dl[x].get('kind') is None and dl[x].get('lvis') is None and not dl[x].get('nohelp') and dl[x]['inter'] == [] and dl[x].get('keep') is None for x in SCN))
 # 固定文に戻したターン: 相手の台詞のあとのカンペ(y)は元の ok=1 の返事・反応(rep)が付く

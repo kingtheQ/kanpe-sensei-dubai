@@ -139,6 +139,46 @@ EXPLICIT = {
     'bkk_dep_gate1': "Safe trip home!",
 }
 
+# 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
+# EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
+CHAR1223 = {
+    # ---- ロヴァニエミ ----
+    'rvn_immig1': 'Next, please.',
+    'rvn_immig2': 'You too.',
+    'rvn_bag1': 'Good night.',
+    'rvn_bag2': 'Moi moi.',
+    'rvn_lobby1': 'Good luck.',
+    'rvn_lobby2': 'Slowly, slowly.',
+    'rvn_wifi2': 'Good night!',
+    'rvn_bus1': 'You too.',
+    'rvn_bus2': 'Good night.',
+    'rvn_village1': 'Go on, then.',
+    'rvn_village2': 'Moi moi.',
+    'rvn_post1': 'Merry Christmas.',
+    'rvn_post2': "I'll need it.",
+    'rvn_santa1': 'Ho ho ho.',
+    'rvn_santa2': 'Goodbye, friends.',
+    'rvn_reindeer1': 'They liked you.',
+    'rvn_reindeer2': 'We will.',
+    'rvn_hotel1': 'Look up.',
+    'rvn_hotel2': 'Deal.',
+    'rvn_checkin1': 'Safe travels.',
+    'rvn_checkin2': 'I hope so.',
+    'rvn_sec1': 'Goodbye.',
+    'rvn_sec2': 'Pretty globe.',
+    'rvn_shop1': 'Good. This way.',
+    'rvn_shop2': "We'll be here.",
+    'rvn_ahkio1': 'Tastes better, too.',
+    'rvn_ahkio2': 'Thanks. I will.',
+    'rvn_gate1': "Good. We'll wait.",
+    'rvn_gate2': 'Take care.',
+    'rvn_x_apt_atm': 'Take care.',
+    'rvn_x_apt_warm': 'Hat on, okay?',
+    'rvn_x_apt_express': 'Hold on tight.',
+    'rvn_x_apt_delay': 'Sorry again.',
+}
+EXPLICIT.update(CHAR1223)
+
 def _last(d):
     L = d.get('lines') or []
     pr = [(L[i], L[i + 1]) for i in range(0, len(L) - 1, 2) if 'n' in L[i] and 'y' in L[i + 1]]
