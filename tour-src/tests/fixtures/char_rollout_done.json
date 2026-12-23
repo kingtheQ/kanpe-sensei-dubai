@@ -48,6 +48,10 @@
   "bkk": {
    "date": "2026-12-23",
    "report": "docs/pm/deliverables/char-rollout-bkk-v1.md"
+  },
+  "nbo": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-nbo-v1.md"
   }
  }
 }

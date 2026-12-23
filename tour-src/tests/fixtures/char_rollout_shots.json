@@ -235,6 +235,26 @@
 "bangkok",
 "bkk_x_dep_ocean",
 "Hello. You look curious. Do you have a question?"
+],
+[
+"",
+"nbo_bag2",
+"Hello, how are you? Any plastic bags in your suitcase?"
+],
+[
+"",
+"nbo_sim1",
+"Jambo, jambo! What can I do for you?"
+],
+[
+"",
+"nbo_art1",
+"Hello! Come in, come in. Eat in or take away?"
+],
+[
+"",
+"nbo_market",
+"Jambo, my friends! Come, come. Please, look around."
 ]
 ]
 }

@@ -65,55 +65,55 @@ d('nbo_immig1','入国審査の係官','immig','officer','ナイロビのジョ�
 ("Good morning! How are you? Passport, please.","おはよう！元気？パスポートをお願いします。","*Good* *morning*. *Here* *you* *are*.","おはようございます。どうぞ。"),
 W.OT("Do you have your eTA for Kenya?","ケニアのeTA（電子渡航認証）はありますか。",[
     W.O("phone","Yes. I have it on my phone.","はい。スマホに入っています。",card="スマホ",ico="📱",
-        rep=("Thank you. A phone is fine.","ありがとうございます。スマホで大丈夫です。")),
+        rep=("Okay. The phone is fine.","はい。スマホでけっこう。")),
     W.O("paper","Yes. I have a paper copy.","はい。紙に印刷したものがあります。",card="紙",ico="📄",
-        rep=("Thank you. Paper is fine, too.","ありがとうございます。紙も大丈夫です。"))],
+        rep=("Okay. Paper is fine, too.","はい。紙でもけっこう。"))],
     cards=1, fork={'tw':['eTA']}),
-("Very good. Please look at the camera.","結構です。カメラを見てください。","*Like* *this*?","こうですか。"),
-("Yes, good. Now your finger here. Press a little.","はい、いいですね。次は指をここに。少し押して。","*Okay*. *Is* *this* *right*?","はい。これでいいですか。"),
+("Now look at the camera, please.","では、カメラを見てください。","*Like* *this*?","こうですか。"),
+("Good, good. Now your finger here. Press a little.","よし、よし。次は指をここに。少し押して。","*Okay*. *Is* *this* *right*?","はい。これでいいですか。"),
 ("All done. Welcome to Kenya! Enjoy, my friend.","終わり。ケニアへようこそ！楽しんでね、友よ。","*Thank* *you*! *Asante*!","ありがとう！アサンテ！")],
 [("eTA","電子渡航認証"),("passport","パスポート"),("camera","カメラ"),("finger","指"),("welcome","ようこそ")],conv=1,flow2=1)
 d('nbo_immig2','入国審査の係官','immig','officer2','別の窓口。係官は笑顔で、ゆっくり話してくれる。',[
 W.OT("Hello. What is the purpose of your visit?","こんにちは。訪問の目的は何ですか。",[
     W.O("tour","I'm a tourist. I'm on a trip around the world.","観光です。世界一周の旅の途中です。",card="観光",ico="📷",
-        rep=("A tourist! Welcome.","観光ですね！ようこそ。")),
+        rep=("A tourist. Very nice.","観光ですね。いいですね。")),
     W.O("world","I'm traveling around the world.","世界一周をしています。",card="世界一周",ico="🌏",
         rep=("Around the world! Wow. Lucky you!","世界一周！わあ。うらやましい！"))],
     cards=1, fork={'tw':['purpose']}),
-("Wonderful! How long will you stay in Kenya?","すばらしい。ケニアにはどのくらい滞在しますか。","*For* *two* *days*.","2日間です。"),
-("Where will you stay in Nairobi?","ナイロビではどこに泊まりますか。","*At* *the* *Villa* *Rosa* *Kempinski*.","ヴィラ・ローザ・ケンピンスキーです。"),
-("Do you have a ticket to leave Kenya?","ケニアを出る航空券はありますか。","*Yes*. *I* *fly* *out* *in* *two* *days*.","はい。2日後に出発します。"),
-("Good. Enjoy your stay, and drink our tea. Karibu Kenya!","よし。滞在を楽しんで、ケニアのお茶も飲んでね。カリブ・ケニア！","*Thank* *you*. *I* *will*!","ありがとうございます。楽しみます。")],
+("So, how long will you stay in Kenya?","それで、ケニアにはどのくらい滞在しますか。","*For* *two* *days*.","2日間です。"),
+("Okay. And where will you stay in Nairobi?","はい。ナイロビではどこに泊まりますか。","*At* *the* *Villa* *Rosa* *Kempinski*.","ヴィラ・ローザ・ケンピンスキーです。"),
+("Good. Do you have a ticket to leave Kenya?","いいですね。ケニアを出る航空券はありますか。","*Yes*. *I* *fly* *out* *in* *two* *days*.","はい。2日後に出発します。"),
+("All right. Enjoy your stay, and drink our tea. Karibu Kenya!","はい、けっこう。滞在を楽しんで、ケニアのお茶も飲んでね。カリブ・ケニア！","*Thank* *you*. *I* *will*!","ありがとうございます。楽しみます。")],
 [("purpose","目的"),("tourist","観光客"),("stay","滞在する"),("hotel","ホテル"),("leave","出発する")],conv=1,flow2=1)
-d('nbo_bag1','同じ便の旅行者','baggage','traveler','手荷物受け取り。ベルトがまわっている。同じ便の、ふるさとに帰ってきたおばさんが話しかけてきた。',[
+d('nbo_bag1','同じ便の旅行者','baggage','traveler','手荷物受け取り。ベルトがまわっている。同じ便の、ふるさとに帰ってきたおじさんが話しかけてきた。',[
 ("Excuse me. Is this the belt for our flight?","すみません。ここは私たちの便のベルトですか。","*Yes*. *The* *sign* *says* *number* *three*.","はい。看板に3番と書いてあります。"),
-("Thank you, my dear. What does your suitcase look like?","ありがとう。あなたのスーツケースはどんなの？","*It's* *blue*, *with* *a* *yellow* *tag*.","青で、黄色いタグがついています。"),
+("Ah, good. Thank you, my dear. What does your suitcase look like?","ああ、よかった。ありがとう。きみのスーツケースはどんなの？","*It's* *blue*, *with* *a* *yellow* *tag*.","青で、黄色いタグがついています。"),
 ("Look! Is that one yours? The blue one, next to the green board.","見て！あれですか。緑の板のとなりの青いの。","*Yes*, *that's* *mine*! *Excuse* *me*, *I* *will* *get* *it*.","はい、私のです！すみません、取ってきます。"),
-W.OT("Careful, it is heavy. Do you need some help?","気をつけて、重いですよ。手伝いましょうか。",[
+W.OT("Careful, it's heavy. Do you need some help?","気をつけて、重いよ。手伝おうか？",[
     W.O("no","No, thank you. I got it!","いいえ、大丈夫です。取れました！",card="大丈夫",ico="👍",
         rep=("Strong! Good job.","力持ちですね！いいですよ。")),
     W.O("yes","Yes, please. Can you help me?","はい、お願いします。手伝ってもらえますか。",card="お願い",ico="🙏",
         rep=("Sure. Here you go.","もちろん。どうぞ。"))],
     cards=1, fork={'tw':['help']}),
-("Wonderful. Welcome to my country! Enjoy your trip!","よかった。わたしの国へようこそ！旅を楽しんで！","*Thank* *you*! *You* *too*!","ありがとう！あなたも！")],
+("Enjoy my country! It's good to be home.","わたしの国を楽しんで！帰ってこられて、うれしいなあ。","*Thank* *you*! *You* *too*!","ありがとう！あなたも！")],
 [("belt","ベルトコンベア"),("suitcase","スーツケース"),("tag","タグ"),("heavy","重い"),("help","手伝う")],conv=1,flow2=1)
 d('nbo_bag2','手荷物受け取りのスタッフ','baggage','bag_staff2','スーツケースを受け取ったところで、係の人に声をかけられた。',[
-W.OT("Welcome to Kenya. Do you have any plastic bags in your suitcase?","ケニアへようこそ。スーツケースにレジ袋は入っていますか。",[
+W.OT("Hello, how are you? Any plastic bags in your suitcase?","こんにちは、お元気ですか。スーツケースにレジ袋は入っていますか。",[
     W.O("none","No, I don't have any.","いいえ、持っていません。",card="ない",ico="🙅",
         rep=("Good. That makes it easy.","よかった。それなら簡単です。")),
     W.O("why","Plastic bags? Why?","レジ袋ですか。なぜですか。",card="なぜ？",ico="❓",
-        rep=("Because they are against the law here.","ここでは法律で禁止されているからです。"))],
+        rep=("Ah, because they're against the law here.","ああ、ここでは法律で禁止されているからです。"))],
     cards=1, fork={'tw':['plastic bag']}),
-("In Kenya, single-use plastic bags are not allowed. We use paper or cloth bags.","ケニアでは、使い捨てのレジ袋は禁止されています。紙か布の袋を使います。","*I* *see*. *I* *have* *a* *cloth* *bag*.","なるほど。布の袋ならあります。"),
-("That is perfect. Please keep using it during your trip.","それは完璧です。旅の間、それを使ってください。","*Of* *course*. *No* *plastic* *bags*. *I* *like* *that*.","もちろんです。レジ袋はなし。いいですね。"),
-("Yes. We keep Kenya clean and green. We are proud of it.","はい。ケニアをきれいで緑のままに。それがわたしたちのほこりです。","*That's* *wonderful*.","すばらしいですね。"),
+("In Kenya, single-use plastic bags aren't allowed. We use paper or cloth bags.","ケニアでは、使い捨てのレジ袋は禁止されています。紙か布の袋を使います。","*I* *see*. *I* *have* *a* *cloth* *bag*.","なるほど。布の袋ならあります。"),
+("Oh, lovely! Please keep using it during your trip.","まあ、すてき！旅の間、それを使ってくださいね。","*Of* *course*. *No* *plastic* *bags*. *I* *like* *that*.","もちろんです。レジ袋はなし。いいですね。"),
+("Good. We keep Kenya clean and green. We're proud of it.","よかった。ケニアをきれいで緑のままに。それがわたしたちのほこりです。","*That's* *wonderful*.","すばらしいですね。"),
 ("Thank you for helping. Enjoy your trip!","協力ありがとうございます。旅を楽しんで。","*Thank* *you*. *Have* *a* *nice* *day*!","ありがとうございます。よい一日を。")],
 [("plastic bag","レジ袋"),("allowed","許可されている"),("cloth","布"),("clean","きれいな"),("keep","保つ")],conv=1,flow2=1)
 d('nbo_sim1','Safaricomの店員','sim','sim_staff','到着ロビーの Safaricom の店。店員は、スマホでお金を払う話になると目がかがやく。',[
-("Jambo! Welcome to Safaricom. How can I help?","ジャンボ！Safaricomへようこそ。ご用件は何ですか。","*I* *need* *a* *SIM* *card*, *please*.","SIMカードがほしいです。"),
-("Sure. May I see your passport? We must register your SIM.","かしこまりました。パスポートを見せてください。SIMの登録が必要です。","*Here* *is* *my* *passport*.","パスポートです。"),
-("Thank you. Do you want data for seven days?","ありがとうございます。7日間のデータはいかがですか。","*Yes*. *How* *much* *data* *is* *it*?","はい。データ量はどのくらいですか。"),
-W.OT("Five gigabytes. It costs one thousand shillings.","5ギガバイトです。料金は1000シリングです。",[
+("Jambo, jambo! What can I do for you?","ジャンボ、ジャンボ！何にしましょう？","*I* *need* *a* *SIM* *card*, *please*.","SIMカードがほしいです。"),
+("Sure. Can I see your passport? We have to register your SIM.","はい。パスポートを見せてください。SIMの登録がいるんです。","*Here* *is* *my* *passport*.","パスポートです。"),
+("Okay. Do you want data for seven days?","はい。7日間のデータにしますか。","*Yes*. *How* *much* *data* *is* *it*?","はい。データ量はどのくらいですか。"),
+W.OT("Five gigabytes. It's one thousand shillings.","5ギガバイトです。1000シリングです。",[
     W.O("card","Can I pay by card?","カードで払えますか。",card="カード",ico="💳",
         rep=("Sure, card is fine.","はい、カードで大丈夫です。")),
     W.O("cash","I will pay in cash.","現金で払います。",card="現金",ico="💵",
@@ -124,36 +124,36 @@ W.OT("Five gigabytes. It costs one thousand shillings.","5ギガバイトです�
                   y=W.star("Yes, I will pay with M-Pesa."), yjp="はい、M-Pesaで払います。",
                   rep={'n': "Great. Just send it from your phone.", 'jp': "いいですね。スマホから送ってください。"}))],
     cards=1, fork={'tw':['gigabyte']}),
-("Perfect. Your SIM is ready. Now you are a little bit Kenyan!","完ぺき。SIMの準備ができました。これであなたも少しケニア人！","*Thank* *you*. *Asante*!","ありがとう。アサンテ！")],
+("There. Your SIM is ready. Now you're a little bit Kenyan!","はい、できた。SIMの準備ができました。これであなたも少しケニア人！","*Thank* *you*. *Asante*!","ありがとう。アサンテ！")],
 [("SIM card","SIMカード"),("register","登録する"),("data","データ通信"),("gigabyte","ギガバイト"),("pay by card","カードで払う")],conv=1,flow2=1)
-d('nbo_sim2','Safaricomの店員','sim','sim_staff2','別の店員さん。スマホの設定がうまくいかないようだ。',[
+d('nbo_sim2','Safaricomの店員','sim','sim_staff2','別の店員さん。スマホの設定がうまくいかないようだ。店員さんは、慣れた様子で画面をのぞきこむ。',[
 ("Hello. Is your phone working?","こんにちは。スマホは動いていますか。","*No*. *I* *can't* *use* *the* *internet*.","いいえ。インターネットが使えません。"),
-("Let me see. Hmm. Turn your phone off and on again. It works most of the time.","見せて。うーん。スマホを一度切って、またつけて。たいていこれで直ります。","*Okay*. *Wait* *a* *moment*.","わかりました。少し待ってください。"),
+("Okay, let me see. Hmm. Turn your phone off and on again. It works most of the time.","はい、見せて。うーん。スマホを一度切って、またつけて。たいていこれで直ります。","*Okay*. *Wait* *a* *moment*.","わかりました。少し待ってください。"),
 W.OT("Do you see the signal bars now?","電波のバーが見えますか。",[
     W.O("four","Yes! I see four bars.","はい！4本立っています。",card="4本",ico="📶",
-        rep=("Great. That is a strong signal.","いいですね。強い電波です。")),
+        rep=("Nice. That's a strong signal.","いいね。強い電波です。")),
     W.O("one","I see only one bar.","1本しか立っていません。",card="1本",ico="📶",
-        rep=("Okay. That is enough to try.","わかりました。試すには十分です。"))],
+        rep=("Okay. That's enough to try.","大丈夫。試すには十分です。"))],
     cards=1, fork={'tw':['signal']}),
 ("All right. Now open your browser and try a website.","よかった。ブラウザを開いて、サイトを見てみてください。","*It* *works*! *Thank* *you* *so* *much*.","つながりました！ありがとうございます。"),
-("You are welcome. And try M-Pesa for payments. Easy!","どういたしまして。支払いは M-Pesa もどうぞ。かんたん！","*Great*. *I'll* *remember* *that*.","いいですね。覚えておきます。")],
+("No problem. And try M-Pesa for payments. It's easy.","どういたしまして。支払いは M-Pesa もどうぞ。かんたんですよ。","*Great*. *I'll* *remember* *that*.","いいですね。覚えておきます。")],
 [("internet","インターネット"),("turn off","電源を切る"),("signal","電波"),("browser","ブラウザ"),("payment","支払い")],conv=1,flow2=1)
 d('nbo_taxi1','タクシー乗り場の係員','taxi','taxi_staff','空港の外。ホテルまでどうやって行こう。',[
 ("Hello, my friend. Do you need a taxi?","こんにちは。タクシーが必要ですか。","*Yes*, *please*. *To* *the* *Villa* *Rosa* *Kempinski*.","はい、お願いします。ヴィラ・ローザ・ケンピンスキーまで。"),
 ("Sure. Please wait in this line. The next car is yours.","かしこまりました。この列でお待ちください。次の車があなたたちのです。","*How* *much* *is* *it*, *please*?","料金はいくらですか。"),
-W.OT("It is a fixed price. Three thousand shillings to the city.","定額です。市内まで3000シリングです。",[
+W.OT("It's a fixed price. Three thousand shillings to the city.","定額です。市内まで3000シリングです。",[
     W.O("card","Okay. Can I pay by card?","わかりました。カードで払えますか。",card="カード",ico="💳",
         rep=("Sure, card is fine.","はい、カードで大丈夫です。")),
     W.O("cash","Okay. I will pay in cash.","わかりました。現金で払います。",card="現金",ico="💵",
-        rep=("Cash is fine. Thank you.","現金で大丈夫です。ありがとう。"))],
+        rep=("Cash is fine. Asante!","現金で大丈夫。アサンテ！"))],
     cards=1, fork={'tw':['fixed price']}),
-("About forty minutes. The traffic is busy in the morning. You will see!","40分くらい。朝は道がこみます。見ればわかりますよ！","*That's* *fine*. *We're* *not* *in* *a* *hurry*.","けっこうです。急いでいません。"),
-("Here is your car. Watch your step, my friend.","車が来ました。足もとに気をつけて、友よ。","*Thank* *you*. *Asante*!","ありがとう。アサンテ！")],
+("It's about forty minutes. The traffic is busy in the morning. You'll see!","40分くらいかな。朝は道がこみます。見ればわかりますよ！","*That's* *fine*. *We're* *not* *in* *a* *hurry*.","けっこうです。急いでいません。"),
+("Good, good. Here's your car. Watch your step, my friend.","よし、よし。車が来ました。足もとに気をつけて、友よ。","*Thank* *you*. *Asante*!","ありがとう。アサンテ！")],
 [("taxi","タクシー"),("fixed price","定額"),("traffic","交通量"),("busy","混んでいる"),("in a hurry","急いでいる")],conv=1,flow2=1)
 d('nbo_taxi2','ライドシェアの運転手','taxi','driver','Uber アプリで車を呼んだ。待ち合わせ場所に、ラジオの音を鳴らした車がやって来た。',[
 ("Hello, hello! Are you the passengers for the hotel?","こんにちは、こんにちは！ホテルへ行くお客さん？","*Yes*, *that's* *us*. *Is* *this* *the* *Uber*?","はい、私たちです。Uberですか。"),
-("Yes. May I have the last four digits of your phone number?","はい。電話番号の下4けたを教えてください。","*Sure*. *It's* *one*, *two*, *three*, *four*.","もちろん。1、2、3、4です。"),
-("Perfect. Let me help with your suitcase.","ばっちりです。スーツケースをお持ちします。","*Thank* *you*. *It's* *a* *little* *heavy*.","ありがとう。少し重いんです。"),
+("That's right. Can I have the last four digits of your phone number?","そうそう。電話番号の下4けたを教えて。","*Sure*. *It's* *one*, *two*, *three*, *four*.","もちろん。1、2、3、4です。"),
+("Good. Let me help with your suitcase.","よし。スーツケース、持つよ。","*Thank* *you*. *It's* *a* *little* *heavy*.","ありがとう。少し重いんです。"),
 W.OT("No problem. Hot today! Do you want the air conditioner on?","大丈夫。今日は暑い！エアコンつけますか。",[
     W.O("on","Yes, please. A little cool.","はい、お願いします。少し涼しく。",card="つける",ico="❄️",
         rep=("Okay. Cool air coming.","はい。涼しい風を出しますね。")),
@@ -171,10 +171,10 @@ W.OT("No problem. Hot today! Do you want the air conditioner on?","大丈夫。�
 # 裏の反応時間(カードを出してからタップするまで)の測定と持ち越し→夢(053)は見えない形で続く。fork=その一言に入っている今日の語。
 # 前の版(053)にあった「ホットかアイスか」の分かれ目は、1場面1回の決まりでなくした(会話の流れの中の「アイスにしますか」に変更)。
 d('nbo_java1','Java Houseの店員','cafeK','cafe_staff','Java House に入った。コーヒーのいい香り。若い店員が、注文をどんどんすすめてくる。',[
-("Jambo! Welcome to Java House. What can I get you?","ジャンボ！Java Houseへようこそ。ご注文は？","*I'd* *like* *a* *latte*, *please*.","ラテをお願いします。"),
+("Jambo! How are you? What can I get you?","ジャンボ！元気？ご注文は？","*I'd* *like* *a* *latte*, *please*.","ラテをお願いします。"),
 ("Sure. Would you like it iced? And a slice of cake with it?","かしこまりました。氷を入れますか。ケーキもひと切れいかがですか。","*Yes*, *iced*, *please*. *And* *a* *slice* *of* *cake*.","はい、アイスで。それとケーキをひと切れ。"),
-("Chocolate or carrot cake? The carrot cake is my favorite.","チョコレートかキャロットケーキ。ぼくはキャロットが好きです。","*Carrot* *cake*, *please*.","キャロットケーキをお願いします。"),
-W.OT("Okay. That is eight hundred shillings. How would you like to pay?","はい。800シリングです。お支払いはどうされますか。",[
+("Nice. Chocolate or carrot cake? The carrot cake is my favorite.","いいですね。チョコレートかキャロットケーキ。わたしはキャロットが好き。","*Carrot* *cake*, *please*.","キャロットケーキをお願いします。"),
+W.OT("Okay. That's eight hundred shillings. How would you like to pay?","はい。800シリングです。お支払いはどうされますか。",[
     W.O('card',"Can I pay by card?","カードで払えますか。",card='カード払い',pay='card',
         rep=("Certainly. Card is fine.","もちろん。カードで大丈夫です。")),
     W.O('cash',"Okay. I will pay in cash.","わかりました。現金で払います。",card='現金',pay='cash',
@@ -189,40 +189,40 @@ W.OT("Okay. That is eight hundred shillings. How would you like to pay?","はい
 [("latte","ラテ"),("iced","冷たい・氷入りの"),("slice","ひと切れ"),("carrot cake","キャロットケーキ"),("shillings","シリング(ケニアのお金)")],conv=1,flow2=1)
 d('nbo_java2','となりのお客さん','cafeK','cafe_staff2','店は混んでいる。隣のお客さんが話しかけてきた。',[
 ("Excuse me. Is this seat free?","すみません。この席は空いていますか。","*Yes*, *it* *is*. *Please* *sit* *down*.","はい、空いています。どうぞ座ってください。"),
-("Thank you. Are you traveling?","ありがとう。旅行中ですか。","*Yes*. *We* *are* *traveling* *around* *the* *world*.","はい。世界一周をしています。"),
+("Lovely, thank you. Are you traveling?","ありがとう、助かる。旅行中ですか。","*Yes*. *We* *are* *traveling* *around* *the* *world*.","はい。世界一周をしています。"),
 ("Wow! How do you like Nairobi so far?","わあ！ナイロビはここまでどうですか。","*It's* *great*. *The* *people* *are* *very* *kind*.","すばらしいです。人々がとても親切で。"),
 W.OT("Asante! Then you must try nyama choma before you leave. You must!","アサンテ！じゃあ帰る前にニャマチョマを食べなきゃ。ぜったい！",[
     W.O("try","I will try it. Thank you!","食べてみます。ありがとう！",card="食べてみる",ico="🍖",
-        rep=("Excellent! It is grilled meat. You will love it.","いいですね！焼いたお肉です。きっと気に入りますよ。")),
+        rep=("Good. It's grilled meat. You'll love it.","いいね。焼いたお肉。きっと気に入るよ。")),
     W.O("nyama","What is nyama choma?","ニャマチョマって何ですか。",card="ニャマチョマ",ico="🔥",
-        then=dict(n="It is grilled meat. We eat it with friends. Would you like to try it?",
-                  jp="焼いたお肉です。友だちと食べます。食べてみますか。",
+        then=dict(n="It's grilled meat. We eat it with friends. Do you want to try it?",
+                  jp="焼いたお肉。友だちと食べるの。食べてみる？",
                   y=W.star("Yes, I will try it."), yjp="はい、食べてみます。",
-                  rep={'n': "Good! You will love it.", 'jp': "いいですね！きっと気に入りますよ。"}))],
+                  rep={'n': "Great! You'll love it.", 'jp': "やった！きっと気に入るよ。"}))],
     cards=1, fork={'tw':['grilled']}),
-("It is our favorite. Eat it with friends. Enjoy your trip!","わたしたちの大好物。友だちと食べてね。旅を楽しんで！","*I* *will*. *Thank* *you* *for* *the* *tip*!","そうします。教えてくれてありがとう！")],
+("It's our favorite. Eat it with friends, okay? Enjoy your trip!","わたしたちの大好物。友だちと食べてね、いい？旅を楽しんで！","*I* *will*. *Thank* *you* *for* *the* *tip*!","そうします。教えてくれてありがとう！")],
 [("seat","席"),("traveling","旅行している"),("kind","親切な"),("grilled","焼いた"),("tip","アドバイス・コツ")],kind='trav',conv=1,flow2=1)
-d('nbo_art1','Artcaffeの店員','cafeK','cafe_staff3','Artcaffe に入った。パンのやけるにおいがする。',[
-("Hello! Welcome to Artcaffe. Eat in or take away?","こんにちは！Artcaffeへようこそ。店内ですか、お持ち帰りですか。","*Eat* *in*, *please*.","店内でお願いします。"),
-("Okay. Here is the menu. Would you like some water?","はい。こちらがメニューです。お水はいかがですか。","*Yes*, *please*. *What* *do* *you* *recommend*?","はい、お願いします。おすすめは何ですか。"),
+d('nbo_art1','Artcaffeの店員','cafeK','cafe_staff3','Artcaffe に入った。パンのやけるにおいがする。店員さんが「どうぞ、どうぞ」と手まねきしている。',[
+("Hello! Come in, come in. Eat in or take away?","こんにちは！どうぞ、どうぞ。店内ですか、お持ち帰りですか。","*Eat* *in*, *please*.","店内でお願いします。"),
+("Okay. Here's the menu. Would you like some water?","はい。こちらがメニューです。お水はいかがですか。","*Yes*, *please*. *What* *do* *you* *recommend*?","はい、お願いします。おすすめは何ですか。"),
 W.OT("Our fresh bread and passion juice. Everybody orders them.","焼きたてのパンと、パッションジュース。みんな頼みます。",[
     W.O("juice","I'll have the passion juice.","パッションジュースをください。",card="ジュース",ico="🧃",
-        rep=("Nice. Very fresh.","いいですね。とても新鮮です。")),
+        rep=("Nice. It's very fresh.","いいですね。とても新鮮ですよ。")),
     W.O("bread","I'll have the bread.","パンをください。",card="パン",ico="🍞",
-        rep=("Nice. It is just baked.","いいですね。焼きたてです。")),
+        rep=("Good. It's just baked.","いいですね。焼きたてですよ。")),
     W.O("both","I'll have the passion juice and the bread.","パッションジュースとパンをください。",card="どっちも",ico="🍽️",
-        rep=("Nice. Both are popular.","いいですね。どちらも人気です。"))],
+        rep=("Lovely. Both are popular.","すてき。どちらも人気です。"))],
     cards=1, fork={'tw':['popular']}),
-("Good choice. Anything else?","いい選択です。ほかには？","*That's* *all*, *thank* *you*.","以上です、ありがとう。"),
-("Coming right up! Sit anywhere. The window is nice.","すぐお持ちします！どこでもどうぞ。窓ぎわがいいですよ。","*Thank* *you* *very* *much*.","ありがとうございます。")],
+("Anything else for you?","ほかに何か？","*That's* *all*, *thank* *you*.","以上です、ありがとう。"),
+("Okay! Coming right up. Sit anywhere. The window is nice.","はーい！すぐお持ちします。どこでもどうぞ。窓ぎわがいいですよ。","*Thank* *you* *very* *much*.","ありがとうございます。")],
 [("eat in","店内で食べる"),("take away","持ち帰り"),("recommend","おすすめする"),("passion juice","パッションフルーツのジュース"),("popular","人気のある")],conv=1,flow2=1)
 d('nbo_art2','Artcaffeの店員','cafeK','cafe_staff4','お会計のとき、店員さんが話しかけてくれた。',[
 ("How was everything today?","今日はいかがでしたか。","*It* *was* *delicious*. *The* *bread* *was* *so* *soft*.","とてもおいしかったです。パンがやわらかくて。"),
-("I am glad. Where are you from?","うれしいです。どちらから来ましたか。","*We* *are* *from* *Japan*.","日本からです。"),
-("Japan! So far! How long have you been traveling?","日本！遠い！旅はどのくらいになりますか。","*Four* *days*. *Today* *we* *fly* *to* *Doha*.","4日です。今日、ドーハへ飛びます。"),
+("Oh, I'm so glad. Where are you from?","わあ、よかった。どちらから来ましたか。","*We* *are* *from* *Japan*.","日本からです。"),
+("Japan? Wow, so far. How long have you been traveling?","日本？わあ、遠い。旅はどのくらいになりますか。","*Four* *days*. *Today* *we* *fly* *to* *Doha*.","4日です。今日、ドーハへ飛びます。"),
 W.OT("Four days already! Did you see the animals in Nairobi National Park?","もう4日！ナイロビ国立公園で動物を見ましたか。",[
     W.O("saw","Yes! We saw a giraffe and a rhino.","はい！キリンとサイを見ました。",card="見た",ico="🦒",
-        rep=("Wonderful! The rhino is very special.","すばらしい！サイはとても特別です。")),
+        rep=("Oh, nice. The rhino is very special.","わあ、いいですね。サイはとても特別です。")),
     W.O("lion","Yes! We saw a lion!","はい！ライオンを見ました！",card="ライオン",ico="🦁",
         rep=("A lion! Lions sleep most of the day. You were lucky.","ライオン！1日のほとんどを寝ています。運がいいですね。"))],
     cards=1, fork={'tw':['national park']}),
@@ -230,91 +230,91 @@ W.OT("Four days already! Did you see the animals in Nairobi National Park?","も
 [("delicious","おいしい"),("soft","やわらかい"),("traveling","旅行する"),("national park","国立公園"),("rhino","サイ")],conv=1,flow2=1)
 d('nbo_lounge1','Pride Loungeの受付','lounge','lounge_staff','Pride Lounge に着いた。受付の人がにこやかに迎えてくれる。',[
 ("Welcome to the Pride Lounge. May I see your boarding pass?","Pride Loungeへようこそ。搭乗券を見せていただけますか。","*Here* *you* *are*.","どうぞ。"),
-("Thank you. Please enjoy the lounge. Do you need Wi-Fi?","ありがとうございます。どうぞお楽しみください。Wi-Fiは必要ですか。","*Yes*, *please*. *What's* *the* *password*?","はい、お願いします。パスワードは何ですか。"),
-W.OT("It is on the card. Please connect to the lounge network.","カードに書いてあります。ラウンジのネットワークに接続してください。",[
+("Very good, thank you. Please enjoy the lounge. Do you need Wi-Fi?","ありがとうございます。どうぞおくつろぎください。Wi-Fiはお使いになりますか。","*Yes*, *please*. *What's* *the* *password*?","はい、お願いします。パスワードは何ですか。"),
+W.OT("It's on this card. Just connect to the lounge network.","このカードに書いてあります。ラウンジのネットワークにつないでください。",[
     # 直しパック 2026-12-22（キング実機）: 飲み物・食べ物は見れば分かるので聞かせない → その場で見ても分からないことを聞く（シャワーが使えるか／いつゲートへ向かうか）。
     # Pride Lounge にシャワーがあり、使うときは受付に声をかける（空きしだい）: loungepair.com の Pride Lounge の案内（確認日 2026-12-22）
     W.O("shower","Can I take a shower here?","ここでシャワーをあびられますか。",card="シャワー",ico="🚿",
-        rep=("Yes, you can. Please ask me first. I will check if a shower room is free.","はい、できます。先に私に声をかけてください。シャワー室が空いているか見ますね。")),
+        rep=("Yes, you can. Just ask me first. I'll check if a shower room is free.","はい、できます。先に私に声をかけてくださいね。シャワー室が空いているか見ますね。")),
     W.O("boarding","When should we leave for the gate?","いつゲートへ向かえばいいですか。",card="搭乗の時間",ico="🕐",
         rep=("Good question. Please watch the screen. Leave when it shows boarding.","いい質問ですね。画面を見ていてください。搭乗の表示が出たら出発です。"))],
     cards=1, fork={'tw':['connect']}),
 ("The bar is on the left, and the food is in the middle. Please help yourself.","バーは左側、食事は中央です。ご自由にどうぞ。","*Great*. *Is* *there* *a* *quiet* *area*?","いいですね。静かな場所はありますか。"),
-("Yes, at the back. It is the best seat. Please relax.","はい、奥に。いちばんいい席です。ゆっくりどうぞ。","*Thank* *you* *very* *much*.","ありがとうございます。")],
+("Yes, at the back. It's the best seat. Please relax.","はい、奥に。いちばんいい席です。ゆっくりどうぞ。","*Thank* *you* *very* *much*.","ありがとうございます。")],
 [("lounge","ラウンジ"),("password","パスワード"),("connect","接続する"),("quiet","静かな"),("relax","くつろぐ")],conv=1,flow2=1)
-d('nbo_lounge2','ラウンジの隣の席のお客さん','lounge','lounge_guest','ラウンジのソファ。隣のお客さんが笑顔であいさつしてくれた。',[
-("Hello! I fly a lot. Are you leaving Kenya today?","こんにちは！わたしはよく飛ぶの。今日ケニアを出発？","*Yes*. *We* *fly* *to* *Doha* *soon*.","はい。もうすぐドーハへ飛びます。"),
-("Safe travels! Did you enjoy your time here?","気をつけて！ここでの時間は楽しめましたか。","*Yes*. *We* *saw* *the* *giraffes*.","はい。キリンを見ました。"),
-W.OT("Wonderful! Did you see them up close?","すばらしい！近くで見られましたか。",[
+d('nbo_lounge2','ラウンジの隣の席のお客さん','lounge','lounge_guest','ラウンジのソファ。隣のお客さんが笑顔であいさつしてくれた。飛行機によく乗る、旅なれた人だ。',[
+("Hello! I fly a lot. Are you leaving Kenya today?","こんにちは！わたしはよく飛ぶんですよ。今日ケニアを出発ですか。","*Yes*. *We* *fly* *to* *Doha* *soon*.","はい。もうすぐドーハへ飛びます。"),
+("Oh, nice. Safe travels! Did you enjoy your time here?","へえ、いいですね。気をつけて！ここでの時間は楽しめましたか。","*Yes*. *We* *saw* *the* *giraffes*.","はい。キリンを見ました。"),
+W.OT("Ah, the giraffes! Did you see them up close?","ああ、キリン！近くで見られましたか。",[
     W.O("close","Yes! They were very gentle.","はい！とてもおだやかでした。",card="近くで見た",ico="🦒",
-        rep=("Great! They are gentle animals.","いいですね！おだやかな動物です。")),
+        rep=("Nice. They're gentle animals.","いいですね。おだやかな動物です。")),
     W.O("watched","Not so close, but I took many pictures.","そんなに近くではないけれど、たくさん写真を撮りました。",card="写真を撮った",ico="📷",
-        rep=("That is fine. Pictures are good memories.","それでもいいですよ。写真もいい思い出になります。"))],
+        rep=("That's fine. Pictures are good memories.","それでもいいですよ。写真もいい思い出になります。"))],
     cards=1, fork={'tw':['close']}),
 ("Were they tall?","背は高かったですか。","*So* *tall*! *I* *looked* *up* *and* *up*.","とても高かった！見上げても見上げても。"),
-("Enjoy! Safari njema! That means have a good journey.","楽しんで！サファリ・ンジェマ！「よい旅を」という意味です。","*Safari* *njema*! *Thank* *you*!","サファリ・ンジェマ！ありがとう！")],
+("Ha! Safari njema. That means have a good journey.","はは！サファリ・ンジェマ。「よい旅を」という意味です。","*Safari* *njema*! *Thank* *you*!","サファリ・ンジェマ！ありがとう！")],
 [("giraffe","キリン"),("close","近くに"),("safe","安全な"),("gentle","おだやかな"),("journey","旅")],kind='trav',conv=1,flow2=1)
-d('nbo_duty1','免税店の店員','duty','duty_staff','免税店で、ケニアのコーヒーを見つけた。',[
+d('nbo_duty1','免税店の店員','duty','duty_staff','免税店で、ケニアのコーヒーを見つけた。店員さんは、このコーヒーが自慢のようだ。',[
 ("Welcome! Are you looking for something special?","いらっしゃいませ！何かお探しですか。","*Yes*. *I* *want* *Kenyan* *coffee* *for* *my* *family*.","はい。家族にケニアのコーヒーをおみやげにしたいです。"),
-("Good choice. This one is from the mountains. Very smooth. I drink it every day.","いい選択。これは山のコーヒー。とてもまろやか。わたしも毎日飲んでます。","*How* *much* *is* *it*?","いくらですか。"),
-("It is twelve dollars for one bag.","1袋12ドルです。","*I'll* *take* *two* *bags*, *please*.","2袋ください。"),
-W.OT("Two bags. Would you like a gift box?","2袋ですね。ギフトボックスはどうしますか。",[
+("Ah, our coffee! This one is from the mountains. Very smooth. I drink it every day.","おお、うちのコーヒー！これは山のコーヒー。とてもまろやか。わたしも毎日飲んでます。","*How* *much* *is* *it*?","いくらですか。"),
+("It's twelve dollars for one bag.","1袋12ドルです。","*I'll* *take* *two* *bags*, *please*.","2袋ください。"),
+W.OT("Good, two bags. Would you like a gift box?","いいですね、2袋。ギフトボックスはどうしますか。",[
     W.O("gift","Yes, please. It's a present.","はい、お願いします。プレゼントなので。",card="ギフト用",ico="🎁",
-        rep=("Lovely. I will wrap it.","すてきです。包みますね。")),
+        rep=("Lovely. I'll wrap it.","すてきです。包みますね。")),
     W.O("plain","No, thank you. A plain bag is fine.","いいえ、けっこうです。ふつうの袋で大丈夫です。",card="そのまま",ico="🛍️",
         rep=("No problem. Just the bags.","問題ありません。袋のままで。"))],
     cards=1, fork={'tw':['gift box']}),
-("Done! Here is your receipt. Thank you!","できました！レシートです。ありがとうございます！","*Thank* *you*. *Asante*!","ありがとう。アサンテ！")],
+("Done. Here's your receipt. Enjoy the coffee!","できました。レシートです。コーヒーを楽しんで！","*Thank* *you*. *Asante*!","ありがとう。アサンテ！")],
 [("coffee","コーヒー"),("smooth","まろやか"),("gift box","ギフトボックス"),("present","贈り物"),("receipt","レシート")],conv=1,flow2=1)
 d('nbo_duty2','免税店の店員','duty','duty_staff2','隣の棚には、ケニアの紅茶と、カラフルな布がならんでいる。',[
 ("Hello! Would you like to try some Kenyan tea?","こんにちは！ケニアの紅茶を試してみませんか。","*Yes*, *please*. *It* *smells* *nice*.","はい、お願いします。いい香りです。"),
-("Here you go. Be careful. It is hot.","どうぞ。気をつけて。熱いですよ。","*Mmm*, *it's* *delicious*. *Is* *it* *strong*?","おいしい。濃いですか。"),
+("Here you go. Careful, it's hot.","どうぞ。気をつけて、熱いですよ。","*Mmm*, *it's* *delicious*. *Is* *it* *strong*?","おいしい。濃いですか。"),
 ("A little strong. We add milk and sugar. Lots of sugar!","少し濃いです。わたしたちはミルクと砂糖を入れます。砂糖たっぷり！","*I'll* *buy* *a* *box* *of* *tea*.","紅茶を1箱買います。"),
 W.OT("Great. And this colorful cloth is a kikoi. Which color do you like?","いいですね。このカラフルな布は「キコイ」といいます。何色が好きですか。",[
     W.O("blue","It's beautiful. I'll take a blue one.","きれいですね。青いのをください。",card="青",ico="🟦",
-        rep=("Lovely. Blue is a good choice.","すてきです。青はいい選択です。")),
+        rep=("Lovely. Blue looks good on you.","すてき。青、似合いますよ。")),
     W.O("red","It's beautiful. I'll take a red one.","きれいですね。赤いのをください。",card="赤",ico="🟥",
-        rep=("Lovely. Red is a good choice.","すてきです。赤はいい選択です。")),
+        rep=("Lovely. Red looks good on you.","すてき。赤、似合いますよ。")),
     W.O("kikoi","What is a kikoi?","キコイって何ですか。",card="キコイ",ico="🧣",
-        then=dict(n="It is a Kenyan cloth. People use it as a scarf, a skirt, or a towel. Which color do you like?",
+        then=dict(n="It's a Kenyan cloth. People use it as a scarf, a skirt, or a towel. Which color do you like?",
                   jp="ケニアの布です。スカーフにも、スカートにも、タオルにもなります。何色が好きですか。",
                   y=W.star("I'll take a blue one."), yjp="青いのをください。",
-                  rep={'n': "Lovely. Blue is a good choice.", 'jp': "すてきです。青はいい選択です。"}))],
+                  rep={'n': "Lovely. Blue looks good on you.", 'jp': "すてき。青、似合いますよ。"}))],
     cards=1, fork={'tw':['colorful']}),
-("Wonderful. Thank you for shopping with us!","すてきです。お買い上げありがとうございます！","*Thank* *you*. *Have* *a* *good* *day*!","ありがとう。よい一日を！")],
+("Thank you for shopping with us. Enjoy!","お買い上げありがとうございます。楽しんでね！","*Thank* *you*. *Have* *a* *good* *day*!","ありがとう。よい一日を！")],
 [("tea","紅茶"),("strong","濃い"),("sugar","砂糖"),("colorful","カラフルな"),("beautiful","美しい")],conv=1,flow2=1)
 d('nbo_gate1','搭乗ゲートの係員','gate','gate_agent','搭乗ゲートに着いた。アナウンスが流れている。',[
 ("Good afternoon. May I see your boarding pass and passport?","こんにちは。搭乗券とパスポートを見せていただけますか。","*Here* *you* *are*.","どうぞ。"),
 W.OT("Thank you. Boarding will begin in twenty minutes.","ありがとうございます。搭乗は20分後に始まります。",[
     W.O("right","Is this the right gate?","ここで合っていますか。",card="ゲート",ico="🚪",
-        rep=("Yes. Doha, Gate fourteen. You are in the right place.","はい。ドーハ行き、14番ゲートです。ここで合っていますよ。")),
+        rep=("Yes. Doha, Gate fourteen. You're in the right place.","はい。ドーハ行き、14番ゲートです。ここで合っていますよ。")),
     W.O("doha","Is this the correct gate for Doha?","ここはドーハ行きのゲートで合っていますか。",card="行き先",ico="🛫",
         rep=("Yes, Doha. Gate fourteen. Right here.","はい、ドーハ行きです。14番ゲート、ここですよ。"))],
     cards=1, fork={'tw':['boarding']}),
-("Please wait over there. I will call your group.","あちらでお待ちください。グループをお呼びします。","*Can* *I* *buy* *a* *drink* *first*?","先に飲み物を買ってもいいですか。"),
-("Sure thing. Just come back before boarding. Do not get lost in the shops!","もちろん。搭乗の前にもどってきて。お店で迷わないでね！","*Thank* *you*. *I'll* *be* *back* *soon*.","ありがとう。すぐ戻ります。"),
-("No problem. Have a safe flight!","問題ありません。よい旅を！","*Thank* *you*. *Goodbye*!","ありがとう。さようなら！")],
+("Please wait over there. I'll call your group.","あちらでお待ちください。グループをお呼びします。","*Can* *I* *buy* *a* *drink* *first*?","先に飲み物を買ってもいいですか。"),
+("Sure thing. Just come back before boarding. Don't get lost in the shops!","もちろん。搭乗の前にもどってきて。お店で迷わないでね！","*Thank* *you*. *I'll* *be* *back* *soon*.","ありがとう。すぐ戻ります。"),
+("Okay. See you soon. Safe flight!","はい。またあとで。よい空の旅を！","*Thank* *you*. *Goodbye*!","ありがとう。さようなら！")],
 [("gate","搭乗ゲート"),("boarding","搭乗"),("correct","正しい"),("wait","待つ"),("flight","フライト")],conv=1,flow2=1)
 d('nbo_gate2','搭乗ゲートの係員','gate','gate_agent2','ゲートの前に人がたくさん。次の都市へ出発する時間が近づいている。',[
 ("Attention please. Flight boarding is now open.","お知らせします。搭乗が始まりました。","*Excuse* *me*. *Can* *we* *board* *now*?","すみません。いま乗れますか。"),
-W.OT("Which group are you in?","何番のグループですか。",[
+W.OT("Not yet. Which group are you in?","まだです。何番のグループですか。",[
     W.O("two","We are in group two.","グループ2です。",card="グループ2",ico="2️⃣",
-        rep=("Group two. Thank you.","グループ2ですね。ありがとう。")),
+        rep=("Okay, group two. Thank you.","はい、グループ2ですね。ありがとう。")),
     W.O("three","We are in group three.","グループ3です。",card="グループ3",ico="3️⃣",
-        rep=("Group three. Thank you.","グループ3ですね。ありがとう。"))],
+        rep=("Okay, group three. Thank you.","はい、グループ3ですね。ありがとう。"))],
     cards=1, fork={'tw':['board']}),
 ("Your group will board in a few minutes. Please wait.","あなたのグループは数分後です。お待ちください。","*Okay*. *Is* *the* *flight* *on* *time*?","わかりました。フライトは定刻ですか。"),
-("Yes, on time. You will like the view from the window.","はい、定刻です。窓からの景色を気に入りますよ。","*I* *love* *the* *view*. *I* *can't* *wait*.","景色が大好きです。待ちきれません。"),
-("Your group, please come forward now. Enjoy your trip!","グループの方、どうぞお進みください。旅を楽しんで！","*Thank* *you*. *Goodbye*, *Nairobi*!","ありがとう。さようなら、ナイロビ！")],
+("Yes, right on time. You'll like the view from the window.","はい、時間どおりです。窓からの景色、きっと気に入りますよ。","*I* *love* *the* *view*. *I* *can't* *wait*.","景色が大好きです。待ちきれません。"),
+("Good. Now, your group, please come forward. Enjoy your trip!","よし。では、グループの方、どうぞお進みください。旅を楽しんで！","*Thank* *you*. *Goodbye*, *Nairobi*!","ありがとう。さようなら、ナイロビ！")],
 [("attention","お知らせ"),("board","搭乗する"),("on time","定刻の"),("view","景色"),("come forward","前に進む")],conv=1,flow2=1)
 
 # ---- 出発: ナイロビ(Qatar Airways でドーハへ) ----
 # 実在名: Qatar Airways。飛行時間 約5時間(2026-11-14 確認、資料は5時間〜5時間20分)。重さ・時刻・席番号は架空。
 d('nbo_checkin1','Qatar Airwaysのチェックイン係','checkinQ','qr_checkin','ナイロビの空港、Qatar Airwaysのカウンター。係の人が明るく手をふっている。',[
-("Jambo! Welcome to Qatar Airways. Where are you flying today?","ジャンボ！カタール航空へようこそ。今日はどちらへ？","*Jambo*! *We* *are* *flying* *to* *Doha*.","ジャンボ！ドーハへ行きます。"),
+("Jambo! How are you? Where are you flying today?","ジャンボ！お元気ですか。今日はどちらへ？","*Jambo*! *We* *are* *flying* *to* *Doha*.","ジャンボ！ドーハへ行きます。"),
 ("Lovely. Please put your suitcase on the scale.","いいですね。スーツケースをはかりにのせてください。","*Sure*. *Is* *it* *too* *heavy*?","はい。重すぎますか。"),
-("No, it is fine. Is Doha your final stop today?","いいえ、大丈夫です。今日の最終目的地はドーハですか。","*Yes*. *We* *will* *stay* *in* *Doha* *for* *two* *nights*.","はい。ドーハに2泊します。"),
-W.OT("Then your bag goes to Doha. Here is your baggage tag.","では荷物はドーハまでです。こちらが手荷物の引換証です。",[
+("No, it's fine. Is Doha your final stop today?","いいえ、大丈夫です。今日の最終目的地はドーハですか。","*Yes*. *We* *will* *stay* *in* *Doha* *for* *two* *nights*.","はい。ドーハに2泊します。"),
+W.OT("Okay, then your bag goes to Doha. Here's your baggage tag.","はい、では荷物はドーハまでです。こちらが手荷物の引換証です。",[
     W.O("time","Thank you. What time does boarding start?","ありがとう。搭乗は何時に始まりますか。",card="搭乗時間",ico="⏰",
         rep=("Boarding starts forty minutes before the flight.","搭乗は出発の40分前に始まります。")),
     W.O("gate","Thank you. Which gate is it?","ありがとう。何番ゲートですか。",card="ゲート",ico="🚪",
@@ -324,15 +324,15 @@ W.OT("Then your bag goes to Doha. Here is your baggage tag.","では荷物はド
 [("scale","はかり"),("heavy","重い"),("final stop","最終目的地"),("baggage tag","手荷物の引換証"),("boarding","搭乗")],conv=1,flow2=1)
 d('nbo_checkin2','Qatar Airwaysのチェックイン係','checkinQ','qr_checkin2','となりのカウンター。係の人が、画面を見て申しわけなさそうな顔をしている。',[
 ("Good afternoon. Passports, please. Two passengers?","こんにちは。パスポートをお願いします。お二人ですか。","*Yes*, *two*. *Here* *are* *our* *passports*.","はい、二人です。パスポートです。"),
-W.OT("Thank you. Oh... I am so sorry. Your seats are not together.","ありがとうございます。あっ…本当にすみません。お席がはなれています。",[
+W.OT("Thank you. Oh... I'm so sorry. Your seats aren't together.","ありがとうございます。あっ…本当にすみません。お席がはなれています。",[
     W.O("together","Oh no. Can we sit together, please?","そんな。いっしょに座れますか。",card="いっしょに",ico="🪑",
-        rep=("Of course. I will try.","もちろん。やってみます。")),
+        rep=("Okay. Let me try.","はい。やってみます。")),
     W.O("next","Oh no. Can you put us next to each other?","そんな。となりどうしにできますか。",card="となり",ico="👫",
-        rep=("Yes, I understand. I will try.","わかりました。やってみます。"))],
+        rep=("Sure. Let me try my best.","はい。がんばってみます。"))],
     cards=1, fork={'tw':['together']}),
 ("Let me check. One moment... Yes! I have two seats in row thirty.","確認します。少々…あった！30列に2席あります。","*Great*! *Is* *one* *of* *them* *a* *window* *seat*?","よかった！どちらかは窓側ですか。"),
 ("Yes. Thirty A is by the window, and thirty B is next to it.","はい。30Aが窓側で、30Bがそのとなりです。","*Perfect*. *We* *will* *take* *them*.","完ぺきです。その席にします。"),
-("All done. Here are your new boarding passes.","できました。新しい搭乗券です。","*Thank* *you* *for* *your* *help*!","助かりました。ありがとう！")],
+("Good. All done. Here are your new boarding passes.","よし。できました。新しい搭乗券です。","*Thank* *you* *for* *your* *help*!","助かりました。ありがとう！")],
 [("passenger","乗客"),("together","いっしょに"),("one moment","少々お待ちください"),("row","列"),("next to","〜のとなり")],conv=1,flow2=1)
 d('nbo_sec1','保安検査の係員','security','sec_n1','保安検査の列。係員はてきぱきと、でもやさしく声をかけている。',[
 W.OT("Next, please. Put your bags on the belt.","次の方どうぞ。荷物をベルトにのせてください。",[
@@ -343,20 +343,20 @@ W.OT("Next, please. Put your bags on the belt.","次の方どうぞ。荷物を�
     cards=1, fork={'tw':['laptop']}),
 ("Any other electronics go in the tray, too. Take your time.","ほかの電子機器もトレーに入れます。ゆっくりで大丈夫ですよ。","*All* *right*. *What* *about* *my* *jacket*?","わかりました。上着はどうしますか。"),
 ("Jackets off, please. And your belt and watch.","上着はぬいでください。ベルトと時計もお願いします。","*Okay*. *Here* *is* *my* *belt*.","はい。ベルトです。"),
-("Do you have any liquids in your bag?","かばんに液体は入っていますか。","*Only* *a* *small* *bottle* *of* *water*.","小さい水のボトルだけです。"),
+("Okay. Any liquids in your bag?","はい。かばんに液体は？","*Only* *a* *small* *bottle* *of* *water*.","小さい水のボトルだけです。"),
 ("Sorry, no water past here. Please empty the bottle, my friend.","ごめんなさい、水はここから先はだめ。ボトルを空にしてね。","*I* *see*. *I* *will* *drink* *it* *now*.","わかりました。今飲みます。")],
 [("laptop","ノートパソコン"),("separate","べつの"),("tray","トレー"),("liquids","液体"),("empty","空にする")],conv=1,flow2=1)
 d('nbo_sec2','保安検査の係員','security','sec_n2','検査のあと、かばんが1つだけ横によけられた。係員が手まねきしている。',[
 ("Excuse me. Is this your bag?","すみません。これはあなたのかばんですか。","*Yes*, *it* *is* *mine*. *Is* *there* *a* *problem*?","はい、私のです。何か問題がありますか。"),
-W.OT("I need to open it. Is that okay?","中を開けて見ます。よろしいですか。",[
+W.OT("Don't worry. I need to open it. Okay?","心配しないで。中を開けて見ます。いいですか。",[
     W.O("go","Sure. Go ahead.","はい。どうぞ。",card="どうぞ",ico="👍",
         rep=("Thank you.","ありがとう。")),
     W.O("why","Go ahead. But why?","どうぞ。でも、なぜですか。",card="なぜ？",ico="❓",
         rep=("No problem. Just a check.","問題ありません。ただの確認です。"))],
     cards=1, fork={'tw':['go ahead']}),
-("What is this long thing?","この長いものは何ですか。","*It* *is* *a* *wooden* *giraffe*. *I* *got* *it* *at* *the* *Maasai* *Market*.","木のキリンです。マサイマーケットで買いました。"),
+("Hmm. What's this long thing?","うーん。この長いものは何？","*It* *is* *a* *wooden* *giraffe*. *I* *got* *it* *at* *the* *Maasai* *Market*.","木のキリンです。マサイマーケットで買いました。"),
 ("Ha! A giraffe! Very nice. My son has one too. No problem.","はは！キリン！すてき。息子も1つ持ってるよ。問題なし。","*Thank* *you*. *Can* *I* *close* *my* *bag*?","ありがとう。かばんを閉めてもいいですか。"),
-("Yes. You are good to go. Have a safe flight.","はい。行って大丈夫です。安全な空の旅を。","*Thanks*. *Have* *a* *nice* *day*!","ありがとう。よい一日を！")],
+("Sure. You're good to go. Have a safe flight.","はい。もう行って大丈夫。安全な空の旅を。","*Thanks*. *Have* *a* *nice* *day*!","ありがとう。よい一日を！")],
 [("problem","問題"),("go ahead","どうぞ"),("wooden","木の"),("market","市場"),("safe flight","安全な空の旅")],conv=1,flow2=1)
 d('nbo_plane1','Qatar Airwaysの客室乗務員','cabinQ','qr_crew','ついに機内へ。客室乗務員が、おだやかな声でむかえてくれた。',[
 ("Good evening. Welcome aboard. May I see your boarding pass?","こんばんは。ご搭乗ありがとうございます。搭乗券を見せていただけますか。","*Good* *evening*. *Here* *it* *is*.","こんばんは。これです。"),
@@ -376,11 +376,11 @@ d('nbo_plane2','Qatar Airwaysの客室乗務員','cabinQ','qr_crew2','雲の上�
 ("Excuse me. Chicken with rice, or vegetable pasta?","失礼します。チキンとライス、または野菜のパスタ、どちらになさいますか。","*Sorry*, *could* *you* *say* *that* *again*?","すみません、もう一度言ってもらえますか。"),
 W.OT("Absolutely. Chicken with rice, or vegetable pasta?","もちろんです。チキンとライス、または野菜のパスタです。",[
     W.O("chicken","Chicken with rice, please.","チキンとライスをお願いします。",card="チキン",ico="🍗",
-        rep=("Good choice.","いい選択です。")),
+        rep=("Very good.","かしこまりました。")),
     W.O("pasta","Vegetable pasta, please.","野菜のパスタをお願いします。",card="パスタ",ico="🍝",
-        rep=("Good choice.","いい選択です。"))],
+        rep=("Very good.","かしこまりました。"))],
     cards=1, fork={'tw':['vegetable']}),
-("Certainly. And something to drink?","かしこまりました。お飲み物はいかがですか。","*Do* *you* *have* *hot* *tea*?","温かい紅茶はありますか。"),
+("And something to drink?","お飲み物はいかがですか。","*Do* *you* *have* *hot* *tea*?","温かい紅茶はありますか。"),
 ("Yes, we do. With milk and sugar?","はい、ございます。ミルクと砂糖は入れますか。","*Just* *milk*, *please*.","ミルクだけお願いします。"),
 ("Here you are. We will land in Doha in two hours.","どうぞ。あと2時間でドーハに着陸します。","*Thank* *you*. *I* *can't* *wait*!","ありがとう。待ちきれません！")],
 [("say that again","もう一度言う"),("vegetable","野菜"),("something to drink","飲み物"),("sugar","砂糖"),("land","着陸する")],conv=1,flow2=1)
