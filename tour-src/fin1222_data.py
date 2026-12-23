@@ -147,6 +147,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -432,6 +433,24 @@ CHAR1223 = {
     'hnl_x_apt_plate': 'They taste better.',
     'hnl_x_apt_skyline': 'Have fun!',
     'hnl_x_apt_delay': 'Safe travels.',
+    # ---- シドニー ----
+    'syd_ev_dateline': "That's the spirit.",
+    'syd_immig1': 'See ya.',
+    'syd_immig2': 'No dramas.',
+    'syd_quarantine1': 'Take care.',
+    'syd_train1': 'Cheers.',
+    'syd_cafe1': 'Enjoy the ride.',
+    'syd_shop1': 'Bye, you two.',
+    'syd_hotel1': 'Catch you later.',
+    'syd_hotel_checkout': 'Anytime. Bye!',
+    'syd_dep_checkin1': 'My pleasure.',
+    'syd_dep_exit1': 'Come back soon.',
+    'syd_dep_gate1': 'Bye now!',
+    'syd_x_flags': 'Swim safe.',
+    'syd_x_apt_link': 'Safe travels.',
+    'syd_x_apt_stitch': 'Enjoy your coffee.',
+    'syd_x_apt_dutyfree': 'Take care!',
+    'syd_x_apt_queue': 'See you.',
 }
 EXPLICIT.update(CHAR1223)
 
