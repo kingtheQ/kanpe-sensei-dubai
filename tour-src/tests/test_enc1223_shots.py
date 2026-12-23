@@ -61,9 +61,15 @@ with sync_playwright() as pw:
     for name, page, tp, nat, lv in STR:
         ctx, pg = open_page(br, page)
         ok = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';ENC.reset();window.__DR={};return ENC.stranger(null,{nat:'%s',topic:'%s'})})()" % (nat, tp))
-        sx0 = ev(pg, "spX"); sl = ev(pg, SLIDE % 'enc_st')
-        pg.wait_for_timeout(120); pg.screenshot(path=os.path.join(OUT, name + '-0-arrive.png'))   # 場面に入ったところ(知らない人が横から歩いて入ってくる途中)
-        chk('%s: 知らない人は横から歩いて入ってくる(slide=%s・はじめの spX=%s)' % (name, sl, sx0), sl in (1, -1) and isinstance(sx0, (int, float)) and sx0 > 0, (sl, sx0))
+        WK = ev(pg, "typeof WK1222!=='undefined'")
+        if WK:   # 2026-12-23: 歩き登場(walkin1222.js)が main に入った。知らない人は歩き4コマの人が横から歩いて入り、止まってから吹き出し
+            pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, name + '-0-arrive.png'))
+            wk = ev(pg, "(function(){var S=G.scene;return {k:(S&&S.d&&S.d.wk1222||{}).k||'',dr:Object.keys(window.__DR||{}).filter(function(d){return /wk_/.test(d)}).length}})()")
+            chk('%s: 知らない人は横から歩いて入ってくる(歩き登場の人が描かれる)' % name, wk and wk['k'] == 'walk' and wk['dr'] > 0, wk)
+        else:
+            sx0 = ev(pg, "spX"); sl = ev(pg, SLIDE % 'enc_st')
+            pg.wait_for_timeout(120); pg.screenshot(path=os.path.join(OUT, name + '-0-arrive.png'))   # 場面に入ったところ(知らない人が横から歩いて入ってくる途中)
+            chk('%s: 知らない人は横から歩いて入ってくる(slide=%s・はじめの spX=%s)' % (name, sl, sx0), sl in (1, -1) and isinstance(sx0, (int, float)) and sx0 > 0, (sl, sx0))
         w = wait_opts(pg); s1 = state(pg); snap(pg, name + '-1-english')
         chk('%s: 知らない人が「英語できる?」と聞き、▶少し ▶話せない ▶話せる' % name, ok is True and w and re.search(r'English', s1['msg']) and len(s1['opts']) == 3, s1)
         # 答えを選んだあと(このあとの番を組み立てて、話題の番を出す)
@@ -73,13 +79,20 @@ with sync_playwright() as pw:
         chk('%s: 答え(%s)に合った長さの文で話題(%s)が出る・答えの選択肢が出る' % (name, lv, tp), s2['msg'].endswith(want) and len(s2['opts']) >= 2, (s2['msg'], want, s2['opts']))
         if TP[tp]['kind'] == 'shady':
             chk('%s: 怪しい人には逃げる答えがある' % name, any(re.search(r'have to go|in a hurry|is waiting', o) for o in s2['opts']), s2['opts'])
-        chk('%s: 知らない人の姿(仮の絵)が描かれている' % name, any(s2['png'] in d for d in s2['dr']) and any('king' in d for d in s2['dr']), (s2['png'], s2['dr'][:12]))
+        chk('%s: 知らない人の姿が描かれている' % name, (any('wk_' in d for d in s2['dr']) if WK else any(s2['png'] in d for d in s2['dr'])) and any('king' in d for d in s2['dr']), (s2['png'], s2['dr'][:12]))
         res.append(dict(name=name, kind='stranger', topic=tp, nat=nat, lv=lv, first=s1, topic_turn=s2)); ctx.close()
     for name, page, c in FRS:
         ctx, pg = open_page(br, page)
         ok = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';ENC.reset();window.__DR={};return ENC.friend(null,{fr:'%s'})})()" % c)
-        sl = ev(pg, SLIDE % 'enc_fr'); pg.wait_for_timeout(120); pg.screenshot(path=os.path.join(OUT, name + '-0-arrive.png'))
-        chk('%s: 友達も横から歩いて入ってくる(slide=%s)' % (name, sl), sl in (1, -1), sl)
+        WK = ev(pg, "typeof WK1222!=='undefined'")
+        if WK:   # 2026-12-23: 友達は先に「会おう」のメッセージが届く(walkin1222.js)。▶で会いに行く
+            pg.wait_for_timeout(600); m = ev(pg, "(function(){var o=document.getElementById('wk1222m');return o?o.innerText:''})()")
+            pg.screenshot(path=os.path.join(OUT, name + '-0-message.png'))
+            chk('%s: 友達から先に「会おう」のメッセージが届く' % name, bool(m), m)
+            pg.click('#wk1222m .dq'); pg.wait_for_timeout(300)
+        else:
+            sl = ev(pg, SLIDE % 'enc_fr'); pg.wait_for_timeout(120); pg.screenshot(path=os.path.join(OUT, name + '-0-arrive.png'))
+            chk('%s: 友達も横から歩いて入ってくる(slide=%s)' % (name, sl), sl in (1, -1), sl)
         w = wait_opts(pg); s1 = state(pg); snap(pg, name + '-1-hi')
         hi = [h.replace('%s', s1['who']) for h, _ in E.REUNION[c]['hi']]
         chk('%s: 友達がその友達だけの一言で声をかける(前の国のことを覚えている)' % name, ok is True and w and s1['msg'] in hi, (s1['msg'], hi[:1]))

@@ -1,0 +1,100 @@
+{
+"_": "会話の厚みの代表場面のスクリーンショット(test_char_rollout_shots.py)。[ページ, 場面, 最初の相手の台詞(時間帯で入れかわる挨拶は外した一部)]",
+"shots": [
+[
+"rovaniemi",
+"rvn_checkin1",
+"This departure hall is new."
+],
+[
+"rovaniemi",
+"rvn_hotel2",
+"Shh. Hello. Sorry. I'm just watching the sky."
+],
+[
+"rovaniemi",
+"rvn_wifi2",
+"Excuse me, sorry. Do you know the name of the Wi-Fi here?"
+],
+[
+"athens",
+"ath_immig1",
+"Yassas. Japanese passport? Not the automatic gate. This window, please. Come."
+],
+[
+"athens",
+"ath_cafe1",
+"Yia sas, my friends! Come, come. Sit, sit! You look hungry."
+],
+[
+"athens",
+"ath_x_market_fish",
+"Fresh fish! Fresh fish today! Come, look, look. Everything is from the sea."
+],
+[
+"athens",
+"ath_x_anafi_cat",
+"Kalimera. Are you lost? Or just looking? It's a quiet place, this."
+],
+[
+"rome",
+"rom_taxi1",
+"Buongiorno. Taxi? This is the real taxi rank. Where to?"
+],
+[
+"rome",
+"rom_bar_standing",
+"Ciao! At the counter? Tell me."
+],
+[
+"rome",
+"rom_dep_platform1",
+"Salve. Looking at the big board? Good idea. It's the departure board. Partenze."
+],
+[
+"rome",
+"rom_trat_bill",
+"So? The pasta? Tell me. Be honest."
+],
+[
+"zurich",
+"zur_locker1",
+"Grüezi. Big suitcase. You need a locker, I think."
+],
+[
+"zurich",
+"zur_tram_ticket",
+"Äxgüsi... you look a little lost. Can I help?"
+],
+[
+"zurich",
+"zur_x_market_cheese",
+"Grüezi! Taste first, then talk. This one is from the mountains."
+],
+[
+"zurich",
+"zur_cafe1",
+"Grüezi. Sit anywhere you like. What can I get you?"
+],
+[
+"frankfurt",
+"fra_kleinmarkt_1",
+"This is the Kleinmarkthalle. What do you need?"
+],
+[
+"frankfurt",
+"fra_tram_ticket",
+"Need help? This machine isn't easy the first time. Or the second."
+],
+[
+"frankfurt",
+"fra_sachs_apple",
+"Two? Sit here, at the long table."
+],
+[
+"frankfurt",
+"fra_arr1",
+"You've just arrived from Zurich, yes?"
+]
+]
+}

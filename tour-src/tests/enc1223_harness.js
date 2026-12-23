@@ -52,11 +52,11 @@ const SIM=`(function(){
  Object.keys(FR.D.f).forEach(function(c){FR.S.met[c]=1});
  var CT=['ATH','FCO','ZRH','FRA','LON','LIS','JFK','HNL','SYD','SIN','BKK','HND','NBO','DOH','RVN'];
  Object.keys(FR.D.f).forEach(function(c,ci){var L=[];for(var t=0;t<4;t++){cur=CT[(ci+t*3)%CT.length];if(cur===({doh:'DOH',rvn:'RVN',ath:'ATH',rom:'FCO',zur:'ZRH',fra:'FRA',lon:'LON',lis:'LIS',nyc:'JFK',hon:'HNL',syd:'SYD',sin:'SIN',bkk:'BKK',nbo:'NBO'})[c])cur='HND';
-   got=null;ENC.friend(null,{fr:c});if(!got){L.push({err:1,c:cur});continue}
+   got=null;ENC.friend(null,{fr:c,nomsg:1});if(!got){L.push({err:1,c:cur});continue}
    L.push({c:cur,who:got.d.who,sp:got.d.sp,n:got.turns.length,hi:got.turns[0].npc,me:got.turns[0].opts.map(function(x){return [x.y,x.rep&&x.rep.n]}),ask:got.turns[1].npc,ans:got.turns[1].opts.map(function(x){return [x.y,x.rep&&x.rep.n]}),bye:got.turns[2].npc,cue:got.turns[2].cue})}
   out.fr[c]=L});
  /* 都市の問いかけ: 1つの都市で何人もの友達に会っても、同じ問いは使い切るまで出ない */
- ENC.reset();var ca={};['ATH','SYD'].forEach(function(h){cur=h;ca[h]=[];Object.keys(FR.D.f).forEach(function(c){got=null;ENC.friend(null,{fr:c});if(got)ca[h].push(got.turns[1].npc)})});out.ca=ca;
+ ENC.reset();var ca={};['ATH','SYD'].forEach(function(h){cur=h;ca[h]=[];Object.keys(FR.D.f).forEach(function(c){got=null;ENC.friend(null,{fr:c,nomsg:1});if(got)ca[h].push(got.turns[1].npc)})});out.ca=ca;
  startVid=sv0;ENC.reset();
  return JSON.stringify(out)})()`;
 const B=boot(ROOT+'/tour/index.html'),c=B.ev,out={errs:B.errs.slice(0,3)};
