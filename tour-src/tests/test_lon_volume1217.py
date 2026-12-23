@@ -150,7 +150,7 @@ chk('7 朝の場面(朝食)以外の新しい場面に「朝・夜・午後」�
 chk('7 朝食は朝だけ選ばれる(TODONLY は m)', lon_vol_data.TODONLY == {'lon_hotel_breakfast': 'm'})
 html7 = rd('tour/london/index.html')
 chk('7 ロンドンのページの pickV が TODONLY で時間帯をしぼる', 'window.TODONLY={"lon_hotel_breakfast": "m"};\nfunction pickV(pl){' in html7 and 'TODONLY[i];return !t||t.indexOf(s0)>=0' in html7)
-chk('7 ほかの都市のページは変えない(TODONLY なし)', all('TODONLY' not in rd('tour/%s/index.html' % c) for c in ['frankfurt', 'athens', 'rome', 'zurich']))   # 2026-12-17 リスボンも増量で TODONLY を持つ(test_lis_volume1217)
+chk('7 ほかの都市のページは変えない(TODONLY なし)', all('window.TODONLY=' not in rd('tour/%s/index.html' % c) for c in ['frankfurt', 'athens', 'rome', 'zurich']))   # 2026-12-23 再訪(stalk.js)が「時間帯の決まった場面があれば守る」ために TODONLY を読むようになったので、決めている(window.TODONLY=)かで見る   # 2026-12-17 リスボンも増量で TODONLY を持つ(test_lis_volume1217)
 import shutil, subprocess, json
 chk('7 ロンドンのページの pickV は seq=1 の場所で場面を上から順に出す(ドーハと同じ)', ' if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}' in html7.split('window.TODONLY=')[1][:600])
 if shutil.which('node'):

@@ -6,6 +6,7 @@
  *     「Not today.」を選んでも何も減らない。
  *  2. 地図の場所に2回目以降に来たとき、まだ見ていない再訪の会話(トラブル・食べ物)があれば、聞かずにそのままその会話に入る(キング 2026-12-22)。
  *     見終わった場所は、いつもの場面。1回目は今の本編のまま。
+ *     2026-12-23 の再訪(rv1223_data.py。1回目に会った人がキングを覚えている会話)は、その人の場面(rvn)を見たあとだけ出す。
  *  3. どれも寄り道(trip.js afterScene が素通し): 日付・お金・進み具合・都市のクリア・出発の条件に何も足さない=1回チェックインすればクリアのまま。
  *  4. きっかけ帳: 雑談で選んで言えたきっかけの一言がたまる、ルルのポケットの持ち物。型ごとに並べるだけ(点数・回数・「復習」の語は出さない)。
  *  - 選択肢は文字だけ見せて読み上げない。選んだ1文だけを読む(タスク240)。画面の会話は英語だけ。
@@ -65,6 +66,7 @@ var STALK=(function(){
   var S=G.scene;if(!S||!S.d||!S.d.stalk){finishScene();return}
   FT.startStranger({ms:D.ft.ms,turns:D.ft.turns},function(){finishScene()})}
  /* ---------- 2. 地図の場所に2回目以降に来たとき: まだ見ていない再訪の会話があれば、聞かずにそのまま入る(キング 2026-12-22) ---------- */
+ function todOk(b){try{var t=b&&window.TODONLY&&window.TODONLY[b];return !t||typeof TOD==='undefined'||t.indexOf(TOD.now())>=0}catch(e){return true}}
  function place(pl){
   try{
    if(!pl||!pl.v||!pl.v.length||pl.school||window.__STALK_OFF||G.view!=='map')return false;
@@ -72,7 +74,7 @@ var STALK=(function(){
    var code=here(),c=D.c[code];if(!c||!c.rv)return false;
    var list=c.rv[pl.id];if(!list)return false;
    var seen=0;pl.v.forEach(function(v){seen+=(save.seen&&save.seen[v])||0});if(seen<1)return false;   /* 1回目は今の本編のまま */
-   var todo=list.filter(function(v){return !(save.seen&&save.seen[v])&&typeof DLG!=='undefined'&&DLG[v]});if(!todo.length)return false;
+   var todo=list.filter(function(v){var nd=c.rvn&&c.rvn[v];return !(save.seen&&save.seen[v])&&typeof DLG!=='undefined'&&DLG[v]&&!(nd&&!(save.seen&&save.seen[nd]))&&todOk(nd)});if(!todo.length)return false;   /* 2026-12-23: 覚えている人の再訪(rvn)は、その人の場面を見たあとだけ。その人が時間帯の決まった場面(TODONLY。朝食など)の人なら、その時間帯だけ */
    startVid(pl,todo[0],'stalk');
    return true}catch(e){return false}}
  /* ---------- 4. きっかけ帳 ---------- */
