@@ -144,6 +144,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -347,6 +348,40 @@ CHAR1223 = {
     'lon_x_apt_express': 'Cheers.',
     'lon_x_apt_layover': 'Watch the clock.',
     'lon_x_apt_final': 'Go, go.',
+    # ---- リスボン ----
+    'lis_immig1': 'Good luck.',
+    'lis_immig2': 'Enjoy Portugal.',
+    'lis_bag1': 'Not at all.',
+    'lis_metro1': 'Enjoy the city.',
+    'lis_metro_card': 'Good. Enjoy Lisbon.',
+    'lis_x_arr_info': 'Have fun.',
+    'lis_x_apt_craft': 'Take care.',
+    'lis_x_apt_pastry': 'Tastes even better.',
+    'lis_x_apt_metro': 'See you around.',
+    'lis_cafe1': 'Two, coming.',
+    'lis_shop1': 'With pleasure.',
+    'lis_hotel1': 'It is, yes.',
+    'lis_nata': 'Never is.',
+    'lis_sardines': 'Until June, then.',
+    'lis_market': 'Try everything.',
+    'lis_tinned_fish': 'Here you are.',
+    'lis_hotel_breakfast': 'Bom dia.',
+    'lis_hotel_checkout': 'Our pleasure.',
+    'lis_x_tram_ticket': 'Here we go.',
+    'lis_x_tram_ride': 'So do I.',
+    'lis_x_view_luzia': 'Go slowly, friends.',
+    'lis_x_castle_peacock': "He'll survive.",
+    'lis_x_fado_museum': 'With your heart.',
+    'lis_x_fado_house': 'Nobody does.',
+    'lis_x_belem_nata': 'Our little secret.',
+    'lis_x_belem_tower': 'Glad to hear.',
+    'lis_x_river_bridge': "Isn't it?",
+    'lis_x_river_ferry': 'I think so.',
+    'lis_x_dep_taxfree': 'Good. Safe travels.',
+    'lis_dep_checkin1': 'Good. Boa viagem.',
+    'lis_dep_exit1': 'Goodbye. Next, please.',
+    'lis_dep_gate1': 'Come back soon.',
+    'lis_x_apt_gate': 'Bye now.',
 }
 EXPLICIT.update(CHAR1223)
 
