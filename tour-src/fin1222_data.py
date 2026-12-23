@@ -141,6 +141,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -245,6 +246,39 @@ CHAR1223 = {
     'rom_x_apt_vergnano': 'Prego. Ciao!',
     'rom_x_apt_express': 'Prego, prego.',
     'rom_x_apt_gate': 'Safe travels.',
+    # ---- チューリッヒ ----
+    'zur_arr1': 'Bitte. Ade!',
+    'zur_locker1': "Don't lose it.",
+    'zur_tram1': 'Good plan.',
+    'zur_info1': 'Remember: Gleis.',
+    'zur_cafe1': 'Our little secret.',
+    'zur_shop1': "I'll be here.",
+    'zur_hotel1': 'Sleep well.',
+    'zur_dep_board1': 'Good. Safe trip.',
+    'zur_dep_ticket1': 'Bitte. Gute Reise.',
+    'zur_dep_train1': 'Pleasant journey.',
+    'zur_bahnhofstrasse': "He'll love it.",
+    'zur_bahnhofstrasse_choc': 'Enjoy them slowly.',
+    'zur_fondue_1': 'Enjoy your fondue.',
+    'zur_fondue_neighbor': 'Right? Enjoy!',
+    'zur_fondue_bill': 'Good night. Ade.',
+    'zur_tram_ticket': 'Sure. Ade!',
+    'zur_tram_lost': 'Good luck.',
+    'zur_hotel_breakfast': 'Coming right up.',
+    'zur_hotel_checkout': 'Uf Widerluege.',
+    'zur_x_lindenhof': 'Mine too.',
+    'zur_x_grossmunster': 'Go slowly.',
+    'zur_x_fraumunster': 'Every time.',
+    'zur_x_altstadt_alley': 'Ade, you two!',
+    'zur_x_lake_boat': 'All aboard!',
+    'zur_x_lake_swim': 'Me too.',
+    'zur_x_lindt_museum': "Doesn't it?",
+    'zur_x_market_cheese': 'Exactly.',
+    'zur_x_hotel_night_quiet': 'You too.',
+    'zur_x_apt_circle': 'Safe travels.',
+    'zur_x_apt_wifi': 'Ade!',
+    'zur_x_apt_train': 'Enjoy Zurich.',
+    'zur_x_apt_gate': 'Bitte schön.',
 }
 EXPLICIT.update(CHAR1223)
 
