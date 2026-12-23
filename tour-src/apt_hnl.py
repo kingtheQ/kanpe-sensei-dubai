@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # ホノルル空港(HNL)の寄り道 4場面。調査: docs/pm/deliverables/airport-research-v1/hnl-honolulu.md(確認日 2026-12-17)
 # 使った事実(公式 A): Hawaii Market=ハワイの包装食品のおみやげ / Flowers & Leis=花とレイ / Aloha Plate=ローカル風プレートランチ・持ち帰り(HMSHost。2026-12-10) /
-#   iShoppes=免税(2026-04-01から運営) / Skyline は Lelepaua 駅から・HOLO カードが要る・駅の券売機で買う / TheBus の W ライン=空港からワイキキへ。現金か HOLO。
+#   iShoppes=免税(2026-04-01から運営) / Skyline は Lelepaua 駅から・ワイキキには届かない(終点は Kahauiki、バスに乗りかえ。honolulu.gov 2025-10-13)・HOLO カードが要る・駅の券売機で買う / TheBus の W ライン=空港からワイキキへ。現金か HOLO。
 # 使わなかった事実(未確認): ラウンジ・SIM・Wi-Fi・両替・荷物預かり・運賃の金額・タクシー定額・ターミナル間シャトル(旧FAQ=C)・放送の原稿(英語・ハワイ語の使われ方)。
 #   値段・時刻・便名・番号は台詞に入れない。お酒の店(Stinger Ray's・Sammy's・Waialua の Bar)は使わない。
 from apt_kit import Kit
@@ -64,13 +64,13 @@ K.scene('skyline', '案内の係員', 'hnbag', 'h_bus', 'hontrolley',
         [("Hi there. Heading to Waikiki?",
           "こんにちは。ワイキキへ？",
           "Yes. What is the best way to go?", "はい。どうやって行くのがいちばんいいですか。"),
-         ("Good question. You can take the Skyline train from Lelepaua station. It's a new train, up above the road.",
-          "いい質問。レレパウア駅からスカイラインの電車に乗れます。道路の上を走る、新しい電車なんですよ。",
+         ("Good question. You'll see the Skyline train at Lelepaua station. It's new, up above the road. But it doesn't reach Waikiki yet.",
+          "いい質問。レレパウア駅にスカイラインの電車が来ます。道路の上を走る、新しい電車。でも、ワイキキにはまだ届かないんです。",
           "A train above the road. That sounds exciting.", "道路の上を走る電車。わくわくしますね。"),
-         ('CH', "Right. You need a HOLO card. You can buy it at the machine in the station. Or, there's the bus.",
-          "ホロカードがいります。駅の機械で買えます。それか、バスもありますよ。",
+         ('CH', "Right. So, ride the train and change to a bus later. Or take the bus all the way. For the train, you need a HOLO card. The machine in the station sells it.",
+          "そう。だから、電車に乗って、あとでバスに乗りかえる。それか、ずっとバス。電車にはホロカードがいります。駅の機械で買えますよ。",
           [('train', "We will take the train. Where is the machine?", "電車にします。機械はどこですか。", "Train", "🚝",
-            "Sure. Inside the station. Look for the card machine.", "駅の中です。カードの機械を探してください。"),
+            "Sure. Inside the station. Look for the card machine. Then change to a bus for Waikiki.", "駅の中です。カードの機械を探してください。そのあと、ワイキキへはバスに乗りかえです。"),
            ('bus', "We will take the bus. Which line?", "バスにします。何番の路線ですか。", "Bus", "🚌",
             "Okay. Take the W line. It goes to Waikiki. You can pay with cash or a HOLO card.", "Wラインです。ワイキキへ行きます。現金でもホロカードでも払えます。")], 'transit'),
          ("The same card works on the bus, too. So keep it safe.",
