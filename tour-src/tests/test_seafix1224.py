@@ -3,7 +3,7 @@
 使い方: python3 tour-src/tests/test_seafix1224.py [写真を置くフォルダ]   (フォルダを渡すと 390px 幅の写真を PNG で置く。渡さなければ1枚にまとめて SHEET64 で出す)
   P 人物: 3人が専用の絵・ふたりの大きさは前と同じ(298/267px)・赤いコートの絵はホノルルのどの場面にも出ない
   G ゲーム: タップで浮く/止めると沈む・端で止まるだけ・サメは最初は見えない・イルカに乗ると運ばれる・ぶつかると びっくり→はねる→落ちる→浜辺・保存は変わらない・✕ はいつでも
-  A 波の音: 浜辺の全場面(最後まで通す)・招待・泳いでいる間・終わりの浜辺で hnl-sea が続き、鳴り直さない。実ブラウザの Web Audio の「鳴らしはじめた回数」で数える
+  A 波の音: 浜辺の全場面(最後まで通す)・招待・泳いでいる間・終わりの浜辺で hnl-sea が続き、鳴り直さない。実ブラウザの Web Audio の「鳴らしはじめた回数」で数える(地図に戻ったあとの地図の曲は数えない)
 実機(Android)での手ごたえ・音の聞こえ方は、ここでは分からない(未確認)。"""
 import base64, io, os, re, sys
 sys.dont_write_bytecode = True
@@ -100,11 +100,12 @@ with sync_playwright() as pw:
     chk('A1 浜辺の場面(東の浜辺3・ワイキキ4・再訪2)', [len(x[1]) for x in vids] == [3, 4] and len(rv) == 2, (vids, rv))
     PLAY = """async ([pl,v])=>{var T=__T,L0=__loops.length,o={v:v,seen:0,miss:0,other:[],first:0},t0=performance.now();T.G.evCont=null;T.startVid(T.PBY[pl],v);
       for(var i=0;i<1500;i++){await new Promise(function(r){setTimeout(r,50)});var b=document.querySelector('.btn.go');if(b&&b.offsetParent&&!b.disabled)b.click();var j=document.querySelector('.jcard');if(j&&j.offsetParent)j.click();
-        var a=document.querySelector('#panel .opt button, .cmdw .opt, .ck-opt');if(a&&a.offsetParent)a.click();var n=__AMB.now();
+        var a=document.querySelector('#panel .opt button, .cmdw .opt, .ck-opt');if(a&&a.offsetParent)a.click();var n=__AMB.now(),c=__loops.length-L0;
         if(T.G.view!=='scene'&&!(typeof SEA1223!=='undefined'&&SEA1223.state().on)){o.end=T.G.view;break}
-        if(SEA1223.state().s==='invite'){o.end='sea';o.now=n;break}
+        if(SEA1223.state().s==='invite'){o.end='sea';o.now=n;o.starts=c;break}
+        o.starts=c;
         if(n==='hnl-sea'){o.seen++;if(!o.first)o.first=Math.round(performance.now()-t0)}else if(o.first){o.miss++;if(o.other.indexOf(n)<0)o.other.push(n)}}
-      o.starts=__loops.length-L0;o.sec=Math.round((performance.now()-t0)/1000);return o}"""
+      o.sec=Math.round((performance.now()-t0)/1000);return o}"""
     res = []; seav = []
     for pl, vs in vids:
         for v in (['hnl_x_snorkel', 'hnl_x_beach_relax', 'hnl_x_shower'] if pl == 'hnbeach' else vs) + (rv if pl == 'hnbeach' else []):

@@ -2,6 +2,12 @@
 
 別のAI・別のチャットがこのリポジトリを読んで続きを作るための記録です。**先に `CLAUDE.md` と `docs/rules.md` を読んでください。決定の正本は `docs/pm/DECISIONS.md`（資料と食い違うときはこちらを優先し、PMに確認）。**
 
+## 今回（12/24・ホノルルのサメゲーム作り直し・浜辺の波の音・借り絵3人）
+- 報告書：`docs/pm/deliverables/seafix1224-report-v1.md`（難しさの実測・登録数・迷った点）。画面は `docs/pm/deliverables/seafix1224-shots/`。
+- ゲームは `tour-src/sea1223.js`（数字は `CFG`・`KINDS`）。背景の切り抜きは `art/prep_sea1224.py`。波の音は `art.js` の `ambKeyFor` が G.view 'sea' を東の浜辺と同じ音にする。
+- 恒常テスト：`test_seafix1224.py`（実ブラウザ。390px の写真も出す）。
+- 未確認：Android 実機（連打の手ごたえ・波の音の聞こえ方）。
+
 ## 今回（12/23・ドーハ本番テストで止まっていた6件）
 - 報告書：`docs/pm/deliverables/doha6-1223-report-v1.md`・絵の依頼リスト `doha6-1223-art-requests.md`・人物の大きさの見本 `doha6-1223-size-sample-3people.jpg`。
 - main 入り：知らない人の横向き歩き登場（walkin1222）／ドーハの途中の相づちから硬い4語を外す（`ack1223_data.py`・`test_ack1223.py`。審査官・税関・夜のフロントは残す）。
