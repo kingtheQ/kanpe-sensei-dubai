@@ -181,9 +181,9 @@ def add(D):
     ev(D, 'hnl_ev_sea', 'Lulu', 'hnhotel', 'lulu', [
         T("Look, King. This is the Pacific Ocean. We came so far!", "見て、キング。これは太平洋だよ。ずいぶん遠くまで来たね！",
           "It is so big and so blue. I love it.", "とても大きくて、とても青い。大好き。"),
-        T("Let's say our promise to the sea. Just one sentence. I will listen.", "海に、わたしたちの約束を言おう。1文だけ。わたしが聞いてるよ。",
+        T("Let's say our promise to the sea. Just one sentence. I'm listening.", "海に、わたしたちの約束を言おう。1文だけ。ちゃんと聞いてるよ。",
           "We will travel around the world together, and have fun every day.", "ふたりで世界じゅうを旅して、毎日、楽しもう。"),
-        T("The sea heard you. Mahalo, King!", "海が聞いたよ。ありがとう、キング！",
+        T("The sea heard you. ...I think it said yes. Mahalo, King!", "海が聞いたよ。…うん、って言ったと思う。ありがとう、キング！",
           "Mahalo, Lulu. Let's keep going!", "ありがとう、ルル。進もう！")],
         kind='short')
 
