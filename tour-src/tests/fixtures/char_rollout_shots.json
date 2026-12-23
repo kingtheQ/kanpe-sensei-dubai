@@ -195,6 +195,26 @@
 "sydney",
 "syd_x_chair",
 "Hey. Want a photo here? Best spot in town, this."
+],
+[
+"singapore",
+"sin_hawker_laksa",
+"Hello! Laksa? We only make one dish here, and we're very proud of it."
+],
+[
+"singapore",
+"sin_hawker_tray",
+"Looking for a seat? Not that one. See the packet of tissues on it?"
+],
+[
+"singapore",
+"sin_dep_board1",
+"Hello. I can tell from your face. You're looking for your gate, and it is not on the board yet. Am I right?"
+],
+[
+"singapore",
+"sin_x_katong",
+"Hello. Here for the houses? Everyone takes photos on this street."
 ]
 ]
 }
