@@ -4563,7 +4563,9 @@ function ackNear(){var S=G.scene,T=S&&S.turns&&S.turns[G.ti],N=S&&S.turns&&S.tur
  if(T){L.push(T.npc);if(T.rep)L.push(T.rep.n)}
  if(N&&!(T&&T.rep)){L.push(N.npc);var by=N.by||{};Object.keys(by).forEach(function(k){L.push(by[k].n)})}
  return L.map(ackKey)}
-function pickAck(){
+function pickAck(){var a1223=pickAck0();try{var d1223=G.scene&&G.scene.d;if(d1223&&d1223.ackSoft){for(var i1223=0;i1223<8&&ACKSOFT1223.test(a1223);i1223++)a1223=pickAck0();if(ACKSOFT1223.test(a1223))a1223='Okay.'}}catch(e1223){}return a1223}
+var ACKSOFT1223=/^(?:understood|very well|noted|certainly)\./i;
+function pickAck0(){
  var near=ackNear(),c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&ACKLAST.indexOf(k)<0});
  if(!c.length)c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&k!==ACKLAST[ACKLAST.length-1]});
  var a=c[Math.floor(Math.random()*c.length)];ACKLAST.push(ackKey(a));if(ACKLAST.length>6)ACKLAST.shift();return a}
@@ -5707,7 +5709,7 @@ function frame(ts){
   if(A0&&A0.tick)A0.tick(p0,S0);
   /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */
   var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}
-  if(af1222){requestAnimationFrame(frame);return}
+  if(af1222){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}
   if(A0&&A0.bg)A0.bg(p0,S0);else if(S0&&S0.ctx&&S0.ctx.bg&&BGS[S0.ctx.bg])BGS[S0.ctx.bg](S0.ctx,S0);else if(S0&&S0.tables){bgInside(S0.pl.id);drawTables(S0.tables,S0.pl.id)}else{bg();drawCrowd()}
   drawFront();payFg();if(A0&&A0.fg)A0.fg(p0,S0)}
  requestAnimationFrame(frame)}
@@ -8673,6 +8675,8 @@ var ART_NOBIG142={};
 ['dbag','dsim','dsim2','dtaxi','dmetro','dalley','dsouq','dcorn','dlobby','drest','dbreak','dcheck','dsouth','dtrain','dorch','dlng','dgate','dcabin'].forEach(function(id){if(ART[id])ART[id].z3=1});
 /* タスク172: 大きさの決定値(説明は artFitZ の上)。artBigLay がページ読み込み時に使うので、ここで先に決める */
 var ARTFIT={r:1.098,dy:60};
+/* 2026-12-22: 横から歩いて登場する人の歩き4コマ(walkin1222.js が描く。素材の加工は art/prep_walk1222.py・人の表は walk1222_data.py)。ここは置いた絵の名前の一覧(test_walkin1222 が人の表と照らす)。絵は、その人が出る場面を始めるときに読む(ページを開いたときや、ほかの場面の途中では読まない) */
+var ARTWK1222=['n1222h140-wk_yjacket-1','n1222h140-wk_yjacket-2','n1222h140-wk_yjacket-3','n1222h140-wk_yjacket-4','n1222h140-wk_gshirt-1','n1222h140-wk_gshirt-2','n1222h140-wk_gshirt-3','n1222h140-wk_gshirt-4','n1222h140-wk_pshirt-1','n1222h140-wk_pshirt-2','n1222h140-wk_pshirt-3','n1222h140-wk_pshirt-4'];
 var ARTKHEAD={'tk-king-back':108,'hall-king-back':54,'room-king-idle':140,'room-king-walk-a':102,'room-king-walk-b':102,'wide-king-idle':70,'wide-king-walk-a':51,'wide-king-walk-b':51};
 var ARTNHEAD={'o-front-officer-blue':54,'o-front-officer-green-1':58,'o-front-officer-green-2':58,'o2-front-officer-blue':118,'o-front-woman-blonde-suit':112,'o-front-woman-blonde-coat':112,'hexit-officer':117,'ca-front-274':114,'t2-woman-hijab-front':110,'t-safari-back':56,'t-backpacker-back':56,'t-woman-hijab-back':56,'t-man-dashiki-back':56,'ca-back':109};   /* 2026-12-19 シンガポール増量の話し相手19人に借りる後ろ姿の絵(キング「話し相手は斜め後ろ姿が基本」)。頭は同じ人の前向きの絵と同じ(t- は56・ca-back は ca-front-274 の114×高さ261/274)。背景の人ごみに使う w-back-* は頭の測り方がちがう(えりまで)ので借りない */
 /* タスク142: 素材の幅(w-・t-・o-・o2- の正面絵)。ふたりと話し相手が重ならないよう並びを決めるのに使う */
@@ -10633,6 +10637,148 @@ var STALK=(function(){
   reset:function(){mem={d:'',n:0,k:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
 
 try{STALK.init()}catch(e){}
+/* ===== 2026-12-22(キング確定): 知らない人・友達の「横から歩いて登場」(データは walk1222_data.py。素材の加工は art/prep_walk1222.py) =====
+ * 目的: 突然話しかけてくる知らない人・友達の登場を、通常サイズの人が横から歩いてきて、キングの前で止まって正面を向いて話す形にする。
+ *       全画面のイベント表示にはしない。巨大キャラにもしない。カールは今の形のまま(全画面・テーマ曲。ここは通らない)。
+ * 流れ: 1 通常の場面のまま(キングとルルは歩いて入らず、もう立っている) → 2 知らない人が画面の横から通常サイズで歩いて入る(4コマ・1コマごとに同じ量だけ進む)
+ *       → 3 キングの前で止まる(足を閉じたコマ) → 4 正面を向く(正面の絵がある人だけ。無い人は足を閉じた横向きのままキングの方を向く=不足の印)
+ *       → 5 そこで初めて吹き出し(メッセージ欄)が出る。文字が出るあいだ「ピロピロ」、▶を選ぶと「ピッ」(この登場の場面の中だけ)。
+ * 絵: 場面の絵は今までどおり「行こうとしていた場所の場面」を写す(enc1220.js baseOf)。話し相手は、その場面の人の描き方(npcS)では出さず、ここで上に描く
+ *     (場面の種類ごとの描き方に入れると、窓口・カウンターの場面で人が出ない・切れることがあった。ここは1か所で、どの場面でも同じ出方にする)。
+ *     立てる場面: キングとルルの立つ位置が分かる場面(ok)。乗り物の席・ベルト・広間・窓口の特別な描き方の場面は土台にしない(enc1220.js が別の場面を選ぶ)。
+ * 大きさ: 頭 = その場面のキングの頭 × D.fit(ほかの話し相手と同じ決まり)。素材の頭px(hd)との比で、最近傍のまま拡大縮小(ぼかさない)。
+ * 位置: キングの外側(ルルと反対側)から入り、キングのとなりで止まる。ふたりが後ろ姿の場面は、足もとをふたりの D.back px 奥・端から D.near px 以上(タスク254の決まり)。
+ * 端末には何も残さない。 */
+var WK1222=(function(){
+ var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"dk":0.85,"near":150,"pad":34,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
+ (D&&D.w||[]).forEach(function(w){BY[w.k]=w});
+ function now(){return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now()}
+ function im(n){return artImg('npc/'+n+'.png')}
+ function good(i){return !!(i&&!i.bad&&i.complete&&i.naturalWidth>0)}
+ /* ---- この場面の絵に、歩いて入る人を立たせられるか ---- */
+ function ok(c){
+  if(!c||c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
+  if(c.dep){var K=c.dep.king,L=c.dep.lulu;return !!(K&&L&&typeof K.x==='number'&&typeof K.by==='number'&&typeof L.x==='number'&&!c.dep.ride&&!K.clipY)}
+  return typeof c.king==='number'&&typeof c.lulu==='number'&&typeof c.base==='number'}
+ /* キングの足もと・頭px・絵の幅(chat.js frArt の kHead と同じ決まり) */
+ function geom(c){
+  if(c.dep){var K=c.dep.king,L=c.dep.lulu,tk=K.n==='tk-king-back',k=K.h?K.h/(tk?229:114):1;
+   return {kx:K.x,lx:L.x,by:K.by,head:(tk?108:54)*k,kw:K.w||Math.round((tk?136:68)*k),lw:L.w||Math.round((tk?131:66)*k),back:1}}
+  var rm=(c.mode==='room'||c.cast==='room'||!!c.big2),k2=c.kh?c.kh/(rm?248:124):1;
+  return {kx:c.king,lx:c.lulu,by:c.base,head:(rm?140:70)*k2,kw:Math.round((rm?150:76)*k2),lw:Math.round((rm?130:66)*k2),back:(c.booths||(c.npc&&c.npc.clip))?1:0}}   /* 窓口・カウンターの場面は、ふたりが後ろ姿で立つ(art.js wb253)→ 後ろ姿の場面の決まりで立つ */
+ /* 場面の絵の設定から、話し相手の描き方(場面の種類ごと)を外す。「…」の決まった場所も外す(人の上に出す) */
+ function strip(c){if(!c||c.wk1222)return c;c.wk1222=1;if(c.dep){c.dep.npcS={};c.dep.bubble=null}else{c.npcS={};c.npcP={};delete c.vbubble;(c.booths||[]).forEach(function(b){b.lead=false})}return c}   /* booths の lead=窓口の係官の「…」。話すのは歩いてきた人なので外す */
+ /* ---- 歩く人をえらぶ(声の性別と同じ性別の絵。すぐ前と同じ人は避ける) ---- */
+ var last='';
+ function pick(g){var a=D.w.filter(function(w){return w.g===g});if(!a.length)a=D.w.slice();var b=a.filter(function(w){return w.k!==last});var w=(b.length?b:a)[Math.floor(Math.random()*(b.length?b:a).length)];last=w.k;return w.k}
+ function preload(k){var w=BY[k];if(!w)return;w.f.forEach(im);if(w.front)im(w.front)}
+ /* ---- 歩きの計画: どちらから入り、どこで止まり、何コマで着くか ---- */
+ function plan(c,A){
+  var g=geom(c),hd,sw,shh;
+  if(A.k==='walk'){var w=BY[A.who];hd=w.hd;sw=w.w;shh=w.h}else{hd=A.hd||140;sw=A.w||150;shh=A.h||0}
+  var fit=(A.k==='walk'?D.fit:D.fitfr)*(g.back?D.dk:1);   /* ふたりが後ろ姿の場面は D.back px 奥に立つ → 奥の人を手前のキングより大きく見せない(タスク237・253: 60〜150px 奥は 0.85倍まで) */
+  var z=Math.round(g.head*fit/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
+  var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
+  var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
+  function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+W*.44+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
+  var xs=stopAt(side);
+  if(xs+bw>AWD-6||xs-bw<6){side=-side;xs=stopAt(side)}   /* キングの外側に立つ場所が無い背景だけ、ルルの外側へ */
+  xs=Math.round(Math.max(6+bw,Math.min(AWD-6-bw,xs)));
+  var P={k:A.k,who:A.who||'',png:A.png||'',z:z,W:W,H:H,side:side,xs:xs,by:by,back:g.back,n:0,ms:D.ms,step:0,off:0,dur:0,alt:A.alt||'',ahd:A.ahd||0};
+  if(A.k==='walk'){
+   var xo=side>0?AWD+Math.ceil(W/2)+4:-Math.ceil(W/2)-4,dist=Math.abs(xo-xs),step=Math.max(4,Math.round(D.step*H)),n=Math.ceil(dist/step),ms=D.ms;
+   if(n*ms>D.max){ms=D.fast;step=Math.max(step,Math.min(Math.round(D.smax*H),Math.ceil(dist/Math.floor(D.max/ms))));n=Math.ceil(dist/step)}
+   P.n=n;P.ms=ms;P.step=step;P.off=(n%2)?0:1;P.dur=n*ms}   /* off: 着いたコマ(n)が「足を閉じたコマ」(2・4コマ目)になるように */
+  return P}
+ /* 経過時間(ms)→ いまの形。st: 'walk'(歩いている)・'stop'(止まった・横向き)・'front'(正面) */
+ function pose(P,el){
+  if(P.k!=='walk')return {st:'front',x:P.xs,f:-1};
+  var i=Math.floor(el/P.ms);
+  if(i<P.n)return {st:'walk',x:P.xs+P.side*(P.n-i)*P.step,f:(i+P.off)%4,i:i};
+  return {st:(el>=P.dur+D.turn&&BY[P.who].front)?'front':'stop',x:P.xs,f:(P.n+P.off)%4,i:P.n}}
+ /* ---- 描く(ARTframe のあと。場面の絵の上に重ねる) ---- */
+ function flipDraw(img,cx,by,h,flip){var w=Math.round(img.naturalWidth*h/img.naturalHeight),x=Math.round(cx-w/2),y=Math.round(by-h);
+  ca.imageSmoothingEnabled=false;if(flip){ca.save();ca.translate(x+w,y);ca.scale(-1,1);ca.drawImage(img,0,0,w,h);ca.restore()}else ca.drawImage(img,x,y,w,h)}
+ function draw(S){
+  var P=S&&S.wk1222;if(!P||P.t0==null||!S.d||!S.d.wk1222)return;
+  var el=now()-P.t0,q=pose(P,el),img,h,flip=false,bob=0;
+  if(P.k==='walk'){var w=BY[P.who];
+   if(q.st==='front'){img=im(w.front);h=Math.round(img.naturalHeight*(P.z*w.hd/(w.fhd||w.hd)))}
+   else{img=im(w.f[q.f]);h=P.H;flip=P.side>0}   /* 素材は右向き。右から入る(左へ歩く)ときは左右反転。止まったあとも同じ向き=キングの方を向く */
+   if(!good(img)){img=im(w.f[1]);h=P.H;flip=P.side>0}
+   if(!good(img)&&img.bad&&P.alt){img=im(P.alt);flip=false;q={st:'front',x:P.xs,f:-1};h=good(img)?Math.round(img.naturalHeight*P.z*w.hd/(P.ahd||w.hd)):0}}   /* 保険: 歩きの絵が読めないときは、仮の絵(enc1220_data.TEMP_ART)で止まる位置に立って出る(いない人が話す形にしない) */
+  else{img=im(P.png);h=good(img)?Math.round(img.naturalHeight*P.z):0}
+  if(!good(img))return;
+  if(q.st!=='walk'&&typeof SAYN240==='function'&&SAYN240())bob=Math.floor(t*6)%2?-3:0;   /* 話すあいだ小さくうなずく(ほかの話し相手と同じ) */
+  var sw=Math.round(P.W*.62);if(P.back&&typeof artShadowP==='function')artShadowP(q.x,P.by,sw);else artShadow(q.x,P.by,Math.round(sw/2));
+  flipDraw(img,q.x,P.by+bob,h,flip);
+  P.last={st:q.st,x:q.x,f:q.f,i:q.i,h:h,flip:flip,el:el};
+  if(q.st!=='walk'&&typeof SAYN240==='function'&&SAYN240())artBubble(q.x+Math.round(P.W*.3)*(P.side>0?-1:1)-(P.side>0?20:0),P.by-h-18)}
+ /* ---- 音(コードで作る。録音なし)。文字の「ピロピロ」・▶の「ピッ」・メッセージの着信。高い音(約3.5kHz超)は入れない・小さめ ---- */
+ var SND={txt:[988,1319],pik:1319,msg:[784,1047]};
+ function beep(f,d,v,dl){try{if(typeof Snd==='undefined'||!Snd.fxp)return;Snd.fxp(function(a,out){var x=a.createOscillator(),g=a.createGain(),t0=a.currentTime+.01+(dl||0);x.type='square';x.frequency.setValueAtTime(f,t0);
+   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+d);x.connect(g);g.connect(out);x.start(t0);x.stop(t0+d+.03)})}catch(e){}}
+ var LOG=[];function note(k){LOG.push(k);if(LOG.length>400)LOG.shift()}
+ function pik(){note('pik');beep(SND.pik,.07,.03)}
+ function ring(){note('msg');beep(SND.msg[0],.09,.035);beep(SND.msg[1],.14,.035,.1)}
+ var tyT=null;
+ function tyStop(){if(tyT){clearInterval(tyT);tyT=null}}
+ function tyStart(len){tyStop();if(!(len>0))return;var n=0,sid=G.sid,max=Math.ceil(len*26/78);   /* 文字は 26ms に1字(typeText)。3字に1回、高さを交互に */
+  tyT=setInterval(function(){if(G.sid!==sid||n>=max){tyStop();return}note('txt');beep(SND.txt[n%2],.03,.016);n++},78)}
+ function on(S){S=S||G.scene;return !!(S&&S.d&&S.d.wk1222&&G.view==='scene')}
+ /* ---- 吹き出し(メッセージ欄)は、止まるまで出さない ---- */
+ var CSS='body.wk1222in #msg,body.wk1222in #panel{visibility:hidden}'
+  +'#wk1222m{position:fixed;inset:0;z-index:8800;display:flex;align-items:flex-start;justify-content:center;padding:56px 12px 0;background:rgba(10,14,28,.28);font-family:inherit}'
+  +'#wk1222m .c{width:100%;max-width:366px;background:#05070f;color:#fff;border:5px double #f4f1e8;border-radius:6px;padding:10px 12px 12px;box-shadow:0 4px 0 rgba(0,0,0,.4)}'
+  +'#wk1222m .h{display:flex;align-items:center;gap:10px;margin-bottom:8px}#wk1222m .av{width:44px;height:44px;border-radius:50%;background:#fff center top/150% no-repeat;border:2px solid #fff;flex:none;image-rendering:pixelated}'
+  +'#wk1222m .nm{font-weight:800;font-size:16px;color:#ffc72c}#wk1222m .tx{font-size:18px;font-weight:800;line-height:1.45;min-height:2.9em;word-break:break-word}'
+  +'#wk1222m .dqbox{margin-top:10px}#wk1222m[hidden]{display:none}';
+ function css(){if(document.getElementById('wk1222css'))return;var s=document.createElement('style');s.id='wk1222css';s.textContent=CSS;document.head.appendChild(s)}
+ function hide(v){try{document.body.classList.toggle('wk1222in',!!v)}catch(e){}}
+ var safeT=null;
+ function enter(S,ss0){
+  var d=S.d,A=d.wk1222,id=null,c=null;
+  try{id=artIdFor(S);c=id&&ART[id]}catch(e){c=null}
+  if(!c||!ok(c))return false;
+  css();clearPanel();if(d.story)applyCtx(S.turns[0].ctx);setMsgInstant('','');try{$m('tapHint').textContent=''}catch(e){}
+  if(d.fx&&typeof evFx==='function')evFx(d.fx);
+  S.artT0=-100;   /* 通常の場面のまま: キングとルルは歩いて入らない(もう立っている) */
+  var P=plan(c,A);S.wk1222=P;hide(true);
+  clearTimeout(safeT);safeT=setTimeout(function(){hide(false)},9000);   /* 保険: 何があっても吹き出しは戻す */
+  var sid=G.sid,t00=now(),imgs=A.k==='walk'?BY[A.who].f.map(im):[im(A.png)];
+  function go(){if(G.sid!==sid)return;P.t0=now();
+   later(P.dur+(A.k==='walk'?D.turn+D.after:D.after+200),function(){hide(false);clearTimeout(safeT);if(d.auto)playInter(-1,npcTurn);else ss0()})}   /* 自動で始まる場面(出来事)はそのまま相手の番へ。ふつうの場面は、いつもの始まり方(GO！の決まりもそのまま) */
+  (function wait(){if(G.sid!==sid)return;if(imgs.every(good)||imgs.some(function(i){return i.bad})||now()-t00>1500)go();else setTimeout(wait,40)})();
+  return true}
+ /* ---- 友達からの「会おう」のメッセージ(友達の再登場の前置き)。英語だけ。▶を選ぶ(またはタップ)と会いに行く ---- */
+ function meetMsg(name,png,done){
+  css();var used=false,o=document.createElement('div');o.id='wk1222m';o.setAttribute('role','dialog');
+  var c=document.createElement('div');c.className='c';var h=document.createElement('div');h.className='h';
+  var av=document.createElement('div');av.className='av';try{if(png)av.style.backgroundImage='url('+(typeof ARTBASE!=='undefined'?ARTBASE:'../assets/art/')+'npc/'+png+'.png)'}catch(e){}
+  var nm=document.createElement('div');nm.className='nm';nm.textContent='\u2709 '+name;h.appendChild(av);h.appendChild(nm);c.appendChild(h);
+  var tx=document.createElement('div');tx.className='tx';c.appendChild(tx);
+  var box=document.createElement('div');box.className='dqbox';var b=document.createElement('button');b.className='dq sel';b.type='button';
+  var cur=document.createElement('span');cur.className='cur';cur.textContent='\u25B6';var lb=document.createElement('span');lb.textContent=D.ok;b.appendChild(cur);b.appendChild(lb);box.appendChild(b);box.style.display='none';c.appendChild(box);
+  o.appendChild(c);document.body.appendChild(o);
+  var text=D.msg[Math.floor(Math.random()*D.msg.length)].replace('%s',name),i=0,n=0;ring();
+  var tm=setInterval(function(){i++;tx.textContent=text.slice(0,i);if(i%3===0){note('txt');beep(SND.txt[n++%2],.03,.016)}if(i>=text.length){clearInterval(tm);box.style.display='';try{b.focus()}catch(e){}}},26);
+  function fin(){if(used)return;used=true;clearInterval(tm);document.removeEventListener('keydown',kd,true);pik();try{o.remove()}catch(e){}setTimeout(done,160)}
+  function kd(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(i>=text.length)fin();else{i=text.length-1}}}
+  b.addEventListener('click',fin);document.addEventListener('keydown',kd,true);
+  return {text:text,fin:fin}}
+ function init(){
+  if(!D||typeof ARTframe!=='function'||typeof startScene!=='function')return;
+  var ss0=startScene;startScene=function(){hide(false);tyStop();var S=G.scene;
+   /* 地元のカフェの雑談・フリートークの相手(話者 st_<国>): 絵が無く声だけだった(いない人が話す形) → 同じ性別の人が歩いてきて話す */
+   try{if(S&&S.d&&S.d.stalk&&D.st&&D.st[S.d.sp]&&!(S.d.wk1222&&S.d.wk1222.k!=='walk')){var wk=pick(D.st[S.d.sp]);preload(wk);S.d.wk1222={k:'walk',who:wk}}}catch(e){}
+   try{if(S&&S.d&&S.d.wk1222&&enter(S,ss0))return}catch(e){hide(false)}return ss0.apply(this,arguments)};
+  if(typeof showMap==='function'){var sm0=showMap;showMap=function(){hide(false);tyStop();return sm0.apply(this,arguments)}}
+  if(typeof typeText==='function'){var tt0=typeText;typeText=function(text){try{if(on())tyStart(String(text==null?'':text).length)}catch(e){}return tt0.apply(this,arguments)}}
+  if(typeof evPick==='function'){var ep0=evPick;evPick=function(){try{if(on()&&G.phase==='opts'){tyStop();pik()}}catch(e){}return ep0.apply(this,arguments)}}
+  }
+ return {init:init,draw:draw,ok:ok,geom:geom,strip:strip,pick:pick,plan:plan,pose:pose,preload:preload,meetMsg:meetMsg,on:on,log:function(){return LOG.slice()},_D:function(){return D},_snd:SND}})();
+
+try{WK1222.init()}catch(e){}
 /* ===== ルル呼び出しの出来事: 友達の再登場・知らない人の声かけ(キング 2026-12-20。データは enc1220_data.py) =====
  * いつ起きるかは carl_count.js / carl.js の carlMove(その国の出来事の何回目か・カールの番)。ここは「カール以外の回」の中身だけ。
  *  ENC.meet(dest): 友達の再登場か知らない人の場面を始める(始めたら true)。場面がおわると、行こうとしていた場所(dest)へ入る(カールと同じ)。
@@ -10641,10 +10787,12 @@ try{STALK.init()}catch(e){}
  *      ▶A little.(短くやさしい文) ▶Sorry, no.(相手は「わかった」と言って何も聞いてこない) ▶Yes, I do.(普通の長めの文)。
  *      話題・前置き・締めはランダムに組み合わせる。最近出た話題・すぐ前と同じ国の人は避ける。怪しい人の話題には逃げる選択肢がある(締めなしで終わる)。
  *  - 場面はふつうの割りこみ場面(ev)と同じ部品で動く: 選択肢は文字だけ・選んだ文だけ見本の声→カンペ→マイク(タスク240)。寄り道なので進み具合・日付・お金に何も足さない。
- *  - 絵: 行こうとしていた場所の場面の絵を写して、話し相手だけ差しかえる(友達の場面と同じ frArt)。知らない人の絵は仮(art-fix-list。本物はPM側)。
+ *  - 絵: 行こうとしていた場所の場面の絵を写す(友達の場面と同じ frArt)。話し相手は 2026-12-22 から walkin1222.js が上に描く:
+ *      知らない人 = 通常サイズで横から歩いて入り、キングの前で止まってから吹き出し(歩き4コマの3人)。友達 = 先に「会おう」のメッセージが届き、止まる位置に立って出る(歩き4コマが無い=不足)。
+ *      全画面のイベント表示にはしない・巨大キャラにもしない(カールだけ今の形のまま)。歩きの絵が読めないときだけ、仮の絵(TEMP_ART)で立って出る。
  *  - 端末に残すのは kanpe-enc1220-v1 だけ(最後の国・最近の話題・ばったり会った国)。声・会話の中身は残さない。 */
 var ENC=(function(){
- var D={"nat":[{"k":"kor","fr":"Korea","v":[["ko-KR-HyunsuMultilingualNeural","m"]],"nv":"","sub":0},{"k":"ind","fr":"India","v":[["en-IN-ArjunNeural","m"],["en-IN-AnanyaNeural","f"]],"nv":"","sub":0},{"k":"chn","fr":"China","v":[["zh-CN-YunyiMultilingualNeural","m"],["zh-CN-XiaoxiaoMultilingualNeural","f"]],"nv":"","sub":0},{"k":"jpn","fr":null,"v":[["ja-JP-MasaruMultilingualNeural","m"]],"nv":"","sub":0},{"k":"tur","fr":"Turkey","v":[["en-GB-EthanNeural","m"],["en-GB-HollieNeural","f"]],"nv":"","sub":1},{"k":"vnm","fr":"Vietnam","v":[["en-SG-WayneNeural","m"],["en-SG-LunaNeural","f"]],"nv":"","sub":1},{"k":"gbr","fr":"London","v":[["en-GB-NoahNeural","m"],["en-GB-AbbiNeural","f"]],"nv":"LON","sub":0},{"k":"twn","fr":"Taiwan","v":[["zh-CN-XiaochenMultilingualNeural","f"]],"nv":"","sub":1},{"k":"phl","fr":"the Philippines","v":[["en-PH-JamesNeural","m"],["en-PH-RosaNeural","f"]],"nv":"","sub":0},{"k":"idn","fr":"Indonesia","v":[["en-SG-WayneNeural","m"],["en-PH-RosaNeural","f"]],"nv":"","sub":1},{"k":"tha","fr":"Thailand","v":[["en-HK-SamNeural","m"],["en-HK-YanNeural","f"]],"nv":"BKK","sub":1},{"k":"aus","fr":"Australia","v":[["en-AU-DarrenNeural","m"],["en-AU-ElsieNeural","f"]],"nv":"SYD","sub":0}],"art":{"m":[{"png":"n254h131-a_lyca","hd":131,"w":157,"city":"ATH"},{"png":"n1220h170-sg_commuter","hd":170,"w":180,"city":"SIN"}],"f":[{"png":"n254h123-a_plaka","hd":123,"w":155,"city":"ATH"},{"png":"n1217h116-m_neighbor","hd":116,"w":187,"city":"FCO"}]},"op":["Excuse me! Do you speak English?","Hi! Sorry, do you speak English?","Hello! Um... can you speak English?","Oh, excuse me! Do you speak any English?","Hi there! Sorry to bother you. Do you speak English?","Excuse me, sorry! English? Do you speak English?"],"lv":[["lit","A little."],["no","Sorry, no."],["can","Yes, I do."]],"nb":["Oh, okay! No problem. Have a nice day!","Ah, sorry! Thank you anyway.","Okay, okay! Bye-bye!","Oh, no worries. Enjoy your day!"],"intro":["I'm visiting from %s.","I'm from %s. It's my first time here.","I just came here from %s.","I'm a traveler from %s."],"close":[["Thanks a lot! Enjoy your trip!","You too! Bye!"],["Thank you! Have a good one!","You too! Take care!"],["Nice talking to you! Take care!","Nice to meet you, too!"],["You're so kind. Thank you!","No problem. Have fun!"],["Okay! Maybe see you around!","See you!"],["Thanks again! Bye-bye!","Bye! Have a great day!"],["That was fun. Safe travels!","Thank you. You too!"]],"tp":[{"k":"food","kind":"ask","lit":"Do you know a good restaurant here?","can":"Sorry to ask, but do you know any good restaurants around here? I'm really hungry, and everything smells so good.","o":[{"y":"Sorry, I'm a traveler, too.","rep":"Oh, really? Then let's both find a good one!","end":0},{"y":"I think there is a nice one over there.","rep":"Great! I'll try it. Thank you!","end":0},{"y":"Maybe ask at the hotel?","rep":"Good idea. I'll do that.","end":0}]},{"k":"hat","kind":"nice","lit":"Wow, I love your hat!","can":"Wow, I really love your hat! It looks great on you. Where did you get it?","o":[{"y":"Thank you! I got it in Japan.","rep":"Japan! I want to go there someday.","end":0},{"y":"Thanks! I like your bag, too.","rep":"Ha ha, thank you! You made my day.","end":0}]},{"k":"charger","kind":"shady","lit":"Hey. You have a phone charger?","can":"Hey, hey, wait! Do you have a phone charger? My phone is dead. Can I take yours for a while?","o":[{"y":"Sorry, I don't have one.","rep":"Hmm... okay.","end":1},{"y":"Sorry, I have to go!","rep":"Hey, wait...","end":1},{"y":"Please ask at the front desk.","rep":"The front desk? Okay...","end":1}]},{"k":"photo","kind":"ask","lit":"Can you take my photo, please?","can":"Excuse me, could you take a photo of me in front of this? I want to send it to my family back home.","o":[{"y":"Sure! Say cheese!","rep":"Thank you! It's perfect.","end":0},{"y":"Of course. One more?","rep":"Yes, please! Thank you so much.","end":0}]},{"k":"way","kind":"ask","lit":"Which way is the old town?","can":"Hi, sorry, I think I'm a little lost. Do you know which way the old town is? My map is not helping at all.","o":[{"y":"Sorry, I don't know this city.","rep":"That's okay. I'll ask someone else.","end":0},{"y":"I think it's that way.","rep":"That way? Thank you very much!","end":0}]},{"k":"parrot","kind":"odd","lit":"Did you see a green bird?","can":"This is strange, but did you see a small green bird? It flew out of my hotel window this morning!","o":[{"y":"No, sorry. I hope you find it.","rep":"Thank you. It always comes back for cookies.","end":0},{"y":"Maybe it's in that tree?","rep":"Oh! Maybe! I'll go and look.","end":0}]},{"k":"candy","kind":"nice","lit":"Do you want some candy?","can":"I bought way too much candy at the market. Do you want some? Please, take one. The red ones are the best.","o":[{"y":"Thank you, just one!","rep":"Here you go. Enjoy!","end":0},{"y":"No, thank you. I'm okay.","rep":"Okay! More for me, then.","end":0}]},{"k":"practice","kind":"ask","lit":"Can I practice English with you?","can":"Can I practice my English with you for a minute? I'm a little nervous, but I really want to get better.","o":[{"y":"Sure! Me too.","rep":"Really? Great! We can learn together.","end":0},{"y":"Of course. Your English is good!","rep":"Oh, thank you! That makes me happy.","end":0}]},{"k":"eat","kind":"ask","lit":"What are you eating? It looks good.","can":"Sorry, I have to ask. What are you eating? It looks so good, and I want to order the same thing.","o":[{"y":"It's a local snack. Try it!","rep":"I will! Thank you.","end":0},{"y":"I don't know, but it's good!","rep":"Ha ha! That's the best kind of food.","end":0}]},{"k":"dropped","kind":"nice","lit":"Excuse me, you dropped this!","can":"Excuse me! I think you dropped this glove back there. Is it yours? I ran all the way to catch you.","o":[{"y":"Oh! Yes, it's mine. Thank you!","rep":"No problem. Keep your hands warm!","end":0},{"y":"No, it's not mine.","rep":"Oh, sorry! I'll ask that man.","end":0}]},{"k":"seat","kind":"ask","lit":"Is anyone sitting here?","can":"Hi, is anyone sitting here? I walked all day, and I really need to sit down for a minute.","o":[{"y":"No, please sit.","rep":"Thank you. Ahh, that's better.","end":0},{"y":"Sorry, my friend is sitting here.","rep":"Oh, okay. No problem.","end":0}]},{"k":"sunset","kind":"ask","lit":"Where can I see the sunset?","can":"Do you know a nice place to watch the sunset around here? I want to take a beautiful picture tonight.","o":[{"y":"Maybe up on the hill?","rep":"The hill! Good idea. Thanks!","end":0},{"y":"Sorry, I don't know.","rep":"That's okay. Maybe I'll find it.","end":0}]},{"k":"gift","kind":"ask","lit":"What gift is good for my mom?","can":"I'm looking for a gift for my mother. She likes cute things. Do you have any ideas?","o":[{"y":"Maybe some local tea?","rep":"Tea! She loves tea. Thank you!","end":0},{"y":"What about a postcard?","rep":"Simple, but nice. I like it.","end":0}]},{"k":"hello","kind":"ask","lit":"How do I say hello here?","can":"Sorry, do you know how to say hello in the local language? I want to say it to the people at my hotel.","o":[{"y":"Sorry, I only know English.","rep":"Me too! Ha ha.","end":0},{"y":"I know a little. I can teach you.","rep":"Oh, please! I'm ready.","end":0}]},{"k":"watch","kind":"shady","lit":"Can you watch my bag?","can":"Hey, can you watch my bag for a few minutes? I'll be right back. Don't worry, there is nothing in it.","o":[{"y":"Sorry, I can't.","rep":"Oh... okay.","end":1},{"y":"Sorry, I'm in a hurry!","rep":"Wait, wait...","end":1}]},{"k":"lost_friend","kind":"ask","lit":"Did you see a man in red?","can":"I lost my friend in the crowd. Did you see a tall man in a red coat? He has my phone and my ticket!","o":[{"y":"No, sorry. I didn't see him.","rep":"Oh no. I'll keep looking.","end":0},{"y":"Maybe he went that way.","rep":"Thank you! I'll run that way.","end":0}]},{"k":"weather","kind":"talk","lit":"Is it always like this here?","can":"Is the weather always like this here? I packed all the wrong clothes for this trip, I think.","o":[{"y":"I'm not sure. I'm a traveler, too.","rep":"Oh! Then we're both wrong. Ha ha.","end":0},{"y":"Me too! I need a new jacket.","rep":"Let's go shopping, then!","end":0}]},{"k":"like","kind":"talk","lit":"Do you like this city?","can":"So, what do you think of this city? I just got here yesterday, and I'm already in love with it.","o":[{"y":"Yes, I love it!","rep":"Me too. I don't want to go home.","end":0},{"y":"It's nice, but very busy.","rep":"True! So many people everywhere.","end":0}]},{"k":"pigeon","kind":"odd","lit":"That bird is looking at me.","can":"Okay, this is a strange question. Do you think that bird is following me? It's been behind me all morning.","o":[{"y":"Ha ha! Maybe it likes you.","rep":"Maybe! I'll call it my new friend.","end":0},{"y":"Maybe it wants your bread.","rep":"Oh! That's it. Smart bird.","end":0}]},{"k":"alone","kind":"shady","lit":"Are you alone? Come with me.","can":"Hey, are you traveling alone? Come with me. I know a very special shop. Very cheap, just for you.","o":[{"y":"No, thank you.","rep":"Okay, okay...","end":1},{"y":"Sorry, my friend is waiting!","rep":"Hmm, fine...","end":1}]},{"k":"map","kind":"odd","lit":"Sorry, you are on my map!","can":"Oh, sorry, sorry! I dropped my map, and I think you are standing on it right now. Could you move a little?","o":[{"y":"Oh! Sorry! Here you are.","rep":"Thank you! Now I can find my hotel.","end":0},{"y":"Oops! Is it okay?","rep":"It's fine. It was already very old.","end":0}]},{"k":"festival","kind":"talk","lit":"Are you here for the festival?","can":"Are you here for the festival, too? I heard there is music and dancing in the square tonight.","o":[{"y":"A festival? I didn't know!","rep":"You should come! It sounds fun.","end":0},{"y":"No, I'm just traveling.","rep":"Me too. Maybe we will see it by chance.","end":0}]},{"k":"water","kind":"ask","lit":"Can I drink the water here?","can":"Do you know if the tap water here is safe to drink? I don't want to buy water bottles every day.","o":[{"y":"I'm not sure. Maybe ask a local.","rep":"Good idea. Thank you.","end":0},{"y":"I think it's okay here.","rep":"Great! That's good news.","end":0}]},{"k":"shoe","kind":"odd","lit":"Your shoe is untied!","can":"Hey, careful! Your shoe is untied. I almost fell yesterday because of that. Please don't fall like me!","o":[{"y":"Oh! Thank you!","rep":"No problem. Safe walking!","end":0},{"y":"Oh no! Ha ha, thanks.","rep":"Ha ha. You're welcome!","end":0}]},{"k":"souvenir","kind":"talk","lit":"What did you buy here?","can":"I see your shopping bag! What did you buy? I'm looking for something special to take home.","o":[{"y":"Just some snacks for my friends.","rep":"Nice! Snacks are always a good gift.","end":0},{"y":"A small cup. It was so cute.","rep":"Oh, I want one, too!","end":0}]},{"k":"song","kind":"odd","lit":"Do you know this song?","can":"Listen, that music! Do you know this song? I've heard it in every shop today, and now I can't stop singing it.","o":[{"y":"No, but it's nice!","rep":"Right? It's in my head forever now.","end":0},{"y":"I think I heard it, too!","rep":"Ha ha! Now we both can't stop.","end":0}]},{"k":"bus_late","kind":"talk","lit":"Is the bus late today?","can":"Excuse me, have you been waiting long, too? I think the bus is late today. I hope it comes soon.","o":[{"y":"Yes, I'm waiting, too.","rep":"Okay. Let's wait together, then.","end":0},{"y":"I don't know. I just got here.","rep":"Ah, okay. Good luck!","end":0}]},{"k":"glasses","kind":"odd","lit":"Have you seen my glasses?","can":"Sorry, this is silly. Have you seen my glasses? I can't find them anywhere, and I can't see very well.","o":[{"y":"Um... they are on your head.","rep":"What? Oh! Ha ha! Thank you!","end":0},{"y":"No, sorry. I hope you find them.","rep":"Thanks. Maybe they are at the cafe.","end":0}]}],"rh":["Wait... is that you? It's me, %s! What a small world!","No way! Hello, my friend! It's %s! I can't believe it!","Hey! I know you! It's me, %s! What are you doing here?","Oh my! My friend from the trip! It's %s, remember?"],"rm":[["What a surprise!","I know! I came here for a few days."],["Hi! Long time no see!","Not so long, but I missed you!"],["Wow, hello! You're here, too?","Yes! I wanted to see this city."]],"ra":[["How is your trip going?",[["It's great!","I'm so happy to hear that."],["I'm a little tired, but it's fun.","Rest well, my friend."]]],["Did you eat something good here?",[["Yes, everything is delicious!","Right? I eat too much here!"],["Not yet. Any ideas?","Try the place by the station!"]]],["Are you still practicing English?",[["Yes, every day!","I can tell. You sound great!"],["Yes, but it's hard.","You're doing very well, really."]]],["Where are you going next?",[["I'm not sure yet.","That's the fun part of travel!"],["Somewhere new!","Wonderful. Send me a message!"]]]],"rb":[["Let's meet again somewhere!","Yes! See you!"],["I have to go now. Take care!","You too! Bye!"],["Message me later, okay?","Okay! See you soon!"]],"sch":{"max":4,"slots":[2,3,3,4],"lu":[2,3],"sc":[6,8],"flu":2,"fsc":6}},KEY='kanpe-enc1220-v1';
+ var D={"nat":[{"k":"kor","fr":"Korea","v":[["ko-KR-HyunsuMultilingualNeural","m"]],"nv":"","sub":0},{"k":"ind","fr":"India","v":[["en-IN-ArjunNeural","m"],["en-IN-AnanyaNeural","f"]],"nv":"","sub":0},{"k":"chn","fr":"China","v":[["zh-CN-YunyiMultilingualNeural","m"],["zh-CN-XiaoxiaoMultilingualNeural","f"]],"nv":"","sub":0},{"k":"jpn","fr":null,"v":[["ja-JP-MasaruMultilingualNeural","m"]],"nv":"","sub":0},{"k":"tur","fr":"Turkey","v":[["en-GB-EthanNeural","m"],["en-GB-HollieNeural","f"]],"nv":"","sub":1},{"k":"vnm","fr":"Vietnam","v":[["en-SG-WayneNeural","m"],["en-SG-LunaNeural","f"]],"nv":"","sub":1},{"k":"gbr","fr":"London","v":[["en-GB-NoahNeural","m"],["en-GB-AbbiNeural","f"]],"nv":"LON","sub":0},{"k":"twn","fr":"Taiwan","v":[["zh-CN-XiaochenMultilingualNeural","f"]],"nv":"","sub":1},{"k":"phl","fr":"the Philippines","v":[["en-PH-JamesNeural","m"],["en-PH-RosaNeural","f"]],"nv":"","sub":0},{"k":"idn","fr":"Indonesia","v":[["en-SG-WayneNeural","m"],["en-PH-RosaNeural","f"]],"nv":"","sub":1},{"k":"tha","fr":"Thailand","v":[["en-HK-SamNeural","m"],["en-HK-YanNeural","f"]],"nv":"BKK","sub":1},{"k":"aus","fr":"Australia","v":[["en-AU-DarrenNeural","m"],["en-AU-ElsieNeural","f"]],"nv":"SYD","sub":0}],"art":{"m":[{"png":"n254h131-a_lyca","hd":131,"w":157,"city":"ATH"},{"png":"n1220h170-sg_commuter","hd":170,"w":180,"city":"SIN"}],"f":[{"png":"n254h123-a_plaka","hd":123,"w":155,"city":"ATH"},{"png":"n1217h116-m_neighbor","hd":116,"w":187,"city":"FCO"}]},"op":["Excuse me! Do you speak English?","Hi! Sorry, do you speak English?","Hello! Um... can you speak English?","Oh, excuse me! Do you speak any English?","Hi there! Sorry to bother you. Do you speak English?","Excuse me, sorry! English? Do you speak English?"],"lv":[["lit","A little."],["no","Sorry, no."],["can","Yes, I do."]],"nb":["Oh, okay! No problem. Have a nice day!","Ah, sorry! Thank you anyway.","Okay, okay! Bye-bye!","Oh, no worries. Enjoy your day!"],"intro":["I'm visiting from %s.","I'm from %s. It's my first time here.","I just came here from %s.","I'm a traveler from %s."],"close":[["Thanks a lot! Enjoy your trip!","You too! Bye!"],["Thank you! Have a good one!","You too! Take care!"],["Nice talking to you! Take care!","Nice to meet you, too!"],["You're so kind. Thank you!","No problem. Have fun!"],["Okay! Maybe see you around!","See you!"],["Thanks again! Bye-bye!","Bye! Have a great day!"],["That was fun. Safe travels!","Thank you. You too!"]],"tp":[{"k":"food","kind":"ask","lit":"Do you know a good restaurant here?","can":"Sorry to ask, but do you know any good restaurants around here? I'm really hungry, and everything smells so good.","o":[{"y":"Sorry, I'm a traveler, too.","rep":"Oh, really? Then let's both find a good one!","end":0},{"y":"I think there is a nice one over there.","rep":"Great! I'll try it. Thank you!","end":0},{"y":"Maybe ask at the hotel?","rep":"Good idea. I'll do that.","end":0}]},{"k":"hat","kind":"nice","lit":"Wow, I love your hat!","can":"Wow, I really love your hat! It looks great on you. Where did you get it?","o":[{"y":"Thank you! I got it in Japan.","rep":"Japan! I want to go there someday.","end":0},{"y":"Thanks! I like your bag, too.","rep":"Ha ha, thank you! You made my day.","end":0}]},{"k":"charger","kind":"shady","lit":"Hey. You have a phone charger?","can":"Hey, hey, wait! Do you have a phone charger? My phone is dead. Can I take yours for a while?","o":[{"y":"Sorry, I don't have one.","rep":"Hmm... okay.","end":1},{"y":"Sorry, I have to go!","rep":"Hey, wait...","end":1},{"y":"Please ask at the front desk.","rep":"The front desk? Okay...","end":1}]},{"k":"photo","kind":"ask","lit":"Can you take my photo, please?","can":"Excuse me, could you take a photo of me in front of this? I want to send it to my family back home.","o":[{"y":"Sure! Say cheese!","rep":"Thank you! It's perfect.","end":0},{"y":"Of course. One more?","rep":"Yes, please! Thank you so much.","end":0}]},{"k":"way","kind":"ask","lit":"Which way is the old town?","can":"Hi, sorry, I think I'm a little lost. Do you know which way the old town is? My map is not helping at all.","o":[{"y":"Sorry, I don't know this city.","rep":"That's okay. I'll ask someone else.","end":0},{"y":"I think it's that way.","rep":"That way? Thank you very much!","end":0}]},{"k":"parrot","kind":"odd","lit":"Did you see a green bird?","can":"This is strange, but did you see a small green bird? It flew out of my hotel window this morning!","o":[{"y":"No, sorry. I hope you find it.","rep":"Thank you. It always comes back for cookies.","end":0},{"y":"Maybe it's in that tree?","rep":"Oh! Maybe! I'll go and look.","end":0}]},{"k":"candy","kind":"nice","lit":"Do you want some candy?","can":"I bought way too much candy at the market. Do you want some? Please, take one. The red ones are the best.","o":[{"y":"Thank you, just one!","rep":"Here you go. Enjoy!","end":0},{"y":"No, thank you. I'm okay.","rep":"Okay! More for me, then.","end":0}]},{"k":"practice","kind":"ask","lit":"Can I practice English with you?","can":"Can I practice my English with you for a minute? I'm a little nervous, but I really want to get better.","o":[{"y":"Sure! Me too.","rep":"Really? Great! We can learn together.","end":0},{"y":"Of course. Your English is good!","rep":"Oh, thank you! That makes me happy.","end":0}]},{"k":"eat","kind":"ask","lit":"What are you eating? It looks good.","can":"Sorry, I have to ask. What are you eating? It looks so good, and I want to order the same thing.","o":[{"y":"It's a local snack. Try it!","rep":"I will! Thank you.","end":0},{"y":"I don't know, but it's good!","rep":"Ha ha! That's the best kind of food.","end":0}]},{"k":"dropped","kind":"nice","lit":"Excuse me, you dropped this!","can":"Excuse me! I think you dropped this glove back there. Is it yours? I ran all the way to catch you.","o":[{"y":"Oh! Yes, it's mine. Thank you!","rep":"No problem. Keep your hands warm!","end":0},{"y":"No, it's not mine.","rep":"Oh, sorry! I'll ask that man.","end":0}]},{"k":"seat","kind":"ask","lit":"Is anyone sitting here?","can":"Hi, is anyone sitting here? I walked all day, and I really need to sit down for a minute.","o":[{"y":"No, please sit.","rep":"Thank you. Ahh, that's better.","end":0},{"y":"Sorry, my friend is sitting here.","rep":"Oh, okay. No problem.","end":0}]},{"k":"sunset","kind":"ask","lit":"Where can I see the sunset?","can":"Do you know a nice place to watch the sunset around here? I want to take a beautiful picture tonight.","o":[{"y":"Maybe up on the hill?","rep":"The hill! Good idea. Thanks!","end":0},{"y":"Sorry, I don't know.","rep":"That's okay. Maybe I'll find it.","end":0}]},{"k":"gift","kind":"ask","lit":"What gift is good for my mom?","can":"I'm looking for a gift for my mother. She likes cute things. Do you have any ideas?","o":[{"y":"Maybe some local tea?","rep":"Tea! She loves tea. Thank you!","end":0},{"y":"What about a postcard?","rep":"Simple, but nice. I like it.","end":0}]},{"k":"hello","kind":"ask","lit":"How do I say hello here?","can":"Sorry, do you know how to say hello in the local language? I want to say it to the people at my hotel.","o":[{"y":"Sorry, I only know English.","rep":"Me too! Ha ha.","end":0},{"y":"I know a little. I can teach you.","rep":"Oh, please! I'm ready.","end":0}]},{"k":"watch","kind":"shady","lit":"Can you watch my bag?","can":"Hey, can you watch my bag for a few minutes? I'll be right back. Don't worry, there is nothing in it.","o":[{"y":"Sorry, I can't.","rep":"Oh... okay.","end":1},{"y":"Sorry, I'm in a hurry!","rep":"Wait, wait...","end":1}]},{"k":"lost_friend","kind":"ask","lit":"Did you see a man in red?","can":"I lost my friend in the crowd. Did you see a tall man in a red coat? He has my phone and my ticket!","o":[{"y":"No, sorry. I didn't see him.","rep":"Oh no. I'll keep looking.","end":0},{"y":"Maybe he went that way.","rep":"Thank you! I'll run that way.","end":0}]},{"k":"weather","kind":"talk","lit":"Is it always like this here?","can":"Is the weather always like this here? I packed all the wrong clothes for this trip, I think.","o":[{"y":"I'm not sure. I'm a traveler, too.","rep":"Oh! Then we're both wrong. Ha ha.","end":0},{"y":"Me too! I need a new jacket.","rep":"Let's go shopping, then!","end":0}]},{"k":"like","kind":"talk","lit":"Do you like this city?","can":"So, what do you think of this city? I just got here yesterday, and I'm already in love with it.","o":[{"y":"Yes, I love it!","rep":"Me too. I don't want to go home.","end":0},{"y":"It's nice, but very busy.","rep":"True! So many people everywhere.","end":0}]},{"k":"pigeon","kind":"odd","lit":"That bird is looking at me.","can":"Okay, this is a strange question. Do you think that bird is following me? It's been behind me all morning.","o":[{"y":"Ha ha! Maybe it likes you.","rep":"Maybe! I'll call it my new friend.","end":0},{"y":"Maybe it wants your bread.","rep":"Oh! That's it. Smart bird.","end":0}]},{"k":"alone","kind":"shady","lit":"Are you alone? Come with me.","can":"Hey, are you traveling alone? Come with me. I know a very special shop. Very cheap, just for you.","o":[{"y":"No, thank you.","rep":"Okay, okay...","end":1},{"y":"Sorry, my friend is waiting!","rep":"Hmm, fine...","end":1}]},{"k":"map","kind":"odd","lit":"Sorry, you are on my map!","can":"Oh, sorry, sorry! I dropped my map, and I think you are standing on it right now. Could you move a little?","o":[{"y":"Oh! Sorry! Here you are.","rep":"Thank you! Now I can find my hotel.","end":0},{"y":"Oops! Is it okay?","rep":"It's fine. It was already very old.","end":0}]},{"k":"festival","kind":"talk","lit":"Are you here for the festival?","can":"Are you here for the festival, too? I heard there is music and dancing in the square tonight.","o":[{"y":"A festival? I didn't know!","rep":"You should come! It sounds fun.","end":0},{"y":"No, I'm just traveling.","rep":"Me too. Maybe we will see it by chance.","end":0}]},{"k":"water","kind":"ask","lit":"Can I drink the water here?","can":"Do you know if the tap water here is safe to drink? I don't want to buy water bottles every day.","o":[{"y":"I'm not sure. Maybe ask a local.","rep":"Good idea. Thank you.","end":0},{"y":"I think it's okay here.","rep":"Great! That's good news.","end":0}]},{"k":"shoe","kind":"odd","lit":"Your shoe is untied!","can":"Hey, careful! Your shoe is untied. I almost fell yesterday because of that. Please don't fall like me!","o":[{"y":"Oh! Thank you!","rep":"No problem. Safe walking!","end":0},{"y":"Oh no! Ha ha, thanks.","rep":"Ha ha. You're welcome!","end":0}]},{"k":"souvenir","kind":"talk","lit":"What did you buy here?","can":"I see your shopping bag! What did you buy? I'm looking for something special to take home.","o":[{"y":"Just some snacks for my friends.","rep":"Nice! Snacks are always a good gift.","end":0},{"y":"A small cup. It was so cute.","rep":"Oh, I want one, too!","end":0}]},{"k":"song","kind":"odd","lit":"Do you know this song?","can":"Listen, that music! Do you know this song? I've heard it in every shop today, and now I can't stop singing it.","o":[{"y":"No, but it's nice!","rep":"Right? It's in my head forever now.","end":0},{"y":"I think I heard it, too!","rep":"Ha ha! Now we both can't stop.","end":0}]},{"k":"bus_late","kind":"talk","lit":"Is the bus late today?","can":"Excuse me, have you been waiting long, too? I think the bus is late today. I hope it comes soon.","o":[{"y":"Yes, I'm waiting, too.","rep":"Okay. Let's wait together, then.","end":0},{"y":"I don't know. I just got here.","rep":"Ah, okay. Good luck!","end":0}]},{"k":"glasses","kind":"odd","lit":"Have you seen my glasses?","can":"Sorry, this is silly. Have you seen my glasses? I can't find them anywhere, and I can't see very well.","o":[{"y":"Um... they are on your head.","rep":"What? Oh! Ha ha! Thank you!","end":0},{"y":"No, sorry. I hope you find them.","rep":"Thanks. Maybe they are at the cafe.","end":0}]}],"rh":["There you are! It's me, %s! I'm so happy to see you again!","Hey! Over here! It's %s! Thank you for coming!","Hello, my friend! It's %s! You got my message!","Yes! You came! It's me, %s! I ran all the way here!"],"rm":[["Hi! I got your message!","Good! I wanted to see you so much."],["Hi! Long time no see!","Not so long, but I missed you!"],["Hello! Thanks for the message!","Of course! I'm glad you are here, too."]],"ra":[["How is your trip going?",[["It's great!","I'm so happy to hear that."],["I'm a little tired, but it's fun.","Rest well, my friend."]]],["Did you eat something good here?",[["Yes, everything is delicious!","Right? I eat too much here!"],["Not yet. Any ideas?","Try the place by the station!"]]],["Are you still practicing English?",[["Yes, every day!","I can tell. You sound great!"],["Yes, but it's hard.","You're doing very well, really."]]],["Where are you going next?",[["I'm not sure yet.","That's the fun part of travel!"],["Somewhere new!","Wonderful. Send me a message!"]]]],"rb":[["Let's meet again somewhere!","Yes! See you!"],["I have to go now. Take care!","You too! Bye!"],["Message me later, okay?","Okay! See you soon!"]],"sch":{"max":4,"slots":[2,3,3,4],"lu":[2,3],"sc":[6,8],"flu":2,"fsc":6}},KEY='kanpe-enc1220-v1';
  var AIR={doh:'DOH',rvn:'RVN',ath:'ATH',rom:'FCO',zur:'ZRH',fra:'FRA',lon:'LON',lis:'LIS',nyc:'JFK',hon:'HNL',syd:'SYD',sin:'SIN',bkk:'BKK',nbo:'NBO',hnd:'HND'};
  var mem=(function(){var m={ln:'',lt:[],fr:{}};try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
    if(typeof o.ln==='string'&&o.ln.length<6)m.ln=o.ln;if(Array.isArray(o.lt))m.lt=o.lt.filter(function(x){return typeof x==='string'&&x.length<20}).slice(-10);
@@ -10673,6 +10821,7 @@ var ENC=(function(){
  function artOk(v){
   try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null}),c=a&&ART[a];if(!c)return false;
    if(c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
+   if(typeof WK1222!=='undefined'&&!WK1222.ok(c))return false;   /* 2026-12-22: 横から歩いて入る人(walkin1222.js)を立たせられる絵か */
    if(c.dep)return !!(c.dep.king&&c.dep.lulu&&!c.dep.ride);
    return c.king!=null&&c.lulu!=null}catch(e){return false}}
  function baseOf(dest){
@@ -10687,10 +10836,10 @@ var ENC=(function(){
     if(artOk(v))return {pl:p,v:v}}}
   return null}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
- function spOf(sp){try{if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}
+ function spOf(sp){try{if(typeof WK1222!=='undefined'){SP[sp]={pitch:(SP[sp]&&SP[sp].pitch)||1,m:[]};return}if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}   /* 2026-12-22: 話し相手は walkin1222.js が描く(コード描画の人形は出さない) */
  function line(n){return {n:n,jp:''}}
  function opt(k,y,rep,x){var o={k:k,y:star(y),jp:''};if(rep)o.rep={n:rep,jp:''};if(x)for(var q in x)o[q]=x[q];return o}
- var CUR=null;
+ var CUR=null,MSG=null;
  function begin(vid,d,B,art,dest,info){
   if(typeof FR!=='undefined'&&FR.D&&FR.D.scn){FR.D.scn[vid]=art;try{delete ART['frx_'+vid]}catch(e){}}
   DLG[vid]=d;spOf(d.sp);CUR={vid:vid,dest:dest||null,info:info,t0:Date.now()};
@@ -10704,11 +10853,13 @@ var ENC=(function(){
   var B=baseOf(dest);if(!B)return false;
   var N=force&&force.nat?D.nat.filter(function(n){return n.k===force.nat})[0]:natPick();if(!N)return false;
   var V=rnd(N.v),g=V[1],sp='enc_'+N.k+'_'+g,A=artPick(g);
+  var wk=(typeof WK1222!=='undefined')?WK1222.pick(g):null;if(wk)WK1222.preload(wk);   /* 2026-12-22: 横から歩いて入る人(声と同じ性別の絵) */
   var nb=rnd(D.nb),op=rnd(D.op);
   var L=[line(op),{y:'',jp:'',opts:D.lv.map(function(x){return opt(x[0],x[1],x[0]==='no'?nb:null)})}];
   var bg=(DLG[B.v]&&DLG[B.v].bg)||'room';
   mem.ln=N.k;sv();
-  return begin('enc_st',dl('Traveler',sp,bg,L),B,{art:B.v,png:A.png,hd:A.hd,w:A.w,sp:sp,sw:90},dest,{kind:'st',nat:N.k,g:g,sp:sp,png:A.png,topic:force&&force.topic||''})}
+  var dS=dl('Traveler',sp,bg,L);if(wk)dS.wk1222={k:'walk',who:wk,alt:A.png,ahd:A.hd,aw:A.w};
+  return begin('enc_st',dS,B,{art:B.v,png:A.png,hd:A.hd,w:A.w,sp:sp,sw:90},dest,{kind:'st',nat:N.k,g:g,sp:sp,png:A.png,wk:wk||'',topic:force&&force.topic||''})}
  /* 「英語できる?」の答え・話題の答えを選んだとき(evPick の前に呼ぶ): このあとの番を組み立てる */
  function branch(S,T,o){
   if(!S||!S.d||!S.d.enc1220||!CUR)return;
@@ -10737,19 +10888,23 @@ var ENC=(function(){
    line(bye[0]),{y:star(bye[1]),jp:''}];
   var bg=(DLG[B.v]&&DLG[B.v].bg)||'room';
   mem.fr[cityKey()]=c;sv();
-  return begin('enc_fr',dl(f.name,sp,bg,L),B,{art:B.v,png:m.png,hd:m.hd,w:m.w,sp:sp,sw:m.sw||90},dest,{kind:'fr',fr:c})}
+  var dF=dl(f.name,sp,bg,L);if(typeof WK1222!=='undefined')dF.wk1222={k:'stand',png:m.png,hd:m.hd,w:m.w};
+  function st(){return begin('enc_fr',dF,B,{art:B.v,png:m.png,hd:m.hd,w:m.w,sp:sp,sw:m.sw||90},dest,{kind:'fr',fr:c})}
+  /* 2026-12-22(キング): 友達に会う場面の前に、友達から「会おう」のメッセージが届く(前置き)。▶を選ぶと会いに行く */
+  if(typeof WK1222!=='undefined'&&WK1222.meetMsg&&!(force&&force.nomsg)&&typeof document!=='undefined'&&document.body){MSG=WK1222.meetMsg(f.name,m.png,function(){MSG=null;st()});return true}
+  return st()}
  /* カール以外の回: 友達(会える友達がいれば半分くらい)か、知らない人 */
  function meet(dest){
   try{if(!D||typeof startVid!=='function'||typeof DLG==='undefined'||window.__ENC_OFF)return false;
    var fl=friendList();if(fl.length&&Math.random()<.5&&friend(dest))return true;
    return stranger(dest)}catch(e){return false}}
  function init(){
-  if(typeof artIdFor==='function'&&typeof frArt==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^enc_/.test(v)){try{return frArt(v)}catch(e){return null}}return a0(S)}}
+  if(typeof artIdFor==='function'&&typeof frArt==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^enc_/.test(v)){try{var k=frArt(v);if(k&&typeof WK1222!=='undefined'&&S&&S.d&&S.d.wk1222)WK1222.strip(ART[k]);return k}catch(e){return null}}return a0(S)}}
   /* 出来事の場面の途中で地図にもどったら、続き(行き先へ入る)を消す(あとで別の場面の終わりに入ってしまわないように) */
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){try{if(G.evCont&&G.evCont.enc1220){G.evCont=null;CUR=null}}catch(e){}return sm0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(T,o){try{if(G.phase==='opts')branch(G.scene,T,o)}catch(e){}return ep0.apply(this,arguments)}}}
  return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,baseOf:baseOf,artOk:artOk,star:star,natList:natList,friendList:friendList,
-  cur:function(){return CUR},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem={ln:'',lt:[],fr:{}};sv()},_D:function(){return D}}})();
+  cur:function(){return CUR},msg:function(){return MSG},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem={ln:'',lt:[],fr:{}};sv()},_D:function(){return D}}})();
 
 try{ENC.init()}catch(e){}
 /* ===== 2026-12-21夜(キング実機): ナイロビ市場の店番(nbo_ev_shop1)で、店の人が代わりを頼むところに、気持ちの選択肢(日本語)を入れる =====

@@ -109,6 +109,7 @@ import ja223
 JA223_DONE = ja223.apply(dl)
 TOD_ROWS = tod_data.apply(dl)
 import fin1222_data; FIN1222 = fin1222_data.apply(dl)   # 2026-12-22夜: 会話の最後の、相手の締めの一言(人物とキングの最後の台詞から。硬い「Got it.」「Understood.」をやめる)
+import ack1223_data; ACK1223 = ack1223_data.apply(dl)   # 2026-12-23: ドーハの途中の相づちから硬い4語(Understood./Very well./Noted./Certainly.)を外す。審査官などは残す
 J = lambda o: json.dumps(o, ensure_ascii=False)
 
 def place(id, name, snd, x, y, ico, tip, v, **kw):
@@ -1909,6 +1910,8 @@ def school_patch(o, page, modes_of):
     import stalk_data   # 知らない人との雑談・フリートーク(地元のカフェ2回目から)・再訪の任意会話・きっかけ帳(stalk.js)
     js += "\n" + _rd('stalk.js').replace('/*STALKDATA*/null', json.dumps(stalk_data.payload(page), ensure_ascii=False, separators=(',', ':'))) + "\ntry{STALK.init()}catch(e){}"
     import enc1220_data   # 2026-12-20: ルル呼び出しの出来事のうち、カール以外の回(友達とばったり・知らない人の声かけ)。enc1220.js
+    import walk1222_data   # 2026-12-22: 知らない人・友達の「横から歩いて登場」(walkin1222.js)。ENC より先に入れる(ENC が WK1222 を使う)
+    js += "\n" + _rd('walkin1222.js').replace('/*WK1222DATA*/null', json.dumps(walk1222_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{WK1222.init()}catch(e){}"   # ENC.init より先(場面の始まり・絵・文字・▶の入口に重ねる。ENC の差しこみが外側に来る)
     js += "\n" + _rd('enc1220.js').replace('/*ENCDATA*/null', json.dumps(enc1220_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{ENC.init()}catch(e){}"
     js += "\n" + _rd('shop1221.js')   # 2026-12-21夜: ナイロビ市場の店番で、店の人の頼みのあとに気持ちの選択肢(日本語・文字だけ)
     if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
@@ -2361,6 +2364,8 @@ def ja223_patches(o):
     """タスク223: 日本語で話す場面(ja=1)の聞き返し・相槌・耳学モード・ルルの合いの手(文字だけ)"""
     o = rep(o, "function npcTurn(){", _rd('ja223.js') + "\nfunction npcTurn(){")
     o = rep(o, "line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)]", "line=sl||(ja223On()?RETRYJA:RETRY)[Math.min(G.tries-1,RETRY.length-1)]")
+    # 2026-12-23: 途中の番の相づち。場面に ackSoft の印があれば硬い4語を選ばない(ack1223_data.py。ドーハの砕けた人物)
+    o = rep(o, "function pickAck(){", "function pickAck(){var a1223=pickAck0();try{var d1223=G.scene&&G.scene.d;if(d1223&&d1223.ackSoft){for(var i1223=0;i1223<8&&ACKSOFT1223.test(a1223);i1223++)a1223=pickAck0();if(ACKSOFT1223.test(a1223))a1223='Okay.'}}catch(e1223){}return a1223}\nvar ACKSOFT1223=/^(?:understood|very well|noted|certainly)\\./i;\nfunction pickAck0(){")
     o = rep(o, "var th=G.ack||(ackSkip()?'':pickAck());", "var th=ja223On()?ja223Ack():(G.ack||(function(){var f1222=(typeof fin1222==='function')?fin1222():null;return f1222!=null?f1222:(ackSkip()?'':pickAck())})());")   # 2026-12-22夜: 最後の番は、場面ごとの締め(fin1222.js)
     o = rep(o, "function clarLine(heard){return CLAR_PRE+heard+'?'}", "function clarLine(heard){return ja223On()?ja223Clar(heard):CLAR_PRE+heard+'?'}")
     o = rep(o, " if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));\n msgText.appendChild(el('span','clw',heard+'?'))}",
@@ -2458,7 +2463,7 @@ def common(o, tz):
             "  if(A0&&A0.tick)A0.tick(p0,S0);\n"
             "  /* 2026-12-22夜: 絵の1コマで例外が出ても、絵のループは止めない(前は1回の例外で止まり、そのあとの場面がぜんぶ止まった絵=背景だけになった)。回数は window.__ARTERR1222(テストが0を確かめる) */\n"
             "  var af1222=false;try{af1222=typeof ARTframe==='function'&&ARTframe(S0,A0,dt)}catch(e1222){af1222=true;window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('ARTframe',S0&&S0.vid,e1222)}catch(e2){}}\n"
-            "  if(af1222){requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")
+            "  if(af1222){try{if(typeof WK1222!=='undefined')WK1222.draw(S0)}catch(e){}requestAnimationFrame(frame);return}\n  if(A0&&A0.bg)A0.bg(p0,S0);else")   # 2026-12-22: 絵の場面を描いたあと、横から歩いて登場する人を重ねる(walkin1222.js。ARTframe は包まない)
     # 2026-12-22夜: 絵のループ全体の保険。1コマの中で例外が出ても、次のコマを必ず予約する(例外は数えるだけ)
     o = rep(o, " requestAnimationFrame(frame)}\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});",
             " requestAnimationFrame(frame)}\nvar frame1222=frame;frame=function(ts){var ok=false;try{frame1222(ts);ok=true}catch(e1222){window.__ARTERR1222=(window.__ARTERR1222||0)+1;if(window.__ARTERR1222<4)try{console.error('frame',e1222)}catch(e2){}}if(!ok)requestAnimationFrame(frame)};\nwindow.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});")
