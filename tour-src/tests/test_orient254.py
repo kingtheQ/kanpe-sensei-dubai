@@ -45,7 +45,7 @@ def orient(F):
     ks = [f[0] for f in F if 'king' in f[0]]
     if not ks: return None
     if any('walk-b' in n or 'walk-a' in n for n in ks): return 'side'
-    if any('back' in n for n in ks): return 'back'
+    if any('back' in n or 'king-shower' in n for n in ks): return 'back'   # honolulu-king-shower=浜辺のシャワーの後ろ姿(両腕上げ。2026-12-23)
     return 'front'
 
 FRONTOK = {  # 正面のまま(キングが座っている・相手の顔が見える必要がある場面。タスク253まで正面で、今回も変えない)
