@@ -48,11 +48,12 @@ with sync_playwright() as pw:
     pg.evaluate(START.replace(",'ev')", ")"), 'hnl_x_snorkel'); pg.wait_for_timeout(300); pg.evaluate("()=>__T.fin()"); pg.wait_for_timeout(2500)
     s = pg.evaluate("()=>SEA1223.state()"); chk('12 シュノーケルの場面のあと ▶ Swim! / Not now', s['on'] and s['s'] == 'invite' and s['opts'] == ['go', 'no'], s)
     before = pg.evaluate(snap)
-    SIM = """([kind,rate])=>{var s=SEA1223;s.choose(s.state().opts[0]);s.setKind(kind);var t=0,n=0,y0=9999,y1=0,run=s.state().bub;while(t<70){s.step(1/60);t+=1/60;if(rate>0&&t*rate>n+1){n++;s.tap()}var q=s.state();if(q.s!=='swim')break;y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}return {s:q.s,t:t,y0:y0,y1:y1,run:run,opts:q.opts}}"""
-    slow = [pg.evaluate(SIM, [k, 0]) for k in range(4)]; fast = [pg.evaluate(SIM, [k, r]) for k in range(4) for r in (3, 5, 8)]
-    chk('13 休むと追いつかれる(4秒より早くは追いつかれない)・罰なしで Again / Back', all(x['s'] == 'caught' and x['t'] > 4 and x['opts'] == ['again', 'back'] for x in slow), [round(x['t'], 1) for x in slow])
-    chk('14 毎秒3回以上の連打で、30〜45秒で逃げ切る(サメのくせ4種とも)', all(x['s'] == 'clear' and 30 <= x['t'] <= 45 for x in fast), [(x['s'], round(x['t'], 1)) for x in fast if x['s'] != 'clear'])
-    chk('15 高さは 410〜710 の中', all(x['y0'] >= 409 and x['y1'] <= 711 for x in slow + fast))
+    SIM = """([kind,rate])=>{var s=SEA1223;s.choose(s.state().opts[0]);s.setKind(kind);var t=0,n=0,y0=9999,y1=0,run=s.state().bub;while(t<90){s.step(1/60);t+=1/60;if(rate>0&&t*rate>n+1){n++;s.tap()}var q=s.state();if(q.s==='hit')continue;if(q.s!=='swim')break;y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}return {s:q.s,t:t,y0:y0,y1:y1,run:run,opts:q.opts}}"""
+    # 2026-12-24 作り直し(タップで浮く・サメをよける・イルカ)。細かい確かめは test_seafix1224.py
+    slow = [pg.evaluate(SIM, [k, 0]) for k in range(4)]; fast = [pg.evaluate(SIM, [0, r]) for r in (3, 5, 8)]
+    chk('13 何もしないと追いつかれる(10秒より早くは追いつかれない)・罰なしで Again / Back', all(x['s'] == 'caught' and x['t'] > 10 and x['opts'] == ['again', 'back'] for x in slow), [round(x['t'], 1) for x in slow])
+    chk('14 1回目のサメは、毎秒3回以上の連打なら60秒前後で逃げ切る', all(x['s'] == 'clear' and 54 <= x['t'] <= 72 for x in fast), [(x['s'], round(x['t'], 1)) for x in fast])
+    chk('15 高さは水の中(120〜1310)', all(x['y0'] >= 119 and x['y1'] <= 1311 for x in slow + fast))
     chk('16 始まりの声は英語', slow[0]['run'] == 'King, get away!')
     c = pg.evaluate("()=>{var c=SEA1223.canvas(),r=c.getBoundingClientRect();return [c.width,c.height,r.width/r.height]}"); chk('17 縦長 864×1536(9:16)', c[:2] == [864, 1536] and abs(c[2] - 9 / 16) < .01, c)
     chk('18 保存は1バイトも変わらない', pg.evaluate(snap) == before)

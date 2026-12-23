@@ -469,6 +469,9 @@ SPRITE_GENDER = {
     'o2-front-officer-green-1': ('m', 'g', '緑の制服・ズボン・制帽（曖昧）'),
     'o-front-woman-blonde-suit': ('f', 'n', 'ファイル名が woman'),
     'o-front-woman-blonde-coat': ('f', 'n', 'ファイル名が woman(冬のコート版。声は suit 版と同じ人)'),
+    'hnl-malasada-clerk-front': ('f', 'v', '長い髪・ハイビスカス・エプロンのおばちゃん'),
+    'hnl-snorkeler-front': ('f', 'v', '長い髪・水色のラッシュガード'),
+    'hnl-sunset-traveler-front': ('f', 'v', '長い髪・紫のワンピース'),
     'rvn-souvenir-keeper': ('f', 'g', '毛糸の帽子とエプロンの年配者（曖昧）'),
     't-backpacker-front': ('m', 'v', '金髪・ひげ'),
     't-cafe-art': ('f', 'v', '三つ編みとエプロン'),
@@ -773,7 +776,7 @@ SPEAKER_ART = {
     'hnl:h_board': 'n150h56-h_board',
     'hnl:h_ticket': 'n150h56-h_ticket',
     'hnl:h_tsa': 'n150h56-h_tsa',
-    'hnl:h_mala': 'o-front-woman-blonde-coat',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_mala': 'hnl-malasada-clerk-front',   # 2026-12-24 専用の絵
     'hnl:h_poke': 'w-front-man-suit-1',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_mart': 'o-front-woman-blonde-suit',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_cashier': 'w-front-man-dashiki',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
@@ -781,11 +784,11 @@ SPEAKER_ART = {
     'hnl:h_out': 'o-front-woman-blonde-suit',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_rent': 'o-front-officer-blue',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_guard': 't-safari-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
-    'hnl:h_snork': 'o-front-woman-blonde-coat',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_snork': 'hnl-snorkeler-front',   # 2026-12-24 専用の絵
     'hnl:h_uncle': 't-backpacker-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_walker': 't-woman-hijab-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_duke': 't-backpacker-front',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
-    'hnl:h_dinner': 'o-front-woman-blonde-coat',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
+    'hnl:h_dinner': 'hnl-sunset-traveler-front',   # 2026-12-24 専用の絵
     'hnl:h_hula': 'o-front-woman-blonde-suit',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_ranger': 'w-front-safari',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
     'hnl:h_reef': 'o-front-officer-blue',   # 2026-12-18 ホノルル増量(絵が届くまで共通の絵を借りる)
