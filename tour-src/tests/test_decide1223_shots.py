@@ -18,13 +18,18 @@ bad = []; n = [0]
 def chk(m, ok, v=''):
     n[0] += 1
     print(('OK  ' if ok else 'NG  ') + m, v if (v != '' and not ok) else '', flush=True)
-    if not ok: bad.append(m + ' ' + str(v)[:160])
+    if not ok: bad.append(m + ' ' + str(v)[:160].replace('\n', ' '))
 NG = ('復習', 'テスト', '測定')
 INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
 LEGS = [['HND','NBO'],['NBO','DOH'],['DOH','RVN'],['RVN','ATH'],['ATH','FCO'],['FCO','ZRH'],['ZRH','FRA'],['FRA','LON'],['LON','LIS'],['LIS','JFK'],['JFK','HNL'],['HNL','AKL'],['AKL','SYD'],['SYD','SIN'],['SIN','BKK'],['BKK','HND']]
 def legs(nf): return [{'i': i, 'fr': a, 'to': b, 'd': None, 'f': 1 if i < nf else 0, 'l': 1 if i < nf else 0} for i, (a, b) in enumerate(LEGS)]
+HOOK = "requestAnimationFrame(frame);\n})();"
+EXPO = "window.__S1223={save:save};"   # 夢の前に「最初の夢(229)は済んだ」記録をページの中の save に直接つける
+def hooked(route):
+    r = route.fetch(); b = r.text()
+    route.fulfill(response=r, body=b.replace(HOOK, EXPO + HOOK, 1) if HOOK in b else b)
 def txt(q): return q.evaluate("()=>document.body.innerText")
 def scene_txt(q): return q.evaluate("()=>{var a=document.querySelector('.crys'),m=document.getElementById('msg'),p=document.getElementById('panel');return [a?a.innerText:'',m?m.innerText:'',p?p.innerText:''].join('\\n')}")   # 場面の中の文字だけ(点検モードの枠の文字は見ない)
 srv, base = serve()
@@ -56,7 +61,9 @@ with sync_playwright() as pw:
         json.dumps(json.dumps({'seen': {'ticket_star': 1}, 'ticket': 'star', 'dr229': 1})), json.dumps(json.dumps(trip)))
     ctx = br.new_context(viewport={'width': 390, 'height': 844}); ctx.add_init_script(INIT + seed)
     q = ctx.new_page(); errs = []; q.on('pageerror', lambda e: errs.append(str(e)[:200])); q.route(re.compile(r'workers\.dev'), lambda r: r.abort())
-    q.goto(base + '/tour/doha/index.html?pho=1'); q.wait_for_timeout(2500)
+    q.route(re.compile(r'/tour/doha/(index\.html)?(\?.*)?$'), hooked)
+    q.goto(base + '/tour/doha/index.html'); q.wait_for_timeout(2500)
+    chk('B ページの中の記録に届く', q.evaluate("()=>{try{__S1223.save.dr229=1;delete __S1223.save.tip1221;return true}catch(e){return false}}"))
     here = q.evaluate("()=>{try{return TRIP.here()}catch(e){return 'err '+e.message}}")
     chk('B ドーハにいる記録で開いた', here == 'DOH', here)
     q.evaluate("()=>{try{window.__dreamRoom(function(){})}catch(e){window.__errs.push('start: '+e.message)}}")
