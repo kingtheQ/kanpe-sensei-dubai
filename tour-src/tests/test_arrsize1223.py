@@ -90,7 +90,7 @@ ok('F 奥の背景の人(%d人)は全員、全身がキングの %.2f 倍以上'
 
 # ドーハの入国審査(キングの指摘の場面): 窓口の係官3人×2場面の頭、並ぶ人の全身
 di = [r for r in rows if r['id'] in ('dimmig', 'dimmig2')]
-bo = [r for r in di if r['kind'] == 'booth']; cr = [r for r in di if r['kind'] == 'bg']
+bo = [r for r in di if r['kind'] == 'booth']; cr = [r for r in di if r['kind'] == 'bg' and abs(r['dy']) <= SAME]   # ロープの中に並ぶ人(キングと同じ床の線)。奥の人は F が見る
 ok('G ドーハ入国審査: 窓口の係官(%d人)の頭がキングの頭の %.2f〜%.2f 倍' % (len(bo), BO_LO, BO_HI), len(bo) == 6 and all(BO_LO <= r['head'] <= BO_HI for r in bo), [(r['vid'], r['npc'], r['head']) for r in bo])
 ok('G2 ドーハ入国審査: 係官は頭だけでなく肩まで見える(見えている高さが頭の 1.2 倍以上)', all(r['h'] >= 1.2 * r['head'] * r['khead'] for r in bo), [(r['npc'], r['h'], round(r['head'] * r['khead'])) for r in bo])
 ok('G3 ドーハ入国審査: 並ぶ人(%d人)は全身がキングの %.2f〜%.2f 倍' % (len(cr), BG_LO, BG_HI), len(cr) == 4 and all(BG_LO <= r['full'] <= BG_HI + EPS for r in cr), [(r['npc'], r['full']) for r in cr])
