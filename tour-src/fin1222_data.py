@@ -139,6 +139,7 @@ EXPLICIT = {
     'bkk_dep_gate1': "Safe trip home!",
 }
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -176,6 +177,40 @@ CHAR1223 = {
     'rvn_x_apt_warm': 'Hat on, okay?',
     'rvn_x_apt_express': 'Hold on tight.',
     'rvn_x_apt_delay': 'Sorry again.',
+    # ---- アテネ ----
+    'ath_immig1': 'Next!',
+    'ath_immig2': 'Yassas.',
+    'ath_taxi1': 'Anytime, my friend.',
+    'ath_transit1': 'Bye now.',
+    'ath_transit2': 'Bye! Thank you!',
+    'ath_cafe1': 'See you tomorrow!',
+    'ath_cafe2': 'Parakalo! Enjoy!',
+    'ath_cafe3': 'Bye, bye!',
+    'ath_cafe4': 'Yassas, my friends.',
+    'ath_shop1': 'Come back!',
+    'ath_hotel1': 'Sleep well!',
+    'ath_hotel2': "Isn't it?",
+    'ath_hotel3': 'Take care!',
+    'ath_checkin1': 'Good luck!',
+    'ath_depimmig1': 'Next, please!',
+    'ath_gate1': 'My pleasure.',
+    'ath_x_acro_ticket': 'Watch your step!',
+    'ath_x_acro_guard': 'Slowly, slowly.',
+    'ath_x_acro_view': 'Ha, I will!',
+    'ath_x_museum_desk': "You're welcome.",
+    'ath_x_museum_cafe': 'Rest, rest.',
+    'ath_x_plaka_walk': 'Wish me luck!',
+    'ath_x_anafi_cat': 'He likes you.',
+    'ath_x_lyca_sunset': 'You too, friends!',
+    'ath_x_market_olive': 'See you soon!',
+    'ath_x_market_fish': 'Enjoy the fish!',
+    'ath_x_mona_flea': 'Take your time!',
+    'ath_x_coffee_freddo': 'It is. Enjoy!',
+    'ath_x_hotel_roof': 'Sweet dreams.',
+    'ath_x_apt_mastiha': 'Parakalo!',
+    'ath_x_apt_exitone': 'Parakalo.',
+    'ath_x_apt_rail': 'Yassas!',
+    'ath_x_apt_gate': 'Goodbye now.',
 }
 EXPLICIT.update(CHAR1223)
 
