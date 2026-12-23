@@ -22,7 +22,7 @@ def page(br, base, w=390, h=844, init=INIT, **k):
     pg.goto(base + '/tour/honolulu/index.html?ev=all&fr=quiet&mr=0'); pg.wait_for_function('!!window.__T'); pg.wait_for_timeout(500); pg.mouse.click(4, 375)
     pg.evaluate("()=>{document.querySelectorAll('.trip-ov,.sr-ov').forEach(function(o){o.remove()})}")
     return pg
-START = "(v)=>{var T=__T,pl=null;for(var k in T.PBY)if(T.PBY[k].v&&T.PBY[k].v.indexOf(v)>=0){pl=T.PBY[k];break}T.G.evCont=null;T.startVid(pl,v,'ev')}"
+START = "(v)=>{var T=__T,pl=null;for(var k in T.PBY)if(T.PBY[k].v&&T.PBY[k].v.indexOf(v)>=0){pl=T.PBY[k];break}pl=pl||T.PBY.hncafe;T.G.evCont=null;T.startVid(pl,v,'ev')}"
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); vids = sys.argv[2].split(',') if len(sys.argv) > 2 else VIDS
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]

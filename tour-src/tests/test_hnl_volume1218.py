@@ -206,7 +206,8 @@ for i in NEW:
     line = [l for l in art.split('\n') if l.startswith('ART.%s=' % aid)]
     if not line or not re.search(r"\b%s:(\{n:|')" % D[i]['sp'], line[0]): bad.append((i, aid, D[i]['sp']))
 chk('9 話し相手の絵は、その場面の背景の npcS に登録されている', not bad, bad)
-chk('9 キングとルルは後ろ姿(hall-*-back)。話し相手はこちら向きの絵(-front)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW)
+chk('9 キングとルルは後ろ姿(hall-*-back)。話し相手はこちら向きの絵(-front)', all(re.search(r"lulu:\{n:'hall-lulu-back'.*king:\{n:'hall-king-back'", [l for l in art.split('\n') if l.startswith('ART.%s=' % amap[i])][0]) for i in NEW if i != 'hnl_x_shower')   # シャワーだけは専用の後ろ姿の絵(両腕上げ。2026-12-23 キング確定)
+    and "king:{n:'@honolulu-king-shower'" in art
     and all('front' in SG.SPEAKER_ART['hnl:' + s] for s in spk))
 html = rd('tour/honolulu/index.html')
 chk('9 ホノルルのページに18場面と寄り道の地図が入っている', all('"%s"' % i in html for i in NEW) and 'PLACES_HXOPT' in html)

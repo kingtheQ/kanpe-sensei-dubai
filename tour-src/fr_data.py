@@ -54,7 +54,7 @@ FRIENDS = [
  dict(code='nyc', name='Marcus', city='New York', img='friend-newyork', host='hon', mus='fr_jazz',
       meet=dict(key='nycafe', art='nyc_cafe1', bg='nycafe', x=350),
       tr=dict(keys=['hnform', 'hnbag', 'hnlei', 'hntrolley'], art='hnl_trolley1', bg='hntrolley', who='Local aunty', png='t-woman-hijab-front'),
-      evt=dict(keys=['hncafe', 'hnshop', 'hnhotel'], art='hnl_cafe1', bg='hncafe', x=1030)),
+      evt=dict(keys=['hncafe', 'hnshop', 'hnhotel'], art='hnl_x_beach_relax', bg='hncafe', x=1030)),
  dict(code='hon', name='Leilani', city='Honolulu', img='friend-honolulu-yoga', host='syd', mus='fr_calm',
       meet=dict(key='hncafe', art='hnl_cafe1', bg='hncafe', x=1030),
       tr=dict(keys=['simmig1', 'simmig2', 'squar', 'strain'], art='syd_cafe1', bg='scafe', who='Local man', png='t-man-dashiki-front'),
