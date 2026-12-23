@@ -109,6 +109,7 @@ import ja223
 JA223_DONE = ja223.apply(dl)
 TOD_ROWS = tod_data.apply(dl)
 import fin1222_data; FIN1222 = fin1222_data.apply(dl)   # 2026-12-22夜: 会話の最後の、相手の締めの一言(人物とキングの最後の台詞から。硬い「Got it.」「Understood.」をやめる)
+import ack1223_data; ACK1223 = ack1223_data.apply(dl)   # 2026-12-23: ドーハの途中の相づちから硬い4語(Understood./Very well./Noted./Certainly.)を外す。審査官などは残す
 J = lambda o: json.dumps(o, ensure_ascii=False)
 
 def place(id, name, snd, x, y, ico, tip, v, **kw):
@@ -2365,6 +2366,8 @@ def ja223_patches(o):
     """タスク223: 日本語で話す場面(ja=1)の聞き返し・相槌・耳学モード・ルルの合いの手(文字だけ)"""
     o = rep(o, "function npcTurn(){", _rd('ja223.js') + "\nfunction npcTurn(){")
     o = rep(o, "line=sl||RETRY[Math.min(G.tries-1,RETRY.length-1)]", "line=sl||(ja223On()?RETRYJA:RETRY)[Math.min(G.tries-1,RETRY.length-1)]")
+    # 2026-12-23: 途中の番の相づち。場面に ackSoft の印があれば硬い4語を選ばない(ack1223_data.py。ドーハの砕けた人物)
+    o = rep(o, "function pickAck(){", "function pickAck(){var a1223=pickAck0();try{var d1223=G.scene&&G.scene.d;if(d1223&&d1223.ackSoft){for(var i1223=0;i1223<8&&ACKSOFT1223.test(a1223);i1223++)a1223=pickAck0();if(ACKSOFT1223.test(a1223))a1223='Okay.'}}catch(e1223){}return a1223}\nvar ACKSOFT1223=/^(?:understood|very well|noted|certainly)\\./i;\nfunction pickAck0(){")
     o = rep(o, "var th=G.ack||(ackSkip()?'':pickAck());", "var th=ja223On()?ja223Ack():(G.ack||(function(){var f1222=(typeof fin1222==='function')?fin1222():null;return f1222!=null?f1222:(ackSkip()?'':pickAck())})());")   # 2026-12-22夜: 最後の番は、場面ごとの締め(fin1222.js)
     o = rep(o, "function clarLine(heard){return CLAR_PRE+heard+'?'}", "function clarLine(heard){return ja223On()?ja223Clar(heard):CLAR_PRE+heard+'?'}")
     o = rep(o, " if(!npcHide())msgText.appendChild(document.createTextNode(CLAR_PRE));\n msgText.appendChild(el('span','clw',heard+'?'))}",

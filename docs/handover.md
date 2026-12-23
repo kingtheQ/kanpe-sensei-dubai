@@ -2,6 +2,12 @@
 
 別のAI・別のチャットがこのリポジトリを読んで続きを作るための記録です。**先に `CLAUDE.md` と `docs/rules.md` を読んでください。決定の正本は `docs/pm/DECISIONS.md`（資料と食い違うときはこちらを優先し、PMに確認）。**
 
+## 今回（12/23・ドーハ本番テストで止まっていた6件）
+- 報告書：`docs/pm/deliverables/doha6-1223-report-v1.md`・絵の依頼リスト `doha6-1223-art-requests.md`・人物の大きさの見本 `doha6-1223-size-sample-3people.jpg`。
+- main 入り：知らない人の横向き歩き登場（walkin1222）／ドーハの途中の相づちから硬い4語を外す（`ack1223_data.py`・`test_ack1223.py`。審査官・税関・夜のフロントは残す）。
+- main に入れていない（判定待ち）：到着の人の層ドーハ試作（ブランチ `arrcrowd1223`。test_size237 は人の層の人だけ例外）／人物の大きさ114人（見本3人）。
+- 触っていない：再訪の直し（別のチャット）。
+
 ## いまの状態
 - 公開物：グアム編・ドバイ編・世界一周編（賢者・窓口・ナイロビ・ドーハ到着）・オープニングと世界マップ。ページ構成は `README.md` を参照。
 - 世界一周編は `tour-src/data.py`（会話）と `tour-src/build.py`（場所・人物・背景・音）から `python3 tour-src/build.py` で生成する（`pip install cmudict` が必要）。
