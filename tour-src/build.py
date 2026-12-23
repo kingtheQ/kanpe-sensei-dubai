@@ -1928,6 +1928,7 @@ def apt_patch(o, page, modes_of):
     if not pl: return o
     modes_of['apt'] = pl
     am = apt_data.art_map(code[0])
+    import citybg1223_data; am.update(citybg1223_data.vids(code[0]))   # 2026-12-23: 9都市の平面の背景(art.js の CITYBG1223 と同じ表)
     js = ("(function(){var A=%s,M=%s,X=%s;A.forEach(function(p){PBY[p.id]=p});"
           "X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}"
           "if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));"

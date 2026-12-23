@@ -28,7 +28,8 @@ function frArt(v){
     歩いて入る場面の前向き: wide=70px・room(室内の大きさ。cast/big2)=140px。困りごとの通行人(hd なし)は今までどおり */
  function kHead(){if(c.dep){var K=c.dep.king||{},tk=K.n==='tk-king-back';return (tk?108:54)*(K.h?K.h/(tk?229:114):1)}var rm=(c.mode==='room'||c.cast==='room'||c.big2);return (rm?140:70)*(c.kh?c.kh/(rm?248:124):1)}   /* タスク253: 背景ごとの大きさ(kh)を変えた場面は、その頭 */
  var fz=m.hd?Math.round(kHead()*1.04/m.hd*1000)/1000:0;
- if(c.dep){var D=c.dep,ks=D.npcS?Object.keys(D.npcS):[],f=ks.length?D.npcS[ks[0]]:null,pos=(f&&typeof f==='object')?{x:f.x,by:f.by}:{x:1010,by:890},ns={};
+ if(c.dep){var D=c.dep,ks=D.npcS?Object.keys(D.npcS):[],f=ks.length?D.npcS[ks[0]]:null;if(f&&f.p)(D.people||[]).forEach(function(q){if(q.id===f.p)f=q});   /* 2026-12-23: 話し相手が people の中の人の場面は、その人の立つ所(前は x が空で、友達が描かれなかった) */
+  var pos=(f&&typeof f==='object')?{x:f.x,by:f.by}:{x:1010,by:890},ns={};
   if(fz&&m.w&&D.king&&D.lulu){var hw=Math.round(m.w*fz*1.12/2),kr=D.king.x+Math.round((D.king.w||(D.king.n==='tk-king-back'?136:68))/2)+8,ll=D.lulu.x-Math.round((D.lulu.w||(D.lulu.n==='tk-lulu-back'?131:66))/2)-8;   /* タスク159: 友達の絵(持ち物も含む幅)がふたりに重ならないよう、右側なら右へ・左側なら左へずらす(画面の中に収まる範囲で) */
    if(pos.x>=D.king.x){if(pos.x-hw<kr)pos.x=Math.min(kr+hw,1530-hw)}else if(pos.x<=D.lulu.x){if(pos.x+hw>ll)pos.x=Math.max(ll-hw,6+hw)}else pos.x=Math.max(pos.x,6+hw)}
   if(fz&&m.w)pos.x=Math.max(6+Math.round(m.w*fz*1.12/2),Math.min(1530-Math.round(m.w*fz*1.12/2),pos.x));   /* タスク170: 友達も実表示の高さをキングにそろえる拡大(約1.12倍。art.js の artFitZ)ぶんの横幅を見込む */

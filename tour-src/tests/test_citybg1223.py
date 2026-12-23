@@ -1,0 +1,48 @@
+# -*- coding: utf-8 -*-
+"""2026-12-23 9都市の平面の背景50枚・73場面・動く別素材(荷物・飛行機・タクシー・バス・トナカイ・車内の窓の景色)の恒常テスト(ヘッドレス)。
+使い方: python3 tour-src/tests/test_citybg1223.py"""
+import os, re, sys
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, 'audit1223'))
+from citybg_shots import serve, ROOT, START, MAP, CITIES, page, sync_playwright
+from PIL import Image
+bad = []
+def chk(n, ok, v=''):
+    print(('OK  ' if ok else 'NG  ') + n, v if v != '' else '')
+    if not ok: bad.append(n)
+A = os.path.join(ROOT, 'tour/assets/art/')
+N = dict(rvn=13, ath=10, rom=9, zur=9, fra=5, lon=10, lis=6, nyc=4, syd=7)
+chk('1 73場面(都市ごとの数)', len(MAP) == 73 and all(sum(v.startswith(c) for v in MAP) == n for c, n in N.items()))
+FLOOR = dict(cbathtaxi=742, cbathexit=742, cbathrail=815, cbromtaxi=728, cblisgate=800)      # 905 が車道・線路・手前の座席になる絵だけ、床の線に合わせる
+srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]; R = []; M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v}}"
+with sync_playwright() as pw:
+    br = pw.chromium.launch(args=['--no-sandbox'])
+    for c in CITIES:
+        pg = page(br, base, c); vs = [v for v in MAP if v.startswith(c + '_')]
+        r = pg.evaluate("""(vs)=>vs.map(function(v){var d=__T.DLG[v],id=__T.artIdFor({vid:v,d:d}),c=__T.ART[id],D=c.dep;return {v:v,id:id,bg:c.bg,h:D.king.h,by:D.king.by,left:D.lulu.x<D.king.x,npc:!!D.npcS[d.sp],
+            mot:(c.mot||[]),imgs:[c.bg].concat((c.mot||[]).reduce(function(a,q){return a.concat([q.img,q.far,q.near].filter(Boolean))},[]),Object.keys(D.npcS).map(function(k){return D.npcS[k]}).concat(D.people||[]).map(function(q){return q.p?null:'npc/'+(q.n||q)+'.png'}).filter(Boolean))}})""", vs); R += r
+        for v in vs:
+            pg.evaluate(START, v); pg.wait_for_timeout(500)
+            if not pg.evaluate("()=>{var a=document.getElementById('sceneA');return !!a&&!a.hidden}"): chk('絵が出る ' + v, False)
+        chk('2 %s: 絵の例外0・JSエラー0' % c, pg.evaluate("()=>((window.__ARTERR||{}).n||0)+(window.__ARTERR1222||0)") == 0 and not pg.errs, pg.errs[:2])
+        t = {'rom': 'rom_dep_train1', 'zur': 'zur_tram_lost', 'lis': 'lis_bag1', 'syd': 'syd_dep_gate1'}.get(c)
+        if t:
+            pg.evaluate(START, t); pg.wait_for_timeout(1300); a = pg.evaluate(M); pg.evaluate("()=>{__T.G.phase='cue'}"); pg.wait_for_timeout(1500); b = pg.evaluate(M)
+            pg.evaluate("()=>{__T.G.phase='listen'}"); pg.wait_for_timeout(1500); d = pg.evaluate(M); pg.wait_for_timeout(400); e = pg.evaluate(M)
+            chk('3 %s: 動きは 会話の前=1・会話中=0.1・マイク中=止まる' % t, a['v'] == 1 and abs(b['v'] - .1) < .011 and d['v'] == 0 and d['p'] == e['p'], (a['v'], b['v'], d['v']))
+        pg.context.close()
+    br.close()
+chk('4 背景50枚・1536×960', len(set(r['bg'] for r in R)) == 50 and all(Image.open(A + r['bg']).size == (1536, 960) for r in R), len(set(r['bg'] for r in R)))
+chk('5 場面と背景の結び', all(r['id'] == MAP[r['v']] for r in R))
+chk('6 キングの高さ298px・足もと905(床の線がちがう絵だけ別)・ルルが左', all(r['h'] == 298 and r['by'] == FLOOR.get(r['id'], 905) and r['left'] for r in R), [(r['v'], r['h'], r['by']) for r in R if r['h'] != 298 or r['by'] != FLOOR.get(r['id'], 905)])
+chk('7 どの場面にも話し相手の絵がある', all(r['npc'] for r in R), [r['v'] for r in R if not r['npc']])
+miss = sorted(set(i for r in R for i in r['imgs'] if not os.path.exists(A + i))); chk('8 使う絵が全部ある', not miss, miss)
+q = dict((r['v'], r['mot']) for r in R)
+W = lambda v, y, h, xs, f, n: (lambda m: m['k'] == 'win' and m['y'] == y and m['h'] == h and [x[0] for x in m['r']] == xs and (m['vf'], m['vn']) == (f, n))(q[v][0])
+chk('9 車内の窓: 位置と速さ(遠景・近景)', W('rom_dep_train1', 312, 220, [100, 582, 1065], 154, 416) and W('zur_tram_lost', 327, 269, [215, 664, 1111], 100, 270) and W('zur_dep_train1', 312, 240, [13, 528, 1044], 140, 378))
+P = lambda v, x, y: [m['k'] for m in q[v]][-1] == 'still' and (q[v][0]['x'], q[v][0]['y'], q[v][0]['ax'], q[v][0]['ay'], q[v][0]['per']) == (x, y, 6, 1, 8)
+chk('10 飛行機: 位置・±6px/±1px・8秒・手前の絵が上', P('lon_x_apt_final', 345, 374) and P('lis_dep_gate1', 298, 318) and P('syd_dep_gate1', 380, 375))
+B = lambda v: [m['by'] for m in q[v] if m['k'] == 'belt']
+chk('11 荷物の底の線', B('lis_bag1') == [600] and B('nyc_bag1') == [660] and B('syd_dep_exit1') == [688] and 636 in B('lon_dep_gate1'))
+chk('12 AirTrain は動かさない', not q['nyc_x_apt_airtrain'] and not q['nyc_x_apt_terminal'])
+print('NG %d' % len(bad) if bad else 'ALL OK'); sys.exit(1 if bad else 0)
