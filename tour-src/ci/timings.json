@@ -749,6 +749,9 @@
   "test_revisit1223.py": {
    "sec": 420.0,
    "timeout": 1500
+  },
+  "test_proc1223.py": {
+   "sec": 300.0
   }
  }
 }
