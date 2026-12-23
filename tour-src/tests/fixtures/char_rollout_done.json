@@ -24,6 +24,10 @@
   "lon": {
    "date": "2026-12-23",
    "report": "docs/pm/deliverables/char-rollout-lon-v1.md"
+  },
+  "lis": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-lis-v1.md"
   }
  }
 }

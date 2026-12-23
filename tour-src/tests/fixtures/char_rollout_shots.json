@@ -115,6 +115,26 @@
 "london",
 "lon_fish_chips",
 "Right, who's next? What can I get you?"
+],
+[
+"lisbon",
+"lis_cafe1",
+"Olá, olá. Come, sit. You're looking at the yellow tram, no?"
+],
+[
+"lisbon",
+"lis_x_castle_peacock",
+"Shh, walk slowly. Look, a peacock. The real kings of this castle."
+],
+[
+"lisbon",
+"lis_x_tram_ticket",
+"Olá. Card, or ticket?"
+],
+[
+"lisbon",
+"lis_shop1",
+"Olá. Come in, come in. Look around. Take your time."
 ]
 ]
 }
