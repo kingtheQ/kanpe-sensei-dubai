@@ -54,3 +54,8 @@
 - 人物の登録・絵は足していない・消していない。必須進行は延ばしていない(豆知識は国ごとに1回の夢の中で賢者1文＋あいづち1つ。水晶の録音は5文→4行で短くなった)。
 - 画面に「復習」「テスト」「測定」の言葉は足していない(恒常テストで見張る)。
 - 触ったファイル: window_data.py・conv_data.py・crystal.js(作り直しの説明の言いかえ1か所)・テスト・この報告・art-fix-list・DECISIONS.md・生成ページ。各都市の *_data.py・cafe242_data.py・再訪・出来事・手紙のデータは触っていない。
+
+## CI
+- 作業の枝 ad65259(main dba1faf を取り込んだ版)で全16分割＋点検＋まとめが緑(GitHub Actions の実行 51257631473。新しい失敗0)。新しい画面のテスト test_decide1223_shots も通った。
+- そのあと main に入った歩き登場・ドーハの相づちの直し(34b809f)を取り込み、ページを作り直した(作り直したページは取り込んだ版と同じ)。手元で test_decide1223(40項目)・test_crystal・test_crystal1221・test_crystal_decl_ui・test_day1221・test_task229・test_declaration_jp・test_ci_workflow が通った。main に入れたあとの CI は main の実行で確かめる。
+- スクリーンショット(390px幅)は CI の成果物 ci-results-<分割> の decide1223-shots/(1-crystal-record.png・2-tip-dream-doha.png・3-rail-zurich-frankfurt-mid.png)。この作業環境からは成果物を取り出せず、ブラウザも入れられないため、クロードは画像そのものは見ていない(テストの判定だけ)。
