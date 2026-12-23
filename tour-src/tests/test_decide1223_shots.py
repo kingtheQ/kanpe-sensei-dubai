@@ -18,7 +18,7 @@ bad = []; n = [0]
 def chk(m, ok, v=''):
     n[0] += 1
     print(('OK  ' if ok else 'NG  ') + m, v if (v != '' and not ok) else '', flush=True)
-    if not ok: bad.append(m)
+    if not ok: bad.append(m + ' ' + str(v)[:160])
 NG = ('復習', 'テスト', '測定')
 INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});"
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
@@ -26,6 +26,7 @@ INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__e
 LEGS = [['HND','NBO'],['NBO','DOH'],['DOH','RVN'],['RVN','ATH'],['ATH','FCO'],['FCO','ZRH'],['ZRH','FRA'],['FRA','LON'],['LON','LIS'],['LIS','JFK'],['JFK','HNL'],['HNL','AKL'],['AKL','SYD'],['SYD','SIN'],['SIN','BKK'],['BKK','HND']]
 def legs(nf): return [{'i': i, 'fr': a, 'to': b, 'd': None, 'f': 1 if i < nf else 0, 'l': 1 if i < nf else 0} for i, (a, b) in enumerate(LEGS)]
 def txt(q): return q.evaluate("()=>document.body.innerText")
+def scene_txt(q): return q.evaluate("()=>{var a=document.querySelector('.crys'),m=document.getElementById('msg'),p=document.getElementById('panel');return [a?a.innerText:'',m?m.innerText:'',p?p.innerText:''].join('\\n')}")   # 場面の中の文字だけ(点検モードの枠の文字は見ない)
 srv, base = serve()
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
@@ -41,7 +42,7 @@ with sync_playwright() as pw:
         chk('A 画面に推し案の4行が並ぶ', r['li'] == WD.CRYS_JP_TEXT, r['li'])
         chk('A ルルの合いの手が推し案の文', WD.CRYS_LU in r['msg'], r['msg'])
         chk('A 見出しは「水晶にあずける声(日本語)」', '水晶にあずける声(日本語)' in r['h4'], r['h4'])
-    t = txt(q); chk('A 画面に「復習」「テスト」「測定」が出ない', not any(w in t for w in NG), t[:200])
+    t = scene_txt(q); chk('A 水晶の場面に「復習」「テスト」「測定」が出ない', not any(w in t for w in NG), t[:200])
     q.screenshot(path=os.path.join(OUT, '1-crystal-record.png'))
     chk('A ページのエラーなし', not errs and not q.evaluate('window.__errs'), (errs or q.evaluate('window.__errs'))[:2])
     ctx.close()
@@ -65,7 +66,7 @@ with sync_playwright() as pw:
         if key_jp in t or key_en in t: seen = True; break
     q.wait_for_timeout(2500); t = txt(q)
     chk('B 夢の最初に、ドーハの豆知識(賢者の英語か日本語の字幕)が画面に出る', seen, t[:300])
-    chk('B 画面に「復習」「テスト」「測定」が出ない', not any(w in t for w in NG), t[:200])
+    t2 = scene_txt(q); chk('B 夢の場面に「復習」「テスト」「測定」が出ない', not any(w in t2 for w in NG), t2[:200])
     q.screenshot(path=os.path.join(OUT, '2-tip-dream-doha.png'))
     chk('B ページのエラーなし', not errs and not q.evaluate('window.__errs'), (errs or q.evaluate('window.__errs'))[:2])
     ctx.close()
@@ -94,5 +95,6 @@ with sync_playwright() as pw:
         ctx.close()
     br.close()
 srv.shutdown()
+for b in bad: print('失敗:', b)   # CI の注釈は最後の数行だけなので、失敗の中身を最後に並べる
 print('\n%d 項目中 %d 失敗' % (n[0], len(bad)))
 sys.exit(1 if bad else 0)
