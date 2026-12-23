@@ -189,9 +189,9 @@ def add(D):
 
     # ② シドニー(スター券 24日目「We lost a day over the ocean.」): 日付変更線の短い出来事。曜日・日付の数字は言わない(搭乗券の日付は遊んだ日の本物の日付なので食い違う)
     ev(D, 'syd_ev_dateline', 'SmartGateの係員', 'simmig1', 's_smart', [
-        T("G'day! Welcome to Sydney. Did you sleep well on the plane?", "グッダイ！シドニーへようこそ。機内はよく眠れましたか。",
+        T("G'day, welcome to Sydney! Get any sleep on the plane?", "グッダイ、シドニーへようこそ！機内で少しは眠れました？",
           "A little. But the date is strange. Where did yesterday go?", "少しだけ。でも日付が変です。昨日はどこへ行ったのですか。"),
-        T("Ha! You crossed the date line. A whole day is still in the Pacific.", "はは！日付変更線をこえましたね。まる1日、まだ太平洋にありますよ。",
+        T("Ha! You crossed the date line, mate. A whole day's still out in the Pacific.", "はは！日付変更線をこえたんですよ。まる1日、まだ太平洋のどこかにあります。",
           "We lost a day over the ocean! No worries.", "海の上で1日なくしました！気にしません。")],
         kind='short')
 

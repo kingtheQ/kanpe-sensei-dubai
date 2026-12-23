@@ -175,6 +175,26 @@
 "honolulu",
 "hnl_malasada",
 "Aloha! Malasadas, hot from the fryer. Ever had one?"
+],
+[
+"sydney",
+"syd_cafe1",
+"Hey! What can I get you? ...You're watching the ferries, aren't you? Everyone does."
+],
+[
+"sydney",
+"syd_immig2",
+"Hi there. The gate didn't like you? No worries. Come to the desk."
+],
+[
+"sydney",
+"syd_quarantine1",
+"Hello. Do you have anything to declare today? Any food at all?"
+],
+[
+"sydney",
+"syd_x_chair",
+"Hey. Want a photo here? Best spot in town, this."
 ]
 ]
 }
