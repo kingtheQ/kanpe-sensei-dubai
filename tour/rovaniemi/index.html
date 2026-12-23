@@ -4585,7 +4585,9 @@ function ackNear(){var S=G.scene,T=S&&S.turns&&S.turns[G.ti],N=S&&S.turns&&S.tur
  if(T){L.push(T.npc);if(T.rep)L.push(T.rep.n)}
  if(N&&!(T&&T.rep)){L.push(N.npc);var by=N.by||{};Object.keys(by).forEach(function(k){L.push(by[k].n)})}
  return L.map(ackKey)}
-function pickAck(){
+function pickAck(){var a1223=pickAck0();try{var d1223=G.scene&&G.scene.d;if(d1223&&d1223.ackSoft){for(var i1223=0;i1223<8&&ACKSOFT1223.test(a1223);i1223++)a1223=pickAck0();if(ACKSOFT1223.test(a1223))a1223='Okay.'}}catch(e1223){}return a1223}
+var ACKSOFT1223=/^(?:understood|very well|noted|certainly)\./i;
+function pickAck0(){
  var near=ackNear(),c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&ACKLAST.indexOf(k)<0});
  if(!c.length)c=THANKS.filter(function(a){var k=ackKey(a);return near.indexOf(k)<0&&k!==ACKLAST[ACKLAST.length-1]});
  var a=c[Math.floor(Math.random()*c.length)];ACKLAST.push(ackKey(a));if(ACKLAST.length>6)ACKLAST.shift();return a}
