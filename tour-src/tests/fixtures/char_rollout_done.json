@@ -32,6 +32,10 @@
   "nyc": {
    "date": "2026-12-23",
    "report": "docs/pm/deliverables/char-rollout-nyc-v1.md"
+  },
+  "hnl": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-hnl-v1.md"
   }
  }
 }

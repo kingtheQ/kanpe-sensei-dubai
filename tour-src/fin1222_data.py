@@ -146,6 +146,7 @@ EXPLICIT = {
 
 
 
+
 # 2026-12-23(キング「会話の厚みを残りの都市へ横展開」): 都市ごとの人物メモ(docs/pm/deliverables/char-rollout-<都市>-v1.md)から、1場面ずつ決めた締め。
 # EXPLICIT のあとに重ねる(同じ場面は、こちらが勝つ)。3語まで・硬い一言なし(test_fin1222)。
 CHAR1223 = {
@@ -412,6 +413,25 @@ CHAR1223 = {
     'nyc_x_apt_subway': 'Bye now.',
     'nyc_x_apt_terminal': 'Take care.',
     'nyc_x_apt_fast': 'Bye! Next!',
+    # ---- ホノルル ----
+    'hnl_form1': 'You bet. Aloha.',
+    'hnl_bag1': 'Take care, dear.',
+    'hnl_lei1': 'Fresh, yeah? Aloha.',
+    'hnl_trolley1': 'Anytime. Aloha.',
+    'hnl_cafe1': 'One rainbow, coming!',
+    'hnl_shop1': 'You too. Aloha.',
+    'hnl_hotel1': 'Mahalo to you.',
+    'hnl_dep_board1': 'Bye, teacher!',
+    'hnl_dep_ticket1': 'Enjoy Sydney. Aloha.',
+    'hnl_dep_gate1': 'Next, please.',
+    'hnl_poke': 'Shoots. Enjoy, yeah?',
+    'hnl_super_snorkel': 'Happy snorkeling!',
+    'hnl_hotel_checkout': 'Come back soon.',
+    'hnl_x_shower': "That's the spirit.",
+    'hnl_x_apt_market': 'Aloha, aloha.',
+    'hnl_x_apt_plate': 'They taste better.',
+    'hnl_x_apt_skyline': 'Have fun!',
+    'hnl_x_apt_delay': 'Safe travels.',
 }
 EXPLICIT.update(CHAR1223)
 
