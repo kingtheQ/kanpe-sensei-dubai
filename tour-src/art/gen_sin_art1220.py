@@ -61,6 +61,7 @@ HEAD_PX['sg_night'] = int(round(140.5 * 0.75 * 1.098))   # 夜景の人は夜の
 # 新しい場面に移った話者(古い ART の npcS から外す)と、古い ART に残る話者の絵の差し替え(夜のマリーナベイ sinstreet)
 MOVED = {'sinhawk': ['sg_laksa', 'sg_kopi', 'sg_table'], 'sinstreet': ['sg_gguide', 'sg_dome', 'sg_show', 'sg_cable', 'sg_rider', 'sg_tram', 'sg_katong'],
          'sinhotel': ['sg_rooms', 'sg_porter', 'sg_cko'], 'sinmrt': ['sg_counter', 'sg_commuter'], 'sinboard': ['sg_bfly'], 'sincheck': ['sg_jewel']}
+FL1224 = {'sg_poser': 1}   # 2026-12-24 作り直しの絵は全身224px(夕方の町 sinstreet の大きさ)。昼のマーライオン(ふたりが298px)では 0.75倍の豆になるので、全身の下限(art.js の fl1223)でキングと同じ高さに等比で広げる
 RENAME = {'sinstreet': ['sg_poser', 'sg_night']}   # 夕方・夜はこの絵(singapore-street-v1 は夕景)。素材パックの専用の絵に差し替える
 SPEAKERS = sorted(set(k for e in E for k in e[7] if k not in EXISTING) | {'sg_night'})
 BGNAMES = sorted(set(e[1].replace('.webp', '.png') for e in E))
@@ -89,7 +90,7 @@ def line(e):
     npcS = []; clerk = None; zs = {}
     for k, v in sp.items():
         n = sname(k)
-        if v[0] == 'p': npcS.append("%s:{n:'%s',x:%d,by:%d,sw:%d}" % (k, n, v[1], v[2], shadow_w(k)))
+        if v[0] == 'p': npcS.append("%s:{n:'%s',x:%d,by:%d,sw:%d%s}" % (k, n, v[1], v[2], shadow_w(k), ',fl1223:%g' % FL1224[k] if k in FL1224 else ''))
         else:
             npcS.append("%s:'%s'" % (k, n)); hp = SPECIAL_HEAD.get(k) or HEAD_PX[k]
             zs[k] = round(min(118.0, 1.08 * 140.5 * f) / hp / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)

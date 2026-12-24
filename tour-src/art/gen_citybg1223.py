@@ -63,7 +63,7 @@ S('cbathrail', 'athens-airport-rail-stairs', 'ath_x_apt_rail', 1010, {'a_metro':
 S('cbathsec', 'athens-security-queue', 'ath_depimmig1', 848, {'a_dep': ('o-front-officer-blue', 1120)})
 S('cbathgate', 'athens-gate', 'ath_gate1 ath_x_apt_gate', 600, {'a_gate': 'w-front-pilot-fa'}, clerk=(200, 396, 576, {'a_gate': 2.5}))
 S('cbathmas', 'athens-mastiha-shop', 'ath_x_apt_mastiha', 640, {'a_shop': 't-woman-hijab-front'}, clerk=(960, 466, 648, {'a_shop': 2.5}))
-S('cbathacro', 'athens-acropolis-hill', 'ath_x_acro_guard', 848, {'a_guard': ('n254h123-a_guard', 1140, 845, 150, None, .95)})
+S('cbathacro', 'athens-acropolis-hill', 'ath_x_acro_guard', 848, {'a_guard': ('n254h123-a_guard', 1140, 845, 109, None, .95)})
 
 # ---- ローマ(2026-12-24 キング判定OK) ----
 S('cbromexit', 'rome-arrival-exit', 'rom_info1', 700, {'m_tout': 'p:tout', 'm_info': 'p:info'}, people=[('tout', 'n144h56-m_tout', 960, 845, 90), ('info', 'n144h56-m_info', 1250, 845, 70)])
@@ -80,7 +80,8 @@ S('cbromcof', 'rome-airport-coffee', 'rom_x_apt_vergnano', 1000, {'m_barista': '
 # ---- チューリッヒ(2026-12-24 キング判定OK) ----
 S('cbzurair', 'zurich-airport-corridor', 'zur_x_apt_circle zur_x_apt_wifi zur_x_apt_train zur_x_apt_gate', 1080,
   {'z_shop': ('n145h114-z_shop', 1340), 'z_locker': ('n145h56-z_locker', 1340), 'z_info2': ('n145h114-z_info2', 1340), 'z_pass': ('n145h56-z_pass', 1340, 845, 80)})
-S('cbzurtram', 'zurich-tram-interior', 'zur_tram_lost', 760, {'z_lost': ('n1217h131-z_lost', 1060, 845, 213, None, None, 1)},
+S('cbzurtram', 'zurich-tram-interior', 'zur_tram_lost', 760, {'z_lost': ('n1217h131-z_lost', 1060, 845, 126)},   # 2026-12-24 作り直しの絵(全身256px)になったので、前の大きい絵のための z1(倍率1に固定)を外した。ほかの人と同じ決まり(artFitZ)で全身がキングの1.01倍になる
+ 
   mot=[win('zurich-tram-window-far-strip.png', 'zurich-tram-window-near-strip.png', 327, 269, [[215, 335], [664, 334], [1111, 335]], 100, 270)])
 S('cbzurtrn', 'zurich-train-interior', 'zur_dep_train1', 760, {'z_pass': ('n145h56-z_pass', 1040, 845, 80), 'z_conductor': ('n145h56-z_conductor', 1040)},
   mot=[win('zurich-train-window-far-strip.png', 'zurich-train-window-near-strip.png', 312, 240, [[13, 479], [528, 479], [1044, 480]], 140, 378)])

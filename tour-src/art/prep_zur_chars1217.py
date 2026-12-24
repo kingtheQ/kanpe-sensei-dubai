@@ -49,6 +49,12 @@ CHIN = {}
 HTOP = {'z_zone': 64}
 
 
+def redrawn1224(name):
+    """2026-12-24 に作り直しの絵(people1224.py の117人)へ替えた絵名か。前の元絵から作った絵で上書きしない"""
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import people1224; return people1224.is_redraw(name)
+
+
 def cutout(stem, key=None):
     a = np.array(Image.open(os.path.join(SRC, stem + '.jpg')).convert('RGB')).astype(int)
     h, w = a.shape[:2]
@@ -112,6 +118,7 @@ def main():
     for stem, key in FILES.items():
         im, chin, out = render(stem, key)
         name = 'n1217h%d-%s.png' % (HEAD[key], key)
+        if redrawn1224(name): print('2026-12-24 の作り直しの絵なので上書きしない', name); continue
         out.save(os.path.join(OUT, name))
         print('%-22s %4dx%-4d あご%3d → %-26s %3dx%-3d (頭 %d・全身 %.2f頭身)' % (stem, im.width, im.height, chin, name, out.width, out.height, HEAD[key], im.height / chin))
 
