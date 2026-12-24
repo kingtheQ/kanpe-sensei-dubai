@@ -30,6 +30,7 @@ SOUNDS = {
     'nbo-cafe':     ('ナイロビのカフェ: 話し声、カップの音、窓の外の車', 'nbo_cafe'),
     # --- ドーハ ---
     'doh-terminal': ('ハマド空港: とても広い天井の響き、ざわめき、3音のチャイムと、アラビア語と英語の案内放送', 'terminal_doh'),
+    'doh-arrival':  ('ハマド空港の到着(入国審査。2026-12-22 到着場面の人の層): とても広い響きの中に、まばらな話し声・ゆっくりした足音がぽつぽつ。3音のチャイムと、アラビア語と英語の案内放送', 'arrival_doh'),
     'doh-street':   ('ドーハの空港の外・駅: あたたかい風と車の流れ', 'doh_street'),
     'doh-souq':     ('スーク・ワキーフ: 路地の人の声、荷車の車輪、足音', 'doh_souq'),
     'doh-corniche': ('コルニーシュ: 海の小さな波と風', 'doh_corniche'),
@@ -207,6 +208,7 @@ _apt_amb()
 
 # 場面の id の決まり(正規表現 → 音)。場所より先に見る
 VID = [
+    (r'^doh_immig', 'doh-arrival'),        # 2026-12-22: 到着の最初の場面(入国審査)は、人の密度に合ったざわめきの音(ARRIVAL)。場所の表(PLACE)は今までどおり
     (r'^dream', 'sage'),                   # 夢の場面(229)は賢者の広間と同じ
     (r'^(hnd|nbo)_ev_(ca|meal|f_captain|f1_ribbon)', 'cabin'),   # 機内のできごと
     (r'^(hnd|nbo)_plane', 'cabin'),
@@ -232,10 +234,16 @@ BITRATE = '32k'
 
 def period_of(key):
     r = SOUNDS[key][1]
-    return 60.0 if (key in LONG or r.startswith('terminal') or r.startswith('station')) else PERIOD
+    return 60.0 if (key in LONG or r.startswith('terminal') or r.startswith('station') or r.startswith('arrival')) else PERIOD
 
 # 音の大きさのめあて(1周ぶんの RMS、dBFS)。会話の声(およそ -16〜-20 dBFS)より 14 dB 以上小さく
-LEVEL = {'default': -36.0, 'room': -44.0, 'classroom': -43.0, 'sage': -40.0, 'lounge': -40.0, 'cabin': -35.0, 'train': -36.0}
+# 2026-12-22(キング決定): 到着場面の音。人の密度(arr1222_data の dens)とざわめきを合わせる。放送の台本・チャイムは、その空港の音(ann)と同じものを使う。
+#   talkers=話し声の人数 / rt=残響の秒(広さ) / steps=足音の人数(1周あたり) / gap=足音の間(秒。大きいほどゆっくり) / wheels=スーツケースの車輪の回数 / crowd_db=話し声の層の大きさ / ann_db=放送の層の大きさ(放送は、ざわめきより +2〜5 dB の決まりに入るように)
+#   音の大きさのめあて(LEVEL)も密度に合わせる: まばらな空港は、ふつうの空港の音(-36)より小さく
+ARRIVAL = {
+    'doh-arrival': dict(ann='doh-terminal', city='doh', dens=1, talkers=4, rt=3.2, steps=3, gap=0.66, wheels=2, crowd_db=-5.0, ann_db=-6.5),
+}
+LEVEL = {'default': -36.0, 'doh-arrival': -39.0, 'room': -44.0, 'classroom': -43.0, 'sage': -40.0, 'lounge': -40.0, 'cabin': -35.0, 'train': -36.0}
 PEAK_MAX = -14.0   # どの瞬間も これより大きくしない(dBFS)
 
 

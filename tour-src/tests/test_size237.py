@@ -40,10 +40,19 @@ ART = {k for k, v in M.items() if v['cfg'].get('id')}
 err = {k: v for k, v in raw['ERR'].items() if not k.endswith(':camp_demo1')}
 ok('A 全14ページの場面が開けた(%d場面、絵の場面 %d)' % (len(M), len(ART)), len(M) >= 900 and len(ART) >= 330 and not err, list(err.items())[:3])
 
+# 2026-12-23(キング「背景の人々は会話相手より小さく弱く」= 到着の人の層の判定。おすすめどおり A): 到着の人の層(arr1222)の人は、この決まりの例外。
+#   大きさは arr1222_data.HEAD_FAR の決まりで、test_arr1222 が見張る(会話相手より小さい・係官の顔にかからない・ふたりより奥)。例外は、その層を出す場面の、その層の人だけ
+sys.path.insert(0, os.path.join(ROOT, 'tour-src'))
+import arr1222_data as _ARR
+ARR_NPC = set(_ARR.sprite_names()) | {st['n'] for c in _ARR.CITIES.values() for sc in c['scenes'].values() for st in sc.get('stand', [])}
+ARR_VID = [re.compile(sc['vid']) for c in _ARR.CITIES.values() for sc in c['scenes'].values()]
+def arr_crowd(scene, npc): return npc in ARR_NPC and any(r.search(scene.split(':')[-1]) for r in ARR_VID)
+ARR_ONLY = {n for n in ARR_NPC if all(arr_crowd(k, n) for k in ART for f in M[k]['figs'] if f['n'] == n)}   # 人の層にしか出ない絵
+
 # 2) 頭の表にない人がいない(背景の人・列・人ごみも測る)
 PERSON = re.compile(r'^(?:t|t2|w|o|o2|ca|hgate|hexit|tk-desk|n\d+|n131s?|fr19|teacher|hall-sage)[-h]')
 nohead = sorted({f['n'] for k in ART for f in M[k]['figs'] if PERSON.match(f['n']) and not re.search(r'suitcase|-sit-', f['n'])
-                 and f['n'] not in sizes172.KING and 'lulu' not in f['n'] and sizes172.nhead(f['n']) is None})
+                 and f['n'] not in sizes172.KING and 'lulu' not in f['n'] and f['n'] not in ARR_ONLY and sizes172.nhead(f['n']) is None})
 ok('B 絵の場面に描かれた人は全員、頭の大きさの表にある(背景の人を含む)', not nohead, nohead[:10])
 
 # 3) 基準
@@ -56,7 +65,7 @@ EPS = sizes172.EPS
 EXC_ID = {'cabinseat'}         # キングが席に座っている(CAはタスク063の「キングの頭がCAの1.2倍以内」)
 EXC_NPC = {'hall-sage', 'n144-r_santa', 'n250h145-r_santa'}   # n144-r_santa: キングの決定 2026-12-16「サンタはちびにしない。キング以上(頭がキングの約1.3倍)」。test_size252 が 1.2〜1.45 倍を固定する
 #        # 賢者(玉座の上・頭の比1.15)。キングの決定 2026-12-14: 物語の人物として大きいまま残す
-def exc(p): return p['cls'] == 'sit' or M[p['scene']]['cfg'].get('id') in EXC_ID or p['npc'] in EXC_NPC
+def exc(p): return p['cls'] == 'sit' or M[p['scene']]['cfg'].get('id') in EXC_ID or p['npc'] in EXC_NPC or arr_crowd(p['scene'], p['npc'])
 # 2026-12-24 人物117人の作り直し絵: 全身はキングと同じ高さ(test_people1224 が見張る)で、頭だけ 1.10 倍を超える5人。絵の頭身の話なのでコードでは直さない(キングの依頼書「勝手に直さない。実機スクショでキング判定」)。
 #   判定が出るまで、1人ずつ今の値で止める(これより大きくなったら落ちる。範囲に入ったら、この表から消す)
 WAIT1224 = {'n1218h116-l_tower': 1.22, 'n1218h154-n_lib': 1.11, 'n1219h154-s_hat': 1.30, 'n1219h123-s_walker': 1.19, 'n1219h154-s_stroll': 1.15}   # s_hat は帽子をふくむ頭
@@ -96,7 +105,7 @@ ok('H Safaricom(%d場面): 店員と後ろの人の頭がそろう(差 0.03 以�
 # 5) 237で直した場面が基準の中にいる(ドーハの入国の列・ナイロビの入国の人ごみ・タクシー乗り場)
 for sid, name in (('dimmig', 'ドーハの入国の列'), ('immig', 'ナイロビの入国の人ごみ'), ('nairobi', 'ナイロビのタクシー乗り場')):
     ks = [k for k in ART if M[k]['cfg'].get('id') == sid]
-    pp = [p for p in P if p['scene'] in ks and not p['partner'] and p['cls'] == 'same']
+    pp = [p for p in P if p['scene'] in ks and not p['partner'] and p['cls'] == 'same' and not arr_crowd(p['scene'], p['npc'])]   # 到着の人の層(arr1222)は test_arr1222・test_arrsize1223 が全身で見る(2026-12-24 キング「同じ床なら同じくらい」= 全身キングの0.93倍)
     ok('I %s: 背景の人(%d組)が 1.00〜1.10' % (name, len(pp)), pp and all(1.0 - EPS <= p['r'] <= 1.1 + EPS for p in pp), sorted({(p['npc'], p['r']) for p in pp})[:6])
 print('\n%d項目中 失敗 %d' % (count[0], len(fails)), fails)
 sys.exit(1 if fails else 0)

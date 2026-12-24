@@ -89,6 +89,18 @@
   "seam_corr": 0.9997,
   "seconds": 30.6
  },
+ "doh-arrival": {
+  "above4k": 1e-05,
+  "ann_bed_db": -42.88,
+  "ann_gain_db": 2.35,
+  "ann_speech_db": -40.53,
+  "bytes": 242807,
+  "peak_db": -20.81,
+  "period": 60.0,
+  "rms_db": -39.44,
+  "seam_corr": 0.9964,
+  "seconds": 60.6
+ },
  "doh-corniche": {
   "above4k": 0.0,
   "bytes": 122853,

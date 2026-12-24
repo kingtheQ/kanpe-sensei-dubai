@@ -28,8 +28,9 @@ m = re.search(r"var ART1223=\{stand:\[([\d.]+),([\d.]+)\],booth:\[([\d.]+),([\d.
 ok('A art.js に ART1223(到着の場面の大きさの決まり)がある', bool(m))
 if not m: print(fails); sys.exit(1)
 ST_LO, ST_HI, BO_LO, BO_HI, BG_LO, BG_HI, FAR, SAME = [float(x) for x in m.groups()]
-ok('A2 数字はキングの決まりどおり(立つ相手 0.9〜1.15・窓口の頭 0.9〜1.1・同じ線の背景 0.85〜1.1・奥の下限 0.65)',
-   (ST_LO, ST_HI, BO_LO, BO_HI, BG_LO, BG_HI, FAR) == (.9, 1.15, .9, 1.1, .85, 1.1, .65))
+# 2026-12-24 キング「キングと同じ床なら同じくらいの大きさ」: 奥の背景の人の下限 0.65 → 0.85(同じ線の背景と同じ下限)
+ok('A2 数字はキングの決まりどおり(立つ相手 0.9〜1.15・窓口の頭 0.9〜1.1・同じ線の背景 0.85〜1.1・奥の下限 0.85)',
+   (ST_LO, ST_HI, BO_LO, BO_HI, BG_LO, BG_HI, FAR) == (.9, 1.15, .9, 1.1, .85, 1.1, .85))
 EPS = .005   # 測定の丸め(最近傍の拡大・息の上下)。sizes172.EPS と同じ
 
 rows, meta = arr_measure.measure(ROOT)
@@ -82,7 +83,7 @@ di = [r for r in rows if r['id'] in ('dimmig', 'dimmig2')]
 bo = [r for r in di if r['kind'] == 'booth']; cr = [r for r in di if r['kind'] == 'bg' and abs(r['dy']) <= SAME]   # ロープの中に並ぶ人(キングと同じ床の線)。奥の人は F が見る
 ok('G ドーハ入国審査: 窓口の係官(%d人)の頭がキングの頭の %.2f〜%.2f 倍' % (len(bo), BO_LO, BO_HI), len(bo) == 6 and all(BO_LO <= r['head'] <= BO_HI for r in bo), [(r['vid'], r['npc'], r['head']) for r in bo])
 ok('G2 ドーハ入国審査: 係官は頭だけでなく肩まで見える(見えている高さが頭の 1.2 倍以上)', all(r['h'] >= 1.2 * r['head'] * r['khead'] for r in bo), [(r['npc'], r['h'], round(r['head'] * r['khead'])) for r in bo])
-ok('G3 ドーハ入国審査: 並ぶ人(%d人)は全身がキングの %.2f〜%.2f 倍' % (len(cr), BG_LO, BG_HI), len(cr) == 4 and all(BG_LO <= r['full'] <= BG_HI + EPS for r in cr), [(r['npc'], r['full']) for r in cr])
+ok('G3 ドーハ入国審査: 並ぶ人・同じ床に立つ人(%d人。到着の人の層の2人を含むことがある)は全身がキングの %.2f〜%.2f 倍' % (len(cr), BG_LO, BG_HI), len(cr) >= 4 and all(BG_LO <= r['full'] <= BG_HI + EPS for r in cr), [(r['npc'], r['full']) for r in cr])
 ok('G4 ドーハ入国審査: 話し相手の窓口の係官が、キング・ルルの頭に隠れない(係官の中心がキングの中心から 120px 以上はなれている)',
    all(abs(r['x'] - 1065) >= 120 for r in bo if r['npc'].startswith('n139h52-')), [(r['npc'], r['x']) for r in bo])
 
