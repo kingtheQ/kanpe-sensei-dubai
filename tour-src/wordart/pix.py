@@ -2,7 +2,7 @@
 """単語カードのドット絵を作る道具(2026-12-23)。
 レシピ(操作の並び)を 160x160 の作業用の絵に描き、32x32 のドット絵に落とす(色数を減らす・半透明をなくす・1マスの濃い縁取り)。
 操作(座標はすべて 160x160 の作業用の絵の上。左上が 0,0):
-  ('e', '🐦', cx, cy, size, {opt})     絵文字(Noto Color Emoji)。size=高さ・幅の大きい方のピクセル。opt: flip=1(左右反転) rot=度(反時計回り) tint='#rrggbb'(色をのせる) alpha=0..1 crop=(x0,y0,x1,y1)(0..1の割合で切り抜き)
+  ('e', '🐦', cx, cy, size, {opt})     絵文字(Noto Color Emoji)。size=高さ・幅の大きい方のピクセル。opt: flip=1(左右反転) rot=度(反時計回り) tint='#rrggbb'(色をのせる) fill='#rrggbb'(形だけ残してひと色でぬる) alpha=0..1 crop=(x0,y0,x1,y1)(0..1の割合で切り抜き)
   ('rect', '#rrggbb', x0, y0, x1, y1)
   ('ell', '#rrggbb', x0, y0, x1, y1)
   ('poly', '#rrggbb', [(x,y),...])
@@ -65,6 +65,13 @@ def _tint(im, col, k=0.65):
     return out
 
 
+def _fill(im, col):
+    """形(透明でない所)だけを残して、ひと色でぬる(2026-12-24 シロアリの白い体など)"""
+    out = Image.new('RGBA', im.size, _hex(col))
+    out.putalpha(im.split()[3])
+    return out
+
+
 def render_work(recipe):
     can = Image.new('RGBA', (W, W), (0, 0, 0, 0))
     bg = None
@@ -86,6 +93,8 @@ def render_work(recipe):
                 im = im.crop((int(im.width * x0), int(im.height * y0), int(im.width * x1), int(im.height * y1)))
             if opt.get('tint'):
                 im = _tint(im, opt['tint'], opt.get('tk', 0.65))
+            if opt.get('fill'):
+                im = _fill(im, opt['fill'])
             if opt.get('flip'):
                 im = im.transpose(Image.FLIP_LEFT_RIGHT)
             if opt.get('vflip'):
