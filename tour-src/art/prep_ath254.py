@@ -36,6 +36,12 @@ HEAD = {'a_waiter2': 116, 'a_family': 123,          # アテネの街 athens-str
         'a_olive': 118, 'a_fish': 118}              # 市場の売り台(clerk): f=1.1 だが zs=1/f で相殺(art.js の clerk は zs×f の倍率で描く)→ 倍率1
 
 
+def redrawn1224(name):
+    """2026-12-24 に作り直しの絵(people1224.py の117人)へ替えた絵名か。前の元絵から作った絵で上書きしない"""
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import people1224; return people1224.is_redraw(name)
+
+
 def cutout(path):
     a = np.asarray(Image.open(path).convert('RGB')).astype(np.int16)
     bg = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3)]), axis=0)
@@ -74,6 +80,7 @@ if __name__ == '__main__':
         hp = head_of(key)
         s = nearest(im, hp / chin)
         name = 'n254h%d-%s.png' % (hp, key)
+        if redrawn1224(name): print('2026-12-24 の作り直しの絵なので上書きしない', name); continue
         s.save(os.path.join(OUT, 'npc', name))
         widths[name[:-4]] = s.width
         print(name, im.size, '->', s.size)

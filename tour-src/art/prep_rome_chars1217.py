@@ -29,6 +29,12 @@ HEAD.update({'m_bfast': 154, 'm_metro': 154, 'm_forum': 154, 'm_terrace': 123, '
 CHIN = {'m_keyhole': 415, 'm_mouth': 370, 'm_coin': 314, 'm_market': 328, 'm_under': 352, 'm_forum': 292}
 
 
+def redrawn1224(name):
+    """2026-12-24 に作り直しの絵(people1224.py の117人)へ替えた絵名か。前の元絵から作った絵で上書きしない"""
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import people1224; return people1224.is_redraw(name)
+
+
 def cutout(stem):
     a = np.array(Image.open(os.path.join(SRC, stem + '.jpg')).convert('RGB')).astype(int)
     lab, _ = ndimage.label(np.abs(a - 255).max(axis=2) <= BG_THR)
@@ -64,6 +70,7 @@ def main():
         k = HEAD[key] / chin
         out = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.NEAREST)
         name = 'n1217h%d-%s.png' % (HEAD[key], key)
+        if redrawn1224(name): print('2026-12-24 の作り直しの絵なので上書きしない', name); continue
         out.save(os.path.join(OUT, name))
         print('%-24s %4dx%-4d あご%3d → %-26s %3dx%-3d (頭 %d・全身 %.2f頭身)' % (stem, im.width, im.height, chin, name, out.width, out.height, HEAD[key], im.height / chin))
 

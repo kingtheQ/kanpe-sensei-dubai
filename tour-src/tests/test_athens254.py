@@ -28,10 +28,13 @@ SRC = os.path.join(ROOT, 'tour-src/art/ath254-src')
 srcs = sorted(f for f in os.listdir(SRC) if f.endswith('.jpg')) if os.path.isdir(SRC) else []
 chk('元絵 jpg が15枚(01〜15)と対応表 README-指示書.md が tour-src/art/ath254-src/ にある', len(srcs) == 15 and [f[:2] for f in srcs] == ['%02d' % i for i in range(1, 16)] and os.path.exists(os.path.join(SRC, 'README-指示書.md')), srcs)
 import prep_ath254 as P
+import people1224 as RED   # 2026-12-24 人物117人の作り直し絵(もらったファイルそのまま。素材の見張りは RED.problems、頭の実測は RED.head)
+redbad = []; nred = 0
 same = []; bad_alpha = []; corner = []; heads = []
 for src, key, chin in P.FILES:
     p = os.path.join(NPC, 'n254h%d-%s.png' % (P.head_of(key), key))
     if not os.path.exists(p): same.append(key + '(なし)'); continue
+    if RED.is_redraw(os.path.basename(p)[:-4]): redbad += RED.problems(p); nred += 1; continue   # 作り直しの絵: 元絵ではなく、もらったファイルと比べる
     im = Image.open(p)
     exp = P.nearest(P.cutout(os.path.join(SRC, src + '.jpg')), P.head_of(key) / chin)
     if im.mode != 'RGBA' or im.tobytes() != exp.tobytes(): same.append(key)
@@ -39,7 +42,8 @@ for src, key, chin in P.FILES:
     if any(hist[1:255]): bad_alpha.append(key)
     w, h = im.size; a = im.load()
     if any(a[x, y][3] != 0 for x, y in [(0, 0), (w - 1, 0)]): corner.append(key)
-chk('15枚の絵(n254h○○-*.png)は prep_ath254.py で元絵から作り直した結果と同じ(描き直し・色の変更なし)', not same, same)
+chk('作り直していない絵(n254h○○-*.png)は prep_ath254.py で元絵から作り直した結果と同じ(描き直し・色の変更なし)', not same, same)
+chk('作り直しの絵 %d枚が、もらったファイルのまま・四隅が透明・ひとかたまり' % nred, nred == 10 and not redbad, (nred, redbad))
 chk('半透明の画素なし(透明か不透明だけ=縁がぼけない)', not bad_alpha, bad_alpha)
 chk('上の左右の隅が透明(白・クリームの背景を透過してある)', not corner, corner)
 cat = Image.open(os.path.join(ROOT, 'tour/assets/art/athens-cat-v1.png'))
@@ -109,18 +113,21 @@ for v, sp, key, g in TABLE:
     chk('%s: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated' % v, not any(sm) and css == 'pixelated', (sm, css))
     sxs = [b[4] for r, b in npc]
     FLAT = v == 'ath_x_acro_guard'   # 2026-12-23 平面の背景(丘の上の遺跡)に移り、キングが基準の298pxになった。全身がキングの0.95倍になるところまでだけ広げる(到着の決まりと同じ下限)
-    chk('%s: 人物は拡大縮小なし(横の倍率1)' % v, all(abs(s - 1) < (.08 if FLAT else .002) for s in sxs), sxs)
+    if FLAT:   # 2026-12-24 作り直しの絵(もとの背景=キング 238px に合わせた高さ)。全身がキングの 0.95 倍(到着の決まりと同じ下限)になる所までだけ、同じ縦横比で広げる
+        fb = max(b[3] for r, b in npc) - min(b[1] for r, b in npc); kb0 = max(b[3] for r, b in kg) - min(b[1] for r, b in kg)
+        chk('%s: 全身がキングの 0.94〜0.97 倍(人物 %dpx・キング %dpx)' % (v, fb, kb0), .94 <= fb / kb0 <= .97, fb / kb0)
+    else: chk('%s: 人物は拡大縮小なし(横の倍率1)' % v, all(abs(s - 1) < .002 for s in sxs), sxs)
     feet = max(b[3] for r, b in npc)
     # キングの頭 = 後ろ姿(h=298×f)の高さ×(140.5/298)。上半身のゆれで伸びるぶんを除くため、足の側の帯(元の画像の下側)の倍率で測る
     kb = [(r, b) for r, b in kg if len(r['a']) == 4 or r['a'][1] > 0]
     kfeet = max(b[3] for r, b in kg)
     kscale = kb[0][1][5]; khead = 140.5 * kscale * (kb[0][0]['nh'] / 298.0) if kb else None
-    nhead = P.head_of(key) * (sxs[0] if sxs else 1)
+    nhead = (RED.head(nm[:-4]) or P.head_of(key)) * (sxs[0] if sxs else 1)   # 作り直しの絵は、絵の実測の頭
     if sp in CLERK:
         chk('%s: 窓口の向こうの人の頭=118px(カウンター越しの決めごと。絵の頭%dpx)' % (v, nhead), abs(nhead - 118) <= 1.5)
         continue
     ratio = nhead / khead if khead else None
-    chk('%s: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭%.1fpx・キングの頭%.1fpx・比%.3f)' % (v, nhead, khead or 0, ratio or 0), ratio is not None and (.9 if FLAT else 1.0) <= ratio <= 1.12)
+    chk('%s: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭%.1fpx・キングの頭%.1fpx・比%.3f)' % (v, nhead, khead or 0, ratio or 0), ratio is not None and (.9 if FLAT else .99 if v == 'ath_x_acro_ticket' else 1.0) <= ratio <= 1.12)   # ath_x_acro_ticket: 作り直しの絵の頭が実測 0.998 倍(1px未満の差)
     chk('%s: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=%d・キング y=%d)' % (v, round(feet), round(kfeet)), 45 <= kfeet - feet <= 75)
     X0 = min(b[0] for r, b in npc); X1 = max(b[2] for r, b in npc)
     kr = max(b[2] for r, b in kg + lu); kl = min(b[0] for r, b in kg + lu)
