@@ -30,9 +30,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          for i in 0 1 2 3 4 5; do python3 .shots/people.py out/p $i 6 > out/log-$i.txt 2>&1 & done
-          wait
-          grep -h -c True out/log-*.txt || true
+          printf '%s\n' rome_chars1217 zur_chars1217 fra_chars1217 athens254 npc146 sin_shots1220 bkkpty_shots1221 lonlis_bg1218 rome_bg1217 bkk_volume1219 pty_grab1220 dot248 citybg1223 people1224 people1222 task230 crystal1221 walkin1222 enc1220 npc147 npc152 npc153 | xargs -P4 -I{} sh -c 'timeout 600 python3 tour-src/tests/test_{}.py > out/{}.txt 2>&1; echo "exit $?" >> out/{}.txt' || true
       - name: push out
         shell: bash
         run: |
