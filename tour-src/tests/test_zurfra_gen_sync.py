@@ -35,7 +35,7 @@ import speaker_gender as SG
 uses = {}
 for k, n in re.findall(r"(\w+):\{n:'([^']+)'", art): uses.setdefault(k, set()).add(n)
 for k, n in re.findall(r"(\w+):'([^']+)'", art):
-    if re.match(r'^(n\d|[wto]-|hall-|hexit-)', n): uses.setdefault(k, set()).add(n)
+    if re.match(r'^(n\d|[wto]-|hall-|hexit-|hnl-)', n): uses.setdefault(k, set()).add(n)   # 2026-12-24 hnl-…-front(ホノルルの専用の絵)も絵の名前として数える
 # 2026-12-22: 羽田の出国審査官は窓口の中の絵(hexit の booths。話者の名前のキーがない)で描く。そこに入っている絵は hnd:officer の分として数える
 booth = re.search(r"\n hexit:\{.*?booths:\[\{n:'([^']+)'", art, re.S)
 HND = {'hnd:officer': booth.group(1) if booth else None}
