@@ -278,10 +278,15 @@ def config(page, modes_of):
         ids = [s['id'] for s in SPOTS[city]]
         for mm in modes:
             for pid in modes_of.get(mm, []):
-                if pid not in ids: raise SystemExit('onemap: %s の地図 %s に %s(%s)の座標がない' % (page, city, pid, mm))
+                if pid not in ids and pid not in INHOTEL: raise SystemExit('onemap: %s の地図 %s に %s(%s)の座標がない' % (page, city, pid, mm))
         nb = NAMEBOX[city]
         m = {'k': city, 'hub': HUB.get(city), 'img': city + '-map-bg-v1.png', 'city': CITY[city][0], 'wx': CITY[city][1], 'modes': modes, 'spots': sp,
              'nm': {'x': nb[0], 'y': nb[1], 'w': nb[2], 'h': nb[3], 'bg': nb[4]}}
+        inh = {}
+        for pid, h in INHOTEL.items():   # 2026-12-25: ホテルの中の場所(丸なし) → [ホテル, その場所の MODE]
+            mm = [k for k in modes if pid in modes_of.get(k, [])]
+            if mm and h in ids: inh[pid] = [h, mm[0]]
+        if inh: m['inh'] = inh
         m.update(PAD.get(city, {}))
         if EXT.get(city): m['ext'] = EXT[city]   # 2026-12-20: 丸をなくした所も、地図の枠(見える範囲)には今までどおり入れる
         maps.append(m)
@@ -320,3 +325,28 @@ SPOTS['bangkok'] += [
  S('kgrab', 50, 31.5, '推定:配車アプリ(Grab)の車。バンコクの街の小回りの移動。船着き場から枝分かれ', branch='kpier', side='B'),
  S('kdep', 84, 37.5, '推定:出発ロビーの像(スワンナプーム空港 86.7,32.0 の出発ロビー)。出発の丸の列のいちばん下。無人電車と搭乗口から枝分かれ', branch='kdgate', side='L'),
  S('kpattaya', 50, 80, '推定:パタヤ(本当はバンコクの南東、地図のずっと外)。2026-12-20 キングの実体験の寄り道。▶で行き先を選ぶ(2026-12-21)。ホテルのとなり。ホテルから枝分かれ', branch='khotel', side='L')]
+
+# 2026-12-25(キング実機指摘「ホテルの中の場所が、地図で離れて見える」): 同じホテルの中の場所(hotel1225_data.py)は、丸をなくしてホテルの丸にまとめる。
+# 上の S(...) は、前の置き場所の記録として残す。なくした丸の座標は EXT に入れて、地図の枠(見える範囲)を前と同じにする。
+# wo = その丸より前でなくした丸の数(道の曲がる向きは並びの番号で決まるので、前の番号のまま数える)
+import hotel1225_data as _hot
+INHOTEL = _hot.inside()   # 中の場所 → ホテル
+WAS_SPOT = {}             # 都市 → なくした丸(恒常テストが前の置き場所を読む)
+def _merge_hotels():
+    for city, sp in SPOTS.items():
+        gone = [s for s in sp if s['id'] in INHOTEL]
+        if not gone: continue
+        ids = [s['id'] for s in sp]
+        for s in sp:
+            if s['id'] not in INHOTEL and any(b in INHOTEL for b in s.get('branch', '').split('|')): raise SystemExit('onemap: %s の %s は、なくした丸から枝分かれしている' % (city, s['id']))
+        for g in gone:
+            if INHOTEL[g['id']] not in ids: raise SystemExit('onemap: %s にホテル %s がない' % (city, INHOTEL[g['id']]))
+        out, n = [], 0
+        for s in sp:
+            if s['id'] in INHOTEL: n += 1; continue
+            if n: s['wo'] = n
+            out.append(s)
+        SPOTS[city] = out
+        WAS_SPOT[city] = gone
+        EXT[city] = EXT.get(city, []) + [[g['x'], g['y']] for g in gone]
+_merge_hotels()

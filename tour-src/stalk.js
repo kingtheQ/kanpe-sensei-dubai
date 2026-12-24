@@ -71,6 +71,11 @@ var STALK=(function(){
   FT.startStranger({ms:D.ft.ms,turns:D.ft.turns},function(){finishScene()})}
  /* ---------- 2. 地図の場所に2回目以降に来たとき: まだ見ていない再訪の会話があれば、聞かずにそのまま入る(キング 2026-12-22) ---------- */
  function todOk(b){try{var t=b&&window.TODONLY&&window.TODONLY[b];return !t||typeof TOD==='undefined'||t.indexOf(TOD.now())>=0}catch(e){return true}}
+ function todoOf(c,list){return list.filter(function(v){var nd=c.rvn&&c.rvn[v];return !(save.seen&&save.seen[v])&&typeof DLG!=='undefined'&&DLG[v]&&!(nd&&!(save.seen&&save.seen[nd]))&&todOk(nd)})}
+ /* 2026-12-25: ホテルの中を選ぶ画面(hotel1225.js)用。その場面(base)の人の、待っている再訪の会話を1つ返す(なければ null)。出す条件は place と同じ */
+ function wait(pl,base){
+  try{if(!pl||window.__STALK_OFF)return null;var c=D.c[here()],l=c&&c.rv&&c.rv[pl.id];if(!l||!(save.seen&&save.seen[base]))return null;
+   return todoOf(c,l).filter(function(v){return ((c.rvn&&c.rvn[v])||(c.rvb&&c.rvb[v]))===base})[0]||null}catch(e){return null}}
  function place(pl){
   try{
    if(!pl||!pl.v||!pl.v.length||pl.school||window.__STALK_OFF||G.view!=='map')return false;
@@ -78,7 +83,7 @@ var STALK=(function(){
    var code=here(),c=D.c[code];if(!c||!c.rv)return false;
    var list=c.rv[pl.id];if(!list)return false;
    var seen=0;pl.v.forEach(function(v){seen+=(save.seen&&save.seen[v])||0});if(seen<1)return false;   /* 1回目は今の本編のまま */
-   var todo=list.filter(function(v){var nd=c.rvn&&c.rvn[v];return !(save.seen&&save.seen[v])&&typeof DLG!=='undefined'&&DLG[v]&&!(nd&&!(save.seen&&save.seen[nd]))&&todOk(nd)});if(!todo.length)return false;   /* 2026-12-23: 覚えている人の再訪(rvn)は、その人の場面を見たあとだけ。その人が時間帯の決まった場面(TODONLY。朝食など)の人なら、その時間帯だけ */
+   var todo=todoOf(c,list);if(!todo.length)return false;   /* 2026-12-23: 覚えている人の再訪(rvn)は、その人の場面を見たあとだけ。その人が時間帯の決まった場面(TODONLY。朝食など)の人なら、その時間帯だけ */
    startVid(pl,todo[0],'stalk');
    return true}catch(e){return false}}
  /* ---------- 4. きっかけ帳 ---------- */
@@ -128,5 +133,5 @@ var STALK=(function(){
     if(b&&typeof DLG!=='undefined'&&DLG[b])return a0({vid:b,d:DLG[b],hub:S.hub,ctx:S.ctx});return a0(S)}}
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{pocketBtn()}catch(e){}return r}}
   try{pocketBtn()}catch(e){}}
- return {init:init,after:after,done:done,place:place,free:free,book:book,cards:cards,ftLeft:ftLeft,note:note,
+ return {init:init,after:after,done:done,place:place,wait:wait,free:free,book:book,cards:cards,ftLeft:ftLeft,note:note,
   reset:function(){mem={d:'',n:0,k:{},r:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
