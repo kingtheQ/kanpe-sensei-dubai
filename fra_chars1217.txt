@@ -1,0 +1,103 @@
+OK  元絵20枚が 1024×1024 
+OK  出力20枚(n1217h<頭px>-<話者ID>.png)がある 
+OK  出力は透過PNG(四隅が透明) 
+OK  アルファは 0 か 255 だけ(ぼかしなし) 
+OK  元絵の「切り抜き→NEAREST縮小」だけで再現できる(描き直し・色変更なし) 
+OK  作り直しの絵 11枚が、もらったファイルのまま・四隅が透明・ひとかたまり 
+OK  ふちに背景色の輪がない(4%以下) 
+OK  art.js が 20人とも新しい絵を指す 
+OK  1話者に1枚(20話者・20ファイル) 
+OK  話者IDが fra_vol_data.py に実在(20人) 
+OK  声の性別が絵の性別(目で見て決めた表)と一致 
+OK  02 券売機を含まない(幅が元の人物の範囲 x≤697 に収まる) 
+OK  15 手すり・床を含まない(幅が人物(元絵 x316〜707)の範囲) 
+OK  19 望遠鏡・手すりを含まない(幅が人物(元絵 x344〜700)の範囲) 
+OK  fra_bakery_2: 入れる・n1217h119-f_baker2.png が描かれる・読み込み失敗なし 
+OK  fra_bakery_2: 縮尺 1.013(1.00±0.05) 
+OK  fra_bakery_2: 足もと y=800 が床の線 by=800(±10px) 
+OK  fra_bakery_2: 頭の大きさ キングの頭 140px の 1.02倍(0.8〜1.25) 
+OK  fra_bakery_2: JSエラーなし・pixelated 
+OK  fra_tram_ticket: 入れる・n1217h116-f_machine.png が描かれる・読み込み失敗なし 
+OK  fra_tram_ticket: 縮尺 1.013(1.00±0.05) 
+OK  fra_tram_ticket: 足もと y=725 が床の線 by=725(±10px) 
+OK  fra_tram_ticket: 頭の大きさ キングの頭 105px の 1.04倍(0.8〜1.25) 
+OK  fra_tram_ticket: JSエラーなし・pixelated 
+OK  fra_tram_lost: 入れる・n1217h185-f_lost.png が描かれる・読み込み失敗なし 
+OK  fra_tram_lost: 縮尺 1.011(1.00±0.05) 
+OK  fra_tram_lost: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_tram_lost: 頭の大きさ キングの頭 169px の 1.05倍(0.8〜1.25) 
+OK  fra_tram_lost: JSエラーなし・pixelated 
+OK  fra_kleinmarkt_1: 入れる・n1217h118-f_fruit.png が描かれる・読み込み失敗なし 
+OK  fra_kleinmarkt_1: カウンター越しの頭 118px(118±4) 
+OK  fra_kleinmarkt_1: JSエラーなし・pixelated 
+OK  fra_kleinmarkt_wurst: 入れる・n1217h118-f_wurst.png が描かれる・読み込み失敗なし 
+OK  fra_kleinmarkt_wurst: カウンター越しの頭 118px(118±4) 
+OK  fra_kleinmarkt_wurst: JSエラーなし・pixelated 
+OK  fra_kleinmarkt_cheese: 入れる・n1217h118-f_cheese.png が描かれる・読み込み失敗なし 
+OK  fra_kleinmarkt_cheese: カウンター越しの頭 118px(118±4) 
+OK  fra_kleinmarkt_cheese: JSエラーなし・pixelated 
+OK  fra_sachs_apple: 入れる・n1217h185-f_tavern.png が描かれる・読み込み失敗なし 
+OK  fra_sachs_apple: 縮尺 1.011(1.00±0.05) 
+OK  fra_sachs_apple: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_sachs_apple: 頭の大きさ キングの頭 169px の 1.05倍(0.8〜1.25) 
+OK  fra_sachs_apple: JSエラーなし・pixelated 
+OK  fra_sachs_gruene: 入れる・n1217h185-f_gruene.png が描かれる・読み込み失敗なし 
+OK  fra_sachs_gruene: 縮尺 1.011(1.00±0.05) 
+OK  fra_sachs_gruene: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_sachs_gruene: 頭の大きさ キングの頭 169px の 1.02倍(0.8〜1.25) 
+OK  fra_sachs_gruene: JSエラーなし・pixelated 
+OK  fra_sachs_neighbor: 入れる・n1217h185-f_bench.png が描かれる・読み込み失敗なし 
+OK  fra_sachs_neighbor: 縮尺 1.011(1.00±0.05) 
+OK  fra_sachs_neighbor: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_sachs_neighbor: 頭の大きさ キングの頭 169px の 1.01倍(0.8〜1.25) 
+OK  fra_sachs_neighbor: JSエラーなし・pixelated 
+OK  fra_sachs_bill: 入れる・n1217h185-f_tbill.png が描かれる・読み込み失敗なし 
+OK  fra_sachs_bill: 縮尺 1.011(1.00±0.05) 
+OK  fra_sachs_bill: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_sachs_bill: 頭の大きさ キングの頭 169px の 1.03倍(0.8〜1.25) 
+OK  fra_sachs_bill: JSエラーなし・pixelated 
+OK  fra_hotel_breakfast: 入れる・n1217h193-f_bfast.png が描かれる・読み込み失敗なし 
+OK  fra_hotel_breakfast: 縮尺 1.008(1.00±0.05) 
+OK  fra_hotel_breakfast: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_hotel_breakfast: 頭の大きさ キングの頭 176px の 1.11倍(0.8〜1.25) 
+OK  fra_hotel_breakfast: JSエラーなし・pixelated 
+OK  fra_hotel_checkout: 入れる・n1217h118-f_checkout.png が描かれる・読み込み失敗なし 
+OK  fra_hotel_checkout: カウンター越しの頭 118px(118±4) 
+OK  fra_hotel_checkout: JSエラーなし・pixelated 
+OK  fra_x_roemer_square: 入れる・n1217h123-f_square.png が描かれる・読み込み失敗なし 
+OK  fra_x_roemer_square: 縮尺 1.012(1.00±0.05) 
+OK  fra_x_roemer_square: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_x_roemer_square: 頭の大きさ キングの頭 112px の 1.05倍(0.8〜1.25) 
+OK  fra_x_roemer_square: JSエラーなし・pixelated 
+OK  fra_x_ev_lulu_wurst: 入れる・n1217h118-f_stand.png が描かれる・読み込み失敗なし 
+OK  fra_x_ev_lulu_wurst: カウンター越しの頭 118px(118±4) 
+OK  fra_x_ev_lulu_wurst: JSエラーなし・pixelated 
+OK  fra_x_eisernersteg: 入れる・n1217h185-f_bridge.png が描かれる・読み込み失敗なし 
+OK  fra_x_eisernersteg: 縮尺 1.011(1.00±0.05) 
+OK  fra_x_eisernersteg: 足もと y=855 が床の線 by=855(±10px) 
+OK  fra_x_eisernersteg: 頭の大きさ キングの頭 169px の 1.07倍(0.8〜1.25) 
+OK  fra_x_eisernersteg: JSエラーなし・pixelated 
+OK  fra_x_goethe_house: 入れる・n1217h154-f_goethe.png が描かれる・読み込み失敗なし 
+OK  fra_x_goethe_house: 縮尺 1.010(1.00±0.05) 
+OK  fra_x_goethe_house: 足もと y=870 が床の線 by=870(±10px) 
+OK  fra_x_goethe_house: 頭の大きさ キングの頭 140px の 1.11倍(0.8〜1.25) 
+OK  fra_x_goethe_house: JSエラーなし・pixelated 
+OK  fra_x_museum_embankment: 入れる・n1217h118-f_museum.png が描かれる・読み込み失敗なし 
+OK  fra_x_museum_embankment: カウンター越しの頭 118px(118±4) 
+OK  fra_x_museum_embankment: JSエラーなし・pixelated 
+OK  fra_x_main_tower_ticket: 入れる・n1217h118-f_tower.png が描かれる・読み込み失敗なし 
+OK  fra_x_main_tower_ticket: カウンター越しの頭 118px(118±4) 
+OK  fra_x_main_tower_ticket: JSエラーなし・pixelated 
+OK  fra_x_main_tower_deck: 入れる・n1217h131-f_deck.png が描かれる・読み込み失敗なし 
+OK  fra_x_main_tower_deck: 縮尺 1.012(1.00±0.05) 
+OK  fra_x_main_tower_deck: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_x_main_tower_deck: 頭の大きさ キングの頭 119px の 1.02倍(0.8〜1.25) 
+OK  fra_x_main_tower_deck: JSエラーなし・pixelated 
+OK  fra_x_hotel_night_skyline: 入れる・n1217h185-f_night.png が描かれる・読み込み失敗なし 
+OK  fra_x_hotel_night_skyline: 縮尺 1.011(1.00±0.05) 
+OK  fra_x_hotel_night_skyline: 足もと y=845 が床の線 by=845(±10px) 
+OK  fra_x_hotel_night_skyline: 頭の大きさ キングの頭 169px の 1.06倍(0.8〜1.25) 
+OK  fra_x_hotel_night_skyline: JSエラーなし・pixelated 
+
+全部OK
+exit 0

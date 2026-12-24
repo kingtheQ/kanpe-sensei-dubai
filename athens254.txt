@@ -1,0 +1,97 @@
+OK  元絵 jpg が15枚(01〜15)と対応表 README-指示書.md が tour-src/art/ath254-src/ にある ['01-taverna-staff.jpg', '02-family.jpg', '03-acro-ticket.jpg', '04-acro-guard.jpg', '05-museum-desk.jpg', '06-museum-cafe.jpg', '07-plaka-traveler.jpg', '08-anafi-grandma.jpg', '09-lyca-traveler.jpg', '10-olive.jpg', '11-fish.jpg', '12-flea.jpg', '13-freddo.jpg', '14-hotel-staff.jpg', '15-cat.jpg']
+OK  作り直していない絵(n254h○○-*.png)は prep_ath254.py で元絵から作り直した結果と同じ(描き直し・色の変更なし) []
+OK  作り直しの絵 10枚が、もらったファイルのまま・四隅が透明・ひとかたまり (10, [])
+OK  半透明の画素なし(透明か不透明だけ=縁がぼけない) []
+OK  上の左右の隅が透明(白・クリームの背景を透過してある) []
+OK  猫(athens-cat-v1.png)は元絵から作り直した結果と同じ・高さ96px・透過 (67, 96)
+OK  話者14人(15場面)が、表の絵(n254h…)を使う登録になっている(speaker_gender.py の SPEAKER_ART。画面で使われていることは下の(3)で確かめる) []
+OK  声の性別(speaker_gender.py)が絵の性別と同じ(絵が正本) []
+OK  絵が読めないときの保険(コード描画)の性別表も、絵と同じ []
+OK  ath_cafe2: 人物(n254h116-a_waiter2.png)・キング・ルルの絵(後ろ姿)が描かれている (16, 16, 13)
+OK  ath_cafe2: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_cafe2: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_cafe2: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭116.0px・キングの頭112.5px・比1.031) 
+OK  ath_cafe2: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=824・キング y=884) 
+OK  ath_cafe2: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅117px) 
+OK  ath_cafe3: 人物(n254h123-a_family.png)・キング・ルルの絵(後ろ姿)が描かれている (18, 18, 16)
+OK  ath_cafe3: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_cafe3: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_cafe3: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭118.0px・キングの頭112.5px・比1.049) 
+OK  ath_cafe3: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=824・キング y=884) 
+OK  ath_cafe3: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅234px) 
+OK  ath_x_acro_ticket: 人物(n254h123-a_acro.png)・キング・ルルの絵(後ろ姿)が描かれている (16, 16, 15)
+OK  ath_x_acro_ticket: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_acro_ticket: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_acro_ticket: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭112.0px・キングの頭112.5px・比0.996) 
+OK  ath_x_acro_ticket: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=845・キング y=905) 
+OK  ath_x_acro_ticket: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅149px) 
+OK  ath_x_acro_guard: 人物(n254h123-a_guard.png)・キング・ルルの絵(後ろ姿)が描かれている (18, 18, 17)
+OK  ath_x_acro_guard: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_acro_guard: 全身がキングの 0.94〜0.97 倍(人物 286px・キング 301px) 0.9501661129568106
+OK  ath_x_acro_guard: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭137.6px・キングの頭140.6px・比0.979) 
+OK  ath_x_acro_guard: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=845・キング y=905) 
+OK  ath_x_acro_guard: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅180px) 
+OK  ath_x_museum_desk: 人物(n254h118-a_mdesk.png)・キング・ルルの絵(後ろ姿)が描かれている (9, 18, 16)
+OK  ath_x_museum_desk: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_museum_desk: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_museum_desk: 窓口の向こうの人の頭=118px(カウンター越しの決めごと。絵の頭118px) 
+OK  ath_x_museum_cafe: 人物(n254h118-a_mcafe.png)・キング・ルルの絵(後ろ姿)が描かれている (9, 18, 17)
+OK  ath_x_museum_cafe: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_museum_cafe: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_museum_cafe: 窓口の向こうの人の頭=118px(カウンター越しの決めごと。絵の頭118px) 
+OK  ath_x_plaka_walk: 人物(n254h123-a_plaka.png)・キング・ルルの絵(後ろ姿)が描かれている (18, 18, 12)
+OK  ath_x_plaka_walk: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_plaka_walk: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_plaka_walk: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭114.0px・キングの頭112.5px・比1.014) 
+OK  ath_x_plaka_walk: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=824・キング y=884) 
+OK  ath_x_plaka_walk: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅143px) 
+OK  ath_x_anafi_cat: 人物(n254h116-a_cat.png)・キング・ルルの絵(後ろ姿)が描かれている (16, 16, 14)
+OK  ath_x_anafi_cat: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_anafi_cat: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_anafi_cat: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭111.0px・キングの頭105.7px・比1.050) 
+OK  ath_x_anafi_cat: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=845・キング y=905) 
+OK  ath_x_anafi_cat: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅127px) 
+OK  ath_x_lyca_sunset: 人物(n254h131-a_lyca.png)・キング・ルルの絵(後ろ姿)が描かれている (18, 18, 17)
+OK  ath_x_lyca_sunset: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_lyca_sunset: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_lyca_sunset: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭120.0px・キングの頭119.2px・比1.007) 
+OK  ath_x_lyca_sunset: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=845・キング y=905) 
+OK  ath_x_lyca_sunset: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅131px) 
+OK  ath_x_market_olive: 人物(n254h118-a_olive.png)・キング・ルルの絵(後ろ姿)が描かれている (8, 16, 12)
+OK  ath_x_market_olive: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_market_olive: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_market_olive: 窓口の向こうの人の頭=118px(カウンター越しの決めごと。絵の頭118px) 
+OK  ath_x_market_fish: 人物(n254h118-a_fish.png)・キング・ルルの絵(後ろ姿)が描かれている (9, 18, 17)
+OK  ath_x_market_fish: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_market_fish: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_market_fish: 窓口の向こうの人の頭=118px(カウンター越しの決めごと。絵の頭118px) 
+OK  ath_x_mona_flea: 人物(n254h154-a_flea.png)・キング・ルルの絵(後ろ姿)が描かれている (18, 18, 17)
+OK  ath_x_mona_flea: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_mona_flea: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_mona_flea: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭149.0px・キングの頭140.6px・比1.060) 
+OK  ath_x_mona_flea: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=845・キング y=905) 
+OK  ath_x_mona_flea: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅198px) 
+OK  ath_x_coffee_freddo: 人物(n254h154-a_freddo.png)・キング・ルルの絵(後ろ姿)が描かれている (18, 18, 16)
+OK  ath_x_coffee_freddo: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_x_coffee_freddo: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_x_coffee_freddo: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭146.0px・キングの頭140.6px・比1.039) 
+OK  ath_x_coffee_freddo: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=835・キング y=895) 
+OK  ath_x_coffee_freddo: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅183px) 
+OK  ath_hotel2: 人物(n254h154-a_hotel.png)・キング・ルルの絵(後ろ姿)が描かれている (18, 18, 17)
+OK  ath_hotel2: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_hotel2: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_hotel2: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭148.0px・キングの頭140.6px・比1.053) 
+OK  ath_hotel2: 足もと=キングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろに立つ=タスク254の向きの決めごと。人物 y=830・キング y=890) 
+OK  ath_hotel2: 人物が画面の中(0〜1536)で、ふたりと大きく重ならない(重なり 0px・人物の幅144px) 
+OK  ath_hotel3: 人物(n254h118-a_hotelc.png)・キング・ルルの絵(後ろ姿)が描かれている (9, 18, 17)
+OK  ath_hotel3: 人物は平滑化オフで描く(ぼかさない)・#sceneA は pixelated ([False, False, False, False, False, False, False, False, False], 'pixelated')
+OK  ath_hotel3: 人物は拡大縮小なし(横の倍率1) [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+OK  ath_hotel3: 窓口の向こうの人の頭=118px(カウンター越しの決めごと。絵の頭118px) 
+OK  猫: ath_x_anafi_cat で毎回描かれる [100, 100, 100, 100, 105, 100, 100, 100, 100, 100, 100, 100, 100, 105]
+OK  猫: 描き方が時間で変わる(しっぽ・耳・呼吸。14種類) 
+OK  猫: 平滑化オフ・帯ごとの倍率は横が1(縦は帯の伸びだけ。耳3px・呼吸2px) 
+OK  猫は人より小さい(猫の高さ98px・住人の高さ230px) 
+OK  猫は ath_x_anafi_cat だけに出る []
+
+NG 0 件
+exit 0

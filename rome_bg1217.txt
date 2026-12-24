@@ -1,0 +1,102 @@
+OK  背景10枚が 1536×960・画素が同梱素材と同一(無加工) 
+OK  build.py の _RID が対応表どおり(12場面。2026-12-23 rom_hotel_checkout・rom_bar_coperto は専用の平面の背景に移った=test_citybg1223) 
+OK  通りのまま残す場面(7)は romcafe / romshop 
+OK  rome-street を借りるのは通りの場面(7)だけ(旧い借り物 romcafe/romshop に移した場面は残っていない) 
+OK  各 ART の背景が対応表の完成背景(10の ART) 
+OK  生成物 tour/rome/index.html の artIdFor が対応表どおり 
+OK  全ページ(14)に 10の ART が入っている(生成し直した) 
+OK  10枚とも ART から使われている(使われない背景がない) 
+OK  旧い借り物の ART(romcafe・romshop・romhotel・romdplat)に、移した話者の登録が残っていない 
+OK  足もと: キング・ルル・話し相手の by が背景ごとの床の線1本(10の ART) 
+OK  倍率 f: 決めた値(mouth 1.1・underground .75・keyhole 1.3・market 1.1・trevi .75・terrace .8・bar 1.1。forum・breakfast・metro は 1.0=書かない)・すべて 0.75〜1.3・理由(w)つき 
+OK  キングの身長(298×f)に対する基準物の高さが決めた範囲(12項目。範囲外の4つは理由つきの例外で、倍率が上限・下限にある) 
+OK  rom_x_mouth_truth: 入れる・art=rommouth・背景 rome-mouth.png・読み込み失敗なし 
+OK  rom_x_mouth_truth: 背景は無加工で出る(画素の 90.9% が素材と同じ。85%以上) 
+OK  rom_x_mouth_truth: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_mouth_truth: キングの高さ=298×1.1=328(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ328・足もと905 
+OK  rom_x_mouth_truth: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_mouth_truth: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 156px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  #sceneA は image-rendering: pixelated・1536×960(拡大でぼかさない) 
+OK  rom_x_mouth_truth: JS エラーなし 
+OK  rom_x_underground: 入れる・art=romunder・背景 rome-underground.png・読み込み失敗なし 
+OK  rom_x_underground: 背景は無加工で出る(画素の 95.8% が素材と同じ。85%以上) 
+OK  rom_x_underground: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_underground: キングの高さ=298×0.75=224(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ224・足もと905 
+OK  rom_x_underground: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_underground: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 260px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  rom_x_underground: JS エラーなし 
+OK  rom_x_keyhole: 入れる・art=romkey・背景 rome-keyhole.png・読み込み失敗なし 
+OK  rom_x_keyhole: 背景は無加工で出る(画素の 87.8% が素材と同じ。85%以上) 
+OK  rom_x_keyhole: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_keyhole: キングの高さ=298×1.3=387(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ387・足もと905 
+OK  rom_x_keyhole: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_keyhole: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 170px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  rom_x_keyhole: JS エラーなし 
+OK  rom_x_market_testaccio: 入れる・art=rommarket・背景 rome-market.png・読み込み失敗なし 
+OK  rom_x_market_testaccio: 背景は無加工で出る(画素の 91.0% が素材と同じ。85%以上) 
+OK  rom_x_market_testaccio: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_market_testaccio: キングの高さ=298×1.1=328(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=935(±10px)。実測 高さ328・足もと935 
+OK  rom_x_market_testaccio: ルルの足もとが床の線(±10px。実測 935) 
+OK  rom_x_market_testaccio: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 260px)・足もとはふたりより奥(実測 875。床の線 935 より60px奥) 
+OK  rom_x_market_testaccio: JS エラーなし 
+OK  rom_x_forum_view: 入れる・art=romforum・背景 rome-forum-sunset.png・読み込み失敗なし 
+OK  rom_x_forum_view: 背景は無加工で出る(画素の 91.8% が素材と同じ。85%以上) 
+OK  rom_x_forum_view: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_forum_view: キングの高さ=298×1.0=298(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ298・足もと905 
+OK  rom_x_forum_view: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_forum_view: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 260px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  rom_x_forum_view: JS エラーなし 
+OK  rom_x_evening_walk: 入れる・art=romforum・背景 rome-forum-sunset.png・読み込み失敗なし 
+OK  rom_x_evening_walk: 背景は無加工で出る(画素の 92.8% が素材と同じ。85%以上) 
+OK  rom_x_evening_walk: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_evening_walk: キングの高さ=298×1.0=298(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ298・足もと905 
+OK  rom_x_evening_walk: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_evening_walk: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 260px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  rom_x_evening_walk: JS エラーなし 
+OK  rom_x_trevi_coin: 入れる・art=romtrevi・背景 rome-trevi.png・読み込み失敗なし 
+OK  rom_x_trevi_coin: 背景は無加工で出る(画素の 95.5% が素材と同じ。85%以上) 
+OK  rom_x_trevi_coin: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_trevi_coin: キングの高さ=298×0.75=224(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ224・足もと905 
+OK  rom_x_trevi_coin: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_trevi_coin: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 260px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  rom_x_trevi_coin: JS エラーなし 
+OK  rom_x_ev_lulu_coin: 入れる・art=romtrevi・背景 rome-trevi.png・読み込み失敗なし 
+OK  rom_x_ev_lulu_coin: 背景は無加工で出る(画素の 97.1% が素材と同じ。85%以上) 
+OK  rom_x_ev_lulu_coin: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_ev_lulu_coin: キングの高さ=298×0.75=224(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ224・足もと905 
+OK  rom_x_ev_lulu_coin: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_ev_lulu_coin: 話し相手がいない場面=ふたりだけ(ほかの人物の絵なし) 
+OK  rom_x_ev_lulu_coin: JS エラーなし 
+OK  rom_x_hotel_terrace: 入れる・art=romterrace・背景 rome-terrace.png・読み込み失敗なし 
+OK  rom_x_hotel_terrace: 背景は無加工で出る(画素の 95.2% が素材と同じ。85%以上) 
+OK  rom_x_hotel_terrace: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_x_hotel_terrace: キングの高さ=298×0.8=238(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ238・足もと905 
+OK  rom_x_hotel_terrace: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_x_hotel_terrace: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 260px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  rom_x_hotel_terrace: JS エラーなし 
+OK  rom_hotel_breakfast: 入れる・art=rombfast・背景 rome-breakfast.png・読み込み失敗なし 
+OK  rom_hotel_breakfast: 背景は無加工で出る(画素の 92.1% が素材と同じ。85%以上) 
+OK  rom_hotel_breakfast: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_hotel_breakfast: キングの高さ=298×1.0=298(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=900(±10px)。実測 高さ298・足もと900 
+OK  rom_hotel_breakfast: ルルの足もとが床の線(±10px。実測 900) 
+OK  rom_hotel_breakfast: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 248px)・足もとはふたりより奥(実測 840。床の線 900 より60px奥) 
+OK  rom_hotel_breakfast: JS エラーなし 
+OK  rom_bar_standing: 入れる・art=rombar・背景 rome-bar.png・読み込み失敗なし 
+OK  rom_bar_standing: 背景は無加工で出る(画素の 93.0% が素材と同じ。85%以上) 
+OK  rom_bar_standing: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_bar_standing: キングの高さ=298×1.1=328(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ328・足もと905 
+OK  rom_bar_standing: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_bar_standing: カウンター越しの係員の頭は 120px 以下(実測 118.1px=素材の頭 116px×1.018)・係員はカウンターの線(y640)で切れている(下端 640) 
+OK  rom_bar_standing: JS エラーなし 
+OK  rom_metro_validate: 入れる・art=rommetro・背景 rome-metro.png・読み込み失敗なし 
+OK  rom_metro_validate: 背景は無加工で出る(画素の 92.4% が素材と同じ。85%以上) 
+OK  rom_metro_validate: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない) 
+OK  rom_metro_validate: キングの高さ=298×1.0=298(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=905(±10px)。実測 高さ298・足もと905 
+OK  rom_metro_validate: ルルの足もとが床の線(±10px。実測 905) 
+OK  rom_metro_validate: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 260px)・足もとはふたりより奥(実測 845。床の線 905 より60px奥) 
+OK  rom_metro_validate: JS エラーなし 
+OK  12場面すべてを画面で確認した 
+OK  art.js: #sceneA の描画は平滑化オフ(imageSmoothingEnabled=false) 
+
+全部OK
+exit 0

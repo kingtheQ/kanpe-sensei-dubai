@@ -1,0 +1,129 @@
+OK  gvfront GO のあとは gvfront 
+OK  gvfront 絵の読み込み失敗なし 
+OK  gvfront ページのエラーなし 
+OK  gvfront 話し相手 n153h114-front が描かれている 
+OK  gvcko GO のあとは gvcko 
+OK  gvcko 絵の読み込み失敗なし 
+OK  gvcko ページのエラーなし 
+OK  gvcko 話し相手 n1220h118-sg_cko が描かれている 
+OK  gvlaksa GO のあとは gvlaksa 
+OK  gvlaksa 絵の読み込み失敗なし 
+OK  gvlaksa ページのエラーなし 
+OK  gvlaksa 話し相手 n1220h118-sg_laksa が描かれている 
+OK  gvkopi GO のあとは gvkopi 
+OK  gvkopi 絵の読み込み失敗なし 
+OK  gvkopi ページのエラーなし 
+OK  gvkopi 話し相手 n1220h118-sg_kopi が描かれている 
+OK  gvhawk1 GO のあとは gvhawk1 
+OK  gvhawk1 絵の読み込み失敗なし 
+OK  gvhawk1 ページのエラーなし 
+OK  gvhawk1 話し相手 n153h56-hawk が描かれている 
+OK  gvtray GO のあとは gvtray 
+OK  gvtray 絵の読み込み失敗なし 
+OK  gvtray ページのエラーなし 
+OK  gvtray 話し相手 n1220h154-sg_table が描かれている 
+OK  gvmerl1 GO のあとは gvmerl1 
+OK  gvmerl1 絵の読み込み失敗なし 
+OK  gvmerl1 ページのエラーなし 
+OK  gvmerl1 話し相手 n153h56-pass が描かれている 
+OK  gvpose GO のあとは gvpose 
+OK  gvpose 絵の読み込み失敗なし 
+OK  gvpose ページのエラーなし 
+OK  gvpose 話し相手 n1220h154-sg_poser が描かれている 
+OK  gvtree GO のあとは gvtree 
+OK  gvtree 絵の読み込み失敗なし 
+OK  gvtree ページのエラーなし 
+OK  gvtree 話し相手 n1220h154-sg_gguide が描かれている 
+OK  gvtreen GO のあとは gvtreen 
+OK  gvtreen 絵の読み込み失敗なし 
+OK  gvtreen ページのエラーなし 
+OK  gvtreen 話し相手 n1220h154-sg_show が描かれている 
+OK  gvdome GO のあとは gvdome 
+OK  gvdome 絵の読み込み失敗なし 
+OK  gvdome ページのエラーなし 
+OK  gvdome 話し相手 n1220h154-sg_dome が描かれている 
+OK  gvrope GO のあとは gvrope 
+OK  gvrope 絵の読み込み失敗なし 
+OK  gvrope ページのエラーなし 
+OK  gvrope 話し相手 n1220h154-sg_cable が描かれている 
+OK  gvgondola GO のあとは gvgondola 
+OK  gvgondola 絵の読み込み失敗なし 
+OK  gvgondola ページのエラーなし 
+OK  gvgondola 話し相手 n1220h139-sg_rider が描かれている 
+OK  gvbeach GO のあとは gvbeach 
+OK  gvbeach 絵の読み込み失敗なし 
+OK  gvbeach ページのエラーなし 
+OK  gvbeach 話し相手 n1220h154-sg_tram が描かれている 
+OK  gvmrt GO のあとは gvmrt 
+OK  gvmrt 絵の読み込み失敗なし 
+OK  gvmrt ページのエラーなし 
+OK  gvmrt 話し相手 n1220h170-sg_commuter が描かれている 
+OK  gvkatong GO のあとは gvkatong 
+OK  gvkatong 絵の読み込み失敗なし 
+OK  gvkatong ページのエラーなし 
+OK  gvkatong 話し相手 n1220h154-sg_katong が描かれている 
+OK  gvbfly GO のあとは gvbfly 
+OK  gvbfly 絵の読み込み失敗なし 
+OK  gvbfly ページのエラーなし 
+OK  gvbfly 話し相手 n1220h154-sg_bfly が描かれている 
+OK  gvjewel GO のあとは gvjewel 
+OK  gvjewel 絵の読み込み失敗なし 
+OK  gvjewel ページのエラーなし 
+OK  gvjewel 話し相手 n1220h154-sg_jewel が描かれている 
+OK  gvtix GO のあとは gvtix 
+OK  gvtix 絵の読み込み失敗なし 
+OK  gvtix ページのエラーなし 
+OK  gvtix 話し相手 n1220h118-sg_counter が描かれている 
+OK  sin_hotel_rooms GO の前は gvrooms0 
+OK  sin_hotel_rooms GO の前(吹き抜け)に係の人 n1220h154-sg_rooms が描かれている 
+OK  rooms GO のあとは gvroom1 
+OK  rooms 絵の読み込み失敗なし 
+OK  rooms ページのエラーなし 
+OK  rooms 部屋の絵に係の人を描かない 
+OK  sin_hotel_fridge GO の前は gvfridge0 
+OK  sin_hotel_fridge GO の前(吹き抜け)に係の人 n1220h154-sg_porter が描かれている 
+OK  fridge GO のあとは gvroom3 
+OK  fridge 絵の読み込み失敗なし 
+OK  fridge ページのエラーなし 
+OK  fridge 部屋の絵に係の人を描かない 
+OK  bay_night GO のあとは sinstreet 
+OK  bay_night 絵の読み込み失敗なし 
+OK  bay_night ページのエラーなし 
+OK  bay_night 話し相手 n1220h116-sg_night が描かれている 
+OK  apt_vortex GO のあとは apt_sin_x_apt_vortex 
+OK  apt_vortex 絵の読み込み失敗なし 
+OK  apt_vortex ページのエラーなし 
+OK  apt_vortex 話し相手 n153h56-cust が描かれている 
+OK  rooms_t1 GO のあとは gvroom2 
+OK  rooms_t1 絵の読み込み失敗なし 
+OK  rooms_t1 ページのエラーなし 
+OK  rooms_t1 部屋の絵に係の人を描かない 
+OK  rooms_t2 GO のあとは gvroom3 
+OK  rooms_t2 絵の読み込み失敗なし 
+OK  rooms_t2 ページのエラーなし 
+OK  rooms_t2 部屋の絵に係の人を描かない 
+OK  rooms_t3_two GO のあとは gvroom2 
+OK  rooms_t3_two 絵の読み込み失敗なし 
+OK  rooms_t3_two ページのエラーなし 
+OK  rooms_t3_two 部屋の絵に係の人を描かない 
+OK  rooms_t3_three GO のあとは gvroom3 
+OK  rooms_t3_three 絵の読み込み失敗なし 
+OK  rooms_t3_three ページのエラーなし 
+OK  rooms_t3_three 部屋の絵に係の人を描かない 
+OK  street1_night GO のあとは sinstreet 
+OK  street1_night 絵の読み込み失敗なし 
+OK  street1_night ページのエラーなし 
+OK  street1_night 話し相手 n153h56-pass が描かれている 
+OK  pose_evening GO のあとは sinstreet 
+OK  pose_evening 絵の読み込み失敗なし 
+OK  pose_evening ページのエラーなし 
+OK  pose_evening 話し相手 n1220h154-sg_poser が描かれている 
+OK  street1_morning GO のあとは gvmerl1 
+OK  street1_morning 絵の読み込み失敗なし 
+OK  street1_morning ページのエラーなし 
+OK  street1_morning 話し相手 n153h56-pass が描かれている 
+OK  ジュエルの滝の色が時間で変わる(滝の平均色の差 49.9) 
+32 shots -> /home/runner/work/kanpe-sensei-dubai/kanpe-sensei-dubai/ci-results/sin1220-shots
+
+全部OK
+exit 0

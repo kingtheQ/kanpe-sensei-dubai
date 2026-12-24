@@ -1,0 +1,47 @@
+OK   A tour: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A doha: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A rovaniemi: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A athens: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A rome: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A zurich: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A frankfurt: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A london: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A lisbon: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A newyork: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A honolulu: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A sydney: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A singapore: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A bangkok: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A ending: #sceneA の image-rendering の最後の宣言が pixelated
+OK   A tour/index.html: #scene{aspect-ratio:32…
+OK   A guam/index.html: #scene{display:block;w…
+OK   A dubai/index.html: #scene{display:block;w…
+OK   A world/index.html: .cphoto{display:block;…
+OK   B 測った場面は全14ページで1000以上(開けた場面 1743・開けなかった 14)
+OK   B 開けなかった場面は、画面のない強化合宿の見本(camp_demo1)だけ
+OK   B 人物の描き 51172 回(全場面・全コマ)のすべてで平滑化オフ
+OK   B 人物以外も含めた全 76993 回の描きで平滑化オフ(#sceneA に描く絵はぜんぶ NEAREST)
+OK   E imageSmoothingEnabled=true は決まった3か所だけ(aurora.js=オーロラの空・cliff.js=崖ゲームの絵の縮め・trip.js=思い出写真) 今は {'aurora.js': 1, 'cliff.js': 1, 'trip.js': 1}
+FAIL F 整数倍でない人物の絵 227 種(KNOWN 186 種)が KNOWN と同じ  {'増えた': ['npc/ca-back', 'npc/hexit-officer', 'npc/n1217h107-z_checkout', 'npc/n1217h107-z_choc', 'npc/n1217h107-z_watch', 'npc/n1217h116-m_barista', 'npc/n1217h131-z_lost', 'npc/n1217h152-z_cheese'], '減った': ['art/wide-king-idle', 'art/wide-lulu-idle', 'npc/n146h56-lon_front', 'npc/t-man-dashiki-sit-front']}
+FAIL F 整数倍でない絵が出る場面 1103(KNOWN 669)が KNOWN と同じ  (1103, 669)
+OK   D tour-src/aurora.js の「#aur .kl img」に image-rendering:pixelated
+OK   D tour-src/cafe242.js の「#wait242 .lu img」に image-rendering:pixelated
+OK   D tour-src/camp.css の「#mtTch img」に image-rendering:pixelated
+OK   D tour-src/carl.css の「#carlEnc .ceFig img」に image-rendering:pixelated
+OK   D tour-src/carl.css の「#carlEnc .ceLu img」に image-rendering:pixelated
+OK   D tour-src/rvnnight.js の「#rn .sc canvas」に image-rendering:pixelated
+OK   D tour-src/school208.js の「#sch208 .st8」に image-rendering:pixelated
+OK   D tour-src/trip.js の「.sr-pic img」に image-rendering:pixelated
+OK   D tour-src/trip.js の「.trip-rpic img」に image-rendering:pixelated
+OK   D tour-src/ui211.css の「#micFab .mic211」に image-rendering:pixelated
+OK   D tour-src/window.css の「.declmic img」に image-rendering:pixelated
+OK   C(DPR 1) 実ブラウザで #sceneA の表示は pixelated(計算値 pixelated)
+OK   C(DPR 1) 画面の人物の領域の色のうち、キャンバスに無い色(補間の中間色)が 1% 未満(0.00%)
+OK   C(DPR 2.625) 実ブラウザで #sceneA の表示は pixelated(計算値 pixelated)
+OK   C(DPR 2.625) 画面の人物の領域の色のうち、キャンバスに無い色(補間の中間色)が 1% 未満(0.00%)
+OK   C(DPR 4) 実ブラウザで #sceneA の表示は pixelated(計算値 pixelated)
+OK   C(DPR 4) 画面の人物の領域の色のうち、キャンバスに無い色(補間の中間色)が 1% 未満(0.00%)
+
+項目 43・不合格 2
+不合格: ['F 整数倍でない人物の絵 227 種(KNOWN 186 種)が KNOWN と同じ', 'F 整数倍でない絵が出る場面 1103(KNOWN 669)が KNOWN と同じ']
+exit 1

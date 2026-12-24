@@ -1,0 +1,89 @@
+OK  元絵15枚が 1024×1024 
+OK  出力15枚(n1217h<頭px>-<話者ID>.png)がある 
+OK  出力は透過PNG(四隅が透明) 
+OK  アルファは 0 か 255 だけ(ぼかしなし) 
+OK  元絵の「切り抜き→NEAREST縮小」だけで再現できる(描き直し・色変更なし。画素が完全に同じ) 
+OK  作り直しの絵 12枚が、もらったファイルのまま・四隅が透明・ひとかたまり 
+OK  ふちに白い輪がない(透明に接する画素のうちほぼ白が4%以下) 
+OK  art.js の npcS が 15人とも新しい絵を指す 
+OK  1話者に1枚(15話者・15ファイル。重複なし) 
+OK  話者IDが rom_vol_data.py の場面(人物名)に実在する(15人) 
+OK  声の性別が絵の性別(目で見て決めた表。m_gelato2 だけ曖昧)と一致 
+OK  おばあさんは年配の声(SPRITE_ELDER) 
+OK  rom_trat_1: 入れる・n1217h116-m_trat.png が描かれる・読み込み失敗なし 
+OK  rom_trat_1: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_trat_1: 足もと y=840 が床の線(キングの足もと y=900、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_trat_1: 頭の大きさ(キングの頭 105px に対して 1.08倍。0.9〜1.25) 
+OK  rom_trat_1: JS エラーなし・#sceneA は pixelated 
+OK  rom_trat_neighbor: 入れる・n1217h116-m_neighbor.png が描かれる・読み込み失敗なし 
+OK  rom_trat_neighbor: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_trat_neighbor: 足もと y=840 が床の線(キングの足もと y=900、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_trat_neighbor: 頭の大きさ(キングの頭 105px に対して 1.07倍。0.9〜1.25) 
+OK  rom_trat_neighbor: JS エラーなし・#sceneA は pixelated 
+OK  rom_bar_standing: 入れる・n1217h116-m_barista.png が描かれる・読み込み失敗なし 
+OK  rom_bar_standing: カウンター越しの係員の頭 118px(118±4。幅の縮尺 1.018) 
+OK  rom_bar_standing: JS エラーなし・#sceneA は pixelated 
+OK  rom_trevi_gelato: 入れる・n1217h116-m_gelato2.png が描かれる・読み込み失敗なし 
+OK  rom_trevi_gelato: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_trevi_gelato: 足もと y=840 が床の線(キングの足もと y=900、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_trevi_gelato: 頭の大きさ(キングの頭 105px に対して 1.05倍。0.9〜1.25) 
+OK  rom_trevi_gelato: JS エラーなし・#sceneA は pixelated 
+OK  rom_colo_guide: 入れる・n1217h116-m_guide.png が描かれる・読み込み失敗なし 
+OK  rom_colo_guide: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_colo_guide: 足もと y=840 が床の線(キングの足もと y=900、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_colo_guide: 頭の大きさ(キングの頭 105px に対して 1.05倍。0.9〜1.25) 
+OK  rom_colo_guide: JS エラーなし・#sceneA は pixelated 
+OK  rom_hotel_breakfast: 入れる・n1217h154-m_bfast.png が描かれる・読み込み失敗なし 
+OK  rom_hotel_breakfast: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_hotel_breakfast: 足もと y=840 が床の線(キングの足もと y=900、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_hotel_breakfast: 頭の大きさ(キングの頭 140px に対して 1.06倍。0.9〜1.25) 
+OK  rom_hotel_breakfast: JS エラーなし・#sceneA は pixelated 
+OK  rom_metro_validate: 入れる・n1217h154-m_metro.png が描かれる・読み込み失敗なし 
+OK  rom_metro_validate: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_metro_validate: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_metro_validate: 頭の大きさ(キングの頭 140px に対して 1.11倍。0.9〜1.25) 
+OK  rom_metro_validate: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_forum_view: 入れる・n1217h154-m_forum.png が描かれる・読み込み失敗なし 
+OK  rom_x_forum_view: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_forum_view: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_forum_view: 頭の大きさ(キングの頭 140px に対して 1.02倍。0.9〜1.25) 
+OK  rom_x_forum_view: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_trevi_coin: 入れる・n1217h116-m_coin.png が描かれる・読み込み失敗なし 
+OK  rom_x_trevi_coin: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_trevi_coin: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_trevi_coin: 頭の大きさ(キングの頭 105px に対して 1.05倍。0.9〜1.25) 
+OK  rom_x_trevi_coin: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_ev_lulu_coin: 入れる・n1217h116-m_coin2.png が描かれる・読み込み失敗なし 
+OK  rom_x_ev_lulu_coin: 縮尺 1.011(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_ev_lulu_coin: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_ev_lulu_coin: 頭の大きさ(キングの頭 105px に対して 1.11倍。0.9〜1.25) 
+OK  rom_x_ev_lulu_coin: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_mouth_truth: 入れる・n1217h170-m_mouth.png が描かれる・読み込み失敗なし 
+OK  rom_x_mouth_truth: 縮尺 1.009(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_mouth_truth: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_mouth_truth: 頭の大きさ(キングの頭 155px に対して 1.02倍。0.9〜1.25) 
+OK  rom_x_mouth_truth: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_underground: 入れる・n1217h116-m_under.png が描かれる・読み込み失敗なし 
+OK  rom_x_underground: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_underground: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_underground: 頭の大きさ(キングの頭 105px に対して 1.01倍。0.9〜1.25) 
+OK  rom_x_underground: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_keyhole: 入れる・n1217h201-m_keyhole.png が描かれる・読み込み失敗なし 
+OK  rom_x_keyhole: 縮尺 1.005(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_keyhole: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_keyhole: 頭の大きさ(キングの頭 183px に対して 1.05倍。0.9〜1.25) 
+OK  rom_x_keyhole: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_market_testaccio: 入れる・n1217h170-m_market.png が描かれる・読み込み失敗なし 
+OK  rom_x_market_testaccio: 縮尺 1.009(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_market_testaccio: 足もと y=875 が床の線(キングの足もと y=935、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_market_testaccio: 頭の大きさ(キングの頭 155px に対して 1.05倍。0.9〜1.25) 
+OK  rom_x_market_testaccio: JS エラーなし・#sceneA は pixelated 
+OK  rom_x_hotel_terrace: 入れる・n1217h123-m_terrace.png が描かれる・読み込み失敗なし 
+OK  rom_x_hotel_terrace: 縮尺 1.012(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  rom_x_hotel_terrace: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  rom_x_hotel_terrace: 頭の大きさ(キングの頭 112px に対して 1.02倍。0.9〜1.25) 
+OK  rom_x_hotel_terrace: JS エラーなし・#sceneA は pixelated 
+OK  art.js: #sceneA の描画は平滑化オフ 
+
+全部OK
+exit 0

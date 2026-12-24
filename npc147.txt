@@ -1,0 +1,58 @@
+OK  A0 対象は10人 
+OK  A 出力20点が、元絵の切り抜き+3ゾーン整形+NEAREST縮小と画素一致 []
+OK  B 頭pxの実測が基準±1px(20点) []
+OK  B 小さい版は10人・頭25px(実測 24.74〜25.26)・キングの頭24pxの1.04倍(±1px) 
+OK  B 大きい版の頭pxは差し替え前の汎用の絵の頭の高さ(56/114) {'cbp': 56, 'bagst': 56, 'cust': 114, 'taxi': 56, 'deli': 56, 'shop': 56, 'front': 56, 'board': 114, 'ticket': 114, 'tsa': 56}
+OK  B 頭身: 整形前は2.0〜2.5頭身(2.06〜2.43) {'cbp': 2.06, 'bagst': 2.28, 'cust': 2.14, 'taxi': 2.12, 'deli': 2.24, 'shop': 2.19, 'front': 2.43, 'board': 2.15, 'ticket': 2.37, 'tsa': 2.06}
+OK  B 頭身: 整形後は1.9頭身±0.03(1.90〜1.90) {'cbp': 1.9, 'bagst': 1.9, 'cust': 1.9, 'taxi': 1.9, 'deli': 1.9, 'shop': 1.9, 'front': 1.9, 'board': 1.9, 'ticket': 1.9, 'tsa': 1.9}
+OK  B 3ゾーン: 頭(上端〜あご)は無加工(画素一致) []
+OK  B 3ゾーン: 胴は縦×0.9 []
+OK  B 3ゾーン: 足の縮率は一人ずつ(0.50以上1.0未満)・高さの合計が一致 []
+OK  B 3ゾーン: 足の縮率は全員同じ値ではない(一律圧縮ではない) 
+OK  D 10人の性別: 指示書の表 = 絵の登録 = 声の性別(食い違いなし) []
+OK  D 絵20点すべてが SPRITE_GENDER に表の性別・根拠 n で登録 []
+OK  C cbp(nyc_immig1): n147h56-cbp のPNGで表示・汎用(o-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C bagst(nyc_bag1): n147h56-bagst のPNGで表示・汎用(o-front-officer-green-2)は出ない・エラー0・読み込み失敗0 
+OK  C cust(nyc_customs1): n147h114-cust のPNGで表示・汎用(o2-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C taxi(nyc_taxi1): n147h56-taxi のPNGで表示・汎用(t-safari-front)は出ない・エラー0・読み込み失敗0 
+OK  C deli(nyc_cafe1): n147h56-deli のPNGで表示・汎用(t-backpacker-front)は出ない・エラー0・読み込み失敗0 
+OK  C shop(nyc_shop1): n147h56-shop のPNGで表示・汎用(t-woman-hijab-front)は出ない・エラー0・読み込み失敗0 
+OK  C front(nyc_hotel1): n147h56-front のPNGで表示・汎用(w-front-man-suit-1)は出ない・エラー0・読み込み失敗0 
+OK  C board(nyc_dep_board1): n147h114-board のPNGで表示・汎用(o2-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C ticket(nyc_dep_ticket1): n147h114-ticket のPNGで表示・汎用(o-front-woman-blonde-suit)は出ない・エラー0・読み込み失敗0 
+OK  C tsa(nyc_dep_gate1): n147h56-tsa のPNGで表示・汎用(o-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C 10人中 10人が表示 
+OK  C2 cbp(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.099(0.98〜1.12) 
+OK  C2 bagst(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.096(0.98〜1.12) 
+OK  C2 cust(頭114): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.015(0.98〜1.12) 
+OK  C2 taxi(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.096(0.98〜1.12) 
+OK  C2 deli(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.094(0.98〜1.12) 
+OK  C2 shop(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.098(0.98〜1.12) 
+OK  C2 front(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.099(0.98〜1.12) 
+OK  C2 board(頭114): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.097(0.98〜1.12) 
+OK  C2 ticket(頭114): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 0.992(0.98〜1.12) 
+OK  C2 tsa(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.099(0.98〜1.12) 
+OK  E1 cbp: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 cbp: どちらも読めない→ドット絵・エラー0 
+OK  E1 bagst: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 bagst: どちらも読めない→ドット絵・エラー0 
+OK  E1 cust: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 cust: どちらも読めない→ドット絵・エラー0 
+OK  E1 taxi: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 taxi: どちらも読めない→ドット絵・エラー0 
+OK  E1 deli: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 deli: どちらも読めない→ドット絵・エラー0 
+OK  E1 shop: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 shop: どちらも読めない→ドット絵・エラー0 
+OK  E1 front: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 front: どちらも読めない→ドット絵・エラー0 
+OK  E1 board: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 board: どちらも読めない→ドット絵・エラー0 
+OK  E1 ticket: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 ticket: どちらも読めない→ドット絵・エラー0 
+OK  E1 tsa: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 tsa: どちらも読めない→ドット絵・エラー0 
+OK  F ath_transit1 の相手は汎用(o-front-officer-blue)のまま・n147は出ない 
+OK  F ath_shop1 の相手は汎用(t-woman-hijab-front)のまま・n147は出ない 
+ALL OK
+exit 0

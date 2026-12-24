@@ -1,0 +1,65 @@
+OK  A0 対象は11人 
+OK  A 出力22点が、元絵の切り抜き+3ゾーン整形+NEAREST縮小と画素一致 []
+OK  B 頭pxの実測が基準±1px(22点) []
+OK  B 小さい版は11人・頭25px(実測 24.74〜25.26)・キングの頭24pxの1.04倍(±1px) 
+OK  B 大きい版の頭pxは差し替え前の汎用の絵の頭の高さ(56/114) {'immig': 56, 'guide': 56, 'tguide': 56, 'driver': 56, 'rail': 114, 'pier': 114, 'cafe': 56, 'front': 56, 'ck': 56, 'tax': 114, 'sat': 56}
+OK  B 頭身: 整形前は2.0〜2.5頭身(2.02〜2.28) {'immig': 2.06, 'guide': 2.28, 'tguide': 2.23, 'driver': 2.13, 'rail': 2.07, 'pier': 2.02, 'cafe': 2.1, 'front': 2.08, 'ck': 2.1, 'tax': 2.06, 'sat': 2.06}
+OK  B 頭身: 整形後は1.9頭身±0.03(1.90〜1.90) {'immig': 1.9, 'guide': 1.9, 'tguide': 1.9, 'driver': 1.9, 'rail': 1.9, 'pier': 1.9, 'cafe': 1.9, 'front': 1.9, 'ck': 1.9, 'tax': 1.9, 'sat': 1.9}
+OK  B 3ゾーン: 頭(上端〜あご)は無加工(画素一致) []
+OK  B 3ゾーン: 胴は縦×0.9 []
+OK  B 3ゾーン: 足の縮率は一人ずつ(0.50以上1.0未満)・高さの合計が一致 []
+OK  B 3ゾーン: 足の縮率は全員同じ値ではない(一律圧縮ではない) 
+OK  D 絵の登録 = 指示書の表(11人)・SPEAKER_ART が n152h<頭px>-<キー> 
+OK  D 11人の声の割り当て: guide は付け替え後の女性の声・ほかの10人は差し替え前と同じ {}
+OK  D 絵の性別と声の性別の食い違いは0人(b_guide は絵=女・声=女に付け替え済み。VOICE_HOLD は空) []
+OK  D 絵22点すべてが SPRITE_GENDER に表の性別・根拠 n で登録 []
+OK  C immig(bkk_immig1): n152h56-immig のPNGで表示・汎用(o-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C guide(bkk_immig2): n152h56-guide のPNGで表示・汎用(o-front-officer-green-1)は出ない・エラー0・読み込み失敗0 
+OK  C tguide(bkk_taxi1): n152h56-tguide のPNGで表示・汎用(w-front-pilot-fa)は出ない・エラー0・読み込み失敗0 
+OK  C rail(bkk_rail1): n152h114-rail のPNGで表示・汎用(o2-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C pier(bkk_street1): n152h114-pier のPNGで表示・汎用(o2-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C cafe(bkk_cafe1): n152h56-cafe のPNGで表示・汎用(w-front-man-dashiki)は出ない・エラー0・読み込み失敗0 
+OK  C front(bkk_hotel1): n152h56-front のPNGで表示・汎用(w-front-pilot-fa)は出ない・エラー0・読み込み失敗0 
+OK  C ck(bkk_dep_checkin1): n152h56-ck のPNGで表示・汎用(w-front-pilot-fa)は出ない・エラー0・読み込み失敗0 
+OK  C tax(bkk_dep_tax1): n152h114-tax のPNGで表示・汎用(o2-front-officer-blue)は出ない・エラー0・読み込み失敗0 
+OK  C sat(bkk_dep_gate1): n152h56-sat のPNGで表示・汎用(o-front-officer-green-1)は出ない・エラー0・読み込み失敗0 
+OK  C driver以外の10人中 10人が表示 
+OK  C-cx driver(bkk_taxi1 の cx の番 [2, 3, 4]): n152h56-driver のPNGで表示・汎用(w-front-man-suit-1)も案内係の絵も出ない・エラー0 
+OK  C-cx 最初の番(案内係)は n152h56-tguide で、driver はまだ出ない 
+OK  C2 immig(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.097(0.98〜1.12) 
+OK  C2 guide(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.1(0.98〜1.12) 
+OK  C2 tguide(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.1(0.98〜1.12) 
+OK  C2 driver(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.096(0.98〜1.12) 
+OK  C2 rail(頭114): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.099(0.98〜1.12) 
+OK  C2 pier(頭114): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.096(0.98〜1.12) 
+OK  C2 cafe(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.096(0.98〜1.12) 
+OK  C2 front(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 0.761(0.7〜0.85) 
+OK  C2 ck(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.1(0.98〜1.12) 
+OK  C2 tax(頭114): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.099(0.98〜1.12) 
+OK  C2 sat(頭56): ふたりは大きい後ろ姿・相手の頭÷キングの頭 = 1.096(0.98〜1.12) 
+OK  E1 immig: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 immig: どちらも読めない→ドット絵・エラー0 
+OK  E1 guide: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 guide: どちらも読めない→ドット絵・エラー0 
+OK  E1 tguide: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 tguide: どちらも読めない→ドット絵・エラー0 
+OK  E1 driver: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 driver: どちらも読めない→ドット絵・エラー0 
+OK  E1 rail: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 rail: どちらも読めない→ドット絵・エラー0 
+OK  E1 pier: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 pier: どちらも読めない→ドット絵・エラー0 
+OK  E1 cafe: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 cafe: どちらも読めない→ドット絵・エラー0 
+OK  E1 front: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 front: どちらも読めない→ドット絵・エラー0 
+OK  E1 ck: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 ck: どちらも読めない→ドット絵・エラー0 
+OK  E1 tax: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 tax: どちらも読めない→ドット絵・エラー0 
+OK  E1 sat: 大きい絵が読めない→コード描画+25pxの絵・エラー0 
+OK  E2 sat: どちらも読めない→ドット絵・エラー0 
+OK  F ath_transit1 の相手は汎用(o-front-officer-blue)のまま・n152は出ない 
+OK  F ath_shop1 の相手は汎用(t-woman-hijab-front)のまま・n152は出ない 
+ALL OK
+exit 0

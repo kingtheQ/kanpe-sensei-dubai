@@ -1,0 +1,4 @@
+/home/runner/work/kanpe-sensei-dubai/kanpe-sensei-dubai/tour-src/tests/test_lonlis_bg1218.py:22: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  if os.path.exists(p): chk(list(Image.open(p).convert('RGB').getdata()) == list(a.getdata()), f + ' 画素が違う')
+OK 444  NG 0
+exit 0

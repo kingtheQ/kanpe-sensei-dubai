@@ -1,0 +1,101 @@
+OK  元絵19枚が 1024×1024 
+OK  出力19枚(n1217h<頭px>-<話者ID>.png)がある 
+OK  出力は透過PNG(四隅が透明) 
+OK  アルファは 0 か 255 だけ(ぼかしなし) 
+OK  元絵の「切り抜き→NEAREST縮小」だけで再現できる(描き直し・色変更なし。画素が完全に同じ) 
+OK  作り直しの絵 12枚が、もらったファイルのまま・四隅が透明・ひとかたまり 
+OK  ふちに白い輪がない(透明に接する画素のうちほぼ白が4%以下) 
+OK  人物の塊は1つ(別の塊の机・棚・券売機が残っていない) 
+OK  横幅÷高さ 0.8 以下(机・カウンター・地面・手すりが一緒に残っていない) 
+OK  art.js の npcS が 19人とも新しい絵を指す 
+OK  1話者に1枚(19話者・19ファイル。重複なし) 
+OK  話者IDが zur_vol_data.py の場面に実在する(19人) 
+OK  声の性別が絵の性別と一致 
+OK  speaker_gender の絵の対応が 19人とも新しい絵 
+OK  zur_bahnhofstrasse: 入れる・n1217h107-z_watch.png が描かれる・読み込み失敗なし 
+OK  zur_bahnhofstrasse: カウンター越しの係員の頭 118px(118±4。幅の縮尺 1.102) 
+OK  zur_bahnhofstrasse: JS エラーなし・#sceneA は pixelated 
+OK  zur_bahnhofstrasse_choc: 入れる・n1217h107-z_choc.png が描かれる・読み込み失敗なし 
+OK  zur_bahnhofstrasse_choc: カウンター越しの係員の頭 140px(140±4。幅の縮尺 1.308) 
+OK  zur_bahnhofstrasse_choc: JS エラーなし・#sceneA は pixelated 
+OK  zur_fondue_1: 入れる・n1217h193-z_fondue.png が描かれる・読み込み失敗なし 
+OK  zur_fondue_1: 縮尺 1.008(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_fondue_1: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_fondue_1: 頭の大きさ(キングの頭 176px に対して 1.02倍。0.9〜1.25) 
+OK  zur_fondue_1: JS エラーなし・#sceneA は pixelated 
+OK  zur_fondue_neighbor: 入れる・n1217h193-z_fneigh.png が描かれる・読み込み失敗なし 
+OK  zur_fondue_neighbor: 縮尺 1.008(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_fondue_neighbor: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_fondue_neighbor: 頭の大きさ(キングの頭 176px に対して 1.03倍。0.9〜1.25) 
+OK  zur_fondue_neighbor: JS エラーなし・#sceneA は pixelated 
+OK  zur_fondue_bill: 入れる・n1217h193-z_fbill.png が描かれる・読み込み失敗なし 
+OK  zur_fondue_bill: 縮尺 1.008(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_fondue_bill: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_fondue_bill: 頭の大きさ(キングの頭 176px に対して 1.00倍。0.9〜1.25) 
+OK  zur_fondue_bill: JS エラーなし・#sceneA は pixelated 
+OK  zur_tram_ticket: 入れる・n1217h131-z_zone.png が描かれる・読み込み失敗なし 
+OK  zur_tram_ticket: 縮尺 1.012(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_tram_ticket: 足もと y=824 が床の線(キングの足もと y=884、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_tram_ticket: 頭の大きさ(キングの頭 119px に対して 1.08倍。0.9〜1.25) 
+OK  zur_tram_ticket: JS エラーなし・#sceneA は pixelated 
+OK  zur_tram_lost: 入れる・n1217h131-z_lost.png が描かれる・読み込み失敗なし 
+OK  zur_tram_lost: 全身 305px がキングの全身 298px の 0.95〜1.05 倍 
+OK  zur_tram_lost: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_tram_lost: 頭の大きさ(キングの頭 140px に対して 1.07倍。0.9〜1.25) 
+OK  zur_tram_lost: JS エラーなし・#sceneA は pixelated 
+OK  zur_hotel_breakfast: 入れる・n1217h193-z_bfast.png が描かれる・読み込み失敗なし 
+OK  zur_hotel_breakfast: 縮尺 1.008(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_hotel_breakfast: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_hotel_breakfast: 頭の大きさ(キングの頭 176px に対して 1.03倍。0.9〜1.25) 
+OK  zur_hotel_breakfast: JS エラーなし・#sceneA は pixelated 
+OK  zur_hotel_checkout: 入れる・n1217h107-z_checkout.png が描かれる・読み込み失敗なし 
+OK  zur_hotel_checkout: カウンター越しの係員の頭 118px(118±4。幅の縮尺 1.107) 
+OK  zur_hotel_checkout: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_lindenhof: 入れる・n1217h123-z_linden.png が描かれる・読み込み失敗なし 
+OK  zur_x_lindenhof: 縮尺 1.012(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_x_lindenhof: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_x_lindenhof: 頭の大きさ(キングの頭 112px に対して 1.05倍。0.9〜1.25) 
+OK  zur_x_lindenhof: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_grossmunster: 入れる・n1217h131-z_gross.png が描かれる・読み込み失敗なし 
+OK  zur_x_grossmunster: 縮尺 1.012(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_x_grossmunster: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_x_grossmunster: 頭の大きさ(キングの頭 119px に対して 1.03倍。0.9〜1.25) 
+OK  zur_x_grossmunster: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_fraumunster: 入れる・n1217h123-z_frau.png が描かれる・読み込み失敗なし 
+OK  zur_x_fraumunster: 縮尺 1.012(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_x_fraumunster: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_x_fraumunster: 頭の大きさ(キングの頭 112px に対して 1.12倍。0.9〜1.25) 
+OK  zur_x_fraumunster: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_altstadt_alley: 入れる・n1217h116-z_alley.png が描かれる・読み込み失敗なし 
+OK  zur_x_altstadt_alley: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_x_altstadt_alley: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_x_altstadt_alley: 頭の大きさ(キングの頭 105px に対して 1.12倍。0.9〜1.25) 
+OK  zur_x_altstadt_alley: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_lake_boat: 入れる・n1217h123-z_boat.png が描かれる・読み込み失敗なし 
+OK  zur_x_lake_boat: 縮尺 1.014(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_x_lake_boat: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_x_lake_boat: 頭の大きさ(キングの頭 112px に対して 1.11倍。0.9〜1.25) 
+OK  zur_x_lake_boat: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_lake_swim: 入れる・n1217h116-z_lake.png が描かれる・読み込み失敗なし 
+OK  zur_x_lake_swim: 縮尺 1.013(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_x_lake_swim: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_x_lake_swim: 頭の大きさ(キングの頭 105px に対して 0.95倍。0.9〜1.25) 
+OK  zur_x_lake_swim: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_lindt_museum: 入れる・n1217h118-z_lindt.png が描かれる・読み込み失敗なし 
+OK  zur_x_lindt_museum: カウンター越しの係員の頭 118px(118±4。幅の縮尺 1.000) 
+OK  zur_x_lindt_museum: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_ev_lulu_choc: 入れる・n1217h118-z_choc2.png が描かれる・読み込み失敗なし 
+OK  zur_x_ev_lulu_choc: カウンター越しの係員の頭 118px(118±4。幅の縮尺 1.000) 
+OK  zur_x_ev_lulu_choc: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_market_cheese: 入れる・n1217h152-z_cheese.png が描かれる・読み込み失敗なし 
+OK  zur_x_market_cheese: カウンター越しの係員の頭 113px(114±4。幅の縮尺 0.746) 
+OK  zur_x_market_cheese: JS エラーなし・#sceneA は pixelated 
+OK  zur_x_hotel_night_quiet: 入れる・n1217h170-z_quiet.png が描かれる・読み込み失敗なし 
+OK  zur_x_hotel_night_quiet: 縮尺 1.009(1.00±0.05。1回だけの縮小=ぼかさない) 
+OK  zur_x_hotel_night_quiet: 足もと y=845 が床の線(キングの足もと y=905、または横に立つ決まりの 60px 奥。±10px) 
+OK  zur_x_hotel_night_quiet: 頭の大きさ(キングの頭 155px に対して 1.03倍。0.9〜1.25) 
+OK  zur_x_hotel_night_quiet: JS エラーなし・#sceneA は pixelated 
+OK  art.js: #sceneA の描画は平滑化オフ 
+
+全部OK
+exit 0

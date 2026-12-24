@@ -1,0 +1,32 @@
+OK   S1 絵の例外が出ても描画のくり返しを止めない(art.js の保険・__ARTERR に数える)
+OK   S2 相手の立つ場所(npc)が無い場面でも、描くところで例外にならない
+OK   S3 出来事の場面: 窓口の場面でも、話し相手はふたりの横に全身で立つ(chat.js frArt)
+OK   S4 全14ページに入っている(build.py で作り直し済み)
+nbo done 46
+doha done 74
+rovaniemi done 104
+athens done 130
+rome done 160
+zurich done 196
+frankfurt done 228
+london done 262
+lisbon done 296
+newyork done 332
+honolulu done 364
+sydney done 394
+singapore done 428
+bangkok done 456
+OK   B0 しらべた数: 14 ページ・知らない人 228 場所・友達 228 場所
+OK   B1 知らない人の声かけ: 例外が出ない・描画が止まらない(228 場所)
+OK   B2 知らない人の声かけ: どの場所でも場面が始まる
+OK   B3 知らない人の声かけ: キングが画面にいる
+OK   B4 知らない人の声かけ: ルルが画面にいる
+OK   B5 知らない人の声かけ: 話し相手が画面にいる(姿のない声だけにしない)
+OK   B1 友達とばったり: 例外が出ない・描画が止まらない(228 場所)
+OK   B2 友達とばったり: どの場所でも場面が始まる
+OK   B3 友達とばったり: キングが画面にいる
+OK   B4 友達とばったり: ルルが画面にいる
+OK   B5 友達とばったり: 話し相手が画面にいる(姿のない声だけにしない)
+
+ALL OK
+exit 0

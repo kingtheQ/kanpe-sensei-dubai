@@ -1,0 +1,147 @@
+OK  bkk_x_dep_ocean(1往復目) の絵は bkocean 
+OK  bkocean 絵の読み込み失敗なし 
+OK  bkocean ページのエラーなし 
+OK  bkocean 背景 bkk-airport-ocean.png が描かれている 
+OK  bkocean 話し相手 n1221h154-b_ocean が描かれている 
+OK  bkk_x_dep_farewell(1往復目) の絵は bkyaksha 
+OK  bkyaksha 絵の読み込み失敗なし 
+OK  bkyaksha ページのエラーなし 
+OK  bkyaksha 背景 bkk-airport-yaksha.png が描かれている 
+OK  bkyaksha 話し相手 n1221h154-b_yaksha が描かれている 
+OK  bkk_x_gan_change(1往復目) の絵は bkbus2 
+OK  bkbus2 絵の読み込み失敗なし 
+OK  bkbus2 ページのエラーなし 
+OK  bkbus2 背景 bkk-bus-change.png が描かれている 
+OK  bkbus2 話し相手 n1221h177-b_gchange が描かれている 
+OK  bkk_x_gan_counter(1往復目) の絵は bkbus1 
+OK  bkbus1 絵の読み込み失敗なし 
+OK  bkbus1 ページのエラーなし 
+OK  bkbus1 背景 bkk-bus-counter.png が描かれている 
+OK  bkbus1 話し相手 n1221h118-b_gticket が描かれている 
+OK  bkk_x_arr_grab(1往復目) の絵は bkgrab0 
+OK  bkgrab0 絵の読み込み失敗なし 
+OK  bkgrab0 ページのエラーなし 
+OK  bkgrab0 背景 bkk-car-traffic.png が描かれている 
+OK  bkgrab0 話し相手 n1221h123-b_grab が描かれている 
+OK  bkk_x_chom_sunset(1往復目) の絵は bkchom 
+OK  bkchom 絵の読み込み失敗なし 
+OK  bkchom ページのエラーなし 
+OK  bkchom 背景 bkk-chom-arun.png が描かれている 
+OK  bkchom 話し相手 n1221h154-b_chom が描かれている 
+OK  bkk_x_gan_temple(1往復目) の絵は bkgan 
+OK  bkgan 絵の読み込み失敗なし 
+OK  bkgan ページのエラーなし 
+OK  bkgan 背景 bkk-ganesha.png が描かれている 
+OK  bkgan 話し相手 n1221h154-b_gtemple が描かれている 
+OK  bkk_x_marble(1往復目) の絵は bkmarble 
+OK  bkmarble 絵の読み込み失敗なし 
+OK  bkmarble ページのエラーなし 
+OK  bkmarble 背景 bkk-marble-temple.png が描かれている 
+OK  bkmarble 話し相手 n1221h123-b_marble が描かれている 
+OK  bkk_x_massage_night(1往復目) の絵は bkmnight 
+OK  bkmnight 絵の読み込み失敗なし 
+OK  bkmnight ページのエラーなし 
+OK  bkmnight 背景 bkk-massage-night.png が描かれている 
+OK  bkmnight 話し相手 n1221h170-b_mthai が描かれている 
+OK  bkk_x_massage_day(1往復目) の絵は bkmschool 
+OK  bkmschool 絵の読み込み失敗なし 
+OK  bkmschool ページのエラーなし 
+OK  bkmschool 背景 bkk-massage-school.png が描かれている 
+OK  bkmschool 話し相手 n1221h154-b_mfoot が描かれている 
+OK  bkk_x_palace(1往復目) の絵は bkpalace 
+OK  bkpalace 絵の読み込み失敗なし 
+OK  bkpalace ページのエラーなし 
+OK  bkpalace 背景 bkk-palace-gate.png が描かれている 
+OK  bkpalace 話し相手 n1221h154-b_palace が描かれている 
+OK  bkk_x_river_night(1往復目) の絵は bkriver 
+OK  bkriver 絵の読み込み失敗なし 
+OK  bkriver ページのエラーなし 
+OK  bkriver 背景 bkk-river-night.png が描かれている 
+OK  bkriver 話し相手 n1221h131-b_riverside が描かれている 
+OK  bkk_cafe_tomyum(1往復目) の絵は bkstall1 
+OK  bkstall1 絵の読み込み失敗なし 
+OK  bkstall1 ページのエラーなし 
+OK  bkstall1 背景 bkk-stall.png が描かれている 
+OK  bkstall1 話し相手 n1221h118-b_tomyum が描かれている 
+OK  bkk_cafe_curry(1往復目) の絵は bkstall2 
+OK  bkstall2 絵の読み込み失敗なし 
+OK  bkstall2 ページのエラーなし 
+OK  bkstall2 背景 bkk-stall.png が描かれている 
+OK  bkstall2 話し相手 n1221h118-b_curry が描かれている 
+OK  bkk_pier_arun(1往復目) の絵は bkarun 
+OK  bkarun 絵の読み込み失敗なし 
+OK  bkarun ページのエラーなし 
+OK  bkarun 背景 bkk-wat-arun-base.png が描かれている 
+OK  bkarun 話し相手 n1221h154-b_arun が描かれている 
+OK  bkk_x_pho(1往復目) の絵は bkpho 
+OK  bkpho 絵の読み込み失敗なし 
+OK  bkpho ページのエラーなし 
+OK  bkpho 背景 bkk-wat-pho.png が描かれている 
+OK  bkpho 話し相手 n1221h154-b_pho が描かれている 
+OK  bkk_x_pty_sunset(1往復目) の絵は ptsunset 
+OK  ptsunset 絵の読み込み失敗なし 
+OK  ptsunset ページのエラーなし 
+OK  ptsunset 背景 pty-beach-sunset.png が描かれている 
+OK  ptsunset 話し相手 t-man-dashiki-back が描かれている 
+OK  bkk_x_pty_elephant(1往復目) の絵は ptele 
+OK  ptele 絵の読み込み失敗なし 
+OK  ptele ページのエラーなし 
+OK  ptele 背景 pty-elephant-river.png が描かれている 
+OK  ptele 話し相手 n1221h154-b_pmahout が描かれている 
+OK  ptele 象の重ね絵が描かれ、時間で上下に動く(2つの時刻で {0.65: (132, 308), 1.95: (128, 304)}) 
+OK  ptele 乗っているキングも象と同じだけ動く(同じコマで、象の上端−130 = キングの足もと−306) 
+OK  bkk_x_pty_exchange(1往復目) の絵は ptxchg 
+OK  ptxchg 絵の読み込み失敗なし 
+OK  ptxchg ページのエラーなし 
+OK  ptxchg 背景 pty-exchange.png が描かれている 
+OK  ptxchg 話し相手 n1221h118-b_pxchg が描かれている 
+OK  bkk_hotel1(1往復目) の絵は ptfront 
+OK  ptfront 絵の読み込み失敗なし 
+OK  ptfront ページのエラーなし 
+OK  ptfront 背景 pty-hotel-lobby.png が描かれている 
+OK  ptfront 話し相手 n152h56-front が描かれている 
+OK  bkk_hotel_checkout(1往復目) の絵は ptcko 
+OK  ptcko 絵の読み込み失敗なし 
+OK  ptcko ページのエラーなし 
+OK  ptcko 背景 pty-hotel-lobby.png が描かれている 
+OK  ptcko 話し相手 n1221h118-b_cko が描かれている 
+OK  bkk_hotel_pool(1往復目) の絵は ptpool 
+OK  ptpool 絵の読み込み失敗なし 
+OK  ptpool ページのエラーなし 
+OK  ptpool 背景 pty-hotel-pool.png が描かれている 
+OK  ptpool 話し相手 ca-back が描かれている 
+OK  bkk_hotel_boat(1往復目) の絵は ptroom 
+OK  ptroom 絵の読み込み失敗なし 
+OK  ptroom ページのエラーなし 
+OK  ptroom 背景 pty-hotel-room.png が描かれている 
+OK  ptroom 客室の絵に係の人を描かない 
+OK  bkk_x_pty_larn(1往復目) の絵は ptlarn 
+OK  ptlarn 絵の読み込み失敗なし 
+OK  ptlarn ページのエラーなし 
+OK  ptlarn 背景 pty-kolan-beach.png が描かれている 
+OK  ptlarn 話し相手 n1221h154-b_plarn が描かれている 
+OK  bkk_x_pty_cafe(1往復目) の絵は ptcafe 
+OK  ptcafe 絵の読み込み失敗なし 
+OK  ptcafe ページのエラーなし 
+OK  ptcafe 背景 pty-riverside-cafe.png が描かれている 
+OK  ptcafe 話し相手 n1221h185-b_pcafe が描かれている 
+OK  bkk_x_pty_truth(1往復目) の絵は pttruth 
+OK  pttruth 絵の読み込み失敗なし 
+OK  pttruth ページのエラーなし 
+OK  pttruth 背景 pty-sanctuary.png が描かれている 
+OK  pttruth 話し相手 n1221h139-b_ptruth が描かれている 
+OK  bkk_x_pty_tiger(1往復目) の絵は pttiger 
+OK  pttiger 絵の読み込み失敗なし 
+OK  pttiger ページのエラーなし 
+OK  pttiger 背景 pty-tiger-park.png が描かれている 
+OK  pttiger 話し相手 n1221h154-b_ptiger が描かれている 
+OK  Grab: GO の前は街の道 bkgrab0 
+OK  bkk_x_arr_grab(2往復目) の絵は ptygrab 
+OK  ptygrab 絵の読み込み失敗なし 
+OK  ptygrab ページのエラーなし 
+OK  ptygrab 背景 pty-grab-car.png が描かれている 
+OK  ptygrab 話し相手 n1221h123-b_grab が描かれている 
+28 shots -> /home/runner/work/kanpe-sensei-dubai/kanpe-sensei-dubai/ci-results/bkkpty1221-shots
+
+全部OK
+exit 0

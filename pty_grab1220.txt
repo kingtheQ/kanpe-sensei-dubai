@@ -1,0 +1,3 @@
+登録数(話者/絵) bkk=38/37 sin=30/30 syd=30/30 nyc=30/30 lon=29/29 lis=30/30 fra=31/31 zur=30/30 rom=32/28 ath=30/25 doh=29/20 nbo=26/26 rvn=29/27 hnl=28/19 hnd=8/5
+全部OK
+exit 0
