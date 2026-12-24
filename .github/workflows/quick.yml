@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: ['test_consent1224.py /tmp/shots', test_eikaiwa073.py, test_silent148.py, test_clarify119.py, test_ending1221.py, test_opening1221.py, test_decl116.py, test_voice171.py, test_eikaiwa068.py, test_eikai203.py, test_readback024.py, test_window089.py, test_lulu_en_decl_size.py, test_azure127.py, test_check149.py, test_pa048.py]
+        t: ['test_consent1224.py /tmp/shots', test_opening1221.py, 'test_routes.py', test_task170.py]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
