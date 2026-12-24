@@ -42,8 +42,11 @@ def wait(pg, fn, n=80):
         pg.wait_for_timeout(100)
     return None
 GO = "()=>{var g=[].slice.call(document.querySelectorAll('#panel .btn.go')).filter(function(x){return x.offsetParent})[0];if(!g)return false;g.click();return true}"
-def go(pg):   # その場所の1回目だけ出る「GO！」を押して、会話に入る(2回目からは出ない)
-    if wait(pg, lambda: pg.evaluate(GO), 20): pg.wait_for_timeout(300)
+def go(pg):   # 歩いて入る間を待ち、その場所の1回目だけ出る「GO！」を押して会話に入る(2回目からは GO！なしで相手の番になる)
+    for _ in range(150):
+        if pg.evaluate(GO): pg.wait_for_timeout(300); return
+        if ev(pg, 'G.phase') not in ('walk', 'idle', None): return
+        pg.wait_for_timeout(100)
 def state(pg): return {'phase': ev(pg, 'G.phase'), 'ti': ev(pg, 'G.ti'), 'vid': ev(pg, 'G.scene&&G.scene.vid'), 'msg': pg.evaluate(MSG), 'panel': pg.evaluate("()=>document.getElementById('panel').textContent.slice(0,120)")}
 os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as pw:
