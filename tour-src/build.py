@@ -51,6 +51,7 @@ for x in data.D:
             if 'fork' in p: yl['fork'] = p['fork']   # 分かれ目(タスク053): 選ぶまでの時間を測る語
             if p.get('feel'): yl['feel'] = 1   # 2026-12-22: 気持ち・行動の選択(grow1222.js の feelOpts)
             if p.get('kj'): yl['kj'] = p['kj']   # 2026-12-22: キングの心の声(日本語の文字だけ・声なし)
+            if p.get('rl'): yl['rl'] = p['rl']   # 2026-12-24(task-5): この番のあとのルルの一言(わざとのおっちょこちょい)。[英語, 話す人]
             if 'cards' in p: yl['cards'] = 1; yl['ck'] = p['ck']   # 単語カードで選ぶ分かれ目(タスク061)。タスク192: カードの文字は英語(opts の en)、初めての種類(ck)だけカードを出す
             if 'rep' in p:
                 yl['rep'] = {'n': p['rep'][0], 'jp': p['rep'][1]}
@@ -2054,7 +2055,7 @@ function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}"""
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,feel:Y.feel,kj:Y.kj,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,feel:Y.feel,kj:Y.kj,rl:Y.rl,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"

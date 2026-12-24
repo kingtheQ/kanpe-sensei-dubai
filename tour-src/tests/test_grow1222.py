@@ -31,7 +31,9 @@ D1 = copy.deepcopy(D0)
 GR.apply(D1)
 by0 = dict((x['id'], x) for x in D0); by1 = dict((x['id'], x) for x in D1)
 feel = [x['id'] for x in D1 for p in x['pairs'] if isinstance(p, dict) and p.get('feel')]
-ok(sorted(feel) == sorted(GR.SCENES), 'D1 feel の番は代表の場面だけ(1場面に1つ)', feel)
+import grow1224_data as G4
+ext = set(e['sid'] for M in G4._mods() for e in getattr(M, 'FEEL', []) + getattr(M, 'KOKO', []))
+ok(sorted(feel) == sorted(set(GR.SCENES) | ext) and len(feel) == len(set(feel)), 'D1 feel の番は代表の場面と grow1224 の場面だけ(1場面に1つ)', sorted(set(feel) ^ (set(GR.SCENES) | ext)))
 grow = dict((k, len(by1[k]['pairs']) - len(by0[k]['pairs'])) for k in by0 if len(by1[k]['pairs']) != len(by0[k]['pairs']))
 ok(grow == {'bkk_x_pty_elephant': 1}, 'D2 往復が増えるのはバンコクの象(ルルの打ち明け)の1往復だけ', grow)
 ok(len(D0) == len(D1), 'D3 場面の数は同じ', (len(D0), len(D1)))
@@ -55,7 +57,7 @@ try:
     GR.check(D1); ok(True, 'D13 grow1222_data.check(ルルの台詞は英語・数字なし・禁止の言葉なし)')
 except AssertionError as e:
     ok(False, 'D13 grow1222_data.check', e)
-ok(len(GR.PRAISE) >= 40 and len(set(p if isinstance(p, str) else p[0] for p in GR.PRAISE)) == len(GR.PRAISE), 'D14 ルルの応援は40以上でみんなちがう')
+ok(len(GR.PRAISE) >= 80 and len(set(p if isinstance(p, str) else p[0] for p in GR.PRAISE)) == len(GR.PRAISE), 'D14 ルルの応援は80以上でみんなちがう')
 ok(GR.STAGE_CITIES[:5] == ['hnd', 'nbo', 'doh', 'rvn', 'ath'] and GR.STAGE_CITIES[5:10] == ['rom', 'zur', 'fra', 'lon', 'lis'], 'D15 5都市ずつ(スター券のルート順)')
 
 # ---- P 生成ページ ----
@@ -103,6 +105,8 @@ late = [p if isinstance(p, str) else p[0] for p in GR.PRAISE if not isinstance(p
 ok(not any(p in late for p in pr), 'H17 後半だけの言葉は前半に出ない')
 ok(len(set(pr)) >= 30, 'H18 60回で30種類以上', len(set(pr)))
 ok(A['nag'] in GR.NAG, 'H19 1場面でルルに2回言わせたら細かく言う', A['nag'])
+ng = A['nags']
+ok(len(ng) == 30 and all(x in GR.NAG for x in ng) and all(ng[i] not in ng[max(0, i - 5):i] for i in range(len(ng))), 'H19b お尻叩きは直近5つと同じ言葉を出さない', ng)
 ok(A['away'] == [GR.AWAY, A['away'][1]] and A['away'][1] != GR.AWAY, 'H20 久しぶり(3日以上)は最初の1回だけ', A['away'])
 ok(A['quiet'] == [GR.NAG_QUIET, 'Lulu'], 'H21 中盤から「いつも」が4回続くとルルが言う', A['quiet'])
 ok(A['again'] == [None, 3], 'H22 聞き返しは「いつも」に数えない', A['again'])

@@ -77,11 +77,13 @@ async function scene(page,vid,ti,opt){
   c("window.__m1222=[];(function(){var f=setMsgInstant;setMsgInstant=function(a,b){window.__m1222.push([String(a),String(b||''),G.phase]);return f.apply(this,arguments)}})()");
   if(opt.pre)c(opt.pre);
   c("startVid({id:'t1222',tip:['']},'"+vid+"',null)");await B.run(300);
-  c("clearTimers();stopSay();G.ti="+ti+";G.phase='cue';showCue()");await B.run(50);
+  if(opt.plain)c("clearTimers();stopSay();G.ti="+ti+";G.phase='cue'");   /* 選択の無い番はマイクの画面を出さない(実機でしか分からない) */
+  else{c("clearTimers();stopSay();G.ti="+ti+";G.phase='cue';showCue()");await B.run(50)}
   r.phase=c("G.phase");r.stage=c("grStage()");r.btns=btns(c);r.kj=kj(c);r.turns=c("G.scene.turns.length");
-  if(opt.pick){
+  if(opt.pick||opt.plain){
    const n0=B.L.said.length;
-   c("(function(){var T=G.scene.turns[G.ti],o=T.opts.filter(function(x){return x.k==='"+opt.pick+"'})[0];feelPick(T,o)})()");
+   if(opt.plain){c("clearTimers();stopSay();G.phase='cue'")}   /* 選択の無い番(ルルのおっちょこちょいの一言など) */
+   else c("(function(){var T=G.scene.turns[G.ti],L=T.opts.filter(function(x){return grShow(x,grStage())}),o='"+opt.pick+"'==='@last'?L[L.length-1]:T.opts.filter(function(x){return x.k==='"+opt.pick+"'})[0];feelPick(T,o)})()");
    await B.run(30);r.phaseAfterPick=c("G.phase");r.cue=c("G.scene.turns[G.ti].cue");
    c("clearTimers();stopSay();G.phase='cue'");   /* マイク(実機でしか分からない)は飛ばし、発音が通ったところから */
    c("onPass()");
@@ -92,6 +94,15 @@ async function scene(page,vid,ti,opt){
  }catch(e){r.err=String(e&&e.message||e)}
  r.errs=B.errs.slice(0,5);return r}
 (async()=>{
+ if(process.argv[3]==='g1224'){   /* 2026-12-24(task-5): 全都市へ広げた選択(test_grow1224.py) */
+  out.early=await scene('/tour/index.html','nbo_rv_safari_b',1,{pick:'@last'});
+  out.mid=await scene('/tour/rome/index.html','rom_rv_mouth_b',2,{pick:'@last'});
+  out.late=await scene('/tour/newyork/index.html','nyc_rv_gct_pizza',3,{pick:'@last'});
+  out.koko=await scene('/tour/zurich/index.html','fr_rom_trouble',0,{pick:'@last'});
+  out.hnl=await scene('/tour/honolulu/index.html','hnl_ev_bag',0,{pick:'@last'});
+  out.clumsy=await scene('/tour/rome/index.html','rom_x_keyhole',1,{plain:1});
+  out.clumsy2=await scene('/tour/sydney/index.html','syd_x_wharf_tap',1,{plain:1});
+  console.log(JSON.stringify(out));return}
  if(process.env.ONLY){const t0=Date.now();out.one=await scene(process.env.PAGE,process.env.ONLY,+process.env.TI,{pick:process.env.PICK});out.ms=Date.now()-t0;console.log(JSON.stringify(out));return}
  /* ① 羽田の機内放送: ここぞを選ぶ。割りこみの場面(ev)では、場面を言い終えたときの応援は出さない */
  out.ca=await scene('/tour/index.html','hnd_ev_ca_ow',0,{pick:'yes',after:"[grow1222Praise()]"});
@@ -101,7 +112,7 @@ async function scene(page,vid,ti,opt){
   +"window.__CHK=1;o.chk=[grShow({g:'step'},0),grShow({g:'wow'},0)];window.__CHK=0;"
   +"var S0=G.scene;o.st=[];[['ath_immig1',0],['ath_immig1',6],['rom_x_any',0],['lis_x_any',0],['nyc_x_any',0],['syd_immig1',0],['fr_hon_meet',0],['bkk_x_any',0],['hnd_sec',0],['lis_x_any',6]].forEach(function(x){G.scene={vid:x[0],d:{}};save.gr.b=x[1];o.st.push(grStage())});G.scene=S0;save.gr.b=0;"
   +"save.gr.lp=[];GR_AWAY=2;o.pr=[];for(var i=0;i<60;i++)o.pr.push(grow1222Praise());"
-  +"G.scene.gsub=2;o.nag=grow1222Praise();G.scene.gsub=0;"
+  +"G.scene.gsub=2;o.nag=grow1222Praise();o.nags=[];for(var j=0;j<30;j++)o.nags.push(grow1222Praise());G.scene.gsub=0;"
   +"GR_AWAY=null;save.gr.d='2000-01-01';o.away=[grow1222Praise(),grow1222Praise()];"
   +"var p=pick240;pick240=function(){};var S1=G.scene;G.scene={vid:'lon_x_any',d:{}};save.gr.bs=3;var T={opts:[]};G.phase='opts';feelPick(T,{k:'down',g:'base',y:'x'});o.quiet=T.rl;"
   +"save.gr.bs=3;T={opts:[]};G.phase='opts';feelPick(T,{k:'again',g:'base',y:'x'});o.again=[T.rl,save.gr.bs];"

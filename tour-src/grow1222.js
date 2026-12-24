@@ -8,7 +8,7 @@
    ・ルルの応援: 場面を言い終えたとき(Clear のところ)に英語で1つ(ルルがいない場面・割りこみ・窓口・夢・店番・先生・会話のあとに演出がある場面は出さない)。直近10個と同じものは出さない。L は後半だけ。
      1場面でルルに2回以上言わせたら応援のかわりに細かく言う(NAG)。3日以上あいて最初の場面は「Long time no see!」。
      中盤から「いつも」のカードが4回続いたら、その場面のルルの一言を「You've been quiet lately…」に。
-   ・セーブ save.gr = {b:一歩出るカードを選んだ回数, k:ここぞを選んだ回数, bs:中盤から「いつも」が続いた回数, lp:直近の応援の番号, d:最後に遊んだ日}
+   ・セーブ save.gr = {b:一歩出るカードを選んだ回数, k:ここぞを選んだ回数, bs:中盤から「いつも」が続いた回数, lp:直近の応援の番号, ln:直近のお尻叩きの番号, d:最後に遊んだ日}
    ・人物の登録・必須の往復は変えない。画面に「復習」「テスト」「測定」は出さない。 */
 var GROW=/*GROW1222*/null;
 function grSv(){var g=save.gr;if(!g||typeof g!=='object'||Array.isArray(g))g=save.gr={};
@@ -57,7 +57,7 @@ function grow1222Praise(){
   if(GR_AWAY===null){GR_AWAY=0;if(g.d){var a=new Date(g.d+'T00:00:00'),b=new Date(today+'T00:00:00');if((b-a)/864e5>=GROW.awayDays)GR_AWAY=1}}
   g.d=today;
   if(GR_AWAY===1){GR_AWAY=2;txt=GROW.away}
-  else if((G.scene.gsub||0)>=GROW.nagSub){txt=GROW.nag[Math.floor(Math.random()*GROW.nag.length)]}
+  else if((G.scene.gsub||0)>=GROW.nagSub){if(!Array.isArray(g.ln))g.ln=[];var cn=[];GROW.nag.forEach(function(x,i){if(g.ln.indexOf(i)<0)cn.push(i)});var kn=cn[Math.floor(Math.random()*cn.length)];g.ln.push(kn);while(g.ln.length>(GROW.nagLast||5))g.ln.shift();txt=GROW.nag[kn]}   /* 2026-12-24(task-5): 直近5つと同じお尻叩きは出さない */
   else{var c=[];GROW.praise.forEach(function(p,i){if(p[1]==='L'&&st<2)return;if(g.lp.indexOf(i)<0)c.push(i)});
    if(!c.length)c=GROW.praise.map(function(p,i){return i}).filter(function(i){return i!==g.lp[g.lp.length-1]});
    var k=c[Math.floor(Math.random()*c.length)];g.lp.push(k);while(g.lp.length>10)g.lp.shift();txt=GROW.praise[k][0]}
