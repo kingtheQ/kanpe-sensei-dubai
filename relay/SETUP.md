@@ -74,7 +74,7 @@ Worker の画面に出る `https://kanpe-speech-relay.○○.workers.dev` が中
 # 英会話カフェの自由会話（タスク073）：返事AIの設定　確認日：2026-11-24
 
 ゲーム側は、先生の返事を同じ中継の `POST /chat` にお願いします。**キーはゲームにも、リポジトリにも入りません。**
-`/chat` は、①Cloudflare の Workers AI（バインディング）→ ②外部API（Groq・用意したときだけ）の順に試します。どちらも未設定なら 503 を返し、ゲームは先生のやさしい結びの一言で場面を終えます（エラー画面は出ません）。**何も設定しなくても、ゲームは壊れません。**
+`/chat` は、Cloudflare の Workers AI（バインディング）だけに頼みます。**ほかの会社のAIへは送りません（キング決定 2026-12-25。予備のAIへの道はコードごと外しました）。** 使えないときは 502 か 503 を返し、ゲームは「今は話せない」と伝えて元の場面へ戻ります。**何も設定しなくても、ゲームは壊れません。**
 
 ## 手順A：中継を作り直して出し直す（必須）
 `relay/worker.js` が新しくなったので、Cloudflare に出し直します（手順2と同じ「Worker のコードを貼って Deploy」。コードはクロが用意したものをそのまま貼る）。出し直しでも、既存のシークレット・変数は消えません。
@@ -85,28 +85,22 @@ Worker の画面に出る `https://kanpe-speech-relay.○○.workers.dev` が中
 - **画面（ダッシュボード）で出している場合**：Worker の設定画面に AI のバインディングを足す場所があるはずですが、**この作業環境では画面の名前・場所を確認できていません（未確認）**。見つからないときは、Worker の設定画面のスクリーンショットを送ってください。画面を見て案内します。
 - 変数名（バインディング名）は `AI` と、大文字2文字で入れる。
 
-## 手順C：外部API（Groq）を予備につなぐ（②。①が使えないときだけ。やらなくてもよい）
-1. Groq のサイトでアカウントを作り、APIキーを作る（画面の名前は変わることがあります。見つからないときは教えてください）。
-2. Cloudflare の Worker の設定で、次を登録する。
-   - 変数 `CHAT_API_URL` ＝ `https://api.groq.com/openai/v1/chat/completions`
-   - 変数 `CHAT_MODEL` ＝ `llama-3.1-8b-instant`（未設定でもこれが使われる）
-   - **シークレット** `CHAT_API_KEY` ＝ Groq のキー（手順3の Azure のキーと同じ「シークレット」で登録する。キーはこの入力欄にだけ貼る。チャットにもリポジトリにも貼らない）
-3. Gemini の無料枠と OpenRouter の無料枠は、子ども向けアプリの規約・1日50回の上限のため、つながないことにしています（決定）。
+## 前に「予備のAI」を登録したことがあるとき
+設定に `CHAT_API_URL`・`CHAT_API_KEY` が残っていても、今の `worker.js` は読みません。使われないので、消しても残しても動きは同じです。使わない鍵は消しておくほうが安全です（消すかどうかは持ち主が決める）。
 
 ## `CHAT_MODEL` の決まり
 - 先頭が `@`（例 `@cf/google/gemma-4-26b-a4b-it`）→ Workers AI のモデル名として使う。未設定なら `@cf/google/gemma-4-26b-a4b-it`。
-- `@` で始まらない（例 `llama-3.1-8b-instant`）→ 外部APIのモデル名として使う。
+- `@` で始まらないときは使わず、既定のモデルを使う。
 - **注意**：Workers AI の Llama 3.1 8B(fp8)・Llama 3.2 3B は、公式の一覧で廃止日が 2026-11-20 と書かれていた（確認日 2026-11-24。https://developers.cloudflare.com/workers-ai/models/ ）。古いモデル名を `CHAT_MODEL` に入れないでください。
 
 ## うまくいかないとき（`/chat`）
-- 「503」：AIバインディングも外部APIも未設定。手順B（または C）をやる。ゲームは先生の結びの一言で終わる。
-- 「502」：AI・外部APIのどちらも答えなかった（モデル名の廃止・キー違い・上限など）。Cloudflare の Worker の「ログ」で確認する。
+- 「503」：AIバインディングが未設定。手順Bをやる。ゲームは「今は話せない」と伝えて戻る。
+- 「502」：AIが答えなかった（無料枠切れ・時間切れ・モデル名の廃止など）。Cloudflare の Worker の「ログ」で確認する。無料枠は毎日 00:00 UTC（日本の朝9時）に戻る（出典：https://developers.cloudflare.com/workers-ai/platform/pricing/ 確認日 2026-12-25）。
 - 「429」：同じ端末から1分に20回を超えた（`/token` の12回とは別に数える）。
 
 ## 費用（確認日：2026-11-24）
 - Workers AI の無料枠は **1日 10,000 Neurons**（超えると止まる。請求はされない）。出典：https://developers.cloudflare.com/workers-ai/platform/pricing/
 - **1往復あたりの Neurons は、実機で測っていない（未確認）。** 目安としての見込みは約7 Neurons／往復（先生の設定文＋直近12発言を送る見積り）だが、これは**測った数字ではない**。1人5分で最大30往復なので、1日に遊べる人数は最初に Cloudflare の「使用量」画面で実測してから判断してください。
-- Groq の無料枠の上限は、**この作業環境では公式の数字を確認できていません（未確認）**。つなぐ前に Groq の画面で確認してください。
 
 ---
 
@@ -115,19 +109,25 @@ Worker の画面に出る `https://kanpe-speech-relay.○○.workers.dev` が中
 世界一周編の「友達からの手紙」（ホテルのフロントで受け取る）は、同じ中継の `POST /letter` に頼みます。**デプロイ（Cloudflare への反映）はこのタスクでは行っていません。PM側が Cloudflare API 経由で行います。** リポジトリにあるのは `relay/worker.js` の変更までです。
 
 ## 何が変わるか
-- 新しい入口 `POST /letter` が増えただけです。`/token`・`/chat` の動きは変わりません。シークレット・変数・AIバインディングは**新しく足すものはありません**（`/chat` と同じ `AI`／`CHAT_API_URL`／`CHAT_API_KEY`／`CHAT_MODEL` を共用します）。
+- 新しい入口 `POST /letter` が増えただけです。`/token`・`/chat` の動きは変わりません。シークレット・変数・AIバインディングは**新しく足すものはありません**（`/chat` と同じ `AI`／`CHAT_MODEL` を共用します）。
 - 出し直しても、既存のシークレット・変数は消えません。出し直す前の Worker には `/letter` がなく、404 を返します（ゲーム側は静かに次回へ持ち越し、エラー表示は出しません）。
 
 ## 契約（ゲームとの約束）
 - リクエスト（JSON・本体8000字まで）：`{friend:{name, city, persona}, facts:[string], actions:{met, read, fu, seen:{…}, weak:[string]}, place:string}`
   - `friend.name`・`city` は30字まで、`persona` は300字まで、`facts` は1〜3件（各240字まで）、`place` は60字まで、`actions.weak` は最大2件（各140字まで）。
   - すべて**英語（ASCII）だけ**。日本語・絵文字が1つでも入っていたら 400（上流は呼ばない）。
-- 応答（200）：`{letter: string, via: 'workers-ai' | 'external'}`。`letter` は700字まで、署名は友達の名前。
-- 失敗：400（形が悪い・日本語入り）／413（大きすぎ）／429（同じ端末から1分に10回超。`/chat`・`/token` とは別カウンタ）／502（AI・外部APIのどちらも使える手紙を返さなかった。日本語混じり・短すぎ・空を含む）／503（AIも外部APIも未設定）。**失敗のときは手紙の中身を返しません。**
+- 応答（200）：`{letter: string, via: 'workers-ai'}`。`letter` は700字まで、署名は友達の名前。
+- 失敗：400（形が悪い・日本語入り）／413（大きすぎ）／429（同じ端末から1分に10回超。`/chat`・`/token` とは別カウンタ）／502（AIが使える手紙を返さなかった。無料枠切れ・日本語混じり・短すぎ・空を含む）／503（AIが未設定）。**失敗のときは手紙の中身を返しません。**
 - システムプロンプト（`LETTER_PROMPT`）は Worker の中に固定です。ゲームからは書き換えられません（ゲームが送るのは材料だけ）。
 - 試す前に：`node relay/test/worker.test.mjs`（手元テスト。/letter のケースを含む）。
 
 ## うまくいかないとき（`/letter`）
 - 「404」：Worker がまだ `/letter` 入りに出し直されていない。
-- 「502」：AIが日本語混じり・空・短すぎの手紙を返した、または上流が答えなかった。ゲームは印を付けず、次の機会にやり直します（3回続けて失敗したら、友達の短い一言を手紙として届けます）。
+- 「502」：AIが日本語混じり・空・短すぎの手紙を返した、または上流が答えなかった。ゲームは印を付けず、何回失敗しても、次の機会にやり直します。
 - 「429」：同じ端末から1分に10回を超えた。
+
+---
+
+# コードを出し直す・元に戻す　確認日：2026-12-25
+- **出し直す**：Cloudflare の「Workers & Pages」→ この Worker →「Edit code」→ 中身を全部消して `worker.js` を貼る →「Deploy」（出典：https://developers.cloudflare.com/workers-ai/get-started/dashboard/ 、https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/ ）。
+- **元に戻す**：同じ Worker の「Deployments」→ 戻したい版の「…」→「Rollback」。つながっているもの（AIバインディングなど）は変わらない（出典：https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ）。
