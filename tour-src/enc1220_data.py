@@ -217,12 +217,17 @@ CLOSE = CLOSE + _A.CLOSE_ADD
 NAT = NAT + _A.NAT_ADD
 REUNION = _A.REUNION        # 友達ごと: hi(前の国で会ったことを言う)・ask(その友達らしい問い)・bye(決め台詞など)
 CITY_ASK = _A.CITY_ASK      # 都市ごと: 友達がその都市のことを聞く
+# ---- 2026-12-24(キング「直して」): 話題は、出会った場所(屋外・建物の中・空港や乗り物の中)と昼夜に合うものだけ(enc1224_data.py)
+import enc1224_data as _P
+for _t in TOPICS:
+    _t['at'], _t['day'] = _P.topic_at(_t['k'])
 
 
 def payload():
     return dict(nat=[dict(k=n['k'], fr=n['from_'], v=[[v, g] for (v, g, _m) in n['voices']], nv=n.get('never', ''), sub=n.get('sub', 0)) for n in NAT],
                 art=TEMP_ART, op=OPENERS, lv=LEVEL, nb=NO_BYE, intro=INTRO, close=CLOSE,
-                tp=[dict(k=t['k'], kind=t['kind'], lit=t['lit'], can=t['can'], o=t['o']) for t in TOPICS],
+                tp=[dict(k=t['k'], kind=t['kind'], lit=t['lit'], can=t['can'], o=t['o'], at=t['at'], day=1 if t['day'] else 0) for t in TOPICS],
+                pl=_P.payload(),
                 rh=REUNION_HI, rm=REUNION_ME, ra=REUNION_ASK, rb=REUNION_BYE,
                 ru=REUNION, ca=CITY_ASK,
                 sch=dict(max=ENC_CITY_MAX, slots=CARL_SLOTS, lu=LU_TH, sc=SC_TH, flu=FIRST_LU, fsc=FIRST_SC))
