@@ -9,18 +9,18 @@ OUT = os.path.join(ROOT, 'grow1224-shots')
 CL = {}
 for mod in (M, L):
     for e in mod.CLUMSY: CL[e['sid']] = e['rl'] if isinstance(e['rl'], str) else e['rl'][0]
-PRAISE = list(G22.PRAISE)
+PRAISE = [x if isinstance(x, str) else x[0] for x in G22.PRAISE]
 SHOTS = [  # 名前, ページ, 場面, 点検モード, 何を撮るか
-    ('01-early-nbo', '', 'nbo_rv_safari_b', 1, 'feel'),
-    ('02-mid-rom', 'rome', 'rom_rv_mouth_b', 1, 'feel'),
-    ('03-late-nyc-check', 'newyork', 'nyc_rv_gct_pizza', 1, 'feel'),
-    ('04-late-nyc-play', 'newyork', 'nyc_rv_gct_pizza', 0, 'feel'),
-    ('05-koko-trouble', 'zurich', 'fr_rom_trouble', 0, 'feel'),
-    ('06-hnl-bag-play', 'honolulu', 'hnl_ev_bag', 0, 'feel'),
-    ('07-bkk-play', 'bangkok', 'bkk_rv_grab_d', 0, 'feel'),
-    ('08-clumsy-mid-rom', 'rome', 'rom_x_keyhole', 0, 'clumsy'),
-    ('09-clumsy-late-syd', 'sydney', 'syd_x_wharf_tap', 0, 'clumsy'),
-    ('10-praise-rom', 'rome', 'rom_x_keyhole', 0, 'praise'),
+    ('01-early-nbo', '', 'nbo_rv_safari_b', 0, 'feel', 1),
+    ('02-mid-rom', 'rome', 'rom_rv_mouth_b', 0, 'feel', 2),
+    ('03-late-nyc-check', 'newyork', 'nyc_rv_gct_pizza', 1, 'feel', 3),
+    ('04-late-nyc-play', 'newyork', 'nyc_rv_gct_pizza', 0, 'feel', 3),
+    ('05-koko-trouble', 'zurich', 'fr_rom_trouble', 0, 'feel', 0),
+    ('06-hnl-bag-play', 'honolulu', 'hnl_ev_bag', 0, 'feel', 0),
+    ('07-bkk-play', 'bangkok', 'bkk_rv_grab_d', 0, 'feel', 2),
+    ('08-clumsy-mid-rom', 'rome', 'rom_x_keyhole', 0, 'clumsy', 1),
+    ('09-clumsy-late-syd', 'sydney', 'syd_x_wharf_tap', 0, 'clumsy', 1),
+    ('10-praise-rom', 'rome', 'rom_x_keyhole', 0, 'praise', 1),
 ]
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 class H(http.server.SimpleHTTPRequestHandler):
@@ -30,7 +30,7 @@ srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=
 HOOK = "requestAnimationFrame(frame);\n})();"
 def hooked(route):
     r = route.fetch(); b = r.text()
-    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,onPass:onPass};" + HOOK, 1))
+    route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,onPass:onPass};window.clearTimers=clearTimers;window.stopSay=stopSay;window.showCue=showCue;" + HOOK, 1))
 INIT = ("try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}")
 STEP = """(function(){var T=window.__T,G=T.G,f=document.querySelector('.feel1222');
@@ -44,12 +44,15 @@ PICK = "(function(){var b=document.querySelector('.feel1222 button');if(b)b.clic
 os.makedirs(OUT, exist_ok=True); res = []; fails = []
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
-    for name, page, v, chk, what in SHOTS:
+    for name, page, v, chk, what, ti in SHOTS:
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2); ctx.add_init_script(INIT)
         pg = ctx.new_page(); path = '/tour/%sindex.html' % (page + '/' if page else '')
         pg.route(re.compile(re.escape(path) + r'(\?.*)?$'), hooked)
         pg.goto(base + path + ('?check=1' if chk else '')); pg.wait_for_timeout(1500)
-        pl = pg.evaluate("(v)=>{var T=window.__T;if(!T)return 'nohook';var pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf(v)>=0)pl=T.PBY[k]});if(!pl)return null;T.startVid(pl,v,'ev');return pl.id}", v)
+        # 番を直接開く(grow1222_harness.js と同じ。マイクは飛ばして発音が通ったことにする)
+        pl = pg.evaluate("(v)=>{var T=window.__T;if(!T)return 'nohook';T.startVid({id:'t1222',tip:['']},v,null);return T.G.scene?T.G.scene.vid:null}", v)
+        pg.wait_for_timeout(900)
+        pg.evaluate("(ti)=>{var T=window.__T,G=T.G;try{clearTimers();stopSay()}catch(e){}G.ti=ti;G.phase='cue';var t=G.scene.turns[ti];if(t&&t.opts)showCue();else T.onPass()}", ti)
         ok = False; info = {}; want = CL.get(v, '') if what == 'clumsy' else ''
         for _ in range(160):
             pg.wait_for_timeout(250)
