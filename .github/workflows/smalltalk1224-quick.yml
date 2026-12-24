@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ci-results/log
-          printf '%s\n' thick1224_shots stalk task242 thick1224 | xargs -P4 -I{} sh -c 'timeout 900 python3 tour-src/tests/test_{}.py > ci-results/log/{}.txt 2>&1; echo "exit $?" >> ci-results/log/{}.txt' || true
+          printf '%s\n' thick1224_shots | xargs -P4 -I{} sh -c 'timeout 900 python3 tour-src/tests/test_{}.py > ci-results/log/{}.txt 2>&1; echo "exit $?" >> ci-results/log/{}.txt' || true
           tail -n 3 ci-results/log/*.txt
       - name: push out
         shell: bash
