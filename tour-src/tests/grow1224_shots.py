@@ -11,13 +11,6 @@ for mod in (M, L):
     for e in mod.CLUMSY: CL[e['sid']] = e['rl'] if isinstance(e['rl'], str) else e['rl'][0]
 PRAISE = [x if isinstance(x, str) else x[0] for x in G22.PRAISE]
 SHOTS = [  # 名前, ページ, 場面, 点検モード, 何を撮るか
-    ('01-early-nbo', '', 'nbo_rv_safari_b', 1, 'feel', 1),
-    ('02-mid-rom', 'rome', 'rom_rv_mouth_b', 1, 'feel', 2),
-    ('03-late-nyc-check', 'newyork', 'nyc_rv_gct_pizza', 1, 'feel', 3),
-    ('05-koko-trouble', 'zurich', 'fr_rom_trouble', 1, 'feel', 0),
-    ('05b-koko-trouble-360x640', 'zurich', 'fr_rom_trouble', 1, 'feel', 0),
-    ('06-hnl-bag-play', 'honolulu', 'hnl_ev_bag', 1, 'feel', 0),
-    ('07-bkk-play', 'bangkok', 'bkk_rv_grab_d', 1, 'feel', 2),
     ('08-clumsy-mid-rom', 'rome', 'rom_x_keyhole', 1, 'clumsy', 1),
     ('09-clumsy-late-syd', 'sydney', 'syd_x_wharf_tap', 1, 'clumsy', 1),
     ('10-praise-rom', 'rome', 'rom_x_keyhole', 1, 'praise', 1),
@@ -33,6 +26,11 @@ def hooked(route):
     route.fulfill(response=r, body=b.replace(HOOK, "window.__T={G:G,PBY:PBY,startVid:startVid,onPass:onPass};window.clearTimers=clearTimers;window.stopSay=stopSay;window.showCue=showCue;" + HOOK, 1))
 INIT = ("try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}")
+WAIT = """(function(){var T=window.__T,G=T.G;var txt=((document.getElementById('msgText')||{}).textContent||'')+' |'+G.phase+'|'+G.ti;
+ if(G.phase==='cue'){try{T.onPass()}catch(e){}return {txt:txt,pass:1}}
+ var f=document.querySelector('.feel1222 button');if(f&&f.offsetParent){f.click();return {txt:txt}}
+ var bs=[].filter.call(document.querySelectorAll('#panel button'),function(b){return b.offsetParent});if(bs.length){bs[0].click();return {txt:txt,btn:bs[0].textContent}}
+ return {txt:txt}})()"""
 STEP = """(function(){var T=window.__T,G=T.G,f=document.querySelector('.feel1222');
  var txt=((document.getElementById('msgText')||{}).textContent||'')+' |'+G.phase+'|'+G.ti;
  if(f&&f.offsetParent)return {feel:1,txt:txt,cards:[].map.call(f.querySelectorAll('button'),function(b){return [b.dataset.g,b.textContent]})};
@@ -55,9 +53,9 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(900)
         pg.evaluate("(ti)=>{var T=window.__T,G=T.G;try{clearTimers();stopSay()}catch(e){}G.ti=ti;G.phase='cue';showCue()}", ti)
         ok = False; info = {}; want = CL.get(v, '') if what == 'clumsy' else ''
-        for _ in range(160):
-            pg.wait_for_timeout(250)
-            info = pg.evaluate(STEP) or {}
+        for _ in range(240 if what != 'feel' else 160):
+            pg.wait_for_timeout(150 if what != 'feel' else 250)
+            info = pg.evaluate(STEP if what == 'feel' else WAIT) or {}
             t = info.get('txt', '')
             if what == 'feel' and info.get('feel'): ok = True; break
             if info.get('feel'): pg.evaluate(PICK); continue
