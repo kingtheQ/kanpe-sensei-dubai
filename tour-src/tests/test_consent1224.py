@@ -150,7 +150,9 @@ with sync_playwright() as pw:
             chk('C1 %s: 開いたときに1枚だけ出る' % n, shown(p) == 1 and lines(p) == TEXT + Q1 + LAST, shown(p))
             keep = {k: (seed[k] if isinstance(seed[k], str) else json.dumps(seed[k])) for k in seed}
             same = lambda ks: [k for k in ks if json.loads(store(p, k) or 'null') != json.loads(keep[k])]
-            chk('B1 %s: 紙が出ているあいだ、旅の記録・発音の記録・前の答えはそのまま' % n, same(['kanpe-pron-v1', 'kanpe-tour-memo-v1', 'kanpe-voice-v1', 'kanpe-world-v1']) == [], same(['kanpe-pron-v1', 'kanpe-tour-memo-v1', 'kanpe-voice-v1', 'kanpe-world-v1']))
+            chk('B1 %s: 紙が出ているあいだ、発音の記録・メモ・前の答えはそのまま' % n, same(['kanpe-pron-v1', 'kanpe-tour-memo-v1', 'kanpe-voice-v1']) == [], same(['kanpe-pron-v1', 'kanpe-tour-memo-v1', 'kanpe-voice-v1']))
+            q = mk(br, old(az, 3), page=pg); ref = json.loads(store(q, 'kanpe-world-v1')); q.context.close(); now = json.loads(store(p, 'kanpe-world-v1'))   # 都市のページは、開くだけで今いる場所を書く。紙が出ない人と同じ中身かで見る
+            chk('B3 %s: 世界地図の記録は、紙が出ない人とまったく同じ(行った所・終わった所も残る)' % n, now == ref and all(now['seen'].get(k) for k in WORLD['seen']) and now['cleared'].get('haneda') == 1, (now, ref))
             chk('C2 %s: 答え直すまで Microsoft へは送らない' % n, not p.evaluate("()=>__T.voiceAzureOn()"))
             if az and 'london' in pg: shot(p, 'old-390')
             press(p, '声を使って遊ぶ'); press(p, '送ってOK' if az else '送らない'); p.wait_for_timeout(500)
