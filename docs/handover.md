@@ -16,6 +16,12 @@
 - 恒常テスト：`test_seafix1224.py`（実ブラウザ。390px の写真も出す）。
 - 未確認：Android 実機（連打の手ごたえ・波の音の聞こえ方）。
 
+## 今回（12/24・出来事の直し2点：カールが選択肢に隠れる／傘の話題が屋内で出る）
+- 報告書：`docs/pm/deliverables/events1224-fix-report-v1.md`・写真 `events1224-fix-shots/`。
+- カール：選択肢の高さぶん床と背景を上げた（`carl.js` の `carlLift`）。頭の大きさの決まりは同じ。
+- 知らない人の話題：場面の背景の絵で場所を分け（`enc1224_data.py`、319枚・屋外/建物の中/空港や乗り物の中・夜12枚）、場所に合う話題だけ出す。新しい背景を足したら `PLACE` に1行足すとよい（足さなくてもファイル名の決まりで分ける）。
+- 恒常テスト：`test_enc1223.py` P1〜P12・`tests/enc1224_places.js`・`test_enc1223_shots.py`。
+
 ## 今回（12/23・ドーハ本番テストで止まっていた6件）
 - 報告書：`docs/pm/deliverables/doha6-1223-report-v1.md`・絵の依頼リスト `doha6-1223-art-requests.md`・人物の大きさの見本 `doha6-1223-size-sample-3people.jpg`。
 - main 入り：知らない人の横向き歩き登場（walkin1222）／ドーハの途中の相づちから硬い4語を外す（`ack1223_data.py`・`test_ack1223.py`。審査官・税関・夜のフロントは残す）。

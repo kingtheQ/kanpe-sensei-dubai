@@ -39,8 +39,15 @@ var ENC=(function(){
  function legsN(){try{return ((TRIP.state()||{}).legs||[]).length|0}catch(e){return 0}}
  function tripChk(){var n=legsN();if(n<mem.nl){mem.ut=[];mem.fu=[];mem.fr={}}mem.nl=n}
  /* 話題: この旅でまだ出ていない話題から。すぐ前と同じ種類(聞く・ほめる・変・怪しい・雑談)は続けない。全部出たら(2周目以降)最近の8つだけ避けて数え直す */
- function topicPick(){var r=D.tp.filter(function(t){return mem.ut.indexOf(t.k)<0});
-  if(!r.length){mem.ut=mem.ut.slice(-8);r=D.tp.filter(function(t){return mem.ut.indexOf(t.k)<0})}
+ /* 2026-12-24(キング「直して」): 話題は、出会った場所(場面が借りる背景の絵)に合うものだけ。out=屋外・in=建物の中・tr=空港や駅・乗り物の中。
+    夜の絵では、昼の日ざしが前提の話題(自撮りがまぶしい・サングラス・雲・雨と傘・今夜の夕日)を出さない。表は enc1224_data.py */
+ function placeOf(v){var o={t:'in',n:0,bg:''};try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null}),c=a&&ART[a],bg=(c&&c.bg)||'';o.bg=bg;var P=D.pl||{},t=(P.pl||{})[bg];
+   if(!t)(P.re||[]).some(function(r){if(new RegExp(r[0]).test(bg)){t=r[1];return true}return false});o.t=t||'in';o.n=(P.nt||[]).indexOf(bg)>=0?1:0}catch(e){}return o}
+ function fits(t,pc){if(!pc)return true;if(t.at&&t.at.indexOf(pc.t)<0)return false;if(t.day&&pc.n)return false;return true}
+ function topicPick(pc){var ok=D.tp.filter(function(t){return fits(t,pc)});if(!ok.length)ok=D.tp;
+  var r=ok.filter(function(t){return mem.ut.indexOf(t.k)<0});
+  if(!r.length){mem.ut=mem.ut.slice(-8);r=ok.filter(function(t){return mem.ut.indexOf(t.k)<0})}
+  if(!r.length)r=ok;
   var r2=r.filter(function(t){return t.kind!==mem.lk});return rnd(r2.length?r2:r)}
  /* 言い回し(声かけ・締めなど): 最近使った番号を避ける(表の数の半分まで覚える) */
  function phr(k,a){var used=mem.ro[k]||[],keep=Math.max(1,Math.min(12,Math.floor(a.length/2))),c=[];for(var i=0;i<a.length;i++)if(used.indexOf(i)<0)c.push(i);
@@ -93,7 +100,8 @@ var ENC=(function(){
   var bg=(DLG[B.v]&&DLG[B.v].bg)||'room';
   mem.ln=N.k;sv();
   var dS=dl('Traveler',sp,bg,L);if(wk)dS.wk1222={k:'walk',who:wk,alt:A.png,ahd:A.hd,aw:A.w};
-  return begin('enc_st',dS,B,{art:B.v,png:A.png,hd:A.hd,w:A.w,sp:sp,sw:90},dest,{kind:'st',nat:N.k,g:g,sp:sp,png:A.png,wk:wk||'',topic:force&&force.topic||''})}
+  var pc=placeOf(B.v);if(force&&force.pl){pc.t=force.pl;pc.n=force.nt?1:0}   /* force.pl: 恒常テストが場所を決めて起こす */
+  return begin('enc_st',dS,B,{art:B.v,png:A.png,hd:A.hd,w:A.w,sp:sp,sw:90},dest,{kind:'st',nat:N.k,g:g,sp:sp,png:A.png,wk:wk||'',topic:force&&force.topic||'',pl:pc.t,nt:pc.n,bg:pc.bg})}
  /* 「英語できる?」の答え・話題の答えを選んだとき(evPick の前に呼ぶ): このあとの番を組み立てる */
  function branch(S,T,o){
   if(!S||!S.d||!S.d.enc1220||!CUR)return;
@@ -102,7 +110,7 @@ var ENC=(function(){
   if(S.vid==='enc_st'&&!T.lv2&&T.opts&&T.opts.some(function(x){return x.k==='no'})){
    T.lv2=1;S.turns.length=i+1;CUR.level=o.k;
    if(o.k==='no')return;   /* 話せない: 相手は「わかった」と言って、何も聞いてこない(o.rep だけ言って終わる) */
-   var tp=CUR.info.topic?D.tp.filter(function(x){return x.k===CUR.info.topic})[0]:null;tp=tp||topicPick();CUR.topic=tp.k;
+   var tp=CUR.info.topic?D.tp.filter(function(x){return x.k===CUR.info.topic})[0]:null;tp=tp||topicPick({t:CUR.info.pl||'in',n:CUR.info.nt||0});CUR.topic=tp.k;
    mem.lt.push(tp.k);mem.lt=mem.lt.slice(-8);if(mem.ut.indexOf(tp.k)<0)mem.ut.push(tp.k);mem.lk=tp.kind;sv();
    var N=D.nat.filter(function(n){return n.k===CUR.info.nat})[0],q=o.k==='lit'?tp.lit:tp.can;
    if(o.k==='can'&&N&&N.fr&&tp.kind!=='shady'&&Math.random()<.6)q=phr('in',D.intro).replace('%s',N.fr)+' '+q;   /* 普通の長めの文: ときどき自己紹介から */
@@ -151,4 +159,4 @@ var ENC=(function(){
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){try{if(G.evCont&&G.evCont.enc1220){G.evCont=null;CUR=null}}catch(e){}return sm0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(T,o){try{if(G.phase==='opts')branch(G.scene,T,o)}catch(e){}return ep0.apply(this,arguments)}}}
  return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,baseOf:baseOf,artOk:artOk,star:star,natList:natList,friendList:friendList,
-  cur:function(){return CUR},msg:function(){return MSG},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem=M0();sv()},reunion:reunion,topicPick:topicPick,tripChk:tripChk,_D:function(){return D}}})();
+  cur:function(){return CUR},msg:function(){return MSG},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem=M0();sv()},reunion:reunion,topicPick:topicPick,placeOf:placeOf,fits:fits,tripChk:tripChk,_D:function(){return D}}})();

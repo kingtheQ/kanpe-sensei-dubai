@@ -132,6 +132,41 @@ for h, L in E.CITY_ASK.items():
 ok(all(city_of.get(x['ask'], x['c']) == x['c'] for L in FRS.values() for x in L), 'G7 都市の問いは、その都市にいるときだけ')
 for h, L in S['ca'].items():
     ok(len(set(L)) == len(L) and sum(1 for q in L if city_of.get(q) == h) == len(E.CITY_ASK[h]), 'G8 %s: 何人の友達に会っても同じ問いは出ない・都市の問いは使い切る' % h, L)
+# ---- 場所に合う話題(2026-12-24 キング「直して」: シドニー空港の屋内で「傘に入って」が出た) ----
+import enc1224_data as PL
+ART_DIR = os.path.join(ROOT, 'tour', 'assets', 'art')
+ok(all(os.path.isfile(os.path.join(ART_DIR, b)) for b in PL.PLACE), 'P1 場所の表(%d枚)の絵は、ぜんぶ実在する' % len(PL.PLACE), [b for b in PL.PLACE if not os.path.isfile(os.path.join(ART_DIR, b))][:5])
+ok(set(PL.NIGHT) <= set(PL.PLACE) and set(PL.OUT_ONLY + PL.OUT_IN + PL.IN_TR + PL.DAY_ONLY) <= set(t['k'] for t in TP), 'P2 夜の絵・場所の条件の話題は、どれも表にある')
+ok(all(PL.PLACE[b] == 'tr' for b in PL.PLACE if re.search(r'(arrival|departure|gate|security|immig|baggage|checkin|cabin|lounge)', b) and 'airport-taxi' not in b and 'palace-gate' not in b),
+   'P3 到着・出発・ゲート・保安・入国・荷物・チェックイン・機内・ラウンジの絵は、空港の中(tr)', [b for b in PL.PLACE if re.search(r'(arrival|departure|gate|security|immig|baggage|checkin|cabin|lounge)', b) and PL.PLACE[b] != 'tr'])
+for ty in ('out', 'in', 'tr'):
+    for nt in (0, 1):
+        av = [t for t in TP if ty in t['at'] and not (nt and t['day'])]
+        kk = collections.Counter(t['kind'] for t in av)
+        ok(len(av) >= worst and all(kk[k] >= 5 for k in ('ask', 'nice', 'odd', 'shady')), 'P4 %s%s で出せる話題は%d種(1周の上限%d回以上・聞く/ほめる/変/怪しいが5種以上ずつ)' % (ty, '・夜' if nt else '', len(av), worst), dict(kk))
+P5X = ('parrot', 'tour_flag')   # 鳥は朝ホテルの窓から逃げた話・傘はガイドの目じるし(どちらも、いまここの空や雨の話ではない)
+ok(all(t['at'] == ['out'] for t in TP if t['k'] not in P5X and re.search(r'\b(rain|umbrella|cloud|bird|duck|grass|park|sun is so bright|wind)\b', t['can'], re.I)), 'P5 雨・傘・雲・鳥・アヒル・芝生・公園・日ざし・風が前提の話題は、屋外だけ',
+   [t['k'] for t in TP if t['k'] not in P5X and re.search(r'\b(rain|umbrella|cloud|bird|duck|grass|park|sun is so bright|wind)\b', t['can'], re.I) and t['at'] != ['out']])
+ok(all('tr' not in t['at'] for t in TP if re.search(r'(in front of this|menu|What are you eating|fruit|tour group|bracelet|tickets right here|balloon)', t['can'])), 'P6 写真スポット・メニュー・食べ物・果物・ツアーの旗・腕輪・ダフ屋・風船は、空港や乗り物の中では出さない')
+ok(all(t['at'] == ['in', 'tr'] for t in TP if re.search(r'(in here\?|Wi-Fi password for this place)', t['can'])), 'P7 「この中で」「この場所の Wi-Fi」は屋内だけ')
+fits = dict(((k, a, n), v) for k, a, n, v in S['fits'])
+ok(fits == {('umbrella', 'tr', 0): False, ('umbrella', 'in', 0): False, ('umbrella', 'out', 0): True, ('umbrella', 'out', 1): False, ('hat', 'tr', 1): True, ('wifi', 'out', 0): False}, 'P8 ゲームの中の判定: 傘は屋外の昼だけ・帽子はどこでも・Wi-Fi は屋外で出ない', S['fits'])
+AT = S['at']
+for key, L in S['pl'].items():
+    ty, nt = key.split('-')[0], key.endswith('night')
+    bad = [k for k in L if ty not in AT[k][0] or (nt and AT[k][1])]
+    ok(len(L) == worst and len(set(L)) == len(L) and not bad, 'P9 %s で1周(%d回)起こしても、場所に合う話題だけ・同じ話題なし' % (key, worst), (bad, [k for k, n in collections.Counter(L).items() if n > 1]))
+ok(all(x.get('pl') in ('out', 'in', 'tr') and (x['pl'] in AT[x['tp']][0]) and not (x.get('nt') and AT[x['tp']][1]) for x in ST), 'P10 ふつうの1周でも、出た話題はその場面の場所に合う', [(x.get('bg'), x['tp']) for x in ST if x.get('pl') not in AT[x['tp']][0]][:4])
+r2 = subprocess.run(['node', os.path.join(HERE, 'enc1224_places.js'), ROOT], capture_output=True, text=True, timeout=600)
+PG = json.loads(r2.stdout.strip().splitlines()[-1]) if r2.returncode == 0 and r2.stdout.strip() else {}
+ok(len(PG) >= 14 and all(not v['errs'] and v['c'] for v in PG.values()), 'P11 全%dページで、知らない人の場面が借りられる絵を集められた' % len(PG), dict((k, v['errs']) for k, v in PG.items() if v['errs'] or not v['c']))
+ALLBG = set(bg for v in PG.values() for _, _, bg, _, _ in (v['c'] or []))
+pm = sorted(set((k, bg, t) for k, v in PG.items() for _, _, bg, t, n in (v['c'] or []) if bg in PL.PLACE and (PL.PLACE[bg] != t or bool(n) != (bg in PL.NIGHT))))
+ok(not pm, 'P12 借りられる絵(%d枚)の場所は、ゲームの中の判定と1枚ずつ見て分けた表が同じ' % len(ALLBG), pm[:6])
+nl = sorted(ALLBG - set(PL.PLACE))
+print('INFO 表にない新しい絵(ファイル名の決まりで分けた。enc1224_data.PLACE に足すとよい): %d枚 %s' % (len(nl), nl[:10]))   # 別の作業が絵を足しても落ちないように、ここは知らせだけ
+PC = collections.Counter(t for v in PG.values() for _, _, bg, t, _ in (v['c'] or []))
+print('INFO 借りられる場面の場所:', dict(PC))
 print('\n話題の内訳:', dict(K), '合計', len(TP))
 print('国:', ' '.join('%s(%s)' % (n['ja'], len(n['voices'])) for n in E.NAT))
 print('\n' + ('ALL OK' if not fails else 'NG %d' % len(fails)))
