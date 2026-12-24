@@ -42,7 +42,8 @@ def page(ctx, base, url, sd, tour=None, extra='', keep196=False):
         json.dumps(json.dumps(sd)), json.dumps(json.dumps(tour or {'seen': {}, 'ticket': sd.get('tk') or 'star'})))
     # keep196: ページを開き直しても「断られた回数」を残す(2026-12-22: 搭乗ゲートは world/?map=1 を開き直して入るため。最初の1回だけ消す)
     q.add_init_script(js + (";if(!sessionStorage.getItem('sr1222')){sessionStorage.setItem('sr1222','1');localStorage.removeItem('kanpe-stay196-v1')};" if keep196 else ";localStorage.removeItem('kanpe-stay196-v1');") + extra); q.goto(base + url); q.wait_for_timeout(1300); return q
-OVT = "()=>{var o=document.querySelector('.sr-ov');return o?{staff:(o.querySelector('.sr-staff')||{}).textContent,lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):null,pic:!!o.querySelector('.sr-pic img,.sr-pic canvas'),all:o.innerText}:null}"
+# 合いの手(.sr-aizu・2026-12-25)は日本語なので、英語だけを確かめる all からは外す(中身は test_aizu1225.py が見る)
+OVT = "()=>{var o=document.querySelector('.sr-ov');if(o)o.querySelectorAll('.sr-aizu').forEach(function(a){a.style.display='none'});return o?{staff:(o.querySelector('.sr-staff')||{}).textContent,lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):null,pic:!!o.querySelector('.sr-pic img,.sr-pic canvas'),all:o.innerText}:null}"
 def ov(q): return q.evaluate(OVT)
 def dep(q):
     # タスク198: タブは廃止。地図の「出発」の最初のスポットを押す(鍵の日は 196 の断る場面)
