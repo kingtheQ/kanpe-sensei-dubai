@@ -108,6 +108,7 @@ with sync_playwright() as pw:
     shot(p, 'new-390-top')
     chk('A2 「声を使って遊ぶ」で2の選択が出る', press(p, '声を使って遊ぶ') and lines(p) == TEXT + Q1 + Q2 + LAST, lines(p))
     p.wait_for_timeout(200); shot(p, 'new-390-choice'); chk('A3 選ぶまでは何も残らない', voice(p) is None or voice(p).get('consent') is None)
+    f = p.evaluate(FIT); chk('H0 はじめての人の画面(賢者の広間)でも、台詞の箱などに隠れず4つのボタンが押せる', f['over'] <= 0 and len(f['btn']) == 4 and all(b[1] and b[2] and b[3] and b[4] >= 44 for b in f['btn']), f)
     # ---- E 送らない → ブラウザの音声認識が聞き取る ----
     press(p, '送らない'); p.wait_for_timeout(300)
     chk('E1 「送らない」が残り、紙が閉じる', shown(p) == 0 and voice(p)['consent']['az'] is False and voice(p)['consent']['ver'] == 3 and p.evaluate("()=>__T.PREF.silent") == 0, voice(p))
@@ -182,6 +183,8 @@ with sync_playwright() as pw:
         p = mk(br, old(True), vp=(w, h), page='tour/london/index.html'); shot(p, 'size-%dx%d-1top' % (w, h)); press(p, '声を使って遊ぶ'); p.wait_for_timeout(250); shot(p, 'size-%dx%d-2choice' % (w, h))
         f = p.evaluate(FIT); chk('H1 %dx%d: 横にはみ出さない・紙は画面の中' % (w, h), f['over'] <= 0 and f['doc'] <= 0 and min(f['l'], f['r'], f['t'], f['b']) >= 0, f)
         chk('H2 %dx%d: 4つのボタンは、文字が切れず、押せて、高さ44px以上' % (w, h), len(f['btn']) == 4 and all(b[1] and b[2] and b[3] and b[4] >= 44 for b in f['btn']), f['btn']); p.context.close()
+        p = mk(br, vp=(w, h)); p.evaluate("()=>__T.oathGo()"); p.wait_for_function("()=>!!document.querySelector('.cs1224')"); press(p, '声を使って遊ぶ'); p.wait_for_timeout(250); shot(p, 'first-%dx%d' % (w, h)); f = p.evaluate(FIT)
+        chk('H3 %dx%d: はじめての人の画面でも同じ(台詞の箱に隠れない)' % (w, h), f['over'] <= 0 and len(f['btn']) == 4 and all(b[1] and b[2] and b[3] and b[4] >= 44 for b in f['btn']), f); p.context.close()
     br.close()
 srv.shutdown()
 print('\n%d 件中 %d 件 OK' % (cnt[0], cnt[0] - len(bad)))
