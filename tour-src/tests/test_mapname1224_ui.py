@@ -35,11 +35,11 @@ with sync_playwright() as pw:
             nl = legs(tk, c); here, v = look(br, tk, c, nl, name='n-%s-%s' % (tk, c) if tk == 'star' or c in ('DOH', 'HNL') else '')
             chk('W1 %s %s: 着く前の地図の上に「%s／いまは %s」・全部鍵・丸に重ならない' % (tk, c, JP[c], JP[here]), v['on'] and v['t'] == [JP[c], '✈ いまは ' + JP[here]] and v['inside'] and v['wx'] and v['hit'] == 0 and v['lab'] == 0 and v['open'] == 0 and v['n'] > 8 and '到着' not in v['h'] and JP[c] in v['h'] and v['wide'] and v['pe'] == 'none', {k: v[k] for k in v if k != 'names'})
             if c in NAMES and tk == 'star': chk('W6 %s: 寄り道の名前は「%s」・札は地図の中' % (c, NAMES[c][1]), [NAMES[c][1], True] in v['names'], v['names'])
-    for c in ('DOH', 'JFK', 'HNL', 'BKK'):
+    for c in C:
         here, v = look(br, 'star', c, legs('star', c), 320, 568, 'n-320-%s' % c)
-        chk('W5 320px %s: 札が地図の中に入る・丸に重ならない' % c, v['on'] and v['inside'] and v['hit'] == 0 and v['wide'], {k: v[k] for k in v if k != 'names'})
+        chk('W5 320px %s: 札が地図の中に入る・丸にも名前にも重ならない' % c, v['on'] and v['t'][0] == JP[c] and v['inside'] and v['wx'] and v['hit'] == 0 and v['lab'] == 0 and v['wide'], {k: v[k] for k in v if k != 'names'})
     for tk, c in (('star', 'DOH'), ('ow', 'DOH'), ('ow', 'HNL'), ('star', 'BKK')):
-        _, v = look(br, tk, c, legs(tk, c) + 1); chk('W3 %s %s: 着いたら札は消える・題は「%sに到着」・入れる場所がある' % (tk, c, JP[c]), not v['on'] and v['h'].startswith(JP[c] + 'に到着') and v['open'] > 0, {k: v[k] for k in v if k != 'names'})
+        _, v = look(br, tk, c, len(L[tk]) - 1 - L[tk][::-1].index(c)); chk('W3 %s %s: 着いたら札は消える・題は「%sに到着」・入れる場所がある' % (tk, c, JP[c]), not v['on'] and v['h'].startswith(JP[c] + 'に到着') and v['open'] > 0, {k: v[k] for k in v if k != 'names'})
     _, v = look(br, 'star', 'DOH', 3); chk('W4 もう出た都市(ドーハ)の地図には出ない', not v['on'], v['t']); br.close()
 srv.shutdown()
 chk('ページのエラーなし', not errs, errs[:4])
