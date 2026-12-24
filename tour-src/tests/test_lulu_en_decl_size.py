@@ -100,7 +100,7 @@ def drive(p, sec=60, until=None):
         if until and until(p, seen): break
         p.evaluate("()=>{if(__T.G.phase==='desk'){var d=document.querySelector('#panel .dq');if(d)d.click()}}")
         p.evaluate("()=>{if(__T.G.phase==='pick'){var d=document.querySelector('.tkc-star');if(d)d.click()}}")
-        p.evaluate("""()=>{[...document.querySelectorAll('#panel .btn')].forEach(b=>{if(b.offsetParent&&!b.disabled&&(b.textContent==='送らない'||b.classList.contains('go')))b.click()})}""")
+        p.evaluate("""()=>{[...document.querySelectorAll('#panel .btn')].forEach(b=>{if(b.offsetParent&&!b.disabled&&(/^(送らない|声を使って遊ぶ)$/.test(b.textContent)||b.classList.contains('go')))b.click()})}""")
     return seen
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 BASE_CSS = int(re.search(r'\.cue \.w\{font-weight:800;font-size:(\d+)px', open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()).group(1))

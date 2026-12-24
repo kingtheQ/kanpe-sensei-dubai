@@ -1,7 +1,7 @@
 import sys, json, time
 import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from play import *
-PREF=['GO！','送ってOK','送らない','これでOK','This is OK']
+PREF=['GO！','送ってOK','送らない','声を使って遊ぶ','これでOK','This is OK']
 BATTLE="""()=>{var ch=[].slice.call(document.querySelectorAll('.choices .ch'));if(!ch.length)return null;window.__MAP=window.__MAP||{};
  var en=(document.querySelector('.prompt .en')||{}).textContent;var good=ch.filter(function(x){return x.classList.contains('good')})[0];
  if(good){window.__MAP[en]=good.textContent;return 'learn'}

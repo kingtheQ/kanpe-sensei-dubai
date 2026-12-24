@@ -131,7 +131,7 @@ def run_route(pw, name, d, relay_on, consent_btn, sr, az, token_ok, phase_says=N
         if v and v != 'bad' and v.get('trips') and v['trips'][0].get('start'): return True
         txt = p.evaluate("()=>document.getElementById('panel').innerText")
         if '発音をチェックしてみよう' in txt: seen_consent = True
-        for t in ([consent_btn] if '発音をチェックしてみよう' in txt and consent_btn else []) + ['GO！', 'GO!']:
+        for t in (['声を使って遊ぶ', consent_btn] if '発音をチェックしてみよう' in txt and consent_btn else []) + ['GO！', 'GO!']:
             r = click_text(p, [t])
             if r: clicked.append(r); break
         return False

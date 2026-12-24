@@ -3,7 +3,7 @@
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
    build.py が /*RELAY_URL*/'' の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
-var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=2;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
+var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=3;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
 var RELAY_URL=/*RELAY_URL*/'';
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
@@ -18,8 +18,11 @@ function vLoad(){
  return v}
 function vSave(v){try{localStorage.setItem(VOICEKEY,JSON.stringify(v))}catch(e){}}
 function voiceRelayOn(){return /^https:\/\//.test(RELAY_URL)}
-/* 同意の版(ver): 1=冒頭と終わりの宣言の2回／2=宣言2回＋窓口の読み返し(タスク024)。送ってよいと答えた人が古い版(ver<2)のままなら、新しい文面で取り直すまで送らない(null=まだ聞いていない)。送らないと答えた人は、そのまま「送らない」 */
-function voiceConsent(){var c=vLoad().consent;if(!c)return null;if(c.az===true&&(c.ver||1)<CONSENT_VER)return null;return c.az}
+/* 同意の版(ver): 1=冒頭と終わりの宣言の2回／2=宣言2回＋窓口の読み返し(タスク024)／3=声と文字の行き先を全部書いた文(2026-12-24 キング)。
+   3より前の答えは「まだ聞いていない」と同じ扱い(null)。前の答えは違う説明への答えなので、答えた人にも新しい文を1回だけ出す。聞き直すまで Microsoft へは送らない */
+function voiceConsent(){var c=vLoad().consent;if(!c||(c.ver||1)<CONSENT_VER)return null;return c.az}
+/* 前の文に答えたことがあって、新しい文をまだ見ていない人(ページを開いたときに1回だけ出す) */
+function voiceOldAnswer(){var c=vLoad().consent;return !!c&&(c.ver||1)<CONSENT_VER}
 function voiceNeedConsent(){return voiceRelayOn()&&voiceConsent()===null}      /* 中継がなければ、送る先がないので聞かない */
 function voiceAzureOn(){return voiceRelayOn()&&voiceConsent()===true}
 function voiceSetConsent(b){var v=vLoad();v.consent={az:!!b,at:Date.now(),ver:CONSENT_VER};vSave(v)}
@@ -162,24 +165,81 @@ function voiceAgg(segs){
  if(!raw.length)return null;
  return {tot:Math.round(S[0]/tw),acc:Math.round(S[1]/tw),flu:Math.round(S[2]/tw),cmp:Math.round(S[3]/tw),sg:raw}}
 
-/* ---- 同意の1枚(ゲーム内の紙)。ボタンは同じ大きさ。ここだけ日本語(013 3-4) ---- */
-function consentCard(done){
- clearPanel();G.phase='consent';
- var card=el('div','vcons');card.appendChild(el('div','vh','発音をチェックしてみよう！'));
- card.appendChild(el('p','','はじめに発音を聞かせてね。旅のおわりに、どれだけ言えるようになったかを並べて見られるよ。判定は Microsoft のサービスがします。声を送るのは、旅のはじめとおわりの宣言の2回だけ。くらべるための声は、この端末の中だけに置きます(せっていで消せます)。'));
- panel.appendChild(card);
- var row=el('div','row cuerow'),ok=el('button','btn sub','送ってOK'),no=el('button','btn sub','送らない'),used=false;
- [ok,no].forEach(function(b){b.type='button'});
- function pick(v){if(used)return;used=true;voiceSetConsent(v);done()}
- ok.addEventListener('click',function(){pick(true)});no.addEventListener('click',function(){pick(false)});
- row.appendChild(ok);row.appendChild(no);panel.appendChild(row)}
+/* ---- 「こえを ださない モード」(PREF.silent)では、マイクをぜったいに開かない(2026-12-24 キング)。
+   場面ごとの分かれ道とは別の、最後の守り。音声認識は micGate1224、録音と Microsoft の聞き取りは getUserMedia の1か所で断る。
+   聞いている最中に切りかえたら、その場で止める(せっていの切りかえ → micStop1224)。 ---- */
+var MICREC1224=[],MICSTR1224=[];
+function micOff1224(){return typeof PREF!=='undefined'&&!!PREF.silent}
+function micGate1224(C){
+ if(!C)return C;
+ return function(){if(micOff1224())throw new Error('silent mode');var r=new C();MICREC1224.push(r);if(MICREC1224.length>8)MICREC1224.shift();return r}}
+function micEnd1224(st){try{st.getTracks().forEach(function(k){k.stop()})}catch(e){}}
+function micStop1224(){
+ MICREC1224.splice(0).forEach(function(r){try{r.abort()}catch(e){}});
+ MICSTR1224.splice(0).forEach(micEnd1224)}
+(function(){try{
+ var md=navigator.mediaDevices;if(!md||!md.getUserMedia||md.__g1224)return;
+ var g=md.getUserMedia.bind(md),no=function(){return new DOMException('silent mode','NotAllowedError')};
+ md.getUserMedia=function(c){
+  if(!c||!c.audio)return g(c);
+  if(micOff1224())return Promise.reject(no());
+  return g(c).then(function(st){if(micOff1224()){micEnd1224(st);throw no()}MICSTR1224.push(st);if(MICSTR1224.length>8)MICSTR1224.shift();return st})};
+ md.__g1224=1}catch(e){}})();
+
+/* ---- 同意の1枚(ゲーム内の紙。画面いっぱい)。文はキングが全文を確認したもの(2026-12-25「同意文v2をWeb版のmainに入れてください」)。
+   正本: docs/pm/deliverables/consent1224-report-v1.md。ここだけ日本語(013 3-4)。
+   o.end=旅の終わり: 2(宣言の声)だけ聞く。ただし「こえを ださない モード」の人には1から聞く。o.host=紙を置く所(なければ場面の下の枠) ---- */
+function recogName1224(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Safari\//.test(u)&&!/Chrome|Chromium|Android|Edg/.test(u))?'Apple':'Google'}   /* 音声認識の送り先は、Chrome は Google・Safari は Apple */
+var CONSENT1224={h:'発音をチェックしてみよう！',lead:'はじめに発音を聞かせてね。旅のおわりに、どれだけ言えるようになったかを並べて見られるよ。',
+ v:['声の行き先',['ふだんの発音：文字にするために、Googleへ送ります。','旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります。送るかどうかは下で選べます。','水晶の録音：このスマホの中だけに置きます。']],
+ t:['文字の行き先',['店員やルルの台詞、AIの返事、友だちの手紙：声を作るために、Microsoftへ送ります。','カフェの自由な会話：話したことを文字にして、AIへ送ります。会話の相手もAIです。','友だちの手紙：AIが書きます。遊んだ記録の数と、つまずいた英文を2つまで送ります。']],
+ s:'「こえを ださない モード」では、マイクの声はどこへも送りません。台詞と手紙の文字は送ります。',
+ q1:'遊び方をえらんでね',a1:['声を使って遊ぶ','こえを ださない モード'],q2:'宣言の声を、Microsoftへ送りますか？',a2:['送ってOK','送らない'],
+ n2:'送らないときは、ふだんの発音と同じGoogleが聞き取ります。',last:'あとから、せっていで変えられます。'};
+function consentCard(done,o){
+ o=o||{};if(!o.host){clearPanel();G.phase='consent'}
+ var C=CONSENT1224,rn=recogName1224(),used=false,full=!o.end||PREF.silent;
+ function tx(s){return s.replace('Google',rn)}
+ var sh=el('div','cs1224'),card=el('div','vcons');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',C.h);card.tabIndex=-1;sh.appendChild(card);
+ card.appendChild(el('div','vh',C.h));card.appendChild(el('p','',C.lead));
+ [C.v,C.t].forEach(function(g){card.appendChild(el('div','csh','【'+g[0]+'】'));var u=el('ul','');g[1].forEach(function(x){u.appendChild(el('li','',tx(x)))});card.appendChild(u)});
+ card.appendChild(el('p','',C.s));
+ function ask(n,q,a,fn){
+  var box=el('div','csq');box.appendChild(el('div','csh',(full?n+'. ':'')+q));
+  var row=el('div','csr'),bs=a.map(function(t,i){var b=el('button','btn sub',t);b.type='button';b.setAttribute('aria-pressed','false');
+   b.addEventListener('click',function(){if(used)return;bs.forEach(function(x,j){x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i?'true':'false')});fn(i)});row.appendChild(b);return b});
+  box.appendChild(row);card.insertBefore(box,last);return box}
+ function fin(silent,az){
+  if(used)return;used=true;
+  if(silent!==null&&!!PREF.silent!==silent){PREF.silent=silent?1:0;prefSave();prefApply();if(silent)micStop1224()}
+  voiceSetConsent(az);if(o.host)sh.remove();done()}
+ var last=el('p','cslast',C.last),b2=null;card.appendChild(last);
+ function two(sil){
+  if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',tx(C.n2)));
+  if(full)try{b2.scrollIntoView({block:'end'});b2.querySelector('button').focus({preventScroll:true})}catch(e){}}
+ if(full)ask(1,C.q1,C.a1,function(i){if(i===1)fin(true,false);else two(false)});   /* こえを ださない: マイクを使わないので2は聞かない(送らないで残す) */
+ else two(null);
+ (o.host||panel).appendChild(sh);try{card.focus({preventScroll:true})}catch(e){}}
+/* すでに答えた人へ: ページを開いたとき、旅の続き(朝の1枚など)より先に1回だけ。旅の記録にはさわらない */
+function voiceNotice1224(go){
+ if(window.__CHK||!voiceRelayOn()||!voiceOldAnswer()){go();return}
+ consentCard(go,{host:document.body})}
+try{(function(){var en=TRIP.enter;TRIP.enter=function(cb,page){voiceNotice1224(function(){en.call(TRIP,cb,page)})}})()}catch(e){}
+
+/* ---- はじめて自由な会話をする前の一言(AIの相手だと知らせる)。「はなす」を選んだら、次からは出さない ---- */
+function aiNoteDue1224(){return voiceRelayOn()&&!vLoad().ai}
+function aiNote1224(yes,no){
+ clearPanel();var used=false,card=el('div','vcons');card.appendChild(el('p','','ここから先の相手はAIです。話したことは文字にしてAIへ送り、返事の声はMicrosoftのサービスが作ります。名前や住所は話さないでね。'));panel.appendChild(card);
+ var row=el('div','row cuerow');
+ [['はなす',function(){var v=vLoad();v.ai=Date.now();vSave(v);yes()}],['やめておく',no]].forEach(function(x){var b=el('button','btn sub',x[0]);b.type='button';b.addEventListener('click',function(){if(used)return;used=true;clearPanel();x[1]()});row.appendChild(b)});
+ panel.appendChild(row)}
 
 /* ---- せってい: 「こえの おくりさき」(切り替え・記録を消す) ---- */
 function voiceSetSection(b){
  var s=sSec('こえの おくりさき');
  if(voiceRelayOn()){
   var r=el('div','stg'),tx=el('div','tx');tx.appendChild(el('div','tt','声をMicrosoftに送る'));
-  tx.appendChild(el('div','dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。ほかの場面の声は送りません'));
+  tx.appendChild(el('div','dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときは、ふだんの発音と同じ'+recogName1224()+'が聞き取ります'));
   var tg=el('button','tgl');tg.type='button';tg.setAttribute('aria-label','声をMicrosoftに送る');tg.setAttribute('aria-pressed',voiceConsent()===true?'true':'false');
   tg.addEventListener('click',function(){var nv=voiceConsent()!==true;voiceSetConsent(nv);tg.setAttribute('aria-pressed',nv?'true':'false')});
   r.appendChild(tx);r.appendChild(tg);s.appendChild(r)}

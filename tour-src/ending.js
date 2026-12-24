@@ -152,7 +152,7 @@ function e1(){
   if(TRIP.exists()&&TRIP.state().days.length){Snd.fx('page');dayPages(after)}else after()})}
 /* 同意が まだなら ここで一度だけ聞く(中継があるときだけ)。そのあと、宣言文をもう一度読む */
 function e2(){
- if(voiceNeedConsent()){applyCtx(endCtx('lulu','Lulu'));setMsgInstant('King, one question first.','Lulu');consentCard(function(){clearPanel();e2b()});return}
+ if(voiceNeedConsent()){applyCtx(endCtx('lulu','Lulu'));setMsgInstant('King, one question first.','Lulu');consentCard(function(){clearPanel();e2b()},{end:1});return}
  e2b()}
 function e2b(){
  var S=G.scene;

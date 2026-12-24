@@ -1229,16 +1229,17 @@ function showCue(){
  panel.appendChild(card);var stat=el('div','stat','');panel.appendChild(stat);
  var row=el('div','row');var demo=el('button','btn sub','おてほん');demo.type='button';row.appendChild(demo);
  demo.addEventListener('click',function(){if(set.vmode==='mic'&&G.rec){try{G.rec.abort()}catch(e){}G.rec=null}say(cueText(T.cue),.8,1,gd(function(){later(400,function(){if(set.vmode==='mic'&&act.isConnected&&!act.disabled&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist'))act.click()})}))});
- var act=el('button','btn',set.vmode==='mic'?'🎤 もういちど':'おして よむ');act.type='button';row.appendChild(act);panel.appendChild(row);
+ var act=el('button','btn',set.vmode==='mic'&&!silent1225()?'🎤 もういちど':'おして よむ');act.type='button';row.appendChild(act);panel.appendChild(row);
  setupAction(act,stat,toks,spans,T);
  if(!G.camp)addHelp(T);
  fitCue(card);
 }
 function syl(w){return Math.max(1,(w.match(/[aeiouy]+/gi)||[]).length)}
+function silent1225(){try{var p=JSON.parse(localStorage.getItem('kd_prefs_v1')||'null');return !!(p&&p.silent)}catch(e){return false}}
 function setupAction(act,stat,toks,spans,T){
  var sy=toks.map(function(k){return syl(k.txt.replace(/[^A-Za-z']/g,''))}),tot=sy.reduce(function(a,b){return a+b},0),Tm=tot*0.26+0.7;
  var cum=[0];sy.forEach(function(n,i){cum.push(cum[i]+n)});
- if(set.vmode==='mic'){
+ if(set.vmode==='mic'&&!silent1225()){   /* 世界一周編の「こえを ださない モード」のときは、マイクを使わず長押しで進む(2026-12-25 キング) */
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   act.addEventListener('click',function(){
    initAudio();if(!SR){stat.className='stat ng';stat.textContent='この端末は声の認識が使えません。長押しにもどします';set.vmode='hold';return}

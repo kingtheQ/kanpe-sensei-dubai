@@ -59,18 +59,18 @@ def run_card(pw, name, d, consent):
     res['card_shown'] = '発音をチェックしてみよう' in txt
     res['card_text'] = txt[:400] if res['card_shown'] else ''
     if res['card_shown']:
-        T.click_text(page, ['送ってOK']); page.wait_for_timeout(300)
+        T.click_text(page, ['声を使って遊ぶ']); T.click_text(page, ['送ってOK']); page.wait_for_timeout(300)
         v = T.vstore(page); res['consent_after'] = v.get('consent') if v and v != 'bad' else None
     br.close(); srv.shutdown(); return res
 
 if __name__ == '__main__':
     d_on = T.build('on', T.RELAY)
-    ok = {'az': True, 'at': 1, 'ver': 2}
+    ok = {'az': True, 'at': 1, 'ver': 3}
     with sync_playwright() as pw:
-        R = [run(pw, 'A_yes_az', d_on, ok, True, True), run(pw, 'B_no', d_on, {'az': False, 'at': 1, 'ver': 2}, True, False),
+        R = [run(pw, 'A_yes_az', d_on, ok, True, True), run(pw, 'B_no', d_on, {'az': False, 'at': 1, 'ver': 3}, True, False),
              run(pw, 'C_yes_offline', d_on, ok, False, False)]
         R.append(run(pw, 'D_old_consent_v1', d_on, {'az': True, 'at': 1, 'ver': 1}, True, True))
         R.append(run_card(pw, 'E_old_yes_asked_again', d_on, {'az': True, 'at': 1, 'ver': 1}))
-        R.append(run_card(pw, 'F_old_no_not_asked', d_on, {'az': False, 'at': 1, 'ver': 1}))
-        R.append(run_card(pw, 'G_new_yes_not_asked', d_on, {'az': True, 'at': 1, 'ver': 2}))
+        R.append(run_card(pw, 'F_old_no_asked_again', d_on, {'az': False, 'at': 1, 'ver': 2}))
+        R.append(run_card(pw, 'G_new_yes_not_asked', d_on, {'az': True, 'at': 1, 'ver': 3}))
     print(json.dumps(R, ensure_ascii=False, indent=1))

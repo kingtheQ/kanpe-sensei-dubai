@@ -1969,10 +1969,11 @@ def citymap_patch(o, spec):
     if isinstance(spec, str): spec = {'*': spec}
     return rep(o, "function drawMapBg(){\n var cv2=", CMB_JS.replace('__SPEC__', json.dumps(spec)) + "function drawMapBg(){\n if(cityMapBg())return;\n var cv2=")
 SNOTE_OLD = '<p class="snote">音声は 保存も 送信も しません。発音の きろくは この端末の中だけに のこります。</p>'
-# タスク238(キング 2026-12-14「下の長い説明も、同じ内容を繰り返さず短くしてください」): Microsoft に送る話は上の「声をMicrosoftに送る」に書いたので、ここでは繰り返さない。
-#   ここに書くのは、上に無いことだけ: ブラウザの音声認識の送り先・端末の中に置くもの。「声は保存しません」は、宣言の声を端末に置く(116)ので書かない
-SNOTE_NEW = ('<p class="snote">マイクの声は、ブラウザの音声認識が文字にします(Chrome は Google、Safari は Apple のサーバーへ送られます)。'
-             '発音の記録と、はじめと終わりを比べる声は、この端末の中だけに置きます。</p>')
+# 2026-12-25(キング「同意文v2をWeb版のmainに入れてください」): 声と文字の行き先を全部書く(タスク238の短い説明と置きかえ)。同意の1枚(voice.js の CONSENT1224)と同じ中身。
+SNOTE_NEW = ('<p class="snote">ふだんの発音の声は、ブラウザが文字にします（ChromeはGoogle、SafariはAppleへ送られます）。'
+             '店員やルルの台詞、AIの返事、友だちの手紙の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。'
+             '自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare。使えないときはGroq）へ送ります。'
+             '発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p>')
 
 # 機内アナウンスで読んだ声(タスク048)は、その便のあいだだけ端末の中に置く(ナイロビ tour/ だけ。画面に「録音」などの言葉は出さない)
 SNOTE_TOUR = SNOTE_NEW.replace('この端末の中だけに置きます。', 'この端末の中だけに置きます。機内アナウンスで読んだ声も、その便のあいだだけ端末に置いて、便が終わると消します。')
@@ -2390,6 +2391,9 @@ def lulu_cx_patch(o):
 
 
 def common(o, tz):
+    # ---- 2026-12-25(キングの条件「こえをださないモードではマイクを使わず、声をどこへも送らない」): 音声認識を開く所を1か所の守り(voice.js の micGate1224)に通し、切りかえたらその場で止める ----
+    o = rep(o, "var SR=window.SpeechRecognition||window.webkitSpeechRecognition;", "var SR=micGate1224(window.SpeechRecognition||window.webkitSpeechRecognition);")
+    o = rep(o, "PREF[key]=PREF[key]?0:1;b.setAttribute('aria-pressed',PREF[key]?'true':'false');prefSave();", "PREF[key]=PREF[key]?0:1;b.setAttribute('aria-pressed',PREF[key]?'true':'false');prefSave();if(PREF.silent)micStop1224();")
     # ---- 2026-12-20(ニューヨークのフェリーで先に進めない件): 音声認識は「every day」を「everyday」と1語で返すことが多い。
     #      カンペの隣どうしの2語をつなげた1語が聞こえたら、2語として数える(everyday・anymore・maybe・cannot・into など)。聞こえた語がカンペにそのままあるときは分けない ----
     o = rep(o, "function analyze(tgToks,heardText){", "function splitJoined1220(tg,hd,hown){var j,i,w;for(j=hd.length-1;j>=0;j--){w=hd[j];if(tg.indexOf(w)>=0)continue;for(i=0;i+1<tg.length;i++){if(tg[i]+tg[i+1]===w){hd.splice(j,1,tg[i],tg[i+1]);hown.splice(j,1,hown[j],hown[j]);break}}}}\nfunction analyze(tgToks,heardText){")

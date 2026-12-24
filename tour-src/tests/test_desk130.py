@@ -72,7 +72,7 @@ with sync_playwright() as pw:
         if s0['vid'] == 'win_explain': exp = True
         if pf.query_selector('.tkc-star'): break
         if s0['vid'] == 'win_consent':
-            pf.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}")
+            pf.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return /^(送らない|声を使って遊ぶ)$/.test(b.textContent)}).forEach(function(b){b.click()})}")
         elif s0['ph'] in ('cue', 'cuing', 'listen'): pf.evaluate("()=>__T.onPass()")
         elif s0['ph'] == 'oathfeel': pf.evaluate("()=>{var b=document.querySelector('#panel .dq');if(b)b.click()}")
         elif pf.query_selector('.btn.go'): pf.evaluate("()=>document.querySelector('.btn.go').click()")
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
         if s['tk'] and s['done'] and i > 5: fin = True; break
         v = s['vid']
         if v == 'win_consent':
-            pf.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}")
+            pf.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return /^(送らない|声を使って遊ぶ)$/.test(b.textContent)}).forEach(function(b){b.click()})}")
         elif v == 'win_desk': pf.evaluate("()=>{var b=document.querySelector('#panel .dq');if(b)b.click()}")
         elif s['ph'] == 'opts': pf.evaluate("()=>{var b=document.querySelector('.dq');if(b)b.click()}")
         elif pf.query_selector('.btn.go'): pf.evaluate("()=>document.querySelector('.btn.go').click()")

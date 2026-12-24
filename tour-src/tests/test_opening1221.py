@@ -94,7 +94,7 @@ with sync_playwright() as pw:
             if st['mode'] == 'hdep' and not st['ov'] and not st['pk']: break
             if st['vid'] == 'win_consent' and st['ph'] == 'consent':
                 if 'consent' not in shots: shots.add('consent'); shot(pg, '%s-consent-sage' % tk)
-                pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}"); continue
+                pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return /^(送らない|声を使って遊ぶ)$/.test(b.textContent)}).forEach(function(b){b.click()})}"); continue
             if st['vid'] == 'sage_decl' and 'oath' not in shots and st['ph'] in ('cue', 'cuing', 'listen'):
                 pg.wait_for_timeout(400); g = pg.evaluate(GEOM); shots.add('oath'); shot(pg, '%s-oath-scroll' % tk)
                 chk('(3)[%s] 誓いも賢者の広間で、全画面(pt1221)・◀なし' % tk, pg.evaluate(SNAP)['pt'] and not (g['exit'] and g['exit']['vis']), g['exit'])

@@ -111,7 +111,7 @@ def opening(pg, tk, rev_log):
                     if '16/16' in set(pg.evaluate("()=>Object.keys(window.__txt)")): route_seen.add('w16'); break
         if st['done'] and st['tk'] and st['bun']: break
         if st['vid'] == 'win_consent':
-            pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}")
+            pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return /^(送らない|声を使って遊ぶ)$/.test(b.textContent)}).forEach(function(b){b.click()})}")
         elif st['ph'] in ('cue', 'cuing', 'listen', 'rep', 'npc'):
             idle += 1
             if idle > 2: pg.evaluate("()=>__T.onPass()"); idle = 0

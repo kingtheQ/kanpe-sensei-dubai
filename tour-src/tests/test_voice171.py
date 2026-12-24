@@ -142,7 +142,7 @@ with sync_playwright() as pw:
     p.context.close()
     p = mk(br, '/tour/ending/?ed=1')
     for i in range(40):
-        p.wait_for_timeout(250); p.evaluate("()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&!x.disabled})[0];if(b&&/(つぎへ|OK|GO|送らない|ひらく)/.test(b.textContent))b.click()}")
+        p.wait_for_timeout(250); p.evaluate("()=>{var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&!x.disabled})[0];if(b&&/(つぎへ|OK|GO|送らない|ひらく|送ってOK)/.test(b.textContent))b.click()}")
     harvest(p, 'ending'); p.context.close()
     # r3 は同じブラウザで続ける
     # ---- r3 相槌(タスク173) ----

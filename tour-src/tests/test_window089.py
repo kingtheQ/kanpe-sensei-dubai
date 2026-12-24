@@ -54,7 +54,7 @@ def drive(pg, stop_at=None, limit=2500, rec=None):
         if st['view'] != 'scene' and not (st['tk'] and st['done']):
             if st['view'] == 'map': break
         if st['vid'] == 'win_consent':
-            pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return b.textContent==='送らない'}).forEach(function(b){b.click()})}")
+            pg.evaluate("()=>{[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(b){return /^(送らない|声を使って遊ぶ)$/.test(b.textContent)}).forEach(function(b){b.click()})}")
         elif st['vid'] == 'win_pick':   # タスク188: 券をまだ選んでいない人は、窓口で券を選ぶ(2枚)。ここではスターを取る
             pg.evaluate("()=>{var b=document.querySelector('.tkc-star');if(b)b.click()}"); pg.wait_for_timeout(1000)
         elif st['vid'] == 'win_desk':   # タスク130: 窓口の前の「世界一周デスク」の1枚。▶ Next で窓口の会話へ

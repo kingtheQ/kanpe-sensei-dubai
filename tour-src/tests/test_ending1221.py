@@ -150,7 +150,7 @@ def drive_oath(p, sec=180):
         rows = idb_rows(p)
         if isinstance(rows, dict) and len(rows) >= 9: return rows
         ev(p, """()=>{var bs=[].slice.call(document.querySelectorAll('#panel .btn'));
-          bs.forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='送らない'||b.classList.contains('go')))b.click()});
+          bs.forEach(function(b){if(b.offsetParent&&!b.disabled&&(/^(送らない|声を使って遊ぶ)$/.test(b.textContent)||b.classList.contains('go')))b.click()});
           var t=document.getElementById('tapHint');if(t&&t.textContent.trim()&&__T.G.phase!=='cue')document.getElementById('msg').click()}""")
     return idb_rows(p)
 
@@ -181,7 +181,7 @@ def main():
                 p.wait_for_timeout(200)
                 if ev(p, pred): return True
                 ev(p, """()=>{var o=document.querySelector('.trip-ov');if(o&&!o.busy)o.click();
-                  [].slice.call(document.querySelectorAll('#panel .btn')).forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='We went!'||b.textContent==='送らない'))b.click()});
+                  [].slice.call(document.querySelectorAll('#panel .btn')).forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='We went!'||/^(送らない|声を使って遊ぶ)$/.test(b.textContent)))b.click()});
                   var n=[].slice.call(document.querySelectorAll('#panel button[aria-label=next]')).filter(function(b){return b.offsetParent})[0];
                   if(n&&!document.querySelector('.evs'))n.click()}""")
             return False
@@ -202,7 +202,7 @@ def main():
             p.wait_for_timeout(200)
             if ev(p, "()=>!!document.querySelector('.evs')||!!document.querySelector('.emem')||!!document.querySelector('.esr')"): reached = True; break
             ev(p, """()=>{var o=document.querySelector('.trip-ov');if(o&&!o.busy)o.click();
-              [].slice.call(document.querySelectorAll('#panel .btn')).forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='We went!'||b.textContent==='送らない'))b.click()});
+              [].slice.call(document.querySelectorAll('#panel .btn')).forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='We went!'||/^(送らない|声を使って遊ぶ)$/.test(b.textContent)))b.click()});
               var n=[].slice.call(document.querySelectorAll('#panel button[aria-label=next]')).filter(function(b){return b.offsetParent})[0];if(n)n.click()}""")
         chk(reached and not ev(p, "()=>!!document.querySelector('.evs')"), 'C 初日の声がなければ、聞き比べは出さず今までどおり進む')
         chk(not errs and ev(p, "()=>window.__errs.length") == 0, 'C JSエラーなし', errs[:2])

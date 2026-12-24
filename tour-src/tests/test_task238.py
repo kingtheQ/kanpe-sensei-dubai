@@ -2,7 +2,7 @@
 """タスク238(恒常テスト・ブラウザ不要): 🌏(世界マップへ)・「マップに戻る」・設定の声の説明。
   キングの指示 2026-12-14:「ホテルのロビーの地球アイコンは消してください。世界地図は出発準備のときだけ出してください。
   「マップに戻る」は国の地図に戻る意味で統一してください。設定の声の説明を分かりやすく書き直してください。
-  「声をMicrosoftに送る」「旅のはじめと終わりの宣言だけ、発音を調べるために送ります。ほかの場面の声は送りません」
+  「声をMicrosoftに送る」「旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときは、ふだんの発音と同じGoogleが聞き取ります」(2026-12-25 に置きかえ)
   「声の記録を消す」「はじめと終わりを比べる記録だけ消します。ほかの発音の記録はそのままです」
   下の長い説明も、同じ内容を繰り返さず短くしてください。恒常テストも足してください。」
     W 🌏: 全14ページ+終わりの場面で、🌏 を出すのは出発の手続きのモード(dep・hdep・air)のときだけ。
@@ -94,7 +94,7 @@ ok(len(re.findall(r'var AZ=', rd(page('')))) == 1 and len(re.findall(r'var AZ=',
 
 # ---- S: 設定の文 ----
 vs = rd(os.path.join(ROOT, 'tour-src', 'voice.js'))
-for t in ["'tt','声をMicrosoftに送る'", "'dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。ほかの場面の声は送りません'",
+for t in ["'tt','声をMicrosoftに送る'", "'dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときは、ふだんの発音と同じ'",
           "'btn sub','声の記録を消す'", "'dd2','はじめと終わりを比べる記録だけ消します。ほかの発音の記録はそのままです'", "'aria-label','声をMicrosoftに送る'"]:
     ok(vs.count(t) == 1, 'S voice.js: キングの文そのまま %s' % t)
 for t in ['まどぐちの よみあげ', 'こえを Microsoft に おくる', 'こえの きろくを けす']:
@@ -107,7 +107,7 @@ ok('kanpe-pron-v1' not in body and 'consent' not in body, 'S 消すボタン: �
 for p in [''] + CITIES:
     s = rd(page(p))
     if 'function voiceSetSection' in s:
-        ok('旅のはじめと終わりの宣言だけ、発音を調べるために送ります。ほかの場面の声は送りません' in s, 'S tour/%s: 設定に新しい文が出る' % (p or ''))
+        ok('旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときは、ふだんの発音と同じ' in s and 'ほかの場面の声は送りません' not in s, 'S tour/%s: 設定に新しい文が出る' % (p or ''))
 
 # ---- N: 下の説明 ----
 olds = 'マイクの声は ブラウザの音声認識が 文字にします(Chrome は Google、Safari は Apple の サーバーに 声が おくられます)。「こえを おくる」を ONに した ときだけ、旅の はじめと おわりの 宣言の 声が、発音を しらべる ために Microsoft Azure に おくられます。'
@@ -117,19 +117,20 @@ for p in [''] + CITIES:
     ok(len(ns) == 1, 'N %s: 下の説明は1つ' % nm, len(ns))
     if not ns: continue
     n = ns[0]
-    ok('Microsoft' not in n and 'Azure' not in n, 'N %s: 下の説明で Microsoft に送る話を繰り返さない' % nm, n)
+    ok('声を作るためにMicrosoftへ送ります' in n and 'Cloudflare' in n and 'Groq' in n and 'Azure' not in n, 'N %s: 台詞の文字の行き先と、AIの行き先を書く(2026-12-25 キング)' % nm, n)
     ok('保存しません' not in n, 'N %s: 「保存しません」と書かない(宣言の声は端末に置く)' % nm)
     ok('Google' in n and 'Apple' in n and 'この端末の中だけに置きます' in n, 'N %s: ブラウザの音声認識の送り先と、端末に置くことは書く' % nm)
-    ok(len(n) < 160 if p else len(n) < 200, 'N %s: 短い(%d 文字。前は %d 文字台)' % (nm, len(n), len(olds)), n)
+    ok('宣言' not in n, 'N %s: 宣言の話は上の「声をMicrosoftに送る」だけに書く' % nm, n)
     ok(olds not in s, 'N %s: 前の長い説明は残っていない' % nm)
 
 # ---- C: 同意の1枚 ----
-i = vs.index('function consentCard'); cc = vs[i:vs.index('/* ---- せってい', i)]
-ok('旅のはじめとおわりの宣言の2回だけ' in cc and '窓口' not in cc and '3回' not in cc, 'C 同意の1枚: 送るのは宣言の2回だけと書く')
-ok('声は保存されません' not in cc and 'この端末の中だけに置きます' in cc, 'C 同意の1枚: 端末に置くことを書く(「保存されません」は実際と食い違うので消した)')
+i = vs.index('var CONSENT1224='); cc = vs[i:vs.index('/* ---- せってい', i)]
+ok('旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります' in cc and '窓口' not in cc and '3回' not in cc, 'C 同意の1枚: Microsoft へ声を送るのは宣言だけと書く')
+ok('2回だけ' not in cc and 'ふだんの発音：文字にするために、Googleへ送ります' in cc, 'C 同意の1枚: ふだんの発音が Google へ行くと書く')
+ok('声は保存されません' not in cc and 'このスマホの中だけに置きます' in cc, 'C 同意の1枚: 端末に置くことを書く(「保存されません」は実際と食い違うので消した)')
 
 # ---- F: 禁止の言葉 ----
-NEW = ['声をMicrosoftに送る', '旅のはじめと終わりの宣言だけ、発音を調べるために送ります。ほかの場面の声は送りません', '声の記録を消す',
+NEW = ['声をMicrosoftに送る', '旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときは、ふだんの発音と同じGoogleが聞き取ります', '声の記録を消す',
        'はじめと終わりを比べる記録だけ消します。ほかの発音の記録はそのままです', 'ほんとうに消す？ もういちど押す', '消しました']
 ns0 = re.findall(r'<p class="snote">(.*?)</p>', rd(page('')))
 for t in NEW + ns0 + [cc]:

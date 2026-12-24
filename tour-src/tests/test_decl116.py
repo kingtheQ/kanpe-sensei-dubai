@@ -144,7 +144,7 @@ def drive_decl(p, upto_ti=None, sec=150):
         ev(p, "()=>{if(__T.G.phase==='desk'){var d=document.querySelector('#panel .dq');if(d)d.click()}}")   # 130: 世界一周デスクの ▶ Next
         ev(p, "()=>{if(__T.G.phase==='pick'){var d=document.querySelector('.tkc-star');if(d)d.click()}}")   # 188: 券をまだ選んでいなければ、窓口で券を選ぶ(スター)
         ev(p, """()=>{var bs=[].slice.call(document.querySelectorAll('#panel .btn'));
-          bs.forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='送らない'||b.classList.contains('go')))b.click()})}""")
+          bs.forEach(function(b){if(b.offsetParent&&!b.disabled&&(/^(送らない|声を使って遊ぶ)$/.test(b.textContent)||b.classList.contains('go')))b.click()})}""")
     return False
 
 
@@ -323,7 +323,7 @@ def main():
                 p.wait_for_timeout(200)
                 if ev(p, pred): return True
                 ev(p, """()=>{var o=document.querySelector('.trip-ov');if(o&&!o.busy)o.click();
-                  [].slice.call(document.querySelectorAll('#panel .btn')).forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='We went!'||b.textContent==='送らない'))b.click()});
+                  [].slice.call(document.querySelectorAll('#panel .btn')).forEach(function(b){if(b.offsetParent&&!b.disabled&&(b.textContent==='We went!'||/^(送らない|声を使って遊ぶ)$/.test(b.textContent)))b.click()});
                   var n=[].slice.call(document.querySelectorAll('#panel button[aria-label=next]')).filter(function(b){return b.offsetParent})[0];
                   if(n&&!document.querySelector('.evs')&&window.__stopNext!==1)n.click()}""")
             return False

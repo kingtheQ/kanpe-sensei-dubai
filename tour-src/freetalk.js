@@ -44,6 +44,7 @@ var FT=(function(){
  var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0};
  self.clock=function(){return Date.now()};   /* 時計はここ1か所(テストは偽の時計に差し替える) */
  function chatUrl(){return (typeof RELAY_URL==='string'&&/^https:\/\//.test(RELAY_URL))?RELAY_URL.replace(/\/+$/,'')+'/chat':''}
+ function noteDue(){return !!chatUrl()&&aiNoteDue1224()}   /* 2026-12-24: はじめて自由な会話をする前に1回だけ、相手がAIだと知らせる(voice.js) */
  function canTalk(){return !!SR&&!PREF.silent}
  self.want=function(S){return !!(S&&S.d&&S.d.freetalk&&canTalk())};
  /* カップの残り(1→0)。自由会話の最中だけ数を返す(それ以外は null=カップを描かない) */
@@ -86,7 +87,7 @@ var FT=(function(){
  function showChoice(){
   if(!alive())return;st.mode='offer';clearPanel();
   var box=el('div','dqbox'),bs=[],sid=G.sid;
-  [[L.yes,go],[L.no,declined]].forEach(function(o){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',o[0]));
+  [[L.yes,function(){if(noteDue()){clearInterval(G.typeTimer);aiNote1224(gd(function(){if(alive())go()}),gd(function(){if(alive())declined()}));return}go()}],[L.no,declined]].forEach(function(o){var b=el('button','dq');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',o[0]));
    b.addEventListener('click',function(){if(!alive()||st.mode!=='offer')return;st.mode='picked';stopSay();spSay=false;o[1]()});box.appendChild(b);bs.push(b)});
   panel.appendChild(box);
   function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
@@ -96,6 +97,7 @@ var FT=(function(){
  /* タスク242: メニューの「フリートーク」から、誘いなしで始める。終わったら back(先生のメニュー)へ戻る。back がなければ今までどおり場面が終わる */
  self.start=function(back){
   var S=G.scene;if(!self.want(S)){if(back)back();return}
+  if(noteDue()){aiNote1224(gd(function(){self.start(back)}),gd(function(){if(back)back();else finishScene()}));return}
   clearPanel();G.phase='free';G.kick=null;G.mute=null;self.swaps=0;
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0};
@@ -106,6 +108,7 @@ var FT=(function(){
     終わったら back へ。中継に送るのは role=stranger と都市の名前だけ(中継が相手の役を表から決める。プレイヤーの言葉は会話としてだけ扱う=中継の決まり11) */
  self.startStranger=function(o,back){
   var S=G.scene;if(!self.want(S)){if(back)back();return}
+  if(noteDue()){aiNote1224(gd(function(){self.startStranger(o,back)}),gd(function(){if(back)back();else finishScene()}));return}
   clearPanel();G.phase='free';G.kick=null;G.mute=null;self.swaps=0;
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0,role:'stranger',lim:Math.min(LIMIT,(o&&o.ms)||180000),maxT:Math.min(MAXTURN,(o&&o.turns)||8)};

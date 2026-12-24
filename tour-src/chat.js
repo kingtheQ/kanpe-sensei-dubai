@@ -146,7 +146,7 @@ function frSend(text){
 /* ---- マイク(声が主)。話している途中の言葉は薄い吹き出しで見せ、話し終えたら送る。
    使えない(音声認識が無い・無声)・拒否された・聞き取れないときは、マイクを静かに引っこめるか何も起こさず、候補のボタンだけで続けられる(文字を打つ入力は無い) ---- */
 var frMicDead=false,frLive=null;
-function frSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function frSR(){return micGate1224(window.SpeechRecognition||window.webkitSpeechRecognition)||null}   /* こえを ださない モードでは開かない(voice.js) */
 function frMicOK(){return !!frSR()&&!PREF.silent&&!frMicDead}
 function frLiveOff(){if(frLive){try{frLive.remove()}catch(e){}frLive=null}}
 function frStopRec(){if(frRec){var r=frRec;frRec=null;try{r.abort()}catch(e){}}frLiveOff();var u=FR.ui;if(u)u.mic.classList.remove('on');try{window.__ambDuck&&window.__ambDuck(false)}catch(e){}}

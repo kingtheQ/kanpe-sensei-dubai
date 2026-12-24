@@ -757,6 +757,10 @@
   "test_proc1223.py": {
    "sec": 1000.0,
    "timeout": 2400
+  },
+  "test_consent1224.py": {
+   "sec": 150.0,
+   "timeout": 900
   }
  }
 }
