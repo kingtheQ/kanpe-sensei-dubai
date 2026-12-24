@@ -60,7 +60,11 @@ INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__e
         "try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},300)};speechSynthesis.cancel=function(){}}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));"
         "window.__rec=[];function FR(){this.start=function(){window.__rec.push(this)};this.stop=function(){};this.abort=this.stop}"
-        "window.SpeechRecognition=FR;window.webkitSpeechRecognition=FR;")
+        "window.SpeechRecognition=FR;window.webkitSpeechRecognition=FR;"
+        # 2026-12-25: 画面に描いた高さを読む(絵ごとに、直前の描画の上端〜下端。後ろ姿は上下2つに分けて描くので 4ms 以内をまとめる)
+        "(function(){var o=CanvasRenderingContext2D.prototype.drawImage;window.__DH={};CanvasRenderingContext2D.prototype.drawImage=function(im){try{var s=im&&im.src?im.src.replace(/^.*\\/art\\//,'').replace(/\\.png.*$/,''):'';"
+        "if(/king-(idle|back)$|wk_/.test(s)){var a=arguments,y=a.length>=9?a[6]:a[2],h=a.length>=9?a[8]:(a.length>=5?a[4]:im.naturalHeight),f=this.getTransform().f,n=performance.now(),q=window.__DH[s];y+=f;"
+        "if(q&&n-q.t<4){q.a=Math.min(q.a,y);q.b=Math.max(q.b,y+h);q.t=n}else window.__DH[s]={a:y,b:y+h,t:n,w:(q&&n-q.t<400)?q.b-q.a:0}}}catch(e){}return o.apply(this,arguments)}})();")
 PAGES = ['', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok']
 CODE = {'': 'nbo', 'doha': 'doh', 'rovaniemi': 'rvn', 'athens': 'ath', 'rome': 'rom', 'zurich': 'zur', 'frankfurt': 'fra', 'london': 'lon', 'lisbon': 'lis', 'newyork': 'nyc', 'honolulu': 'hnl', 'sydney': 'syd', 'singapore': 'sin', 'bangkok': 'bkk'}
 SAMPLE = """()=>{var S=__T.G.scene,P=S&&S.wk1222,L=P&&P.last;return {vid:S&&S.vid,t0:P?P.t0:null,st:L?L.st:null,x:L?L.x:null,f:L?L.f:null,i:L?L.i:null,h:L?L.h:null,flip:L?L.flip:null,
@@ -97,6 +101,11 @@ def check(tag, rec, walk=True):
     ok(not end['hid'] and end['msg'] != '', '%s: 止まってから吹き出しが出る' % tag, end)
     ok(6 <= P['xs'] - P['W'] * .38 and P['xs'] + P['W'] * .38 <= 1530, '%s: 止まった人が画面の中におさまる' % tag, P)
     return P
+def size(tag, pg):
+    """2026-12-25(キング「同じ大きさに直す」): 止まった人の全身と、画面に描かれているキングの全身を比べる(計画の数字ではなく、描いた高さ)"""
+    pg.wait_for_timeout(500)
+    m = pg.evaluate("()=>{var n=performance.now(),k=0,w=0,kn='';for(var s in __DH){var q=__DH[s],h=Math.max(q.w,q.b-q.a);if(n-q.t>400)continue;if(/wk_/.test(s))w=Math.max(w,h);else if(h>k){k=h;kn=s}}return {k:k,w:w,kn:kn}}")
+    ok(m['k'] > 0 and m['w'] > 0 and 0.88 <= m['w'] / m['k'] <= 1.05, '%s: 全身がキングと同じくらい(描いた高さの比 %.2f。0.88〜1.05)' % (tag, m['w'] / m['k'] if m['k'] else 0), m)
 srv = serve(ROOT); BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
@@ -112,15 +121,17 @@ with sync_playwright() as pw:
         ok(r is True, 'C1 %s 知らない人: 場面が始まる' % c)
         P = check('C1 %s 知らない人' % c, rec)
         if P:
-            g = pg.evaluate("()=>{var c=__T.ART[__T.aid()],g=__T.WK.geom(c);return {head:g.head,kx:g.kx,lx:g.lx,by:g.by,back:g.back,npcS:JSON.stringify(c.dep?c.dep.npcS:c.npcS)}}")
+            g = pg.evaluate("()=>{var c=__T.ART[__T.aid()],g=__T.WK.geom(c);return {head:g.head,h:g.h||0,kx:g.kx,lx:g.lx,by:g.by,back:g.back,npcS:JSON.stringify(c.dep?c.dep.npcS:c.npcS)}}")
             hd = P['z'] * W.HEAD
             want = W.FIT * (W.DK if g['back'] else 1)
-            ok(abs(hd / g['head'] - want) < 0.02 and hd / g['head'] <= 1.12, 'C1 %s 知らない人: 通常サイズ(頭がキングの頭の %.2f 倍。奥に立つ場面は 0.85 倍して手前のキングより大きくしない。巨大キャラにしない)' % (c, want), (hd, g['head']))
+            if not g['back'] and g['h']: want = min(want, g['h'] * W.CAP / P['H'] * hd / g['head'])   # 正面のキングと同じ床: 全身がキングの高さまで(頭はそのぶん小さい)
+            ok(abs(hd / g['head'] - want) < 0.02 and hd / g['head'] >= 0.8 and hd / g['head'] <= 1.12, 'C1 %s 知らない人: 通常サイズ(頭がキングの頭の %.2f 倍。奥に立つ場面は 0.85 倍して手前のキングより大きくしない。巨大キャラにしない)' % (c, want), (hd, g['head']))
             ok(g['npcS'] == '{}', 'C1 %s 知らない人: 場面の種類ごとの描き方では出さない(歩いてきた人だけが話し相手)' % c, g['npcS'])
             sg = 1 if g['kx'] >= g['lx'] else -1; kingside = (P['xs'] - g['kx']) * sg > 0; luluside = (g['lx'] - P['xs']) * sg > 0
             ok((kingside and abs(P['xs'] - g['kx']) <= 320) or (luluside and abs(P['xs'] - g['lx']) <= 320), 'C1 %s 知らない人: ふたりの外側(キングの側が先。場所が無い背景だけルルの側)・すぐ近くで止まる' % c, (P['xs'], g['kx'], g['lx']))
             if not kingside: print('INFO %s: キングの外側に場所が無く、ルルの外側に立った' % c)
             ok(pg.evaluate("()=>!document.querySelector('.carl,#carl,#wk1222m')&&__T.G.view==='scene'"), 'C1 %s 知らない人: 全画面のイベント表示ではない(ふつうの場面のまま)' % c)
+            size('C1 %s 知らない人' % c, pg)
         if page == 'doha':
             pg.wait_for_timeout(900); lg = pg.evaluate("()=>__T.WK.log()")
             ok(lg.count('txt') >= 3, 'C2 文字が出るあいだ「ピロピロ」が鳴る(回数 %d)' % lg.count('txt'))
@@ -131,7 +142,7 @@ with sync_playwright() as pw:
         # 2) 地元のカフェの雑談の相手(いない人が話す形だった)
         r, rec = run_walk(pg, "(c)=>{var T=__T,v=c+'_chat2',pl=null;for(var k in T.PBY){if(T.PBY[k].v&&T.PBY[k].v.length){pl=T.PBY[k];break}}T.G.evCont=null;T.startVid(pl,v,'stalk');return !!T.DLG[v]}", c)
         ok(r is True, 'C5 %s カフェの雑談: 場面がある' % c)
-        check('C5 %s カフェの雑談の相手' % c, rec)
+        if check('C5 %s カフェの雑談の相手' % c, rec): size('C5 %s カフェの雑談の相手' % c, pg)
         # 3) 友達(先に「会おう」のメッセージ。歩き4コマが無いので、止まる位置に立って出る)
         fr = pg.evaluate("()=>{var f=Object.keys(__T.FR.D.f).filter(function(k){return __T.FR.D.scn['fr_'+k+'_meet']});return f[0]||null}")
         if fr:

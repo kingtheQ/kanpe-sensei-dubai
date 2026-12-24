@@ -8,6 +8,8 @@
  *     (場面の種類ごとの描き方に入れると、窓口・カウンターの場面で人が出ない・切れることがあった。ここは1か所で、どの場面でも同じ出方にする)。
  *     立てる場面: キングとルルの立つ位置が分かる場面(ok)。乗り物の席・ベルト・広間・窓口の特別な描き方の場面は土台にしない(enc1220.js が別の場面を選ぶ)。
  * 大きさ: 頭 = その場面のキングの頭 × D.fit(ほかの話し相手と同じ決まり)。素材の頭px(hd)との比で、最近傍のまま拡大縮小(ぼかさない)。
+ *       歩いて入る人は、ふたりが正面向きで立つ場面(同じ床の線)では、全身も「画面に出ているキングの高さ × D.cap」まで(2026-12-25 キング「同じ大きさに直す」)。
+ *       頭だけでそろえると、足の長い歩きの絵(1:2.1)は正面のキング(1:1.8)の約1.3倍の背になっていた。後ろ姿の場面は、奥に立つぶん小さい(D.dk)ので、もともとキングの約0.9倍。
  * 位置: キングの外側(ルルと反対側)から入り、キングのとなりで止まる。ふたりが後ろ姿の場面は、足もとをふたりの D.back px 奥・端から D.near px 以上(タスク254の決まり)。
  * 端末には何も残さない。 */
 var WK1222=(function(){
@@ -26,7 +28,7 @@ var WK1222=(function(){
   if(c.dep){var K=c.dep.king,L=c.dep.lulu,tk=K.n==='tk-king-back',k=K.h?K.h/(tk?229:114):1;
    return {kx:K.x,lx:L.x,by:K.by,head:(tk?108:54)*k,kw:K.w||Math.round((tk?136:68)*k),lw:L.w||Math.round((tk?131:66)*k),back:1}}
   var rm=(c.mode==='room'||c.cast==='room'||!!c.big2),k2=c.kh?c.kh/(rm?248:124):1;
-  return {kx:c.king,lx:c.lulu,by:c.base,head:(rm?140:70)*k2,kw:Math.round((rm?150:76)*k2),lw:Math.round((rm?130:66)*k2),back:(c.booths||(c.npc&&c.npc.clip))?1:0}}   /* 窓口・カウンターの場面は、ふたりが後ろ姿で立つ(art.js wb253)→ 後ろ姿の場面の決まりで立つ */
+  return {kx:c.king,lx:c.lulu,by:c.base,head:(rm?140:70)*k2,kw:Math.round((rm?150:76)*k2),lw:Math.round((rm?130:66)*k2),h:Math.round((rm?248:124)*k2),back:(c.booths||(c.npc&&c.npc.clip))?1:0}}   /* 窓口・カウンターの場面は、ふたりが後ろ姿で立つ(art.js wb253)→ 後ろ姿の場面の決まりで立つ */
  /* 場面の絵の設定から、話し相手の描き方(場面の種類ごと)を外す。「…」の決まった場所も外す(人の上に出す) */
  function strip(c){if(!c||c.wk1222)return c;c.wk1222=1;if(c.dep){c.dep.npcS={};c.dep.bubble=null}else{c.npcS={};c.npcP={};delete c.vbubble;(c.booths||[]).forEach(function(b){b.lead=false})}return c}   /* booths の lead=窓口の係官の「…」。話すのは歩いてきた人なので外す */
  /* ---- 歩く人をえらぶ(声の性別と同じ性別の絵。すぐ前と同じ人は避ける) ---- */
@@ -38,7 +40,8 @@ var WK1222=(function(){
   var g=geom(c),hd,sw,shh;
   if(A.k==='walk'){var w=BY[A.who];hd=w.hd;sw=w.w;shh=w.h}else{hd=A.hd||140;sw=A.w||150;shh=A.h||0}
   var fit=(A.k==='walk'?D.fit:D.fitfr)*(g.back?D.dk:1);   /* ふたりが後ろ姿の場面は D.back px 奥に立つ → 奥の人を手前のキングより大きく見せない(タスク237・253: 60〜150px 奥は 0.85倍まで) */
-  var z=Math.round(g.head*fit/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
+  var z=Math.round(g.head*fit/hd*1000)/1000;if(A.k==='walk'&&!g.back&&g.h&&shh)z=Math.min(z,Math.floor(g.h*D.cap/shh*1000)/1000);   /* 全身の上限。h=正面のキングの表示の高さ */
+  var W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
   var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
   var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
   function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+W*.44+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
