@@ -41,6 +41,10 @@ def wait(pg, fn, n=80):
         if v: return v
         pg.wait_for_timeout(100)
     return None
+GO = "()=>{var g=[].slice.call(document.querySelectorAll('#panel .btn.go')).filter(function(x){return x.offsetParent})[0];if(!g)return false;g.click();return true}"
+def go(pg):   # その場所の1回目だけ出る「GO！」を押して、会話に入る(2回目からは出ない)
+    if wait(pg, lambda: pg.evaluate(GO), 20): pg.wait_for_timeout(300)
+def state(pg): return {'phase': ev(pg, 'G.phase'), 'ti': ev(pg, 'G.ti'), 'vid': ev(pg, 'G.scene&&G.scene.vid'), 'msg': pg.evaluate(MSG), 'panel': pg.evaluate("()=>document.getElementById('panel').textContent.slice(0,120)")}
 os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
@@ -56,10 +60,10 @@ with sync_playwright() as pw:
             v = SD.chat_vid(c, n); want = [r[1] for r in SD.SETS[c][n]]; rows = SD.SETS[c][n]
             ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';startVid(PBY['%s'],'%s','stalk')})()" % (SD.talk_place(c), v))
             i0 = 1 if n == 4 and c in SD.FIRST else 0
-            wait(pg, lambda: ev(pg, "G.scene&&G.scene.vid==='%s'" % v)); wait(pg, lambda: ev(pg, "G.phase&&G.phase!=='walk'&&!!document.getElementById('msgText').textContent"))
+            wait(pg, lambda: ev(pg, "G.scene&&G.scene.vid==='%s'" % v)); go(pg)
             if i0: ev(pg, "(function(){G.ti=1;npcTurn()})()")
-            o = wait(pg, lambda: (lambda x: x if len(x) == len(want) else None)(pg.evaluate(OPTS)), 150) or pg.evaluate(OPTS)
-            chk('A %s: きっかけの選択肢%dつが、390pxの画面の中に全部出て、文が切れない' % (v, len(want)), [x['t'] for x in o] == want and all(x['in'] and not x['cut'] for x in o), o)
+            o = wait(pg, lambda: (lambda x: x if len(x) == len(want) else None)(pg.evaluate(OPTS)), 100) or pg.evaluate(OPTS)
+            chk('A %s: きっかけの選択肢%dつが、390pxの画面の中に全部出て、文が切れない' % (v, len(want)), [x['t'] for x in o] == want and all(x['in'] and not x['cut'] for x in o), (o, state(pg)))
             low = max([low] + [x['b'] for x in o])
             sh = SHOTS.get((c, n), ())
             if 0 in sh: pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, '%s-%s-0-options.png' % (c, 'talk' if n == SD.TALK else 'visit%d' % n)))
@@ -71,11 +75,11 @@ with sync_playwright() as pw:
         chk('A %s: JSエラーなし(いちばん下の選択肢の下端 %dpx / 844px)' % (c, low), not pg.errs, pg.errs[:3]); ctx.close()
     for c, tid in TEACH:
         t = T.TBY[tid]; ln = t['line']; v = T.sid(c, tid); ctx, pg = open_page(c)
-        ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';startVid(PBY['%sschool'],'%s',null)})()" % (c, v))
+        ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';startVid(PBY['%sschool'],'%s',null)})()" % (c, v)); go(pg)
         a = wait(pg, lambda: ln['hello'] in pg.evaluate(MSG), 100); pg.wait_for_timeout(600); pg.screenshot(path=os.path.join(OUT, 'teacher-%s-0-hello.png' % t['name']))
         ev(pg, "(function(){save.ck=save.ck||{};save.ck[G.scene.turns[1].ck]=1;G.ti=1;npcTurn()})()")   # 2回目以降の形(文字だけの選択肢)
         o = wait(pg, lambda: (lambda x: x if len(x) == 3 else None)(pg.evaluate(OPTS)), 120) or pg.evaluate(OPTS); m = pg.evaluate(MSG)
-        chk('B 先生 %s(%s): 名乗り・出身の聞き方が出て、答えは文字だけの3つ' % (t['name'], c), bool(a) and ln['ask'] in m and len(o) == 3 and all(x['in'] and not x['cut'] for x in o), (a, m, o))
+        chk('B 先生 %s(%s): 名乗り・出身の聞き方が出て、答えは文字だけの3つ' % (t['name'], c), bool(a) and ln['ask'] in m and len(o) == 3 and all(x['in'] and not x['cut'] for x in o), (a, m, o, state(pg)))
         pg.wait_for_timeout(400); pg.screenshot(path=os.path.join(OUT, 'teacher-%s-1-ask.png' % t['name']))
         ev(pg, "(function(){clearPanel();CAF242.menu()})()"); q = C.payload(PAGE[c])['m']['q']
         g = wait(pg, lambda: q in pg.evaluate(MSG), 80); pg.wait_for_timeout(1500); pg.screenshot(path=os.path.join(OUT, 'teacher-%s-2-menu.png' % t['name']))

@@ -152,11 +152,11 @@
 - 増やす分は再訪だけに置く。1回のチェックインでクリアできる形は変えない。
 - 参考にしたURL（どれも 2026-12-24 に確認。公開日は、書いたもの以外はページに見当たらない）
   - ローマの水飲み場：https://www.turismoroma.it/en/page/nasoni-fountains-rome
-  - シンガポールのトレー返却：https://www.nea.gov.sg （2021-05-14 の発表）
+  - シンガポールのトレー返却：https://www.nea.gov.sg/media/news/news/index/mandatory-for-diners-to-return-dirty-trays-crockery-and-clean-table-litter-at-hawker-centres-coffeeshops-and-food-courts （2021-05-14 の発表）
   - シャカのサイン：https://www.to-hawaii.com/culture/shaka
   - jai yen の意味：https://www.thethailandlife.com/jai-yen-yen
   - ナタとシナモン：https://www.visitlisboa.com
   - マタツの音楽：https://theculturetrip.com
   - ロヴァニエミの冬の暗さ：https://www.visitrovaniemi.fi/love/polar-night
-  - スーク・ワキーフの駅：https://visitqatar.com
-- 確かめきれなかった1文：チューリッヒのトラムの「ドアのボタンを押す」。検索結果では押しボタンの記述があったが、市の交通局のページ本文では確認できていない。
+  - スーク・ワキーフの駅：https://visitqatar.com/intl-en/things-to-do/shopping/souqs/souq-waqif
+  - チューリッヒのトラムのドアのボタン：https://www.bluewin.ch/en/news/zurich-public-transport-company-tests-streetcar-with-touchless-door-buttons-2266508.html （2024-07-02。ふつうは押して開け、手をかざすだけの車両を試している、という記事）
