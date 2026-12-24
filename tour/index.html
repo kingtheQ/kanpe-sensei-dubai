@@ -14315,7 +14315,12 @@ var ENC=(function(){
   var r=ok.filter(function(t){return mem.ut.indexOf(t.k)<0});
   if(!r.length){mem.ut=mem.ut.slice(-8);r=ok.filter(function(t){return mem.ut.indexOf(t.k)<0})}
   if(!r.length)r=ok;
-  var r2=r.filter(function(t){return t.kind!==mem.lk});return rnd(r2.length?r2:r)}
+  /* 種類のバランス(聞く・ほめる・変・怪しい・雑談): この旅でまだ少ない種類から選ぶ(すぐ前と同じ種類は避ける)。
+     場所で選べる話題がしぼられても、怪しい人などがかたよらない(2026-12-24) */
+  var r2=r.filter(function(t){return t.kind!==mem.lk});if(!r2.length)r2=r;
+  var KD={};D.tp.forEach(function(t){KD[t.k]=t.kind});var cnt={};mem.ut.forEach(function(k){var kd=KD[k];if(kd)cnt[kd]=(cnt[kd]||0)+1});
+  var lo=Infinity;r2.forEach(function(t){lo=Math.min(lo,cnt[t.kind]||0)});
+  return rnd(r2.filter(function(t){return (cnt[t.kind]||0)===lo}))}
  /* 言い回し(声かけ・締めなど): 最近使った番号を避ける(表の数の半分まで覚える) */
  function phr(k,a){var used=mem.ro[k]||[],keep=Math.max(1,Math.min(12,Math.floor(a.length/2))),c=[];for(var i=0;i<a.length;i++)if(used.indexOf(i)<0)c.push(i);
   var i2=c.length?rnd(c):Math.floor(Math.random()*a.length);used=used.concat([i2]).slice(-keep);mem.ro[k]=used;return a[i2]}
