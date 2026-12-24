@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         chk(lab + ' ページのエラーなし', not errs and not pg.evaluate('window.__errs'), errs[:2])
         sp = SP.get(v) or ('sg_cust' if 'vortex' in v else None)
         info = {'art': a1, 'draws': [[d[0]] + [round(x) for x in box(d)] for d in ds if not d[0].endswith('.png') or 'sin-' not in d[0][:4]][:30]}
-        n = (G.sname(sp) if (sp in G.HEAD_PX or sp in G.EXISTING) else ('n153h56-cust' if sp == 'sg_cust' else None))
+        n = (G.sname(sp) if (sp in G.HEAD_PX or sp in G.EXISTING) else ('n1224h149-sin-jewel-traveler-front' if sp == 'sg_cust' else None))   # 2026-12-24 滝の旅行者の専用の絵
         if post.startswith('gvroom'):
             chk(lab + ' 部屋の絵に係の人を描かない', not any(d[0].startswith('n1220h') or d[0].startswith('n153h') for d in ds))
         elif n:

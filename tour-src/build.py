@@ -1932,7 +1932,7 @@ def apt_patch(o, page, modes_of):
     js = ("(function(){var A=%s,M=%s,X=%s;A.forEach(function(p){PBY[p.id]=p});"
           "X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}"
           "if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));"
-          "if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});"
+          "if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}if(m[4]){for(k in m[4])np[k]=m[4][k]}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});"
           "MODES.apt={p:A,b:'✈',h:'%sの空港<small>お店・街への行き方・出発前</small>',snd:MODES.arr.snd};"
           "var f0=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hub1220&&S.pl.menu&&S.pl.menu[0])return artIdFor({vid:S.pl.menu[0][1],pl:S.pl});var v=String(S&&S.vid||'');return M[v]||f0(S)};"
           # 2026-12-20 キング「地図の項目は全部行ける場所だけ」: 出発前の出来事(ゲートの変更など)は丸にせず、起きる場所の▶選択に入れる(apt_data.MERGE)。
