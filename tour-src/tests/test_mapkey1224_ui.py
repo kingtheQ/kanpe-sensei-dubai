@@ -108,16 +108,28 @@ with sync_playwright() as pw:
         if ans == 'stay':
             toMap(pg); k = ev(pg, K3); chk('U2b もう1日いる: 街はそのまま開いていて、朝食の場所も開く・出発も選べる', all(k[i] == 'open' for i in ('csouq', 'crest', 'cbreak', 'dcounter')), k)
         else:
-            t = pg.evaluate(OVT) or ''; pg.evaluate("(function(){var o=document.querySelector('.trip-ov');if(o)o.click()})()"); pg.wait_for_timeout(900)
+            t = pg.evaluate(OVT) or ''
+            for _ in range(8):   # ルルの一言 → 次の国からの手紙(封筒→手紙) → 出発の場所へ
+                if not pg.evaluate(OVT): break
+                pg.evaluate("(function(){var o=document.querySelector('.trip-ov');if(o)o.click()})()"); pg.wait_for_timeout(900)
+            for _ in range(20):
+                if ev(pg, "MODE") == 'dep': break
+                pg.wait_for_timeout(200)
             chk('U2c 次の国へ: ルルの一言→出発の場所へ進む', "next country" in t and ev(pg, "MODE") == 'dep', (t, ev(pg, "MODE")))
         ctx.close()
     # ---- U3 3日目(出発の日) ----
     ctx, pg = opened(br, 'doha', stay(5, 4, 'DOH', QT, 3, NB + ARR + TOWN, hours=49, n=1, ld=yest, ans='stay')); ev(pg, NODREAM); t = ''
     for _ in range(8):
         x = pg.evaluate(OVT) or ''; t += ' | ' + x
+        if 'DAY 6' in x: pg.wait_for_timeout(600); shot(pg, '5a-doha-departure-morning')
         if not x and 'DAY 6' in t: break
         pg.wait_for_timeout(900); pg.evaluate("(function(){var o=document.querySelector('.trip-ov');if(o)o.click()})()"); pg.wait_for_timeout(500)
-    toMap(pg); k = ev(pg, K3); chk('U3 3日目の朝: 選ばせず「Today we fly to Rovaniemi.」→街はグレー・出発が開く', 'DAY 6' in t and 'fly to Rovaniemi' in t and 'one more day' not in t and k['csouq'] == k['crest'] == k['dohschool'] == 'fin' and k['dcounter'] == 'open', (t[:300], k)); looks(pg, 'U6 出発の日'); pg.wait_for_timeout(700); shot(pg, '5-doha-departure-day'); ctx.close()
+    shotted = 0
+    for _ in range(40):   # 出発の日は、ルルの一言のあと、出発の最初の場所へ自分で歩いて場面が開く。そこから地図へ戻って見る
+        if ev(pg, "G.view") == 'scene': shotted = 1; break
+        pg.wait_for_timeout(200)
+    toMap(pg); pg.wait_for_timeout(600); chk('U3b 出発の日: 出発の最初の場面が、ひとりでに開く', shotted == 1, ev(pg, "G.view"))
+    k = ev(pg, K3); chk('U3 3日目の朝: 選ばせず「Today we fly to Rovaniemi.」→街はグレー・出発が開く', 'DAY 6' in t and 'fly to Rovaniemi' in t and 'one more day' not in t and k['csouq'] == k['crest'] == k['dohschool'] == 'fin' and k['dcounter'] == 'open', (t[:300], k)); looks(pg, 'U6 出発の日'); pg.wait_for_timeout(700); shot(pg, '5-doha-departure-day'); ctx.close()
     # ---- U4 前からの記録 ----
     ctx, pg = opened(br, 'doha', ow(8, 8, 'day', 3, NB + ARR + TOWN)); toMap(pg); k = ev(pg, K3); s = ev(pg, "[TRIP.state().td,TRIP.state().ph,TRIP.state().day,TRIP.canDepart()]")
     chk('U4 休養日の途中だった記録を開く: 全部閉じず、街も出発も開いている・DAY 8 のまま', s[1:] == ['day', 8, True] and k['csouq'] == k['dohschool'] == k['dcounter'] == 'open' and pg.evaluate(NOBTN), (s, k)); ctx.close()
