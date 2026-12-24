@@ -1,0 +1,26 @@
+[
+ {
+  "name": "08-clumsy-mid-rom",
+  "vid": "rom_x_keyhole",
+  "place": "rom_x_keyhole",
+  "check": 1,
+  "what": "clumsy",
+  "ok": true,
+  "info": {
+   "txt": "Oops! I said hello to the door. It |rep|1",
+   "btn": "be"
+  }
+ },
+ {
+  "name": "09-clumsy-late-syd",
+  "vid": "syd_x_wharf_tap",
+  "place": "syd_x_wharf_tap",
+  "check": 1,
+  "what": "clumsy",
+  "ok": true,
+  "info": {
+   "txt": "Oops. I tapped my sandwich on the reader. No b |rep|1",
+   "btn": "forget?"
+  }
+ }
+]
