@@ -201,3 +201,12 @@
 | 番号 | 置き場所 | 何の絵 |
 |---|---|---|
 | fix1221-a | 世界マップの次の国への演出(pocketmap.js legFly)の鉄道区間 | 電車の小さな絵(キングとルルが窓から見える形・飛行機の PLANE_ROWS と同じくらいの大きさ)。いまは線路が伸びるだけ 2026-12-23 キング「線路が伸びるだけの現行で確定。電車の絵はおちゃが作る」。絵が来たら差しかえる所は2か所: `tour-src/pocketmap.js` の `if(how==='plane'&&opt.icon)`(鉄道でも絵を置く)と、`world/index.html` の `PKMAP.legFly(...,{how:how,icon:...})`(鉄道のときは電車の絵を渡す)。いまは鉄道で絵を受ける口は無い(線路と点だけ) |
+
+## 2026-12-24 人物117人の作り直しの絵(people1224)で見つけた直し
+| 番号 | 絵 | 直す所 |
+|---|---|---|
+| people1224-a | l_ferry・b_palace・n_park・z_fondue・l_rider | 白い帽子・そで・靴が抜けて、うしろの背景が透ける |
+| people1224-b | f_bench・a_family・s_stroll・sg_poser・s_walker・s_coast・sg_bfly・s_lounge・z_lost・s_market | 腕やベンチのすき間に、白い背景が残っている |
+| people1224-c | f_lost | 台詞は「茶色い帽子の男性」。絵は帽子なし |
+
+頭身が範囲外の18人は、キングの判定のあとで足す(一覧は `people1224-report-v1.md`)。
