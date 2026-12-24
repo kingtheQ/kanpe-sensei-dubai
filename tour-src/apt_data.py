@@ -92,12 +92,12 @@ def art_map(code):
 
 
 def art_mix(code):
-    """場面の絵を「空港の広間の絵 + 別の絵の話し手」で組む(新しい絵は足さない): [[新キー, 土台のキー, 話者ID, 話者を借りるキー]]"""
+    """場面の絵を「空港の広間の絵 + 別の絵の話し手」で組む(新しい絵は足さない): [[新キー, 土台のキー, 話者ID, 話者を借りるキー, (あれば)この場面だけの話し手の絵 {n,sw,z1}]]"""
     try:
         m = city(code)
     except ImportError:
         return []
-    return [['apt_' + s['id'], s['art'][0], s['art'][1], s['art'][2]] for s in m.scenes() if isinstance(s['art'], tuple)]
+    return [['apt_' + s['id'], *s['art']] for s in m.scenes() if isinstance(s['art'], tuple)]
 
 
 def dep_places(code):
