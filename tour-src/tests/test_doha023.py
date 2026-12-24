@@ -94,6 +94,8 @@ def main():
                             raise
                         except Exception:
                             pass
+                        # 2026-12-24: 世界マップへ移る途中に読むと「Execution context was destroyed」で落ちることがあった(main でも)。移り終わるのを待ってから読む
+                        page.wait_for_url(re.compile(r'/world/'), timeout=60000); page.wait_for_load_state('load')
                         out['after_plane_url'] = page.url
                         out['world'] = page.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-world-v1')||'null')")
                         out['save'] = page.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-tour-save-v1')||'null')")
