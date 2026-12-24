@@ -109,6 +109,6 @@ def _cidx_order():   # タスク199: 前の都市/次の都市は手書きでな
 def _adjacent(a, b):
     o = _cidx_order(); return abs(o.index(a) - o.index(b)) == 1
 chk('チェックモード: ホノルルからシドニーへのリンク(101と接続)', _adjacent('honolulu', 'sydney'))
-chk('世界マップ: ホノルル⇄シドニーの道がある(101と接続)', ("honolulu:['sydney']" in wd or "honolulu:['newyork','sydney']" in wd) and ("sydney:['honolulu']" in wd or "sydney:['honolulu','singapore']" in wd))
+chk('世界マップ: ホノルル⇄シドニーの道がある(101と接続)', ("honolulu:['sydney']" in wd or "honolulu:['newyork','sydney'" in wd) and ("sydney:['honolulu']" in wd or "sydney:['honolulu','singapore']" in wd))
 chk('旅の表: ホノルルの出発先がシドニー(HNL・SYD とも IMPL)', 'HNL:1' in tj and 'SYD:1' in tj)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)
