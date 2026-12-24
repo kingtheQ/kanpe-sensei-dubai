@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tour-src')); sys.path.insert(0, os.path.j
 import numpy as np
 from PIL import Image
 import speaker_gender as SG, prep_sin_chars1220 as P, gen_sin_art1220 as G
+import people1224 as RED   # 2026-12-24 人物117人の作り直し絵(もらったファイルそのまま。素材の見張りは RED.problems、頭の実測は RED.head)
 bad = []
 def chk(n, ok, v=''):
     if not ok: bad.append((n, v)); print('NG ', n, v, flush=True)
@@ -28,11 +29,11 @@ for k in keys:
     im = Image.open(p).convert('RGBA'); a = np.array(im)[:, :, 3] > 0
     chk(f + ' 四隅が透明', not (a[0, 0] or a[0, -1] or a[-1, 0] or a[-1, -1]))
     ys, xs = np.where(a); seed = np.zeros(a.shape, bool); seed[ys[0], xs[0]] = True
-    chk(f + ' ひとかたまり', (P.grow(seed, a) == a).all())
+    chk(f + (' 作り直しの絵の素材' if RED.is_redraw(f[:-4]) else ' ひとかたまり'), not RED.problems(p) if RED.is_redraw(f[:-4]) else (P.grow(seed, a) == a).all())
     rgb = np.array(im)[:, :, :3]; white = a & (rgb.min(axis=2) >= 250)
     chk(f + ' 白が多すぎる(白い背景が残っている疑い)', white.sum() < 0.30 * a.sum(), round(white.sum() / a.sum(), 2))
     head = int(re.match(r'n1220h(\d+)-', f).group(1)); chk(f + ' 頭の大きさが妥当(100〜201)', 100 <= head <= 201, head)
-    chk(f + ' 頭は絵の高さの3〜6割(あごの位置)', 0.3 <= head / im.height <= 0.6, round(head / im.height, 2))
+    chk(f + ' 頭は絵の高さの3〜6割(あごの位置)', 0.3 <= (RED.head(f[:-4]) or head) / im.height <= 0.6, round((RED.head(f[:-4]) or head) / im.height, 2))
     chk(f + ' art.js で使われている', ("'%s'" % f[:-4]) in art)
     key = 'sin:' + k
     chk(key + ' の SPEAKER_ART が %s' % f[:-4], SG.SPEAKER_ART.get(key) == f[:-4], SG.SPEAKER_ART.get(key))

@@ -28,6 +28,12 @@ CHIN = {'sg_night': 518, 'sg_table': 443}   # 目で見て線がずれた人だ�
 EFFECTS = ['sin-jewel-waterfall-overlay.png']
 
 
+def redrawn1224(name):
+    """2026-12-24 に作り直しの絵(people1224.py の117人)へ替えた絵名か。前の元絵から作った絵で上書きしない"""
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import people1224; return people1224.is_redraw(name)
+
+
 def grow(seed, allow):
     """seed から allow の中を8方向につながる範囲(numpy だけ。scipy.ndimage.label の代わり)"""
     m = seed & allow
@@ -92,6 +98,7 @@ def main():
         if (keep != al).any():   # 縮小で細い線が切れて離れた粒が出たら捨てる(ひとかたまりにする)
             arr = np.array(out); arr[~keep] = 0; out = Image.fromarray(arr, 'RGBA'); print('  (離れた粒 %d画素を捨てた)' % int((al & ~keep).sum()))
         name = 'n1220h%d-%s.png' % (hd, key)
+        if redrawn1224(name): print('2026-12-24 の作り直しの絵なので上書きしない', name); continue
         out.save(os.path.join(OUT, name))
         print('%-28s %4dx%-4d あご%4d → %-26s %3dx%-3d (頭 %d・頭÷全身 %.3f)' % (stem, im.width, im.height, chin, name, out.width, out.height, hd, chin / im.height))
     # 背景: 無加工(webp→png の可逆変換)

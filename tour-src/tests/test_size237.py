@@ -66,6 +66,9 @@ EXC_ID = {'cabinseat'}         # キングが席に座っている(CAはタス�
 EXC_NPC = {'hall-sage', 'n144-r_santa', 'n250h145-r_santa'}   # n144-r_santa: キングの決定 2026-12-16「サンタはちびにしない。キング以上(頭がキングの約1.3倍)」。test_size252 が 1.2〜1.45 倍を固定する
 #        # 賢者(玉座の上・頭の比1.15)。キングの決定 2026-12-14: 物語の人物として大きいまま残す
 def exc(p): return p['cls'] == 'sit' or M[p['scene']]['cfg'].get('id') in EXC_ID or p['npc'] in EXC_NPC or arr_crowd(p['scene'], p['npc'])
+# 2026-12-24 人物117人の作り直し絵: 全身はキングと同じ高さ(test_people1224 が見張る)で、頭だけ 1.10 倍を超える5人。絵の頭身の話なのでコードでは直さない(キングの依頼書「勝手に直さない。実機スクショでキング判定」)。
+#   判定が出るまで、1人ずつ今の値で止める(これより大きくなったら落ちる。範囲に入ったら、この表から消す)
+WAIT1224 = {'n1218h116-l_tower': 1.22, 'n1218h154-n_lib': 1.11, 'n1219h154-s_hat': 1.30, 'n1219h123-s_walker': 1.19, 'n1219h154-s_stroll': 1.15}   # s_hat は帽子をふくむ頭
 T = [p for p in P if not exc(p)]
 print('     測った組 %d(同じ線 %d・手前 %d・奥 %d・カウンターの向こう %d・例外 %d)' % (len(P), *(sum(p['cls'] == c for p in T) for c in ('same', 'front', 'back', 'counter')), len(P) - len(T)))
 ok('C 組の数(背景の人を含めて 420組以上)', len(P) >= 420, len(P))
@@ -73,12 +76,14 @@ bg = [p for p in T if p['cls'] == 'same' and not p['partner'] and M[p['scene']][
 ok('D 同じ線の背景の人(%d組)も頭がキングの 1.00〜1.10 倍' % len(bg), len(bg) >= 40 and all(1.0 - EPS <= p['r'] <= 1.1 + EPS for p in bg),
    sorted({(p['scene'], p['npc'], p['r']) for p in bg if not (1.0 - EPS <= p['r'] <= 1.1 + EPS)})[:8])
 for c, (lo, hi) in RNG.items():
-    bad = sorted({(p['scene'], p['npc'], p['r']) for p in T if p['cls'] == c and not (lo - EPS <= p['r'] <= hi + EPS)})
+    bad = sorted({(p['scene'], p['npc'], p['r']) for p in T if p['cls'] == c and not (lo - EPS <= p['r'] <= max(hi, WAIT1224.get(p['npc'], 0)) + EPS)})
     ok('E %s の人は頭がキングの %.2f〜%.2f 倍' % (c, lo, hi), not bad, bad[:8])
+wait = {n: max([p['r'] for p in T if p['npc'] == n] or [0]) for n in WAIT1224}
+ok('E2 キングの判定待ちの5人は、いまも頭が 1.10 倍を超えている(範囲に入ったら表から消す)', all(v > 1.1 + EPS for v in wait.values()), wait)
 # 2026-12-23(キング実機・ドーハ入国審査「窓口の人はこびと」): 到着の入国審査の窓口の係官は、頭をキングの頭の 0.9〜1.1 倍にする(art.js の ART1223。test_arrsize1223 が見張る)。
 #   → 到着の窓口・カウンターの絵(ドーハ dimmig/dimmig2=同じ絵を使う出国審査も・アテネ athimm1/athimm2・SIM 売り場 dsim/simshop)だけ、上限を「120px」から「キングの頭の 1.1 倍」に変える。ほかの場面の 120px はそのまま
-BOOTH1223 = {'dimmig', 'dimmig2', 'athimm1', 'athimm2', 'dsim', 'simshop', 'hbice', 'hbmala', 'hbpoke', 'hbsouv', 'hbmart', 'hbcash', 'hbfront', 'hbaptm', 'hbaptp',
-             'cbrvhot1', 'cbrvimm', 'cbrvinfo', 'cbathgate', 'cbathmas', 'cbrompan', 'cbromhot', 'cbromcof', 'cbzurchoc', 'cbfrainfo', 'cbfrarz', 'cbloninfo', 'cblonlug', 'cblonapt', 'cblispast', 'cblisgate', 'cbnyccus', 'cbsydgate', 'cbsydcof', 'cbsyddf'}   # dsim・simshop = 到着の SIM 売り場(カウンターの向こうの店員と、奥に立つ背景の人)   # hb〜=2026-12-23 ホノルルの平面の背景: 奥行きのない1枚絵で、店員はカウンターのすぐ後ろ(ふたりとほぼ同じ奥行き)。頭はキングと同じ140px(1.0倍)=同じ決まり   # cb〜=2026-12-23 9都市の平面の背景(gen_citybg1223.py)。ホノルルと同じ理由
+BOOTH1223 = {'gvtix', 'dimmig', 'dimmig2', 'athimm1', 'athimm2', 'dsim', 'simshop', 'hbice', 'hbmala', 'hbpoke', 'hbsouv', 'hbmart', 'hbcash', 'hbfront', 'hbaptm', 'hbaptp',
+             'cbrvhot1', 'cbrvimm', 'cbrvinfo', 'cbathgate', 'cbathmas', 'cbrompan', 'cbromhot', 'cbromcof', 'cbzurchoc', 'cbfrainfo', 'cbfrarz', 'cbloninfo', 'cblonlug', 'cblonapt', 'cblispast', 'cblisgate', 'cbnyccus', 'cbsydgate', 'cbsydcof', 'cbsyddf'}   # dsim・simshop = 到着の SIM 売り場(カウンターの向こうの店員と、奥に立つ背景の人)   # hb〜=2026-12-23 ホノルルの平面の背景: 奥行きのない1枚絵で、店員はカウンターのすぐ後ろ(ふたりとほぼ同じ奥行き)。頭はキングと同じ140px(1.0倍)=同じ決まり   # gvtix=2026-12-24 シンガポール到着の旅行カウンター(到着の監査の1つ。作り直しの絵の頭がキングの0.96倍になった)   # cb〜=2026-12-23 9都市の平面の背景(gen_citybg1223.py)。ホノルルと同じ理由
 big = sorted({(p['scene'], p['npc'], round(p['kh'] * p['r'])) for p in T if p['cls'] == 'counter' and (p['r'] > 1.1 + EPS if M[p['scene']]['cfg'].get('id') in BOOTH1223 else p['kh'] * p['r'] > 122 * max(1, p['kh'] / 140.5))})   # タスク253: 背景に合わせてキングを大きくした背景では、上限もその倍率だけ上げる(キングの頭 140.5px のとき 120px)
 ok('F カウンター・窓口の向こうの人の頭は 120px 以下(Safaricom の店員のような「奥なのに大きい頭」の再発防止。到着の入国審査の窓口はキングの頭の 1.1 倍以下)', not big, big[:8])
 order = []

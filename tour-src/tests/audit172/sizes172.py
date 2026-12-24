@@ -22,7 +22,10 @@ NPC.update(NPC237)
 LO, HI, DY = 1.0, 1.1, 60
 EPS = .005      # 測定の丸め(NEAREST の整数拡大・息の上下)で頭の比・全身比が最大 ±0.005 ぶれるため、判定の端にだけ許す(タスク201)
 FULL_MIN = .97  # タスク201(キング決定 2026-12-12): 後ろ姿ペアでは、大人NPCの全身(見えている高さ)がキングの全身の 0.97 倍以上
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), 'art'))
+import people1224 as _P1224   # 2026-12-24 作り直しの117人: ファイル名の h<数字> は前の絵の頭pxのまま(倍率を変えないため)なので、頭は新しい絵の実測を使う
 def nhead(n):
+    if _P1224.is_redraw(n): return _P1224.head(n)
     m = re.match(r'(?:n\d+|fr19)h(\d+)-', n)
     if m: return int(m.group(1))
     if n in NPC: return NPC[n]
