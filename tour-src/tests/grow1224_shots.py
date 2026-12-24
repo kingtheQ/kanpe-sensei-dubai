@@ -15,6 +15,7 @@ SHOTS = [  # 名前, ページ, 場面, 点検モード, 何を撮るか
     ('02-mid-rom', 'rome', 'rom_rv_mouth_b', 1, 'feel', 2),
     ('03-late-nyc-check', 'newyork', 'nyc_rv_gct_pizza', 1, 'feel', 3),
     ('05-koko-trouble', 'zurich', 'fr_rom_trouble', 1, 'feel', 0),
+    ('05b-koko-trouble-360x640', 'zurich', 'fr_rom_trouble', 1, 'feel', 0),
     ('06-hnl-bag-play', 'honolulu', 'hnl_ev_bag', 1, 'feel', 0),
     ('07-bkk-play', 'bangkok', 'bkk_rv_grab_d', 1, 'feel', 2),
     ('08-clumsy-mid-rom', 'rome', 'rom_x_keyhole', 1, 'clumsy', 1),
@@ -44,7 +45,8 @@ os.makedirs(OUT, exist_ok=True); res = []; fails = []
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     for name, page, v, chk, what, ti in SHOTS:
-        ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2); ctx.add_init_script(INIT)
+        vw = (360, 640) if '360x640' in name else (390, 844)
+        ctx = br.new_context(viewport={'width': vw[0], 'height': vw[1]}, is_mobile=True, has_touch=True, device_scale_factor=2); ctx.add_init_script(INIT)
         pg = ctx.new_page(); path = '/tour/%sindex.html' % (page + '/' if page else '')
         pg.route(re.compile(re.escape(path) + r'(\?.*)?$'), hooked)
         pg.goto(base + path + ('?check=1' if chk else '')); pg.wait_for_timeout(1500)
