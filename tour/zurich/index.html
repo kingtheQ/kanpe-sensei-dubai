@@ -12122,10 +12122,11 @@ var HOTEL1225=(function(){
  /* ホテルの画面の絵 = そのホテルの最初の場面の絵(人は出さない) */
  var _art=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hin&&D.h[S.pl.id])return _art({vid:D.h[S.pl.id][0][0],d:DLG[D.h[S.pl.id][0][0]],pl:S.pl});return _art(S)};
  (function(){var c=document.createElement('style');c.textContent=
-  '.hot1225 .dq .why{margin-left:auto;font-size:15px;font-weight:700;color:#c9cede;text-align:right;line-height:1.25}'
+  '.hot1225 .dq>span:nth-child(2){white-space:nowrap}.hot1225 .dq .why{margin-left:auto;font-size:15px;font-weight:700;color:#c9cede;text-align:right;line-height:1.25}'
   +'.hot1225 .dq.shut1225>span:nth-child(2){color:#9aa1b5}'
   +'.hot1225 .dq.no1225{animation:no1225 .4s steps(6) 1}@keyframes no1225{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}'
-  +'@media (max-width:359px){.hot1225 .dq{font-size:19px}.hot1225 .dq .why{font-size:13px}}'
+  /* 小さい画面: 行を低くして、それでも入らないときはこの枠の中だけ上下に動かせる(下の行が隠れて押せないことがないように) */
+  +'@media (max-width:359px),(max-height:640px){.hot1225{gap:0;padding:4px 8px;min-height:0;overflow-y:auto}.hot1225 .dq{font-size:18px;min-height:44px;padding:4px 4px 4px 26px;flex:none}.hot1225 .dq .why{font-size:12px}}'
   +'@media (prefers-reduced-motion:reduce){.hot1225 .dq.no1225{animation:none}}';document.head.appendChild(c)})();
  var api={menu:menu,rows:rows,head:function(h){return head(rows(h))},first:function(h){return first(rows(h))},IN:IN,data:D};
  try{window.HOTEL1225=api}catch(e){}

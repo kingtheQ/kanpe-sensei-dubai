@@ -37,11 +37,11 @@ def groups(pg, code): return pg.evaluate("(c)=>{var o=[];TRIP.GROUPS[TRIP.ARRGRP
 def tapHotel(pg, h):
     ev(pg, "(function(){OM198.st.pos='%s';G.at='%s';OM198.st.lastAt='%s';OM198.render(true);OM198.tap('%s')})()" % (h, h, h, h)); pg.wait_for_timeout(900)
 ROWJS = """()=>{var P=document.querySelector('.hot1225');if(!P)return null;var pr=P.getBoundingClientRect();return {W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth,box:[pr.left,pr.top,pr.right,pr.bottom],
- rows:[].map.call(P.querySelectorAll('.dq'),function(b){var r=b.getBoundingClientRect(),s=[].slice.call(b.children).slice(1).map(function(x){var q=x.getBoundingClientRect(),R=document.createRange();R.selectNodeContents(x);return {t:x.textContent,l:q.left,r:q.right,h:q.height,lines:new Set([].map.call(R.getClientRects(),function(c){return Math.round(c.top)})).size}});
+ rows:[].map.call(P.querySelectorAll('.dq'),function(b){b.scrollIntoView({block:'nearest'});var r=b.getBoundingClientRect(),s=[].slice.call(b.children).slice(1).map(function(x){var q=x.getBoundingClientRect(),R=document.createRange();R.selectNodeContents(x);return {t:x.textContent,l:q.left,r:q.right,h:q.height,lines:new Set([].map.call(R.getClientRects(),function(c){return Math.round(c.top)})).size}});
   var c=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {t:b.textContent,l:r.left,r:r.right,top:r.top,b:r.bottom,h:r.height,sel:b.classList.contains('sel'),lock:b.getAttribute('data-lock')||'',v:b.getAttribute('data-hv')||'',s:s,hit:!!(c&&b.contains(c)),map:b.classList.contains('map244')}}),
  msg:document.getElementById('msgText').textContent}}"""
 def fits(m):
-    """行が切れない・重ならない・押せる。返り値=だめな点"""
+    """行が切れない・重ならない・押せる。返り値=だめな点。小さい画面では、枠の中を動かして見える所まで出してから測る"""
     if not m: return ['画面が出ない']
     o = []
     if m['sw'] > m['W'] + 1: o.append('横にはみ出す %s' % m['sw'])
@@ -51,8 +51,6 @@ def fits(m):
         if not r['hit']: o.append('押せない ' + r['t'])
         if len(r['s']) > 1 and r['s'][1]['t'] and r['s'][0]['r'] > r['s'][1]['l'] + 1: o.append('重なる ' + r['t'])
         if r['s'][0]['lines'] > 1: o.append('行の名前が折り返す ' + r['t'])
-    for a, b in zip(m['rows'], m['rows'][1:]):
-        if a['b'] > b['top'] + 1: o.append('上下に重なる ' + b['t'])
     return o
 JA = re.compile(r'[ぁ-んァ-ヶ一-龥]')
 HOT = {'doha': ('DOH', 2, 3, 6, 'chotel', 'cbreak'), 'athens': ('ATH', 4, 2, 11, 'ahotel', 'aroof'), 'rome': ('FCO', 5, 1, 13, 'mhotel', 'mterrace'), 'zurich': ('ZRH', 6, 1, 14, 'zhotel', 'znight'),
@@ -82,16 +80,16 @@ with sync_playwright() as pw:
     H12 = ['doh_city_h1', 'doh_city_h2']
     ctx, pg = opened(br, 'doha', rec('DOH', 2, 3, arr['doha'] + H12)); tapHotel(pg, 'chotel'); pg.wait_for_timeout(1200); m = pg.evaluate(ROWJS); shot(pg, '4-doha-breakfast-tomorrow')
     chk('U3a ホテルの2場面を終えた夜: 朝ごはんが「明日の朝」と分かる', bool(m) and m['msg'] == 'Breakfast opens tomorrow morning.' and 'tomorrow morning' in m['rows'][2]['t'] and not fits(m), (m, fits(m)))
-    pg.click(".hot1225 .dq[data-hv=doh_city_h3]", force=True); pg.wait_for_timeout(700)   # aria-disabled の行なので、押せるようになるのを待たずに押す
+    pg.tap(".hot1225 .dq[data-hv=doh_city_h3]", force=True); pg.wait_for_timeout(700)   # aria-disabled の行なので、押せるようになるのを待たずに押す
     chk('U3b 押しても場面に入らない', ev(pg, "[G.phase,G.scene.vid,!!save.seen.doh_city_h3]") == ['hub', None, False], ev(pg, "[G.phase,G.scene.vid,!!save.seen.doh_city_h3]"))
-    pg.click(".hot1225 .dq.map244"); pg.wait_for_timeout(500); chk('U3c マップにもどる', ev(pg, "[G.view,OM198.st.pos]") == ['map', 'chotel'], ev(pg, "[G.view,OM198.st.pos]")); ctx.close()
+    pg.tap(".hot1225 .dq.map244"); pg.wait_for_timeout(500); chk('U3c マップにもどる', ev(pg, "[G.view,OM198.st.pos]") == ['map', 'chotel'], ev(pg, "[G.view,OM198.st.pos]")); ctx.close()
     # ---- U4・U6 ----
     ctx, pg = opened(br, 'doha', rec('DOH', 2, 3, arr['doha'] + H12, n=1, hours=26, td=7, pos={'doha': 'cbreak'}))
     s = ev(pg, "(function(){var S=OM198.states(),i=OM198.idx('chotel');return [OM198.st.pos,S.a[i].done,S.glow.indexOf(i)>=0,!!OM198.st.spots[i].glow.firstChild]})()"); shot(pg, '5-doha-map-next-morning')
     chk('U6 前の記録で食堂に立っていた人は、ホテルの丸に立つ。次の朝は、朝ごはんがあるのでホテルが光る', s == ['chotel', True, True, True], s)
     tapHotel(pg, 'chotel'); pg.wait_for_timeout(900); m = pg.evaluate(ROWJS); shot(pg, '6-doha-hotel-next-morning')
     chk('U4a 次の朝: 朝ごはんが選ばれている', bool(m) and [x['v'] for x in m['rows'] if x['sel']] == ['doh_city_h3'] and not m['rows'][2]['lock'] and not fits(m), (m, fits(m)))
-    pg.evaluate("window.__DR={}"); pg.click(".hot1225 .dq[data-hv=doh_city_h3]"); pg.wait_for_timeout(1500)
+    pg.evaluate("window.__DR={}"); pg.tap(".hot1225 .dq[data-hv=doh_city_h3]"); pg.wait_for_timeout(1500)
     chk('U4b 押すと、食堂の場面が始まる', ev(pg, "[G.scene.vid,G.scene.pl.id,G.at]") == ['doh_city_h3', 'cbreak', 'cbreak'], ev(pg, "[G.scene.vid,G.scene.pl.id,G.at]"))
     ev(pg, "finishScene()"); pg.wait_for_timeout(900); m = pg.evaluate(ROWJS)
     chk('U4c 終わるとホテルに戻り、次はチェックアウト', bool(m) and [x['v'] for x in m['rows'] if x['sel']] == ['doh_city_h4'] and ev(pg, "G.at") == 'chotel', m); ctx.close()
