@@ -1,0 +1,170 @@
+OK   A nbo_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A nbo_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nbo_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A nbo_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nbo_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A nbo_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   B nbo_chat4: 選んだきっかけに合った返事が出る
+OK   A nbo_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A nbo_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   B nbo_chat5: 選んだきっかけに合った返事が出る
+OK   A nbo_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A nbo_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nbo: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A doh_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A doh_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A doh_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A doh_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A doh_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A doh_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A doh_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A doh_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A doh_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A doh_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A doh: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A rvn_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A rvn_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rvn_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A rvn_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rvn_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A rvn_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rvn_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A rvn_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   B rvn_chat5: 選んだきっかけに合った返事が出る
+OK   A rvn_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A rvn_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rvn: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A ath_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A ath_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A ath_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A ath_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A ath_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A ath_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A ath_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A ath_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A ath_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A ath_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A ath: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A rom_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A rom_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rom_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A rom_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rom_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A rom_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rom_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A rom_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A rom_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A rom_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   B rom_rv_talk: 選んだきっかけに合った返事が出る
+OK   A rom: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A zur_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A zur_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A zur_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A zur_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A zur_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A zur_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A zur_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A zur_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A zur_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A zur_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A zur: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A fra_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A fra_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A fra_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A fra_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A fra_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A fra_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A fra_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A fra_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A fra_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A fra_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A fra: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A lon_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A lon_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lon_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A lon_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lon_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A lon_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lon_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A lon_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   B lon_chat5: 選んだきっかけに合った返事が出る
+OK   A lon_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A lon_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lon: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A lis_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A lis_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lis_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A lis_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lis_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A lis_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lis_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A lis_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lis_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A lis_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A lis: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A nyc_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A nyc_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nyc_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A nyc_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nyc_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A nyc_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nyc_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A nyc_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nyc_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A nyc_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A nyc: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A hnl_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A hnl_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A hnl_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A hnl_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A hnl_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A hnl_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A hnl_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A hnl_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A hnl_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A hnl_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A hnl: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A syd_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A syd_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A syd_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A syd_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A syd_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A syd_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A syd_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A syd_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A syd_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A syd_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A syd: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A sin_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A sin_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A sin_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A sin_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A sin_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A sin_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A sin_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A sin_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A sin_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A sin_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   B sin_rv_talk: 選んだきっかけに合った返事が出る
+OK   A sin: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   A bkk_chat2: きっかけの選択肢2つが、390pxの画面の中に全部出て、文が切れない
+OK   A bkk_chat2: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A bkk_chat3: きっかけの選択肢3つが、390pxの画面の中に全部出て、文が切れない
+OK   A bkk_chat3: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A bkk_chat4: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A bkk_chat4: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A bkk_chat5: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A bkk_chat5: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A bkk_rv_talk: きっかけの選択肢4つが、390pxの画面の中に全部出て、文が切れない
+OK   A bkk_rv_talk: 「どれを言う?」と聞くのはルル(名札 Lulu)
+OK   A bkk: JSエラーなし(いちばん下の選択肢の下端 667px / 844px)
+OK   B doh_rv_t3: ルルの一言の名札が Lulu
+OK   B rvn_rv_t1: ルルの一言の名札が Lulu
+OK   B 先生 Emily(rvn): 名乗り・出身の聞き方が出て、答えは文字だけの3つ
+OK   B 先生 Emily: 次に何をするかを、その都市の聞き方で聞く
+OK   B 先生 Guy(nyc): 名乗り・出身の聞き方が出て、答えは文字だけの3つ
+OK   B 先生 Guy: 次に何をするかを、その都市の聞き方で聞く
+OK   B 先生 Monica(rom): 名乗り・出身の聞き方が出て、答えは文字だけの3つ
+OK   B 先生 Monica: 次に何をするかを、その都市の聞き方で聞く
+ALL OK
+exit 0
