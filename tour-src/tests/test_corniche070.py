@@ -9,7 +9,7 @@
 (7)台詞: 4場面の台詞は、このタスクの前(git HEAD)から変わらない  (8)?check=1 から4場面を始められ、実画が出る
 (9)素材の大きさ。絵に文字を描いていないことは、素材の指定(文字なし)と shots の目視で確認する
 マイク・実機の見え方は確認できない。"""
-import os, sys, io, json, base64, threading, http.server, socketserver, subprocess, re
+import hashlib, os, sys, io, json, base64, threading, http.server, socketserver, subprocess, re
 from playwright.sync_api import sync_playwright
 from PIL import Image
 import numpy as np
@@ -33,6 +33,7 @@ INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEven
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
 bad = []
+STU_SHA, TRV_SHA = 'f18aa3e89e17b1f0', 'ac67e940ea4bc2e4'
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
@@ -62,7 +63,7 @@ def blend_match(snapA, i):
     fr = np.array(frame_of(sp, i, 1536, 192)).astype(float)[:, :690]; al = fr[:, :, 3:4] / 255.
     exp = fr[:, :, :3] * al + bg[372:564, :690] * (1 - al)
     ok = (np.abs(snapA[372:564, :690] - exp).max(axis=2) <= 2)
-    ok[:, 400:690] = True   # タスク142: 約2倍のベンチの人(c3)が x400〜 に重なるので外す
+    ok[:, 300:690] = True   # 2026-12-25: c3 の学生(2倍・x420)が x320〜520 に立つので外す
     return float(ok.mean())
 with sync_playwright() as pw:
     br = pw.chromium.launch()
@@ -102,6 +103,18 @@ with sync_playwright() as pw:
         if SHOTS:
             os.makedirs(SHOTS, exist_ok=True); Image.fromarray(s.astype('uint8')).save(os.path.join(SHOTS, 'doha-%s.png' % vid))
         chk('%s: ページの異常なし' % vid, pg.evaluate("window.__errs") == [], pg.evaluate("window.__errs"))
+    # ---- 2026-12-25 学生と旅行者: 渡された絵のまま2倍で、最初の1コマから同じ場所に立つ(横から入らない)。足もとは床 ----
+    for vid, nm, sha, px, py in (('doh_city_c3', 'student', STU_SHA, 420, 752), ('doh_ev_j_ask', 'traveler', TRV_SHA, 790, 824)):
+        f = os.path.join(ART, 'npc/doha-corniche-%s-front.png' % nm)
+        chk('%s: 絵は渡されたファイルそのまま' % vid, hashlib.sha256(open(f, 'rb').read()).hexdigest()[:16] == sha)
+        a = img('npc/doha-corniche-%s-front.png' % nm); a = np.array(a.resize((a.width * 2, a.height * 2), Image.NEAREST)).astype(int)
+        h, w = a.shape[:2]; m = a[:, :, 3] > 250; m[:int(h * .6)] = False
+        play(pg, vid)
+        hits = []
+        for wait in (120, 500, 1200, 3500):
+            pg.wait_for_timeout(wait); s = snap(pg)
+            hits.append(max(float((s[py - h + d:py + d, px - w // 2:px - w // 2 + w][m] == a[:, :, :3][m]).all(axis=1).mean()) for d in range(-6, 1)))
+        chk('%s: 入った直後から同じ場所(%d, 足もと %d)に立つ' % (vid, px, py), min(hits) > .9, [round(x, 3) for x in hits])
     # ---- (4) ふたり ----
     play(pg, 'doh_city_c1'); pg.wait_for_timeout(5200)
     s = snap(pg)
