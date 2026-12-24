@@ -84,6 +84,21 @@
 "old": false,
 "sha1": "b90e9b8a1c9313f7"
 },
+"hnl-malasada-clerk-front": {
+"g": "f",
+"old": false,
+"sha1": "e1267a5fef19395b"
+},
+"hnl-snorkeler-front": {
+"g": "f",
+"old": false,
+"sha1": "9775914ead9203f1"
+},
+"hnl-sunset-traveler-front": {
+"g": "f",
+"old": false,
+"sha1": "b0e819ab7e530c1a"
+},
 "n1217h107-z_checkout": {
 "g": "m",
 "old": false,
@@ -448,6 +463,21 @@
 "g": "f",
 "old": false,
 "sha1": "02e2df77e3fb190b"
+},
+"n1224h149-sin-jewel-traveler-front": {
+"g": "m",
+"old": false,
+"sha1": "8f10622b823ff866"
+},
+"n1224h154-hnl-dog-walker-front": {
+"g": "f",
+"old": false,
+"sha1": "68258f001b506e17"
+},
+"n1224h158-hnl-uncle-front": {
+"g": "m",
+"old": false,
+"sha1": "49b384249e0cf97e"
 },
 "n131-doh-cloth": {
 "g": "m",
@@ -1334,11 +1364,6 @@
 "old": false,
 "sha1": "48781442346eea37"
 },
-"nbo-zakka-keeper": {
-"g": "f",
-"old": false,
-"sha1": "5cddc3bc3a3a2b27"
-},
 "n262h118-hnd_immig": {
 "g": "m",
 "old": false,
@@ -1348,6 +1373,11 @@
 "g": "f",
 "old": false,
 "sha1": "f8ab469850f29f3e"
+},
+"nbo-zakka-keeper": {
+"g": "f",
+"old": false,
+"sha1": "5cddc3bc3a3a2b27"
 },
 "o-front-officer-blue": {
 "g": "f",

@@ -23,6 +23,8 @@ function boot(file){
   Storage:function(){},IDBFactory:function(){},indexedDB:stub('idb'),Image:function(){return stub('img')},Audio:function(){return stub('audio')},
   speechSynthesis:stub('ss'),SpeechSynthesisUtterance:function(t){this.text=t},matchMedia:()=>({matches:false,addEventListener(){}}),innerWidth:390,innerHeight:844,devicePixelRatio:2,
   addEventListener(){},removeEventListener(){},getComputedStyle:()=>stub('cs'),fetch:()=>new Promise(()=>{}),performance:{now:()=>0},screen:{width:390,height:844}};
+ /* 2026-12-24: 乱数を決まった並びにする(テストが運で落ちない・同じ結果をくり返せる) */
+ const M=Object.create(Math);let seed=(process.env.ENC_SEED|0)||20261224;M.random=function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};ctx.Math=M;
  ctx.Storage.prototype=Object.getPrototypeOf(localStorage);ctx.window=ctx;ctx.self=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
  scripts.forEach((s,i)=>{try{vm.runInContext(s,ctx,{filename:'s'+i,timeout:20000})}catch(e){errs.push(i+': '+String(e&&e.message||e))}});
  if(!hooked||!ctx.__T246)errs.push('hook: ゲーム本体の終わりが見つからない');
@@ -35,10 +37,10 @@ const SIM=`(function(){
  carlCity=function(){return cur};TRIP.state=function(){return {legs:legs.slice()}};TRIP.inTrip=function(){return true};TRIP.here=function(){return cur};
  var sv0=startVid,got=null;startVid=function(pl,vid,from){got={vid:vid,d:DLG[vid],turns:turnsOf(vid)}};
  ENC.reset();
- function one(lv){got=null;var ok=ENC.stranger(null);if(!ok||!got)return {err:'nostart',c:cur};
+ function one(lv,pf){got=null;var ok=ENC.stranger(null,pf||null);if(!ok||!got)return {err:'nostart',c:cur};
   var S={vid:got.vid,d:got.d,turns:got.turns};G.scene=S;G.ti=0;var T=S.turns[0];T.ctx={sp:got.d.sp};T.pitch=1;
   var o=T.opts.filter(function(x){return x.k===lv})[0];ENC.branch(S,T,o);var cu=ENC.cur()||{};
-  return {c:cur,nat:(cu.info||{}).nat,tp:cu.topic||'',op:T.npc,lv:lv,nb:o.rep&&o.rep.n||'',q:S.turns[1]?S.turns[1].npc:'',cl:S.turns[2]?S.turns[2].npc:''}}
+  return {c:cur,nat:(cu.info||{}).nat,tp:cu.topic||'',pl:(cu.info||{}).pl,nt:(cu.info||{}).nt,bg:(cu.info||{}).bg,op:T.npc,lv:lv,nb:o.rep&&o.rep.n||'',q:S.turns[1]?S.turns[1].npc:'',cl:S.turns[2]?S.turns[2].npc:''}}
  /* 1周: 都市を旅の順にまわり、着いた区間を1つずつ足す(旅の記録の区間が増える=同じ旅)。どの国でも知らない人を上限いっぱい */
  var per=Math.ceil(N/SEQ.length),k=0,lvs=['lit','can','lit','can','no'];
  for(var i=0;i<SEQ.length&&k<N;i++){cur=SEQ[i];if(i)legs.push({l:1,to:cur});
@@ -57,6 +59,13 @@ const SIM=`(function(){
   out.fr[c]=L});
  /* 都市の問いかけ: 1つの都市で何人もの友達に会っても、同じ問いは使い切るまで出ない */
  ENC.reset();var ca={};['ATH','SYD'].forEach(function(h){cur=h;ca[h]=[];Object.keys(FR.D.f).forEach(function(c){got=null;ENC.friend(null,{fr:c,nomsg:1});if(got)ca[h].push(got.turns[1].npc)})});out.ca=ca;
+ /* 2026-12-24: 場所を決めて1周(上限いっぱい)。屋外・建物の中・空港や乗り物の中・夜の屋外 */
+ out.pl={};[['tr',0],['in',0],['out',0],['out',1]].forEach(function(P){ENC.reset();legs=[];cur=SEQ[0];var L=[];
+  for(var q=0;q<N;q++){if(q&&q%Math.ceil(N/SEQ.length)===0){cur=SEQ[Math.min(SEQ.length-1,q/Math.ceil(N/SEQ.length))];legs.push({l:1,to:cur})}var r=one(q%2?'can':'lit',{pl:P[0],nt:P[1]});L.push(r.tp)}
+  out.pl[P[0]+(P[1]?'-night':'')]=L});
+ /* 場所の表: 話題の条件と、JS で引いた場所 */
+ out.at={};ENC._D().tp.forEach(function(t){out.at[t.k]=[t.at,t.day]});
+ out.fits=[['umbrella',{t:'tr',n:0}],['umbrella',{t:'in',n:0}],['umbrella',{t:'out',n:0}],['umbrella',{t:'out',n:1}],['hat',{t:'tr',n:1}],['wifi',{t:'out',n:0}]].map(function(x){return [x[0],x[1].t,x[1].n,ENC.fits(ENC._D().tp.filter(function(t){return t.k===x[0]})[0],x[1])]});
  startVid=sv0;ENC.reset();
  return JSON.stringify(out)})()`;
 const B=boot(ROOT+'/tour/index.html'),c=B.ev,out={errs:B.errs.slice(0,3)};

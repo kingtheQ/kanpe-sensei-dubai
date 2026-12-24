@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 EXPOSE = ("window.__T={G:G,PBY:PBY,startVid:startVid,DLG:DLG,ART:ART,artIdFor:artIdFor,listen:function(b){listening=b},spk:function(k){speaker=SP[k];spX=0;spSay=true},"
           "SEA:typeof SEA1223==='undefined'?null:SEA1223,fin:function(){finishScene()},cv:function(){return document.getElementById('sceneA').toDataURL('image/png')}};")
 VIDS = ('hnl_cafe1 hnl_malasada hnl_poke hnl_shop1 hnl_super_snorkel hnl_super_breakfast hnl_x_snorkel hnl_x_shower hnl_x_beach_breakfast hnl_x_hula hnl_x_duke hnl_x_beach_relax '
-        'hnl_x_diamond hnl_x_hanauma hnl_x_pearl hnl_hotel_parking hnl_hotel_checkout hnl_x_sunset hnl_x_apt_market hnl_x_apt_plate hnl_x_dep_rental_return hnl_x_arr_rental').split()
+        'hnl_x_diamond hnl_x_hanauma hnl_x_pearl hnl_hotel_parking hnl_hotel_checkout hnl_x_sunset hnl_x_apt_market hnl_x_apt_plate hnl_x_dep_rental_return hnl_x_arr_rental hnl_hotel1').split()   # 2026-12-24 チェックイン(hnl_hotel1)もロビーの絵に
 def page(br, base, w=390, h=844, init=INIT, **k):
     ctx = br.new_context(viewport={'width': w, 'height': h}, **k); ctx.add_init_script(init); pg = ctx.new_page(); pg.errs = []
     pg.on('pageerror', lambda e: pg.errs.append(str(e)[:200]))

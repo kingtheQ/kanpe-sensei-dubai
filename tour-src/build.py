@@ -51,6 +51,7 @@ for x in data.D:
             if 'fork' in p: yl['fork'] = p['fork']   # 分かれ目(タスク053): 選ぶまでの時間を測る語
             if p.get('feel'): yl['feel'] = 1   # 2026-12-22: 気持ち・行動の選択(grow1222.js の feelOpts)
             if p.get('kj'): yl['kj'] = p['kj']   # 2026-12-22: キングの心の声(日本語の文字だけ・声なし)
+            if p.get('rl'): yl['rl'] = p['rl']   # 2026-12-24(task-5): この番のあとのルルの一言(わざとのおっちょこちょい)。[英語, 話す人]
             if 'cards' in p: yl['cards'] = 1; yl['ck'] = p['ck']   # 単語カードで選ぶ分かれ目(タスク061)。タスク192: カードの文字は英語(opts の en)、初めての種類(ck)だけカードを出す
             if 'rep' in p:
                 yl['rep'] = {'n': p['rep'][0], 'jp': p['rep'][1]}
@@ -1912,6 +1913,8 @@ def school_patch(o, page, modes_of):
     import enc1220_data   # 2026-12-20: ルル呼び出しの出来事のうち、カール以外の回(友達とばったり・知らない人の声かけ)。enc1220.js
     import walk1222_data   # 2026-12-22: 知らない人・友達の「横から歩いて登場」(walkin1222.js)。ENC より先に入れる(ENC が WK1222 を使う)
     js += "\n" + _rd('walkin1222.js').replace('/*WK1222DATA*/null', json.dumps(walk1222_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{WK1222.init()}catch(e){}"   # ENC.init より先(場面の始まり・絵・文字・▶の入口に重ねる。ENC の差しこみが外側に来る)
+    import arr1222_data   # 2026-12-22夜: 到着場面の「その国の人の層」(arr1222.js。ARTframe が ARR1222.push を呼ぶ)
+    js += "\n" + _rd('arr1222.js').replace('/*ARR1222DATA*/null', json.dumps(arr1222_data.payload(), ensure_ascii=False, separators=(',', ':')))
     js += "\n" + _rd('enc1220.js').replace('/*ENCDATA*/null', json.dumps(enc1220_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{ENC.init()}catch(e){}"
     js += "\n" + _rd('shop1221.js')   # 2026-12-21夜: ナイロビ市場の店番で、店の人の頼みのあとに気持ちの選択肢(日本語・文字だけ)
     if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
@@ -1932,7 +1935,7 @@ def apt_patch(o, page, modes_of):
     js = ("(function(){var A=%s,M=%s,X=%s;A.forEach(function(p){PBY[p.id]=p});"
           "X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}"
           "if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));"
-          "if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});"
+          "if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}if(m[4]){for(k in m[4])np[k]=m[4][k]}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});"
           "MODES.apt={p:A,b:'✈',h:'%sの空港<small>お店・街への行き方・出発前</small>',snd:MODES.arr.snd};"
           "var f0=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hub1220&&S.pl.menu&&S.pl.menu[0])return artIdFor({vid:S.pl.menu[0][1],pl:S.pl});var v=String(S&&S.vid||'');return M[v]||f0(S)};"
           # 2026-12-20 キング「地図の項目は全部行ける場所だけ」: 出発前の出来事(ゲートの変更など)は丸にせず、起きる場所の▶選択に入れる(apt_data.MERGE)。
@@ -2000,12 +2003,10 @@ def trip_patches(o, page):
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
     o = rep(o, "b.dataset.m=k;b.addEventListener('click',function(){",
             "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}")
-    # 休養日は 強化合宿の入口(マップのボタン・合宿の開始)を出さない(タスク032 / 020-7)。単語バトルは場面の中にあり、休養日は場所が全部閉じるので入口がない
     # タスク202(キング決定 2026-12-12「消してほしい、テストは本番の見た目をみたいから」): 地図の下の大きな合宿ボタン(boothBtn)は、チェックモードにも出さない。ボタンの絵(HTML)・更新・クリックを全部外す
     o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent='✈ 強化合宿 ・ 言えなかった単語 '+n+'語'}\n$m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()});",
             "function refreshBoothBtn(){}   /* 202: 地図の合宿ボタンは無い */")
     o = rep(o, '    <button id="boothBtn" class="boothbtn" type="button">✈ 強化合宿</button>\n', '')
-    o = rep(o, "function startCamp(){\n var fromMap=", "function startCamp(){\n if(TRIP.restToday())return;\n var fromMap=")
     # スパルタ時間(タスク032 / 020-8): 強化合宿(マップから入るもの)を終えたら、スパルタの日はその日が終わる。ふつうの日は何も起きない
     o = rep(o, "location.href='../guam/#w=1';return}showMap();return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}",
             "location.href='../guam/#w=1';return}showMap();if(!P.sample)TRIP.spartaDone(function(){});return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}")
@@ -2054,7 +2055,7 @@ function intro190Off(){I190=null}
 function intro190Refresh(){if(!I190||G.sid!==I190.sid||G.view!=='scene'||!G.scene)return;setMsgInstant(INTRO190(I190.raw),'')}"""
 SHARED = [
  ("if(n.n&&L[i+1]&&L[i+1].y){T.push({npc:n.n,npcJp:n.jp,cue:L[i+1].y,cueJp:L[i+1].jp});i+=2}",
-  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,feel:Y.feel,kj:Y.kj,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
+  "if(n.n&&L[i+1]&&L[i+1].y!==undefined){var Y=L[i+1];T.push({npc:n.n,npcJp:n.jp,cue:Y.y,cueJp:Y.jp,by:n.by,vr:n.vr,cueBy:Y.cueBy,opts:Y.opts,diag:Y.diag,dp:Y.dp,df:Y.df,dl:Y.dl,di:Y.di,rep:Y.rep,route:n.route,stp:n.stp,cx:n.cx,fork:Y.fork,cards:Y.cards,ck:Y.ck,feel:Y.feel,kj:Y.kj,rl:Y.rl,dw:n.dw,slow:n.slow,nh:n.nh,todN:n.tod,todY:Y.tod,fast:n.fast,nk:Y.nk,lu:n.lu});i+=2}"),
  (" clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n if(T.ctx)applyCtx(T.ctx);",
   " clearPanel();G.phase='npc';var S=G.scene,T=S.turns[G.ti];\n"
   " if(T.vr&&!T.vd){T.vd=1;for(var vi=0;vi<T.vr.length;vi++){var vv=T.vr[vi];if(window.__CHK||save.seen[vv.s]>0){T.npc=vv.n;T.npcJp=vv.jp;if(vv.y){T.cue=vv.y;T.cueJp=vv.yjp}break}}}\n"
@@ -2114,13 +2115,13 @@ var EVM=(location.search.match(/[?&]mr=([01])/)||[])[1]||'';   /* 商人(タス�
 function evS(){var e=save.ev;if(!e||typeof e!=='object')e=save.ev={};if(!e.fired||typeof e.fired!=='object')e.fired={};if(typeof e.streak!=='number')e.streak=0;if(typeof e.last!=='string')e.last='';return e}
 function evFx(k){try{Snd.fx('ding')}catch(e){}}
 function evNote(S){
- if(!S||!S.d||S.d.win||S.d.mr||TRIP.restToday())return;var e=evS(),k=S.d.kind||'std';
+ if(!S||!S.d||S.d.win||S.d.mr)return;var e=evS(),k=S.d.kind||'std';
  if(k==='ev'||k==='short'){e.streak=0;e.last=k}
  else if(k===e.last)e.streak++;else{e.last=k;e.streak=1}
  storeSave()}
-function evBored(){if(TRIP.restToday())return false;return EVQ==='all'||evS().streak>=EVC.sameN}
+function evBored(){return EVQ==='all'||evS().streak>=EVC.sameN}
 function evGate(at,key,cont){
- if(EVQ==='off'||TRIP.restToday())return false;var e=evS();
+ if(EVQ==='off')return false;var e=evS();
  for(var i=0;i<EVSLOTS.length;i++){var x=EVSLOTS[i];
   if(x.at!==at||(x.key!==key&&!(x.keys&&x.keys.indexOf(key)>=0))||e.fired[x.id]||!DLG[x.vid])continue;
   if(x.fr&&!(window.FR&&FR.ok(x,e.fired)))continue;
@@ -2793,7 +2794,7 @@ print('missing IPA (all):', missing)
 da = sub('ath_')
 main = MAIN_ATH % dict(dlg=J(frm(da, 'ath')), sp=SPA + SPMER, bg=BGA, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(AARR), city=J(ACITY), dep=J(ADEP), opt=J(AOPT), ids=J(ATH_IDS))
 main += _rd('check.js', main, 'athens')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1'||v==='ath_transit2')return'athmetro';if(v==='ath_cafe1'||v==='ath_cafe2'||v==='ath_cafe3'||v==='ath_cafe4')return'athcafe';if(v==='ath_shop1')return'athshop';if(v==='ath_hotel1')return'athhotel';/*2026-12-17 完成背景に差し替え(README-指示書.md の対応表)*/var AX={ath_x_acro_ticket:'athacro',ath_x_acro_guard:'athacro',ath_x_acro_view:'athview',ath_x_museum_desk:'athmdesk',ath_x_museum_cafe:'athmcafe',ath_x_anafi_cat:'athanafi',ath_x_lyca_sunset:'athlyca',ath_x_market_olive:'athmarket',ath_x_market_fish:'athmarket',ath_x_mona_flea:'athflea',ath_x_coffee_freddo:'athfreddo',ath_hotel2:'athbfast',ath_hotel3:'athlobby',ath_x_hotel_roof:'athroof'};if(Object.prototype.hasOwnProperty.call(AX,v))return AX[v];if(/^ath_x_/.test(v))return'athcafe';/*寄り道の残りは街の背景(足りない背景は報告書)*/if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ataxi')return'athtaxi';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');if(v==='ath_immig1')return'athimm1';if(v==='ath_immig2')return'athimm2';if(v==='ath_taxi1')return'athtaxi';if(v==='ath_transit1'||v==='ath_transit2')return'athmetro';if(v==='ath_cafe1'||v==='ath_cafe2'||v==='ath_cafe3'||v==='ath_cafe4')return'athcafe';if(v==='ath_shop1')return'athshop';if(v==='ath_hotel1')return'athhotel';/*2026-12-17 完成背景に差し替え(README-指示書.md の対応表)*/var AX={ath_x_acro_ticket:'athacro',ath_x_acro_guard:'athacro',ath_x_acro_view:'athview',ath_x_museum_desk:'athmdesk',ath_x_museum_cafe:'athmcafe',ath_x_anafi_cat:'athanafi',ath_x_lyca_sunset:'athlyca',ath_x_market_olive:'athmarket',ath_x_market_fish:'athmarket',ath_x_mona_flea:'athflea',ath_x_coffee_freddo:'athfreddo',ath_hotel2:'athbfast',ath_hotel3:'athlobby',ath_x_hotel_roof:'athroof'};if(Object.prototype.hasOwnProperty.call(AX,v))return AX[v];if(/^ath_x_/.test(v))return'athcafe';/*寄り道の残りは街の背景(足りない背景は報告書)*/if(v==='ath_checkin1')return'athck';if(v==='ath_depimmig1'||v==='ath_gate1')return'athdep';var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='ataxi')return'cbathtaxi';return null}")   # 実画: 到着(athens-arrival)・街(athens-street / athens-hotel)・出発(athens-departure)。読めないときは BGA(コード描画)にもどる
 main += chat_js('ath', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Athens'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2836,7 +2837,7 @@ _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'r
         'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'rombfast', 'rom_hotel_checkout': 'rombfast', 'rom_metro_validate': 'rommetro',
         'rom_x_forum_view': 'romforum', 'rom_x_evening_walk': 'romforum', 'rom_x_trevi_coin': 'romtrevi', 'rom_x_ev_lulu_coin': 'romtrevi', 'rom_x_mouth_truth': 'rommouth',
         'rom_x_underground': 'romunder', 'rom_x_keyhole': 'romkey', 'rom_x_market_testaccio': 'rommarket', 'rom_x_hotel_terrace': 'romterrace'}
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='mtaxi')return'romtaxi';return null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='mtaxi')return'cbromtaxi';return null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる
 main += chat_js('rom', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Rome'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2960,13 +2961,13 @@ print('missing IPA (frankfurt):', missing)
 dh = sub('hnl_')
 main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), cliff=J(HCLIFF), opt=J(HXOPT), ids=J(HON_IDS))
 main += _rd('check.js', main, 'honolulu')
-_HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl_trolley1': 'hontrolley', 'hnl_hotel1': 'honhotel',
+_HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl_trolley1': 'hontrolley', 'hnl_hotel1': 'hblobby',
         'hnl_dep_board1': 'honboard', 'hnl_dep_ticket1': 'honticket', 'hnl_dep_gate1': 'hongate', 'hnl_ev_sea': 'honhotel',
         # 2026-12-23 平面の背景20枚(おちゃ制作)。1場面1枚(スーパーとレンタカーだけ2場面で同じ絵)。空港の店2場面の結びは apt_hnl.py
         'hnl_cafe1': 'hbice', 'hnl_malasada': 'hbmala', 'hnl_poke': 'hbpoke', 'hnl_shop1': 'hbsouv', 'hnl_super_snorkel': 'hbmart', 'hnl_super_breakfast': 'hbcash',
-        'hnl_hotel_parking': 'hbpark', 'hnl_hotel_checkout': 'hbfront', 'hnl_x_arr_rental': 'hbrent', 'hnl_x_dep_rental_return': 'hbrent',
+        'hnl_hotel_parking': 'hbpark', 'hnl_hotel_checkout': 'hbfront', 'hnl_x_arr_rental': 'hbrentpick', 'hnl_x_dep_rental_return': 'hbrent',
         'hnl_x_beach_relax': 'hbrelax', 'hnl_x_snorkel': 'hbsnork', 'hnl_x_shower': 'hbshow', 'hnl_x_beach_breakfast': 'hbbfast', 'hnl_x_duke': 'hbduke',
-        'hnl_x_sunset': 'hbsun', 'hnl_x_hula': 'hbbany', 'hnl_x_diamond': 'hbdiam', 'hnl_x_hanauma': 'hbhana', 'hnl_x_pearl': 'hbpearl'}
+        'hnl_x_sunset': 'hbsun', 'hnl_x_hula': 'hbbany', 'hnl_x_diamond': 'hbdiam', 'hnl_x_hanauma': 'hbhana', 'hnl_x_pearl': 'hbpearl', 'hnl_rv_drive': 'hbdrive'}   # 2026-12-24 チェックインはロビー(hblobby)・ドライブの小場面(hbdrive)
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_HID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 main += _rd('cliff.js')   # タスク205: 崖のトランポリン(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
 main += _rd('sea1223.js')   # 2026-12-23: 海のミニゲーム「サメから逃げよう」(東の浜辺の寄り道。入口は下の finishScene の1行)
@@ -2996,7 +2997,8 @@ SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"  
           "try{if(!window.__CHK&&(TRIP.isSparta(TRIP.state().td)||TRIP.seaDay())&&DLG.hnl_ev_sea&&!(save.seen&&save.seen.hnl_ev_sea>0)){var pl=PBY.hnhotel||PBY[Object.keys(PBY)[0]];"
           "G.evCont=function(){TRIP.spartaDone(function(){})};startVid(pl,'hnl_ev_sea','ev');return}}catch(e){}"
           "h0()}})();")
-o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
+import ow1224_data   # 2026-12-24: oneworld の券のときだけ、出発の行き先の台詞を言いかえる(スター券の台詞は変えない)
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\n" + ow1224_data.js(J) + "setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 # 2026-12-18 ホノルル増量(キングの決まり「会話と場面を合わせる」): 朝ごはん2件はホノルルの朝(tod.js の m)だけ、夕日とフラは夕方(e)だけ選ぶ。
 # seq=1 の場所は、ほかの都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
@@ -3009,6 +3011,7 @@ o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){m
 o = onemap_patch(o, 'honolulu', dict(ORDER_GROUPS[OM_CODE['honolulu']], cliff=HCLIFF, opt=HXOPT))   # タスク198・205(寄り道の崖)・2026-12-18 寄り道 opt
 os.makedirs(os.path.join(ROOT, 'tour', 'honolulu'), exist_ok=True)
 o = citymap_patch(o, 'honolulu-map-bg-v1.png')   # タスク126
+o = rep(o, "\nvar phoQ", "\n" + _rd('drive1224.js') + "\nvar phoQ")   # 2026-12-24: レンタカーの ▶ ドライブ(任意。進行・日付・お金・セーブに書かない)
 open(os.path.join(ROOT, 'tour', 'honolulu', 'index.html'), 'w', encoding='utf-8').write(o)
 print('honolulu built', len(o), 'bytes; dialogues', len(dh), 'words', sum(len(v['words']) for v in dh.values()))
 print('missing IPA (honolulu):', missing)

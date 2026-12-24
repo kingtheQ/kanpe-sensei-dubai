@@ -5,6 +5,8 @@ const fs=require('fs'),vm=require('vm'),CLICKERR=[];   /* 地図を描くとこ�
 function stub(name){const f=function(){return stub(name+'()')};return new Proxy(f,{get(t,k){if(k===Symbol.toPrimitive)return()=>'';if(k==='length')return 0;
  if(k==='then'||k==='firstChild'||k==='lastChild'||k==='nextSibling'||k==='isConnected')return undefined;if(k in t&&k!=='name')return t[k];return t[k]=stub(name+'.'+String(k))},
  set(t,k,v){t[k]=v;return true},apply(){return stub(name+'()')},construct(){return stub('new '+name)}})}
+/* 見つからない一覧: 数は0のまま、番号で取り出したときだけ作り物を返す(ナイロビ以外のページの refreshMap が、地図の点を番号で取り出すため。2026-12-24) */
+const NOLIST=new Proxy([],{get(t,k){return typeof k==='string'&&/^\d+$/.test(k)?stub('item'):t[k]}});
 /* 作り物の要素: 子・文字・クラス・属性・押したときの処理だけ本物らしく持つ。ほかは stub */
 function fake(tag,id){
  const o={tagName:String(tag||'div').toUpperCase(),id:id||'',children:[],parentNode:null,_t:'',_h:{},_a:{},style:{},dataset:{},className:'',hidden:false,
@@ -16,7 +18,7 @@ function fake(tag,id){
   click(){(o._h.click||[]).slice().forEach(f=>{try{f({preventDefault(){},stopPropagation(){},target:P})}catch(e){CLICKERR.push(String(e&&e.message||e))}})},
   setAttribute(k,v){o._a[k]=String(v)},getAttribute(k){return k in o._a?o._a[k]:null},removeAttribute(k){delete o._a[k]},hasAttribute(k){return k in o._a},
   focus(){},blur(){},scrollIntoView(){},getBoundingClientRect(){return {left:0,top:0,right:100,bottom:20,width:100,height:20}},
-  querySelector(){return null},querySelectorAll(){return []},getContext(){return stub('ctx2d')},
+  querySelector(){return null},querySelectorAll(){return NOLIST},getContext(){return stub('ctx2d')},
   classList:{add(...a){const s=new Set(o.className.split(/\s+/).filter(Boolean));a.forEach(x=>s.add(x));o.className=[...s].join(' ')},remove(...a){o.className=o.className.split(/\s+/).filter(x=>x&&!a.includes(x)).join(' ')},
    toggle(x,f){const has=o.className.split(/\s+/).includes(x);const on=f===undefined?!has:!!f;if(on&&!has)o.className=(o.className+' '+x).trim();if(!on&&has)o.classList.remove(x);return on},contains(x){return o.className.split(/\s+/).includes(x)}}};
  const P=new Proxy(o,{get(t,k){if(k==='__fake')return true;if(k==='textContent'||k==='innerText')return t._t+t.children.map(c=>c.textContent).join('');
@@ -59,7 +61,10 @@ function dlg(id){let d=null;walk(body(),x=>{if(!d&&x.id===id)d=x});return d}
 function btnsIn(e){const o=[];walk(e,x=>{if(x.tagName==='BUTTON')o.push(x)});return o}
 function panelBtns(){return btnsIn(r.IDS.panel)}
 function state(){return {view:ev('G.view'),phase:ev('G.phase'),d:ev('G.scene&&G.scene.vid||null'),msg:r.IDS.msgText?r.IDS.msgText.textContent:''}}
-function runUntil(fn,max){let n=0;while(n++<(max||6000)){if(fn())return true;
+/* 2026-12-24: 画面に出たきっかけの選択肢の文(▶は除く)を、場面ごとに残す */
+const OPT={};
+function noteOpts(){const s=state();if(s.view!=='scene'||!s.d||OPT[s.d])return;const dq=panelBtns().filter(b=>String(b.className).split(' ').includes('dq'));if(dq.length)OPT[s.d]=dq.map(b=>b.textContent.replace(/^▶/,''))}
+function runUntil(fn,max){let n=0;while(n++<(max||6000)){noteOpts();if(fn())return true;
   const s=state();
   const dq=panelBtns().filter(b=>String(b.className).split(' ').includes('dq'));if(dq.length&&s.view==='scene'){dq[0].click();continue}
   const go=panelBtns().find(b=>String(b.className).split(' ').includes('go')&&b.textContent.indexOf('GO')>=0);if(go){go.click();continue}
@@ -113,6 +118,15 @@ if(pid){ev('showMap()');const pv=JSON.parse(ev('JSON.stringify(PBY["'+pid+'"].v)
   out.rv.visits.push({ret,dialog,scene,fin,seen:ev('save.seen["'+rv[pid][i]+'"]|0')})}
  ev('showMap()');out.rv.after=ev('STALK.place(PBY["'+pid+'"])');
  ev('enterPlace("'+pid+'")');out.rv.afterDialog=!!dlg('wait242');runUntil(()=>state().view==='scene'&&state().d,400);out.rv.afterScene=ev('(window.__svs||[]).slice(-1)[0]');runUntil(()=>state().view==='map',6000)}
+/* 2026-12-24: 地図のカフェの再訪で、ほかの再訪の会話を全部見たあとに1回だけ出る、隣の人との雑談(<都市>_rv_talk) */
+{const T=C+'_rv_talk',tp=Object.keys(rv).find(k=>rv[k].indexOf(T)>=0);out.talk={place:tp||null,last:tp?rv[tp][rv[tp].length-1]===T:false};
+ if(tp){ev('showMap()');const b=ev('STALK._D().c["'+C+'"].base');out.talk.base=b;
+  ev('save.seen={};G.view="map"');out.talk.first=ev('STALK.place(PBY["'+tp+'"])');
+  ev('save.seen["'+b+'"]=1');rv[tp].filter(v=>v!==T).forEach(v=>ev('save.seen["'+v+'"]=1'));
+  out.talk.ret=ev('STALK.place(PBY["'+tp+'"])');runUntil(()=>state().view==='scene'&&state().d,400);out.talk.scene=state().d;
+  out.talk.fin=runUntil(()=>state().view==='map',6000);out.talk.seen=ev('save.seen["'+T+'"]|0');ev('showMap()');out.talk.again=ev('STALK.place(PBY["'+tp+'"])');
+  out.talk.cards=JSON.parse(ev('JSON.stringify(STALK.cards())')||'[]').map(x=>x.text)}}
+out.opt=OPT;
 /* きっかけ帳 */
 ev('STALK.book()');d=dlg('stalkBook');out.book={open:!!d,text:d?d.textContent:'',btns:d?btnsIn(d).length:0};
 out.pocket=!!ev('!!document.getElementById("stalkPocket")||!!document.getElementById("crysPocket")');

@@ -212,12 +212,23 @@ function carlFitCalc(W,H,t,lu){   /* 窓の大きさ(W,H)・先生の絵 t={w,h,
  o.fig.left=lu?W-W*.04-C.r*k:(W-fs)/2-((C.l+C.r)/2-C.px/2)*k;o.teachHead=t.hd*o.lu.h/t.h;o.carlHead=C.head*k;return o}
 function carlTeachArt(){var T=mthTeacher(),hd=0;try{var t=typeof window.TEACHER_NOW==='function'?window.TEACHER_NOW():null;if(t&&+t.hd>0)hd=+t.hd}catch(e){}
  return {img:T.img,hd:hd||(T.lulu?CARL232.luHead:0),lulu:!hd&&!!T.lulu}}
+/* 2026-12-24(キング「直して」): 選択肢(.ceOpts)は窓の下の部分に重なって出る。390×844 ではカールの顔から下が選択肢の枠に隠れ、帽子だけが見えていた。
+   選択肢が重なる高さ(lift)を最初に一度だけ測り、背景の絵・カール・先生の立つ床をそのぶん上げる(はじめから同じ所に立つので、選択肢が出ても動かない)。
+   頭の大きさの決まり(carlFitCalc)はそのまま。窓の高さだけ lift を引いた残りで計算する */
+function carlLift(){
+ if(!CE||!CE.ui)return 0;if(CE.lift!=null)return CE.lift;var ui=CE.ui,box=ui.opts,win=ui.win,was=box.hidden,empty=!box.children.length;
+ try{if(empty)[CARL.choice.read,CARL.choice.later].forEach(function(t){var b=el('button','ceOpt');b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','nm',t));box.appendChild(b)});
+  box.style.visibility='hidden';box.hidden=false;var wr=win.getBoundingClientRect(),br=box.getBoundingClientRect(),bw=parseFloat(getComputedStyle(win).borderBottomWidth)||0;
+  var L=Math.max(0,Math.round(wr.bottom-bw-br.top+6));if(br.height>0)CE.lift=L}catch(e){L=0}
+ box.hidden=was;box.style.visibility='';if(empty)box.textContent='';return CE.lift!=null?CE.lift:0}
 function carlFit(){
- if(!CE||!CE.ui||!CE.ui.win)return;var ui=CE.ui,win=ui.win,W=win.clientWidth,H=win.clientHeight,im=ui.lim;if(!W||!H)return;
+ if(!CE||!CE.ui||!CE.ui.win)return;var ui=CE.ui,win=ui.win,W=win.clientWidth,H0=win.clientHeight,im=ui.lim;if(!W||!H0)return;
+ var lift=carlLift();if(H0-lift<160)lift=0;var H=H0-lift;   /* 残りが低すぎる窓(横持ちの電話など)は上げない(今までどおり) */
  var t={w:(im&&im.naturalWidth)||CARL232.luW,h:(im&&im.naturalHeight)||CARL232.luH};t.hd=ui.thd||t.h*.49;t.lulu=!!ui.tlu;   /* 頭の高さが表に無い先生(今は無い)は、絵の高さの0.49(30人の平均) */
- var o=carlFitCalc(W,H,t,win.classList.contains('lu'));win.classList.add('fit232');
- var f=ui.fig.style;f.width=o.fig.w+'px';f.height=o.fig.h+'px';f.left=o.fig.left+'px';f.bottom=o.fig.bottom+'px';
- var l=ui.lu.style;l.width=o.lu.w+'px';l.height=o.lu.h+'px';l.left=o.lu.left+'px';l.bottom=o.lu.bottom+'px';CE.fit=o;return o}
+ var o=carlFitCalc(W,H,t,win.classList.contains('lu'));win.classList.add('fit232');o.lift=lift;
+ var bg=win.querySelector('.ceBg');if(bg)bg.style.height=lift?'calc(100% - '+lift+'px)':'';
+ var f=ui.fig.style;f.width=o.fig.w+'px';f.height=o.fig.h+'px';f.left=o.fig.left+'px';f.bottom=(o.fig.bottom+lift)+'px';
+ var l=ui.lu.style;l.width=o.lu.w+'px';l.height=o.lu.h+'px';l.left=o.lu.left+'px';l.bottom=(o.lu.bottom+lift)+'px';CE.fit=o;return o}
 /* 元の場面の背景: 行こうとしていた場所(dest)の場面の絵(ART の bg)。場所が学校・絵の無い場面・行き先なし(チェックモード)なら、その都市の学校の絵(208)。
    どちらも無いページは、今までの教室の絵(タスク206) */
 function carlBgFor(dest){

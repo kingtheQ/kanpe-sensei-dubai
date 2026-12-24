@@ -20,58 +20,47 @@ function bootTrip(ls){const LS=Object.assign({},ls),made=[],T=[];
 const T0=bootTrip({}).TRIP,all=g=>T0.GROUPS[g].map(r=>r[0]);
 function rec(tk,td,ph,nl,seen,x){const s=Object.assign({v:1,trip:1,rev:187,tk,day:Math.max(1,td),td,ph,bun:1,r210:1,legs:T0.LEGS[tk].map((l,i)=>({i,fr:l[0],to:l[1],d:null,f:i<nl?1:0,l:i<nl?1:0})),days:[],cur:{led:[],pick:[]}},x||{});
  return {'kd_prefs_v1':'{"silent":1}','kanpe-tour-save-v1':JSON.stringify({seen:Object.fromEntries(seen.map(v=>[v,1])),ticket:tk}),'kanpe-trip-v1':JSON.stringify(s)}}
-/* 開いて、行ける場所を1つずつ終えていき、出発の最後まで行けるか。行ける場所がなく、次の日への入口(dayGate)もなければ「詰まり」 */
+/* 開いて、行ける場所を1つずつ終えていき、出発の最後まで行けるか。行ける場所がなければ「詰まり」。夜・朝の途中なら、押したときに続きから始まる(dayCatch) */
 function play(tk,code,w,o){o=o||{};
  const T=w.TRIP;T.setPage(PAGE[code]);T.enter(()=>{},PAGE[code]);w.flush();
  const ids=Object.keys(T.PLACEGRP).filter(i=>{const g=T.PLACEGRP[i];return g===T.DEP210[code]||T.REQ210[code].indexOf(g)>=0||(T.OPT1222[code]||[]).indexOf(g)>=0}).filter(i=>!/apt2$/.test(i));
  const sv=()=>JSON.parse(w.LS['kanpe-tour-save-v1']),order={};ids.forEach(i=>{const g=T.PLACEGRP[i];(order[g]=order[g]||[]).push(i)});
  const vid=i=>all(T.PLACEGRP[i])[order[T.PLACEGRP[i]].indexOf(i)],done=i=>!!sv().seen[vid(i)];
- const r={code,why:'',n:0,gates:0,open0:ids.filter(i=>!T.lockedPlace(i)),x0:Object.keys(T.XTRA214).filter(i=>T.XTRA214[i]===code&&!T.lockedPlace(i)),gate0:T.dayGate(),td0:T.state().td,ph0:T.state().ph,day0:T.state().day,relock:[]};
+ const r={code,why:'',n:0,gates:0,open0:ids.filter(i=>!T.lockedPlace(i)),x0:Object.keys(T.XTRA214).filter(i=>T.XTRA214[i]===code&&!T.lockedPlace(i)),td0:T.state().td,ph0:T.state().ph,day0:T.state().day,relock:[]};
  const was={};
  for(;r.n<90;r.n++){
   const st=T.state();if(ids.filter(i=>T.PLACEGRP[i]===T.DEP210[code]).every(done))break;
-  if(T.dayGate()){if(++r.gates>30){r.why='gate loop';break}T.dayGo(()=>{});w.flush();continue}
+  if(T.dayCatch(()=>{})){if(++r.gates>30){r.why='night loop';break}w.flush();continue}
   const op=ids.filter(i=>!T.lockedPlace(i));
-  if(!T.restToday())ids.forEach(i=>{const o2=op.indexOf(i)>=0;if(was[i]&&!o2)r.relock.push(i+'@'+st.td);if(o2)was[i]=1});   /* 開いた場所が、また鍵に戻らない(休養日は除く) */
+  ids.forEach(i=>{const o2=op.indexOf(i)>=0;if(was[i]&&!o2)r.relock.push(i+'@'+st.td);if(o2)was[i]=1});   /* 開いた場所が、また鍵に戻らない */
   const c=op.filter(i=>!done(i));
   if(!c.length){r.why='stuck td='+st.td+' ph='+st.ph;break}
   const s=sv();s.seen[vid(c[0])]=1;w.LS['kanpe-tour-save-v1']=JSON.stringify(s);T.afterScene({vid:vid(c[0]),pl:{id:c[0]}},()=>{});w.flush()}
  r.td=T.state().td;r.day=T.state().day;return r}
-const NL={NBO:2,DOH:3,RVN:5};
+const NL={NBO:2,DOH:3,RVN:5,HNL:12};
 function tripOut(){
  const out={exh:{},x:{}};
- /* X1 oneworld: 表の日 1〜16 × 朝・昼・夜・待ち × 遊んだ所 × (ドーハは)前の都市の記録あり/なし */
+ /* X1 oneworld: 旧30日の表の日 1〜30 × 朝・昼・夜・待ち × 遊んだ所 × (ドーハは)前の都市の記録あり/なし */
  const PREV=[].concat(...['nbo_arr','nbo_market','nbo_safari','nbo_air','nbo_dep'].map(all));
  for(const code of ['NBO','DOH','RVN']){const A=T0.ARRGRP[code],req=T0.REQ210[code].slice(1).concat(T0.OPT1222[code]||[]),bad=[],rel=[];let n=0;
   const P=[['none',[]],['one',all(A).slice(0,1)],['arr-1',all(A).slice(0,-1)],['arr',all(A)],['arr+1',all(A).concat(all(req[0]).slice(0,1))],['town',all(A).concat(...req.map(all))]];
-  for(let td=1;td<=16;td++)for(const ph of ['morning','day','night','wait'])for(const [nm,sn] of P)for(const pv of [0,1]){if(pv&&code!=='DOH')continue;
+  for(let td=1;td<=30;td+=(td<16?1:3))for(const ph of ['morning','day','night','wait'])for(const [nm,sn] of P)for(const pv of [0,1]){if(pv&&code!=='DOH')continue;
    const r=play('ow',code,bootTrip(rec('ow',td,ph,NL[code],sn.concat(pv?PREV:[]))));n++;const k=[td,ph,nm,pv].join('/');if(r.why)bad.push(k+' '+r.why);if(r.relock.length)rel.push(k+' '+r.relock.join(','))}
   out.exh[code]={n,bad,rel}}
- /* X2 はじめから: 券を買って、羽田→ナイロビ→ドーハ→ロヴァニエミの出発まで。1枚の並び(DAY)も見る */
- {const w=bootTrip({'kanpe-tour-save-v1':JSON.stringify({seen:{},ticket:null})}),T=w.TRIP,log=[];
-  const S=v=>{const s=JSON.parse(w.LS['kanpe-tour-save-v1']);s.seen[v]=1;if(v==='ticket_ow')s.ticket='ow';w.LS['kanpe-tour-save-v1']=JSON.stringify(s);T.setPage('tour');T.afterScene({vid:v,pl:{id:'x'}},()=>{});w.flush()};
-  T.setPage('tour');T.enter(()=>{},'tour');w.flush();S('ticket_ow');all('hnd_dep').map(v=>v==='hnd_checkin_ow'?v:v.replace('_star','_ow')).forEach(S);T.fly('nairobi');
-  for(const [c,to] of [['NBO','doha'],['DOH','rovaniemi'],['RVN',null]]){const r=play('ow',c,w);log.push([c,r.why||'ok',r.td0,r.day0,r.td,r.day,r.relock]);if(r.why)break;if(to&&!T.fly(to)){log.push(['fly',to]);break}}
-  out.natural={log,cards:w.cards}}
+ /* はじめからの通し(DAY の並び・滞在・24時間)は test_owstay1224.py */
  /* X3 どの日・どの段階でナイロビから飛んでも、着いたドーハで詰まらない(夜の1枚・朝の1枚の前に世界マップから飛ぶ形) */
- {const bad=[];let n=0;for(let td=2;td<=6;td++)for(const ph of ['morning','day','night']){const w=bootTrip(rec('ow',td,ph,2,all('nbo_arr').concat(all('nbo_dep'))));w.TRIP.enter(()=>{},'x');w.made=0;
-   const s=JSON.parse(w.LS['kanpe-trip-v1']);const w2=bootTrip(w.LS);w2.TRIP.sync();const f=w2.TRIP.fly('doha');const r=play('ow','DOH',bootTrip(w2.LS));n++;if(!f||r.why||r.day0<s.day)bad.push([td,ph,!!f,r.why,s.day,r.day0])}
+ {const bad=[];let n=0;for(let td=2;td<=6;td++)for(const ph of ['morning','day','night']){const w=bootTrip(rec('ow',td,ph,2,PREV));w.TRIP.enter(()=>{},'x');w.made=0;
+   const s=JSON.parse(w.LS['kanpe-trip-v1']);const w2=bootTrip(w.LS);w2.__CLK210=25*36e5;w2.TRIP.sync();const f=w2.TRIP.fly('doha');const r=play('ow','DOH',bootTrip(w2.LS));n++;if(!f||r.why||r.day0<s.day)bad.push([td,ph,!!f,r.why,s.day,r.day0])}
   out.flight={n,bad}}
  /* X4 券だけある古い記録(旅の記録なし)を migrate で移した直後も詰まない */
  {const bad=[];let n=0;for(const tk of ['ow','star'])for(const at of ['nairobi','doha'])for(const sn of [[],all('nbo_arr'),PREV.slice(),all('doh_arr'),PREV.concat(all('doh_arr'))]){
    const seen=['ticket_'+tk].concat(all('hnd_dep'),sn),ls={'kanpe-tour-save-v1':JSON.stringify({seen:Object.fromEntries(seen.map(v=>[v,1])),ticket:tk}),'kanpe-world-v1':JSON.stringify({v:1,at,seen:{haneda:1},cleared:{haneda:1}})};
    const w=bootTrip(ls);w.TRIP.sync();const code=w.TRIP.here();const r=play(tk,code,w);n++;if(r.why&&!(tk==='star'&&/stuck/.test(r.why)&&w.TRIP.reqDone()))bad.push([tk,at,sn.length,code,r.why])}
   out.migrate={n,bad}}
- /* X5 時間だけたっても、表の日は動かない(アプリを開かない間に日付が変わっても、都市は閉じない) */
- {const bad=[];for(const [td,sn] of [[6,['doh_immig1']],[7,all('doh_arr')]]){const ls=rec('ow',td,'day',3,PREV.concat(sn));const a=bootTrip(ls),b=bootTrip(ls);b.__CLK210=9*864e5;b.Date=class extends Date{constructor(...x){if(x.length)super(...x);else super(Date.now()+9*864e5)}};
-   for(const w of [a,b]){w.TRIP.setPage('doha');w.TRIP.enter(()=>{},'doha')}
-   const f=w=>[w.TRIP.state().td,w.TRIP.state().ph,w.TRIP.state().day,Object.keys(w.TRIP.PLACEGRP).filter(i=>!w.TRIP.lockedPlace(i)).join()].join('|');if(f(a)!==f(b))bad.push([td,f(a),f(b)])}
+ /* X5 9日開かなくても、進むのは1日だけ(開かなかった日は数えない)。開いていた場所は閉じない・都市は変わらない */
+ {const bad=[];for(const [td,sn] of [[6,['doh_immig1']],[7,all('doh_arr')]]){const ls=rec('ow',td,'day',3,PREV.concat(sn));const a=bootTrip(ls);a.TRIP.setPage('doha');a.TRIP.enter(()=>{},'doha');a.flush();const b=bootTrip(a.LS);b.__CLK210=9*864e5;b.TRIP.setPage('doha');b.TRIP.enter(()=>{},'doha');b.flush();
+   const op=w=>Object.keys(w.TRIP.PLACEGRP).filter(i=>!w.TRIP.lockedPlace(i)),A=op(a),B=op(b);if(b.TRIP.state().day!==a.TRIP.state().day+1||b.TRIP.here()!=='DOH'||A.some(i=>B.indexOf(i)<0))bad.push([td,a.TRIP.state().day,b.TRIP.state().day,A.filter(i=>B.indexOf(i)<0)])}
   out.idle={bad}}
- /* X6 入口(dayGate): 休養日・到着を終えた6日目(ナイロビの記録なし)・ふだんの日 */
- {const g=(td,ph,sn,nl)=>{const w=bootTrip(rec('ow',td,ph,nl||3,sn));w.TRIP.setPage('doha');w.TRIP.sync();const o={gate:w.TRIP.dayGate(),lock:Object.keys(w.TRIP.XTRA214).filter(i=>w.TRIP.XTRA214[i]==='DOH'&&!w.TRIP.lockedPlace(i)),open:Object.keys(w.TRIP.PLACEGRP).filter(i=>/^(doh)_/.test(w.TRIP.PLACEGRP[i])&&!w.TRIP.lockedPlace(i))};
-    w.TRIP.dayGo(()=>{});w.flush(1);o.card=w.cards.slice();const b=w.TRIP.state();o.mid=[b.td,b.ph];w.flush(1);const c=w.TRIP.state();o.after=[c.td,c.ph,c.day];o.cards=w.cards.slice();o.depOpen=!w.TRIP.lockedPlace('dcounter');o.townOpen=!w.TRIP.lockedPlace('csouq');return o};
-  const D=all('doh_arr'),C=D.concat(all('doh_city'),all('doh_hotel_am'));
-  out.x.rest=g(8,'day',PREV.concat(C));out.x.restNight=g(8,'night',PREV.concat(C));out.x.arr48=g(6,'day',D);out.x.arr34=g(6,'day',D.slice(0,3));out.x.town=g(7,'day',D.concat(all('doh_city').slice(0,2)));out.x.lostMorning=g(9,'morning',PREV.concat(C))}
  return out}
 /* ---------- 生成ページ(地図の見え方) ---------- */
 function stub(name){const f=function(){return stub(name+'()')};return new Proxy(f,{get(t,k){if(k===Symbol.toPrimitive)return()=>'';if(k==='length')return 0;
@@ -90,7 +79,7 @@ function bootPage(code,ls,chk){const file=ROOT+'/tour/'+(PAGE[code]==='tour'?'':
  S.forEach((s,i)=>{try{s.runInContext(ctx,{timeout:20000})}catch(e){errs.push(i+': '+String(e&&e.message||e))}});ctx.__errs=errs;ctx.__LS=LS;return ctx}
 function ymd(code){const o={};new Intl.DateTimeFormat('en-CA',{timeZone:T0.TZ210[code],year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(x=>o[x.type]=x.value);return o.year+'-'+o.month+'-'+o.day}
 function look(code,ls,chk){const c=bootPage(code,ls,chk),O=c.OM198;try{O.setMode('arr')}catch(e){}try{O.showMap()}catch(e){}try{O.render(true)}catch(e){}
- const S=O.states(),o={errs:c.__errs,spots:O.st.spots.map((s,i)=>({id:s.id,k:O.kind3(s.id),g:T0.PLACEGRP[s.id]||'',x:T0.XTRA214[s.id]||'',done:S.a[i].done,glow:S.glow.indexOf(i)>=0,can:S.a[i].can})),gate:c.TRIP.dayGate(),world:JSON.parse(c.__LS['kanpe-world-v1']||'null')};return o}
+ const S=O.states(),o={errs:c.__errs,spots:O.st.spots.map((s,i)=>({id:s.id,k:O.kind3(s.id),g:T0.PLACEGRP[s.id]||'',x:T0.XTRA214[s.id]||'',done:S.a[i].done,glow:S.glow.indexOf(i)>=0,can:S.a[i].can})),world:JSON.parse(c.__LS['kanpe-world-v1']||'null')};return o}
 function pageOut(code){
  const out={code,star:{},ow:{},misc:{}},A=T0.ARRGRP[code],DEP=T0.DEP210[code],REQ=T0.REQ210[code],arr=all(A),town=[].concat(...REQ.slice(1).concat(T0.OPT1222[code]||[]).map(all));
  const H=['ticket_star'].concat(all('hnd_dep')),nl=T0.LEGS.star.findIndex(l=>l[1]===code)+1,td=T0.groupTd?0:0;
@@ -101,18 +90,21 @@ function pageOut(code){
  out.star.arrive=star(nl,[],{code});out.star.mid=star(nl,arr.slice(0,1),{code});out.star.arrived=star(nl,arr,{code});
  out.star.depday=star(nl,arr.concat(all(REQ[1])),{code,n:2,f:1,t0:now-50*36e5});
  if(nl<T0.LEGS.star.length-1&&PAGE[T0.LEGS.star[nl][1]])out.star.left=star(nl+1,arr.concat(town,all(DEP)),{code:T0.LEGS.star[nl][1]},stTd+1);
- const ow=(n,sn,t,ph)=>look(code,rec('ow',t,ph||'day',n,['ticket_ow'].concat(sn)));
- out.ow.before=ow(0,[],1);
- if(NL[code]){const a=T0.ROWS.ow.filter(r=>r[5].indexOf(A)>=0)[0][0],d=T0.ROWS.ow.filter(r=>r[5].indexOf(DEP)>=0)[0][0],tw=T0.ROWS.ow.filter(r=>r[5].indexOf(REQ[1])>=0)[0][0],n=NL[code];
-  if(code!=='NBO'){out.ow.dayBefore=ow(code==='DOH'?2:3,[],a-1);out.ow.sameDayNotLanded=ow(code==='DOH'?2:3,[],a)}
-  out.ow.early0=ow(n,[],1);out.ow.earlyArr=ow(n,arr,1);out.ow.earlyTown=ow(n,arr.concat(town),1);
-  out.ow.arrive=ow(n,[],a);out.ow.arrDone=ow(n,arr,a);out.ow.town=ow(n,arr,tw);out.ow.dep=ow(n,arr.concat(town),d);out.ow.late=ow(n,[],d);
-  const rest=T0.ROWS.ow.filter(r=>r[1]===code&&r[2]==='rest')[0];if(rest)out.ow.rest=ow(n,arr.concat(town),rest[0])}
+ /* oneworld: スター券と同じ状態を、滞在の記録つき(新しい表)で。NL=その都市に(乗り継ぎでなく)着くまでの区間の数 */
+ const ow=(n,sn,t,x)=>look(code,rec('ow',t,'day',n,['ticket_ow'].concat(sn),x)),now2=c=>Object.assign({t0:now-36e5,n:0,ld:ymd(c.code),lp:now},c);
+ out.ow.before=ow(0,[],1,{ow2:1});
+ if(NL[code]){const n=NL[code],on=c=>({ow2:1,c:now2(Object.assign({code},c||{})),dd:ymd(code)}),a=T0.ROWS.ow.filter(r=>r[5].indexOf(A)>=0)[0][0];
+  if(code==='DOH')out.ow.transit=ow(2,[],2,{ow2:1,c:now2({code:'NBO'}),dd:ymd('NBO')});   /* 1回目のドーハ(乗り継ぎ)を通って、ナイロビにいる: ドーハはこれから開く場所(もう出た都市ではない) */
+  out.ow.arrive=ow(n,[],a,on());out.ow.mid=ow(n,arr.slice(0,1),a,on());out.ow.arrived=ow(n,arr,a,on());out.ow.depday=ow(n,arr.concat(all(REQ[1])),a,on({n:2,f:1,t0:now-50*36e5}));
+  if(code==='NBO')out.ow.left=ow(3,arr.concat(town,all(DEP)),4,{ow2:1,c:now2({code:'DOH'}),dd:ymd('DOH')});
+  /* 前からの記録(旧30日の表・滞在の記録なし): 表の日が前の都市のまま／休養日の途中／日が過ぎている */
+  const rest={NBO:5,DOH:8,HNL:23}[code]||12,late={NBO:6,DOH:9,RVN:13,HNL:27}[code];
+  out.ow.early0=ow(n,[],1);out.ow.earlyArr=ow(n,arr,1);out.ow.earlyTown=ow(n,arr.concat(town),1);out.ow.rest=ow(n,arr.concat(town),rest);out.ow.late=ow(n,arr,late)}
  out.misc.none=look(code,{'kd_prefs_v1':'{"silent":1}'});out.misc.chk=look(code,{'chk1:kd_prefs_v1':'{"silent":1}'},1);
  /* 世界マップの「いま」: 別の都市にいる旅の途中で、このページを開いただけでは現在地は変わらない */
  if(pc&&nl>1){const ls=rec('star',stTd,'day',pn,H,{c:{code:pc,t0:now-36e5,n:0,ld:ymd(pc),lp:now},dd:ymd(pc)});const id=T0.AIRP[pc].id;ls['kanpe-world-v1']=JSON.stringify({v:1,at:id,seen:{haneda:1,[id]:1},cleared:{haneda:1}});out.misc.world={want:id,got:(look(code,ls).world||{}).at}}
  /* グレーにする範囲の切りかえ(onemap.js の ARRFIN1224)を 0 と 1 の両方で */
- if(code==='DOH')out.misc.fin=['0','1'].map(f=>{FA=f;const r=ow(NL[code],arr,6);FA='';return r.spots.filter(s=>s.k==='fin').map(s=>s.id)});
+ if(code==='DOH')out.misc.fin=['0','1'].map(f=>{FA=f;const r=ow(NL[code],arr,4,{ow2:1,c:now2({code}),dd:ymd(code)});FA='';return r.spots.filter(s=>s.k==='fin').map(s=>s.id)});
  /* 場所の名前・アイコン・場面(押したら始まるもの) */
  {const c=bootPage(code,{'kd_prefs_v1':'{"silent":1}'},1);out.places=JSON.parse(JSON.stringify(c.__EV1224("OM198.cfg.maps.map(function(m){return m.spots}).reduce(function(a,b){return a.concat(b)},[]).filter(function(s){return PBY[s.id]&&MODES[s.m]}).map(function(s){var p=PBY[s.id];return [s.id,p.name,p.ico||'',(p.v||[]).slice()]})")))}
  return out}

@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 import speaker_gender as SG, prep_lonlis_chars1218 as P
+import people1224 as RED   # 2026-12-24 人物117人の作り直し絵(もらったファイルそのまま。素材の見張りは RED.problems、頭の実測は RED.head)
 bad = []
 def chk(n, ok, v=''):
     if not ok: bad.append((n, v)); print('NG ', n, v, flush=True)
@@ -29,7 +30,7 @@ for f in files:
     im = Image.open(os.path.join(NPC, f)).convert('RGBA'); a = np.array(im)[:, :, 3] > 0
     h, w = a.shape
     chk(f + ' 四隅が透明', not (a[0, 0] or a[0, -1]))
-    lab, n = ndimage.label(a); chk(f + ' ひとかたまり(%d個)' % n, n == 1)
+    lab, n = ndimage.label(a); chk(f + (' 作り直しの絵の素材' if RED.is_redraw(f[:-4]) else ' ひとかたまり(%d個)' % n), not RED.problems(os.path.join(NPC, f)) if RED.is_redraw(f[:-4]) else n == 1)
     # 白い矩形が残っていない: 不透明画素のうち真っ白(250以上)が、下端20%の横幅いっぱいに連なっていない
     rgb = np.array(im)[:, :, :3]; white = a & (rgb.min(axis=2) >= 250)
     chk(f + ' 白が多すぎる(白い背景が残っている疑い)', white.sum() < 0.30 * a.sum(), round(white.sum() / a.sum(), 2))

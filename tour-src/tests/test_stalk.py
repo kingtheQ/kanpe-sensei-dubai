@@ -119,7 +119,7 @@ chain = set(v for v, _ in po['chain'])
 ok(not (chain & set(newv)), 'S10 新しい場面は必須の流れ(chain)に入っていない', sorted(chain & set(newv))[:5])
 ok(all(v in po['isolated'] for v in newv), 'S11 新しい場面はすべて任意(isolated)', [v for v in newv if v not in po['isolated']][:5])
 NRV = sum(len(v) for v in ST.SCENES.values())
-ok(len(newv) == 14 * 5 + NRV, 'S12 新しい場面の数(雑談14×5＋再訪)', len(newv))
+ok(len(newv) == 14 * 6 + NRV, 'S12 新しい場面の数(雑談14×6＋再訪。2026-12-24 に地図のカフェの再訪の雑談 rv_talk を14足した)', len(newv))
 
 # 台詞に数字・値段・お酒・宗教・政治がない。雑談・フリートーク(知らない人)はお金の語も入れない。
 # 再訪の困りごと(rv)は「カードで払えますか」など払い方の言い方だけ残す(値段・金額は入れない)

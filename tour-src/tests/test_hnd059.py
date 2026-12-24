@@ -48,13 +48,13 @@ with sync_playwright() as pw:
     for name, sv, tk, ph in [('keep', SV_KEEP, 'ow', 'morning'), ('none', SV_NONE, 'ow', 'morning'), ('star', dict(SV_KEEP, ticket='star'), 'star', 'morning')]:
         ctx2 = br.new_context(viewport={'width': 430, 'height': 900}); ctx2.add_init_script(INIT)
         q = seed(ctx2, sv, tseed(tk, 28, 27, ph)); q.goto(base + '/tour/index.html'); q.wait_for_timeout(1800)
-        info[name] = q.evaluate("""()=>{var T=__T.TRIP,r=T.rowOf(28),o={};o.gt=T.groupTd('hnd_ret');o.reach=T.reachable(28);o.next27=T.nextTd(27);o.max=T.maxTd();
+        info[name] = q.evaluate("""()=>{var T=__T.TRIP,o={};o.gt=T.groupTd('hnd_ret');o.reach=T.reachable(T.state().tk==='ow'?17:28);o.next27=T.nextTd(27);o.max=T.maxTd();
           var st=T.state();o.st=[st.ph,st.td,st.day];o.mode=__T.MODE();o.modes=Object.keys(__T.MODES);o.lock=__T.lockedPlace('hreturn');o.hret=__T.hretOn();
-          o.rest=[1,2,3,27].map(function(d){return T.rowOf(d)[5].join('+')});return o}""")
+          o.rest=[1,2,3,16].map(function(d){return T.rowOf(d)[5].join('+')});return o}""")
         q.close(); ctx2.close()
     k, n, st = info['keep'], info['none'], info['star']
-    chk('A1 keep あり(oneworld): 28日目に hnd_ret が載り、朝の1枚で日が開く(ph=day・td=28・Day 28)', k['gt'] == 28 and k['reach'] and k['st'] == ['day', 28, 28], (k['gt'], k['reach'], k['st']))
-    chk('A2 keep なし: 28日目は今までどおり「まだ作っていない日」(載らない・開かない・朝のまま・最終日=27のまま)', n['gt'] == 0 and not n['reach'] and n['st'][0] != 'day' and n['max'] != 28, (n['gt'], n['reach'], n['st'], n['max']))
+    chk('A1 keep あり(oneworld): 旧28日目の記録は新しい表の17日目(2026-12-24)。hnd_ret が載り、朝の1枚で日が開く(ph=day・td=17・Day 28 のまま)', k['gt'] == 17 and k['reach'] and k['st'] == ['day', 17, 28], (k['gt'], k['reach'], k['st']))
+    chk('A2 keep なし: 28日目は今までどおり「まだ作っていない日」(載らない・開かない・朝のまま・最終日=27のまま)', n['gt'] == 0 and not n['reach'] and n['st'][0] != 'day' and n['max'] != 17, (n['gt'], n['reach'], n['st'], n['max']))
     # 157: スター券の表を正本ルート(グアムは1周目に入れない・バンコク→羽田で帰国)に差し替えたので、スター券も28日目は羽田で hnd_ret が載る(keep があるとき)
     chk('A3 スター券(157・187): 羽田の日は表の29日目(187でDAY 5を2日に分けたので+1。旧セーブ td=28 は移行で29)。DAY は28のまま。keep があれば hnd_ret が載り、朝の1枚で日が開く', st['gt'] == 29 and st['reach'] and st['st'] == ['day', 29, 28], (st['gt'], st['reach'], st['st']))
     chk('A4 「羽田」タブ(hret)は keep ありの28日目をあそぶ最中だけ出て、朝の1枚のあとそのタブへ移る(157: スター券も同じ)。keep なしでは出ない・移らない', k['hret'] and k['mode'] == 'hret' and not n['hret'] and n['mode'] != 'hret' and st['hret'] and st['mode'] == 'hret', (k['hret'], k['mode'], n['hret'], n['mode'], st['hret'], st['mode']))

@@ -78,7 +78,8 @@ EXPECT = {'index': [('sage', False), ('hsong', False)], 'doha': [('dride', True)
           'athens': [('ataxi', True), ('agate', True)], 'rome': [('mtaxi', True), ('mdplat', True)], 'bangkok': [('kdgate', True), ('kpattaya', True)],   # 2026-12-21 パタヤ(寄り道)は▶で行き先を選ぶ場所に(キング「入るとパタヤの寄り道7件とホテルへ行ける形」)   # 2026-12-20 バンコクの到着はパタヤ行きのバスだけ(キング「タクシーと空港電車は外して」)。ktaxi は▶の選択の場所ではなくなった
           'newyork': [('nyticket', True), ('nyliberty', True)],   # 2026-12-18 ニューヨーク増量: 自由の女神(寄り道)は「船で近くを通る／島に上陸する」を▶で選ぶ(キングの依頼。選ぶとその場面が始まり、終わるとマップへ出る作り)
           # 2026-12-20 キング「地図の項目は全部行ける場所だけ」: 出発前の出来事(ゲートの変更など。apt_data.MERGE)は丸にせず、起きる場所の▶に入れた
-          'frankfurt': [('ftrain', True)], 'honolulu': [('hnboard', True)], 'lisbon': [('lgate', True)], 'london': [('udgate', True)],
+          'frankfurt': [('ftrain', True)], 'honolulu': [('hnboard', True), ('hnrental', True)],   # 2026-12-24 レンタカー: 車を受け取ったあとは「係員と話す／ドライブに出る」を▶で選ぶ(ドライブは任意)
+           'lisbon': [('lgate', True)], 'london': [('udgate', True)],
           'rovaniemi': [('rgate', True)], 'sydney': [('sexit', True)], 'zurich': [('ztrain', True)]}
 # 2026-12-16: アテネ・ローマ・バンコクの到着のタクシーと電車(地下鉄)も、ドーハと同じ▶の選択の場所にした
 pages = ['index'] + sorted(n for n in os.listdir(os.path.join(ROOT, 'tour')) if os.path.isfile(os.path.join(ROOT, 'tour', n, 'index.html')) and n not in ('maptest', 'ending'))

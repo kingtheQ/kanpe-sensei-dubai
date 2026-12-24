@@ -28,8 +28,9 @@ m = re.search(r"var ART1223=\{stand:\[([\d.]+),([\d.]+)\],booth:\[([\d.]+),([\d.
 ok('A art.js に ART1223(到着の場面の大きさの決まり)がある', bool(m))
 if not m: print(fails); sys.exit(1)
 ST_LO, ST_HI, BO_LO, BO_HI, BG_LO, BG_HI, FAR, SAME = [float(x) for x in m.groups()]
-ok('A2 数字はキングの決まりどおり(立つ相手 0.9〜1.15・窓口の頭 0.9〜1.1・同じ線の背景 0.85〜1.1・奥の下限 0.65)',
-   (ST_LO, ST_HI, BO_LO, BO_HI, BG_LO, BG_HI, FAR) == (.9, 1.15, .9, 1.1, .85, 1.1, .65))
+# 2026-12-24 キング「キングと同じ床なら同じくらいの大きさ」: 奥の背景の人の下限 0.65 → 0.85(同じ線の背景と同じ下限)
+ok('A2 数字はキングの決まりどおり(立つ相手 0.9〜1.15・窓口の頭 0.9〜1.1・同じ線の背景 0.85〜1.1・奥の下限 0.85)',
+   (ST_LO, ST_HI, BO_LO, BO_HI, BG_LO, BG_HI, FAR) == (.9, 1.15, .9, 1.1, .85, 1.1, .85))
 EPS = .005   # 測定の丸め(最近傍の拡大・息の上下)。sizes172.EPS と同じ
 
 rows, meta = arr_measure.measure(ROOT)
@@ -41,16 +42,8 @@ ok('B2 絵の場面は全部キングが測れた(絵の場面 %d・古いドッ
 ok('B3 測った人物 %d人(話し相手・窓口の人・背景の人)' % len(rows), len(rows) >= 150)
 
 # 範囲の外で残している人。値は (場面の vid, 絵の名前): 理由。絵の作り直し(おちゃ)か、キングの判断が要るもの
-KEEP = '仕上げの絵(倍率1で描く決まり。コードで拡大・縮小しない=粒が欠ける)。絵の作り直しとして報告'
-KNOWN = {
-    ('fra_bakery_2', 'n1217h119-f_baker2'): '小さい(全身0.87)。' + KEEP,
-    ('fra_tram_lost', 'n1217h185-f_lost'): '大きい(全身1.17)。' + KEEP,
-    ('fra_tram_ticket', 'n1217h116-f_machine'): '大きい(全身1.21)。' + KEEP,
-    ('zur_tram_ticket', 'n1217h131-z_zone'): '大きい(全身1.25)。' + KEEP,
-    ('lis_metro_card', 'n1218h154-l_card'): '大きい(全身1.24)。' + KEEP,
-    ('sin_arr_tickets', 'n1220h118-sg_counter'): 'カウンターの向こうの頭が小さい(頭0.76)。' + KEEP,
-    ('nyc_taxi_ride', 'n1218h118-n_cab'): '車内の運転手(運転席に座っている。頭0.88)。' + KEEP,
-}
+# 2026-12-24 人物117人の作り直し絵で、残っていた7人(f_baker2・f_lost・f_machine・z_zone・l_card・sg_counter・n_cab)は全員範囲に入った → 例外は0人
+KNOWN = {}
 # ナイロビの入国審査の人ごみ(w-back-* / w-front-*): 頭はキングの 1.04〜1.05 倍でそろっている(タスク237)。全身が 1.2〜1.5 倍になるのは、キングが2頭身・人ごみの絵が大人の頭身だから。
 #   倍率では頭と全身を両方そろえられない(全身を 1.1 に縮めると頭が 0.8 倍=こびとの頭になる)。下限(こびと)には当たらない。上限だけの例外。絵の作り直しか、キングの判断
 def nbo_crowd(r): return r['id'] == 'immig' and r['kind'] == 'bg' and re.match(r'^w-(back|front)-', r['npc'])
@@ -90,7 +83,7 @@ di = [r for r in rows if r['id'] in ('dimmig', 'dimmig2')]
 bo = [r for r in di if r['kind'] == 'booth']; cr = [r for r in di if r['kind'] == 'bg' and abs(r['dy']) <= SAME]   # ロープの中に並ぶ人(キングと同じ床の線)。奥の人は F が見る
 ok('G ドーハ入国審査: 窓口の係官(%d人)の頭がキングの頭の %.2f〜%.2f 倍' % (len(bo), BO_LO, BO_HI), len(bo) == 6 and all(BO_LO <= r['head'] <= BO_HI for r in bo), [(r['vid'], r['npc'], r['head']) for r in bo])
 ok('G2 ドーハ入国審査: 係官は頭だけでなく肩まで見える(見えている高さが頭の 1.2 倍以上)', all(r['h'] >= 1.2 * r['head'] * r['khead'] for r in bo), [(r['npc'], r['h'], round(r['head'] * r['khead'])) for r in bo])
-ok('G3 ドーハ入国審査: 並ぶ人(%d人)は全身がキングの %.2f〜%.2f 倍' % (len(cr), BG_LO, BG_HI), len(cr) == 4 and all(BG_LO <= r['full'] <= BG_HI + EPS for r in cr), [(r['npc'], r['full']) for r in cr])
+ok('G3 ドーハ入国審査: 並ぶ人・同じ床に立つ人(%d人。到着の人の層の2人を含むことがある)は全身がキングの %.2f〜%.2f 倍' % (len(cr), BG_LO, BG_HI), len(cr) >= 4 and all(BG_LO <= r['full'] <= BG_HI + EPS for r in cr), [(r['npc'], r['full']) for r in cr])
 ok('G4 ドーハ入国審査: 話し相手の窓口の係官が、キング・ルルの頭に隠れない(係官の中心がキングの中心から 120px 以上はなれている)',
    all(abs(r['x'] - 1065) >= 120 for r in bo if r['npc'].startswith('n139h52-')), [(r['npc'], r['x']) for r in bo])
 

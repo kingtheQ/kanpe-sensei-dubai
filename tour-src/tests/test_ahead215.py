@@ -148,7 +148,7 @@ setup('RVN',arr.concat(stay));R.rAll={hotel:lk('rhotel'),vil:lk('rvil'),santa:lk
 setup('RVN',arr.concat(['rvn_santa2']).concat(stay.filter(function(x){return x!=='rvn_santa1'})));R.rSanta2={hotel:lk('rhotel')};   /* サンタは2番目の場面でも「会った」になる */
 setup('RVN',arr.concat(stay),{f:1});R.rDay2={hotel:lk('rhotel'),vil:lk('rvil'),dep:lk('rchk')};
 setup('RVN',arr,{chk:1});R.rChk={on:TRIP.stayOn()};
-setup('RVN',arr,{tk:'ow'});R.rOw={on:TRIP.stayOn()};
+setup('RVN',arr,{tk:'ow'});R.rOw={on:TRIP.stayOn(),hotel:lk('rhotel'),vil:lk('rvil')};
 /* ナイロビ */
 var narr=vids([A.NBO]);
 setup('NBO',narr);R.n0={java:lk('java'),art:lk('art'),market:lk('market'),safari:lk('safari')};
@@ -162,7 +162,7 @@ setup('DOH',darr.concat(dcity));R.d0={cbreak:lk('cbreak'),chotel:lk('chotel'),cc
 setup('DOH',darr.concat(dcity),{n:1});R.d1={cbreak:lk('cbreak')};
 setup('DOH',darr,{n:1});R.d2={cbreak:lk('cbreak')};
 setup('DOH',darr.concat(dcity),{f:1});R.d3={cbreak:lk('cbreak')};
-setup('DOH',darr.concat(dcity),{tk:'ow'});R.dOw={on:TRIP.stayOn()};
+setup('DOH',darr.concat(dcity),{tk:'ow'});R.dOw={on:TRIP.stayOn(),cbreak:lk('cbreak'),ccorn:lk('ccorn')};
 /* ほかの都市は同じ(鍵は 214 の決まりだけ): 到着を終えたら街は全部開く */
 R.others={};['ATH','FCO','ZRH','FRA','LON','LIS','JFK','HNL','SYD','SIN','BKK'].forEach(function(c){
  setup(c,vids([A[c]]));var town=[],k;for(k in PG){var g=PG[k];if(g!==A[c]&&g!==DEP[c]&&REQ[c].indexOf(g)>0)town.push(k)}
@@ -180,7 +180,7 @@ ok(all(m['hotel'] for m in R['rMiss']), 'B1b 4か所のうち1か所でも欠け
 ok(R['rAll']['hotel'] is False and not R['rAll']['vil'], 'B1c 4か所を全部終えたらホテルの夜が開く', R['rAll'])
 ok(R['rSanta2']['hotel'] is False, 'B1d サンタの2番目の場面だけ遊んでも(1番目なしでも)「サンタに会った」ことになり開く', R['rSanta2'])
 ok(R['rDay2']['hotel'] and R['rDay2']['vil'] and not R['rDay2']['dep'], 'B4a 出発の日(2日目)は街へ戻れない(ホテルも鍵)・出発は開く(210のまま)', R['rDay2'])
-ok(R['rChk']['on'] is False and R['rOw']['on'] is False and R['dOw']['on'] is False, 'B4b チェックモード・oneworld(2周目用)は滞在の決まりの外(順番の決まりは何もしない)', (R['rChk'], R['rOw'], R['dOw']))
+ok(R['rChk']['on'] is False and R['rOw'] == {'on': True, 'hotel': True, 'vil': False} and R['dOw'] == {'on': True, 'cbreak': True, 'ccorn': False}, 'B4b チェックモードは滞在の決まりの外。oneworld はスター券と同じ順番の決まり(2026-12-24 キング決定)', (R['rChk'], R['rOw'], R['dOw']))
 n0 = R['n0']
 ok(n0['java'] and n0['art'] and not n0['market'] and not n0['safari'], 'B2a ナイロビ: 到着だけのとき、市場・サファリは開き、空港のカフェ(Java・Artcaffe)は鍵', n0)
 ok(R['n1']['art'] and R['n1']['java'] and R['n2']['art'] and R['n2']['java'], 'B2b 市場だけ・サファリだけでは、空港のカフェはまだ鍵(「サファリで見た」と言うので両方が先)', (R['n1'], R['n2']))

@@ -58,7 +58,7 @@ chk('冷蔵庫: GO の前は吹き抜けの係の人・GO のあと静かな部�
 chk('マーライオン: 夕方・夜は夕景の絵', "TOD.now()))return'sinstreet'" in gsw and 'sin_street1' in gsw and 'sin_bay_pose' in gsw)
 chk('artIdFor に _GSW が入っている', '+ _GSW +' in bld)
 apt = open(os.path.join(ROOT, 'tour-src', 'apt_sin.py'), encoding='utf-8').read()
-chk('空港イベントの滝(vortex)の土台はジュエルの滝', "K.scene('vortex', '通りがかりの旅行者', 'sgcust', 'sg_cust', ('gvjewel', 'sg_cust', 'sincust')" in apt)
+chk('空港イベントの滝(vortex)の土台はジュエルの滝', "K.scene('vortex', '通りがかりの旅行者', 'sgcust', 'sg_cust', ('gvjewel', 'sg_cust', 'sincust', dict(n='n1224h149-sin-jewel-traveler-front'," in apt)
 page = open(os.path.join(ROOT, 'tour', 'singapore', 'index.html'), encoding='utf-8').read()
 chk('シンガポールのページに新しい ART と切りかえが入っている', 'ART.gvjewel=' in page and "return'gvrooms0'" in page)
 print('\nNG %d件' % len(bad) if bad else '\n全部OK'); sys.exit(1 if bad else 0)

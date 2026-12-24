@@ -13,12 +13,16 @@ import enc1220_data as E
 OUT = os.environ.get('ENC1223_SHOTS') or os.path.join(ROOT, 'ci-results', 'enc1223-shots')
 TP = dict((t['k'], t) for t in E.TOPICS)
 # (名前, ページ, 種類, 指定)
-STR = [('1-athens-hat-little', 'athens', 'hat', 'irl', 'lit'),
-       ('2-rome-bracelet-shady', 'rome', 'bracelet', 'zaf', 'can'),
-       ('3-london-duck-odd', 'london', 'duck', 'nzl', 'can'),
-       ('4-sydney-umbrella-nice', 'sydney', 'umbrella', 'can', 'lit'),
-       ('5-lisbon-menu-ask', 'lisbon', 'menu', 'tza', 'can')]
+# 2026-12-24: 5つ目 = 行き先(場面を借りる場所)。None は今までどおり(行き先なし)。傘は屋外(ボンダイの浜)で、屋内(シドニー空港の SmartGate)では話題を決めずに起こす
+STR = [('1-athens-hat-little', 'athens', 'hat', 'irl', 'lit', None),
+       ('2-rome-bracelet-shady', 'rome', 'bracelet', 'zaf', 'can', 'mcafe'),
+       ('3-london-duck-odd', 'london', 'duck', 'nzl', 'can', 'uwalk'),
+       ('4-sydney-umbrella-nice', 'sydney', 'umbrella', 'can', 'lit', 'sbondi'),
+       ('4b-sydney-smartgate-indoor', 'sydney', None, 'can', 'can', 'simmig1'),
+       ('5-lisbon-menu-ask', 'lisbon', 'menu', 'tza', 'can', 'lcafe')]
 FRS = [('6-rome-friend-eleni', 'rome', 'ath'), ('7-singapore-friend-liam', 'singapore', 'syd'), ('8-honolulu-friend-amani', 'honolulu', 'nbo')]
+CARLPG = {'ZRH': 'zurich', 'LON': 'london', 'HNL': 'honolulu', 'SYD': 'sydney'}
+CARL232 = {'top': 28, 'foot': 220}   # carl.js の CARL232(カールの絵 256四方の中の帽子の上・足もと)
 CARL = [('9-carl-zurich-favor', 'ZRH'), ('10-carl-london-invitation', 'LON'), ('11-carl-honolulu-loveletter', 'HNL'), ('12-carl-sydney-question', 'SYD')]
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 class H(http.server.SimpleHTTPRequestHandler):
@@ -58,9 +62,10 @@ def snap(pg, name):
     pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, name + '.png'))
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
-    for name, page, tp, nat, lv in STR:
+    for name, page, tp, nat, lv, dest in STR:
         ctx, pg = open_page(br, page)
-        ok = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';ENC.reset();window.__DR={};return ENC.stranger(null,{nat:'%s',topic:'%s'})})()" % (nat, tp))
+        ok = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';ENC.reset();window.__DR={};return ENC.stranger(%s,{nat:'%s',topic:'%s'})})()" % (json.dumps(dest), nat, tp or ''))
+        pc = ev(pg, "(function(){var c=ENC.cur();return c&&c.info?{pl:c.info.pl,nt:c.info.nt,bg:c.info.bg}:null})()")
         WK = ev(pg, "typeof WK1222!=='undefined'")
         if WK:   # 2026-12-23: 歩き登場(walkin1222.js)が main に入った。知らない人は歩き4コマの人が横から歩いて入り、止まってから吹き出し
             pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, name + '-0-arrive.png'))
@@ -75,12 +80,18 @@ with sync_playwright() as pw:
         # 答えを選んだあと(このあとの番を組み立てて、話題の番を出す)
         ev(pg, "(function(){var S=G.scene,T=S.turns[0],o=T.opts.filter(function(x){return x.k==='%s'})[0];ENC.branch(S,T,o);G.ti=1;evOpts(S.turns[1])})()" % lv)
         pg.wait_for_timeout(300); s2 = state(pg); snap(pg, name + '-2-topic')
+        got_tp = ev(pg, "(ENC.cur()||{}).topic||''")
+        if tp is None:   # 話題を決めずに起こした: 出た話題が、その場所(屋内の空港)に合う
+            tp = got_tp
+            chk('%s: 屋内(%s・%s)で出た話題(%s)は、その場所に合う(傘・雲・鳥などの屋外の話題ではない)' % (name, pc and pc['bg'], pc and pc['pl'], tp), pc and pc['pl'] == 'tr' and pc['pl'] in TP[tp]['at'] and TP[tp]['at'] != ['out'], (pc, tp))
+        elif dest:
+            chk('%s: 話題(%s)は、場面の場所(%s・%s)に合う' % (name, tp, pc and pc['bg'], pc and pc['pl']), pc and pc['pl'] in TP[tp]['at'] and not (pc['nt'] and TP[tp]['day']), (pc, TP[tp]['at']))
         want = TP[tp][lv]
         chk('%s: 答え(%s)に合った長さの文で話題(%s)が出る・答えの選択肢が出る' % (name, lv, tp), s2['msg'].endswith(want) and len(s2['opts']) >= 2, (s2['msg'], want, s2['opts']))
         if TP[tp]['kind'] == 'shady':
             chk('%s: 怪しい人には逃げる答えがある' % name, any(re.search(r'have to go|in a hurry|is waiting', o) for o in s2['opts']), s2['opts'])
         chk('%s: 知らない人の姿が描かれている' % name, (any('wk_' in d for d in s2['dr']) if WK else any(s2['png'] in d for d in s2['dr'])) and any('king' in d for d in s2['dr']), (s2['png'], s2['dr'][:12]))
-        res.append(dict(name=name, kind='stranger', topic=tp, nat=nat, lv=lv, first=s1, topic_turn=s2)); ctx.close()
+        res.append(dict(name=name, kind='stranger', topic=tp, nat=nat, lv=lv, place=pc, first=s1, topic_turn=s2)); ctx.close()
     for name, page, c in FRS:
         ctx, pg = open_page(br, page)
         ok = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';ENC.reset();window.__DR={};return ENC.friend(null,{fr:'%s'})})()" % c)
@@ -99,14 +110,26 @@ with sync_playwright() as pw:
         ev(pg, "(function(){var S=G.scene;G.ti=1;evOpts(S.turns[1])})()"); pg.wait_for_timeout(300); s2 = state(pg); snap(pg, name + '-2-ask')
         chk('%s: 2つ目の問いかけと答えの選択肢が出る・友達の姿が描かれている' % name, s2['msg'] and len(s2['opts']) == 2 and any(s2['png'] in d for d in s2['dr']), (s2['msg'], s2['opts'], s2['png']))
         res.append(dict(name=name, kind='friend', fr=c, first=s1, ask=s2)); ctx.close()
+    # 2026-12-24(キング「直して」): カールは、その都市のページで、地図から場所へ向かう途中に出会う形(carlMove が呼ぶ carlMeet(回数, 行き先))で撮る。
+    # 前はナイロビのページで点検モード(carlTest)から出していたので、背景が4都市ともナイロビの英語スクールだった(本番は各都市の英語スクール)。
+    # 選択肢(▶読む・▶あとで)と台詞が出ているとき、カールの全身(帽子〜足もと)が選択肢の枠より上に見えること
     for name, key in CARL:
-        ctx, pg = open_page(br, '')
-        ev(pg, "(function(){save.seen.nbo_immig1=1;storeSave();showMap();carlTest(4,'%s')})()" % key)
+        page = CARLPG[key]
+        ctx, pg = open_page(br, page, '')
+        dest = ev(pg, "(function(){var ks=Object.keys(PBY);for(var i=0;i<ks.length;i++){var p=PBY[ks[i]];if(p&&p.v&&p.v.length&&!p.school)return ks[i]}return null})()")
+        ev(pg, "(function(){try{showMap()}catch(e){};var c=carlSv();c.n=4;c.named=1;storeSave();CARL_FORCE='%s';carlMeet(4,%s)})()" % (key, json.dumps(dest)))
         got = False
         for _ in range(80):
             if ev(pg, "!!document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden"): got = True; break
-            pg.wait_for_timeout(150)
+            ev(pg, "CE&&CE.tap&&CE.tap()"); pg.wait_for_timeout(150)
         snap(pg, name + '-1-meet')
+        geo = ev(pg, "(function(){function r(s){var e=document.querySelector(s);if(!e)return null;var b=e.getBoundingClientRect();return {t:b.top,b:b.bottom,l:b.left,r:b.right,h:b.height}}"
+                     "var bg=document.querySelector('#carlEnc .ceBg232');return {fig:r('#carlEnc .ceFig'),opts:r('#carlEnc .ceOpts'),say:r('#carlEnc .ceSay'),win:r('#carlEnc .ceWin'),"
+                     "bg:bg?bg.style.backgroundImage:'',p:(document.querySelector('#carlEnc .ceSay .en')||{}).textContent||''}})()")
+        f, o = geo['fig'], geo['opts']
+        top = f['t'] + f['h'] * CARL232['top'] / 256.0; foot = f['t'] + f['h'] * CARL232['foot'] / 256.0
+        chk('%s: 選択肢と台詞が出ているとき、カールの全身(帽子 y=%d〜足もと y=%d)が選択肢の枠(y=%d〜)より上に見える' % (name, top, foot, o['t']), got and foot <= o['t'] + 1 and top >= geo['win']['t'] and geo['p'], geo)
+        chk('%s: 背景はその都市(%s)の絵' % (name, page), page in geo['bg'], geo['bg'])
         if got: pg.click('#carlEnc .ceOpt[data-k="read"]')
         card = False
         for _ in range(120):
@@ -115,7 +138,26 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(900); txt = ev(pg, "(document.querySelector('#mtCard')||{}).innerText||''"); snap(pg, name + '-2-letter')
         L = ev(pg, "CARL.letters['%s']" % key)
         chk('%s: カールの手紙(%s)の紙と見出しが出る' % (name, (L or {}).get('genre')), got and card and L and L['look'][1] in txt and L['paper'][1] in txt, (got, card, txt[:200]))
-        res.append(dict(name=name, kind='carl', key=key, genre=(L or {}).get('genre'), text=txt)); ctx.close()
+        res.append(dict(name=name, kind='carl', key=key, genre=(L or {}).get('genre'), page=page, geo=geo, text=txt)); ctx.close()
+    # 点検モード(?check=1 の carlTest)でも、選択肢にカールが隠れない
+    ctx, pg = open_page(br, 'zurich')
+    ev(pg, "(function(){showMap();carlTest(4,'ZRH')})()")
+    for _ in range(80):
+        if ev(pg, "!!document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden"): break
+        ev(pg, "CE&&CE.tap&&CE.tap()"); pg.wait_for_timeout(150)
+    g2 = ev(pg, "(function(){var f=document.querySelector('#carlEnc .ceFig').getBoundingClientRect(),o=document.querySelector('#carlEnc .ceOpts').getBoundingClientRect();return {ft:f.top,fh:f.height,ot:o.top}})()")
+    chk('点検モード(チューリッヒ)でも、カールの足もとが選択肢の枠より上', g2['ft'] + g2['fh'] * CARL232['foot'] / 256.0 <= g2['ot'] + 1, g2)
+    snap(pg, '9c-carl-zurich-checkmode'); ctx.close()
+    # 小さい電話(320×568)でも隠れない
+    ctx = br.new_context(viewport={'width': 320, 'height': 568}, is_mobile=True, has_touch=True, device_scale_factor=2); ctx.add_init_script(INIT)
+    pg = ctx.new_page(); pg.route(re.compile(re.escape('/tour/sydney/index.html') + r'(\?.*)?$'), hooked); pg.goto(base + '/tour/sydney/index.html'); pg.wait_for_timeout(1500)
+    ev(pg, "(function(){showMap();var c=carlSv();c.n=4;c.named=1;CARL_FORCE='SYD';carlMeet(4,null)})()")
+    for _ in range(80):
+        if ev(pg, "!!document.querySelector('#carlEnc .ceOpts')&&!document.querySelector('#carlEnc .ceOpts').hidden"): break
+        ev(pg, "CE&&CE.tap&&CE.tap()"); pg.wait_for_timeout(150)
+    g3 = ev(pg, "(function(){var f=document.querySelector('#carlEnc .ceFig').getBoundingClientRect(),o=document.querySelector('#carlEnc .ceOpts').getBoundingClientRect();return {ft:f.top,fh:f.height,ot:o.top}})()")
+    chk('小さい電話(320×568)でも、カールの足もとが選択肢の枠より上', g3['ft'] + g3['fh'] * CARL232['foot'] / 256.0 <= g3['ot'] + 1, g3)
+    snap(pg, '12c-carl-sydney-320'); ctx.close()
     br.close()
 json.dump(res, open(os.path.join(OUT, 'shots.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('\n%s' % ('ALL OK' if not fails else 'NG %d' % len(fails)))

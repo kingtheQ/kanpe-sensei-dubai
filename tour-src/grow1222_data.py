@@ -31,6 +31,16 @@ PRAISE = [
     "Even I couldn't say it better!", "Incredible!", "Keep it coming!", "Now we're talking!", "You were born for this trip!",
     "Did you hear yourself? Amazing!", "Gorgeous!", "You're a natural!", "That was so you, King!", "Woo-hoo!",
     "Look at you go!", "So proud of you, King!", "You totally owned that!", "Wow, I'm taking notes!", "Encore! Encore!",
+    # 2026-12-24(task-5): 40 → 80。前半はやさしく短く、L=後半だけ(誇らしく・ロボットのあこがれ)
+    "Nice and clear!", "Ooh, that sounded great!", "Yes, King, yes!", "Perfect timing!", "You did it!",
+    "That was music to my ears!", "Clear as a bell!", "Smooth! So smooth!", "I'm clapping in my heart!", "Nailed it again!",
+    "Super! You didn't even stop!", "Wow, you're getting good at this!", "Look how easy that was!", "That's how it's done!", "Lovely voice, King!",
+    "Cheers for King!", "That answer was a little gem!", "You make it look fun!", "Oh, I like that one!", "So natural!",
+    "Brilliant, King!", "Hooray!", "Just like a local!", "My circuits are dancing!", "They loved that!",
+    ("Now you're talking like a traveler who knows the world!", 'L'), ("You speak first now. I love it!", 'L'),
+    ("King, you're the brave one now!", 'L'), ("I want to talk like you someday!", 'L'), ("Who taught you that? Not me!", 'L'),
+    "Big smile, big voice. Perfect!", "Sounded like you meant it!", "That's my partner!", "Wow, wow, wow!", "That was spot on!",
+    "Fantastic job, King!", "I'm so happy right now!", "Your voice is getting stronger!", "You sparkle, King!", "Ta-da! Great job!",
 ]
 # ---- お尻を叩く(細かく言う)。1場面でルルに2回以上言わせたとき、中盤から「いつも」のカードが4回続いたとき ----
 NAG = [
@@ -40,10 +50,24 @@ NAG = [
     "Slow down, breathe, then say it. You know this.",
     "Where's the King from Nairobi? Wake up!",
     "Not just \"okay\" again. Tell them what you want!",
+    # 2026-12-24(task-5): 6 → 18。ルルに言わせることが続いたとき(お尻を叩く)。直近5つと同じものは出さない
+    "Hey, hey! Eyes up, King. You can do this.",
+    "Your turn, King! I'm not saying it again!",
+    "Come on, King. Just one word, then the next.",
+    "Breathe in, King. Then say it with me in your head.",
+    "No hiding behind me! Step up, King!",
+    "I believe in you. Now let me hear you!",
+    "Louder, King! The whole airport can wait.",
+    "You said harder things in Doha. Try again!",
+    "King, wake up! Your mouth is still sleeping.",
+    "Don't give it all to me. I want to hear King!",
+    "Little steps, King. Say the first word. Go!",
+    "Hmm. Are you saving your voice for later?",
 ]
 NAG_QUIET = "You've been quiet lately. I miss your voice!"   # 中盤から「いつも」のカードが続いたとき
 AWAY = "Long time no see! Did you practice in your dreams?"   # 3日以上あいて、最初に場面を言い終えたとき
 AWAY_DAYS = 3
+NAG_LAST = 5      # お尻叩きは直近5つと同じものを出さない
 NAG_SUB = 2        # 1場面でルルが代わりに言った回数がこれ以上なら、応援のかわりに細かく言う
 NAG_BASE = 4       # 中盤から「いつも」のカードがこれだけ続いたら、ルルの一言を NAG_QUIET に
 
@@ -174,6 +198,9 @@ def apply(D):
     c = dict(n=BKK_CONFESS['n'], njp=BKK_CONFESS['njp'], y=star(BKK_CONFESS['y']), yjp=BKK_CONFESS['yjp'],
              rep=BKK_CONFESS['rep'], cx=dict(last.get('cx') or {'sp': 'lulu', 'who': 'ルル'}))
     x['pairs'].append(c)
+    # 2026-12-24(task-5): 全都市へ広げた選択・ここぞ・ルルのおっちょこちょい(grow1224_*.py)
+    import sys as _sys, grow1224_data
+    grow1224_data.apply(D, _sys.modules[__name__])
     check(D)
 
 
@@ -188,7 +215,8 @@ def _lulu_lines():
 
 def check(D=None):
     """決まりの見張り(ビルドで止める)"""
-    assert len(PRAISE) >= 40, len(PRAISE)
+    assert len(PRAISE) >= 80, len(PRAISE)
+    assert len(NAG) >= 18 and len(set(NAG)) == len(NAG), len(NAG)
     keys = [p if isinstance(p, str) else p[0] for p in PRAISE]
     assert len(set(keys)) == len(keys), 'ルルの応援に同じ言葉がある'
     for s in _lulu_lines():
@@ -214,4 +242,4 @@ def js():
     """grow1222.js に渡す表"""
     return dict(cities=STAGE_CITIES, alias=CITY_ALIAS, size=STAGE_SIZE, early=GROW_EARLY,
                 praise=[[p, ''] if isinstance(p, str) else [p[0], p[1]] for p in PRAISE],
-                nag=NAG, quiet=NAG_QUIET, away=AWAY, awayDays=AWAY_DAYS, nagSub=NAG_SUB, nagBase=NAG_BASE)
+                nag=NAG, nagLast=NAG_LAST, quiet=NAG_QUIET, away=AWAY, awayDays=AWAY_DAYS, nagSub=NAG_SUB, nagBase=NAG_BASE)

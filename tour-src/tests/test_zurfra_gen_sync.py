@@ -35,15 +35,17 @@ import speaker_gender as SG
 uses = {}
 for k, n in re.findall(r"(\w+):\{n:'([^']+)'", art): uses.setdefault(k, set()).add(n)
 for k, n in re.findall(r"(\w+):'([^']+)'", art):
-    if re.match(r'^(n\d|[wto]-|hall-|hexit-)', n): uses.setdefault(k, set()).add(n)
+    if re.match(r'^(n\d|[wto]-|hall-|hexit-|hnl-)', n): uses.setdefault(k, set()).add(n)   # 2026-12-24 hnl-…-front(ホノルルの専用の絵)も絵の名前として数える
 # 2026-12-22: 羽田の出国審査官は窓口の中の絵(hexit の booths。話者の名前のキーがない)で描く。そこに入っている絵は hnd:officer の分として数える
 booth = re.search(r"\n hexit:\{.*?booths:\[\{n:'([^']+)'", art, re.S)
 HND = {'hnd:officer': booth.group(1) if booth else None}
 mism = [(key, n, sorted(uses[key.split(':', 1)[-1]])) for key, n in SG.SPEAKER_ART.items() if key.split(':', 1)[-1] in uses and n not in uses[key.split(':', 1)[-1]] and HND.get(key) != n]
 chk('SPEAKER_ART(%d話者)の絵が art.js で使われている絵と同じ' % len(SG.SPEAKER_ART), not mism, mism[:5])
 # ---- (3) 置いた絵が使われている ----
+apt = open(os.path.join(ROOT, 'tour-src', 'apt_sin.py'), encoding='utf-8').read()
+SCENE = set(n for _, n in SG.SCENE_ART.values() if "n='%s'" % n in apt)   # 2026-12-24 この場面だけの絵は、台本(apt_sin.py)から使う
 npc = os.listdir(os.path.join(ROOT, 'tour', 'assets', 'art', 'npc'))
-orph = sorted(f for f in npc if re.match(r'n1\d\d\dh\d+-.+\.png$', f) and ("'%s'" % f[:-4]) not in art)
+orph = sorted(f for f in npc if re.match(r'n1\d\d\dh\d+-.+\.png$', f) and ("'%s'" % f[:-4]) not in art and f[:-4] not in SCENE)
 chk('日付つきの人物の絵(n1xxxh…)が全部 art.js から使われている', not orph, orph[:10])
 # ---- (4) フランクフルト20人・チューリッヒ19人 ----
 for nm, pre, cnt in (('フランクフルト', 'f_', 20), ('チューリッヒ', 'z_', 19)):

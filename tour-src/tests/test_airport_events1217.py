@@ -19,7 +19,7 @@ def chk(n, ok, v=''):
     print(('OK  ' if ok else 'NG  ') + n, v if (v != '' and not ok) else '', flush=True)
     if not ok: bad.append(n)
 
-import apt_data, onemap_data
+import apt_data, onemap_data, speaker_gender
 CITIES = ['doh', 'rvn', 'ath', 'rom', 'zur', 'fra', 'lon', 'lis', 'nyc', 'hnl', 'syd', 'sin', 'bkk']
 chk('(1) 都市は13(ナイロビ・羽田を含まない)', apt_data.CODES == CITIES and 'nbo' not in apt_data.CODES, apt_data.CODES)
 ALC = re.compile(r'\b(wine|beer|beers|cocktail|cocktails|whisky|whiskey|vodka|sake|champagne|liquor|alcohol|brewery|pub|bar|drunk)\b|ワイン|ビール|カクテル|ウイスキー|日本酒|お酒|酒|バー|飲み屋', re.I)
@@ -78,7 +78,8 @@ for c in CITIES:
     for s in sc:
         a = s['art']
         if a is None: continue
-        ks = list(a) if isinstance(a, tuple) else [a]
+        ks = list(a)[:3] if isinstance(a, tuple) else [a]
+        if isinstance(a, tuple) and len(a) > 3 and speaker_gender.SCENE_ART.get(s['id'], ('', ''))[1] != a[3]['n']: ok_art = False; why.append(a[3])   # 2026-12-24 4つ目=この場面だけの話し手の絵(SCENE_ART に登録があるものだけ)
         for k in ks:
             if k not in art_keys and not re.match(r'^[a-z]+_', k): ok_art = False; why.append(k)
         if isinstance(a, tuple) and a[0] not in art_keys: ok_art = False; why.append(a[0])
