@@ -87,8 +87,8 @@ with sync_playwright() as pw:
         if o and 'DAY 24' in o:
             pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(1800)
             p = pg.evaluate(PRACTICE); n = pg.evaluate(OV); ph = pg.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1')).ph")
-            okc = 'plan' not in o and none_open(p) and bool(n) and "Let's go around the island." in n and ph == 'night'   # 181: 夜の1枚は ルルの一言(表にない日は翌日の朝のひとこと)
-            chk('%s (c) スパルタの日: 朝の1枚のあと練習の画面なし・夜の1枚で終わる' % name, okc, [o, p, n, ph])
+            okc = 'plan' not in o and none_open(p) and n is None and ph == 'day'   # 2026-12-24: oneworld も滞在の決まり(スター券と同じ)。朝の1枚のあとは地図(街が開いた1日)で、日は都市の真夜中まで終わらない
+            chk('%s (c) スパルタの日: 朝の1枚のあと練習の画面なし・街が開いた1日になる' % name, okc, [o, p, n, ph])
         else:
             okc = None; print('--  %s (c) このページでは朝の1枚が出ない(旅の記録を読まないページ)' % name, o)
         res.append(okc); ctx.close()

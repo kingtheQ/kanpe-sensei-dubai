@@ -96,7 +96,7 @@
  /* ---- 差しこみ口: 羽田の機内の会話が終わったとき(finishScene のあと、ほかの出来事より先)。始めたら true ---- */
  function gate(S,cont){
   try{
-   if(!S||!S.pl||S.pl.id!=='hplane'||(S.d&&S.d.ev)||EVQ==='off'||(TRIP.restToday&&TRIP.restToday()))return false;
+   if(!S||!S.pl||S.pl.id!=='hplane'||(S.d&&S.d.ev)||EVQ==='off')return false;
    var m=/^hnd_plane_(ow|star)$/.exec(S.vid||'');if(!m)return false;var k=m[1],caId='hnd_ev_ca_'+k,mealId='hnd_ev_meal_'+k;
    if(!DLG[caId]||!DLG[mealId]||!DATA[k])return false;
    var e=evS(),f=e.fired;

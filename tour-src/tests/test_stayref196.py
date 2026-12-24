@@ -134,13 +134,7 @@ with sync_playwright() as pw:
     chk('(8) DAY が戻った(新しい旅): 初出にもどる(ルルがルールの言葉)', bool(o4) and o4['lulu'] == SR.LULU['first'], o4)
     q.close()
     # ---------- (8) oneworld 券 ----------
-    # oneworld の区間: HND→DOH(表1)・DOH→NBO(表2)・NBO→DOH(表6)・DOH→HEL(表9)・HEL→RVN(表10)
-    q = page(ctx, base, '/tour/', seed('ow', 3, 3, 'day', 2)); dep(q); o = ov(q)
-    chk('(8) oneworld 券 NBO 表3日: 出発(表6日)はまだ先 → 断られる(later)', bool(o) and o['staff'] == PAY['NBO']['later'], o)
-    q.close()
-    q = page(ctx, base, '/tour/doha/', seed('ow', 7, 7, 'day', 3)); dep(q); o = ov(q)
-    chk('(8) oneworld 券 DOH 表7日(DOH→HEL は表9日): 断られる(later)', bool(o) and o['staff'] == PAY['DOH']['later'], o)
-    q.close()
+    # 2026-12-24: oneworld もスター券と同じ滞在の決まり。表の日の先・後では断らない。24時間たつ前に断るのは test_mapkey1224_ui.py の U10。ここは「もう24時間たった記録では断られない」だけを見る
     q = page(ctx, base, '/tour/doha/', seed('ow', 9, 9, 'day', 3)); dep(q)
     chk('(8) oneworld 券 DOH 表9日(本当の出発日): 断られない', ov(q) is None and on_tab(q) == 'dep', (ov(q), on_tab(q)))
     q.close()

@@ -11,7 +11,7 @@
   C 古い記録(滞在の記録がない)でも、手続きが残っていれば止める。終わっていれば今から数える
   D ドーハから先は今までどおり(着いた時から数え、到着の手続き中でも日付が変われば一日が終わる)
   K チェックモードは今までどおり滞在ルールを使わない
-  S 作りの約束(例外はスター券のナイロビだけ・都市の決まりの表は変えない)
+  S 作りの約束(例外はナイロビだけ(両方の券)・都市の決まりの表は変えない)
   実行: python3 -I -B tour-src/tests/test_task230.py(先に python3 -B tour-src/build.py)"""
 import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,8 +28,8 @@ H = 3600 * 1000
 
 # ---- S 作りの約束 ----
 T = read('tour-src/trip.js')
-ok("function exc230(code){var s=S();return code==='NBO'&&s.tk==='star'&&!groupDone('nbo_arr')}" in T, 'S 例外はスター券のナイロビ、到着の手続きが残っているときだけ')
-ok(T.count('if(exc230(code))s.c.p230=1;') == 2, 'S 滞在の記録を作る2か所(着いたとき・記録が無いとき)で止める印をつける')
+ok("function exc230(code){var s=S();return code==='NBO'&&!!s.tk&&!groupDone('nbo_arr')}" in T, 'S 例外はナイロビだけ(両方の券。2026-12-24)、到着の手続きが残っているときだけ')
+ok(T.count('if(exc230(code))s.c.p230=1;') == 3, 'S 滞在の記録を作る3か所(着いたとき・記録が無いとき・前からの oneworld の記録)で止める印をつける')
 ok("['lg','f','wb','p230']" in T, 'S 止める印は読み直しても消えない')
 ok("REQ210={NBO:['nbo_arr','nbo_market','nbo_safari','nbo_air']" in T, 'S ナイロビの必須の表は変えていない')
 for p in ['tour/index.html', 'tour/doha/index.html', 'tour/ending/index.html', 'world/index.html']:
