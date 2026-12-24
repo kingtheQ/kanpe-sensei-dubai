@@ -8,12 +8,12 @@
    ・ルルの応援: 場面を言い終えたとき(Clear のところ)に英語で1つ(ルルがいない場面・割りこみ・窓口・夢・店番・先生・会話のあとに演出がある場面は出さない)。直近10個と同じものは出さない。L は後半だけ。
      1場面でルルに2回以上言わせたら応援のかわりに細かく言う(NAG)。3日以上あいて最初の場面は「Long time no see!」。
      中盤から「いつも」のカードが4回続いたら、その場面のルルの一言を「You've been quiet lately…」に。
-   ・セーブ save.gr = {b:一歩出るカードを選んだ回数, k:ここぞを選んだ回数, bs:中盤から「いつも」が続いた回数, lp:直近の応援の番号, d:最後に遊んだ日}
+   ・セーブ save.gr = {b:一歩出るカードを選んだ回数, k:ここぞを選んだ回数, bs:中盤から「いつも」が続いた回数, lp:直近の応援の番号, ln:直近の「細かく言う」の番号(2026-12-24), d:最後に遊んだ日}
    ・人物の登録・必須の往復は変えない。画面に「復習」「テスト」「測定」は出さない。 */
 var GROW=/*GROW1222*/null;
 function grSv(){var g=save.gr;if(!g||typeof g!=='object'||Array.isArray(g))g=save.gr={};
  g.b=Math.max(0,Math.floor(+g.b||0));g.k=Math.max(0,Math.floor(+g.k||0));g.bs=Math.max(0,Math.floor(+g.bs||0));
- if(!Array.isArray(g.lp))g.lp=[];return g}
+ if(!Array.isArray(g.lp))g.lp=[];if(!Array.isArray(g.ln))g.ln=[];return g}
 function grCity(vid){var v=String(vid||''),m=/^(?:fr_|enc_)?([a-z]{3})/.exec(v),c=m?m[1]:'';if(GROW&&GROW.alias[c])c=GROW.alias[c];return c}
 function grIdx(){var S=G.scene;if(!GROW||!S)return 0;var i=GROW.cities.indexOf(grCity(S.vid));return i<0?0:i}
 /* 0=前半 1=中盤 2=後半。場面の gst(帰りの羽田=2)が優先 */
@@ -57,7 +57,8 @@ function grow1222Praise(){
   if(GR_AWAY===null){GR_AWAY=0;if(g.d){var a=new Date(g.d+'T00:00:00'),b=new Date(today+'T00:00:00');if((b-a)/864e5>=GROW.awayDays)GR_AWAY=1}}
   g.d=today;
   if(GR_AWAY===1){GR_AWAY=2;txt=GROW.away}
-  else if((G.scene.gsub||0)>=GROW.nagSub){txt=GROW.nag[Math.floor(Math.random()*GROW.nag.length)]}
+  else if((G.scene.gsub||0)>=GROW.nagSub){var nc=[];GROW.nag.forEach(function(x,i){if(g.ln.indexOf(i)<0)nc.push(i)});   /* 2026-12-24(task-5): 細かく言う言葉も、直近と同じものは出さない(直近 GROW.nagKeep 個) */
+   if(!nc.length)nc=GROW.nag.map(function(x,i){return i});var nk=nc[Math.floor(Math.random()*nc.length)];g.ln.push(nk);while(g.ln.length>(GROW.nagKeep||5))g.ln.shift();txt=GROW.nag[nk]}
   else{var c=[];GROW.praise.forEach(function(p,i){if(p[1]==='L'&&st<2)return;if(g.lp.indexOf(i)<0)c.push(i)});
    if(!c.length)c=GROW.praise.map(function(p,i){return i}).filter(function(i){return i!==g.lp[g.lp.length-1]});
    var k=c[Math.floor(Math.random()*c.length)];g.lp.push(k);while(g.lp.length>10)g.lp.shift();txt=GROW.praise[k][0]}

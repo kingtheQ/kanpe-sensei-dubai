@@ -31,6 +31,19 @@ PRAISE = [
     "Even I couldn't say it better!", "Incredible!", "Keep it coming!", "Now we're talking!", "You were born for this trip!",
     "Did you hear yourself? Amazing!", "Gorgeous!", "You're a natural!", "That was so you, King!", "Woo-hoo!",
     "Look at you go!", "So proud of you, King!", "You totally owned that!", "Wow, I'm taking notes!", "Encore! Encore!",
+    # 2026-12-24(task-5): 応援を増やす(40→72)。前半でも言えるやさしい言葉と、後半だけの誇らしい言葉(L)
+    "Nice and steady!", "Good job, King!", "That's the way!", "I knew you could do it!", "Perfect timing!",
+    "Clear as a bell!", "You said it your way. I love it!", "Oh, that was smooth!", "Thumbs up, King!", "Lovely voice today!",
+    "They smiled! Did you see?", "One more step forward!", "Yes, yes, yes!", "That was brave!", "Wonderful, King!",
+    "You make me so happy!", "Now that's how you do it!", "Spot on!", "Ooh, I felt that one!", "You just keep getting better!",
+    "Easy peasy, right?", "My ears are happy!", "Top marks from me!", "What a traveler!", "You lit up the room!",
+    ("Remember Haneda? Listen to you now!", 'L'),
+    ("You talk like you've done this all your life!", 'L'),
+    ("I'm not even helping anymore. Look at that!", 'L'),
+    ("Who needs a guide? Not you, King!", 'L'),
+    ("I could listen to you all day!", 'L'),
+    ("That's the King I always saw in you!", 'L'),
+    ("Around the world, and still getting better!", 'L'),
 ]
 # ---- お尻を叩く(細かく言う)。1場面でルルに2回以上言わせたとき、中盤から「いつも」のカードが4回続いたとき ----
 NAG = [
@@ -40,10 +53,20 @@ NAG = [
     "Slow down, breathe, then say it. You know this.",
     "Where's the King from Nairobi? Wake up!",
     "Not just \"okay\" again. Tell them what you want!",
+    # 2026-12-24(task-5): お尻を叩く言葉を増やす(6→14)
+    "Hey! I'm your friend, not your voice. Try it yourself!",
+    "Eyes up, King. They don't bite!",
+    "You whispered. Again. Louder, please!",
+    "Don't look at me. Look at them and say it!",
+    "Come on, sleepyhead. Your mouth is still in bed!",
+    "No hiding behind me. I'm too small anyway!",
+    "First try, big voice. Ready? Go!",
+    "I'll count the stars while I wait. Any day now, King!",
 ]
 NAG_QUIET = "You've been quiet lately. I miss your voice!"   # 中盤から「いつも」のカードが続いたとき
 AWAY = "Long time no see! Did you practice in your dreams?"   # 3日以上あいて、最初に場面を言い終えたとき
 AWAY_DAYS = 3
+NAG_KEEP = 8       # 細かく言う言葉は、直近この数と同じものを出さない(2026-12-24)
 NAG_SUB = 2        # 1場面でルルが代わりに言った回数がこれ以上なら、応援のかわりに細かく言う
 NAG_BASE = 4       # 中盤から「いつも」のカードがこれだけ続いたら、ルルの一言を NAG_QUIET に
 
@@ -128,7 +151,36 @@ SCENES['hnd_return'] = (3, [
       rl="A month ago, you said, \"Me? Um...\" Look at you now, King."),
 ], dict(gst=2), {})
 
+# ---- 2026-12-24(task-5): 全都市に広げる(都市ごとの場面は grow1224_data.py)。代表6場面と同じ形で data.D に重ねる ----
+import grow1224_data
+_NEW1224 = set()
+for _sid, _v in grow1224_data.build(O).items():
+    assert _sid not in SCENES, _sid
+    SCENES[_sid] = _v
+    _NEW1224.add(_sid)
+
 BANNED = ('復習', 'テスト', '測定')
+KJ_MAX_CITY = 2    # キングの心の声は1都市2つまで(勉強っぽくしない)
+KJ_MAX_LEN = 16    # 心の声は短く(1行)
+
+
+def scene_city(sid):
+    """場面が起きる都市(友だちのトラブルは次の都市で起きる)"""
+    if sid in grow1224_data.TROUBLE_CITY: return grow1224_data.TROUBLE_CITY[sid]
+    m = re.match(r'^(?:fr_|enc_)?([a-z]{3})', sid)
+    c = m.group(1) if m else ''
+    return CITY_ALIAS.get(c, c)
+
+
+def tally():
+    """都市ごとの数(報告とテスト用): 気持ち・行動の選択のある場面の数・カードの種類の内訳・心の声・ここぞ"""
+    T = dict((c, dict(scenes=0, base=0, step=0, wow=0, koko=0, kj=0)) for c in STAGE_CITIES + ['end'])   # end=帰りの羽田(旅の最後・後半あつかい)
+    for sid, (ti, opts, sadd, tadd) in SCENES.items():
+        r = T['end' if sid == 'hnd_return' else scene_city(sid)]
+        r['scenes'] += 1
+        for o in opts: r[o['g']] += 1
+        if tadd.get('kj'): r['kj'] += 1
+    return T
 _JA = re.compile(r'[\u3040-\u30ff\u3400-\u9fff]')
 
 
@@ -202,6 +254,43 @@ def check(D=None):
             assert o['fj'] and _JA.search(o['fj']), (sid, o['k'])
             for w in BANNED:
                 assert w not in o['fj'] and w not in tadd.get('kj', ''), (sid, w)
+    # ---- 2026-12-24(task-5): 全都市の見張り ----
+    assert len(PRAISE) >= 70, len(PRAISE)
+    assert len(NAG) >= 12 and len(set(NAG)) == len(NAG), 'お尻を叩く言葉が少ない・同じ言葉がある'
+    for sid, (ti, opts, sadd, tadd) in SCENES.items():
+        ks = [o['k'] for o in opts]
+        assert len(set(ks)) == len(ks), 'カードのキーが重なっている: ' + sid
+        assert 2 <= len(opts) <= 4, 'カードは2〜4枚: %s %d' % (sid, len(opts))
+        fjs = [o['fj'] for o in opts]
+        assert len(set(fjs)) == len(fjs), '同じ文字のカードがある: ' + sid
+        for o in opts:
+            if o['g'] == 'koko':   # ここぞは困った場面だけ・1場面に1枚
+                assert sid in grow1224_data.TROUBLE, 'ここぞは困った場面だけ: ' + sid
+            assert not re.search(r'[0-9０-９]', o['fj']), 'カードに数字を出さない: %s %s' % (sid, o['fj'])
+        assert [o['g'] for o in opts].count('koko') <= 1, sid
+        if sid in _NEW1224:   # 2026-12-24: カードの文字は短く(4枚のときは1行=14字まで、ほかは16字まで。小さい画面で下が切れないように)
+            assert all(len(o['fj']) <= (14 if len(opts) >= 4 else 16) for o in opts), 'カードの文字が長い: ' + sid
+        kj = tadd.get('kj')
+        if kj:
+            assert _JA.search(kj) and len(kj) <= KJ_MAX_LEN and not re.search(r'[A-Za-z0-9]', kj), '心の声は短い日本語: ' + kj
+    T = tally()
+    for c, r in T.items():
+        assert r['kj'] <= KJ_MAX_CITY, '心の声が多い: %s %d' % (c, r['kj'])
+    seg = lambda a, k: sum(T[c][k] for c in a)
+    E, M, L = STAGE_CITIES[:5], STAGE_CITIES[5:10], STAGE_CITIES[10:]
+    assert seg(E, 'kj') >= seg(M, 'kj') >= seg(L, 'kj'), '心の声は前半ほど多く、後半は減る'
+    assert seg(E, 'step') + seg(E, 'wow') < seg(M, 'step') + seg(M, 'wow') < seg(L, 'step') + seg(L, 'wow'), '一歩出る・思ってもいなかったカードは後半ほど増える'
+    assert seg(E, 'wow') == 0 and seg(M, 'wow') < seg(L, 'wow'), '思ってもいなかったカードは後半'
+    for c in M + L:   # 中盤からは、どの場面にも「いつも」以外のカードが1枚はある(全部同じ温度にしない)
+        for sid, (ti, opts, sadd, tadd) in SCENES.items():
+            if scene_city(sid) == c and sid not in ('hnd_return',):
+                assert any(o['g'] != 'base' for o in opts), '全部「いつも」のカード: ' + sid
+    for c, (sid, k) in grow1224_data.CLUMSY.items():   # ルルのおっちょこちょいは1都市1つ(ルルの声の行)
+        o = [o for o in SCENES[sid][1] if o['k'] == k]
+        assert o and ((o[0].get('rl') and o[0]['rl'][1] == 'Lulu') or (o[0].get('rep') and len(o[0]['rep']) > 2 and o[0]['rep'][2] == 'Lulu')), 'おっちょこちょいの行が無い: ' + sid
+    for s in _lulu_lines():   # 打ち明け(バンコクの象)より前に「ロボット」と言わない
+        if s not in (BKK_CONFESS['n'],) and not any(s == (p if isinstance(p, str) else p[0]) for p in PRAISE):
+            assert 'robot' not in s.lower(), s
     if D is not None:
         for x in D:
             for p in x['pairs']:
@@ -214,4 +303,4 @@ def js():
     """grow1222.js に渡す表"""
     return dict(cities=STAGE_CITIES, alias=CITY_ALIAS, size=STAGE_SIZE, early=GROW_EARLY,
                 praise=[[p, ''] if isinstance(p, str) else [p[0], p[1]] for p in PRAISE],
-                nag=NAG, quiet=NAG_QUIET, away=AWAY, awayDays=AWAY_DAYS, nagSub=NAG_SUB, nagBase=NAG_BASE)
+                nag=NAG, nagKeep=NAG_KEEP, quiet=NAG_QUIET, away=AWAY, awayDays=AWAY_DAYS, nagSub=NAG_SUB, nagBase=NAG_BASE)

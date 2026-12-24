@@ -71,6 +71,9 @@ const ROOT=process.argv[2];
 const out={};
 function btns(c){return c("(function(){var o=[];(panel.kids||[]).forEach(function(b){if(b&&b.className&&String(b.className).indexOf('feel1222')>=0)(b.kids||[]).forEach(function(x){o.push({k:x.dataset.k,g:x.dataset.g,cls:String(x.className),lb:x.kids&&x.kids[1]?String(x.kids[1].textContent):''})})});return o})()")}
 function kj(c){return c("(function(){var o=null;(panel.kids||[]).forEach(function(b){if(b&&String(b.className).indexOf('kj1222')>=0)o=String(b.textContent)});return o})()")}
+/* 2026-12-24: 1ページで場面をいくつも開くとき用(作り物の panel は前の場面の部品を持ったままなので、いちばん新しいカードの箱だけを読む) */
+function btnsLast(c){return c("(function(){var K=panel.kids||[],li=-1;K.forEach(function(b,i){if(b&&b.className&&String(b.className).indexOf('feel1222')>=0)li=i});if(li<0)return [];var o=[];(K[li].kids||[]).forEach(function(x){o.push({k:x.dataset.k,g:x.dataset.g,cls:String(x.className),lb:x.kids&&x.kids[1]?String(x.kids[1].textContent):'',cur:x.kids&&x.kids[0]?String(x.kids[0].textContent):''})});return o})()")}
+function kjLast(c){return c("(function(){var K=panel.kids||[],li=-1,pi=-1;K.forEach(function(b,i){if(b&&b.className&&String(b.className).indexOf('feel1222')>=0){pi=li;li=i}});var o=null;K.forEach(function(b,i){if(i>pi&&i<li&&b&&String(b.className).indexOf('kj1222')>=0)o=String(b.textContent)});return o})()")}
 async function scene(page,vid,ti,opt){
  opt=opt||{};const B=boot(ROOT+page,{search:opt.search||''});const c=B.ev;const r={vid,page};
  try{
@@ -92,6 +95,40 @@ async function scene(page,vid,ti,opt){
  }catch(e){r.err=String(e&&e.message||e)}
  r.errs=B.errs.slice(0,5);return r}
 (async()=>{
+ /* 2026-12-24(task-5・全都市): ALL1224=<json のパス> {ページ:[[場面,番],...]}。ページごとに1回だけ起こし、場面ごとに
+    今の段階で出るカード・点検モードで出る全カード・心の声を読み、全部のカードを1枚ずつ選んで「次へ進む(止まらない)・選んだ文だけ見本・ルルの一言は英語」を確かめる。
+    最後に、応援と「細かく言う」が直近と重ならないことを、前半・後半の両方で確かめる */
+ if(process.env.ALL1224){
+  const plan=JSON.parse(fs.readFileSync(process.env.ALL1224,'utf8'));const res={scenes:{},pages:{}};
+  for(const page of Object.keys(plan)){
+   const B=boot(ROOT+page,{});const c=B.ev;
+   for(const [vid,ti] of plan[page]){
+    const r={page,ti};res.scenes[vid]=r;
+    try{
+     const open=()=>{c("clearTimers();stopSay();save.gr={b:0,k:0,bs:0,lp:[],ln:[]};startVid({id:'t1224',tip:['']},'"+vid+"',null)");};
+     open();await B.run(300);
+     c("clearTimers();stopSay();G.ti="+ti+";G.phase='cue';showCue()");await B.run(50);
+     r.phase=c("G.phase");r.stage=c("grStage()");r.btns=btnsLast(c);r.kj=kjLast(c);r.turns=c("G.scene.turns.length");r.msg=String(c("msgText.textContent")||'');
+     c("window.__CHK=1;clearTimers();stopSay();G.phase='cue';showCue()");await B.run(50);r.all=btnsLast(c);c("window.__CHK=0");
+     r.picks={};
+     for(const b of r.all){
+      open();await B.run(300);c("clearTimers();stopSay();G.ti="+ti+";G.phase='cue';showCue()");await B.run(50);
+      const n0=B.L.said.length;
+      c("(function(){var T=G.scene.turns[G.ti],o=T.opts.filter(function(x){return x.k==='"+b.k+"'})[0];feelPick(T,o)})()");
+      await B.run(30);const q={cue:c("G.scene.turns[G.ti].cue"),ph:c("G.phase")};
+      c("clearTimers();stopSay();G.phase='cue'");c("onPass()");
+      let moved=false;for(let i=0;i<150&&!moved;i++){await B.run(100);moved=c("(!G.scene||G.scene.vid!=='"+vid+"'||G.ti>"+ti+"||G.phase==='clear'||G.phase==='words'||G.phase==='done')")}
+      q.moved=!!moved;q.said=B.L.said.slice(n0).map(x=>[x.text,x.who||x.how]);r.picks[b.k]=q}
+    }catch(e){r.err=String(e&&e.message||e)}
+   }
+   res.pages[page]={errs:B.errs.slice(0,5)};
+   if(page==='/tour/index.html'||page==='/tour/bangkok/index.html'){
+    const late=page!=='/tour/index.html';const vid=plan[page][0][0];
+    c("clearTimers();stopSay();startVid({id:'t1224',tip:['']},'"+(late?'bkk_x_chom_sunset':'nbo_safari')+"',null)");await B.run(300);
+    res[late?'late':'early']=c("(function(){var o={};o.stage=grStage();save.gr={b:0,k:0,bs:0,lp:[],ln:[]};GR_AWAY=2;G.scene.gsub=0;o.pr=[];for(var i=0;i<400;i++)o.pr.push(grow1222Praise());"
+     +"G.scene.gsub=2;o.nag=[];for(var j=0;j<200;j++)o.nag.push(grow1222Praise());G.scene.gsub=0;o.ln=save.gr.ln.length;o.lp=save.gr.lp.length;return o})()")}
+  }
+  console.log(JSON.stringify(res));return}
  if(process.env.ONLY){const t0=Date.now();out.one=await scene(process.env.PAGE,process.env.ONLY,+process.env.TI,{pick:process.env.PICK});out.ms=Date.now()-t0;console.log(JSON.stringify(out));return}
  /* ① 羽田の機内放送: ここぞを選ぶ。割りこみの場面(ev)では、場面を言い終えたときの応援は出さない */
  out.ca=await scene('/tour/index.html','hnd_ev_ca_ow',0,{pick:'yes',after:"[grow1222Praise()]"});
