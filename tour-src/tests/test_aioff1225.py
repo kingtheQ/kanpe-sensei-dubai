@@ -102,8 +102,12 @@ def enter(p, place):
 def menu(p, t=30000): p.wait_for_function("()=>__T.G.phase==='menu242'&&document.querySelectorAll('[data-k242]').length===3", timeout=t)
 def talk(p, place):
     p.evaluate('()=>{__T.FT.silenceMs=200}')
-    if place[0] == '街角の知らない人': p.evaluate('()=>__T.STALK.free()')
+    if place[0] == '街角の知らない人':   # 本物の流れ: GO! → 相手のあいさつに答える → そのまま自由な会話へ
+        end = time.time() + 40
+        while time.time() < end and not p.evaluate("()=>!!(__T.FT.state()||document.querySelector('.ftoff1225'))"):
+            p.evaluate("()=>{var b=document.querySelector('#panel .btn.go')||document.querySelector('#panel .dq');if(b)b.click()}"); p.wait_for_timeout(150)
     else: p.evaluate("()=>document.querySelector('[data-k242=free]').click()")
+def hears(p): p.wait_for_selector('.ftheard.live', timeout=20000)   # 自由な会話で聞きはじめた
 def back(p, place, t=32000):
     if place[0] == '街角の知らない人': p.wait_for_function("()=>__T.G.view==='map'", timeout=t)
     else: menu(p, t)
@@ -133,7 +137,7 @@ with sync_playwright() as pw:
             enter(p, place)
             before = keep(p); l0 = left(p) if st else None
             if f == 'offline':   # 話しはじめたあとにネットが切れる
-                talk(p, place); p.wait_for_function('()=>window.__sr>0', timeout=15000); ctx.set_offline(True)
+                talk(p, place); hears(p); ctx.set_offline(True)
             else: talk(p, place)
             ja = note(p, L); sr = p.evaluate('()=>window.__sr')
             try: back(p, place); ok = True
@@ -182,7 +186,7 @@ with sync_playwright() as pw:
     # ===== D 声の合成も止まっている =====
     for place in PLACES:
         rl = Relay('502'); ctx, p = mk(br, rl); go(p, place[1]); enter(p, place); L = p.evaluate('()=>__T.FT.lines')
-        talk(p, place); p.wait_for_function('()=>window.__sr>0', timeout=15000); p.evaluate('()=>{window.__dead=1}')
+        talk(p, place); hears(p); p.evaluate('()=>{window.__dead=1}')
         j = note(p, L); t0 = time.time()
         try: p.wait_for_function("()=>!document.querySelector('.ftoff1225')&&(__T.G.view==='map'||__T.G.phase==='menu242')", timeout=20000); ok = True
         except Exception: ok = False
@@ -214,10 +218,10 @@ with sync_playwright() as pw:
     # ===== 写真 =====
     if OUT:
         for place, nm in zip(PLACES, ['cafe', 'school', 'street']):
-            ctx, p = mk(br, Relay('502')); go(p, place[1]); enter(p, place); p.wait_for_timeout(1500); talk(p, place); p.wait_for_function('()=>window.__sr>0', timeout=15000); p.evaluate('()=>{window.__sayMs=6000}')
+            ctx, p = mk(br, Relay('502')); go(p, place[1]); enter(p, place); p.wait_for_timeout(1500); talk(p, place); hears(p); p.evaluate('()=>{window.__sayMs=6000}')
             note(p, p.evaluate('()=>__T.FT.lines')); p.wait_for_timeout(2600); p.screenshot(path=os.path.join(OUT, 'aioff-%s.png' % nm)); ctx.close()
     # 小さい画面でもはみ出さない
-    ctx, p = mk(br, Relay('502')); p.set_viewport_size({'width': 320, 'height': 538}); go(p, 'athens'); enter(p, PLACES[1]); talk(p, PLACES[1]); p.wait_for_function('()=>window.__sr>0', timeout=15000); p.evaluate('()=>{window.__sayMs=4000}'); note(p, p.evaluate('()=>__T.FT.lines')); p.wait_for_timeout(300)
+    ctx, p = mk(br, Relay('502')); p.set_viewport_size({'width': 320, 'height': 538}); go(p, 'athens'); enter(p, PLACES[1]); talk(p, PLACES[1]); hears(p); p.evaluate('()=>{window.__sayMs=4000}'); note(p, p.evaluate('()=>__T.FT.lines')); p.wait_for_timeout(300)
     b = p.evaluate("()=>{var r=document.querySelector('.ftoff1225').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,innerWidth,innerHeight]}")
     chk('G 320×538でも、日本語の一言が画面の中に入る', b[0] >= 0 and b[1] >= 0 and b[2] <= b[4] and b[3] <= b[5], b)
     if OUT: p.screenshot(path=os.path.join(OUT, 'aioff-small.png'))
