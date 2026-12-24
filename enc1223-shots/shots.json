@@ -1,0 +1,561 @@
+[
+ {
+  "name": "1-athens-hat-little",
+  "kind": "stranger",
+  "topic": "hat",
+  "nat": "irl",
+  "lv": "lit",
+  "place": {
+   "pl": "tr",
+   "nt": 0,
+   "bg": "athens-arrival-v2.png"
+  },
+  "first": {
+   "msg": "Oh, hello! Do you speak English, by any chance?",
+   "opts": [
+    "A little.",
+    "Sorry, no.",
+    "Yes, I do."
+   ],
+   "who": "Traveler",
+   "png": "n254h123-a_plaka",
+   "dr": [
+    "npc/n1222h140-wk_yjacket-1.png",
+    "athens-arrival-v2.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png"
+   ]
+  },
+  "topic_turn": {
+   "msg": "Wow, I love your hat!",
+   "opts": [
+    "Thanks! I like your bag, too.",
+    "Thank you! I got it in Japan."
+   ],
+   "who": "Traveler",
+   "png": "n254h123-a_plaka",
+   "dr": [
+    "npc/n1222h140-wk_yjacket-1.png",
+    "athens-arrival-v2.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png"
+   ]
+  }
+ },
+ {
+  "name": "2-rome-bracelet-shady",
+  "kind": "stranger",
+  "topic": "bracelet",
+  "nat": "zaf",
+  "lv": "can",
+  "place": {
+   "pl": "out",
+   "nt": 0,
+   "bg": "rome-street.png"
+  },
+  "first": {
+   "msg": "Oh, good! Excuse me, do you speak English?",
+   "opts": [
+    "A little.",
+    "Sorry, no.",
+    "Yes, I do."
+   ],
+   "who": "Traveler",
+   "png": "n1217h116-m_neighbor",
+   "dr": [
+    "rome-street.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_pshirt-2.png",
+    "npc/n1222h140-wk_pshirt-3.png",
+    "npc/n1222h140-wk_pshirt-4.png",
+    "npc/n1222h140-wk_pshirt-1.png"
+   ]
+  },
+  "topic_turn": {
+   "msg": "Hello, my friend! Give me your hand. Here, a free bracelet for you. Just for luck, okay?",
+   "opts": [
+    "No, thank you!",
+    "Sorry, I have to go!"
+   ],
+   "who": "Traveler",
+   "png": "n1217h116-m_neighbor",
+   "dr": [
+    "rome-street.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_pshirt-2.png",
+    "npc/n1222h140-wk_pshirt-3.png",
+    "npc/n1222h140-wk_pshirt-4.png",
+    "npc/n1222h140-wk_pshirt-1.png"
+   ]
+  }
+ },
+ {
+  "name": "3-london-duck-odd",
+  "kind": "stranger",
+  "topic": "duck",
+  "nat": "nzl",
+  "lv": "can",
+  "place": {
+   "pl": "out",
+   "nt": 0,
+   "bg": "lon-big-ben.png"
+  },
+  "first": {
+   "msg": "Hi! Sorry to stop you. Do you speak English?",
+   "opts": [
+    "A little.",
+    "Sorry, no.",
+    "Yes, I do."
+   ],
+   "who": "Traveler",
+   "png": "n254h131-a_lyca",
+   "dr": [
+    "lon-big-ben.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_gshirt-1.png",
+    "npc/n1222h140-wk_gshirt-2.png",
+    "npc/n1222h140-wk_gshirt-3.png",
+    "npc/n1222h140-wk_gshirt-4.png"
+   ]
+  },
+  "topic_turn": {
+   "msg": "I'm a traveler from New Zealand. Did you hear that? I think that duck just laughed at me. I dropped my bread, and it made a funny sound.",
+   "opts": [
+    "Ha ha! Maybe it did!",
+    "I think it wants your bread."
+   ],
+   "who": "Traveler",
+   "png": "n254h131-a_lyca",
+   "dr": [
+    "lon-big-ben.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_gshirt-1.png",
+    "npc/n1222h140-wk_gshirt-2.png",
+    "npc/n1222h140-wk_gshirt-3.png",
+    "npc/n1222h140-wk_gshirt-4.png"
+   ]
+  }
+ },
+ {
+  "name": "4-sydney-umbrella-nice",
+  "kind": "stranger",
+  "topic": "umbrella",
+  "nat": "can",
+  "lv": "lit",
+  "place": {
+   "pl": "out",
+   "nt": 0,
+   "bg": "syd-bondi-flags.png"
+  },
+  "first": {
+   "msg": "Hello! Um... can you speak English?",
+   "opts": [
+    "A little.",
+    "Sorry, no.",
+    "Yes, I do."
+   ],
+   "who": "Traveler",
+   "png": "n1217h116-m_neighbor",
+   "dr": [
+    "syd-bondi-flags.png",
+    "wide-lulu-idle.png",
+    "wide-king-idle.png",
+    "npc/n1222h140-wk_yjacket-1.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png"
+   ]
+  },
+  "topic_turn": {
+   "msg": "Here, come under my umbrella!",
+   "opts": [
+    "Thank you so much!",
+    "It's okay. I like the rain."
+   ],
+   "who": "Traveler",
+   "png": "n1217h116-m_neighbor",
+   "dr": [
+    "syd-bondi-flags.png",
+    "wide-lulu-idle.png",
+    "wide-king-idle.png",
+    "npc/n1222h140-wk_yjacket-1.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png"
+   ]
+  }
+ },
+ {
+  "name": "4b-sydney-smartgate-indoor",
+  "kind": "stranger",
+  "topic": "photos",
+  "nat": "can",
+  "lv": "can",
+  "place": {
+   "pl": "tr",
+   "nt": 0,
+   "bg": "sydney-arrival-v1.png"
+  },
+  "first": {
+   "msg": "Excuse me, sorry! English? Do you speak English?",
+   "opts": [
+    "A little.",
+    "Sorry, no.",
+    "Yes, I do."
+   ],
+   "who": "Traveler",
+   "png": "n1217h116-m_neighbor",
+   "dr": [
+    "sydney-arrival-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png",
+    "npc/n1222h140-wk_yjacket-1.png"
+   ]
+  },
+  "topic_turn": {
+   "msg": "Look at this! I took so many photos today that my phone is full. Do you take a lot of photos, too?",
+   "opts": [
+    "Yes, too many!",
+    "No, I just look and remember."
+   ],
+   "who": "Traveler",
+   "png": "n1217h116-m_neighbor",
+   "dr": [
+    "sydney-arrival-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png",
+    "npc/n1222h140-wk_yjacket-1.png"
+   ]
+  }
+ },
+ {
+  "name": "5-lisbon-menu-ask",
+  "kind": "stranger",
+  "topic": "menu",
+  "nat": "tza",
+  "lv": "can",
+  "place": {
+   "pl": "out",
+   "nt": 0,
+   "bg": "lisbon-street-v1.png"
+  },
+  "first": {
+   "msg": "Sorry, excuse me! Do you speak English?",
+   "opts": [
+    "A little.",
+    "Sorry, no.",
+    "Yes, I do."
+   ],
+   "who": "Traveler",
+   "png": "n254h123-a_plaka",
+   "dr": [
+    "lisbon-street-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png",
+    "npc/n1222h140-wk_yjacket-1.png"
+   ]
+  },
+  "topic_turn": {
+   "msg": "I'm here on vacation from Tanzania. Sorry, can you help me with this menu? The pictures look nice, but I can't read any of the words.",
+   "opts": [
+    "Sorry, I can't read it either.",
+    "I think this one is soup."
+   ],
+   "who": "Traveler",
+   "png": "n254h123-a_plaka",
+   "dr": [
+    "lisbon-street-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png",
+    "npc/n1222h140-wk_yjacket-2.png",
+    "npc/n1222h140-wk_yjacket-3.png",
+    "npc/n1222h140-wk_yjacket-4.png",
+    "npc/n1222h140-wk_yjacket-1.png"
+   ]
+  }
+ },
+ {
+  "name": "6-rome-friend-eleni",
+  "kind": "friend",
+  "fr": "ath",
+  "first": {
+   "msg": "Opa! Look who it is! It's me, Eleni! We shared little plates in Athens!",
+   "opts": [
+    "Opa! I remember!",
+    "Eleni! Hello!"
+   ],
+   "who": "Eleni",
+   "png": "fr19h92-ath",
+   "dr": [
+    "npc/fr19h92-ath.png",
+    "rome-arrival-v2.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png"
+   ]
+  },
+  "ask": {
+   "msg": "What is the best food you had here?",
+   "opts": [
+    "Everything is good!",
+    "I don't know yet."
+   ],
+   "who": "Eleni",
+   "png": "fr19h92-ath",
+   "dr": [
+    "npc/fr19h92-ath.png",
+    "rome-arrival-v2.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png"
+   ]
+  }
+ },
+ {
+  "name": "7-singapore-friend-liam",
+  "kind": "friend",
+  "fr": "syd",
+  "first": {
+   "msg": "G'day! It's me, Liam! I made you a coffee heart, remember?",
+   "opts": [
+    "Liam! Hi!",
+    "I still have the photo!"
+   ],
+   "who": "Liam",
+   "png": "fr19h92-syd",
+   "dr": [
+    "npc/fr19h92-syd.png",
+    "singapore-arrival-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png"
+   ]
+  },
+  "ask": {
+   "msg": "Did you drink something good here?",
+   "opts": [
+    "Yes, a nice coffee.",
+    "Just water today."
+   ],
+   "who": "Liam",
+   "png": "fr19h92-syd",
+   "dr": [
+    "npc/fr19h92-syd.png",
+    "singapore-arrival-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png"
+   ]
+  }
+ },
+ {
+  "name": "8-honolulu-friend-amani",
+  "kind": "friend",
+  "fr": "nbo",
+  "first": {
+   "msg": "Karibu! It's me, Amani! We sang together by the pool, remember?",
+   "opts": [
+    "Yes! I still sing that song!",
+    "Amani! Hello!"
+   ],
+   "who": "Amani",
+   "png": "fr19h108-nbo",
+   "dr": [
+    "npc/fr19h108-nbo.png",
+    "honolulu-arrival-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png"
+   ]
+  },
+  "ask": {
+   "msg": "Did you hear a good song in this city?",
+   "opts": [
+    "Yes, on the street.",
+    "Not yet."
+   ],
+   "who": "Amani",
+   "png": "fr19h108-nbo",
+   "dr": [
+    "npc/fr19h108-nbo.png",
+    "honolulu-arrival-v1.png",
+    "npc/tk-lulu-back.png",
+    "npc/tk-king-back.png"
+   ]
+  }
+ },
+ {
+  "name": "9-carl-zurich-favor",
+  "kind": "carl",
+  "key": "ZRH",
+  "genre": "お願い",
+  "page": "zurich",
+  "geo": {
+   "fig": {
+    "t": 351.890625,
+    "b": 541.125,
+    "l": 97.421875,
+    "r": 286.65625,
+    "h": 189.234375
+   },
+   "opts": {
+    "t": 552.5,
+    "b": 692.5,
+    "l": 14,
+    "r": 376,
+    "h": 140
+   },
+   "say": {
+    "t": 704.5,
+    "b": 826,
+    "l": 14,
+    "r": 376,
+    "h": 121.5
+   },
+   "win": {
+    "t": 16,
+    "b": 690.5,
+    "l": 14,
+    "r": 376,
+    "h": 674.5
+   },
+   "bg": "url(\"../assets/art/zurich-school-v1.png\")",
+   "p": "Well, well! It's me, Carl. Remember me? Could you read it for me?"
+  },
+  "text": "Dear Dad, can you do me a small favor?\nPlease buy some chocolate for the kids.\nThey love the kind with nuts.\nAnd please call me when you can.\nYour loving daughter.\n🙏\nA SMALL FAVOR"
+ },
+ {
+  "name": "10-carl-london-invitation",
+  "kind": "carl",
+  "key": "LON",
+  "genre": "招待状",
+  "page": "london",
+  "geo": {
+   "fig": {
+    "t": 351.890625,
+    "b": 541.125,
+    "l": 97.421875,
+    "r": 286.65625,
+    "h": 189.234375
+   },
+   "opts": {
+    "t": 552.5,
+    "b": 692.5,
+    "l": 14,
+    "r": 376,
+    "h": 140
+   },
+   "say": {
+    "t": 704.5,
+    "b": 826,
+    "l": 14,
+    "r": 376,
+    "h": 121.5
+   },
+   "win": {
+    "t": 16,
+    "b": 690.5,
+    "l": 14,
+    "r": 376,
+    "h": 674.5
+   },
+   "bg": "url(\"../assets/art/london-school-v1.png\")",
+   "p": "Well, well! It's me, Carl. Remember me? Could you read it for me?"
+  },
+  "text": "Dear old friend, please come to tea at my house.\nWe can sit by the river and talk.\nBring your old ship photos with you.\nMy cat will be happy to see you, too.\nYour friend from the sea.\n💌\nINVITATION"
+ },
+ {
+  "name": "11-carl-honolulu-loveletter",
+  "kind": "carl",
+  "key": "HNL",
+  "genre": "ラブレター",
+  "page": "honolulu",
+  "geo": {
+   "fig": {
+    "t": 351.890625,
+    "b": 541.125,
+    "l": 97.421875,
+    "r": 286.65625,
+    "h": 189.234375
+   },
+   "opts": {
+    "t": 552.5,
+    "b": 692.5,
+    "l": 14,
+    "r": 376,
+    "h": 140
+   },
+   "say": {
+    "t": 704.5,
+    "b": 826,
+    "l": 14,
+    "r": 376,
+    "h": 121.5
+   },
+   "win": {
+    "t": 16,
+    "b": 690.5,
+    "l": 14,
+    "r": 376,
+    "h": 674.5
+   },
+   "bg": "url(\"../assets/art/honolulu-school-v1.png\")",
+   "p": "Well, well! It's me, Carl. Remember me? Could you read it for me?"
+  },
+  "text": "My dear, I am writing this on the beach.\nWe have very little, but I am so happy.\nRice and fish every day is the best food.\nLet us come back here when we are old.\nWith all my love.\n💗\nLOVE LETTER"
+ },
+ {
+  "name": "12-carl-sydney-question",
+  "kind": "carl",
+  "key": "SYD",
+  "genre": "相談",
+  "page": "sydney",
+  "geo": {
+   "fig": {
+    "t": 351.890625,
+    "b": 541.125,
+    "l": 97.421875,
+    "r": 286.65625,
+    "h": 189.234375
+   },
+   "opts": {
+    "t": 552.5,
+    "b": 692.5,
+    "l": 14,
+    "r": 376,
+    "h": 140
+   },
+   "say": {
+    "t": 704.5,
+    "b": 826,
+    "l": 14,
+    "r": 376,
+    "h": 121.5
+   },
+   "win": {
+    "t": 16,
+    "b": 690.5,
+    "l": 14,
+    "r": 376,
+    "h": 674.5
+   },
+   "bg": "url(\"../assets/art/sydney-school-v1.png\")",
+   "p": "Well, well! It's me, Carl. Remember me? Could you read it for me?"
+  },
+  "text": "Dear Grandpa, I need your help.\nOur dog came home with a little puppy!\nMom says we can keep it.\nBut what name should we give it?\nPlease think of a good one!\n❓\nA QUESTION"
+ }
+]

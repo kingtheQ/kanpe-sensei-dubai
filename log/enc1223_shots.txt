@@ -1,0 +1,56 @@
+OK   1-athens-hat-little: 知らない人は横から歩いて入ってくる(歩き登場の人が描かれる)
+OK   1-athens-hat-little: 知らない人が「英語できる?」と聞き、▶少し ▶話せない ▶話せる
+OK   1-athens-hat-little: 答え(lit)に合った長さの文で話題(hat)が出る・答えの選択肢が出る
+OK   1-athens-hat-little: 知らない人の姿が描かれている
+OK   2-rome-bracelet-shady: 知らない人は横から歩いて入ってくる(歩き登場の人が描かれる)
+OK   2-rome-bracelet-shady: 知らない人が「英語できる?」と聞き、▶少し ▶話せない ▶話せる
+OK   2-rome-bracelet-shady: 話題(bracelet)は、場面の場所(rome-street.png・out)に合う
+OK   2-rome-bracelet-shady: 答え(can)に合った長さの文で話題(bracelet)が出る・答えの選択肢が出る
+OK   2-rome-bracelet-shady: 怪しい人には逃げる答えがある
+OK   2-rome-bracelet-shady: 知らない人の姿が描かれている
+OK   3-london-duck-odd: 知らない人は横から歩いて入ってくる(歩き登場の人が描かれる)
+OK   3-london-duck-odd: 知らない人が「英語できる?」と聞き、▶少し ▶話せない ▶話せる
+OK   3-london-duck-odd: 話題(duck)は、場面の場所(lon-big-ben.png・out)に合う
+OK   3-london-duck-odd: 答え(can)に合った長さの文で話題(duck)が出る・答えの選択肢が出る
+OK   3-london-duck-odd: 知らない人の姿が描かれている
+OK   4-sydney-umbrella-nice: 知らない人は横から歩いて入ってくる(歩き登場の人が描かれる)
+OK   4-sydney-umbrella-nice: 知らない人が「英語できる?」と聞き、▶少し ▶話せない ▶話せる
+OK   4-sydney-umbrella-nice: 話題(umbrella)は、場面の場所(syd-bondi-flags.png・out)に合う
+OK   4-sydney-umbrella-nice: 答え(lit)に合った長さの文で話題(umbrella)が出る・答えの選択肢が出る
+OK   4-sydney-umbrella-nice: 知らない人の姿が描かれている
+OK   4b-sydney-smartgate-indoor: 知らない人は横から歩いて入ってくる(歩き登場の人が描かれる)
+OK   4b-sydney-smartgate-indoor: 知らない人が「英語できる?」と聞き、▶少し ▶話せない ▶話せる
+OK   4b-sydney-smartgate-indoor: 屋内(sydney-arrival-v1.png・tr)で出た話題(photos)は、その場所に合う(傘・雲・鳥などの屋外の話題ではない)
+OK   4b-sydney-smartgate-indoor: 答え(can)に合った長さの文で話題(photos)が出る・答えの選択肢が出る
+OK   4b-sydney-smartgate-indoor: 知らない人の姿が描かれている
+OK   5-lisbon-menu-ask: 知らない人は横から歩いて入ってくる(歩き登場の人が描かれる)
+OK   5-lisbon-menu-ask: 知らない人が「英語できる?」と聞き、▶少し ▶話せない ▶話せる
+OK   5-lisbon-menu-ask: 話題(menu)は、場面の場所(lisbon-street-v1.png・out)に合う
+OK   5-lisbon-menu-ask: 答え(can)に合った長さの文で話題(menu)が出る・答えの選択肢が出る
+OK   5-lisbon-menu-ask: 知らない人の姿が描かれている
+OK   6-rome-friend-eleni: 友達から先に「会おう」のメッセージが届く
+OK   6-rome-friend-eleni: 友達がその友達だけの一言で声をかける(前の国のことを覚えている)
+OK   6-rome-friend-eleni: 2つ目の問いかけと答えの選択肢が出る・友達の姿が描かれている
+OK   7-singapore-friend-liam: 友達から先に「会おう」のメッセージが届く
+OK   7-singapore-friend-liam: 友達がその友達だけの一言で声をかける(前の国のことを覚えている)
+OK   7-singapore-friend-liam: 2つ目の問いかけと答えの選択肢が出る・友達の姿が描かれている
+OK   8-honolulu-friend-amani: 友達から先に「会おう」のメッセージが届く
+OK   8-honolulu-friend-amani: 友達がその友達だけの一言で声をかける(前の国のことを覚えている)
+OK   8-honolulu-friend-amani: 2つ目の問いかけと答えの選択肢が出る・友達の姿が描かれている
+OK   9-carl-zurich-favor: 選択肢と台詞が出ているとき、カールの全身(帽子 y=372〜足もと y=514)が選択肢の枠(y=552〜)より上に見える
+OK   9-carl-zurich-favor: 背景はその都市(zurich)の絵
+OK   9-carl-zurich-favor: カールの手紙(お願い)の紙と見出しが出る
+OK   10-carl-london-invitation: 選択肢と台詞が出ているとき、カールの全身(帽子 y=372〜足もと y=514)が選択肢の枠(y=552〜)より上に見える
+OK   10-carl-london-invitation: 背景はその都市(london)の絵
+OK   10-carl-london-invitation: カールの手紙(招待状)の紙と見出しが出る
+OK   11-carl-honolulu-loveletter: 選択肢と台詞が出ているとき、カールの全身(帽子 y=372〜足もと y=514)が選択肢の枠(y=552〜)より上に見える
+OK   11-carl-honolulu-loveletter: 背景はその都市(honolulu)の絵
+OK   11-carl-honolulu-loveletter: カールの手紙(ラブレター)の紙と見出しが出る
+OK   12-carl-sydney-question: 選択肢と台詞が出ているとき、カールの全身(帽子 y=372〜足もと y=514)が選択肢の枠(y=552〜)より上に見える
+OK   12-carl-sydney-question: 背景はその都市(sydney)の絵
+OK   12-carl-sydney-question: カールの手紙(相談)の紙と見出しが出る
+OK   点検モード(チューリッヒ)でも、カールの足もとが選択肢の枠より上
+OK   小さい電話(320×568)でも、カールの足もとが選択肢の枠より上
+
+ALL OK
+exit 0
