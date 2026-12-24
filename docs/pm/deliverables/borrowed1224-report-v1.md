@@ -22,9 +22,9 @@
 
 ## テスト
 - 新しい恒常テスト `test_borrowed1224.py`：実際に描かれた四角で、3人がいること・大きさ・足もと・重なり・借り絵が残っている場面を見る。
-- 直したテスト：`test_voice135.py`（A6b 場面だけの絵）・`test_art_voice_frame.py`・`test_sin_bg1220.py`・`test_sin_shots1220.py`・`test_airport_events1217.py`。基準はゆるめていない。
-- CI：@@CI@@
-- main：@@MAIN@@
+- 直したテスト：`test_voice135.py`（A6b 場面だけの絵）・`test_art_voice_frame.py`・`test_sin_bg1220.py`・`test_sin_shots1220.py`・`test_airport_events1217.py`・`test_zurfra_gen_sync.py`。基準はゆるめていない。
+- CI：全16分割が緑（run 51497724786・コミット b12cbc7。ほかの直しと1つにまとめた枝で回した）。
+- main：2026-12-24 に main 入り（5d7cd35。b12cbc7 との違いは別の報告書1つだけ）。main 自身の CI は、書いた時点で順番待ち。
 
 ## 実機
 実機（Android）では未確認。
