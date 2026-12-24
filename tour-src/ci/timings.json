@@ -761,6 +761,10 @@
   "test_consent1224.py": {
    "sec": 150.0,
    "timeout": 900
+  },
+  "test_offline1225.py": {
+   "sec": 150.0,
+   "timeout": 900
   }
  }
 }
