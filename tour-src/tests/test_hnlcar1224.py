@@ -54,7 +54,7 @@ def shot(pg, name):
 def draws(pg, ms=1600):
     pg.evaluate('()=>{__D=[]}'); pg.wait_for_timeout(ms); return pg.evaluate('()=>__D')
 GO = "()=>{var b=document.querySelector('.btn.go');if(b)b.click()}"
-WHO = re.compile(r'(king|lulu|front|h_|clerk|officer|suit)')
+WHO = re.compile(r'(^|[-@])(king|lulu|front|h_|clerk|officer|suit)')   # 部品の名前のはじまりだけ(honolulu の lulu・parking の king に当てない)
 def box(ds, pat):
     q = [x for x in ds if re.search(pat, x[0])]
     return (min(x[1] for x in q), max(x[1] + x[3] for x in q)) if q else None
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
     pg.evaluate("()=>{__T.G.phase='idle'}"); pg.evaluate(START, 'hnl_rv_drive'); pg.wait_for_timeout(900); print('     ドライブに入って0.9秒の phase:', pg.evaluate('()=>__T.G.phase')); pg.evaluate("()=>{__T.G.phase='idle'}"); ds = draws(pg, 3000); names = {x[0] for x in ds}
     c = [x for x in ds if x[0] == 'honolulu-rental-car-kinglulu.png']; ys = sorted({x[2] + x[4] for x in c})
     chk('D4 車は中心430・幅700・タイヤの下905(上下2px以内)・横に動かない', c and {x[1] for x in c} == {80} and ys[0] >= 903 and ys[-1] == 905 and all(x[3:] == [700, 236] for x in c), ys)
-    chk('D5 車の中の二人だけ(立ったキング・ルル・ほかの人は描かれない)', not [n for n in names if WHO.search(n.replace('honolulu', '')) and n != 'honolulu-rental-car-kinglulu.png'], sorted(names))
+    chk('D5 車の中の二人だけ(立ったキング・ルル・ほかの人は描かれない)', not [n for n in names if WHO.search(n) and n != 'honolulu-rental-car-kinglulu.png'], sorted(names))
     pg.evaluate(GO); pg.wait_for_timeout(700); pg.evaluate('()=>{__T.G.scene.artT0=-100}'); shot(pg, '5-drive')
     chk('C・H・D JSエラー0・絵の例外0', not pg.errs and pg.evaluate("()=>((window.__ARTERR||{}).n||0)+(window.__ARTERR1222||0)") == 0, pg.errs[:3]); pg.context.close()
     # ---- E 入口と D 最後まで遊ぶ ----

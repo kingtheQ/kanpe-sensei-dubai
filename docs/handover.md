@@ -2,6 +2,14 @@
 
 別のAI・別のチャットがこのリポジトリを読んで続きを作るための記録です。**先に `CLAUDE.md` と `docs/rules.md` を読んでください。決定の正本は `docs/pm/DECISIONS.md`（資料と食い違うときはこちらを優先し、PMに確認）。**
 
+## 今回（12/24・ホノルルのレンタカー・チェックイン・ドライブ）
+- 報告書：`docs/pm/deliverables/hnlcar1224-report-v1.md`（会話の全文・登録数・迷った点）。画面は `hnlcar1224-shots/`。
+- 止まった車の小さい上下は `art.js` の `mot` の `k:'idle'`。ロビーは `ART.hblobby`、ドライブは `ART.hbdrive`。
+- ドライブの入口は `tour-src/drive1224.js`（空港のレンタカーの▶。車を受け取ったあとに出る）、台本は `drive1224_data.py`。
+- 恒常テスト：`test_hnlcar1224.py`（実ブラウザ。390px の写真も出す）。
+- 未確認：Android 実機。直していない：車の絵の透けた所（絵の直し）。
+- 参考にしたURL：なし。
+
 ## 今回（12/24・ホノルルのサメゲーム作り直し・浜辺の波の音・借り絵3人）
 - 報告書：`docs/pm/deliverables/seafix1224-report-v1.md`（難しさの実測・登録数・迷った点）。画面は `docs/pm/deliverables/seafix1224-shots/`。
 - ゲームは `tour-src/sea1223.js`（数字は `CFG`・`KINDS`）。背景の切り抜きは `art/prep_sea1224.py`。波の音は `art.js` の `ambKeyFor` が G.view 'sea' を東の浜辺と同じ音にする。
