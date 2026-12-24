@@ -2635,7 +2635,7 @@ var TRIP=(function(){
  function groupTd(g){var r=rows(),i;for(i=0;i<r.length;i++)if(rg(r[i]).indexOf(g)>=0)return r[i][0];return 0}
  function maxTd(){var r=rows(),m=0,i;for(i=0;i<r.length;i++)if(rg(r[i]).length)m=r[i][0];return m}
  function groupDone(g){var G=GROUPS[g],i;if(!G)return false;for(i=0;i<G.length;i++){var ok=false,j;for(j=0;j<G[i].length;j++)if(seen(G[i][j]))ok=true;if(!ok)return false}return true}
- function dayDone(td){if(isSparta(td)){var s0=S();return td===s0.td&&!!(s0.cur&&s0.cur.sp)}var gs=groupsOf(td),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!groupDone(gs[i]))return false;return true}
+ function dayDone(td){if(isSparta(td)){var s0=S();return td===s0.td&&!!(s0.cur&&s0.cur.sp)}var gs=groupsOf(td),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!groupDone(gs[i])&&!owBehind(gs[i],gs))return false;return true}   /* 1224: 前の都市の組が混ざる日(oneworld 6日目)は、着いたあとは今いる都市の組だけで数える */
  function isRest(td){var r=rowOf(td);return !!r&&r[2]==='rest'}
  /* その日は 作ってある日か: 場面があるか、場面のある日のあいだにはさまる休養日 */
  function lastTd(){return rows().length}   /* 187: 表の最後の日(oneworld=30・スター=31)。精算の日=その1つ前 */
@@ -2674,7 +2674,7 @@ var TRIP=(function(){
   var c=codeOf(apId),ch=c&&chain(c);if(!ch)return null;
   var s=S(),tear=[];
   ch.forEach(function(j){var l=s.legs[j];if(!l.f){l.f=1;l.dt=today();tear.push(j);var li=legInfo(j);if(li&&li.sep)ledgerAdd(SEPTICKET)}l.l=1});
-  stayLand(c);fillD();save();return {tear:tear,all:ch}}
+  stayLand(c);owCatch();fillD();save();return {tear:tear,all:ch}}
  /* お金の1行を、いまの日(朝〜その日を遊んでいる間)の記録帳に載せる。夜・朝のあいだなら、直前の日の記録に足す。日がまだなければ載せない */
  function ledgerAdd(e){var s=S();if(s.ph==='day'){s.cur.led.push(e.slice(0,3));return true}
   if(s.days.length){var d=s.days[s.days.length-1];if(d.led.length<24){d.led.push(e.slice(0,3));return true}}return false}
@@ -2736,16 +2736,16 @@ var TRIP=(function(){
   s.td=td||s.td;s.ph='morning';
   /* 飛んだ区間: 世界マップの記録で、いる空港と クリアから決める */
   try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null'),at=w&&w.at,code=at&&codeOf(at);
-   if(code&&code!=='HND'){var ch=null,tmp=st;for(var j=0;j<s.legs.length;j++){s.legs[j].f=s.legs[j].l=1;if(s.legs[j].to===code&&IMPL[code]&&legInfo(j).td>=1&&(j===1||j===2))break}}}catch(e){}
+   if(code&&code!=='HND'&&IMPL[code]){var j,last=-1;for(j=0;j<s.legs.length;j++)if(s.legs[j].to===code)last=j;for(j=0;j<=last;j++)s.legs[j].f=s.legs[j].l=1}}catch(e){}   /* 1224: その都市に着く最後の区間まで(oneworld のドーハは2回目=滞在)。前はスター券のナイロビで全部の区間が着いたことになっていた */
   fillD();return s}
  function sync(){
   if(st)return st;
   if(exists()){load();return st}
   var t=readTour();
-  if(t.ticket==='ow'||t.ticket==='star'){st=migrate();save();return st}
+  if(t.ticket==='ow'||t.ticket==='star'){st=migrate();save();stayEnsure();return st}   /* 1224: 移した直後から滞在の決まりを効かせる(前は次に開き直すまで効かなかった) */
   st=blank();return st}
  function begin(){sync();return st}
- function openable(td){var r=rowOf(td);return !!r&&reachable(td)&&r[1]===here()}
+ function openable(td){var r=rowOf(td);return !!r&&reachable(td)&&(r[1]===here()||owArrDay(td))}
  /* 朝の1枚の中身(次に開く日)。開く日がなければ null */
  function morningInfo(){
   var s=sync();if(s.ph==='wait'&&reachable(s.td)){s.ph='morning';save()}
@@ -2787,9 +2787,9 @@ var TRIP=(function(){
   fillD();
   var n=nextTd(s.td);
   if(n){s.td=n;s.ph='morning'}else{s.td=s.td+1;s.ph='wait'}
-  save();syncUI()}
+  owCatch();save();syncUI()}
  /* 休養日(朝の1枚を開いてから夜の1枚を閉じるまで)か。この間は 単語バトル・合宿の入口を出さず、場所は全部閉じる。飽きたサインも数えない(020-7) */
- function restToday(){var s=S();if(stayOn())return false;return !!s.tk&&exists()&&(s.ph==='day'||s.ph==='night')&&isRest(s.td)}
+ function restToday(){var s=S();if(stayOn())return false;return !!s.tk&&exists()&&(s.ph==='day'||s.ph==='night')&&isRest(s.td)&&!owEarly()}   /* 1224: 表の日がまだ前の都市の休養日のままなら、今いる都市は休養日ではない */
  /* スパルタ時間(強化合宿)を終えた: その日を終わりにして、夜の1枚へ。スパルタの日でないとき・もう終えたときは何もしない */
  function spartaDone(cb){
   var s=S();if(!s.tk||s.ph!=='day'||!isSparta(s.td)||(s.cur&&s.cur.sp)){if(cb)cb();return false}
@@ -2799,6 +2799,7 @@ var TRIP=(function(){
   if(town214(g))return true;   /* 214: 到着の手続きを終えるまで、その都市の街は開かない */
   if(stayOn()&&has(GCITY,g))return stayLockedGroup(g);   /* 210: 街は到着の手続きを終えたら全部開く(214)。出発は必須を全部終えたら開く。ほかの都市は鍵 */
   if(restToday())return true;
+  if(s.tk==='ow'&&has(GCITY,g)){var ol=owLock(g);if(ol!==null)return ol}   /* 1224: 着く前の都市は鍵・今いる都市は表の日が前でも進み具合で開く */
   var td=groupTd(g);if(!td)return true;
   return td>s.td||(td===s.td&&s.ph==='morning')}
  function lockedPlace(id){if(xtra214(id))return true;var g=PLACEGRP[id];if(stayOn()&&S().c.f&&g!==DEP210[S().c.code]&&!(g&&!has(GCITY,g)))return true;return g?lockedGroup(g):false}   /* 210: 出発の日(2日目)は、街へ戻れない(寄り道も) */
@@ -3329,6 +3330,7 @@ var TRIP=(function(){
  /* 夢(タスク053): 夜の1枚のあと、持ち越しの語があれば、寝る場面で夢の会話に出す。ページが夢のしくみ(hooks.dream)を持たないとき(世界マップ・終わりの場面)・語がないときは何も起きない */
  function dream(k){var h=hooks.dream,done=false;function go(){if(done)return;done=true;k()}if(!h){go();return}try{h(go)}catch(e){go()}}
  function after(cb){
+  if(owCatch()){save();syncUI()}
   if(stayOn()&&S().ph==='morning'&&S().c.n>0){stayMorning(cb);return}   /* 夜のあと: 次の日を、いる場所で開けるなら続けて朝の1枚。開く日がなくて羽田に帰り着いているなら、エンディングの入口(162) */
   if(morningInfo()){morning(cb)}else if(homeInfo()){homeCard(cb)}else if(cb)cb()}
  /* ---- 帰国のあと: エンディングの入口(タスク162・B11) ----
@@ -3409,7 +3411,62 @@ var TRIP=(function(){
   try{var s=S();if(s.tk!=='star'||!has(ARRGRP,code))return false;if(typeof window!=='undefined'&&window.__CHK)return false;
    var a=ARRGRP[code];if(!groupTd(a))return false;return !groupDone(a)}catch(e){return false}}
  function town214(g){var code=GCITY[g];if(!code||g===ARRGRP[code]||g===DEP210[code])return false;return arrPending214(code)}
- function xtra214(id){return has(XTRA214,id)&&arrPending214(XTRA214[id])}
+ /* 2026-12-24(キング実機「ドーハで、スクールと空港のカフェだけ開いて、ほかは全部鍵」): 組を持たない寄り道の鍵を、組のある場所と同じ基準にする。
+    ・スター券: その都市に滞在していない間は鍵。滞在中は 214 のまま(到着の手続きが残る間は鍵・終えたら開く)。出発の日は lockedPlace(210)のまま
+    ・oneworld: 着く前は鍵・休養日も鍵(020-7 の「場所の入口を出さない」)。その都市の日が来たら今までどおり開く
+    ・チェックモード・券を買う前・羽田のスクール(XTRA214 に無い)は変えない */
+ function xtra214(id){
+  if(!has(XTRA214,id))return false;var code=XTRA214[id];
+  if(arrPending214(code))return true;
+  try{var s=S();if(!s.tk||!exists()||chk1224())return false;
+   if(s.tk==='star')return stayOn()?s.c.code!==code:(here()!==code&&s.td<groupTd(ARRGRP[code]));
+   return restToday()||owBefore(code)}catch(e){return false}}
+ /* ====================== 2026-12-24: 今いる都市で詰まない(oneworld) ======================
+    キング実機 2026-12-23 のドーハ。旅の区間(legs)は着いているのに、表の日(td)が前の都市の日のままだと、到着・街・出発が全部「先の日」で鍵になり、
+    朝の1枚も「いる空港がちがう」ので出ず、開き直しても進めなかった(夜の1枚・朝の1枚の間に世界マップから飛ぶと起きる)。
+    oneworld のロヴァニエミは、10日目の行の「朝にいる空港」がヘルシンキなので、ふつうに遊んでも着いた朝の1枚が出ずに止まっていた。
+    決まり: 着いた都市が先・表の日が後。表の日がその都市の到着の日より前なら、到着の日まで進める(下がることはない)。DAY の数え方・保存の形は変えない。
+    チェックモードとスター券(滞在の決まり 210 が同じことをしている)は何も変えない。恒常テスト: tests/test_mapkey1224.py */
+ function chk1224(){return typeof window!=='undefined'&&!!window.__CHK}
+ function owHereArr(){var s=S();if(s.tk!=='ow'||!exists()||chk1224())return 0;var h=here();return has(ARRGRP,h)?groupTd(ARRGRP[h]):0}   /* いる都市の到着の日(oneworld だけ。無ければ 0) */
+ function owEarly(){var a=owHereArr();return a>0&&S().td<a}
+ /* その都市に(乗り継ぎでなく)着いたことがあるか: 到着の日と同じ表の日の区間が着いている・いまそこにいる */
+ function owArrived(code){var s=S(),a=groupTd(ARRGRP[code]),i;if(here()===code)return true;for(i=0;i<s.legs.length;i++)if(s.legs[i].l&&s.legs[i].to===code&&legInfo(i).td===a)return true;return false}
+ function owBefore(code){var a=groupTd(ARRGRP[code]);return !owArrived(code)&&!(a>0&&S().td>a)}
+ /* 組の鍵(oneworld)。null = 今までの決まり(表の日)で決める */
+ function owLock(g){
+  if(chk1224()||!exists())return null;
+  var s=S(),code=GCITY[g];if(owBefore(code))return true;
+  if(here()!==code)return null;
+  var a=groupTd(ARRGRP[code]);if(!a||!(s.td<a||(s.td===a&&s.ph==='morning'&&!openable(a))))return null;
+  if(g===ARRGRP[code])return false;
+  if(g===DEP210[code])return !REQ210[code].every(groupDone);
+  return !groupDone(ARRGRP[code])}
+ /* その日の組のうち、もう出た都市の組(着いた日の朝の側)。今いる都市の到着の組と同じ日に載っているときだけ */
+ function owBehind(g,gs){if(S().tk!=='ow'||!has(GCITY,g))return false;var h=here();return GCITY[g]!==h&&has(ARRGRP,h)&&gs.indexOf(ARRGRP[h])>=0}
+ /* 到着の日で、載っている組が全部いる都市のもの(ロヴァニエミの10日目): 朝の1枚をここで開いてよい */
+ function owArrDay(td){var a=owHereArr();return a>0&&a===td&&groupsOf(td).every(function(g){return GCITY[g]===here()})}
+ /* 表の日を、いる都市の到着の日にそろえる。夜の1枚の前なら何もしない(夜の1枚を閉じたときにもう一度通る) */
+ function owCatch(){
+  try{var a=owHereArr(),s=S();if(!a||s.ph==='night'||s.td>a||(s.td===a&&s.ph!=='morning'))return false;
+   if(s.ph==='morning'||s.ph==='wait'){
+    if(openable(a)){if(s.td===a&&s.ph==='morning')return false;s.td=a;s.ph='morning';return true}   /* 朝の1枚をここで開ける日(ナイロビ・ロヴァニエミ) */
+    s.day++;s.cur={led:[],pick:[]}}                                                             /* ドーハの6日目(朝はナイロビ): 着いた所から、その日を始める */
+   s.td=a;s.ph='day';return true}catch(e){return false}}
+ /* 次の日へ進む入口: 'night'=夜の1枚 / 'morning'=朝の1枚 / ''=なし。1枚を閉じ損ねても・寄り道から戻っても、地図からいつでも進める(地図の 🌙 ☀ のボタン。onemap.js) */
+ function dayGate(){
+  try{var s=S();if(!s.tk||!exists()||chk1224())return '';
+   if(s.ph==='night')return 'night';
+   if(s.ph==='morning')return (stayOn()&&s.c.n>0)||morningInfo()?'morning':'';
+   if(s.ph==='day'&&!stayOn()&&(isRest(s.td)&&!owEarly()||dayDone(s.td)))return 'night';
+   return ''}catch(e){return ''}}
+ function dayGo(cb){var g=dayGate();if(!g){if(cb)cb();return false}if(S().ph==='day'&&!isRest(S().td)){night(cb);return true}enter(cb);return true}
+ /* もう二度と入れない場所か(鍵=これから開く場所、と見た目を分けるため): スター券の、もう出た都市・出発の日に戻れない街 */
+ function gone1224(id){
+  try{var s=S();if(s.tk!=='star'||!exists()||chk1224())return false;
+   var g=PLACEGRP[id],code=g?GCITY[g]:XTRA214[id],i;if(!code)return false;
+   if(stayOn()&&s.c.code===code)return !!s.c.f&&g!==DEP210[code];
+   for(i=0;i<s.legs.length;i++)if(s.legs[i].l&&s.legs[i].fr===code)return true;return false}catch(e){return false}}
  /* 1泊の宿泊費(2人1部屋。物語の中の値段=実在のホテルの料金ではない。都市の相場に寄せた概算)。夜を1回越すたびに、その日の記録帳に1行のる(精算と内訳ページが読む) */
  var HOTEL210={NBO:[280,'USD'],DOH:[750,'QAR'],RVN:[230,'EUR'],ATH:[160,'EUR'],FCO:[190,'EUR'],ZRH:[290,'CHF'],FRA:[150,'EUR'],LON:[230,'GBP'],LIS:[150,'EUR'],JFK:[330,'USD'],HNL:[340,'USD'],SYD:[310,'AUD'],SIN:[330,'SGD'],BKK:[4800,'THB']};
  /* 朝の1枚の文: [次の日の朝, 出発の日の朝の頭]。夜の1枚の一言: [着いた日の夜, 次の日の夜]。アルバムの思い出の1文: [着いた日, 次の日]。英語だけ・数字なし */
@@ -3652,6 +3709,7 @@ var TRIP=(function(){
  function enter(cb,page){
   PAGE=page||PAGE;
   try{sync()}catch(e){}
+  if(owCatch())save();   /* 1224 */
   var s=S();syncUI();
   if(stayOn()){stayEnter(cb);return}
   if(s.ph==='night'){night(cb);return}
@@ -3713,6 +3771,7 @@ var TRIP=(function(){
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  dayGate:dayGate,dayGo:dayGo,gone1224:gone1224,owCatch:owCatch,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
@@ -5791,8 +5850,8 @@ BGS.sexit=function(){sFlat('#e9e9ec','#c0c0c8','SECURITY')};
 BGS.sgate=function(){sFlat('#e9e9ec','#c0c0c8','DEPARTURES')};
 
 
-/* 世界マップの「いま いる 空港」を合わせる(クリアは変えない) */
-function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};if(w.at!==k)w.from=w.at;w.at=k;w.seen[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
+/* 世界マップの「いま いる 空港」を合わせる(クリアは変えない)。1224: 旅の途中は、旅の記録(着いた区間の印)の都市にする=都市のページを開いただけでは現在地を書き換えない。旅の記録がないとき・チェックモードは今までどおり */
+function worldAt(k){try{var k0=k;try{if(!window.__CHK&&typeof TRIP!=='undefined'&&TRIP.exists()&&TRIP.inTrip()){var hc=TRIP.AIRP[TRIP.here()];if(hc&&hc.id)k=hc.id}}catch(e){k=k0}var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};if(w.at!==k)w.from=w.at;w.at=k;w.seen[k]=1;w.seen[k0]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
 
 /* ===== 声(タスク016): 同意・記録(kanpe-voice-v1)・Azure 発音評価・設定 =====
    設計の正本: docs/pm/deliverables/013-ending-scores-design-v1.md
@@ -11112,7 +11171,7 @@ function shop1221(go){
 (function(){var A=[{"id": "sydapt1", "name": "空港のカフェと電車", "snd": "syd", "x": 50, "y": 50, "ico": "☕", "tip": ["国内線ターミナルへ・カフェ・免税", "空港のお店と、ターミナルの移動"], "v": ["syd_x_apt_link", "syd_x_apt_stitch", "syd_x_apt_dutyfree"], "seq": 1, "apt": 1}],M={"syd_x_apt_link": "cbsydsta", "syd_x_apt_stitch": "cbsydcof", "syd_x_apt_dutyfree": "cbsyddf", "syd_x_apt_queue": "cbsydsec", "syd_train1": "cbsydsta", "syd_dep_exit1": "cbsydsec", "syd_dep_gate1": "cbsydgate"},X=[["apt_syd_x_apt_stitch", "sydcheck", "s_shop", "sydshop"], ["apt_syd_x_apt_dutyfree", "sydcheck", "s_shop", "sydshop"]];A.forEach(function(p){PBY[p.id]=p});X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));if(f&&bn[f]&&typeof bn[f]==='object'){np.x=bn[f].x;np.by=bn[f].by}o.dep.npcS={};o.dep.npcS[m[2]]=np;ART[m[0]]=o}catch(e){}});MODES.apt={p:A,b:'✈',h:'シドニーの空港<small>お店・街への行き方・出発前</small>',snd:MODES.arr.snd};var f0=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hub1220&&S.pl.menu&&S.pl.menu[0])return artIdFor({vid:S.pl.menu[0][1],pl:S.pl});var v=String(S&&S.vid||'');return M[v]||f0(S)};var MG=[{"into": "sexit", "main": "Go through security", "ev": "Ask about the wait", "en": "This is the security line. What will you do?", "id": "sydapt2", "v": ["syd_x_apt_queue"]}];MG.forEach(function(g){var P=PBY[g.into];if(!P)return;if(P.hub&&P.menu){P.menu.push([g.ev,g.v[0]]);return}var d0=DLG[P.v[0]]||{};P.hub=true;P.hubMap=1;P.hubBg=d0.bg||'room';P.hubHero='blue';P.hubEn=g.en;P.hubMsg=P.name;P.hub1220=1;P.menu=[[g.main,P.v[0]],[g.ev,g.v[0]]]});var eh0=enterHub;enterHub=function(pl){if(pl&&pl.hub1220){try{pl.menu[0][1]=pickV(pl)}catch(e){}}return eh0.apply(this,arguments)}})();
 /* ===== タスク198: 都市ごとの1枚の地図(道型UI) =====
  * 到着／街／出発のタブをやめ、その都市の全スポットを1枚の地図(tour/assets/art/<city>-map-bg-v1.png)に置く。
- * スポット=小さい丸マーカー＋絵文字＋横の名前札。物語順(ORDER_GROUPS)にうねる道でつなぐ。済=赤いスタンプの輪／行ける=光って脈打つ(214: 行ける場所は全部。2人が立つ場所は除く)／鍵=少し霞んで錠前。
+ * スポット=小さい丸マーカー＋絵文字＋横の名前札。物語順(ORDER_GROUPS)にうねる道でつなぐ。行ける=光って脈打つ(214: 行ける場所は全部。2人が立つ場所は除く)／鍵マーク=これから開く／グレー・半透明=終わって、もう入れない(1224)。
  * 進行・鍵・セーブは今までの仕組み(MODE・PLACES・lockedPlace・TRIP.lockedMode・save.seen)をそのまま使う。
  *   - スポットを押す → (鍵なら揺れてブザー。出発の鍵は 196 の「断る場面」) → 道を歩く(乗り物の区間は乗り物) → そのスポットの MODE に切り替えて enterPlace。
  *   - 地図の表示: #map いっぱいに敷く(左右に黒い余白を出さない)。スポットの範囲が入るように窓を動かし、画像の外にはみ出すときは画像を鏡写しにつないで埋める。
@@ -11123,7 +11182,7 @@ var OM198=(function(){
  var CFG={"maps":[{"k":"sydney","hub":"shotel","img":"sydney-map-bg-v1.png","city":"シドニー","wx":"sydney","modes":["arr","city","dep","opt","apt","sch"],"spots":[{"id":"simmig1","x":40,"y":71,"m":"arr"},{"id":"simmig2","x":32,"y":67.5,"m":"arr"},{"id":"squar","x":27,"y":72.5,"m":"arr"},{"id":"strain","x":35,"y":76.5,"ride":"train","via":[[36,69]],"hv":[[34,70]],"m":"arr"},{"id":"scafe","x":57,"y":59.5,"m":"city"},{"id":"sshop","x":47,"y":60.5,"m":"city"},{"id":"shotel","x":53,"y":63,"ride":"train","m":"city"},{"id":"scheck","x":47,"y":70.5,"m":"dep"},{"id":"sexit","x":54,"y":74,"m":"dep"},{"id":"sgate","x":46.3,"y":76.3,"m":"dep"},{"id":"slounge","x":27,"y":81,"branch":"squar","m":"opt"},{"id":"sharbour","x":65.5,"y":60,"branch":"scafe","m":"opt"},{"id":"sbridge","x":40,"y":57,"branch":"sshop","m":"opt"},{"id":"sbondi","x":68.5,"y":53.5,"branch":"scafe","m":"opt"},{"id":"strs","x":62,"y":77,"branch":"sexit","m":"opt"},{"id":"sydschool","x":57.0,"y":52.5,"branch":"scafe","m":"sch"},{"id":"sydapt1","x":32,"y":90,"branch":"strain","m":"apt"}],"nm":{"x":750,"y":1560,"w":151,"h":39,"bg":"#a9cde0"},"ext":[[70,70]]}]};
  if(!CFG||!CFG.maps||!CFG.maps.length)return null;
  var NS='http://www.w3.org/2000/svg',IW=920,IH=1610;
- (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-lead{stroke:#6b4527;stroke-linecap:round}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n#omap .om-spot.future .om-disc{fill:#efe6cf;stroke:#8a6a48}\n#omap .om-spot.future .om-ico{opacity:.55}\n#omap .om-spot.lock .om-ico{filter:grayscale(1);opacity:.45}\n#omap .om-lbl{cursor:pointer}\n#omap .om-lbl.future .om-plate{fill:#f3ead2;stroke:#8a6a48}\n#omap .om-lbl.future .om-txt{fill:#4a3a2a}\n#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n/* タスク210: チップに都市の時刻(デジタル)と、出発できる時刻(24時間たつまで)。2段目は右寄せ。赤と緑は使わない */\n#omwx{display:grid;grid-template-columns:auto minmax(0,auto) auto;align-items:center;column-gap:5px;row-gap:2px}\n#omwx span{min-width:0}\n#omwx .omck{flex:none;margin-left:3px;padding:1px 6px;background:#10131f;color:#ffd23a;border-radius:2px;font:800 13px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}\n#omwx .omun{grid-column:1/-1;justify-self:end;text-align:right;font-style:normal;font-size:12px;line-height:1.3;color:#7a3a10}\n#omwx .omck[hidden],#omwx .omun[hidden]{display:none}\n/* 小さい画面: 天気の文は切らず、時刻と出発できる時刻を2段目に並べる */\n@media (max-width:359px){#omwx{display:flex;flex-wrap:wrap;width:calc(100% - 12px)}#omwx span{flex:1 0 calc(100% - 24px);font-size:12px}#omwx .omck{margin-left:0}#omwx .omun{flex:1 1 auto;margin-left:8px}}\n#omwx .omun.soon{animation:omsoon 1.2s steps(2) infinite}\n@keyframes omsoon{50%{opacity:.35}}\n/* 地図の夜と天気(2026-12-13): 夜の色づけ(背景・雲・道だけ)と、雨・雪のつぶの層。どちらも押せない(下のスポット・札がそのまま押せる) */\n#omap .om-tint,#omap .om-tint rect{pointer-events:none}\n#omfx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}\n#omfx[hidden]{display:none}\n#omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}\n/* 2026-12-16: 手紙の声の水晶玉ができたら、地図のルルも光る(body.spk-lulu は azvoice.js の SPK。光の色・明滅は合宿のルルと同じ spkLulu) */\nbody.spk-lulu #omap .om-lulu image{animation:spkLulu 1.6s ease-in-out infinite}\n";document.head.appendChild(c)})();
+ (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-lead{stroke:#6b4527;stroke-linecap:round}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n/* 2026-12-24(キング設計決定 2026-12-23): 鍵マーク=これから開く場所(絵は元の色のまま)／グレー・半透明(鍵マークなし)=終わって、もう入れない場所／ふつう=いま入れる場所 */\n#omap .om-spot.fin1222 .om-lock{display:none}\n#omap .om-spot.fin1222 .om-disc{fill:#dcdad4;stroke:#96938b;opacity:.62}\n#omap .om-spot.fin1222 .om-ico{filter:grayscale(1);opacity:.42}\n#omap .om-lbl.fin1222 .om-plate{fill:#dcdad4;stroke:#96938b;opacity:.62}\n#omap .om-lbl.fin1222 .om-txt{fill:#6f6c65;stroke:#e6e4df;opacity:.8}\n#omday{position:absolute;z-index:6;width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:3px solid #ffd23a;border-radius:50%;background:#1d2a4d;box-shadow:0 0 0 3px #3b2a1e;font-size:24px;line-height:1;cursor:pointer;touch-action:manipulation;animation:omdayin .3s ease-out .7s both,omdayp 1.4s ease-in-out 1s infinite}\n#omday[data-g=morning]{background:#8cc0e8}\n#omday[hidden]{display:none}\n@keyframes omdayin{from{opacity:0}to{opacity:1}}\n@keyframes omdayp{0%,100%{box-shadow:0 0 0 3px #3b2a1e,0 0 0 3px #ffcf3a}50%{box-shadow:0 0 0 3px #3b2a1e,0 0 0 10px #ffcf3a66}}\n#omsay{position:absolute;z-index:7;max-width:72%;box-sizing:border-box;padding:6px 10px;background:#fffaf0;border:3px solid #3b2a1e;box-shadow:3px 3px 0 #3b2a1e55;font:800 15px/1.3 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}\n#omsay.on{opacity:1;transform:none}\n#omsay b{display:block;font-size:11px;line-height:1.2;color:#8e2219;letter-spacing:.04em}\n#omap .om-lbl{cursor:pointer}\n#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omday{animation:none}#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n/* タスク210: チップに都市の時刻(デジタル)と、出発できる時刻(24時間たつまで)。2段目は右寄せ。赤と緑は使わない */\n#omwx{display:grid;grid-template-columns:auto minmax(0,auto) auto;align-items:center;column-gap:5px;row-gap:2px}\n#omwx span{min-width:0}\n#omwx .omck{flex:none;margin-left:3px;padding:1px 6px;background:#10131f;color:#ffd23a;border-radius:2px;font:800 13px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}\n#omwx .omun{grid-column:1/-1;justify-self:end;text-align:right;font-style:normal;font-size:12px;line-height:1.3;color:#7a3a10}\n#omwx .omck[hidden],#omwx .omun[hidden]{display:none}\n/* 小さい画面: 天気の文は切らず、時刻と出発できる時刻を2段目に並べる */\n@media (max-width:359px){#omwx{display:flex;flex-wrap:wrap;width:calc(100% - 12px)}#omwx span{flex:1 0 calc(100% - 24px);font-size:12px}#omwx .omck{margin-left:0}#omwx .omun{flex:1 1 auto;margin-left:8px}}\n#omwx .omun.soon{animation:omsoon 1.2s steps(2) infinite}\n@keyframes omsoon{50%{opacity:.35}}\n/* 地図の夜と天気(2026-12-13): 夜の色づけ(背景・雲・道だけ)と、雨・雪のつぶの層。どちらも押せない(下のスポット・札がそのまま押せる) */\n#omap .om-tint,#omap .om-tint rect{pointer-events:none}\n#omfx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}\n#omfx[hidden]{display:none}\n#omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}\n/* 2026-12-16: 手紙の声の水晶玉ができたら、地図のルルも光る(body.spk-lulu は azvoice.js の SPK。光の色・明滅は合宿のルルと同じ spkLulu) */\nbody.spk-lulu #omap .om-lulu image{animation:spkLulu 1.6s ease-in-out infinite}\n";document.head.appendChild(c)})();
  /* 画面px での大きさ(端末の大きさが変わっても同じ見た目) */
  var PX={R:15,f:14.3,lh:21,pad:5,gap:5,far:22,king:46,lulu:36,road:11,veh:30};   /* 札の文字 14.3px = タスク197 の「地図の札1.3倍」(小さい画面は fitPx で約12px) */
  var st={m:null,svg:null,built:'',pos:null,lastAt:null,walking:false,done:{},k:1,vb:null,spots:[],segs:[],wx:null,first:true};
@@ -11176,9 +11235,16 @@ var OM198=(function(){
   /* 出発(出国審査・保安検査・税関) */
   hsec:1,hexit:1,nsec:1,dcounter:2,rsec:1,adepimm:1,udgate:1,ldepexit:1,nygate:1,hngate:1,sexit:1,sggate:1,kdtax:1};
  /* 値 2 = 1つの場所で場面が順に続く(ドーハ: チェックイン→出国審査)。全部の場面が済むまで閉じない */
+ /* 2026-12-24: 到着の場所のうち、どこまでをグレー(済んだら入れない)にするか。0=本当の手続きだけ(PROC1223。2026-12-23 キング「到着の場所の再入場」) / 1=済んだ到着の場所は全部(店・案内・乗り場も)。ここの数字1つで切りかわる */
+ var ARRFIN1224=0;
  function procFin(i){
-  try{if(chk())return false;var id=st.spots[i].id,k=PROC1223[id];if(!k)return false;
+  try{if(chk())return false;var id=st.spots[i].id,k=PROC1223[id]||(ARRFIN1224&&typeof TRIP!=='undefined'&&/_arr$/.test(TRIP.PLACEGRP[id]||'')?1:0);if(!k)return false;
    return k===2?vlist(PBY[id]).every(function(v){return (save.seen[v]||0)>0}):isDone(i)}catch(e){return false}}
+ /* 2026-12-24(キング設計決定 2026-12-23): 場所の見た目は3つだけ。全都市共通
+      鍵マーク = これから開く場所(絵はそのままの色。灰色・半透明にしない) / グレー・半透明(鍵マークなし) = 終わって、もう入れない場所 / ふつう = いま入れる場所
+    グレーにするのは、済んだ手続き(procFin)と、もう二度と開かない場所(TRIP.gone1224: スター券の、もう出た都市・出発の日に戻れない街)。店・案内・乗り場は済んでも何回でも入れる(2026-12-23 キング判断)ので、ふつうのまま */
+ function gone(i){try{return !chk()&&typeof TRIP!=='undefined'&&!!TRIP.gone1224&&TRIP.gone1224(st.spots[i].id)}catch(e){return false}}
+ function kind3(i,lock){return procFin(i)||(lock&&gone(i))?'fin':lock?'lock':'open'}
  function states(){
   var out=[],cur=-1;
   st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
@@ -11500,8 +11566,39 @@ var OM198=(function(){
   st.pos=st.spots[i].id;
   setSpr(st.king,SPR.ki,ASP.ki,PX.king,p.k[0],p.k[1],p.dir<0);
   setSpr(st.lulu,SPR.li,ASP.li,PX.lulu,p.l[0],p.l[1],p.dir<0);
-  st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;st.veh.setAttribute('opacity',0);
+  st.king.g.style.opacity=1;st.lulu.g.style.opacity=1;st.veh.setAttribute('opacity',0);dayBtn();
   var FX=fxo();if(FX)try{FX.stand(st.king.g,PX.king*st.k,st.lulu.g)}catch(e){}}
+
+ /* ---------- 2026-12-24: 終わった場所を押したときの、ルルの短い一言(文字＋英語の声)。再入場はしない。鍵のブザー・揺れは出さない ---------- */
+ var FINL={fin:['All done here, King!','We finished this one. Let\u2019s go on!'],gone:['No going back, King. Let\u2019s go on!']},finN=0,finT=0;
+ function luLine(text){
+  var b=document.getElementById('omsay');if(!b){b=document.createElement('div');b.id='omsay';b.setAttribute('role','status');mapEl.appendChild(b)}
+  b.textContent='';var n=document.createElement('b');n.textContent='Lulu';b.appendChild(n);b.appendChild(document.createTextNode(text));b.classList.add('on');
+  try{var c=standPos(idx(st.pos)),v=st.vb,x=(c.l[0]-v.x)/st.k,y=(c.l[1]-v.y)/st.k-PX.lulu-10,w=b.offsetWidth,h=b.offsetHeight,W=mapEl.clientWidth;
+   b.style.left=Math.max(6,Math.min(W-w-6,x-w/2)).toFixed(0)+'px';b.style.top=Math.max(6,y-h<6?y+PX.lulu+22:y-h).toFixed(0)+'px'}catch(e){}
+  clearTimeout(finT);finT=setTimeout(function(){b.classList.remove('on')},1900);
+  try{if(typeof say==='function')say(text,.95,1.35,null,'lulu')}catch(e){}}
+ function finSay(i){var L=procFin(i)?FINL.fin:FINL.gone;luLine(L[finN++%L.length])}
+ /* ---------- 2026-12-24: 次の日へ進む入口(🌙 夜の1枚 / ☀ 朝の1枚)。その日が終わっている・休養日・1枚を閉じ損ねたとき、地図にいつも出る(文字なし)。
+    出すかどうかは TRIP.dayGate が決める。場所は、丸・札・2人・天気のチップに重ならない所をその都市の地図から探す ---------- */
+ function daySpot(z){
+  var v=st.vb,k=st.k,W=mapEl.clientWidth,H=mapEl.clientHeight,B=[],best=null,p=6;
+  function px(b){return [(b[0]-v.x)/k,(b[1]-v.y)/k,(b[2]-v.x)/k,(b[3]-v.y)/k]}
+  st.spots.forEach(function(s){var r=st.R+7*k;B.push(px([s.X-r,s.Y-r,s.X+r,s.Y+r]))});(st.lboxes||[]).forEach(function(b){B.push(px(b))});
+  if(st.stand&&st.stand.c)B.push(px(st.stand.c.box));
+  try{var m=mapEl.getBoundingClientRect(),c=st.wx.getBoundingClientRect();if(c.width)B.push([c.left-m.left-4,c.top-m.top,c.right-m.left+4,c.bottom-m.top+4])}catch(e){}
+  for(var y=H-z-p;y>=p;y-=14)for(var x=p;x<=W-z-p;x+=14){
+   var a=[x-3,y-3,x+z+3,y+z+3],sc=0;B.forEach(function(b){sc+=ov(a,b)});sc=sc*50+(H-z-p-y)*.6+Math.abs(x+z/2-W/2)*.5;   /* 空いている所のうち、下・まん中に近い所 */
+   if(!best||sc<best[0])best=[sc,x,y]}
+  return best}
+ function dayBtn(){
+  var g='';try{g=!chk()&&typeof TRIP!=='undefined'&&TRIP.dayGate?TRIP.dayGate():''}catch(e){g=''}
+  var b=document.getElementById('omday');
+  if(!g){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('button');b.id='omday';b.type='button';mapEl.appendChild(b);
+   b.addEventListener('click',function(ev){ev.stopPropagation();if(G.view!=='map'||st.walking)return;b.hidden=true;try{TRIP.dayGo(function(){try{render(true)}catch(e){}})}catch(e){}dayBtn()})}
+  b.hidden=false;b.setAttribute('data-g',g);b.textContent=g==='night'?'\uD83C\uDF19':'\u2600\uFE0F';b.setAttribute('aria-label',g==='night'?'Good night':'Good morning');
+  try{var q=daySpot(46);if(q){b.style.left=q[1].toFixed(0)+'px';b.style.top=q[2].toFixed(0)+'px'}}catch(e){}}
 
  /* ---------- 状態の反映 ---------- */
  function fxo(){try{return (typeof MAPFX1222!=='undefined'&&MAPFX1222)||null}catch(e){return null}}
@@ -11512,12 +11609,11 @@ var OM198=(function(){
      新しく済んだ(光の道の出どころ)・新しく光った(解放)・出発が開いた、を渡す。演出が終わるまでは前の見た目のまま(fxhold)にしておく。部品のないページは今までどおり */
   var FX=fxo(),H=null;if(FX){try{var pi=st.pos?idx(st.pos):-1;FX.diff(st.m&&st.m.k,st.spots.map(function(s,i){var a=S.a[i];return {id:s.id,done:a.done,gw:S.glow.indexOf(i)>=0||(i===pi&&a.can),br:a.br}}));H=FX.hold()}catch(e){H=null}}
   st.spots.forEach(function(s,i){
-   var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],cls='node om-spot'+(a.done?' done':'')+(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':'');   /* 214: cur=光る(行ける場所。いくつでも)。future=鍵で霞む */
-   if(procFin(i))cls+=' fin1222';
-   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',(a.lock||procFin(i))?'true':'false');s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
+   var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],k3=kind3(i,a.lock),cls='node om-spot'+(a.done?' done':'')+(k3==='fin'?' fin1222':(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':''));   /* 214: cur=光る(行ける場所。いくつでも)。1224: fin1222=終わって、もう入れない(グレー・半透明。鍵マークなし) */
+   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',k3==='open'?'false':'true');s.g.setAttribute('data-k3',k3);s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    clear(s.glow);
    if(gl){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
-  st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
+  st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))});dayBtn()}
  function pips(){
   var pe=document.getElementById('pips');if(!pe)return;pe.textContent='';var d=0;
   PLACES.forEach(function(p){vlist(p).forEach(function(v){if(save.seen[v])d++})});
@@ -11649,12 +11745,13 @@ var OM198=(function(){
   var i=idx(id);if(i<0)return false;
   sync();
   var s=st.spots[i];
+  if(procFin(i)||(gone(i)&&lockedIn(id,s.m))){   /* 終わって、もう入れない場所: 入らない(歩きもしない)。ルルの一言だけ返す(1224。前は何も起きなかった) */
+   if(!(TRIP.stayOn&&TRIP.stayOn()&&TRIP.stayTick(function(){render(true)})))finSay(i);return true}
   if(!chk()&&typeof TRIP!=='undefined'&&TRIP.stayOn&&TRIP.stayOn()){   /* タスク210 */
    if(TRIP.stayTick(function(){render(true)}))return true;                 /* 都市の真夜中を過ぎていた: 先に日を進める(ベッド→夜の1枚→朝の1枚) */
    if(s.m==='dep'&&(lockedMode(s.m)||TRIP.depWait())){if(TRIP.refuseTab(s.m))return true}}   /* 出発: 24時間たつまではスタッフが時刻を言って断る／必須が残っていればルルが止める */
   if(lockedMode(s.m)){if(MODE!==s.m&&typeof TRIP!=='undefined'&&TRIP.refuseTab&&TRIP.refuseTab(s.m))return true;try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
   if(lockedIn(id,s.m)){try{Snd.jingle('buzz')}catch(e){}shake(id);return true}
-  if(procFin(i))return true;   /* 済んだ手続き: 入らない(歩きもしない) */
   if(st.pos===id){modeTo(s.m,id);enterPlace(id);return true}
   /* 場所を移動したときは、今までの onNode と同じく カール(タスク167)の出番を先に見る */
   travel(st.pos,id,function(){G.view='map';st.pos=id;modeTo(s.m,id);   /* 2026-12-23: 着いたら地図の状態に戻してから入る(歩いて来たときも、再訪の会話が始まる。stalk.js は地図の状態でだけ始める) */if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)});
@@ -11681,7 +11778,7 @@ var OM198=(function(){
   if(st.svg)st.svg.style.display='';if(st.wx)st.wx.hidden=false;if(st.fx)st.fx.hidden=!fx.k}
  function hide(){
   mapEl.classList.remove('om');
-  if(st.svg)st.svg.style.display='none';if(st.wx)st.wx.hidden=true;if(st.fx)st.fx.hidden=true;fxStop();
+  if(st.svg)st.svg.style.display='none';['omday','omsay'].forEach(function(k){var e=document.getElementById(k);if(e){if(k==='omday')e.hidden=true;else e.classList.remove('on')}});if(st.wx)st.wx.hidden=true;if(st.fx)st.fx.hidden=true;fxStop();
   var cv=document.getElementById('mapbg');if(cv)cv.style.display='';
   var ps=document.getElementById('paths');if(ps)ps.style.display=''}
  function render(force){
@@ -11725,7 +11822,7 @@ var OM198=(function(){
   try{storeSave()}catch(e){}
   st.pos=null;st.lastAt=G.at;   /* 立つ場所は sync() が済みから決め直す(何も済んでいなければ最初の手続きの場所) */
   st.built='';try{if(G.view==='map')render(true)}catch(e){}return true}
- var api={st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
+ var api={kind3:function(id){var i=idx(id);return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
   night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,
@@ -11769,13 +11866,18 @@ var PKMAP=(function(){
  /* 旅の順番: [{code,id,n,lon,lat,tr(乗り継ぎ),last(羽田に帰る)}] と、区間ごとの着いた印 */
  function route(){var L=TRIP.LEGS[tk()]||[],out=[],st=null;try{st=TRIP.state()}catch(e){}
   var lg=(st&&Array.isArray(st.legs))?st.legs:[];
-  function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:!!TRANSIT[c],last:i===L.length}}
+  /* 1224: 旅の途中で2回通る空港(oneworld のドーハ・リマ)は、次の便までに旅の表(ROWS)にその都市の日がなければ「乗り継ぎ」。ドーハは 1回目=乗り継ぎ・2回目=滞在 */
+  var cnt={};L.forEach(function(l){cnt[l[1]]=(cnt[l[1]]||0)+1});
+  function pass(c,i){if(!(cnt[c]>1)||i<1||i>=L.length)return false;var R=(TRIP.ROWS&&TRIP.ROWS[tk()])||[],a=L[i-1][3],b=L[i][3];return !R.some(function(r){return r[1]===c&&r[0]>a&&r[0]<=b})}
+  function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:!!TRANSIT[c]||pass(c,i),ps:pass(c,i),last:i===L.length}}
   if(L.length)out.push(stop(L[0][0],0));
   L.forEach(function(l,i){out.push(stop(l[1],i+1))});
   var landed=L.map(function(l,i){var g=lg.filter(function(x){return x&&x.i===i})[0];return !!(g&&g.l)});
   var dm=demo();if(dm>=0)landed=L.map(function(l,i){return i<dm});
   return {s:out,landed:landed}}
  /* 点検モードだけの見本(?check=1&pkdemo=N): 保存を変えずに「N区間 着いた・その都市まで済み・いまはN番目の都市」で描く(スクリーンショット用) */
+ /* 1224: いまの都市は、旅の途中なら旅の記録(着いた区間の印)から決める。旅の外は今までどおり世界マップの保存 */
+ function hereId(){try{if(window.__CHK||!TRIP.exists()||!TRIP.inTrip())return '';var a=TRIP.AIRP[TRIP.here()];return (a&&a.id)||''}catch(e){return ''}}
  function demo(){try{if(!window.__CHK)return -1;var m=/[?&]pkdemo=(\d{1,2})/.exec(location.search);return m?Math.min(16,+m[1]):-1}catch(e){return -1}}
  function px(lon){var x=lon;if(x<X0)x+=360;return x}
  function NSv(t,a,p){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
@@ -11821,7 +11923,7 @@ var PKMAP=(function(){
  /* ---------- 世界マップ ---------- */
  function close(){songOff(false);if(OV){try{OV.parentNode.removeChild(OV)}catch(e){}}OV=null;sync()}
  function draw(atId){
-  var R=route(),w=W(),at=atId||w.at||'',cl=w.cleared&&typeof w.cleared==='object'?w.cleared:{};
+  var R=route(),w=W(),at=atId||hereId()||w.at||'',cl=w.cleared&&typeof w.cleared==='object'?w.cleared:{};
   var dm=demo();if(dm>=0){cl={};R.s.forEach(function(p,i){if(i<dm&&i>0)cl[p.id]=1});at=(R.s[dm]||{}).id||at;if(R.s[dm]&&R.s[dm].tr)at=(R.s[dm+1]||{}).id||at}
   var s=NSv('svg',{viewBox:X0+' '+Y0+' '+VW+' '+VH,role:'img','aria-label':'世界一周のルート',preserveAspectRatio:'xMidYMid meet'});
   /* 海の目安の線(経度30度・緯度30度ごと) */
@@ -11844,7 +11946,7 @@ var PKMAP=(function(){
   [[X0+VW-1.5,-54,'end','ヨーロッパへ ▶'],[X0+1.5,-26,'start','◀ アメリカへ']].forEach(function(e){var t=NSv('text',{x:e[0],y:e[1],'font-size':3.6,'text-anchor':e[2],fill:'#e8f0fa',stroke:'#1d2a4d','stroke-width':.9,'paint-order':'stroke','class':'pkm-edge'},s);t.textContent=e[3]});
   /* 都市 */
   var cg=NSv('g',{},s),nowXY=null,seen={};
-  S2.forEach(function(p,i){if(seen[p.code]&&!p.last)return;var x=px(p.lon),y=-p.lat,id=p.id;
+  S2.forEach(function(p,i){if(p.ps||(seen[p.code]&&!p.last))return;var x=px(p.lon),y=-p.lat,id=p.id;   /* 2回通る空港の乗り継ぎの回は、滞在の回の丸と同じ所なので描かない */
    if(p.last)return;   /* 帰りの羽田は はじめの羽田と同じ点 */
    seen[p.code]=1;
    if(p.tr){NSv('circle',{cx:x,cy:y,r:.9,fill:'#ffffff',stroke:'#1d2a4d','stroke-width':.3},cg);return}
@@ -11872,7 +11974,7 @@ var PKMAP=(function(){
   [['#ffd23f','いま いる都市(黄色い輪)'],['#d23a2e','赤いスタンプ = 済んだ都市'],['#ffffff','点線 = これからの道']].forEach(function(r){var sp=el('span');var i=el('i');i.style.background=r[0];i.style.border='1px solid #1d2a4d';sp.appendChild(i);sp.appendChild(document.createTextNode(r[1]));k.appendChild(sp)});
   b.appendChild(k);
   var ul=el('ol','pkmlist'),num=0,seen2={};
-  D.R.s.forEach(function(p){if(seen2[p.code]&&!p.last)return;seen2[p.code]=1;var li=el('li');
+  D.R.s.forEach(function(p){if(!p.ps&&seen2[p.code]&&!p.last)return;if(!p.ps)seen2[p.code]=1;var li=el('li');   /* 1224: 2回通る空港は、乗り継ぎの回も滞在の回も出す */
    if(p.tr){li.className='tr';li.textContent='(乗り継ぎ '+p.n+')';ul.appendChild(li);return}
    num++;var done=p.code!=='HND'&&!!D.cl[p.id],now=!p.last&&D.at===p.id;
    li.className=(done?'done':'')+(now?' now':'');li.textContent=num+' '+p.n+(p.last?'(ゴール)':p.code==='HND'?'(スタート)':'')+(now?' ← いま':done?' 済':'');ul.appendChild(li)});

@@ -804,8 +804,8 @@ BGS.cabinQ=function(){R('#e4dfe2',0,0,VW,98);R('#b8aeb6',0,0,VW,22);R('#cfc6cc',
  R('#5c0632',70,7,120,17);T('QATAR AIRWAYS',130,16,9,'#fff')};
 """
 WORLDJS = r"""
-/* 世界マップの「いま いる 空港」を合わせる(クリアは変えない) */
-function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};if(w.at!==k)w.from=w.at;w.at=k;w.seen[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
+/* 世界マップの「いま いる 空港」を合わせる(クリアは変えない)。1224: 旅の途中は、旅の記録(着いた区間の印)の都市にする=都市のページを開いただけでは現在地を書き換えない。旅の記録がないとき・チェックモードは今までどおり */
+function worldAt(k){try{var k0=k;try{if(!window.__CHK&&typeof TRIP!=='undefined'&&TRIP.exists()&&TRIP.inTrip()){var hc=TRIP.AIRP[TRIP.here()];if(hc&&hc.id)k=hc.id}}catch(e){k=k0}var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};if(w.at!==k)w.from=w.at;w.at=k;w.seen[k]=1;w.seen[k0]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
 """
 MAIN = r"""
 /* ===== 世界一周編: ナイロビ(賢者・券えらび・到着・空港・出発) ===== */

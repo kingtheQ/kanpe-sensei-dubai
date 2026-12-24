@@ -312,7 +312,7 @@ var TRIP=(function(){
  function groupTd(g){var r=rows(),i;for(i=0;i<r.length;i++)if(rg(r[i]).indexOf(g)>=0)return r[i][0];return 0}
  function maxTd(){var r=rows(),m=0,i;for(i=0;i<r.length;i++)if(rg(r[i]).length)m=r[i][0];return m}
  function groupDone(g){var G=GROUPS[g],i;if(!G)return false;for(i=0;i<G.length;i++){var ok=false,j;for(j=0;j<G[i].length;j++)if(seen(G[i][j]))ok=true;if(!ok)return false}return true}
- function dayDone(td){if(isSparta(td)){var s0=S();return td===s0.td&&!!(s0.cur&&s0.cur.sp)}var gs=groupsOf(td),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!groupDone(gs[i]))return false;return true}
+ function dayDone(td){if(isSparta(td)){var s0=S();return td===s0.td&&!!(s0.cur&&s0.cur.sp)}var gs=groupsOf(td),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!groupDone(gs[i])&&!owBehind(gs[i],gs))return false;return true}   /* 1224: 前の都市の組が混ざる日(oneworld 6日目)は、着いたあとは今いる都市の組だけで数える */
  function isRest(td){var r=rowOf(td);return !!r&&r[2]==='rest'}
  /* その日は 作ってある日か: 場面があるか、場面のある日のあいだにはさまる休養日 */
  function lastTd(){return rows().length}   /* 187: 表の最後の日(oneworld=30・スター=31)。精算の日=その1つ前 */
@@ -351,7 +351,7 @@ var TRIP=(function(){
   var c=codeOf(apId),ch=c&&chain(c);if(!ch)return null;
   var s=S(),tear=[];
   ch.forEach(function(j){var l=s.legs[j];if(!l.f){l.f=1;l.dt=today();tear.push(j);var li=legInfo(j);if(li&&li.sep)ledgerAdd(SEPTICKET)}l.l=1});
-  stayLand(c);fillD();save();return {tear:tear,all:ch}}
+  stayLand(c);owCatch();fillD();save();return {tear:tear,all:ch}}
  /* お金の1行を、いまの日(朝〜その日を遊んでいる間)の記録帳に載せる。夜・朝のあいだなら、直前の日の記録に足す。日がまだなければ載せない */
  function ledgerAdd(e){var s=S();if(s.ph==='day'){s.cur.led.push(e.slice(0,3));return true}
   if(s.days.length){var d=s.days[s.days.length-1];if(d.led.length<24){d.led.push(e.slice(0,3));return true}}return false}
@@ -413,16 +413,16 @@ var TRIP=(function(){
   s.td=td||s.td;s.ph='morning';
   /* 飛んだ区間: 世界マップの記録で、いる空港と クリアから決める */
   try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null'),at=w&&w.at,code=at&&codeOf(at);
-   if(code&&code!=='HND'){var ch=null,tmp=st;for(var j=0;j<s.legs.length;j++){s.legs[j].f=s.legs[j].l=1;if(s.legs[j].to===code&&IMPL[code]&&legInfo(j).td>=1&&(j===1||j===2))break}}}catch(e){}
+   if(code&&code!=='HND'&&IMPL[code]){var j,last=-1;for(j=0;j<s.legs.length;j++)if(s.legs[j].to===code)last=j;for(j=0;j<=last;j++)s.legs[j].f=s.legs[j].l=1}}catch(e){}   /* 1224: その都市に着く最後の区間まで(oneworld のドーハは2回目=滞在)。前はスター券のナイロビで全部の区間が着いたことになっていた */
   fillD();return s}
  function sync(){
   if(st)return st;
   if(exists()){load();return st}
   var t=readTour();
-  if(t.ticket==='ow'||t.ticket==='star'){st=migrate();save();return st}
+  if(t.ticket==='ow'||t.ticket==='star'){st=migrate();save();stayEnsure();return st}   /* 1224: 移した直後から滞在の決まりを効かせる(前は次に開き直すまで効かなかった) */
   st=blank();return st}
  function begin(){sync();return st}
- function openable(td){var r=rowOf(td);return !!r&&reachable(td)&&r[1]===here()}
+ function openable(td){var r=rowOf(td);return !!r&&reachable(td)&&(r[1]===here()||owArrDay(td))}
  /* 朝の1枚の中身(次に開く日)。開く日がなければ null */
  function morningInfo(){
   var s=sync();if(s.ph==='wait'&&reachable(s.td)){s.ph='morning';save()}
@@ -464,9 +464,9 @@ var TRIP=(function(){
   fillD();
   var n=nextTd(s.td);
   if(n){s.td=n;s.ph='morning'}else{s.td=s.td+1;s.ph='wait'}
-  save();syncUI()}
+  owCatch();save();syncUI()}
  /* 休養日(朝の1枚を開いてから夜の1枚を閉じるまで)か。この間は 単語バトル・合宿の入口を出さず、場所は全部閉じる。飽きたサインも数えない(020-7) */
- function restToday(){var s=S();if(stayOn())return false;return !!s.tk&&exists()&&(s.ph==='day'||s.ph==='night')&&isRest(s.td)}
+ function restToday(){var s=S();if(stayOn())return false;return !!s.tk&&exists()&&(s.ph==='day'||s.ph==='night')&&isRest(s.td)&&!owEarly()}   /* 1224: 表の日がまだ前の都市の休養日のままなら、今いる都市は休養日ではない */
  /* スパルタ時間(強化合宿)を終えた: その日を終わりにして、夜の1枚へ。スパルタの日でないとき・もう終えたときは何もしない */
  function spartaDone(cb){
   var s=S();if(!s.tk||s.ph!=='day'||!isSparta(s.td)||(s.cur&&s.cur.sp)){if(cb)cb();return false}
@@ -476,6 +476,7 @@ var TRIP=(function(){
   if(town214(g))return true;   /* 214: 到着の手続きを終えるまで、その都市の街は開かない */
   if(stayOn()&&has(GCITY,g))return stayLockedGroup(g);   /* 210: 街は到着の手続きを終えたら全部開く(214)。出発は必須を全部終えたら開く。ほかの都市は鍵 */
   if(restToday())return true;
+  if(s.tk==='ow'&&has(GCITY,g)){var ol=owLock(g);if(ol!==null)return ol}   /* 1224: 着く前の都市は鍵・今いる都市は表の日が前でも進み具合で開く */
   var td=groupTd(g);if(!td)return true;
   return td>s.td||(td===s.td&&s.ph==='morning')}
  function lockedPlace(id){if(xtra214(id))return true;var g=PLACEGRP[id];if(stayOn()&&S().c.f&&g!==DEP210[S().c.code]&&!(g&&!has(GCITY,g)))return true;return g?lockedGroup(g):false}   /* 210: 出発の日(2日目)は、街へ戻れない(寄り道も) */
@@ -1006,6 +1007,7 @@ var TRIP=(function(){
  /* 夢(タスク053): 夜の1枚のあと、持ち越しの語があれば、寝る場面で夢の会話に出す。ページが夢のしくみ(hooks.dream)を持たないとき(世界マップ・終わりの場面)・語がないときは何も起きない */
  function dream(k){var h=hooks.dream,done=false;function go(){if(done)return;done=true;k()}if(!h){go();return}try{h(go)}catch(e){go()}}
  function after(cb){
+  if(owCatch()){save();syncUI()}
   if(stayOn()&&S().ph==='morning'&&S().c.n>0){stayMorning(cb);return}   /* 夜のあと: 次の日を、いる場所で開けるなら続けて朝の1枚。開く日がなくて羽田に帰り着いているなら、エンディングの入口(162) */
   if(morningInfo()){morning(cb)}else if(homeInfo()){homeCard(cb)}else if(cb)cb()}
  /* ---- 帰国のあと: エンディングの入口(タスク162・B11) ----
@@ -1086,7 +1088,62 @@ var TRIP=(function(){
   try{var s=S();if(s.tk!=='star'||!has(ARRGRP,code))return false;if(typeof window!=='undefined'&&window.__CHK)return false;
    var a=ARRGRP[code];if(!groupTd(a))return false;return !groupDone(a)}catch(e){return false}}
  function town214(g){var code=GCITY[g];if(!code||g===ARRGRP[code]||g===DEP210[code])return false;return arrPending214(code)}
- function xtra214(id){return has(XTRA214,id)&&arrPending214(XTRA214[id])}
+ /* 2026-12-24(キング実機「ドーハで、スクールと空港のカフェだけ開いて、ほかは全部鍵」): 組を持たない寄り道の鍵を、組のある場所と同じ基準にする。
+    ・スター券: その都市に滞在していない間は鍵。滞在中は 214 のまま(到着の手続きが残る間は鍵・終えたら開く)。出発の日は lockedPlace(210)のまま
+    ・oneworld: 着く前は鍵・休養日も鍵(020-7 の「場所の入口を出さない」)。その都市の日が来たら今までどおり開く
+    ・チェックモード・券を買う前・羽田のスクール(XTRA214 に無い)は変えない */
+ function xtra214(id){
+  if(!has(XTRA214,id))return false;var code=XTRA214[id];
+  if(arrPending214(code))return true;
+  try{var s=S();if(!s.tk||!exists()||chk1224())return false;
+   if(s.tk==='star')return stayOn()?s.c.code!==code:(here()!==code&&s.td<groupTd(ARRGRP[code]));
+   return restToday()||owBefore(code)}catch(e){return false}}
+ /* ====================== 2026-12-24: 今いる都市で詰まない(oneworld) ======================
+    キング実機 2026-12-23 のドーハ。旅の区間(legs)は着いているのに、表の日(td)が前の都市の日のままだと、到着・街・出発が全部「先の日」で鍵になり、
+    朝の1枚も「いる空港がちがう」ので出ず、開き直しても進めなかった(夜の1枚・朝の1枚の間に世界マップから飛ぶと起きる)。
+    oneworld のロヴァニエミは、10日目の行の「朝にいる空港」がヘルシンキなので、ふつうに遊んでも着いた朝の1枚が出ずに止まっていた。
+    決まり: 着いた都市が先・表の日が後。表の日がその都市の到着の日より前なら、到着の日まで進める(下がることはない)。DAY の数え方・保存の形は変えない。
+    チェックモードとスター券(滞在の決まり 210 が同じことをしている)は何も変えない。恒常テスト: tests/test_mapkey1224.py */
+ function chk1224(){return typeof window!=='undefined'&&!!window.__CHK}
+ function owHereArr(){var s=S();if(s.tk!=='ow'||!exists()||chk1224())return 0;var h=here();return has(ARRGRP,h)?groupTd(ARRGRP[h]):0}   /* いる都市の到着の日(oneworld だけ。無ければ 0) */
+ function owEarly(){var a=owHereArr();return a>0&&S().td<a}
+ /* その都市に(乗り継ぎでなく)着いたことがあるか: 到着の日と同じ表の日の区間が着いている・いまそこにいる */
+ function owArrived(code){var s=S(),a=groupTd(ARRGRP[code]),i;if(here()===code)return true;for(i=0;i<s.legs.length;i++)if(s.legs[i].l&&s.legs[i].to===code&&legInfo(i).td===a)return true;return false}
+ function owBefore(code){var a=groupTd(ARRGRP[code]);return !owArrived(code)&&!(a>0&&S().td>a)}
+ /* 組の鍵(oneworld)。null = 今までの決まり(表の日)で決める */
+ function owLock(g){
+  if(chk1224()||!exists())return null;
+  var s=S(),code=GCITY[g];if(owBefore(code))return true;
+  if(here()!==code)return null;
+  var a=groupTd(ARRGRP[code]);if(!a||!(s.td<a||(s.td===a&&s.ph==='morning'&&!openable(a))))return null;
+  if(g===ARRGRP[code])return false;
+  if(g===DEP210[code])return !REQ210[code].every(groupDone);
+  return !groupDone(ARRGRP[code])}
+ /* その日の組のうち、もう出た都市の組(着いた日の朝の側)。今いる都市の到着の組と同じ日に載っているときだけ */
+ function owBehind(g,gs){if(S().tk!=='ow'||!has(GCITY,g))return false;var h=here();return GCITY[g]!==h&&has(ARRGRP,h)&&gs.indexOf(ARRGRP[h])>=0}
+ /* 到着の日で、載っている組が全部いる都市のもの(ロヴァニエミの10日目): 朝の1枚をここで開いてよい */
+ function owArrDay(td){var a=owHereArr();return a>0&&a===td&&groupsOf(td).every(function(g){return GCITY[g]===here()})}
+ /* 表の日を、いる都市の到着の日にそろえる。夜の1枚の前なら何もしない(夜の1枚を閉じたときにもう一度通る) */
+ function owCatch(){
+  try{var a=owHereArr(),s=S();if(!a||s.ph==='night'||s.td>a||(s.td===a&&s.ph!=='morning'))return false;
+   if(s.ph==='morning'||s.ph==='wait'){
+    if(openable(a)){if(s.td===a&&s.ph==='morning')return false;s.td=a;s.ph='morning';return true}   /* 朝の1枚をここで開ける日(ナイロビ・ロヴァニエミ) */
+    s.day++;s.cur={led:[],pick:[]}}                                                             /* ドーハの6日目(朝はナイロビ): 着いた所から、その日を始める */
+   s.td=a;s.ph='day';return true}catch(e){return false}}
+ /* 次の日へ進む入口: 'night'=夜の1枚 / 'morning'=朝の1枚 / ''=なし。1枚を閉じ損ねても・寄り道から戻っても、地図からいつでも進める(地図の 🌙 ☀ のボタン。onemap.js) */
+ function dayGate(){
+  try{var s=S();if(!s.tk||!exists()||chk1224())return '';
+   if(s.ph==='night')return 'night';
+   if(s.ph==='morning')return (stayOn()&&s.c.n>0)||morningInfo()?'morning':'';
+   if(s.ph==='day'&&!stayOn()&&(isRest(s.td)&&!owEarly()||dayDone(s.td)))return 'night';
+   return ''}catch(e){return ''}}
+ function dayGo(cb){var g=dayGate();if(!g){if(cb)cb();return false}if(S().ph==='day'&&!isRest(S().td)){night(cb);return true}enter(cb);return true}
+ /* もう二度と入れない場所か(鍵=これから開く場所、と見た目を分けるため): スター券の、もう出た都市・出発の日に戻れない街 */
+ function gone1224(id){
+  try{var s=S();if(s.tk!=='star'||!exists()||chk1224())return false;
+   var g=PLACEGRP[id],code=g?GCITY[g]:XTRA214[id],i;if(!code)return false;
+   if(stayOn()&&s.c.code===code)return !!s.c.f&&g!==DEP210[code];
+   for(i=0;i<s.legs.length;i++)if(s.legs[i].l&&s.legs[i].fr===code)return true;return false}catch(e){return false}}
  /* 1泊の宿泊費(2人1部屋。物語の中の値段=実在のホテルの料金ではない。都市の相場に寄せた概算)。夜を1回越すたびに、その日の記録帳に1行のる(精算と内訳ページが読む) */
  var HOTEL210={NBO:[280,'USD'],DOH:[750,'QAR'],RVN:[230,'EUR'],ATH:[160,'EUR'],FCO:[190,'EUR'],ZRH:[290,'CHF'],FRA:[150,'EUR'],LON:[230,'GBP'],LIS:[150,'EUR'],JFK:[330,'USD'],HNL:[340,'USD'],SYD:[310,'AUD'],SIN:[330,'SGD'],BKK:[4800,'THB']};
  /* 朝の1枚の文: [次の日の朝, 出発の日の朝の頭]。夜の1枚の一言: [着いた日の夜, 次の日の夜]。アルバムの思い出の1文: [着いた日, 次の日]。英語だけ・数字なし */
@@ -1329,6 +1386,7 @@ var TRIP=(function(){
  function enter(cb,page){
   PAGE=page||PAGE;
   try{sync()}catch(e){}
+  if(owCatch())save();   /* 1224 */
   var s=S();syncUI();
   if(stayOn()){stayEnter(cb);return}
   if(s.ph==='night'){night(cb);return}
@@ -1390,6 +1448,7 @@ var TRIP=(function(){
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
+  dayGate:dayGate,dayGo:dayGo,gone1224:gone1224,owCatch:owCatch,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
