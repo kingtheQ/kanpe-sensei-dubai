@@ -1,0 +1,31 @@
+# 作業用の枝だけ(mainには入れない): task-5 成長と選択肢の代表場面を 390px で撮り、grow1224-shots-out の枝に置く
+name: grow1224-shots
+on:
+  push:
+    branches: [grow1224-shots-run]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: playwright
+        run: |
+          pip install playwright==1.49.1 cmudict==1.1.3
+          python -m playwright install --with-deps chromium
+      - name: shots
+        run: python3 -I -B tour-src/tests/grow1224_shots.py || true
+      - name: push
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout --orphan grow1224-shots-out
+          git rm -rq --cached .
+          git add -f grow1224-shots
+          git commit -qm "grow1224 代表場面の写真 [skip ci]"
+          git push -f origin grow1224-shots-out
