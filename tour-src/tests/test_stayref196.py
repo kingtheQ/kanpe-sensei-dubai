@@ -4,8 +4,8 @@
 (2) 本当の出発日には出ない(タブがふつうに開く)。朝の1枚の前(ph=morning)・夜の1枚のあと(ph=night)・チェックモードでも出ない
 (3) 断られたあとも日は続く: 旅の記録(kanpe-trip-v1)・場面の記録(kanpe-tour-save-v1)が1文字も変わらない。場所のタブは開ける・場面が始められる
 (4) 初出: 旅で初めて断られたときだけ、ルルが24時間ルールの言葉を言う。2回目以降の日(別の日)は、ルルの短い一言だけでルールの言葉は繰り返さない
-(5) 同じ日の繰り返しは、短い1行版(スタッフの again だけ・ルルなし)で、読み終わると自分で閉じる
-(6) 画面に日本語・数字は出ない(絵と英語の1行だけ)。台詞は都市ごとに別(14都市の arr が全部ちがう)
+(5) 同じ日の繰り返しは、短い1行版(スタッフの again だけ・ルルなし)。チケットがあるときは、合いの手を読めるようにタップするまで閉じない(2026-12-25)
+(6) 画面に日本語・数字は出ない(絵と英語の1行だけ。例外: 2026-12-25 キング指定の、チケットの下のルルの合いの手)。台詞は都市ごとに別(14都市の arr が全部ちがう)
 (7) 世界マップの搭乗ゲート: 滞在日は断られて飛ばない(旅の記録は変わらない)。出発日はいままでどおり行き先が出る
 (8) oneworld 券でも同じ。DAY が戻った(新しい旅)ら、また初出から
 ヘッドレス。声は Azure/ブラウザ読み上げを差し替えて、話者キーと文だけ記録する(実機の声・耳の聞こえは未確認)。"""
@@ -42,7 +42,7 @@ def page(ctx, base, url, sd, tour=None, extra='', keep196=False):
         json.dumps(json.dumps(sd)), json.dumps(json.dumps(tour or {'seen': {}, 'ticket': sd.get('tk') or 'star'})))
     # keep196: ページを開き直しても「断られた回数」を残す(2026-12-22: 搭乗ゲートは world/?map=1 を開き直して入るため。最初の1回だけ消す)
     q.add_init_script(js + (";if(!sessionStorage.getItem('sr1222')){sessionStorage.setItem('sr1222','1');localStorage.removeItem('kanpe-stay196-v1')};" if keep196 else ";localStorage.removeItem('kanpe-stay196-v1');") + extra); q.goto(base + url); q.wait_for_timeout(1300); return q
-OVT = "()=>{var o=document.querySelector('.sr-ov');return o?{staff:(o.querySelector('.sr-staff')||{}).textContent,lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):null,pic:!!o.querySelector('.sr-pic img,.sr-pic canvas'),all:o.innerText}:null}"
+OVT = "()=>{var o=document.querySelector('.sr-ov');return o?{staff:(o.querySelector('.sr-staff')||{}).textContent,lulu:o.querySelector('.sr-lulu')?o.querySelector('.sr-lulu').textContent.replace(/^LULU/,''):null,pic:!!o.querySelector('.sr-pic img,.sr-pic canvas'),all:o.innerText.replace((o.querySelector('.sr-ai')||{}).innerText||'\u0000','')}:null}"
 def ov(q): return q.evaluate(OVT)
 def dep(q):
     # タスク198: タブは廃止。地図の「出発」の最初のスポットを押す(鍵の日は 196 の断る場面)
@@ -118,7 +118,8 @@ with sync_playwright() as pw:
     dep(q); o2 = ov(q)
     chk('(5) 同じ日の繰り返し: 短い1行版(again・ルルなし)', bool(o2) and m(again('DOH'), o2['staff']) and o2['lulu'] is None and '▶' in o2['all'], o2)
     q.wait_for_timeout(3600)
-    chk('(5) 短い版は読み終わると自分で閉じる', ov(q) is None)
+    chk('(5) 短い版は読み終わっても開いたまま(合いの手を読める)', ov(q) is not None)
+    tap(q); tap(q); chk('(5) 短い版はタップで閉じる', ov(q) is None)
     dep(q); tap(q); dep(q)
     chk('(5) 何度繰り返しても短い版のまま', ov(q) is not None and m(again('DOH'), ov(q)['staff']))
     q.close()

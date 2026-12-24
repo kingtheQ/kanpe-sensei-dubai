@@ -2936,7 +2936,10 @@ var TRIP=(function(){
  var GREF241=null;
  function gateRefusal(){var ref=stayRefusal();GREF241=null;if(!ref)return null;var p=srPlan(ref,true);GREF241=ref.until?ref:null;return p.line}
  /* タスク241: 世界マップのゲートで断られたときにも、同じチケットを出す(world/index.html の noFlyToday が呼ぶ)。時刻のない断り(到着の手続き中など)では null */
- function gateTicket(){return GREF241?tk241(GREF241):null}
+ function gateTicket(){
+  if(!GREF241)return null;var ref=GREF241,tk=tk241(ref);
+  if(tk)setTimeout(function(){if(tk.isConnected)aiShow(tk,ref)},2500+String((SREF.c[ref.code]||{}).t24||'').length*60);   /* 世界マップのゲートでも同じ合いの手 */
+  return tk}
  function srSay(who,text,pitch,cb){
   try{
    if(who==='lulu'&&typeof sayLulu==='function')sayLulu(text,(typeof AZV!=='undefined'&&AZV&&AZV.luStd)||1,(typeof PREF!=='undefined'&&PREF.pitch)?Math.min(2,PREF.pitch):1,cb);
@@ -2957,7 +2960,33 @@ var TRIP=(function(){
  +'.sr-tk-a{font-size:18px;font-weight:800;line-height:1.25}.sr-tk-w{font-size:14px;font-weight:800;margin-left:6px;color:#27325a}'
  +'.sr-tk-d{display:flex;align-items:baseline;flex-wrap:wrap;margin-top:2px;padding-top:2px}.sr-tk-dt{font-size:clamp(36px,11.5vw,50px);font-weight:900;line-height:1.05;color:#10131f;letter-spacing:.02em}.sr-tk-d .sr-tk-w{font-size:17px;margin-left:10px}'
  +'.sr-tk-n{margin-top:6px;padding-top:4px;border-top:2px dashed #2a1a10;font-size:12px;font-weight:700;color:#6b6458;text-align:right}'
- +'.sr-hint{margin-top:4px;font-size:12px;color:#7a6a40;text-align:right;animation:tripbl 1.2s steps(2) infinite}';
+ +'.sr-hint{margin-top:4px;font-size:12px;color:#7a6a40;text-align:right;animation:tripbl 1.2s steps(2) infinite}'
+ /* 2026-12-25 ルルの日本語の合いの手: チケットが下へ広がり、左に文字・右下にちびルルの顔。文字だけ(声は付けない) */
+ +'.sr-ai{max-height:0;overflow:hidden;transition:max-height .35s ease-out;cursor:pointer}.sr-ai.on{max-height:220px}'
+ +'.sr-ai-in{display:flex;align-items:flex-end;gap:8px;margin-top:8px;padding-top:8px;border-top:2px dashed #2a1a10}'
+ +'.sr-ai-t{flex:1;min-width:0;align-self:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-size:clamp(14px,4vw,16px);font-weight:800;line-height:1.55;color:#10131f;word-break:keep-all;overflow-wrap:anywhere}'
+ +'.sr-ai-t span{display:block}'
+ +'.sr-ai-f{flex:none;width:96px;height:72px;overflow:hidden}.sr-ai-f img{display:block;width:96px;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}';
+ /* 合いの手の文は、その都市の時計と記録の値(出発できる時刻)から作る。時刻の言い方: 夜中0〜4時・朝5〜10時・お昼11〜15時・夕方16〜18時・夜19〜23時 */
+ var USA1225={JFK:1,HNL:1,MIA:1,DFW:1};
+ function jpTime(code,ms){
+  var o={};new Intl.DateTimeFormat('en-GB',{timeZone:TZ210[code]||'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(function(x){o[x.type]=x.value});
+  var h=+o.hour,h12=h===12?12:h%12;
+  return {w:h<5?'夜中':h<11?'朝':h<16?'お昼':h<19?'夕方':'夜',t:h12+':'+o.minute}}
+ function aiLines(code,until){
+  var n=now210(),a=jpTime(code,n),city=(AIRP[code]&&AIRP[code].n)||'',head=city+'は今、'+a.w+'の'+a.t+'。',go='次の国';
+  try{var i=firstOpen(),li=i>=0?legInfo(i):null;if(li&&USA1225[code]&&USA1225[li.to])go='次の町'}catch(e){}   /* 同じ国の中の移動は「町」 */
+  if(n>=until)return [head,'もう'+go+'へ行けるよ'];
+  var b=jpTime(code,until),y=cityYmd(code,until),day=y===cityYmd(code,n)?'今日の':y===cityYmd(code,n+D24)?'明日の':'';
+  return [head,day+b.w+b.t+'を過ぎたら、'+go+'へ行けるよ']}
+ function aiPut(box,ref){var l=aiLines(ref.code,ref.until),s=box.querySelectorAll('.sr-ai-t span');if(s.length===2){if(s[0].textContent!==l[0])s[0].textContent=l[0];if(s[1].textContent!==l[1])s[1].textContent=l[1]}}
+ function aiShow(tk,ref){
+  if(!tk||!ref||!ref.until||tk.getAttribute('data-ai'))return false;tk.setAttribute('data-ai','1');
+  var box=E('div','sr-ai'),inn=E('div','sr-ai-in'),tx=E('div','sr-ai-t'),face=E('div','sr-ai-f'),im=new Image();
+  tx.setAttribute('lang','ja');tx.appendChild(E('span','',''));tx.appendChild(E('span','',''));im.alt='';im.src=phBase()+'room-lulu-idle.png';face.appendChild(im);
+  inn.appendChild(tx);inn.appendChild(face);box.appendChild(inn);tk.appendChild(box);aiPut(box,ref);
+  box.addEventListener('click',function(ev){ev.stopPropagation();try{box.remove()}catch(e){}});   /* タップで閉じる(下の画面は進まない) */
+  void box.offsetHeight;box.classList.add('on');return true}
  function srPic(box,c){
   var showSP=function(){
    try{var sp=typeof SP!=='undefined'&&SP[c.spid];if(!sp||!sp.m||!sp.m[0])return false;
@@ -2979,23 +3008,33 @@ var TRIP=(function(){
   if(only){var lu0=E('p','sr-lulu');lu0.appendChild(E('b','','LULU'));lu0.appendChild(document.createTextNode(p.lulu));tx.appendChild(lu0);tx.appendChild(hint);card.appendChild(tx)}
   else{card.appendChild(pic);tx.appendChild(sl);tx.appendChild(hint);card.appendChild(tx);srPic(pic,p.c)}
   document.body.appendChild(o);
-  var step=only?1:0,done=false,tm=0;
+  var step=only?1:0,done=false,tm=0,tm2=0,shown=false;
+  /* 合いの手: スタッフの英語が終わったらチケットを下へ広げる。チケットの上の位置はそのままにして下へ伸ばし、画面に入りきらない分だけ上へずらす */
+  function fit(extra){
+   var col=o.querySelector('.sr-col');if(!col)return;var r=col.getBoundingClientRect();
+   o.style.alignItems='flex-start';o.style.paddingTop=Math.max(8,Math.min(r.top,window.innerHeight-14-r.height-extra))+'px'}
+  function reveal(){
+   if(done||shown||!ref.until)return;shown=true;clearTimeout(tm2);
+   var tk=o.querySelector('.sr-tk');fit(100);aiShow(tk,ref);setTimeout(function(){if(!done)fit(0)},420)}
   function stop(){try{if(typeof stopSay==='function')stopSay()}catch(e){}}
-  function close(){if(done)return;done=true;clearTimeout(tm);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);var f=showRef.cb||null;showRef.cb=null;
+  function close(){if(done)return;done=true;clearTimeout(tm);clearTimeout(tm2);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);var f=showRef.cb||null;showRef.cb=null;
    if(ref.until&&window.WAIT242&&WAIT242.want(ref)){WAIT242.ask(ref,f);return}   /* タスク242: 24時間ルールで断られたあと、ルルが出発までの過ごし方を聞く(英会話カフェ・その国のカフェ・今日は寝る) */
    if(f){try{f()}catch(e){}}}
   function next(){
    if(done)return;clearTimeout(tm);
+   if(ref.until&&!shown){stop();reveal();if(!p.lulu)return}   /* 英語の途中で押したら、まず合いの手を出す */
    if(step===0&&p.lulu){
     step=1;stop();var lu=E('p','sr-lulu');lu.appendChild(E('b','','LULU'));lu.appendChild(document.createTextNode(p.lulu));tx.insertBefore(lu,hint);
-    srSay('lulu',p.lulu,1,null);return}
+    fit(0);srSay('lulu',p.lulu,1,null);return}
    close()}
   function kd(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();next()}else if(ev.key==='Escape'){ev.preventDefault();close()}}
   o.addEventListener('click',next);document.addEventListener('keydown',kd,true);
   try{o.focus({preventScroll:true})}catch(e){}
   var pitch=(typeof SP!=='undefined'&&SP[p.c.spid]&&SP[p.c.spid].pitch)||1;
   if(only)srSay('lulu',p.lulu,1,null);
-  else srSay(p.c.sp,p.line,pitch,function(){if(p.mode==='short'&&!done&&step===0)tm=setTimeout(close,ref.until?2600:700)});
+  else{
+   if(ref.until)tm2=setTimeout(reveal,2500+String(p.line).length*90);   /* 読み上げの終わりが返らない端末のための保険 */
+   srSay(p.c.sp,p.line,pitch,function(){if(done)return;if(ref.until){reveal();return}if(p.mode==='short'&&step===0)tm=setTimeout(close,700)})}
   return true}
  /* タスク241: 24時間ルールのチケット。ref.until(出発できる時刻)があるときだけ。着いた時刻 = ref.until − 24時間(stayRef の c.t0)。
     文字は英語だけ(ARRIVED / YOU CAN DEPART / NOW)。時刻はその都市の時刻(地図のチップ・スタッフの台詞と同じ書き方 clockText)。いまの時刻は1秒ごとに更新し、外されたら止める */
@@ -3011,7 +3050,7 @@ var TRIP=(function(){
   t.appendChild(E('span','sr-tk-l','YOU CAN DEPART'));
   var d=E('div','sr-tk-d');d.appendChild(E('span','sr-tk-dt',clockText(ref.code,ref.until)));var dw=dayWord241(ref.code,ref.until);if(dw)d.appendChild(E('span','sr-tk-w',dw));t.appendChild(d);
   var n=E('div','sr-tk-n'),put=function(){n.textContent='NOW '+clockText(ref.code,now210())};put();t.appendChild(n);
-  var was=0,iv=setInterval(function(){if(t.isConnected){was=1;put()}else if(was)clearInterval(iv)},1000);
+  var was=0,iv=setInterval(function(){if(t.isConnected){was=1;put();var ab=t.querySelector('.sr-ai');if(ab)aiPut(ab,ref)}else if(was)clearInterval(iv)},1000);
   return t}
  /* 「出発」タブを押したとき(build.py が、鍵のかかったタブのブザーの前に呼ぶ)。出したら true(ブザーは鳴らさない) */
  function refuseTab(mode,cb){
@@ -10800,7 +10839,12 @@ var CAF242=(function(){
   +'#wait242 .opt button{min-height:46px;text-align:left;padding:3px 6px 3px 28px;position:relative;font:800 clamp(16px,4.2vw,22px)/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:transparent;border:0;cursor:pointer}'
   +'#wait242 .opt button.sel:before{content:"\\25B6";position:absolute;left:4px;top:50%;transform:translateY(-50%);animation:sch208b .5s steps(2) infinite}'
   +'@keyframes sch208b{50%{opacity:0}}';
- function want(ref){return !!(ref&&ref.until&&D&&here()&&!window.__WAIT242_OFF)}
+  /* 2026-12-25: 3択は、街の必須の場所が終わって出発まで時間があまったときだけ。着いたばかりで街の場所が光っている間は出さず、地図へ戻る */
+ function townDone(){try{var si=TRIP.stayInfo();return !!(si&&si.req)}catch(e){return false}}
+ function want(ref){return !!(ref&&ref.until&&townDone()&&D&&here()&&!window.__WAIT242_OFF)}
+ /* 選んだ先の場所へ、地図の上を2人が歩いて(乗り物で)行ってから場面に入る。地図が無いページはそのまま入る */
+ function walk(id,fn){try{if(typeof OM198!=='undefined'&&OM198&&id){OM198.goTo(id,fn);return}}catch(e){}fn()}
+ function slept(){try{return !(typeof OM198!=='undefined'&&OM198)||OM198.checkedIn()}catch(e){return false}}
  function ask(ref,cb){
   cb=cb||function(){};var code=here();if(!code){cb();return}
   if(!document.getElementById('wait242css')){var st=document.createElement('style');st.id='wait242css';st.textContent=CSS;document.head.appendChild(st)}
@@ -10808,14 +10852,15 @@ var CAF242=(function(){
   var lu=document.createElement('div');lu.className='lu';var im=document.createElement('img');im.alt='';im.src=base()+'npc/cd159-lulu.png';im.onerror=function(){im.remove()};lu.appendChild(im);
   var q=document.createElement('div');q.className='q';var b=document.createElement('b');b.textContent='LULU';q.appendChild(b);q.appendChild(document.createTextNode(D.g.q));lu.appendChild(q);o.appendChild(lu);
   var op=document.createElement('div');op.className='opt';o.appendChild(op);
-  var btns=[],sel=0,used=false,rows=D.g.o.filter(function(r){return r[0]!=='local'||!!cafeVid(code)});
+  var btns=[],sel=0,used=false,rows=D.g.o.filter(function(r){if(r[0]==='local')return !!cafeVid(code);if(r[0]==='sleep')return slept();return true});   /* 寝るは、ホテルに行ったことがある都市だけ */
   function paint(){btns.forEach(function(x,i){x.className=i===sel?'sel':''})}
   function close(){document.removeEventListener('keydown',kd,true);try{o.remove()}catch(e){}}
   function go(i){if(used)return;used=true;var r=rows[i];stop();close();sayPicked(r[1],function(){later(150,function(){act(r[0])})})}
   function act(k){
-   if(k==='eng'){var pl=code==='nbo'?PBY.eikai:PBY[code+'school'];if(pl&&typeof SCH208!=='undefined'){SCH208.open(pl);return}cb();return}
-   if(k==='local'){if(!enterCafe(code))cb();return}
-   try{if(typeof TRIP!=='undefined'&&TRIP.bed){TRIP.bed(cb);return}}catch(e){}cb()}
+   if(k==='eng'){var pl=code==='nbo'?PBY.eikai:PBY[code+'school'];if(pl&&typeof SCH208!=='undefined'){walk(pl.id,function(){SCH208.open(pl)});return}cb();return}
+   if(k==='local'){var cp=placeOf(D.c[code].base);walk(cp&&cp.id,function(){if(!enterCafe(code))cb()});return}
+   var hub=null;try{hub=OM198.hotel()}catch(e){}
+   walk(hub,function(){try{if(typeof TRIP!=='undefined'&&TRIP.bed){TRIP.bed(cb);return}}catch(e){}cb()})}
   rows.forEach(function(r,i){var x=document.createElement('button');x.type='button';x.setAttribute('data-k242',r[0]);x.textContent=r[1];x.addEventListener('click',function(){sel=i;paint();go(i)});x.addEventListener('pointerenter',function(){sel=i;paint()});op.appendChild(x);btns.push(x)});
   function kd(e){if(used)return;if(e.key==='ArrowDown'||e.key==='ArrowRight'){sel=(sel+1)%btns.length;paint();e.preventDefault()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){sel=(sel+btns.length-1)%btns.length;paint();e.preventDefault()}
    else if(e.key==='Enter'||e.key===' '){go(sel);e.preventDefault()}else if(e.key==='Escape'){used=true;stop();close();cb();e.preventDefault()}}
@@ -11894,6 +11939,20 @@ var OM198=(function(){
   travel(st.pos,id,function(){G.view='map';st.pos=id;modeTo(s.m,id);   /* 2026-12-23: 着いたら地図の状態に戻してから入る(歩いて来たときも、再訪の会話が始まる。stalk.js は地図の状態でだけ始める) */if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)});
   return true}
 
+ /* 2026-12-25 出発を断られたあとの3択(cafe242.js): その場所まで歩いてから fn。着いたら場所の隣に立つ(場面のあともそこ) */
+ function goTo(id,fn){
+  if(G.view!=='map'||st.walking){fn();return}
+  sync();var i=idx(id);if(i<0){fn();return}
+  var m=st.spots[i].m;
+  if(st.pos===id){modeTo(m,id);fn();return}
+  travel(st.pos,id,function(){G.view='map';st.pos=id;modeTo(m,id);fn()})}
+ function hotel(){var h=hubId();return h&&idx(h)>=0?h:null}
+ /* ホテルに行った(チェックインした)か: ホテルの場所の場面、またはロビーの案内の場面を1つでも遊んだ */
+ function checkedIn(){
+  var h=hotel(),p=h&&PBY[h];if(!p)return false;
+  if(anySeen(p))return true;
+  return !!(p.menu&&p.menu.some(function(x){var rv=x[1];try{rv=TOD.res(p,x[1])}catch(e){}return (save.seen[x[1]]||0)>0||(save.seen[rv]||0)>0}))||(h==='hsong'&&['nbo_room','nbo_pool1','nbo_song','nbo_bar1','nbo_bar_q'].some(function(v){return (save.seen[v]||0)>0}))}
+
  /* ---------- 今までの関数に差しこむ ---------- */
  function sync(){
   /* G.at が外から変わったら(場面のあと・チェックモードなど)、2人の位置もそこへ */
@@ -11980,7 +12039,7 @@ var OM198=(function(){
   try{storeSave()}catch(e){}
   st.pos=null;st.lastAt=G.at;   /* 立つ場所は sync() が済みから決め直す(何も済んでいなければ最初の手続きの場所) */
   st.built='';try{if(G.view==='map')render(true)}catch(e){}return true}
- var api={kind3:function(id){var i=idx(id);return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
+ var api={goTo:goTo,hotel:hotel,checkedIn:checkedIn,kind3:function(id){var i=idx(id);return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
   night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,
