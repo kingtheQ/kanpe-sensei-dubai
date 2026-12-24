@@ -15,8 +15,8 @@ rd = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
 BG = dict(hnl_cafe1='shaveice', hnl_malasada='malasada', hnl_poke='poke', hnl_shop1='souvenir', hnl_super_snorkel='supermarket', hnl_super_breakfast='supermarket', hnl_x_snorkel='beach-snorkel',
           hnl_x_shower='beach-shower', hnl_x_beach_breakfast='beach-breakfast', hnl_x_hula='banyan', hnl_x_duke='duke', hnl_x_beach_relax='beach-relax', hnl_x_diamond='diamondhead',
           hnl_x_hanauma='hanauma', hnl_x_pearl='pearl', hnl_hotel_parking='hotel-parking', hnl_hotel_checkout='hotel-front', hnl_x_sunset='sunset-terrace', hnl_x_apt_market='apt-market',
-          hnl_x_apt_plate='apt-plate', hnl_x_dep_rental_return='rental', hnl_x_arr_rental='rental')
-chk('1 背景20枚は 1536×960・22場面に結ぶ', len(set(BG.values())) == 20 and set(BG) == set(VIDS) and all(Image.open(A + 'honolulu-%s-bit.png' % b).size == (1536, 960) for b in BG.values()))
+          hnl_x_apt_plate='apt-plate', hnl_x_dep_rental_return='rental', hnl_x_arr_rental='rental', hnl_hotel1='hotel-front')   # 2026-12-24 チェックインもロビー(チェックアウトと同じ背景)
+chk('1 背景20枚は 1536×960・23場面に結ぶ', len(set(BG.values())) == 20 and set(BG) == set(VIDS) and all(Image.open(A + 'honolulu-%s-bit.png' % b).size == (1536, 960) for b in BG.values()))
 S = rd('tour-src/sea1223.js'); code = re.sub(r'/\*.*?\*/', '', S, flags=re.S)
 chk('2 海のゲーム: 画面に日本語を出さない・保存しない', not re.search(r'[぀-ヿ一-鿿]', code) and not re.search(r'localStorage|storeSave|TRIP|save\.seen\[?[^;]*=[^=]', code))
 chk('2b 海のゲームはホノルルのページだけ', 'var SEA1223=' in rd('tour/honolulu/index.html') and 'var SEA1223=' not in rd('tour/sydney/index.html'))
@@ -27,16 +27,16 @@ with sync_playwright() as pw:
     chk('3 場面と背景の結び', all(r['bg'] == 'honolulu-%s-bit.png' % BG[r['v']] for r in R), [r['v'] for r in R if r['bg'] != 'honolulu-%s-bit.png' % BG[r['v']]])
     chk('4 キングの高さ298px・足もと905・ルルが左', all(r['h'] == 298 and r['by'] == 905 and r['lx'] < r['x'] for r in R), [(r['v'], r['h'], r['by']) for r in R if r['h'] != 298 or r['by'] != 905])
     chk('5 シャワーのキングは x=360', [r['x'] for r in R if r['v'] == 'hnl_x_shower'] == [360])
-    ind = {'hnl_cafe1', 'hnl_malasada', 'hnl_poke', 'hnl_shop1', 'hnl_super_snorkel', 'hnl_super_breakfast', 'hnl_hotel_checkout', 'hnl_x_apt_market', 'hnl_x_apt_plate'}
-    chk('6 動き: 屋内はなし・外は1つ(車のある場面だけ車+1つ)', all((r['mot'] == []) == (r['v'] in ind) and len([k for k in r['mot'] if k != 'car']) <= 1 for r in R), [(r['v'], r['mot']) for r in R if r['mot']])
+    ind = {'hnl_cafe1', 'hnl_malasada', 'hnl_poke', 'hnl_shop1', 'hnl_super_snorkel', 'hnl_super_breakfast', 'hnl_hotel_checkout', 'hnl_hotel1', 'hnl_x_apt_market', 'hnl_x_apt_plate'}
+    chk('6 動き: 屋内はなし・外は1つ(車のある場面だけ、止まった車のエンジンの揺れ+1つ)・横切る車はない', all((r['mot'] == []) == (r['v'] in ind) and 'car' not in r['mot'] and len([k for k in r['mot'] if k != 'idle']) <= 1 for r in R), [(r['v'], r['mot']) for r in R if r['mot']])
     M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v,w:m.w,car:m.car}}"
     pg.evaluate(START, 'hnl_x_diamond'); pg.wait_for_timeout(1500); v1 = pg.evaluate(M)
     pg.evaluate("()=>{__T.G.phase='cue'}"); pg.wait_for_timeout(1500); v2 = pg.evaluate(M)
     pg.evaluate("()=>{__T.G.phase='listen'}"); pg.wait_for_timeout(1500); v3 = pg.evaluate(M); pg.wait_for_timeout(400); v4 = pg.evaluate(M)
     chk('7 風: 会話の前=1・会話中=0.1・マイク中=0で止まる', v1['v'] == 1 and abs(v2['v'] - .1) < .011 and v3['v'] == 0 and v4['p'] == v3['p'], (v1['v'], v2['v'], v3['v']))
-    pg.evaluate(START, 'hnl_x_arr_rental'); pg.wait_for_function("()=>__T.G.scene.mot1223&&__T.G.scene.mot1223.car>1"); a = pg.evaluate(M)
-    pg.evaluate("()=>{__T.G.phase='cue'}"); pg.wait_for_function("()=>__T.G.scene.mot1223.car<0", timeout=9000)
-    chk('8 車が走るあいだは葉を止める・会話が始まっても通りぬけて消える', a['v'] < .05, a)
+    # 8 は 2026-12-24 に「車が走りぬける」から「左に止まったまま」へ変えた(キング実機「スタッフが車に轢かれているみたい」)。くわしい位置と揺れは test_hnlcar1224.py
+    pg.evaluate(START, 'hnl_x_arr_rental'); pg.wait_for_timeout(2500); a = pg.evaluate(M)
+    chk('8 レンタカーの車は走り出さない(止まったまま)・葉は動いている', a['car'] == -1 and a['v'] == 1 and a['p'] > .5, a)
     pg.evaluate("()=>{__T.G.phase='idle'}"); pg.evaluate(START, 'hnl_x_shower'); pg.wait_for_timeout(900); w1 = pg.evaluate(M)['w']; pg.evaluate("()=>{__T.G.phase='cue'}"); pg.wait_for_timeout(100); w2 = pg.evaluate(M)['w']; pg.wait_for_timeout(500); w3 = pg.evaluate(M)['w']
     chk('9 シャワーの水: 会話の前は流れる・会話中は1コマに止まる', w1 > .3 and w2 == w3, (w1, w2, w3))
     for v in VIDS: pg.evaluate(START, v); pg.wait_for_timeout(350)

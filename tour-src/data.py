@@ -574,6 +574,8 @@ import fr_data
 fr_data.add(D)
 import letter_data
 letter_data.add(D)   # タスク148: 友達からの手紙を受け取るフロント場面(各国のホテル)
+import drive1224_data
+drive1224_data.add(D)   # 2026-12-24: ホノルルのドライブの小場面(レンタカーの場所の▶から。何度でも)
 import lost_bag_data
 lost_bag_data.add(D)   # タスク182: 荷物ロストの回収(ホノルルのホテルで届く)
 

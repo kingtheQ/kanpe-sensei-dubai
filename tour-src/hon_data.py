@@ -209,7 +209,7 @@ def add(D):
 
     D.append(dict(
         id='hnl_hotel1', who='ホテルのフロント', bg='hnhotel', sp='h_front',
-        intro='ワイキキのホテル。部屋のラナイ(バルコニー)から、海とダイヤモンドヘッドが見える。フロントの人はゆったりと上品で、「まとめて言っていいですよ」と待ってくれる。',
+        intro='ワイキキのホテルのロビー。大きな窓から、海が見える。フロントの人はゆったりと上品で、「まとめて言っていいですよ」と待ってくれる。',   # 2026-12-24 絵をロビーに替えたので、部屋の説明からロビーの説明へ
         pairs=[
             T("Aloha, and welcome. No rush. Tell me everything you need, all at once if you like.",
               "アロハ、ようこそ。急ぎませんよ。ご用は、よろしければ全部まとめてどうぞ。",
