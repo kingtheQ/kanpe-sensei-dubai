@@ -14,6 +14,7 @@ A = os.path.join(ROOT, 'tour/assets/art/')
 N = dict(rvn=13, ath=10, rom=9, zur=9, fra=5, lon=10, lis=6, nyc=4, syd=7)
 chk('1 73場面(都市ごとの数)', len(MAP) == 73 and all(sum(v.startswith(c) for v in MAP) == n for c, n in N.items()))
 FLOOR = dict(cbathtaxi=750, cbathexit=750, cbathrail=820, cbromtaxi=734, cblisgate=800, cbrvbag=923, cbsydsec=923)      # 905 が車道・線路・手前の座席になる絵と、ベルトの手前の床がせまい絵だけ、床の線に合わせる
+HUB = dict(ath=('ataxi', 'cbathtaxi'), rom=('mtaxi', 'cbromtaxi'))
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]; R = []; shots = []; park = []; M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v}}"
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
@@ -33,6 +34,10 @@ with sync_playwright() as pw:
         if c in ('rom', 'zur'):      # 車の向き・トラムの乗客の大きさを目で見るための 390px の写真(最後に SHEET64 で出す)
             for v, w in (('rom_taxi1', 200), ('rom_taxi1', 1500), ('rom_taxi1', 5000)) if c == 'rom' else (('zur_tram_lost', 1500),):
                 pg.evaluate(START, v); pg.wait_for_timeout(w); shots.append((v, pg.screenshot())); park.append((v, w, (pg.evaluate(M) or {}).get('p', 0)))
+        if c in HUB:                 # 乗り物を選ぶ画面(キング 2026-12-24「替える」): 選んだ先の乗り場と同じ絵
+            pg.evaluate("(p)=>{__T.G.evCont=null;__T.G.phase='idle';__T.enterHub(__T.PBY[p])}", HUB[c][0]); pg.wait_for_timeout(5500); shots.append((HUB[c][0], pg.screenshot()))
+            g = pg.evaluate("()=>{var S=__T.G.scene,m=S&&S.mot1223;return {hub:!!(S&&S.hub),id:__T.artIdFor(S),btn:document.querySelectorAll('button').length,p:m?m.p:0}}")
+            chk('15 %s 乗り物を選ぶ画面の絵は %s・車が来て止まっている' % HUB[c], g['hub'] and g['id'] == HUB[c][1] and g['p'] >= 4, g)
         pg.context.close()
     br.close()
 chk('4 背景50枚・1536×960', len(set(r['bg'] for r in R)) == 50 and all(Image.open(A + r['bg']).size == (1536, 960) for r in R), len(set(r['bg'] for r in R)))
