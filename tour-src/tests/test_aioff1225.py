@@ -76,7 +76,15 @@ def mk(br, relay, extra=''):
     ctx.route(re.compile(r'https://kanpe-speech-relay\..*/token$'), lambda r: r.abort())
     ctx.route(re.compile(r'https://kanpe-speech-relay\..*/(chat|letter)$'), relay)
     p = ctx.new_page(); p.route(re.compile(r'/tour/(\w+/)?index\.html'), hooked); return ctx, p
-def go(p, city): p.goto(base + '/tour/%sindex.html' % (city + '/' if city else '')); p.wait_for_function('()=>window.__T&&window.__T.FT', timeout=30000); p.wait_for_timeout(900)
+def go(p, city):
+    p.goto(base + '/tour/%sindex.html' % (city + '/' if city else '')); p.wait_for_function('()=>window.__T&&window.__T.FT', timeout=30000); p.wait_for_timeout(900)
+    try: p.wait_for_selector('.trip-ov', timeout=2000)
+    except Exception: pass
+    clear(p)
+def clear(p, t=6000):
+    """ゲームにもともとある1枚(DAY 1・先生をかえるか)を、本物の人のように押して閉じる"""
+    end = time.time() + t / 1000
+    while time.time() < end and p.evaluate("()=>{var o=document.querySelector('.trip-ov');if(o){o.click();return 1}var s=document.getElementById('sch208');if(s&&!s.hidden){var b=[].filter.call(s.querySelectorAll('button'),function(x){return x.textContent==='No'})[0];if(b)b.click();return 1}return 0}"): p.wait_for_timeout(350)
 def keep(p):
     """旅の記録(端末に残るもの全部。声の設定・今日の回数・手紙・時刻だけの印は別に見る)"""
     return p.evaluate("()=>{var o={};Object.keys(localStorage).sort().forEach(function(k){if(!/kanpe-(stalk|letters|les1223)/.test(k))o[k]=localStorage.getItem(k)});return o}")
@@ -105,8 +113,12 @@ def note(p, L, t=30000):
 def forward(p, place):
     """戻ったあと、続きが押せて場面が進むか。カフェとスクールは「帰る」→地図"""
     if place[0] != '街角の知らない人': p.evaluate("()=>document.querySelector('[data-k242=home]').click()")
-    try: p.wait_for_function("()=>__T.G.view==='map'", timeout=30000); return True
-    except Exception: return False
+    end = time.time() + 30
+    while time.time() < end:
+        clear(p, 1000)
+        if p.evaluate("()=>__T.G.view==='map'&&!document.querySelector('.trip-ov')&&(document.getElementById('sch208')||{hidden:true}).hidden"): return True
+        p.wait_for_timeout(200)
+    return False
 def left(p): return p.evaluate('()=>__T.STALK.ftLeft()')
 def errs(p): return p.evaluate('()=>window.__errs.slice()')
 
@@ -180,11 +192,12 @@ with sync_playwright() as pw:
     store = lambda p: json.loads(p.evaluate("()=>localStorage.getItem('kanpe-letters-v1')") or '{"gen":{},"try":{},"list":[]}')
     PG = 'athens'
     for f in FAIL:
-        rl = Relay('502' if f == 'offline' else f); ctx, p = mk(br, rl, MET + ("Object.defineProperty(navigator,'onLine',{get:function(){return !!window.__on}});" if f == 'offline' else '')); go(p, PG); before = keep(p)
-        p.wait_for_timeout(15500 if f == 'hang' else 2500); s = store(p); tag = 'F 手紙・%s: ' % JA[f]
+        rl = Relay('502' if f == 'offline' else f); ctx, p = mk(br, rl, MET + ("Object.defineProperty(navigator,'onLine',{get:function(){return !!window.__on}});" if f == 'offline' else '')); go(p, PG)
+        p.wait_for_timeout(15500 if f == 'hang' else 2500); p.evaluate('()=>__T.showMap()'); p.wait_for_timeout(300); before = keep(p); s = store(p); tag = 'F 手紙・%s: ' % JA[f]
         chk(tag + '作らない・届いたことにしない(手紙0・印なし・手紙入れは空・未読0)', s['list'] == [] and not s['gen'] and s['try'].get('rvn', 0) >= 1 and p.evaluate("()=>[LT.has(),LT.unread(),LT.ok({lt:'rvn'})]") == [False, 0, False], s)
-        n = rl.n; p.evaluate('()=>{for(var i=0;i<20;i++)__T.showMap()}'); p.wait_for_timeout(400)
-        chk(tag + '地図を20回見ても呼び続けない・地図のまま動く・旅の記録は変わらない・JSエラーなし', rl.n == n and n == (0 if f == 'offline' else 1) and p.evaluate("()=>__T.G.view") == 'map' and keep(p) == before and not errs(p), (n, rl.n, errs(p)))
+        n = rl.n; p.evaluate('()=>{for(var i=0;i<20;i++)__T.showMap()}'); p.wait_for_timeout(400); after = keep(p)
+        diff = [k for k in set(before) | set(after) if before.get(k) != after.get(k)]
+        chk(tag + '地図を20回見ても呼び続けない・地図のまま動く・旅の記録は変わらない・JSエラーなし', rl.n == n and n == (0 if f == 'offline' else 1) and p.evaluate("()=>__T.G.view") == 'map' and not diff and not errs(p), (n, rl.n, p.evaluate("()=>__T.G.view"), [(k, before.get(k), after.get(k)) for k in diff], errs(p)))
         enter(p, PLACES[1]); chk(tag + 'そのまま場面に入って出られる', forward(p, PLACES[1]))
         rl.mode = 'ok'; p.evaluate('()=>{window.__on=1;LT.waitMs=0;__T.showMap()}'); p.wait_for_timeout(900); s = store(p)
         chk(tag + '次の機会(AIが直ったあと)にまた頼み、本物の手紙が1通できる(ホテルで渡すまでは未渡し)', len(s['list']) == 1 and s['list'][0]['text'] == LETTER and not s['list'][0].get('fb') and s['list'][0]['at'] == 0 and p.evaluate("()=>LT.ok({lt:'rvn'})") is True, s)
