@@ -4,7 +4,7 @@ on:
   push:
     branches: ['smalltalk1224-quick']
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-24.04
@@ -32,7 +32,11 @@ jobs:
           mkdir -p ci-results/log
           printf '%s\n' thick1224_shots stalk task242 thick1224 | xargs -P4 -I{} sh -c 'timeout 900 python3 tour-src/tests/test_{}.py > ci-results/log/{}.txt 2>&1; echo "exit $?" >> ci-results/log/{}.txt' || true
           tail -n 3 ci-results/log/*.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: quick
-          path: ci-results
+      - name: push out
+        shell: bash
+        run: |
+          set -e
+          cd ci-results
+          git init -q -b main . && git config user.name ci && git config user.email ci@example.invalid
+          git add -A && git commit -q -m "shots out"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/smalltalk1224-quick-out
