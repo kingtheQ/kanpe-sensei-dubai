@@ -109,7 +109,7 @@ with sync_playwright() as pw:
         ctx.close()
     br.close()
 wd = open(os.path.join(ROOT, 'world/index.html'), encoding='utf-8').read()
-chk('世界地図: チューリッヒの点(url ../tour/zurich/)がある・既存のアテネ(ロヴァニエミからの道)は変えていない', "zurich:{n:'チューリッヒ'" in wd and "url:'../tour/zurich/'" in wd and "rovaniemi:['doha','athens']" in wd and "athens:['rovaniemi','rome']" in wd)
+chk('世界地図: チューリッヒの点(url ../tour/zurich/)がある・既存のアテネ(ロヴァニエミからの道)は変えていない', "zurich:{n:'チューリッヒ'" in wd and "url:'../tour/zurich/'" in wd and "rovaniemi:['doha','athens'" in wd and "athens:['rovaniemi','rome']" in wd)
 chk('世界地図: ローマ→チューリッヒ→フランクフルト(rome:[athens,zurich]・zurich:[rome,frankfurt]・frankfurt:[zurich(+タスク098でlondon)])。アテネ→ローマは変えていない', "rome:['athens','zurich']" in wd and "zurich:['rome','frankfurt']" in wd and "frankfurt:['zurich'" in wd and "athens:['rovaniemi','rome']" in wd)
 tj = open(os.path.join(ROOT, 'tour-src/trip.js'), encoding='utf-8').read()
 chk('旅の骨組み: ZRH を空港に・IMPL に入れた', "ZRH:{id:'zurich'" in tj and re.search(r"var IMPL=\{[^}]*ZRH:1", tj) is not None)

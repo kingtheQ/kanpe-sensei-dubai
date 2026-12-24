@@ -11926,15 +11926,17 @@ var OM198=(function(){
   var ps=document.getElementById('paths');if(ps)ps.style.display=''}
  /* 2026-12-24(キング決定): まだ着いていない都市の地図(全部鍵)の上に、その都市の名前の札を出す。下の行は、いまいる都市。押せない(下の場所がそのまま押せる)。
     置き場所は、場所の丸と名前の札に重ならない所を上から探す。題の「◯◯に到着」も、着くまでは都市の名前だけにする */
+ function nyHere(){var m=st.m;try{return m&&!chk()&&typeof TRIP!=='undefined'&&TRIP.notYet1224?TRIP.notYet1224(m.k):''}catch(e){return ''}}
+ function nyTitle(){var h;if(nyHere()&&(h=document.querySelector('#mapView .mapbar h1'))&&/に到着/.test(h.textContent))h.innerHTML=h.innerHTML.replace(/^[^<]*に到着/,st.m.city)}   /* まだ着いていないので、題の「に到着」を外す */
  function nyPlate(){
-  var m=st.m,p=document.getElementById('omny'),now='';
-  try{now=m&&!chk()&&typeof TRIP!=='undefined'&&TRIP.notYet1224?TRIP.notYet1224(m.k):''}catch(e){now=''}
+  var m=st.m,p=document.getElementById('omny'),now=nyHere();
   if(!now||G.view!=='map'){if(p)p.hidden=true;return}
   if(!p){p=document.createElement('div');p.id='omny';p.appendChild(document.createElement('b'));p.appendChild(document.createElement('span'));mapEl.appendChild(p)}
   p.hidden=false;p.setAttribute('data-city',m.k);p.firstChild.textContent=m.city;p.lastChild.textContent='✈ いまは '+now;
-  var h=document.querySelector('#mapView .mapbar h1');if(h&&/に到着/.test(h.textContent))h.innerHTML=h.innerHTML.replace(/^[^<]*に到着/,m.city);
+  nyTitle();
+  if(!st.nyRO&&window.ResizeObserver){st.nyRO=new ResizeObserver(function(){if(G.view==='map'&&on())nyPlate()});st.nyRO.observe(mapEl)}   /* 題の折り返しなどで地図の高さが変わったら、置きなおす */
   var M=mapEl.getBoundingClientRect(),bx=[],wx=st.wx,wr;if(wx&&wx.firstChild)wx.hidden=false;wr=wx?wx.getBoundingClientRect():null;
-  [].forEach.call(st.svg.querySelectorAll('.om-disc,.om-lock,.om-plate'),function(e){var r=e.getBoundingClientRect();if(r.width)bx.push([r.left-M.left-3,r.top-M.top-3,r.right-M.left+3,r.bottom-M.top+3])});
+  [].forEach.call(st.svg.querySelectorAll('.om-disc,.om-lock,.om-plate'),function(e){var r=e.getBoundingClientRect();if(r.width)bx.push([r.left-M.left-4,r.top-M.top-4,r.right-M.left+4,r.bottom-M.top+4])});
   var y0=wr&&wr.height?wr.bottom-M.top+8:46;
   /* 2段の札 → 重ならない所がなければ1段の小さい札 → それでもなければ、天気のチップの所(場所も札も置かない所)に出す(着くまでは天気を出さない) */
   function find(){var w=p.offsetWidth,ht=p.offsetHeight,best=null;
@@ -11971,7 +11973,7 @@ var OM198=(function(){
  refreshCityBtn=function(){
   var bar=document.getElementById('modeBar');
   if(bar){bar.hidden=true;bar.textContent=''}
-  var h=document.querySelector('#mapView .mapbar h1');if(h&&MODES[MODE])h.innerHTML=MODES[MODE].h;
+  var h=document.querySelector('#mapView .mapbar h1');if(h&&MODES[MODE])h.innerHTML=MODES[MODE].h;nyTitle();
   mapEl.classList.toggle('dense',MODE==='city')};
  /* 同じ地図の中で MODE を替えるときは、2人の位置をそのままにする(setMode は G.at を最初の場所にする) */
  setMode=function(m){var keep=on()&&mapOf(m)===mapOf(MODE)?G.at:null,kp=st.pos;var r=_set.apply(this,arguments);if(keep&&idx(keep)>=0){G.at=keep;st.lastAt=keep;st.pos=kp;if(G.view==='map')render(false)}return r};
