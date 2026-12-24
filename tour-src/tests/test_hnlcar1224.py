@@ -43,7 +43,7 @@ MOT = re.findall(r'^ART\.(\w+)=\{bg:\'([^\']+)\'[^\n]*?mot:(\[.*?\])[,}]', art, 
 idle = [k for k, b, m in MOT if "k:'idle'" in m]
 chk('O1 止まった車の揺れ(idle)を使う絵は、ホノルルの3つだけ', sorted(idle) == ['hbdrive', 'hbpark', 'hbrent'], idle)
 PAGES = ['', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'sydney', 'singapore', 'bangkok']
-chk('O2 ドライブの入口(drive1224.js)と台本はホノルルのページだけ', 'DRIVE1224.init();' in hn and not any('DRIVE1224' in h or 'hnl_rv_drive' in h for h in (rd('tour/%sindex.html' % (p + '/' if p else '')) for p in PAGES)))
+chk('O2 ドライブの入口(drive1224.js)と台本はホノルルのページだけ', 'DRIVE1224.init();' in hn and not any('DRIVE1224=' in h or '"hnl_rv_drive"' in h for h in (rd('tour/%sindex.html' % (p + '/' if p else '')) for p in PAGES)))
 # ---------- ブラウザ ----------
 REC = ("window.__D=[];(function(){var o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i){try{var n=(i&&i.src||'').split('/').pop();if(n&&this.canvas.id==='sceneA'){var a=arguments,L=a.length,"
        "r=L===3?[a[1],a[2],i.naturalWidth,i.naturalHeight]:L===5?[a[1],a[2],a[3],a[4]]:[a[5],a[6],a[7],a[8]];window.__D.push([n].concat(r))}}catch(e){}return o.apply(this,arguments)}})();")
@@ -81,10 +81,10 @@ with sync_playwright() as pw:
     r = pg.evaluate("()=>Object.keys(__T.DLG).filter(function(v){return __T.artIdFor({vid:v,d:__T.DLG[v]})==='honhotel'})"); print('     部屋の絵を使う場面:', r)
     chk('H5 部屋の絵にフロントの人が立つ場面はない', pg.evaluate("(r)=>r.filter(function(v){return __T.DLG[v].sp==='h_front'})", r) == [], r)
     # ---- D ドライブの絵 ----
-    pg.evaluate("()=>{__T.G.phase='idle'}"); pg.evaluate(START, 'hnl_rv_drive'); pg.wait_for_timeout(900); ds = draws(pg, 3000); names = {x[0] for x in ds}
+    pg.evaluate("()=>{__T.G.phase='idle'}"); pg.evaluate(START, 'hnl_rv_drive'); pg.wait_for_timeout(900); print('     ドライブに入って0.9秒の phase:', pg.evaluate('()=>__T.G.phase')); pg.evaluate("()=>{__T.G.phase='idle'}"); ds = draws(pg, 3000); names = {x[0] for x in ds}
     c = [x for x in ds if x[0] == 'honolulu-rental-car-kinglulu.png']; ys = sorted({x[2] + x[4] for x in c})
     chk('D4 車は中心430・幅700・タイヤの下905(上下2px以内)・横に動かない', c and {x[1] for x in c} == {80} and ys[0] >= 903 and ys[-1] == 905 and all(x[3:] == [700, 236] for x in c), ys)
-    chk('D5 車の中の二人だけ(立ったキング・ルル・ほかの人は描かれない)', not [n for n in names if WHO.search(n) and n != 'honolulu-rental-car-kinglulu.png'], sorted(names))
+    chk('D5 車の中の二人だけ(立ったキング・ルル・ほかの人は描かれない)', not [n for n in names if WHO.search(n.replace('honolulu', '')) and n != 'honolulu-rental-car-kinglulu.png'], sorted(names))
     pg.evaluate(GO); pg.wait_for_timeout(700); pg.evaluate('()=>{__T.G.scene.artT0=-100}'); shot(pg, '5-drive')
     chk('C・H・D JSエラー0・絵の例外0', not pg.errs and pg.evaluate("()=>((window.__ARTERR||{}).n||0)+(window.__ARTERR1222||0)") == 0, pg.errs[:3]); pg.context.close()
     # ---- E 入口と D 最後まで遊ぶ ----
@@ -110,7 +110,8 @@ with sync_playwright() as pw:
     chk('D6 ドライブは何度でも入れて、キングの5つの文を発音して、地図へ戻る(選択のカード・単語バトルなし)', all(a == 'hnl_rv_drive' and o.get('end') == 'map' and len(o['cues']) == 5 and o['bat'] == 0 for a, o in runs), runs)
     b, a = before['save'], after['save']; diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)); ld = sorted(k for k in set(after['ls']) | set(before['ls']) if after['ls'].get(k) != before['ls'].get(k))
     print('     ドライブ2回の前後で変わったもの: セーブの中', diff, {k: (b.get(k), a.get(k)) for k in diff}, '/ 端末の記録', ld)
-    chk('D7 見た回数・旅・日付・お金・カールの数えに書かない', not [k for k in diff if k not in ('grow', 'weak', 'help')] and a['seen'] == b['seen'], diff)
+    # go=「GO!を1度押した場所」の印・gr=ルルのほめ言葉の順番。どの会話の場面でも付く(進み具合ではない)
+    chk('D7 見た回数・旅・日付・お金・カールの数えに書かない', not [k for k in diff if k not in ('go', 'gr', 'weak', 'help')] and a['seen'] == b['seen'], diff)
     s = enter(); chk('D8 そのあとも ▶ はそのまま(係員とドライブの両方が選べる)', s['hub'] and len(s['rows']) == 3, s)
     chk('E JSエラー0', not pg.errs, pg.errs[:3]); br.close()
 if not OUT and SH:

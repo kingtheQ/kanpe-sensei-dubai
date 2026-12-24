@@ -58,7 +58,8 @@ FRONTOK = {  # 正面のまま(キングが座っている・相手の顔が見�
     'zurich:zur_x_lake_boat': '豆ちびで風景を眺める短い場面(12/17 キング指定。このあと通常サイズの後ろ向きになる)', 'frankfurt:fra_x_goethe_house': '豆ちびで全景を眺める短い場面(同上)',
     # 2026-12-23 再訪(rv1223): 2回目・3回目の会話は1回目(base)と同じ絵で出る。base が上の豆ちびの広い版なので、再訪も同じ
     'sydney:syd_rv_flags_moved': '再訪。base の syd_x_flags と同じ絵', 'zurich:zur_rv_lake_boat_b': '再訪。base の zur_x_lake_boat と同じ絵',
-    'frankfurt:fra_rv_goethe_b': '再訪。base の fra_x_goethe_house と同じ絵', 'frankfurt:fra_rv_goethe_c': '再訪。同上', 'frankfurt:fra_rv_goethe_d': '再訪。同上'}
+    'frankfurt:fra_rv_goethe_b': '再訪。base の fra_x_goethe_house と同じ絵', 'frankfurt:fra_rv_goethe_c': '再訪。同上', 'frankfurt:fra_rv_goethe_d': '再訪。同上',
+    'honolulu:hnl_rv_drive': '車の中に二人が乗った1枚の絵(2026-12-24 キングの依頼書。立ったキング・ルルは出さない)'}
 SITOK = {  # 座る相手はベンチ・席ごと絵に組み込まれていて動かせない(ふたりは後ろ姿で隣に立つ)
     'nbo:nbo_lounge2': 'ラウンジのソファに座る男性', 'doha:doh_city_t2': 'ベンチで本を読む学生(座る)', 'doha:doh_rv_t4': 'ベンチで本を読む学生(座る)'}
 
