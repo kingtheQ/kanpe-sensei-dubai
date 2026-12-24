@@ -83,6 +83,7 @@ def settle(q, ms=600): q.wait_for_timeout(ms)
 
 seen = collections.defaultdict(lambda: {'png': set(), 'code': False})
 ns_all = {}
+scn_art = {}
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
@@ -94,6 +95,7 @@ with sync_playwright() as pw:
                 key = V.spkey(cc, sp)
                 if key not in out: continue
                 png = x['npcS'].get(sp)
+                if x['vid'] in SG.SCENE_ART and SG.SCENE_ART[x['vid']][0] == key: scn_art[x['vid']] = (png, out[key]); continue   # この場面だけ絵がちがう人(2026-12-24)。登録した絵がその場面に出ることを A6b で見る
                 if png: seen[key]['png'].add(png)
                 else: seen[key]['code'] = True
         ctx.close()
@@ -110,6 +112,7 @@ with sync_playwright() as pw:
             if len(s['png']) != 1 or SG.SPEAKER_ART.get(key) not in s['png']: bad_a.append((key, '実際の絵 %s / 登録 %s' % (sorted(s['png']), SG.SPEAKER_ART.get(key))))
         elif key not in SG.SPEAKER_CODE: bad_a.append((key, 'コード描画なのに登録が無い'))
     chk('A6 登録した絵(%d話者)が、実際に画面に出る絵(npcS)と一致する' % len(out), not bad_a, bad_a[:6])
+    chk('A6b この場面だけの絵(SCENE_ART %d場面)が、その場面に出る・絵の性別と声の性別が同じ' % len(SG.SCENE_ART), all(v in scn_art and scn_art[v][0] == png and SG.SPRITE_GENDER[png][0] == vg.get(scn_art[v][1]) == SG.gender_of(k)[0] for v, (k, png) in SG.SCENE_ART.items()), scn_art)
     pngs_used = set(p for s in seen.values() for p in s['png'])
     chk('A7 話者が使う絵(%d種)は全部、絵ごとの性別表にある' % len(pngs_used), not [p for p in pngs_used if p not in SG.SPRITE_GENDER], [p for p in pngs_used if p not in SG.SPRITE_GENDER])
 

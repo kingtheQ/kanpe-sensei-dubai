@@ -35,7 +35,7 @@ def sha(p): return hashlib.sha1(open(p, 'rb').read()).hexdigest()[:16]
 
 if '--make-audit' in sys.argv:
     a = {}
-    for k, png in sorted(SG.SPEAKER_ART.items()):
+    for k, png in sorted(list(SG.SPEAKER_ART.items()) + list(SG.SCENE_ART.values())):
         p = sprite_path(png)
         if p: a[png] = {'sha1': sha(p), 'g': SG.SPRITE_GENDER[png][0], 'old': png in SG.SPRITE_ELDER}
     json.dump(a, open(AUDIT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
@@ -43,7 +43,7 @@ if '--make-audit' in sys.argv:
 
 audit = json.load(open(AUDIT, encoding='utf-8'))
 # ---- 1. 絵と声 ----
-spk = [(k, png) for k, png in SG.SPEAKER_ART.items() if k in out]
+spk = [(k, png) for k, png in list(SG.SPEAKER_ART.items()) + list(SG.SCENE_ART.values()) if k in out]   # SCENE_ART=この場面だけの絵(2026-12-24)
 chk('1a 声のある話者のうち絵のある人(%d人)が、全員 audit に載っている' % len(spk), all(png in audit for k, png in spk), [png for k, png in spk if png not in audit][:5])
 chk('1b 絵ファイルが audit のときのまま(差し替え・新しい絵は目で見直す)', all(sprite_path(png) and sha(sprite_path(png)) == audit[png]['sha1'] for k, png in spk if png in audit), [png for k, png in spk if png in audit and (not sprite_path(png) or sha(sprite_path(png)) != audit[png]['sha1'])][:5])
 chk('1c 登録(SPRITE_GENDER)が、目で見て確かめた audit の性別と同じ', all(SG.SPRITE_GENDER[png][0] == audit[png]['g'] for k, png in spk if png in audit), [png for k, png in spk if png in audit and SG.SPRITE_GENDER[png][0] != audit[png]['g']][:5])
