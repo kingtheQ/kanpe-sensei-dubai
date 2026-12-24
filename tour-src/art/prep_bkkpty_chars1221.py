@@ -19,6 +19,12 @@ CHIN = {}        # バンコクで、目で見てあごの線がずれた人だ�
 EFFECTS = ['pty-elephant-overlay.png']
 
 
+def redrawn1224(name):
+    """2026-12-24 に作り直しの絵(people1224.py の117人)へ替えた絵名か。前の元絵から作った絵で上書きしない"""
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import people1224; return people1224.is_redraw(name)
+
+
 def main():
     import prep_sin_chars1220 as P
     import gen_bkkpty_art1221 as G
@@ -36,6 +42,7 @@ def main():
         if (keep != al).any():
             arr = np.array(out); arr[~keep] = 0; out = Image.fromarray(arr, 'RGBA'); print('  (離れた粒 %d画素を捨てた)' % int((al & ~keep).sum()))
         name = 'n1221h%d-%s.png' % (hd, key)
+        if redrawn1224(name): print('2026-12-24 の作り直しの絵なので上書きしない', name); continue
         out.save(os.path.join(OUT, name))
         print('%-22s %4dx%-4d あご%4d → %-26s %3dx%-3d (頭 %d・頭÷全身 %.3f・倍率 %.4f)' % (stem, im.width, im.height, chin, name, out.width, out.height, hd, chin / im.height, k))
     for nm in G.BGNAMES:   # 背景: 無加工(webp→png の可逆変換)

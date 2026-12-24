@@ -28,6 +28,12 @@ FILES = {
 CHIN = {'s_pie': 435, 's_post': 390, 's_lounge': 385, 's_photo': 445, 's_walker': 365, 's_lifeguard': 390, 's_coast': 400, 's_chips': 395, 's_trs': 350}   # 目で見て線がずれた人だけ手で直した値(あごの行。切り抜いた絵の上端からの元絵の画素。ひげ・えり・スカーフ・カメラの下は含めない)
 
 
+def redrawn1224(name):
+    """2026-12-24 に作り直しの絵(people1224.py の117人)へ替えた絵名か。前の元絵から作った絵で上書きしない"""
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import people1224; return people1224.is_redraw(name)
+
+
 def main():
     import gen_syd_art1219 as G
     for stem, key in FILES.items():
@@ -44,6 +50,7 @@ def main():
             keep = lab == (int(np.argmax(ndimage.sum(al, lab, range(1, n + 1)))) + 1)
             arr = np.array(out); arr[~keep] = 0; out = Image.fromarray(arr, 'RGBA'); print('  (離れた粒%d個を捨てた)' % (n - 1))
         name = 'n1219h%d-%s.png' % (hd, key)
+        if redrawn1224(name): print('2026-12-24 の作り直しの絵なので上書きしない', name); continue
         out.save(os.path.join(OUT, name))
         print('%-26s %4dx%-4d あご%3d → %-26s %3dx%-3d (頭 %d・全身 %.2f頭身)' % (stem, im.width, im.height, chin, name, out.width, out.height, hd, im.height / chin))
     # 背景: 無加工(webp→png の可逆変換)

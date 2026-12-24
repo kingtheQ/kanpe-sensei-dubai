@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 import rome_chars_sheet as R
 import prep_rome_chars1217 as P
+import people1224 as RED   # 2026-12-24 人物117人の作り直し絵(もらったファイルそのまま。素材の見張りは RED.problems、頭の実測は RED.head)
 ROOT = R.ROOT; NPC = os.path.join(ROOT, 'tour', 'assets', 'art', 'npc')
 bad = []
 def chk(n, ok, v=''):
@@ -21,12 +22,14 @@ def chk(n, ok, v=''):
 
 # ---- (1) 素材 ----
 chk('元絵15枚が 1024×1024', all(Image.open(os.path.join(P.SRC, s + '.jpg')).size == (1024, 1024) for s in P.FILES), [s for s in P.FILES if not os.path.exists(os.path.join(P.SRC, s + '.jpg'))])
-miss, notrans, soft, notnear, halo = [], [], [], [], []
+miss, notrans, soft, notnear, halo = [], [], [], [], []; redbad = []; nred = 0
 for stem, key in P.FILES.items():
     f = os.path.join(NPC, 'n1217h%d-%s.png' % (P.HEAD[key], key))
     if not os.path.exists(f): miss.append(key); continue
     im = Image.open(f)
     if im.mode != 'RGBA': notrans.append((key, im.mode)); continue
+    if RED.is_redraw(os.path.basename(f)[:-4]):   # 作り直しの絵: 元絵ではなく、もらったファイルと比べる
+        redbad += RED.problems(f); nred += 1; continue
     a = np.array(im); al = a[:, :, 3]
     if not (al[0, 0] == 0 and al[0, -1] == 0 and al[-1, 0] == 0 and al[-1, -1] == 0): notrans.append(key)
     if set(np.unique(al).tolist()) - {0, 255}: soft.append(key)
@@ -42,6 +45,7 @@ chk('出力15枚(n1217h<頭px>-<話者ID>.png)がある', not miss, miss)
 chk('出力は透過PNG(四隅が透明)', not notrans, notrans)
 chk('アルファは 0 か 255 だけ(ぼかしなし)', not soft, soft)
 chk('元絵の「切り抜き→NEAREST縮小」だけで再現できる(描き直し・色変更なし。画素が完全に同じ)', not notnear, notnear)
+chk('作り直しの絵 %d枚が、もらったファイルのまま・四隅が透明・ひとかたまり' % nred, nred == 12 and not redbad, (nred, redbad))
 chk('ふちに白い輪がない(透明に接する画素のうちほぼ白が4%以下)', not halo, halo)
 
 # ---- (2) 対応・声の性別 ----
@@ -91,7 +95,7 @@ with sync_playwright() as pw:
         chk('%s: 足もと y=%d が床の線(キングの足もと y=%d、または横に立つ決まりの %dpx 奥。±10px)' % (vid, feet, kfeet, gap), K and (abs(feet - kfeet) <= 10 or abs(feet - (kfeet - gap)) <= 10), (feet, kfeet, gap))
         # キングの頭 = 140.5px × 背景の倍率(ローマの通り・出発 .75 / ホテル 1。art.js の ARTBG253)。人物の頭 = 頭px × 縮尺
         mf = re.search(r"'%s':\{f:([0-9.]+)" % re.escape(info['bg'] or ''), art); khd = 140.5 * (float(mf.group(1)) if mf else 1.0)
-        ratio = P.HEAD[key] * z / khd
+        ratio = (RED.head(nm[:-4]) or P.HEAD[key]) * z / khd   # 作り直しの絵は、絵の実測の頭
         chk('%s: 頭の大きさ(キングの頭 %.0fpx に対して %.2f倍。0.9〜1.25)' % (vid, khd, ratio), .9 <= ratio <= 1.25, ratio)
         chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))
     br.close()
