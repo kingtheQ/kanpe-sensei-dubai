@@ -401,6 +401,7 @@ def main():
         chk(not errs, 'F JSエラーなし', errs)
         allshown += texts(p)
         ctx.close()
+        allshown = allshown.replace('水晶の録音', '')   # 2026-12-25: 同意文v2(キングが全文を確認)の「水晶の録音：このスマホの中だけに置きます。」だけは、行き先の説明なので出てよい
         chk(not any(w in allshown for w in BANNED), 'F どの場面でも、画面・読み上げに 録音/テスト/測定/練習/復習 の言葉が出ない', [w for w in BANNED if w in allshown])
         br.close()
     print('NG件数: %d' % len(bad))
