@@ -28,11 +28,14 @@ function frArt(v){
     歩いて入る場面の前向き: wide=70px・room(室内の大きさ。cast/big2)=140px。困りごとの通行人(hd なし)は今までどおり */
  function kHead(){if(c.dep){var K=c.dep.king||{},tk=K.n==='tk-king-back';return (tk?108:54)*(K.h?K.h/(tk?229:114):1)}var rm=(c.mode==='room'||c.cast==='room'||c.big2);return (rm?140:70)*(c.kh?c.kh/(rm?248:124):1)}   /* タスク253: 背景ごとの大きさ(kh)を変えた場面は、その頭 */
  var fz=m.hd?Math.round(kHead()*1.04/m.hd*1000)/1000:0;
- if(c.dep){var D=c.dep,ks=D.npcS?Object.keys(D.npcS):[],f=ks.length?D.npcS[ks[0]]:null,pos=(f&&typeof f==='object')?{x:f.x,by:f.by}:{x:1010,by:890},ns={};
+ if(c.dep){var D=c.dep,ks=D.npcS?Object.keys(D.npcS):[],f=ks.length?D.npcS[ks[0]]:null;if(f&&f.p)(D.people||[]).forEach(function(q){if(q.id===f.p)f=q});   /* 2026-12-23: 話し相手が people の中の人の場面は、その人の立つ所(前は x が空で、友達が描かれなかった) */
+  var pos=(f&&typeof f==='object')?{x:f.x,by:f.by}:{x:1010,by:890},ns={};
   if(fz&&m.w&&D.king&&D.lulu){var hw=Math.round(m.w*fz*1.12/2),kr=D.king.x+Math.round((D.king.w||(D.king.n==='tk-king-back'?136:68))/2)+8,ll=D.lulu.x-Math.round((D.lulu.w||(D.lulu.n==='tk-lulu-back'?131:66))/2)-8;   /* タスク159: 友達の絵(持ち物も含む幅)がふたりに重ならないよう、右側なら右へ・左側なら左へずらす(画面の中に収まる範囲で) */
    if(pos.x>=D.king.x){if(pos.x-hw<kr)pos.x=Math.min(kr+hw,1530-hw)}else if(pos.x<=D.lulu.x){if(pos.x+hw>ll)pos.x=Math.max(ll-hw,6+hw)}else pos.x=Math.max(pos.x,6+hw)}
   if(fz&&m.w)pos.x=Math.max(6+Math.round(m.w*fz*1.12/2),Math.min(1530-Math.round(m.w*fz*1.12/2),pos.x));   /* タスク170: 友達も実表示の高さをキングにそろえる拡大(約1.12倍。art.js の artFitZ)ぶんの横幅を見込む */
-  ns[m.sp]={n:m.png,x:pos.x,by:pos.by,sw:Math.round(m.sw||90)};if(fz)ns[m.sp].z=fz;D.npcS=ns}
+  ns[m.sp]={n:m.png,x:pos.x,by:pos.by,sw:Math.round(m.sw||90)};if(fz)ns[m.sp].z=fz;
+  if(/^enc_/.test(String(v))&&D.king)ns[m.sp].slide=pos.x<D.king.x?-1:1;   /* 2026-12-23(キング「突然の出会いには見える理由が要る。横から歩いて入って正面を向く形は既存の仕組みを使う」): 知らない人・友達は、立つ側から歩いて入ってきて止まる(art.js の npc.slide と同じ spX) */
+  D.npcS=ns}
  else{c.npcS={};c.npcS[m.sp]=m.png;if(fz){c.npcZ=c.npcZ||{};c.npcZ[m.sp]=fz}
   /* 2026-12-22夜(キング実機「入国審査の背景で Traveler が話すが、画面に誰もいない」): 写した場面が「窓口の係官」(booths)や「相手を絵に出さない窓口」(vbubble)だと、
      相手の立つ場所(npc)が無く、描くところで例外になって絵の全体が止まっていた(キング・ルルも出ない)。友達・知らない人は、ふたりの横(同じ床)に全身で立たせる。
@@ -41,7 +44,8 @@ function frArt(v){
   if(c.vbubble)delete c.vbubble;
   if(!c.npc||c.npc.x==null||c.npc.clip){var rm2=(c.mode==='room'||c.cast==='room'||c.big2),gap=rm2?230:150,hw2=Math.round((m.w||160)*(fz||1)/2)+8,hi=Math.max(c.king||0,c.lulu||0),lo=Math.min(c.king||1536,c.lulu||1536);
    var nx=hi+gap;if(nx+hw2>1530){nx=lo-gap;if(nx-hw2<6)nx=Math.max(6+hw2,Math.min(1530-hw2,hi+gap))}
-   c.npc={x:nx,px:(c.npc&&c.npc.px)||12};if(c.npcP)delete c.npcP[m.sp]}}
+   c.npc={x:nx,px:(c.npc&&c.npc.px)||12};if(c.npcP)delete c.npcP[m.sp]}
+  if(/^enc_/.test(String(v))&&c.npc&&!c.npc.clip){var nx3=(c.npcP&&c.npcP[m.sp]&&c.npcP[m.sp].x!=null)?c.npcP[m.sp].x:c.npc.x;c.npc.slide=nx3<Math.min(c.king||0,c.lulu||0)?-1:1}}   /* 2026-12-23: 知らない人・友達は横から歩いて入ってくる(上と同じ) */
  ART[key]=c;return key}
 /* ---- 場面を終えたとき(evFinish から) ---- */
 FR.fin=function(vid){

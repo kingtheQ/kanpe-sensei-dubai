@@ -88,10 +88,10 @@ for bg, l in bgs.items():
     if bg in FLOOR2: continue
     if bs and max(bs) - min(bs) > 6: badfeet.append((bg, round(min(bs)), round(max(bs))))
 ok('D 同じ背景なら足もと(床の線)は1本(差 6px 以内。ローマ出発の 884/900 の再発防止)', not badfeet, badfeet[:6])
-# アテネ到着ロビー
+# アテネ到着ロビー(2026-12-23 タクシー・地下鉄の場面は専用の背景に移ったので、残りは入国審査の2場面)
 ath = [r for r in rows if r['bg'] and r['bg'].startswith('athens-arrival')]
 ok('E アテネ到着(%d場面): 頭 %s がそろい、足もと %s も1本' % (len(ath), sorted({round(r['kh'], 1) for r in ath}), sorted({round(r['bot']) for r in ath})),
-   len(ath) >= 3 and max(r['kh'] for r in ath) - min(r['kh'] for r in ath) <= 1 and max(r['bot'] for r in ath) - min(r['bot'] for r in ath) <= 6)
+   len(ath) >= 2 and max(r['kh'] for r in ath) - min(r['kh'] for r in ath) <= 1 and max(r['bot'] for r in ath) - min(r['bot'] for r in ath) <= 6)
 
 # ルルとキング
 bad = []

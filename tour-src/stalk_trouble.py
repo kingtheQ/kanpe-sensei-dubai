@@ -508,8 +508,14 @@ SCENES = {
 
 THANKS = ["Thank you so much!", "Thanks for your help!", "Great, thank you!", "OK. Thanks a lot!"]
 
+# 2026-12-23 再訪と寄り道の増量(rv1223_data.py。台本は rv1223_<都市>.py): ここの再訪のあとに足す(同じ場所では、今までの再訪が先に出る)
+import rv1223_data as _rv1223
+for _c, _its in _rv1223.SCENES.items():
+    SCENES.setdefault(_c, []).extend(_its)
+
 
 def vid(code, k): return '%s_rv_%s' % (code, k)
+def _vid(code, it): return it.get('id') or vid(code, it['k'])   # 2026-12-23: 空港の寄り道は id を持つ(nbo_x_jkia_* など)
 
 
 _PL = None
@@ -527,6 +533,7 @@ def places():
 def scene(code, it, by):
     from window_data import T
     base = by[it.get('base') or places()[it['place']][0]]   # base: 場所の1つ目の場面でなく別の場面の絵・声を使うとき(乗り場を1つにした 2026-12-16)
+    if it.get('v1223'): return _rv1223.build(code, it, base)
     tv = it['turns']
     pairs = [T(it['lulu'], '', tv[0][1], '', cx={'sp': 'lulu', 'who': 'Lulu'})]   # ルルが場面を見せる → プレイヤーが話しかける
     for (a, b) in tv[1:]:
@@ -546,10 +553,15 @@ def revisits(code):
     """実行時: 場所id → まだ見ていなければ出す場面idの並び"""
     out = {}
     for it in SCENES.get(code, []):
-        out.setdefault(it['place'], []).append(vid(code, it['k']))
+        out.setdefault(it['place'], []).append(_vid(code, it))
     return out
 
 
 def bases(code):
     """実行時: 再訪の場面id → 絵・声のもとにする場面id(その場所の1つ目の場面)"""
-    return dict((vid(code, it['k']), it.get('base') or places()[it['place']][0]) for it in SCENES.get(code, []))
+    return dict((_vid(code, it), it.get('base') or places()[it['place']][0]) for it in SCENES.get(code, []))
+
+
+def needs(code):
+    """実行時: 再訪の場面id → 先に見ている場面(2026-12-23 の再訪だけ。相手が「また来たね」と覚えている人 = base の場面を見たあとだけ出す)"""
+    return dict((_vid(code, it), it.get('need') or it.get('base') or places()[it['place']][0]) for it in SCENES.get(code, []) if it.get('v1223'))

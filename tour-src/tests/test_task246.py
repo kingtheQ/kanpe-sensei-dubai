@@ -91,8 +91,14 @@ ks = [kind(k) for k in O]
 ok(all(ks[i] != ks[i + 1] for i in range(len(ks) - 1)) and kind('DOH') != kind('DOH_2') and kind('DOH_2') not in (kind('NBO'), kind('HND')), 'K1 旅の順で、となりの都市と同じ種類の紙が続かない', ks)
 ok(len(set(ks)) >= 7, 'K2 紙の種類は7つ以上(孫の手紙・豆知識・持ち物・手帳・レシピ・コツ・穴場・やること・はがき…)', sorted(set(ks)))
 ok('SHOPPING LIST' not in ks and not any(re.search(r'\b(milk|bread|eggs|lemon)\b', s, re.I) for s in sents), 'K3 買い物リスト(品を変えただけの紙)は無い')
-ok(sum(1 for k in O if L[k]['item'] == 'letter') >= 3 and all(L[k]['paper'][0].startswith('Dear Grandpa') for k in O if L[k]['item'] == 'letter'), 'K4 孫の手紙は旅の中で何通か(毎回ちがうお話)')
-ok(sum(1 for k in O if kind(k) == 'MY OLD NOTEBOOK') >= 2 and any('wife' in L[k]['sent'] for k in O if kind(k) == 'MY OLD NOTEBOOK'), 'K5 奥さんとの旅の思い出の手帳がある')
+# 2026-12-23(キング「手紙の種類自体を国ごとに変える(お願い、近況、相談、礼状など)」): 孫の手紙・奥さんの手帳の回し使いをやめた。孫・奥さんは送り主として何通かに出る(種類は別)
+gp = [L[k]['paper'][0] for k in O if L[k]['paper'][0].startswith('Dear Grandpa')]
+ok(len(gp) >= 3 and len(set(gp)) == len(gp), 'K4 孫からの手紙は旅の中で何通か(毎回ちがう種類・ちがうお話)', gp)
+ok(sum(1 for k in O if re.search(r'\b(wife|My dear|My wife)\b', L[k]['sent'] + ' ' + L[k]['have'] + ' ' + L[k]['ja'])) + sum(1 for k in O if '奥さん' in L[k]['ja']) >= 2 and kind('RVN') == 'MY OLD NOTEBOOK', 'K5 奥さんとの旅の思い出が何通かにある(手帳・ラブレター・やることリスト)')
+G = [L[k].get('genre', '') for k in O]
+ok(all(G) and len(set(G)) == 17, 'G1 手紙の種類(genre)は17通ぜんぶ別(国ごとに種類そのものを変える)', G)
+ok({'お願い', '近況報告', '相談', '礼状'} <= set(G), 'G2 キングの例の種類(お願い・近況・相談・礼状)がそろっている', sorted(G))
+ok(len(set(ks)) == 17, 'G3 紙の見出し(look)も17通ぜんぶ別(同じ見た目の紙が2回出ない)', ks)
 
 # ---- E 難しさ ----
 ok(all(4 <= len(L[k]['paper']) <= 5 for k in O), 'E1 どの紙も4〜5文', [(k, len(L[k]['paper'])) for k in O])
@@ -140,6 +146,6 @@ ok("chkCarlLetter" in CK and 'carlTest(Math.max(0,(carlSv().n|0)),kk)' in CK, 'S
 print('\n都市 → 手紙の題名(旅の順)')
 NAME = {'HND': '羽田(行き)', 'NBO': 'ナイロビ', 'DOH': 'ドーハ', 'RVN': 'ロヴァニエミ', 'ATH': 'アテネ', 'FCO': 'ローマ', 'ZRH': 'チューリッヒ', 'FRA': 'フランクフルト', 'LON': 'ロンドン',
         'LIS': 'リスボン', 'JFK': 'ニューヨーク', 'HNL': 'ホノルル', 'SYD': 'シドニー', 'SIN': 'シンガポール', 'BKK': 'バンコク', 'HND_RET': '羽田(帰り)', 'DOH_2': 'ドーハ(oneworld券の2回目)'}
-for k in O: print('  %s → %s [%s]' % (NAME[k], L[k]['ja'], kind(k)))
+for k in O: print('  %s → %s：%s [%s]' % (NAME[k], L[k].get('genre', ''), L[k]['ja'], kind(k)))
 print('\n' + ('ALL OK' if not fails else 'NG %d' % len(fails)))
 sys.exit(1 if fails else 0)

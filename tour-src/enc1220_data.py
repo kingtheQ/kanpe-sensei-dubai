@@ -207,12 +207,24 @@ REUNION_BYE = [("Let's meet again somewhere!", "Yes! See you!"), ("I have to go 
 
 STOP = set('a an the to of in on at and or for with from as is am are be it that this my your our so'.split())
 
+# ---- 2026-12-23(キング「出来事の母数を増やす」): 足した話題・声かけ・締め・国と、友達ごとの再登場の台詞(enc1223_data.py)。元の表は消さずに後ろへ足す
+import enc1223_data as _A
+TOPICS = TOPICS + _A.TOPICS_ADD
+OPENERS = OPENERS + _A.OPENERS_ADD
+NO_BYE = NO_BYE + _A.NO_BYE_ADD
+INTRO = INTRO + _A.INTRO_ADD
+CLOSE = CLOSE + _A.CLOSE_ADD
+NAT = NAT + _A.NAT_ADD
+REUNION = _A.REUNION        # 友達ごと: hi(前の国で会ったことを言う)・ask(その友達らしい問い)・bye(決め台詞など)
+CITY_ASK = _A.CITY_ASK      # 都市ごと: 友達がその都市のことを聞く
+
 
 def payload():
     return dict(nat=[dict(k=n['k'], fr=n['from_'], v=[[v, g] for (v, g, _m) in n['voices']], nv=n.get('never', ''), sub=n.get('sub', 0)) for n in NAT],
                 art=TEMP_ART, op=OPENERS, lv=LEVEL, nb=NO_BYE, intro=INTRO, close=CLOSE,
                 tp=[dict(k=t['k'], kind=t['kind'], lit=t['lit'], can=t['can'], o=t['o']) for t in TOPICS],
                 rh=REUNION_HI, rm=REUNION_ME, ra=REUNION_ASK, rb=REUNION_BYE,
+                ru=REUNION, ca=CITY_ASK,
                 sch=dict(max=ENC_CITY_MAX, slots=CARL_SLOTS, lu=LU_TH, sc=SC_TH, flu=FIRST_LU, fsc=FIRST_SC))
 
 

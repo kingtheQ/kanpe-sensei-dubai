@@ -95,6 +95,166 @@
 "frankfurt",
 "fra_arr1",
 "You've just arrived from Zurich, yes?"
+],
+[
+"london",
+"lon_arr1",
+"This is London St Pancras. Mind the gap as you step off, and keep moving, please."
+],
+[
+"london",
+"lon_x_museum_lost",
+"Excuse me. Can I help? That's the third time you've walked past me."
+],
+[
+"london",
+"lon_x_big_ben",
+"Beautiful, isn't it? Most visitors call the tower Big Ben. Most visitors are wrong."
+],
+[
+"london",
+"lon_fish_chips",
+"Right, who's next? What can I get you?"
+],
+[
+"lisbon",
+"lis_cafe1",
+"Olá, olá. Come, sit. You're looking at the yellow tram, no?"
+],
+[
+"lisbon",
+"lis_x_castle_peacock",
+"Shh, walk slowly. Look, a peacock. The real kings of this castle."
+],
+[
+"lisbon",
+"lis_x_tram_ticket",
+"Olá. Card, or ticket?"
+],
+[
+"lisbon",
+"lis_shop1",
+"Olá. Come in, come in. Look around. Take your time."
+],
+[
+"newyork",
+"nyc_immig1",
+"Next! Passport. What is the purpose of your visit?"
+],
+[
+"newyork",
+"nyc_cafe1",
+"Hey. What can I get you? ...First time in Times Square, huh?"
+],
+[
+"newyork",
+"nyc_taxi1",
+"Next! Where to?"
+],
+[
+"newyork",
+"nyc_pizza",
+"Hey, how you doing? What'll it be?"
+],
+[
+"honolulu",
+"hnl_lei1",
+"Aloha, aloha! Fresh flower leis, right here. Come, come."
+],
+[
+"honolulu",
+"hnl_form1",
+"Aloha. Agriculture inspector. Can I help you?"
+],
+[
+"honolulu",
+"hnl_cafe1",
+"Aloha! Shave ice today? ...You keep looking at the mountain, eh."
+],
+[
+"honolulu",
+"hnl_malasada",
+"Aloha! Malasadas, hot from the fryer. Ever had one?"
+],
+[
+"sydney",
+"syd_cafe1",
+"Hey! What can I get you? ...You're watching the ferries, aren't you? Everyone does."
+],
+[
+"sydney",
+"syd_immig2",
+"Hi there. The gate didn't like you? No worries. Come to the desk."
+],
+[
+"sydney",
+"syd_quarantine1",
+"Hello. Do you have anything to declare today? Any food at all?"
+],
+[
+"sydney",
+"syd_x_chair",
+"Hey. Want a photo here? Best spot in town, this."
+],
+[
+"singapore",
+"sin_hawker_laksa",
+"Hello! Laksa? We only make one dish here, and we're very proud of it."
+],
+[
+"singapore",
+"sin_hawker_tray",
+"Looking for a seat? Not that one. See the packet of tissues on it?"
+],
+[
+"singapore",
+"sin_dep_board1",
+"Hello. I can tell from your face. You're looking for your gate, and it is not on the board yet. Am I right?"
+],
+[
+"singapore",
+"sin_x_katong",
+"Hello. Here for the houses? Everyone takes photos on this street."
+],
+[
+"bangkok",
+"bkk_immig2",
+"Sawasdee ka! Keep walking, keep walking. Immigration is this way, all along the long corridor."
+],
+[
+"bangkok",
+"bkk_cafe1",
+"Hello, hello! Pad Thai today? Best one on this street!"
+],
+[
+"bangkok",
+"bkk_x_apt_food",
+"Sawasdee ka! Have you eaten? What would you like?"
+],
+[
+"bangkok",
+"bkk_x_dep_ocean",
+"Hello. You look curious. Do you have a question?"
+],
+[
+"",
+"nbo_bag2",
+"Hello, how are you? Any plastic bags in your suitcase?"
+],
+[
+"",
+"nbo_sim1",
+"Jambo, jambo! What can I do for you?"
+],
+[
+"",
+"nbo_art1",
+"Hello! Come in, come in. Eat in or take away?"
+],
+[
+"",
+"nbo_market",
+"Jambo, my friends! Come, come. Please, look around."
 ]
 ]
 }

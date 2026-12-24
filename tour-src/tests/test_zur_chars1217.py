@@ -88,7 +88,7 @@ with sync_playwright() as pw:
         mf = re.search(r"'%s':\{f:([0-9.]+)" % re.escape(info['bg'] or ''), art); f = float(mf.group(1)) if mf else 1.0
         khd = 140.5 * f; im0 = Image.open(os.path.join(NPC, nm))
         if key in CLERK:   # カウンター・売り台の向こう(clerk)。カウンターの縁で切るので高さは測れない=幅で縮尺を測る。頭 = 頭px × 縮尺 = 118px(小さい背景はキングの頭の1.08倍)
-            zw = (max(b[0] + b[2] for b in N) - min(b[0] for b in N)) / im0.width; hd = P.HEAD[key] * zw; want = min(118.0, 1.08 * khd)
+            zw = (max(b[0] + b[2] for b in N) - min(b[0] for b in N)) / im0.width; hd = P.HEAD[key] * zw; want = 140.0 if vid == 'zur_bahnhofstrasse_choc' else min(118.0, 1.08 * khd)   # 2026-12-23 平面の背景(店員はカウンターのすぐ後ろ)=キングの頭と同じ140px
             chk('%s: カウンター越しの係員の頭 %.0fpx(%.0f±4。幅の縮尺 %.3f)' % (vid, hd, want, zw), abs(hd - want) <= 4, hd)
             chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))
             continue

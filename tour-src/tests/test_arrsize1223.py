@@ -46,11 +46,8 @@ KNOWN = {
     ('fra_bakery_2', 'n1217h119-f_baker2'): '小さい(全身0.87)。' + KEEP,
     ('fra_tram_lost', 'n1217h185-f_lost'): '大きい(全身1.17)。' + KEEP,
     ('fra_tram_ticket', 'n1217h116-f_machine'): '大きい(全身1.21)。' + KEEP,
-    ('zur_tram_lost', 'n1217h131-z_lost'): '大きい(全身1.25)。' + KEEP,
     ('zur_tram_ticket', 'n1217h131-z_zone'): '大きい(全身1.25)。' + KEEP,
-    ('lon_info_rain', 'n1218h154-l_rain'): '大きい(全身1.24)。' + KEEP,
     ('lis_metro_card', 'n1218h154-l_card'): '大きい(全身1.24)。' + KEEP,
-    ('rom_x_apt_vergnano', 'n1217h116-m_barista'): 'カウンターの向こうの頭が小さい(頭0.76)。' + KEEP,
     ('sin_arr_tickets', 'n1220h118-sg_counter'): 'カウンターの向こうの頭が小さい(頭0.76)。' + KEEP,
     ('nyc_taxi_ride', 'n1218h118-n_cab'): '車内の運転手(運転席に座っている。頭0.88)。' + KEEP,
 }

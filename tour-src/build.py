@@ -804,8 +804,8 @@ BGS.cabinQ=function(){R('#e4dfe2',0,0,VW,98);R('#b8aeb6',0,0,VW,22);R('#cfc6cc',
  R('#5c0632',70,7,120,17);T('QATAR AIRWAYS',130,16,9,'#fff')};
 """
 WORLDJS = r"""
-/* 世界マップの「いま いる 空港」を合わせる(クリアは変えない) */
-function worldAt(k){try{var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};if(w.at!==k)w.from=w.at;w.at=k;w.seen[k]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
+/* 世界マップの「いま いる 空港」を合わせる(クリアは変えない)。1224: 旅の途中は、旅の記録(着いた区間の印)の都市にする=都市のページを開いただけでは現在地を書き換えない。旅の記録がないとき・チェックモードは今までどおり */
+function worldAt(k){try{var k0=k;try{if(!window.__CHK&&typeof TRIP!=='undefined'&&TRIP.exists()&&TRIP.inTrip()){var hc=TRIP.AIRP[TRIP.here()];if(hc&&hc.id)k=hc.id}}catch(e){k=k0}var w=JSON.parse(localStorage.getItem('kanpe-world-v1')||'null');if(!w||typeof w!=='object')w={v:1,at:'haneda',seen:{haneda:1},cleared:{haneda:1}};w.seen=w.seen&&typeof w.seen==='object'?w.seen:{};w.cleared=w.cleared&&typeof w.cleared==='object'?w.cleared:{};if(w.at!==k)w.from=w.at;w.at=k;w.seen[k]=1;w.seen[k0]=1;localStorage.setItem('kanpe-world-v1',JSON.stringify(w))}catch(e){}}
 """
 MAIN = r"""
 /* ===== 世界一周編: ナイロビ(賢者・券えらび・到着・空港・出発) ===== */
@@ -1930,6 +1930,7 @@ def apt_patch(o, page, modes_of):
     if not pl: return o
     modes_of['apt'] = pl
     am = apt_data.art_map(code[0])
+    import citybg1223_data; am.update(citybg1223_data.vids(code[0]))   # 2026-12-23: 9都市の平面の背景(art.js の CITYBG1223 と同じ表)
     js = ("(function(){var A=%s,M=%s,X=%s;A.forEach(function(p){PBY[p.id]=p});"
           "X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}"
           "if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));"
@@ -2961,14 +2962,16 @@ print('missing IPA (frankfurt):', missing)
 dh = sub('hnl_')
 main = MAIN_HON % dict(dlg=J(frm(dh, 'hon')), sp=SPH, bg=BGH, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(HARR), city=J(HCITY), dep=J(HDEP), cliff=J(HCLIFF), opt=J(HXOPT), ids=J(HON_IDS))
 main += _rd('check.js', main, 'honolulu')
-_HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl_trolley1': 'hontrolley', 'hnl_cafe1': 'honcafe', 'hnl_shop1': 'honshop', 'hnl_hotel1': 'honhotel',
+_HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl_trolley1': 'hontrolley', 'hnl_hotel1': 'honhotel',
         'hnl_dep_board1': 'honboard', 'hnl_dep_ticket1': 'honticket', 'hnl_dep_gate1': 'hongate', 'hnl_ev_sea': 'honhotel',
-        # 2026-12-18 増量18場面: 新しい背景の絵が届くまで、今の4枚(街=honcafe・honshop、ホテル=honhotel、空港=hontrolley・honticket)を借りる。必要な背景は報告書 hnl-volume-report-v1.md
-        'hnl_malasada': 'honcafe', 'hnl_poke': 'honcafe', 'hnl_super_snorkel': 'honshop', 'hnl_super_breakfast': 'honshop', 'hnl_hotel_parking': 'honhotel', 'hnl_hotel_checkout': 'honhotel',
-        'hnl_x_arr_rental': 'hontrolley', 'hnl_x_beach_relax': 'honcafe', 'hnl_x_snorkel': 'honcafe', 'hnl_x_shower': 'honcafe', 'hnl_x_beach_breakfast': 'honshop', 'hnl_x_duke': 'honshop',
-        'hnl_x_sunset': 'honhotel', 'hnl_x_hula': 'honshop', 'hnl_x_diamond': 'honcafe', 'hnl_x_hanauma': 'honcafe', 'hnl_x_pearl': 'honshop', 'hnl_x_dep_rental_return': 'honticket'}
+        # 2026-12-23 平面の背景20枚(おちゃ制作)。1場面1枚(スーパーとレンタカーだけ2場面で同じ絵)。空港の店2場面の結びは apt_hnl.py
+        'hnl_cafe1': 'hbice', 'hnl_malasada': 'hbmala', 'hnl_poke': 'hbpoke', 'hnl_shop1': 'hbsouv', 'hnl_super_snorkel': 'hbmart', 'hnl_super_breakfast': 'hbcash',
+        'hnl_hotel_parking': 'hbpark', 'hnl_hotel_checkout': 'hbfront', 'hnl_x_arr_rental': 'hbrent', 'hnl_x_dep_rental_return': 'hbrent',
+        'hnl_x_beach_relax': 'hbrelax', 'hnl_x_snorkel': 'hbsnork', 'hnl_x_shower': 'hbshow', 'hnl_x_beach_breakfast': 'hbbfast', 'hnl_x_duke': 'hbduke',
+        'hnl_x_sunset': 'hbsun', 'hnl_x_hula': 'hbbany', 'hnl_x_diamond': 'hbdiam', 'hnl_x_hanauma': 'hbhana', 'hnl_x_pearl': 'hbpearl'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_HID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる
 main += _rd('cliff.js')   # タスク205: 崖のトランポリン(art_js の ARTBASE を使う。入口は下の enterPlace の1行)
+main += _rd('sea1223.js')   # 2026-12-23: 海のミニゲーム「サメから逃げよう」(東の浜辺の寄り道。入口は下の finishScene の1行)
 main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Pacific/Honolulu'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
@@ -2989,7 +2992,7 @@ o = rep(o, KBASE, KBASE +
         MM231.k('hon', 'hon'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
 o = rep(o, REC, record('ホノルルの'))
 o = trip_patches(o, 'honolulu')
-o = rep(o, "showMap();/*HON_END*/}", "showMap()})}")
+o = rep(o, "showMap();/*HON_END*/}", "SEA1223.after(S,showMap)})}")   # 2026-12-23: 東の浜辺のあと、海のミニゲームに入るか ▶ で聞く(ほかの場所はそのまま地図へ。進行・日付・お金に触れない)
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f8a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
 SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"   # タスク185: ホノルル22日目(スパルタの日=強化合宿の入口は174で廃止済み)。朝の1枚のあと、海の出来事を1回だけ出してから、いつもどおり夜へ
           "try{if(!window.__CHK&&(TRIP.isSparta(TRIP.state().td)||TRIP.seaDay())&&DLG.hnl_ev_sea&&!(save.seen&&save.seen.hnl_ev_sea>0)){var pl=PBY.hnhotel||PBY[Object.keys(PBY)[0]];"

@@ -26,6 +26,7 @@ def nhead(n):
     m = re.match(r'(?:n\d+|fr19)h(\d+)-', n)
     if m: return int(m.group(1))
     if n in NPC: return NPC[n]
+    if n.startswith('n144-r_'): return 25   # 2026-12-23 ロヴァニエミの48pxの絵(帽子の上端〜あご)
     if n.startswith('n131-rvn-'): return 56            # prep_npc131.py の目標(ロヴァニエミの係員)
     if n.startswith('n131-'): return 74                # prep_npc131.py の目標(ドーハ)。タスク171の表は 70 で、ずれていた
     if n.startswith('n131s-'): return 25

@@ -7,7 +7,7 @@
   測り方: size237_harness.js で全場面の drawImage を記録(止まった状態。歩き入りは飛ばす)。test_size253 と同じ。
   基準:
    1) 立って話す場面に横向きのキング・ルル(room-*-walk-b / wide-*-walk-b)が1つも出ない。
-   2) 後ろ向きの場面は 540 以上。正面(room-king-idle)の場面は FRONTOK の理由つきだけ(12)。
+   2) 後ろ向きの場面は 540 以上。正面(room-king-idle)の場面は FRONTOK の理由つきだけ(12。2026-12-23 再訪5を足して17)。
    3) 後ろ向きのふたりの横(足もとが同じ線)に話し相手が立たない。例外は SITOK(座る相手)の理由つきだけ。
    4) 歩く場面は今までどおり横向きの歩きのコマを使う(art.js の歩きの部分が残っている)。
    5) 話し相手を奥へ立たせる決まりの数値が1か所(ART254GAP/DX/MIN/NEAR)にあり、art.js の3つの経路(artDep・部屋・ベルト)が artRS254 を使う。
@@ -45,7 +45,7 @@ def orient(F):
     ks = [f[0] for f in F if 'king' in f[0]]
     if not ks: return None
     if any('walk-b' in n or 'walk-a' in n for n in ks): return 'side'
-    if any('back' in n for n in ks): return 'back'
+    if any('back' in n or 'king-shower' in n for n in ks): return 'back'   # honolulu-king-shower=浜辺のシャワーの後ろ姿(両腕上げ。2026-12-23)
     return 'front'
 
 FRONTOK = {  # 正面のまま(キングが座っている・相手の顔が見える必要がある場面。タスク253まで正面で、今回も変えない)
@@ -55,7 +55,10 @@ FRONTOK = {  # 正面のまま(キングが座っている・相手の顔が見�
     'doha:doh_chat2': '街角の雑談(ふたりが正面の絵で出る既存の決定)', 'doha:doh_chat3': '街角の雑談(既存の決定)', 'doha:doh_chat4': '街角の雑談(既存の決定)',
     'doha:doh_chat5': '街角の雑談(既存の決定)', 'doha:doh_ev_h_prayer': '礼拝の場面(ふたりが静かに見る。既存の決定)', 'doha:doh_ev_i_board': '掲示板を見る場面(既存の決定)',
     'doha:doh_ft': '自由会話の入り(既存の決定)',
-    'zurich:zur_x_lake_boat': '豆ちびで風景を眺める短い場面(12/17 キング指定。このあと通常サイズの後ろ向きになる)', 'frankfurt:fra_x_goethe_house': '豆ちびで全景を眺める短い場面(同上)'}
+    'zurich:zur_x_lake_boat': '豆ちびで風景を眺める短い場面(12/17 キング指定。このあと通常サイズの後ろ向きになる)', 'frankfurt:fra_x_goethe_house': '豆ちびで全景を眺める短い場面(同上)',
+    # 2026-12-23 再訪(rv1223): 2回目・3回目の会話は1回目(base)と同じ絵で出る。base が上の豆ちびの広い版なので、再訪も同じ
+    'sydney:syd_rv_flags_moved': '再訪。base の syd_x_flags と同じ絵', 'zurich:zur_rv_lake_boat_b': '再訪。base の zur_x_lake_boat と同じ絵',
+    'frankfurt:fra_rv_goethe_b': '再訪。base の fra_x_goethe_house と同じ絵', 'frankfurt:fra_rv_goethe_c': '再訪。同上', 'frankfurt:fra_rv_goethe_d': '再訪。同上'}
 SITOK = {  # 座る相手はベンチ・席ごと絵に組み込まれていて動かせない(ふたりは後ろ姿で隣に立つ)
     'nbo:nbo_lounge2': 'ラウンジのソファに座る男性', 'doha:doh_city_t2': 'ベンチで本を読む学生(座る)', 'doha:doh_rv_t4': 'ベンチで本を読む学生(座る)'}
 

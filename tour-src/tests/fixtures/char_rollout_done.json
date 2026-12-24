@@ -20,6 +20,38 @@
   "fra": {
    "date": "2026-12-23",
    "report": "docs/pm/deliverables/char-rollout-fra-v1.md"
+  },
+  "lon": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-lon-v1.md"
+  },
+  "lis": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-lis-v1.md"
+  },
+  "nyc": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-nyc-v1.md"
+  },
+  "hnl": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-hnl-v1.md"
+  },
+  "syd": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-syd-v1.md"
+  },
+  "sin": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-sin-v1.md"
+  },
+  "bkk": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-bkk-v1.md"
+  },
+  "nbo": {
+   "date": "2026-12-23",
+   "report": "docs/pm/deliverables/char-rollout-nbo-v1.md"
   }
  }
 }

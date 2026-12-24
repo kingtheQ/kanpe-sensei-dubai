@@ -71,7 +71,7 @@ from playwright.sync_api import sync_playwright
 srv, base = L.serve()
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    for v in ['zur_x_lake_boat', 'fra_x_goethe_house', 'zur_hotel_checkout', 'fra_tram1', 'zur_bahnhofstrasse_choc']:
+    for v in ['zur_x_lake_boat', 'fra_x_goethe_house', 'zur_hotel_checkout', 'fra_tram1', 'zur_bahnhofstrasse']:
         city = 'zurich' if v.startswith('zur') else 'frankfurt'
         ctx, pg, r = L.open_scene(br, base, city, v); chk(r is not None, v + ' 入れない')
         if r is None: ctx.close(); continue
