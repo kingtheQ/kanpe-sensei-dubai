@@ -25,6 +25,7 @@ AFTER_MS = 240    # 正面を向いてから吹き出しが出るまで
 FIT = 1.098       # 頭の大きさ = キングの頭 × これ(art.js の ARTFIT.r と同じ。ほかの話し相手と同じ決まり)
 FIT_FR = 1.04     # 友達の頭(chat.js の frArt と同じ)
 DK = 0.85         # 後ろ姿の場面(60px 奥に立つ)での大きさの倍率。奥の人が手前のキングより大きく見えない(タスク237: 60〜150px 奥=0.85倍。頭 = キングの頭×1.098×0.85=0.93)
+CAP = 1.0         # ふたりが正面向きの場面(同じ床の線に立つ): 歩いて入る人の全身は、画面に出ているキングの高さ × これ まで(2026-12-25 キング「同じ大きさに直す」。前は約1.3倍)
 BACK = 60         # キングとルルが後ろ姿の場面: 足もとをふたりの 60px 奥に(art.js の ART254GAP。タスク254の決まり)
 NEAR = 150        # 同じく、ふたりの端から 150px 以上はなれて止まる(ART254MIN)
 PAD = 34          # ふたりが正面向きの場面: キングの絵と歩く人の絵のあいだ
@@ -66,6 +67,6 @@ def stranger_gender():
 
 
 def payload():
-    return dict(ms=MS, step=STEP, max=MAX_MS, fast=FAST_MS, smax=STEP_MAX, turn=TURN_MS, after=AFTER_MS, fit=FIT, fitfr=FIT_FR, back=BACK, dk=DK, near=NEAR, pad=PAD,
+    return dict(ms=MS, step=STEP, max=MAX_MS, fast=FAST_MS, smax=STEP_MAX, turn=TURN_MS, after=AFTER_MS, fit=FIT, fitfr=FIT_FR, back=BACK, dk=DK, cap=CAP, near=NEAR, pad=PAD,
                 w=[dict(k=w['k'], g=w['g'], w=w['w'], h=w['h'], hd=HEAD, f=frame_names(w['k']), front=w['front'], fhd=w['fhd']) for w in WALKERS],
                 msg=MEET_MSG, ok=MEET_OK, st=stranger_gender())

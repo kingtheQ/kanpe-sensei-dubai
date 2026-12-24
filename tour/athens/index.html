@@ -11022,10 +11022,12 @@ try{STALK.init()}catch(e){}
  *     (場面の種類ごとの描き方に入れると、窓口・カウンターの場面で人が出ない・切れることがあった。ここは1か所で、どの場面でも同じ出方にする)。
  *     立てる場面: キングとルルの立つ位置が分かる場面(ok)。乗り物の席・ベルト・広間・窓口の特別な描き方の場面は土台にしない(enc1220.js が別の場面を選ぶ)。
  * 大きさ: 頭 = その場面のキングの頭 × D.fit(ほかの話し相手と同じ決まり)。素材の頭px(hd)との比で、最近傍のまま拡大縮小(ぼかさない)。
+ *       歩いて入る人は、ふたりが正面向きで立つ場面(同じ床の線)では、全身も「画面に出ているキングの高さ × D.cap」まで(2026-12-25 キング「同じ大きさに直す」)。
+ *       頭だけでそろえると、足の長い歩きの絵(1:2.1)は正面のキング(1:1.8)の約1.3倍の背になっていた。後ろ姿の場面は、奥に立つぶん小さい(D.dk)ので、もともとキングの約0.9倍。
  * 位置: キングの外側(ルルと反対側)から入り、キングのとなりで止まる。ふたりが後ろ姿の場面は、足もとをふたりの D.back px 奥・端から D.near px 以上(タスク254の決まり)。
  * 端末には何も残さない。 */
 var WK1222=(function(){
- var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"dk":0.85,"near":150,"pad":34,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
+ var D={"ms":140,"step":0.155,"max":2800,"fast":110,"smax":0.25,"turn":260,"after":240,"fit":1.098,"fitfr":1.04,"back":60,"dk":0.85,"cap":1.0,"near":150,"pad":34,"w":[{"k":"yjacket","g":"f","w":184,"h":292,"hd":140,"f":["n1222h140-wk_yjacket-1","n1222h140-wk_yjacket-2","n1222h140-wk_yjacket-3","n1222h140-wk_yjacket-4"],"front":null,"fhd":0},{"k":"gshirt","g":"m","w":208,"h":298,"hd":140,"f":["n1222h140-wk_gshirt-1","n1222h140-wk_gshirt-2","n1222h140-wk_gshirt-3","n1222h140-wk_gshirt-4"],"front":null,"fhd":0},{"k":"pshirt","g":"f","w":225,"h":287,"hd":140,"f":["n1222h140-wk_pshirt-1","n1222h140-wk_pshirt-2","n1222h140-wk_pshirt-3","n1222h140-wk_pshirt-4"],"front":null,"fhd":0}],"msg":["Hi! It's %s. I'm in this city, too! Let's meet up!","Hello, my friend! It's %s. Are you free now? Let's meet!","Guess what? It's %s. I'm here, too! Can we meet? I'm coming to you!","It's %s! I saw your photo. I'm very close. Let's meet now!"],"ok":"OK! See you soon!","st":{"st_nbo":"m","st_doh":"m","st_rvn":"f","st_ath":"f","st_rom":"m","st_zur":"f","st_fra":"m","st_lon":"f","st_lis":"f","st_nyc":"m","st_hnl":"f","st_syd":"m","st_sin":"f","st_bkk":"f"}},AWD=1536,BY={};
  (D&&D.w||[]).forEach(function(w){BY[w.k]=w});
  function now(){return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now()}
  function im(n){return artImg('npc/'+n+'.png')}
@@ -11040,7 +11042,7 @@ var WK1222=(function(){
   if(c.dep){var K=c.dep.king,L=c.dep.lulu,tk=K.n==='tk-king-back',k=K.h?K.h/(tk?229:114):1;
    return {kx:K.x,lx:L.x,by:K.by,head:(tk?108:54)*k,kw:K.w||Math.round((tk?136:68)*k),lw:L.w||Math.round((tk?131:66)*k),back:1}}
   var rm=(c.mode==='room'||c.cast==='room'||!!c.big2),k2=c.kh?c.kh/(rm?248:124):1;
-  return {kx:c.king,lx:c.lulu,by:c.base,head:(rm?140:70)*k2,kw:Math.round((rm?150:76)*k2),lw:Math.round((rm?130:66)*k2),back:(c.booths||(c.npc&&c.npc.clip))?1:0}}   /* 窓口・カウンターの場面は、ふたりが後ろ姿で立つ(art.js wb253)→ 後ろ姿の場面の決まりで立つ */
+  return {kx:c.king,lx:c.lulu,by:c.base,head:(rm?140:70)*k2,kw:Math.round((rm?150:76)*k2),lw:Math.round((rm?130:66)*k2),h:Math.round((rm?248:124)*k2),back:(c.booths||(c.npc&&c.npc.clip))?1:0}}   /* 窓口・カウンターの場面は、ふたりが後ろ姿で立つ(art.js wb253)→ 後ろ姿の場面の決まりで立つ */
  /* 場面の絵の設定から、話し相手の描き方(場面の種類ごと)を外す。「…」の決まった場所も外す(人の上に出す) */
  function strip(c){if(!c||c.wk1222)return c;c.wk1222=1;if(c.dep){c.dep.npcS={};c.dep.bubble=null}else{c.npcS={};c.npcP={};delete c.vbubble;(c.booths||[]).forEach(function(b){b.lead=false})}return c}   /* booths の lead=窓口の係官の「…」。話すのは歩いてきた人なので外す */
  /* ---- 歩く人をえらぶ(声の性別と同じ性別の絵。すぐ前と同じ人は避ける) ---- */
@@ -11052,7 +11054,8 @@ var WK1222=(function(){
   var g=geom(c),hd,sw,shh;
   if(A.k==='walk'){var w=BY[A.who];hd=w.hd;sw=w.w;shh=w.h}else{hd=A.hd||140;sw=A.w||150;shh=A.h||0}
   var fit=(A.k==='walk'?D.fit:D.fitfr)*(g.back?D.dk:1);   /* ふたりが後ろ姿の場面は D.back px 奥に立つ → 奥の人を手前のキングより大きく見せない(タスク237・253: 60〜150px 奥は 0.85倍まで) */
-  var z=Math.round(g.head*fit/hd*1000)/1000,W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
+  var z=Math.round(g.head*fit/hd*1000)/1000;if(A.k==='walk'&&!g.back&&g.h&&shh)z=Math.min(z,Math.floor(g.h*D.cap/shh*1000)/1000);   /* 全身の上限。h=正面のキングの表示の高さ */
+  var W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
   var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
   var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
   function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+W*.44+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
