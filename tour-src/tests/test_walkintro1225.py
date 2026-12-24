@@ -2,7 +2,7 @@
 """2026-12-25 キング実機(ドーハのスーク): 場面に入るとき、キングとルルが一瞬小さくなってから後ろ姿で大きくなる。
   A. 歩いて入る場面の設定(ART)全部で、歩きのコマと止まった直後の姿の頭の大きさがそろう(±3%)。キングとルルの両方。
   B. 後ろ姿の絵の読み込みが遅くても、歩き→正面→後ろ姿にならない(歩き→後ろ姿)。
-  使い方: python3 tour-src/tests/test_walksize1225.py"""
+  使い方: python3 tour-src/tests/test_walkintro1225.py"""
 import os, re, sys, time
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))

@@ -25,6 +25,6 @@
 ズーリッヒの桟橋・フランクフルトのゲーテ像・シドニーの浜2つの4設定は、止まる姿が正面(頭は一致。全身はキング140→124px・ルル101→92px=素材の座標)。
 
 ## テスト
-`tour-src/tests/test_walksize1225.py`。実機(Android)は未確認。
+`tour-src/tests/test_walkintro1225.py`。実機(Android)は未確認。
 
 参考にしたURL: なし。

@@ -1366,7 +1366,7 @@ function ARTframe(S,A0,dt){
  /* 2026-12-25: 後ろ姿になるかは歩いているあいだに分かるようにする(歩きの大きさを止まった姿に合わせる)。向きの決まりは変えていない */
  var wbE=null;if(!wf253&&ARTKHEAD[cast+'-king-idle']&&((cf.booths&&speaker&&!speaker.ghost)||(cf.vbubble&&speaker)||(cf.npc&&sk&&(spr||(speaker&&!speaker.ghost&&speaker.m&&speaker.m[0]))))){var P2=cf.npcP&&cf.npcP[sk];if(sd254||cf.booths||cf.vbubble||(cf.npc&&cf.npc.clip)||(P2&&P2.by!=null&&P2.by<B-60)){var bk=artImg('npc/'+TKG+'.png'),bl=artImg('npc/'+TLU+'.png');if(artOKimg(bk)&&artOKimg(bl)&&artOKimg(im['king-idle'])){var ki1=im['king-idle'],kb=Math.round((cf.kh||ki1.naturalHeight)*(ARTKHEAD[cast+'-king-idle']/ki1.naturalHeight)/(ARTKHEAD[TKG]/bk.naturalHeight));wbE={k:bk,l:bl,kh:kb,lh:Math.round(kb*bl.naturalHeight/bk.naturalHeight)}}}}
  var wb253=walking?null:wbE;
- /* 2026-12-25: 歩きのコマの表示の高さは、止まった姿と頭の大きさが同じになるように決める(素材の高さのまま出すと、キングの頭が約27%小さかった)。場面ごとの walkH と big2 の 280 はもう使わない。足もと・速さ・距離・向きは同じ。恒常テスト test_walksize1225.py */
+ /* 2026-12-25: 歩きのコマの表示の高さは、止まった姿と頭の大きさが同じになるように決める(素材の高さのまま出すと、キングの頭が約27%小さかった)。場面ごとの walkH と big2 の 280 はもう使わない。足もと・速さ・距離・向きは同じ。恒常テスト test_walkintro1225.py */
  var iK=im['king-idle'],iL=im['lulu-idle'],kHd=ARTKHEAD[cast+'-king-idle']*(cf.kh||iK.naturalHeight)/iK.naturalHeight,lHd=wbE?ARTLHEAD[TLU]*wbE.lh/wbE.l.naturalHeight:ARTLHEAD[cast+'-lulu-idle']*(cf.lh||iL.naturalHeight)/iL.naturalHeight;
  /* 並ぶ人・歩く人: 小さく上下にゆれる(ふたりより小さく、ゆっくり。人ごとに周期をずらす)。歩く人は少し速く */
  (cf.people||[]).forEach(function(q,qi){L.push({by:q.by,f:function(){artPeople([q],exi)}})});
