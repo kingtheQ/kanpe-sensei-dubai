@@ -4,7 +4,8 @@
   A 表: 両券・全都市で、着いてから出発まで最大2泊／休養日(rest)が無い／開く日には必ず場所がある／区間の日と出発の場面の日が同じ／海の日(SPARTA)は滞在の次の日
   B 滞在の決まり: 両券・全14都市で、もう1日いる／次の国へ のどちらも、24時間は飛べない→次の朝に1回だけ聞く→3日目の朝は出発の日。それより長くいられない
   C oneworld は、同じ都市のスター券と、場所の開き方が1つも違わない(ナイロビ・ドーハ・ロヴァニエミ・ホノルル)
-  D 通し: 券を買う→羽田→ナイロビ→ドーハ→ロヴァニエミ／ホノルル→羽田→エンディングの入口。1回目のドーハは滞在にしない
+  D 通し: 券を買う→羽田→ナイロビ→ドーハ→ロヴァニエミ→(場面のない5都市を通り過ぎて)ホノルル→羽田→エンディングの入口。泊まる・泊まらない・24の時刻。1回目のドーハは滞在にしない
+  N まだ着いていない都市の地図の札(14都市×両券×旅の全部の段階)
   E 前からの oneworld の記録(4都市×旧30日×朝昼夜待ち×進み具合=2,400通り)を開いても、今いる都市で続けられる。DAY・日の記録は減らない・アルバムの文は前のまま
   F スター券の記録(滞在の記録あり)は、開いて保存しても1か所も変わらない
   G 入口: 地図の 🌙/☀ のボタンは無い。夜・朝の途中で閉じ損ねても、次に押したら続きから進む(両券)
@@ -24,13 +25,14 @@ def run(a):
     if r.returncode: raise SystemExit('node の実行に失敗: ' + r.stderr[-900:])
     return json.loads(r.stdout.strip().splitlines()[-1])
 OW4 = ['NBO', 'DOH', 'RVN', 'HNL']
-with ThreadPoolExecutor(3) as ex:
+with ThreadPoolExecutor(4) as ex:
+    fl = [ex.submit(run, 'laps:' + ','.join(str(h) for h in range(k, 24, 4))) for k in range(4)]   # 1日のどの時刻に始めても
     fm = ex.submit(run, 'main'); fs = ex.submit(run, 'star'); fg = {c: ex.submit(run, 'migr:' + c) for c in OW4}
     M, ST, G = fm.result(), fs.result(), {c: f.result() for c, f in fg.items()}
 TB = M['tables']; ROWS, LEGS, ARR, DEP = TB['ROWS'], TB['LEGS'], TB['ARR'], TB['DEP']
 
 # ---- A 表 ----
-ok(M['transit'] == {'ow': ['DOH', 'HEL', 'LIM', 'DFW'], 'star': ['AKL']}, 'A0 乗り継ぎ(滞在にしない): oneworld は1回目のドーハ・ヘルシンキ・2回目のリマ・ダラス、スターはオークランド', M['transit'])
+ok(M['transit'] == {'ow': ['DOH', 'HEL', 'MAD', 'LIM', 'CUZ', 'LIM', 'MIA', 'DFW'], 'star': ['AKL']}, 'A0 乗り継ぎ(滞在にしない): oneworld は1回目のドーハ・ヘルシンキ・場面のない5都市(マドリード〜ダラス)、スターはオークランド', M['transit'])
 for tk in ('ow', 'star'):
     R, L = ROWS[tk], LEGS[tk]; tr = [i for i in range(len(L) - 1) if L[i + 1][3] - L[i][3] <= 1 and not any(r[1] == L[i][1] and r[2] != 'skip' and L[i][3] < r[0] <= L[i + 1][3] for r in R)]
     ok([r[0] for r in R] == list(range(1, len(R) + 1)), 'A1 %s: 表の日は1から順番(%d行)' % (tk, len(R)))
@@ -38,16 +40,16 @@ for tk in ('ow', 'star'):
     day = dict((g, r[0]) for r in R for g in r[5])
     st = [(L[i][1], max(L[i][3], day.get(ARR.get(L[i][1]), 0)), L[i + 1][3]) for i in range(len(L) - 1) if i not in tr]   # 羽田→ナイロビは夜の便なので、着いた日は到着の場面の日
     nights = dict((c, len([r for r in R if a < r[0] <= d and r[2] != 'skip'])) for c, a, d in st)
-    ok(all(1 <= v <= 2 for v in nights.values()) and len(nights) == {'ow': 8, 'star': 14}[tk], 'A3 %s: %d都市とも、着いてから出発まで最大2泊' % (tk, len(nights)), nights)
-    unmade = {'MAD', 'LIM', 'CUZ', 'MIA'}
-    empty = [r[:3] for r in R if not r[5] and r[2] not in ('skip', 'home') and r[1] not in unmade and r[0] != TB['SPARTA'][tk]]
+    ok(all(1 <= v <= 2 for v in nights.values()) and len(nights) == {'ow': 4, 'star': 14}[tk], 'A3 %s: %d都市とも、着いてから出発まで最大2泊' % (tk, len(nights)), nights)
+    empty = [r[:3] for r in R if not r[5] and r[2] not in ('skip', 'home') and r[0] != TB['SPARTA'][tk]]
     ok(not empty, 'A4 %s: 場所が全部閉じる日が無い(開く日には必ず場面がある)' % tk, empty)
-    ok(all(not r[5] for r in R if r[2] == 'skip') and (tk == 'star' or not any(r[2] == 'skip' for r in R)), 'A5 %s: 欠番の行には何も載っていない(oneworld に欠番は無い)' % tk)
+    ok(all(not r[5] for r in R if r[2] == 'skip') and (tk == 'star' or [r[0] for r in R if r[2] == 'skip'] == [9, 10, 11, 12, 13, 14]), 'A5 %s: 欠番の行には何も載っていない(oneworld の欠番は、通り過ぎる都市の6行だけ)' % tk)
     gs = [g for r in R for g in r[5]]; ok(len(gs) == len(set(gs)), 'A6 %s: 同じ場面のまとまりが2回載っていない' % tk)
     bad = [(l[0], l[3], day.get(DEP.get(l[0]))) for l in L if l[0] in DEP and DEP[l[0]] in day and not (l[0] == 'DOH' and l[1] == 'NBO') and day[DEP[l[0]]] != l[3]] + [(l[1], l[3], day.get(ARR.get(l[1]))) for i, l in enumerate(L) if l[1] in ARR and ARR[l[1]] in day and i not in tr and l[1] != 'NBO' and day[ARR[l[1]]] != l[3] and l[1] != 'SYD']
     ok(not bad, 'A7 %s: 券の区間の日と、出発・到着の場面の日が同じ' % tk, bad)
     ok(TB['rule'][tk] and R[TB['SPARTA'][tk] - 1][1] == 'HNL', 'A8 %s: 海の日(SPARTA)は、ホノルルに着いた次の日の★' % tk, TB['rule'])
-ok(len(ROWS['ow']) == 19 and [r[0] for r in ROWS['ow'] if 'hnd_ret' in r[5]] == [17], 'A9 oneworld の1周は、帰国が28日目→17日目')
+ok(len(ROWS['ow']) == 19 and [r[0] for r in ROWS['ow'] if 'hnd_ret' in r[5]] == [17], 'A9 oneworld の表の番号は動かしていない(帰国は17。前からの記録のため)')
+ok(all(l[1] in TB['IMPL'] or l[1] in ('HEL', 'MAD', 'LIM', 'CUZ', 'MIA', 'DFW', 'AKL') for tk in LEGS for l in LEGS[tk]), 'A12 場面のない空港は、通り過ぎる乗り継ぎだけ')
 ok(len(TB['map']) == 31 and all(b >= a for a, b in zip(TB['map'], TB['map'][1:])) and [ROWS['ow'][x - 1][1] for x in TB['map'][1:]] == ['HND', 'NBO', 'NBO', 'NBO', 'NBO', 'NBO', 'DOH', 'DOH', 'DOH', 'DOH', 'RVN', 'RVN', 'RVN', 'MAD', 'MAD', 'LIM', 'LIM', 'CUZ', 'CUZ', 'CUZ', 'CUZ', 'MIA', 'HNL', 'HNL', 'HNL', 'HNL', 'HNL', 'HND', 'HND', 'HND'], 'A10 旧30日→新19日の写し方は、都市が入れかわらない(旧10日目=ヘルシンキは、着いた日の6日目へ)', TB['map'])
 REQ = set(TB['REQ']); ok(REQ == set(TB['DEP']) == set(TB['HOTEL']) and not REQ & {'MAD', 'LIM', 'CUZ', 'MIA', 'DFW'}, 'A11 場面の無い都市(マドリード・リマ・クスコ・マイアミ・ダラス)は滞在の決まりに入れていない(2周目で場面と一緒に足す)', sorted(REQ))
 
@@ -63,27 +65,52 @@ for (tk, c, a), r in S.items():
         ok(c1 and r['n'] == 2 and r['day'] == 2 and last[2:4] == [2, 2] and r['days'] == 2, nm + ': もう1日いても、3日目の朝で止まる(何日あけても増えない)', (r['n'], r['day'], last))
         ok(r['fly3'] == (not dead) and r['open3'] == 0 and (r['dep3'] == 1) == (not dead) and last[4] == (not dead), nm + ': 3日目は出発の日。出発は最後まで終えられる', r)
         ok('o' in last[1], nm + ': 出発の日にも、入れる場所がある', last[1])
-ok([c for (tk, c, a), r in S.items() if r['dead'] and a == 'go'] == ['RVN'] and S[('ow', 'RVN', 'stay')]['to'] == 'MAD' and 'L' not in S[('ow', 'RVN', 'stay')]['st'][-1][1], 'B9 oneworld のロヴァニエミは次(マドリード)にまだ場面がないので、3日目も街を閉じない(行き場をなくさない)', S[('ow', 'RVN', 'stay')]['st'][-1])
+ok(not any(r['dead'] for r in S.values()) and S[('ow', 'RVN', 'stay')]['to'] == 'HNL', 'B9 行き先に場面がなくて止まる都市は、もう無い(oneworld のロヴァニエミの次はホノルル)', [k for k, r in S.items() if r['dead']])
+ok(any('Rovaniemi. Today we fly to Honolulu.' in x and 'Madrid · Lima · Cusco · Miami · Dallas · Honolulu' in x for x in S[('ow', 'RVN', 'stay')]['day3']), 'B10 ロヴァニエミの出発の朝: 通り過ぎる5都市とホノルルを1行で出す', S[('ow', 'RVN', 'stay')]['day3'])
+# 2026-12-24 キングの依頼「都市を出る飛行機だけ翌日まで待たせる」: 着いた日に街を全部終えたとき、鍵なのは 出発の組だけ(と、次の朝の朝食)。街・店・寄り道は待たせない
+CP = {}
+for c, o in M['spots'].items(): CP[c] = o
+for (tk, c, a), r in S.items():
+    if a != 'stay': continue
+    lk = [i for i, k in zip(CP[c]['ids'], re.findall(r'[oL]g?', r['st'][2][1])) if k[0] == 'L']
+    ok(r['st'][1][4] is False and set(lk) <= set(CP[c]['dep']) | set(CP[c]['morn']) and not r['early'] and r['st'][2][6] is True and (r['fly2'] or r['dead'] or a == 'stay') and r['st'][3][5] is True, 'B11 %s %s: 着いた日は飛行機だけが待つ(ほかは全部入れる)・24時間たてば飛べる' % (tk, c), (lk, r['st'][2], r['st'][3]))
 for c in OW4:
     for a in ('stay', 'go'):
         x, y = S[('ow', c, a)]['st'], S[('star', c, a)]['st']
-        k = 5 if c == 'RVN' else 99
-        ok(x[:k] == y[:k], 'C %s(%s): 場所の開き方・日・出発できるかが、スター券とまったく同じ' % (c, a), [(p, q) for p, q in zip(x, y) if p != q][:2])
+        ok(x == y, 'C %s(%s): 場所の開き方・日・出発できるかが、スター券とまったく同じ' % (c, a), [(p, q) for p, q in zip(x, y) if p != q][:2])
+
+# ---- N まだ着いていない都市の地図の札(2026-12-24 キングの決定) ----
+AP = TB['AIRP']; NY = M['ny']
+for tk in ('ow', 'star'):
+    L = [l[1] for l in LEGS[tk]]; bad = []
+    tr = {i for i in range(len(L) - 1) if L[i] in ('AKL', 'HEL') or (tk == 'ow' and (i == 0 or 5 <= i <= 10))}
+    for nl in range(len(L) + 1):
+        here, got = NY['%s%d' % (tk, nl)]; been = {L[i] for i in range(nl) if i not in tr}
+        for c, v in got.items():
+            want = '' if c == here or c in been else AP[here]['n']
+            if v != want: bad.append((nl, here, c, v, want))
+    ok(not bad and len(NY['%s0' % tk][1]) == 14, 'N1 %s: 14都市×旅の%d段階で、着いていない都市にだけ札が出る(いまいる都市の名前つき)' % (tk, len(L) + 1), bad[:6])
+ok(NY['none'] == '' and NY['chk'] == '', 'N2 旅の外・点検モードでは出ない', (NY['none'], NY['chk']))
 
 # ---- D 通し ----
 WANT = {'stay': [2, 4, 4, 6, 6, 8], 'go': [2, 3, 3, 4, 4, 5]}
 for l in M['laps']:
-    ok(not l['bad'] and not l['loop'] and not l['err'], 'D1 oneworld 通し(%s): ナイロビ→ドーハ→ロヴァニエミ、ホノルル→羽田まで詰まらない・1回目のドーハには降りない' % l['ans'], (l['bad'], l['err']))
+    ok(not l['bad'] and not l['loop'] and not l['err'], 'D1 oneworld 通し(%s): 羽田→ナイロビ→ドーハ→ロヴァニエミ→ホノルル→羽田まで、記録を手で直さずに1周できる・1回目のドーハと場面のない5都市には降りない' % l['ans'], (l['bad'], l['err']))
     ok([x[2] for x in l['log'][1:7]] == WANT[l['ans']], 'D2 通し(%s): DAY は 着いた日・出発の日で %s(DAY 1→2 は羽田→ナイロビ)' % (l['ans'], WANT[l['ans']]), l['log'])
     ok(l['home'] and l['home']['en'].startswith(('One month', 'Home.')) and any('Tokyo. Welcome back.' in x for x in l['last']), 'D3 通し(%s): 帰国の朝→エンディングの入口' % l['ans'], (l['home'], l['last']))
+    v = l['rvn']; ok(v['next'] == 'HNL' and v['via'] == ['MAD', 'LIM', 'CUZ', 'MIA', 'DFW'] and v['passed'] == ['MAD', 'LIM', 'CUZ', 'LIM', 'MIA', 'DFW'] and v['from'] == 'RVN' and v['landed'] == 12 and v['hnl'] == ['day', 'HNL', 0] and l['all'], 'D6 通し(%s): ロヴァニエミから1回でホノルルへ(7区間)・滞在は着いた日から始まる・券は13枚とも使い切る' % l['ans'], v)
+    ok(l['end'][0] in {'stay': (10, 11), 'go': (6, 7)}[l['ans']], 'D7 通し(%s): 羽田に帰った日は DAY %d か %d(日付変更線をまたぐので、ホノルルを出る時刻で1日ちがう)' % ((l['ans'],) + {'stay': (10, 11), 'go': (6, 7)}[l['ans']]), l['end'])
     ok(l['log'][0] == ['ticket', 1, 1, 1] and all(d[1] <= 17 for d in l['days']) and len(l['album']) == len(l['days']) - 1 and 'Another day on the road.' not in l['album'], 'D4 通し(%s): どの日にもアルバムの1文がある' % l['ans'], l['album'])
     ok(not any('middle of the night' in x for x in l['album']), 'D5 通し(%s): 朝に着く oneworld のナイロビで「真夜中に着いた」と言わない' % l['ans'])
 
+LH = [l for f in fl for l in f.result()]; x = [(l['h'], l['ans'], l['bad'], l['err'], l['end'], bool(l['home'])) for l in LH if l['bad'] or l['loop'] or l['err'] or not l['all'] or not l['home'] or l['end'][0] not in (10, 11, 6, 7)]
+ok(len(LH) == 48 and not x, 'D8 通し: 1日の24の時刻のどこから始めても、泊まる・泊まらないの両方で羽田まで1周できる(48通り)', x[:4])
 # ---- E F ----
 for c, r in G.items(): ok(r['n'] == 600 and not r['bad'], 'E1 前からの記録 %s: %d 通りとも、開いてすぐ入れる場所があり、街→出発→次の便まで続けられる' % (c, r['n']), r['bad'][:6])
 g = G['NBO']; t = g['transit']
 ok(g['album'][3] == 'A slow day in Nairobi. We rested, and it was good.' and g['album'][7] == 'We left Doha for Helsinki.' and g['tds'][:5] == [[1, 1], [2, 2], [3, 3], [3, 4], [3, 5]], 'E2 前に遊んだ日のアルバムの文は変わらない(旧の番号を覚えている)', g['album'])
 ok(not t['stay'] and not t['c'] and t['here'] == 'DOH' and t['next'] == 'NBO' and t['fly'] and t['after'] == [2, 'day', 'NBO', True], 'E3 乗り継ぎのドーハ(1回目)で止まっていた記録: 滞在は始まらず、ナイロビへ飛べる', t)
+ok(len(g['wait9']) == 48 and all(x[3] and x[4] == 'HNL' and x[5:7] == [8, 'day'] and x[7] for x in g['wait9']), 'E6 場面のない都市の前で待っていた記録 48 通り: そのままホノルルへ飛べて、着いた日から始まる', [x for x in g['wait9'] if not (x[3] and x[4] == 'HNL' and x[5:7] == [8, 'day'] and x[7])][:5])
 ok(g['back'] == [17, 'day', 17] and g['backEnd'], 'E4 帰国の日の記録(旧28日目)は、新しい17日目として続く', (g['back'], g['backEnd']))
 ok(g['only'][0] == 1 and g['only'][2] == 'day' and g['only'][3] and g['only'][4] > 6, 'E5 券だけの古い記録も、いる都市の滞在として始まる', g['only'])
 ok(ST['n'] > 3000 and not ST['nb'], 'F1 スター券の記録 %d 通りは、開いて保存しても1か所も変わらない(旧・休養日の番号でも)' % ST['n'], ST['bad'])
@@ -98,8 +125,8 @@ note = lambda r: [x for x in r['day2'] + r.get('day3', []) if 'NOTICE' in x]
 ok([len(note(S[('ow', c, 'stay')])) for c in OW4] == [1, 1, 0, 1] and all('NOTICE' in x and 'DAY 6' in x for c in OW4 for x in note(S[('ow', c, 'stay')])), 'H1 知らせは oneworld のナイロビ・ドーハ・ホノルルで、着いた次の日の朝に1回だけ')
 ok(not any(note(r) for (tk, _, _), r in S.items() if tk == 'star'), 'H2 スター券には知らせを足していない(今までどおり)')
 ok(all('Pick one photo' in ' '.join(S[(tk, 'NBO', 'stay')]['day2']) and 'The sea.' in ' '.join(S[(tk, 'HNL', 'stay')]['day2']) for tk in ('ow', 'star')), 'H3 「話さなくてよい1場面」は、両券とも着いた次の日の朝に残る(ナイロビ=写真・ホノルル=手紙と海)')
-let = lambda tk, c: re.findall(r'A LETTER FROM ([A-Z ]+?) (?:Hello|Dear|King)', ' '.join(S[(tk, c, 'stay')]['day2']))
-ok([let('ow', c) for c in OW4] == [['DOHA'], ['ROVANIEMI'], [], ['TOKYO']] and [let('star', c) for c in OW4] == [['DOHA'], ['ROVANIEMI'], ['ATHENS'], ['SYDNEY']], 'H4 手紙は、その券の次の寄港地から届く(oneworld のロヴァニエミの次はまだ場面がないので届かない)', [let('ow', c) for c in OW4])
+let = lambda tk, c: re.findall(r'A LETTER FROM ([A-Z ]+?) (?:Hello|Dear|King|Aloha)', ' '.join(S[(tk, c, 'stay')]['day2']))
+ok([let('ow', c) for c in OW4] == [['DOHA'], ['ROVANIEMI'], ['HONOLULU'], ['TOKYO']] and [let('star', c) for c in OW4] == [['DOHA'], ['ROVANIEMI'], ['ATHENS'], ['SYDNEY']], 'H4 手紙は、その券の次の寄港地から届く(oneworld のロヴァニエミの次はホノルル)', [let('ow', c) for c in OW4])
 
 # ---- L 台詞 ----
 def flat(d, v):   # 作ったページから、場面 v の台本を読む(* は外す)

@@ -587,9 +587,23 @@ var OM198=(function(){
   if(st.svg)st.svg.style.display='';if(st.wx)st.wx.hidden=false;if(st.fx)st.fx.hidden=!fx.k}
  function hide(){
   mapEl.classList.remove('om');
-  if(st.svg)st.svg.style.display='none';var e0=document.getElementById('omsay');if(e0)e0.classList.remove('on');if(st.wx)st.wx.hidden=true;if(st.fx)st.fx.hidden=true;fxStop();
+  if(st.svg)st.svg.style.display='none';var e0=document.getElementById('omsay');if(e0)e0.classList.remove('on');var e1=document.getElementById('omny');if(e1)e1.hidden=true;if(st.wx)st.wx.hidden=true;if(st.fx)st.fx.hidden=true;fxStop();
   var cv=document.getElementById('mapbg');if(cv)cv.style.display='';
   var ps=document.getElementById('paths');if(ps)ps.style.display=''}
+ /* 2026-12-24(キング決定): まだ着いていない都市の地図(全部鍵)の上に、その都市の名前の札を出す。下の行は、いまいる都市。押せない(下の場所がそのまま押せる)。
+    置き場所は、場所の丸と名前の札に重ならない所を上から探す。題の「◯◯に到着」も、着くまでは都市の名前だけにする */
+ function nyPlate(){
+  var m=st.m,p=document.getElementById('omny'),now='';
+  try{now=m&&!chk()&&typeof TRIP!=='undefined'&&TRIP.notYet1224?TRIP.notYet1224(m.k):''}catch(e){now=''}
+  if(!now||G.view!=='map'){if(p)p.hidden=true;return}
+  if(!p){p=document.createElement('div');p.id='omny';p.appendChild(document.createElement('b'));p.appendChild(document.createElement('span'));mapEl.appendChild(p)}
+  p.hidden=false;p.setAttribute('data-city',m.k);p.firstChild.textContent=m.city;p.lastChild.textContent='✈ いまは '+now;
+  var h=document.querySelector('#mapView .mapbar h1');if(h&&/に到着/.test(h.textContent))h.innerHTML=h.innerHTML.replace(/^[^<]*に到着/,m.city);
+  var M=mapEl.getBoundingClientRect(),w=p.offsetWidth,ht=p.offsetHeight,wr=st.wx?st.wx.getBoundingClientRect():null,bx=[],best=null;
+  [].forEach.call(st.svg.querySelectorAll('.om-disc,.om-lock,.om-plate'),function(e){var r=e.getBoundingClientRect();if(r.width)bx.push([r.left-M.left-3,r.top-M.top-3,r.right-M.left+3,r.bottom-M.top+3])});
+  var y0=wr&&wr.height?wr.bottom-M.top+8:46;
+  for(var y=y0;y+ht<=M.height-8;y+=12)[.5,0,1].forEach(function(a,i){var x=8+(M.width-w-16)*a,c=i*2+(y-y0)*.05;bx.forEach(function(b){c+=ov([x,y,x+w,y+ht],b)});if(!best||c<best.c)best={x:x,y:y,c:c}});
+  if(best){p.style.left=best.x.toFixed(0)+'px';p.style.top=best.y.toFixed(0)+'px'}}
  function render(force){
   if(!on()){hide();return false}
   if(st.retM&&G.view==='map'&&!st.walking&&brMode(MODE)&&MODE!==st.retM&&mapOf(st.retM)===mapOf(MODE)){var rm=st.retM;st.retM=null;try{setMode(rm)}catch(e){}return true}   /* 寄り道から戻った: 元の MODE へ(setMode が地図を描きなおす) */
@@ -605,7 +619,7 @@ var OM198=(function(){
     if(q0<0)for(j0=st.spots.length-1;j0>=0;j0--)if(S0.a[j0].done&&!S0.a[j0].br&&!(dg0[TRIP.PLACEGRP[st.spots[j0].id]]&&!dd0)){q0=j0;break}
     var m0=q0>=0?st.spots[q0].m:null;if(m0&&m0!==MODE&&MODES[m0]&&mapOf(m0)===mapOf(MODE)&&!lockedMode(m0)){setMode(m0);return true}}}catch(e){}}
   paint();if(!st.walking)stand(st.pos);
-  if(prevM!==st.m||!st.wx.firstChild)weather();else{night();wxFx()}   /* 1213: 地図を組み直したとき(色の四角は作り直し)・場面から戻ったとき(つぶを動かし直す) */
+  if(prevM!==st.m||!st.wx.firstChild)weather();else{night();wxFx()}nyPlate();   /* 1213: 地図を組み直したとき(色の四角は作り直し)・場面から戻ったとき(つぶを動かし直す) */
   return true}
 
  var _sv=startVid;startVid=function(pl,vid){try{if(pl&&pl.id&&vid)SEL[pl.id]=vid}catch(e){}return _sv.apply(this,arguments)};   /* 乗り場で選んだ場面を覚える(rideFor) */

@@ -41,13 +41,20 @@
 - キングの決まり（依頼書）：縦縮小・コード縮小はしない／人物の高さはもらったPNGが正／頭身がわずかに外れた人は勝手に直さず、実機でキングが判定。
 - おちゃの作り直し待ち：`art-fix-list-v1.md` の people1224-a〜f（キングが足した l_tower・s_walker・n_bridge を含む）。実機（Android）未確認。
 
+## 今回（12/24・oneworld を1周できるように）
+- 報告書：`docs/pm/deliverables/owlap1224-report-v1.md`。画面は `owlap1224-shots/`。
+- 決まったこと（2026-12-24 キング）：「1周できるようにする」。場面のない5都市（マドリード・リマ・クスコ・マイアミ・ダラス）は通り過ぎるだけ。
+- 作り：`trip.js` の `LEGS.ow`（ロヴァニエミ→ホノルルの7区間を同じ日に）・`ROWS.ow`（9〜14は欠番）・`via`・`viaNext`・`flownFrom`・`tearMany`、`pocketmap.js` の `viaFly`、`world/index.html` の `NEI`・`nextSoon`・`fly2`。
+- 同じ枝で：空港の寄り道5か所の名前（`apt_*.py`）／着いていない都市の札（`onemap.js` の `nyPlate`）／main の CI の16番目がときどき落ちていた `test_doha023.py` の直し（ページの移動が2回続く所で、1回目の直後に記録を読んでいた）。
+- 残り：実機（Android）未確認。
+
 ## 今回（12/24・oneworld 券の日程をスター券と同じ「1都市 最大2日」に）
 - 報告書：`docs/pm/deliverables/owstay1224-report-v1.md`（1周の日数・知らせと場面の行き先・捨てた文・台本の表・直したテスト）。画面は `owstay1224-shots/`。
 - 決まったこと（2026-12-24 キング）：oneworld もスター券と同じ滞在の決まり。休養日は廃止。🌙アイコンだけの出口はなくす。スター券の記録は変えない。
 - 決まりは `docs/rules.md` 3.5。`trip.js` の `ROWS.ow`（19日）・`LEGS.ow`・`NOTICES`・`CALM210`・`SPARTA`・`deadEnd`・`dayCatch`。前からの oneworld の記録は `OWTD1224`・`owShift1224`・`owEnsure1224` で新しい表へ写す（印 `ow2`。DAY は下げない。アルバムの1文は旧表 `MEM.ow0` のまま）。
 - 今朝の `owLock`・`owCatch`・`dayGate`・`dayGo`・`#omday`・`restToday` はなくした。
 - 道具：`tests/owstay1224_harness.js`（表・滞在・1周の通し・記録の移し替えをブラウザなしで全部動かす）。
-- 残り：実機（Android）未確認。oneworld はロヴァニエミの次（マドリード）の場面がないので、まだ1周を遊び切れない（案あり・判断待ち）。
+- 残り：実機（Android）未確認。1周を遊び切れない件は、下の「oneworld を1周できるように」で直した。
 - 参考にしたURL：なし。
 
 ## 今回（12/24・地図の鍵と日の進み＝いまいる都市で詰まらない）

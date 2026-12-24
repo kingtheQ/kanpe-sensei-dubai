@@ -8,7 +8,7 @@ from apt_kit import Kit
 K = Kit('fra')
 
 PLACES = [
-    dict(id='fraapt1', name='空港の駅と電車', ico='🚆', side='arr', parent='finfo', x=14, y=48, anchor='フランクフルト空港',
+    dict(id='fraapt1', name='空港の駅とホール', ico='🚆', side='arr', parent='finfo', x=14, y=48, anchor='フランクフルト空港',
          tip=['駅がふたつ・SkyLine・eSIM', '空港のサービスと、街への行き方'],
          v=['fra_x_apt_stations', 'fra_x_apt_skyline', 'fra_x_apt_esim']),
     dict(id='fraapt2', name='ホームの変更', ico='⏰', side='dep', parent='ftrain', x=30, y=30, anchor='フランクフルト空港',

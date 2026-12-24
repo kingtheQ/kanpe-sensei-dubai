@@ -2356,10 +2356,11 @@ var TRIP=(function(){
  /* ---------- 券ごとの区間(会社は docs/world-tour-design.md の便の表。別切符は会社を書かない)。[出発,到着,会社,表の日,別切符] ---------- */
  var LEGS={
   /* 2026-12-24(キング決定「oneworld だけ1周まわるのに時間かかっちゃう」): スター券と同じ「1都市 最大2日」・休養日なしに組み直した。表の日の列は ROWS.ow と同じ番号(旧30行→19行。古い保存は clean() の owShift1224 が写す)。
+     owlap1224(キング「1周できるようにする」): 場面のない5都市(マドリード・リマ・クスコ・マイアミ・ダラス)は、降りずに通り過ぎる乗り継ぎ。ロヴァニエミを出た日のうちにホノルルへ着く。
      羽田→ドーハ→ナイロビの1回目のドーハは乗り継ぎ(滞在にしない)。ドーハの滞在は2回目(ナイロビのあと)だけ */
   ow:[['HND','DOH','Qatar Airways',1],['DOH','NBO','Qatar Airways',2],['NBO','DOH','Qatar Airways',4],['DOH','HEL','Qatar Airways',6],
-      ['HEL','RVN','Finnair',6],['RVN','MAD','Iberia',8],['MAD','LIM','Iberia',10],['LIM','CUZ','',11,1],['CUZ','LIM','',13,1],
-      ['LIM','MIA','American Airlines',13],['MIA','DFW','American Airlines',14],['DFW','HNL','American Airlines',14],['HNL','HND','Japan Airlines',16]],
+      ['HEL','RVN','Finnair',6],['RVN','MAD','Iberia',8],['MAD','LIM','Iberia',8],['LIM','CUZ','',8,1],['CUZ','LIM','',8,1],
+      ['LIM','MIA','American Airlines',8],['MIA','DFW','American Airlines',8],['DFW','HNL','American Airlines',8],['HNL','HND','Japan Airlines',16]],
   /* 157: スター券の16区間(DECISIONS 2026-11-27 の正本ルート。グアムは1周目に入れない)。鉄道3区間(FCO→ZRH・ZRH→FRA・FRA→LON)は世界一周券の区間(別切符ではない)で、会社の欄は鉄道会社。
      オークランド(AKL)は乗り継ぎだけ: HNL→AKL と AKL→SYD を続けた日にして、世界マップの1回の移動でシドニーまで飛ぶ(chain) */
   /* 187: DAY 5 を2日に分けた(5=ナイロビの空港・6=出発とドーハ到着)ので、ナイロビ→ドーハ以降の表の日が1日ずつ後ろへ(旧→新: 5→6・7→8・10→11・12→13・13→14・14→15・15→16・17→18・18→19・20→21・23→24・24→25・25→26・26→27・27→28) */
@@ -2371,10 +2372,11 @@ var TRIP=(function(){
     [表の日, 朝にいる空港, 種類(air/move/city/home/skip), 山(0なし 1☆ 2★), 英語のひとこと, [載せる場面のまとまり]]
     場面のまとまり(GROUPS)が空の日は、まだ作っていない日。
     2026-12-24(キング決定): 両方の券とも「1都市 最大2日」(着いた日＋次の日。その翌朝は出発の日)。休養日(rest)は廃止した。場所が全部閉じる日は、表に作らない。
-    skip = 欠番。スター券の表は、前からの記録の番号を1つも動かさないために、旧・休養日などの行を番号だけ残してある(開かない・通らない・日数に数えない)。 */
+    skip = 欠番。表は、前からの記録の番号を1つも動かさないために、旧・休養日などの行を番号だけ残してある(開かない・通らない・日数に数えない)。 */
  var ROWS={
-  /* oneworld(2026-12-24 組み直し): 羽田を出て17日目に帰る(前は28日目)。各都市は 着いた日(前の都市の出発の行に載る)→次の日→出発の日。
-     マドリード・リマ・クスコ・マイアミは表の上だけ(場面がまだない。滞在の決まり REQ210 にも入れない)。2周目で場面を作るときに、REQ210/DEP210/TZ210/HOTEL210 へ足す前提 */
+  /* oneworld(2026-12-24 組み直し): 表の番号17の日に帰る(前は28)。9〜14は欠番なので、実際に遊ぶ日数は、どの都市にも「もう1日」いて DAY 10 か 11、すぐ出発で DAY 6 か 7 に帰国。各都市は 着いた日(前の都市の出発の行に載る)→次の日→出発の日。
+     マドリード・リマ・クスコ・マイアミ・ダラスは通り過ぎるだけ(場面がまだない)。前からの記録の番号を動かさないため、その日の行は欠番(skip)で残す。
+     2周目で場面を作るときは、skip を戻し、LEGS.ow の日を割り直し、IMPL/REQ210/DEP210/TZ210/HOTEL210 へ足す前提 */
   ow:[[1,'HND','air',1,'Tokyo. Today our trip begins.',['hnd','hnd_dep']],
    [2,'NBO','move',1,'Nairobi. We landed in Kenya.',['nbo_arr']],
    [3,'NBO','city',2,"Nairobi. Let's go on a safari.",['nbo_market','nbo_safari','nbo_air']],
@@ -2382,10 +2384,10 @@ var TRIP=(function(){
    [5,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
    [6,'DOH','air',1,'Doha. Our flight to Helsinki is today.',['doh_dep','rvn_arr']],   /* ヘルシンキは乗り継ぎだけ。同じ日にロヴァニエミへ着く */
    [7,'RVN','city',2,'Lapland. Santa, and reindeer.',['rvn_stay','rvn_night']],
-   [8,'RVN','air',0,'Rovaniemi. Madrid is next.',['rvn_dep']],
-   [9,'MAD','city',1,'Madrid. Art and a long lunch.',[]],[10,'MAD','move',0,'Madrid. A very long flight today.',[]],
-   [11,'LIM','air',1,'Lima. We go up into the mountains.',[]],[12,'CUZ','city',2,'Machu Picchu. We are really here.',[]],
-   [13,'CUZ','move',0,'Cusco. A long way to Miami today.',[]],[14,'MIA','move',1,'Miami. Three airports in one day.',['hnl_arr']],
+   [8,'RVN','air',1,'Rovaniemi. A very long way to Hawaii today.',['rvn_dep','hnl_arr']],   /* 5都市を通り過ぎて、同じ日にホノルルへ着く */
+   [9,'MAD','skip',1,'Madrid. Art and a long lunch.',[]],[10,'MAD','skip',0,'Madrid. A very long flight today.',[]],
+   [11,'LIM','skip',1,'Lima. We go up into the mountains.',[]],[12,'CUZ','skip',2,'Machu Picchu. We are really here.',[]],
+   [13,'CUZ','skip',0,'Cusco. A long way to Miami today.',[]],[14,'MIA','skip',1,'Miami. Three airports in one day.',[]],
    [15,'HNL','city',2,'Honolulu. A day by the sea.',['hnl_city']],[16,'HNL','air',2,'Honolulu. We are going home.',['hnl_dep']],
    [17,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],[18,'HND','home',0,'Home. The receipts are on the table.',[]],[19,'HND','home',2,'One month later.',[]]],
   /* 157: スター券の30日の表(正本ルートの順。各都市の 到着・街・出発 を最低1回ずつ。出発の日に次の都市の到着を載せる=ow の6日目と同じ型) */
@@ -2631,6 +2633,7 @@ var TRIP=(function(){
   ['l212','u212'].forEach(function(k){if(r[k]&&typeof r[k]==='object'){var o={},x;for(x in r[k])if(has(TZ210,x)&&r[k][x])o[x]=1;s[k]=o}});   /* 212: 手紙を読んだ都市・上達の一言を聞いた都市 */
   if(s.tk==='star'&&s.rev<REV)shift187(s);
   if(s.tk==='ow'&&!s.ow2)owShift1224(s);
+  if(s.tk==='ow'&&s.td>8&&s.td<15){s.td=8;if(s.ph==='wait')s.ph='morning'}   /* owlap1224: 欠番(マドリード〜マイアミ)で待っていた記録は、ロヴァニエミを出てホノルルへ着く日へ */
   s.rev=REV;
   return s}
  function load(){try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');st=clean(raw);stayEnsure();if(raw&&typeof raw==='object'&&(!(raw.rev>=REV)||(st.tk==='ow'&&!raw.ow2))&&st.tk){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e2){}}}catch(e){st=blank()}return st}   /* 187: 版が古い保存は、写したあとすぐ書き戻す */
@@ -2666,6 +2669,17 @@ var TRIP=(function(){
  function inTransit(){var i=lastLeg();return i>=0&&transit(i)}
  /* 次の寄港地(乗り継ぎは飛ばす)の3文字コード。もう区間がなければ '' */
  function nextStop(){var i=firstOpen(),L=S().legs;if(i<0)return '';while(i<L.length-1&&transit(i))i++;return L[i].to}
+ /* 2026-12-24(キング決定): まだ着いていない都市の地図か。着いていなければ、いまいる都市の名前(地図の上の札が使う)。着いた・もう出た・旅の外・点検モードは ''。
+    通り過ぎただけの都市(oneworld の1回目のドーハ)は「着いた」に数えない */
+ function notYet1224(apId){
+  try{var s=S(),c=codeOf(apId),i;if(!c||c==='HND'||!s.tk||!exists()||(typeof window!=='undefined'&&window.__CHK)||here()===c)return '';
+   for(i=0;i<s.legs.length;i++)if(s.legs[i].l&&s.legs[i].to===c&&!transit(i))return '';
+   return AIRP[here()].n}catch(e){return ''}}
+ /* いまの都市に着くまでに通り過ぎた空港(3文字コードの並び)と、その旅の出発地。世界マップの飛ぶ演出が使う */
+ function via(){var i=lastLeg(),o=[];while(i>0&&transit(i-1)){i--;o.unshift(S().legs[i].to)}return o}
+ function flownFrom(){var i=lastLeg();while(i>0&&transit(i-1))i--;return i<0?'':S().legs[i].fr}
+ /* これから飛ぶときに通り過ぎる空港(同じ名前は1回だけ) */
+ function viaNext(){var i=firstOpen(),L=S().legs,o=[];if(i<0)return o;while(i<L.length-1&&transit(i)){if(o.indexOf(L[i].to)<0)o.push(L[i].to);i++}return o}
  function landed(){var s=S(),n=0,i;for(i=0;i<s.legs.length;i++)if(s.legs[i].l)n++;return n}
  function total(){var s=S();return s.legs.length||13}
  function firstOpen(){var s=S(),i;for(i=0;i<s.legs.length;i++)if(!s.legs[i].l)return i;return -1}
@@ -2678,7 +2692,7 @@ var TRIP=(function(){
   for(j=i;j<s.legs.length;j++){
    out.push(j);if(s.legs[j].to===code&&!transit(j))return IMPL[code]?out:null;
    var nx=s.legs[j+1];if(!nx||nx.fr!==s.legs[j].to)return null;
-   var a=legInfo(j),b=legInfo(j+1);if(!a||!b||b.td-a.td>1||a.sep||b.sep)return null}
+   var a=legInfo(j),b=legInfo(j+1);if(!a||!b||b.td-a.td>1||((a.sep||b.sep)&&!transit(j)))return null}   /* 別切符の区間も、通り過ぎるだけの空港(リマ・クスコ)なら続けて飛ぶ */
   return null}
  /* 1日目の羽田の出発がまだか(券を買った・まだ羽田・出発の場面が終わっていない)。世界マップの「くうこうに もどる」(羽田)と、飛べるかの判定が使う */
  /* 28日目の羽田の日を遊んでいる最中か(059)。「羽田」タブと、世界マップの「くうこうに もどる」が使う */
@@ -2781,8 +2795,8 @@ var TRIP=(function(){
  var NIGHTLINE={
   star:{1:'We have our ticket. Our trip begins!',2:'We are really in Kenya!',3:'The giraffe looked at us.',4:'Tomorrow we go to the airport.',5:'The flight is late. We fly tomorrow!',6:'Kenya to Doha. What a long day!',7:'The old market smelled so good.',8:'Doha was warm. Now it is snowing!',9:'We met Santa and the reindeer.',10:'We waited, and the lights came.',11:'Goodbye, snow. Hello, Athens!',12:'We saw the old temple on the hill.',13:'Athens, then Rome. And gelato!',14:'We rode the train all day. Hello, Zurich!',15:'One more train. Now we are in Frankfurt.',16:'Two trains today. Hello, London!',17:'Tomorrow we fly to Lisbon.',18:'Lisbon was sweet. We ate so many tarts.',19:'We flew over the ocean. Hello, New York!',20:'The city lights never go out.',21:'Today we flew to Hawaii. Aloha!',22:'Tomorrow, a day by the sea.',23:'The sea heard our promise.',24:'Tonight, we cross the date line.',25:'We lost a day. But we found Sydney!',26:'Chicken rice, the Merlion, and karaoke!',27:'The airport in Bangkok was so long!',28:'Our last night. Home is next!',29:'Tokyo is quiet. We are home.'},
   ow:{1:'We have our ticket. Our trip begins!',2:'We are really in Kenya!',3:'The giraffe looked at us.',4:'Kenya to Doha. What a long day!',
-   5:'The old market smelled so good.',6:'Doha was warm. Now it is snowing!',7:'We waited, and the lights came.',8:'Goodbye, snow. Madrid is next.',
-   14:'Three airports in one day. Aloha, Hawaii!',15:'We said our promise to the sea.',16:'Goodbye, Hawaii. We are going home.',17:'Tokyo is quiet. We are home.'}};   /* 2026-12-24: 新しい表(19日)の番号に付け替え。3・5日目は性質のちがう場面があるので、写真の場面で言い分ける(NIGHTBG) */
+   5:'The old market smelled so good.',6:'Doha was warm. Now it is snowing!',7:'We waited, and the lights came.',8:'So many airports in one day. Aloha, Hawaii!',
+   15:'We said our promise to the sea.',16:'Goodbye, Hawaii. We are going home.',17:'Tokyo is quiet. We are home.'}};   /* 2026-12-24: 新しい表(19日)の番号に付け替え。3・5日目は性質のちがう場面があるので、写真の場面で言い分ける(NIGHTBG) */
  var NIGHTBG={star:{3:{marketK:'The market was full of colors.',safariK:'The giraffe looked at us.'},7:{cbreak:'We had breakfast by the sunny window.'}},ow:{3:{marketK:'The market was full of colors.',safariK:'The giraffe looked at us.'},5:{cbreak:'We had breakfast by the sunny window.'}}};
  var NIGHTCITY={NBO:NIGHTBG.star[3],DOH:NIGHTBG.star[7]};   /* 滞在の夜の言い分け(都市ごと。両方の券で同じ) */
  function nightLine(tk,td,ph){
@@ -3260,8 +3274,8 @@ var TRIP=(function(){
    j:'サワディー、キング、ルル！\n今日は、川のボートが大いそがし。\nわたしのパッタイが待っているよ。\n辛くする？ひかえめにする？来たら教えてね！',jf:'パッタイの屋台より'},
   BKK:{c:'Tokyo',f:'the ticket counter at Haneda Airport',t:'Dear King and Lulu,\nTokyo is quiet tonight.\nYour long trip is almost over.\nPlease bring your photos. We want to hear everything.',
    j:'キングとルルへ\n今夜の東京は、静かです。\n長い旅も、もうすぐおしまいですね。\n写真を持ってきてください。ぜんぶ聞かせてね。',jf:'羽田空港のきっぷの窓口より'}};
- /* 2026-12-24: 手紙は「次の寄港地から」届く。oneworld は次の都市がちがう所だけ付け替える: ホノルルの次は羽田(東京の手紙を使う)・ロヴァニエミの次はマドリード(まだ手紙がないので届かない) */
- var L212OW={HNL:'BKK',RVN:''};
+ /* 2026-12-24: 手紙は「次の寄港地から」届く。oneworld は次の都市がちがう所だけ付け替える: ホノルルの次は羽田(東京の手紙を使う)・ロヴァニエミの次はホノルル(5都市を通り過ぎる。スター券でニューヨークに届くのと同じ手紙) */
+ var L212OW={HNL:'BKK',RVN:'JFK'};
  function letterOf(code){if(S().tk==='ow'&&has(L212OW,code))return L212[L212OW[code]]||null;return has(L212,code)?L212[code]:null}
  var U212={
   NBO:{e:'Your English sounds so easy now. Well done, my friend!',j:'英語、すっかり楽そうになったね。よくやったね、友よ！'},
@@ -3372,7 +3386,15 @@ var TRIP=(function(){
   o.appendChild(E('div','trip-say','Have a nice flight.'));
   fx('tear');setTimeout(function(){a.classList.add('tp-shake');b.classList.add('tp-fall')},500);
   setTimeout(function(){o.close();if(cb)cb()},1900)}
- function tearAll(list,cb){var k=0;(function nx(){if(k>=list.length){if(cb)cb();return}tear(list[k++],nx)})()}
+ function tearAll(list,cb){if(list.length>2){tearMany(list,cb);return}var k=0;(function nx(){if(k>=list.length){if(cb)cb();return}tear(list[k++],nx)})()}
+ /* owlap1224: 3枚以上つづけてちぎるとき(oneworld のロヴァニエミ→ホノルルは7枚)。1枚ずつ待たせず、1つの画面で次々にちぎる。押すと先へ進む */
+ function tearMany(list,cb){
+  var end=false,k=0,o=overlay('',fin),box=E('div','trip-torn'),n=E('div','trip-sub');
+  function fin(){if(end)return;end=true;o.close();if(cb)cb()}
+  o.appendChild(n);o.appendChild(box);o.appendChild(E('div','trip-say','Have a nice flight.'));
+  (function nx(){if(end)return;if(k>=list.length){fin();return}
+   var a=passEl(list[k],'top'),b=passEl(list[k],'bot');box.textContent='';box.appendChild(a);box.appendChild(b);n.textContent=(++k)+' / '+list.length;fx('tear');
+   setTimeout(function(){a.classList.add('tp-shake');b.classList.add('tp-fall')},150);setTimeout(nx,k===list.length?1100:700)})()}
  /* ---- 券の束(つづり): 1枚目が表向き、ちぎれた控えは、日・写真・お金の1行つき ---- */
  function bundle(opts,cb){
   var s=sync();if(!s.tk){if(cb)cb();return}
@@ -3598,7 +3620,7 @@ var TRIP=(function(){
   var i=firstOpen(),li=i>=0?legInfo(i):null;if(c.n>=2&&li&&li.fr===c.code)s.td=li.td;
   s.ph='morning';save();syncUI()}
  function nextEn(){var c=nextStop();return c?AIRP[c].en:''}   /* 1224: 乗り継ぎは飛ばして、次の寄港地 */
- /* 次の寄港地に、まだ場面がないか(oneworld のロヴァニエミの次=マドリード)。世界マップは「もうすぐ」と出す。飛べないのに街を閉じると行き場がなくなるので、出発の日になっても街は開けておく */
+ /* 次の寄港地に、まだ場面がないか。いまはどちらの券にも無い(owlap1224 で、oneworld のマドリード〜ダラスは通り過ぎる形にした)。表に新しい都市を足したときのための守り。飛べないのに街を閉じると行き場がなくなるので、出発の日になっても街は開けておく */
  function deadEnd(){var c=nextStop();return !!c&&!IMPL[c]}
  function morLine(c){
   if(c.n>=2){var how=SREF&&SREF.c[c.code]&&SREF.c[c.code].how==='train'?'take the train':'fly',to=nextEn();if(deadEnd())return AIRP[c.code].en+'. '+to+' is next.';return AIRP[c.code].en+'. Today we '+how+(to?' to '+to:'')+'.'}
@@ -3610,7 +3632,7 @@ var TRIP=(function(){
   o.appendChild(E('div','trip-sun'));o.appendChild(E('div','trip-day','DAY '+s.day));o.appendChild(E('div','trip-sub',line));
   if(wb)o.appendChild(E('div','trip-lulu',WB210));
   var nt=c.n===1&&NOTICES[s.tk]&&NOTICES[s.tk][c.code];if(nt){var nb=E('div','trip-note');nb.appendChild(E('b','','NOTICE'));nb.appendChild(E('span','',nt));o.appendChild(nb)}   /* 1224: 旧・休養日の知らせ(oneworld)。着いた次の日の朝に1回だけ */
-  if(c.f){var i=firstOpen();if(i>=0)o.appendChild(passEl(i))}
+  if(c.f){var i=firstOpen();if(i>=0)o.appendChild(passEl(i));var vn=viaNext();if(vn.length>2)o.appendChild(E('div','trip-say',vn.map(function(x){return AIRP[x].en}).join(' · ')+' · '+nextEn()))}   /* 通り過ぎる空港が多いとき(ロヴァニエミ→ホノルル)だけ、道すじを1行 */
   o.appendChild(E('div','trip-hint','▶'));say('Day '+s.day+'. '+line+(wb?' '+WB210:''));fx('page');return true}
  /* 朝の1枚のあと(または、選ぶ前に閉じて開き直したとき) */
  function stayNext(cb){
@@ -3751,7 +3773,7 @@ var TRIP=(function(){
  var MEM={
   star:{2:'We landed in Kenya in the middle of the night.',3:'We went on safari, and the lion was asleep.',4:'A slow day in Nairobi. We picked our favorite photo.',5:'Our flight was late, so we waited at the airport.',6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'We left warm Doha and landed in snowy Lapland.',9:'We visited Santa and the reindeer.',10:'We waited for the northern lights.',11:'We said goodbye to Lapland and landed in Athens.',12:'From our hotel in Athens, we saw the old hill.',13:'We flew to Rome, and the gelato was happiness.',14:'We took the train north, and it left on time.',15:'In Frankfurt, we read the big board: time, place, platform.',16:"In London, everyone said, 'Next, please!'",17:'A rainy day in London. We made silly faces.',18:"Lisbon said, 'No hurry,' and we did not hurry.",19:'We crossed the ocean and told the truth at customs.',20:'New York was big, and everyone talked fast.',21:'We landed in Hawaii and bought a flower lei.',22:'Light rain, then sunshine. We read a letter from a friend.',23:'We said our promise to the sea.',24:'We crossed the date line, and a day went missing.',25:"We lost a day over the ocean, and Sydney said, 'No worries.'",26:'We sang karaoke in Singapore.',27:'We left Singapore and landed in Bangkok.',28:'Our last night in Bangkok: a boat, and pad thai.',29:'We gave the little wooden airplane back.'},
   ow:{2:'We landed in Kenya.',3:'We went on safari, and the lion was asleep.',4:'We said goodbye to Nairobi and hello to Doha.',5:'We walked through the old market in Doha.',
-   6:'We left warm Doha and landed in snowy Lapland.',7:'We visited Santa and the reindeer.',8:'We said goodbye to Lapland.',14:'We landed in Hawaii.',15:'We had a whole day by the sea.',16:'We left Hawaii, and home was next.',17:'We gave the little wooden airplane back.'},
+   6:'We left warm Doha and landed in snowy Lapland.',7:'We visited Santa and the reindeer.',8:'We left snowy Lapland and landed in Hawaii.',15:'We had a whole day by the sea.',16:'We left Hawaii, and home was next.',17:'We gave the little wooden airplane back.'},
   /* ow0 = 旧30日の表の文。この表で遊んだ日(days[].o)のアルバムだけが使う(前からの記録の文を変えないため) */
   ow0:{2:'We landed in Kenya.',3:'We went to the Maasai Market.',4:'We went on safari, and the lion was asleep.',5:'A slow day in Nairobi. We rested, and it was good.',
    6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'A slow, windy day in Doha. We rested.',
@@ -3774,7 +3796,7 @@ var TRIP=(function(){
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,ticket241:tk241,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
-  dayCatch:dayCatch,gone1224:gone1224,transit:transit,inTransit:inTransit,nextStop:nextStop,deadEnd:deadEnd,NOTICES:NOTICES,OWTD1224:OWTD1224,letterOf:letterOf,
+  dayCatch:dayCatch,gone1224:gone1224,transit:transit,inTransit:inTransit,nextStop:nextStop,via:via,viaNext:viaNext,notYet1224:notYet1224,flownFrom:flownFrom,deadEnd:deadEnd,NOTICES:NOTICES,OWTD1224:OWTD1224,letterOf:letterOf,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
@@ -11496,7 +11518,7 @@ var OM198=(function(){
  var CFG={"maps":[{"k":"newyork","hub":"nyhotel","img":"newyork-map-bg-v1.png","city":"ニューヨーク","wx":"newyork","modes":["arr","city","dep","opt","skate","apt","sch"],"spots":[{"id":"nyimmig","x":66,"y":43,"m":"arr"},{"id":"nybag","x":75,"y":48,"m":"arr"},{"id":"nycust","x":66,"y":53,"m":"arr"},{"id":"nytaxi","x":75,"y":58,"ride":"taxi","via":[[62,59.5]],"m":"arr"},{"id":"nycafe","x":18.5,"y":38.5,"m":"city"},{"id":"nyshop","x":14.5,"y":47,"via":[[25,43]],"m":"city"},{"id":"nyhotel","x":29,"y":32,"ride":"taxi","m":"city"},{"id":"nyboard","x":67,"y":64.8,"m":"dep"},{"id":"nyticket","x":75,"y":72,"m":"dep"},{"id":"nygate","x":66.2,"y":75.5,"m":"dep"},{"id":"nyarrinfo","x":74.5,"y":29.0,"branch":"nybag","m":"opt"},{"id":"nybway","x":36.0,"y":52.0,"branch":"nycafe","m":"opt"},{"id":"nygct","x":59.5,"y":31.0,"branch":"nycafe","m":"opt"},{"id":"nylib","x":44.0,"y":14.5,"branch":"nyhotel","m":"opt"},{"id":"nyliberty","x":18.0,"y":64.0,"branch":"nyshop","m":"opt"},{"id":"nybridge","x":26.0,"y":51.5,"branch":"nyshop","m":"opt"},{"id":"nypark","x":14.0,"y":17.0,"branch":"nyhotel","m":"opt"},{"id":"nygospel","x":28.5,"y":22.0,"branch":"nyhotel","m":"opt"},{"id":"nydepgrp","x":47.5,"y":61.0,"branch":"nygate","m":"opt"},{"id":"nyskate","x":39.0,"y":26.0,"branch":"nyhotel","m":"skate"},{"id":"nycschool","x":18.5,"y":32.4,"branch":"nycafe","m":"sch"},{"id":"nycapt1","x":24,"y":72,"via":[[45,68]],"branch":"nytaxi","m":"apt"}],"nm":{"x":702,"y":1560,"w":199,"h":39,"bg":"#a9cde0"},"ext":[[54,74]]}]};
  if(!CFG||!CFG.maps||!CFG.maps.length)return null;
  var NS='http://www.w3.org/2000/svg',IW=920,IH=1610;
- (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-lead{stroke:#6b4527;stroke-linecap:round}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n/* 2026-12-24(キング設計決定 2026-12-23): 鍵マーク=これから開く場所(絵は元の色のまま)／グレー・半透明(鍵マークなし)=終わって、もう入れない場所／ふつう=いま入れる場所 */\n#omap .om-spot.fin1222 .om-lock{display:none}\n#omap .om-spot.fin1222 .om-disc{fill:#dcdad4;stroke:#96938b;opacity:.62}\n#omap .om-spot.fin1222 .om-ico{filter:grayscale(1);opacity:.42}\n#omap .om-lbl.fin1222 .om-plate{fill:#dcdad4;stroke:#96938b;opacity:.62}\n#omap .om-lbl.fin1222 .om-txt{fill:#6f6c65;stroke:#e6e4df;opacity:.8}\n#omsay{position:absolute;z-index:7;max-width:72%;box-sizing:border-box;padding:6px 10px;background:#fffaf0;border:3px solid #3b2a1e;box-shadow:3px 3px 0 #3b2a1e55;font:800 15px/1.3 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}\n#omsay.on{opacity:1;transform:none}\n#omsay b{display:block;font-size:11px;line-height:1.2;color:#8e2219;letter-spacing:.04em}\n#omap .om-lbl{cursor:pointer}\n#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n/* タスク210: チップに都市の時刻(デジタル)と、出発できる時刻(24時間たつまで)。2段目は右寄せ。赤と緑は使わない */\n#omwx{display:grid;grid-template-columns:auto minmax(0,auto) auto;align-items:center;column-gap:5px;row-gap:2px}\n#omwx span{min-width:0}\n#omwx .omck{flex:none;margin-left:3px;padding:1px 6px;background:#10131f;color:#ffd23a;border-radius:2px;font:800 13px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}\n#omwx .omun{grid-column:1/-1;justify-self:end;text-align:right;font-style:normal;font-size:12px;line-height:1.3;color:#7a3a10}\n#omwx .omck[hidden],#omwx .omun[hidden]{display:none}\n/* 小さい画面: 天気の文は切らず、時刻と出発できる時刻を2段目に並べる */\n@media (max-width:359px){#omwx{display:flex;flex-wrap:wrap;width:calc(100% - 12px)}#omwx span{flex:1 0 calc(100% - 24px);font-size:12px}#omwx .omck{margin-left:0}#omwx .omun{flex:1 1 auto;margin-left:8px}}\n#omwx .omun.soon{animation:omsoon 1.2s steps(2) infinite}\n@keyframes omsoon{50%{opacity:.35}}\n/* 地図の夜と天気(2026-12-13): 夜の色づけ(背景・雲・道だけ)と、雨・雪のつぶの層。どちらも押せない(下のスポット・札がそのまま押せる) */\n#omap .om-tint,#omap .om-tint rect{pointer-events:none}\n#omfx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}\n#omfx[hidden]{display:none}\n#omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}\n/* 2026-12-16: 手紙の声の水晶玉ができたら、地図のルルも光る(body.spk-lulu は azvoice.js の SPK。光の色・明滅は合宿のルルと同じ spkLulu) */\nbody.spk-lulu #omap .om-lulu image{animation:spkLulu 1.6s ease-in-out infinite}\n";document.head.appendChild(c)})();
+ (function(){if(document.getElementById('omcss'))return;var c=document.createElement('style');c.id='omcss';c.textContent="/* ===== タスク198: 都市ごとの1枚の地図(道型UI)。onemap.js が #map の中に svg#omap と #omwx を置く ===== */\n#map.om{background:#ece0c2}\n#omap{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;-webkit-user-select:none;user-select:none;touch-action:manipulation}\n#omap image{image-rendering:pixelated}\n#omap .om-re{fill:none;stroke:#6b4527;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rb{fill:none;stroke:#fbf1d6;stroke-linecap:round;stroke-linejoin:round}\n#omap .om-rm{fill:none;stroke:#c9a46c;stroke-linecap:butt}\n#omap .om-seg.ride .om-rm{stroke:#e0b43a}\n#omap .om-seg.future{opacity:.6}\n#omap .om-seg.future .om-rb{stroke:#f4e9cc}\n#omap .om-spot{cursor:pointer;outline:none}\n#omap .om-disc{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-ico{font-family:\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif;pointer-events:none}\n#omap .om-plate{fill:#fbf1d6;stroke:#6b4527}\n#omap .om-lead{stroke:#6b4527;stroke-linecap:round}\n#omap .om-txt{font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;font-weight:800;fill:#2a1d12;paint-order:stroke;stroke:#fbf1d6;stroke-linejoin:round}\n#omap .om-lock{display:none}\n#omap .om-spot.lock .om-lock{display:inline}\n/* 2026-12-24(キング設計決定 2026-12-23): 鍵マーク=これから開く場所(絵は元の色のまま)／グレー・半透明(鍵マークなし)=終わって、もう入れない場所／ふつう=いま入れる場所 */\n#omap .om-spot.fin1222 .om-lock{display:none}\n#omap .om-spot.fin1222 .om-disc{fill:#dcdad4;stroke:#96938b;opacity:.62}\n#omap .om-spot.fin1222 .om-ico{filter:grayscale(1);opacity:.42}\n#omap .om-lbl.fin1222 .om-plate{fill:#dcdad4;stroke:#96938b;opacity:.62}\n#omap .om-lbl.fin1222 .om-txt{fill:#6f6c65;stroke:#e6e4df;opacity:.8}\n#omsay{position:absolute;z-index:7;max-width:72%;box-sizing:border-box;padding:6px 10px;background:#fffaf0;border:3px solid #3b2a1e;box-shadow:3px 3px 0 #3b2a1e55;font:800 15px/1.3 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}\n#omsay.on{opacity:1;transform:none}\n#omsay b{display:block;font-size:11px;line-height:1.2;color:#8e2219;letter-spacing:.04em}\n#omap .om-lbl{cursor:pointer}\n#omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}\n#omap .om-spot.cur .om-disc{stroke:#e8a21a}\n#omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}\n#omap .om-g2{fill:#ffe07a;opacity:.45;transform-box:fill-box;transform-origin:center;animation:om-breath 1.4s ease-in-out infinite}\n@keyframes om-pulse{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.75);opacity:0}}\n@keyframes om-breath{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.18);opacity:.6}}\n#omap .om-spot.shake{animation:om-shake .45s steps(6) 1}\n@keyframes om-shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}\n#omap .om-actor,#omap .om-veh{pointer-events:none}\n#omap .om-cloud{pointer-events:none;animation:om-drift 80s linear infinite}\n#omap .om-cloud.b{animation-duration:110s;animation-delay:-50s}\n@keyframes om-drift{from{transform:translateX(-40%)}to{transform:translateX(60%)}}\n#omwx{position:absolute;top:6px;right:6px;z-index:5;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);box-sizing:border-box;padding:4px 9px 4px 6px;background:#fbf1d6;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;font:800 13px/1.2 \"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;color:#2a1d12;pointer-events:none;white-space:nowrap}\n#omwx[hidden]{display:none}\n#omwx svg{flex:none;width:18px;height:18px;shape-rendering:crispEdges}\n#omwx span{overflow:hidden;text-overflow:ellipsis}\n@media (prefers-reduced-motion:reduce){#omap .om-g1,#omap .om-g2,#omap .om-cloud{animation:none}}\n/* タスク210: チップに都市の時刻(デジタル)と、出発できる時刻(24時間たつまで)。2段目は右寄せ。赤と緑は使わない */\n#omwx{display:grid;grid-template-columns:auto minmax(0,auto) auto;align-items:center;column-gap:5px;row-gap:2px}\n#omwx span{min-width:0}\n#omwx .omck{flex:none;margin-left:3px;padding:1px 6px;background:#10131f;color:#ffd23a;border-radius:2px;font:800 13px/1.35 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}\n#omwx .omun{grid-column:1/-1;justify-self:end;text-align:right;font-style:normal;font-size:12px;line-height:1.3;color:#7a3a10}\n#omwx .omck[hidden],#omwx .omun[hidden]{display:none}\n/* 小さい画面: 天気の文は切らず、時刻と出発できる時刻を2段目に並べる */\n@media (max-width:359px){#omwx{display:flex;flex-wrap:wrap;width:calc(100% - 12px)}#omwx span{flex:1 0 calc(100% - 24px);font-size:12px}#omwx .omck{margin-left:0}#omwx .omun{flex:1 1 auto;margin-left:8px}}\n#omwx .omun.soon{animation:omsoon 1.2s steps(2) infinite}\n@keyframes omsoon{50%{opacity:.35}}\n/* 地図の夜と天気(2026-12-13): 夜の色づけ(背景・雲・道だけ)と、雨・雪のつぶの層。どちらも押せない(下のスポット・札がそのまま押せる) */\n#omap .om-tint,#omap .om-tint rect{pointer-events:none}\n#omfx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}\n#omfx[hidden]{display:none}\n#omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}\n/* 2026-12-16: 手紙の声の水晶玉ができたら、地図のルルも光る(body.spk-lulu は azvoice.js の SPK。光の色・明滅は合宿のルルと同じ spkLulu) */\nbody.spk-lulu #omap .om-lulu image{animation:spkLulu 1.6s ease-in-out infinite}\n/* 2026-12-24: まだ着いていない都市の地図の上の、都市の名前の札(onemap.js の nyPlate)。押せない */\n#omny{position:absolute;z-index:4;pointer-events:none;box-sizing:border-box;max-width:calc(100% - 16px);padding:6px 16px 7px;background:#1d2a4d;color:#f4f1e8;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;text-align:center;font-family:\"M PLUS Rounded 1c\",\"Hiragino Maru Gothic ProN\",system-ui,sans-serif;white-space:nowrap}\n#omny[hidden]{display:none}\n#omny b{display:block;font-size:22px;line-height:1.25;font-weight:800}\n#omny span{display:block;font-size:13px;line-height:1.35;color:#ffd95a;font-weight:800}\n";document.head.appendChild(c)})();
  /* 画面px での大きさ(端末の大きさが変わっても同じ見た目) */
  var PX={R:15,f:14.3,lh:21,pad:5,gap:5,far:22,king:46,lulu:36,road:11,veh:30};   /* 札の文字 14.3px = タスク197 の「地図の札1.3倍」(小さい画面は fitPx で約12px) */
  var st={m:null,svg:null,built:'',pos:null,lastAt:null,walking:false,done:{},k:1,vb:null,spots:[],segs:[],wx:null,first:true};
@@ -12072,9 +12094,23 @@ var OM198=(function(){
   if(st.svg)st.svg.style.display='';if(st.wx)st.wx.hidden=false;if(st.fx)st.fx.hidden=!fx.k}
  function hide(){
   mapEl.classList.remove('om');
-  if(st.svg)st.svg.style.display='none';var e0=document.getElementById('omsay');if(e0)e0.classList.remove('on');if(st.wx)st.wx.hidden=true;if(st.fx)st.fx.hidden=true;fxStop();
+  if(st.svg)st.svg.style.display='none';var e0=document.getElementById('omsay');if(e0)e0.classList.remove('on');var e1=document.getElementById('omny');if(e1)e1.hidden=true;if(st.wx)st.wx.hidden=true;if(st.fx)st.fx.hidden=true;fxStop();
   var cv=document.getElementById('mapbg');if(cv)cv.style.display='';
   var ps=document.getElementById('paths');if(ps)ps.style.display=''}
+ /* 2026-12-24(キング決定): まだ着いていない都市の地図(全部鍵)の上に、その都市の名前の札を出す。下の行は、いまいる都市。押せない(下の場所がそのまま押せる)。
+    置き場所は、場所の丸と名前の札に重ならない所を上から探す。題の「◯◯に到着」も、着くまでは都市の名前だけにする */
+ function nyPlate(){
+  var m=st.m,p=document.getElementById('omny'),now='';
+  try{now=m&&!chk()&&typeof TRIP!=='undefined'&&TRIP.notYet1224?TRIP.notYet1224(m.k):''}catch(e){now=''}
+  if(!now||G.view!=='map'){if(p)p.hidden=true;return}
+  if(!p){p=document.createElement('div');p.id='omny';p.appendChild(document.createElement('b'));p.appendChild(document.createElement('span'));mapEl.appendChild(p)}
+  p.hidden=false;p.setAttribute('data-city',m.k);p.firstChild.textContent=m.city;p.lastChild.textContent='✈ いまは '+now;
+  var h=document.querySelector('#mapView .mapbar h1');if(h&&/に到着/.test(h.textContent))h.innerHTML=h.innerHTML.replace(/^[^<]*に到着/,m.city);
+  var M=mapEl.getBoundingClientRect(),w=p.offsetWidth,ht=p.offsetHeight,wr=st.wx?st.wx.getBoundingClientRect():null,bx=[],best=null;
+  [].forEach.call(st.svg.querySelectorAll('.om-disc,.om-lock,.om-plate'),function(e){var r=e.getBoundingClientRect();if(r.width)bx.push([r.left-M.left-3,r.top-M.top-3,r.right-M.left+3,r.bottom-M.top+3])});
+  var y0=wr&&wr.height?wr.bottom-M.top+8:46;
+  for(var y=y0;y+ht<=M.height-8;y+=12)[.5,0,1].forEach(function(a,i){var x=8+(M.width-w-16)*a,c=i*2+(y-y0)*.05;bx.forEach(function(b){c+=ov([x,y,x+w,y+ht],b)});if(!best||c<best.c)best={x:x,y:y,c:c}});
+  if(best){p.style.left=best.x.toFixed(0)+'px';p.style.top=best.y.toFixed(0)+'px'}}
  function render(force){
   if(!on()){hide();return false}
   if(st.retM&&G.view==='map'&&!st.walking&&brMode(MODE)&&MODE!==st.retM&&mapOf(st.retM)===mapOf(MODE)){var rm=st.retM;st.retM=null;try{setMode(rm)}catch(e){}return true}   /* 寄り道から戻った: 元の MODE へ(setMode が地図を描きなおす) */
@@ -12090,7 +12126,7 @@ var OM198=(function(){
     if(q0<0)for(j0=st.spots.length-1;j0>=0;j0--)if(S0.a[j0].done&&!S0.a[j0].br&&!(dg0[TRIP.PLACEGRP[st.spots[j0].id]]&&!dd0)){q0=j0;break}
     var m0=q0>=0?st.spots[q0].m:null;if(m0&&m0!==MODE&&MODES[m0]&&mapOf(m0)===mapOf(MODE)&&!lockedMode(m0)){setMode(m0);return true}}}catch(e){}}
   paint();if(!st.walking)stand(st.pos);
-  if(prevM!==st.m||!st.wx.firstChild)weather();else{night();wxFx()}   /* 1213: 地図を組み直したとき(色の四角は作り直し)・場面から戻ったとき(つぶを動かし直す) */
+  if(prevM!==st.m||!st.wx.firstChild)weather();else{night();wxFx()}nyPlate();   /* 1213: 地図を組み直したとき(色の四角は作り直し)・場面から戻ったとき(つぶを動かし直す) */
   return true}
 
  var _sv=startVid;startVid=function(pl,vid){try{if(pl&&pl.id&&vid)SEL[pl.id]=vid}catch(e){}return _sv.apply(this,arguments)};   /* 乗り場で選んだ場面を覚える(rideFor) */
@@ -12149,7 +12185,8 @@ if(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeW
 var PKMAP=(function(){
  var LAND='<polygon class="land" points="-168,-66 -162,-70 -155,-71 -141,-70 -128,-70 -115,-68 -95,-72 -80,-70 -65,-62 -62,-58 -57,-52 -53,-47 -60,-46 -66,-44.5 -70,-43.5 -70,-41.5 -74,-40.5 -76,-37 -76,-35 -81,-31 -80,-25 -82,-26.5 -83,-29.5 -89,-30 -94,-29.5 -97.5,-27.5 -97.5,-22 -95.5,-18.5 -90.5,-21 -87,-21.5 -87.5,-17.5 -84,-15.5 -83.5,-10.5 -80,-9 -77.5,-8.5 -81.5,-8 -86,-11 -91,-14 -96,-15.8 -105,-20 -107,-24 -110,-27 -114,-31 -117,-32.5 -120.5,-34.5 -124,-40 -124,-46 -124.5,-48.5 -127,-51 -131,-54.5 -136,-58.5 -141,-60 -148,-60.5 -152,-59 -156,-57 -162,-55 -164,-54.7 -158,-58.5 -162,-59.5 -165,-62 -166,-64"/><polygon class="land" points="-77.5,-8.5 -76,-9 -72,-12 -70,-12 -64,-10.5 -58,-7 -52,-5 -50,0 -44,2 -40,3 -35,5 -35,9 -38.5,13 -39,17 -41,22 -44,23 -48,25.5 -48.5,28 -53,33.5 -57,35 -58,38 -62,39 -65,41 -65,45 -68,47 -68,54.5 -72,53 -75,50 -73.5,43 -71.5,36 -71.5,30 -70.5,22 -70.3,18 -75,14 -77,12 -81,5 -80,0 -77.5,-4"/><polygon class="land" points="-73,-78 -60,-82 -30,-83.5 -20,-80 -18,-76 -22,-70 -40,-65 -44,-60 -50,-62 -54,-68 -58,-75"/><polygon class="land" points="-24,-64 -22,-66.5 -15,-66 -13.5,-65 -18,-63.4 -22.5,-63.7"/><polygon class="land" points="-5,-50 1.5,-51 1.7,-53 0,-55 -2,-57.5 -3,-58.6 -5,-58.5 -6,-56.5 -3.5,-54.5 -4.5,-53 -4.5,-51.5"/><polygon class="land" points="-10,-52 -6,-52 -6,-54.5 -8,-55 -10,-54"/><polygon class="land" points="5,-59 5.5,-62 12,-66 17,-69 25,-71 30,-70 29,-66 25,-65 22,-63 18,-61 16,-57 12,-56 10,-59 8,-58"/><polygon class="land" points="-9,-37 -9,-43 -1.5,-43.5 -1.5,-46 -4.5,-48 -1,-49 2,-51 5,-53 8,-54 8.5,-57.5 10.5,-57.5 12,-55 15,-54.5 21,-55 22,-57 24,-59.5 30,-60 35,-66 42,-66.5 44,-68 60,-69 68,-69 72,-73 80,-73 90,-76 105,-77.5 113,-74 130,-71 140,-72 160,-70 170,-69.5 180,-68.5 180,-65 172,-61 163,-60 160,-54 156,-51 158,-53 156,-57 143,-59 137,-54 141,-49 135,-43.5 131,-42.5 129.5,-41 128,-39 129.5,-36 129,-35 126.5,-34.5 126,-37 125,-39.5 121.5,-39.5 119,-39 117.5,-38.5 119,-37 122.5,-37 120,-35 122.3,-31.4 122,-29 120,-26 117,-23.5 113.5,-22 110.5,-20.5 108.5,-21.5 106.5,-20 106,-17 108.5,-15.5 109.3,-12 107,-10.5 105,-9 104,-10.5 100.5,-13.5 99.5,-10 100.5,-6.5 103.5,-2 104,-1.3 101.5,-2.8 100.3,-5.4 98.5,-9 98.2,-14 97.8,-16 94.5,-17 93.5,-20 92.3,-21 90,-22 88,-22 86.5,-20.5 83,-17.5 80.5,-15.5 80,-11 79.5,-9.5 78,-8 76,-9.5 74,-15.5 72.8,-19 72.5,-21 70,-21 68.5,-23.5 66.5,-25.5 61.5,-25 57.5,-25.8 56.5,-27 54,-26.5 51,-28 50,-30 48,-30 49.5,-27 50.5,-26 51.2,-24.5 52,-24 54,-24.3 56.2,-26.2 56.5,-24.5 59.5,-22.5 58.5,-20 55,-17 52,-16 49,-14.5 45,-12.8 43,-12.7 42.8,-15.5 41,-19 39,-22 37,-25 35,-28.2 34.5,-29.5 35,-33 36,-34.5 35.5,-36 33,-36.5 30,-36.5 27,-37 26.5,-39 24,-38 22,-37 21,-40 19.5,-41 18.5,-43 14,-45.5 13,-43 18,-40.5 16,-38 12.5,-41.5 10.5,-43.5 8.5,-44.3 6,-43.2 3,-43 3.2,-42 0.5,-39.5 -0.5,-38 -2,-36.7 -5.5,-36"/><polygon class="land" points="-17,-21 -17.5,-14.7 -13,-9 -8,-4.5 -2,-5 8,-4.5 9.5,-3.5 9,0 12,5 13.5,12 12,17 15,27 18,34 27,34 31,30 33,26 35.5,19 40,15 40.5,5 43,0 51,-11.8 43,-11.5 39,-17 37,-22 33.5,-27.5 32.5,-30 32,-31.2 29.8,-31 25,-31.6 20,-32.5 19.5,-30.3 15,-32.3 11,-33 10.3,-37 5,-36.8 -2,-35.2 -6,-35.8 -10,-30 -13,-28 -16,-24"/><polygon class="land" points="131,12 136,12 135.5,15 140,17.5 142.5,11 143.5,14 146,19 150,22.5 153,27 153,32 150.2,36.5 147,38.5 141,38 138,35 135,34.5 131,31.5 124,33.8 118,35 115,34.3 115,31 113.5,26 114,22 122,18 126,14 129,14.8"/><polygon class="land" points="140.4,-41.4 141.6,-40 141.9,-38.3 140.9,-35.7 139.8,-35 137.2,-34.6 135.8,-33.6 135,-34.6 132.5,-34.2 131,-34 132.3,-35.5 135.5,-35.7 137,-37 138.8,-38 140,-40"/><polygon class="land" points="140,-42 142,-45.5 145.5,-43.2 143,-42 141,-41.5"/><polygon class="land" points="130,-33.6 131.7,-33.6 131.9,-32.3 131,-31 130.2,-31.4 129.6,-32.8"/><polygon class="land" points="132.7,-34 134.5,-34.3 134.4,-33.4 133,-33 132.5,-33.7"/><polygon class="land" points="119.8,-18.3 121.2,-18.6 122.4,-17 122.1,-15.4 123.9,-13.4 123.2,-13 121.6,-13.9 120.6,-14.2 120.2,-15.6 119.8,-16.6"/><polygon class="land" points="122,-8 126.5,-9.5 126.2,-6.5 124,-6.2"/><polygon class="land" points="95.3,-5.6 98.5,-3.5 101,-1.7 103.4,-0.2 106,3.5 106,5.9 103.5,4.5 101,1 98.5,-1.5 96,-3.5"/><polygon class="land" points="109,0 110,-2 114,-4 117,-7 119,-5 118,-1 116,3 111,4 109,2"/><polygon class="land" points="105.5,6.8 108,6.5 112,8 114.5,8.5 114,7.7 110,7.9 106,7.4"/><polygon class="land" points="131,1 134,2 138,2 141,3 144,4 147,6 150,10 147,9.5 143,8 141,9 138,8 135,4 132.5,2.5"/>';
  var SONGF=(typeof ARTBASE==='string'?ARTBASE:'assets/art/').replace(/art\/$/,'song/')+'song-theme.mp3',VOL=.55;
- var TRANSIT={AKL:1,HEL:1};
+ /* 場面のない空港(通り過ぎるだけ)。オークランド・ヘルシンキ・oneworld のマドリード〜ダラス。正本は trip.js の IMPL */
+ function noStop(c){return !(TRIP.IMPL&&TRIP.IMPL[c])}
  var X0=-30,VW=360,Y0=-78,VH=130;   /* 経度 -30〜330(日本が真ん中)。緯度 78N〜52S */
  var OV=null,AU=null,FT=null,HOLD=false,WANT,HASW=false;
  function $(id){return document.getElementById(id)}
@@ -12163,7 +12200,7 @@ var PKMAP=(function(){
   /* 1224: 旅の途中で2回通る空港(oneworld のドーハ・リマ)は、次の便までに旅の表(ROWS)にその都市の日がなければ「乗り継ぎ」。ドーハは 1回目=乗り継ぎ・2回目=滞在 */
   var cnt={};L.forEach(function(l){cnt[l[1]]=(cnt[l[1]]||0)+1});
   function pass(c,i){if(!(cnt[c]>1)||i<1||i>=L.length)return false;var R=(TRIP.ROWS&&TRIP.ROWS[tk()])||[],a=L[i-1][3],b=L[i][3];return !R.some(function(r){return r[1]===c&&r[0]>a&&r[0]<=b})}
-  function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:!!TRANSIT[c]||pass(c,i),ps:pass(c,i),last:i===L.length}}
+  function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:noStop(c)||pass(c,i),ps:pass(c,i),last:i===L.length}}
   if(L.length)out.push(stop(L[0][0],0));
   L.forEach(function(l,i){out.push(stop(l[1],i+1))});
   var landed=L.map(function(l,i){var g=lg.filter(function(x){return x&&x.i===i})[0];return !!(g&&g.l)});
@@ -12240,7 +12277,7 @@ var PKMAP=(function(){
   [[X0+VW-1.5,-54,'end','ヨーロッパへ ▶'],[X0+1.5,-26,'start','◀ アメリカへ']].forEach(function(e){var t=NSv('text',{x:e[0],y:e[1],'font-size':3.6,'text-anchor':e[2],fill:'#e8f0fa',stroke:'#1d2a4d','stroke-width':.9,'paint-order':'stroke','class':'pkm-edge'},s);t.textContent=e[3]});
   /* 都市 */
   var cg=NSv('g',{},s),nowXY=null,seen={};
-  S2.forEach(function(p,i){if(p.ps||(seen[p.code]&&!p.last))return;var x=px(p.lon),y=-p.lat,id=p.id;   /* 2回通る空港の乗り継ぎの回は、滞在の回の丸と同じ所なので描かない */
+  S2.forEach(function(p,i){if((p.ps&&!noStop(p.code))||(seen[p.code]&&!p.last))return;var x=px(p.lon),y=-p.lat,id=p.id;   /* 2回通る空港の乗り継ぎの回は、滞在の回の丸と同じ所なので描かない */
    if(p.last)return;   /* 帰りの羽田は はじめの羽田と同じ点 */
    seen[p.code]=1;
    if(p.tr){NSv('circle',{cx:x,cy:y,r:.9,fill:'#ffffff',stroke:'#1d2a4d','stroke-width':.3},cg);return}
@@ -12362,6 +12399,37 @@ var PKMAP=(function(){
   tm1=setTimeout(fin,T+150);   /* 画面が描かれなくても(タブが裏・アニメーションが止まった)、時間で必ず次へ */
   o.addEventListener('click',function(){if(!done)fin();else end()});
   return o}
+ /* owlap1224: 場面のない都市をいくつも通り過ぎる便(oneworld のロヴァニエミ→マドリード→リマ→クスコ→リマ→マイアミ→ダラス→ホノルル)。
+    同じ地図・同じ飛行機のまま、都市を順にたどる。上を通った都市は名前が出て、上の1行が「のりつぎ: ◯◯」に変わる。大西洋は地図の左の端へ出て、右の端から入る。
+    時間で必ず次へ・タップで早送りは legFly と同じ。約8秒 */
+ var VIA={seg:850,stop:300},VLBL={MAD:[-2,-3,'middle'],LIM:[-3,3,'end'],CUZ:[3,4.4,'start'],MIA:[3,2,'start'],DFW:[0,-3.4,'middle']};
+ function viaFly(stops,opt,cb){close();css();
+  var A=stops.map(function(c){return TRIP.AIRP[c]}),o=el('div','pkmov');o.id='pkmOv';o.setAttribute('data-how','plane');o.setAttribute('data-via',stops.slice(1,-1).join(','));OV=o;var b=el('div','pkmbox');o.appendChild(b);
+  b.appendChild(el('h2','','✈ '+A[0].n+' → '+A[A.length-1].n));var cap=el('p','lu','');cap.style.minHeight='1.5em';b.appendChild(cap);
+  var D=draw(A[0].id);nudge(D.svg);var sc=el('div','pkmscr');sc.appendChild(D.svg);b.appendChild(sc);document.body.appendChild(o);
+  var tg=NSv('g',{fill:'none',stroke:'#ffd23f','stroke-width':1.3,'stroke-linecap':'round','class':'pkm-legtrail'},D.svg),lg=NSv('g',{},D.svg),W0=LEG.planeW,H0=W0,mk=null;
+  try{var ic=opt.icon(),vb=(ic.getAttribute('viewBox')||'0 0 72 34').split(/\s+/).map(Number);H0=W0*vb[3]/vb[2];ic.setAttribute('width',W0);ic.setAttribute('height',H0);mk=NSv('g',{'class':'pkm-legplane'},D.svg);mk._in=NSv('g',{},mk);mk._in.appendChild(ic)}catch(e){mk=null}
+  if(!mk)mk=NSv('circle',{r:2.2,fill:'#ffd23f',stroke:'#1d2a4d','stroke-width':.6,'class':'pkm-legdot'},D.svg);
+  var P=[];for(var i=0;i+1<A.length;i++){var x1=px(A[i].lon),y1=-A[i].lat,x2=px(A[i+1].lon),y2=-A[i+1].lat;if(Math.abs(x2-x1)>180)x2+=x2>x1?-360:360;
+   var dx=x2-x1,dy=y2-y1,ln=Math.sqrt(dx*dx+dy*dy)||1;P.push({a:[x1,y1],b:[x2,y2],c:[(x1+x2)/2,(y1+y2)/2-Math.min(10,ln*.18)]})}
+  function q(p,f){var u=1-f;return [u*u*p.a[0]+2*u*f*p.c[0]+f*f*p.b[0],u*u*p.a[1]+2*u*f*p.c[1]+f*f*p.b[1]]}
+  function wrap(x){return x<X0?x+360:x>X0+VW?x-360:x}
+  var named={},n=P.length,right=true;
+  function trail(p){[0,360,-360].forEach(function(d){if(d&&p.a[0]+d<X0&&p.b[0]+d<X0||d&&p.a[0]+d>X0+VW&&p.b[0]+d>X0+VW)return;
+   NSv('path',{d:'M'+(p.a[0]+d).toFixed(2)+' '+p.a[1].toFixed(2)+' Q'+(p.c[0]+d).toFixed(2)+' '+p.c[1].toFixed(2)+' '+(p.b[0]+d).toFixed(2)+' '+p.b[1].toFixed(2)},tg)})}
+  function pass(k){var c=stops[k],a=A[k];if(k<=0||k>=stops.length-1)return;cap.textContent='のりつぎ: '+a.n;if(named[c])return;named[c]=1;
+   var L=VLBL[c]||[0,-3.4,'middle'],t=NSv('text',{x:(px(a.lon)+L[0]).toFixed(2),y:(-a.lat+L[1]).toFixed(2),'font-size':4.2,'text-anchor':L[2],fill:'#ffd23f',stroke:'#1d2a4d','stroke-width':1,'paint-order':'stroke','data-via':c},lg);t.textContent=a.n}
+  function put(k,f){var r=q(P[k],f),x=wrap(r[0]);right=P[k].b[0]>P[k].a[0];
+   if(mk._in){mk.setAttribute('transform','translate('+(x-W0/2).toFixed(2)+' '+(r[1]-H0/2).toFixed(2)+')');mk._in.setAttribute('transform',right?'translate('+W0+' 0) scale(-1 1)':'')}else{mk.setAttribute('cx',x.toFixed(2));mk.setAttribute('cy',r[1].toFixed(2))}
+   o.setAttribute('data-f',((k+f)/n).toFixed(2));try{var sw=sc.scrollWidth/VW;sc.scrollLeft=Math.max(0,(x-X0)*sw-sc.clientWidth/2)}catch(e){}}
+  var per=VIA.seg+VIA.stop,T=per*n,t0=0,raf=0,dr=0,done=false,ended=false,tm1=0,tm2=0;
+  function upto(m){for(;dr<m;dr++){trail(P[dr]);pass(dr+1)}}
+  function end(){if(ended)return;ended=true;cancelAnimationFrame(raf);clearTimeout(tm1);clearTimeout(tm2);close();if(cb)cb()}
+  function fin(){if(done)return;done=true;cancelAnimationFrame(raf);upto(n);cap.textContent=A[n].n+'に着いたよ！';put(n-1,1);o.setAttribute('data-done','1');tm2=setTimeout(end,LEG.hold+400)}
+  function step(ts){if(done)return;if(!t0)t0=ts;var e=ts-t0,k=Math.floor(e/per);if(k>=n){fin();return}upto(k);var f=Math.min(1,(e-k*per)/VIA.seg);put(k,f);if(f>=1)upto(k+1);raf=requestAnimationFrame(step)}
+  put(0,0);raf=requestAnimationFrame(step);tm1=setTimeout(fin,T+150);
+  o.addEventListener('click',function(){if(!done)fin();else end()});
+  return o}
  /* ---------- ポケットの中(どの都市でも「世界マップ」。ほかの持ち物は呼ぶ側が足す) ---------- */
  function menu(items){close();css();var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','ルルのポケット'));b.appendChild(el('p','lu','ルル「なにを 出す？」'));
@@ -12377,7 +12445,7 @@ var PKMAP=(function(){
   m.addEventListener('click',function(){menu([])});ref.parentNode.insertBefore(m,ref)}catch(e){}}
  function init(){wrapSnd();sync();setInterval(sync,700);
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{sync()}catch(e){}return r}}}
- return {init:init,open:open,flight:flight,fly:FLY,legFly:legFly,legHow:legHow,LEG:LEG,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
+ return {init:init,open:open,flight:flight,fly:FLY,legFly:legFly,viaFly:viaFly,VIA:VIA,legHow:legHow,LEG:LEG,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
 })();
 try{window.PKMAP=PKMAP}catch(e){}   /* 水晶(crystal.js)・きっかけ帳(stalk.js)・恒常テストから呼ぶ(ページの部品は関数の中にあるので、窓に置く) */
 try{if(!window.__PKM_NOINIT)PKMAP.init()}catch(e){}   /* 世界マップのページ(world/)は、次の国への演出(legFly)だけに使う(🎒は出さない) */

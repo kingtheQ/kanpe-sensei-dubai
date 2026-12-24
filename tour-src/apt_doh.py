@@ -8,7 +8,7 @@ from apt_kit import Kit
 K = Kit('doh')
 
 PLACES = [
-    dict(id='dohapt1', name='空港のカフェ', ico='☕', side='arr', parent='dsim', x=64, y=38, anchor='ハマド国際空港',
+    dict(id='dohapt1', name='空港の店と駅', ico='☕', side='arr', parent='dsim', x=64, y=38, anchor='ハマド国際空港',
          tip=['カラク・SIMのブース・メトロ', '空港のお店と、街への行き方'],
          v=['doh_x_apt_karak', 'doh_x_apt_sim', 'doh_x_apt_metro']),
     dict(id='dohapt2', name='ゲートの変更', ico='⏰', side='dep', parent='dgate', x=56, y=80, anchor='ハマド国際空港',

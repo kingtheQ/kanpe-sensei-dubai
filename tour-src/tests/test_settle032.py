@@ -32,10 +32,10 @@ if __name__ == '__main__':
         print('tearNow', a, b, c2)
         chk('別切符でない区間は載らない', a[1] == '[]', a); chk('別切符は 1回だけ載る', b[1] == '[["sep",95,"USD"]]' and c2[0] is False and c2[1] == b[1], (b, c2))
         t = tr(q); chk('記録(kanpe-trip-v1)に残る', t['cur']['led'] == [['sep', 95, 'USD']], t['cur']); q.close()
-        # (1b) 飛ぶ(fly)でも 同じ: クスコだけ「ある」ことにして、世界マップの飛ぶ経路を通す
-        q = page(ctx, base, seed(7, 'day', 17), '/world/')
-        r = q.evaluate("()=>{TRIP.IMPL.CUZ=1;var r=TRIP.fly('cusco');return [r&&r.tear,JSON.stringify(TRIP.state().cur.led)]}"); print('fly', r)
-        chk('fly でも別切符が載る(1回)', r[0] == [7] and r[1] == '[["sep",95,"USD"]]', r); q.close()
+        # (1b) 飛ぶ(fly)でも 同じ: ロヴァニエミ→ホノルルは5都市を通り過ぎる7区間で、リマ⇄クスコの別切符2枚が1回ずつ載る(2026-12-24 oneworld を1周できるように)
+        q = page(ctx, base, seed(5, 'day', 17), '/world/')
+        r = q.evaluate("()=>{var r=TRIP.fly('honolulu');return [r&&r.tear,JSON.stringify(TRIP.state().cur.led)]}"); print('fly', r)
+        chk('fly でも別切符が載る(2枚を1回ずつ)', r[0] == [5, 6, 7, 8, 9, 10, 11] and r[1] == '[["sep",95,"USD"],["sep",95,"USD"]]', r); q.close()
         # (2) 夜のあいだ(ph night)は 直前の日の記録に足す。手数料(addFee)
         days = [{'d': 16, 'td': 16, 'ph': {'s': 'nap', 'k': 'nap', 'f': 0}, 'led': [['taxi', 3000, 'KES']], 'pick': ['taxi']}]
         q = page(ctx, base, seed(7, 'night', 17, days), '/tour/')

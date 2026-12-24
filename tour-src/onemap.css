@@ -60,3 +60,8 @@
 #omfx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
 /* 2026-12-16: 手紙の声の水晶玉ができたら、地図のルルも光る(body.spk-lulu は azvoice.js の SPK。光の色・明滅は合宿のルルと同じ spkLulu) */
 body.spk-lulu #omap .om-lulu image{animation:spkLulu 1.6s ease-in-out infinite}
+/* 2026-12-24: まだ着いていない都市の地図の上の、都市の名前の札(onemap.js の nyPlate)。押せない */
+#omny{position:absolute;z-index:4;pointer-events:none;box-sizing:border-box;max-width:calc(100% - 16px);padding:6px 16px 7px;background:#1d2a4d;color:#f4f1e8;border:3px solid #6b4527;box-shadow:3px 3px 0 #6b452766;text-align:center;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;white-space:nowrap}
+#omny[hidden]{display:none}
+#omny b{display:block;font-size:22px;line-height:1.25;font-weight:800}
+#omny span{display:block;font-size:13px;line-height:1.35;color:#ffd95a;font-weight:800}

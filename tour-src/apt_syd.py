@@ -8,7 +8,7 @@ from apt_kit import Kit
 K = Kit('syd')
 
 PLACES = [
-    dict(id='sydapt1', name='空港のカフェと電車', ico='☕', side='arr', parent='strain', x=32, y=90, anchor='シドニー空港',
+    dict(id='sydapt1', name='空港の店と電車', ico='☕', side='arr', parent='strain', x=32, y=90, anchor='シドニー空港',
          tip=['国内線ターミナルへ・カフェ・免税', '空港のお店と、ターミナルの移動'],
          v=['syd_x_apt_link', 'syd_x_apt_stitch', 'syd_x_apt_dutyfree']),
     dict(id='sydapt2', name='保安検査の列', ico='⏰', side='dep', parent='sgate', x=70, y=70, anchor='シドニー空港',

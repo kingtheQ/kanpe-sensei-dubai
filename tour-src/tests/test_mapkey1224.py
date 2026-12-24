@@ -78,8 +78,8 @@ ok(P['DOH']['misc']['fin'] == [['dimmig', 'dbag'], ['dimmig', 'dbag', 'dsim', 'd
 
 # ---- Q 場所の名前と行き先(fixtures/place1224.json)。場所の名前・場面を変えたら、行き先と合うかを見てから表も直す ----
 FX = json.load(open(os.path.join(HERE, 'fixtures', 'place1224.json'), encoding='utf-8'))
-# 名前と中身がずれていると分かっている場所。名前を直すか、場所を分けるかはキングの判断待ち(docs/pm/deliverables/mapkey1224-report-v1.md)。決まったら、ここから外して表を直す
-PEND = {'dohapt1': {'案内', '電車'}, 'rvnapt1': {'ロビー'}, 'fraapt1': {'ロビー'}, 'sydapt1': {'免税店'}, 'bkkapt1': {'荷物'}}
+# 名前と中身がずれていると分かっている場所。2026-12-24 キングの決定で5か所とも名前を直した(報告: owlap1224-report-v1.md)ので、いまは無い
+PEND = {}
 for c, o in P.items():
     now = dict((i, [nm, ico, v[0] if v else '']) for i, nm, ico, v in o['places'])
     ok(now == FX['names'][c], 'Q1 %s: 地図の場所(%d)の名前・アイコン・最初の場面は、点検した表と同じ' % (c, len(now)), [(i, now.get(i), FX['names'][c].get(i)) for i in sorted(set(now) | set(FX['names'][c])) if now.get(i) != FX['names'][c].get(i)][:4])
