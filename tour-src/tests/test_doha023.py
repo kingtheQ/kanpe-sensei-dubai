@@ -43,6 +43,17 @@ def hooked(route):
     route.fulfill(response=r, body=body.replace(HOOK, hk + HOOK, 1))
 
 
+def settled(page, quiet=1.5, limit=30):
+    """2026-12-24: 機内のあとは、世界マップ(world/?map=1)を開いてすぐ都市のページへ戻る=移動が2回続く。1回目の移動の直後に記録を読むと、
+    2回目の移動とぶつかって「Execution context was destroyed」で落ちることがあった(main の CI で12回に4回)。移動が quiet 秒なくなってから読む"""
+    last = [time.time()]; on = lambda fr: last.__setitem__(0, time.time()) if fr == page.main_frame else None
+    page.on('framenavigated', on); t0 = time.time()
+    while time.time() - last[0] < quiet:
+        if time.time() - t0 > limit: raise SystemExit('ページの移動が %d 秒たっても止まらない: %s' % (limit, page.url))
+        page.wait_for_timeout(100)
+    page.wait_for_load_state('load'); page.remove_listener('framenavigated', on)
+
+
 def main():
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
     out = {'errors': [], 'scenes': {}, 'npc_lines': {}, 'order': []}
@@ -94,9 +105,7 @@ def main():
                             raise
                         except Exception:
                             pass
-                        # 2026-12-24: 世界マップへ移る途中に読むと「Execution context was destroyed」で落ちることがあった(main でも)。移り終わるのを待ってから読む
-                        page.wait_for_url(re.compile(r'/world/'), timeout=60000); page.wait_for_load_state('load')
-                        out['after_plane_url'] = page.url
+                        settled(page); out['after_plane_url'] = page.url
                         out['world'] = page.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-world-v1')||'null')")
                         out['save'] = page.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-tour-save-v1')||'null')")
                         break
@@ -115,6 +124,7 @@ def main():
     print('seen doh_* :', len(out['seen_new']))
     print('order:', ' '.join(dict.fromkeys(out['order'])))
     json.dump(out, open('/tmp/doha023_result.json', 'w'), ensure_ascii=False, indent=1)
+    if not (out.get('world') or {}).get('cleared', {}).get('doha') or 'doh_dep_plane' not in out['seen_new']: raise SystemExit('機内のあと、ドーハの印か遊んだ記録が残っていない')
 
 
 main()
