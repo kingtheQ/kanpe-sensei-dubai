@@ -50,7 +50,7 @@ chk('10 レッスンは「カードを見て」と聞く形で、単語ごとに
 tch = [d for d in data.D if d.get('cafe242') and d.get('freetalk')]
 chk('10 英会話カフェの先生の場面(各都市の英語スクール30人＋ナイロビの英会話カフェ)はぜんぶ同じ形', len(tch) == 31 and all(len(d['pairs']) == 2 for d in tch), len(tch))
 chk('10 メニューは フリートーク／レッスン／帰る の3つ(英語だけ)', [k for k, _ in C.MENU] == ['free', 'lesson', 'home'] and all(not JP.search(t) for _, t in C.MENU))
-chk('10 フリートークの予備の返事が十分ある(あいづち8・話題12・都市ごと5)', len(C.ACK) >= 8 and len(C.TOPIC) >= 12 and all(len(C.city_topics(c)) == 5 for c in C.CODES))
+chk('10 フリートークの予備の返事が十分ある(あいづち8・話題24・都市ごと10。2026-12-24 に増やした)', len(C.ACK) >= 8 and len(C.TOPIC) >= 24 and all(len(C.city_topics(c)) >= 10 for c in C.CODES))
 chk('10 予備の返事に数字・日本語が無い', all(not re.search(r'[0-9]', t) and not JP.search(t) for t in C.ACK + C.TOPIC))
 fj = open(os.path.join(SRC, 'freetalk.js'), encoding='utf-8').read()
 chk('10 フリートークは中継が使えないときも予備の返事で続く(すぐ終わらない)', 'localReply' in fj and 'st.off' in fj)

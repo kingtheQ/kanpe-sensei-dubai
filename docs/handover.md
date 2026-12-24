@@ -8,6 +8,12 @@
 - main に入れていない（判定待ち）：到着の人の層ドーハ試作（ブランチ `arrcrowd1223`。test_size237 は人の層の人だけ例外）／人物の大きさ114人（見本3人）。
 - 触っていない：再訪の直し（別のチャット）。
 
+## 今回（12/24・英会話カフェの雑談を厚くする）
+- 報告書：`docs/pm/deliverables/smalltalk-thick1224-report-v1.md`（都市ごとの数と型・文の例・先生30人・文字数・参考にしたURL）。
+- 街角の雑談は都市ごと17文・合計238文（`stalk_data.py` の `SETS`）。2回目から 2→3→4→4 と出て、地図のカフェの再訪に1場面（`<都市>_rv_talk`）。先生30人の台詞は全員別（`teacher_data.py`）。
+- 恒常テスト：`test_thick1224.py`・`test_thick1224_shots.py`（ブラウザ）。
+- 判断待ち：6回目からあと、フリートークを使い切った日の一言を毎回変えるか（`stalk.js` の小さな直し）。実機（Android）未確認。
+
 ## 今回（12/24・地図の鍵と日の進み＝いまいる都市で詰まらない）
 - 報告書：`docs/pm/deliverables/mapkey1224-report-v1.md`（原因・直した場所・4状態の画面・空港の寄り道の名前の一覧・案2つ）。画面は `mapkey1224-shots/`。
 - 決まりは `docs/rules.md`（地図の3つの見た目・次の日への入口）と 3.5（oneworld のいまいる都市）。`trip.js` の `owLock`・`owCatch`・`dayGate`、`onemap.js` の `kind3`。
