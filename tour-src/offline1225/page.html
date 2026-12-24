@@ -8,11 +8,13 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:calc(20px + env(safe-
 img{display:block;width:211px;max-width:62%;margin:2px auto 0;image-rendering:pixelated}
 .ms{background:#05070f;border:3px solid var(--c);border-radius:6px;padding:14px 14px 10px;position:relative;font-size:18px}
 .ms i{position:absolute;top:-13px;left:12px;background:var(--c);color:#10131f;border-radius:4px;padding:0 8px;font-style:normal;font-size:13px}
-.lu{--c:#ffe600}.kg{--c:#6cc0f5}.ms p{margin:0}
+.lu{--c:#ffe600}.kg{--c:#6cc0f5}.ms p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
 button,a{font:inherit}
 button{width:100%;min-height:58px;border:3px solid #2a1a10;border-radius:12px;background:#ffc72c;color:#10131f;font-size:19px;font-weight:900;box-shadow:0 5px 0 #2a1a10;touch-action:manipulation}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1a10}
 .nt{margin:0;text-align:center;font-size:14px;color:#c9d2ea}.nt[hidden]{display:none}a{color:#ffc72c}
+@media(max-height:620px){main{gap:10px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}img{width:120px}.bd{padding:5px 12px}.ms{font-size:16px;padding:11px 12px 7px;margin-top:4px}.nt{font-size:13px}button{min-height:50px}}
+@media(max-height:460px){.bd,img{display:none}}
 [data-why=busy] .off,[data-why=off] .bz{display:none}
 </style></head><body data-why="off"><main>
 <div class="bd" aria-hidden="true"><span>SIGNAL</span><b>DELAYED</b></div>
