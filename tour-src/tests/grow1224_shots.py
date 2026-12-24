@@ -11,16 +11,15 @@ for mod in (M, L):
     for e in mod.CLUMSY: CL[e['sid']] = e['rl'] if isinstance(e['rl'], str) else e['rl'][0]
 PRAISE = [x if isinstance(x, str) else x[0] for x in G22.PRAISE]
 SHOTS = [  # 名前, ページ, 場面, 点検モード, 何を撮るか
-    ('01-early-nbo', '', 'nbo_rv_safari_b', 0, 'feel', 1),
-    ('02-mid-rom', 'rome', 'rom_rv_mouth_b', 0, 'feel', 2),
+    ('01-early-nbo', '', 'nbo_rv_safari_b', 1, 'feel', 1),
+    ('02-mid-rom', 'rome', 'rom_rv_mouth_b', 1, 'feel', 2),
     ('03-late-nyc-check', 'newyork', 'nyc_rv_gct_pizza', 1, 'feel', 3),
-    ('04-late-nyc-play', 'newyork', 'nyc_rv_gct_pizza', 0, 'feel', 3),
-    ('05-koko-trouble', 'zurich', 'fr_rom_trouble', 0, 'feel', 0),
-    ('06-hnl-bag-play', 'honolulu', 'hnl_ev_bag', 0, 'feel', 0),
-    ('07-bkk-play', 'bangkok', 'bkk_rv_grab_d', 0, 'feel', 2),
-    ('08-clumsy-mid-rom', 'rome', 'rom_x_keyhole', 0, 'clumsy', 1),
-    ('09-clumsy-late-syd', 'sydney', 'syd_x_wharf_tap', 0, 'clumsy', 1),
-    ('10-praise-rom', 'rome', 'rom_x_keyhole', 0, 'praise', 1),
+    ('05-koko-trouble', 'zurich', 'fr_rom_trouble', 1, 'feel', 0),
+    ('06-hnl-bag-play', 'honolulu', 'hnl_ev_bag', 1, 'feel', 0),
+    ('07-bkk-play', 'bangkok', 'bkk_rv_grab_d', 1, 'feel', 2),
+    ('08-clumsy-mid-rom', 'rome', 'rom_x_keyhole', 1, 'clumsy', 1),
+    ('09-clumsy-late-syd', 'sydney', 'syd_x_wharf_tap', 1, 'clumsy', 1),
+    ('10-praise-rom', 'rome', 'rom_x_keyhole', 1, 'praise', 1),
 ]
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 class H(http.server.SimpleHTTPRequestHandler):
@@ -34,12 +33,12 @@ def hooked(route):
 INIT = ("try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}")
 STEP = """(function(){var T=window.__T,G=T.G,f=document.querySelector('.feel1222');
- var txt=(document.getElementById('msgText')||{}).textContent||'';
+ var txt=((document.getElementById('msgText')||{}).textContent||'')+' |'+G.phase+'|'+G.ti;
  if(f&&f.offsetParent)return {feel:1,txt:txt,cards:[].map.call(f.querySelectorAll('button'),function(b){return [b.dataset.g,b.textContent]})};
  var g=document.querySelector('.btn.go');if(g&&g.offsetParent){g.click();return {txt:txt}}
  var d=document.querySelector('#panel .dqbox .dq');if(d&&d.offsetParent){d.click();return {txt:txt}}
  if(G.phase==='cue'){try{T.onPass()}catch(e){}return {txt:txt,pass:1}}
- var m=document.getElementById('msg');if(m)m.click();return {txt:txt}})()"""
+ var m=document.getElementById('msg');if(m){m.click();m.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}return {txt:txt}})()"""
 PICK = "(function(){var b=document.querySelector('.feel1222 button');if(b)b.click()})()"
 os.makedirs(OUT, exist_ok=True); res = []; fails = []
 with sync_playwright() as pw:
@@ -52,7 +51,7 @@ with sync_playwright() as pw:
         # 番を直接開く(grow1222_harness.js と同じ。マイクは飛ばして発音が通ったことにする)
         pl = pg.evaluate("(v)=>{var T=window.__T;if(!T)return 'nohook';T.startVid({id:'t1222',tip:['']},v,null);return T.G.scene?T.G.scene.vid:null}", v)
         pg.wait_for_timeout(900)
-        pg.evaluate("(ti)=>{var T=window.__T,G=T.G;try{clearTimers();stopSay()}catch(e){}G.ti=ti;G.phase='cue';var t=G.scene.turns[ti];if(t&&t.opts)showCue();else T.onPass()}", ti)
+        pg.evaluate("(ti)=>{var T=window.__T,G=T.G;try{clearTimers();stopSay()}catch(e){}G.ti=ti;G.phase='cue';showCue()}", ti)
         ok = False; info = {}; want = CL.get(v, '') if what == 'clumsy' else ''
         for _ in range(160):
             pg.wait_for_timeout(250)
