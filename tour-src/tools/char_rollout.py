@@ -59,9 +59,23 @@ def npc_texts(d, main_only=False):
     return t
 
 
+def _grow(l):
+    """2026-12-24(task-5): 成長の選択(grow1224)は台本に重ねたもの。台本の形に戻して比べる。
+    選択の無い番を選択にしたもの(keep のカード) → 台本のキングの1文の番 / 困った場面の選択に足したここぞのカード(koko) → 外す
+    (代表6場面(grow1222)の一歩出るカードは基準の台本に入っているので外さない)"""
+    if not l.get('feel'): return l
+    o = l.get('opts') or []
+    kp = [x for x in o if x.get('k') == 'keep']
+    if kp:
+        r = dict((k, v) for k, v in l.items() if k not in ('opts', 'feel', 'kj'))
+        r['y'] = kp[0].get('y', ''); return r
+    r = dict(l); r['opts'] = [x for x in o if x.get('g') != 'koko']; return r
+
+
 def king_texts(d):
     t = []
     for l in d.get('lines', []):
+        l = _grow(l)
         if 'y' in l: t.append(l['y'])
         for o in l.get('opts') or []:
             t.append(o.get('y', ''))
@@ -74,6 +88,7 @@ def shape(d):
     """番の形: 行の種類・カードの番・選択肢の鍵・現地カードの有無"""
     out = []
     for l in d.get('lines', []):
+        l = _grow(l)
         out.append(('n' if 'n' in l else 'y') + ('C' if l.get('cards') else '') + ''.join(':' + o.get('k', '') + ('+' if o.get('then') else '') for o in l.get('opts') or []))
     return out
 
