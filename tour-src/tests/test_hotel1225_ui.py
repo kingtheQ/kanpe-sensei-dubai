@@ -17,7 +17,9 @@ exec(src[src.index('from playwright.sync_api'):src.index('with sync_playwright()
 SHOTS = os.environ.get('HOTEL1225_SHOTS', '')
 if SHOTS: os.makedirs(SHOTS, exist_ok=True)
 def shot(pg, name):
-    if SHOTS: pg.screenshot(path=os.path.join(SHOTS, name + '.jpg'), type='jpeg', quality=88)
+    if not SHOTS: return
+    pg.add_style_tag(content='.dq.sel .cur{animation:none!important;visibility:visible!important}')   # 写真では、▶ の点滅を「見えている」ときで止める
+    pg.screenshot(path=os.path.join(SHOTS, name + '.jpg'), type='jpeg', quality=88)
 def rec(code, nl, tz, seen, n=0, hours=1, td=6, pos=None):
     now = int(time.time() * 1000); ymd = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=tz)).strftime('%Y-%m-%d')
     t = dict(v=1, trip=1, rev=187, tk='star', day=td + 1, td=td, ph='day', bun=1, r210=1, mp1221=1, d1221=1, days=[], cur=dict(led=[], pick=[]), dd=ymd,
@@ -80,7 +82,7 @@ with sync_playwright() as pw:
     H12 = ['doh_city_h1', 'doh_city_h2']
     ctx, pg = opened(br, 'doha', rec('DOH', 2, 3, arr['doha'] + H12)); tapHotel(pg, 'chotel'); pg.wait_for_timeout(1200); m = pg.evaluate(ROWJS); shot(pg, '4-doha-breakfast-tomorrow')
     chk('U3a ホテルの2場面を終えた夜: 朝ごはんが「明日の朝」と分かる', bool(m) and m['msg'] == 'Breakfast opens tomorrow morning.' and 'tomorrow morning' in m['rows'][2]['t'] and not fits(m), (m, fits(m)))
-    pg.click(".hot1225 .dq[data-hv=doh_city_h3]"); pg.wait_for_timeout(700)
+    pg.click(".hot1225 .dq[data-hv=doh_city_h3]", force=True); pg.wait_for_timeout(700)   # aria-disabled の行なので、押せるようになるのを待たずに押す
     chk('U3b 押しても場面に入らない', ev(pg, "[G.phase,G.scene.vid,!!save.seen.doh_city_h3]") == ['hub', None, False], ev(pg, "[G.phase,G.scene.vid,!!save.seen.doh_city_h3]"))
     pg.click(".hot1225 .dq.map244"); pg.wait_for_timeout(500); chk('U3c マップにもどる', ev(pg, "[G.view,OM198.st.pos]") == ['map', 'chotel'], ev(pg, "[G.view,OM198.st.pos]")); ctx.close()
     # ---- U4・U6 ----
