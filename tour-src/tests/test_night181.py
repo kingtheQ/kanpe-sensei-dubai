@@ -9,7 +9,7 @@
  (e) 一言が声に渡る(hooks.say)。夜の1枚を閉じると日の記録が1つ増えて朝へ進む
  (f) 出費の記録は残る: 夜の1枚には出ないが、保存の led・アルバム(albumPages)の行・精算(settle)の合計は今までどおり
  (g) 朝の1枚(DAY カード)の中身は変わらない
- (h) oneworld(ow)券の作ってある日(1〜13・28日目)にも一言がある。表にない日は翌日の朝のひとこと(予告)に落ちる
+ (h) oneworld(ow)券の作ってある日(1〜8・14〜17日目)にも一言がある。表にない日は翌日の朝のひとこと(予告)に落ちる
 マイク・実機は確認できない(音声認識・声は偽物)。写真の絵はコード描画(実画の場面でも、夜の写真は代用の絵になる場所がある。181の報告を参照)。"""
 import os, re, sys, json
 sys.dont_write_bytecode = True
@@ -26,7 +26,7 @@ def chk(n, ok, v=''):
 # スター券の各日: 夜の写真(その日の最後の場面の絵の名前)と、その場面があるページ
 STAR = {1: ('cabinT', ''), 2: ('taxi', ''), 3: ('safariK', ''), 4: (None, ''), 5: ('taxi', ''), 6: ('dmetro', 'doha'), 7: ('cbreak', 'doha'), 8: ('rbus', 'rovaniemi'), 9: ('rrein', 'rovaniemi'), 10: ('rhotel', 'rovaniemi'), 11: ('ametro', 'athens'), 12: ('ahotel', 'athens'), 13: ('mhotel', 'rome'), 14: ('zhotel', 'zurich'), 15: ('fhotel', 'frankfurt'), 16: ('uhotel', 'london'), 17: (None, 'london'), 18: ('lhotel', 'lisbon'), 19: ('nytaxi', 'newyork'), 20: ('nyhotel', 'newyork'), 21: ('hnhotel', 'honolulu'), 22: (None, 'honolulu'), 23: ('hnhotel', 'honolulu'), 24: ('hngate', 'honolulu'), 25: ('shotel', 'sydney'), 26: ('sgktv', 'singapore'), 27: ('krail', 'bangkok'), 28: ('kdgate', 'bangkok'), 29: ('hgateOW', '')}   # 187: DAY 5 を2日に分けたので 5日目以降は +1(5日目=ナイロビの空港・6日目=出発+ドーハ到着)
 REST = [4, 17, 22]
-OW_BUILT = list(range(1, 14)) + [28]
+OW_BUILT = list(range(1, 9)) + list(range(14, 18))   # 2026-12-24: oneworld の新しい表(19日)で場面のある日
 INIT = ("try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
 SEED = """([tk,td,bg,led])=>{try{localStorage.removeItem('kanpe-trip-v1')}catch(e){}
@@ -96,8 +96,8 @@ with sync_playwright() as pw:
     for td in OW_BUILT:
         pg.evaluate(SEED, ['ow', td, 'taxi', []]); o = pg.evaluate(OVJS); ln = o['lulu'] or ''
         chk('ow %2d日目: 一言がある' % td, bool(LULU_OK.match(ln)) and o['t'] == 'DAY %d %s ▶' % (td, ln), o['t'])
-    pg.evaluate(SEED, ['ow', 14, 'taxi', []]); o = pg.evaluate(OVJS)
-    chk('ow 14日目(表にない日): 翌日の朝のひとこと(予告)に落ちる', o['lulu'] and o['lulu'].startswith('Madrid.'), o['lulu'])
+    pg.evaluate(SEED, ['ow', 9, 'taxi', []]); o = pg.evaluate(OVJS)
+    chk('ow 9日目(場面がまだない日): 翌日の朝のひとこと(予告)に落ちる', o['lulu'] and o['lulu'].startswith('Madrid.'), o['lulu'])
     br.close()
 chk('JSエラーなし', not ERR, ERR[:5])
 print('\n明るさ(1.5秒→落ち着き)', json.dumps(lums))

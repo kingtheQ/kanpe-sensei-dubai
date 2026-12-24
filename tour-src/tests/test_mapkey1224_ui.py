@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
 """2026-12-24(恒常テスト・実ブラウザ 幅390px): 地図の鍵と日の進み。画面で見えるもの・押したときの動き(中の計算は test_mapkey1224.py)。
 使い方: python3 -I -B tour-src/tests/test_mapkey1224_ui.py(先に python3 -B tour-src/build.py)。MAPKEY1224_SHOTS=<フォルダ> を付けると画像を残す。
-  U1 ドーハ8日目(休養日・oneworld): 地図に戻ると、場所は全部入れず、夜の入口(🌙)がある。押すと夜の1枚→9日目の朝の1枚→出発が開く(読み込み直しなし)
-  U2 ドーハ9日目の朝: 出発が開く・入口は出ない / U3 着く前(oneworld): 寄り道も含めて全部鍵
-  U4 ドーハ6日目・到着完了(4/8): 1枚に3つの見た目(鍵・グレー・ふつう)。入口を押すと夜の1枚→7日目で街が開く
+  (2026-12-24 oneworld もスター券と同じ滞在の決まりに。休養日と 🌙 のボタンは廃止。日程・通しの計算は test_owstay1224.py)
+  U1 oneworld のドーハ・着いた日: 到着を終えると、その日のうちに街が全部開く。1枚に3つの見た目(鍵・グレー・ふつう)。🌙/☀ のボタンはどこにも無い
+  U2 次の朝(24時間あと): 夜の1枚は出さず、朝の1枚(知らせつき)→「もう1日いる?」→ もう1日なら街へ／次の国へなら出発へ
+  U3 3日目の朝: 選ばせずに出発の日。街はグレー、出発が開く / U4 前からの記録(休養日の途中)を開いても、街も出発も開いている
+  U10 着いて24時間たつ前に出発を押すと、スタッフが時刻を言って断る / U11 夜の1枚を閉じ損ねても、次にどこかを押すと続きから進む
   U5 グレーの場所を押す: ルルの一言が出て、場面に入らない・歩かない。鍵の場所は一言を出さない
   U6 見た目: 鍵=元の色＋鍵マーク / グレー=半透明・鍵マークなし / ふつう=元の色・鍵マークなし
-  U7 14都市・スター券の到着のあと: 同じ見た目の決まり。入口のボタンは、丸・名前の札・天気のチップに重ならない
+  U7 14都市・スター券の到着のあと: 同じ見た目の決まり
   U8 世界マップ(ルルのポケット): ドーハのページを開いただけでは「いま」はナイロビのまま・一覧のドーハは乗り継ぎと滞在が分かる
   U9 足したものに、日本語の説明や「復習」「テスト」「測定」の字がない"""
-import os, re, sys, json, time, datetime, threading, http.server, socketserver
+import os, re, sys, json, time, datetime, zoneinfo, threading, http.server, socketserver
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 bad = []; errs = []
@@ -24,6 +26,11 @@ def shot(pg, name):
     if SHOTS: pg.screenshot(path=os.path.join(SHOTS, name + '.jpg'), type='jpeg', quality=82)
 trip = open(os.path.join(ROOT, 'tour-src', 'trip.js'), encoding='utf-8').read()
 OL = [('HND', 'DOH'), ('DOH', 'NBO'), ('NBO', 'DOH'), ('DOH', 'HEL'), ('HEL', 'RVN'), ('RVN', 'MAD'), ('MAD', 'LIM'), ('LIM', 'CUZ'), ('CUZ', 'LIM'), ('LIM', 'MIA'), ('MIA', 'DFW'), ('DFW', 'HNL'), ('HNL', 'HND')]
+def ymd(tz): return datetime.datetime.now(zoneinfo.ZoneInfo(tz)).strftime('%Y-%m-%d')
+def stay(day, td, code, tz, nl, seen, hours=1, n=0, ph='day', **kw):
+    """新しい記録(滞在の記録つき)。hours=着いてからの時間・n=何日目の朝か。日付が進んだ形は ld を前の日にする"""
+    now = int(time.time() * 1000); d = kw.pop('ld', ymd(tz)); o = ow(day, td, ph, nl, seen); t = json.loads(o['kanpe-trip-v1'])
+    t.update(ow2=1, dd=d, c=dict(dict(code=code, t0=now - int(hours * 36e5), n=n, ld=d, lp=now - 36e5), **kw)); o['kanpe-trip-v1'] = json.dumps(t); return o
 def ow(day, td, ph, nl, seen):
     t = dict(v=1, trip=1, rev=187, tk='ow', day=day, td=td, ph=ph, bun=1, r210=1, days=[], cur=dict(led=[], pick=[]), legs=[dict(i=i, fr=a, to=b, d=None, f=1 if i < nl else 0, l=1 if i < nl else 0) for i, (a, b) in enumerate(OL)])
     return {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_ow'] + seen), ticket='ow')), 'kanpe-trip-v1': json.dumps(t)}
@@ -38,10 +45,7 @@ LOOK_ = ("(function(){return OM198.st.spots.map(function(s){var q=function(r,c){
 def looks(pg, tag):
     K = ev(pg, LOOK_); want = {'lock': lambda s: s['lock'] and not s['gray'] and s['op'] >= .99 and s['dop'] >= .99, 'fin': lambda s: not s['lock'] and s['gray'] and s['op'] < .6 and s['dop'] < .8, 'open': lambda s: not s['lock'] and not s['gray'] and s['op'] >= .99}
     chk('%s: %d か所の見た目が、鍵・グレー・ふつうの決まりどおり' % (tag, len(K)), len(K) > 5 and all(s['k'] in want and want[s['k']](s) for s in K), [s for s in K if s['k'] not in want or not want[s['k']](s)][:4]); return K
-OVER = ("(function(){var b=document.getElementById('omday');if(!b||b.hidden)return 'none';var r=b.getBoundingClientRect(),m=document.getElementById('omap').getBoundingClientRect(),o=[];"
-        "function hit(e,n){var q=e.getBoundingClientRect();if(!q.width)return;var w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>1&&h>1)o.push([n,Math.round(w),Math.round(h)])}"
-        "OM198.st.spots.forEach(function(s){hit(s.g.querySelector('.om-disc'),s.id);var p=s.lg.querySelector('.om-plate');if(p)hit(p,s.id+':札')});hit(document.getElementById('omwx'),'天気');"
-        "if(r.left<m.left-1||r.right>m.right+1||r.top<m.top-1||r.bottom>m.bottom+1||r.bottom>innerHeight)o.push('地図の外');return o})()")
+NOBTN = "!document.getElementById('omday')"
 def opened(br, page, ls):
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2 if SHOTS else 1)
     ctx.add_init_script(INIT + (ls if isinstance(ls, str) else SEED % json.dumps(ls))); pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
@@ -61,35 +65,18 @@ with sync_playwright() as pw:
     G_ = pg.evaluate("TRIP.GROUPS"); vid = lambda *g: [y[0] for x in g for y in G_[x]]; ctx.close()   # 組 = 場所ごとの場面(どれか1つで済み)
     NB = vid('nbo_arr', 'nbo_market', 'nbo_safari', 'nbo_air', 'nbo_dep')
     ARR, TOWN = vid('doh_arr'), vid('doh_city', 'doh_hotel_am')
-    # ---- U1 休養日 ----
-    ctx, pg = opened(br, 'doha', ow(8, 8, 'day', 3, NB + ARR + TOWN)); toMap(pg); k = ev(pg, K3)
-    chk('U1a 休養日: 入れる場所は0(寄り道の英語スクール・空港の寄り道も鍵)', all(v != 'open' for v in k.values()) and k['dohapt1'] == k['dohschool'] == 'lock', k)
-    chk('U1b 休養日: 夜の入口がある', pg.evaluate("(function(){var b=document.getElementById('omday');return !!b&&!b.hidden&&b.offsetWidth>=44&&b.dataset.g==='night'})()"))
-    chk('U1c 入口は、丸・札・天気に重ならない', ev(pg, OVER) == [], ev(pg, OVER)); looks(pg, 'U6 休養日'); pg.wait_for_timeout(900); shot(pg, '1-doha-day8-rest')
-    ev(pg, "OM198.tap('dohschool')"); pg.wait_for_timeout(500); chk('U1d 鍵の寄り道を押しても入らない', ev(pg, "G.view") == 'map' and not pg.evaluate("(function(){var e=document.getElementById('omsay');return !!e&&e.classList.contains('on')})()"))
-    ev(pg, NODREAM); pg.tap('#omday'); t1 = card(pg); t2 = card(pg); pg.wait_for_timeout(500)
-    chk('U1e 入口→8日目の夜の1枚→9日目の朝の1枚(読み込み直しなし)', 'DAY 8' in t1 and 'DAY 9' in t2, (t1[:120], t2[:120]))
-    ev(pg, "(function(){showMap();G.view='map'})()"); pg.wait_for_timeout(200); k = ev(pg, K3); s = ev(pg, "[TRIP.state().td,TRIP.state().ph,TRIP.state().day]")
-    chk('U1f そのあと出発が開き、入口は消える', s == [9, 'day', 9] and k['dcounter'] == 'open' and pg.evaluate("document.getElementById('omday').hidden") is True, (s, k)); ctx.close()
-    # ---- U2 9日目の朝 ----
-    ctx, pg = opened(br, 'doha', ow(8, 9, 'morning', 3, NB + ARR + TOWN)); t = card(pg); pg.wait_for_timeout(300); ev(pg, "(function(){showMap();G.view='map'})()"); pg.wait_for_timeout(250); k = ev(pg, K3)
-    chk('U2 9日目: 朝の1枚のあと、出発が開く・入口は出ない', 'DAY 9' in t and k['dcounter'] == 'open' and pg.evaluate("(function(){var b=document.getElementById('omday');return !b||b.hidden})()"), (t[:80], k)); looks(pg, 'U6 9日目'); pg.wait_for_timeout(700); shot(pg, '2-doha-day9-departure'); ctx.close()
-    # ---- U3 着く前 / U8 世界マップ ----
-    ctx, pg = opened(br, 'doha', ow(3, 3, 'day', 2, NB[:3])); toMap(pg); k = ev(pg, K3)
-    chk('U3 着く前(oneworld 3日目・ナイロビにいる): 寄り道も含めて全部鍵・入口は出ない', set(k.values()) == {'lock'} and pg.evaluate("(function(){var b=document.getElementById('omday');return !b||b.hidden})()"), k); looks(pg, 'U6 着く前'); shot(pg, '3-doha-before-landing')
-    w = pg.evaluate("JSON.parse(localStorage.getItem('kanpe-world-v1')||'{}').at"); chk('U8a ドーハのページを開いただけでは「いま」はナイロビのまま', w in ('nairobi', 'nbo'), w)
-    r = pg.evaluate("(function(){try{PKMAP.open()}catch(e){return 'ERR '+e.message}return true})()"); pg.wait_for_timeout(900)
-    li = pg.evaluate("[].map.call(document.querySelectorAll('.pkmlist li'),function(l){return [l.className,l.innerText.replace(/\\s+/g,' ')]})")
-    now = [x[1] for x in li if 'now' in x[0].split()]; dh = [x for x in li if 'ドーハ' in x[1]]
-    chk('U8b 一覧: 「いま」はナイロビだけ・ドーハは乗り継ぎと滞在の2行', len(now) == 1 and 'ナイロビ' in now[0] and len(dh) == 2 and '乗り継ぎ' in dh[0][1] and bool(re.match(r'\d+ ドーハ', dh[1][1])), (r, li[:6])); shot(pg, '5-world-list'); ctx.close()
-    # ---- U4 到着完了・街は鍵 ----
-    ctx, pg = opened(br, 'doha', ow(6, 6, 'day', 3, ARR)); toMap(pg); k = ev(pg, K3); n = ev(pg, "(function(){var r=TRIP.reqList();return [r.filter(function(x){return x.done}).length,r.length,(document.getElementById('pips')||{}).innerText]})()")
-    chk('U4a 6日目・到着完了: 1枚に、鍵・グレー・ふつうの3つがある', k['dimmig'] == k['dbag'] == 'fin' and k['csouq'] == k['dcounter'] == 'lock' and k['dsim'] == k['dride'] == k['dohapt1'] == 'open', k); looks(pg, 'U6 到着完了')
-    chk('U4b 次の日への入口がある・重ならない', ev(pg, OVER) == [], ev(pg, OVER)); print('     進み具合', n); pg.wait_for_timeout(900); shot(pg, '4-doha-arrived-3looks')
+    QT = 'Asia/Qatar'; yest = (datetime.datetime.now(zoneinfo.ZoneInfo(QT)) - datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+    chip = lambda: pg.evaluate("(function(){var m=document.getElementById('omap').getBoundingClientRect();return [m.width<=innerWidth+1,document.documentElement.scrollWidth<=innerWidth+1]})()")
+    # ---- U1 着いた日 ----
+    ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB)); toMap(pg); k = ev(pg, K3)
+    chk('U1a 着いた直後: 入国審査だけ開き、街・寄り道・出発は鍵', k['dimmig'] == 'open' and all(k[i] == 'lock' for i in ('csouq', 'crest', 'dcounter', 'dohapt1', 'dohschool')), k); looks(pg, 'U6 着いた直後'); pg.wait_for_timeout(800); shot(pg, '1-doha-landed'); ctx.close()
+    ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB + ARR)); toMap(pg); k = ev(pg, K3); looks(pg, 'U6 到着完了'); pg.wait_for_timeout(800); shot(pg, '2-doha-town-open')
+    chk('U1b 到着を終えると、その日のうちに街が全部開く(鍵は、次の朝の朝食と出発だけ)', all(k[i] == 'open' for i in ('csouq', 'crest', 'ccorn', 'calley', 'chotel', 'dsim', 'dride', 'dohapt1', 'dohschool')) and k['dimmig'] == k['dbag'] == 'fin' and k['cbreak'] == k['dcounter'] == 'lock', k)
+    chk('U1c 🌙/☀ のボタンは無い・横にはみ出さない', pg.evaluate(NOBTN) and chip() == [True, True], chip())
     # U5 グレーを押す
     pos = ev(pg, "OM198.st.pos"); pg.evaluate("(function(){window.__say=[]})()"); ev(pg, "(function(){var o=say;say=function(t){window.__say.push(t);return o.apply(this,arguments)}})()")
     ev(pg, "OM198.tap('dimmig')"); pg.wait_for_timeout(350)
-    q = pg.evaluate("(function(){var e=document.getElementById('omsay'),r=e&&e.getBoundingClientRect();return e?[e.classList.contains('on'),e.innerText,r.left>=0&&r.right<=innerWidth]:null})()"); v = ev(pg, "[G.view,!!OM198.st.walking,OM198.st.pos]"); shot(pg, '6-doha-tap-finished')
+    q = pg.evaluate("(function(){var e=document.getElementById('omsay'),r=e&&e.getBoundingClientRect();return e?[e.classList.contains('on'),e.innerText,r.left>=0&&r.right<=innerWidth]:null})()"); v = ev(pg, "[G.view,!!OM198.st.walking,OM198.st.pos]"); shot(pg, '9-doha-tap-finished')
     chk('U5a 済んだ手続きを押すと、ルルの一言が出て、場面に入らない・歩かない', bool(q) and q[0] and q[2] and q[1].startswith('Lulu') and v == ['map', False, pos], (q, v)); said = pg.evaluate("window.__say")
     chk('U5b ルルの一言は英語で、声にも渡す', bool(said) and not re.search('[ぁ-ん一-龥]', said[-1]) and said[-1].replace('’', "'") in q[1].replace('’', "'"), (said, q))
     pg.wait_for_timeout(2200); chk('U5c 一言はひとりでに消える', pg.evaluate("!document.getElementById('omsay').classList.contains('on')"))
@@ -98,16 +85,59 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(200)
         if ev(pg, "G.view") == 'scene': ok_ = True; break
     chk('U5d 済んだ店(Ooredoo)は、これまでどおり入れる', ok_); toMap(pg)
-    U = pg.evaluate("(function(){var b=document.getElementById('omday'),s=document.getElementById('omsay');return [b.textContent,b.getAttribute('aria-label'),s.textContent].join('|')})()")
+    U = pg.evaluate("document.getElementById('omsay').textContent")
     chk('U9 足したものに日本語・「復習」「テスト」「測定」の字がない', not re.search('[ぁ-んァ-ヶ一-龥]', U), U)
-    ev(pg, NODREAM); pg.tap('#omday'); t1 = card(pg); t2 = card(pg); pg.wait_for_timeout(400); ev(pg, "(function(){showMap();G.view='map'})()"); pg.wait_for_timeout(200); k = ev(pg, K3)
-    chk('U4c 入口→6日目の夜の1枚→7日目の朝→街が開く', 'DAY 6' in t1 and 'DAY 7' in t2 and k['csouq'] == 'open', (t1[:100], t2[:100], k)); ctx.close()
+    # U10 24時間の決まり(必須を全部終えた着いた日)
+    ctx.close(); ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB + ARR + vid('doh_city'))); toMap(pg); k = ev(pg, K3); ev(pg, "OM198.tap('dcounter')"); pg.wait_for_timeout(700)
+    t = pg.evaluate("(function(){var o=document.querySelector('.sr-ov');return o?o.innerText.replace(/\\s+/g,' '):''})()"); chk('U10 24時間たつ前に出発を押すと、スタッフが時刻を言って断る(場面に入らない)', k['dcounter'] == 'open' and 'YOU CAN DEPART' in t and ev(pg, "G.view") == 'map', (k['dcounter'], t)); shot(pg, '8-doha-24h'); ctx.close()
+    # ---- U2 次の朝 ----
+    for ans in ('stay', 'go'):
+        ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB + ARR + vid('doh_city'), hours=25, ld=yest)); ev(pg, NODREAM); seq = []
+        for _ in range(8):
+            for _ in range(20):
+                t = pg.evaluate(OVT)
+                if t: break
+                pg.wait_for_timeout(100)
+            t = t or ''; seq.append(t)
+            if 'one more day?' in t: break
+            if 'NOTICE' in t and ans == 'stay': pg.wait_for_timeout(500); shot(pg, '3-doha-next-morning')
+            pg.wait_for_timeout(700); pg.evaluate("(function(){var o=document.querySelector('.trip-ov');if(o)o.click()})()"); pg.wait_for_timeout(400)
+        chk('U2a 次の朝(%s): 朝の1枚 DAY 5(知らせつき)→「もう1日いる?」' % ans, any('DAY 5' in x and 'NOTICE' in x for x in seq) and 'Do we stay here one more day?' in seq[-1], seq); pg.wait_for_timeout(300)
+        if ans == 'stay': shot(pg, '4-doha-stay-or-go')
+        pg.click('.trip-ask [data-k=%s]' % ans); pg.wait_for_timeout(700)
+        if ans == 'stay':
+            toMap(pg); k = ev(pg, K3); chk('U2b もう1日いる: 街はそのまま開いていて、朝食の場所も開く・出発も選べる', all(k[i] == 'open' for i in ('csouq', 'crest', 'cbreak', 'dcounter')), k)
+        else:
+            t = pg.evaluate(OVT) or ''; pg.evaluate("(function(){var o=document.querySelector('.trip-ov');if(o)o.click()})()"); pg.wait_for_timeout(900)
+            chk('U2c 次の国へ: ルルの一言→出発の場所へ進む', "next country" in t and ev(pg, "MODE") == 'dep', (t, ev(pg, "MODE")))
+        ctx.close()
+    # ---- U3 3日目(出発の日) ----
+    ctx, pg = opened(br, 'doha', stay(5, 4, 'DOH', QT, 3, NB + ARR + TOWN, hours=49, n=1, ld=yest, ans='stay')); ev(pg, NODREAM); t = ''
+    for _ in range(8):
+        x = pg.evaluate(OVT) or ''; t += ' | ' + x
+        if not x and 'DAY 6' in t: break
+        pg.wait_for_timeout(900); pg.evaluate("(function(){var o=document.querySelector('.trip-ov');if(o)o.click()})()"); pg.wait_for_timeout(500)
+    toMap(pg); k = ev(pg, K3); chk('U3 3日目の朝: 選ばせず「Today we fly to Rovaniemi.」→街はグレー・出発が開く', 'DAY 6' in t and 'fly to Rovaniemi' in t and 'one more day' not in t and k['csouq'] == k['crest'] == k['dohschool'] == 'fin' and k['dcounter'] == 'open', (t[:300], k)); looks(pg, 'U6 出発の日'); pg.wait_for_timeout(700); shot(pg, '5-doha-departure-day'); ctx.close()
+    # ---- U4 前からの記録 ----
+    ctx, pg = opened(br, 'doha', ow(8, 8, 'day', 3, NB + ARR + TOWN)); toMap(pg); k = ev(pg, K3); s = ev(pg, "[TRIP.state().td,TRIP.state().ph,TRIP.state().day,TRIP.canDepart()]")
+    chk('U4 休養日の途中だった記録を開く: 全部閉じず、街も出発も開いている・DAY 8 のまま', s[1:] == ['day', 8, True] and k['csouq'] == k['dohschool'] == k['dcounter'] == 'open' and pg.evaluate(NOBTN), (s, k)); ctx.close()
+    # ---- U11 夜の1枚を閉じ損ねた ----
+    ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB + ARR, hours=25, ph='night', ld=yest)); ev(pg, NODREAM); pg.wait_for_timeout(500); toMap(pg); ph = ev(pg, "TRIP.state().ph"); ev(pg, "OM198.tap('csouq')"); pg.wait_for_timeout(900); t = pg.evaluate(OVT) or ''
+    chk('U11 夜の1枚を閉じ損ねて地図へ戻っても、次に押すと夜の1枚から続く', ph == 'night' and 'DAY 4' in t, (ph, t)); ctx.close()
+    # ---- U8 着く前・世界マップ ----
+    ctx, pg = opened(br, 'doha', stay(2, 2, 'NBO', 'Africa/Nairobi', 2, NB[:3])); toMap(pg); k = ev(pg, K3)
+    chk('U8c 着く前(oneworld・1回目のドーハは乗り継ぎ。いまナイロビ): 寄り道も含めて全部鍵', set(k.values()) == {'lock'} and pg.evaluate(NOBTN), k); looks(pg, 'U6 着く前'); shot(pg, '7-doha-before-landing')
+    w = pg.evaluate("JSON.parse(localStorage.getItem('kanpe-world-v1')||'{}').at"); chk('U8a ドーハのページを開いただけでは「いま」はナイロビのまま', w in ('nairobi', 'nbo'), w)
+    r = pg.evaluate("(function(){try{PKMAP.open()}catch(e){return 'ERR '+e.message}return true})()"); pg.wait_for_timeout(900)
+    li = pg.evaluate("[].map.call(document.querySelectorAll('.pkmlist li'),function(l){return [l.className,l.innerText.replace(/\\s+/g,' ')]})")
+    now = [x[1] for x in li if 'now' in x[0].split()]; dh = [x for x in li if 'ドーハ' in x[1]]
+    chk('U8b 一覧: 「いま」はナイロビだけ・ドーハは乗り継ぎと滞在の2行', len(now) == 1 and 'ナイロビ' in now[0] and len(dh) == 2 and '乗り継ぎ' in dh[0][1] and bool(re.match(r'\d+ ドーハ', dh[1][1])), (r, li[:6])); shot(pg, '6-world-list'); ctx.close()
     # ---- U7 14都市 ----
     for page, code, nl, tz in CITY:
         ctx, pg = opened(br, page, seed(code, nl, tz)); ovs(pg)
-        ev(pg, "(function(){TRIP.GROUPS[TRIP.ARRGRP['%s']].forEach(function(v){save.seen[v[0]]=1});storeSave();TRIP.dayGate=function(){return 'night'};showMap();G.view='map'})()" % code); pg.wait_for_timeout(350)
-        ks = set(s['k'] for s in looks(pg, 'U7a %s' % code)); o = ev(pg, OVER)
-        chk('U7b %s: 入口のボタンが、丸・札・天気に重ならない(見た目 %s)' % (code, '・'.join(sorted(ks))), o == [], o); pg.wait_for_timeout(700 if SHOTS else 0); shot(pg, 'c-%02d-%s' % (nl, code)); ctx.close()
+        ev(pg, "(function(){TRIP.GROUPS[TRIP.ARRGRP['%s']].forEach(function(v){save.seen[v[0]]=1});storeSave();showMap();G.view='map'})()" % code); pg.wait_for_timeout(350)
+        ks = set(s['k'] for s in looks(pg, 'U7a %s' % code)); o = pg.evaluate(NOBTN)
+        chk('U7b %s: 🌙/☀ のボタンは無い(見た目 %s)' % (code, '・'.join(sorted(ks))), o, o); pg.wait_for_timeout(700 if SHOTS else 0); shot(pg, 'c-%02d-%s' % (nl, code)); ctx.close()
     br.close()
 chk('JSエラーなし', not errs, errs[:4])
 print('\n%s' % ('ALL OK' if not bad else 'NG %d: %s' % (len(bad), bad)))

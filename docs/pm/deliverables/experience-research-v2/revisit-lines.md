@@ -118,7 +118,7 @@
 | ホノルル | 3 | Did you keep your distance? | Of course. I took a photo from far away. |
 | ホノルル | 3 | Did you learn any Hawaiian words? | Mahalo and aloha. I also learned ohana means family. |
 | ホノルル | 3 | Did you hear the ukulele music? | Yes. It was gentle and cheerful. |
-| ホノルル | 4 | When do you go home? | Next week. My suitcase is full of gifts. |
+| ホノルル | 4 | When do you go home? | Soon. My suitcase is full of gifts. |
 | ホノルル | 4 | Who are they for? | My coworkers and my aunt. She loves chocolate. |
 | ホノルル | 4 | What's the weather like at home now? | It's winter there. Probably cloudy and windy. |
 | ホノルル | 4 | A hui hou! Until we meet again. | A hui hou! I'll practice that phrase. |

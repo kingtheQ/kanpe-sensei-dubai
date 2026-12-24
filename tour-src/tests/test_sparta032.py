@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""タスク032 項目4(020-8): スパルタ時間の置き場所(休養の翌日の★)。python3 tour-src/tests/test_sparta032.py
-枠だけ: (1) 表の置き方(前の日が休養・この日が★) (2) 入口(174: 通常モードでは朝の1枚のあと フォニックス画面は開かない)
-(3) 終わり(174: 朝の1枚を閉じると その日が終わって夜の1枚。sp=1 は従来どおり記録) (3b) チェックモードではフォニックス画面に今までどおり届く
+"""タスク032 項目4(020-8): スパルタ時間の置き場所(2026-12-24 から: 着いた次の日の★。休養日は廃止・滞在の決まりが両方の券に効くので、この日も朝の1枚だけでは終わらない)。python3 tour-src/tests/test_sparta032.py
+枠だけ: (1) 表の置き方(着いた日のあと・出発の前の★) (2) 入口(174: 通常モードでは朝の1枚のあと フォニックス画面は開かない)
+(3) 朝の1枚を閉じると街が開いた1日(夜の1枚は都市の真夜中を過ぎてから)。滞在のない記録では従来どおり その日が終わる (3b) チェックモードではフォニックス画面に今までどおり届く
 (4) ふつうの日・休養日・ほかの合宿の入り方は 変わらない (5) 記録(kanpe-trip-v1)の互換。中身は いまある強化合宿のまま。ヘッドレス。"""
 import os, sys, json, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
@@ -29,22 +29,19 @@ if __name__ == '__main__':
         ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
         q = page(ctx, base, seed(12, 'morning', 24, 23), '/tour/')
         # (1) 置き方
-        r = q.evaluate("()=>TRIP.spartaRule()"); chk('置き方: oneworld 24日目・スター 22日目は 前の日が休養・この日が★', r == {'ow': True, 'star': True}, r)
-        chk('スパルタの日の判定 TRIP.isSparta(24)', q.evaluate("()=>[TRIP.isSparta(24),TRIP.isSparta(23),TRIP.isSparta(25)]") == [True, False, False])
+        r = q.evaluate("()=>TRIP.spartaRule()"); chk('置き方: oneworld 15日目・スター 23日目は 着いた日のあと・出発の前の★の日', r == {'ow': True, 'star': True}, r)
+        chk('スパルタの日の判定 TRIP.isSparta(15)', q.evaluate("()=>[TRIP.isSparta(15),TRIP.isSparta(14),TRIP.isSparta(16)]") == [True, False, False])
         # (2) 入口: 朝の1枚 → タップ → 強化合宿(いまある合宿の画面)が開く
         o = q.evaluate(OV); print('朝', o); chk('朝の1枚 DAY 24(174: ルルの計画を予告しない文)', bool(o) and 'DAY 24' in o and 'A day by the sea' in o and 'plan' not in o, o)
         q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(1800)
         v = q.evaluate(VIEWS); chk('174: タップのあと フォニックス画面(phoView)は開かない', 'phoView' not in v and 'campView' not in v, v)
         night = q.evaluate(OV)
-        print('朝のあと', night, v); chk('174: 朝の1枚を閉じると夜の1枚(DAY 24)', bool(night) and 'DAY 24' in night and "Let's go around the island." in night, night)   # 181
-        t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))"); chk('夜のあいだ ph=night・cur.sp=1', t['ph'] == 'night' and t['cur'].get('sp') == 1, [t['ph'], t['cur']])
-        q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(900)
-        t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))"); d = t['days'][-1] if t['days'] else {}
-        chk('夜を閉じると 24日目の記録に sp=1', d.get('d') == 24 and d.get('td') == 24 and d.get('sp') == 1, d)
-        # 次の日(25)は表では未実装の日(場所なし)。いまは 夜のあと 'wait'(未実装の日は飛ばす)になる
-        print('その後', t['ph'], t['td']); q.close()
+        print('朝のあと', night, v); chk('朝の1枚を閉じても夜の1枚は来ない(街が開いた1日)', night is None, night)
+        t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))"); chk('旧24日目の記録は 新しい表の15日目(ホノルルの海の日)・DAY 24 のまま続く', t['ph'] == 'day' and t['td'] == 15 and t['day'] == 24 and t['c']['code'] == 'HNL', [t['ph'], t['td'], t['day'], t.get('c')])
+        q.close()
         # (4a) スパルタの日に 合宿を2回やっても その日の終わりは1回だけ(spartaDone は2回目は何もしない)
-        q = page(ctx, base, seed(12, 'day', 24, 24)); r = q.evaluate("()=>{var a=TRIP.spartaDone(function(){}),b=TRIP.spartaDone(function(){});return [a,b]}")
+        old = seed(0, 'day', 15, 15); old['legs'] = []; old['ow2'] = 1   # 滞在の都市がない記録(念のための道)
+        q = page(ctx, base, old); r = q.evaluate("()=>{var a=TRIP.spartaDone(function(){}),b=TRIP.spartaDone(function(){});return [a,b]}")
         chk('spartaDone は 1回目だけ true', r == [True, False], r); q.close()
         # (4b) ふつうの日(6日目)に 合宿をやっても 何も起きない(夜の1枚が出ない)
         q = page(ctx, base, seed(2, 'day', 6, 6)); r = q.evaluate("()=>[TRIP.spartaDone(function(){}),!!document.querySelector('.trip-ov')]")

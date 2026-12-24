@@ -115,7 +115,7 @@ for c in CODES:
     ok(r['c4']['dep'] and r['c4']['town'], 'C4 %s 必須を全部終えた: 出発の鍵が外れる' % c, r['c4'])
     ok(r['c5']['dep'] and r['c5']['town'] and r['c5']['xt'], 'C5 %s 出発の日: 到着が残っていても出発は開く・街は鍵' % c, r['c5'])
     ok(r['c6'], 'C6 %s チェックモード: 214 は何も閉じない(ページ側の __CHK でロックは全部外れる・地図の lockedIn も同じ)' % c, r.get('c6d'))
-ok(R['ow'] == {'pend': False, 'xt': False, 'hsong': False}, 'C7a oneworld(2周目用)は今までどおり', R['ow'])
+ok(R['ow'] == {'pend': True, 'xt': True, 'hsong': True}, 'C7a oneworld もスター券と同じ: 到着の手続きを終えるまで街と寄り道は開かない(2026-12-24 キング決定)', R['ow'])
 ok(R['notrip'] == {'eikai': False, 'market': False, 'ticket': False}, 'C7b 券を買う前(旅の記録なし)は何も閉じない', R['notrip'])
 h = R['hnd']
 ok(h['here'] == 'HND' and not h['sage'] and not h['ticket'] and not h['hschool'] and not h['hcheckin'], 'C7c 羽田: 賢者・券の窓口・羽田のスクール・チェックインは 214 で閉じない', h)

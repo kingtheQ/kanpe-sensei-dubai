@@ -219,8 +219,8 @@ W.OT("Our fresh bread and passion juice. Everybody orders them.","焼きたて�
 d('nbo_art2','Artcaffeの店員','cafeK','cafe_staff4','お会計のとき、店員さんが話しかけてくれた。',[
 ("How was everything today?","今日はいかがでしたか。","*It* *was* *delicious*. *The* *bread* *was* *so* *soft*.","とてもおいしかったです。パンがやわらかくて。"),
 ("Oh, I'm so glad. Where are you from?","わあ、よかった。どちらから来ましたか。","*We* *are* *from* *Japan*.","日本からです。"),
-("Japan? Wow, so far. How long have you been traveling?","日本？わあ、遠い。旅はどのくらいになりますか。","*Four* *days*. *Today* *we* *fly* *to* *Doha*.","4日です。今日、ドーハへ飛びます。"),
-W.OT("Four days already! Did you see the animals in Nairobi National Park?","もう4日！ナイロビ国立公園で動物を見ましたか。",[
+("Japan? Wow, so far. How long have you been traveling?","日本？わあ、遠い。旅はどのくらいになりますか。","*A* *few* *days*. *Next*, *we* *fly* *to* *Doha*.","数日です。次は、ドーハへ飛びます。"),
+W.OT("A few days already! Did you see the animals in Nairobi National Park?","もう数日！ナイロビ国立公園で動物を見ましたか。",[
     W.O("saw","Yes! We saw a giraffe and a rhino.","はい！キリンとサイを見ました。",card="見た",ico="🦒",
         rep=("Oh, nice. The rhino is very special.","わあ、いいですね。サイはとても特別です。")),
     W.O("lion","Yes! We saw a lion!","はい！ライオンを見ました！",card="ライオン",ico="🦁",
