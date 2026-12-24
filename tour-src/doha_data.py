@@ -84,7 +84,7 @@ def add(D):
         ("Two riyals. Careful, very hot! Hot like Doha in summer.", "2リヤル。気をつけて、すごく熱い！夏のドーハくらい熱いよ。",
          "*Mmm*. *It's* *really* *good*!", "うーん。本当においしい！"),
         ("Come back tomorrow morning, my friend. I am here at six.", "明日の朝もおいで、友よ。6時からいるよ。",
-         "*Maybe*! *We* *fly* *tomorrow* *afternoon*.", "たぶん！明日の午後に飛ぶんです。")],
+         "*Maybe*! *We* *fly* *out* *soon*.", "たぶん！もうすぐ飛ぶんです。")],
         [("mint", "ミント"), ("spices", "スパイス"), ("sweet", "あまい"), ("cup", "カップ"), ("careful", "気をつける")], conv=1, flow2=1)
 
     d('doh_city_t3', '地元の若者', 'calley', 'c_young', '路地の角。ふり返ると、ルルがいない！スマホを持った若者が、こちらに気づいた。', [
@@ -370,7 +370,7 @@ def add(D):
     d('doh_dep_passport', '出国審査の係官', 'dimmig', 'd_exit', '出国審査。係官は、きのうの係官と同じように、目線も声もほとんど動かさない。', [
         ("Passport. Boarding pass.", "パスポート。搭乗券。",
          "*Here* *they* *are*.", "どうぞ。"),
-        ("You arrived yesterday. Leaving already?", "昨日着いた。もう出発？",
+        ("You just arrived. Leaving already?", "着いたばかり。もう出発？",
          "*Yes*. *It* *was* *a* *short* *stay*, *but* *we* *loved* *it*.", "はい。短い滞在でしたが、とても気に入りました。"),
         OT("What did you see in Doha?", "ドーハでは何を見ましたか。", [
     O('market', "We saw the old market. We loved it.", "古い市場を見ました。とても気に入りました。", card='古い市場', ico='🏮',
@@ -480,7 +480,7 @@ def add(D):
     O('holiday', "Yes. We are on holiday.", "はい。休暇です。", card='休暇', ico='🏖️',
       rep=("A holiday. Good.", "休暇。いいね。"))],
    cards=1, fork={'tw': ['holiday']}),
-        ("Nice. Your last stop?", "いいね。前の立ち寄り先は？", "*Doha*. *We* *stayed* *two* *nights* *near* *the* *old* *market*.", "ドーハです。古い市場の近くに2泊しました。"),
+        ("Nice. Your last stop?", "いいね。前の立ち寄り先は？", "*Doha*. *We* *stayed* *near* *the* *old* *market*.", "ドーハです。古い市場の近くに泊まりました。"),
         ("Good. In Finland, we talk less. Enjoy the rest of your trip.", "いいね。フィンランドでは、あまり話さないんです。この先の旅も楽しんで。",
          "*Thank* *you*. *Goodbye*, *Doha*!", "ありがとう。さよなら、ドーハ！")],
         [("seat number", "座席番号"), ("row", "列"), ("holiday", "休暇"), ("last stop", "前の立ち寄り先"), ("stayed", "泊まった")], kind='trav', conv=1, flow2=1)

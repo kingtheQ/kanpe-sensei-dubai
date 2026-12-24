@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     ctx = br.new_context(viewport={'width': 430, 'height': 900}); ctx.add_init_script(INIT)
     # ---------------- A. 配置 ----------------
-    q = seed(ctx, {'seen': {}, 'ticket': 'ow'}, tseed('ow', 3, 3, 'day')); q.route('**/tour/index.html*', hooked)
+    q = seed(ctx, {'seen': {'nbo_immig1': 1, 'nbo_bag1': 1, 'nbo_sim1': 1, 'nbo_taxi1': 1}, 'ticket': 'ow'}, tseed('ow', 3, 3, 'day')); q.route('**/tour/index.html*', hooked)
     q.goto(base + '/tour/index.html?ev=off'); q.wait_for_timeout(1800)
     r = q.evaluate("""()=>{var T=__T.TRIP,o={};o.stay=Object.keys(__T.MODES);o.sp=__T.MODES.stay.p.map(function(p){return [p.id,p.v.join(','),p.name]});
       o.owg=[3,4,5,6].map(function(d){return T.ROWS.ow[d-1][5].join('+')});o.stg=[3,4,5,6].map(function(d){return T.ROWS.star[d-1][5].join('+')});
@@ -59,15 +59,15 @@ with sync_playwright() as pw:
       o.rowtxt=[T.ROWS.ow[2][4],T.ROWS.ow[3][4]];return o}""")
     chk('A1 「滞在」タブが 到着→滞在→空港 の順(059で hret=28日目の羽田 が hdep の次に入った。068の eikai・078の camp は末尾のチェックモード専用タブなので除く)', [m for m in r['stay'] if m not in ('eikai', 'camp')] == ['sage', 'hdep', 'hret', 'arr', 'stay', 'air', 'dep'], r['stay'])
     chk('A2 滞在タブの場所は サファリ・マサイマーケット(場面は各1本)', sorted(x[0] for x in r['sp']) == ['market', 'safari'] and sorted(x[1] for x in r['sp']) == ['nbo_market', 'nbo_safari'], r['sp'])
-    chk('A3 oneworld: 3日目=市場・4日目=サファリ・5日目=休養(場面なし)・6日目=空港', r['owg'] == ['nbo_market', 'nbo_safari', '', 'nbo_air+nbo_dep+doh_arr'], r['owg'])
+    chk('A3 oneworld(2026-12-24): 3日目=市場+サファリ+空港のカフェ・4日目=出発+ドーハ到着・5日目=ドーハの街・6日目=ドーハ出発+ロヴァニエミ到着', r['owg'] == ['nbo_market+nbo_safari+nbo_air', 'nbo_dep+doh_arr', 'doh_city+doh_hotel_am', 'doh_dep+rvn_arr'], r['owg'])
     # 157: スター券の表を正本ルートに差し替え(羽田→ナイロビ直の区間になり、ナイロビ着が2日目に1日早まった。空港の日にナイロビ出発とドーハ到着も載る)
-    chk('A4 スター(157・187): 3日目=市場+サファリ(2日目は到着の夜)・4日目=休養・5日目=空港(187で分割)・6日目=出発+ドーハ到着', r['stg'] == ['nbo_market+nbo_safari', '', 'nbo_air', 'nbo_dep+doh_arr'], r['stg'])
+    chk('A4 スター(2026-12-24): 3日目=市場+サファリ+空港のカフェ・4日目と5日目は欠番・6日目=出発+ドーハ到着', r['stg'] == ['nbo_market+nbo_safari+nbo_air', '', '', 'nbo_dep+doh_arr'], r['stg'])
     chk('A5 日の並び: 2→3→4→5→6(oneworld)。以前は 2→5 と飛んでいた日が、場面のある日になった', r['nx'] == [3, 4, 5, 6], r['nx'])
     chk('A6 空港のクリア判定(PLACES_AIR)に滞在の場所は入らない(世界マップの印は今までどおり)', 'safari' not in r['air'] and 'market' not in r['air'], r['air'])
-    chk('A7 朝のひとこと(ルル)が場面に合っている', 'Maasai Market' in r['rowtxt'][0] and 'safari' in r['rowtxt'][1], r['rowtxt'])
+    chk('A7 朝のひとこと(ルル)が場面に合っている', 'safari' in r['rowtxt'][0] and 'Doha is today' in r['rowtxt'][1], r['rowtxt'])
     # 場所の鍵: 3日目の市場は開き・4日目のサファリは まだ閉じている
     q.evaluate("()=>__T.setMode('stay')"); lk = q.evaluate("()=>({m:__T.lockedPlace('market'),s:__T.lockedPlace('safari'),a:__T.lockedPlace('java')})")
-    chk('A8 場所の鍵: 3日目は市場だけ開く。サファリ(4日目)・空港(6日目)はまだ閉じている', lk == {'m': False, 's': True, 'a': True}, lk)
+    chk('A8 場所の鍵(2026-12-24): 到着を終えると市場もサファリも開く。空港のカフェは、市場とサファリのあと', lk == {'m': False, 's': False, 'a': True}, lk)
     q.close()
     # 日の進み: 夜の1枚 → 朝の1枚(DAY 3)で 滞在タブへ移る
     sv = {'seen': {'nbo_immig1': 1, 'nbo_bag1': 1, 'nbo_sim1': 1, 'nbo_taxi1': 1}, 'ticket': 'ow'}
@@ -76,10 +76,10 @@ with sync_playwright() as pw:
     OV = "()=>{var o=document.querySelector('.trip-ov');return o?o.innerText.replace(/\\s+/g,' ').slice(0,140):null}"
     o = q.evaluate(OV); chk('A9 到着の日の夜の1枚が出る(181: ルルの一言)', bool(o) and 'DAY 2' in o and 'We are really in Kenya!' in o, o)
     q.wait_for_timeout(1600); q.evaluate("()=>document.querySelector('.trip-ov').click()")
-    for i in range(30):
+    for i in range(60):   # 夜のあとに夢の場面がはさまることがある
         q.wait_for_timeout(400); o = q.evaluate(OV)
-        if o and 'DAY' in o: break
-    chk('A10 次の朝の1枚は DAY 3「Let\'s go to the Maasai Market.」', bool(o) and 'DAY 3' in o.upper() and 'Maasai Market' in o, o)
+        if o and 'DAY 3' in o: break
+    chk('A10 次の朝の1枚は DAY 3(ナイロビの2日目。2026-12-24)', bool(o) and 'DAY 3' in o.upper() and 'Nairobi.' in o, o)
     q.wait_for_timeout(1500); q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(1500)
     chk('A11 朝の1枚を閉じると「滞在」タブへ移る(市場の日)', q.evaluate("()=>__T.MODE()") == 'stay', q.evaluate("()=>__T.MODE()"))
     q.close()

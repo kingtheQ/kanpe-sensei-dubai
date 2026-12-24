@@ -20,7 +20,7 @@
   B4 アルバム(ending): 2日目からの全ページに思い出の1文がある
   B5 4ページで JSエラーなし
 マイク・実機の音・実際の採点は確認できない(声と音声認識は偽物)。"""
-import os, re, sys, json, subprocess
+import os, re, sys, json, subprocess, time
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.dirname(HERE); ROOT = os.path.dirname(SRC)
 sys.path.insert(0, SRC)
@@ -59,10 +59,10 @@ MEM = node('console.log(JSON.stringify(' + obj_literal(TRIPJS, 'var MEM=') + '))
 MEM210 = node('console.log(JSON.stringify(' + obj_literal(TRIPJS, 'var MEM210=') + '))')
 star = MEM.get('star', {}); ow = MEM.get('ow', {})
 miss_s = [d for d in range(2, 30) if not star.get(str(d))]
-miss_o = [d for d in list(range(2, 14)) + [28] if not ow.get(str(d))]
+miss_o = [d for d in list(range(2, 9)) + [15, 16, 17] if not ow.get(str(d))]   # 2026-12-24: oneworld の新しい表(19日)の、場面のある日(14日目はホノルル到着)
 chk('A1 スターの旅: 2〜29日目のすべてのページに思い出の1文がある(28ページ)', not miss_s, miss_s)
-chk('A2 往復の旅: 2〜13・28日目のすべてに思い出の1文がある(13ページ)', not miss_o, miss_o)
-allm = list(star.values()) + list(ow.values())
+chk('A2 往復の旅: 新しい表の場面のある日(2〜8・15〜17)と、旧30日の表で遊んだ記録(2〜13・28)のすべてに思い出の1文がある', not miss_o and not [d for d in list(range(2, 14)) + [28] if not MEM.get('ow0', {}).get(str(d))], miss_o)
+allm = list(star.values()) + list(ow.values()) + list(MEM.get('ow0', {}).values())
 chk('A3 思い出の文に数字・お金の記号がない(ルルが読み上げる)', not [t for t in allm if re.search(r'[0-9$¥€%]', t)], [t for t in allm if re.search(r'[0-9$¥€%]', t)][:3])
 avg = sum(len(t.split()) for t in allm) / float(len(allm))
 chk('A3 思い出の文の平均は 5〜12語(185の報告: 約8.6語)', 5 <= avg <= 12, round(avg, 1))
@@ -133,6 +133,9 @@ else:
         return {'v': 1, 'trip': 1, 'tk': 'ow', 'day': td - 1, 'td': td, 'ph': ph, 'bun': 1,
                 'legs': [{'i': i, 'fr': a, 'to': b, 'd': None, 'f': 1 if i < landed else 0, 'l': 1 if i < landed else 0} for i, (a, b) in enumerate(LEGS)],
                 'days': days or [], 'cur': {'led': [], 'pick': []}}
+    def sea_seed():   # 2026-12-24: oneworld の海の日は、ホノルルに着いた次の日(滞在の決まり。スター券と同じ)。都市の日付は UTC-10
+        n = time.time(); c = {'code': 'HNL', 't0': int((n - 26 * 3600) * 1000), 'n': 1, 'ld': time.strftime('%Y-%m-%d', time.gmtime(n - 10 * 3600)), 'ans': 'stay', 'lp': int(n * 1000)}
+        return dict(seed(15, 'day', 12), day=15, ow2=1, r210=1, c=c)
     ERR = []
     srv = serve(ROOT); BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
     with sync_playwright() as pw:
@@ -148,22 +151,22 @@ else:
             pg.goto('%s/tour/%s/index.html?mr=0&fr=quiet%s' % (BASE, page, q)); pg.wait_for_timeout(600)
             if expose: pg.wait_for_function('!!window.__T')
             return ctx, pg
-        TRIPSEED = "localStorage.setItem('kanpe-trip-v1',%s);" % json.dumps(json.dumps(seed(24, 'morning', 12)))
+        TRIPSEED = "localStorage.setItem('kanpe-trip-v1',%s);" % json.dumps(json.dumps(sea_seed()))
         # B1 ホノルルの海の日
         ctx, pg = openp('honolulu', '', TRIPSEED + "localStorage.setItem('kanpe-tour-save-v1','{\"ticket\":\"ow\"}');")
-        pg.wait_for_timeout(800); ov = pg.evaluate("()=>!!document.querySelector('.trip-ov')")
-        if ov:
-            pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(1800)
+        def tapov():   # 着いた次の日は 友達の手紙→海の3行(CALM210) が先に出る。ぜんぶタップして進める
+            k = 0
+            while k < 12 and pg.evaluate("()=>!!document.querySelector('.trip-ov')"): pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(900); k += 1
+            pg.wait_for_timeout(900); return k
+        pg.wait_for_timeout(800); ov = tapov()
         v = pg.evaluate("()=>__T.G.scene&&__T.G.scene.vid")
-        chk('B1 ホノルル(スパルタの日): 朝の1枚を閉じると 海の出来事(hnl_ev_sea)が始まる', ov and v == 'hnl_ev_sea', [ov, v])
+        chk('B1 ホノルル(着いた次の日・oneworld): 手紙と海の場面のあと 海の出来事(hnl_ev_sea)が始まる', ov >= 4 and v == 'hnl_ev_sea', [ov, v])
         pg.evaluate("()=>{if(__T.G.scene&&__T.G.scene.vid==='hnl_ev_sea')__T.evFinish(__T.G.scene)}"); pg.wait_for_timeout(1500)
         sv = pg.evaluate("()=>[__T.save.seen.hnl_ev_sea||0,JSON.parse(localStorage.getItem('kanpe-trip-v1')).ph]")
-        chk('B1 見終えると記録され(seen=1)、その日は夜へ進む', sv[0] == 1 and sv[1] == 'night', sv)
+        chk('B1 見終えると記録され(seen=1)、その日は続く(夜の1枚は都市の真夜中を過ぎてから)', sv[0] == 1 and sv[1] == 'day', sv)
         ctx.close()
         ctx, pg = openp('honolulu', '', TRIPSEED + "localStorage.setItem('kanpe-tour-save-v1','{\"seen\":{\"hnl_ev_sea\":1},\"ticket\":\"ow\"}');")
-        pg.wait_for_timeout(800)
-        if pg.evaluate("()=>!!document.querySelector('.trip-ov')"):
-            pg.evaluate("()=>document.querySelector('.trip-ov').click()"); pg.wait_for_timeout(1800)
+        pg.wait_for_timeout(800); tapov()
         v = pg.evaluate("()=>__T.G.scene&&__T.G.scene.vid")
         chk('B1 一度見たら、もう出ない(1回だけ)', v != 'hnl_ev_sea', v); ctx.close()
         # B2 チェックモード

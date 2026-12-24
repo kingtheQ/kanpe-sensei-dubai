@@ -41,7 +41,7 @@ chk('B 残る Good question は 友だち(パン屋)の2文だけ', ALL.count('G
 
 T = H['tour/index.html'].replace('*', '')   # カンペの強調 *語* の印を外して読む
 # C
-chk('C art2: 4日め・動物をきく・ライオンの札', 'Four days already! Did you see the animals in Nairobi National Park?' in T and 'Lions sleep most of the day' in T)
+chk('C art2: 数日め・動物をきく・ライオンの札', 'A few days already! Did you see the animals in Nairobi National Park?' in T and 'Lions sleep most of the day' in T)
 chk('C lounge2: キリンの背の高さ(Were they tall?)', 'Were they tall?' in T and 'So tall! I looked up and up.' in T)
 chk('C sec2: キリンはマサイ・マーケットで買った', 'I got it at the Maasai Market.' in T)
 chk('C 市場で木のキリンを売っている', 'How much is the giraffe?' in T and 'wrapped in paper' in T)

@@ -60,17 +60,17 @@ if __name__ == '__main__':
            nb:[R[3][4],R[16][4],R[21][4]],calm:TRIP.CALM}}""")
         print(json.dumps(T, ensure_ascii=False)[:900])
         chk('スター表は31日で、行の番号が1〜31', T['n'] == 31 and T['idx'], T['n'])
-        chk('5日目=ナイロビの空港(nbo_air だけ)', T['r5'] == ['nbo_air'], T['r5'])
+        chk('5日目は欠番(空港のカフェ nbo_air は3日目へ。2026-12-24)', T['r5'] == [], T['r5'])
         chk('6日目=出発とドーハ到着(nbo_dep・doh_arr)', T['r6'] == ['nbo_dep', 'doh_arr'], T['r6'])
         chk('5日目の朝の1枚は フライトの遅れ(4日目の知らせ=ストライキとつながる)・6日目は「Our flight to Doha is today.」', T['r5t'] == 'Nairobi. Our flight is delayed.' and T['r6t'] == 'Nairobi. Our flight to Doha is today.', [T['r5t'], T['r6t']])
         chk('まとまりは全部1回ずつ(2回載るもの0・載らないもの0)', not T['dup'] and not T['miss'], [T['dup'], T['miss']])
         chk('朝の場所と、前の日までの区間の着地が全日で一致', not T['bad'], T['bad'])
         chk('区間の表の日(新): ナイロビ→ドーハ=6・ドーハ→ロヴァニエミ=8・…・バンコク→羽田=28', T['legd'] == [1, 6, 8, 11, 13, 14, 15, 16, 18, 19, 21, 24, 25, 26, 27, 28], T['legd'])
-        chk('休養日は 4・17・22 の3日', T['rest'] == [4, 17, 22], T['rest'])
-        chk('スパルタの日(★)は スター=23・oneworld=24 のまま。置き方の規則(前の日が休養・この日が★)も真', T['sp'] == {'ow': 24, 'star': 23} and T['rule'] == {'ow': True, 'star': True}, [T['sp'], T['rule']])
+        chk('休養日はない(2026-12-24 キング: 廃止)', T['rest'] == [], T['rest'])
+        chk('スパルタの日(★)は スター=23・oneworld=15。置き方の規則(着いた日のあと・出発の前の★)も真', T['sp'] == {'ow': 15, 'star': 23} and T['rule'] == {'ow': True, 'star': True}, [T['sp'], T['rule']])
         chk('23日目の朝の1文=「Honolulu. A day by the sea.」', T['r23'][4] == 'Honolulu. A day by the sea.', T['r23'])
-        chk('oneworld の表は30日のまま', T['ow'] == 30)
-        chk('場面の割り付け: 4=pick・17=face・22=letter・23=sea(star のみ)', T['calm'] == {'star4': 'pick', 'star17': 'face', 'star22': 'letter', 'star23': 'sea'}, T['calm'])
+        chk('oneworld の表は19日(2026-12-24 組み直し)', T['ow'] == 19)
+        chk('場面の割り付け: 海の日(スター23・oneworld 15)だけ。写真・変顔・手紙は CALM210(着いた次の日の朝)', T['calm'] == {'star23': 'sea', 'ow15': 'sea'}, T['calm'])
         N = q.evaluate("()=>[TRIP.ROWS.star[3][1],TRIP.ROWS.star[16][1],TRIP.ROWS.star[21][1]]"); q.close()
 
         # ---------- (2)(3) 話さなくてよい1場面(タスク210で置き場所が変わった) ----------
@@ -91,7 +91,7 @@ if __name__ == '__main__':
         click(q); o = q.evaluate(OV); chk('朝のあと「まだ滞在する？」の選択', bool(o) and 'Do we stay here one more day?' in o, o)
         choose(q); o = q.evaluate(OV); chk('「滞在する」のあと 写真を選ぶ場面(Pick one photo.)', bool(o) and 'Pick one photo' in o and 'Some flights are late' in o, o)
         n = q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt').length"); chk('選べる写真は3枚(これまでの日の写真)', n == 3, n)
-        chk('場面のあいだも休養日ではない(210: 休養日は無い)。合宿ボタンは無い・街は開いている(到着の手続きは済み)・出発は必須が残っているので鍵', q.evaluate("()=>[TRIP.restToday(),!document.getElementById('boothBtn'),TRIP.lockedPlace('java'),TRIP.lockedPlace('qcheckin')]") == [False, True, False, True])
+        chk('場面のあいだも休養日ではない(210: 休養日は無い)。合宿ボタンは無い・街は開いている(到着の手続きは済み)・出発は必須が残っているので鍵', q.evaluate("()=>[TRIP.ROWS.star.some(function(r){return r[2]==='rest'}),!document.getElementById('boothBtn'),TRIP.lockedPlace('market'),TRIP.lockedPlace('qcheckin')]") == [False, True, False, True])
         click(q, 300); o = q.evaluate(OV); chk('写真を選ぶ前にタップしても 先へ進まない', bool(o) and 'Pick one photo' in o, o)
         q.evaluate("()=>document.querySelectorAll('.trip-ov .calm-opt')[1].click()"); q.wait_for_timeout(300)
         o = q.evaluate(OV); chk('1枚選ぶと「Nice one!」', bool(o) and 'Nice one' in o, o)
@@ -143,12 +143,10 @@ if __name__ == '__main__':
         # 済みなら開き直しても2度出ない
         q = page(ctx, base, stay('HNL', 11, 23, days=days_ph((22, 'dimmig')), n=1, ans='stay', cur={'led': [], 'pick': [], 'cs': 1, 'cph': {'s': 'raw', 'k': 'sea', 'f': 0}})); o = q.evaluate(OV)
         chk('開き直し(場面のあと): 手紙も海も2度出ない', o is None, o); q.close()
-        # oneworld の海の日(24日目)は変えない: 場面なしで夜へ
-        q = page(ctx, base, seed('ow', 24, 23, 'morning', 12, days=[]), tour={'seen': {}, 'ticket': 'ow'})
-        click(q, 1800); o = q.evaluate(OV); chk('oneworld 24日目: 海の場面は出さず 今までどおり夜の1枚', bool(o) and ('▶' in o and 'Good night' not in o), o); q.close()
-        # oneworld の休養日(5日目)も変えない: 知らせ→夜の1枚
-        q = page(ctx, base, seed('ow', 5, 4, 'morning', 2), tour={'seen': {}, 'ticket': 'ow'}); click(q); o = q.evaluate(OV)
-        chk('oneworld 5日目(休養日): 場面なしで夜の1枚', bool(o) and ('▶' in o and 'Good night' not in o) and 'DAY 5' in o, o); q.close()
+        # 2026-12-24: oneworld の旧24日目・旧5日目(休養日)の記録も、いまは滞在の1日(街が開いている)。朝の1枚のあと夜の1枚は来ない
+        for td0, day0, nl, code in ((24, 23, 12, 'HNL'), (5, 4, 2, 'NBO')):
+            q = page(ctx, base, seed('ow', td0, day0, 'morning', nl, days=[]), tour={'seen': {}, 'ticket': 'ow'})
+            click(q, 1800); o = q.evaluate(OV); t = trip(q); chk('oneworld 旧%d日目: 朝の1枚のあと 街の1日が続く(夜の1枚は来ない)' % td0, o is None and t['ph'] == 'day' and t['c']['code'] == code and t['day'] == day0 + 1, [o, t['ph'], t['day']]); q.close()
 
         # ---------- (5) 保存の移行(版のない旧スター保存) ----------
         def mig(sd, tour=None):
@@ -173,7 +171,7 @@ if __name__ == '__main__':
         # 新しい保存(rev=187)は動かさない
         t, st = mig(seed('star', 17, 16, 'morning', 8, rev=187)); chk('新しい保存(rev=187)は 表の日を動かさない', st[0] == 17, st)
         # oneworld の保存は表の日を動かさない(rev だけ付く)
-        t, st = mig(seed('ow', 22, 21, 'morning', 11, rev=None), tour={'seen': {}, 'ticket': 'ow'}); chk('oneworld の旧保存は 表の日を動かさない', st[0] == 22 and st[2] == 187, st)
+        t, st = mig(seed('ow', 22, 21, 'morning', 11, rev=None), tour={'seen': {}, 'ticket': 'ow'}); chk('oneworld の旧保存は 新しい表(19日)の番号へ写す(旧22日目マイアミ→14日目。2026-12-24)', st[0] == 14 and st[2] == 187, st)
         # 券なし・保存なし
         c2 = br.new_context(viewport={'width': 390, 'height': 780}); c2.add_init_script(INIT)
         q = c2.new_page(); q.on('pageerror', lambda e: ERR.append(str(e)[:160])); q.goto(base + '/tour/'); q.wait_for_timeout(1200)
@@ -184,7 +182,7 @@ if __name__ == '__main__':
             q = page(ctx, base, seed(tk, td, 28, 'wait', 16 if tk == 'star' else 13), tour={'seen': {}, 'ticket': tk})
             r = q.evaluate("()=>{var h=TRIP.homeInfo();return h?[h.td,h.en]:null}"); q.close(); return r
         chk('スター: 精算の日(30)・One month later(31)', home('star', 29) == [30, 'Home. The receipts are on the table.'] and home('star', 31) == [31, 'One month later.'], [home('star', 29), home('star', 31)])
-        chk('oneworld: 精算の日(29)・One month later(30)', home('ow', 28) == [29, 'Home. The receipts are on the table.'] and home('ow', 30) == [30, 'One month later.'], [home('ow', 28), home('ow', 30)])
+        chk('oneworld: 精算の日(18)・One month later(19)。旧保存の28・30日目から(2026-12-24)', home('ow', 28) == [18, 'Home. The receipts are on the table.'] and home('ow', 30) == [19, 'One month later.'], [home('ow', 28), home('ow', 30)])
         q = page(ctx, base, seed('star', 29, 28, 'wait', 16), tour={'seen': {}, 'ticket': 'star'})
         r = q.evaluate("()=>[TRIP.reachable(29),TRIP.reachable(30),TRIP.reachable(31),TRIP.reachable(28)]"); chk('スター: 30・31日目は遊べる日ではない(場所なし)', r[1] is False and r[2] is False, r); q.close()
 

@@ -40,14 +40,22 @@
 - 恒常テスト `test_people1224.py`。到着の大きさの例外（`test_arrsize1223.py` の KNOWN）は0人になった。
 - キングの決まり（依頼書）：縦縮小・コード縮小はしない／人物の高さはもらったPNGが正／頭身がわずかに外れた人は勝手に直さず、実機でキングが判定。
 - 判断待ち：頭身が範囲外の18人、絵の抜け・背景の残り（おちゃの作り直し）。実機（Android）未確認。
+
+## 今回（12/24・oneworld 券の日程をスター券と同じ「1都市 最大2日」に）
+- 報告書：`docs/pm/deliverables/owstay1224-report-v1.md`（1周の日数・知らせと場面の行き先・捨てた文・台本の表・直したテスト）。画面は `owstay1224-shots/`。
+- 決まったこと（2026-12-24 キング）：oneworld もスター券と同じ滞在の決まり。休養日は廃止。🌙アイコンだけの出口はなくす。スター券の記録は変えない。
+- 決まりは `docs/rules.md` 3.5。`trip.js` の `ROWS.ow`（19日）・`LEGS.ow`・`NOTICES`・`CALM210`・`SPARTA`・`deadEnd`・`dayCatch`。前からの oneworld の記録は `OWTD1224`・`owShift1224`・`owEnsure1224` で新しい表へ写す（印 `ow2`。DAY は下げない。アルバムの1文は旧表 `MEM.ow0` のまま）。
+- 今朝の `owLock`・`owCatch`・`dayGate`・`dayGo`・`#omday`・`restToday` はなくした。
+- 道具：`tests/owstay1224_harness.js`（表・滞在・1周の通し・記録の移し替えをブラウザなしで全部動かす）。
+- 残り：実機（Android）未確認。oneworld はロヴァニエミの次（マドリード）の場面がないので、まだ1周を遊び切れない（案あり・判断待ち）。
 - 参考にしたURL：なし。
 
 ## 今回（12/24・地図の鍵と日の進み＝いまいる都市で詰まらない）
 - 報告書：`docs/pm/deliverables/mapkey1224-report-v1.md`（原因・直した場所・4状態の画面・空港の寄り道の名前の一覧・案2つ）。画面は `mapkey1224-shots/`。
-- 決まりは `docs/rules.md`（地図の3つの見た目・次の日への入口）と 3.5（oneworld のいまいる都市）。`trip.js` の `owLock`・`owCatch`・`dayGate`、`onemap.js` の `kind3`。
+- 決まりは `docs/rules.md`（地図の3つの見た目）。`onemap.js` の `kind3`。（`trip.js` の `owLock`・`owCatch`・`dayGate` と🌙のボタンは、同じ日の「1都市 最大2日」で置き換えた）
 - 道具：`tests/mapkey1224_harness.js`（記録を作って、都市の最後まで遊び切れるかを全部調べる。ブラウザ不要）。
 - 決まり（2026-12-24 キング）：グレーで閉じるのは本当の手続きだけ。店・案内・乗り場は何回でも入れる。
-- 判断待ち：空港の寄り道の名前5か所／oneworld の DAY／着いていない都市の地図。実機（Android）未確認。
+- 判断待ち：空港の寄り道の名前5か所／着いていない都市の地図（oneworld の DAY は決まった）。実機（Android）未確認。
 - 参考にしたURL：なし。
 
 ## いまの状態

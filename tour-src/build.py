@@ -2002,12 +2002,10 @@ def trip_patches(o, page):
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
     o = rep(o, "b.dataset.m=k;b.addEventListener('click',function(){",
             "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}")
-    # 休養日は 強化合宿の入口(マップのボタン・合宿の開始)を出さない(タスク032 / 020-7)。単語バトルは場面の中にあり、休養日は場所が全部閉じるので入口がない
     # タスク202(キング決定 2026-12-12「消してほしい、テストは本番の見た目をみたいから」): 地図の下の大きな合宿ボタン(boothBtn)は、チェックモードにも出さない。ボタンの絵(HTML)・更新・クリックを全部外す
     o = rep(o, "function refreshBoothBtn(){var n=boothCount();$m('boothBtn').textContent='✈ 強化合宿 ・ 言えなかった単語 '+n+'語'}\n$m('boothBtn').addEventListener('click',function(){if(G.view==='map')startCamp()});",
             "function refreshBoothBtn(){}   /* 202: 地図の合宿ボタンは無い */")
     o = rep(o, '    <button id="boothBtn" class="boothbtn" type="button">✈ 強化合宿</button>\n', '')
-    o = rep(o, "function startCamp(){\n var fromMap=", "function startCamp(){\n if(TRIP.restToday())return;\n var fromMap=")
     # スパルタ時間(タスク032 / 020-8): 強化合宿(マップから入るもの)を終えたら、スパルタの日はその日が終わる。ふつうの日は何も起きない
     o = rep(o, "location.href='../guam/#w=1';return}showMap();return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}",
             "location.href='../guam/#w=1';return}showMap();if(!P.sample)TRIP.spartaDone(function(){});return}\n G.camp={scene:G.scene,ti:G.ti,sp:speaker,lt:luTalk};G.sid++;clearTimers();G.view='scene';$m('sceneView').hidden=false;Snd.go(G.snd||null);campDone()}")
@@ -2116,13 +2114,13 @@ var EVM=(location.search.match(/[?&]mr=([01])/)||[])[1]||'';   /* 商人(タス�
 function evS(){var e=save.ev;if(!e||typeof e!=='object')e=save.ev={};if(!e.fired||typeof e.fired!=='object')e.fired={};if(typeof e.streak!=='number')e.streak=0;if(typeof e.last!=='string')e.last='';return e}
 function evFx(k){try{Snd.fx('ding')}catch(e){}}
 function evNote(S){
- if(!S||!S.d||S.d.win||S.d.mr||TRIP.restToday())return;var e=evS(),k=S.d.kind||'std';
+ if(!S||!S.d||S.d.win||S.d.mr)return;var e=evS(),k=S.d.kind||'std';
  if(k==='ev'||k==='short'){e.streak=0;e.last=k}
  else if(k===e.last)e.streak++;else{e.last=k;e.streak=1}
  storeSave()}
-function evBored(){if(TRIP.restToday())return false;return EVQ==='all'||evS().streak>=EVC.sameN}
+function evBored(){return EVQ==='all'||evS().streak>=EVC.sameN}
 function evGate(at,key,cont){
- if(EVQ==='off'||TRIP.restToday())return false;var e=evS();
+ if(EVQ==='off')return false;var e=evS();
  for(var i=0;i<EVSLOTS.length;i++){var x=EVSLOTS[i];
   if(x.at!==at||(x.key!==key&&!(x.keys&&x.keys.indexOf(key)>=0))||e.fired[x.id]||!DLG[x.vid])continue;
   if(x.fr&&!(window.FR&&FR.ok(x,e.fired)))continue;
@@ -2998,7 +2996,8 @@ SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"  
           "try{if(!window.__CHK&&(TRIP.isSparta(TRIP.state().td)||TRIP.seaDay())&&DLG.hnl_ev_sea&&!(save.seen&&save.seen.hnl_ev_sea>0)){var pl=PBY.hnhotel||PBY[Object.keys(PBY)[0]];"
           "G.evCont=function(){TRIP.spartaDone(function(){})};startVid(pl,'hnl_ev_sea','ev');return}}catch(e){}"
           "h0()}})();")
-o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
+import ow1224_data   # 2026-12-24: oneworld の券のときだけ、出発の行き先の台詞を言いかえる(スター券の台詞は変えない)
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\n" + ow1224_data.js(J) + "setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 # 2026-12-18 ホノルル増量(キングの決まり「会話と場面を合わせる」): 朝ごはん2件はホノルルの朝(tod.js の m)だけ、夕日とフラは夕方(e)だけ選ぶ。
 # seq=1 の場所は、ほかの都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
