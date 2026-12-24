@@ -188,26 +188,89 @@ SLEEP_LINE = "Good night, King."
 
 # ---------- 英会話カフェ(先生の場面)の、あいさつのあとのメニュー ----------
 MENU_Q = "What would you like to do next?"
+MENU_Q_BY = {   # 2026-12-24: 先生の話し方に合わせて、都市(ページ)ごとにちがう聞き方。書いていないページは MENU_Q
+    'doha': "Now, what would you care to do next?",
+    'rovaniemi': "So, what'll it be next?",
+    'athens': "Shall we do a little more? What would you like?",
+    'rome': "OK, what's next? You choose!",
+    'zurich': "Good. What would you like to do now?",
+    'frankfurt': "What do you feel like doing next?",
+    'london': "Right then, what do you fancy next?",
+    'lisbon': "No rush. What would you like to do?",
+    'newyork': "So. What's next?",
+    'honolulu': "What are you in the mood for?",
+    'sydney': "Right, what'll we do next?",
+    'singapore': "All right! What do you want to do now?",
+    'bangkok': "Now then, what would you like to do?",
+}
 MENU = [('free', "Let's have a free talk."), ('lesson', "Can I have a lesson?"), ('home', "I have to go home now.")]
 FREE_DONE = ["That was a nice talk!", "I enjoyed our talk.", "Thank you for the nice talk."]
 
 # フリートークの予備(中継 /chat が使えないとき・失敗したとき、先生がこの中から話を続ける。会話が毎回同じ短さで終わらないように)
 ACK = ["I see.", "Oh, really?", "That sounds nice.", "Thank you for telling me.", "Interesting!", "Good to hear.", "Ah, okay.", "I like that."]
+# 2026-12-24: あいづちは都市(ページ)ごとに、その都市の先生2人の話し方に合わせる(地元のカフェの知らない人の予備の返事にも使われるので、どちらが言ってもおかしくない短い言葉だけ)。羽田とナイロビは同じページなので1組
+ACK_BY = {
+    'tour': ["Oh, I see.", "Thank you for telling me.", "That's good to hear.", "I like that.", "Really? That's lovely.", "I understand.", "Ah, that makes sense.", "You tell it so well."],
+    'doha': ["How lovely.", "I see. How interesting.", "Quite right.", "Oh, splendid.", "Is that so?", "What a nice thought.", "I do like that.", "Very good to hear."],
+    'rovaniemi': ["Ah, that's grand.", "Is that right?", "Ah, lovely.", "Go on, that's great.", "Sure, why not!", "Well, fair enough.", "That's a good one.", "Ah, I like that."],
+    'athens': ["Mm, that's lovely.", "I like the sound of that.", "Oh, how nice.", "There's a nice thought.", "I can almost see it.", "Well, well.", "That's a good story.", "I see, I see."],
+    'rome': ["No way!", "I love it!", "Tell me more sometime!", "That's so good!", "Ha! Really?", "You're so lucky!", "What a story!", "I knew it!"],
+    'zurich': ["I see.", "That's clear.", "A good point.", "Interesting. Thank you.", "That makes sense.", "Well said.", "I agree.", "Good. I understand."],
+    'frankfurt': ["Awesome!", "Oh, cool!", "That's so fun!", "Nice, nice!", "Same here!", "Good for you!", "I hear you!", "Yeah, totally!"],
+    'london': ["Oh, brilliant.", "Nice one.", "Fair enough.", "Ooh, lovely.", "Is it really?", "Good choice.", "Ha, I get that.", "Oh, I like that."],
+    'lisbon': ["That's nice.", "Ah, good.", "No rush, I'm listening.", "Oh, I like that.", "That sounds peaceful.", "Good on you.", "Mm, me too.", "That's a sweet story."],
+    'newyork': ["Got it.", "Nice.", "OK, I like that.", "Fair.", "No kidding?", "Good call.", "Makes sense.", "Huh. Cool."],
+    'honolulu': ["Oh, nice!", "So cool.", "Love that.", "Sounds good to me.", "Ah, sweet.", "No way, really?", "That's the life.", "Right on."],
+    'sydney': ["No worries!", "Good on you!", "Oh, nice one!", "Ha, too good!", "Fair enough, mate.", "Sounds great!", "Yeah, for sure.", "Love it!"],
+    'singapore': ["Well, all right!", "Good for you!", "Oh my, really?", "That's mighty nice.", "I like it!", "Isn't that something!", "Yes, indeed!", "Ha! I bet."],
+    'bangkok': ["Well, how about that.", "That's real nice.", "Mm-hmm, I hear you.", "Is that right?", "Sounds good to me.", "My, my.", "That warms my heart.", "Well, good."],
+}
+# どの都市でも使う話題(2026-12-24: 12→24)
 TOPIC = ["What did you see today?", "What did you eat today?", "Do you like this city?", "What is your favorite food?", "Where do you want to go next?",
          "Do you like tea or coffee?", "What do you do on weekends?", "Do you like sunny days or rainy days?", "What is your favorite place here?",
-         "Did you take any photos today?", "Do you like walking around the city?", "What do you want to buy here?"]
+         "Did you take any photos today?", "Do you like walking around the city?", "What do you want to buy here?",
+         "What made you smile today?", "Did you talk to a stranger today?", "What's the best thing you ate on this trip?", "Are you an early bird or a night owl?",
+         "What song is in your head right now?", "What do you always carry in your bag?", "Do you like to cook?", "What did you want to be as a child?",
+         "Do you like big cities or small towns?", "What's your favorite season, and why?", "What do you do on a rainy day?", "Who do you want to show your photos to?"]
+
+# その都市だけの話題(都市ごと10。2026-12-24)。前はレッスンの単語をはめた「Did you see a tooth here?」のような不自然な文が混ざっていたので、手で書いた質問に替えた
+CITY_TOPIC = {
+    'hnd': ["What do you love about Tokyo?", "Is your bag ready for the trip?", "Are you a little nervous?", "Who will you send a postcard to?", "What will you miss while you're away?",
+            "Window seat or aisle seat?", "What do you eat before a long flight?", "Which country comes first?", "Do you sleep well on planes?", "What do you never forget to pack?"],
+    'nbo': ["Have you seen a giraffe up close yet?", "How was the traffic on the way here?", "Have you tried chai with ginger?", "Did you learn a Swahili word today?", "Is Nairobi greener than you thought?",
+            "Would you ride a painted bus?", "What do you hear from your hotel room?", "Lions or elephants? Pick one!", "What caught your eye at the market?", "Who would you bring here next time?"],
+    'doh': ["Have you walked along the Corniche yet?", "What did you find in the old market?", "Do you like dates? Soft or dry?", "How do you feel about this heat?", "Have you tried karak tea?",
+            "What do you think of the towers at night?", "Would you like to ride a camel?", "Have you been to the museum by the sea?", "What smell will you remember from here?", "Do you like the desert or the sea?"],
+    'rvn': ["Have you heard how quiet the snow is?", "Did you see the lights in the sky?", "Would you jump into a lake after a sauna?", "How many layers are you wearing today?", "Have you met a reindeer yet?",
+            "Do you like long, dark evenings?", "What do you drink to warm up?", "Would you like to drive a dog sled?", "What would you ask Santa for?", "Is winter like this where you live?"],
+    'ath': ["Have you climbed up to the Acropolis yet?", "Which Greek story do you know?", "How long did you sit over your coffee today?", "Did a cat come and sit with you?", "Olives or cheese? You can only pick one.",
+            "Is there music in the streets near your hotel?", "Would you like to see the islands?", "What do old stones make you think about?", "Can you read any Greek letters yet?", "What did you have for dinner, and how late?"],
+    'rom': ["Have you thrown a coin in the fountain yet?", "What did you eat last night? Tell me everything!", "Did you get lost in the small streets?", "Who have you talked to today?", "Which gelato flavors did you pick?",
+            "Do you talk with your hands now, too?", "Have you tried coffee standing at the bar?", "What made you laugh in Rome?", "Where would you take a friend here?", "Which old door or window did you love most?"],
+    'zur': ["Have you taken a boat on the lake?", "Could you see the mountains today?", "Did your train come on time?", "Do you like to plan, or just go?", "Which chocolate did you try first?",
+            "Have you walked up a hill for the view?", "Is Zurich quieter than your town?", "What do you notice first in a new city?", "Melted cheese for dinner? What do you think?", "Would you swim in the lake in summer?"],
+    'fra': ["What was your favorite bread so far?", "Have you tried the green sauce yet?", "Did you wait long for your train?", "Old town or tall towers? Which do you like?", "Have you walked along the river?",
+            "What looked good at the market?", "Do you like football?", "What's the best cake you've had here?", "Did you say Gude to anyone yet?", "What would you do here on a Sunday?"],
+    'lon': ["Did you bring an umbrella today?", "Have you sat upstairs on a red bus?", "How do you like your tea?", "Which park did you walk in?", "Did you get lost on the Tube?",
+            "Would you like to see a musical?", "Have you heard any funny English words?", "What do you think of fish and chips?", "Which bridge did you walk across?", "Are you good at waiting in a queue?"],
+    'lis': ["How are your legs after all those hills?", "Did you ride the yellow tram?", "Your tart, with cinnamon or without?", "Have you heard any fado?", "Which colour of tile do you like best?",
+            "Where did you watch the sunset?", "Can you smell the sea from your room?", "Is there a quiet place you found?", "What did you eat by the river?", "Would you like to live on a hill?"],
+    'nyc': ["What's the best thing you ate today?", "Subway or walking?", "Have you seen the city from up high?", "What did you see in the park?", "Fast city or slow city? Which are you?",
+            "Who was the most interesting person you saw?", "Did you catch a show?", "How far did you walk today?", "What's your bagel order?", "Which movie does this city remind you of?"],
+    'hnl': ["Did you get your feet wet today?", "Have you seen a rainbow yet?", "What flavor was your shave ice?", "Would you try surfing?", "Did you see a turtle?",
+            "Mountains or beach today?", "What do you do on a slow day?", "Have you heard a ukulele at night?", "What was on your plate lunch?", "Which Hawaiian word do you like?"],
+    'syd': ["How was the beach?", "Did you take the ferry?", "Have you met a kangaroo yet?", "Did a bird steal your lunch?", "What's your coffee order here?",
+            "Would you walk over the big bridge?", "Are you wearing sunscreen?", "Any plans for the weekend?", "Have you tried Vegemite? Be honest!", "What do you think of our accent?"],
+    'sin': ["What did you eat first here?", "Which stall had the longest line?", "Can you eat spicy food?", "Did you get caught in the rain?", "Have you walked in the big gardens?",
+            "How do you order your coffee here?", "Hot outside or cold inside? Which is harder?", "What fruit did you try?", "Did you share a table with anyone?", "What would you cook for me from Japan?"],
+    'bkk': ["Have you been on a river boat?", "How spicy is too spicy for you?", "Did you get lost in a market?", "Have you tried mango with sticky rice?", "Did you ride in a tuk-tuk?",
+            "How do you rest on a hot day?", "What smells good near your hotel?", "Which city on your trip was the kindest?", "What will you tell people back home?", "Do you feel far from home?"],
+}
 
 
 def city_topics(code):
-    """都市ごとの話題: レッスンの単語を使った軽い質問(単語は場面に出てくるものだけ)"""
-    out = []
-    for (w, _e, f) in WORDS[code][:5]:
-        out.append("Did you see %s here?" % (w if f in ('pl', 'mass') else ('an ' if f == 'an' else 'a ') + w))
-    # 単語が5語に足りない都市(カタカナ語を除いたため)は、単語に関係ない軽い質問で5つにそろえる
-    for q in ("How was your day?", "What did you like here?", "Is this your first time here?", "What will you do next?", "Do you like this city?"):
-        if len(out) >= 5: break
-        out.append(q)
-    return out
+    """都市ごとの話題(先生が、その都市のことを聞く)"""
+    return list(CITY_TOPIC[code])
 
 
 def payload(page):
@@ -217,5 +280,5 @@ def payload(page):
         c[code] = dict(en=en, les=lesson_vid(code), w=[[w, e, '/%s/' % WORD_IPA[w], card_file(w), GROUP[code][w]] for (w, e, _f) in WORDS[code]],
                        cafe=dict((k, cafe_vid(code, k)) for k in ('', 'b', 'r')) if code in CAFE_BASE else None,
                        base=CAFE_BASE.get(code), top=city_topics(code))
-    return dict(c=c, g=dict(q=GUIDE_Q, o=GUIDE, sleep=SLEEP_LINE), m=dict(q=MENU_Q, o=MENU, done=FREE_DONE),
-                ack=ACK, top=TOPIC, reg=REGULAR_AT, ln=LESSON_N)
+    return dict(c=c, g=dict(q=GUIDE_Q, o=GUIDE, sleep=SLEEP_LINE), m=dict(q=MENU_Q_BY.get(page, MENU_Q), o=MENU, done=FREE_DONE),
+                ack=ACK_BY.get(page, ACK), top=TOPIC, reg=REGULAR_AT, ln=LESSON_N)

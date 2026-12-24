@@ -49,38 +49,72 @@ M = [
 # 絵(同梱 teachers/ → tour/assets/art/teacher/<id>-<名前小文字>.png)
 def _art(g, n, name): return '%s%02d-%s' % (g, n, name.lower())
 
-# ---- 台詞(先生ごとの一言): react=選んだ答えへの一言 / style=その先生らしい一言 / reply=それへの返事(カンペ) / bye=別れのあいさつ ----
+# ---- 台詞(先生30人で全部ちがう。2026-12-24 キング「先生は都市ごとに別人で、話し方に個性を持たせる」) ----
+#  hello=名乗り / ask=出身の話と「どこから?」 / japan・world・chat=選んだ答えへの一言 / bye=別れのあいさつ
+#  前は、名乗り「Hello! I am ○○. Welcome to our English school.」と「I am from ○○. Where are you from?」が30人とも同じ形で、先生らしい一言(style)は画面に出ていなかった。
+#  chat は「I just want to chat.」への返事で、前の style の中身(その先生の教え方)をここで言う。
+LINE_KEYS = ('hello', 'ask', 'japan', 'world', 'chat', 'bye')
 LINE = {
-    'f01': ('Take your time here, dear.', 'We talk slowly in my class. Nobody is in a hurry.', 'That is nice. I will speak slowly too.', 'Come back soon, sweetheart. I will save you a seat.'),
-    'f02': ('Great. Let us keep it quick.', 'Short sentences are the best. Say it fast, say it clear.', 'Okay. Short and clear.', 'Good work. Go show the city what you have got.'),
-    'f03': ('Cool, cool. No stress.', 'Relax. English is easier when you smile.', 'Okay. I will smile.', 'Have fun out there. See you at the beach!'),
-    'f04': ('Well, howdy! Glad you are here.', 'Do not be shy. Say it loud, say it proud.', 'Okay. I will say it loud.', 'Y\'all come back now, you hear?'),
-    'f05': ('Good. Let us start with a calm breath.', 'We can go step by step. One sentence at a time.', 'That sounds good to me.', 'Well done today. Rest your voice, and come again.'),
-    'f06': ('How lovely. Do sit down.', 'Let us speak clearly, and a little slowly.', 'Yes, please. Slowly is good.', 'Lovely to meet you. Do come again.'),
-    'f07': ('Brilliant! You will love it here.', 'Say it with a smile, and everyone will understand.', 'Okay. I will try it.', 'Cheers! See you soon.'),
-    'f08': ('Ah, lovely. Sure, you are very welcome.', 'Let your voice go up and down. Like a little song.', 'A song? That sounds fun.', 'Go on, then. Sing your English out loud!'),
-    'f09': ('Wonderful. Please, sit with me.', 'I like music in my class. Words have a rhythm, you see.', 'I like music, too.', 'Take care now. Come and sing with me again.'),
-    'f10': ('No worries. Good on you!', 'Open your mouth wide. Big sounds are good sounds.', 'Okay. Big sounds. Got it.', 'Good one! See you later.'),
-    'f11': ('That is wonderful. Thank you for telling me.', 'Please ask me anything. I am happy to say it again.', 'Thank you. Can you say that again?', 'Thank you for coming. Please take care.'),
-    'f12': ('Awesome! I am so glad you came!', 'Let us just talk. Mistakes are totally fine!', 'Okay. I will talk a lot.', 'You were great! Come back soon!'),
-    'f13': ('I see. That is very interesting.', 'Listen first, and then speak. That is the secret.', 'I will listen carefully.', 'That was a good lesson. Please come again.'),
-    'f14': ('Oh, how fun! I love meeting travelers!', 'Talk to everyone you meet. Every talk is practice!', 'Okay. I will talk to everyone.', 'Bye-bye! Tell me all about your trip next time!'),
-    'f15': ('How nice. I am happy to meet you.', 'It is okay to be quiet at first. We can start small.', 'Thank you. Small is good.', 'Lovely. Come back whenever you like.'),
-    'm01': ('Well now, take a seat and rest a while.', 'We take it easy in my class. Good talk needs no hurry.', 'That sounds good to me.', 'Come on back anytime, friend.'),
-    'm02': ('Good. I like it. Straight to the point.', 'Be brief. Say what you need, and go.', 'Okay. Short and fast.', 'Nice. Now go. The city is waiting.'),
-    'm03': ('Cool, man. Welcome to the club.', 'Take a deep breath, and just say it. Easy.', 'Okay. Just say it.', 'Catch you later. Enjoy the sun!'),
-    'm04': ('Well, that is mighty fine.', 'Stand tall, speak up, and do not be shy.', 'Okay. I will speak up.', 'You come back real soon, friend.'),
-    'm05': ('Good. Let us take it nice and steady.', 'We can do this step by step. No rush at all.', 'Thank you. Step by step.', 'Well done. See you next time.'),
-    'm06': ('Splendid. Do have a seat.', 'Good English starts with good listening. Shall we listen first?', 'Yes. Let us listen first.', 'Jolly good. Do come again.'),
-    'm07': ('Nice one! You will like it here.', 'Just have a go. Nobody minds if it is not perfect.', 'Okay. I will have a go.', 'Cheers, mate. See you around!'),
-    'm08': ('Ah, grand! Sure you are very welcome.', 'A bit of singing helps. Say a line, and sing it back.', 'Sing it back? Okay.', 'Off you go, and keep singing!'),
-    'm09': ('Lovely. Come in and sit down.', 'Say your words like a song. Slow and warm.', 'Slow and warm. Okay.', 'Take care. Come back and hum with me.'),
-    'm10': ('No worries, mate. Good on you!', 'Say it out loud, and have a laugh. It is just talk.', 'Okay. I will laugh a little.', 'Good on you! See you later.'),
-    'm11': ('That is great. Thank you for sharing.', 'I can say it twice, or three times. Just ask me.', 'Thank you. Please say it again.', 'Thank you for coming, my friend. Take care.'),
-    'm12': ('Awesome! Let us do this!', 'Forget the book. Let us just chat!', 'Okay. Let us chat.', 'That was fun! Come back soon!'),
-    'm13': ('I see. That is a good answer.', 'Short and simple is best. One idea at a time.', 'One idea at a time. Got it.', 'Nicely done. Come again soon.'),
-    'm14': ('Oh, great! I love a good trip story!', 'Talk to people. Ask them questions. That is the best class.', 'Okay. I will ask a lot of questions.', 'Great talk! See you again, my friend!'),
-    'm15': ('Good on you! Reckon you will do well.', 'Just have a go. We can fix it together.', 'Okay. Let us fix it together.', 'Too easy! See you later.'),
+    'f01': ("Hey there, I'm Sara. Come on in and rest your feet.", "I grew up in the American South. Where's home for you?", "Japan! My, you came a long way to see us.",
+            "Around the world! Sit down, I want to hear everything.", "Then we'll talk slow and easy, like an evening on the porch.", "Come back soon, sweetheart. I'll save you a seat."),
+    'f02': ("Hi, I'm Aria. Good timing. Let's go.", "I'm New York, born and raised. You?", "Japan. Love it. Clean lines, great food.",
+            "Around the world? Bold move. I like it.", "Good. Short sentences. Say it fast, say it clear.", "Good work. Go show the city what you've got."),
+    'f03': ("Hi! I'm Jenny. Kick back and get comfy.", "I'm a California girl. How about you?", "Japan? So cool! Same ocean, other side.",
+            "Around the world? That's the dream!", "Love it. English is easier when you're smiling.", "Have fun out there. See you at the beach!"),
+    'f04': ("Howdy! I'm Amber, and I'm so glad you're here!", "I'm from Texas, where everything's big. And you?", "Japan! I bet your noodles beat ours!",
+            "Around the world! Well, aren't you brave!", "Then say it loud, and say it proud!", "Y'all come back now, you hear?"),
+    'f05': ("Hello, I'm Michelle. Let's start with a slow breath.", "I'm from the Midwest, in America. And you?", "Japan! Then this is your city. You can teach me.",
+            "Around the world. What a lovely thing to begin.", "Good. One sentence at a time. That's enough.", "Well done today. Rest your voice, and come again."),
+    'f06': ("Good to see you. I'm Sonia. Do sit down.", "I come from England. May I ask where you're from?", "Japan. How lovely. You must know good tea.",
+            "Around the world? How splendid.", "By all means. Clearly, and a little slowly.", "Lovely to meet you. Do come again."),
+    'f07': ("Hiya, I'm Libby! I love that you came in.", "I'm a Londoner, born and bred. What about you?", "Japan? Brilliant! The fashion there is amazing.",
+            "Around the world? I'm so jealous!", "Brilliant. Say it with a smile, and you're halfway there.", "Cheers! See you soon."),
+    'f08': ("Ah, hello! I'm Emily. Come in out of the cold.", "I'm from Ireland, where everybody talks. And yourself?", "Japan! Ah, you're very welcome here.",
+            "Around the world! Sure, that's a song on its own.", "Grand. Let your voice go up and down, like a tune.", "Go on, then. Sing your English out loud!"),
+    'f09': ("Hello, I'm Nia. Come and sit by me.", "I'm from Wales, a land of singers. And you?", "Japan. What a gentle-sounding word.",
+            "Around the world. How lovely. Like a long song.", "Lovely. Words have a rhythm, you'll see.", "Take care now. Come and sing with me again."),
+    'f10': ("Hey! I'm Natasha. Come in, come in!", "I'm a Sydney girl. Where are you from?", "Japan? Awesome! You'll love our beaches.",
+            "Around the world? Good on you!", "No worries. Big mouth, big sounds, big smile!", "Good one! See you later."),
+    'f11': ("Hello, I'm Clara. I'm really glad you came.", "I'm from Canada. And where are you from?", "Japan! That's a long way. You must be tired.",
+            "Around the world? I'd love to hear about it.", "Of course. And if I'm too fast, just tell me.", "Thank you for coming. Please take care."),
+    'f12': ("Hi! I'm Ashley! You picked a great day to come!", "I'm from the States. How about you?", "Japan? No way! I love it there!",
+            "Around the world? That's awesome!", "Yes! Mistakes are totally fine in here.", "You were great! Come back soon!"),
+    'f13': ("Hello, I'm Elizabeth. Please, take any seat.", "I'm from the United States. And you?", "Japan. I see. A country of fine details.",
+            "Around the world. That needs a good plan.", "Good. Listen first, and then speak.", "That was a good lesson. Please come again."),
+    'f14': ("Hi, hi! I'm Monica! Tell me everything!", "I'm from the States, but Rome stole me! And you?", "Japan! I have to introduce you to everyone!",
+            "Around the world? You must know people everywhere!", "Perfect! Every talk makes a new friend!", "Bye-bye! Tell me all about your trip next time!"),
+    'f15': ("Hello, I'm Mia. Come in, it's quiet here.", "I'm from England. And you, if you don't mind?", "Japan. How nice. I'm happy you're here.",
+            "Around the world. And you found this little room.", "Of course. It's okay to start small.", "Lovely. Come back whenever you like."),
+    'm01': ("Well, hello. I'm Roger. Pull up a chair, friend.", "I'm from the American South. Where do you call home?", "Japan! I hear the tea there is worth a long flight.",
+            "The whole world? Then you've got stories, and I've got time.", "Fine by me. Good talk needs no hurry.", "Come on back anytime, friend."),
+    'm02': ("Hey, I'm Guy. Grab a seat.", "I'm from right here, New York. What about you?", "Japan. Great trains. I'm jealous.",
+            "The whole world? OK, now I'm listening.", "Perfect. No warm-up. Just talk to me.", "Nice. Now go. The city's waiting."),
+    'm03': ("Hey, I'm Christopher. No stress in here, OK?", "I came over from California. How about yourself?", "Japan! Good waves there, I hear.",
+            "The whole world? Man, that's a long wave to ride.", "Cool. Take a breath, and just let it out.", "Catch you later. Enjoy the sun!"),
+    'm04': ("Howdy, I'm Davis. Make yourself at home.", "Texas is my home. Where's yours?", "Japan. Now that's a fine place to come from.",
+            "Around the world? That takes some heart.", "Sure thing. Stand tall, speak up, and I'll listen.", "You come back real soon, friend."),
+    'm05': ("Hi, I'm Brian. We'll take it nice and steady.", "I grew up in the Midwest. What about you?", "Japan! I came here for the quiet gardens.",
+            "The whole world, step by step. I like that.", "Chatting is good. We'll build it up, word by word.", "Well done. See you next time."),
+    'm06': ("Welcome. I'm Thomas. Do make yourself comfortable.", "I'm from England, originally. And yourself?", "Japan. Splendid. I do admire your gardens.",
+            "Around the world? Rather a good story, I expect.", "A proper chat. Good listening comes first, mind you.", "Jolly good. Do come again."),
+    'm07': ("All right? I'm Ryan. Come in, have a seat.", "I'm from just down the road. You?", "Japan? Nice one. I've always wanted to go.",
+            "Blimey, the whole world? Good for you!", "Lovely. Just have a go. Nobody minds.", "Cheers, mate. See you around!"),
+    'm08': ("Ah, there you are! I'm Connor. Warm yourself up.", "I'm over from Ireland. Where have you come from?", "Japan! Now that's a fair old journey.",
+            "The whole world? You'll need a song for every stop!", "A chat it is! Say a line, and sing it back.", "Off you go, and keep singing!"),
+    'm09': ("Hello there, I'm Aled. There's no rush at all.", "Wales is where I'm from. And where are you from?", "Japan. I'd love to hear the music there.",
+            "The whole world? You'll hear so many voices.", "Good. Slow and warm, like a quiet song.", "Take care. Come back and hum with me."),
+    'm10': ("G'day, I'm William. Grab a chair, mate.", "Sydney born, Sydney raised. What about you?", "Japan! Good on you for coming this far.",
+            "The whole world? You beauty!", "Too right. Say it out loud, and have a laugh.", "Good on you! See you later."),
+    'm11': ("Hi, I'm Liam. Thanks for stopping by.", "I'm Canadian. Sorry, I say sorry a lot! And you?", "Japan! We both know snowy winters, then.",
+            "Around the world? That's wonderful. Be safe out there.", "Sure. I can say anything twice. Just ask.", "Thank you for coming, my friend. Take care."),
+    'm12': ("Hey! I'm Jacob. Let's have some fun!", "I'm American, but I love it here. And you?", "Japan! High five! Welcome!",
+            "The whole world? Can I come with you?", "My favorite! Forget the book, let's talk.", "That was fun! Come back soon!"),
+    'm13': ("Hello. I'm Eric. We have plenty of time.", "I come from the United States. Where do you come from?", "Japan. On time, like Zurich. We'll get along.",
+            "The whole world. One city at a time, I hope.", "Fine. One idea at a time is best.", "Nicely done. Come again soon."),
+    'm14': ("Hey, welcome! I'm Jason. I was hoping for company!", "I'm American. I came for a week and stayed! You?", "Japan! I'm full of questions already!",
+            "The whole world? I want every single story!", "Great! Ask me anything. Questions start friendships.", "Great talk! See you again, my friend!"),
+    'm15': ("G'day, I'm Ken. Good to have you here.", "I'm from Australia, a long way south. You?", "Japan! We're nearly neighbours, then.",
+            "The whole world? Reckon you'll do well.", "Easy. Have a go, and we'll fix it together.", "Too easy! See you later."),
 }
 
 # ---- 都市への割り当て(クロードの提案。キング確認待ち): 15都市 × 女1・男1。同じ番号の女性・男性を同じ都市に置く(地域の雰囲気がそろう)。
@@ -109,7 +143,7 @@ for _g, _rows in (('f', F), ('m', M)):
     for (_n, _name, _voice, _rate, _trait, _from) in _rows:
         _id = '%s%02d' % (_g, _n)
         TEACHERS.append(dict(id=_id, g=_g, n=_n, name=_name, voice=_voice, rate=_rate, trait=_trait, origin=_from,
-                             sp='tch_' + _id, art='teacher/' + _art(_g, _n, _name), line=LINE[_id]))
+                             sp='tch_' + _id, art='teacher/' + _art(_g, _n, _name), line=dict(zip(LINE_KEYS, LINE[_id]))))
 TBY = dict((t['id'], t) for t in TEACHERS)
 
 # ---- 人物サイズ再点検 2026-12-13(人物サイズの再点検): 先生の絵の頭の高さ(素材の粒。髪の上端〜あご＋輪郭1粒。ひげの人はひげの下端まで)。
@@ -134,19 +168,20 @@ def city_of(code): return [c for c in CITIES if c[0] == code][0]
 def _scene(c, t):
     from window_data import star, OT, O, T
     code, _key, _page, jp, en, _f, _m, _par, _bgf = c
-    react, style, reply, bye = t['line']
+    ln = t['line']
     nm = t['name']
     tag = '女性' if t['g'] == 'f' else '男性'
     return dict(
         id=sid(code, t['id']), who=nm + '先生', bg='schoolK', sp=t['sp'],
         intro='%sの英語スクール。%sの%s先生が、教室で待っている。' % (jp, tag, nm),
         pairs=[
-            ("Hello! I am %s. Welcome to our English school." % nm, "", star("Hello, %s. Nice to meet you." % nm), ""),
-            OT("I am from %s. Where are you from?" % t['origin'], "", [
-                O('japan', "I am from Japan.", "", card='日本', ico='🗾', rep=("Japan! " + react, "")),
-                O('world', "We are traveling around the world.", "", card='旅', ico='🌏', rep=("Around the world! " + react, ""))],
+            (ln['hello'], "", star("Hello, %s. Nice to meet you." % nm), ""),
+            OT(ln['ask'], "", [
+                O('japan', "I am from Japan.", "", card='日本', ico='🗾', rep=(ln['japan'], "")),
+                O('world', "We are traveling around the world.", "", card='旅', ico='🌏', rep=(ln['world'], "")),
+                O('chat', "I just want to chat.", "", card='おしゃべり', ico='💬', rep=(ln['chat'], ""))],
                cards=1),
-        ],   # タスク242: あいさつ2往復のあと、メニュー(フリートーク・レッスン・帰る。cafe242.js)。3・4番目(ひとこと・さようなら)は「帰る」と予備の話題で使う
+        ],   # タスク242: あいさつ2往復のあと、メニュー(フリートーク・レッスン・帰る。cafe242.js)。別れの一言(bye)は「帰る」で使う
         words=[], conv=1, flow2=1, school=1, freetalk=1, cafe242=1)
 
 
@@ -159,7 +194,7 @@ def add(D):
 
 def card_rows():
     """cardlabel_data の書式の行(場面ID:番号 種類 | キー=ラベル …)。2番目の番(0始まりで1)の選択カード。種類は雑談(chat)"""
-    return ["%s:1 chat | japan=Japan | world=World trip" % sid(c[0], tid) for c in CITIES for tid in CITY_TEACHERS[c[0]]]
+    return ["%s:1 chat | japan=Japan | world=World trip | chat=Just chat" % sid(c[0], tid) for c in CITIES for tid in CITY_TEACHERS[c[0]]]
 
 
 def azv_entries():
@@ -187,7 +222,7 @@ def check():
         if not t['voice'].startswith('en-'): bad.append('英語の台詞を読む声は en-* だけ(タスク253): %s %s' % (t['id'], t['voice']))
         if t['voice'] in ('en-US-AnaNeural', 'en-GB-MaisieNeural', 'en-US-AvaNeural'): bad.append('使えない声: %s %s' % (t['id'], t['voice']))
         if not (.8 <= t['rate'] <= 1.2): bad.append('速さ: ' + t['id'])
-        for s in t['line']:
+        for s in t['line'].values():
             if len(s.split()) > 14: bad.append('台詞が長い: %s %s' % (t['id'], s))
             for w in ('review', 'test', 'measure', '復習', 'テスト', '測定'):
                 if w in s.lower(): bad.append('禁止語: %s %s' % (t['id'], s))
@@ -208,7 +243,7 @@ def payload(root):
     t = {}
     for x in TEACHERS:
         assert os.path.exists(os.path.join(root, 'tour', 'assets', 'art', x['art'] + '.png')), x['art']
-        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=zoom(x['id']), hd=HEAD[x['id']], by=x['line'][3])   # by: タスク242(英会話カフェの「帰る」のあとの先生の別れの一言)   # hd: タスク232(カールの画面で頭の大きさをそろえる)
+        t[x['id']] = dict(n=x['name'], g=x['g'], w=TW[x['id']], sp=x['sp'], a=x['art'], r=x['rate'], z=zoom(x['id']), hd=HEAD[x['id']], by=x['line']['bye'])   # by: タスク242(英会話カフェの「帰る」のあとの先生の別れの一言)   # hd: タスク232(カールの画面で頭の大きさをそろえる)
     c = {}
     for cc in CITIES:
         code, key, page, jp, en, f, m, par, bgf = cc
