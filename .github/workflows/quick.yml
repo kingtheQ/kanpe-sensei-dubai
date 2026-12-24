@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: ["test_hotel1225_ui test_hotel1225 test_arrival214", "test_onemap198"]
+        t: ["test_hotel1225_ui", "test_revisit1223"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
