@@ -2964,7 +2964,7 @@ _HID = {'hnl_form1': 'honform', 'hnl_bag1': 'honbag', 'hnl_lei1': 'honlei', 'hnl
         'hnl_dep_board1': 'honboard', 'hnl_dep_ticket1': 'honticket', 'hnl_dep_gate1': 'hongate', 'hnl_ev_sea': 'honhotel',
         # 2026-12-23 平面の背景20枚(おちゃ制作)。1場面1枚(スーパーとレンタカーだけ2場面で同じ絵)。空港の店2場面の結びは apt_hnl.py
         'hnl_cafe1': 'hbice', 'hnl_malasada': 'hbmala', 'hnl_poke': 'hbpoke', 'hnl_shop1': 'hbsouv', 'hnl_super_snorkel': 'hbmart', 'hnl_super_breakfast': 'hbcash',
-        'hnl_hotel_parking': 'hbpark', 'hnl_hotel_checkout': 'hbfront', 'hnl_x_arr_rental': 'hbrent', 'hnl_x_dep_rental_return': 'hbrent',
+        'hnl_hotel_parking': 'hbpark', 'hnl_hotel_checkout': 'hbfront', 'hnl_x_arr_rental': 'hbrentpick', 'hnl_x_dep_rental_return': 'hbrent',
         'hnl_x_beach_relax': 'hbrelax', 'hnl_x_snorkel': 'hbsnork', 'hnl_x_shower': 'hbshow', 'hnl_x_beach_breakfast': 'hbbfast', 'hnl_x_duke': 'hbduke',
         'hnl_x_sunset': 'hbsun', 'hnl_x_hula': 'hbbany', 'hnl_x_diamond': 'hbdiam', 'hnl_x_hanauma': 'hbhana', 'hnl_x_pearl': 'hbpearl', 'hnl_rv_drive': 'hbdrive'}   # 2026-12-24 チェックインはロビー(hblobby)・ドライブの小場面(hbdrive)
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_HID) + ";return Object.prototype.hasOwnProperty.call(m,v)?m[v]:null}")   # 実画: 到着=honolulu-arrival-v1・街=honolulu-street-v1 / honolulu-hotel-v1・出発=honolulu-departure-v1(案内板の中身は別素材 honolulu-board-rows-strip.png)。読めないときは BGH(コード描画)にもどる

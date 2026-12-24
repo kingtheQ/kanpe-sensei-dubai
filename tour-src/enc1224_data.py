@@ -18,7 +18,7 @@ PLACE_OUT = [
     'frankfurt-street-v1.png', 'honolulu-banyan-bit.png', 'honolulu-beach-breakfast-bit.png', 'honolulu-beach-relax-bit.png',
     'honolulu-beach-shower-bit.png', 'honolulu-beach-snorkel-bit.png', 'honolulu-diamondhead-bit.png', 'honolulu-duke-bit.png',
     'honolulu-hanauma-bit.png', 'honolulu-hotel-front-bit.png', 'honolulu-hotel-parking-bit.png', 'honolulu-pearl-bit.png',
-    'honolulu-rental-bit.png', 'honolulu-sunset-terrace-bit.png', 'lis-belem-tower.png', 'lis-castle.png', 'lis-ferry.png', 'lis-hill.png',
+    'honolulu-rental-bit.png', 'honolulu-rental-pickup-bit.png', 'honolulu-sunset-terrace-bit.png', 'lis-belem-tower.png', 'lis-castle.png', 'lis-ferry.png', 'lis-hill.png',
     'lis-river-bridge.png', 'lis-tram-stop.png', 'lis-view.png', 'lisbon-street-v1.png', 'lon-big-ben.png', 'lon-park.png', 'lon-tower-bridge.png',
     'lon-tower.png', 'london-street-v1.png', 'london-tube-entrance-bit.png', 'nairobi-market-v1.png', 'nairobi-safari-v1.png', 'nairobi-taxi-v1.png',
     'newyork-street-v1.png', 'nyc-boxoffice.png', 'nyc-brooklyn-bridge.png', 'nyc-central-park.png', 'nyc-ferry.png', 'nyc-liberty-island.png',

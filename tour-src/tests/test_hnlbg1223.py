@@ -15,8 +15,8 @@ rd = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
 BG = dict(hnl_cafe1='shaveice', hnl_malasada='malasada', hnl_poke='poke', hnl_shop1='souvenir', hnl_super_snorkel='supermarket', hnl_super_breakfast='supermarket', hnl_x_snorkel='beach-snorkel',
           hnl_x_shower='beach-shower', hnl_x_beach_breakfast='beach-breakfast', hnl_x_hula='banyan', hnl_x_duke='duke', hnl_x_beach_relax='beach-relax', hnl_x_diamond='diamondhead',
           hnl_x_hanauma='hanauma', hnl_x_pearl='pearl', hnl_hotel_parking='hotel-parking', hnl_hotel_checkout='hotel-front', hnl_x_sunset='sunset-terrace', hnl_x_apt_market='apt-market',
-          hnl_x_apt_plate='apt-plate', hnl_x_dep_rental_return='rental', hnl_x_arr_rental='rental', hnl_hotel1='hotel-front')   # 2026-12-24 チェックインもロビー(チェックアウトと同じ背景)
-chk('1 背景20枚は 1536×960・23場面に結ぶ', len(set(BG.values())) == 20 and set(BG) == set(VIDS) and all(Image.open(A + 'honolulu-%s-bit.png' % b).size == (1536, 960) for b in BG.values()))
+          hnl_x_apt_plate='apt-plate', hnl_x_dep_rental_return='rental', hnl_x_arr_rental='rental-pickup', hnl_hotel1='hotel-front')   # 2026-12-24 チェックインもロビー(チェックアウトと同じ背景)
+chk('1 背景21枚(2026-12-24 受け取り用を追加)は 1536×960・23場面に結ぶ', len(set(BG.values())) == 21 and set(BG) == set(VIDS) and all(Image.open(A + 'honolulu-%s-bit.png' % b).size == (1536, 960) for b in BG.values()))
 S = rd('tour-src/sea1223.js'); code = re.sub(r'/\*.*?\*/', '', S, flags=re.S)
 chk('2 海のゲーム: 画面に日本語を出さない・保存しない', not re.search(r'[぀-ヿ一-鿿]', code) and not re.search(r'localStorage|storeSave|TRIP|save\.seen\[?[^;]*=[^=]', code))
 chk('2b 海のゲームはホノルルのページだけ', 'var SEA1223=' in rd('tour/honolulu/index.html') and 'var SEA1223=' not in rd('tour/sydney/index.html'))

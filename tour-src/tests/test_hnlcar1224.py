@@ -27,12 +27,27 @@ A = os.path.join(ROOT, 'tour/assets/art/'); art = rd('tour-src/art.js'); hn = rd
 line = lambda k: re.search(r'^ART\.%s=(\{.*\});$' % k, art, re.M).group(1)
 CAR = "{k:'idle',img:'honolulu-rental-car.png',x:330,w:560,h:183,by:905,amp:2,per:1.4}"
 # ---------- ブラウザなし ----------
-chk('C1 車の設定: 中心330・幅560(x=50〜610)・タイヤの下905・上下2px以内', CAR in line('hbrent') and CAR in line('hbpark') and Image.open(A + 'honolulu-rental-car.png').size == (560, 183))
+chk('C1 車の設定: 中心330・幅560(x=50〜610)・タイヤの下905・上下2px以内', CAR in line('hbrent') and CAR in line('hbrentpick') and CAR in line('hbpark') and Image.open(A + 'honolulu-rental-car.png').size == (560, 183))
 chk('C2 横切る車(k:car)を使う絵はもうない', not re.search(r"mot:\[[^\n]*k:'car'", art) and '"k": "car"' not in art)
 chk('H1 チェックアウト(hbfront)の表は前のまま', line('hbfront') == "{bg:'honolulu-hotel-front-bit.png',mode:'wide',dep:{clerk:{idle:'h_out',x:900,top:455,clip:645,zs:{h_out:1.25}},lulu:{n:'hall-lulu-back',x:388,by:905},king:{n:'hall-king-back',x:548,by:905},npcS:{h_out:'o-front-woman-blonde-suit'},bubble:{x:900,y:373}}}")
 chk('H2 部屋の絵は残っていて、部屋の場面(海への約束)が使う', os.path.exists(A + 'honolulu-hotel-v3.png') and '"hnl_ev_sea": "honhotel"' in hn)
 im = Image.open(A + 'honolulu-rental-car-kinglulu.png')
-chk('D1 同梱の絵は届いたまま(1120×378)・等比(幅700×高さ236)', im.size == (1120, 378) and hashlib.sha256(open(A + 'honolulu-rental-car-kinglulu.png', 'rb').read()).hexdigest() == 'd6d907b526241140e50a32dda441d9b41a64e5e6e5b3538fbc7feb7655a6824a' and abs(700 / 1120 - 236 / 378) < .001)
+chk('D1 同梱の絵は届いたまま(1120×378)・等比(幅700×高さ236)', im.size == (1120, 378) and hashlib.sha256(open(A + 'honolulu-rental-car-kinglulu.png', 'rb').read()).hexdigest() == 'f851b1a4fae70dc4a655ea007c0984fa1ad481503bb8edaad607f3a777df7e9a' and abs(700 / 1120 - 236 / 378) < .001)
+def holes(f):   # 車の輪郭の内側に閉じこめられた透明の画素数(外側の余白から塗りつぶして届かない所)
+    a = Image.open(A + f).convert('RGBA').getchannel('A'); w, h = a.size; p = a.load()
+    st = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+    st = [q for q in st if p[q] < 128]; seen = set(st)
+    while st:
+        x, y = st.pop()
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= q[0] < w and 0 <= q[1] < h and q not in seen and p[q] < 128: seen.add(q); st.append(q)
+    return sum(1 for y in range(h) for x in range(w) if p[x, y] < 128) - len(seen)
+sha = lambda f: hashlib.sha256(open(A + f, 'rb').read()).hexdigest()
+n = [holes('honolulu-rental-car.png'), holes('honolulu-rental-car-kinglulu.png')]
+chk('C6 車2枚: 内側に囲まれた透明の穴は0個(白い車体が透けない)', n == [0, 0], n)
+chk('D1b 空の車の絵も届いたまま', sha('honolulu-rental-car.png') == '121f3ddb112af352ad43b42c638b31e002f340bcc60dd73c738cf3e8fdf8e329')
+chk('S1 看板の背景: 受け取り=「RENTAL CAR」の絵・返却=「RENTAL CAR RETURN」の絵(どちらも絵の中の文字なので中身を固定)', sha('honolulu-rental-pickup-bit.png') == '2e2b648abeba1faa0a30defc849c9433f95c7cf00ba03596b4fa36cbcaab8f79' and sha('honolulu-rental-bit.png') == 'fc04eaa0352c5dc1a23e5298eedf57edac616a6606fe95eea331b70bb5750a3d'
+    and "bg:'honolulu-rental-pickup-bit.png'" in line('hbrentpick') and "bg:'honolulu-rental-bit.png'" in line('hbrent'))
 DLG = json.loads(re.search(r'var TOURDLG=(\{.*\});\n', hn).group(1)); d = DLG['hnl_rv_drive']; ln = d['lines']
 chk('D2 台本: 5往復・選択肢なし・単語バトルなし・ルルとキングだけ・英文に日本語なし', len(ln) == 10 and [('n' in x) for x in ln] == [True, False] * 5 and d['words'] == [] and d['who'] == 'Lulu' and d['sp'] == 'lulu' and not any(x.get('o') or x.get('opts') or x.get('cx') for x in ln)
     and not any(re.search(r'[぀-ヿ一-鿿0-9]', x.get('n') or x.get('y')) for x in ln))
@@ -41,7 +56,7 @@ trip = rd('tour-src/trip.js'); po = json.load(open(os.path.join(ROOT, 'tour-src/
 chk('D3 必須の進行に入らない(trip.js・地図の丸・必須の順番に無い)', 'hnl_rv_drive' not in trip and 'hnl_rv_drive' in po['isolated'] and 'hnl_rv_drive' not in [v for v, _ in po['chain']] and "'hnl_rv_drive'" not in rd('tour-src/onemap_data.py'))
 MOT = re.findall(r'^ART\.(\w+)=\{bg:\'([^\']+)\'[^\n]*?mot:(\[.*?\])[,}]', art, re.M)
 idle = [k for k, b, m in MOT if "k:'idle'" in m]
-chk('O1 止まった車の揺れ(idle)を使う絵は、ホノルルの3つだけ', sorted(idle) == ['hbdrive', 'hbpark', 'hbrent'], idle)
+chk('O1 止まった車の揺れ(idle)を使う絵は、ホノルルの4つだけ', sorted(idle) == ['hbdrive', 'hbpark', 'hbrent', 'hbrentpick'], idle)
 PAGES = ['', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'sydney', 'singapore', 'bangkok']
 chk('O2 ドライブの入口(drive1224.js)と台本はホノルルのページだけ', 'DRIVE1224.init();' in hn and not any('DRIVE1224=' in h or '"hnl_rv_drive"' in h for h in (rd('tour/%sindex.html' % (p + '/' if p else '')) for p in PAGES)))
 # ---------- ブラウザ ----------
@@ -73,6 +88,9 @@ with sync_playwright() as pw:
         pg.evaluate("()=>{__T.G.phase='cue'}"); pg.wait_for_timeout(1500); p1 = pg.evaluate('()=>__T.G.scene.mot1223.p'); pg.wait_for_timeout(1000); p2 = pg.evaluate('()=>__T.G.scene.mot1223.p')
         pg.evaluate("()=>{__T.G.phase='listen'}"); pg.wait_for_timeout(1500); ys = {x[2] for x in draws(pg, 1200) if x[0] == 'honolulu-rental-car.png'}
         chk('C5 %s: 会話中は約0.1倍の速さ・マイク中は止まる' % v, .05 < p2 - p1 < .2 and len(ys) == 1, (round(p2 - p1, 3), ys))
+    RV = ['hnl_x_arr_rental', 'hnl_rv_rent_beach', 'hnl_rv_rent_gas', 'hnl_rv_rent_shuttle', 'hnl_x_dep_rental_return', 'hnl_rv_ret_early', 'hnl_rv_ret_helper', 'hnl_rv_ret_thanks']
+    got = pg.evaluate("(vs)=>vs.map(function(v){return __T.ART[__T.artIdFor({vid:v,d:__T.DLG[v]})].bg})", RV)
+    chk('S2 受け取りと再訪は「RENTAL CAR」・返却と再訪は「RENTAL CAR RETURN」', got == ['honolulu-rental-pickup-bit.png'] * 4 + ['honolulu-rental-bit.png'] * 4, got)
     # ---- H ホテル ----
     for v, nm, me, other in (('hnl_hotel1', '4-checkin', 'n150h114-h_front', 'o-front-woman-blonde-suit'), ('hnl_rv_hotel_towel', '4b-towel', 'n150h114-h_front', 'o-front-woman-blonde-suit'), ('hnl_hotel_checkout', '4c-checkout', 'o-front-woman-blonde-suit', 'n150h114-h_front')):
         pg.evaluate("()=>{__T.G.phase='idle'}"); pg.evaluate(START, v); pg.wait_for_timeout(900); pg.evaluate(GO); pg.wait_for_timeout(300); pg.evaluate("()=>{__T.G.scene.artT0=-100;__T.spk(__T.G.scene.d.sp)}"); pg.wait_for_timeout(300); shot(pg, nm)
