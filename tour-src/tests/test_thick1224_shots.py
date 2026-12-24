@@ -13,7 +13,7 @@ import stalk_data as SD, cafe242_data as C, teacher_data as T
 OUT = os.path.join(ROOT, 'ci-results', 'thick1224-shots')
 PAGE = dict((x[0], x[1]) for x in C.CITY)
 # (都市, 組, 撮る番: 0=選択肢 / 1=選んだあとの返事 / 2=返事のつづき)
-SHOTS = {('nbo', 2): (0,), ('nbo', 3): (0,), ('nbo', 4): (1,), ('nbo', 5): (0, 1), ('rvn', 5): (0, 1), ('lon', 5): (0, 1), ('sin', SD.TALK): (0, 1), ('rom', SD.TALK): (0, 1), ('hnl', 4): (0,), ('zur', 5): (0,), ('bkk', SD.TALK): (0,)}
+SHOTS = {('nbo', 2): (0,), ('nbo', 3): (0,), ('nbo', 4): (1,), ('nbo', 5): (0, 1), ('doh', 5): (0,), ('rvn', 5): (0, 1), ('lon', 5): (0, 1), ('sin', SD.TALK): (0, 1), ('rom', SD.TALK): (0, 1), ('hnl', 4): (0,), ('zur', 5): (0,), ('bkk', SD.TALK): (0,)}
 TEACH = [('rvn', 'f08'), ('nyc', 'm02'), ('rom', 'f14')]
 class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
 class H(http.server.SimpleHTTPRequestHandler):
@@ -35,6 +35,7 @@ def ev(pg, s):
 OPTS = """()=>{var b=[].slice.call(document.querySelectorAll('#panel .dq,#panel .jcard')).filter(function(x){return x.offsetParent});
  return b.map(function(x){var r=x.getBoundingClientRect();return {t:x.textContent.replace(/^▶/,''),in:r.top>=0&&r.left>=0&&r.bottom<=innerHeight+.5&&r.right<=innerWidth+.5,cut:x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+1,b:Math.round(r.bottom),h:Math.round(r.height)}})}"""
 MSG = "()=>{var e=document.getElementById('msgText');return e?e.textContent:''}"
+WHO = "()=>{var e=document.getElementById('who');return e?e.textContent:''}"
 def wait(pg, fn, n=80):
     for _ in range(n):
         v = fn()
@@ -67,6 +68,7 @@ with sync_playwright() as pw:
             if i0: ev(pg, "(function(){G.ti=1;npcTurn()})()")
             o = wait(pg, lambda: (lambda x: x if len(x) == len(want) else None)(pg.evaluate(OPTS)), 100) or pg.evaluate(OPTS)
             chk('A %s: きっかけの選択肢%dつが、390pxの画面の中に全部出て、文が切れない' % (v, len(want)), [x['t'] for x in o] == want and all(x['in'] and not x['cut'] for x in o), (o, state(pg)))
+            w = pg.evaluate(WHO); chk('A %s: 「どれを言う?」と聞くのはルル(名札 Lulu)' % v, w == 'Lulu', w)
             low = max([low] + [x['b'] for x in o])
             sh = SHOTS.get((c, n), ())
             if 0 in sh: pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(OUT, '%s-%s-0-options.png' % (c, 'talk' if n == SD.TALK else 'visit%d' % n)))
@@ -76,6 +78,12 @@ with sync_playwright() as pw:
                 chk('B %s: 選んだきっかけに合った返事が出る' % v, bool(got), pg.evaluate(MSG))
                 pg.screenshot(path=os.path.join(OUT, '%s-%s-1-reply.png' % (c, 'talk' if n == SD.TALK else 'visit%d' % n)))
         chk('A %s: JSエラーなし(いちばん下の選択肢の下端 %dpx / 844px)' % (c, low), not pg.errs, pg.errs[:3]); ctx.close()
+    # ドーハとロヴァニエミの寄り道の会話: ルルの一言は名札も Lulu(2026-12-24 キング「2つとも直す」。前は相手の名札だった)
+    for c, v in (('doh', 'doh_rv_t3'), ('rvn', 'rvn_rv_t1')):
+        ctx, pg = open_page(c); ln = ev(pg, "DLG['%s'].lines[0].n" % v)
+        ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';var p=null;Object.keys(PBY).forEach(function(k){if(!p&&PBY[k].v&&PBY[k].v.length)p=PBY[k]});startVid(p,'%s','stalk')})()" % v); go(pg)
+        got = wait(pg, lambda: str(ln)[:12] in pg.evaluate(MSG), 100); pg.wait_for_timeout(900); w = pg.evaluate(WHO)
+        pg.screenshot(path=os.path.join(OUT, 'lulu-%s.png' % v)); chk('B %s: ルルの一言の名札が Lulu' % v, bool(got) and w == 'Lulu', (ln, w, state(pg))); ctx.close()
     for c, tid in TEACH:
         t = T.TBY[tid]; ln = t['line']; v = T.sid(c, tid); ctx, pg = open_page(c)
         ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';startVid(PBY['%sschool'],'%s',null)})()" % (c, v)); go(pg)

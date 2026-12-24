@@ -2,7 +2,8 @@
  * データは stalk_data.py / stalk_trouble.py(build.py の school_patch が全ページに入れる)。
  *  1. 地元のカフェ(タスク242 の「その国のカフェ」)の注文のあと、来た回数(CAF242.visits)で:
  *     1回目=何もしない / 2回目=ルル「Shall we talk to someone here?」→ きっかけ2択 / 3回目=3択 / 4回目=4択 /
- *     5回目から=知らない人とのフリートーク(3分・8往復・1日2回まで)。その日の3回目・声で話せないときは決まった台詞の雑談(<都市>_chat5)。
+ *     5回目から=知らない人とのフリートーク(3分・8往復・1日2回まで)。その日の3回目・声で話せないときは決まった台詞の雑談(c.rot の順に1つずつ。
+ *     <都市>_chat5 → _rv_talk → _chat4 → _chat3 → はじめから。続けて同じきっかけは出ない。キング 2026-12-24「2つとも直す」)。
  *     「Not today.」を選んでも何も減らない。
  *  2. 地図の場所に2回目以降に来たとき、まだ見ていない再訪の会話(トラブル・食べ物)があれば、聞かずにそのままその会話に入る(キング 2026-12-22)。
  *     見終わった場所は、いつもの場面。1回目は今の本編のまま。
@@ -10,14 +11,15 @@
  *  3. どれも寄り道(trip.js afterScene が素通し): 日付・お金・進み具合・都市のクリア・出発の条件に何も足さない=1回チェックインすればクリアのまま。
  *  4. きっかけ帳: 雑談で選んで言えたきっかけの一言がたまる、ルルのポケットの持ち物。型ごとに並べるだけ(点数・回数・「復習」の語は出さない)。
  *  - 選択肢は文字だけ見せて読み上げない。選んだ1文だけを読む(タスク240)。画面の会話は英語だけ。
- *  - 端末に残すのは kanpe-stalk-v1 だけ(今日の日付・今日のフリートークの回数・きっかけ帳の文)。声・会話の中身は残さない。 */
+ *  - 端末に残すのは kanpe-stalk-v1 だけ(今日の日付・今日のフリートークの回数・きっかけ帳の文・決まった雑談の順番)。声・会話の中身は残さない。 */
 var STALK=(function(){
  var D=/*STALKDATA*/null;
  var KEY='kanpe-stalk-v1';
  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
- var mem=(function(){var m={d:'',n:0,k:{}};try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
+ var mem=(function(){var m={d:'',n:0,k:{},r:{}};try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
    if(typeof o.d==='string'&&o.d.length<12)m.d=o.d;if(typeof o.n==='number')m.n=Math.max(0,Math.min(99,o.n|0));
-   if(o.k&&typeof o.k==='object')Object.keys(o.k).forEach(function(c){if(/^[a-z]{3}$/.test(c)&&Array.isArray(o.k[c]))m.k[c]=o.k[c].filter(function(t){return typeof t==='string'&&t.length<120}).slice(0,20)})}}catch(e){}return m})();
+   if(o.k&&typeof o.k==='object')Object.keys(o.k).forEach(function(c){if(/^[a-z]{3}$/.test(c)&&Array.isArray(o.k[c]))m.k[c]=o.k[c].filter(function(t){return typeof t==='string'&&t.length<120}).slice(0,20)});
+   if(o.r&&typeof o.r==='object')Object.keys(o.r).forEach(function(c){if(/^[a-z]{3}$/.test(c)&&typeof o.r[c]==='number')m.r[c]=Math.max(0,Math.min(99,o.r[c]|0))})}}catch(e){}return m})();
  function sv(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
  function codeOf(v){var m=/^([a-z]{3})_/.exec(String(v||''));return m?m[1]:null}
  function here(){var a=Object.keys(D.c);return a[0]||null}
@@ -51,6 +53,8 @@ var STALK=(function(){
   return {id:'stalk',snd:(p0&&(p0.snd||p0.id))||'cafe',tip:['Cafe'],v:[],cam:p0&&p0.cam||0}}
  /* 来た回数 n の場面(フリートークのときは null) */
  function chatFor(code,n){var c=D.c[code];if(!c||n<2)return null;if(n<=4)return c.chat[String(n)];return null}
+ /* 5回目からの決まった雑談: 来るたびに次の場面へ(順番は端末に残す) */
+ function rotFor(code){var a=D.c[code].rot,i=(mem.r[code]||0)%a.length;mem.r[code]=(i+1)%a.length;sv();return a[i]}
  function after(S0,cont){
   var code=codeOf(S0&&S0.vid),c=D.c[code];if(!c||typeof CAF242==='undefined'||window.__STALK_OFF)return false;
   var n=CAF242.visits(code);if(n<2)return false;
@@ -58,7 +62,7 @@ var STALK=(function(){
    if(k!=='yes'){cont();return}
    if(n<D.c[code].frm){startChat(code,chatFor(code,n),cont);return}
    if(canFree()&&ftLeft()>0&&DLG[c.ft]){mem.n=ftToday()+1;sv();startVid(cafePl(code),c.ft,'stalk');return}
-   startChat(code,c.chat['5'],cont)},AINOTE);
+   startChat(code,rotFor(code),cont)},AINOTE);
   return true}
  function startChat(code,vid,cont){if(!vid||typeof DLG==='undefined'||!DLG[vid]){cont();return}startVid(cafePl(code),vid,'stalk')}
  /* フリートークの場面の台本(相手のあいさつ1往復)が終わったら、知らない人とのフリートークへ。終わったら場面を閉じる */
@@ -125,4 +129,4 @@ var STALK=(function(){
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{pocketBtn()}catch(e){}return r}}
   try{pocketBtn()}catch(e){}}
  return {init:init,after:after,done:done,place:place,free:free,book:book,cards:cards,ftLeft:ftLeft,note:note,
-  reset:function(){mem={d:'',n:0,k:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
+  reset:function(){mem={d:'',n:0,k:{},r:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
