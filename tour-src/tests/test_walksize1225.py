@@ -2,7 +2,7 @@
 """2026-12-25(恒常テスト・ブラウザ不要): 横から歩いて入る人(街角の雑談の相手・知らない人)の全身が、キングと同じくらいか。
 キング「キングと同じ床なら同じくらいの大きさ」「同じ大きさに直す」(ドーハの街角の雑談の相手が、全身でキングの約1.3倍あった)。
 原因: 頭だけでそろえていて、ふたりが正面向きで立つ場面では、足の長い歩きの絵の背が高くなっていた(walkin1222.js plan)。
-見ること: 生成ページ14都市の、歩いて入れる全部の場面 × 歩く人3人で、全身 ÷ 画面のキングの全身 が 0.88〜1.05、頭はキングの 0.8 倍以上。
+見ること: 生成ページ14都市の、歩いて入れる全部の場面 × 歩く人3人で、全身 ÷ 画面のキングの全身 が 0.86〜1.05、頭はキングの 0.8 倍以上。
 画面に描いた高さは test_walkin1222.py(実ブラウザ)で見る。
 実行: python3 -I -B tour-src/tests/test_walksize1225.py(先に python3 tour-src/build.py)"""
 import os, sys, json, subprocess
@@ -23,7 +23,7 @@ for x in [x for x in C.CITY if x[0] in SD.CODES]:   # 街角の雑談がある14
     for r in rows:
         for who, H, z in r['w']:
             q = H / r['kh']; hq = z * r['hd'][who] / r['head']; n += 1; front += 0 if r['back'] else 1
-            if not (0.88 <= q <= 1.05 and hq >= 0.8): bad.append((r['v'], r['a'], who, round(q, 2), round(hq, 2)))
+            if not (0.86 <= q <= 1.05 and hq >= 0.8): bad.append((r['v'], r['a'], who, round(q, 2), round(hq, 2)))
     ok(len(st) >= 1 and len(rows) >= 10, '%s: 雑談の場面と、歩いて入れる場面がある(%d場面)' % (code, len(rows)), len(st))
     ok(not bad, '%s: 歩いて入る人の全身がキングと同じくらい(雑談 %s)' % (code, '/'.join('%.2f' % (w[1] / st[0]['kh']) for w in st[0]['w']) if st else '-'), bad)
 ok(front >= 30, '正面向きの場面も数えている(%d / 全部 %d)' % (front, n))

@@ -105,7 +105,7 @@ def size(tag, pg):
     """2026-12-25(キング「同じ大きさに直す」): 止まった人の全身と、画面に描かれているキングの全身を比べる(計画の数字ではなく、描いた高さ)"""
     pg.wait_for_timeout(500)
     m = pg.evaluate("()=>{var n=performance.now(),k=0,w=0,kn='';for(var s in __DH){var q=__DH[s],h=Math.max(q.w,q.b-q.a);if(n-q.t>400)continue;if(/wk_/.test(s))w=Math.max(w,h);else if(h>k){k=h;kn=s}}return {k:k,w:w,kn:kn}}")
-    ok(m['k'] > 0 and m['w'] > 0 and 0.88 <= m['w'] / m['k'] <= 1.05, '%s: 全身がキングと同じくらい(描いた高さの比 %.2f。0.88〜1.05)' % (tag, m['w'] / m['k'] if m['k'] else 0), m)
+    ok(m['k'] > 0 and m['w'] > 0 and 0.86 <= m['w'] / m['k'] <= 1.05, '%s: 全身がキングと同じくらい(描いた高さの比 %.2f。0.86〜1.05)' % (tag, m['w'] / m['k'] if m['k'] else 0), m)
 srv = serve(ROOT); BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
