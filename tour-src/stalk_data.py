@@ -173,7 +173,7 @@ SETS = {
       ('wait', "Is the train late again?", "Just a few minutes.", "Good. I'm going to Lucerne."),
       ('weather', "Cold one today, huh?", "Yes, it's freezing.", "Stay warm!"),
       ('hello', "Grüezi! I'm trying to say it right.", "Grüezi. That was quite good.", "Merci! I practiced on the tram.")],
-  5: [('place', "The water is so clear here.", "Yes. In summer we swim here after work.", "After work? That sounds like a dream.",
+  5: [('place', "The lake looks so clear from the bridge.", "Yes. In summer we swim there after work.", "After work? That sounds like a dream.",
        "You just need a towel. It's very normal.", "Next time I'll pack one."),
       ('wait', "Everything here runs on time, doesn't it?", "Mostly. We get nervous after two minutes.", "Same in Japan! We say sorry for one minute.",
        "Then you will feel at home here.", "I already do."),
