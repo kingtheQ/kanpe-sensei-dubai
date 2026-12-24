@@ -73,6 +73,10 @@ def _en_ok(s):
     return (not _JA.search(s2)) and len(s2.split()) <= EN_MAX_WORDS and re.fullmatch(r"[A-Za-z0-9 ,.'!?\"():;\-—…&%$€£]+", s2) is not None
 
 
+# 選択のカードを置かない決まりの場面(ほかの作業のテストが「選択なし」を見ている)
+NOFEEL = {'hnl_rv_drive'}   # ホノルルのドライブ: キングの5文・選択のカードなし(test_hnlcar1224 D2・D6)
+
+
 def apply(D, GR):
     by = dict((x['id'], x) for x in D)
     seen = set()
@@ -86,6 +90,7 @@ def apply(D, GR):
             seen.add((sid, ti))
             assert not any(isinstance(p, dict) and p.get('opts') for p in x['pairs']), ('grow1224: もう選択がある場面(1場面に1回まで)', sid)
             assert not x.get('school') and not x.get('win') and not x.get('cafe242'), ('grow1224: 先生・窓口・カフェには足さない', sid)
+            assert sid not in NOFEEL, ('grow1224: 選択のカードなしの決まりの場面', sid)
             p = x['pairs'][ti]
             if isinstance(p, dict):
                 assert set(p) <= OK_KEYS, ('grow1224: この番は feel にできない形', sid, ti, sorted(set(p) - OK_KEYS))

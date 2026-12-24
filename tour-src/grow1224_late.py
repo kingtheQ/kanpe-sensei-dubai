@@ -122,14 +122,15 @@ FEEL = [
           "And Lulu, you can make a wish, too.", "それと、ルルも願いごとをしていいよ。",
           rep=("Me? ...Okay. I'll tell the sea quietly.", "わたし？……うん。海にこっそり言うね。", 'Lulu')),
     ]),
-    dict(sid='hnl_rv_drive', ti=2, opts=[
-        K('地図を回してと言う'),
-        O('guide', 'step', '「海ぞいに行けばいい」と決める',
-          "No map needed. Let's follow the ocean.", "地図はいらない。海にそって行こう。",
-          rep=("Ooh, Captain King! ...But the map says the same.", "おお、キング船長！……でも地図も同じこと言ってる。", 'Lulu')),
-        O('laugh', 'base', '思わず笑ってしまう',
-          "Ha ha. Lulu, it is upside down.", "あはは。ルル、それ逆さだよ。",
-          rep=("Oh! So it is. Silly me.", "あっ！ほんとだ。わたしったら。", 'Lulu')),
+    # hnl_rv_drive(ドライブ)は「選択のカードなし・キングの5文」の決まり(test_hnlcar1224 D2・D6)なので置かない
+    dict(sid='hnl_rv_dh_steps', ti=2, opts=[
+        K('お礼を言う'),
+        O('hat', 'wow', '帽子をルルにあずける',
+          "Lulu, can you keep my hat safe?", "ルル、帽子をあずかってくれる？",
+          rep=("Safe with me! ...Unless I sneeze.", "まかせて！……くしゃみしなければね。", 'Lulu')),
+        O('ask', 'step', 'レンジャーに毎日登るか聞く',
+          "Do you climb to the top every day?", "毎日てっぺんまで登るんですか？",
+          rep=("Twice, on good days. My knees say once.", "調子がいい日は2回。ひざは1回って言うけどね。")),
     ]),
     dict(sid='hnl_rv_ret_helper', ti=0, opts=[
         K('助けたほうがいいか聞く'),

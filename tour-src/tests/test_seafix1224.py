@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     chk('A1 浜辺の場面(東の浜辺3・ワイキキ4・再訪2)', [len(x[1]) for x in vids] == [3, 4] and len(rv) == 2, (vids, rv))
     PLAY = """async ([pl,v])=>{var T=__T,L0=__loops.length,o={v:v,seen:0,miss:0,other:[],first:0},t0=performance.now();T.G.evCont=null;T.startVid(T.PBY[pl],v);
       for(var i=0;i<1500;i++){await new Promise(function(r){setTimeout(r,50)});var b=document.querySelector('.btn.go');if(b&&b.offsetParent&&!b.disabled)b.click();var j=document.querySelector('.jcard');if(j&&j.offsetParent)j.click();
-        var a=document.querySelector('#panel .opt button, .cmdw .opt, .ck-opt');if(a&&a.offsetParent)a.click();var n=__AMB.now(),c=__loops.length-L0;
+        var a=document.querySelector('#panel .opt button, .cmdw .opt, .ck-opt, .feel1222 button');if(a&&a.offsetParent)a.click();var n=__AMB.now(),c=__loops.length-L0;
         if(T.G.view!=='scene'&&!(typeof SEA1223!=='undefined'&&SEA1223.state().on)){o.end=T.G.view;break}
         if(SEA1223.state().s==='invite'){o.end='sea';o.now=n;o.starts=c;break}
         o.starts=c;
