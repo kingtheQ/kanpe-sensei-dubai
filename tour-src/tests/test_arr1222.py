@@ -38,8 +38,8 @@ for w in W.WALKERS:
 # ---- B データ ----
 P = A.payload()
 ok(sorted(A.CITIES) == ['doh'], 'B1 いま入っているのは試作の1都市(ドーハ)だけ(キングが判定してから広げる)', sorted(A.CITIES))
-ok(A.FAR_MIN == 0.65 and 0.8 <= A.ALPHA < 1.0, 'B2 奥の人の全身の下限はキングの %.2f 倍(キング 2026-12-23「こびとみたい」。art.js ART1223.bgFar と同じ)。弱く見せるのは色で(alpha %.2f)。大きさでは弱めない' % (A.FAR_MIN, A.ALPHA))
-ok(re.search(r'bgFar:([\d.]+)', open(os.path.join(SRC, 'art.js'), encoding='utf-8').read()).group(1) == '.65', 'B2b art.js の ART1223.bgFar も .65')
+ok(A.FAR_MIN == 0.85 and 0.8 <= A.ALPHA < 1.0, 'B2 背景の人の全身の下限はキングの %.2f 倍(キング 2026-12-24「キングと同じ床なら同じくらいの大きさ」。art.js ART1223.bgFar と同じ)。弱く見せるのは色で(alpha %.2f)。大きさでは弱めない' % (A.FAR_MIN, A.ALPHA))
+ok(re.search(r'bgFar:([\d.]+)', open(os.path.join(SRC, 'art.js'), encoding='utf-8').read()).group(1) == '.85', 'B2b art.js の ART1223.bgFar も .85')
 art = open(os.path.join(SRC, 'art.js'), encoding='utf-8').read()
 def booths(sid):
     m = re.search(r"\n " + sid + r":\{(.*?)\n (?=[a-z0-9]+:\{|\})", art, re.S); blk = m.group(1)
@@ -59,7 +59,7 @@ for sid, S in sorted(P['sc'].items()):
         im = Image.open(os.path.join(NPC, s['n'] + '.png'))
         zz = s.get('z', 1); full = im.height * zz / KH
         ok(abs(s['x'] - lead[0]) > im.width * zz / 2 + 60, 'B8 %s %s: 奥に立つ人は話し相手の窓口の前に立たない' % (sid, s['n']), (s['x'], lead[0]))
-        ok(A.FAR_MIN <= full <= 1.1 and s['by'] <= base - 60, 'B9 %s %s: 奥に立つ人は全身がキングの %.2f 倍(下限 %.2f 以上・1.1 以下)・ふたりより奥' % (sid, s['n'], full, A.FAR_MIN), full)
+        ok(A.FAR_MIN <= full <= 1.1 and s['by'] < base, 'B9 %s %s: 立つ人は全身がキングの %.2f 倍(下限 %.2f 以上・1.1 以下。2026-12-24 キング「同じ床なら同じくらい」)・ふたりより奥' % (sid, s['n'], full, A.FAR_MIN), full)
         ok(all(abs(s['x'] - b[0]) > im.width * zz / 2 + 55 for b in bs), 'B9b %s %s: 奥に立つ人は、どの窓口の係官の顔にも重ならない' % (sid, s['n']), (s['x'], [b[0] for b in bs]))
     onscreen = sum(w['n'] * w['ms'] / 1000.0 / w['every'] for w in S['walk'])
     lim = {1: (0, 1.6, 2), 2: (0.8, 3, 4), 3: (1.5, 5, 6), 4: (3, 8, 9), 5: (4, 12, 12)}[C['dens']]

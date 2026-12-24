@@ -100,7 +100,7 @@ ok('H Safaricom(%d場面): 店員と後ろの人の頭がそろう(差 0.03 以�
 # 5) 237で直した場面が基準の中にいる(ドーハの入国の列・ナイロビの入国の人ごみ・タクシー乗り場)
 for sid, name in (('dimmig', 'ドーハの入国の列'), ('immig', 'ナイロビの入国の人ごみ'), ('nairobi', 'ナイロビのタクシー乗り場')):
     ks = [k for k in ART if M[k]['cfg'].get('id') == sid]
-    pp = [p for p in P if p['scene'] in ks and not p['partner'] and p['cls'] == 'same']
+    pp = [p for p in P if p['scene'] in ks and not p['partner'] and p['cls'] == 'same' and not arr_crowd(p['scene'], p['npc'])]   # 到着の人の層(arr1222)は test_arr1222・test_arrsize1223 が全身で見る(2026-12-24 キング「同じ床なら同じくらい」= 全身キングの0.93倍)
     ok('I %s: 背景の人(%d組)が 1.00〜1.10' % (name, len(pp)), pp and all(1.0 - EPS <= p['r'] <= 1.1 + EPS for p in pp), sorted({(p['npc'], p['r']) for p in pp})[:6])
 print('\n%d項目中 失敗 %d' % (count[0], len(fails)), fails)
 sys.exit(1 if fails else 0)
