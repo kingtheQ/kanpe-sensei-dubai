@@ -399,6 +399,7 @@ SETS = {
           "You are traveling with a big bag!", "It gets bigger in every country.")]},
 }
 # 都市ごとに1つにならべた表(きっかけ帳・数える用)
+ROT = (5, TALK, 4, 3)   # 5回目から、フリートークを使い切った日・声で話せないときに出す決まった雑談の順番(1つずつ回す。4回つづけて別のきっかけ15文)
 TABLE = dict((c, [r for n in GROUPS for r in SETS[c][n]]) for c in SETS)
 # 締めの一言(プレイヤー)。その国のことばで終わる(設計 v1 の2章。ロヴァニエミの「だまってうなずく」は画面の仕組みが要るので今回は入れない)
 CLOSE = {'nbo': "Asante! Have a good day.", 'doh': "Nice talking to you. Ma'al salaama!", 'rvn': "Kiitos! Have a nice day.",
@@ -537,7 +538,7 @@ def payload(page, scene_vids=None):
         rv, rvb, rvn = stalk_trouble.revisits(code), stalk_trouble.bases(code), stalk_trouble.needs(code)
         tv, base = chat_vid(code, TALK), cafe242_data.CAFE_BASE[code]
         rv[talk_place(code)] = rv.get(talk_place(code), []) + [tv]; rvb[tv] = base; rvn[tv] = base
-        c[code] = dict(en=CITY[code], sp=sp_of(code), chat=dict((str(n), chat_vid(code, n)) for n in (2, 3, 4, 5)), ft=ft_vid(code), frm=FT_FROM,
+        c[code] = dict(en=CITY[code], sp=sp_of(code), chat=dict((str(n), chat_vid(code, n)) for n in (2, 3, 4, 5)), rot=[chat_vid(code, n) for n in ROT], ft=ft_vid(code), frm=FT_FROM,
                        base=base, k=kikkake_of(code), rv=rv, rvb=rvb, rvn=rvn)
     return dict(c=c, ask=ASK, types=TYPES, ft=dict(ms=FT_MS, turns=FT_TURNS, day=FT_PER_DAY),
                 all=dict((cd, kikkake_of(cd)) for cd in CODES), city=CITY)

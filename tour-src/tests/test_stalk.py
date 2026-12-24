@@ -49,7 +49,7 @@ if N:
     ok(len(N['cards']) >= 1 and all(x['code'] == 'nbo' and x['text'] for x in N['cards']), 'N9 使ったきっかけはきっかけ帳にたまる', N['cards'])
     ok(N['v5noSR'] == 'nbo_chat5', 'N10 5回目でも声で話せない時は決まった雑談(nbo_chat5)', N['v5noSR'])
     ft = N['ft']
-    ok([x.get('scene') for x in ft] == ['nbo_ft', 'nbo_ft', 'nbo_chat5'], 'N11 フリートークは1日2回まで、3回目は決まった雑談', ft)
+    ok([x.get('scene') for x in ft] == ['nbo_ft', 'nbo_ft', 'nbo_rv_talk'], 'N11 フリートークは1日2回まで、3回目は決まった雑談(N10 の次の1つ)', ft)
     ok([x.get('left') for x in ft] == [1, 0, 0], 'N12 その日に残っている回数が 1→0', ft)
     ok(N['ftcalls'] == [{'ms': 180000, 'turns': 8}] * 2, 'N13 フリートークは3分・8往復で始める', N['ftcalls'])
     rv = N['rv']

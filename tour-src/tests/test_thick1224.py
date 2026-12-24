@@ -76,6 +76,10 @@ for c, N, err in res:
     ok(seq[4] and seq[4][0] in t.get('cards', []), 'B4 %s: 再訪の雑談で言えたきっかけも、きっかけ帳にたまる' % c, t.get('cards'))
     ok(N['data']['ft'] == {'ms': 180000, 'turns': 8, 'day': 2} and [x.get('left') for x in N['ft']] == [1, 0, 0], 'B5 %s: フリートークは3分・8往復・1日2回のまま' % c, N['ft'])
     ok(N['v1'] == {'ret': False, 'dialog': False} and N['v2no'].get('cont') == 1, 'B6 %s: 1回目は注文だけ・「話さない」を選べばそのまま続く' % c, (N['v1'], N['v2no']))
+    rot = [x.get('scene') for x in N['rot']]; cyc = [SD.chat_vid(c, n) for n in SD.ROT]
+    ok(len(rot) == 9 and all(x['fin'] for x in N['rot']) and all(set(rot[i:i + 4]) == set(cyc) for i in range(6)) and N['rotSaved'].get(c) is not None,
+       'B7 %s: 6回目からあと、決まった雑談が来るたびに変わる(4つを順に回る・順番は端末に残る)' % c, (rot, N['rotSaved']))
+    ok(N['cx'] == [], 'B8 %s: 寄り道の会話のルルの一言は、名札も声もルル' % c, N['cx'])
 
 # ---------- C ----------
 for k in T.LINE_KEYS:

@@ -2381,6 +2381,14 @@ def ja223_patches(o):
     return o
 
 
+def lulu_cx_patch(o):
+    """ドーハ・ロヴァニエミ(2026-12-24 キング「2つとも直す」): 番ごとに話す人を替える部品(T.cx)がこの2ページだけ抜けていて、寄り道の会話のルルの一言が相手の名札と声で出ていた。
+    名札・声・「…」だけルルにして、相手の人とふたりの立ち姿は今までの絵のまま(ルルの番だけ相手が消えて、ふたりが正面を向くのを防ぐ)"""
+    o = rep(o, "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);T.pitch=", "S.turns.forEach(function(T,i){T.ctx=ctxAt(d,i);if(T.cx)T.ctx=Object.assign({},T.ctx,T.cx);T.pitch=")
+    o = rep(o, "luTalk=(k==='lulu');\n if(np!==speaker||S.lastSp!==k)spX=360;", "luTalk=(k==='lulu');\n var st1224=S.d&&S.d.stalk&&S.d.sp!=='lulu';if(luTalk&&st1224)np=SP[S.d.sp]||null;\n if(np!==speaker||(S.lastSp!==k&&!(st1224&&(luTalk||S.lastSp==='lulu'))))spX=360;")
+    return o   # 相手の「…」をルルの番に出さない分(SAYN240)は、talk240.js が入ったあと(carl168_city)
+
+
 def common(o, tz):
     # ---- 2026-12-20(ニューヨークのフェリーで先に進めない件): 音声認識は「every day」を「everyday」と1語で返すことが多い。
     #      カンペの隣どうしの2語をつなげた1語が聞こえたら、2語として数える(everyday・anymore・maybe・cannot・into など)。聞こえた語がカンペにそのままあるときは分けない ----
@@ -2729,6 +2737,7 @@ o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 o = onemap_patch(o, 'doha', dict(ORDER_GROUPS[OM_CODE['doha']]))   # タスク198
 os.makedirs(os.path.join(ROOT, 'tour', 'doha'), exist_ok=True)
+o = lulu_cx_patch(o)   # 寄り道の会話のルルの一言を、ルルの名札と声で出す
 o = citymap_patch(o, 'doha-map-bg-v1.png')   # タスク126
 open(os.path.join(ROOT, 'tour', 'doha', 'index.html'), 'w', encoding='utf-8').write(o)
 print('doha built', len(o), 'bytes; dialogues', len(dd), 'words', sum(len(v['words']) for v in dd.values()))
@@ -2786,6 +2795,7 @@ o = onemap_patch(o, 'rovaniemi', dict(ORDER_GROUPS[OM_CODE['rovaniemi']]))   # �
 o = rep(o, "\nvar phoQ", "\n" + _rd('mapfx1222.js') + "\nvar phoQ")   # 2026-12-22 マップ演出の試作(解放・スタンプ・出発ゲート・歩く2人)。キングの判定まではロヴァニエミのページだけ
 os.makedirs(os.path.join(ROOT, 'tour', 'rovaniemi'), exist_ok=True)
 o = citymap_patch(o, 'rovaniemi-map-bg-v1.png')   # タスク126
+o = lulu_cx_patch(o)   # 寄り道の会話のルルの一言を、ルルの名札と声で出す
 open(os.path.join(ROOT, 'tour', 'rovaniemi', 'index.html'), 'w', encoding='utf-8').write(o)
 print('rovaniemi built', len(o), 'bytes; dialogues', len(dr), 'words', sum(len(v['words']) for v in dr.values()))
 print('missing IPA (all):', missing)
@@ -3412,6 +3422,7 @@ def carl168_city(t):
 for _c in CARL168_CITIES:
     _f = os.path.join(ROOT, 'tour', _c, 'index.html')
     _t = carl168_city(open(_f, encoding='utf-8').read())
+    if _c in ('doha', 'rovaniemi'): _t = rep(_t, "function SAYN240(){return !!spSay||", "function SAYN240(){return (!!spSay&&!luTalk)||")   # lulu_cx_patch の続き: ルルが話すあいだ、相手の人は「…」を出さない
     open(_f, 'w', encoding='utf-8').write(_t)
 print('carl168 parts ->', len(CARL168_CITIES), 'city pages')
 

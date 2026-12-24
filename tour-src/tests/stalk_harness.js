@@ -106,6 +106,11 @@ out.ft=[];
 for(let i=0;i<3;i++){after(5);d=dlg('wait242');if(!d){out.ft.push({dialog:false});continue}btnsIn(d).find(b=>b.getAttribute('data-stalk')==='yes').click();
  runUntil(()=>state().view==='scene'&&state().d,400);
  runUntil(()=>state().view==='map',6000);out.ft.push({scene:ev('(window.__svs||[]).slice(-1)[0]'),left:ev('STALK.ftLeft()')})}
+/* 2026-12-24: フリートークを使い切ったあと(6回目からあと)、決まった雑談が来るたびに変わる。出たきっかけも残す */
+out.rot=[];for(let i=0;i<9;i++){after(6+i);d=dlg('wait242');if(!d)break;btnsIn(d).find(b=>b.getAttribute('data-stalk')==='yes').click();runUntil(()=>state().view==='scene'&&state().d,400);
+ out.rot.push({scene:ev('(window.__svs||[]).slice(-1)[0]'),fin:runUntil(()=>state().view==='map',6000)})}
+out.rotSaved=JSON.parse(r.LS['kanpe-stalk-v1']||'{}').r||null;
+const cxs=ev('(function(){var o=[];var sn=(window.__svs||[]).length;Object.keys(DLG).forEach(function(v){var L=DLG[v].lines;if(!DLG[v].stalk||!L||!L.some(function(n){return n.cx}))return;try{G.view="map";startVid({id:"stalk",snd:"cafe",tip:["Cafe"],v:[],cam:0},v,"stalk")}catch(e){}if(!G.scene||G.scene.vid!==v){o.push([v,"none"]);return}G.scene.turns.forEach(function(T){if(T.cx&&!(T.ctx&&T.ctx.who===T.cx.who&&T.ctx.sp===T.cx.sp))o.push([v,T.ctx&&T.ctx.who])})});G.view="map";window.__svs.length=sn;return JSON.stringify(o)})()');try{out.cx=JSON.parse(cxs)}catch(e){out.cx=String(cxs)}
 out.ftcalls=JSON.parse(ev('JSON.stringify(window.__ftcalls)')||'[]');out.ftstate=JSON.parse(ev('JSON.stringify(window.__ftst||null)')||'null');
 /* 地図の場所の再訪(キング 2026-12-22: 聞かずに直接): 1回目は今のまま。2回目から、まだ見ていない再訪の会話へそのまま入る。全部見たら、いつもの場面 */
 const rv=JSON.parse(ev('JSON.stringify(STALK._D().c["'+C+'"].rv)')||'{}');const pid=Object.keys(rv)[0];
