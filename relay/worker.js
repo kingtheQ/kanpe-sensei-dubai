@@ -1,11 +1,11 @@
 // 空港えいご物語：中継（Cloudflare Workers）
 // ① GET /token … Azure Speech のキーをこの中に隠したまま、短時間だけ使える「トークン」を配る。
 // ② POST /chat … 英会話カフェの5分自由会話(タスク073)。先生の返事の文章だけを、ゲームに返す。
-//    返事を作るAIの接続先は、この中で決める。第1候補は Cloudflare Workers AI（env.AI バインディング・キー不要）、
-//    使えないときは変数で指した外部API（予備の第一候補は Groq。OpenAI互換）に切り替える。
-//    Gemini の無料枠と OpenRouter の無料枠には接続しない（キング決定 2026-11-24）。
+//    返事を作るAIは Cloudflare Workers AI（env.AI バインディング・キー不要）だけ。ほかの会社のAIへは送らない（キング決定 2026-12-25。予備のAIへの道はコードごと外した）。
+//    Workers AI が使えないときは 502/503 を返し、ゲームが「今は話せない」と伝えて元の場面へ戻る。
+//    設定に CHAT_API_URL・CHAT_API_KEY が残っていても、このコードは読まない。
 // ③ POST /letter … 世界一周編の「友達からの手紙」(タスク148)。友達本人として書いた英語の手紙の本文だけを、ゲームに返す。/chat と同じ接続先・同じモデル(CHAT_MODEL)を使う。
-// キーはコードに書かない。Cloudflare の「シークレット」（AZURE_SPEECH_KEY・CHAT_API_KEY）に、持ち主が自分の手で登録する。
+// キーはコードに書かない。Cloudflare の「シークレット」（AZURE_SPEECH_KEY）に、持ち主が自分の手で登録する。
 
 const TOKEN_LIFETIME_MS = 9 * 60 * 1000; // Azure のトークンは10分有効。余裕を見て9分で使い回しを止める
 const MAX_PER_MIN_PER_IP = 12; // 1つの端末あたり、1分に配る回数の上限（この Worker の1つの実行場所の中での目安）
@@ -19,10 +19,9 @@ const CHAT_MAX_REPLY = 360; // 先生の返事の上限（文字数）。これ�
 const CHAT_MAX_TOKENS = 200; // AIに頼む返事の長さの上限（直した文 FIX ＋ 返事 REPLY の2つを出すので、タスク079で120→200に増やした）
 const CHAT_MAX_FIX = 160; // 直した文(fix)の上限（文字数）。1文だけ
 const CHAT_TIMEOUT_MS = 12000; // 上流が返さないとき、待つ時間の上限
-// Cloudflare のモデル名は '@' で始まる。CHAT_MODEL が '@' で始まれば Workers AI 用、そうでなければ外部API用として使う（1つの変数で両方に対応）。
+// Cloudflare のモデル名は '@' で始まる。CHAT_MODEL が '@' で始まるときだけ使い、そうでなければ下の既定を使う。
 // 既定の Workers AI モデル：確認日 2026-11-24 の公式ページで、廃止予定日の表示がなく、料金表に載っているもの（Llama 3.1 8B・3.2 3B は廃止予定日 2026-11-20 の表示があるため避けた）。
 const DEFAULT_AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
-const DEFAULT_EXT_MODEL = 'llama-3.1-8b-instant'; // 予備(Groq)の既定。確認日 2026-11-24 に Groq の公式モデル一覧で確認
 // 先生の性格づけ。クライアントからは書き換えられない（ここだけに置く）。個人名は入れない。
 // タスク079: ①本人の発言の具体的な中身に触れる ②毎回質問で終えない ③同じ言い出し・締めを繰り返さない ④はっきりした間違いのときだけ FIX(直した1文)を返す。
 // 返す形は2行: 「FIX: …(なければ NONE)」「REPLY: …」。形が崩れたときは、全体を REPLY として使う(fix なし＝旧形式と同じ)。
@@ -190,13 +189,9 @@ function tooMany(ip, now) {
 function hasAI(env) {
   return !!(env.AI && typeof env.AI.run === 'function');
 }
-function hasExternal(env) {
-  return !!(env.CHAT_API_URL && env.CHAT_API_KEY && /^https:\/\//.test(String(env.CHAT_API_URL)));
-}
-function modelFor(env, kind) {
+function modelFor(env) {
   const m = String(env.CHAT_MODEL || '').trim();
-  if (kind === 'ai') return m.startsWith('@') ? m : DEFAULT_AI_MODEL;
-  return m && !m.startsWith('@') ? m : DEFAULT_EXT_MODEL;
+  return m.startsWith('@') ? m : DEFAULT_AI_MODEL;
 }
 // クライアントから来た履歴を、AIに渡せる形に整える。形が悪ければ null。
 // 発言は交互になるよう、同じ人の連続は1つにまとめる。先頭が先生のときは、先頭に「Hello!」を足す（AIの形式が user 始まりを求めることがあるため）。
@@ -281,29 +276,13 @@ function withTimeout(p, ms) {
 function lastUser(msgs) { return msgs.length ? msgs[msgs.length - 1].content : ''; }
 async function viaWorkersAI(env, msgs, sys) {
   const r = await withTimeout(
-    env.AI.run(modelFor(env, 'ai'), { messages: [{ role: 'system', content: sys || TEACHER_PROMPT }].concat(msgs), max_tokens: CHAT_MAX_TOKENS, temperature: 0.8 }),
+    env.AI.run(modelFor(env), { messages: [{ role: 'system', content: sys || TEACHER_PROMPT }].concat(msgs), max_tokens: CHAT_MAX_TOKENS, temperature: 0.8 }),
     CHAT_TIMEOUT_MS
   );
   return parseTeacher(extractText(r), lastUser(msgs));
 }
-async function viaExternal(env, msgs, sys) {
-  const ac = new AbortController();
-  const id = setTimeout(() => ac.abort(), CHAT_TIMEOUT_MS);
-  try {
-    const res = await fetch(String(env.CHAT_API_URL), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.CHAT_API_KEY },
-      body: JSON.stringify({ model: modelFor(env, 'ext'), messages: [{ role: 'system', content: sys || TEACHER_PROMPT }].concat(msgs), max_tokens: CHAT_MAX_TOKENS, temperature: 0.8 }),
-      signal: ac.signal,
-    });
-    if (!res.ok) return '';
-    return parseTeacher(extractText(await res.json()), lastUser(msgs));
-  } finally {
-    clearTimeout(id);
-  }
-}
 async function handleChat(request, env, cors) {
-  if (!hasAI(env) && !hasExternal(env)) return json({ error: 'not_configured' }, 503, cors);
+  if (!hasAI(env)) return json({ error: 'not_configured' }, 503, cors);
   const now = Date.now();
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   if (countHit(chatHitsMap, ip, now, CHAT_MAX_PER_MIN_PER_IP)) return json({ error: 'rate_limited' }, 429, Object.assign({ 'Retry-After': '60' }, cors));
@@ -315,19 +294,11 @@ async function handleChat(request, env, cors) {
   const msgs = body && typeof body === 'object' ? cleanMessages(body.messages) : null;
   if (!msgs) return json({ error: 'bad_request' }, 400, cors);
   const sys = (body.role === 'stranger' && strangerPrompt(body.city)) || teacherPrompt(body.city, body.teacher); // タスク242: 都市と先生の名前(表と英字の名前だけ)。雑談タスク: role=stranger なら知らない人(表の人柄)
-  // まず Workers AI（バインディング）。無い・失敗・空のときは外部API。どちらも駄目なら 502（中身は返さない）
-  if (hasAI(env)) {
-    try {
-      const r = await viaWorkersAI(env, msgs, sys);
-      if (r.reply) return json({ reply: r.reply, fix: r.fix, via: 'workers-ai' }, 200, cors);
-    } catch (e) { /* 外部APIに切り替える */ }
-  }
-  if (hasExternal(env)) {
-    try {
-      const r = await viaExternal(env, msgs, sys);
-      if (r.reply) return json({ reply: r.reply, fix: r.fix, via: 'external' }, 200, cors);
-    } catch (e) { /* 下で502 */ }
-  }
+  // Workers AI だけに頼む。失敗・時間切れ・空・無料枠切れは 502（中身は返さない）。ほかの会社のAIへは送らない
+  try {
+    const r = await viaWorkersAI(env, msgs, sys);
+    if (r.reply) return json({ reply: r.reply, fix: r.fix, via: 'workers-ai' }, 200, cors);
+  } catch (e) { /* 下で502 */ }
   return json({ error: 'upstream_error' }, 502, cors);
 }
 
@@ -432,29 +403,13 @@ function cleanLetter(t, friendName) {
 }
 async function letterViaAI(env, user, name) {
   const r = await withTimeout(
-    env.AI.run(modelFor(env, 'ai'), { messages: [{ role: 'system', content: LETTER_PROMPT }, { role: 'user', content: user }], max_tokens: LETTER_MAX_TOKENS, temperature: 0.8 }),
+    env.AI.run(modelFor(env), { messages: [{ role: 'system', content: LETTER_PROMPT }, { role: 'user', content: user }], max_tokens: LETTER_MAX_TOKENS, temperature: 0.8 }),
     CHAT_TIMEOUT_MS
   );
   return cleanLetter(extractText(r), name);
 }
-async function letterViaExternal(env, user, name) {
-  const ac = new AbortController();
-  const id = setTimeout(() => ac.abort(), CHAT_TIMEOUT_MS);
-  try {
-    const res = await fetch(String(env.CHAT_API_URL), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env.CHAT_API_KEY },
-      body: JSON.stringify({ model: modelFor(env, 'ext'), messages: [{ role: 'system', content: LETTER_PROMPT }, { role: 'user', content: user }], max_tokens: LETTER_MAX_TOKENS, temperature: 0.8 }),
-      signal: ac.signal,
-    });
-    if (!res.ok) return '';
-    return cleanLetter(extractText(await res.json()), name);
-  } finally {
-    clearTimeout(id);
-  }
-}
 async function handleLetter(request, env, cors) {
-  if (!hasAI(env) && !hasExternal(env)) return json({ error: 'not_configured' }, 503, cors);
+  if (!hasAI(env)) return json({ error: 'not_configured' }, 503, cors);
   const now = Date.now();
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   if (countHit(letterHitsMap, ip, now, LETTER_MAX_PER_MIN_PER_IP)) return json({ error: 'rate_limited' }, 429, Object.assign({ 'Retry-After': '60' }, cors));
@@ -466,19 +421,11 @@ async function handleLetter(request, env, cors) {
   const r = cleanLetterReq(body);
   if (!r) return json({ error: 'bad_request' }, 400, cors);
   const user = letterUserMessage(r);
-  // まず Workers AI（バインディング）。無い・失敗・空・日本語混じりのときは外部API。どちらも駄目なら 502（中身は返さない）
-  if (hasAI(env)) {
-    try {
-      const l = await letterViaAI(env, user, r.name);
-      if (l) return json({ letter: l, via: 'workers-ai' }, 200, cors);
-    } catch (e) { /* 外部APIに切り替える */ }
-  }
-  if (hasExternal(env)) {
-    try {
-      const l = await letterViaExternal(env, user, r.name);
-      if (l) return json({ letter: l, via: 'external' }, 200, cors);
-    } catch (e) { /* 下で502 */ }
-  }
+  // Workers AI だけに頼む。失敗・時間切れ・空・日本語混じり・無料枠切れは 502（中身は返さない）。ゲームは手紙を作らず、次の機会にまた頼む
+  try {
+    const l = await letterViaAI(env, user, r.name);
+    if (l) return json({ letter: l, via: 'workers-ai' }, 200, cors);
+  } catch (e) { /* 下で502 */ }
   return json({ error: 'upstream_error' }, 502, cors);
 }
 

@@ -53,7 +53,7 @@ chk('10 メニューは フリートーク／レッスン／帰る の3つ(英�
 chk('10 フリートークの予備の返事が十分ある(あいづち8・話題24・都市ごと10。2026-12-24 に増やした)', len(C.ACK) >= 8 and len(C.TOPIC) >= 24 and all(len(C.city_topics(c)) >= 10 for c in C.CODES))
 chk('10 予備の返事に数字・日本語が無い', all(not re.search(r'[0-9]', t) and not JP.search(t) for t in C.ACK + C.TOPIC))
 fj = open(os.path.join(SRC, 'freetalk.js'), encoding='utf-8').read()
-chk('10 フリートークは中継が使えないときも予備の返事で続く(すぐ終わらない)', 'localReply' in fj and 'st.off' in fj)
+chk('10 AIが止まったときは決まった文で続けず、「今は話せない」と伝えてメニューへ戻る(2026-12-25 キング。動きは test_aioff1225.py)', 'localReply' not in fj and 'function closeOff()' in fj)
 cj = open(os.path.join(SRC, 'cafe242.js'), encoding='utf-8').read()
 chk('10 レッスンの絵カードは右上に出る', 'les242card' in cj and re.search(r'les242card\{position:fixed;[^}]*top:[^;]*;right:\d+px', cj) is not None)
 b = open(os.path.join(SRC, 'build.py'), encoding='utf-8').read()

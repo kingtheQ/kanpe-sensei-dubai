@@ -2,7 +2,7 @@
 """タスク148: 友達からの手紙(letters.js)の動作確認。使い方: python3 tour-src/tests/test_letters148.py
  /letter は偽物(ブラウザ側で差し替え)。本物の Worker・AI の文は確認できない。
  ④ 生成→保存→読み返し(同じ本文・二度頼まない) / 失敗は何も起きず次回また頼む / 日本語混じりは捨てる
- ⑤ 通算3回失敗 → 友達の CHAT の一言(fb:1)を手紙として保存 / 事実の無い町(ドーハ)は最初から代替
+ ⑤ 何回失敗しても手紙を作らず、次の機会にまた頼む(2026-12-25 キング) / 事実の無い町(ドーハ)だけは最初から友達の一言
  材料に日本語・個人情報が入らない / 通信は /letter だけ / 保存は kanpe-letters-v1 だけ(チェックモードでは chk1: 側へ分かれる)"""
 import os, sys, re, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow025'))
@@ -72,11 +72,10 @@ with sync_playwright() as pw:
     chk('L4 失敗(502): 手紙は作られず・gen の印もつかず・try=1・エラー表示なし', s and not s['list'] and not s['gen'].get('rvn') and s['try'].get('rvn') == 1 and not re.search(r'エラー|error|失敗', p.evaluate("()=>document.body.innerText"), re.I), s)
     p.reload(); p.wait_for_timeout(4200); s = store(p)
     chk('L4b 次に開いたときまた頼む(try=2・まだ手紙なし)', len(lreqs(reqs)) == 2 and s['try'].get('rvn') == 2 and not s['list'], (len(lreqs(reqs)), s))
-    # ⑤ 3回目の失敗で代替(fb:1)
-    p.reload(); p.wait_for_timeout(4200); s = store(p)
-    chk('L5 通算3回失敗 → 友達の一言(CHAT afterE)が短い手紙として保存される(fb:1・gen=1・日本語なし)', s and len(s['list']) == 1 and s['list'][0].get('fb') == 1 and s['gen'].get('rvn') == 1 and s['list'][0]['text'] and not JP.search(s['list'][0]['text']), s)
-    n = len(lreqs(reqs)); p.reload(); p.wait_for_timeout(3500)
-    chk('L5b 代替が入ったあとは頼まない', len(lreqs(reqs)) == n and store(p)['list'][0].get('fb') == 1)
+    # ⑤ 3回目・4回目の失敗でも、代わりの文を入れない。また頼む
+    for k in (3, 4): p.reload(); p.wait_for_timeout(4200)
+    s = store(p)
+    chk('L5 4回失敗しても手紙を作らない・届いたことにしない(手紙なし・gen の印なし・try=4)。開くたびにまた頼む', s and not s['list'] and not s['gen'].get('rvn') and s['try'].get('rvn') == 4 and len(lreqs(reqs)) == 4, (len(lreqs(reqs)), s))
     ctx.close()
     ctx, reqs = mk(br, base, {'met': {'rvn': 1}}, 'jp'); p = load(ctx, base); s = store(p)
     chk('L6 日本語混じりの応答は捨てる(手紙なし・try=1)', s and not s['list'] and s['try'].get('rvn') == 1, s)

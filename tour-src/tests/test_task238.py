@@ -117,7 +117,7 @@ for p in [''] + CITIES:
     ok(len(ns) == 1, 'N %s: 下の説明は1つ' % nm, len(ns))
     if not ns: continue
     n = ns[0]
-    ok('声を作るためにMicrosoftへ送ります' in n and 'Cloudflare' in n and 'Groq' in n and 'Azure' not in n, 'N %s: 台詞の文字の行き先と、AIの行き先を書く(2026-12-25 キング)' % nm, n)
+    ok('声を作るためにMicrosoftへ送ります' in n and 'Cloudflare' in n and 'Groq' not in n and 'Azure' not in n, 'N %s: 台詞の文字の行き先と、AIの行き先を書く(2026-12-25 キング)' % nm, n)
     ok('保存しません' not in n, 'N %s: 「保存しません」と書かない(宣言の声は端末に置く)' % nm)
     ok('Google' in n and 'Apple' in n and 'この端末の中だけに置きます' in n, 'N %s: ブラウザの音声認識の送り先と、端末に置くことは書く' % nm)
     ok('宣言' not in n, 'N %s: 宣言の話は上の「声をMicrosoftに送る」だけに書く' % nm, n)

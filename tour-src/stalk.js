@@ -2,7 +2,7 @@
  * データは stalk_data.py / stalk_trouble.py(build.py の school_patch が全ページに入れる)。
  *  1. 地元のカフェ(タスク242 の「その国のカフェ」)の注文のあと、来た回数(CAF242.visits)で:
  *     1回目=何もしない / 2回目=ルル「Shall we talk to someone here?」→ きっかけ2択 / 3回目=3択 / 4回目=4択 /
- *     5回目から=知らない人とのフリートーク(3分・8往復・1日2回まで)。その日の3回目・声で話せないときは決まった台詞の雑談(c.rot の順に1つずつ。
+ *     5回目から=知らない人とのフリートーク(3分・8往復・1日2回まで)。その日の3回目・声で話せないとき・AIが止まった直後は決まった台詞の雑談(c.rot の順に1つずつ。
  *     <都市>_chat5 → _rv_talk → _chat4 → _chat3 → はじめから。続けて同じきっかけは出ない。キング 2026-12-24「2つとも直す」)。
  *     「Not today.」を選んでも何も減らない。
  *  2. 地図の場所に2回目以降に来たとき、まだ見ていない再訪の会話(トラブル・食べ物)があれば、聞かずにそのままその会話に入る(キング 2026-12-22)。
@@ -61,14 +61,15 @@ var STALK=(function(){
   ask(D.ask.q,D.ask.o,function(k){
    if(k!=='yes'){cont();return}
    if(n<D.c[code].frm){startChat(code,chatFor(code,n),cont);return}
-   if(canFree()&&ftLeft()>0&&DLG[c.ft]){mem.n=ftToday()+1;sv();startVid(cafePl(code),c.ft,'stalk');return}
+   if(canFree()&&!FT.down()&&ftLeft()>0&&DLG[c.ft]){mem.n=ftToday()+1;sv();startVid(cafePl(code),c.ft,'stalk');return}
    startChat(code,rotFor(code),cont)},AINOTE);
   return true}
  function startChat(code,vid,cont){if(!vid||typeof DLG==='undefined'||!DLG[vid]){cont();return}startVid(cafePl(code),vid,'stalk')}
  /* フリートークの場面の台本(相手のあいさつ1往復)が終わったら、知らない人とのフリートークへ。終わったら場面を閉じる */
  function free(){
   var S=G.scene;if(!S||!S.d||!S.d.stalk){finishScene();return}
-  FT.startStranger({ms:D.ft.ms,turns:D.ft.turns},function(){finishScene()})}
+  /* 2026-12-25: AIが1回も返事をしないまま止まったときは、今日の回数(2回まで)を使わなかったことにする */
+  FT.startStranger({ms:D.ft.ms,turns:D.ft.turns},function(r){if(r&&r.failed&&!r.ai&&ftToday()>0){mem.n--;sv()}finishScene()})}
  /* ---------- 2. 地図の場所に2回目以降に来たとき: まだ見ていない再訪の会話があれば、聞かずにそのまま入る(キング 2026-12-22) ---------- */
  function todOk(b){try{var t=b&&window.TODONLY&&window.TODONLY[b];return !t||typeof TOD==='undefined'||t.indexOf(TOD.now())>=0}catch(e){return true}}
  function place(pl){

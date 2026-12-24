@@ -141,7 +141,7 @@ with sync_playwright() as pw:
       b.click();m.click();o.push(__T.PREF.silent,__T.voiceConsent());m.click();o.push(__T.voiceConsent());return o}""")
     chk('F1 遊び方も、Microsoft へ送るかも、設定で何度でも変えられる', r == ['true', 'false', 0, True, False], r)
     t = p.evaluate("()=>document.getElementById('setView').innerText")
-    chk('F2 設定の文: オフのときは Google・台詞の文字は Microsoft・AIの行き先・端末の中だけのもの', all(x in t for x in ['オフのときは、ふだんの発音と同じGoogleが聞き取ります', '声を作るためにMicrosoftへ送ります', 'Cloudflare', 'Groq', '水晶の録音']))
+    chk('F2 設定の文: オフのときは Google・台詞の文字は Microsoft・AIの行き先・端末の中だけのもの', all(x in t for x in ['オフのときは、ふだんの発音と同じGoogleが聞き取ります', '声を作るためにMicrosoftへ送ります', 'Cloudflare', '水晶の録音']) and 'Groq' not in t)
     r = p.evaluate("()=>{var s=document.querySelector('.snote'),v=document.getElementById('setView');s.scrollIntoView();return [s.scrollWidth-s.clientWidth,v.scrollWidth-v.clientWidth]}"); chk('F3 設定の長い文が横にはみ出さない', max(r) <= 1, r); shot(p, 'settings-390-bottom')
     clean(p, 'F'); p.context.close()
     # ---- B・C すでに答えた人 ----

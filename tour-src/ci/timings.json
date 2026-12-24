@@ -762,6 +762,10 @@
    "sec": 150.0,
    "timeout": 900
   },
+  "test_aioff1225.py": {
+   "sec": 700.0,
+   "timeout": 1800
+  },
   "test_offline1225.py": {
    "sec": 150.0,
    "timeout": 900
