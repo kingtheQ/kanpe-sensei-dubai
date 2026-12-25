@@ -1,0 +1,213 @@
+# -*- coding: utf-8 -*-
+"""ルルのポケットの「集めたカード」(キング 2026-12-26)の恒常テスト。使い方: python3 tour-src/tests/test_cards1226.py [shots]
+確かめること:
+  A. データ: 語・発音記号・絵はレッスンのカードと同じ。マル秘ポイントは都市ごとに全部か無し・1語1つ・短い。「復習」「テスト」「測定」を画面の言葉に使わない。
+     保存に書かない・通信しない(読むだけ)。15都市のページに入り、終わりのページには入らない。
+  B. (ブラウザ 390x844・指の操作) ポケット → 集めたカード: 集めたカードだけが並ぶ。集めた数が出る。スワイプで1枚ずつ進み、前にも戻れる。
+  C. タップするとその語が鳴る。声は選んでいる先生(未選択はルル)。先に作ってあるので待たない。
+  D. 言えたら光る(同じ音の別のつづり・2番目の候補でも)。違えば光らず、聞こえた文字が出て、先生がもう一度言う。
+  E. 「こえを ださない モード」では、言ってみるボタンが出ず、聞き取りを一度も作らない。集めた記録・ほかの保存は1文字も変わらない。
+  F. 小さい画面(360x640)でも、絵・語・発音記号・ポイントがカードからはみ出さない。
+実機のめくり心地・マイク・声の聞こえ方は見ない(実機で確認)。"""
+import os, re, sys, json, hashlib, threading, time, base64, struct, math, http.server, socketserver
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.abspath(os.path.join(HERE, '..')); ROOT = os.path.abspath(os.path.join(SRC, '..'))
+sys.path.insert(0, SRC)
+import cafe242_data as C, cards1226_data as K
+from word_ipa_data import WORD_IPA
+bad = []
+def chk(n, ok, v=''):
+    print(('OK  ' if ok else 'NG  ') + n, v if v != '' else '', flush=True)
+    if not ok: bad.append(n)
+rd = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
+
+# ---------------- A ----------------
+K.check(); P = K.payload()
+chk('A 15都市・全部の語が、レッスンのカードと同じ語・発音記号・絵', all([(r[0], r[1], r[2]) for r in P['w'][c]] == [(w, WORD_IPA[w], C.card_file(w)) for (w, _e, _f) in C.WORDS[c]] for c in C.CODES) and P['o'] == C.CODES)
+chk('A 絵のファイルが全部ある', all(os.path.exists(os.path.join(ROOT, 'tour/assets/art', r[2])) for c in C.CODES for r in P['w'][c]))
+src = rd('tour-src/cards1226.js'); code = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
+chk('A 保存に書かない(setItem・removeItem なし)', 'setItem' not in code and 'removeItem' not in code and 'plogAdd' not in code)
+chk('A 通信しない・録音しない', not re.search(r'\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|getUserMedia|MediaRecorder', code))
+chk('A 画面の言葉に「復習」「テスト」「測定」がない', not re.search('復習|テスト|測定', code + json.dumps(P, ensure_ascii=False)))
+CITIES = ['', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok']
+for c in CITIES:
+    t = rd('tour/' + (c + '/' if c else '') + 'index.html')
+    chk('A tour/%s に入っている' % c, t.count('var PCARD=(function(){') == 1 and '/*PCARDDATA*/null' not in t)
+chk('A 終わりのページには入らない', 'var PCARD=(function(){' not in rd('tour/ending/index.html'))
+
+try:
+    from playwright.sync_api import sync_playwright
+except Exception:
+    print('ブラウザ(playwright)が無いので、ブラウザの確認は飛ばした'); sys.exit(1 if bad else 0)
+
+# ---------------- ブラウザ ----------------
+class Q(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
+class H(http.server.SimpleHTTPRequestHandler):
+    def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def log_message(s, *a): pass
+srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = 'http://127.0.0.1:%d/' % srv.server_address[1]
+SHOTS = None
+if 'shots' in sys.argv[1:]: SHOTS = '/tmp/shots-cards1226'
+elif os.environ.get('GITHUB_ACTIONS'): SHOTS = os.path.join(ROOT, 'ci-results', 'shots-cards1226')
+if SHOTS: os.makedirs(SHOTS, exist_ok=True)
+def shot(pg, n):
+    if not SHOTS: return
+    b = pg.screenshot(path=os.path.join(SHOTS, n + '.png'))
+    if os.environ.get('SHOT64'):
+        s = base64.b64encode(b).decode()
+        for i in range(0, len(s), 60000): print('SHOT64|%s|%d|%s' % (n, i // 60000, s[i:i + 60000]), flush=True)
+def wav(sec=.6, hz=440):
+    n = int(16000 * sec); d = b''.join(struct.pack('<h', int(6000 * math.sin(6.283 * hz * i / 16000))) for i in range(n))
+    return b'RIFF' + struct.pack('<I', 36 + len(d)) + b'WAVEfmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16) + b'data' + struct.pack('<I', len(d)) + d
+WAV = wav()
+WS = [w for (w, _e, _f) in C.WORDS['doh']]
+VOICE = {'lulu': 'en-US-AnaNeural|-6%|1.15|', 'f06': 'en-GB-SoniaNeural||1.00|'}
+MAN = {}
+for who, pre in VOICE.items():
+    for w in WS: MAN[hashlib.sha256((pre + w).encode()).hexdigest()[:20]] = '%s-%s.mp3' % (who, w)
+INIT = r"""
+window.__ev=[];window.__sr=0;window.__plan=[];window.__play=[];
+(function(){var p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){var a=this,t=performance.now();
+ if(!a.__h){a.__h=1;a.addEventListener('playing',function(){window.__ev.push(['playing',performance.now()])})}
+ window.__ev.push(['play',t]);return p0.apply(a,arguments)};
+ document.addEventListener('click',function(){window.__ev.push(['click',performance.now()])},true);
+ document.addEventListener('touchstart',function(){window.__ev.push(['touch',performance.now()])},{capture:true,passive:true});
+ document.addEventListener('touchend',function(){window.__ev.push(['up',performance.now()])},{capture:true,passive:true});
+ function F(){}F.prototype.start=function(){var r=this;window.__sr++;setTimeout(function(){if(r.dead)return;if(r.onaudiostart)r.onaudiostart();var a=window.__plan.shift();
+  setTimeout(function(){if(r.dead)return;if(a){var x=a.map(function(t){return {transcript:t,confidence:.9}});x.isFinal=true;r.onresult({results:[x]})}if(r.onend)r.onend()},350)},60)};
+ F.prototype.stop=function(){this.dead=1;if(this.onend)this.onend()};F.prototype.abort=function(){this.dead=1};
+ window.SpeechRecognition=undefined;window.webkitSpeechRecognition=F;
+ try{speechSynthesis.speak=function(u){window.__ev.push(['native',performance.now()]);setTimeout(function(){if(u.onend)u.onend({})},50)};speechSynthesis.cancel=function(){}}catch(e){}})();
+"""
+def seed(mem, sel=None, silent=False):
+    trip = {'v': 1, 'trip': 1, 'rev': 187, 'tk': 'star', 'day': 5, 'td': 5, 'ph': 'morning', 'bun': 1, 'legs': [{'i': i, 'fr': a, 'to': b, 'd': None, 'f': 1, 'l': 1} for i, (a, b) in enumerate([('HND', 'NBO'), ('NBO', 'DOH')])], 'days': [], 'cur': {'led': [], 'pick': []}}
+    kv = {'kanpe-trip-v1': trip, 'kanpe-world-v1': {'v': 1, 'at': 'doha', 'seen': {'haneda': 1, 'nairobi': 1, 'doha': 1}, 'cleared': {'haneda': 1, 'nairobi': 1}}, 'kanpe-tour-save-v1': {'ticket': 'star', 'seen': {}},
+          'kanpe-set-v1': {'v': 1, 'vmode': 'pick'}, 'kd_prefs_v1': {'silent': 1 if silent else 0, 'setSeen': 1}, 'kanpe-les1223-v1': mem}
+    if sel: kv['kanpe-teacher-v1'] = {'sel': sel}
+    s = "if(!sessionStorage.getItem('cd-seed')){sessionStorage.setItem('cd-seed','1');['','chk1:'].forEach(function(P){localStorage.setItem(P+'kd_snd','off');"
+    for k, v in kv.items(): s += "localStorage.setItem(P+%s,%s);" % (json.dumps(k), json.dumps(json.dumps(v)))
+    return s + "})}"
+CARD = """()=>{var o=document.getElementById('pcard');if(!o)return null;var i=PCARD.cur(),c=o.querySelectorAll('.pc')[i],r=c&&c.getBoundingClientRect(),q=function(s){var e=c.querySelector(s);if(!e)return null;var b=e.getBoundingClientRect();return {t:e.textContent,w:Math.round(b.width),h:Math.round(b.height),l:b.left,r:b.right,top:b.top,b:b.bottom,f:parseFloat(getComputedStyle(e).fontSize)}};
+ return {i:i,n:o.querySelectorAll('.pc').length,w:c&&c.getAttribute('data-w'),card:r&&{w:Math.round(r.width),h:Math.round(r.height),l:r.left,r:r.right,top:r.top,b:r.bottom},im:q('.im'),word:q('.w'),ipa:q('.p'),tip:q('.tip'),cls:c&&c.className,
+  hd:o.querySelector('.hb i').textContent,ng:o.querySelector('.hd').textContent,mic:!!(o.querySelector('.mc')&&o.querySelector('.mc').offsetParent),chips:[].map.call(o.querySelectorAll('.ct button'),function(b){return b.textContent}),vh:innerHeight,vw:innerWidth}}"""
+def inside(d):
+    c = d['card']; return all(d[k] is None or (d[k]['l'] >= c['l'] and d[k]['r'] <= c['r'] + .5 and d[k]['top'] >= c['top'] and d[k]['b'] <= c['b'] + .5) for k in ('im', 'word', 'ipa', 'tip')) and d['im']['b'] <= d['word']['top'] + 1 and d['word']['b'] <= d['ipa']['top'] + 1 and (d['tip'] is None or d['ipa']['b'] <= d['tip']['top'] + 1)
+KEYS = "()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/les1223|trip-v1|teacher|pron|voice|tour-save|world/.test(k))o[k]=localStorage.getItem(k)}return JSON.stringify(o,Object.keys(o).sort())}"
+ERR = []
+with sync_playwright() as pw:
+    br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
+    def openp(mem, sel=None, silent=False, vp=(390, 844), delay=.5):
+        ctx = br.new_context(viewport={'width': vp[0], 'height': vp[1]}, has_touch=True, is_mobile=True, device_scale_factor=2)
+        ctx.add_init_script(seed(mem, sel, silent) + INIT); pg = ctx.new_page(); ERR.clear()
+        pg.on('pageerror', lambda e: ERR.append(str(e)[:200]))
+        # 事前の音声ファイルの表を、このテストの音にすりかえる(本物の中継へは行かない)。1つ作るのに 0.5 秒かかることにする
+        pg.route('**/assets/voice/manifest.json*', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(MAN)))
+        def v(r):
+            time.sleep(delay); got.append(r.request.url.rsplit('/', 1)[1]); r.fulfill(status=200, content_type='audio/wav', body=WAV)
+        got = []; pg.route(re.compile(r'/assets/voice/(lulu|f06)-.*\.mp3$'), v)
+        pg.goto(BASE + 'tour/doha/?check=1'); pg.wait_for_timeout(1500)
+        return ctx, pg, got
+    def pocket(pg):
+        pg.evaluate("()=>document.querySelector('#mapPocket,#crysPocket,#stalkPocket').click()"); pg.wait_for_timeout(250)
+        pg.evaluate("()=>document.getElementById('pkCards').click()"); pg.wait_for_timeout(500)
+    def swipe(cdp, pg, x0, x1, y=360, steps=8):
+        """指で横に払う。戻り値=(指を離してから止まるまでのミリ秒, コマの間隔)"""
+        pg.evaluate("()=>{window.__f=[];window.__s=[];var t=document.querySelector('#pcard .tr'),on=true;window.__stop=function(){on=false};(function f(ts){if(!on)return;__f.push(ts);__s.push([performance.now(),t.scrollLeft]);requestAnimationFrame(f)})(performance.now())}")
+        pt = lambda x: [{'x': x, 'y': y}]
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pt(x0)})
+        for k in range(1, steps + 1):
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': pt(x0 + (x1 - x0) * k / steps)}); time.sleep(.012)
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); pg.wait_for_timeout(1100)
+        r = pg.evaluate("()=>{__stop();var e=__ev.filter(function(x){return x[0]==='up'}).pop(),up=e?e[1]:0,end=__s[__s.length-1][1],t=up;__s.forEach(function(x){if(x[0]>up&&Math.abs(x[1]-end)>1)t=x[0]});var d=[];for(var i=1;i<__f.length;i++)d.push(__f[i]-__f[i-1]);d.sort(function(a,b){return a-b});return {ms:Math.round(t-up),mid:d[d.length>>1],p95:d[Math.floor(d.length*.95)]}}")
+        return r
+    def tap(pg, sel='#pcard .pc', nth=None):
+        b = pg.evaluate("([s,n])=>{var e=document.querySelectorAll(s)[n==null?PCARD.cur():n].getBoundingClientRect();return [e.left+e.width/2,e.top+e.height*.35]}", [sel, nth])
+        pg.evaluate("()=>{__ev.length=0}"); pg.touchscreen.tap(b[0], b[1])
+
+    # ---- B・C・D: 6枚だけ集めた人(先生は未選択=ルル) ----
+    have = ['tooth', 'lizard', 'beard', 'clothes', 'birdcage', 'thermometer']
+    mem = {'doh': dict((w, 1 if w in have else 0) for w in WS)}
+    ctx, pg, got = openp(mem); k0 = pg.evaluate(KEYS)
+    pg.evaluate("()=>document.querySelector('#mapPocket,#crysPocket,#stalkPocket').click()"); pg.wait_for_timeout(300)
+    bt = pg.evaluate("()=>[].map.call(document.querySelectorAll('#pkmOv button'),function(x){return x.textContent})")
+    chk('B ポケットの中に「集めたカード」', any('集めたカード' in x for x in bt), bt); shot(pg, '1-pocket')
+    pg.evaluate("()=>document.getElementById('pkCards').click()"); pg.wait_for_timeout(1900)
+    d = pg.evaluate(CARD); order = [w for w in WS if w in have]
+    lst = pg.evaluate("()=>PCARD.list().map(function(x){return x.w})")
+    chk('B 集めたカードだけが並ぶ(集めていない9枚は出さない)', lst == order and d['n'] == 6, lst)
+    chk('B 集めた数が出る', d['hd'] == '1 / 6まい', d['hd'])
+    chk('B カードは大きく: 390px で幅 85% 以上・絵 256px 以上・英単語 40px 以上・発音記号 28px 以上', d['card']['w'] >= 331 and d['im']['w'] >= 256 and d['word']['f'] >= 40 and d['ipa']['f'] >= 28, d)
+    print('NUM 390x844 カード %dx%d 絵 %d 語 %dpx 発音記号 %dpx ポイント %dpx' % (d['card']['w'], d['card']['h'], d['im']['w'], d['word']['f'], d['ipa']['f'], d['tip']['f']))
+    chk('B マル秘ポイントが下に出る', d['tip']['t'] == 'マル秘' + K.TIP[order[0]][2], d['tip'])
+    cdp = ctx.new_cdp_session(pg)
+    tr = []
+    for x0, x1, want in ((300, 90, 1), (300, 90, 2), (90, 300, 1), (90, 300, 0), (90, 300, 0)):
+        r = swipe(cdp, pg, x0, x1); now = pg.evaluate("()=>PCARD.cur()"); tr.append(r)
+        chk('B スワイプ1回で1枚(%s) → %d枚目' % ('次へ' if x1 < x0 else '前へ', want + 1), now == want, (now, r))
+    r = swipe(cdp, pg, 340, 30, steps=4); chk('B 強く払っても、進むのは1枚だけ', pg.evaluate("()=>PCARD.cur()") == 1, r)
+    print('NUM スワイプ 指を離してから止まるまで', [x['ms'] for x in tr], 'ミリ秒 / 1コマ 中央', [round(x['mid'], 1) for x in tr], '95%', [round(x['p95'], 1) for x in tr])
+    pg.wait_for_timeout(900)
+    lat = []
+    for i in range(3):
+        tap(pg); pg.wait_for_timeout(900)
+        ev = pg.evaluate("()=>__ev"); tt = [t for (k, t) in ev if k == 'click'][:1]; pl = [t for (k, t) in ev if k == 'playing'][:1]
+        lat.append(round(pl[0] - tt[0]) if tt and pl else None)
+        chk('C タップすると鳴る(端末の機械の声ではなく先生の声)', bool(pl) and not [1 for (k, _t) in ev if k == 'native'], ev)
+        swipe(cdp, pg, 300, 90); pg.wait_for_timeout(700)
+    chk('C 先に作ってあるので、タップから 150 ミリ秒以内に鳴りはじめる', all(x is not None and x <= 150 for x in lat), lat)
+    print('NUM タップから鳴りはじめまで(先に用意ずみ)', lat, 'ミリ秒')
+    chk('C 未選択のときはルルの声', got and all(x.startswith('lulu-') for x in got), got)
+    pg.evaluate("()=>PCARD.go(%d)" % order.index('beard')); pg.wait_for_timeout(500)
+    mic = '#pcard .mc'
+    pg.evaluate("()=>{__plan=[['beard']]}"); shot(pg, '2-card'); tap(pg, mic, 0); pg.wait_for_timeout(200); shot(pg, '3-listening'); pg.wait_for_timeout(420); shot(pg, '4-glow'); pg.wait_for_timeout(900)
+    d = pg.evaluate(CARD); chk('D 言えたらカードが光り、金の枠が残る', 'gold' in d['cls'], d['cls']); shot(pg, '5-gold')
+    pg.evaluate("()=>{PCARD.go(%d);__plan=[['stove'],['loves','close']]}" % order.index('clothes')); pg.wait_for_timeout(500)
+    tap(pg, mic, 0); pg.wait_for_timeout(700); d = pg.evaluate(CARD); chk('D 違う語なら光らず、聞こえた文字が出る(点数なし)', 'gold' not in d['cls'] and d['ng'] == 'stove', (d['cls'], d['ng'])); shot(pg, '6-heard')
+    pg.evaluate("()=>{__ev.length=0}"); pg.wait_for_timeout(900); chk('D 違ったあと、先生がもう一度言う', bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']))
+    tap(pg, mic, 0); pg.wait_for_timeout(900); d = pg.evaluate(CARD); chk('D 同じ音の別のつづり(close)・2番目の候補でも光る', 'gold' in d['cls'], d['cls'])
+    J = lambda w, a: pg.evaluate("([w,a])=>PCARD.judge({w:w,h:w==='maze'?['maize']:[]},a)", [w, a])
+    chk('D 判定: maze=maize / birdcage=bird cage / sea lion=sealion は言えた、person は son ではない', J('maze', ['Maize']) and J('birdcage', ['a bird cage']) and J('sea lion', ['sealion']) and not J('son', ['person']) and not J('dunes', ['dune']) and not J('fort', ['port']))
+    chk('E 開いて・めくって・聞いて・言っても、保存は1文字も変わらない', pg.evaluate(KEYS) == k0)
+    pg.evaluate("()=>[].filter.call(document.querySelectorAll('#pcard button'),function(b){return b.textContent==='とじる'})[0].click()"); chk('B とじる', pg.evaluate("()=>!document.getElementById('pcard')"))
+    chk('A JSのエラーなし', not ERR, ERR[:3]); ctx.close()
+
+    # ---- C: 先生を選んだ人・2都市ぶん・全部集めた人 ----
+    mem = {'doh': dict((w, 2) for w in WS), 'nbo': {'giraffe': 1, 'rhino': 1, 'nest': 0}, 'zzz': {'x': 1}}
+    ctx, pg, got = openp(mem, sel='f06'); pocket(pg); pg.wait_for_timeout(1300); d = pg.evaluate(CARD)
+    chk('B 都市ごとの札に、集めた数(ぜんぶ 17・ナイロビ 2・ドーハ 15)。いまいるドーハから開く', d['chips'] == ['ぜんぶ 17', 'ナイロビ 2', 'ドーハ 15'] and d['w'] == WS[0] and d['hd'] == '3 / 17まい', d)
+    tap(pg); pg.wait_for_timeout(500); chk('C 選んでいる先生(Sonia)の声で鳴る', got and all(x.startswith('f06-') for x in got), got[:4]); shot(pg, '7-cities')
+    ov = []
+    for i in range(2, 17):
+        pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(120); d = pg.evaluate(CARD)
+        if not inside(d) or d['i'] != i: ov.append((d['w'], d))
+        if SHOTS and os.environ.get('SHOT64'): shot(pg, 'all-%02d-%s' % (i - 1, d['w']))
+    chk('F 390x844: 15枚とも、中身がカードからはみ出さず重ならない', not ov, ov[:2])
+    pg.evaluate("()=>document.querySelector('#pcard .ct button[data-c=nbo]').click()"); pg.wait_for_timeout(300); d = pg.evaluate(CARD); chk('B ナイロビだけにすると2枚(まだポイントは書いていない)', d['n'] == 2 and d['tip'] is None and inside(d), d); shot(pg, '8-nairobi')
+    ctx.close()
+
+    # ---- F: 小さい画面・大きい画面 ----
+    for vp in ((360, 640), (412, 915)):
+        ctx, pg, got = openp({'doh': dict((w, 1) for w in WS)}, vp=vp); pocket(pg); ov = []
+        for i in range(15):
+            pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(80); d = pg.evaluate(CARD)
+            if not inside(d): ov.append((d['w'], d))
+        print('NUM %dx%d カード %dx%d 絵 %d' % (vp + (d['card']['w'], d['card']['h'], d['im']['w'])))
+        chk('F %dx%d: 15枚ともはみ出さない・画面の中' % vp, not ov and d['card']['top'] >= 0 and d['card']['b'] <= vp[1], ov[:1]); shot(pg, 'size-%d' % vp[0]); ctx.close()
+
+    # ---- E: 声を出さないモード・カードがまだない人 ----
+    ctx, pg, got = openp({'doh': {'tooth': 1}}, silent=True); pocket(pg); d = pg.evaluate(CARD); tap(pg); pg.wait_for_timeout(700)
+    chk('E 声を出さないモードでは、言ってみるボタンが出ない・聞き取りを作らない(タップで聞くのはできる)', not d['mic'] and pg.evaluate("()=>__sr") == 0 and bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']), d); ctx.close()
+    ctx, pg, got = openp({}); pocket(pg); chk('B まだ1枚もない人には、カードを出さずルルの一言', pg.evaluate("()=>/カードは まだ ないよ/.test(document.getElementById('pcard').textContent)&&!document.querySelector('#pcard .pc')")); shot(pg, '9-empty'); ctx.close()
+
+    # ---- 試作のページ(非公開のページと同じ1ファイル)があれば、それも見る ----
+    demo = os.environ.get('DEMO_PAGE')
+    if demo:
+        ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2); pg = ctx.new_page(); ERR.clear(); pg.on('pageerror', lambda e: ERR.append(str(e)[:300]))
+        pg.goto(BASE + demo); pg.wait_for_timeout(800); shot(pg, 'demo-1')
+        pg.touchscreen.tap(195, pg.evaluate("()=>{var r=document.getElementById('go').getBoundingClientRect();return r.top+20}")); pg.wait_for_timeout(700); d = pg.evaluate(CARD); chk('試作 15枚', d and d['n'] == 15 and inside(d), d); shot(pg, 'demo-2')
+        pg.evaluate("()=>document.querySelector('#pcard .mc').click()"); pg.wait_for_timeout(2600); d = pg.evaluate(CARD); chk('試作 マイクが使えない所でも光り方が見える', 'gold' in d['cls'], d['cls']); shot(pg, 'demo-3')
+        chk('試作 JSのエラーなし', not ERR, ERR); ctx.close()
+    br.close()
+print('NG件数', len(bad))
+sys.exit(1 if bad else 0)

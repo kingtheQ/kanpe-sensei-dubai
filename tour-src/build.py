@@ -1962,6 +1962,7 @@ def onemap_patch(o, page, modes_of):
     js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
     js += "\n" + hotel1225_js(page, modes_of)   # 2026-12-25: ホテルの中を選ぶ画面(同じホテルの中の場所を、地図では1つにまとめる)
     js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない
+    js += "\n" + cards1226_js()   # ルルのポケットの「集めたカード」(キング 2026-12-26)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def hotel1225_js(page, modes_of):
     """2026-12-25(キング実機指摘): 地図で離れていたホテルの中の場所を、ホテルの丸から選ぶ。その都市に該当する場所がなければ空"""
@@ -1970,6 +1971,9 @@ def hotel1225_js(page, modes_of):
     h.check(page, dict((p['id'], p['v']) for v in modes_of.values() for p in v))
     d = {'h': h.HOTELS[page], 't': h.TEXT}
     return _rd('hotel1225.js').replace('/*HOTEL1225*/null', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+def cards1226_js():
+    import cards1226_data
+    return _rd('cards1226.js').replace('/*PCARDDATA*/null', json.dumps(cards1226_data.payload(), ensure_ascii=False, separators=(',', ':')))
 def pocketmap_js():
     # 陸の形は 世界マップ(world/index.html・手書き)の LAND をそのまま使う(1か所の正本)
     _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()

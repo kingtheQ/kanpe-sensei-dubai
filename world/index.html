@@ -3172,6 +3172,7 @@ var PKMAP=(function(){
  function menu(items){close();css();var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','ルルのポケット'));b.appendChild(el('p','lu','ルル「なにを 出す？」'));
   var bs=el('div','pkmbs'),m=el('button','main','🗺 世界マップ');m.type='button';m.addEventListener('click',function(){open()});bs.appendChild(m);
+  if(typeof PCARD!=='undefined'&&PCARD){var cd=el('button','','🃏 集めたカード');cd.type='button';cd.id='pkCards';cd.addEventListener('click',function(){close();PCARD.open()});bs.appendChild(cd)}   /* 2026-12-26 キング: 英会話カフェで集めた単語カード(cards1226.js) */
   (items||[]).forEach(function(it){var x=el('button','',it.t);x.type='button';x.addEventListener('click',function(){close();it.f()});bs.appendChild(x)});
   var c=el('button','','とじる');c.type='button';c.addEventListener('click',close);bs.appendChild(c);b.appendChild(bs);
   o.addEventListener('click',function(e){if(e.target===o)close()});document.body.appendChild(o);return o}

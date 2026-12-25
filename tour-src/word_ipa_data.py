@@ -68,7 +68,7 @@ WORD_IPA = {
     'dunes': 'duːnz',
     'lizard': 'ˈlɪzɚd',
     'scorpion': 'ˈskɔːrpiən',
-    'pomegranate': 'ˌpɑːməˈɡrænət',
+    'pomegranate': 'ˈpɑːməˌɡrænət',
     'beard': 'bɪrd',
     'mustache': 'ˈmʌstæʃ',
     'grouper': 'ˈɡruːpɚ',
