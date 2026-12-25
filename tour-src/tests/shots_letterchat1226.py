@@ -13,13 +13,14 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     def mk(path, ls=None, w=390, qs='?mr=0&fr=quiet&ev=off'):
         ctx = br.new_context(viewport={'width': w, 'height': 780}, device_scale_factor=2 if w == 390 else 1); ctx.add_init_script(INIT)
-        d = {'kanpe-set-v1': {'v': 1, 'vmode': 'pick'}, 'kanpe-tour-save-v1': {'ticket': 'ow', 'seen': {}}}; d.update(ls or {})
+        d = {'kanpe-set-v1': {'v': 1, 'vmode': 'pick'}}; d.update(ls or {})
         ctx.add_init_script("try{if(!sessionStorage.getItem('__sd')){sessionStorage.setItem('__sd','1');var d=%s;for(var k in d)localStorage.setItem(k,JSON.stringify(d[k]))}}catch(e){}" % json.dumps(d))
         ctx.route(re.compile(r'https://kanpe-speech-relay.*'), lambda r: r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body='{"token":"M","region":"eastus","expiresInSec":600}'))
         def hk(r):
             x = r.fetch(); r.fulfill(response=x, body=x.text().replace(HOOK, EX + HOOK, 1))
         ctx.route(re.compile(r'http://127.*/index\.html(\?.*)?$'), hk)
         p = ctx.new_page(); p.goto(base + path + 'index.html' + qs); p.wait_for_function("()=>window.__T"); p.wait_for_timeout(900); return ctx, p
+    def clr(p): p.evaluate("()=>document.querySelectorAll('.trip-ov').forEach(function(e){e.remove()})")   # 朝のカードなどは写真に入れない
     def shot(p, n): p.wait_for_timeout(350); p.screenshot(path='%s/%s-%s.jpg' % (OUT, TAG, n), type='jpeg', quality=72)
     FR = lambda c: {'kanpe-friends-v1': {'met': {c: 1}, 'read': {}, 'rep': {}, 'fu': []}}
     for w in ((390, 320) if TAG == 'after' else (390,)):
@@ -33,7 +34,7 @@ with sync_playwright() as pw:
         ctx, p = mk('/tour/rovaniemi/', FR('doh'), w=w); p.evaluate("()=>{FR.btn(1);document.querySelector('.frb').click()}")
         p.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=15000); shot(p, 'chat-ask' + z)
         p.click('.frc button:nth-child(2)'); p.wait_for_function("()=>document.querySelectorAll('.frm.f:not(.t)').length>=5", timeout=9000); p.wait_for_timeout(600); shot(p, 'chat' + z)
-        p.click('.frx'); p.wait_for_timeout(300); shot(p, 'map-phone' + z); p.click('.frb'); shot(p, 'chat-reopen' + z); ctx.close()
+        p.click('.frx'); p.wait_for_timeout(1500); clr(p); shot(p, 'map-phone' + z); p.evaluate("()=>document.querySelector('.frb').click()"); clr(p); shot(p, 'chat-reopen' + z); ctx.close()
     for path, vid in (('/tour/doha/', 'doh_ev_i_board'), ('/tour/', 'nbo_ev_e_gate')):
         ctx, p = mk(path); p.mouse.click(5, 5); p.evaluate("(v)=>{__T.PREF.voice=100;var P=__T.PBY;__T.startVid(P[Object.keys(P)[0]],v,'ev')}", vid); p.wait_for_timeout(4200); shot(p, 'pa-' + vid); ctx.close()
     ctx, p = mk('/tour/athens/', {'kanpe-friends-v1': {'met': {'rvn': 1}, 'read': {'rvn': 1}, 'rep': {}, 'fu': []}, 'kanpe-letters-v1': {'gen': {'rvn': 1}, 'try': {}, 'list': [{'c': 'rvn', 'at': 5, 'read': 0, 'ts': 5, 'text': LET}]}})
