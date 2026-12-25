@@ -11605,7 +11605,8 @@ var RTABLE=(function(){
   function sentence(k){go('sent-listen',function(){paint('sent');msg(sent(S.it));bar({ph:'sent-listen',snd:.7,say:'sent'},function(){mySent(k,0)})})}
   function mySent(k,again){go('sent',function(){paint('sent');msg(any(SAY.yours));
     king({ph:'sent',enough:function(L){return ratio(S.it,L.txt)>=.99},judge:function(r){return ratio(S.it,r.txt)>=.7}},function(r){
-     var good=r.ok||r.none||(!quiet()&&r.err&&!r.txt&&S.noSR);
+     var hush1=!quiet()&&!r.none&&!r.txt,good=r.ok||r.none||(hush1&&S.noSR);
+     if(hush1&&!good){S.empty=(S.empty||0)+1;if(S.empty>1){msg(any(SAY.all));wall();gap(function(){item(k+1)});return}}   /* 何も返らないのはマイクの都合のことが多い。いっしょに言うのは最初の1回だけにして、あとは止めずに次へ */
      if(good){if(!again&&!quiet()&&r.txt)rec.pass(S.it.w);cheer(k,again);return}
      if(!again){slow(k);return}
      if(!quiet()&&r.txt&&!count(S.it,r.txt))rec.add(S.it.w);   /* 2回とも届かず、その単語が聞こえなかったときだけ残す。何も聞こえなかった(マイクの都合)ときは残さない */
@@ -11627,7 +11628,7 @@ var RTABLE=(function(){
    o.panel.appendChild(b)}
   function again(){V.wall.textContent='';o.panel.textContent='';o.panel.appendChild(box);begin()}
   function begin(){
-   S.pinned=[];var r=rec.load(),a=ITEMS.filter(function(x){return r[x.w]}),b=ITEMS.filter(function(x){return !r[x.w]});   /* 前に引っかかった語から先に出す */
+   S.pinned=[];S.empty=0;var r=rec.load(),a=ITEMS.filter(function(x){return r[x.w]}),b=ITEMS.filter(function(x){return !r[x.w]});   /* 前に引っかかった語から先に出す */
    S.seq=o.only?ITEMS.filter(function(x){return x.w===o.only}):a.concat(b);
    S.lv=CFG.start;S.u=o.unit||CFG.units[S.lv];audio();clock();warm()}
   function stop(){if(!S.on)return;S.on=0;clearInterval(tm);S.q=[];earOff();hush();if(o.duck)try{o.duck(0)}catch(e){}
