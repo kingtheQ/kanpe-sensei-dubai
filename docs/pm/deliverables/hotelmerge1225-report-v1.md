@@ -121,14 +121,15 @@
 ## 確かめたこと
 
 - 新しい恒常テスト `test_hotel1225.py`（ブラウザ不要・134項目）と `test_hotel1225_ui.py`（実ブラウザ・幅390と320）。
-- 前からのテストのうち、丸が別々だった前提のもの（`test_mapkey1224` の表、増量5都市、`test_stuck1222`、`test_mapkey1224_ui`、`test_fix1222night`、`test_revisit1223`、`test_onemap198`、`test_arrival214`）は、新しい形を見るように直しました。止めたテスト・既知の失敗に足したテストはありません。
+- 前からのテストのうち、丸が別々だった前提のもの（`test_mapkey1224` の表、増量5都市、`test_stuck1222`、`test_mapkey1224_ui`、`test_fix1222night`、`test_revisit1223`、`test_onemap198`、`test_arrival214`、`test_doha023`）は、新しい形を見るように直しました。止めたテスト・既知の失敗に足したテストはありません。
 - main入り・CI・実機: **下の「mainに入れるまで」に分けて書きます。**
 
 ## mainに入れるまで
 
 | 段 | 結果 |
 |---|---|
-| 枝（hotelmerge1225）の CI 16分割 | （確認中） |
+| 枝（hotelmerge1225）の CI 16分割・1回目 | 15個が緑、1個が失敗。`test_doha023`（ドーハの通し）が「丸を押すとすぐ場面」の前提だったため。選ぶ画面を通り、ホテルの4場面とも遊ぶ形に直した |
+| 枝（hotelmerge1225）の CI 16分割・2回目 | （確認中） |
 | main入り | （まだ） |
 | main の CI | （まだ） |
 | 実機（Android） | **未確認**（キングの確認待ち） |
