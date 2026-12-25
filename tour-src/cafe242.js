@@ -35,6 +35,7 @@ var CAF242=(function(){
   function show(){
    if(!live())return;clearPanel();
    var can=typeof FT!=='undefined'&&FT.want(S),rows=D.m.o.filter(function(o){return o[0]!=='free'||can});   /* 声で話せない(音声認識なし・こえをださないモード)ときは、フリートークを出さない */
+   if(typeof RTABLE!=='undefined'&&RTABLE.want&&RTABLE.want(S))rows=rows.slice(0,-1).concat([['rhythm',RTABLE.MENU]],rows.slice(-1));   /* 2026-12-25 試作: リズムのテーブル(ナイロビの英会話カフェだけ。rhythmtable_game.js) */
    var box=el('div','dqbox'),bs=[],used=false;
    rows.forEach(function(o){var b=el('button','dq');b.type='button';b.setAttribute('data-k242',o[0]);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',o[1]));
     b.addEventListener('click',function(){if(used||!live())return;used=true;stop();spSay=false;clearPanel();
@@ -48,6 +49,7 @@ var CAF242=(function(){
    if(G.sid!==sid||G.view!=='scene')return;
    if(k==='free'){FT.start(menu);return}
    if(k==='lesson'){lesson();return}
+   if(k==='rhythm'){RTABLE.enter(menu);return}
    home()}}
  function home(){
   var S=G.scene,tid=tidOf(S.vid),T=T208(),by=(tid&&T&&T.t[tid]&&T.t[tid].by)||'Thank you for coming. See you again!';

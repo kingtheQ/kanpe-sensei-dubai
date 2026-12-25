@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>リズムのテーブル（試作）</title>
+<!-- 切り離した試作の1ページ。ゲーム本編とはつながらない。
+     保存するのは kanpe-lab-rtable-v1(引っかかった単語)と kanpe-lab-rtable-memo-v1(たしかめのメモ)の2つだけ。ゲームの記録は読まない・書かない・消さない。
+     このページから送る先は無い。声を文字にするのはブラウザの音声認識(Chrome では Google)で、声を使うと選んだときだけ動く。 -->
+<style>
+:root{--bg:#0d1226;--win:#05070f;--line:#f4f1e8;--ink:#10131f;--paper:#fff6d8;--navy:#27325a;--mute:#aab4d2;--gold:#ffe600;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--line);font:15px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans CJK JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.pg{max-width:480px;margin:0 auto;height:100svh;display:flex;flex-direction:column}
+#start,#chk{height:auto;min-height:100svh;padding:22px 16px 32px;gap:14px}
+h1{font-size:25px;line-height:1.3;margin:0}h2{font-size:17px;margin:14px 0 0}p{margin:0}
+.btn{appearance:none;width:100%;min-height:58px;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--navy);color:var(--line);font:inherit;font-weight:800;font-size:18px;line-height:1.3;cursor:pointer;touch-action:manipulation}
+.btn.main{background:var(--gold);color:var(--ink);border-color:var(--ink);outline:3px solid var(--gold)}
+.btn.sm{min-height:46px;font-size:15px;border-width:2px}.btn[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.btn:focus-visible{outline:3px solid #7cc8ff;outline-offset:2px}
+.note{background:var(--win);border:2px solid #5b6690;border-radius:10px;padding:10px 12px;font-size:14px}
+.stage{position:relative;flex:none;width:100%;aspect-ratio:1536/960;overflow:hidden;background:#222}
+.stage>img{position:absolute;display:block;image-rendering:pixelated;max-width:none}
+.x{position:absolute;right:8px;top:8px;width:44px;height:44px;z-index:3;border-radius:10px;border:2px solid var(--line);background:rgba(5,7,15,.8);color:var(--line);font:800 20px/1 system-ui;cursor:pointer}
+.low{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:22px 16px 14px}
+.win{position:relative;flex:none;background:var(--win);border:3px solid #ffa463;border-radius:6px;padding:14px 14px 10px;min-height:86px;font-weight:800;font-size:20px;line-height:1.4}
+.win .who{position:absolute;top:-13px;left:12px;background:#ffa463;color:var(--win);border-radius:4px;padding:0 9px;font-size:13px;line-height:1.7}
+.win.lulu{border-color:var(--gold)}.win.lulu .who{background:var(--gold)}
+#panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #46507a;padding:6px 4px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:700}
+#memo{white-space:pre-wrap;word-break:break-word;font:12px/1.55 ui-monospace,Menlo,monospace;background:var(--win);border:1px solid #46507a;border-radius:8px;padding:10px;max-height:260px;overflow:auto;margin:0}
+</style></head><body>
+
+<main class="pg" id="start">
+ <h1>リズムのテーブル（試作）</h1>
+ <p>ルルの手拍子に乗って、同じ単語を続けて言う遊びです。2分ほどで1回終わります。</p>
+ <div class="note">声を使うと、話した声は文字にするために <span id="sr">Google</span> へ送られます（ブラウザの機能です）。引っかかった単語と、下の「たしかめ」のメモは、このスマホの中だけに置きます。ゲームの旅の記録は、読みません・変えません。</div>
+ <button class="btn main" type="button" id="bVoice">声を使って遊ぶ</button>
+ <button class="btn" type="button" id="bTap">こえを ださない モード</button>
+ <p id="noSR" class="note" hidden>このブラウザには、声を文字にする機能がありません。Android の Chrome で開くと、声でも遊べます。</p>
+ <h2>作り手用</h2>
+ <button class="btn sm" type="button" id="bChk">たしかめ（聞こえ方・手拍子・速さ）</button>
+</main>
+
+<section class="pg" id="game" hidden>
+ <div class="stage" id="stage"><button class="x" type="button" id="bX" aria-label="もどる">✕</button></div>
+ <div class="low"><div class="win" id="win"><span class="who" id="who"></span><span id="msg"></span></div><div id="panel"></div></div>
+</section>
+
+<section class="pg" id="chk" hidden>
+ <button class="btn sm" type="button" id="cBack" style="width:auto;align-self:flex-start">‹ もどる</button>
+ <h1>たしかめ</h1>
+ <p>1つの単語を、拍に合わせて4回言います。言い方と速さを変えて、同じことを何回かしてください。</p>
+ <h2>単語</h2><div class="seg" id="sW"></div>
+ <h2>やり方</h2><div class="seg" id="sH" style="grid-template-columns:1fr"></div>
+ <h2>速さ（1拍の長さ）</h2><div class="seg" id="sU"></div>
+ <h2>キングの番の拍の音</h2><div class="seg" id="sB"></div>
+ <button class="btn main" type="button" id="cGo">はじめる</button>
+ <div id="cRes" hidden><h2>いまの1回</h2><div class="note" id="cNow"></div><h2>この速さは？</h2><div class="seg" id="sF"></div></div>
+ <h2>1. 同じ単語を4回言うと、何回返るか</h2><div id="t1"></div>
+ <h2>2. 手拍子がマイクに入ると</h2><div id="t2"></div>
+ <h2>3. 速さの感じ</h2><div id="t3"></div>
+ <h2>メモの全文</h2><pre id="memo"></pre>
+ <button class="btn sm" type="button" id="cCopy">メモを コピー</button>
+ <button class="btn sm" type="button" id="cDel">このページの記録を ぜんぶ けす</button>
+ <p class="note">消えるのは、このページのメモと、このページで引っかかった単語だけです。ゲームの記録はそのままです。</p>
+</section>
+
+<script src="rhythmtable.js"></script>
+<script>
+(function(){'use strict';
+var KEY='kanpe-lab-rtable-v1',MKEY='kanpe-lab-rtable-memo-v1',ART='../../tour/assets/art/',CLAP='../../tour/assets/snd/clap.mp3';
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition||null,silent=false,run=0,cur=null,chk=null;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function show(id){['start','game','chk'].forEach(function(k){$(k).hidden=k!==id});window.scrollTo(0,0)}
+var ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(ua)||(/Safari\//.test(ua)&&!/Chrome|Chromium|Android|Edg/.test(ua)))$('sr').textContent='Apple';
+if(!SR){$('bVoice').disabled=true;$('bVoice').style.opacity=.45;$('noSR').hidden=false}
+function msg(t,w){$('msg').textContent=t||'';$('who').textContent=w||'';$('who').hidden=!w;$('win').classList.toggle('lulu',w==='Lulu')}
+function say(t,done){var ok=0,r=run;function k(){if(ok)return;ok=1;if(r===run&&done)done()}
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.onend=k;u.onerror=k;window.__u=u;speechSynthesis.speak(u)}catch(e){}setTimeout(k,Math.min(5000,900+t.length*75))}
+
+/* ---- 入店(ゲームの英会話カフェと同じ絵の並び。ルルが左・キングが右) ---- */
+function shop(){
+ var st=$('stage');[].slice.call(st.querySelectorAll('img')).forEach(function(i){i.remove()});
+ function put(f,cx,by,w,h,clip){var i=el('img');i.alt='';i.src=ART+f;i.style.cssText='width:'+(w/1536*100)+'%;left:'+((cx-w/2)/1536*100)+'%;top:'+((by-h)/960*100)+'%'+(clip?';clip-path:inset(0 0 '+clip+'% 0)':'');st.appendChild(i)}
+ put('nairobi-eikaiwa-cafe-v1.png',768,960,1536,960);put('teacher-sit-front.png',800,706,160,285,20.4);put('npc/hall-lulu-back.png',672,932,129,200);put('npc/hall-king-back.png',928,932,148,248)}
+function menu(){
+ run++;var r=run;shop();$('panel').textContent='';msg('What would you like to do next?','Teacher');
+ var b=el('div','rt-box'),used=0,bs=[["Let's play at the rhythm table.",table],['I have to go home now.',home]].map(function(x,i){var e=el('button',i?'':'sel',x[0]);e.type='button';
+  ['focus','pointerenter','pointerdown'].forEach(function(v){e.addEventListener(v,function(){bs.forEach(function(y,j){y.classList.toggle('sel',j===i)})})});
+  e.addEventListener('click',function(){if(used||r!==run)return;used=1;say(x[0],function(){if(r===run)x[1]()})});b.appendChild(e);return e});$('panel').appendChild(b)}
+function enter(s){silent=s;run++;var r=run;show('game');RTABLE.css();shop();$('panel').textContent='';var h='Hello! Welcome back to our little English café.';msg(h,'Teacher');say(h,function(){if(r===run)setTimeout(function(){if(r===run)menu()},500)})}
+function home(){run++;try{speechSynthesis.cancel()}catch(e){}if(cur){cur.stop();cur=null}show(chk?'chk':'start');chk=null}
+function table(){play({},menu)}
+function play(x,done){
+ run++;var o={stage:$('stage'),panel:$('panel'),art:ART,clap:CLAP,key:KEY,SR:function(){return SR},silent:function(){return silent},msg:msg,tname:'Teacher',log:function(e){keep(e,x)},done:function(r){cur=null;done(r)}};
+ for(var k in x)if(k!=='how')o[k]=x[k];cur=RTABLE.open(o);window.__cur=cur}
+$('bVoice').onclick=function(){enter(false)};$('bTap').onclick=function(){enter(true)};$('bX').onclick=home;
+
+/* ---- たしかめ(作り手用。遊ぶ画面には数字を出さない。メモはこのスマホの中だけ) ---- */
+var HOW=[['v','声だけで言う'],['c','自分で手をたたきながら言う'],['h','手をたたくだけ（言わない）']],FEEL=[['ok','ちょうどいい'],['fast','速くてこわい'],['slow','おそい']];
+var P={w:'that',h:'v',u:750,b:0},last=null;
+function mem(){try{var a=JSON.parse(localStorage.getItem(MKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function put(a){try{localStorage.setItem(MKEY,JSON.stringify(a.slice(-200)))}catch(e){}}
+function keep(e,x){if(e.k!=='ear')return;var a=mem(),d=new Date();
+ var m={t:('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2),w:e.it,h:x.how||'play',s:e.stage,u:e.u,b:x.beat?1:0,n:e.n,txt:String(e.txt||'').slice(0,160),raw:(e.raw||[]).slice(0,30),err:e.err||'',rd:e.rd,first:e.first,re:e.re||0};a.push(m);put(a);last=m}
+function seg(id,list,k){var h=$(id);h.textContent='';list.forEach(function(x){var b=el('button','btn sm',x[1]);b.type='button';b.setAttribute('aria-pressed',P[k]===x[0]?'true':'false');b.onclick=function(){P[k]=x[0];segs()};h.appendChild(b)})}
+function segs(){seg('sW',RTABLE.ITEMS.map(function(i){return [i.w,i.w]}),'w');seg('sH',HOW,'h');seg('sU',[[900,'0.9秒'],[750,'0.75秒'],[600,'0.6秒'],[500,'0.5秒'],[400,'0.4秒']],'u');seg('sB',[[0,'鳴らさない'],[1,'小さく鳴らす']],'b')}
+function tbl(id,head,rows){var h=$(id);h.textContent='';if(!rows.length){h.appendChild(el('p','',"まだ ありません"));return}var t=el('table'),r=el('tr');head.forEach(function(x){r.appendChild(el('th','',x))});t.appendChild(r);rows.forEach(function(q){var r=el('tr');q.forEach(function(x){r.appendChild(el('td','',x))});t.appendChild(r)});h.appendChild(t)}
+function sum(a){return a.length?a.map(function(m){return m.n}).join('・'):'—'}
+function draw(){
+ var a=mem(),c=a.filter(function(m){return m.s==='word'}),W=RTABLE.ITEMS.map(function(i){return i.w});
+ tbl('t1',['単語','返った回数（1回ごと）'],W.filter(function(w){return c.some(function(m){return m.w===w&&m.h!=='h'})}).map(function(w){return [w,sum(c.filter(function(m){return m.w===w&&m.h!=='h'&&m.h!=='c'}))]}));
+ tbl('t2',['やり方','返った回数','返った文字（新しい3つ）'],HOW.map(function(h){var q=c.filter(function(m){return m.h===h[0]});return [h[1],sum(q),q.slice(-3).map(function(m){return m.txt||(m.err?'なし（'+m.err+'）':'なし')}).join(' / ')||'—']}));
+ tbl('t3',['1拍','返った回数','感じ'],[900,750,600,500,400].filter(function(u){return c.some(function(m){return m.u===u})}).map(function(u){var q=c.filter(function(m){return m.u===u&&m.h!=='h'});return [u/1000+'秒',sum(q),q.map(function(m){var f=FEEL.filter(function(x){return x[0]===m.f})[0];return f?f[1]:''}).filter(Boolean).join('・')||'—']}));
+ $('memo').textContent=a.length?a.map(function(m){return [m.t,m.w,m.h==='play'?'遊び':(HOW.filter(function(x){return x[0]===m.h})[0]||['',''])[1],m.s==='sent'?'文':'単語',m.u+'ms',m.b?'拍の音あり':'','返り'+m.n,'「'+m.txt+'」',m.f?(FEEL.filter(function(x){return x[0]===m.f})[0]||['',''])[1]:'',m.err?'err='+m.err:'','開くまで'+m.rd+'ms','最初'+m.first+'ms',m.re?'開き直し'+m.re:''].filter(Boolean).join(' ')+m.raw.map(function(r){return '\n   '+r[0]+'ms '+r[1]}).join('')}).join('\n'):'まだ ありません';
+ $('cRes').hidden=!last;
+ if(last){$('cNow').textContent='4回のうち、返ったのは '+last.n+' 回。返った文字：'+(last.txt?'「'+last.txt+'」':'なし'+(last.err?'（'+last.err+'）':''));
+  var h=$('sF');h.textContent='';FEEL.forEach(function(x){var b=el('button','btn sm',x[1]);b.type='button';b.setAttribute('aria-pressed',last.f===x[0]?'true':'false');b.onclick=function(){last.f=x[0];var a=mem();if(a.length){a[a.length-1].f=x[0];put(a)}draw()};h.appendChild(b)})}}
+$('bChk').onclick=function(){last=null;segs();draw();show('chk')};
+$('cBack').onclick=function(){show('start')};
+$('cGo').disabled=!SR;if(!SR)$('cGo').style.opacity=.45;
+$('cGo').onclick=function(){silent=false;last=null;chk=1;show('game');$('stage').querySelectorAll('img').forEach(function(i){i.remove()});msg('','');
+ play({only:P.w,unit:P.u,beat:P.b,how:P.h},function(){chk=null;segs();draw();show('chk');$('cRes').scrollIntoView({block:'center'})})};
+$('cCopy').onclick=function(){var b=this,t=$('memo').textContent;function ok(s){b.textContent=s;setTimeout(function(){b.textContent='メモを コピー'},2500)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){ok('コピーしました')},function(){ok('コピーできませんでした')});else ok('コピーできませんでした')};
+var arm=0;$('cDel').onclick=function(){var b=this,T='このページの記録を ぜんぶ けす';if(!arm){arm=1;b.textContent='ほんとうに けす？ もういちど おす';setTimeout(function(){if(arm){arm=0;b.textContent=T}},4000);return}arm=0;try{localStorage.removeItem(MKEY)}catch(e){}RTABLE.REC(KEY).clear();last=null;draw();b.textContent='けしました';setTimeout(function(){b.textContent=T},2500)};
+})();
+</script></body></html>
