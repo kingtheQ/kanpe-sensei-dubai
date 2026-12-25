@@ -118,7 +118,7 @@ def hooked(route):
     route.fulfill(response=rsp, body=b.replace(HOOK, EXPOSE + HOOK, 1))
 WTAIL = "\n})();\n"
 def hookedW(route):   # world は ページ全体が1つの即時関数なので、終わりの直前に fly2 と MV241 を外へ出す
-    rsp = route.fetch(); b = rsp.text(); k = b.rindex(WTAIL); assert b.count('</script>', k) == 1
+    rsp = route.fetch(); b = re.sub(r'<!--SW1225-->.*?<!--/SW1225-->', '', rsp.text(), flags=re.S); k = b.rindex(WTAIL); assert b.count('</script>', k) == 1   # オフラインの1枚の登録(2026-12-25)は、本体のあとに置いた別の1行なので除いて見る
     route.fulfill(response=rsp, body=b[:k] + "\nwindow.__W={fly:fly2,MV:MV241};" + b[k:])
 CITIES = [('', 'nairobi'), ('doha', ''), ('rovaniemi', ''), ('athens', ''), ('rome', ''), ('zurich', ''), ('frankfurt', ''), ('honolulu', ''), ('sydney', ''), ('singapore', ''), ('newyork', ''), ('lisbon', ''), ('london', ''), ('bangkok', '')]
 MODES = ['arr', 'town', 'dep', 'hdep', 'xtra']
