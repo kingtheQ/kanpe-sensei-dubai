@@ -112,8 +112,8 @@ with sync_playwright() as pw:
     ctx, p = newpage(br, '', FRSEED); p.goto(base + '/tour/rovaniemi/index.html?mr=0')
     try:
         p.wait_for_function("()=>document.querySelector('.frr')&&!document.querySelector('.frr').hidden", timeout=15000)
-        cs = p.evaluate("()=>{var c=getComputedStyle(document.querySelector('.frph'));return [c.backgroundColor,c.borderTopStyle,c.borderTopWidth]}")
-        chk('F4 チャットは黒い窓＋二重枠(5px)', cs[1] == 'double' and cs[2] == '5px' and cs[0] == 'rgb(5, 7, 15)', cs)
+        cs = p.evaluate("()=>{var c=getComputedStyle(document.querySelector('.frph'));return [c.borderTopStyle,parseFloat(c.borderTopLeftRadius),!!document.querySelector('.frph .frst .frck').textContent]}")
+        chk('F4 チャットはスマホの形(角の丸い枠・上に時計)。2026-12-26 キング「瞬間的にスマホのチャットだと分かる形」(前は黒い窓＋二重枠)', cs[0] == 'solid' and cs[1] >= 24 and cs[2], cs)
         p.evaluate(START, p.evaluate(LIST)[0]); p.wait_for_timeout(500)
         chk('F5 開いたあとに場面を始めるとチャットは閉じる', not p.evaluate(FRVIS))
     except Exception as e:

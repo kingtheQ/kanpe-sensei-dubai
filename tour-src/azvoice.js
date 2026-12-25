@@ -39,7 +39,7 @@ var AZV=(function(){
   if(who==='king'||who==='lulu'||sp==='lulu'||A.isSage(sp)||!A.isJa(text))return null;
   var J=A.map.ja;if(!J||!J.f)return null;var g=(J.g||{})[sp],C=J.ca,tx=String(text);
   /* 2026-12-22(キング判定): 普通のスタッフ=J.f/J.m(Shiori・Daichi)。CA・アナウンス級=J.ca(Nanami・Keita): J.cas の話者と、J.pa の言葉で始まる行(館内放送)だけ */
-  if(C&&C.f&&(J.pa||[]).some(function(w){return tx.indexOf(w)===0}))return {v:C.f,p:'',r:+J.r||1,ja:1};
+  if(C&&C.f&&(J.pa||[]).some(function(w){return tx.indexOf(w)===0}))return {v:C.f,p:'',r:+J.r||1,ja:1,pa:1};   /* pa=館内放送の音にする(2026-12-26) */
   if(C&&C.f&&(J.cas||[]).indexOf(sp)>=0)return {v:g==='m'?C.m:C.f,p:'',r:+J.r||1,ja:1};
   return {v:g==='m'?J.m:J.f,p:'',r:+J.r||1,ja:1}};   /* 2026-12-21: 日本語の台詞の基準の速さ(ja223.JA_RATE=1.15)。基準 .95 で呼ばれた行だけ置きかえる(A.rate) */   /* タスク222: 賢者の行は、声が鳴りはじめるのをここまで待つ(最初の1行は SDK・トークンの読み込みがあり 4.5 秒では間に合わないことがある)。間に合わなければ字幕だけ */
  /* 2026-12-21(キング決定): ルルの日本語は、羽田より前の案内の文(map.ja.luok)だけ。声は map.ja.lu(Aoi・速さ1.15・ピッチ+5%)。ほかの日本語の文は今までどおり字幕だけ */
@@ -47,6 +47,7 @@ var AZV=(function(){
  A.voiceOf=function(sp){
   if(!sp)return null;sp=A.ALIAS[sp]||sp;if(sp==='lulu'&&A.declT()){sp=A.declT()}   /* タスク208: 宣言の相手は、選んだ先生の声(未選択ならルルのまま) */
   if(sp==='lulu'){var L=A.dec.lulu;return L&&L.v?{v:L.v,p:L.p||'',r:L.r,lu:1}:null}
+  if(sp.indexOf('pa_')===0){var PV=(A.map.pa||{})[sp.slice(3)];return PV?{v:PV.v,p:'',r:PV.r}:null}   /* 2026-12-26: 放送の声(pa_ann=館内放送・pa_cap=機長)。voice_data.PA_VOICE の1か所 */
   if(sp.indexOf('tch_')===0){var TC=(A.map.tch||{})[sp.slice(4)];return TC?{v:TC.v,p:'',r:TC.r}:null}   /* タスク208: 英語スクールの先生(声・速さは tch の表) */
   var m=A.map.sp||{},pt=A.map.pitch||{},rt=A.map.rate||{},v=m[sp];
   if(v)return {v:v,p:pt[sp]||'',r:rt[sp]||0,ml:(A.map.ml&&A.map.ml[sp])?1:0};   /* 2026-12-20: ml=多言語の声(韓国・日本・中国の旅行者)。英語として読ませる(ssml の lang) */
@@ -105,19 +106,46 @@ var AZV=(function(){
   A.gainTried=true;
   try{var src=c.createMediaElementSource(a),g=c.createGain();g.gain.value=AZ_GAIN;src.connect(g);g.connect(c.destination);A.gainNode=g}
   catch(e){A.gainNode=null}}
+ /* ---- 放送の音(2026-12-26 キング実機「放送特有の少し聞こえづらい音にする(反響、少しこもった放送の音)」) ----
+    paGraph(ctx,kind) が、天井のスピーカーを通した音の道を作る: 低い音と高い音を落とす(こもり)→ 中音を持ち上げる(ラッパ型スピーカーのひびき)→ 少しだけ歪ませる → 遠くのスピーカーの遅れ2つ＋広い部屋の反響。
+    kind='hall'(空港のロビー)/'cabin'(機内。反響は短い)。言葉は聞き取れる強さにとどめる(恒常テスト test_letterchat1226.py が、帯域・反響・聞き取りやすさ・大きさを測る)。
+    ルル・店員など、ほかの声は通さない。反響の素は計算で作る(録音・外部の音は使わない)。毎回同じ音になる */
+ var PAK={hall:{hp:360,lp:3100,pk:4.5,rt:1.7,wet:.30,pre:.03,slap:[[.085,.24],[.16,.14]],g:1.5},cabin:{hp:420,lp:3300,pk:5,rt:.35,wet:.16,pre:.008,slap:[],g:1.5}};
+ A.PAK=PAK;
+ A.paGraph=function(c,kind){
+  var K=PAK[kind]||PAK.hall,i=c.createGain(),o=c.createGain(),x=i;o.gain.value=K.g;
+  function bq(t,f,q,g){var b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;if(g!=null)b.gain.value=g;x.connect(b);x=b}
+  bq('highpass',K.hp,.7);bq('highpass',K.hp,.7);bq('peaking',1650,.9,K.pk);bq('lowpass',K.lp,.7);bq('lowpass',K.lp,.7);
+  var ws=c.createWaveShaper(),cv=new Float32Array(1025),n;for(n=0;n<1025;n++){var v=n/512-1;cv[n]=Math.tanh(2.2*v)/Math.tanh(2.2)}ws.curve=cv;x.connect(ws);x=ws;
+  var dry=c.createGain();dry.gain.value=.8;x.connect(dry);dry.connect(o);
+  K.slap.forEach(function(s){var d=c.createDelay(1),l=c.createBiquadFilter(),g=c.createGain();d.delayTime.value=s[0];l.type='lowpass';l.frequency.value=2200;g.gain.value=s[1];x.connect(d);d.connect(l);l.connect(g);g.connect(o)});
+  var len=Math.floor(c.sampleRate*K.rt),ir=c.createBuffer(1,len,c.sampleRate),h=ir.getChannelData(0),sd=20261226,e=0,lp=0;
+  for(n=0;n<len;n++){sd=(sd*1103515245+12345)&0x7fffffff;lp+=.35*((sd/0x3fffffff-1)-lp);h[n]=lp*Math.exp(-6.9*n/len);e+=h[n]*h[n]}
+  e=1/Math.sqrt(e||1);for(n=0;n<len;n++)h[n]*=e;
+  var pd=c.createDelay(1),cn=c.createConvolver(),wt=c.createGain();cn.normalize=false;cn.buffer=ir;pd.delayTime.value=K.pre;wt.gain.value=K.wet;x.connect(pd);pd.connect(cn);cn.connect(wt);wt.connect(o);
+  return {i:i,o:o,g:K.g}};
+ /* いま鳴らす声の行き先を決める。fx があれば放送の音の道、無ければそのまま。gainNode が無い(AudioContext が動いていない)ときは、声だけ替わって音はそのまま */
+ function route(fx){
+  if(!A.gainNode||!A.ctx)return;
+  try{var c=A.ctx,P=null;if(fx){A.paN=A.paN||{};P=A.paN[fx];if(!P){P=A.paN[fx]=A.paGraph(c,fx);P.o.connect(c.destination)}}
+   A.gainNode.disconnect();
+   if(P){P.o.gain.cancelScheduledValues(0);P.o.gain.setValueAtTime(P.g,c.currentTime);A.gainNode.connect(P.i);A.paOn=P}
+   else A.gainNode.connect(c.destination)}
+  catch(e){try{A.gainNode.connect(A.ctx.destination)}catch(x){}}}
  function unlock(){
   if(A.unlocked||A.cur)return;
   try{var a=audioEl();gainCtx();a.src=SIL;var p=a.play();A.unlocked=true;if(p&&p.catch)p.catch(function(){A.unlocked=false})}catch(e){}}
  try{['pointerdown','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})})}catch(e){}
- A.stop=function(){try{A.cur=null;A.curWho=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
+ A.stop=function(){try{if(A.paOn&&A.ctx){A.paOn.o.gain.cancelScheduledValues(0);A.paOn.o.gain.setTargetAtTime(0,A.ctx.currentTime,.05);A.paOn=null}}catch(e){}   /* 放送の反響の残りも、すっと消す */
+  try{A.cur=null;A.curWho=null;if(A.audio){A.audio.onended=A.audio.onerror=null;A.audio.pause()}}catch(e){}};
  /* タスク222: 賢者の声と別の声を同時に鳴らさない。賢者の行が始まるときは、鳴っている声(Azure・端末の読み上げ)を止める。
     ほかの人の行が始まるときに賢者の声がまだ鳴っていれば、それも止める(2つの声が重ならない) */
  A.hush=function(sage){try{if(sage||(A.cur&&A.curWho==='sage')){A.stop();if(sage&&typeof speechSynthesis!=='undefined')speechSynthesis.cancel()}}catch(e){}};
- A.play=function(url,onStart,onEnd,onErr,who){
+ A.play=function(url,onStart,onEnd,onErr,who,fx){
   var a=audioEl(),tok={};A.cur=tok;A.curWho=who||null;
   a.onended=function(){if(A.cur===tok){A.cur=null;onEnd()}};
   a.onerror=function(){if(A.cur===tok){A.cur=null;onErr('audio_error')}};
-  try{wireGain(a);a.src=url;a.volume=clamp((+PREF.voice||0)/100*(typeof volMul==='function'?volMul(who):1),0,1);   /* 134: 聞こえの音量をそろえる(volMul は本体の VOLX) */a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
+  try{wireGain(a);route(fx);a.src=url;a.volume=clamp((+PREF.voice||0)/100*(typeof volMul==='function'?volMul(who):1),0,1);   /* 134: 聞こえの音量をそろえる(volMul は本体の VOLX) */a.playbackRate=clamp(+PREF.rate||1,.5,2);try{a.preservesPitch=true;a.webkitPreservesPitch=true}catch(e){}
    var p=a.play();
    if(p&&p.then)p.then(function(){if(A.cur===tok)onStart()},function(e){if(A.cur===tok){A.cur=null;onErr(String(e&&e.name||e))}});
    else onStart()}
@@ -217,30 +245,33 @@ function sayQuiet(text,rate,done,my,ms){
  if(my==null)my=++sayTok;
  if(ms==null)ms=Math.max(1500,Math.min(15000,Math.round(String(text).length*(AZV&&AZV.isJa&&AZV.isJa(text)?150:75)/Math.max(.5,+rate||1))));   /* タスク223: 日本語の字幕は1文字150ミリ秒(読む時間) */
  setTimeout(function(){if(my===sayTok&&done)done()},ms)}
+function paM26(on){try{if(typeof paMark==='function')paMark(on)}catch(e){}}   /* 放送の印(🔊)。放送の無いページ(エンディング等)には無い */
 function sayVoiced(text,rate,pitch,done,who){
+ var pf=AZV&&AZV.paNext||'';if(AZV)AZV.paNext='';   /* 2026-12-26: 放送の行(paSay が印を付ける) */
  if(!AZV)return sayNative(text,rate,pitch,done,who);
  var sp=AZV.who(text,pitch,who),vo=sp?AZV.voiceOf(sp):null,sg=AZV.isSage(sp);
  var lj=(sp==='lulu'&&AZV.isJa(text))?AZV.luJa(text):null;   /* 2026-12-21(キング決定): ルルの日本語は、羽田より前の案内の文(LULU_JA)だけ Aoi の声で読む */
  if(sp==='lulu'&&AZV.isJa(text)&&!lj){AZV.note(sp,null,text,'quiet:lulu-ja');return sayQuiet(text,rate,done)}   /* 2026-12-16(KING 実機): ルルは日本語を話さない。ルルに日本語の文が来ても声は付けず、字幕だけで進む(英語の声で日本語を読む・日本語の声に替える、のどちらもしない) */
  var jq=lj||AZV.jaLine(text,sp,who);if(jq)vo=jq;   /* タスク223: 日本語の台詞は日本語の声(端末の読み上げにはしない) */
+ if(jq&&jq.pa)pf='hall';
  AZV.hush(sg);   /* タスク222: 賢者の声と別の声を重ねない */
  if(!vo||!AZV.enabled()){
-  if(sg||jq){AZV.note(sp,vo,text,'quiet');return sayQuiet(text,rate,done)}   /* タスク222: 賢者は端末の声にしない。タスク223: 日本語の行も */
+  if(sg||jq||pf){AZV.note(sp,vo,text,'quiet');return sayQuiet(text,rate,done)}   /* 放送も端末の声にしない(お手本と同じ声になるため)。字幕だけ */   /* タスク222: 賢者は端末の声にしない。タスク223: 日本語の行も */
   AZV.note(sp,vo,text,'native');return sayNative(AZV.natText(text),rate,pitch,done,who||sp)}
  vo=AZV.withWeak(vo,text);
  var my=++sayTok,fired=false,started=false,guard,endT;
- function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(done)done()}
+ function fin(){if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);if(pf)paM26(0);if(done)done()}
  function toNative(why){   /* 静かに従来の読み上げへ。sayNative が done を受け持つ */
   if(fired||my!==sayTok)return;fired=true;clearTimeout(guard);clearTimeout(endT);AZV.stop();AZV.fail(why);
-  if(sg||jq){AZV.note(sp,vo,text,'quiet:'+why);sayQuiet(text,rate,done,my,why==='slow'?0:null);return}   /* タスク223: 日本語の行も字幕だけ */   /* タスク222: 賢者は別の声に切り替えず、字幕だけ(待った後なら、すぐ次へ) */
+  if(sg||jq||pf){AZV.note(sp,vo,text,'quiet:'+why);sayQuiet(text,rate,done,my,why==='slow'?0:null);return}   /* タスク223: 日本語の行も字幕だけ */   /* タスク222: 賢者は別の声に切り替えず、字幕だけ(待った後なら、すぐ次へ) */
   AZV.note(sp,vo,text,'fallback:'+why);
   var k=SPK.k;sayNative(AZV.natText(text),rate,pitch,done,who||sp);if(k===SPK.k){SPK.st=sayTok;SPK.sync()}}
- guard=setTimeout(function(){if(!started)toNative('slow')},sg?AZV.SAGE_START_MS:(jq?AZV.JA_START_MS:AZV.START_MS));
+ guard=setTimeout(function(){if(!started)toNative('slow')},sg?AZV.SAGE_START_MS:(jq||pf?AZV.JA_START_MS:AZV.START_MS));
  AZV.get(vo,text,AZV.rate(vo,rate)).then(function(g){
   if(fired||my!==sayTok)return;
-  AZV.play(g.url,function(){started=true;clearTimeout(guard);AZV.note(sp,vo,text,g.src);
+  AZV.play(g.url,function(){started=true;clearTimeout(guard);if(pf)paM26(1);AZV.note(sp,vo,text,g.src);
     endT=setTimeout(fin,text.length*110+8000)},   /* 'ended' が来ないときの保険 */
-   fin,function(e){if(started)fin();else toNative(e)},sg?'sage':(who||sp))   /* タスク222: 賢者の行は、どの経路(npc/sage)で呼ばれても賢者の音量 */
+   fin,function(e){if(started)fin();else toNative(e)},sg?'sage':(who||sp),pf)   /* タスク222: 賢者の行は、どの経路(npc/sage)で呼ばれても賢者の音量 */
  },function(e){toNative(String(e))});
  if(who==='npc')AZV.prefetchNext(text)}
 function sayNpc(text,rate,pitch,done){return say(text,rate,pitch,done,'npc')}

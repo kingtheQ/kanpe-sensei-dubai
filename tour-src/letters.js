@@ -96,34 +96,40 @@ LT.show=function(cont){
  ltOverlay(r,go)};
 /* ---- 画面 ---- */
 var LTCSS='.ltv{position:fixed;inset:0;z-index:9100;background:rgba(10,14,28,.7);display:flex;align-items:center;justify-content:center;padding:12px}.ltv[hidden]{display:none}'
-+'.ltp{width:100%;max-width:420px;max-height:92%;display:flex;flex-direction:column;background:#fff6d8;color:#2a1a10;border:4px solid #2a1a10;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.4)}'
-+'.ltp .lth{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:3px solid #2a1a10;background:#f4e3b0}.ltp .lta{width:44px;height:44px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #2a1a10;flex:none}.ltp .ltn{flex:1;font-weight:800;font-size:17px}'
++'.ltp{width:min(92vw,372px);max-height:96%;display:flex;flex-direction:column;gap:10px;color:#2a1a10}'   /* 2026-12-26: 黄色い四角をやめて、下に便箋(trip.js の paper)を置く */
++'.ltp .lth{flex:none;display:flex;align-items:center;gap:10px}.ltp .lta{width:44px;height:44px;border-radius:50%;background:#fff center top/cover no-repeat;border:2px solid #2a1a10;flex:none}.ltp .ltn{flex:1;font-weight:800;font-size:17px;color:#f4f1e8}'
 +'.ltp button{border:3px solid #2a1a10;border-radius:8px;background:#fff;font-size:20px;min-width:44px;min-height:44px;cursor:pointer;padding:0 8px;font-family:inherit;color:#2a1a10}'
-+'.ltp .ltt{padding:14px 14px 16px;overflow-y:auto;white-space:pre-wrap;font-size:18px;line-height:1.5;word-break:break-word;-webkit-overflow-scrolling:touch}';
++'.ltp .ltt{flex:0 1 auto;min-height:0;display:flex}.ltp .ltt .lp26{max-height:100%}'
++'.ltenv{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 12px;border:3px solid #2a1a10;border-radius:4px;background:#fffef9;color:#1c2233;font-family:inherit;font-weight:800;font-size:18px;text-align:left;cursor:pointer;border-left:10px solid #c8182a;border-right:10px solid #143fb0}.ltenv i{font-style:normal;font-size:26px;line-height:1}.ltenv b{flex:1}.ltenv u{text-decoration:none;color:#2f6fde}'
++'.ltbar{display:flex;gap:10px;justify-content:flex-end;flex:none}.ltbar button{min-width:52px;min-height:44px;border:3px solid #2a1a10;border-radius:8px;background:#fffef9;font-size:20px;cursor:pointer;padding:0 10px;font-family:inherit;color:#2a1a10}.frl .lp26{align-self:center;width:100%;flex:none}.frl .lp26-sc{overflow:visible}';
+/* 友だちの手紙の便箋(ふつうの画面・スマホの手紙入れ・ホノルルの朝の手紙で同じ紙)。英語は前の約2倍: 18px→36px */
+var LTPX=36;
+function ltPaper(r){return TRIP.paper({code:TRIP.FCODE[r.c]||'HND',from:((FRD.f[r.c]||{}).name||'')+(LTD.city[r.c]?', '+LTD.city[r.c]:''),en:r.text,px:LTPX})}
 function ltStyle(){if(LT.css)return;LT.css=1;var st=document.createElement('style');st.textContent=LTCSS;document.head.appendChild(st)}
 function ltNote(r){if(!r.fb&&typeof AIRP!=='undefined')AIRP.note(r.text,'letter',LTD.city[r.c])}   /* AIが書いた手紙だけ、せっていから知らせられる(aireport1225.js) */
 function ltSpeak(r){try{stopSay()}catch(e){}try{say(r.text,.9,1,function(){},'fr_'+r.c)}catch(e){}}
 function ltOverlay(r,done){
  ltNote(r);ltStyle();var f=FRD.f[r.c]||{},v=document.createElement('div');v.className='ltv';
  v.innerHTML='<div class="ltp"><div class="lth"><div class="lta"></div><div class="ltn"></div><button type="button" class="ltsp" aria-label="Listen">🔊</button><button type="button" class="ltx" aria-label="Close">✕</button></div><div class="ltt"></div></div>';
- v.querySelector('.lta').style.backgroundImage=frAvatar(r.c);v.querySelector('.ltn').textContent=f.name||'';v.querySelector('.ltt').textContent=r.text;
- document.body.appendChild(v);
+ v.querySelector('.lta').style.backgroundImage=frAvatar(r.c);v.querySelector('.ltn').textContent=f.name||'';var pp=ltPaper(r);v.querySelector('.ltt').appendChild(pp);
+ document.body.appendChild(v);TRIP.paperFit(pp);pp.addEventListener('click',function(){if(TRIP.paperMore(pp))TRIP.paperDown(pp)});   /* 紙を押すと下へ送る。閉じるのは ✕ だけ */
  var closed=false;function close(){if(closed)return;closed=true;try{stopSay()}catch(e){}if(v.parentNode)v.parentNode.removeChild(v);if(FR.btn)try{FR.btn(1)}catch(e){}done()}
  v.querySelector('.ltsp').addEventListener('click',function(){ltSpeak(r)});
  v.querySelector('.ltx').addEventListener('click',close)}
 /* 手紙入れ(スマホの画面。chat.js の frLetters から): 一覧 → 1通を開く(🔊つき)。未読の印は読むと消える */
 LT.render=function(u,avatar){
- var list=u.list;list.innerHTML='';u.nm.textContent='✉';
+ ltStyle();var list=u.list;list.innerHTML='';u.nm.textContent='✉';
  var rs=LTS.list.filter(function(r){return r.at>0}).sort(function(a,b){return b.at-a.at});
  function row(r){
-  var d=document.createElement('button');d.type='button';d.className='frm f ltrow';var f=FRD.f[r.c]||{};
-  d.textContent=(f.name||'')+(r.read?'':'  ●');d.addEventListener('click',function(){open(r)});list.appendChild(d)}
+  var d=document.createElement('button');d.type='button';d.className='ltenv ltrow';var f=FRD.f[r.c]||{};
+  [['i','✉'],['b',f.name||''],['u',r.read?'':'●']].forEach(function(x){var e=document.createElement(x[0]);e.textContent=x[1];d.appendChild(e)});d.addEventListener('click',function(){open(r)});list.appendChild(d)}
  function open(r){
   ltNote(r);list.innerHTML='';r.read=1;ltSave();try{FR.btn(1)}catch(e){}
   u.av.style.backgroundImage=avatar(r.c);u.nm.textContent=(FRD.f[r.c]||{}).name||'';
-  var b=document.createElement('div');b.className='frm f';b.style.whiteSpace='pre-wrap';b.style.maxWidth='92%';b.textContent=r.text;
-  var s=document.createElement('span');s.className='frsp';s.textContent='🔊';s.addEventListener('click',function(e){e.stopPropagation();ltSpeak(r)});b.appendChild(s);list.appendChild(b);
-  var back=document.createElement('button');back.type='button';back.className='frm p';back.textContent='✉';back.addEventListener('click',function(){u.av.style.backgroundImage='none';LT.render(u,avatar)});list.appendChild(back)}
+  var bar=document.createElement('div');bar.className='ltbar';
+  function bt(t,l,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',l);b.addEventListener('click',fn);bar.appendChild(b)}
+  bt('🔊','Listen',function(){ltSpeak(r)});bt('✉','Letters',function(){u.av.style.backgroundImage='none';LT.render(u,avatar)});
+  list.appendChild(bar);var pp=ltPaper(r);list.appendChild(pp);TRIP.paperFit(pp);list.scrollTop=0}
  u.av.style.backgroundImage='none';
  rs.forEach(row)};
 /* ---- つなぎ: 絵(フロントの場面はホテルの絵を借りる)・地図に戻ったとき ---- */
