@@ -40,7 +40,7 @@
 
 ## 確認
 
-- 実際のブラウザ（Chromium・390×844）: 変わった255場面を全部撮り、1枚ずつ目で見た。そのうち156場面は直す前とも並べた。前と後の見本は `talkfit1225-shots/all-cities-distance-before-after.jpg` と `all-cities-heads-before-after.jpg`。
+- 実際のブラウザ（Chromium・390×844）: 変わった255場面を全部撮り、1枚ずつ目で見た。そのうち155場面は直す前とも並べた。前と後の見本は `talkfit1225-shots/all-cities-distance-before-after.jpg` と `all-cities-heads-before-after.jpg`。
 - 手元のテスト（ブラウザの要らない109本）: 今の main と比べて新しい失敗0。
 - CI（全16分割）: 順番待ち。
 - main入り: CI が緑になってから。
