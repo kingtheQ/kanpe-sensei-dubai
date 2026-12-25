@@ -3,11 +3,13 @@
 確かめること:
   A. データ: 語・発音記号・絵はレッスンのカードと同じ。マル秘ポイントは都市ごとに全部か無し・1語1つ・短い。「復習」「テスト」「測定」を画面の言葉に使わない。
      保存に書かない・通信しない(読むだけ)。15都市のページに入り、終わりのページには入らない。
-  B. (ブラウザ 390x844・指の操作) ポケット → 集めたカード: 集めたカードだけが並ぶ。集めた数が出る。スワイプで1枚ずつ進み、前にも戻れる。
+  B. (ブラウザ 390x844・指の操作) ポケット → 集めたカード: 集めたカードだけが並ぶ。集めた数が出る。スワイプで1枚ずつ進み、前にも戻れる。めくるたびに紙の音が1回。
+     最初は絵と発音記号だけ(英単語・マル秘・黄色い印は出さない)。絵は前の版(288px)の80%くらい。
   C. タップするとその語が鳴る。声は選んでいる先生(未選択はルル)。先に作ってあるので待たない。
-  D. 言えたら光る(同じ音の別のつづり・2番目の候補でも)。違えば光らず、聞こえた文字が出て、先生がもう一度言う。
-  E. 「こえを ださない モード」では、言ってみるボタンが出ず、聞き取りを一度も作らない。集めた記録・ほかの保存は1文字も変わらない。
-  F. 小さい画面(360x640)でも、絵・語・発音記号・ポイントがカードからはみ出さない。
+  D. マイクは押さなくても開いていて、止まっても開き直す。言えたら英単語が出て光る(同じ音の別のつづり・2番目の候補でも)。違えば英単語とマル秘が出て、先生がもう一度言う。
+     声・紙の音が鳴っているあいだはマイクを閉じる。めくる前の聞き取りの結果は、次のカードに効かない。
+  E. 「こえを ださない モード」では、マイクを出さず、聞き取りを一度も作らない(タップで英単語、もう一度でマル秘)。集めた記録・ほかの保存は1文字も変わらない。
+  F. 小さい画面(360x640)でも、絵・発音記号・語がカードから、ポイントが下の枠からはみ出さない。
 実機のめくり心地・マイク・声の聞こえ方は見ない(実機で確認)。"""
 import os, re, sys, json, hashlib, threading, time, base64, struct, math, http.server, socketserver
 sys.dont_write_bytecode = True
@@ -67,16 +69,22 @@ MAN = {}
 for who, pre in VOICE.items():
     for w in WS: MAN[hashlib.sha256((pre + w).encode()).hexdigest()[:20]] = '%s-%s.mp3' % (who, w)
 INIT = r"""
-window.__ev=[];window.__sr=0;window.__plan=[];window.__play=[];
+window.__ev=[];window.__sr=0;window.__dup=0;window.__on=[];window.__au=[];window.__pp=0;window.__act=null;window.__last=null;
 (function(){var p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){var a=this,t=performance.now();
- if(!a.__h){a.__h=1;a.addEventListener('playing',function(){window.__ev.push(['playing',performance.now()])})}
+ if(!a.__h){a.__h=1;a.addEventListener('playing',function(){window.__ev.push(['playing',performance.now()]);if(a.duration>.3)window.__au.push([performance.now(),performance.now()+a.duration*1000])})}
  window.__ev.push(['play',t]);return p0.apply(a,arguments)};
  document.addEventListener('click',function(){window.__ev.push(['click',performance.now()])},true);
  document.addEventListener('touchstart',function(){window.__ev.push(['touch',performance.now()])},{capture:true,passive:true});
  document.addEventListener('touchend',function(){window.__ev.push(['up',performance.now()])},{capture:true,passive:true});
- function F(){}F.prototype.start=function(){var r=this;window.__sr++;setTimeout(function(){if(r.dead)return;if(r.onaudiostart)r.onaudiostart();var a=window.__plan.shift();
-  setTimeout(function(){if(r.dead)return;if(a){var x=a.map(function(t){return {transcript:t,confidence:.9}});x.isFinal=true;r.onresult({results:[x]})}if(r.onend)r.onend()},350)},60)};
- F.prototype.stop=function(){this.dead=1;if(this.onend)this.onend()};F.prototype.abort=function(){this.dead=1};
+ var b0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&Math.abs(this.buffer.duration-.25)<.002){window.__pp++;window.__au.push([performance.now(),performance.now()+250])}return b0.apply(this,arguments)};
+ /* にせの音声認識: Android のように、2つ重ねて開けない・1.5秒で自分から止まる・abort しても閉じるまで 120ミリ秒かかる */
+ function F(){}F.prototype.start=function(){var r=this;if(window.__act){window.__dup++;throw new Error('InvalidStateError')}window.__sr++;window.__act=r;r.t0=performance.now();window.__on.push(r.iv=[r.t0,0]);
+  setTimeout(function(){if(!r.dead&&r.onaudiostart)r.onaudiostart()},40);r.tm=setTimeout(function(){r.end()},1500)};
+ F.prototype.end=function(){clearTimeout(this.tm);if(!this.iv[1])this.iv[1]=performance.now();if(window.__act===this)window.__act=null;if(this.onend)this.onend()};
+ F.prototype.stop=function(){this.end()};F.prototype.abort=function(){var r=this;r.dead=1;r.iv[1]=performance.now();window.__last=r;clearTimeout(r.tm);setTimeout(function(){r.end()},120)};
+ function give(r,a,f){var x=a.map(function(t){return {transcript:t,confidence:.9}});x.isFinal=f!==false;r.onresult({results:[x]})}
+ window.__say=function(a,f){var r=window.__act;if(!r||r.dead)return false;give(r,a,f);if(f!==false&&!r.dead)r.end();return true};
+ window.__late=function(a){if(window.__last)give(window.__last,a)};
  window.SpeechRecognition=undefined;window.webkitSpeechRecognition=F;
  try{speechSynthesis.speak=function(u){window.__ev.push(['native',performance.now()]);setTimeout(function(){if(u.onend)u.onend({})},50)};speechSynthesis.cancel=function(){}}catch(e){}})();
 """
@@ -88,11 +96,15 @@ def seed(mem, sel=None, silent=False):
     s = "if(!sessionStorage.getItem('cd-seed')){sessionStorage.setItem('cd-seed','1');['','chk1:'].forEach(function(P){localStorage.setItem(P+'kd_snd','off');"
     for k, v in kv.items(): s += "localStorage.setItem(P+%s,%s);" % (json.dumps(k), json.dumps(json.dumps(v)))
     return s + "})}"
-CARD = """()=>{var o=document.getElementById('pcard');if(!o)return null;var i=PCARD.cur(),c=o.querySelectorAll('.pc')[i],r=c&&c.getBoundingClientRect(),q=function(s){var e=c.querySelector(s);if(!e)return null;var b=e.getBoundingClientRect();return {t:e.textContent,w:Math.round(b.width),h:Math.round(b.height),l:b.left,r:b.right,top:b.top,b:b.bottom,f:parseFloat(getComputedStyle(e).fontSize)}};
- return {i:i,n:o.querySelectorAll('.pc').length,w:c&&c.getAttribute('data-w'),card:r&&{w:Math.round(r.width),h:Math.round(r.height),l:r.left,r:r.right,top:r.top,b:r.bottom},im:q('.im'),word:q('.w'),ipa:q('.p'),tip:q('.tip'),cls:c&&c.className,
-  hd:o.querySelector('.hb i').textContent,ng:o.querySelector('.hd').textContent,mic:!!(o.querySelector('.mc')&&o.querySelector('.mc').offsetParent),chips:[].map.call(o.querySelectorAll('.ct button'),function(b){return b.textContent}),vh:innerHeight,vw:innerWidth}}"""
+CARD = """()=>{var o=document.getElementById('pcard');if(!o)return null;var i=PCARD.cur(),c=o.querySelectorAll('.pc')[i],r=c&&c.getBoundingClientRect(),f=o.querySelector('.ft'),fr=f&&f.getBoundingClientRect(),q=function(s,p){var e=(p||c).querySelector(s);if(!e||getComputedStyle(e).visibility==='hidden'||!e.offsetParent)return null;var b=e.getBoundingClientRect();return {t:e.textContent,w:Math.round(b.width),h:Math.round(b.height),l:b.left,r:b.right,top:b.top,b:b.bottom,f:parseFloat(getComputedStyle(e).fontSize)}},m=document.getElementById('micFab'),mr=m&&m.getBoundingClientRect(),u=c&&c.querySelector('u');
+ return {i:i,n:o.querySelectorAll('.pc').length,w:c&&c.getAttribute('data-w'),card:r&&{w:Math.round(r.width),h:Math.round(r.height),l:r.left,r:r.right,top:r.top,b:r.bottom},im:q('.im'),word:q('.w'),ipa:q('.p'),tip:q('.tip',f),cls:c&&c.className,mark:!!u&&getComputedStyle(u).backgroundColor==='rgb(255, 230, 0)',
+  hd:o.querySelector('.hb i').textContent,nt:q('.nt',f),ft:{top:fr.top,b:fr.bottom},mic:m&&m.classList.contains('on')?(m.classList.contains('live')?'live':m.classList.contains('prep')?'prep':'idle'):null,mr:mr&&{l:mr.left,r:mr.right,top:mr.top,b:mr.bottom,w:mr.width},chips:[].map.call(o.querySelectorAll('.ct button'),function(b){return b.textContent}),vh:innerHeight,vw:innerWidth}}"""
 def inside(d):
-    c = d['card']; return all(d[k] is None or (d[k]['l'] >= c['l'] and d[k]['r'] <= c['r'] + .5 and d[k]['top'] >= c['top'] and d[k]['b'] <= c['b'] + .5) for k in ('im', 'word', 'ipa', 'tip')) and d['im']['b'] <= d['word']['top'] + 1 and d['word']['b'] <= d['ipa']['top'] + 1 and (d['tip'] is None or d['ipa']['b'] <= d['tip']['top'] + 1)
+    c = d['card']; f = d['ft']
+    ok = all(d[k] is None or (d[k]['l'] >= c['l'] and d[k]['r'] <= c['r'] + .5 and d[k]['top'] >= c['top'] and d[k]['b'] <= c['b'] + .5) for k in ('im', 'word', 'ipa'))
+    ok = ok and d['im']['b'] <= d['ipa']['top'] + 1 and (d['word'] is None or d['ipa']['b'] <= d['word']['top'] + 1) and c['b'] <= f['top'] + .5
+    return ok and (d['tip'] is None or (d['tip']['top'] >= f['top'] and d['tip']['b'] <= f['b'] and (d['mic'] is None or d['tip']['r'] <= d['mr']['l'])))
+OVER = "()=>{var n=0,L=[];__on.forEach(function(r){var e=r[1]||performance.now();__au.forEach(function(a){if(r[0]<a[1]-15&&e>a[0]+30){n++;L.push([r,a])}})});return {n:n,L:L.slice(0,3),rec:__on.length,au:__au.length,dup:__dup}}"
 KEYS = "()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/les1223|trip-v1|teacher|pron|voice|tour-save|world/.test(k))o[k]=localStorage.getItem(k)}return JSON.stringify(o,Object.keys(o).sort())}"
 ERR = []
 with sync_playwright() as pw:
@@ -137,22 +149,27 @@ with sync_playwright() as pw:
     lst = pg.evaluate("()=>PCARD.list().map(function(x){return x.w})")
     chk('B 集めたカードだけが並ぶ(集めていない9枚は出さない)', lst == order and d['n'] == 6, lst)
     chk('B 集めた数が出る', d['hd'] == '1 / 6まい', d['hd'])
-    chk('B カードは大きく: 390px で幅 85% 以上・絵 256px 以上・英単語 40px 以上・発音記号 28px 以上', d['card']['w'] >= 331 and d['im']['w'] >= 256 and d['word']['f'] >= 40 and d['ipa']['f'] >= 28, d)
-    print('NUM 390x844 カード %dx%d 絵 %d 語 %dpx 発音記号 %dpx ポイント %dpx' % (d['card']['w'], d['card']['h'], d['im']['w'], d['word']['f'], d['ipa']['f'], d['tip']['f']))
-    pk = pg.evaluate("()=>innerWidth-document.querySelectorAll('#pcard .pc')[1].getBoundingClientRect().left")
-    chk('B 次のカードの端が右に少し見える(めくれると分かる)', 8 <= pk <= 30, pk)
-    chk('B マル秘ポイントが下に出る', d['tip']['t'] == 'マル秘' + K.TIP[order[0]][2], d['tip'])
-    cdp = ctx.new_cdp_session(pg)
-    tr = []
+    chk('B 最初は絵と発音記号だけ(英単語・マル秘・黄色い印は出ない)', d['im'] and d['ipa'] and d['word'] is None and d['tip'] is None and not d['mark'], d)
+    chk('B 絵は前の版 288px の 75〜85%・発音記号は前(30px)より大きい', .75 <= d['im']['w'] / 288 <= .85 and d['ipa']['f'] >= 36, (d['im'], d['ipa']))
+    print('NUM 390x844 カード %dx%d 絵 %d(前288の%d%%) 発音記号 %dpx' % (d['card']['w'], d['card']['h'], d['im']['w'], round(d['im']['w'] / 2.88), d['ipa']['f']))
+    chk('B 「いってみる」ボタンはない', not pg.evaluate("()=>/いってみる/.test(document.getElementById('pcard').textContent)"))
+    chk('D 押さなくてもマイクが開いている(いつものマイクの絵が右下で光る・64px)', d['mic'] == 'live' and d['mr']['w'] >= 60 and d['mr']['r'] <= 390 and d['mr']['top'] >= d['ft']['top'] and pg.evaluate("()=>{var r=document.getElementById('micFab').getBoundingClientRect();return document.elementFromPoint(r.left+30,r.top+30).closest('#micFab')!==null}"), (d['mic'], d['mr']))
+    shot(pg, '2-first')
+    n0 = pg.evaluate("()=>__sr"); pg.wait_for_timeout(4200); n1 = pg.evaluate("()=>__sr")
+    gap = pg.evaluate("()=>{var m=0;for(var i=1;i<__on.length;i++)m=Math.max(m,__on[i][0]-__on[i-1][1]);return Math.round(m)}")
+    chk('D 聞き取りが自分から止まっても、すぐ開き直す(0.5秒以内)・表示は光ったまま', n1 - n0 >= 2 and gap <= 500 and pg.evaluate(CARD)['mic'] == 'live', (n0, n1, gap)); print('NUM 開き直しまでの すきま 最大', gap, 'ミリ秒')
+    cdp = ctx.new_cdp_session(pg); tr = []; p0 = pg.evaluate("()=>__pp")
     for x0, x1, want in ((300, 90, 1), (300, 90, 2), (90, 300, 1), (90, 300, 0), (90, 300, 0)):
         r = swipe(cdp, pg, x0, x1); now = pg.evaluate("()=>PCARD.cur()"); tr.append(r)
         chk('B スワイプ1回で1枚(%s) → %d枚目' % ('次へ' if x1 < x0 else '前へ', want + 1), now == want, (now, r))
     r = swipe(cdp, pg, 340, 30, steps=4); chk('B 強く払っても、進むのは1枚だけ', pg.evaluate("()=>PCARD.cur()") == 1, r)
+    pp = pg.evaluate("()=>__pp") - p0; chk('B めくるたびに紙の音が1回(5枚めくって5回。端で動かないときは鳴らない)', pp == 5, pp)
     print('NUM スワイプ 指を離してから止まるまで', [x['ms'] for x in tr], 'ミリ秒 / 1コマ 中央', [round(x['mid'], 1) for x in tr], '95%', [round(x['p95'], 1) for x in tr])
-    pg.wait_for_timeout(900)
-    lat = []
+    pg.wait_for_timeout(900); lat = []
     for i in range(3):
-        tap(pg); pg.wait_for_timeout(900)
+        tap(pg); pg.wait_for_timeout(300); d = pg.evaluate(CARD)
+        if i == 0: chk('C タップしただけでは英単語を出さない・鳴っているあいだマイクは閉じる', d['word'] is None and d['mic'] == 'prep', (d['word'], d['mic']))
+        pg.wait_for_timeout(900)
         ev = pg.evaluate("()=>__ev"); tt = [t for (k, t) in ev if k == 'click'][:1]; pl = [t for (k, t) in ev if k == 'playing'][:1]
         lat.append(round(pl[0] - tt[0]) if tt and pl else None)
         chk('C タップすると鳴る(端末の機械の声ではなく先生の声)', bool(pl) and not [1 for (k, _t) in ev if k == 'native'], ev)
@@ -160,55 +177,72 @@ with sync_playwright() as pw:
     chk('C 先に作ってあるので、タップから 150 ミリ秒以内に鳴りはじめる', all(x is not None and x <= 150 for x in lat), lat)
     print('NUM タップから鳴りはじめまで(先に用意ずみ)', lat, 'ミリ秒')
     chk('C 未選択のときはルルの声', got and all(x.startswith('lulu-') for x in got), got)
-    pg.evaluate("()=>PCARD.go(%d)" % order.index('beard')); pg.wait_for_timeout(500)
-    mic = '#pcard .mc'
-    pg.evaluate("()=>{__plan=[['beard']]}"); shot(pg, '2-card'); tap(pg, mic, 0); pg.wait_for_timeout(200); shot(pg, '3-listening'); pg.wait_for_timeout(420); shot(pg, '4-glow'); pg.wait_for_timeout(900)
-    d = pg.evaluate(CARD); chk('D 言えたらカードが光り、金の枠が残る', 'gold' in d['cls'], d['cls']); shot(pg, '5-gold')
-    pg.evaluate("()=>{PCARD.go(%d);__plan=[['stove'],['loves','close']]}" % order.index('clothes')); pg.wait_for_timeout(500)
-    tap(pg, mic, 0); pg.wait_for_timeout(700); d = pg.evaluate(CARD); chk('D 違う語なら光らず、聞こえた文字が出る(点数なし)', 'gold' not in d['cls'] and d['ng'] == 'stove', (d['cls'], d['ng'])); shot(pg, '6-heard')
-    pg.evaluate("()=>{__ev.length=0}"); pg.wait_for_timeout(900); chk('D 違ったあと、先生がもう一度言う', bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']))
-    tap(pg, mic, 0); pg.wait_for_timeout(900); d = pg.evaluate(CARD); chk('D 同じ音の別のつづり(close)・2番目の候補でも光る', 'gold' in d['cls'], d['cls'])
+    say = lambda a, f=True: pg.evaluate("([a,f])=>__say(a,f)", [a, f])
+    def to(w): pg.evaluate("(i)=>PCARD.go(i)", order.index(w)); pg.wait_for_timeout(900)
+    to('beard'); chk('D めくったあとも、押さずにマイクが開く', pg.evaluate(CARD)['mic'] == 'live')
+    ok = say(['beard']); pg.wait_for_timeout(260); shot(pg, '3-right'); d = pg.evaluate(CARD)
+    chk('D 合っていたら、英単語が出て光る(マル秘は出ない)', ok and d['word'] and d['word']['t'] == 'beard' and d['word']['f'] >= 40 and 'win' in d['cls'] and d['tip'] is None and not d['mark'], d)
+    pg.wait_for_timeout(1300); d = pg.evaluate(CARD); chk('D 言えたあとも金の枠と英単語が残り、マイクはまた開く', 'gold' in d['cls'] and d['word'] and d['mic'] == 'live', d['cls'])
+    say(['hello']); pg.wait_for_timeout(700); d = pg.evaluate(CARD); chk('D 言えたカードは、ほかの話し声でヒントに戻らない', d['tip'] is None and d['word'], d['cls'])
+    to('clothes'); pg.evaluate("()=>{__ev.length=0}"); say(['stove']); pg.wait_for_timeout(300); d = pg.evaluate(CARD); shot(pg, '4-wrong')
+    chk('D 間違えたら、英単語とマル秘が出る(光らない・点数なし・ポイントの文字だけ黄色)', d['word'] and d['word']['t'] == 'clothes' and d['tip'] and d['tip']['t'] == 'マル秘' + K.TIP['clothes'][2] and 'gold' not in d['cls'] and d['mark'] and inside(d), d)
+    pg.wait_for_timeout(1000); chk('D 違ったあと、先生がもう一度言う', bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']))
+    pg.wait_for_timeout(900); ok = say(['loves', 'close']); pg.wait_for_timeout(300); d = pg.evaluate(CARD); chk('D 言い直して言えたら光り、マル秘は消える(同じ音の別のつづり close・2番目の候補でも)', ok and 'gold' in d['cls'] and d['tip'] is None and not d['mark'], d['cls'])
+    # めくる前の聞き取りの結果が、あとから届く
+    to('tooth'); pg.evaluate("(i)=>PCARD.go(i)", order.index('lizard')); pg.wait_for_timeout(200); pg.evaluate("()=>{__late(['tooth']);__late(['lizard'])}"); pg.wait_for_timeout(300); d = pg.evaluate(CARD)
+    chk('D 前のカードの聞き取りが遅れて届いても、次のカードには効かない', d['w'] == 'lizard' and d['word'] is None and d['tip'] is None and 'gold' not in d['cls'], d)
+    to('tooth'); d = pg.evaluate(CARD); chk('B 戻ってきたカードは、また絵と発音記号だけから', d['word'] is None and d['tip'] is None)
+    say(['two'], False); pg.wait_for_timeout(200); chk('D 途中の結果が違っていても、最後まで待つ', pg.evaluate(CARD)['tip'] is None); say(['tooth'], False); pg.wait_for_timeout(200); chk('D 途中の結果で合っていれば、すぐ出す', pg.evaluate(CARD)['word'] is not None)
+    ov = pg.evaluate(OVER); chk('D 先生の声・紙の音が鳴っているあいだ、マイクは一度も開いていない(重ねて開いたこともない)', ov['n'] == 0 and ov['au'] >= 12 and ov['rec'] >= 15 and ov['dup'] == 0, ov)
     J = lambda w, a: pg.evaluate("([w,a])=>PCARD.judge({w:w,h:w==='maze'?['maize']:[]},a)", [w, a])
     chk('D 判定: maze=maize / birdcage=bird cage / sea lion=sealion は言えた、person は son ではない', J('maze', ['Maize']) and J('birdcage', ['a bird cage']) and J('sea lion', ['sealion']) and not J('son', ['person']) and not J('dunes', ['dune']) and not J('fort', ['port']))
+    pg.wait_for_timeout(900); pg.evaluate("()=>document.getElementById('micFab').click()"); pg.wait_for_timeout(400); n0 = pg.evaluate("()=>__sr"); pg.wait_for_timeout(1500); d = pg.evaluate(CARD)
+    chk('D マイクの絵をタップすると閉じて、勝手には開かない', d['mic'] == 'idle' and pg.evaluate("()=>__sr") == n0, d['mic'])
+    pg.evaluate("()=>document.getElementById('micFab').click()"); pg.wait_for_timeout(500); chk('D もう一度タップすると開く', pg.evaluate(CARD)['mic'] == 'live')
     chk('E 開いて・めくって・聞いて・言っても、保存は1文字も変わらない', pg.evaluate(KEYS) == k0)
-    pg.evaluate("()=>[].filter.call(document.querySelectorAll('#pcard button'),function(b){return b.textContent==='とじる'})[0].click()"); chk('B とじる', pg.evaluate("()=>!document.getElementById('pcard')"))
+    pg.evaluate("()=>[].filter.call(document.querySelectorAll('#pcard button'),function(b){return b.textContent==='とじる'})[0].click()"); pg.wait_for_timeout(900); n0 = pg.evaluate("()=>__sr"); pg.wait_for_timeout(1200)
+    chk('B とじると、マイクも閉じて絵も消える', pg.evaluate("()=>!document.getElementById('pcard')&&!document.getElementById('micFab').classList.contains('on')&&!document.body.classList.contains('pcon')") and pg.evaluate("()=>__sr") == n0)
     chk('A JSのエラーなし', not ERR, ERR[:3]); ctx.close()
 
     # ---- C: 先生を選んだ人・2都市ぶん・全部集めた人 ----
     mem = {'doh': dict((w, 2) for w in WS), 'nbo': {'giraffe': 1, 'rhino': 1, 'nest': 0}, 'zzz': {'x': 1}}
-    ctx, pg, got = openp(mem, sel='f06'); pocket(pg); pg.wait_for_timeout(1300); d = pg.evaluate(CARD)
+    ctx, pg, got = openp(mem, sel='f06'); pocket(pg); pg.wait_for_timeout(1300); d = pg.evaluate(CARD); shot(pg, '5-cities')
     chk('B 都市ごとの札に、集めた数(ぜんぶ 17・ナイロビ 2・ドーハ 15)。いまいるドーハから開く', d['chips'] == ['ぜんぶ 17', 'ナイロビ 2', 'ドーハ 15'] and d['w'] == WS[0] and d['hd'] == '3 / 17まい', d)
-    tap(pg); pg.wait_for_timeout(500); chk('C 選んでいる先生(Sonia)の声で鳴る', got and all(x.startswith('f06-') for x in got), got[:4]); shot(pg, '7-cities')
+    tap(pg); pg.wait_for_timeout(500); chk('C 選んでいる先生(Sonia)の声で鳴る', got and all(x.startswith('f06-') for x in got), got[:4])
     ov = []
     for i in range(2, 17):
-        pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(120); d = pg.evaluate(CARD)
-        if not inside(d) or d['i'] != i: ov.append((d['w'], d))
+        pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(900); d0 = pg.evaluate(CARD); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(330); d = pg.evaluate(CARD)
+        if not inside(d) or not inside(d0) or d['i'] != i or not d['tip'] or d0['word']: ov.append((d['w'], d))
         if SHOTS and os.environ.get('SHOT64'): shot(pg, 'all-%02d-%s' % (i - 1, d['w']))
-    chk('F 390x844: 15枚とも、中身がカードからはみ出さず重ならない', not ov, ov[:2])
-    pg.evaluate("()=>document.querySelector('#pcard .ct button[data-c=nbo]').click()"); pg.wait_for_timeout(300); d = pg.evaluate(CARD); chk('B ナイロビだけにすると2枚(まだポイントは書いていない)', d['n'] == 2 and d['tip'] is None and inside(d), d); shot(pg, '8-nairobi')
+    chk('F 390x844: 15枚とも、間違えたときの英単語とマル秘まで、はみ出さず重ならない', not ov, ov[:2])
+    pg.evaluate("()=>document.querySelector('#pcard .ct button[data-c=nbo]').click()"); pg.wait_for_timeout(300); d = pg.evaluate(CARD); chk('B ナイロビだけにすると2枚(まだポイントは書いていない)', d['n'] == 2 and d['tip'] is None and inside(d), d)
     ctx.close()
 
     # ---- F: 小さい画面・大きい画面 ----
     for vp in ((360, 640), (412, 915)):
         ctx, pg, got = openp({'doh': dict((w, 1) for w in WS)}, vp=vp); pocket(pg); ov = []
         for i in range(15):
-            pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(80); d = pg.evaluate(CARD)
-            if not inside(d): ov.append((d['w'], d))
+            pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(750); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(280); d = pg.evaluate(CARD)
+            if not inside(d) or not d['tip']: ov.append((d['w'], d))
         print('NUM %dx%d カード %dx%d 絵 %d' % (vp + (d['card']['w'], d['card']['h'], d['im']['w'])))
         chk('F %dx%d: 15枚ともはみ出さない・画面の中' % vp, not ov and d['card']['top'] >= 0 and d['card']['b'] <= vp[1], ov[:1]); shot(pg, 'size-%d' % vp[0]); ctx.close()
 
     # ---- E: 声を出さないモード・カードがまだない人 ----
-    ctx, pg, got = openp({'doh': {'tooth': 1}}, silent=True); pocket(pg); d = pg.evaluate(CARD); tap(pg); pg.wait_for_timeout(700)
-    chk('E 声を出さないモードでは、言ってみるボタンが出ない・聞き取りを作らない(タップで聞くのはできる)', not d['mic'] and pg.evaluate("()=>__sr") == 0 and bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']), d); ctx.close()
-    ctx, pg, got = openp({}); pocket(pg); chk('B まだ1枚もない人には、カードを出さずルルの一言', pg.evaluate("()=>/カードは まだ ないよ/.test(document.getElementById('pcard').textContent)&&!document.querySelector('#pcard .pc')")); shot(pg, '9-empty'); ctx.close()
+    ctx, pg, got = openp({'doh': {'tooth': 1, 'maze': 1}}, silent=True); pocket(pg); d = pg.evaluate(CARD); shot(pg, '6-nomic')
+    chk('E 声を出さないモードでは、マイクを出さない・聞き取りを作らない・タップの案内が出る', d['mic'] is None and d['nt'] and 'タップ' in d['nt']['t'] and d['word'] is None, d)
+    tap(pg); pg.wait_for_timeout(1300); d = pg.evaluate(CARD); chk('E タップ1回目: 声のあとに英単語(マル秘はまだ)', d['word'] and d['tip'] is None and bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']), d)
+    tap(pg); pg.wait_for_timeout(1300); d = pg.evaluate(CARD); chk('E タップ2回目: 声のあとにマル秘', d['word'] and d['tip'] and inside(d), d); chk('E 聞き取りは0回', pg.evaluate("()=>__sr") == 0); ctx.close()
+    ctx, pg, got = openp({}); pocket(pg); chk('B まだ1枚もない人には、カードを出さずルルの一言', pg.evaluate("()=>/カードは まだ ないよ/.test(document.getElementById('pcard').textContent)&&!document.querySelector('#pcard .pc')")); ctx.close()
 
     # ---- 試作のページ(非公開のページと同じ1ファイル)があれば、それも見る ----
     demo = os.environ.get('DEMO_PAGE')
     if demo:
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2); pg = ctx.new_page(); ERR.clear(); pg.on('pageerror', lambda e: ERR.append(str(e)[:300]))
+        pg.add_init_script('window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;')
         pg.goto(BASE + demo); pg.wait_for_timeout(800); shot(pg, 'demo-1')
-        pg.touchscreen.tap(195, pg.evaluate("()=>{var r=document.getElementById('go').getBoundingClientRect();return r.top+20}")); pg.wait_for_timeout(700); d = pg.evaluate(CARD); chk('試作 15枚', d and d['n'] == 15 and inside(d), d); shot(pg, 'demo-2')
-        pg.evaluate("()=>document.querySelector('#pcard .mc').click()"); pg.wait_for_timeout(5600); d = pg.evaluate(CARD); chk('試作 マイクが使えない所でも光り方が見える', 'gold' in d['cls'], d['cls']); shot(pg, 'demo-3')
+        pg.evaluate("()=>document.getElementById('go').click()"); pg.wait_for_timeout(1200); d = pg.evaluate(CARD); chk('試作 15枚・最初は絵と発音記号だけ・マイクの絵', d and d['n'] == 15 and d['word'] is None and inside(d) and d['mic'] == 'live', d); shot(pg, 'demo-2')
+        pg.evaluate("()=>document.getElementById('sng').click()"); pg.wait_for_timeout(350); d = pg.evaluate(CARD); chk('試作 見本ボタン: 間違えたとき', d['word'] and d['tip'] and inside(d), d); shot(pg, 'demo-3'); pg.wait_for_timeout(2400)
+        pg.evaluate("()=>document.getElementById('sok').click()"); pg.wait_for_timeout(350); d = pg.evaluate(CARD); chk('試作 見本ボタン: 合っていたとき', 'gold' in d['cls'] and d['tip'] is None, d['cls'])
         chk('試作 JSのエラーなし', not ERR, ERR); ctx.close()
     br.close()
 print('NG件数', len(bad))

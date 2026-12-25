@@ -276,7 +276,7 @@ var PKMAP=(function(){
   m.addEventListener('click',function(){menu([])});ref.parentNode.insertBefore(m,ref)}catch(e){}}
  function init(){wrapSnd();sync();setInterval(sync,700);
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{sync()}catch(e){}return r}}}
- return {init:init,open:open,flight:flight,fly:FLY,legFly:legFly,viaFly:viaFly,VIA:VIA,legHow:legHow,LEG:LEG,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
+ return {init:init,open:open,flight:flight,fly:FLY,legFly:legFly,viaFly:viaFly,VIA:VIA,legHow:legHow,LEG:LEG,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},hold:function(on){wrapSnd();hold(on)},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
 })();
 try{window.PKMAP=PKMAP}catch(e){}   /* 水晶(crystal.js)・きっかけ帳(stalk.js)・恒常テストから呼ぶ(ページの部品は関数の中にあるので、窓に置く) */
 try{if(!window.__PKM_NOINIT)PKMAP.init()}catch(e){}   /* 世界マップのページ(world/)は、次の国への演出(legFly)だけに使う(🎒は出さない) */
