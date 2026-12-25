@@ -38,7 +38,7 @@ def hall(x, mix, sec):   # 広間のひびき(計算で作る)
 def save(name, x, kb):
     x = x / np.abs(x).max() * .84; p = os.path.join(OUT, name + '.mp3')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(R), '-ac', '1', '-i', '-', '-b:a', '%dk' % kb, p], input=(x * 32767).astype(np.int16).tobytes(), check=True); return round(len(x) / R, 2), os.path.getsize(p)
-SAGE = dict(three="My magic works three times. No more.", speak="Speak to the crystal. Tell it anything you like.", stroke="Now, stroke the crystal, gently.", letgo="Good. Now, let go.", last="Listen well. This is the last time.")
+SAGE = dict(three="My magic works three times. No more.", speak="Speak to the crystal. Tell it anything you like.", stroke="Now, stroke the crystal, gently.", letgo="Good. Now, let go.", last="Listen well. This is the last time.", weave="Keep stroking. Your voice is taking shape.", hear="I could not hear you. Speak once more.")
 ME = dict(
  intro=["Hello, I'm King. I live in Japan, and I love to travel.", "Right now, I'm flying around the world with my best friend, Lulu.", "I'm still learning English, so please speak slowly.", "But I want to talk with everyone I meet.", "It's really nice to meet you!"],
  oath=["This is my promise, Lulu.", "We will travel around the world together, and have fun every day.", "Let's see every village, hear every voice, and share every little treasure.", "Thank you for being here.", "Let's go!"],
