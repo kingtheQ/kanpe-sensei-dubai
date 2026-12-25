@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: ["test_deppins1225_ui", "OLD", "test_depclock1225_ui"]
+        t: ["test_deppins1225_ui", "test_depclock1225_ui"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
