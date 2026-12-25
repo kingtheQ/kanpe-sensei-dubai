@@ -240,7 +240,7 @@ def _school_spots():
         SPOTS[c[1]].append(S(c[0] + 'school', SCHOOL_XY[c[0]][0], SCHOOL_XY[c[0]][1], 'なし:英語スクール(店名なし)。寄り道(タスク208)', branch=SCHOOL_BR.get(c[0], c[7])))
 _school_spots()
 # 2026-12-25(キング「7都市も直す」): 空港の店・駅の丸(apt_*.py の *apt1)を到着側へ寄せたときに、まわりの札が重ならないように決めた向き。丸の場所・道・開き方は変えない
-SIDE_APT1225 = {'nycust': 'L', 'sgktv': 'R', 'sggarden': 'T', 'uinfo': 'L', 'umuseum': 'L', 'ucafe': 'R', 'hnlschool': 'L', 'lmetro': 'R'}
+SIDE_APT1225 = {'sgktv': 'R', 'sggarden': 'T', 'uinfo': 'L', 'umuseum': 'L', 'ucafe': 'R', 'hnlschool': 'L', 'lgate': 'R', 'lbag': 'L'}
 def _side_apt1225():
     hit = set()
     for ss in SPOTS.values():

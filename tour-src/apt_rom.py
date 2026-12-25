@@ -8,7 +8,7 @@ from apt_kit import Kit
 K = Kit('rom')
 
 PLACES = [
-    dict(id='romapt1', name='空港の店と電車', ico='🥐', side='arr', parent='minfo', x=24, y=65.6, anchor='フィウミチーノ空港',
+    dict(id='romapt1', name='空港の店と電車', ico='🥐', side='arr', parent='minfo', x=23.4, y=67, anchor='フィウミチーノ空港',
          # 2026-12-25 キング「7都市も直す」: 北の街はずれ(トレヴィの泉のとなり)から、到着ロビーとタクシー・空港電車の間へ。道は到着ロビーから
          tip=['パン屋・カフェ・直通電車', '空港のお店と、街への行き方'],
          v=['rom_x_apt_panella', 'rom_x_apt_vergnano', 'rom_x_apt_express']),

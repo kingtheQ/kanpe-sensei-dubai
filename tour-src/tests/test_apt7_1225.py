@@ -3,7 +3,7 @@
 使い方: python3 -B tour-src/tests/test_apt7_1225.py(先に python3 -B tour-src/build.py)
 キング:「7都市も直す」(ドーハの到着ホールと同じく、場面・順番・解放条件・進捗数・記録は変えない)
   A 置き場所 / B 場面と数 / C 開き方と記録 / D 道(海を通らない・ほかの丸の下を通らない・出発側を通らない)
-ロンドンだけは、この旅の到着がセントパンクラス駅で、中身がヒースロー空港の電車なので、西の空港(出発案内)の街側に置く。"""
+リスボンは、到着ロビーの観光案内所(larrinfo)も到着側に数える。ロンドンだけは、この旅の到着がセントパンクラス駅で、中身がヒースロー空港の電車なので、西の空港(出発案内)の街側に置く。"""
 import json, math, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True
@@ -22,7 +22,7 @@ T = {
  'アテネ': ('ATH', 'athens', 'athapt1', '空港の広場と電車', ['ath_x_apt_mastiha', 'ath_x_apt_exitone', 'ath_x_apt_rail'], (62, 56), 'ataxi'),
  'ロンドン': ('LON', 'london', 'lonapt1', '空港の電車と乗り継ぎ', ['lon_x_apt_trains', 'lon_x_apt_express', 'lon_x_apt_layover'], (50, 36), 'uwalk'),
  'ホノルル': ('HNL', 'honolulu', 'hnlapt1', '空港の店と電車', ['hnl_x_apt_market', 'hnl_x_apt_plate', 'hnl_x_apt_skyline'], (40, 27), 'hnlei'),
- 'リスボン': ('LIS', 'lisbon', 'lisapt1', '空港の店と電車', ['lis_x_apt_craft', 'lis_x_apt_pastry', 'lis_x_apt_metro'], (70, 40), 'lmetro')}
+ 'リスボン': ('LIS', 'lisbon', 'lisapt1', '空港の店と電車', ['lis_x_apt_craft', 'lis_x_apt_pastry', 'lis_x_apt_metro'], (70, 40), 'lbag')}
 COUNT = json.load(open(os.path.join(HERE, 'fixtures', 'apt7_1225.json')))
 def run(c):
     p = subprocess.run(['node', os.path.join(HERE, 'apt7_1225_harness.js'), ROOT, c[0], c[2]], capture_output=True, text=True, timeout=400)
@@ -43,7 +43,7 @@ for ja, (code, page, ID, name, V, was, parent) in T.items():
     if 'fail' in R: ok(False, ja + ' ページが動かない', R['fail']); continue
     ok(not R['click'] and not any(o['errs'] or o['err'] for o in R['rec'].values()), ja + ' 0 例外がない', R['click'])
     S = {s['id']: s for s in R['spots']}; H = S[ID]; far = lambda a: math.hypot(S[a]['X'] - H['X'], S[a]['Y'] - H['Y']); G = lambda *k: [x for x in S if S[x]['m'] in k]
-    ARR, DEP = G('arr'), G('dep'); near = sorted((round(far(x)), x) for x in S if x != ID)
+    ARR, DEP = G('arr') + (['larrinfo'] if ja == 'リスボン' else []), G('dep'); near = sorted((round(far(x)), x) for x in S if x != ID)
     # ---- A ----
     if ja == 'ロンドン':
         ok(near[0][1] == 'udboard' and all(H['X'] > S[x]['X'] - 25 and H['Y'] < S[x]['Y'] for x in DEP) and far('udboard') < far('uarr') / 3, ja + ' A1 西の空港のそばで、出発案内より街側(手前)', near[:4])

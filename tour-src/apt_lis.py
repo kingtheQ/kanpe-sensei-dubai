@@ -8,8 +8,8 @@ from apt_kit import Kit
 K = Kit('lis')
 
 PLACES = [
-    dict(id='lisapt1', name='空港の店と電車', ico='🥮', side='arr', parent='lmetro', x=42.8, y=47, anchor='リスボン空港',
-         # 2026-12-25 キング「7都市も直す」: 東の海の上から、地下鉄のすぐそばへ。道は前と同じく地下鉄から(海の上を通らない)
+    dict(id='lisapt1', name='空港の店と電車', ico='🥮', side='arr', parent='lbag', x=39.5, y=30, anchor='リスボン空港',
+         # 2026-12-25 キング「7都市も直す」: 東の海の上から、荷物受取と観光案内所(到着ロビー)のそばへ。道は荷物受取から(海の上を通らない)。地下鉄のそば(42.8,47)は、札がチェックインの丸を隠したのでやめた
          tip=['工芸品・お菓子・メトロ', '空港のお店と、街への行き方'],
          v=['lis_x_apt_craft', 'lis_x_apt_pastry', 'lis_x_apt_metro']),
     dict(id='lisapt2', name='ゲートの変更', ico='⏰', side='dep', parent='lgate', x=70, y=88, anchor='リスボン空港',

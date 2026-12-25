@@ -12,8 +12,8 @@ i = src.index('\nwith sync_playwright() as pw:'); exec(src[src.index('bad = []')
 exec(D[D.index('LAY = """'):D.index('def depday(')]); exec(D[D.index('def day(pg)'):D.index('def main():')])   # 重なりの測り方は test_dohhall1225_ui.py と同じ
 BEFORE = os.environ.get('APT7_BEFORE') == '1'
 # ページ: (コード, 時差, td, 丸, 写真で立つ所, 歩き始める所, 直す前の重なりの数 390px・412px)
-C = {'rome': ('FCO', 1, 13, 'romapt1', 'mbag', 'minfo', (0, 0)), 'newyork': ('JFK', -5, 19, 'nycapt1', 'nyimmig', 'nycust', (0, 0)), 'singapore': ('SIN', 8, 26, 'sinapt1', 'sgimm1', 'sgmrt', (0, 0)),
-     'athens': ('ATH', 2, 11, 'athapt1', 'aimmig', 'ataxi', (0, 0)), 'london': ('LON', 0, 16, 'lonapt1', 'uarr', 'uwalk', (0, 0)), 'honolulu': ('HNL', -10, 21, 'hnlapt1', 'hnform', 'hnlei', (0, 0)), 'lisbon': ('LIS', 0, 18, 'lisapt1', 'limmig', 'lmetro', (0, 0))}
+C = {'rome': ('FCO', 1, 13, 'romapt1', 'mbag', 'minfo', (0, 0)), 'newyork': ('JFK', -5, 19, 'nycapt1', 'nyimmig', 'nycust', (1, 0)), 'singapore': ('SIN', 8, 26, 'sinapt1', 'sgimm1', 'sgmrt', (52, 1)),
+     'athens': ('ATH', 2, 11, 'athapt1', 'aimmig', 'ataxi', (1, 1)), 'london': ('LON', 0, 16, 'lonapt1', 'uarr', 'uwalk', (99, 79)), 'honolulu': ('HNL', -10, 21, 'hnlapt1', 'hnform', 'hnlei', (223, 148)), 'lisbon': ('LIS', 0, 18, 'lisapt1', 'limmig', 'lbag', (95, 43))}
 def main():
   with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
