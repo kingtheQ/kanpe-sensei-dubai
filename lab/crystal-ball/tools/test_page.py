@@ -8,7 +8,8 @@ L = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = sys.argv[
 ng = 0
 def chk(ok, m, v=''):
     global ng; ng += not ok; print(('OK ' if ok else 'NG ') + m, v, flush=True)
-CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"
+PART = os.environ.get('PART', 'flow size speed').split()
+CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:"
 class Hd(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -40,7 +41,7 @@ def wait(f, s, ms=20000): f.wait_for_function("s=>__st.state()===s", arg=s, time
 def tap(g, f, i): f.locator('#b%d' % i).tap()
 def stat(f): return f.evaluate("(()=>{const m=a=>{a=a.slice().sort((x,y)=>x-y);return [a[a.length>>1],a[a.length*.95|0]].map(v=>+v.toFixed(2))};return {cost:m(__st.cost),gap:m(__st.gap),n:__st.cost.length,q:__st.q()}})()")
 def clear(f): f.evaluate('__st.cost.length=0,__st.gap.length=0')
-with sync_playwright() as p:
+def flow(p):
     b, g, f, cdp = go(p, 390, 844, 3); q = geo(f); chk(q['r'] * 2 / 390 > .9, '玉の直径が画面の幅の9割以上', round(q['r'] * 2, 1)); chk(abs(q['px'] * 3 - round(q['px'] * 3)) < 1e-6, '1ドットが画面の点の整数こ', q['px'] * 3)
     time.sleep(2.5); shot(g, '01-open'); clear(f); time.sleep(3); print('STAT 390x844 そのまま', stat(f))
     stroke(cdp, q, .5, lambda t: (-.7 + t * 2.4, .3 - t), hold=True); lit = f.evaluate('[__st.orb().la,__st.orb().lx,__st.orb().tx,__st.orb().ly,__st.orb().ty]'); chk(lit[0] > .6 and abs(lit[1] - lit[2]) < .25 and abs(lit[3] - lit[4]) < .25, '光が指についてくる', [round(v, 2) for v in lit]); shot(g, '02-touch-before-start'); tc(cdp, 'touchEnd')
@@ -69,9 +70,13 @@ with sync_playwright() as p:
         tc(cdp, 'touchEnd'); wait(f, 'voice'); wait(f, 'after', 30000)
     again(False); again(True); chk(f.evaluate('__st.orb().magic') == 0 and '作り直す' not in f.locator('#bt').inner_text(), '3回で終わり(作り直すが出ない)'); time.sleep(.4); shot(g, '19-end')
     tap(g, f, 0); chk(st(f) == 'stroke', '3回のあとも、撫でて聞くのは何度でも'); chk(not g.errs, 'エラー0', g.errs[:3]); chk(len(g.reqs) == 2, '外への通信0(枠とこの1ページだけ)', len(g.reqs)); b.close()
+def size(p):
     for w, h, d, nm in ((360, 640, 3, 'small'), (412, 915, 2.625, 'android'), (390, 640, 3, 'short'), (1280, 760, 1, 'pc')):
         b, g, f, cdp = go(p, w, h, d); q = geo(f); time.sleep(1); shot(g, '30-' + nm); r = f.evaluate("(()=>{const a=document.getElementById('win').getBoundingClientRect();return [a.top,a.bottom,document.documentElement.scrollWidth]})()")
         chk(q['y'] + q['r'] <= r[0] + 1 and q['y'] - q['r'] >= 0 and r[1] <= h and r[2] <= w, '%dx%d 玉が枠に かくれない' % (w, h), [round(q['y'] - q['r']), round(q['y'] + q['r']), round(r[0])]); chk(not g.errs, 'エラー0', g.errs[:2]); b.close()
+def speed(p):
     for rate in (1, 4, 6):   # 遅いスマホのまね(計算を rate 倍おそくする)
         b, g, f, cdp = go(p, 412, 915, 2.625); cdp.send('Emulation.setCPUThrottlingRate', dict(rate=rate)); time.sleep(2.5); q = geo(f); clear(f); stroke(cdp, q, 4, circ(.55, 6)); print('STAT 計算%d倍おそい 412x915 撫でる' % rate, stat(f), flush=True); b.close()
+with sync_playwright() as p:
+    for k in PART: dict(flow=flow, size=size, speed=speed)[k](p)
 print('失敗', ng); sys.exit(ng > 0)
