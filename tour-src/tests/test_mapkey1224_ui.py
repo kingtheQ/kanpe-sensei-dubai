@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB)); toMap(pg); k = ev(pg, K3)
     chk('U1a 着いた直後: 入国審査だけ開き、街・寄り道・出発は鍵', k['dimmig'] == 'open' and all(k[i] == 'lock' for i in ('csouq', 'crest', 'dcounter', 'dohapt1', 'dohschool')), k); looks(pg, 'U6 着いた直後'); pg.wait_for_timeout(800); shot(pg, '1-doha-landed'); ctx.close()
     ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB + ARR)); toMap(pg); k = ev(pg, K3); looks(pg, 'U6 到着完了'); pg.wait_for_timeout(800); shot(pg, '2-doha-town-open')
-    chk('U1b 到着を終えると、その日のうちに街が全部開く(鍵は、次の朝の朝食と出発だけ)', all(k[i] == 'open' for i in ('csouq', 'crest', 'ccorn', 'calley', 'chotel', 'dsim', 'dride', 'dohapt1', 'dohschool')) and k['dimmig'] == k['dbag'] == 'fin' and k['cbreak'] == k['dcounter'] == 'lock', k)
+    chk('U1b 到着を終えると、その日のうちに街が全部開く(鍵は出発だけ。朝食は、ホテルの中の画面で次の朝から=2026-12-25)', all(k[i] == 'open' for i in ('csouq', 'crest', 'ccorn', 'calley', 'chotel', 'dsim', 'dride', 'dohapt1', 'dohschool')) and k['dimmig'] == k['dbag'] == 'fin' and k['dcounter'] == 'lock' and 'cbreak' not in k and ev(pg, "[TRIP.lockedPlace('cbreak'),HOTEL1225.rows('chotel').map(function(r){return r.lock})]") == [True, ['', 'after', 'day', 'after']], k)
     chk('U1c 🌙/☀ のボタンは無い・横にはみ出さない', pg.evaluate(NOBTN) and chip() == [True, True], chip())
     # U5 グレーを押す
     pos = ev(pg, "OM198.st.pos"); pg.evaluate("(function(){window.__say=[]})()"); ev(pg, "(function(){var o=say;say=function(t){window.__say.push(t);return o.apply(this,arguments)}})()")
@@ -106,7 +106,7 @@ with sync_playwright() as pw:
         if ans == 'stay': shot(pg, '4-doha-stay-or-go')
         pg.click('.trip-ask [data-k=%s]' % ans); pg.wait_for_timeout(700)
         if ans == 'stay':
-            toMap(pg); k = ev(pg, K3); chk('U2b もう1日いる: 街はそのまま開いていて、朝食の場所も開く・出発も選べる', all(k[i] == 'open' for i in ('csouq', 'crest', 'cbreak', 'dcounter')), k)
+            toMap(pg); k = ev(pg, K3); chk('U2b もう1日いる: 街はそのまま開いていて、ホテルの中の朝食も開く・出発も選べる', all(k[i] == 'open' for i in ('csouq', 'crest', 'chotel', 'dcounter')) and ev(pg, "[TRIP.lockedPlace('cbreak'),HOTEL1225.rows('chotel')[2].lock]") == [False, ''], k)
         else:
             t = pg.evaluate(OVT) or ''
             for _ in range(8):   # ルルの一言 → 次の国からの手紙(封筒→手紙) → 出発の場所へ

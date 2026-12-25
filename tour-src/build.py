@@ -1944,6 +1944,10 @@ def apt_patch(o, page, modes_of):
           "var d0=DLG[P.v[0]]||{};P.hub=true;P.hubMap=1;P.hubBg=d0.bg||'room';P.hubHero='blue';P.hubEn=g.en;P.hubMsg=P.name;P.hub1220=1;P.menu=[[g.main,P.v[0]],[g.ev,g.v[0]]]});"
           "var eh0=enterHub;enterHub=function(pl){if(pl&&pl.hub1220){try{pl.menu[0][1]=pickV(pl)}catch(e){}}return eh0.apply(this,arguments)}})();"
           % (J(pl), J(am), J(apt_data.art_mix(code[0])), apt_data.CITY_JA[code[0]], J(apt_data.merges(code[0]))))
+    hall = apt_data.hall(code[0])
+    if hall:   # 2026-12-25 キング: ドーハの到着ホールは、入ると▶で3つ(カラクの店・SIMのブース・メトロの駅)から選ぶ
+        js += "\n" + _rd('hall1225.js').replace('/*HALL1225*/null', J(hall))
+        o = rep(o, "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);", "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);if(typeof HALL1225!=='undefined'&&HALL1225&&HALL1225.is(plh))first=HALL1225.first(plh);")
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
     modes_of = dict(modes_of)
@@ -1951,10 +1955,21 @@ def onemap_patch(o, page, modes_of):
     o = apt_patch(o, page, modes_of)
     mo = dict((k, [p['id'] for p in v if 'x' in p]) for k, v in modes_of.items())
     cfg = onemap_data.config(page, mo)
+    if cfg['maps'] and any(m.get('inh') for m in cfg['maps']):   # 2026-12-25: ホテルの丸は、場面へ直接入らず、ホテルの中を選ぶ画面へ(hotel1225.js)
+        o = rep(o, "if(pl.hub){if(typeof STALK!=='undefined'&&STALK.place(pl))return;enterHub(pl);return}", "if(pl.hin&&typeof HOTEL1225!=='undefined'&&HOTEL1225){enterHub(pl);return}if(pl.hub){if(typeof STALK!=='undefined'&&STALK.place(pl))return;enterHub(pl);return}")
+        o = rep(o, "plh=G.scene&&G.scene.pl;\n", "plh=G.scene&&G.scene.pl;\n if(typeof HOTEL1225!=='undefined'&&HOTEL1225&&HOTEL1225.menu(plh))return;\n")
     js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))
     js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
+    js += "\n" + hotel1225_js(page, modes_of)   # 2026-12-25: ホテルの中を選ぶ画面(同じホテルの中の場所を、地図では1つにまとめる)
     js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
+def hotel1225_js(page, modes_of):
+    """2026-12-25(キング実機指摘): 地図で離れていたホテルの中の場所を、ホテルの丸から選ぶ。その都市に該当する場所がなければ空"""
+    import hotel1225_data as h
+    if page not in h.HOTELS: return ''
+    h.check(page, dict((p['id'], p['v']) for v in modes_of.values() for p in v))
+    d = {'h': h.HOTELS[page], 't': h.TEXT}
+    return _rd('hotel1225.js').replace('/*HOTEL1225*/null', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
 def pocketmap_js():
     # 陸の形は 世界マップ(world/index.html・手書き)の LAND をそのまま使う(1か所の正本)
     _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()

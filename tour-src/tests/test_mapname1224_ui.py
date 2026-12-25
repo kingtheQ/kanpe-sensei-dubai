@@ -9,7 +9,7 @@ exec(compile(src[src.index('import os, re'):src.index('srv, base = serve()')], '
 C = {'DOH': ('doha', 'ドーハ'), 'RVN': ('rovaniemi', 'ロヴァニエミ'), 'ATH': ('athens', 'アテネ'), 'FCO': ('rome', 'ローマ'), 'ZRH': ('zurich', 'チューリッヒ'), 'FRA': ('frankfurt', 'フランクフルト'), 'LON': ('london', 'ロンドン'),
      'LIS': ('lisbon', 'リスボン'), 'JFK': ('newyork', 'ニューヨーク'), 'HNL': ('honolulu', 'ホノルル'), 'SYD': ('sydney', 'シドニー'), 'SIN': ('singapore', 'シンガポール'), 'BKK': ('bangkok', 'バンコク')}
 JP = dict({k: v[1] for k, v in C.items()}, NBO='ナイロビ', HND='羽田'); WID.update({k: v[0] for k, v in C.items()}); WID.update(NBO='nairobi', HND='haneda')
-NAMES = {'DOH': ('dohapt1', '空港の店と駅'), 'RVN': ('rvnapt1', '到着ロビーとバス'), 'FRA': ('fraapt1', '空港の駅とホール'), 'SYD': ('sydapt1', '空港の店と電車'), 'BKK': ('bkkapt1', '空港の屋台と案内')}
+NAMES = {'DOH': ('dohapt1', '空港の到着ホール'), 'RVN': ('rvnapt1', '到着ロビーとバス'), 'FRA': ('fraapt1', '空港の駅とホール'), 'SYD': ('sydapt1', '空港の店と電車'), 'BKK': ('bkkapt1', '空港の屋台と案内')}
 LOOK = """()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()});var p=document.getElementById('omny'),m=document.getElementById('map').getBoundingClientRect(),h=document.querySelector('#mapView .mapbar h1').textContent;
  var on=!!p&&!p.hidden&&p.offsetWidth>0,r=on?p.getBoundingClientRect():null,hit=0,lab=0,w=document.getElementById('omwx').getBoundingClientRect();
  function ov(a,b){return Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top))}
