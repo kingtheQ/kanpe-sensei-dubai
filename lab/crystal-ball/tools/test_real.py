@@ -55,7 +55,7 @@ def main(p):
     wait(g, 'voice', 400000); time.sleep(1.5); shot(g, 'r07-voice'); mx = 0
     for _ in range(25): time.sleep(.1); mx = max(mx, g.evaluate('__st.orb().voice'))
     chk(mx > .3, '自分の声に合わせて玉が動く', round(mx, 2)); wait(g, 'after', 400000); shot(g, 'r08-after'); j = g.evaluate("(()=>{const j=__st.real.job();return {en:j.en,ja:j.ja,n:j.parts.length,sec:j.sec,m:j.m,d:j.parts.map(p=>+p.sec.toFixed(1)),ms:j.parts.map(p=>Math.round(p.ms))}})()"); print('STAT', json.dumps(j, ensure_ascii=False)); chk(j['n'] == len(j['en']) == 4, '4文とも声になる'); chk(j['m'].get('stall') == 0, '鳴りはじめたら 途中で止まらない', j['m'].get('stall'))
-    chk(mode('ok') - n0 == 1, '送るのは1回だけ'); tap(g, 2); time.sleep(.3); shot(g, 'r09-info'); chk('ジュン' in g.locator('.scr').inner_text(), '聞き取った日本語と時間が見える'); tap(g, 1); chk(st(g) == 'after', 'もどる')
+    chk(mode('ok') - n0 == 1, '送るのは1回だけ'); tap(g, 2); time.sleep(.3); shot(g, 'r09-info'); chk('ソラ' in g.locator('.scr').inner_text(), '聞き取った日本語と時間が見える'); tap(g, 1); chk(st(g) == 'after', 'もどる')
     n1 = mode('ok'); tap(g, 0); wait(g, 'stroke'); pet(g, d); wait(g, 'voice'); wait(g, 'after', 60000); chk(mode('ok') == n1, 'もういちど撫でても、送らない')
     dump('got-wav', open('/tmp/got.wav', 'rb').read()) if REAL else None
     if REAL: dump('voice-f32', base64.b64decode(g.evaluate("(()=>{const j=__st.real.job();const x=MVCORE.concat(j.parts.flatMap(p=>[p.pcm,new Float32Array(6000)])),y=new Int16Array(x.length);for(let i=0;i<x.length;i++)y[i]=Math.max(-1,Math.min(1,x[i]))*32767;let s='';const u=new Uint8Array(y.buffer);for(let i=0;i<u.length;i+=24576)s+=btoa(String.fromCharCode.apply(null,u.subarray(i,i+24576)));return s})()")))
