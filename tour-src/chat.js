@@ -141,7 +141,7 @@ function frLetters(){
  if(frCur)return;var u=frUI();frCur={k:'L',c:''};frClear();frStopRec();u.rep.hidden=true;u.chips.innerHTML='';u.ck.textContent=frTime(Date.now());u.pan.hidden=false;u.btn.hidden=true;u.lt.hidden=true;LT.render(u,frAvatar)}
 function frOpen(it){
  var u=frUI(),d=FRD.f[it.c];frCur=it;frClear();u.list.innerHTML='';u.rep.hidden=true;u.chips.innerHTML='';FR.mode='';u.ck.textContent=frTime(Date.now());
- u.av.style.backgroundImage=frAvatar(it.c);u.nm.textContent=d.name;u.pan.hidden=false;u.btn.hidden=true;
+ u.av.hidden=false;u.av.style.backgroundImage=frAvatar(it.c);u.nm.textContent=d.name;u.pan.hidden=false;u.btn.hidden=true;
  u.row.hidden=!frMicOK();u.lt.hidden=!(window.LT&&LT.has());   /* タスク148: 無声のときはマイクを出さない。タスク191: マイクが使えない環境・拒否されたあとも同じ(候補だけで続く) */
  if(it.k==='C'){
   FRS.read[it.c]=1;if(!it.again&&!FRS.at[it.c])FRS.at[it.c]=Date.now();frSave();

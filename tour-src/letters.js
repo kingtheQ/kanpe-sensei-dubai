@@ -125,12 +125,12 @@ LT.render=function(u,avatar){
   [['i','✉'],['b',f.name||''],['u',r.read?'':'●']].forEach(function(x){var e=document.createElement(x[0]);e.textContent=x[1];d.appendChild(e)});d.addEventListener('click',function(){open(r)});list.appendChild(d)}
  function open(r){
   ltNote(r);list.innerHTML='';r.read=1;ltSave();try{FR.btn(1)}catch(e){}
-  u.av.style.backgroundImage=avatar(r.c);u.nm.textContent=(FRD.f[r.c]||{}).name||'';
+  u.av.hidden=false;u.av.style.backgroundImage=avatar(r.c);u.nm.textContent=(FRD.f[r.c]||{}).name||'';
   var bar=document.createElement('div');bar.className='ltbar';
   function bt(t,l,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',l);b.addEventListener('click',fn);bar.appendChild(b)}
   bt('🔊','Listen',function(){ltSpeak(r)});bt('✉','Letters',function(){u.av.style.backgroundImage='none';LT.render(u,avatar)});
   list.appendChild(bar);var pp=ltPaper(r);list.appendChild(pp);TRIP.paperFit(pp);list.scrollTop=0}
- u.av.style.backgroundImage='none';
+ u.av.hidden=true;u.av.style.backgroundImage='none';
  rs.forEach(row)};
 /* ---- つなぎ: 絵(フロントの場面はホテルの絵を借りる)・地図に戻ったとき ---- */
 var __ltAI=artIdFor;artIdFor=function(S){
