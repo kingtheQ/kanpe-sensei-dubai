@@ -3484,3 +3484,7 @@ import ownvoice_page
 os.makedirs(os.path.join(ROOT, 'ownvoice'), exist_ok=True)
 open(os.path.join(ROOT, 'ownvoice', 'index.html'), 'w', encoding='utf-8').write(ownvoice_page.html(_rd('ownvoice.js')))
 print('ownvoice page -> ownvoice/index.html')
+
+# ---------- 2026-12-25: ネットにつながらないときの1枚(sw.js)。ゲームの中身はためない。全ページが出来たあとで、登録の1行を入れる ----------
+import offline1225_build
+offline1225_build.build()
