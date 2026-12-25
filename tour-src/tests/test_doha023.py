@@ -82,6 +82,22 @@ def main():
                 page.wait_for_timeout(120)
             raise SystemExit('timeout: ' + json.dumps(st, ensure_ascii=False))
 
+        def open_hotel(pid, vid):
+            """2026-12-25: ホテルと食堂は地図で1つの「ホテル」。丸 → ホテルの中を選ぶ画面 → その場面の行。途中で出来事や友達が出たら、それも通す。
+            この試験は旅の日を進めずに全部の場面を通す(前も鍵を見ずに食堂へ入っていた)ので、選ぶ画面だけ鍵を外して作り直す(鍵そのものは test_hotel1225 で見る)"""
+            t0 = time.time(); last = 0
+            page.evaluate("()=>{if(window.__T.G.view!=='map')OM198.showMap()}")
+            while time.time() - t0 < 120:
+                st = page.evaluate("()=>({map:window.__T.G.view==='map'&&!OM198.st.walking,menu:!!document.querySelector('.hot1225'),vid:(window.__T.G.scene||{}).vid||''})")
+                if st['menu']:
+                    page.evaluate("""a=>{var h=HOTEL1225.IN[a[0]]||a[0],c=window.__CHK;window.__CHK=1;try{HOTEL1225.menu(window.__T.PBY[h])}finally{window.__CHK=c}
+                      var b=[].slice.call(document.querySelectorAll('.hot1225 [data-hv="'+a[1]+'"]')).pop();if(!b)throw new Error('ホテルの画面に行がない '+a[1]);b.click()}""", [pid, vid])
+                    return
+                if st['map'] and time.time() - last > 1.5: last = time.time(); page.evaluate("id=>window.__T.onNode(id)", pid)
+                elif not st['map'] and st['vid']: out['order'] += list(dict.fromkeys(x[0] for x in wait_map() if x[0]))
+                page.wait_for_timeout(150)
+            raise SystemExit('ホテルの画面が開かない: ' + json.dumps(st, ensure_ascii=False))
+
         for m in ['arr', 'city', 'dep']:
             page.evaluate("m=>window.__T.setMode(m)", m); page.wait_for_timeout(300)
             if SHOTS: page.screenshot(path=os.path.join(SHOTS, 'map_%s.png' % m))
@@ -93,8 +109,10 @@ def main():
                         out['order'] += [x[0] for x in wait_map() if x[0]]
                         label = [mm[0] for mm in p['menu'] if mm[1] == vid][0]
                         page.evaluate("""l=>{var b=[].slice.call(document.querySelectorAll('#panel button'));for(var i=0;i<b.length;i++)if(b[i].textContent.indexOf(l)>=0){b[i].click();return}}""", label)
+                    elif page.evaluate("id=>!!(window.HOTEL1225&&(HOTEL1225.IN[id]||HOTEL1225.data.h[id]))", p['id']):
+                        open_hotel(p['id'], vid)
                     else:
-                        page.evaluate("id=>window.__T.onNode(id)", p['id'])
+                        page.evaluate("id=>{if(window.__T.G.view!=='map')OM198.showMap();window.__T.onNode(id)}", p['id'])
                     page.wait_for_timeout(300)
                     if SHOTS and k == 0:
                         page.wait_for_timeout(700); page.screenshot(path=os.path.join(SHOTS, 'scene_%s.png' % vid))
@@ -124,6 +142,8 @@ def main():
     print('seen doh_* :', len(out['seen_new']))
     print('order:', ' '.join(dict.fromkeys(out['order'])))
     json.dump(out, open('/tmp/doha023_result.json', 'w'), ensure_ascii=False, indent=1)
+    miss = [v for v in ('doh_city_h1', 'doh_city_h2', 'doh_city_h3', 'doh_city_h4') if v not in out['seen_new']]
+    if miss: raise SystemExit('ホテルの場面が通っていない: ' + ' '.join(miss))   # 2026-12-25: 地図で1つにまとめても、4場面とも通る
     if not (out.get('world') or {}).get('cleared', {}).get('doha') or 'doh_dep_plane' not in out['seen_new']: raise SystemExit('機内のあと、ドーハの印か遊んだ記録が残っていない')
 
 
