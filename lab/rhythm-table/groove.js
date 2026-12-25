@@ -20,7 +20,7 @@ var GROOVE=(function(){
   +'.rt-stage .lu.hop{transform:translateY(-6%)}.rt-stage .ki.hop{transform:translateY(-6%)}.rt-stage .te.hop{transform:translateY(-2%)}.rt-stage .ki.yay{animation:rtyay .7s steps(4) 1}.rt-stage .flip img{transform:scaleX(-1)}'
   +'.gv-who .w{padding:0 .16em;border-radius:5px}.gv-who .w.on{background:#ffc400;color:#a83200}.gv-r.head .gv-m:not(.h){visibility:hidden}'
   +'.gv-mv{transition:left .54s steps(8),bottom .54s steps(8),transform .07s steps(2)!important}'
-  +'.gv-m.j{padding:0 5px}.gv-m.j b{display:inline-block;position:relative;width:.2em;height:1em;vertical-align:baseline}.gv-m.j b:after{content:"";position:absolute;left:-.42em;right:-.42em;bottom:-.24em;height:.2em;border:solid currentColor;border-width:0 3px 3px}'   /* つながる音: 2語の下に、つなぎの印 */
+  +'.gv-m.j{padding:0 5px}.gv-m.j b{display:inline-block;position:relative;width:.22em;height:0;line-height:0;vertical-align:baseline}.gv-m.j b:after{content:"";position:absolute;left:-.4em;right:-.4em;top:.1em;height:.14em;border:solid currentColor;border-width:0 3px 3px}'   /* つながる音: 2語の下に、つなぎの印 */
   +'.gv-card.four.two .gv-m .d{height:34px}.gv-card.four.two .gv-m.s i{width:30px;height:30px}.gv-card.four.two .gv-m.k i{width:10px;height:10px}.gv-card.four.two .gv-m span{font-size:29px}.gv-card.four.two .gv-m.k span{font-size:18px}'
   +'.gv-pl{position:absolute;left:100%;top:0;width:100%;height:100%;overflow:hidden}.gv-pl.mv{transition:left .5s steps(8)}.gv-pl.in{left:0}.gv-wd{position:absolute;transition:left .32s steps(6)}.rt-stage .gv-wd img{position:absolute;width:100%;height:auto}.rt-stage .gv-wd .pr{visibility:hidden}.rt-stage .gv-wd .pr.on{visibility:visible}'
   +'.gv-load{margin:auto;font:800 20px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;color:#f4f1e8}'

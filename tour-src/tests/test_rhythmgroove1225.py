@@ -75,7 +75,7 @@ with sync_playwright() as pw:
         begin(p, k); tx = ''
         for name, t in AT[k]:
             go(p, t); s = st(p); f = fit(p); tx += p.inner_text('#panel') + '\n'; on = p.evaluate("()=>[].map.call(document.querySelectorAll('.gv-m.on span,.gv-who .w.on'),function(x){return x.textContent})")
-            if k not in ('safari', 'market') or name == '始まり': shot(p, '%s-%s' % (k, name))
+            if k not in ('safari', 'market') or name in ('始まり', 'つなぎ'): shot(p, '%s-%s' % (k, name))
             chk('D 390 %s %s: はみ出し・重なりなし・いまの字が光る' % (k, name), not f and len(on) == 1, (f, on))
             if 'キング' in name or name in ('みんな', '2周め', '最後'): chk('B %s %s: キングの番の印が出る' % (k, name), s['me'] and p.evaluate("()=>document.querySelector('.rt-stage .mk').classList.contains('on')"))
             if k == 'mix':
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
             if k in ('safari', 'market'):
                 v = p.evaluate("()=>{var w=document.querySelector('.gv-pl'),s=document.querySelector('.stage').getBoundingClientRect(),x=w.getBoundingClientRect();return {in:w.classList.contains('in'),pr:[].map.call(w.querySelectorAll('.pr.on'),function(e){return e.getAttribute('src').split('-').pop()}),gap:[].filter.call(document.querySelectorAll('.gv-wd img'),function(e){return !e.classList.contains('pr')}).map(function(e){var r=e.getBoundingClientRect();return r.top<=s.top+1&&r.bottom>=s.bottom-1})[0]}}"); lion = '左' in name[:4] or 'ライオン' in name
                 chk('B %s %s: 場所・動物・走る' % (k, name), v['in'] == (name != '始まり') and v['gap'] and (k == 'market' or name in ('キング左左右',) or (v['pr'] == (['lion.png'] if lion else ['rhino.png'] if name in ('ルル右', '歌サイ') else []) and s['run'] == (name in ('キング走る', 'みんな', '最後')))), (v, s['run']))
-            if k in ('safari', 'market') and name != '始まり' and SHOT: p.wait_for_timeout(650); shot(p, '%s-%s' % (k, name))   # 場面が動き終わった絵
+            if k in ('safari', 'market') and name not in ('始まり', 'つなぎ') and SHOT: p.wait_for_timeout(650); shot(p, '%s-%s' % (k, name))   # 場面が動き終わった絵
             if k in TRIO and name == 'つなぎ': chk('B %s つなぎ: 4行の頭の単語だけが見える' % k, p.evaluate("()=>[].filter.call(document.querySelectorAll('.gv-m'),function(m){return getComputedStyle(m).visibility==='visible'}).map(function(m){return m.textContent.trim()})") == {'mix': ['That', 'Then', 'Thank', 'Flight'], 'safari': ['Look,', 'Left,', 'Right,', 'Run,'], 'market': ['Can I,', 'Is it,', 'Got it,', 'Love it,']}[k])
         sz = p.evaluate("()=>{var a=[],b=[];document.querySelectorAll('.gv-m').forEach(function(m){(m.classList.contains('s')?a:b).push(m.querySelector('i').offsetWidth)});return [Math.min.apply(0,a),b.length?Math.max.apply(0,b):1]}"); chk('D %s: 強い印は弱い印の2.5倍より大きい' % k, sz[0] >= 2.5 * sz[1], sz)
         h0 = st(p); b0 = p.evaluate("(t)=>GROOVE_DATA[t].beats.map(function(b){return b[0]})", k); p.wait_for_function("(b)=>{var t=GROOVE.cur().state().t;return b.some(function(x){return t>=x&&t<x+.05})}", arg=b0, polling=10, timeout=5000) if b0[-1] > h0['t'] else None
