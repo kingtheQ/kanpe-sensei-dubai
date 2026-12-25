@@ -140,7 +140,7 @@ with sync_playwright() as pw:
     # ---- B・C・D: 6枚だけ集めた人(先生は未選択=ルル) ----
     have = ['tooth', 'lizard', 'beard', 'clothes', 'birdcage', 'thermometer']
     mem = {'doh': dict((w, 1 if w in have else 0) for w in WS)}
-    ctx, pg, got = openp(mem); k0 = pg.evaluate(KEYS)
+    ctx, pg, got = openp(mem); pg.evaluate("()=>localStorage.removeItem('kd_snd')"); k0 = pg.evaluate(KEYS)   # 紙の音も確かめるので、音は出す設定で
     pg.evaluate("()=>document.querySelector('#mapPocket,#crysPocket,#stalkPocket').click()"); pg.wait_for_timeout(300)
     bt = pg.evaluate("()=>[].map.call(document.querySelectorAll('#pkmOv button'),function(x){return x.textContent})")
     chk('B ポケットの中に「集めたカード」', any('集めたカード' in x for x in bt), bt); shot(pg, '1-pocket')
@@ -222,7 +222,8 @@ with sync_playwright() as pw:
     for vp in ((360, 640), (412, 915)):
         ctx, pg, got = openp({'doh': dict((w, 1) for w in WS)}, vp=vp); pocket(pg); ov = []
         for i in range(15):
-            pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(750); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(280); d = pg.evaluate(CARD)
+            pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(750); dg = pg.evaluate("()=>{var a=__act,t=performance.now(),v=[t,a&&a.dead,!!(a&&a.onresult),__on.slice(-3)];v.push(__say(['zzz']));return v}"); pg.wait_for_timeout(280); d = pg.evaluate(CARD)
+            if i == 0: print('NUM 最初の1枚', dg)
             if not inside(d) or not d['tip']: ov.append((d['w'], d))
         print('NUM %dx%d カード %dx%d 絵 %d' % (vp + (d['card']['w'], d['card']['h'], d['im']['w'])))
         chk('F %dx%d: 15枚ともはみ出さない・画面の中' % vp, not ov and d['card']['top'] >= 0 and d['card']['b'] <= vp[1], ov[:1]); shot(pg, 'size-%d' % vp[0]); ctx.close()
