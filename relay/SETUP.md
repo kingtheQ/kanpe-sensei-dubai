@@ -130,8 +130,8 @@ Worker の画面に出る `https://kanpe-speech-relay.○○.workers.dev` が中
 
 # AIの返事・手紙の知らせ：`POST /report` の追加　確認日：2026-12-25
 
-**まだ Cloudflare には反映していません。** 反映するときの順番です。
-1. D1 のデータベースを1つ作り(名前の案 `kanpe-ai-reports`)、`reports.sql` をそのまま流す。
+反映の順番です。**1 は 2026-12-25 にすみ、2〜4 はこれから**です。
+1. D1 のデータベース `kanpe-ai-reports` を作り、`reports.sql` をそのまま流す(すみ。書く・読む・消すを試し、試しの行は消した)。
 2. Worker に D1 を結びつける。名前は `REPORTS`。
 3. Worker の Cron に `20 18 * * *` を足す(日本の 3:20。60日をすぎた知らせを消す)。
 4. `worker.js` を出し直す(下の「コードを出し直す」)。
