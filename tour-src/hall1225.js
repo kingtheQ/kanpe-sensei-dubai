@@ -14,5 +14,5 @@ var HALL1225=(function(){
  function first(){var v=pickV(P),i;for(i=0;i<D.rows.length;i++)if(D.rows[i][1].indexOf(v)>=0)return i;return 0}
  P.hub=true;P.hubMap=1;P.hubBg=(DLG[D.art]||{}).bg||'room';P.hubHero='blue';P.hubEn=D.ask;P.hubMsg=P.name;P.menu=menu();
  var eh=enterHub;enterHub=function(pl){if(is(pl))pl.menu=menu();return eh.apply(this,arguments)};
- var af=artIdFor;artIdFor=function(S){if(S&&S.hub&&is(S.pl))return artIdFor({vid:D.art,pl:S.pl});return af(S)};   /* 画面の絵 = 到着ホール(SIMのブースの場面の絵) */
+ var af=artIdFor;artIdFor=function(S){if(S&&S.hub&&is(S.pl))return artIdFor({vid:D.art,pl:S.pl});return af(S)};   /* 画面の絵 = 天井と床の広いメトロの入口の絵(Ooredoo の看板の絵は、となりの丸の店に見えるので使わない) */
  return {is:is,first:first,menu:menu,data:D}})();
