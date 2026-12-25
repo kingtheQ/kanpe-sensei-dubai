@@ -140,20 +140,23 @@ chk('6 反対方向に乗ったと気づいてたずねる場面', 'wrong direct
 
 # ---- 7 地図 ----
 sp = onemap_data.SPOTS['frankfurt']; byid = dict((s['id'], s) for s in sp); order = [s['id'] for s in sp]
-chk('7 寄り道6か所(8場面)は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWP))
-chk('7 寄り道の親は必須の場所(寄り道の寄り道にしない)', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWP))
+# 2026-12-25(キング): ホテルの中の場所は丸にしない(hotel1225_data.py)。場面・鍵・寄り道の扱いは今までどおりで、ホテルの丸から選ぶ
+ROOM = 'fnight'; NEWS = [k for k in (NEWP) if k != ROOM]
+chk('7 ホテルの中の場所 %s は丸にせず、ホテルの丸にまとめる(前の場所の記録は残る)' % ROOM, ROOM not in byid and onemap_data.INHOTEL.get(ROOM) == 'fhotel' and [s['id'] for s in onemap_data.WAS_SPOT['frankfurt']] == [ROOM])
+chk('7 丸のある寄り道は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWS))
+chk('7 寄り道の親は必須の場所(寄り道の寄り道にしない)', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWS))
 chk('7 PAGES に opt がある', 'opt' in onemap_data.PAGES['frankfurt'][0][1])
 old = {'farr': (34, 50), 'fbakery': (24, 51), 'ftram': (18, 57.5), 'finfo': (27, 62.5), 'fcafe': (42, 51.5), 'fshop': (52, 55.5), 'fhotel': (50, 46),
        'fboard': (40, 42.5), 'fticket': (30, 41), 'ftrain': (21, 36)}
 chk('7 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()), [(k, byid[k]['x'], byid[k]['y']) for k in old])
-chk('7 寄り道の座標は地図の中(5〜92 × 15〜90)で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
-near = [(a, c) for a in NEWP for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
+chk('7 寄り道の座標は地図の中(5〜92 × 15〜90)で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWS))
+near = [(a, c) for a in NEWS for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
 chk('7 寄り道の丸はほかの丸から離す(地図の%で9以上)', not near, near)
 def river_y(x):   # 地図の絵(frankfurt-map-bg-v1.png)の川の中心線(%)。画素で測った折れ線
     pts = [(0, 60.6), (33, 56.3), (48, 56.5), (80, 52.3), (100, 51.2)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         if x0 <= x <= x1: return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-chk('7 寄り道の丸を川の上に置かない(川の中心線から3以上)', all(abs(byid[k]['y'] - river_y(byid[k]['x'])) >= 3 for k in NEWP), [(k, byid[k]['y'], river_y(byid[k]['x'])) for k in NEWP])
+chk('7 寄り道の丸を川の上に置かない(川の中心線から3以上)', all(abs(byid[k]['y'] - river_y(byid[k]['x'])) >= 3 for k in NEWS), [(k, byid[k]['y'], river_y(byid[k]['x'])) for k in NEWS])
 for k in NEWP:
     chk('7 場所 %s の場面は寄り道の台本(fra_x_*)' % k, any(("place('%s'" % k) in line and 'fra_x_' in line for line in b.split('\n')))
 chk('7 寄り道のモード opt が地図に渡されている', "onemap_patch(o, 'frankfurt', dict(ORDER_GROUPS[OM_CODE['frankfurt']], opt=FOPT))" in b and 'opt:{p:PLACES_FOPT' in b)
