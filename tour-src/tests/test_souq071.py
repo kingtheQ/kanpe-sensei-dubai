@@ -95,6 +95,7 @@ with sync_playwright() as pw:
         chk('C1 %s: 実画が出ている(sceneA 表示・読み込み失敗なし・結び=%s)' % (vid, aid), cur['vid'] == vid and cur['id'] == aid and not cur['hid'] and not cur['fail'], cur)
         # 背景の画素一致(足もとより下・人物も strip も無い帯)
         bot = (0, 900, 1536, 960) if aid == 'dalley' else (0, 880, 1536, 960)
+        if vid == 'doh_city_t2': bot = (0, 930, 1536, 960)   # 2026-12-25 pairV: ふたりの足もと916の影より下
         s0 = snap(pg); ref = np.array(bgI).astype(int)
         m = match(s0[bot[1]:bot[3], bot[0]:bot[2]], ref[bot[1]:bot[3], bot[0]:bot[2]])
         chk('C2 %s: 背景が素材と画素一致(下の帯 %s)' % (vid, str(bot)), m >= .999, round(m, 4))
@@ -106,7 +107,8 @@ with sync_playwright() as pw:
         lm = match(s0[lb[1]:lb[3], lb[0]:lb[2]], ref[lb[1]:lb[3], lb[0]:lb[2]]); km = match(s0[kb[1]:kb[3], kb[0]:kb[2]], ref[kb[1]:kb[3], kb[0]:kb[2]])
         chk('D1 %s: キングが右に出ている(背景とは違う)' % vid, km < .8, round(km, 3))
         if vid == 'doh_city_t3':
-            chk('D2 doh_city_t3: ルルがいない(ルルの位置は背景のまま。出し分け lvis=0 を保つ)', lm >= .999 and cur['lvis'] == 0, (round(lm, 4), cur['lvis']))
+            lf = match(s0[B - 100:B - 6, 525:560], ref[B - 100:B - 6, 525:560])   # 2026-12-25: キングが相手の近く(680)へ寄ったので、キングより左の帯で見る
+            chk('D2 doh_city_t3: ルルがいない(キングより左は背景のまま。出し分け lvis=0 を保つ)', lf >= .999 and cur['lvis'] == 0, (round(lf, 4), cur['lvis']))
         else:
             chk('D3 %s: ルルが左に出ている(背景とは違う)' % vid, lm < .8 and cur['lvis'] == 1, (round(lm, 3), cur['lvis']))
         # C 動き: 2コマとも 背景+ストリップの合成と画素一致(人物の上=y<680の帯。タスク142でふたりと相手が約2倍になり頭がy480まで届くので、y480〜680・x80〜1200は人が重なるため比べない)
