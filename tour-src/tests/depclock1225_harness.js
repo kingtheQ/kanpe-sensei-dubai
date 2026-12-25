@@ -5,7 +5,7 @@ eval(src0.slice(0,src0.lastIndexOf("if(WHAT==='trip')")).replace(/\bconst /g,'va
 /* 断る台詞の表は、ビルドずみの世界マップのページから入れる */
 SRC=SRC.replace('/*STAYREF_JSON*/null',()=>/var SREF=(\{.*?\}),SRKEY=/.exec(fs.readFileSync(ROOT+'/world/index.html','utf8'))[1]);
 /* 小さなページの要素に、合いの手が使う口を足す */
-{const m0=mkEl;mkEl=function(made){const f=m0(made);return function(t){const o=f(t);o.cloneNode=()=>f(t);const ap=o.appendChild;o.appendChild=c=>{Object.defineProperty(c,'parentNode',{value:o,configurable:true,enumerable:false});return ap(c)};o.offsetHeight=20;o.offsetWidth=200;Object.defineProperty(o,'firstChild',{get(){return o.kids[0]||null}});return o}}}
+{const m0=mkEl;mkEl=function(made){const f=m0(made);return function(t){const o=f(t);o.cloneNode=()=>f(t);const ap=o.appendChild;o.appendChild=c=>{Object.defineProperty(c,'parentNode',{value:o,configurable:true,enumerable:false});return ap(c)};o.offsetHeight=20;o.getBoundingClientRect=()=>({height:20});o.offsetWidth=200;Object.defineProperty(o,'firstChild',{get(){return o.kids[0]||null}});return o}}}
 const H=36e5,D=24*H,SR='kanpe-stay196-v1';
 /* 滞在中の記録: tk=券, code=都市, ago=着いてからの時間, seen=遊んだ場面。clk=時計のずれ(ms) */
 function mk(tk,code,ago,seen,sr,now,x){const A=T0.ARRGRP[code],row=T0.ROWS[tk].filter(r=>r[5].indexOf(A)>=0),r=row[row.length-1];
