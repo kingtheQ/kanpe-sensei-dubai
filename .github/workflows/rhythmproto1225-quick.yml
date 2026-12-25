@@ -1,0 +1,33 @@
+# 確認用(作業用の枝 rhythmproto1225-quick だけ。main には入れない)
+name: rhythmproto1225-quick
+on:
+  push:
+    branches: ['rhythmproto1225-quick']
+permissions:
+  contents: read
+concurrency:
+  group: rhythmproto1225-quick
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: ['0', '1']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: deps
+        run: |
+          python3 -m pip install -q playwright==1.66.0
+          python3 -m playwright install chromium
+          python3 -m playwright install-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - name: look
+        run: SHOT64=${{ matrix.shot }} python3 tour-src/tests/${{ matrix.shot == '1' && 'test_rhythmgroove1225.py' || 'test_rhythmtable1225.py' }}

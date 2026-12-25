@@ -6,6 +6,7 @@ name: tests
 
 on:
   push:
+    branches-ignore: ['rhythmproto1225-quick']
   pull_request:
     branches: [main]
   workflow_dispatch:
