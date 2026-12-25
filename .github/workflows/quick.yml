@@ -14,8 +14,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: ['41', '38']
-        n: [1, 2]
+        include:
+          - { part: main, tts: fake }
+          - { part: bad, tts: fake }
+          - { part: size, tts: fake }
+          - { part: main, tts: real }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,5 +26,5 @@ jobs:
       - run: |
           python3 -m pip install --quiet --break-system-packages playwright
           python3 -m playwright install --with-deps --only-shell chromium >/dev/null
-          which ffmpeg >/dev/null || sudo apt-get install -y --no-install-recommends ffmpeg >/dev/null
-      - run: python3 fx/exp.py ${{ matrix.v }}
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk >/dev/null
+      - run: PART=${{ matrix.part }} TTS=${{ matrix.tts }} python3 lab/crystal-ball/tools/test_page.py fx/worker.mjs fx/ja.wav
