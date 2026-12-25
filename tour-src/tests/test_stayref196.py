@@ -4,7 +4,7 @@
 (2) 本当の出発日には出ない(タブがふつうに開く)。朝の1枚の前(ph=morning)・夜の1枚のあと(ph=night)・チェックモードでも出ない
 (3) 断られたあとも日は続く: 旅の記録(kanpe-trip-v1)・場面の記録(kanpe-tour-save-v1)が1文字も変わらない。場所のタブは開ける・場面が始められる
 (4) 初出: 旅で初めて断られたときだけ、ルルが24時間ルールの言葉を言う。2回目以降の日(別の日)は、ルルの短い一言だけでルールの言葉は繰り返さない
-(5) 同じ日の繰り返しは、短い1行版(スタッフの again だけ・ルルなし)で、読み終わると自分で閉じる
+(5) 一度断られたあとの2回目からは、スタッフの場面を繰り返さず、チケットと合いの手だけ(2026-12-25 キング。地図の見た目は test_depclock1225_ui.py)。短い1行版は世界マップのゲートにだけ残る
 (6) 画面に日本語・数字は出ない(絵と英語の1行だけ)。台詞は都市ごとに別(14都市の arr が全部ちがう)
 (7) 世界マップの搭乗ゲート: 滞在日は断られて飛ばない(旅の記録は変わらない)。出発日はいままでどおり行き先が出る
 (8) oneworld 券でも同じ。DAY が戻った(新しい旅)ら、また初出から
@@ -115,13 +115,15 @@ with sync_playwright() as pw:
     chk('(4) ルルの声で読む', say_log(q) == SR.LULU['first'], say_log(q))
     tap(q); chk('(4) もう一度タップで閉じる', ov(q) is None)
     rec = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-stay196-v1'))")
-    chk('(4) 記録は別キーに(DAY・回数・初出の印だけ)', rec == {'d': 7, 'n': 1, 'a': 1, 'f': 1}, rec)
-    dep(q); o2 = ov(q)
-    chk('(5) 同じ日の繰り返し: 短い1行版(again・ルルなし)', bool(o2) and m(again('DOH'), o2['staff']) and o2['lulu'] is None and '▶' in o2['all'], o2)
-    q.wait_for_timeout(3600)
-    chk('(5) 短い版は読み終わると自分で閉じる', ov(q) is None)
-    dep(q); tap(q); dep(q)
-    chk('(5) 何度繰り返しても短い版のまま', ov(q) is not None and m(again('DOH'), ov(q)['staff']))
+    u = rec.pop('u', 0); t0 = json.loads(store(q)[0])['c']['t0']
+    chk('(4) 記録は別キーに(DAY・回数・初出の印と、言われた時刻・都市だけ)', rec == {'d': 7, 'n': 1, 'a': 1, 'f': 1, 'uc': 'DOH'} and u == t0 + 864 * 10 ** 5, (rec, u, t0))
+    ONLY = "()=>{var o=document.querySelector('.sr-ov');return o?[!!o.querySelector('.sr-tk'),!!o.querySelector('.sr-staff,.sr-card,.sr-lulu')]:null}"
+    q.evaluate("()=>{var w=document.getElementById('wait242');if(w)w.remove()}")   # 1回目のあとの、過ごし方の3択(242)を閉じる
+    for k in range(2):
+        dep(q); chk('(5) %d回目: チケットだけ(スタッフもルルの英語も出ない)' % (k + 2), q.evaluate(ONLY) == [True, False], q.evaluate(ONLY))
+        q.wait_for_timeout(1200); chk('(5) %d回目: 日本語の合いの手が付く' % (k + 2), q.evaluate("()=>!!document.querySelector('.sr-ov .sr-aizu.on')"))
+        tap(q); chk('(5) %d回目: 1回のタップで閉じる・過ごし方の3択も出ない' % (k + 2), q.evaluate("()=>[!!document.querySelector('.sr-ov'),!!document.getElementById('wait242')]") == [False, False])
+    chk('(5) 断られた回数は増えない', q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-stay196-v1')).n") == 1)
     q.close()
     # 別の日(DAY が進んだ)は、またフルの版。ただしルルはルールの言葉を繰り返さない
     sd = seed('star', 10, 10, 'day', 3); q = page(ctx, base, '/tour/rovaniemi/', sd, extra="localStorage.setItem('kanpe-stay196-v1',JSON.stringify({d:7,n:1,a:1,f:1}))")
