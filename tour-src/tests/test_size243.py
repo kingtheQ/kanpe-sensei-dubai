@@ -71,9 +71,9 @@ ok('B ルルのときだけ縮める(大人の先生は1.00)', 'rl=t.lulu?C.luR:
 ok('B 先生ルルの0.64は前向きのルルの基準(0.60〜0.68)の中', BAND['front'][0] <= .64 <= BAND['front'][1])
 
 # ---- C 昔の絵 ----
-REMAIN = {'doha:doh_city_c1': ('dcorn', ['c_walker']), 'doha:doh_ev_j_ask': ('dcorn', ['ev_tourist']),
+REMAIN = {'doha:doh_city_c1': ('dcorn', ['c_walker']),
           'doha:doh_dep_bear': ('dsouth', ['d_photo']), 'doha:doh_dep_plane': ('dcabin', ['d_seat']),
-          'doha:doh_rv_t1': ('dcorn', ['c_walker'])}   # 絵が要る4人(art-fix-list 243-a〜d)。doh_rv_t1 は再訪の任意会話(雑談の作業)で、243-a と同じ人・同じ背景
+          'doha:doh_rv_t1': ('dcorn', ['c_walker'])}   # 絵が要る人(art-fix-list 243-a・c・d。243-b の道をたずねる旅行者は 2026-12-25 に絵が入った)。doh_rv_t1 は再訪の任意会話(雑談の作業)で、243-a と同じ人・同じ背景
 out2 = os.path.join(tmp, 'd.json')
 subprocess.run(['node', os.path.join(HERE, 'dot243_harness.js'), ROOT, out2], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 D = json.load(open(out2, encoding='utf-8'))
@@ -81,7 +81,7 @@ ok('C 絵のある場面を全部開いて描いた(%d場面・%dコマ)' % (D['
 got = {k: (v['id'], sorted(v['keys'])) for k, v in D['dot'].items()}
 ok('C 点の人形が残る所は %d か所だけ(絵が届くまで)' % len(REMAIN), got == {k: (a, sorted(b)) for k, (a, b) in REMAIN.items()}, got)
 afl = read('docs/pm/deliverables/art-fix-list-v1.md')
-ok('C 残りの4人は art-fix-list-v1.md にある', all(('`%s`' % k[1][0]) in afl for k in REMAIN.values()) and '243-a' in afl)
+ok('C 残りの人は art-fix-list-v1.md にある', all(('`%s`' % k[1][0]) in afl for k in REMAIN.values()) and '243-a' in afl)
 
 # ---- D 正式な絵にした12人 ----
 FIX = {'d_metro': ('dmetro', 'n243h74-d_metro'), 'd_metrop': ('dmetro', 't2-backpacker-front'), 'd_traveler': ('dbag', 't2-backpacker-front'),

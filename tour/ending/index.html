@@ -656,7 +656,7 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100p
     <button id="phoOk" class="btn sub" type="button" hidden style="min-height:44px;font-size:14px">これで OK（にんしきの まちがい）</button>
     <button id="phoSkip" class="btn sub" type="button" hidden style="min-height:40px;font-size:13px">うまく いかない ときは つぎへ ›</button>
   </div>
-  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザが文字にします（ChromeはGoogle、SafariはAppleへ送られます）。店員やルルの台詞、AIの返事、友だちの手紙の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare。使えないときはGroq）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p></div>
+  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。宣言の声も、Microsoftにつながらないときは同じです。店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p></div>
 </div>
 
 <script>
@@ -4662,9 +4662,9 @@ function openSettings(){
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
- var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);
+ var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
  $m('setView').hidden=false;$m('setBack').focus()}
-function closeSettings(){$m('setView').hidden=true;
+function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}
  if(G.view==='scene'&&G.scene&&!G.scene.hub&&G.cueSil!==undefined&&(G.cueSil!==PREF.silent||G.cueMode!==PREF.mode)&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist')){G.sid++;clearTimers();stopSay();showCue()}}
 $m('setBack').addEventListener('click',closeSettings);
 (function(){var mb=document.querySelector('#mapView .mapbar>div'),sb=$m('sndBtn');if(mb&&sb)mb.insertBefore(mkSetBtn(),sb);
@@ -5685,7 +5685,7 @@ window.addEventListener('resize',function(){if(G.view==='map')drawMapBg()});
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
    build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
-var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=3;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
+var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=4;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
 var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
@@ -5700,8 +5700,9 @@ function vLoad(){
  return v}
 function vSave(v){try{localStorage.setItem(VOICEKEY,JSON.stringify(v))}catch(e){}}
 function voiceRelayOn(){return /^https:\/\//.test(RELAY_URL)}
-/* 同意の版(ver): 1=冒頭と終わりの宣言の2回／2=宣言2回＋窓口の読み返し(タスク024)／3=声と文字の行き先を全部書いた文(2026-12-24 キング)。
-   3より前の答えは「まだ聞いていない」と同じ扱い(null)。前の答えは違う説明への答えなので、答えた人にも新しい文を1回だけ出す。聞き直すまで Microsoft へは送らない */
+/* 同意の版(ver): 1=冒頭と終わりの宣言の2回／2=宣言2回＋窓口の読み返し(タスク024)／3=声と文字の行き先を全部書いた文(2026-12-24 キング)／4=足りなかった送り先・年齢・合成の声を足した文(2026-12-25 キング「この文で決まり」)。
+   4より前の答えは「まだ聞いていない」と同じ扱い(null)。前の答えは違う説明への答えなので、答えた人にも新しい文を1回だけ出す。聞き直すまで Microsoft へは送らない。
+   3に答えた人には、変わった所だけの1枚(voiceDiff1225)。1と2に答えた人は3の文を見ていないので、全文の1枚 */
 function voiceConsent(){var c=vLoad().consent;if(!c||(c.ver||1)<CONSENT_VER)return null;return c.az}
 /* 前の文に答えたことがあって、新しい文をまだ見ていない人(ページを開いたときに1回だけ出す) */
 function voiceOldAnswer(){var c=vLoad().consent;return !!c&&(c.ver||1)<CONSENT_VER}
@@ -5868,24 +5869,31 @@ function micStop1224(){
   return g(c).then(function(st){if(micOff1224()){micEnd1224(st);throw no()}MICSTR1224.push(st);if(MICSTR1224.length>8)MICSTR1224.shift();return st})};
  md.__g1224=1}catch(e){}})();
 
-/* ---- 同意の1枚(ゲーム内の紙。画面いっぱい)。文はキングが全文を確認したもの(2026-12-25「同意文v2をWeb版のmainに入れてください」)。
-   正本: docs/pm/deliverables/consent1224-report-v1.md。ここだけ日本語(013 3-4)。
+/* ---- 同意の1枚(ゲーム内の紙。画面いっぱい)。文はキングが全文を確認したもの(2026-12-25 13:25「この文で決まり」=v3)。
+   正本: docs/pm/deliverables/consent1225-report-v1.md。ここだけ日本語(013 3-4)。
    o.end=旅の終わり: 2(宣言の声)だけ聞く。ただし「こえを ださない モード」の人には1から聞く。o.host=紙を置く所(なければ場面の下の枠) ---- */
-function recogName1224(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Safari\//.test(u)&&!/Chrome|Chromium|Android|Edg/.test(u))?'Apple':'Google'}   /* 音声認識の送り先は、Chrome は Google・Safari は Apple */
+/* ふだんの発音の行き先: Chrome は Google と書く。ほかのブラウザは会社によって違い、端末の中だけで済むこともあるので、名前を決めつけない(2026-12-25 キング) */
+function isChrome1225(){var u=navigator.userAgent||'';return /Chrom(e|ium)\//.test(u)&&!/Edg|OPR\/|SamsungBrowser|YaBrowser|Vivaldi|DuckDuckGo|; wv\)/.test(u)}
 var CONSENT1224={h:'発音をチェックしてみよう！',lead:'はじめに発音を聞かせてね。旅のおわりに、どれだけ言えるようになったかを並べて見られるよ。',
- v:['声の行き先',['ふだんの発音：文字にするために、Googleへ送ります。','旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります。送るかどうかは下で選べます。','水晶の録音：このスマホの中だけに置きます。']],
- t:['文字の行き先',['店員やルルの台詞、AIの返事、友だちの手紙：声を作るために、Microsoftへ送ります。','カフェの自由な会話：話したことを文字にして、AIへ送ります。会話の相手もAIです。','友だちの手紙：AIが書きます。遊んだ記録の数と、つまずいた英文を2つまで送ります。']],
+ age:'13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んで、いいと言われてから えらんでね。',
+ other:'ふだんの発音：文字にするために、お使いのブラウザの会社が処理します。声がその会社へ送られることがあります。',
+ v:['声の行き先',['ふだんの発音：文字にするために、Googleへ送ります。','旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります。送るかどうかは下で選べます。Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。','水晶の録音：このスマホの中だけに置きます。']],
+ t:['文字の行き先',['店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文：声を作るために、Microsoftへ送ります。','カフェ・英語スクール・街角の自由な会話：話したことを文字にして、AI（Cloudflare）へ送ります。会話の相手もAIです。','友だちの手紙：AIが書きます。遊んだ記録の数と、つまずいた英文を2つまで送ります。']],
+ syn:'店員やルル、話し相手の声は、合成した声です。',
  s:'「こえを ださない モード」では、マイクの声はどこへも送りません。台詞と手紙の文字は送ります。',
  q1:'遊び方をえらんでね',a1:['声を使って遊ぶ','こえを ださない モード'],q2:'宣言の声を、Microsoftへ送りますか？',a2:['送ってOK','送らない'],
- n2:'送らないときは、ふだんの発音と同じGoogleが聞き取ります。',last:'あとから、せっていで変えられます。'};
+ n2:'送らないときは、ふだんの発音と同じやり方で聞き取ります。',last:'あとから、せっていで変えられます。'};
+/* すでに v2 の文に答えた人へ1回だけ出す、変わった所だけの1枚 */
+var DIFF1225={h:'声と文字の行き先を、書き足しました',lead:'送る会社は、前と同じです。足りなかった所だけ、お知らせします。',
+ li:['宣言の声：「送ってOK」でも、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。','自由な会話：カフェだけでなく、英語スクールと街角の会話も、文字にしてAI（Cloudflare）へ送ります。会話の相手もAIです。','会話で直した英文：声を作るために、Microsoftへ送ります。',CONSENT1224.syn,'年齢：13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んでね。'],
+ now:'今の選択：',sil:'こえを ださない モード',on:'声を使って遊ぶ',az:' ／ 宣言の声は、Microsoftへ送る',no:' ／ 宣言の声は、Microsoftへ送らない',a:['このまま つづける','えらびなおす']};
 function consentCard(done,o){
  o=o||{};if(!o.host){clearPanel();G.phase='consent'}
- var C=CONSENT1224,rn=recogName1224(),used=false,full=!o.end||PREF.silent;
- function tx(s){return s.replace('Google',rn)}
+ var C=CONSENT1224,used=false,full=!o.end||PREF.silent;
  var sh=el('div','cs1224'),card=el('div','vcons');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',C.h);card.tabIndex=-1;sh.appendChild(card);
- card.appendChild(el('div','vh',C.h));card.appendChild(el('p','',C.lead));
- [C.v,C.t].forEach(function(g){card.appendChild(el('div','csh','【'+g[0]+'】'));var u=el('ul','');g[1].forEach(function(x){u.appendChild(el('li','',tx(x)))});card.appendChild(u)});
- card.appendChild(el('p','',C.s));
+ card.appendChild(el('div','vh',C.h));card.appendChild(el('p','',C.lead));card.appendChild(el('p','',C.age));
+ [C.v,C.t].forEach(function(g){card.appendChild(el('div','csh','【'+g[0]+'】'));var u=el('ul','');g[1].forEach(function(x,i){u.appendChild(el('li','',g===C.v&&i===0&&!isChrome1225()?C.other:x))});card.appendChild(u)});
+ card.appendChild(el('p','',C.syn));card.appendChild(el('p','',C.s));
  function ask(n,q,a,fn){
   var box=el('div','csq');box.appendChild(el('div','csh',(full?n+'. ':'')+q));
   var row=el('div','csr'),bs=a.map(function(t,i){var b=el('button','btn sub',t);b.type='button';b.setAttribute('aria-pressed','false');
@@ -5897,7 +5905,7 @@ function consentCard(done,o){
   voiceSetConsent(az);if(o.host)sh.remove();done()}
  var last=el('p','cslast',C.last),b2=null;card.appendChild(last);
  function two(sil){
-  if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',tx(C.n2)));
+  if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',C.n2));
   if(full)try{b2.scrollIntoView({block:'end'});b2.querySelector('button').focus({preventScroll:true})}catch(e){}}
  if(full)ask(1,C.q1,C.a1,function(i){if(i===1)fin(true,false);else two(false)});   /* こえを ださない: マイクを使わないので2は聞かない(送らないで残す) */
  else two(null);
@@ -5905,13 +5913,23 @@ function consentCard(done,o){
 /* すでに答えた人へ: ページを開いたとき、旅の続き(朝の1枚など)より先に1回だけ。旅の記録にはさわらない */
 function voiceNotice1224(go){
  if(window.__CHK||!voiceRelayOn()||!voiceOldAnswer()){go();return}
- consentCard(go,{host:document.body})}
+ if(vLoad().consent.ver===3)voiceDiff1225(go);else consentCard(go,{host:document.body})}
+/* 変わった所だけの1枚。「このまま」=前の答えをそのまま新しい版で残す。「えらびなおす」=全文の1枚へ(答えるまでは何も書きかえない) */
+function voiceDiff1225(go){
+ var D=DIFF1225,az=vLoad().consent.az,used=false,sh=el('div','cs1224'),card=el('div','vcons');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',D.h);card.tabIndex=-1;sh.appendChild(card);
+ card.appendChild(el('div','vh',D.h));card.appendChild(el('p','',D.lead));
+ var u=el('ul','');D.li.forEach(function(x){u.appendChild(el('li','',x))});card.appendChild(u);
+ var q=el('div','csq'),r=el('div','csr');q.appendChild(el('div','csh',D.now+(PREF.silent?D.sil:D.on+(az?D.az:D.no))));
+ D.a.forEach(function(t,i){var b=el('button','btn sub',t);b.type='button';b.addEventListener('click',function(){
+  if(used)return;used=true;sh.remove();if(i===0){voiceSetConsent(az);go()}else consentCard(go,{host:document.body})});r.appendChild(b)});
+ q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));
+ document.body.appendChild(sh);try{card.focus({preventScroll:true})}catch(e){}}
 try{(function(){var en=TRIP.enter;TRIP.enter=function(cb,page){voiceNotice1224(function(){en.call(TRIP,cb,page)})}})()}catch(e){}
 
 /* ---- はじめて自由な会話をする前の一言(AIの相手だと知らせる)。「はなす」を選んだら、次からは出さない ---- */
 function aiNoteDue1224(){return voiceRelayOn()&&!vLoad().ai}
 function aiNote1224(yes,no){
- clearPanel();var used=false,card=el('div','vcons');card.appendChild(el('p','','ここから先の相手はAIです。話したことは文字にしてAIへ送り、返事の声はMicrosoftのサービスが作ります。名前や住所は話さないでね。'));panel.appendChild(card);
+ clearPanel();var used=false,card=el('div','vcons');card.appendChild(el('p','','ここから先の相手はAIです。話したことは文字にしてAIへ送り、返事と、直した英文の声はMicrosoftのサービスが作ります。名前や住所は話さないでね。'));panel.appendChild(card);
  var row=el('div','row cuerow');
  [['はなす',function(){var v=vLoad();v.ai=Date.now();vSave(v);yes()}],['やめておく',no]].forEach(function(x){var b=el('button','btn sub',x[0]);b.type='button';b.addEventListener('click',function(){if(used)return;used=true;clearPanel();x[1]()});row.appendChild(b)});
  panel.appendChild(row)}
@@ -5921,7 +5939,7 @@ function voiceSetSection(b){
  var s=sSec('こえの おくりさき');
  if(voiceRelayOn()){
   var r=el('div','stg'),tx=el('div','tx');tx.appendChild(el('div','tt','声をMicrosoftに送る'));
-  tx.appendChild(el('div','dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときは、ふだんの発音と同じ'+recogName1224()+'が聞き取ります'));
+  tx.appendChild(el('div','dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときと、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります'));
   var tg=el('button','tgl');tg.type='button';tg.setAttribute('aria-label','声をMicrosoftに送る');tg.setAttribute('aria-pressed',voiceConsent()===true?'true':'false');
   tg.addEventListener('click',function(){var nv=voiceConsent()!==true;voiceSetConsent(nv);tg.setAttribute('aria-pressed',nv?'true':'false')});
   r.appendChild(tx);r.appendChild(tg);s.appendChild(r)}
@@ -7079,13 +7097,57 @@ function shopRescue(){
  var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}
  later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
  return true}
+/* ===== AIの返事・手紙を、作った人に知らせる(キング 2026-12-25「知らせるボタンは、設定の中でいいです。世界観が重要です」) =====
+   ・出る所は「せってい」のいちばん下の1つだけ。会話の画面と手紙には、ボタンも印も置かない。知らせるものが無いときは、せっていにも出さない。
+   ・対象は、いちばん新しく見たAIの文1つ(自由な会話の返事・直した文か、開いた手紙)。この中(メモリ)だけに置き、端末には残さない。ページを変えると消える。
+   ・送るもの: その文・えらんだ理由・町と場面の名前だけ。声・自分が話したこと・端末の番号は送らない。文を書く欄は作らない(名前や住所が入らないように)。
+   ・送り先: 中継(relay/worker.js)の POST /report。60日で消える。送れないときは「いまは 送れません」と出すだけで、ゲームは止めない。
+   ・せっていを開いているあいだは、自由な会話の時計とマイクを止める(FT.hold)。 */
+var AIRP=(function(){
+ var cur=null,self={waitMs:10000};
+ var WHY=[['bad','いやな ことば'],['wrong','まちがい'],['other','そのほか']];
+ var T={tag:'おはなし',talk:'さっきの へんじを 知らせる',letter:'さっきの 手紙を 知らせる',
+  what:'送るもの：上の文、えらんだもの、町と 場面の名前、送った時刻。あなたの声や 話したことは 送りません。上の文に 入っている言葉は、そのまま 送ります。60日で 消します。',
+  go:'知らせる',no:'やめる',busy:'送っています…',ok:'知らせました。ありがとう。',ng:'いまは 送れません。あとで もう一度 おしてね。'};
+ self.words=T;self.why=WHY;
+ function url(){return (typeof RELAY_URL==='string'&&/^https:\/\//.test(RELAY_URL))?RELAY_URL.replace(/\/+$/,'')+'/report':''}
+ /* AIの文を画面に出したときに呼ぶ。place = cafe / school / street / letter */
+ self.note=function(text,place,city){text=String(text||'').trim();if(text)cur={text:text.slice(0,700),place:place,city:city||''}};
+ self.talk=function(S,text){var v=String(S&&S.vid||''),c='';try{c=CAF242.ctx(S).city||''}catch(e){}
+  self.note(text,(S&&S.d&&S.d.stalk)?'street':/_sch_/.test(v)?'school':'cafe',c)};
+ self.last=function(){return cur?{text:cur.text,place:cur.place,city:cur.city}:null};
+ /* せってい(openSettings)の最後に呼ばれる */
+ self.section=function(b){
+  if(!cur||!url())return;var it=cur,why='',busy=false,s=sSec(T.tag);s.id='airp1225';
+  var op=el('button','btn sub',it.place==='letter'?T.letter:T.talk),bx=el('div','airp'),msg=el('div','dd2','');op.type='button';op.setAttribute('aria-expanded','false');bx.hidden=true;msg.setAttribute('role','status');msg.hidden=true;
+  bx.appendChild(el('div','airt',it.text));
+  var sg=el('div','sseg col'),bs=[];WHY.forEach(function(w){var x=el('button',null,w[1]);x.type='button';x.setAttribute('aria-pressed','false');x.addEventListener('click',function(){if(busy)return;why=w[0];bs.forEach(function(y){y.setAttribute('aria-pressed',y===x?'true':'false')});go.disabled=false});bs.push(x);sg.appendChild(x)});
+  bx.appendChild(sg);bx.appendChild(el('div','dd2',T.what));
+  var row=el('div','airr'),go=el('button','btn sub',T.go),no=el('button','btn sub',T.no);go.type=no.type='button';go.disabled=true;row.appendChild(go);row.appendChild(no);bx.appendChild(row);
+  function say1(t){msg.textContent=t;msg.hidden=!t}
+  function fold(){bx.hidden=true;op.hidden=false;op.setAttribute('aria-expanded','false')}
+  op.addEventListener('click',function(){say1('');bx.hidden=false;op.hidden=true;op.setAttribute('aria-expanded','true');try{s.scrollIntoView({block:'nearest'})}catch(e){}});
+  no.addEventListener('click',function(){if(busy)return;say1('');fold();op.focus()});
+  go.addEventListener('click',function(){if(busy||!why)return;busy=true;go.disabled=true;say1(T.busy);
+   send(it,why,function(ok){busy=false;
+    if(ok){if(cur===it)cur=null;try{FT.drop(it.text)}catch(e){}bx.hidden=true;op.hidden=true;say1(T.ok)}else{go.disabled=false;say1(T.ng)}
+    try{msg.scrollIntoView({block:'nearest'})}catch(e){}})});
+  s.appendChild(op);s.appendChild(bx);s.appendChild(msg);b.appendChild(s)};
+ function send(it,why,cb){
+  var done=false,ac=window.AbortController?new AbortController():null;function end(ok){if(done)return;done=true;clearTimeout(to);cb(ok)}
+  var to=setTimeout(function(){try{if(ac)ac.abort()}catch(e){}end(false)},self.waitMs);
+  if(navigator.onLine===false){end(false);return}
+  try{fetch(url(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:it.text,why:why,place:it.place,city:it.city}),cache:'no-store',signal:ac?ac.signal:undefined})
+   .then(function(r){end(!!r.ok)}).catch(function(){end(false)})}catch(e){end(false)}}
+ return self})();
+
 /* ===== 英会話カフェの5分自由会話(タスク073) =====
    台本パート(5往復)が終わったあと、先生が英語で自由会話に誘う。承諾すると5分、先生と声で話す。
    ・入るのは場面データに freetalk=1 がある場面(nbo_eikaiwa1)だけ。音声認識のないブラウザと「こえをださないモード」(PREF.silent)では誘わない。
    ・聞き取り=ブラウザ標準の SpeechRecognition(en-US。既存エンジンの作法)。先生の読み上げ=既存の say()。返事=中継(relay/worker.js)の POST /chat。キーはゲームに置かない。
    ・自由会話中は、カンペを出さない・発音の数値判定(Azure評価)を使わない・日本語を出さない・数字や時間の文字を出さない。残り時間はカップのコーヒーが減る絵(art.js の artCup)だけ。
    ・新しい保存キーは作らない。会話の履歴・残り時間はこの中(メモリ)だけ。場面を出たら全部消える。
-   ・/chat が未設定・失敗のとき、聞き取れない・無音が続くときは、エラーを出さず、先生の穏やかな締めの台詞で終える。
+   ・/chat が未設定・失敗のときは「今は話せない」と先生が伝えて元の場面へ戻る(2026-12-25)。聞き取れない・無音が続くときは、先生の穏やかな締めの台詞で終える。どちらもエラーは出さない。
    タスク079(キングの実機フィードバック。カフェ=予行練習の場に限った設計変更):
    ・聞き取りは continuous=true。final を蓄積し、セッションが切れても(話し終わっていなければ)自動で再開する。送るのは「最後の発話から約2.8秒の沈黙」か「🎤タップ=言い終わり」のときだけ。言いかけの文は履歴に入れない。
    ・/chat の応答 {reply, fix}。fix(直した1文)があるときは会話を進めず、先生がお手本として読み上げ→本人が言い直す(ゆるい一致でOK・2回合わなければ先生がもう一度お手本を言って進む)。fix がない/旧形式の応答は今までどおり。
@@ -7102,7 +7164,6 @@ var FT=(function(){
         'Oh, the cup is empty now. That was a lot of fun. Thank you for the nice talk. See you again!'],
   bye:'Bye-bye! It was so nice talking with you. See you again!',
   soft:'Oh, it is a little hard to hear today. Thank you for the nice talk. See you again!',
-  busy:'Oh, the café is getting busy now. Thank you for the nice talk. See you again!',
   reask:['Sorry, I did not catch that. Could you say it once more?','One more time, please. A little slowly is fine.','Hmm, I missed that. What did you say?',
          'Sorry, the café is a bit noisy. Can you say that again?','I did not hear you well. Please try again.','Pardon me? Say it one more time, please.',
          'Oh, I lost you for a moment. Could you repeat that?','Sorry, say that again for me? Take your time.'],
@@ -7120,16 +7181,31 @@ var FT=(function(){
   openSt:["So, where are you from?","Are you enjoying your trip?","What brings you here today?","Is this your first time in this city?","How do you like it here so far?"],
   timeSt:['Oh, I have to go now. It was really nice talking to you!','Oh, look at the time! I should go. Enjoy your trip!'],
   softSt:'Oh, it is a little noisy here. It was nice to meet you!',
-  byeSt:'Bye! Nice talking to you. Enjoy your trip!'};
+  byeSt:'Bye! Nice talking to you. Enjoy your trip!',
+  /* 2026-12-25(キング「予備AIは外す。CloudflareのAIが止まったときは、自由な会話は『今は話せない』形で戻る」): AIが返事を作れないとき。off=まだ話していない / offMid=話の途中。…St=知らない人 */
+  off:"Sorry, I can't chat right now. Let's talk again later!",
+  offMid:'Sorry, I have to stop here for now. It was fun talking with you!',
+  offSt:"Oh, sorry, I can't talk right now. Have a nice day!",
+  offMidSt:'Sorry, I have to go now. It was nice talking to you!',
+  offJa:'今は 話せないみたい。また あとで 話しかけてね。',
+  may:'まちがえることがあります'};   /* キング 2026-12-25: 自由な会話の画面のいちばん下に、小さく薄く。言葉はこれだけ */
  var BYE=/\b(good\s?bye|bye|see you|see ya|i have to go|i must go|i should go|gotta go|i have to leave|talk to you later)\b/i;
- var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0};
+ var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0,downMs:60000};
+ var downAt=0;   /* AIが返事を作れなかった時刻。そのあと1分は中継を呼ばず、すぐ「今は話せない」と伝える(待たせない・何度も呼ばない)。端末には残さない */
+ self.down=function(){return !chatUrl()||navigator.onLine===false||(downAt>0&&self.clock()-downAt<self.downMs&&self.clock()>=downAt)};
  self.clock=function(){return Date.now()};   /* 時計はここ1か所(テストは偽の時計に差し替える) */
  function chatUrl(){return (typeof RELAY_URL==='string'&&/^https:\/\//.test(RELAY_URL))?RELAY_URL.replace(/\/+$/,'')+'/chat':''}
- function noteDue(){return !!chatUrl()&&aiNoteDue1224()}   /* 2026-12-24: はじめて自由な会話をする前に1回だけ、相手がAIだと知らせる(voice.js) */
+ function noteDue(){return !self.down()&&aiNoteDue1224()}   /* 2026-12-24: はじめて自由な会話をする前に1回だけ、相手がAIだと知らせる(voice.js) */
  function canTalk(){return !!SR&&!PREF.silent}
  self.want=function(S){return !!(S&&S.d&&S.d.freetalk&&canTalk())};
  /* カップの残り(1→0)。自由会話の最中だけ数を返す(それ以外は null=カップを描かない) */
- self.cup=function(){if(!st||!st.on||st.dead)return null;return Math.max(0,Math.min(1,1-(self.clock()-st.t0)/(st.lim||LIMIT)))};
+ self.cup=function(){if(!st||!st.on||st.dead)return null;return Math.max(0,Math.min(1,1-((st.h0||self.clock())-st.t0)/(st.lim||LIMIT)))};
+ /* 2026-12-25: せっていを開いているあいだは、会話の時計とマイクを止める(閉じたら、続きから聞く)。相手が話している途中・返事を待っている途中は、そのまま終わりまで進めて、聞く番で待つ */
+ self.hold=function(on){
+  if(on){if(!alive()||!st.on||st.closing||st.h0)return;st.h0=self.clock();if(st.mode==='listen'){killRec();st.mode='hold';st.pend=1;st.heard.textContent=''}return}
+  if(!st||!st.h0)return;st.t0+=self.clock()-st.h0;st.h0=0;if(alive()&&!st.closing&&st.pend){st.pend=0;later(250,listen)}};
+ /* 知らせたAIの文は、このあとAIに渡す会話の履歴から外す(aireport1225.js) */
+ self.drop=function(t){if(st)st.hist=st.hist.filter(function(m){return m.role!=='assistant'||m.content.indexOf(String(t).slice(0,200))<0})};
  function alive(){return !!st&&!st.dead&&G.sid===st.sid&&G.view==='scene'&&G.phase==='free'}
  function pick(a){return a[Math.floor(Math.random()*a.length)]}
  /* 直近に使った文を避けて選ぶ(聞き返し・無音の質問・言い直しの一言。連続で同じ文を出さない)。使った文はこの中(メモリ)だけに置く */
@@ -7183,10 +7259,11 @@ var FT=(function(){
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0};
   me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);
+  if(self.down()){closeOff();return}
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(fresh(L.open242),function(){later((window.gap213?gap213('mic',200):200),listen)})};
  /* 知らない人とのフリートーク(stalk.js が地元のカフェの5回目から呼ぶ)。3分・8往復まで(o.ms / o.turns)。始まりの相手の一言(o.first)は決まった台詞。
-    終わったら back へ。中継に送るのは role=stranger と都市の名前だけ(中継が相手の役を表から決める。プレイヤーの言葉は会話としてだけ扱う=中継の決まり11) */
+    終わったら back(結果) へ(結果={failed:AIが止まって終わった, ai:AIの返事の数})。中継に送るのは role=stranger と都市の名前だけ(中継が相手の役を表から決める。プレイヤーの言葉は会話としてだけ扱う=中継の決まり11) */
  self.startStranger=function(o,back){
   var S=G.scene;if(!self.want(S)){if(back)back();return}
   if(noteDue()){aiNote1224(gd(function(){self.startStranger(o,back)}),gd(function(){if(back)back();else finishScene()}));return}
@@ -7194,17 +7271,19 @@ var FT=(function(){
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0,role:'stranger',lim:Math.min(LIMIT,(o&&o.ms)||180000),maxT:Math.min(MAXTURN,(o&&o.turns)||8)};
   me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);
+  if(self.down()){closeOff();return}
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(((o&&o.first)?o.first+' ':'')+fresh(L.openSt),function(){later((window.gap213?gap213('mic',200):200),listen)})};
  self.state=function(){return st?{role:st.role||'teacher',lim:st.lim||LIMIT,maxT:st.maxT||MAXTURN,turns:st.turns}:null};
- /* タスク242: 中継 /chat が使えない・失敗したときの予備の返事(先生がうなずいて、別の軽い話題を出す)。毎回ちがう文を選ぶ。
-    これまでは中継が使えないと「Oh, the café is getting busy now…」の同じ締めで毎回すぐ終わっていた(キング「フリートークが毎回同じ短い会話で終わる」) */
- function localReply(){
-  var C=(typeof CAF242!=='undefined'&&CAF242.talk)?CAF242.talk(st.S):null,ack=C&&C.ack&&C.ack.length?C.ack:['I see.'],top=C&&C.top&&C.top.length?C.top:L.nudge;
-  return fresh(ack)+' '+fresh(top)}
- self.localReply=function(){return localReply()};
+ /* 2026-12-25: AIが返事を作れないとき(エラー・時間切れ・空・無料枠切れ・通信なし)は、「今は話せない」とやさしく伝えて、元の場面へ戻る。
+    タスク242 の予備の返事(決まった文で会話を続ける)はやめた: AIが聞いていないのに、聞いているように返してしまうため */
+ function closeOff(){
+  if(!alive()||st.closing)return;var mid=st.ai>0,s=st.role==='stranger';st.failed=1;
+  closeWith(s?(mid?L.offMidSt:L.offSt):(mid?L.offMid:L.off));
+  if(alive()){var n=el('div','ftoff1225',L.offJa);n.setAttribute('role','status');panel.appendChild(n)}}
  /* ---- 5分の自由会話 ---- */
  function go(){
+  if(self.down()){closeOff();return}
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(L.open,function(){later((window.gap213?gap213('mic',200):200),listen)})}
  function ui(){
@@ -7215,8 +7294,8 @@ var FT=(function(){
    if(st.mode==='listen'){if(!submitNow()){abortRec();clearSil();st.buf='';st.interim='';st.heard.textContent='…';armNo();startRec()}return}
    if(st.mode==='say'&&!st.seq){stopSay();spSay=false;listen()}});
   by.addEventListener('click',function(){byeFlow()});
-  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic}
- function expired(){return !!st&&st.on&&self.clock()-st.t0>=(st.lim||LIMIT)}
+  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);box.appendChild(el('div','ftmay1225',L.may));panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic}
+ function expired(){return !!st&&st.on&&(st.h0||self.clock())-st.t0>=(st.lim||LIMIT)}
  function tick(){
   if(!alive())return;
   if(!st.closing&&expired()){if(st.mode==='listen'||st.mode==='think')closeTime();else st.expired=1}
@@ -7228,6 +7307,7 @@ var FT=(function(){
  function showHeard(){st.heard.className='ftheard live';st.heard.textContent=curText()||'…'}
  function listen(){
   if(!alive()||st.closing)return;
+  if(st.h0){st.mode='hold';st.pend=1;return}   /* せっていを開いているあいだは、聞きはじめない */
   if(st.expired||expired()||st.turns>=(st.maxT||MAXTURN)){closeTime();return}
   stopSay();spSay=false;killRec();st.mode='listen';st.seq=0;st.buf='';st.interim='';st.spoke=false;st.restarts=0;
   st.heard.className='ftheard live';st.heard.textContent='…';
@@ -7301,10 +7381,10 @@ var FT=(function(){
  /* 返事を作る(中継の POST /chat)。失敗したら穏やかに締める。先生の考え中は吹き出しに「…」(🎤の脈打ちは止まっている) */
  function ask(){
   if(!alive())return;st.mode='think';var url=chatUrl();micOff();
-  if(!url||st.off){if(st.back){speakReply(localReply());return}closeWith(L.busy);return}   /* タスク242: メニューから入ったフリートークは、中継なしでも予備の返事で続く */
+  function failed(){downAt=self.clock();closeOff()}
+  if(!url||navigator.onLine===false){failed();return}
   clearInterval(G.typeTimer);setMsgInstant('…',whoNow());spSay=false;
   var my=++st.tok,ac=(typeof AbortController!=='undefined')?new AbortController():null;st.ac=ac;
-  function failed(){if(st.back){st.off=1;speakReply(localReply())}else closeWith(L.busy)}   /* タスク242: 一度失敗したら、この会話の間は予備の返事で続ける(毎回15秒待たせない) */
   later(CHATWAIT,function(){if(alive()&&st.tok===my&&st.mode==='think'){if(ac){try{ac.abort()}catch(e){}}failed()}});
   var h=st.hist.slice(-12).map(function(m){return {role:m.role,content:m.content}});
   var cx=(typeof CAF242!=='undefined'&&CAF242.ctx)?CAF242.ctx(st.S):{};   /* タスク242: 都市と先生の名前だけを送る(中継は表にある都市・英字の名前しか使わない)。プレイヤーの言葉は会話としてだけ扱う(中継の決まり11) */
@@ -7313,6 +7393,7 @@ var FT=(function(){
    .then(function(j){
     if(!alive()||st.tok!==my||st.closing)return;
     var rep=tidy(j&&j.reply);if(!rep)throw new Error('empty');
+    st.ai=(st.ai||0)+1;downAt=0;
     var fx=tidyFix(j&&j.fix,st.said);   /* 旧形式(fix なし)・fix が空・使えない fix は、今までどおりすぐ会話を進める */
     if(expired()){closeTime();return}
     if(fx)startRedo(fx,rep);else speakReply(rep)})
@@ -7320,13 +7401,13 @@ var FT=(function(){
  function speakReply(rep){
   if(!alive()||st.closing)return;
   if(expired()){closeTime();return}
-  st.seq=0;hideFix();
+  st.seq=0;hideFix();if(typeof AIRP!=='undefined')AIRP.talk(st.S,rep);
   teacherSays(rep,function(){if(st.expired||expired())closeTime();else later(250,listen)})}
  /* ---- 言い直し(タスク079): はっきりした間違いのときだけ。お手本(先生が読む)→本人が言い直す→先生が短く受けて、reply で会話が続く ----
     ・ゆるい一致でOK(単語の7割ほど。1文字ちがいの聞き間違いは同じ語とみなす)。2回合わなければ、先生がもう一度お手本を言って会話を進める。点数・「間違い」の言葉・ラベルは出さない。 */
  function startRedo(fx,rep){
   st.redo={fix:fx,rep:rep,tries:0,quiet:0};
-  if(st.fixEl)st.fixEl.textContent=fx;
+  if(st.fixEl)st.fixEl.textContent=fx;if(typeof AIRP!=='undefined')AIRP.talk(st.S,fx);
   teacherSays(fx,function(){later((window.gap213?gap213('mic',300):300),listen)},1)}
  function hideFix(){if(st&&st.fixEl)st.fixEl.textContent=''}
  function judgeRedo(txt){
@@ -7372,9 +7453,10 @@ var FT=(function(){
  /* ---- 終わり方(どれも先生の穏やかな台詞のあと、場面が終わる) ---- */
  function closeWith(line){
   if(!alive()||st.closing)return;st.closing=1;st.redo=null;killRec();killNet();clearPanel();
-  teacherSays(line,function(){later(700,fin)},1)}
- function fin(){if(!alive())return;var s=st,bk=s.back;cleanup(s);spSay=false;
-  if(bk){bk();return}   /* タスク242: メニューから入ったときは、先生のメニューへ戻る */
+  var me=st;teacherSays(line,function(){later(700,function(){if(st===me)fin()})},1);
+  later(15000,function(){if(st===me)fin()})}   /* 2026-12-25: 声の合成も止まっていて読み終わりの合図が来なくても、必ず場面を進める */
+ function fin(){if(!alive())return;var s=st,bk=s.back,r={failed:s.failed?1:0,ai:s.ai||0};cleanup(s);spSay=false;if(s.failed)clearPanel();   /* 「今は話せない」の一言を、場面を出たあとに残さない */
+  if(bk){bk(r);return}   /* タスク242: メニューから入ったときは、先生のメニューへ戻る */
   finishScene()}
  function byeFlow(){if(!alive()||st.closing||!st.on)return;st.hist.length=0;closeWith(st.role==='stranger'?L.byeSt:st.back?L.bye242:L.bye)}
  /* 場面を出る ✕ ボタン: 自由会話の最中は、先生が「バイバイ」に返してから出る。誘いの最中・締めの最中は、いつもどおりすぐ出る */

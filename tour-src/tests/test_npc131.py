@@ -4,7 +4,7 @@ A. 素材: 11点の元絵(tour-src/art/npc131-src)を NEAREST だけで縮めた
 B. 頭px: 絵の頭px(元絵の頭の高さ×縮尺)が、その場面のキングの頭px の 1.0〜1.1 倍
 C. 結び: artIdFor(布の店 doh_city_s2 は 路地 dalley。ほかは今までどおり)。背景がコード描画の場面は結ばない
 D. 12場面+t2: 絵が画面に出ている(下半身=揺れない部分が期待の位置で縮小絵と一致 ≥97%)・エラーなし・読み込み失敗なし
-E. 座り(c3・t2・h2・orchard): 絵の下端=椅子・ベンチの足の底のライン(座り=影なし。c3 は背景のベンチの足の底 y=740、orchard は背景のベンチの足の底 y=118)
+E. 座り(t2・h2・orchard)。c3 の学生は 2026-12-25 から別の絵で立っている(test_corniche070 が見る): 絵の下端=椅子・ベンチの足の底のライン(座り=影なし。orchard は背景のベンチの足の底 y=118)
 マイク・実機の見え方は確認できない。"""
 import os, sys, io, base64, threading, http.server, socketserver, re
 from playwright.sync_api import sync_playwright
@@ -28,7 +28,6 @@ for pre, name, target in P.JOBS:
 # ---- B. 頭px ----
 KING = {'wide': 70, 'back': 53, 'small': 24}   # キングの頭px(キャップ上端〜あご): 前向き wide-king-idle 69x124 / 後ろ向き hall-king-back 68x114 / 小さな画面は 6行×4px
 SC = [  # vid, page, art id, 絵, 種類, 足もとの中心x, 足もとy, 座り, 比べる基準
- ('doh_city_c3', 'doha', 'dcorn', 'n131-doh-student-book', 'A', 579, 740, True, 'wide'),
  ('doh_city_t2', 'doha', 'dalley', 'n131-doh-student-book', 'A', 228, 856, True, 'wide'),
  ('doh_city_t1', 'doha', 'dalley', 'n131-doh-karak', 'A', 228, 856, False, 'wide'),
  ('doh_city_s1', 'doha', 'dsouq', 'n131-doh-spice', 'A', 980, 836, False, 'wide'),
@@ -110,7 +109,6 @@ with sync_playwright() as pw:
         if sit:
             # E. 座り: 絵の下端=椅子・ベンチの足の底のライン。c3=背景のベンチの足の底(y 738〜741)・orchard=背景のベンチの足の底 y=118(座面 104〜110 + 足 110〜118)。座りは影なし
             cfg = pg.evaluate("()=>({c3:((__T.ART.dcorn.npcP||{}).c_student||{}),t2:((__T.ART.dalley.npcP||{}).c_man||{}),or:__T.SP.d_bench,h2:__T.SP.c_guest,ao:((__T.ART.dorch.npcP||{}).d_bench||{}),ah:((__T.ART.dlobby.npcP||{}).c_guest||{})})")
-            if vid == 'doh_city_c3': chk('E c3 座り: 足の底 y=740(背景ベンチの足の底 738〜741)・sit=1(影なし)', 738 <= cfg['c3'].get('by', 0) <= 741 and cfg['c3'].get('sit') == 1, cfg['c3'])
             if vid == 'doh_city_t2': chk('E t2 座り: sit=1(影なし)・足もとは路地の地面 y=856', cfg['t2'].get('sit') == 1 and by == 856, cfg['t2'])
             if vid == 'doh_dep_orchard': chk('E orchard 座り(実画): 足の底 y=945(石の広場の床。ベンチは絵についている)・sit=1(影なし)。コード描画の予備は足の底 y=118・sit=1 のまま', cfg['ao'].get('by') == 945 and cfg['ao'].get('sit') == 1 and cfg['or'].get('pby') == 118 and cfg['or'].get('sit') == 1, (cfg['ao'], cfg['or'].get('pby'), cfg['or'].get('sit')))
             if vid == 'doh_city_h2': chk('E h2 座り(実画): 足の底 y=760(ロビーの床。肘かけ椅子は絵についている。背景のソファには重ねない)・sit=1(影なし)。コード描画の予備は足の底 y=147・sit=1 のまま', cfg['ah'].get('by') == 760 and cfg['ah'].get('sit') == 1 and cfg['h2'].get('pby') == 147 and cfg['h2'].get('sit') == 1, (cfg['ah'], cfg['h2'].get('pby'), cfg['h2'].get('sit')))

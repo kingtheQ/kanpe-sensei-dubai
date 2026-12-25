@@ -9,7 +9,8 @@ from apt_kit import Kit
 K = Kit('ath')
 
 PLACES = [
-    dict(id='athapt1', name='空港の広場と電車', ico='🛍️', side='arr', parent='ataxi', x=62, y=56, anchor='アテネ空港',
+    dict(id='athapt1', name='空港の広場と電車', ico='🛍️', side='arr', parent='ataxi', x=84, y=60, anchor='アテネ空港',
+         # 2026-12-25 キング「7都市も直す」: リカヴィトスの丘の下から、入国審査とタクシー・地下鉄の間へ。道は前と同じくタクシー・地下鉄から
          tip=['エアポート・アゴラ・SIM・電車', '空港のお店と、街への行き方'],
          v=['ath_x_apt_mastiha', 'ath_x_apt_exitone', 'ath_x_apt_rail']),
     dict(id='athapt2', name='ゲートの変更', ico='⏰', side='dep', parent='agate', x=58, y=88, anchor='アテネ空港',

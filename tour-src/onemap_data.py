@@ -239,6 +239,14 @@ def _school_spots():
         if c[0] not in SCHOOL_XY: continue
         SPOTS[c[1]].append(S(c[0] + 'school', SCHOOL_XY[c[0]][0], SCHOOL_XY[c[0]][1], 'なし:英語スクール(店名なし)。寄り道(タスク208)', branch=SCHOOL_BR.get(c[0], c[7])))
 _school_spots()
+# 2026-12-25(キング「7都市も直す」): 空港の店・駅の丸(apt_*.py の *apt1)を到着側へ寄せたときに、まわりの札が重ならないように決めた向き。丸の場所・道・開き方は変えない
+SIDE_APT1225 = {'sgktv': 'R', 'sggarden': 'T', 'uinfo': 'L', 'umuseum': 'L', 'ucafe': 'R', 'hnlschool': 'L', 'lgate': 'R', 'lbag': 'L'}
+def _side_apt1225():
+    hit = set()
+    for ss in SPOTS.values():
+        for s in ss:
+            if s['id'] in SIDE_APT1225: s['side'] = SIDE_APT1225[s['id']]; hit.add(s['id'])
+    if hit != set(SIDE_APT1225): raise SystemExit('onemap_data: SIDE_APT1225 の丸がない %s' % (set(SIDE_APT1225) - hit))
 
 # タスク239(キング 2026-12-14「タクシーに乗ったあとは、どこを選んでもまずホテルまでタクシーで行き、そこから先は歩く見た目に。全都市の乗り物区間も同じ基準で」):
 # 都市のホテル(地図の hub)。空港・駅の側と街の側をまたぐ乗り物の区間は、街の側の端をこのホテルにする(onemap.js の edgesOf)。
@@ -352,3 +360,4 @@ def _merge_hotels():
         WAS_SPOT[city] = gone
         EXT[city] = EXT.get(city, []) + [[g['x'], g['y']] for g in gone]
 _merge_hotels()
+_side_apt1225()   # いちばん最後(全部の丸がそろってから)

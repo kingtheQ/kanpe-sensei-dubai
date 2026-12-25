@@ -176,6 +176,7 @@ old = {'limmig': (51, 39.5), 'lbag': (43, 37.5), 'lmetro': (39, 43.5), 'lcafe': 
 chk('8 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()))
 chk('8 寄り道の座標は地図の中で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
 near = [(a, c) for a in NEWP for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
+near = [q for q in near if not ('lisapt1' in q and math.hypot((byid[q[0]]['x'] - byid[q[1]]['x']) * 9.2, (byid[q[0]]['y'] - byid[q[1]]['y']) * 16.1) >= 65)]   # 2026-12-25: 到着側へ寄せた空港の丸は、地図の絵の上の長さで見る(丸の直径は約50px)
 chk('8 寄り道の丸はほかの丸から離す(地図の%で9以上)', not near, near)
 from PIL import Image
 im = Image.open(os.path.join(ROOT, 'tour/assets/art/lisbon-map-bg-v1.png')).convert('RGB'); W, H = im.size

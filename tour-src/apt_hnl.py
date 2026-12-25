@@ -9,7 +9,8 @@ from apt_kit import Kit
 K = Kit('hnl')
 
 PLACES = [
-    dict(id='hnlapt1', name='空港の店と電車', ico='🛍️', side='arr', parent='hnlei', x=40, y=27,
+    dict(id='hnlapt1', name='空港の店と電車', ico='🛍️', side='arr', parent='hnlei', x=38, y=35,
+         # 2026-12-25 キング「7都市も直す」: 山の中から、レイスタンドのすぐそばへ。道は前と同じくレイスタンドから
          anchor='ホノルル空港', tip=['空港のお店と、街への行き方', 'おみやげ・プレートランチ・電車'],
          v=['hnl_x_apt_market', 'hnl_x_apt_plate', 'hnl_x_apt_skyline']),
     dict(id='hnlapt2', name='出発前の遅れ', ico='⏰', side='dep', parent='hnboard', x=14, y=23,
