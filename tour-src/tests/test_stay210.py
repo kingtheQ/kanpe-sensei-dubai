@@ -137,10 +137,10 @@ with sync_playwright() as pw:
         chk('%s (4) 24時間たつと、出発の最初の場面に入れる' % code, ref(q) is None and v['scene'] == dp[0]['id'], v)
         q.close()
 
-    # ---------- (3) 断られたあとも街を歩ける / 同じ日の繰り返しは短い版 ----------
+    # ---------- (3) 断られたあとも街を歩ける / 2回目はチケットだけ ----------
     q = page(ctx, base, '/tour/doha/', seed('DOH', dict(t0=0, ld='today', lp=0)), seen=arr_seen('DOH'))
     tapspot(q, 'dcounter'); r1 = ref(q); closeref(q); tapspot(q, 'dcounter'); r2 = ref(q)
-    chk('(3) 同じ日の2回目は短い版(時刻は言う)', bool(r1) and bool(r2) and len(r2['staff']) < len(r1['staff']) and r2['until'] in r2['staff'], r2); closeref(q)
+    chk('(3) 一度断られたあとの2回目は、スタッフなしのチケットだけ(時刻は同じ。2026-12-25)', bool(r1) and bool(r2) and r1['staff'] and not r2['staff'] and r2['until'] == r1['until'], r2); closeref(q)
     tapspot(q, 'csouq', 2600); v = view(q)
     chk('(3) 断られたあと、街のスポットに入れる(自由に歩ける)', v['scene'] == 'csouq', v); q.close()
 
