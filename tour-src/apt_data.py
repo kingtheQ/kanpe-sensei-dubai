@@ -79,7 +79,7 @@ def spots(page):
         m = city(code[0])
     except ImportError:
         return []
-    return [dict(id=p['id'], x=p['x'], y=p['y'], anchor=p.get('anchor', '空港'), branch=p['parent'], via=p.get('via')) for p in m.PLACES if p['id'] not in MERGE]   # via: 道の通り道(地図の%)。2026-12-18 CI
+    return [dict(id=p['id'], x=p['x'], y=p['y'], anchor=p.get('anchor', '空港'), branch=p['parent'], via=p.get('via'), **({'side': p['lab']} if p.get('lab') else {})) for p in m.PLACES if p['id'] not in MERGE]   # lab: 札を置きたい向き(2026-12-25)。via: 道の通り道(地図の%)。2026-12-18 CI
 
 
 def art_map(code):
@@ -150,3 +150,18 @@ def merges(code):
         if p['id'] in MERGE:
             d = dict(MERGE[p['id']]); d['id'] = p['id']; d['v'] = list(p['v']); out.append(d)
     return out
+
+
+def hall(code):
+    """2026-12-25: 中に行き先がいくつかある寄り道(ドーハの到着ホール)の▶の行。行と場所の場面がずれていたら組み立てを止める。ない都市は None"""
+    try:
+        m = city(code)
+    except ImportError:
+        return None
+    h = getattr(m, 'HALL', None)
+    if not h: return None
+    v = [p['v'] for p in m.PLACES if p['id'] == h['id']][0]
+    got = [x for _, vs in h['rows'] for x in vs]
+    if sorted(got) != sorted(v) or any([x for x in v if x in vs] != vs for _, vs in h['rows']) or h['art'] not in v or [vs[0] for _, vs in h['rows']] != v[:len(h['rows'])]:
+        raise SystemExit('apt_data.hall: %s の行と場面がちがう %s / %s' % (h['id'], got, v))
+    return h

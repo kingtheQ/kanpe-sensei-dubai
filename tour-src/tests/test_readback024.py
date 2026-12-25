@@ -65,12 +65,12 @@ def run_card(pw, name, d, consent):
 
 if __name__ == '__main__':
     d_on = T.build('on', T.RELAY)
-    ok = {'az': True, 'at': 1, 'ver': 3}
+    ok = {'az': True, 'at': 1, 'ver': 4}
     with sync_playwright() as pw:
-        R = [run(pw, 'A_yes_az', d_on, ok, True, True), run(pw, 'B_no', d_on, {'az': False, 'at': 1, 'ver': 3}, True, False),
+        R = [run(pw, 'A_yes_az', d_on, ok, True, True), run(pw, 'B_no', d_on, {'az': False, 'at': 1, 'ver': 4}, True, False),
              run(pw, 'C_yes_offline', d_on, ok, False, False)]
         R.append(run(pw, 'D_old_consent_v1', d_on, {'az': True, 'at': 1, 'ver': 1}, True, True))
         R.append(run_card(pw, 'E_old_yes_asked_again', d_on, {'az': True, 'at': 1, 'ver': 1}))
         R.append(run_card(pw, 'F_old_no_asked_again', d_on, {'az': False, 'at': 1, 'ver': 2}))
-        R.append(run_card(pw, 'G_new_yes_not_asked', d_on, {'az': True, 'at': 1, 'ver': 3}))
+        R.append(run_card(pw, 'G_new_yes_not_asked', d_on, {'az': True, 'at': 1, 'ver': 4}))
     print(json.dumps(R, ensure_ascii=False, indent=1))

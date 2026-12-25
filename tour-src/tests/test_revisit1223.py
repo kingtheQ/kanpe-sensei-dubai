@@ -120,20 +120,23 @@ NPCRE = re.compile(r'(^|[/_-])(king|lulu)([/_.-]|$)', re.I)   # honolulu の lul
 def drawn(pg, w=700):
     pg.wait_for_timeout(w); dr = pg.evaluate("Object.keys(window.__DR)")
     return set(d for d in dr if not re.search(r'(^|[/_-])(map|road|ui|icon|stamp)([/_.-]|$)', d, re.I))   # 地図・道・UI の絵は除く(背景の名前に flags などがあっても除かない)
+# 2026-12-25: ホテル(中を選ぶ画面 hotel1225.js がある都市)は、💬 の付いた行を選ぶと再訪が始まる。ほかの場所は今までどおり、入るとすぐ始まる
+EPJS = ("(function(){window.__EP=function(id){enterPlace(id);var p=PBY[id];if(p&&p.hin&&G.phase==='hub'){"
+        "var b=[].slice.call(document.querySelectorAll('.hot1225 .dq')).filter(function(x){return x.textContent.indexOf('💬')>=0})[0];if(b)b.click()}}})()")
 with sync_playwright() as p:
     br = p.chromium.launch(args=['--no-sandbox'])
     tot = 0
     for page, code in [x for x in PAGES if not os.environ.get('RV_ONLY') or x[1] in os.environ['RV_ONLY'].split(',')]:
         its = R.SCENES.get(code, [])
         if not its: continue
-        ctx, pg = open_page(br, page, '?check=1')
+        ctx, pg = open_page(br, page, '?check=1'); ev(pg, EPJS)
         byp = {}
         for it in its: byp.setdefault(it['place'], []).append(it)
         order_bad = []; art_bad = []; need_bad = []; who_bad = []; tod_bad = []
         for pid, lst in byp.items():
             ev(pg, "save.seen={};showMap()")
             # base を見ていないと再訪は出ない
-            ev(pg, "save.seen={};" + "".join("save.seen[%s]=1;" % json.dumps(v) for v in places[pid] if v.startswith(code + '_') and v not in [x['base'] for x in lst]) + "showMap();enterPlace(%s)" % json.dumps(pid))
+            ev(pg, "save.seen={};" + "".join("save.seen[%s]=1;" % json.dumps(v) for v in places[pid] if v.startswith(code + '_') and v not in [x['base'] for x in lst]) + "showMap();__EP(%s)" % json.dumps(pid))
             got = ev(pg, "G.scene&&G.scene.vid")
             if got and (got in [R.vid(code, x) for x in lst]): need_bad.append((pid, got))
             # base を見たあと: 台本の順(今までの再訪が先)
@@ -146,7 +149,7 @@ with sync_playwright() as p:
                 tl = ev(pg, "(window.TODONLY&&window.TODONLY[%s])||''" % json.dumps(it['base']))
                 if tl:   # 時間帯の決まった人(朝食など): その時間帯の外では出ない → その時間帯にして続ける
                     no = [x for x in 'mden' if x not in tl][0]
-                    ev(pg, "TOD.__n0=TOD.__n0||TOD.now;TOD.now=function(){return %s};save.seen=%s;showMap();enterPlace(%s)" % (json.dumps(no), json.dumps(seen), json.dumps(pid)))
+                    ev(pg, "TOD.__n0=TOD.__n0||TOD.now;TOD.now=function(){return %s};save.seen=%s;showMap();__EP(%s)" % (json.dumps(no), json.dumps(seen), json.dumps(pid)))
                     if ev(pg, "G.scene&&G.scene.vid") == v: tod_bad.append((v, no))
                     ev(pg, "TOD.now=function(){return %s}" % json.dumps(tl[0]))
                 else:
@@ -156,12 +159,12 @@ with sync_playwright() as p:
                 a = drawn(pg); bv = ev(pg, "G.scene&&G.scene.vid")
                 if not set(x for x in a if not NPCRE.search(x)): a |= drawn(pg, 1500)   # 説明の札などで背景が出るのが遅い場面は、もう少し待って見る
                 ev(pg, "save.seen=%s;showMap()" % json.dumps(seen)); pg.evaluate("window.__DR={}")
-                ev(pg, "enterPlace(%s)" % json.dumps(pid))
+                ev(pg, "__EP(%s)" % json.dumps(pid))
                 got = ev(pg, "G.scene&&G.scene.vid")
                 # 同じ場所の、ほかの人(base)の再訪がまだ残っていて先に出ることがある(台本の順は人ごと)。その人の分を見たことにして続ける
                 guard = 0
                 while got != v and got in [R.vid(code, x) for x in lst] and guard < 8:
-                    seen[got] = 1; ev(pg, "save.seen=%s;showMap();enterPlace(%s)" % (json.dumps(seen), json.dumps(pid))); got = ev(pg, "G.scene&&G.scene.vid"); guard += 1
+                    seen[got] = 1; ev(pg, "save.seen=%s;showMap();__EP(%s)" % (json.dumps(seen), json.dumps(pid))); got = ev(pg, "G.scene&&G.scene.vid"); guard += 1
                 if got != v: order_bad.append((pid, v, got)); seen[v] = 1; continue
                 b = drawn(pg)
                 aa = set(x for x in a if not NPCRE.search(x)); bb = set(x for x in b if not NPCRE.search(x))   # キング・ルルは歩いて入る間の絵(walk)と立ち絵(idle)があるので、ほかの絵(背景・相手)で比べる

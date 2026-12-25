@@ -74,6 +74,8 @@ with sync_playwright() as pw:
     chk('B5 広場 屋台布 {0,452,n2,1536x176,step0.8}', s['strips'][0] == {'img': SQ['clo'], 'x': 0, 'y': 452, 'n': 2, 'fw': 1536, 'fh': 176, 'step': .8}, s['strips'][0])
     chk('B6 広場 鳥 {0,36,n2,1536x120,step0.4}(横スクロールなし=stripsだけ)', s['strips'][1] == {'img': SQ['bird'], 'x': 0, 'y': 36, 'n': 2, 'fw': 1536, 'fh': 120, 'step': .4}, s['strips'][1])
 
+    chk('B7 路地の場面ごとの立ち位置(pairV)は t2・t3 だけ。t2 はベンチの人とキングの中心の間が 450 以内', sorted(a['pairV']) == ['doh_city_t2', 'doh_city_t3'] and a['pairV']['doh_city_t2']['king'] - a['npc']['x'] <= 450 and a['npcP']['c_man']['by'] == 856, (a['pairV'], a['npcP']['c_man']))
+
     # ---------------- C・D. 7場面(?check=1 の場面一覧から始める) ----------------
     p.evaluate("()=>document.getElementById('chkBtn').click()"); p.wait_for_timeout(150)
     def start_scene(vid, p=p):
@@ -98,11 +100,14 @@ with sync_playwright() as pw:
         chk('C2 %s: 背景が素材と画素一致(下の帯 %s)' % (vid, str(bot)), m >= .999, round(m, 4))
         # D 人物: ルルの箱(足もと中心 ±45・高さ110)が背景のままか。キングの箱
         B = 856 if aid == 'dalley' else 836; lx = 656 if aid == 'dalley' else 620; kx = 816 if aid == 'dalley' else 780
+        if vid == 'doh_city_t2': lx, kx = 480, 640   # 2026-12-25 pairV: ベンチの人の近くに立つ(足もとの線は同じ)
+        if vid == 'doh_city_t3': kx = 680   # 2026-12-25 pairV: ルルがいないので相手の近くへ
         lb = (lx - 40, B - 100, lx + 40, B - 6); kb = (kx - 40, B - 100, kx + 40, B - 6)
         lm = match(s0[lb[1]:lb[3], lb[0]:lb[2]], ref[lb[1]:lb[3], lb[0]:lb[2]]); km = match(s0[kb[1]:kb[3], kb[0]:kb[2]], ref[kb[1]:kb[3], kb[0]:kb[2]])
         chk('D1 %s: キングが右に出ている(背景とは違う)' % vid, km < .8, round(km, 3))
         if vid == 'doh_city_t3':
-            chk('D2 doh_city_t3: ルルがいない(ルルの位置は背景のまま。出し分け lvis=0 を保つ)', lm >= .999 and cur['lvis'] == 0, (round(lm, 4), cur['lvis']))
+            lf = match(s0[B - 100:B - 6, 525:560], ref[B - 100:B - 6, 525:560])   # 2026-12-25: キングが相手の近く(680)へ寄ったので、キングより左の帯で見る
+            chk('D2 doh_city_t3: ルルがいない(キングより左は背景のまま。出し分け lvis=0 を保つ)', lf >= .999 and cur['lvis'] == 0, (round(lf, 4), cur['lvis']))
         else:
             chk('D3 %s: ルルが左に出ている(背景とは違う)' % vid, lm < .8 and cur['lvis'] == 1, (round(lm, 3), cur['lvis']))
         # C 動き: 2コマとも 背景+ストリップの合成と画素一致(人物の上=y<680の帯。タスク142でふたりと相手が約2倍になり頭がy480まで届くので、y480〜680・x80〜1200は人が重なるため比べない)
