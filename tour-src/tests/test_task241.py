@@ -74,7 +74,7 @@ for fn in ['function hearScene', 'function roomRest', 'function songListen']:
     chk('C7 %s の終わりは leave241(ロビーから来たらロビーへ)。showMap を直接呼ばない' % fn.split()[1], 'leave241()' in body and 'showMap()' not in body.replace('later(700,function(){showMap()})', 'X'), fn)
 
 # ---------- (D) 全都市の hub の点検 ----------
-EXPECT = {'index': [('sage', False), ('hsong', False)], 'doha': [('dride', True), ('dgate', True)],
+EXPECT = {'index': [('sage', False), ('hsong', False)], 'doha': [('dride', True), ('dgate', True), ('dohapt1', True)],   # 2026-12-25 dohapt1=空港の到着ホール(3つから選ぶ)
           'athens': [('ataxi', True), ('agate', True)], 'rome': [('mtaxi', True), ('mdplat', True)], 'bangkok': [('kdgate', True), ('kpattaya', True)],   # 2026-12-21 パタヤ(寄り道)は▶で行き先を選ぶ場所に(キング「入るとパタヤの寄り道7件とホテルへ行ける形」)   # 2026-12-20 バンコクの到着はパタヤ行きのバスだけ(キング「タクシーと空港電車は外して」)。ktaxi は▶の選択の場所ではなくなった
           'newyork': [('nyticket', True), ('nyliberty', True)],   # 2026-12-18 ニューヨーク増量: 自由の女神(寄り道)は「船で近くを通る／島に上陸する」を▶で選ぶ(キングの依頼。選ぶとその場面が始まり、終わるとマップへ出る作り)
           # 2026-12-20 キング「地図の項目は全部行ける場所だけ」: 出発前の出来事(ゲートの変更など。apt_data.MERGE)は丸にせず、起きる場所の▶に入れた
