@@ -9,7 +9,7 @@ K = Kit('doh')
 
 PLACES = [
     # 2026-12-25 キング(実機)「空港の店と駅ってなんか場所もくっついてるのもへんじゃない？」: 名前を「空港の到着ホール」に。丸は湾の上(64, 38)から、入国審査・手荷物・Ooredoo の店・タクシーのまん中へ(手荷物の丸と道も合わせて直した: onemap_data.py)
-    dict(id='dohapt1', name='空港の到着ホール', ico='☕', side='arr', parent='dsim', x=56.5, y=58.6, via=[(60.8, 56.9)], anchor='ハマド国際空港',
+    dict(id='dohapt1', name='空港の到着ホール', ico='☕', side='arr', parent='dsim', x=56.5, y=59, via=[(60.8, 56.7)], lab='R', anchor='ハマド国際空港',
          tip=['カラク・SIMのブース・メトロ', '空港のお店と、街への行き方'],
          v=['doh_x_apt_karak', 'doh_x_apt_sim', 'doh_x_apt_metro']),
     dict(id='dohapt2', name='ゲートの変更', ico='⏰', side='dep', parent='dgate', x=56, y=80, anchor='ハマド国際空港',
@@ -113,7 +113,7 @@ for _a in _r1223.KIT:
 
 # 2026-12-25 キング「3場面は、到着ホールの中の選択として今まで通り入れるようにする」: 到着ホールに入ると▶で3つから選ぶ(タクシー乗り場・ゲートと同じ画面。apt_data.HALL・build.py の apt_patch)。
 # 場面・場面の順(上の v)・記録は変えない。1つの行の中は v の順。同じ人の2回目からの会話は、今までどおり3つとも1回ずつ終わってから出る。最初に▶が付くのは、今まで次に始まっていた場面の行
-HALL = dict(id='dohapt1', ask='This is the arrivals hall. Where would you like to go?', art='doh_x_apt_sim',
+HALL = dict(id='dohapt1', ask='This is the arrivals hall. Where would you like to go?', art='doh_x_apt_metro',
             rows=[['Karak shop', ['doh_x_apt_karak', 'doh_x_apt_karak2', 'doh_x_apt_karak3']],
                   ['SIM booth', ['doh_x_apt_sim', 'doh_x_apt_sim2']],
                   ['Metro station', ['doh_x_apt_metro', 'doh_x_apt_metro2']]])

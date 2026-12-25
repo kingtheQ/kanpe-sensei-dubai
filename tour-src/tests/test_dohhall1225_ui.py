@@ -19,6 +19,8 @@ LAY = """(function(){var st=OM198.st,out={},P=st.pos;
    if(box&&ov(b,box,3))B.push(a.id+'の札×2人');var r=st.R;if(box&&ov([a.X-r,a.Y-r,a.X+r,a.Y+r],box,4))B.push(a.id+'の丸×2人')});out[id]=B});
  st.pos=P;G.at=P;OM198.render(true);return out})()"""
 def at(pg, i): ev(pg, "(function(){OM198.st.pos='%s';G.at='%s';OM198.st.lastAt='%s';OM198.render(true)})()" % (i, i, i)); pg.wait_for_timeout(500)
+KJ = ("(function(){OM198.render(true);var o={};OM198.st.spots.forEach(function(s){function c(q){var e=s.g.querySelector(q);return e?getComputedStyle(e):null}var l=c('.om-lock'),i=c('.om-ico'),d=c('.om-disc');"
+      "o[s.id]=[s.g.getAttribute('data-k3'),!!l&&l.display!=='none'&&+l.opacity>.5,(!!i&&/grayscale\\(1\\)/.test(i.filter))||(!!d&&+d.opacity<1)]});return o})()")   # [種類, 鍵が見える, グレー・半透明]
 def day(pg): ev(pg, "(function(){TRIP.cityHour=function(){return 10};TRIP.cityClock=function(){return '10:00 AM'};OM198.clock();OM198.render(true)})()"); pg.wait_for_timeout(200)   # 写真は昼の見え方でそろえる(現地の夜は地図が暗い)
 def main():
   with sync_playwright() as pw:
@@ -32,14 +34,12 @@ def main():
         for w, h in ((390, 844), (412, 915), (360, 800), (320, 568)):
             for nm, r in (('着いたあと', rec('DOH', 2, 3, arr)), ('出発の日', rec('DOH', 2, 3, arr, n=2, hours=50, td=8))):
                 ctx, pg = opened(br, 'doha', r, w, h); pg.wait_for_timeout(700); m = ev(pg, LAY); a = {k: v for k, v in m.items() if v}; tot[(w, nm)] = sum(map(len, m.values()))
-                print('LAY  %d %s 重なり %d: %s' % (w, nm, tot[(w, nm)], json.dumps(a, ensure_ascii=False)[:1500]), flush=True)
+                print('LAY  %d 地図%s %s 重なり %d: %s' % (w, ev(pg, '[mapEl.clientWidth,mapEl.clientHeight]'), nm, tot[(w, nm)], json.dumps(a, ensure_ascii=False)[:1500]), flush=True)
                 hall = [(k, x) for k, v in m.items() for x in v if ID in x]
                 if w >= 360: chk('W1 %dpx・%s: どこに立っていても、到着ホールの札と丸は、ほかの札・丸・2人に重ならない' % (w, nm), not hall, hall)
                 chk('W1b %dpx・%s: 横にはみ出さない' % (w, nm), pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")); ctx.close()
     def w234():
         # ---- W2 ----
-        KJ = ("(function(){OM198.render(true);var o={};OM198.st.spots.forEach(function(s){function c(q){var e=s.g.querySelector(q);return e?getComputedStyle(e):null}var l=c('.om-lock'),i=c('.om-ico'),d=c('.om-disc');"
-              "o[s.id]=[s.g.getAttribute('data-k3'),!!l&&l.display!=='none'&&+l.opacity>.5,(!!i&&/grayscale\\(1\\)/.test(i.filter))||(!!d&&+d.opacity<1)]});return o})()")   # [種類, 鍵が見える, グレー・半透明]
         ctx, pg = opened(br, 'doha', rec('DOH', 2, 3, arr)); pg.wait_for_timeout(900); day(pg); at(pg, 'dride'); k = ev(pg, KJ); shot(pg, '2-doha-map-after')
         lab = ev(pg, "OM198.st.spots.filter(function(s){return s.id==='dohapt1'})[0].p.name"); xy = ev(pg, "OM198.st.spots.map(function(s){return [s.id,s.X,s.Y]})"); H = next(q for q in xy if q[0] == ID)
         near = [q[0] for q in sorted((q for q in xy if q[0] != ID), key=lambda q: math.hypot(q[1] - H[1], q[2] - H[2]))[:3]]
@@ -69,7 +69,7 @@ def main():
                 sea = sum(IMG.getpixel((min(919, max(0, int(x))), min(1609, max(0, int(y))))) == (169, 205, 224) for x, y in D); dm = min((math.hypot(x - pos[d][1], y - pos[d][2]), d) for x, y in D for d in DEPS if d in pos)
                 if sea or dm[0] < 40: w5.append((a, b, sea, dm))
         chk('W5a ホールと到着側・街の行き来(%d 通り): 歩く線が海を通らず、出発側の丸に触れない' % (2 * len(ARR + town)), not w5, w5)
-        at(pg, ID); ev(pg, "(function(){window.__TR=[];var t=setInterval(function(){if(OM198.st.walking){var r=OM198.actors().king.getBoundingClientRect();__TR.push([r.left+r.width/2,r.bottom])}},60);setTimeout(function(){clearInterval(t)},9000);OM198.tap('dride')})()"); pg.wait_for_timeout(700); shot(pg, '7-walk-hall-to-taxi'); pg.wait_for_timeout(4500)
+        at(pg, ID); ev(pg, "(function(){window.__TR=[];var t=setInterval(function(){if(OM198.st.walking){var r=OM198.actors().king.getBoundingClientRect();__TR.push([r.left+r.width/2,r.bottom])}},60);setTimeout(function(){clearInterval(t)},9000);OM198.tap('dride')})()"); pg.wait_for_timeout(280); shot(pg, '7-walk-hall-to-taxi'); pg.wait_for_timeout(4500)
         tr = pg.evaluate("window.__TR.length"); chk('W5b ホールからタクシー乗り場へ、2人が歩いて着く', tr >= 5 and ev(pg, "[OM198.st.walking,G.at]") == [False, 'dride'], (tr, ev(pg, "[OM198.st.walking,G.at,G.view]"))); ctx.close()
         ctx, pg = opened(br, 'doha', rec('DOH', 2, 3, arr, n=2, hours=50, td=8)); pg.wait_for_timeout(900); day(pg); k = ev(pg, KJ); shot(pg, '8-doha-map-departure-day')
         chk('W2b 出発の日: ホールはグレー・半透明(終わって入れない)', k[ID] == ['fin', False, True], k[ID]); ctx.close()
