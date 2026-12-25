@@ -1205,6 +1205,7 @@ SPEAKER_CODE = {
     'doh:lounge_guest': ('m', 'p'),
     'doh:d_gate': ('f', 'h'),
     'doh:d_seat': ('m', 'p'),
+    'doh:ev_tourist': ('f', 'h'),
     'hnd:gate_agent': ('f', 'h'),
     'hnd:gate_agent2': ('m', 'h'),
     'rvn:r_officer': ('m', 'h'),
