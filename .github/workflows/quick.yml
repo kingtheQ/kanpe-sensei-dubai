@@ -24,5 +24,6 @@ jobs:
           PART=size python3 $T shots > size.log 2>&1 & A=$!
           rc=0; PART=flow python3 $T shots || rc=1
           wait $A || rc=1; cat size.log
-          PART=speed python3 $T shots || rc=1
+          echo NEW; PART=speed python3 $T shots || rc=1
+          echo OLD; PAGE=lab/crystal-ball/old.html PART=speed python3 $T shots || rc=1
           exit $rc

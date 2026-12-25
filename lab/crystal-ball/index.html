@@ -81,9 +81,10 @@ function Orb(R,W,H,cx,cy,seed){
   if(on===2){var e=(rr-.835)/.06;on=e>.62?3:e>.28?4:1}
   if(on)o.spec.push([k,on,(px+py)&1])}
  o.mkStand();
- /* 光の粒 */
+ /* 光の粒。数は玉の広さに合わせる(ドットを大きくしたスマホでは、こみぐあいは同じで計算が軽くなる) */
+ var np=o.np=Math.min(NP,Math.round(4200*R*R/13924));
  o.x=new Float32Array(NP);o.y=new Float32Array(NP);o.hu=new Float32Array(NP);o.br=new Float32Array(NP);o.li=new Float32Array(NP);o.ml=new Float32Array(NP);o.sx=new Float32Array(NP);o.sy=new Float32Array(NP);
- for(i=0;i<NP;i++){o.born(i);o.li[i]=rnd()*o.ml[i]}
+ for(i=0;i<np;i++){o.born(i);o.li[i]=rnd()*o.ml[i]}
  o.tw=[];o.sp=[];o.rg=[];
  o.rot=0;o.calm=1;o.om=.55;o.lx=0;o.ly=0;o.la=0;o.fx=0;o.fy=0;o.fvx=0;o.fvy=0;o.turn=0;o.down=false;o.charge=0;o.gold=0;o.core=.5;o.suck=0;o.voice=0;o.vs=0;o.speed=0;o.dim=1;o.dimT=1;o.gems=-1;o.num=-1;
  for(k=0;k<D*D;k++){o.di[k]=0}
@@ -161,7 +162,7 @@ P.step=function(dt){var o=this,i,k;o.t+=dt;dt=Math.min(dt,.04);o.rot+=o.om*dt*.6
  /* 光の粒と尾 */
  var ti=o.ti,th=o.th,pt=o.pt,dk=Math.pow(.885,f60),n=o.n,S=o.S,R=o.R,c0=R+1;for(k=0;k<n;k++){q=pt[k];ti[q]*=dk;th[q]*=dk}
  var act=la*(o.down?1:.55),gold=o.gold,amp=.8+.5*Math.min(1,Math.abs(om)*.22)+.35*o.vs;
- for(i=0;i<NP;i++){x=o.x[i];y=o.y[i];o.li[i]+=dt;var r2=x*x+y*y;
+ for(i=0;i<o.np;i++){x=o.x[i];y=o.y[i];o.li[i]+=dt;var r2=x*x+y*y;
   if(o.li[i]>o.ml[i]||r2>.985){if(act>.2&&(i&3)===0){var aa=o.rnd()*6.28,rr=.05+.13*o.rnd();o.born(i,lx+Math.cos(aa)*rr,ly+Math.sin(aa)*rr,.60+.40*o.rnd()*o.rnd());o.ml[i]=1.2+1.8*o.rnd();o.br[i]=.10+.22*o.rnd()*o.rnd()}else o.born(i);continue}
   var gx=(x+1)/2*G-.5,gy=(y+1)/2*G-.5;I=gx|0;J=gy|0;A=gx-I;B=gy-J;K=J*G+I;
   uu=(u[K]*(1-A)+u[K+1]*A)*(1-B)+(u[K+G]*(1-A)+u[K+G+1]*A)*B;vv=(v[K]*(1-A)+v[K+1]*A)*(1-B)+(v[K+G]*(1-A)+v[K+G+1]*A)*B;
@@ -176,7 +177,7 @@ P.step=function(dt){var o=this,i,k;o.t+=dt;dt=Math.min(dt,.04);o.rot+=o.om*dt*.6
  /* 声の輪 */
  o.rp.fill(0);o.rq.fill(0);for(i=o.rg.length-1;i>=0;i--){var gR=o.rg[i];gR.r+=gR.s*dt;if(gR.r>.97){o.rg.splice(i,1);continue}var hb=gR.r*255,e0=gR.a*Math.pow(1-gR.r,.8)*.34*Math.min(1,gR.r*8);for(z=Math.max(0,(hb-46)|0);z<=hb&&z<256;z++){var tl=1-(hb-z)/46;tl*=tl*tl;o.rp[z]+=e0*tl;o.rq[z]+=e0*tl*gR.h}}
  /* 星 */
- var want=34+34*Math.min(1,act*(.4+o.speed*.5))+16*o.vs+14*o.charge;if(o.tw.length<want&&o.rnd()<.8*f60){k=(o.rnd()*NP)|0;if(act>.3&&o.rnd()<.6){var a2=o.rnd()*6.28,r3=.04+.30*o.rnd();o.star(lx+Math.cos(a2)*r3,ly+Math.sin(a2)*r3,o.rnd()<.45?1:.60+.1*o.rnd())}else o.star(o.x[k],o.y[k],o.hu[k])}
+ var want=34+34*Math.min(1,act*(.4+o.speed*.5))+16*o.vs+14*o.charge;if(o.tw.length<want&&o.rnd()<.8*f60){k=(o.rnd()*o.np)|0;if(act>.3&&o.rnd()<.6){var a2=o.rnd()*6.28,r3=.04+.30*o.rnd();o.star(lx+Math.cos(a2)*r3,ly+Math.sin(a2)*r3,o.rnd()<.45?1:.60+.1*o.rnd())}else o.star(o.x[k],o.y[k],o.hu[k])}
  for(i=o.tw.length-1;i>=0;i--){var s=o.tw[i];s.t+=dt;if(s.t>s.m){o.tw.splice(i,1);continue}var su=samp(u,s.x,s.y),sv=samp(v,s.x,s.y);w=om/(.55+(s.x*s.x+s.y*s.y)*1.6)*.8;s.x+=(su*.8-s.y*w)*dt;s.y+=(sv*.8+s.x*w)*dt}
  for(i=o.sp.length-1;i>=0;i--){s=o.sp[i];s.t+=dt;if(s.t>s.m){o.sp.splice(i,1);continue}s.vx*=Math.exp(-dt*1.6);s.vy=s.vy*Math.exp(-dt*1.6)-.05*dt;s.x+=s.vx*dt;s.y+=s.vy*dt}};
 /* 台座(広間の柱や額と同じ、くすんだ金)。まん中の3つの石 = 残りの魔法 */
@@ -304,7 +305,7 @@ function tick(now){requestAnimationFrame(tick);let dt=(now-last)/1000;last=now;i
  if(O.sp.length||ST.dirty){cx2.clearRect(0,0,W,H);O.sparks(dot);ST.dirty=O.sp.length>0}
  const c=performance.now()-c0;ST.cost.push(c);ST.gap.push(dt*1000);if(ST.cost.length>900){ST.cost.shift();ST.gap.shift()}
  /* 重いスマホでは、ドットを少し大きくして なめらかさを守る */
- if(++warm===70&&coarse<2){const a=ST.cost.slice(-50).sort((x,y)=>x-y)[25];if(a>12){coarse++;fit()}warm=a>12?0:71}}
+ if(++warm===70&&coarse<2){const a=ST.cost.slice(-50).sort((x,y)=>x-y)[25];if(a>10){coarse++;fit()}warm=a>10?0:71}}
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,120)});
 document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden)ctx.suspend();else ctx.resume()}});
 fit();open();requestAnimationFrame(tick);

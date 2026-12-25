@@ -15,7 +15,7 @@ class Hd(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/':
             b = b'<!DOCTYPE html><meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0;height:3000px}iframe{border:0;width:100vw;height:100vh;display:block}</style><iframe sandbox="allow-scripts" src="/index.html"></iframe>'
-        elif self.path == '/index.html': b = open(os.path.join(L, 'index.html'), 'rb').read()
+        elif self.path == '/index.html': b = open(os.environ.get('PAGE', os.path.join(L, 'index.html')), 'rb').read()
         else: self.send_error(404); return
         self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Security-Policy', CSP.replace("default-src 'none'", "default-src 'none'; frame-src 'self'")); self.end_headers(); self.wfile.write(b)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Hd); threading.Thread(target=srv.serve_forever, daemon=True).start(); U = 'http://127.0.0.1:%d/' % srv.server_port
