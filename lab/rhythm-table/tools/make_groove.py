@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""リズムのテーブル 3つの型の音(mp3)と時刻表(groove-data.js)を作る。使い方: python3 make_groove.py <声のしくみのフォルダ> <clap.mp3> <出力先>
+"""リズムのテーブル 型ごとの音(mp3)と時刻表(groove-data.js)を作る。使い方: python3 make_groove.py <声のしくみのフォルダ> <clap.mp3> <出力先> [作り直す型の名前…]
  - 声: Kokoro v1.0(Apache-2.0。k2-fsa/sherpa-onnx の GitHub リリース kokoro-multi-lang-v1_0)。音の記号(IPA)を手で書き、母音の頭を拍に合わせる。
  - 曲・太鼓・ベース・木琴・弦: この中で計算して作る(外の音源・既存の曲は使わない)。高いシャカシャカした音は入れない。手拍子だけゲームの clap.mp3。
  - 声と曲を1本にまとめるので、スマホが違っても、声と拍はずれない。"""
@@ -95,17 +95,19 @@ def vocoder(v, notes, n):
 
 class Song:
     def __init__(s, bars):   # bars=[1拍の秒]×小節
-        s.sp = bars; s.st = [.25]
+        s.sp = bars; s.o = 0; s.st = [.25]   # o=小節の番号のずらし(つなげた形で、歌を後ろに置く)
         for b in bars: s.st.append(s.st[-1] + 4 * b)
         s.n = int((s.st[-1] + 1.6) * R); s.mu = np.zeros(s.n); s.vo = np.zeros(s.n); s.lines = []; s.beats = []; s.sec = []
+    def b1(s, bar): return s.sp[bar + s.o]   # その小節の1拍の秒
     def t(s, bar, b=0.):
+        bar += s.o
         while b < 0 and bar > 0: bar -= 1; b = 4 + b * s.sp[bar + 1] / s.sp[bar]
         while b >= 4 and bar < len(s.sp) - 1: bar += 1; b -= 4
         return s.st[bar] + b * s.sp[bar]
     def add(s, x, at, g=1., v=0):
         i = int(at * R); x = x[max(0, -i):]; i = max(0, i); k = min(len(x), s.n - i); (s.vo if v else s.mu)[i:i + k] += x[:k] * g
     def say(s, bar, b, ph, voice, beats, g=1., pitch=1., speed=1., tail=.34, mute=0, most=1.8):
-        y, lead, b0 = phrase(ph, voice, beats, s.sp[bar], pitch, speed, tail, most); at = s.t(bar, b + b0) - lead
+        y, lead, b0 = phrase(ph, voice, beats, s.b1(bar), pitch, speed, tail, most); at = s.t(bar, b + b0) - lead
         if mute: return y, at
         s.add(y, at, g, 1); return y, at
     def line(s, who, bar, b, ws, end=None):
@@ -132,8 +134,9 @@ def crowd(s, bar, b, ph, beats, g=.5, tail=.34):   # みんなの声(3人)
         y, at = s.say(bar, b, ph, v, beats, pitch=p, mute=1, tail=tail); s.add(y, at + d, g, 1)
 
 # ---------- 1 止まらない型 ----------
-def nonstop():
-    T = [60 / 90] * 5 + [60 / 97] * 3 + [60 / 104] * 3 + [60 / 111] * 3 + [60 / 111] * 2 + [60 / 111]; s = Song(T); V = [(41, 65, 69, 72), (41, 65, 69, 74), (46, 65, 70, 74), (48, 64, 67, 72)]
+NT = [60 / 90] * 5 + [60 / 97] * 3 + [60 / 104] * 3 + [60 / 111] * 5   # 16小節
+def nonstop(s=None):
+    whole = s is None; s = s or Song(NT + [60 / 111]); V = [(41, 65, 69, 72), (41, 65, 69, 74), (46, 65, 70, 74), (48, 64, 67, 72)]
     for b in range(16):
         s.groove(b, 0 if b < 1 else 1 if b < 5 else 2, fill=b in (1, 4, 7, 10, 13, 15)); c = V[b % 4]
         if b >= 1:
@@ -155,6 +158,7 @@ def nonstop():
     for b in (14, 15):
         for q, (w, p) in enumerate((x[0], x[1]) for x in W): s.say(b, q, p + '!', beats=[0], tail=.26, g=.8, **LU); crowd(s, b, q, p + '!', [0], .42, .26)
         s.line('A', b, 0, [(x[0], 1, q) for q, x in enumerate(W)], 4)
+    if not whole: return s
     s.add(clap, s.t(16)); s.add(kick, s.t(16)); s.add(bass(41, 1.2), s.t(16)); [s.add(mar(m), s.t(16)) for m in (65, 69, 72, 77)]; s.say(16, 0, 'jˈæ!', beats=[0], tail=.5, **LU); crowd(s, 16, 0, 'hˈA!', [0], .5, .5); return s
 
 # ---------- 2 会話の型(空港を走って、飛行機に間に合う) ----------
@@ -181,31 +185,41 @@ def talk():
     s.add(clap, s.t(18)); s.add(kick, s.t(18)); s.add(bass(36, 1.4), s.t(18)); [s.add(uke(m, .8, 1.3), s.t(18) + .015 * i) for i, m in enumerate((60, 64, 67, 72))]; s.say(18, 0, 'jˈæ!', beats=[0], tail=.5, **LU); return s
 
 # ---------- 3 歌の型 ----------
-def song():
-    s = Song([60 / 106] * 18); CH = [(48, 60, 64, 67), (45, 57, 60, 64), (41, 57, 60, 65), (43, 59, 62, 67)]
+def song(s=None):
+    whole = s is None; s = s or Song([60 / 106] * 18); CH = [(48, 60, 64, 67), (45, 57, 60, 64), (41, 57, 60, 65), (43, 59, 62, 67)]
     LY = [('ðˈæt wˈA, ðˈæt wˈA!', [0, 1, 2, 3], [('That', 1, 0), ('way,', 0, 1), ('that', 1, 2), ('way!', 0, 3)], [(0, 1, 67), (1, 1, 64), (2, 1, 67), (3, .9, 64)]),
           ('ðˈɛn wˌi flˈI!', [0, 1, 2], [('Then', 1, 0), ('we', 0, 1), ('fly!', 1, 2)], [(0, 1, 69), (1, 1, 71), (2, 1.8, 72)]),
           ('θˈæŋk ju, θˈæŋk ju, sˌO mˈʌʧ!', [0, .5, 1, 1.5, 2, 3], [('Thank', 1, 0), ('you,', 0, .5), ('thank', 1, 1), ('you,', 0, 1.5), ('so', 0, 2), ('much!', 1, 3)], [(0, .5, 69), (.5, .5, 69), (1, .5, 72), (1.5, .5, 69), (2, 1, 67), (3, .9, 65)]),
           ('flˈIt tə ðə skˈI!', [0, 1, 1.5, 2], [('Flight', 1, 0), ('to', 0, 1), ('the', 0, 1.5), ('sky!', 1, 2)], [(0, 1, 67), (1, .5, 65), (1.5, .5, 62), (2, 1.8, 60)])]
     for b in range(17):
-        r = (b - 1) // 4 if b else -1; up = 2 if r == 3 else 0; s.groove(b, 0 if b < 1 else 1 if r < 1 else 2, fill=b in (0, 4, 8, 12, 16)); c = [m + up for m in CH[(b - 1) % 4 if b else 3]]
-        for q, m in ((0, 0), (1.5, 0), (2, 7), (3.5, 0)): s.add(bass(c[0] - (12 if c[0] > 47 else 0) + (m if c[0] < 46 else m - 0), .55 * s.sp[b]), s.t(b, q), .9 if b else .0)
+        r = (b - 1) // 4 if b else -1; up = 2 if r == 3 else 0; s.groove(b, (0 if whole else 2) if b < 1 else 1 if r < 1 else 2, fill=b in (0, 4, 8, 12, 16)); c = [m + up for m in CH[(b - 1) % 4 if b else 3]]
+        for q, m in ((0, 0), (1.5, 0), (2, 7), (3.5, 0)): s.add(bass(c[0] - (12 if c[0] > 47 else 0) + (m if c[0] < 46 else m - 0), .55 * s.b1(b)), s.t(b, q), .9 if b or not whole else .0)
         for q, g in ((0, .7), (1, .55), (1.5, .75), (2.5, .75), (3, .55), (3.5, .7)):
             for i, m in enumerate(c[1:]): s.add(uke(m + 12, g * .62), s.t(b, q) + .011 * i)
         if r >= 0:
             for q, d, m in LY[(b - 1) % 4][3]: s.add(mar(m + up + (12 if r == 3 else 0), .9 if r in (0, 2) else .7), s.t(b, q))
+    if not whole:
+        for i, m in enumerate((62, 64, 65)): s.add(mar(m, .8), s.t(0, 3 + i / 3))   # 歌の最初の音へ上がる
     s.say(0, 0, 'lˈɛts sˈɪŋ, kˈɪŋ!', beats=[0, 1, 2], **LU); s.line('L', 0, 0, [("Let's", 1, 0), ('sing,', 1, 1), ('King!', 1, 2)], 3.2)
     for r in range(4):
         up = 2 if r == 3 else 0; s.sec.append([round(s.t(1 + 4 * r), 3), 'LAKA'[r]])
         for i, (ph, bt, ws, no) in enumerate(LY):
             b = 1 + 4 * r + i; s.line('LAKA'[r], b, 0, ws, 4)
             if r != 2:
-                y, at = s.say(b, 0, ph, beats=bt, mute=1, tail=.8, most=3, **LU); buf = np.zeros(s.n); k = int(at * R); m = min(len(y), s.n - k); buf[k:k + m] = y[:m]; k0 = max(0, k - 2000); k1 = min(s.n, k + m + 2000); sp = s.sp[b]
+                y, at = s.say(b, 0, ph, beats=bt, mute=1, tail=.8, most=3, **LU); buf = np.zeros(s.n); k = int(at * R); m = min(len(y), s.n - k); buf[k:k + m] = y[:m]; k0 = max(0, k - 2000); k1 = min(s.n, k + m + 2000); sp = s.b1(b)
                 nt = [(max(0, s.t(b, q) - k0 / R - (.12 if j == 0 else 0)), d * sp + (.12 if j == 0 else 0), mm + up) for j, (q, d, mm) in enumerate(no)]; vv = vocoder(buf[k0:k1], nt, k1 - k0); s.vo[k0:k1] += vv * .62 + buf[k0:k1] * .5
                 if r: crowd(s, b, 0, ph, bt, .3 if r == 1 else .36, .5)
             else: crowd(s, b, 0, 'hˈA!', [3.5 if i % 2 == 0 else 3], .4, .3)
     s.add(clap, s.t(17)); s.add(kick, s.t(17)); s.add(bass(38, 1.4), s.t(17)); [s.add(uke(m, .8, 1.3), s.t(17) + .015 * i) for i, m in enumerate((62, 66, 69, 74))]; crowd(s, 17, 0, 'jˈæ!', [0], .55, .5); s.say(17, 0, 'jˈæ!', beats=[0], tail=.5, **LU); return s
 
-os.makedirs(OUT, exist_ok=True); data = {k: f().save(k) for k, f in (('nonstop', nonstop), ('talk', talk), ('song', song)) if len(sys.argv) < 5 or k in sys.argv[4:]}
-open(os.path.join(OUT, '..', 'groove-data.js'), 'w', encoding='utf-8').write('/* tools/make_groove.py が作る時刻表(手で直さない)。w=だれの番(L=ルル K=キング A=みんな) a・z=始まりと終わり s=[字, 1=強い 0=弱い, 時刻] beats=[時刻, 1=手 0=ひざ] */\nvar GROOVE_DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+# ---------- 4 つなげた形(止まらない型 → 歌の型。2026-12-26 キング「つなげる」) ----------
+def mix():   # 速さは 90→111 のまま歌へ入る(拍は1つも途切れない)。調は F → C(つなぎの小節の G が橋)
+    s = Song(NT + [60 / 111] * 18); nonstop(s); k = len(s.lines); s.o = len(NT); song(s); s.o = 0; s.cut = k; return s
+
+os.makedirs(OUT, exist_ok=True); JS = os.path.join(OUT, '..', 'groove-data.js'); data = {}; ALL = (('mix', mix), ('nonstop', nonstop), ('talk', talk), ('song', song)); only = sys.argv[4:]   # 型の名前を足すと、その型だけ作り直す
+if only: data = json.loads(open(JS, encoding='utf-8').read().split('GROOVE_DATA=')[1].rstrip().rstrip(';'))
+for k, f in ALL:
+    if not only or k in only: x = f(); data[k] = x.save(k); data[k].update({'cut': x.cut} if k == 'mix' else {})   # cut=歌が始まる行の番号
+data = {k: data[k] for k, _ in ALL}
+open(JS, 'w', encoding='utf-8').write('/* tools/make_groove.py が作る時刻表(手で直さない)。w=だれの番(L=ルル K=キング A=みんな) a・z=始まりと終わり s=[字, 1=強い 0=弱い, 時刻] beats=[時刻, 1=手 0=ひざ] */\nvar GROOVE_DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 worst.sort(); print('伸び縮み 最小', worst[:4], '最大', worst[-6:])
