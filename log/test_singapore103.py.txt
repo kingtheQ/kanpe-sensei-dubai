@@ -1,0 +1,109 @@
+/home/runner/work/kanpe-sensei-dubai/kanpe-sensei-dubai/tour-src/tests/test_singapore103.py:26: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  chk('重ね素材: 2コマは違う絵(2コマ目はバンコクの行が黄色く光る)', list(f0.getdata()) != list(f1.getdata()) and sum(1 for p in f1.getdata() if p == (255, 211, 106)) > 5000 and sum(1 for p in f0.getdata() if p == (255, 211, 106)) < 1500)
+OK  背景 singapore-arrival-v1.png は 1536x960・同梱素材と同一(ハッシュ一致) 
+OK  背景 singapore-street-v1.png は 1536x960・同梱素材と同一(ハッシュ一致) 
+OK  背景 singapore-hotel-v2.png は 1536x960・同梱素材と同一(ハッシュ一致) 
+OK  背景 singapore-departure-v1.png は 1536x960・同梱素材と同一(ハッシュ一致) 
+OK  出発案内板の重ね素材は 744x128(372x128の2コマ) (744, 128)
+OK  重ね素材: 2コマは違う絵(2コマ目はバンコクの行が黄色く光る) 
+OK  重ね素材: 粒は2px(2×2ごとに同じ色) 
+OK  重ね素材の置き場(56,540,372x128)は背景の中で、蘭の鉢(x≥430)・床(y≥672)にかからない 
+OK  sinimm1 の背景は singapore-arrival-v1.png 
+OK  sinimm2 の背景は singapore-arrival-v1.png 
+OK  sincust の背景は singapore-arrival-v1.png 
+OK  sinmrt の背景は singapore-arrival-v1.png 
+OK  sinhawk の背景は singapore-street-v1.png 
+OK  sinstreet の背景は singapore-street-v1.png 
+OK  sinhotel の背景は singapore-hotel-v2.png 
+OK  sincheck の背景は singapore-departure-v1.png 
+OK  sinboard の背景は singapore-departure-v1.png 
+OK  singate の背景は singapore-departure-v1.png 
+OK  出発案内板の重ねは sinboard の strips にある(56,540・2コマ・372x128) 
+OK  ホテルの絵は今は v2 のまま(v1は使わない。2026-12-19 キングの決定でホテルは The Scarlet Singapore になった。吹き抜けと部屋3枚の絵が届くまで v2 を借りる) 
+OK  場面は10本 10
+OK  sin_immig1: 5往復・flow2・conv・語5つ 
+OK  sin_immig1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_immig1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['phone']}
+OK  sin_immig2: 5往復・flow2・conv・語5つ 
+OK  sin_immig2: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_immig2: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['passport']}
+OK  sin_customs1: 5往復・flow2・conv・語5つ 
+OK  sin_customs1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_customs1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['chewing gum']}
+OK  sin_mrt1: 5往復・flow2・conv・語5つ 
+OK  sin_mrt1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_mrt1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['tap on']}
+OK  sin_hawker1: 5往復・flow2・conv・語5つ 
+OK  sin_hawker1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_hawker1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['takeaway']}
+OK  sin_street1: 5往復・flow2・conv・語5つ 
+OK  sin_street1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_street1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['behind']}
+OK  sin_hotel1: 5往復・flow2・conv・語5つ 
+OK  sin_hotel1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_hotel1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['bags']}
+OK  sin_dep_checkin1: 5往復・flow2・conv・語5つ 
+OK  sin_dep_checkin1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_dep_checkin1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['boarding pass']}
+OK  sin_dep_board1: 5往復・flow2・conv・語5つ 
+OK  sin_dep_board1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_dep_board1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['gate']}
+OK  sin_dep_gate1: 5往復・flow2・conv・語5つ 
+OK  sin_dep_gate1: 選択は1回・カード式・日本語の言葉カード・2択 1
+OK  sin_dep_gate1: 分かれ目の語(fork.tw)が今日の語に入っている {'tw': ['liquid']}
+OK  台詞に数字・€・$・%% がない(運賃・罰金・値段・時刻・便名・ゲート番号を出さない) 
+OK  台詞に航空会社名・便名がない 
+OK  台詞に出発ターミナルを断定する語がない(terminal) 
+OK  台詞に罰金・運賃・値段・金額の語がない(fine/penalty/fare/dollar/cost/jail/caning) 
+OK  台詞に「fine」は「大丈夫」の意味でしか使っていない 
+OK  台詞に値段は「看板」と言う(price is on the sign) 
+OK  immig1: SG Arrival Card・スマホ(MyICA/ICAのウェブサイト)・無料・列に戻る・次は着く前に 
+OK  immig2: All Passports の列・自動ゲート・ゲートが開かなければ係員が助ける 
+OK  immig2: 日本のパスポートの対象条件を台詞に入れない(japan/japanese/six months なし) 
+OK  税関: 電子タバコ・ベイプ・ガム・歯科用/医療用だけ認められる・正直に答える流れ 
+OK  税関: 持っていたガムは預かる(没収)・申告をほめる(thank you for telling me) 
+OK  税関: 係員はやさしい口調(please・thank you・may I)のままかばんを確認する 
+OK  MRT: 市内へ行ける・乗りかえ・タッチ(カード/スマホ)・EZ-Link・手数料は金額なし・飲食禁止(水も) 
+OK  ホーカー: チキンライス・人気・辛くない(chili は別添え)・ここで食べる/持ち帰り(take away/Takeaway) 
+OK  マリーナベイ: 写真を頼む・マーライオン・マリーナベイ・サンズ 
+OK  ホテル名は The Scarlet Singapore で統一(フロントの最初の一言。2026-12-19 キングの決定: 泊まったホテル。それまでは Mandarin Oriental, Singapore) 
+OK  ホテル: 部屋を三つ見て選ぶと案内される(2026-12-19 キングの実体験)・明日の朝食の時間と場所を聞く 
+OK  チェックイン: この切符で乗れますか・荷物はバンコクまで・航空会社名なし 
+OK  出発案内: バンコク行きのゲートを聞く・案内板でバンコクを探す・チャンギは搭乗口で保安検査 
+OK  搭乗口の保安検査: パソコンは別のトレイ・水筒は空に(空のボトルは大丈夫)・液体は透明な袋に別に見せる 
+OK  シンガポールらしい言い回し(Can! の返事)・てきぱきした短い文 
+OK  sin_immig1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sgimm1', {'art': 'sinimm1', 'fail': [], 'vid': 'sin_immig1'})
+OK  sin_immig2: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sgimm2', {'art': 'sinimm2', 'fail': [], 'vid': 'sin_immig2'})
+OK  sin_customs1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sgcust', {'art': 'sincust', 'fail': [], 'vid': 'sin_customs1'})
+OK  sin_mrt1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sgmrt', {'art': 'sinmrt', 'fail': [], 'vid': 'sin_mrt1'})
+OK  sin_hawker1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sghawk', {'art': 'gvhawk1', 'fail': [], 'vid': 'sin_hawker1'})
+OK  sin_street1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sgstreet', {'art': 'gvmerl1', 'fail': [], 'vid': 'sin_street1'})
+OK  sin_hotel1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sghotel', {'art': 'gvfront', 'fail': [], 'vid': 'sin_hotel1'})
+OK  sin_dep_checkin1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sgcheck', {'art': 'sincheck', 'fail': [], 'vid': 'sin_dep_checkin1'})
+OK  sin_dep_board1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sgboard', {'art': 'sinboard', 'fail': [], 'vid': 'sin_dep_board1'})
+OK  sin_dep_gate1: チェックモードから入れる・実画あり・読み込み失敗なし・エラーなし ('sggate', {'art': 'singate', 'fail': [], 'vid': 'sin_dep_gate1'})
+OK  画像・素材の読み込みに 404 などがない []
+NG  MODES の場所に10場面(103)+カラオケ受付(132)すべてがある(タスク178: カラオケボックス sin_box1 は地図の場所に入れない=入口は受付だけ) ['sin_immig1', 'sin_immig2', 'sin_customs1', 'sin_mrt1', 'sin_arr_tickets', 'sin_hawker1', 'sin_hawker_laksa', 'sin_hawker_kopi', 'sin_hawker_tray', 'sin_street1', 'sin_bay_pose', 'sin_bay_night', 'sin_hotel1', 'sin_hotel_rooms', 'sin_hotel_fridge', 'sin_hotel_checkout', 'sin_ktv1', 'sin_dep_checkin1', 'sin_dep_board1', 'sin_dep_gate1', 'sin_x_supertree', 'sin_x_cloud', 'sin_x_rhapsody', 'sin_x_cable_ticket', 'sin_x_cable_ride', 'sin_x_sentosa_beach', 'sin_x_mrt_ride', 'sin_x_katong', 'sin_x_dep_butterfly', 'sin_x_dep_jewel', 'sin_sch_f04', 'sin_sch_m04', 'sin_x_apt_foodstreet', 'sin_x_apt_mrt', 'sin_x_apt_foodstreet2', 'sin_x_apt_checkin', 'sin_x_apt_vortex', 'sin_x_apt_checkin2']
+NG  モードごとの場面数 到着4・街4(132でカラオケ受付が加わった。178でカラオケボックスは街の場所から外れた)・出発3 {'arr': 5, 'city': 12, 'dep': 3, 'opt': 10, 'sch': 2, 'apt': 6}
+OK  チェックモードの場面一覧に10場面すべてが出る []
+OK  チェックモード: シドニー(102)へ戻れるリンクがある 
+OK  /tour/index.html: エラーなし 
+OK  /tour/sydney/index.html: エラーなし 
+OK  /tour/singapore/index.html: エラーなし 
+OK  /world/index.html: エラーなし 
+OK  場面の画面(canvas)がある [98, 197, 0, 0]
+OK  世界地図: シンガポールの点がある 
+OK  旅の表: SIN・sin_arr/sin_city/sin_dep・場所の鍵・時刻 
+OK  旅の表: SIN が IMPL(場面のある空港)に入っている 
+OK  旅の表: MODEGRP に singapore の arr/dep/city がある 
+OK  チェックモード: シドニーからシンガポールへのリンク(102と接続) 
+OK  世界マップ: シドニー⇄シンガポールの道がある(102と接続) 
+OK  世界マップ: シンガポール⇄バンコクの道がある(104と接続) 
+OK  チェックモード: シンガポール→バンコク・バンコク→シンガポールのリンク(104と接続) 
+OK  最後の場面(sin_dep_gate1)が終わると世界マップへ戻る 
+OK  シドニーの最後の場面(syd_dep_gate1)から世界マップへ(つなぎは世界マップの道で行う) 
+NG  Azureの声(127): シンガポールの話者11人(103の10人+132のカラオケ受付)すべてに声がある [('sg_guide', 'en-GB-NoahNeural'), ('sg_lane', 'en-GB-LibbyNeural'), ('sg_cust', 'en-GB-EthanNeural'), ('sg_mrt', 'en-GB-ElliotNeural'), ('sg_hawk', 'en-PH-RosaNeural'), ('sg_pass', 'en-SG-WayneNeural'), ('sg_front', 'en-GB-AbbiNeural'), ('sg_ktv', 'en-IN-NeerjaNeural'), ('sg_check', 'en-GB-HollieNeural'), ('sg_board', 'en-GB-OliviaNeural'), ('sg_gate', 'en-GB-OliverNeural'), ('sg_laksa', 'en-IN-AnanyaNeural'), ('sg_kopi', 'en-PH-JamesNeural'), ('sg_table', 'en-GB-EthanNeural'), ('sg_poser', 'en-KE-AsiliaNeural'), ('sg_night', 'en-GB-NoahNeural'), ('sg_rooms', 'en-GB-HollieNeural'), ('sg_porter', 'en-GB-OliverNeural'), ('sg_cko', 'en-GB-LibbyNeural'), ('sg_counter', 'en-AU-DarrenNeural'), ('sg_gguide', 'en-GB-EthanNeural'), ('sg_dome', 'en-GB-AbbiNeural'), ('sg_show', 'en-GB-EthanNeural'), ('sg_cable', 'en-GB-EthanNeural'), ('sg_rider', 'en-PH-RosaNeural'), ('sg_tram', 'en-GB-AbbiNeural'), ('sg_commuter', 'en-SG-WayneNeural'), ('sg_katong', 'en-GB-HollieNeural'), ('sg_bfly', 'en-GB-AbbiNeural'), ('sg_jewel', 'en-GB-NoahNeural')]
+OK  Azureの声(127): 場面IDの国の判定に sin_ が入っている 
+
+NG 3件
+exit 1

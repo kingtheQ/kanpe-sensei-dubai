@@ -1,0 +1,15 @@
+OK  1 既定=hi [3]
+OK  1 ?azfmt=hi [3]
+OK  1 ?azfmt=mid は 24kHz/160kbps [2]
+OK  1 ?azfmt=cur は 24kHz/48kbps [1]
+OK  2a GainNode は1個だけ・値は 1.25 1
+OK  2b <audio> をつなぐのは1回だけ(2回話しても) 
+OK  2c audio.volume は従来どおり(1.0を超えない) [{'src': 'blob:http://127.0.0.1:41115/ec2a4142-9dd9-433a-9274-f5ada1a908ac', 'vol': 1}, {'src': 'blob:http://127.0.0.1:41115/cc2b9170-5d8b-4f23-a684-3576dd0f6bde', 'vol': 1}]
+OK  2d エラーなし []
+OK  3a AudioContext が止まったまま → つながない(無音事故を避ける) 
+OK  3b それでも声は鳴る(再生は呼ばれる) 
+OK  3c AudioContext が無い → 従来どおり鳴る・エラーなし 
+OK  4 キングの読み上げは端末TTSのまま(Azure・ゲインを通らない) 
+
+全部OK
+exit 0

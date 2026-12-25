@@ -1,0 +1,26 @@
+OK  gen_nyc_art1218.py が動く 
+OK  作り直しても art.js が変わらない(スクリプトと art.js が同じ) 
+OK  /*NYC1218*/ ブロックがある 
+OK  /*NYC1218-BG*/ ブロックがある 
+OK  nyctaxi に動いた n_cab が残っていない 
+OK  nyccafe に動いた n_bagel が残っていない 
+OK  nyccafe に動いた n_pizza が残っていない 
+OK  nyccafe に動いた n_church が残っていない 
+OK  nyccafe に動いた n_ferry が残っていない 
+OK  nyccafe に動いた n_bridge が残っていない 
+OK  nyccafe に動いた n_park が残っていない 
+OK  nycshop に動いた n_usher が残っていない 
+OK  nycshop に動いた n_box が残っていない 
+OK  nycshop に動いた n_lib が残っていない 
+OK  nycshop に動いた n_ranger が残っていない 
+OK  nycshop に動いた n_night が残っていない 
+OK  nychotel に動いた n_bell が残っていない 
+OK  nychotel に動いた n_brk が残っていない 
+OK  nychotel に動いた n_out が残っていない 
+OK  nychotel に動いた n_pooh が残っていない 
+OK  nychotel に動いた n_gct が残っていない 
+OK  nycbag に動いた n_welcome が残っていない 
+OK  nycgate に動いた n_gateag が残っていない 
+
+全部OK
+exit 0
