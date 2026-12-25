@@ -11,7 +11,7 @@ MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('
  function inr(b,x,y){return x>b.left&&x<b.right&&y>b.top&&y<b.bottom}
  function shape(im){var b=im.getBoundingClientRect(),w=b.width*.14;return {left:b.left+w,right:b.right-w,top:b.top,bottom:b.bottom}}
  S.map(function(s){return s.id}).forEach(function(id){
-  st.pos=id;st.lpos=-2;O.render(true);S=st.spots;var P=[shape(st.king.im),shape(st.lulu.im)],r={hid:[],ppl:[],off:[],lab:[]},own=0;
+  st.pos=id;st.lpos=-2;var t0=performance.now();O.render(true);out.ms=Math.max(out.ms||0,performance.now()-t0);S=st.spots;var P=[shape(st.king.im),shape(st.lulu.im)],r={hid:[],ppl:[],off:[],lab:[]},own=0;
   S.forEach(function(s,i){var d=s.disc.getBoundingClientRect(),cx=(d.left+d.right)/2,cy=(d.top+d.bottom)/2,R=d.width/2,n=0,h=0,p=0;
    for(var a=-3;a<=3;a++)for(var b=-3;b<=3;b++){if(a*a+b*b>10)continue;n++;var x=cx+a*R/3.4,y=cy+b*R/3.4,e=document.elementFromPoint(x,y),w=e?who(e):-1;if(w>=0&&w!==i)h++;if(w===i)own++;if(P.some(function(q){return inr(q,x,y)}))p++}
    if(h*2>=n)r.hid.push(s.id);if(p*2>=n)r.ppl.push(s.id)});
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
             dd = b['disc'] ** 2; over = {p: r for p, r in h0.items() if not r.get('inside') or [x for x in r.get('hit', []) if (x[2] * x[3] > dd * .25 if x[0] == '丸' else x[2] * x[3] > 30)]}
             chk(t + '(2) 時計と時刻の札は、隠れない・画面の中・ほかの丸には4分の1までしかかからない', not over, {p: (r.get('hit'), r.get('inside')) for p, r in over.items()})
             if size[0] == 390: chk(t + '(2) 390px幅で、断られた所に立つときは、時刻の札が何にも重ならない', b['start'] not in h0, h0.get(b['start']))
-            print('数 %s 隠れた丸(断られた所に立つとき) 前 %d %s → 後 %d %s ／ どこに立っても最大 前 %d → 後 %d ／ 札のかすり %s' % (t, len(a['pos'][s0]['hid']), a['pos'][s0]['hid'], len(b['pos'][s0]['hid']), b['pos'][s0]['hid'], max(len(a['pos'][p]['hid']) for p in ps), max(len(b['pos'][p]['hid']) for p in ps), sorted({tuple(x) for r in h0.values() for x in r.get('hit', [])})[:4]))
+            print('数 %s 隠れた丸(断られた所に立つとき) 前 %d %s → 後 %d %s ／ どこに立っても最大 前 %d → 後 %d ／ 札のかすり %s ／ 描き直し最大 前 %d → 後 %dms' % (t, len(a['pos'][s0]['hid']), a['pos'][s0]['hid'], len(b['pos'][s0]['hid']), b['pos'][s0]['hid'], max(len(a['pos'][p]['hid']) for p in ps), max(len(b['pos'][p]['hid']) for p in ps), sorted({tuple(x) for r in h0.values() for x in r.get('hit', [])})[:4], a['ms'], b['ms']))
             if SHOTS and code == 'HNL' and tk == 'star': snap(pg, 'pins-HNL-%d' % size[0])
             ctx.close()
     br.close()

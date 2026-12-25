@@ -12003,12 +12003,12 @@ var OM198=(function(){
  function actor(p){var g=E('g',{'class':'om-actor'},p),im=E('image',{preserveAspectRatio:'xMidYMax meet'},g);return {g:g,im:im}}
 
  /* ---------- 名前札の置き場所: 右・左・下・上・斜めから、重なりの一番少ない所 ---------- */
- function ov(a,b){var w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return (w>0&&h>0)?w*h:0}
+ function ov(a,b){var w=(a[2]<b[2]?a[2]:b[2])-(a[0]>b[0]?a[0]:b[0]);if(!(w>0))return 0;var h=(a[3]<b[3]?a[3]:b[3])-(a[1]>b[1]?a[1]:b[1]);return h>0?w*h:0}
  function dbox(o){return [o.X-st.R,o.Y-st.R,o.X+st.R,o.Y+st.R]}
  /* 丸 j が、ほかの場所の札に隠れている割合(0〜1)。丸の中の点で数える */
  function covered(j,res){var o=st.spots[j],R=st.R,n=0,c=0;for(var a=-4;a<=4;a++)for(var b=-4;b<=4;b++){if(a*a+b*b>18)continue;n++;var x=o.X+a*R/4.4,y=o.Y+b*R/4.4;
   if(res.some(function(q,i){return i!==j&&x>q.b[0]&&x<q.b[2]&&y>q.b[1]&&y<q.b[3]}))c++}return c/n}
- function placeAll(extra,B0){   /* B0(1225)=断られる前の置き方 {res,see}。渡されたときだけ、時刻つきの2段の札にする */
+ function placeAll(extra,B0,deep){   /* B0(1225)=断られる前の置き方 {res,see}。渡されたときだけ、時刻つきの2段の札にする */
   /* 札の置き場所。候補=右・左・下・上・斜め(＋右左は少し上下にずらす)と、それぞれ少し離した所(細い線でマーカーとつなぐ)。
      重なり(札どうし・札と丸・2人の箱・画面の外・天気のチップ)の少ない所を、3回(時刻つきの札があるときは6回)見直して選ぶ。extra=キングとルルの箱 */
   var k=st.k,R=st.R,v=st.vb,pad=PX.pad*k,h1=PX.lh*k,gap=PX.gap*k+R*.28,boxes=[],ring=R+6*k,n=st.spots.length,k2=k*k;
@@ -12025,7 +12025,7 @@ var OM198=(function(){
     ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],
     ['RD',x+R*.55+gap,y+R*.35,.7,.7],['LD',x-R*.55-gap-w,y+R*.35,-.7,.7],['RU',x+R*.55+gap,y-R*.35-h,.7,-.7],['LU',x-R*.55-gap-w,y-R*.35-h,-.7,-.7],
     ['R',x+R+gap,y-h*.95,1,0],['R',x+R+gap,y-h*.05,1,0],['L',x-R-gap-w,y-h*.95,-1,0],['L',x-R-gap-w,y-h*.05,-1,0]];
-   var c8=c.slice(0,8);[1].concat(sb?[.5,1.5,2,2.5,3,4,5.5]:B0?[2]:[]).forEach(function(m){c=c.concat(c8.map(function(q){return [q[0],q[1]+q[3]*far*m,q[2]+q[4]*far*.8*m,q[3],q[4],m]}))});   /* 1225: 時刻つきの札(2段で大きい)は、もっと離れた所まで空きを探す。線でつなぐ */
+   var c8=c.slice(0,8);[1].concat(sb?[.5,1.5,2,2.5,3,4,5.5]:B0?[1.5,2,3,4]:[]).forEach(function(m){c=c.concat(c8.map(function(q){return [q[0],q[1]+q[3]*far*m,q[2]+q[4]*far*.8*m,q[3],q[4],m]}))});   /* 1225: 時刻つきの札(2段で大きい)は、もっと離れた所まで空きを探す。線でつなぐ */
    if(sb)[y-R-h-8*k,y-R*2-h-8*k,y+R+3*k,y+R*2+3*k].forEach(function(yy){c.push(['R',edge[2]-w,yy,1,0,1],['L',edge[0],yy,-1,0,1],['T',x-w*.25,yy,0,-1,1],['T',x-w*.75,yy,0,-1,1])});   /* 1225: 画面の端に寄せて、自分の丸の上下へ逃がす所 */
    cands.push(c.map(function(q,ci){
     if(sb)q[1]=Math.max(edge[0],Math.min(edge[2]-w,q[1]));   /* 1225: 時刻つきの札は、画面の横にはみ出さない所へ寄せる(自分の丸も隠さない) */
@@ -12033,16 +12033,26 @@ var OM198=(function(){
     if(s.side&&q[0]===s.side)sc-=4000*k2;
     boxes.forEach(function(o,j){if(j!==i||sb)sc+=ov(bb,o)*(j>=n?30:12)*(j<n&&B0&&st.spots[j].sub?5:wt)});   /* 1225: ほかの札は、時計の印がある丸を隠さない */
     if(sb)sc+=ov(bb,dbox(s))*400;
-    if(B0){st.spots.forEach(function(o,j){if(j!==i&&B0.see[j]){var d=dbox(o);sc+=Math.max(0,ov(bb,d)-(sb?0:ov(B0.res[i].b,d)))*400}if(j!==i&&o.sub)sc+=ov(bb,[o.X-R,o.Y-R*1.3,o.X+R*1.6,o.Y+R])*400});   /* 1225: 断られる前に見えていた丸は、断られた後も札で隠さない */
-     if(!sb){var b0=B0.res[i].b;if(Math.abs(b0[0]-bb[0])+Math.abs(b0[1]-bb[1])>k)sc+=400*k2;sc+=Math.max(0,((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))-((b0[2]-b0[0])*(b0[3]-b0[1])-ov(b0,edge)))*400}}   /* ほかの札は、なるべく前の所のまま。画面の外へ新しくはみ出さない */
+    if(B0){var b0=B0.res[i].b,mv=Math.abs(b0[0]-bb[0])+Math.abs(b0[1]-bb[1])>k;st.spots.forEach(function(o,j){if(j!==i&&B0.see[j]){if(sb||mv)sc+=ov(bb,dbox(o))*400}if(j!==i&&o.sub)sc+=ov(bb,[o.X-R,o.Y-R*1.3,o.X+R*1.6,o.Y+R])*400});   /* 1225: 断られる前に見えていた丸は、断られた後も札で隠さない */
+     if(!sb){if(mv)sc+=400*k2;sc+=Math.max(0,((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))-((b0[2]-b0[0])*(b0[3]-b0[1])-ov(b0,edge)))*400}}   /* ほかの札は、なるべく前の所のまま。画面の外へ新しくはみ出さない */
     sc+=ov(bb,chip)*8*wt;
     sc+=((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))*40*wt;
     return {b:bb,q:q[0],w:w,h:h,far:!!q[5],base:sc}}))});
   var pick=B0?B0.res.map(function(q,i){return st.spots[i].sub?null:{b:q.b}}):[];
-  function cost(i,c){var sc=c.base;for(var j=0;j<n;j++)if(j!==i&&pick[j])sc+=ov(c.b,pick[j].b)*(B0&&(st.spots[i].sub||st.spots[j].sub)?250:B0?40:14);return sc}
-  for(var pass=0;pass<(B0?6:3);pass++){
-   for(var i=0;i<n;i++){var best=null,bs=0;for(var ci=0;ci<cands[i].length;ci++){var cc=cands[i][ci],sc=cost(i,cc);if(!best||sc<bs){best=cc;bs=sc}}pick[i]=best}}
-  var tot=0;for(var i2=0;i2<n;i2++)tot+=Math.max(0,cost(i2,pick[i2]));
+  var sbs=st.spots.map(function(s){return !!(B0&&s.sub)}),lw=B0?40:14;
+  if(B0)cands.forEach(function(c){c.sort(function(x,y){return x.base-y.base})});   /* 安い順。これより高い候補しか残っていなければ、そこで打ち切れる(put) */
+  function cost(i,c,P,lim){var sc=c.base,p=c.b;for(var j=0;j<n;j++){if(j===i||!P[j])continue;var q=P[j].b;if(q[0]<p[2]&&q[2]>p[0]&&q[1]<p[3]&&q[3]>p[1]){sc+=ov(p,q)*(sbs[i]||sbs[j]?250:lw);if(sc>=lim)return sc}}return sc}
+  function put(i,P){var best=null,bs=Infinity;for(var ci=0;ci<cands[i].length;ci++){var cc=cands[i][ci];if(B0&&cc.base>=bs)break;var sc=cost(i,cc,P,bs);if(!best||sc<bs){best=cc;bs=sc}}P[i]=best}
+  function total(P,lim){var t=0;for(var i=0;i<n;i++){t+=Math.max(0,cost(i,P[i],P,Infinity));if(t>=lim)return t}return t}
+  for(var pass=0;pass<(B0?6:3);pass++)for(var i=0;i<n;i++)put(i,pick);
+  var tot=total(pick,Infinity);
+  /* 1225: 混み合う地図(ホノルルなど)は、1枚ずつ直すだけでは行き詰まる。困っている札を1枚動かし、ぶつかる札にもよけてもらって、全体がよくなるなら採る */
+  if(deep)for(var rd=0;rd<4;rd++){var was=tot;
+   pick.map(function(q,i){return [cost(i,q,pick,Infinity),i]}).sort(function(x,y){return y[0]-x[0]}).slice(0,8).forEach(function(w){var i=w[1];if(w[0]<2000*k2)return;
+    cands[i].forEach(function(c){if(c.base>=w[0])return;var P=pick.slice(),ch=[i];P[i]=c;
+     for(var lv=0;lv<3;lv++){var hit=[];for(var j=0;j<n;j++)if(ch.indexOf(j)<0&&ch.some(function(q){return ov(P[q].b,P[j].b)>0}))hit.push(j);if(!hit.length)break;hit.forEach(function(j){put(j,P)});ch=ch.concat(hit)}
+     var t=total(P,tot-1);if(t<tot-1){tot=t;pick=P}})});
+   if(tot>=was)break}
   return {tot:tot,res:pick,h:h1,pad:pad}}
  function layoutLabels(pi){
   var cs=(pi>=0&&st.spots[pi])?standCands(pi).slice(0,9):[null],best=null,B0=null;
@@ -12050,7 +12060,7 @@ var OM198=(function(){
    if(B0&&c)st.spots.forEach(function(o){var d=dbox(o);sc+=Math.max(0,ov(c.box,d)-ov(B0.box,d))*400});   /* 1225: 2人も、見えていた丸の上へは動かない */
    if(!best||sc<best.sc)best={sc:sc,r:r,c:c}})}
   choose();
-  if(st.spots.some(function(s){return s.sub})){B0={res:best.r.res,box:best.c?best.c.box:[0,0,0,0],see:st.spots.map(function(o,j){return covered(j,best.r.res)<.5})};choose()}
+  if(st.spots.some(function(s){return s.sub})){B0={res:best.r.res,box:best.c?best.c.box:[0,0,0,0],see:st.spots.map(function(o,j){return covered(j,best.r.res)<.5})};choose();best.r=placeAll(best.c?best.c.box:null,B0,true)}
   st.stand=best.c?{i:pi,c:best.c}:null;
   var r=best.r;
   st.spots.forEach(function(s,i){var q=r.res[i];s.lb=q.b;s.lside=q.q;
