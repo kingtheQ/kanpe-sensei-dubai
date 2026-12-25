@@ -2852,6 +2852,7 @@ var TRIP=(function(){
   var w={today:'今日の',tomorrow:'明日の'}[dayWord241(ref.code,ref.until)]||'';
   return head+w+jaClock(ref.code,ref.until)+'を過ぎたら、次の'+to+'へ行けるよ'}
  /* tk=チケットの要素。下に1段足して開く。spacer=下寄せの画面で、チケットの上の端を動かさないための空き(開くと同じだけ縮む)。タップでその段だけ閉じる */
+ var AZTOP=6;   /* .sr-aizu-in の上の空き(margin-top)。高さに入れないと、3行目の下が6px切れる(2026-12-25 の写真で気づいた) */
  function aizu(tk,ref,spacer){
   if(!tk||!ref||!ref.until||tk.querySelector('.sr-aizu'))return null;
   var box=E('div','sr-aizu'),row=E('div','sr-aizu-in'),txt=E('p','sr-aizu-t'),face=E('div','sr-aizu-f'),im=new Image();
@@ -2859,7 +2860,7 @@ var TRIP=(function(){
   face.appendChild(im);row.appendChild(txt);row.appendChild(face);box.appendChild(row);tk.appendChild(box);
   var put=function(){var t=aizuText(ref);if(txt.textContent!==t){txt.textContent='';t.split(/(?<=[。、])/).forEach(function(x){txt.appendChild(E('span','',x))})}};
   put();
-  var h=row.offsetHeight,iv=setInterval(function(){if(!box.isConnected){clearInterval(iv);return}put();if(box.classList.contains('on'))box.style.maxHeight=row.offsetHeight+'px'},1000);
+  var h=row.offsetHeight+AZTOP,iv=setInterval(function(){if(!box.isConnected){clearInterval(iv);return}put();if(box.classList.contains('on'))box.style.maxHeight=row.offsetHeight+AZTOP+'px'},1000);
   function open(on){box.classList.toggle('on',on);box.style.maxHeight=on?h+'px':'0px';if(spacer)spacer.style.height=(on?0:h)+'px'}
   box.addEventListener('click',function(ev){ev.stopPropagation();open(false)});
   void box.offsetHeight;open(true);return box}
@@ -2867,7 +2868,7 @@ var TRIP=(function(){
  function aizuRoom(tk,ref){
   var spacer=E('div','sr-aizu-sp'),ghost=tk.cloneNode(true);
   ghost.style.visibility='hidden';ghost.style.position='absolute';ghost.style.width=tk.offsetWidth+'px';document.body.appendChild(ghost);
-  var b=aizu(ghost,ref,null),h=b?b.firstChild.offsetHeight:0;ghost.remove();spacer.style.height=h+'px';return spacer}
+  var b=aizu(ghost,ref,null),h=b?b.firstChild.offsetHeight+AZTOP:0;ghost.remove();spacer.style.height=h+'px';return spacer}
  /* 「出発」タブを押したとき(build.py が、鍵のかかったタブのブザーの前に呼ぶ)。出したら true(ブザーは鳴らさない) */
  function refuseTab(mode,cb){
   if(mode!=='dep')return false;showRef.cb=cb||null;

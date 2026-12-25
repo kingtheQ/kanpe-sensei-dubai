@@ -350,16 +350,17 @@ var OM198=(function(){
     ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],
     ['RD',x+R*.55+gap,y+R*.35,.7,.7],['LD',x-R*.55-gap-w,y+R*.35,-.7,.7],['RU',x+R*.55+gap,y-R*.35-h,.7,-.7],['LU',x-R*.55-gap-w,y-R*.35-h,-.7,-.7],
     ['R',x+R+gap,y-h*.95,1,0],['R',x+R+gap,y-h*.05,1,0],['L',x-R-gap-w,y-h*.95,-1,0],['L',x-R-gap-w,y-h*.05,-1,0]];
-   c=c.concat(c.slice(0,8).map(function(q){return [q[0],q[1]+q[3]*far,q[2]+q[4]*far*.8,q[3],q[4],1]}));
+   var c8=c.slice(0,8);[1].concat(s.sub?[2,3,4,5.5]:[]).forEach(function(m){c=c.concat(c8.map(function(q){return [q[0],q[1]+q[3]*far*m,q[2]+q[4]*far*.8*m,q[3],q[4],m]}))});   /* 1225: 時刻つきの札(2段で大きい)は、もっと離れた所まで空きを探す。線でつなぐ */
    cands.push(c.map(function(q,ci){
-    var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=(ci%8)*8*k2+(ci>=8&&ci<12?60*k2:0)+(q[5]?500*k2:0);
+    if(s.sub)q[1]=Math.max(edge[0],Math.min(edge[2]-w,q[1]));   /* 1225: 時刻つきの札は、画面の横にはみ出さない所へ寄せる(自分の丸も隠さない) */
+    var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=(ci%8)*8*k2+(ci>=8&&ci<12?60*k2:0)+(q[5]?500*q[5]*k2:0),wt=s.sub?5:1;
     if(s.side&&q[0]===s.side)sc-=4000*k2;
-    boxes.forEach(function(o,j){if(j!==i)sc+=ov(bb,o)*(j>=n?30:12)});
-    sc+=ov(bb,chip)*8;
-    sc+=((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))*40;
+    boxes.forEach(function(o,j){if(j!==i||s.sub)sc+=ov(bb,o)*(j>=n?30:12)*wt});
+    sc+=ov(bb,chip)*8*wt;
+    sc+=((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))*40*wt;
     return {b:bb,q:q[0],w:w,h:h,far:!!q[5],base:sc}}))});
   var pick=[];
-  function cost(i,c){var sc=c.base;for(var j=0;j<n;j++)if(j!==i&&pick[j])sc+=ov(c.b,pick[j].b)*14;return sc}
+  function cost(i,c){var sc=c.base;for(var j=0;j<n;j++)if(j!==i&&pick[j])sc+=ov(c.b,pick[j].b)*(st.spots[i].sub||st.spots[j].sub?70:14);return sc}
   for(var pass=0;pass<3;pass++){
    for(var i=0;i<n;i++){var best=null,bs=0;for(var ci=0;ci<cands[i].length;ci++){var cc=cands[i][ci],sc=cost(i,cc);if(!best||sc<bs){best=cc;bs=sc}}pick[i]=best}}
   var tot=0;for(var i2=0;i2<n;i2++)tot+=Math.max(0,cost(i2,pick[i2]));
@@ -448,7 +449,7 @@ var OM198=(function(){
     また光ったことは1回だけ知らせる: 光=いつもの光る輪、音=いつものクリアの音、ルル=いつもの地図の吹き出しで一言。演出の部品(MAPFX1222。いまはロヴァニエミだけ)がある都市は、出発ゲートの演出がそのまま出る(paint) */
  var dw={key:'',t:0,rt:0},DEPL='Ooh, it is open now! Let\u2019s go!';
  function depKey(d){return d?(d.wait?'w'+d.text:'o'+d.until):''}
- function depTick(){if(!on()||G.view!=='map'||st.walking||!st.spots.length||!st.spots[0].g)return;if(depKey(depInfo())!==dw.key)render(false)}
+ function depTick(){if(!on()||G.view!=='map'||st.walking||!st.spots.length||!st.spots[0].g)return;if(depKey(depInfo())!==dw.key){render(false);clock()}}
  function depWake(d){
   clearTimeout(dw.t);clearTimeout(dw.rt);if(!d)return;
   if(d.wait){var n=Date.now();try{n=TRIP.now210()}catch(e){}dw.t=setTimeout(depTick,Math.min(2e9,Math.max(0,d.until-n)+80));return}

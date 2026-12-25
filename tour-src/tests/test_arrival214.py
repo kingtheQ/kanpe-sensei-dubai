@@ -131,6 +131,7 @@ if m:
 var st={spots:[],pos:null},DONE={},LOCK={},BR={};
 function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
 function isDone(i){return !!DONE[st.spots[i].id]}function lockedIn(id){return !!LOCK[id]}function isBr(i){return !!BR[st.spots[i].id]}
+var WAITI=-1;function waitSpot(){return WAITI}   /* 1225: 断られた後の出発カウンター(本物は test_depclock1225.py) */
 function story217(){return null}   /* 217: 旅の順番で光らせる部分(TRIP を読む)は test_task217.py が本物のページで確かめる */
 function proc224(){return -1}   /* 224: 手続き中は次の手続きだけ光らせる部分(TRIP を読む)は test_task224.py が本物のページで確かめる */
 ''' + m.group(0) + r'''
