@@ -1,0 +1,22 @@
+name: cards-quick
+on:
+  push:
+    branches: ['cards1226-quick']
+permissions:
+  contents: read
+concurrency:
+  group: cards-quick
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m pip install --quiet --break-system-packages playwright cmudict
+          python3 -m playwright install --only-shell chromium >/dev/null
+          for i in 1 2 3; do sudo timeout 70 apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji >/dev/null && break; done
+      - run: SHOT64=1 DEMO_PAGE=_demo/index.html timeout 600 python3 tour-src/tests/test_cards1226.py
