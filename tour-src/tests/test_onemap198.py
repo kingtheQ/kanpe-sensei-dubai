@@ -122,7 +122,7 @@ with sync_playwright() as p:
             if i + 1 < len(ids) and modes[i + 1] == modes[i] and modes[i] in ('arr', 'dep'):
                 nx = pg.evaluate("(i)=>OM198.states().a[i]", i + 1)
                 if not nx['lock']: prob.append(ids[i + 1] + ' が早く開いている')
-            pg.evaluate("(id)=>{var S=OM198.st.spots.filter(function(s){return s.id===id})[0];var v=(S.p.tkv&&OM198.save().ticket&&S.p.tkv[OM198.save().ticket])||S.p.v;v.forEach(function(x){OM198.seen(x,1)});}", sid)
+            pg.evaluate("(id)=>{var S=OM198.st.spots.filter(function(s){return s.id===id})[0];var v=(S.p.tkv&&OM198.save().ticket&&S.p.tkv[OM198.save().ticket])||S.p.v;v.forEach(function(x){OM198.seen(x,1)});S.inn.forEach(function(k){OM198.place(k).v.forEach(function(x){OM198.seen(x,1)})})}", sid)   # 2026-12-25: ホテルは、中の場所(S.inn)の場面も遊ぶ
         pg.evaluate("()=>OM198.render(false)")
         st = pg.evaluate("()=>{var S=OM198.states();return {done:S.a.filter(function(a){return a.done}).length,n:S.a.length-OM198.st.spots.filter(function(s){return s.br0&&!(s.p.v&&s.p.v.length)}).length,cur:S.cur,rings:document.querySelectorAll('#omap .om-stamp,#omap [stroke=\"#d23a2e\"]').length,glowDone:S.glow.filter(function(i){return S.a[i].done&&OM198.st.spots[i].id!==OM198.st.pos}).length,lockDone:document.querySelectorAll('#omap .om-spot.done.lock').length}}")
         chk(page + ' B 先頭から順に最後まで到達できる・済んだ所に赤い印がない・光らない・鍵もかからない', not prob and st['done'] == st['n'] and st['rings'] == 0 and st['glowDone'] == 0 and st['lockDone'] == 0, (prob[:4], st))  # タスク205: 場面を持たない寄り道(崖のトランポリン)は、遊んでも『済み』の印が付かない決まりなので数えない
