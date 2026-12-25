@@ -20,7 +20,7 @@ MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('
    if(c>=18)r.lab.push(s.id)});
   out.own=Math.min(out.own,own);
   var w=S.filter(function(s){return s.g.getAttribute('data-k3')==='wait'})[0];
-  if(w){out.wait=w.id;var c=w.g.querySelector('.om-wait').getBoundingClientRect(),pl=w.plate.getBoundingClientRect(),bad=0;
+  if(w){r.line=S.filter(function(s){return s.lead.style.display!=='none'&&!st.g.sp.contains(s.lead)}).map(function(s){return s.id});out.wait=w.id;var c=w.g.querySelector('.om-wait').getBoundingClientRect(),pl=w.plate.getBoundingClientRect(),bad=0;
    S.forEach(function(s){if(s===w)return;[[c,s.plate,'時計'],[pl,s.plate,'札'],[pl,s.disc,'丸']].forEach(function(q){var b=q[1].getBoundingClientRect(),x=Math.min(q[0].right,b.right)-Math.max(q[0].left,b.left),y=Math.min(q[0].bottom,b.bottom)-Math.max(q[0].top,b.top);if(x>2&&y>2)(r.hit=r.hit||[]).push([q[2],s.id,Math.round(x),Math.round(y)])})});
    r.inside=pl.left>=m.left-1&&pl.right<=m.right+1&&pl.top>=m.top-1&&pl.bottom<=m.bottom+1}
   out.pos[id]=r});
@@ -44,6 +44,7 @@ with sync_playwright() as pw:
             chk(t + '(1) 新しく隠れた丸 0', not new, new)
             nl = {p: d for p, d in ((p, [(k, x) for k in ('off', 'lab') for x in b['pos'][p][k] if x not in a['pos'][p][k]]) for p in ps) if d}
             chk(t + '(3) 名前の札が、新しく画面の外へ切れたり(off)、ほかの札に3分の1より多く隠れたり(lab)しない', not nl, nl)
+            chk(t + '(3) 札と丸をつなぐ線は、丸の下に敷く', not any(r.get('line') for r in b['pos'].values()), {p: r.get('line') for p, r in b['pos'].items() if r.get('line')})
             h0 = {p: r for p, r in ((p, b['pos'][p]) for p in ps) if r.get('hit') or not r.get('inside')}
             dd = b['disc'] ** 2; over = {p: r for p, r in h0.items() if not r.get('inside') or [x for x in r.get('hit', []) if (x[2] * x[3] > dd * .25 if x[0] == '丸' else x[2] * x[3] > 30)]}
             chk(t + '(2) 時計と時刻の札は、隠れない・画面の中・ほかの丸には4分の1までしかかからない', not over, {p: (r.get('hit'), r.get('inside')) for p, r in over.items()})
