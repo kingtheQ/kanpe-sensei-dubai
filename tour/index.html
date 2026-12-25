@@ -14682,8 +14682,8 @@ var RTABLE=(function(){
  var CFG={units:[750,600,500],start:0,tail:1300,ready:1600,lead:160,gap:700};
  /* w=言う単語 / hl=カードで目立たせる字 / ok=聞こえたときに同じ語とみなす綴り / s=短い文 [語, 1=強い(手)・0=弱い(ひざ), 半拍の位置] */
  var ITEMS=[
-  {id:'that',w:'that',hl:[0,4],ok:['that','thats','dat'],s:[['Is',0,2],['that',1,3],['all?',1,5]]},
-  {id:'then',w:'then',hl:[0,4],ok:['then','than','den'],s:[['And',0,2],['then?',1,3]]},
+  {id:'that',w:'that',hl:[0,2],ok:['that','thats','dat'],s:[['Is',0,2],['that',1,3],['all?',1,5]]},
+  {id:'then',w:'then',hl:[0,2],ok:['then','than','den'],s:[['And',0,2],['then?',1,3]]},
   {id:'th',w:'thank',hl:[0,2],ok:['thank','thanks','tank'],s:[['Thank',1,1],['you',0,2],['so',1,3],['much!',1,5]]},
   {id:'fl',w:'flight',hl:[0,2],ok:['flight','flights'],s:[['Is',0,2],['that',1,3],['our',0,4],['flight?',1,5]]}];
  var SAY={hi:'Knees, hands! Clap with me, King!',yours:['Your turn, King!','Now you, King!','Go, King!'],nice:['Nice!','Good beat!','I like it!'],all:['Everybody!','All together!'],
@@ -14723,40 +14723,40 @@ var RTABLE=(function(){
   +'.rt-stage .lu.yay{animation:rtyay .7s steps(4) 1}@keyframes rtyay{25%{transform:translateY(-12%) scaleX(-1)}50%{transform:translateY(-4%)}75%{transform:translateY(-12%) scaleX(-1)}}'
   +'.rt-stage .fx{position:absolute;opacity:0}.rt-stage .fx.on{opacity:1}.rt-stage .fx svg{display:block;width:100%;height:auto}'
   +'.rt-stage .mk{position:absolute;opacity:0;width:5%}.rt-stage .mk.on{opacity:1;animation:rtmk .5s steps(2) infinite}@keyframes rtmk{50%{transform:translateY(22%)}}'
-  +'.rt-wall{position:absolute;top:5%;left:27%;right:21%;display:flex;gap:3%}.rt-wall span{flex:0 0 22.5%;box-sizing:border-box;padding:3px 0 4px;text-align:center;background:#fff6d8;color:#10131f;border:2px solid #10131f;font:800 11px/1.1 "M PLUS Rounded 1c",system-ui,sans-serif;animation:rtpin .3s steps(3) 1}.rt-wall span:nth-child(odd){transform:rotate(-2deg)}.rt-wall span:nth-child(even){transform:rotate(2deg)}@keyframes rtpin{from{transform:translateY(60px) scale(1.6);opacity:0}}'
+  +'.rt-wall{position:absolute;top:5%;left:36%;right:14%;display:flex;gap:3%}.rt-wall span{flex:0 0 22.7%;box-sizing:border-box;padding:3px 0 4px;text-align:center;background:#fff6d8;color:#10131f;border:2px solid #10131f;font:800 11px/1.1 "M PLUS Rounded 1c",system-ui,sans-serif;animation:rtpin .3s steps(3) 1}.rt-wall span:nth-child(odd){transform:rotate(-2deg)}.rt-wall span:nth-child(even){transform:rotate(2deg)}@keyframes rtpin{from{transform:translateY(60px) scale(1.6);opacity:0}}'
   +'.rt{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}'
   +'.rt-card{flex:1 1 56%;min-height:120px;box-sizing:border-box;background:#fff6d8;color:#10131f;border:3px solid #2a1a10;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;overflow:hidden}'
   +'.rt-w{font-weight:900;font-size:clamp(44px,11svh,84px);line-height:1.05;letter-spacing:.02em}.rt-w b{background:#ffe600;border-radius:4px;padding:0 .04em}'
   +'.rt-l{width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px}.rt-m{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}.rt-m.s{padding:0 3px}'
-  +'.rt-m .d{height:52px;display:flex;align-items:center}.rt-m i{display:block;box-sizing:border-box;background:#10131f;transition:transform .06s steps(2)}'
-  +'.rt-m.s i{width:44px;height:44px;border-radius:50%}.rt-m.k i{width:13px;height:13px;border-radius:50%;background:#6b6552}'
+  +'.rt-m .d{height:62px;display:flex;align-items:center}.rt-m i{display:block;box-sizing:border-box;background:#10131f;transition:transform .06s steps(2)}'
+  +'.rt-m.s i{width:52px;height:52px;border-radius:50%}.rt-m.k i{width:13px;height:13px;border-radius:50%;background:#6b6552}'
   +'.rt-m.on.s i{background:#ffc400;border:4px solid #10131f;transform:scale(1.17)}.rt-m.on.k i{background:#ffc400;border:2px solid #10131f;transform:scale(1.5)}'
-  +'.rt-m span{white-space:nowrap;font-weight:900;line-height:1.1}.rt-m.s span{font-size:32px}.rt-m.k span{font-size:17px;font-weight:700;color:#5a5546;padding-bottom:3px}'
-  +'.rt-l.w .rt-m.s i{width:48px;height:48px}.rt-l.w{gap:9px}.rt-l.four .rt-m.s span{font-size:21px}.rt-l.four{gap:12px}'
+  +'.rt-m span{white-space:nowrap;font-weight:900;line-height:1.1}.rt-m.s span{font-size:38px}.rt-m.k span{font-size:19px;font-weight:700;color:#5a5546;padding-bottom:3px}'
+  +'.rt-l.w .rt-m.s i{width:48px;height:48px}.rt-l.w{gap:9px}.rt-l.four .rt-m.s span{font-size:23px}.rt-l.four{gap:8px}'
   +'.rt-pad{flex:1 1 40%;min-height:92px;box-sizing:border-box;appearance:none;width:100%;padding:0;margin:0;background:#1a2444;border:3px solid #5b6690;border-radius:12px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer;color:#8b97bd}'
   +'.rt-pad svg{height:min(46%,96px);width:auto;display:block}.rt-pad.me{border-color:#ffe600;background:#2a3870;color:#ffe600}.rt-pad.hit{background:#ffe600;color:#10131f}.rt-pad.ear svg{animation:rtear .8s steps(2) infinite}@keyframes rtear{50%{transform:scale(1.14)}}'
   +'.rt-box{align-self:stretch;background:#05070f;border:3px double #f4f1e8;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px}'
   +'.rt-box button{appearance:none;background:transparent;border:0;color:#f4f1e8;text-align:left;font:800 20px/1.25 "M PLUS Rounded 1c",system-ui,sans-serif;min-height:52px;padding:6px 6px 6px 32px;position:relative;cursor:pointer}'
   +'.rt-box button.sel:before{content:"\\25B6";position:absolute;left:6px;animation:rtsel 1s steps(2) infinite}@keyframes rtsel{50%{opacity:0}}'
-  +'@media (max-height:700px){.rt-m .d{height:42px}.rt-m.s i,.rt-l.w .rt-m.s i{width:36px;height:36px}.rt-m.s span{font-size:26px}.rt-card{padding:4px 8px}}'
+  +'@media (max-height:700px){.rt-m .d{height:42px}.rt-m.s i,.rt-l.w .rt-m.s i{width:36px;height:36px}.rt-m.s span{font-size:27px}.rt-card{padding:4px 8px}}'
   +'@media (prefers-reduced-motion:reduce){.rt-stage .a,.rt-m i{transition:none}}';
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
  /* 小さなドットの印(人物の絵ではない): 文字の並び1つが1ドット */
  function dots(rows,fill){var NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 '+rows[0].length+' '+rows.length);s.setAttribute('shape-rendering','crispEdges');s.setAttribute('aria-hidden','true');
   rows.forEach(function(r,y){for(var x=0;x<r.length;x++){var c=r.charAt(x);if(c==='.')continue;var q=document.createElementNS(NS,'rect');q.setAttribute('x',x);q.setAttribute('y',y);q.setAttribute('width',1);q.setAttribute('height',1);q.setAttribute('fill',c==='o'?'#10131f':fill||'currentColor');s.appendChild(q)}});return s}
- var HAND=['....x..x....','...xx..xx...','...xx..xx.x.','.x.xx..xx.x.','.x.xx..xx.x.','.x.xxxxxx.x.','.xxxxxxxxxx.','.xxxxxxxxxx.','..xxxxxxxx..','...xxxxxx...','...xxxxxx...','....xxxx....'],
+ var HAND=['...x.x.x....','...x.x.x.x..','...x.x.x.x..','...x.x.x.x..','...x.x.x.x..','.x.xxxxxxx..','.x.xxxxxxx..','.xxxxxxxxx..','..xxxxxxxx..','...xxxxxxx..','...xxxxxx...','....xxxx....'],
   MIC=['....xxxx....','...xxxxxx...','...xxxxxx...','...xxxxxx...','.x.xxxxxx.x.','.x.xxxxxx.x.','.x..xxxx..x.','.xx......xx.','..xxxxxxxx..','.....xx.....','.....xx.....','...xxxxxx...'],
   BURST=['x.....x.....x','.x....x....x.','..x...x...x..','.............','xx.........xx'],PAT=['x..x..x'],ARW=['ooooooooo','oxxxxxxxo','.oxxxxxo.','..oxxxo..','...oxo...','....o....'];
  function css(){if(document.getElementById('rtcss'))return;var s=el('style');s.id='rtcss';s.textContent=CSS;document.head.appendChild(s)}
- /* テーブルのまわりを大きく見せる: 背景 1536x960 のうち (330,400) から 768x480。人物は今ある立ち絵(手拍子・ひざの絵が届くまで、体の上下で見せる仮の形) */
- var RX=330,RY=400,RW=768,RH=480;
+ /* テーブルのまわりを大きく見せる: 背景 1536x960 のうち (245,400) から 768x480。人物は今ある立ち絵(手拍子・ひざの絵が届くまで、体の上下で見せる仮の形) */
+ var RX=245,RY=400,RW=768,RH=480;
  function scene(o){
   css();var st=el('div','rt-stage'),bg=el('img');bg.alt='';bg.src=o.art+'nairobi-eikaiwa-cafe-v1.png';bg.style.cssText='width:'+(1536/RW*100)+'%;left:'+(-RX/RW*100)+'%;top:'+(-RY/RH*100)+'%';st.appendChild(bg);
   function man(src,cx,by,w,h,c){var d=el('div','a '+c),im=el('img');im.alt='';im.src=o.art+src;d.appendChild(im);d.style.cssText='width:'+(w/RW*100)+'%;left:'+((cx-w/2-RX)/RW*100)+'%;top:'+((by-h-RY)/RH*100)+'%';st.appendChild(d);return d}
   function fx(rows,cx,y,w,c,fill){var d=el('div',c);d.appendChild(dots(rows,fill));d.style.cssText='width:'+(w/RW*100)+'%;left:'+((cx-w/2-RX)/RW*100)+'%;top:'+((y-RY)/RH*100)+'%';st.appendChild(d);return d}
   var v={st:st};
-  v.te=man('teacher-stand-front.png',425,720,172,286,'te');v.lu=man('room-lulu-idle.png',560,868,149,199,'lu');v.ki=man('npc/hall-king-back.png',985,872,148,248,'ki');
-  v.b=fx(BURST,560,622,112,'fx','#ffe600');v.p=fx(PAT,560,846,96,'fx','#fff6d8');v.m=fx(ARW,985,578,44,'mk','#ffe600');
+  v.te=man('teacher-stand-front.png',446,728,172,286,'te');v.lu=man('room-lulu-idle.png',585,868,149,199,'lu');v.ki=man('npc/hall-king-back.png',926,872,148,248,'ki');
+  v.b=fx(BURST,585,622,112,'fx','#ffe600');v.p=fx(PAT,585,846,96,'fx','#fff6d8');v.m=fx(ARW,926,578,44,'mk','#ffe600');
   v.wall=el('div','rt-wall');st.appendChild(v.wall);o.stage.appendChild(st);return v}
 
  /* ---------- 本体 ----------
@@ -14807,7 +14807,8 @@ var RTABLE=(function(){
    S.marks.forEach(function(m,j){m.classList.toggle('on',j===k)});var m=S.marks[k];setTimeout(function(){if(m)m.classList.remove('on')},S.u*.42);
    if(hand&&quiet()&&!S.king)padHit()}
   function padHit(){pad.classList.add('hit');setTimeout(function(){pad.classList.remove('hit')},110)}
-  function icon(){var q=quiet()||S.noSR,k=q?'h':'m';if(pad.__k===k)return;pad.__k=k;pad.textContent='';pad.appendChild(dots(q?HAND:MIC))}
+  /* マイクの印は、本当に聞いている間だけ。ほかは手の印 */
+  function icon(){var q=!S.L||!S.L.open,k=q?'h':'m';if(pad.__k===k)return;pad.__k=k;pad.textContent='';pad.appendChild(dots(q?HAND:MIC))}
   pad.addEventListener('pointerdown',function(e){e.preventDefault();audio();padHit();var n=now();S.taps.push(n);if(!S.L)snd(true,.9);log('tap')});
   /* ---- カード(字と拍の印) ---- */
   function word(it){var w=el('div','rt-w'),a=it.hl[0],b=it.hl[1];if(a)w.appendChild(document.createTextNode(it.w.slice(0,a)));w.appendChild(el('b','',it.w.slice(a,b)));if(b<it.w.length)w.appendChild(document.createTextNode(it.w.slice(b)));return w}
@@ -14836,7 +14837,7 @@ var RTABLE=(function(){
   function earOn(go){
    var C=quiet()||S.noSR?null:o.SR&&o.SR();if(!C){go();return}
    var L=S.L={raw:[],fin:[],it:'',txt:'',n:0,t0:now(),rd:0,first:0,err:'',end:0,re:0,dead:0},gone=0;
-   function ready(){if(gone||L.dead)return;gone=1;L.rd=Math.round(now()-L.t0);go()}
+   function ready(){if(gone||L.dead)return;gone=1;L.rd=Math.round(now()-L.t0);L.open=!L.err;icon();go()}
    function begin(){
     var r;try{r=new C()}catch(e){L.err='make';S.noSR=1;ready();return}
     L.r=r;r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
@@ -14850,7 +14851,7 @@ var RTABLE=(function(){
     try{r.start()}catch(e){L.err='start';ready()}}
    if(o.duck)try{o.duck(1)}catch(e){}
    S.snd=o.beat?.5:0;pad.classList.add('ear');begin();setTimeout(ready,CFG.ready)}
-  function earOff(){var L=S.L;S.L=null;pad.classList.remove('ear');if(!L)return;L.dead=1;try{if(L.r)L.r.abort()}catch(e){}}
+  function earOff(){var L=S.L;S.L=null;icon();pad.classList.remove('ear');if(!L)return;L.dead=1;try{if(L.r)L.r.abort()}catch(e){}}
   function earEnd(enough,done){   /* 小節のあと、遅れて返る文字を少し待ってから閉じる */
    var L=S.L;if(!L){done(null);return}var t0=now(),fin=0;
    function out(){if(fin)return;fin=1;if(S.L===L)earOff();done({txt:L.txt,n:L.n,raw:L.raw,err:L.err,rd:L.rd,first:L.first,re:L.re})}
@@ -14909,7 +14910,7 @@ var RTABLE=(function(){
   function stop(){if(!S.on)return;S.on=0;clearInterval(tm);S.q=[];earOff();hush();if(o.duck)try{o.duck(0)}catch(e){}
    if(V.st.parentNode)V.st.parentNode.removeChild(V.st);if(box.parentNode)box.parentNode.removeChild(box);if(AC)try{AC.close()}catch(e){}if(cur===api)cur=null}
   var tm=setInterval(tick,12);
-  var api={stop:stop,state:function(){return {on:S.on,ph:S.ph,it:S.it?S.it.w:'',k:S.k,u:S.u,lv:S.lv,ear:!!S.L,king:S.king,lat:Math.round(S.lat),seq:S.seq.map(function(x){return x.w}),strong:S.lane?strong(S.lane.b).map(function(t){return t-now()}):[],wall:V.wall.children.length}}};
+  var api={stop:stop,state:function(){return {on:S.on,ph:S.ph,it:S.it?S.it.w:'',k:S.k,u:S.u,lv:S.lv,ear:!!S.L,icon:pad.__k||'',king:S.king,lat:Math.round(S.lat),seq:S.seq.map(function(x){return x.w}),strong:S.lane?strong(S.lane.b).map(function(t){return t-now()}):[],wall:V.wall.children.length}}};
   cur=api;begin();return api}
  return {CFG:CFG,ITEMS:ITEMS,SAY:SAY,REC:REC,css:css,open:open,cur:function(){return cur},_t:{toks:toks,count:count,ratio:ratio,onBeat:onBeat,join:join,sent:sent}}})();
 
