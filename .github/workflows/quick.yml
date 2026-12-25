@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: ["dump1225"]
+        t: ["test_deppins1225_ui", "test_depclock1225_ui"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p /tmp/shots
           T=${{ matrix.t }}; if [ $T = OLD ]; then T=test_deppins1225_ui; git checkout -q origin/main -- tour; fi
-          for t in $T; do [ -f tour-src/tests/$t.py ] || { echo "### $t: file none"; continue; }; echo "### $t"; timeout 900 python3 -I -B tour-src/tests/$t.py 2>&1 | grep -v '^OK ' | cut -c1-4000 | tail -200 || true; done
+          for t in $T; do [ -f tour-src/tests/$t.py ] || { echo "### $t: file none"; continue; }; echo "### $t"; timeout 900 python3 -I -B tour-src/tests/$t.py 2>&1 | grep -v '^OK ' | cut -c1-330 | tail -200 || true; done
           python3 - <<'P'
           import glob,base64,os
           for f in sorted(glob.glob('/tmp/shots/*.jpg')):
