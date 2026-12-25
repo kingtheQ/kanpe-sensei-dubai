@@ -11762,7 +11762,7 @@ var OM198=(function(){
     if(s.sub)q[1]=Math.max(edge[0],Math.min(edge[2]-w,q[1]));   /* 1225: 時刻つきの札は、画面の横にはみ出さない所へ寄せる(自分の丸も隠さない) */
     var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=(ci%8)*8*k2+(ci>=8&&ci<12?60*k2:0)+(q[5]?500*q[5]*k2:0),wt=s.sub?5:1;
     if(s.side&&q[0]===s.side)sc-=4000*k2;
-    boxes.forEach(function(o,j){if(j!==i||s.sub)sc+=ov(bb,o)*(j>=n?30:12)*wt});
+    boxes.forEach(function(o,j){if(j!==i||s.sub)sc+=ov(bb,o)*(j>=n?30:12)*(j<n&&st.spots[j].sub?5:wt)});   /* 1225: ほかの札は、時計の印がある丸を隠さない */
     sc+=ov(bb,chip)*8*wt;
     sc+=((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))*40*wt;
     return {b:bb,q:q[0],w:w,h:h,far:!!q[5],base:sc}}))});

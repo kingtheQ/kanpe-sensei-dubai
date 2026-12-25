@@ -52,7 +52,7 @@ STATE = """(function(){var O=OM198,dep=O.st.spots.filter(function(s){return s.m=
   pips:(document.querySelector('#pips .pn')||{}).textContent||'',ov:!!document.querySelector('.sr-ov'),w242:!!document.getElementById('wait242')};
  if(w){var p=R(w.plate),hit=[];O.st.spots.forEach(function(s){[['disc',s.disc],['plate',s.plate]].forEach(function(q){if(s===w&&q[0]==='plate')return;var b=R(q[1]),x=Math.min(p[2],b[2])-Math.max(p[0],b[0]),y=Math.min(p[3],b[3])-Math.max(p[1],b[1]);if(x>2&&y>2)hit.push([s.id,q[0],Math.round(x),Math.round(y)])})});
   var c=R(document.getElementById('omwx')),m=R(document.getElementById('map')),x=Math.min(p[2],c[2])-Math.max(p[0],c[0]),y=Math.min(p[3],c[3])-Math.max(p[1],c[1]);if(x>2&&y>2)hit.push(['chip',Math.round(x),Math.round(y)]);
-  var sr=R(w.subR),st=R(w.subT);o.plate={hit:hit,inside:p[0]>=m[0]-1&&p[2]<=m[2]+1&&p[1]>=m[1]-1&&p[3]<=m[3]+1,sub:sr[0]>=p[0]-1&&sr[2]<=p[2]+1&&sr[3]<=p[3]+1&&st[0]>=sr[0]-1&&st[2]<=sr[2]+1,box:p.map(Math.round),h:Math.round(sr[3]-sr[1])}}
+  var sr=R(w.subR),st=R(w.subT);var ck=R(w.g.querySelector('.om-wait')),hid=[];O.st.spots.forEach(function(q){if(q===w)return;var b=R(q.plate),x=Math.min(ck[2],b[2])-Math.max(ck[0],b[0]),y=Math.min(ck[3],b[3])-Math.max(ck[1],b[1]);if(x>2&&y>2)hid.push([q.id,Math.round(x),Math.round(y)])});o.hid=hid;o.plate={hit:hit,inside:p[0]>=m[0]-1&&p[2]<=m[2]+1&&p[1]>=m[1]-1&&p[3]<=m[3]+1,sub:sr[0]>=p[0]-1&&sr[2]<=p[2]+1&&sr[3]<=p[3]+1&&st[0]>=sr[0]-1&&st[2]<=sr[2]+1,box:p.map(Math.round),h:Math.round(sr[3]-sr[1])}}
  return o})()"""
 STORE = "(function(){return [localStorage.getItem('kanpe-trip-v1'),localStorage.getItem('kanpe-tour-save-v1')]})()"
 def state(pg):
@@ -83,6 +83,7 @@ with sync_playwright() as pw:
         chk(t + 'V1b 1回目はスタッフが断り、合いの手も出る', r['staff'] and r['aizu'], r)
         chk(t + 'V1c 閉じると光が消えて、時計と「%s」が出る' % w.get('sub'), b['view'] == 'map' and w.get('k') == 'wait' and not w['cur'] and not w['ring'] and w['clock'] and not w['lock'] and w['sub'] == want(tz, t0 + D24, int(time.time() * 1000)) and w['sub'] in w['aria'], (w, want(tz, t0 + D24, now)))
         chk(t + 'V2a 時刻の札は画面の中・何にも重ならない', clean(b.get('plate')), b.get('plate'))
+        chk(t + 'V2c 時計の印は、ほかの札に隠れない', b.get('hid') == [], b.get('hid'))
         chk(t + 'V2b ほかの出発の場所は鍵だけ・ほかの場所は変わらない', all(d['k'] == 'lock' and d['lock'] and not d['clock'] and not d['sub'] for d in b['dep'] if d['id'] != i) and a['others'] == b['others'], b['dep'])
         n0 = pg.evaluate("localStorage.getItem('%s')" % SR); ev(pg, "OM198.tap('%s')" % i); pg.wait_for_timeout(1200)
         q = pg.evaluate("(function(){var o=document.querySelector('.sr-ov'),a=o&&o.querySelector('.sr-aizu'),k=o&&o.querySelector('.sr-tk').getBoundingClientRect();return o?{staff:!!o.querySelector('.sr-staff,.sr-card'),aizu:!!a&&a.classList.contains('on')&&a.offsetHeight>=a.firstChild.offsetHeight+5,text:a?a.innerText.replace(/\\s+/g,''):'',dt:o.querySelector('.sr-tk-dt').textContent,inn:k.left>=0&&k.right<=innerWidth&&k.top>=0&&k.bottom<=innerHeight}:null})()")
