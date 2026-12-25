@@ -11,7 +11,8 @@ from apt_kit import Kit
 K = Kit('sin')
 
 PLACES = [
-    dict(id='sinapt1', name='空港の食堂と電車', ico='🍜', side='arr', parent='sgmrt', x=56, y=40, anchor='チャンギ空港',
+    dict(id='sinapt1', name='空港の食堂と電車', ico='🍜', side='arr', parent='sgmrt', x=67.5, y=50, anchor='チャンギ空港',
+         # 2026-12-25 キング「7都市も直す」: 島のまん中(巨大な木のとなり)から、空港の駅と自動ゲートのそばへ。道は前と同じく空港の駅から
          tip=['屋台飯・MRT', '空港のお店と、街への行き方'],
          v=['sin_x_apt_foodstreet', 'sin_x_apt_mrt']),
     dict(id='sinapt2', name='ジュエルのチェックイン', ico='🌧️', side='dep', parent='sggate', x=44, y=22, anchor='チャンギ空港',
