@@ -1,0 +1,18 @@
+name: globe-quick
+on:
+  push:
+    branches: ['globepuzzle1225-quick']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet --break-system-packages playwright==1.66.0 pillow==13.0.0 && python3 -m playwright install --with-deps chromium
+      - run: node lab/globe-puzzle/tools/test_globe.js
+      - if: always()
+        run: SHOT64=1 python3 lab/globe-puzzle/tools/test_touch.py
