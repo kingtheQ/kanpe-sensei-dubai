@@ -4,10 +4,12 @@
    生成は事前生成が本命: A の host 国のページか C のページを開いた(地図を見た)ときに、裏で中継の POST /letter へ頼み、保存する。間に合わないときは、ホテルに入った時点の地図でまた頼む。
    受け取り: ホテルの場所に入るときの割りこみ(EVSLOTS/evGate の lt スロット)で、フロントの1行の場面 → 手紙の画面。生成が無い・失敗した入場では何も起きない。
    保存: localStorage 'kanpe-letters-v1' = {gen:{A:1}, try:{A:n}, list:[{c, at, text, read, ts, fb?}]}。
-     gen=生成は1回だけ(印がついたら二度と頼まない。保存した本文が正本) / try=失敗した回数(通算。3回で代替) / at=渡した時刻(0=まだ) / ts=保存した時刻 / read=読んだ(1) / fb=内部フラグ(代替の一言。画面は同じ)。
+     gen=生成は1回だけ(印がついたら二度と頼まない。保存した本文が正本) / try=失敗した回数(通算。何回失敗しても作らずに次の機会へ回す) / at=渡した時刻(0=まだ) / ts=保存した時刻 / read=読んだ(1) / fb=内部フラグ(代替の一言。画面は同じ)。
    材料: 性格(persona)＋国の事実1〜2件＋行動ダイジェスト(met・read・fu、seen の国ごとの大づかみな数、weak の英語文を最大2件)。日本語・個人情報・音声データは送らない。
-   失敗(オフライン・中継なし・通信エラー・日本語混じり・形が悪い)は、gen に印を付けず try を1つ増やす。エラーは出さず、ゲームは止めない。
-   通算3回失敗した友達は、その友達の CHAT の afterE(無ければ bye)を短い手紙として保存し、同じ形で届ける(fb:1)。事実が1つも無い町も、この代替で届ける。
+   失敗(オフライン・中継なし・通信エラー・無料枠切れ・日本語混じり・形が悪い)は、gen にも list にも何も入れず try を1つ増やすだけ。エラーは出さず、ゲームは止めない。
+   2026-12-25(キング「友だちの手紙は作らずに次回へ回してください」): 何回失敗しても代わりの文は届けない。次に地図を見たとき(前の失敗から10分以上)・次にページを開いたときに、また頼む。
+     その国を出たあとに作れたとき(一度失敗した友達だけ)は、ホテルではなく手紙入れに未読で入れる。
+   事実が1つも無い町だけは、AIに頼まず、その友達の CHAT の afterE(無ければ bye)を短い手紙として届ける(fb:1)。
    読み返し: スマホ(chat.js)の「手紙入れ」。未読は 📱 のバッジに足す。🔊 で友達の声(話者ID fr_<国コード>)。
    チェックモード(?check=1)の保存は check_shim.js が chk1: へ分ける(通常のセーブは触らない)。 */
 var LTD=LETTERS_JSON,LTKEY='kanpe-letters-v1';
@@ -50,29 +52,30 @@ function ltAdd(c,text,fb){
  LTS.list.push(r);LTS.gen[c]=1;ltSave()}
 function ltFallback(c){var f=FRD.f[c]||{},t=String(f.afterE||f.bye||'').trim();if(t)ltAdd(c,t,1)}
 function ltFail(c){
- LTS.try[c]=(LTS.try[c]||0)+1;
- if(LTS.try[c]>=LTD.max_try)ltFallback(c);
- ltSave()}
-function ltGen(c){
- if(LT.busy[c]||LTS.gen[c])return;LT.busy[c]=1;LT.tried[c]=1;
+ LTS.try[c]=Math.min(999,(LTS.try[c]||0)+1);ltSave()}
+/* その国を出たあとに作れた手紙: 手紙入れに未読で入れる(ホテルの場面はもう来ないため) */
+function ltMail(c){var r=ltRec(c);if(!r||r.at)return;r.at=Date.now();ltSave();try{if(window.FR&&FR.btn&&!window.__CHK)FR.btn(1)}catch(e){}}
+LT.waitMs=600000;   /* 失敗したあと、同じページで次に頼むまでの間(10分)。何度も呼び続けない */
+function ltGen(c,late){
+ if(LT.busy[c]||LTS.gen[c])return;LT.busy[c]=1;LT.tried[c]=Date.now();
  function end(){LT.busy[c]=0}
  if(!(LTD.facts[c]||[]).length){ltFallback(c);end();return}   /* 事実が1つも無い町: 作らずに、友達の一言で届ける */
  var url=ltUrl();
- if(!url||navigator.onLine===false){ltFail(c);end();return}
+ if(!url||navigator.onLine===false){LT.tried[c]=0;ltFail(c);end();return}   /* 頼んでいないので、つながったら次に地図を見たときすぐ頼む */
  var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){try{if(ac)ac.abort()}catch(e){}},14000),body;
  try{body=ltBody(c)}catch(e){ltFail(c);end();return}
  try{
   fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:body,cache:'no-store',signal:ac?ac.signal:undefined})
    .then(function(r){if(!r.ok)throw 0;return r.json()})
-   .then(function(j){clearTimeout(to);var t=ltClean(j&&j.letter);if(!t)throw 0;ltAdd(c,t,0);end()})
+   .then(function(j){clearTimeout(to);var t=ltClean(j&&j.letter);if(!t)throw 0;ltAdd(c,t,0);if(late)ltMail(c);end()})
    .catch(function(){clearTimeout(to);ltFail(c);end()})}
  catch(e){clearTimeout(to);ltFail(c);end()}}
-/* 地図を見たとき・ページを開いたとき: 事前生成。1ページの読み込みにつき、友達ごとに1回だけ頼む */
+/* 地図を見たとき・ページを開いたとき: 事前生成。失敗したら10分あけて、次に地図を見たときにまた頼む。一度失敗したまま国を出た友達のぶんは、ほかの国のページでも頼む */
 LT.tick=function(){
  Object.keys(LTD.pages).forEach(function(c){
-  if(!ltWant(c)||LT.tried[c])return;
+  if(!ltWant(c)||(LT.tried[c]&&Date.now()-LT.tried[c]<LT.waitMs))return;
   var host=(FRD.f[c]||{}).host,pg=LTD.pages[c].pg;
-  if(FRPAGE===host||FRPAGE===pg)ltGen(c)})};
+  if(FRPAGE===host||FRPAGE===pg)ltGen(c);else if(LTS.try[c]>0)ltGen(c,1)})};
 /* 割りこみが始まったのに渡せていないもの(途中で閉じた等): 手紙入れに入れる */
 LT.repair=function(){
  var f=(typeof save!=='undefined'&&save&&save.ev&&save.ev.fired)||{},ch=0;

@@ -4,7 +4,7 @@ import worker from '../worker.js';
 import assert from 'node:assert/strict';
 
 let calls = [];
-let ext = { mode: 'ok', text: 'Nice! What do you like to eat?' }; // 外部API(Groq想定)のにせもの。mode: ok | http500 | empty | throw
+let ext = { mode: 'ok', text: 'Nice! What do you like to eat?' }; // 予備のAI(2026-12-25 に外した)のにせもの。設定が残っていても、ここへ1回も来ないことを確かめるために置く
 globalThis.fetch = async (url, init) => {
   calls.push({ url, init });
   if (String(url).includes('/chat/completions')) {
@@ -69,7 +69,7 @@ const chatReq = (body, o = {}) => new Request('https://relay.example.workers.dev
 const MSGS = [{ role: 'assistant', content: "Great! Let's talk. What did you do today?" }, { role: 'user', content: 'I went to the market yesterday' }];
 // Workers AI(バインディング)のにせもの。reply: 返す形。calls に呼ばれた内容を残す
 function fakeAI(o = {}) {
-  const ai = { calls: [], run: async (model, input) => { ai.calls.push({ model, input }); if (o.fail) throw new Error('ai down'); return o.out !== undefined ? o.out : { response: 'Oh, nice! What did you buy?' }; } };
+  const ai = { calls: [], run: async (model, input) => { ai.calls.push({ model, input }); if (o.fail) throw new Error('ai down'); if (o.err) throw new Error(o.err); return o.out !== undefined ? o.out : { response: 'Oh, nice! What did you buy?' }; } };
   return ai;
 }
 const envAI = (ai, extra = {}) => ({ ALLOWED_ORIGINS: 'https://kingtheq.github.io', AI: ai, ...extra });
@@ -82,13 +82,13 @@ await t('/chat 知らない場所(Origin)は403で、AIも外部も呼ばない'
   assert.equal(r.status, 403); assert.equal(r.headers.get('Access-Control-Allow-Origin'), null); assert.equal(ai.calls.length, 0); assert.equal(calls.length, n);
   assert.equal((await worker.fetch(chatReq({ messages: MSGS }, { headers: {}, ip: '10.1.0.2' }), envAI(ai))).status, 403); // Originなし
 });
-await t('/chat AIバインディングも外部APIも未設定なら 503 not_configured', async () => {
-  const r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.2.0.1' }), { ALLOWED_ORIGINS: 'https://kingtheq.github.io' });
-  assert.equal(r.status, 503); assert.deepEqual(await r.json(), { error: 'not_configured' });
-  // URLだけ・キーだけ、http のURL も「未設定」として扱う
-  for (const e of [{ CHAT_API_URL: 'https://api.groq.com/x' }, { CHAT_API_KEY: 'K' }, { CHAT_API_URL: 'http://insecure.example/x', CHAT_API_KEY: 'K' }]) {
-    assert.equal((await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.2.0.2' }), { ALLOWED_ORIGINS: 'https://kingtheq.github.io', ...e })).status, 503);
+await t('/chat AIバインディングが未設定なら 503 not_configured。予備のAIの設定(URL・キー)が両方残っていても 503 で、外へは1回も出ない', async () => {
+  const n = calls.length;
+  for (const e of [{}, { CHAT_API_URL: 'https://api.groq.com/x' }, { CHAT_API_KEY: 'K' }, envExt(), envExt({ CHAT_MODEL: 'llama-3.3-70b-versatile' })]) {
+    const r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.2.0.2' }), { ALLOWED_ORIGINS: 'https://kingtheq.github.io', ...e });
+    assert.equal(r.status, 503); assert.deepEqual(await r.json(), { error: 'not_configured' });
   }
+  assert.equal(calls.length, n);
 });
 await t('/chat 事前確認(OPTIONS)は許可で204(POST を許可)・不許可で403。GET は405', async () => {
   const o = await worker.fetch(chatReq(undefined, { method: 'OPTIONS', ip: '10.3.0.1', headers: OK }), envAI(fakeAI()));
@@ -143,53 +143,35 @@ await t('/chat 履歴の整え方: 直近12発言まで・同じ人の連続は1
   assert.equal((await worker.fetch(chatReq('{not json', { ip: '10.6.0.4' }), envAI(ai))).status, 400);
   assert.equal((await worker.fetch(chatReq({ messages: [{ role: 'user', content: 'x' }], pad: 'y'.repeat(9000) }, { ip: '10.6.0.5' }), envAI(ai))).status, 413);
 });
-await t('/chat CHAT_MODEL: "@"で始まれば Workers AI 用に使い、そうでなければ Workers AI では使わない(既定を使う)。外部API用はその逆', async () => {
-  const ai = fakeAI(); ext = { mode: 'ok', text: 'Fine!' };
+await t('/chat CHAT_MODEL: "@"で始まれば Workers AI 用に使い、そうでなければ使わない(既定を使う)', async () => {
+  const ai = fakeAI();
   await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.7.0.1' }), envAI(ai, { CHAT_MODEL: '@cf/ibm-granite/granite-4.0-h-micro' }));
   assert.equal(ai.calls[0].model, '@cf/ibm-granite/granite-4.0-h-micro');
   await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.7.0.2' }), envAI(ai, { CHAT_MODEL: 'llama-3.1-8b-instant' }));
   assert.equal(ai.calls[1].model, '@cf/google/gemma-4-26b-a4b-it');
-  const n = calls.length;
-  await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.7.0.3' }), envExt({ CHAT_MODEL: 'openai/gpt-oss-20b' }));
-  assert.equal(JSON.parse(calls[n].init.body).model, 'openai/gpt-oss-20b');
-  await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.7.0.4' }), envExt({ CHAT_MODEL: '@cf/google/gemma-4-26b-a4b-it' }));
-  assert.equal(JSON.parse(calls[n + 1].init.body).model, 'llama-3.1-8b-instant'); // 外部には Cloudflare のモデル名を渡さない
 });
-await t('/chat AIバインディングが使えない(失敗・空)ときは、外部API(Groq想定・モック)に切り替わる。via=external。キーは Authorization だけで、返事に含まれない', async () => {
-  ext = { mode: 'ok', text: 'Nice! What do you like to eat?' };
-  for (const [label, ai] of [['AI失敗', fakeAI({ fail: true })], ['AIが空の返事', fakeAI({ out: { response: '   ' } })], ['AIの形が想定外', fakeAI({ out: { nope: 1 } })]]) {
-    const n = calls.length;
-    const r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.8.' + label.length + '.1' }), envAI(ai, envExt()));
-    assert.equal(r.status, 200, label); const text = await r.text();
-    assert.deepEqual(JSON.parse(text), { reply: 'Nice! What do you like to eat?', fix: '', via: 'external' }, label);
-    assert.ok(!text.includes('GROQ-SECRET-KEY') && !text.includes('usage') && !text.includes('total_tokens'));
-    const c = calls[n]; assert.equal(c.url, 'https://api.groq.com/openai/v1/chat/completions'); assert.equal(c.init.method, 'POST');
-    assert.equal(c.init.headers.Authorization, 'Bearer GROQ-SECRET-KEY');
-    const b = JSON.parse(c.init.body); assert.equal(b.model, 'llama-3.1-8b-instant'); assert.equal(b.messages[0].role, 'system'); assert.ok(b.max_tokens <= 200);
+const FAILS = [['エラー', { fail: true }], ['空の返事', { out: { response: '   ' } }], ['形が想定外', { out: { nope: 1 } }], ['無料枠切れ', { err: '4006: you have used up your daily free allocation of 10,000 neurons' }]];
+await t('/chat Workers AI が失敗・空・無料枠切れのとき: 予備のAIの設定が残っていても使わず、502 だけを返す。外へは1回も出ない・中身やキーは返さない', async () => {
+  ext = { mode: 'ok', text: 'MUST NOT BE USED' };
+  let k = 1;
+  for (const [label, o] of FAILS) {
+    const n = calls.length, r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.8.0.' + k++ }), envAI(fakeAI(o), envExt()));
+    assert.equal(r.status, 502, label); const text = await r.text();
+    assert.deepEqual(JSON.parse(text), { error: 'upstream_error' }, label); assert.ok(!/MUST NOT|GROQ-SECRET-KEY|neurons|ai down/.test(text), label);
+    assert.equal(calls.length, n, label);
   }
 });
-await t('/chat AIバインディングが無く、外部API(変数・シークレット)だけ設定のときも往復する(CHAT_API_URL・CHAT_MODEL・CHAT_API_KEY)', async () => {
-  ext = { mode: 'ok', text: '**Great!** Where do you live? ' };
-  const n = calls.length;
-  const r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.9.0.1' }), envExt({ CHAT_MODEL: 'llama-3.3-70b-versatile' }));
-  assert.equal(r.status, 200); const j = await r.json();
-  assert.deepEqual(j, { reply: 'Great! Where do you live?', fix: '', via: 'external' }); // 記号は落ち、前後の空白は詰まる
-  assert.equal(JSON.parse(calls[n].init.body).model, 'llama-3.3-70b-versatile');
+await t('コードの中に、予備のAIへの道が残っていない(設定名2つはコメントだけ・外へ出る fetch は Azure のトークン1か所だけ)', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../worker.js', import.meta.url), 'utf8');
+  const code = src.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+  assert.ok(!/CHAT_API|xternal|groq|chat\/completions|llama-/i.test(code));
+  assert.equal((code.match(/\bfetch\(/g) || []).length, 2); // 入口の async fetch(request, env) と、Azure の issueToken
+  assert.ok(code.includes('sts/v1.0/issueToken'));
 });
 await t('/chat Workers AI が OpenAI形式(choices)で返しても、文章だけを取り出す', async () => {
   const ai = fakeAI({ out: { choices: [{ message: { content: 'Sounds fun! Who did you go with?' } }], usage: {} } });
   const r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.9.1.1' }), envAI(ai));
   assert.deepEqual(await r.json(), { reply: 'Sounds fun! Who did you go with?', fix: '', via: 'workers-ai' });
-});
-await t('/chat どちらも失敗なら 502 upstream_error。上流の中身・キーは返さない', async () => {
-  for (const e of ['http500', 'throw', 'empty']) {
-    ext = { mode: e, text: '' };
-    const r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.10.0.' + e.length }), envAI(fakeAI({ fail: true }), envExt()));
-    assert.equal(r.status, 502, e); const text = await r.text();
-    assert.deepEqual(JSON.parse(text), { error: 'upstream_error' }); assert.ok(!/GROQ-SECRET-KEY|upstream secret|network down|ai down/.test(text));
-  }
-  // バインディングだけが失敗(外部は未設定)も 502
-  assert.equal((await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.10.1.1' }), envAI(fakeAI({ fail: true })))).status, 502);
 });
 await t('/chat 返事が長すぎるときは文の切れ目で切る。think タグや見出しの記号は落とす', async () => {
   const longText = '<think>secret thoughts</think>' + ('This is a sentence about travel. '.repeat(30));
@@ -238,17 +220,11 @@ await t('/chat(079) 使えない fix は捨てる: 日本語・本人の発言�
   assert.equal((await chatFix('FIX: Yes.\nREPLY: Great.', 'yes', '10.20.3.202')).j.fix, '');
   assert.equal((await chatFix('FIX: ' + 'word '.repeat(60) + '\nREPLY: Great.', 'ok ok', '10.20.3.203')).j.fix, '');
 });
-await t('/chat(079) fix が複数文なら先頭の1文だけ。引用符は外す。FIX だけで REPLY がないときは失敗(502・外部もなければ)', async () => {
+await t('/chat(079) fix が複数文なら先頭の1文だけ。引用符は外す。FIX だけで REPLY がないときは失敗(502)', async () => {
   const a = await chatFix('FIX: "I went to Mombasa yesterday. It was fun."\nREPLY: Sounds fun!', 'I go to Mombasa yesterday and it fun', '10.20.4.1');
   assert.equal(a.j.fix, 'I went to Mombasa yesterday.');
   const b = await chatFix('FIX: I went there.', 'I go there', '10.20.4.2');
   assert.equal(b.st, 502);
-});
-await t('/chat(079) 外部API(Groq想定)の返事でも同じ形で fix が返る', async () => {
-  ext = { mode: 'ok', text: 'FIX: I like tea.\nREPLY: Tea is cozy. Hot or cold?' };
-  const r = await worker.fetch(chatReq({ messages: [{ role: 'user', content: 'I am like tea' }] }, { ip: '10.20.5.1' }), envExt());
-  assert.deepEqual(await r.json(), { reply: 'Tea is cozy. Hot or cold?', fix: 'I like tea.', via: 'external' });
-  ext = { mode: 'ok', text: 'Nice! What do you like to eat?' };
 });
 await t('/chat(079) 先生の設定(system)に、具体的な中身に触れる・毎回質問で終えない・同じ言い出しを避ける・FIX の条件が入っている。「間違い」を採点・評価として言わせない', async () => {
   const ai = fakeAI(); await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.20.6.1' }), envAI(ai));
@@ -312,26 +288,20 @@ await t('/letter 本文が8000字を超えたら 413', async () => {
   const b = LBODY(); b.facts = ['x'.repeat(9000)];
   assert.equal((await worker.fetch(letterReq(b, { ip: '20.6.0.1' }), envAI(fakeAI()))).status, 413);
 });
-await t('/letter 日本語混じりの応答は弾く: AIが日本語入りを返したら外部APIへ。外部も日本語なら 502 で中身を返さない', async () => {
-  const ai = fakeAI({ out: { response: LTXT + '\nありがとう' } });
-  ext = { mode: 'ok', text: 'こんにちは。' + LTXT };
-  const r = await worker.fetch(letterReq(LBODY(), { ip: '20.7.0.1' }), envAI(ai, envExt()));
+await t('/letter 日本語混じりの応答は弾く: 502 で中身を返さない。予備のAIの設定が残っていても使わない', async () => {
+  const ai = fakeAI({ out: { response: LTXT + '\nありがとう' } }); ext = { mode: 'ok', text: LTXT };
+  const n = calls.length, r = await worker.fetch(letterReq(LBODY(), { ip: '20.7.0.1' }), envAI(ai, envExt()));
   assert.equal(r.status, 502); const raw = await r.text(); assert.deepEqual(JSON.parse(raw), { error: 'upstream_error' }); assert.ok(!raw.includes('ありがとう') && !raw.includes('Mei'));
-  ext = { mode: 'ok', text: LTXT };
-  const r2 = await worker.fetch(letterReq(LBODY(), { ip: '20.7.0.2' }), envAI(ai, envExt()));
-  assert.equal(r2.status, 200); const j = await r2.json(); assert.equal(j.via, 'external'); assert.equal(j.letter, LTXT);
-  ext = { mode: 'ok', text: 'Nice! What do you like to eat?' };
+  assert.equal(calls.length, n);
 });
-await t('/letter AIが失敗・空・短すぎ・JSON のときは外部へ、駄目なら 502', async () => {
-  for (const o of [{ fail: true }, { out: { response: '' } }, { out: { response: 'Hi Mei' } }, { out: { response: '{"letter":"x"}' } }]) {
-    const r = await worker.fetch(letterReq(LBODY(), { ip: '20.8.0.1' }), envAI(fakeAI(o)));
-    assert.equal(r.status, 502);
+await t('/letter AIが失敗・空・短すぎ・JSON・無料枠切れのときは 502。予備のAIの設定が残っていても外へは出ない。AIが無ければ 503', async () => {
+  ext = { mode: 'ok', text: LTXT }; const n = calls.length; let k = 1;
+  for (const o of FAILS.map((f) => f[1]).concat([{ out: { response: 'Hi Mei' } }, { out: { response: '{"letter":"x"}' } }])) {
+    const r = await worker.fetch(letterReq(LBODY(), { ip: '20.8.0.' + k++ }), envAI(fakeAI(o), envExt()));
+    assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: 'upstream_error' });
   }
-  ext = { mode: 'http500' };
-  assert.equal((await worker.fetch(letterReq(LBODY(), { ip: '20.8.0.2' }), envExt())).status, 502);
-  ext = { mode: 'throw' };
-  assert.equal((await worker.fetch(letterReq(LBODY(), { ip: '20.8.0.3' }), envExt())).status, 502);
-  ext = { mode: 'ok', text: 'Nice! What do you like to eat?' };
+  assert.equal((await worker.fetch(letterReq(LBODY(), { ip: '20.8.1.1' }), envExt())).status, 503);
+  assert.equal(calls.length, n);
 });
 await t('/letter 長すぎる応答は700字以内に文の切れ目で切り、署名(友達の名前)をつける。署名がなければ足す', async () => {
   const long = 'Hi! ' + 'I like my city and I walk there every day. '.repeat(30);
@@ -346,14 +316,21 @@ await t('/letter 1分に11回目は429（/chat とは別カウンタ）', async 
   assert.equal(last.status, 429); assert.ok(last.headers.get('Retry-After'));
   assert.equal((await worker.fetch(chatReq({ messages: MSGS }, { ip: '20.10.0.1' }), envAI(fakeAI()))).status, 200); // /chat は別カウンタ
 });
-await t('/letter CHAT_MODEL を /chat と共用する(@で始まれば Workers AI、そうでなければ外部)', async () => {
+await t('/letter CHAT_MODEL を /chat と共用する(@で始まれば使い、そうでなければ既定を使う)', async () => {
   const ai = fakeAI({ out: { response: LTXT } });
-  await worker.fetch(letterReq(LBODY(), { ip: '20.11.0.1' }), envAI(ai, { CHAT_MODEL: '@cf/test/model' }));
-  assert.equal(ai.calls[0].model, '@cf/test/model');
-  calls.length = 0; ext = { mode: 'ok', text: LTXT };
-  await worker.fetch(letterReq(LBODY(), { ip: '20.11.0.2' }), envExt({ CHAT_MODEL: 'my-ext-model' }));
-  assert.equal(JSON.parse(calls[0].init.body).model, 'my-ext-model');
-  ext = { mode: 'ok', text: 'Nice! What do you like to eat?' };
+  await worker.fetch(letterReq(LBODY(), { ip: '20.11.0.1' }), envAI(ai, { CHAT_MODEL: '@cf/ibm-granite/granite-4.0-h-micro' }));
+  await worker.fetch(letterReq(LBODY(), { ip: '20.11.0.2' }), envAI(ai, { CHAT_MODEL: 'llama-3.3-70b-versatile' }));
+  assert.equal(ai.calls[0].model, '@cf/ibm-granite/granite-4.0-h-micro'); assert.equal(ai.calls[1].model, '@cf/google/gemma-4-26b-a4b-it');
+});
+await t('/chat Workers AI が返さないとき: 約12秒で見切って 502(いつまでも待たせない)', async () => {
+  const realST = globalThis.setTimeout; let waited = 0;
+  globalThis.setTimeout = (f, ms, ...a) => { waited = Math.max(waited, ms || 0); return realST(f, 1, ...a); };
+  try {
+    const hang = { run: () => new Promise(() => {}) }, n = calls.length;
+    const r = await worker.fetch(chatReq({ messages: MSGS }, { ip: '10.10.1.1' }), envAI(hang, envExt()));
+    assert.equal(r.status, 502); assert.equal(waited, 12000); assert.equal(calls.length, n);
+    assert.equal((await worker.fetch(letterReq(LBODY(), { ip: '20.8.9.1' }), envAI(hang, envExt()))).status, 502); assert.equal(calls.length, n);
+  } finally { globalThis.setTimeout = realST; }
 });
 
 // ================= 雑談タスク: 知らない人(role=stranger) =================

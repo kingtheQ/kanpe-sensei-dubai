@@ -384,6 +384,8 @@ body.spk-lulu #gsLulu .fr.on{animation:spkLulu 1.6s ease-in-out infinite}
 .ftbox .row.mic211row{margin-top:auto;padding-bottom:2px}
 .ftbox .row.mic211row .btn.sub,#panel .ftbox .row.mic211row>.btn.sub{flex:1 1 auto;min-height:64px;font-size:26px;font-weight:900;letter-spacing:.04em;padding:12px 18px;background:var(--hot);color:#fff;border:3px solid var(--brown);border-radius:14px;box-shadow:0 5px 0 var(--brown)}
 .ftbox .row.mic211row .btn.sub:active{transform:translateY(3px);box-shadow:0 2px 0 var(--brown)}
+/* 2026-12-25: AIが止まって話せないときの一言(日本語。先生の英語の一言と一緒に出す) */
+.ftoff1225{margin:auto 0;font-size:18px;font-weight:800;line-height:1.5;color:#2b2a33;background:var(--paper);border:3px solid var(--brown);border-radius:12px;padding:14px 16px;box-shadow:0 4px 0 var(--brown);text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 
 /* 声(タスク016): 同意の1枚・せっていの注記 */
 .vcons{background:var(--paper);color:var(--ink);border:3px solid var(--brown);border-radius:10px;padding:12px 14px;flex:1;min-height:0;overflow:auto;font-size:15px;line-height:1.55;font-weight:700}
@@ -845,7 +847,7 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100p
     <button id="phoOk" class="btn sub" type="button" hidden style="min-height:44px;font-size:14px">これで OK（にんしきの まちがい）</button>
     <button id="phoSkip" class="btn sub" type="button" hidden style="min-height:40px;font-size:13px">うまく いかない ときは つぎへ ›</button>
   </div>
-  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザが文字にします（ChromeはGoogle、SafariはAppleへ送られます）。店員やルルの台詞、AIの返事、友だちの手紙の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare。使えないときはGroq）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p></div>
+  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。宣言の声も、Microsoftにつながらないときは同じです。店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p></div>
 </div>
 
 <script>
@@ -5960,7 +5962,7 @@ function worldAt(k){try{var k0=k;try{if(!window.__CHK&&typeof TRIP!=='undefined'
    声の行き先: ブラウザの音声認識(いつも) / Azure(同意した人の、旅の始めの宣言・窓口の読み返し・旅の終わりの宣言だけ)。
    キーはゲームに置かない。中継(relay/)が10分だけ使えるトークンを渡す。中継の URL が空なら Azure は使わない。
    build.py が "https://kanpe-speech-relay.jungood1219.workers.dev" の中身を tour-src/relay-url.txt から差しこむ(中継のURLは、そこ1か所だけ)。 */
-var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=3;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
+var VOICEKEY='kanpe-voice-v1',VREF='decl-v1',VCALC=2,CONSENT_VER=4;   /* VCALC: 4つの数字の意味の版。1=016の仮の式(正確さ×0.6＋流れ×0.2＋言い切り度[単語の一致率]×0.2)／2=Azure の値そのまま(タスク024)。印のない古い記録は1として扱う */
 var RELAY_URL="https://kanpe-speech-relay.jungood1219.workers.dev";
 var SDK_URL='https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.45.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
 var SDK_SRI='sha384-RrysmqdtkBJHdL3yBqslKJR4EMsU7hA1rz+HpC9qMY001mmfKeRcKisr+NyuyI6H';
@@ -5975,8 +5977,9 @@ function vLoad(){
  return v}
 function vSave(v){try{localStorage.setItem(VOICEKEY,JSON.stringify(v))}catch(e){}}
 function voiceRelayOn(){return /^https:\/\//.test(RELAY_URL)}
-/* 同意の版(ver): 1=冒頭と終わりの宣言の2回／2=宣言2回＋窓口の読み返し(タスク024)／3=声と文字の行き先を全部書いた文(2026-12-24 キング)。
-   3より前の答えは「まだ聞いていない」と同じ扱い(null)。前の答えは違う説明への答えなので、答えた人にも新しい文を1回だけ出す。聞き直すまで Microsoft へは送らない */
+/* 同意の版(ver): 1=冒頭と終わりの宣言の2回／2=宣言2回＋窓口の読み返し(タスク024)／3=声と文字の行き先を全部書いた文(2026-12-24 キング)／4=足りなかった送り先・年齢・合成の声を足した文(2026-12-25 キング「この文で決まり」)。
+   4より前の答えは「まだ聞いていない」と同じ扱い(null)。前の答えは違う説明への答えなので、答えた人にも新しい文を1回だけ出す。聞き直すまで Microsoft へは送らない。
+   3に答えた人には、変わった所だけの1枚(voiceDiff1225)。1と2に答えた人は3の文を見ていないので、全文の1枚 */
 function voiceConsent(){var c=vLoad().consent;if(!c||(c.ver||1)<CONSENT_VER)return null;return c.az}
 /* 前の文に答えたことがあって、新しい文をまだ見ていない人(ページを開いたときに1回だけ出す) */
 function voiceOldAnswer(){var c=vLoad().consent;return !!c&&(c.ver||1)<CONSENT_VER}
@@ -6143,24 +6146,31 @@ function micStop1224(){
   return g(c).then(function(st){if(micOff1224()){micEnd1224(st);throw no()}MICSTR1224.push(st);if(MICSTR1224.length>8)MICSTR1224.shift();return st})};
  md.__g1224=1}catch(e){}})();
 
-/* ---- 同意の1枚(ゲーム内の紙。画面いっぱい)。文はキングが全文を確認したもの(2026-12-25「同意文v2をWeb版のmainに入れてください」)。
-   正本: docs/pm/deliverables/consent1224-report-v1.md。ここだけ日本語(013 3-4)。
+/* ---- 同意の1枚(ゲーム内の紙。画面いっぱい)。文はキングが全文を確認したもの(2026-12-25 13:25「この文で決まり」=v3)。
+   正本: docs/pm/deliverables/consent1225-report-v1.md。ここだけ日本語(013 3-4)。
    o.end=旅の終わり: 2(宣言の声)だけ聞く。ただし「こえを ださない モード」の人には1から聞く。o.host=紙を置く所(なければ場面の下の枠) ---- */
-function recogName1224(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Safari\//.test(u)&&!/Chrome|Chromium|Android|Edg/.test(u))?'Apple':'Google'}   /* 音声認識の送り先は、Chrome は Google・Safari は Apple */
+/* ふだんの発音の行き先: Chrome は Google と書く。ほかのブラウザは会社によって違い、端末の中だけで済むこともあるので、名前を決めつけない(2026-12-25 キング) */
+function isChrome1225(){var u=navigator.userAgent||'';return /Chrom(e|ium)\//.test(u)&&!/Edg|OPR\/|SamsungBrowser|YaBrowser|Vivaldi|DuckDuckGo|; wv\)/.test(u)}
 var CONSENT1224={h:'発音をチェックしてみよう！',lead:'はじめに発音を聞かせてね。旅のおわりに、どれだけ言えるようになったかを並べて見られるよ。',
- v:['声の行き先',['ふだんの発音：文字にするために、Googleへ送ります。','旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります。送るかどうかは下で選べます。','水晶の録音：このスマホの中だけに置きます。']],
- t:['文字の行き先',['店員やルルの台詞、AIの返事、友だちの手紙：声を作るために、Microsoftへ送ります。','カフェの自由な会話：話したことを文字にして、AIへ送ります。会話の相手もAIです。','友だちの手紙：AIが書きます。遊んだ記録の数と、つまずいた英文を2つまで送ります。']],
+ age:'13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んで、いいと言われてから えらんでね。',
+ other:'ふだんの発音：文字にするために、お使いのブラウザの会社が処理します。声がその会社へ送られることがあります。',
+ v:['声の行き先',['ふだんの発音：文字にするために、Googleへ送ります。','旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります。送るかどうかは下で選べます。Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。','水晶の録音：このスマホの中だけに置きます。']],
+ t:['文字の行き先',['店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文：声を作るために、Microsoftへ送ります。','カフェ・英語スクール・街角の自由な会話：話したことを文字にして、AI（Cloudflare）へ送ります。会話の相手もAIです。','友だちの手紙：AIが書きます。遊んだ記録の数と、つまずいた英文を2つまで送ります。']],
+ syn:'店員やルル、話し相手の声は、合成した声です。',
  s:'「こえを ださない モード」では、マイクの声はどこへも送りません。台詞と手紙の文字は送ります。',
  q1:'遊び方をえらんでね',a1:['声を使って遊ぶ','こえを ださない モード'],q2:'宣言の声を、Microsoftへ送りますか？',a2:['送ってOK','送らない'],
- n2:'送らないときは、ふだんの発音と同じGoogleが聞き取ります。',last:'あとから、せっていで変えられます。'};
+ n2:'送らないときは、ふだんの発音と同じやり方で聞き取ります。',last:'あとから、せっていで変えられます。'};
+/* すでに v2 の文に答えた人へ1回だけ出す、変わった所だけの1枚 */
+var DIFF1225={h:'声と文字の行き先を、書き足しました',lead:'送る会社は、前と同じです。足りなかった所だけ、お知らせします。',
+ li:['宣言の声：「送ってOK」でも、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。','自由な会話：カフェだけでなく、英語スクールと街角の会話も、文字にしてAI（Cloudflare）へ送ります。会話の相手もAIです。','会話で直した英文：声を作るために、Microsoftへ送ります。',CONSENT1224.syn,'年齢：13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んでね。'],
+ now:'今の選択：',sil:'こえを ださない モード',on:'声を使って遊ぶ',az:' ／ 宣言の声は、Microsoftへ送る',no:' ／ 宣言の声は、Microsoftへ送らない',a:['このまま つづける','えらびなおす']};
 function consentCard(done,o){
  o=o||{};if(!o.host){clearPanel();G.phase='consent'}
- var C=CONSENT1224,rn=recogName1224(),used=false,full=!o.end||PREF.silent;
- function tx(s){return s.replace('Google',rn)}
+ var C=CONSENT1224,used=false,full=!o.end||PREF.silent;
  var sh=el('div','cs1224'),card=el('div','vcons');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',C.h);card.tabIndex=-1;sh.appendChild(card);
- card.appendChild(el('div','vh',C.h));card.appendChild(el('p','',C.lead));
- [C.v,C.t].forEach(function(g){card.appendChild(el('div','csh','【'+g[0]+'】'));var u=el('ul','');g[1].forEach(function(x){u.appendChild(el('li','',tx(x)))});card.appendChild(u)});
- card.appendChild(el('p','',C.s));
+ card.appendChild(el('div','vh',C.h));card.appendChild(el('p','',C.lead));card.appendChild(el('p','',C.age));
+ [C.v,C.t].forEach(function(g){card.appendChild(el('div','csh','【'+g[0]+'】'));var u=el('ul','');g[1].forEach(function(x,i){u.appendChild(el('li','',g===C.v&&i===0&&!isChrome1225()?C.other:x))});card.appendChild(u)});
+ card.appendChild(el('p','',C.syn));card.appendChild(el('p','',C.s));
  function ask(n,q,a,fn){
   var box=el('div','csq');box.appendChild(el('div','csh',(full?n+'. ':'')+q));
   var row=el('div','csr'),bs=a.map(function(t,i){var b=el('button','btn sub',t);b.type='button';b.setAttribute('aria-pressed','false');
@@ -6172,7 +6182,7 @@ function consentCard(done,o){
   voiceSetConsent(az);if(o.host)sh.remove();done()}
  var last=el('p','cslast',C.last),b2=null;card.appendChild(last);
  function two(sil){
-  if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',tx(C.n2)));
+  if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',C.n2));
   if(full)try{b2.scrollIntoView({block:'end'});b2.querySelector('button').focus({preventScroll:true})}catch(e){}}
  if(full)ask(1,C.q1,C.a1,function(i){if(i===1)fin(true,false);else two(false)});   /* こえを ださない: マイクを使わないので2は聞かない(送らないで残す) */
  else two(null);
@@ -6180,13 +6190,23 @@ function consentCard(done,o){
 /* すでに答えた人へ: ページを開いたとき、旅の続き(朝の1枚など)より先に1回だけ。旅の記録にはさわらない */
 function voiceNotice1224(go){
  if(window.__CHK||!voiceRelayOn()||!voiceOldAnswer()){go();return}
- consentCard(go,{host:document.body})}
+ if(vLoad().consent.ver===3)voiceDiff1225(go);else consentCard(go,{host:document.body})}
+/* 変わった所だけの1枚。「このまま」=前の答えをそのまま新しい版で残す。「えらびなおす」=全文の1枚へ(答えるまでは何も書きかえない) */
+function voiceDiff1225(go){
+ var D=DIFF1225,az=vLoad().consent.az,used=false,sh=el('div','cs1224'),card=el('div','vcons');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',D.h);card.tabIndex=-1;sh.appendChild(card);
+ card.appendChild(el('div','vh',D.h));card.appendChild(el('p','',D.lead));
+ var u=el('ul','');D.li.forEach(function(x){u.appendChild(el('li','',x))});card.appendChild(u);
+ var q=el('div','csq'),r=el('div','csr');q.appendChild(el('div','csh',D.now+(PREF.silent?D.sil:D.on+(az?D.az:D.no))));
+ D.a.forEach(function(t,i){var b=el('button','btn sub',t);b.type='button';b.addEventListener('click',function(){
+  if(used)return;used=true;sh.remove();if(i===0){voiceSetConsent(az);go()}else consentCard(go,{host:document.body})});r.appendChild(b)});
+ q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));
+ document.body.appendChild(sh);try{card.focus({preventScroll:true})}catch(e){}}
 try{(function(){var en=TRIP.enter;TRIP.enter=function(cb,page){voiceNotice1224(function(){en.call(TRIP,cb,page)})}})()}catch(e){}
 
 /* ---- はじめて自由な会話をする前の一言(AIの相手だと知らせる)。「はなす」を選んだら、次からは出さない ---- */
 function aiNoteDue1224(){return voiceRelayOn()&&!vLoad().ai}
 function aiNote1224(yes,no){
- clearPanel();var used=false,card=el('div','vcons');card.appendChild(el('p','','ここから先の相手はAIです。話したことは文字にしてAIへ送り、返事の声はMicrosoftのサービスが作ります。名前や住所は話さないでね。'));panel.appendChild(card);
+ clearPanel();var used=false,card=el('div','vcons');card.appendChild(el('p','','ここから先の相手はAIです。話したことは文字にしてAIへ送り、返事と、直した英文の声はMicrosoftのサービスが作ります。名前や住所は話さないでね。'));panel.appendChild(card);
  var row=el('div','row cuerow');
  [['はなす',function(){var v=vLoad();v.ai=Date.now();vSave(v);yes()}],['やめておく',no]].forEach(function(x){var b=el('button','btn sub',x[0]);b.type='button';b.addEventListener('click',function(){if(used)return;used=true;clearPanel();x[1]()});row.appendChild(b)});
  panel.appendChild(row)}
@@ -6196,7 +6216,7 @@ function voiceSetSection(b){
  var s=sSec('こえの おくりさき');
  if(voiceRelayOn()){
   var r=el('div','stg'),tx=el('div','tx');tx.appendChild(el('div','tt','声をMicrosoftに送る'));
-  tx.appendChild(el('div','dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときは、ふだんの発音と同じ'+recogName1224()+'が聞き取ります'));
+  tx.appendChild(el('div','dd','旅のはじめと終わりの宣言だけ、発音を調べるために送ります。オフのときと、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります'));
   var tg=el('button','tgl');tg.type='button';tg.setAttribute('aria-label','声をMicrosoftに送る');tg.setAttribute('aria-pressed',voiceConsent()===true?'true':'false');
   tg.addEventListener('click',function(){var nv=voiceConsent()!==true;voiceSetConsent(nv);tg.setAttribute('aria-pressed',nv?'true':'false')});
   r.appendChild(tx);r.appendChild(tg);s.appendChild(r)}
@@ -7296,7 +7316,7 @@ function shopRescue(){
    ・聞き取り=ブラウザ標準の SpeechRecognition(en-US。既存エンジンの作法)。先生の読み上げ=既存の say()。返事=中継(relay/worker.js)の POST /chat。キーはゲームに置かない。
    ・自由会話中は、カンペを出さない・発音の数値判定(Azure評価)を使わない・日本語を出さない・数字や時間の文字を出さない。残り時間はカップのコーヒーが減る絵(art.js の artCup)だけ。
    ・新しい保存キーは作らない。会話の履歴・残り時間はこの中(メモリ)だけ。場面を出たら全部消える。
-   ・/chat が未設定・失敗のとき、聞き取れない・無音が続くときは、エラーを出さず、先生の穏やかな締めの台詞で終える。
+   ・/chat が未設定・失敗のときは「今は話せない」と先生が伝えて元の場面へ戻る(2026-12-25)。聞き取れない・無音が続くときは、先生の穏やかな締めの台詞で終える。どちらもエラーは出さない。
    タスク079(キングの実機フィードバック。カフェ=予行練習の場に限った設計変更):
    ・聞き取りは continuous=true。final を蓄積し、セッションが切れても(話し終わっていなければ)自動で再開する。送るのは「最後の発話から約2.8秒の沈黙」か「🎤タップ=言い終わり」のときだけ。言いかけの文は履歴に入れない。
    ・/chat の応答 {reply, fix}。fix(直した1文)があるときは会話を進めず、先生がお手本として読み上げ→本人が言い直す(ゆるい一致でOK・2回合わなければ先生がもう一度お手本を言って進む)。fix がない/旧形式の応答は今までどおり。
@@ -7313,7 +7333,6 @@ var FT=(function(){
         'Oh, the cup is empty now. That was a lot of fun. Thank you for the nice talk. See you again!'],
   bye:'Bye-bye! It was so nice talking with you. See you again!',
   soft:'Oh, it is a little hard to hear today. Thank you for the nice talk. See you again!',
-  busy:'Oh, the café is getting busy now. Thank you for the nice talk. See you again!',
   reask:['Sorry, I did not catch that. Could you say it once more?','One more time, please. A little slowly is fine.','Hmm, I missed that. What did you say?',
          'Sorry, the café is a bit noisy. Can you say that again?','I did not hear you well. Please try again.','Pardon me? Say it one more time, please.',
          'Oh, I lost you for a moment. Could you repeat that?','Sorry, say that again for me? Take your time.'],
@@ -7331,12 +7350,20 @@ var FT=(function(){
   openSt:["So, where are you from?","Are you enjoying your trip?","What brings you here today?","Is this your first time in this city?","How do you like it here so far?"],
   timeSt:['Oh, I have to go now. It was really nice talking to you!','Oh, look at the time! I should go. Enjoy your trip!'],
   softSt:'Oh, it is a little noisy here. It was nice to meet you!',
-  byeSt:'Bye! Nice talking to you. Enjoy your trip!'};
+  byeSt:'Bye! Nice talking to you. Enjoy your trip!',
+  /* 2026-12-25(キング「予備AIは外す。CloudflareのAIが止まったときは、自由な会話は『今は話せない』形で戻る」): AIが返事を作れないとき。off=まだ話していない / offMid=話の途中。…St=知らない人 */
+  off:"Sorry, I can't chat right now. Let's talk again later!",
+  offMid:'Sorry, I have to stop here for now. It was fun talking with you!',
+  offSt:"Oh, sorry, I can't talk right now. Have a nice day!",
+  offMidSt:'Sorry, I have to go now. It was nice talking to you!',
+  offJa:'今は 話せないみたい。また あとで 話しかけてね。'};
  var BYE=/\b(good\s?bye|bye|see you|see ya|i have to go|i must go|i should go|gotta go|i have to leave|talk to you later)\b/i;
- var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0};
+ var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0,downMs:60000};
+ var downAt=0;   /* AIが返事を作れなかった時刻。そのあと1分は中継を呼ばず、すぐ「今は話せない」と伝える(待たせない・何度も呼ばない)。端末には残さない */
+ self.down=function(){return !chatUrl()||navigator.onLine===false||(downAt>0&&self.clock()-downAt<self.downMs&&self.clock()>=downAt)};
  self.clock=function(){return Date.now()};   /* 時計はここ1か所(テストは偽の時計に差し替える) */
  function chatUrl(){return (typeof RELAY_URL==='string'&&/^https:\/\//.test(RELAY_URL))?RELAY_URL.replace(/\/+$/,'')+'/chat':''}
- function noteDue(){return !!chatUrl()&&aiNoteDue1224()}   /* 2026-12-24: はじめて自由な会話をする前に1回だけ、相手がAIだと知らせる(voice.js) */
+ function noteDue(){return !self.down()&&aiNoteDue1224()}   /* 2026-12-24: はじめて自由な会話をする前に1回だけ、相手がAIだと知らせる(voice.js) */
  function canTalk(){return !!SR&&!PREF.silent}
  self.want=function(S){return !!(S&&S.d&&S.d.freetalk&&canTalk())};
  /* カップの残り(1→0)。自由会話の最中だけ数を返す(それ以外は null=カップを描かない) */
@@ -7394,10 +7421,11 @@ var FT=(function(){
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0};
   me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);
+  if(self.down()){closeOff();return}
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(fresh(L.open242),function(){later((window.gap213?gap213('mic',200):200),listen)})};
  /* 知らない人とのフリートーク(stalk.js が地元のカフェの5回目から呼ぶ)。3分・8往復まで(o.ms / o.turns)。始まりの相手の一言(o.first)は決まった台詞。
-    終わったら back へ。中継に送るのは role=stranger と都市の名前だけ(中継が相手の役を表から決める。プレイヤーの言葉は会話としてだけ扱う=中継の決まり11) */
+    終わったら back(結果) へ(結果={failed:AIが止まって終わった, ai:AIの返事の数})。中継に送るのは role=stranger と都市の名前だけ(中継が相手の役を表から決める。プレイヤーの言葉は会話としてだけ扱う=中継の決まり11) */
  self.startStranger=function(o,back){
   var S=G.scene;if(!self.want(S)){if(back)back();return}
   if(noteDue()){aiNote1224(gd(function(){self.startStranger(o,back)}),gd(function(){if(back)back();else finishScene()}));return}
@@ -7405,17 +7433,19 @@ var FT=(function(){
   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0,role:'stranger',lim:Math.min(LIMIT,(o&&o.ms)||180000),maxT:Math.min(MAXTURN,(o&&o.turns)||8)};
   me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);
+  if(self.down()){closeOff();return}
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(((o&&o.first)?o.first+' ':'')+fresh(L.openSt),function(){later((window.gap213?gap213('mic',200):200),listen)})};
  self.state=function(){return st?{role:st.role||'teacher',lim:st.lim||LIMIT,maxT:st.maxT||MAXTURN,turns:st.turns}:null};
- /* タスク242: 中継 /chat が使えない・失敗したときの予備の返事(先生がうなずいて、別の軽い話題を出す)。毎回ちがう文を選ぶ。
-    これまでは中継が使えないと「Oh, the café is getting busy now…」の同じ締めで毎回すぐ終わっていた(キング「フリートークが毎回同じ短い会話で終わる」) */
- function localReply(){
-  var C=(typeof CAF242!=='undefined'&&CAF242.talk)?CAF242.talk(st.S):null,ack=C&&C.ack&&C.ack.length?C.ack:['I see.'],top=C&&C.top&&C.top.length?C.top:L.nudge;
-  return fresh(ack)+' '+fresh(top)}
- self.localReply=function(){return localReply()};
+ /* 2026-12-25: AIが返事を作れないとき(エラー・時間切れ・空・無料枠切れ・通信なし)は、「今は話せない」とやさしく伝えて、元の場面へ戻る。
+    タスク242 の予備の返事(決まった文で会話を続ける)はやめた: AIが聞いていないのに、聞いているように返してしまうため */
+ function closeOff(){
+  if(!alive()||st.closing)return;var mid=st.ai>0,s=st.role==='stranger';st.failed=1;
+  closeWith(s?(mid?L.offMidSt:L.offSt):(mid?L.offMid:L.off));
+  if(alive()){var n=el('div','ftoff1225',L.offJa);n.setAttribute('role','status');panel.appendChild(n)}}
  /* ---- 5分の自由会話 ---- */
  function go(){
+  if(self.down()){closeOff();return}
   st.on=1;st.t0=self.clock();ui();tick();
   teacherSays(L.open,function(){later((window.gap213?gap213('mic',200):200),listen)})}
  function ui(){
@@ -7512,10 +7542,10 @@ var FT=(function(){
  /* 返事を作る(中継の POST /chat)。失敗したら穏やかに締める。先生の考え中は吹き出しに「…」(🎤の脈打ちは止まっている) */
  function ask(){
   if(!alive())return;st.mode='think';var url=chatUrl();micOff();
-  if(!url||st.off){if(st.back){speakReply(localReply());return}closeWith(L.busy);return}   /* タスク242: メニューから入ったフリートークは、中継なしでも予備の返事で続く */
+  function failed(){downAt=self.clock();closeOff()}
+  if(!url||navigator.onLine===false){failed();return}
   clearInterval(G.typeTimer);setMsgInstant('…',whoNow());spSay=false;
   var my=++st.tok,ac=(typeof AbortController!=='undefined')?new AbortController():null;st.ac=ac;
-  function failed(){if(st.back){st.off=1;speakReply(localReply())}else closeWith(L.busy)}   /* タスク242: 一度失敗したら、この会話の間は予備の返事で続ける(毎回15秒待たせない) */
   later(CHATWAIT,function(){if(alive()&&st.tok===my&&st.mode==='think'){if(ac){try{ac.abort()}catch(e){}}failed()}});
   var h=st.hist.slice(-12).map(function(m){return {role:m.role,content:m.content}});
   var cx=(typeof CAF242!=='undefined'&&CAF242.ctx)?CAF242.ctx(st.S):{};   /* タスク242: 都市と先生の名前だけを送る(中継は表にある都市・英字の名前しか使わない)。プレイヤーの言葉は会話としてだけ扱う(中継の決まり11) */
@@ -7524,6 +7554,7 @@ var FT=(function(){
    .then(function(j){
     if(!alive()||st.tok!==my||st.closing)return;
     var rep=tidy(j&&j.reply);if(!rep)throw new Error('empty');
+    st.ai=(st.ai||0)+1;downAt=0;
     var fx=tidyFix(j&&j.fix,st.said);   /* 旧形式(fix なし)・fix が空・使えない fix は、今までどおりすぐ会話を進める */
     if(expired()){closeTime();return}
     if(fx)startRedo(fx,rep);else speakReply(rep)})
@@ -7583,9 +7614,10 @@ var FT=(function(){
  /* ---- 終わり方(どれも先生の穏やかな台詞のあと、場面が終わる) ---- */
  function closeWith(line){
   if(!alive()||st.closing)return;st.closing=1;st.redo=null;killRec();killNet();clearPanel();
-  teacherSays(line,function(){later(700,fin)},1)}
- function fin(){if(!alive())return;var s=st,bk=s.back;cleanup(s);spSay=false;
-  if(bk){bk();return}   /* タスク242: メニューから入ったときは、先生のメニューへ戻る */
+  var me=st;teacherSays(line,function(){later(700,function(){if(st===me)fin()})},1);
+  later(15000,function(){if(st===me)fin()})}   /* 2026-12-25: 声の合成も止まっていて読み終わりの合図が来なくても、必ず場面を進める */
+ function fin(){if(!alive())return;var s=st,bk=s.back,r={failed:s.failed?1:0,ai:s.ai||0};cleanup(s);spSay=false;if(s.failed)clearPanel();   /* 「今は話せない」の一言を、場面を出たあとに残さない */
+  if(bk){bk(r);return}   /* タスク242: メニューから入ったときは、先生のメニューへ戻る */
   finishScene()}
  function byeFlow(){if(!alive()||st.closing||!st.on)return;st.hist.length=0;closeWith(st.role==='stranger'?L.byeSt:st.back?L.bye242:L.bye)}
  /* 場面を出る ✕ ボタン: 自由会話の最中は、先生が「バイバイ」に返してから出る。誘いの最中・締めの最中は、いつもどおりすぐ出る */
@@ -8881,10 +8913,14 @@ ART.rsanta={bg:'rovaniemi-santa-office-v4.png',mode:'wide',cast:'room',walkH:264
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
    dsouq=スークの広場(昼): doh_city_s1/s2/s3 は店の会話だが「店先の広場」として広場の絵で統一(PM判断)。屋台の日よけ布(0.8秒・(0,452)・1536×176)と空の小鳥(0.4秒・(0,36)・1536×120。その場の羽ばたきだけ)。ルル x=660・キング x=770・足もと y=836 */
-ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:12},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth',c_young:'t2-man-thobe-front'},npcZ:{c_young:1.3},npcP:{c_man:{sit:1},c_cloth:{x:1010}},
+ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:12},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth',c_young:'t2-man-thobe-front'},npcZ:{c_young:1.3,c_man:1.8},npcP:{c_man:{sit:1,by:856},c_cloth:{x:1010}},
+ pairV:{doh_city_t2:{lulu:480,king:640},doh_city_t3:{king:680}},
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
 ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:12},fx:'',npcS:{c_spice:'n131-doh-spice',c_souv:'t2-man-thobe-front'},npcZ:{c_souv:1.3},npcP:{c_souv:{x:1005}},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
+/* 2026-12-25(キング実機「ベンチの人と会話しているようにみえにくい」): pairV={場面: ふたりの立ち位置}。この路地のほかの場面の置き場は変えない。
+   t2: ベンチと人は動かさず、ふたりを相手の近くへ。足もとの線はほかの場面と同じ856(同じ背景の床の線は1本。test_size252)。人の大きさは 2.6倍→2.34倍(頭はキングの0.9倍。座る人が立つキングより高くならない)。
+   t3: ルルがいないので、キングを相手の近くへ */
 /* ドーハの残り23場面+ハブ2つの実画(タスク133): PM素材ライブラリの描き直し絵(1536×960・人なし・文字は看板だけ)。結びは doha 側 artIdFor だけ(ナイロビ側には入れない)。
    人物は dalley/dsouq と同じ mode:'wide'(前向きのキング124px・頭70px。相手の頭pxはキング×1.0〜1.1: 絵の相手は74px、ドット絵の相手は頭6行×px:12=72px)。右から歩いて入り(dir:-1)、ルル(左)・キング(右)の順で止まる。
    base=足もとの高さは、背景ごとに床の範囲(奥の壁・カウンター・ベルトの下端)を測り、足もとの列に床のタイル目しかないことを画素で確かめて決めた。カウンターの向こうの係員は clip=カウンター天板の高さで切り、頭と肩だけ見せる。
@@ -9517,6 +9553,7 @@ function ARTframe(S,A0,dt){
  var id=(!A0&&S&&OUT.hero==='blue'&&OUT.lulu==='plain'&&typeof artIdFor==='function')?artIdFor(S):null,cf=id&&ART[id];
  try{var b221=document.body;var on221=(id==='sage'||id==='dream');if(b221&&b221.classList.contains('sage221')!==on221)b221.classList.toggle('sage221',on221);if(b221&&b221.classList.contains('dream221')!==(id==='dream'))b221.classList.toggle('dream221',id==='dream')}catch(e){}   /* タスク221: 賢者の広間は背景を少し縮める(window.css) */
  if(!cf||ARTFAIL[id]){artShow(0);return false}
+ var pv=cf.pairV&&S&&cf.pairV[S.vid];if(pv)cf=Object.assign({},cf,pv);   /* 場面ごとのふたりの立ち位置(pairV) */
  var room=cf.mode==='room',m=cf.mode,bg=artImg(cf.bg),im={};
  var cast=cf.cast||(cf.big2?'room':m),big=room||cast==='room';   /* タスク138: cast='room' = 背景はワイドのまま、ふたりだけ室内の大きさの絵(room-*) */
  var names=['king-idle','lulu-idle','king-walk-a','king-walk-b','lulu-walk-a','lulu-walk-b','lulu-walk-c'],ok=artOKimg(bg);
@@ -10485,13 +10522,15 @@ setTimeout(function(){try{if(typeof G!=='undefined'&&G.view==='map')FR.onMap()}c
    生成は事前生成が本命: A の host 国のページか C のページを開いた(地図を見た)ときに、裏で中継の POST /letter へ頼み、保存する。間に合わないときは、ホテルに入った時点の地図でまた頼む。
    受け取り: ホテルの場所に入るときの割りこみ(EVSLOTS/evGate の lt スロット)で、フロントの1行の場面 → 手紙の画面。生成が無い・失敗した入場では何も起きない。
    保存: localStorage 'kanpe-letters-v1' = {gen:{A:1}, try:{A:n}, list:[{c, at, text, read, ts, fb?}]}。
-     gen=生成は1回だけ(印がついたら二度と頼まない。保存した本文が正本) / try=失敗した回数(通算。3回で代替) / at=渡した時刻(0=まだ) / ts=保存した時刻 / read=読んだ(1) / fb=内部フラグ(代替の一言。画面は同じ)。
+     gen=生成は1回だけ(印がついたら二度と頼まない。保存した本文が正本) / try=失敗した回数(通算。何回失敗しても作らずに次の機会へ回す) / at=渡した時刻(0=まだ) / ts=保存した時刻 / read=読んだ(1) / fb=内部フラグ(代替の一言。画面は同じ)。
    材料: 性格(persona)＋国の事実1〜2件＋行動ダイジェスト(met・read・fu、seen の国ごとの大づかみな数、weak の英語文を最大2件)。日本語・個人情報・音声データは送らない。
-   失敗(オフライン・中継なし・通信エラー・日本語混じり・形が悪い)は、gen に印を付けず try を1つ増やす。エラーは出さず、ゲームは止めない。
-   通算3回失敗した友達は、その友達の CHAT の afterE(無ければ bye)を短い手紙として保存し、同じ形で届ける(fb:1)。事実が1つも無い町も、この代替で届ける。
+   失敗(オフライン・中継なし・通信エラー・無料枠切れ・日本語混じり・形が悪い)は、gen にも list にも何も入れず try を1つ増やすだけ。エラーは出さず、ゲームは止めない。
+   2026-12-25(キング「友だちの手紙は作らずに次回へ回してください」): 何回失敗しても代わりの文は届けない。次に地図を見たとき(前の失敗から10分以上)・次にページを開いたときに、また頼む。
+     その国を出たあとに作れたとき(一度失敗した友達だけ)は、ホテルではなく手紙入れに未読で入れる。
+   事実が1つも無い町だけは、AIに頼まず、その友達の CHAT の afterE(無ければ bye)を短い手紙として届ける(fb:1)。
    読み返し: スマホ(chat.js)の「手紙入れ」。未読は 📱 のバッジに足す。🔊 で友達の声(話者ID fr_<国コード>)。
    チェックモード(?check=1)の保存は check_shim.js が chk1: へ分ける(通常のセーブは触らない)。 */
-var LTD={"route":["doh","rvn","ath","rom","zur","fra","lon","lis","nyc","hon","syd","sin","bkk","hnd"],"city":{"doh":"Doha","rvn":"Rovaniemi","ath":"Athens","rom":"Rome","zur":"Zurich","fra":"Frankfurt","lon":"London","lis":"Lisbon","nyc":"New York","hon":"Honolulu","syd":"Sydney","sin":"Singapore","bkk":"Bangkok","hnd":"Haneda"},"persona":{"doh":"Warm and generous. Loves making hot karak tea and inviting friends to get warm. Calls people 'my friend'. Signature line, to say once: \"Come, my friend, the karak is always hot!\"","rvn":"Gentle and hopeful. Loves lighting little lanterns and making wishes. Cares about friends in a crowd. Signature line, to say once: \"Hold your wish gently, and the lantern will carry it.\"","ath":"Jolly and food-loving. Loves sharing little plates and says 'Opa!'. Gives friendly practical tips. Signature line, to say once: \"In Greece, nobody eats alone. Opa!\"","rom":"Sweet and upbeat. Loves gelato by the lake and picking flavors. Says 'Ciao' and 'Bellissimo'. Signature line, to say once: \"One scoop is never enough, my friend!\"","zur":"Calm and cozy. Loves hot chocolate and long talks. Saves seats for friends and gives careful tips. Signature line, to say once: \"Sit down, relax, and let the hot chocolate do the talking.\"","fra":"Friendly and cheerful. Loves warm pretzels and polite manners. Likes to bring extra for friends. Signature line, to say once: \"A warm pretzel in one hand, and a friend in the other!\"","lon":"Easygoing and kind. Plays the guitar for people and says 'Brilliant!'. Always ready to help. Signature line, to say once: \"If you can hum it, you can sing it. Brilliant!\"","lis":"Sweet and kind. Loves little custard tarts in the park. Says 'Ola' and 'Obrigado'. Signature line, to say once: \"Everything is better with a warm tart and no hurry.\"","nyc":"Laid-back and cool. Plays the saxophone at sunset and loves to chill. Says 'Hey' a lot. Signature line, to say once: \"Slow down, my friend. The sunset is not going anywhere.\"","hon":"Calm and gentle. Teaches slow outdoor yoga and loves deep breaths. Says 'Aloha'. Signature line, to say once: \"Breathe in, breathe out, and the day gets softer.\"","syd":"Easygoing and playful. Loves making coffee hearts. Says \"G'day\" and 'No worries'. Signature line, to say once: \"Good on you, mate! The next coffee is on me!\"","sin":"Hearty and hospitable. Loves chicken rice and eating together. Always says 'Come hungry!'. Signature line, to say once: \"Come hungry, and we will do the rest!\"","bkk":"Kind and a little sentimental. Makes flower garlands and says goodbye with a big smile. Signature line, to say once: \"A garland is for luck, so wear it today and keep the luck with you.\"","nbo":"Bright and musical. Sings by the hotel pool at night and loves it when people sing along. Says 'Karibu' and 'Asante'. Signature line, to say once: \"Sing it once, and the song stays with you on every road.\""},"pages":{"doh":{"pg":"ath","key":"ahotel"},"rvn":{"pg":"rom","key":"mhotel"},"ath":{"pg":"zur","key":"zhotel"},"rom":{"pg":"fra","key":"fhotel"},"zur":{"pg":"lon","key":"uhotel"},"fra":{"pg":"lis","key":"lhotel"},"lon":{"pg":"nyc","key":"nyhotel"},"lis":{"pg":"hon","key":"hnhotel"},"nyc":{"pg":"syd","key":"shotel"},"hon":{"pg":"sin","key":"sghotel"},"syd":{"pg":"bkk","key":"khotel"},"sin":{"pg":null,"key":""},"bkk":{"pg":null,"key":""},"nbo":{"pg":null,"key":""}},"facts":{"rvn":["At Rovaniemi Airport there is a skylight, and a line that shows where the Arctic Circle is.","Rovaniemi Airport has an airport bus called Airport Express."],"ath":["In Greece, the EU entry system takes your face photo and fingerprints at the border. It took the place of the passport stamp in April 2026.","At Athens Airport, travelers take off their hats and sunglasses at passport control."],"rom":["At Rome Termini station, the platform number shows on the board a little before the train leaves.","Frecciarossa high-speed trains need a seat reservation, and Rome to Milan takes about three hours.","There is no direct train from Rome to Zurich. You change trains in Milan."],"zur":["In Zurich, you buy your ticket before you get on the tram.","A direct ICE train goes from Zurich to Frankfurt in about four hours."],"fra":["From Frankfurt, the ICE train goes to Brussels, and there you change to the Eurostar for London.","In Frankfurt, apple wine is served in a special jug called a Bembel.","Frankfurt has souvenir shops around the Romerberg square."],"lon":["In London, you can pay for the Tube by tapping a contactless card or a phone. You tap in and you tap out.","On the Tube escalators, people stand on the right."],"lis":["From Lisbon Airport, you can take the metro red line from Aeroporto station.","The Lisbon metro card can be recharged. You buy it from a machine at the station, one card for each person."],"nyc":["At JFK Airport, the official taxi to Manhattan has a flat fare. The tolls and the tip are extra.","A ride from someone who comes up to you at the airport is not allowed in New York. Take a taxi from the official line."],"hon":["A city bus called the W Line runs from Honolulu Airport to Waikiki.","The Waikiki Trolley is a sightseeing bus where you can get on and off. It does not go to the airport.","Honolulu's Skyline train has an airport station. It opened in October 2025.","In Hawaii, you declare plants, animals and farm products. The form is handed out on the plane."],"syd":["At Sydney Airport, SmartGate reads your passport at a kiosk first. Then the gate checks your face.","In Australia, you declare all food, plants and wood products when you arrive.","In Sydney, you can use an Opal card or a contactless card on the trains."],"sin":["The SG Arrival Card for Singapore is free. You fill it in online in the three days before you arrive.","You cannot bring chewing gum into Singapore, except special dental or medical gum.","At Changi Airport, every visitor can use the automatic immigration gates without signing up first."],"bkk":["Thailand's digital arrival card, called TDAC, is free. You can fill it in before you reach immigration.","At Suvarnabhumi Airport, the official taxi stand is between Gate 4 and Gate 7, and a machine gives you a number slip.","Suvarnabhumi Airport has an automated train that goes to the SAT-1 building."]},"seenLabel":{"nbo":"nairobi","doh":"doha","rvn":"rovaniemi","ath":"athens","rom":"rome","zur":"zurich","fra":"frankfurt","lon":"london","lis":"lisbon","nyc":"new_york","hnl":"honolulu","syd":"sydney","sin":"singapore","bkk":"bangkok","hnd":"haneda"},"max_try":3,"hotel":{"ath_ltfront":"ath_hotel1","rom_ltfront":"rom_hotel1","zur_ltfront":"zur_hotel1","fra_ltfront":"fra_hotel1","lon_ltfront":"lon_hotel1","lis_ltfront":"lis_hotel1","nyc_ltfront":"nyc_hotel1","hnl_ltfront":"hnl_hotel1","syd_ltfront":"syd_hotel1","sin_ltfront":"sin_hotel1","bkk_ltfront":"bkk_hotel1"}},LTKEY='kanpe-letters-v1';
+var LTD={"route":["doh","rvn","ath","rom","zur","fra","lon","lis","nyc","hon","syd","sin","bkk","hnd"],"city":{"doh":"Doha","rvn":"Rovaniemi","ath":"Athens","rom":"Rome","zur":"Zurich","fra":"Frankfurt","lon":"London","lis":"Lisbon","nyc":"New York","hon":"Honolulu","syd":"Sydney","sin":"Singapore","bkk":"Bangkok","hnd":"Haneda"},"persona":{"doh":"Warm and generous. Loves making hot karak tea and inviting friends to get warm. Calls people 'my friend'. Signature line, to say once: \"Come, my friend, the karak is always hot!\"","rvn":"Gentle and hopeful. Loves lighting little lanterns and making wishes. Cares about friends in a crowd. Signature line, to say once: \"Hold your wish gently, and the lantern will carry it.\"","ath":"Jolly and food-loving. Loves sharing little plates and says 'Opa!'. Gives friendly practical tips. Signature line, to say once: \"In Greece, nobody eats alone. Opa!\"","rom":"Sweet and upbeat. Loves gelato by the lake and picking flavors. Says 'Ciao' and 'Bellissimo'. Signature line, to say once: \"One scoop is never enough, my friend!\"","zur":"Calm and cozy. Loves hot chocolate and long talks. Saves seats for friends and gives careful tips. Signature line, to say once: \"Sit down, relax, and let the hot chocolate do the talking.\"","fra":"Friendly and cheerful. Loves warm pretzels and polite manners. Likes to bring extra for friends. Signature line, to say once: \"A warm pretzel in one hand, and a friend in the other!\"","lon":"Easygoing and kind. Plays the guitar for people and says 'Brilliant!'. Always ready to help. Signature line, to say once: \"If you can hum it, you can sing it. Brilliant!\"","lis":"Sweet and kind. Loves little custard tarts in the park. Says 'Ola' and 'Obrigado'. Signature line, to say once: \"Everything is better with a warm tart and no hurry.\"","nyc":"Laid-back and cool. Plays the saxophone at sunset and loves to chill. Says 'Hey' a lot. Signature line, to say once: \"Slow down, my friend. The sunset is not going anywhere.\"","hon":"Calm and gentle. Teaches slow outdoor yoga and loves deep breaths. Says 'Aloha'. Signature line, to say once: \"Breathe in, breathe out, and the day gets softer.\"","syd":"Easygoing and playful. Loves making coffee hearts. Says \"G'day\" and 'No worries'. Signature line, to say once: \"Good on you, mate! The next coffee is on me!\"","sin":"Hearty and hospitable. Loves chicken rice and eating together. Always says 'Come hungry!'. Signature line, to say once: \"Come hungry, and we will do the rest!\"","bkk":"Kind and a little sentimental. Makes flower garlands and says goodbye with a big smile. Signature line, to say once: \"A garland is for luck, so wear it today and keep the luck with you.\"","nbo":"Bright and musical. Sings by the hotel pool at night and loves it when people sing along. Says 'Karibu' and 'Asante'. Signature line, to say once: \"Sing it once, and the song stays with you on every road.\""},"pages":{"doh":{"pg":"ath","key":"ahotel"},"rvn":{"pg":"rom","key":"mhotel"},"ath":{"pg":"zur","key":"zhotel"},"rom":{"pg":"fra","key":"fhotel"},"zur":{"pg":"lon","key":"uhotel"},"fra":{"pg":"lis","key":"lhotel"},"lon":{"pg":"nyc","key":"nyhotel"},"lis":{"pg":"hon","key":"hnhotel"},"nyc":{"pg":"syd","key":"shotel"},"hon":{"pg":"sin","key":"sghotel"},"syd":{"pg":"bkk","key":"khotel"},"sin":{"pg":null,"key":""},"bkk":{"pg":null,"key":""},"nbo":{"pg":null,"key":""}},"facts":{"rvn":["At Rovaniemi Airport there is a skylight, and a line that shows where the Arctic Circle is.","Rovaniemi Airport has an airport bus called Airport Express."],"ath":["In Greece, the EU entry system takes your face photo and fingerprints at the border. It took the place of the passport stamp in April 2026.","At Athens Airport, travelers take off their hats and sunglasses at passport control."],"rom":["At Rome Termini station, the platform number shows on the board a little before the train leaves.","Frecciarossa high-speed trains need a seat reservation, and Rome to Milan takes about three hours.","There is no direct train from Rome to Zurich. You change trains in Milan."],"zur":["In Zurich, you buy your ticket before you get on the tram.","A direct ICE train goes from Zurich to Frankfurt in about four hours."],"fra":["From Frankfurt, the ICE train goes to Brussels, and there you change to the Eurostar for London.","In Frankfurt, apple wine is served in a special jug called a Bembel.","Frankfurt has souvenir shops around the Romerberg square."],"lon":["In London, you can pay for the Tube by tapping a contactless card or a phone. You tap in and you tap out.","On the Tube escalators, people stand on the right."],"lis":["From Lisbon Airport, you can take the metro red line from Aeroporto station.","The Lisbon metro card can be recharged. You buy it from a machine at the station, one card for each person."],"nyc":["At JFK Airport, the official taxi to Manhattan has a flat fare. The tolls and the tip are extra.","A ride from someone who comes up to you at the airport is not allowed in New York. Take a taxi from the official line."],"hon":["A city bus called the W Line runs from Honolulu Airport to Waikiki.","The Waikiki Trolley is a sightseeing bus where you can get on and off. It does not go to the airport.","Honolulu's Skyline train has an airport station. It opened in October 2025.","In Hawaii, you declare plants, animals and farm products. The form is handed out on the plane."],"syd":["At Sydney Airport, SmartGate reads your passport at a kiosk first. Then the gate checks your face.","In Australia, you declare all food, plants and wood products when you arrive.","In Sydney, you can use an Opal card or a contactless card on the trains."],"sin":["The SG Arrival Card for Singapore is free. You fill it in online in the three days before you arrive.","You cannot bring chewing gum into Singapore, except special dental or medical gum.","At Changi Airport, every visitor can use the automatic immigration gates without signing up first."],"bkk":["Thailand's digital arrival card, called TDAC, is free. You can fill it in before you reach immigration.","At Suvarnabhumi Airport, the official taxi stand is between Gate 4 and Gate 7, and a machine gives you a number slip.","Suvarnabhumi Airport has an automated train that goes to the SAT-1 building."]},"seenLabel":{"nbo":"nairobi","doh":"doha","rvn":"rovaniemi","ath":"athens","rom":"rome","zur":"zurich","fra":"frankfurt","lon":"london","lis":"lisbon","nyc":"new_york","hnl":"honolulu","syd":"sydney","sin":"singapore","bkk":"bangkok","hnd":"haneda"},"hotel":{"ath_ltfront":"ath_hotel1","rom_ltfront":"rom_hotel1","zur_ltfront":"zur_hotel1","fra_ltfront":"fra_hotel1","lon_ltfront":"lon_hotel1","lis_ltfront":"lis_hotel1","nyc_ltfront":"nyc_hotel1","hnl_ltfront":"hnl_hotel1","syd_ltfront":"syd_hotel1","sin_ltfront":"sin_hotel1","bkk_ltfront":"bkk_hotel1"}},LTKEY='kanpe-letters-v1';
 var LT=window.LT={busy:{},tried:{}};
 function ltLoad(){
  var o={gen:{},try:{},list:[]};
@@ -10531,29 +10570,30 @@ function ltAdd(c,text,fb){
  LTS.list.push(r);LTS.gen[c]=1;ltSave()}
 function ltFallback(c){var f=FRD.f[c]||{},t=String(f.afterE||f.bye||'').trim();if(t)ltAdd(c,t,1)}
 function ltFail(c){
- LTS.try[c]=(LTS.try[c]||0)+1;
- if(LTS.try[c]>=LTD.max_try)ltFallback(c);
- ltSave()}
-function ltGen(c){
- if(LT.busy[c]||LTS.gen[c])return;LT.busy[c]=1;LT.tried[c]=1;
+ LTS.try[c]=Math.min(999,(LTS.try[c]||0)+1);ltSave()}
+/* その国を出たあとに作れた手紙: 手紙入れに未読で入れる(ホテルの場面はもう来ないため) */
+function ltMail(c){var r=ltRec(c);if(!r||r.at)return;r.at=Date.now();ltSave();try{if(window.FR&&FR.btn&&!window.__CHK)FR.btn(1)}catch(e){}}
+LT.waitMs=600000;   /* 失敗したあと、同じページで次に頼むまでの間(10分)。何度も呼び続けない */
+function ltGen(c,late){
+ if(LT.busy[c]||LTS.gen[c])return;LT.busy[c]=1;LT.tried[c]=Date.now();
  function end(){LT.busy[c]=0}
  if(!(LTD.facts[c]||[]).length){ltFallback(c);end();return}   /* 事実が1つも無い町: 作らずに、友達の一言で届ける */
  var url=ltUrl();
- if(!url||navigator.onLine===false){ltFail(c);end();return}
+ if(!url||navigator.onLine===false){LT.tried[c]=0;ltFail(c);end();return}   /* 頼んでいないので、つながったら次に地図を見たときすぐ頼む */
  var ac=window.AbortController?new AbortController():null,to=setTimeout(function(){try{if(ac)ac.abort()}catch(e){}},14000),body;
  try{body=ltBody(c)}catch(e){ltFail(c);end();return}
  try{
   fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:body,cache:'no-store',signal:ac?ac.signal:undefined})
    .then(function(r){if(!r.ok)throw 0;return r.json()})
-   .then(function(j){clearTimeout(to);var t=ltClean(j&&j.letter);if(!t)throw 0;ltAdd(c,t,0);end()})
+   .then(function(j){clearTimeout(to);var t=ltClean(j&&j.letter);if(!t)throw 0;ltAdd(c,t,0);if(late)ltMail(c);end()})
    .catch(function(){clearTimeout(to);ltFail(c);end()})}
  catch(e){clearTimeout(to);ltFail(c);end()}}
-/* 地図を見たとき・ページを開いたとき: 事前生成。1ページの読み込みにつき、友達ごとに1回だけ頼む */
+/* 地図を見たとき・ページを開いたとき: 事前生成。失敗したら10分あけて、次に地図を見たときにまた頼む。一度失敗したまま国を出た友達のぶんは、ほかの国のページでも頼む */
 LT.tick=function(){
  Object.keys(LTD.pages).forEach(function(c){
-  if(!ltWant(c)||LT.tried[c])return;
+  if(!ltWant(c)||(LT.tried[c]&&Date.now()-LT.tried[c]<LT.waitMs))return;
   var host=(FRD.f[c]||{}).host,pg=LTD.pages[c].pg;
-  if(FRPAGE===host||FRPAGE===pg)ltGen(c)})};
+  if(FRPAGE===host||FRPAGE===pg)ltGen(c);else if(LTS.try[c]>0)ltGen(c,1)})};
 /* 割りこみが始まったのに渡せていないもの(途中で閉じた等): 手紙入れに入れる */
 LT.repair=function(){
  var f=(typeof save!=='undefined'&&save&&save.ev&&save.ev.fired)||{},ch=0;
@@ -10915,7 +10955,7 @@ try{CAF242.init()}catch(e){}
  * データは stalk_data.py / stalk_trouble.py(build.py の school_patch が全ページに入れる)。
  *  1. 地元のカフェ(タスク242 の「その国のカフェ」)の注文のあと、来た回数(CAF242.visits)で:
  *     1回目=何もしない / 2回目=ルル「Shall we talk to someone here?」→ きっかけ2択 / 3回目=3択 / 4回目=4択 /
- *     5回目から=知らない人とのフリートーク(3分・8往復・1日2回まで)。その日の3回目・声で話せないときは決まった台詞の雑談(c.rot の順に1つずつ。
+ *     5回目から=知らない人とのフリートーク(3分・8往復・1日2回まで)。その日の3回目・声で話せないとき・AIが止まった直後は決まった台詞の雑談(c.rot の順に1つずつ。
  *     <都市>_chat5 → _rv_talk → _chat4 → _chat3 → はじめから。続けて同じきっかけは出ない。キング 2026-12-24「2つとも直す」)。
  *     「Not today.」を選んでも何も減らない。
  *  2. 地図の場所に2回目以降に来たとき、まだ見ていない再訪の会話(トラブル・食べ物)があれば、聞かずにそのままその会話に入る(キング 2026-12-22)。
@@ -10974,14 +11014,15 @@ var STALK=(function(){
   ask(D.ask.q,D.ask.o,function(k){
    if(k!=='yes'){cont();return}
    if(n<D.c[code].frm){startChat(code,chatFor(code,n),cont);return}
-   if(canFree()&&ftLeft()>0&&DLG[c.ft]){mem.n=ftToday()+1;sv();startVid(cafePl(code),c.ft,'stalk');return}
+   if(canFree()&&!FT.down()&&ftLeft()>0&&DLG[c.ft]){mem.n=ftToday()+1;sv();startVid(cafePl(code),c.ft,'stalk');return}
    startChat(code,rotFor(code),cont)},AINOTE);
   return true}
  function startChat(code,vid,cont){if(!vid||typeof DLG==='undefined'||!DLG[vid]){cont();return}startVid(cafePl(code),vid,'stalk')}
  /* フリートークの場面の台本(相手のあいさつ1往復)が終わったら、知らない人とのフリートークへ。終わったら場面を閉じる */
  function free(){
   var S=G.scene;if(!S||!S.d||!S.d.stalk){finishScene();return}
-  FT.startStranger({ms:D.ft.ms,turns:D.ft.turns},function(){finishScene()})}
+  /* 2026-12-25: AIが1回も返事をしないまま止まったときは、今日の回数(2回まで)を使わなかったことにする */
+  FT.startStranger({ms:D.ft.ms,turns:D.ft.turns},function(r){if(r&&r.failed&&!r.ai&&ftToday()>0){mem.n--;sv()}finishScene()})}
  /* ---------- 2. 地図の場所に2回目以降に来たとき: まだ見ていない再訪の会話があれば、聞かずにそのまま入る(キング 2026-12-22) ---------- */
  function todOk(b){try{var t=b&&window.TODONLY&&window.TODONLY[b];return !t||typeof TOD==='undefined'||t.indexOf(TOD.now())>=0}catch(e){return true}}
  function todoOf(c,list){return list.filter(function(v){var nd=c.rvn&&c.rvn[v];return !(save.seen&&save.seen[v])&&typeof DLG!=='undefined'&&DLG[v]&&!(nd&&!(save.seen&&save.seen[nd]))&&todOk(nd)})}
