@@ -2,6 +2,7 @@
 
 依頼：キング 2026-12-25 13:37。読み取り専用。コードは直していない。main には何も入れていない。
 見たもの：Web版 main `8436642e`（2026-12-25 12:48 JST）、Android `kuukoueigo-android` main `0943013`、本物の中継（Cloudflare の `kanpe-speech-relay` に入っているコード）、並行中の枝（aioff1225・hotelmerge1225・depclock1225・dohhall1225 ほか）。
+点検中に main が `3d4a470f` へ進んだ（14:58 JST。出発カウンターの直し。`onemap.css`・`onemap.js`・`trip.js`）。その版で、滞在・行き止まり・地図・3択・出発カウンターのテスト9本を回し直して、全部通った（`test_owstay1224`・`test_stuck1222`・`test_mapkey1224`・`test_mapkey1224_ui`・`test_task242`・`test_aizu1225`・`test_depclock1225`・`test_depclock1225_ui`・`test_walk3_1225`）。実際に遊ばせる通しと、ほかのテストは `8436642e` のまま。
 確かめ方：手元でヘッドレスの Chrome を動かした。**Android の実機では何も見ていない（全項目「実機未確認」）。**
 
 ## 結論
