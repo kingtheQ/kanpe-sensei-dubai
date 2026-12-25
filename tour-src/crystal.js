@@ -526,7 +526,7 @@ var CRYS=(function(){
   b.addEventListener('click',function(){pocket()});ref.parentNode.insertBefore(b,ref)}catch(e){}}
  /* 知らない人との雑談の「きっかけ帳」(stalk.js)。たまっていればポケットの中にボタン */
  /* 2026-12-20 キング: ポケットの中に「世界マップ」(pocketmap.js。都市の地図があるページだけ) */
- function wmRow(c){try{if(typeof PKMAP!=='undefined'&&PKMAP.open){var r=el('div','bs');r.appendChild(btn('🗺 世界マップ',function(){ovClose();PKMAP.open()}));if(typeof PCARD!=='undefined'&&PCARD)r.appendChild(btn('🃏 集めたカード',function(){ovClose();PCARD.open()}));c.appendChild(r)}}catch(e){}}
+ function wmRow(c){try{if(typeof PKMAP!=='undefined'&&PKMAP.open){var r=el('div','bs');r.appendChild(btn('🗺 世界マップ',function(){ovClose();PKMAP.open()}));if(typeof PCARD!=='undefined'&&PCARD)r.appendChild(btn('🎴 集めたカード',function(){ovClose();PCARD.open()}));c.appendChild(r)}}catch(e){}}
  function kkRow(c){try{if(typeof STALK!=='undefined'&&STALK.cards().length){var r=el('div','bs');r.appendChild(btn('きっかけ帳',function(){ovClose();STALK.book()},1));c.appendChild(r)}}catch(e){}}
  /* ポケットの「いま」(2026-12-16 KING 実機: 「光をためている」だけでは待つ理由が分からない、聞くボタンがない)
     できている → ▶ 水晶をきく(ここで聞いたら、地図の「カバンが光ってる」はもう出さない)

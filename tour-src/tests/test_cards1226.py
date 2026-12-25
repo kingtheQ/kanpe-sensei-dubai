@@ -139,6 +139,8 @@ with sync_playwright() as pw:
     chk('B 集めた数が出る', d['hd'] == '1 / 6まい', d['hd'])
     chk('B カードは大きく: 390px で幅 85% 以上・絵 256px 以上・英単語 40px 以上・発音記号 28px 以上', d['card']['w'] >= 331 and d['im']['w'] >= 256 and d['word']['f'] >= 40 and d['ipa']['f'] >= 28, d)
     print('NUM 390x844 カード %dx%d 絵 %d 語 %dpx 発音記号 %dpx ポイント %dpx' % (d['card']['w'], d['card']['h'], d['im']['w'], d['word']['f'], d['ipa']['f'], d['tip']['f']))
+    pk = pg.evaluate("()=>innerWidth-document.querySelectorAll('#pcard .pc')[1].getBoundingClientRect().left")
+    chk('B 次のカードの端が右に少し見える(めくれると分かる)', 8 <= pk <= 30, pk)
     chk('B マル秘ポイントが下に出る', d['tip']['t'] == 'マル秘' + K.TIP[order[0]][2], d['tip'])
     cdp = ctx.new_cdp_session(pg)
     tr = []

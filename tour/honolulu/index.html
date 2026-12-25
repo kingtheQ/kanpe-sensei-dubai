@@ -12969,7 +12969,7 @@ var PKMAP=(function(){
  function menu(items){close();css();var o=el('div','pkmov');o.id='pkmOv';OV=o;var b=el('div','pkmbox');o.appendChild(b);
   b.appendChild(el('h2','','ルルのポケット'));b.appendChild(el('p','lu','ルル「なにを 出す？」'));
   var bs=el('div','pkmbs'),m=el('button','main','🗺 世界マップ');m.type='button';m.addEventListener('click',function(){open()});bs.appendChild(m);
-  if(typeof PCARD!=='undefined'&&PCARD){var cd=el('button','','🃏 集めたカード');cd.type='button';cd.id='pkCards';cd.addEventListener('click',function(){close();PCARD.open()});bs.appendChild(cd)}   /* 2026-12-26 キング: 英会話カフェで集めた単語カード(cards1226.js) */
+  if(typeof PCARD!=='undefined'&&PCARD){var cd=el('button','','🎴 集めたカード');cd.type='button';cd.id='pkCards';cd.addEventListener('click',function(){close();PCARD.open()});bs.appendChild(cd)}   /* 2026-12-26 キング: 英会話カフェで集めた単語カード(cards1226.js) */
   (items||[]).forEach(function(it){var x=el('button','',it.t);x.type='button';x.addEventListener('click',function(){close();it.f()});bs.appendChild(x)});
   var c=el('button','','とじる');c.type='button';c.addEventListener('click',close);bs.appendChild(c);b.appendChild(bs);
   o.addEventListener('click',function(e){if(e.target===o)close()});document.body.appendChild(o);return o}
@@ -13063,14 +13063,15 @@ var PCARD=(function(){
  +'#pcard .pc:active{background:#fff3d6}#pcard .pc.on{border-color:#2f86d8}'
  +'#pcard .im{display:block;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;-webkit-user-drag:none}'
  +'#pcard .w{font-weight:800;line-height:1.15;white-space:nowrap}#pcard .p{font-weight:700;line-height:1.25;white-space:nowrap;font-family:"Noto Sans",Roboto,"Segoe UI",system-ui,sans-serif}#pcard .w u,#pcard .p u{text-decoration:none;background:#ffe600;border-radius:4px;box-shadow:0 0 0 2px #ffe600}'
- +'#pcard .tip{width:100%;box-sizing:border-box;padding:9px 12px 10px;background:#fff;border:3px solid #10131f;border-radius:10px;font-weight:700;font-size:17px;line-height:1.5;text-align:left}#pcard .tip em{display:inline-block;margin-right:8px;padding:0 8px;font-style:normal;font-size:13px;line-height:20px;color:#fffaf0;background:#1d2a4d;border-radius:4px;vertical-align:1px}'
- +'#pcard .so{position:absolute;right:10px;top:8px;width:26px;height:26px;color:#8a93ad}#pcard .pc.on .so{color:#2f86d8}'
+ +'#pcard .tip{width:100%;box-sizing:border-box;padding:9px 12px 10px;background:#fff;border:3px solid #10131f;border-radius:10px;font-weight:700;font-size:17px;line-height:1.5;text-align:left;word-break:auto-phrase;text-wrap:pretty}#pcard .tip em{display:inline-block;margin-right:8px;padding:0 8px;font-style:normal;font-size:13px;line-height:20px;color:#fffaf0;background:#1d2a4d;border-radius:4px;vertical-align:1px}'
+ +'#pcard .so{position:absolute;right:6px;top:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#6b7596;background:#fffaf0;border-radius:10px}#pcard .pc.on .so{color:#2f86d8}'
  +'#pcard .pc.gold{border-color:#ffc400;box-shadow:0 0 0 4px #ffe600}#pcard .pc.win{animation:pcwin .9s ease-out}'
  +'@keyframes pcwin{0%{box-shadow:0 0 0 4px #ffe600,0 0 0 0 #fff}25%{background:#fff7b0;box-shadow:0 0 0 14px #ffe600,0 0 46px 26px #fff2a0}100%{box-shadow:0 0 0 4px #ffe600,0 0 0 0 transparent}}'
  +'#pcard .sp{position:absolute;left:50%;top:42%;width:12px;height:12px;margin:-6px;background:#ffc400;opacity:0;pointer-events:none}#pcard .pc.win .sp{animation:pcsp .9s steps(9) both}@keyframes pcsp{0%{opacity:1;transform:translate(0,0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(90deg)}}'
  +'#pcard .ft{flex:none;height:128px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:0 14px 14px}#pcard .hd{min-height:26px;font-size:19px;font-weight:800;color:#fffaf0}#pcard .hd.ng{color:#7cc4ff}'
  +'#pcard .mc{display:flex;align-items:center;justify-content:center;gap:12px;min-width:220px;height:76px;padding:0 24px 0 16px;font:inherit;font-weight:800;font-size:20px;color:#10131f;background:#fffaf0;border:4px solid #7a4a1e;border-radius:12px;box-shadow:0 4px 0 #7a4a1e;cursor:pointer;touch-action:manipulation}#pcard .mc[hidden]{display:none}#pcard .mc:active{transform:translateY(3px);box-shadow:0 1px 0 #7a4a1e}#pcard .mc canvas{width:48px;height:48px;image-rendering:pixelated}#pcard .mc.live{background:#ffe600}'
- +'#pcard .no{margin:auto;padding:0 28px;font-size:18px;font-weight:800;line-height:1.7;text-align:center}'
+ +'#pcard .no{margin:auto;padding:0 28px;font-size:18px;font-weight:800;line-height:1.7;text-align:center;word-break:auto-phrase;text-wrap:balance}'
+ +'@media (max-height:700px){#pcard .ft{height:112px;padding-bottom:10px}#pcard .mc{height:64px}}'
  +'@media (prefers-reduced-motion:reduce){#pcard .pc.win,#pcard .pc.win .sp{animation:none}}';
  function marked(cls,t,m,pre,suf){var e=el('div',cls),i=m?t.indexOf(m):-1;if(pre)e.appendChild(document.createTextNode(pre));
   if(i<0)e.appendChild(document.createTextNode(t));else{e.appendChild(document.createTextNode(t.slice(0,i)));e.appendChild(el('u','',m));e.appendChild(document.createTextNode(t.slice(i+m.length)))}
@@ -13090,13 +13091,13 @@ var PCARD=(function(){
  function near(i){for(var k=i-2;k<=i+3;k++){var c=ui.cards[k];if(c&&!c.__im.src)c.__im.src=base()+L[k].f}}
  /* となりのカードは少し小さく。指の動きにそのままついてくる */
  function tilt(){rafS=0;if(!OV||!L.length)return;var x=ui.tr.scrollLeft/ui.step,i=Math.max(0,Math.min(L.length-1,Math.round(x))),k;
-  for(k=i-2;k<=i+2;k++){var c=ui.cards[k];if(c)c.style.transform='scale('+(1-Math.min(1,Math.abs(k-x))*.07).toFixed(3)+')'}
+  for(k=i-2;k<=i+2;k++){var c=ui.cards[k];if(c)c.style.transform='scale('+(1-Math.min(1,Math.abs(k-x))*.05).toFixed(3)+')'}
   if(i!==cur){cur=i;if(rec)micEnd();if(said!==i)hush();heard('');near(i);pos();warm(i);warm(i+1);warm(i-1)}}
  function pos(){ui.n.textContent=(cur+1)+' / '+L.length+'まい'}
  function go(i,smooth){i=Math.max(0,Math.min(L.length-1,i));ui.tr.scrollTo({left:i*ui.step,behavior:smooth?'smooth':'auto'})}
  function fit(e,f,max){e.style.fontSize=f+'px';while(f>14&&e.scrollWidth>max){f--;e.style.fontSize=f+'px'}}
- function size(){if(!OV||!L.length)return;var W=ui.tr.clientWidth,H=ui.tr.clientHeight,cw=Math.min(420,W-48),ch=Math.min(H-26,Math.round(cw*1.72));   /* 上下13px: 光の枠が切れないように */
-  ui.step=cw+14;var any=L.some(function(x){return x.tip}),rest=(any?ui.tipH(cw):0)+118+27+10,s=Math.max(96,Math.min(cw-34,ch-rest)),im=Math.floor(s/32)*32;
+ function size(){if(!OV||!L.length)return;var W=ui.tr.clientWidth,H=ui.tr.clientHeight,cw=Math.min(420,W-56),ch=Math.min(H-26,Math.round(cw*1.72));   /* 上下13px: 光の枠が切れないように */
+  ui.step=cw+6;var any=L.some(function(x){return x.tip}),rest=(any?ui.tipH(cw):0)+145,s=Math.max(96,Math.min(cw-34,ch-rest)),u=32/Math.max(1,Math.floor(window.devicePixelRatio||1)),im=Math.floor(s/u)*u;   /* 1ドットが画面の点の整数倍になる大きさだけ使う */
   ui.pads.forEach(function(p){p.style.width=(W-ui.step)/2+'px'});
   ui.cards.forEach(function(c){c.parentNode.style.width=ui.step+'px';c.style.width=cw+'px';c.style.height=ch+'px';c.__im.style.width=c.__im.style.height=im+'px';fit(c.__w,46,cw-36);fit(c.__p,30,cw-36)});
   go(cur);tilt()}
@@ -13109,7 +13110,7 @@ var PCARD=(function(){
  function close(){if(!OV)return;micEnd();hush();window.removeEventListener('resize',size);document.removeEventListener('keydown',key,true);try{OV.remove()}catch(e){}OV=null;L=[];ui={}}
  function open(){close();
   if(!document.getElementById('pcardCss')){var st=el('style');st.id='pcardCss';st.textContent=CSS;document.head.appendChild(st)}
-  OV=el('div');OV.id='pcard';OV.setAttribute('role','dialog');OV.setAttribute('aria-label','集めたカード');
+  OV=el('div');OV.id='pcard';OV.setAttribute('role','dialog');OV.setAttribute('aria-label','集めたカード');OV.lang='ja';
   var h=el('div','hb');h.appendChild(el('b','','集めたカード'));ui.n=el('i','','');h.appendChild(ui.n);var x=el('button','','とじる');x.type='button';x.addEventListener('click',close);h.appendChild(x);OV.appendChild(h);
   var cs=cities();ui.ct=el('div','ct');ui.cards=[];ui.pads=[];
   if(!cs.length){ui.mic=el('button');ui.ml=el('span');ui.hd=el('div');OV.appendChild(el('div','no','カードは まだ ないよ。英会話カフェの先生が、見せてくれるよ。'));document.body.appendChild(OV);document.addEventListener('keydown',key,true);return OV}
