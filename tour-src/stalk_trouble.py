@@ -201,7 +201,7 @@ SCENES = {
    dict(k='t5', place='lhotel', title='海辺で旗の色を見落とす（リスボン近くの海岸）',
         lulu="We're going to the beach! Let's ask about the flags first.",
         turns=[("Good morning. Going to the beach?", "What does the yellow flag mean?"),
-               ("It means no swimming. Only walk in the water.", "Is it safe to swim today?")],
+               ("It means no swimming. Only walk near the shore.", "Is it safe to swim today?")],
         end="I'm afraid not. The flag is yellow today."),
    dict(k='t6', place='lmetro', title='夏の暑さと山火事の注意',
         lulu="It's so hot! Let's find some water.",

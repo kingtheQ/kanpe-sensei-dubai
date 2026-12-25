@@ -41,7 +41,7 @@ SAY = {
          ("Hey, you two! The usual?", "One {d}. I started when you came in the door.", "Still the best on the block?", "You know it. See you tomorrow.")],
  'hnl': [("Aloha! Hot day, yeah? What can I get you?", "Here you go, one {d}.", "How's the {d}? Pretty good, yeah?", "Right on! Come back soon."),
          ("Aloha! You're back! What are you having today?", "One {d}. I gave you a little extra.", "How does it taste today?", "Nice. Find some shade and take it easy."),
-         ("Hey, you two! The usual?", "Easy. One {d}, island style.", "Good after the beach, yeah?", "Cool. See you next time, yeah?")],
+         ("Aloha, you two! The usual?", "Easy. One {d}, island style.", "Good after the beach, yeah?", "Cool. See you next time, yeah?")],
  'syd': [("Hey! What can I get you?", "Here you go. One {d}. We take it seriously here.", "How's the {d}? Happy with it?", "Too easy. See you next time."),
          ("Hey, welcome back! What would you like today?", "One {d}. I took my time with this one.", "What do you reckon? Good?", "Good on you. Sit outside, the ferries are coming in."),
          ("G'day, you two. The usual?", "No worries. One {d}, for my regulars.", "Still the best in Sydney?", "Cheers, mate. See you soon.")],

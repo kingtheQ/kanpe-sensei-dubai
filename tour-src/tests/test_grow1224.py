@@ -87,8 +87,8 @@ for x in D:
 cl = [(x['id'], p['rl'][0]) for x in D for p in x['pairs'] if isinstance(p, dict) and p.get('rl') and not p.get('opts')]
 for c in GR.STAGE_CITIES:
     n = sum(1 for sid, t in cl if G4._city(sid, GR) == c)
-    want = 0 if c in EARLY or c == 'hnd' else (1 if c in MID else 2)
-    ok(n == want, 'R13 %s ルルのおっちょこちょいは 前半0・中盤1・後半2' % c, n)
+    want = 0 if c == 'hnd' else (1 if c in EARLY or c in MID else 2)   # 2026-12-26(監査の9位・キング): 前半の4都市にも1つずつ
+    ok(n == want, 'R13 %s ルルのおっちょこちょいは 羽田0・前半1・中盤1・後半2' % c, n)
 ok(all('_x_' in sid for sid, t in cl), 'R14 おっちょこちょいは寄り道の場面だけ(必須の進行を延ばさない)')
 ok(not any(re.search(r'\b(human|dream)\b', t, re.I) for sid, t in cl if G4._city(sid, GR) in MID), 'R15 中盤のおっちょこちょいは、まだ人間へのあこがれを口にしない(さりげなく)')
 ok(sum(1 for sid, t in cl if re.search(r'\bhumans?\b', t, re.I)) >= 3, 'R16 後半のおっちょこちょいに、人間へのあこがれが少しずつ見える')
