@@ -167,20 +167,23 @@ if shutil.which('node'):
 
 # ---- 8 地図 ----
 sp = onemap_data.SPOTS['london']; byid = dict((s['id'], s) for s in sp); order = [s['id'] for s in sp]
-chk('8 寄り道7か所(10場面)は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWP))
-chk('8 寄り道の親は必須の場所', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWP))
+# 2026-12-25(キング): ホテルの中の場所は丸にしない(hotel1225_data.py)。場面・鍵・寄り道の扱いは今までどおりで、ホテルの丸から選ぶ
+ROOM = 'unight'; NEWS = [k for k in (NEWP) if k != ROOM]
+chk('8 ホテルの中の場所 %s は丸にせず、ホテルの丸にまとめる(前の場所の記録は残る)' % ROOM, ROOM not in byid and onemap_data.INHOTEL.get(ROOM) == 'uhotel' and [s['id'] for s in onemap_data.WAS_SPOT['london']] == [ROOM])
+chk('8 丸のある寄り道は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWS))
+chk('8 寄り道の親は必須の場所', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWS))
 chk('8 PAGES に opt がある', 'opt' in onemap_data.PAGES['london'][0][1])
 old = {'uarr': (63, 35), 'utube': (72, 40), 'uinfo': (63, 45), 'ubag': (73, 51), 'ucafe': (56, 57), 'ushop': (65, 62.5), 'uhotel': (77, 58),
        'udboard': (12, 60), 'udtick': (22, 66.5), 'udgate': (11, 73)}
 chk('8 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()))
-chk('8 寄り道の座標は地図の中で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
-near = [(a, c) for a in NEWP for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
+chk('8 寄り道の座標は地図の中で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWS))
+near = [(a, c) for a in NEWS for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
 chk('8 寄り道の丸はほかの丸から離す(地図の%で9以上)', not near, near)
 def river_y(x):   # 地図の絵(london-map-bg-v1.png)のテムズ川の中心線(%)。画素で測った折れ線
     pts = [(0, 71.8), (28, 67.7), (37, 67.1), (43.5, 64), (50, 62.5), (54, 63.6), (58.7, 62.7), (61, 64), (67.4, 60.9), (72.8, 59.3), (78, 59.6), (82.6, 61.5), (89, 63.1), (95.7, 61.5), (100, 60.9)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         if x0 <= x <= x1: return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-chk('8 寄り道の丸を川の上に置かない(川の中心線から3以上)', all(abs(byid[k]['y'] - river_y(byid[k]['x'])) >= 3 for k in NEWP), [(k, byid[k]['y'], round(river_y(byid[k]['x']), 1)) for k in NEWP])
+chk('8 寄り道の丸を川の上に置かない(川の中心線から3以上)', all(abs(byid[k]['y'] - river_y(byid[k]['x'])) >= 3 for k in NEWS), [(k, byid[k]['y'], round(river_y(byid[k]['x']), 1)) for k in NEWS])
 for k in NEWP:
     chk('8 場所 %s の場面は寄り道の台本(lon_x_*)' % k, any(("place('%s'" % k) in line and 'lon_x_' in line for line in b.split('\n')))
 chk('8 寄り道のモード opt が地図に渡されている', "onemap_patch(o, 'london', dict(ORDER_GROUPS[OM_CODE['london']], opt=LNOPT))" in b and 'opt:{p:PLACES_LOPT' in b)

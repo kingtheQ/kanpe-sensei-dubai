@@ -148,6 +148,7 @@ with sync_playwright() as pw:
         for _ in range(30):
             pg.wait_for_timeout(300)
             pg.evaluate("(function(){var g=document.querySelector('.btn.go');if(g&&g.offsetParent)g.click()})()")
+            if pid == 'chotel' and ev(pg, "G.phase") == 'hub': pg.evaluate("document.querySelector('.hot1225 .dq.sel').click()"); continue   # 2026-12-25: ホテルは、中を選ぶ画面から
             if ev(pg, "G.view") == 'scene' and ev(pg, "G.phase") not in ('go', 'intro', None): break
         pg.wait_for_timeout(1500)
         dr, k, l = drawn(pg)

@@ -53,7 +53,7 @@ INIT = """try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend
 SEED = {'kanpe-world-v1': {'v': 1, 'at': 'london', 'seen': {'haneda': 1, 'nairobi': 1, 'london': 1}, 'cleared': {'haneda': 1}},
         'kanpe-tour-save-v1': {'seen': {'sage_1': 1, 'nbo_visa1': 2, 'nbo_java1': 1}, 'ticket': 'star', 'help': 5, 'weak': [{'c': 'Thirty days, please.', 'j': ''}], 'win': {'step': 0, 'm': {}, 'dd': 1, 'ver': 2, 'done': 1}},
         'kanpe-pron-v1': [{'ts': 5, 'v': 'sage_decl', 'tg': 'hello', 'hd': 'hello', 'ok': 1, 'n': 1}],
-        'kanpe-voice-v1': {'v': 1, 'consent': {'az': False, 'at': 1, 'ver': 3}, 'trips': [{'id': 1, 'ref': 'decl-v1', 'start': {'ts': 5, 'src': 'az', 'tot': 71, 'bits': '1101'}, 'end': None}], 'next': None, 'ai': 1}}
+        'kanpe-voice-v1': {'v': 1, 'consent': {'az': False, 'at': 1, 'ver': 4}, 'trips': [{'id': 1, 'ref': 'decl-v1', 'start': {'ts': 5, 'src': 'az', 'tot': 71, 'bits': '1101'}, 'end': None}], 'next': None, 'ai': 1}}
 def mk(br, vp=(390, 844), seed=True):
     ctx = br.new_context(viewport={'width': vp[0], 'height': vp[1]}, device_scale_factor=2 if vp[0] == 390 else 1); ctx.add_init_script(INIT)
     p = ctx.new_page(); p.goto(base + '/tour-src/offline1225/page.html')

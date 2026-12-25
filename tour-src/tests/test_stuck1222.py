@@ -86,13 +86,13 @@ with sync_playwright() as pw:
         chk('S2 %s: 必須を終えると、出発の最初の場所の鍵が外れて光る(24時間たつまでは出発できない=今までどおり)' % code,
             bool(dep) and not dep[0]['lock'] and dep[0]['glow'] and s['info']['req'] is True and s['info']['wait'] is True and s['info']['can'] is False, (dep[0] if dep else None, s['info']))
         if code == 'DOH':
-            hb = [x for x in s['sp'] if x['id'] == 'cbreak']
-            chk('S4c ドーハ: 着いた日、ホテルの食堂(ホテルの朝)は鍵のまま(必須ではない)', bool(hb) and hb[0]['lock'] and not hb[0]['done'], hb)
+            hb = ev(pg, "HOTEL1225.rows('chotel').filter(function(r){return r.v==='doh_city_h3'})")   # 2026-12-25: 食堂は丸ではなく、ホテルの中の画面の行
+            chk('S4c ドーハ: 着いた日、ホテルの食堂(ホテルの朝)は鍵のまま(必須ではない)', bool(hb) and hb[0]['lock'] == 'day' and not hb[0]['seen'], hb)
         # 24時間後
         pg.evaluate("window.__CLK210=(window.__CLK210||0)+25*3600000"); pg.wait_for_timeout(60)
         ev(pg, "TRIP.enter(function(){showMap()})"); pg.wait_for_timeout(250); ovs(pg); ev(pg, "showMap()")
         if code == 'DOH':
-            s = ev(pg, ST); hb = [x for x in s['sp'] if x['id'] == 'cbreak']
+            s = ev(pg, ST); hb = ev(pg, "HOTEL1225.rows('chotel').filter(function(r){return r.v==='doh_city_h3'})")   # 2026-12-25: 食堂は丸ではなく、ホテルの中の画面の行
             chk('S4d ドーハ: 次の朝、ホテルの食堂が開く', bool(hb) and not hb[0]['lock'], (hb, s['info']))
         dpath, dstuck = [], None
         for _ in range(20):

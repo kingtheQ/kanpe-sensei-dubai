@@ -99,4 +99,4 @@ def payload():
     return dict(
         route=ROUTE, city=CITY, persona=PERSONA, pages=pages,
         facts=dict((c, v['facts']) for c, v in country_facts.FACTS.items()),
-        seenLabel=SEEN_LABEL, max_try=3)
+        seenLabel=SEEN_LABEL)

@@ -61,12 +61,14 @@ SPOTS = {
   S('java', 83, 59.5, 'JKIA'), S('art', 74, 63.8, 'JKIA'), S('qcheckin', 83, 68.1, 'JKIA'), S('nsec', 74, 72.4, 'JKIA'),
   S('lounge', 83, 76.7, 'JKIA'), S('duty', 74, 81, 'JKIA'), S('gate', 83, 85.3, 'JKIA'), S('qplane', 74, 89.6, 'JKIA(飛び立つ)'),   # 2026-12-14 キングの決定: チェックイン→保安検査→ラウンジ・免税店(道の順もこの順。座標は今までの8か所をそのまま順に使う)
   S('eikai', 58, 33, 'なし:英会話カフェ(店名なし)。通常プレイの寄り道(タスク203)', branch='hsong')],
+ # 2026-12-25(キング実機「空港の店と駅ってなんか場所もくっついてるのもへんじゃない？」): 到着ホール(dohapt1。apt_doh.py)を湾の上(64,38)から到着側のまん中(56.5,59)へ。そのために手荷物(dbag)を 59,59.5 → 58,63.6 へ少し下げ、Ooredoo の店(dsim)を 65,56 → 65,55.2 へわずかに上げ(札が重ならないように)、
+ #   ホテル→カウンターの車の道(HUB_VIA の dcounter)を到着側の外(街側)へ回した。到着ホールへの道は Ooredoo の店から(海の上も、鍵の付いた出発側も通らない)。ほかの丸は動かしていない
  # ドーハ: ハマド空港(77.0, 52.0)・スーク・ワキーフ(58.3,49.8)・コルニーシュ(55.8,47.8)
  'doha': [
-  S('dimmig', 66, 61, 'ハマド国際空港(実測 77.0,52.0)'), S('dbag', 59, 59.5, 'ハマド国際空港'), S('dsim', 65, 56, 'ハマド国際空港'), S('dride', 58, 54, 'ハマド国際空港', ride='taxi', rb={'doh_taxi': 'taxi', 'doh_metro': 'train'}),
+  S('dimmig', 66, 61, 'ハマド国際空港(実測 77.0,52.0)'), S('dbag', 58, 63.6, 'ハマド国際空港', via=[(61.5, 60)]), S('dsim', 65, 55.2, 'ハマド国際空港'), S('dride', 58, 54, 'ハマド国際空港', ride='taxi', rb={'doh_taxi': 'taxi', 'doh_metro': 'train'}),
   S('calley', 50, 44, 'スーク・ワキーフ(58.3,49.8)', side='L'), S('chotel', 43, 48.5, 'なし:ホテル(名前なし)。スーク・ワキーフ(58.3,49.8)のそば', side='L'), S('csouq', 50, 53, 'スーク・ワキーフ(58.3,49.8)', side='L'),
   S('crest', 43, 57.5, 'スーク・ワキーフ(58.3,49.8)', side='L'), S('cbreak', 50, 62, 'なし:ホテル(名前なし・朝)', side='L'), S('ccorn', 43, 66.5, 'コルニーシュ(55.8,47.8)', ride='taxi', side='L', via=[(55, 70.5)]),
-  S('dcounter', 66, 67, 'ハマド国際空港'), S('dsouth', 75, 64.5, 'ハマド国際空港'), S('dtrain', 68, 72, 'ハマド国際空港', ride='train'),
+  S('dcounter', 66, 67, 'ハマド国際空港', side='B'), S('dsouth', 75, 64.5, 'ハマド国際空港'), S('dtrain', 68, 72, 'ハマド国際空港', ride='train'),
   S('dnorth', 76, 74.5, 'ハマド国際空港'), S('dgate', 69, 79, 'ハマド国際空港')],
  # ロヴァニエミ: 空港(80.0, 34.8)・サンタクロース村(82.2, 40.0)・市街(63.2,49.3)
  'rovaniemi': [
@@ -245,7 +247,7 @@ _school_spots()
 HUB = {'nairobi': 'hsong', 'doha': 'chotel', 'rovaniemi': 'rhotel', 'athens': 'ahotel', 'rome': 'mhotel', 'zurich': 'zhotel', 'frankfurt': 'fhotel',
        'honolulu': 'hnhotel', 'sydney': 'shotel', 'singapore': 'sghotel', 'newyork': 'nyhotel', 'lisbon': 'lhotel', 'london': 'uhotel', 'bangkok': 'khotel'}
 # ホテルへ(から)の乗り物の道の中継点(画像の%)。キーは空港・駅の側のスポット。道がほかの丸の下を通らないように(tests/test_task239.py が測る)
-HUB_VIA = {'dcounter': [(44, 54)], 'rbus': [(76, 40)], 'mtaxi': [(54, 54)], 'finfo': [(58, 58)], 'hntrolley': [(40, 54)], 'strain': [(34, 70)],
+HUB_VIA = {'dcounter': [(46.5, 55), (51, 60), (53, 64.5), (58.5, 67.2)], 'rbus': [(76, 40)], 'mtaxi': [(54, 54)], 'finfo': [(58, 58)], 'hntrolley': [(40, 54)], 'strain': [(34, 70)],
            'sgmrt': [(64, 56)], 'sgcheck': [(62, 44)], 'kdtax': [(90.5, 62), (90.5, 26)]}   # 2026-12-21 バンコク: ホテルを南(パタヤ側)へ置き直した。到着=乗り場から南のホテルへ・出発=ホテルから東のはしを通って空港へ(到着の丸と札の下を通らない)
 def _hub_via():
     for city, sp in SPOTS.items():
@@ -278,10 +280,15 @@ def config(page, modes_of):
         ids = [s['id'] for s in SPOTS[city]]
         for mm in modes:
             for pid in modes_of.get(mm, []):
-                if pid not in ids: raise SystemExit('onemap: %s の地図 %s に %s(%s)の座標がない' % (page, city, pid, mm))
+                if pid not in ids and pid not in INHOTEL: raise SystemExit('onemap: %s の地図 %s に %s(%s)の座標がない' % (page, city, pid, mm))
         nb = NAMEBOX[city]
         m = {'k': city, 'hub': HUB.get(city), 'img': city + '-map-bg-v1.png', 'city': CITY[city][0], 'wx': CITY[city][1], 'modes': modes, 'spots': sp,
              'nm': {'x': nb[0], 'y': nb[1], 'w': nb[2], 'h': nb[3], 'bg': nb[4]}}
+        inh = {}
+        for pid, h in INHOTEL.items():   # 2026-12-25: ホテルの中の場所(丸なし) → [ホテル, その場所の MODE]
+            mm = [k for k in modes if pid in modes_of.get(k, [])]
+            if mm and h in ids: inh[pid] = [h, mm[0]]
+        if inh: m['inh'] = inh
         m.update(PAD.get(city, {}))
         if EXT.get(city): m['ext'] = EXT[city]   # 2026-12-20: 丸をなくした所も、地図の枠(見える範囲)には今までどおり入れる
         maps.append(m)
@@ -320,3 +327,28 @@ SPOTS['bangkok'] += [
  S('kgrab', 50, 31.5, '推定:配車アプリ(Grab)の車。バンコクの街の小回りの移動。船着き場から枝分かれ', branch='kpier', side='B'),
  S('kdep', 84, 37.5, '推定:出発ロビーの像(スワンナプーム空港 86.7,32.0 の出発ロビー)。出発の丸の列のいちばん下。無人電車と搭乗口から枝分かれ', branch='kdgate', side='L'),
  S('kpattaya', 50, 80, '推定:パタヤ(本当はバンコクの南東、地図のずっと外)。2026-12-20 キングの実体験の寄り道。▶で行き先を選ぶ(2026-12-21)。ホテルのとなり。ホテルから枝分かれ', branch='khotel', side='L')]
+
+# 2026-12-25(キング実機指摘「ホテルの中の場所が、地図で離れて見える」): 同じホテルの中の場所(hotel1225_data.py)は、丸をなくしてホテルの丸にまとめる。
+# 上の S(...) は、前の置き場所の記録として残す。なくした丸の座標は EXT に入れて、地図の枠(見える範囲)を前と同じにする。
+# wo = その丸より前でなくした丸の数(道の曲がる向きは並びの番号で決まるので、前の番号のまま数える)
+import hotel1225_data as _hot
+INHOTEL = _hot.inside()   # 中の場所 → ホテル
+WAS_SPOT = {}             # 都市 → なくした丸(恒常テストが前の置き場所を読む)
+def _merge_hotels():
+    for city, sp in SPOTS.items():
+        gone = [s for s in sp if s['id'] in INHOTEL]
+        if not gone: continue
+        ids = [s['id'] for s in sp]
+        for s in sp:
+            if s['id'] not in INHOTEL and any(b in INHOTEL for b in s.get('branch', '').split('|')): raise SystemExit('onemap: %s の %s は、なくした丸から枝分かれしている' % (city, s['id']))
+        for g in gone:
+            if INHOTEL[g['id']] not in ids: raise SystemExit('onemap: %s にホテル %s がない' % (city, INHOTEL[g['id']]))
+        out, n = [], 0
+        for s in sp:
+            if s['id'] in INHOTEL: n += 1; continue
+            if n: s['wo'] = n
+            out.append(s)
+        SPOTS[city] = out
+        WAS_SPOT[city] = gone
+        EXT[city] = EXT.get(city, []) + [[g['x'], g['y']] for g in gone]
+_merge_hotels()

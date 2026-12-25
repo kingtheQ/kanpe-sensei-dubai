@@ -84,13 +84,16 @@ chk('5 話者名(who)は日本語のラベルで who_en に登録済み', all("'
 
 # ---- 6 ----
 sp = onemap_data.SPOTS['athens']; byid = dict((s['id'], s) for s in sp); order = [s['id'] for s in sp]
+# 2026-12-25(キング): ホテルの中の場所は丸にしない(hotel1225_data.py)。場面・鍵・寄り道の扱いは今までどおりで、ホテルの丸から選ぶ
+ROOM = 'aroof'; NEWS = [k for k in ('aacro aplaka alyca amarket afredo aroof'.split()) if k != ROOM]
+chk('6 ホテルの中の場所 %s は丸にせず、ホテルの丸にまとめる(前の場所の記録は残る)' % ROOM, ROOM not in byid and onemap_data.INHOTEL.get(ROOM) == 'ahotel' and [s['id'] for s in onemap_data.WAS_SPOT['athens']] == [ROOM])
 NEW = 'aacro aplaka alyca amarket afredo aroof'.split()
-chk('6 寄り道6か所(13場面)は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEW))
-chk('6 寄り道の親は必須の場所(寄り道の寄り道にしない)', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEW))
+chk('6 丸のある寄り道は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWS))
+chk('6 寄り道の親は必須の場所(寄り道の寄り道にしない)', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWS))
 chk('6 PAGES に opt がある', 'opt' in onemap_data.PAGES['athens'][0][1])
 old = {'aimmig': (85, 53.5), 'ataxi': (85, 64.5), 'acafe': (33, 55), 'ashop': (21, 58), 'ahotel': (37, 64.5), 'acheck': (77, 73), 'adepimm': (85, 77), 'agate': (77, 81), 'athschool': None}
 chk('6 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items() if v), [(k, byid[k]['x'], byid[k]['y']) for k in old if old[k]])
-chk('6 寄り道の座標は地図の中(5〜92 × 15〜90)で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEW))
+chk('6 寄り道の座標は地図の中(5〜92 × 15〜90)で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWS))
 for k in NEW:
     chk('6 場所 %s の場面は寄り道の台本(ath_x_*)' % k, any(('place(\'%s\'' % k) in line and 'ath_x_' in line for line in b.split('\n')))
 

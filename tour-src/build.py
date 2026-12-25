@@ -1944,6 +1944,10 @@ def apt_patch(o, page, modes_of):
           "var d0=DLG[P.v[0]]||{};P.hub=true;P.hubMap=1;P.hubBg=d0.bg||'room';P.hubHero='blue';P.hubEn=g.en;P.hubMsg=P.name;P.hub1220=1;P.menu=[[g.main,P.v[0]],[g.ev,g.v[0]]]});"
           "var eh0=enterHub;enterHub=function(pl){if(pl&&pl.hub1220){try{pl.menu[0][1]=pickV(pl)}catch(e){}}return eh0.apply(this,arguments)}})();"
           % (J(pl), J(am), J(apt_data.art_mix(code[0])), apt_data.CITY_JA[code[0]], J(apt_data.merges(code[0]))))
+    hall = apt_data.hall(code[0])
+    if hall:   # 2026-12-25 キング: ドーハの到着ホールは、入ると▶で3つ(カラクの店・SIMのブース・メトロの駅)から選ぶ
+        js += "\n" + _rd('hall1225.js').replace('/*HALL1225*/null', J(hall))
+        o = rep(o, "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);", "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);if(typeof HALL1225!=='undefined'&&HALL1225&&HALL1225.is(plh))first=HALL1225.first(plh);")
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
     modes_of = dict(modes_of)
@@ -1951,10 +1955,21 @@ def onemap_patch(o, page, modes_of):
     o = apt_patch(o, page, modes_of)
     mo = dict((k, [p['id'] for p in v if 'x' in p]) for k, v in modes_of.items())
     cfg = onemap_data.config(page, mo)
+    if cfg['maps'] and any(m.get('inh') for m in cfg['maps']):   # 2026-12-25: ホテルの丸は、場面へ直接入らず、ホテルの中を選ぶ画面へ(hotel1225.js)
+        o = rep(o, "if(pl.hub){if(typeof STALK!=='undefined'&&STALK.place(pl))return;enterHub(pl);return}", "if(pl.hin&&typeof HOTEL1225!=='undefined'&&HOTEL1225){enterHub(pl);return}if(pl.hub){if(typeof STALK!=='undefined'&&STALK.place(pl))return;enterHub(pl);return}")
+        o = rep(o, "plh=G.scene&&G.scene.pl;\n", "plh=G.scene&&G.scene.pl;\n if(typeof HOTEL1225!=='undefined'&&HOTEL1225&&HOTEL1225.menu(plh))return;\n")
     js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))
     js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
+    js += "\n" + hotel1225_js(page, modes_of)   # 2026-12-25: ホテルの中を選ぶ画面(同じホテルの中の場所を、地図では1つにまとめる)
     js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
+def hotel1225_js(page, modes_of):
+    """2026-12-25(キング実機指摘): 地図で離れていたホテルの中の場所を、ホテルの丸から選ぶ。その都市に該当する場所がなければ空"""
+    import hotel1225_data as h
+    if page not in h.HOTELS: return ''
+    h.check(page, dict((p['id'], p['v']) for v in modes_of.values() for p in v))
+    d = {'h': h.HOTELS[page], 't': h.TEXT}
+    return _rd('hotel1225.js').replace('/*HOTEL1225*/null', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
 def pocketmap_js():
     # 陸の形は 世界マップ(world/index.html・手書き)の LAND をそのまま使う(1か所の正本)
     _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()
@@ -1969,10 +1984,11 @@ def citymap_patch(o, spec):
     if isinstance(spec, str): spec = {'*': spec}
     return rep(o, "function drawMapBg(){\n var cv2=", CMB_JS.replace('__SPEC__', json.dumps(spec)) + "function drawMapBg(){\n if(cityMapBg())return;\n var cv2=")
 SNOTE_OLD = '<p class="snote">音声は 保存も 送信も しません。発音の きろくは この端末の中だけに のこります。</p>'
-# 2026-12-25(キング「同意文v2をWeb版のmainに入れてください」): 声と文字の行き先を全部書く(タスク238の短い説明と置きかえ)。同意の1枚(voice.js の CONSENT1224)と同じ中身。
-SNOTE_NEW = ('<p class="snote">ふだんの発音の声は、ブラウザが文字にします（ChromeはGoogle、SafariはAppleへ送られます）。'
-             '店員やルルの台詞、AIの返事、友だちの手紙の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。'
-             '自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare。使えないときはGroq）へ送ります。'
+# 2026-12-25(キング「この文で決まり」=同意の画面v3。前は v2): 声と文字の行き先を全部書く(タスク238の短い説明と置きかえ)。同意の1枚(voice.js の CONSENT1224)と同じ中身。
+SNOTE_NEW = ('<p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。'
+             '宣言の声も、Microsoftにつながらないときは同じです。'
+             '店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。'
+             'カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。'
              '発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p>')
 
 # 機内アナウンスで読んだ声(タスク048)は、その便のあいだだけ端末の中に置く(ナイロビ tour/ だけ。画面に「録音」などの言葉は出さない)
@@ -1999,6 +2015,7 @@ def trip_patches(o, page):
     _s5 = "var s5=sSec('ルルの カバンの きろくちょう');"
     if o.count(_s5) != 1: raise SystemExit('PATCH MISS (210 autosave note %s)' % page)
     o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));" + OLDMAP1222)
+    o = rep(o, "function closeSettings(){$m('setView').hidden=true;", "function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}")   # 2026-12-25: 閉じたら、自由な会話の続きへ
     # 場所の鍵・タブの鍵
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
@@ -2037,7 +2054,7 @@ OLDMAP1222 = ("(function(){var wb=/\\/tour\\/[^\\/]+\\/(index\\.html)?$/.test(lo
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
     return ("b.appendChild(s4);voiceSetSection(b);\n var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));"
-            "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);\n $m('setView').hidden=false;")
+            "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}\n $m('setView').hidden=false;")   # 2026-12-25: AIの返事・手紙を知らせる(せっていのいちばん下。aireport1225.js)。開いているあいだは自由な会話を止める
 # ---- 場面の部品(ナイロビ・ドーハ共通) ----
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
 # ---- タスク190: GO！(同じ場所の2回目以降は出さない)と、場面の入りの地の文(設定で日本語／英語だけ) ----
@@ -2203,6 +2220,7 @@ function shopRescue(){
  later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
  return true}
 """
+EVJS += _rd('aireport1225.js') + '\n'   # 2026-12-25: AIの返事・手紙を、せっていから知らせる
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
 EVSLOTS_ALL = json.dumps(pre_first(lost_bag_data.SLOTS + letter_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS), ensure_ascii=False)   # タスク165: 全都市インデックスも同じ出来事の一覧を使う
 EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', EVSLOTS_ALL).replace('\\\\w', '\\w')
