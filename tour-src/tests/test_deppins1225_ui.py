@@ -5,7 +5,7 @@
   (1) 断られた後に、新しく隠れた丸が 0   (2) 時計の印と時刻の札は隠れない・画面の中   (3) 断られる前から隠れていた丸は数えて書き出すだけ(直さない)"""
 import os
 _H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_depclock1225_ui.py')
-_s = open(_H, encoding='utf-8').read(); exec(compile(_s[:_s.index('with sync_playwright() as pw:')], _H, 'exec'))
+_s = open(_H, encoding='utf-8').read(); exec(compile(_s[:_s.index('\nwith sync_playwright() as pw:') + 1], _H, 'exec'))
 MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('map').getBoundingClientRect(),keep=st.pos,out={start:keep,pos:{},wait:''};
  function who(el){for(var i=0;i<S.length;i++)if(S[i].g.contains(el)||S[i].lg.contains(el))return i;return -1}
  function inr(b,x,y){return x>b.left&&x<b.right&&y>b.top&&y<b.bottom}
