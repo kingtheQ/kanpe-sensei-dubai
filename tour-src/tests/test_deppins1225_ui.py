@@ -2,7 +2,7 @@
 """2026-12-25 断られた後に時計と時刻の札が出ても、それまで見えていた丸(入れる場所)が、札や2人に隠れない。python3 tour-src/tests/test_deppins1225_ui.py
 全14都市(スター券)と oneworld の4都市を、390×844・360×640・320×538 で開き、2人が地図のどの場所に立っていても、断られる前と後を同じ画面の中で比べる。
 隠れた丸 = 丸の中の点の半分以上で、押すと別の場所の札に当たる(札は押せるので、見えない所は押せない所と同じ)、または2人の絵がかぶっている。
-  (1) 断られた後に、新しく隠れた丸が 0   (2) 時計の印と時刻の札は隠れない・画面の中(390pxでは何にも重ならない。小さい画面では、ほかの丸に4分の1まで)   (3) 断られる前から隠れていた丸は数えて書き出すだけ(直さない)"""
+  (1) 断られた後に、新しく隠れた丸が 0   (2) 時計の印と時刻の札は隠れない・画面の中(390pxでは何にも重ならない。小さい画面では、ほかの丸に4分の1まで)   (3) 名前の札が、新しく画面の外へ切れたり、ほかの札に隠れたりしない   (4) 断られる前から隠れていた丸は数えて書き出すだけ(直さない)"""
 import os
 _H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_depclock1225_ui.py')
 _s = open(_H, encoding='utf-8').read(); exec(compile(_s[:_s.index('\nwith sync_playwright() as pw:') + 1], _H, 'exec'))
@@ -11,10 +11,13 @@ MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('
  function inr(b,x,y){return x>b.left&&x<b.right&&y>b.top&&y<b.bottom}
  function shape(im){var b=im.getBoundingClientRect(),w=b.width*.14;return {left:b.left+w,right:b.right-w,top:b.top,bottom:b.bottom}}
  S.map(function(s){return s.id}).forEach(function(id){
-  st.pos=id;st.lpos=-2;O.render(true);S=st.spots;var P=[shape(st.king.im),shape(st.lulu.im)],r={hid:[],ppl:[]},own=0;
+  st.pos=id;st.lpos=-2;O.render(true);S=st.spots;var P=[shape(st.king.im),shape(st.lulu.im)],r={hid:[],ppl:[],off:[],lab:[]},own=0;
   S.forEach(function(s,i){var d=s.disc.getBoundingClientRect(),cx=(d.left+d.right)/2,cy=(d.top+d.bottom)/2,R=d.width/2,n=0,h=0,p=0;
    for(var a=-3;a<=3;a++)for(var b=-3;b<=3;b++){if(a*a+b*b>10)continue;n++;var x=cx+a*R/3.4,y=cy+b*R/3.4,e=document.elementFromPoint(x,y),w=e?who(e):-1;if(w>=0&&w!==i)h++;if(w===i)own++;if(P.some(function(q){return inr(q,x,y)}))p++}
    if(h*2>=n)r.hid.push(s.id);if(p*2>=n)r.ppl.push(s.id)});
+  S.forEach(function(s,i){var b=s.plate.getBoundingClientRect(),c=0;if(b.left<m.left-2||b.right>m.right+2||b.top<m.top-2||b.bottom>m.bottom+2)r.off.push(s.id);
+   for(var u=0;u<12;u++)for(var v=0;v<4;v++){var e=document.elementFromPoint(b.left+(u+.5)*b.width/12,b.top+(v+.5)*b.height/4),w=e?who(e):-1;if(w>=0&&w!==i&&S[w].lg.contains(e))c++}
+   if(c>=18)r.lab.push(s.id)});
   out.own=Math.min(out.own,own);
   var w=S.filter(function(s){return s.g.getAttribute('data-k3')==='wait'})[0];
   if(w){out.wait=w.id;var c=w.g.querySelector('.om-wait').getBoundingClientRect(),pl=w.plate.getBoundingClientRect(),bad=0;
@@ -39,6 +42,8 @@ with sync_playwright() as pw:
             chk(t + '(0) 前は時計なし・後は時計あり・立つ場所は%d通り' % len(ps), not a['wait'] and bool(b['wait']) and len(ps) == len(b['pos']), (a['wait'], b['wait']))
             chk(t + '(0) 丸を本当に測れている(押すとその場所に当たる点が、丸の点の半分より多い)', min(a['own'], b['own']) > a['n'] * 37 * .5, (a['own'], b['own'], a['n'] * 37))
             chk(t + '(1) 新しく隠れた丸 0', not new, new)
+            nl = {p: d for p, d in ((p, [(k, x) for k in ('off', 'lab') for x in b['pos'][p][k] if x not in a['pos'][p][k]]) for p in ps) if d}
+            chk(t + '(3) 名前の札が、新しく画面の外へ切れたり(off)、ほかの札に3分の1より多く隠れたり(lab)しない', not nl, nl)
             h0 = {p: r for p, r in ((p, b['pos'][p]) for p in ps) if r.get('hit') or not r.get('inside')}
             dd = b['disc'] ** 2; over = {p: r for p, r in h0.items() if not r.get('inside') or [x for x in r.get('hit', []) if (x[2] * x[3] > dd * .25 if x[0] == '丸' else x[2] * x[3] > 30)]}
             chk(t + '(2) 時計と時刻の札は、隠れない・画面の中・ほかの丸には4分の1までしかかからない', not over, {p: (r.get('hit'), r.get('inside')) for p, r in over.items()})
