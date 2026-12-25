@@ -29,7 +29,7 @@ var GROOVE=(function(){
  function scene(o,kind){
   var st=el('div','rt-stage'),v={st:st},talk=kind==='talk',RX=talk?0:kind==='song'?300:245,RY=talk?240:400,RW=talk?1152:768,RH=RW*.625;
   function img(src){var i=el('img');i.alt='';i.src=o.art+src;return i}
-  function man(src,cx,by,w,h,c){var d=el('div','a '+c);[].concat(src).forEach(function(s,k){var i=img(s);if(k)i.hidden=true;d.appendChild(i)});d.style.cssText='width:'+(w/RW*100)+'%;left:'+((cx-w/2-RX)/RW*100)+'%;top:'+((by-h-RY)/RH*100)+'%';st.appendChild(d);return d}
+  function man(src,cx,by,w,h,c){var d=el('div','a '+c);[].concat(src).forEach(function(s,k){var i=img(s);if(k)i.hidden=true;d.appendChild(i)});d.style.cssText='width:'+(w/RW*100)+'%;left:'+((cx-w/2-RX)/RW*100)+'%;bottom:'+((RY+RH-by)/RH*100)+'%';d.__w=w/RW*100;d.__l=(cx-w/2-RX)/RW*100;st.appendChild(d);return d}
   function fx(rows,cx,y,w,c,fill){var d=el('div',c);d.appendChild(dots(rows,fill));d.style.cssText='width:'+(w/RW*100)+'%;left:'+((cx-w/2-RX)/RW*100)+'%;top:'+((y-RY)/RH*100)+'%';st.appendChild(d);return d}
   if(talk){
    v.strip=el('div','gv-strip');v.strip.style.width=(4*1536/RW*100)+'%';
@@ -60,7 +60,8 @@ var GROOVE=(function(){
   function start(buf){S.buf=buf;S.ci=-1;S.bi=0;S.ph='play';if(V.wall)V.wall.textContent='';src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);t0=AC.currentTime+.12;src.start(t0);loop()}
   function fail(){if(!S.on)return;S.ph='fail';card.textContent='';card.appendChild(el('div','gv-load','音を読めませんでした。✕でもどって、もう一度ためしてください。'))}
   function kick(e,c,ms){if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(function(){e.classList.remove(c)},ms||140)}
-  function step(e,k){if(!e)return;[].forEach.call(e.children,function(i,j){i.hidden=j!==k})}
+  function step(e,k){if(!e||e.__k===k)return;e.__k=k;var g=k===2?(e===V.lu?1.2:1.04):1;e.style.width=e.__w*g+'%';e.style.left=e.__l-e.__w*(g-1)/2+'%';   /* 立ち絵は、歩く絵と頭の大きさをそろえる */
+   [].forEach.call(e.children,function(i,j){i.hidden=j!==k})}
   function row(l,four){
    var r=el('div','gv-r '+l.w);if(!four)r.appendChild(el('em','',NAME[l.w]));var ms=l.s.map(function(x){var m=el('div','gv-m '+(x[1]?'s':'k')),d=el('div','d');d.appendChild(el('i'));m.appendChild(d);m.appendChild(el('span','',x[0]));r.appendChild(m);return m});return {e:r,ms:ms,l:l}}
   function paint(c){
