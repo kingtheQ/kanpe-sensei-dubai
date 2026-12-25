@@ -2015,6 +2015,7 @@ def trip_patches(o, page):
     _s5 = "var s5=sSec('ルルの カバンの きろくちょう');"
     if o.count(_s5) != 1: raise SystemExit('PATCH MISS (210 autosave note %s)' % page)
     o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));" + OLDMAP1222)
+    o = rep(o, "function closeSettings(){$m('setView').hidden=true;", "function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}")   # 2026-12-25: 閉じたら、自由な会話の続きへ
     # 場所の鍵・タブの鍵
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
             "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
@@ -2053,7 +2054,7 @@ OLDMAP1222 = ("(function(){var wb=/\\/tour\\/[^\\/]+\\/(index\\.html)?$/.test(lo
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
     return ("b.appendChild(s4);voiceSetSection(b);\n var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));"
-            "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);\n $m('setView').hidden=false;")
+            "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}\n $m('setView').hidden=false;")   # 2026-12-25: AIの返事・手紙を知らせる(せっていのいちばん下。aireport1225.js)。開いているあいだは自由な会話を止める
 # ---- 場面の部品(ナイロビ・ドーハ共通) ----
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
 # ---- タスク190: GO！(同じ場所の2回目以降は出さない)と、場面の入りの地の文(設定で日本語／英語だけ) ----
@@ -2219,6 +2220,7 @@ function shopRescue(){
  later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
  return true}
 """
+EVJS += _rd('aireport1225.js') + '\n'   # 2026-12-25: AIの返事・手紙を、せっていから知らせる
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
 EVSLOTS_ALL = json.dumps(pre_first(lost_bag_data.SLOTS + letter_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS), ensure_ascii=False)   # タスク165: 全都市インデックスも同じ出来事の一覧を使う
 EVJS = EVJS.replace("||[])[1]||'';", "||[])[1]||(window.__CHK?'off':'');", 1).replace('EVSLOTS_JSON', EVSLOTS_ALL).replace('\\\\w', '\\w')

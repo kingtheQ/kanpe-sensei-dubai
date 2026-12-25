@@ -1015,6 +1015,10 @@
   "test_aioff1225.py": {
    "sec": 536.1,
    "timeout": 1800
+  },
+  "test_aireport1225.py": {
+   "sec": 180.0,
+   "timeout": 1200
   }
  }
 }

@@ -4662,9 +4662,9 @@ function openSettings(){
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
- var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);
+ var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
  $m('setView').hidden=false;$m('setBack').focus()}
-function closeSettings(){$m('setView').hidden=true;
+function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}
  if(G.view==='scene'&&G.scene&&!G.scene.hub&&G.cueSil!==undefined&&(G.cueSil!==PREF.silent||G.cueMode!==PREF.mode)&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist')){G.sid++;clearTimers();stopSay();showCue()}}
 $m('setBack').addEventListener('click',closeSettings);
 (function(){var mb=document.querySelector('#mapView .mapbar>div'),sb=$m('sndBtn');if(mb&&sb)mb.insertBefore(mkSetBtn(),sb);
@@ -7095,6 +7095,50 @@ function shopRescue(){
  var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}
  later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
  return true}
+/* ===== AIの返事・手紙を、作った人に知らせる(キング 2026-12-25「知らせるボタンは、設定の中でいいです。世界観が重要です」) =====
+   ・出る所は「せってい」のいちばん下の1つだけ。会話の画面と手紙には、ボタンも印も置かない。知らせるものが無いときは、せっていにも出さない。
+   ・対象は、いちばん新しく見たAIの文1つ(自由な会話の返事・直した文か、開いた手紙)。この中(メモリ)だけに置き、端末には残さない。ページを変えると消える。
+   ・送るもの: その文・えらんだ理由・町と場面の名前だけ。声・自分が話したこと・端末の番号は送らない。文を書く欄は作らない(名前や住所が入らないように)。
+   ・送り先: 中継(relay/worker.js)の POST /report。60日で消える。送れないときは「いまは 送れません」と出すだけで、ゲームは止めない。
+   ・せっていを開いているあいだは、自由な会話の時計とマイクを止める(FT.hold)。 */
+var AIRP=(function(){
+ var cur=null,self={waitMs:10000};
+ var WHY=[['bad','いやな ことば'],['wrong','まちがい'],['other','そのほか']];
+ var T={tag:'おはなし',talk:'さっきの へんじを 知らせる',letter:'さっきの 手紙を 知らせる',
+  what:'送るもの：上の文、えらんだもの、町と 場面の名前、送った時刻。あなたの声や 話したことは 送りません。上の文に 入っている言葉は、そのまま 送ります。60日で 消します。',
+  go:'知らせる',no:'やめる',busy:'送っています…',ok:'知らせました。ありがとう。',ng:'いまは 送れません。あとで もう一度 おしてね。'};
+ self.words=T;self.why=WHY;
+ function url(){return (typeof RELAY_URL==='string'&&/^https:\/\//.test(RELAY_URL))?RELAY_URL.replace(/\/+$/,'')+'/report':''}
+ /* AIの文を画面に出したときに呼ぶ。place = cafe / school / street / letter */
+ self.note=function(text,place,city){text=String(text||'').trim();if(text)cur={text:text.slice(0,700),place:place,city:city||''}};
+ self.talk=function(S,text){var v=String(S&&S.vid||''),c='';try{c=CAF242.ctx(S).city||''}catch(e){}
+  self.note(text,(S&&S.d&&S.d.stalk)?'street':/_sch_/.test(v)?'school':'cafe',c)};
+ self.last=function(){return cur?{text:cur.text,place:cur.place,city:cur.city}:null};
+ /* せってい(openSettings)の最後に呼ばれる */
+ self.section=function(b){
+  if(!cur||!url())return;var it=cur,why='',busy=false,s=sSec(T.tag);s.id='airp1225';
+  var op=el('button','btn sub',it.place==='letter'?T.letter:T.talk),bx=el('div','airp'),msg=el('div','dd2','');op.type='button';op.setAttribute('aria-expanded','false');bx.hidden=true;msg.setAttribute('role','status');msg.hidden=true;
+  bx.appendChild(el('div','airt',it.text));
+  var sg=el('div','sseg col'),bs=[];WHY.forEach(function(w){var x=el('button',null,w[1]);x.type='button';x.setAttribute('aria-pressed','false');x.addEventListener('click',function(){if(busy)return;why=w[0];bs.forEach(function(y){y.setAttribute('aria-pressed',y===x?'true':'false')});go.disabled=false});bs.push(x);sg.appendChild(x)});
+  bx.appendChild(sg);bx.appendChild(el('div','dd2',T.what));
+  var row=el('div','airr'),go=el('button','btn sub',T.go),no=el('button','btn sub',T.no);go.type=no.type='button';go.disabled=true;row.appendChild(go);row.appendChild(no);bx.appendChild(row);
+  function say1(t){msg.textContent=t;msg.hidden=!t}
+  function fold(){bx.hidden=true;op.hidden=false;op.setAttribute('aria-expanded','false')}
+  op.addEventListener('click',function(){say1('');bx.hidden=false;op.hidden=true;op.setAttribute('aria-expanded','true');try{s.scrollIntoView({block:'nearest'})}catch(e){}});
+  no.addEventListener('click',function(){if(busy)return;say1('');fold();op.focus()});
+  go.addEventListener('click',function(){if(busy||!why)return;busy=true;go.disabled=true;say1(T.busy);
+   send(it,why,function(ok){busy=false;
+    if(ok){if(cur===it)cur=null;try{FT.drop(it.text)}catch(e){}bx.hidden=true;op.hidden=true;say1(T.ok)}else{go.disabled=false;say1(T.ng)}
+    try{msg.scrollIntoView({block:'nearest'})}catch(e){}})});
+  s.appendChild(op);s.appendChild(bx);s.appendChild(msg);b.appendChild(s)};
+ function send(it,why,cb){
+  var done=false,ac=window.AbortController?new AbortController():null;function end(ok){if(done)return;done=true;clearTimeout(to);cb(ok)}
+  var to=setTimeout(function(){try{if(ac)ac.abort()}catch(e){}end(false)},self.waitMs);
+  if(navigator.onLine===false){end(false);return}
+  try{fetch(url(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:it.text,why:why,place:it.place,city:it.city}),cache:'no-store',signal:ac?ac.signal:undefined})
+   .then(function(r){end(!!r.ok)}).catch(function(){end(false)})}catch(e){end(false)}}
+ return self})();
+
 /* ===== 英会話カフェの5分自由会話(タスク073) =====
    台本パート(5往復)が終わったあと、先生が英語で自由会話に誘う。承諾すると5分、先生と声で話す。
    ・入るのは場面データに freetalk=1 がある場面(nbo_eikaiwa1)だけ。音声認識のないブラウザと「こえをださないモード」(PREF.silent)では誘わない。
@@ -7141,7 +7185,8 @@ var FT=(function(){
   offMid:'Sorry, I have to stop here for now. It was fun talking with you!',
   offSt:"Oh, sorry, I can't talk right now. Have a nice day!",
   offMidSt:'Sorry, I have to go now. It was nice talking to you!',
-  offJa:'今は 話せないみたい。また あとで 話しかけてね。'};
+  offJa:'今は 話せないみたい。また あとで 話しかけてね。',
+  may:'まちがえることがあります'};   /* キング 2026-12-25: 自由な会話の画面のいちばん下に、小さく薄く。言葉はこれだけ */
  var BYE=/\b(good\s?bye|bye|see you|see ya|i have to go|i must go|i should go|gotta go|i have to leave|talk to you later)\b/i;
  var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0,downMs:60000};
  var downAt=0;   /* AIが返事を作れなかった時刻。そのあと1分は中継を呼ばず、すぐ「今は話せない」と伝える(待たせない・何度も呼ばない)。端末には残さない */
@@ -7152,7 +7197,13 @@ var FT=(function(){
  function canTalk(){return !!SR&&!PREF.silent}
  self.want=function(S){return !!(S&&S.d&&S.d.freetalk&&canTalk())};
  /* カップの残り(1→0)。自由会話の最中だけ数を返す(それ以外は null=カップを描かない) */
- self.cup=function(){if(!st||!st.on||st.dead)return null;return Math.max(0,Math.min(1,1-(self.clock()-st.t0)/(st.lim||LIMIT)))};
+ self.cup=function(){if(!st||!st.on||st.dead)return null;return Math.max(0,Math.min(1,1-((st.h0||self.clock())-st.t0)/(st.lim||LIMIT)))};
+ /* 2026-12-25: せっていを開いているあいだは、会話の時計とマイクを止める(閉じたら、続きから聞く)。相手が話している途中・返事を待っている途中は、そのまま終わりまで進めて、聞く番で待つ */
+ self.hold=function(on){
+  if(on){if(!alive()||!st.on||st.closing||st.h0)return;st.h0=self.clock();if(st.mode==='listen'){killRec();st.mode='hold';st.pend=1;st.heard.textContent=''}return}
+  if(!st||!st.h0)return;st.t0+=self.clock()-st.h0;st.h0=0;if(alive()&&!st.closing&&st.pend){st.pend=0;later(250,listen)}};
+ /* 知らせたAIの文は、このあとAIに渡す会話の履歴から外す(aireport1225.js) */
+ self.drop=function(t){if(st)st.hist=st.hist.filter(function(m){return m.role!=='assistant'||m.content.indexOf(String(t).slice(0,200))<0})};
  function alive(){return !!st&&!st.dead&&G.sid===st.sid&&G.view==='scene'&&G.phase==='free'}
  function pick(a){return a[Math.floor(Math.random()*a.length)]}
  /* 直近に使った文を避けて選ぶ(聞き返し・無音の質問・言い直しの一言。連続で同じ文を出さない)。使った文はこの中(メモリ)だけに置く */
@@ -7241,8 +7292,8 @@ var FT=(function(){
    if(st.mode==='listen'){if(!submitNow()){abortRec();clearSil();st.buf='';st.interim='';st.heard.textContent='…';armNo();startRec()}return}
    if(st.mode==='say'&&!st.seq){stopSay();spSay=false;listen()}});
   by.addEventListener('click',function(){byeFlow()});
-  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic}
- function expired(){return !!st&&st.on&&self.clock()-st.t0>=(st.lim||LIMIT)}
+  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);box.appendChild(el('div','ftmay1225',L.may));panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic}
+ function expired(){return !!st&&st.on&&(st.h0||self.clock())-st.t0>=(st.lim||LIMIT)}
  function tick(){
   if(!alive())return;
   if(!st.closing&&expired()){if(st.mode==='listen'||st.mode==='think')closeTime();else st.expired=1}
@@ -7254,6 +7305,7 @@ var FT=(function(){
  function showHeard(){st.heard.className='ftheard live';st.heard.textContent=curText()||'…'}
  function listen(){
   if(!alive()||st.closing)return;
+  if(st.h0){st.mode='hold';st.pend=1;return}   /* せっていを開いているあいだは、聞きはじめない */
   if(st.expired||expired()||st.turns>=(st.maxT||MAXTURN)){closeTime();return}
   stopSay();spSay=false;killRec();st.mode='listen';st.seq=0;st.buf='';st.interim='';st.spoke=false;st.restarts=0;
   st.heard.className='ftheard live';st.heard.textContent='…';
@@ -7347,13 +7399,13 @@ var FT=(function(){
  function speakReply(rep){
   if(!alive()||st.closing)return;
   if(expired()){closeTime();return}
-  st.seq=0;hideFix();
+  st.seq=0;hideFix();if(typeof AIRP!=='undefined')AIRP.talk(st.S,rep);
   teacherSays(rep,function(){if(st.expired||expired())closeTime();else later(250,listen)})}
  /* ---- 言い直し(タスク079): はっきりした間違いのときだけ。お手本(先生が読む)→本人が言い直す→先生が短く受けて、reply で会話が続く ----
     ・ゆるい一致でOK(単語の7割ほど。1文字ちがいの聞き間違いは同じ語とみなす)。2回合わなければ、先生がもう一度お手本を言って会話を進める。点数・「間違い」の言葉・ラベルは出さない。 */
  function startRedo(fx,rep){
   st.redo={fix:fx,rep:rep,tries:0,quiet:0};
-  if(st.fixEl)st.fixEl.textContent=fx;
+  if(st.fixEl)st.fixEl.textContent=fx;if(typeof AIRP!=='undefined')AIRP.talk(st.S,fx);
   teacherSays(fx,function(){later((window.gap213?gap213('mic',300):300),listen)},1)}
  function hideFix(){if(st&&st.fixEl)st.fixEl.textContent=''}
  function judgeRedo(txt){

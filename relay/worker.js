@@ -5,6 +5,9 @@
 //    Workers AI が使えないときは 502/503 を返し、ゲームが「今は話せない」と伝えて元の場面へ戻る。
 //    設定に CHAT_API_URL・CHAT_API_KEY が残っていても、このコードは読まない。
 // ③ POST /letter … 世界一周編の「友達からの手紙」(タスク148)。友達本人として書いた英語の手紙の本文だけを、ゲームに返す。/chat と同じ接続先・同じモデル(CHAT_MODEL)を使う。
+// ④ POST /report … AIの返事・手紙を、遊んでいる人が「せってい」から知らせる(2026-12-25)。受け取るのは、その文・理由・町と場面の名前だけ。
+//    置き場は Cloudflare D1 の表 ai_reports(バインディング REPORTS。表の形は reports.sql)。60日で消す(知らせが届くたび＋1日1回の scheduled)。REPORTS が無いときは 503。
+//    声・遊んでいる人の発言・IPアドレス・端末の番号は書かない。届いた文は読むだけの物で、AIには渡さない。
 // キーはコードに書かない。Cloudflare の「シークレット」（AZURE_SPEECH_KEY）に、持ち主が自分の手で登録する。
 
 const TOKEN_LIFETIME_MS = 9 * 60 * 1000; // Azure のトークンは10分有効。余裕を見て9分で使い回しを止める
@@ -136,6 +139,16 @@ const LETTER_PROMPT = [
   '11. Output only the letter text: no title, no lists, no emoji, no markdown, no notes.',
 ].join('\n');
 let letterHitsMap = new Map(); // ip -> { n, reset }（/letter 専用）
+
+// ---- /report(2026-12-25)----
+const REPORT_MAX_PER_MIN_PER_IP = 3; // 1つの端末あたり、1分に知らせる回数の上限
+const REPORT_MAX_PER_DAY = 200; // 全体で、24時間に書きこむ件数の上限(いたずらで無料枠を使い切らないため)
+const REPORT_MAX_BODY = 2000; // 受け取る本文の上限(文字数)
+const REPORT_MAX_TEXT = 700; // 知らせる文の上限(手紙の上限と同じ)
+const REPORT_KEEP_MS = 60 * 24 * 60 * 60 * 1000; // 残す期間 60日。Google の「集めてから90日以内に消しはじめる」より短く、D1 の巻きもどし用の控え(無料プラン7日)を足しても90日に届かない
+const REPORT_WHY = ['bad', 'wrong', 'other'];
+const REPORT_PLACE = ['cafe', 'school', 'street', 'letter'];
+let reportHitsMap = new Map(); // ip -> { n, reset }(/report 専用。約1分だけ覚え、表には書かない)
 
 let chatHitsMap = new Map(); // ip -> { n, reset }（/chat 専用。/token の回数とは別に数える）
 
@@ -429,7 +442,47 @@ async function handleLetter(request, env, cors) {
   return json({ error: 'upstream_error' }, 502, cors);
 }
 
+// ---- /report の部品 ----
+// 決まった形だけ通す。知らない項目は捨てる(表に入らない)。形が悪ければ null
+function cleanReport(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b) || typeof b.text !== 'string') return null;
+  const text = b.text.replace(/\r/g, '').trim();
+  if (text.length < 2 || text.length > REPORT_MAX_TEXT || !ASCII_OK.test(text.replace(/\n/g, ' '))) return null; // AIの文は英語だけ
+  if (!REPORT_WHY.includes(b.why) || !REPORT_PLACE.includes(b.place)) return null;
+  const city = typeof b.city === 'string' && Object.prototype.hasOwnProperty.call(CITY242, b.city) ? b.city : '';
+  return { text, why: b.why, place: b.place, city };
+}
+async function purgeReports(env, now) {
+  await env.REPORTS.prepare('DELETE FROM ai_reports WHERE at < ?').bind(now - REPORT_KEEP_MS).run();
+}
+async function handleReport(request, env, cors) {
+  if (!env.REPORTS || typeof env.REPORTS.prepare !== 'function') return json({ error: 'not_configured' }, 503, cors);
+  const now = Date.now();
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (countHit(reportHitsMap, ip, now, REPORT_MAX_PER_MIN_PER_IP)) return json({ error: 'rate_limited' }, 429, Object.assign({ 'Retry-After': '60' }, cors));
+  let text;
+  try { text = await request.text(); } catch (e) { return json({ error: 'bad_request' }, 400, cors); }
+  if (text.length > REPORT_MAX_BODY) return json({ error: 'too_large' }, 413, cors);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return json({ error: 'bad_request' }, 400, cors); }
+  const r = cleanReport(body);
+  if (!r) return json({ error: 'bad_request' }, 400, cors);
+  try {
+    await purgeReports(env, now);
+    const c = await env.REPORTS.prepare('SELECT COUNT(*) AS n FROM ai_reports WHERE at >= ?').bind(now - 24 * 60 * 60 * 1000).first();
+    if (c && c.n >= REPORT_MAX_PER_DAY) return json({ error: 'busy' }, 429, cors);
+    await env.REPORTS.prepare('INSERT INTO ai_reports (at, place, city, why, text) VALUES (?, ?, ?, ?, ?)').bind(now, r.place, r.city, r.why, r.text).run();
+  } catch (e) {
+    return json({ error: 'store_error' }, 502, cors); // 中身は返さない
+  }
+  return json({ ok: true }, 200, cors);
+}
+
 export default {
+  // 1日1回(wrangler.toml の crons): 60日をすぎた知らせを消す
+  async scheduled(event, env) {
+    if (env.REPORTS && typeof env.REPORTS.prepare === 'function') await purgeReports(env, Date.now());
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
@@ -439,12 +492,13 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: ok ? 204 : 403, headers: cors });
     }
-    if (url.pathname !== '/token' && url.pathname !== '/chat' && url.pathname !== '/letter') return json({ error: 'not_found' }, 404, cors);
+    if (url.pathname !== '/token' && url.pathname !== '/chat' && url.pathname !== '/letter' && url.pathname !== '/report') return json({ error: 'not_found' }, 404, cors);
     if (request.method !== (url.pathname === '/token' ? 'GET' : 'POST')) return json({ error: 'method_not_allowed' }, 405, cors);
     // ブラウザから来た求めだけ通す（Origin が許可リストにあるものだけ）
     if (!ok) return json({ error: 'forbidden' }, 403);
     if (url.pathname === '/chat') return handleChat(request, env, cors);
     if (url.pathname === '/letter') return handleLetter(request, env, cors);
+    if (url.pathname === '/report') return handleReport(request, env, cors);
 
     const key = env.AZURE_SPEECH_KEY;
     const region = env.AZURE_SPEECH_REGION || 'eastus';
