@@ -132,7 +132,7 @@ class Song:
         if os.environ.get('VOICE_DIR'): s.vo.astype(np.float32).tofile(os.path.join(os.environ['VOICE_DIR'], name + '-voice.f32')); s.mu.astype(np.float32).tofile(os.path.join(os.environ['VOICE_DIR'], name + '-mu.f32'))   # 声だけ(聞き取りの確かめ用)
         print(name, 'sec', round(s.n / R, 1), 'KB', os.path.getsize(p) // 1000); s.lines.sort(key=lambda l: l['a']); d = {'file': name + '.mp3', 'len': round(s.st[-1], 3), 'lines': s.lines, 'beats': sorted(s.beats), 'sec': s.sec}
         at = {id(l): i for i, l in enumerate(s.lines)}
-        if s.cd: d['cards'] = [{'r': [at[id(l)] for l in q], **({'f': 1} if f else {}), **({'h': at[id(h)]} if h else {})} for q, f, h in s.cd]; d['ev'] = sorted(s.ev)
+        if s.cd: d['cards'] = [{'r': [at[id(l)] for l in q], **({'f': 1} if f else {}), **({'h': at[id(h)]} if h else {})} for q, f, h in s.cd]; d['cards'].sort(key=lambda c: s.lines[c.get('h', c['r'][0])]['a']); d['ev'] = sorted(s.ev)
         return d
 LU = dict(voice='af_heart', pitch=1.17, speed=1.0); GUY = dict(voice='am_michael', pitch=1.04, speed=.95)
 def crowd(s, bar, b, ph, beats, g=.5, tail=.34):   # みんなの声(3人)

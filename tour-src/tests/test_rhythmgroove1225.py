@@ -37,6 +37,7 @@ chk('A9 つなげた形: 台詞は、止まらない型と歌の型と同じ', [
 for k in ('safari', 'market'):
     d = D[k]; use = [i for c in d['cards'] for i in c['r'] + ([c['h']] if 'h' in c else [])]; hd = next(c for c in d['cards'] if 'h' in c)
     chk('A10 %s: 全部の行が画面に出る・歌の4行の頭が、その曲の4つの言葉・速さは遅くならない' % k, set(use) == set(range(len(d['lines']))) and [d['lines'][i]['s'][0][0].lower().strip(',') for i in hd['r']] == list(HEAD[k]) and max(b[0] - a[0] for a, b in zip(d['beats'], d['beats'][1:])) < .69)
+    ca = [d['lines'][c.get('h', c['r'][0])]['a'] for c in d['cards']]; chk('A13 %s: カードは時間の順' % k, ca == sorted(ca))
     chk('A11 %s: 場面の動きの名前' % k, {e[1] for e in d['ev']} <= {'place', 'L', 'R', 'C', 'run', 'sing', 'stand'} and sum(e[1] == 'place' for e in d['ev']) == 1)
 chk('A12 3曲の歌詞は、行が重ならない', len({' '.join(x[0] for x in l['s']) for k in TRIO for l in D[k]['lines'] if len(l['s']) > 3}) >= 25)
 INIT = """window.__c={sr:0,gum:0};(function(){function R(){window.__c.sr++}window.SpeechRecognition=R;window.webkitSpeechRecognition=R;try{var m=navigator.mediaDevices;if(m)m.getUserMedia=function(){window.__c.gum++;return Promise.reject(1)}}catch(e){}})();"""
