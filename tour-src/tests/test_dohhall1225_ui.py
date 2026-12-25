@@ -4,7 +4,7 @@
   W1 地図(幅 390・412・360・320): どの丸に立っていても、到着ホールの札が、ほかの札・丸・キングとルルに重ならない。画面からはみ出さない
   W2 ホールは到着側の丸の中にあり、手続きのあとは鍵もグレーもない。出発の日はグレー / W3 押すと3つの行＋マップにもどる。行が切れない・押せる
   W4 行を選ぶとその場面が始まり、「マップに もどる」・終わりで、ホールの前に戻る / W5 キングとルルの歩く線が、海を通らず、出発側の丸に触れない"""
-import os, re, sys, json, math
+import os, re, sys, json, math, time, datetime, threading, http.server, socketserver
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = open(os.path.join(ROOT, 'tour-src', 'tests', 'test_hotel1225_ui.py'), encoding='utf-8').read().replace("'HOTEL1225_SHOTS'", "'DOHHALL1225_SHOTS'").replace("'.hot1225'", "'.dqbox'")
