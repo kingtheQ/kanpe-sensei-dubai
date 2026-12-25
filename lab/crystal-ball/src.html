@@ -85,9 +85,9 @@ function menu(){skip=null;stop();show('pick','','',[['じゆうに 話す',()=>{
 function pick(){show('pick','','',[['じこしょうかい',()=>{clip='intro';ready(JP.intro)}],['旅の約束',()=>{clip='oath';ready(JP.oath)}],['未来の自分へ',()=>{clip='future';ready(JP.future)}],['もどる',menu]])}
 function ready(t){stop();S='ready';O.dimT=.62;O.gems=30;O.num=30;show(t?'pick read':'pick','',t,[['話しはじめる',()=>rec(t),'試作なので、マイクは使っていません']])}
 let r0=0;function rec(t){S='rec';r0=performance.now();show(t?'pick read':'pick','',t,[['話しおわる',recEnd]])}
-function recEnd(){if(S!=='rec')return;S='talk';O.gems=-1;O.num=-1;O.dimT=1;O.magic=Math.max(0,O.magic-1);O.suck=.9;O.ring(1,1,.6);[0,2,4,5].forEach((i,k)=>bell(SC[i],.05,k*.11,1.6));hide();setTimeout(()=>invite(true),900)}
+function recEnd(){if(S!=='rec')return;S='talk';O.gems=-1;O.num=-1;O.dimT=1;O.magic=Math.max(0,O.magic-1);O.suck=.9;O.ring(1,.66,.6);[0,2,4,5].forEach((i,k)=>bell(SC[i],.05,k*.11,1.6));hide();setTimeout(()=>invite(true),900)}
 function invite(say){skip=null;S='stroke';O.charge=0;if(say)sage('stroke',()=>{});else{stop();show('',L.stroke[0],L.stroke[1])}}
-let up=0;function full(){S='full';O.burst(46,.9);O.ring(1,1,.8);[0,3,5,7,8].forEach((i,k)=>bell(SC[i],.06,k*.09,2));up=0;sage('letgo',()=>{});try{navigator.vibrate&&navigator.vibrate(24)}catch(e){}}
+let up=0;function full(){S='full';O.burst(46,.9);O.ring(1,.66,.8);[0,3,5,7,8].forEach((i,k)=>bell(SC[i],.06,k*.09,2));up=0;sage('letgo',()=>{});try{navigator.vibrate&&navigator.vibrate(24)}catch(e){}}
 function answer(){S='gather';stop();hide();O.suck=1.15;setTimeout(()=>{if(S!=='gather')return;S='voice';O.charge=0;O.burst(34,.8);win.className='me off';const n=voice('m_'+clip,after,true),t0=performance.now();EN[clip].forEach((s,i)=>setTimeout(()=>{if(n===busN&&S==='voice')show('me',s)},A['m_'+clip].t[i]*1000))},1050)}
 function after(){S='after';O.voice=0;O.burst(20,.6);const m=O.magic,b=[['もういちど 撫でる',()=>invite(false)]];if(m>0)b.push(['作り直す（のこり '+m+'回）',()=>{S='talk';if(m===1){sage('last',choose);skip=choose}else choose()}]);else b.push(['さいしょから',open]);show('pick','','',b)}
 
@@ -109,13 +109,13 @@ function tick(now){requestAnimationFrame(tick);let dt=(now-last)/1000;last=now;i
  if(S==='full'){up=O.down?0:up+dt;if(up>.65)answer()}
  if((S!=='stroke'&&S!=='full'&&S!=='gather')&&!O.down&&S!=='voice')O.charge*=Math.exp(-dt*.7);
  if(S==='voice'&&ctx&&ctx.state==='running'){ana.getByteTimeDomainData(adat);let s=0;for(let i=0;i<512;i++){const v=(adat[i]-128)/128;s+=v*v}O.voice=Math.min(1,Math.sqrt(s/512)*3)}else if(S==='voice')O.voice=.3+.25*Math.sin(now/170);
- if(S==='voice'){nr-=dt;if(O.voice>.42&&edge<=.42&&nr<0){O.ring(.9,.55+.45*O.rnd(),.5);nr=.34}edge=O.voice}
+ if(S==='voice'){nr-=dt;if(O.voice>.42&&edge<=.42&&nr<0){O.ring(1,[0,.33,.66,.66,1][(O.rnd()*5)|0],.5);nr=.34}edge=O.voice}
  if(ctx&&tg){const g=O.down?Math.min(.20,.018+O.speed*.055):0,t=ctx.currentTime;tg.gain.setTargetAtTime(g,t,O.down?.07:.35);const b=1+.012*O.lx-.02*O.ly+.004*Math.sin(now/180);tones.forEach(([o,f],i)=>o.frequency.setTargetAtTime(f*b*(i===3&&O.charge>.5?1.0:1),t,.06));duck.gain.setTargetAtTime(S==='voice'?.35:1,t,.2)}
  O.step(dt);O.render(buf);cx1.putImageData(img,0,0);
  if(O.sp.length||ST.dirty){cx2.clearRect(0,0,W,H);O.sparks(dot);ST.dirty=O.sp.length>0}
  const c=performance.now()-c0;ST.cost.push(c);ST.gap.push(dt*1000);if(ST.cost.length>900){ST.cost.shift();ST.gap.shift()}
  /* 重いスマホでは、ドットを少し大きくして なめらかさを守る */
- if(++warm===70&&coarse<2){const a=ST.cost.slice(-50).sort((x,y)=>x-y)[25];if(a>12){coarse++;fit()}warm=a>12?0:71}}
+ if(++warm===70&&coarse<2){const a=ST.cost.slice(-50).sort((x,y)=>x-y)[25];if(a>10){coarse++;fit()}warm=a>10?0:71}}
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,120)});
 document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden)ctx.suspend();else ctx.resume()}});
 fit();open();requestAnimationFrame(tick);
