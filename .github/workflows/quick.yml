@@ -10,7 +10,7 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -20,10 +20,8 @@ jobs:
           python3 -m playwright install --with-deps --only-shell chromium >/dev/null
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk >/dev/null
       - run: |
-          export SHOT64=1; T=lab/crystal-ball/tools/test_page.py
-          PART=size python3 $T shots > size.log 2>&1 & A=$!
-          rc=0; PART=flow python3 $T shots || rc=1
-          wait $A || rc=1; cat size.log
-          echo NEW; PART=speed python3 $T shots || rc=1
-          echo OLD; PAGE=lab/crystal-ball/old.html PART=speed python3 $T shots || rc=1
+          export SHOT64=1; T=lab/crystal-ball/tools; rc=0; node --version
+          python3 $T/test_real.py fx/worker.mjs fx/ja.wav || rc=1
+          echo REALTTS; TTS=real timeout 700 python3 $T/test_real.py fx/worker.mjs fx/ja.wav || rc=1
+          echo SAMPLE; PART="flow size" SHOT64=0 python3 $T/test_page.py shots || rc=1
           exit $rc
