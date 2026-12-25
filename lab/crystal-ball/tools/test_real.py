@@ -41,7 +41,7 @@ def tc(d, t, x=0, y=0): d.send('Input.dispatchTouchEvent', dict(type=t, touchPoi
 def pet(g, d, sec=9, until='stroke'):
     q = geo(g); t0 = time.time(); a = 0
     while time.time() - t0 < sec and st(g) == until: a += .22; tc(d, 'touchMove' if a > .3 else 'touchStart', q['x'] + math.cos(a) * q['r'] * .55, q['y'] + math.sin(a) * q['r'] * .55); time.sleep(.012)
-    tc(d, 'touchEnd')
+    if a: tc(d, 'touchEnd')
 def gate(g, code='test-code-0123456789', pics=False):
     tap(g, 0); time.sleep(.3); pics and shot(g, 'r01-consent'); chk('CloudflareのAI' in g.locator('#jp').inner_text(), '録る前に、送り先を伝える'); chk(not any(RELAY in u or 'ptts' in u for u in g.reqs), '「送ってOK」の前は 何も読みこまない・送らない'); tap(g, 0); g.locator('#cd').fill(code); pics and shot(g, 'r02-code'); tap(g, 0); wait(g, 'talk')
 def talk(g, sec, pics=False):
