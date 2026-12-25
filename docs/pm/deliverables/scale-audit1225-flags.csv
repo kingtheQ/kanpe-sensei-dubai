@@ -1,0 +1,724 @@
+﻿都市,場面ID,絵の設定ID,背景,項目,測った値・見えたこと,基準にした物,直し方
+羽田・ナイロビ,hnd_checkin_ow,hcheckin_ow,haneda-checkin-qatar-v1.png,2小,n139h114-desk_ow: 頭がキングの0.87倍。足もとはキングより184px奥(カウンター・窓口の向こう),キングの頭 112px・全身 238px・カウンターの線,表示高さで済む
+羽田・ナイロビ,hnd_checkin_ow,hcheckin_ow,haneda-checkin-qatar-v1.png,全身,n139h114-desk_ow: 全身がキングの0.87倍,キングの頭 112px・全身 238px,表示高さで済む
+羽田・ナイロビ,hnd_checkin_star,hcheckin_st,haneda-turkish-checkin-v1.png,2小,n139h114-desk_star: 頭がキングの0.87倍。足もとはキングより184px奥(カウンター・窓口の向こう),キングの頭 112px・全身 238px・カウンターの線,表示高さで済む
+羽田・ナイロビ,hnd_ev_ca_ow,cabinseat,cabin-close-bg.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+羽田・ナイロビ,hnd_ev_ca_star,cabinseat,cabin-close-bg.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+羽田・ナイロビ,hnd_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+羽田・ナイロビ,hnd_plane_ow,hcabin_ow,haneda-cabin-qatar-pax-v1.png,2小,ca-front-274: 頭がキングの0.88倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+羽田・ナイロビ,hnd_plane_star,hcabin_st,haneda-cabin-turkish-pax-v1.png,2小,ca-front-274: 頭がキングの0.88倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+羽田・ナイロビ,nbo_art1,artK,nairobi-cafe-art-v1.png,2小,n139h120-cafe_staff3: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_art2,artK,nairobi-cafe-art-v1.png,2小,n139h120-cafe_staff4: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_cafe242,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_cafe242b,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_cafe242r,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_chat2,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_chat2,javaK,nairobi-cafe-java-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+羽田・ナイロビ,nbo_chat3,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_chat3,javaK,nairobi-cafe-java-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+羽田・ナイロビ,nbo_chat4,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_chat4,javaK,nairobi-cafe-java-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+羽田・ナイロビ,nbo_chat5,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_chat5,javaK,nairobi-cafe-java-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+羽田・ナイロビ,nbo_duty1,nduty1,nairobi-dutyfree-v1.png,2小,n139h114-duty_staff: 頭がキングの0.81倍。足もとはキングより333px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_duty2,nduty2,nairobi-dutyfree-v1.png,2小,n139h114-duty_staff2: 頭がキングの0.81倍。足もとはキングより333px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_ev_a_dropped,immig,nairobi-immigration.png,4歩,キングの頭: 歩き 51px → 止まり(tk-king-back) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+羽田・ナイロビ,nbo_ev_a_dropped,immig,nairobi-immigration.png,4歩,ルルの全身: 歩き 94px → 止まり 132px(1.40倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+羽田・ナイロビ,nbo_ev_a_dropped,immig,nairobi-immigration.png,5豆,キングの全身148px(画面の高さの15%)。人ごみ(頭はキングの1.04〜1.05倍・全身1.2〜1.5倍)の中でふたりが小さい。12/23の報告の「判断待ち2」と同じ,本文に記載,表示高さで済む
+羽田・ナイロビ,nbo_ev_feed,nsafari,nairobi-safari-v1.png,5巨,基準=動物。キリン約325px=キングの全身224pxの1.45倍、シマウマ約135px=0.6倍。奥にいる分を見ても動物が小さく、ふたりが大きく見える(要判断),本文に記載,絵の作り直しが要る(背景)。または人物を小さく=表示高さ
+羽田・ナイロビ,nbo_ev_shop1,nzakka,nairobi-market-v1.png,2小,nbo-zakka-keeper: 頭がキングの0.75倍。足もとはキングより324px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_ev_shop1,nzakka,nairobi-market-v1.png,全身,nbo-zakka-keeper: 全身がキングの0.81倍,キングの頭 140px・全身 298px,表示高さで済む
+羽田・ナイロビ,nbo_ft,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_ft,javaK,nairobi-cafe-java-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+羽田・ナイロビ,nbo_gate1,ngate1,nairobi-gate-v1.png,2小,n139h114-gate_agent: 頭がキングの0.81倍。足もとはキングより280px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_gate2,ngate2,nairobi-gate-v1.png,2小,n139h114-gate_agent2: 頭がキングの0.81倍。足もとはキングより280px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_immig1,immig,nairobi-immigration.png,4歩,キングの頭: 歩き 51px → 止まり(tk-king-back) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+羽田・ナイロビ,nbo_immig1,immig,nairobi-immigration.png,4歩,ルルの全身: 歩き 94px → 止まり 132px(1.40倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+羽田・ナイロビ,nbo_immig1,immig,nairobi-immigration.png,5豆,キングの全身148px(画面の高さの15%)。人ごみ(頭はキングの1.04〜1.05倍・全身1.2〜1.5倍)の中でふたりが小さい。12/23の報告の「判断待ち2」と同じ,本文に記載,表示高さで済む
+羽田・ナイロビ,nbo_immig2,immig,nairobi-immigration.png,4歩,キングの頭: 歩き 51px → 止まり(tk-king-back) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+羽田・ナイロビ,nbo_immig2,immig,nairobi-immigration.png,4歩,ルルの全身: 歩き 94px → 止まり 132px(1.40倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+羽田・ナイロビ,nbo_immig2,immig,nairobi-immigration.png,5豆,キングの全身148px(画面の高さの15%)。人ごみ(頭はキングの1.04〜1.05倍・全身1.2〜1.5倍)の中でふたりが小さい。12/23の報告の「判断待ち2」と同じ,本文に記載,表示高さで済む
+羽田・ナイロビ,nbo_java1,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_java2,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+羽田・ナイロビ,nbo_lounge1,nlounge1,nairobi-lounge-v2.png,2座,t-woman-hijab-sit-front: キングより手前(足もと+36px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_lounge1,nlounge1,nairobi-lounge-v2.png,2座,t-man-dashiki-sit-front: キングより手前(足もと+164px)に座るのに、頭がキングの0.79倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_lounge1,nlounge1,nairobi-lounge-v2.png,2座,t-maasai-sit-front: キングより手前(足もと+198px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_lounge1,nlounge1,nairobi-lounge-v2.png,2座,t-backpacker-sit-front: キングより手前(足もと+266px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_market,nmarket,nairobi-market-v1.png,2小,t-maasai-front: 頭がキングの0.75倍。足もとはキングより288px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_market,nmarket,nairobi-market-v1.png,全身,t-maasai-front: 全身がキングの0.80倍,キングの頭 140px・全身 298px,表示高さで済む
+羽田・ナイロビ,nbo_plane2,cabinQ,haneda-cabin-qatar-pax-v1.png,2小,n139h114-qr_crew2: 頭がキングの0.83倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+羽田・ナイロビ,nbo_rv_food,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_rv_market_a,nmarket,nairobi-market-v1.png,2小,t-maasai-front: 頭がキングの0.75倍。足もとはキングより288px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_rv_market_a,nmarket,nairobi-market-v1.png,全身,t-maasai-front: 全身がキングの0.80倍,キングの頭 140px・全身 298px,表示高さで済む
+羽田・ナイロビ,nbo_rv_market_b,nmarket,nairobi-market-v1.png,2小,t-maasai-front: 頭がキングの0.75倍。足もとはキングより288px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_rv_market_b,nmarket,nairobi-market-v1.png,全身,t-maasai-front: 全身がキングの0.80倍,キングの頭 140px・全身 298px,表示高さで済む
+羽田・ナイロビ,nbo_rv_market_c,nmarket,nairobi-market-v1.png,2小,t-maasai-front: 頭がキングの0.75倍。足もとはキングより288px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_rv_market_c,nmarket,nairobi-market-v1.png,全身,t-maasai-front: 全身がキングの0.80倍,キングの頭 140px・全身 298px,表示高さで済む
+羽田・ナイロビ,nbo_rv_safari_b,nsafari,nairobi-safari-v1.png,5巨,基準=動物。キリン約325px=キングの全身224pxの1.45倍、シマウマ約135px=0.6倍。奥にいる分を見ても動物が小さく、ふたりが大きく見える(要判断),本文に記載,絵の作り直しが要る(背景)。または人物を小さく=表示高さ
+羽田・ナイロビ,nbo_rv_t1,simshop,nairobi-sim-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+羽田・ナイロビ,nbo_rv_t1,simshop,nairobi-sim-v1.png,3向,ふたりが正面(こちら)向きの絵のまま,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+羽田・ナイロビ,nbo_rv_t1,simshop,nairobi-sim-v1.png,5差,同じ背景(nairobi-sim-v1.png)でキングの全身が 248px。ほかの場面は 297px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+羽田・ナイロビ,nbo_rv_t2,nmarket,nairobi-market-v1.png,2小,t-maasai-front: 頭がキングの0.75倍。足もとはキングより288px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_rv_t2,nmarket,nairobi-market-v1.png,全身,t-maasai-front: 全身がキングの0.80倍,キングの頭 140px・全身 298px,表示高さで済む
+羽田・ナイロビ,nbo_rv_t3,nsafari,nairobi-safari-v1.png,5巨,基準=動物。キリン約325px=キングの全身224pxの1.45倍、シマウマ約135px=0.6倍。奥にいる分を見ても動物が小さく、ふたりが大きく見える(要判断),本文に記載,絵の作り直しが要る(背景)。または人物を小さく=表示高さ
+羽田・ナイロビ,nbo_rv_t4,nairobi,nairobi-taxi-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+羽田・ナイロビ,nbo_rv_t4,nairobi,nairobi-taxi-v1.png,3向,ふたりが正面(こちら)向きの絵のまま,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+羽田・ナイロビ,nbo_rv_t6,nairobi,nairobi-taxi-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+羽田・ナイロビ,nbo_rv_t6,nairobi,nairobi-taxi-v1.png,3向,ふたりが正面(こちら)向きの絵のまま,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+羽田・ナイロビ,nbo_rv_t7,nsafari,nairobi-safari-v1.png,5巨,基準=動物。キリン約325px=キングの全身224pxの1.45倍、シマウマ約135px=0.6倍。奥にいる分を見ても動物が小さく、ふたりが大きく見える(要判断),本文に記載,絵の作り直しが要る(背景)。または人物を小さく=表示高さ
+羽田・ナイロビ,nbo_rv_talk,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_rv_talk,javaK,nairobi-cafe-java-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+羽田・ナイロビ,nbo_safari,nsafari,nairobi-safari-v1.png,5巨,基準=動物。キリン約325px=キングの全身224pxの1.45倍、シマウマ約135px=0.6倍。奥にいる分を見ても動物が小さく、ふたりが大きく見える(要判断),本文に記載,絵の作り直しが要る(背景)。または人物を小さく=表示高さ
+羽田・ナイロビ,nbo_sec1,nsec1,nairobi-security-v1.png,2小,n139h114-sec_n1: 頭がキングの0.86倍。足もとはキングより200px奥(カウンター・窓口の向こう),キングの頭 108px・全身 229px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_sec1,nsec1,nairobi-security-v1.png,全身,n139h114-sec_n1: 全身がキングの0.82倍,キングの頭 108px・全身 229px,表示高さで済む
+羽田・ナイロビ,nbo_sec2,nsec2,nairobi-security-v1.png,2小,n139h114-sec_n2: 頭がキングの0.82倍。足もとはキングより200px奥(カウンター・窓口の向こう),キングの頭 108px・全身 229px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_sim1,simshop,nairobi-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+羽田・ナイロビ,nbo_sim2,simshop,nairobi-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+羽田・ナイロビ,nbo_taxi1,nairobi,nairobi-taxi-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+羽田・ナイロビ,nbo_taxi1,nairobi,nairobi-taxi-v1.png,5差,同じ背景(nairobi-taxi-v1.png)でキングの全身が 237px。ほかの場面は 198px(1.20倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+羽田・ナイロビ,nbo_taxi2,nairobi,nairobi-taxi-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+羽田・ナイロビ,nbo_taxi2,nairobi,nairobi-taxi-v1.png,5差,同じ背景(nairobi-taxi-v1.png)でキングの全身が 237px。ほかの場面は 198px(1.20倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_art_a,artK,nairobi-cafe-art-v1.png,2小,n139h120-cafe_staff3: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_art_b,artK,nairobi-cafe-art-v1.png,2小,n139h120-cafe_staff4: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_art_c,artK,nairobi-cafe-art-v1.png,2小,n139h120-cafe_staff3: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_duty_a,nduty1,nairobi-dutyfree-v1.png,2小,n139h114-duty_staff: 頭がキングの0.81倍。足もとはキングより333px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_duty_b,nduty2,nairobi-dutyfree-v1.png,2小,n139h114-duty_staff2: 頭がキングの0.81倍。足もとはキングより333px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_duty_c,nduty1,nairobi-dutyfree-v1.png,2小,n139h114-duty_staff: 頭がキングの0.81倍。足もとはキングより333px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_gate_a,ngate1,nairobi-gate-v1.png,2小,n139h114-gate_agent: 頭がキングの0.81倍。足もとはキングより280px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_java_a,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_java_b,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_java_c,javaK,nairobi-cafe-java-v1.png,2小,n139h120-cafe_staff: 頭がキングの0.85倍。足もとはキングより376px奥(カウンター・窓口の向こう),キングの頭 119px・全身 253px・カウンターの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_a,nlounge1,nairobi-lounge-v2.png,2座,t-woman-hijab-sit-front: キングより手前(足もと+36px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_a,nlounge1,nairobi-lounge-v2.png,2座,t-man-dashiki-sit-front: キングより手前(足もと+164px)に座るのに、頭がキングの0.79倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_a,nlounge1,nairobi-lounge-v2.png,2座,t-maasai-sit-front: キングより手前(足もと+198px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_a,nlounge1,nairobi-lounge-v2.png,2座,t-backpacker-sit-front: キングより手前(足もと+266px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_c,nlounge1,nairobi-lounge-v2.png,2座,t-woman-hijab-sit-front: キングより手前(足もと+36px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_c,nlounge1,nairobi-lounge-v2.png,2座,t-man-dashiki-sit-front: キングより手前(足もと+164px)に座るのに、頭がキングの0.79倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_c,nlounge1,nairobi-lounge-v2.png,2座,t-maasai-sit-front: キングより手前(足もと+198px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+羽田・ナイロビ,nbo_x_jkia_lounge_c,nlounge1,nairobi-lounge-v2.png,2座,t-backpacker-sit-front: キングより手前(足もと+266px)に座るのに、頭がキングの0.74倍,キングの頭 108px・足もとの線,表示高さで済む
+共通の土台(旧ドバイ),ahlan_bad,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),ahlan_good,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),arr_immig,immig,nairobi-immigration.png,4歩,キングの頭: 歩き 51px → 止まり(tk-king-back) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+共通の土台(旧ドバイ),arr_immig,immig,nairobi-immigration.png,4歩,ルルの全身: 歩き 94px → 止まり 132px(1.40倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+共通の土台(旧ドバイ),arr_immig,immig,nairobi-immigration.png,5豆,キングの全身148px(画面の高さの15%)。人ごみ(頭はキングの1.04〜1.05倍・全身1.2〜1.5倍)の中でふたりが小さい。12/23の報告の「判断待ち2」と同じ,本文に記載,表示高さで済む
+共通の土台(旧ドバイ),arr_metro,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),arr_sim,simshop,nairobi-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+共通の土台(旧ドバイ),arr_taxi,nairobi,nairobi-taxi-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+共通の土台(旧ドバイ),atop_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),beach_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),costa_bad,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),costa_bad2,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),costa_good,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),dep_checkin,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),dep_duty,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),dep_gate,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),dep_lost,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),dep_plane,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),dep_security,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),fountain_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),greet1,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),greet2,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),group,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),mall_aq,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),mall_food,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),mall_info,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),mall_rink,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),marina_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),mosque_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),room_service,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),s34_bad,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),s34_good,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),safari_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),souk_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),staff,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),t3_bus,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),t3_good,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),t3_metro,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),t3_queue,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),tv_aje,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),tv_bbc,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),tv_nhk,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),vault_story,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),veranda_bad,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+共通の土台(旧ドバイ),veranda_good,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ドーハ,doh_bag1,dbag,doha-baggage-v1.png,4歩,キングの頭: 歩き 105px → 止まり(tk-king-back) 112px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_bag1,dbag,doha-baggage-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_bag2,dbag,doha-baggage-v1.png,4歩,キングの頭: 歩き 105px → 止まり(tk-king-back) 112px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_bag2,dbag,doha-baggage-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_cafe242,dalley,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_cafe242b,dalley,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_cafe242r,dalley,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_chat2,dalley,doha-souq-alley-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_chat2,dalley,doha-souq-alley-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ドーハ,doh_chat2,dalley,doha-souq-alley-v1.png,5差,同じ背景(doha-souq-alley-v1.png)でキングの全身が 322px。ほかの場面は 385px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_chat3,dalley,doha-souq-alley-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_chat3,dalley,doha-souq-alley-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ドーハ,doh_chat3,dalley,doha-souq-alley-v1.png,5差,同じ背景(doha-souq-alley-v1.png)でキングの全身が 322px。ほかの場面は 385px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_chat4,dalley,doha-souq-alley-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_chat4,dalley,doha-souq-alley-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ドーハ,doh_chat4,dalley,doha-souq-alley-v1.png,5差,同じ背景(doha-souq-alley-v1.png)でキングの全身が 322px。ほかの場面は 385px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_chat5,dalley,doha-souq-alley-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_chat5,dalley,doha-souq-alley-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ドーハ,doh_chat5,dalley,doha-souq-alley-v1.png,5差,同じ背景(doha-souq-alley-v1.png)でキングの全身が 322px。ほかの場面は 385px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_city_c1,dcorn,doha-corniche-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_c1,dcorn,doha-corniche-v1.png,6粒,話し相手が古いドット人形(1粒が大きい)。ふたりの細かい粒と混ざる,本文に記載,絵の作り直しが要る
+ドーハ,doh_city_c2,dcorn,doha-corniche-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_c3,dcorn,doha-corniche-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_c3,dcorn,doha-corniche-v1.png,4滑,ベンチに座った話し相手(c_student)が、ベンチごと横に240px滑って入る(実ブラウザの連続画像で確認),キング・ルルの立ち位置,表示位置で済む(滑りを止める)
+ドーハ,doh_city_h1,hotel,hotel-front.png,2小,o-front-woman-blonde-suit: 頭がキングの0.86倍。足もとはキングより483px奥(カウンター・窓口の向こう),キングの頭 161px・全身 341px・カウンターの線,表示高さで済む
+ドーハ,doh_city_h1,hotel,hotel-front.png,3離,o-front-woman-blonde-suit: ふたりの近い方から横に838px=キングの身長の2.46倍,キングの全身 341px,表示位置で済む
+ドーハ,doh_city_h1,hotel,hotel-front.png,4歩,キングの頭: 歩き 117px → 止まり(tk-king-back) 161px = 1.38倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_city_h1,hotel,hotel-front.png,4歩,ルルの全身: 歩き 212px → 止まり 305px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_h2,dlobby,doha-hotel-lobby-v1.png,3離,n131-doh-guest-map: ふたりの近い方から横に660px=キングの身長の2.22倍,キングの全身 297px,表示位置で済む
+ドーハ,doh_city_h2,dlobby,doha-hotel-lobby-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_h3,dbreak,doha-hotel-breakfast-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_h4,hotel2,hotel-front.png,2小,o-front-woman-blonde-suit: 頭がキングの0.86倍。足もとはキングより483px奥(カウンター・窓口の向こう),キングの頭 161px・全身 341px・カウンターの線,表示高さで済む
+ドーハ,doh_city_h4,hotel2,hotel-front.png,3離,o-front-woman-blonde-suit: ふたりの近い方から横に838px=キングの身長の2.46倍,キングの全身 341px,表示位置で済む
+ドーハ,doh_city_h4,hotel2,hotel-front.png,4歩,キングの頭: 歩き 117px → 止まり(tk-king-back) 161px = 1.38倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_city_h4,hotel2,hotel-front.png,4歩,ルルの全身: 歩き 212px → 止まり 305px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_r1,drest,doha-restaurant-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_r2,drest,doha-restaurant-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_r3,drest,doha-restaurant-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_s1,dsouq,doha-souq-square-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_s2,dalley,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_s3,dsouq,doha-souq-square-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_t1,dalley,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_city_t2,dalley,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_bear,dsouth,doha-lampbear-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_bear,dsouth,doha-lampbear-v1.png,6粒,話し相手が古いドット人形(1粒が大きい)。ふたりの細かい粒と混ざる,本文に記載,絵の作り直しが要る
+ドーハ,doh_dep_checkin,dcheck,doha-checkin-v1.png,2小,n139h114-qr_checkin: 頭がキングの0.86倍。足もとはキングより368px奥(カウンター・窓口の向こう),キングの頭 112px・全身 237px・カウンターの線,表示高さで済む
+ドーハ,doh_dep_checkin,dcheck,doha-checkin-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_gate,dgate,doha-gate-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_lounge,dlng,doha-lounge-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_orchard,dorch,doha-orchard-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_passport,dimmig,doha-immigration-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_plane,dcabin,doha-cabin-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_dep_plane,dcabin,doha-cabin-v1.png,6粒,話し相手が古いドット人形(1粒が大きい)。ふたりの細かい粒と混ざる,本文に記載,絵の作り直しが要る
+ドーハ,doh_dep_train,dtrain,doha-train-v1.png,4歩,ルルの全身: 歩き 212px → 止まり 305px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_ev_f2_customs,dbag,doha-baggage-v1.png,4歩,キングの頭: 歩き 105px → 止まり(tk-king-back) 112px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_ev_f2_customs,dbag,doha-baggage-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_ev_h_prayer,dalley,doha-souq-alley-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_ev_h_prayer,dalley,doha-souq-alley-v1.png,3向,ふたりが正面(こちら)向きの絵のまま,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+ドーハ,doh_ev_h_prayer,dalley,doha-souq-alley-v1.png,5差,同じ背景(doha-souq-alley-v1.png)でキングの全身が 322px。ほかの場面は 385px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_ev_i_board,dgate,doha-gate-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_ev_i_board,dgate,doha-gate-v1.png,3向,ふたりが正面(こちら)向きの絵のまま,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+ドーハ,doh_ev_i_board,dgate,doha-gate-v1.png,5差,同じ背景(doha-gate-v1.png)でキングの全身が 248px。ほかの場面は 297px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_ev_j_ask,dcorn,doha-corniche-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_ev_j_ask,dcorn,doha-corniche-v1.png,6粒,話し相手が古いドット人形(1粒が大きい)。ふたりの細かい粒と混ざる,本文に記載,絵の作り直しが要る
+ドーハ,doh_ev_k_ribbon,dgate,doha-gate-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_ft,dalley,doha-souq-alley-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_ft,dalley,doha-souq-alley-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ドーハ,doh_ft,dalley,doha-souq-alley-v1.png,5差,同じ背景(doha-souq-alley-v1.png)でキングの全身が 322px。ほかの場面は 385px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_immig1,dimmig,doha-immigration-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_immig2,dimmig2,doha-immigration-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ドーハ,doh_metro,dmetro,doha-metro-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_arr_ride_bags,dtaxi,doha-taxi-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_arr_sim_charge,dsim,doha-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_break_b,dbreak,doha-hotel-breakfast-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_break_c,hotel2,hotel-front.png,2小,o-front-woman-blonde-suit: 頭がキングの0.86倍。足もとはキングより483px奥(カウンター・窓口の向こう),キングの頭 161px・全身 341px・カウンターの線,表示高さで済む
+ドーハ,doh_rv_break_c,hotel2,hotel-front.png,3離,o-front-woman-blonde-suit: ふたりの近い方から横に838px=キングの身長の2.46倍,キングの全身 341px,表示位置で済む
+ドーハ,doh_rv_break_c,hotel2,hotel-front.png,4歩,キングの頭: 歩き 117px → 止まり(tk-king-back) 161px = 1.38倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_rv_break_c,hotel2,hotel-front.png,4歩,ルルの全身: 歩き 212px → 止まり 305px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_food,drest,doha-restaurant-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_hotel_b,dlobby,doha-hotel-lobby-v1.png,3離,n131-doh-guest-map: ふたりの近い方から横に660px=キングの身長の2.22倍,キングの全身 297px,表示位置で済む
+ドーハ,doh_rv_hotel_b,dlobby,doha-hotel-lobby-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_t1,dcorn,doha-corniche-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_t1,dcorn,doha-corniche-v1.png,6粒,話し相手が古いドット人形(1粒が大きい)。ふたりの細かい粒と混ざる,本文に記載,絵の作り直しが要る
+ドーハ,doh_rv_t3,dtrain,doha-train-v1.png,4歩,ルルの全身: 歩き 212px → 止まり 305px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_t4,dalley,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_t5,hotel,hotel-front.png,2小,o-front-woman-blonde-suit: 頭がキングの0.86倍。足もとはキングより483px奥(カウンター・窓口の向こう),キングの頭 161px・全身 341px・カウンターの線,表示高さで済む
+ドーハ,doh_rv_t5,hotel,hotel-front.png,3離,o-front-woman-blonde-suit: ふたりの近い方から横に838px=キングの身長の2.46倍,キングの全身 341px,表示位置で済む
+ドーハ,doh_rv_t5,hotel,hotel-front.png,4歩,キングの頭: 歩き 117px → 止まり(tk-king-back) 161px = 1.38倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_rv_t5,hotel,hotel-front.png,4歩,ルルの全身: 歩き 212px → 止まり 305px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_t7,dsouq,doha-souq-square-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_rv_talk,dalley,doha-souq-alley-v1.png,1キング,room-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+ドーハ,doh_rv_talk,dalley,doha-souq-alley-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ドーハ,doh_rv_talk,dalley,doha-souq-alley-v1.png,5差,同じ背景(doha-souq-alley-v1.png)でキングの全身が 322px。ほかの場面は 385px(0.84倍)。背景の扉・家具は同じなので縮尺が場面で変わる,本文に記載,表示高さで済む
+ドーハ,doh_sch_m06,sch_doh_sch_m06,doha-school-v1.png,全身,m06-thomas: 全身がキングの1.21倍,キングの頭 164px・全身 347px,表示高さで済む
+ドーハ,doh_sim1,dsim,doha-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_sim2,dsim2,doha-sim-v1.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_sim2,dsim2,doha-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_taxi,dtaxi,doha-taxi-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_gate,dgate,doha-gate-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_karak,dbag,doha-baggage-v1.png,4歩,キングの頭: 歩き 105px → 止まり(tk-king-back) 112px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_x_apt_karak,dbag,doha-baggage-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_karak2,dbag,doha-baggage-v1.png,4歩,キングの頭: 歩き 105px → 止まり(tk-king-back) 112px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_x_apt_karak2,dbag,doha-baggage-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_karak3,dbag,doha-baggage-v1.png,4歩,キングの頭: 歩き 105px → 止まり(tk-king-back) 112px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_x_apt_karak3,dbag,doha-baggage-v1.png,4歩,ルルの全身: 歩き 147px → 止まり 212px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_metro,dmetro,doha-metro-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_metro2,dmetro,doha-metro-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_sim,dsim3,doha-sim-v1.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_x_apt_sim,dsim3,doha-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_apt_sim2,dsim3,doha-sim-v1.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ドーハ,doh_x_apt_sim2,dsim3,doha-sim-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_dep_bear_b,dsouth,doha-lampbear-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_dep_bear_b,dsouth,doha-lampbear-v1.png,6粒,話し相手が古いドット人形(1粒が大きい)。ふたりの細かい粒と混ざる,本文に記載,絵の作り直しが要る
+ドーハ,doh_x_dep_bear_c,dsouth,doha-lampbear-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_dep_bear_c,dsouth,doha-lampbear-v1.png,6粒,話し相手が古いドット人形(1粒が大きい)。ふたりの細かい粒と混ざる,本文に記載,絵の作り直しが要る
+ドーハ,doh_x_dep_lounge_b,dlng,doha-lounge-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_dep_orchard_b,dorch,doha-orchard-v1.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,doh_x_dep_train_b,dtrain,doha-train-v1.png,4歩,ルルの全身: 歩き 212px → 止まり 305px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ドーハ,fr_doh_meet,frx_fr_doh_meet,doha-souq-alley-v1.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,fr_doh_trouble,frx_fr_doh_trouble,rovaniemi-bus-stop-snow-bit.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_ahkio1,rahk,rovaniemi-ahkio-v2.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_ahkio1,rahk,rovaniemi-ahkio-v2.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_ahkio2,rahk,rovaniemi-ahkio-v2.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_ahkio2,rahk,rovaniemi-ahkio-v2.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_cafe242,rvillage,rovaniemi-village-square-v1.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_cafe242b,rvillage,rovaniemi-village-square-v1.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_cafe242r,rvillage,rovaniemi-village-square-v1.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_chat2,rvillage,rovaniemi-village-square-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロヴァニエミ,rvn_chat3,rvillage,rovaniemi-village-square-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロヴァニエミ,rvn_chat4,rvillage,rovaniemi-village-square-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロヴァニエミ,rvn_chat5,rvillage,rovaniemi-village-square-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロヴァニエミ,rvn_checkin1,rchk,rovaniemi-airport-counter-bit.png,2小,n139h114-desk_ow: 頭がキングの0.82倍。足もとはキングより336px奥(カウンター・窓口の向こう),キングの頭 182px・全身 385px・カウンターの線,表示高さで済む
+ロヴァニエミ,rvn_checkin1,rchk,rovaniemi-airport-counter-bit.png,3隠,話し相手がキングの体の後ろに重なって一部隠れる,キング・ルルの立ち位置,表示位置で済む
+ロヴァニエミ,rvn_checkin1,rchk,rovaniemi-airport-counter-bit.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_checkin1,rchk,rovaniemi-airport-counter-bit.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_checkin2,rchk,rovaniemi-airport-counter-bit.png,2小,n139h114-desk_star: 頭がキングの0.82倍。足もとはキングより336px奥(カウンター・窓口の向こう),キングの頭 182px・全身 385px・カウンターの線,表示高さで済む
+ロヴァニエミ,rvn_checkin2,rchk,rovaniemi-airport-counter-bit.png,3隠,話し相手がキングの体の後ろに重なって一部隠れる,キング・ルルの立ち位置,表示位置で済む
+ロヴァニエミ,rvn_checkin2,rchk,rovaniemi-airport-counter-bit.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_checkin2,rchk,rovaniemi-airport-counter-bit.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_ev_shop2,rsouv,rovaniemi-village-square-v1.png,2小,rvn-souvenir-keeper: 頭がキングの0.89倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_ft,rvillage,rovaniemi-village-square-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロヴァニエミ,rvn_gate1,rgate,rovaniemi-gate-v2.png,2小,n139h114-gate_agent: 頭がキングの0.83倍。足もとはキングより60px奥,キングの頭 140px・全身 297px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_gate1,rgate,rovaniemi-gate-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_gate1,rgate,rovaniemi-gate-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_gate2,rgate,rovaniemi-gate-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_gate2,rgate,rovaniemi-gate-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ロヴァニエミ,rvn_post1,rpostoffice,rovaniemi-postoffice-v1.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_post2,rpostoffice,rovaniemi-postoffice-v1.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_post_b,rpostoffice,rovaniemi-postoffice-v1.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_post_c,rpostoffice,rovaniemi-postoffice-v1.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_santa_b,rsanta,rovaniemi-santa-office-v4.png,2大,n250h145-r_santa: 頭がキングの1.25倍(その絵の頭÷全身=0.617),キングの頭 182px・全身 385px,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_santa_b,rsanta,rovaniemi-santa-office-v4.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_rv_santa_b,rsanta,rovaniemi-santa-office-v4.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_rv_santa_c,rsanta,rovaniemi-santa-office-v4.png,2大,n250h145-r_santa: 頭がキングの1.25倍(その絵の頭÷全身=0.617),キングの頭 182px・全身 385px,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_santa_c,rsanta,rovaniemi-santa-office-v4.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_rv_santa_c,rsanta,rovaniemi-santa-office-v4.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_rv_t1,rshop,rovaniemi-giftshop-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_rv_t1,rshop,rovaniemi-giftshop-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_rv_t2,rvillage,rovaniemi-village-square-v1.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_t3,rpostoffice,rovaniemi-postoffice-v1.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_t5,rvillage,rovaniemi-village-square-v1.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_rv_talk,rvillage,rovaniemi-village-square-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロヴァニエミ,rvn_santa1,rsanta,rovaniemi-santa-office-v4.png,2大,n250h145-r_santa: 頭がキングの1.25倍(その絵の頭÷全身=0.617),キングの頭 182px・全身 385px,絵の作り直しが要る
+ロヴァニエミ,rvn_santa1,rsanta,rovaniemi-santa-office-v4.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_santa1,rsanta,rovaniemi-santa-office-v4.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_santa2,rsanta,rovaniemi-santa-office-v4.png,2大,n250h145-r_santa: 頭がキングの1.25倍(その絵の頭÷全身=0.617),キングの頭 182px・全身 385px,絵の作り直しが要る
+ロヴァニエミ,rvn_santa2,rsanta,rovaniemi-santa-office-v4.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_santa2,rsanta,rovaniemi-santa-office-v4.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_sec1,rsec,rovaniemi-security-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_sec1,rsec,rovaniemi-security-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_sec2,rsec,rovaniemi-security-v2.png,2小,n139h114-sec_n2: 頭がキングの0.82倍。足もとはキングより60px奥,キングの頭 140px・全身 297px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_sec2,rsec,rovaniemi-security-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_sec2,rsec,rovaniemi-security-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_shop1,rshop,rovaniemi-giftshop-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_shop1,rshop,rovaniemi-giftshop-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_shop2,rshop,rovaniemi-giftshop-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_shop2,rshop,rovaniemi-giftshop-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_village1,rvillage,rovaniemi-village-square-v1.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_x_apt_busback,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ロヴァニエミ,rvn_x_apt_delay,rgate,rovaniemi-gate-v2.png,2小,n139h114-gate_agent: 頭がキングの0.83倍。足もとはキングより60px奥,キングの頭 140px・全身 297px・同じ床の線,絵の作り直しが要る
+ロヴァニエミ,rvn_x_apt_delay,rgate,rovaniemi-gate-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_x_apt_delay,rgate,rovaniemi-gate-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_x_dep_ahkio_b,rahk,rovaniemi-ahkio-v2.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_x_dep_ahkio_b,rahk,rovaniemi-ahkio-v2.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_x_dep_ahkio_c,rahk,rovaniemi-ahkio-v2.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_x_dep_ahkio_c,rahk,rovaniemi-ahkio-v2.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_x_dep_ahkio_d,rahk,rovaniemi-ahkio-v2.png,4歩,キングの頭: 歩き 171px → 止まり(tk-king-back) 182px = 1.06倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_x_dep_ahkio_d,rahk,rovaniemi-ahkio-v2.png,4歩,ルルの全身: 歩き 239px → 止まり 345px(1.44倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_x_dep_shop_b,rshop,rovaniemi-giftshop-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_x_dep_shop_b,rshop,rovaniemi-giftshop-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+ロヴァニエミ,rvn_x_dep_shop_c,rshop,rovaniemi-giftshop-v2.png,4歩,キングの頭: 歩き 131px → 止まり(tk-king-back) 140px = 1.07倍,同じキングの歩きの絵,表示高さで済む
+ロヴァニエミ,rvn_x_dep_shop_c,rshop,rovaniemi-giftshop-v2.png,4歩,ルルの全身: 歩き 188px → 止まり 266px(1.41倍)。止まった瞬間に大きくなる,キング・ルルの立ち位置,表示高さで済む(歩きの絵の表示高さを止まりに合わせる)
+アテネ,ath_cafe1,athcafe,athens-street-v2.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+アテネ,ath_cafe242,athcafe,athens-street-v2.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+アテネ,ath_cafe242b,athcafe,athens-street-v2.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+アテネ,ath_cafe242r,athcafe,athens-street-v2.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+アテネ,ath_cafe4,athcafe,athens-street-v2.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+アテネ,ath_chat2,athcafe,athens-street-v2.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+アテネ,ath_chat3,athcafe,athens-street-v2.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+アテネ,ath_chat4,athcafe,athens-street-v2.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+アテネ,ath_chat5,athcafe,athens-street-v2.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+アテネ,ath_checkin1,athck,athens-departure-v2.png,2小,hexit-officer: 頭がキングの0.83倍。足もとはキングより289px奥(カウンター・窓口の向こう),キングの頭 112px・全身 238px・カウンターの線,表示高さで済む
+アテネ,ath_checkin1,athck,athens-departure-v2.png,全身,hexit-officer: 全身がキングの0.41倍,キングの頭 112px・全身 238px,表示高さで済む
+アテネ,ath_depimmig1,cbathsec,athens-security-queue-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_ft,athcafe,athens-street-v2.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+アテネ,ath_hotel1,athhotel,athens-hotel-v4.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_hotel3,athlobby,athens-hotel-lobby.png,2小,n254h118-a_hotelc: 頭がキングの0.84倍。足もとはキングより313px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+アテネ,ath_immig1,athimm1,athens-arrival-v2.png,全身,hexit-officer: 全身がキングの0.54倍,キングの頭 119px・全身 253px,表示高さで済む
+アテネ,ath_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+アテネ,ath_ltfront,athhotel,athens-hotel-v4.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_food,athcafe,athens-street-v2.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_hotel_map,athhotel,athens-hotel-v4.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_market_fish,athmarket,athens-market.png,2小,n254h118-a_fish: 頭がキングの0.76倍。足もとはキングより301px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+アテネ,ath_rv_roof_a,athroof,athens-hotel-roof.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_roof_b,athroof,athens-hotel-roof.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_roof_c,athroof,athens-hotel-roof.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_t2,athhotel,athens-hotel-v4.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_t3,cbathmet,athens-metro-ticket-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_rv_talk,athcafe,athens-street-v2.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+アテネ,ath_transit1,cbathmet,athens-metro-ticket-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_x_apt_exitone,cbathexit,athens-airport-taxi-bit.png,2小,o-front-officer-blue: 頭がキングの0.87倍。足もとはキングより42px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_x_apt_rail,cbathrail,athens-airport-rail-stairs-bit.png,2小,o-front-officer-blue: 頭がキングの0.87倍。足もとはキングより42px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+アテネ,ath_x_hotel_roof,athroof,athens-hotel-roof.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+アテネ,ath_x_market_fish,athmarket,athens-market.png,2小,n254h118-a_fish: 頭がキングの0.76倍。足もとはキングより301px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+アテネ,ath_x_market_olive,athmarket,athens-market.png,2小,n254h118-a_olive: 頭がキングの0.76倍。足もとはキングより301px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+アテネ,ath_x_museum_cafe,athmcafe,athens-museum-cafe.png,2小,n254h118-a_mcafe: 頭がキングの0.84倍。足もとはキングより257px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+アテネ,ath_x_museum_desk,athmdesk,athens-museum-desk.png,2小,n254h118-a_mdesk: 頭がキングの0.84倍。足もとはキングより249px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+アテネ,fr_rvn_trouble,frx_fr_rvn_trouble,athens-metro-ticket-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ローマ,rom_bag1,rombag,rome-arrival-v2.png,3離,hexit-officer: ふたりの近い方から横に489px=キングの身長の2.05倍,キングの全身 238px,表示位置で済む
+ローマ,rom_bag1,rombag,rome-arrival-v2.png,全身,hexit-officer: 全身がキングの0.54倍,キングの頭 112px・全身 238px,表示高さで済む
+ローマ,rom_bar_coperto,cbrombar,rome-bar-outdoor-bit.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ローマ,rom_bar_standing,rombar,rome-bar.png,2小,n1217h116-m_barista: 頭がキングの0.76倍。足もとはキングより265px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ローマ,rom_bar_standing,rombar,rome-bar.png,3隠,話し相手(バリスタ)がカウンターの向こうで頭の上しか見えない,キング・ルルの立ち位置,表示位置で済む
+ローマ,rom_cafe1,romcafe,rome-street.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_cafe242,romcafe,rome-street.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_cafe242b,romcafe,rome-street.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_cafe242r,romcafe,rome-street.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_chat2,romcafe,rome-street.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ローマ,rom_chat3,romcafe,rome-street.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ローマ,rom_chat4,romcafe,rome-street.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ローマ,rom_chat5,romcafe,rome-street.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ローマ,rom_dep_platform1,romdplat,rome-departure-v2.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_dep_ticket1,romdtick,rome-departure-v2.png,2小,hexit-officer: 頭がキングの0.88倍。足もとはキングより139px奥,キングの頭 106px・全身 224px・同じ床の線,表示高さで済む
+ローマ,rom_dep_ticket1,romdtick,rome-departure-v2.png,全身,hexit-officer: 全身がキングの0.42倍,キングの頭 106px・全身 224px,表示高さで済む
+ローマ,rom_ft,romcafe,rome-street.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ローマ,rom_hotel1,romhotel,rome-hotel-v2.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ローマ,rom_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ローマ,rom_ltfront,romhotel,rome-hotel-v2.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ローマ,rom_rv_food,romcafe,rome-street.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_rv_forum_walk,romforum,rome-forum-sunset.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ローマ,rom_rv_hotel_guess,romhotel,rome-hotel-v2.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ローマ,rom_rv_key_a,romkey,rome-keyhole.png,6粒,話し相手の絵の粒がふたりより粗く見える(目視),本文に記載,絵の作り直しが要る
+ローマ,rom_rv_key_b,romkey,rome-keyhole.png,6粒,話し相手の絵の粒がふたりより粗く見える(目視),本文に記載,絵の作り直しが要る
+ローマ,rom_rv_key_c,romkey,rome-keyhole.png,6粒,話し相手の絵の粒がふたりより粗く見える(目視),本文に記載,絵の作り直しが要る
+ローマ,rom_rv_talk,romcafe,rome-street.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ローマ,rom_rv_trevi_b,romtrevi,rome-trevi.png,全身,n1217h116-m_coin2: 全身がキングの1.24倍,キングの頭 106px・全身 224px,表示高さで済む
+ローマ,rom_trat_bill,romcafe,rome-street.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_x_apt_gate,romdplat,rome-departure-v2.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+ローマ,rom_x_evening_walk,romforum,rome-forum-sunset.png,2小,o-front-woman-blonde-coat: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ローマ,rom_x_keyhole,romkey,rome-keyhole.png,6粒,話し相手の絵の粒がふたりより粗く見える(目視),本文に記載,絵の作り直しが要る
+チューリッヒ,zur_bahnhofstrasse,zurwshop,zur-shop.png,2小,n1217h107-z_watch: 頭がキングの0.76倍。足もとはキングより305px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+チューリッヒ,zur_chat2,zurcafe,zurich-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+チューリッヒ,zur_chat3,zurcafe,zurich-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+チューリッヒ,zur_chat4,zurcafe,zurich-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+チューリッヒ,zur_chat5,zurcafe,zurich-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+チューリッヒ,zur_ft,zurcafe,zurich-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+チューリッヒ,zur_hotel_checkout,zurlob,zur-lobby.png,2小,n1217h107-z_checkout: 頭がキングの0.76倍。足もとはキングより323px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+チューリッヒ,zur_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+チューリッヒ,zur_rv_choc_b,zurchoc,zur-chocolate.png,2小,n1217h118-z_choc2: 頭がキングの0.84倍。足もとはキングより265px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+チューリッヒ,zur_rv_frau_b,zurfrau,zur-fraumunster.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+チューリッヒ,zur_rv_frau_c,zurfrau,zur-fraumunster.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+チューリッヒ,zur_rv_frau_d,zurfrau,zur-fraumunster.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+チューリッヒ,zur_rv_lake_boat_b,zurpiert,zur-pier-tiny.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+チューリッヒ,zur_rv_lake_boat_b,zurpiert,zur-pier-tiny.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+チューリッヒ,zur_rv_lake_boat_b,zurpiert,zur-pier-tiny.png,5眺,眺める場面(豆ちび=正しい形)。キング124px,本文に記載,直し不要
+チューリッヒ,zur_rv_lindt_b,zurchoc,zur-chocolate.png,2小,n1217h118-z_lindt: 頭がキングの0.84倍。足もとはキングより265px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+チューリッヒ,zur_rv_talk,zurcafe,zurich-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+チューリッヒ,zur_x_fraumunster,zurfrau,zur-fraumunster.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+チューリッヒ,zur_x_lake_boat,zurpiert,zur-pier-tiny.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+チューリッヒ,zur_x_lake_boat,zurpiert,zur-pier-tiny.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+チューリッヒ,zur_x_lake_boat,zurpiert,zur-pier-tiny.png,5眺,眺める場面(豆ちび=正しい形)。キング124px,本文に記載,直し不要
+チューリッヒ,zur_x_lindt_museum,zurchoc,zur-chocolate.png,2小,n1217h118-z_lindt: 頭がキングの0.84倍。足もとはキングより265px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+フランクフルト,fr_fra_meet,frx_fr_fra_meet,frankfurt-arrival-v1.png,2小,fr19h92-fra: 頭がキングの0.85倍。足もとはキングより84px奥,キングの頭 140px・全身 298px・同じ床の線,表示高さで済む
+フランクフルト,fr_fra_meet,frx_fr_fra_meet,frankfurt-arrival-v1.png,全身,fr19h92-fra: 全身がキングの0.76倍,キングの頭 140px・全身 298px,表示高さで済む
+フランクフルト,fr_zur_event,frx_fr_zur_event,frankfurt-street-v1.png,2小,fr19h92-zur: 頭がキングの0.85倍。足もとはキングより94px奥,キングの頭 140px・全身 298px・同じ床の線,表示高さで済む
+フランクフルト,fr_zur_event,frx_fr_zur_event,frankfurt-street-v1.png,全身,fr19h92-zur: 全身がキングの0.76倍,キングの頭 140px・全身 298px,表示高さで済む
+フランクフルト,fr_zur_trouble,frx_fr_zur_trouble,frankfurt-arrival-v1.png,2小,t-woman-hijab-front: 頭がキングの0.85倍。足もとはキングより84px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+フランクフルト,fra_chat2,cbfracafe,frankfurt-romer-cafe-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+フランクフルト,fra_chat3,cbfracafe,frankfurt-romer-cafe-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+フランクフルト,fra_chat4,cbfracafe,frankfurt-romer-cafe-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+フランクフルト,fra_chat5,cbfracafe,frankfurt-romer-cafe-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+フランクフルト,fra_ft,cbfracafe,frankfurt-romer-cafe-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+フランクフルト,fra_hotel1,frafhotel,frankfurt-hotel-v2.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+フランクフルト,fra_hotel_checkout,fralob,fra-lobby.png,2小,n1217h118-f_checkout: 頭がキングの0.84倍。足もとはキングより343px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+フランクフルト,fra_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+フランクフルト,fra_ltfront,frafhotel,frankfurt-hotel-v2.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+フランクフルト,fra_rv_goethe_b,fragoethf,fra-goethe-full.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+フランクフルト,fra_rv_goethe_b,fragoethf,fra-goethe-full.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+フランクフルト,fra_rv_goethe_b,fragoethf,fra-goethe-full.png,5眺,眺める場面(豆ちび=正しい形)。ただし基準=玄関の扉 約110px に対しキング124px(扉の1.13倍)。扉より背が高い,本文に記載,判断だけ(直すなら表示高さ)
+フランクフルト,fra_rv_goethe_c,fragoethf,fra-goethe-full.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+フランクフルト,fra_rv_goethe_c,fragoethf,fra-goethe-full.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+フランクフルト,fra_rv_goethe_c,fragoethf,fra-goethe-full.png,5眺,眺める場面(豆ちび=正しい形)。ただし基準=玄関の扉 約110px に対しキング124px(扉の1.13倍)。扉より背が高い,本文に記載,判断だけ(直すなら表示高さ)
+フランクフルト,fra_rv_goethe_d,fragoethf,fra-goethe-full.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+フランクフルト,fra_rv_goethe_d,fragoethf,fra-goethe-full.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+フランクフルト,fra_rv_goethe_d,fragoethf,fra-goethe-full.png,5眺,眺める場面(豆ちび=正しい形)。ただし基準=玄関の扉 約110px に対しキング124px(扉の1.13倍)。扉より背が高い,本文に記載,判断だけ(直すなら表示高さ)
+フランクフルト,fra_rv_hotel_checkout_b,fralob,fra-lobby.png,2小,n1217h118-f_checkout: 頭がキングの0.84倍。足もとはキングより343px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+フランクフルト,fra_rv_hotel_front_b,frafhotel,frankfurt-hotel-v2.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+フランクフルト,fra_rv_museum_b,framus,fra-museum.png,2小,n1217h118-f_museum: 頭がキングの0.84倍。足もとはキングより285px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+フランクフルト,fra_rv_museum_c,framus,fra-museum.png,2小,n1217h118-f_museum: 頭がキングの0.84倍。足もとはキングより285px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+フランクフルト,fra_rv_museum_d,framus,fra-museum.png,2小,n1217h118-f_museum: 頭がキングの0.84倍。足もとはキングより285px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+フランクフルト,fra_rv_t1,frafshop,frankfurt-street-v1.png,2小,n145h56-f_shop: 頭がキングの0.85倍。足もとはキングより94px奥,キングの頭 140px・全身 298px・同じ床の線,表示高さで済む
+フランクフルト,fra_rv_t1,frafshop,frankfurt-street-v1.png,全身,n145h56-f_shop: 全身がキングの0.76倍,キングの頭 140px・全身 298px,表示高さで済む
+フランクフルト,fra_rv_talk,cbfracafe,frankfurt-romer-cafe-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+フランクフルト,fra_rv_wurst_b,fraroem,fra-romer.png,3離,n1217h118-f_stand: ふたりの近い方から横に568px=キングの身長の2.39倍,キングの全身 238px,表示位置で済む
+フランクフルト,fra_sch_m12,sch_fra_sch_m12,frankfurt-school-v1.png,全身,m12-jacob: 全身がキングの1.17倍,キングの頭 164px・全身 347px,表示高さで済む
+フランクフルト,fra_shop1,frafshop,frankfurt-street-v1.png,2小,n145h56-f_shop: 頭がキングの0.85倍。足もとはキングより94px奥,キングの頭 140px・全身 298px・同じ床の線,表示高さで済む
+フランクフルト,fra_shop1,frafshop,frankfurt-street-v1.png,全身,n145h56-f_shop: 全身がキングの0.76倍,キングの頭 140px・全身 298px,表示高さで済む
+フランクフルト,fra_x_goethe_house,fragoethf,fra-goethe-full.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+フランクフルト,fra_x_goethe_house,fragoethf,fra-goethe-full.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+フランクフルト,fra_x_goethe_house,fragoethf,fra-goethe-full.png,5眺,眺める場面(豆ちび=正しい形)。ただし基準=玄関の扉 約110px に対しキング124px(扉の1.13倍)。扉より背が高い,本文に記載,判断だけ(直すなら表示高さ)
+フランクフルト,fra_x_museum_embankment,framus,fra-museum.png,2小,n1217h118-f_museum: 頭がキングの0.84倍。足もとはキングより285px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+ロンドン,fr_fra_trouble,frx_fr_fra_trouble,london-tube-entrance-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロンドン,lon_borough_cheese,lncheese,lon-borough-cheese.png,2小,n1218h118-l_cheese: 頭がキングの0.76倍。足もとはキングより340px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ロンドン,lon_chat2,loncafe,london-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロンドン,lon_chat3,loncafe,london-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロンドン,lon_chat4,loncafe,london-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロンドン,lon_chat5,loncafe,london-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロンドン,lon_fish_chips,lnfish,lon-fish-chips.png,2小,n1218h118-l_chippy: 頭がキングの0.76倍。足もとはキングより355px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ロンドン,lon_ft,loncafe,london-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロンドン,lon_hotel1,lonhotel,london-hotel-v1.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_hotel_checkout,lnlob,lon-hotel-lobby.png,2小,n1218h118-l_out: 頭がキングの0.76倍。足もとはキングより370px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ロンドン,lon_kebab,lnkebab,lon-kebab.png,2小,n1218h118-l_kebab: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ロンドン,lon_kebab,lnkebab,lon-kebab.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ロンドン,lon_ltfront,lonhotel,london-hotel-v1.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_pub_order,lnpub,lon-pub.png,2小,n1218h118-l_pub: 頭がキングの0.76倍。足もとはキングより335px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ロンドン,lon_rv_bus_b,lnbus,lon-bus.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_bus_b,lnbus,lon-bus.png,3離,n1218h201-l_bus: ふたりの近い方から横に828px=キングの身長の2.14倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_rv_bus_c,lnbus,lon-bus.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_bus_c,lnbus,lon-bus.png,3離,n1218h201-l_bus: ふたりの近い方から横に828px=キングの身長の2.14倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_rv_bus_d,lnbus,lon-bus.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_bus_d,lnbus,lon-bus.png,3離,n1218h201-l_bus: ふたりの近い方から横に828px=キングの身長の2.14倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_rv_cheese_b,lncheese,lon-borough-cheese.png,2小,n1218h118-l_cheese: 頭がキングの0.76倍。足もとはキングより340px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ロンドン,lon_rv_night_b,lonhotel,london-hotel-v1.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロンドン,lon_rv_night_b,lonhotel,london-hotel-v1.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_night_c,lonhotel,london-hotel-v1.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロンドン,lon_rv_night_c,lonhotel,london-hotel-v1.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_night_d,lonhotel,london-hotel-v1.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロンドン,lon_rv_night_d,lonhotel,london-hotel-v1.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_out_b,lnlob,lon-hotel-lobby.png,2小,n1218h118-l_out: 頭がキングの0.76倍。足もとはキングより370px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ロンドン,lon_rv_talk,loncafe,london-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ロンドン,lon_rv_tea_b,lntea,lon-afternoon-tea.png,3端,ルルが画面の左端で切れる(左端 −17px・画面1536px中),キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_tea_b,lntea,lon-afternoon-tea.png,3離,n1218h201-l_tea: ふたりの近い方から横に1028px=キングの身長の2.66倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_rv_tea_c,lntea,lon-afternoon-tea.png,3端,ルルが画面の左端で切れる(左端 −17px・画面1536px中),キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_tea_c,lntea,lon-afternoon-tea.png,3離,n1218h201-l_tea: ふたりの近い方から横に1028px=キングの身長の2.66倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_rv_tea_d,lntea,lon-afternoon-tea.png,3端,ルルが画面の左端で切れる(左端 −17px・画面1536px中),キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_rv_tea_d,lntea,lon-afternoon-tea.png,3離,n1218h201-l_tea: ふたりの近い方から横に1028px=キングの身長の2.66倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_sch_f07,sch_lon_sch_f07,london-school-v1.png,全身,f07-libby: 全身がキングの1.22倍,キングの頭 164px・全身 347px,表示高さで済む
+ロンドン,lon_x_afternoon_tea,lntea,lon-afternoon-tea.png,3端,ルルが画面の左端で切れる(左端 −17px・画面1536px中),キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_x_afternoon_tea,lntea,lon-afternoon-tea.png,3離,n1218h201-l_tea: ふたりの近い方から横に1028px=キングの身長の2.66倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_x_ev_lulu_bus,lnbus,lon-bus.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ロンドン,lon_x_ev_lulu_bus,lnbus,lon-bus.png,3離,n1218h201-l_bus: ふたりの近い方から横に828px=キングの身長の2.14倍,キングの全身 387px,表示位置で済む
+ロンドン,lon_x_hotel_night_tea,lonhotel,london-hotel-v1.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ロンドン,lon_x_hotel_night_tea,lonhotel,london-hotel-v1.png,3端,話し相手が画面の右端すれすれに立つ,キング・ルルの立ち位置,表示位置で済む
+リスボン,lis_chat2,liscafe,lisbon-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+リスボン,lis_chat3,liscafe,lisbon-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+リスボン,lis_chat4,liscafe,lisbon-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+リスボン,lis_chat5,liscafe,lisbon-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+リスボン,lis_ft,liscafe,lisbon-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+リスボン,lis_hotel_breakfast,lsbf,lis-hotel-breakfast.png,2小,n1218h118-l_brk: 頭がキングの0.76倍。足もとはキングより250px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_hotel_checkout,lslob,lis-hotel-lobby.png,2小,n1218h118-l_cko: 頭がキングの0.76倍。足もとはキングより305px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+リスボン,lis_market,lsmkt,lis-market.png,2小,n1218h118-l_market: 頭がキングの0.84倍。足もとはキングより240px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+リスボン,lis_nata,lsnata,lis-nata.png,2小,n1218h118-l_nata: 頭がキングの0.84倍。足もとはキングより330px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+リスボン,lis_nata,lsnata,lis-nata.png,3離,n1218h118-l_nata: ふたりの近い方から横に898px=キングの身長の3.01倍,キングの全身 298px,表示位置で済む
+リスボン,lis_rv_btower_b,lsbtower,lis-belem-tower.png,2大,n1218h116-l_tower: 頭がキングの1.21倍(その絵の頭÷全身=0.571),キングの頭 106px・全身 224px,絵の作り直しが要る
+リスボン,lis_rv_ferry_b,lsferry,lis-ferry.png,3離,n1218h116-l_ferry: ふたりの近い方から横に468px=キングの身長の2.09倍,キングの全身 224px,表示位置で済む
+リスボン,lis_rv_fmuseum_b,lsfadom,lis-fado-museum.png,2小,n1218h118-l_fmuseum: 頭がキングの0.84倍。足もとはキングより300px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+リスボン,lis_rv_fmuseum_b,lsfadom,lis-fado-museum.png,3離,n1218h118-l_fmuseum: ふたりの近い方から横に748px=キングの身長の2.51倍,キングの全身 298px,表示位置で済む
+リスボン,lis_rv_hill_b,lshill,lis-hill.png,全身,n1218h116-l_hill: 全身がキングの1.49倍,キングの頭 106px・全身 224px,表示高さで済む
+リスボン,lis_rv_hill_c,lshill,lis-hill.png,全身,n1218h116-l_hill: 全身がキングの1.49倍,キングの頭 106px・全身 224px,表示高さで済む
+リスボン,lis_rv_hill_d,lshill,lis-hill.png,全身,n1218h116-l_hill: 全身がキングの1.49倍,キングの頭 106px・全身 224px,表示高さで済む
+リスボン,lis_rv_info_b,lsinfo,lis-airport-info.png,2小,n1218h118-l_askme: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_rv_info_c,lsinfo,lis-airport-info.png,2小,n1218h118-l_askme: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_rv_info_d,lsinfo,lis-airport-info.png,2小,n1218h118-l_askme: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_rv_nata_b,lsbnata,lis-belem-nata.png,2小,n1218h118-l_belem: 頭がキングの0.76倍。足もとはキングより350px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_rv_talk,liscafe,lisbon-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+リスボン,lis_rv_tins_b,lstins,lis-tinned-fish.png,2小,n1218h118-l_tins: 頭がキングの0.76倍。足もとはキングより231px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_sardines,lssard,lis-sardines.png,2小,n1218h118-l_sardine: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_sardines,lssard,lis-sardines.png,3離,n1218h118-l_sardine: ふたりの近い方から横に798px=キングの身長の2.43倍,キングの全身 328px,表示位置で済む
+リスボン,lis_tinned_fish,lstins,lis-tinned-fish.png,2小,n1218h118-l_tins: 頭がキングの0.76倍。足もとはキングより231px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_x_arr_info,lsinfo,lis-airport-info.png,2小,n1218h118-l_askme: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_x_belem_nata,lsbnata,lis-belem-nata.png,2小,n1218h118-l_belem: 頭がキングの0.76倍。足もとはキングより350px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+リスボン,lis_x_belem_tower,lsbtower,lis-belem-tower.png,2大,n1218h116-l_tower: 頭がキングの1.21倍(その絵の頭÷全身=0.571),キングの頭 106px・全身 224px,絵の作り直しが要る
+リスボン,lis_x_fado_museum,lsfadom,lis-fado-museum.png,2小,n1218h118-l_fmuseum: 頭がキングの0.84倍。足もとはキングより300px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+リスボン,lis_x_fado_museum,lsfadom,lis-fado-museum.png,3離,n1218h118-l_fmuseum: ふたりの近い方から横に748px=キングの身長の2.51倍,キングの全身 298px,表示位置で済む
+リスボン,lis_x_river_ferry,lsferry,lis-ferry.png,3離,n1218h116-l_ferry: ふたりの近い方から横に468px=キングの身長の2.09倍,キングの全身 224px,表示位置で済む
+ニューヨーク,nyc_bagel,nvbagel,nyc-bagel.png,2小,n1218h118-n_bagel: 頭がキングの0.84倍。足もとはキングより155px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+ニューヨーク,nyc_chat2,nyccafe,newyork-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ニューヨーク,nyc_chat3,nyccafe,newyork-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ニューヨーク,nyc_chat4,nyccafe,newyork-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ニューヨーク,nyc_chat5,nyccafe,newyork-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ニューヨーク,nyc_dep_ticket1,nycticket,newyork-departure-v1.png,3離,n147h114-ticket: ふたりの近い方から横に452px=キングの身長の2.02倍,キングの全身 224px,表示位置で済む
+ニューヨーク,nyc_dep_ticket1,nycticket,newyork-departure-v1.png,全身,n147h114-ticket: 全身がキングの0.89倍,キングの頭 106px・全身 224px,表示高さで済む
+ニューヨーク,nyc_ft,nyccafe,newyork-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ニューヨーク,nyc_hotel_checkout,nvout,nyc-hotel-lobby.png,2小,n1218h118-n_out: 頭がキングの0.76倍。足もとはキングより365px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+ニューヨーク,nyc_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ニューヨーク,nyc_pizza,nvpizza,nyc-pizza.png,3離,n1218h78-n_pizza: ふたりの近い方から横に310px=キングの身長の2.07倍,キングの全身 150px,表示位置で済む
+ニューヨーク,nyc_pizza,nvpizza,nyc-pizza.png,5豆,キングの全身150px(画面の高さ960pxの16%)。話し相手のいる会話の場面なのに豆ちび,本文に記載,表示高さで済む
+ニューヨーク,nyc_rv_arr_charge,nvwelcome,nyc-airport-info.png,2小,n1218h118-n_welcome: 頭がキングの0.84倍。足もとはキングより330px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+ニューヨーク,nyc_rv_arr_help,nvwelcome,nyc-airport-info.png,2小,n1218h118-n_welcome: 頭がキングの0.84倍。足もとはキングより330px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+ニューヨーク,nyc_rv_arr_map,nvwelcome,nyc-airport-info.png,2小,n1218h118-n_welcome: 頭がキングの0.84倍。足もとはキングより330px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+ニューヨーク,nyc_rv_bway_box,nvbox,nyc-boxoffice.png,2小,n1218h118-n_box: 頭がキングの0.84倍。足もとはキングより140px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ニューヨーク,nyc_rv_bway_carpet,nvusher,nyc-theatre.png,3離,n1218h131-n_usher: ふたりの近い方から横に518px=キングの身長の2.05倍,キングの全身 253px,表示位置で済む
+ニューヨーク,nyc_rv_gct_crowd,nvwhisper,nyc-whisper.png,3離,n1218h154-n_gct: ふたりの近い方から横に598px=キングの身長の2.01倍,キングの全身 298px,表示位置で済む
+ニューヨーク,nyc_rv_gct_goodbye,nvwhisper,nyc-whisper.png,3離,n1218h154-n_gct: ふたりの近い方から横に598px=キングの身長の2.01倍,キングの全身 298px,表示位置で済む
+ニューヨーク,nyc_rv_gct_pizza,nvwhisper,nyc-whisper.png,3離,n1218h154-n_gct: ふたりの近い方から横に598px=キングの身長の2.01倍,キングの全身 298px,表示位置で済む
+ニューヨーク,nyc_rv_lib_lions,nvlions,nyc-library-lions.png,2大,n1218h154-n_lib: 頭がキングの1.11倍(その絵の頭÷全身=0.515),キングの頭 140px・全身 298px,絵の作り直しが要る
+ニューヨーク,nyc_rv_t3,nycticket,newyork-departure-v1.png,3離,n147h114-ticket: ふたりの近い方から横に452px=キングの身長の2.02倍,キングの全身 224px,表示位置で済む
+ニューヨーク,nyc_rv_t3,nycticket,newyork-departure-v1.png,全身,n147h114-ticket: 全身がキングの0.89倍,キングの頭 106px・全身 224px,表示高さで済む
+ニューヨーク,nyc_rv_t5,nycticket,newyork-departure-v1.png,3離,n147h114-ticket: ふたりの近い方から横に452px=キングの身長の2.02倍,キングの全身 224px,表示位置で済む
+ニューヨーク,nyc_rv_t5,nycticket,newyork-departure-v1.png,全身,n147h114-ticket: 全身がキングの0.89倍,キングの頭 106px・全身 224px,表示高さで済む
+ニューヨーク,nyc_rv_talk,nyccafe,newyork-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ニューヨーク,nyc_sch_f02,sch_nyc_sch_f02,newyork-school-v1.png,全身,f02-aria: 全身がキングの1.38倍,キングの頭 164px・全身 347px,表示高さで済む
+ニューヨーク,nyc_taxi_ride,nvtaxi,nyc-taxi.png,5豆,基準=車内の座席。座席の背がキングの全身と同じくらいで、ふたりが車内に立っている,本文に記載,絵の作り直しが要る(背景か、座った姿)
+ニューヨーク,nyc_x_aladdin_lottery,nvusher,nyc-theatre.png,3離,n1218h131-n_usher: ふたりの近い方から横に518px=キングの身長の2.05倍,キングの全身 253px,表示位置で済む
+ニューヨーク,nyc_x_apt_fast,nycticket,newyork-departure-v1.png,3離,n147h114-ticket: ふたりの近い方から横に452px=キングの身長の2.02倍,キングの全身 224px,表示位置で済む
+ニューヨーク,nyc_x_apt_fast,nycticket,newyork-departure-v1.png,全身,n147h114-ticket: 全身がキングの0.89倍,キングの頭 106px・全身 224px,表示高さで済む
+ニューヨーク,nyc_x_arr_welcome,nvwelcome,nyc-airport-info.png,2小,n1218h118-n_welcome: 頭がキングの0.84倍。足もとはキングより330px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+ニューヨーク,nyc_x_liberty_island,nvisland,nyc-liberty-island.png,3離,n1218h154-n_ranger: ふたりの近い方から横に678px=キングの身長の2.28倍,キングの全身 298px,表示位置で済む
+ニューヨーク,nyc_x_library_lions,nvlions,nyc-library-lions.png,2大,n1218h154-n_lib: 頭がキングの1.11倍(その絵の頭÷全身=0.515),キングの頭 140px・全身 298px,絵の作り直しが要る
+ニューヨーク,nyc_x_whisper,nvwhisper,nyc-whisper.png,3離,n1218h154-n_gct: ふたりの近い方から横に598px=キングの身長の2.01倍,キングの全身 298px,表示位置で済む
+ホノルル,hnl_chat2,hbice,honolulu-shaveice-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ホノルル,hnl_chat3,hbice,honolulu-shaveice-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ホノルル,hnl_chat4,hbice,honolulu-shaveice-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ホノルル,hnl_chat5,hbice,honolulu-shaveice-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ホノルル,hnl_dep_gate1,hongate,honolulu-departure-v1.png,全身,n150h56-h_tsa: 全身がキングの0.87倍,キングの頭 140px・全身 298px,表示高さで済む
+ホノルル,hnl_dep_ticket1,honticket,honolulu-departure-v1.png,全身,n150h56-h_ticket: 全身がキングの0.89倍,キングの頭 140px・全身 298px,表示高さで済む
+ホノルル,hnl_ev_bag,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ホノルル,hnl_ft,hbice,honolulu-shaveice-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ホノルル,hnl_hotel_parking,hbpark,honolulu-hotel-parking-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+ホノルル,hnl_rv_beach_humu,hbsnork,honolulu-beach-snorkel-bit.png,6透,hnl-snorkeler-front の体の内側に半透明の画素が53個(服と髪が透ける)。粒も粗い,本文に記載,絵の作り直しが要る
+ホノルル,hnl_rv_dh_again,hbdiam,honolulu-diamondhead-bit.png,2小,w-front-safari: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_dh_hanauma,hbhana,honolulu-hanauma-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_dh_steps,hbdiam,honolulu-diamondhead-bit.png,2小,w-front-safari: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_hotel_valet,hbpark,honolulu-hotel-parking-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_pearl_bag,hbpearl,honolulu-pearl-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_pearl_bag,hbpearl,honolulu-pearl-bit.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ホノルル,hnl_rv_pearl_bag,hbpearl,honolulu-pearl-bit.png,3離,w-front-man-suit-1: ふたりの近い方から横に1169px=キングの身長の3.92倍,キングの全身 298px,表示位置で済む
+ホノルル,hnl_rv_pearl_last,hbpearl,honolulu-pearl-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_pearl_last,hbpearl,honolulu-pearl-bit.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ホノルル,hnl_rv_pearl_last,hbpearl,honolulu-pearl-bit.png,3離,w-front-man-suit-1: ふたりの近い方から横に1169px=キングの身長の3.92倍,キングの全身 298px,表示位置で済む
+ホノルル,hnl_rv_pearl_sit,hbpearl,honolulu-pearl-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_pearl_sit,hbpearl,honolulu-pearl-bit.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ホノルル,hnl_rv_pearl_sit,hbpearl,honolulu-pearl-bit.png,3離,w-front-man-suit-1: ふたりの近い方から横に1169px=キングの身長の3.92倍,キングの全身 298px,表示位置で済む
+ホノルル,hnl_rv_rent_beach,hbrentpick,honolulu-rental-pickup-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_rent_gas,hbrentpick,honolulu-rental-pickup-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_rent_shuttle,hbrentpick,honolulu-rental-pickup-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_ret_early,hbrent,honolulu-rental-bit.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_ret_helper,hbrent,honolulu-rental-bit.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_ret_thanks,hbrent,honolulu-rental-bit.png,2小,w-front-man-dashiki: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_rv_talk,hbice,honolulu-shaveice-bit.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+ホノルル,hnl_x_arr_rental,hbrentpick,honolulu-rental-pickup-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_x_beach_breakfast,hbbfast,honolulu-beach-breakfast-bit.png,3離,n1224h154-hnl-dog-walker-front: ふたりの近い方から横に1118px=キングの身長の3.75倍,キングの全身 298px,表示位置で済む
+ホノルル,hnl_x_diamond,hbdiam,honolulu-diamondhead-bit.png,2小,w-front-safari: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_x_hanauma,hbhana,honolulu-hanauma-bit.png,2小,o-front-officer-blue: 頭がキングの0.84倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_x_hula,hbbany,honolulu-banyan-bit.png,2小,o-front-woman-blonde-suit: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_x_pearl,hbpearl,honolulu-pearl-bit.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+ホノルル,hnl_x_pearl,hbpearl,honolulu-pearl-bit.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+ホノルル,hnl_x_pearl,hbpearl,honolulu-pearl-bit.png,3離,w-front-man-suit-1: ふたりの近い方から横に1169px=キングの身長の3.92倍,キングの全身 298px,表示位置で済む
+ホノルル,hnl_x_snorkel,hbsnork,honolulu-beach-snorkel-bit.png,6透,hnl-snorkeler-front の体の内側に半透明の画素が53個(服と髪が透ける)。粒も粗い,本文に記載,絵の作り直しが要る
+シドニー,fr_hon_event,frx_fr_hon_event,sydney-street-v1.png,2小,fr19h90-hon: 頭がキングの0.88倍。足もとはキングより94px奥,キングの頭 106px・全身 224px・同じ床の線,表示高さで済む
+シドニー,fr_hon_event,frx_fr_hon_event,sydney-street-v1.png,全身,fr19h90-hon: 全身がキングの0.79倍,キングの頭 106px・全身 224px,表示高さで済む
+シドニー,syd_cafe_coffee,svcoffee,syd-coffee-shop.png,2小,n1219h118-s_coffee: 頭がキングの0.84倍。足もとはキングより285px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シドニー,syd_chat2,sydcafe,sydney-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シドニー,syd_chat3,sydcafe,sydney-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シドニー,syd_chat4,sydcafe,sydney-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シドニー,syd_chat5,sydcafe,sydney-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シドニー,syd_ft,sydcafe,sydney-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シドニー,syd_hotel_breakfast,svbfast,syd-hotel-breakfast.png,3離,n1219h154-s_bfast: ふたりの近い方から横に748px=キングの身長の2.51倍,キングの全身 298px,表示位置で済む
+シドニー,syd_hotel_checkout,svlobby,syd-hotel-lobby.png,2小,n1219h118-s_cko: 頭がキングの0.84倍。足もとはキングより390px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シドニー,syd_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+シドニー,syd_rv_bags_back,svlobby,syd-hotel-lobby.png,2小,n1219h118-s_cko: 頭がキングの0.84倍。足もとはキングより390px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シドニー,syd_rv_flags_moved,sydflagsw,syd-bondi-flags.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+シドニー,syd_rv_flags_moved,sydflagsw,syd-bondi-flags.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+シドニー,syd_rv_flags_moved,sydflagsw,syd-bondi-flags.png,5眺,眺める場面(豆ちび=正しい形)。キング124px,本文に記載,直し不要
+シドニー,syd_rv_post_more,svpost,syd-post-office.png,2小,n1219h118-s_post: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+シドニー,syd_rv_shop_hat2,svhat,syd-hat-shop.png,2大,n1219h154-s_hat: 頭がキングの1.29倍(その絵の頭÷全身=0.601),キングの頭 140px・全身 298px,絵の作り直しが要る
+シドニー,syd_rv_shop_swap2,sydshop,sydney-street-v1.png,2小,n151h56-shop: 頭がキングの0.88倍。足もとはキングより94px奥,キングの頭 106px・全身 224px・同じ床の線,表示高さで済む
+シドニー,syd_rv_shop_swap2,sydshop,sydney-street-v1.png,全身,n151h56-shop: 全身がキングの0.78倍,キングの頭 106px・全身 224px,表示高さで済む
+シドニー,syd_rv_t5,sydshop,sydney-street-v1.png,2小,n151h56-shop: 頭がキングの0.88倍。足もとはキングより94px奥,キングの頭 106px・全身 224px・同じ床の線,表示高さで済む
+シドニー,syd_rv_t5,sydshop,sydney-street-v1.png,全身,n151h56-shop: 全身がキングの0.78倍,キングの頭 106px・全身 224px,表示高さで済む
+シドニー,syd_rv_talk,sydcafe,sydney-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シドニー,syd_rv_vegemite_fan,svbfast,syd-hotel-breakfast.png,3離,n1219h154-s_bfast: ふたりの近い方から横に748px=キングの身長の2.51倍,キングの全身 298px,表示位置で済む
+シドニー,syd_shop1,sydshop,sydney-street-v1.png,2小,n151h56-shop: 頭がキングの0.88倍。足もとはキングより94px奥,キングの頭 106px・全身 224px・同じ床の線,表示高さで済む
+シドニー,syd_shop1,sydshop,sydney-street-v1.png,全身,n151h56-shop: 全身がキングの0.78倍,キングの頭 106px・全身 224px,表示高さで済む
+シドニー,syd_shop_hat,svhat,syd-hat-shop.png,2大,n1219h154-s_hat: 頭がキングの1.29倍(その絵の頭÷全身=0.601),キングの頭 140px・全身 298px,絵の作り直しが要る
+シドニー,syd_shop_post,svpost,syd-post-office.png,2小,n1219h118-s_post: 頭がキングの0.76倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+シドニー,syd_x_bridgewalk,svbridge,syd-harbour-bridge-walkway.png,2大,n1219h123-s_walker: 頭がキングの1.19倍(その絵の頭÷全身=0.552),キングの頭 112px・全身 238px,絵の作り直しが要る
+シドニー,syd_x_chair,svchair,syd-mrs-macquarie-chair.png,3離,n1219h154-s_photo: ふたりの近い方から横に768px=キングの身長の2.58倍,キングの全身 298px,表示位置で済む
+シドニー,syd_x_chips,sydchipsw,syd-bondi-evening.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+シドニー,syd_x_chips,sydchipsw,syd-bondi-evening.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+シドニー,syd_x_chips,sydchipsw,syd-bondi-evening.png,5眺,眺める場面(豆ちび=正しい形)。キング124px,本文に記載,直し不要
+シドニー,syd_x_flags,sydflagsw,syd-bondi-flags.png,1キング,wide-king-idle: 頭÷全身=0.565(基準0.47〜0.50),-,使う絵の差し替え(後ろ姿 0.472)で済む。正面の絵を残すなら作り直し
+シドニー,syd_x_flags,sydflagsw,syd-bondi-flags.png,4歩,キングの頭: 歩き 51px → 止まり(wide-king-idle) 70px = 1.37倍,同じキングの歩きの絵,表示高さで済む
+シドニー,syd_x_flags,sydflagsw,syd-bondi-flags.png,5眺,眺める場面(豆ちび=正しい形)。キング124px,本文に記載,直し不要
+シドニー,syd_x_opera_night,svopnight,syd-opera-night.png,2大,n1219h154-s_stroll: 頭がキングの1.14倍(その絵の頭÷全身=0.532),キングの頭 140px・全身 298px,絵の作り直しが要る
+シンガポール,fr_syd_trouble,frx_fr_syd_trouble,singapore-arrival-v1.png,2小,w-front-man-suit-1: 頭がキングの0.87倍。足もとはキングより60px奥,キングの頭 106px・全身 224px・同じ床の線,絵の作り直しが要る
+シンガポール,sin_chat2,gvhawk1,sin-hawker-tables.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シンガポール,sin_chat3,gvhawk1,sin-hawker-tables.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シンガポール,sin_chat4,gvhawk1,sin-hawker-tables.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シンガポール,sin_chat5,gvhawk1,sin-hawker-tables.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シンガポール,sin_ft,gvhawk1,sin-hawker-tables.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シンガポール,sin_hawker_kopi,gvkopi,sin-hawker-kopi.png,2小,n1220h118-sg_kopi: 頭がキングの0.84倍。足もとはキングより227px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シンガポール,sin_hawker_kopi,gvkopi,sin-hawker-kopi.png,3離,n1220h118-sg_kopi: ふたりの近い方から横に658px=キングの身長の2.21倍,キングの全身 298px,表示位置で済む
+シンガポール,sin_hawker_laksa,gvlaksa,sin-hawker-laksa.png,2小,n1220h118-sg_laksa: 頭がキングの0.84倍。足もとはキングより252px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シンガポール,sin_hotel1,gvfront,sin-scarlet-atrium.png,2小,n153h114-front: 頭がキングの0.84倍。足もとはキングより373px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シンガポール,sin_hotel_checkout,gvcko,sin-scarlet-atrium.png,2小,n1220h118-sg_cko: 頭がキングの0.84倍。足もとはキングより373px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シンガポール,sin_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+シンガポール,sin_ltfront,gvfront,sin-scarlet-atrium.png,2小,n153h114-front: 頭がキングの0.84倍。足もとはキングより373px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+シンガポール,sin_rv_jewel_bye,gvjewel,sin-jewel-bg-dark.png,3離,n1220h154-sg_jewel: ふたりの近い方から横に608px=キングの身長の2.04倍,キングの全身 298px,表示位置で済む
+シンガポール,sin_rv_jewel_charge,gvjewel,sin-jewel-bg-dark.png,3離,n1220h154-sg_jewel: ふたりの近い方から横に608px=キングの身長の2.04倍,キングの全身 298px,表示位置で済む
+シンガポール,sin_rv_talk,gvhawk1,sin-hawker-tables.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+シンガポール,sin_sch_f04,sch_sin_sch_f04,singapore-school-v1.png,全身,f04-amber: 全身がキングの1.20倍,キングの頭 164px・全身 347px,表示高さで済む
+シンガポール,sin_x_apt_vortex,apt_sin_x_apt_vortex,sin-jewel-bg-dark.png,3離,n1224h149-sin-jewel-traveler-front: ふたりの近い方から横に608px=キングの身長の2.04倍,キングの全身 298px,表示位置で済む
+シンガポール,sin_x_dep_jewel,gvjewel,sin-jewel-bg-dark.png,3離,n1220h154-sg_jewel: ふたりの近い方から横に608px=キングの身長の2.04倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_arr_bus,bkktaxi,bangkok-arrival-v1.png,2小,ca-back: 頭がキングの0.89倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+バンコク,bkk_arr_bus,bkktaxi,bangkok-arrival-v1.png,3向,話し相手が後ろ向きの絵で、ふたりに背を向けている,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+バンコク,bkk_cafe_curry,bkstall2,bkk-stall.png,2小,n1221h118-b_curry: 頭がキングの0.84倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+バンコク,bkk_cafe_curry,bkstall2,bkk-stall.png,3離,n1221h118-b_curry: ふたりの近い方から横に1138px=キングの身長の3.82倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_cafe_curry,bkstall2,bkk-stall.png,5豆,基準=鍋。鍋の高さ約300px・幅約440pxで、キングの全身298pxと同じ高さ。接写の背景に全身のふたりで、人物が豆ちびに見える。相手は右奥で頭0.84倍,本文に記載,絵の作り直しが要る(背景)。または表示位置・高さの大きな変更
+バンコク,bkk_cafe_tomyum,bkstall1,bkk-stall.png,2小,n1221h118-b_tomyum: 頭がキングの0.84倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+バンコク,bkk_cafe_tomyum,bkstall1,bkk-stall.png,3離,n1221h118-b_tomyum: ふたりの近い方から横に1138px=キングの身長の3.82倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_cafe_tomyum,bkstall1,bkk-stall.png,5豆,基準=鍋。鍋の高さ約300px・幅約440pxで、キングの全身298pxと同じ高さ。接写の背景に全身のふたりで、人物が豆ちびに見える。相手は右奥で頭0.84倍,本文に記載,絵の作り直しが要る(背景)。または表示位置・高さの大きな変更
+バンコク,bkk_chat2,bkkcafe,bangkok-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+バンコク,bkk_chat3,bkkcafe,bangkok-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+バンコク,bkk_chat4,bkkcafe,bangkok-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+バンコク,bkk_chat5,bkkcafe,bangkok-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+バンコク,bkk_ft,bkkcafe,bangkok-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+バンコク,bkk_hotel1,ptfront,pty-hotel-lobby.png,2小,n152h56-front: 頭がキングの0.76倍。足もとはキングより400px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+バンコク,bkk_hotel1,ptfront,pty-hotel-lobby.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+バンコク,bkk_hotel1,ptfront,pty-hotel-lobby.png,全身,n152h56-front: 全身がキングの0.64倍,キングの頭 155px・全身 328px,表示高さで済む
+バンコク,bkk_hotel_boat,ptroom,pty-hotel-room.png,3無,部屋にふたりだけ。話し相手の姿がない(12/22夜の決定「姿のない声だけの場面を作らない」),キング・ルルの立ち位置,絵の作り直しが要る(話し相手の絵が不足)
+バンコク,bkk_hotel_checkout,ptcko,pty-hotel-lobby.png,2小,n1221h118-b_cko: 頭がキングの0.76倍。足もとはキングより400px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+バンコク,bkk_hotel_checkout,ptcko,pty-hotel-lobby.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+バンコク,bkk_hotel_pool,ptpool,pty-hotel-pool.png,2小,ca-back: 頭がキングの0.89倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+バンコク,bkk_hotel_pool,ptpool,pty-hotel-pool.png,3向,話し相手が後ろ向きの絵で、ふたりに背を向けている,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+バンコク,bkk_les242,,,測定外,古いドットの場面(#sceneAを使わない)。数値は測れず、一覧画像で目視だけ,-,-
+バンコク,bkk_ltfront,ptfront,pty-hotel-lobby.png,2小,n152h56-front: 頭がキングの0.76倍。足もとはキングより400px奥(カウンター・窓口の向こう),キングの頭 155px・全身 328px・カウンターの線,表示高さで済む
+バンコク,bkk_ltfront,ptfront,pty-hotel-lobby.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+バンコク,bkk_ltfront,ptfront,pty-hotel-lobby.png,全身,n152h56-front: 全身がキングの0.64倍,キングの頭 155px・全身 328px,表示高さで済む
+バンコク,bkk_pier_arun,bkarun,bkk-wat-arun-base.png,3離,n1221h154-b_arun: ふたりの近い方から横に768px=キングの身長の2.58倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_rv_arr_pattaya_sea,bkktaxi,bangkok-arrival-v1.png,2小,ca-back: 頭がキングの0.89倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+バンコク,bkk_rv_arr_pattaya_sea,bkktaxi,bangkok-arrival-v1.png,3向,話し相手が後ろ向きの絵で、ふたりに背を向けている,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+バンコク,bkk_rv_cafe_b,bkstall1,bkk-stall.png,2小,n1221h118-b_tomyum: 頭がキングの0.84倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+バンコク,bkk_rv_cafe_b,bkstall1,bkk-stall.png,3離,n1221h118-b_tomyum: ふたりの近い方から横に1138px=キングの身長の3.82倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_rv_cafe_b,bkstall1,bkk-stall.png,5豆,基準=鍋。鍋の高さ約300px・幅約440pxで、キングの全身298pxと同じ高さ。接写の背景に全身のふたりで、人物が豆ちびに見える。相手は右奥で頭0.84倍,本文に記載,絵の作り直しが要る(背景)。または表示位置・高さの大きな変更
+バンコク,bkk_rv_cafe_c,bkstall2,bkk-stall.png,2小,n1221h118-b_curry: 頭がキングの0.84倍。足もとはキングより360px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+バンコク,bkk_rv_cafe_c,bkstall2,bkk-stall.png,3離,n1221h118-b_curry: ふたりの近い方から横に1138px=キングの身長の3.82倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_rv_cafe_c,bkstall2,bkk-stall.png,5豆,基準=鍋。鍋の高さ約300px・幅約440pxで、キングの全身298pxと同じ高さ。接写の背景に全身のふたりで、人物が豆ちびに見える。相手は右奥で頭0.84倍,本文に記載,絵の作り直しが要る(背景)。または表示位置・高さの大きな変更
+バンコク,bkk_rv_dep_b,bkocean,bkk-airport-ocean.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+バンコク,bkk_rv_dep_b,bkocean,bkk-airport-ocean.png,3離,n1221h154-b_ocean: ふたりの近い方から横に998px=キングの身長の3.35倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_rv_hotel_b,ptroom,pty-hotel-room.png,3無,部屋にふたりだけ。話し相手の姿がない(12/22夜の決定「姿のない声だけの場面を作らない」),キング・ルルの立ち位置,絵の作り直しが要る(話し相手の絵が不足)
+バンコク,bkk_rv_hotel_c,ptpool,pty-hotel-pool.png,2小,ca-back: 頭がキングの0.89倍。足もとはキングより60px奥,キングの頭 112px・全身 238px・同じ床の線,絵の作り直しが要る
+バンコク,bkk_rv_hotel_c,ptpool,pty-hotel-pool.png,3向,話し相手が後ろ向きの絵で、ふたりに背を向けている,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+バンコク,bkk_rv_pier_c,bkarun,bkk-wat-arun-base.png,3離,n1221h154-b_arun: ふたりの近い方から横に768px=キングの身長の2.58倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_rv_t4,bkktaxi,bangkok-arrival-v1.png,2小,ca-back: 頭がキングの0.89倍。足もとはキングより60px奥,キングの頭 140px・全身 298px・同じ床の線,絵の作り直しが要る
+バンコク,bkk_rv_t4,bkktaxi,bangkok-arrival-v1.png,3向,話し相手が後ろ向きの絵で、ふたりに背を向けている,キング・ルルの立ち位置,使う絵の差し替えで済む(前向きの絵があれば)。無ければ作り直し
+バンコク,bkk_rv_talk,bkkcafe,bangkok-street-v1.png,3向,歩いてくる知らない人が、止まったあとも横向きの歩きの絵のまま(正面の姿にならない)。ふたりは後ろ姿(ドーハは正面)のままで向き合っていない。キングと重なるほど近い場面あり,キング・ルルの立ち位置,絵の作り直しが要る(知らない人の正面の姿が不足)
+バンコク,bkk_sch_f01,sch_bkk_sch_f01,bangkok-school-v1.png,全身,f01-sara: 全身がキングの1.17倍,キングの頭 164px・全身 347px,表示高さで済む
+バンコク,bkk_x_dep_ocean,bkocean,bkk-airport-ocean.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+バンコク,bkk_x_dep_ocean,bkocean,bkk-airport-ocean.png,3離,n1221h154-b_ocean: ふたりの近い方から横に998px=キングの身長の3.35倍,キングの全身 298px,表示位置で済む
+バンコク,bkk_x_gan_counter,bkbus1,bkk-bus-counter.png,2小,n1221h118-b_gticket: 頭がキングの0.84倍。足もとはキングより308px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+バンコク,bkk_x_pty_cafe,ptcafe,pty-riverside-cafe.png,3端,ふたりが画面の左端すれすれ、相手は右側で遠い,キング・ルルの立ち位置,表示位置で済む
+バンコク,bkk_x_pty_cafe,ptcafe,pty-riverside-cafe.png,3離,n1221h185-b_pcafe: ふたりの近い方から横に1100px=キングの身長の3.07倍,キングの全身 358px,表示位置で済む
+バンコク,bkk_x_pty_exchange,ptxchg,pty-exchange.png,2小,n1221h118-b_pxchg: 頭がキングの0.84倍。足もとはキングより260px奥(カウンター・窓口の向こう),キングの頭 140px・全身 298px・カウンターの線,表示高さで済む
+バンコク,bkk_x_pty_exchange,ptxchg,pty-exchange.png,3離,n1221h118-b_pxchg: ふたりの近い方から横に798px=キングの身長の2.68倍,キングの全身 298px,表示位置で済む
