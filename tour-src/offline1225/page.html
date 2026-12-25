@@ -1,0 +1,38 @@
+<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>空港えいご物語</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#101626;color:#f4f1e8;font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;font-weight:700;line-height:1.5;overflow-x:hidden}
+main{min-height:100%;max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:center;gap:14px;background:radial-gradient(#ffd23f 1px,transparent 1.5px) 12px 18px/97px 83px,radial-gradient(#6b7bb0 1px,transparent 1.5px) 60px 50px/71px 59px}
+.bd{background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;gap:8px;font:700 15px/1.3 ui-monospace,"Roboto Mono",monospace;letter-spacing:.08em;color:#ffc72c}
+.bd b{animation:bk 1.6s steps(1) infinite}@keyframes bk{70%{opacity:.25}}@media(prefers-reduced-motion:reduce){.bd b{animation:none}}
+img{display:block;width:211px;max-width:62%;margin:2px auto 0;image-rendering:pixelated}
+.ms{background:#05070f;border:3px solid var(--c);border-radius:6px;padding:14px 14px 10px;position:relative;font-size:18px}
+.ms i{position:absolute;top:-13px;left:12px;background:var(--c);color:#10131f;border-radius:4px;padding:0 8px;font-style:normal;font-size:13px}
+.lu{--c:#ffe600}.kg{--c:#6cc0f5}.ms p{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+button,a{font:inherit}
+button{width:100%;min-height:58px;border:3px solid #2a1a10;border-radius:12px;background:#ffc72c;color:#10131f;font-size:19px;font-weight:900;box-shadow:0 5px 0 #2a1a10;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1a10}
+.nt{margin:0;text-align:center;font-size:14px;color:#c9d2ea}.nt[hidden]{display:none}a{color:#ffc72c}
+@media(max-height:620px){main{gap:10px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}img{width:120px}.bd{padding:5px 12px}.ms{font-size:16px;padding:11px 12px 7px;margin-top:4px}.nt{font-size:13px}button{min-height:50px}}
+@media(max-height:460px){.bd,img{display:none}}
+[data-why=busy] .off,[data-why=off] .bz{display:none}
+</style></head><body data-why="off"><main>
+<div class="bd" aria-hidden="true"><span>SIGNAL</span><b>DELAYED</b></div>
+<img alt="キングとルル" src="/*IMG*/">
+<div class="ms lu"><i>Lulu</i><p class="off" lang="en">No signal, King!</p><p class="bz" lang="en">So many people today!</p></div>
+<div class="ms kg"><i>キング</i><p class="off">ネットに つないで、もう一度 ひらこう。</p><p class="bz">いまは ひらけないみたい。少し待って、もう一度 ひらこう。</p></div>
+<button type="button" id="again">もう一度 ひらく</button>
+<p class="nt" id="kept" hidden>旅の きろくは、このスマホに のこっています。</p>
+<p class="nt off">つながったら、じどうで つづきます。</p>
+<p class="nt bz"><a href="/*HOME*/">さいしょの画面へ</a></p>
+</main><script>
+/* この1枚は sw.js の中の文字だけでできている(外の絵・字・通信の部品は使わない)。旅の記録は読むだけで、書かない・消さない */
+(function(){
+ function go(){location.reload()}
+ document.getElementById('again').addEventListener('click',go);
+ try{for(var i=0;i<localStorage.length;i++)if(/^kanpe-/.test(localStorage.key(i)||'')){document.getElementById('kept').hidden=false;break}}catch(e){}
+ /* つながったかは、同じページを軽く(HEAD)たずねて本当に返ってきたときだけ信じる。返ってきたら開き直す */
+ var busy=false;function look(){if(busy||document.hidden||navigator.onLine===false)return;busy=true;fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(function(r){busy=false;if(r.ok)go()},function(){busy=false})}
+ addEventListener('online',function(){setTimeout(look,300)});document.addEventListener('visibilitychange',look);setInterval(look,5000)
+})();
+</script></body></html>
