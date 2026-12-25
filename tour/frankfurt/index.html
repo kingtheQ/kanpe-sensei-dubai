@@ -11770,6 +11770,7 @@ var OM198=(function(){
     var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=(ci%8)*8*k2+(ci>=8&&ci<12?60*k2:0)+(q[5]?500*q[5]*k2:0),wt=sb?5:1;
     if(s.side&&q[0]===s.side)sc-=4000*k2;
     boxes.forEach(function(o,j){if(j!==i||sb)sc+=ov(bb,o)*(j>=n?30:12)*(j<n&&B0&&st.spots[j].sub?5:wt)});   /* 1225: ほかの札は、時計の印がある丸を隠さない */
+    if(sb)sc+=ov(bb,dbox(s))*400;
     if(B0){st.spots.forEach(function(o,j){if(j!==i&&B0.see[j]){var d=dbox(o);sc+=Math.max(0,ov(bb,d)-(sb?0:ov(B0.res[i].b,d)))*400}if(j!==i&&o.sub)sc+=ov(bb,[o.X-R,o.Y-R*1.3,o.X+R*1.6,o.Y+R])*400});   /* 1225: 断られる前に見えていた丸は、断られた後も札で隠さない */
      if(!sb){var b0=B0.res[i].b;if(Math.abs(b0[0]-bb[0])+Math.abs(b0[1]-bb[1])>k)sc+=400*k2}}   /* ほかの札は、なるべく前の所のまま */
     sc+=ov(bb,chip)*8*wt;
