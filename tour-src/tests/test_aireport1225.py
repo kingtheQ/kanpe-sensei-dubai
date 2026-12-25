@@ -129,13 +129,13 @@ with sync_playwright() as pw:
         enter(p, place); chk('A1 %s: 決まった台詞・メニューの場面には、1文を出さない' % tag, MAY not in (txt(p, '#sceneView') or ''))
         store0 = p.evaluate("()=>JSON.stringify(localStorage)")
         talk(p, place, rl); r = p.evaluate(RECT)
-        chk('A2 %s: 自由な会話のいちばん下に「%s」だけ・小さく薄い(11px)' % (tag, MAY), txt(p, '.ftmay1225') == MAY and r['fs'] == 11 and r['op'] < 1 and r['may'][1] >= r['bye'][3] - 1 and r['h'] - r['may'][3] < 24, r)
+        chk('A2 %s: 自由な会話のいちばん下に「%s」だけ・小さく薄い(11px)' % (tag, MAY), txt(p, '.ftmay1225') == MAY and len(p.query_selector_all('.ftmay1225')) == 1 and r['fs'] == 11 and r['op'] < 1 and r['may'][1] >= r['bye'][3] - 1 and r['h'] - r['may'][3] < 24, r)
         chk('A3 %s: 390×844 で画面の中・Bye とマイクに重ならない' % tag, r['may'][0] >= 0 and r['may'][2] <= r['w'] and r['may'][3] <= r['h'] and apart(r['may'], r['bye']) and apart(r['may'], r['mic']), r)
         chk('B2 %s: 会話の画面には「知らせる」も旗も無い' % tag, not re.search('知らせ|⚑|🚩|AI', txt(p, '#sceneView')), txt(p, '#sceneView'))
         shot(p, '1-talk-' + place[3])
         # ---- せっていを開く ----
         n0 = len(rl.chat); SET(p); p.wait_for_timeout(300)
-        chk('D1 %s: せっていを開くと、マイクが止まる' % tag, p.evaluate('()=>window.__live') == 0)
+        chk('D1 %s: せっていを開くと、マイクが止まり、マイクの絵も字に重ならない' % tag, p.evaluate('()=>window.__live') == 0 and not p.is_visible('#micFab'))
         p.evaluate('()=>{window.__quiet=0;var c=__T.FT.clock;__T.FT.clock=function(){return c()+600000}}'); p.wait_for_timeout(1500)   # 開いたまま10分たったことにする
         chk('D2 %s: 開いたまま10分たっても、会話は終わらず、AIにも送らない' % tag, p.evaluate('()=>!!__T.FT.state()') and len(rl.chat) == n0 and p.evaluate('()=>window.__live') == 0, len(rl.chat))
         last = 'Reply number %d is about green tea.' % n0
