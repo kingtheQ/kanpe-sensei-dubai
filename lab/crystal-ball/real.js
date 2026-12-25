@@ -33,10 +33,10 @@ function clone(c,all){if(c.sec<4&&!all)return;const go=async()=>{if(c.v||clips.i
  return vq=vq.catch(()=>{}).then(go)}
 /* 3つを 0.45秒の間でつないで、聞き取り用の 16kHz の1本にする */
 async function join(cs){const g=.45,sec=cs.reduce((a,c)=>a+c.sec+g,-g),n=Math.min(30.2,sec)*16000|0,o=new OfflineAudioContext(1,n,16000);let t=0;cs.forEach(c=>{const q=o.createBuffer(1,c.pcm.length,c.sr);q.copyToChannel(c.pcm,0);const s=o.createBufferSource();s.buffer=q;s.connect(o.destination);s.start(t);t+=c.sec+g});return wav64((await o.startRendering()).getChannelData(0),16000)}
-/* 英語の1文ずつを、3つの気持ちに割りあてる。話した長さの順番 ＋ 「surprised」などのことば。順番は もどらない */
+/* 英語の1文ずつを、3つの気持ちに割りあてる。話した長さの順番 ＋ 「surprised」などのことば。順番は もどらない。気持ちのことばが無い文は、前の気持ちの続きとみなしやすくする */
 const KW=[/\b(happ\w+|glad|joy\w*|pleased|delight\w*|smil\w+|laugh\w*|thank\w*)\b/i,/\b(surpris\w+|shock\w*|startl\w+|amaz\w+|astonish\w*|could(n't| not) believe|unexpected\w*)\b/i,/\b(look\w* forward|(can't|cannot) wait|excit\w+|hop(e|ing)|next (week|month|year|time)|tomorrow|soon)\b/i];
 function assign(en,secs){const w=en.map(s=>words(s)),W=w.reduce((a,b)=>a+b,0),T=secs.reduce((a,b)=>a+b,0),n=secs.length,hi=[];let a=0;secs.forEach((x,i)=>{a+=x/T;hi[i]=a});let at=0;const C=en.map((s,i)=>{const m=(at+w[i]/2)/W;at+=w[i];return secs.map((_,k)=>{const lo=k?hi[k-1]:0;return Math.max(0,lo-m,m-hi[k])*4-(KW[k]&&KW[k].test(s)?.9:0)})});
- let D=C[0].map((c,k)=>({c:c+k*.02,p:[k]}));for(let i=1;i<en.length;i++)D=C[i].map((c,k)=>{let b=null;for(let q=0;q<=k;q++)if(!b||D[q].c<b.c)b=D[q];return {c:b.c+c,p:b.p.concat(k)}});return D.reduce((a,b)=>b.c<a.c?b:a).p}
+ let D=C[0].map((c,k)=>({c:c+k*.02,p:[k]}));for(let i=1;i<en.length;i++)D=C[i].map((c,k)=>{let b=null;for(let q=0;q<=k;q++){const v=D[q].c+(q!==k&&!KW[k].test(en[i])?.5:0);if(!b||v<b.c)b={c:v,p:D[q].p}}return {c:b.c+c,p:b.p.concat(k)}});return D.reduce((a,b)=>b.c<a.c?b:a).p}
 function wav64(y,sr){let pk=.05;for(let i=0;i<y.length;i++)pk=Math.max(pk,Math.abs(y[i]));const g=.9/pk,b=new Uint8Array(44+y.length*2),v=new DataView(b.buffer),t=(o,s)=>{for(let i=0;i<4;i++)b[o+i]=s.charCodeAt(i)};
  t(0,'RIFF');v.setUint32(4,36+y.length*2,true);t(8,'WAVE');t(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,y.length*2,true);
  for(let i=0;i<y.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,y[i]*g))*32767,true);let s='';for(let i=0;i<b.length;i+=24576)s+=btoa(String.fromCharCode.apply(null,b.subarray(i,i+24576)));return s}

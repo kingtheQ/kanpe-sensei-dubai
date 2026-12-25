@@ -35,14 +35,14 @@ input{display:block;width:100%;min-height:46px;margin:8px 0 4px;background:#0d0a
 .ch{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#cfc8f5}
 .ch i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:7px;background:#2b2656;box-shadow:inset 0 0 0 2px #6f67ad}
 .ch i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
-.qu{font-size:20px;line-height:1.45;margin:4px 0 8px}
+.qu{word-break:auto-phrase;text-wrap:balance;font-size:20px;line-height:1.45;margin:4px 0 8px}
 .st{border-left:5px solid var(--f);padding:2px 0 2px 10px;font-size:14px;font-weight:400;color:#cfc8f5}
 .st b{display:block;font-size:19px;line-height:1.4;color:var(--f)}
 .bar{height:16px;margin:10px 0 4px;border:2px solid #fff;border-radius:3px;background:#0d0a26;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#86cdf7,#bd9af5 45%,#ff9cc8 80%,#ffe08a)}
 .bar.t i{background:var(--f)}
 .mk{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.mk p{font-size:17px;line-height:1.4}.mk p span{display:block;font-size:13px;font-weight:400;color:#cfc8f5}
+.mk p{word-break:auto-phrase;font-size:17px;line-height:1.4}.mk p span{display:block;font-size:13px;font-weight:400;color:#cfc8f5}
 .mk b{flex:none;font-size:38px;line-height:1;font-variant-numeric:tabular-nums;color:#ffe08a}.mk b u{font-size:18px;text-decoration:none}
 small{display:block;font-weight:400;font-size:12px;color:#b9b2e6;margin-top:4px}
 </style></head><body>
@@ -112,7 +112,8 @@ var P=Orb.prototype;
 function sm(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
 /* 玉の向こうの景色。pix=玉の絵と同じ W×H の色(ABGR)。まん中は大きく見え、ふちでは外の景色とぴったりつながる(だから 線が出ない) */
 P.back=function(pix){var o=this;for(var k=0;k<o.n;k++){var r=Math.sqrt(o.X[k]*o.X[k]+o.Y[k]*o.Y[k]),f=.52+.48*r*r*r,x=Math.round(o.cx+o.X[k]*o.R*f),y=Math.round(o.cy+o.Y[k]*o.R*f),c=pix[Math.max(0,Math.min(o.H-1,y))*o.W+Math.max(0,Math.min(o.W-1,x))],g=1+.30*(1-r*r);
-  o.bk[k]=abgr([Math.min(255,(c&255)*g),Math.min(255,(c>>8&255)*g),Math.min(255,(c>>16&255)*g*1.04)])}};
+  var m=(1-r*r*r)*(.18+.62*sm(-.30,-.62,o.Y[k])),q=1-m;   /* 上のほうに地図の丸わくが線のように映るので、そこは夜の色へ とかす */
+  o.bk[k]=abgr([Math.min(255,(c&255)*g*q+27*m),Math.min(255,(c>>8&255)*g*q+23*m),Math.min(255,(c>>16&255)*g*1.04*q+74*m)])}};
 P.born=function(i,x,y,hue){var r=Math.pow(this.rnd(),.62)*.97,a=this.rnd()*6.2832;
  if(x!==undefined){this.x[i]=x;this.y[i]=y}else{this.x[i]=r*Math.cos(a);this.y[i]=r*Math.sin(a)}
  var z=this.rnd();this.hu[i]=hue!==undefined?hue:(z<.34?this.rnd()*.10:z<.60?.28+this.rnd()*.12:z<.92?.58+this.rnd()*.12:.95+this.rnd()*.05);
@@ -301,10 +302,10 @@ function clone(c,all){if(c.sec<4&&!all)return;const go=async()=>{if(c.v||clips.i
  return vq=vq.catch(()=>{}).then(go)}
 /* 3つを 0.45秒の間でつないで、聞き取り用の 16kHz の1本にする */
 async function join(cs){const g=.45,sec=cs.reduce((a,c)=>a+c.sec+g,-g),n=Math.min(30.2,sec)*16000|0,o=new OfflineAudioContext(1,n,16000);let t=0;cs.forEach(c=>{const q=o.createBuffer(1,c.pcm.length,c.sr);q.copyToChannel(c.pcm,0);const s=o.createBufferSource();s.buffer=q;s.connect(o.destination);s.start(t);t+=c.sec+g});return wav64((await o.startRendering()).getChannelData(0),16000)}
-/* 英語の1文ずつを、3つの気持ちに割りあてる。話した長さの順番 ＋ 「surprised」などのことば。順番は もどらない */
+/* 英語の1文ずつを、3つの気持ちに割りあてる。話した長さの順番 ＋ 「surprised」などのことば。順番は もどらない。気持ちのことばが無い文は、前の気持ちの続きとみなしやすくする */
 const KW=[/\b(happ\w+|glad|joy\w*|pleased|delight\w*|smil\w+|laugh\w*|thank\w*)\b/i,/\b(surpris\w+|shock\w*|startl\w+|amaz\w+|astonish\w*|could(n't| not) believe|unexpected\w*)\b/i,/\b(look\w* forward|(can't|cannot) wait|excit\w+|hop(e|ing)|next (week|month|year|time)|tomorrow|soon)\b/i];
 function assign(en,secs){const w=en.map(s=>words(s)),W=w.reduce((a,b)=>a+b,0),T=secs.reduce((a,b)=>a+b,0),n=secs.length,hi=[];let a=0;secs.forEach((x,i)=>{a+=x/T;hi[i]=a});let at=0;const C=en.map((s,i)=>{const m=(at+w[i]/2)/W;at+=w[i];return secs.map((_,k)=>{const lo=k?hi[k-1]:0;return Math.max(0,lo-m,m-hi[k])*4-(KW[k]&&KW[k].test(s)?.9:0)})});
- let D=C[0].map((c,k)=>({c:c+k*.02,p:[k]}));for(let i=1;i<en.length;i++)D=C[i].map((c,k)=>{let b=null;for(let q=0;q<=k;q++)if(!b||D[q].c<b.c)b=D[q];return {c:b.c+c,p:b.p.concat(k)}});return D.reduce((a,b)=>b.c<a.c?b:a).p}
+ let D=C[0].map((c,k)=>({c:c+k*.02,p:[k]}));for(let i=1;i<en.length;i++)D=C[i].map((c,k)=>{let b=null;for(let q=0;q<=k;q++){const v=D[q].c+(q!==k&&!KW[k].test(en[i])?.5:0);if(!b||v<b.c)b={c:v,p:D[q].p}}return {c:b.c+c,p:b.p.concat(k)}});return D.reduce((a,b)=>b.c<a.c?b:a).p}
 function wav64(y,sr){let pk=.05;for(let i=0;i<y.length;i++)pk=Math.max(pk,Math.abs(y[i]));const g=.9/pk,b=new Uint8Array(44+y.length*2),v=new DataView(b.buffer),t=(o,s)=>{for(let i=0;i<4;i++)b[o+i]=s.charCodeAt(i)};
  t(0,'RIFF');v.setUint32(4,36+y.length*2,true);t(8,'WAVE');t(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,y.length*2,true);
  for(let i=0;i<y.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,y[i]*g))*32767,true);let s='';for(let i=0;i<b.length;i+=24576)s+=btoa(String.fromCharCode.apply(null,b.subarray(i,i+24576)));return s}
@@ -421,7 +422,7 @@ function open(){S='open';stop();R.drop();calm();O.magic=3;O.charge=0;show('pick'
 /* 3つの気持ち */
 function begin(){skip=null;stop();S='mic';calm();R.drop();qi=0;show('pick','','マイクを ひらいています…');R.micOpen(ctx,()=>{if(S==='mic')ask(true);else R.micClose()},fail)}
 function ask(say,note){const f=Q[qi],[q,st]=f.q[turn[qi]%3];S='ask';O.num=-1;O.dimT=.85;O.toneT=f.h;show('ask','','',[['話す（'+SEC+'秒まで）',talk],['ほかの お題に する',()=>{turn[qi]++;ask(false)}]]);topic(note);if(say)voice('q_'+f.s)}
-function topic(note){const f=Q[qi],[q,st]=f.q[turn[qi]%3],j=$('jp'),h=el('div','ch',(qi+1)+'つ目：'+f.t),d=el('span');win.style.setProperty('--f',f.c);j.textContent='';Q.forEach((x,i)=>{const e=el('i',i<qi?'on':'');e.style.setProperty('--c',x.c);d.appendChild(e)});h.appendChild(d);j.appendChild(h);j.appendChild(el('div','qu',q));const s=el('div','st',note||'こう 言いはじめて、そのときの 気持ちのまま どうぞ。');s.appendChild(el('b','',st));j.appendChild(s)}
+function topic(note){const f=Q[qi],[q,st]=f.q[turn[qi]%3],j=$('jp'),h=el('div','ch',(qi+1)+'つ目：'+f.t),d=el('span');win.style.setProperty('--f',f.c);j.textContent='';Q.forEach((x,i)=>{const e=el('i',i<qi?'on':'');e.style.setProperty('--c',x.c);d.appendChild(e)});h.appendChild(d);j.appendChild(h);j.appendChild(el('div','qu',q));const s=el('div','st',note||'こう 言いはじめて、気持ちのまま どうぞ。');s.appendChild(el('b','',st));j.appendChild(s)}
 function talk(){if(S!=='ask')return;stop();if(!R.clipStart()){fail('mic');return}S='rec';r0=performance.now();O.dimT=.7;O.num=SEC;show('ask','','',[['話しおわる',talked]]);topic('気持ちを こめるほど、水晶が 光ります。');const b=el('div','bar t'),i=el('i');i.id='tb';i.style.width='100%';b.appendChild(i);$('jp').appendChild(b)}
 function talked(){if(S!=='rec')return;S='hold';O.num=-1;O.voice=0;const f=Q[qi];R.clipEnd().then(ok=>{if(S!=='hold')return;if(!ok){ask(false,'声が 聞こえませんでした。もういちど、近くで どうぞ。');return}
   O.feel(f.h);O.ring(1,f.h,.7);O.burst(18,.6);[0,2,4].forEach((n,k)=>bell(SC[n+qi*2],.05,k*.1,1.5));turn[qi]++;if(++qi<3)ask(true);else{O.magic=Math.max(0,O.magic-1);R.go();make(false)}})}

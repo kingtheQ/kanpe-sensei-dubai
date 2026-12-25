@@ -34,14 +34,14 @@ input{display:block;width:100%;min-height:46px;margin:8px 0 4px;background:#0d0a
 .ch{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#cfc8f5}
 .ch i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:7px;background:#2b2656;box-shadow:inset 0 0 0 2px #6f67ad}
 .ch i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
-.qu{font-size:20px;line-height:1.45;margin:4px 0 8px}
+.qu{word-break:auto-phrase;text-wrap:balance;font-size:20px;line-height:1.45;margin:4px 0 8px}
 .st{border-left:5px solid var(--f);padding:2px 0 2px 10px;font-size:14px;font-weight:400;color:#cfc8f5}
 .st b{display:block;font-size:19px;line-height:1.4;color:var(--f)}
 .bar{height:16px;margin:10px 0 4px;border:2px solid #fff;border-radius:3px;background:#0d0a26;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#86cdf7,#bd9af5 45%,#ff9cc8 80%,#ffe08a)}
 .bar.t i{background:var(--f)}
 .mk{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.mk p{font-size:17px;line-height:1.4}.mk p span{display:block;font-size:13px;font-weight:400;color:#cfc8f5}
+.mk p{word-break:auto-phrase;font-size:17px;line-height:1.4}.mk p span{display:block;font-size:13px;font-weight:400;color:#cfc8f5}
 .mk b{flex:none;font-size:38px;line-height:1;font-variant-numeric:tabular-nums;color:#ffe08a}.mk b u{font-size:18px;text-decoration:none}
 small{display:block;font-weight:400;font-size:12px;color:#b9b2e6;margin-top:4px}
 </style></head><body>
@@ -106,7 +106,7 @@ function open(){S='open';stop();R.drop();calm();O.magic=3;O.charge=0;show('pick'
 /* 3つの気持ち */
 function begin(){skip=null;stop();S='mic';calm();R.drop();qi=0;show('pick','','マイクを ひらいています…');R.micOpen(ctx,()=>{if(S==='mic')ask(true);else R.micClose()},fail)}
 function ask(say,note){const f=Q[qi],[q,st]=f.q[turn[qi]%3];S='ask';O.num=-1;O.dimT=.85;O.toneT=f.h;show('ask','','',[['話す（'+SEC+'秒まで）',talk],['ほかの お題に する',()=>{turn[qi]++;ask(false)}]]);topic(note);if(say)voice('q_'+f.s)}
-function topic(note){const f=Q[qi],[q,st]=f.q[turn[qi]%3],j=$('jp'),h=el('div','ch',(qi+1)+'つ目：'+f.t),d=el('span');win.style.setProperty('--f',f.c);j.textContent='';Q.forEach((x,i)=>{const e=el('i',i<qi?'on':'');e.style.setProperty('--c',x.c);d.appendChild(e)});h.appendChild(d);j.appendChild(h);j.appendChild(el('div','qu',q));const s=el('div','st',note||'こう 言いはじめて、そのときの 気持ちのまま どうぞ。');s.appendChild(el('b','',st));j.appendChild(s)}
+function topic(note){const f=Q[qi],[q,st]=f.q[turn[qi]%3],j=$('jp'),h=el('div','ch',(qi+1)+'つ目：'+f.t),d=el('span');win.style.setProperty('--f',f.c);j.textContent='';Q.forEach((x,i)=>{const e=el('i',i<qi?'on':'');e.style.setProperty('--c',x.c);d.appendChild(e)});h.appendChild(d);j.appendChild(h);j.appendChild(el('div','qu',q));const s=el('div','st',note||'こう 言いはじめて、気持ちのまま どうぞ。');s.appendChild(el('b','',st));j.appendChild(s)}
 function talk(){if(S!=='ask')return;stop();if(!R.clipStart()){fail('mic');return}S='rec';r0=performance.now();O.dimT=.7;O.num=SEC;show('ask','','',[['話しおわる',talked]]);topic('気持ちを こめるほど、水晶が 光ります。');const b=el('div','bar t'),i=el('i');i.id='tb';i.style.width='100%';b.appendChild(i);$('jp').appendChild(b)}
 function talked(){if(S!=='rec')return;S='hold';O.num=-1;O.voice=0;const f=Q[qi];R.clipEnd().then(ok=>{if(S!=='hold')return;if(!ok){ask(false,'声が 聞こえませんでした。もういちど、近くで どうぞ。');return}
   O.feel(f.h);O.ring(1,f.h,.7);O.burst(18,.6);[0,2,4].forEach((n,k)=>bell(SC[n+qi*2],.05,k*.1,1.5));turn[qi]++;if(++qi<3)ask(true);else{O.magic=Math.max(0,O.magic-1);R.go();make(false)}})}

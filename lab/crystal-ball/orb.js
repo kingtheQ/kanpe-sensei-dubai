@@ -62,7 +62,8 @@ var P=Orb.prototype;
 function sm(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
 /* 玉の向こうの景色。pix=玉の絵と同じ W×H の色(ABGR)。まん中は大きく見え、ふちでは外の景色とぴったりつながる(だから 線が出ない) */
 P.back=function(pix){var o=this;for(var k=0;k<o.n;k++){var r=Math.sqrt(o.X[k]*o.X[k]+o.Y[k]*o.Y[k]),f=.52+.48*r*r*r,x=Math.round(o.cx+o.X[k]*o.R*f),y=Math.round(o.cy+o.Y[k]*o.R*f),c=pix[Math.max(0,Math.min(o.H-1,y))*o.W+Math.max(0,Math.min(o.W-1,x))],g=1+.30*(1-r*r);
-  o.bk[k]=abgr([Math.min(255,(c&255)*g),Math.min(255,(c>>8&255)*g),Math.min(255,(c>>16&255)*g*1.04)])}};
+  var m=(1-r*r*r)*(.18+.62*sm(-.30,-.62,o.Y[k])),q=1-m;   /* 上のほうに地図の丸わくが線のように映るので、そこは夜の色へ とかす */
+  o.bk[k]=abgr([Math.min(255,(c&255)*g*q+27*m),Math.min(255,(c>>8&255)*g*q+23*m),Math.min(255,(c>>16&255)*g*1.04*q+74*m)])}};
 P.born=function(i,x,y,hue){var r=Math.pow(this.rnd(),.62)*.97,a=this.rnd()*6.2832;
  if(x!==undefined){this.x[i]=x;this.y[i]=y}else{this.x[i]=r*Math.cos(a);this.y[i]=r*Math.sin(a)}
  var z=this.rnd();this.hu[i]=hue!==undefined?hue:(z<.34?this.rnd()*.10:z<.60?.28+this.rnd()*.12:z<.92?.58+this.rnd()*.12:.95+this.rnd()*.05);
