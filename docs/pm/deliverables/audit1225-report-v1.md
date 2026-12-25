@@ -18,7 +18,7 @@
 | 1 | assetlinks.json を置く場所がまだ無い | 高 | アプリを開くと、上にブラウザの帯が出る | `https://kingtheq.github.io/` と `/.well-known/assetlinks.json` がどちらも開けない。リポジトリ一覧に `kingtheq.github.io` が無い。Android `app/src/main/res/values/values.xml` 4〜5行 | 小（リポジトリ1つ＋ファイル1つ。SHA-256 は Play Console から） | 重ならない |
 | 2 | 同意文v3と予備AI外しが main に無い。main・枝・本物の中継の3つがずれている | 高 | main の設定画面を開くと「AI（Cloudflare。使えないときはGroq）」と出る | `tour-src/build.py` 1975行。枝 `aioff1225` が main より12コミット先。本物の中継のコードに `CHAT_API_URL`（外のAIへ送る道）が残っている（166・265・416行）。main の `relay/worker.js` とも34行ちがう（12/15の版） | 中（枝の取り込み＋中継の出し直し。同じときに行う決まり） | **重なる**（aioff1225 そのもの） |
 | 3 | プライバシーポリシー：ゲーム内にリンクが無い。公開ページも無い。案の実物が見つからない | 高 | ゲームのどの画面にも「プライバシー」の文字が無い | `tour-src/*.js`・`build.py` に0件（main も aioff1225 も）。`consent1225-report-v1.md`「まだ入れていないもの」 | 小〜中（ページ1枚＋リンク1つ） | 重なる（aioff1225 の同意文にリンクを足す予定） |
-| 4 | ナイロビのホテルの部屋で寝て、水晶の夢を見たあと、賢者の画面が残る | 中 | ナイロビのホテル→Our room→夢（賢者が水晶をくれる回）→「いらない」。または「こえを ださない モード」で「ほしい」。左上の◀を押せば地図へ戻れる | `tour-src/song.js` 222行（終わったあと、場面の名前が部屋か `crys` のときだけロビーへ戻す。夢の場面の名前は `dream` なので戻らない）。手元で3通り再現、8秒待っても同じ画面 | 小（1行） | 重ならない（song.js・crystal.js・conv.js を触る枝は無い） |
+| 4 | ナイロビのホテルの部屋で寝て、水晶の夢を見たあと、賢者の画面が残る | 中 | ナイロビのホテル→Our room→夢（賢者が水晶をくれる回）→「いらない」。または「こえを ださない モード」で「ほしい」。左上の◀を押せば地図へ戻れる | `tour-src/song.js` 222行（終わったあと、場面の名前が部屋か `crys` のときだけロビーへ戻す。夢の場面の名前は `dream` なので戻らない）。実際に遊ばせた通しで1回、単独で3通り再現。8秒待っても同じ画面 | 小（1行） | 重ならない（song.js・crystal.js・conv.js を触る枝は無い） |
 | 5 | 同意文に書いていない外部の読み込みが4つある | 中 | ページを開いただけで通信する | 実測：Google Fonts（全ページ）、jsDelivr（Microsoft の音声の部品。`voice.js` 8行）、Open-Meteo（天気。`weather.js` 87行）、中継の `/token`（同意の1枚より前）。送るのは接続元のアドレスだけで、声や文字は送らない | 小（ポリシーと申告に書き足す。コードは変えない） | 重なる（ポリシーの文） |
 | 6 | Azure の料金の種類が未確認 | 中（お金） | 公開して人が増えたとき | `relay/SETUP.md` 69行「F0（無料）か S0（従量）か」が未確認のまま。F0 なら止まるだけ、S0 なら請求が出る | 小（Azure の画面で見るだけ） | 重ならない |
 
@@ -38,7 +38,7 @@
 ## 3. キングの判断が要るもの
 
 1. **プライバシーポリシー案とデータセーフティ申告案はどこにあるか。** 探した所：Web版の main と全枝、Android のリポジトリ、プロジェクト資料23件、アーティファクト、Googleドライブ、過去チャット（12/24 の依頼文はあったが、返事の本文が空）。見つからなかったので照合できていない。下の「実際の行き先」の表と比べられる。
-2. **中継のアドレスに、前の GitHub の名前の一部（`jungood1219`）が入っている。** 公開ページ18ファイルに出ている（`tour-src/relay-url.txt`）。Cloudflare のアドレスを変えるか、このままにするか。
+2. **中継のアドレスに、前の GitHub の名前の一部（`jungood1219`）が入っている。** 公開ページ18ファイルに出ている（`tour-src/relay-url.txt`）。コミットの作者の欄にも、前の名前の入った GitHub の返信不可アドレスが2件ある。Cloudflare のアドレスを変えるか、このままにするか。
 3. **Android の「データを管理」は `kingtheq.github.io` 全体のデータを消す画面へ行く**（`AndroidManifest.xml` 10行・17〜23行）。同じ場所に KING THE QUEST（cooklist）もあるので、Chrome に入っているその記録も一緒に消える。このままでよいか。
 4. **並行中の枝の取り込み順。** 同じファイルを触っている：`onemap.js`（hotelmerge・depclock・dohhall・ainote）、`build.py`（aioff・hotelmerge・dohhall・walkstop）、`stalk.js`（aioff・hotelmerge・dohhall）、`hotel1225.js`（hotelmerge・dohhall）、`trip.js`（depclock・ainote）、`art.js`（corniche・walkstop・souq-bench・walkintro・walksize）。
 5. 既知の失敗118本を、申請前に消すか、あとで直すか。
@@ -73,8 +73,8 @@
 | 何を | どこへ | いつ |
 |---|---|---|
 | ふだんの発音の声 | ブラウザの音声認識（Chrome は Google） | 話すとき |
-| 宣言の声 | Microsoft（Azure・米国東部 `eastus`）。選んだ人だけ | 旅のはじめと終わり |
-| 台詞・AIの返事・手紙の文字 | Microsoft（声を作る） | 声が鳴るとき。同意の1枚より前の台詞も |
+| 宣言の声 | Microsoft（Azure。設定ファイル `relay/wrangler.toml` では米国東部 `eastus`）。選んだ人だけ | 旅のはじめと終わり |
+| 台詞・AIの返事・手紙の文字 | Microsoft（声を作る） | 声が鳴るとき。同意の1枚より前の台詞も（`consent1224-report-v1.md`。実測では、同意の前に `/token` と音声の部品の読み込みが出た） |
 | 自由な会話の文字、手紙の材料（記録の数・つまずいた英文2つまで） | 中継（Cloudflare）→ Cloudflare の AI。**本物の中継には、外のAIへ送る道がまだ残っている**（鍵が入っているかは、ここからは読めなかった） | 自由な会話・手紙 |
 | 接続元のアドレスだけ | Google Fonts、jsDelivr、Open-Meteo、中継、GitHub Pages | ページを開いたとき |
 | 水晶の録音・発音の記録 | 端末の中だけ | — |
