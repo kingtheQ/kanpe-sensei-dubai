@@ -167,7 +167,7 @@ with sync_playwright() as pw:
         p = ctxpage(br, vp); cafe(p, base); p.evaluate("()=>__fast(__T.RTABLE)"); p.click('[data-k242=rhythm]'); until(p, 'word', 60); layout(p, 'H %dx%d 単語' % vp); shot(p, '9-小さい画面-%d' % vp[0]); until(p, 'sent', 60, 'flight'); layout(p, 'H %dx%d 文' % vp); until(p, 'chain', 60); layout(p, 'H %dx%d つなげて' % vp); p.context.close()
     # ---------- L 切り離した1ページ ----------
     for mode in ('bVoice', 'bTap'):
-        p = ctxpage(br, seed=SEED); p.goto(base + '/lab/rhythm-table/index.html'); p.wait_for_timeout(400); b4 = json.loads(p.evaluate("()=>__all()")); tag = 'L ' + ('声あり' if mode == 'bVoice' else '声なし')
+        p = ctxpage(br, seed=SEED); p.goto(base + '/lab/rhythm-table/index.html'); p.wait_for_timeout(400); p.evaluate("()=>{var d=document.querySelector('details');if(d)d.open=true}"); b4 = json.loads(p.evaluate("()=>__all()")); tag = 'L ' + ('声あり' if mode == 'bVoice' else '声なし')
         if mode == 'bVoice': shot(p, 'a-1ページの入口')
         p.evaluate("()=>{__fast(RTABLE)}"); p.click('#' + mode); p.wait_for_timeout(120); shot(p, 'b-入店-' + mode); p.wait_for_selector('.rt-box button', timeout=15000); shot(p, 'c-入口-' + mode)
         if mode == 'bVoice': p.evaluate("()=>{__sr.mode='bad:thank'}")
