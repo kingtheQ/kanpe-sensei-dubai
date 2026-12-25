@@ -8,7 +8,8 @@ from apt_kit import Kit
 K = Kit('lon')
 
 PLACES = [
-    dict(id='lonapt1', name='空港の電車と乗り継ぎ', ico='🚆', side='arr', parent='uinfo', x=50, y=36, anchor='ヒースロー空港',
+    dict(id='lonapt1', name='空港の電車と乗り継ぎ', ico='🚆', side='arr', parent='uwalk', x=20, y=55, anchor='ヒースロー空港',
+         # 2026-12-25 キング「7都市も直す」: セントパンクラス駅のとなりから、西のヒースロー空港(出発案内の街側)へ。中身はヒースローと街を結ぶ電車と乗り継ぎ。道は川ぞいの散歩から西へ(出発側の丸を通らない)
          tip=['電車は三種類・乗り継ぎでロンドンへ', '街への行き方と、空港のサービス'],
          v=['lon_x_apt_trains', 'lon_x_apt_express', 'lon_x_apt_layover']),
     dict(id='lonapt2', name='最終案内', ico='⏰', side='dep', parent='udgate', x=40, y=84, anchor='ヒースロー空港',

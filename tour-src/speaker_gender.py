@@ -18,6 +18,8 @@
 
 # ---- 絵(PNG)ごとの性別。キー=ファイル名(拡張子なし) 値=(性別, 根拠, 絵のメモ) ----
 SPRITE_GENDER = {
+    'doha-corniche-student-front': ('m', 'v', '2026-12-25 ドーハ・コルニーシュの学生(おちゃ制作。絵の見た目: トーブとグトラの男性と本)'),
+    'doha-corniche-traveler-front': ('f', 'h', '2026-12-25 ドーハ・コルニーシュで道をたずねる旅行者(おちゃ制作。絵の見た目: 長い茶色の髪・黄色い服・地図の女性。声は前の区分 f/h のまま)'),
     'n1224h158-hnl-uncle-front': ('m', 'v', '2026-12-24 ホノルルのシャワーのおじさん(おちゃ制作 hnl-uncle-front。絵の見た目: 白髪と白いひげ・赤いアロハシャツ・青い海パン・肩にタオルの男性)'),
     'n1224h154-hnl-dog-walker-front': ('f', 'v', '2026-12-24 ホノルルの犬の散歩の人(おちゃ制作 hnl-dog-walker-front。絵の見た目: 白い帽子・ポニーテール・白いTシャツの女性と茶色い犬)'),
     'n1224h149-sin-jewel-traveler-front': ('m', 'v', '2026-12-24 ジュエルの滝を見上げる旅行者(おちゃ制作 sin-jewel-traveler-front。絵の見た目: 茶色の短い髪・緑のTシャツ・リュックとカメラの男性)'),
@@ -653,7 +655,8 @@ SPEAKER_ART = {
     'doh:c_waiter2': 'n131-doh-waiter',
     'doh:c_front2': 'o-front-woman-blonde-suit',
     'doh:c_boat': 'n131-doh-dhow-captain',
-    'doh:c_student': 'n131-doh-student-book',
+    'doh:c_student': 'doha-corniche-student-front',
+    'doh:ev_tourist': 'doha-corniche-traveler-front',
     'doh:d_bench': 'n131-doh-traveler-suitcase',
     # タスク243: 昔の点の人形(コード描画)から正式な絵へ。声の性別は SPEAKER_CODE と同じ(変えない)
     'doh:d_metro': 'n243h74-d_metro',
