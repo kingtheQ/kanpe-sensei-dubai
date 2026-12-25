@@ -26,6 +26,11 @@
 #omsay.on{opacity:1;transform:none}
 #omsay b{display:block;font-size:11px;line-height:1.2;color:#8e2219;letter-spacing:.04em}
 #omap .om-lbl{cursor:pointer}
+/* 2026-12-25(キング): 24時間ルールで一度断られた後の出発カウンター。光は消し、時計の印と、札の2段目に出発できる時刻(右上の現地時刻と同じ黒地に黄色の時計の見た目) */
+#omap .om-wait{display:none}
+#omap .om-spot.wait1225 .om-wait{display:inline}
+#omap .om-subr{fill:#10131f}
+#omap .om-subt{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-weight:800;fill:#ffd23a;font-variant-numeric:tabular-nums}
 #omap .om-lbl.cur .om-plate{fill:#ffd95a;stroke:#6b4527}
 #omap .om-spot.cur .om-disc{stroke:#e8a21a}
 #omap .om-g1{fill:none;stroke:#ffcf3a;transform-box:fill-box;transform-origin:center;animation:om-pulse 1.4s ease-out infinite}
