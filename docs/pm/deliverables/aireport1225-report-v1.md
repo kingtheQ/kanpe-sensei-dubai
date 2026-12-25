@@ -25,8 +25,8 @@
 - 反映のしかたは `relay/SETUP.md`。
 
 ## 確かめ方
-- 中継の手元の試験: `node relay/test/worker.test.mjs`(D1 は node の SQLite で代わり)
-- 画面: `tour-src/tests/test_aireport1225.py`
+- 中継の手元の試験: `node relay/test/worker.test.mjs` → 50 / 50(D1 は node の SQLite で代わり)
+- 画面: `tour-src/tests/test_aireport1225.py` → 88 / 88 件 OK(2026-12-25、run 51784170386)。1回目は 85 / 88。小さな1文がマイクの帯の上に出ていたので、画面の下の端へ直した。
 - 本物の Cloudflare D1 と、実機(Android)は未確認。
 
 ## 点検(OWASP Top 10)
