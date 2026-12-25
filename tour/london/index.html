@@ -7555,7 +7555,7 @@ var FT=(function(){
   if(!alive()||st.closing)return;st.closing=1;st.redo=null;killRec();killNet();clearPanel();
   var me=st;teacherSays(line,function(){later(700,function(){if(st===me)fin()})},1);
   later(15000,function(){if(st===me)fin()})}   /* 2026-12-25: 声の合成も止まっていて読み終わりの合図が来なくても、必ず場面を進める */
- function fin(){if(!alive())return;var s=st,bk=s.back,r={failed:s.failed?1:0,ai:s.ai||0};cleanup(s);spSay=false;
+ function fin(){if(!alive())return;var s=st,bk=s.back,r={failed:s.failed?1:0,ai:s.ai||0};cleanup(s);spSay=false;if(s.failed)clearPanel();   /* 「今は話せない」の一言を、場面を出たあとに残さない */
   if(bk){bk(r);return}   /* タスク242: メニューから入ったときは、先生のメニューへ戻る */
   finishScene()}
  function byeFlow(){if(!alive()||st.closing||!st.on)return;st.hist.length=0;closeWith(st.role==='stranger'?L.byeSt:st.back?L.bye242:L.bye)}
