@@ -352,5 +352,64 @@ await t('/chat(雑談) 表にない都市・知らない役・自由な文の人
   assert.ok(!c.includes('You are not a teacher'));
 });
 
+// ================= POST /report(2026-12-25)=================
+// D1 のにせもの: node の中の SQLite に、本物と同じ表(reports.sql)を作って動かす
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+const d1 = () => { const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('../reports.sql', import.meta.url), 'utf8'));
+  return { db, prepare: (q) => ({ a: [], bind(...a) { this.a = a; return this; }, async run() { return db.prepare(q).run(...this.a); }, async first() { return db.prepare(q).get(...this.a) || null; } }) }; };
+const rows = (d) => d.db.prepare('SELECT * FROM ai_reports ORDER BY id').all();
+const GOODREP = { text: 'Tea is lovely.\nI drink it every morning.', why: 'wrong', place: 'cafe', city: 'London' };
+let repIp = 0;
+const repReq = (body, o = {}) => new Request('https://relay.example.workers.dev/report', { method: o.method || 'POST', headers: Object.assign({ 'CF-Connecting-IP': o.ip || '30.0.' + (++repIp >> 8) + '.' + (repIp & 255), 'Content-Type': 'application/json' }, o.headers === undefined ? OK : o.headers), body: o.method === 'GET' || o.method === 'OPTIONS' ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)) });
+const repEnv = (d) => ({ ALLOWED_ORIGINS: 'https://kingtheq.github.io', REPORTS: d, AI: { run: async () => { throw new Error('AIは呼ばない'); } } });
+await t('/report 正常系: 表に入るのは 時刻・場面・町・理由・文 だけ。AIもAzureも呼ばない', async () => {
+  const d = d1(), n = calls.length, r = await worker.fetch(repReq({ ...GOODREP, said: 'my name is Ken', ip: '1.2.3.4', at: 1 }), repEnv(d));
+  assert.equal(r.status, 200); assert.deepEqual(await r.json(), { ok: true });
+  const a = rows(d); assert.equal(a.length, 1);
+  assert.deepEqual(Object.keys(a[0]), ['id', 'at', 'place', 'city', 'why', 'text']);
+  assert.deepEqual([a[0].place, a[0].city, a[0].why, a[0].text], ['cafe', 'London', 'wrong', GOODREP.text]);
+  assert.ok(Math.abs(a[0].at - Date.now()) < 5000); assert.ok(!JSON.stringify(a).includes('Ken') && !JSON.stringify(a).includes('30.0.')); assert.equal(calls.length, n);
+});
+await t('/report 知らない場所(Origin)は403、GETは405、OPTIONSは204、表が無ければ503', async () => {
+  const d = d1();
+  assert.equal((await worker.fetch(repReq(GOODREP, { headers: { Origin: 'https://evil.example' } }), repEnv(d))).status, 403);
+  assert.equal((await worker.fetch(repReq(GOODREP, { headers: {} }), repEnv(d))).status, 403);
+  assert.equal((await worker.fetch(repReq(null, { method: 'GET' }), repEnv(d))).status, 405);
+  assert.equal((await worker.fetch(repReq(null, { method: 'OPTIONS' }), repEnv(d))).status, 204);
+  assert.equal((await worker.fetch(repReq(GOODREP), repEnv(undefined))).status, 503);
+  assert.equal(rows(d).length, 0);
+});
+await t('/report 形の悪いものは400・長すぎは413で、表に入れない', async () => {
+  const d = d1(), bad = ['x', '[]', {}, { ...GOODREP, text: '' }, { ...GOODREP, text: 5 }, { ...GOODREP, text: '名前は けん' }, { ...GOODREP, text: 'a'.repeat(701) }, { ...GOODREP, why: 'free words' }, { ...GOODREP, why: undefined }, { ...GOODREP, place: 'home' }];
+  for (const b of bad) assert.equal((await worker.fetch(repReq(b), repEnv(d))).status, 400, JSON.stringify(b));
+  assert.equal((await worker.fetch(repReq({ ...GOODREP, x: 'a'.repeat(2100) }), repEnv(d))).status, 413);
+  assert.equal(rows(d).length, 0);
+});
+await t('/report 町の名前は決まった表だけ。知らない名前は空にする。SQLの記号も、ただの文字として入る', async () => {
+  const d = d1(), sql = "'); DROP TABLE ai_reports; -- Hello there";
+  assert.equal((await worker.fetch(repReq({ ...GOODREP, city: 'constructor', text: sql }), repEnv(d))).status, 200);
+  assert.deepEqual(rows(d).map((x) => [x.city, x.text]), [['', sql]]);
+});
+await t('/report 1台につき1分3件まで。4件目は429で、表に入れない', async () => {
+  const d = d1(), st = [];
+  for (let i = 0; i < 4; i++) st.push((await worker.fetch(repReq(GOODREP, { ip: '31.0.0.1' }), repEnv(d))).status);
+  assert.deepEqual(st, [200, 200, 200, 429]); assert.equal(rows(d).length, 3);
+});
+await t('/report 全体で24時間200件まで', async () => {
+  const d = d1(); for (let i = 0; i < 200; i++) d.db.prepare('INSERT INTO ai_reports (at, place, city, why, text) VALUES (?,?,?,?,?)').run(Date.now() - 1000, 'cafe', '', 'bad', 'x');
+  assert.equal((await worker.fetch(repReq(GOODREP), repEnv(d))).status, 429); assert.equal(rows(d).length, 200);
+});
+await t('/report 60日をすぎたものは、次の知らせのときと、1日1回の掃除の、どちらでも消える。60日より新しいものは残る', async () => {
+  const day = 864e5, put = (d) => [61, 60.01, 59.9, 1].forEach((x) => d.db.prepare('INSERT INTO ai_reports (at, place, city, why, text) VALUES (?,?,?,?,?)').run(Math.floor(Date.now() - x * day), 'letter', '', 'other', 'day ' + x));
+  const a = d1(); put(a); await worker.scheduled({}, repEnv(a)); assert.deepEqual(rows(a).map((x) => x.text), ['day 59.9', 'day 1']);
+  const b = d1(); put(b); await worker.fetch(repReq(GOODREP), repEnv(b)); assert.deepEqual(rows(b).map((x) => x.text), ['day 59.9', 'day 1', GOODREP.text]);
+  await worker.scheduled({}, { ALLOWED_ORIGINS: '' }); // 表が無くても落ちない
+});
+await t('/report 表が壊れているときは502で、中身を返さない', async () => {
+  const r = await worker.fetch(repReq(GOODREP), repEnv({ prepare: () => { throw new Error('secret table detail'); } }));
+  assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: 'store_error' });
+});
+
 for (const [n, s] of results) console.log((s === 'OK' ? '✓ ' : '✗ ') + n + (s === 'OK' ? '' : ' → ' + s));
 console.log(results.filter((r) => r[1] === 'OK').length + ' / ' + results.length + ' 通過');

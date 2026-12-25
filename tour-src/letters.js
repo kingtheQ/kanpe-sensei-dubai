@@ -101,9 +101,10 @@ var LTCSS='.ltv{position:fixed;inset:0;z-index:9100;background:rgba(10,14,28,.7)
 +'.ltp button{border:3px solid #2a1a10;border-radius:8px;background:#fff;font-size:20px;min-width:44px;min-height:44px;cursor:pointer;padding:0 8px;font-family:inherit;color:#2a1a10}'
 +'.ltp .ltt{padding:14px 14px 16px;overflow-y:auto;white-space:pre-wrap;font-size:18px;line-height:1.5;word-break:break-word;-webkit-overflow-scrolling:touch}';
 function ltStyle(){if(LT.css)return;LT.css=1;var st=document.createElement('style');st.textContent=LTCSS;document.head.appendChild(st)}
+function ltNote(r){if(!r.fb&&typeof AIRP!=='undefined')AIRP.note(r.text,'letter',LTD.city[r.c])}   /* AIが書いた手紙だけ、せっていから知らせられる(aireport1225.js) */
 function ltSpeak(r){try{stopSay()}catch(e){}try{say(r.text,.9,1,function(){},'fr_'+r.c)}catch(e){}}
 function ltOverlay(r,done){
- ltStyle();var f=FRD.f[r.c]||{},v=document.createElement('div');v.className='ltv';
+ ltNote(r);ltStyle();var f=FRD.f[r.c]||{},v=document.createElement('div');v.className='ltv';
  v.innerHTML='<div class="ltp"><div class="lth"><div class="lta"></div><div class="ltn"></div><button type="button" class="ltsp" aria-label="Listen">🔊</button><button type="button" class="ltx" aria-label="Close">✕</button></div><div class="ltt"></div></div>';
  v.querySelector('.lta').style.backgroundImage=frAvatar(r.c);v.querySelector('.ltn').textContent=f.name||'';v.querySelector('.ltt').textContent=r.text;
  document.body.appendChild(v);
@@ -118,7 +119,7 @@ LT.render=function(u,avatar){
   var d=document.createElement('button');d.type='button';d.className='frm f ltrow';var f=FRD.f[r.c]||{};
   d.textContent=(f.name||'')+(r.read?'':'  ●');d.addEventListener('click',function(){open(r)});list.appendChild(d)}
  function open(r){
-  list.innerHTML='';r.read=1;ltSave();try{FR.btn(1)}catch(e){}
+  ltNote(r);list.innerHTML='';r.read=1;ltSave();try{FR.btn(1)}catch(e){}
   u.av.style.backgroundImage=avatar(r.c);u.nm.textContent=(FRD.f[r.c]||{}).name||'';
   var b=document.createElement('div');b.className='frm f';b.style.whiteSpace='pre-wrap';b.style.maxWidth='92%';b.textContent=r.text;
   var s=document.createElement('span');s.className='frsp';s.textContent='🔊';s.addEventListener('click',function(e){e.stopPropagation();ltSpeak(r)});b.appendChild(s);list.appendChild(b);

@@ -16,3 +16,13 @@ binding = "AI"
 # 次の変数は、必要なときだけ Cloudflare の画面で足す（ここには書かない・キーは絶対に書かない）：
 #   CHAT_MODEL    … Workers AI のモデル名（先頭が「@」。例 @cf/google/gemma-4-26b-a4b-it・未設定ならこれ）。
 # 2026-12-25（キング決定）: 予備のAI（ほかの会社）への道は外した。CHAT_API_URL・CHAT_API_KEY が残っていても使わない。
+
+# --- AIの返事・手紙の知らせ(2026-12-25)POST /report ---
+# 置き場は D1 の表1つ(形は reports.sql)。2026-12-25 に Cloudflare に作った。結びつけるときは、下の3行の # を外して database_id を入れる(id は鍵ではないが、公開のここには書かず、画面で結びつけてもよい)。
+# 結びつけていないあいだは /report が 503 を返し、ゲームは「いまは 送れません」と出すだけ。
+# [[d1_databases]]
+# binding = "REPORTS"
+# database_name = "kanpe-ai-reports"
+# 60日をすぎた知らせを、1日1回消す(UTC 18:20 = 日本の 3:20)
+# [triggers]
+# crons = ["20 18 * * *"]

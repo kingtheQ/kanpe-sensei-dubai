@@ -44,7 +44,8 @@ var FT=(function(){
   offMid:'Sorry, I have to stop here for now. It was fun talking with you!',
   offSt:"Oh, sorry, I can't talk right now. Have a nice day!",
   offMidSt:'Sorry, I have to go now. It was nice talking to you!',
-  offJa:'今は 話せないみたい。また あとで 話しかけてね。'};
+  offJa:'今は 話せないみたい。また あとで 話しかけてね。',
+  may:'まちがえることがあります'};   /* キング 2026-12-25: 自由な会話の画面のいちばん下に、小さく薄く。言葉はこれだけ */
  var BYE=/\b(good\s?bye|bye|see you|see ya|i have to go|i must go|i should go|gotta go|i have to leave|talk to you later)\b/i;
  var st=null,self={lines:L,limit:LIMIT,silenceMs:SILENCE,swaps:0,downMs:60000};
  var downAt=0;   /* AIが返事を作れなかった時刻。そのあと1分は中継を呼ばず、すぐ「今は話せない」と伝える(待たせない・何度も呼ばない)。端末には残さない */
@@ -55,7 +56,13 @@ var FT=(function(){
  function canTalk(){return !!SR&&!PREF.silent}
  self.want=function(S){return !!(S&&S.d&&S.d.freetalk&&canTalk())};
  /* カップの残り(1→0)。自由会話の最中だけ数を返す(それ以外は null=カップを描かない) */
- self.cup=function(){if(!st||!st.on||st.dead)return null;return Math.max(0,Math.min(1,1-(self.clock()-st.t0)/(st.lim||LIMIT)))};
+ self.cup=function(){if(!st||!st.on||st.dead)return null;return Math.max(0,Math.min(1,1-((st.h0||self.clock())-st.t0)/(st.lim||LIMIT)))};
+ /* 2026-12-25: せっていを開いているあいだは、会話の時計とマイクを止める(閉じたら、続きから聞く)。相手が話している途中・返事を待っている途中は、そのまま終わりまで進めて、聞く番で待つ */
+ self.hold=function(on){
+  if(on){if(!alive()||!st.on||st.closing||st.h0)return;st.h0=self.clock();if(st.mode==='listen'){killRec();st.mode='hold';st.pend=1;st.heard.textContent=''}return}
+  if(!st||!st.h0)return;st.t0+=self.clock()-st.h0;st.h0=0;if(alive()&&!st.closing&&st.pend){st.pend=0;later(250,listen)}};
+ /* 知らせたAIの文は、このあとAIに渡す会話の履歴から外す(aireport1225.js) */
+ self.drop=function(t){if(st)st.hist=st.hist.filter(function(m){return m.role!=='assistant'||m.content.indexOf(String(t).slice(0,200))<0})};
  function alive(){return !!st&&!st.dead&&G.sid===st.sid&&G.view==='scene'&&G.phase==='free'}
  function pick(a){return a[Math.floor(Math.random()*a.length)]}
  /* 直近に使った文を避けて選ぶ(聞き返し・無音の質問・言い直しの一言。連続で同じ文を出さない)。使った文はこの中(メモリ)だけに置く */
@@ -144,8 +151,8 @@ var FT=(function(){
    if(st.mode==='listen'){if(!submitNow()){abortRec();clearSil();st.buf='';st.interim='';st.heard.textContent='…';armNo();startRec()}return}
    if(st.mode==='say'&&!st.seq){stopSay();spSay=false;listen()}});
   by.addEventListener('click',function(){byeFlow()});
-  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic}
- function expired(){return !!st&&st.on&&self.clock()-st.t0>=(st.lim||LIMIT)}
+  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);box.appendChild(el('div','ftmay1225',L.may));panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic}
+ function expired(){return !!st&&st.on&&(st.h0||self.clock())-st.t0>=(st.lim||LIMIT)}
  function tick(){
   if(!alive())return;
   if(!st.closing&&expired()){if(st.mode==='listen'||st.mode==='think')closeTime();else st.expired=1}
@@ -157,6 +164,7 @@ var FT=(function(){
  function showHeard(){st.heard.className='ftheard live';st.heard.textContent=curText()||'…'}
  function listen(){
   if(!alive()||st.closing)return;
+  if(st.h0){st.mode='hold';st.pend=1;return}   /* せっていを開いているあいだは、聞きはじめない */
   if(st.expired||expired()||st.turns>=(st.maxT||MAXTURN)){closeTime();return}
   stopSay();spSay=false;killRec();st.mode='listen';st.seq=0;st.buf='';st.interim='';st.spoke=false;st.restarts=0;
   st.heard.className='ftheard live';st.heard.textContent='…';
@@ -250,13 +258,13 @@ var FT=(function(){
  function speakReply(rep){
   if(!alive()||st.closing)return;
   if(expired()){closeTime();return}
-  st.seq=0;hideFix();
+  st.seq=0;hideFix();if(typeof AIRP!=='undefined')AIRP.talk(st.S,rep);
   teacherSays(rep,function(){if(st.expired||expired())closeTime();else later(250,listen)})}
  /* ---- 言い直し(タスク079): はっきりした間違いのときだけ。お手本(先生が読む)→本人が言い直す→先生が短く受けて、reply で会話が続く ----
     ・ゆるい一致でOK(単語の7割ほど。1文字ちがいの聞き間違いは同じ語とみなす)。2回合わなければ、先生がもう一度お手本を言って会話を進める。点数・「間違い」の言葉・ラベルは出さない。 */
  function startRedo(fx,rep){
   st.redo={fix:fx,rep:rep,tries:0,quiet:0};
-  if(st.fixEl)st.fixEl.textContent=fx;
+  if(st.fixEl)st.fixEl.textContent=fx;if(typeof AIRP!=='undefined')AIRP.talk(st.S,fx);
   teacherSays(fx,function(){later((window.gap213?gap213('mic',300):300),listen)},1)}
  function hideFix(){if(st&&st.fixEl)st.fixEl.textContent=''}
  function judgeRedo(txt){
