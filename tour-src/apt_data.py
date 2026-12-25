@@ -150,3 +150,18 @@ def merges(code):
         if p['id'] in MERGE:
             d = dict(MERGE[p['id']]); d['id'] = p['id']; d['v'] = list(p['v']); out.append(d)
     return out
+
+
+def hall(code):
+    """2026-12-25: 中に行き先がいくつかある寄り道(ドーハの到着ホール)の▶の行。行と場所の場面がずれていたら組み立てを止める。ない都市は None"""
+    try:
+        m = city(code)
+    except ImportError:
+        return None
+    h = getattr(m, 'HALL', None)
+    if not h: return None
+    v = [p['v'] for p in m.PLACES if p['id'] == h['id']][0]
+    got = [x for _, vs in h['rows'] for x in vs]
+    if sorted(got) != sorted(v) or any([x for x in v if x in vs] != vs for _, vs in h['rows']) or h['art'] not in v or [vs[0] for _, vs in h['rows']] != v[:len(h['rows'])]:
+        raise SystemExit('apt_data.hall: %s の行と場面がちがう %s / %s' % (h['id'], got, v))
+    return h

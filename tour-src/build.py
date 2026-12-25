@@ -1944,6 +1944,10 @@ def apt_patch(o, page, modes_of):
           "var d0=DLG[P.v[0]]||{};P.hub=true;P.hubMap=1;P.hubBg=d0.bg||'room';P.hubHero='blue';P.hubEn=g.en;P.hubMsg=P.name;P.hub1220=1;P.menu=[[g.main,P.v[0]],[g.ev,g.v[0]]]});"
           "var eh0=enterHub;enterHub=function(pl){if(pl&&pl.hub1220){try{pl.menu[0][1]=pickV(pl)}catch(e){}}return eh0.apply(this,arguments)}})();"
           % (J(pl), J(am), J(apt_data.art_mix(code[0])), apt_data.CITY_JA[code[0]], J(apt_data.merges(code[0]))))
+    hall = apt_data.hall(code[0])
+    if hall:   # 2026-12-25 キング: ドーハの到着ホールは、入ると▶で3つ(カラクの店・SIMのブース・メトロの駅)から選ぶ
+        js += "\n" + _rd('hall1225.js').replace('/*HALL1225*/null', J(hall))
+        o = rep(o, "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);", "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);if(typeof HALL1225!=='undefined'&&HALL1225&&HALL1225.is(plh))first=HALL1225.first(plh);")
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
     modes_of = dict(modes_of)
