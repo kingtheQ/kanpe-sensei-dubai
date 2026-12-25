@@ -38,7 +38,7 @@ window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEventListener
 window.__spoken=[];window.__sayMs=8;window.__dead=0;window.__sr=0;
 try{speechSynthesis.speak=function(u){window.__spoken.push(u.text);if(window.__dead)return;setTimeout(function(){if(u.onend)u.onend({})},window.__sayMs)};speechSynthesis.cancel=function(){}}catch(e){}
 (function(){function R(){}
-R.prototype.start=function(){var me=this;me.__on=1;window.__sr++;var c=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');
+R.prototype.start=function(){var me=this;me.__on=1;window.__sr++;try{if(window.__T&&__T.FT.state())window.__srf=1}catch(e){}var c=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');
  setTimeout(function(){if(!me.__on)return;var rs=[{transcript:c||'I like tea very much',confidence:.9}];rs.isFinal=true;if(me.onspeechstart)me.onspeechstart();if(me.onresult)me.onresult({resultIndex:0,results:[rs]});if(c)setTimeout(function(){me.__end()},20)},80)};
 R.prototype.__end=function(){if(!this.__on)return;this.__on=0;if(this.onend)this.onend({})};
 R.prototype.stop=function(){var me=this;setTimeout(function(){me.__end()},5)};R.prototype.abort=function(){this.__on=0};
@@ -107,7 +107,7 @@ def talk(p, place):
         while time.time() < end and not p.evaluate("()=>!!(__T.FT.state()||document.querySelector('.ftoff1225'))"):
             p.evaluate("()=>{var b=document.querySelector('#panel .btn.go')||document.querySelector('#panel .dq');if(b)b.click()}"); p.wait_for_timeout(150)
     else: p.evaluate("()=>document.querySelector('[data-k242=free]').click()")
-def hears(p): p.wait_for_selector('.ftheard.live', timeout=20000)   # 自由な会話で聞きはじめた
+def hears(p): p.wait_for_function('()=>window.__srf===1', timeout=20000)   # 自由な会話で聞きはじめた
 def back(p, place, t=32000):
     if place[0] == '街角の知らない人': p.wait_for_function("()=>__T.G.view==='map'", timeout=t)
     else: menu(p, t)
