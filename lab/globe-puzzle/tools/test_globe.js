@@ -1,6 +1,6 @@
 // 手つきと進み方の確かめ(画面なし)。使い方: node test_globe.js  (map.png は python で生の点に直して渡す)
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');const H=path.join(__dirname,'..'),Globe=require(path.join(H,'src/globe.js'));
-const m=JSON.parse(fs.readFileSync(path.join(H,'data/map.json')));m.px=execFileSync('python3',['-I','-c','import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert("RGB").tobytes())',path.join(H,'data/map.png')],{maxBuffer:1e8});m.n=3;
+const m=JSON.parse(fs.readFileSync(path.join(H,'data/map.json')));m.px=execFileSync('python3',['-c','import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert("RGB").tobytes())',path.join(H,'data/map.png')],{maxBuffer:1e8});m.n=3;
 let ng=0;const ok=(n,c,x)=>{if(!c)ng++;console.log((c?'OK ':'NG ')+n+(x!=null?'  '+x:''))};const D=180/Math.PI;
 const mk=(w=390,h=844,s=5/3)=>{const g=new Globe(m),log=[];g.log=log;g.on((n,v)=>log.push(n+(n==='say'?':'+v:'')));g.size(w,h,s);g.go();for(let i=0;i<115;i++)g.step(1/60);for(let i=0;i<150&&!(g.state().piece&&g.state().piece.st==='idle');i++)g.step(1/60);return g};
 const run=(g,s,hz=60)=>{for(let i=0;i<s*hz;i++)g.step(1/hz)};let t=1e4;
