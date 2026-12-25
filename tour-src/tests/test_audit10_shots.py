@@ -45,7 +45,7 @@ def go(pg):
         pg.wait_for_timeout(100)
 def state(pg): return {'view': ev(pg, 'G.view'), 'phase': ev(pg, 'G.phase'), 'ti': ev(pg, 'G.ti'), 'vid': ev(pg, 'G.scene&&G.scene.vid'), 'msg': pg.evaluate(MSG), 'panel': pg.evaluate("()=>document.getElementById('panel').textContent.slice(0,160)")}
 def start(pg, vid):   # その場面の場所から始める(無ければ、場面を持つ最初の場所)
-    r = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';var ks=Object.keys(PBY),p=null;ks.forEach(function(k){if(!p&&PBY[k].v&&JSON.stringify(PBY[k].v).indexOf('\"%s\"')>=0)p=PBY[k]});if(!p)ks.forEach(function(k){if(!p&&PBY[k].v&&PBY[k].v.length)p=PBY[k]});startVid(p,'%s','stalk')})()" % (vid, vid))
+    r = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';var ks=Object.keys(PBY),p=null;ks.forEach(function(k){if(!p&&PBY[k].v&&JSON.stringify(PBY[k].v).indexOf('\"%s\"')>=0)p=PBY[k]});if(!p)ks.forEach(function(k){if(!p&&PBY[k].v&&PBY[k].v.length)p=PBY[k]});startVid(p,'%s',%s)})()" % (vid, vid, "'stalk'" if re.search(r'_chat|_rv_|_cafe242', vid) else 'null'))
     wait(pg, lambda: ev(pg, "G.scene&&G.scene.vid==='%s'" % vid)); go(pg); return r
 BOX = """()=>{var b=document.querySelector('#panel .reveal');if(!b)return null;var r=b.getBoundingClientRect(),j=b.querySelector('.jp'),k=[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(x){return x.offsetParent})[0],q=k&&k.getBoundingClientRect();
  return {t:j&&j.textContent,h:b.querySelector('.who2').textContent,cut:b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1,b:Math.round(r.bottom),btn:k&&k.textContent,btnIn:!!q&&q.bottom<=innerHeight+.5&&q.top>=0,n:document.querySelectorAll('#panel .reveal').length}}"""
