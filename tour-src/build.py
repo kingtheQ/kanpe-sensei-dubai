@@ -1969,10 +1969,11 @@ def citymap_patch(o, spec):
     if isinstance(spec, str): spec = {'*': spec}
     return rep(o, "function drawMapBg(){\n var cv2=", CMB_JS.replace('__SPEC__', json.dumps(spec)) + "function drawMapBg(){\n if(cityMapBg())return;\n var cv2=")
 SNOTE_OLD = '<p class="snote">音声は 保存も 送信も しません。発音の きろくは この端末の中だけに のこります。</p>'
-# 2026-12-25(キング「同意文v2をWeb版のmainに入れてください」): 声と文字の行き先を全部書く(タスク238の短い説明と置きかえ)。同意の1枚(voice.js の CONSENT1224)と同じ中身。
-SNOTE_NEW = ('<p class="snote">ふだんの発音の声は、ブラウザが文字にします（ChromeはGoogle、SafariはAppleへ送られます）。'
-             '店員やルルの台詞、AIの返事、友だちの手紙の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。'
-             '自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。'
+# 2026-12-25(キング「この文で決まり」=同意の画面v3。前は v2): 声と文字の行き先を全部書く(タスク238の短い説明と置きかえ)。同意の1枚(voice.js の CONSENT1224)と同じ中身。
+SNOTE_NEW = ('<p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。'
+             '宣言の声も、Microsoftにつながらないときは同じです。'
+             '店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。'
+             'カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。'
              '発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p>')
 
 # 機内アナウンスで読んだ声(タスク048)は、その便のあいだだけ端末の中に置く(ナイロビ tour/ だけ。画面に「録音」などの言葉は出さない)
