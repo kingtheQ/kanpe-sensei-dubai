@@ -65,14 +65,30 @@ def vid(pg):
     return HOTEL[pg][1].split('_')[0] + '_ltfront'   # 国コード(ホテルの場面IDと同じ)＋_ltfront。声の割り当て・絵・色が、その国のホテルのフロントと同じになる
 
 
+# 2026-12-26(監査の7位): フロントの一言。前は11都市とも「A letter has come for you.」「You are welcome. Here you are.」だった(その町のホテルの人の話し方に)
+FRONT = {
+ 'ath': ("There's a letter for you! Someone likes you.", "お手紙が届いてるよ！だれかに好かれてるね。", "Any time! Here it is.", "いつでもどうぞ！はい、これ。"),
+ 'rom': ("Ah, signori! There's a letter for you.", "ああ、おふたりさん！お手紙が来てますよ。", "Prego, prego! Here it is.", "プレーゴ、プレーゴ！はい、どうぞ。"),
+ 'zur': ("Good day. There is a letter for you.", "こんにちは。お手紙が一通届いております。", "You are welcome. Here it is.", "どういたしまして。こちらです。"),
+ 'fra': ("One more thing. There's a letter for you.", "もうひとつ。お手紙が来ています。", "Here you go. That's everything.", "はい、どうぞ。これで全部です。"),
+ 'lon': ("Post for you.", "お手紙ですよ。", "Not at all. Here you are.", "いえいえ。はい、どうぞ。"),
+ 'lis': ("Something came for you. A letter, see?", "おふたりに届きものです。ほら、お手紙。", "Of course. Here it is. Read it slowly.", "もちろん。はい、どうぞ。ゆっくり読んでね。"),
+ 'nyc': ("Hey, you've got mail. A real letter.", "やあ、郵便が来てるよ。本物の手紙だ。", "Sure thing. Here you go.", "いいってこと。はい、どうぞ。"),
+ 'hon': ("Aloha. There's a letter waiting for you.", "アロハ。お手紙が待っていますよ。", "You're welcome. Here it is. Take your time.", "どういたしまして。はい、どうぞ。ゆっくり読んでね。"),
+ 'syd': ("Hi, there's some mail here for you.", "どうも、郵便が来てますよ。", "No worries. Here you go.", "いえいえ。はい、どうぞ。"),
+ 'sin': ("Hello! A letter came for you.", "こんにちは！お手紙が来ましたよ。", "Welcome! Here, for you.", "どういたしまして！はい、こちら。"),
+ 'bkk': ("Excuse me. We have a letter for you.", "失礼します。お手紙をお預かりしています。", "With pleasure. Here it is.", "よろこんで。こちらです。"),
+}
+
+
 def add(D):
     # フロント場面(固定の1行)。手紙の画面は、この場面が終わったあと letters.js が開く(build.py の evFinish パッチ)
     for pg, (key, hv, sp) in HOTEL.items():
         if pg not in BY_PAGE:
             continue
+        n, njp, rp, rpjp = FRONT[pg]
         ev(D, vid(pg), 'Front desk', key, sp, [
-            OT("A letter has come for you.", "お手紙が届いていますよ。", [
-                O('thanks', "Thank you!", "ありがとう！", rep=("You are welcome. Here you are.", "どういたしまして。どうぞ。"))])],
+            OT(n, njp, [O('thanks', "Thank you!", "ありがとう！", rep=(rp, rpjp))])],
             kind='short', fx='ding')
 
 

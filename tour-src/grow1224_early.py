@@ -219,4 +219,10 @@ KOKO = [
          ]),
 ]
 
-CLUMSY = []   # 前半には置かない(中盤から)
+# 2026-12-26(監査の9位・キング「1〜10位は監査の直し例どおり」): 前半の4都市にも、寄り道の場面に1つずつ。旅のはじめからルルの声が聞こえるように(場面は増やさない。番のあとの一言だけ)
+CLUMSY = [
+    dict(sid='nbo_x_jkia_duty_b', ti=1, rl="King, I wore the cloth as a hat. Is that wrong?"),
+    dict(sid='doh_x_apt_karak', ti=3, rl="Best friends? Nice! Hello, chapati. I'm Lulu!"),
+    dict(sid='rvn_x_apt_glove', ti=3, rl="Look, King! My gloves are on! Oh... on my ears."),
+    dict(sid='ath_x_market_olive', ti=3, rl="I put one in the ground, King. When is my tree ready?"),
+]

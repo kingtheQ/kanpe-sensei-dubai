@@ -2,6 +2,7 @@
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data, cardlabel_data
+import rule1226   # 2026-12-26: 場面の終わりに日本語で1つ見せる、その国の決まり
 import who_en   # タスク186: 話者の札を英語にそろえる(177報告 UI #10)
 import mapmusic231_data as MM231   # タスク231: マップの音楽(全都市同じメロディ・都市ごとに楽器だけ変える)
 import mapmusic1218_data as MM1218   # タスク1218: キングがOKした都市は国ごとのオリジナル曲(ファイル)を地図で鳴らす
@@ -81,6 +82,7 @@ for x in data.D:
     if x.get('shop'): dl[x['id']]['shop'] = 1   # 店番イベント(タスク120): ルルがいない間は、失敗の3回目を客が受ける
     if x.get('reveal'): dl[x['id']]['reveal'] = 1   # タスク085-E: Word Battle を挟まず Meaning!(日本語訳つき答え合わせ)だけ出す(賢者・チケット窓口の5場面)
     if x.get('conv'): dl[x['id']]['conv'] = 1   # 会話に溶かした場面(タスク053): Word Battle と Meaning! を出さない
+    if x['id'] in rule1226.RULE: dl[x['id']]['rule'] = rule1226.RULE[x['id']]   # 2026-12-26: 会話の終わりに見せる、その国の決まり1つ(rule1226.js)
     if x.get('freetalk'): dl[x['id']]['freetalk'] = 1   # タスク073: 台本パートのあとに、先生が5分の自由会話に誘う(freetalk.js)
     if x.get('camp78'): dl[x['id']]['camp78'] = x['camp78']   # 合宿デモ(タスク078): カード・単語・短文・ルルの台詞(camp_data.py)
     if x.get('cafe242'): dl[x['id']]['cafe242'] = 1   # タスク242: 英会話カフェ(あいさつのあとメニュー)・その国のカフェ(cafe242.js)
@@ -2091,7 +2093,7 @@ SHARED = [
  ("G.phase='pass';G.tries=0;var th=", "G.phase='pass';G.tries=0;dreamPass();var th="),
  ("G.tries++;\n if(G.tries>=3){if(G.camp){G.phase='assist'", "G.tries++;\n if(dreamGiveUp())return;\n if(G.tries>=3){if(G.camp){G.phase='assist'"),
  ("setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)",
-  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;var UQ=G.scene.u212q;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:(W0||UQ)?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0&&!UQ?1300:2000,NX0)"),   # 2026-12-22夜: ルルの一言(PR0)は、声が終わってから少し置いて(またはタップで)次へ(grow1222.js の grow1222Hold)
+  "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;var UQ=G.scene.u212q;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:(W0||UQ)?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:G.scene.d.rule?rule1226:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0&&!UQ?1300:2000,NX0)"),   # 2026-12-22夜: ルルの一言(PR0)は、声が終わってから少し置いて(またはタップで)次へ(grow1222.js の grow1222Hold)
  ("if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub')return;",
   "if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;"),
  # 英会話カフェの5分自由会話(タスク073): 自由会話の最中に ✕ を押したら、先生が「バイバイ」に返してから出る(それ以外は今までどおり、すぐ出る)
@@ -2205,6 +2207,7 @@ EVJS += _rd('ui244.js').replace("/*MAP244SVG*/''", json.dumps(MAP244_SVG, ensure
 EVJS += _rd('ui238.js')   # タスク238: 🌏(世界マップへ)は出発の手続きの間だけ。ホテルのロビー・賢者の広間には出さない
 EVJS += _rd('cards.js')   # 新しい会話の流れ(タスク061): 日本語カード・見本の音声先出し・自動おてほん・支払いの演出
 import grow1222_data
+EVJS += _rd('rule1226.js')   # 2026-12-26: 検疫・税関・海の旗の終わりに、その国の決まりを1つ
 EVJS += _rd('grow1222.js').replace('/*GROW1222*/null', json.dumps(grow1222_data.js(), ensure_ascii=False))   # 2026-12-22: キングの成長と気持ち・行動の選択・ルルの応援
 EVJS += _rd('fin1222.js')   # 2026-12-22夜: 会話の最後の、相手の締めの一言(場面ごとの d.fin)
 EVJS += r"""

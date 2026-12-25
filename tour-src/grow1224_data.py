@@ -150,7 +150,7 @@ def apply(D, GR):
             sid, ti = e['sid'], e['ti']
             x = by.get(sid)
             assert x is not None and '_x_' in sid, ('grow1224: おっちょこちょいは寄り道の場面だけ', sid)
-            assert _stage(sid, x, GR) >= 1, ('grow1224: おっちょこちょいは中盤から', sid)
+            # 2026-12-26: 「中盤から」の決まりはやめた(監査の9位。前半4都市にも1つずつ。1都市に何度も置かない確認は tests/test_audit10_1226.py)
             p = x['pairs'][ti]
             if not isinstance(p, dict):
                 n, njp, y, yjp = p

@@ -122,8 +122,54 @@ ASK = {
 BYE_JP = {
  'doh': "あなたのために、熱いカップを取っておくよ。", 'rvn': "いい願いごとを持ってきてね！", 'ath': "オパ！食卓が待っているよ。", 'rom': "デザートの分も空けておいてね！",
  'zur': "席を取っておくよ。", 'fra': "プレッツェルを多めに持っていくよ。", 'lon': "君のために1曲弾くよ。", 'lis': "いちばんおいしいのを取っておくよ。",
- 'nyc': "君のために、ゆっくりした曲を吹くよ。", 'hon': "深い呼吸を忘れないでね！", 'syd': "君にハートを作るよ。", 'sin': "ごはんは熱々だよ！", 'bkk': "よい空の旅を、友だち！",
+ 'nyc': "君のために、ゆっくりした曲を吹くよ。", 'hon': "深い呼吸を忘れないでね！", 'syd': "コーヒーにハートを描いてあげるよ。", 'sin': "ごはんは熱々だよ！", 'bkk': "よい空の旅を、友だち！",
  'nbo': "君のために、もう一度歌うね。"}
+# 2026-12-26(監査の6位): 連絡先を渡したあとの最初の返し。前は14人とも「Great! Now we are friends.」「Sure! Friends for life.」「You are so kind. Here is my contact.」だった。
+#   順番は選択肢と同じ(yes=スマホを見せる / please=連絡を取りあおう / nice=お礼)。このうしろに その人の bye がつく
+REACT = {
+ 'nbo': [("Asante! Now you're in my phone, next to my songs.", "アサンテ！わたしのスマホの、歌のとなりに入れたよ。"),
+         ("Of course! Singers need good friends.", "もちろん！歌い手には、いい友だちが要るの。"),
+         ("Oh, that makes me want to sing! Here's my number.", "わあ、歌いたくなっちゃう！これがわたしの番号。")],
+ 'doh': [("Good! Now the tea can call you.", "よし！これでお茶のほうから呼べるね。"),
+         ("Always! My door is open.", "いつでもどうぞ！扉は開けておくよ。"),
+         ("You honor me! Please, take my number.", "うれしい言葉だなあ！さあ、わたしの番号を。")],
+ 'rvn': [("Thank you. I'll write to you on a quiet night.", "ありがとう。静かな夜に書くね。"),
+         ("Yes. I'd like that a lot.", "はい。とてもうれしい。"),
+         ("That's a warm thing to say. Here is my number.", "あたたかい言葉。これが番号。")],
+ 'ath': [("Bravo! I'll put you under 'family'.", "ブラボー！「家族」のところに入れておくよ。"),
+         ("Of course! We ate together, so we're friends.", "もちろん！いっしょに食べたんだから、友だちだよ。"),
+         ("Ah, you make me happy! Here is my number.", "ああ、うれしいなあ！これが番号。")],
+ 'rom': [("Perfetto! I'll send you a lot of gelato photos.", "ペルフェット！ジェラートの写真をいっぱい送るね。"),
+         ("Sì, sì! I already like you two.", "シー、シー！ふたりとも、もう大好き。"),
+         ("Aww, grazie! Here, my number.", "わあ、グラツィエ！はい、番号。")],
+ 'zur': [("Thank you. I've saved it.", "ありがとう。登録しました。"),
+         ("With pleasure. I answer every message.", "よろこんで。メッセージには必ず返事します。"),
+         ("That's lovely to hear. This is my number.", "うれしい言葉です。これが番号です。")],
+ 'fra': [("Super! I've got it. That was quick!", "ズーパー！入ったよ。早かったね！"),
+         ("Yes, let's! I write a lot, so be ready.", "そうしよう！わたし、たくさん書くから覚悟してね。"),
+         ("Ha, the pretzel says thanks! Here's my number.", "はは、プレッツェルもお礼を言ってるよ！これが番号。")],
+ 'lon': [("Brilliant! Got it. I'll text you.", "最高！入ったよ。連絡するね。"),
+         ("Let's! It's nice to know you two.", "そうしよう！ふたりと知りあえてよかった。"),
+         ("You're very kind. Here, take my number.", "やさしいなあ。はい、ぼくの番号。")],
+ 'lis': [("Obrigado! I'll write when the oven is on.", "オブリガード！オーブンに火が入ったら書くよ。"),
+         ("Yes! I'd like that very much.", "うん！そうできたら、とてもうれしい。"),
+         ("Then the tart did its job! This is my number.", "タルトがいい仕事をしたね！これが番号。")],
+ 'nyc': [("Cool, got it. I don't text much, but I'll try.", "いいね、入ったよ。あんまり送らないほうだけど、がんばる。"),
+         ("Yeah, let's. Stay cool, you two.", "ああ、そうしよう。ふたりとも、元気でな。"),
+         ("Hey, thanks. That means a lot. Here's my number.", "おお、ありがとう。じんときたよ。これが番号。")],
+ 'hon': [("Mahalo! I'll keep it short and sweet.", "マハロ！短くてあまい連絡にするね。"),
+         ("I'd love that. Slow and easy.", "うれしいな。ゆっくり、のんびりね。"),
+         ("How kind. Here is my number, no hurry.", "やさしいね。これが番号、急がなくていいよ。")],
+ 'syd': [("Too easy! You're in my phone now.", "ばっちり！もうスマホに入ったよ。"),
+         ("Legend.", "きみたち、最高。"),
+         ("Aw, cheers! Here's my number.", "わあ、ありがとう！これが番号。")],
+ 'sin': [("Okay, saved! I'll message you first, ah.", "オーケー、入れたよ！わたしから先に送るね。"),
+         ("Of course! Friends must eat together.", "もちろん！友だちはいっしょに食べなくちゃ。"),
+         ("Wah, thank you! Here, my number.", "わあ、ありがとう！はい、番号。")],
+ 'bkk': [("Khop khun kha! I'll send you flower photos.", "コップンカー！花の写真を送りますね。"),
+         ("Yes, please do! I'd miss you.", "はい、ぜひ！会えないと、さみしいから。"),
+         ("So sweet! Here, this is my number.", "なんてやさしいの！はい、これが番号です。")],
+}
 # タスク159: 場面の友達の絵は3ゾーン法で約1.9頭身にした fr19h<頭px>-<国>.png(作り方 tour-src/art/prep_friends159.py)。チャットのアイコンは元の fr-<国>.png のまま。
 # FR19_CHIN = 元絵(高さ210)の上端〜あごの線の下端の画素数(=頭px。整形後も頭は無加工なので同じ)。場面での大きさは chat.js の frArt が「キングの頭×1.04」にそろえる
 FR19_CHIN = {'nbo': 108, 'ath': 92, 'bkk': 95, 'doh': 96, 'fra': 92, 'hon': 90, 'lis': 92, 'lon': 95, 'nyc': 95, 'rom': 91, 'rvn': 84, 'sin': 94, 'syd': 92, 'zur': 92}
@@ -228,7 +274,7 @@ CHAT = {
         "Remember: no eating or drinking on the MRT, even water. If the staff say so, say: Sorry! I will put it away!"],
   cands=["That sounds fun!", "Thank you! I will come.", "Sorry! I will put it away!"],
   react=[(['fun', 'heart', 'art', 'coffee'], "Yes! A little heart in the cup."), (['come', 'sure', 'yes', 'ok', 'okay', 'great'], "No worries! See you there!"), (['sorry', 'away'], "Ha ha, that is the polite way!")],
-  dflt="Ha ha, nice! See you tonight!", bye="I will make you a heart.",
+  dflt="Ha ha, nice! See you tonight!", bye="I'll make you a coffee heart.",
   afterT="Water away, right? Perfect!", afterE="Thank you for coming! Your coffee heart was cute."),
  'sin': dict(
   msgs=["Hello! It is Mei Ling from Singapore. I am in Bangkok now!",
@@ -284,7 +330,7 @@ def add(D):
                "We are from Japan.", "日本から来ました。")],
      'rom': [T("Ciao! Gelato for you? The pistachio is very good today.", "チャオ！ジェラートはいかが？今日はピスタチオがとてもおいしいですよ。",
                "Yes, please. It looks so good.", "はい、お願いします。とてもおいしそうです。"),
-             T("Here you are! Where are you from, my friend?", "どうぞ！お友だち、どちらから？",
+             T("Here you are! Where are you from?", "どうぞ！どちらから？",
                "We are from Japan.", "日本から来ました。")],
      'zur': [T("Good day! Would you like a hot drink? The weather is cold today.", "こんにちは！温かい飲み物はいかがですか。今日は寒いですね。",
                "Yes, a hot chocolate, please.", "はい、ホットチョコレートをお願いします。"),
@@ -341,12 +387,12 @@ def add(D):
      'bkk': "ありがとう。あなたの花、忘れません。", 'nbo': "ありがとう。あなたの歌声、忘れません。"}   # 内容検証1213: 英文の「〜を忘れない」の物を日本語にも入れる
     for f in FRIENDS:
         c = f['code']
-        # タスク183: 最後の友達の台詞は、その人の決め台詞(SIG)＋連絡先を聞く一言(ASK)。返しは、あいさつ＋その人の bye(旧13人同文の「I will message you soon!」をやめた)
+        # タスク183: 最後の友達の台詞は、その人の決め台詞(SIG)＋連絡先を聞く一言(ASK)。返しは、その人の一言(REACT)＋その人の bye(旧13人同文の「I will message you soon!」をやめた)
         bye, byejp = CHAT[c]['bye'], BYE_JP[c]
         pairs = MEET[c] + [OT(SIG[c][0] + " " + ASK[c][0], SIG[c][1] + ASK[c][1], [
-            _opt('yes', "Yes! Here is my phone.", "はい！これが私のスマホです。", "Great! Now we are friends. " + bye, "すてき！これで友だちですね。" + byejp),
-            _opt('please', "Yes, please. Let us be friends!", "はい、ぜひ。友だちになりましょう！", "Sure! Friends for life. " + bye, "もちろん！ずっと友だち。" + byejp),
-            _opt('nice', MEETOPT[c], MEETJP[c], "You are so kind. Here is my contact. " + bye, "やさしいね。連絡先はここ。" + byejp)])]
+            _opt('yes', "Yes! Here is my phone.", "はい！これが私のスマホです。", REACT[c][0][0] + " " + bye, REACT[c][0][1] + byejp),
+            _opt('please', "Yes, please. Let's keep in touch!", "はい、ぜひ。連絡を取りあいましょう！", REACT[c][1][0] + " " + bye, REACT[c][1][1] + byejp),
+            _opt('nice', MEETOPT[c], MEETJP[c], REACT[c][2][0] + " " + bye, REACT[c][2][1] + byejp)])]
         ev(D, 'fr_%s_meet' % c, f['name'], f['meet']['bg'], 'fr_%s' % c, pairs, fx='ding')
 
     # ---------------- 困りごと(host国のページ。1往復+反応) ----------------

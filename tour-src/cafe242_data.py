@@ -149,9 +149,8 @@ CAFE_BASE = {
     'sin': 'sin_hawker1', 'bkk': 'bkk_cafe1'}
 REGULAR_AT = 3   # 3回目から顔なじみ(店員が覚えている)
 
-GREET_FIRST = "Hello! Welcome. What would you like?"
-GREET_AGAIN = "Hello again! Nice to see you. What would you like today?"
-GREET_REGULAR = "Welcome back! You are a regular here now. What would you like today?"
+# 店員の台詞(都市ごと・1回目/2回目/3回目から)は cafe_say1226.py(2026-12-26 監査の5位。前は3つのあいさつ以外、14都市で同じ文だった)
+import cafe_say1226
 
 
 def cafe_vid(code, k):
@@ -159,13 +158,15 @@ def cafe_vid(code, k):
 
 
 def _cafe_scene(code, k, base):
-    greet = {'': GREET_FIRST, 'b': GREET_AGAIN, 'r': GREET_REGULAR}[k]
-    opts = [O('d%d' % i, "%s%s, please." % (d[0][0].upper(), d[0][1:]), "", rep=("Here you are. Enjoy your %s." % d[1], ""))
-            for i, d in enumerate(DRINKS[code])]
+    greet, gives, hows, bye = cafe_say1226.say(code, k, DRINKS[code])
+    opts = [O('d%d' % i, "%s%s, please." % (d[0][0].upper(), d[0][1:]), "", rep=(gives[i], "")) for i, d in enumerate(DRINKS[code])]
+    ask = (hows[0], "", star("It is very good. Thank you!"), "")
+    if len(set(hows)) > 1:   # 頼んだ飲み物の名前で聞く
+        ask = dict(n=ask[0], njp=ask[1], y=ask[2], yjp=ask[3], by=dict(('d%d' % i, (h, '')) for i, h in enumerate(hows)))
     return dict(id=cafe_vid(code, k), who=base['who'], bg=base['bg'], sp=base['sp'], intro='',
                 pairs=[OT(greet, "", opts),
-                       ("How is it?", "", star("It is very good. Thank you!"), ""),
-                       ("I am glad you like it. Come again!", "", star("See you again!"), "")],
+                       ask,
+                       (bye, "", star("See you again!"), "")],
                 words=[], conv=1, flow2=1, cafe242=1)
 
 

@@ -4580,7 +4580,7 @@ function advance(){
  if(!G.camp){var D0=G.scene.turns[G.ti];if(D0&&D0.rep&&!D0.repd){D0.repd=1;G.phase='rep';stg197(D0.rep.n,D0.rep.who||whoNow(),function(t,cb){(paRep(G.scene,D0.rep)?paSay:(D0.rep.who==='Lulu'?sayLulu:sayNpc))(t,.95,G.scene.pitch,cb)},function(){later(gap213('rep',450),advance)});return}
  if(D0&&D0.pay&&!D0.payd){D0.payd=1;payStart(D0.pay,advance);return}}
  if(G.camp){var done=G.scene.turns[G.ti];save.weak=save.weak.filter(function(w){return w.c!==done.cue});storeSave();G.ti++;if(G.ti>=G.scene.turns.length)campDone();else npcTurn();return}
- G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;var UQ=G.scene.u212q;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:(W0||UQ)?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0&&!UQ?1300:2000,NX0)}else npcTurn()})}
+ G.ti++;playInter(G.ti-1,function(){if(G.ti>=G.scene.turns.length){G.phase='clear';Snd.jingle('clear');var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;var UQ=G.scene.u212q;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:(W0||UQ)?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:G.scene.d.rule?rule1226:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0&&!UQ?1300:2000,NX0)}else npcTurn()})}
 function onPass(){
  var Td=G.scene&&G.scene.turns[G.ti];if(Td&&Td.diag){diagDone();return}
  Snd.jingle('pass');G.phase='pass';G.tries=0;dreamPass();var th=G.ack||(ackSkip()?'':pickAck());G.ack=null;G.clar=null;
@@ -6985,6 +6985,18 @@ function payFg(art){   /* art=1: 本格背景の場面(085-F)。art の座標系
   var px_=190,py=YB-16+dy;
   R('#f4f1e8',px_,py+13,26,3);R('#d6862a',px_+2,py+2,22,11);R('#fff6d8',px_+2,py+2,22,3);R('#fff6d8',px_+2,py+8,22,2);R('#8a4a1a',px_+7,py+6,2,2);R('#8a4a1a',px_+15,py+11,2,1);
   c.globalAlpha=1}}
+/* 2026-12-26(監査の8位): まちがえるとお金・体にかかわる3場面(シドニーの検疫・ニューヨークの税関・ボンダイの旗)の終わりに、その国の決まりを日本語で1つだけ見せる。
+   会話の場面(conv)には日本語訳の答え合わせ(startReveal)が出ないので、同じ見た目(.reveal の箱・バー・「つぎへ」)で1枚だけ出して、そのまま finishScene へ。文は rule1226.py */
+function rule1226(){
+ var S=G.scene;if(!S||!S.d||!S.d.rule){finishScene();return}
+ G.phase='reveal';stopSay();$m('tapHint').textContent='';clearPanel();
+ var box=el('div','reveal'),done=false;
+ box.appendChild(el('div','who2','この国の決まり'));box.appendChild(el('div','jp',S.d.rule));panel.appendChild(box);
+ var bar=el('div','bar'),f=el('i');bar.appendChild(f);panel.appendChild(bar);
+ var skip=el('button','btn sub','つぎへ');skip.type='button';panel.appendChild(skip);
+ function go(){if(done)return;done=true;finishScene()}
+ f.style.transition='none';f.style.width='100%';void f.offsetWidth;f.style.transition='width 12s linear';f.style.width='0%';
+ later(12000,go);skip.addEventListener('click',go)}
 /* ===== 2026-12-22(キング「キングとルルのキャラクター設定・成長パック」・設計案 v1 をキングが「この形で進める」): キングの成長と選択肢・ルルの応援 =====
    ・気持ち・行動の選択(台本の番の feel=1): 日本語の文字だけのカード(読み上げない・タスク240)。選んだ文だけ見本の声→カンペ→キングが言う(pick240)。
      カードの種類 o.g: base=いつも / step=一歩出る(中盤から) / wow=思ってもいなかった(後半) / koko=ここぞ(いつでも・光る)。

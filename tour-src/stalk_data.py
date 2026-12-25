@@ -17,6 +17,7 @@
           experience-research-v2/trouble/<都市>.md(トラブルと食べ物。台本は stalk_trouble.py)。直した行はこのファイルに印をつけた。
 """
 import re
+import stalk_join1226
 from window_data import star, OT, O, T
 
 # ---------- きっかけの一言の型(8つ+その他)。きっかけ帳の欄 ----------
@@ -489,9 +490,13 @@ def chat_scene(code, n, rv, base):
     if n == 4 and code in FIRST:
         pairs.append(T(FIRST[code][0], '', FIRST[code][1], ''))
     pairs += _opts_turn(SETS[code][n], lulu_q(code) if n == 2 else LULU_Q.get(n, LULU_AGAIN))
-    for (a, b) in (rv.get(n, []) if n <= 4 else []):
-        pairs.append(T(a, '', b, ''))
-    pairs.append(T(bye_of(code, n), '', CLOSE[code], ''))
+    if n <= 4:   # 2026-12-26(監査の1・2位): 相手の台詞を、前のひと言への答え + つなぎ + 話題にする(stalk_join1226.py)
+        for (a, b) in stalk_join1226.topics(code, n, rv.get(n, [])):
+            if isinstance(a, (list, tuple)):
+                assert len(a) == len(SETS[code][n]), ('stalk_join1226: きっかけの数が合わない', code, n)
+                pairs.append(T(a[0], '', b, '', by=dict(('k%d' % i, (x, '')) for i, x in enumerate(a))))
+            else: pairs.append(T(a, '', b, ''))
+    pairs.append(T(stalk_join1226.LAST.get((code, n)) or bye_of(code, n), '', CLOSE[code], ''))
     return dict(id=chat_vid(code, n), who=WHO, bg=base['bg'], sp=sp_of(code), intro='', pairs=pairs, words=[], conv=1, flow2=1, stalk=1)
 
 
