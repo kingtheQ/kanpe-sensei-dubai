@@ -19,3 +19,5 @@
 .ftbox .row.mic211row{margin-top:auto;padding-bottom:2px}
 .ftbox .row.mic211row .btn.sub,#panel .ftbox .row.mic211row>.btn.sub{flex:1 1 auto;min-height:64px;font-size:26px;font-weight:900;letter-spacing:.04em;padding:12px 18px;background:var(--hot);color:#fff;border:3px solid var(--brown);border-radius:14px;box-shadow:0 5px 0 var(--brown)}
 .ftbox .row.mic211row .btn.sub:active{transform:translateY(3px);box-shadow:0 2px 0 var(--brown)}
+/* 2026-12-25: AIが止まって話せないときの一言(日本語。先生の英語の一言と一緒に出す) */
+.ftoff1225{margin:auto 0;font-size:18px;font-weight:800;line-height:1.5;color:#2b2a33;background:var(--paper);border:3px solid var(--brown);border-radius:12px;padding:14px 16px;box-shadow:0 4px 0 var(--brown);text-align:center;word-break:keep-all;overflow-wrap:anywhere}

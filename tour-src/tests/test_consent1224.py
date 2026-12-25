@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""2026-12-25 同意文v2(声と文字の行き先)の恒常テスト。使い方: python3 tour-src/tests/test_consent1224.py [写真を置くフォルダ]
+"""2026-12-25 同意文v3(声と文字の行き先・年齢・合成の声)の恒常テスト。使い方: python3 tour-src/tests/test_consent1224.py [写真を置くフォルダ]
 キングの条件(2026-12-25)ごとに見る。
   A 文: キングが確認した全文と1文字も違わない。選ぶボタンは「1 遊び方」→「2 宣言の声」(2は「声を使って遊ぶ」を選んだ人だけ)
   B 今までの旅の記録を消さない / C すでに答えた人にも1回だけ出す(開き直したら出ない・はじめての人には開いただけでは出ない)
@@ -7,6 +7,7 @@
   E 宣言の声を Microsoft へ送らないときは、ブラウザの音声認識(Chrome なら Google)が聞き取る
   F あとから設定で変えられる / G 自由な会話の前に1回だけ「相手はAI」の一言 / H 小さい画面で横にはみ出さず、最後のボタンまで押せる
   I はじめての人は、同意の1枚より前にマイクが開かない
+  J v2 の文に答えた人には、変わった所だけの1枚を1回だけ出す(「このまま」は前の答えのまま・「えらびなおす」は全文へ)
 音声認識・マイク・Microsoft の部品は偽物。実機(Android)のマイクと、本当に Google が受け取ることは、ここでは分からない(未確認)。"""
 import json, os, re, sys, time
 sys.dont_write_bytecode = True
@@ -20,22 +21,29 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else None
 if OUT: os.makedirs(OUT, exist_ok=True)
 CITIES = ['doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok']
 PAGES = ['tour/index.html', 'tour/ending/index.html'] + ['tour/%s/index.html' % c for c in CITIES]
-# キングが確認した全文(2026-12-25 0:21 に見せて 0:40「同意文を入れて」)
+# キングが確認した全文(2026-12-25 9:01 に全文、12:55 に合成の声の1行を見せて、13:25「この文で決まり」)
 TEXT = ['発音をチェックしてみよう！', 'はじめに発音を聞かせてね。旅のおわりに、どれだけ言えるようになったかを並べて見られるよ。',
-        '【声の行き先】', 'ふだんの発音：文字にするために、Googleへ送ります。', '旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります。送るかどうかは下で選べます。', '水晶の録音：このスマホの中だけに置きます。',
-        '【文字の行き先】', '店員やルルの台詞、AIの返事、友だちの手紙：声を作るために、Microsoftへ送ります。', 'カフェの自由な会話：話したことを文字にして、AIへ送ります。会話の相手もAIです。', '友だちの手紙：AIが書きます。遊んだ記録の数と、つまずいた英文を2つまで送ります。',
+        '13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んで、いいと言われてから えらんでね。',
+        '【声の行き先】', 'ふだんの発音：文字にするために、Googleへ送ります。', '旅のはじめと終わりの宣言：発音を調べるために、Microsoftへ送ります。送るかどうかは下で選べます。Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。', '水晶の録音：このスマホの中だけに置きます。',
+        '【文字の行き先】', '店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文：声を作るために、Microsoftへ送ります。', 'カフェ・英語スクール・街角の自由な会話：話したことを文字にして、AI（Cloudflare）へ送ります。会話の相手もAIです。', '友だちの手紙：AIが書きます。遊んだ記録の数と、つまずいた英文を2つまで送ります。',
+        '店員やルル、話し相手の声は、合成した声です。',
         '「こえを ださない モード」では、マイクの声はどこへも送りません。台詞と手紙の文字は送ります。']
 Q1 = ['1. 遊び方をえらんでね', '声を使って遊ぶ', 'こえを ださない モード']
-Q2 = ['2. 宣言の声を、Microsoftへ送りますか？', '送ってOK', '送らない', '送らないときは、ふだんの発音と同じGoogleが聞き取ります。']
+Q2 = ['2. 宣言の声を、Microsoftへ送りますか？', '送ってOK', '送らない', '送らないときは、ふだんの発音と同じやり方で聞き取ります。']
 LAST = ['あとから、せっていで変えられます。']
-AI = 'ここから先の相手はAIです。話したことは文字にしてAIへ送り、返事の声はMicrosoftのサービスが作ります。名前や住所は話さないでね。'
+OTHER = 'ふだんの発音：文字にするために、お使いのブラウザの会社が処理します。声がその会社へ送られることがあります。'
+DIFF = ['声と文字の行き先を、書き足しました', '送る会社は、前と同じです。足りなかった所だけ、お知らせします。',
+        '宣言の声：「送ってOK」でも、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。', '自由な会話：カフェだけでなく、英語スクールと街角の会話も、文字にしてAI（Cloudflare）へ送ります。会話の相手もAIです。',
+        '会話で直した英文：声を作るために、Microsoftへ送ります。', '店員やルル、話し相手の声は、合成した声です。', '年齢：13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んでね。']
+DBTN = ['このまま つづける', 'えらびなおす']
+AI = 'ここから先の相手はAIです。話したことは文字にしてAIへ送り、返事と、直した英文の声はMicrosoftのサービスが作ります。名前や住所は話さないでね。'
 
 # ---------------- 静的 ----------------
 for pg in PAGES:
     s = rd(pg)
     chk('S1 %s: 音声認識を開く所は全部 micGate1224 を通る' % pg, s.count('var SR=micGate1224(') == 1 and s.count('micGate1224(') == len(re.findall(r'window\.SpeechRecognition', s)) + s.count('function micGate1224('), len(re.findall(r'window\.SpeechRecognition', s)))
     chk('S2 %s: 設定の切りかえで、開いているマイクを止める' % pg, "prefSave();if(PREF.silent)micStop1224();prefApply()" in s)
-    chk('S3 %s: 同意の版は3・自由な会話の一言がある' % pg, 'CONSENT_VER=3;' in s and AI in s)
+    chk('S3 %s: 同意の版は4・自由な会話の一言がある' % pg, 'CONSENT_VER=4;' in s and AI in s)
 chk('S4 旅の終わりでは2の選択だけ', "consentCard(function(){clearPanel();e2b()},{end:1})" in rd('tour-src/ending.js'))
 g = rd('guam/index.html')
 chk('S5 グアム編も「こえを ださない モード」のときはマイクを使わない', "if(set.vmode==='mic'&&!silent1225()){" in g and g.count('new SR()') == 1)
@@ -111,7 +119,7 @@ with sync_playwright() as pw:
     f = p.evaluate(FIT); chk('H0 はじめての人の画面(賢者の広間)でも、台詞の箱などに隠れず4つのボタンが押せる', f['over'] <= 0 and len(f['btn']) == 4 and all(b[1] and b[2] and b[3] and b[4] >= 44 for b in f['btn']), f)
     # ---- E 送らない → ブラウザの音声認識が聞き取る ----
     press(p, '送らない'); p.wait_for_timeout(300)
-    chk('E1 「送らない」が残り、紙が閉じる', shown(p) == 0 and voice(p)['consent']['az'] is False and voice(p)['consent']['ver'] == 3 and p.evaluate("()=>__T.PREF.silent") == 0, voice(p))
+    chk('E1 「送らない」が残り、紙が閉じる', shown(p) == 0 and voice(p)['consent']['az'] is False and voice(p)['consent']['ver'] == 4 and p.evaluate("()=>__T.PREF.silent") == 0, voice(p))
     t0 = time.time()
     while time.time() - t0 < 60 and mic(p)[0] == 0:
         p.evaluate("()=>{var b=document.querySelector('.btn.go');if(b)b.click()}"); p.wait_for_timeout(250)
@@ -131,7 +139,7 @@ with sync_playwright() as pw:
       try{await navigator.mediaDevices.getUserMedia({audio:true});o.gum='open'}catch(e){o.gum=e.name}return o}""")
     chk('D3 どこから開こうとしても断る(音声認識・スマホ画面のマイク・録音と Microsoft の聞き取り)', r == {'sr': 'no', 'fr': 'no', 'gum': 'NotAllowedError'} and mic(p) == [0, 0], (r, mic(p)))
     clean(p, 'D'); p.context.close()
-    p = mk(br, old(False, 3)); p.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})}")
+    p = mk(br, old(False, 4)); p.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})}")
     r = p.evaluate("""async()=>{var T=__T,r=new T.SR();window.__hang=1;r.start();var st=await navigator.mediaDevices.getUserMedia({audio:true});var a=[__live,__stopped];
       T.openSettings();document.querySelector('#setBody button[aria-label="こえを ださない モード"]').click();return {before:a,after:[__live,__stopped],silent:T.PREF.silent}}""")
     chk('D4 聞いている最中に切りかえたら、その場で止まる', r == {'before': [1, 0], 'after': [0, 1], 'silent': 1}, r)
@@ -141,7 +149,7 @@ with sync_playwright() as pw:
       b.click();m.click();o.push(__T.PREF.silent,__T.voiceConsent());m.click();o.push(__T.voiceConsent());return o}""")
     chk('F1 遊び方も、Microsoft へ送るかも、設定で何度でも変えられる', r == ['true', 'false', 0, True, False], r)
     t = p.evaluate("()=>document.getElementById('setView').innerText")
-    chk('F2 設定の文: オフのときは Google・台詞の文字は Microsoft・AIの行き先・端末の中だけのもの', all(x in t for x in ['オフのときは、ふだんの発音と同じGoogleが聞き取ります', '声を作るためにMicrosoftへ送ります', 'Cloudflare', 'Groq', '水晶の録音']))
+    chk('F2 設定の文: オフのときとつながらないとき・台詞の文字は Microsoft・AIの行き先・端末の中だけのもの', all(x in t for x in ['オフのときと、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります', 'カフェ・英語スクール・街角の自由な会話', '声を作るためにMicrosoftへ送ります', 'Cloudflare', '水晶の録音']) and 'Groq' not in t)
     r = p.evaluate("()=>{var s=document.querySelector('.snote'),v=document.getElementById('setView');s.scrollIntoView();return [s.scrollWidth-s.clientWidth,v.scrollWidth-v.clientWidth]}"); chk('F3 設定の長い文が横にはみ出さない', max(r) <= 1, r); shot(p, 'settings-390-bottom')
     clean(p, 'F'); p.context.close()
     # ---- B・C すでに答えた人 ----
@@ -152,25 +160,44 @@ with sync_playwright() as pw:
             keep = {k: (seed[k] if isinstance(seed[k], str) else json.dumps(seed[k])) for k in seed}
             same = lambda ks: [k for k in ks if json.loads(store(p, k) or 'null') != json.loads(keep[k])]
             chk('B1 %s: 紙が出ているあいだ、発音の記録・メモ・前の答えはそのまま' % n, same(['kanpe-pron-v1', 'kanpe-tour-memo-v1', 'kanpe-voice-v1']) == [], same(['kanpe-pron-v1', 'kanpe-tour-memo-v1', 'kanpe-voice-v1']))
-            q = mk(br, old(az, 3), page=pg); ref = json.loads(store(q, 'kanpe-world-v1')); q.context.close(); now = json.loads(store(p, 'kanpe-world-v1'))   # 都市のページは、開くだけで今いる場所を書く。紙が出ない人と同じ中身かで見る
+            q = mk(br, old(az, 4), page=pg); ref = json.loads(store(q, 'kanpe-world-v1')); q.context.close(); now = json.loads(store(p, 'kanpe-world-v1'))   # 都市のページは、開くだけで今いる場所を書く。紙が出ない人と同じ中身かで見る
             chk('B3 %s: 世界地図の記録は、紙が出ない人とまったく同じ(行った所・終わった所も残る)' % n, now == ref and all(now['seen'].get(k) for k in WORLD['seen']) and now['cleared'].get('haneda') == 1, (now, ref))
             chk('C2 %s: 答え直すまで Microsoft へは送らない' % n, not p.evaluate("()=>__T.voiceAzureOn()"))
             if az and 'london' in pg: shot(p, 'old-390')
             press(p, '声を使って遊ぶ'); press(p, '送ってOK' if az else '送らない'); p.wait_for_timeout(500)
             w = json.loads(store(p, 'kanpe-tour-save-v1')); vv = voice(p)
             chk('B2 %s: 答えたあとも、見た場面・券・苦手な語・比べる記録・次の旅のメモが残る' % n, w['ticket'] == 'star' and all(w['seen'].get(k) == x for k, x in SAVE['seen'].items()) and w['weak'] == SAVE['weak'] and vv['trips'] == TRIPS and vv['next'] == {'k': 'th', 'w': 'three'} and same(['kanpe-pron-v1', 'kanpe-tour-memo-v1']) == [], (w, vv))
-            chk('C3 %s: 紙が閉じて、新しい答えが残る' % n, shown(p) == 0 and vv['consent']['az'] is az and vv['consent']['ver'] == 3, vv)
+            chk('C3 %s: 紙が閉じて、新しい答えが残る' % n, shown(p) == 0 and vv['consent']['az'] is az and vv['consent']['ver'] == 4, vv)
             p.reload(); p.wait_for_function('!!window.__T'); p.wait_for_timeout(500); chk('C4 %s: 開き直したら、もう出ない' % n, shown(p) == 0); clean(p, 'C ' + n); p.context.close()
-    p = mk(br, old(True, 3), page='tour/london/index.html'); chk('C5 新しい文に答えた人には出ない', shown(p) == 0 and p.evaluate("()=>__T.voiceAzureOn()")); p.context.close()
+    p = mk(br, old(True, 4), page='tour/london/index.html'); chk('C5 新しい文に答えた人には出ない', shown(p) == 0 and p.evaluate("()=>__T.voiceAzureOn()")); p.context.close()
     # ---- 旅の終わり: 2だけ ----
-    p = mk(br, old(False, 3)); p.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()});window.__d=0;__T.consentCard(function(){window.__d++},{end:1,host:document.body})}")
+    p = mk(br, old(False, 4)); p.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()});window.__d=0;__T.consentCard(function(){window.__d++},{end:1,host:document.body})}")
     chk('A4 旅の終わりは宣言の声だけ聞く', lines(p) == TEXT + [Q2[0][3:]] + Q2[1:] + LAST, lines(p)); press(p, '送ってOK'); press(p, '送らない')
     chk('A5 押すのは1回だけ効く', p.evaluate("()=>window.__d") == 1 and voice(p)['consent']['az'] is True); p.context.close()
-    # ---- Safari ----
+    # ---- Chrome ではないブラウザ ----
     p = mk(br, old(True), page='tour/london/index.html', ua='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
-    press(p, '声を使って遊ぶ'); chk('A6 Safari では、音声認識の行き先が Apple と出る', lines(p) == [x.replace('Google', 'Apple') for x in TEXT + Q1 + Q2 + LAST], lines(p)); p.context.close()
+    press(p, '声を使って遊ぶ'); chk('A6 Safari では、ふだんの発音の1行だけ「お使いのブラウザの会社」と書く(Google とも Apple とも書かない)', lines(p) == [OTHER if x.startswith('ふだんの発音：') else x for x in TEXT + Q1 + Q2 + LAST] and not any('Apple' in x or 'Google' in x for x in lines(p)), lines(p)); p.context.close()
+    # ---- J v2 の文に答えた人: 変わった所だけの1枚 ----
+    for silent, az, now in ((0, True, '声を使って遊ぶ ／ 宣言の声は、Microsoftへ送る'), (0, False, '声を使って遊ぶ ／ 宣言の声は、Microsoftへ送らない'), (1, False, 'こえを ださない モード')):
+        seed = dict(old(az, 3)); seed['kd_prefs_v1'] = {'silent': silent}
+        for pg in ('tour/index.html', 'tour/athens/index.html'):
+            n = '%s(今の選択=%s)' % (pg, now); p = mk(br, seed, page=pg); v0 = voice(p)
+            chk('J1 %s: 変わった所だけの1枚が出て、今の選択がそのまま書いてある' % n, shown(p) == 1 and lines(p) == DIFF + ['今の選択：' + now] + DBTN + LAST, lines(p))
+            chk('J2 %s: 答えるまで、前の答えも記録も書きかえず、Microsoft へも送らない' % n, v0 == seed['kanpe-voice-v1'] and not p.evaluate("()=>__T.voiceAzureOn()") and mic(p) == [0, 0], v0)
+            if 'athens' in pg: shot(p, 'diff-390-%d%d' % (silent, az))
+            press(p, 'このまま つづける'); p.wait_for_timeout(400); vv = voice(p); w = json.loads(store(p, 'kanpe-tour-save-v1'))
+            chk('J3 %s: 「このまま」で前の答えのまま続く。旅の記録・比べる記録・声の設定は残る' % n, shown(p) == 0 and vv['consent']['az'] is az and vv['consent']['ver'] == 4 and vv['trips'] == TRIPS and vv['next'] == seed['kanpe-voice-v1']['next'] and w['ticket'] == 'star' and all(w['seen'].get(k) == x for k, x in SAVE['seen'].items()) and w['weak'] == SAVE['weak'] and p.evaluate("()=>__T.PREF.silent") == silent and p.evaluate("()=>__T.voiceAzureOn()") == az, (vv, w))
+            p.reload(); p.wait_for_function('!!window.__T'); p.wait_for_timeout(500); chk('J4 %s: 開き直したら、もう出ない' % n, shown(p) == 0); clean(p, 'J ' + n); p.context.close()
+    p = mk(br, old(True, 3)); press(p, 'えらびなおす'); p.wait_for_timeout(200)
+    chk('J5 「えらびなおす」で全文の1枚へ。まだ何も書きかえない', shown(p) == 1 and lines(p) == TEXT + Q1 + LAST and voice(p)['consent'] == {'az': True, 'at': 1, 'ver': 3}, (lines(p), voice(p)))
+    p.reload(); p.wait_for_function('!!window.__T'); p.wait_for_timeout(500); chk('J6 答えずに閉じた人には、次に開いたときもう一度出る', shown(p) == 1 and lines(p)[0] == DIFF[0])
+    press(p, 'えらびなおす'); press(p, 'こえを ださない モード'); p.wait_for_timeout(300)
+    chk('J7 えらびなおした答えが残る', shown(p) == 0 and voice(p)['consent']['az'] is False and voice(p)['consent']['ver'] == 4 and p.evaluate("()=>__T.PREF.silent") == 1 and voice(p)['trips'] == TRIPS, voice(p)); clean(p, 'J'); p.context.close()
+    for w, h in ((320, 538), (360, 640), (390, 844), (412, 915), (844, 390)):
+        p = mk(br, old(True, 3), vp=(w, h), page='tour/london/index.html'); shot(p, 'diff-%dx%d' % (w, h)); f = p.evaluate(FIT)
+        chk('J8 %dx%d: 変わった所だけの1枚が横にはみ出さず、2つのボタンが押せる(高さ44px以上)' % (w, h), f['over'] <= 0 and f['doc'] <= 0 and min(f['l'], f['r'], f['t'], f['b']) >= 0 and len(f['btn']) == 2 and all(b[1] and b[2] and b[3] and b[4] >= 44 for b in f['btn']), f); p.context.close()
     # ---- G 自由な会話の前の一言 ----
-    p = mk(br, old(False, 3)); p.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()});var T=__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf('nbo_eikaiwa1')>=0)pl=T.PBY[k]});T.startVid(pl||T.PBY[Object.keys(T.PBY)[0]],'nbo_eikaiwa1','ev')}"); p.wait_for_timeout(500)
+    p = mk(br, old(False, 4)); p.evaluate("()=>{document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()});var T=__T,pl=null;Object.keys(T.PBY).forEach(function(k){if((T.PBY[k].v||[]).indexOf('nbo_eikaiwa1')>=0)pl=T.PBY[k]});T.startVid(pl||T.PBY[Object.keys(T.PBY)[0]],'nbo_eikaiwa1','ev')}"); p.wait_for_timeout(500)
     m0 = mic(p); p.evaluate("()=>{window.__b=0;__T.FT.start(function(){window.__b++})}"); p.wait_for_timeout(300)
     a = p.evaluate("()=>[document.querySelector('#panel .vcons').textContent,[].map.call(document.querySelectorAll('#panel button'),function(b){return b.textContent}),!!__T.FT.state()]")
     chk('G1 はじめての自由な会話の前に、相手がAIだと知らせる(まだ始まらない・マイクも開かない)', a == [AI, ['はなす', 'やめておく'], False] and mic(p) == m0, (a, mic(p))); shot(p, 'ai-390')

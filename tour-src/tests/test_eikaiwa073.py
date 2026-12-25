@@ -6,7 +6,7 @@
             /chat には API キー・システムプロンプトを送らない。履歴は直近だけ。カンペ・発音の数値・日本語・数字は画面に出ない
 (3) カップ: 偽の時計で、コーヒーの画素が時間に連動して減る(0→1/300000 の刻み)。数字・タイマーの文字が画面にない。自由会話の外ではカップを描かない
 (4) 締め:   時間切れ(聞いている最中・返事待ち・先生が話している最中)・途中で帰る(Bye ボタン・✕)・Bye と言う、のどれでも、先生の台詞のあと場面が終わる
-(5) 失敗:   /chat が 503 not_configured・通信失敗・空の返事のとき、穏やかに締める(エラー画面・日本語・「error」の文字なし)。日本語まじりの返事は使わない。
+(5) 失敗:   /chat が 503 not_configured・通信失敗・空の返事のとき、「今は話せない」とやさしく伝えて終わる(2026-12-25 キング。日本語はその一言だけ。エラー画面・「error」の文字なし)。日本語まじりの返事は使わない。
             聞き取れない(3回で締め)・無音(軽い質問で助け、3回で締め)・マイク拒否
 (6) 出さない環境: 音声認識がないとき・PREF.silent のときは、誘い自体を出さない(台本パートだけで終わる)
 (7) 保存:   localStorage のキー一覧が増えない。自由会話の内容(会話の文)が、どの保存にも入らない
@@ -237,7 +237,8 @@ with sync_playwright() as pw:
             p.wait_for_function("()=>window.__srStarts>=6", timeout=15000); p.wait_for_timeout(500)
         wait_map(p, 40000); sp = spoken(p); T = alltxt(p)
         shown = ' '.join((t['msg'] or '') + ' ' + t['panel'] + ' ' + t['heard'] for t in T if t['ph'] == 'free')
-        chk('5 /chat %s: 先生の穏やかな締めの台詞(英語)で終わり、場面が終わる。エラーの文字・日本語を出さない' % label, L['busy'] in sp and view(p) == 'map' and not ERRW.search(shown) and not JP.search(shown) and not errs(p), (sp[-1:], shown[-80:], errs(p)))
+        ja = L['offJa'] in shown; shown = shown.replace(L['offJa'], '')
+        chk('5 /chat %s: 先生が「今は話せない」と英語で伝え、日本語の一言も出て、場面が終わる。エラーの文字・ほかの日本語を出さない' % label, L['off'] in sp and ja and view(p) == 'map' and not ERRW.search(shown) and not JP.search(shown) and not errs(p), (sp[-1:], shown[-80:], errs(p)))
         close(p)
     # 日本語まじりの返事は使わない
     h, box = chat_ok(['こんにちは! Nice to meet you.', 'Great! What is your favorite food?'])
