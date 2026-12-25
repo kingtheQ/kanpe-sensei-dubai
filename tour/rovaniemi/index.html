@@ -12330,12 +12330,12 @@ var OM198=(function(){
     boxes.forEach(function(o,j){if(j!==i||sb)sc+=ov(bb,o)*(j>=n?30:12)*(j<n&&B0&&st.spots[j].sub?5:wt)});   /* 1225: ほかの札は、時計の印がある丸を隠さない */
     if(sb)sc+=ov(bb,dbox(s))*400;
     if(B0){st.spots.forEach(function(o,j){if(j!==i&&B0.see[j]){var d=dbox(o);sc+=Math.max(0,ov(bb,d)-(sb?0:ov(B0.res[i].b,d)))*400}if(j!==i&&o.sub)sc+=ov(bb,[o.X-R,o.Y-R*1.3,o.X+R*1.6,o.Y+R])*400});   /* 1225: 断られる前に見えていた丸は、断られた後も札で隠さない */
-     if(!sb){var b0=B0.res[i].b;if(Math.abs(b0[0]-bb[0])+Math.abs(b0[1]-bb[1])>k)sc+=400*k2}}   /* ほかの札は、なるべく前の所のまま */
+     if(!sb){var b0=B0.res[i].b;if(Math.abs(b0[0]-bb[0])+Math.abs(b0[1]-bb[1])>k)sc+=400*k2;sc+=Math.max(0,((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))-((b0[2]-b0[0])*(b0[3]-b0[1])-ov(b0,edge)))*400}}   /* ほかの札は、なるべく前の所のまま。画面の外へ新しくはみ出さない */
     sc+=ov(bb,chip)*8*wt;
     sc+=((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))*40*wt;
     return {b:bb,q:q[0],w:w,h:h,far:!!q[5],base:sc}}))});
   var pick=B0?B0.res.map(function(q,i){return st.spots[i].sub?null:{b:q.b}}):[];
-  function cost(i,c){var sc=c.base;for(var j=0;j<n;j++)if(j!==i&&pick[j])sc+=ov(c.b,pick[j].b)*(B0&&(st.spots[i].sub||st.spots[j].sub)?250:14);return sc}
+  function cost(i,c){var sc=c.base;for(var j=0;j<n;j++)if(j!==i&&pick[j])sc+=ov(c.b,pick[j].b)*(B0&&(st.spots[i].sub||st.spots[j].sub)?250:B0?40:14);return sc}
   for(var pass=0;pass<(B0?6:3);pass++){
    for(var i=0;i<n;i++){var best=null,bs=0;for(var ci=0;ci<cands[i].length;ci++){var cc=cands[i][ci],sc=cost(i,cc);if(!best||sc<bs){best=cc;bs=sc}}pick[i]=best}}
   var tot=0;for(var i2=0;i2<n;i2++)tot+=Math.max(0,cost(i2,pick[i2]));
