@@ -115,14 +115,17 @@ chk('6 ルルのコインのイベントはルルが話す', sum(1 for p in lc['
 
 # ---- 7 地図 ----
 sp = onemap_data.SPOTS['rome']; byid = dict((s['id'], s) for s in sp); order = [s['id'] for s in sp]
-chk('7 寄り道7か所(9場面)は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWP))
-chk('7 寄り道の親は必須の場所(寄り道の寄り道にしない)', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWP))
+# 2026-12-25(キング): ホテルの中の場所は丸にしない(hotel1225_data.py)。場面・鍵・寄り道の扱いは今までどおりで、ホテルの丸から選ぶ
+ROOM = 'mterrace'; NEWS = [k for k in (NEWP) if k != ROOM]
+chk('7 ホテルの中の場所 %s は丸にせず、ホテルの丸にまとめる(前の場所の記録は残る)' % ROOM, ROOM not in byid and onemap_data.INHOTEL.get(ROOM) == 'mhotel' and [s['id'] for s in onemap_data.WAS_SPOT['rome']] == [ROOM])
+chk('7 丸のある寄り道は branch で、親が自分より前にある', all(byid[k].get('branch') and order.index(byid[k]['branch']) < order.index(k) for k in NEWS))
+chk('7 寄り道の親は必須の場所(寄り道の寄り道にしない)', all(byid[byid[k]['branch']].get('branch', '') == '' for k in NEWS))
 chk('7 PAGES に opt がある', 'opt' in onemap_data.PAGES['rome'][0][1])
 old = {'mbag': (13, 56), 'minfo': (22, 61), 'mtaxi': (22, 71), 'mcafe': (59, 57.5), 'mshop': (48, 46), 'mhotel': (62, 50), 'mdtick': (54, 41.5), 'mdplat': (62, 37), 'mdtrain': (68, 30.5), 'romschool': (59.0, 64.5)}
 chk('7 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()), [(k, byid[k]['x'], byid[k]['y']) for k in old])
-chk('7 寄り道の座標は地図の中(5〜92 × 15〜90)で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWP))
+chk('7 寄り道の座標は地図の中(5〜92 × 15〜90)で、すべて「推定」か「なし」と注記', all(5 <= byid[k]['x'] <= 92 and 15 <= byid[k]['y'] <= 90 and byid[k]['anchor'][:2] in ('推定', 'なし') for k in NEWS))
 import math
-near = [(a, c) for a in NEWP for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
+near = [(a, c) for a in NEWS for c in order if a != c and math.hypot(byid[a]['x'] - byid[c]['x'], byid[a]['y'] - byid[c]['y']) < 9]
 chk('7 寄り道の丸はほかの丸から離す(地図の%で9以上)', not near, near)
 for k in NEWP:
     chk('7 場所 %s の場面は寄り道の台本(rom_x_*)' % k, any(("place('%s'" % k) in line and 'rom_x_' in line for line in b.split('\n')))
