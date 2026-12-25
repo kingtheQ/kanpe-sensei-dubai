@@ -365,7 +365,11 @@
    "sec": 38.2
   },
   "test_kanpefit158.py": {
-   "sec": 1485.8,
+   "sec": 745.0,
+   "timeout": 1500
+  },
+  "test_kanpefit158_mic.py": {
+   "sec": 745.0,
    "timeout": 1500
   },
   "test_karaoke118.py": {
