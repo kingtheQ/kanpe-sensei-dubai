@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""リズムのテーブル 3つの型(lab/rhythm-table の遊び比べ・ゲームには入れていない)の確かめ。使い方: python3 tour-src/tests/test_rhythmgroove1225.py
+"""リズムのテーブル つなげた形と3つの型(lab/rhythm-table の遊び比べ・ゲームには入れていない)の確かめ。使い方: python3 tour-src/tests/test_rhythmgroove1225.py
  A 時刻表と音のファイル   B 3つとも、始まりから終わりまで進む・もう一度・もどる   C 音の頭と時刻表が合う(ずれ30ミリ秒より小さい)
  D 390・360・320px ではみ出さない・印の大小   E マイク0・音声認識0・記録0・外への通信0・禁止の言葉0
  声の自然さ・乗れるか・スマホでの音の遅れは、ここでは分からない(未確認)。SHOT64=1 で画面を SHOT64|名前|番号|base64 でログに出す(確認用の枝だけ)。"""
@@ -21,13 +21,17 @@ def shot(p, name):
     sys.stdout.flush()
 L = 'lab/rhythm-table/'
 gj, pg = rd(L + 'groove.js'), rd(L + 'index.html'); D = json.loads(re.search(r'GROOVE_DATA=(.*);', rd(L + 'groove-data.js'), re.S).group(1))
+M = D['mix']; MC = M['cut']
 FORBID = ['復習', 'テスト', '測定', 'レッスン', '点数', '正解', '失敗', 'スコア', '苦手', '弱点', 'Score', 'Lesson', 'PERFECT', 'MISS', 'Review', '%', '％']
-chk('A1 3つの型がそろう・音のファイルがある・1本600KBより小さい', list(D) == ['nonstop', 'talk', 'song'] and all(10000 < os.path.getsize(os.path.join(ROOT, L, 'audio', D[k]['file'])) < 600000 for k in D))
-chk('A2 長さは35〜50秒', all(35 < D[k]['len'] < 50 for k in D), {k: D[k]['len'] for k in D})
+chk('A1 つなげた形と3つの型がそろう・音のファイルがある・600KB(つなげた形は900KB)より小さい', list(D) == ['mix', 'nonstop', 'talk', 'song'] and all(10000 < os.path.getsize(os.path.join(ROOT, L, 'audio', D[k]['file'])) < (900000 if k == 'mix' else 600000) for k in D))
+chk('A2 長さは35〜50秒・つなげた形は75〜85秒', all((75 < D[k]['len'] < 85) if k == 'mix' else 35 < D[k]['len'] < 50 for k in D), {k: D[k]['len'] for k in D})
 chk('A3 拍は途切れない(次の拍まで1秒より短い)', all(b[0] - a[0] < 1 for k in D for a, b in zip(D[k]['beats'], D[k]['beats'][1:])))
 w = ' '.join(x[0].lower() for k in D for l in D[k]['lines'] for x in l['s']); chk('A4 that・then・thank・flight が、3つともに出る', all(all(any(q in x[0].lower() for l in D[k]['lines'] for x in l['s']) for q in ('that', 'then', 'thank', 'flight')) for k in D))
 chk('A5 台詞は英語だけ・数字なし', not re.search(r'[^\x20-\x7e]|[0-9]', w))
 chk('A6 部品に、マイク・音声認識・保存・送る道がない', not re.search(r'SpeechRecognition|getUserMedia|MediaRecorder|localStorage|sessionStorage|indexedDB|XMLHttpRequest|sendBeacon|WebSocket|https?://(?!www\.w3\.org/2000/svg)', gj) and len(re.findall(r'\bfetch\(', gj)) == 1)
+chk('A7 つなげた形: 速さは止まらない型のまま歌へ入り、遅くならない', all(b[0] - a[0] <= .668 for a, b in zip(M['beats'], M['beats'][1:])) and all(b[0] - a[0] < .545 for a, b in zip(M['beats'], M['beats'][1:]) if a[0] > M['lines'][MC]['a'] - 5))
+chk('A8 つなげた形: 直前の4つの単語が、歌の4行の頭になる', [x[0] for x in M['lines'][MC - 1]['s']] == ['that', 'then', 'thank', 'flight'] == [l['s'][0][0].lower() for l in M['lines'][MC + 1:MC + 5]])
+chk('A9 つなげた形: 台詞は、止まらない型と歌の型と同じ', [[l['w']] + [x[0] for x in l['s']] for l in M['lines']] == [[l['w']] + [x[0] for x in l['s']] for l in D['nonstop']['lines'] + D['song']['lines']])
 INIT = """window.__c={sr:0,gum:0};(function(){function R(){window.__c.sr++}window.SpeechRecognition=R;window.webkitSpeechRecognition=R;try{var m=navigator.mediaDevices;if(m)m.getUserMedia=function(){window.__c.gum++;return Promise.reject(1)}}catch(e){}})();"""
 srv = serve(ROOT); base = 'http://127.0.0.1:%d/' % srv.server_address[1]
 def page(br, vp):
@@ -43,7 +47,8 @@ def fit(p):
     return p.evaluate("""()=>{var o=[],W=innerWidth,H=innerHeight;[].forEach.call(document.querySelectorAll('.gv-r'),function(r){var a=r.getBoundingClientRect();if(a.left<0||a.right>W||a.bottom>H)o.push('row');
       var px=-1;[].forEach.call(r.querySelectorAll('.gv-m'),function(m){var b=m.getBoundingClientRect();if(b.left<a.left||b.right>a.right+1||b.top<a.top-1||b.bottom>a.bottom+1)o.push('mark '+m.textContent+[a.top,a.bottom,b.top,b.bottom].map(Math.round));if(b.left<px-1)o.push('lap '+m.textContent);px=b.right})});
       var q=document.querySelector('.gv .rt-pad').getBoundingClientRect(),c=document.querySelector('.gv-card').getBoundingClientRect();if(q.bottom>H||q.height<56||c.bottom>q.top+1)o.push('pad '+[c.bottom,q.top,q.bottom].map(Math.round));if(document.documentElement.scrollWidth>W)o.push('wide');return o}""")
-AT = {'nonstop': [('拍', .35), ('ルル', D['nonstop']['lines'][2]['s'][0][2] + .05), ('キング', D['nonstop']['lines'][3]['s'][0][2] + .05), ('キング文', next(l for l in D['nonstop']['lines'] if l['w'] == 'K' and len(l['s']) > 3 and l['s'][-1][0] == 'flight?')['s'][1][2] + .05), ('みんな', D['nonstop']['lines'][-1]['s'][1][2] + .05)],
+AT = {'mix': [('ルル', M['lines'][2]['s'][0][2] + .05), ('キング文', M['lines'][MC - 3]['s'][1][2] + .05), ('みんな', M['lines'][MC - 1]['s'][1][2] + .05), ('つなぎ', M['lines'][MC]['s'][2][2] + .05), ('歌ルル', M['lines'][MC + 1]['s'][2][2] + .05), ('歌キング', M['lines'][MC + 11]['s'][0][2] + .05), ('最後', M['lines'][-1]['s'][3][2] + .05)],
+      'nonstop': [('拍', .35), ('ルル', D['nonstop']['lines'][2]['s'][0][2] + .05), ('キング', D['nonstop']['lines'][3]['s'][0][2] + .05), ('キング文', next(l for l in D['nonstop']['lines'] if l['w'] == 'K' and len(l['s']) > 3 and l['s'][-1][0] == 'flight?')['s'][1][2] + .05), ('みんな', D['nonstop']['lines'][-1]['s'][1][2] + .05)],
       'talk': [('始まり', D['talk']['lines'][0]['s'][1][2] + .05), ('ルル', D['talk']['lines'][1]['s'][0][2] + .05), ('キング', D['talk']['lines'][2]['s'][1][2] + .05), ('キング長い', next(l for l in D['talk']['lines'] if l['s'][0][0] == 'Yes,')['s'][1][2] + .05), ('2周め', D['talk']['lines'][-3]['s'][1][2] + .05), ('着く', D['talk']['lines'][-1]['s'][-1][2] + .05)],
       'song': [('始まり', D['song']['lines'][0]['s'][1][2] + .05), ('ルル', D['song']['lines'][1]['s'][2][2] + .05), ('みんな', D['song']['lines'][7]['s'][2][2] + .05), ('キング', D['song']['lines'][11]['s'][0][2] + .05), ('最後', D['song']['lines'][16]['s'][3][2] + .05)]}
 with sync_playwright() as pw:
@@ -57,15 +62,18 @@ with sync_playwright() as pw:
         chk('C %s: 音の中の手拍子と時刻表のずれが30ミリ秒より小さい' % k, abs(off['med']) < 30 and off['len'] >= d['len'] + .9, off)
         begin(p, k); tx = ''
         for name, t in AT[k]:
-            go(p, t); s = st(p); f = fit(p); tx += p.inner_text('#panel') + '\n'; shot(p, '%s-%s' % (k, name)); on = p.evaluate("()=>[].map.call(document.querySelectorAll('.gv-m.on span'),function(x){return x.textContent})")
+            go(p, t); s = st(p); f = fit(p); tx += p.inner_text('#panel') + '\n'; shot(p, '%s-%s' % (k, name)); on = p.evaluate("()=>[].map.call(document.querySelectorAll('.gv-m.on span,.gv-who .w.on'),function(x){return x.textContent})")
             chk('D 390 %s %s: はみ出し・重なりなし・いまの字が光る' % (k, name), not f and len(on) == 1, (f, on))
             if 'キング' in name or name in ('みんな', '2周め', '最後'): chk('B %s %s: キングの番の印が出る' % (k, name), s['me'] and p.evaluate("()=>document.querySelector('.rt-stage .mk').classList.contains('on')"))
+            if k == 'mix':
+                fr = p.evaluate("()=>[].map.call(document.querySelectorAll('.rt-stage .ki img'),function(i){return i.hidden})"); song = name in ('つなぎ', '歌ルル', '歌キング', '最後'); chk('B mix %s: 立ち位置と向き(歌ではキングが前を向く)' % name, s['sing'] == song and fr == [song, not song], (s['sing'], fr))
+            if name == 'つなぎ': chk('B つなぎ: 4行の頭の単語だけが見える', p.evaluate("()=>[].filter.call(document.querySelectorAll('.gv-m'),function(m){return getComputedStyle(m).visibility==='visible'}).map(function(m){return m.innerText.trim()})") == ['That', 'Then', 'Thank', 'Flight'])
         sz = p.evaluate("()=>{var a=[],b=[];document.querySelectorAll('.gv-m').forEach(function(m){(m.classList.contains('s')?a:b).push(m.querySelector('i').offsetWidth)});return [Math.min.apply(0,a),b.length?Math.max.apply(0,b):1]}"); chk('D %s: 強い印は弱い印の2.5倍より大きい' % k, sz[0] >= 2.5 * sz[1], sz)
         h0 = st(p); b0 = p.evaluate("(t)=>GROOVE_DATA[t].beats.map(function(b){return b[0]})", k); p.wait_for_function("(b)=>{var t=GROOVE.cur().state().t;return b.some(function(x){return t>=x&&t<x+.05})}", arg=b0, polling=10, timeout=5000) if b0[-1] > h0['t'] else None
         p.dispatch_event('.rt-pad', 'pointerdown'); h1 = st(p); chk('B %s: 手の印を叩ける' % k, h1['taps'] == h0['taps'] + 1, h1)
         go(p, d['len'] - .4); p.wait_for_function("()=>GROOVE.cur().state().ph==='end'", timeout=8000); shot(p, k + '-終わり'); tx += p.inner_text('#panel'); hid = p.evaluate("()=>{var s=document.querySelector('.stage').getBoundingClientRect();return [].map.call(document.querySelectorAll('.rt-stage .a'),function(a){var r=a.getBoundingClientRect();return Math.round(r.bottom-s.bottom)})}"); chk('D %s: 終わりの絵で、足もとが切れない' % k, max(hid) <= 8, hid)
         chk('B %s: 終わりまで進み、2つの選択が出る' % k, p.evaluate("()=>[].map.call(document.querySelectorAll('.rt-box button'),function(b){return b.textContent})") == ['One more round!', "That was fun. Let's go."] and p.evaluate("()=>GROOVE.cur().state().ci+1===GROOVE.cur().state().n"))
-        p.click('.rt-box button:nth-child(1)'); p.wait_for_function("()=>GROOVE.cur().state().ph==='play'&&GROOVE.cur().state().t>.4&&GROOVE.cur().state().t<9", timeout=8000); chk('B %s: もう一度あそべる' % k, True)
+        p.click('.rt-box button:nth-child(1)'); p.wait_for_function("()=>GROOVE.cur().state().ph==='play'&&GROOVE.cur().state().t>.4&&GROOVE.cur().state().t<9", timeout=8000); p.wait_for_timeout(200); chk('B %s: もう一度あそべる(立ち位置も始めに戻る)' % k, st(p)['sing'] == (k == 'song') and (k != 'mix' or p.evaluate("()=>[].map.call(document.querySelectorAll('.rt-stage .ki img'),function(i){return i.hidden})") == [False, True]))
         p.click('#bX'); p.wait_for_selector('#start:not([hidden])'); chk('B %s: 途中で もどると片づく' % k, p.evaluate("()=>!GROOVE.cur()&&!document.querySelector('.rt-stage,.gv')"))
         chk('E %s: 遊んでいる間の文字に、日本語・数字・禁止の言葉がない' % k, not re.search(r'[0-9぀-ヿ一-鿿]', tx) and not [x for x in FORBID if x in tx], re.findall(r'[0-9぀-ヿ一-鿿]+', tx)[:5])
     chk('E マイク0・音声認識0・記録0・外への通信0・ページの失敗0', p.evaluate("()=>[__c.sr,__c.gum]") == [0, 0] and p.evaluate("()=>JSON.stringify(localStorage)") == keys and not p.ext and not p.errs, (p.ext[:3], p.errs[:3]))
