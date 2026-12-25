@@ -394,6 +394,7 @@ var OM198=(function(){
   st.stand=best.c?{i:pi,c:best.c}:null;
   var r=best.r;
   st.spots.forEach(function(s,i){var q=r.res[i];s.lb=q.b;s.lside=q.q;
+   var lp=B0?st.g.sp:s.lg;if(s.lead.parentNode!==lp)lp.insertBefore(s.lead,lp.firstChild);   /* 1225: 時刻の札があるあいだは、札と丸をつなぐ線を丸の下に敷く(線がほかの丸を横切っても隠さない) */
    s.plate.setAttribute('x',q.b[0].toFixed(1));s.plate.setAttribute('y',q.b[1].toFixed(1));s.plate.setAttribute('width',q.w.toFixed(1));s.plate.setAttribute('height',q.h.toFixed(1));
    if(s.sub){var x2=q.b[0]+(q.w-s.tw2)/2,y2=q.b[1]+r.h*.98,h2=r.h*.8;s.subR.setAttribute('x',x2.toFixed(1));s.subR.setAttribute('y',y2.toFixed(1));s.subR.setAttribute('width',s.tw2.toFixed(1));s.subR.setAttribute('height',h2.toFixed(1));
     s.subT.setAttribute('x',(q.b[0]+q.w/2).toFixed(1));s.subT.setAttribute('y',(y2+h2/2).toFixed(1))}
