@@ -79,7 +79,7 @@ def spots(page):
         m = city(code[0])
     except ImportError:
         return []
-    return [dict(id=p['id'], x=p['x'], y=p['y'], anchor=p.get('anchor', '空港'), branch=p['parent'], via=p.get('via')) for p in m.PLACES if p['id'] not in MERGE]   # via: 道の通り道(地図の%)。2026-12-18 CI
+    return [dict(id=p['id'], x=p['x'], y=p['y'], anchor=p.get('anchor', '空港'), branch=p['parent'], via=p.get('via'), **({'side': p['lab']} if p.get('lab') else {})) for p in m.PLACES if p['id'] not in MERGE]   # lab: 札を置きたい向き(2026-12-25)。via: 道の通り道(地図の%)。2026-12-18 CI
 
 
 def art_map(code):
