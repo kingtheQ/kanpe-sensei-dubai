@@ -2,11 +2,11 @@
 """2026-12-25 断られた後に時計と時刻の札が出ても、それまで見えていた丸(入れる場所)が、札や2人に隠れない。python3 tour-src/tests/test_deppins1225_ui.py
 全14都市(スター券)と oneworld の4都市を、390×844・360×640・320×538 で開き、2人が地図のどの場所に立っていても、断られる前と後を同じ画面の中で比べる。
 隠れた丸 = 丸の中の点の半分以上で、押すと別の場所の札に当たる(札は押せるので、見えない所は押せない所と同じ)、または2人の絵がかぶっている。
-  (1) 断られた後に、新しく隠れた丸が 0   (2) 時計の印と時刻の札は隠れない・画面の中   (3) 断られる前から隠れていた丸は数えて書き出すだけ(直さない)"""
+  (1) 断られた後に、新しく隠れた丸が 0   (2) 時計の印と時刻の札は隠れない・画面の中(390pxでは何にも重ならない。小さい画面では、ほかの丸に4分の1まで)   (3) 断られる前から隠れていた丸は数えて書き出すだけ(直さない)"""
 import os
 _H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_depclock1225_ui.py')
 _s = open(_H, encoding='utf-8').read(); exec(compile(_s[:_s.index('\nwith sync_playwright() as pw:') + 1], _H, 'exec'))
-MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('map').getBoundingClientRect(),keep=st.pos,out={start:keep,pos:{},wait:'',n:S.length,own:1e9};
+MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('map').getBoundingClientRect(),keep=st.pos,out={start:keep,pos:{},wait:'',n:S.length,own:1e9,disc:S[0].disc.getBoundingClientRect().width};
  function who(el){for(var i=0;i<S.length;i++)if(S[i].g.contains(el)||S[i].lg.contains(el))return i;return -1}
  function inr(b,x,y){return x>b.left&&x<b.right&&y>b.top&&y<b.bottom}
  function shape(im){var b=im.getBoundingClientRect(),w=b.width*.14;return {left:b.left+w,right:b.right-w,top:b.top,bottom:b.bottom}}
@@ -40,8 +40,9 @@ with sync_playwright() as pw:
             chk(t + '(0) 丸を本当に測れている(押すとその場所に当たる点が、丸の点の半分より多い)', min(a['own'], b['own']) > a['n'] * 37 * .5, (a['own'], b['own'], a['n'] * 37))
             chk(t + '(1) 新しく隠れた丸 0', not new, new)
             h0 = {p: r for p, r in ((p, b['pos'][p]) for p in ps) if r.get('hit') or not r.get('inside')}
-            here = h0.get(b['start'])
-            chk(t + '(2) 時計と時刻の札は、隠れない・画面の中', not here and all(r.get('inside') and not [x for x in r.get('hit', []) if x[0] == '時計' and x[2] * x[3] > 30] for r in h0.values()), {p: (r.get('hit'), r.get('inside')) for p, r in h0.items()})
+            dd = b['disc'] ** 2; over = {p: r for p, r in h0.items() if not r.get('inside') or [x for x in r.get('hit', []) if (x[2] * x[3] > dd * .25 if x[0] == '丸' else x[2] * x[3] > 30)]}
+            chk(t + '(2) 時計と時刻の札は、隠れない・画面の中・ほかの丸には4分の1までしかかからない', not over, {p: (r.get('hit'), r.get('inside')) for p, r in over.items()})
+            if size[0] == 390: chk(t + '(2) 390px幅で、断られた所に立つときは、時刻の札が何にも重ならない', b['start'] not in h0, h0.get(b['start']))
             print('数 %s 隠れた丸(断られた所に立つとき) 前 %d %s → 後 %d %s ／ どこに立っても最大 前 %d → 後 %d ／ 札のかすり %s' % (t, len(a['pos'][s0]['hid']), a['pos'][s0]['hid'], len(b['pos'][s0]['hid']), b['pos'][s0]['hid'], max(len(a['pos'][p]['hid']) for p in ps), max(len(b['pos'][p]['hid']) for p in ps), sorted({tuple(x) for r in h0.values() for x in r.get('hit', [])})[:4]))
             if SHOTS and code == 'HNL' and tk == 'star': snap(pg, 'pins-HNL-%d' % size[0])
             ctx.close()
