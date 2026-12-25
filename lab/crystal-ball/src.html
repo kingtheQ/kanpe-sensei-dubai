@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>@@TITLE@@</title>@@CSP@@
-<meta name="claude:search" content="スマホの画面いっぱいの水晶玉を指で撫でる試作ページ。光が指についてきて渦を巻き、撫で終わると英語の声が聞こえる。ドット絵の賢者の広間が背景。">
+<meta name="claude:search" content="スマホの画面いっぱいの水晶玉に、3つの気持ちを日本語で話す試作ページ。撫でていると光の粒が集まり、自分の声の英語が生まれる。ドット絵の賢者の広間が背景。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <style>
@@ -30,6 +30,19 @@ input{display:block;width:100%;min-height:46px;margin:8px 0 4px;background:#0d0a
 #jp p{margin:0 0 6px}
 .scr{max-height:46vh;overflow-y:auto;touch-action:pan-y;font-size:14px;line-height:1.6;font-weight:400}
 .scr b{display:block;color:#ffe08a;margin-top:6px}
+#win.ask #sage,#win.make #sage{display:none}
+.ch{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#cfc8f5}
+.ch i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:7px;background:#2b2656;box-shadow:inset 0 0 0 2px #6f67ad}
+.ch i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
+.qu{word-break:auto-phrase;text-wrap:balance;font-size:20px;line-height:1.45;margin:4px 0 8px}
+.st{border-left:5px solid var(--f);padding:2px 0 2px 10px;font-size:14px;font-weight:400;color:#cfc8f5}
+.st b{display:block;font-size:19px;line-height:1.4;color:var(--f)}
+.bar{height:16px;margin:10px 0 4px;border:2px solid #fff;border-radius:3px;background:#0d0a26;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#86cdf7,#bd9af5 45%,#ff9cc8 80%,#ffe08a)}
+.bar.t i{background:var(--f)}
+.mk{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.mk p{word-break:auto-phrase;font-size:17px;line-height:1.4}.mk p span{display:block;font-size:13px;font-weight:400;color:#cfc8f5}
+.mk b{flex:none;font-size:38px;line-height:1;font-variant-numeric:tabular-nums;color:#ffe08a}.mk b u{font-size:18px;text-decoration:none}
 small{display:block;font-weight:400;font-size:12px;color:#b9b2e6;margin-top:4px}
 </style></head><body>
 <div id="bg"></div><canvas id="ob"></canvas><canvas id="sp"></canvas>
@@ -39,24 +52,21 @@ small{display:block;font-weight:400;font-size:12px;color:#b9b2e6;margin-top:4px}
 (()=>{
 'use strict';
 const A=@@AUDIO@@;
-const JP={intro:'こんにちは、キングです。日本に住んでいて、旅が大好きです。いまは親友のルルと、世界一周の途中です。英語はまだ勉強中なので、ゆっくり話してください。でも、出会った人みんなと話したいです。お会いできて、うれしいです！',
- oath:'ルル、これがわたしの約束だよ。ふたりで世界じゅうを旅して、毎日を楽しもう。どの村も見よう。どんな声も聞こう。小さな宝ものも、ぜんぶ分けあおう。そばにいてくれて、ありがとう。さあ、行こう！',
- future:'こんにちは、未来のわたし。まだ旅をしていますか。きょうは少し緊張したけれど、英語で話しました。だれかが笑ってくれて、いっしょに笑いました。ひとこと話すたびに、少し遠くへ行けます。待っていてね。いま向かっています。'};
-const EN={intro:["Hello, I'm King. I live in Japan, and I love to travel.","Right now, I'm flying around the world with my best friend, Lulu.","I'm still learning English, so please speak slowly.","But I want to talk with everyone I meet.","It's really nice to meet you!"],
- oath:["This is my promise, Lulu.","We will travel around the world together, and have fun every day.","Let's see every village, hear every voice, and share every little treasure.","Thank you for being here.","Let's go!"],
- future:["Hello, future me. Are you still traveling?","Today I was a little nervous, but I spoke English anyway.","Someone smiled at me, and we laughed together.","Every word I say takes me a little further.","Wait for me there. I'm on my way."]};
-const R=window.REAL?window.REAL():null;   /* 本物の声につなぐ部品(real.html だけ。index.html には無い) */
+const R=window.REAL();
 const $=i=>document.getElementById(i),ob=$('ob'),sp=$('sp'),win=$('win'),cx1=ob.getContext('2d'),cx2=sp.getContext('2d');
-let O=null,img=null,buf=null,px=1.5,W=0,H=0,top0=0,ocy=0,coarse=0,S='open',clip='intro',ctx=null,B={},busN=0;
+let O=null,img=null,buf=null,px=1.5,W=0,H=0,top0=0,coarse=0,S='open',ctx=null,B={},busN=0;
 const ST=window.__st={cost:[],gap:[],state:()=>S,real:R,orb:()=>O,q:()=>coarse,ctx:()=>ctx};
 
 /* ---- 大きさ: 1ドット = 画面の点のちょうど整数こ(にじませない) ---- */
 function fit(){const vw=innerWidth,vh=innerHeight,dpr=devicePixelRatio||1,winH=150;px=Math.max(1,Math.round(dpr*(1.5+coarse*.6)))/dpr;
  const Rc=Math.min(vw*.468,(vh-winH-14)/2.46,300),R=Math.floor(Rc/px);W=Math.ceil(vw/px);H=Math.ceil(vh/px);
- const free=vh-winH-Rc*2.42,cyc=Math.max(Rc+8,Rc+free*.55);const y0=Math.round((cyc-Rc*1.42)/px),h=Math.ceil(R*2.86);top0=y0;ocy=cyc/px;
- const old=O;O=new ORB.Orb(R,W,h,W>>1,Math.round(cyc/px)-y0,old?undefined:11);if(old){for(const k of ['charge','gold','core','om','magic','gems','num','dim','dimT','t','rot'])O[k]=old[k]}
+ const free=vh-winH-Rc*2.42,cyc=Math.max(Rc+8,Rc+free*.55);const y0=Math.round((cyc-Rc*1.42)/px),h=Math.ceil(R*2.86);top0=y0;
+ const old=O;O=new ORB.Orb(R,W,h,W>>1,Math.round(cyc/px)-y0,old?undefined:11);if(old){for(const k of ['charge','gold','core','om','magic','num','dim','dimT','t','rot','tone','toneT','grow','gath','gathT','sat','fin','bang'])O[k]=old[k]}
  ob.width=W;ob.height=h;ob.style.width=W*px+'px';ob.style.height=h*px+'px';ob.style.top=y0*px+'px';sp.width=W;sp.height=H;sp.style.width=W*px+'px';sp.style.height=H*px+'px';
- img=cx1.createImageData(W,h);buf=new Uint32Array(img.data.buffer)}
+ img=cx1.createImageData(W,h);buf=new Uint32Array(img.data.buffer);see()}
+/* 玉の向こうに見える景色: 画面の背景と同じ絵を、同じ場所・同じ暗さで用意して 玉へわたす */
+const bgi=new Image();bgi.onload=()=>see();bgi.src=getComputedStyle($('bg')).backgroundImage.slice(5,-2);
+function see(){if(!bgi.complete||!bgi.naturalWidth)return;const c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=ob.height;const w=bgi.naturalWidth,h=bgi.naturalHeight,k=Math.max(innerWidth/w,innerHeight/h);g.imageSmoothingEnabled=false;g.drawImage(bgi,(innerWidth-w*k)/2/px,-top0,w*k/px,h*k/px);g.fillStyle='rgba(13,10,38,.52)';g.fillRect(0,0,W,c.height);O.back(new Uint32Array(g.getImageData(0,0,W,c.height).data.buffer))}
 const dot=(x,y,c)=>{cx2.fillStyle='rgb('+(c&255)+','+(c>>8&255)+','+(c>>16&255)+')';cx2.fillRect(x,y+top0,1,1)};
 
 /* ---- 音 ---- */
@@ -81,39 +91,50 @@ function voice(k,done,me){stop();const n=busN,d=A[k].d;let fin=0;const end=()=>{
 function show(c,en,jp,bs){win.className=c;$('en').textContent=en||'';$('jp').textContent=jp||'';const t=$('bt');t.textContent='';(bs||[]).forEach(([s,f,note],i)=>{const b=document.createElement('button');b.type='button';b.id='b'+i;b.textContent=s;if(!i)b.className='on';if(note){const m=document.createElement('small');m.textContent=note;b.appendChild(m)}b.onclick=()=>{audio();bell(440,.05,0,.5);f()};t.appendChild(b)})}
 const hide=()=>win.classList.add('off');
 
-/* ---- 流れ ---- */
-const L={weave:['Keep stroking. Your voice is taking shape.','撫でつづけなさい。声が かたちに なっていく。'],hear:['I could not hear you. Speak once more.','聞こえなかった。もういちど 話しなさい。'],three:['My magic works three times. No more.','魔法は 3回まで 使えます。'],speak:['Speak to the crystal. Tell it anything you like.','水晶に 話しかけなさい。なんでもいい。'],stroke:['Now, stroke the crystal, gently.','さあ、撫でてみなさい。'],letgo:['Good. Now, let go.','よし。指を はなしてごらん。'],last:['Listen well. This is the last time.','よく聞きなさい。これが最後だ。']};
+/* ---- 流れ: はじめる → 3つの気持ちを1つずつ話す → 撫でる(光が集まって 声ができる) → 英語の声 ---- */
+const L={hear:['I could not hear you. Speak once more.','聞こえなかった。もういちど 話しなさい。'],three:['My magic works three times. No more.','魔法は 3回まで 使えます。'],tell:['Tell the crystal three feelings.','水晶に、3つの気持ちを 話しなさい。'],stroke:['Now, stroke the crystal, gently.','さあ、撫でてみなさい。'],weave:['Keep stroking. Your voice is taking shape.','撫でつづけなさい。声が かたちに なっていく。'],born:['Your voice is born.','あなたの声が、うまれた。'],last:['Listen well. This is the last time.','よく聞きなさい。これが最後だ。']};
+/* お題。1つの気持ちに3つずつ。考えこまずに口に出せるよう、話し出しの ひとことを添える */
+const Q=[{t:'うれしかった こと',h:.66,c:'#ff9cc8',s:'joy',q:[['さいきん、うれしくて 笑ったのは、どんなとき？','「うれしかったのは、」'],['だれかに「ありがとう」って 言いたくなったのは、いつ？','「うれしかったのは、」'],['食べて、しあわせだったものは なに？','「しあわせだったのは、」']]},
+ {t:'おどろいた こと',h:.02,c:'#86cdf7',s:'wow',q:[['「えっ！」って 声が出たのは、どんなとき？','「びっくりしたのは、」'],['思っていたのと、ぜんぜん ちがったことは？','「びっくりしたのは、」'],['いままでで、いちばん びっくりしたことは？','「びっくりしたのは、」']]},
+ {t:'楽しみに していること',h:.33,c:'#bd9af5',s:'hope',q:[['考えると、わくわくすることは なに？','「楽しみなのは、」'],['つぎの お休みに、なにが したい？','「楽しみなのは、」'],['会いたい人は だれ？ 会ったら、なにを する？','「楽しみなのは、」']]}];
+const SEC=10;let turn=[0,0,0],qi=0,r0=0,mt=0,seen=0,said=0,fast=0,bt=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function sage(k,done){show('',L[k][0],L[k][1]);voice('s_'+k,done)}
-function open(){S='open';stop();O.magic=3;O.charge=0;show('pick','','',[['はじめる',()=>{const f=()=>{S='talk';sage('three',choose);skip=choose};if(R)gate(f);else f()}]])}
-function choose(){S='choose';show('',L.speak[0],L.speak[1]);const n=voice('s_speak',()=>{if(S==='choose')menu()});setTimeout(()=>{if(S==='choose'&&n===busN)menu()},5200);skip=menu}
 let skip=null;win.addEventListener('click',e=>{if(e.target.closest('button')||!skip||$('bt').firstChild)return;const f=skip;skip=null;f()});
-function menu(){skip=null;stop();show('pick','','',[['じゆうに 話す',()=>{clip='intro';ready('')}],['見本の文を 読む',pick]])}
-function pick(){show('pick','','',[['じこしょうかい',()=>{clip='intro';ready(JP.intro)}],['旅の約束',()=>{clip='oath';ready(JP.oath)}],['未来の自分へ',()=>{clip='future';ready(JP.future)}],['もどる',menu]])}
-function ready(t){stop();S='ready';O.dimT=.62;O.gems=30;O.num=30;show(t?'pick read':'pick','',t,[['話しはじめる',()=>rec(t),R?'30秒まで。文字と英語にするため、CloudflareのAIへ1回送ります':'試作なので、マイクは使っていません']].concat(R?[['もどる',()=>{O.gems=-1;O.num=-1;O.dimT=1;menu()}]]:[]))}
-let r0=0;function rec(t){if(R){if(S!=='ready')return;S='mic';show('pick','','マイクを ひらいています…');R.recStart(()=>{if(S==='mic')rec2(t);else R.recDrop()},w=>{O.gems=-1;O.num=-1;O.dimT=1;fail(w)});return}rec2(t)}
-function rec2(t){S='rec';r0=performance.now();show(t?'pick read':'pick','',t,[['話しおわる',recEnd]])}
-function recEnd(){if(S!=='rec')return;S='talk';if(R)R.recEnd();O.gems=-1;O.num=-1;O.dimT=1;O.magic=Math.max(0,O.magic-1);O.suck=.9;O.ring(1,.66,.6);[0,2,4,5].forEach((i,k)=>bell(SC[i],.05,k*.11,1.6));hide();setTimeout(()=>invite(true),900)}
-function invite(say){skip=null;S='stroke';O.charge=0;if(say)sage('stroke',()=>{});else{stop();show('',L.stroke[0],L.stroke[1])}}
-let up=0;function full(){S='full';O.burst(46,.9);O.ring(1,.66,.8);[0,3,5,7,8].forEach((i,k)=>bell(SC[i],.06,k*.09,2));up=0;sage('letgo',()=>{});try{navigator.vibrate&&navigator.vibrate(24)}catch(e){}}
-function answer(){if(R){R.full();if(!R.canPlay()){brew();return}}S='gather';stop();hide();O.suck=1.15;setTimeout(()=>{if(S!=='gather')return;S='voice';O.charge=0;O.burst(34,.8);win.className='me off';if(R){stop();R.play(ctx,ana,s=>{if(S==='voice')show('me',s)},()=>{if(S==='voice')after()});return}const n=voice('m_'+clip,after,true),t0=performance.now();EN[clip].forEach((s,i)=>setTimeout(()=>{if(n===busN&&S==='voice')show('me',s)},A['m_'+clip].t[i]*1000))},1050)}
-/* ---- 本物の声のとき(real.html)だけの場面 ---- */
-let br=0;function brew(){S='brew';br=0;hide();sage('weave',()=>{});}
-function gate(f){if(!R.can()){show('pick read','','このブラウザでは、マイクか音が使えません。Android の Chrome で開いてください。',[['もどる',open]]);return}
+function calm(){O.gathT=0;O.grow=0;O.fin=-1;O.sat.length=0;O.num=-1;O.dimT=1;O.toneT=.24;O.voice=0}
+function open(){S='open';stop();R.drop();calm();O.magic=3;O.charge=0;show('pick','','',[['はじめる',()=>gate(()=>{S='talk';const b=()=>{skip=begin;sage('tell',begin)};skip=b;sage('three',b)})]])}
+/* 3つの気持ち */
+function begin(){skip=null;stop();S='mic';calm();R.drop();qi=0;show('pick','','マイクを ひらいています…');R.micOpen(ctx,()=>{if(S==='mic')ask(true);else R.micClose()},fail)}
+function ask(say,note){const f=Q[qi],[q,st]=f.q[turn[qi]%3];S='ask';O.num=-1;O.dimT=.85;O.toneT=f.h;show('ask','','',[['話す（'+SEC+'秒まで）',talk],['ほかの お題に する',()=>{turn[qi]++;ask(false)}]]);topic(note);if(say)voice('q_'+f.s)}
+function topic(note){const f=Q[qi],[q,st]=f.q[turn[qi]%3],j=$('jp'),h=el('div','ch',(qi+1)+'つ目：'+f.t),d=el('span');win.style.setProperty('--f',f.c);j.textContent='';Q.forEach((x,i)=>{const e=el('i',i<qi?'on':'');e.style.setProperty('--c',x.c);d.appendChild(e)});h.appendChild(d);j.appendChild(h);j.appendChild(el('div','qu',q));const s=el('div','st',note||'こう 言いはじめて、気持ちのまま どうぞ。');s.appendChild(el('b','',st));j.appendChild(s)}
+function talk(){if(S!=='ask')return;stop();if(!R.clipStart()){fail('mic');return}S='rec';r0=performance.now();O.dimT=.7;O.num=SEC;show('ask','','',[['話しおわる',talked]]);topic('気持ちを こめるほど、水晶が 光ります。');const b=el('div','bar t'),i=el('i');i.id='tb';i.style.width='100%';b.appendChild(i);$('jp').appendChild(b)}
+function talked(){if(S!=='rec')return;S='hold';O.num=-1;O.voice=0;const f=Q[qi];R.clipEnd().then(ok=>{if(S!=='hold')return;if(!ok){ask(false,'声が 聞こえませんでした。もういちど、近くで どうぞ。');return}
+  O.feel(f.h);O.ring(1,f.h,.7);O.burst(18,.6);[0,2,4].forEach((n,k)=>bell(SC[n+qi*2],.05,k*.1,1.5));turn[qi]++;if(++qi<3)ask(true);else{O.magic=Math.max(0,O.magic-1);R.go();make(false)}})}
+/* 声を作る: 光が集まる。again=できている声を もういちど */
+function make(again){skip=null;stop();S='make';mt=0;said=0;seen=0;fast=again;O.dimT=1;O.toneT=.24;O.fin=-1;O.grow=0;O.gathT=1;if(again&&!O.sat.length)Q.forEach(f=>O.feel(f.h));
+ win.className='make';$('en').textContent='';$('bt').textContent='';const j=$('jp');j.textContent='';const m=el('div','mk'),p=el('p','',''),n=el('b');p.id='mp';n.id='mn';m.appendChild(p);m.appendChild(n);const b=el('div','bar'),i=el('i');i.id='mb';b.appendChild(i);j.appendChild(m);j.appendChild(b);word();voice('s_stroke')}
+function word(){const p=$('mp');if(!p)return;const load=!fast&&R.loading(),t=load?'声のしくみを 読みこんでいます':O.grow<.22?'水晶を 撫でてごらん':O.grow<.6?'光が 集まってきた':O.grow<.9?'声が かたちに なっていく':'もうすぐ うまれる',u=load?'はじめてのときだけです。撫でて 待っていてね。':'撫でると、光が たくさん 集まります。';if(p.dataset.t!==t){p.dataset.t=t;p.textContent=t;p.appendChild(el('span','',u))}}
+function making(dt){mt+=dt;const w=fast?1:R.prog(),cap=fast?.13+.30*(O.down?Math.min(1,.4+O.speed):0):.22;seen=Math.max(seen,w);O.grow=Math.min(1,O.grow+Math.min(cap*dt,Math.max(0,seen-O.grow)*(1-Math.exp(-dt*2.2))+(seen>=1?.02*dt:0)));
+ const c=Math.floor(O.grow*100+.3);if($('mn')&&ST.pc!==c){ST.pc=c;$('mn').textContent=c;$('mn').appendChild(el('u','','％'));$('mb').style.width=c+'%'}word();
+ if(!said&&mt>9&&O.grow<.8){said=1;voice('s_weave')}if(seen>=1&&O.grow>=.985)born()}
+function born(){S='born';bt=0;O.grow=1;O.finish();[0,3,5,7,8].forEach((i,k)=>bell(SC[i],.07,.4+k*.08,2.2));try{navigator.vibrate&&navigator.vibrate([18,60,40])}catch(e){}let ok=0;const f=()=>{ok=1;ST.born=()=>ok};ST.born=()=>0;setTimeout(()=>{if(S==='born')sage('born',f)},520)}
+function speakOut(){S='voice';O.charge=0;win.className='me off';stop();R.play(ctx,ana,(s,k)=>{if(S==='voice'){O.toneT=Q[k].h;O.ring(1,Q[k].h,.6);show('me',s)}},()=>{if(S==='voice')after()})}
+function gate(f){if(!R.can()||!ctx){show('pick read','','このブラウザでは、マイクか音が使えません。Android の Chrome で開いてください。',[['もどる',open]]);return}
  const code=(m)=>{if(R.code()){R.warm();f();return}show('pick read code','',m||'試作の 合言葉を 入れてください。',[['これで ひらく',()=>{const v=$('cd').value.trim();if(v){$('cd').blur();R.code(v);code()}}],['やめる',open]]);
   const i=document.createElement('input');i.id='cd';i.type='text';i.autocapitalize='off';i.autocomplete='off';i.spellcheck=false;i.maxLength=80;i.setAttribute('aria-label','合言葉');i.onkeydown=e=>{if(e.key==='Enter')$('b0').click()};$('bt').prepend(i)};
  if(R.ok()){code();return}
- show('pick read','','',[['送ってOK',()=>{R.ok(1);code()}],['やめる',open]]);['録音（30秒まで）を、CloudflareのAIへ1回送って、文字と英語にします。送った声と文字は残さない、とCloudflareは説明しています。','英語の声は、このスマホの中で作ります。はじめてのときだけ、声のしくみ（約146MB）を読みこみます。Wi-Fiで使ってください。','16さい未満の人は使えません。AIは、まちがえることがあります。'].forEach(t=>{const p=document.createElement('p');p.textContent=t;$('jp').appendChild(p)})}
-const askCode=()=>{R.code('');gate(choose)};
-function fail(w){const [t,again]=R.why(w);stop();R.stop();O.gems=-1;O.num=-1;O.dimT=1;O.voice=0;if(S!=='mic')O.magic=Math.min(3,O.magic+1);S='fail';const bs=[];if(w==='bad_code')bs.push(['合言葉を 入れなおす',askCode]);if(again)bs.push(['もういちど 送る',()=>{O.magic=Math.max(0,O.magic-1);R.again();invite(false)}]);bs.push(['話しなおす',choose],['さいしょから',open]);
- const go=()=>show('pick read','',t,bs);if(w==='no_speech'||w==='short'){sage('hear',()=>{if(S==='fail')go()});skip=go}else go()}
-function info(){S='info';show('pick read','','',[['数字を コピー',()=>{const b=$('b0');R.copy().then(k=>{b.textContent=k?'コピーしました':'コピーできませんでした'})}],['もどる',after]]);const d=document.createElement('div');d.className='scr';R.info(ST).forEach(([h,x])=>{const b=document.createElement('b');b.textContent=h;d.appendChild(b);d.appendChild(document.createTextNode(x))});$('jp').appendChild(d)}
-function after(){const was=S;S='after';O.voice=0;if(was!=='info')O.burst(20,.6);const m=O.magic,b=[['もういちど 撫でる',()=>invite(false)]];if(m>0)b.push(['作り直す（のこり '+m+'回）',()=>{S='talk';if(m===1){sage('last',choose);skip=choose}else choose()}]);else b.push(['さいしょから',open]);if(R)b.push(['聞き取りと時間を 見る',info]);show('pick','','',b)}
+ show('pick read','','',[['送ってOK',()=>{R.ok(1);code()}],['やめる',open]]);['3つの気持ちの録音（合わせて30秒まで）を、CloudflareのAIへ1回送って、文字と英語にします。送った声と文字は残さない、とCloudflareは説明しています。','英語の声は、このスマホの中で作ります。はじめてのときだけ、声のしくみ（約146MB）を読みこみます。Wi-Fiで使ってください。','16さい未満の人は使えません。AIは、まちがえることがあります。'].forEach(t=>$('jp').appendChild(el('p','',t)))}
+const askCode=()=>{R.code('');gate(()=>{O.magic=Math.max(0,O.magic-1);R.again();make(false)})};
+function fail(w){const [t,again]=R.why(w),was=S;stop();R.stop();R.micClose();calm();if(was==='make')O.magic=Math.min(3,O.magic+1);S='fail';const bs=[],re=()=>{O.magic=Math.max(0,O.magic-1);R.again();make(false)};if(w==='bad_code')bs.push(['合言葉を 入れなおす',askCode]);else if(again)bs.push(['もういちど 送る',re]);bs.push(['話しなおす',begin],['さいしょから',open]);
+ const go=()=>show('pick read','',t,bs);if(w==='no_speech'){skip=go;sage('hear',()=>{if(S==='fail')go()})}else go()}
+function info(){S='info';show('pick read','','',[['数字を コピー',()=>{const b=$('b0');R.copy().then(k=>{b.textContent=k?'コピーしました':'コピーできませんでした'})}],['もどる',after]]);const d=el('div','scr');R.info(ST).forEach(([h,x])=>{d.appendChild(el('b','',h));d.appendChild(document.createTextNode(x))});$('jp').appendChild(d)}
+function after(){const was=S;S='after';O.voice=0;O.toneT=.24;if(was!=='info')O.burst(20,.6);const m=O.magic,b=[['もういちど 撫でて きく',()=>make(true)]];if(m>0)b.push(['話しなおす（魔法は のこり '+m+'回）',()=>{S='talk';if(m===1){skip=begin;sage('last',begin)}else begin()}]);else b.push(['さいしょから',open]);b.push(['聞き取りと時間を 見る',info]);show('pick','','',b)}
 
 /* ---- 指 ---- */
 let pid=null,trav=0,note=0,hap=0,lpx=0,lpy=0;
 function at(e){const r=ob.getBoundingClientRect();return [((e.clientX-r.left)/px-O.cx)/O.R,((e.clientY-r.top)/px-O.cy)/O.R]}
-document.addEventListener('pointerdown',e=>{if(e.target.closest('#win')&&!win.classList.contains('off'))return;const [x,y]=at(e);if(x*x+y*y>1.25||pid!==null)return;pid=e.pointerId;lpx=x;lpy=y;O.touch(true,x,y);bell(SC[3+(O.charge*3|0)],.045,0,1.2);if(S==='stroke')setTimeout(()=>{if(S==='stroke'&&O.charge>.05)hide()},500);e.preventDefault()},{passive:false});
-document.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const [x,y]=at(e),d=Math.hypot(x-lpx,y-lpy);lpx=x;lpy=y;O.touch(true,x,y);trav+=d;note+=d;hap+=d;if(note>.62){note=0;const i=Math.max(0,Math.min(8,Math.round(4-y*3.4+x*1.2)));bell(SC[i],.026+.014*O.charge,0,1.5)}if(hap>.5){hap=0;try{navigator.vibrate&&navigator.vibrate(5)}catch(_){}}});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#win')&&!win.classList.contains('off'))return;const [x,y]=at(e);if(x*x+y*y>1.25||pid!==null)return;pid=e.pointerId;lpx=x;lpy=y;O.touch(true,x,y);bell(SC[3+(O.grow*3|0)],.045,0,1.2);e.preventDefault()},{passive:false});
+document.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const [x,y]=at(e),d=Math.hypot(x-lpx,y-lpy);lpx=x;lpy=y;O.touch(true,x,y);trav+=d;note+=d;hap+=d;if(note>.62){note=0;const i=Math.max(0,Math.min(8,Math.round(4-y*3.4+x*1.2)));bell(SC[i],.026+.014*O.grow,0,1.5)}if(hap>.5){hap=0;try{navigator.vibrate&&navigator.vibrate(5)}catch(_){}}});
 function rel(e){if(e.pointerId!==pid)return;pid=null;O.touch(false);audio()}
 document.addEventListener('pointerup',rel);document.addEventListener('pointercancel',rel);
 document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.scr'))e.preventDefault()},{passive:false});document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -122,22 +143,21 @@ document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closes
 let last=0,edge=0,nr=0,warm=0;
 function tick(now){requestAnimationFrame(tick);let dt=(now-last)/1000;last=now;if(dt>.2||dt<=0){return}
  const c0=performance.now();
- if(S==='rec'){const l=30-(now-r0)/1000;O.gems=Math.max(0,l);O.num=Math.max(0,Math.ceil(l));if(l<=0)recEnd()}
- if(S==='stroke'&&O.charge>=1)full();
- if(R&&(S==='stroke'||S==='full'||S==='brew')&&R.err())fail(R.err());
- if(S==='brew'){O.gems=30*R.prog();O.charge=Math.max(O.charge,.55);br+=dt;const m=R.msg();if(br>4.5&&(m||!win.classList.contains('off'))){if(m)show('','',m);else hide()}if(R.canPlay()){O.gems=-1;answer()}}
- if(S==='full'){up=O.down?0:up+dt;if(up>.65)answer()}
- if((S!=='stroke'&&S!=='full'&&S!=='gather'&&S!=='brew')&&!O.down&&S!=='voice')O.charge*=Math.exp(-dt*.7);
+if(S==='rec'){const l=SEC-(now-r0)/1000;O.num=Math.max(0,Math.ceil(l));O.voice=R.level();const b=$('tb');if(b)b.style.width=Math.max(0,l/SEC*100)+'%';if(l<=0)talked()}
+ if(S==='make'&&!fast&&R.err())fail(R.err());
+ if(S==='make')making(dt);
+ if(S==='born'){bt+=dt;if(ST.born()&&(!O.down||bt>4))speakOut()}
+ if(!O.down&&S!=='voice'&&S!=='make')O.charge*=Math.exp(-dt*.7);
  if(S==='voice'&&ctx&&ctx.state==='running'){ana.getByteTimeDomainData(adat);let s=0;for(let i=0;i<512;i++){const v=(adat[i]-128)/128;s+=v*v}O.voice=Math.min(1,Math.sqrt(s/512)*3)}else if(S==='voice')O.voice=.3+.25*Math.sin(now/170);
- if(S==='voice'){nr-=dt;if(O.voice>.42&&edge<=.42&&nr<0){O.ring(1,[0,.33,.66,.66,1][(O.rnd()*5)|0],.5);nr=.34}edge=O.voice}
- if(ctx&&tg){const g=O.down?Math.min(.20,.018+O.speed*.055):0,t=ctx.currentTime;tg.gain.setTargetAtTime(g,t,O.down?.07:.35);const b=1+.012*O.lx-.02*O.ly+.004*Math.sin(now/180);tones.forEach(([o,f],i)=>o.frequency.setTargetAtTime(f*b*(i===3&&O.charge>.5?1.0:1),t,.06));duck.gain.setTargetAtTime(S==='voice'?.35:1,t,.2)}
+ if(S==='voice'){nr-=dt;if(O.voice>.42&&edge<=.42&&nr<0){O.ring(1,O.toneT,.5);nr=.34}edge=O.voice}
+ if(ctx&&tg){const g=O.down?Math.min(.20,.018+O.speed*.055):0,t=ctx.currentTime;tg.gain.setTargetAtTime(g,t,O.down?.07:.35);const b=1+.012*O.lx-.02*O.ly+.004*Math.sin(now/180);tones.forEach(([o,f],i)=>o.frequency.setTargetAtTime(f*b*(1+.12*O.grow),t,.06));duck.gain.setTargetAtTime(S==='voice'?.35:1,t,.2)}
  O.step(dt);O.render(buf);cx1.putImageData(img,0,0);
- if(O.sp.length||ST.dirty){cx2.clearRect(0,0,W,H);O.sparks(dot);ST.dirty=O.sp.length>0}
+ const any=O.sp.length+O.ga.length;if(any||ST.dirty){cx2.clearRect(0,0,W,H);O.sparks(dot);ST.dirty=any>0}
  const c=performance.now()-c0;ST.cost.push(c);ST.gap.push(dt*1000);if(ST.cost.length>900){ST.cost.shift();ST.gap.shift()}
  /* 重いスマホでは、ドットを少し大きくして なめらかさを守る */
  if(++warm===70&&coarse<2){const a=ST.cost.slice(-50).sort((x,y)=>x-y)[25];if(a>10){coarse++;fit()}warm=a>10?0:71}}
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!win.classList.contains('code'))fit()},120)});
-document.addEventListener('visibilitychange',()=>{if(ctx){if(document.hidden)ctx.suspend();else ctx.resume()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S==='ask'||S==='rec'||S==='mic'||S==='hold')){R.drop();open()}if(ctx){if(document.hidden)ctx.suspend();else ctx.resume()}});
 fit();open();requestAnimationFrame(tick);
 })();
 </script></body></html>
