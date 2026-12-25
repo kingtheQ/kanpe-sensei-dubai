@@ -8869,10 +8869,14 @@ ART.rsanta={bg:'rovaniemi-santa-office-v4.png',mode:'wide',cast:'room',walkH:264
    ルルがいない場面(doh_city_t3)は、人物の出し分け(OUT.lvis)が今までどおり働く。絵の側でルルを常時描くことはしない。スーツケースは、プレビューに無いので出さない(nosuit)。
    dalley=スークの路地(夜): doh_city_t1/t2/t3 と割りこみ doh_ev_h_prayer。ランタンの明滅(1秒)と吊り布の揺れ(0.8秒)は全面ストリップ(1536×960・(0,0))。ルル x=700・キング x=806・足もと y=856
    dsouq=スークの広場(昼): doh_city_s1/s2/s3 は店の会話だが「店先の広場」として広場の絵で統一(PM判断)。屋台の日よけ布(0.8秒・(0,452)・1536×176)と空の小鳥(0.4秒・(0,36)・1536×120。その場の羽ばたきだけ)。ルル x=660・キング x=770・足もと y=836 */
-ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:12},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth',c_young:'t2-man-thobe-front'},npcZ:{c_young:1.3},npcP:{c_man:{sit:1},c_cloth:{x:1010}},
+ART.dalley={bg:'doha-souq-alley-v1.png',mode:'wide',base:856,lulu:700,king:806,suit:0,nosuit:1,npc:{x:228,px:12},fx:'',npcS:{c_tea:'n131-doh-karak',c_man:'n131-doh-student-book',c_cloth:'n131-doh-cloth',c_young:'t2-man-thobe-front'},npcZ:{c_young:1.3,c_man:1.8},npcP:{c_man:{sit:1,by:856},c_cloth:{x:1010}},
+ pairV:{doh_city_t2:{lulu:480,king:640},doh_city_t3:{king:680}},
  strips:[{img:'doha-souq-alley-lanterns-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:1},{img:'doha-souq-alley-cloth-strip.png',x:0,y:0,n:2,fw:1536,fh:960,step:.8}]};
 ART.dsouq={bg:'doha-souq-square-v1.png',mode:'wide',base:836,lulu:660,king:770,suit:0,nosuit:1,npc:{x:980,px:12},fx:'',npcS:{c_spice:'n131-doh-spice',c_souv:'t2-man-thobe-front'},npcZ:{c_souv:1.3},npcP:{c_souv:{x:1005}},
  strips:[{img:'doha-souq-square-cloth-strip.png',x:0,y:452,n:2,fw:1536,fh:176,step:.8},{img:'doha-souq-square-birds-strip.png',x:0,y:36,n:2,fw:1536,fh:120,step:.4}]};
+/* 2026-12-25(キング実機「ベンチの人と会話しているようにみえにくい」): pairV={場面: ふたりの立ち位置}。この路地のほかの場面の置き場は変えない。
+   t2: ベンチと人は動かさず、ふたりを相手の近くへ。足もとの線はほかの場面と同じ856(同じ背景の床の線は1本。test_size252)。人の大きさは 2.6倍→2.34倍(頭はキングの0.9倍。座る人が立つキングより高くならない)。
+   t3: ルルがいないので、キングを相手の近くへ */
 /* ドーハの残り23場面+ハブ2つの実画(タスク133): PM素材ライブラリの描き直し絵(1536×960・人なし・文字は看板だけ)。結びは doha 側 artIdFor だけ(ナイロビ側には入れない)。
    人物は dalley/dsouq と同じ mode:'wide'(前向きのキング124px・頭70px。相手の頭pxはキング×1.0〜1.1: 絵の相手は74px、ドット絵の相手は頭6行×px:12=72px)。右から歩いて入り(dir:-1)、ルル(左)・キング(右)の順で止まる。
    base=足もとの高さは、背景ごとに床の範囲(奥の壁・カウンター・ベルトの下端)を測り、足もとの列に床のタイル目しかないことを画素で確かめて決めた。カウンターの向こうの係員は clip=カウンター天板の高さで切り、頭と肩だけ見せる。
@@ -9505,6 +9509,7 @@ function ARTframe(S,A0,dt){
  var id=(!A0&&S&&OUT.hero==='blue'&&OUT.lulu==='plain'&&typeof artIdFor==='function')?artIdFor(S):null,cf=id&&ART[id];
  try{var b221=document.body;var on221=(id==='sage'||id==='dream');if(b221&&b221.classList.contains('sage221')!==on221)b221.classList.toggle('sage221',on221);if(b221&&b221.classList.contains('dream221')!==(id==='dream'))b221.classList.toggle('dream221',id==='dream')}catch(e){}   /* タスク221: 賢者の広間は背景を少し縮める(window.css) */
  if(!cf||ARTFAIL[id]){artShow(0);return false}
+ var pv=cf.pairV&&S&&cf.pairV[S.vid];if(pv)cf=Object.assign({},cf,pv);   /* 場面ごとのふたりの立ち位置(pairV) */
  var room=cf.mode==='room',m=cf.mode,bg=artImg(cf.bg),im={};
  var cast=cf.cast||(cf.big2?'room':m),big=room||cast==='room';   /* タスク138: cast='room' = 背景はワイドのまま、ふたりだけ室内の大きさの絵(room-*) */
  var names=['king-idle','lulu-idle','king-walk-a','king-walk-b','lulu-walk-a','lulu-walk-b','lulu-walk-c'],ok=artOKimg(bg);
