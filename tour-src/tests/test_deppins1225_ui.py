@@ -6,15 +6,16 @@
 import os
 _H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_depclock1225_ui.py')
 _s = open(_H, encoding='utf-8').read(); exec(compile(_s[:_s.index('\nwith sync_playwright() as pw:') + 1], _H, 'exec'))
-MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('map').getBoundingClientRect(),keep=st.pos,out={start:keep,pos:{},wait:''};
+MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('map').getBoundingClientRect(),keep=st.pos,out={start:keep,pos:{},wait:'',n:S.length,own:1e9};
  function who(el){for(var i=0;i<S.length;i++)if(S[i].g.contains(el)||S[i].lg.contains(el))return i;return -1}
  function inr(b,x,y){return x>b.left&&x<b.right&&y>b.top&&y<b.bottom}
  function shape(im){var b=im.getBoundingClientRect(),w=b.width*.14;return {left:b.left+w,right:b.right-w,top:b.top,bottom:b.bottom}}
  S.map(function(s){return s.id}).forEach(function(id){
-  st.pos=id;st.lpos=-2;O.render(true);var P=[shape(st.king.im),shape(st.lulu.im)],r={hid:[],ppl:[]};
+  st.pos=id;st.lpos=-2;O.render(true);S=st.spots;var P=[shape(st.king.im),shape(st.lulu.im)],r={hid:[],ppl:[]},own=0;
   S.forEach(function(s,i){var d=s.disc.getBoundingClientRect(),cx=(d.left+d.right)/2,cy=(d.top+d.bottom)/2,R=d.width/2,n=0,h=0,p=0;
-   for(var a=-3;a<=3;a++)for(var b=-3;b<=3;b++){if(a*a+b*b>10)continue;n++;var x=cx+a*R/3.4,y=cy+b*R/3.4,e=document.elementFromPoint(x,y),w=e?who(e):-1;if(w>=0&&w!==i)h++;if(P.some(function(q){return inr(q,x,y)}))p++}
+   for(var a=-3;a<=3;a++)for(var b=-3;b<=3;b++){if(a*a+b*b>10)continue;n++;var x=cx+a*R/3.4,y=cy+b*R/3.4,e=document.elementFromPoint(x,y),w=e?who(e):-1;if(w>=0&&w!==i)h++;if(w===i)own++;if(P.some(function(q){return inr(q,x,y)}))p++}
    if(h*2>=n)r.hid.push(s.id);if(p*2>=n)r.ppl.push(s.id)});
+  out.own=Math.min(out.own,own);
   var w=S.filter(function(s){return s.g.getAttribute('data-k3')==='wait'})[0];
   if(w){out.wait=w.id;var c=w.g.querySelector('.om-wait').getBoundingClientRect(),pl=w.plate.getBoundingClientRect(),bad=0;
    S.forEach(function(s){if(s===w)return;[[c,s.plate,'時計'],[pl,s.plate,'札'],[pl,s.disc,'丸']].forEach(function(q){var b=q[1].getBoundingClientRect(),x=Math.min(q[0].right,b.right)-Math.max(q[0].left,b.left),y=Math.min(q[0].bottom,b.bottom)-Math.max(q[0].top,b.top);if(x>2&&y>2)(r.hit=r.hit||[]).push([q[2],s.id,Math.round(x),Math.round(y)])})});
@@ -36,6 +37,7 @@ with sync_playwright() as pw:
                 d = [('札', x) for x in b['pos'][p]['hid'] if x not in a['pos'][p]['hid']] + [('2人', x) for x in b['pos'][p]['ppl'] if x not in a['pos'][p]['ppl'] and x not in a['pos'][p]['hid']]
                 if d: new[p] = d
             chk(t + '(0) 前は時計なし・後は時計あり・立つ場所は%d通り' % len(ps), not a['wait'] and bool(b['wait']) and len(ps) == len(b['pos']), (a['wait'], b['wait']))
+            chk(t + '(0) 丸を本当に測れている(押すとその場所に当たる点が、丸の点の半分より多い)', min(a['own'], b['own']) > a['n'] * 37 * .5, (a['own'], b['own'], a['n'] * 37))
             chk(t + '(1) 新しく隠れた丸 0', not new, new)
             h0 = {p: r for p, r in ((p, b['pos'][p]) for p in ps) if r.get('hit') or not r.get('inside')}
             here = h0.get(b['start'])
