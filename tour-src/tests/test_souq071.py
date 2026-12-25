@@ -95,13 +95,12 @@ with sync_playwright() as pw:
         chk('C1 %s: 実画が出ている(sceneA 表示・読み込み失敗なし・結び=%s)' % (vid, aid), cur['vid'] == vid and cur['id'] == aid and not cur['hid'] and not cur['fail'], cur)
         # 背景の画素一致(足もとより下・人物も strip も無い帯)
         bot = (0, 900, 1536, 960) if aid == 'dalley' else (0, 880, 1536, 960)
-        if vid == 'doh_city_t2': bot = (0, 930, 1536, 960)   # 2026-12-25 pairV: ふたりの足もと916の影より下
         s0 = snap(pg); ref = np.array(bgI).astype(int)
         m = match(s0[bot[1]:bot[3], bot[0]:bot[2]], ref[bot[1]:bot[3], bot[0]:bot[2]])
         chk('C2 %s: 背景が素材と画素一致(下の帯 %s)' % (vid, str(bot)), m >= .999, round(m, 4))
         # D 人物: ルルの箱(足もと中心 ±45・高さ110)が背景のままか。キングの箱
         B = 856 if aid == 'dalley' else 836; lx = 656 if aid == 'dalley' else 620; kx = 816 if aid == 'dalley' else 780
-        if vid == 'doh_city_t2': lx, kx, B = 480, 640, 916   # 2026-12-25 pairV: ベンチの人の近くの手前に立つ
+        if vid == 'doh_city_t2': lx, kx = 480, 640   # 2026-12-25 pairV: ベンチの人の近くに立つ(足もとの線は同じ)
         if vid == 'doh_city_t3': kx = 680   # 2026-12-25 pairV: ルルがいないので相手の近くへ
         lb = (lx - 40, B - 100, lx + 40, B - 6); kb = (kx - 40, B - 100, kx + 40, B - 6)
         lm = match(s0[lb[1]:lb[3], lb[0]:lb[2]], ref[lb[1]:lb[3], lb[0]:lb[2]]); km = match(s0[kb[1]:kb[3], kb[0]:kb[2]], ref[kb[1]:kb[3], kb[0]:kb[2]])
