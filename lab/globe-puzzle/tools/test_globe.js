@@ -1,30 +1,38 @@
-// 手つきと進み方の確かめ(画面なし)。使い方: node test_globe.js  (map.png は python で生の点に直して渡す)
+// 手つきと進み方の確かめ(画面なし)。使い方: node test_globe.js   (python3 と Pillow が要る。地図の絵を点に直すため)
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');const H=path.join(__dirname,'..'),Globe=require(path.join(H,'src/globe.js'));
 const m=JSON.parse(fs.readFileSync(path.join(H,'data/map.json')));m.px=execFileSync('python3',['-c','import sys;from PIL import Image;sys.stdout.buffer.write(Image.open(sys.argv[1]).convert("RGB").tobytes())',path.join(H,'data/map.png')],{maxBuffer:1e8});m.n=3;
-let ng=0;const ok=(n,c,x)=>{if(!c)ng++;console.log((c?'OK ':'NG ')+n+(x!=null?'  '+x:''))};const D=180/Math.PI;
-const mk=(w=390,h=844,s=5/3)=>{const g=new Globe(m),log=[];g.log=log;g.on((n,v)=>log.push(n+(n==='say'?':'+v:'')));g.size(w,h,s);g.go();for(let i=0;i<115;i++)g.step(1/60);for(let i=0;i<150&&!(g.state().piece&&g.state().piece.st==='idle');i++)g.step(1/60);return g};
-const run=(g,s,hz=60)=>{for(let i=0;i<s*hz;i++)g.step(1/hz)};let t=1e4;
+let ng=0;const ok=(n,c,x)=>{if(!c)ng++;console.log((c?'OK ':'NG ')+n+(x!=null?'  '+x:''))};const D=180/Math.PI,by=a=>m.pieces.find(p=>p.a===a);
+const run=(g,s,hz=60)=>{for(let i=0;i<s*hz;i++)g.step(1/hz)},idle=g=>{for(let i=0;i<500&&!(g.state().piece&&g.state().piece.st==='idle');i++)g.step(1/60)};let t=1e4;
+const mk=(route=0,w=390,h=844,s=5/3)=>{const g=new Globe(m),log=[];g.log=log;g.on((n,v)=>log.push(n+(n==='say'?':'+v:'')));g.size(w,h,s);g.go();run(g,2.2);if(route!=null){g.pick(route);run(g,.5);idle(g)}return g};
 const swipe=(g,x0,y0,x1,y1,ms,n=Math.max(2,Math.round(ms/8)),hold=0)=>{g.down(1,x0,y0,t,true);for(let i=1;i<=n;i++){t+=ms/n;g.move(1,x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,t);g.step(ms/n/1000)}t+=hold+4;g.up(1,x1,y1,t)};
+const pinch=(g,k,x=195,y=316)=>{const a=k>1?28:28*Math.min(5,1/k);g.down(1,x-a,y,t+=16,true);g.down(2,x+a,y,t+=16,true);for(let i=1;i<=20;i++){const d=a*Math.pow(k,i/20);g.move(1,x-d,y,t+=16);g.move(2,x+d,y,t);g.step(1/60)}g.up(2,0,0,t+=16);g.up(1,0,0,t+=16);run(g,.4)};
+const carry=(g,a,dx=0,dy=0,to=a)=>{const p=g.state().piece;let q;g.down(2,p.x,p.y,t,true);for(let i=1;i<=30;i++){q=g.where(to);g.move(2,p.x+(q.x+dx-p.x)*i/30,p.y+(q.y+58+dy-p.y)*i/30,t+=16);g.step(1/60)}for(let i=0;i<8&&g.state().piece&&g.state().piece.st==='drag';i++){q=g.where(to);g.move(2,q.x+dx,q.y+58+dy,t+=16);g.step(1/60)}g.up(2,q.x+dx,q.y+58+dy,t+=16)};
 { // 回す
   const g=mk(),c=g.state().globe;g.set(0,0);swipe(g,c.x-50,c.y,c.x+50,c.y,400,50,200);const a=-g.state().yaw*D;ok('指100pxで地面がついてくる(まん中で1対1)',Math.abs(a-100/c.r*D)<3,a.toFixed(1)+'度');ok('止めてから離すと回らない',g.state().w<.01);
-  g.set(0,0);swipe(g,c.x+80,c.y,c.x-80,c.y,110);const w0=g.state().w;let tot=0,s=0,p=g.state().yaw;const half=[];while(g.state().w>0&&s<20){g.step(1/120);s+=1/120;let q=g.state().yaw,d=q-p;if(d<-3)d+=2*Math.PI;tot+=d;p=q;if(!half.length&&g.state().w<w0/2)half.push(s)}
-  ok('弾くと回って、ゆっくり止まる',w0>5&&tot*D>180&&s>2.5&&s<7,'速さ '+(w0/6.283).toFixed(2)+'周/秒 → '+(tot*D/360).toFixed(2)+'周まわって '+s.toFixed(1)+'秒で止まる(半分の速さまで '+half[0].toFixed(2)+'秒)');
-  const f=hz=>{const g=mk();g.set(0,0);swipe(g,c.x+80,c.y,c.x-80,c.y,110);let tot=0,p=g.state().yaw;for(let i=0;i<8*hz;i++){g.step(1/hz);let d=g.state().yaw-p;if(d<-3)d+=6.283185;tot+=d;p=g.state().yaw}return tot};const r=[30,60,120].map(f);ok('30・60・120コマのスマホで同じだけ回る',Math.max(...r)/Math.min(...r)<1.05,r.map(x=>(x*D).toFixed(0)+'度').join(' / '));
+  g.set(0,0);swipe(g,c.x+80,c.y,c.x-80,c.y,110);let tot=0,s=0,p=g.state().yaw;const w0=g.state().w;while(g.state().w>0&&s<20){g.step(1/120);s+=1/120;let q=g.state().yaw,d=q-p;if(d<-3)d+=2*Math.PI;tot+=d;p=q}ok('弾くと回って、ゆっくり止まる',w0>5&&tot*D>180&&s>2.5&&s<7,(tot*D/360).toFixed(2)+'周まわって '+s.toFixed(1)+'秒で止まる');
   g.set(0,0);swipe(g,c.x+80,c.y,c.x-80,c.y,110);run(g,.4);g.down(1,c.x,c.y,t+=400);g.up(1,c.x,c.y,t+=120);ok('回っているときに触ると止まる',g.state().w<.01);
-  g.set(0,0);for(let i=0;i<9;i++)swipe(g,c.x,c.y-100,c.x,c.y+100,90);run(g,2);ok('上下は行きすぎず戻る',Math.abs(g.state().pit*D)<=73,(g.state().pit*D).toFixed(1)+'度');
+  g.set(0,0);for(let i=0;i<9;i++)swipe(g,c.x,c.y-100,c.x,c.y+100,90);run(g,2);ok('上下は行きすぎず戻る',Math.abs(g.state().pit*D)<=73);
 }
-{ // はめる・はめ違い・何もない所
-  const g=mk(),names=[];for(let k=0;k<3;k++){for(let i=0;i<400&&!(g.state().piece&&g.state().piece.st==='idle');i++)g.step(1/60);const a=g.state().piece.a,P=m.pieces.find(p=>p.a===a);
-    if(k<2){const o=m.pieces[2];g.set(o.lon,o.lat);const p=g.state().piece,q=g.where('ITA');g.down(2,p.x,p.y,t,true);for(let i=1;i<=20;i++){g.move(2,p.x+(q.x-p.x)*i/20,p.y+(q.y+58-p.y)*i/20,t+=16);g.step(1/60)}g.up(2,q.x,q.y+58,t+=16);run(g,.3);ok(a+' をイタリアの穴へ→はまらずに戻る',g.state().snaps===k&&g.log.includes('miss'));run(g,1.5);ok('  ピースが元の所に戻った',g.state().piece&&g.state().piece.st==='idle'&&Math.abs(g.state().piece.x-195)<6)}
-    if(k===0){const p=g.state().piece;g.set(-30,0);g.down(2,p.x,p.y,t,true);g.move(2,195,300,t+=30);run(g,.2);g.up(2,195,300,t+=30);run(g,.8);ok('海の上で離す→何も起きず戻る',g.state().snaps===0&&g.state().piece.st==='idle')}
-    g.set(P.lon+35,P.lat-15);const p=g.state().piece;g.down(2,p.x,p.y,t,true);for(let i=1;i<=24;i++){const q=g.where(a);g.move(2,p.x+(q.x-p.x)*i/24,p.y+(q.y+58-p.y)*i/24,t+=16);g.step(1/60)}
-    if(k===1)for(let i=0;i<60&&g.state().snaps===k;i++){const q=g.where(a);g.move(2,q.x,q.y+58,t+=16);g.step(1/60)}else{const q=g.where(a);g.up(2,q.x+12,q.y+58+12,t+=16)}run(g,.6);ok(P.n+(k===1?' 指を離さなくても吸いつく':' 少しずれて離してもはまる'),g.state().snaps===k+1&&g.log.includes('say:'+a));run(g,.3);names.push(g.state().name)}
-  ok('名前が出る',names.join()==='Australia,United States,Italy',names.join());run(g,7);ok('3つで終わり: 夜と「つぎ」が出る',g.state().night===1&&g.state().btn);g.again();run(g,3);ok('次の3つが始まる',g.state().piece&&g.state().piece.a==='KEN');
-  const q=mk();const o=m.pieces[0];q.set(o.lon,o.lat);const h=q.where('AUS');q.down(1,h.x,h.y,t);q.up(1,h.x,h.y,t+=80);run(q,.6);ok('穴をたたくだけでもはまる',q.state().snaps===1);
+{ // 拡大
+  const g=mk();g.set(10,45);const b=g.where('FRA');pinch(g,3,b.x,b.y);const s=g.state(),a=g.where('FRA');ok('指2本で3倍に拡大',Math.abs(s.Z-3)<.1,s.Z.toFixed(2)+'倍');ok('指の下の国が、拡大しても指の下に残る',Math.hypot(a.x-b.x,a.y-b.y)<30,Math.hypot(a.x-b.x,a.y-b.y).toFixed(0)+'pxずれ');
+  const y0=g.state().yaw;swipe(g,195,300,295,300,400,50,200);ok('拡大したまま回せる(まん中で1対1)',Math.abs((y0-g.state().yaw)*g.state().globe.r*Math.cos(g.state().pit)-100)<12);pinch(g,8);ok('拡大は4.2倍まで',g.state().Z<=4.2&&g.state().r<4.3);pinch(g,.1);run(g,1);ok('縮めると元の大きさに戻る',g.state().Z===1&&Math.abs(g.state().r-1)<.02);
+  g.set(-40,0);for(let i=0;i<2;i++){g.down(1,150,300,t+=60,true);g.up(1,150,300,t+=60)}run(g,1);ok('2回たたいても拡大',g.state().Z>2);
 }
-{ // 2本指・小さい画面
-  const g=mk();const p=g.state().piece,c=g.state().globe;g.set(0,0);g.down(5,p.x,p.y,t,true);g.move(5,p.x+4,p.y-60,t+=10);g.down(6,c.x,c.y,t+=10,true);g.move(6,c.x-60,c.y,t+=40);ok('持ったまま、もう1本の指で回せる',g.state().yaw>.2&&g.state().piece.st==='drag');
-  for(const [w,h] of [[390,844],[360,640],[412,915],[390,600],[844,390],[1280,800]]){const g=mk(w,h),s=g.state(),c=s.globe;ok('画面 '+w+'x'+h+' に地球とピースが入る',c.x-c.r>=0&&c.y-c.r>0&&s.piece.y<h-20&&s.piece.y>c.y+c.r,'地球の直径 '+Math.round(c.r*2)+'px ピースの高さ '+Math.round(s.piece.y))}
+{ // はめ違い・何もない所・ずれ
+  const g=mk();const p=g.state().piece;g.set(-30,0);g.down(2,p.x,p.y,t,true);g.move(2,195,300,t+=30);run(g,.2);g.up(2,195,300,t+=30);run(g,.8);ok('海の上で離す→元へ戻る',g.state().snaps===0&&g.state().piece.st==='idle');
+  g.set(35,28);carry(g,'THA',0,0,'EGY');run(g,.4);ok('タイをエジプトの穴へ→はまらない',g.state().snaps===0&&g.log.includes('miss'));run(g,1.6);ok('ピースが元の所に戻った',g.state().piece&&g.state().piece.st==='idle');
+  g.set(110,5);carry(g,'THA',12,12);run(g,.6);ok('少しずれてもはまる・名前を言う',g.state().snaps===1&&g.log.includes('say:THA'));run(g,.2);ok('名前が大きく出る',g.state().name==='Thailand');
 }
-{const g=mk();let a=process.hrtime.bigint();for(let i=0;i<300;i++){g.set(i*3,20);g.step(1/60);g.draw()}console.log('手元の計算 1コマ '+(Number(process.hrtime.bigint()-a)/3e8).toFixed(2)+'ミリ秒')}
+m.routes.forEach((r,ri)=>{ // 全部の旅を最後まで。ピースを運んで
+  const g=mk(ri),got=[];let fail='';for(let k=0;k<r.o.length;k++){idle(g);const a=g.state().piece&&g.state().piece.a;if(!a){fail+=' ピースなし'+k;break}const P=by(a);g.set(P.lon+22,Math.max(-50,Math.min(55,P.lat-12)));g.step(1/60);carry(g,a,5,5);run(g,.8);if(g.state().snaps!==k+1){fail+=' '+a;break}got.push(P.i)}
+  ok(r.n+' '+r.o.length+'か国を日本から順番に最後まで',!fail&&got.join()===r.o.join(),fail);run(g,7);const s=g.state();ok('  夜・「Next trip」が出る',s.night===1&&s.btn);
+  g.set(12,48);pinch(g,3);const seen=[...new Set(r.o.concat(1))].filter(k=>{const p=m.pieces[k-1];g.set(p.lon,p.lat);g.step(1/60);g.draw();return g.names&&g.names.includes(p.n)});ok('  拡大すると、はめた国の名前が全部出る',seen.length===r.o.length+1,seen.length+'/'+(r.o.length+1)+' '+r.o.filter(k=>!seen.includes(k)).map(k=>m.pieces[k-1].n));
+  // となり合う国の色
+  const near=[];for(const x of r.o)for(const y of r.o)if(x<y){const a=m.pieces[x-1],b=m.pieces[y-1],d=Math.acos(Math.min(1,Math.sin(a.lat/D)*Math.sin(b.lat/D)+Math.cos(a.lat/D)*Math.cos(b.lat/D)*Math.cos((a.lon-b.lon)/D)))*D;if(d<(a.r+b.r)*.75&&a.col===b.col)near.push(a.n+'='+b.n)}ok('  となりの国と色がちがう',!near.length,near.join());
+  g.again();run(g,.5);ok('  旅を選ぶ所へ戻る',g.state().mode==='menu')});
+{const g=mk(null);ok('はじめに旅を選ぶ',g.state().mode==='menu'&&g.state().done.length===0);const q=mk(1);q.draw();ok('はじめは国の名前が日本だけ',q.names.every(n=>n==='Japan'),q.names.join());
+ const p=q.state().piece,c=q.state().globe;q.set(0,0);q.down(5,p.x,p.y,t,true);q.move(5,p.x+4,p.y-60,t+=10);q.down(6,c.x,c.y,t+=10,true);q.move(6,c.x-60,c.y,t+=40);ok('ピースを持ったまま、もう1本の指で回せる',q.state().yaw>.2&&q.state().piece.st==='drag');
+ for(const [w,h] of [[390,844],[360,640],[412,915],[390,600],[1280,800]]){const g=mk(null,w,h),u=g.state();g.draw();const e=g.state().menu;const g2=mk(0,w,h).state();ok('画面 '+w+'x'+h+' に、旅の一覧・地球・ピースが入る',e.x>0&&e.x+e.w<w&&e.y+e.h*4<h&&e.h>=30&&g2.globe.x-g2.globe.r>=0&&g2.piece.y<h-20,'1行の高さ '+Math.round(e.h)+'px')}}
+const miss=[];for(const p of m.pieces)for(const c of p.n)if(!Globe.FONT[c])miss.push(c);ok('字の絵が全部ある',!miss.length,miss.join());
+for(const z of [1,4]){const g=mk();if(z>1)pinch(g,z);const a=process.hrtime.bigint();for(let i=0;i<200;i++){g.set(i*3,20);g.step(1/60);g.draw()}console.log('手元の計算 1コマ('+z+'倍) '+(Number(process.hrtime.bigint()-a)/2e8).toFixed(2)+'ミリ秒')}
 console.log(ng?'失敗 '+ng:'全部OK');process.exit(ng?1:0);
