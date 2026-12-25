@@ -8,18 +8,20 @@ concurrency:
   group: crystal-quick
   cancel-in-progress: true
 jobs:
-  relay:
+  look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ['41', '38']
+        n: [1, 2]
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: |
-          # 中継の入口の返事だけを見る(各1回)。/token の中身は、出さない・残さない
-          U=https://kanpe-speech-relay.jungood1219.workers.dev; O='Origin: https://kingtheq.github.io'
-          say() { echo "CHECK $1"; }
-          say "token $(curl -s -m 20 -o /dev/null -w '%{http_code}' -H "$O" $U/token)"
-          say "crystal-wrong $(printf 'chigau\nAAAA' | curl -s -m 20 -w ' %{http_code}' -H "$O" -H 'Content-Type: text/plain' --data-binary @- $U/crystal)"
-          say "crystal-other-site $(printf 'chigau\nAAAA' | curl -s -m 20 -w ' %{http_code}' -H 'Origin: https://example.com' --data-binary @- $U/crystal)"
-          say "crystal-get $(curl -s -m 20 -w ' %{http_code}' -H "$O" $U/crystal)"
-          say "report-empty $(curl -s -m 20 -w ' %{http_code}' -H "$O" -H 'Content-Type: application/json' --data-binary '{}' $U/report)"
-          say "letter-empty $(curl -s -m 20 -w ' %{http_code}' -H "$O" -H 'Content-Type: application/json' --data-binary '{}' $U/letter)"
-          say "chat $(curl -s -m 25 -w ' %{http_code}' -H "$O" -H 'Content-Type: application/json' --data-binary '{"city":"Rome","messages":[{"role":"user","content":"I like coffee."}]}' $U/chat)"
+          python3 -m pip install --quiet --break-system-packages playwright
+          python3 -m playwright install --with-deps --only-shell chromium >/dev/null
+          which ffmpeg >/dev/null || sudo apt-get install -y --no-install-recommends ffmpeg >/dev/null
+      - run: python3 fx/exp.py ${{ matrix.v }}
