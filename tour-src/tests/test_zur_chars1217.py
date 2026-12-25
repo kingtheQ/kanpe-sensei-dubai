@@ -7,7 +7,7 @@
      人物の塊は1つ(机・棚・券売機などが別の塊で残っていない)で、横幅÷高さが 0.8 以下(机・カウンター・地面が残っていない)
  (2) 対応: 19人のファイル名と話者IDが 1対1(art.js の npcS が n1217h…を指す。話者IDは zur_vol_data.py の場面に実在)。声の性別は絵の性別と一致(speaker_gender)
  (3) 画面(ヘッドレス・430×900): 19場面で、その人物の絵が描かれる・縮尺 1.00±0.05(拡大縮小を重ねない=ぼかさない。立つ相手)・足もとが床の線(キングの足もと、またはタスク254の60px奥 ±10px)・
-     頭の大きさがキングの頭の0.9〜1.25倍・カウンター越しの係員(clerk)は頭が 118px(小さい背景はキングの頭の1.08倍)±4・読み込み失敗なし・JS エラーなし・#sceneA は pixelated
+     頭の大きさがキングの頭の0.9〜1.25倍・カウンター越しの係員(clerk)は頭がキングの頭の0.9〜1.1倍・読み込み失敗なし・JS エラーなし・#sceneA は pixelated
 実機(スマホ)の見え方は確認できない(未確認)。"""
 import os, re, sys
 sys.dont_write_bytecode = True
@@ -92,8 +92,8 @@ with sync_playwright() as pw:
         mf = re.search(r"'%s':\{f:([0-9.]+)" % re.escape(info['bg'] or ''), art); f = float(mf.group(1)) if mf else 1.0
         khd = 140.5 * f; im0 = Image.open(os.path.join(NPC, nm))
         if key in CLERK:   # カウンター・売り台の向こう(clerk)。カウンターの縁で切るので高さは測れない=幅で縮尺を測る。頭 = 頭px × 縮尺 = 118px(小さい背景はキングの頭の1.08倍)
-            zw = (max(b[0] + b[2] for b in N) - min(b[0] for b in N)) / im0.width; hd = P.HEAD[key] * zw; want = 140.0 if vid == 'zur_bahnhofstrasse_choc' else min(118.0, 1.08 * khd)   # 2026-12-23 平面の背景(店員はカウンターのすぐ後ろ)=キングの頭と同じ140px
-            chk('%s: カウンター越しの係員の頭 %.0fpx(%.0f±4。幅の縮尺 %.3f)' % (vid, hd, want, zw), abs(hd - want) <= 4, hd)
+            zw = (max(b[0] + b[2] for b in N) - min(b[0] for b in N)) / im0.width; hd = P.HEAD[key] * zw; want = khd   # 2026-12-23 平面の背景(店員はカウンターのすぐ後ろ)=キングの頭と同じ140px
+            chk('%s: カウンター越しの係員の頭 %.0fpx(キングの頭 %.0fpx の 0.9〜1.1 倍。幅の縮尺 %.3f)' % (vid, hd, want, zw), .89 <= hd / want <= 1.11, hd)   # 2026-12-25 キング「話し相手の頭はキングの0.9〜1.1倍」
             chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))
             continue
         top = min(b[1] for b in N); bot = max(b[1] + b[3] for b in N)   # ゆれ(帯に分けて描く)の全部の和=人物の絵の四角
