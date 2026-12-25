@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """real.html(本物の声)を実ブラウザで通す。マイクは作り物の音(合成の日本語)、中継は本物のコード＋作り物のAI。外の中継へは何も送らない。
  使い方: python3 test_real.py <worker.mjs> <日本語のwav>。TTS=real なら、声を作る部品は本物(約146MBを読みこむ)。"""
-import sys, os, time, json, math, base64, threading, functools, http.server, subprocess, urllib.request
+import atexit, sys, os, time, json, math, base64, threading, functools, http.server, subprocess, urllib.request
 sys.argv, A = [sys.argv[0], '/tmp/crystal-shots'], sys.argv[1:]; os.environ['PART'] = ''
 from playwright.sync_api import sync_playwright
 L = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.path.dirname(os.path.dirname(L)); REAL = os.environ.get('TTS') == 'real'
@@ -14,8 +14,11 @@ def dump(name, b):
 def shot(g, name): dump(name, g.screenshot(type='jpeg', quality=82))
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self):   # Playwright の待ち合わせのためだけに、試験のときの本文へ unsafe-eval を足す(渡すページには無い)
+        if not self.path.endswith('/real.html'): return super().do_GET()
+        b = open(os.path.join(L, 'real.html'), encoding='utf-8').read().replace("'unsafe-inline'; worker-src", "'unsafe-inline' 'unsafe-eval'; worker-src").encode(); self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.end_headers(); self.wfile.write(b)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start(); O = 'http://127.0.0.1:%d' % srv.server_port
-MP = 8799; mock = subprocess.Popen(['node', '--no-warnings', os.path.join(L, 'relay', 'mock_server.mjs'), A[0], str(MP), O]); time.sleep(1.2); mode = lambda m: int(urllib.request.urlopen('http://127.0.0.1:%d/mode/%s' % (MP, m)).read())
+MP = 8799; mock = subprocess.Popen(['node', '--no-warnings', os.path.join(L, 'relay', 'mock_server.mjs'), A[0], str(MP), O]); atexit.register(mock.kill); time.sleep(1.2); mode = lambda m: int(urllib.request.urlopen('http://127.0.0.1:%d/mode/%s' % (MP, m)).read())
 RELAY = next(l.strip() for l in open(os.path.join(ROOT, 'tour-src', 'relay-url.txt'), encoding='utf-8') if l.startswith('https://')).rstrip('/')
 FAKE = """export class PocketTTS{constructor(){this.sampleRate=24000}async load(f){for(let i=1;i<=10;i++){await new Promise(r=>setTimeout(r,window.__slow||60));f({label:'a',loaded:i*14.6e6,total:146e6})}}async cloneVoice(a,o){window.__ref=[a.length,o.inputSampleRate];await new Promise(r=>setTimeout(r,300));return 'v'}
 async generate(t,o){const s=t.split(' ').length*.36+.4,n=Math.ceil(s/.5);for(let i=0;i<n;i++){if(window.__boom)throw new Error('memory');await new Promise(r=>setTimeout(r,500*(window.__rtf||.8)));const x=new Float32Array(12000);for(let k=0;k<12000;k++)x[k]=.2*Math.sin((i*12000+k)*.05)*(.5+.5*Math.sin((i*12000+k)*.002));o.onChunk(x)}return{audioDuration:s}}destroy(){}}"""

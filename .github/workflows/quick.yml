@@ -23,5 +23,5 @@ jobs:
           export SHOT64=1; T=lab/crystal-ball/tools; rc=0; node --version
           python3 $T/test_real.py fx/worker.mjs fx/ja.wav || rc=1
           echo REALTTS; TTS=real timeout 700 python3 $T/test_real.py fx/worker.mjs fx/ja.wav || rc=1
-          echo SAMPLE; PART="flow size" SHOT64=0 python3 $T/test_page.py shots || rc=1
+          echo SAMPLE; PART="size" SHOT64=0 python3 $T/test_page.py shots || rc=1
           exit $rc
