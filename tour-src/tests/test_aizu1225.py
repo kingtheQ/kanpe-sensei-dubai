@@ -2,7 +2,7 @@
 """2026-12-25 キング: 24時間ルールの説明のあと、黄色いチケットが下へ広がって、ちびルルと日本語の合いの手(文字だけ)が出る。
 (1) 14都市: 都市名・いまの時刻・出発できる時刻が記録の値から出る／チケットの上の端と大きい時刻が動かない／タップで段だけ閉じる(幅390px)
 (2) 出発できる時刻を過ぎていたら「もう次の国へ行けるよ」(ニューヨークの次は同じ国なので「町」)
-(3) 時刻の言い方(夜中・朝・お昼・夕方・夜)  (4) 同じ日の短い繰り返しには出さない
+(3) 時刻の言い方(夜中・朝・お昼・夕方・夜)  (4) 一度断られたあとに押すと、スタッフなしのチケットだけになり、合いの手はそこにも付く(2026-12-25。test_depclock1225_ui.py)
 使い方: python3 tour-src/tests/test_aizu1225.py  (写真を残すときは AIZU_SHOTS=フォルダ)"""
 import os, sys, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,8 +50,9 @@ with sync_playwright() as pw:
             for _ in range(3):
                 if ov(q): tap(q)
             q.evaluate("()=>document.querySelectorAll('[class*=w242],.sr-ov').forEach(function(e){e.remove()})")
-            dep(q); q.wait_for_timeout(3500)
-            chk('同じ日の繰り返し(短い版)には合いの手を出さない', q.evaluate("()=>!document.querySelector('.sr-aizu')"))
+            q.evaluate("()=>{var w=document.getElementById('wait242');if(w)w.remove()}")
+            dep(q); q.wait_for_timeout(1500)
+            chk('2回目からはチケットと合いの手だけ(スタッフなし)', q.evaluate("()=>!!document.querySelector('.sr-aizu.on')&&!document.querySelector('.sr-staff')"))
         q.close()
     br.close()
 chk('ページのエラーなし', not ERR, ERR[:3])
