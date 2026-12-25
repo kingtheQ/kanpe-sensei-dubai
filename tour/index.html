@@ -15042,7 +15042,8 @@ var OM198=(function(){
     ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],
     ['RD',x+R*.55+gap,y+R*.35,.7,.7],['LD',x-R*.55-gap-w,y+R*.35,-.7,.7],['RU',x+R*.55+gap,y-R*.35-h,.7,-.7],['LU',x-R*.55-gap-w,y-R*.35-h,-.7,-.7],
     ['R',x+R+gap,y-h*.95,1,0],['R',x+R+gap,y-h*.05,1,0],['L',x-R-gap-w,y-h*.95,-1,0],['L',x-R-gap-w,y-h*.05,-1,0]];
-   var c8=c.slice(0,8);[1].concat(sb?[2,3,4,5.5]:B0?[2]:[]).forEach(function(m){c=c.concat(c8.map(function(q){return [q[0],q[1]+q[3]*far*m,q[2]+q[4]*far*.8*m,q[3],q[4],m]}))});   /* 1225: 時刻つきの札(2段で大きい)は、もっと離れた所まで空きを探す。線でつなぐ */
+   var c8=c.slice(0,8);[1].concat(sb?[.5,1.5,2,2.5,3,4,5.5]:B0?[2]:[]).forEach(function(m){c=c.concat(c8.map(function(q){return [q[0],q[1]+q[3]*far*m,q[2]+q[4]*far*.8*m,q[3],q[4],m]}))});   /* 1225: 時刻つきの札(2段で大きい)は、もっと離れた所まで空きを探す。線でつなぐ */
+   if(sb)[y-R-h-8*k,y-R*2-h-8*k,y+R+3*k,y+R*2+3*k].forEach(function(yy){c.push(['R',edge[2]-w,yy,1,0,1],['L',edge[0],yy,-1,0,1],['T',x-w*.25,yy,0,-1,1],['T',x-w*.75,yy,0,-1,1])});   /* 1225: 画面の端に寄せて、自分の丸の上下へ逃がす所 */
    cands.push(c.map(function(q,ci){
     if(sb)q[1]=Math.max(edge[0],Math.min(edge[2]-w,q[1]));   /* 1225: 時刻つきの札は、画面の横にはみ出さない所へ寄せる(自分の丸も隠さない) */
     var bb=[q[1],q[2],q[1]+w,q[2]+h],sc=(ci%8)*8*k2+(ci>=8&&ci<12?60*k2:0)+(q[5]?500*q[5]*k2:0),wt=sb?5:1;
