@@ -73,7 +73,14 @@ var OM198=(function(){
       鍵マーク = これから開く場所(絵はそのままの色。灰色・半透明にしない) / グレー・半透明(鍵マークなし) = 終わって、もう入れない場所 / ふつう = いま入れる場所
     グレーにするのは、済んだ手続き(procFin)と、もう二度と開かない場所(TRIP.gone1224: もう出た都市・出発の日に戻れない街)。店・案内・乗り場は済んでも何回でも入れる(2026-12-23 キング判断)ので、ふつうのまま */
  function gone(i){try{return !chk()&&typeof TRIP!=='undefined'&&!!TRIP.gone1224&&TRIP.gone1224(st.spots[i].id)}catch(e){return false}}
- function kind3(i,lock){return procFin(i)||(lock&&gone(i))?'fin':lock?'lock':'open'}
+ /* 2026-12-25(キング): 24時間ルールで一度断られた後の、出発カウンター。出発できる時刻まで光を消し、時計の印と「12:42 PMから」を出す('wait')。記録と時刻は trip.js の depClock。
+    時計が付くのは1か所だけ=鍵の開いている最初の出発の場所。順番でまだ開いていない出発の場所は、今までどおり鍵だけ(時計も時刻も付けない)。街の必須が残っていて出発が全部鍵なら、どこにも付かない */
+ function depInfo(){try{return chk()||typeof TRIP==='undefined'||!TRIP.depClock?null:TRIP.depClock()}catch(e){return null}}
+ function depSpot(){
+  var one=-1;for(var i=0;i<st.spots.length;i++){var s=st.spots[i];if(s.m!=='dep'||lockedIn(s.id,s.m)||procFin(i))continue;if(!isDone(i))return i;if(one<0)one=i}
+  return one}
+ function waitSpot(){var d=depInfo();return d&&d.wait?depSpot():-1}
+ function kind3(i,lock){return procFin(i)||(lock&&gone(i))?'fin':lock?'lock':i===st.wi?'wait':'open'}
  function states(){
   var out=[],cur=-1;
   st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
@@ -82,7 +89,8 @@ var OM198=(function(){
      ただし行ける場所がそこしかないとき(最初のスポットに立っているときなど)は、そこを光らせる */
   var pi=st.pos?idx(st.pos):-1,glow=[],other=false,sl=story217(out);
   /* 217: 鍵が働かないとき(チェックモード・券を買う前)も、光る場所は旅と同じ順番(到着の手続き→街→出発)にする。押せば入れるのは今までどおり */
-  function can(a,i){return !a.done&&!a.lock&&!(sl&&sl(i))}
+  st.wi=waitSpot();if(st.wi>=0)out[st.wi].wait=true;   /* 1225: 断られた後の出発カウンターは、時刻まで光らせない */
+  function can(a,i){return !a.done&&!a.lock&&!a.wait&&!(sl&&sl(i))}
   out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
   out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
   var pn=proc224(out);if(pn>=0)glow=[pn];   /* 224: 到着・出発の手続き中は、次に進む手続きのスポットだけが光る(2人が立っていても。寄り道・スクールは光らない) */
@@ -107,7 +115,7 @@ var OM198=(function(){
     city[i]=c||'';if(c&&cs.indexOf(c)<0)cs.push(c)}
    function pi2(j){var s=st.spots[j],L=MODES[s.m]&&MODES[s.m].p;if(!L)return j;for(var q=0;q<L.length;q++)if(L[q].id===s.id)return q;return j}
    function ahead(j,i){var a=st.spots[j],b=st.spots[i];return a.m===b.m?pi2(j)<pi2(i):j<i}
-   function nx(K,c){var b=-1;for(var j=0;j<n;j++)if(kind[j]===K&&city[j]===c&&!out[j].done&&!out[j].lock&&(b<0||ahead(j,b)))b=j;return b}
+   function nx(K,c){var b=-1;for(var j=0;j<n;j++)if(kind[j]===K&&city[j]===c&&!out[j].done&&!out[j].lock&&!out[j].wait&&(b<0||ahead(j,b)))b=j;return b}
    function any(K,c,f){for(var j=0;j<n;j++)if(kind[j]===K&&city[j]===c&&(!f||f(j)))return true;return false}
    for(var x=0;x<cs.length;x++){var c=cs[x],q=nx('arr',c);if(q>=0)return q;
     if(any('dep',c,function(j){return out[j].done})||!(any('arr',c)||any('town',c))){q=nx('dep',c);if(q>=0)return q}
@@ -151,6 +159,7 @@ var OM198=(function(){
   boat:['......k.......','.....kWk......','....kWWk......','...kWWWk......','..kWWWWk......','kkkkkkkkkkkkkk','.knnnnnnnnnnk.','..kkkkkkkkkk..']};
  var CLOUD=['....wwww.......','..wwwwwwww.www.','.wwwwwwwwwwwwww','wwwwwwwwwwwwwww','.wwwwwwwwwwwww.'];
  var LOCK=['.kkk.','k...k','k...k','kkkkk','kyyyk','kykyk','kkkkk'];
+ var CLOCK=['..kkk..','.kWWWk.','kWWkWWk','kWWkkWk','kWWWWWk','.kWWWk.','..kkk..'];   /* 1225: 時計の印(鍵と同じ場所・同じ描き方) */
  function pix(g,rows,ox,oy,s){
   var h=rows.length,w=rows[0].length;
   for(var y=0;y<h;y++){var row=rows[y];for(var x=0;x<w;x++){var c=row.charAt(x);if(c==='.'||!PAL[c])continue;
@@ -306,9 +315,11 @@ var OM198=(function(){
    s.disc=E('circle',{cx:s.X,cy:s.Y,r:R,'class':'om-disc','stroke-width':(2.6*k).toFixed(1)},g);
    var ic=E('text',{x:s.X,y:s.Y,'class':'om-ico','font-size':(R*1.02).toFixed(1),'text-anchor':'middle','dominant-baseline':'central'},g);ic.textContent=s.p.ico||'•';s.ic=ic;
    s.lockG=E('g',{'class':'om-lock'},g);pix(s.lockG,LOCK,s.X+R*.45,s.Y-R*1.15,1.9*k);
+   s.waitG=E('g',{'class':'om-wait'},g);pix(s.waitG,CLOCK,s.X+R*.3,s.Y-R*1.3,2.3*k);
    /* 名前札は別の層(スポットの g の大きさ=丸だけ。押す所の中心が丸になる)。札を押してもそのスポット */
    var lg=E('g',{'class':'om-lbl','data-for':s.id},gLb);s.lead=E('line',{'class':'om-lead','stroke-width':(1.6*k).toFixed(1)},lg);s.lead.style.display='none';s.plate=E('rect',{'class':'om-plate',rx:2*k,'stroke-width':(1.6*k).toFixed(1)},lg);
    s.t=E('text',{'class':'om-txt','font-size':(PX.f*k).toFixed(1),'stroke-width':(3*k).toFixed(1)},lg);s.t.textContent=s.p.name;s.lg=lg;
+   s.sub='';s.subR=E('rect',{'class':'om-subr',rx:2*k},lg);s.subT=E('text',{'class':'om-subt','font-size':(PX.f*.9*k).toFixed(1),'text-anchor':'middle','dominant-baseline':'central'},lg);s.subR.style.display=s.subT.style.display='none';   /* 1225: 札の2段目(出発できる時刻) */
    g.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
    lg.addEventListener('click',function(ev){ev.stopPropagation();onNode(s.id)});
    if(typeof g.click!=='function')g.click=function(){onNode(s.id)};   /* SVG の要素には click() がないので足す(今までのボタンと同じに押せる) */
@@ -326,15 +337,16 @@ var OM198=(function(){
  function placeAll(extra){
   /* 札の置き場所。候補=右・左・下・上・斜め(＋右左は少し上下にずらす)と、それぞれ少し離した所(細い線でマーカーとつなぐ)。
      重なり(札どうし・札と丸・2人の箱・画面の外・天気のチップ)の少ない所を、3回見直して選ぶ。extra=キングとルルの箱 */
-  var k=st.k,R=st.R,v=st.vb,pad=PX.pad*k,h=PX.lh*k,gap=PX.gap*k+R*.28,boxes=[],ring=R+6*k,n=st.spots.length,k2=k*k;
+  var k=st.k,R=st.R,v=st.vb,pad=PX.pad*k,h1=PX.lh*k,gap=PX.gap*k+R*.28,boxes=[],ring=R+6*k,n=st.spots.length,k2=k*k;
   st.spots.forEach(function(s){boxes.push([s.X-ring,s.Y-ring-6*k,s.X+ring,s.Y+ring])});
   if(extra)boxes.push(extra);
   var edge=[v.x+4*k,v.y+4*k,v.x+v.w-4*k,v.y+v.h-4*k];
   var chip=[v.x+v.w-300*k,v.y,v.x+v.w,v.y+(wait210()?62:42)*k];   /* 右上の天気チップ(210: 時刻の分だけ横に広く。出発できる時刻の2段目があるあいだは縦にも) */
   var far=PX.far*k,cands=[];
   st.spots.forEach(function(s,i){
-   var tw=s.tw;if(!tw){try{tw=s.t.getComputedTextLength()}catch(e){}if(!tw)tw=(s.p.name.length*PX.f*.95)*k;s.tw=tw}
-   var w=tw+pad*2,x=s.X,y=s.Y,c=[
+   var tw=s.tw;if(!tw){try{tw=s.t.getComputedTextLength()}catch(e){}if(!tw)tw=(s.p.name.length*PX.f*.95)*k;
+    if(s.sub){var t2=0;try{t2=s.subT.getComputedTextLength()}catch(e){}s.tw2=(t2||s.sub.length*PX.f*.62*k)+pad*2;tw=Math.max(tw,s.tw2)}s.tw=tw}
+   var h=s.sub?h1*1.92:h1,w=tw+pad*2,x=s.X,y=s.Y,c=[
     ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],
     ['RD',x+R*.55+gap,y+R*.35,.7,.7],['LD',x-R*.55-gap-w,y+R*.35,-.7,.7],['RU',x+R*.55+gap,y-R*.35-h,.7,-.7],['LU',x-R*.55-gap-w,y-R*.35-h,-.7,-.7],
     ['R',x+R+gap,y-h*.95,1,0],['R',x+R+gap,y-h*.05,1,0],['L',x-R-gap-w,y-h*.95,-1,0],['L',x-R-gap-w,y-h*.05,-1,0]];
@@ -345,20 +357,22 @@ var OM198=(function(){
     boxes.forEach(function(o,j){if(j!==i)sc+=ov(bb,o)*(j>=n?30:12)});
     sc+=ov(bb,chip)*8;
     sc+=((bb[2]-bb[0])*(bb[3]-bb[1])-ov(bb,edge))*40;
-    return {b:bb,q:q[0],w:w,far:!!q[5],base:sc}}))});
+    return {b:bb,q:q[0],w:w,h:h,far:!!q[5],base:sc}}))});
   var pick=[];
   function cost(i,c){var sc=c.base;for(var j=0;j<n;j++)if(j!==i&&pick[j])sc+=ov(c.b,pick[j].b)*14;return sc}
   for(var pass=0;pass<3;pass++){
    for(var i=0;i<n;i++){var best=null,bs=0;for(var ci=0;ci<cands[i].length;ci++){var cc=cands[i][ci],sc=cost(i,cc);if(!best||sc<bs){best=cc;bs=sc}}pick[i]=best}}
   var tot=0;for(var i2=0;i2<n;i2++)tot+=Math.max(0,cost(i2,pick[i2]));
-  return {tot:tot,res:pick,h:h,pad:pad}}
+  return {tot:tot,res:pick,h:h1,pad:pad}}
  function layoutLabels(pi){
   var cs=(pi>=0&&st.spots[pi])?standCands(pi).slice(0,9):[null],best=null;
   cs.forEach(function(c){var r=placeAll(c?c.box:null),sc=r.tot+(c?c.sc:0);if(!best||sc<best.sc)best={sc:sc,r:r,c:c}});
   st.stand=best.c?{i:pi,c:best.c}:null;
   var r=best.r;
   st.spots.forEach(function(s,i){var q=r.res[i];s.lb=q.b;s.lside=q.q;
-   s.plate.setAttribute('x',q.b[0].toFixed(1));s.plate.setAttribute('y',q.b[1].toFixed(1));s.plate.setAttribute('width',q.w.toFixed(1));s.plate.setAttribute('height',r.h.toFixed(1));
+   s.plate.setAttribute('x',q.b[0].toFixed(1));s.plate.setAttribute('y',q.b[1].toFixed(1));s.plate.setAttribute('width',q.w.toFixed(1));s.plate.setAttribute('height',q.h.toFixed(1));
+   if(s.sub){var x2=q.b[0]+(q.w-s.tw2)/2,y2=q.b[1]+r.h*.98,h2=r.h*.8;s.subR.setAttribute('x',x2.toFixed(1));s.subR.setAttribute('y',y2.toFixed(1));s.subR.setAttribute('width',s.tw2.toFixed(1));s.subR.setAttribute('height',h2.toFixed(1));
+    s.subT.setAttribute('x',(q.b[0]+q.w/2).toFixed(1));s.subT.setAttribute('y',(y2+h2/2).toFixed(1))}
    s.t.setAttribute('x',(q.b[0]+r.pad).toFixed(1));s.t.setAttribute('y',(q.b[1]+r.h/2).toFixed(1));s.t.setAttribute('dominant-baseline','central');
    /* 少し離して置いた札は、札の近い所からマーカーの縁まで細い線でつなぐ(どの札がどのスポットか分かるように) */
    if(q.far){var cx=Math.max(q.b[0],Math.min(s.X,q.b[2])),cy=Math.max(q.b[1],Math.min(s.Y,q.b[3])),dx=cx-s.X,dy=cy-s.Y,dl=Math.sqrt(dx*dx+dy*dy)||1;
@@ -413,15 +427,41 @@ var OM198=(function(){
  function paint(){
   if(!st.spots.length)return;
   var S=states(),k=st.k,R=st.R;st.cur=S.cur;
+  /* 1225: 出発できる時刻の札。文が変わったら(出た・明日→今日・消えた)、札を置き直す */
+  var dI=depInfo(),dN=false;dw.key=depKey(dI);
+  st.spots.forEach(function(s,i){var u=i===st.wi&&dI?dI.text:'';if(s.sub===u)return;s.sub=u;s.subT.textContent=u;s.subR.style.display=s.subT.style.display=u?'':'none';s.tw=0;dN=true;s.g.setAttribute('aria-label',s.p.name+(u?' '+u:''))});
+  if(dN){st.lpos=-2;if(!st.walking&&st.pos)stand(st.pos)}
+  depWake(dI);
   /* 2026-12-22 マップ演出の試作(キング「いつの間にか黄色」): 演出の部品(MAPFX1222。試作の都市のページだけ)があれば、前の見た目と比べて
      新しく済んだ(光の道の出どころ)・新しく光った(解放)・出発が開いた、を渡す。演出が終わるまでは前の見た目のまま(fxhold)にしておく。部品のないページは今までどおり */
-  var FX=fxo(),H=null;if(FX){try{var pi=st.pos?idx(st.pos):-1;FX.diff(st.m&&st.m.k,st.spots.map(function(s,i){var a=S.a[i];return {id:s.id,done:a.done,gw:S.glow.indexOf(i)>=0||(i===pi&&a.can),br:a.br}}));H=FX.hold()}catch(e){H=null}}
+  var FX=fxo(),H=null;if(FX){try{var pi=st.pos?idx(st.pos):-1,snap=function(off){return st.spots.map(function(s,i){var a=S.a[i];return {id:s.id,done:a.done,gw:i!==off&&(S.glow.indexOf(i)>=0||(i===pi&&a.can)),br:a.br}})},ro=dI&&!dI.wait?depSpot():-1;
+   if(ro>=0){if(!dI.quiet)FX.diff(st.m&&st.m.k,snap(ro));TRIP.depOpened();dw.key=''}   /* 1225: 断られた後に時刻が来た(閉じている間でも): 出発が開いた演出を1回だけ */
+   FX.diff(st.m&&st.m.k,snap(-1));H=FX.hold()}catch(e){H=null}}
   st.spots.forEach(function(s,i){
-   var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],k3=kind3(i,a.lock),cls='node om-spot'+(a.done?' done':'')+(k3==='fin'?' fin1222':(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl?' open':'')+(!a.done&&a.lock&&!a.br?' future':''));   /* 214: cur=光る(行ける場所。いくつでも)。1224: fin1222=終わって、もう入れない(グレー・半透明。鍵マークなし) */
-   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',k3==='open'?'false':'true');s.g.setAttribute('data-k3',k3);s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
+   var gl=S.glow.indexOf(i)>=0&&!(H&&H.g[s.id]),a=S.a[i],k3=kind3(i,a.lock),cls='node om-spot'+(a.done?' done':'')+(k3==='fin'?' fin1222':(a.lock?' lock':'')+(gl?' cur':'')+(!a.done&&!a.lock&&!gl&&!a.wait?' open':'')+(k3==='wait'?' wait1225':'')+(!a.done&&a.lock&&!a.br?' future':''));   /* 214: cur=光る(行ける場所。いくつでも)。1224: fin1222=終わって、もう入れない(グレー・半透明。鍵マークなし) */
+   s.g.setAttribute('class',cls);s.g.setAttribute('aria-disabled',k3==='open'||k3==='wait'?'false':'true');s.g.setAttribute('data-k3',k3);s.lg.setAttribute('class',cls.replace('node om-spot','om-lbl'));
    clear(s.glow);
    if(gl){E('circle',{cx:s.X,cy:s.Y,r:R+6*k,'class':'om-g2'},s.glow);E('circle',{cx:s.X,cy:s.Y,r:R+2*k,'class':'om-g1','stroke-width':(3.5*k).toFixed(1)},s.glow)}});
   st.segs.forEach(function(sg){var fut=!sg.br&&!(S.a[sg.from]&&S.a[sg.from].done);sg.g.setAttribute('class','om-seg'+(sg.ride?' ride':'')+(sg.br?' br':'')+(fut?' future':''))})}
+ /* ---------- 2026-12-25: 出発できる時刻が来たとき(地図を開いたままでも、閉じている間でも) ----------
+    地図を開いたまま: 時刻ちょうどに描き直す(タイマー。15秒ごとの時計・画面に戻ったときにも確かめる)。
+    また光ったことは1回だけ知らせる: 光=いつもの光る輪、音=いつものクリアの音、ルル=いつもの地図の吹き出しで一言。演出の部品(MAPFX1222。いまはロヴァニエミだけ)がある都市は、出発ゲートの演出がそのまま出る(paint) */
+ var dw={key:'',t:0,rt:0},DEPL='Ooh, it is open now! Let\u2019s go!';
+ function depKey(d){return d?(d.wait?'w'+d.text:'o'+d.until):''}
+ function depTick(){if(!on()||G.view!=='map'||st.walking||!st.spots.length||!st.spots[0].g)return;if(depKey(depInfo())!==dw.key)render(false)}
+ function depWake(d){
+  clearTimeout(dw.t);clearTimeout(dw.rt);if(!d)return;
+  if(d.wait){var n=Date.now();try{n=TRIP.now210()}catch(e){}dw.t=setTimeout(depTick,Math.min(2e9,Math.max(0,d.until-n)+80));return}
+  if(!fxo())dw.rt=setTimeout(depCue,450)}
+ function mapSeen(){try{if(G.view!=='map'||st.walking||document.hidden||!mapEl.offsetParent)return false;var r=mapEl.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!(e&&mapEl.contains(e))}catch(e){return false}}
+ function depCue(){
+  var d=depInfo();if(!d||d.wait||fxo())return;
+  if(G.view!=='map')return;   /* 地図に戻ったとき(paint)に、また確かめる */
+  if(d.quiet){TRIP.depOpened();return}
+  if(depSpot()<0)return;      /* 街の必須が残っていて、出発はまだ鍵。開いたときに知らせる */
+  if(!mapSeen()){dw.rt=setTimeout(depCue,450);return}   /* 朝の1枚などがかぶさっている間は待つ */
+  TRIP.depOpened();dw.key='';try{Snd.jingle('pass')}catch(e){}luLine(DEPL)}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)depTick()});window.addEventListener('pageshow',depTick);
  function pips(){
   var pe=document.getElementById('pips');if(!pe)return;pe.textContent='';var d=0;
   PLACES.forEach(function(p){vlist(p).forEach(function(v){if(save.seen[v])d++})});
@@ -445,7 +485,7 @@ var OM198=(function(){
   var t='',u='',soon=false;
   try{if(typeof TRIP!=='undefined'&&TRIP.cityClock){t=TRIP.cityClock()}}catch(e){}
   ck.textContent=t;ck.hidden=!t;un.textContent=u;un.hidden=!u;w.classList.toggle('two',!!u);un.classList.toggle('soon',soon);w.setAttribute('data-clock',t);w.setAttribute('data-until',u);night()}
- setInterval(function(){try{if(st.wx&&!st.wx.hidden&&G.view==='map')clock()}catch(e){}},15000);
+ setInterval(function(){try{if(st.wx&&!st.wx.hidden&&G.view==='map'){clock();depTick()}}catch(e){}},15000);
  function weather(){
   var map=st.m,w=st.wx;if(!map||!w)return;
   w.hidden=false;
@@ -652,7 +692,7 @@ var OM198=(function(){
   try{storeSave()}catch(e){}
   st.pos=null;st.lastAt=G.at;   /* 立つ場所は sync() が済みから決め直す(何も済んでいなければ最初の手続きの場所) */
   st.built='';try{if(G.view==='map')render(true)}catch(e){}return true}
- var api={kind3:function(id){var i=idx(id);return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
+ var api={depTick:depTick,DEPL:DEPL,kind3:function(id){var i=idx(id);st.wi=waitSpot();return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
   night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,

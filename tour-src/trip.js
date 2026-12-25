@@ -592,6 +592,7 @@ var TRIP=(function(){
   if(mode==='full'&&!gate&&ref.kind!=='todo'){
    if(first)lulu=SREF.lulu.first;
    else{var pool=SREF.lulu[ref.kind]||[];if(pool.length)lulu=pool[(s.day+ref.code.charCodeAt(0))%pool.length]}}
+  if(ref.until){r.u=ref.until;r.uc=ref.code}   /* 2026-12-25: 断られた印(depClock が読む)。u=そのとき言われた「出発できる時刻」・uc=都市 */
   r.d=s.day;r.n=same?(r.n|0)+1:1;r.a=(r.a|0)+1;if(mode==='full'&&!gate&&ref.kind!=='todo')r.f=1;srWrite(r);
   var line=mode==='short'?c.again:c[ref.kind];
   if(ref.until){var T=untilText(ref.code,ref.until);line=mode==='short'?c.again+' '+SREF.after.replace('{T}',T):c.t24.replace('{T}',T)}   /* 210: スタッフが、出発できる時刻を言う */
@@ -655,6 +656,7 @@ var TRIP=(function(){
   function showAz(){clearTimeout(azT);if(wantAz&&!done){wantAz=false;aizu(tkEl,ref,room)}}
   function stop(){try{if(typeof stopSay==='function')stopSay()}catch(e){}}
   function close(){if(done)return;done=true;clearTimeout(tm);clearTimeout(azT);stop();try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);var f=showRef.cb||null;showRef.cb=null;
+   mapTick();   /* 2026-12-25: 地図の出発カウンターを、光る→時計に */
    if(ref.until&&window.WAIT242&&WAIT242.want(ref)){WAIT242.ask(ref,f);return}   /* タスク242: 24時間ルールで断られたあと、ルルが出発までの過ごし方を聞く(英会話カフェ・その国のカフェ・今日は寝る) */
    if(f){try{f()}catch(e){}}}
   function next(){
@@ -722,7 +724,34 @@ var TRIP=(function(){
  function refuseTab(mode,cb){
   if(mode!=='dep')return false;showRef.cb=cb||null;
   var ref=stayRefusal();if(!ref||PGCODE[PAGE]!==ref.code)return false;
+  if(ref.until&&refused1225()){showRef.cb=null;return ticketOnly(ref,cb)}   /* 2026-12-25: 一度断られたあとは、スタッフの場面を繰り返さない */
   return showRef(ref)}
+ /* ====================== 2026-12-25(キング実機「光っている場所は今行けると読めるので、地図の表示が少し嘘になる」): 断られた後の出発カウンター ======================
+    ・最初に試すまでは今までどおり光る。24時間ルールで一度断られたら、出発できる時刻まで地図の光を消し、時計の印と「12:42 PMから」(その都市の時計。明日なら「明日 12:42 PMから」)を出す(見た目は onemap.js の wait)。
+    ・そのあいだに押したら、チケットとルルの合いの手だけ(ticketOnly)。時刻になったらまた光って、ふつうに入れる。
+    ・記録: 断られた回数の記録(kanpe-stay196-v1)に2つ足すだけ。u=言われた「出発できる時刻」・uc=都市。uo=「また光った」を見せた u。旅の記録・場面の記録には書かない。
+      u がいまの滞在の「着いた時刻＋24時間」と同じときだけ効く → 前の都市・前の旅・oneworld の2回目のドーハに、古い印が残っていても効かない。u の無い古い記録は「まだ断られていない」と読む(光ったまま)。
+    ・恒常テスト: tests/test_depclock1225.py・test_depclock1225_ui.py */
+ function refused1225(){try{if(!stayOn())return null;var c=S().c,r=srRead();return typeof r.u==='number'&&r.uc===c.code&&r.u===c.t0+D24?r:null}catch(e){return null}}
+ /* 断られていなければ null。待っている間 {wait:true,until,text}。時刻が来て「また光った」をまだ見せていなければ {wait:false,until,quiet}(quiet=出発の日。ルルが別の一言で連れていくので、演出は出さない) */
+ function depClock(){
+  var r=refused1225();if(!r)return null;var c=S().c;
+  if(depWait())return {wait:true,until:r.u,text:(dayWord241(c.code,r.u)==='tomorrow'?'明日 ':'')+clockText(c.code,r.u)+'から'};
+  return r.uo===r.u?null:{wait:false,until:r.u,quiet:!!c.f}}
+ function depOpened(){var r=refused1225();if(r&&!depWait()){r.uo=r.u;srWrite(r)}}
+ function mapTick(){try{if(window.OM198&&OM198.depTick)OM198.depTick()}catch(e){}}
+ /* チケットと合いの手だけ。どこをタップしても閉じて、地図へ戻る */
+ function ticketOnly(ref,cb){
+  if(document.querySelector('.sr-ov'))return true;
+  var o=E('div','sr-ov sr-has sr-tkonly'),col=E('div','sr-col'),tk=tk241(ref),hint=E('div','sr-hint','▶'),room,done=false;
+  o.setAttribute('role','dialog');o.tabIndex=-1;tk.appendChild(hint);col.appendChild(tk);o.appendChild(col);document.body.appendChild(o);
+  room=aizuRoom(tk,ref);col.appendChild(room);
+  setTimeout(function(){if(done)return;aizu(tk,ref,room);tk.appendChild(hint)},250);
+  function close(ev){if(ev){ev.stopPropagation();ev.preventDefault()}if(done)return;done=true;try{o.remove()}catch(e){}document.removeEventListener('keydown',kd,true);mapTick();if(cb){try{cb()}catch(e){}}}
+  function kd(ev){if(ev.key==='Enter'||ev.key===' '||ev.key==='Escape')close(ev)}
+  o.addEventListener('click',close,true);document.addEventListener('keydown',kd,true);
+  try{o.focus({preventScroll:true})}catch(e){}
+  return true}
  /* ---- 搭乗券 ---- */
  function passEl(i,cls){
   var l=legInfo(i),s=S(),a=AIRP[l.fr],b=AIRP[l.to],d=E('div','tp tp-'+(l.sep?'sep':(s.tk||'ow'))+(cls?' tp-'+cls:''));
@@ -1512,7 +1541,7 @@ var TRIP=(function(){
   calm:calm,calmKind:calmKind,CALM:CALM,SNDLOG:SNDLOG,isSparta:isSparta,spartaDone:spartaDone,spartaRule:spartaRule,SPARTA:SPARTA,setRaw:setRaw,setRawImage:setRawImage,RAW:RAW,RAWORDER:RAWORDER,hourNow:hourNow,hourAt:hourAt,HOUR:HOUR,
   tearNow:tearNow,settle:settle,settleExtra:settleExtra,addFee:addFee,albumPages:albumPages,memOf:memOf,yen:yen,money:money,yenText:yenText,big:big,dayRec:dayRec,overlay:overlay,E:E,css:css,bed:bed,
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
-  stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,gateAizu:gateAizu,ticket241:tk241,aizu:aizu,aizuText:aizuText,jaClock:jaClock,STAYREF:SREF,SRKEY:SRKEY,
+  stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,gateAizu:gateAizu,ticket241:tk241,aizu:aizu,aizuText:aizuText,jaClock:jaClock,depClock:depClock,depOpened:depOpened,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   dayCatch:dayCatch,gone1224:gone1224,transit:transit,inTransit:inTransit,nextStop:nextStop,via:via,viaNext:viaNext,notYet1224:notYet1224,flownFrom:flownFrom,deadEnd:deadEnd,NOTICES:NOTICES,OWTD1224:OWTD1224,letterOf:letterOf,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
