@@ -132,7 +132,12 @@ var CAF242=(function(){
   +'#wait242 .opt button{min-height:46px;text-align:left;padding:3px 6px 3px 28px;position:relative;font:800 clamp(16px,4.2vw,22px)/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;color:#10131f;background:transparent;border:0;cursor:pointer}'
   +'#wait242 .opt button.sel:before{content:"\\25B6";position:absolute;left:4px;top:50%;transform:translateY(-50%);animation:sch208b .5s steps(2) infinite}'
   +'@keyframes sch208b{50%{opacity:0}}';
- function want(ref){return !!(ref&&ref.until&&D&&here()&&!window.__WAIT242_OFF)}
+  /* 2026-12-25: 3択は、街の必須の場所が終わって出発まで時間があまったときだけ。着いたばかりで街の場所が光っている間は出さず、地図へ戻る */
+ function townDone(){try{var si=TRIP.stayInfo();return !!(si&&si.req)}catch(e){return false}}
+ function want(ref){return !!(ref&&ref.until&&townDone()&&D&&here()&&!window.__WAIT242_OFF)}
+ /* 選んだ先の場所へ、地図の上を2人が歩いて(乗り物で)行ってから場面に入る。地図が無いページはそのまま入る */
+ function walk(id,fn){try{if(typeof OM198!=='undefined'&&OM198&&id){OM198.goTo(id,fn);return}}catch(e){}fn()}
+ function slept(){try{return !(typeof OM198!=='undefined'&&OM198)||OM198.checkedIn()}catch(e){return false}}
  function ask(ref,cb){
   cb=cb||function(){};var code=here();if(!code){cb();return}
   if(!document.getElementById('wait242css')){var st=document.createElement('style');st.id='wait242css';st.textContent=CSS;document.head.appendChild(st)}
@@ -140,14 +145,15 @@ var CAF242=(function(){
   var lu=document.createElement('div');lu.className='lu';var im=document.createElement('img');im.alt='';im.src=base()+'npc/cd159-lulu.png';im.onerror=function(){im.remove()};lu.appendChild(im);
   var q=document.createElement('div');q.className='q';var b=document.createElement('b');b.textContent='LULU';q.appendChild(b);q.appendChild(document.createTextNode(D.g.q));lu.appendChild(q);o.appendChild(lu);
   var op=document.createElement('div');op.className='opt';o.appendChild(op);
-  var btns=[],sel=0,used=false,rows=D.g.o.filter(function(r){return r[0]!=='local'||!!cafeVid(code)});
+  var btns=[],sel=0,used=false,rows=D.g.o.filter(function(r){if(r[0]==='local')return !!cafeVid(code);if(r[0]==='sleep')return slept();return true});   /* 寝るは、ホテルに行ったことがある都市だけ */
   function paint(){btns.forEach(function(x,i){x.className=i===sel?'sel':''})}
   function close(){document.removeEventListener('keydown',kd,true);try{o.remove()}catch(e){}}
   function go(i){if(used)return;used=true;var r=rows[i];stop();close();sayPicked(r[1],function(){later(150,function(){act(r[0])})})}
   function act(k){
-   if(k==='eng'){var pl=code==='nbo'?PBY.eikai:PBY[code+'school'];if(pl&&typeof SCH208!=='undefined'){SCH208.open(pl);return}cb();return}
-   if(k==='local'){if(!enterCafe(code))cb();return}
-   try{if(typeof TRIP!=='undefined'&&TRIP.bed){TRIP.bed(cb);return}}catch(e){}cb()}
+   if(k==='eng'){var pl=code==='nbo'?PBY.eikai:PBY[code+'school'];if(pl&&typeof SCH208!=='undefined'){walk(pl.id,function(){SCH208.open(pl)});return}cb();return}
+   if(k==='local'){var cp=placeOf(D.c[code].base);walk(cp&&cp.id,function(){if(!enterCafe(code))cb()});return}
+   var hub=null;try{hub=OM198.hotel()}catch(e){}
+   walk(hub,function(){try{if(typeof TRIP!=='undefined'&&TRIP.bed){TRIP.bed(cb);return}}catch(e){}cb()})}
   rows.forEach(function(r,i){var x=document.createElement('button');x.type='button';x.setAttribute('data-k242',r[0]);x.textContent=r[1];x.addEventListener('click',function(){sel=i;paint();go(i)});x.addEventListener('pointerenter',function(){sel=i;paint()});op.appendChild(x);btns.push(x)});
   function kd(e){if(used)return;if(e.key==='ArrowDown'||e.key==='ArrowRight'){sel=(sel+1)%btns.length;paint();e.preventDefault()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){sel=(sel+btns.length-1)%btns.length;paint();e.preventDefault()}
    else if(e.key==='Enter'||e.key===' '){go(sel);e.preventDefault()}else if(e.key==='Escape'){used=true;stop();close();cb();e.preventDefault()}}

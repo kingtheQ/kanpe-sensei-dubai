@@ -566,6 +566,20 @@ var OM198=(function(){
   travel(st.pos,id,function(){G.view='map';st.pos=id;modeTo(s.m,id);   /* 2026-12-23: 着いたら地図の状態に戻してから入る(歩いて来たときも、再訪の会話が始まる。stalk.js は地図の状態でだけ始める) */if(typeof carlMove==='function'&&carlMove(id))return;enterPlace(id)});
   return true}
 
+ /* 2026-12-25 出発を断られたあとの3択(cafe242.js): その場所まで歩いてから fn。着いたら場所の隣に立つ(場面のあともそこ) */
+ function goTo(id,fn){
+  if(G.view!=='map'||st.walking){fn();return}
+  sync();var i=idx(id);if(i<0){fn();return}
+  var m=st.spots[i].m;
+  if(st.pos===id){modeTo(m,id);fn();return}
+  travel(st.pos,id,function(){G.view='map';st.pos=id;modeTo(m,id);fn()})}
+ function hotel(){var h=hubId();return h&&idx(h)>=0?h:null}
+ /* ホテルに行った(チェックインした)か: ホテルの場所の場面、またはロビーの案内の場面を1つでも遊んだ */
+ function checkedIn(){
+  var h=hotel(),p=h&&PBY[h];if(!p)return false;
+  if(anySeen(p))return true;
+  return !!(p.menu&&p.menu.some(function(x){var rv=x[1];try{rv=TOD.res(p,x[1])}catch(e){}return (save.seen[x[1]]||0)>0||(save.seen[rv]||0)>0}))||(h==='hsong'&&['nbo_room','nbo_pool1','nbo_song','nbo_bar1','nbo_bar_q'].some(function(v){return (save.seen[v]||0)>0}))}
+
  /* ---------- 今までの関数に差しこむ ---------- */
  function sync(){
   /* G.at が外から変わったら(場面のあと・チェックモードなど)、2人の位置もそこへ */
@@ -652,7 +666,7 @@ var OM198=(function(){
   try{storeSave()}catch(e){}
   st.pos=null;st.lastAt=G.at;   /* 立つ場所は sync() が済みから決め直す(何も済んでいなければ最初の手続きの場所) */
   st.built='';try{if(G.view==='map')render(true)}catch(e){}return true}
- var api={kind3:function(id){var i=idx(id);return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
+ var api={goTo:goTo,hotel:hotel,checkedIn:checkedIn,kind3:function(id){var i=idx(id);return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
   night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,
