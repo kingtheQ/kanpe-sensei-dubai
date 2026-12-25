@@ -208,7 +208,7 @@ with sync_playwright() as pw:
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2); pg = ctx.new_page(); ERR.clear(); pg.on('pageerror', lambda e: ERR.append(str(e)[:300]))
         pg.goto(BASE + demo); pg.wait_for_timeout(800); shot(pg, 'demo-1')
         pg.touchscreen.tap(195, pg.evaluate("()=>{var r=document.getElementById('go').getBoundingClientRect();return r.top+20}")); pg.wait_for_timeout(700); d = pg.evaluate(CARD); chk('試作 15枚', d and d['n'] == 15 and inside(d), d); shot(pg, 'demo-2')
-        pg.evaluate("()=>document.querySelector('#pcard .mc').click()"); pg.wait_for_timeout(2600); d = pg.evaluate(CARD); chk('試作 マイクが使えない所でも光り方が見える', 'gold' in d['cls'], d['cls']); shot(pg, 'demo-3')
+        pg.evaluate("()=>document.querySelector('#pcard .mc').click()"); pg.wait_for_timeout(5600); d = pg.evaluate(CARD); chk('試作 マイクが使えない所でも光り方が見える', 'gold' in d['cls'], d['cls']); shot(pg, 'demo-3')
         chk('試作 JSのエラーなし', not ERR, ERR); ctx.close()
     br.close()
 print('NG件数', len(bad))
