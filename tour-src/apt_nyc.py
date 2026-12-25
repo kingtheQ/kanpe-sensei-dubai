@@ -8,10 +8,8 @@ from apt_kit import Kit
 K = Kit('nyc')
 
 PLACES = [
-    dict(id='nycapt1', name='空港の電車と地下鉄', ico='🚝', side='arr', parent='nytaxi', x=24, y=72, anchor='JFK空港',
-         # 2026-12-18 CI: スケート場(nyskate)を足すと地図の丸の順番が1つずれ、道の曲がる向きが逆になって、タクシー乗り場からこの丸への道が搭乗券の丸(nyboard)の下を通った(test_morning1214 B2・320x538)。
-         # 曲がる向きに左右されないよう、陸の上の通り道(45,68)を決めておく
-         via=[(45, 68)],
+    dict(id='nycapt1', name='空港の電車と地下鉄', ico='🚝', side='arr', parent='nycust', x=60.5, y=50, anchor='JFK空港',
+         # 2026-12-25 キング「7都市も直す」: 南西の角(自由の女神のとなり)から、税関のとなりへ。道は税関から(水の上を通らない)
          tip=['エアトレイン・地下鉄・ターミナルの移動', '街への行き方と、空港の電車'],
          v=['nyc_x_apt_airtrain', 'nyc_x_apt_subway', 'nyc_x_apt_terminal']),
     dict(id='nycapt2', name='早口の係員', ico='🗣️', side='dep', parent='nygate', x=54, y=74, anchor='JFK空港',

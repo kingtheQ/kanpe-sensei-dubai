@@ -191,7 +191,7 @@ chk('8 寄り道の親は必須の場所', all(byid[byid[k]['branch']].get('bran
 chk('8 出発の寄り道の親は出発の場所', byid['sgjewel']['branch'] in ('sgcheck', 'sgboard', 'sggate'))
 chk('8 PAGES に opt がある', 'opt' in onemap_data.PAGES['singapore'][0][1])
 old = {'sgimm1': (81, 45), 'sgimm2': (73.5, 48), 'sgcust': (79.5, 51.5), 'sgmrt': (72, 54.5), 'sghawk': (53, 61.5), 'sgstreet': (64, 53), 'sghotel': (55, 52), 'sgktv': (44, 60),
-       'sgcheck': (73, 31.3), 'sgboard': (83, 38), 'sggate': (74, 42), 'sinschool': (50.0, 55.6), 'sinapt1': (56, 40), 'sinapt2': (44, 22)}
+       'sgcheck': (73, 31.3), 'sgboard': (83, 38), 'sggate': (74, 42), 'sinschool': (50.0, 55.6), 'sinapt1': (67.5, 50), 'sinapt2': (44, 22)}
 chk('8 必須の丸の位置は増量前のまま', all((byid[k]['x'], byid[k]['y']) == v for k, v in old.items()), [(k, byid[k]['x'], byid[k]['y']) for k in old if (byid[k]['x'], byid[k]['y']) != old[k]])
 xs = [s['x'] for s in sp]; ys = [s['y'] for s in sp]
 chk('8 地図を広げない(丸の範囲は増量前と同じ x 44〜83・y 22〜61.5。広げると縦持ちの地図が縮む)', (min(xs), max(xs), min(ys), max(ys)) == (44, 83, 22, 61.5), (min(xs), max(xs), min(ys), max(ys)))

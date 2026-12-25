@@ -1,5 +1,6 @@
-/* ===== リズムのテーブル 3つの型(2026-12-25・遊び比べの試作。ゲームには入れていない) =====
- * 1 nonstop=止まらない型 / 2 talk=会話の型 / 3 song=歌の型。声と曲は1本の mp3(tools/make_groove.py)、字と動きは同じ時刻表(groove-data.js)で動く。
+/* ===== リズムのテーブル 型(2026-12-25・遊び比べの試作。ゲームには入れていない) =====
+ * mix=つなげた形(止まらない型 → 歌の型。2026-12-26 キング「つなげる」)。比べる用に 1 nonstop=止まらない型 / 2 talk=会話の型 / 3 song=歌の型。
+ * 声と曲は1本の mp3(tools/make_groove.py)、字と動きは同じ時刻表(groove-data.js)で動く。
  *  - 止まらないことを優先し、マイクも音声認識も使わない。声に出しても、手の印を叩いても、何もしなくても、最後まで進む。
  *  - 点数・割合・合否は出さない。記録もしない。外へ送るものは無い(読むのは同じ場所の音だけ)。 */
 var GROOVE=(function(){
@@ -16,6 +17,8 @@ var GROOVE=(function(){
   +'.gv .rt-pad{flex:1 1 34%;min-height:84px}.gv .rt-pad svg{height:min(52%,84px)}'
   +'.gv-strip{position:absolute;left:0;top:0;height:100%;display:flex;will-change:transform}.gv-strip div{position:relative;height:100%;flex:none;overflow:hidden}.gv-strip img{position:absolute;left:0;width:100%;height:auto}'
   +'.rt-stage .lu.hop{transform:translateY(-6%)}.rt-stage .ki.hop{transform:translateY(-6%)}.rt-stage .te.hop{transform:translateY(-2%)}.rt-stage .ki.yay{animation:rtyay .7s steps(4) 1}.rt-stage .flip img{transform:scaleX(-1)}'
+  +'.gv-who .w{padding:0 .16em;border-radius:5px}.gv-who .w.on{background:#ffc400;color:#a83200}.gv-r.head .gv-m:not(.h){visibility:hidden}'
+  +'.gv-mv{transition:left .54s steps(8),bottom .54s steps(8),transform .07s steps(2)!important}'
   +'.gv-load{margin:auto;font:800 20px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;color:#f4f1e8}'
   +'@media (max-height:700px){.gv-m .d{height:28px}.gv-m.s i{width:26px;height:26px}.gv-m span{font-size:25px}.gv-m.k span{font-size:16px}.gv-r{padding-top:16px}.gv .rt-pad{min-height:64px}.gv-card.four .gv-m .d{height:15px}.gv-card.four .gv-m.s i{width:14px;height:14px}.gv-card.four .gv-m.k i{width:5px;height:5px}.gv-card.four .gv-m span{font-size:19px}}';
  var HAND=['...x.x.x....','...x.x.x.x..','...x.x.x.x..','...x.x.x.x..','...x.x.x.x..','.x.xxxxxxx..','.x.xxxxxxx..','.xxxxxxxxx..','..xxxxxxxx..','...xxxxxxx..','...xxxxxx...','....xxxx....'],
@@ -27,7 +30,7 @@ var GROOVE=(function(){
  function css(){if(document.getElementById('gvcss'))return;var s=el('style');s.id='gvcss';s.textContent=CSS;document.head.appendChild(s)}
  /* ---- 絵: 今ある絵だけを使う。talk は空港の4枚をつないで、ふたりが走る ---- */
  function scene(o,kind){
-  var st=el('div','rt-stage'),v={st:st},talk=kind==='talk',RX=talk?0:kind==='song'?300:245,RY=talk?240:400,RW=talk?1152:768,RH=RW*.625;
+  var st=el('div','rt-stage'),v={st:st},talk=kind==='talk',RX=talk?0:kind==='song'?300:245,wall,RY=talk?240:400,RW=talk?1152:768,RH=RW*.625;
   function img(src){var i=el('img');i.alt='';i.src=o.art+src;return i}
   function man(src,cx,by,w,h,c){var d=el('div','a '+c);[].concat(src).forEach(function(s,k){var i=img(s);if(k)i.hidden=true;d.appendChild(i)});d.style.cssText='width:'+(w/RW*100)+'%;left:'+((cx-w/2-RX)/RW*100)+'%;bottom:'+((RY+RH-by)/RH*100)+'%';d.__w=w/RW*100;d.__l=(cx-w/2-RX)/RW*100;st.appendChild(d);return d}
   function fx(rows,cx,y,w,c,fill){var d=el('div',c);d.appendChild(dots(rows,fill));d.style.cssText='width:'+(w/RW*100)+'%;left:'+((cx-w/2-RX)/RW*100)+'%;top:'+((y-RY)/RH*100)+'%';st.appendChild(d);return d}
@@ -37,27 +40,33 @@ var GROOVE=(function(){
    v.lu=man(['room-lulu-walk-a.png','room-lulu-walk-b.png','room-lulu-idle.png'],390,915,178,291,'lu');v.ki=man(['room-king-walk-a.png','room-king-walk-b.png','room-king-idle.png'],740,915,204,317,'ki');
    v.b=fx(BURST,740,560,150,'fx','#ffe600');v.m=fx(ARW,740,520,62,'mk','#ffe600')}
   else{
-   var bg=img('nairobi-eikaiwa-cafe-v1.png');bg.style.cssText='width:'+(1536/RW*100)+'%;left:'+(-RX/RW*100)+'%;top:'+(-RY/RH*100)+'%';st.appendChild(bg);
+   var bg=wall=img('nairobi-eikaiwa-cafe-v1.png');bg.style.cssText='width:'+(1536/RW*100)+'%;left:'+(-RX/RW*100)+'%;top:'+(-RY/RH*100)+'%';st.appendChild(bg);
    if(kind==='song'){v.te=man('teacher-stand-front.png',684,790,172,286,'te');v.lu=man('room-lulu-idle.png',500,870,149,199,'lu');v.ki=man('room-king-idle.png',880,872,137,248,'ki')}
-   else{v.te=man('teacher-stand-front.png',446,728,172,286,'te');v.lu=man('room-lulu-idle.png',585,868,149,199,'lu');v.ki=man('npc/hall-king-back.png',926,872,148,248,'ki')}
+   else{v.te=man('teacher-stand-front.png',446,728,172,286,'te');v.lu=man('room-lulu-idle.png',585,868,149,199,'lu');v.ki=man(kind==='mix'?['npc/hall-king-back.png','room-king-idle.png']:'npc/hall-king-back.png',926,872,148,248,'ki')}
    var kx=kind==='song'?880:926;v.b=fx(BURST,kx,574,112,'fx','#ffe600');v.m=fx(ARW,kx,570,44,'mk','#ffe600')}
+  /* つなげた形: 歌に入る所で、3人が前を向いて並ぶ(止まらない型の立ち位置 → 歌の型の立ち位置) */
+  if(kind==='mix'){var at=function(e,cx,by,w,x){e.style.width=w/RW*100+'%';e.style.left=(cx-w/2-x)/RW*100+'%';if(by)e.style.bottom=(RY+RH-by)/RH*100+'%'};
+   v.sing=function(g,still){if(v.g===g)return;v.g=g;var x=g?300:245,k=g?880:926;[wall,v.te,v.lu,v.ki].forEach(function(e){e.classList.toggle('gv-mv',!still)});wall.style.left=-x/RW*100+'%';
+    at(v.te,g?684:446,g?790:728,172,x);at(v.lu,g?500:585,g?870:868,149,x);at(v.ki,k,872,g?137:148,x);at(v.b,k,0,112,x);at(v.m,k,0,44,x);[].forEach.call(v.ki.children,function(i,j){i.hidden=j!==(g?1:0)})}}
   o.stage.appendChild(st);return v}
  /* ---- 字のカード: いまの番と次の番を、いっしょに見せる(歌は4行ぜんぶ) ---- */
  function cards(d,kind){
   var out=[],L=d.lines,i=0;
-  if(kind==='song'){out.push({rows:[L[0]]});for(i=1;i<L.length;i+=4)out.push({rows:L.slice(i,i+4),four:1})}
-  else while(i<L.length){if(L[i].w==='L'&&L[i+1]&&L[i+1].w==='K'){out.push({rows:[L[i],L[i+1]]});i+=2}else{out.push({rows:[L[i]]});i++}}
-  out.forEach(function(c){c.a=Math.min(c.rows[0].a,c.rows[0].s[0][2])});return out}
+  function four(k){for(;k<L.length;k+=4)out.push({rows:L.slice(k,k+4),four:1})}
+  if(kind==='song'){out.push({rows:[L[0]]});four(1)}
+  else while(i<L.length)if(i===d.cut){out.push({rows:L.slice(i+1,i+5),four:1,head:L[i]});four(i+1);break}   /* つなぎ: 言ってきた4つの単語が、そのまま歌の4行の頭になる */
+  else{if(L[i].w==='L'&&L[i+1]&&L[i+1].w==='K'){out.push({rows:[L[i],L[i+1]]});i+=2}else{out.push({rows:[L[i]]});i++}}
+  out.forEach(function(c){var f=c.head||c.rows[0];c.a=Math.min(f.a,f.s[0][2])});return out}
  /* o: stage panel art(絵の置き場) base(音の置き場) clap kind done() */
  function open(o){
   if(cur)cur.stop();if(window.RTABLE)RTABLE.css();css();
   var D=GROOVE_DATA[o.kind],V=scene(o,o.kind),box=el('div','gv'),who=el('div','gv-who'),card=el('div','gv-card'),pad=el('button','rt-pad'),CD=cards(D,o.kind),S={on:1,ph:'load',ci:-1,bi:0,t:0,n:0,taps:0,hits:0},AC=null,src=null,CL=null,t0=0,raf=0,rows=[];
   pad.type='button';pad.setAttribute('aria-label','Clap');pad.appendChild(dots(HAND));o.panel.textContent='';
-  if(o.kind==='song')box.appendChild(who);box.appendChild(card);box.appendChild(pad);o.panel.appendChild(box);card.appendChild(el('div','gv-load','Ready?'));
+  who.style.display='none';box.appendChild(who);box.appendChild(card);box.appendChild(pad);o.panel.appendChild(box);card.appendChild(el('div','gv-load','Ready?'));
   function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error('load');return r.arrayBuffer()}).then(function(b){return new Promise(function(y,n){AC.decodeAudioData(b,y,n)})})}
   function lat(){var x=AC.outputLatency||AC.baseLatency||0;return x>0&&x<.6?x:0}
   function now(){return AC.currentTime-t0-lat()}
-  function start(buf){S.buf=buf;S.ci=-1;S.bi=0;S.ph='play';if(V.wall)V.wall.textContent='';src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);t0=AC.currentTime+.12;src.start(t0);loop()}
+  function start(buf){S.buf=buf;S.ci=-1;S.bi=0;S.ph='play';if(V.sing)V.sing(0,1);S.sing=o.kind==='song';src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);t0=AC.currentTime+.12;src.start(t0);loop()}
   function fail(){if(!S.on)return;S.ph='fail';card.textContent='';card.appendChild(el('div','gv-load','音を読めませんでした。✕でもどって、もう一度ためしてください。'))}
   function kick(e,c,ms){if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(function(){e.classList.remove(c)},ms||140)}
   function step(e,k){if(!e||e.__k===k)return;e.__k=k;var g=k===2?(e===V.lu?1.2:1.04):1;e.style.width=e.__w*g+'%';e.style.left=e.__l-e.__w*(g-1)/2+'%';   /* 立ち絵は、歩く絵と頭の大きさをそろえる */
@@ -65,22 +74,25 @@ var GROOVE=(function(){
   function row(l,four){
    var r=el('div','gv-r '+l.w);if(!four)r.appendChild(el('em','',NAME[l.w]));var ms=l.s.map(function(x){var m=el('div','gv-m '+(x[1]?'s':'k')),d=el('div','d');d.appendChild(el('i'));m.appendChild(d);m.appendChild(el('span','',x[0]));r.appendChild(m);return m});return {e:r,ms:ms,l:l}}
   function paint(c){
-   card.textContent='';card.classList.toggle('four',!!c.four);rows=c.rows.map(function(l){var r=row(l,c.four);card.appendChild(r.e);return r});
+   card.textContent='';card.classList.toggle('four',!!c.four);S.head=null;rows=c.rows.map(function(l){var r=row(l,c.four);card.appendChild(r.e);if(c.head){r.e.classList.add('head');r.ms[0].classList.add('h')}return r});
    rows.forEach(function(r){var k=1;while(r.e.scrollWidth>r.e.clientWidth+1&&k>.5){k-=.05;r.ms.forEach(function(m){m.style.zoom=k})}});
-   if(o.kind==='song'){var w=c.rows[0].w;who.textContent=NAME[w];who.className='gv-who '+w}}
+   var w=(c.head||c.rows[0]).w,sg=c.four||o.kind==='song';who.style.display=sg?'':'none';who.className='gv-who '+w;who.textContent='';
+   if(c.head){S.head=c.head.s.map(function(x,j){if(j)who.appendChild(document.createTextNode(' '));var e=el('span','w',x[0]);who.appendChild(e);return {e:e,a:x[2],z:x[2]+.34}})}else who.textContent=NAME[w]}
   function loop(){
    if(!S.on||S.ph!=='play')return;raf=requestAnimationFrame(loop);var t=S.t=now(),i;
    while(S.ci+1<CD.length&&t>=CD[S.ci+1].a-.22){S.ci++;paint(CD[S.ci])}
    var me=0;rows.forEach(function(r,k){var f=r.l.s[0][2],on=t>=Math.min(r.l.a,f)-.12&&t<r.l.z;if(on&&rows[k+1]&&t>=Math.min(rows[k+1].l.a,rows[k+1].l.s[0][2])-.12)on=false;
     r.e.classList.toggle('on',on);r.e.classList.toggle('next',!on&&t<f);if(on&&r.l.w!=='L')me=1;
     r.l.s.forEach(function(x,j){var nx=r.l.s[j+1],z=Math.min(x[2]+.34,nx?nx[2]-.03:9e9);r.ms[j].classList.toggle('on',t>=x[2]-.01&&t<z)})});
+   if(S.head)S.head.forEach(function(x){x.e.classList.toggle('on',t>=x.a-.01&&t<x.z)});
+   if(V.sing&&!S.sing&&t>=D.lines[D.cut].s[0][2]){S.sing=true;V.sing(1)}
    S.me=me;V.m.classList.toggle('on',!!me);pad.classList.toggle('me',!!me);
    while(S.bi<D.beats.length&&t>=D.beats[S.bi][0]){beat(S.bi,D.beats[S.bi][1]);S.bi++}
    if(V.strip){var B=D.beats,n=B.length,b=S.bi,p=b<=0?0:b>=n?n:b-1+Math.min(1,(t-B[b-1][0])/((B[b]?B[b][0]:B[b-1][0]+.6)-B[b-1][0]));p=Math.min(1,p/(n-1));V.strip.style.transform='translateX('+(-p*(4*1536-1152)/(4*1536)*100)+'%)';var h=Math.floor(p*(n-1)*2)%2;if(p<1){step(V.lu,h);step(V.ki,1-h)}else{step(V.lu,2);step(V.ki,2)}}
    if(t>=D.len+1.1)end()}
   function beat(i,hand){
-   S.n++;if(o.kind==='nonstop'){kick(V.lu,hand?'clap':'knee');if(S.me)kick(V.ki,hand?'clap':'knee')}
-   else if(o.kind==='song'){kick(V.lu,'hop');kick(V.ki,'hop');if(hand)kick(V.te,'hop');V.lu.classList.toggle('flip',i%4>1)}
+   S.n++;if(o.kind!=='talk'&&!S.sing){kick(V.lu,hand?'clap':'knee');if(S.me)kick(V.ki,hand?'clap':'knee')}
+   else if(S.sing){kick(V.lu,'hop');kick(V.ki,'hop');if(hand)kick(V.te,'hop');V.lu.classList.toggle('flip',i%4>1)}
    else{kick(V.lu,'hop',110);kick(V.ki,'hop',110)}}
   pad.addEventListener('pointerdown',function(e){
    e.preventDefault();if(!AC)return;S.taps++;try{if(AC.state==='suspended'&&!document.hidden)AC.resume();if(CL){var s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.8;s.buffer=CL;s.connect(g);g.connect(AC.destination);s.start()}}catch(x){}
@@ -92,7 +104,7 @@ var GROOVE=(function(){
     x.addEventListener('click',function(){if(used||!S.on)return;used=1;if(i){stop();o.done()}else{V.lu.classList.remove('yay');V.ki.classList.remove('yay');o.panel.textContent='';o.panel.appendChild(box);start(S.buf)}});b.appendChild(x);return x});o.panel.appendChild(b)}
   function vis(){try{if(document.hidden)AC.suspend();else AC.resume()}catch(e){}}
   function stop(){if(!S.on)return;S.on=0;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',vis);try{if(src)src.stop()}catch(e){}try{AC.close()}catch(e){}if(V.st.parentNode)V.st.parentNode.removeChild(V.st);o.panel.textContent='';if(cur===api)cur=null}
-  var api={stop:stop,state:function(){return {ph:S.ph,t:S.t,ci:S.ci,n:CD.length,me:!!S.me,beats:S.n,taps:S.taps,hits:S.hits,len:D.len,lat:AC?lat():0}},_go:function(t){if(S.ph!=='play')return;src.stop();src=AC.createBufferSource();src.buffer=S.buf;src.connect(AC.destination);t0=AC.currentTime-t;src.start(0,t);while(S.bi<D.beats.length&&D.beats[S.bi][0]<t)S.bi++}};
+  var api={stop:stop,state:function(){return {ph:S.ph,t:S.t,ci:S.ci,n:CD.length,me:!!S.me,beats:S.n,taps:S.taps,hits:S.hits,sing:!!S.sing,len:D.len,lat:AC?lat():0}},_go:function(t){if(S.ph!=='play')return;src.stop();src=AC.createBufferSource();src.buffer=S.buf;src.connect(AC.destination);t0=AC.currentTime-t;src.start(0,t);while(S.bi<D.beats.length&&D.beats[S.bi][0]<t)S.bi++}};
   cur=api;document.addEventListener('visibilitychange',vis);
   try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();get(o.clap).then(function(b){CL=b}).catch(function(){});get(o.base+D.file).then(function(b){if(S.on)start(b)}).catch(fail)}catch(e){fail()}
   return api}
