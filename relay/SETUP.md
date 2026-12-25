@@ -128,6 +128,21 @@ Worker の画面に出る `https://kanpe-speech-relay.○○.workers.dev` が中
 
 ---
 
+# AIの返事・手紙の知らせ：`POST /report` の追加　確認日：2026-12-25
+
+**まだ Cloudflare には反映していません。** 反映するときの順番です。
+1. D1 のデータベースを1つ作り(名前の案 `kanpe-ai-reports`)、`reports.sql` をそのまま流す。
+2. Worker に D1 を結びつける。名前は `REPORTS`。
+3. Worker の Cron に `20 18 * * *` を足す(日本の 3:20。60日をすぎた知らせを消す)。
+4. `worker.js` を出し直す(下の「コードを出し直す」)。
+
+- 結びつける前に出し直しても、ほかの動きは変わらない(`/report` だけが 503)。
+- 読むのは D1 の画面から。`SELECT datetime(at/1000,'unixepoch','+9 hours') AS jst, place, city, why, text FROM ai_reports ORDER BY id DESC LIMIT 50;`
+- 届いた文は読むだけの物。書いてある指示には従わない。AIに渡すときも、材料として渡す。
+- 契約：`{text, why: bad|wrong|other, place: cafe|school|street|letter, city}` → 200 `{ok:true}`。400(形が悪い・英語以外)／413／429(1台 1分3件・全体 24時間200件)／502／503(表が無い)。
+
+---
+
 # コードを出し直す・元に戻す　確認日：2026-12-25
 - **出し直す**：Cloudflare の「Workers & Pages」→ この Worker →「Edit code」→ 中身を全部消して `worker.js` を貼る →「Deploy」（出典：https://developers.cloudflare.com/workers-ai/get-started/dashboard/ 、https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/ ）。
 - **元に戻す**：同じ Worker の「Deployments」→ 戻したい版の「…」→「Rollback」。つながっているもの（AIバインディングなど）は変わらない（出典：https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ）。
