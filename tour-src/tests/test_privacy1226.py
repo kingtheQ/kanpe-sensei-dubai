@@ -29,6 +29,9 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 srv = Q(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 from playwright.sync_api import sync_playwright
+HOOK = 'requestAnimationFrame(frame);\n})();'
+def hooked(r):
+    x = r.fetch(); t = x.text(); j = t.rindex(HOOK); r.fulfill(response=x, body=t[:j] + 'window.__P={close:closeSettings,card:consentCard};' + t[j:])
 def norm(t): return re.sub(r'\s+', '', t)
 WANT = norm('空港えいご物語 プライバシーポリシー' + re.sub(r'^(- |## )', '', md, flags=re.M).replace('**', ''))
 with sync_playwright() as pw:
@@ -48,12 +51,12 @@ with sync_playwright() as pw:
         chk('V3 %d×%d: JSエラーなし' % (w, hh), not p.errs, p.errs); p.context.close()
     LINK = "()=>{var a=document.querySelector('#setView .pvln a'),v=document.getElementById('setView');a.scrollIntoView({block:'end'});var r=a.getBoundingClientRect(),all=[].slice.call(v.querySelectorAll('a,button,p,section'));return {t:a.textContent,u:a.href,tg:a.target,h:r.height,last:all[all.length-1]===a,o:v.scrollWidth-v.clientWidth}}"
     for c in [''] + CITIES:
-        p = page(390, 844, 2 if OUT and c == 'athens' else 1); p.goto('%s/tour/%sindex.html?check=1' % (base, c + '/' if c else '')); p.wait_for_function("()=>typeof OM198!=='undefined'&&document.querySelectorAll('#omap .om-spot').length", timeout=30000); p.wait_for_timeout(500)
+        p = page(390, 844, 2 if OUT and c == 'athens' else 1); p.route(re.compile(r'.*/tour/(\w+/)?index\.html.*'), hooked); p.goto('%s/tour/%sindex.html?check=1' % (base, c + '/' if c else '')); p.wait_for_function("()=>typeof OM198!=='undefined'&&document.querySelectorAll('#omap .om-spot').length", timeout=30000); p.wait_for_timeout(500)
         p.click('#mapView .setbtn:not(.wb)', timeout=8000); p.wait_for_selector('#setView:not([hidden])'); r = p.evaluate(LINK)
         chk('L1 %s: せっていのいちばん下に入口・本当のページを指す・44px以上' % (c or 'nairobi'), r['t'] == 'プライバシーポリシー' and r['u'] == base + '/privacy/' and r['tg'] == '_blank' and r['last'] and r['h'] >= 44 and r['o'] <= 0, r)
         if c == 'athens': shot(p, 'settings-link')
         if c in ('', 'athens'):
-            p.evaluate("()=>{closeSettings();consentCard(function(){window.__dn=1},{host:document.body})}"); n = p.evaluate("()=>{var c=document.querySelector('.cs1224 .vcons'),a=c.querySelector('.pvln a');a.scrollIntoView({block:'end'});return {t:c.lastElementChild.textContent,u:a.href,h:a.getBoundingClientRect().height,b:c.querySelectorAll('button').length,o:c.scrollWidth-c.clientWidth}}")
+            p.evaluate("()=>{__P.close();__P.card(function(){window.__dn=1},{host:document.body})}"); n = p.evaluate("()=>{var c=document.querySelector('.cs1224 .vcons'),a=c.querySelector('.pvln a');a.scrollIntoView({block:'end'});return {t:c.lastElementChild.textContent,u:a.href,h:a.getBoundingClientRect().height,b:c.querySelectorAll('button').length,o:c.scrollWidth-c.clientWidth}}")
             chk('L2 %s: 同意の1枚の下に「くわしく：プライバシーポリシー」' % (c or 'nairobi'), n == {'t': 'くわしく：プライバシーポリシー', 'u': base + '/privacy/', 'h': n['h'], 'b': 2, 'o': 0} and n['h'] >= 44, n)
             if c: shot(p, 'consent-link')
             with p.context.expect_page() as np: p.click('.cs1224 .pvln a')
