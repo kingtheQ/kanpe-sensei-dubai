@@ -7,7 +7,7 @@ from play import serve, ROOT
 from playwright.sync_api import sync_playwright
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 HOOK = "requestAnimationFrame(frame);\n})();"
-EXPOSE = "window.__T={G:G,PREF:PREF,PBY:PBY,startVid:startVid,TRIP:TRIP,showMap:showMap,ov:ltOverlay};"
+EXPOSE = "window.__T={G:G,PREF:PREF,PBY:PBY,startVid:startVid,TRIP:TRIP,showMap:showMap,ov:ltOverlay,onPass:onPass,finishScene:finishScene,enterPlace:enterPlace,MODES:MODES};"
 INIT = r"""
 window.__dur=60;window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});
 try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
@@ -40,16 +40,70 @@ SC = [('honolulu', 'hnl_x_sunset'), ('rome', 'rom_x_trevi_coin'), ('lisbon', 'li
 OLD = [('athens', 'ath_x_acro_view'), ('sydney', 'syd_x_opera_night'), ('sydney', 'syd_x_opera_tour'), ('honolulu', 'hnl_x_hula'), ('honolulu', 'hnl_x_sunset'), ('rome', 'rom_x_trevi_coin'),
       ('bangkok', 'bkk_x_pho'), ('bangkok', 'bkk_x_river_night'), ('lisbon', 'lis_x_view_luzia'), ('lisbon', 'lis_x_tram_ride')]
 def shot(p, n): p.screenshot(path=os.path.join(OUT, n + '.png')); print('shot', n)
+import traceback
+RM = "()=>document.querySelectorAll('.trip-ov').forEach(function(o){o.remove()})"
+def go(name):
+    def d(f):
+        try: f(); print('DONE', name)
+        except Exception: print('Error', name, traceback.format_exc()[-700:])
+    return d
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
-    br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
-    try:
-        for w, h in ((360, 640), (390, 780)):
-            for k, css in (('after', ''), ('before', 'body.pt1221 #sceneView .stage{margin:-8px -16px 0 -16px!important}')):
-                for ms in (2300, 2900, 3500):
-                    ctx, p = mk(br, '/tour/', qs=''); p.set_viewport_size({'width': w, 'height': h}); p.reload(wait_until='domcontentloaded')
-                    if css: p.add_style_tag(content=css)
-                    p.wait_for_timeout(ms); print(k, w, ms, p.evaluate("()=>document.getElementById('msg').textContent")); shot(p, '%s-%d-%d' % (k, w, ms)); ctx.close()
-    except Exception as e: print('Error w', str(e)[:300])
+    br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+    @go('skate')
+    def f():
+        ctx, p = mk(br, '/tour/newyork/'); p.evaluate("SKATE1218.open({})"); p.wait_for_function("SKATE1218.state().ready&&SKATE1218.state().s==='invite'", timeout=9000); p.wait_for_timeout(700); shot(p, 'skate-1invite')
+        p.evaluate("()=>{var o=SKATE1218.state().opts;SKATE1218.choose(o[0])}"); p.wait_for_timeout(900); shot(p, 'skate-2run')
+        for k in range(4):
+            p.wait_for_function("()=>SKATE1218.state().win||SKATE1218.state().s!=='run'", timeout=15000); print(p.evaluate("SKATE1218.state()")); shot(p, 'skate-3win%d' % k); p.evaluate("SKATE1218.tap()"); p.wait_for_timeout(500); shot(p, 'skate-4arc%d' % k)
+            if k == 1: break
+        ctx.close()
+    @go('aurora')
+    def f():
+        ctx, p = mk(br, '/tour/rovaniemi/'); p.evaluate(RM); p.evaluate("()=>__aurora.open(function(){})"); p.wait_for_function("()=>__aurora.info().on", timeout=9000); p.wait_for_timeout(1500)
+        for i in range(4):
+            p.evaluate("()=>__aurora.tap()"); p.wait_for_timeout(9000); print(p.evaluate("()=>JSON.stringify(__aurora.info())")); shot(p, 'aurora-%d' % i)
+        ctx.close()
+    @go('chat')
+    def f():
+        for page, met in (('london', 'fra'), ('lisbon', 'lon')):
+            ctx, p = mk(br, '/tour/%s/' % page, ls={'kanpe-friends-v1': {'met': {met: 1}, 'read': {}, 'rep': {}, 'fu': []}}, qs='?mr=0&fr=quiet&ev=off')
+            p.evaluate("()=>{FR.btn(1);document.querySelector('.frb').click()}"); p.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=20000); p.evaluate(RM); p.wait_for_timeout(500); shot(p, 'chat-%s-1' % page)
+            p.evaluate("()=>document.querySelector('.frc button:nth-child(2)').click()"); p.wait_for_timeout(5500); p.evaluate(RM); shot(p, 'chat-%s-2' % page); ctx.close()
+    @go('lesson')
+    def f():
+        for page, code in (('zurich', 'zur'), ('frankfurt', 'fra')):
+            ctx, p = mk(br, '/tour/%s/' % page); p.evaluate(RM); p.evaluate("()=>{window.__dur=60}")
+            sid = p.evaluate("()=>Object.keys(__T.PBY).filter(function(k){return __T.PBY[k]&&__T.PBY[k].school})[0]"); print('school', sid); p.evaluate("(i)=>__T.enterPlace(i)", sid); p.wait_for_timeout(1500); shot(p, 'cafe-%s-0' % page)
+            p.evaluate("()=>{var b=document.querySelector('#sch208 .opt button');if(b)b.click()}")
+            for i in range(60):
+                p.wait_for_timeout(400); st = p.evaluate("()=>[__T.G.phase,[].filter.call(document.querySelectorAll('#panel button,#sch208 button'),function(x){return x.offsetParent&&!x.disabled}).map(function(b){return b.textContent.trim()}),!!(document.getElementById('les242card')&&!document.getElementById('les242card').hidden)]")
+                if st[2]: break
+                if i % 4 == 0: print(st)
+                p.evaluate("""()=>{if(['cue','cuing','listen','rep'].indexOf(__T.G.phase)>=0){__T.onPass();return}var B=[].filter.call(document.querySelectorAll('#panel button,#sch208 button'),function(x){return x.offsetParent&&!x.disabled&&!/ヘルプ/.test(x.textContent)});var b=B.filter(function(x){return /lesson|word/i.test(x.textContent)})[0]||B.filter(function(x){return /^GO|▶/.test(x.textContent)})[0];if(b)b.click()}""")
+            print('card', st); p.evaluate("()=>{window.__dur=4000}"); p.wait_for_timeout(1500); shot(p, 'cafe-%s-1' % page); p.wait_for_timeout(5000); shot(p, 'cafe-%s-2' % page); ctx.close()
+    @go('box')
+    def f():
+        ctx, p = mk(br, '/tour/singapore/'); p.evaluate(RM); p.touchscreen.tap(5, 5); p.evaluate("()=>{window.__dur=60000;__T.startVid(__T.PBY.sgktv,'sin_ktv1',null)}"); p.wait_for_timeout(1500); p.evaluate("()=>__T.finishScene()"); p.wait_for_timeout(3000)
+        ks = p.evaluate("()=>[].map.call(document.querySelectorAll('.dq'),function(b){return b.getAttribute('data-k')+':'+b.textContent})"); print(ks); shot(p, 'box-1menu')
+        p.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('.dq'),function(b){return /Promise/.test(b.textContent)})[0];b.click()}")
+        for i in range(3): p.wait_for_timeout(5000); shot(p, 'box-2sing%d' % i)
+        ctx.close()
+    @go('map')
+    def f():
+        ctx, p = mk(br, '/tour/athens/'); p.evaluate(RM); print(p.evaluate("()=>Object.keys(PKMAP)")); p.evaluate("()=>document.getElementById('mapPocket').click()"); p.wait_for_timeout(500); shot(p, 'pocket')
+        p.evaluate("()=>[].filter.call(document.querySelectorAll('#pkmOv button'),function(b){return /世界マップ/.test(b.textContent)})[0].click()"); p.wait_for_timeout(2500); shot(p, 'worldmap'); ctx.close()
+    TALK = [('/tour/', 'nbo_safari'), ('/tour/doha/', 'doh_city_c1'), ('/tour/doha/', 'doh_city_s1'), ('/tour/london/', 'lon_x_park_squirrel'), ('/tour/london/', 'lon_x_afternoon_tea'), ('/tour/frankfurt/', 'fra_x_ev_lulu_wurst'), ('/tour/zurich/', 'zur_x_lake_boat'), ('/tour/rovaniemi/', 'rvn_santa1'), ('/tour/sydney/', 'syd_x_market')]
+    for path, v in TALK:
+        @go(v)
+        def f():
+            ctx, p = mk(br, path, ls={'kanpe-tour-save-v1': {'ticket': 'ow', 'seen': {}}}); p.evaluate(RM); p.touchscreen.tap(5, 5)
+            p.evaluate("(v)=>{var P=__T.PBY;__T.startVid(P[Object.keys(P)[0]],v,'ev')}", v); done = 0
+            for i in range(120):
+                p.wait_for_timeout(200); p.evaluate(GO); ph = p.evaluate(PH)
+                if ph == 'cue' and not done: p.wait_for_timeout(1500); shot(p, v + '-1say'); done = 1
+                if ph in ('opts', 'pick'): p.wait_for_timeout(900); shot(p, v + '-2pick'); break
+                if ph in ('cue', 'cuing', 'listen', 'rep') and done: p.evaluate("()=>__T.onPass()")
+            ctx.close()
     br.close()
 print('件 OK')
