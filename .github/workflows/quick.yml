@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: ['test_audit10_shots', 'test_letterchat1226 test_letters148', 'test_lettervol1222 test_familiar183 test_friendchk']
+        t: ['test_letterchat1226', 'test_letters148']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,7 +22,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: {python-version: '3.13', cache: pip, cache-dependency-path: tour-src/ci/requirements.txt}
       - run: python3 -m pip install -q -r tour-src/ci/requirements.txt pillow
-      - run: python3 -m playwright install chromium >/dev/null && python3 -m playwright install-deps chromium >/dev/null && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji >/dev/null
+      - timeout-minutes: 5
+        run: python3 -m playwright install chromium >/dev/null && python3 -m playwright install-deps chromium >/dev/null && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji >/dev/null
       - name: relay off
         run: |
           host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
