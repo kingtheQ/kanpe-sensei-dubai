@@ -3455,6 +3455,15 @@ for _c in CARL168_CITIES:
     open(_f, 'w', encoding='utf-8').write(_t)
 print('carl168 parts ->', len(CARL168_CITIES), 'city pages')
 
+# ---------- 2026-12-26: 一息ついても切れない聞き取り(tour-src/pause1226.js)。全ページの setupAction の start の直前に差しこみ、長めの文だけ判定のタイミングを変える ----------
+def pause1226_patch(t):
+    t = rep(t, " function start(){\n  stopSay();resetCard();", _rd('pause1226.js') + " function start(){\n  stopSay();resetCard();")
+    t = rep(t, "  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n  rec=r;r.lang='en-US';", "  if(pzLong()){pzStart();return}\n  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n  rec=r;r.lang='en-US';")
+    t = rep(t, " G.mute=function(){if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;Snd.duck(0);if(act.isConnected)setIdle();heardEl.textContent=''};\n function finish(",
+               " G.mute=function(){pzOff();if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;Snd.duck(0);if(act.isConnected)setIdle();heardEl.textContent=''};\n function finish(")
+    t = rep(t, "  if(listening){try{if(rec)rec.stop()}catch(e){}return}\n  start()});", "  if(pzTap())return;\n  if(listening){try{if(rec)rec.stop()}catch(e){}return}\n  start()});")
+    return t
+
 # ---------- タスク244: 聞き返された単語の発音記号(CLW244_IPA)。全ページが出来たあとで、そのページの自分の番の文(y・en・cue)に出る単語の分を cmudict(ipa.py)から作る ----------
 import clw244_ipa
 _n244 = []
@@ -3462,6 +3471,7 @@ for _c, _n in chk165_index.CITIES + [('ending', '')]:
     _f = os.path.join(ROOT, 'tour', 'index.html' if _c == 'nbo' else _c + '/index.html')
     _t = open(_f, encoding='utf-8').read()
     _t, _k = clw244_ipa.fill(_t)
+    _t = pause1226_patch(_t)
     open(_f, 'w', encoding='utf-8').write(_t); _n244.append(_k)
 print('clw244 ipa ->', len(_n244), 'pages, words', min(_n244), '-', max(_n244))
 
