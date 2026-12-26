@@ -3369,7 +3369,7 @@ var TRIP=(function(){
   if(o.ja){var j=E('span','jp',o.ja);j.setAttribute('lang','ja');b.appendChild(j)}
   [1,2].forEach(function(k){var f=E('i','lp26-fold');f.style.top=(k*33.33)+'%';f.setAttribute('aria-hidden','true');b.appendChild(f)});
   sc.appendChild(b);n.appendChild(sc);n.sc=sc;n.en=en;n.px=o.px||28;en.style.fontSize=n.px+'px';return n}
- /* 画面に置いたあとに呼ぶ: いちばん長い単語が1行に入る大きさにする(390pxではそのまま。320pxなどの細い画面だけ下がる) */
+ /* 画面に置いたあとに呼ぶ: いちばん長い単語が1行に入る大きさにする(ふつうはそのまま。15文字などの長い単語があるときと、320pxなどの細い画面だけ少し下がる) */
  function paperFit(n){
   try{var w=n.en.clientWidth,cs=getComputedStyle(n.en),g=document.createElement('canvas').getContext('2d'),m=0;if(!w)return n.px;
    g.font=cs.fontWeight+' '+n.px+'px '+cs.fontFamily;String(n.en.textContent).split(/[\s—–-]+/).forEach(function(t){m=Math.max(m,g.measureText(t).width)});
@@ -6467,13 +6467,13 @@ var AZV=(function(){
     paGraph(ctx,kind) が、天井のスピーカーを通した音の道を作る: 低い音と高い音を落とす(こもり)→ 中音を持ち上げる(ラッパ型スピーカーのひびき)→ 少しだけ歪ませる → 遠くのスピーカーの遅れ2つ＋広い部屋の反響。
     kind='hall'(空港のロビー)/'cabin'(機内。反響は短い)。言葉は聞き取れる強さにとどめる(恒常テスト test_letterchat1226.py が、帯域・反響・聞き取りやすさ・大きさを測る)。
     ルル・店員など、ほかの声は通さない。反響の素は計算で作る(録音・外部の音は使わない)。毎回同じ音になる */
- var PAK={hall:{hp:360,lp:3100,pk:4.5,rt:1.7,wet:.30,pre:.03,slap:[[.085,.24],[.16,.14]],g:1.5},cabin:{hp:420,lp:3300,pk:5,rt:.35,wet:.16,pre:.008,slap:[],g:1.5}};
+ var PAK={hall:{hp:360,lp:3100,pk:4.5,rt:1.7,wet:.30,pre:.03,slap:[[.085,.24],[.16,.14]],g:.42},cabin:{hp:420,lp:3300,pk:5,rt:.35,wet:.16,pre:.008,slap:[],g:.5}};
  A.PAK=PAK;
  A.paGraph=function(c,kind){
   var K=PAK[kind]||PAK.hall,i=c.createGain(),o=c.createGain(),x=i;o.gain.value=K.g;
   function bq(t,f,q,g){var b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;if(g!=null)b.gain.value=g;x.connect(b);x=b}
   bq('highpass',K.hp,.7);bq('highpass',K.hp,.7);bq('peaking',1650,.9,K.pk);bq('lowpass',K.lp,.7);bq('lowpass',K.lp,.7);
-  var ws=c.createWaveShaper(),cv=new Float32Array(1025),n;for(n=0;n<1025;n++){var v=n/512-1;cv[n]=Math.tanh(2.2*v)/Math.tanh(2.2)}ws.curve=cv;x.connect(ws);x=ws;
+  var ws=c.createWaveShaper(),cv=new Float32Array(1025),n;for(n=0;n<1025;n++){var v=n/512-1;cv[n]=Math.tanh(2.2*v)/Math.tanh(2.2)}ws.curve=cv;x.connect(ws);x=ws;bq('lowpass',3800,.7);   /* 歪みで生まれた高い音も落とす */
   var dry=c.createGain();dry.gain.value=.8;x.connect(dry);dry.connect(o);
   K.slap.forEach(function(s){var d=c.createDelay(1),l=c.createBiquadFilter(),g=c.createGain();d.delayTime.value=s[0];l.type='lowpass';l.frequency.value=2200;g.gain.value=s[1];x.connect(d);d.connect(l);l.connect(g);g.connect(o)});
   var len=Math.floor(c.sampleRate*K.rt),ir=c.createBuffer(1,len,c.sampleRate),h=ir.getChannelData(0),sd=20261226,e=0,lp=0;

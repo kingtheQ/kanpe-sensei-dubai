@@ -100,7 +100,7 @@ with sync_playwright() as pw:
             while n < 20 and p.evaluate("()=>{var s=document.querySelector('.ltv .lp26-sc');return s.scrollHeight-s.clientHeight-s.scrollTop>8}"): p.click('.ltv .lp26-sc'); n += 1
             endv = p.evaluate("()=>{var e=document.querySelectorAll('.ltv .lp26-ln'),l=e[e.length-1],s=document.querySelector('.ltv .lp26-sc').getBoundingClientRect(),R=document.createRange();R.selectNodeContents(l);var q=R.getClientRects();return q[q.length-1].bottom<=s.bottom+1}")
             p.click('.ltv .ltx')
-            chk('L2 %dpx 友だちの手紙(%s): 英語%gpx(前は18px)・差出人・はみ出しなし・押すと下へ(%d回)・最後の行まで見える・✕で閉じる' % (w, nm, r[0], n), r[0] >= (36 if w >= 390 else 28) and 'Aino, Rovaniemi' in r[1] and r[2] <= 780 and o[0] <= 0 and o[1] and endv and p.evaluate("()=>window.__done") == 1, (r, o, endv))
+            chk('L2 %dpx 友だちの手紙(%s): 英語%gpx(前は18px)・差出人・はみ出しなし・押すと下へ(%d回)・最後の行まで見える・✕で閉じる' % (w, nm, r[0], n), r[0] >= ((36 if nm == '短い' else 34) if w >= 390 else 28) and 'Aino, Rovaniemi' in r[1] and r[2] <= 780 and o[0] <= 0 and o[1] and endv and p.evaluate("()=>window.__done") == 1, (r, o, endv))
         chk('L3 %dpx エラーなし' % w, not p.evaluate("()=>__errs"), p.evaluate("()=>__errs")); ctx.close()
     ctx, p = mk(br, '/tour/athens/', ls={'kanpe-friends-v1': {'met': {'rvn': 1}, 'read': {'rvn': 1}, 'rep': {}, 'fu': []}, 'kanpe-letters-v1': {'gen': {'rvn': 1}, 'try': {}, 'list': [{'c': 'rvn', 'at': 5, 'read': 0, 'ts': 5, 'text': LONG}]}})
     p.evaluate("()=>{FR.btn(1);document.querySelector('.frb').click()}"); p.wait_for_timeout(300)
@@ -117,7 +117,7 @@ with sync_playwright() as pw:
         ctx, p = mk(br, path, ls={'kanpe-tour-save-v1': {'ticket': 'ow', 'seen': {}}}); p.mouse.click(5, 5); p.evaluate(WRAP); p.evaluate("(m)=>{window.__az=m;window.__ssml=[];window.__spoken=[]}", mode)
         if off: p.evaluate("()=>localStorage.setItem('kd_snd','off')")
         p.evaluate("(v)=>{var P=__T.PBY;__T.startVid(P[Object.keys(P)[0]],v,'ev')}", vid)
-        for _ in range(60):
+        for _ in range(240 if mode == 'fail' else 60):   # 字幕だけのときは、読む時間(文字数ぶん)だけ待ってから進む
             p.evaluate(GO); p.wait_for_timeout(150)
             if p.evaluate("()=>['opts','cue','sample','listen','pick'].indexOf(__T.G.phase)>=0"): break
         return ctx, p

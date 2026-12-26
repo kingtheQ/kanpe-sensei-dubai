@@ -1022,7 +1022,7 @@ var TRIP=(function(){
   if(o.ja){var j=E('span','jp',o.ja);j.setAttribute('lang','ja');b.appendChild(j)}
   [1,2].forEach(function(k){var f=E('i','lp26-fold');f.style.top=(k*33.33)+'%';f.setAttribute('aria-hidden','true');b.appendChild(f)});
   sc.appendChild(b);n.appendChild(sc);n.sc=sc;n.en=en;n.px=o.px||28;en.style.fontSize=n.px+'px';return n}
- /* 画面に置いたあとに呼ぶ: いちばん長い単語が1行に入る大きさにする(390pxではそのまま。320pxなどの細い画面だけ下がる) */
+ /* 画面に置いたあとに呼ぶ: いちばん長い単語が1行に入る大きさにする(ふつうはそのまま。15文字などの長い単語があるときと、320pxなどの細い画面だけ少し下がる) */
  function paperFit(n){
   try{var w=n.en.clientWidth,cs=getComputedStyle(n.en),g=document.createElement('canvas').getContext('2d'),m=0;if(!w)return n.px;
    g.font=cs.fontWeight+' '+n.px+'px '+cs.fontFamily;String(n.en.textContent).split(/[\s—–-]+/).forEach(function(t){m=Math.max(m,g.measureText(t).width)});
