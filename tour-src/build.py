@@ -2056,7 +2056,7 @@ OLDMAP1222 = ("(function(){var wb=/\\/tour\\/[^\\/]+\\/(index\\.html)?$/.test(lo
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
     return ("b.appendChild(s4);voiceSetSection(b);\n var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));"
-            "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}\n $m('setView').hidden=false;")   # 2026-12-25: AIの返事・手紙を知らせる(せっていのいちばん下。aireport1225.js)。開いているあいだは自由な会話を止める
+            "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);CRED1226(b);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}\n $m('setView').hidden=false;")   # 2026-12-25: AIの返事・手紙を知らせる(せっていのいちばん下。aireport1225.js)。開いているあいだは自由な会話を止める
 # ---- 場面の部品(ナイロビ・ドーハ共通) ----
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)
 # ---- タスク190: GO！(同じ場所の2回目以降は出さない)と、場面の入りの地の文(設定で日本語／英語だけ) ----
@@ -2226,6 +2226,7 @@ function shopRescue(){
  later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
  return true}
 """
+EVJS += _rd('credits1226.js') + '\n'   # 2026-12-26: せってい「クレジット」(天気・字・部品の権利表示。全文は licenses.txt)
 EVJS += _rd('aireport1225.js') + '\n'   # 2026-12-25: AIの返事・手紙を、せっていから知らせる
 EVJS += _rd('freetalk.js')   # 英会話カフェの5分自由会話(タスク073): 誘い・聞き取り・中継 /chat・締め。使うのは場面データに freetalk=1 がある場面だけ
 EVSLOTS_ALL = json.dumps(pre_first(lost_bag_data.SLOTS + letter_data.SLOTS + fr_data.SLOTS + event_data.SLOTS + doha_data.SLOTS + merchant_data.SLOTS + shop_data.SLOTS), ensure_ascii=False)   # タスク165: 全都市インデックスも同じ出来事の一覧を使う
@@ -2633,7 +2634,7 @@ o = rep(o, "function startScene(){\n clearPanel();var S=G.scene;", "function sta
 o = rep(o, "if(evGate('enter',id,function(){enterPlace(id)}))return;if(pl.hub){enterHub(pl);return}",
         "if(evGate('enter',id,function(){enterPlace(id)}))return;if(pl.win&&!save.ticket){winStart();return}if(pl.hub){enterHub(pl);return}")
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + WINCSS + VOICECSS)
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ナイロビ</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ナイロビ</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, "worldMark('dubai')", "worldMark('nairobi')")
 o = rep(o, "function runStory(vid){startVid(G.scene.pl,vid,'hub')}",
@@ -2737,7 +2738,7 @@ main += chat_js('doh', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Asia/Qatar'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ドーハ</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ドーハ</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -2757,7 +2758,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
         "showMap();if(S.pl.id==='dride')setMode('city')}")
 o = rep(o, KBASE, KBASE +
         MM231.k('doh', 'doh') + MM231.k('dohc', 'doh'))   # タスク231: 空港も街も、ドーハの楽器で全都市と同じメロディ(街のタブは doh に、dohc は名前だけ残す)
-o = rep(o, REC, record('ドーハの'))
+o = rep(o, REC, record('ドーハ'))
 o = trip_patches(o, 'doha')
 o = rep(o, "showMap();if(S.pl.id==='dride')setMode('city')}", "showMap();if(S.pl.id==='dride')setMode('city')})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1538';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -2782,7 +2783,7 @@ main += _rd('rvnnight.js')   # ホテルの夜の作り直し(キング 2026-12-
 o = ev_patches(common(src, 'Europe/Helsinki'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ロヴァニエミ</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ロヴァニエミ</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -2797,7 +2798,7 @@ o = rep(o, KBASE, KBASE +
         "st:function(s,t,e){var KR=[60,62,65,67,69,67,65,62];if(s%8===0)pluck(hz(KR[(s>>3)%8]),t,e*4,ngt?.05:.07);"
         "if(s%32===0)tone(hz(36),t,e*28,'sine',.05,.6)}};"
         + MM231.k('rvnmap', 'rvn'))   # タスク231: 地図はロヴァニエミの楽器で全都市と同じメロディ(rvnmap)。K.rvn(静かな音)はオーロラの場面(aurora.js)のために残す
-o = rep(o, REC, record('ロヴァニエミの'))
+o = rep(o, REC, record('ロヴァニエミ'))
 # ---- タスク159: コード描画の場面(背景の実画が届くまで)のキングとルルを、旧いドット(HEROMAP・BUDDYMAP)から今の絵(前向きの立ち絵を小さくした cd159-*。tour-src/art/prep_codehero159.py)へ。
 #      大きさ: キングの頭24px=今までと同じ(相手の n144- は頭25px。比1.04)。足もと y=147・立つ場所の中心も今までと同じ。絵が読めないときは今までのドット。背景は触らない
 o = rep(o, "function drawFront(){",
@@ -2837,7 +2838,7 @@ main += chat_js('ath', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Europe/Athens'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 アテネ</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 アテネ</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -2851,7 +2852,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。地中海ふうの、ゆっくりした つま弾き(ブズーキ風)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
         MM231.k('ath', 'ath'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('アテネの'))
+o = rep(o, REC, record('アテネ'))
 o = trip_patches(o, 'athens')
 o = rep(o, "showMap();/*ATH_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f5aa8';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -2880,7 +2881,7 @@ main += chat_js('rom', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Europe/Rome'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ローマ</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ローマ</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -2894,7 +2895,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりしたマンドリン風のつま弾き(ナポリ民謡ふうの短い音型)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
         MM231.k('rom', 'rom'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('ローマの'))
+o = rep(o, REC, record('ローマ'))
 o = trip_patches(o, 'rome')
 o = rep(o, "showMap();/*ROM_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1538';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -2923,7 +2924,7 @@ main += chat_js('zur', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Europe/Zurich'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 チューリッヒ</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 チューリッヒ</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -2937,7 +2938,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。山の国らしい、ゆっくりした 澄んだ つま弾き(シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
         MM231.k('zur', 'zur'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('チューリッヒの'))
+o = rep(o, REC, record('チューリッヒ'))
 o = trip_patches(o, 'zurich')
 o = rep(o, "showMap();/*ZUR_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#d8202a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: スイスの赤
@@ -2968,7 +2969,7 @@ main += chat_js('fra', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Europe/Berlin'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 フランクフルト</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 フランクフルト</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -2982,7 +2983,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりした、やわらかい弦のつま弾き(アコーディオンの代わりに低めの音)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
         MM231.k('fra', 'fra'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('フランクフルトの'))
+o = rep(o, REC, record('フランクフルト'))
 o = trip_patches(o, 'frankfurt')
 o = rep(o, "showMap();/*FRA_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#8a1f2a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -3013,7 +3014,7 @@ main += chat_js('hon', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Pacific/Honolulu'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ホノルル</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ホノルル</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -3027,7 +3028,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりした、やわらかいウクレレ風のつま弾き(シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
         MM231.k('hon', 'hon'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('ホノルルの'))
+o = rep(o, REC, record('ホノルル'))
 o = trip_patches(o, 'honolulu')
 o = rep(o, "showMap();/*HON_END*/}", "SEA1223.after(S,showMap)})}")   # 2026-12-23: 東の浜辺のあと、海のミニゲームに入るか ▶ で聞く(ほかの場所はそのまま地図へ。進行・日付・お金に触れない)
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f8a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -3067,7 +3068,7 @@ main += chat_js('syd', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Australia/Sydney'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 シドニー</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 シドニー</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -3081,7 +3082,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。明るく、ゆったりした つま弾き(港の風の低い音。シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
         MM231.k('syd', 'syd'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('シドニーの'))
+o = rep(o, REC, record('シドニー'))
 o = trip_patches(o, 'sydney')
 o = rep(o, "showMap();/*SYD_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1a6a8a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -3128,7 +3129,7 @@ main += chat_js('sin', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Asia/Singapore'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 シンガポール</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 シンガポール</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -3146,7 +3147,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりした、やわらかい つま弾き(五音の音型。シャカシャカした高い音は使わない)。実機の音は未確認
 o = rep(o, KBASE, KBASE +
         MM231.k('sin', 'sin'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('シンガポールの'))
+o = rep(o, REC, record('シンガポール'))
 o = trip_patches(o, 'singapore')
 o = rep(o, "showMap();/*SIN_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#a01c28';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: 国旗の赤
@@ -3206,7 +3207,7 @@ main += chat_js('nyc', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'America/New_York'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ニューヨーク</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ニューヨーク</title>')
 # 2026-12-20 ゴスペルの歌: 地図へ出る(exitBtn)・ほかの場面が始まるときは、歌の音を止める
 o = rep(o, "$m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});", "$m('exitBtn').addEventListener('click',function(){if(typeof gos1220Off==='function')gos1220Off();if(typeof FT!=='undefined'&&FT.exit())return;showMap()});")
 o = rep(o, "var d=DLG[vid];lastId=vid;G.sid++;", "if(typeof gos1220Off==='function')gos1220Off();var d=DLG[vid];lastId=vid;G.sid++;")
@@ -3224,7 +3225,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりした、やわらかい つま弾き(ジャズ風の短い音型。シャカシャカした高い音は使わない)
 o = rep(o, KBASE, KBASE +
         MM231.k('nyc', 'nyc'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('ニューヨークの'))
+o = rep(o, REC, record('ニューヨーク'))
 o = trip_patches(o, 'newyork')
 o = rep(o, "showMap();/*NYC_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#c28a12';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: タクシーの黄色
@@ -3253,7 +3254,7 @@ main += chat_js('lis', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Europe/Lisbon'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 リスボン</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 リスボン</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -3267,7 +3268,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりした、やわらかい弦のつま弾き(ポルトガルギターの代わりに低めの音)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
         MM231.k('lis', 'lis'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('リスボンの'))
+o = rep(o, REC, record('リスボン'))
 o = trip_patches(o, 'lisbon')
 o = rep(o, "showMap();/*LIS_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f6a4a';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -3303,7 +3304,7 @@ main += chat_js('lon', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Europe/London'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ロンドン</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 ロンドン</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -3317,7 +3318,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりしたオルゴール風のつま弾き(ビッグ・ベンの鐘のような下がる音型)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
         MM231.k('lon', 'lon'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('ロンドンの'))
+o = rep(o, REC, record('ロンドン'))
 o = trip_patches(o, 'london')
 o = rep(o, "showMap();/*LON_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f2f55';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
@@ -3355,7 +3356,7 @@ main += chat_js('bkk', '../assets/art/')   # タスク123: 世界の友達とス
 o = ev_patches(common(src, 'Asia/Bangkok'))
 for _a, _b in SHARED: o = rep(o, _a, _b)
 o = rep(o, " if(!G.camp)addHelp(T)}", " if(!G.camp&&!G.scene.d.nohelp)addHelp(T)}")
-o = rep(o, '<title>カンペ先生 ドバイ編</title>', '<title>空港えいご物語 世界一周編 バンコク</title>')
+o = rep(o, '<title>空港えいご物語 ドバイ編</title>', '<title>空港えいご物語 世界一周編 バンコク</title>')
 o = rep(o, SNOTE_OLD, SNOTE_NEW)
 o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + VOICECSS)
 o = rep(o, "'../world/?map=1'", "'../../world/?map=1'", 2)
@@ -3369,7 +3370,7 @@ o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}showMap()}",
 # 音: 基本は静か。ゆっくりした五音音階のつま弾き(ほら貝・ゴングを思わせる低い持続音)。シャカシャカした高い音は使わない
 o = rep(o, KBASE, KBASE +
         MM231.k('bkk', 'bkk'))   # タスク231: マップの音楽は全都市同じメロディ。楽器だけ都市ごと(mapmusic231_data.py)
-o = rep(o, REC, record('バンコクの'))
+o = rep(o, REC, record('バンコク'))
 o = trip_patches(o, 'bangkok')
 o = rep(o, "showMap();/*BKK_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#2d2a6e';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")

@@ -570,7 +570,7 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100p
 
 <div id="app">
   <div id="mapView">
-    <div class="mapbar"><h1>ドバイ国際空港 ターミナル3<small>コンコースB・カンペ先生 試作</small></h1><div style="display:flex;gap:6px;align-items:center"><span class="badge">私用</span><button id="worldBtn" class="btn sub" type="button" aria-label="世界マップへ">🌏</button><button id="sndBtn" class="btn sub" type="button" aria-label="音のオンオフ">🔊</button></div></div>
+    <div class="mapbar"><h1>ドバイ国際空港 ターミナル3<small>コンコースB</small></h1><div style="display:flex;gap:6px;align-items:center"><button id="worldBtn" class="btn sub" type="button" aria-label="世界マップへ">🌏</button><button id="sndBtn" class="btn sub" type="button" aria-label="音のオンオフ">🔊</button></div></div>
     <div id="pips" aria-label="進み具合"></div>
     <div id="map"><svg id="paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
     <div id="modeBar" class="modebar"></div>
@@ -4733,7 +4733,7 @@ function openSettings(){
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
- var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
+ var s5=sSec('ルルの カバンの きろくちょう');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','アルバムの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);CRED1226(b);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
  $m('setView').hidden=false;$m('setBack').focus()}
 function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}
  if(G.view==='scene'&&G.scene&&!G.scene.hub&&G.cueSil!==undefined&&(G.cueSil!==PREF.silent||G.cueMode!==PREF.mode)&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist')){G.sid++;clearTimers();stopSay();showCue()}}
@@ -5721,7 +5721,7 @@ BGS.lost=function(){airWall('#ece6d6');floorAir('#d8d0bc','#c4bca6');signBox(90,
 
 /* ---------- 4つのモード(空港⇄到着⇄街⇄出発) ---------- */
 var MODES={arr:{p:PLACES_ARR,b:'🛬 到着',h:'ドバイに到着<small>入国審査からタクシーまで</small>',snd:'map'},
- air:{p:PLACES_AIR,b:'✈ 空港',h:'ドバイ国際空港 ターミナル3<small>コンコースB・カンペ先生 試作</small>',snd:'map'},
+ air:{p:PLACES_AIR,b:'✈ 空港',h:'ドバイ国際空港 ターミナル3<small>コンコースB</small>',snd:'map'},
  city:{p:PLACES_CITY,b:'🏙 街',h:'ドバイの街<small>バスで出かけよう・実在の場所</small>',snd:'city'},
  dep:{p:PLACES_DEP,b:'🛫 出発',h:'ドバイから出発<small>チェックインから機内まで</small>',snd:'map'}};
 function refreshCityBtn(){
@@ -7215,6 +7215,27 @@ function shopRescue(){
  var st=panel.querySelector('.stat');if(st){st.className='stat';st.textContent=''}
  later(450,function(){npcMsg(T.slow[2],whoNow());spSay=true;sayNpc(T.slow[2],.8,S.pitch,gd(function(){spSay=false;later(500,advance)}))});
  return true}
+/* ===== せってい「クレジット」(2026-12-26): 使わせてもらっているもの(天気・字・絵の土台・発音記号・声・部品)の権利表示 =====
+   ・ふだんは「クレジットを 見る」の1つだけ。押すと開く。場面の画面には何も足さない。地図の天気の下の小さな「Open-Meteo」は onemap.js(Open-Meteo の条件: 天気を出す所のそばにリンク)。
+   ・ライセンスの全文は、サイトの根の licenses.txt の1か所。部品を足したら、ここと licenses.txt の両方に足す(恒常テスト test_storefix1226.py) */
+var CRED1226_LIST=[
+ ['いまの 天気','Open-Meteo（CC BY 4.0）。気温と しつどは 四捨五入して 出しています','https://open-meteo.com/'],
+ ['もじの かたち','M PLUS Rounded 1c・Zen Kurenaido・DotGothic16（SIL OFL 1.1）'],
+ ['単語カードの 絵の もと','Noto Emoji（Apache License 2.0）。小さな ドット絵に かえています'],
+ ['発音記号の もと','CMU Pronouncing Dictionary（© Carnegie Mellon University）'],
+ ['人の 声と 聞き取り','Microsoft Azure AI Speech、Speech SDK（MIT）'],
+ ['水晶の 声の しくみ','Pocket TTS（Kyutai、CC BY 4.0）、pocket-tts-js（MIT）、ONNX Runtime（MIT）']];
+function CRED1226(b){
+ var s=sSec('クレジット');s.id='cred1226';
+ var op=el('button','btn sub','クレジットを 見る'),bx=el('div','airp');op.type='button';op.setAttribute('aria-expanded','false');bx.hidden=true;
+ function link(t,u){var a=el('a','crln',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
+ CRED1226_LIST.forEach(function(x){var r=el('div','crrow');r.appendChild(el('div','tt',x[0]));r.appendChild(el('div','dd2',x[1]));if(x[2])r.appendChild(link('Open-Meteo.com をひらく',x[2]));bx.appendChild(r)});
+ bx.appendChild(link('ライセンスの 全文（英語）',(/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../':'../')+'licenses.txt'));
+ var cl=el('button','btn sub','とじる');cl.type='button';bx.appendChild(cl);
+ op.addEventListener('click',function(){bx.hidden=false;op.hidden=true;op.setAttribute('aria-expanded','true')});
+ cl.addEventListener('click',function(){bx.hidden=true;op.hidden=false;op.setAttribute('aria-expanded','false');op.focus()});
+ s.appendChild(op);s.appendChild(bx);b.appendChild(s)}
+
 /* ===== AIの返事・手紙を、作った人に知らせる(キング 2026-12-25「知らせるボタンは、設定の中でいいです。世界観が重要です」) =====
    ・出る所は「せってい」のいちばん下の1つだけ。会話の画面と手紙には、ボタンも印も置かない。知らせるものが無いときは、せっていにも出さない。
    ・対象は、いちばん新しく見たAIの文1つ(自由な会話の返事・直した文か、開いた手紙)。この中(メモリ)だけに置き、端末には残さない。ページを変えると消える。

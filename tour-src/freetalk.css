@@ -30,3 +30,5 @@ body:has(#setView:not([hidden])) #micFab{visibility:hidden}
 .airp{display:flex;flex-direction:column;gap:10px}.airp[hidden]{display:none}
 .airt{border:2px solid #2a3358;border-radius:4px;padding:8px 10px;max-height:132px;overflow-y:auto;font-size:14px;font-weight:700;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .airr{display:flex;gap:10px}.airr .btn{flex:1;min-width:0}.airr .btn:disabled{opacity:.45}
+/* 2026-12-26: せってい「クレジット」(credits1226.js) */
+.crrow .dd2{overflow-wrap:anywhere}.crln{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:800;color:var(--gold);text-underline-offset:3px}

@@ -1032,6 +1032,10 @@
   "test_aireport1225.py": {
    "sec": 180.0,
    "timeout": 1200
+  },
+  "test_storefix1226.py": {
+   "sec": 150.0,
+   "timeout": 900
   }
  }
 }

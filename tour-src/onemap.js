@@ -520,7 +520,7 @@ var OM198=(function(){
   var map=st.m,w=st.wx;if(!map||!w)return;
   w.hidden=false;
   function put(r){if(st.m!==map)return;w.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true">'+WIC[r&&r.typ?'typ':(r&&r.C)||'clear']+'</svg>';var sp=document.createElement('span');sp.textContent=wxText(r);w.appendChild(sp);w.setAttribute('data-city',map.city);w.setAttribute('data-typ',r&&r.typ?'1':'0');
-   var ck=document.createElement('b');ck.className='omck';w.appendChild(ck);var un=document.createElement('i');un.className='omun';w.appendChild(un);st.wxr=r;clock();wxFx();if(r)nyPlate()}
+   var ck=document.createElement('b');ck.className='omck';w.appendChild(ck);var un=document.createElement('i');un.className='omun';w.appendChild(un);if(r&&!r.typ){var cr=document.createElement('a');cr.className='omcr';cr.href='https://open-meteo.com/';cr.target='_blank';cr.rel='noopener noreferrer';cr.textContent='Open-Meteo';cr.setAttribute('aria-label','Weather data by Open-Meteo.com');w.appendChild(cr)}st.wxr=r;clock();wxFx();if(r)nyPlate()}
   put(null);
   try{if(typeof WX!=='undefined'&&WX.get&&map.wx){WX.get([map.wx],function(m){put(m[map.wx])});return}}catch(e){}
   put(null)}
