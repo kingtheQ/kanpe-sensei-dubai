@@ -61,7 +61,7 @@ with sync_playwright() as pw:
             if c: shot(p, 'consent-link')
             with p.context.expect_page() as np: p.click('.cs1224 .pvln a')
             q = np.value; q.wait_for_load_state(); chk('L3 %s: 別のタブで開き、同意の1枚は選ぶ途中のまま' % (c or 'nairobi'), q.title() == '空港えいご物語 プライバシーポリシー' and p.evaluate("()=>document.querySelectorAll('.cs1224').length===1&&!window.__dn"))
-            q.click('#back'); p.wait_for_timeout(700); chk('L4 %s: 「ゲームに もどる」で、別のタブが閉じる(閉じられないときは さいしょの画面)' % (c or 'nairobi'), q.is_closed() or '/world/' in q.url, q.url if not q.is_closed() else ''); print('   閉じた:', q.is_closed())
+            q.evaluate("()=>{setTimeout(function(){document.getElementById('back').click()},60)}"); p.wait_for_timeout(900); chk('L4 %s: 「ゲームに もどる」で、別のタブが閉じる(閉じられないときは さいしょの画面)' % (c or 'nairobi'), q.is_closed() or '/world/' in q.url, q.url if not q.is_closed() else ''); print('   閉じた:', q.is_closed())
         chk('L5 %s: JSエラーなし' % (c or 'nairobi'), not p.errs, p.errs); p.context.close()
     br.close()
 print('\n%d / %d 件 OK' % (cnt[0] - len(bad), cnt[0])); sys.exit(1 if bad else 0)
