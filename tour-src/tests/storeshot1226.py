@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     try:
         ctx, p = mk(br, '/world/', qs='', hook=False); p.wait_for_timeout(2500); shot(p, 'world'); ctx.close()
         for w, h in ((360, 640), (360, 740), (390, 780), (412, 915)):
-            ctx, p = mk(br, '/tour/', qs=''); p.set_viewport_size({'width': w, 'height': h}); p.reload(); p.wait_for_timeout(3500)
+            ctx, p = mk(br, '/tour/', qs=''); p.set_viewport_size({'width': w, 'height': h}); p.reload(); p.wait_for_function("()=>/広間で英語/.test((document.getElementById('msg')||{}).textContent||'')", timeout=15000); p.wait_for_timeout(1400)
             print('SAGE', w, h, p.evaluate("()=>JSON.stringify([innerWidth,document.documentElement.clientWidth,document.documentElement.scrollWidth].concat([].map.call(document.querySelectorAll('canvas,#stage,#panel,#msg'),function(e){var b=e.getBoundingClientRect();return [e.id||e.className,Math.round(b.left),Math.round(b.right),Math.round(b.top),Math.round(b.bottom)]})))"))
             shot(p, 'sage-%dx%d' % (w, h)); ctx.close()
     except Exception as e: print('Error w', str(e)[:300])
