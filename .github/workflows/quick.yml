@@ -10,7 +10,11 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ['test_audit10_shots', 'test_letterchat1226 test_letters148', 'test_lettervol1222 test_familiar183 test_friendchk']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,7 +28,7 @@ jobs:
           host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
           if [ -n "$host" ]; then printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null; fi
       - run: |
-          s=$(date +%s); timeout 900 python3 -I -B tour-src/tests/test_audit10_shots.py || true; echo "sec=$(($(date +%s)-s))"
+          for t in ${{ matrix.t }}; do rc=0; timeout 1100 python3 -B tour-src/tests/$t.py > /tmp/o.txt 2>&1 || rc=$?; echo "### $t rc=$rc ok=$(grep -c '^OK' /tmp/o.txt)"; grep -v '^OK' /tmp/o.txt | cut -c1-900 | tail -25 || true; done
           python3 - <<'P'
           import glob,base64,os,io
           from PIL import Image
