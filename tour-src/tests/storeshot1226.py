@@ -45,8 +45,11 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     try:
         for w, h in ((360, 640), (390, 780)):
-            ctx, p = mk(br, '/tour/', qs=''); ctx.add_init_script('window.__dur=6000'); p.set_viewport_size({'width': w, 'height': h}); p.reload(); p.wait_for_function("()=>/広間で英語/.test((document.getElementById('msg')||{}).textContent||'')", timeout=20000); p.wait_for_timeout(700)
-            shot(p, 'after-%d' % w); p.add_style_tag(content='body.pt1221 #sceneView .stage{margin:-8px -16px 0 -16px!important}'); p.wait_for_timeout(300); shot(p, 'before-%d' % w); ctx.close()
+            for k, css in (('after', ''), ('before', 'body.pt1221 #sceneView .stage{margin:-8px -16px 0 -16px!important}')):
+                for ms in (2300, 2900, 3500):
+                    ctx, p = mk(br, '/tour/', qs=''); p.set_viewport_size({'width': w, 'height': h}); p.reload(wait_until='domcontentloaded')
+                    if css: p.add_style_tag(content=css)
+                    p.wait_for_timeout(ms); print(k, w, ms, p.evaluate("()=>document.getElementById('msg').textContent")); shot(p, '%s-%d-%d' % (k, w, ms)); ctx.close()
     except Exception as e: print('Error w', str(e)[:300])
     br.close()
 print('件 OK')
