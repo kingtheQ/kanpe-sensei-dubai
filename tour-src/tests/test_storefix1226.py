@@ -58,7 +58,7 @@ def city(p, base, c): p.goto('%s/tour/%sindex.html?check=1' % (base, c + '/' if 
 HITS = """()=>{function R(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}
  var W=document.getElementById('omwx'),c=W.querySelector('.omcr');function hit(n){var o=[];[W].concat(n?[n]:[]).forEach(function(q){var w=R(q);document.querySelectorAll('#omap .om-disc,#omap .om-plate').forEach(function(e,i){var b=R(e),x=Math.min(w[2],b[2])-Math.max(w[0],b[0]),y=Math.min(w[3],b[3])-Math.max(w[1],b[1]);if(b[2]>b[0]&&x>1&&y>1)o.push(i)})});return o}
  if(!c)return {c:null};var on=hit(c);c.style.display='none';var off=hit();c.style.display='';var r=R(c),w=R(W);
- return {c:c.textContent,href:c.href,rel:c.rel,target:c.target,fs:parseFloat(getComputedStyle(c).fontSize),add:on.filter(function(i){return off.indexOf(i)<0}),ck:(function(){var k=R(W.querySelector('.omck'));return Math.round((r[1]-k[3])*10)/10})(),inside:r[0]>=w[0]&&r[2]<=w[2]&&r[3]<=w[3]+6&&w[0]>=0&&w[2]<=innerWidth}}"""
+ return {c:c.textContent,href:c.href,rel:c.rel,target:c.target,fs:parseFloat(getComputedStyle(c).fontSize),add:on.filter(function(i){return off.indexOf(i)<0}),ck:Math.min.apply(null,[].map.call(W.querySelectorAll('span,.omck'),function(e){return Math.round((R(e)[1]-r[3])*10)/10})),inside:r[0]>=w[0]&&r[2]<=w[2]&&r[1]>=R(document.getElementById('map'))[1]&&w[0]>=0&&w[2]<=innerWidth}}"""
 def settings(p): p.click('#mapView .setbtn:not(.wb)', timeout=8000); p.wait_for_selector('#setView:not([hidden])')
 with sync_playwright() as pw:
     base = serve(ROOT); br = pw.chromium.launch(args=['--no-sandbox'])
