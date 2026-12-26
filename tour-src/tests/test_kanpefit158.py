@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """タスク158: カンペのはみ出しを機械で数える(全ページ・全場面・全ての発話ターン)。ヘッドレス。画面 390×780(既定)。
 使い方: python3 -I tour-src/tests/test_kanpefit158.py [--mode chips|mic|both] [--big] [--vp 390x780] [--pages tour/,tour/london/] [--only vid,vid] [--out FILE.json]
-  --mode chips: 単語タップ(こえを ださない モード)。mic: マイクで話す(音声認識は何も返さない偽物。カードの見た目だけを測る)。both=両方(既定)
+  --mode chips: 単語タップ(こえを ださない モード。既定)。mic: マイクで話す(音声認識は何も返さない偽物。カードの見た目だけを測る)。both=両方
+    2026-12-26: 場面が増えて両方で約1,460〜1,484秒かかり、時間切れ(1,500秒)に当たった。mic は test_kanpefit158_mic.py に分けた(測る中身は同じ。CI では2本とも回る)
   --big: 設定の「大きい文字」。  --root DIR: 別の作業ツリーを配信して測る(着手前の main と比べる用)
 数え方: チェックモード(?check=1)の場面一覧にある場面を1つずつ開き、場面の全ての発話ターンを1つずつカンペの画面(showCue)にして測る。
   ▶選択肢のある番は「選ぶ画面」と「選んだあと(全ての選択肢)」、券などで言い分けのある番(cueBy)はその全部も測る。
@@ -30,7 +31,7 @@ PAGES = ['tour/', 'tour/doha/', 'tour/rovaniemi/', 'tour/athens/', 'tour/rome/',
 def arg(k, d=None): return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
 if arg('--pages'): PAGES = arg('--pages').split(',')
 ONLY = set(arg('--only').split(',')) if arg('--only') else None
-MODES = {'chips': [1], 'mic': [0], 'both': [1, 0]}[arg('--mode', 'both')]
+MODES = {'chips': [1], 'mic': [0], 'both': [1, 0]}[arg('--mode', 'chips')]
 BIG = 1 if '--big' in sys.argv else 0
 VW, VH = [int(x) for x in arg('--vp', '390x780').split('x')]
 ROOT = arg('--root', harness.ROOT)
