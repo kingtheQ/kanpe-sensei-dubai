@@ -1263,23 +1263,95 @@ var TRIP=(function(){
    (function tick(){if(n>0){line.textContent=String(n);say(String(n));sndFx('pen');n--;setTimeout(tick,750)}
     else{line.textContent='Cheese!';say('Cheese!');sndFx('shutter');cv.style.transition='none';cv.style.filter='brightness(2.4)';
      setTimeout(function(){cv.style.transition='filter .6s steps(6)';cv.style.filter='none';line.textContent='Ha ha! Look at us!';say('Ha ha! Look at us!');sndFx('sparkle');phase='shot';o.busy=false;hint.style.visibility='visible'},160)}})()}}
+ /* ---------- 手紙の紙(2026-12-26 キング実機「英語の文字が小さい。今の倍くらい。日本語は今の小さいサイズのまま」「黄色い四角が手紙っぽく見えない。便箋、折り目、切手や消印」) ----------
+    paper(o) が便箋を1枚作る。使う所は4つ: 次の都市からの手紙(letter212)・ホノルルの朝の手紙(calmLetter)・友だちの手紙(letters.js の ltOverlay)・スマホの手紙入れ(letters.js の LT.render)。
+    白い便箋＋罫線＋折り目2本＋航空便のふち(赤と青)＋右上に切手と消印。切手の絵も消印も自作(実在の切手・郵便のマークは使わない)。グラデーションなし(罫線は1行ごとの線)。
+    o={code:差出人の都市('DOH' など), from:差出人, en:英語の文, sig:結び, ja:日本語(小さいまま), px:英語の大きさ}。文字は全部 textContent で入れる。
+    英語は px。いちばん長い単語が紙の幅に入らない細い画面だけ、単語が切れない大きさまで下げる(paperFit)。 */
+ var CSSLP='.lp26{position:relative;box-sizing:border-box;width:min(92vw,372px);min-height:0;display:flex;flex-direction:column;background:#fffef9;color:#1c2233;text-align:left;border:3px solid #2a1a10;border-radius:3px;box-shadow:0 6px 0 rgba(0,0,0,.45);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;cursor:pointer}'
+  +'.lp26-air{flex:none;height:10px;overflow:hidden;display:flex;gap:9px;background:#fffef9;padding-left:3px;border-bottom:1px solid #d8d2c2}.lp26-air i{flex:none;width:16px;height:10px;transform:skewX(-32deg);background:#c8182a}.lp26-air i:nth-child(even){background:#143fb0}'
+  +'.lp26-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
+  +'.lp26-in{position:relative;box-sizing:border-box;padding:10px 16px 18px}'
+  +'.lp26-fold{position:absolute;left:0;right:0;height:3px;border-top:1px solid #cfc7b2;border-bottom:1px solid #fff;background:#ece6d6;pointer-events:none;z-index:0}.lp26-fold::before,.lp26-fold::after{content:"";position:absolute;top:-3px;width:7px;height:7px;background:#cfc7b2;clip-path:polygon(0 0,100% 50%,0 100%)}.lp26-fold::before{left:0}.lp26-fold::after{right:0;transform:scaleX(-1)}'
+  +'.lp26-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-height:84px;margin-bottom:8px}'
+  +'.lp26-ad{flex:1;min-width:0;padding-top:4px;font-size:14px;line-height:1.35;font-weight:700;color:#4a4030;overflow-wrap:break-word}.lp26-ad b{display:block;font-size:11px;letter-spacing:.12em;color:#8a1538}.lp26-ad span{display:block;margin-bottom:5px}'
+  +'.lp26 canvas{flex:none;width:152px;height:84px;margin:0 -6px 0 0;image-rendering:pixelated;opacity:1}'
+  +'.lp26-en,.lp26-hd,.lp26 .jp{position:relative;z-index:1}.lp26-en{font-weight:700;letter-spacing:0;overflow-wrap:break-word;word-break:normal}.lp26-en p{margin:0;border-bottom:0}'
+  +'.lp26-ln{display:block;min-height:1.34em;line-height:1.34;text-decoration:underline;text-decoration-color:#b9cbe4;text-decoration-thickness:2px;text-underline-offset:.24em;text-decoration-skip-ink:none}'
+  +'.trip-ov .lp26-ov{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}'
+  +'.lp26-sig{margin-top:.35em;text-align:right;font-style:italic;line-height:1.25}.lp26 .jp{display:block;margin-top:12px;padding-top:8px;border-top:2px dashed #c9bfa6;white-space:pre-wrap;font-size:13px;line-height:1.5;color:#4a4030;font-weight:600}';
+ var STAMP={   /* 切手の絵(16×12の点。自作の図柄。1文字=1色) */
+  P:{'.':null,k:'#2a1a10',w:'#fffef9',r:'#c8182a',o:'#e8842a',y:'#ffc72c',g:'#2f7a4a',G:'#7ab86a',b:'#143fb0',c:'#7cc4ee',t:'#8a5a2a',T:'#d9a860',p:'#e07a9a',s:'#9aa3b8'},
+  NBO:['#f2c36a','....k.k.........','....TTt.....GG..','...TTkTt...GGGG.','...TTTTT..GGGGGG','.....tT....GttG.','.....TT.....t...','.....Tt.....t...','.....TTTtTTTt...','.....tTTTtTTT...','.....T.t..T.t...','.....T.T..T.T...','gggggggggggggggg'],
+  DOH:['#e9b0a0','................','.......kk.......','......yyyy......','.....yyyyyy.....','.yy.yyyyyyyy....','..yyyyyyyyyy.yy.','...yyyyrryyyy.y.','....yyrrrryyy.y.','....yyyrryyyyy..','.....yyyyyy.....','....yyyyyyyy....','................'],
+  RVN:['#5a78b8','.t.t......t.t...','.ttt..w...ttt...','..tt......tt....','...tttttttt...w.','.w..TTTTTT......','....TkTTkT......','....TTTTTT......','.....TrrT....w..','..w..TTTT.......','....tttttt......','...tttttttt.....','wwwwwwwwwwwwwwww'],
+  ATH:['#7cc4ee','................','.......ww.......','.....wwwwww.....','...wwwwwwwwww...','..wwwwwwwwwwww..','...ws.ws.ws.w...','...ws.ws.ws.w...','...ws.ws.ws.w...','...ws.ws.ws.w...','..wwwwwwwwwwww..','.wwwwwwwwwwwwww.','GGGGGGGGGGGGGGGG'],
+  FCO:['#a8d8c0','......ppp.......','.....ppppp......','....pppppppww...','....ppppwwwwww..','...ggggwwwwwwww.','...gggggwwwwww..','....TTTTTTTTT...','.....TtTtTtT....','......TtTtT.....','.......TtT......','........T.......','................'],
+  ZRH:['#7cc4ee','................','.......w........','......www....w..','.....wwwww..www.','....sswwsss.sws.','...ssssssssssss.','................','.rrrrrrrrrrrrr..','.rwwrwwrwwrwwr..','.rrrrrrrrrrrrr..','..kk..kk..kk....','ssssssssssssssss'],
+  FRA:['#f2d59a','................','...tttt..tttt...','..tt..tttt..tt..','.tt....tt....tt.','.tt...tttt...tt.','.tt..tt..tt..tt.','..ttttw..wtttt..','...ttt....ttt...','..tt.tttttt.tt..','..t...tttt...t..','................','................'],
+  LON:['#9aa3b8','.......k........','.....rrrrr......','...rrrrrrrrr....','..rrrrrrrrrrr...','.rrrwrrrrrwrrr..','.r..r..k..r..r..','.......k........','.......k....c...','..c....k........','.......k.c......','.....k.k........','.....kkk....c...'],
+  LIS:['#f0b890','.......k........','......kkk.......','..yyyyyyyyyyyy..','..yccyccyccycy..','..yccyccyccycy..','..yyyyyyyyyyyy..','..wwwwwwwwwwww..','..yyyyyyyyyyyy..','...kk......kk...','...............s','..........ssssss','.....sssssssssss'],
+  JFK:['#f2c36a','..........b.....','..........b.....','....b....bbb....','...bbb...bbb....','...byb...byb.bb.','.bbbbb.bbbbb.by.','.bybyb.bybybbbb.','.bbbbbbbbbbbbyb.','.bybybybbybybbb.','.bbbbbbbbbbbbyb.','.bybybybbybybbb.','cccccccccccccccc'],
+  HNL:['#7cc4ee','................','.....pp..pp.....','....pppppppp....','...pppppppppp...','....pppyyppp....','...pppyyyyppp...','..ppppyyyypppp..','...ppppyypppp...','....pppppppp..g.','.gg..pp..pp..gg.','..ggg.....gggg..','...gggggggggg...'],
+  SYD:['#f2c36a','................','................','........w.......','.....w.www......','..w.wwwwwww.....','.wwwwwwwwwwww...','wwwwwwwwwwwwww..','................','...wwwwwwwww....','..bbbbbbbbbbb...','cccbbbbbbbbccccc','cccccccccccccccc'],
+  SIN:['#7ab8a0','.....w...w......','......w...w.....','.....w...w......','................','....wwwwwwww....','...wwwTTTwwww...','..wwwTtTtTwGww..','.rrrrrrrrrrrrrr.','..rwrrwrrwrrwr..','...rrrrrrrrrr...','.....rrrrrr.....','................'],
+  BKK:['#f0b890','................','............y...','......rrrr..yy..','.....rrrrrr..y..','.....k....k.yy..','.t...k....k.tt..','.ttttttttttttt..','..tTTTTTTTTTt...','...ttttttttt....','bbbbbbbbbbbbbbbb','cbbcbbcbbcbbcbbc','cccccccccccccccc'],
+  HND:['#f6d8dc','...........rr...','..........rrrr..','.......w..rrrr..','......www..rr...','.....wwwww......','....wwbwbww.....','....bbbbbbbb....','...bbbbbbbbbb...','..bbbbbbbbbbbb..','.bbbbbbbbbbbbbb.','bbbbbbbbbbbbbbbb','GGGGGGGGGGGGGGGG']};
+ /* 3×5の文字(消印の都市の3文字・切手の LULU)。1文字=5行、1行=3つの点 */
+ var F35={A:['.x.','x.x','xxx','x.x','x.x'],B:['xx.','x.x','xx.','x.x','xx.'],C:['.xx','x..','x..','x..','.xx'],D:['xx.','x.x','x.x','x.x','xx.'],F:['xxx','x..','xx.','x..','x..'],G:['.xx','x..','x.x','x.x','.xx'],
+  H:['x.x','x.x','xxx','x.x','x.x'],I:['xxx','.x.','.x.','.x.','xxx'],J:['..x','..x','..x','x.x','.x.'],K:['x.x','xx.','x..','xx.','x.x'],L:['x..','x..','x..','x..','xxx'],N:['xx.','x.x','x.x','x.x','x.x'],O:['xxx','x.x','x.x','x.x','xxx'],
+  R:['xx.','x.x','xx.','x.x','x.x'],S:['.xx','x..','.x.','..x','xx.'],T:['xxx','.x.','.x.','.x.','.x.'],U:['x.x','x.x','x.x','x.x','xxx'],V:['x.x','x.x','x.x','x.x','.x.'],Y:['x.x','x.x','.x.','.x.','.x.'],Z:['xxx','..x','.x.','x..','xxx'],M:['x.x','xxx','xxx','x.x','x.x']};
+ function txt35(g,t,x,y,col){for(var i=0;i<t.length;i++){var f=F35[t.charAt(i)];if(!f)continue;for(var r=0;r<5;r++)for(var k=0;k<3;k++)if(f[r].charAt(k)==='x')rect(g,col,x+i*4+k,y+r,1,1)}}
+ function drawStamp(cv,code){
+  cv.width=76;cv.height=42;var g=cv.getContext('2d'),D=has(STAMP,code)&&code!=='P'?STAMP[code]:STAMP.HND,X=46,Y=1,W=26,H=32,i,r,k;
+  rect(g,'#b9ae95',X-1,Y-1,W+3,H+3);rect(g,'#ffffff',X,Y,W,H);   /* 影・紙 */
+  for(i=0;i<W;i+=4){rect(g,'#b9ae95',X+i+1,Y,2,1);rect(g,'#b9ae95',X+i+1,Y+H-1,2,1)}for(i=0;i<H;i+=4){rect(g,'#b9ae95',X,Y+i+1,1,2);rect(g,'#b9ae95',X+W-1,Y+i+1,1,2)}   /* 目打ち */
+  rect(g,'#2a1a10',X+2,Y+3,W-4,H-6);rect(g,D[0],X+3,Y+4,W-6,H-14);rect(g,'#fffef9',X+3,Y+H-10,W-6,6);
+  for(r=0;r<12;r++)for(k=0;k<16;k++){var c=STAMP.P[D[r+1].charAt(k)];if(c)rect(g,c,X+5+k,Y+7+r,1,1)}
+  txt35(g,'LULU',X+5,Y+H-9,'#8a1538');
+  /* 消印: 二重の丸＋都市の3文字＋波の線。切手の左はしに少しかかる */
+  var ink='#3a4260',cx=31,cy=23;function dot(x,y){rect(g,ink,Math.round(x),Math.round(y),1,1)}
+  [15,12].forEach(function(R){for(var a=0;a<360;a+=3)dot(cx+R*Math.cos(a*Math.PI/180),cy+R*Math.sin(a*Math.PI/180))});
+  txt35(g,code,cx-5,cy-2,ink);rect(g,ink,cx-4,cy-6,9,1);rect(g,ink,cx-4,cy+6,9,1);
+  for(r=0;r<4;r++)for(i=0;i<14;i++)dot(i,cy-7+r*5+[0,-1,-1,0,1,1][i%6]);
+  for(r=0;r<2;r++)for(i=0;i<15;i++)dot(47+i,cy-9+r*5+[0,-1,-1,0,1,1][i%6])}
+ function css26(){css();if(document.getElementById('css26'))return;var s=document.createElement('style');s.id='css26';s.textContent=CSSLP;document.head.appendChild(s)}
+ function paper(o){
+  css26();var n=E('div','lp26'),a=E('div','lp26-air'),sc=E('div','lp26-sc'),b=E('div','lp26-in'),h=E('div','lp26-hd'),d=E('div','lp26-ad'),cv=E('canvas',''),i;
+  for(i=0;i<17;i++)a.appendChild(E('i',''));n.appendChild(a);
+  d.appendChild(E('b','','TO'));d.appendChild(E('span','','King & Lulu'));d.appendChild(E('b','','FROM'));d.appendChild(E('span','',o.from||''));h.appendChild(d);
+  cv.setAttribute('aria-hidden','true');try{drawStamp(cv,o.code||'HND')}catch(e){}h.appendChild(cv);b.appendChild(h);
+  var en=E('div','lp26-en');en.setAttribute('lang','en');String(o.en||'').replace(/\r/g,'').split('\n').forEach(function(t){en.appendChild(E('span','lp26-ln',t))});
+  if(o.sig)en.appendChild(E('div','lp26-sig',o.sig));b.appendChild(en);
+  if(o.ja){var j=E('span','jp',o.ja);j.setAttribute('lang','ja');b.appendChild(j)}
+  [1,2].forEach(function(k){var f=E('i','lp26-fold');f.style.top=(k*33.33)+'%';f.setAttribute('aria-hidden','true');b.appendChild(f)});
+  sc.appendChild(b);n.appendChild(sc);n.sc=sc;n.en=en;n.px=o.px||28;en.style.fontSize=n.px+'px';return n}
+ /* 画面に置いたあとに呼ぶ: いちばん長い単語が1行に入る大きさにする(ふつうはそのまま。15文字などの長い単語があるときと、320pxなどの細い画面だけ少し下がる) */
+ function paperFit(n){
+  try{var w=n.en.clientWidth,cs=getComputedStyle(n.en),g=document.createElement('canvas').getContext('2d'),m=0;if(!w)return n.px;
+   g.font=cs.fontWeight+' '+n.px+'px '+cs.fontFamily;String(n.en.textContent).split(/[\s—–-]+/).forEach(function(t){m=Math.max(m,g.measureText(t).width)});
+   Array.prototype.forEach.call(n.en.querySelectorAll('.lp26-ln,.lp26-sig'),function(e){e.textContent.split(/\s+/).forEach(function(t){m=Math.max(m,g.measureText(t).width)})});
+   if(m>w-2)n.en.style.fontSize=Math.max(20,Math.floor(n.px*(w-2)/m))+'px';return parseFloat(n.en.style.fontSize)}catch(e){return n.px}}
+ function paperMore(n){var s=n.sc;return s.scrollHeight-s.clientHeight-s.scrollTop>8}   /* まだ下に続きがあるか */
+ function paperHint(n,h){function u(){var t=paperMore(n)?'▼':'▶';if(h.textContent!==t)h.textContent=t}try{n.sc.addEventListener('scroll',u)}catch(e){}u()}   /* ▼=続きがある ▶=閉じる */
+ function paperDown(n){var s=n.sc;s.scrollTop=s.scrollTop+Math.max(80,s.clientHeight-70)}   /* 1画面ぶん(2行ほど重ねて)送る */
  /* 22日目: 友達の手紙を読む。端末にある手紙(kanpe-letters-v1。未読を先、なければいちばん新しいもの。読むだけ=既読は変えない)。無いときは、差出人を決めない短いお手紙 */
  var FCITY={doh:'Doha',rvn:'Rovaniemi',ath:'Athens',rom:'Rome',zur:'Zurich',fra:'Frankfurt',lon:'London',lis:'Lisbon',nyc:'New York',hon:'Honolulu',syd:'Sydney',sin:'Singapore',bkk:'Bangkok'};
+ var FCODE={doh:'DOH',rvn:'RVN',ath:'ATH',rom:'FCO',zur:'ZRH',fra:'FRA',lon:'LON',lis:'LIS',nyc:'JFK',hon:'HNL',syd:'SYD',sin:'SIN',bkk:'BKK',nbo:'NBO'};   /* 友達の国コード→切手の都市 */
  var LETTER0='Dear King and Lulu,\nHello from the road! I hope you are warm and dry today.\nEat well, sleep well, and say hello to the sea for me.\nSee you soon!\nYour friend';
  function letterText(){
   try{var j=JSON.parse(localStorage.getItem('kanpe-letters-v1')||'null'),a=j&&Array.isArray(j.list)?j.list:[],L=null,i;
    for(i=a.length-1;i>=0&&!L;i--){var x=a[i];if(x&&typeof x.text==='string'&&x.text&&!x.read)L=x}
    for(i=a.length-1;i>=0&&!L;i--){var y=a[i];if(y&&typeof y.text==='string'&&y.text)L=y}
-   if(L)return {from:has(FCITY,L.c)?'From '+FCITY[L.c]:'From a friend',text:L.text.replace(/\r/g,'').slice(0,700)}}catch(e){}
-  return {from:'From a friend',text:LETTER0}}
+   if(L)return {from:has(FCITY,L.c)?FCITY[L.c]:'a friend',code:FCODE[L.c],text:L.text.replace(/\r/g,'').slice(0,700)}}catch(e){}
+  return {from:'a friend',text:LETTER0}}
  function calmLetter(k){
-  var step=0,o=overlay('mor',function(){if(step===0){open()}else if(step===1){o.close();calmEnd({s:'raw',k:'letter',f:0},k)}});
+  var step=0,n=null,o=overlay('mor',function(){if(step===0){open()}else if(n&&paperMore(n)){paperDown(n)}else if(step===1){o.close();calmEnd({s:'raw',k:'letter',f:0},k)}});
   o.appendChild(E('div','trip-sub','A letter for you.'));
   var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;drawPhoto(cv,{s:'raw',k:'letter'});o.appendChild(cv);
   var hint=E('div','trip-hint','▶');o.appendChild(hint);say('Look! A letter came for you.');
-  function open(){step=1;var L=letterText(),n=E('div','trip-note');n.style.maxHeight='42vh';n.style.overflow='auto';n.style.whiteSpace='pre-wrap';
-   n.appendChild(E('b','',L.from.toUpperCase()));n.appendChild(E('span','',L.text));
-   o.insertBefore(n,hint);sndFx('pen');say('Read it, King.')}}
+  function open(){step=1;var L=letterText();cv.remove();n=paper({code:L.code||'HNL',from:L.from,en:L.text,px:28});n.classList.add('lp26-ov');
+   o.insertBefore(n,hint);paperFit(n);paperHint(n,hint);sndFx('pen');say('Read it, King.')}}
  /* 23日目: ホノルルの海。波が動く1枚。3回タップで終わり(話さなくてよい)。海の音楽は ほかの場所と同じ仕組み(Snd.go('beach'))。終わったら、いまの画面の音楽に戻す(hooks.sndBack) */
  function calmSea(k){
   var n=0,L=['Look, King. The sea.','No plans today. Only waves.','Aloha, ocean.'],raf=0,t0=Date.now(),alive=true;
@@ -1328,6 +1400,7 @@ var TRIP=(function(){
   BKK:{c:'Tokyo',f:'the ticket counter at Haneda Airport',t:'Dear King and Lulu,\nTokyo is quiet tonight.\nYour long trip is almost over.\nPlease bring your photos. We want to hear everything.',
    j:'キングとルルへ\n今夜の東京は、静かです。\n長い旅も、もうすぐおしまいですね。\n写真を持ってきてください。ぜんぶ聞かせてね。',jf:'羽田空港のきっぷの窓口より'}};
  /* 2026-12-24: 手紙は「次の寄港地から」届く。oneworld は次の都市がちがう所だけ付け替える: ホノルルの次は羽田(東京の手紙を使う)・ロヴァニエミの次はホノルル(5都市を通り過ぎる。スター券でニューヨークに届くのと同じ手紙) */
+ var CCODE212={Doha:'DOH',Rovaniemi:'RVN',Athens:'ATH',Rome:'FCO',Zurich:'ZRH',Frankfurt:'FRA',London:'LON',Lisbon:'LIS','New York':'JFK',Honolulu:'HNL',Sydney:'SYD',Singapore:'SIN',Bangkok:'BKK',Tokyo:'HND'};   /* 差出人の都市→切手 */
  var L212OW={HNL:'BKK',RVN:'JFK'};
  function letterOf(code){if(S().tk==='ow'&&has(L212OW,code))return L212[L212OW[code]]||null;return has(L212,code)?L212[code]:null}
  var U212={
@@ -1345,8 +1418,8 @@ var TRIP=(function(){
   SYD:{e:'Hey, you sound like a local now, mate!',j:'ねえ、もう地元の人みたいに聞こえるよ！'},
   SIN:{e:'Fast and clear. You are ready for anything now.',j:'速くて、はっきり。もう何でもできるね。'},
   BKK:{e:'You speak so nicely now. A big smile for you!',j:'とても上手に話すようになったね。とびきりの笑顔をどうぞ！'}};
- var CSS212='.trip-l212{max-height:52vh;overflow:auto;white-space:pre-wrap}.trip-l212 .sig{display:block;margin-top:6px;text-align:right;font-style:italic}'
-  +'.trip-l212 .jp,.sr-jp{display:block;margin-top:8px;padding-top:6px;border-top:2px dashed #c9b98a;font-size:13px;line-height:1.5;color:#4a4030;font-weight:600}.sr-jp{margin:6px 0 0;padding-top:4px}';
+ var CSS212='.trip-l212ov .trip-sub{font-size:17px}'
+  +'.sr-jp{display:block;margin-top:8px;padding-top:6px;border-top:2px dashed #c9b98a;font-size:13px;line-height:1.5;color:#4a4030;font-weight:600}.sr-jp{margin:6px 0 0;padding-top:4px}';
  function css212(){if(document.getElementById('css212'))return;var s=document.createElement('style');s.id='css212';s.textContent=CSS212;document.head.appendChild(s)}
  /* 日本語の字幕を出すか(設定「場面の説明」。0=日本語・1=英語だけ)。設定を持たないページ(世界マップ)は端末の設定を読む */
  function jp212(){try{var p=(typeof PREF!=='undefined'&&PREF)?PREF:JSON.parse(localStorage.getItem('kd_prefs_v1')||'{}');return !(p&&p.intro===1)}catch(e){return true}}
@@ -1359,15 +1432,13 @@ var TRIP=(function(){
  /* 手紙の1枚: 封筒(タップ)→手紙(英語・下に日本語の字幕)→タップで閉じる。preview=チェックモードの見本(記録しない) */
  function letter212(code,k,preview){
   var L=preview?L212[code]:letterOf(code);if(!L){if(k)k();return false}
-  css();css212();var step=0,o=overlay('mor',function(){if(step===0)open();else{o.close();if(!preview)mark212('l212',code);if(k)k()}});
+  css();css212();var step=0,n=null,o=overlay('mor',function(){if(step===0)open();else if(paperMore(n))paperDown(n);else{o.close();if(!preview)mark212('l212',code);if(k)k()}});
   o.classList.add('trip-l212ov');o.setAttribute('data-l212',code);
   o.appendChild(E('div','trip-sub','A letter from '+L.c+'.'));
   var cv=E('canvas','trip-photo on');cv.width=320;cv.height=150;try{drawPhoto(cv,{s:'raw',k:'letter'})}catch(e){}o.appendChild(cv);
   var hint=E('div','trip-hint','▶');o.appendChild(hint);say('Look, King! A letter came from '+L.c+'.');fx('page');
-  function open(){step=1;cv.remove();var n=E('div','trip-note trip-l212');
-   n.appendChild(E('b','','A LETTER FROM '+L.c.toUpperCase()));n.appendChild(E('span','',L.t));n.appendChild(E('span','sig','From '+L.f));
-   if(jp212()){var j=E('span','jp',L.j+'\n('+L.jf+')');j.setAttribute('lang','ja');n.appendChild(j)}
-   o.insertBefore(n,hint);sndFx('pen');say('See you in '+L.c+'!')}
+  function open(){step=1;cv.remove();n=paper({code:has(CCODE212,L.c)?CCODE212[L.c]:'HND',from:L.c,en:L.t,sig:'From '+L.f,ja:jp212()?L.j+'\n('+L.jf+')':'',px:28});n.classList.add('lp26-ov');
+   o.insertBefore(n,hint);paperFit(n);paperHint(n,hint);sndFx('pen');say('See you in '+L.c+'!')}
   return true}
  /* 出発のとき(朝に「次の国へ」・地図から飛ぶ前): まだ読んでいない手紙を渡してから続ける */
  function letter212Go(cb){if(!l212Pending()){if(cb)cb();return false}var code=S().c.code;letter212(code,cb);return true}
@@ -1850,7 +1921,7 @@ var TRIP=(function(){
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,gateAizu:gateAizu,ticket241:tk241,aizu:aizu,aizuText:aizuText,jaClock:jaClock,depClock:depClock,depOpened:depOpened,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   dayCatch:dayCatch,gone1224:gone1224,transit:transit,inTransit:inTransit,nextStop:nextStop,via:via,viaNext:viaNext,notYet1224:notYet1224,flownFrom:flownFrom,deadEnd:deadEnd,NOTICES:NOTICES,OWTD1224:OWTD1224,letterOf:letterOf,
-  ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
+  ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,paper:paper,paperFit:paperFit,paperMore:paperMore,paperDown:paperDown,FCODE:FCODE,STAMP:STAMP,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
 try{window.TRIP=TRIP}catch(e){}
