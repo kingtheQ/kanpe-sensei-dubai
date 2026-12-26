@@ -15366,7 +15366,9 @@ var OM198=(function(){
   var far=PX.far*k,cands=[];
   st.spots.forEach(function(s,i){
    var tw=s.tw;if(!tw){try{tw=s.t.getComputedTextLength()}catch(e){}if(!tw)tw=(s.p.name.length*PX.f*.95)*k;
-    if(s.sub){var t2=0;try{t2=s.subT.getComputedTextLength()}catch(e){}s.tw2=(t2||s.sub.length*PX.f*.62*k)+pad*2}s.tw=tw}
+    if(s.sub){var t2=0;try{t2=s.subT.getComputedTextLength()}catch(e){}s.tw2=(t2||s.sub.length*PX.f*.62*k)+pad*2;
+     /* 2026-12-26: 札の幅は「時」が2けたのときの幅にそろえる(9:23 も 12:23 も同じ置き方)。1けたのときだけ、320pxのバンコクで船着き場の丸が札に隠れていた */
+     var u2=s.sub.replace(/(^|\s)(\d):/,'$1'+'0$2:');if(u2!==s.sub){try{s.subT.textContent=u2;s.tw2=Math.max(s.tw2,s.subT.getComputedTextLength()+pad*2)}catch(e){}s.subT.textContent=s.sub}}s.tw=tw}
    var sb=!!(B0&&s.sub);if(sb)tw=Math.max(tw,s.tw2);
    var h=sb?h1*1.92:h1,w=tw+pad*2,x=s.X,y=s.Y,c=[
     ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],
