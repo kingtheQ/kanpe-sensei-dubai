@@ -417,6 +417,8 @@ body:has(#setView:not([hidden])) #micFab{visibility:hidden}
 .cs1224 .csr .btn.sub{word-break:keep-all;overflow-wrap:normal}   /* 「モー/ド」のように言葉の途中で折らない */
 @media(max-width:359px){.cs1224 .vcons .vh{font-size:19px}.cs1224 .csr .btn.sub{font-size:14px}}
 .cs1224 .csn{margin:8px 0 0;font-size:14px}.cs1224 .cslast{margin:10px 0 0;font-size:14px}
+/* 2026-12-26: プライバシーポリシーの入口(せっていのいちばん下と、同意の1枚のいちばん下) */
+.pvln{flex:none;margin:0;font-size:13px}.pvln a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--gold);text-underline-offset:3px}.cs1224 .pvln{margin:0}.cs1224 .pvln a{color:#1f46c8}
 
 .cue .heard b{color:#1d4ed8}
 .cue.ev .w,.cue.ev .w.s{color:#10131f;font-weight:900}   /* 197: 言えた語は緑でなく、濃さ(灰→黒)と太さで示す。間違いは青のまま */
@@ -857,7 +859,7 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100p
     <button id="phoOk" class="btn sub" type="button" hidden style="min-height:44px;font-size:14px">これで OK（にんしきの まちがい）</button>
     <button id="phoSkip" class="btn sub" type="button" hidden style="min-height:40px;font-size:13px">うまく いかない ときは つぎへ ›</button>
   </div>
-  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。宣言の声も、Microsoftにつながらないときは同じです。店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p></div>
+  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。宣言の声も、Microsoftにつながらないときは同じです。店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p><p class="pvln"><a href="../../privacy/" target="_blank" rel="noopener">プライバシーポリシー</a></p></div>
 </div>
 
 <script>
@@ -6255,6 +6257,8 @@ var CONSENT1224={h:'発音をチェックしてみよう！',lead:'はじめに�
 var DIFF1225={h:'声と文字の行き先を、書き足しました',lead:'送る会社は、前と同じです。足りなかった所だけ、お知らせします。',
  li:['宣言の声：「送ってOK」でも、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。','自由な会話：カフェだけでなく、英語スクールと街角の会話も、文字にしてAI（Cloudflare）へ送ります。会話の相手もAIです。','会話で直した英文：声を作るために、Microsoftへ送ります。',CONSENT1224.syn,'年齢：13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んでね。'],
  now:'今の選択：',sil:'こえを ださない モード',on:'声を使って遊ぶ',az:' ／ 宣言の声は、Microsoftへ送る',no:' ／ 宣言の声は、Microsoftへ送らない',a:['このまま つづける','えらびなおす']};
+/* 2026-12-26: プライバシーポリシーの入口(同意の1枚のいちばん下)。確認ずみの文は変えない。別のタブで開くので、選ぶ途中の画面は消えない */
+function pvLink1226(card){var p=el('p','cslast pvln'),a=el('a','','プライバシーポリシー');a.href=(/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../':'../')+'privacy/';a.target='_blank';a.rel='noopener';p.appendChild(document.createTextNode('くわしく：'));p.appendChild(a);card.appendChild(p)}
 function consentCard(done,o){
  o=o||{};if(!o.host){clearPanel();G.phase='consent'}
  var C=CONSENT1224,used=false,full=!o.end||PREF.silent;
@@ -6271,7 +6275,7 @@ function consentCard(done,o){
   if(used)return;used=true;
   if(silent!==null&&!!PREF.silent!==silent){PREF.silent=silent?1:0;prefSave();prefApply();if(silent)micStop1224()}
   voiceSetConsent(az);if(o.host)sh.remove();done()}
- var last=el('p','cslast',C.last),b2=null;card.appendChild(last);
+ var last=el('p','cslast',C.last),b2=null;card.appendChild(last);pvLink1226(card);
  function two(sil){
   if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',C.n2));
   if(full)try{b2.scrollIntoView({block:'end'});b2.querySelector('button').focus({preventScroll:true})}catch(e){}}
@@ -6290,7 +6294,7 @@ function voiceDiff1225(go){
  var q=el('div','csq'),r=el('div','csr');q.appendChild(el('div','csh',D.now+(PREF.silent?D.sil:D.on+(az?D.az:D.no))));
  D.a.forEach(function(t,i){var b=el('button','btn sub',t);b.type='button';b.addEventListener('click',function(){
   if(used)return;used=true;sh.remove();if(i===0){voiceSetConsent(az);go()}else consentCard(go,{host:document.body})});r.appendChild(b)});
- q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));
+ q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));pvLink1226(card);
  document.body.appendChild(sh);try{card.focus({preventScroll:true})}catch(e){}}
 try{(function(){var en=TRIP.enter;TRIP.enter=function(cb,page){voiceNotice1224(function(){en.call(TRIP,cb,page)})}})()}catch(e){}
 

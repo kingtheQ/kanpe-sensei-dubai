@@ -17,3 +17,5 @@
 .cs1224 .csr .btn.sub{word-break:keep-all;overflow-wrap:normal}   /* 「モー/ド」のように言葉の途中で折らない */
 @media(max-width:359px){.cs1224 .vcons .vh{font-size:19px}.cs1224 .csr .btn.sub{font-size:14px}}
 .cs1224 .csn{margin:8px 0 0;font-size:14px}.cs1224 .cslast{margin:10px 0 0;font-size:14px}
+/* 2026-12-26: プライバシーポリシーの入口(せっていのいちばん下と、同意の1枚のいちばん下) */
+.pvln{flex:none;margin:0;font-size:13px}.pvln a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--gold);text-underline-offset:3px}.cs1224 .pvln{margin:0}.cs1224 .pvln a{color:#1f46c8}

@@ -1991,7 +1991,8 @@ SNOTE_NEW = ('<p class="snote">ふだんの発音の声は、ブラウザの会�
              '宣言の声も、Microsoftにつながらないときは同じです。'
              '店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。'
              'カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。'
-             '発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p>')
+             '発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p>'
+             '<p class="pvln"><a href="/*PVURL*/" target="_blank" rel="noopener">プライバシーポリシー</a></p>')   # 2026-12-26(キング OK): ポリシーの入口。せっていのいちばん下
 
 # 機内アナウンスで読んだ声(タスク048)は、その便のあいだだけ端末の中に置く(ナイロビ tour/ だけ。画面に「録音」などの言葉は出さない)
 SNOTE_TOUR = SNOTE_NEW.replace('この端末の中だけに置きます。', 'この端末の中だけに置きます。機内アナウンスで読んだ声も、その便のあいだだけ端末に置いて、便が終わると消します。')
@@ -3462,6 +3463,7 @@ for _c, _n in chk165_index.CITIES + [('ending', '')]:
     _f = os.path.join(ROOT, 'tour', 'index.html' if _c == 'nbo' else _c + '/index.html')
     _t = open(_f, encoding='utf-8').read()
     _t, _k = clw244_ipa.fill(_t)
+    _t = _t.replace('/*PVURL*/', '../privacy/' if _c == 'nbo' else '../../privacy/')   # 2026-12-26: ポリシーの入口(せっていのいちばん下)
     open(_f, 'w', encoding='utf-8').write(_t); _n244.append(_k)
 print('clw244 ipa ->', len(_n244), 'pages, words', min(_n244), '-', max(_n244))
 
