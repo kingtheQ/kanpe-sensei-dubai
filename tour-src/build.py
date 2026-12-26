@@ -2181,6 +2181,9 @@ function evPick(T,o){
 /* ===== 放送の読み上げ(タスク034): 機内アナウンス・空港の放送を、英語の声で流す =====
    対象: 場面の fx が 'pa' の相手の台詞 と、あとの一言(rep)のうち話す人が Announcement / Captain のもの。ふつうの会話は今までどおり say()。
    音の設定(kd_snd)がオフなら声は出さず、文だけ出して進む。声が使えない環境でも止まらない(say と同じ保険の時計)。
+   2026-12-26(キング実機「アナウンスの声が見本と同じ声で違和感がある。声を変える」「反響、少しこもった放送の音」): 前は端末の読み上げで、お手本(sayD)とまったく同じ声だった。
+     いまは Azure の放送専用の声(館内放送=女性・機長=男性。voice_data.PA_VOICE)で、放送の音(azvoice.js の paGraph)を通す。ゲートの係員がマイクで呼びかける行(PAT)は、その係員の声のまま放送の音にする。
+     Azure が使えないときは、端末の読み上げに戻さず(お手本と同じ声になるため)字幕だけで進む(賢者222・日本語のスタッフ223と同じ)。
    マイクのダッキング(__ambDuck)には触らない: 放送のあいだ環境音はそのまま、声のほうが大きい。 */
 var paEl=null;
 function paMark(on){
@@ -2191,13 +2194,13 @@ var PAT={nbo_gate2:[0]};   /* ふつうの5往復の中の放送の行(場面の
 function paTurn(S,T){if(!S||!S.d||!T||T.by)return false;if(S.d.ev&&S.d.fx==='pa')return true;
  var a=PAT[S.vid],i=S.turns?S.turns.indexOf(T):-1;return !!(a&&i>=0&&a.indexOf(i)>=0)}
 function paRep(S,r){return !!(S&&S.d&&S.d.ev&&r&&(r.who==='Announcement'||r.who==='Captain'))}
+/* だれの声で放送するか: Captain=機長 / Announcement=館内放送 / それ以外(PAT のゲートの係員)=その係員 */
+function paWho(text){
+ var S=G.scene,T=S&&S.turns&&S.turns[G.ti],r=T&&T.repd&&T.rep&&String(T.rep.n||'').indexOf(text)>=0?T.rep:null,w=(r&&r.who)||(S&&S.d&&S.d.who)||'';
+ return w==='Captain'?'pa_cap':w==='Announcement'?'pa_ann':((S&&(S.lastSp||(S.d&&S.d.sp)))||'pa_ann')}
 function paSay(text,rate,pitch,done){
- var my=++sayTok,fired=false;function fin(){paMark(0);if(fired||my!==sayTok)return;fired=true;if(done)done()}
- var ok=paOn()&&('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
- if(!ok){setTimeout(fin,Math.min(text.length*26+900,4200));return}
- try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(rate||.95)*.92*PREF.rate;u.pitch=pitch||1;u.volume=PREF.voice/100;
-  u.onstart=function(){if(my===sayTok)paMark(1)};u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
- setTimeout(fin,text.length*85+2200)}
+ if(!paOn()||typeof AZV==='undefined'||!AZV){var my=++sayTok;setTimeout(function(){if(my===sayTok&&done)done()},Math.min(text.length*26+900,4200));return}
+ var w=paWho(text);AZV.paNext=w==='pa_cap'?'cabin':'hall';say(text,.95,pitch,done,w)}
 """
 import fr_data
 import conv_data, merchant_data
