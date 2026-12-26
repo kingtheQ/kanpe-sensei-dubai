@@ -55,6 +55,12 @@
   "test_aurora179.py": {
    "sec": 70.7
   },
+  "test_audit10_1226.py": {
+   "sec": 1.0
+  },
+  "test_audit10_shots.py": {
+   "sec": 100.0
+  },
   "test_azgain153.py": {
    "sec": 18.7
   },
@@ -365,7 +371,11 @@
    "sec": 38.2
   },
   "test_kanpefit158.py": {
-   "sec": 1485.8,
+   "sec": 745.0,
+   "timeout": 1500
+  },
+  "test_kanpefit158_mic.py": {
+   "sec": 745.0,
    "timeout": 1500
   },
   "test_karaoke118.py": {
