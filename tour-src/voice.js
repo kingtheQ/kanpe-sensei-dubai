@@ -205,6 +205,8 @@ var CONSENT1224={h:'発音をチェックしてみよう！',lead:'はじめに�
 var DIFF1225={h:'声と文字の行き先を、書き足しました',lead:'送る会社は、前と同じです。足りなかった所だけ、お知らせします。',
  li:['宣言の声：「送ってOK」でも、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。','自由な会話：カフェだけでなく、英語スクールと街角の会話も、文字にしてAI（Cloudflare）へ送ります。会話の相手もAIです。','会話で直した英文：声を作るために、Microsoftへ送ります。',CONSENT1224.syn,'年齢：13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んでね。'],
  now:'今の選択：',sil:'こえを ださない モード',on:'声を使って遊ぶ',az:' ／ 宣言の声は、Microsoftへ送る',no:' ／ 宣言の声は、Microsoftへ送らない',a:['このまま つづける','えらびなおす']};
+/* 2026-12-26: プライバシーポリシーの入口(同意の1枚のいちばん下)。確認ずみの文は変えない。別のタブで開くので、選ぶ途中の画面は消えない */
+function pvLink1226(card){var p=el('p','cslast pvln'),a=el('a','','プライバシーポリシー');a.href=(/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../':'../')+'privacy/';a.target='_blank';a.rel='noopener';p.appendChild(document.createTextNode('くわしく：'));p.appendChild(a);card.appendChild(p)}
 function consentCard(done,o){
  o=o||{};if(!o.host){clearPanel();G.phase='consent'}
  var C=CONSENT1224,used=false,full=!o.end||PREF.silent;
@@ -221,7 +223,7 @@ function consentCard(done,o){
   if(used)return;used=true;
   if(silent!==null&&!!PREF.silent!==silent){PREF.silent=silent?1:0;prefSave();prefApply();if(silent)micStop1224()}
   voiceSetConsent(az);if(o.host)sh.remove();done()}
- var last=el('p','cslast',C.last),b2=null;card.appendChild(last);
+ var last=el('p','cslast',C.last),b2=null;card.appendChild(last);pvLink1226(card);
  function two(sil){
   if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',C.n2));
   if(full)try{b2.scrollIntoView({block:'end'});b2.querySelector('button').focus({preventScroll:true})}catch(e){}}
@@ -240,7 +242,7 @@ function voiceDiff1225(go){
  var q=el('div','csq'),r=el('div','csr');q.appendChild(el('div','csh',D.now+(PREF.silent?D.sil:D.on+(az?D.az:D.no))));
  D.a.forEach(function(t,i){var b=el('button','btn sub',t);b.type='button';b.addEventListener('click',function(){
   if(used)return;used=true;sh.remove();if(i===0){voiceSetConsent(az);go()}else consentCard(go,{host:document.body})});r.appendChild(b)});
- q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));
+ q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));pvLink1226(card);
  document.body.appendChild(sh);try{card.focus({preventScroll:true})}catch(e){}}
 try{(function(){var en=TRIP.enter;TRIP.enter=function(cb,page){voiceNotice1224(function(){en.call(TRIP,cb,page)})}})()}catch(e){}
 

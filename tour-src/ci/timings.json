@@ -1036,6 +1036,10 @@
   "test_storefix1226.py": {
    "sec": 150.0,
    "timeout": 900
+  },
+  "test_privacy1226.py": {
+   "sec": 90.0,
+   "timeout": 900
   }
  }
 }
