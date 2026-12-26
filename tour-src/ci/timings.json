@@ -55,6 +55,12 @@
   "test_aurora179.py": {
    "sec": 70.7
   },
+  "test_audit10_1226.py": {
+   "sec": 1.0
+  },
+  "test_audit10_shots.py": {
+   "sec": 100.0
+  },
   "test_azgain153.py": {
    "sec": 18.7
   },
