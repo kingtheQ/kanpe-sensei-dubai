@@ -3,6 +3,7 @@
    機種(eng):
      seg   … いまの Android / パソコンの Chrome(continuous): 途中経過は確定でない結果、一息ごとに確定、聞き取りは続く
      multi … 古い Android の Chrome(continuous): 途中経過も「確定」で、ここまで全部の形で重ねて届く。1.5秒静かだと切れる
+     mseg  … 古い Android で、一息ごとに次のかたまりへ移る形(確定が重なるのは、かたまりの中だけ)
      cut   … continuous がきかない端末: 一息(0.7秒)で確定して切れる
    使い方: node pause1226_harness.js <index.html> <筋書きのJSON> → 標準出力に JSON */
 const fs=require('fs');
@@ -34,15 +35,15 @@ function run(cs){
   const errAt=cs.err&&cs.err[me.id];
   if(errAt){st(()=>{if(me.on){me.onerror&&me.onerror({error:errAt});me.fin()}},60);return}
   st(()=>{if(me.on&&me.onaudiostart)me.onaudiostart({})},250);
-  const cont=me.continuous&&E!=='cut',res=[];let utt=[],lastEnd=null,sp=0;
+  const ML=E==='multi'||E==='mseg',cont=me.continuous&&E!=='cut',res=[];let utt=[],lastEnd=null,sp=0;
   const emit=()=>{if(me.on&&me.onresult)me.onresult({resultIndex:Math.max(0,res.length-1),results:res.map(r=>Object.assign([{transcript:r.t,confidence:r.f?.9:0}],{isFinal:r.f}))})};
   const gap=E==='multi'?1500:E==='cut'?700:800;
-  me.flush=()=>{if(!utt.length)return;const t=utt.join(' ');if(E==='multi'&&cont){res.push({t,f:true})}else{if(res.length&&!res[res.length-1].f)res.pop();res.push({t,f:true})}utt=[];emit()};
+  me.flush=()=>{if(!utt.length)return;const t=utt.join(' ');if(ML&&cont){res.push({t,f:true})}else{if(res.length&&!res[res.length-1].f)res.pop();res.push({t,f:true})}utt=[];emit()};
   words.forEach(([w,a,b])=>{if(b<=now)return;if(a<t1)return;
    st(()=>{if(me.on&&!sp){sp=1;me.onspeechstart&&me.onspeechstart({})}},Math.max(0,a+150-now));
    st(()=>{if(!me.on||me.stopd)return;utt.push(w);lastEnd=b;const t=utt.join(' ');
-    if(E==='multi'&&cont)res.push({t,f:true});else{if(res.length&&!res[res.length-1].f)res.pop();res.push({t,f:false})}emit();
-    st(()=>{if(!me.on||me.stopd||lastEnd!==b)return;me.flush();if(!(cont&&E==='seg'))me.fin()},gap)},b+200-now)});
+    if(ML&&cont)res.push({t,f:true});else{if(res.length&&!res[res.length-1].f)res.pop();res.push({t,f:false})}emit();
+    st(()=>{if(!me.on||me.stopd||lastEnd!==b)return;me.flush();if(!(cont&&(E==='seg'||E==='mseg')))me.fin()},gap)},b+200-now)});
   st(()=>{if(me.on&&!sp){me.onerror&&me.onerror({error:'no-speech'});me.fin()}},8000)};
  SR.prototype.fin=function(){const me=this;if(!me.on)return;st(()=>{if(!me.on)return;me.on=0;open--;log.push([now,'end',me.id]);me.onend&&me.onend({})},20)};
  SR.prototype.stop=function(){const me=this;if(!me.on||me.stopd)return;me.stopd=1;st(()=>{if(me.on)me.flush();me.fin()},cs.stopLag||150)};

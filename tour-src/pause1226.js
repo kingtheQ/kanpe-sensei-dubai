@@ -25,7 +25,10 @@
   for(i=0;i<rs.length;i++){
    t=String(rs[i]&&rs[i][0]&&rs[i][0].transcript||'').replace(/\s+/g,' ').trim();if(!t)continue;
    l=out.length-1;
-   if(soft||l<0)out.push(t);else if(pzCum(out[l],t))out[l]=t;else if(!pzCum(t,out[l]))out.push(t)}
+   if(soft||l<0){out.push(t);continue}
+   if(pzCum(out[l],t)){   /* 続き(言い直し)か、同じ言い出しの次の文(I have a bag. / I have a ticket.)か: 並べたほうが合う語が増えるなら次の文 */
+    var h=out.slice(0,l).join(' ');if(t.toLowerCase().indexOf(out[l].toLowerCase())!==0&&analyze(tgToks,h+' '+out[l]+' '+t).okN>analyze(tgToks,h+' '+t).okN)out.push(t);else out[l]=t}
+   else if(!pzCum(t,out[l]))out.push(t)}
   return out.join(' ')}
  /* どこまで言えたか: full=全部 / end=最後の語まで / tail=最後の語は違って聞こえたが、残りの語数ぶんは話した / ''=まだ途中 */
  function pzReach(txt){
@@ -39,15 +42,15 @@
   var me=pz,txt=pzText(),r0=rec;if(!me)return;
   pzOff();rec=null;if(r0){try{r0.abort()}catch(e){}}Snd.duck(0);setIdle();
   if(alive())finish(txt,me.cf)}
- function pzSeen(me,fin){   /* 新しく聞こえた分があったら見せて、待ち時間を数え直す */
+ function pzSeen(me,fin,raw){   /* 新しく聞こえた分があったら見せて、待ち時間を数え直す */
   var txt=pzText();if(!txt)return;
   heardEl.textContent=txt;
   if(fin&&(PZOLD||me.tap)){pzJudge();return}
-  if(PZOLD||txt===me.last)return;
-  me.last=txt;me.re=0;pzArm(me,PZT[pzReach(txt)||'sil'])}
+  if(PZOLD||(txt===me.last&&raw===me.raw))return;   /* 新しい言葉が届いていない(同じ文の確定だけ)なら、静かな時間を数えつづける */
+  me.last=txt;me.raw=raw;me.re=0;pzArm(me,PZT[pzReach(txt)||'sil'])}
  function pzArm(me,ms){if(me.tm)clearTimeout(me.tm);me.tm=pzT(me,ms,pzJudge)}
  function pzStart(){
-  pzOff();var me=pz={base:'',ses:'',last:'',tm:0,re:0,tap:0,cf:0,n:0};
+  pzOff();var me=pz={base:'',ses:'',last:'',raw:'',tm:0,re:0,tap:0,cf:0,n:0};
   listening=true;got=false;lastInt='';errCode='';
   if(typeof DREC!=='undefined')DREC.echoArm();
   Snd.duck(1);micPrep(act);
@@ -66,7 +69,7 @@
    if(rec!==r||pz!==me)return;if(!alive()){try{r.abort()}catch(e){}return}
    var rs=ev.results,l=rs[rs.length-1],i;for(i=0;i<rs.length;i++)if(!rs[i].isFinal)soft=true;
    if(l&&l.isFinal&&l[0])me.cf=l[0].confidence||0;
-   me.ses=pzJoin(rs,soft);pzSeen(me,!!(l&&l.isFinal))};
+   me.ses=pzJoin(rs,soft);pzSeen(me,!!(l&&l.isFinal),l&&l[0]?String(l[0].transcript).trim():'')};
   r.onerror=function(ev){err=(ev&&ev.error)||'error'};
   r.onend=function(){
    if(rec!==r||pz!==me)return;rec=null;

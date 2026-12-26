@@ -52,6 +52,8 @@ cases += [dict(name='3回の一息', eng='seg', cue="Hello. I have a bag. It is 
           dict(name='3回の一息cut', eng='cut', cue="Hello. I have a bag. It is very big. Can I bring it on the plane?", say=say('hello', 1200, 'i have a bag', 1500, 'it is very big', 1800, 'can i bring it on the plane')),
           dict(name='言い直し', eng='seg', cue=C, say=say('good', 700, 'good evening', 900, 'is there free', 600, 'free wifi in the airport')),
           dict(name='えーと', eng='seg', cue=C, say=say('good evening is there free wifi in the um', 1500, 'airport')),
+          dict(name='同じ言い出し', eng='mseg', cue='I have a bag. I have a ticket too.', say=say('i have a bag', 1200, 'i have a ticket too')),
+          dict(name='mseg', eng='mseg', cue=C, say=say('good evening', 1500, TAIL)),
           dict(name='2文の短い文', eng='seg', cue='Hi. Two, please.', say=say('hi', 1200, 'two please')),
           dict(name='busy', eng='cut', cue=C, say=say('good evening', 2000, TAIL), err={2: 'audio-capture'}),
           dict(name='denied', eng='seg', cue=C, say=say('good'), err={1: 'not-allowed'}),
@@ -65,8 +67,9 @@ for p in PAGES:
     ok(all(len(x['res']) == 1 and x['res'][0][1] == 'pass' and x['res'][0][0] > x['last'] and len(x['plog']) == 1 for x in r), k + ' A1 「Good evening.(間0・1・1.5・2秒)Is there free Wi-Fi in the airport?」12通りとも、最後まで言ってから1回だけ判定され、合格', [(x['name'], x['done']) for x in r])
     ok(all(x['plog'][0][1:] == [9, 9] for x in r if x['name'].startswith('seg')), k + ' A2 聞き取りが続く端末では9語とも残る', [(x['name'], x['plog']) for x in r])
     ok(all(x['res'][0][0] - x['last'] <= 1000 for x in r), k + ' A3 最後の語のあと1秒以内に判定', [(x['name'], x['res'][0][0] - x['last']) for x in r])
-    a = [R[x] for x in ('3回の一息', '3回の一息cut', '言い直し', 'えーと', '2文の短い文')]
+    a = [R[x] for x in ('3回の一息', '3回の一息cut', '言い直し', 'えーと', '同じ言い出し', 'mseg', '2文の短い文')]
     ok(all(len(x['res']) == 1 and x['res'][0][1] == 'pass' and x['res'][0][0] > x['last'] for x in a), k + ' A4 一息3回・言い直し・「um」・2文の短い文でも、最後まで言えば合格', [(x['name'], x['done']) for x in a])
+    ok(R['同じ言い出し']['plog'][0] == ['i have a bag i have a ticket too', 9, 9] and R['mseg']['plog'][0][1:] == [9, 9], k + ' A5 確定が重なって届く端末で、一息ごとにかたまりが変わっても、前の文を落とさない', [R[q]['plog'] for q in ('同じ言い出し', 'mseg')])
     b = [R[e + '/partial'] for e in ('seg', 'multi', 'cut')]
     ok(all(len(x['res']) == 1 and x['res'][0][1] == 'fail' and 2000 <= x['res'][0][0] - x['last'] <= 3000 for x in b), k + ' B1 言いかけで止めたら、2〜3秒待ってから今までの失敗の流れへ', [(x['name'], x['done'], x['last']) for x in b])
     ok(all(x['marksBefore'] == 0 for x in list(R.values())), k + ' B2 判定の前に「間違い」の印は一度も出ない', [(x['name'], x['marksBefore']) for x in R.values() if x['marksBefore']])
