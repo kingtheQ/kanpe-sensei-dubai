@@ -167,7 +167,7 @@ for sp, g in J['g'].items():
     r = SG.gender_of('hnd:' + sp) or SG.gender_of(sp)
     ok(r and r[0] == g, 'V1 話者 %s の声の性別は絵の性別(%s)' % (sp, g))
 az = read('tour-src/azvoice.js')
-ok('if(sg||jq){AZV.note(sp,vo,text,\'quiet\');return sayQuiet(' in az and 'if(sg||jq){AZV.note(sp,vo,text,\'quiet:\'+why);sayQuiet(' in az,
+ok('if(sg||jq||pf){AZV.note(sp,vo,text,\'quiet\');return sayQuiet(' in az and 'if(sg||jq||pf){AZV.note(sp,vo,text,\'quiet:\'+why);sayQuiet(' in az,
    'V2 日本語の行は Azure が使えないとき端末の声にせず字幕だけ(2か所)')
 
 # ---------- R 説明カードのちびスタッフ ----------

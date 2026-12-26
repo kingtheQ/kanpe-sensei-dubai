@@ -146,23 +146,25 @@ with sync_playwright() as pw:
     chk('P8 聞き取りやすさ(STOI)が 0.70 以上', h['stoi'] >= .70 and c_['stoi'] >= .70, (h['stoi'], c_['stoi'])); ctx.close()
 
     # ---------- C チャット ----------
+    # 朝のカード(DAY 1。チャットを閉じると地図に出る。前からの動き)は、写らないようにどけてから押す
+    def ck(p, q): p.evaluate("(q)=>{document.querySelectorAll('.trip-ov').forEach(function(e){e.remove()});document.querySelector(q).click()}", q)
     MSG = "()=>[].map.call(document.querySelectorAll('.frl .frm:not(.t)'),function(x){return [x.classList.contains('p')?'me':'fr',x.textContent.replace('🔊','')]})"
     OPEN = "()=>{FR.btn(1);document.querySelector('.frb').click()}"; SD = {'kanpe-friends-v1': {'met': {'doh': 1}, 'read': {}, 'rep': {}, 'fu': []}}
     for w in (390, 360, 320):
         net = []; ctx, p = mk(br, '/tour/rovaniemi/', w, ls=SD, qs='?mr=0&fr=quiet&ev=off', net=net); p.evaluate(OPEN); p.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=15000)
-        cand = p.evaluate("()=>document.querySelectorAll('.frc button')[1].textContent"); p.click('.frc button:nth-child(2)'); p.wait_for_function("()=>document.querySelectorAll('.frm.f:not(.t)').length>=5", timeout=9000)
+        cand = p.evaluate("()=>document.querySelectorAll('.frc button')[1].textContent"); ck(p, '.frc button:nth-child(2)'); p.wait_for_function("()=>document.querySelectorAll('.frm.f:not(.t)').length>=5", timeout=9000)
         L1 = p.evaluate(MSG); g = p.evaluate("""()=>{var l=document.querySelector('.frl').getBoundingClientRect();return {me:[].map.call(document.querySelectorAll('.frm.p'),function(e){var r=e.getBoundingClientRect();return [Math.round(r.left-l.left),Math.round(l.right-r.right)]}),
           fr:[].map.call(document.querySelectorAll('.frm.f'),function(e){var r=e.getBoundingClientRect();return [Math.round(r.left-l.left),Math.round(l.right-r.right)]}),tm:document.querySelectorAll('.frw time').length,ov:document.querySelector('.frl').scrollWidth-document.querySelector('.frl').clientWidth,ck:document.querySelector('.frck').textContent,av:document.querySelectorAll('.frw.f .fri').length}}""")
         chk('C1 %dpx: 自分は右・相手は左・全部に時刻・上に時計・横はみ出しなし' % w, g['me'][0][1] < 20 < g['me'][0][0] and all(a[0] < 70 and a[1] > 40 for a in g['fr']) and g['tm'] == len(L1) and re.match(r'\d+:\d\d', g['ck']) and g['ov'] <= 0, g)
-        p.click('.frx'); p.click('.frb'); p.wait_for_timeout(200); L2 = p.evaluate(MSG)
+        ck(p, '.frx'); ck(p, '.frb'); p.wait_for_timeout(200); L2 = p.evaluate(MSG)
         chk('C2 %dpx: 閉じて左下のスマホから開き直しても、自分の文(%s)も友達の文も同じ順で残る' % (w, cand), L2 == L1 and ['me', cand] in L2 and len(L2) == 6 and p.evaluate("()=>document.querySelector('.frr').hidden"), L2)
         if w == 390:
             p.reload(); p.wait_for_function("()=>window.__T&&window.FR"); p.evaluate(OPEN); p.wait_for_timeout(200); chk('C3 ページを開き直しても残る', p.evaluate(MSG) == L1, p.evaluate(MSG))
             # つづきの一言が、前のやりとりの下に届く。返す前に閉じても、開き直せば返せる
-            p.click('.frx'); p.evaluate("()=>FR.S.fu.push({c:'doh',k:'T'})"); p.evaluate(OPEN); p.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=9000); L3 = p.evaluate(MSG)
+            ck(p, '.frx'); p.evaluate("()=>FR.S.fu.push({c:'doh',k:'T'})"); p.evaluate(OPEN); p.wait_for_function("()=>!document.querySelector('.frr').hidden", timeout=9000); L3 = p.evaluate(MSG)
             chk('C4 つづきの一言は、前のやりとりの下に出る', L3[:6] == L1 and len(L3) == 7 and L3[6][0] == 'fr', L3)
-            p.click('.frx'); p.evaluate(OPEN); p.wait_for_timeout(200); chk('C5 返す前に閉じても、開き直せば候補が出る', p.evaluate(MSG) == L3 and p.evaluate("()=>document.querySelectorAll('.frc button').length") == 3)
-            p.click('.frc button'); p.click('.frx'); p.evaluate(OPEN); p.wait_for_timeout(200); L4 = p.evaluate(MSG)
+            ck(p, '.frx'); p.evaluate(OPEN); p.wait_for_timeout(200); chk('C5 返す前に閉じても、開き直せば候補が出る', p.evaluate(MSG) == L3 and p.evaluate("()=>document.querySelectorAll('.frc button').length") == 3)
+            ck(p, '.frc button'); ck(p, '.frx'); p.evaluate(OPEN); p.wait_for_timeout(200); L4 = p.evaluate(MSG)
             chk('C6 返してすぐ閉じても、自分の文と友達の返事が残る', L4[:7] == L3 and [x[0] for x in L4[7:]] == ['me', 'fr'], L4[7:])
             chk('C7 記録は端末の kanpe-friends-v1 の中だけ・外への通信に自分の文が無い', cand in p.evaluate("()=>localStorage.getItem('kanpe-friends-v1')") and not [u for u in net if cand.split()[0].lower() in u.lower()], net[:3])
         chk('C8 %dpx エラーなし' % w, not p.evaluate("()=>__errs"), p.evaluate("()=>__errs")); ctx.close()
@@ -170,8 +172,8 @@ with sync_playwright() as pw:
     OLD = {'met': {'doh': 1, 'rvn': 1}, 'read': {'doh': 1}, 'rep': {'doh': 1}, 'fu': [{'c': 'rvn', 'k': 'T'}]}
     ctx, p = mk(br, '/tour/rovaniemi/', ls={'kanpe-friends-v1': OLD}, qs='?mr=0&fr=quiet&ev=off'); p.evaluate("()=>{FR.S.fu=[]}"); p.evaluate(OPEN); p.wait_for_timeout(200); L = p.evaluate(MSG)
     chk('C9 前の版の記録: 友達の誘いが出て、作り物の自分の文は出さない・もう一度返事ができる', len(L) == 3 and all(x[0] == 'fr' for x in L) and p.evaluate("()=>document.querySelectorAll('.frc button').length") == 3, L)
-    p.click('.frc button'); s = p.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-friends-v1'))"); chk('C10 前の版の記録の印(met・read・rep)はそのまま', s['met'] == OLD['met'] and s['read'] == OLD['read'] and s['rep'] == OLD['rep'], s)
-    p.click('.frx'); p.evaluate(OPEN); p.wait_for_timeout(200); chk('C11 返したあとは、自分の文が残る', [x[0] for x in p.evaluate(MSG)] == ['fr', 'fr', 'fr', 'me', 'fr', 'fr'], p.evaluate(MSG)); ctx.close()
+    ck(p, '.frc button'); s = p.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-friends-v1'))"); chk('C10 前の版の記録の印(met・read・rep)はそのまま', s['met'] == OLD['met'] and s['read'] == OLD['read'] and s['rep'] == OLD['rep'], s)
+    ck(p, '.frx'); p.evaluate(OPEN); p.wait_for_timeout(200); chk('C11 返したあとは、自分の文が残る', [x[0] for x in p.evaluate(MSG)] == ['fr', 'fr', 'fr', 'me', 'fr', 'fr'], p.evaluate(MSG)); ctx.close()
     EV = {'met': {'doh': 1}, 'read': {'doh': 1}, 'rep': {'doh': 1}, 'fu': [], 'at': {'doh': 'x'}, 'lg': {'doh': [{'p': 1, 't': '<img src=x onerror=window.__x=1>', 's': 1, 'k': 'C'}, {'t': 'W' * 90, 's': 2}, None, 5, {'t': 7}], 'zzz': [{'t': 'a'}], 'rvn': 'bad'}}
     ctx, p = mk(br, '/tour/rovaniemi/', 320, ls={'kanpe-friends-v1': EV}, qs='?mr=0&fr=quiet&ev=off'); p.evaluate(OPEN); p.wait_for_timeout(400); L = p.evaluate(MSG)
     chk('C12 こわれた記録は捨てる・文字は HTML として読まない・長い1語も320pxに収まる', L[3:] == [['me', '<img src=x onerror=window.__x=1>'], ['fr', 'W' * 90]] and not p.evaluate("()=>window.__x") and p.evaluate("()=>document.querySelector('.frl').scrollWidth<=document.querySelector('.frl').clientWidth") and not p.evaluate("()=>__errs"), L[3:]); ctx.close()
