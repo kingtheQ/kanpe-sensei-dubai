@@ -56,9 +56,9 @@ def shot(p, n):
     if OUT: p.wait_for_timeout(300); p.screenshot(path=os.path.join(OUT, n + '.png'))
 def city(p, base, c): p.goto('%s/tour/%sindex.html?check=1' % (base, c + '/' if c else '')); p.wait_for_function("()=>typeof OM198!=='undefined'&&document.querySelectorAll('#omap .om-spot').length", timeout=30000); p.wait_for_timeout(900)
 HITS = """()=>{function R(e){var r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}
- var W=document.getElementById('omwx'),c=W.querySelector('.omcr');function hit(){var w=R(W),o=[];document.querySelectorAll('#omap .om-disc,#omap .om-plate').forEach(function(e,i){var b=R(e),x=Math.min(w[2],b[2])-Math.max(w[0],b[0]),y=Math.min(w[3],b[3])-Math.max(w[1],b[1]);if(b[2]>b[0]&&x>1&&y>1)o.push(i)});return o}
- var on=hit();if(!c)return {c:null};c.style.display='none';var off=hit();c.style.display='';var r=R(c),w=R(W);
- return {c:c.textContent,href:c.href,rel:c.rel,target:c.target,fs:parseFloat(getComputedStyle(c).fontSize),add:on.filter(function(i){return off.indexOf(i)<0}),inside:r[0]>=w[0]&&r[2]<=w[2]&&r[3]<=w[3]&&w[0]>=0&&w[2]<=innerWidth}}"""
+ var W=document.getElementById('omwx'),c=W.querySelector('.omcr');function hit(n){var o=[];[W].concat(n?[n]:[]).forEach(function(q){var w=R(q);document.querySelectorAll('#omap .om-disc,#omap .om-plate').forEach(function(e,i){var b=R(e),x=Math.min(w[2],b[2])-Math.max(w[0],b[0]),y=Math.min(w[3],b[3])-Math.max(w[1],b[1]);if(b[2]>b[0]&&x>1&&y>1)o.push(i)})});return o}
+ if(!c)return {c:null};var on=hit(c);c.style.display='none';var off=hit();c.style.display='';var r=R(c),w=R(W);
+ return {c:c.textContent,href:c.href,rel:c.rel,target:c.target,fs:parseFloat(getComputedStyle(c).fontSize),add:on.filter(function(i){return off.indexOf(i)<0}),ck:(function(){var k=R(W.querySelector('.omck'));return Math.round((r[1]-k[3])*10)/10})(),inside:r[0]>=w[0]&&r[2]<=w[2]&&r[3]<=w[3]+6&&w[0]>=0&&w[2]<=innerWidth}}"""
 def settings(p): p.click('#mapView .setbtn:not(.wb)', timeout=8000); p.wait_for_selector('#setView:not([hidden])')
 with sync_playwright() as pw:
     base = serve(ROOT); br = pw.chromium.launch(args=['--no-sandbox'])
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
         p.close()
         for c in [''] + CITIES:
             p = page(br, w_, h_); city(p, base, c); r = p.evaluate(HITS)
-            chk('W1 %d×%d %s: 天気の下に Open-Meteo・リンク・枠の中・札や丸に新しく重ならない' % (w_, h_, c or 'nairobi'), r['c'] == 'Open-Meteo' and r['href'] == 'https://open-meteo.com/' and r['target'] == '_blank' and 'noopener' in r['rel'] and r['fs'] >= 10 and not r['add'] and r['inside'], r)
+            chk('W1 %d×%d %s: 天気の札に Open-Meteo・リンク・画面の中・札や丸や時刻に新しく重ならない' % (w_, h_, c or 'nairobi'), r['c'] == 'Open-Meteo' and r['href'] == 'https://open-meteo.com/' and r['target'] == '_blank' and 'noopener' in r['rel'] and r['fs'] >= 10 and not r['add'] and r['inside'] and r['ck'] >= -1, r)
             chk('W2 %d×%d %s: 「私用」の札が無い・JSエラーなし' % (w_, h_, c or 'nairobi'), not p.query_selector('#mapView .badge') and not p.errs, p.errs); p.close()
     p = page(br, 390, 844, wx=False); city(p, base, 'athens'); chk('W3 天気が取れず平年値のときは、出どころを出さない', p.get_attribute('#omwx', 'data-typ') == '1' and not p.query_selector('#omwx .omcr'), p.inner_text('#omwx')); p.close()
     for w_, h_ in [(390, 844), (320, 538)]:
