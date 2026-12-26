@@ -18,11 +18,14 @@ art = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 bld = open(os.path.join(ROOT, 'tour-src', 'build.py'), encoding='utf-8').read()
 webps = sorted(f for f in os.listdir(os.path.join(SRC, 'bg')) if f.endswith('.webp'))
 chk('背景の元は19枚(ジュエルは追加素材の暗い背景。滝が焼きこまれた sin-jewel-waterfall は使わない)', len(webps) == 19 and 'sin-jewel-bg-dark.webp' in webps and 'sin-jewel-waterfall.webp' not in webps, webps)
+sys.path.insert(0, os.path.join(ROOT, 'tour-src', 'art'))
+from logofix1226 import JOBS as LOGOFIX
 for f in webps:
     p = os.path.join(DST, f[:-5] + '.png'); chk(f[:-5] + '.png が実在', os.path.exists(p))
     if not os.path.exists(p): continue
     a = Image.open(os.path.join(SRC, 'bg', f)).convert('RGB'); b = Image.open(p).convert('RGB')
     chk(f + ' 1536x960', a.size == (1536, 960) and b.size == (1536, 960), (a.size, b.size))
+    if f[:-5] + '.png' in LOGOFIX: a = LOGOFIX[f[:-5] + '.png'](a).convert('RGB')   # 2026-12-26: ロゴのマークだけを消した絵は、元の webp に同じ直しをかけた結果と比べる
     chk(f + ' webp と画素まで同じ(ぼかし・補正なし)', a.size == b.size and np.array_equal(np.array(a), np.array(b)))
     chk(f + ' art.js で使われている', ("bg:'%s'" % (f[:-5] + '.png')) in art)
 chk('sin-jewel-waterfall.png(滝の焼きこみ)は置かない', not os.path.exists(os.path.join(DST, 'sin-jewel-waterfall.png')))

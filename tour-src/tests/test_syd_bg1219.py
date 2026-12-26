@@ -15,11 +15,14 @@ SRC = os.path.join(ROOT, 'tour-src', 'art', 'syd1219-src', 'bg'); DST = os.path.
 art = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 bld = open(os.path.join(ROOT, 'tour-src', 'build.py'), encoding='utf-8').read()
 webps = sorted(f for f in os.listdir(SRC) if f.endswith('.webp')); chk('背景の元は21枚', len(webps) == 21, len(webps))
+sys.path.insert(0, os.path.join(ROOT, 'tour-src', 'art'))
+from logofix1226 import JOBS as LOGOFIX
 for f in webps:
     p = os.path.join(DST, f[:-5] + '.png'); chk(p[-40:] + ' が実在', os.path.exists(p))
     if not os.path.exists(p): continue
     a = Image.open(os.path.join(SRC, f)).convert('RGB'); b = Image.open(p).convert('RGB')
     chk(f + ' 1536x960', a.size == (1536, 960) and b.size == (1536, 960), (a.size, b.size))
+    if f[:-5] + '.png' in LOGOFIX: a = LOGOFIX[f[:-5] + '.png'](a).convert('RGB')   # 2026-12-26: ロゴのマークだけを消した絵は、元の webp に同じ直しをかけた結果と比べる
     chk(f + ' webp と画素まで同じ(ぼかし・補正なし)', a.size == b.size and np.array_equal(np.array(a), np.array(b)))
     chk(f + ' art.js で使われている', (f[:-5] + '.png') in art)
 sid = re.search(r"_SID = \{(.*?)\}", bld, re.S).group(1)

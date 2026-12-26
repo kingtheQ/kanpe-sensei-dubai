@@ -14,11 +14,14 @@ def chk(c, m):
 JS = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 PACK = os.path.join(ROOT, 'tour-src', 'art', 'lonlis1218-src')
 # 1 背景は無加工(おちゃの webp と画素が同じ)・枚数
+sys.path.insert(0, os.path.join(ROOT, 'tour-src', 'art'))
+from logofix1226 import JOBS as LOGOFIX
 for d, n in (('london-bg', 17), ('lisbon-bg', 20)):
     webps = sorted(f for f in os.listdir(os.path.join(PACK, d)) if f.endswith('.webp')); chk(len(webps) == n, '%s は %d枚 (実際 %d)' % (d, n, len(webps)))
     for f in webps:
         a = Image.open(os.path.join(PACK, d, f)).convert('RGB'); p = os.path.join(L.ART, f[:-5] + '.png')
         chk(os.path.exists(p), f + ' png無し')
+        if f[:-5] + '.png' in LOGOFIX: a = LOGOFIX[f[:-5] + '.png'](a).convert('RGB')   # 2026-12-26: ロゴのマークだけを消した絵は、元の webp に同じ直しをかけた結果と比べる
         if os.path.exists(p): chk(list(Image.open(p).convert('RGB').getdata()) == list(a.getdata()), f + ' 画素が違う')
 # 2 対応表(README-指示書.md の表。背景→場面)
 TABLE = {'lon-tube': ['lon_tube_lost'], 'lon-fish-chips': ['lon_fish_chips'], 'lon-pub': ['lon_pub_order'], 'lon-kebab': ['lon_kebab'], 'lon-borough-cheese': ['lon_borough_cheese'], 'lon-leadenhall': ['lon_leadenhall'],

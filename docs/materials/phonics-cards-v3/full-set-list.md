@@ -13,27 +13,27 @@
 | 3 | a | /æ/ | cat /kæt/● / map /mæp/● / hat /hæt/● / bat /bæt/● / battery /ˈbætəri/○ / glasses /ˈɡlæsəz/○ | Can I take this battery on the plane? |
 | 4 | e | /e/ | bed /bed/● / red /red/○ / pen /pen/○ / menu /ˈmenjuː/● / escalator /ˈeskəˌleɪtər/○ / ten /ten/○ | Does this menu have photos? |
 | 5 | i | /ɪ/ | ship /ʃɪp/● / Christmas /ˈkrɪsməs/○ / milk /mɪlk/● / pink /pɪŋk/○ / sit /sɪt/○ / pig /pɪɡ/○ | Can I sit here? |
-| 6 | o | /ɒ/ | dog /dɔːɡ/○ / hot /hɑːt/● / box /bɑːks/○ / coffee /ˈkɑːfi/● / shop /ʃɑːp/○ / McDonald's /məkˈdɑːnəldz/● | Is the soup hot? |
+| 6 | o | /ɒ/ | dog /dɔːɡ/○ / hot /hɑːt/● / box /bɑːks/○ / coffee /ˈkɑːfi/● / shop /ʃɑːp/○ / clock /klɑːk/○ | Is the soup hot? |
 | 7 | u | /ʌ/ | cut /kʌt/● / bus /bʌs/○ / cup /kʌp/○ / umbrella /əmˈbrelə/○ / duck /dʌk/○ / butter /ˈbʌtər/● | Does this bus go to the airport? |
 | 8 | a-e | /eɪ/ | cake /keɪk/● / grape /ɡreɪp/● / name /neɪm/○ / plate /pleɪt/○ / toothpaste /ˈtuːθˌpeɪst/○ / complaint /kəmˈpleɪnt/○ | Is there sugar in this cake? |
-| 9 | i-e | /aɪ/ | rice /raɪs/● / ice /aɪs/● / fries /fraɪz/● / time /taɪm/○ / Nike /ˈnaɪki/● / nice /naɪs/○ | What time is breakfast? |
-| 10 | o-e | /oʊ/ | home /hoʊm/○ / nose /noʊz/○ / rose /roʊz/○ / phone /foʊn/○ / notebook /ˈnoʊtˌbʊk/● / Costco /ˈkɔːstkoʊ/● | Can I use my phone here? |
-| 11 | ee | /iː/ | three /θriː/● / cheese /tʃiːz/● / IKEA /ˌaɪˈkiːə/● / tree /triː/○ / see /siː/○ / Peanuts /ˈpiːnəts/● | Is there cheese in this? |
-| 12 | ea | /iː/ | beach /biːtʃ/● / seat /siːt/○ / tea /tiː/● / eat /iːt/○ / please /pliːz/○ / Adidas /əˈdiːdəs/● | Is this seat free? |
+| 9 | i-e | /aɪ/ | rice /raɪs/● / ice /aɪs/● / fries /fraɪz/● / time /taɪm/○ / smile /smaɪl/○ / nice /naɪs/○ | What time is breakfast? |
+| 10 | o-e | /oʊ/ | home /hoʊm/○ / nose /noʊz/○ / rose /roʊz/○ / phone /foʊn/○ / notebook /ˈnoʊtˌbʊk/● / globe /ɡloʊb/○ | Can I use my phone here? |
+| 11 | ee | /iː/ | three /θriː/● / cheese /tʃiːz/● / sleep /sliːp/○ / tree /triː/○ / see /siː/○ / Peanuts /ˈpiːnəts/● | Is there cheese in this? |
+| 12 | ea | /iː/ | beach /biːtʃ/● / seat /siːt/○ / tea /tiː/● / eat /iːt/○ / please /pliːz/○ / meal /miːl/○ | Is this seat free? |
 | 13 | oo | /uː/ | moon /muːn/○ / room /ruːm/○ / food /fuːd/○ / computer /kəmpˈjuːtər/● / shampoo /ʃæmˈpuː/○ / juice /dʒuːs/● | Is there shampoo in the room? |
 | 14 | oo | /ʊ/ | book /bʊk/○ / look /lʊk/○ / good /ɡʊd/○ / cook /kʊk/○ / foot /fʊt/○ / buffet /bəˈfeɪ/○ | Can I book a room for tonight? |
 | 15 | ou·ow | /aʊ/ | house /haʊs/○ / mouse /maʊs/● / out /aʊt/○ / outlet /ˈaʊtˌlet/● / now /naʊ/○ / towel /ˈtaʊəl/○ | Can I check out now? |
-| 16 | oa·ow | /oʊ/ | snow /snoʊ/○ / Oreo /ˈɔːrioʊ/● / coat /koʊt/○ / window /ˈwɪndoʊ/○ / stroller /ˈstroʊlər/● / road /roʊd/○ | Can I sit by the window? |
+| 16 | oa·ow | /oʊ/ | snow /snoʊ/○ / soap /soʊp/○ / coat /koʊt/○ / window /ˈwɪndoʊ/○ / stroller /ˈstroʊlər/● / road /roʊd/○ | Can I sit by the window? |
 | 17 | ay·ai | /eɪ/ | day /deɪ/○ / train /treɪn/○ / rain /reɪn/○ / latte /ˈlɑːˌteɪ/○ / paper /ˈpeɪpər/○ / say /seɪ/○ | Does this train go to the airport? |
 | 18 | oy·oi | /ɔɪ/ | boy /bɔɪ/○ / toy /tɔɪ/○ / coin /kɔɪn/○ / join /dʒɔɪn/○ / point /pɔɪnt/○ / toilet /ˈtɔɪlət/○ | Can I pay with coins? |
-| 19 | ar | /ɑːr/ | car /kɑːr/○ / park /pɑːrk/○ / star /stɑːr/○ / card /kɑːrd/○ / Starbucks /ˈstɑːrˌbʌks/● / apartment /əˈpɑːrtmənt/● | Can I pay by card? |
+| 19 | ar | /ɑːr/ | car /kɑːr/○ / park /pɑːrk/○ / star /stɑːr/○ / card /kɑːrd/○ / market /ˈmɑːrkət/○ / apartment /əˈpɑːrtmənt/● | Can I pay by card? |
 | 20 | er·ir·ur | /ɜːr/ | bird /bɜːrd/● / girl /ɡɜːrl/● / world /wɜːrld/● / shirt /ʃɜːrt/○ / first /fɜːrst/○ / worker /ˈwɜːrkər/● | Do you have this shirt in a bigger size? |
-| 21 | or | /ɔːr/ | fork /fɔːrk/○ / corn /kɔːrn/○ / Porsche /ˈpɔːrʃə/● / water /ˈwɔːtər/● / floor /flɔːr/○ / morning /ˈmɔːrnɪŋ/○ | What floor is breakfast on? |
+| 21 | or | /ɔːr/ | fork /fɔːrk/○ / corn /kɔːrn/○ / door /dɔːr/○ / water /ˈwɔːtər/● / floor /flɔːr/○ / morning /ˈmɔːrnɪŋ/○ | What floor is breakfast on? |
 | 22 | air | /eər/ | hair /her/● / chair /tʃer/○ / airport /ˈerˌpɔːrt/○ / stairs /sterz/○ / pair /per/○ / bear /ber/○ | Is there a bus to the airport? |
 | 23 | th | /θ/ | think /θɪŋk/● / thing /θɪŋ/● / thank /θæŋk/○ / bath /bæθ/● / month /mʌnθ/○ / toothbrush /ˈtuːθbrəʃ/○ | Is there a bath in my room? |
 | 24 | th | /ð/ | this /ðɪs/○ / that /ðæt/○ / mother /ˈmʌðər/○ / father /ˈfɑːðər/○ / brother /ˈbrʌðər/○ / weather /ˈweðər/○ | How is the weather today? |
-| 25 | sh | /ʃ/ | sheep /ʃiːp/● / shop /ʃɑːp/○ / shoes /ʃuːz/○ / wash /wɑːʃ/○ / tissue /ˈtɪsˌjuː/○ / Chevrolet /ˌʃevrəˈleɪ/● | Can I have a tissue, please? |
-| 26 | ch | /tʃ/ | cheese /tʃiːz/● / beach /biːtʃ/● / chicken /ˈtʃɪkən/○ / lunch /lʌntʃ/○ / keychain /ˈkiːtʃeɪn/● / Chipotle /tʃɪˈpoʊtleɪ/● | What time is lunch? |
+| 25 | sh | /ʃ/ | sheep /ʃiːp/● / shop /ʃɑːp/○ / shoes /ʃuːz/○ / wash /wɑːʃ/○ / tissue /ˈtɪsˌjuː/○ / fish /fɪʃ/○ | Can I have a tissue, please? |
+| 26 | ch | /tʃ/ | cheese /tʃiːz/● / beach /biːtʃ/● / chicken /ˈtʃɪkən/○ / lunch /lʌntʃ/○ / keychain /ˈkiːtʃeɪn/● / cherry /ˈtʃeri/○ | What time is lunch? |
 | 27 | tch | /tʃ/ | kitchen /ˈkɪtʃən/● / catch /kætʃ/○ / match /mætʃ/○ / switch /swɪtʃ/○ / pitch /pɪtʃ/○ / watch /wɑːtʃ/○ | Can I switch rooms? |
 | 28 | ph | /f/ | photo /ˈfoʊˌtoʊ/○ / elephant /ˈeləfənt/○ / dolphin /ˈdɑːlfən/○ / alphabet /ˈælfəˌbet/○ / furniture /ˈfɜːrnɪtʃər/○ / trophy /ˈtroʊfi/○ | Can I take a photo here? |
 | 29 | wh | /w/ | white /waɪt/○ / where /wer/○ / when /wen/○ / what /wʌt/○ / wheel /wiːl/○ / whale /weɪl/○ | Where is the station? |
@@ -53,3 +53,5 @@
 | 43 | a·u·e | /æ/·/ʌ/·/e/ | cat /kæt/● / cut /kʌt/● / bed /bed/● / bad /bæd/● / hat /hæt/● / heart /hɑːrt/● | Can I have an extra bed? |
 
 合計 43 パターン × 6語 = 258 語。
+
+2026-12-26（キング）：ブランド名10語を一般の言葉に変えた（前の語は sound-to-card-map.md の備考）。

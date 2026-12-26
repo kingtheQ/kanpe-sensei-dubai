@@ -85,8 +85,8 @@ DETECT = {
     'air':  dict(pos=[r'air', r'[^aeiou]are$', r'^(?:bear|wear|pear|there|where|their|anywhere|somewhere|everywhere|nowhere)$'], neg=[r'^(?:are|were)$']),
     'th1':  dict(pos=[r'th'], neg=[r'^(?:the|this|that|these|those|they|them|then|there|than|though|thus|their|theirs|themselves)$', r'(?:^|[aeiou])ther', r'the$', r'^(?:breathe|bathe|clothe)$']),
     'th2':  dict(pos=[r'^(?:the|this|that|these|those|they|them|then|there|than|though|thus|their|theirs|themselves)$', r'(?:^|[aeiou])ther', r'[^h]the$', r'^(?:breathe|bathe|clothe|smooth|with)$']),
-    'sh':   dict(pos=[r'sh', r'tion', r'sion', r'ssion', r'ssure', r'ssue', r'cial', r'tial', r'^(?:machine|chef|chevrolet|chute|champagne|brochure|moustache)$']),
-    'ch':   dict(pos=[r'ch'], neg=[r'^(?:christmas|christ|school|chorus|chemical|chaos|character|mechanic|technology|architect|stomach|ache|headache|orchestra)$', r'^ch(?:r|em|or|ao)', r'^(?:machine|chef|chevrolet|chute|champagne|brochure)$', r'tch', r'sch']),
+    'sh':   dict(pos=[r'sh', r'tion', r'sion', r'ssion', r'ssure', r'ssue', r'cial', r'tial', r'^(?:machine|chef|chute|champagne|brochure|moustache)$']),
+    'ch':   dict(pos=[r'ch'], neg=[r'^(?:christmas|christ|school|chorus|chemical|chaos|character|mechanic|technology|architect|stomach|ache|headache|orchestra)$', r'^ch(?:r|em|or|ao)', r'^(?:machine|chef|chute|champagne|brochure)$', r'tch', r'sch']),
     'tch':  dict(pos=[r'tch']),
     'ph':   dict(pos=[r'ph', r'f'], neg=[r'^(?:of)$']),
     'wh':   dict(pos=[r'^wh'], neg=[r'^(?:who|whom|whose|whole)$']),
@@ -150,7 +150,7 @@ def cards():
 
 def payload():
     cs = cards()
-    for c in cs:   # 完全一致用に、代表語を英字だけの小文字にしたもの(McDonald's → mcdonalds。three-point → threepoint と three / point)
+    for c in cs:   # 完全一致用に、代表語を英字だけの小文字にしたもの(three-point → threepoint と three / point)
         ex = set()
         for w in c['words']:
             ex.add(_norm(w))
