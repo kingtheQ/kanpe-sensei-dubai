@@ -54,6 +54,7 @@ cases += [dict(name='3回の一息', eng='seg', cue="Hello. I have a bag. It is 
           dict(name='えーと', eng='seg', cue=C, say=say('good evening is there free wifi in the um', 1500, 'airport')),
           dict(name='同じ言い出し', eng='mseg', cue='I have a bag. I have a ticket too.', say=say('i have a bag', 1200, 'i have a ticket too')),
           dict(name='mseg', eng='mseg', cue=C, say=say('good evening', 1500, TAIL)),
+          dict(name='loop', eng='loop', cue=C, loop='Good evening. Is there free Wi-Fi in the airport?'), dict(name='looplow', eng='loop', cue=C, loop=TAIL), dict(name='loopng', eng='loop', cue=C, loop='zzz qqq'),
           dict(name='2文の短い文', eng='seg', cue='Hi. Two, please.', say=say('hi', 1200, 'two please')),
           dict(name='busy', eng='cut', cue=C, say=say('good evening', 2000, TAIL), err={2: 'audio-capture'}),
           dict(name='denied', eng='seg', cue=C, say=say('good'), err={1: 'not-allowed'}),
@@ -90,6 +91,8 @@ for p in PAGES:
     ok(all(not R[e + q]['done'] for e in ('seg', 'multi', 'cut') for q in ('/leave', '/mute')), k + ' F3 場面を離れた・お手本を聞くときは、判定しないでやめる', [R[e + q]['done'] for e in ('seg', 'multi', 'cut') for q in ('/leave', '/mute')])
     ok(all(len(R[e + '/noise']['res']) == 1 for e in ('seg', 'multi', 'cut')), k + ' F4 違う言葉を言いつづけても、1回だけ判定して止まらない', [R[e + '/noise']['done'] for e in ('seg', 'multi', 'cut')])
     ok(R['busy']['res'] and R['busy']['res'][0][1] == 'pass' and [d[1] for d in R['denied']['res']] == ['chips'] and [d[1] for d in R['nomic']['res']] == ['chips'] and not R['net']['done'], k + ' F5 つなぎ直しの直後の一時的な失敗は聞き直す・マイクの許可なしは単語タップ・通信エラーは判定しない', [R[q]['done'] for q in ('busy', 'denied', 'nomic', 'net')])
+    L = [R[q] for q in ('loop', 'looplow', 'loopng')]
+    ok([x['res'][0][1] if len(x['res']) == 1 else None for x in L] == ['pass', 'pass', 'fail'] and L[0]['res'][0][0] <= 600 and L[1]['res'][0][0] <= 3500 and L[2]['res'][0][0] <= 5000 and all(x['open'] == 0 for x in L), k + ' F6 聞き取りが同じ文を返しつづけても、待ちつづけずに1回で判定する', [(x['name'], x['done'], x['starts']) for x in L])
 # E: 判定の中身は、元(dubai/index.html から来る関数)のまま。差しこみは「いつ呼ぶか」だけ
 js = open(os.path.join(ROOT, 'tour-src', 'pause1226.js'), encoding='utf-8').read()
 code = re.sub(r'/\*.*?\*/', '', js, flags=re.S)

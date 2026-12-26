@@ -5,6 +5,7 @@
      multi … 古い Android の Chrome(continuous): 途中経過も「確定」で、ここまで全部の形で重ねて届く。1.5秒静かだと切れる
      mseg  … 古い Android で、一息ごとに次のかたまりへ移る形(確定が重なるのは、かたまりの中だけ)
      cut   … continuous がきかない端末: 一息(0.7秒)で確定して切れる
+     loop  … 開くたびに同じ文をすぐ返して切れる(雑音・こわれた端末の代わり)
    使い方: node pause1226_harness.js <index.html> <筋書きのJSON> → 標準出力に JSON */
 const fs=require('fs');
 const src=fs.readFileSync(process.argv[2],'utf8'),cases=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
@@ -32,6 +33,7 @@ function run(cs){
  const words=cs.say||[];   // [[語, 始まりms, 終わりms], ...]
  function SR(){if(cs.throwOn&&starts+1===cs.throwOn){starts++;throw new Error('x')}this.id=++starts;recs.push(this)}
  SR.prototype.start=function(){const me=this,E=cs.eng;me.on=1;open++;maxOpen=Math.max(maxOpen,open);me.t0=now;const t1=now+250;log.push([now,'start',me.id]);
+  if(E==='loop'){st(()=>{if(!me.on)return;me.onresult({results:[Object.assign([{transcript:cs.loop,confidence:.9}],{isFinal:true})]});me.fin()},60);return}
   const errAt=cs.err&&cs.err[me.id];
   if(errAt){st(()=>{if(me.on){me.onerror&&me.onerror({error:errAt});me.fin()}},60);return}
   st(()=>{if(me.on&&me.onaudiostart)me.onaudiostart({})},250);
