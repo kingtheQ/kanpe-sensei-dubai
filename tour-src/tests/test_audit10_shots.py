@@ -47,7 +47,7 @@ def state(pg): return {'view': ev(pg, 'G.view'), 'phase': ev(pg, 'G.phase'), 'ti
 def start(pg, vid):   # その場面の場所から始める(無ければ、場面を持つ最初の場所)
     r = ev(pg, "(function(){try{showMap()}catch(e){};G.view='map';var ks=Object.keys(PBY),p=null;ks.forEach(function(k){if(!p&&PBY[k].v&&JSON.stringify(PBY[k].v).indexOf('\"%s\"')>=0)p=PBY[k]});if(!p)ks.forEach(function(k){if(!p&&PBY[k].v&&PBY[k].v.length)p=PBY[k]});startVid(p,'%s',%s)})()" % (vid, vid, "'stalk'" if re.search(r'_chat|_rv_|_cafe242', vid) else 'null'))
     wait(pg, lambda: ev(pg, "G.scene&&G.scene.vid==='%s'" % vid)); go(pg); return r
-BOX = """()=>{var b=document.querySelector('#panel .reveal');if(!b)return null;var r=b.getBoundingClientRect(),j=b.querySelector('.jp'),k=[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(x){return x.offsetParent})[0],q=k&&k.getBoundingClientRect();
+BOX = """()=>{var b=document.querySelector('#panel .reveal');if(!b||!b.offsetParent)return null;var r=b.getBoundingClientRect(),j=b.querySelector('.jp'),k=[].slice.call(document.querySelectorAll('#panel .btn')).filter(function(x){return x.offsetParent})[0],q=k&&k.getBoundingClientRect();
  return {t:j&&j.textContent,h:b.querySelector('.who2').textContent,cut:b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1,b:Math.round(r.bottom),btn:k&&k.textContent,btnIn:!!q&&q.bottom<=innerHeight+.5&&q.top>=0,n:document.querySelectorAll('#panel .reveal').length}}"""
 os.makedirs(OUT, exist_ok=True)
 with sync_playwright() as pw:
@@ -96,7 +96,9 @@ with sync_playwright() as pw:
     c, p = turn('rome', 'rom_ltfront', 0, None, line('rom_ltfront', 0), 'letter-rom_ltfront'); c.close()
     c, p = turn('sydney', 'syd_cafe242', 0, None, line('syd_cafe242', 0), 'cafe-syd_cafe242'); c.close()
     # 前半のルルの一言(アテネのオリーブの店)
-    c, p = open_page('athens'); start(p, 'ath_x_market_olive'); rl = D['ath_x_market_olive']['lines'][7]['rl'][0]
+    c, p = open_page('athens'); start(p, 'ath_x_market_olive')
+    p.evaluate("()=>{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},3000)}}")   # 声が一瞬で終わると一言がすぐ消えるので、ここだけ3秒の声にする
+    rl = D['ath_x_market_olive']['lines'][7]['rl'][0]
     ev(p, "(function(){G.ti=3;clearPanel();advance()})()"); g = wait(p, lambda: rl[:24] in p.evaluate(MSG), 120); w = p.evaluate(WHO); shot(p, 'lulu-ath_x_market_olive')
     chk('B ath_x_market_olive: 自分の番のあとに、ルルの一言が Lulu の札で出る', bool(g) and w == 'Lulu', (w, state(p))); c.close()
     br.close()

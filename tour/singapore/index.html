@@ -7202,7 +7202,8 @@ function payFg(art){   /* art=1: 本格背景の場面(085-F)。art の座標系
 function rule1226(){
  var S=G.scene;if(!S||!S.d||!S.d.rule){finishScene();return}
  G.phase='reveal';stopSay();$m('tapHint').textContent='';clearPanel();
- var box=el('div','reveal'),done=false;
+ var box=el('div','reveal'),done=false;box.style.flex='0 1 auto';   /* 1文だけなので、箱は文の高さに */
+
  box.appendChild(el('div','who2','この国の決まり'));box.appendChild(el('div','jp',S.d.rule));panel.appendChild(box);
  var bar=el('div','bar'),f=el('i');bar.appendChild(f);panel.appendChild(bar);
  var skip=el('button','btn sub','つぎへ');skip.type='button';panel.appendChild(skip);
