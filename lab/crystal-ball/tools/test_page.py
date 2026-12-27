@@ -68,7 +68,7 @@ def main(p):
         if P and z[0] >= P[0][0]: shot(g, P.pop(0)[1])
         if .3 < z[0] < .75: pet(g, d, 1.0, 'make', d2)
         else: time.sleep(.12)
-    wait(g, 'born'); time.sleep(.75); shot(g, 'r08-born'); T = G[-1][0]; chk(all(a[1] <= b[1] + 1e-6 for a, b in zip(G, G[1:])), '進みは もどらない'); err = max(abs(a[1] - a[0] / T) for a in G); print('STAT 進みの表示と 本当の時間のずれ(最大)', round(err, 2), [(round(a[0], 1), round(a[1], 2)) for a in G[::max(1, len(G) // 12)]], '合計', round(T, 1)); chk(G[-1][3] >= 97, '満ちきってから うまれる', G[-1][3])
+    wait(g, 'born'); time.sleep(.75); shot(g, 'r08-born'); T = G[-1][0]; chk(all(a[1] <= b[1] + 1e-6 for a, b in zip(G, G[1:])), '進みは もどらない'); err = max(abs(a[1] - a[0] / T) for a in G); print('STAT 進みの表示と 本当の時間のずれ(最大)', round(err, 2), [(round(a[0], 1), round(a[1], 2)) for a in G[::max(1, len(G) // 12)]], '合計', round(T, 1)); pc = g.evaluate('__st.pc'); chk(pc >= 97, '満ちきってから うまれる(最後に出た％)', pc)
     wait(g, 'voice', 30000); time.sleep(1.2); shot(g, 'r09-voice'); mx = 0
     for _ in range(25): time.sleep(.1); mx = max(mx, orb(g, 'voice'))
     chk(mx > .3, '自分の声に合わせて玉が動く', round(mx, 2)); wait(g, 'after', 400000); shot(g, 'r10-after'); j = g.evaluate("(()=>{const j=__st.real.job();return {en:j.en,n:j.parts.length,sec:j.sec,m:j.m,d:j.parts.map(p=>+p.sec.toFixed(1)),ms:j.parts.map(p=>Math.round(p.ms))}})()"); print('STAT', json.dumps(j, ensure_ascii=False)); chk(1 < j['n'] == len(j['en']) < 5 and ', and ' in ' '.join(j['en']), '短い文がつながり、ひとまとまりずつの声になる', j['n']); chk(j['m'].get('stall') == 0, '鳴りはじめたら 途中で止まらない', j['m'].get('stall'))

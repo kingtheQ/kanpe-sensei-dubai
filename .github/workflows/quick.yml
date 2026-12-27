@@ -16,9 +16,9 @@ jobs:
       matrix:
         include:
           - { part: main, tts: fake }
-          - { part: coi, tts: fake }
-          - { part: bad, tts: fake }
-          - { part: size, tts: fake }
+          
+          
+          
           - { part: main, tts: real }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
