@@ -14986,8 +14986,8 @@ var ENC=(function(){
  function cityKey(){try{return (typeof encKey==='function'&&encKey())||here()||'pg'}catch(e){return 'pg'}}
  function visited(){var o={};try{var s=TRIP.state();(s.legs||[]).forEach(function(l){if(l&&l.l&&l.to)o[l.to]=1})}catch(e){}return o}
  /* ---------- 知らない人の国(いまの国・もう行った国の人は出ない。すぐ前と同じ国は避ける) ---------- */
- function natList(){var h=here(),v=visited();return D.nat.filter(function(n){return !(n.nv&&(n.nv===h||v[n.nv]))})}
- function natPick(){var c=natList(),c2=c.filter(function(n){return n.k!==mem.ln});return rnd(c2.length?c2:c)}
+ function natList(h0){var h=h0||here(),v=visited();return D.nat.filter(function(n){return !(n.nv&&(n.nv===h||v[n.nv]))})}
+ function natPick(h0){var c=natList(h0),c2=c.filter(function(n){return n.k!==mem.ln});return rnd(c2.length?c2:c)}
  function artPick(g){var h=here(),a=(D.art[g]||[]).filter(function(x){return x.city!==h});return rnd(a.length?a:D.art[g])}
  /* 新しい旅(区間の数が前より減った)なら、この旅で出た話題・友達の台詞の記録を空にする */
  function legsN(){try{return ((TRIP.state()||{}).legs||[]).length|0}catch(e){return 0}}
@@ -15066,7 +15066,7 @@ var ENC=(function(){
  /* ---------- 知らない人 ---------- */
  function stranger(dest,force){
   var B=baseOf(dest,1);if(!B)return false;
-  var N=force&&force.nat?D.nat.filter(function(n){return n.k===force.nat})[0]:natPick();if(!N)return false;
+  var N=force&&force.nat?D.nat.filter(function(n){return n.k===force.nat})[0]:natPick(cityOf(placeOf(B.v).bg));if(!N)return false;
   var V=rnd(N.v),g=V[1],sp='enc_'+N.k+'_'+g,A=artPick(g);
   var wk=(typeof WK1222!=='undefined')?WK1222.pick(g):null;if(wk)WK1222.preload(wk);   /* 2026-12-22: 横から歩いて入る人(声と同じ性別の絵) */
   tripChk();var nb=phr('nb',D.nb),op=phr('op',D.op);

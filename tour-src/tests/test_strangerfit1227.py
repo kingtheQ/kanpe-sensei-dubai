@@ -75,6 +75,9 @@ ok(not [x for x in G2 if x[7] and CK[x[7]] == 't' and TP[x[3]]['kind'] != 'ask']
 ok(not [x for x in G2 if x[7] and CK[x[7]] == 'g' and (F.ZONE.get(x[2], ('', ''))[0] in ('cabin', 'ride') or x[3] == 'seat')], 'B5 座った人・乗り物の中の人は「もう行かなきゃ」と言わない')
 ok(not [x for x in G2 if F.COND.get(x[3], F._c())['ni'] and x[8] and x[6] != TP[x[3]]['can']], 'B6 とっさの一言(くつひもがほどけてる など)の前に、自己紹介をはさまない')
 
+NV = dict((n['k'], n.get('never')) for n in E.NAT)
+ok(not [x for x in G2 if NV[x[4]] and NV[x[4]] == CITY(x[2])], 'B7 その都市の国の人が「旅行で来ました」と言わない(ロンドンでロンドンの人 など)', [x[:5] for x in G2 if NV[x[4]] and NV[x[4]] == CITY(x[2])][:4])
+
 # ---- C 文が指している物は、画面に見えている
 POINT = [(r'\bthis fruit\b', 'R'), (r'\bthis menu\b', 'M'), (r'\b(that food|food over there)\b', 'F'), (r'\bin front of this\b', 'P'), (r'\bsitting here\b', 'S'), (r'\bin that tree\b', 'T'), (r'\bon the grass\b', 'K'),
          (r'\bthat cloud\b', 'C'), (r'\bthis word\b', 'N'), (r'\bend of the line\b', 'L'), (r'\b(this view|best spot)\b', 'V'), (r'\bwaiting (here|for this)\b', 'A')]
