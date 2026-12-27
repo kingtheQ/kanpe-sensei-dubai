@@ -117,7 +117,7 @@ with sync_playwright() as pw:
 
 
     ST="()=>({v:__T.G.view,ph:__T.G.phase,vid:__T.G.scene&&__T.G.scene.vid,ti:__T.G.ti,rn:!!document.getElementById('rn'),ov:(document.querySelector('.trip-ov')||{}).innerText||null,sr:(document.querySelector('.sr-ov')||{}).innerText||null,trip:(function(){var s=TRIP.state();return {ph:s.ph,td:s.td,day:s.day,days:s.days.length,c:s.c,here:TRIP.here()}})()})"
-    for name,start,cross in (('真夜中をまたぐ(市内23:40→0:40)',23*60+40,1)):
+    for name,start,cross in (('真夜中をまたぐ(市内23:40→0:40)',23*60+40,1),):
         for L in (3,1):
             t0=time.time(); ctx,pg=openp('&rvnaur=%d'%L, seed()+(CLK%start)); vid,ok=to_menu(pg); assert ok
             print('##',name,'L',L,vid,'ロビー',round(time.time()-t0),'秒',json.dumps(pg.evaluate(ST),ensure_ascii=False),flush=True)

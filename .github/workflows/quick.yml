@@ -26,3 +26,37 @@ jobs:
           if [ -n "$host" ]; then printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null; fi
       - name: run
         run: date -u; python3 -B tour-src/tests/${{ matrix.f }}
+  survey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 44
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: 0, fs: 'test_proc1223.py'}
+          - {n: 1, fs: 'test_rvnnight.py test_bundle033.py test_trip030_doha.py'}
+          - {n: 2, fs: 'test_walk3_1225.py test_check056.py test_mapfx1222.py'}
+          - {n: 3, fs: 'test_doha023.py test_owlap1224_ui.py test_money189.py test_raw032.py'}
+          - {n: 4, fs: 'test_depclock1225_ui.py test_pocketmap.py test_mapkey1224.py test_ending185.py'}
+          - {n: 5, fs: 'test_entry174.py test_aizu1225.py test_strangerfit1227_ui.py test_check202.py test_weather122.py test_task232.py'}
+          - {n: 6, fs: 'test_night181.py test_stuck1222.py test_feed193.py test_praise1225.py test_legfly1221.py test_task241.py'}
+          - {n: 7, fs: 'test_fix1222night.py test_check199.py test_photo195.py test_deppins1225_ui.py test_decide1223_shots.py test_sparta032.py'}
+          - {n: 8, fs: 'test_flow061.py test_trip030_ending.py test_hotel1225_ui.py test_dohhall1225_ui.py test_oldmap1222.py test_settle032.py'}
+          - {n: 9, fs: 'test_opening1221.py test_desk130.py test_mapkey1224_ui.py test_letterchat1226.py test_bkkmap1221.py'}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: '3.13', cache: pip, cache-dependency-path: tour-src/ci/requirements.txt}
+      - run: python3 -m pip install -q -r tour-src/ci/requirements.txt
+      - run: python3 -m playwright install chromium >/dev/null && python3 -m playwright install-deps chromium >/dev/null && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji >/dev/null
+      - name: relay off
+        run: |
+          host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
+          if [ -n "$host" ]; then printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null; fi
+      - name: run
+        run: |
+          one() { timeout 1200 python3 -B tour-src/tests/diag_mid_boot.py "tour-src/tests/$1" > "/tmp/o_$1.txt" 2>&1; echo "### $1 rc=$?"; }
+          export -f one
+          printf '%s\n' ${{ matrix.fs }} | xargs -P 2 -I{} bash -c 'one {}'
+          for t in ${{ matrix.fs }}; do echo "--- $t"; grep -aE '^(NG|FAIL|✗|×)|Error|FAILED' "/tmp/o_$t.txt" | cut -c1-260 | head -8 || true; done
