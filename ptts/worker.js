@@ -681,7 +681,7 @@ async function generate(text, voiceRef) {
     const genTime = (totalFlowLmTime + totalDecodeTime) / 1000;
     const rtfx = genTime > 0 ? audioSeconds / genTime : 0;
     isGenerating = false;
-    return { rtfx, genTime, audioDuration: audioSeconds, stopped: false };
+    return { rtfx, genTime, audioDuration: audioSeconds, stopped: false, lm: totalFlowLmTime, dec: totalDecodeTime, fr: totalFrames };
 }
 
 // ----- message dispatch -----
