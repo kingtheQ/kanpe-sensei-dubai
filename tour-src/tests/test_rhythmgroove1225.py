@@ -49,7 +49,7 @@ def page(br, vp):
         else: p.ext.append(r.request.url); r.abort()
     c.route(re.compile(r'^https?://.*'), route); p.on('pageerror', lambda e: p.errs.append(str(e)[:200])); p.goto(base + L + 'index.html'); p.wait_for_timeout(300); return p
 st = lambda p: p.evaluate("()=>{var c=GROOVE.cur();return c?c.state():null}")
-def begin(p, k): p.evaluate("()=>{document.querySelector('details').open=true}"); p.click('[data-kind=%s]' % k); p.wait_for_function("()=>GROOVE.cur()&&GROOVE.cur().state().ph==='play'", timeout=20000)
+def begin(p, k): p.click('[data-city=nairobi]'); p.evaluate("()=>{document.querySelector('details').open=true}"); p.click('[data-kind=%s]' % k); p.wait_for_function("()=>GROOVE.cur()&&GROOVE.cur().state().ph==='play'", timeout=20000)
 def go(p, t): p.evaluate("(t)=>GROOVE.cur()._go(t)", t); p.wait_for_function("(t)=>GROOVE.cur().state().t>=t", arg=t, timeout=8000, polling=20)
 def fit(p):
     return p.evaluate("""()=>{var o=[],W=innerWidth,H=innerHeight;[].forEach.call(document.querySelectorAll('.gv-r'),function(r){var a=r.getBoundingClientRect();if(a.left<0||a.right>W||a.bottom>H)o.push('row');
@@ -95,7 +95,7 @@ with sync_playwright() as pw:
         chk('E %s: 遊んでいる間の文字に、日本語・数字・禁止の言葉がない' % k, not re.search(r'[0-9぀-ヿ一-鿿]', tx) and not [x for x in FORBID if x in tx], re.findall(r'[0-9぀-ヿ一-鿿]+', tx)[:5])
     chk('E マイク0・音声認識0・記録0・外への通信0・ページの失敗0', p.evaluate("()=>[__c.sr,__c.gum]") == [0, 0] and p.evaluate("()=>JSON.stringify(localStorage)") == keys and not p.ext and not p.errs, (p.ext[:3], p.errs[:3]))
     p.evaluate("()=>{document.querySelector('details').open=true}"); p.click('#bTap'); p.wait_for_selector('.rt-box button', timeout=15000); chk('B 最初の形も、そのまま開ける', p.evaluate("()=>!document.getElementById('win').hidden")); p.context.close()
-    p = page(br, (390, 844)); p.route('**/audio/*.mp3', lambda r: r.abort()); p.click('[data-kind=safari]'); p.wait_for_function("()=>GROOVE.cur().state().ph==='fail'", timeout=8000); p.click('#bX'); chk('B 音が読めないときは、知らせて もどれる', p.evaluate("()=>!document.getElementById('start').hidden")); p.context.close()
+    p = page(br, (390, 844)); p.route('**/audio/*.mp3', lambda r: r.abort()); p.click('[data-city=nairobi]'); p.click('[data-kind=safari]'); p.wait_for_function("()=>GROOVE.cur().state().ph==='fail'", timeout=8000); p.click('#bX'); chk('B 音が読めないときは、知らせて もどれる', p.evaluate("()=>!document.getElementById('start').hidden")); p.context.close()
     for vp in ((360, 640), (320, 568)):
         p = page(br, vp)
         for k in D:

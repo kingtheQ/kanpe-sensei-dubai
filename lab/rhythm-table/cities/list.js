@@ -1,0 +1,2 @@
+/* tools/make_tour.py が作る。3曲そろった都市だけ */
+var TOURS=[{"id":"tokyo","jp":"東京（羽田）","songs":[["tokyo1","Passport, Please!","スクールから出国審査へ。p の音。"],["tokyo2","Show Me Your Shoes","保安検査場。sh と s の聞き分け。"],["tokyo3","Wait at the Gate","夜の搭乗ゲート。「エー」ではなく、ei と動く音。"]]},{"id":"nairobi","jp":"ナイロビ"},{"id":"doha","jp":"ドーハ","songs":[["doha1","This, These, Those","スーク。にごる th の音。近くと遠くを指します。"],["doha2","First Turn, Right Turn","コルニーシュの海辺。口を丸めて引く er の音。"],["doha3","Big Yellow Bear","空港の大きなクマ。文がのびても、拍は同じ。"]]}];
