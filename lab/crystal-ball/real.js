@@ -55,7 +55,7 @@ const words=s=>MV.wordsOf(s);
 function go(){micClose();const j=job=newJob(),c=clip;down(c).then(b=>{j.b64=b;if(job===j)start(j)}).catch(()=>{j.err='decode'})}
 function start(j){wake(1);j.err='';j.beat=now();j.t0=now();j.l0=ld;j.g0=0;j.mw=0;
  const c=clip;if(!c.v){c.v=voiceOf(c);c.v.catch(()=>{c.v=null})}const ref=c.v.then(v=>{c.ok=1;return v},()=>{throw bad('voice')});ref.catch(()=>{});
- (j.en?Promise.resolve():send(j)).then(async()=>{const v=await ref;j.m.ref=voiceOf.ms;const g0=j.g0=now();for(let i=j.parts.length;i<j.en.length;i++){if(job!==j)return;const s=j.en[i],a=now();j.cur=a;let raw=null;for(let k=0;k<2&&!raw;k++){const ch=[];try{await tts.generate(s,{voice:v,onChunk:x=>{ch.push(new Float32Array(x));j.beat=now()}});raw=MV.concat(ch)}catch(e){if(k||job!==j)throw e}}if(job!==j)return;const sr=tts.sampleRate||24000;if(!raw.length)throw bad('voice');
+ (j.en?Promise.resolve():send(j)).then(async()=>{const v=await ref;j.m.ref=voiceOf.ms;const g0=j.g0=now();for(let i=j.parts.length;i<j.en.length;i++){if(job!==j)return;const s=j.en[i],a=now();j.cur=a;j.got=0;let raw=null;for(let k=0;k<2&&!raw;k++){const ch=[];j.got=0;try{await tts.generate(s,{voice:v,onChunk:x=>{ch.push(new Float32Array(x));j.got+=x.length/24000;j.beat=now()}});raw=MV.concat(ch)}catch(e){if(k||job!==j)throw e}}if(job!==j)return;const sr=tts.sampleRate||24000;if(!raw.length)throw bad('voice');
    const r=MV.paceOut(raw,sr,words(s),PACE,{gapAdd:.07});loud(r.pcm);j.parts.push({pcm:r.pcm,sr,sec:r.pcm.length/sr,ms:now()-a});let w=0,t=0;j.parts.forEach((p,k)=>{w+=words(j.en[k]);t+=p.ms});mwLast=j.mw=t/w;if(i===0)j.m.first=now()-g0}
   j.m.gen=now()-g0;j.m.all=now()-j.t0;j.done=true;wake(0)}).catch(e=>{if(job!==j||e&&e.why==='old')return;wake(0);if(!(e&&e.why)||e.why==='voice'){try{tts&&tts.destroy()}catch(_){}tts=null;eng=null;c.v=null;c.ok=0}j.err=e&&e.why||'voice'})}
 function loud(x){let s=0,n=0,p=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);p=Math.max(p,a);if(a>.01){s+=a*a;n++}}if(!n)return;const g=Math.min(.12/Math.sqrt(s/n),.92/p,6);for(let i=0;i<x.length;i++)x[i]*=g}
@@ -71,7 +71,7 @@ const ready=j=>j.parts.reduce((a,p)=>a+p.sec+GAP,0);
 function left(j){let w=0;for(let i=j.parts.length;i<j.en.length;i++)w+=words(j.en[i]);return Math.max(0,w*j.mw-(now()-j.cur))/1000}
 function canPlay(){const j=job;return !!(j&&!j.err&&j.en&&(j.done||j.parts.length&&left(j)*1.12+.6<ready(j)))}
 /* 鳴らしはじめられるまでの、残りの時間(ミリ秒) */
-function remain(j){const mw=j.mw||mwLast||(quick?900:2000),n=j.en.length;let t=0,rd=ready(j),w=0;for(let i=j.parts.length;i<n;i++)w+=words(j.en[i]);const sw=j.parts.length?rd/j.parts.reduce((a,_,i)=>a+words(j.en[i]),0):.42;
+function remain(j){/* いま作っている声の できぐあいから、このスマホの本当の速さを見る */const mw=j.got>.8?(now()-j.cur)/(j.got/.36):j.mw||mwLast||(quick?900:2000),n=j.en.length;let t=0,rd=ready(j),w=0;for(let i=j.parts.length;i<n;i++)w+=words(j.en[i]);const sw=j.parts.length?rd/j.parts.reduce((a,_,i)=>a+words(j.en[i]),0):.42;
  for(let i=j.parts.length;i<n;i++){const k=words(j.en[i]),need=k*mw,c=i===j.parts.length?Math.max(.06*need,need-(now()-j.cur)):need;const rest=(w-k)*mw,have=rd+k*sw;t+=c;w-=k;rd=have;if(rest/1000*1.12+.6<have)return t;const wait=(rest-(have-.6)/1.12*1000);if(wait<(words(j.en[i+1]||'')*mw))return t+Math.max(0,wait)}return t}
 /* 進み(0〜1)。1 = 鳴らしはじめられる。読みこみ・聞き取り・声づくりの 本当の進みと、これまでの速さから出した残り時間で決める */
 function prog(){const j=job;if(!j||j.err)return 0;if(canPlay())return 1;const L=j.l0<.99,base=L?.42:0,load=L?Math.max(0,Math.min(1,(ld-j.l0)/(1-j.l0))):1;let q;

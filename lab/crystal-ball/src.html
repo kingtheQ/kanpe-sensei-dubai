@@ -101,7 +101,7 @@ const Q=[['さいきん 食べて、おいしかったものは なに？','「�
  ['なかよしの 人か どうぶつを、ひとり 紹介して。','「わたしの なかよしは、」',['好きなもの','よく すること','いいところ']],
  ['朝 起きてから、いつも なにを する？','「朝 起きたら、」',['さいしょに','つぎに','それから']],
  ['さいきん、よく 見たり 聞いたり しているものは？','「さいきん よく見ているのは、」',['どんなもの','どこが 好き','いつ']]];
-const SEC=30;let qn=0,r0=0,mt=0,seen=0,said=0,fast=0,bt=0;
+const SEC=30;let qn=0,r0=0,mt=0,seen=0,said=0,fast=0,bt=0,tb=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function sage(k,done){show('',L[k][0],L[k][1]);voice('s_'+k,done)}
 let skip=null;win.addEventListener('click',e=>{if(e.target.closest('button')||!skip||$('bt').firstChild)return;const f=skip;skip=null;f()});
@@ -115,13 +115,15 @@ function talk(){if(S!=='ask')return;stop();if(!R.clipStart()){fail('mic');return
 function talked(){if(S!=='rec')return;S='hold';O.num=-1;O.voice=0;R.clipEnd().then(ok=>{if(S!=='hold')return;if(!ok){ask('声が 聞こえませんでした。もういちど、近くで どうぞ。');return}
   O.ring(1,.02,.7);O.burst(24,.6);[0,2,4,6].forEach((n,k)=>bell(SC[n],.05,k*.1,1.5));qn++;O.magic=Math.max(0,O.magic-1);R.go();make(false)})}
 /* 声を作る: 光が集まる。again=できている声を もういちど */
-function make(again){skip=null;stop();S='make';mt=0;said=0;seen=0;fast=again;O.dimT=1;O.toneT=.24;O.fin=-1;O.grow=0;O.gathT=1;
+function make(again){skip=null;stop();S='make';mt=0;tb=0;said=0;seen=0;fast=again;O.dimT=1;O.toneT=.24;O.fin=-1;O.grow=0;O.gathT=1;
  win.className='make';$('en').textContent='';$('bt').textContent='';const j=$('jp');j.textContent='';const m=el('div','mk'),p=el('p','',''),n=el('b');p.id='mp';n.id='mn';m.appendChild(p);m.appendChild(n);const b=el('div','bar'),i=el('i');i.id='mb';b.appendChild(i);j.appendChild(m);j.appendChild(b);word();voice('s_stroke')}
 function word(){const p=$('mp');if(!p)return;const load=!fast&&R.loading(),t=load?'声のしくみを 読みこんでいます':O.grow<.22?'水晶を 撫でてごらん':O.grow<.6?'光が 集まってきた':O.grow<.9?'声が かたちに なっていく':'もうすぐ うまれる',e=fast?0:R.eta(),u=load?'はじめてのときだけです。撫でて 待っていてね。':e>4?'あと '+Math.ceil(e/5)*5+'秒くらい。撫でると 光が ふえます。':'撫でると、光が たくさん 集まります。';if(p.dataset.t!==t+u){p.dataset.t=t+u;p.textContent=t;p.appendChild(el('span','',u))}}
-function making(dt){mt+=dt;const w=fast?1:R.prog(),cap=fast?.13+.30*(O.down?Math.min(1,.4+O.speed):0):.22;seen=Math.max(seen,w);O.grow=Math.min(1,O.grow+Math.min(cap*dt,Math.max(0,seen-O.grow)*(1-Math.exp(-dt*2.2))+(seen>=1?.02*dt:0)));
+function making(dt){mt+=dt;const w=fast?1:R.prog(),cap=fast?.13+.30*(O.down?Math.min(1,.4+O.speed):0):seen>=1?.55:.22;seen=Math.max(seen,w);O.grow=Math.min(1,O.grow+Math.min(cap*dt,Math.max(0,seen-O.grow)*(1-Math.exp(-dt*2.2))+(seen>=1?.10*dt:0)));
  const c=Math.floor(O.grow*100+.3);if($('mn')&&ST.pc!==c){ST.pc=c;$('mn').textContent=c;$('mn').appendChild(el('u','','％'));$('mb').style.width=c+'%'}word();
- if(!said&&mt>9&&O.grow<.8){said=1;voice('s_weave')}if(seen>=1&&O.grow>=.985)born()}
-function born(){S='born';bt=0;O.grow=1;O.finish();[0,3,5,7,8].forEach((i,k)=>bell(SC[i],.07,.4+k*.08,2.2));try{navigator.vibrate&&navigator.vibrate([18,60,40])}catch(e){}let ok=0;const f=()=>{ok=1;ST.born=()=>ok};ST.born=()=>0;setTimeout(()=>{if(S==='born')sage('born',f)},520)}
+ if(!said&&mt>9&&O.grow<.7){said=1;voice('s_weave')}
+ /* 賢者の「うまれた」は、できあがる少し前に言いはじめる(言い終わるのを待つ時間を なくす) */
+ if(!tb&&(seen>=1&&O.grow>.55||!fast&&R.eta()>0&&R.eta()<4&&O.grow>.45)){tb=mt;voice('s_born')}if(seen>=1&&O.grow>=.985&&mt-tb>2.4)born()}
+function born(){S='born';bt=0;O.grow=1;O.finish();[0,3,5,7,8].forEach((i,k)=>bell(SC[i],.07,.4+k*.08,2.2));try{navigator.vibrate&&navigator.vibrate([18,60,40])}catch(e){}show('',L.born[0],L.born[1])}
 function speakOut(){S='voice';O.charge=0;win.className='me off';stop();R.play(ctx,ana,s=>{if(S==='voice'){O.toneT=.33;O.ring(1,.33,.6);show('me',s)}},()=>{if(S==='voice')after()})}
 function gate(f){if(!R.can()||!ctx){show('pick read','','このブラウザでは、マイクか音が使えません。Android の Chrome で開いてください。',[['もどる',open]]);return}
  const code=(m)=>{if(R.code()){R.warm();f();return}show('pick read code','',m||'試作の 合言葉を 入れてください。',[['これで ひらく',()=>{const v=$('cd').value.trim();if(v){$('cd').blur();R.code(v);code()}}],['やめる',open]]);
@@ -150,7 +152,7 @@ function tick(now){requestAnimationFrame(tick);let dt=(now-last)/1000;last=now;i
 if(S==='rec'){const l=SEC-(now-r0)/1000;O.num=Math.max(0,Math.ceil(l));O.voice=R.level();const b=$('tb');if(b)b.style.width=Math.max(0,l/SEC*100)+'%';if(l<=0)talked()}
  if(S==='make'&&!fast&&R.err())fail(R.err());
  if(S==='make')making(dt);
- if(S==='born'){bt+=dt;if(ST.born()&&(!O.down||bt>4))speakOut()}
+ if(S==='born'){bt+=dt;if(bt>1.25&&(!O.down||bt>3))speakOut()}
  if(!O.down&&S!=='voice'&&S!=='make')O.charge*=Math.exp(-dt*.7);
  if(S==='voice'&&ctx&&ctx.state==='running'){ana.getByteTimeDomainData(adat);let s=0;for(let i=0;i<512;i++){const v=(adat[i]-128)/128;s+=v*v}O.voice=Math.min(1,Math.sqrt(s/512)*3)}else if(S==='voice')O.voice=.3+.25*Math.sin(now/170);
  if(S==='voice'){nr-=dt;if(O.voice>.42&&edge<=.42&&nr<0){O.ring(1,O.toneT,.5);nr=.34}edge=O.voice}
