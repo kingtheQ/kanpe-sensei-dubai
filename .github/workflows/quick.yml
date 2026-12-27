@@ -17,5 +17,5 @@ jobs:
           persist-credentials: false
       - run: |
           python3 -m pip install --quiet --break-system-packages playwright
-          python3 -m playwright install --with-deps --only-shell chromium >/dev/null
-      - run: python3 fx/t.py
+          python3 -m pip install --quiet --break-system-packages onnx numpy
+      - run: python3 fx/i.py
