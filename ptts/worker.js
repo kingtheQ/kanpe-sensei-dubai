@@ -407,7 +407,6 @@ async function init(cfg) {
     const metaBytes = await fetchWithProgress(modelUrl(language, "bundle.json"), "bundle");
     bundleMetadata = JSON.parse(new TextDecoder().decode(metaBytes));
 
-    self.__man=JSON.stringify(bundleMetadata.flow_lm_state_manifest.map(e=>[e.input_name,e.dtype,e.shape.join('x'),e.fill]));self.__mm=JSON.stringify(bundleMetadata.mimi_state_manifest.map(e=>[e.input_name,e.dtype,e.shape.join('x')]));if(config.kv)for(const e of bundleMetadata.flow_lm_state_manifest)e.shape=e.shape.map(d=>d===1000?config.kv:d);
     sampleRate = Number(bundleMetadata.sample_rate);
     samplesPerFrame = Number(bundleMetadata.samples_per_frame);
     latentDim = Number(bundleMetadata.latent_dim);
@@ -682,7 +681,7 @@ async function generate(text, voiceRef) {
     const genTime = (totalFlowLmTime + totalDecodeTime) / 1000;
     const rtfx = genTime > 0 ? audioSeconds / genTime : 0;
     isGenerating = false;
-    return { rtfx, genTime, audioDuration: audioSeconds, stopped: false, frames: totalFrames, lm: totalFlowLmTime, dec: totalDecodeTime, man: self.__man, mm: self.__mm, thr: ort.env.wasm.numThreads };
+    return { rtfx, genTime, audioDuration: audioSeconds, stopped: false };
 }
 
 // ----- message dispatch -----
