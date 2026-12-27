@@ -13,7 +13,7 @@ for l in open(os.path.join(D, 'tokens.txt'), encoding='utf-8'):
 VO = np.fromfile(os.path.join(D, 'voices.bin'), dtype=np.float32).reshape(54, 510, 1, 256)
 NAME = 'af_alloy,af_aoede,af_bella,af_heart,af_jessica,af_kore,af_nicole,af_nova,af_river,af_sarah,af_sky,am_adam,am_echo,am_eric,am_fenrir,am_liam,am_michael,am_onyx,am_puck,am_santa,bf_alice,bf_emma,bf_isabella,bf_lily,bm_daniel,bm_fable,bm_george,bm_lewis'.split(',')
 SO = ort.SessionOptions(); SO.intra_op_num_threads = int(os.environ.get('OMP_NUM_THREADS') or 0); S = ort.InferenceSession(os.path.join(D, 'model.onnx'), SO)
-VOW = set('æɛɑɔəɚɜɪiuʊʌAIOWYᵊᵻ')
+VOW = set('æɛɑɔəɚɜɪiuʊʌAIOWYᵊᵻɐ')
 
 # ---------- 声 ----------
 @functools.lru_cache(None)
@@ -53,7 +53,10 @@ def phrase(ph, voice, beats, spb, pitch=1.0, speed=1.0, tail=.34, most=1.8):
         G = (nb - b) * spb; Lv, Lr = v1 - v0, n0 - v1; at = lead + (b - b0) * spb
         if G >= Lv + Lr:
             k = min(most, (G - Lr) / Lv); e1 = at + Lv * k; left = G - Lr - Lv * k; src += [v1]; dst += [e1]
-            if left > .004: src += [nw - 1e-4, nw]; dst += [e1 + nw - v1, e1 + nw - v1 + left]; mute.append((e1 + nw - v1, e1 + nw - v1 + left))
+            if phrase.loose and left > .004:   # 間の弱い言葉も、すこしのばす(1.5倍まで)。残りだけ無音
+                k2 = min(1.5, (nw - v1 + left) / max(.02, nw - v1)); left2 = left - (nw - v1) * (k2 - 1); q = e1 + (nw - v1) * k2; src += [nw - 1e-4, nw]; dst += [q, q + max(left2, 1e-4)]
+                if left2 > .004: mute.append((q, q + left2))
+            elif left > .004: src += [nw - 1e-4, nw]; dst += [e1 + nw - v1, e1 + nw - v1 + left]; mute.append((e1 + nw - v1, e1 + nw - v1 + left))
             worst.append((round(k, 2), ph, voice))
         else: worst.append((round(G / (Lv + Lr), 2), ph, voice))
         src += [n0]; dst += [at + G]
@@ -64,6 +67,7 @@ def phrase(ph, voice, beats, spb, pitch=1.0, speed=1.0, tail=.34, most=1.8):
     y *= g; f = int(.05 * sr); y[-f:] *= np.linspace(1, 0, f); y /= max(1e-6, np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2))) / .13
     n = len(y) * 2; Y = np.fft.rfft(y); Z = np.zeros(n // 2 + 1, complex); Z[:len(Y)] = Y; return np.fft.irfft(Z, n) * 2, lead, b0
 
+phrase.loose = False   # 都市の曲だけ True(tour_kit.py)
 # ---------- 楽器 ----------
 def env(n, d): return np.exp(-np.arange(n) / R / d)
 def tone(f0, f1, d, n=.3, k=.03):

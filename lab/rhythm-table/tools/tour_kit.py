@@ -5,7 +5,7 @@ import re, functools, os, json
 import numpy as np
 import make_groove as G
 from make_groove import R, Song, hz, lp, tone, env, uke, mar, kal, ep, bass, clap, knee, kick, hi, lo, vocoder, rng
-C = functools.lru_cache(None)
+G.phrase.loose = True; C = functools.lru_cache(None)
 
 # ---------- 楽器(音の高さ, 長さ秒) ----------
 def T(d): return np.arange(int(d * R)) / R
@@ -140,6 +140,7 @@ def say_ph(w, strong):
     if not strong and sum(c in G.VOW for c in x) == 1: x = x.replace('ˈ', 'ˌ')
     return x + p
 LINK = {}
+SYL = dict(tomato='to-ma-to', tomatoes='to-ma-toes', potato='po-ta-to', potatoes='po-ta-toes', banana='ba-na-na', zucchini='zuc-chi-ni', elephant='el-e-phant', wonderful='won-der-ful', animal='an-i-mal', family='fam-i-ly', beautiful='beau-ti-ful')
 
 # ---------- 1行の書き方:  "0 1 2 3| *Look,/5 at/3 *that!/8"   *=強い  /=音程(音節ごとに - でつなぐ)  @=拍  |の前=強い所の拍 ----------
 def steps(n, g, feel):
@@ -195,6 +196,8 @@ class Tour(Song):
             for w in V: n = sum(c in G.VOW for c in say_ph(w['raw'], w['s'])); ph_ = say_ph(w['raw'], w['s']); j = sum(c in G.VOW for c in ph_[:ph_.index('ˈ')]) if 'ˈ' in ph_ else 0; at[id(w)] = v[k + j]; k += n
             for w in V:
                 if w.get('free'): w['b'] = a0['b'] + (at[id(w)] - at[id(a0)]) / spb
+            for a, w in zip(V, V[1:]):
+                if w.get('free'): w['b'] = max(w['b'], a['b'] + .085 / spb)   # 印がかたまって見えないように
         return W
     def who_say(s, who, b, o, W, tail=.34, g=1., most=1.8):
         p = s.ph(W)
@@ -206,7 +209,20 @@ class Tour(Song):
         else: s.say(b, o, ph, beats=bt, tail=tail, g=g, most=most, **s.VO[who])
     def row(s, who, b, o, W, full):
         st = [w['b'] for w in W]; e = min(s.m, max(st) + (1.4 if s.f in 'st' else 2.2)) if full else s.H + .4 * (s.m / 8)
-        return s.line(who, b, o, [(w['w'], w['s'], w['b']) for w in W], max(e, st[-1] + .5))
+        l = s.line(who, b, o, [(w['w'], w['s'], w['b']) for w in W], max(e, st[-1] + .5))
+        if s.x.get('syl'):   # 長い単語は、音節ごとに印を出す(強い音節だけ大きく)
+            p = s.ph(W); G.phrase(' '.join(a for a, _ in p), 'af_heart', [q for _, q in p], s.b1(b), 1.17, 1.0, .5); v, k, out_, w0 = list(G.phrase.vow), 0, [], len(G.worst); f = next(w for w in W if not w.get('free')); j0 = 0
+            for w in W:
+                h = say_ph(w['raw'], w['s']); n = sum(c in G.VOW for c in h)
+                if w is f: j0 = k + (sum(c in G.VOW for c in h[:h.index('ˈ')]) if 'ˈ' in h else 0)
+                w['k'] = k; w['kn'] = n; k += n
+            for w, q in zip(W, l['s']):
+                y = SYL.get(re.sub(r'[^a-z]', '', w['raw'].lower()), '').split('-')
+                if len(y) != w['kn'] or len(y) < 2: out_.append(q); continue
+                h = say_ph(w['raw'], w['s']); sj = sum(c in G.VOW for c in h[:h.index('ˈ')]) if 'ˈ' in h else 0; i = 0; tx = w['w']
+                for j, z in enumerate(y): t = s.t(b, o + f['b']) + v[w['k'] + j] - v[j0]; out_.append([tx[i:i + len(z)] if j < len(y) - 1 else tx[i:], 1 if j == sj and w['s'] else 0, round(t, 3)] + ([1] if j else [])); i += len(z)
+            l['s'] = out_
+        return l
     def cam(s, b, o, a):
         for e in a.split(';'):
             q = e.split('@'); s.go(b, o + (float(q[1]) if len(q) > 1 else 0), q[0])
@@ -300,7 +316,7 @@ class Tour(Song):
                 if m[4]: s.sing('L', b, int(m[4]) - 1, up, soft=1)
                 l = s.row(who, b, 0, s.LY[i], True); q.append(l); first.setdefault(i, l); b += 1
             s.card(*q, pill=1)
-        hi_ = [next(j for j, w in enumerate(l) if w['s']) for l in s.LY]; s.cd.append((tuple(first[i] for i in range(4)), 1, hd)); s.hi = hi_
+        hi_ = [next(j for j, q in enumerate(first[i]['s']) if q[1]) for i in range(4)]; s.cd.append((tuple(first[i] for i in range(4)), 1, hd)); s.hi = hi_
         t = s.t(b); up = 2 if s.form[-1][0][0] == '+' else 0; b0, v, _ = chord(x.get('chend', V[0].split('+')[0]), s.key + up); s.add2(clap, t); s.add2(DR['kick'], t); s.add(I[x['bass'][0]](b0, 1.2), t, x['bass'][2])
         for a, m in enumerate(v + [v[0] + 12]): s.add(I[x.get('endi', x['comp'][0][0])](m, 1.2), t + .014 * a, .5)
         s.beats.append([round(t, 3), 1]); e = parse('*' + x.get('end', 'Yeah!'), s.f, False); s.who_say('A', b, 0, e, tail=.6, g=1.25); s.go(b, 0, 'end')

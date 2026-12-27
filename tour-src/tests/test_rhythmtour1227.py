@@ -21,7 +21,7 @@ def shot(p, name):
 L = os.path.join(ROOT, 'lab/rhythm-table'); ART = os.path.join(ROOT, 'tour/assets/art')
 TOURS = json.loads(re.search(r'TOURS=(.*);', open(os.path.join(L, 'cities/list.js'), encoding='utf-8').read(), re.S).group(1)); CS = [t for t in TOURS if 'songs' in t and (len(sys.argv) < 2 or t['id'] in sys.argv[1:])]
 FORBID = ['復習', 'テスト', '測定', 'レッスン', '点数', '正解', '失敗', 'スコア', '苦手', '弱点', 'Score', 'Lesson', 'PERFECT', 'MISS', 'Review', '%', '％']
-norm = lambda l: ' '.join(x[0].lower().strip(',.!?') for x in l['s'])
+norm = lambda l: ''.join(('' if len(x) > 3 or i == 0 else ' ') + x[0].lower().strip(',.!?') for i, x in enumerate(l['s']))   # 4つめの印=前の字とつながる音節
 chk('A0 都市がある・ナイロビもある', CS and any(t['id'] == 'nairobi' for t in TOURS), [t['id'] for t in CS])
 chk('A0 一覧の文字に、禁止の言葉がない', not [x for x in FORBID if x in json.dumps(CS, ensure_ascii=False)])
 DD = {}
@@ -33,6 +33,7 @@ for t in CS:
         g = [b[0] - a[0] for a, b in zip(d['beats'], d['beats'][1:])]; use = {i for q in d['cards'] for i in q['r'] + ([q['h']] if 'h' in q else [])}; ca = [d['lines'][q.get('h', q['r'][0])]['a'] for q in d['cards']]
         chk('A3 %s: 拍は途切れない・カードは全部の行・時間の順' % k, max(g) < 1.7 and use == set(range(len(d['lines']))) and ca == sorted(ca), round(max(g), 2))
         tx = ' '.join(norm(l) for l in d['lines']); chk('A4 %s: 英語だけ・数字なし・4つの言葉が、言葉の部にも歌にも出る' % k, not re.search(r'[^\x20-\x7e]|[0-9]', tx) and len(set(d['hd'])) == 4 and all(sum(w.rstrip('s')[:4] in norm(l) for l in d['lines']) >= 3 for w in d['hd']), d['hd'])
+        gap = min(b[2] - a[2] for l in d['lines'] for a, b in zip(l['s'], l['s'][1:])); chk('A8 %s: 字の時刻は順番どおり・速すぎない(次の字まで0.06秒より長い)' % k, gap > .06, round(gap, 3))
         ev = [e[1] for e in d['ev']]; chk('A5 %s: 場面の動きの名前と絵' % k, ev.count('place') == 1 and ev.count('sing') == 1 and all(re.match(r'^(place|sing|stand|run|end|C|\d+(,\d+)?)$', e) for e in ev) and all(os.path.exists(os.path.join(ART, x + '.png')) for x in (d['sc']['a'][0], d['sc']['b'][0], 'npc/' + d['sc']['g'][0], *[q[0] for q in d['sc'].get('p', [])])), d['sc']['b'][0])
         seen.append({norm(l) for l in d['lines'] if len(set(norm(l).split())) > 1})   # 同じ言葉だけの行(plane, plane)はのぞく
     chk('A6 %s: 3曲の台詞は、1つも同じものがない' % c, not (seen[0] & seen[1] or seen[0] & seen[2] or seen[1] & seen[2]), (seen[0] & seen[1], seen[0] & seen[2], seen[1] & seen[2]))
@@ -47,10 +48,11 @@ def page(br, vp):
     c.route(re.compile(r'^https?://.*'), route); p.on('pageerror', lambda e: p.errs.append(str(e)[:200])); p.on('response', lambda r: p.miss.append(r.url) if r.status >= 400 and 'favicon' not in r.url else None); p.goto(base + 'lab/rhythm-table/index.html'); p.wait_for_timeout(300); return p
 st = lambda p: p.evaluate("()=>{var c=GROOVE.cur();return c?c.state():null}")
 def begin(p, c, k): p.click('[data-city=%s]' % c); p.click('[data-kind=%s]' % k); p.wait_for_function("()=>GROOVE.cur()&&GROOVE.cur().state().ph==='play'", timeout=20000)
-def go(p, t): p.evaluate("(t)=>GROOVE.cur()._go(t)", t); p.wait_for_function("(t)=>GROOVE.cur().state().t>=t", arg=t, timeout=8000, polling=20)
-FIT = """()=>{var o=[],W=innerWidth,H=innerHeight;[].forEach.call(document.querySelectorAll('.gv-r'),function(r){var a=r.getBoundingClientRect();if(a.left<0||a.right>W||a.bottom>H)o.push('row');
+FIT_ = """()=>{var o=[],W=innerWidth,H=innerHeight;[].forEach.call(document.querySelectorAll('.gv-r'),function(r){var a=r.getBoundingClientRect();if(a.left<0||a.right>W||a.bottom>H)o.push('row');
   var px=-1;[].forEach.call(r.querySelectorAll('.gv-m'),function(m){var b=m.getBoundingClientRect();if(b.left<a.left||b.right>a.right+1||b.top<a.top-1||b.bottom>a.bottom+1)o.push('mark '+m.textContent+[a.left,a.right,b.left,b.right,a.top,a.bottom,b.top,b.bottom].map(Math.round));if(b.left<px-1)o.push('lap '+m.textContent);px=b.right})});
   var w=document.querySelector('.gv-who');if(w.offsetWidth&&w.scrollWidth>w.clientWidth+1)o.push('who');var q=document.querySelector('.gv .rt-pad').getBoundingClientRect(),c=document.querySelector('.gv-card').getBoundingClientRect();if(q.bottom>H||q.height<56||c.bottom>q.top+1)o.push('pad '+[c.bottom,q.top,q.bottom].map(Math.round));if(document.documentElement.scrollWidth>W)o.push('wide');return o}"""
+LOOK = "(t)=>new Promise(function(ok){(function f(){if(GROOVE.cur().state().t<t){requestAnimationFrame(f);return}ok({on:[].map.call(document.querySelectorAll('.gv-m.on span,.gv-who .w.on'),function(x){return x.textContent}),me:GROOVE.cur().state().me&&document.querySelector('.rt-stage .mk').classList.contains('on'),fit:(" + FIT_ + ")()})})()})"
+def go(p, t): p.evaluate("(t)=>GROOVE.cur()._go(t)", t); p.wait_for_function("(t)=>GROOVE.cur().state().t>=t", arg=t, timeout=8000, polling=20)
 OFF = """async([u,b])=>{var a=new OfflineAudioContext(1,48000,48000),r=await (await fetch(u)).arrayBuffer(),x=await a.decodeAudioData(r),v=x.getChannelData(0),R=x.sampleRate,o=[];
   b.forEach(function(t){var i=Math.round((t-.06)*R),n=Math.round(.14*R),h=Math.round(.002*R),e=[],k,j;for(k=0;k*h<n;k++){var s=0;for(j=0;j<h;j++){var q=(v[i+k*h+j]||0)-(v[i+k*h+j-1]||0);s+=q*q}e.push(Math.sqrt(s/h))}var m=0,at=0;for(k=3;k<e.length;k++){var g=e[k]-(e[k-1]+e[k-2]+e[k-3])/3;if(g>m){m=g;at=k}}o.push(Math.round((at*.002-.06)*1000))});o.sort(function(a,b){return a-b});return {med:o[o.length>>1],lo:o[Math.floor(o.length*.15)],hi:o[Math.floor(o.length*.85)],len:x.duration}}"""
 SCN = """()=>{var s=document.querySelector('.stage').getBoundingClientRect(),i=document.querySelector('.gv-tw.b img').getBoundingClientRect(),v=function(q){var r=document.querySelector(q).getBoundingClientRect();return r.right>s.left+4&&r.left<s.right-4&&r.top<s.bottom-30};
@@ -65,12 +67,12 @@ with sync_playwright() as pw:
             begin(p, c, k); s0 = p.evaluate(SCN); nf = []; no = []; tx = ''; me = []; n = len(d['cards']); hi = next(i for i, q in enumerate(d['cards']) if 'h' in q); pl = next(e[0] for e in d['ev'] if e[1] == 'place'); sh = {0: 'あ', 2: 'い', hi - 3: 'う', hi: 'え', hi + 1: 'お', n - 1: 'か'}; q4 = next(i for i in range(hi + 1, n) if d['lines'][d['cards'][i]['r'][0]]['w'] == 'K' or i == n - 2); sh[q4] = 'き'
             chk('B %s 始まり: 前の場所に先生・その場所の人はまだいない' % k, s0['te'] and not s0['g'] and s0['load'] and not st(p)['at']['in'], s0)
             for i, q in enumerate(d['cards']):
-                l = d['lines'][q['h']] if 'h' in q else d['lines'][q['r'][-1] if len(q['r']) < 4 else q['r'][i % 4]]; z = l['s'][-1 if i % 2 else 0]; go(p, max(z[2] + .05, 0)); f = p.evaluate(FIT)
+                l = d['lines'][q['h']] if 'h' in q else d['lines'][q['r'][-1] if len(q['r']) < 4 else q['r'][i % 4]]; z = l['s'][-1 if i % 2 else 0]; p.evaluate("(t)=>GROOVE.cur()._go(t)", max(z[2] - .02, 0)); u = p.evaluate(LOOK, z[2] + .03); f = u['fit']
                 if f: nf.append((i, f))
-                on = p.evaluate("()=>[].map.call(document.querySelectorAll('.gv-m.on span,.gv-who .w.on'),function(x){return x.textContent})")
+                on = u['on']
                 if on != [z[0]]: no.append((i, z[0], on))
-                if l['w'] in 'KA' and 'h' not in q and not (st(p)['me'] and p.evaluate("()=>document.querySelector('.rt-stage .mk').classList.contains('on')")): me.append(i)
-                if i == hi: v = p.evaluate("()=>[].filter.call(document.querySelectorAll('.gv-m'),function(m){return getComputedStyle(m).visibility==='visible'}).map(function(m){return m.textContent.trim().toLowerCase().replace(/[,.!?]/g,'').replace(/ /g,'_')})"); chk('B %s つなぎ: 4行の頭の言葉だけが見える' % k, [x.replace('_', ' ') for x in v] == d['hd'], v)
+                if l['w'] in 'KA' and 'h' not in q and not u['me']: me.append(i)
+                if i == hi: v = p.evaluate("()=>[].filter.call(document.querySelectorAll('.gv-m'),function(m){return getComputedStyle(m).visibility==='visible'}).map(function(m){return (m.classList.contains('sy')?'+':'')+m.textContent.trim().toLowerCase().replace(/[,.!?]/g,'')}).join('|').replace(/\\|\\+/g,'').split('|')"); chk('B %s つなぎ: 4行の頭の言葉だけが見える' % k, v == d['hd'], v)
                 tx += p.inner_text('#panel') + '\n'
                 if i in sh and SHOT: p.wait_for_timeout(600); shot(p, '%s-%s' % (k, sh[i]))
                 if i == 2: p.wait_for_timeout(650); s1 = p.evaluate(SCN); chk('B %s: その場所に入り、その場所の人がいる・先生は見送る' % k, st(p)['at']['in'] and s1['g'] and s1['ki'] and s1['lu'] and not s1['te'] and s1['cover'], s1)
@@ -86,7 +88,7 @@ with sync_playwright() as pw:
             for k, d in DD[t['id']].items():
                 begin(p, t['id'], k); nf = []
                 for i, q in enumerate(d['cards']):
-                    go(p, d['lines'][q.get('h', q['r'][0])]['a'] + .02); f = p.evaluate(FIT)
+                    go(p, d['lines'][q.get('h', q['r'][0])]['a'] + .02); f = p.evaluate(FIT_)
                     if f: nf.append((i, f))
                 chk('D %dx%d %s: 全部のカードではみ出し・重なりなし' % (vp[0], vp[1], k), not nf, nf[:3])
                 if k[-1] == '1': shot(p, 'z%d-%s' % (vp[0], k))
