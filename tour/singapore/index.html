@@ -12030,7 +12030,8 @@ var ENC=(function(){
   try{Object.keys(PBY).forEach(add)}catch(e){}
   for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.school)continue;
    for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;
-    if(artOk(v)&&!(st&&priv(placeOf(v).bg)))return {pl:p,v:v}}}   /* st=知らない人(2026-12-27: 客室・車内・個室には入ってこない) */
+    if(st&&priv(placeOf(v).bg))continue;   /* st=知らない人(2026-12-27: 客室・車内・個室には入ってこない) */
+    if(artOk(v))return {pl:p,v:v}}}
   return null}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
  function spOf(sp){try{if(typeof WK1222!=='undefined'){SP[sp]={pitch:(SP[sp]&&SP[sp].pitch)||1,m:[]};return}if(SP[sp])return;var b=null,k;for(k in SP){if(SP[k]&&SP[k].m){b=SP[k];break}}SP[sp]={pitch:1,m:b?b.m:[]}}catch(e){}}   /* 2026-12-22: 話し相手は walkin1222.js が描く(コード描画の人形は出さない) */
