@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--line);font:15px/1.6 "M PLUS Rounded 1c","H
 h1{font-size:25px;line-height:1.3;margin:0}h2{font-size:17px;margin:14px 0 0}p{margin:0}
 .btn{appearance:none;width:100%;min-height:58px;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--navy);color:var(--line);font:inherit;font-weight:800;font-size:18px;line-height:1.3;cursor:pointer;touch-action:manipulation}
 .btn.main{background:var(--gold);color:var(--ink);border-color:var(--ink);outline:3px solid var(--gold)}
-.btn.sm{min-height:46px;font-size:15px;border-width:2px}.btn.kind{text-align:left;padding:12px 16px}.btn.kind b{display:block;font-size:20px;color:var(--gold)}.btn.kind span{display:block;font-size:14px;font-weight:600;line-height:1.5}details{border-top:1px solid #46507a;padding-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mute)}details>*+*{margin-top:12px}.low.g{padding-top:12px}#sF .btn{font-size:14px;padding:8px 2px;white-space:nowrap}.btn[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.btn.sm{min-height:46px;font-size:15px;border-width:2px}.songs{display:flex;flex-direction:column;gap:12px}#cities{grid-template-columns:repeat(3,1fr)}#cities .btn{padding:8px 2px;font-size:14px;line-height:1.25}.btn.kind{text-align:left;padding:12px 16px}.btn.kind b{display:block;font-size:20px;color:var(--gold)}.btn.kind span{display:block;font-size:14px;font-weight:600;line-height:1.5}details{border-top:1px solid #46507a;padding-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mute)}details>*+*{margin-top:12px}.low.g{padding-top:12px}#sF .btn{font-size:14px;padding:8px 2px;white-space:nowrap}.btn[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 .btn:focus-visible{outline:3px solid #7cc8ff;outline-offset:2px}
 .note{background:var(--win);border:2px solid #5b6690;border-radius:10px;padding:10px 12px;font-size:14px}
 .stage{position:relative;flex:none;width:100%;aspect-ratio:1536/960;overflow:hidden;background:#222}
@@ -36,11 +36,15 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 
 <main class="pg" id="start">
  <h1>リズムのテーブル（試作）</h1>
- <p>ナイロビの3曲です。どれも単語から歌まで、とちゅうで止まりません。1曲で約80秒です。</p>
+ <p>都市を選ぶと、3曲が出ます。どれも単語から歌まで、とちゅうで止まりません。1曲で約80秒です。</p>
  <p class="note">キングの番になったら、声に出すか、下の手のマークをたたいてください。マイクは使いません。何もしなくても最後まで進みます。</p>
+ <div class="seg" id="cities"></div>
+ <div class="songs" id="songs"></div>
+ <div class="songs" id="nairobi" hidden>
  <button class="btn kind" type="button" data-kind="mix"><b>1. Flight to the Sky</b><span>英会話カフェ。th と fl の音。</span></button>
  <button class="btn kind" type="button" data-kind="safari"><b>2. Look, Left, Right, Run!</b><span>サファリ。l と r の音。言った方を向き、走ります。</span></button>
  <button class="btn kind" type="button" data-kind="market"><b>3. Can I See?</b><span>市場。2つの単語が、くっついて1つの音になります。</span></button>
+ </div>
  <details><summary>前の形（比べる用）と、作り手用</summary>
  <h2>つなげる前の型</h2>
  <button class="btn kind" type="button" data-kind="nonstop"><b>1. 止まらない型</b><span>ルルのまねを、すぐ返す。だんだん速くなる。</span></button>
@@ -83,6 +87,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 
 <script src="rhythmtable.js"></script>
 <script src="groove-data.js"></script>
+<script src="cities/list.js"></script>
 <script src="groove.js"></script>
 <script>
 (function(){'use strict';
@@ -111,13 +116,21 @@ function enter(s){silent=s;run++;var r=run;show('game');RTABLE.css();shop();$('p
 function home(){run++;try{speechSynthesis.cancel()}catch(e){}if(cur){cur.stop();cur=null}$('win').hidden=false;document.querySelector('.low').classList.remove('g');show(chk?'chk':'start');chk=null}
 function table(){play({},menu)}
 /* ---- 型(マイクなし。記録もしない) ---- */
-function groove(k){run++;show('game');$('stage').querySelectorAll('img').forEach(function(i){i.remove()});$('win').hidden=true;document.querySelector('.low').classList.add('g');
- cur=GROOVE.open({stage:$('stage'),panel:$('panel'),art:ART,base:'audio/',clap:CLAP,kind:k,done:home})}
+function groove(k,d){run++;show('game');$('stage').querySelectorAll('img').forEach(function(i){i.remove()});$('win').hidden=true;document.querySelector('.low').classList.add('g');
+ cur=GROOVE.open({stage:$('stage'),panel:$('panel'),art:ART,base:'audio/',clap:CLAP,kind:k,data:d,done:home})}
 document.querySelectorAll('[data-kind]').forEach(function(b){b.onclick=function(){groove(b.getAttribute('data-kind'))}});
 function play(x,done){
  run++;var o={stage:$('stage'),panel:$('panel'),art:ART,clap:CLAP,key:KEY,SR:function(){return SR},silent:function(){return silent},msg:msg,tname:'Teacher',log:function(e){keep(e,x)},done:function(r){cur=null;done(r)}};
  for(var k in x)if(k!=='how')o[k]=x[k];cur=RTABLE.open(o);window.__cur=cur}
-$('bVoice').onclick=function(){enter(false)};$('bTap').onclick=function(){enter(true)};$('bX').onclick=home;
+$('bVoice').onclick=function(){enter(false)};$('bTap').onclick=function(){enter(true)};
+/* 都市を選ぶ → その都市の時刻表だけを読む → 3曲 */
+var CT={},now='';
+function city(c){now=c;[].forEach.call($('cities').children,function(b){b.setAttribute('aria-pressed',b.__c===c?'true':'false')});$('nairobi').hidden=c!=='nairobi';var h=$('songs');h.textContent='';
+ var T=TOURS.filter(function(t){return t.id===c})[0];if(!T.songs)return;
+ T.songs.forEach(function(q,i){var b=el('button','btn kind');b.type='button';b.disabled=!CT[c];b.setAttribute('data-kind',q[0]);b.appendChild(el('b','',(i+1)+'. '+q[1]));b.appendChild(el('span','',q[2]));b.onclick=function(){groove(q[0],CT[c][q[0]])};h.appendChild(b)});
+ if(!CT[c])fetch('cities/'+c+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CT[c]=d;if(now===c)city(c)}).catch(function(){if(now===c)h.appendChild(el('p','note','読めませんでした。もう一度、都市を押してください。'))})}
+TOURS.forEach(function(t){var b=el('button','btn sm',t.jp);b.type='button';b.__c=t.id;b.setAttribute('data-city',t.id);b.onclick=function(){city(t.id)};$('cities').appendChild(b)});city(TOURS[0].id);
+$('bX').onclick=home;
 
 /* ---- たしかめ(作り手用。遊ぶ画面には数字を出さない。メモはこのスマホの中だけ) ---- */
 var HOW=[['v','声だけで言う'],['c','自分で手をたたきながら言う'],['h','手をたたくだけ（言わない）']],FEEL=[['ok','ちょうどいい'],['fast','速くてこわい'],['slow','おそい']];
