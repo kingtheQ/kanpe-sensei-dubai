@@ -121,7 +121,7 @@ PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 def chord(n, key):
     m = re.match(r'([A-G])([#b]?)(.*)$', n); r = (PC[m[1]] + (m[2] == '#') - (m[2] == 'b') + key) % 12; q = Q[m[3]]; lo_ = 57; v = sorted(lo_ + (r + i - lo_) % 12 for i in q); b = 36 + (r - 4) % 12 + 4 - (12 if (r - 4) % 12 + 40 > 50 else 0); return b, v, q   # b=低い根音 v=57〜68 の和音
 def deg(s, sc, key):   # '5' '8' '3b' '-6'(低い) → MIDI
-    a = {'#': 1, 'b': -1}.get(s[-1], 0); n = int(s.rstrip('#b')); sc = SC[sc]; k = len(sc); i = n - 1 if n > 0 else n; return 60 + key + 12 * (i // k) + sc[i % k] + a
+    a = {'#': 1, 'b': -1}.get(s[-1], 0) if not (s == '7b' and SC[sc][-1] == 10) else 0; n = int(s.rstrip('#b')); sc = SC[sc]; k = len(sc); i = n - 1 if n > 0 else n; return 60 + key + 12 * (i // k) + sc[i % k] + a
 
 # ---------- 言葉 → 音の記号 ----------
 LEX = {}
@@ -245,9 +245,14 @@ class Tour(Song):
         W = s.LY[i]; mode = s.x.get('voice', 'sing'); p = s.ph(W); ph, bt = ' '.join(a for a, _ in p), [q for _, q in p]; V = s.VO['G'] if who == 'G' else s.VO['L']; U = s.m / s.NS * (1 if s.f != 's' else 2)
         nn = [n for w in W for n in w['n']]; y, at = s.say(b, 0, ph, beats=bt, mute=1, tail=.8, most=3, **V); vw = [at + v for v in G.phrase.vow]; ns = []
         nv = [sum(c in G.VOW for c in (say_ph(w['raw'], w['s']) or '')) for w in W]; mi = []
+        cs = s.x['ch'].split()[i].split('+')
         for w, k in zip(W, nv):
-            a = w['n'] or [mi[-1] if mi else '1']; mi += [a[min(j, len(a) - 1)] for j in range(k)]
-        mi = [deg(a, s.sc, s.key) + up for a in mi]; t0 = s.t(b); sp = s.b1(b)
+            a = w['n']; h = say_ph(w['raw'], w['s']) or ''; sj = sum(c in G.VOW for c in h[:h.index('ˈ')]) if 'ˈ' in h else 0; pc = {z % 12 for z in chord(cs[min(len(cs) - 1, int((w['b'] + .01) * len(cs) / s.m))], s.key)[1]}
+            for j in range(k):
+                m = deg(a[min(j, len(a) - 1)], s.sc, s.key)
+                if w['s'] and j == sj and m % 12 not in pc and any((m - z) % 12 in (1, 11) for z in pc): m = min((m + d for d in (-1, 1, -2, 2) if (m + d) % 12 in pc), key=lambda z: abs(z - m), default=m)   # 強い所で和音と半音でぶつかる音は、となりの和音の音へ
+                mi.append(m + up)
+        t0 = s.t(b); sp = s.b1(b)
         for j, (v, m_) in enumerate(zip(vw, mi)):
             q = round((v - t0) / sp / U) * U; e = (vw[j + 1] if j + 1 < len(vw) else v + sp * (1.3 if s.f in 'st' else 2.2)); ns.append((q, max(.14, min(e - v, sp * s.m * .5)), m_, v, e))
         if mode != 'rap':
