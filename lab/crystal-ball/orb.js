@@ -49,7 +49,7 @@ function Orb(R,W,H,cx,cy,seed){
  for(i=0;i<np;i++){o.born(i);o.li[i]=rnd()*o.ml[i]}
  o.tw=[];o.sp=[];o.rg=[];
  o.rot=0;o.calm=1;o.om=.55;o.lx=0;o.ly=0;o.la=0;o.fx=0;o.fy=0;o.fvx=0;o.fvy=0;o.turn=0;o.down=false;o.charge=0;o.gold=0;o.core=.5;o.suck=0;o.voice=0;o.vs=0;o.speed=0;o.dim=1;o.dimT=1;o.num=-1;o.tone=.24;o.toneT=.24;
- o.fin=-1;o.sing=0;o.grow=0;o.gath=0;o.gathT=0;o.hit=0;o.ga=[];o.acc=0;
+ o.fin=-1;o.sing=0;o.grow=0;o.gath=0;o.gathT=0;o.hit=0;o.ga=[];o.acc=0;o.words=0;o.wm=0;o.mx=0;o.my=0;   /* words=1: 玉の中に文が出ている(まん中の光を ひかえめにして、星は いま生まれている単語へ集まる) */
  for(k=0;k<D*D;k++){o.di[k]=0}
  o.q4=0;for(k=0;k<4;k++)o.neb(1);
 }
@@ -106,14 +106,14 @@ P.gather=function(dt){var o=this,i,k,s,r,rc=o.rad(),g=o.gath,ex=o.W/2/o.R,push=o
  if(o.fin>=0){o.fin+=dt;if(o.fin>.42&&!o.bang){o.bang=1;o.ring(1.3,.02,1.1);o.ring(1.1,.33,.7);o.burst(130,1.5);o.gathT=0}if(o.fin>1.6){o.fin=-1;if(!o.sing){o.grow=0;o.ga.length=0}}}
  /* 声が鳴っているあいだは、同じ白い光が 声に合わせて またたく(粒は集めない) */
  if(o.sing){o.gathT=.85;if(o.fin<0)o.grow+=(.10+.42*o.vs-o.grow)*(1-Math.exp(-dt*7))}
- o.gath+=(o.gathT-o.gath)*(1-Math.exp(-dt*(o.gathT>o.gath?2.6:1.5)));o.hit*=Math.exp(-dt*5);o.tone+=(o.toneT-o.tone)*(1-Math.exp(-dt*4));
- if(o.gathT>0&&g>.2&&o.fin<0&&!o.sing){o.acc+=dt*(105+45*o.grow+190*push);while(o.acc>1){o.acc--;var z=o.rnd(),h=z<.34?.02:z<.62?.33:z<.84?.62:1,a=o.rnd()*6.2832;
+ o.wm+=((o.words&&o.fin<0?1:0)-o.wm)*(1-Math.exp(-dt*4));o.gath+=(o.gathT-o.gath)*(1-Math.exp(-dt*(o.gathT>o.gath?2.6:1.5)));o.hit*=Math.exp(-dt*5);o.tone+=(o.toneT-o.tone)*(1-Math.exp(-dt*4));
+ if(o.gathT>0&&g>.2&&o.fin<0&&!o.sing){o.acc+=dt*(o.words?34+210*push:105+45*o.grow+190*push);while(o.acc>1){o.acc--;var z=o.rnd(),h=z<.34?.02:z<.62?.33:z<.84?.62:1,a=o.rnd()*6.2832;
    if(push&&o.rnd()<.4){r=.05+.24*o.rnd();o.mote(o.lx+Math.cos(a)*r,o.ly+Math.sin(a)*r,h)}
    else{r=.75+1.25*Math.sqrt(o.rnd());o.mote(Math.cos(a)*Math.min(r,ex*1.02/Math.max(.2,Math.abs(Math.cos(a)))),Math.sin(a)*r*1.2,h)}}}
- for(i=o.ga.length-1;i>=0;i--){s=o.ga[i];s.t+=dt;r=Math.sqrt(s.x*s.x+s.y*s.y)+1e-4;if(r<.05+rc*.35||s.t>9||(o.gathT<=0&&g<.12)){if(r<.4)o.hit=Math.min(1,o.hit+.03);o.ga.splice(i,1);continue}
-  var sp=(s.v+.10*s.t+.05/(r+.2))*(1+.7*push),w=.16;s.x+=(-s.x/r*sp-s.y*w)*dt;s.y+=(-s.y/r*sp+s.x*w)*dt}
+ var MX=o.words?o.mx:0,MY=o.words?o.my:0;for(i=o.ga.length-1;i>=0;i--){s=o.ga[i];s.t+=dt;var qx=s.x-MX,qy=s.y-MY;r=Math.sqrt(qx*qx+qy*qy)+1e-4;if(r<.05+(o.words?0:rc*.35)||s.t>9||(o.gathT<=0&&g<.12)){if(r<.4)o.hit=Math.min(1,o.hit+.03);o.ga.splice(i,1);continue}
+  var sp=(s.v+.10*s.t+.05/(r+.2))*(1+.7*push),w=.16;s.x+=(-qx/r*sp-qy*w)*dt;s.y+=(-qy/r*sp+qx*w)*dt}
  if(g>.01){var br=rc*(1+.03*Math.sin(o.t*2.3)+.05*o.hit),L=.20+.95*o.grow;for(k=0;k<256;k++){var u=k/256*6.2832,q=Math.pow(Math.abs(Math.cos(u*2+o.t*.10)),60)+.62*Math.pow(Math.abs(Math.cos(u*4+.39-o.t*.07)),90)+.40*Math.pow(Math.abs(Math.sin(u*6.5+o.t*.13)),120)*(.6+.4*Math.sin(o.t*1.7+k));o.ri[k]=1/(br*(1+L*q))}
-  for(k=0;k<256;k++){var d=k/40;o.pi[k]=g*(7*Math.exp(-d*d*2.6)+(.70+.35*o.grow)/(1+d*d*1.9)*(1-k/256))*(.94+.10*o.hit);o.ph[k]=o.pi[k]*(d<1?.03:Math.min(.24,.03+(d-1)*.07))}}};
+  for(k=0;k<256;k++){var d=k/40;o.pi[k]=g*(1-.90*o.wm)*(7*Math.exp(-d*d*2.6)+(.70+.35*o.grow)/(1+d*d*1.9)*(1-k/256))*(.94+.10*o.hit);o.ph[k]=o.pi[k]*(d<1?.03:Math.min(.24,.03+(d-1)*.07))}}};
 P.step=function(dt){var o=this,i,k;o.t+=dt;dt=Math.min(dt,.04);o.rot+=o.om*dt*.62;var f60=dt*60;
  o.dim+=(o.dimT-o.dim)*(1-Math.exp(-dt*2.2));
  /* 指の光: すこし遅れて ついてくる */
@@ -195,14 +195,14 @@ P.render=function(out){var o=this,bk=o.bk,ri=o.ri,pi=o.pi,ph=o.ph,an=o.an,ga=o.g
   px(x,y,e>.4?1:.75,hh)}
  if(o.num>=0){var yy,xx,st=String(o.num),sc=Math.max(4,Math.round(R/15)),ww=st.length*6*sc-sc,x0=Math.round(cx-ww/2),y0=Math.round(cy-3.5*sc);for(i=0;i<st.length;i++){var fnt=FN[+st[i]];for(yy=0;yy<7*sc;yy++)for(xx=0;xx<5*sc;xx++)if(fnt[(yy/sc)|0]>>(4-((xx/sc)|0))&1){q=(y0+yy)*W+x0+i*6*sc+xx;out[q+W+1]=LUT[NH*0+8]}for(yy=0;yy<7*sc;yy++)for(xx=0;xx<5*sc;xx++)if(fnt[(yy/sc)|0]>>(4-((xx/sc)|0))&1){q=(y0+yy)*W+x0+i*6*sc+xx;out[q]=LUT[((.98-.22*yy/(7*sc))*(NL-1)|0)*NH+NH-1]}}}
  /* 玉のまわりの光。ふちに段や点を作らず、玉の中の光から なめらかに つなぐ */
- var gl=(.16+.40*Math.min(1.3,o.core)+.25*o.la+.75*o.gath*o.grow*.9)*dm,ah=Math.min(NH-1,(.30+.38*Math.max(o.gold,o.la*.7)*(1-o.gath))*(NH-1))|0,ac=LUT[13*NH+ah]&0xffffff,am=150*Math.min(1.35,gl);
+ var gl=(.16+.40*Math.min(1.3,o.core)+.25*o.la+.75*o.gath*o.grow*.9*(1-.6*o.wm))*dm,ah=Math.min(NH-1,(.30+.38*Math.max(o.gold,o.la*.7)*(1-o.gath))*(NH-1))|0,ac=LUT[13*NH+ah]&0xffffff,am=150*Math.min(1.35,gl);
  for(i=0;i<o.aura.length;i++){s=o.aura[i];out[s[0]]=(ac|(Math.min(235,s[1]*am)|0)<<24)>>>0}
  for(k=0;k<n;k++){var ed=o.ed[k];if(ed>=.999)continue;var aa=Math.min(235,am)/255*(1-ed),A0=ed+aa,c0=out[po[k]];if(A0<.004){out[po[k]]=0;continue}out[po[k]]=((A0*255&255)<<24|(((c0>>>16&255)*ed+(ac>>>16&255)*aa)/A0&255)<<16|(((c0>>>8&255)*ed+(ac>>>8&255)*aa)/A0&255)<<8|(((c0&255)*ed+(ac&255)*aa)/A0&255))>>>0}
  for(i=0;i<o.stand.length;i++){s=o.stand[i];out[s[0]]=s[1]}o.jewels(out)};
 var FN=[[14,17,19,21,25,17,14],[4,12,4,4,4,4,14],[14,17,1,2,4,8,31],[31,2,4,2,1,17,14],[2,6,10,18,31,2,2],[31,16,30,1,1,17,14],[6,8,16,30,17,17,14],[31,1,2,4,8,8,8],[14,17,17,14,17,17,14],[14,17,17,15,1,2,12]];
 /* 外へ飛ぶ光を描く。dot(x,y,大きさ,'#rrggbb') は玉と同じドットの目 */
 P.sparks=function(dot){var o=this;
- var rd=o.rad();for(var j=0;j<o.ga.length;j++){var g=o.ga[j],r=Math.sqrt(g.x*g.x+g.y*g.y),f=Math.min(1,g.t*1.8)*o.gath*Math.min(1,(r-.03-rd*.8)*7);if(f<.12)continue;
+ var rd=o.rad();for(var j=0;j<o.ga.length;j++){var g=o.ga[j],r=o.words?Math.sqrt((g.x-o.mx)*(g.x-o.mx)+(g.y-o.my)*(g.y-o.my)):Math.sqrt(g.x*g.x+g.y*g.y),f=Math.min(1,g.t*1.8)*o.gath*Math.min(1,(r-.03-(o.words?0:rd*.8))*7);if(f<.12)continue;
   var tw=.5+.5*Math.sin(g.p+g.t*(3+4*g.z)),l=(.66+.22*Math.max(0,1-r)+.16*tw)*(.35+.65*f),hx=(g.h*(NH-1))|0,X=Math.round(o.cx+g.x*o.R),Y=Math.round(o.cy+g.y*o.R),c=LUT[(Math.min(1,l)*(NL-1)|0)*NH+hx];dot(X,Y,c);
   if(g.z>.42){dot(X+1,Y,c);dot(X,Y+1,c);dot(X+1,Y+1,c)}
   if(g.z>.84&&tw>.45){var c3=LUT[(.62*l*(NL-1)|0)*NH+hx];dot(X-1,Y,c3);dot(X+2,Y+1,c3);dot(X,Y-1,c3);dot(X+1,Y+2,c3)}}
