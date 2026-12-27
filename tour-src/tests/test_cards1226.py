@@ -150,7 +150,7 @@ with sync_playwright() as pw:
     chk('B ポケットの中に「集めたカード」', any('集めたカード' in x for x in bt), bt); shot(pg, '1-pocket')
     HAND = "()=>{var h=document.querySelector('#pcard .hand'),r=h.getBoundingClientRect(),n=document.querySelector('#pcard .nt').textContent;return {c:h.className,vis:h.offsetWidth>0,l:r.left,r:r.right,top:r.top,b:r.bottom,n:n,tx:[].map.call(document.querySelectorAll('#pcard .sl'),function(e){return getComputedStyle(e).transform}).filter(function(x){return x!=='none'}).length}}"
     pg.evaluate("()=>{__ev.length=0;document.getElementById('pkCards').click()}"); pg.wait_for_timeout(1300); first = pg.evaluate("()=>[__said.map(function(x){return x[0]}),PCARD.list()[0].w]"); pg.wait_for_timeout(1300)
-    pg.wait_for_function("()=>[].some.call(document.querySelectorAll('#pcard .sl'),function(e){var m=new DOMMatrix(getComputedStyle(e).transform);return m.m41<-12&&m.m41>-40})", timeout=5000)   # 案内の動きのまん中
+    pg.wait_for_function("()=>[].some.call(document.querySelectorAll('#pcard .sl'),function(e){var m=new DOMMatrix(getComputedStyle(e).transform);return m.m41<-12&&m.m41>-43})&&+getComputedStyle(document.querySelector('#pcard .hand')).opacity>.95", timeout=5000)   # 案内の動きのまん中
     chk('C 開いた瞬間に、1枚目の語が自動で鳴る', first[0] == [first[1]] and bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']), first)
     h = pg.evaluate(HAND); d = pg.evaluate(CARD); shot(pg, '2-guide')
     chk('G 声のあとに、指の絵と「よこに めくってね」(カードも引っぱられる・発音記号や絵にかからない)', h['vis'] and 'sw' in h['c'] and h['n'] == 'よこに めくってね' and h['tx'] >= 1 and h['top'] >= d['ipa']['b'] - 1 and h['b'] <= d['card']['b'] + 1, (h, d['ipa'], d['card']))
