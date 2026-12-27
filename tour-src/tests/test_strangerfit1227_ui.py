@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         def hk(route):
             x = route.fetch(); route.fulfill(response=x, body=x.text().replace(HOOK, "window.__T={ev:function(s){return eval(s)}};" + HOOK, 1))
         pg.route(re.compile(r'.*127\.0\.0\.1.*/index\.html.*'), hk)
-        pg.goto(BASE + '/tour/rovaniemi/index.html?ev=off&fr=quiet&mr=0'); pg.wait_for_function('!!window.__T'); pg.wait_for_timeout(900)
+        pg.goto(BASE + '/tour/rovaniemi/index.html?' + ('ev=off&fr=quiet&mr=0' if trip else 'check=1')); pg.wait_for_function('!!window.__T'); pg.wait_for_timeout(900)
         return ctx, pg
     ev = lambda pg, s: pg.evaluate("(s)=>{try{var r=window.__T.ev(s);return r===undefined?null:JSON.parse(JSON.stringify(r))}catch(e){return 'ERR '+e.message}}", s)
 
@@ -50,7 +50,9 @@ with sync_playwright() as pw:
     tps = ev(pg, "(function(){var o=[];for(var i=0;i<60;i++){try{showMap()}catch(e){}G.view='map';if(!ENC.stranger('rpost'))return 'nostart';var S=G.scene,T=S.turns[0];ENC.branch(S,T,T.opts.filter(function(x){return x.k==='can'})[0]);var c=ENC.cur();o.push([c.info.bg,c.topic])}return o})()")
     chk('1a 郵便局で60回会っても、果物・食べ物・メニューの話は出ない', isinstance(tps, list) and len(tps) == 60 and all(t[0] == 'rovaniemi-postoffice-v1.png' and t[1] not in ('fruit', 'eat', 'menu') for t in tps), tps)
     ev(pg, "(function(){try{showMap()}catch(e){}G.view='map';ENC.reset();window.__DR={};return ENC.stranger('rpost')})()")
-    pg.wait_for_timeout(6000)
+    for _ in range(60):
+        if ev(pg, "G.phase==='opts'&&!!document.querySelector('#panel .dq')"): break
+        ev(pg, "(function(){var g=document.querySelector('.btn.go');if(g&&g.offsetParent)g.click()})()"); pg.wait_for_timeout(200)
     dr = ev(pg, "Object.keys(window.__DR)")
     chk('1b 知らない人は、横から歩いて入る人の絵で描かれている(姿のない声にしない)', isinstance(dr, list) and any('wk_' in d for d in dr) and any('rovaniemi-postoffice-v1' in d for d in dr), dr)
     pg.screenshot(path=os.path.join(OUT, '1-postoffice-stranger.png')); ctx.close()
@@ -61,9 +63,9 @@ with sync_playwright() as pw:
     dr = ev(pg, "Object.keys(window.__DR)")
     chk('2 ペンを借りる旅行者は、冬の帽子とリュックの人の絵(スーツの人ではない)', isinstance(dr, list) and any('n1217h131-z_lost' in d for d in dr) and not any('man-suit' in d for d in dr), dr)
     pg.screenshot(path=os.path.join(OUT, '2-pen-traveler.png'))
-    ev(pg, LAST); pg.wait_for_function("()=>window.__T.ev(\"G.phase==='clear'\")", timeout=15000); pg.wait_for_timeout(7000)
-    chk('3a 旅行者の場面のあとに、褒め言葉のカードは出ない', pg.evaluate("()=>!document.querySelector('.sr-u212')&&!window.__say.some(function(s){return /Good English/.test(s)})"), pg.evaluate('()=>window.__say'))
-    pg.screenshot(path=os.path.join(OUT, '3a-after-traveler.png')); ctx.close()
+    ev(pg, LAST); pg.wait_for_function("()=>window.__T.ev(\"G.phase==='clear'\")", timeout=15000); pg.wait_for_timeout(1500)
+    pg.screenshot(path=os.path.join(OUT, '3a-after-traveler.png')); pg.wait_for_timeout(6000)
+    chk('3a 旅行者の場面のあとに、褒め言葉のカードは出ない', pg.evaluate("()=>!document.querySelector('.sr-u212')&&!window.__say.some(function(s){return /Good English/.test(s)})"), pg.evaluate('()=>window.__say')); ctx.close()
     ctx, pg = open_page(True)
     ev(pg, START % 'rvn_post1'); pg.wait_for_timeout(5000)
     dr = ev(pg, "Object.keys(window.__DR)"); ev(pg, LAST)
