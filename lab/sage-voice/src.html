@@ -149,7 +149,8 @@ function ask(t){if(!CUR)return;if(rec){want=t;again()}else if(!skip)model(CUR.w,
 /* ---- 並べ方 ---- */
 function lay(){const H=$('app').clientHeight,m=$('mirror'),w=$('win'),wt=H-(w.classList.contains('on')?w.offsetHeight+12:0),mb=m.offsetTop+m.offsetHeight;
  $('steps').style.top=(mb+10)+'px';const c=$('card');if(c.classList.contains('on')){const room=wt-mb,ch=c.offsetHeight;c.style.top=Math.round(mb+Math.max(4,(room-ch)/2-4))+'px'}
- const s=$('sage'),sc=H/1536,far=s.dataset.at!=='near';if(far)s.style.transform=`translate(-50%,${-(1536-840)*Math.max(sc,$('app').clientWidth/864)}px) scale(${2*Math.max(sc,$('app').clientWidth/864)})`;
+ const s=$('sage'),sc=H/1536,far=s.dataset.at==='far';if(s.dataset.at==='end'){const bt=$('end').querySelector('.bt'),f=wt-(bt?bt.offsetTop+bt.offsetHeight:0)-34;s.style.opacity=f<80?0:1;s.style.transform=`translate(-50%,${-(H-wt+18)}px) scale(${Math.min(1.5,Math.max(.4,f/136))})`}
+ else if(far)s.style.transform=`translate(-50%,${-(1536-840)*Math.max(sc,$('app').clientWidth/864)}px) scale(${2*Math.max(sc,$('app').clientWidth/864)})`;
  else{const free=wt-mb-34,k=Math.max(.6,Math.min(1.9,(free-14)/136));s.style.transform=`translate(-50%,${-(H-wt+20)}px) scale(${k})`}}
 addEventListener('resize',lay);$('mirror').addEventListener('transitionend',lay);
 /* ---- 札 ---- */
@@ -182,8 +183,9 @@ function list(){const D=el('details'),a=load()||[];D.append(el('summary','','今
   else{r.tg.split(' ').forEach(t=>{const i=miss.indexOf(PICK.key(t));if(i>=0&&!NAMES[PICK.key(t)]){miss.splice(i,1);p.append(el('b','',t),' ')}else p.append(t+' ')});li.append(p);if(p.querySelector('b'))li.append(el('div','h','きこえた文字： '+r.hd))}
   o.append(li)});D.append(o);
  const d=el('div','del'),b=el('button','','今日の記録を 消す');b.type='button';let arm=0;b.addEventListener('click',()=>{if(!arm){arm=1;b.className='arm';b.textContent='もう一度おすと 消えます';setTimeout(()=>{if(arm){arm=0;b.className='';b.textContent='今日の記録を 消す'}},4000);return}arm=0;store([]);D.replaceWith(Object.assign(list(),{open:true}))});d.append(b);D.append(d);return D}
-async function end(){CUR=null;mf=null;$('mirror').className='';$('card').className='';$('sage').dataset.at='far';$('sage').style.opacity=1;$('dark').style.opacity=.25;$('win').classList.add('on');lay();const e=$('end');e.textContent='';e.classList.add('on');e.scrollTop=0;const w=el('div','won');PICKED.words.forEach(x=>{const d=el('div',WON[x.w]?'g':'');d.append(el('b','',x.w),el('span','',IPA[x.w]));w.append(d)});e.append(w,list());
- const b=el('div','bt'),r=el('button','sub','もう一度 はじめから');r.type='button';r.addEventListener('click',()=>location.reload());b.append(r);e.append(b);await sage('end')}
+const D0=()=>{const d=$('end').querySelector('details');if(d)d.addEventListener('toggle',lay);lay()};
+async function end(){CUR=null;mf=null;$('mirror').className='';$('card').className='';$('dark').style.opacity=.25;const e=$('end');e.textContent='';e.classList.add('on');e.scrollTop=0;const w=el('div','won');PICKED.words.forEach(x=>{const d=el('div',WON[x.w]?'g':'');d.append(el('b','',x.w),el('span','',IPA[x.w]));w.append(d)});e.append(w,list());
+ const b=el('div','bt'),r=el('button','sub','もう一度 はじめから');r.type='button';r.addEventListener('click',()=>location.reload());b.append(r);e.append(b);$('sage').dataset.at='end';D0();await sage('end')}
 async function begin(from){try{sessionStorage.setItem('sv','1')}catch(e){}
  $('start').style.display='none';let a=load();if(!a||!a.length||from==='go'){a=DAY;store(DAY)}PICKED=PICK.choose(a,{ipa:w=>IPA[w]||'',names:NAMES});
  if(SR&&!noMic)await new Promise(r=>{let d=0;const q=()=>{if(!d){d=1;r()}};try{const x=new SR();x.lang='en-US';x.onaudiostart=()=>{try{x.abort()}catch(e){}q()};x.onerror=e=>{if(/not-allowed|service|audio-capture/.test(e.error))noMic=true;q()};x.onend=q;x.start();setTimeout(q,12000)}catch(e){noMic=true;q()}});   /* マイクの許可は、場面が始まる前に1回だけ聞く */
