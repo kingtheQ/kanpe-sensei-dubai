@@ -38,7 +38,7 @@ def fit(g, name):   # はみ出し・重なり
     c = g.evaluate("(()=>{const c=document.getElementById('cap');return [c.scrollWidth,c.clientWidth,c.textContent]})()"); chk(c[0] <= c[1], '%s 図の下の札が切れない' % name, c); return o
 def sync(p):   # お手本が鳴っている間、毎コマ「再生の時刻・青い文字・舌の先の位置」を取り、声の時刻の表と照らす
     b, g = boot(p); chk(g.evaluate('__st.ipaOk()'), 'つづり・発音記号・声の時刻の表の 音の数がそろっている')
-    g.evaluate("(()=>{window.__m=[];const f=()=>{const n=__st.now();if(n&&n.t>=0)__m.push([__st.state().cur?__st.state().cur.w+(__st.state().cur.line?1:0):'',n.t,n.i,n.tip,n.lit,n.cap,document.querySelector('#slow').classList.contains('on')?'s':'n']);requestAnimationFrame(f)};requestAnimationFrame(f)})()")
+    g.evaluate("(()=>{window.__m=[];const f=()=>{const n=__st.now();if(n&&n.t>=0)__m.push([__st.state().cur?__st.state().cur.w+(__st.state().cur.line?'1':''):'',n.t,n.i,n.tip,n.lit,n.cap,document.querySelector('#slow').classList.contains('on')?'s':'n']);requestAnimationFrame(f)};requestAnimationFrame(f)})()")
     T = g.evaluate('__st.times'); g.locator('#gow').tap(); seen = {}
     for n in range(3):
         until(g, 'say this word' if n == 0 else 'next word'); w = st(g)['cur']['w']; g.evaluate('__st.skip()'); say(g, w); until(g, 'short line'); g.evaluate('__st.skip()')
