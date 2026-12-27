@@ -167,6 +167,7 @@ def parse(tx, feel, full):
         while j < len(W) and W[j]['b'] is None: j += 1
         sy = [max(1, sum(c in G.VOW for c in (say_ph(w['raw'], 0) or ''))) for w in W[i:j]]; n = sum(sy); a = W[i - 1]['b'] if i else None; z = W[j]['b'] if j < len(W) else None
         s = steps(n, z - a if a is not None and z is not None else 99, feel); s = min(s, .5 if feel == 's' else 1 / 3 if feel == 't' else 1)
+        if a is None: s = min(s, {'s': .5, 't': 1 / 3, 'w': 1, '7': 1}[feel] / n)   # 頭の弱い言葉は、前の番の終わりにかぶらないように短く
         for k in range(j - i): W[i + k]['b'] = (z - s * sum(sy[k:])) if z is not None else a + s * (sum(sy[:k]) + 1)   # 音節の数だけ場所をとる
         i = j
     assert '#' not in ''.join(w['raw'] for w in W), tx

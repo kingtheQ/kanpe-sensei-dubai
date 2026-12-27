@@ -105,3 +105,59 @@
 
 - 遊ぶときに読むのは、選んだ1曲だけ。Opus は、古い iPhone で鳴るかを確かめていないので使っていない。
 - 45本に広げるとき、同じ流れにならないよう、曲ごとに「場所・音・拍・流れ」の4つを変える。
+
+## 14都市×3曲（2026-12-27 キング「14都市も作る」）
+
+- 1都市3曲、42曲。英会話カフェ(スクール)から1曲めの場所へ、2曲め・3曲めは前の曲の場所から次の場所へ動く。その場所の人が1人、いっしょに歌う。
+- 言葉・メロディ・伴奏は全部この試作のために書いた。声は Kokoro v1.0(Apache-2.0)の仮の声。絵は今ある絵だけ。
+- 中身は lab/rhythm-table/tools/tour_songs.py。作り方は tour_kit.py と make_tour.py。時刻表は cities/<都市>.json(選んだ都市の分だけ読む)。
+
+| 都市 | 曲 | 音・場所 | 拍 | 速さ | 主な楽器 |
+|---|---|---|---|---|---|
+| 東京（羽田） | Passport, Please! | スクールから出国審査へ。p の音。 | 4拍子 | 92→104 | koto・flute・ubass |
+| 東京（羽田） | Show Me Your Shoes | 保安検査場。sh と s の聞き分け。 | はねる4拍子 | 96→108 | shami・ubass |
+| 東京（羽田） | Wait at the Gate | 夜の搭乗ゲート。「エー」ではなく、ei と動く音。 | 4拍子 | 96→100 | epi・vibes・strs・ubass |
+| ドーハ | This, These, Those | スーク。にごる th の音。近くと遠くを指します。 | 4拍子 | 94→104 | oud・strs・ubass |
+| ドーハ | First Turn, Right Turn | コルニーシュの海辺。口を丸めて引く er の音。 | はねる4拍子 | 88→98 | oud・flute・ubass |
+| ドーハ | Big Yellow Bear | 空港の大きなクマ。文がのびても、拍は同じ。 | 4拍子 | 97→107 | pizz・flute・tuba |
+| アテネ | Up, Up, Up to the Sun | アクロポリス。口を大きく開けない「ア」の音。7拍子です。 | 7拍子 | 312→348 | bouz・ubass |
+| アテネ | The Cat That Sat | アナフィオティカの坂道。「ア」と「エ」の間の音。だんだん速くなります。 | 4拍子 | 78→122 | bouz・acc・ubass |
+| アテネ | Five Olives, Please | 市場のオリーブ屋さん。下くちびるをかむ v の音。 | 4拍子 | 96→106 | bouz・flute・ubass |
+| ローマ | Three Coins, Throw! | トレビの泉。th のあとに r が続く音。 | はねる4拍子 | 93→107 | mando・acc・ubass |
+| ローマ | Is It True? | 真実の口。t のあとに r が続く音。急に音が止まります。 | 4拍子 | 96→100 | strs・acc・ubass |
+| ローマ | Tomato, Potato, Banana | 市場。長い単語は、まん中だけ強く。3拍子です。 | 3拍子 | 142→158 | acc・mando・ubass |
+| チューリッヒ | Tick, Tock, Stop | 時計屋さん。短い o の音。遅い時計と速い時計が鳴ります。 | 4拍子 | 100→104 | box・pizz・ubass |
+| チューリッヒ | Dip It in the Cheese | フォンデュのお店。長い ee と短い i。3拍子です。 | 3拍子 | 136→152 | acc・khim・tuba |
+| チューリッヒ | Boat, Go Slow | 湖の船。「オー」ではなく、ou と動く音。最後は輪唱です。 | はねる4拍子 | 84→90 | horn・khim・ubass |
+| フランクフルト | Next Stop, Exit | トラム。x の音（クとスをくっつける）。4つ打ちです。 | 4拍子 | 112→122 | syn・pad・synb |
+| フランクフルト | Bread, Bright and Brown | レーマー広場。b のあとに r が続く音。文は後ろから作ります。 | 4拍子 | 98→110 | acc・brass・tuba |
+| フランクフルト | Lock and Key | 鉄の橋。A and B の and は、ほとんど消えます。 | 4拍子 | 88→96 | piano・strs・slack・ubass |
+| ロンドン | Mind the Gap | 地下鉄のホーム。ぬけた言葉を、キングが入れます。 | 4拍子 | 106→116 | organ・epi・brass・ubass |
+| ロンドン | A Cup of Tea | ティールーム。of がくっつく音（cup of, lot of）。 | はねる4拍子 | 92→102 | honky・flute・tuba |
+| ロンドン | What, When, Where, Why? | ビッグベン。w の音と、聞く時の音の上がり下がり。 | 4拍子 | 99→109 | piano・organ・ubass |
+| リスボン | Pull the Bell | 28番のトラム。単語の終わりの、暗い l の音。 | 4拍子 | 99→110 | acc・fado・tuba |
+| リスボン | Pick It Up, Eat It Up | ナタのお店。3つの単語がくっつきます（pick it up）。 | 4拍子 | 100→112 | fado・ukul・ubass |
+| リスボン | Yesterday We Walked | ファドの家。昔のことを言う ed は、小さい t の音。 | 4拍子 | 84→88 | fado・slack・strs・ubass |
+| ニューヨーク | Walk and Talk | セントラルパーク。口をたてに開く「オー」の音。歌わずに、リズムで話します。 | 4拍子 | 95→99 | epi・vibes・ubass |
+| ニューヨーク | Spin, Slide, Stop! | 公園のスケート場。s から始まる、つながった子音。走るジャズです。 | はねる4拍子 | 111→122 | piano・vibes・walk |
+| ニューヨーク | Sing, Ring, Bring | 教会の合唱。ng の音は、鼻にひびかせて終わります。 | はねる4拍子 | 84→92 | organ・piano・ubass |
+| ホノルル | Wave, Wind, Water | ワイキキの浜。口をすぼめて始める w の音。 | はねる4拍子 | 92→102 | ukul・steel・ubass |
+| ホノルル | Nice Ice, Twice | シェイブアイスのお店。アイと動いて、s で終わる音。 | 4拍子 | 104→116 | surf・organ・ubass |
+| ホノルル | Down, Down, Sundown | 夕日のテラス。ア から ウ へ動く音。ふたりで歌います。 | はねる4拍子 | 78→82 | slack・steel・pad・ubass |
+| シドニー | Sun, Sand, Surf, Swim | ボンダイビーチ。旗と旗の間で泳ぎます。s と sw の音。 | 4拍子 | 103→113 | surf・organ・ubass |
+| シドニー | Hello, Harbour | マンリーへ行く船。はく息の h の音。船乗りの歌の形です。 | はねる4拍子 | 92→104 | acc・banjo・ubass |
+| シドニー | Star Light, Far, Far | 天文台の丘の夜。口を大きく開けて、奥で引く ar の音。小さい声から始めます。 | 4拍子 | 80→84 | box・pad・strs・ubass |
+| シンガポール | Good Soup, Cool Spoon | ホーカーのラクサ屋さん。短い oo と長い oo。 | 4拍子 | 98→108 | epi・khim・ubass |
+| シンガポール | Glow and Grow | スーパーツリーの夜。gl と gr の聞き分け。電子音の曲です。 | 4拍子 | 96→104 | syn・pad・synb |
+| シンガポール | Four Doors, One More | カトンの、色とりどりのドア。口を丸めたまま引く or の音。 | 4拍子 | 96→106 | slack・flute・ubass |
+| バンコク | Step by Step, Stairs | ワット・アルンの階段。st の音。一段ずつ、音も高くなります。 | 4拍子 | 84→108 | ranat・khim・ubass |
+| バンコク | Elephant, Elephant | 川のゾウ。長い単語は、頭だけ強く（ELephant）。 | はねる4拍子 | 82→92 | ranat・horn・tuba |
+| バンコク | Chili, Chicken, Cheap | カレーの屋台。ch の音。はじく弦が走ります。 | 4拍子 | 102→112 | phin・organ・ubass |
+| ロヴァニエミ | Slow, Small Snow | 雪の村。s から始まる、つながった子音（sl sm sn）。静かな3拍子です。 | 3拍子 | 136→148 | box・strs・ubass |
+| ロヴァニエミ | Ready, Reindeer, Run | トナカイの道。口を丸めて、舌をつけない r の音。 | 4拍子 | 106→118 | acc・banjo・tuba |
+| ロヴァニエミ | Dear Santa, a Little Letter | サンタの部屋。母音にはさまれた t は、軽くはじく音。 | はねる4拍子 | 96→106 | piano・box・walk |
+
+- 大きさ: 1曲 約0.45〜0.54MB、42曲で約20MB。1曲を遊ぶときに読むのは、その曲だけ。
+- 音の点検: 声だけを機械で聞き取り、書いた文と比べた(長い文はほぼ一致。短い1語のくり返しは機械では決めにくい)。強い所のメロディが和音と半音でぶつからないようにした。声と伴奏の大きさは、全曲で同じ差にそろえた。
+- 画面の点検: tour-src/tests/test_rhythmtour1227.py(枝だけ)。全部のカードを 390・360・320px で開いて、はみ出しなし。
+- 未確認: 実機(Android)での音・遅れ・乗れるか。人の耳での聞こえ方。
