@@ -10,15 +10,7 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { part: main, tts: fake }
-          - { part: bad, tts: fake }
-          - { part: size, tts: fake }
-          - { part: main, tts: real }
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,5 +18,4 @@ jobs:
       - run: |
           python3 -m pip install --quiet --break-system-packages playwright
           python3 -m playwright install --with-deps --only-shell chromium >/dev/null
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk >/dev/null
-      - run: PART=${{ matrix.part }} TTS=${{ matrix.tts }} python3 lab/crystal-ball/tools/test_page.py fx/worker.mjs fx/ja.wav
+      - run: python3 fx/t.py

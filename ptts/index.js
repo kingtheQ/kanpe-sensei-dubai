@@ -45,7 +45,7 @@ export class PocketTTS {
             ortBaseUrl: options.ortBaseUrl || DEFAULT_ORT_BASE_URL,
             voicesUrl: options.voicesUrl || null,
             maxThreads: options.maxThreads || 8,
-            cache: options.cache !== false,
+            kv: options.kv, cache: options.cache !== false,
             cacheName: options.cacheName || CACHE_NAME,
         };
 
