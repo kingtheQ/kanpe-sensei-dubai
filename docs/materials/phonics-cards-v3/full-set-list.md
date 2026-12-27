@@ -48,10 +48,11 @@
 | 38 | aw·au | /ɔː/ | sauce /sɔːs/○ / draw /drɔː/○ / saw /sɔː/○ / paw /pɔː/○ / orange /ˈɔːrəndʒ/● / august /ˈɔːɡəst/○ | Is the sauce very spicy? |
 | 39 | kn·wr | /n/·/r/ | knife /naɪf/○ / knee /niː/○ / know /noʊ/○ / write /raɪt/○ / wrist /rɪst/○ / wrap /ræp/○ | Can you write it down for me? |
 | 40 | r·l | /r/·/l/ | rice /raɪs/● / lice /laɪs/● / right /raɪt/● / light /laɪt/● / road /roʊd/○ / load /loʊd/○ | Is this the right road to the hotel? |
-| 41 | ee·i | /iː/·/ɪ/ | beach /biːtʃ/● / bitch /bɪtʃ/● / sheet /ʃiːt/● / shit /ʃɪt/● / sheep /ʃiːp/● / ship /ʃɪp/● | What time does the ship leave? |
+| 41 | ee·i | /iː/·/ɪ/ | reach /riːtʃ/○ / rich /rɪtʃ/○ / seat /siːt/○ / sit /sɪt/○ / sheep /ʃiːp/● / ship /ʃɪp/● | What time does the ship leave? |
 | 42 | th·s | /θ/·/s/ | three /θriː/● / free /friː/● / think /θɪŋk/● / sink /sɪŋk/● / sing /sɪŋ/○ / thing /θɪŋ/● | Is the Wi-Fi free here? |
 | 43 | a·u·e | /æ/·/ʌ/·/e/ | cat /kæt/● / cut /kʌt/● / bed /bed/● / bad /bæd/● / hat /hæt/● / heart /hɑːrt/● | Can I have an extra bed? |
 
 合計 43 パターン × 6語 = 258 語。
 
 2026-12-26（キング）：ブランド名10語を一般の言葉に変えた（前の語は sound-to-card-map.md の備考）。
+2026-12-27（キング）：#41 ee·i の2組を、同じ音のふつうの言葉（reach / rich、seat / sit）に変えた（13歳からの対象に合わせるため。絵は `tour-src/art/cards1227.py`）。
