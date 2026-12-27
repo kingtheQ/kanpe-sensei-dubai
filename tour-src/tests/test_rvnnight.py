@@ -53,6 +53,11 @@ def seed():   # スター編・9日目まで終えて、10日目の朝(ロヴァ
     seen = dict((v, 1) for v in ['rvn_immig1', 'rvn_bag1', 'rvn_lobby1', 'rvn_wifi1', 'rvn_bus1', 'rvn_village1', 'rvn_post1', 'rvn_santa1', 'rvn_reindeer1'])
     return ("if(!localStorage.getItem('kanpe-trip-v1')){localStorage.setItem('kanpe-trip-v1',%s);localStorage.setItem('kanpe-tour-save-v1',%s)}"
             % (json.dumps(json.dumps(trip)), json.dumps(json.dumps({'seen': seen, 'ticket': 'star'}))))
+# 旅の時計(trip.js の now210 = Date.now()+__CLK210)を、開いたときのロヴァニエミの時刻 M(0時からの分)に合わせる。
+# 合わせないと、テストの途中で都市の真夜中(日本の朝7時・夏は6時)をまたいだとき、ゲームは正しく「The day is over.」→夢→次の日へ進み、「地図へ戻る」の確認だけが落ちる(2026-12-28 の main の CI)。
+# またいだときの流れは、下の「8. 真夜中をまたぐ夜」でいつも確かめる
+def clock(m): return ("(function(){var o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){o[x.type]=+x.value});"
+                      "window.__CLK210=(%d-(o.hour*60+o.minute))*60000})();" % m)
 SNAP = "()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k)}return JSON.stringify(o)}"
 OV = "()=>{var o=document.querySelector('.trip-ov');return o?o.innerText.replace(/\\s+/g,' ').slice(0,160):null}"
 
@@ -66,8 +71,8 @@ PNG1 = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
-    def openp(q='', init='', vp=(390, 780), room_png=False):
-        ctx = br.new_context(viewport={'width': vp[0], 'height': vp[1]}, device_scale_factor=1); ctx.add_init_script(INIT + init); pg = ctx.new_page()
+    def openp(q='', init='', vp=(390, 780), room_png=False, at=18 * 60):   # at=開いたときの都市の時刻(分)
+        ctx = br.new_context(viewport={'width': vp[0], 'height': vp[1]}, device_scale_factor=1); ctx.add_init_script(INIT + clock(at) + init); pg = ctx.new_page()
         pg.on('pageerror', lambda e: ERR.append(str(e)[:200])); pg.on('console', lambda m: ERR.append('console:'+m.text[:160]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
         if room_png:   # 差し替え画を置いたつもり(1x1のPNG)
             pg.route(re.compile(r'.*rovaniemi-hotel-(room|bed)-v1\.png.*'), lambda r: r.fulfill(status=200, content_type='image/png', body=PNG1))
@@ -274,6 +279,29 @@ with sync_playwright() as pw:
     pg.evaluate("()=>document.querySelector('#rn .dq[data-rn=aur]').click()"); pg.wait_for_function("()=>window.__aurora.info().on", timeout=12000); pg.wait_for_timeout(1200)
     chk('WebGL なし: 静止画のオーロラが開き、タップで終わって部屋へ', pg.evaluate("()=>window.__aurora.info().mode") == 'fb')
     pg.mouse.click(195, 400); pg.wait_for_function("()=>window.__rvnNight.info().on&&window.__rvnNight.info().stage==='bed'", timeout=8000)
+    ctx.close()
+
+    # ===== 8. 真夜中をまたぐ夜: 会話の間に都市の日付が変わったら、その日が終わり → 夢 → 次の日の朝 → 地図(止まらない) =====
+    ctx, pg = openp('&rvnaur=2', seed(), at=23 * 60 + 40); vid, ok = to_menu(pg); assert ok
+    pg.evaluate("()=>document.querySelector('#rn .dq[data-rn=aur]').click()"); pg.wait_for_function("()=>window.__aurora.info().on", timeout=12000); pg.wait_for_timeout(1200)
+    pg.click('#aurX'); wait_stage(pg, 'bed', 8000); pg.wait_for_timeout(600)
+    pg.evaluate("()=>{window.__CLK210+=3600000}")   # 23:40 → 0:40(次の日)
+    tap_through(pg, 5); pg.wait_for_timeout(2500)
+    cards = []; dream = []; back = False
+    for _ in range(400):
+        x = pg.evaluate("()=>{var o=document.querySelector('.trip-ov');return {v:__T.G.view,p:__T.G.phase,s:__T.G.scene&&__T.G.scene.vid,ti:__T.G.ti,o:o?o.innerText.replace(/\\s+/g,' ').trim():null,sr:!!document.querySelector('.sr-ov')}}")
+        if x['o'] and (not cards or cards[-1] != x['o']): cards.append(x['o'])
+        if x['s'] == 'dream_1' and x['ti'] not in dream: dream.append(x['ti'])
+        if x['o'] and 'DAY 11' in x['o']: back = x['v'] == 'map'; break
+        if x['sr']: pg.evaluate("()=>document.querySelector('.sr-ov').click()")
+        elif x['o'] or (x['s'] == 'dream_1' and x['p'] in ('cue', 'retry', 'opts')): drive.step(pg)   # 相手が話している間は待つ(設定や◀を押して場面を止めてしまわない)
+        pg.wait_for_timeout(400)
+    order = [next((i for i, c in enumerate(cards) if w in c), -1) for w in ('The day is over.', 'Good night, King.', 'We saw a little green light.', 'A letter from Athens.', 'DAY 11')]
+    chk('真夜中をまたぐと、その日が終わり → 夜の1枚(見えた量どおり) → 次の都市の手紙 → 次の日の朝 の順に出る', min(order) >= 0 and order == sorted(order), [c[:40] for c in cards])
+    chk('真夜中をまたいだ夜の夢は、最後の台詞まで進む', dream and max(dream) >= 1, dream)
+    chk('夢のあと、地図へ戻って次の日(DAY 11)の朝になる(止まらない)', back, cards[-1:] )
+    tr = pg.evaluate("()=>{var s=TRIP.state();return {days:s.days.length,td:s.td}}")
+    chk('真夜中をまたいだ日は、記録に1日ぶんだけ入る', tr == {'days': 1, 'td': 11}, tr)
     ctx.close()
     chk('ページのエラーなし', not ERR, ERR[:3])
 print('NUM', json.dumps(NUM)); print('FAILED:' if bad else 'ALL OK', bad)
