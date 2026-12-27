@@ -77,7 +77,7 @@ window.__ev=[];window.__sr=0;window.__dup=0;window.__on=[];window.__au=[];window
  document.addEventListener('click',function(){window.__ev.push(['click',performance.now()])},true);
  document.addEventListener('touchstart',function(){window.__ev.push(['touch',performance.now()])},{capture:true,passive:true});
  document.addEventListener('touchend',function(){window.__ev.push(['up',performance.now()])},{capture:true,passive:true});
- var b0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&Math.abs(this.buffer.duration-.32)<.002){window.__pp++;window.__au.push([performance.now(),performance.now()+320])}return b0.apply(this,arguments)};
+ var b0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&Math.abs(this.buffer.duration-.2)<.002){window.__pp++;window.__au.push([performance.now(),performance.now()+200])}return b0.apply(this,arguments)};
  /* どの語の声が鳴ったか: 声のファイルの名前を、再生する音のアドレスに結びつけておく */
  var f0=window.fetch;window.fetch=function(u){var m=/assets\/voice\/(?:lulu|f06)-(.*)\.mp3/.exec(String(u&&u.url||u));return f0.apply(this,arguments).then(function(r){if(m){var b=r.blob.bind(r);r.blob=function(){return b().then(function(x){x.__w=decodeURIComponent(m[1]);return x})}}return r})};
  var c0=URL.createObjectURL;URL.createObjectURL=function(b){var u=c0.call(URL,b);if(b&&b.__w)window.__url[u]=b.__w;return u};
@@ -150,7 +150,7 @@ with sync_playwright() as pw:
     chk('B ポケットの中に「集めたカード」', any('集めたカード' in x for x in bt), bt); shot(pg, '1-pocket')
     HAND = "()=>{var h=document.querySelector('#pcard .hand'),r=h.getBoundingClientRect(),n=document.querySelector('#pcard .nt').textContent;return {c:h.className,vis:h.offsetWidth>0,l:r.left,r:r.right,top:r.top,b:r.bottom,n:n,tx:[].map.call(document.querySelectorAll('#pcard .sl'),function(e){return getComputedStyle(e).transform}).filter(function(x){return x!=='none'}).length}}"
     pg.evaluate("()=>{__ev.length=0;document.getElementById('pkCards').click()}"); pg.wait_for_timeout(1300); first = pg.evaluate("()=>[__said.map(function(x){return x[0]}),PCARD.list()[0].w]"); pg.wait_for_timeout(1300)
-    pg.wait_for_function("()=>[].some.call(document.querySelectorAll('#pcard .sl'),function(e){var m=new DOMMatrix(getComputedStyle(e).transform);return m.m41<-30})", timeout=5000)   # 案内の動きのまん中
+    pg.wait_for_function("()=>[].some.call(document.querySelectorAll('#pcard .sl'),function(e){var m=new DOMMatrix(getComputedStyle(e).transform);return m.m41<-12&&m.m41>-40})", timeout=5000)   # 案内の動きのまん中
     chk('C 開いた瞬間に、1枚目の語が自動で鳴る', first[0] == [first[1]] and bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']), first)
     h = pg.evaluate(HAND); d = pg.evaluate(CARD); shot(pg, '2-guide')
     chk('G 声のあとに、指の絵と「よこに めくってね」(カードも引っぱられる・発音記号や絵にかからない)', h['vis'] and 'sw' in h['c'] and h['n'] == 'よこに めくってね' and h['tx'] >= 1 and h['top'] >= d['ipa']['b'] - 1 and h['b'] <= d['card']['b'] + 1, (h, d['ipa'], d['card']))
