@@ -12,12 +12,12 @@ button{font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
 button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated}
 #dark{position:absolute;inset:0;background:#080b1a;opacity:0;transition:opacity .5s steps(5,end)}
-#sage{position:absolute;left:50%;bottom:0;width:94px;height:136px;image-rendering:pixelated;transform-origin:50% 100%;transition:transform .9s steps(9,end),opacity .3s;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+#sage{position:absolute;z-index:3;left:50%;bottom:0;width:94px;height:136px;image-rendering:pixelated;transform-origin:50% 100%;transition:transform .9s steps(9,end),opacity .3s;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 #sage.talk{animation:nod .5s steps(2,end) infinite}@keyframes nod{50%{margin-bottom:-3px}}
 /* 大きな窓: はじめは広間の丸い地図の窓の場所にあり、口の形を見せるときに開く */
 #mirror{position:absolute;left:50%;top:12px;width:var(--mw);height:calc(var(--mw)*.8333);margin-left:calc(var(--mw)/-2);border:5px solid var(--gold);outline:4px solid var(--brown);border-radius:12px;overflow:hidden;background:#141b44;transition:width .4s steps(6,end),height .4s steps(6,end),margin .4s steps(6,end),opacity .2s,transform .5s steps(8,end);--mw:min(calc(100% - 28px),calc(43vh*1.2));opacity:0;transform:scale(.2);pointer-events:none}
 #mirror.on{opacity:1;transform:none;pointer-events:auto}#mirror.small{--mw:min(calc(100% - 76px),calc(33vh*1.2))}.nomic #mirror.small{top:62px;--mw:min(calc(100% - 100px),calc(27vh*1.2))}
-#mirror canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#mirror canvas{width:100%;height:100%;display:block}
 #steps{position:absolute;left:0;right:0;display:none;justify-content:center;gap:10px;z-index:3}#steps.on{display:flex}
 #steps i{width:14px;height:14px;border:3px solid var(--line);border-radius:3px;background:#141b44}#steps i.d{background:var(--gold)}#steps i.n{background:#fff;transform:scale(1.25)}
 /* はじめに出る3つの言葉 */
@@ -62,7 +62,7 @@ details .del{display:flex;gap:8px;padding:12px 14px 14px;border-top:2px dashed #
  <canvas id="hall" width="864" height="1536" aria-hidden="true"></canvas><div id="dark"></div>
  <img id="sage" alt="賢者" src="__SAGE__">
  <div id="three" aria-live="polite"></div>
- <div id="mirror" role="img" aria-label="口の形の動く絵"><canvas id="mo" width="180" height="150"></canvas></div>
+ <div id="mirror" role="img" aria-label="口の形の動く絵"><canvas id="mo"></canvas></div>
  <div id="steps" aria-hidden="true"></div>
  <div id="card"><div class="st" aria-hidden="true"></div><div id="w"></div><div id="ipa"></div><div id="hd" aria-live="polite"></div>
   <div class="row"><button type="button" id="slow">ゆっくり</button><button type="button" id="norm">ふつう</button><button type="button" id="mic" aria-label="Speak"><img alt="" src="__MIC__"></button></div></div>
@@ -94,25 +94,26 @@ const hush=()=>{try{AU.pause()}catch(e){}if(cut)cut()};
 let AC=null;function chime(big){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime+.02;(big?[[784,0],[988,.09],[1175,.18],[1568,.27]]:[[784,0],[1175,.09]]).forEach(n=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(.05,t+n[1]+.01);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]+.24);o.connect(g);g.connect(AC.destination);o.start(t+n[1]);o.stop(t+n[1]+.26)})}catch(e){}}
 /* ---- 絵 ---- */
 const HB=new Image(),FL=new Image(),GL=new Image();HB.src='__BG__';FL.src='__FLAME__';GL.src='__GLOBE__';
-const hg=$('hall').getContext('2d'),mg=$('mo').getContext('2d'),mi=mg.createImageData(MOUTH.W,MOUTH.H);
+const hg=$('hall').getContext('2d'),mo=$('mo'),mg=mo.getContext('2d');
 const CAND=[[58,281],[805,281],[277,797],[321,797],[540,797],[588,797],[263,963],[600,963]];
-let mf=null,mz=1,mzT=1,SP=[],last=0;   /* mf(秒)=いまの口の形 */
+let mf=null,mz=1,SP=[],last=0,lastM=0;   /* mf(秒)=いまの口の形 */
 const T0=performance.now();
-function frame(now){requestAnimationFrame(frame);if(now-last<33)return;const dt=Math.min(.1,(now-last)/1000);last=now;const T=(now-T0)/1000;
+function mouth(now){const T=(now-T0)/1000,dt=Math.min(.1,(now-lastM)/1000);lastM=now;const w=Math.round(mo.clientWidth*Math.min(3,devicePixelRatio||1)),h=Math.round(mo.clientHeight*Math.min(3,devicePixelRatio||1));if(!w||!h)return;
+ if(mo.width!==w||mo.height!==h){mo.width=w;mo.height=h}   /* 画面に出る大きさの画素で描く(引きのばさない) */
+ const s=mf(T);mz+=((s.zoom==null?1:s.zoom)-mz)*Math.min(1,dt*7);s.zoom=mz;s.T=T;MOUTH.draw(mg,w,h,s)}
+function frame(now){requestAnimationFrame(frame);if(mf)mouth(now);if(now-last<33)return;const dt=Math.min(.1,(now-last)/1000);last=now;const T=(now-T0)/1000;
  if(HB.complete&&HB.naturalWidth){hg.imageSmoothingEnabled=false;hg.drawImage(HB,0,0);if(FL.naturalWidth)CAND.forEach((c,i)=>hg.drawImage(FL,(Math.floor(T/(.18+(i%5)*.02)+i)%4)*14,0,14,32,c[0]-7,c[1]-28,14,32));if(GL.naturalWidth)hg.drawImage(GL,(Math.floor(T/.9)%16)*72,0,72,72,83,641,130,130)}
- if(mf){const s=mf(T);mzT=s.zoom==null?1:s.zoom;mz+=(mzT-mz)*Math.min(1,dt*7);s.zoom=mz;s.T=T;MOUTH.draw(s);MOUTH.rgba(mi.data);mg.putImageData(mi,0,0)}
  const c=$('fx');if(SP.length||c.width!==c.clientWidth){c.width=c.clientWidth;c.height=c.clientHeight;const g=c.getContext('2d');SP=SP.filter(p=>(p.l-=dt)>0);SP.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;g.fillStyle=p.c;g.fillRect(p.x|0,p.y|0,p.s,p.s)})}}
 requestAnimationFrame(frame);
 function spark(e,n){const a=$('app').getBoundingClientRect(),r=e.getBoundingClientRect();for(let i=0;i<n;i++)SP.push({x:r.left-a.left+Math.random()*r.width,y:r.top-a.top+Math.random()*r.height,vx:(Math.random()-.5)*240,vy:-80-Math.random()*190,l:.5+Math.random()*.7,s:4+(Math.random()*2|0)*2,c:['#ffc72c','#fff','#ffe9a8','#7fd4ff'][i%4]})}
 /* 1つの行に合わせた口の動き。t=その行が始まってからの秒 */
 const P=MOUTH.POSE,loop=(t,n)=>t%n;
 const HOW={
- how1:t=>({p:MOUTH.at([[0,'rest'],[.7,'th'],[5.4,'rest'],[6.1,'th']],t,.55),ring:t>1.2&&t<5.4||t>6.6,zoom:1}),
- how2:t=>t<2.7?{p:MOUTH.at([[0,'th'],[.5,'bite']],t,.16),bite:t>.62?1:0,mark:t>.62?'x':'',zoom:1}:{p:MOUTH.at([[0,'bite'],[.1,'th']],t-2.7,.4),mark:t>3.2?'o':'',air:t>3.4?1:0,zoom:1},
- how3:t=>({p:P.th,voice:t>.9?1:0,zoom:0}),
- how4:t=>({p:P.th,voice:t>.4?1:0,air:Math.min(1,t/1.2),zoom:t<3?0:.55}),
- how5:t=>{const u=loop(t,2.6);return {p:MOUTH.at([[0,'th'],[1,'e'],[1.6,'m'],[2.3,'th']],u,.28),voice:u<2.2?1:0,air:u<1?1:0,zoom:.45}},
- how6:t=>t<4.4?{p:MOUTH.at([[0,'th'],[.5,'z']],t,.4),mark:t>1?'x':'',voice:1,zoom:1}:{p:MOUTH.at([[0,'z'],[.1,'th']],t-4.4,.45),mark:t>5?'o':'',voice:1,air:1,zoom:1}};
+ how1:t=>({p:MOUTH.at([[0,'rest'],[.7,'th']],t,.6),ring:t>1.3?1:0,zoom:1}),
+ how2:t=>t<1.9?{p:MOUTH.at([[0,'th'],[.25,'bite']],t,.18),bite:t>.38?1:0,mark:t>.38?'x':'',zoom:1}:{p:MOUTH.at([[0,'bite'],[.05,'th']],t-1.9,.4),mark:t>2.3?'o':'',air:Math.max(0,Math.min(1,(t-2.6)*2)),zoom:1},
+ how3:t=>({p:P.th,voice:Math.max(0,Math.min(1,(t-.3)*3)),air:Math.max(0,Math.min(1,(t-1.5)*2)),zoom:0})};
+/* 単語が届かなかったとき: 舌が歯の裏に残った形(ザ・ダに聞こえる)と、前歯の間に置いた形を くらべて見せる */
+const FIX=t=>t<1.6?{p:MOUTH.at([[0,'th'],[.2,'z']],t,.3),mark:t>.5?'x':'',voice:1,zoom:1}:{p:MOUTH.at([[0,'z'],[.05,'th']],t-1.6,.4),mark:t>2?'o':'',voice:1,air:Math.max(0,Math.min(1,(t-2)*2)),zoom:1};
 const run=f=>{const s=performance.now();mf=()=>f((performance.now()-s)/1000)};
 const idle=()=>run(t=>{const u=loop(t,3.2);return {p:MOUTH.at([[0,'rest'],[.5,'th'],[2.6,'rest']],u,.4),ring:u>.9&&u<2.5,zoom:.9}});
 /* お手本: 先に舌を置いてから(0.45秒)、声が鳴る。はじめの音の終わりに合わせて舌を引く */
@@ -124,7 +125,7 @@ async function model(w,tag,line){const my=++playing,n=(line?'l_':'w_')+w+'_'+tag
 /* ---- 賢者の言葉 ---- */
 let skip=null;
 async function sage(k,anim){const L=LINES[k];$('win').classList.add('on');$('en').textContent=L[0];$('jp').textContent=L[1];$('sage').classList.add('talk');if(anim)run(anim);lay();
- let done;const p=new Promise(r=>done=r);skip=()=>{hush();done()};play('s_'+k).then(()=>setTimeout(done,anim?500:250));await p;skip=null;$('sage').classList.remove('talk')}
+ let done;const p=new Promise(r=>done=r);skip=()=>{hush();done()};play('s_'+k).then(()=>setTimeout(done,150));await p;skip=null;$('sage').classList.remove('talk')}
 $('win').addEventListener('click',()=>{if(skip)skip()});
 /* ---- 聞き取り ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let noMic=!SR,rec=null,fake=null;
@@ -149,9 +150,10 @@ function ask(t){if(!CUR)return;if(rec){want=t;again()}else if(!skip)model(CUR.w,
 /* ---- 並べ方 ---- */
 function lay(){const H=$('app').clientHeight,m=$('mirror'),w=$('win'),wt=H-(w.classList.contains('on')?w.offsetHeight+12:0),mb=m.offsetTop+m.offsetHeight;
  $('steps').style.top=(mb+10)+'px';const c=$('card');if(c.classList.contains('on')){const room=wt-mb,ch=c.offsetHeight;c.style.top=Math.round(mb+Math.max(4,(room-ch)/2-4))+'px'}
- const s=$('sage'),sc=H/1536,far=s.dataset.at==='far';if(s.dataset.at==='end'){const bt=$('end').querySelector('.bt'),f=wt-(bt?bt.offsetTop+bt.offsetHeight:0)-34;s.style.opacity=f<80?0:1;s.style.transform=`translate(-50%,${-(H-wt+18)}px) scale(${Math.min(1.5,Math.max(.4,f/136))})`}
- else if(far)s.style.transform=`translate(-50%,${-(1536-840)*Math.max(sc,$('app').clientWidth/864)}px) scale(${2*Math.max(sc,$('app').clientWidth/864)})`;
- else{const free=wt-mb-34,k=Math.max(.6,Math.min(1.9,(free-14)/136));s.style.transform=`translate(-50%,${-(H-wt+20)}px) scale(${k})`}}
+ /* 賢者は どの場面でも同じ大きさ。上の札や窓とかぶるときは、同じ大きさのまま 前(下)へ出てくるだけ */
+ const s=$('sage'),K=2*Math.max(H/1536,$('app').clientWidth/864),h=136*K,home=H-(1536-840)*K/2,q=e=>e?e.offsetTop+e.offsetHeight:0,e=$('end').classList.contains('on')?$('end').querySelector('.bt'):null,
+  top=e?q(e)+8:$('three').classList.contains('on')?q($('three'))+6:m.classList.contains('on')?mb+($('steps').classList.contains('on')?30:8):0,foot=Math.min(wt-22,Math.max(home,top+h));
+ if(e)s.style.opacity=foot-h<top-12?0:1;s.style.transform=`translate(-50%,${Math.round(foot-H)}px) scale(${K})`}
 addEventListener('resize',lay);$('mirror').addEventListener('transitionend',lay);
 /* ---- 札 ---- */
 let CUR=null,PICKED=null,WON={};
@@ -165,14 +167,15 @@ async function tryIt(w,line){let ng=0,no=0,n=0;for(;;){const r=await listen(w,li
   if(r.t==='re'){const k=want;want='';if(k==='s'||k==='n')await model(w,k,line);await wait(350);continue}
   if(r.t==='none'){if(++no>2)return false;await sage('none');continue}
   note(w,line,r,++n);$('hd').textContent='きこえた文字： '+r.h;
-  if(r.t==='ok')return true;if(++ng>=2)return false;await wait(500);await sage(line?'sng1':'wng1',line?null:HOW.how4);await model(w,'s',line);await wait(350)}}
+  if(r.t==='ok')return true;if(++ng>=2)return false;await wait(500);await sage(line?'sng1':'wng1',line?null:FIX);await model(w,'s',line);await wait(350)}}
 async function word(w,i){CUR={w:w,line:false};show(w,false);await sage(i?'next':'turn');await model(w,'s');await wait(250);await model(w,'n');await wait(350);
  const a=await tryIt(w,false);if(a){pop('got',26);await wait(500);await sage('wok1')}else await sage('wng2');
- CUR={w:w,line:true};const g=a;show(w,true);if(g)$('card').classList.add('got');await sage('line');await model(w,'s',true);await wait(200);await model(w,'n',true);await wait(350);
+ CUR={w:w,line:true};const g=a;show(w,true);if(g){$('card').classList.add('got');await sage('line')}   /* 単語で届かなかったときは、いまの一言が 文へのさそいを兼ねる */
+ await model(w,'s',true);await wait(200);await model(w,'n',true);await wait(350);
  const b=await tryIt(w,true);if(b){WON[w]=1;show(w,true);pop('gold',60);await wait(700);await sage('sok')}else await sage('sng2');CUR=null}
 /* ---- 流れ ---- */
-async function opening(){const t=$('three');$('sage').dataset.at='far';lay();await wait(500);await sage('open1');t.textContent='';const ds=PICKED.words.map(x=>{const d=el('div');d.append(el('b','',x.w),el('span','',IPA[x.w]));t.append(d);return d});t.classList.add('on');const s=sage('open2');for(const d of ds){await wait(420);d.classList.add('in')}await s;await sage('open3');t.classList.remove('on')}
-async function how(){$('mirror').className='on';$('sage').dataset.at='near';mf=()=>({p:P.rest,zoom:1});lay();setTimeout(lay,600);const K=Object.keys(HOW),st=$('steps');st.textContent='';K.forEach(()=>st.append(el('i')));st.classList.add('on');
+async function opening(){const t=$('three');lay();await wait(400);t.textContent='';const ds=PICKED.words.map(x=>{const d=el('div');d.append(el('b','',x.w),el('span','',IPA[x.w]));t.append(d);return d});t.classList.add('on');const s=sage('open');for(const d of ds){await wait(300);d.classList.add('in')}await s;t.classList.remove('on')}
+async function how(){$('mirror').className='on';mf=()=>({p:P.rest,zoom:1});lay();setTimeout(lay,600);const K=Object.keys(HOW),st=$('steps');st.textContent='';K.forEach(()=>st.append(el('i')));st.classList.add('on');
  for(let i=0;i<K.length;i++){[...st.children].forEach((e,j)=>e.className=j<i?'d':j===i?'n':'');await sage(K[i],HOW[K[i]])}st.classList.remove('on')}
 async function words(){$('app').classList.toggle('nomic',noMic);$('mirror').className='on small';$('sage').style.opacity=0;$('dark').style.opacity=.45;idle();lay();setTimeout(lay,500);for(let i=0;i<PICKED.words.length;i++)await word(PICKED.words[i].w,i);$('card').className=''}
 function list(){const D=el('details'),a=load()||[];D.append(el('summary','','今日の言葉 ぜんぶ'));
@@ -185,7 +188,7 @@ function list(){const D=el('details'),a=load()||[];D.append(el('summary','','今
  const d=el('div','del'),b=el('button','','今日の記録を 消す');b.type='button';let arm=0;b.addEventListener('click',()=>{if(!arm){arm=1;b.className='arm';b.textContent='もう一度おすと 消えます';setTimeout(()=>{if(arm){arm=0;b.className='';b.textContent='今日の記録を 消す'}},4000);return}arm=0;store([]);D.replaceWith(Object.assign(list(),{open:true}));D0()});d.append(b);D.append(d);return D}
 const D0=()=>{const d=$('end').querySelector('details');if(d)d.addEventListener('toggle',lay);lay()};
 async function end(){CUR=null;mf=null;$('mirror').className='';$('card').className='';$('dark').style.opacity=.25;const e=$('end');e.textContent='';e.classList.add('on');e.scrollTop=0;const w=el('div','won');PICKED.words.forEach(x=>{const d=el('div',WON[x.w]?'g':'');d.append(el('b','',x.w),el('span','',IPA[x.w]));w.append(d)});e.append(w,list());
- const b=el('div','bt'),r=el('button','sub','もう一度 はじめから');r.type='button';r.addEventListener('click',()=>location.reload());b.append(r);e.append(b);$('sage').dataset.at='end';D0();await sage('end')}
+ const b=el('div','bt'),r=el('button','sub','もう一度 はじめから');r.type='button';r.addEventListener('click',()=>location.reload());b.append(r);e.append(b);D0();await sage('end')}
 async function begin(from){try{sessionStorage.setItem('sv','1')}catch(e){}
  $('start').style.display='none';let a=load();if(!a||!a.length||from==='go'){a=DAY;store(DAY)}PICKED=PICK.choose(a,{ipa:w=>IPA[w]||'',names:NAMES});
  if(SR&&!noMic)await new Promise(r=>{let d=0;const q=()=>{if(!d){d=1;r()}};try{const x=new SR();x.lang='en-US';x.onaudiostart=()=>{try{x.abort()}catch(e){}q()};x.onerror=e=>{if(/not-allowed|service|audio-capture/.test(e.error))noMic=true;q()};x.onend=q;x.start();setTimeout(q,12000)}catch(e){noMic=true;q()}});   /* マイクの許可は、場面が始まる前に1回だけ聞く */

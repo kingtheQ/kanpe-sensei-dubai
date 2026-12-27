@@ -36,8 +36,8 @@ def save(name, x, kb=48):
 T = json.load(open(os.path.join(OUT, 'times.json'))) if ONLY else {}   # 3つめに words と書くと、お手本だけ作り直す
 for k, (en, _) in json.load(open(os.path.join(HERE, '..', 'lines.json'), encoding='utf-8')).items():
     if ONLY: break
-    ps = [say(ph(q.strip(), 'b'), 'bm_george', .84) for q in re.findall(r'[^.!?]+[.!?]', en)]
-    x = np.concatenate(sum([[p, np.zeros(int(.30 * R))] for p in ps], [])); T['s_' + k] = [save('s_' + k, hall(x, .26, 1.0))]
+    assert len(re.findall(r'[.!?]', en)) == 1 and en[-1] in '.!?', '1つの行は1つの文にする: ' + en   # キングの実機の声(2026-12-27): 文を区切らず、1回で言い切る
+    a = say(ph(en, 'b'), 'bm_george', .95); T['s_' + k] = [save('s_' + k, hall(a, .22, .5)), round(len(a) / R, 2)]
 def onset(a):   # はじめの音の終わり: 音の大きさ(10ミリ秒ごと)が、最大の55%を こえる所
     n = 240; e = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, n)]); return round(float(np.argmax(e > .55 * e.max()) * n / R), 2)
 for w, p, s, sp in (('them', 'ðˈɛm.', 'Tell them.', 'tˈɛl ðˌɛm.'), ('there', 'ðˈɛɹ.', "It's over there.", 'ɪts ˈOvɚ ðˈɛɹ.'), ('then', 'ðˈɛn.', 'See you then.', 'sˈi ju ðˈɛn.')):
