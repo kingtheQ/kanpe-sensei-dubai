@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     @go('title')
     def f():
         ctx, p = mk(br, '/world/', qs='', hook=False)
-        for i in range(5): p.wait_for_timeout(1500); shot(p, '01-title-%d' % i)
+        for i in range(7): p.wait_for_timeout(1100); shot(p, '01-title-%d' % i)
         ctx.close()
     for n, c, v in (('02-rome', 'rome', 'rom_x_trevi_coin'), ('04-honolulu', 'honolulu', 'hnl_x_sunset'), ('05-lisbon', 'lisbon', 'lis_x_tram_ride')):
         @go(n)
@@ -64,16 +64,17 @@ with sync_playwright() as pw:
                 p.evaluate(GO); p.wait_for_timeout(150)
                 if p.evaluate(PH) == 'npc': break
             p.wait_for_timeout(2500); p.evaluate("()=>{window.__dur=60}")
-            for _ in range(80):
-                p.wait_for_timeout(150)
-                if p.evaluate(PH) in ('opts', 'pick', 'listen'): break
-            p.wait_for_timeout(1500); print(v, p.evaluate(PH), p.evaluate("()=>__errs")); shot(p, n); ctx.close()
+            for _ in range(200):
+                p.wait_for_timeout(50)
+                if p.evaluate("()=>[].some.call(document.querySelectorAll('#panel *'),function(e){return e.children.length==0&&e.offsetParent&&/^(Sure\\. Stand by|Wow\\. The whole sky|Yes\\. It is so old,)$/.test(e.textContent.trim())})"): break
+            for i in range(4): shot(p, n + '-%d' % i); p.wait_for_timeout(250)
+            print(v, p.evaluate(PH), p.evaluate("()=>__errs")); shot(p, n); ctx.close()
     @go('map')
     def f():
         ctx, p = mk(br, '/tour/athens/'); p.touchscreen.tap(5, 5); p.wait_for_timeout(1500); shot(p, '03-map'); ctx.close()
     @go('sage')
     def f():
-        for ms in (2300, 2900, 3500):
+        for ms in (2300,):
             ctx, p = mk(br, '/tour/', qs=''); p.reload(wait_until='domcontentloaded'); p.wait_for_timeout(ms); print(ms, p.evaluate("()=>document.getElementById('msg').textContent")); shot(p, '06-sage-%d' % ms); ctx.close()
     @go('chat')
     def f():
@@ -84,7 +85,7 @@ with sync_playwright() as pw:
     def f():
         ctx, p = mk(br, '/tour/honolulu/'); p.evaluate(RM); p.evaluate("()=>SEA1223.open(function(){})"); p.wait_for_timeout(1500)
         p.evaluate("()=>{var s=SEA1223.state(),o=s.opts;if(SEA1223.choose&&o&&o[0])SEA1223.choose(o[0].k||o[0])}")
-        for i in range(3): p.wait_for_timeout(1300); p.evaluate("()=>SEA1223.tap&&SEA1223.tap()"); p.wait_for_timeout(300); shot(p, '08-sea-%d' % (i + 1))
+        for i in range(14): p.wait_for_timeout(300); (i % 4 == 3) and p.evaluate("()=>SEA1223.tap&&SEA1223.tap()"); shot(p, '08-sea-%02d' % (i + 1))
         ctx.close()
     br.close()
 print('件 OK')
