@@ -79,7 +79,8 @@ def node(qs):
     r = subprocess.run(['node', '-e', NODE, os.path.join(ROOT, 'tour-src/phocard.js'), PCD_JSON], input=json.dumps(qs), capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[:400]
     return json.loads(r.stdout)
-TRIG = {'ill': 'pill', 'thr': 'thrill', 'a': 'bag', 'e': 'pen', 'i': 'sit', 'o': 'dog', 'u': 'bus', 'ae': 'cake', 'ie': 'time', 'oe': 'home', 'ee': 'tree', 'ea': 'seat',
+# 2026-12-27: ee·i のカードに seat・sit が入ったので、ea・i のカードを呼ぶ語を meal・milk に替えた(ペアのカードが先、の決まりは同じ)
+TRIG = {'ill': 'pill', 'thr': 'thrill', 'a': 'bag', 'e': 'pen', 'i': 'milk', 'o': 'dog', 'u': 'bus', 'ae': 'cake', 'ie': 'time', 'oe': 'home', 'ee': 'tree', 'ea': 'meal',
         'oo1': 'moon', 'oo2': 'good', 'ou': 'house', 'oa': 'coat', 'ay': 'train', 'oy': 'boy', 'ar': 'car', 'er': 'girl', 'or': 'corn', 'air': 'airport',
         'th1': 'thank', 'th2': 'this', 'sh': 'shoes', 'ch': 'lunch', 'tch': 'watch', 'ph': 'photo', 'wh': 'where', 'ck': 'ticket', 'ng': 'king', 'nk': 'drink',
         'qu': 'quiet', 'ight': 'night', 'all': 'call', 'old': 'cold', 'v': 'visa', 'aw': 'draw', 'kn': 'know',
@@ -91,8 +92,8 @@ for c, r in zip(cards, res):
     table.append('%2d %-10s 失敗した語「%s」→ %s %s' % (c['n'], c['id'], TRIG[c['id']], r and r['card'], '○' if ok else '×'))
 print('\n'.join(table))
 chk('2a 音→カード: 43枚すべてに、そのカードが選ばれる失敗した語がある(#1・#2 を含む。表のとおり)', okall)
-chk('2b 優先順位: ペア(three→th·s・beach→ee·i・rice→r·l)>個別の音(cheese→ch・phone→ph)>母音(seat→ea・moon→oo)・#1・#2 は、その語そのものが失敗したときだけ(pill→ill・throw→thr)・ふつうの語では母音のカードが勝つ(will→i)',
-    [x and x['card'] for x in node([dict(k='from', list=[dict(t=w, h='')]) for w in ['three', 'beach', 'rice', 'cheese', 'phone', 'seat', 'moon', 'pill', 'throw', 'will']])] == ['pair-th', 'pair-ee', 'pair-rl', 'ch', 'ph', 'ea', 'oo1', 'ill', 'thr', 'i'])
+chk('2b 優先順位: ペア(three→th·s・reach→ee·i・seat→ee·i・rice→r·l)>個別の音(cheese→ch・beach→ch・phone→ph)>母音(meal→ea・moon→oo)・#1・#2 は、その語そのものが失敗したときだけ(pill→ill・throw→thr)・ふつうの語では母音のカードが勝つ(will→i)',
+    [x and x['card'] for x in node([dict(k='from', list=[dict(t=w, h='')]) for w in ['three', 'reach', 'seat', 'sit', 'rice', 'cheese', 'beach', 'phone', 'meal', 'moon', 'pill', 'throw', 'will']])] == ['pair-th', 'pair-ee', 'pair-ee', 'pair-ee', 'pair-rl', 'ch', 'ch', 'ph', 'ea', 'oo1', 'ill', 'thr', 'i'])
 pr = node([dict(k='from', list=[dict(t=a, h=b)]) for a, b in [('right', 'light'), ('light', 'right'), ('room', 'loom'), ('sheep', 'ship'), ('seat', 'sit'), ('three', 'free'), ('think', 'sink'), ('bed', 'bad'), ('pen', 'pan'), ('hotel', 'hotel')]])
 chk('2c 聞こえた語とのペアの入れ替わり(r↔l・ee↔i・th↔s/f・a/u/e どうし)でペアのカードが選ばれる。同じ語が聞こえた(入れ替わりなし)ときは選ばれない', [x['card'] for x in pr] == ['pair-rl', 'pair-rl', 'pair-rl', 'pair-ee', 'pair-ee', 'pair-th', 'pair-th', 'pair-vowel', 'pair-vowel', 'e'], [x['card'] for x in pr])
 gp = node([dict(k='pick', groups=[[dict(t='zzz', h='')], [dict(t='visa', h='')], [dict(t='bag', h='')]]), dict(k='pick', groups=[[dict(t='zzz', h='')]], used=[]), dict(k='pick', groups=[[dict(t='zzz', h='')]], used=['ill', 'thr', 'a']),

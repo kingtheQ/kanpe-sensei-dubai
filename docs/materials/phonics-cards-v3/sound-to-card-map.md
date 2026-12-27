@@ -54,7 +54,7 @@
 | 38 | aw·au（card-aw-v3.png） | aw·au | /ɔː/ | sauce / draw / saw / paw / orange / august | 「オー」の長い音。sauce, orange の頭の or（＝/ɔː/）もここ |
 | 39 | kn·wr（card-kn-v3.png） | kn·wr | /n/・/r/ | knife / knee / know / write / wrist / wrap | 読まない k・w を読んでしまう。know, write 系 |
 | 40 | r·l（card-pair-rl-v3.png） | r·l 対 | /r/・/l/ | rice / lice / right / light / road / load | R と L の言い分け全般。rice/lice, right/light の取り違え |
-| 41 | ee·i（card-pair-ee-v3.png） | ee·i 対 | /iː/・/ɪ/ | beach / bitch / sheet / shit / sheep / ship | 長い「イー」と短い「イ」の言い分け。beach, sheet, sheep/ship 系（ヤバい系含む） |
+| 41 | ee·i（card-pair-ee-v3.png） | ee·i 対 | /iː/・/ɪ/ | reach / rich / seat / sit / sheep / ship | 長い「イー」と短い「イ」の言い分け。reach/rich, seat/sit, sheep/ship 系 |
 | 42 | th·s（card-pair-th-v3.png） | th·s 対 | /θ/・/s/ | three / free / think / sink / sing / thing | th と s の言い分け。three/free, think/sink 系 |
 | 43 | a·u·e（card-pair-vowel-v3.png） | a·u·e 対 | /æ/・/ʌ/・/e/ | cat / cut / bed / bad / hat / heart | 短母音3つの言い分け。cat/cut, bed/bad 系 ※最小対ドリル専用のため紛れ込ませ語は入れていない |
 
