@@ -3,7 +3,7 @@
  - 声: Kokoro v1.0(Apache-2.0。k2-fsa/sherpa-onnx の GitHub リリース kokoro-multi-lang-v1_0)。音の記号(IPA)を手で書き、母音の頭を拍に合わせる。
  - 曲・太鼓・ベース・木琴・弦: この中で計算して作る(外の音源・既存の曲は使わない)。高いシャカシャカした音は入れない。手拍子だけゲームの clap.mp3。
  - 声と曲を1本にまとめるので、スマホが違っても、声と拍はずれない。"""
-import sys, os, json, subprocess, tempfile, functools
+import sys, os, json, subprocess, tempfile, functools, hashlib
 import numpy as np, onnxruntime as ort
 D, CLAP, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 R = 48000; rng = np.random.default_rng(7)
@@ -11,15 +11,18 @@ TOK = {}
 for l in open(os.path.join(D, 'tokens.txt'), encoding='utf-8'):
     k = l.rstrip('\n').rsplit(' ', 1); TOK[k[0] if k[0] else ' '] = int(k[1])
 VO = np.fromfile(os.path.join(D, 'voices.bin'), dtype=np.float32).reshape(54, 510, 1, 256)
-NAME = 'af_alloy,af_aoede,af_bella,af_heart,af_jessica,af_kore,af_nicole,af_nova,af_river,af_sarah,af_sky,am_adam,am_echo,am_eric,am_fenrir,am_liam,am_michael,am_onyx,am_puck'.split(',')
-S = ort.InferenceSession(os.path.join(D, 'model.onnx'))
-VOW = set('æɛɑɔəɚɜɪiuʊʌAIOWYᵊᵻ')
+NAME = 'af_alloy,af_aoede,af_bella,af_heart,af_jessica,af_kore,af_nicole,af_nova,af_river,af_sarah,af_sky,am_adam,am_echo,am_eric,am_fenrir,am_liam,am_michael,am_onyx,am_puck,am_santa,bf_alice,bf_emma,bf_isabella,bf_lily,bm_daniel,bm_fable,bm_george,bm_lewis'.split(',')
+SO = ort.SessionOptions(); SO.intra_op_num_threads = int(os.environ.get('OMP_NUM_THREADS') or 0); S = ort.InferenceSession(os.path.join(D, 'model.onnx'), SO)
+VOW = set('æɛɑɔəɚɜɪiuʊʌAIOWYᵊᵻɐ')
 
 # ---------- 声 ----------
 @functools.lru_cache(None)
 def raw(ph, voice, speed):
     ids = [TOK[c] for c in ph]
-    a, d = S.run(None, {'tokens': np.array([[0] + ids + [0]], np.int64), 'style': VO[NAME.index(voice)][len(ids)], 'speed': np.array([speed], np.float32)})[:2]
+    kf = os.environ.get('RAW_CACHE') and os.path.join(os.environ['RAW_CACHE'], hashlib.sha1(repr((ph, voice, speed)).encode()).hexdigest() + '.npz')   # 同じ声は作り直さない(作り手の手元だけ)
+    if kf and os.path.exists(kf): z = np.load(kf); a, d = z['a'], z['d']
+    else: a, d = S.run(None, {'tokens': np.array([[0] + ids + [0]], np.int64), 'style': VO[NAME.index(voice)][len(ids)], 'speed': np.array([speed], np.float32)})[:2]
+    if kf and not os.path.exists(kf): np.savez(kf + str(os.getpid()) + '.npz', a=a, d=d); os.replace(kf + str(os.getpid()) + '.npz', kf)
     a, d = a.reshape(-1).astype(np.float64), np.asarray(d).reshape(-1); st = np.maximum(0, (np.cumsum(d) - d - 3) * 600 / 24000.)   # 実際の音は、表の長さより3こま(75ミリ秒)早い(波形と比べて確かめた)
     return a, [(c, st[i + 1]) for i, c in enumerate(ph)], st[-1]
 def rs(x, k):   # k倍速で読む(高さも k 倍)
@@ -50,17 +53,21 @@ def phrase(ph, voice, beats, spb, pitch=1.0, speed=1.0, tail=.34, most=1.8):
         G = (nb - b) * spb; Lv, Lr = v1 - v0, n0 - v1; at = lead + (b - b0) * spb
         if G >= Lv + Lr:
             k = min(most, (G - Lr) / Lv); e1 = at + Lv * k; left = G - Lr - Lv * k; src += [v1]; dst += [e1]
-            if left > .004: src += [nw - 1e-4, nw]; dst += [e1 + nw - v1, e1 + nw - v1 + left]; mute.append((e1 + nw - v1, e1 + nw - v1 + left))
+            if phrase.loose and left > .004:   # 間の弱い言葉も、すこしのばす(1.5倍まで)。残りだけ無音
+                k2 = min(1.5, (nw - v1 + left) / max(.02, nw - v1)); left2 = left - (nw - v1) * (k2 - 1); q = e1 + (nw - v1) * k2; src += [nw - 1e-4, nw]; dst += [q, q + max(left2, 1e-4)]
+                if left2 > .004: mute.append((q, q + left2))
+            elif left > .004: src += [nw - 1e-4, nw]; dst += [e1 + nw - v1, e1 + nw - v1 + left]; mute.append((e1 + nw - v1, e1 + nw - v1 + left))
             worst.append((round(k, 2), ph, voice))
         else: worst.append((round(G / (Lv + Lr), 2), ph, voice))
         src += [n0]; dst += [at + G]
-    src.append(src[-1] + 9); dst.append(dst[-1] + 9); total = min(dst[-2] + tail + .05, dst[-2] + end - anc[-1][0] + .06); y = wsola(a, sr, src, dst, total); g = np.ones(len(y)); f = int(.012 * sr)
+    src.append(src[-1] + 9); dst.append(dst[-1] + 9); phrase.vow = [float(np.interp(x, src, dst)) for w in words for c, x, _ in w if c in VOW]; total = min(dst[-2] + tail + .05, dst[-2] + end - anc[-1][0] + .06); y = wsola(a, sr, src, dst, total); g = np.ones(len(y)); f = int(.012 * sr)
     for m0, m1 in mute:
         i, j = int(m0 * sr), min(len(y), int(m1 * sr))
         if j - i > 2 * f: g[i:i + f] = np.linspace(1, 0, f); g[i + f:j - f] = 0; g[j - f:j] = np.linspace(0, 1, f)
     y *= g; f = int(.05 * sr); y[-f:] *= np.linspace(1, 0, f); y /= max(1e-6, np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2))) / .13
     n = len(y) * 2; Y = np.fft.rfft(y); Z = np.zeros(n // 2 + 1, complex); Z[:len(Y)] = Y; return np.fft.irfft(Z, n) * 2, lead, b0
 
+phrase.loose = False   # 都市の曲だけ True(tour_kit.py)
 # ---------- 楽器 ----------
 def env(n, d): return np.exp(-np.arange(n) / R / d)
 def tone(f0, f1, d, n=.3, k=.03):
@@ -95,15 +102,15 @@ def vocoder(v, notes, n):
     y = y[:n]; r = np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2)); return y / r * .13
 
 class Song:
-    def __init__(s, bars):   # bars=[1拍の秒]×小節
-        s.sp = bars; s.o = 0; s.st = [.25]   # o=小節の番号のずらし(つなげた形で、歌を後ろに置く)
-        for b in bars: s.st.append(s.st[-1] + 4 * b)
+    def __init__(s, bars, m=4):   # bars=[1拍の秒]×小節 m=1小節の拍の数
+        s.sp = bars; s.m = m; s.o = 0; s.st = [.25]   # o=小節の番号のずらし(つなげた形で、歌を後ろに置く)
+        for b in bars: s.st.append(s.st[-1] + m * b)
         s.n = int((s.st[-1] + 1.6) * R); s.mu = np.zeros(s.n); s.vo = np.zeros(s.n); s.lines = []; s.beats = []; s.sec = []; s.cd = []; s.ev = []   # cd=画面のカード(行の組) ev=場面の動き
     def b1(s, bar): return s.sp[bar + s.o]   # その小節の1拍の秒
     def t(s, bar, b=0.):
         bar += s.o
-        while b < 0 and bar > 0: bar -= 1; b = 4 + b * s.sp[bar + 1] / s.sp[bar]
-        while b >= 4 and bar < len(s.sp) - 1: bar += 1; b -= 4
+        while b < 0 and bar > 0: bar -= 1; b = s.m + b * s.sp[bar + 1] / s.sp[bar]
+        while b >= s.m and bar < len(s.sp) - 1: bar += 1; b -= s.m
         return s.st[bar] + b * s.sp[bar]
     def add(s, x, at, g=1., v=0):
         i = int(at * R); x = x[max(0, -i):]; i = max(0, i); k = min(len(x), s.n - i); (s.vo if v else s.mu)[i:i + k] += x[:k] * g
@@ -328,10 +335,12 @@ def market():   # つながる音(can I・is it・got it・love it)。3-3-2 の�
         s.card(*q, pill=1)
     s.add(clap, s.t(31)); s.add(kick, s.t(31)); s.add(bass(47, 1.4), s.t(31)); s.add(ep((59, 63, 66, 71), 1.2, 1.4), s.t(31)); crowd(s, 31, 0, 'jˈæ!', [0], .55, .5); s.say(31, 0, 'jˈæ!', beats=[0], tail=.5, **LU); return s
 
-os.makedirs(OUT, exist_ok=True); JS = os.path.join(OUT, '..', 'groove-data.js'); data = {}; ALL = (('mix', mix), ('safari', safari), ('market', market), ('nonstop', nonstop), ('talk', talk), ('song', song)); only = sys.argv[4:]   # 型の名前を足すと、その型だけ作り直す
-if only: data = json.loads(open(JS, encoding='utf-8').read().split('GROOVE_DATA=')[1].rstrip().rstrip(';'))
-for k, f in ALL:
-    if not only or k in only: x = f(); data[k] = x.save(k, '48k' if k in ('safari', 'market') else '80k'); data[k].update({'cut': x.cut} if k == 'mix' else {})   # cut=歌が始まる行の番号
-data = {k: data[k] for k, _ in ALL}
-open(JS, 'w', encoding='utf-8').write('/* tools/make_groove.py が作る時刻表(手で直さない)。w=だれの番(L=ルル K=キング A=みんな) a・z=始まりと終わり s=[字, 1=強い 0=弱い, 時刻] beats=[時刻, 1=手 0=ひざ] */\nvar GROOVE_DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
-worst.sort(); print('伸び縮み 最小', worst[:4], '最大', worst[-6:])
+def main():
+    os.makedirs(OUT, exist_ok=True); JS = os.path.join(OUT, '..', 'groove-data.js'); data = {}; ALL = (('mix', mix), ('safari', safari), ('market', market), ('nonstop', nonstop), ('talk', talk), ('song', song)); only = sys.argv[4:]   # 型の名前を足すと、その型だけ作り直す
+    if only: data = json.loads(open(JS, encoding='utf-8').read().split('GROOVE_DATA=')[1].rstrip().rstrip(';'))
+    for k, f in ALL:
+        if not only or k in only: x = f(); data[k] = x.save(k, '48k' if k in ('safari', 'market') else '80k'); data[k].update({'cut': x.cut} if k == 'mix' else {})   # cut=歌が始まる行の番号
+    data = {k: data[k] for k, _ in ALL}
+    open(JS, 'w', encoding='utf-8').write('/* tools/make_groove.py が作る時刻表(手で直さない)。w=だれの番(L=ルル K=キング A=みんな) a・z=始まりと終わり s=[字, 1=強い 0=弱い, 時刻] beats=[時刻, 1=手 0=ひざ] */\nvar GROOVE_DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    worst.sort(); print('伸び縮み 最小', worst[:4], '最大', worst[-6:])
+if __name__ == '__main__': main()
