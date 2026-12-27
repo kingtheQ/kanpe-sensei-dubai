@@ -58,6 +58,7 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   var G={x:0,y:0,r:10,yaw:138*RAD,pit:8*RAD,wy:0,wp:0},L={},drag=null,pg=null,ease=null;
   var st=new Uint8Array(N+1);   /* 0=ふつうの陸 1=穴 2=はまった */
   var RO=map.routes,route0=0,order=[],Z=1,pin=null,lastTap=null,sel=0,menu=null,seg=0,labels=[],pc=null,parts=[],rings=[],wave=null,flash={i:0,t:9},name=null,night=0,sinceFind=0,hintT=0,touched={spin:0,grab:0},idle=0,tick=0,tickT=0,shake=0,nextAt=0,btn=null,done=[],prevW=0,seedN=1;
+  var fl=null,arrived=0,flyAt=0,glow=[],sunAt=-1e9;   /* 飛行機: fl=いま飛んでいる区間 arrived=着いた区間の数 */
   self.T=T;self.muted=false;
   function rnd(){seedN=(seedN*16807)%2147483647;return seedN/2147483647}
   P.forEach(function(p,i){p.i=i+1;p.col=5});var JP=1;
@@ -78,7 +79,8 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   function wrap(a){a=(a+Math.PI)%TAU;return (a<0?a+TAU:a)-Math.PI}
   function sun(d){var n=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,1))/864e5+1,h=d.getUTCHours()+d.getUTCMinutes()/60,B=TAU*(n-81)/365.25;
     var eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);return {lon:-15*(h-12+eot/60),lat:-23.44*Math.cos(TAU*(n+10)/365.25)}}
-  self.sun=sun;
+  self.sun=sun;self._sun=sun(new Date());
+  var LV=map.lights.map(function(q){var f=q[1]*RAD,g=q[0]*RAD;return [Math.cos(f)*Math.sin(g),Math.sin(f),Math.cos(f)*Math.cos(g)]});
 
   /* ---- 描く ---- */
   function dot(x,y,c){x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<H)buf[y*W+x]=c}
@@ -97,7 +99,7 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   function sphere(){
     var R=G.r,cx=G.x,cy=G.y,x0=Math.max(0,Math.ceil(cx-R)),x1=Math.min(W-1,Math.floor(cx+R)),y0=Math.max(0,Math.ceil(cy-R)),y1=Math.min(H-1,Math.floor(cy+R)),bw=x1-x0+1;
     if(ids.length<W*H){ids=new Uint8Array(W*H);ED=new Int32Array(W*H)}var en=0,cp=Math.PI,hp=cp/2;
-    var s0=Math.sin(G.pit),c0=Math.cos(G.pit),hi=R>150,mw=hi?MW:lw,mh=hi?MH:lh,TC=hi?tc:tc1,TP=hi?tp:tp1,ku=mw/TAU,kv=mh/Math.PI,yaw=G.yaw+Math.PI,wv=wave,wa=2,wb=2,nv=night*Math.max(0,Math.min(1,1-(R/L.r-1.25)/.55)),nt=nv>0?proj(self._sun.lon,self._sun.lat):null,nk=nv*1.25-.25;self.dark=nv;   /* 拡大して見るときは、名前と地図が見やすいように昼の明るさにする */
+    var s0=Math.sin(G.pit),c0=Math.cos(G.pit),hi=R>150,mw=hi?MW:lw,mh=hi?MH:lh,TC=hi?tc:tc1,TP=hi?tp:tp1,ku=mw/TAU,kv=mh/Math.PI,yaw=G.yaw+Math.PI,wv=wave,wa=2,wb=2,nv=1,nt=proj(self._sun.lon,self._sun.lat),nk=1;self.dark=1;   /* 昼と夜は、いつも今の時刻(キング 2026-12-27)。拡大しても同じ */
     if(wv){var w=proj(wv.p.lon,wv.p.lat);var wk=L.r/R;wa=Math.cos(Math.min(Math.PI,(wv.a+.05)*wk));wb=Math.cos(Math.max(0,(wv.a-.13)*wk))}
     var pulse=.5+.5*Math.sin(now*3.2);
     for(var j=y0;j<=y1;j++){var yv=(cy-j)/R,o=j*W,q0=1-yv*yv;if(q0<=0){continue}
@@ -149,8 +151,8 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   function paint(k){   /* 近くの国と色がかさならないように選ぶ */
     var p=P[k-1],use=[0,0,0,0,0];order.forEach(function(q,n){if(q===k||P[q-1].col>4)return;var o=P[q-1],a=Math.sin(p.lat*RAD)*Math.sin(o.lat*RAD)+Math.cos(p.lat*RAD)*Math.cos(o.lat*RAD)*Math.cos((p.lon-o.lon)*RAD),d=Math.acos(Math.max(-1,Math.min(1,a)))/RAD;use[o.col]+=d<p.r+o.r+7?20:d<45?2:.5});
     var b=0;for(var c=1;c<5;c++)if(use[c]<use[b])b=c;return b}
-  function start(r){route0=r%RO.length;done=[];for(var z=1;z<=N;z++){st[z]=0;P[z-1].col=9}order=RO[route0].o.slice();st[JP]=2;P[JP-1].col=5;order.forEach(function(k){P[k-1].col=paint(k);st[k]=1});night=0;btn=null;menu=null;name=null;seg=0;mode='play';mt=0;nextAt=now+.7;pc=null}
-  function openMenu(){mode='menu';mt=0;btn=null;name=null;night=0;done=[];order=[];for(var z=1;z<=N;z++)st[z]=0;Z=1;menu={t:0,go:0};sel=0}
+  function start(r){route0=r%RO.length;done=[];for(var z=1;z<=N;z++){st[z]=0;P[z-1].col=9}order=RO[route0].o.slice();st[JP]=2;P[JP-1].col=5;order.forEach(function(k){P[k-1].col=paint(k);st[k]=1});night=0;fl=null;arrived=0;glow=[];btn=null;menu=null;name=null;seg=0;mode='play';mt=0;nextAt=now+.7;pc=null}
+  function openMenu(){fl=null;arrived=0;glow=[];mode='menu';mt=0;btn=null;name=null;night=0;done=[];order=[];for(var z=1;z<=N;z++)st[z]=0;Z=1;menu={t:0,go:0};sel=0}
   function rise(){var i=order.filter(function(k){return st[k]===1})[0];if(!i)return;pc={i:i,st:'rise',t:0,x:L.x,y:H+40,s:trayR(i),near:0,dw:0};sinceFind=0;hintT=0;sound('rise')}
   function zoomOf(i){return Math.max(1,Math.min(T.zoom*(P[i-1].r<1?1.6:1),9.5/P[i-1].r))}   /* 小さい国は、ピースを持って近づくと顔を寄せる */
   function trayR(i){var p=P[i-1];return L.pr*(p.sr>p.r+9?1.25:p.sr<3?.62:p.sr<6?.85:1)/Math.sin(p.sr*RAD)}
@@ -162,26 +164,46 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   function snap(){var i=pc.i,p=P[i-1],n=order.filter(function(k){return st[k]===2}).length;st[i]=2;done.push(i);pc=null;flash={i:i,t:0};wave={p:p,a:0};shake=.16;
     var c=proj(p.lon,p.lat);burst(c.x,c.y,26,[0xfff2b0,PC[p.col][0],0xffffff],95/S,.75);rings.push({x:c.x,y:c.y,t:0,c:0xfff2b0,r:p.r*RAD*G.r});
     seg=now;sound('snap',n);sound('say',p.a);buzz(18);name={s:p.n,i:i,t:-.10,col:PC[p.col][0]};self.snaps=(self.snaps||0)+1;
-    if(n===order.length-1){mode='end';mt=0}else nextAt=now+1.7}
+    flyAt=now+.35;if(n===order.length-1){mode='end';mt=0}else nextAt=flyAt+PRE+flightTime(arrived)+.25}
+  var PRE=.45;   /* 飛ぶ前に、出発の都市へ顔を向ける秒 */
+  function stops(){var a=[P[JP-1].c].concat(done.map(function(k){return P[k-1].c}));if(mode==='end')a.push(P[JP-1].c);return a}
+  function arc(a,b){var u=vec(a),v=vec(b);return {u:u,v:v,w:Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2])))}}
+  function along(c,t){var sw=Math.sin(c.w)||1e-6,p=Math.sin((1-t)*c.w)/sw,q=Math.sin(t*c.w)/sw,u=c.u,v=c.v,x=u[0]*p+v[0]*q,y=u[1]*p+v[1]*q,z=u[2]*p+v[2]*q;
+    return {lon:Math.atan2(x,z)/RAD,lat:Math.asin(Math.max(-1,Math.min(1,y)))/RAD,k:1+(.05+.22*c.w/Math.PI)*Math.sin(t*Math.PI)}}
+  function flightTime(n){var a=stops();if(!a[n+1])a.push(P[order[n]-1].c);return .9+.9*Math.min(1,arc(a[n],a[n+1]).w/2)}
+  function ease3(u){return u*u*(3-2*u)}
+  function fprog(){return fl?ease3(Math.max(0,Math.min(1,(fl.t-PRE)/fl.d))):0}
+  function fly2(dt){
+    var a=stops();
+    if(!fl){if(arrived<a.length-1&&now>=flyAt){var c=arc(a[arrived],a[arrived+1]);fl={t:0,d:.9+.9*Math.min(1,c.w/2),c:c,free:!!(drag||pin)}}return}
+    fl.t+=dt;
+    if(!fl.free&&!drag&&!pin){var g=along(fl.c,fprog()),r=1-Math.exp(-dt*(fl.t<PRE?7:9));ease=null;G.wy=G.wp=0;
+      G.yaw=wrap(G.yaw+wrap(g.lon*RAD-G.yaw)*r);G.pit+=(Math.max(-50,Math.min(55,g.lat))*RAD-G.pit)*r}
+    if(fl.t>=PRE+fl.d){var to=a[arrived+1],h=proj(to[0],to[1]);arrived++;fl=null;flyAt=now+.5;glow.push({c:to,t:0});
+      if(h.z>.05){rings.push({x:h.x,y:h.y,t:0,c:0xffe08a,r:3});burst(h.x,h.y,14,[0xfff2b0,0xffc65a,0xffffff],60/S,.6)}}
+  }
   self.again=function(){openMenu()};self.pick=function(i){if(mode==='menu'&&!menu.go){sel=i;menu.go=.32;sound('grab')}};
 
   self.step=function(dt){
     now+=dt;mt+=dt;idle+=dt;var i;
+    if(now-sunAt>1){sunAt=now;self._sun=sun(self.date?self.date():new Date())}
     if(mode==='grow'){var g=Math.min(1,mt/.95),e=1-Math.pow(1-g,3),b=g<1?Math.sin(g*Math.PI)*.06:0;G.x=L.ix+(L.x-L.ix)*e;G.y=L.iy+(L.y-L.iy)*e;G.r=L.ir+(L.r-L.ir)*(e+b);if(g>=1){G.x=L.x;G.y=L.y;G.r=L.r;openMenu()}}
     if(mode==='menu'){menu.t+=dt;if(menu.go>0){menu.go-=dt;if(menu.go<=0)start(sel)}}
     if(mode==='intro'){G.x=L.ix;G.y=L.iy+Math.sin(now*2.1)*3;G.wy=-.7}
     /* 回る */
     if((mode==='play'||mode==='end'||mode==='menu')&&!pin){var zt=L.r*Z,hz=null;if(pc&&pc.st==='drag'){var hp0=proj(P[pc.i-1].lon,P[pc.i-1].lat);if(hp0.z>.3&&Math.hypot(hp0.x-pc.fx,hp0.y-pc.fy)*S<T.close*(G.r>L.r*Z*1.05?1.7:1)){zt=Math.max(zt,L.r*zoomOf(pc.i));hz=hp0}}
       else if(pc&&pc.st==='fly'||flash.i&&flash.t<1.2)zt=Math.max(zt,L.r*zoomOf(pc&&pc.st==='fly'?pc.i:flash.i));
+      if(fl&&!fl.free)zt=L.r*Math.max(1,Math.min(2.4,.42/fl.c.w));   /* 近い都市の間は寄って、弧が見えるように */
       if(Math.abs(zt-G.r)>.05){if(pc&&pc.st==='drag'&&!hz&&hp0&&hp0.z>.3)hz=hp0;G.r+=(zt-G.r)*(1-Math.exp(-dt*(zt>G.r?8:4.5)));if(hz&&!drag)pinTo([P[pc.i-1].lon,P[pc.i-1].lat],hz.x,hz.y);else if(self.zp&&!ease&&!drag){pinTo(self.zp.g,self.zp.x,self.zp.y)}}else{G.r=zt;self.zp=null}}
     if(ease){ease.t+=dt;var q=Math.min(1,ease.t/ease.d),qe=ease.out?1-Math.pow(1-q,3):q*q*(3-2*q);G.yaw=ease.y0+ease.dy*qe;G.pit=ease.p0+ease.dp*qe;if(q>=1)ease=null}
     else if(!drag&&!pin){
-      if((mode==='menu'||mode==='end'&&mt>2.6&&idle>4&&Z<1.05)&&Math.abs(G.wy)<.2){G.wy+=(-.17-G.wy)*Math.min(1,dt*1.5);G.pit+=(14*RAD-G.pit)*Math.min(1,dt*.6)}
+      if(!fl&&(mode==='menu'||mode==='end'&&night>0&&mt>2.6&&idle>4&&Z<1.05)&&Math.abs(G.wy)<.2){G.wy+=(-.17-G.wy)*Math.min(1,dt*1.5);G.pit+=(14*RAD-G.pit)*Math.min(1,dt*.6)}
       else if(mode!=='intro'){var f=Math.exp(-dt/T.tau),w=Math.hypot(G.wy,G.wp);if(w>0){var w2=Math.max(0,w*f-T.stop*dt);G.wy*=w2/w;G.wp*=w2/w}}
       G.yaw+=G.wy*dt;G.pit+=G.wp*dt;var lim=T.pitch*RAD;if(Math.abs(G.pit)>lim){var to=lim*Math.sign(G.pit);G.wp*=Math.exp(-dt*14);G.pit+=(to-G.pit)*(1-Math.exp(-dt*11))}
     }
     G.yaw=wrap(G.yaw);
     var tk=Math.floor((G.yaw+Math.PI)/(12*RAD));if(tk!==tick&&mode!=='intro'&&!ease){tick=tk;if(now-tickT>.045){var sp=drag?Math.abs(drag.v||0):Math.abs(G.wy);sound('tick',Math.min(1,sp/8));tickT=now}}tick=tk;
+    if(mode==='play'||mode==='end')fly2(dt);for(i=glow.length;i--;){glow[i].t+=dt;if(glow[i].t>1.4)glow.splice(i,1)}
     /* ピース */
     if(mode==='play'&&!pc&&now>=nextAt){name=null;rise()}
     if(pc){pc.t+=dt;sinceFind+=dt;var bob=Math.sin(now*2.4)*2.2,rs=trayR(pc.i);
@@ -198,7 +220,7 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
       if(pc&&pc.st==='idle'&&sinceFind>T.hint){hintT-=dt;if(hintT<=0){hintT=1.7;var d2=hintDir();for(i=0;i<7;i++)parts.push({x:pc.x,y:pc.y-8,tx:d2.tx,ty:d2.ty,vx:0,vy:0,t:-i*.07,l:.95,c:C(i%2?0xffe08a:0xfff6cf),h:1})}}
     }
     if(wave){wave.a+=dt*3.6;if(wave.a>3.2)wave=null}flash.t+=dt;if(name)name.t+=dt;shake=Math.max(0,shake-dt);
-    if(mode==='end'){if(mt>1.7&&night===0){sound('end');self._sun=sun(self.date?self.date():new Date());night=.001;rings.push({x:G.x,y:G.y,t:0,c:0xffe08a,r:G.r})}if(night>0)night=Math.min(1,night+dt/2.2);if(mt>2.6)name=null;if(mt>5&&!btn)btn={t:0}}
+    if(mode==='end'){if(night===0&&mt>1.7&&!fl&&arrived>done.length){sound('end');night=.001;rings.push({x:G.x,y:G.y,t:0,c:0xffe08a,r:G.r})}if(night>0)night=Math.min(1,night+dt/1.2);if(mt>2.6)name=null;if(night>0&&mt>5&&!btn)btn={t:0}}
     if(btn)btn.t+=dt;
     for(i=parts.length;i--;){var p=parts[i];p.t+=dt;if(p.t>p.l){parts.splice(i,1);continue}if(!p.h){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*3);p.vy=p.vy*Math.exp(-dt*3)+30*dt}}
     for(i=rings.length;i--;){rings[i].t+=dt;if(rings[i].t>.6)rings.splice(i,1)}
@@ -210,9 +232,9 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
     frame();sphere();var i;
     if(mode==='intro')for(i=0;i<5;i++){var a0=now*1.1+i*TAU/5,tw=Math.sin(now*5+i*2);if(tw>-.2){var qx=G.x+Math.cos(a0)*(G.r+13),qy=G.y+Math.sin(a0)*(G.r+11);dot(qx,qy,C(0xfff2b0));if(tw>.4){dot(qx+1,qy,C(GOLD));dot(qx-1,qy,C(GOLD));dot(qx,qy+1,C(GOLD));dot(qx,qy-1,C(GOLD))}}}
     /* 都市の光 */
-    if(self.dark>0)map.lights.forEach(function(q,n){var h=proj(q[0],q[1]);if(h.z<.05)return;var s=proj(self._sun.lon,self._sun.lat);if(h.ux*s.ux+h.uy*s.uy+h.z*s.z>-.06||n%20/20>self.dark)return;dot(h.x,h.y,C(0xffe9a0));if(q[2]>1){dot(h.x+1,h.y,C(0xffc65a));dot(h.x,h.y+1,C(0xffc65a))}});
-    done.forEach(function(k){var p=P[k-1],h=proj(p.c[0],p.c[1]);if(h.z<.05||flash.i===k&&flash.t<.3)return;star(h.x,h.y,.5+.5*Math.sin(now*4+k))});
-    if(mode==='play'||mode==='end')route();if(mode==='play'||mode==='end')names();
+    var sf=self._sun.lat*RAD,sg=self._sun.lon*RAD,sx0=Math.cos(sf)*Math.sin(sg),sy0=Math.sin(sf),sz0=Math.cos(sf)*Math.cos(sg);   /* 夜の側の明かりだけ、画面の位置を計算する */
+    map.lights.forEach(function(q,n){var v=LV[n];if(v[0]*sx0+v[1]*sy0+v[2]*sz0>-.06)return;var h=proj(q[0],q[1]);if(h.z<.05)return;dot(h.x,h.y,C(0xffe9a0));if(q[2]>1){dot(h.x+1,h.y,C(0xffc65a));dot(h.x,h.y+1,C(0xffc65a))}});
+    if(mode==='play'||mode==='end'){route();cities();names();plane()}
     G.x-=sx;
     rings.forEach(function(r){var e=1-Math.pow(1-r.t/.6,2),R=r.r+e*42,n=Math.round(R*2.6),c=C(r.c);for(var i=0;i<n;i++){if(r.t>.25&&i%2||r.t>.42&&i%4)continue;var a=TAU*i/n;dot(r.x+Math.cos(a)*R,r.y+Math.sin(a)*R,c);if(r.t<.2)dot(r.x+Math.cos(a)*(R-1),r.y+Math.sin(a)*(R-1),c)}});
     if(mode==='play'||mode==='end'){var pw=Math.min(8,Math.floor((W-62)/order.length));for(i=0;i<order.length;i++){var gx=Math.round(14/S+3+i*pw),gy=Math.round(24/S),f=done.indexOf(order[i])>=0,q3=PC[P[order[i]-1].col],now1=pc&&pc.i===order[i]&&Math.sin(now*6)>0;for(var y=-3;y<=3;y++)for(var x=-3;x<=3;x++){var d=Math.abs(x)+Math.abs(y);if(d>3)continue;dot(gx+x,gy+y,d===3?C(f?q3[0]:now1?0xffffff:0xb98a3a):f?C(q3[0]):C(0x181f52))}}}
@@ -225,11 +247,22 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   };
   function star(x,y,t){var c=C(0xffffff),d=C(0xfff2b0);dot(x,y,c);if(t>.25){dot(x+1,y,d);dot(x-1,y,d);dot(x,y+1,d);dot(x,y-1,d)}if(t>.75){dot(x+2,y,d);dot(x-2,y,d);dot(x,y+2,d);dot(x,y-2,d)}}
   function vec(l){var f=l[1]*RAD,g=l[0]*RAD;return [Math.cos(f)*Math.sin(g),Math.sin(f),Math.cos(f)*Math.cos(g)]}
-  function route(){var pts=[P[JP-1].c].concat(done.map(function(k){return P[k-1].c}));if(mode==='end')pts.push(P[JP-1].c);if(pts.length<2)return;var len=pts.length-2+(mode==='end'?(mt<1.6?0:Math.min(1,(mt-1.6)/1.4)):Math.min(1,Math.max(0,(now-seg-.25)/.8)));if(mode==='end'&&mt<1.05)len=pts.length-3+Math.min(1,Math.max(0,(now-seg-.25)/.8));
-    for(var s=0;s<pts.length-1;s++){if(len<=s)break;var a=vec(pts[s]),b=vec(pts[s+1]),w=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))),n=Math.min(260,Math.ceil(w*G.r*.8)),e=Math.min(1,len-s),sw=Math.sin(w);
-      for(var i=0;i<=n*e;i++){var t=i/n,p=Math.sin((1-t)*w)/sw,q=Math.sin(t*w)/sw,v=[a[0]*p+b[0]*q,a[1]*p+b[1]*q,a[2]*p+b[2]*q],k=1+.16*w/Math.PI*Math.sin(t*Math.PI)*1.5,h=proj(Math.atan2(v[0],v[2])/RAD,Math.asin(v[1])/RAD,k);
-        if(h.z<0&&h.ux*h.ux+h.uy*h.uy<1.12)continue;var run=((t*n-now*26)%14+14)%14<3;dot(h.x,h.y,C(run?0xffffff:0xffd45a));if(run||i+1>n*e){dot(h.x+1,h.y,C(0xfff2b0));dot(h.x,h.y+1,C(0xfff2b0))}}}
-    var h0=proj(P[JP-1].c[0],P[JP-1].c[1]);if(h0.z>.05)star(h0.x,h0.y,.6)}
+  function route(){var a=stops();
+    for(var s=0;s<a.length-1;s++){var e=s<arrived?1:s===arrived&&fl?fprog():0;if(e<=0)break;var c=arc(a[s],a[s+1]),n=Math.max(8,Math.min(260,Math.ceil(c.w*G.r*.9)));
+      for(var i=0;i<=n*e;i++){var t=i/n,g=along(c,t),h=proj(g.lon,g.lat,g.k);
+        if(h.z<0&&h.ux*h.ux+h.uy*h.uy<1.12)continue;var run=((t*n-now*26)%14+14)%14<3;dot(h.x,h.y,C(run?0xffffff:0xffd45a));if(run||s===arrived){dot(h.x+1,h.y,C(0xfff2b0));dot(h.x,h.y+1,C(0xfff2b0))}}}}
+  /* 着いた都市の光: 点の形のぼかし(ドットの市松)と星。着いたすぐは大きく */
+  function halo(x,y,r,c){x=Math.round(x);y=Math.round(y);var n=Math.ceil(r);for(var j=-n;j<=n;j++)for(var i=-n;i<=n;i++){var d=i*i+j*j;if(d>r*r)continue;if(d>r*r*.3&&((x+i+y+j)&1))continue;dot(x+i,y+j,c)}}
+  function cities(){var a=stops();
+    for(var n=0;n<=Math.min(arrived,a.length-1);n++){var h=proj(a[n][0],a[n][1]);if(h.z<.05)continue;var tw=.5+.5*Math.sin(now*4+n),fresh=0;
+      for(var q=0;q<glow.length;q++)if(glow[q].c===a[n])fresh=Math.max(fresh,1-glow[q].t/1.4);
+      halo(h.x,h.y,2.6+tw*.8+fresh*6,C(fresh>.5?0xfff2b0:0xffc65a));star(h.x,h.y,.6+tw*.4)}}
+  var PLANE=['......1......','.....121.....','.....121.....','....12221....','..112222211..','1122222222211','1333112113331','.111.121.111.','.....121.....','...1122211...','...1333331...','....11111....'];
+  function plane(){if(!fl)return;var e=fprog(),g=along(fl.c,e),h=proj(g.lon,g.lat,g.k);if(h.z<0&&h.ux*h.ux+h.uy*h.uy<1.12)return;
+    var gd=proj(g.lon,g.lat);if(gd.z>0)for(var j=-2;j<=2;j++)for(var i=-3;i<=3;i++)if(i*i/9+j*j/4<=1&&((i+j)&1))dot(Math.round(gd.x)+i,Math.round(gd.y)+j,C(0x070a24));
+    var g2=along(fl.c,Math.min(1,e+.03)),g1=along(fl.c,Math.max(0,e-.03)),p2=proj(g2.lon,g2.lat,g2.k),p1=proj(g1.lon,g1.lat,g1.k),an=Math.atan2(p2.x-p1.x,p1.y-p2.y),co=Math.cos(an),si=Math.sin(an),cs={1:OUT,2:C(0xffffff),3:C(0xff4d5e)};
+    var K=1.5;for(var y=-13;y<=13;y++)for(var x=-13;x<=13;x++){var u=Math.round((x*co+y*si)/K)+6,v=Math.round((-x*si+y*co)/K)+6,ch=v>=0&&v<PLANE.length&&cs[PLANE[v][u]];if(ch)dot(Math.round(h.x)+x,Math.round(h.y)+y,ch)}
+    self.planeAt={x:h.x*S,y:h.y*S,e:e}}
   /* 国の名前: はめた国だけ。かさなる名前は出さず、拡大すると出てくる */
   function tw(s){var w=-1;for(var i=0;i<s.length;i++)w+=F[s[i]][0].length+1;return w}
   function names(){var box=[],l=[JP].concat(done);l=l.map(function(k){var p=P[k-1],h=proj(p.lon,p.lat);h.k=k;h.p=p;h.big=G.r*Math.sin(p.r*RAD);return h}).filter(function(h){return h.z>.3&&h.y>8&&h.y<H-8}).sort(function(a,b){return (b.k===flash.i&&flash.t<3)-(a.k===flash.i&&flash.t<3)||b.big-a.big});
@@ -246,6 +279,7 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   function label(s,x,y,k,c){for(var i=0;i<s.length;i++){var g=F[s[i]];for(var j=0;j<g.length;j++)for(var q=0;q<g[j].length;q++)if(g[j][q]==='1')rect(x+q*k,y+j*k,k,k,C(c));x+=(g[0].length+1)*k}}
   function hand(){   /* 指の見本(字を出さずに、することを見せる) */
     var cs={1:OUT,2:C(0xffffff)},t,x,y;
+    if(fl)return;
     if(mode==='intro'){if(mt<2.4)return;t=mt%1.5;bits(HAND,G.x+3,G.y+G.r*.55+(t<.25?-3:0),1,cs);return}
     if(!touched.pinch&&(mode==='end'&&mt>3.4||mode==='play'&&done.length>=2&&pc&&pc.st==='idle'&&sinceFind>6)&&idle>1.5){t=(idle%2.2)/1.2;if(t<1){t=t*t*(3-2*t);bits(HAND,G.x-6-t*26,G.y-4+t*18,1,cs);bits(HAND,G.x+2+t*26,G.y-10-t*18,1,cs)}return}
     if(mode!=='play'||!pc||pc.st!=='idle')return;
@@ -253,7 +287,7 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
     if(!touched.grab&&touched.spin&&idle>2.5){var h=proj(P[pc.i-1].lon,P[pc.i-1].lat);if(h.z<.35)return;t=((idle-2.5)%2.8)/1.6;if(t>1)return;t=t*t*(3-2*t);bits(HAND,pc.x+(h.x-pc.x)*t,pc.y+(h.y-pc.y)*t,1,cs)}
   }
   /* ---- 指 ---- x,y=px  t=ミリ秒 */
-  self.down=function(id,x,y,t,touch){x/=S;y/=S;idle=0;
+  self.down=function(id,x,y,t,touch){x/=S;y/=S;idle=0;if(fl)fl.free=true;
     if(x>W-44/S&&y<48/S){self.muted=!self.muted;return 'mute'}
     if(mode==='intro'){return 'go'}if(mode==='grow')return;
     if(mode==='menu'){if(!menu.go&&x>menu.x&&x<menu.x+menu.w){var mi=Math.floor((y-menu.y-4)/menu.rh);if(mi>=0&&mi<RO.length)return 'm'+mi}}
@@ -286,10 +320,10 @@ function Globe(map){   /* map={px:RGBA か RGB の点, n:3|4, pieces, routes, li
   self.go=function(){if(mode!=='intro')return;mode='grow';mt=0;G.wy=G.wp=0;var y=G.yaw;ease={y0:y,p0:G.pit,dy:wrap(22*RAD-y)-TAU,dp:14*RAD-G.pit,t:0,d:1.9,out:1};sound('open')};
   self.on=function(s,b){sound=s;if(b)buzz=b};
   /* 確かめ用 */
-  self.state=function(){return {mode:mode,route:route0,Z:Z,r:G.r/L.r,order:order.slice(),shown:self.shown||0,sel:sel,menu:menu&&{x:menu.x*S,y:(menu.y+4)*S,w:menu.w*S,h:menu.rh*S},btnAt:btn&&{x:(btn.x+btn.w/2)*S,y:(btn.y+btn.h/2)*S},yaw:G.yaw,pit:G.pit,w:Math.hypot(G.wy,G.wp),piece:pc&&{i:pc.i,a:P[pc.i-1].a,st:pc.st,x:pc.x*S,y:pc.y*S},done:done.slice(),name:name&&name.s,night:night,btn:!!btn,globe:{x:G.x*S,y:G.y*S,r:G.r*S},misses:self.misses||0,snaps:self.snaps||0,near:pc&&pc.near}};
+  self.state=function(){return {mode:mode,route:route0,Z:Z,r:G.r/L.r,order:order.slice(),shown:self.shown||0,sel:sel,menu:menu&&{x:menu.x*S,y:(menu.y+4)*S,w:menu.w*S,h:menu.rh*S},btnAt:btn&&{x:(btn.x+btn.w/2)*S,y:(btn.y+btn.h/2)*S},yaw:G.yaw,pit:G.pit,w:Math.hypot(G.wy,G.wp),piece:pc&&{i:pc.i,a:P[pc.i-1].a,st:pc.st,x:pc.x*S,y:pc.y*S},done:done.slice(),name:name&&name.s,night:night,btn:!!btn,flying:!!fl,arrived:arrived,sun:self._sun,globe:{x:G.x*S,y:G.y*S,r:G.r*S},misses:self.misses||0,snaps:self.snaps||0,near:pc&&pc.near}};
   self.where=function(a){var p=P.filter(function(p){return p.a===a})[0],h=proj(p.lon,p.lat);return {x:h.x*S,y:h.y*S,z:h.z}};
   self.set=function(yaw,pit){G.yaw=yaw*RAD;G.pit=pit*RAD;G.wy=G.wp=0};
-self.hot=function(d){d=d||{};G.x=L.x;G.y=L.y;G.r=L.r;ease=null;if(d.route==null){openMenu();return}start(d.route);for(var i=0;i<(d.done||0)&&i<order.length-1;i++){st[order[i]]=2;done.push(order[i])}};
+self.hot=function(d){d=d||{};G.x=L.x;G.y=L.y;G.r=L.r;ease=null;if(d.route==null){openMenu();return}start(d.route);for(var i=0;i<(d.done||0)&&i<order.length-1;i++){st[order[i]]=2;done.push(order[i])}arrived=done.length};
   self.wheel=function(x,y,k){var g=under(x/S,y/S);if(g&&mode!=='menu'&&mode!=='intro'){Z=Math.max(1,Math.min(T.pinch,Z*k));self.zp={g:g,x:x/S,y:y/S}}};
 }
 Globe.FONT=F;root.Globe=Globe;if(typeof module!=='undefined')module.exports=Globe;

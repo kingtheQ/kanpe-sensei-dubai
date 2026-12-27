@@ -35,4 +35,11 @@ m.routes.forEach((r,ri)=>{ // 全部の旅を最後まで。ピースを運ん�
  for(const [w,h] of [[390,844],[360,640],[412,915],[390,600],[1280,800]]){const g=mk(null,w,h),u=g.state();g.draw();const e=g.state().menu;const g2=mk(0,w,h).state();ok('画面 '+w+'x'+h+' に、旅の一覧・地球・ピースが入る',e.x>0&&e.x+e.w<w&&e.y+e.h*4<h&&e.h>=30&&g2.globe.x-g2.globe.r>=0&&g2.piece.y<h-20,'1行の高さ '+Math.round(e.h)+'px')}}
 const miss=[];for(const p of m.pieces)for(const c of p.n)if(!Globe.FONT[c])miss.push(c);ok('字の絵が全部ある',!miss.length,miss.join());
 for(const z of [1,4]){const g=mk();if(z>1)pinch(g,z);const a=process.hrtime.bigint();for(let i=0;i<200;i++){g.set(i*3,20);g.step(1/60);g.draw()}console.log('手元の計算 1コマ('+z+'倍) '+(Number(process.hrtime.bigint()-a)/2e8).toFixed(2)+'ミリ秒')}
+// 飛行機・航路・都市の光・いつもの昼夜(2026-12-27)
+{let n2=0;const chk=(n,c,x)=>{if(!c){n2++;process.exitCode=1}console.log((c?'OK ':'NG ')+n+(x!=null?'  '+x:''))};
+ const g=mk(0);chk('はじめは飛んでいない',!g.state().flying&&g.state().arrived===0);g.set(110,5);carry(g,'THA',5,5);
+ let sec=0,flew=false;while(sec<6&&g.state().arrived<1){g.step(1/60);g.draw();sec+=1/60;flew=flew||g.state().flying}
+ chk('はめると飛行機が飛んで着く',flew&&g.state().arrived===1,sec.toFixed(1)+'秒');run(g,.6);chk('着いたあと次のピースが出る',!!g.state().piece);
+ const h=mk(null);h.date=()=>new Date(Date.UTC(2026,11,27,3));run(h,1.2);const a=h.state().sun.lon;h.date=()=>new Date(Date.UTC(2026,11,27,15));run(h,1.2);chk('昼と夜は時刻で動く',Math.abs(Math.abs(a-h.state().sun.lon)-180)<2);
+ console.log(n2?'追加の確かめ NGあり':'追加の確かめ 全部OK');}
 console.log(ng?'失敗 '+ng:'全部OK');process.exit(ng?1:0);
