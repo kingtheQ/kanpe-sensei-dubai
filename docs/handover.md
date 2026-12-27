@@ -2,6 +2,14 @@
 
 別のAI・別のチャットがこのリポジトリを読んで続きを作るための記録です。**先に `CLAUDE.md` と `docs/rules.md` を読んでください。決定の正本は `docs/pm/DECISIONS.md`（資料と食い違うときはこちらを優先し、PMに確認）。**
 
+## 今回（12/27・知らない人の会話の場面適合と、褒め言葉の絵）
+- 報告書：`docs/pm/deliverables/strangerfit1227-report-v1.md`。話題ごとの出てよい場所は `strangerfit1227-topics-v1.md`。
+- 表は `tour-src/enc1227_data.py`。新しい背景を足したら `SCENES` に、場所の種類と見える物の札を足す。
+- 褒め言葉は `trip.js` の `up212Staff`・`up212Pic`（スタッフだけ・話した本人の絵）。
+- 恒常テスト：`test_strangerfit1227.py`（ブラウザ不要）・`test_strangerfit1227_ui.py`（390px）。
+- 未確認：Android 実機。直していない：友達の再会が客室でも起きること、カールの背景。
+- 参考にしたURL：なし。
+
 ## 今回（12/24・ホノルルのレンタカー・チェックイン・ドライブ）
 - 報告書：`docs/pm/deliverables/hnlcar1224-report-v1.md`（会話の全文・登録数・迷った点）。画面は `hnlcar1224-shots/`。
 - 止まった車の小さい上下は `art.js` の `mot` の `k:'idle'`。ロビーは `ART.hblobby`、ドライブは `ART.hbdrive`。
