@@ -16,7 +16,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 #sage.talk{animation:nod .5s steps(2,end) infinite}@keyframes nod{50%{margin-bottom:-3px}}
 /* 大きな窓: はじめは広間の丸い地図の窓の場所にあり、口の形を見せるときに開く */
 #mirror{position:absolute;left:50%;top:12px;width:var(--mw);height:calc(var(--mw)*.8333);margin-left:calc(var(--mw)/-2);border:5px solid var(--gold);outline:4px solid var(--brown);border-radius:12px;overflow:hidden;background:#141b44;transition:width .4s steps(6,end),height .4s steps(6,end),margin .4s steps(6,end),opacity .2s,transform .5s steps(8,end);--mw:min(calc(100% - 28px),calc(43vh*1.2));opacity:0;transform:scale(.2);pointer-events:none}
-#mirror.on{opacity:1;transform:none;pointer-events:auto}#mirror.small{--mw:min(calc(100% - 76px),calc(33vh*1.2))}
+#mirror.on{opacity:1;transform:none;pointer-events:auto}#mirror.small{--mw:min(calc(100% - 76px),calc(33vh*1.2))}.nomic #mirror.small{top:62px;--mw:min(calc(100% - 100px),calc(27vh*1.2))}
 #mirror canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #steps{position:absolute;left:0;right:0;display:none;justify-content:center;gap:10px;z-index:3}#steps.on{display:flex}
 #steps i{width:14px;height:14px;border:3px solid var(--line);border-radius:3px;background:#141b44}#steps i.d{background:var(--gold)}#steps i.n{background:#fff;transform:scale(1.25)}
@@ -28,7 +28,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 /* 言葉の札 */
 #card{position:absolute;left:14px;right:14px;display:none;flex-direction:column;align-items:center;background:var(--paper);color:var(--ink);border:4px solid var(--brown);border-radius:12px;padding:8px 10px 10px;z-index:2}#card.on{display:flex}
 #card .st{display:flex;gap:8px;height:18px}#card .st i{width:16px;height:16px;transform:rotate(45deg);border:3px solid #b9ab82;background:#fff6d8}#card .st i.d{background:#d99400;border-color:#7a4c00}#card .st i.n{border-color:var(--brown)}
-#w{font-weight:900;font-size:clamp(46px,9.6vh,76px);line-height:1.12;text-align:center;color:var(--ink)}#w.line{font-size:clamp(32px,6.2vh,46px)}#w .r{color:var(--red)}
+#w{font-weight:900;font-size:clamp(46px,9.6vh,76px);line-height:1.12;text-align:center;color:var(--ink)}#w.line{font-size:clamp(30px,5.4vh,40px)}#w .r{color:var(--red)}
 #ipa{font:700 clamp(21px,3.9vh,31px)/1.2 var(--ipa);color:#4a4434}#ipa .r{color:var(--red)}
 #hd{min-height:22px;font-size:15px;font-weight:800;color:#6b6552;text-align:center}
 #card.got{border-color:#a86a00;box-shadow:0 0 0 4px var(--gold)}#card.got #w,#card.got #w .r{color:#a86a00}#card.got #ipa .r{color:#a86a00}
@@ -38,7 +38,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 #mic{flex:none!important;width:72px;height:72px;min-height:0!important;padding:4px;background:none!important;border:0!important;box-shadow:none!important}#mic img{width:100%;height:100%;image-rendering:pixelated;filter:grayscale(.7) opacity(.65)}
 #mic.live img{filter:drop-shadow(0 0 5px #ffb300) drop-shadow(0 0 12px #ffb300)}#mic.live{animation:ml .8s ease-in-out infinite}@keyframes ml{50%{transform:scale(1.08)}}
 /* 賢者の言葉 */
-#win{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-height:118px;background:var(--win);border:3px solid var(--line);border-radius:6px;padding:14px 14px 10px;z-index:4;cursor:pointer;display:none}#win.on{display:block}
+#win{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-height:150px;background:var(--win);border:3px solid var(--line);border-radius:6px;padding:14px 14px 10px;z-index:4;cursor:pointer;display:none}#win.on{display:block}
 #win .who{position:absolute;top:-13px;left:12px;background:var(--win);border:2px solid var(--line);border-radius:4px;padding:0 8px;font-size:13px;font-weight:800}
 #en{margin:0;font-size:18px;line-height:1.38;font-weight:800}#jp{margin:5px 0 0;font-size:14.5px;line-height:1.45;color:#d7dcf0}
 #win .tap{position:absolute;right:9px;bottom:3px;font-size:12px;animation:nod2 1s steps(2,end) infinite}@keyframes nod2{50%{opacity:.2}}
@@ -55,7 +55,7 @@ details .nt{margin:0 14px 8px;font-size:13.5px;color:#4a4434}details ol{list-sty
 details .del{display:flex;gap:8px;padding:12px 14px 14px;border-top:2px dashed #d9caa0}details .del button{flex:1;min-height:48px;border:2px solid var(--brown);border-radius:8px;background:#fff;color:var(--ink);font-size:14px}details .del button.arm{background:var(--red);color:#fff}
 #end .bt{display:flex;gap:10px;margin-top:14px}#end .bt button{flex:1}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;image-rendering:pixelated}
-@media(max-height:660px){#win{min-height:104px;padding-top:12px}#en{font-size:16px}#jp{font-size:13.5px}#mic{width:60px;height:60px}.row button{min-height:46px;font-size:16px}#card{padding:5px 10px 7px}}
+@media(max-height:660px){#win{min-height:132px;padding-top:12px}#en{font-size:16px}#jp{font-size:13.5px}#mic{width:60px;height:60px}.row button{min-height:46px;font-size:16px}#card{padding:5px 10px 7px}}
 @media(prefers-reduced-motion:reduce){#sage.talk,#mic.live,#win .tap{animation:none}#sage,#mirror,#three div.in{transition:none}}
 </style></head><body>
 <div id="app">
@@ -68,7 +68,7 @@ details .del{display:flex;gap:8px;padding:12px 14px 14px;border-top:2px dashed #
   <div class="row"><button type="button" id="slow">ゆっくり</button><button type="button" id="norm">ふつう</button><button type="button" id="mic" aria-label="Speak"><img alt="" src="__MIC__"></button></div></div>
  <div id="end"></div><canvas id="fx" aria-hidden="true"></canvas>
  <div id="win"><span class="who">Sage</span><p id="en" lang="en"></p><p id="jp"></p><span class="tap" aria-hidden="true">▼</span></div>
- <div id="samp"><span>マイクが開かない画面なので、見本</span><button type="button" id="s1">とどいた時</button><button type="button" id="s0">とどかない時</button></div>
+ <div id="samp"><span>マイクが開かないので 見本</span><button type="button" id="s1">とどいた時</button><button type="button" id="s0">とどかない時</button></div>
  <div id="start"><h1>1日の終わり<br>賢者の広間</h1><p>ドーハの1日を終えて眠った夜、という場面の試作です。聞き取れた文字は見本で、キングの本当の記録ではありません。賢者とお手本の声は仮の声です。</p>
   <p id="note">マイクを使います。声を文字にするのは、ゲームのふだんの発音と同じ、ブラウザの聞き取りです。</p>
   <button type="button" class="go" id="go">眠る</button><button type="button" class="sub" id="gow">言葉の札から見る</button><button type="button" class="sub" id="goe">終わりの画面から見る</button></div>
@@ -108,7 +108,7 @@ function spark(e,n){const a=$('app').getBoundingClientRect(),r=e.getBoundingClie
 const P=MOUTH.POSE,loop=(t,n)=>t%n;
 const HOW={
  how1:t=>({p:MOUTH.at([[0,'rest'],[.7,'th'],[5.4,'rest'],[6.1,'th']],t,.55),ring:t>1.2&&t<5.4||t>6.6,zoom:1}),
- how2:t=>t<2.7?{p:MOUTH.at([[0,'th'],[.4,'bite'],[1,'th'],[1.4,'bite']],t,.18),mark:t>.55?'x':'',zoom:1}:{p:MOUTH.at([[0,'bite'],[.1,'th']],t-2.7,.4),mark:t>3.2?'o':'',air:t>3.4?1:0,zoom:1},
+ how2:t=>t<2.7?{p:MOUTH.at([[0,'th'],[.5,'bite']],t,.16),bite:t>.62?1:0,mark:t>.62?'x':'',zoom:1}:{p:MOUTH.at([[0,'bite'],[.1,'th']],t-2.7,.4),mark:t>3.2?'o':'',air:t>3.4?1:0,zoom:1},
  how3:t=>({p:P.th,voice:t>.9?1:0,zoom:0}),
  how4:t=>({p:P.th,voice:t>.4?1:0,air:Math.min(1,t/1.2),zoom:t<3?0:.55}),
  how5:t=>{const u=loop(t,2.6);return {p:MOUTH.at([[0,'th'],[1,'e'],[1.6,'m'],[2.3,'th']],u,.28),voice:u<2.2?1:0,air:u<1?1:0,zoom:.45}},
@@ -133,7 +133,7 @@ const toks=s=>String(s||'').toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).
 function judge(w,line,alts){const A=WORDS[w].acc,hit=alts.some(a=>toks(a).some(x=>A.indexOf(x)>=0||(!line&&/^th/.test(x))));   /* 単語だけのとき: th で始まる言葉に聞こえたら、はじめの音は届いている */
  return {t:hit?'ok':'ng',h:alts[0]||''}}
 function listen(w,line){return new Promise(res=>{let fin=false,got='',err='';const end=r=>{if(fin)return;fin=true;clearTimeout(tm);$('mic').classList.remove('live');fake=null;$('samp').classList.remove('on');const r0=rec;rec=null;if(r0&&r0.abort)try{r0.abort()}catch(e){}res(r)};
- let tm=0;const smp=()=>{noMic=true;$('samp').classList.add('on');$('mic').classList.add('live');fake=k=>end(k?{t:'ok',h:line?WORDS[w].line:w}:{t:'ng',h:({them:'dam',there:'dare',then:'zen'})[w]});rec={stop:()=>end({t:'re'}),abort:null}};
+ let tm=0;const smp=()=>{noMic=true;$('app').classList.add('nomic');setTimeout(lay,450);$('samp').classList.add('on');$('mic').classList.add('live');fake=k=>end(k?{t:'ok',h:line?WORDS[w].line:w}:{t:'ng',h:({them:'dam',there:'dare',then:'zen'})[w]});rec={stop:()=>end({t:'re'}),abort:null}};
  $('hd').textContent='';if(noMic){smp();return}
  let r;try{r=new SR()}catch(e){smp();return}rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
  r.onaudiostart=()=>$('mic').classList.add('live');
@@ -147,10 +147,10 @@ let want='';$('mic').addEventListener('click',()=>{want='mic';again()});
 $('slow').addEventListener('click',()=>ask('s'));$('norm').addEventListener('click',()=>ask('n'));
 function ask(t){if(!CUR)return;if(rec){want=t;again()}else if(!skip)model(CUR.w,t,CUR.line)}
 /* ---- 並べ方 ---- */
-function lay(){const H=$('app').clientHeight,m=$('mirror'),w=$('win'),wt=H-(w.classList.contains('on')?w.offsetHeight+12:0),mb=12+m.offsetHeight;
+function lay(){const H=$('app').clientHeight,m=$('mirror'),w=$('win'),wt=H-(w.classList.contains('on')?w.offsetHeight+12:0),mb=m.offsetTop+m.offsetHeight;
  $('steps').style.top=(mb+10)+'px';const c=$('card');if(c.classList.contains('on')){const room=wt-mb,ch=c.offsetHeight;c.style.top=Math.round(mb+Math.max(4,(room-ch)/2-4))+'px'}
  const s=$('sage'),sc=H/1536,far=s.dataset.at!=='near';if(far)s.style.transform=`translate(-50%,${-(1536-840)*Math.max(sc,$('app').clientWidth/864)}px) scale(${2*Math.max(sc,$('app').clientWidth/864)})`;
- else{const free=wt-mb-34,k=Math.max(.6,Math.min(1.9,free/136));s.style.transform=`translate(-50%,${-(H-wt+20)}px) scale(${k})`}}
+ else{const free=wt-mb-34,k=Math.max(.6,Math.min(1.9,(free-14)/136));s.style.transform=`translate(-50%,${-(H-wt+20)}px) scale(${k})`}}
 addEventListener('resize',lay);$('mirror').addEventListener('transitionend',lay);
 /* ---- 札 ---- */
 let CUR=null,PICKED=null,WON={};
@@ -173,7 +173,7 @@ async function word(w,i){CUR={w:w,line:false};show(w,false);await sage(i?'next':
 async function opening(){const t=$('three');$('sage').dataset.at='far';lay();await wait(500);await sage('open1');t.textContent='';const ds=PICKED.words.map(x=>{const d=el('div');d.append(el('b','',x.w),el('span','',IPA[x.w]));t.append(d);return d});t.classList.add('on');const s=sage('open2');for(const d of ds){await wait(420);d.classList.add('in')}await s;await sage('open3');t.classList.remove('on')}
 async function how(){$('mirror').className='on';$('sage').dataset.at='near';mf=()=>({p:P.rest,zoom:1});lay();setTimeout(lay,600);const K=Object.keys(HOW),st=$('steps');st.textContent='';K.forEach(()=>st.append(el('i')));st.classList.add('on');
  for(let i=0;i<K.length;i++){[...st.children].forEach((e,j)=>e.className=j<i?'d':j===i?'n':'');await sage(K[i],HOW[K[i]])}st.classList.remove('on')}
-async function words(){$('mirror').className='on small';$('sage').style.opacity=0;$('dark').style.opacity=.45;idle();lay();setTimeout(lay,500);for(let i=0;i<PICKED.words.length;i++)await word(PICKED.words[i].w,i);$('card').className=''}
+async function words(){$('app').classList.toggle('nomic',noMic);$('mirror').className='on small';$('sage').style.opacity=0;$('dark').style.opacity=.45;idle();lay();setTimeout(lay,500);for(let i=0;i<PICKED.words.length;i++)await word(PICKED.words[i].w,i);$('card').className=''}
 function list(){const D=el('details'),a=load()||[];D.append(el('summary','','今日の言葉 ぜんぶ'));
  if(!a.length){D.append(el('p','nt','記録は ありません。'));return D}
  D.append(el('p','nt','赤いところは、聞き取りに とどかなかった言葉です。まわりの音や、マイクの調子のことも あります。'));const o=el('ol');
@@ -182,7 +182,7 @@ function list(){const D=el('details'),a=load()||[];D.append(el('summary','','今
   else{r.tg.split(' ').forEach(t=>{const i=miss.indexOf(PICK.key(t));if(i>=0&&!NAMES[PICK.key(t)]){miss.splice(i,1);p.append(el('b','',t),' ')}else p.append(t+' ')});li.append(p);if(p.querySelector('b'))li.append(el('div','h','きこえた文字： '+r.hd))}
   o.append(li)});D.append(o);
  const d=el('div','del'),b=el('button','','今日の記録を 消す');b.type='button';let arm=0;b.addEventListener('click',()=>{if(!arm){arm=1;b.className='arm';b.textContent='もう一度おすと 消えます';setTimeout(()=>{if(arm){arm=0;b.className='';b.textContent='今日の記録を 消す'}},4000);return}arm=0;store([]);D.replaceWith(Object.assign(list(),{open:true}))});d.append(b);D.append(d);return D}
-async function end(){CUR=null;mf=null;$('mirror').className='';$('card').className='';$('sage').style.opacity=0;$('dark').style.opacity=.35;const e=$('end');e.textContent='';e.classList.add('on');e.scrollTop=0;const w=el('div','won');PICKED.words.forEach(x=>{const d=el('div',WON[x.w]?'g':'');d.append(el('b','',x.w),el('span','',IPA[x.w]));w.append(d)});e.append(w,list());
+async function end(){CUR=null;mf=null;$('mirror').className='';$('card').className='';$('sage').dataset.at='far';$('sage').style.opacity=1;$('dark').style.opacity=.25;$('win').classList.add('on');lay();const e=$('end');e.textContent='';e.classList.add('on');e.scrollTop=0;const w=el('div','won');PICKED.words.forEach(x=>{const d=el('div',WON[x.w]?'g':'');d.append(el('b','',x.w),el('span','',IPA[x.w]));w.append(d)});e.append(w,list());
  const b=el('div','bt'),r=el('button','sub','もう一度 はじめから');r.type='button';r.addEventListener('click',()=>location.reload());b.append(r);e.append(b);await sage('end')}
 async function begin(from){try{sessionStorage.setItem('sv','1')}catch(e){}
  $('start').style.display='none';let a=load();if(!a||!a.length||from==='go'){a=DAY;store(DAY)}PICKED=PICK.choose(a,{ipa:w=>IPA[w]||'',names:NAMES});
