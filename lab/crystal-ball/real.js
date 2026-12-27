@@ -30,7 +30,7 @@ async function decode(buf){const oc=new OfflineAudioContext(1,16000,48000),b=awa
  let pcm=MV.trimSilence(x,sr,Math.min(.02,pk*.12));if(pcm.length>sr*CAP)pcm=pcm.subarray(0,sr*CAP|0);if(pcm.length<sr*1.5)throw bad('short');
  const y=new Float32Array(pcm.length);for(let i=0;i<y.length;i++)y[i]=pcm[i]*.7/pk;return {pcm:y,sr,sec:y.length/sr,v:null}}
 /* 声の手本: はじめの6.6秒(ゆっくりにして約8.6秒)。長くすると 1語ごとの計算も おそくなる */
-async function voiceOf(c){const t=await warm(),a=now(),p=MV.prepRef(c.pcm.subarray(0,c.sr*REF|0),c.sr,ST),v=await t.cloneVoice(p.pcm.slice(),{inputSampleRate:p.rate});voiceOf.ms=now()-a;if(job)job.beat=now();return v}
+async function voiceOf(c){const t=await warm(),a=now(),p=MV.prepRef(c.pcm.subarray(0,c.sr*REF|0),c.sr,ST),v=await t.cloneVoice(p.pcm.slice(),{inputSampleRate:p.rate}).catch(e=>{sour(e);throw e});voiceOf.ms=now()-a;if(job)job.beat=now();return v}
 /* 聞き取り用の 16kHz の1本にする */
 async function down(c){const n=Math.min(30.2,c.sec)*16000|0,o=new OfflineAudioContext(1,n,16000),q=o.createBuffer(1,c.pcm.length,c.sr);q.copyToChannel(c.pcm,0);const s=o.createBufferSource();s.buffer=q;s.connect(o.destination);s.start();return wav64((await o.startRendering()).getChannelData(0),16000)}
 /* 英語が ぶつぶつ切れないように: 短い文が2つ続いたら「, and」でつなぐ(ことばは変えない)。
@@ -43,9 +43,11 @@ function wav64(y,sr){let pk=.05;for(let i=0;i<y.length;i++)pk=Math.max(pk,Math.a
 
 /* ---- 声のしくみ(初回だけ約146MB。2回目からは端末のキャッシュ) ---- */
 function warm(){if(eng)return eng;const t0=now();const tot={},got={};ld=0;
- eng=import(new URL('../../ptts/index.js',location.href).href).then(m=>{tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:thr});boost(tts);return tts.load(p=>{if(job)job.beat=now();if(p&&p.label&&p.total){tot[p.label]=p.total;got[p.label]=p.loaded||0;let T=0,L=0;for(const k in tot){T+=tot[k];L+=got[k]}ld=Math.max(ld,Math.min(.99,L/Math.max(T,EXPB)))}})}).then(()=>{ld=1;warm.ms=now()-t0;return tts});
- eng.catch(()=>{try{tts&&tts.destroy()}catch(e){}tts=null;eng=null});return eng}
+ eng=import(new URL('../../ptts/index.js',location.href).href).then(m=>{tts=new m.PocketTTS({language:'english_2026-04',quantized:true,voiceCloning:true,maxThreads:thr});if(!plain)boost(tts);return tts.load(p=>{if(job)job.beat=now();if(p&&p.label&&p.total){tot[p.label]=p.total;got[p.label]=p.loaded||0;let T=0,L=0;for(const k in tot){T+=tot[k];L+=got[k]}ld=Math.max(ld,Math.min(.99,L/Math.max(T,EXPB)))}})}).then(()=>{ld=1;warm.ms=now()-t0;return tts});
+ eng.catch(e=>{sour(e);try{tts&&tts.destroy()}catch(e){}tts=null;eng=null});return eng}
 
+/* 速くする入口が 部品の新しい版と合わなくなったら、次からは もとの形で動かす */
+let plain=false;function sour(e){if(/shape|dimension|OrtRun/i.test(String(e&&e.message)))plain=true}
 /* 同じ部品を、入れものを小さくする入口(fast.js)から動かす。だめなら もとのまま */
 function boost(t){const W=window.Worker,mk=t._ensureWorker;if(typeof mk!=='function')return;t._ensureWorker=function(){if(this.worker)return;window.Worker=function(u,o){return new W(new URL('fast.js',location.href),o)};try{mk.call(this)}finally{window.Worker=W}}}
 /* ---- 作る ---- */
