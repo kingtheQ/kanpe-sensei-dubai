@@ -79,8 +79,8 @@ def node(qs):
     r = subprocess.run(['node', '-e', NODE, os.path.join(ROOT, 'tour-src/phocard.js'), PCD_JSON], input=json.dumps(qs), capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[:400]
     return json.loads(r.stdout)
-# 2026-12-27: ee·i のカードに seat・sit が入ったので、ea・i のカードを呼ぶ語を meal・milk に替えた(ペアのカードが先、の決まりは同じ)
-TRIG = {'ill': 'pill', 'thr': 'thrill', 'a': 'bag', 'e': 'pen', 'i': 'milk', 'o': 'dog', 'u': 'bus', 'ae': 'cake', 'ie': 'time', 'oe': 'home', 'ee': 'tree', 'ea': 'meal',
+# 2026-12-27: ee·i のカードに seat・sit が入ったので、ea・i のカードを呼ぶ語を meal・pig に替えた(ペアのカードが先、の決まりは同じ)
+TRIG = {'ill': 'pill', 'thr': 'thrill', 'a': 'bag', 'e': 'pen', 'i': 'pig', 'o': 'dog', 'u': 'bus', 'ae': 'cake', 'ie': 'time', 'oe': 'home', 'ee': 'tree', 'ea': 'meal',
         'oo1': 'moon', 'oo2': 'good', 'ou': 'house', 'oa': 'coat', 'ay': 'train', 'oy': 'boy', 'ar': 'car', 'er': 'girl', 'or': 'corn', 'air': 'airport',
         'th1': 'thank', 'th2': 'this', 'sh': 'shoes', 'ch': 'lunch', 'tch': 'watch', 'ph': 'photo', 'wh': 'where', 'ck': 'ticket', 'ng': 'king', 'nk': 'drink',
         'qu': 'quiet', 'ight': 'night', 'all': 'call', 'old': 'cold', 'v': 'visa', 'aw': 'draw', 'kn': 'know',
