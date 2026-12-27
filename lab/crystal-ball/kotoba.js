@@ -55,7 +55,7 @@ P.step=function(dt,down){if(!this.on)return;this.t+=dt;const M=this.mode;
   if(this.dock<this.w.length&&this.t2>.7){this.auto+=dt*(down?.4:Math.max(1.2,this.w.length/14));while(this.auto>1&&this.dock<this.w.length){this.auto--;this.dockOne(this.cx,this.cy)}}
   if(this.lit<this.reach()){this.acc+=dt*(down?1.5:3)*(1+Math.max(0,this.reach()-this.lit)*.25);while(this.acc>1&&this.lit<this.reach()){this.acc--;const a=this.rnd()*PI2;this.lightOne(this.cx+Math.cos(a)*this.R,this.cy+Math.sin(a)*this.R)}}
   /* 日本語の かけらは、英語が まだ並んでいない 下のほうに うかぶ */
-  if(this.ja.length&&this.L){const L=this.L.L,k=L.findIndex(l=>this.dock<l[1]),yy=k<0?this.cy+this.R:this.w[L[k][0]].y+this.L.lh*1.15,liv=this.ja.filter(p=>!p.gone);let row=0,x=0,rowW=[],rows=[[]];for(const p of liv){const y=yy+row*31,q=Math.abs(y-this.cy)/this.R,max=q>.9?0:2*Math.sqrt(1-q*q)*this.R*.9;if(!max){p.hide=1;continue}if(x+p.m+18>max&&rows[row].length){row++;rows[row]=[];x=0;const y2=yy+row*31,q2=Math.abs(y2-this.cy)/this.R;if(q2>.88){p.hide=1;rows.pop();row=99;continue}}if(row>90){p.hide=1;continue}p.hide=0;rows[row].push(p);x+=p.m+18}
+  if(this.ja.length&&this.L){const L=this.L.L,k=L.findIndex(l=>this.dock<l[1]),yy=k<0?this.cy+this.R:this.w[L[k][0]].y+this.L.lh*1.45,liv=this.ja.filter(p=>!p.gone);let row=0,x=0,rowW=[],rows=[[]];for(const p of liv){const y=yy+row*31,q=Math.abs(y-this.cy)/this.R,max=q>.9?0:2*Math.sqrt(1-q*q)*this.R*.9;if(!max){p.hide=1;continue}if(x+p.m+18>max&&rows[row].length){row++;rows[row]=[];x=0;const y2=yy+row*31,q2=Math.abs(y2-this.cy)/this.R;if(q2>.88){p.hide=1;rows.pop();row=99;continue}}if(row>90){p.hide=1;continue}p.hide=0;rows[row].push(p);x+=p.m+18}
    rows.forEach((r,ri)=>{const T=r.reduce((a,p)=>a+p.m+18,-18);let X=this.cx-T/2;r.forEach(p=>{p.tx=X+p.m/2+Math.sin(this.t*1.1+p.p)*4;p.ty=yy+ri*31+Math.cos(this.t*1.3+p.p)*4;X+=p.m+18})})}
   for(const p of this.ja){if(p.gone){p.gone=Math.min(1,p.gone+dt*2.4);continue}if(p.tx!==undefined&&!p.hide){const m=1-Math.exp(-dt*3.2);p.x+=(p.tx-p.x)*m;p.y+=(p.ty-p.y)*m}p.a+=((p.hide?0:1)-p.a)*(1-Math.exp(-dt*4))}
   for(const w of this.w){if(w.k>=0&&w.k<1){w.k=Math.min(1,w.k+dt*2.1);if(w.k>=1){w.pop=1;this.stars(w.x,w.y,3,30)}}if(w.l>0&&w.l<1){w.l=Math.min(1,w.l+dt*2.2);if(w.l>=1){w.pop=1.4;this.stars(w.x,w.y,5,44)}}w.pop*=Math.exp(-dt*5)}}
@@ -72,7 +72,7 @@ P.draw=function(vo){const g=this.g,d=this.d;if(!this.on){if(this.dirty){g.setTra
  if(this.w.length&&this.L){const e=M==='bead'?ease(this.bt/.8):0,A=this.alpha*(M==='bead'?1-Math.max(0,(this.bt-.4)/.4):1),f=this.L.f;
   g.setTransform(d,0,0,d,0,0);
   /* まだ来ていない単語の場所(うすい線)。のこりが 一目で分かる */
-  if(M==='words'){g.fillStyle='#8f86c8';for(const w of this.w)if(w.k<1){g.globalAlpha=.42*Math.min(1,this.t2);g.fillRect(w.x-w.m/2,w.y+f*.55,w.m,2)}}
+  if(M==='words'){g.fillStyle='#8f86c8';for(const w of this.w)if(w.k<1){g.globalAlpha=(this.ja.some(p=>!p.gone)?.2:.42)*Math.min(1,this.t2);g.fillRect(w.x-w.m/2,w.y+f*.55,w.m,2)}}
   for(const p of this.ja)if(p.im)put(p.im,p.x,p.y-p.gone*14,1+p.gone*.25,p.a*(1-p.gone));
   for(const w of this.w){if(w.k<0)continue;let x=w.x,y=w.y,s=1,a=1;if(w.k<1){const t=ease(w.k),q=1-t;x=q*q*w.sx+2*q*t*mix(w.sx,w.mx,.5)+t*t*w.x;y=q*q*w.sy+2*q*t*mix(w.sy,w.my,.5)+t*t*w.y;a=Math.min(1,w.k*3);s=mix(.7,1,t)}
    if(e){x=mix(w.x,this.cx,e);y=mix(w.y,this.cy,e);s=1-.75*e}s*=1+.16*Math.min(1,w.pop);const sp=this.spoken===w.i,L=w.l>=1;
@@ -84,9 +84,13 @@ P.draw=function(vo){const g=this.g,d=this.d;if(!this.on){if(this.dirty){g.setTra
  if(this.bead&&this.bead.s>0){const b=this.bead,z=(M==='bead'?1+.03*Math.sin(this.t*3):1)*b.s;g.imageSmoothingEnabled=false;const S=this.R*.62*z*d,G=g.createRadialGradient(b.x*d,b.y*d,0,b.x*d,b.y*d,S*1.15);g.setTransform(1,0,0,1,0,0);G.addColorStop(0,'rgba(255,255,255,.35)');G.addColorStop(1,'rgba(134,205,247,0)');g.globalAlpha=1;g.fillStyle=G;g.fillRect(b.x*d-S*1.2,b.y*d-S*1.2,S*2.4,S*2.4);g.drawImage(b.im,b.x*d-S/2,b.y*d-S/2,S,S);g.imageSmoothingEnabled=true}
  g.setTransform(d,0,0,d,0,0);for(const s of this.st){const e=Math.sin(s.t/s.m*Math.PI),z=Math.round(s.z*e)+1;g.globalAlpha=Math.min(1,e*1.6);g.fillStyle=s.c;g.fillRect(s.x-z*1.5,s.y-.75,z*3,1.5);g.fillRect(s.x-.75,s.y-z*1.5,1.5,z*3);g.fillStyle='#fff';g.fillRect(s.x-1,s.y-1,2,2)}g.globalAlpha=1};
 
-/* ---- 言葉の玉: 21×21 ドットの ガラス玉。中に星が1つ。色は5つ ---- */
-const PAL=[['#0f2c5c','#2f79cf','#86cdf7','#dff4ff'],['#2a1272','#7447cc','#bd9af5','#efe4ff'],['#5b3a10','#c98a2e','#ffd27c','#fff5d6'],['#0d4a4a','#22a392','#7fe6cf','#e2fff7'],['#3a2a6a','#6f86e0','#b3c4ff','#f0f4ff']];
-function beadArt(c){const n=21,e=document.createElement('canvas');e.width=e.height=n;const g=e.getContext('2d'),p=PAL[c%5],m=10;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x-m,Y=y-m,r=Math.sqrt(X*X+Y*Y);if(r>10.3)continue;let k=r>9.2?'#0b0826':r>7.6?(X+Y<0?p[2]:p[1]):(X*.6+Y)>4.6?p[1]:p[0];if(r<=9.2&&r>7.6&&X+Y>6)k=p[2];g.fillStyle=k;g.fillRect(x,y,1,1)}
- g.fillStyle=p[3];for(let k=-5;k<=5;k++){g.fillRect(m+k,m,1,1);g.fillRect(m,m+k,1,1)}for(let k=-2;k<=2;k++){g.fillRect(m+k,m-1,1,1);g.fillRect(m+k,m+1,1,1);g.fillRect(m-1,m+k,1,1);g.fillRect(m+1,m+k,1,1)}g.fillStyle='#fff';g.fillRect(m-1,m-1,3,3);g.fillRect(5,4,3,2);g.fillRect(4,5,2,2);return e}
+/* ---- 言葉の玉: 25×25 ドットの ガラス玉。中に星が1つ。色は5つ ---- */
+const PAL=[['#0f2c5c','#1f5aa6','#4f9fe6','#a9dcff'],['#2a1272','#5a34b0','#9a72e4','#dcc6ff'],['#463010','#a8742a','#f0b850','#fff0c0'],['#0d4a4a','#188a80','#4fd0b8','#c4fbea'],['#26305e','#4a62b8','#8ea6f0','#d8e2ff']];
+function beadArt(c){const n=25,e=document.createElement('canvas');e.width=e.height=n;const g=e.getContext('2d'),p=PAL[c%5],m=12,D=(x,y,k)=>{g.fillStyle=k;g.fillRect(x,y,1,1)};
+ /* 光は左上から。右下の内がわに、すけて回りこんだ明るい三日月 */
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x-m,Y=y-m,r=Math.sqrt(X*X+Y*Y);if(r>12.2)continue;if(r>11.2){D(x,y,'#0b0826');continue}const l=(X*.62+Y*.78)/11,u=r/11.2,v=.95-1.15*Math.hypot(X+4,Y+5)/14+(l>.35?Math.pow(u,5)*1.25*(l-.2):0)+((x+y)&1?.06:-.06);D(x,y,p[v<.18?0:v<.48?1:v<.8?2:3])}
+ /* 中の星 */
+ for(let k=-5;k<=5;k++){const h=Math.abs(k)>3?p[3]:'#fff';D(m+k,m+1,h);D(m,m+1+k,h)}for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])D(m+a,m+1+b,p[3]);
+ for(const [x,y] of [[6,4],[7,4],[8,4],[5,5],[6,5],[7,5],[5,6],[4,7],[5,7],[4,8]])D(x,y,'#fff');return e}
 K.bead=beadArt;K.pieces=pieces;root.KOTOBA=K;
 })(window);
