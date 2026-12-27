@@ -38,10 +38,9 @@ def hall(x, mix, sec):   # 広間のひびき(計算で作る)
 def save(name, x, kb):
     x = x / np.abs(x).max() * .84; p = os.path.join(OUT, name + '.mp3')
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(R), '-ac', '1', '-i', '-', '-b:a', '%dk' % kb, p], input=(x * 32767).astype(np.int16).tobytes(), check=True); return round(len(x) / R, 2), os.path.getsize(p)
-SAGE = dict(three="My magic works three times. No more.", tell="Tell the crystal three feelings.", born="Your voice is born.", stroke="Now, stroke the crystal, gently.", last="Listen well. This is the last time.", weave="Keep stroking. Your voice is taking shape.", hear="I could not hear you. Speak once more.")
-ASK = dict(joy="What made you happy?", wow="What surprised you?", hope="What are you looking forward to?")
+SAGE = dict(three="My magic works three times. No more.", tell="Talk to the crystal, like an old friend.", born="Your voice is born.", stroke="Now, stroke the crystal, gently.", last="Listen well. This is the last time.", weave="Keep stroking. Your voice is taking shape.", hear="I could not hear you. Speak once more.")
 rep = {}
-for k, t in [('s_' + a, b) for a, b in SAGE.items()] + [('q_' + a, b) for a, b in ASK.items()]:
+for k, t in [('s_' + a, b) for a, b in SAGE.items()]:
     ps = [say(q.strip(), 'bm_george', .80) for q in re.findall(r'[^.!?]+[.!?]', t)]; x = np.concatenate(sum([[p, np.zeros(int(.34 * R))] for p in ps], [])); x = np.interp(np.arange(int(len(x) / .94)) * .94, np.arange(len(x)), x)   # すこし低く
     rep[k] = save(k, hall(x, .34, 1.5), 48)
 print(json.dumps(rep, indent=0))

@@ -14,9 +14,8 @@ function shot(name){const b=Buffer.alloc(W*FH*3);for(let y=0;y<FH;y++)for(let x=
 const circ=(t,r,w)=>o.touch(true,Math.cos(t*w)*r,Math.sin(t*w)*r);
 run(4);shot('01-idle');run(1.2,t=>circ(t,.55,5));shot('02-stroke');o.touch(false);run(1.5);
 o.dimT=.7;o.toneT=.66;o.num=8;for(let k=0;k<8;k++)run(.2,t=>{o.voice=.3+.5*Math.abs(Math.sin(t*9+k))});shot('03-rec');o.voice=0;o.num=-1;o.dimT=1;o.toneT=.24;
-o.feel(.66);run(2);o.feel(.02);run(2);o.feel(.33);run(2.5);shot('04-three');
 o.gathT=1;const D=24;let sh=[[.03,'05-g03'],[.2,'06-g20'],[.45,'07-g45'],[.62,'08-g62'],[.8,'09-g80'],[.97,'10-g97']];let n=0;run(D,t=>{o.grow=Math.min(1,t/D);if(o.grow>.3&&o.grow<.7)circ(t,.6,5);else o.touch(false);if(sh.length&&o.grow>=sh[0][0])shot(sh.shift()[1])});
-o.finish&&o.finish();for(let k=0;k<6;k++){run(.12);shot('11-fin'+k)}run(2);shot('12-after');
+o.finish&&o.finish();for(let k=0;k<6;k++){run(.12);shot('11-fin'+k)}run(.6);o.sing=1;for(let k=0;k<4;k++)run(.6,t=>{o.voice=.5+.5*Math.sin(t*9+k)});shot('12-voice');o.voice=.9;run(.25);shot('13-voice2');o.voice=0;o.sing=0;o.gathT=0;o.grow=0;run(2);shot('14-after');
 T.sort((a,b)=>a-b);console.log('frames',f,'px',o.n,'median ms',T[T.length>>1].toFixed(2),'p95',T[T.length*.95|0].toFixed(2));
 /* 点滅: 玉ぜんたいの平均の明るさ(相対輝度)が 0.1 以上 上下する回数が、1秒に3回をこえないか */
 let ext=LU[0],dir=0,ev=[];LU.forEach((v,i)=>{if(dir>=0&&v>ext)ext=v;else if(dir<=0&&v<ext)ext=v;else if(Math.abs(v-ext)>=.1){ev.push(i);dir=v>ext?1:-1;ext=v}});
