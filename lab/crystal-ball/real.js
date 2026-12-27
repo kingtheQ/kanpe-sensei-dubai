@@ -3,7 +3,7 @@
    → 英語の声は このスマホの中で作る(../../ptts/ と ../myvoice-en/core.js。ゲームの水晶と同じ部品。fast.js で速くする)。声の手本は、話している途中で先に作りはじめる。
    録音・文字・できた声は、この画面の中(メモリ)だけ。どこにも保存しない。保存するのは「送ってOK」の印と合言葉だけ(localStorage)。 */
 window.REAL=function(){'use strict';
-const URL_=@@RELAY@@+'/crystal',MV=window.MVCORE,K='crystal-proto-',CAP=30,ST=1.3,REF=5.4,PACE=150,GAP=.07,GROUP=22,EXPB=146e6;
+const URL_=@@RELAY@@+'/crystal',MV=window.MVCORE,K='crystal-proto-',CAP=30,ST=1.3,REF=6.6,PACE=150,GAP=.07,GROUP=22,EXPB=146e6;
 const now=()=>performance.now(),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(K+k)||'';if(v)localStorage.setItem(K+k,v);else localStorage.removeItem(K+k)}catch(e){}return mem[k]=v===undefined?mem[k]||'':v},mem={};
 let mic=null,rec=null,clip=null,job=null,eng=null,tts=null,wl=null,src=null,run=0,ld=0,mwLast=0,quick=!!window.crossOriginIsolated,thr=quick?+(/[?&]t=(\d)/.exec(location.search)||[])[1]||((navigator.hardwareConcurrency||4)>=6?3:2):1;
 const can=()=>{try{return !!(MV&&window.MediaRecorder&&window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.OfflineAudioContext&&window.Worker)}catch(e){return false}};
@@ -17,9 +17,9 @@ function micOpen(ctx,ok,ng){micClose();navigator.mediaDevices.getUserMedia({audi
   try{const a=ctx.createAnalyser(),n=ctx.createMediaStreamSource(st);a.fftSize=1024;n.connect(a);mic={st,a,n,d:new Float32Array(1024)};live(false);ok()}catch(e){st.getTracks().forEach(t=>t.stop());ng('mic')}},e=>ng(e&&e.name==='NotAllowedError'?'mic_no':'mic'))}
 const live=on=>{if(mic)mic.st.getAudioTracks().forEach(t=>{t.enabled=on})};
 function level(){if(!mic||!rec)return 0;mic.a.getFloatTimeDomainData(mic.d);let s=0;for(let i=0;i<1024;i++)s+=mic.d[i]*mic.d[i];const v=Math.sqrt(s/1024);rec.pk=Math.max(rec.pk,v);return Math.min(1,v/Math.max(.02,rec.pk)*(rec.pk>.004?1:rec.pk/.004))}
-function clipStart(){live(true);clip=null;try{const ty=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t)),mr=new MediaRecorder(mic.st,Object.assign({audioBitsPerSecond:96000},ty?{mimeType:ty}:{})),r={mr,p:[],t0:now(),pk:0,ref:null,try:7e3};
+function clipStart(){live(true);clip=null;try{const ty=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t)),mr=new MediaRecorder(mic.st,Object.assign({audioBitsPerSecond:96000},ty?{mimeType:ty}:{})),r={mr,p:[],t0:now(),pk:0,ref:null,try:8e3};
   mr.ondataavailable=e=>{if(!e.data||!e.data.size||!r.p)return;r.p.push(e.data);if(rec===r&&!r.ref&&now()-r.t0>r.try)early(r)};mr.start(200);rec=r;return true}catch(e){return false}}
-/* 話している途中で、はじめの7秒ぶんから 声の手本を先に作る(話し終わってからの待ち時間が、そのぶん減る) */
+/* 話している途中で、はじめの8秒ぶんから 声の手本を先に作る(話し終わってからの待ち時間が、そのぶん減る) */
 function early(r){r.try=1e9;new Blob(r.p,{type:r.mr.mimeType}).arrayBuffer().then(decode).then(c=>{if(rec!==r)return;if(c.sec<REF-.6){r.try=now()-r.t0+2500;return}r.ref=voiceOf(c);r.ref.catch(()=>{r.ref=null})}).catch(()=>{r.try=now()-r.t0+2500})}
 /* 話し終わり。声が入っていれば true、短すぎ・小さすぎなら false(もう一度 聞く) */
 function clipEnd(){const r=rec;rec=null;if(!r)return Promise.resolve(false);
@@ -29,7 +29,7 @@ async function decode(buf){const oc=new OfflineAudioContext(1,16000,48000),b=awa
  let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));if(pk<.006)throw bad('short');
  let pcm=MV.trimSilence(x,sr,Math.min(.02,pk*.12));if(pcm.length>sr*CAP)pcm=pcm.subarray(0,sr*CAP|0);if(pcm.length<sr*1.5)throw bad('short');
  const y=new Float32Array(pcm.length);for(let i=0;i<y.length;i++)y[i]=pcm[i]*.7/pk;return {pcm:y,sr,sec:y.length/sr,v:null}}
-/* 声の手本: はじめの5.4秒(ゆっくりにして7秒)。長くすると 1語ごとの計算も おそくなる */
+/* 声の手本: はじめの6.6秒(ゆっくりにして約8.6秒)。長くすると 1語ごとの計算も おそくなる */
 async function voiceOf(c){const t=await warm(),a=now(),p=MV.prepRef(c.pcm.subarray(0,c.sr*REF|0),c.sr,ST),v=await t.cloneVoice(p.pcm.slice(),{inputSampleRate:p.rate});voiceOf.ms=now()-a;if(job)job.beat=now();return v}
 /* 聞き取り用の 16kHz の1本にする */
 async function down(c){const n=Math.min(30.2,c.sec)*16000|0,o=new OfflineAudioContext(1,n,16000),q=o.createBuffer(1,c.pcm.length,c.sr);q.copyToChannel(c.pcm,0);const s=o.createBufferSource();s.buffer=q;s.connect(o.destination);s.start();return wav64((await o.startRendering()).getChannelData(0),16000)}
@@ -95,4 +95,4 @@ function nums(o){const m=job.m,g=(o&&o.gap||[]).slice().sort((a,b)=>a-b),len=rea
 let last=[];const info=o=>{last=nums(o);return [['聞き取った 日本語',job.ja],['英語',job.en.join(' ')],['時間',last.join('／')]]};
 const copy=()=>{const t='水晶玉の試作の数字\n'+last.join('\n')+'\n'+navigator.userAgent;return navigator.clipboard?navigator.clipboard.writeText(t).then(()=>true,()=>false):Promise.resolve(false)};
 return {can,ok:v=>ls('ok1',v&&'1'),code:v=>ls('code',v),warm:()=>{warm().catch(()=>{})},micOpen,micClose,clipStart,clipEnd,level,drop,go,flow,group,canPlay,prog,play,stop,why,info,copy,
- again:()=>{const j=job;if(j){j.m.wait=0;start(j)}},err:()=>job?job.err:'',eta:()=>job&&job.g0&&!canPlay()?Math.ceil(remain(job)/1000):0,loading:()=>ld<1,job:()=>job}};
+ again:()=>{const j=job;if(j){j.m.wait=0;start(j)}},err:()=>job?job.err:'',eta:()=>job&&job.g0&&(job.got>.8||job.mw||mwLast)&&!canPlay()?Math.ceil(remain(job)/1000):0,loading:()=>ld<1,job:()=>job}};

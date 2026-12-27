@@ -62,7 +62,7 @@ const ST=window.__st={cost:[],gap:[],state:()=>S,real:R,orb:()=>O,q:()=>coarse,c
 function fit(){const vw=innerWidth,vh=innerHeight,dpr=devicePixelRatio||1,winH=150;px=Math.max(1,Math.round(dpr*(1.5+coarse*.6)))/dpr;
  const Rc=Math.min(vw*.468,(vh-winH-14)/2.46,300),R=Math.floor(Rc/px);W=Math.ceil(vw/px);H=Math.ceil(vh/px);
  const free=vh-winH-Rc*2.42,cyc=Math.max(Rc+8,Rc+free*.55);const y0=Math.round((cyc-Rc*1.42)/px),h=Math.ceil(R*2.86);top0=y0;
- const old=O;O=new ORB.Orb(R,W,h,W>>1,Math.round(cyc/px)-y0,old?undefined:11);if(old){for(const k of ['charge','gold','core','om','magic','num','dim','dimT','t','rot','tone','toneT','grow','gath','gathT','sat','fin','bang'])O[k]=old[k]}
+ const old=O;O=new ORB.Orb(R,W,h,W>>1,Math.round(cyc/px)-y0,old?undefined:11);if(old){for(const k of ['charge','gold','core','om','magic','num','dim','dimT','t','rot','tone','toneT','grow','gath','gathT','fin','bang','sing'])O[k]=old[k]}
  ob.width=W;ob.height=h;ob.style.width=W*px+'px';ob.style.height=h*px+'px';ob.style.top=y0*px+'px';sp.width=W;sp.height=H;sp.style.width=W*px+'px';sp.style.height=H*px+'px';
  img=cx1.createImageData(W,h);buf=new Uint32Array(img.data.buffer);see()}
 /* 玉の向こうに見える景色: 画面の背景と同じ絵を、同じ場所・同じ暗さで用意して 玉へわたす */
@@ -105,17 +105,17 @@ const SEC=30;let qn=0,r0=0,mt=0,seen=0,said=0,fast=0,bt=0,tb=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function sage(k,done){show('',L[k][0],L[k][1]);voice('s_'+k,done)}
 let skip=null;win.addEventListener('click',e=>{if(e.target.closest('button')||!skip||$('bt').firstChild)return;const f=skip;skip=null;f()});
-function calm(){O.gathT=0;O.grow=0;O.fin=-1;O.num=-1;O.dimT=1;O.toneT=.24;O.voice=0}
+function calm(){O.gathT=0;O.grow=0;O.fin=-1;O.sing=0;O.num=-1;O.dimT=1;O.toneT=.24;O.voice=0}
 function open(){S='open';stop();R.drop();calm();O.magic=3;O.charge=0;show('pick','','',[['はじめる',()=>gate(()=>{S='talk';const b=()=>{skip=begin;sage('tell',begin)};skip=b;sage('three',b)})]])}
 /* お題 */
 function begin(){skip=null;stop();S='mic';calm();R.drop();show('pick','','マイクを ひらいています…');R.micOpen(ctx,()=>{if(S==='mic')ask();else R.micClose()},fail)}
-function ask(note){S='ask';O.num=-1;O.dimT=.85;show('ask','','',[['話す（'+SEC+'秒まで）',talk],['ほかの お題に する',()=>{qn++;ask()}]]);topic(note||'こう 言いはじめて、思いつくまま つづけて どうぞ。')}
+function ask(note){S='ask';O.num=-1;O.dimT=.85;show('ask','','',[['話す（'+SEC+'秒まで）',talk],['ほかの お題に する',()=>{qn++;ask()}]]);topic(note||'こう 言いはじめて、思いつくまま どうぞ。')}
 function topic(note){const [q,st,cu]=Q[qn%Q.length],j=$('jp');win.style.setProperty('--f','#86cdf7');j.textContent='';j.appendChild(el('div','qu',q));const s=el('div','st',note);s.appendChild(el('b','',st));j.appendChild(s);const c=el('div','cu');c.appendChild(el('em','','つまったら'));cu.forEach(x=>c.appendChild(el('span','',x)));j.appendChild(c)}
-function talk(){if(S!=='ask')return;stop();if(!R.clipStart()){fail('mic');return}S='rec';r0=performance.now();O.dimT=.7;O.num=SEC;show('ask','','',[['話しおわる',talked]]);topic('10秒くらいでも だいじょうぶ。声に合わせて 水晶が 光ります。');const b=el('div','bar t'),i=el('i');i.id='tb';i.style.width='100%';b.appendChild(i);$('jp').appendChild(b)}
+function talk(){if(S!=='ask')return;stop();if(!R.clipStart()){fail('mic');return}S='rec';r0=performance.now();O.dimT=.7;O.num=SEC;show('ask','','',[['話しおわる',talked]]);topic('10秒くらいでも、だいじょうぶです。');const b=el('div','bar t'),i=el('i');i.id='tb';i.style.width='100%';b.appendChild(i);$('jp').appendChild(b)}
 function talked(){if(S!=='rec')return;S='hold';O.num=-1;O.voice=0;R.clipEnd().then(ok=>{if(S!=='hold')return;if(!ok){ask('声が 聞こえませんでした。もういちど、近くで どうぞ。');return}
   O.ring(1,.02,.7);O.burst(24,.6);[0,2,4,6].forEach((n,k)=>bell(SC[n],.05,k*.1,1.5));qn++;O.magic=Math.max(0,O.magic-1);R.go();make(false)})}
 /* 声を作る: 光が集まる。again=できている声を もういちど */
-function make(again){skip=null;stop();S='make';mt=0;tb=0;said=0;seen=0;fast=again;O.dimT=1;O.toneT=.24;O.fin=-1;O.grow=0;O.gathT=1;
+function make(again){skip=null;stop();S='make';mt=0;tb=0;said=0;seen=0;fast=again;O.dimT=1;O.toneT=.24;O.fin=-1;O.sing=0;O.grow=0;O.gathT=1;
  win.className='make';$('en').textContent='';$('bt').textContent='';const j=$('jp');j.textContent='';const m=el('div','mk'),p=el('p','',''),n=el('b');p.id='mp';n.id='mn';m.appendChild(p);m.appendChild(n);const b=el('div','bar'),i=el('i');i.id='mb';b.appendChild(i);j.appendChild(m);j.appendChild(b);word();voice('s_stroke')}
 function word(){const p=$('mp');if(!p)return;const load=!fast&&R.loading(),t=load?'声のしくみを 読みこんでいます':O.grow<.22?'水晶を 撫でてごらん':O.grow<.6?'光が 集まってきた':O.grow<.9?'声が かたちに なっていく':'もうすぐ うまれる',e=fast?0:R.eta(),u=load?'はじめてのときだけです。撫でて 待っていてね。':e>4?'あと '+Math.ceil(e/5)*5+'秒くらい。撫でると 光が ふえます。':'撫でると、光が たくさん 集まります。';if(p.dataset.t!==t+u){p.dataset.t=t+u;p.textContent=t;p.appendChild(el('span','',u))}}
 function making(dt){mt+=dt;const w=fast?1:R.prog(),cap=fast?.13+.30*(O.down?Math.min(1,.4+O.speed):0):seen>=1?.55:.22;seen=Math.max(seen,w);O.grow=Math.min(1,O.grow+Math.min(cap*dt,Math.max(0,seen-O.grow)*(1-Math.exp(-dt*2.2))+(seen>=1?.10*dt:0)));
@@ -124,7 +124,7 @@ function making(dt){mt+=dt;const w=fast?1:R.prog(),cap=fast?.13+.30*(O.down?Math
  /* 賢者の「うまれた」は、できあがる少し前に言いはじめる(言い終わるのを待つ時間を なくす) */
  if(!tb&&(seen>=1&&O.grow>.55||!fast&&R.eta()>0&&R.eta()<4&&O.grow>.45)){tb=mt;voice('s_born')}if(seen>=1&&O.grow>=.985&&mt-tb>2.4)born()}
 function born(){S='born';bt=0;O.grow=1;O.finish();[0,3,5,7,8].forEach((i,k)=>bell(SC[i],.07,.4+k*.08,2.2));try{navigator.vibrate&&navigator.vibrate([18,60,40])}catch(e){}show('',L.born[0],L.born[1])}
-function speakOut(){S='voice';O.charge=0;win.className='me off';stop();R.play(ctx,ana,s=>{if(S==='voice'){O.toneT=.33;O.ring(1,.33,.6);show('me',s)}},()=>{if(S==='voice')after()})}
+function speakOut(){S='voice';O.sing=1;O.charge=0;win.className='me off';stop();R.play(ctx,ana,s=>{if(S==='voice'){O.ring(1,.02,.6);show('me',s)}},()=>{if(S==='voice')after()})}
 function gate(f){if(!R.can()||!ctx){show('pick read','','このブラウザでは、マイクか音が使えません。Android の Chrome で開いてください。',[['もどる',open]]);return}
  const code=(m)=>{if(R.code()){R.warm();f();return}show('pick read code','',m||'試作の 合言葉を 入れてください。',[['これで ひらく',()=>{const v=$('cd').value.trim();if(v){$('cd').blur();R.code(v);code()}}],['やめる',open]]);
   const i=document.createElement('input');i.id='cd';i.type='text';i.autocapitalize='off';i.autocomplete='off';i.spellcheck=false;i.maxLength=80;i.setAttribute('aria-label','合言葉');i.onkeydown=e=>{if(e.key==='Enter')$('b0').click()};$('bt').prepend(i)};
@@ -134,7 +134,7 @@ const askCode=()=>{R.code('');gate(()=>{O.magic=Math.max(0,O.magic-1);R.again();
 function fail(w){const [t,again]=R.why(w),was=S;stop();R.stop();R.micClose();calm();if(was==='make')O.magic=Math.min(3,O.magic+1);S='fail';const bs=[],re=()=>{O.magic=Math.max(0,O.magic-1);R.again();make(false)};if(w==='bad_code')bs.push(['合言葉を 入れなおす',askCode]);else if(again)bs.push(['もういちど 送る',re]);bs.push(['話しなおす',begin],['さいしょから',open]);
  const go=()=>show('pick read','',t,bs);if(w==='no_speech'){skip=go;sage('hear',()=>{if(S==='fail')go()})}else go()}
 function info(){S='info';show('pick read','','',[['数字を コピー',()=>{const b=$('b0');R.copy().then(k=>{b.textContent=k?'コピーしました':'コピーできませんでした'})}],['もどる',after]]);const d=el('div','scr');R.info(ST).forEach(([h,x])=>{d.appendChild(el('b','',h));d.appendChild(document.createTextNode(x))});$('jp').appendChild(d)}
-function after(){const was=S;S='after';O.voice=0;O.toneT=.24;if(was!=='info')O.burst(20,.6);const m=O.magic,b=[['もういちど 撫でて きく',()=>make(true)]];if(m>0)b.push(['話しなおす（魔法は のこり '+m+'回）',()=>{S='talk';if(m===1){skip=begin;sage('last',begin)}else begin()}]);else b.push(['さいしょから',open]);b.push(['聞き取りと時間を 見る',info]);show('pick','','',b)}
+function after(){const was=S;S='after';O.voice=0;O.toneT=.24;O.sing=0;O.gathT=0;O.grow=0;if(was!=='info')O.burst(20,.6);const m=O.magic,b=[['もういちど 撫でて きく',()=>make(true)]];if(m>0)b.push(['話しなおす（魔法は のこり '+m+'回）',()=>{S='talk';if(m===1){skip=begin;sage('last',begin)}else begin()}]);else b.push(['さいしょから',open]);b.push(['聞き取りと時間を 見る',info]);show('pick','','',b)}
 
 /* ---- 指 ---- */
 let pid=null,trav=0,note=0,hap=0,lpx=0,lpy=0;
@@ -155,7 +155,7 @@ if(S==='rec'){const l=SEC-(now-r0)/1000;O.num=Math.max(0,Math.ceil(l));O.voice=R
  if(S==='born'){bt+=dt;if(bt>1.25&&(!O.down||bt>3))speakOut()}
  if(!O.down&&S!=='voice'&&S!=='make')O.charge*=Math.exp(-dt*.7);
  if(S==='voice'&&ctx&&ctx.state==='running'){ana.getByteTimeDomainData(adat);let s=0;for(let i=0;i<512;i++){const v=(adat[i]-128)/128;s+=v*v}O.voice=Math.min(1,Math.sqrt(s/512)*3)}else if(S==='voice')O.voice=.3+.25*Math.sin(now/170);
- if(S==='voice'){nr-=dt;if(O.voice>.42&&edge<=.42&&nr<0){O.ring(1,O.toneT,.5);nr=.34}edge=O.voice}
+ if(S==='voice'){nr-=dt;if(O.voice>.42&&edge<=.42&&nr<0){O.ring(1,.02+.31*O.rnd(),.5);nr=.34}edge=O.voice}
  if(ctx&&tg){const g=O.down?Math.min(.20,.018+O.speed*.055):0,t=ctx.currentTime;tg.gain.setTargetAtTime(g,t,O.down?.07:.35);const b=1+.012*O.lx-.02*O.ly+.004*Math.sin(now/180);tones.forEach(([o,f],i)=>o.frequency.setTargetAtTime(f*b*(1+.12*O.grow),t,.06));duck.gain.setTargetAtTime(S==='voice'?.35:1,t,.2)}
  O.step(dt);O.render(buf);cx1.putImageData(img,0,0);
  const any=O.sp.length+O.ga.length;if(any||ST.dirty){cx2.clearRect(0,0,W,H);O.sparks(dot);ST.dirty=any>0}

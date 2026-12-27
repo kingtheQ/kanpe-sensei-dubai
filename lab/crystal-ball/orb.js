@@ -49,7 +49,7 @@ function Orb(R,W,H,cx,cy,seed){
  for(i=0;i<np;i++){o.born(i);o.li[i]=rnd()*o.ml[i]}
  o.tw=[];o.sp=[];o.rg=[];
  o.rot=0;o.calm=1;o.om=.55;o.lx=0;o.ly=0;o.la=0;o.fx=0;o.fy=0;o.fvx=0;o.fvy=0;o.turn=0;o.down=false;o.charge=0;o.gold=0;o.core=.5;o.suck=0;o.voice=0;o.vs=0;o.speed=0;o.dim=1;o.dimT=1;o.num=-1;o.tone=.24;o.toneT=.24;
- o.fin=-1;o.grow=0;o.gath=0;o.gathT=0;o.hit=0;o.ga=[];o.acc=0;
+ o.fin=-1;o.sing=0;o.grow=0;o.gath=0;o.gathT=0;o.hit=0;o.ga=[];o.acc=0;
  for(k=0;k<D*D;k++){o.di[k]=0}
  o.q4=0;for(k=0;k<4;k++)o.neb(1);
 }
@@ -99,13 +99,15 @@ P.burst=function(n,pw){var o=this;for(var i=0;i<n&&o.sp.length<220;i++){var a=o.
 /* 声を作っているあいだ: 星くずのような 小さな点だけが、四方から まっすぐ中心へ集まる(しっぽ・かたまりは作らない。キング 2026-12-27)。
    中心は 形のある玉ではなく、白い光。grow(0〜1=本当の進み)のぶんだけ、明るさと 光のすじが 伸びる */
 P.mote=function(x,y,h){var o=this;if(o.ga.length<640)o.ga.push({x:x,y:y,h:h,v:.20+.16*o.rnd(),t:0,z:o.rnd(),p:o.rnd()*6.28})};
-P.rad=function(){var f=this.fin,k=1;if(f>=0)k=f<.42?1-.72*sm(0,.42,f):.28+1.6*sm(.42,.75,f);return (.05+.34*Math.pow(this.grow,1.1))*k};
+P.rad=function(){var f=this.fin,k=1;if(f>=0)k=f<.42?1-.72*sm(0,.42,f):.28+1.6*sm(.42,.75,f)-.88*sm(.95,1.5,f);return (.05+.34*Math.pow(this.grow,1.1))*k};
 /* できた: いちど きゅっと小さくなって、ぱっと ひらく(光るのは1回だけ) */
 P.finish=function(){this.fin=0;this.bang=0};
 P.gather=function(dt){var o=this,i,k,s,r,rc=o.rad(),g=o.gath,ex=o.W/2/o.R,push=o.down?Math.min(1,.45+o.speed*.35):0;
- if(o.fin>=0){o.fin+=dt;if(o.fin>.42&&!o.bang){o.bang=1;o.ring(1.3,.02,1.1);o.ring(1.1,.33,.7);o.burst(130,1.5);o.gathT=0}if(o.fin>2.2){o.fin=-1;o.grow=0;o.ga.length=0}}
+ if(o.fin>=0){o.fin+=dt;if(o.fin>.42&&!o.bang){o.bang=1;o.ring(1.3,.02,1.1);o.ring(1.1,.33,.7);o.burst(130,1.5);o.gathT=0}if(o.fin>1.6){o.fin=-1;if(!o.sing){o.grow=0;o.ga.length=0}}}
+ /* 声が鳴っているあいだは、同じ白い光が 声に合わせて またたく(粒は集めない) */
+ if(o.sing){o.gathT=.85;if(o.fin<0)o.grow+=(.10+.42*o.vs-o.grow)*(1-Math.exp(-dt*7))}
  o.gath+=(o.gathT-o.gath)*(1-Math.exp(-dt*(o.gathT>o.gath?2.6:1.5)));o.hit*=Math.exp(-dt*5);o.tone+=(o.toneT-o.tone)*(1-Math.exp(-dt*4));
- if(o.gathT>0&&g>.2&&o.fin<0){o.acc+=dt*(105+45*o.grow+190*push);while(o.acc>1){o.acc--;var z=o.rnd(),h=z<.34?.02:z<.62?.33:z<.84?.62:1,a=o.rnd()*6.2832;
+ if(o.gathT>0&&g>.2&&o.fin<0&&!o.sing){o.acc+=dt*(105+45*o.grow+190*push);while(o.acc>1){o.acc--;var z=o.rnd(),h=z<.34?.02:z<.62?.33:z<.84?.62:1,a=o.rnd()*6.2832;
    if(push&&o.rnd()<.4){r=.05+.24*o.rnd();o.mote(o.lx+Math.cos(a)*r,o.ly+Math.sin(a)*r,h)}
    else{r=.75+1.25*Math.sqrt(o.rnd());o.mote(Math.cos(a)*Math.min(r,ex*1.02/Math.max(.2,Math.abs(Math.cos(a)))),Math.sin(a)*r*1.2,h)}}}
  for(i=o.ga.length-1;i>=0;i--){s=o.ga[i];s.t+=dt;r=Math.sqrt(s.x*s.x+s.y*s.y)+1e-4;if(r<.05+rc*.35||s.t>9||(o.gathT<=0&&g<.12)){if(r<.4)o.hit=Math.min(1,o.hit+.03);o.ga.splice(i,1);continue}
@@ -178,7 +180,7 @@ P.star=function(x,y,h){if(x*x+y*y>.8)return;var z=this.rnd();this.tw.push({x:x,y
 /* 暗い所ほど すける。明るい光だけが 玉の中に うかぶ */
 var WT=new Uint16Array(256);(function(){for(var i=0;i<256;i++)WT[i]=Math.round(256*Math.min(1,Math.pow(i/255*2.15,1.25)))})();
 /* 1ドットずつ色を決めて out(Uint32, ABGR)へ */
-P.render=function(out){var o=this,bk=o.bk,ri=o.ri,pi=o.pi,ph=o.ph,an=o.an,ga=o.gath>.01,n=o.n,di=o.di,dh=o.dh,ti=o.ti,th=o.th,po=o.po,pt=o.pt,pd=o.pd,wx=o.wx,wy=o.wy,bi=o.bi,bh=o.bh,cg=o.cg,by=o.by,at=o.at,rb=o.rb,ab=o.ab,hr=(-o.rot*.8/6.2832*256)|0,hmx=.06+.30*Math.min(1,o.gold*1.1+(o.suck>0?.4:0)),rp=o.rp,rq=o.rq,lv=o.lv,X=o.X,Y=o.Y,core=o.core*.60,chue=o.tone+(.94-o.tone)*o.gold,la=o.la*(o.down?1:.6)*(1-.72*o.gath),fh=.97*(1-o.gath)+.10*o.gath,r=Math.sqrt(o.lx*o.lx+o.ly*o.ly),lf=1.42-.42*r*r,lx=o.lx*lf,ly=o.ly*lf,dm=o.dim,fl=210-60*o.charge,k,i;
+P.render=function(out){var o=this,bk=o.bk,ri=o.ri,pi=o.pi,ph=o.ph,an=o.an,ga=o.gath>.01,n=o.n,di=o.di,dh=o.dh,ti=o.ti,th=o.th,po=o.po,pt=o.pt,pd=o.pd,wx=o.wx,wy=o.wy,bi=o.bi,bh=o.bh,cg=o.cg,by=o.by,at=o.at,rb=o.rb,ab=o.ab,hr=(-o.rot*.8/6.2832*256)|0,hmx=.06+.30*Math.min(1,o.gold*1.1+(o.suck>0?.4:0)),rp=o.rp,rq=o.rq,lv=o.lv,X=o.X,Y=o.Y,core=o.core*.60,chue=(o.tone+(.94-o.tone)*o.gold)*(1-o.gath)+.05*o.gath,la=o.la*(o.down?1:.6)*(1-.72*o.gath),fh=.97*(1-o.gath)+.10*o.gath,r=Math.sqrt(o.lx*o.lx+o.ly*o.ly),lf=1.42-.42*r*r,lx=o.lx*lf,ly=o.ly*lf,dm=o.dim,fl=210-60*o.charge,k,i;
  for(k=0;k<n;k++){var q=pd[k],a=wx[k],b=wy[k],w0=(1-a)*(1-b),w1=a*(1-b),w2=(1-a)*b,w3=a*b,t=pt[k],c=cg[k]*core,dx=X[k]-lx,dy=Y[k]-ly,dd=dx*dx+dy*dy,g=la*(.72/(1+dd*fl*3.2)+.20/(1+dd*26));
   var A=at[k],I=(di[q]*w0+di[q+1]*w1+di[q+D]*w2+di[q+D+1]*w3)*A,Hh=(dh[q]*w0+dh[q+1]*w1+dh[q+D]*w2+dh[q+D+1]*w3)*A,ta=ti[t]*A,w9=rb[k];
   Hh+=bh[k]+c*chue+g*fh+th[t]*A+rq[w9];I+=bi[k]+c+g+ta+rp[w9];if(ga){var z=w9*ri[an[k]]*.157|0;if(z<256){I+=pi[z];Hh+=ph[z]}}var h=Hh/I;if(h<.74&&!ga){h+=HM[(ab[k]+hr)&255]*hmx*(.74-h)*1.9;if(h>.72)h=.72}if(h>.74&&I>.55)h+=(I-.55)*.4;I*=dm;
