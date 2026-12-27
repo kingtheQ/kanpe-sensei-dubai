@@ -76,7 +76,7 @@ window.__ev=[];window.__sr=0;window.__dup=0;window.__on=[];window.__au=[];window
  document.addEventListener('click',function(){window.__ev.push(['click',performance.now()])},true);
  document.addEventListener('touchstart',function(){window.__ev.push(['touch',performance.now()])},{capture:true,passive:true});
  document.addEventListener('touchend',function(){window.__ev.push(['up',performance.now()])},{capture:true,passive:true});
- var b0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&Math.abs(this.buffer.duration-.25)<.002){window.__pp++;window.__au.push([performance.now(),performance.now()+250])}return b0.apply(this,arguments)};
+ var b0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&Math.abs(this.buffer.duration-.17)<.002){window.__pp++;window.__au.push([performance.now(),performance.now()+170])}return b0.apply(this,arguments)};
  /* にせの音声認識: Android のように、2つ重ねて開けない・1.5秒で自分から止まる・abort しても閉じるまで 120ミリ秒かかる */
  function F(){}F.prototype.start=function(){var r=this;if(window.__act){window.__dup++;throw new Error('InvalidStateError')}window.__sr++;window.__act=r;r.t0=performance.now();window.__on.push(r.iv=[r.t0,0]);
   setTimeout(function(){if(!r.dead&&r.onaudiostart)r.onaudiostart()},40);r.tm=setTimeout(function(){r.end()},1500)};
