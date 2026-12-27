@@ -13137,17 +13137,18 @@ var PCARD=(function(){
  function speak(i,done){var x=L[i];if(!x)return;hush();drop();busy=1;var my=tok,T=teacher(),c=ui.cards[i];c.classList.add('on');
   say(x.w,.95,T.pitch,function(){if(my!==tok)return;busy=0;c.classList.remove('on');if(done)done();arm(350);guideSoon(200)},T.sp)}   /* 声の余韻が消えてからマイクを開く */
  /* ---------- めくる音(計算で作る) ----------
-    キング 2026-12-27「めくる音はふわっとでいい」: 紙が空気をはらむ、やわらかい「ふわっ」。はじける音・こすれる音は入れない。先生の声と重なるので、小さく、低めに */
- var PAC=null,PB=[],pk=0,PLEN=.32;
- function paperWave(R,k){var n=Math.round(R*PLEN),a=new Float32Array(n),i,s=7919*(k+1),l1=0,l2=0,h=0,mx=0;
+    キング 2026-12-27「今はマイクが壊れたみたいな音。紙をめくるような、短く柔らかい音に」→ 確認ページの A さらっ・B ぺらっ・C ふわっ を聞き比べて「めくる音はふわっとでいい」。
+    これは、その C ふわっ と同じ式・同じ大きさ: 角を丸めた雑音(300〜1500Hz)を0.20秒。70ミリ秒かけてふくらみ、すっと消える */
+ var PAC=null,PB=[],pk=0;
+ function paperWave(R,k){var len=.2,at=.07,n=Math.round(R*len),a=new Float32Array(n),i,s=209458*(k+1),l1=0,l2=0,h=0,mx=0;
   function rnd(){s=(s*1103515245+12345)%2147483648;return s/1073741824-1}
-  for(i=0;i<n;i++){var t=i/n,p=.34+.03*k,e=t<p?Math.sin(1.5708*t/p):Math.cos(1.5708*(t-p)/(1-p));e*=e;   /* ふくらんで、すっと消える */
-   var c=1-Math.exp(-6.2832*(420+780*e+60*k)/R);l1+=c*(rnd()-l1);l2+=c*(l1-l2);h+=(1-Math.exp(-6.2832*180/R))*(l2-h);
+  var lo=1-Math.exp(-6.2832*1500/R),hi=1-Math.exp(-6.2832*300/R);
+  for(i=0;i<n;i++){var t=i/R;l1+=lo*(rnd()-l1);l2+=lo*(l1-l2);h+=hi*(l2-h);var e=t<at?.5-.5*Math.cos(3.1416*t/at):Math.pow(.5+.5*Math.cos(3.1416*(t-at)/(len-at)),2);
    a[i]=(l2-h)*e;if(Math.abs(a[i])>mx)mx=Math.abs(a[i])}
-  for(i=0;i<n;i++)a[i]*=.5/mx;return a}
+  for(i=0;i<n;i++)a[i]*=.32/mx;return a}
  function sndOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
  function paperReady(){try{if(!PAC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;PAC=new C();[0,1,2].forEach(function(k){var w=paperWave(PAC.sampleRate,k),b=PAC.createBuffer(1,w.length,PAC.sampleRate);b.getChannelData(0).set(w);PB.push(b)})}if(PAC.state==='suspended')PAC.resume()}catch(e){PAC=null}}
- function paper(){if(!PAC||!PB.length||!sndOn())return;try{var s=PAC.createBufferSource(),g=PAC.createGain();s.buffer=PB[pk=(pk+1)%PB.length];g.gain.value=.4;s.connect(g);g.connect(PAC.destination);s.start()}catch(e){}}
+ function paper(){if(!PAC||!PB.length||!sndOn())return;try{var s=PAC.createBufferSource(),g=PAC.createGain();s.buffer=PB[pk=(pk+1)%PB.length];g.gain.value=.7;s.connect(g);g.connect(PAC.destination);s.start()}catch(e){}}
  /* ---------- マイク(開いたまま) ---------- */
  var busy=0,dying=null,dyT=0,tA=0,tS=0,act=0,deny=false,rest=0,nerr=0,mic0=null,IDLE=60000;
  function canMic(){try{return !!SR&&!PREF.silent&&!deny}catch(e){return false}}
