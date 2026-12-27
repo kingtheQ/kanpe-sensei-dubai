@@ -12,7 +12,7 @@ button{font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
 button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated}
 #dark{position:absolute;inset:0;background:#080b1a;opacity:0;transition:opacity .5s steps(5,end)}
-#sage{position:absolute;z-index:3;left:50%;bottom:0;width:94px;height:136px;image-rendering:pixelated;transform-origin:50% 100%;transition:transform .9s steps(9,end),opacity .3s;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+#sage{position:absolute;z-index:3;pointer-events:none;left:50%;bottom:0;width:94px;height:136px;image-rendering:pixelated;transform-origin:50% 100%;transition:transform .9s steps(9,end),opacity .3s;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 #sage.talk{animation:nod .5s steps(2,end) infinite}@keyframes nod{50%{margin-bottom:-3px}}
 /* 大きな窓: はじめは広間の丸い地図の窓の場所にあり、口の形を見せるときに開く */
 #mirror{position:absolute;left:50%;top:12px;width:var(--mw);height:calc((var(--mw) - 10px)*.8333 + 48px);margin-left:calc(var(--mw)/-2);border:5px solid var(--gold);outline:4px solid var(--brown);border-radius:12px;overflow:hidden;background:#141b44;transition:width .4s steps(6,end),height .4s steps(6,end),margin .4s steps(6,end),opacity .2s,transform .5s steps(8,end);--mw:min(calc(100% - 28px),calc(40vh*1.2));opacity:0;transform:scale(.2);pointer-events:none}
@@ -353,7 +353,8 @@ let CUR=null,PICKED=null,WON={};
 const put=(box,k,w,line)=>{box.textContent='';const S=segs(w,line),z=line?S.map(x=>x[0]).lastIndexOf(' '):-1;let n=-1;if(k)box.append('/');S.forEach((x,j)=>{const t=x[k];if(!isPh(x)){box.append(t);return}n++;const e=el('span',(line?j>z:!k||x[1]==='ð')?'r':'',t);e.dataset.i=n;box.append(e)});if(k)box.append('/')};
 function show(w,line){const c=$('card');c.className='on';$('w').className=line?'line':'';put($('w'),0,w,line);put($('ipa'),1,w,line);LIT=null;BUSY=false;idle();
  const st=c.querySelector('.st');st.textContent='';PICKED.words.forEach(x=>st.append(el('i',WON[x.w]?'d':x.w===w?'n':'')));$('hd').textContent='';lay()}
-const pop=(k,n)=>{const c=$('card');c.classList.remove('pop');void c.offsetWidth;c.classList.add(k,'pop');spark(c,n);chime(k==='gold')};
+const pop=(k,n)=>{const c=$('card');mf=()=>({p:P.th,ring:0,cap:TH,zoom:ZM(CUR&&CUR.line)});   /* 届いたときは、青を消して 札の色だけにする */
+ c.classList.remove('pop');void c.offsetWidth;c.classList.add(k,'pop');spark(c,n);chime(k==='gold')};
 function note(w,line,r,a){const all=load()||[],W=WORDS[w],tg=line?W.line:w;all.push({ts:Date.now(),v:'sage_night',c:'doh',d:5,a:a,tg:tg,hd:r.h,ok:r.t==='ok'?1:0,n:1,p:r.t==='ok'?1:0,miss:r.t==='ok'?[]:[{t:w,h:r.h}],sage:1});store(all)}
 /* 1つの言葉: お手本 → 単語 → 短い文。どこで届かなくても、2回で先へ進む(止めない) */
 async function tryIt(w,line){let ng=0,no=0,n=0;for(;;){const r=await listen(w,line);
