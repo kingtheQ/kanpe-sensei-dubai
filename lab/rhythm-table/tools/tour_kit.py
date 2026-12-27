@@ -239,7 +239,7 @@ class Tour(Song):
             for q, d, m_, *_ in ns: s.add(I[mel](m_ + (12 if s.x.get('oct') else 0), round(d, 2)), s.t(b, q), mg * (1.15 if who == 'K' else .55 if not soft else .3))
         if who == 'K':
             h = s.x.get('hey')
-            if h: s.who_say('A', b, 0, [dict(w=q, raw=q, s=1, b=h[1] + i * (.5 if s.f != 't' else 1 / 3)) for i, q in enumerate(h[0].split())], g=.75)
+            if h: s.who_say('A', b, 0, [dict(w=q, raw=q, s=1, b=h[1] + i * (.5 if s.f != 't' else 2 / 3)) for i, q in enumerate(h[0].split())], g=.75)
             return
         if mode == 'rap': s.add(y, at, 1.05, 1)
         else:

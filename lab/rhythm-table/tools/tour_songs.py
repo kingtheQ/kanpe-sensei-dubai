@@ -7,11 +7,13 @@ US3 = (('af_kore', 1.02, .012), ('am_fenrir', 1.0, -.01), ('af_aoede', 1.05, .02
 UK = (('bf_emma', 1.0, .012), ('bm_george', 1.0, -.01), ('bf_isabella', 1.05, .02))
 UK2 = (('bf_alice', 1.0, .012), ('bm_lewis', 1.0, -.01), ('bm_daniel', 1.04, .02))
 def g(n, voice, pitch, art, w, x=640, by=842): return dict(n=n, v=dict(voice=voice, pitch=pitch, speed=.98), art=art, w=w, x=x, by=by)
-def sc(a, ay, b, by, G, cam=(684, 0)): return dict(a=[a, ay], b=[b, by], g=[G['art'], G['x'], G['by'], G['w']], c=cam[0])
+def sc(a, ay, b, by, G): return dict(a=[a, ay], b=[b, by], g=[G['art'], G['x'], G['by'], G['w']])
 CITY = {}
 def city(k, jp, en, crowd, *songs): CITY[k] = dict(jp=jp, en=en, crowd=crowd, songs=list(songs))
 def S(title, sub, G, a, b, **k):
-    k.update(title=title, sub=sub, g=G, scene=sc(*a, *b, G, k.pop('cx', (768,)))); return k
+    k.update(title=title, sub=sub, g=G, scene=sc(*a, *b, G))
+    if k.get('props'): k['scene']['p'] = k.pop('props')
+    return k
 LAKA = 'L1 L2 L3 L4 / A1 A2 A3 A4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4'
 PAIRS = 'L1 A1 / L2 A2 / L3 A3 / L4 A4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4'
 GROW = 'L1 L2 / A1 A2 / L3 L4 / A3 A4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4'
@@ -28,7 +30,7 @@ city('tokyo', '東京（羽田）', 'Tokyo', US,
    bass=('ubass', '1.....1.5...1...', .7), comp=[('koto', '1.2.3.5.4.3.2.3.', .8, 1), ('flute', '........1~~~2~~~', .3, 3, 12)], mel=('koto', .9), chw='F Dm C F', ch='F Dm C+F Dm+F', chc='C',
    warm=['#passport *Passport, *passport!', 'Your *passport, *please!', '#please *Please, *please!', 'This *page, *please!', '#plane *Plane, *plane!', 'It\'s *my *plane!', '#pack *Pack, *pack!', 'I *packed it *all!',
          'G: *Passport, *please! || L: *Here you *are!', 'G: *Passport, *please! || K: *Here you *are!', 'G: *First *trip? || L: *Yes, my *first!', 'G: *First *trip? || K: *Yes, my *first!', '=L: *passport *please *plane *pack', '=A: *passport *please *plane *pack', '=A: *passport *please *plane *pack'],
-   call='*Now *sing it, *King!', lines=['*Passport,/3,4 *please,/6 my/5 *passport,/4,3 *please!/4', '*Please/6 *look/6 at/5 the/4 *page!/5', '*Plane/6 to/5 the/6 *place/7 I/6 *want/5 to/4 *go!/6', '*Pack/4 it,/3 *pack/5 it,/4 *off/6 we/4 *go!/3'], form=LAKA, hey=('Hey!', 3.5), end='Go!', cams=('768', '400', '1100', '768')),
+   call='*Now *sing it, *King!', lines=['*Passport,/3,4 *please,/6 my/5 *passport,/4,3 *please!/4', '*Please/6 *look/6 at/5 the/4 *page!/5', '*Plane/6 to/5 the/6 *place/7 I/6 *want/5 to/4 *go!/6', '*Pack/4 it,/3 *pack/5 it,/4 *off/6 we/4 *go!/3'], form=LAKA, hey=('Hey!', 3.5), end='Go!', cams=('768,300', '400', '1100', '768')),
  S('Show Me Your Shoes', '保安検査場。sh と s の聞き分け。', G2, ('haneda-exit-immigration-v2', 440), ('haneda-security-v2', 440),
    feel='t', bpm=[96, 102, 108], key=2, scale='yo', knee='x.....x.....', clap='...x.....x.x', dr=[('taiko', 'x....ox.....', .7, 0), ('shime', '..o..o..o.oo', .8, 1), ('chup', '...x.....x..', .8, 2)],
    bass=('ubass', '1..5..1..5..', .6), comp=[('shami', '1.21.31.21.3', .8, 1), ('shami', '...x.....x..', .7, 2)], mel=('shami', 1.1), chw='F F C Dm', ch='F C+F Dm C+F', chc='C',
@@ -38,9 +40,9 @@ city('tokyo', '東京（羽田）', 'Tokyo', US,
  S('Wait at the Gate', '夜の搭乗ゲート。「エー」ではなく、ei と動く音。', G3, ('haneda-security-v2', 440), ('haneda-departure-gate-v2-ow', 400),
    feel='s', bpm=[96, 100], key=-2, scale='major', knee='x.........x.....', clap='....x.......x...', dr=[('kick', 'x..o......x.....', .8, 0), ('snare', '....x.......x...', .5, 1), ('brush', '..o...o...o...o.', .7, 1), ('rim', '.......o..o....o', .6, 2)],
    bass=('ubass', '1..1..5.8..5..7.', .7), comp=[('epi', 'x~~.o~..x~~.o~~.', 1.1, 1), ('vibes', '......5.....6...', .5, 2), ('strs', 'o~~~~~~~~~~~~~~~', .35, 3, 12)], mel=('epi', 1.6), chw='FM7 Em7 Dm7 G7', ch='FM7+G7 Em7+Am7 Dm7+G7 CM7', chc='G7',
-   warm=['#wait *Wait, *wait!', '*Wait a *day!', '#late *Late, *late!', 'We\'re *late, *wait!', '#gate *Gate, *gate!', '*Wait at the *gate!', '#plane *Plane, *plane!', 'It\'s *late, that *plane!',
-         '=L: *wait', '=K: *wait', '=L: *wait *late', '=K: *wait *late', '=L: *wait *late *gate', '=K: *wait *late *gate', '=A: *wait *late *gate *plane'],
-   call='Now *play it *again, *King!', lines=['*Wait/5 a/5 *day,/6 I/5 can/6 *wait/8 a/7 *day!/6', '*Late/5 at/5 *night,/7 but/6 it\'s/5 *all/6 *okay!/7', '*Gate/4 by/4 *gate,/6 we/5 *find/4 the/5 *way!/2', '*Planes/3 *away,/5 and/4 I/3 *want/2 to/2 *stay!/1'], form=DUET, hey=None, drop=1, end='Away!', cams=('500', '900', '700', '1100')))
+   warm=['#wait *Wait, *wait!', '*Wait a *day!', '#late *Late, *late!', 'We\'re *late, *wait!', '#gate *Gate, *gate!', '*Wait at the *gate!', '#stay *Stay, *stay!', '*Stay with *me!',
+         '=L: *wait', '=K: *wait', '=L: *wait *late', '=K: *wait *late', '=L: *wait *late *gate', '=K: *wait *late *gate', '=A: *wait *late *gate *stay'],
+   call='Now *play it *again, *King!', lines=['*Wait/5 a/5 *day,/6 I/5 can/6 *wait/8 a/7 *day!/6', '*Late/5 at/5 *night,/7 but/6 it\'s/5 *fine/6 to/6 *play!/7', '*Gate/4 by/4 *gate,/6 we/5 *find/4 the/5 *way!/2', '*Stay/3 with/3 me,/3 *King,/5 and/4 we\'ll/3 *be/2 *okay!/1,1'], form=DUET, hey=None, drop=1, end='Away!', cams=('500', '900', '700', '1100')))
 
 # ============================== ドーハ ==============================
 G1 = g('Seller', 'am_fenrir', .98, 'n131-doh-spice', 172); G2 = g('Captain', 'am_onyx', 1.0, 'n131-doh-dhow-captain', 210); G3 = g('Traveler', 'am_eric', 1.0, 'n131-doh-traveler-suitcase', 216)
@@ -51,13 +53,13 @@ city('doha', 'ドーハ', 'Doha', US2,
    warm=['{200}#this *This, *this!', '{200}*This one, *please!', '{200}#these *These, *these!', '{200}*These are *nice!', '{1400}#those *Those, *those!', '{1400}*Those over *there!', '{1100}#there *There, *there!', '{1100}*There, by the *door!',
          '{200;1400@1}*This, *those!', '{1400;200@1}*Those, *these!', '{200}G: *This or *these? || L: *These are *mine!', '{1400}G: *These or *those? || K: *Those are *mine!', '{200}=L: *this *these *those *there', '=A: *this *these *those *there'],
    call='*Now *point and *sing, *King!', lines=['*This/1 is/1 the/2 *one/3 I/4 *want/5 to/4 *buy!/3', '*These/5 are/5 the/6 *ones/5 that/4 are/3 *red/4 and/3 *dry!/2', '*Those/8 are/8 the/7 *lamps/6 that/5 are/4 *up/5 so/6 *high!/5', '*There/4 is/3 the/4 *door/3 so/2 *wave/3 *goodbye!/2,1'], form=PAIRS, hey=('Hey!', 3.5), end='Yalla!', cams=('200', '260', '1400', '1000')),
- S('First Turn, Right Turn', 'コルニーシュの海辺。口を丸めて引く er の音。', G2, ('doha-souq-square-v1', 440), ('doha-corniche-v1', 440),
+ S('First Turn, Right Turn', 'コルニーシュの海辺。口を丸めて引く er の音。', G2, ('doha-souq-square-v1', 440), ('doha-corniche-v1', 335),
    feel='t', bpm=[88, 94, 98], key=0, scale='dor', knee='x.....x.....', clap='..x.x...x.x.', dr=[('dum', 'x..x..x.x...', .85, 0), ('tek', '..o.xo..o.xo', .7, 1), ('lo', '....x.....x.', .7, 2)],
    bass=('ubass', '1..1.5..1.5.', .7), comp=[('oud', '1.23.21.32.1', .7, 1), ('flute', '1~~~~~2~~3~~', .35, 2, 12)], mel=('oud', 1.1), chw='Cm Cm F Gm', ch='Cm F+Gm Bb+F Gm+Cm', chc='Gm',
    warm=['#first *First, *first!', 'My *first *bird!', '{300}#turn *Turn, *turn!', '{1200}*Turn, *turn, *turn!', '#learn *Learn, *learn!', '*Learn the *word!', '#world *World, *world!', '*Around the *world!',
          '*First, *turn!', '*Learn, *turn!', '*Turn, *learn, *turn!', 'G: Your *turn, *King? || L: *Yes, my *turn!', 'G: Your *turn, *King? || K: *Yes, my *turn!', '=A: *first *turn *learn *world'],
    call='It\'s *your *turn, *King!', lines=['*First/5 you/5 *see/6 a/5 *bird/5 in/4 the/3 *sky,/4', '*Turn/4 to/4 the/5 *sea/6 and/5 *turn/4 to/5 the/6 *side,/5', '*Learn/8 a/7 *word/6 and/5 *say/6 it/5 to/4 *me,/5', '*World,/3 you/2 are/3 *big/4 and/3 the/3 *world/2 is/1 *free!/1'], form=GROW, hey=('Hey!', 3.67), end='Turn!', cams=('300', '1000', '768', '1250')),
- S('Big Yellow Bear', '空港の大きなクマ。文がのびても、拍は同じ。', G3, ('doha-corniche-v1', 440), ('doha-lampbear-v1', 330),
+ S('Big Yellow Bear', '空港の大きなクマ。文がのびても、拍は同じ。', G3, ('doha-corniche-v1', 335), ('doha-lampbear-v1', 330),
    feel='s', bpm=[97, 102, 107], key=-2, scale='major', knee='x...x...x...x...', clap='....x.......x...', dr=[('tom2', 'x.......x.......', .7, 0), ('tock', '..x...x...x...x.', .7, 1), ('snare', '....x.......x.oo', .4, 2)],
    bass=('tuba', '1...5...1...5...', .8), comp=[('pizz', '..x...x...x...x.', .9, 1), ('flute', '1.2.3...3.2.1...', .3, 2, 12)], mel=('flute', 1.0), chw='C C F G', ch='C F+C F+C G+C', chc='G',
    warm=['#bear *Big *bear!', 'A *big, *big *bear!', 'A *big and *yellow *bear!', 'It\'s a *big old *yellow *bear!', '#sit *Bears *sit!', 'The *bear is *sitting!', 'The *bear will be *sitting!', 'The big *bear will be *sitting!',
@@ -89,13 +91,13 @@ city('athens', 'アテネ', 'Athens', US3,
 # ============================== ローマ ==============================
 G1 = g('Traveler', 'am_puck', 1.0, 'n1217h116-m_coin', 150); G2 = g('Guide', 'am_michael', .97, 'n1217h170-m_mouth', 156); G3 = g('Seller', 'am_fenrir', 1.0, 'n1217h170-m_market', 124)
 city('rome', 'ローマ', 'Rome', US,
- S('Three Coins, Throw!', 'トレビの泉。th のあとに r が続く音。', G1, ('rome-school-v1', 440), ('rome-trevi', 330),
+ S('Three Coins, Throw!', 'トレビの泉。th のあとに r が続く音。', G1, ('rome-school-v1', 440), ('rome-trevi', 480),
    feel='t', bpm=[93, 100, 107], key=-3, scale='major', knee='x.....x.....', clap='...x.....x..', dr=[('kick', 'x..o..x..o..', .7, 0), ('tek', '.oo.oo.oo.oo', .6, 1), ('block', 'x..x..x..x..', .35, 2)],
    bass=('ubass', '1..5..1..5..', .75), comp=[('mando', '.xo.xo.xo.xo', .7, 1), ('acc', 'o~~~~~o~~~~~', .5, 2)], mel=('mando', 1.3), chw='C C G G', ch='C F G G+C', chc='G',
    warm=['#three *Three, *three!', '*Three little *coins!', '#throw *Throw, *throw!', '{768,300}*Throw it *back!', '#through *Through, *through!', '*Through the *air!', '#thrill *Thrill, *thrill!', '*What a *thrill!',
          '*Three, *throw!', '*Throw it *through!', '*Three, *throw, *through!', 'G: *How many *coins? || L: *Throw *three!', 'G: *How many *coins? || K: *Throw *three!', '{768,300}=A: *three *throw *through *thrill'],
-   call='*Ready to *throw and *sing?', lines=['*Three/5 little/6,6 *coins/8 in/7 my/6 *hand/5 *today,/4,3', '*Throw/6 them/6 all/5 *over/4,5 my/6 *shoulder/8,7 *away!/6,5', '*Through/7 the/7 blue/7 *air/9 and/9 the/8 *water/7,6 they/5 *go,/4', '*Thrilling/3,4 to/5 *hear/6 how/6 they/5 *splash/4 down/3 *below!/2,1'], form=LAKA, hey=('Ciao!', 3), end='Ciao!', cams=('768,560', '768,330', '768,300', '768,560')),
- S('Is It True?', '真実の口。t のあとに r が続く音。急に音が止まります。', G2, ('rome-trevi', 420), ('rome-mouth', 440),
+   call='*Ready to *throw and *sing?', lines=['*Three/5 little/6,6 *coins/8 in/7 my/6 *hand/5 *today,/4,3', '*Throw/6 them/6 all/5 *over/4,5 my/6 *shoulder/8,7 *away!/6,5', '*Through/7 the/7 blue/7 *air/9 and/9 the/8 *water/7,6 they/5 *go,/4', '*Thrilling/3,4 to/5 *hear/6 how/6 they/5 *splash/4 down/3 *below!/2,1'], form=LAKA, hey=('Ciao!', 3), end='Ciao!', cams=('768', '768,330', '768,300', '768')),
+ S('Is It True?', '真実の口。t のあとに r が続く音。急に音が止まります。', G2, ('rome-trevi', 480), ('rome-mouth', 440),
    feel='s', bpm=[96, 100], key=0, scale='harm', knee='x.......x.......', clap='....x.......x...', dr=[('tom2', 'x.....x.x.......', .7, 0), ('rim', '....x..o....x.o.', .8, 1), ('snare', '..............xx', .35, 2)],
    bass=('ubass', '1.....5.1...5...', .75), comp=[('strs', 'x...x...x.....x.', .9, 1), ('acc', '1.2.3.5.3.2.1.2.', .5, 2)], mel=('strs', 2.0), chw='Cm Fm G Cm', ch='Cm Fm G G+Cm', chc='G',
    warm=['{900}#true *True, *true!', '{900}G: Is it *true? || L: It\'s *true!', '{900}G: Is it *true? || K: It\'s *true!', '#try *Try, *try!', 'G: *Try your *hand! || L: I\'ll *try, I\'ll *try!', 'G: *Try your *hand! || K: I\'ll *try, I\'ll *try!', '#trust *Trust, *trust!', 'G: You *trust me? || L: I *trust you!', 'G: You *trust me? || K: I *trust you!',
@@ -122,7 +124,7 @@ city('zurich', 'チューリッヒ', 'Zurich', UK2,
    bass=('tuba', '1.....5.....', .8), comp=[('acc', '..x.x...x.x.', .8, 1), ('khim', '1.2.3.5.3.2.', .5, 2, 12)], mel=('acc', 1.8), chw='C G F C', ch='C G F+G C', chc='G',
    warm=['#cheese *Cheese, *cheese, *cheese!', '*Cheese, *please!', '#dip *Dip, *dip, *dip!', '*Dip it *in!', '#eat *Eat, *eat, *eat!', '*Eat the *cheese!', '#sip *Sip, *sip, *sip!', '*Sip a bit!',
          '*Cheese, *dip!', '*Dip, *cheese!', '*Eat, *sip, *eat!', '*Sip, *sip, *eat!', 'G: *How *is it? || L: It\'s *really *big!', 'G: *How *is it? || K: It\'s *really *big!', '=A: *cheese *dip *eat *sip'],
-   call='*Dip your *bread and *sing!', lines=['*Cheese/3 in/4 a/5 *big,/8 big/7 *pot,/5', '*Dip/4 a/5 *bit/6 of/6 *bread/7 it\'s/6 *hot!/5', '*Eat/6 it/6 *slowly,/8,7 *piece/6 by/5 *piece,/4', '0 3 5| *Sip/5 a/5 bit/5 of/4 *tea/3 with/2 the/2 *cheese!/1'], form=CALL, end='Cheese!', cams=('768', '768', '500', '1000')),
+   call='*Dip your *bread and *sing!', lines=['0 2 4| *Cheese/3 in/4 a/5 *big,/8 big/7 *pot,/5', '*Dip/4 a/5 *bit/6 of/6 *bread/7 it\'s/6 *hot!/5', '*Eat/6 it/6 *slowly,/8,7 *piece/6 by/5 *piece,/4', '0 3 5| *Sip/5 a/5 bit/5 of/4 *tea/3 with/2 the/2 *cheese!/1'], form=CALL, end='Cheese!', cams=('768', '768', '500', '1000')),
  S('Boat, Go Slow', '湖の船。「オー」ではなく、ou と動く音。最後は輪唱です。', G3, ('zur-fondue', 440), ('zur-pier', 440),
    feel='t', bpm=[84, 90], key=3, scale='major', knee='x.....x.....', clap='......x.....', dr=[('hum', 'x...........', .5, 0), ('brush', 'x..o..x..o..', .8, 1), ('cow', '...........o', .3, 2)],
    bass=('ubass', '1..5..1..5..', .7), comp=[('horn', 'x~~~~~x~~~~~', .6, 1), ('khim', '123235123235', .6, 2)], mel=('horn', 1.5), chw='C C C G', ch='C+G C+G C+G C+G', chc='G',
@@ -155,13 +157,13 @@ city('frankfurt', 'フランクフルト', 'Frankfurt', US2,
 # ============================== ロンドン ==============================
 G1 = g('Staff', 'bf_alice', 1.0, 'n1218h154-l_platform', 134); G2 = g('Waitress', 'bf_emma', 1.0, 'n1218h201-l_tea', 138); G3 = g('Traveler', 'bm_lewis', 1.0, 'n1218h123-l_bigben', 132)
 city('london', 'ロンドン', 'London', UK,
- S('Mind the Gap', '地下鉄のホーム。ぬけた言葉を、キングが入れます。', G1, ('london-school-v1', 440), ('lon-tube', 440),
-   feel='s', bpm=[112, 118, 124], key=2, scale='major', knee='x.......x.......', clap='....x.......x...', dr=[('kick', 'x.......x.......', .7, 0), ('snare', '....x.......x...', .5, 1), ('tom1', '..............xx', .4, 2)],
+ S('Mind the Gap', '地下鉄のホーム。ぬけた言葉を、キングが入れます。', G1, ('london-school-v1', 440), ('lon-tube', 345),
+   feel='s', bpm=[106, 111, 116], key=2, scale='major', knee='x.......x.......', clap='....x.......x...', dr=[('kick', 'x.......x.......', .7, 0), ('snare', '....x.......x...', .5, 1), ('tom1', '..............xx', .4, 2)],
    bass=('ubass', '1..3..5.8..5..3.', .75), comp=[('organ', '..x...x...x...x.', 1.1, 1), ('epi', '..x...x...x...x.', .7, 1), ('brass', 'x.....x.........', .5, 3, 12)], mel=('brass', 1.5), chw='C C F G', ch='C F Dm+G C', chc='G',
    warm=['G: *Mind the *gap! || L: *Mind the *gap!', '#gap *Gap, *gap!', 'L: *Mind the *___! || K: *Gap!', '#stand *Stand, *stand!', '*Stand on the *right!', 'L: *___ on the *right! || K: *Stand!', '#step *Step, *step!', '*Step on the *train!', 'L: *___ on the *train! || K: *Step!', '#hold *Hold, *hold!', '*Hold my *hand!', 'L: *Hold my *___! || K: *Hand!',
          'G: *Mind the *___! || K: *Gap!', 'G: *Step on the *___! || K: *Train!', '=L: *mind *stand *step *hold', '=A: *mind *stand *step *hold'],
    call='*Doors are *open, *sing, *King!', lines=['*Mind/5 the/5 *gap,/8 and/7 *mind/6 the/6 *door,/5', '*Stand/4 on/4 the/4 *right,/6 there\'s/5 *room/4 for/3 *more,/2', '*Step/5 on/5 the/5 *train/7 and/7 *find/8 a/9 *seat,/8', '*Hold/8 on/7 *tight,/6 and/5 *move/4 your/2 *feet!/1'], form='L1 L2 L3 L4 / K1 A2 K3 A4 / A1 A2 A3 A4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4', hey=('Hey!', 3.5), end='Mind the gap!', cams=('768', '500', '1100', '700')),
- S('A Cup of Tea', 'ティールーム。of がくっつく音（cup of, lot of）。', G2, ('lon-tube', 440), ('lon-afternoon-tea', 440),
+ S('A Cup of Tea', 'ティールーム。of がくっつく音（cup of, lot of）。', G2, ('lon-tube', 345), ('lon-afternoon-tea', 440),
    feel='t', bpm=[92, 97, 102], key=0, scale='major', knee='x.....x.....', clap='...x.....x..', dr=[('brush', 'x.oo..x.oo..', .8, 1), ('tock', '...x.....x.o', .6, 1)],
    bass=('tuba', '1..5..1..5..', .75), comp=[('honky', '...x.....x..', 1.2, 1), ('honky', '..3..5..3..2', .7, 2, 12), ('flute', '1~~~~~3~~~~~', .35, 3, 12)], mel=('honky', 1.6), chw='C A7 D7 G7', ch='C+A7 D7+G7 C+F D7+G7', chc='G7', chend='C',
    warm=['#cup_of *Cup. *Of!', '*Cup_of, *cup_of!', 'A *cup_of *tea!', '#lot_of *Lot. *Of!', '*Lot_of, *lot_of!', 'A *lot_of *cream!', '#bit_of *Bit. *Of!', '*Bit_of, *bit_of!', 'A *bit_of *jam!', '#one_of *One. *Of!', '*One_of, *one_of!', '*One_of *each!',
@@ -241,7 +243,7 @@ city('honolulu', 'ホノルル', 'Honolulu', US3,
    call='*Out *loud *now, *King!', lines=['*Down/8 goes/8 the/7 *sun/6 on/5 the/4 *edge/5 of/4 the/3 *town,/3', '*Sound/4 of/4 the/5 *waves/6 and/5 the/4 *birds/3 all/2 *around,/1,2', '*Now/3 is/3 the/4 *hour,/5 no/6 *clouds/8 in/7 the/6 *way,/5', '*Round/6 comes/5 the/4 *moon/3 at/2 the/1 *end/2 of/2 the/2 *day!/1'], form='L1 K2 L3 K4 / G1 L2 G3 L4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4', hey=None, end='Aloha!', cams=('1000', '400', '1100', '768'), ratio=4.5))
 
 # ============================== シドニー ==============================
-G1 = g('Lifeguard', 'am_eric', 1.02, 'n1219h154-s_lifeguard', 138); G2 = g('Sailor', 'am_michael', .95, 'n1219h139-s_deck', 196); G3 = g('Traveler', 'af_kore', 1.0, 'n1219h154-s_photo', 158)
+G1 = g('Lifeguard', 'am_eric', 1.02, 'n1219h154-s_lifeguard', 138); G2 = g('Sailor', 'am_michael', .95, 'n1219h139-s_deck', 196); G3 = g('Star man', 'am_eric', .97, 'n1219h154-s_astro', 168)
 city('sydney', 'シドニー', 'Sydney', US,
  S('Sun, Sand, Surf, Swim', 'ボンダイビーチ。旗と旗の間で泳ぎます。s と sw の音。', G1, ('sydney-school-v1', 440), ('syd-bondi-flags', 440),
    feel='s', bpm=[103, 108, 113], key=-1, scale='mix', knee='x...x...x...x...', clap='....x.x.....x...', dr=[('kick', 'x...x...x...x...', .55, 0), ('snare', '....x.......x...', .5, 1), ('tom2', '..x...x...x.x.x.', .4, 1), ('tom1', '..............xx', .4, 3)],
@@ -255,12 +257,12 @@ city('sydney', 'シドニー', 'Sydney', US,
    warm=['#hello *Hello, *hello!', '*Hello, my *friend!', '#hold *Hold, *hold!', '*Hold your *hat!', '#high *High, *high!', '*How *high!', '#home *Home, *home!', '*Head for *home!',
          'G: *Hey, hey, *hey! || A: *Ho, ho, *ho!', 'G: *Hey, hey, *hey! || K: *Ho, ho, *ho!', 'G: *Who has a *hat? || L: *He has a *hat!', 'G: *Who has a *hat? || K: *He has a *hat!', '=A: *hello *hold *high *home'],
    call='*Heave and *haul and *sing, *King!', lines=['*Hello,/1,3 old/3 *harbour,/4,3 *how/5 have/4 you/3 *been?/2', '*Hold/5 on/6 your/7 *hat/8 when/7 the/5 *wind/4 comes/3 *in!/5', '*High/8 on/8 the/8 *hill/9 is/8 the/7 *house/5 I/4 *know,/5', '*Home/4 is/4 a/3 *whistle/2,1 and/2 a/3 *heave/2 and/1 *ho!/1'], form=CALL, end='Heave ho!', cams=('300', '900', '1000', '768')),
- S('Star Light, Far, Far', 'オペラハウスの夜。口を大きく開けて、奥で引く ar の音。小さい声から始めます。', G3, ('syd-manly-ferry-deck', 440), ('syd-opera-night', 440),
+ S('Star Light, Far, Far', '天文台の丘の夜。口を大きく開けて、奥で引く ar の音。小さい声から始めます。', G3, ('syd-manly-ferry-deck', 440), ('syd-observatory-hill-night', 440),
    feel='s', bpm=[80, 84], key=0, scale='major', knee='x...............', clap='........o.......', dr=[('hum', 'x...............', .5, 0), ('brush', '....x.......x...', .6, 1), ('kick', 'x.......x.o.....', .5, 2)],
    bass=('ubass', '1.......5.......', .75), comp=[('box', '1.3.5.3.2.3.5.3.', .8, 1), ('pad', 'x~~~~~~~~~~~~~~~', 1.0, 1), ('strs', 'o~~~~~~~o~~~~~~~', .5, 3, 12)], mel=('box', 2.0), chw='CM7 Am7 FM7 G', ch='C+Em F+C Am+Em F+C', chc='G', chend='CM7',
-   warm=['{768,300}#star *Star, *star!', '{768,300}*Star in the *sky!', '#dark *Dark, *dark!', '*Not so *dark!', '#far *Far, *far!', '*Not too *far!', '#heart *Heart, *heart!', '*Close to my *heart!',
-         'G: *Where are *you? || L: *Not so *far!', 'G: *Where are *you? || K: *Not so *far!', '{768,300}=L: *star *dark *far *heart', '=A: *star *dark *far *heart'],
-   call='*Start very *softly, *King!', lines=['*Star/5 on/5 the/5 *water,/8,7 *star/6 on/5 the/4 *sail,/5', '*Dark/4 as/4 the/4 *deep/6 where/5 the/4 *moon/3 is/2 *pale,/3', '*Far/6 from/6 my/6 *home/8 but/7 I/6 *feel/5 no/4 *fear,/5', '*Heart/4 of/4 the/4 *harbour,/3,2 *sing/2 to/2 me/2 *here!/1'], form='L1 L2 L3 L4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4', hey=None, end='Good night!', cams=('768,300', '400', '1100', '768'), ratio=4.5))
+   warm=['{450,250}#star *Star, *star!', '{450,250}*Star in the *sky!', '#dark *Dark, *dark!', '*Not so *dark!', '#far *Far, *far!', '*Not too *far!', '#heart *Heart, *heart!', '*Close to my *heart!',
+         'G: *Where are *you? || L: *Not so *far!', 'G: *Where are *you? || K: *Not so *far!', '{450,250}=L: *star *dark *far *heart', '=A: *star *dark *far *heart'],
+   call='*Start very *softly, *King!', lines=['*Star/5 on/5 the/5 *tower,/8,7 *star/6 on/5 the/4 *hill,/5', '*Dark/4 is/4 the/4 *harbour,/6,5 the/4 *night/3 is/2 *still,/3', '*Far/6 from/6 my/6 *home/8 but/7 I/6 *feel/5 no/4 *fear,/5', '*Heart/4 of/4 the/4 *city,/3,2 *sing/2 to/2 me/2 *here!/1'], form='L1 L2 L3 L4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4', hey=None, end='Good night!', cams=('450,250', '400', '1000', '768'), ratio=4.5))
 
 # ============================== シンガポール ==============================
 G1 = g('Cook', 'af_bella', 1.03, 'n1220h118-sg_laksa', 112); G2 = g('Guide', 'am_adam', 1.0, 'n1220h154-sg_gguide', 192); G3 = g('Neighbor', 'bf_isabella', .97, 'n1220h154-sg_katong', 114)
@@ -298,7 +300,7 @@ city('bangkok', 'バンコク', 'Bangkok', US3,
    bass=('tuba', '1..5..1..5..', .9), comp=[('ranat', '123.21123.21', .8, 1), ('horn', 'x~~~~~......', .5, 3)], mel=('horn', 2.0), chw='C C F G', ch='C F+C F G+C', chc='G', chend='C',
    warm=['#elephant *Elephant, *elephant!', '*Big *elephant!', '#wonderful *Wonderful, *wonderful!', '*What a *wonderful *day!', '#animal *Animal, *animal!', '*Beautiful *animal!', '#family *Family, *family!', '*One big *family!',
          '*Elephant, *family!', '*Wonderful, *animal!', 'G: *Hungry *elephant? || L: *Give him a *banana!', 'G: *Hungry *elephant? || K: *Give him a *banana!', '=A: *elephant *wonderful *animal *family'],
-   call='*Slowly and *heavily, *sing, *King!', lines=['*Elephant,/5,4,3 *elephant,/5,4,3 *down/2 by/3 the/4 *water,/5,5', '*Wonderful,/6,5,4 *wonderful,/6,5,4 *mother/3,4 and/5 *daughter,/6,6', '*Animal,/8,7b,6 *animal,/8,7b,6 *walking/5,5 so/5 *slow,/8', '*Family,/4,4,4 *family,/3,3,3 *now/2 we/2 must/2 *go!/1'], form=GUEST, hey=('Hey!', 3), end='Bye bye!', cams=('768', '400', '1100', '768')),
+   call='*Slowly and *heavily, *sing, *King!', lines=['*Elephant,/5,4,3 *elephant,/5,4,3 *down/2 by/3 the/4 *water,/5,5', '*Wonderful,/6,5,4 *wonderful,/6,5,4 *mother/3,4 and/5 *daughter,/6,6', '*Animal,/8,7b,6 *animal,/8,7b,6 *walking/5,5 so/5 *slow,/8', '*Family,/4,4,4 *family,/3,3,3 *now/2 we/2 must/2 *go!/1'], form=GUEST, hey=('Hey!', 3), end='Bye bye!', props=[['pty-elephant-overlay', 330, 330, 600]], cams=('768', '400', '1100', '768')),
  S('Chili, Chicken, Cheap', 'カレーの屋台。ch の音。はじく弦が走ります。', G3, ('pty-elephant-river', 440), ('bkk-stall', 440),
    feel='s', bpm=[102, 107, 112], key=2, scale='dor', knee='x...x...x...x...', clap='..x...x...x...x.', dr=[('kick', 'x...x...x...x...', .7, 0), ('tom1', '...o..x....o..xx', .5, 1), ('chup', '..x...x...x...x.', .8, 1), ('cow', '....x.......x...', .3, 2)],
    bass=('ubass', '1..1.1..5..5.7..', .8), comp=[('phin', '1.1323.21.13235.', .9, 1), ('organ', '..x...x...x...x.', .8, 2)], mel=('phin', 2.0), chw='Dm Dm C Dm', ch='Dm F+C Dm C+Dm', chc='C', chend='Dm',
@@ -320,7 +322,7 @@ city('rovaniemi', 'ロヴァニエミ', 'Rovaniemi', UK2,
    bass=('tuba', '1...5...1...5...', .85), comp=[('acc', '..x...x...x...x.', .9, 1), ('banjo', '1.231.231.231.23', .5, 2, 12)], mel=('acc', 1.9), chw='Am Am Dm E7', ch='Am Dm+Am G+C E7+Am', chc='E7', chend='Am',
    warm=['#ready *Ready, *ready!', '*Ready to *ride?', '#rope *Rope, *rope!', '*Right hand, *rope!', '#reindeer *Reindeer, *reindeer!', '*Red *reindeer!', '#road *Road, *road!', '*Right down the *road!',
          '*Ready, *rope!', '*Reindeer, *road!', '*Rope, *road, *ready!', 'G: *Are you *ready? || L: *Yes, I\'m *ready!', 'G: *Are you *ready? || K: *Yes, I\'m *ready!', '{run}*Run, run, *run! ', '{run}=A: *ready *rope *reindeer *road'],
-   call='*Ride with the *rhythm and *sing!', callcam='C', lines=['*Ready/6,6 or/6 *not,/8 we\'re/8 *racing/9,8 *away,/6,6', '*Rope/4 in/4 my/4 *hand,/6 *red/4 on/3 my/2 *sleigh,/3', '*Reindeer/5,5 *run/7 and/6 *ring/8 a/6 *bell,/5', '*Road/7 like/7 a/7 *river,/9,8 I/7 *ride/5# it/7 so/5# *well!/6'], form='L1 L2 L3 L4 / K1 K2 K3 K4 / A1 A2 A3 A4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4', hey=('Hey!', 3), end='Whoa!', cams=('run', 'run', 'run', 'run')),
+   call='*Ride with the *rhythm and *sing!', callcam='C', lines=['*Ready/6,6 or/6 *not,/8 we\'re/8 *racing/9,8 *away,/6,6', '*Rope/4 in/4 my/4 *hand,/6 *red/4 on/3 my/2 *sleigh,/3', '*Reindeer/5,5 *run/7 and/6 *ring/8 a/6 *bell,/5', '*Road/7 like/7 a/7 *river,/9,8 I/7 *ride/5# it/7 so/5# *well!/6'], form='L1 L2 L3 L4 / K1 K2 K3 K4 / A1 A2 A3 A4 / K1 K2 K3 K4 / +A1 +A2 +A3 +A4', hey=('Hey!', 3), end='Whoa!', cams=('run', 'run', 'run', 'run'), props=[['rovaniemi-reindeer-1223', 1060, 590, 300], ['rovaniemi-reindeer-1223', 120, 610, 270]]),
  S('Dear Santa, a Little Letter', 'サンタの部屋。母音にはさまれた t は、軽くはじく音。', G3, ('rovaniemi-reindeer-path-bit', 440), ('rovaniemi-santa-office-v4', 440),
    feel='t', bpm=[96, 101, 106], key=-3, scale='major', knee='x.....x.....', clap='...x.....x..', dr=[('brush', 'x..x.ox..x.o', .8, 0), ('tbell', 'x.....x.....', .35, 1), ('kick', 'x.....x.....', .4, 1), ('snare', '...o.....o..', .3, 2)],
    bass=('walk', '1..3..5..3..', .85), comp=[('piano', '...x.....x..', 1.1, 1), ('box', '5.32.35.32.3', .6, 2, 12)], mel=('piano', 1.9), chw='C Am F G7', ch='C+Am F+G7 C+C7 F+G7', chc='G7', chend='C6',
@@ -362,7 +364,7 @@ honolulu2 It's *so, so *hot! I *need some *ice!
 honolulu3 *Come and *see the *end of the *day!
 sydney1 *Off to the *beach, let's *find the *flags!
 sydney2 *All on *deck, the *ferry is *going!
-sydney3 *Look, the *night is *on the *water!
+sydney3 *Up on the *hill, the *night is *clear!
 singapore1 *Hungry, *King? Let's *find some *soup!
 singapore2 *Out in the *garden, the *trees have *lights!
 singapore3 *Pink and *blue and *yellow *houses!

@@ -34,12 +34,12 @@ var GROOVE=(function(){
  function dots(rows,fill){var NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 '+rows[0].length+' '+rows.length);s.setAttribute('shape-rendering','crispEdges');s.setAttribute('aria-hidden','true');
   rows.forEach(function(r,y){for(var x=0;x<r.length;x++){var c=r.charAt(x);if(c==='.')continue;var q=document.createElementNS(NS,'rect');q.setAttribute('x',x);q.setAttribute('y',y);q.setAttribute('width',1);q.setAttribute('height',1);q.setAttribute('fill',c==='o'?'#10131f':fill||'currentColor');s.appendChild(q)}});return s}
  function css(){if(document.getElementById('gvcss'))return;var s=el('style');s.id='gvcss';s.textContent=CSS;document.head.appendChild(s)}
- /* 都市の曲の場面: a=前の場所 b=その曲の場所(絵と、いちばん下の高さ) g=その場所の人。動きの名前は「x」「x,y」(見る所)・run(走る)・place(場所へ入る) */
+ /* 都市の曲の場面: a=前の場所 b=その曲の場所(絵と、いちばん下の高さ) g=その場所の人 p=場所に置く物(ゾウ・トナカイ)。動きの名前は「x」「x,y」(見る所)・run(走る)・place(場所へ入る) */
  var VW=900,VH=562.5;
  function town(v,st,o,sc,h){
   var w=VW/VW*100,wa=el('div','gv-tw'),wb=el('div','gv-tw b'),ch=el('div','gv-ch'),A={},cur=0,rx=0,by=0;
-  function world(box,a){var d=el('div','gv-wd'),i=h.img(a[0]+'.png');d.style.cssText='width:'+(1536/VW*100)+'%;height:'+(960/VH*100)+'%';i.style.cssText='left:0;top:0;width:100%';d.appendChild(i);box.appendChild(d);d.__y=Math.max(0,Math.min(960-VH,a[1]+480-VH));return d}
-  A.a=world(wa,sc.a);A.b=world(wb,sc.b);st.appendChild(wa);st.appendChild(wb);st.appendChild(ch);
+  function world(box,a,ps){var d=el('div','gv-wd'),i=h.img(a[0]+'.png');d.style.cssText='width:'+(1536/VW*100)+'%;height:'+(960/VH*100)+'%';i.style.cssText='left:0;top:0;width:100%';d.appendChild(i);(ps||[]).forEach(function(q){var j=h.img(q[0]+'.png');j.style.cssText='left:'+q[1]/1536*100+'%;top:'+q[2]/960*100+'%;width:'+q[3]/1536*100+'%';d.appendChild(j)});box.appendChild(d);d.__y=Math.max(0,Math.min(960-VH,a[1]+480-VH));return d}
+  A.a=world(wa,sc.a);A.b=world(wb,sc.b,sc.p);st.appendChild(wa);st.appendChild(wb);st.appendChild(ch);
   function look(d,x,y,mv){rx=Math.max(0,Math.min(1536-VW,x-VW/2));var t=y==null?d.__y:Math.max(d.__y-150,Math.min(d.__y,y-VH/2));d.style.transitionProperty=mv===0?'none':'left,top';d.style.left=-rx/VW*100+'%';d.style.top=-t/VH*100+'%';ch.style.transform='translateY('+((d.__y-t)/VH*100)+'%)'}
   function put(e,cx,b,wd){e.style.width=wd/VW*100+'%';e.style.left=(cx-wd/2)/VW*100+'%';if(b!=null)e.style.bottom=(VH-b)/VH*100+'%'}
   function man(src,c,cx,b,wd){var d=el('div','a '+c);src.forEach(function(q,k){var i=h.img(q);if(k)i.hidden=true;d.appendChild(i)});put(d,cx,b,wd);ch.appendChild(d);return d}
@@ -101,7 +101,7 @@ var GROOVE=(function(){
   if(kind==='song'){out.push({rows:[L[0]]});four(1)}
   else while(i<L.length)if(i===d.cut){out.push({rows:L.slice(i+1,i+5),four:1,head:L[i]});four(i+1);break}   /* つなぎ: 言ってきた4つの単語が、そのまま歌の4行の頭になる */
   else{if(L[i].w==='L'&&L[i+1]&&L[i+1].w==='K'){out.push({rows:[L[i],L[i+1]]});i+=2}else{out.push({rows:[L[i]]});i++}}}
-  out.forEach(function(c){var f=c.head||c.rows[0];c.a=Math.min(f.a,f.s[0][2])});return out}
+  out.forEach(function(c){var f=c.head||c.rows[0];c.a=Math.min(f.a,f.s[0][2]);f=c.head||c.rows[c.rows.length-1];c.e=f.s[f.s.length-1][2]});return out}   /* e=最後の字の時刻(次のカードは、その字を見せてから) */
  /* o: stage panel art(絵の置き場) base(音の置き場) clap kind done() */
  function open(o){
   if(cur)cur.stop();if(window.RTABLE)RTABLE.css();css();
@@ -120,16 +120,16 @@ var GROOVE=(function(){
    var r=el('div','gv-r '+l.w);if(!four)r.appendChild(el('em','',nm(l.w)));var ms=l.s.map(function(x){var m=el('div','gv-m '+(x[1]?'s':'k')),d=el('div','d');d.appendChild(el('i'));m.appendChild(d);var q=x[0].split(' '),sp=el('span','',q[0]);if(q[1]){m.classList.add('j');sp.appendChild(el('b','',' '));sp.appendChild(document.createTextNode(q[1]))}m.appendChild(sp);r.appendChild(m);return m});return {e:r,ms:ms,l:l}}
   function paint(c){
    card.textContent='';card.classList.toggle('four',!!c.four);card.classList.toggle('two',c.rows.length===2);S.head=null;rows=c.rows.map(function(l){var r=row(l,c.four);card.appendChild(r.e);if(c.head){r.e.classList.add('head');r.ms[c.hi?c.hi[c.rows.indexOf(l)]:0].classList.add('h')}return r});
-   rows.forEach(function(r){var k=1;while(r.e.scrollWidth>r.e.clientWidth+1&&k>.5){k-=.05;r.ms.forEach(function(m){m.style.zoom=k})}});
+   rows.forEach(function(r){var k=1;while((r.e.scrollWidth>r.e.clientWidth+1||r.ms[0].getBoundingClientRect().left<r.e.getBoundingClientRect().left+4)&&k>.5){k-=.05;r.ms.forEach(function(m){m.style.zoom=k})}});
    var w=(c.head||c.rows[0]).w,sg=c.four||o.kind==='song';who.style.display=sg?'':'none';who.className='gv-who '+w;who.textContent='';
    if(c.head){S.head=c.head.s.map(function(x,j){if(j)who.appendChild(document.createTextNode(' '));var e=el('span','w',x[0]);who.appendChild(e);var nx=c.head.s[j+1];return {e:e,a:x[2],z:Math.min(x[2]+.34,nx?nx[2]-.03:9e9)}})}else who.textContent=nm(w)}
   function nm(w){return w==='G'?D.gn:NAME[w]}
   function loop(){
    if(!S.on||S.ph!=='play')return;raf=requestAnimationFrame(loop);var t=S.t=now(),i;
-   while(S.ci+1<CD.length&&t>=CD[S.ci+1].a-.22){S.ci++;paint(CD[S.ci])}
+   while(S.ci+1<CD.length&&t>=(D.sc&&S.ci>=0?Math.max(CD[S.ci+1].a-.22,Math.min(CD[S.ci+1].a-.02,CD[S.ci].e+.3)):CD[S.ci+1].a-.22)){S.ci++;paint(CD[S.ci])}
    var me=0;rows.forEach(function(r,k){var f=r.l.s[0][2],on=t>=Math.min(r.l.a,f)-.12&&t<r.l.z;if(on&&rows[k+1]&&t>=Math.min(rows[k+1].l.a,rows[k+1].l.s[0][2])-.12)on=false;
     r.e.classList.toggle('on',on);r.e.classList.toggle('next',!on&&t<f);if(on&&r.l.w!=='L'&&r.l.w!=='G')me=1;if(on&&D.sc&&!S.head&&who.style.display!=='none'&&who.textContent!==nm(r.l.w)){who.className='gv-who '+r.l.w;who.textContent=nm(r.l.w)}
-    r.l.s.forEach(function(x,j){var nx=r.l.s[j+1],z=Math.min(x[2]+.34,nx?nx[2]-.03:9e9);r.ms[j].classList.toggle('on',t>=x[2]-.01&&t<z)})});
+    r.l.s.forEach(function(x,j){var nx=r.l.s[j+1]||(D.sc&&rows[k+1]&&rows[k+1].l.s[0]),z=Math.min(x[2]+.34,nx?nx[2]-.03:9e9);r.ms[j].classList.toggle('on',t>=x[2]-.01&&t<z)})});
    if(S.head)S.head.forEach(function(x){x.e.classList.toggle('on',t>=x.a-.01&&t<x.z)});
    if(V.sing&&!S.sing&&t>=D.lines[D.cut].s[0][2]){S.sing=true;V.sing(1)}
    while(D.ev&&S.ei<D.ev.length&&t>=D.ev[S.ei][0]){var w=D.ev[S.ei++][1];V.ev(w);if(w==='sing')S.sing=true;if(w==='stand')S.sing=false}
