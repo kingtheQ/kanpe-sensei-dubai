@@ -21,9 +21,9 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, dir
 MP = 8799; mock = subprocess.Popen(['node', '--no-warnings', os.path.join(L, 'relay', 'mock_server.mjs'), A[0], str(MP), O], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); atexit.register(mock.kill); time.sleep(1.2); mode = lambda m: int(urllib.request.urlopen('http://127.0.0.1:%d/mode/%s' % (MP, m)).read())
 RELAY = next(l.strip() for l in open(os.path.join(ROOT, 'tour-src', 'relay-url.txt'), encoding='utf-8') if l.startswith('https://')).rstrip('/')
 FAKE = """export class PocketTTS{constructor(){this.sampleRate=24000}async load(f){for(let i=1;i<=10;i++){await new Promise(r=>setTimeout(r,window.__slow||60));f({label:'a',loaded:i*14.6e6,total:146e6})}}async cloneVoice(a,o){window.__ref=[a.length,o.inputSampleRate];await new Promise(r=>setTimeout(r,300));return 'v'}
-async generate(t,o){const s=t.split(' ').length*.36+.4,n=Math.ceil(s/.5);for(let i=0;i<n;i++){if(window.__boom)throw new Error('memory');await new Promise(r=>setTimeout(r,500*(window.__rtf||.8)));const x=new Float32Array(12000);for(let k=0;k<12000;k++)x[k]=.2*Math.sin((i*12000+k)*.05)*(.5+.5*Math.sin((i*12000+k)*.002));o.onChunk(x)}return{audioDuration:s}}destroy(){}}"""
-def boot(p, w=390, h=844, dpr=3, rtf=.8, root=0):
-    b = p.chromium.launch(args=['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + os.path.abspath(A[1])]); c = b.new_context(viewport=dict(width=w, height=h), device_scale_factor=dpr, has_touch=True, is_mobile=True, service_workers='allow' if REAL or PART == 'coi' else 'block'); g = c.new_page(); g.errs = []; g.reqs = []
+async generate(t,o){const s=t.split(' ').length*(window.__spw||.36)+.4,n=Math.ceil(s/.5);for(let i=0;i<n;i++){if(window.__boom)throw new Error('memory');await new Promise(r=>setTimeout(r,500*(window.__rtf||.8)));const x=new Float32Array(12000);for(let k=0;k<12000;k++)x[k]=.2*Math.sin((i*12000+k)*.05)*(.5+.5*Math.sin((i*12000+k)*.002));o.onChunk(x)}return{audioDuration:s}}destroy(){}}"""
+def boot(p, w=390, h=844, dpr=3, rtf=.8, root=0, spw=.36):
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + os.path.abspath(A[1])]); c = b.new_context(viewport=dict(width=w, height=h), device_scale_factor=dpr, has_touch=True, is_mobile=True, service_workers='allow' if REAL or PART == 'coi' else 'block'); g = c.new_page(); g.errs = []; g.reqs = []
     g.on('pageerror', lambda e: g.errs.append(str(e))); g.on('console', lambda m: m.type == 'error' and g.errs.append(m.text)); g.meth = []; g.on('request', lambda q: (g.reqs.append(q.url), g.meth.append((q.method, q.url))))
     def relay(rt):
         q = rt.request; r = urllib.request.Request('http://127.0.0.1:%d%s' % (MP, q.url[len(RELAY):]), data=q.post_data_buffer, method=q.method, headers={'X-Origin': O})
@@ -33,7 +33,7 @@ def boot(p, w=390, h=844, dpr=3, rtf=.8, root=0):
     c.route(RELAY + '/**', relay)
     if not REAL: c.route('**/ptts/index.js', lambda rt: rt.fulfill(status=200, content_type='text/javascript', body=FAKE))
     if root: g.goto(O + '/lab/myvoice-en/asr-check.html'); g.evaluate("navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>1)"); g.errs.clear()
-    g.add_init_script('window.__rtf=%s' % rtf); g.goto(O + '/lab/crystal-ball/')
+    g.add_init_script('window.__rtf=%s;window.__spw=%s' % (rtf, spw)); g.goto(O + '/lab/crystal-ball/')
     if REAL or PART == 'coi': g.wait_for_function('window.crossOriginIsolated', timeout=20000); time.sleep(.5)
     g.wait_for_function('window.__st&&__st.cost.length>20&&document.getElementById("b0")'); return b, g, c.new_cdp_session(g)
 st = lambda g: g.evaluate('__st.state()')
@@ -64,9 +64,10 @@ DB = "(async()=>JSON.stringify([Object.keys(localStorage).sort(),(await indexedD
 def main(p):
     t = 18 if REAL else 9; b, g, d = boot(p, rtf=1.4 if not REAL else 1); gate(g, pics=True); n0 = mode('ok'); L = three(g, t, True)
     chk('つまったら' in L and L.count('？') == 1, 'お題は1つだけ、言い出しと手がかりつき'); chk(orb(g, 'magic') == 2, '魔法が1つ減る')
-    t0 = time.time(); time.sleep(.25); shot(g, 'r05-kakera'); c0 = W(g); chk(c0['mode'] == 'sound' and c0['need'] == 44, '話した声の波が、かけらになって散らばる', c0); q = geo(g); G = []; P = [('words', .0, 'r06-kotoba'), ('words', .35, 'r07-narabu'), ('words', .75, 'r08-yadoru')]
+    t0 = time.time(); c0 = W(g); chk(c0['mode'] == 'sound' and c0['need'] == 44, '話した声の波が、かけらになって散らばる', c0); q = geo(g); G = []; P = [('words', .0, 'r06-kotoba'), ('words', .35, 'r07-narabu'), ('words', .75, 'r08-yadoru')]
     for k in range(6): tc(d, 'touchMove' if k else 'touchStart', q['x'] - q['r'] * .5 + k * q['r'] * .2, q['y'] + q['r'] * .4); time.sleep(.03)
     c1 = W(g); tc(d, 'touchEnd'); chk(c1['bars'] - c0['bars'] >= 8 and c1['pulls'] >= 5, '撫でるたびに、かけらが集まる(指を6回うごかした)', (c0['bars'], c1['bars'], c1['pulls']))
+    shot(g, 'r05-kakera')
     while st(g) == 'make' and time.time() - t0 < 500:
         c = W(g); z = g.evaluate("[__st.orb().grow,__st.real.prog()]"); G.append((time.time() - t0, *z, c['mode'], c['dock'], c['lit'], c['n'], c['ja']))
         if P and c['mode'] == P[0][0] and c['n'] and c['lit'] / c['n'] >= P[0][1] and (P[0][1] or c['dock'] > 3): shot(g, P.pop(0)[2])
@@ -80,14 +81,14 @@ def main(p):
     chk(mode('ok') - n0 == 1, '送るのは1回だけ'); w = open('/tmp/got.wav', 'rb').read(); print('STAT 送った録音', round((len(w) - 44) / 32000, 1), '秒'); chk((len(w) - 44) / 32000 <= 30.5, '合わせて30秒以内')
     if REAL: dump('got-wav', w); dump('voice-f32', base64.b64decode(g.evaluate("(()=>{const x=__st.real.whole(),y=new Int16Array(x.length);for(let i=0;i<x.length;i++)y[i]=Math.max(-1,Math.min(1,x[i]))*32767;let s='';const u=new Uint8Array(y.buffer);for(let i=0;i<u.length;i+=24576)s+=btoa(String.fromCharCode.apply(null,u.subarray(i,i+24576)));return s})()")))
     t1 = time.time(); tap(g, 2); wait(g, 're'); g.wait_for_function('__st.real.where()>=0'); print('STAT もういちど きく: 秒', round(time.time() - t1, 2)); time.sleep(1); shot(g, 'r12-again'); wait(g, 'keep', 60000)
-    tap(g, 0); time.sleep(.75); shot(g, 'r13-fly'); wait(g, 'after', 9000); time.sleep(.3); shot(g, 'r14-in'); z = json.loads(g.evaluate(DB)); chk(z == [['crystal-proto-code', 'crystal-proto-ok1'], ['kanpe-crystal-proto-pocket']], '入れるを選んだときだけ、このスマホに保存', z); chk('入りました' in jp(g) and g.evaluate('!__st.real.job()'), '入ったことを伝え、録音は手ばなす')
+    tap(g, 0); time.sleep(.75); shot(g, 'r13-fly'); wait(g, 'after', 9000); time.sleep(.3); shot(g, 'r14-in'); z = json.loads(g.evaluate(DB)); chk(z == [['crystal-proto-code', 'crystal-proto-ok1'] + ['crystal-proto-spd'] * REAL, ['kanpe-crystal-proto-pocket']], '入れるを選んだときだけ、このスマホに保存', z); chk('入りました' in jp(g) and g.evaluate('!__st.real.job()'), '入ったことを伝え、録音は手ばなす')
     one = g.evaluate("(async()=>{const L=await POCKET.list();return [L.length,Object.keys(L[0]).sort().join(),L[0].en,Math.abs(L[0].at-Date.now())<6e4]})()"); chk(one[0] == 1 and one[1] == 'at,c,en,id,q' and one[2] == ' '.join(j['en']) and one[3], '玉の中身は、日時・お題・英語・声だけ(日本語の録音と文字は入れない)', one[:2])
     tap(g, 2); time.sleep(.3); chk('かかった時間' in g.locator('#win').inner_text() or '鳴るまで' in g.locator('.scr').inner_text(), '時間の数字は あとでも見える'); shot(g, 'r15-info'); tap(g, 1); chk(st(g) == 'after', 'もどる')
     other = sorted({u.split('/')[2] for u in g.reqs if not u.startswith(('data:', 'blob:'))}); print('STAT 通信した先(ページ)', other); chk(set(other) <= {O[7:], RELAY[8:]} | ({'cdn.jsdelivr.net', 'huggingface.co', 'us.aws.cdn.hf.co'} if REAL else set()), '通信先は、このサイトと中継だけ(本物の部品のときは 声のしくみの置き場も)'); chk({u for m, u in g.meth if m != 'GET'} <= {RELAY + '/crystal'}, '何かを送る通信は、中継の /crystal だけ', len(g.meth)); chk(not g.errs, 'エラー0', g.errs[:4]); b.close()
 def once(g, sec=2):
     three(g, sec); wait(g, 'keep', 90000); time.sleep(1)
-def pocket(p):   # 入れない / 入れる / すぐ聞ける / 何回でも / 消せる / 入れ直し
-    b, g, d = boot(p); gate(g); once(g); tap(g, 1); time.sleep(.35); shot(g, 'p1-leave'); wait(g, 'after'); chk('のこさずに' in jp(g), '入れない: 残さず終わる'); chk(json.loads(g.evaluate(DB))[1] == [] and g.evaluate('!__st.real.job()') and 'ポッケ' not in g.locator('#bt').inner_text(), '入れない: スマホに何も保存されず、声も手ばなす')
+def pocket(p):   # 入れない / 入れる / すぐ聞ける / 何回でも / 消せる / 保存の失敗
+    b, g, d = boot(p, spw=.08); gate(g); once(g); tap(g, 1); time.sleep(.35); shot(g, 'p1-leave'); wait(g, 'after'); chk('のこさずに' in jp(g), '入れない: 残さず終わる'); chk(json.loads(g.evaluate(DB))[1] == [] and g.evaluate('!__st.real.job()') and 'ポッケ' not in g.locator('#bt').inner_text(), '入れない: スマホに何も保存されず、声も手ばなす')
     for i in range(2): tap(g, 0); once(g, 2 + i); tap(g, 0); wait(g, 'after', 9000)
     chk('（2こ）' in g.locator('#bt').inner_text(), '入れた数だけ増える'); g.reload(); g.wait_for_function('window.__st&&__st.state()=="open"&&document.querySelectorAll("#bt button").length==2'); shot(g, 'p2-open'); chk('（2こ）' in g.locator('#b1').inner_text(), '開きなおしても残っている'); tap(g, 1); g.wait_for_function('document.querySelectorAll(".tm").length==2'); time.sleep(.5); shot(g, 'p3-pocket')
     tx = g.locator('#pk').inner_text(); d0 = time.localtime(); chk('%d月%d日' % (d0.tm_mon, d0.tm_mday) in tx or '月' in tx and '日（' in tx, 'いつ作った言葉か 分かる', tx[:60].replace('\n', ' ')); V = []; n = len(g.reqs)
@@ -96,7 +97,7 @@ def pocket(p):   # 入れない / 入れる / すぐ聞ける / 何回でも / �
     g.locator('.tm .de').first.tap(); time.sleep(.2); shot(g, 'p5-del'); chk('もとに もどせません' in g.locator('.cf').inner_text(), '消す前に たずねる'); g.locator('.cf button').nth(1).tap(); time.sleep(.3); chk(g.locator('.tm').count() == 2, 'やめる: 消えない')
     for i in (1, 0): g.locator('.tm .de').first.tap(); g.locator('.cf button').first.tap(); g.wait_for_function('n=>document.querySelectorAll(".tm").length==n&&!document.querySelector(".cf")', arg=i)
     chk('なにも 入っていません' in g.locator('#pk').inner_text() and json.loads(g.evaluate(DB))[1] == [], '全部消すと、入れものごと なくなる'); g.locator('#pk>button').tap(); time.sleep(.3); chk(st(g) == 'open' and not g.locator('#pk').is_visible(), 'もどる')
-    gate2 = lambda: (tap(g, 0), wait(g, 'talk')); gate2(); three(g, 2); wait(g, 'keep', 90000); g.evaluate("POCKET.put=()=>Promise.reject(new Error('quota'))"); time.sleep(1); tap(g, 0); time.sleep(.5); chk(st(g) == 'keep' and '空きが' in jp(g), '保存に失敗したら、そう伝えて 玉はそのまま'); chk(not g.errs, 'エラー0', g.errs[:4]); b.close()
+    gate2 = lambda: (tap(g, 0), wait(g, 'talk')); gate2(); three(g, 2); wait(g, 'keep', 90000); g.evaluate("(()=>{POCKET.put=()=>Promise.reject(new Error('quota'));return 1})()"); time.sleep(1); tap(g, 0); time.sleep(.5); chk(st(g) == 'keep' and '空きが' in jp(g), '保存に失敗したら、そう伝えて 玉はそのまま'); chk(not g.errs, 'エラー0', g.errs[:4]); b.close()
     for w, h, r in ((360, 640, 3), (412, 915, 2.625)):
         b, g, d = boot(p, w, h, r); g.evaluate("(async()=>{for(let i=0;i<7;i++)await POCKET.put({id:'x'+i,at:Date.now()-i*9e7,q:'q',en:'The ramen I had near the station was so good, and I went there with my dog. The soup was really hot, but we could not stop eating.',c:i%5},new Float32Array(24000*3))})()"); g.reload(); g.wait_for_function('window.__st&&document.querySelectorAll("#bt button").length==2'); tap(g, 1); time.sleep(.6); z = g.evaluate("(()=>{const e=document.querySelector('#pk>button').getBoundingClientRect(),l=document.querySelector('.pl');return [e.bottom,document.documentElement.scrollWidth,l.scrollHeight>l.clientHeight]})()"); chk(z[0] <= h and z[1] <= w, '%dx%d ポッケが画面に入る' % (w, h), z); shot(g, 'p6-%d' % w); b.close()
 def bad(p):

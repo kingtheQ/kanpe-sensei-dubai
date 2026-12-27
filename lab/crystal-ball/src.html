@@ -141,9 +141,9 @@ function talked(){if(S!=='rec')return;S='hold';O.num=-1;O.voice=0;R.clipEnd().th
 /* 声を作る: 撫でるたびに 音のかけら → 日本語 → 英語の単語 が集まって、1つの文になる。明るくなる単語の数は 本当の進み */
 function make(){skip=null;stop();S='make';mt=0;tb=0;said=0;seen=0;shown=0;O.words=1;O.dimT=1;O.toneT=.24;O.fin=-1;O.sing=0;O.grow=0;O.gathT=1;if(!T.on)T.sound(R.env(44));
  win.className='make';$('en').textContent='';$('bt').textContent='';const j=$('jp');j.textContent='';const m=el('div','mk'),p=el('p','',''),n=el('b');p.id='mp';n.id='mn';m.appendChild(p);m.appendChild(n);const b=el('div','bar'),i=el('i');i.id='mb';b.appendChild(i);j.appendChild(m);j.appendChild(b);word();voice('s_stroke')}
-const STG=['撫でて、声の かけらを 集めて','水晶が、ことばを 聞き取っている','日本語が、英語に なっていく','ことばに、あなたの声が 宿っていく','もうすぐ、声が うまれる'];
+const STG=['撫でて、声の かけらを 集めて','水晶が、ことばを 聞き取っている','日本語が、英語に なっていく','ことばに、声が 宿っていく','もうすぐ、声が うまれる'];
 function word(){const p=$('mp');if(!p)return;const load=R.loading()&&T.stage()<2&&T.got>=T.need,t=load?'声のしくみを 読みこんでいます':STG[T.stage()],e=R.eta(),u=load?'はじめてのときだけです。':e>4?'あと '+Math.ceil(e/5)*5+'秒くらい':T.stage()?'撫でると、星が ことばに 集まります。':'撫でるたびに、波のかたちに もどります。';if(p.dataset.t!==t+u){p.dataset.t=t+u;p.textContent=t;p.appendChild(el('span','',u))}}
-function making(dt){mt+=dt;const j=R.job(),w=R.prog();seen=Math.max(seen,w);if(!shown&&j&&j.en&&mt>2.2){shown=1;enAt=seen;T.text(j.ja,j.en);if(!said){said=1;voice('s_weave')}O.ring(1.1,.02,.7);[2,4,6].forEach((n,k)=>bell(SC[n],.05,k*.12,1.6))}
+function making(dt){mt+=dt;const j=R.job(),w=R.prog();seen=Math.max(seen,w);if(j&&j.en)T.hurry=1;if(!shown&&j&&j.en&&mt>2&&T.gathered()){shown=1;enAt=seen;T.text(j.ja,j.en);if(!said){said=1;voice('s_weave')}O.ring(1.1,.02,.7);[2,4,6].forEach((n,k)=>bell(SC[n],.05,k*.12,1.6))}
  O.grow=Math.min(1,O.grow+Math.min((seen>=1?.6:.22)*dt,Math.max(0,seen-O.grow)*(1-Math.exp(-dt*2.2))+(seen>=1?.10*dt:0)));if(shown)T.goal=seen>=1?1:Math.max(0,(O.grow-enAt)/(1-enAt));
  const c=Math.floor(O.grow*100+.3);if($('mn')&&ST.pc!==c){ST.pc=c;$('mn').textContent=c;$('mn').appendChild(el('u','','％'));$('mb').style.width=c+'%'}word();
  /* 賢者の「うまれた」は、できあがる少し前に言いはじめる(言い終わるのを待つ時間を なくす) */
@@ -200,7 +200,7 @@ function tick(now){requestAnimationFrame(tick);let dt=(now-last)/1000;last=now;i
 if(S==='rec'){const l=SEC-(now-r0)/1000;O.num=Math.max(0,Math.ceil(l));O.voice=R.level();const b=$('tb');if(b)b.style.width=Math.max(0,l/SEC*100)+'%';if(l<=0)talked()}
  if(S==='make'&&R.err())fail(R.err());
  if(S==='make')making(dt);
- if(S==='born'){bt+=dt;if(bt>1.25&&(!O.down||bt>3))speakOut()}
+ if(S==='born'){bt+=dt;if(bt>1)speakOut()}
  if(S==='pocket'){const v=R.where(),e=nowId&&document.querySelector('.tm.on u');if(e&&v>=0)e.style.width=v*100+'%';return}
  const sing=S==='voice'||S==='re';if(!O.down&&!sing&&S!=='make')O.charge*=Math.exp(-dt*.7);
  if(sing&&ctx&&ctx.state==='running'){ana.getByteTimeDomainData(adat);let s=0;for(let i=0;i<512;i++){const v=(adat[i]-128)/128;s+=v*v}O.voice=Math.min(1,Math.sqrt(s/512)*3)}else if(sing)O.voice=.3+.25*Math.sin(now/170);

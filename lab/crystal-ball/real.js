@@ -5,7 +5,10 @@
 window.REAL=function(){'use strict';
 const URL_=@@RELAY@@+'/crystal',MV=window.MVCORE,K='crystal-proto-',CAP=30,ST=1.3,REF=6.6,PACE=150,GAP=.07,GROUP=22,EXPB=146e6;
 const now=()=>performance.now(),ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(K+k)||'';if(v)localStorage.setItem(K+k,v);else localStorage.removeItem(K+k)}catch(e){}return mem[k]=v===undefined?mem[k]||'':v},mem={};
-let mic=null,rec=null,clip=null,job=null,eng=null,tts=null,wl=null,run=0,ld=0,mwLast=0,quick=!!window.crossOriginIsolated,thr=quick?+(/[?&]t=(\d)/.exec(location.search)||[])[1]||((navigator.hardwareConcurrency||4)>=6?3:2):1;
+let mic=null,rec=null,clip=null,job=null,eng=null,tts=null,wl=null,run=0,ld=0,mwLast=0,quick=!!window.crossOriginIsolated,core=navigator.hardwareConcurrency||4,fastOn=null;
+/* 計算役の数は、このスマホで いちばん速かった数にする。速ければそのまま、おそければ 次に開いたときに 別の数を試す(覚えるのは 速さの数字だけ) */
+let spd={};try{spd=JSON.parse(ls('spd')||'{}')||{}}catch(e){}
+const pick=()=>{const t=+(/[?&]t=(\d)/.exec(location.search)||[])[1];if(t)return t;const c=core>=6?[3,4,2]:[2],k=Object.keys(spd).filter(x=>spd[x]>0).sort((a,b)=>spd[a]-spd[b]);if(k.length&&spd[k[0]]<=1.3)return +k[0];return c.find(x=>!spd[x])||+k[0]},thr=quick?pick():1;
 const can=()=>{try{return !!(MV&&window.MediaRecorder&&window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.OfflineAudioContext&&window.Worker)}catch(e){return false}};
 const wake=on=>{try{if(on&&navigator.wakeLock&&!wl){wl=1;navigator.wakeLock.request('screen').then(w=>{if(wl)wl=w;else w.release()},()=>{wl=null})}else if(!on&&wl){if(wl.release)wl.release();wl=null}}catch(e){wl=null}};
 
@@ -51,7 +54,7 @@ function warm(){if(eng)return eng;const t0=now();const tot={},got={};ld=0;
 /* 速くする入口が 部品の新しい版と合わなくなったら、次からは もとの形で動かす */
 let plain=false;function sour(e){if(/shape|dimension|OrtRun/i.test(String(e&&e.message)))plain=true}
 /* 同じ部品を、入れものを小さくする入口(fast.js)から動かす。だめなら もとのまま */
-function boost(t){const W=window.Worker,mk=t._ensureWorker;if(typeof mk!=='function')return;t._ensureWorker=function(){if(this.worker)return;window.Worker=function(u,o){return new W(new URL('fast.js',location.href),o)};try{mk.call(this)}finally{window.Worker=W}}}
+function boost(t){const W=window.Worker,mk=t._ensureWorker;if(typeof mk!=='function')return;t._ensureWorker=function(){if(this.worker)return;window.Worker=function(u,o){const w=new W(new URL('fast.js',location.href),o);w.addEventListener('message',e=>{if(e.data&&e.data.type==='fast')fastOn=e.data});return w};try{mk.call(this)}finally{window.Worker=W}}}
 /* ---- 作る ---- */
 const newJob=()=>({err:'',en:null,ja:'',parts:[],raw:[],gt:0,spent:0,made:0,done:false,cur:0,mw:0,g0:0,m:{},beat:now(),t0:now(),l0:ld,sec:clip?clip.sec:0});
 const words=s=>MV.wordsOf(s);
@@ -61,7 +64,7 @@ function start(j){wake(1);j.err='';j.beat=now();j.t0=now();j.l0=ld;j.g0=0;j.mw=0
  const c=clip;if(!c.v){c.v=voiceOf(c);c.v.catch(()=>{c.v=null})}const ref=c.v.then(v=>{c.ok=1;return v},()=>{throw bad('voice')});ref.catch(()=>{});
  (j.en?Promise.resolve():send(j)).then(async()=>{const v=await ref;j.sr=tts.sampleRate||24000;j.m.ref=voiceOf.ms;const g0=j.g0=now();for(let i=j.parts.length;i<j.en.length;i++){if(job!==j)return;const s=j.en[i],a=now();j.cur=a;j.got=0;let raw=null;for(let k=0;k<2&&!raw;k++){const ch=j.raw[i]=[];j.got=0;j.gt=0;try{await tts.generate(s,{voice:v,onChunk:x=>{ch.push(new Float32Array(x));j.got+=x.length/24000;j.gt=j.beat=now()}});raw=MV.concat(ch)}catch(e){if(k||job!==j||live2(i))throw e}}if(job!==j)return;const sr=tts.sampleRate||24000;if(!raw.length)throw bad('voice');
    const r=MV.paceOut(raw,sr,words(s),PACE,{gapAdd:.07});loud(r.pcm);j.spent+=now()-a;j.made+=raw.length/sr;j.parts.push({pcm:r.pcm,sr,sec:r.pcm.length/sr,ms:now()-a,f:r.stretch});j.got=0;j.gt=0;let w=0,t=0;j.parts.forEach((p,k)=>{w+=words(j.en[k]);t+=p.ms});mwLast=j.mw=t/w;if(i===0)j.m.first=now()-g0}
-  {let w=0;j.en.forEach(x=>w+=words(x));spwLast=ready(j)/w}j.m.gen=now()-g0;j.m.all=now()-j.t0;j.done=true;wake(0)}).catch(e=>{if(job!==j||e&&e.why==='old')return;wake(0);if(!(e&&e.why)||e.why==='voice'){try{tts&&tts.destroy()}catch(_){}tts=null;eng=null;c.v=null;c.ok=0}j.err=e&&e.why||'voice'})}
+  {let w=0;j.en.forEach(x=>w+=words(x));spwLast=ready(j)/w;fLast=j.parts[0].f}j.m.gen=now()-g0;if(j.made>5){j.m.r=j.spent/1000/j.made;if(quick){spd[thr]=+j.m.r.toFixed(2);ls('spd',JSON.stringify(spd))}}j.m.all=now()-j.t0;j.done=true;wake(0)}).catch(e=>{if(job!==j||e&&e.why==='old')return;wake(0);if(!(e&&e.why)||e.why==='voice'){try{tts&&tts.destroy()}catch(_){}tts=null;eng=null;c.v=null;c.ok=0}j.err=e&&e.why||'voice'})}
 function loud(x){let s=0,n=0,p=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);p=Math.max(p,a);if(a>.01){s+=a*a;n++}}if(!n)return;const g=Math.min(.12/Math.sqrt(s/n),.92/p,6);for(let i=0;i<x.length;i++)x[i]*=g}
 async function send(j){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000),a=now();let r,b;
  try{r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain'},body:ls('code')+'\n'+j.b64,signal:ac.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});b=await r.json()}catch(e){throw bad('net')}finally{clearTimeout(t)}
@@ -72,10 +75,12 @@ setInterval(()=>{const j=job;if(!j||j.done||j.err)return;if(document.hidden){j.b
 
 /* ---- 鳴らす: 作りながら流す。残りを作り終える時間が、これから鳴る長さより短くなったら 鳴らしはじめる(とちゅうで止まらない最短) ---- */
 const ready=j=>j.parts.reduce((a,p)=>a+p.sec+GAP,0);
-let spwLast=.48;
+let spwLast=.48,fLast=1;
+/* 早口の声は、できてから ゆっくりにそろえる。そのときは まとまりが できあがるまで流さない(途中で速さが変わらないように) */
+const flows=j=>(j.parts.length?j.parts[0].f:fLast)<=1.1;
 /* 声の長さと 速さの見つもり。have=鳴らせる長さ、rest=まだ作っていない長さ、r=1秒の声を作るのにかかる秒 */
 function est(j){let wd=0,wr=0;j.en.forEach((s,i)=>{if(i<j.parts.length)wd+=words(s);else wr+=words(s)});const dn=ready(j),spw=j.parts.length?dn/wd:spwLast,tot=wr*spw,got=j.parts.length<j.en.length?j.got:0,busy=j.spent+(j.gt?j.gt-j.cur:0),sec=j.made+got,r=sec>1.4?busy/1000/sec:j.mw||mwLast?(j.mw||mwLast)/1000/spw:quick?1.6:3.6;
- return {have:dn+Math.min(got,j.parts.length&&j.parts[0].f>1.1?0:99),rest:Math.max(j.parts.length<j.en.length?.5:0,tot-got),r}}
+ return {have:dn+(flows(j)?got:0),rest:Math.max(j.parts.length<j.en.length?.5:0,tot-got),r}}
 function canPlay(){const j=job;if(!j||j.err||!j.en)return false;if(j.done)return true;if(!j.g0)return false;const e=est(j);return e.have>=2.4&&j.made+j.got>1.4&&e.rest*e.r*1.15+.8<=e.have+e.rest*.9}
 /* 鳴らしはじめられるまでの、残りの時間(ミリ秒) */
 function remain(j){const e=est(j),T=e.have+e.rest,x=Math.max(0,(T-.8)/(1.15*e.r+.1)),h=Math.max(T-x,2.4);return Math.max(0,(h-e.have)*e.r*1000-(j.gt?Math.min(now()-j.gt,900*e.r):0))}
@@ -92,7 +97,7 @@ function player(ctx,out){const audio=!!(ctx&&ctx.state==='running'),t=()=>audio?
 /* 作りながら鳴らすときの 音の大きさ: そこまでの声から決めて、そのまとまりの間は変えない。はじめの無音は切る */
 function piece(p,ch){let x=ch[p.k];if(!p.k){let s=0,n=0,pk=0,a=-1;ch.forEach((c,q)=>{for(let i=0;i<c.length;i++){const v=Math.abs(c[i]);pk=Math.max(pk,v);if(v>.01){s+=v*v;n++;if(!q&&a<0)a=i}}});p.g=n?Math.min(.12/Math.sqrt(s/n),.92/pk,6):1;x=x.slice(Math.max(0,(a<0?0:a)-1200));for(let i=0;i<Math.min(240,x.length);i++)x[i]*=i/240}else x=x.slice();for(let i=0;i<x.length;i++)x[i]=Math.max(-.97,Math.min(.97,x[i]*p.g));return x}
 function play(ctx,out,end){stop();const id=run,j=job,p=P=player(ctx,out);p.j=j;j.m.stall=0;if(!j.m.wait){j.m.wait=now()-j.t0;j.m.flow=!j.done}
- const tick=()=>{if(id!==run)return;const t=p.t();for(;;){if(p.next-t>1.6)break;const sr=j.sr||24000,ch=j.raw[p.i];
+ const tick=()=>{if(id!==run)return;const t=p.t();for(;;){if(p.next-t>1.6)break;const sr=j.sr||24000,ch=p.k||flows(j)?j.raw[p.i]:null;
    if(p.i>=j.en.length||j.err&&p.i>=j.parts.length&&!(ch&&p.k<ch.length)){if(t>p.next+.45){P=null;end();return}break}
    if(!p.k&&p.i<j.parts.length){const q=j.parts[p.i];p.log.push([p.next,p.i,q.sec]);put(p,q.pcm,q.sr);p.i++;p.next+=GAP;continue}
    if(ch&&p.k<ch.length){if(p.late){p.next=Math.max(p.next,t+.04);p.late=0}if(!p.k)p.log.push([p.next,p.i,0]);put(p,piece(p,ch),sr);p.k++;p.log[p.log.length-1][2]=p.next-p.log[p.log.length-1][0];continue}
@@ -116,7 +121,7 @@ const WHY={mic_no:['マイクが 許可されていません。ブラウザの�
 const why=w=>{const a=WHY[w]||['うまく いきませんでした。（'+String(w).slice(0,30)+'）',1];return [a[0],!!(a[1]&&job&&(job.b64||job.en))]};
 const sc=v=>v>0?(v/1000).toFixed(1)+'秒':'―';
 let lastTxt=null;
-function nums(o){if(!job)return last;const m=job.m,g=(o&&o.gap||[]).slice().sort((a,b)=>a-b),len=ready(job);return ['話した長さ '+job.sec.toFixed(1)+'秒','送ってから英語が返るまで '+sc(m.net)+'（聞き取り '+sc(m.asr)+'・英語 '+sc(m.tr)+'）','声のしくみの読みこみ '+sc(warm.ms)+'・声の手本 '+sc(m.ref)+(clip.early?'（話している間に）':'')+'・計算役 '+thr+(quick?'（並べて）':'（1つずつ）')+(plain?'・もとの形':''),'さいしょの声まで '+sc(m.first)+'・全部 '+sc(m.gen),'できた声 '+len.toFixed(1)+'秒・'+job.en.reduce((a,s)=>a+words(s),0)+'語','話し終わってから鳴るまで '+sc(m.wait)+(m.flow?'（作りながら）':'')+'・途中で止まった '+(m.stall||0)+'回']
+function nums(o){if(!job)return last;const m=job.m,g=(o&&o.gap||[]).slice().sort((a,b)=>a-b),len=ready(job);return ['話した長さ '+job.sec.toFixed(1)+'秒','送ってから英語が返るまで '+sc(m.net)+'（聞き取り '+sc(m.asr)+'・英語 '+sc(m.tr)+'）','声のしくみの読みこみ '+sc(warm.ms)+'・声の手本 '+sc(m.ref)+(clip.early?'（話している間に）':''),'声1秒を作るのに '+(m.r?m.r.toFixed(1)+'秒':'-')+'・計算役 '+(fastOn?fastOn.n:1)+'（たのんだ数 '+thr+'・このスマホは '+core+'）・小さい入れもの '+(fastOn&&fastOn.k?'あり':'なし')+(Object.keys(spd).length>1?'・これまで '+Object.keys(spd).map(k=>k+'つ '+spd[k]+'秒').join('、'):''),'さいしょの声まで '+sc(m.first)+'・全部 '+sc(m.gen),'できた声 '+len.toFixed(1)+'秒・'+job.en.reduce((a,s)=>a+words(s),0)+'語','話し終わってから鳴るまで '+sc(m.wait)+(m.flow?'（作りながら）':'')+'・途中で止まった '+(m.stall||0)+'回']
  .concat(g.length?['画面 1コマ '+g[g.length>>1].toFixed(0)+'ミリ秒（おそい方 '+g[g.length*.95|0].toFixed(0)+'）']:[],typeof m.left==='number'?['きょうの残り '+m.left+'回']:[])}
 let last=[];const info=o=>{last=nums(o);const t=job?[['聞き取った 日本語',job.ja],['英語',job.en.join(' ')]]:[];return t.concat([['時間',last.join('／')]])};
 const copy=()=>{const t='水晶玉の試作の数字\n'+last.join('\n')+'\n'+navigator.userAgent;return navigator.clipboard?navigator.clipboard.writeText(t).then(()=>true,()=>false):Promise.resolve(false)};

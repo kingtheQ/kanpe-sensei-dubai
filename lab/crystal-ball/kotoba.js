@@ -11,7 +11,7 @@ function pieces(ja){let s;try{s=[...new Intl.Segmenter('ja',{granularity:'word'}
 
 function K(cv){this.cv=cv;this.g=cv.getContext('2d');this.on=false;this.rnd=Math.random;this.reset()}
 const P=K.prototype;
-P.reset=function(){Object.assign(this,{mode:'',t:0,bars:[],ja:[],w:[],st:[],lit:0,dock:0,got:0,jn:0,need:0,acc:0,auto:0,spoken:-1,alpha:1,bead:null,out:0,env:null,fx:0,fy:0,L:null,pulls:0})};
+P.reset=function(){Object.assign(this,{mode:'',t:0,bars:[],ja:[],w:[],st:[],lit:0,dock:0,got:0,jn:0,need:0,acc:0,auto:0,hurry:0,spoken:-1,alpha:1,bead:null,out:0,env:null,fx:0,fy:0,L:null,pulls:0})};
 P.geo=function(cx,cy,R,w,h){const d=Math.min(2,root.devicePixelRatio||1);this.cx=cx;this.cy=cy;this.R=R;this.W=w;this.H=h;this.d=d;this.cv.width=Math.round(w*d);this.cv.height=Math.round(h*d);this.cv.style.width=w+'px';this.cv.style.height=h+'px';if(this.w.length)this.layout(true);this.bars.forEach((b,i)=>this.barHome(b,i));this.dirty=1};
 /* ---- 1. 音のかけら ---- */
 P.barHome=function(b,i){const n=this.bars.length||1;b.hx=this.cx+((i+.5)/n-.5)*this.R*1.62;b.hy=this.cy;b.h=6+b.v*this.R*.62};
@@ -42,13 +42,14 @@ P.lightOne=function(x,y){const w=this.w[this.lit++];w.l=.001;w.bx=x;w.by=y;retur
 P.stars=function(x,y,n,far){for(let i=0;i<n&&this.st.length<160;i++){const a=this.rnd()*PI2,v=(far||34)*(.3+.7*this.rnd());this.st.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,m:.45+.5*this.rnd(),z:1+(this.rnd()*3|0),c:COL[(this.rnd()*5)|0]})}};
 /* 声が そろった。w=ポッケに入れる玉になる色 */
 P.toBead=function(c){this.mode='bead';this.bt=0;this.bead={c,x:this.cx,y:this.cy,s:0,im:beadArt(c)};this.w.forEach(w=>{w.sx=w.x;w.sy=w.y})};
-P.fly=function(x,y,done){this.mode='fly';this.bt=0;const b=this.bead;b.sx=b.x;b.sy=b.y;b.tx=x;b.ty=y;this.done=done};
-P.scatter=function(done){this.mode='scatter';this.bt=0;this.done=done;const b=this.bead;if(b)this.stars(b.x,b.y,60,150)};
+P.fly=function(x,y,done){this.w=[];this.mode='fly';this.bt=0;const b=this.bead;b.sx=b.x;b.sy=b.y;b.tx=x;b.ty=y;this.done=done};
+P.scatter=function(done){this.w=[];this.mode='scatter';this.bt=0;this.done=done;const b=this.bead;if(b)this.stars(b.x,b.y,60,150)};
+P.gathered=function(){return this.mode!=='sound'||this.bars.every(b=>b.k>=1)};
 P.stage=function(){if(this.mode==='sound')return this.got<this.need?0:1;if(this.dock<this.w.length)return 2;return this.goal>.9?4:3};
 P.count=function(){return {mode:this.mode,bars:this.got,need:this.need,dock:this.dock,lit:this.lit,n:this.w.length,ja:this.ja.length,spoken:this.spoken,pulls:this.pulls,f:this.L&&this.L.f}};
 
 P.step=function(dt,down){if(!this.on)return;this.t+=dt;const M=this.mode;
- if(M==='sound'){/* 撫でなくても、ゆっくり集まる */this.auto+=dt*(down?.5:4.5);while(this.auto>1&&this.got<this.need){this.auto--;const b=this.bars[this.order[this.got++]];b.k=0;b.sx=b.x;b.sy=b.y;b.mx=(b.x+this.cx)/2;b.my=(b.y+this.cy)/2}
+ if(M==='sound'){/* 撫でなくても、ゆっくり集まる */this.auto+=dt*(this.hurry?34:down?.5:4.5);while(this.auto>1&&this.got<this.need){this.auto--;const b=this.bars[this.order[this.got++]];b.k=0;b.sx=b.x;b.sy=b.y;b.mx=(b.x+this.cx)/2;b.my=(b.y+this.cy)/2}
   for(const b of this.bars){if(b.k<0){b.x+=Math.sin(this.t*.9+b.p)*dt*7;b.y+=Math.cos(this.t*.7+b.p*2)*dt*7;b.ro+=dt*.25}else if(b.k<1){b.k=Math.min(1,b.k+dt*1.9);const e=ease(b.k),q=1-e;b.x=q*q*b.sx+2*q*e*b.mx+e*e*b.hx;b.y=q*q*b.sy+2*q*e*b.my+e*e*b.hy;b.ro*=1-e;if(b.k>=1){this.stars(b.hx,b.hy,2,26)}}}}
  else if(M==='words'){this.t2=(this.t2||0)+dt;if(this.fade)this.alpha=Math.min(1,this.alpha+dt*4);
   if(this.bars.length&&this.t2>1.1)this.bars=[];
@@ -59,7 +60,7 @@ P.step=function(dt,down){if(!this.on)return;this.t+=dt;const M=this.mode;
    rows.forEach((r,ri)=>{const T=r.reduce((a,p)=>a+p.m+18,-18);let X=this.cx-T/2;r.forEach(p=>{p.tx=X+p.m/2+Math.sin(this.t*1.1+p.p)*4;p.ty=yy+ri*31+Math.cos(this.t*1.3+p.p)*4;X+=p.m+18})})}
   for(const p of this.ja){if(p.gone){p.gone=Math.min(1,p.gone+dt*2.4);continue}if(p.tx!==undefined&&!p.hide){const m=1-Math.exp(-dt*3.2);p.x+=(p.tx-p.x)*m;p.y+=(p.ty-p.y)*m}p.a+=((p.hide?0:1)-p.a)*(1-Math.exp(-dt*4))}
   for(const w of this.w){if(w.k>=0&&w.k<1){w.k=Math.min(1,w.k+dt*2.1);if(w.k>=1){w.pop=1;this.stars(w.x,w.y,3,30)}}if(w.l>0&&w.l<1){w.l=Math.min(1,w.l+dt*2.2);if(w.l>=1){w.pop=1.4;this.stars(w.x,w.y,5,44)}}w.pop*=Math.exp(-dt*5)}}
- else if(M==='bead'){this.bt+=dt;const e=ease(this.bt/.85);this.bead.s=ease((this.bt-.45)/.6);if(this.bt>.45&&!this.bead.z){this.bead.z=1;this.stars(this.cx,this.cy,34,120)}if(e>=1)this.w=[]}
+ else if(M==='bead'){this.bt+=dt;const e=ease(this.bt/.85);this.bead.s=ease((this.bt-.40)/.6);if(this.bt>.45&&!this.bead.z){this.bead.z=1;this.stars(this.cx,this.cy,34,120)}if(e>=1)this.w=[]}
  else if(M==='fly'){this.bt+=dt;const b=this.bead,e=Math.min(1,this.bt/.95),q=1-e;b.x=mix(b.sx,b.tx,e);b.y=q*q*b.sy+2*q*e*(Math.min(b.sy,b.ty)-this.R*.35)+e*e*b.ty;b.s=mix(1,.42,e);if(e>=1){this.stars(b.x,b.y,26,90);this.bead=null;this.mode='rest';const d=this.done;this.done=null;d&&d()}}
  else if(M==='scatter'){this.bt+=dt;if(this.bead)this.bead.s=Math.max(0,1-this.bt/.35);if(this.bt>1){this.bead=null;this.mode='rest';const d=this.done;this.done=null;d&&d()}}
  for(let i=this.st.length-1;i>=0;i--){const s=this.st[i];s.t+=dt;if(s.t>s.m){this.st.splice(i,1);continue}s.vx*=Math.exp(-dt*2.4);s.vy*=Math.exp(-dt*2.4);s.x+=s.vx*dt;s.y+=s.vy*dt}
