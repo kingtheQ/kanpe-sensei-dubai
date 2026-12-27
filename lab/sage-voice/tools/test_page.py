@@ -28,7 +28,7 @@ def until(g, part, skip=True, ms=60000):   # その言葉が出るまで、賢�
 def say(g, h):
     g.wait_for_function('__st.state().rec', timeout=30000); g.wait_for_timeout(350); g.evaluate('h=>__q.push(h)', h)
 def fit(g, name):   # はみ出し・重なり
-    z = g.evaluate("""()=>{const H=innerHeight,W=innerWidth,v=i=>{const e=document.getElementById(i),s=getComputedStyle(e);if(s.display==='none'||s.opacity==='0')return null;const r=e.getBoundingClientRect();return r.height?[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]:null};const o={};for(const i of ['mirror','card','win','mic','slow','norm','three','steps'])o[i]=v(i);return [o,W,H,document.documentElement.scrollWidth]}"""); o, W, Hh, sw = z
+    z = g.evaluate("""()=>{const H=innerHeight,W=innerWidth,v=i=>{const e=document.getElementById(i),s=getComputedStyle(e);if(s.display==='none'||s.opacity==='0')return null;const r=e.getBoundingClientRect();return r.height?[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]:null};const o={};for(const i of ['mirror','card','win','mic','slow','norm','three','steps','samp'])o[i]=v(i);return [o,W,H,document.documentElement.scrollWidth]}"""); o, W, Hh, sw = z
     for k, r in o.items():
         if r: chk(r[0] >= 0 and r[2] <= W and r[1] >= 0 and r[3] <= Hh, '%s %s が画面の中' % (name, k), r)
     for a, b in (('samp', 'mirror'), ('mirror', 'card'), ('card', 'win'), ('mirror', 'win'), ('three', 'win'), ('steps', 'win')):
