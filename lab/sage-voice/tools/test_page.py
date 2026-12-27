@@ -34,7 +34,8 @@ def fit(g, name):   # はみ出し・重なり
         if r: chk(r[0] >= 0 and r[2] <= W and r[1] >= 0 and r[3] <= Hh, '%s %s が画面の中' % (name, k), r)
     for a, b in (('samp', 'mirror'), ('mirror', 'card'), ('card', 'win'), ('mirror', 'win'), ('three', 'win'), ('steps', 'win')):
         if o[a] and o[b]: chk(o[a][3] <= o[b][1] + 1, '%s %s と %s が重ならない' % (name, a, b), (o[a], o[b]))
-    chk(sw <= W, '%s 横にはみ出さない' % name, sw); return o
+    chk(sw <= W, '%s 横にはみ出さない' % name, sw)
+    c = g.evaluate("(()=>{const c=document.getElementById('cap');return [c.scrollWidth,c.clientWidth,c.textContent]})()"); chk(c[0] <= c[1], '%s 図の下の札が切れない' % name, c); return o
 def sync(p):   # お手本が鳴っている間、毎コマ「再生の時刻・青い文字・舌の先の位置」を取り、声の時刻の表と照らす
     b, g = boot(p); chk(g.evaluate('__st.ipaOk()'), 'つづり・発音記号・声の時刻の表の 音の数がそろっている')
     g.evaluate("(()=>{window.__m=[];const f=()=>{const n=__st.now();if(n&&n.t>=0)__m.push([__st.state().cur?__st.state().cur.w+(__st.state().cur.line?1:0):'',n.t,n.i,n.tip,n.lit,n.cap,document.querySelector('#slow').classList.contains('on')?'s':'n']);requestAnimationFrame(f)};requestAnimationFrame(f)})()")
@@ -53,7 +54,7 @@ def sync(p):   # お手本が鳴っている間、毎コマ「再生の時刻・
         k = K[e[0]]; f = (t - k[1]) / (k[2] - k[1])
         if k[0] == 'ð': tip.append(x)
         elif f < .5: back.append((x, k[0], w))   # 音の前半: 舌の先が もう次へ動きだしていないか
-    chk(len(m) > 300, 'コマが十分にある', len(m)); chk(bad == 0, '青い文字は、いつも声の時刻の音', bad); chk(tip and max(tip) < 36, 'th の間は、舌の先がずっと歯の間', tip and (min(tip), max(tip))); chk(back and min(back)[0] > 45, 'th のほかの音では、舌の先が歯より奥', back and sorted(back)[:4])
+    chk(max(len(z[5]) for z in m) > 5, '図の下に、いまの音の名前が出る', ''); chk(len(m) > 300, 'コマが十分にある', len(m)); chk(bad == 0, '青い文字は、いつも声の時刻の音', bad); chk(tip and max(tip) < 36, 'th の間は、舌の先がずっと歯の間', tip and (min(tip), max(tip))); chk(back and min(back)[0] > 45, 'th のほかの音では、舌の先が歯より奥', back and sorted(back)[:4])
     ov = [x for w, t, i, x, l, c, sp in m if w == 'there1' and l in ('o', 'v', 'er')]; print('STAT over の間の舌の先(大きいほど奥。歯は39〜48)', len(ov), round(min(ov), 1), round(sorted(ov)[len(ov) // 2], 1), round(max(ov), 1), '/ th の間', round(min(tip), 1), round(max(tip), 1)); chk(not g.errs, 'エラー0', g.errs[:3]); b.close()
     b, g = boot(p); g.locator('#gow').tap(); until(g, 'say this word'); g.evaluate('__st.skip()'); say(g, 'there'); until(g, 'short line'); g.evaluate('__st.skip()')
     for l in ('t', 'o', 'v', 'er', 'th', 'e'): g.wait_for_function("l=>{const n=__st.now();return n.t>=0&&n.lit===l}", arg=l, timeout=20000, polling='raf'); g.wait_for_timeout(40); shot(g, 'x-' + l)

@@ -20,7 +20,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 #mirror canvas{width:100%;height:calc(100% - 38px);display:block}
 /* いま どの音の口か。青は、下の札で光っている文字と同じ青 */
 #cap{height:38px;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--paper);color:var(--ink);border-top:3px solid var(--brown);padding:0 6px;white-space:nowrap;overflow:hidden}#cap b{background:var(--now);color:#fff;border-radius:7px;padding:0 9px;font-size:19px;line-height:27px;font-weight:900}#cap b.x{background:#b9402f}#cap b i{font:700 17px var(--ipa);margin-left:6px}#cap span{font-size:13px;font-weight:800}
-.now{background:var(--now)!important;color:#fff!important;border-radius:.16em;box-shadow:0 0 0 2px var(--now)}#w span[data-i]{cursor:pointer}
+#w .now,#ipa .now{color:var(--now)!important;background:linear-gradient(transparent 20%,#cfe0ff 20% 82%,var(--now) 82% 90%,transparent 90%)}#mirror.small #cap{gap:6px}#mirror.small #cap span{font-size:12px}.nomic #mirror.small #cap b{font-size:16px;padding:0 6px}.nomic #mirror.small #cap b i{font-size:14px;margin-left:4px}.nomic #mirror.small #cap span{font-size:11px}#w span[data-i]{cursor:pointer}
 #steps{position:absolute;left:0;right:0;display:none;justify-content:center;gap:10px;z-index:3}#steps.on{display:flex}
 #steps i{width:14px;height:14px;border:3px solid var(--line);border-radius:3px;background:#141b44}#steps i.d{background:var(--gold)}#steps i.n{background:#fff;transform:scale(1.25)}
 /* はじめに出る3つの言葉 */
@@ -265,12 +265,12 @@ const WORDS={them:{line:'Tell them.',sg:Q('th=ð|e=e|m=m'),ls:Q('T=t|e=e|ll=l| =
  then:{line:'See you then.',sg:Q('th=ð|e=e|n=n'),ls:Q('S=s|ee=iː| = |y=j|ou=uː| = |th=ð|e=e|n=n|.='),acc:['then','than']}};
 const segs=(w,line)=>line?WORDS[w].ls:WORDS[w].sg,isPh=x=>!!x[1].replace(/[ ˈ]/g,''),phs=(w,line)=>segs(w,line).filter(isPh);
 /* 音ごとの 口の形・声・息・見る所(金の輪)・ひとこと */
-const PH={'ð':{p:'th',v:1,a:1,r:[38,86],c:'舌の先を、歯の間に'},'r':{p:'r',v:1,r:[78,75],c:'舌は奥へ、歯から はなす'},'oʊ':{p:'o',v:1,r:[30,84],c:'くちびるを、丸く'},v:{p:'v',v:1,a:1,r:[40,86],c:'下くちびるを、上の歯に'},'ɪ':{p:'ih',v:1,c:'舌の先は、下の歯の裏'},t:{p:'t',r:[53,70],c:'舌の先を、上の歯ぐきに'},s:{p:'s',a:1,c:'歯のすき間から、息'},e:{p:'e',v:1,c:'口をあけて、舌は下に'},l:{p:'l',v:1,r:[53,70],c:'舌の先を、上の歯ぐきに'},m:{p:'m',v:1,r:[31,84],c:'くちびるを、閉じる'},n:{p:'n',v:1,r:[53,70],c:'舌の先を、上の歯ぐきに'},'iː':{p:'i',v:1,c:'舌を、前で高く'},j:{p:'i',v:1,c:'舌を、前で高く'},'uː':{p:'u',v:1,r:[30,84],c:'くちびるを、丸く'}};PH['ər']=PH.r;
+const PH={'ð':{p:'th',v:1,a:1,r:[38,86],c:'舌の先を、歯の間に'},'r':{p:'r',v:1,r:[78,75],c:'舌は奥、歯から はなす'},'oʊ':{p:'o',v:1,r:[30,84],c:'くちびるを、丸く'},v:{p:'v',v:1,a:1,r:[40,86],c:'下くちびるを、上の歯に'},'ɪ':{p:'ih',v:1,c:'舌の先は、下の歯の裏'},t:{p:'t',r:[53,70],c:'舌の先を、上の歯ぐきに'},s:{p:'s',a:1,c:'歯のすき間から、息'},e:{p:'e',v:1,c:'口をあけて、舌は下に'},l:{p:'l',v:1,r:[53,70],c:'舌の先を、上の歯ぐきに'},m:{p:'m',v:1,r:[31,84],c:'くちびるを、閉じる'},n:{p:'n',v:1,r:[53,70],c:'舌の先を、上の歯ぐきに'},'iː':{p:'i',v:1,c:'舌を、前で高く'},j:{p:'i',v:1,c:'舌を、前で高く'},'uː':{p:'u',v:1,r:[30,84],c:'くちびるを、丸く'}};PH['ər']=PH.r;
 /* 札の文字と発音記号のうち、いまの音の所だけを青くする。口の図の下の札も同じ音にする */
 let LIT=null;
 function lit(i,cap){const L=CUR&&$('card').classList.contains('on')?phs(CUR.w,CUR.line):null,x=L&&L[i],k=i+'|'+(cap?cap.join():x?x.join():'')+(CUR?CUR.w+CUR.line:'');if(k===LIT)return;LIT=k;
  document.querySelectorAll('#w [data-i],#ipa [data-i]').forEach(e=>e.classList.toggle('now',+e.dataset.i===i));const c=cap||(x?[x[0].replace("'",''),x[1],PH[x[1]].c]:null),d=$('cap');d.textContent='';if(!c)return;const b=el('b',cap&&cap[3]?'x':'',c[0]);if(c[1])b.append(el('i','','/'+c[1]+'/'));d.append(b,el('span','',c[2]))}
-const TH=['th','ð','舌の先を、歯の間に'],ZD=['ザ・ダ','','舌が、歯の裏に残った口',1],NG=['th','ð','噛むと、息が通らない',1];
+const TH=['th','ð','舌の先を、歯の間に'],ZD=['ザ・ダ','','舌が、歯の裏のまま',1],NG=['th','ð','噛むと、息が通らない',1];
 const PLACE={doh_immig:'入国審査',doh_bag:'荷物の受け取り',doh_sim:'SIMカードの店',doh_metro:'メトロの駅',doh_city_t:'お茶の店',doh_city_h:'ホテル',doh_city_c:'海ぞいの舟',doh_rv_t:'市場'};
 const place=v=>PLACE[Object.keys(PLACE).filter(k=>v.indexOf(k)===0).sort((a,b)=>b.length-a.length)[0]]||'';
 /* ---- 記録: このスマホの中だけ ---- */
