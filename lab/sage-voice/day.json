@@ -1,0 +1,341 @@
+[
+ {
+  "ts": 1798333200000,
+  "v": "doh_immig1",
+  "i": 1,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Two nights. Then we fly to Lapland.",
+  "hd": "two nights den we fly to lap land",
+  "cf": 0.8,
+  "ok": 5,
+  "n": 7,
+  "p": 1,
+  "miss": [
+   {
+    "t": "then",
+    "h": "den",
+    "k": "diff"
+   },
+   {
+    "t": "lapland",
+    "h": "lap",
+    "k": "tail"
+   }
+  ]
+ },
+ {
+  "ts": 1798333295000,
+  "v": "doh_immig1",
+  "i": 2,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Yes. It is on my phone. Here.",
+  "hd": "yes it is on my phone here",
+  "cf": 0.8,
+  "ok": 7,
+  "n": 7,
+  "p": 1,
+  "miss": []
+ },
+ {
+  "ts": 1798333390000,
+  "v": "doh_immig2",
+  "i": 3,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Sightseeing. We want to see the old market.",
+  "hd": "sightseeing we want to see the old market",
+  "cf": 0.8,
+  "ok": 8,
+  "n": 8,
+  "p": 1,
+  "miss": []
+ },
+ {
+  "ts": 1798333485000,
+  "v": "doh_bag1",
+  "i": 1,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Belt eight. Is it far from here?",
+  "hd": "belt eight is it far from here",
+  "cf": 0.8,
+  "ok": 7,
+  "n": 7,
+  "p": 1,
+  "miss": []
+ },
+ {
+  "ts": 1798333580000,
+  "v": "doh_bag2",
+  "i": 0,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Sorry, but I think it is ours. Look at the name tag.",
+  "hd": "sorry but I think it is ours look at the name tag",
+  "cf": 0.8,
+  "ok": 12,
+  "n": 12,
+  "p": 1,
+  "miss": []
+ },
+ {
+  "ts": 1798333675000,
+  "v": "doh_bag2",
+  "i": 2,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "A red ribbon? I see one over there!",
+  "hd": "a red ribbon I see one over dare",
+  "cf": 0.8,
+  "ok": 7,
+  "n": 8,
+  "p": 1,
+  "miss": [
+   {
+    "t": "there",
+    "h": "dare",
+    "k": "diff"
+   }
+  ]
+ },
+ {
+  "ts": 1798333770000,
+  "v": "doh_sim1",
+  "i": 1,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Seven days is fine. How much is it?",
+  "hd": "seven days is fine how much is it",
+  "cf": 0.8,
+  "ok": 8,
+  "n": 8,
+  "p": 1,
+  "miss": []
+ },
+ {
+  "ts": 1798333865000,
+  "v": "doh_metro",
+  "i": 1,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "The Red Line to Msheireb. Got it.",
+  "hd": "the led line to machine got it",
+  "cf": 0.8,
+  "ok": 5,
+  "n": 7,
+  "p": 1,
+  "miss": [
+   {
+    "t": "red",
+    "h": "led",
+    "k": "diff"
+   },
+   {
+    "t": "msheireb",
+    "h": "machine",
+    "k": "diff"
+   }
+  ]
+ },
+ {
+  "ts": 1798333960000,
+  "v": "doh_metro",
+  "i": 3,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "A day pass, then. How long does it take?",
+  "hd": "a day pass Zen how long does it take",
+  "cf": 0.8,
+  "ok": 8,
+  "n": 9,
+  "p": 1,
+  "miss": [
+   {
+    "t": "then",
+    "h": "zen",
+    "k": "diff"
+   }
+  ]
+ },
+ {
+  "ts": 1798334055000,
+  "v": "doh_city_t3",
+  "i": 3,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Thank you. That is very kind.",
+  "hd": "thank you that is very kind",
+  "cf": 0.8,
+  "ok": 6,
+  "n": 6,
+  "p": 1,
+  "miss": []
+ },
+ {
+  "ts": 1798334150000,
+  "v": "doh_city_h4",
+  "i": 2,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Yes. There is a small souvenir.",
+  "hd": "yes dare is a small souvenir",
+  "cf": 0.8,
+  "ok": 5,
+  "n": 6,
+  "p": 1,
+  "miss": [
+   {
+    "t": "there",
+    "h": "dare",
+    "k": "diff"
+   }
+  ]
+ },
+ {
+  "ts": 1798334245000,
+  "v": "doh_rv_talk",
+  "i": 1,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Can I really taste them at the shop?",
+  "hd": "can I really taste dam at the shop",
+  "cf": 0.8,
+  "ok": 7,
+  "n": 8,
+  "p": 1,
+  "miss": [
+   {
+    "t": "them",
+    "h": "dam",
+    "k": "diff"
+   }
+  ]
+ },
+ {
+  "ts": 1798334340000,
+  "v": "doh_rv_talk",
+  "i": 1,
+  "c": "doh",
+  "d": 5,
+  "a": 2,
+  "tg": "Can I really taste them at the shop?",
+  "hd": "can I really taste damn at the shop",
+  "cf": 0.8,
+  "ok": 7,
+  "n": 8,
+  "p": 1,
+  "miss": [
+   {
+    "t": "them",
+    "h": "damn",
+    "k": "diff"
+   }
+  ]
+ },
+ {
+  "ts": 1798334435000,
+  "v": "doh_rv_talk",
+  "i": 2,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Then I'll visit more than one shop.",
+  "hd": "then I'll visit more than one shop",
+  "cf": 0.8,
+  "ok": 7,
+  "n": 7,
+  "p": 1,
+  "miss": []
+ },
+ {
+  "ts": 1798334530000,
+  "v": "doh_city_c2",
+  "i": 1,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "When does the next boat leave?",
+  "hd": "when does",
+  "cf": 0.8,
+  "ok": 2,
+  "n": 6,
+  "p": 0,
+  "miss": [
+   {
+    "t": "the",
+    "h": null,
+    "k": "miss"
+   },
+   {
+    "t": "next",
+    "h": null,
+    "k": "miss"
+   },
+   {
+    "t": "boat",
+    "h": null,
+    "k": "miss"
+   },
+   {
+    "t": "leave",
+    "h": null,
+    "k": "miss"
+   }
+  ]
+ },
+ {
+  "ts": 1798334625000,
+  "v": "doh_city_c2",
+  "i": 4,
+  "c": "doh",
+  "d": 5,
+  "a": 1,
+  "tg": "Thank you. This is exciting!",
+  "hd": "play some music",
+  "cf": 0.8,
+  "ok": 0,
+  "n": 5,
+  "p": 0,
+  "miss": [
+   {
+    "t": "thank",
+    "h": "play",
+    "k": "diff"
+   },
+   {
+    "t": "you",
+    "h": "some",
+    "k": "diff"
+   },
+   {
+    "t": "this",
+    "h": "music",
+    "k": "diff"
+   },
+   {
+    "t": "is",
+    "h": null,
+    "k": "miss"
+   },
+   {
+    "t": "exciting",
+    "h": null,
+    "k": "miss"
+   }
+  ]
+ }
+]
