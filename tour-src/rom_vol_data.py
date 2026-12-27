@@ -53,7 +53,7 @@ def add(D):
        T("Very good. Water for the table? Naturale or frizzante... still or sparkling?",
          "いいですね。お水はどうします？ナトゥラーレかフリッツァンテ…炭酸なしか、炭酸ありか。",
          "Still water, please. Naturale.", "炭酸なしのお水をお願いします。ナトゥラーレで。"),
-       T("Okay, naturale. The pasta comes hot, hot, hot. Buon appetito, my friends!",
+       T("Okay, naturale. The pasta comes hot, hot, hot. Buon appetito, ragazzi!",
          "はい、ナトゥラーレ。パスタはあつあつで来ますよ。ブオン・アッペティート！",
          "Thank you! We are very hungry.", "ありがとう！とてもおなかがすいています。")],
       [("pasta", "パスタ"), ("cheese", "チーズ"), ("plate", "お皿・1皿"), ("share", "分ける"), ("still", "炭酸なしの")])
@@ -99,7 +99,7 @@ def add(D):
        T("Sure, card is fine. Here's the machine.",
          "ええ、カードで大丈夫。こちらが端末です。",
          "Thank you. Here you are.", "ありがとう。はい、どうぞ。"),
-       T("Grazie mille! Come back again, my friends.",
+       T("Grazie mille! Come back again, signori.",
          "グラーツィエ・ミッレ！また来てくださいね。",
          "We will. Thank you for the dinner!", "また来ます。夕食をありがとう！")],
       [("sweet", "甘いもの"), ("bill", "会計・伝票"), ("card", "カード"), ("machine", "機械・端末"), ("again", "また")])
@@ -159,7 +159,7 @@ def add(D):
        T("Pistachio, lemon, chocolate, strawberry... Taste one first. It's free.",
          "ピスタチオ、レモン、チョコレート、いちご…まずは味見して。無料だよ。",
          "Can I taste the pistachio, please?", "ピスタチオを味見してもいいですか。"),
-       OT("Sure, sure. Here... Good, no? Now, my friend: cone or cup?",
+       OT("Sure, sure. Here... Good, no? Now, ragazzi: cone or cup?",
           "いいよ、いいよ。はい…おいしいでしょ？さて、コーンにする、カップにする？",
           [O('cone', "A cone, please. Two flavors.", "コーンでお願いします。味は2つ。", "コーン", "🍦",
              ("A cone. Walk and eat, like a Roman!", "コーンね。歩きながら食べる、ローマの人みたいに！")),
@@ -439,7 +439,7 @@ def add(D):
     # ---- 地元の市場(mmarket): 市場の名前は出さない ----
     S('rom_x_market_testaccio', '市場の店主', 'mshop', 'm_market',
       '地元の人が買い物に来る、屋根つきの市場。野菜とチーズの店の店主が、両手を広げて呼んでいる。',
-      [T("Buongiorno, my friend! Come, look, look. Tomatoes, cheese... everything's fresh today.",
+      [T("Buongiorno, signori! Come, look, look. Tomatoes, cheese... everything's fresh today.",
          "ブォンジョルノ！見て、見て。トマト、チーズ…きょうは全部新鮮だよ。",
          "Good morning! Everything looks so fresh.", "おはようございます！どれもとても新鮮ですね。"),
        OT("Of course. You want to try something? Cheese, or tomato?",
@@ -479,7 +479,7 @@ def add(D):
        T("Rome at night is the best, I think. Old stones everywhere, all glowing.",
          "ローマは夜がいちばんだと思うの。古い石がそこらじゅうで、ぜんぶ光ってる。",
          "Yes. The night here is really beautiful.", "はい。ここの夜は本当にきれいです。"),
-       T("Lovely. Sleep well, my friends. Buonanotte.",
+       T("Lovely. Sleep well, both of you. Buonanotte.",
          "すてきね。おやすみなさい。ブオナノッテ。",
          "Good night. Thank you!", "おやすみなさい。ありがとう！")],
       [("terrace", "テラス"), ("dome", "ドーム・丸屋根"), ("quiet", "静かな"), ("tea", "お茶"), ("night", "夜")])

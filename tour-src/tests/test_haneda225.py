@@ -31,12 +31,13 @@ ART = json.loads(subprocess.run(['node', os.path.join(HERE, 'art225_harness.js')
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
 
 # 羽田の場面(本編の artIdFor が hnd_ の場面・チケット売り場・世界一周の窓口・賢者の広間・機内の席に結ぶ ART)と、その背景(人が焼き込まれていないと目で確かめた版)
+# 2026-12-26: hgate_ow・hgate_st は、機体の社名と尾翼のマークを消した版(art/logofix1226.py)。人の焼き込みは前と同じく無い
 HANEDA = {
     'ticket': ('ticket-office-bg-clean-noroute.png', 'd214dd2258ae0dc7'), 'deskrtw': ('ticket-place-v1.png', '9111cdf775143744'),
     'sage': ('sage-hall-bg-v2.png', '8d3db60b3802b2a9'),
     'hcheckin_ow': ('haneda-checkin-qatar-v1.png', 'b4588603eb2723ff'), 'hcheckin_st': ('haneda-turkish-checkin-v1.png', 'bd54f99c54afc79a'),
     'hsec': ('haneda-security-v2.png', 'a137382076dabe94'), 'hexit': ('haneda-exit-immigration-v2.png', '7ba86415822de7e8'),
-    'hgate_ow': ('haneda-departure-gate-v2-ow.png', 'c8ddc79c6d702a11'), 'hgate_st': ('haneda-departure-gate-v2-star.png', '510fab683f3e5aeb'),
+    'hgate_ow': ('haneda-departure-gate-v2-ow.png', '5c1fbef3ab05cb22'), 'hgate_st': ('haneda-departure-gate-v2-star.png', '9541cb78ce72bc25'),
     'hcabin_ow': ('haneda-cabin-qatar-pax-v1.png', '76e6151c408a0bf9'), 'hcabin_st': ('haneda-cabin-turkish-pax-v1.png', 'b12f245f338fd467'),
 }
 HERO = {'hall-lulu-back', 'hall-king-back', 'tk-lulu-back', 'tk-king-back', 'hexit-suitcase'}

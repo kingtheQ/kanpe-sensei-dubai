@@ -3,12 +3,13 @@
 確かめること:
   A. データ: 語・発音記号・絵はレッスンのカードと同じ。マル秘ポイントは都市ごとに全部か無し・1語1つ・短い。「復習」「テスト」「測定」を画面の言葉に使わない。
      保存に書かない・通信しない(読むだけ)。15都市のページに入り、終わりのページには入らない。
-  B. (ブラウザ 390x844・指の操作) ポケット → 集めたカード: 集めたカードだけが並ぶ。集めた数が出る。スワイプで1枚ずつ進み、前にも戻れる。めくるたびに紙の音が1回。
+  B. (ブラウザ 390x844・指の操作) ポケット → 集めたカード: 集めたカードだけが並ぶ。集めた数が出る。スワイプで1枚ずつ進み、前にも戻れる。めくるたびに、やわらかい音が1回。
      最初は絵と発音記号だけ(英単語・マル秘・黄色い印は出さない)。絵は前の版(288px)の80%くらい。
-  C. タップするとその語が鳴る。声は選んでいる先生(未選択はルル)。先に作ってあるので待たない。
+  C. カードが出た瞬間に、その語が自動で鳴る(開いた1枚目も)。続けてめくったら新しい語だけ。タップするともう1回鳴る。声は選んでいる先生(未選択はルル)。先に作ってあるので待たない。
   D. マイクは押さなくても開いていて、止まっても開き直す。言えたら英単語が出て光る(同じ音の別のつづり・2番目の候補でも)。違えば英単語とマル秘が出て、先生がもう一度言う。
      声・紙の音が鳴っているあいだはマイクを閉じる。めくる前の聞き取りの結果は、次のカードに効かない。
   E. 「こえを ださない モード」では、マイクを出さず、聞き取りを一度も作らない(タップで英単語、もう一度でマル秘)。集めた記録・ほかの保存は1文字も変わらない。
+  G. 最初の案内: まだめくっていない人にだけ、指の絵と短い1行。さわると消え、めくったあと1度だけ「タップで もう1回」。保存はしない。
   F. 小さい画面(360x640)でも、絵・発音記号・語がカードから、ポイントが下の枠からはみ出さない。
 実機のめくり心地・マイク・声の聞こえ方は見ない(実機で確認)。"""
 import os, re, sys, json, hashlib, threading, time, base64, struct, math, http.server, socketserver
@@ -69,14 +70,14 @@ MAN = {}
 for who, pre in VOICE.items():
     for w in WS: MAN[hashlib.sha256((pre + w).encode()).hexdigest()[:20]] = '%s-%s.mp3' % (who, w)
 INIT = r"""
-window.__ev=[];window.__sr=0;window.__dup=0;window.__on=[];window.__au=[];window.__pp=0;window.__act=null;window.__last=null;
+window.__ev=[];window.__sr=0;window.__dup=0;window.__on=[];window.__au=[];window.__pp=0;window.__said=[];window.__act=null;window.__last=null;
 (function(){var p0=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){var a=this,t=performance.now();
  if(!a.__h){a.__h=1;a.addEventListener('playing',function(){window.__ev.push(['playing',performance.now()]);if(a.duration>.3)window.__au.push([performance.now(),performance.now()+a.duration*1000])})}
  window.__ev.push(['play',t]);return p0.apply(a,arguments)};
  document.addEventListener('click',function(){window.__ev.push(['click',performance.now()])},true);
  document.addEventListener('touchstart',function(){window.__ev.push(['touch',performance.now()])},{capture:true,passive:true});
  document.addEventListener('touchend',function(){window.__ev.push(['up',performance.now()])},{capture:true,passive:true});
- var b0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&Math.abs(this.buffer.duration-.25)<.002){window.__pp++;window.__au.push([performance.now(),performance.now()+250])}return b0.apply(this,arguments)};
+ var b0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&Math.abs(this.buffer.duration-.32)<.002){window.__pp++;window.__au.push([performance.now(),performance.now()+320])}return b0.apply(this,arguments)};
  /* にせの音声認識: Android のように、2つ重ねて開けない・1.5秒で自分から止まる・abort しても閉じるまで 120ミリ秒かかる */
  function F(){}F.prototype.start=function(){var r=this;if(window.__act){window.__dup++;throw new Error('InvalidStateError')}window.__sr++;window.__act=r;r.t0=performance.now();window.__on.push(r.iv=[r.t0,0]);
   setTimeout(function(){if(!r.dead&&r.onaudiostart)r.onaudiostart()},40);r.tm=setTimeout(function(){r.end()},1500)};
@@ -119,6 +120,7 @@ with sync_playwright() as pw:
             time.sleep(delay); got.append(r.request.url.rsplit('/', 1)[1]); r.fulfill(status=200, content_type='audio/wav', body=WAV)
         got = []; pg.route(re.compile(r'/assets/voice/(lulu|f06)-.*\.mp3$'), v)
         pg.goto(BASE + 'tour/doha/?check=1'); pg.wait_for_timeout(1500)
+        pg.evaluate("()=>{var s0=window.say;window.say=function(t){__said.push([t,performance.now()]);return s0.apply(this,arguments)}}")
         return ctx, pg, got
     def pocket(pg):
         pg.evaluate("()=>document.querySelector('#mapPocket,#crysPocket,#stalkPocket').click()"); pg.wait_for_timeout(250)
@@ -144,7 +146,13 @@ with sync_playwright() as pw:
     pg.evaluate("()=>document.querySelector('#mapPocket,#crysPocket,#stalkPocket').click()"); pg.wait_for_timeout(300)
     bt = pg.evaluate("()=>[].map.call(document.querySelectorAll('#pkmOv button'),function(x){return x.textContent})")
     chk('B ポケットの中に「集めたカード」', any('集めたカード' in x for x in bt), bt); shot(pg, '1-pocket')
-    pg.evaluate("()=>document.getElementById('pkCards').click()"); pg.wait_for_timeout(1900)
+    HAND = "()=>{var h=document.querySelector('#pcard .hand'),r=h.getBoundingClientRect(),n=document.querySelector('#pcard .nt').textContent;return {c:h.className,vis:h.offsetWidth>0,l:r.left,r:r.right,top:r.top,b:r.bottom,n:n,tx:[].map.call(document.querySelectorAll('#pcard .sl'),function(e){return getComputedStyle(e).transform}).filter(function(x){return x!=='none'}).length}}"
+    pg.evaluate("()=>{__ev.length=0;document.getElementById('pkCards').click()}"); pg.wait_for_timeout(700); first = pg.evaluate("()=>[__said.map(function(x){return x[0]}),PCARD.list()[0].w]"); pg.wait_for_timeout(2300)
+    chk('C 開いた瞬間に、1枚目の語が自動で鳴る', first[0] == [first[1]] and bool([1 for (k, _t) in pg.evaluate("()=>__ev") if k == 'playing']), first)
+    h = pg.evaluate(HAND); d = pg.evaluate(CARD); shot(pg, '2-guide')
+    chk('G 声のあとに、指の絵と「よこに めくってね」(カードも引っぱられる・発音記号や絵にかからない)', h['vis'] and 'sw' in h['c'] and h['n'] == 'よこに めくってね' and h['tx'] >= 1 and h['top'] >= d['ipa']['b'] - 1 and h['b'] <= d['card']['b'] + 1, (h, d['ipa'], d['card']))
+    pg.evaluate("()=>document.querySelector('#pcard .tr').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(250); h = pg.evaluate(HAND)
+    chk('G さわると消えて、カードは元の位置に戻る', not h['vis'] and h['n'] == '' and h['tx'] == 0, h)
     d = pg.evaluate(CARD); order = [w for w in WS if w in have]
     lst = pg.evaluate("()=>PCARD.list().map(function(x){return x.w})")
     chk('B 集めたカードだけが並ぶ(集めていない9枚は出さない)', lst == order and d['n'] == 6, lst)
@@ -158,14 +166,26 @@ with sync_playwright() as pw:
     n0 = pg.evaluate("()=>__sr"); pg.wait_for_timeout(4200); n1 = pg.evaluate("()=>__sr")
     gap = pg.evaluate("()=>{var m=0;for(var i=1;i<__on.length;i++)m=Math.max(m,__on[i][0]-__on[i-1][1]);return Math.round(m)}")
     chk('D 聞き取りが自分から止まっても、すぐ開き直す(0.5秒以内)・表示は光ったまま', n1 - n0 >= 2 and gap <= 500 and pg.evaluate(CARD)['mic'] == 'live', (n0, n1, gap)); print('NUM 開き直しまでの すきま 最大', gap, 'ミリ秒')
-    cdp = ctx.new_cdp_session(pg); tr = []; p0 = pg.evaluate("()=>__pp")
+    h = pg.evaluate(HAND); chk('G めくらずに止まっていたら、もう一度出る', h['vis'] and 'sw' in h['c'], h)
+    cdp = ctx.new_cdp_session(pg); tr = []; au = []; p0 = pg.evaluate("()=>__pp")
+    # めくれた瞬間(隣のカードがまん中へ半分よりこえた時)から、声が鳴りはじめるまで
+    CROSS = "(from)=>{var st=document.querySelectorAll('#pcard .sl')[1].offsetWidth,c=__s.filter(function(x){return Math.abs(x[1]/st-from)>=.5})[0],p=__ev.filter(function(x){return x[0]==='playing'})[0];return [__said.map(function(x){return x[0]}),c&&p?Math.round(p[1]-c[0]):null,PCARD.list()[PCARD.cur()].w]}"
+    frm = 0
     for x0, x1, want in ((300, 90, 1), (300, 90, 2), (90, 300, 1), (90, 300, 0), (90, 300, 0)):
-        r = swipe(cdp, pg, x0, x1); now = pg.evaluate("()=>PCARD.cur()"); tr.append(r)
+        pg.evaluate("()=>{__ev.length=0;__said.length=0}"); r = swipe(cdp, pg, x0, x1); now = pg.evaluate("()=>PCARD.cur()"); tr.append(r)
+        q = pg.evaluate(CROSS, frm); moved = now != frm; frm = now
+        chk('C めくれた瞬間に、その語が自動で1回だけ鳴る' if moved else 'C めくれなかった時は鳴らない', q[0] == ([q[2]] if moved else []) and (not moved or (q[1] is not None and q[1] <= 200)), q)
+        if moved: au.append(q[1])
+        if len(tr) == 1: pg.wait_for_timeout(700); h = pg.evaluate(HAND); shot(pg, '2-taphint'); chk('G はじめてめくったあと、1度だけ「タップで もう1回」', h['vis'] and 'tp' in h['c'] and h['n'] == 'タップで もう1回', h)
+        if len(tr) == 2: pg.wait_for_timeout(700); h = pg.evaluate(HAND); chk('G 2回目からは案内を出さない', not h['vis'] and h['n'] == '', h)
         chk('B スワイプ1回で1枚(%s) → %d枚目' % ('次へ' if x1 < x0 else '前へ', want + 1), now == want, (now, r))
     r = swipe(cdp, pg, 340, 30, steps=4); chk('B 強く払っても、進むのは1枚だけ', pg.evaluate("()=>PCARD.cur()") == 1, r)
-    pp = pg.evaluate("()=>__pp") - p0; chk('B めくるたびに紙の音が1回(5枚めくって5回。端で動かないときは鳴らない)', pp == 5, pp)
+    pp = pg.evaluate("()=>__pp") - p0; chk('B めくるたびに音が1回(5枚めくって5回。端で動かないときは鳴らない)', pp == sum(1 for x in au) + 1, pp); print('NUM めくれた瞬間から声が鳴りはじめるまで', au, 'ミリ秒')
     print('NUM スワイプ 指を離してから止まるまで', [x['ms'] for x in tr], 'ミリ秒 / 1コマ 中央', [round(x['mid'], 1) for x in tr], '95%', [round(x['p95'], 1) for x in tr])
     pg.wait_for_timeout(900); lat = []
+    # 続けて2枚めくる: 前の語は止まり、新しい語だけが最後まで鳴る
+    pg.evaluate("()=>{PCARD.go(0)}"); pg.wait_for_timeout(1500); pg.evaluate("()=>{__ev.length=0;__said.length=0;PCARD.go(1);setTimeout(function(){PCARD.go(2)},120)}"); pg.wait_for_timeout(1300)
+    q = pg.evaluate("()=>[__said.map(function(x){return x[0]}),PCARD.list().slice(1,3).map(function(x){return x.w}),document.querySelectorAll('#pcard .pc.on').length,PCARD.cur()]"); chk('C 続けてめくると、前の声は止まって新しい語だけになる', q[0] == q[1] and q[2] <= 1 and q[3] == 2, q); pg.evaluate("()=>PCARD.go(1)"); pg.wait_for_timeout(1500)
     for i in range(3):
         tap(pg); pg.wait_for_timeout(300); d = pg.evaluate(CARD)
         if i == 0: chk('C タップしただけでは英単語を出さない・鳴っているあいだマイクは閉じる', d['word'] is None and d['mic'] == 'prep', (d['word'], d['mic']))
@@ -173,12 +193,12 @@ with sync_playwright() as pw:
         ev = pg.evaluate("()=>__ev"); tt = [t for (k, t) in ev if k == 'click'][:1]; pl = [t for (k, t) in ev if k == 'playing'][:1]
         lat.append(round(pl[0] - tt[0]) if tt and pl else None)
         chk('C タップすると鳴る(端末の機械の声ではなく先生の声)', bool(pl) and not [1 for (k, _t) in ev if k == 'native'], ev)
-        swipe(cdp, pg, 300, 90); pg.wait_for_timeout(700)
+        swipe(cdp, pg, 300, 90); pg.wait_for_timeout(1200)
     chk('C 先に作ってあるので、タップから 150 ミリ秒以内に鳴りはじめる', all(x is not None and x <= 150 for x in lat), lat)
     print('NUM タップから鳴りはじめまで(先に用意ずみ)', lat, 'ミリ秒')
     chk('C 未選択のときはルルの声', got and all(x.startswith('lulu-') for x in got), got)
     say = lambda a, f=True: pg.evaluate("([a,f])=>__say(a,f)", [a, f])
-    def to(w): pg.evaluate("(i)=>PCARD.go(i)", order.index(w)); pg.wait_for_timeout(900)
+    def to(w): pg.evaluate("(i)=>PCARD.go(i)", order.index(w)); pg.wait_for_timeout(500); pg.wait_for_function("()=>__act&&!__act.dead&&performance.now()-__act.t0<900"); pg.wait_for_timeout(60)   # 自動の声が終わって、マイクが開くまで
     to('beard'); chk('D めくったあとも、押さずにマイクが開く', pg.evaluate(CARD)['mic'] == 'live')
     ok = say(['beard']); pg.wait_for_timeout(260); shot(pg, '3-right'); d = pg.evaluate(CARD)
     chk('D 合っていたら、英単語が出て光る(マル秘は出ない)', ok and d['word'] and d['word']['t'] == 'beard' and d['word']['f'] >= 40 and 'win' in d['cls'] and d['tip'] is None and not d['mark'], d)
@@ -211,7 +231,7 @@ with sync_playwright() as pw:
     tap(pg); pg.wait_for_timeout(500); chk('C 選んでいる先生(Sonia)の声で鳴る', got and all(x.startswith('f06-') for x in got), got[:4])
     ov = []
     for i in range(2, 17):
-        pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(900); d0 = pg.evaluate(CARD); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(330); d = pg.evaluate(CARD)
+        pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(500); pg.wait_for_function("()=>__act&&!__act.dead&&performance.now()-__act.t0<900"); d0 = pg.evaluate(CARD); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(330); d = pg.evaluate(CARD)
         if not inside(d) or not inside(d0) or d['i'] != i or not d['tip'] or d0['word']: ov.append((d['w'], d))
         if SHOTS and os.environ.get('SHOT64'): shot(pg, 'all-%02d-%s' % (i - 1, d['w']))
     chk('F 390x844: 15枚とも、間違えたときの英単語とマル秘まで、はみ出さず重ならない', not ov, ov[:2])
@@ -222,7 +242,7 @@ with sync_playwright() as pw:
     for vp in ((360, 640), (412, 915)):
         ctx, pg, got = openp({'doh': dict((w, 1) for w in WS)}, vp=vp); pocket(pg); ov = []
         for i in range(15):
-            pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(700); pg.wait_for_function("()=>__act&&!__act.dead&&performance.now()-__act.t0<1300"); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(280); d = pg.evaluate(CARD)   # 開き直しのすきま(0.15秒)に当たらないように、開いてから言う
+            pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(500); pg.wait_for_function("()=>__act&&!__act.dead&&performance.now()-__act.t0<900"); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(280); d = pg.evaluate(CARD)   # 開き直しのすきま(0.15秒)に当たらないように、開いてから言う
             if not inside(d) or not d['tip']: ov.append((d['w'], d))
         print('NUM %dx%d カード %dx%d 絵 %d' % (vp + (d['card']['w'], d['card']['h'], d['im']['w'])))
         chk('F %dx%d: 15枚ともはみ出さない・画面の中' % vp, not ov and d['card']['top'] >= 0 and d['card']['b'] <= vp[1], ov[:1]); shot(pg, 'size-%d' % vp[0]); ctx.close()
@@ -240,7 +260,7 @@ with sync_playwright() as pw:
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2); pg = ctx.new_page(); ERR.clear(); pg.on('pageerror', lambda e: ERR.append(str(e)[:300]))
         pg.add_init_script('window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;')
         pg.goto(BASE + demo); pg.wait_for_timeout(800); shot(pg, 'demo-1')
-        pg.evaluate("()=>document.getElementById('go').click()"); pg.wait_for_timeout(1200); d = pg.evaluate(CARD); chk('試作 15枚・最初は絵と発音記号だけ・マイクの絵', d and d['n'] == 15 and d['word'] is None and inside(d) and d['mic'] == 'live', d); shot(pg, 'demo-2')
+        pg.evaluate("()=>document.getElementById('go').click()"); pg.wait_for_timeout(2600); d = pg.evaluate(CARD); chk('試作 15枚・最初は絵と発音記号だけ・マイクの絵', d and d['n'] == 15 and d['word'] is None and inside(d) and d['mic'] == 'live', d); shot(pg, 'demo-2')
         pg.evaluate("()=>document.getElementById('sng').click()"); pg.wait_for_timeout(350); d = pg.evaluate(CARD); chk('試作 見本ボタン: 間違えたとき', d['word'] and d['tip'] and inside(d), d); shot(pg, 'demo-3'); pg.wait_for_timeout(2400)
         pg.evaluate("()=>document.getElementById('sok').click()"); pg.wait_for_timeout(350); d = pg.evaluate(CARD); chk('試作 見本ボタン: 合っていたとき', 'gold' in d['cls'] and d['tip'] is None, d['cls'])
         chk('試作 JSのエラーなし', not ERR, ERR); ctx.close()

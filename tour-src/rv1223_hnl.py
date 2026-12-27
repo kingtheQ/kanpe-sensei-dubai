@@ -126,7 +126,7 @@ REVISITS = [
               "Humu-humu-nuku-nuku-apu-a'a! I did it!", "フムフム・ヌクヌク・アプアア！言えた！"),
              ('LU', "King, you sound like a fish expert!", "キング、魚の先生みたい！",
               "Ha ha! Thanks, Lulu.", "ははは！ありがとう、ルル。"),
-             ("Wow, you sound like a local now. Just look, okay? No touching.", "すごい、もう地元の人みたい。見るだけね？さわらないで。",
+             ("Ha ha! The fish will be happy, too. Just look, okay? No touching.", "ははは！魚もよろこぶね。見るだけね？さわらないで。",
               "Look, do not touch. Mahalo!", "見るだけ、さわらない。マハロ！")]),
 
  # ---- ダイヤモンドヘッド(hndiamond) 3本 ----

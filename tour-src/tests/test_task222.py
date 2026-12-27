@@ -100,7 +100,7 @@ ok(m and m.group(1) == VOICE, 'S 声の表の賢者は %s' % VOICE, m and m.grou
 az = read('tour-src/azvoice.js')
 ok("A.ALIAS={dream:'sage'}" in az, 'S 夢の賢者(dream)は賢者に寄せる')
 # タスク223で羽田の日本語の行(jq)も同じ扱いに足したので、if(sg||jq) も可
-ok(re.search(r"if\(sg(\|\|jq)?\)\{AZV\.note\(sp,vo,text,'quiet'\);return sayQuiet\(", az) and re.search(r"if\(sg(\|\|jq)?\)\{AZV\.note\(sp,vo,text,'quiet:'\+why\);sayQuiet\(", az),
+ok(re.search(r"if\(sg(\|\|jq)?(\|\|pf)?\)\{AZV\.note\(sp,vo,text,'quiet'\);return sayQuiet\(", az) and re.search(r"if\(sg(\|\|jq)?(\|\|pf)?\)\{AZV\.note\(sp,vo,text,'quiet:'\+why\);sayQuiet\(", az),
    'S 賢者の行は Azure が使えないとき端末の声にせず字幕だけ(2か所)')
 ok('AZV.hush(sg);' in az, 'S 話しはじめに、賢者と別の声を止める')
 dv = read('tour-src/dvoice.js')

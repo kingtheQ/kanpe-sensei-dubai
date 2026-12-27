@@ -24,6 +24,18 @@ def items():
             vo = sp.get(kk)
             if not npc or not vo or not isinstance(npc, str): continue
             k = key(vo, '', rt.get(kk, RATE_NPC), npc); out[k] = (vo, '', npc, rt.get(kk, RATE_NPC))   # タスク135: プロ役は rate 1.0(azvoice.js の A.rate と同じ)
+    # 2026-12-26: 放送の声(館内放送・機長)。paSay が pa_ann / pa_cap の声と速さで読む(放送の音は再生のときに付けるので、ファイルはふつうの声のまま)
+    def _pa(who, t):
+        x = payload['pa'].get({'Announcement': 'ann', 'Captain': 'cap'}.get(who))
+        if x and t: out[key(x['v'], '', x['r'], t)] = (x['v'], '', t, x['r'])
+    for d in data.D:
+        if d.get('fx') != 'pa': continue
+        for p in d.get('pairs', []):
+            if not isinstance(p, dict): continue
+            _pa(d.get('who'), p.get('n'))
+            for o in p.get('opts', []):
+                r = o.get('rep') if isinstance(o, dict) else None
+                if r and len(r) > 2: _pa(r[2], r[0])   # あとの一言(rep)
     # タスク196: 滞在日・到着日の出発を断る場面のスタッフの台詞(stayref_data.py)。trip.js の srSay が sayAs(話者キー, 文, 1, pitch) で読む=NPCの標準の速さ(rate は話者の決まり)
     import stayref_data
     for code, c in stayref_data.payload()['c'].items():

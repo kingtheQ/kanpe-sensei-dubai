@@ -85,7 +85,8 @@ with sync_playwright() as pw:
         if key == 'm_barista':   # カウンター越し(clerk)。カウンターの縁で切るので高さは測れない=幅で縮尺を測る。頭は 118px(タスク237)に揃う(116×zs.925×f1.1)
             zw = max(b[0] + b[2] for b in N) - min(b[0] for b in N); zw = zw / im0.width
             hd = P.HEAD[key] * zw
-            chk('%s: カウンター越しの係員の頭 %.0fpx(118±4。幅の縮尺 %.3f)' % (vid, hd, zw), abs(hd - 118) <= 4, hd)
+            mf = re.search(r"'%s':\{f:([0-9.]+)" % re.escape(info['bg'] or ''), art); khd = 140.5 * (float(mf.group(1)) if mf else 1.0)   # 2026-12-25 キング「話し相手の頭はキングの0.9〜1.1倍」(前は118px)
+            chk('%s: カウンター越しの係員の頭 %.0fpx(キングの頭 %.0fpx の 0.9〜1.1 倍。幅の縮尺 %.3f)' % (vid, hd, khd, zw), .89 <= hd / khd <= 1.11, hd)
             chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))
             continue
         z = n[3] / im0.height

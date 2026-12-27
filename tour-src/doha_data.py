@@ -329,7 +329,7 @@ def add(D):
          "*I'm* *from* *Japan*. *I'm* *traveling* *around* *the* *world*.", "日本からです。世界一周の旅をしています。"),
         ("Wow! How long is your trip?", "わあ！旅はどのくらいの長さですか。",
          "*About* *one* *month*. *Doha* *is* *our* *second* *stop*.", "1か月くらいです。ドーハは2番目の立ち寄り先です。"),
-        OT("Your English is good! What is your favorite food here?", "英語上手ですね！ここで好きな食べ物は？", [
+        OT("The second stop! That sounds fun! What is your favorite food here?", "2番目の立ち寄り先！楽しそう！ここで好きな食べ物は？", [
     O('fish', "The grilled fish. It looks so good!", "焼き魚です。とてもおいしそう！", card='焼き魚', ico='🐟',
       rep=("Grilled fish! Nice.", "焼き魚！いいですね。")),
     O('tea', "The sweet tea. I want two cups!", "あまいお茶です。2杯飲みたい！", card='あまいお茶', ico='🍵',

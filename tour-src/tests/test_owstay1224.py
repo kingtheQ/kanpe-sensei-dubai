@@ -125,7 +125,7 @@ note = lambda r: [x for x in r['day2'] + r.get('day3', []) if 'NOTICE' in x]
 ok([len(note(S[('ow', c, 'stay')])) for c in OW4] == [1, 1, 0, 1] and all('NOTICE' in x and 'DAY 6' in x for c in OW4 for x in note(S[('ow', c, 'stay')])), 'H1 知らせは oneworld のナイロビ・ドーハ・ホノルルで、着いた次の日の朝に1回だけ')
 ok(not any(note(r) for (tk, _, _), r in S.items() if tk == 'star'), 'H2 スター券には知らせを足していない(今までどおり)')
 ok(all('Pick one photo' in ' '.join(S[(tk, 'NBO', 'stay')]['day2']) and 'The sea.' in ' '.join(S[(tk, 'HNL', 'stay')]['day2']) for tk in ('ow', 'star')), 'H3 「話さなくてよい1場面」は、両券とも着いた次の日の朝に残る(ナイロビ=写真・ホノルル=手紙と海)')
-let = lambda tk, c: re.findall(r'A LETTER FROM ([A-Z ]+?) (?:Hello|Dear|King|Aloha)', ' '.join(S[(tk, c, 'stay')]['day2']))
+let = lambda tk, c: [x.upper() for x in re.findall(r'A letter from [A-Za-z ]+\. ▶ TO King & Lulu FROM ([A-Za-z ]+?) (?:Hello|Dear|King|Aloha)', ' '.join(S[(tk, c, 'stay')]['day2']))]   # 便箋の差出人(2026-12-26 から封筒の TO / FROM の形)
 ok([let('ow', c) for c in OW4] == [['DOHA'], ['ROVANIEMI'], ['HONOLULU'], ['TOKYO']] and [let('star', c) for c in OW4] == [['DOHA'], ['ROVANIEMI'], ['ATHENS'], ['SYDNEY']], 'H4 手紙は、その券の次の寄港地から届く(oneworld のロヴァニエミの次はホノルル)', [let('ow', c) for c in OW4])
 
 # ---- L 台詞 ----

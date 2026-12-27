@@ -13,6 +13,8 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(SRC, 'tools'))
 import char_rollout as C
+sys.path.insert(0, SRC)
+import who_en
 bad = []
 def chk(name, ok, detail=''):
     print(('OK  ' if ok else 'NG  ') + name + ((' ' + str(detail)[:600]) if detail and not ok else ''))
@@ -36,7 +38,8 @@ for c in C.CITIES:
     chk('(3b) %s: 場面の単語は台詞の中に残っている' % nm, not wm, wm[:6])
     sh = [v for v in vids if C.shape(D[v]) != BASE['scenes'][v]['shape']]
     chk('(4a) %s: 番の数・カードの番・選択肢・現地カードは同じ' % nm, not sh, sh[:6])
-    sp = [v for v in vids if (D[v].get('sp'), D[v].get('who')) != (BASE['scenes'][v]['sp'], BASE['scenes'][v]['who'])]
+    # 2026-12-26(監査の3位): 前は日本語のままだった札16種を who_en.py で英語にした。基準の札も同じ表で英語にして比べる(基準のファイルは変えない。声 sp は前と同じ)
+    sp = [v for v in vids if (D[v].get('sp'), D[v].get('who')) != (BASE['scenes'][v]['sp'], who_en.en(BASE['scenes'][v]['who']))]
     chk('(4b) %s: 話者(声)と札は同じ' % nm, not sp, [(v, D[v].get('sp'), BASE['scenes'][v]['sp']) for v in sp[:6]])
     if c in DONE['cities']:
         b = BASE['cities'][c]['metrics']; a = C.metrics(D, vids)

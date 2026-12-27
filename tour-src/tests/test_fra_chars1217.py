@@ -4,7 +4,7 @@
  (1) 素材: 元絵20枚(1024×1024 JPEG)と出力20枚。透過PNG・アルファ0か255だけ・元絵の切り抜き→NEAREST縮小だけで再現できる・ふちに背景色の輪がない
  (2) 対応: 20人の絵と話者IDが1対1(art.js が n1217h…を指す。話者は fra_vol_data.py に実在)・声の性別が絵の性別と一致
  (3) 人物だけ: 02 は券売機の赤を含まない・15 は手すりの断片が無い(人物の幅が元の手すりより細い)・19 は望遠鏡を含まない
- (4) 画面(ヘッドレス・430×900): 20場面で絵が描かれる・縮尺1.00±0.05・足もとが art.js の床の線(by)±10px・頭がキングの0.8〜1.25倍(カウンター越しは118±4px)・JSエラーなし・pixelated
+ (4) 画面(ヘッドレス・430×900): 20場面で絵が描かれる・縮尺1.00±0.05・足もとが art.js の床の線(by)±10px・頭がキングの0.8〜1.25倍(カウンター越しは0.9〜1.1倍)・JSエラーなし・pixelated
 実機(スマホ)の見え方は確認できない(未確認)。"""
 import os, re, sys
 sys.dont_write_bytecode = True
@@ -86,7 +86,8 @@ with sync_playwright() as pw:
         if key in CLERK:
             zw = (max(b2[0] + b2[2] for b2 in N) - min(b2[0] for b2 in N)) / im0.width
             hd = P.HEAD[key] * zw
-            chk('%s: カウンター越しの頭 %.0fpx(118±4)' % (vid, hd), abs(hd - 118) <= 4, hd)
+            mf = re.search(r"'%s':\{f:([0-9.]+)" % re.escape(info['bg'] or ''), art); khd = 140.5 * (float(mf.group(1)) if mf else 1.0)   # 2026-12-25 キング「話し相手の頭はキングの0.9〜1.1倍」(前は118px)
+            chk('%s: カウンター越しの頭 %.0fpx(キングの頭 %.0fpx の 0.9〜1.1 倍)' % (vid, hd, khd), .89 <= hd / khd <= 1.11, hd)
         else:
             top = min(b2[1] for b2 in N); bot = max(b2[1] + b2[3] for b2 in N); z = (bot - top) / im0.height
             chk('%s: 縮尺 %.3f(1.00±0.05)' % (vid, z), abs(z - 1) <= .05, z)

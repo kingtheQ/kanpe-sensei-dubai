@@ -17,6 +17,7 @@
           experience-research-v2/trouble/<都市>.md(トラブルと食べ物。台本は stalk_trouble.py)。直した行はこのファイルに印をつけた。
 """
 import re
+import stalk_join1226
 from window_data import star, OT, O, T
 
 # ---------- きっかけの一言の型(8つ+その他)。きっかけ帳の欄 ----------
@@ -79,7 +80,7 @@ SETS = {
        "Very nice. Go just before sunset.", "Before sunset. I'll remember that.")],
   TALK: [('tips', "Which dates should I take home?", "The soft ones. Taste a few first.", "Can I really taste them at the shop?",
           "Of course! They will be happy to offer.", "Then I'll visit more than one shop."),
-         ('hello', "Marhaba! I just learned that word.", "Marhaba! You say it very well.", "Thank you. What's another good one?",
+         ('hello', "Marhaba! I just learned that word.", "Marhaba! And welcome to Doha.", "Thank you. What's another good one?",
           "Try yalla. It means let's go.", "Yalla! I like that. It's easy to say."),
          ('weather', "How do you stay cool in summer?", "We stay inside, and drink a lot of water.", "In Japan we eat shaved ice.",
           "That's a good idea. We need that here!", "With date syrup, maybe. I'd eat that."),
@@ -172,7 +173,7 @@ SETS = {
   4: [('tips', "Excuse me, any tips for lunch nearby?", "Try the place by the lake.", "Great, thanks! I'll try it."),
       ('wait', "Is the train late again?", "Just a few minutes.", "Good. I'm going to Lucerne."),
       ('weather', "Cold one today, huh?", "Yes, it's freezing.", "Stay warm!"),
-      ('hello', "Grüezi! I'm trying to say it right.", "Grüezi. That was quite good.", "Merci! I practiced on the tram.")],
+      ('hello', "Grüezi! I'm trying to say it right.", "Grüezi! Hello to you, too.", "Merci! I practiced on the tram.")],
   5: [('place', "The lake looks so clear from the bridge.", "Yes. In summer we swim there after work.", "After work? That sounds like a dream.",
        "You just need a towel. It's very normal.", "Next time I'll pack one."),
       ('wait', "Everything here runs on time, doesn't it?", "Mostly. We get nervous after two minutes.", "Same in Japan! We say sorry for one minute.",
@@ -207,7 +208,7 @@ SETS = {
        "A pretzel. It travels well.", "A pretzel for the road. Perfect."),
       ('local', "Is everything really closed on Sunday?", "Almost. Buy your milk on Saturday!", "So what do people do?",
        "We walk by the river, and then eat cake.", "Walk first, cake second. I like that rule.")],
-  TALK: [('hello', "Ei Gude, wie? Is that right?", "Perfect! Now you're almost from here.", "What do I say back?",
+  TALK: [('hello', "Ei Gude, wie? Is that right?", "Yes! That's how we say hello.", "What do I say back?",
           "Just Gude. Short is good.", "Gude! That's my new favorite word."),
          ('help', "Sorry, which bin does this cup go in?", "The one on the left. Paper has its own.", "Thank you. In Japan we have rules like this, too.",
           "Good. Then you understand us.", "Completely! I feel at home here."),
@@ -263,7 +264,7 @@ SETS = {
           "The river has many hats, then.", "At least it has good taste."),
          ('help', "Is this the way to the viewpoint?", "Yes, up these steps. Sorry!", "More steps! Is it far?",
           "Don't count. Just think of the view.", "The view, and a cold drink."),
-         ('hello', "Tudo bem? I just learned that.", "Tudo bem! Your accent is good.", "Really? You're very kind.",
+         ('hello', "Tudo bem? I just learned that.", "Tudo bem! I'm so happy you said that.", "Really? You're very kind.",
           "We like it when people try.", "Then I'll keep trying."),
          ('wait', "Is this tram always so full?", "The yellow one? Always. Everyone wants a photo.", "I'm one of them, I'm afraid.",
           "Go early. You can even sit down.", "Early it is. Obrigado!")]},
@@ -412,7 +413,7 @@ BYE = {
  'nbo': ["Nice to meet you! Enjoy Nairobi.", "It was good to talk to you, my friend.", "Karibu tena! Come back soon.", "You made my day. Go well!", "Kwaheri! Safe travels."],
  'doh': ["A pleasure to meet you.", "You are welcome in Doha, any time.", "Come back, and have karak with me.", "I really enjoyed our talk.", "Go safely, my friend."],
  'rvn': ["Nice to meet you.", "That was a nice talk. Stay warm.", "Moi moi. Watch the ice.", "I don't talk this much every day. Thank you.", "Moi moi. Enjoy the snow."],
- 'ath': ["So nice to meet you!", "Come again tomorrow! I'm always here.", "Next time, I'll show you my street!", "You talk like a Greek now! Come back soon.", "Go, go, see everything! And eat well!"],
+ 'ath': ["So nice to meet you!", "Come again tomorrow! I'm always here.", "Next time, I'll show you my street!", "You made me laugh today! Come back soon.", "Go, go, see everything! And eat well!"],
  'rom': ["A pleasure! Enjoy Rome.", "Same time tomorrow? I'll be here.", "You're one of us now. Ciao!", "What a nice chat! Now my coffee is cold.", "Go, Rome is waiting for you!"],
  'zur': ["It was nice to meet you.", "That was pleasant. Have a good day.", "Enjoy the lake. Maybe I'll see you again.", "I enjoyed that. Take care on your trip.", "Ade! Have a safe journey."],
  'fra': ["Nice talking to you. Enjoy your coffee.", "Good talk. I have to catch my train.", "Have a good trip. And be early!", "See? Small talk isn't so bad.", "Gude, and safe travels!"],
@@ -422,7 +423,7 @@ BYE = {
  'hnl': ["So nice to meet you. Aloha!", "Enjoy the island, yeah?", "Take it slow. A hui hou!", "Thanks for talking story with me.", "Maybe I'll see you at the beach!"],
  'syd': ["Good to meet you. Enjoy Sydney!", "Good chat, mate. Catch you later!", "Have a great trip, mate!", "You're a legend. See you round!", "Right, I'm off for a swim. See ya!"],
  'sin': ["Nice to meet you. Eat while it's hot!", "OK, my lunch break is over. Bye bye!", "Next time, try the stall at the back.", "You know our food now. Come again!", "Remember, follow the queue! Bye!"],
- 'bkk': ["Nice to meet you, kha.", "I'm happy we talked. Enjoy your meal.", "Chok dee! It means good luck.", "Your Thai is getting better. Come again.", "Sawasdee kha. Travel safely."],
+ 'bkk': ["Nice to meet you, kha.", "I'm happy we talked. Enjoy your meal.", "Chok dee! It means good luck.", "It was fun to talk today. Come again.", "Sawasdee kha. Travel safely."],
 }
 def bye_of(code, n): return BYE[code][GROUPS.index(n)]
 # 4回目は相手から話しかけてくる国(設計 v1: バンコク・ナイロビ・アテネ)
@@ -489,9 +490,13 @@ def chat_scene(code, n, rv, base):
     if n == 4 and code in FIRST:
         pairs.append(T(FIRST[code][0], '', FIRST[code][1], ''))
     pairs += _opts_turn(SETS[code][n], lulu_q(code) if n == 2 else LULU_Q.get(n, LULU_AGAIN))
-    for (a, b) in (rv.get(n, []) if n <= 4 else []):
-        pairs.append(T(a, '', b, ''))
-    pairs.append(T(bye_of(code, n), '', CLOSE[code], ''))
+    if n <= 4:   # 2026-12-26(監査の1・2位): 相手の台詞を、前のひと言への答え + つなぎ + 話題にする(stalk_join1226.py)
+        for (a, b) in stalk_join1226.topics(code, n, rv.get(n, [])):
+            if isinstance(a, (list, tuple)):
+                assert len(a) == len(SETS[code][n]), ('stalk_join1226: きっかけの数が合わない', code, n)
+                pairs.append(T(a[0], '', b, '', by=dict(('k%d' % i, (x, '')) for i, x in enumerate(a))))
+            else: pairs.append(T(a, '', b, ''))
+    pairs.append(T(stalk_join1226.LAST.get((code, n)) or bye_of(code, n), '', CLOSE[code], ''))
     return dict(id=chat_vid(code, n), who=WHO, bg=base['bg'], sp=sp_of(code), intro='', pairs=pairs, words=[], conv=1, flow2=1, stalk=1)
 
 

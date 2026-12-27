@@ -59,7 +59,7 @@ P = {
     # ロンドン
     'n1218h131-l_tbridge': ('london', 256, 0.48, '1aaeee1c44c541ce'),
     'n1218h201-l_mdesk': ('london', 390, 0.497, '113cfc9cb3423371'),
-    'n1218h154-l_platform': ('london', 301, 0.494, '057a0ec000df7501'),
+    'n1218h154-l_platform': ('london', 301, 0.494, '5a5734c9dde5b55d'),   # 2026-12-26: 帽子のロゴのマークだけを消した(art/logofix1226.py)
     'n1218h154-l_front': ('london', 301, 0.489, 'ee80d334300e0ae5'),
     'n1218h201-l_mlost': ('london', 387, 0.473, '8b8193fc74e201f6'),
     'n1218h123-l_bigben': ('london', 241, 0.486, '84ff02c72178ac2c'),
@@ -83,7 +83,7 @@ P = {
     'n1218h154-l_card': ('lisbon', 301, 0.47, 'cc02c54d0c8eb7b5'),
     # ニューヨーク
     'n1218h170-n_pooh': ('newyork', 328, 0.485, 'f670ce42ce5e6b72'),
-    'n1218h78-n_pizza': ('newyork', 150, 0.475, 'c0016ad044f81e01'),
+    'n1218h78-n_pizza': ('newyork', 150, 0.475, '0c08f21cbb3511f7'),   # 2026-12-26: 帽子のロゴのマークだけを消した(art/logofix1226.py)
     'n1218h154-n_park': ('newyork', 298, 0.49, '266049b82d2ac062'),
     'n1218h131-n_usher': ('newyork', 253, 0.485, 'ec2ced8ef93c317e'),
     'n1218h154-n_lib': ('newyork', 301, 0.515, '4530fe7d8f0a5dcb'),
@@ -95,7 +95,7 @@ P = {
     'n1218h154-n_ranger': ('newyork', 301, 0.474, 'e2b9ffa75503df40'),
     'n1218h154-n_church': ('newyork', 298, 0.485, 'd91b12636d641426'),
     'n1218h154-n_ferry': ('newyork', 301, 0.475, '53eb884a22a374d1'),
-    'n1218h154-n_bridge': ('newyork', 298, 0.473, 'd182a0a89c046ba4'),
+    'n1218h154-n_bridge': ('newyork', 298, 0.473, '09338906510c3ff0'),   # 2026-12-26: 帽子のロゴのマークだけを消した(art/logofix1226.py)
     'n1218h154-n_brk': ('newyork', 301, 0.473, '55d2137f47772d02'),
     # シドニー
     'n1219h154-s_hat': ('sydney', 301, 0.6, '3cefeeded92919dc'),

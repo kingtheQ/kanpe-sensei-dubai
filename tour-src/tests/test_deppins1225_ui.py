@@ -52,6 +52,16 @@ with sync_playwright() as pw:
             print('数 %s 隠れた丸(断られた所に立つとき) 前 %d %s → 後 %d %s ／ どこに立っても最大 前 %d → 後 %d ／ 札のかすり %s ／ 描き直し最大 前 %d → 後 %dms' % (t, len(a['pos'][s0]['hid']), a['pos'][s0]['hid'], len(b['pos'][s0]['hid']), b['pos'][s0]['hid'], max(len(a['pos'][p]['hid']) for p in ps), max(len(b['pos'][p]['hid']) for p in ps), sorted({tuple(x) for r in h0.values() for x in r.get('hit', [])})[:4], a['ms'], b['ms']))
             if SHOTS and code == 'HNL' and tk == 'star': snap(pg, 'pins-HNL-%d' % size[0])
             ctx.close()
+    # (5) 2026-12-26: 時刻の長さ(1けた・2けた・明日)で置き方が変わらない。テストを走らせる時刻によらないように、札の文を決めて測る
+    for code, size in (('BKK', (320, 538)), ('BKK', (390, 844)), ('HNL', (320, 538))):
+        now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5)
+        for txt in ('明日 6:23 PMから', '明日 12:23 PMから', '明日 10:58 PMから', '9:08 AMから'):
+            ctx, pg = opened(br, code, record('star', code, t0, now), size=size); pg.evaluate("document.fonts.ready"); a = ev(pg, MEAS)
+            pg.evaluate("(x)=>{var f=TRIP.depClock;TRIP.depClock=function(){var r=f.apply(TRIP,arguments);if(r&&r.text)r.text=x;return r}}", txt)
+            pg.evaluate("localStorage.setItem('%s',JSON.stringify({u:%d,uc:'%s'}))" % (SR, t0 + D24, code)); ev(pg, "OM198.render(true)"); pg.wait_for_timeout(150); b = ev(pg, MEAS)
+            lab = pg.evaluate("(OM198.st.spots.filter(function(s){return s.sub})[0]||{}).sub")
+            new = sorted({x for p in a['pos'] for x in b['pos'][p]['hid'] if x not in a['pos'][p]['hid']})
+            chk('%s %d×%d (5)「%s」でも、新しく隠れた丸 0' % (code, size[0], size[1], txt), lab == txt and not new, (lab, new)); ctx.close()
     br.close()
 chk('ページのエラーなし', not errs, errs[:3])
 print('\n%s: %d NG' % ('全部OK' if not bad else 'NGあり', len(bad))); sys.exit(1 if bad else 0)

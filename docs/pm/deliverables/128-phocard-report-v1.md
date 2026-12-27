@@ -66,6 +66,6 @@ v3の43枚を世界一周編（tour/）の強化合宿に組み込みました�
 | 38 | aw | card-aw-v3.png | sauce, draw, saw, paw, orange, august | Is the sauce / very spicy? | draw → aw |
 | 39 | kn | card-kn-v3.png | knife, knee, know, write, wrist, wrap | Can you write it / down for me? | know → kn |
 | 40 | pair-rl | card-pair-rl-v3.png | rice, lice, right, light, road, load | Is this the right road / to the hotel? | rice → pair-rl |
-| 41 | pair-ee | card-pair-ee-v3.png | beach, bitch, sheet, shit, sheep, ship | What time / does the ship leave? | sheep → pair-ee |
+| 41 | pair-ee | card-pair-ee-v3.png | reach, rich, seat, sit, sheep, ship（2026-12-27 に2組を変えた） | What time / does the ship leave? | sheep → pair-ee |
 | 42 | pair-th | card-pair-th-v3.png | three, free, think, sink, sing, thing | Is the Wi-Fi / free here? | free → pair-th |
 | 43 | pair-vowel | card-pair-vowel-v3.png | cat, cut, bed, bad, hat, heart | Can I have / an extra bed? | cat → pair-vowel |

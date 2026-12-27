@@ -9,7 +9,8 @@
 (6) run_tests.py が tour-src/tests/test_*.py を全部見つけ、分割が全テストを1回ずつ受け持つ(空の分割なし)
 (7) known_failures.json・timings.json が読め、一覧のテストが実在し、理由が書いてある
 (8) requirements.txt は版を固定(==)
-(9) テストを回す前に、本物の中継(tour-src/relay-url.txt)の名前を /etc/hosts で行き止まりにする(テストで Cloudflare の1日の回数を使わない。2026-12-21)"""
+(9) テストを回す前に、本物の中継(tour-src/relay-url.txt)の名前を /etc/hosts で行き止まりにする(テストで Cloudflare の1日の回数を使わない。2026-12-21)
+(10) 通信が固まっても、取り出しと部品の用意が短い時間で切れて、やり直す(固まったまま約30分待って赤くなった。2026-12-27)"""
 import json, os, re, subprocess, sys, glob
 import yaml
 
@@ -94,4 +95,11 @@ runi = [i for i, st in enumerate(steps) if 'run_tests.py --shard' in st.get('run
 chk('(9) 本物の中継を /etc/hosts で行き止まりにする手順がある', len(blk) == 1, blk)
 chk('(9) その手順はテストを回す前', bool(blk) and bool(runi) and blk[0] < runi[0], (blk, runi))
 chk('(9) 届いてしまったら失敗にする(curl とブラウザの両方で確かめる)', bool(blk) and 'exit 1' in steps[blk[0]]['run'] and 'sync_playwright' in steps[blk[0]]['run'])
+co = [i for i, st in enumerate(steps) if str(st.get('uses', '')).startswith('actions/checkout@')]
+c1, c2 = (steps[co[0]], steps[co[1]]) if len(co) == 2 else ({}, {})
+chk('(10) 取り出しは5分以内に打ち切り、失敗したらもう1回だけやり直す', 0 < c1.get('timeout-minutes', 0) <= 5 and c1.get('continue-on-error') is True and bool(c1.get('id')) and c2.get('if') == "steps.%s.outcome != 'success'" % c1.get('id') and 'continue-on-error' not in c2, co)
+chk('(10) 失敗を見のがす印(continue-on-error)は、1回目の取り出しだけ', [i for i, st in enumerate(steps) if st.get('continue-on-error')] == co[:1] and not t.get('continue-on-error'))
+gm = next((st['run'] for st in steps if 'refs/remotes/origin/main' in st.get('run', '')), ''); ap = next((st['run'] for st in steps if 'apt-get install' in st.get('run', '')), '')
+chk('(10) origin/main の取得に時間の上限とやり直しがある', 'timeout ' in gm and '||' in gm)
+chk('(10) apt に時間の上限とやり直しがある', 'Acquire::Retries' in ap and 'Timeout "30"' in ap)
 print('\n失敗:', bad if bad else 'なし'); sys.exit(1 if bad else 0)

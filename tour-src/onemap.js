@@ -354,7 +354,9 @@ var OM198=(function(){
   var far=PX.far*k,cands=[];
   st.spots.forEach(function(s,i){
    var tw=s.tw;if(!tw){try{tw=s.t.getComputedTextLength()}catch(e){}if(!tw)tw=(s.p.name.length*PX.f*.95)*k;
-    if(s.sub){var t2=0;try{t2=s.subT.getComputedTextLength()}catch(e){}s.tw2=(t2||s.sub.length*PX.f*.62*k)+pad*2}s.tw=tw}
+    if(s.sub){var t2=0;try{t2=s.subT.getComputedTextLength()}catch(e){}s.tw2=(t2||s.sub.length*PX.f*.62*k)+pad*2;
+     /* 2026-12-26: 札の幅は「時」が2けたのときの幅にそろえる(9:23 も 12:23 も同じ置き方)。1けたのときだけ、320pxのバンコクで船着き場の丸が札に隠れていた */
+     var u2=s.sub.replace(/(^|\s)(\d):/,'$1'+'0$2:');if(u2!==s.sub){try{s.subT.textContent=u2;s.tw2=Math.max(s.tw2,s.subT.getComputedTextLength()+pad*2)}catch(e){}s.subT.textContent=s.sub}}s.tw=tw}
    var sb=!!(B0&&s.sub);if(sb)tw=Math.max(tw,s.tw2);
    var h=sb?h1*1.92:h1,w=tw+pad*2,x=s.X,y=s.Y,c=[
     ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],
@@ -520,7 +522,7 @@ var OM198=(function(){
   var map=st.m,w=st.wx;if(!map||!w)return;
   w.hidden=false;
   function put(r){if(st.m!==map)return;w.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true">'+WIC[r&&r.typ?'typ':(r&&r.C)||'clear']+'</svg>';var sp=document.createElement('span');sp.textContent=wxText(r);w.appendChild(sp);w.setAttribute('data-city',map.city);w.setAttribute('data-typ',r&&r.typ?'1':'0');
-   var ck=document.createElement('b');ck.className='omck';w.appendChild(ck);var un=document.createElement('i');un.className='omun';w.appendChild(un);st.wxr=r;clock();wxFx();if(r)nyPlate()}
+   var ck=document.createElement('b');ck.className='omck';w.appendChild(ck);var un=document.createElement('i');un.className='omun';w.appendChild(un);if(r&&!r.typ){var cr=document.createElement('a');cr.className='omcr';cr.href='https://open-meteo.com/';cr.target='_blank';cr.rel='noopener noreferrer';cr.textContent='Open-Meteo';cr.setAttribute('aria-label','Weather data by Open-Meteo.com');w.appendChild(cr)}st.wxr=r;clock();wxFx();if(r)nyPlate()}
   put(null);
   try{if(typeof WX!=='undefined'&&WX.get&&map.wx){WX.get([map.wx],function(m){put(m[map.wx])});return}}catch(e){}
   put(null)}

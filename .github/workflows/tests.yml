@@ -65,12 +65,25 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # 取り出しはふつう15秒。まれに通信が固まったまま約30分待ち、分割の持ち時間が足りなくなって赤くなった(2026-12-26 に1本、12-27 に1本)。3分で打ち切ってやり直す
+      - name: 取り出し
+        id: co
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 取り出しのやり直し(1回目が固まったときだけ)
+        if: steps.co.outcome != 'success'
+        timeout-minutes: 8
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: origin/main を取ってくる(origin/main と比べるテストがある)
         shell: bash
-        run: git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "+refs/heads/main:refs/remotes/origin/main"
+        run: |
+          get() { timeout -k 10 "$1" git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "+refs/heads/main:refs/remotes/origin/main"; }
+          get 120 || get 120 || get 300
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
@@ -92,7 +105,9 @@ jobs:
         run: python3 -m playwright install chromium
       - name: ブラウザが使う OS の部品と日本語フォント
         shell: bash
+        # apt の通信が固まったら30秒で切って、5回までやり直す(固まったまま30分待った回があった。2026-12-26)
         run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99kanpe-net >/dev/null
           python3 -m playwright install-deps chromium
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
       - name: 本物の中継に届かないようにする(テストで Cloudflare の1日の回数を使わない)

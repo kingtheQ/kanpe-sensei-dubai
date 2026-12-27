@@ -124,3 +124,5 @@ WHO_EN.update({"お寺の係": "Temple staff", "トムヤムの屋台の店員":
 WHO_EN.update({"両替所の係": "Money changer", "トラの係": "Tiger keeper", "象使い": "Mahout", "川べりのカフェの店員": "Cafe staff", "パラソルの係": "Beach staff", "木の寺院の係": "Sanctuary staff", "浜ぞいの道の人": "Local"})
 # 2026-12-20 追加修正(パタヤのホテル・空港のバス)
 WHO_EN.update({"バスの切符売り場の係": "Bus ticket staff", "ホテルの係": "Hotel staff"})
+# 2026-12-26 会話厚み監査の3位: 空港の寄り道(<都市>_x_apt_*)で日本語のまま出ていた札 16種(31場面)
+WHO_EN.update({"カラクの店員": "Karak stall staff", "SIMのブースの係員": "SIM booth staff", "案内の係員": "Information staff", "空港の係員": "Airport staff", "マスティハの店員": "Mastiha shop staff", "地下鉄の案内係": "Metro staff", "ロッカーの係員": "Locker staff", "工芸品の店員": "Craft shop staff", "お菓子の店員": "Pastry shop staff", "メトロの案内係": "Metro staff", "カウンターの係員": "Counter staff", "おみやげの店員": "Gift shop staff", "プレートランチの店員": "Plate lunch staff", "出発案内の係員": "Departures staff", "電車の案内係": "Train staff", "通りがかりの旅行者": "Passing traveler"})

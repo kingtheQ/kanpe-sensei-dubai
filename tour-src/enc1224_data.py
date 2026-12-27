@@ -7,17 +7,19 @@
     tr  = 空港・駅・乗り物の中(到着・出発・ゲート・保安・地下鉄・電車・トラム・タクシー・バスの中)
   夜の絵(NIGHT)では、明るい日ざしが前提の話題を出さない。
   絵を1枚ずつ見て分けた(PLACE)。表に無い新しい絵は、ファイル名の決まり(PLACE_RE)で分ける。どれにも当たらなければ in(屋外の話題を出さない側)。
-  話題の条件(TOPIC_AT): 書いていない話題はどこでも出る。"""
+  話題の条件(TOPIC_AT): 書いていない話題はどこでも出る。
+  2026-12-27(キング): この大きな3つの分け方の中を、場所の種類と「絵に見える物」でさらに細かくしぼる(enc1227_data.py)。"""
 
 PLACE_OUT = [
+    'athens-freddo-cafe.png', 'frankfurt-romer-cafe-bit.png', 'lon-museum-entrance.png', 'nyc-theatre.png',   # 2026-12-27 に見直して移した・足した絵
     'athens-acropolis-entrance.png', 'athens-acropolis-hill-bit.png', 'athens-acropolis-view.png', 'athens-airport-taxi-bit.png',
     'athens-anafiotika.png', 'athens-hotel-roof.png', 'athens-lycabettus-sunset.png', 'athens-street-v2.png', 'bangkok-street-v1.png',
     'bkk-bus-change.png', 'bkk-car-traffic.png', 'bkk-chom-arun.png', 'bkk-ganesha.png', 'bkk-marble-temple.png', 'bkk-palace-gate.png',
-    'bkk-river-night.png', 'bkk-wat-arun-base.png', 'bkk-wat-pho.png', 'doha-corniche-v1.png', 'doha-souq-alley-v1.png', 'doha-souq-square-v1.png',
+    'bkk-river-night.png', 'bkk-wat-arun-base.png', 'doha-corniche-v1.png', 'doha-souq-alley-v1.png', 'doha-souq-square-v1.png',
     'doha-taxi-v1.png', 'fra-goethe-full.png', 'fra-iron-bridge.png', 'fra-observation-deck.png', 'fra-romer.png', 'fra-tram-stop.png',
     'frankfurt-street-v1.png', 'honolulu-banyan-bit.png', 'honolulu-beach-breakfast-bit.png', 'honolulu-beach-relax-bit.png',
     'honolulu-beach-shower-bit.png', 'honolulu-beach-snorkel-bit.png', 'honolulu-diamondhead-bit.png', 'honolulu-duke-bit.png',
-    'honolulu-hanauma-bit.png', 'honolulu-hotel-front-bit.png', 'honolulu-hotel-parking-bit.png', 'honolulu-pearl-bit.png',
+    'honolulu-hanauma-bit.png', 'honolulu-hotel-parking-bit.png', 'honolulu-pearl-bit.png',
     'honolulu-rental-bit.png', 'honolulu-rental-pickup-bit.png', 'honolulu-sunset-terrace-bit.png', 'lis-belem-tower.png', 'lis-castle.png', 'lis-ferry.png', 'lis-hill.png',
     'lis-river-bridge.png', 'lis-tram-stop.png', 'lis-view.png', 'lisbon-street-v1.png', 'lon-big-ben.png', 'lon-park.png', 'lon-tower-bridge.png',
     'lon-tower.png', 'london-street-v1.png', 'london-tube-entrance-bit.png', 'nairobi-market-v1.png', 'nairobi-safari-v1.png', 'nairobi-taxi-v1.png',
@@ -29,20 +31,21 @@ PLACE_OUT = [
     'sin-sentosa-beach.png', 'sin-supertree-day.png', 'sin-supertree-night.png', 'singapore-street-v1.png', 'syd-bondi-evening.png',
     'syd-bondi-flags.png', 'syd-circular-quay-wharf.png', 'syd-coastwalk-cliff.png', 'syd-harbour-bridge-walkway.png', 'syd-manly-ferry-deck.png',
     'syd-mrs-macquarie-chair.png', 'syd-observatory-hill-night.png', 'syd-opera-night.png', 'syd-opera-steps.png', 'syd-rocks-market.png',
-    'sydney-street-v1.png', 'zur-alley.png', 'zur-fraumunster.png', 'zur-grossmunster.png', 'zur-lake-cafe.png', 'zur-lindenhof.png',
+    'sydney-street-v1.png', 'zur-alley.png', 'zur-grossmunster.png', 'zur-lake-cafe.png', 'zur-lindenhof.png',
     'zur-market.png', 'zur-pier-tiny.png', 'zurich-street-v1.png',]
 PLACE_IN = [
-    'athens-flea-market.png', 'athens-freddo-cafe.png', 'athens-hotel-breakfast.png', 'athens-hotel-lobby.png', 'athens-hotel-v4.png',
+    'bkk-wat-pho.png', 'honolulu-hotel-front-bit.png', 'zur-fraumunster.png',   # 2026-12-27 に見直して移した・足した絵
+    'athens-flea-market.png', 'athens-hotel-breakfast.png', 'athens-hotel-lobby.png', 'athens-hotel-v4.png',
     'athens-market.png', 'athens-museum-cafe.png', 'athens-museum-desk.png', 'bkk-massage-night.png', 'bkk-massage-school.png', 'bkk-stall.png',
     'doha-hotel-breakfast-v1.png', 'doha-hotel-lobby-v1.png', 'doha-restaurant-v1.png', 'fra-breakfast.png', 'fra-lobby.png', 'fra-market.png',
     'fra-museum.png', 'fra-night-window.png', 'fra-observation-ticket.png', 'fra-tavern.png', 'frankfurt-hotel-v2.png',
-    'frankfurt-romer-cafe-bit.png', 'honolulu-hotel-v3.png', 'honolulu-malasada-bit.png', 'honolulu-poke-bit.png', 'honolulu-shaveice-bit.png',
+    'honolulu-hotel-v3.png', 'honolulu-malasada-bit.png', 'honolulu-poke-bit.png', 'honolulu-shaveice-bit.png',
     'honolulu-souvenir-bit.png', 'honolulu-supermarket-bit.png', 'hotel-front.png', 'lis-belem-nata.png', 'lis-fado-house.png',
     'lis-fado-museum.png', 'lis-hotel-breakfast.png', 'lis-hotel-lobby.png', 'lis-market.png', 'lis-nata.png', 'lis-sardines.png',
     'lis-tinned-fish.png', 'lisbon-hotel-v2.png', 'lon-afternoon-tea.png', 'lon-borough-cheese.png', 'lon-fish-chips.png', 'lon-hotel-breakfast.png',
-    'lon-hotel-lobby.png', 'lon-kebab.png', 'lon-leadenhall.png', 'lon-museum-entrance.png', 'lon-museum-gallery.png', 'lon-pub.png',
+    'lon-hotel-lobby.png', 'lon-kebab.png', 'lon-leadenhall.png', 'lon-museum-gallery.png', 'lon-pub.png',
     'london-hotel-v1.png', 'nairobi-cafe-art-v1.png', 'nairobi-cafe-java-v1.png', 'newyork-hotel-v1.png', 'nyc-bagel.png', 'nyc-gospel.png',
-    'nyc-hotel-breakfast.png', 'nyc-hotel-front.png', 'nyc-hotel-lobby.png', 'nyc-library-pooh.png', 'nyc-theatre.png', 'pty-exchange.png',
+    'nyc-hotel-breakfast.png', 'nyc-hotel-front.png', 'nyc-hotel-lobby.png', 'nyc-library-pooh.png', 'pty-exchange.png',
     'pty-hotel-lobby.png', 'pty-hotel-room.png', 'rome-bar.png', 'rome-breakfast.png', 'rome-hotel-front-bit.png', 'rome-hotel-v2.png',
     'rome-underground.png', 'rovaniemi-ahkio-v2.png', 'rovaniemi-giftshop-v2.png', 'rovaniemi-hotel-lobby-bit.png', 'rovaniemi-postoffice-v1.png',
     'rovaniemi-santa-office-v4.png', 'sin-hawker-kopi.png', 'sin-hawker-laksa.png', 'sin-hawker-tables.png', 'sin-mist-dome.png',
@@ -76,6 +79,7 @@ PLACE_TR = [
 PLACE = dict([(b, 'out') for b in PLACE_OUT] + [(b, 'in') for b in PLACE_IN] + [(b, 'tr') for b in PLACE_TR])
 
 NIGHT = [
+    'doha-souq-alley-v1.png', 'rovaniemi-bus-stop-snow-bit.png', 'rovaniemi-village-square-v1.png', 'singapore-street-v1.png', 'rome-bar.png', 'rovaniemi-hotel-lobby-bit.png', 'rovaniemi-postoffice-v1.png', 'rovaniemi-santa-office-v4.png',   # 2026-12-27 に見直して移した・足した絵
     'athens-hotel-roof.png', 'bkk-massage-night.png', 'bkk-river-night.png', 'fra-night-window.png', 'nyc-night-skyline.png', 'rome-terrace.png',
     'rovaniemi-airport-bus-bit.png', 'sin-jewel-bg-dark.png', 'sin-supertree-night.png', 'syd-bondi-evening.png', 'syd-observatory-hill-night.png',
     'syd-opera-night.png',]
@@ -87,15 +91,16 @@ PLACE_RE = [
 ]
 
 # 話題 → (出てよい場所, 昼の絵だけか)
-OUT_ONLY = ['umbrella', 'cloud', 'pigeon', 'duck', 'sandwich', 'grass', 'spot', 'hair', 'shades', 'selfie', 'pancake', 'bus_late',
+OUT_ONLY = ['umbrella', 'cloud', 'pigeon', 'duck', 'sandwich', 'grass', 'spot', 'shades', 'selfie', 'pancake', 'weather',
             'cups', 'flower', 'shortcut', 'closed', 'fake_check', 'alone']
+OUT_TR = ['bus_late']
 OUT_IN = ['balloon', 'photo', 'menu', 'eat', 'fruit', 'tour_flag', 'bracelet', 'ticket']
 IN_TR = ['pics_ok', 'wifi']
 DAY_ONLY = ['selfie', 'shades', 'cloud', 'umbrella', 'sunset']
 WHY = {
-    'umbrella': '雨が降りだして傘に入れる(屋外だけ)', 'cloud': '空の雲を見上げる(屋外・昼)', 'pigeon': '鳥がついてくる(屋外)', 'duck': 'アヒルにパンを落とす(屋外)',
-    'sandwich': '鳥にサンドイッチを取られる(屋外)', 'grass': '公園の芝生にすわる(屋外)', 'spot': '景色のいい場所(屋外)', 'hair': '風になびく髪(屋外)',
-    'shades': 'サングラス(屋外・昼)', 'selfie': '日ざしがまぶしい自撮り(屋外・昼)', 'pancake': 'まわりに店が見えないのに匂う(屋外)', 'bus_late': 'バスを待つ(屋外の乗り場)',
+    'umbrella': 'これから雨が降りそうだと教える(屋外だけ)', 'cloud': '空の雲を見上げる(屋外・昼)', 'pigeon': '朝から鳥がついてきた話(屋外)', 'duck': '今日アヒルに笑われた話(屋外)',
+    'sandwich': '昼に鳥にサンドイッチを取られた話(屋外)', 'grass': '公園の芝生にすわる(屋外)', 'spot': '景色のいい場所(屋外)', 'weather': '天気の話(屋外)',
+    'shades': '日ざしが強いからサングラスを(屋外・昼)', 'selfie': '日ざしで画面が見えない(屋外・昼)', 'pancake': 'まわりに店が見えないのに匂う(屋外)', 'bus_late': '乗り物を待つ(乗り場・駅)',
     'cups': '通りのカップ当て(屋外)', 'flower': '通りで花を押しつける(屋外)', 'shortcut': '細い通りの近道(屋外)', 'closed': '「あそこは閉まってる」(屋外)',
     'fake_check': '観光地のにせの取り締まり(屋外)', 'alone': '特別な店へ連れて行く(屋外)',
     'balloon': '風船(空港・乗り物の中では出さない)', 'photo': 'これの前で写真を(空港・乗り物の中では出さない)', 'menu': 'メニュー(食べる所がある場所)', 'eat': '何を食べているか(食べる所がある場所)',
@@ -105,7 +110,7 @@ WHY = {
 
 def topic_at(k):
     """話題 k の (出てよい場所のリスト, 昼の絵だけか)"""
-    at = ['out'] if k in OUT_ONLY else ['out', 'in'] if k in OUT_IN else ['in', 'tr'] if k in IN_TR else ['out', 'in', 'tr']
+    at = ['out'] if k in OUT_ONLY else ['out', 'in'] if k in OUT_IN else ['in', 'tr'] if k in IN_TR else ['out', 'tr'] if k in OUT_TR else ['out', 'in', 'tr']
     return at, k in DAY_ONLY
 
 

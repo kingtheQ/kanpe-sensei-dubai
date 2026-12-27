@@ -35,6 +35,10 @@ TEACHER = {'voice': 'en-GB-ThomasNeural', 'pitch': ''}  # 同上。話者ID eika
 # 先生(Thomas)・賢者(Alfie)とは別の声。性別は男(表の男声)・標準 Neural。ピッチを少し下げて年配らしく。話者IDは carl.js の say(...,'carl')。表(docs/voice-assignment.md)の場面の話者ではないので、azv_payload で足す。
 CARL = {'voice': 'en-US-ChristopherNeural', 'pitch': '-8%'}
 FORBIDDEN = ('en-GB-MaisieNeural', 'en-US-AvaNeural')   # キングがルル候補として却下した声。NPCにも使わない
+# 放送の声(2026-12-26 キング実機「アナウンスの声が見本と同じ声で違和感がある。声を変える」)。話者ID pa_ann=館内放送(女性)・pa_cap=機長(男性)。ページへは azv_payload の 'pa' で入る。
+# 表(docs/voice-assignment.md)にある声の中から、①お手本(端末の読み上げ)・ルル・先生(選べる30人も)・賢者・カールと違い ②放送が出るナイロビ・ドーハ・羽田の場面に話し手として出ない 声を選んだ。
+# 新しい声は足していない(有料の生成・枠の切り替えもなし)。速さは、反響があっても聞き取れるよう少しゆっくり。恒常テスト test_letterchat1226.py が①②を見る
+PA_VOICE = {'ann': {'v': 'en-US-NancyNeural', 'r': .92}, 'cap': {'v': 'en-AU-DarrenNeural', 'r': .92}}
 SAGE = {'voice': 'en-GB-AlfieNeural', 'pitch': ''}       # 達人賢者(タスク134・PM指定。先生とは別の声)。専用扱いにはしない(表の2行が同じ声を使っているため。docs/voice-assignment.md)
 # サンタクロース(話者ID r_santa。2026-12-15 キング実機指摘)＝「おじさんの声で、優しくゆっくりまったり(早口にしない)」。年配の男声・標準 Neural(表の男声)・
 # ピッチを下げて速さ .78。表(docs/voice-assignment.md)の『サンタ事務所の係員』(Alfie・若め)をサンタ本人には使わない。ページには 'rvn:r_santa'(場面の話者の表と同じ鍵)で入る。
@@ -603,7 +607,7 @@ def azv_payload(D, order=None):
     bad = teacher_data.check()
     if bad: raise SystemExit('先生の声・台詞が決まりに合いません:\n  ' + '\n  '.join(bad))
     # 先生30人は sp/rate の表(285人の割り当て・性別と絵の照合)には入れず、tch(先生ID→声・速さ)だけに置く。azvoice.js の voiceOf が tch_ の話者をここから引く
-    return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec, 'tch': tch, 'ml': ml}, rep
+    return {'sp': out, 'pitch': out_pitch, 'rate': rate, 'dec': dec, 'tch': tch, 'ml': ml, 'pa': dict((k, dict(v)) for k, v in PA_VOICE.items())}, rep
 
 
 def report_md(rep):

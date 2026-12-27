@@ -174,7 +174,7 @@ with sync_playwright() as pw:
             hp = pg.evaluate("(n)=>window.__T.artNHead(n)", d0[0].replace('.png', ''))
             sc = box(d0)[2] / d0[1][2] if len(d0[1]) >= 8 else 1
             head = hp * sc
-            chk('%s: カウンター越しの係員の頭は 120px 以下(実測 %.1fpx=素材の頭 %spx×%.3f)・係員はカウンターの線(y640)で切れている(下端 %d)' % (v, head, hp, sc, round(pb[3])), head <= 120 and abs(pb[3] - 640) <= 4, (head, pb))
+            chk('%s: カウンター越しの係員の頭はキングの頭の 1.1 倍以下(実測 %.1fpx=素材の頭 %spx×%.3f)・係員はカウンターの線(y640)で切れている(下端 %d)' % (v, head, hp, sc, round(pb[3])), head <= 140.5 * f * 1.11 and abs(pb[3] - 640) <= 4, (head, pb))
         elif v in NOPARTNER:
             chk('%s: 話し相手がいない場面=ふたりだけ(ほかの人物の絵なし)' % v, not others, [d[0] for d in others][:3])
         else:

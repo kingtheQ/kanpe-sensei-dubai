@@ -1,0 +1,7334 @@
+{
+"_": "2026-12-26 会話厚み監査1〜10位を直す前(main f67581cc)の基準。直した場面の番の数・選択肢・キングの台詞と、変えない場面 rom_ev_merchant の全文。test_audit10_1226.py が使う",
+"scenes": {
+"nbo_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A chai, please."
+],
+[
+"d1",
+"A Kenyan coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"nbo_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A chai, please."
+],
+[
+"d1",
+"A Kenyan coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"nbo_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A chai, please."
+],
+[
+"d1",
+"A Kenyan coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"nbo_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Hi! How's your day going?"
+],
+[
+"k1",
+"Is this the line for the bus?"
+]
+],
+{}
+],
+[
+"Good! I'm visiting from Japan.",
+[],
+{
+"k0": "Good! I'm visiting from Japan.",
+"k1": "To the city center. Is it far?"
+}
+],
+[
+"Yes. I actually came by car from the airport.",
+[],
+{}
+],
+[
+"It's similar in my town in Japan.",
+[],
+{}
+],
+[
+"Yes, at a hotel near the park. It's peaceful.",
+[],
+{}
+],
+[
+"Asante! Have a good day.",
+[],
+{}
+]
+]
+},
+"nbo_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"The traffic is crazy today, right?"
+],
+[
+"k1",
+"Jambo! I'm learning some Swahili."
+],
+[
+"k2",
+"What's good here? It's my first time."
+]
+],
+{}
+],
+[
+"Wow. How long does it take you?",
+[],
+{
+"k0": "Wow. How long does it take you?",
+"k1": "Asante! What else should I say?",
+"k2": "Great, I'll try it. Asante!"
+}
+],
+[
+"Maybe the national museum. I love history.",
+[],
+{}
+],
+[
+"Yes. I usually walk to work every morning.",
+[],
+{}
+],
+[
+"I'd like to. My daughter loves giraffes and elephants.",
+[],
+{}
+],
+[
+"Not today. The colorful buses look exciting, though.",
+[],
+{}
+],
+[
+"Asante! Have a good day.",
+[],
+{}
+]
+]
+},
+"nbo_chat4": {
+"n": 16,
+"king": [
+[
+"Yes, it is. Asante!",
+[],
+{}
+],
+[
+"",
+[
+[
+"k0",
+"Where are you from? I'm from Japan."
+],
+[
+"k1",
+"Can I help you with that bag?"
+],
+[
+"k2",
+"Nice and sunny today, isn't it?"
+],
+[
+"k3",
+"Is it OK if I sit here?"
+]
+],
+{}
+],
+[
+"Thank you! I really like it here.",
+[],
+{
+"k0": "Thank you! I really like it here.",
+"k1": "No problem. Are you going far?",
+"k2": "Is it always this nice?",
+"k3": "Asante! I've been walking all day."
+}
+],
+[
+"I work for a small company. It's busy.",
+[],
+{}
+],
+[
+"Sometimes. On weekends I cook with my family.",
+[],
+{}
+],
+[
+"One sister. She's a nurse in a big hospital.",
+[],
+{}
+],
+[
+"Thank you. I'll recommend this café to everyone.",
+[],
+{}
+],
+[
+"Asante! Have a good day.",
+[],
+{}
+]
+]
+},
+"nbo_rv_t1": {
+"n": 8,
+"king": [
+[
+"Is this plastic bag allowed here?",
+[],
+{}
+],
+[
+"Where can I throw this bag away?",
+[],
+{}
+],
+[
+"Can I keep the items, but not the bag?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"nbo_rv_t3": {
+"n": 8,
+"king": [
+[
+"I already paid online. Here is my receipt.",
+[],
+{}
+],
+[
+"Is this the line for prepaid tickets?",
+[],
+{}
+],
+[
+"Can I pay by card here?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"nbo_rv_t6": {
+"n": 8,
+"king": [
+[
+"Could you call a taxi for me?",
+[],
+{}
+],
+[
+"Are you my driver? What's my name?",
+[],
+{}
+],
+[
+"Is it far to the museum?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"nbo_x_jkia_duty_b": {
+"n": 10,
+"king": [
+[
+"I love it. It is in my bag.",
+[],
+{}
+],
+[
+"Really? I will try that.",
+[],
+{}
+],
+[
+"Yes, please. With milk and sugar.",
+[],
+{}
+],
+[
+"It is the best way.",
+[],
+{}
+],
+[
+"Asante sana! It is delicious.",
+[],
+{}
+]
+]
+},
+"fr_nbo_meet": {
+"n": 6,
+"king": [
+[
+"Yes, it is our first night.",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember your voice."
+]
+],
+{}
+]
+]
+},
+"ath_x_market_olive": {
+"n": 10,
+"king": [
+[
+"They look good. Can I try one?",
+[],
+{}
+],
+[
+"Mmm, it is delicious. A little salty!",
+[],
+{}
+],
+[
+"",
+[
+[
+"small",
+"A small bag, please."
+],
+[
+"big",
+"A big bag, please. We will share."
+]
+],
+{}
+],
+[
+"Just the olives today, thank you.",
+[],
+{}
+],
+[
+"Thank you. Goodbye!",
+[],
+{}
+]
+]
+},
+"ath_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"ath_x_apt_mastiha": {
+"n": 10,
+"king": [
+[
+"Hello. What is this? It looks like small crystals.",
+[],
+{}
+],
+[
+"From a tree? That is interesting.",
+[],
+{}
+],
+[
+"",
+[
+[
+"small",
+"The small one, please."
+],
+[
+"big",
+"The big one, please."
+]
+],
+{}
+],
+[
+"Yes, please. It is a gift.",
+[],
+{}
+],
+[
+"Efharisto! Goodbye!",
+[],
+{}
+]
+]
+},
+"ath_x_apt_rail": {
+"n": 10,
+"king": [
+[
+"Yes. Does this train go to the city centre?",
+[],
+{}
+],
+[
+"The same platform? How can we tell them apart?",
+[],
+{}
+],
+[
+"",
+[
+[
+"metro",
+"We want the metro, please."
+],
+[
+"suburban",
+"We want the suburban train."
+]
+],
+{}
+],
+[
+"We will. Thank you.",
+[],
+{}
+],
+[
+"Efharisto! Goodbye!",
+[],
+{}
+]
+]
+},
+"ath_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Greek coffee, please."
+],
+[
+"d1",
+"A frappe, please."
+],
+[
+"d2",
+"A freddo espresso, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"ath_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Greek coffee, please."
+],
+[
+"d1",
+"A frappe, please."
+],
+[
+"d2",
+"A freddo espresso, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"ath_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Greek coffee, please."
+],
+[
+"d1",
+"A frappe, please."
+],
+[
+"d2",
+"A freddo espresso, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"ath_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Kalimera! Is this seat free?"
+],
+[
+"k1",
+"What coffee should I try here?"
+]
+],
+{}
+],
+[
+"Efharisto! Lovely morning, isn't it?",
+[],
+{
+"k0": "Efharisto! Lovely morning, isn't it?",
+"k1": "OK! I'll stay a while, then."
+}
+],
+[
+"Good morning! I'm from Japan. It's my first visit.",
+[],
+{}
+],
+[
+"Yes. My parents live near the mountains.",
+[],
+{}
+],
+[
+"With a friend. She went shopping this morning.",
+[],
+{}
+],
+[
+"Nice talking to you. Yassas!",
+[],
+{}
+]
+]
+},
+"ath_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"I'm from Japan. It's my first time here."
+],
+[
+"k1",
+"This place is so lively!"
+],
+[
+"k2",
+"Where do locals eat around here?"
+]
+],
+{}
+],
+[
+"I love it. The food is amazing!",
+[],
+{
+"k0": "I love it. The food is amazing!",
+"k1": "I love that. In Japan we rush.",
+"k2": "Thanks! What should I order?"
+}
+],
+[
+"Wonderful. Greek history is amazing, especially the old temples.",
+[],
+{}
+],
+[
+"My grandfather told me old stories too.",
+[],
+{}
+],
+[
+"The sea. I grew up near a quiet port.",
+[],
+{}
+],
+[
+"Yes. My legs hurt, but the view was worth it.",
+[],
+{}
+],
+[
+"Nice talking to you. Yassas!",
+[],
+{}
+]
+]
+},
+"ath_chat4": {
+"n": 16,
+"king": [
+[
+"Yes! I'm from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"k0",
+"Do you live around here?"
+],
+[
+"k1",
+"Excuse me, how do I get to the Acropolis?"
+],
+[
+"k2",
+"Hi! How's your day so far?"
+],
+[
+"k3",
+"Is it always this sunny in Athens?"
+]
+],
+{}
+],
+[
+"Lucky you! What do you love about it?",
+[],
+{
+"k0": "Lucky you! What do you love about it?",
+"k1": "Thank you so much!",
+"k2": "Great. I just saw the Acropolis!",
+"k3": "You are! I feel happy already."
+}
+],
+[
+"A little. I miss my mother's cooking.",
+[],
+{}
+],
+[
+"Rice, fish and vegetables. Simple but delicious.",
+[],
+{}
+],
+[
+"Only a few words. Efharisto is my favourite.",
+[],
+{}
+],
+[
+"I'd love that. Maybe next summer.",
+[],
+{}
+],
+[
+"Nice talking to you. Yassas!",
+[],
+{}
+]
+]
+},
+"ath_rv_t5": {
+"n": 8,
+"king": [
+[
+"Hi, are you my driver?",
+[],
+{}
+],
+[
+"Can you take me to this address?",
+[],
+{}
+],
+[
+"Could I have a receipt, please?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_ath_meet": {
+"n": 6,
+"king": [
+[
+"Yes, very hungry!",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember this taste."
+]
+],
+{}
+]
+]
+},
+"bkk_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"bkk_x_apt_shuttle": {
+"n": 10,
+"king": [
+[
+"Yes. We need to go to Don Mueang airport. Is there a shuttle?",
+[],
+{}
+],
+[
+"Free? That is wonderful.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes, we have them."
+],
+[
+"no",
+"No, they are in our bag."
+]
+],
+{}
+],
+[
+"We will. Thank you very much.",
+[],
+{}
+],
+[
+"Khop khun krap! Goodbye!",
+[],
+{}
+]
+]
+},
+"bkk_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Thai iced tea, please."
+],
+[
+"d1",
+"A Thai iced coffee, please."
+],
+[
+"d2",
+"A coconut water, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"bkk_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Thai iced tea, please."
+],
+[
+"d1",
+"A Thai iced coffee, please."
+],
+[
+"d2",
+"A coconut water, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"bkk_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Thai iced tea, please."
+],
+[
+"d1",
+"A Thai iced coffee, please."
+],
+[
+"d2",
+"A coconut water, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"bkk_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Sawasdee khrap!"
+],
+[
+"k1",
+"Is anyone sitting here?"
+]
+],
+{}
+],
+[
+"Is this seat free?",
+[],
+{
+"k0": "Is this seat free?",
+"k1": "Khop khun khrap!"
+}
+],
+[
+"A little spicy, please. I'm still getting used to it.",
+[],
+{}
+],
+[
+"Yes, but I love the fresh herbs and sour taste.",
+[],
+{}
+],
+[
+"Yes, please. I'm sweating a lot.",
+[],
+{}
+],
+[
+"Khop khun khrap!",
+[],
+{}
+]
+]
+},
+"bkk_chat3": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"What do you recommend here?"
+],
+[
+"k1",
+"So hot today!"
+],
+[
+"k2",
+"That looks delicious. What is it?"
+]
+],
+{}
+],
+[
+"Is it very spicy?",
+[],
+{
+"k0": "Is it very spicy?",
+"k1": "I need iced tea!",
+"k2": "I'll order that too!"
+}
+],
+[
+"No, I'd like to try something new today.",
+[],
+{}
+],
+[
+"Sounds delicious. I'll have one.",
+[],
+{}
+],
+[
+"Yes. It was fast and the breeze felt nice.",
+[],
+{}
+],
+[
+"Khop khun khrap!",
+[],
+{}
+]
+]
+},
+"bkk_chat4": {
+"n": 16,
+"king": [
+[
+"Yes, I love it!",
+[],
+{}
+],
+[
+"",
+[
+[
+"k0",
+"Sorry, which way to the BTS?"
+],
+[
+"k1",
+"Is this area nice to walk around?"
+],
+[
+"k2",
+"This is a nice cool spot."
+],
+[
+"k3",
+"Everyone is waiting so calmly."
+]
+],
+{}
+],
+[
+"Thank you so much!",
+[],
+{
+"k0": "Thank you so much!",
+"k1": "Great, I'll walk a bit.",
+"k2": "Good idea. I'll rest, too.",
+"k3": "A cool heart. That's beautiful."
+}
+],
+[
+"Three days. Then I fly back to Japan.",
+[],
+{}
+],
+[
+"Definitely. I'd like to learn some Thai next time.",
+[],
+{}
+],
+[
+"The best journey of my life.",
+[],
+{}
+],
+[
+"Thank you. I'll keep this memory forever.",
+[],
+{}
+],
+[
+"Khop khun khrap!",
+[],
+{}
+]
+]
+},
+"bkk_rv_t1": {
+"n": 8,
+"king": [
+[
+"Can I go in with these shorts?",
+[],
+{}
+],
+[
+"Where can I get long pants?",
+[],
+{}
+],
+[
+"Is a scarf OK for my shoulders?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_bkk_meet": {
+"n": 6,
+"king": [
+[
+"Yes, it is so beautiful.",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember your flowers."
+]
+],
+{}
+]
+]
+},
+"doh_x_apt_karak": {
+"n": 10,
+"king": [
+[
+"What is karak, please?",
+[],
+{}
+],
+[
+"That sounds good. We would like to try it.",
+[],
+{}
+],
+[
+"",
+[
+[
+"sweet",
+"Sweet, please."
+],
+[
+"less",
+"Less sweet, please."
+]
+],
+{}
+],
+[
+"Yes, one chapati, please.",
+[],
+{}
+],
+[
+"Shukran! It smells wonderful.",
+[],
+{}
+]
+]
+},
+"doh_x_apt_sim": {
+"n": 10,
+"king": [
+[
+"Yes, please. Is this the right place?",
+[],
+{}
+],
+[
+"Oh, two booths. Which one are we at now?",
+[],
+{}
+],
+[
+"",
+[
+[
+"here",
+"We will buy here, please."
+],
+[
+"other",
+"We will go to the other booth."
+]
+],
+{}
+],
+[
+"No, thank you. That is all.",
+[],
+{}
+],
+[
+"Thank you very much!",
+[],
+{}
+]
+]
+},
+"doh_x_apt_metro": {
+"n": 10,
+"king": [
+[
+"Yes. Is there a train from here?",
+[],
+{}
+],
+[
+"The Red Line. We will remember that.",
+[],
+{}
+],
+[
+"",
+[
+[
+"metro",
+"We will take the metro."
+],
+[
+"taxi",
+"We would like a taxi."
+]
+],
+{}
+],
+[
+"No, thank you. That was very clear.",
+[],
+{}
+],
+[
+"Thank you. Goodbye!",
+[],
+{}
+]
+]
+},
+"doh_x_apt_karak2": {
+"n": 10,
+"king": [
+[
+"Yes, please. Karak again.",
+[],
+{}
+],
+[
+"Can we take it with us?",
+[],
+{}
+],
+[
+"",
+[
+[
+"same",
+"The same, please."
+],
+[
+"sweeter",
+"A little sweeter, please."
+]
+],
+{}
+],
+[
+"Thank you. I will be careful.",
+[],
+{}
+],
+[
+"Shukran! See you again!",
+[],
+{}
+]
+]
+},
+"doh_x_apt_karak3": {
+"n": 10,
+"king": [
+[
+"No problem. We can wait.",
+[],
+{}
+],
+[
+"No. What do you say?",
+[],
+{}
+],
+[
+"",
+[
+[
+"karak",
+"Karak for me, please."
+],
+[
+"chapati",
+"A chapati, please."
+]
+],
+{}
+],
+[
+"We will sit here a little.",
+[],
+{}
+],
+[
+"Shukran! Bye for now!",
+[],
+{}
+]
+]
+},
+"doh_x_apt_sim2": {
+"n": 10,
+"king": [
+[
+"Yes. How did you know?",
+[],
+{}
+],
+[
+"Can you help me, please?",
+[],
+{}
+],
+[
+"",
+[
+[
+"restart",
+"I will restart it now."
+],
+[
+"settings",
+"Can you check the settings?"
+]
+],
+{}
+],
+[
+"Yes! It works now.",
+[],
+{}
+],
+[
+"Shukran! You saved us!",
+[],
+{}
+]
+]
+},
+"doh_x_apt_metro2": {
+"n": 10,
+"king": [
+[
+"Yes! Red Line, all the way.",
+[],
+{}
+],
+[
+"It was great. We loved the souq.",
+[],
+{}
+],
+[
+"",
+[
+[
+"bags",
+"Help with the bags, please."
+],
+[
+"way",
+"Just the way, please."
+]
+],
+{}
+],
+[
+"Arabic, then English. Got it.",
+[],
+{}
+],
+[
+"We will. Thank you. Goodbye!",
+[],
+{}
+]
+]
+},
+"doh_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A karak tea, please."
+],
+[
+"d1",
+"An Arabic coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"doh_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A karak tea, please."
+],
+[
+"d1",
+"An Arabic coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"doh_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A karak tea, please."
+],
+[
+"d1",
+"An Arabic coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"doh_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Excuse me, is this seat free?"
+],
+[
+"k1",
+"Is the karak good here?"
+]
+],
+{}
+],
+[
+"Thank you. It's busy today!",
+[],
+{
+"k0": "Thank you. It's busy today!",
+"k1": "OK, I will. Thank you!"
+}
+],
+[
+"Yes, please. I haven't tasted karak before.",
+[],
+{}
+],
+[
+"I'm from Japan. My hometown has cold winters.",
+[],
+{}
+],
+[
+"Yes. I have a sweet tooth, especially for dates.",
+[],
+{}
+],
+[
+"Nice talking to you. Ma'al salaama!",
+[],
+{}
+]
+]
+},
+"doh_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Any place you'd recommend in Doha?"
+],
+[
+"k1",
+"It's a bit cooler today, right?"
+],
+[
+"k2",
+"Salaam alaikum! How are you?"
+]
+],
+{}
+],
+[
+"Great, I'll go tonight.",
+[],
+{
+"k0": "Great, I'll go tonight.",
+"k1": "How hot does it get?",
+"k2": "Shukran! I'm visiting from Japan."
+}
+],
+[
+"Very much. The culture here is so different.",
+[],
+{}
+],
+[
+"Not yet. I'm planning to go tomorrow.",
+[],
+{}
+],
+[
+"In Japan summer is hot and humid too.",
+[],
+{}
+],
+[
+"Yes. I bought spices and a small lantern.",
+[],
+{}
+],
+[
+"Nice talking to you. Ma'al salaama!",
+[],
+{}
+]
+]
+},
+"doh_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Do you live in Doha?"
+],
+[
+"k1",
+"This café is really nice."
+],
+[
+"k2",
+"Excuse me, are you waiting to order?"
+],
+[
+"k3",
+"Sorry, could you help me with this menu?"
+]
+],
+{}
+],
+[
+"Nice! Where are you from originally?",
+[],
+{
+"k0": "Nice! Where are you from originally?",
+"k1": "Do you come here often?",
+"k2": "Shukran! That's very kind.",
+"k3": "Ah, I see now. Thank you!"
+}
+],
+[
+"Thanks. I practice speaking every day on this trip.",
+[],
+{}
+],
+[
+"Honestly, I still make mistakes, but I'm improving.",
+[],
+{}
+],
+[
+"That people here were kind and helpful.",
+[],
+{}
+],
+[
+"I'll put it on my calendar. Goodbye for now.",
+[],
+{}
+],
+[
+"Nice talking to you. Ma'al salaama!",
+[],
+{}
+]
+]
+},
+"doh_rv_t1": {
+"n": 8,
+"king": [
+[
+"Is my outfit OK for this place?",
+[],
+{}
+],
+[
+"Can I go in if I wear this scarf?",
+[],
+{}
+],
+[
+"Where can I buy a light shirt?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_doh_meet": {
+"n": 6,
+"king": [
+[
+"Thank you! It smells sweet.",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember your karak."
+]
+],
+{}
+]
+]
+},
+"fra_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"fra_x_apt_skyline": {
+"n": 10,
+"king": [
+[
+"Yes. How do we get there?",
+[],
+{}
+],
+[
+"A train with no driver? That is exciting.",
+[],
+{}
+],
+[
+"",
+[
+[
+"now",
+"We will go now, please."
+],
+[
+"map",
+"We will look at the map first."
+]
+],
+{}
+],
+[
+"We will. Thank you.",
+[],
+{}
+],
+[
+"Danke! Goodbye!",
+[],
+{}
+]
+]
+},
+"fra_x_apt_esim": {
+"n": 10,
+"king": [
+[
+"Yes. We want an eSIM for our phone.",
+[],
+{}
+],
+[
+"Wing. Where can we find the details?",
+[],
+{}
+],
+[
+"",
+[
+[
+"now",
+"We will check it now."
+],
+[
+"later",
+"We will check it later."
+]
+],
+{}
+],
+[
+"We will. Thank you for the help.",
+[],
+{}
+],
+[
+"Danke! Goodbye!",
+[],
+{}
+]
+]
+},
+"fra_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"An apple spritzer, please."
+],
+[
+"d1",
+"A coffee, please."
+],
+[
+"d2",
+"A Spezi, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"fra_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"An apple spritzer, please."
+],
+[
+"d1",
+"A coffee, please."
+],
+[
+"d2",
+"A Spezi, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"fra_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"An apple spritzer, please."
+],
+[
+"d1",
+"A coffee, please."
+],
+[
+"d2",
+"A Spezi, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"fra_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Excuse me, is this seat free?"
+],
+[
+"k1",
+"Is our train delayed again?"
+]
+],
+{}
+],
+[
+"Thanks. Busy today, huh?",
+[],
+{
+"k0": "Thanks. Busy today, huh?",
+"k1": "Oh no. Where are you going?"
+}
+],
+[
+"Yes, go ahead. The market is busy today.",
+[],
+{}
+],
+[
+"Not yet. What's in it? Herbs?",
+[],
+{}
+],
+[
+"Yes. Everything is so clean and organized.",
+[],
+{}
+],
+[
+"Thanks! Have a good trip. Tschüss!",
+[],
+{}
+]
+]
+},
+"fra_chat3": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Is this market here every week?"
+],
+[
+"k1",
+"What's good here? Any tips?"
+],
+[
+"k2",
+"Gude! Is it always this busy?"
+]
+],
+{}
+],
+[
+"What should I try here?",
+[],
+{
+"k0": "What should I try here?",
+"k1": "Great, I'll try that!",
+"k2": "I see. I'm just visiting."
+}
+],
+[
+"Same here. I waited forty minutes at the station.",
+[],
+{}
+],
+[
+"True. I'll walk along the river this afternoon.",
+[],
+{}
+],
+[
+"To the old town. I want to see the cathedral.",
+[],
+{}
+],
+[
+"Thanks! Have a good trip. Tschüss!",
+[],
+{}
+]
+]
+},
+"fra_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Cold today, isn't it?"
+],
+[
+"k1",
+"Is that the river Main?"
+],
+[
+"k2",
+"Excuse me, which platform for Mainz?"
+],
+[
+"k3",
+"The bread here is really good."
+]
+],
+{}
+],
+[
+"I need a hot coffee.",
+[],
+{
+"k0": "I need a hot coffee.",
+"k1": "It's beautiful here.",
+"k2": "Thank you so much!",
+"k3": "I can taste that!"
+}
+],
+[
+"A little. My brother plays on a local team.",
+[],
+{}
+],
+[
+"Baseball is more popular, but football is growing.",
+[],
+{}
+],
+[
+"Yes. It's sweet and very fresh.",
+[],
+{}
+],
+[
+"Ha! I'll bring patience and a sandwich.",
+[],
+{}
+],
+[
+"Thanks! Have a good trip. Tschüss!",
+[],
+{}
+]
+]
+},
+"fr_fra_meet": {
+"n": 6,
+"king": [
+[
+"Yes, please. It smells so good!",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember this pretzel."
+]
+],
+{}
+]
+]
+},
+"hnl_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"hnl_x_apt_market": {
+"n": 10,
+"king": [
+[
+"Yes. Something small from Hawaii, please.",
+[],
+{}
+],
+[
+"That is perfect. They look like good gifts.",
+[],
+{}
+],
+[
+"",
+[
+[
+"nuts",
+"I will take the nuts, please."
+],
+[
+"candy",
+"I will take the candy, please."
+]
+],
+{}
+],
+[
+"Yes, please. It is a gift.",
+[],
+{}
+],
+[
+"Mahalo! Aloha!",
+[],
+{}
+]
+]
+},
+"hnl_x_apt_plate": {
+"n": 10,
+"king": [
+[
+"Yes. We would like two plate lunches, please.",
+[],
+{}
+],
+[
+"That sounds great. We can eat on the plane.",
+[],
+{}
+],
+[
+"",
+[
+[
+"chicken",
+"The chicken, please."
+],
+[
+"fish",
+"The fish, please."
+]
+],
+{}
+],
+[
+"No, thank you. That is enough.",
+[],
+{}
+],
+[
+"Thank you! They smell so good.",
+[],
+{}
+]
+]
+},
+"hnl_x_apt_skyline": {
+"n": 10,
+"king": [
+[
+"Yes. What is the best way to go?",
+[],
+{}
+],
+[
+"A train above the road. That sounds exciting.",
+[],
+{}
+],
+[
+"",
+[
+[
+"train",
+"We will take the train. Where is the machine?"
+],
+[
+"bus",
+"We will take the bus. Which line?"
+]
+],
+{}
+],
+[
+"Thank you. We will keep it safe.",
+[],
+{}
+],
+[
+"Mahalo! See you!",
+[],
+{}
+]
+]
+},
+"hnl_x_apt_delay": {
+"n": 10,
+"king": [
+[
+"Yes. The board says our flight is late.",
+[],
+{}
+],
+[
+"I see. Do we need to do anything now?",
+[],
+{}
+],
+[
+"",
+[
+[
+"wait",
+"We will wait and watch the board."
+],
+[
+"check",
+"Yes, please check the gate for us."
+]
+],
+{}
+],
+[
+"Thank you. We will listen carefully.",
+[],
+{}
+],
+[
+"Mahalo! Aloha!",
+[],
+{}
+]
+]
+},
+"hnl_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Kona coffee, please."
+],
+[
+"d1",
+"A POG juice, please."
+],
+[
+"d2",
+"A pineapple juice, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"hnl_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Kona coffee, please."
+],
+[
+"d1",
+"A POG juice, please."
+],
+[
+"d2",
+"A pineapple juice, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"hnl_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A Kona coffee, please."
+],
+[
+"d1",
+"A POG juice, please."
+],
+[
+"d2",
+"A pineapple juice, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"hnl_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Excuse me, is this seat open?"
+],
+[
+"k1",
+"What's good here? It's my first time."
+]
+],
+{}
+],
+[
+"Mahalo!",
+[],
+{
+"k0": "Mahalo!",
+"k1": "Ono? What does that mean?"
+}
+],
+[
+"Not yet. Which one do you recommend?",
+[],
+{}
+],
+[
+"Ono? Does that mean delicious?",
+[],
+{}
+],
+[
+"Yes. The sunset there was unforgettable.",
+[],
+{}
+],
+[
+"Mahalo! Take care!",
+[],
+{}
+]
+]
+},
+"hnl_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Long line today, huh?"
+],
+[
+"k1",
+"Do you live on the island?"
+],
+[
+"k2",
+"Nice breeze today."
+]
+],
+{}
+],
+[
+"Is it worth the wait?",
+[],
+{
+"k0": "Is it worth the wait?",
+"k1": "Lucky you! Any quiet beach you like?",
+"k2": "It feels so good."
+}
+],
+[
+"Yes. I saw a sea turtle resting on the sand.",
+[],
+{}
+],
+[
+"Of course. I took a photo from far away.",
+[],
+{}
+],
+[
+"Mahalo and aloha. I also learned ohana means family.",
+[],
+{}
+],
+[
+"Yes. It was gentle and cheerful.",
+[],
+{}
+],
+[
+"Mahalo! Take care!",
+[],
+{}
+]
+]
+},
+"hnl_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"I like your shirt. Is it from here?"
+],
+[
+"k1",
+"Want me to take your photo?"
+],
+[
+"k2",
+"Aloha! Just taking it slow today."
+],
+[
+"k3",
+"The flowers smell so good here."
+]
+],
+{}
+],
+[
+"Nice. I want one too.",
+[],
+{
+"k0": "Nice. I want one too.",
+"k1": "Sure. Say aloha!",
+"k2": "I'm learning from you all.",
+"k3": "I wish I could take the smell home."
+}
+],
+[
+"Soon. My suitcase is full of gifts.",
+[],
+{}
+],
+[
+"My coworkers and my aunt. She loves chocolate.",
+[],
+{}
+],
+[
+"It's winter there. Probably cloudy and windy.",
+[],
+{}
+],
+[
+"A hui hou! I'll practice that phrase.",
+[],
+{}
+],
+[
+"Mahalo! Take care!",
+[],
+{}
+]
+]
+},
+"hnl_rv_t1": {
+"n": 8,
+"king": [
+[
+"Do I need a reservation?",
+[],
+{}
+],
+[
+"We didn't book. Is that OK?",
+[],
+{}
+],
+[
+"What time is the last entry?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"hnl_rv_t3": {
+"n": 8,
+"king": [
+[
+"Look, a seal is sleeping!",
+[],
+{}
+],
+[
+"How far should we stay?",
+[],
+{}
+],
+[
+"Let's not get too close.",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"hnl_rv_t4": {
+"n": 8,
+"king": [
+[
+"Is it safe to swim here today?",
+[],
+{}
+],
+[
+"Where's the best spot for kids?",
+[],
+{}
+],
+[
+"Are the waves big today?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"hnl_rv_food": {
+"n": 12,
+"king": [
+[
+"What is poi?",
+[],
+{}
+],
+[
+"What comes with the plate lunch?",
+[],
+{}
+],
+[
+"Is the poke spicy?",
+[],
+{}
+],
+[
+"Small size, please. We'll share.",
+[],
+{}
+],
+[
+"No mac salad, please.",
+[],
+{}
+],
+[
+"Thanks for your help!",
+[],
+{}
+]
+]
+},
+"fr_hon_meet": {
+"n": 6,
+"king": [
+[
+"Yes, please. It is so hot today.",
+[],
+{}
+],
+[
+"Not yet, but I want to try.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember this shave ice."
+]
+],
+{}
+]
+]
+},
+"lis_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"lis_x_apt_craft": {
+"n": 10,
+"king": [
+[
+"Thank you. Is this made in Portugal?",
+[],
+{}
+],
+[
+"Cork? It is so light. That is interesting.",
+[],
+{}
+],
+[
+"",
+[
+[
+"cork",
+"Something made of cork, please."
+],
+[
+"ceramic",
+"Something ceramic, please."
+]
+],
+{}
+],
+[
+"Yes, please. It is a gift.",
+[],
+{}
+],
+[
+"Obrigado! Goodbye!",
+[],
+{}
+]
+]
+},
+"lis_x_apt_pastry": {
+"n": 10,
+"king": [
+[
+"Good morning. What is the most popular one?",
+[],
+{}
+],
+[
+"They look delicious. We would like to try some.",
+[],
+{}
+],
+[
+"",
+[
+[
+"one",
+"One, please."
+],
+[
+"two",
+"Two to share, please."
+]
+],
+{}
+],
+[
+"Yes, a coffee, please.",
+[],
+{}
+],
+[
+"Obrigado! It looks wonderful.",
+[],
+{}
+]
+]
+},
+"lis_x_apt_metro": {
+"n": 10,
+"king": [
+[
+"Yes. Is there a metro from the airport?",
+[],
+{}
+],
+[
+"The red line. We will remember that.",
+[],
+{}
+],
+[
+"",
+[
+[
+"metro",
+"The metro, please."
+],
+[
+"bus",
+"The bus, please."
+]
+],
+{}
+],
+[
+"We will. Thank you.",
+[],
+{}
+],
+[
+"Obrigado! Goodbye!",
+[],
+{}
+]
+]
+},
+"lis_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A bica, please."
+],
+[
+"d1",
+"A galao, please."
+],
+[
+"d2",
+"A meia de leite, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"lis_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A bica, please."
+],
+[
+"d1",
+"A galao, please."
+],
+[
+"d2",
+"A meia de leite, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"lis_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A bica, please."
+],
+[
+"d1",
+"A galao, please."
+],
+[
+"d2",
+"A meia de leite, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"lis_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Bom dia! Is this a bica?"
+],
+[
+"k1",
+"What's your favorite pastry here?"
+]
+],
+{}
+],
+[
+"One bica, please. Obrigado!",
+[],
+{
+"k0": "One bica, please. Obrigado!",
+"k1": "Then I'll have one too!"
+}
+],
+[
+"Yes, please. Is that a small coffee?",
+[],
+{}
+],
+[
+"Not yet. Is it sad music?",
+[],
+{}
+],
+[
+"No, but I'd love to see one someday.",
+[],
+{}
+],
+[
+"It was nice talking to you. Obrigado!",
+[],
+{}
+]
+]
+},
+"lis_chat3": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"This square is so beautiful."
+],
+[
+"k1",
+"Is there a festival this week?"
+],
+[
+"k2",
+"Sorry, do I need a ticket number?"
+]
+],
+{}
+],
+[
+"I can see why!",
+[],
+{
+"k0": "I can see why!",
+"k1": "Sounds fun. Is it busy?",
+"k2": "Ah, thanks! I didn't know."
+}
+],
+[
+"Yes. The singer's voice made me want to cry.",
+[],
+{}
+],
+[
+"I understand. I miss my family a little.",
+[],
+{}
+],
+[
+"Twice already! They're warm and crispy.",
+[],
+{}
+],
+[
+"It was nice talking to you. Obrigado!",
+[],
+{}
+]
+]
+},
+"lis_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Are you from Lisbon?"
+],
+[
+"k1",
+"It's so sunny today!"
+],
+[
+"k2",
+"Excuse me, which tram goes to Belém?"
+],
+[
+"k3",
+"There's no hurry here, is there?"
+]
+],
+{}
+],
+[
+"Any place I shouldn't miss?",
+[],
+{
+"k0": "Any place I shouldn't miss?",
+"k1": "Great day for a walk.",
+"k2": "Thank you so much!",
+"k3": "I like that. Obrigado!"
+}
+],
+[
+"Alfama. The narrow streets are like a maze.",
+[],
+{}
+],
+[
+"I know! I almost fell yesterday.",
+[],
+{}
+],
+[
+"New York. I'm a bit nervous about the noise.",
+[],
+{}
+],
+[
+"See you! I'll miss the yellow trams.",
+[],
+{}
+],
+[
+"It was nice talking to you. Obrigado!",
+[],
+{}
+]
+]
+},
+"lis_rv_t2": {
+"n": 6,
+"king": [
+[
+"Can I pay by card on the tram?",
+[],
+{}
+],
+[
+"I'd like to top up my card.",
+[],
+{}
+],
+[
+"Great, thank you!",
+[],
+{}
+]
+]
+},
+"lis_rv_t3": {
+"n": 8,
+"king": [
+[
+"It's too crowded. Let's wait.",
+[],
+{}
+],
+[
+"Excuse me, this is my stop.",
+[],
+{}
+],
+[
+"Is the next one less busy?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"lis_rv_t5": {
+"n": 6,
+"king": [
+[
+"What does the yellow flag mean?",
+[],
+{}
+],
+[
+"Is it safe to swim today?",
+[],
+{}
+],
+[
+"Great, thank you!",
+[],
+{}
+]
+]
+},
+"lis_rv_t7": {
+"n": 8,
+"king": [
+[
+"Are you my driver for Ken?",
+[],
+{}
+],
+[
+"Can you drop me here?",
+[],
+{}
+],
+[
+"It's this address on the map.",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_lis_meet": {
+"n": 6,
+"king": [
+[
+"Yes, please. How sweet it looks!",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember this tart."
+]
+],
+{}
+]
+]
+},
+"lon_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"lon_x_apt_layover": {
+"n": 10,
+"king": [
+[
+"Yes. We have a long wait. Can we go into London?",
+[],
+{}
+],
+[
+"How do we know if it is long enough?",
+[],
+{}
+],
+[
+"",
+[
+[
+"out",
+"We want to go out."
+],
+[
+"stay",
+"We will stay in the airport."
+]
+],
+{}
+],
+[
+"We will. Thank you.",
+[],
+{}
+],
+[
+"Thank you. Cheers!",
+[],
+{}
+]
+]
+},
+"lon_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A tea with milk, please."
+],
+[
+"d1",
+"A flat white, please."
+],
+[
+"d2",
+"A hot chocolate, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"lon_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A tea with milk, please."
+],
+[
+"d1",
+"A flat white, please."
+],
+[
+"d2",
+"A hot chocolate, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"lon_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A tea with milk, please."
+],
+[
+"d1",
+"A flat white, please."
+],
+[
+"d2",
+"A hot chocolate, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"lon_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Lovely day, isn't it?"
+],
+[
+"k1",
+"Is this the queue for coffee?"
+]
+],
+{}
+],
+[
+"It really does.",
+[],
+{
+"k0": "It really does.",
+"k1": "No rush. Busy morning!"
+}
+],
+[
+"It is! I expected rain, but it's sunny.",
+[],
+{}
+],
+[
+"Good advice. I forgot mine at the hotel.",
+[],
+{}
+],
+[
+"No, I'm a tourist from Japan.",
+[],
+{}
+],
+[
+"Cheers! Have a good one.",
+[],
+{}
+]
+]
+},
+"lon_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"What a lovely dog!"
+],
+[
+"k1",
+"Sorry, is the cake good here?"
+],
+[
+"k2",
+"Sorry, is anyone sitting here?"
+]
+],
+{}
+],
+[
+"What's his name?",
+[],
+{
+"k0": "What's his name?",
+"k1": "Oh nice, I'll try it. Cheers!",
+"k2": "Thanks. Lovely café, isn't it?"
+}
+],
+[
+"She's not mine. I'm just watching her for a friend.",
+[],
+{}
+],
+[
+"Yes, a cat. She's lazy but very funny.",
+[],
+{}
+],
+[
+"I wish I had time. My job keeps me busy.",
+[],
+{}
+],
+[
+"Lovely. With milk and two sugars, please.",
+[],
+{}
+],
+[
+"Cheers! Have a good one.",
+[],
+{}
+]
+]
+},
+"lon_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Bit cold today, isn't it?"
+],
+[
+"k1",
+"Has the bus been yet?"
+],
+[
+"k2",
+"Is that park nice for a walk?"
+],
+[
+"k3",
+"It's nice and warm in here."
+]
+],
+{}
+],
+[
+"I should've brought gloves.",
+[],
+{
+"k0": "I should've brought gloves.",
+"k1": "Thanks. Fingers crossed!",
+"k2": "Great, I'll go after this.",
+"k3": "Same here. Two of us, then."
+}
+],
+[
+"Not yet. I'd like to see a musical.",
+[],
+{}
+],
+[
+"Thanks! I'll check the times tonight.",
+[],
+{}
+],
+[
+"Yes. The bridges look magical with lights.",
+[],
+{}
+],
+[
+"Cheers! I'll miss the red buses.",
+[],
+{}
+],
+[
+"Cheers! Have a good one.",
+[],
+{}
+]
+]
+},
+"lon_rv_t3": {
+"n": 8,
+"king": [
+[
+"Can I pay with cash?",
+[],
+{}
+],
+[
+"Does this bus go to Camden?",
+[],
+{}
+],
+[
+"Could you tell me when we get there?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_lon_meet": {
+"n": 6,
+"king": [
+[
+"Yes, I love it. You play very well!",
+[],
+{}
+],
+[
+"Yes, we are traveling around the world.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember your song."
+]
+],
+{}
+]
+]
+},
+"nyc_customs1": {
+"n": 10,
+"king": [
+[
+"Yes. I have some food in my bag.",
+[],
+{}
+],
+[
+"No. Only Japanese sweets, for gifts.",
+[],
+{}
+],
+[
+"",
+[
+[
+"sealed",
+"Yes, they are all sealed."
+],
+[
+"open",
+"One of them is already open."
+]
+],
+{}
+],
+[
+"I understand. I will always declare food.",
+[],
+{}
+],
+[
+"Thank you very much.",
+[],
+{}
+]
+]
+},
+"nyc_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"nyc_x_apt_airtrain": {
+"n": 10,
+"king": [
+[
+"Hello. We are going to Manhattan. How do we get there?",
+[],
+{}
+],
+[
+"A train with no driver. Where do we pay?",
+[],
+{}
+],
+[
+"",
+[
+[
+"jamaica",
+"Jamaica, please."
+],
+[
+"howard",
+"Howard Beach, please."
+]
+],
+{}
+],
+[
+"We will. Thank you.",
+[],
+{}
+],
+[
+"Thanks! Goodbye!",
+[],
+{}
+]
+]
+},
+"nyc_x_apt_terminal": {
+"n": 10,
+"king": [
+[
+"Yes. We are in the wrong terminal.",
+[],
+{}
+],
+[
+"Really? That is a relief.",
+[],
+{}
+],
+[
+"",
+[
+[
+"ticket",
+"We will check our ticket."
+],
+[
+"ask",
+"We do not know. Can you help?"
+]
+],
+{}
+],
+[
+"We will. Thank you.",
+[],
+{}
+],
+[
+"Thanks! Goodbye!",
+[],
+{}
+]
+]
+},
+"nyc_x_apt_fast": {
+"n": 10,
+"king": [
+[
+"Hello. Here you are.",
+[],
+{}
+],
+[
+"Sorry, I did not catch that.",
+[],
+{}
+],
+[
+"",
+[
+[
+"again",
+"Please say it again, slowly."
+],
+[
+"write",
+"Please write it down."
+]
+],
+{}
+],
+[
+"Yes. Thank you for your patience.",
+[],
+{}
+],
+[
+"Thanks! Goodbye!",
+[],
+{}
+]
+]
+},
+"nyc_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A coffee, please."
+],
+[
+"d1",
+"An egg cream, please."
+],
+[
+"d2",
+"An iced coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"nyc_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A coffee, please."
+],
+[
+"d1",
+"An egg cream, please."
+],
+[
+"d2",
+"An iced coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"nyc_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A coffee, please."
+],
+[
+"d1",
+"An egg cream, please."
+],
+[
+"d2",
+"An iced coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"nyc_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"This line moves fast, huh?"
+],
+[
+"k1",
+"Cute dog! What breed is he?"
+]
+],
+{}
+],
+[
+"Good. What do you usually get?",
+[],
+{
+"k0": "Good. What do you usually get?",
+"k1": "He's so friendly. Hi there, buddy!"
+}
+],
+[
+"Thanks! I got it at a shop in Tokyo.",
+[],
+{}
+],
+[
+"No, just traveling. I'm a big fan of movies.",
+[],
+{}
+],
+[
+"Yes, but it moves fast. Don't worry.",
+[],
+{}
+],
+[
+"Have a good one!",
+[],
+{}
+]
+]
+},
+"nyc_chat3": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Have you tried this place? How is it?"
+],
+[
+"k1",
+"I love your jacket! Where's it from?"
+],
+[
+"k2",
+"Want me to take your photo?"
+]
+],
+{}
+],
+[
+"Thanks! I'll get one.",
+[],
+{
+"k0": "Thanks! I'll get one.",
+"k1": "Nice. Is Brooklyn fun to visit?",
+"k2": "Sure. Say cheese!"
+}
+],
+[
+"Central Park and a small gallery near here.",
+[],
+{}
+],
+[
+"Yes. I bought a postcard by a local artist.",
+[],
+{}
+],
+[
+"Every day. I got lost once, though.",
+[],
+{}
+],
+[
+"Have a good one!",
+[],
+{}
+]
+]
+},
+"nyc_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Can I help with the stroller?"
+],
+[
+"k1",
+"Is this park always this busy?"
+],
+[
+"k2",
+"Crazy weather today, right?"
+],
+[
+"k3",
+"Anyone using this chair?"
+]
+],
+{}
+],
+[
+"No problem. Watch the step.",
+[],
+{
+"k0": "No problem. Watch the step.",
+"k1": "Any quiet spots you like?",
+"k2": "I should've worn a hat.",
+"k3": "Thanks! My feet needed this."
+}
+],
+[
+"I make videos for social media. It's creative work.",
+[],
+{}
+],
+[
+"It's tiring sometimes, but I enjoy it.",
+[],
+{}
+],
+[
+"How fast people walk and talk.",
+[],
+{}
+],
+[
+"Thanks. I'll come back for the autumn leaves.",
+[],
+{}
+],
+[
+"Have a good one!",
+[],
+{}
+]
+]
+},
+"nyc_rv_t3": {
+"n": 8,
+"king": [
+[
+"Is this the uptown train?",
+[],
+{}
+],
+[
+"I think I went the wrong way.",
+[],
+{}
+],
+[
+"How do I get to the other side?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"nyc_rv_t4": {
+"n": 6,
+"king": [
+[
+"Is this local or express?",
+[],
+{}
+],
+[
+"Oh no, we skipped my stop.",
+[],
+{}
+],
+[
+"Great, thank you!",
+[],
+{}
+]
+]
+},
+"nyc_rv_t5": {
+"n": 8,
+"king": [
+[
+"Where can I buy a MetroCard?",
+[],
+{}
+],
+[
+"Can I just tap my phone?",
+[],
+{}
+],
+[
+"It says 'GO'. OK!",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_nyc_meet": {
+"n": 6,
+"king": [
+[
+"Wow, it sounds so cool.",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember your sax."
+]
+],
+{}
+]
+]
+},
+"rom_bag1": {
+"n": 10,
+"king": [
+[
+"Thank you. Belt twelve. We will wait here.",
+[],
+{}
+],
+[
+"Oh! Is it not belt twelve now?",
+[],
+{}
+],
+[
+"",
+[
+[
+"see",
+"Yes, I see belt seven. Thank you."
+],
+[
+"where",
+"Sorry, where is belt seven?"
+]
+],
+{}
+],
+[
+"Our suitcase is blue, with a yellow tag.",
+[],
+{}
+],
+[
+"We have it. Thank you. Goodbye!",
+[],
+{}
+]
+]
+},
+"rom_info1": {
+"n": 10,
+"king": [
+[
+"",
+[
+[
+"rank",
+"No, thank you. We will go to the official taxi rank."
+],
+[
+"where",
+"No, thank you. Where is the taxi rank, please?"
+]
+],
+{}
+],
+[
+"We want a taxi to the city center. Where is the official taxi rank?",
+[],
+{}
+],
+[
+"White taxis, with Roma on the door. Thank you.",
+[],
+{}
+],
+[
+"We will ask first. Is it far from here?",
+[],
+{}
+],
+[
+"Thank you very much. Grazie!",
+[],
+{}
+]
+]
+},
+"rom_taxi1": {
+"n": 10,
+"king": [
+[
+"To the city center, please.",
+[],
+{}
+],
+[
+"Thank you. It is a little heavy.",
+[],
+{}
+],
+[
+"",
+[
+[
+"price",
+"It is a fixed price of fifty-five euros to the center, right?"
+],
+[
+"fixed",
+"Is the fixed price fifty-five euros? We do not want surprises."
+]
+],
+{}
+],
+[
+"Yes, our first time. We are very excited!",
+[],
+{}
+],
+[
+"Thank you. Let's go!",
+[],
+{}
+]
+]
+},
+"rom_train1": {
+"n": 10,
+"king": [
+[
+"To Termini station, please. We would like two tickets.",
+[],
+{}
+],
+[
+"",
+[
+[
+"direct",
+"Does it go straight to Termini?"
+],
+[
+"time",
+"How long does it take?"
+]
+],
+{}
+],
+[
+"By card, please.",
+[],
+{}
+],
+[
+"Thank you. Which way is the train?",
+[],
+{}
+],
+[
+"Thank you very much. Grazie!",
+[],
+{}
+]
+]
+},
+"rom_cafe1": {
+"n": 10,
+"king": [
+[
+"Yes, it is. Can we walk to the Colosseum from here?",
+[],
+{}
+],
+[
+"A time? Oh, I see it. We must go in at this time.",
+[],
+{}
+],
+[
+"",
+[
+[
+"have",
+"Yes, I have my passport here."
+],
+[
+"hotel",
+"It is at the hotel. Do we need it?"
+]
+],
+{}
+],
+[
+"I see. We will only use the ticket with our names.",
+[],
+{}
+],
+[
+"Yes, please! One small cone to share. Grazie!",
+[],
+{}
+]
+]
+},
+"rom_shop1": {
+"n": 10,
+"king": [
+[
+"Thank you. We would like a small souvenir of Rome.",
+[],
+{}
+],
+[
+"",
+[
+[
+"colo",
+"I like the little Colosseum. How much is it?"
+],
+[
+"mug",
+"I like the mug. How much is it?"
+]
+],
+{}
+],
+[
+"It is beautiful. Do you have a smaller one, please?",
+[],
+{}
+],
+[
+"The tiny one, please. It fits in our bag.",
+[],
+{}
+],
+[
+"Yes, a gift for a friend at home. Thank you!",
+[],
+{}
+]
+]
+},
+"rom_dep_train1": {
+"n": 10,
+"king": [
+[
+"Yes. Excuse me, is this my seat?",
+[],
+{}
+],
+[
+"Great. It is a long trip, so I am glad we have seats.",
+[],
+{}
+],
+[
+"",
+[
+[
+"up",
+"May I put my luggage up there?"
+],
+[
+"help",
+"Could you help me put it up there?"
+]
+],
+{}
+],
+[
+"Here is our ticket. Thank you.",
+[],
+{}
+],
+[
+"Thank you. We will. Grazie!",
+[],
+{}
+]
+]
+},
+"rom_trat_1": {
+"n": 10,
+"king": [
+[
+"Yes, two people, please. Outside is perfect.",
+[],
+{}
+],
+[
+"",
+[
+[
+"carb",
+"The carbonara, please."
+],
+[
+"cacio",
+"The cacio e pepe, please."
+]
+],
+{}
+],
+[
+"One plate to share, please. And a small salad.",
+[],
+{}
+],
+[
+"Still water, please. Naturale.",
+[],
+{}
+],
+[
+"Thank you! We are very hungry.",
+[],
+{}
+]
+]
+},
+"rom_trat_bill": {
+"n": 10,
+"king": [
+[
+"It was very delicious. The best pasta!",
+[],
+{}
+],
+[
+"",
+[
+[
+"sweet",
+"One tiramisu to share, please."
+],
+[
+"bill",
+"No, thank you. The bill, please."
+]
+],
+{}
+],
+[
+"Thank you. Can I pay by card?",
+[],
+{}
+],
+[
+"Thank you. Here you are.",
+[],
+{}
+],
+[
+"We will. Thank you for the dinner!",
+[],
+{}
+]
+]
+},
+"rom_trevi_gelato": {
+"n": 10,
+"king": [
+[
+"Yes! What flavors do you have?",
+[],
+{}
+],
+[
+"Can I taste the pistachio, please?",
+[],
+{}
+],
+[
+"",
+[
+[
+"cone",
+"A cone, please. Two flavors."
+],
+[
+"cup",
+"A cup, please. Two flavors."
+]
+],
+{}
+],
+[
+"Pistachio and lemon, please.",
+[],
+{}
+],
+[
+"Thank you! It looks beautiful.",
+[],
+{}
+]
+]
+},
+"rom_x_market_testaccio": {
+"n": 10,
+"king": [
+[
+"Good morning! Everything looks so fresh.",
+[],
+{}
+],
+[
+"",
+[
+[
+"cheese",
+"A small piece of cheese, please."
+],
+[
+"tomato",
+"One small tomato to try, please."
+]
+],
+{}
+],
+[
+"A sandwich for lunch? That sounds good.",
+[],
+{}
+],
+[
+"Yes. I want to make pasta at home.",
+[],
+{}
+],
+[
+"Simple and delicious. Thank you!",
+[],
+{}
+]
+]
+},
+"rom_x_hotel_terrace": {
+"n": 10,
+"king": [
+[
+"Wow. The dome is all lit up!",
+[],
+{}
+],
+[
+"It is so quiet up here.",
+[],
+{}
+],
+[
+"",
+[
+[
+"tea",
+"Yes, please. Just a little tea."
+],
+[
+"no",
+"No, thank you. I just want to look."
+]
+],
+{}
+],
+[
+"Yes. The night here is really beautiful.",
+[],
+{}
+],
+[
+"Good night. Thank you!",
+[],
+{}
+]
+]
+},
+"rom_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"rom_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"An espresso, please."
+],
+[
+"d1",
+"A cappuccino, please."
+],
+[
+"d2",
+"A caffe macchiato, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"rom_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"An espresso, please."
+],
+[
+"d1",
+"A cappuccino, please."
+],
+[
+"d2",
+"A caffe macchiato, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"rom_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"An espresso, please."
+],
+[
+"d1",
+"A cappuccino, please."
+],
+[
+"d2",
+"A caffe macchiato, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"rom_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Buongiorno! Is this seat free?"
+],
+[
+"k1",
+"Beautiful weather today, isn't it?"
+]
+],
+{}
+],
+[
+"Thanks! It's busy this morning.",
+[],
+{
+"k0": "Thanks! It's busy this morning.",
+"k1": "Perfect for walking around Rome."
+}
+],
+[
+"Not yet! Maybe next time it will be usual.",
+[],
+{}
+],
+[
+"Usually tea. But I'm learning to love espresso.",
+[],
+{}
+],
+[
+"Just a small pastry, please. The one with cream.",
+[],
+{}
+],
+[
+"I have to go now. Buona giornata!",
+[],
+{}
+]
+]
+},
+"rom_chat3": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"What do you usually order here?"
+],
+[
+"k1",
+"So busy this morning, huh?"
+],
+[
+"k2",
+"Can I help you with your bag?"
+]
+],
+{}
+],
+[
+"Then I'll have the same!",
+[],
+{
+"k0": "Then I'll have the same!",
+"k1": "Is it quieter in the afternoon?",
+"k2": "No problem. Are you going far?"
+}
+],
+[
+"Right! You remembered. That makes me happy.",
+[],
+{}
+],
+[
+"Ha! Thanks for the advice. I'll remember that.",
+[],
+{}
+],
+[
+"No way! There must be hundreds.",
+[],
+{}
+],
+[
+"I have to go now. Buona giornata!",
+[],
+{}
+]
+]
+},
+"rom_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Salve! Are you from Rome?"
+],
+[
+"k1",
+"I'm from Japan. Rome is amazing!"
+],
+[
+"k2",
+"Everyone drinks coffee standing up here."
+],
+[
+"k3",
+"The coffee here is so good."
+]
+],
+{}
+],
+[
+"Lucky! Any place you'd recommend?",
+[],
+{
+"k0": "Lucky! Any place you'd recommend?",
+"k1": "Yes! Where should I eat tonight?",
+"k2": "In Japan we sit for an hour.",
+"k3": "Then I'm in the right place."
+}
+],
+[
+"The old castle by the river. It was crowded.",
+[],
+{}
+],
+[
+"Good idea. I'll wake up before sunrise.",
+[],
+{}
+],
+[
+"No, I finished school a long time ago.",
+[],
+{}
+],
+[
+"I already did. Hopefully that means I'll return.",
+[],
+{}
+],
+[
+"I have to go now. Buona giornata!",
+[],
+{}
+]
+]
+},
+"rom_rv_t3": {
+"n": 8,
+"king": [
+[
+"Can I pay for two people with my card?",
+[],
+{}
+],
+[
+"Do I tap again on the next bus?",
+[],
+{}
+],
+[
+"Here's the card I used.",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"rom_rv_t5": {
+"n": 8,
+"king": [
+[
+"Where is the cloakroom?",
+[],
+{}
+],
+[
+"Can I take photos in this room?",
+[],
+{}
+],
+[
+"Is my shirt OK to go in?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"rom_rv_t6": {
+"n": 8,
+"king": [
+[
+"Is this water safe to drink?",
+[],
+{}
+],
+[
+"How do you drink from this?",
+[],
+{}
+],
+[
+"Is there a fountain near here?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"rom_rv_food": {
+"n": 12,
+"king": [
+[
+"What is coda alla vaccinara?",
+[],
+{}
+],
+[
+"Is there anchovy in the zucchini flowers?",
+[],
+{}
+],
+[
+"Is it spicy?",
+[],
+{}
+],
+[
+"Can we share one pasta for two?",
+[],
+{}
+],
+[
+"A half portion, please, if possible.",
+[],
+{}
+],
+[
+"Thanks for your help!",
+[],
+{}
+]
+]
+},
+"rom_rv_mouth_b": {
+"n": 8,
+"king": [
+[
+"No. I am still a little scared.",
+[],
+{}
+],
+[
+"Okay. My hand is inside now.",
+[],
+{}
+],
+[
+"",
+[
+[
+"keep",
+"Rome is the best for pasta!"
+],
+[
+"lulu",
+"Lulu is my best travel friend!"
+],
+[
+"english",
+"My English is getting better. Really!"
+]
+],
+{}
+],
+[
+"Phew! Thank you for watching.",
+[],
+{}
+]
+]
+},
+"rom_rv_market_a": {
+"n": 8,
+"king": [
+[
+"Yes, we did. It was so good!",
+[],
+{}
+],
+[
+"Yes, please. They look so red.",
+[],
+{}
+],
+[
+"Mmm. Sweet and juicy!",
+[],
+{}
+],
+[
+"I remember. Thank you so much!",
+[],
+{}
+]
+]
+},
+"rom_rv_market_b": {
+"n": 10,
+"king": [
+[
+"How do you make simple tomato pasta?",
+[],
+{}
+],
+[
+"",
+[
+[
+"keep",
+"That's all? Really?"
+],
+[
+"slow",
+"Wait, slowly, please! I want to write it down."
+]
+],
+{}
+],
+[
+"I will try it in Japan.",
+[],
+{}
+],
+[
+"Okay, Lulu. You can help me cook.",
+[],
+{}
+],
+[
+"We will. Grazie mille!",
+[],
+{}
+]
+]
+},
+"rom_rv_market_c": {
+"n": 8,
+"king": [
+[
+"Yes. This is our last visit.",
+[],
+{}
+],
+[
+"Really? You are so kind.",
+[],
+{}
+],
+[
+"Your market is my favorite place.",
+[],
+{}
+],
+[
+"We will. Thank you for everything!",
+[],
+{}
+]
+]
+},
+"rom_rv_terrace_b": {
+"n": 10,
+"king": [
+[
+"Thank you. We found a good seat!",
+[],
+{}
+],
+[
+"In Athens, a friend told us to.",
+[],
+{}
+],
+[
+"Yes. With a view of the old hill.",
+[],
+{}
+],
+[
+"That's right, Lulu. Lucky us.",
+[],
+{}
+],
+[
+"Yes, please. Thank you so much!",
+[],
+{}
+]
+]
+},
+"rom_rv_terrace_c": {
+"n": 8,
+"king": [
+[
+"Oh no. We will miss our roof friend.",
+[],
+{}
+],
+[
+"That's true. Rome is always here.",
+[],
+{}
+],
+[
+"",
+[
+[
+"keep",
+"Okay. A little for you too."
+],
+[
+"you",
+"No, the last cup is for you. Please."
+]
+],
+{}
+],
+[
+"I will. Have a safe trip home!",
+[],
+{}
+]
+]
+},
+"fr_rom_meet": {
+"n": 6,
+"king": [
+[
+"Yes, please. It looks so good.",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember your gelato."
+]
+],
+{}
+]
+]
+},
+"rvn_x_apt_atm": {
+"n": 10,
+"king": [
+[
+"Yes. We need some cash. Is there an ATM here?",
+[],
+{}
+],
+[
+"Great. Can I take out cash with my card?",
+[],
+{}
+],
+[
+"",
+[
+[
+"show",
+"Yes, please show us."
+],
+[
+"own",
+"No, thank you. We will find it."
+]
+],
+{}
+],
+[
+"Thank you. You are very kind.",
+[],
+{}
+],
+[
+"Thank you. Goodbye!",
+[],
+{}
+]
+]
+},
+"rvn_x_apt_warm": {
+"n": 10,
+"king": [
+[
+"Yes. It looks very cold outside.",
+[],
+{}
+],
+[
+"That is a good idea. Thank you.",
+[],
+{}
+],
+[
+"",
+[
+[
+"window",
+"By the window, please."
+],
+[
+"door",
+"Near the door, please."
+]
+],
+{}
+],
+[
+"Yes, we will. Thank you for the advice.",
+[],
+{}
+],
+[
+"Thank you. Goodbye!",
+[],
+{}
+]
+]
+},
+"rvn_x_apt_atmagain": {
+"n": 10,
+"king": [
+[
+"Yes, it worked. Kiitos!",
+[],
+{}
+],
+[
+"Yes. We have a question.",
+[],
+{}
+],
+[
+"",
+[
+[
+"map",
+"A city map, please."
+],
+[
+"bus",
+"Where is the bus stop?"
+]
+],
+{}
+],
+[
+"I only understood the English part.",
+[],
+{}
+],
+[
+"Tervetuloa. Kiitos! Goodbye!",
+[],
+{}
+]
+]
+},
+"rvn_x_apt_glove": {
+"n": 10,
+"king": [
+[
+"Yes! That is mine. Thank you!",
+[],
+{}
+],
+[
+"I did not see it fall.",
+[],
+{}
+],
+[
+"",
+[
+[
+"on",
+"I will put it on now."
+],
+[
+"bag",
+"I will keep it in my bag."
+]
+],
+{}
+],
+[
+"Thank you. We will wait by the window.",
+[],
+{}
+],
+[
+"Kiitos! See you!",
+[],
+{}
+]
+]
+},
+"rvn_x_apt_leave": {
+"n": 10,
+"king": [
+[
+"Yes. We fly south soon.",
+[],
+{}
+],
+[
+"Kiitos. This airport is friendly.",
+[],
+{}
+],
+[
+"",
+[
+[
+"snow",
+"The snow. It was so white."
+],
+[
+"quiet",
+"The quiet. It was so peaceful."
+]
+],
+{}
+],
+[
+"Hyvää matkaa. I will remember it.",
+[],
+{}
+],
+[
+"Kiitos! Goodbye, Rovaniemi!",
+[],
+{}
+]
+]
+},
+"rvn_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A filter coffee, please."
+],
+[
+"d1",
+"A blueberry juice, please."
+],
+[
+"d2",
+"A non-alcoholic glogi, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"rvn_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A filter coffee, please."
+],
+[
+"d1",
+"A blueberry juice, please."
+],
+[
+"d2",
+"A non-alcoholic glogi, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"rvn_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A filter coffee, please."
+],
+[
+"d1",
+"A blueberry juice, please."
+],
+[
+"d2",
+"A non-alcoholic glogi, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"rvn_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Excuse me, is this seat taken?"
+],
+[
+"k1",
+"So cold today! Is this normal?"
+]
+],
+{}
+],
+[
+"Kiitos! So cold today.",
+[],
+{
+"k0": "Kiitos! So cold today.",
+"k1": "Wow. How do you stay warm?"
+}
+],
+[
+"Definitely. I've never seen so much snow.",
+[],
+{}
+],
+[
+"Not yet. I hope I'm lucky tonight.",
+[],
+{}
+],
+[
+"Yes! I felt like a child again.",
+[],
+{}
+],
+[
+"Kiitos! Have a nice day.",
+[],
+{}
+]
+]
+},
+"rvn_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Any tips for a nice nature walk?"
+],
+[
+"k1",
+"Is this the line to order?"
+],
+[
+"k2",
+"What's good here? It's my first time."
+]
+],
+{}
+],
+[
+"Thanks! Is it far from here?",
+[],
+{
+"k0": "Thanks! Is it far from here?",
+"k1": "Thanks. It's busy today.",
+"k2": "Great, I'll try one."
+}
+],
+[
+"I bought a thick coat. It really works.",
+[],
+{}
+],
+[
+"I tried skiing once. I fell down a lot.",
+[],
+{}
+],
+[
+"Not yet. Is it heavy or light?",
+[],
+{}
+],
+[
+"Yes! The dogs were strong and full of energy.",
+[],
+{}
+],
+[
+"Kiitos! Have a nice day.",
+[],
+{}
+]
+]
+},
+"rvn_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"It's nice and quiet here."
+],
+[
+"k1",
+"Sorry, which way to the bus station?"
+],
+[
+"k2",
+"Moi! I'm visiting from Japan."
+],
+[
+"k3",
+"People here are so kind to visitors."
+]
+],
+{}
+],
+[
+"I like it. Japan is so busy.",
+[],
+{
+"k0": "I like it. Japan is so busy.",
+"k1": "Kiitos! Do you live here?",
+"k2": "Kiitos! It feels like a dream here.",
+"k3": "It's true. A man carried my bag for me."
+}
+],
+[
+"The quiet forest and the frozen lake.",
+[],
+{}
+],
+[
+"I'd love to. My kids would be surprised.",
+[],
+{}
+],
+[
+"Only in the north. My region rarely gets snow.",
+[],
+{}
+],
+[
+"I will. I'm wearing boots with good grip.",
+[],
+{}
+],
+[
+"Kiitos! Have a nice day.",
+[],
+{}
+]
+]
+},
+"rvn_rv_t4": {
+"n": 8,
+"king": [
+[
+"Look, reindeer! Can we stop somewhere safe?",
+[],
+{}
+],
+[
+"Is this private land?",
+[],
+{}
+],
+[
+"Where's a good spot for the northern lights?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_rvn_meet": {
+"n": 6,
+"king": [
+[
+"Yes! It is so pretty.",
+[],
+{}
+],
+[
+"A little, but I am OK.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember your lantern."
+]
+],
+{}
+]
+]
+},
+"sin_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"sin_x_apt_vortex": {
+"n": 10,
+"king": [
+[
+"Yes! It is the Rain Vortex.",
+[],
+{}
+],
+[
+"Really? It is so beautiful.",
+[],
+{}
+],
+[
+"",
+[
+[
+"wait",
+"We will wait for the light show."
+],
+[
+"above",
+"We will see it from above."
+]
+],
+{}
+],
+[
+"Of course. Please stand there.",
+[],
+{}
+],
+[
+"Thank you very much!",
+[],
+{}
+]
+]
+},
+"sin_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A kopi, please."
+],
+[
+"d1",
+"A teh tarik, please."
+],
+[
+"d2",
+"A bandung, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"sin_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A kopi, please."
+],
+[
+"d1",
+"A teh tarik, please."
+],
+[
+"d2",
+"A bandung, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"sin_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A kopi, please."
+],
+[
+"d1",
+"A teh tarik, please."
+],
+[
+"d2",
+"A bandung, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"sin_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Excuse me, can I share this table?"
+],
+[
+"k1",
+"What's good at this stall?"
+]
+],
+{}
+],
+[
+"Thank you! So crowded today.",
+[],
+{
+"k0": "Thank you! So crowded today.",
+"k1": "Is it worth the wait?"
+}
+],
+[
+"No, please sit. It's busy at lunchtime.",
+[],
+{}
+],
+[
+"Chicken rice. Everyone told me to try it.",
+[],
+{}
+],
+[
+"There are too many choices. Can you recommend one?",
+[],
+{}
+],
+[
+"Enjoy your food!",
+[],
+{}
+]
+]
+},
+"sin_chat3": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"That looks so good. What is it?"
+],
+[
+"k1",
+"Which hawker centre do you like best?"
+],
+[
+"k2",
+"This queue moves fast."
+]
+],
+{}
+],
+[
+"I'll try it next time.",
+[],
+{
+"k0": "I'll try it next time.",
+"k1": "Any tips for a first-timer?",
+"k2": "Good. I'm so hungry."
+}
+],
+[
+"I can't stop coming. The noodles are my favourite.",
+[],
+{}
+],
+[
+"I can eat spicy food. I'll order it now.",
+[],
+{}
+],
+[
+"Sometimes. I make curry on weekends.",
+[],
+{}
+],
+[
+"Enjoy your food!",
+[],
+{}
+]
+]
+},
+"sin_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Is this seat taken?"
+],
+[
+"k1",
+"So hot today, right?"
+],
+[
+"k2",
+"Excuse me, do I return the tray myself?"
+],
+[
+"k3",
+"Hi! Have you eaten yet?"
+]
+],
+{}
+],
+[
+"Oh, no problem!",
+[],
+{
+"k0": "Oh, no problem!",
+"k1": "I need a cold drink.",
+"k2": "Thank you. I'll do it now.",
+"k3": "A friend taught me. Enjoy your meal!"
+}
+],
+[
+"Small ramen shops near my office.",
+[],
+{}
+],
+[
+"Similar, but the soup tastes different.",
+[],
+{}
+],
+[
+"The friendly hawkers and the tasty dishes.",
+[],
+{}
+],
+[
+"Good idea. My nephew would love the satay.",
+[],
+{}
+],
+[
+"Enjoy your food!",
+[],
+{}
+]
+]
+},
+"sin_rv_t3": {
+"n": 8,
+"king": [
+[
+"Is this seat taken?",
+[],
+{}
+],
+[
+"Can we share this table?",
+[],
+{}
+],
+[
+"Oh, sorry! I didn't know.",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"fr_sin_meet": {
+"n": 6,
+"king": [
+[
+"Two people, please.",
+[],
+{}
+],
+[
+"We are from Japan.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember this rice."
+]
+],
+{}
+]
+]
+},
+"syd_quarantine1": {
+"n": 10,
+"king": [
+[
+"Yes. We have some food.",
+[],
+{}
+],
+[
+"We have sweets from Japan. Chocolate and biscuits.",
+[],
+{}
+],
+[
+"",
+[
+[
+"persimmon",
+"Yes. We want to declare dried persimmons."
+],
+[
+"none",
+"No fruit. Only the chocolate and biscuits."
+]
+],
+{}
+],
+[
+"Sure. Here you are.",
+[],
+{}
+],
+[
+"Thank you. Goodbye.",
+[],
+{}
+]
+]
+},
+"syd_x_flags": {
+"n": 10,
+"king": [
+[
+"Yes. Where is the best place to swim?",
+[],
+{}
+],
+[
+"Between the red and yellow flags. Why not over there?",
+[],
+{}
+],
+[
+"",
+[
+[
+"strong",
+"Yes, but I will stay between the flags."
+],
+[
+"weak",
+"Not really. I will stay where I can stand."
+]
+],
+{}
+],
+[
+"A bluebottle. Do not touch. What if one stings me?",
+[],
+{}
+],
+[
+"Thanks, mate! Lulu, let's find the flags.",
+[],
+{}
+]
+]
+},
+"syd_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"syd_x_apt_link": {
+"n": 10,
+"king": [
+[
+"Hello. We have a domestic flight next. Where do we go?",
+[],
+{}
+],
+[
+"How do we get there?",
+[],
+{}
+],
+[
+"",
+[
+[
+"two",
+"Terminal Two, I think."
+],
+[
+"three",
+"Terminal Three, I think."
+]
+],
+{}
+],
+[
+"We will. Thank you.",
+[],
+{}
+],
+[
+"Thanks, mate! Goodbye!",
+[],
+{}
+]
+]
+},
+"syd_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A flat white, please."
+],
+[
+"d1",
+"A long black, please."
+],
+[
+"d2",
+"An iced coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"syd_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A flat white, please."
+],
+[
+"d1",
+"A long black, please."
+],
+[
+"d2",
+"An iced coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"syd_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A flat white, please."
+],
+[
+"d1",
+"A long black, please."
+],
+[
+"d2",
+"An iced coffee, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"syd_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Hey, how's it going?"
+],
+[
+"k1",
+"Mind if I sit here?"
+]
+],
+{}
+],
+[
+"Good! It's my first day in Sydney.",
+[],
+{
+"k0": "Good! It's my first day in Sydney.",
+"k1": "Thanks!"
+}
+],
+[
+"I'm going to the beach. Maybe I'll try surfing.",
+[],
+{}
+],
+[
+"Never! I'm nervous but excited.",
+[],
+{}
+],
+[
+"Yes. A flat white is my new habit.",
+[],
+{}
+],
+[
+"Nice chatting. Have a good one!",
+[],
+{}
+]
+]
+},
+"syd_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"What do you usually get here?"
+],
+[
+"k1",
+"Beautiful day, isn't it?"
+],
+[
+"k2",
+"Any good beach near here?"
+]
+],
+{}
+],
+[
+"Okay, I'll try that.",
+[],
+{
+"k0": "Okay, I'll try that.",
+"k1": "Is it always this sunny?",
+"k2": "Thanks, I'll check it out."
+}
+],
+[
+"Great. The waves were big, so I stayed near the flags.",
+[],
+{}
+],
+[
+"A little. I'll use more sunscreen next time.",
+[],
+{}
+],
+[
+"Only at a wildlife park. They were jumping everywhere.",
+[],
+{}
+],
+[
+"Yes. The harbour view was breathtaking.",
+[],
+{}
+],
+[
+"Nice chatting. Have a good one!",
+[],
+{}
+]
+]
+},
+"syd_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Is it always this busy?"
+],
+[
+"k1",
+"Love your dog! What's its name?"
+],
+[
+"k2",
+"Doing anything fun this weekend?"
+],
+[
+"k3",
+"This is a great spot for a coffee."
+]
+],
+{}
+],
+[
+"Good to know!",
+[],
+{
+"k0": "Good to know!",
+"k1": "Hi, Max! So cute.",
+"k2": "Nice! Sounds perfect.",
+"k3": "I could stay here all day."
+}
+],
+[
+"Yes, at night. The lights were beautiful.",
+[],
+{}
+],
+[
+"Singapore. I want to try different food.",
+[],
+{}
+],
+[
+"No, the seasons are opposite. It's freezing there.",
+[],
+{}
+],
+[
+"Never again! My nose is still red.",
+[],
+{}
+],
+[
+"Nice chatting. Have a good one!",
+[],
+{}
+]
+]
+},
+"syd_rv_t3": {
+"n": 8,
+"king": [
+[
+"Where are the flags today?",
+[],
+{}
+],
+[
+"Can I swim here?",
+[],
+{}
+],
+[
+"Is this beach patrolled today?",
+[],
+{}
+],
+[
+"OK. Thanks a lot!",
+[],
+{}
+]
+]
+},
+"syd_rv_t4": {
+"n": 6,
+"king": [
+[
+"What does 'bluebottles' mean?",
+[],
+{}
+],
+[
+"Are there bluebottles today?",
+[],
+{}
+],
+[
+"Great, thank you!",
+[],
+{}
+]
+]
+},
+"fr_syd_meet": {
+"n": 6,
+"king": [
+[
+"Yes, a flat white, please.",
+[],
+{}
+],
+[
+"Yes, we are traveling around the world.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember this coffee."
+]
+],
+{}
+]
+]
+},
+"zur_ltfront": {
+"n": 2,
+"king": [
+[
+"",
+[
+[
+"thanks",
+"Thank you!"
+]
+],
+{}
+]
+]
+},
+"zur_x_apt_wifi": {
+"n": 10,
+"king": [
+[
+"Yes. How do I connect to the free Wi-Fi?",
+[],
+{}
+],
+[
+"I see. Is it really free?",
+[],
+{}
+],
+[
+"",
+[
+[
+"show",
+"Yes, please show me."
+],
+[
+"own",
+"No, thank you. I can do it."
+]
+],
+{}
+],
+[
+"We will. Thank you very much.",
+[],
+{}
+],
+[
+"Thank you. Goodbye!",
+[],
+{}
+]
+]
+},
+"zur_cafe242": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A hot chocolate, please."
+],
+[
+"d1",
+"An Ovomaltine, please."
+],
+[
+"d2",
+"A Rivella, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"zur_cafe242b": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A hot chocolate, please."
+],
+[
+"d1",
+"An Ovomaltine, please."
+],
+[
+"d2",
+"A Rivella, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"zur_cafe242r": {
+"n": 6,
+"king": [
+[
+"",
+[
+[
+"d0",
+"A hot chocolate, please."
+],
+[
+"d1",
+"An Ovomaltine, please."
+],
+[
+"d2",
+"A Rivella, please."
+]
+],
+{}
+],
+[
+"It is very good. Thank you!",
+[],
+{}
+],
+[
+"See you again!",
+[],
+{}
+]
+]
+},
+"zur_chat2": {
+"n": 12,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Grüezi! Is this seat free?"
+],
+[
+"k1",
+"Lovely weather today, isn't it?"
+]
+],
+{}
+],
+[
+"Thank you. Nice and quiet here.",
+[],
+{
+"k0": "Thank you. Nice and quiet here.",
+"k1": "Is it often this clear?"
+}
+],
+[
+"Beautiful. The water is so clear and blue.",
+[],
+{}
+],
+[
+"Yes. I'm traveling around the world this month.",
+[],
+{}
+],
+[
+"Not at all. There's plenty of space.",
+[],
+{}
+],
+[
+"Have a nice day. Uf Widerluege!",
+[],
+{}
+]
+]
+},
+"zur_chat3": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Can you see the Alps from here?"
+],
+[
+"k1",
+"This park is so peaceful."
+],
+[
+"k2",
+"Can I help with the stroller?"
+]
+],
+{}
+],
+[
+"Wow. Where's the best view?",
+[],
+{
+"k0": "Wow. Where's the best view?",
+"k1": "Do you come here often?",
+"k2": "No problem. Have a nice day."
+}
+],
+[
+"I can see snow on the top. Amazing.",
+[],
+{}
+],
+[
+"I love hiking. There are many mountains in Japan.",
+[],
+{}
+],
+[
+"I heard them earlier. They sound peaceful.",
+[],
+{}
+],
+[
+"Not yet! The water looks too cold for me.",
+[],
+{}
+],
+[
+"Have a nice day. Uf Widerluege!",
+[],
+{}
+]
+]
+},
+"zur_chat4": {
+"n": 14,
+"king": [
+[
+"",
+[
+[
+"k0",
+"Excuse me, any tips for lunch nearby?"
+],
+[
+"k1",
+"Is the train late again?"
+],
+[
+"k2",
+"Cold one today, huh?"
+],
+[
+"k3",
+"Grüezi! I'm trying to say it right."
+]
+],
+{}
+],
+[
+"Great, thanks! I'll try it.",
+[],
+{
+"k0": "Great, thanks! I'll try it.",
+"k1": "Good. I'm going to Lucerne.",
+"k2": "Stay warm!",
+"k3": "Merci! I practiced on the tram."
+}
+],
+[
+"Just two more days. Then I'm going to Frankfurt.",
+[],
+{}
+],
+[
+"Thank you. It was nice talking with you.",
+[],
+{}
+],
+[
+"Who doesn't? I bought some for my colleagues.",
+[],
+{}
+],
+[
+"Thanks. I'll send you a postcard from abroad.",
+[],
+{}
+],
+[
+"Have a nice day. Uf Widerluege!",
+[],
+{}
+]
+]
+},
+"fr_zur_meet": {
+"n": 6,
+"king": [
+[
+"Yes, a hot chocolate, please.",
+[],
+{}
+],
+[
+"Yes, we are traveling around the world.",
+[],
+{}
+],
+[
+"",
+[
+[
+"yes",
+"Yes! Here is my phone."
+],
+[
+"please",
+"Yes, please. Let us be friends!"
+],
+[
+"nice",
+"Thank you. I will remember this hot chocolate."
+]
+],
+{}
+]
+]
+}
+},
+"rom_ev_merchant": {
+"who": "Merchant",
+"story": 1,
+"bg": "mcafe",
+"sp": "merchant",
+"hero": "blue",
+"lulu": "plain",
+"nogold": 1,
+"inter": [],
+"intro": "",
+"lines": [
+{
+"n": "Hello, my friend! I am a traveler too. Come with me! I know a nice piano bar. Just one drink!",
+"jp": "こんにちは、友だち！ぼくも旅行者さ。いっしょに来て！いいピアノ・バーを知っているんだ。1杯だけ！"
+},
+{
+"y": "",
+"jp": "",
+"opts": [
+{
+"k": "exp",
+"y": "*No*, *thank* *you*. *I* *don't* *want* to *go*.",
+"jp": "いいえ、けっこうです。行きたくありません。",
+"rep": {
+"n": "Why not? It is a very nice bar, my friend!",
+"jp": "どうして？とてもいいバーだよ、友だち！"
+}
+},
+{
+"k": "busy",
+"y": "*Sorry*, *I* am *busy* *now*.",
+"jp": "ごめんなさい、いま忙しいです。",
+"rep": {
+"n": "Busy? Just one small drink, my friend!",
+"jp": "忙しい？小さい1杯だけだよ、友だち！"
+}
+},
+{
+"k": "again",
+"y": "*Sorry*, *could* *you* *say* that *again*?",
+"jp": "すみません、もう一度言ってもらえますか。",
+"rep": {
+"n": "Sure! A nice piano bar. Just one drink!",
+"jp": "いいよ！いいピアノ・バー。1杯だけ！"
+}
+}
+]
+},
+{
+"n": "Okay, okay! Special price for you. Half price drinks, and a little snack for free!",
+"jp": "わかった、わかった！君だけ特別価格。ドリンク半額、それに小さなおつまみもおまけ！"
+},
+{
+"y": "",
+"jp": "",
+"opts": [
+{
+"k": "bye",
+"y": "*No*, *thank* *you*. *I* *don't* *go* to *bars* with *strangers*. *Bye*!",
+"jp": "いいえ、けっこうです。知らない人とバーには行きません。バイバイ！",
+"rep": {
+"n": "Ha ha, okay, okay! See you again, my friend!",
+"jp": "あはは、わかったよ！また会おうね、友だち！"
+}
+},
+{
+"k": "need",
+"y": "*I* *don't* *need* it. *Bye-bye*!",
+"jp": "必要ありません。バイバイ！",
+"rep": {
+"n": "No problem! I will see you in the next city!",
+"jp": "問題なし！次の街でまた会おう！"
+}
+},
+{
+"k": "sorry",
+"y": "*Sorry*, *no*. *Have* a *nice* *day*!",
+"jp": "ごめんなさい、いりません。よい一日を！",
+"rep": {
+"n": "You too, my friend! I will see you again!",
+"jp": "君もね、友だち！またきっと会うよ！"
+}
+}
+]
+}
+],
+"words": [],
+"ev": 1,
+"auto": 1,
+"fx": "ding",
+"mr": 1,
+"kind": "ev"
+},
+"chat_topics": {
+"nbo_chat2": [
+"Morning! Is this your first time in Nairobi?",
+"The traffic is heavy at this time.",
+"Welcome! Are you staying near here?"
+],
+"nbo_chat3": [
+"Back again! Where are you going today?",
+"Good choice. Do you like walking?",
+"Will you see the giraffes?",
+"Are you taking the matatu?"
+],
+"nbo_chat4": [
+"What do you do in Japan?",
+"Do you have time to relax?",
+"Do you have brothers or sisters?",
+"Safe travels, my friend."
+],
+"ath_chat2": [
+"Kalimera! Where are you from?",
+"Do you have family there?",
+"Are you traveling alone?"
+],
+"ath_chat3": [
+"How's your trip going?",
+"My grandmother always told old Greek myths.",
+"Do you prefer the sea or the mountains?",
+"Did you climb Lycabettus Hill?"
+],
+"ath_chat4": [
+"Do you miss home?",
+"What does she cook?",
+"Do you speak any Greek?",
+"Next time, visit the islands."
+],
+"bkk_chat2": [
+"Spicy or not spicy?",
+"Is the food very different from Japan?",
+"Do you need a fan? It's hot today."
+],
+"bkk_chat3": [
+"You came back! Same dish?",
+"Try the mango sticky rice for dessert.",
+"Have you taken a boat on the river?"
+],
+"bkk_chat4": [
+"How long are you in Bangkok?",
+"Will you come back?",
+"Was your trip around the world fun?",
+"Safe flight home!"
+],
+"doh_chat2": [
+"Would you like karak with your snack?",
+"Where are you from?",
+"Do you like sweet things?"
+],
+"doh_chat3": [
+"Hello again! Are you enjoying Doha?",
+"Have you seen the museum by the sea?",
+"It gets very hot in summer here.",
+"Do you like the old market?"
+],
+"doh_chat4": [
+"Your English is getting better!",
+"What's the most difficult part?",
+"What will you tell your friends?",
+"Come back during the winter festival."
+],
+"fra_chat2": [
+"Is this seat free?",
+"Have you tried green sauce?",
+"Is this your first time in Germany?"
+],
+"fra_chat3": [
+"The train was late again!",
+"At least the weather is nice.",
+"Where are you heading?"
+],
+"fra_chat4": [
+"Do you follow football?",
+"Is football popular in Japan?",
+"Have you tried the apple juice here?",
+"Good luck with your next train!"
+],
+"hnl_chat2": [
+"Aloha! Have you tried the plate lunch?",
+"Garlic shrimp is ono!",
+"Have you been to Waikiki?"
+],
+"hnl_chat3": [
+"Did you go to the beach yesterday?",
+"Did you keep your distance?",
+"Did you learn any Hawaiian words?",
+"Did you hear the ukulele music?"
+],
+"hnl_chat4": [
+"When do you go home?",
+"Who are they for?",
+"What's the weather like at home now?",
+"A hui hou! Until we meet again."
+],
+"lis_chat2": [
+"Bom dia! A bica?",
+"Have you heard fado?",
+"Are you here for the festival?"
+],
+"lis_chat3": [
+"Did you go to the concert last night?",
+"Fado is about missing someone.",
+"Have you tried the custard tarts?"
+],
+"lis_chat4": [
+"Which neighborhood do you like most?",
+"Be careful, the stones are slippery.",
+"Where are you going after Lisbon?",
+"Até logo! See you later."
+],
+"lon_chat2": [
+"Lovely day, isn't it?",
+"It won't last. Always bring an umbrella.",
+"Do you live in London?"
+],
+"lon_chat3": [
+"What a cute dog! What's her name?",
+"Do you have pets at home?",
+"Do you walk your dog every day?",
+"Fancy a cup of tea?"
+],
+"lon_chat4": [
+"Have you been to a West End show?",
+"You should. It's quieter on weekdays.",
+"Have you seen the river at night?",
+"Cheers! Mind the gap."
+],
+"nyc_chat2": [
+"I love your jacket. Where did you get it?",
+"Are you here for work?",
+"Is this line for the bagel shop?"
+],
+"nyc_chat3": [
+"Where have you been so far?",
+"Did you like the gallery?",
+"Do you take the subway?"
+],
+"nyc_chat4": [
+"What do you do back home?",
+"That's cool. Is it hard?",
+"What surprised you most here?",
+"Have a great flight!"
+],
+"rom_chat2": [
+"The usual? Oh, sorry, you're new!",
+"Do you drink coffee in the morning in Japan?",
+"Do you want something to eat?"
+],
+"rom_chat3": [
+"Ciao! Your cappuccino, right?",
+"Don't order cappuccino after lunch. People will laugh!",
+"Rome has many fountains. Have you counted them?"
+],
+"rom_chat4": [
+"Where did you go yesterday?",
+"Rome is always busy. Try going early.",
+"Are you a student?",
+"Arrivederci! Don't forget to throw a coin."
+],
+"rvn_chat2": [
+"Cold enough for you?",
+"Did you see the northern lights?",
+"Did you meet Santa?"
+],
+"rvn_chat3": [
+"You look warmer today.",
+"Do you like winter sports?",
+"Have you tried reindeer soup?",
+"Did you try the husky ride?"
+],
+"rvn_chat4": [
+"What will you remember most?",
+"Come back in summer. It's light all night.",
+"Do you have long winters in Japan?",
+"Take care on the icy roads."
+],
+"sin_chat2": [
+"Is this seat taken?",
+"What are you eating?",
+"Did you choose a stall yet?"
+],
+"sin_chat3": [
+"You're here again!",
+"Try laksa next. It's a bit spicy.",
+"Do you cook at home?"
+],
+"sin_chat4": [
+"Where do you eat in Japan?",
+"Is ramen like our noodles?",
+"What will you miss about Singapore?",
+"Next time, bring your family."
+],
+"syd_chat2": [
+"G'day! Plans for the weekend?",
+"Have you surfed before?",
+"Do you like coffee?"
+],
+"syd_chat3": [
+"How was the beach?",
+"Good on you. Did you get sunburned?",
+"Did you see any kangaroos?",
+"Did you walk across the bridge?"
+],
+"syd_chat4": [
+"Have you seen the Opera House?",
+"What's next on your trip?",
+"Is it summer in Japan now?",
+"See ya! Don't forget your hat."
+],
+"zur_chat2": [
+"Nice view of the lake, isn't it?",
+"Are you on holiday?",
+"Do you mind if I sit here?"
+],
+"zur_chat3": [
+"The mountains are clear today.",
+"Do you like hiking?",
+"The bells will ring soon.",
+"Have you swum in the lake?"
+],
+"zur_chat4": [
+"Are you staying long in Zurich?",
+"Have a good journey.",
+"Do you like chocolate?",
+"Enjoy the rest of your trip."
+]
+}
+}

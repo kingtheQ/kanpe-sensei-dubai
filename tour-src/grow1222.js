@@ -53,6 +53,8 @@ var GR_AWAY=null;   /* このページを開いてから最初の場面だけ、
 function grow1222Praise(){
  try{if(!GROW||!G.scene||!G.scene.d)return null;var d=G.scene.d;
   if(d.win||d.ev||d.dream||d.shop||d.nohelp||d.school||d.camp78||(d.inter&&d.inter.length)||(typeof OUT!=='undefined'&&OUT.lvis===0))return null;   /* 会話のあとに演出(inter)がある場面は、最後の一言から間があくので出さない(羽田のゲートの木の飛行機など) */
+  /* 2026-12-25(キング「重なるのはくどい」): 場面のあとにスタッフの褒め言葉(都市で1回。trip.js の up212)が出る場面では、ルルの応援を出さない(記録も動かさない) */
+  if(!window.__CHK&&window.TRIP&&TRIP.up212Want&&TRIP.up212Want(G.scene)){G.scene.u212q=1;return null}
   var g=grSv(),st=grStage(),today=grDay(),txt=null;
   if(GR_AWAY===null){GR_AWAY=0;if(g.d){var a=new Date(g.d+'T00:00:00'),b=new Date(today+'T00:00:00');if((b-a)/864e5>=GROW.awayDays)GR_AWAY=1}}
   g.d=today;

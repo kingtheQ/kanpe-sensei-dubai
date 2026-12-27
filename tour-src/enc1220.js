@@ -32,8 +32,8 @@ var ENC=(function(){
  function cityKey(){try{return (typeof encKey==='function'&&encKey())||here()||'pg'}catch(e){return 'pg'}}
  function visited(){var o={};try{var s=TRIP.state();(s.legs||[]).forEach(function(l){if(l&&l.l&&l.to)o[l.to]=1})}catch(e){}return o}
  /* ---------- 知らない人の国(いまの国・もう行った国の人は出ない。すぐ前と同じ国は避ける) ---------- */
- function natList(){var h=here(),v=visited();return D.nat.filter(function(n){return !(n.nv&&(n.nv===h||v[n.nv]))})}
- function natPick(){var c=natList(),c2=c.filter(function(n){return n.k!==mem.ln});return rnd(c2.length?c2:c)}
+ function natList(h0){var h=h0||here(),v=visited();return D.nat.filter(function(n){return !(n.nv&&(n.nv===h||v[n.nv]))})}
+ function natPick(h0){var c=natList(h0),c2=c.filter(function(n){return n.k!==mem.ln});return rnd(c2.length?c2:c)}
  function artPick(g){var h=here(),a=(D.art[g]||[]).filter(function(x){return x.city!==h});return rnd(a.length?a:D.art[g])}
  /* 新しい旅(区間の数が前より減った)なら、この旅で出た話題・友達の台詞の記録を空にする */
  function legsN(){try{return ((TRIP.state()||{}).legs||[]).length|0}catch(e){return 0}}
@@ -43,8 +43,23 @@ var ENC=(function(){
     夜の絵では、昼の日ざしが前提の話題(自撮りがまぶしい・サングラス・雲・雨と傘・今夜の夕日)を出さない。表は enc1224_data.py */
  function placeOf(v){var o={t:'in',n:0,bg:''};try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null}),c=a&&ART[a],bg=(c&&c.bg)||'';o.bg=bg;var P=D.pl||{},t=(P.pl||{})[bg];
    if(!t)(P.re||[]).some(function(r){if(new RegExp(r[0]).test(bg)){t=r[1];return true}return false});o.t=t||'in';o.n=(P.nt||[]).indexOf(bg)>=0?1:0}catch(e){}return o}
- function fits(t,pc){if(!pc)return true;if(t.at&&t.at.indexOf(pc.t)<0)return false;if(t.day&&pc.n)return false;return true}
- function topicPick(pc){var ok=D.tp.filter(function(t){return fits(t,pc)});if(!ok.length)ok=D.tp;
+ /* 2026-12-27(キング実機「郵便局で果物の話」): 話題ごとに、出てよい場所の種類(z/nz)・絵に見えていないといけない物(all/any)・見えていたらおかしい物(no)・都市(ct/nc)・話す人の国(nn)と絵(wk)。
+    表は enc1227_data.py(背景を1枚ずつ見て付けた札 D.z)。表に無い絵では、場所や見える物を問わない話題だけ。絵が分からないとき(bg なし)は大きな3つの分け方だけ */
+ function fine(t,pc){var c=t.c;if(!c)return true;
+  if((c.ct&&pc.city&&c.ct.indexOf(pc.city)<0)||(c.nc&&c.nc.indexOf(pc.city)>=0))return false;
+  if((c.nn&&c.nn.indexOf(pc.nat)>=0)||(c.wk&&pc.wk&&c.wk.indexOf(pc.wk)<0))return false;
+  if(!pc.bg)return true;
+  var s=(D.z||{})[pc.bg];if(!s)return !(c.z||c.nz||c.all||c.any||c.no);
+  var a=s.split(':'),z=a[0],g=a[1]||'';function has(x){return g.indexOf(x)>=0}
+  if((c.z&&c.z.indexOf(z)<0)||(c.nz&&c.nz.indexOf(z)>=0))return false;
+  if(c.all&&!c.all.split('').every(has))return false;if(c.any&&!c.any.split('').some(has))return false;if(c.no&&c.no.split('').some(has))return false;
+  return true}
+ /* いまの都市。旅の外(都市のページだけで遊ぶとき)は、背景の絵の名前の頭から決める(寒い都市だけの話題などが、旅の外でも合うように) */
+ function cityOf(bg){var h=here();if(h)return h;var k=String(bg||'').split('-')[0];return (D.bc||{})[k]||''}
+ /* 客室・タクシーの中・ゴンドラ・個室には、知らない人は入ってこない */
+ function priv(bg){return /^private:/.test((D.z||{})[bg]||'')}
+ function fits(t,pc){if(!pc)return true;if(t.at&&t.at.indexOf(pc.t)<0)return false;if(t.day&&pc.n)return false;return fine(t,pc)}
+ function topicPick(pc){var ok=D.tp.filter(function(t){return fits(t,pc)});if(!ok.length)ok=D.tp.filter(function(t){var c=t.c||{};return !(c.z||c.nz||c.all||c.any||c.no||c.ct||c.nc||c.nn||c.wk)&&(t.at||[]).length===3});if(!ok.length)ok=D.tp;
   var r=ok.filter(function(t){return mem.ut.indexOf(t.k)<0});
   if(!r.length){mem.ut=mem.ut.slice(-8);r=ok.filter(function(t){return mem.ut.indexOf(t.k)<0})}
   if(!r.length)r=ok;
@@ -54,9 +69,9 @@ var ENC=(function(){
   var KD={};D.tp.forEach(function(t){KD[t.k]=t.kind});var cnt={};mem.ut.forEach(function(k){var kd=KD[k];if(kd)cnt[kd]=(cnt[kd]||0)+1});
   var lo=Infinity;r2.forEach(function(t){lo=Math.min(lo,cnt[t.kind]||0)});
   return rnd(r2.filter(function(t){return (cnt[t.kind]||0)===lo}))}
- /* 言い回し(声かけ・締めなど): 最近使った番号を避ける(表の数の半分まで覚える) */
- function phr(k,a){var used=mem.ro[k]||[],keep=Math.max(1,Math.min(12,Math.floor(a.length/2))),c=[];for(var i=0;i<a.length;i++)if(used.indexOf(i)<0)c.push(i);
-  var i2=c.length?rnd(c):Math.floor(Math.random()*a.length);used=used.concat([i2]).slice(-keep);mem.ro[k]=used;return a[i2]}
+ /* 言い回し(声かけ・締めなど): 最近使った番号を避ける(表の数の半分まで覚える)。may(i)=使ってよい番号か */
+ function phr(k,a,may){var used=mem.ro[k]||[],keep=Math.max(1,Math.min(12,Math.floor(a.length/2))),c=[],m=[];for(var i=0;i<a.length;i++)if(!may||may(i)){m.push(i);if(used.indexOf(i)<0)c.push(i)}
+  var i2=c.length?rnd(c):m.length?rnd(m):Math.floor(Math.random()*a.length);used=used.concat([i2]).slice(-keep);mem.ro[k]=used;return a[i2]}
  /* ---------- 友達(前の国で友達になった人。いまの国の友達・この国に来る約束の友達(host)は出さない。1つの国で1回まで) ---------- */
  function friendList(){
   try{if(!window.FR||!FR.S||!FR.D||!FR.D.f)return [];var h=here(),k=cityKey();if(mem.fr[k])return [];
@@ -70,7 +85,7 @@ var ENC=(function(){
    if(typeof WK1222!=='undefined'&&!WK1222.ok(c))return false;   /* 2026-12-22: 横から歩いて入る人(walkin1222.js)を立たせられる絵か */
    if(c.dep)return !!(c.dep.king&&c.dep.lulu&&!c.dep.ride);
    return c.king!=null&&c.lulu!=null}catch(e){return false}}
- function baseOf(dest){
+ function baseOf(dest,st){
   /* 行き先の場所 → いま2人が立っている場所 → いまの地図のほかの場所 → ほかの場所の順に、3人を立たせられる絵の場面を探す。
      英語スクール(先生の教室)は器にしない。▶で選ぶ場所(乗り場など)は、その中の場面を使う。
      見つからなければ null(出来事を起こさない。姿のない声だけの場面は作らない)。場面の音・カメラは、絵を借りた場所のもの */
@@ -79,6 +94,7 @@ var ENC=(function(){
   try{Object.keys(PBY).forEach(add)}catch(e){}
   for(var i=0;i<cand.length;i++){var p=cand[i];if(!p||!p.v||p.school)continue;
    for(var k=0;k<p.v.length;k++){var v=p.v[k];if(!DLG[v]||/^enc_/.test(v))continue;
+    if(st&&priv(placeOf(v).bg))continue;   /* st=知らない人(2026-12-27: 客室・車内・個室には入ってこない) */
     if(artOk(v))return {pl:p,v:v}}}
   return null}
  function plOf(B){var p=B.pl||{};return {id:p.id||'enc',snd:p.snd||p.id||'cafe',tip:[''],v:[],cam:p.cam||0}}
@@ -96,8 +112,8 @@ var ENC=(function(){
  function dl(who,sp,bg,lines){return {who:who,story:1,bg:bg,sp:sp,hero:'blue',lulu:'plain',nogold:1,inter:[],intro:'',lines:lines,words:[],conv:1,ev:1,auto:1,enc1220:1}}
  /* ---------- 知らない人 ---------- */
  function stranger(dest,force){
-  var B=baseOf(dest);if(!B)return false;
-  var N=force&&force.nat?D.nat.filter(function(n){return n.k===force.nat})[0]:natPick();if(!N)return false;
+  var B=baseOf(dest,1);if(!B)return false;
+  var N=force&&force.nat?D.nat.filter(function(n){return n.k===force.nat})[0]:natPick(cityOf(placeOf(B.v).bg));if(!N)return false;
   var V=rnd(N.v),g=V[1],sp='enc_'+N.k+'_'+g,A=artPick(g);
   var wk=(typeof WK1222!=='undefined')?WK1222.pick(g):null;if(wk)WK1222.preload(wk);   /* 2026-12-22: 横から歩いて入る人(声と同じ性別の絵) */
   tripChk();var nb=phr('nb',D.nb),op=phr('op',D.op);
@@ -106,7 +122,7 @@ var ENC=(function(){
   mem.ln=N.k;sv();
   var dS=dl('Traveler',sp,bg,L);if(wk)dS.wk1222={k:'walk',who:wk,alt:A.png,ahd:A.hd,aw:A.w};
   var pc=placeOf(B.v);if(force&&force.pl){pc.t=force.pl;pc.n=force.nt?1:0}   /* force.pl: 恒常テストが場所を決めて起こす */
-  return begin('enc_st',dS,B,{art:B.v,png:A.png,hd:A.hd,w:A.w,sp:sp,sw:90},dest,{kind:'st',nat:N.k,g:g,sp:sp,png:A.png,wk:wk||'',topic:force&&force.topic||'',pl:pc.t,nt:pc.n,bg:pc.bg})}
+  return begin('enc_st',dS,B,{art:B.v,png:A.png,hd:A.hd,w:A.w,sp:sp,sw:90},dest,{kind:'st',nat:N.k,g:g,sp:sp,png:A.png,wk:wk||'',topic:force&&force.topic||'',pl:pc.t,nt:pc.n,bg:pc.bg,fb:force&&force.pl?'':pc.bg})}   /* fb=話題をしぼる背景(場所を決めて起こすテストでは空) */
  /* 「英語できる?」の答え・話題の答えを選んだとき(evPick の前に呼ぶ): このあとの番を組み立てる */
  function branch(S,T,o){
   if(!S||!S.d||!S.d.enc1220||!CUR)return;
@@ -115,13 +131,15 @@ var ENC=(function(){
   if(S.vid==='enc_st'&&!T.lv2&&T.opts&&T.opts.some(function(x){return x.k==='no'})){
    T.lv2=1;S.turns.length=i+1;CUR.level=o.k;
    if(o.k==='no')return;   /* 話せない: 相手は「わかった」と言って、何も聞いてこない(o.rep だけ言って終わる) */
-   var tp=CUR.info.topic?D.tp.filter(function(x){return x.k===CUR.info.topic})[0]:null;tp=tp||topicPick({t:CUR.info.pl||'in',n:CUR.info.nt||0});CUR.topic=tp.k;
+   var tp=CUR.info.topic?D.tp.filter(function(x){return x.k===CUR.info.topic})[0]:null;tp=tp||topicPick({t:CUR.info.pl||'in',n:CUR.info.nt||0,bg:CUR.info.fb,city:cityOf(CUR.info.bg),nat:CUR.info.nat,wk:CUR.info.wk});CUR.topic=tp.k;
    mem.lt.push(tp.k);mem.lt=mem.lt.slice(-8);if(mem.ut.indexOf(tp.k)<0)mem.ut.push(tp.k);mem.lk=tp.kind;sv();
    var N=D.nat.filter(function(n){return n.k===CUR.info.nat})[0],q=o.k==='lit'?tp.lit:tp.can;
-   if(o.k==='can'&&N&&N.fr&&tp.kind!=='shady'&&Math.random()<.6)q=phr('in',D.intro).replace('%s',N.fr)+' '+q;   /* 普通の長めの文: ときどき自己紹介から */
+   var tc=tp.c||{};
+   if(o.k==='can'&&N&&N.fr&&tp.kind!=='shady'&&!tc.ni&&Math.random()<.6)q=phr('in',D.intro).replace('%s',N.fr)+' '+q;   /* 普通の長めの文: ときどき自己紹介から */
    var os=shuf(tp.o).map(function(a,j){return opt('a'+j,a.y,a.rep,a.end?{end:1}:null)});
    S.turns.push(mk({npc:q,opts:os,tp2:1}));
-   if(tp.kind!=='shady'){var c=phr('cl',D.close);sv();S.turns.push(mk({npc:c[0],cue:star(c[1])}))}
+   if(tp.kind!=='shady'){var zn=String((D.z||{})[CUR.info.fb]||'').split(':')[0],stay=tc.go||zn==='cabin'||zn==='ride';
+    var c=phr('cl',D.close,function(i){var q=(D.ck||[])[i]||'a';return q==='a'||(q==='t'&&tp.kind==='ask')||(q==='g'&&!stay)});sv();S.turns.push(mk({npc:c[0],cue:star(c[1])}))}
    return}
   if(T.tp2&&o.end){S.turns.length=i+1}}   /* 怪しい人から逃げる・断る: 締めなしで終わる */
  /* ---------- 友達とばったり ---------- */
@@ -164,4 +182,4 @@ var ENC=(function(){
   if(typeof showMap==='function'){var sm0=showMap;showMap=function(){try{if(G.evCont&&G.evCont.enc1220){G.evCont=null;CUR=null}}catch(e){}return sm0.apply(this,arguments)}}
   if(typeof evPick==='function'){var ep0=evPick;evPick=function(T,o){try{if(G.phase==='opts')branch(G.scene,T,o)}catch(e){}return ep0.apply(this,arguments)}}}
  return {init:init,meet:meet,stranger:stranger,friend:friend,branch:branch,baseOf:baseOf,artOk:artOk,star:star,natList:natList,friendList:friendList,
-  cur:function(){return CUR},msg:function(){return MSG},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem=M0();sv()},reunion:reunion,topicPick:topicPick,placeOf:placeOf,fits:fits,tripChk:tripChk,_D:function(){return D}}})();
+  cur:function(){return CUR},msg:function(){return MSG},state:function(){return JSON.parse(JSON.stringify(mem))},reset:function(){mem=M0();sv()},reunion:reunion,topicPick:topicPick,placeOf:placeOf,fits:fits,priv:priv,cityOf:cityOf,tripChk:tripChk,_D:function(){return D}}})();

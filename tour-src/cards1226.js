@@ -13,10 +13,13 @@
    ・マイクは開いたまま: 聞き取りは数秒で自分から止まるので、止まったら すぐ開き直す。先生の声・紙の音・光る音が鳴っているあいだは必ず閉じ、鳴り終わってから開く(スピーカーの音を本人の声として聞かない)。
      めくったら前のカードの聞き取りは捨てる。画面が裏にあるあいだと、1分さわらず何も聞こえないときは休む(さわると また開く)。
    ・マイクを使えないとき(「こえを ださない モード」・許可なし・音声認識なし): タップ1回目=先生の声のあとに英単語、2回目=声のあとにマル秘も(案。キングの判定待ち)。
-   ・紙の音は、この中で計算して作る(外の音源なし)。 */
+   キング 2026-12-27 19:02(判定3・実機): 「めくる音はふわっとでいい」「最初、どこを触っていいか分からない」「スワイプして、そのカードが出た瞬間に発音してほしい」「タップでもう1回聞ける形は残す」
+   ・カードが出た瞬間(開いた1枚目も、めくった時も)に、その語を自動で言う。となりのカードの声は先に作ってあるので待たない。続けてめくったら、前の声は止めて新しい語だけ。
+   ・最初の案内は、指の絵の動きと短い1行だけ(下の guide)。
+   ・めくる音は、この中で計算して作る(外の音源なし)。 */
 var PCARD=(function(){
  var D=/*PCARDDATA*/null;
- var LKEY='kanpe-les1223-v1',OV=null,L=[],cur=0,flt='',rec=null,glow={},ui={},tok=0,rafS=0,said=-1;
+ var LKEY='kanpe-les1223-v1',OV=null,L=[],cur=0,flt='',rec=null,glow={},ui={},tok=0,rafS=0;
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
  function base(){try{return ARTBASE}catch(e){return '../assets/art/'}}
  /* ---------- 集めたカード(読むだけ) ---------- */
@@ -29,23 +32,21 @@ var PCARD=(function(){
  /* ---------- 声 ---------- */
  function teacher(){try{var t=typeof window.TEACHER_NOW==='function'?window.TEACHER_NOW():null;if(t&&t.sp)return {sp:t.sp,pitch:1}}catch(e){}return {sp:'lulu',pitch:1.35}}
  function warm(i){var x=L[i];if(!x)return;try{var T=teacher(),p=AZV.prep(x.w,.95,T.pitch,T.sp);if(p)AZV.get(p.vo,x.w,p.rate).catch(function(){})}catch(e){}}
- function hush(){tok++;said=-1;busy=0;try{stopSay()}catch(e){}[].forEach.call(OV?OV.querySelectorAll('.pc.on'):[],function(e){e.classList.remove('on')})}
- function speak(i,done){var x=L[i];if(!x)return;hush();drop();busy=1;said=i;var my=tok,T=teacher(),c=ui.cards[i];c.classList.add('on');
-  say(x.w,.95,T.pitch,function(){if(my!==tok)return;busy=0;c.classList.remove('on');if(done)done();arm(350)},T.sp)}   /* 声の余韻が消えてからマイクを開く */
- /* ---------- 紙がめくれる音(計算で作る) ----------
-    指でつまんで離れる「ペ」(短いこすれ)→ 空気を切る「ラ」→ 重なる「ッ」(低く小さい)。高いシャカシャカした音にしないよう、上は 3.2kHz あたりで丸める */
- var PAC=null,PB=[],pk=0;
- function paperWave(R,k){var n=Math.round(R*.25),a=new Float32Array(n),i,s=7919*(k+1),l1=0,l2=0,h=0,g=0,mx=0;
+ function hush(){tok++;busy=0;try{stopSay()}catch(e){}[].forEach.call(OV?OV.querySelectorAll('.pc.on'):[],function(e){e.classList.remove('on')})}
+ function speak(i,done){var x=L[i];if(!x)return;hush();drop();busy=1;var my=tok,T=teacher(),c=ui.cards[i];c.classList.add('on');
+  say(x.w,.95,T.pitch,function(){if(my!==tok)return;busy=0;c.classList.remove('on');if(done)done();arm(350);guideSoon(200)},T.sp)}   /* 声の余韻が消えてからマイクを開く */
+ /* ---------- めくる音(計算で作る) ----------
+    キング 2026-12-27「めくる音はふわっとでいい」: 紙が空気をはらむ、やわらかい「ふわっ」。はじける音・こすれる音は入れない。先生の声と重なるので、小さく、低めに */
+ var PAC=null,PB=[],pk=0,PLEN=.32;
+ function paperWave(R,k){var n=Math.round(R*PLEN),a=new Float32Array(n),i,s=7919*(k+1),l1=0,l2=0,h=0,mx=0;
   function rnd(){s=(s*1103515245+12345)%2147483648;return s/1073741824-1}
-  function bump(t,c,w){var z=(t-c)/w;return Math.exp(-z*z)}
-  for(i=0;i<n;i++){var t=i/R,x=rnd();if(i%Math.round(R*.0016)===0)g=.45+.55*Math.abs(rnd());   /* ざらつき */
-   var fc=1500+1500*bump(t,.085,.06)+200*k,c=1-Math.exp(-6.2832*fc/R);l1+=c*(x-l1);l2+=c*(l1-l2);h+=(1-Math.exp(-6.2832*380/R))*(l2-h);
-   var e=.75*bump(t,.018,.009)+1*bump(t,.085+.006*k,.034)+.5*bump(t,.168,.013);
-   a[i]=(l2-h)*g*e*4+Math.sin(6.2832*(150-20*k)*t)*.16*bump(t,.172,.014);if(Math.abs(a[i])>mx)mx=Math.abs(a[i])}
-  for(i=0;i<n;i++)a[i]*=.5/mx*Math.min(1,(n-i)/(R*.01));return a}
+  for(i=0;i<n;i++){var t=i/n,p=.34+.03*k,e=t<p?Math.sin(1.5708*t/p):Math.cos(1.5708*(t-p)/(1-p));e*=e;   /* ふくらんで、すっと消える */
+   var c=1-Math.exp(-6.2832*(420+780*e+60*k)/R);l1+=c*(rnd()-l1);l2+=c*(l1-l2);h+=(1-Math.exp(-6.2832*180/R))*(l2-h);
+   a[i]=(l2-h)*e;if(Math.abs(a[i])>mx)mx=Math.abs(a[i])}
+  for(i=0;i<n;i++)a[i]*=.5/mx;return a}
  function sndOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
  function paperReady(){try{if(!PAC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;PAC=new C();[0,1,2].forEach(function(k){var w=paperWave(PAC.sampleRate,k),b=PAC.createBuffer(1,w.length,PAC.sampleRate);b.getChannelData(0).set(w);PB.push(b)})}if(PAC.state==='suspended')PAC.resume()}catch(e){PAC=null}}
- function paper(){if(!PAC||!PB.length||!sndOn())return;try{var s=PAC.createBufferSource(),g=PAC.createGain();s.buffer=PB[pk=(pk+1)%PB.length];g.gain.value=.7;s.connect(g);g.connect(PAC.destination);s.start()}catch(e){}}
+ function paper(){if(!PAC||!PB.length||!sndOn())return;try{var s=PAC.createBufferSource(),g=PAC.createGain();s.buffer=PB[pk=(pk+1)%PB.length];g.gain.value=.4;s.connect(g);g.connect(PAC.destination);s.start()}catch(e){}}
  /* ---------- マイク(開いたまま) ---------- */
  var busy=0,dying=null,dyT=0,tA=0,tS=0,act=0,deny=false,rest=0,nerr=0,mic0=null,IDLE=60000;
  function canMic(){try{return !!SR&&!PREF.silent&&!deny}catch(e){return false}}
@@ -63,7 +64,7 @@ var PCARD=(function(){
  function touch(){act=Date.now();nerr=0;if(rest===1)rest=0}
  function wake(){touch();if(!rec&&!busy)arm(60)}
  function sleep(k){rest=k;drop();mic('')}
- function state(i,st){var c=ui.cards[i];if(!c)return;c.classList.remove('ok','ng','see');if(st)c.classList.add(st);if(i===cur)tip(st==='ng'?L[i].tip:'')}
+ function state(i,st){var c=ui.cards[i];if(!c)return;if(st)unguide();c.classList.remove('ok','ng','see');if(st)c.classList.add(st);if(i===cur)tip(st==='ng'?L[i].tip:'')}
  function win(i){var c=ui.cards[i];drop();hush();glow[L[i].c+':'+L[i].w]=1;c.classList.remove('win');void c.offsetWidth;c.classList.add('gold','win');state(i,'ok');
   try{Snd.jingle('pass')}catch(e){}arm(800)}   /* 光る音が鳴り終わってから、また開く */
  function miss(i){drop();state(i,'ng');busy=1;var my=tok;setTimeout(function(){if(OV&&my===tok&&cur===i)speak(i)},450)}   /* 英単語とマル秘を出して、先生がもう一度言う。ブザーも点数も出さない */
@@ -85,12 +86,28 @@ var PCARD=(function(){
   try{if(ui.mic.className==='mt')mic('prep');r.start();setTimeout(function(){if(rec===r&&!ui.mic.classList.contains('down'))mic('live')},1500)}
   catch(e){rec=null;if(++nerr<8)arm(350);else noMic()}}
  function noMic(){rec=null;deny=true;mute()}
- function mute(){if(!OV||!ui.ft)return;ui.ft.classList.add('nomic');ui.mic.hidden=true;try{MICFAB.tick()}catch(e){}if(!ui.nt.textContent)note('カードをタップすると、声のあとに つづりが出るよ')}
+ function mute(){if(!OV||!ui.ft)return;ui.ft.classList.add('nomic');ui.mic.hidden=true;try{MICFAB.tick()}catch(e){}if(!ui.nt.textContent)note('タップで もう1回。つづりも出るよ')}
  function vis(){if(document.hidden)drop();else wake()}
- function tapCard(i){if(i!==cur)go(i,true);
-  touch();if(canMic()&&rest!==2){speak(i);return}
+ function tapCard(i){if(i!==cur){go(i,true);return}   /* となりのカードをタップ: めくるだけ(めくれた瞬間に声が鳴る) */
+  tapped=true;unguide();touch();if(canMic()&&rest!==2){speak(i);return}
   var c=ui.cards[i],st=c.classList.contains('see')||c.classList.contains('ng')?'ng':'see';note('');speak(i,function(){if(cur===i)state(i,st)})}
+ /* ---------- 最初の案内(キング 2026-12-27「どこを触っていいか分からない」) ----------
+    gd 0=まだ一度もめくっていない → 指の絵が横へ動き、カードも少し引っぱられる「よこに めくってね」。1=めくれた → 声のあとに1度だけ「タップで もう1回」。2=もう出さない。
+    さわったら消える。まためくらずに止まっていたら、もう一度出る。保存はしない(ゲームを開き直すと、また1回だけ出る) */
+ var gd=0,tapped=false,gT=0,gE=0,gA=[],gN=false;
+ function still(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}}
+ function guideSoon(ms){clearTimeout(gT);if(!OV||!ui.hand||gd===2)return;gT=setTimeout(function(){
+  if(!OV||busy||ui.hand.className!=='hand')return;var c=ui.cards[cur];if(!c||/\b(ok|ng|see)\b/.test(c.className))return;
+  if(gd===0&&L.length>1)guide(1);else if(!tapped){gd=2;guide(2)}else if(gd===1)gd=2},ms)}
+ function guide(k){var r=ui.cards[cur].getBoundingClientRect(),h=ui.hand;h.style.left=Math.round(r.left+r.width*(k===1?.62:.5))+'px';h.style.top=Math.round(r.bottom-86)+'px';h.className='hand '+(k===1?'sw':'tp');
+  note(k===1?'よこに めくってね':'タップで もう1回');gN=true;
+  if(k===1&&!still())gA=[cur-1,cur,cur+1].map(function(i){var c=ui.cards[i],a=c&&c.parentNode.animate?c.parentNode.animate([{transform:'none'},{transform:'none',offset:.2,easing:'ease-in-out'},{transform:'translateX(-44px)',offset:.52},{transform:'translateX(-44px)',offset:.6,easing:'ease-in-out'},{transform:'none',offset:.85},{transform:'none'}],{duration:2200,iterations:Infinity}):null;return a&&{e:c.parentNode,a:a}}).filter(Boolean);
+  if(k===2)gE=setTimeout(unguide,3600)}
+ function unguide(){clearTimeout(gT);clearTimeout(gE);if(!ui.hand)return;ui.hand.className='hand';
+  gA.splice(0).forEach(function(o){var m=getComputedStyle(o.e).transform;o.a.cancel();if(m&&m!=='none')o.e.animate([{transform:m},{transform:'none'}],{duration:140,easing:'ease-out'})});   /* さわった所から、すっと戻す */
+  if(gN){gN=false;note('');if(OV&&!canMic())mute()}}
  /* ---------- 画面 ---------- */
+ var HAND='<svg viewBox="0 0 12 14" width="48" height="56" shape-rendering="crispEdges"><path fill="#10131f" d="M3 0h2v1h-2zM2 1h1v1h-1zM5 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM5 4h3v1h-3zM2 5h1v1h-1zM5 5h1v1h-1zM8 5h2v1h-2zM2 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM0 7h3v1h-3zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM11 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h1v1h-1zM1 11h1v1h-1zM10 11h1v1h-1zM2 12h1v1h-1zM10 12h1v1h-1zM2 13h9v1h-9z"/><path fill="#fff" d="M3 1h2v1h-2zM3 2h2v1h-2zM3 3h2v1h-2zM3 4h2v1h-2zM3 5h2v1h-2zM6 5h2v1h-2zM3 6h2v1h-2zM6 6h2v1h-2zM9 6h1v1h-1zM3 7h8v1h-8zM1 8h1v1h-1zM3 8h8v1h-8zM1 9h10v1h-10zM2 10h9v1h-9zM2 11h8v1h-8zM3 12h7v1h-7z"/></svg>';   /* 指の絵(この中で描いたドット絵) */
  var CSS='#pcard{position:fixed;inset:0;z-index:10070;background:#1d2a4d;color:#fffaf0;display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:"M PLUS Rounded 1c",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overflow:hidden}'
  +'#pcard .hb{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 6px}#pcard .hb b{font-size:18px}#pcard .hb i{font-style:normal;font-weight:800;font-size:18px;color:#ffe600}'
  +'#pcard .hb button,#pcard .ct button{font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}'
@@ -109,11 +126,13 @@ var PCARD=(function(){
  +'#pcard .sp{position:absolute;left:50%;top:42%;width:12px;height:12px;margin:-6px;background:#ffc400;opacity:0;pointer-events:none}#pcard .pc.win .sp{animation:pcsp .9s steps(9) both}@keyframes pcsp{0%{opacity:1;transform:translate(0,0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(90deg)}}'
  +'#pcard .ft{position:relative;flex:none;height:116px;box-sizing:border-box;padding:12px 84px 12px 14px;background:#f4f1e8;color:#10131f;border-top:4px solid #10131f;display:flex;align-items:center}#pcard .ft.nomic{padding-right:14px}'
  +'#pcard .tip{width:100%;font-weight:700;font-size:17px;line-height:1.5;word-break:auto-phrase;text-wrap:pretty}#pcard .tip[hidden],#pcard .nt:empty{display:none}#pcard .tip em{display:inline-block;margin-right:8px;padding:0 8px;font-style:normal;font-size:13px;line-height:20px;color:#fffaf0;background:#1d2a4d;border-radius:4px;vertical-align:1px}'
- +'#pcard .nt{width:100%;font-weight:800;font-size:15px;color:#6b6552;word-break:auto-phrase}'
+ +'#pcard .nt{width:100%;font-weight:800;font-size:17px;color:#1d2a4d;word-break:auto-phrase}'
  +'#pcard .mt{position:absolute;right:8px;bottom:10px;width:64px;height:64px;padding:0;border:0;background:none;opacity:0}#pcard .mt[hidden]{display:none}body.pcon #micFab{z-index:10075}'
+ +'#pcard .hand{position:absolute;display:none;pointer-events:none;width:48px;height:56px;margin-left:-15px;filter:drop-shadow(0 3px 0 rgba(16,19,31,.25))}#pcard .hand svg{display:block}#pcard .hand.sw{display:block;animation:pcsw 2.2s infinite}#pcard .hand.tp{display:block;animation:pctp 1.2s infinite}'
+ +'@keyframes pcsw{0%{opacity:0;transform:none}12%{opacity:1}20%{opacity:1;transform:scale(.92);animation-timing-function:ease-in-out}52%{opacity:1;transform:translateX(-110px) scale(.92)}62%{opacity:0;transform:translateX(-110px)}100%{opacity:0;transform:none}}@keyframes pctp{0%,100%{transform:none}35%{transform:translateY(-6px)}55%{transform:translateY(3px) scale(.9)}75%{transform:none}}'
  +'#pcard .no{margin:auto;padding:0 28px;font-size:18px;font-weight:800;line-height:1.7;text-align:center;word-break:auto-phrase;text-wrap:balance}'
  +'@media (max-height:700px){#pcard .ft{height:104px;padding-top:8px;padding-bottom:8px}#pcard .tip{font-size:16px;line-height:1.45}}'
- +'@media (prefers-reduced-motion:reduce){#pcard .pc.win,#pcard .pc.win .sp,#pcard .pc .w{animation:none!important}}';
+ +'@media (prefers-reduced-motion:reduce){#pcard .pc.win,#pcard .pc.win .sp,#pcard .pc .w,#pcard .hand{animation:none!important}}';
  function marked(cls,t,m,pre,suf){var e=el('div',cls),i=m?t.indexOf(m):-1;if(pre)e.appendChild(document.createTextNode(pre));
   if(i<0)e.appendChild(document.createTextNode(t));else{e.appendChild(document.createTextNode(t.slice(0,i)));e.appendChild(el('u','',m));e.appendChild(document.createTextNode(t.slice(i+m.length)))}
   if(suf)e.appendChild(document.createTextNode(suf));return e}
@@ -128,9 +147,9 @@ var PCARD=(function(){
  /* 絵は見えている所の前後だけ読む(359枚あっても重くしない) */
  function near(i){for(var k=i-2;k<=i+3;k++){var c=ui.cards[k];if(c&&!c.__im.src)c.__im.src=base()+L[k].f}}
  /* となりのカードは少し小さく。指の動きにそのままついてくる */
- function tilt(){rafS=0;if(!OV||!L.length)return;var x=ui.tr.scrollLeft/ui.step,i=Math.max(0,Math.min(L.length-1,Math.round(x))),k;
+ function tilt(){rafS=0;if(!OV||!L.length)return;var x=ui.tr.scrollLeft/ui.step,i=Math.abs(x-cur)<.55?cur:Math.max(0,Math.min(L.length-1,Math.round(x))),k;   /* .55: まん中で指を止めたとき、2枚の声が行ったり来たりしないように */
   for(k=i-2;k<=i+2;k++){var c=ui.cards[k];if(c)c.style.transform='scale('+(1-Math.min(1,Math.abs(k-x))*.05).toFixed(3)+')'}
-  if(i!==cur){var p=cur;cur=i;drop();touch();if(said!==i)hush();paper();state(p,'');state(i,'');note('');if(!canMic())mute();near(i);pos();warm(i);warm(i+1);warm(i-1);if(!busy)arm(420)}}   /* めくった: 前の聞き取りを捨てて紙の音。鳴り終わってからマイクを開く */
+  if(i!==cur){var p=cur;cur=i;touch();if(gd===0)gd=1;unguide();state(p,'');state(i,'');note('');if(!canMic())mute();near(i);pos();paper();speak(i);warm(i+1);warm(i-1)}}   /* めくった: カードが入れかわった瞬間に、そのカードの声(キング 2026-12-27)。前の声と聞き取りは speak が止める。言い終わったらマイクを開く */
  function tip(t){ui.tp.hidden=!t;ui.tp.textContent='';if(t){note('');ui.tp.appendChild(el('em','','マル秘'));ui.tp.appendChild(document.createTextNode(t))}}
  function note(t){if(ui.nt)ui.nt.textContent=t||''}
  function pos(){ui.n.textContent=(cur+1)+' / '+L.length+'まい'}
@@ -147,24 +166,25 @@ var PCARD=(function(){
   cur=Math.max(0,Math.min(L.length-1,at||0));near(cur);size();pos();warm(cur);warm(cur+1);warm(cur-1);
   [].forEach.call(ui.ct.children,function(b){b.classList.toggle('sel',b.__c===flt)})}
  function key(e){if(!OV)return;if(e.key==='Escape'){close();return}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();go(cur+(e.key==='ArrowRight'?1:-1),true)}}
- function close(){if(!OV)return;drop();hush();clearTimeout(tA);clearTimeout(tS);document.removeEventListener('visibilitychange',vis);document.body.classList.remove('pcon');try{MICFAB.bind(mic0)}catch(e){}try{PKMAP.hold(false)}catch(e){}window.removeEventListener('resize',size);document.removeEventListener('keydown',key,true);try{OV.remove()}catch(e){}OV=null;L=[];ui={}}
+ function close(){if(!OV)return;drop();hush();unguide();clearTimeout(tA);clearTimeout(tS);document.removeEventListener('visibilitychange',vis);document.body.classList.remove('pcon');try{MICFAB.bind(mic0)}catch(e){}try{PKMAP.hold(false)}catch(e){}window.removeEventListener('resize',size);document.removeEventListener('keydown',key,true);try{OV.remove()}catch(e){}OV=null;L=[];ui={}}
  function open(){close();
   if(!document.getElementById('pcardCss')){var st=el('style');st.id='pcardCss';st.textContent=CSS;document.head.appendChild(st)}
   OV=el('div');OV.id='pcard';OV.setAttribute('role','dialog');OV.setAttribute('aria-label','集めたカード');OV.lang='ja';
   var h=el('div','hb');h.appendChild(el('b','','集めたカード'));ui.n=el('i','','');h.appendChild(ui.n);var x=el('button','','とじる');x.type='button';x.addEventListener('click',close);h.appendChild(x);OV.appendChild(h);
   var cs=cities();ui.ct=el('div','ct');ui.cards=[];ui.pads=[];
   if(!cs.length){OV.appendChild(el('div','no','カードは まだ ないよ。英会話カフェの先生が、見せてくれるよ。'));document.body.appendChild(OV);document.addEventListener('keydown',key,true);return OV}
-  if(cs.length>1)[''].concat(cs).forEach(function(c){var b=el('button','',(c?D.n[c]:'ぜんぶ')+' '+(c?got(c).length:count()));b.type='button';b.__c=c;b.setAttribute('data-c',c);b.addEventListener('click',function(){drop();hush();touch();list(c);fill(0);tip('');note('');if(canMic())arm(300);else mute()});ui.ct.appendChild(b)});
+  if(cs.length>1)[''].concat(cs).forEach(function(c){var b=el('button','',(c?D.n[c]:'ぜんぶ')+' '+(c?got(c).length:count()));b.type='button';b.__c=c;b.setAttribute('data-c',c);b.addEventListener('click',function(){drop();hush();touch();list(c);fill(0);tip('');note('');unguide();if(!canMic())mute();speak(0)});ui.ct.appendChild(b)});
   if(cs.length>1)OV.appendChild(ui.ct);
   ui.tr=el('div','tr');OV.appendChild(ui.tr);
   var f=ui.ft=el('div','ft');ui.tp=el('div','tip');ui.tp.hidden=true;ui.tp.setAttribute('aria-live','polite');f.appendChild(ui.tp);ui.nt=el('div','nt');f.appendChild(ui.nt);
-  ui.mic=el('button','mt');ui.mic.type='button';ui.mic.tabIndex=-1;ui.mic.setAttribute('aria-hidden','true');ui.mic.addEventListener('click',function(){if(!rest)sleep(2);else{rest=0;hush();wake()}});f.appendChild(ui.mic);OV.appendChild(f);   /* マイクの絵をタップ: 休む/また開く */
+  ui.mic=el('button','mt');ui.mic.type='button';ui.mic.tabIndex=-1;ui.mic.setAttribute('aria-hidden','true');ui.mic.addEventListener('click',function(){if(!rest)sleep(2);else{rest=0;hush();wake()}});f.appendChild(ui.mic);OV.appendChild(f);ui.hand=el('div','hand');ui.hand.setAttribute('aria-hidden','true');ui.hand.innerHTML=HAND;OV.appendChild(ui.hand);
+  ui.tr.addEventListener('pointerdown',function(){unguide();guideSoon(2600)},{passive:true});   /* マイクの絵をタップ: 休む/また開く */
   document.body.appendChild(OV);
   ui.tr.addEventListener('scroll',function(){if(!rafS)rafS=requestAnimationFrame(tilt)},{passive:true});
   list('');var hc=here(),at=0;L.some(function(y,i){if(y.c===hc){at=i;return true}return false});fill(at);
   window.addEventListener('resize',size);document.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
   document.body.classList.add('pcon');try{mic0=MICFAB.t||null;MICFAB.bind(ui.mic)}catch(e){}try{PKMAP.hold(true)}catch(e){}   /* 地図の音楽と環境音は、マイクに入らないように閉じるまで止める */
-  paperReady();act=Date.now();rest=0;deny=false;nerr=0;busy=0;dying=null;if(canMic()){mic('prep');arm(250)}else mute();
+  paperReady();act=Date.now();rest=0;deny=false;nerr=0;busy=0;dying=null;if(canMic())mic('prep');else mute();speak(cur);   /* 開いた1枚目も、出た瞬間に声 */
   try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size)}catch(e){}
   return OV}
  return {open:open,close:close,count:count,cities:cities,judge:judge,isOpen:function(){return !!OV},cur:function(){return cur},list:function(){return L},go:go,_D:function(){return D}};

@@ -2,9 +2,9 @@
 """タスク254(恒常テスト): アテネの新しい場面の人物 15体(キング制作の完成素材。2026-12-17)を、README-指示書.md の対応表どおりに使っている。
   使い方: python3 -I -B tour-src/tests/test_athens254.py   (先に python3 tour-src/build.py。playwright が要る)
   (1) 素材: 元絵15枚と対応表が tour-src/art/ath254-src/ にある。npc/n254h○○-*.png(14人+チェックアウト用1枚。ファイル名の○○は頭のpx)・athens-cat-v1.png(猫)は、prep_ath254.py で元絵から作り直した結果と同じ(描き直し・色の変更なし)。
-      白(クリーム)背景は透明(四隅が透明)・半透明の画素なし(ぼけた縁がない)・頭の高さは、その背景でのキングの頭×1.098(街 123px・遺跡の入口 123・アナフィオティカ 116・リカヴィトス 131・蚤の市/フレド/朝食 154)。窓口の向こうの人(clerk)は 118px
+      白(クリーム)背景は透明(四隅が透明)・半透明の画素なし(ぼけた縁がない)・頭の高さは、その背景でのキングの頭×1.098(街 123px・遺跡の入口 123・アナフィオティカ 116・リカヴィトス 131・蚤の市/フレド/朝食 154)。窓口の向こうの人(clerk)は、描くときにキングの頭の0.9〜1.1倍へ広げる(絵そのものは 118px)
   (2) 対応: 15場面の話者14人が、表の絵を使う登録になっている(声の性別表 speaker_gender.py も絵に合わせてある)
-  (3) 画面(ヘッドレス): 全15場面で、人物は拡大縮小なし(倍率1・平滑化オフ)・頭=キングの頭の1.0〜1.12倍(art.js の ARTFIT.r=1.098。窓口の向こうの人は 118px)・
+  (3) 画面(ヘッドレス): 全15場面で、人物は拡大縮小なし(倍率1・平滑化オフ)・頭=キングの頭の1.0〜1.12倍(art.js の ARTFIT.r=1.098。窓口の向こうの人は 0.9〜1.1倍)・
       足もとはキングの足もとの線より45〜75px奥(話し相手はふたりの斜め後ろ)・相手が画面の中にあり、ふたりに大きく重ならない。#sceneA は pixelated
   (4) 猫: ath_x_anafi_cat だけに出る。しっぽ・耳・呼吸で、描き方が時間で変わる(3種類以上)・人より小さい(高さが住人の70%以下)・平滑化オフ・倍率は帯ごとに1(伸ばすのは帯の伸びだけ)
   実機(スマホ)の見え方は確認できない(未確認)。"""
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     br.close()
 def parts(fr, prefix):
     return [(r, box(r)) for r in fr if r['n'].startswith(prefix) and box(r)]
-CLERK = {'a_mdesk', 'a_mcafe', 'a_olive', 'a_fish', 'a_checkout'}   # カウンターの向こうの係員(art.js の clerk。頭 118px・カウンターの縁で切る)
+CLERK = {'a_mdesk', 'a_mcafe', 'a_olive', 'a_fish', 'a_checkout'}   # カウンターの向こうの係員(art.js の clerk。絵の頭 118px・カウンターの縁で切る)
 for v, sp, key, g in TABLE:
     fr, css, extra = res[v]
     nm = 'n254h%d-%s.png' % (P.head_of(key), key)
@@ -116,7 +116,7 @@ for v, sp, key, g in TABLE:
     if FLAT:   # 2026-12-24 作り直しの絵(もとの背景=キング 238px に合わせた高さ)。全身がキングの 0.95 倍(到着の決まりと同じ下限)になる所までだけ、同じ縦横比で広げる
         fb = max(b[3] for r, b in npc) - min(b[1] for r, b in npc); kb0 = max(b[3] for r, b in kg) - min(b[1] for r, b in kg)
         chk('%s: 全身がキングの 0.94〜0.97 倍(人物 %dpx・キング %dpx)' % (v, fb, kb0), .94 <= fb / kb0 <= .97, fb / kb0)
-    else: chk('%s: 人物は拡大縮小なし(横の倍率1)' % v, all(abs(s - 1) < .002 for s in sxs), sxs)
+    elif sp not in CLERK: chk('%s: 人物は拡大縮小なし(横の倍率1)' % v, all(abs(s - 1) < .002 for s in sxs), sxs)   # 窓口の向こうの人は、2026-12-25 から頭をキングに合わせて大きくする(下で測る)
     feet = max(b[3] for r, b in npc)
     # キングの頭 = 後ろ姿(h=298×f)の高さ×(140.5/298)。上半身のゆれで伸びるぶんを除くため、足の側の帯(元の画像の下側)の倍率で測る
     kb = [(r, b) for r, b in kg if len(r['a']) == 4 or r['a'][1] > 0]
@@ -124,7 +124,7 @@ for v, sp, key, g in TABLE:
     kscale = kb[0][1][5]; khead = 140.5 * kscale * (kb[0][0]['nh'] / 298.0) if kb else None
     nhead = (RED.head(nm[:-4]) or P.head_of(key)) * (sxs[0] if sxs else 1)   # 作り直しの絵は、絵の実測の頭
     if sp in CLERK:
-        chk('%s: 窓口の向こうの人の頭=118px(カウンター越しの決めごと。絵の頭%dpx)' % (v, nhead), abs(nhead - 118) <= 1.5)
+        chk('%s: 窓口の向こうの人の頭=キングの頭の 0.9〜1.1 倍(2026-12-25 キング。人物の頭%dpx・キングの頭%.1fpx)' % (v, nhead, khead or 0), bool(khead) and .89 <= nhead / khead <= 1.11, nhead)
         continue
     ratio = nhead / khead if khead else None
     chk('%s: 頭の大きさ=キングの頭の1.0〜1.12倍(人物の頭%.1fpx・キングの頭%.1fpx・比%.3f)' % (v, nhead, khead or 0, ratio or 0), ratio is not None and (.9 if FLAT else .99 if v == 'ath_x_acro_ticket' else 1.0) <= ratio <= 1.12)   # ath_x_acro_ticket: 作り直しの絵の頭が実測 0.998 倍(1px未満の差)

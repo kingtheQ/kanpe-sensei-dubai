@@ -116,14 +116,14 @@ with sync_playwright() as pw:
         lab = press(q, c, r'^イベント$'); q.wait_for_timeout(1200)
         chk('C %s: 「イベント」を押すと、その場で fr_%s_event が始まる' % (c, c), scene(q) == 'fr_%s_event' % c, (lab, scene(q)))
         q.evaluate("()=>{document.querySelector('#exitBtn').click()}"); q.wait_for_timeout(300)
-        # あとの一言(チャットの続き)
+        # あとの一言(チャットの続き)。2026-12-26 キング「自分の文章も残す」から、前のやりとりの下に届く(いちばん下が新しい一言)
         lab = press(q, c, r'^困りごとのあとの一言'); q.wait_for_timeout(2400)
         t1 = q.evaluate("()=>[].map.call(document.querySelectorAll('.frm.f:not(.t)'),x=>x.textContent.replace('🔊',''))")
-        chk('C %s: 「困りごとのあとの一言」で、その友達の一言が届く' % c, chatopen(q) and t1 == [F.CHAT[c]['afterT']], t1)
+        chk('C %s: 「困りごとのあとの一言」で、その友達の一言が届く' % c, chatopen(q) and t1[-1:] == [F.CHAT[c]['afterT']], t1)
         q.evaluate("()=>document.querySelector('.frx').click()"); q.wait_for_timeout(200)
         lab = press(q, c, r'^イベントのあとの一言'); q.wait_for_timeout(2400)
         t2 = q.evaluate("()=>[].map.call(document.querySelectorAll('.frm.f:not(.t)'),x=>x.textContent.replace('🔊',''))")
-        chk('C %s: 「イベントのあとの一言」で、その友達の一言が届く' % c, chatopen(q) and t2 == [F.CHAT[c]['afterE']], t2)
+        chk('C %s: 「イベントのあとの一言」で、その友達の一言が届く' % c, chatopen(q) and t2[-1:] == [F.CHAT[c]['afterE']], t2)
         ctx.close()
     # ---------- D. 通常モードは今までどおり ----------
     for c, key, at in (('doh', 'calley', 'after'), ('rvn', 'rvil', 'after'), ('nbo', 'hsong', 'song')):

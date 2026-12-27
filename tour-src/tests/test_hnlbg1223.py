@@ -20,12 +20,13 @@ chk('1 背景21枚(2026-12-24 受け取り用を追加)は 1536×960・23場面�
 S = rd('tour-src/sea1223.js'); code = re.sub(r'/\*.*?\*/', '', S, flags=re.S)
 chk('2 海のゲーム: 画面に日本語を出さない・保存しない', not re.search(r'[぀-ヿ一-鿿]', code) and not re.search(r'localStorage|storeSave|TRIP|save\.seen\[?[^;]*=[^=]', code))
 chk('2b 海のゲームはホノルルのページだけ', 'var SEA1223=' in rd('tour/honolulu/index.html') and 'var SEA1223=' not in rd('tour/sydney/index.html'))
+BY1225 = {'hnl_x_pearl': 955}   # 2026-12-25 キング「ふたりを話し相手の近くへ」: 看板の文字を隠さないよう、石だたみの手前に立つ(art.js の ART1225AT)
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox']); pg = page(br, base, init=INIT + 'window.__SEA_MANUAL=1;')
     R = pg.evaluate("(vs)=>vs.map(function(v){var id=__T.artIdFor({vid:v,d:__T.DLG[v]}),c=__T.ART[id],D=c.dep;return {v:v,bg:c.bg,h:D.king.h,by:D.king.by,x:D.king.x,lx:D.lulu.x,lh:D.lulu.h,mot:(c.mot||[]).map(function(q){return q.k}),cl:D.clerk?D.clerk.clip-D.clerk.top:0}})", VIDS)
     chk('3 場面と背景の結び', all(r['bg'] == 'honolulu-%s-bit.png' % BG[r['v']] for r in R), [r['v'] for r in R if r['bg'] != 'honolulu-%s-bit.png' % BG[r['v']]])
-    chk('4 キングの高さ298px・足もと905・ルルが左', all(r['h'] == 298 and r['by'] == 905 and r['lx'] < r['x'] for r in R), [(r['v'], r['h'], r['by']) for r in R if r['h'] != 298 or r['by'] != 905])
+    chk('4 キングの高さ298px・足もと905・ルルが左', all(r['h'] == 298 and r['by'] == BY1225.get(r['v'], 905) and r['lx'] < r['x'] for r in R), [(r['v'], r['h'], r['by']) for r in R if r['h'] != 298 or r['by'] != BY1225.get(r['v'], 905)])
     chk('5 シャワーのキングは x=360', [r['x'] for r in R if r['v'] == 'hnl_x_shower'] == [360])
     ind = {'hnl_cafe1', 'hnl_malasada', 'hnl_poke', 'hnl_shop1', 'hnl_super_snorkel', 'hnl_super_breakfast', 'hnl_hotel_checkout', 'hnl_hotel1', 'hnl_x_apt_market', 'hnl_x_apt_plate'}
     chk('6 動き: 屋内はなし・外は1つ(車のある場面だけ、止まった車のエンジンの揺れ+1つ)・横切る車はない', all((r['mot'] == []) == (r['v'] in ind) and 'car' not in r['mot'] and len([k for k in r['mot'] if k != 'idle']) <= 1 for r in R), [(r['v'], r['mot']) for r in R if r['mot']])
