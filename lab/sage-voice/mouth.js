@@ -101,9 +101,11 @@ var MOUTH=(function(){
   else{crv([[cx-wd,cy],[cx-10,cy+.4],[cx,cy+1.6],[cx+10,cy+.4],[cx+wd,cy]]);ink(C.lipl,1.3)}}
  /* 時間の表 [[秒,ポーズ名],…] から、その時刻の形を出す(次の形へ mv 秒で動く) */
  function at(keys,t,mv){mv=mv||.16;var i=0;while(i+1<keys.length&&t>=keys[i+1][0])i++;var b=POSE[keys[i][1]],a=i?POSE[keys[i-1][1]]:b;return mix(a,b,ease((t-keys[i][0])/mv))}
- /* 音ひとつずつの時刻 [[ポーズ名,始まり,終わり],…] から、その時刻の形を出す。次の音の形へは、その音が始まる少し前から動き、始まる時には着いている。
-    前の音の半分より前には動きださない(over の間に、舌が there の th へ先まわりしないように) */
- function seq(K,t,hold){var i=0;while(i+1<K.length&&t>=K[i+1][1])i++;var a=POSE[K[i][0]],n=K[i+1];if(!n)return t>K[i][2]+.12&&!hold?mix(a,POSE.rest,ease((t-K[i][2]-.12)/.25)):a;
-  var lead=Math.min(.15,(n[1]-K[i][1])*.5);return t<n[1]-lead?a:mix(a,POSE[n[0]],ease((t-n[1]+lead)/lead))}
+ /* 音ひとつずつの時刻 [[ポーズ名,始まり,終わり],…] から、その時刻の形を出す。次の音の形へは、その音が始まる直前(長くても0.07秒前)に動き、始まる時には着いている。
+    (over の間に、舌が there の th へ先まわりしないように)。th だけは、音が終わるまで舌を歯の間に置いたままにして、次の音に入ってから引く */
+ function seq(K,t){var i=0;while(i+1<K.length&&t>=K[i+1][1])i++;var a=POSE[K[i][0]],b=K[i-1],n=K[i+1],d=Math.min(.1,(K[i][2]-K[i][1])*.5);
+  if(b&&b[0]==='th'&&t<K[i][1]+d)return mix(POSE.th,a,ease((t-K[i][1])/d));
+  if(!n)return t>K[i][2]+.12?mix(a,POSE.rest,ease((t-K[i][2]-.12)/.25)):a;
+  var lead=Math.min(.07,(n[1]-K[i][1])*.35);return K[i][0]==='th'||t<n[1]-lead?a:mix(a,POSE[n[0]],ease((t-n[1]+lead)/lead))}
  return {W:W,H:H,POSE:POSE,draw:draw,at:at,seq:seq,mix:mix}})();
 if(typeof module!=='undefined')module.exports=MOUTH;

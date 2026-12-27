@@ -53,8 +53,8 @@ def sync(p):   # お手本が鳴っている間、毎コマ「再生の時刻・
         if not e: continue
         k = K[e[0]]; f = (t - k[1]) / (k[2] - k[1])
         if k[0] == 'ð': tip.append(x)
-        elif f < .5: back.append((x, k[0], w))   # 音の前半: 舌の先が もう次へ動きだしていないか
-    chk(max(len(z[5]) for z in m) > 5, '図の下に、いまの音の名前が出る', ''); chk(len(m) > 300, 'コマが十分にある', len(m)); chk(bad == 0, '青い文字は、いつも声の時刻の音', bad); chk(tip and max(tip) < 36, 'th の間は、舌の先がずっと歯の間', tip and (min(tip), max(tip))); chk(back and min(back)[0] > 45, 'th のほかの音では、舌の先が歯より奥', back and sorted(back)[:4])
+        elif not (e[0] and K[e[0] - 1][0] == 'ð') and not (e[0] + 1 < len(K) and K[e[0] + 1][0] == 'ð' and K[e[0] + 1][1] - t < .045): back.append((x, k[0], w))   # th の直前0.045秒と、th の直後の音(舌を引く途中)のほかは、全部のコマ
+    chk(max(len(z[5]) for z in m) > 5, '図の下に、いまの音の名前が出る', ''); chk(len(m) > 300, 'コマが十分にある', len(m)); chk(bad == 0, '青い文字は、いつも声の時刻の音', bad); chk(tip and max(tip) < 36, 'th の間は、舌の先がずっと歯の間', tip and (min(tip), max(tip))); chk(back and min(back)[0] > 48, 'th のほかの音では、舌の先が歯より奥', back and sorted(back)[:4])
     ov = [x for w, t, i, x, l, c, sp in m if w == 'there1' and l in ('o', 'v', 'er')]; print('STAT over の間の舌の先(大きいほど奥。歯は39〜48)', len(ov), round(min(ov), 1), round(sorted(ov)[len(ov) // 2], 1), round(max(ov), 1), '/ th の間', round(min(tip), 1), round(max(tip), 1)); chk(not g.errs, 'エラー0', g.errs[:3]); b.close()
     b, g = boot(p); g.locator('#gow').tap(); until(g, 'say this word'); g.evaluate('__st.skip()'); say(g, 'there'); until(g, 'short line'); g.evaluate('__st.skip()')
     for l in ('t', 'o', 'v', 'er', 'th', 'e'): g.wait_for_function("l=>{const n=__st.now();return n.t>=0&&n.lit===l}", arg=l, timeout=20000, polling='raf'); g.wait_for_timeout(40); shot(g, 'x-' + l)
