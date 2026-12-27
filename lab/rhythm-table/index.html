@@ -85,10 +85,10 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
  <p class="note">消えるのは、このページのメモと、このページで引っかかった単語だけです。ゲームの記録はそのままです。</p>
 </section>
 
-<script src="rhythmtable.js"></script>
-<script src="groove-data.js"></script>
-<script src="cities/list.js"></script>
-<script src="groove.js"></script>
+<script src="rhythmtable.js?v=1227b"></script>
+<script src="groove-data.js?v=1227b"></script>
+<script src="cities/list.js?v=1227b"></script>
+<script src="groove.js?v=1227b"></script>
 <script>
 (function(){'use strict';
 var KEY='kanpe-lab-rtable-v1',MKEY='kanpe-lab-rtable-memo-v1',ART='../../tour/assets/art/',CLAP='../../tour/assets/snd/clap.mp3';
@@ -128,7 +128,7 @@ var CT={},now='';
 function city(c){now=c;[].forEach.call($('cities').children,function(b){b.setAttribute('aria-pressed',b.__c===c?'true':'false')});$('nairobi').hidden=c!=='nairobi';var h=$('songs');h.textContent='';
  var T=TOURS.filter(function(t){return t.id===c})[0];if(!T.songs)return;
  T.songs.forEach(function(q,i){var b=el('button','btn kind');b.type='button';b.disabled=!CT[c];b.setAttribute('data-kind',q[0]);b.appendChild(el('b','',(i+1)+'. '+q[1]));b.appendChild(el('span','',q[2]));b.onclick=function(){groove(q[0],CT[c][q[0]])};h.appendChild(b)});
- if(!CT[c])fetch('cities/'+c+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CT[c]=d;if(now===c)city(c)}).catch(function(){if(now===c)h.appendChild(el('p','note','読めませんでした。もう一度、都市を押してください。'))})}
+ if(!CT[c])fetch('cities/'+c+'.json?v=1227b').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CT[c]=d;if(now===c)city(c)}).catch(function(){if(now===c)h.appendChild(el('p','note','読めませんでした。もう一度、都市を押してください。'))})}
 TOURS.forEach(function(t){var b=el('button','btn sm',t.jp);b.type='button';b.__c=t.id;b.setAttribute('data-city',t.id);b.onclick=function(){city(t.id)};$('cities').appendChild(b)});city(TOURS[0].id);
 $('bX').onclick=home;
 

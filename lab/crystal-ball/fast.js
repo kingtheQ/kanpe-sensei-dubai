@@ -8,4 +8,4 @@ function shrink(b){let n=0;for(let i=b.indexOf(0xe8);i>=0;i=b.indexOf(0xe8,i+1))
 const parse=JSON.parse;let ok=false;
 JSON.parse=(...a)=>{const o=parse(...a);if(ok&&o&&o.flow_lm_state_manifest)o.flow_lm_state_manifest.forEach(e=>{if(e.shape.length===5&&e.shape[2]===1000)e.shape[2]=N});return o};
 const run=self.onmessage;
-self.onmessage=async e=>{const m=e.data;if(m&&m.type==='init'&&!ok&&!m.payload.slow)try{const x=await import(m.payload.ortBaseUrl+'ort.min.mjs'),S=(x.default||x).InferenceSession,mk=S.create.bind(S);S.create=(b,o)=>{if(b instanceof Uint8Array&&b.length>5e7&&!shrink(b))throw new Error('shape');return mk(b,o)};ok=true}catch(_){}return run.call(self,e)};
+self.onmessage=async e=>{const m=e.data;if(m&&m.type==='init'&&!ok&&!m.payload.slow)try{const x=await import(m.payload.ortBaseUrl+'ort.min.mjs'),S=(x.default||x).InferenceSession,mk=S.create.bind(S);S.create=(b,o)=>{if(b instanceof Uint8Array&&b.length>5e7){const k=shrink(b);if(!k)throw new Error('shape');postMessage({type:'fast',k,n:(x.default||x).env.wasm.numThreads})}return mk(b,o)};ok=true}catch(_){}return run.call(self,e)};
