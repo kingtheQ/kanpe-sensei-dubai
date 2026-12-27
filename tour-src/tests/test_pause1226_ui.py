@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         chk('0 %s: 実機報告と同じ文の番' % k, cue == 'Good evening. Is there free Wi-Fi in the airport?', cue)
         L = watch(p, lambda s: s['jin'], 12); e = L[-1]; mid = [s for s in L if 900 <= s['t'] <= 2200]
         chk('1a %s: 一息の間(%d回見た)は判定しない・「間違い」の印なし・聞こえた分が残る・マイクは光ったまま' % (k, len(mid)), len(mid) >= 3 and all(not s['ev'] and not s['bad'] and s['phase'] == 'cue' and s['heard'].lower().startswith('good evening') and ' live' in ' ' + s['live'] for s in mid), mid[:3])
-        chk('1b %s: 最後まで言うと合格(合格の音・失敗の数0・ブザーなし)' % k, e['jin'] and e['jin'][0][1] == 'pass' and e['jin'][0][0] >= B[-1][1] and e['tries'] == 0, (e['jin'], e['tries'], e['heard'], e['n']))
+        chk('1b %s: 最後まで言うと合格(合格の音・失敗の数0・ブザーなし・沈黙を待たない)' % k, e['jin'] and e['jin'][0][1] == 'pass' and B[-1][1] <= e['jin'][0][0] <= B[-1][1] + 400 and e['tries'] == 0, (e['jin'], e['tries'], e['heard'], e['n']))
         chk('1c %s: カードの中身がはみ出さない・ページのエラーなし・マイクは閉じた' % k, all(s['over'] <= 1 for s in mid) and not e['errs'] and p.evaluate('window.__opened') == 0, (max(s['over'] for s in mid) if mid else '', e['errs'], p.evaluate('window.__opened')))
         ctx.close()
     ctx, p = scene(A); L = watch(p, lambda s: s['jin'], 10); e = L[-1]; j = e['jin'][0] if e['jin'] else [0, '']

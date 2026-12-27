@@ -56,6 +56,9 @@ cases += [dict(name='3回の一息', eng='seg', cue="Hello. I have a bag. It is 
           dict(name='mseg', eng='mseg', cue=C, say=say('good evening', 1500, TAIL)),
           dict(name='loop', eng='loop', cue=C, loop='Good evening. Is there free Wi-Fi in the airport?'), dict(name='looplow', eng='loop', cue=C, loop=TAIL), dict(name='loopng', eng='loop', cue=C, loop='zzz qqq'),
           dict(name='2文の短い文', eng='seg', cue='Hi. Two, please.', say=say('hi', 1200, 'two please')),
+          dict(name='途中で止める', eng='seg', cue=C, say=say('good evening is there')),
+          dict(name='同じ最後の語', eng='seg', cue="Yes, please. Two, please.", say=say('yes please', 1500, 'two please')),
+          dict(name='同じ最後の語2', eng='seg', cue="I would like a coffee, please. A small one, please.", say=say('i would like a coffee please', 1500, 'a small one please')),
           dict(name='busy', eng='cut', cue=C, say=say('good evening', 2000, TAIL), err={2: 'audio-capture'}),
           dict(name='denied', eng='seg', cue=C, say=say('good'), err={1: 'not-allowed'}),
           dict(name='nomic', eng='seg', cue=C, say=[], err={1: 'audio-capture'}),
@@ -71,8 +74,13 @@ for p in PAGES:
     a = [R[x] for x in ('3回の一息', '3回の一息cut', '言い直し', 'えーと', '同じ言い出し', 'mseg', '2文の短い文')]
     ok(all(len(x['res']) == 1 and x['res'][0][1] == 'pass' and x['res'][0][0] > x['last'] for x in a), k + ' A4 一息3回・言い直し・「um」・2文の短い文でも、最後まで言えば合格', [(x['name'], x['done']) for x in a])
     ok(R['同じ言い出し']['plog'][0] == ['i have a bag i have a ticket too', 9, 9] and R['mseg']['plog'][0][1:] == [9, 9], k + ' A5 確定が重なって届く端末で、一息ごとにかたまりが変わっても、前の文を落とさない', [R[q]['plog'] for q in ('同じ言い出し', 'mseg')])
+    d = [R[e + q] for e in ('seg', 'multi', 'cut') for q in ('/0', '/1000', '/1500', '/2000')]
+    ok(all(x['res'][0][0] - x['last'] <= 250 for x in d), k + ' A6 最後の語の結果が届いたら、沈黙を待たずに判定', [(x['name'], x['res'][0][0] - x['last']) for x in d])
+    x = R['途中で止める']; ok(len(x['res']) == 1 and x['res'][0][1] == 'fail' and 1100 <= x['res'][0][0] - x['last'] <= 1700, k + ' A7 文の途中で止めたら、約1.2秒で判定', (x['done'], x['last']))
+    a2 = [R['同じ最後の語'], R['同じ最後の語2']]
+    ok(all(len(x['res']) == 1 and x['res'][0][1] == 'pass' and x['res'][0][0] > x['last'] for x in a2), k + ' A8 最後の語(please)が前の文にもあるとき、1文目だけで進まない', [(x['name'], x['done'], x['last']) for x in a2])
     b = [R[e + '/partial'] for e in ('seg', 'multi', 'cut')]
-    ok(all(len(x['res']) == 1 and x['res'][0][1] == 'fail' and 2000 <= x['res'][0][0] - x['last'] <= 3000 for x in b), k + ' B1 言いかけで止めたら、2〜3秒待ってから今までの失敗の流れへ', [(x['name'], x['done'], x['last']) for x in b])
+    ok(all(len(x['res']) == 1 and x['res'][0][1] == 'fail' and 2000 <= x['res'][0][0] - x['last'] <= 3000 for x in b), k + ' B1 文の切れ目で止めたら、2〜3秒待ってから今までの失敗の流れへ', [(x['name'], x['done'], x['last']) for x in b])
     ok(all(x['marksBefore'] == 0 for x in list(R.values())), k + ' B2 判定の前に「間違い」の印は一度も出ない', [(x['name'], x['marksBefore']) for x in R.values() if x['marksBefore']])
     w = r + b + a
     ok(all('' not in [h[1].strip('… ') for h in x['heard'][1:] if h[0] < x['done'][0][0]][1:] and not x['liveDrop'] for x in w), k + ' B3 聞こえた分は途中で消えず、マイクの光も途中で消えない', [(x['name'], x['heard'][:6], x['liveDrop']) for x in w])
@@ -96,12 +104,12 @@ for p in PAGES:
 # E: 判定の中身は、元(dubai/index.html から来る関数)のまま。差しこみは「いつ呼ぶか」だけ
 js = open(os.path.join(ROOT, 'tour-src', 'pause1226.js'), encoding='utf-8').read()
 code = re.sub(r'/\*.*?\*/', '', js, flags=re.S)
-ok('0.7' not in code and 'ratio' not in code and not re.search(r'function (finish|analyze|clarCheck|renderEval|onFail|onPass)\b', code), 'E1 差しこみは、合格ライン・聞き返し・失敗の流れを持たない')
+ok(code.count('PZOK=.7,') == 1 and code.count('r.ratio<PZOK') == 1 and not re.search(r'function (finish|analyze|clarCheck|renderEval|onFail|onPass)\b', code), 'E1 差しこみの合格ラインは判定の時機を見るための7割(元と同じ値)だけで、聞き返し・失敗の流れは持たない')
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 m = re.search(r"  if\(res\.ratio>=0\.7\)", src); ok(bool(m), 'E2 元の合格ラインは7割')
 for p in PAGES:
     t = open(os.path.join(ROOT, p), encoding='utf-8').read()
     ok(t.count('  if(res.ratio>=0.7){stat.className') == 1 and t.count('res.ratio<.7)return null;') == 1 and t.count(js) == 1 and t.count('if(pzLong()){pzStart();return}') == 1, 'E3 %s: 合格ライン7割・聞き返しの条件はそのまま、差しこみは1回' % p)
-z = re.search(r'var PZT=\{([^}]*)\}', js).group(1); T = dict((a, int(b)) for a, b in re.findall(r'(\w+):(\d+)', z))
-ok(2000 <= T['sil'] <= 3000 and T['full'] <= 500 and T['tap'] <= 1000, 'E4 静かになって待つ時間は2〜3秒', T)
+z = re.search(r'PZT=\{([^}]*)\}', js).group(1); T = dict((a, int(b)) for a, b in re.findall(r'(\w+):(\d+)', z))
+ok(1000 <= T['sil'] <= 1500 and 2000 <= T['breath'] <= 3000 and T['tail'] <= 500 and T['tap'] <= 1000, 'E4 待ち時間: 途中は約1秒・文の切れ目は2〜3秒', T)
 print('%d checks, NG=%d' % (n, len(bad))); sys.exit(1 if bad else 0)

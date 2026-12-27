@@ -56,7 +56,7 @@ function run(cs){
   SR,setTimeout:st,clearTimeout:ct,setInterval:si,clearInterval:ct,Date:{now:()=>now},localStorage:{},
   MICFAB:{bind(){}},Snd:{duck(v){if(v!==duck){duck=v;duckFlips++}}},el:(t,c,x)=>new El(c,x),later:(ms,f)=>{const s=G.sid;return st(()=>{if(G.sid===s)f()},ms)},
   stopSay(){},setupChips(){done.push([now,'chips'])},plogAdd(r){done.push([now,'plog',r.hd,r.ok,r.n])},f2:()=>false,hideNum:()=>true,gap213:(k,d)=>k==='live'?600:d,
-  gsRecOn(){},onPass(){done.push([now,'pass'])},onFail(){G.phase='retry';done.push([now,'fail'])},onNoResult(){done.push([now,'nores'])},onClarify(h,t){done.push([now,'clar',h,t])},ORD:{1:'first',2:'second',3:'third'}};
+  gsRecOn(){},onPass(){G.phase='pass';done.push([now,'pass'])},onFail(){G.phase='retry';done.push([now,'fail'])},onNoResult(){done.push([now,'nores'])},onClarify(h,t){done.push([now,'clar',h,t])},ORD:{1:'first',2:'second',3:'third'}};
  const mk=new Function(...Object.keys(env),code+'\nreturn setupAction');
  const setup=mk(...Object.values(env));
  const card=new El('cue'),toks=cs.cue.split(' ').map(t=>({txt:t,s:false})),spans=toks.map(t=>card.appendChild(new El('w',t.txt))),act=new El('btn'),stat=new El('stat');new El('row').appendChild(act);
