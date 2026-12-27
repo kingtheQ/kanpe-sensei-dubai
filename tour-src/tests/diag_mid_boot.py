@@ -2,6 +2,7 @@
 import sys, os, runpy
 SEC = int(os.environ.get('SEC', '40'))
 JS = r"""(function(){try{
+ if(location.protocol!=='http:'&&location.protocol!=='https:')return;
  var TZ={kenya:'Africa/Nairobi',nairobi:'Africa/Nairobi',doha:'Asia/Qatar',rovaniemi:'Europe/Helsinki',athens:'Europe/Athens',rome:'Europe/Rome',zurich:'Europe/Zurich',frankfurt:'Europe/Berlin',london:'Europe/London',lisbon:'Europe/Lisbon',newyork:'America/New_York','new-york':'America/New_York',nyc:'America/New_York',honolulu:'Pacific/Honolulu',hawaii:'Pacific/Honolulu',sydney:'Australia/Sydney',singapore:'Asia/Singapore',bangkok:'Asia/Bangkok'};
  var D=Date,off=null,m=/^mid:(-?\d+)$/.exec(window.name||'');if(m)off=+m[1];
  if(off===null){var p=location.pathname.split('/').filter(Boolean),z='Asia/Tokyo';p.forEach(function(x){if(TZ[x])z=TZ[x]});
