@@ -169,8 +169,8 @@ async function tryIt(w,line){let ng=0,no=0,n=0;for(;;){const r=await listen(w,li
   note(w,line,r,++n);$('hd').textContent='きこえた文字： '+r.h;
   if(r.t==='ok')return true;if(++ng>=2)return false;await wait(500);await sage(line?'sng1':'wng1',line?null:FIX);await model(w,'s',line);await wait(350)}}
 async function word(w,i){CUR={w:w,line:false};show(w,false);await sage(i?'next':'turn');await model(w,'s');await wait(250);await model(w,'n');await wait(350);
- const a=await tryIt(w,false);if(a){pop('got',26);await wait(500);await sage('wok1')}else await sage('wng2');
- CUR={w:w,line:true};const g=a;show(w,true);if(g){$('card').classList.add('got');await sage('line')}   /* 単語で届かなかったときは、いまの一言が 文へのさそいを兼ねる */
+ const a=await tryIt(w,false);if(a){pop('got',26);await wait(500);await sage('wok1')}
+ CUR={w:w,line:true};const g=a;show(w,true);if(!g)await sage('wng2');if(g){$('card').classList.add('got');await sage('line')}   /* 単語で届かなかったときは、いまの一言が 文へのさそいを兼ねる */
  await model(w,'s',true);await wait(200);await model(w,'n',true);await wait(350);
  const b=await tryIt(w,true);if(b){WON[w]=1;show(w,true);pop('gold',60);await wait(700);await sage('sok')}else await sage('sng2');CUR=null}
 /* ---- 流れ ---- */
