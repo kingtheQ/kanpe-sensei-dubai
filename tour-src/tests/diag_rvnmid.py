@@ -139,7 +139,7 @@ with sync_playwright() as pw:
                     if pg.evaluate("()=>__T.G.view==='map'&&!document.querySelector('.trip-ov,.sr-ov')"): break
                     pg.evaluate("()=>{[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.textContent.trim()==='◀'}).forEach(function(x){x.disabled=true})}")
                     if pg.evaluate("()=>{var o=document.querySelector('.sr-ov');if(o){o.click();return true}return false}"): pg.wait_for_timeout(400); continue
-                    if pg.evaluate("()=>__T.G.view==='scene'&&__T.G.phase==='pass'"): pg.wait_for_timeout(400); continue
+                    if pg.evaluate("()=>__T.G.view==='scene'&&!document.querySelector('.trip-ov')&&['cue','retry','opts','assist'].indexOf(__T.G.phase)<0"): pg.wait_for_timeout(400); continue
                     bt=pg.evaluate("()=>[].slice.call(document.querySelectorAll('button')).filter(function(x){return !x.disabled&&x.offsetParent}).map(function(x){return x.textContent.trim()+'|'+x.className+'|'+(x.parentNode.id||x.parentNode.className)})")
                     if os.environ.get('NODRV') or set(x.split('|')[0] for x in bt)<={'せってい','🔊',''}:
                         if pg.evaluate("()=>!!document.querySelector('.trip-ov')"): drive.step(pg)
