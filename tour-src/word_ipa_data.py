@@ -10,6 +10,7 @@
 2026-12-23(単語カードを増やした): 足した語も cmudict を IPA に直し、WikiPron en-US と音の並びを照らした。合わなかった語・cmudict の第1候補が
   アメリカ英語のふつうの形でない語は手で直した(tangerine・scarecrow・mustache・porridge・spinach・sundial・amphitheater・thunderbolt・pickpocket・
   viaduct・caravel・conch・platypus・cormorant・egret ほか。照らした表は docs/pm/deliverables/words1223-report-v1.md)。2語の語(sea lion など)は語ごとに強勢を付けた。
+2026-12-27(マル秘ポイントを書くとき、語ごとに見直した): chipmunk・chestnuts(弱い ə ではなく ʌ)・bluebottles(bottle の o は ɑː)・crosswalk(sidewalk と同じ walk)の4語を辞書の形に直した。
 語を足すときは、ここにも辞書で確かめた記号を足す(tests/test_word_ipa1222.py が抜けを見る)。"""
 WORD_IPA = {
     'aisle': 'aɪl',
@@ -147,7 +148,7 @@ WORD_IPA = {
     'cobblestones': 'ˈkɑːbəlˌstoʊnz',
     'puddle': 'ˈpʌdəl',
     'sparrow': 'ˈspɛroʊ',
-    'chestnuts': 'ˈtʃɛsnəts',
+    'chestnuts': 'ˈtʃɛsˌnʌts',
     'dough': 'doʊ',
     'vines': 'vaɪnz',
     'toothpick': 'ˈtuːθˌpɪk',
@@ -255,7 +256,7 @@ WORD_IPA = {
     'pedestal': 'ˈpɛdəstəl',
     'skyscraper': 'ˈskaɪˌskreɪpɚ',
     'hydrant': 'ˈhaɪdrənt',
-    'crosswalk': 'ˈkrɑːsˌwɑːk',
+    'crosswalk': 'ˈkrɔːsˌwɔːk',
     'newsstand': 'ˈnuːzˌstænd',
     'lamppost': 'ˈlæmˌpoʊst',
     'fire escape': 'ˈfaɪɚ ɪˌskeɪp',
@@ -268,7 +269,7 @@ WORD_IPA = {
     'confetti': 'kənˈfɛtiː',
     'mural': 'ˈmjʊrəl',
     'pothole': 'ˈpɑːtˌhoʊl',
-    'chipmunk': 'ˈtʃɪpməŋk',
+    'chipmunk': 'ˈtʃɪpˌmʌŋk',
     'brownstone': 'ˈbraʊnˌstoʊn',
     'scaffolding': 'ˈskæfəldɪŋ',
     'jackhammer': 'ˈdʒækˌhæmɚ',
@@ -300,7 +301,7 @@ WORD_IPA = {
     'shopkeeper': 'ˈʃɑːpˌkiːpɚ',
     'wharf': 'wɔːrf',
     'brim': 'brɪm',
-    'bluebottles': 'ˈbluːˌbɔːtəlz',
+    'bluebottles': 'ˈbluːˌbɑːtəlz',
     'jellyfish': 'ˈdʒɛliˌfɪʃ',
     'binoculars': 'bəˈnɑːkjəlɚz',
     'telescope': 'ˈtɛləˌskoʊp',

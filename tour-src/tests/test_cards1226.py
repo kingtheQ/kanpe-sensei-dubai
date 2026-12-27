@@ -27,6 +27,7 @@ rd = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
 # ---------------- A ----------------
 K.check(); P = K.payload()
 chk('A 15都市・全部の語が、レッスンのカードと同じ語・発音記号・絵', all([(r[0], r[1], r[2]) for r in P['w'][c]] == [(w, WORD_IPA[w], C.card_file(w)) for (w, _e, _f) in C.WORDS[c]] for c in C.CODES) and P['o'] == C.CODES)
+chk('A 15都市359語の全部に、マル秘ポイントと印がある', sum(len(P['w'][c]) for c in C.CODES) == 359 and all(r[3] and r[4] and r[5] for c in C.CODES for r in P['w'][c]), [r[0] for c in C.CODES for r in P['w'][c] if not r[5]])
 chk('A 絵のファイルが全部ある', all(os.path.exists(os.path.join(ROOT, 'tour/assets/art', r[2])) for c in C.CODES for r in P['w'][c]))
 src = rd('tour-src/cards1226.js'); code = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
 chk('A 保存に書かない(setItem・removeItem なし)', 'setItem' not in code and 'removeItem' not in code and 'plogAdd' not in code)
@@ -109,6 +110,13 @@ def inside(d):
     ok = ok and d['im']['b'] <= d['ipa']['top'] + 1 and (d['word'] is None or d['ipa']['b'] <= d['word']['top'] + 1) and c['b'] <= f['top'] + .5
     return ok and (d['tip'] is None or (d['tip']['top'] >= f['top'] and d['tip']['b'] <= f['b'] and (d['mic'] is None or d['tip']['r'] <= d['mr']['l'])))
 OVER = "()=>{var n=0,L=[];__on.forEach(function(r){var e=r[1]||performance.now();__au.forEach(function(a){if(r[0]<a[1]-15&&e>a[0]+30){n++;L.push([r,a])}})});return {n:n,L:L.slice(0,3),rec:__on.length,au:__au.length,dup:__dup}}"
+# 集めた全部の語を、間違えたときの姿(英単語・マル秘つき)にして、1枚ずつ測る。はみ出し・重なり・印の抜けを返す
+ALL = """()=>{var o=document.getElementById('pcard'),L=PCARD.list(),f=o.querySelector('.ft'),t=f.querySelector('.tip'),n=f.querySelector('.nt'),m=document.getElementById('micFab').getBoundingClientRect(),bad=[],mx=0,ln=0,wmin=99,nh=n.textContent;n.textContent='';t.hidden=false;
+ [].forEach.call(o.querySelectorAll('.pc'),function(c,i){var x=L[i];c.classList.add('ng');var R=function(q){var e=c.querySelector(q),g=document.createRange();g.selectNodeContents(e);return q==='.im'?e.getBoundingClientRect():g.getBoundingClientRect()},b=c.getBoundingClientRect(),p=R('.p'),w=R('.w'),im=R('.im'),e=[];
+  [['ipa',p],['word',w],['im',im]].forEach(function(a){if(a[1].left<b.left+6||a[1].right>b.right-6||a[1].top<b.top+4||a[1].bottom>b.bottom-4)e.push(a[0]+' はみ出し')});if(im.bottom>p.top+2||p.bottom>w.top+2)e.push('重なり');
+  if(c.querySelectorAll('u').length!==2)e.push('印');var k=t.lastChild;if(!k||k.nodeName!=='#text'){k=document.createTextNode('');t.appendChild(k)}k.nodeValue=x.tip;var F=f.getBoundingClientRect(),T=t.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(t);var G=g.getBoundingClientRect();
+  if(!x.tip)e.push('マル秘なし');if(T.top<F.top+3||T.bottom>F.bottom||G.right>m.left||t.scrollWidth>t.clientWidth+1)e.push('マル秘 はみ出し '+Math.round(T.height));mx=Math.max(mx,T.height);ln=Math.max(ln,Math.round(T.height/parseFloat(getComputedStyle(t).lineHeight)));wmin=Math.min(wmin,parseFloat(getComputedStyle(c.querySelector('.w')).fontSize));
+  c.classList.remove('ng');if(e.length)bad.push([x.w,e])});t.textContent='';t.hidden=true;n.textContent=nh;return {n:L.length,bad:bad,h:Math.round(mx),lines:ln}}"""
 KEYS = "()=>{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/les1223|trip-v1|teacher|pron|voice|tour-save|world/.test(k))o[k]=localStorage.getItem(k)}return JSON.stringify(o,Object.keys(o).sort())}"
 ERR = []
 with sync_playwright() as pw:
@@ -238,7 +246,7 @@ with sync_playwright() as pw:
         if not inside(d) or not inside(d0) or d['i'] != i or not d['tip'] or d0['word']: ov.append((d['w'], d))
         if SHOTS and os.environ.get('SHOT64'): shot(pg, 'all-%02d-%s' % (i - 1, d['w']))
     chk('F 390x844: 15枚とも、間違えたときの英単語とマル秘まで、はみ出さず重ならない', not ov, ov[:2])
-    pg.evaluate("()=>document.querySelector('#pcard .ct button[data-c=nbo]').click()"); pg.wait_for_timeout(300); d = pg.evaluate(CARD); chk('B ナイロビだけにすると2枚(まだポイントは書いていない)', d['n'] == 2 and d['tip'] is None and inside(d), d)
+    pg.evaluate("()=>document.querySelector('#pcard .ct button[data-c=nbo]').click()"); pg.wait_for_timeout(300); d = pg.evaluate(CARD); chk('B ナイロビだけにすると2枚(開いただけではマル秘は出ない)', d['n'] == 2 and d['tip'] is None and inside(d), d)
     ctx.close()
 
     # ---- F: 小さい画面・大きい画面 ----
@@ -249,6 +257,20 @@ with sync_playwright() as pw:
             if not inside(d) or not d['tip']: ov.append((d['w'], d))
         print('NUM %dx%d カード %dx%d 絵 %d' % (vp + (d['card']['w'], d['card']['h'], d['im']['w'])))
         chk('F %dx%d: 15枚ともはみ出さない・画面の中' % vp, not ov and d['card']['top'] >= 0 and d['card']['b'] <= vp[1], ov[:1]); shot(pg, 'size-%d' % vp[0]); ctx.close()
+
+    # ---- F: 15都市の359枚ぜんぶ集めた人(間違えたときの姿で1枚ずつ測る) ----
+    full = dict((c, dict((w, 1) for (w, _e, _f) in C.WORDS[c])) for c in C.CODES)
+    for vp in ((390, 844), (360, 640)):
+        ctx, pg, got = openp(full, vp=vp); pocket(pg)
+        if vp[0] == 390: shot(pg, 'full-1')
+        b = pg.evaluate("()=>{var e=[].filter.call(document.querySelectorAll('#pcard .ct button'),function(x){return /ぜんぶ/.test(x.textContent)})[0];if(e)e.click();return PCARD.list().length}"); pg.wait_for_timeout(600); r = pg.evaluate(ALL)
+        print('NUM 全部 %dx%d %d枚 マル秘の高さ最大 %d(%d行)' % (vp + (r['n'], r['h'], r['lines'])))
+        chk('F %dx%d: 359枚とも、発音記号・英単語・マル秘がはみ出さず重ならない・黄色い印が2つ' % vp, r['n'] == 359 and not r['bad'], (len(r['bad']), r['bad'][:12]))
+        if vp[0] == 390 and SHOTS:
+            for c in C.CODES:   # 都市ごとに1枚、文がいちばん長い語で写真
+                w = max((x[0] for x in P['w'][c]), key=lambda z: len(K.TIP[z][2])); i = pg.evaluate("(w)=>PCARD.list().findIndex(function(x){return x.w===w})", w)
+                pg.evaluate("(i)=>PCARD.go(i)", i); pg.wait_for_timeout(500); pg.wait_for_function("()=>__act&&!__act.dead&&performance.now()-__act.t0<900"); pg.evaluate("()=>__say(['zzz'])"); pg.wait_for_timeout(330); d = pg.evaluate(CARD); chk('F 実際に間違えたとき: %s %s' % (c, w), d['w'] == w and d['tip'] and inside(d), d); shot(pg, 'city-' + c)
+        chk('A JSのエラーなし(359枚)', not ERR, ERR[:3]); ctx.close()
 
     # ---- E: 声を出さないモード・カードがまだない人 ----
     ctx, pg, got = openp({'doh': {'tooth': 1, 'maze': 1}}, silent=True); pocket(pg); d = pg.evaluate(CARD); shot(pg, '6-nomic')
@@ -263,7 +285,8 @@ with sync_playwright() as pw:
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2); pg = ctx.new_page(); ERR.clear(); pg.on('pageerror', lambda e: ERR.append(str(e)[:300]))
         pg.add_init_script('window.SpeechRecognition=undefined;window.webkitSpeechRecognition=undefined;')
         pg.goto(BASE + demo); pg.wait_for_timeout(800); shot(pg, 'demo-1')
-        pg.evaluate("()=>document.getElementById('go').click()"); pg.wait_for_timeout(2600); d = pg.evaluate(CARD); chk('試作 15枚・最初は絵と発音記号だけ・マイクの絵', d and d['n'] == 15 and d['word'] is None and inside(d) and d['mic'] == 'live', d); shot(pg, 'demo-2')
+        pg.evaluate("()=>{var d=document.querySelectorAll('#ls details')[0];d.open=true}"); pg.wait_for_timeout(400); shot(pg, 'demo-list'); chk('試作 一覧: 15都市・横にはみ出さない', pg.evaluate("()=>document.querySelectorAll('#ls details').length===15&&document.querySelectorAll('#ls .it').length===27&&document.documentElement.scrollWidth<=innerWidth"))
+        pg.evaluate("()=>{var c=document.getElementById('ct');c.value='doh';c.dispatchEvent(new Event('change'));document.getElementById('go').click()}"); pg.wait_for_timeout(2600); d = pg.evaluate(CARD); chk('試作 ドーハ15枚・最初は絵と発音記号だけ・マイクの絵', d and d['n'] == 15 and d['word'] is None and inside(d) and d['mic'] == 'live', d); shot(pg, 'demo-2')
         pg.evaluate("()=>document.getElementById('sng').click()"); pg.wait_for_timeout(350); d = pg.evaluate(CARD); chk('試作 見本ボタン: 間違えたとき', d['word'] and d['tip'] and inside(d), d); shot(pg, 'demo-3'); pg.wait_for_timeout(2400)
         pg.evaluate("()=>document.getElementById('sok').click()"); pg.wait_for_timeout(350); d = pg.evaluate(CARD); chk('試作 見本ボタン: 合っていたとき', 'gold' in d['cls'] and d['tip'] is None, d['cls'])
         chk('試作 JSのエラーなし', not ERR, ERR); ctx.close()
