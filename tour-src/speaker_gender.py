@@ -683,7 +683,7 @@ SPEAKER_ART = {
     'rvn:r_vguide': 'o-front-woman-blonde-coat',
     'rvn:r_vwoman': 't-backpacker-front',
     'rvn:r_postclerk': 'o-front-woman-blonde-suit',
-    'rvn:r_poststand': 'w-front-man-suit-1',
+    'rvn:r_poststand': 'n1217h131-z_lost',   # 2026-12-27(キング): スーツの人は局の職員に見えたので、冬の帽子とリュックの旅行者に
     'nbo:nbo_keeper': 'nbo-zakka-keeper',
     'rvn:rvn_keeper': 'rvn-souvenir-keeper',
     'ath:a_officer': 'hexit-officer',

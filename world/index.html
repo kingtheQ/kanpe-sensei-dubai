@@ -1367,7 +1367,7 @@ var TRIP=(function(){
     引きの手紙(L212): 都市の最後の夜に、次の都市の人から短い英語の手紙が届く(夜の1枚を閉じたあと・夢の前)。スターの券の滞在の都市だけ。1つの都市で1回。
      届く夜: 必須を全部終えた夜、または着いた次の日(n>=1)の夜。夜を通らずに出発したとき(朝に「次の国へ」を選んだ・地図から飛んだ)は、出発のときに渡す(letter212Go)。
      字幕: 設定「場面の説明」が日本語(PREF.intro 0)なら日本語訳を下に添える。英語だけ(1)なら英語だけ。差出人は場所と役目だけ(人の名前なし)。数字なし。
-    上達の一言(U212): 各都市で1回、到着の手続きを終えたあと、街の場面を1つ終えた直後に、その場面のスタッフが短い一言を言う。数値・スコアは出さない。
+    上達の一言(U212): 各都市で1回、到着の手続きを終えたあと、街の場面を1つ終えた直後に、その場面のスタッフが短い一言を言う(2026-12-27: 旅行者や客の場面では言わない。絵と声は、話した本人)。数値・スコアは出さない。
     記録: 旅の記録 kanpe-trip-v1 の l212{都市:1}(手紙を読んだ)・u212{都市:1}(一言を聞いた)。「はじめから」で旅の記録ごと消える。
     つづきから写真(lastPhoto): タイトルの「つづきから」の上に、前回の最後の写真(夜の1枚・その日の写真・アルバムの最後の1枚)を出す。 */
  var L212={
@@ -1448,8 +1448,16 @@ var TRIP=(function(){
  function up212Want(S0){
   try{var s=S(),c=s.c;if(!S0||!stayOn()||!has(U212,c.code)||got212('u212',c.code))return false;
    var r=REQ210[c.code]||[],g=VG212[S0.vid];if(!g||GCITY[g]!==c.code||g===r[0]||g===DEP210[c.code]||r.indexOf(g)<0)return false;
-   if(!groupDone(r[0]))return false;return !!sp212(S0)}catch(e){return false}}
- /* 一言のカード(断る場面と同じ形): 絵=その場面のスタッフ(実画があれば実画、なければ点の絵)・声=そのスタッフ。タップで閉じる */
+   if(!groupDone(r[0]))return false;return !!sp212(S0)&&up212Staff(S0)&&(!artOn212()||!!up212Pic(S0))}catch(e){return false}}
+ /* 2026-12-27(キング実機・ロヴァニエミの郵便局「Short and clear. Good English. の絵が別の人で、誰が言っているのか分からない」「旅行者同士で英語を褒めるのも変」):
+    褒め言葉を言うのは、その土地の店や宿の人(スタッフ)だけ。旅行者・ほかの客・通りすがりの人・客引きの場面では出さず、次のスタッフの場面で出す(聞いた印も付けない)。
+    絵は、いま話した場面に描かれている本人の絵(npcS・dep.npcS)。本人の絵が無い場面・後ろ姿の場面では出さない(別人の絵で代わりをしない) */
+ var STAFF212=/\b(staff|seller|clerk|vendor|server|desk|owner|shopkeeper|keeper|barista|cashier|boatman|guide|receptionist|porter|valet|room service|santa claus)\b/i;
+ function artOn212(){return typeof ART!=='undefined'&&typeof artIdFor==='function'&&typeof artNpcSrc==='function'&&typeof ARTBASE!=='undefined'}   /* 絵の部品が無いページ(世界マップ)では、場面も無い */
+ function up212Staff(S0){var d=(S0&&S0.d)||{},k=sp212(S0),D0=(typeof DLG!=='undefined'&&DLG[S0.vid])||null,w=d.who||(D0&&D0.who);if(d.sp!==k)return false;return D0||w?STAFF212.test(String(w||'')):true}
+ function up212Pic(S0){try{var sp=sp212(S0),a=(typeof ART!=='undefined'&&typeof artIdFor==='function')?ART[artIdFor(S0)]:null,n=a?((a.npcS&&a.npcS[sp])||(a.dep&&a.dep.npcS&&a.dep.npcS[sp])||null):null;
+  if(n&&typeof n==='object')n=n.n;return typeof n==='string'&&n&&!/(^|-)back$/.test(n)?n:null}catch(e){return null}}
+ /* 一言のカード(断る場面と同じ形): 絵=その場面のスタッフ本人・声=そのスタッフ。タップで閉じる */
  function up212Card(code,pic,voice,pitch,k,preview){
   var U=U212[code];if(!U){if(k)k();return false}
   if(!document.getElementById('srcss')){var st0=document.createElement('style');st0.id='srcss';st0.textContent=SRCSS;document.head.appendChild(st0)}
@@ -1466,9 +1474,8 @@ var TRIP=(function(){
  function up212Live(S0,k){
   var code=S().c.code,sp=sp212(S0),pitch=(typeof SP!=='undefined'&&SP[sp]&&SP[sp].pitch)||1;
   up212Card(code,function(bx){
-   var n=null;try{var a=(typeof ART!=='undefined'&&typeof artIdFor==='function')?ART[artIdFor(S0)]:null;n=a&&a.npcS?a.npcS[sp]:null;if(n&&typeof n==='object')n=n.n}catch(e){n=null}
-   if(typeof n==='string'&&n&&typeof ARTBASE!=='undefined'&&typeof artNpcSrc==='function'){var im=new Image();im.alt='';im.onerror=function(){bx.textContent='';srPic(bx,{spid:sp})};im.src=ARTBASE+artNpcSrc(n);bx.appendChild(im)}
-   else srPic(bx,{spid:sp})},sp,pitch,k,false)}
+   var n=artOn212()?up212Pic(S0):null;if(!n){srPic(bx,{spid:sp});return}
+   var im=new Image();im.alt='';im.setAttribute('data-n',n);im.style.cssText='height:96px;width:auto;max-width:76px;object-fit:contain';im.onerror=function(){bx.textContent=''};im.src=ARTBASE+artNpcSrc(n);bx.appendChild(im)},sp,pitch,k,false)}
  /* チェックモードの見本: 断る場面と同じスタッフの絵・声(stayref_data.py) */
  function up212Preview(code,k){var c=SREF&&SREF.c&&SREF.c[code]||{};return up212Card(code,function(bx){srPic(bx,c)},c.sp||'npc',(typeof SP!=='undefined'&&SP[c.spid]&&SP[c.spid].pitch)||1,k,true)}
  /* 前回の最後の写真(タイトルの「つづきから」用)。旅の記録がないときは null */
@@ -1921,7 +1928,7 @@ var TRIP=(function(){
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,gateAizu:gateAizu,ticket241:tk241,aizu:aizu,aizuText:aizuText,jaClock:jaClock,depClock:depClock,depOpened:depOpened,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
   dayCatch:dayCatch,gone1224:gone1224,transit:transit,inTransit:inTransit,nextStop:nextStop,via:via,viaNext:viaNext,notYet1224:notYet1224,flownFrom:flownFrom,deadEnd:deadEnd,NOTICES:NOTICES,OWTD1224:OWTD1224,letterOf:letterOf,
-  ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,paper:paper,paperFit:paperFit,paperMore:paperMore,paperDown:paperDown,FCODE:FCODE,STAMP:STAMP,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
+  ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,paper:paper,paperFit:paperFit,paperMore:paperMore,paperDown:paperDown,FCODE:FCODE,STAMP:STAMP,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Pic:up212Pic,up212Staff:up212Staff,sp212:sp212,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 
 try{window.TRIP=TRIP}catch(e){}
