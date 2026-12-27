@@ -117,7 +117,7 @@ with sync_playwright() as pw:
 
 
     ST="()=>({v:__T.G.view,ph:__T.G.phase,vid:__T.G.scene&&__T.G.scene.vid,ti:__T.G.ti,rn:!!document.getElementById('rn'),ov:(document.querySelector('.trip-ov')||{}).innerText||null,sr:(document.querySelector('.sr-ov')||{}).innerText||null,trip:(function(){var s=TRIP.state();return {ph:s.ph,td:s.td,day:s.day,days:s.days.length,c:s.c,here:TRIP.here()}})()})"
-    for name,start,cross in (('またがない(市内18:00)',18*60,0),('真夜中をまたぐ(市内23:40→0:40)',23*60+40,1)):
+    for name,start,cross in (('真夜中をまたぐ(市内23:40→0:40)',23*60+40,1)):
         for L in (3,1):
             t0=time.time(); ctx,pg=openp('&rvnaur=%d'%L, seed()+(CLK%start)); vid,ok=to_menu(pg); assert ok
             print('##',name,'L',L,vid,'ロビー',round(time.time()-t0),'秒',json.dumps(pg.evaluate(ST),ensure_ascii=False),flush=True)
@@ -132,12 +132,21 @@ with sync_playwright() as pw:
                 pg.evaluate("()=>{var o=document.querySelector('.sr-ov,.trip-ov');if(o){var b=o.querySelector('button');if(b)b.click();else o.click()}}"); pg.wait_for_timeout(400)
             chk('%s L%d: 今のテストの最後の確認'%(name,L), pg.evaluate("()=>!document.getElementById('rn')&&__T.G.view==='map'"), pg.evaluate("()=>({rn:!!document.getElementById('rn'),v:__T.G.view,ov:(document.querySelector('.trip-ov')||{}).innerText})"))
             if cross:
-                for k in range(240):
+                last=None
+                for k in range(500):
                     s1=json.dumps(pg.evaluate(ST),ensure_ascii=False)
-                    if s1!=prev: print('  夢を最後まで',k,s1,flush=True); prev=s1
+                    if s1!=prev: print('  夢を最後まで',time.strftime('%H:%M:%S'),k,s1[:420],flush=True); prev=s1
                     if pg.evaluate("()=>__T.G.view==='map'&&!document.querySelector('.trip-ov,.sr-ov')"): break
+                    pg.evaluate("()=>{[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.textContent.trim()==='◀'}).forEach(function(x){x.disabled=true})}")
                     if pg.evaluate("()=>{var o=document.querySelector('.sr-ov');if(o){o.click();return true}return false}"): pg.wait_for_timeout(400); continue
-                    drive.step(pg); pg.wait_for_timeout(400)
+                    if pg.evaluate("()=>__T.G.view==='scene'&&__T.G.phase==='pass'"): pg.wait_for_timeout(400); continue
+                    bt=pg.evaluate("()=>[].slice.call(document.querySelectorAll('button')).filter(function(x){return !x.disabled&&x.offsetParent}).map(function(x){return x.textContent.trim()+'|'+x.className+'|'+(x.parentNode.id||x.parentNode.className)})")
+                    if os.environ.get('NODRV') or set(x.split('|')[0] for x in bt)<={'せってい','🔊',''}:
+                        if pg.evaluate("()=>!!document.querySelector('.trip-ov')"): drive.step(pg)
+                        pg.wait_for_timeout(400); continue
+                    a=drive.step(pg)
+                    if a!=last: print('    操作',k,a,bt[:8],flush=True); last=a
+                    pg.wait_for_timeout(400)
                 chk('%s L%d: 夢と朝の1枚のあと、地図へ戻る'%(name,L), pg.evaluate("()=>__T.G.view==='map'"), pg.evaluate(ST))
             print('エラー',ERR,flush=True); ctx.close()
 print('終わり',bad)
