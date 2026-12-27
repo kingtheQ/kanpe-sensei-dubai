@@ -325,6 +325,14 @@ JOBS = {'haneda-departure-gate-v2-ow.png': han_ow, 'haneda-departure-gate-v2-sta
         'frankfurt-airport-info-hall-bit.png': fra_hall, 'frankfurt-reisezentrum-bit.png': fra_rz, 'rome-airport-station-bit.png': rom, 'rome-airport-bakery-bit.png': rom_bakery,
         'syd-post-office.png': syd_post, 'sydney-dutyfree-bit.png': syd_df, 'sin-airport-counter.png': sin, 'doha-lampbear-v1.png': bear}
 
+def outside_same(src, out, boxes):
+    """テスト用: 四角 boxes の外が、元の絵 src と画素まで同じか"""
+    if src.size != out.size: return False
+    d = (np.asarray(src.convert('RGB')) != np.asarray(out.convert('RGB'))).any(2)
+    for x0, y0, x1, y1 in boxes: d[y0:y1, x0:x1] = False
+    return not d.any()
+
+
 if __name__ == '__main__':
     src, dst = sys.argv[1:3]
     for n in (sys.argv[3:] or JOBS):

@@ -417,6 +417,8 @@ body:has(#setView:not([hidden])) #micFab{visibility:hidden}
 .cs1224 .csr .btn.sub{word-break:keep-all;overflow-wrap:normal}   /* 「モー/ド」のように言葉の途中で折らない */
 @media(max-width:359px){.cs1224 .vcons .vh{font-size:19px}.cs1224 .csr .btn.sub{font-size:14px}}
 .cs1224 .csn{margin:8px 0 0;font-size:14px}.cs1224 .cslast{margin:10px 0 0;font-size:14px}
+/* 2026-12-26: プライバシーポリシーの入口(せっていのいちばん下と、同意の1枚のいちばん下) */
+.pvln{flex:none;margin:0;font-size:13px}.pvln a{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--gold);text-underline-offset:3px}.cs1224 .pvln{margin:0}.cs1224 .pvln a{color:#1f46c8}
 
 .cue .heard b{color:#1d4ed8}
 .cue.ev .w,.cue.ev .w.s{color:#10131f;font-weight:900}   /* 197: 言えた語は緑でなく、濃さ(灰→黒)と太さで示す。間違いは青のまま */
@@ -857,7 +859,7 @@ body.abroad #msg:has(>.setbtn.wb[style*="none"]) .who{max-width:calc(100% - 100p
     <button id="phoOk" class="btn sub" type="button" hidden style="min-height:44px;font-size:14px">これで OK（にんしきの まちがい）</button>
     <button id="phoSkip" class="btn sub" type="button" hidden style="min-height:40px;font-size:13px">うまく いかない ときは つぎへ ›</button>
   </div>
-  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。宣言の声も、Microsoftにつながらないときは同じです。店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p></div>
+  <div id="setView" hidden><div class="sbar"><button id="setBack" class="btn sub" type="button" aria-label="もどる">‹ もどる</button><b>せってい</b><span style="width:84px;flex:none"></span></div><div class="sctx" id="setCtx"></div><div id="setBody" style="display:flex;flex-direction:column;gap:18px"></div><p class="snote">ふだんの発音の声は、ブラウザの会社のしくみで文字にします（ChromeはGoogleへ送られます。ほかのブラウザは、その会社へ送られることがあります）。宣言の声も、Microsoftにつながらないときは同じです。店員やルルの台詞、AIの返事、友だちの手紙、会話で直した英文の文字は、声を作るためにMicrosoftへ送ります。「ルル・あいての こえ」を0にすると、この文字は送りません。カフェ・英語スクール・街角の自由な会話で話した文字と、友だちの手紙に使う記録は、AI（Cloudflare）へ送ります。発音の記録、水晶の録音、はじめと終わりを比べる声は、この端末の中だけに置きます。</p><p class="pvln"><a href="../../privacy/" target="_blank" rel="noopener">プライバシーポリシー</a></p></div>
 </div>
 
 <script>
@@ -4566,7 +4568,7 @@ function setupAction(act,stat,toks,spans,T){
  var noHear=0;
  G.kick=function(){if((G.phase==='cue'||G.phase==='retry'||G.phase==='assist')&&alive()&&!listening&&!rec&&act.isConnected)start()};
  /* おてほんの あいだは 聞くのを止める(ルルの声で 合格にならないように) */
- G.mute=function(){if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;Snd.duck(0);if(act.isConnected)setIdle();heardEl.textContent=''};
+ G.mute=function(){pzOff();if(rec){var r0=rec;rec=null;try{r0.abort()}catch(e){}}listening=false;Snd.duck(0);if(act.isConnected)setIdle();heardEl.textContent=''};
  function finish(txt,conf){
   if(!String(txt||'').replace(/\s+/g,'')){noResult();return}   /* 086: 中身のない結果は「聞き取れなかった」。失敗には数えない */
   var res=analyze(tgToks,txt),cq=clarCheck(res,T);
@@ -4584,6 +4586,102 @@ function setupAction(act,stat,toks,spans,T){
  /* 086: 認識結果がなかった(聞き取れなかった)とき。「言ったけれど違った」とは別あつかい: 失敗に数えない・ブザーもシェイクもしない・失敗回数(自動救済のカウント)を進めない。
     お手本を1回流して、もう一度聞く(回数の上限なし)。結果が出て内容が違ったときだけ、従来の失敗の流れ(finish→onFail)に入る */
  function noResult(){noHear=0;heardEl.textContent='…';stat.className='stat ng';stat.textContent='きこえませんでした';onNoResult()}
+/* ---- 一息ついても切れない聞き取り(2026-12-26・キング実機「最初のセンテンスを言って、ちょっとでも間が空くとエラーになる」) ----
+   setupAction の中(start の直前)に差しこむ。変えるのは「いつ判定するか」だけ。合格ライン(7割)・聞き返し・失敗の流れ(finish)はそのまま使う。
+   ・4語以上の文、または途中に文の切れ目(. ! ?)がある文: 聞こえた分をためて、次のどれかで1回だけ finish を呼ぶ。
+     (1) 最後の語まで聞こえた／残りの語数ぶん話した  (2) 最後に声が聞こえてから約2.5秒静か  (3) マイクをタップ
+   ・認識が途中で切れても(端末が一息で切る)、ためた分は捨てずに聞き直しを自動で始める。環境音・マイクの絵は、その間も動かさない。
+   ・3語までの短い一文と、合宿の場面(camp78)は、これまでの start のまま(最初の結果ですぐ判定)。
+   ・continuous=true にする理由: Android の Chrome は continuous=false だと1回の発話で聞き取りを終える。つなぎ直しの間の声は拾えないので、なるべく切れない形にする(freetalk.js と同じ)。
+     出典: chromium の SpeechRecognitionImpl.java(onResults・EXTRA_SEGMENTED_SESSION のところ)。2026-12-26 確認
+   ・待ち時間は PZT の1か所。window.__GAP213OLD(213より前の間合いで回す古いテスト)では、待たずに最初の結果で判定する */
+ var PZT={full:250,end:700,tail:1100,sil:2500,tap:700,re:80,more:3000,none:15000,cap:40000,reMax:8},PZOLD=!!window.__GAP213OLD,pz=null;
+ function pzLong(){
+  if(G.scene&&G.scene.d&&G.scene.d.camp78)return false;
+  var n=tgToks.filter(function(t){return expandTok(t).length>0}).length;
+  return n>3||(n>1&&tgToks.slice(0,-1).some(function(t){return /[.!?…]["')\]”’]*$/.test(t)}))}
+ function pzOff(){if(pz){clearTimeout(pz.tm);clearInterval(pz.gd)}pz=null}
+ function pzT(me,ms,f){return setTimeout(function(){if(pz===me&&alive())f()},ms)}   /* この番の聞き取りが続いているときだけ動く */
+ function pzText(){return pz?(pz.base+' '+pz.ses).replace(/\s+/g,' ').trim():''}
+ /* 古い Android の Chrome は、continuous のとき途中経過を「確定」として、ここまで全部の形で重ねて返す。b が a の続き(言い直し)なら true */
+ function pzCum(a,b){
+  var x=a.toLowerCase().replace(/[^a-z0-9 ]/g,''),y=b.toLowerCase().replace(/[^a-z0-9 ]/g,''),p=x.split(/\s+/),q=y.split(/\s+/);
+  if(y.indexOf(x)===0)return true;
+  return p.length>1&&q.length>=p.length&&p[0]===q[0]&&alignWords(p,q).t.filter(function(r){return r.ok}).length>=p.length*.6}
+ function pzJoin(rs,soft){   /* soft=途中経過(確定でない結果)を返す端末。その端末の「確定」は重ならないので、そのままつなぐ */
+  var out=[],i,t,l;
+  for(i=0;i<rs.length;i++){
+   t=String(rs[i]&&rs[i][0]&&rs[i][0].transcript||'').replace(/\s+/g,' ').trim();if(!t)continue;
+   l=out.length-1;
+   if(soft||l<0){out.push(t);continue}
+   if(pzCum(out[l],t)){   /* 続き(言い直し)か、同じ言い出しの次の文(I have a bag. / I have a ticket.)か: 並べたほうが合う語が増えるなら次の文 */
+    var h=out.slice(0,l).join(' ');if(t.toLowerCase().indexOf(out[l].toLowerCase())!==0&&analyze(tgToks,h+' '+out[l]+' '+t).okN>analyze(tgToks,h+' '+t).okN)out.push(t);else out[l]=t}
+   else if(!pzCum(t,out[l]))out.push(t)}
+  return out.join(' ')}
+ /* どこまで言えたか: full=全部 / end=最後の語まで / tail=最後の語は違って聞こえたが、残りの語数ぶんは話した / ''=まだ途中 */
+ function pzReach(txt){
+  var r=analyze(tgToks,txt),i,tl=0,hl=0,e;
+  if(r.n&&r.okN===r.n)return 'full';
+  for(i=r.words.length-1;i>=0;i--){e=expandTok(r.words[i].t).length;if(!e)continue;if(r.words[i].ok)break;tl+=e}
+  if(!tl)return 'end';
+  for(i=r.heardRaw.length-1;i>=0&&r.hflags[i]==='bad';i--)if(!/^(?:u+m*|u+h+|e+r+m?|a+h+|h+m+|m+)[^a-z0-9]*$/i.test(r.heardRaw[i]))hl+=expandTok(r.heardRaw[i]).length;
+  return hl>=tl?'tail':''}
+ function pzJudge(){   /* ここで初めて判定する(finish は1つの番の聞き取りで1回だけ) */
+  var me=pz,txt=pzText(),r0=rec;if(!me)return;
+  pzOff();rec=null;if(r0){try{r0.abort()}catch(e){}}Snd.duck(0);setIdle();
+  if(alive())finish(txt,me.cf)}
+ function pzSeen(me,fin,raw){   /* 新しく聞こえた分があったら見せて、待ち時間を数え直す */
+  var txt=pzText();if(!txt)return;
+  heardEl.textContent=txt;
+  if(fin&&(PZOLD||me.tap)){pzJudge();return}
+  if(PZOLD||(txt===me.last&&raw===me.raw))return;   /* 新しい言葉が届いていない(同じ文の確定だけ)なら、静かな時間を数えつづける */
+  me.last=txt;me.raw=raw;me.re=0;
+  var k=pzReach(txt),w=PZT[k||'sil'];
+  if(!k)me.dl=0;else{   /* 言い終えたあとに雑音や同じ文が届きつづけても、待ち時間をのばしつづけない(全部言えたら のばさない・ほかは最初から3秒まで) */
+   var lim=Date.now()+(k==='full'?w:PZT.more);me.dl=me.dl?Math.min(me.dl,lim):lim;w=Math.max(0,Math.min(w,me.dl-Date.now()))}
+  pzArm(me,w)}
+ function pzArm(me,ms){if(me.tm)clearTimeout(me.tm);me.tm=pzT(me,ms,pzJudge)}
+ function pzStart(){
+  pzOff();var me=pz={base:'',ses:'',last:'',raw:'',dl:0,tm:0,re:0,tap:0,cf:0,n:0};
+  listening=true;got=false;lastInt='';errCode='';
+  if(typeof DREC!=='undefined')DREC.echoArm();
+  Snd.duck(1);micPrep(act);
+  pzT(me,typeof gap213==='function'?gap213('live',1500):1500,function(){if(act.classList.contains('prep'))micLive(act)});
+  pzT(me,PZT.none,function(){if(!pzText()&&rec){try{rec.stop()}catch(e){}}});   /* 何も聞こえないまま15秒: これまでと同じ */
+  pzT(me,PZT.cap,function(){if(pzText())pzJudge()});
+  me.gd=setInterval(function(){if(pz===me&&!alive()){var r0=rec;pzOff();rec=null;if(r0){try{r0.abort()}catch(e){}}Snd.duck(0)}},300);   /* 場面を離れたら、マイクをすぐ閉じる(continuous は自分では終わらない) */
+  pzOpen(me)}
+ function pzOpen(me){
+  var r,err='',soft=false,first=!me.n++;
+  try{r=new SR()}catch(e){if(pzText()){pzJudge();return}pzOff();Snd.duck(0);blocked('マイクが使えません');return}
+  rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
+  r.onaudiostart=function(){if(pz===me&&rec===r)micLive(act)};
+  r.onspeechstart=function(){if(pz===me&&rec===r&&me.tm&&!first&&pzReach(pzText())==='')pzArm(me,PZT.sil)};   /* 聞き直しのあとに声がした: 文字になるまで待つ */
+  r.onresult=function(ev){
+   if(rec!==r||pz!==me)return;if(!alive()){try{r.abort()}catch(e){}return}
+   var rs=ev.results,l=rs[rs.length-1],i;for(i=0;i<rs.length;i++)if(!rs[i].isFinal)soft=true;
+   if(l&&l.isFinal&&l[0])me.cf=l[0].confidence||0;
+   me.ses=pzJoin(rs,soft);pzSeen(me,!!(l&&l.isFinal),l&&l[0]?String(l[0].transcript).trim():'')};
+  r.onerror=function(ev){err=(ev&&ev.error)||'error'};
+  r.onend=function(){
+   if(rec!==r||pz!==me)return;rec=null;
+   if(!alive()){pzOff();Snd.duck(0);return}
+   var t=pzText();
+   if(err==='not-allowed'||err==='service-not-allowed'){pzOff();Snd.duck(0);blocked('マイクが許可されていません');return}
+   if(err==='audio-capture'&&!t){pzOff();Snd.duck(0);blocked('マイクが見つかりません');return}   /* つなぎ直しの直後の audio-capture は「認識がまだ片づいていない」こともある(Android)ので、言いかけがあるときは聞き直しへ */
+   if(err==='network'){pzOff();Snd.duck(0);setIdle();stat.className='stat ng';stat.textContent='ネットワークエラー';return}
+   if(!t){pzOff();Snd.duck(0);setIdle();noResult();return}
+   if(PZOLD||me.tap||pzReach(t)==='full'){pzJudge();return}
+   me.base=t;me.ses='';   /* 言いかけは捨てない。静かな時間は、つなぎ直しの間も数えつづける */
+   if(++me.re>PZT.reMax)return;
+   pzT(me,PZT.re,function(){if(!rec)pzOpen(me)})};
+  try{r.start()}catch(e){rec=null;if(pzText())return;pzOff();Snd.duck(0);blocked('マイクが使えません')}}
+ function pzTap(){   /* 聞いている間のタップ=言い終わり。最後の語の結果が届くまで少しだけ(最大0.7秒)待って判定する。何も聞こえていなければ、これまでと同じ(聞き取れなかった) */
+  var me=pz;if(!me)return false;
+  if(me.tap)return true;me.tap=1;
+  if(pzText()&&(!rec||pzReach(pzText())==='full')){pzJudge();return true}
+  if(rec){try{rec.stop()}catch(e){}}
+  pzT(me,PZT.tap,function(){if(pzText())pzJudge()});return true}
  function start(){
   stopSay();resetCard();heardEl.className='heard live';heardEl.textContent='…';stat.className='stat';stat.textContent='';
   if(typeof mthOn==='function'&&mthOn()){
@@ -4591,6 +4689,7 @@ function setupAction(act,stat,toks,spans,T){
    if(mthRecNow()){   /* ビフォー/アフター: 認識を使わず録音だけ(同時にマイクを2つ開かない) */
     var q=mthRecListen(function(){if(rec===q&&listening){micLive(act);if(typeof mthBeep==='function')mthBeep()}},function(res){if(rec!==q)return;rec=null;listening=false;Snd.duck(0);if(!alive())return;setIdle();mthTakeDone(GS.cur,res)});
     if(q){rec=q;listening=true;micPrep(act);Snd.duck(1);return}}}
+  if(pzLong()){pzStart();return}
   var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}
   rec=r;r.lang='en-US';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;got=false;lastInt='';errCode='';
   r.onresult=function(ev){
@@ -4613,6 +4712,7 @@ function setupAction(act,stat,toks,spans,T){
    later(15000,function(){if(rec===r){try{r.stop()}catch(e){}}})}
   catch(e){Snd.duck(0);blocked('マイクが使えません')}}
  act.addEventListener('click',function(){
+  if(pzTap())return;
   if(listening){try{if(rec)rec.stop()}catch(e){}return}
   start()});
  act.addEventListener('contextmenu',function(e){e.preventDefault()});
@@ -6255,6 +6355,8 @@ var CONSENT1224={h:'発音をチェックしてみよう！',lead:'はじめに�
 var DIFF1225={h:'声と文字の行き先を、書き足しました',lead:'送る会社は、前と同じです。足りなかった所だけ、お知らせします。',
  li:['宣言の声：「送ってOK」でも、Microsoftにつながらないときは、ふだんの発音と同じやり方で聞き取ります。','自由な会話：カフェだけでなく、英語スクールと街角の会話も、文字にしてAI（Cloudflare）へ送ります。会話の相手もAIです。','会話で直した英文：声を作るために、Microsoftへ送ります。',CONSENT1224.syn,'年齢：13さい以上の人のゲームです。15さい以下の人は、おうちの人と一緒に読んでね。'],
  now:'今の選択：',sil:'こえを ださない モード',on:'声を使って遊ぶ',az:' ／ 宣言の声は、Microsoftへ送る',no:' ／ 宣言の声は、Microsoftへ送らない',a:['このまま つづける','えらびなおす']};
+/* 2026-12-26: プライバシーポリシーの入口(同意の1枚のいちばん下)。確認ずみの文は変えない。別のタブで開くので、選ぶ途中の画面は消えない */
+function pvLink1226(card){var p=el('p','cslast pvln'),a=el('a','','プライバシーポリシー');a.href=(/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../':'../')+'privacy/';a.target='_blank';a.rel='noopener';p.appendChild(document.createTextNode('くわしく：'));p.appendChild(a);card.appendChild(p)}
 function consentCard(done,o){
  o=o||{};if(!o.host){clearPanel();G.phase='consent'}
  var C=CONSENT1224,used=false,full=!o.end||PREF.silent;
@@ -6271,7 +6373,7 @@ function consentCard(done,o){
   if(used)return;used=true;
   if(silent!==null&&!!PREF.silent!==silent){PREF.silent=silent?1:0;prefSave();prefApply();if(silent)micStop1224()}
   voiceSetConsent(az);if(o.host)sh.remove();done()}
- var last=el('p','cslast',C.last),b2=null;card.appendChild(last);
+ var last=el('p','cslast',C.last),b2=null;card.appendChild(last);pvLink1226(card);
  function two(sil){
   if(b2)return;b2=ask(2,C.q2,C.a2,function(i){fin(sil,i===0)});b2.appendChild(el('p','csn',C.n2));
   if(full)try{b2.scrollIntoView({block:'end'});b2.querySelector('button').focus({preventScroll:true})}catch(e){}}
@@ -6290,7 +6392,7 @@ function voiceDiff1225(go){
  var q=el('div','csq'),r=el('div','csr');q.appendChild(el('div','csh',D.now+(PREF.silent?D.sil:D.on+(az?D.az:D.no))));
  D.a.forEach(function(t,i){var b=el('button','btn sub',t);b.type='button';b.addEventListener('click',function(){
   if(used)return;used=true;sh.remove();if(i===0){voiceSetConsent(az);go()}else consentCard(go,{host:document.body})});r.appendChild(b)});
- q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));
+ q.appendChild(r);card.appendChild(q);card.appendChild(el('p','cslast',CONSENT1224.last));pvLink1226(card);
  document.body.appendChild(sh);try{card.focus({preventScroll:true})}catch(e){}}
 try{(function(){var en=TRIP.enter;TRIP.enter=function(cb,page){voiceNotice1224(function(){en.call(TRIP,cb,page)})}})()}catch(e){}
 
@@ -10502,6 +10604,7 @@ function rec240(k,cx,by,w,h){REC240[k]={x:cx,by:by,w:w,h:h}}
 /* ===== 2026-12-21(キング決定): 賢者の広間と夢の場面を、縦長の背景で画面いっぱいに =====
    ・対象は ART.sage / ART.dream を使う場面だけ(art.js が body に sage221・夢は dream221 を付ける)。ほかの会話の場面は変えない。
    ・背景は縦長の sage-dream-bg-portrait-v1.webp(864×1536。旧い横長の背景の拡大ではない)。画面いっぱい(cover)に出し、台詞の箱(#msg)と下の枠(#panel)は画面の一番下に置く。
+   ・2026-12-26: .stage のふだんの左右の余白消し(margin -16px)が残っていて、絵が左へ16pxずれ右端に暗いすき間が出ていた → margin:0。
    ・絵はぼかさない(キャンバスは NEAREST・CSS は image-rendering: pixelated)。
    ・人物: 賢者は背景の玉座の前(足もと y=840＝画面の約55%)に2倍。キングとルルは後ろ姿の標準の大きさ(177×298・170×267。ほかの場面と同じ)で、赤い絨毯の手前・台詞の箱のすぐ上に立つ。
    ・地球儀(16コマの別素材)は背景の左の輪(中心 148,706・内側の半径 66)の中で回る。ろうそくの炎(4コマの別素材)は背景のろうそく10本の芯の上。水晶は背景に描いてあるので、光(DREC.glow)だけを重ねる。
@@ -10514,7 +10617,7 @@ var SPT={W:864,H:1536,bg:'sage-dream-bg-portrait-v1.webp',on:false,cv:null,g:nul
  hidden:0};
 function sptStyle(){
  if(document.getElementById('spt1221css'))return;var st=document.createElement('style');st.id='spt1221css';
- st.textContent='body.pt1221 #sceneView .stage{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,512px);transform:translateX(-50%);z-index:0;background:#0d1030;overflow:hidden}'
+ st.textContent='body.pt1221 #sceneView .stage{position:fixed;top:0;bottom:0;left:50%;margin:0;width:min(100vw,512px);transform:translateX(-50%);z-index:0;background:#0d1030;overflow:hidden}'
   +'body.pt1221 #sceneView .stage>canvas#sceneA,body.pt1221 #sceneView .stage>canvas#scene{visibility:hidden;position:absolute}'
   +'#spt1221{display:none}body.pt1221 #spt1221{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;image-rendering:crisp-edges}'
   +'body.pt1221{overflow:hidden}body.pt1221 #sceneView{justify-content:flex-end}'
@@ -12090,7 +12193,9 @@ var OM198=(function(){
   var far=PX.far*k,cands=[];
   st.spots.forEach(function(s,i){
    var tw=s.tw;if(!tw){try{tw=s.t.getComputedTextLength()}catch(e){}if(!tw)tw=(s.p.name.length*PX.f*.95)*k;
-    if(s.sub){var t2=0;try{t2=s.subT.getComputedTextLength()}catch(e){}s.tw2=(t2||s.sub.length*PX.f*.62*k)+pad*2}s.tw=tw}
+    if(s.sub){var t2=0;try{t2=s.subT.getComputedTextLength()}catch(e){}s.tw2=(t2||s.sub.length*PX.f*.62*k)+pad*2;
+     /* 2026-12-26: 札の幅は「時」が2けたのときの幅にそろえる(9:23 も 12:23 も同じ置き方)。1けたのときだけ、320pxのバンコクで船着き場の丸が札に隠れていた */
+     var u2=s.sub.replace(/(^|\s)(\d):/,'$1'+'0$2:');if(u2!==s.sub){try{s.subT.textContent=u2;s.tw2=Math.max(s.tw2,s.subT.getComputedTextLength()+pad*2)}catch(e){}s.subT.textContent=s.sub}}s.tw=tw}
    var sb=!!(B0&&s.sub);if(sb)tw=Math.max(tw,s.tw2);
    var h=sb?h1*1.92:h1,w=tw+pad*2,x=s.X,y=s.Y,c=[
     ['R',x+R+gap,y-h/2,1,0],['L',x-R-gap-w,y-h/2,-1,0],['B',x-w/2,y+R+gap+2*k,0,1],['T',x-w/2,y-R-gap-h-6*k,0,-1],

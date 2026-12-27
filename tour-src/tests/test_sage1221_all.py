@@ -51,6 +51,11 @@ with sync_playwright() as pw:
         chk('%s: 縦長の全画面(pt1221・絵 %s)' % (name, g and g['art']), bool(g and g['pt']), g)
         if g and g['cv']:
             chk('%s: 縦長の背景が画面の幅と高さを覆う' % name, g['cv'][2] >= min(g['vw'], 512) - 2 and g['cv'][3] >= g['vh'] - 2, g)
+            chk('%s: 左右・上下にすき間が無い(絵が画面の端から端まで)' % name, abs(g['cv'][0]) <= 1 and abs(g['cv'][0] + g['cv'][2] - g['vw']) <= 1 and g['cv'][1] <= 1 and g['cv'][1] + g['cv'][3] >= g['vh'] - 1, g)
+            for w, h in ((320, 568), (360, 640), (412, 915)):
+                q.set_viewport_size({'width': w, 'height': h}); q.wait_for_timeout(150); k = q.evaluate(GEOM)
+                chk('%s: %dpx でも左右にすき間が無い' % (name, w), k['cv'] and abs(k['cv'][0]) <= 1 and abs(k['cv'][0] + k['cv'][2] - k['vw']) <= 1, k)
+            q.set_viewport_size({'width': 390, 'height': 844}); q.wait_for_timeout(150)
         if g and g['msg']:
             chk('%s: 台詞の箱は画面の下半分' % name, g['msg'][0] >= g['vh'] * .45, g)
         q.wait_for_timeout(1500); q.screenshot(path=os.path.join(OUT, name + '.png'))
