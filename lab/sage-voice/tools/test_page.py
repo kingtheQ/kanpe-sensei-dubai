@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""index.html を実ブラウザで通す。マイクの聞き取りは作り物(本物のマイク・本物の聞き取りは使わない)。PART=flow / size / nomic。写真は SHOT64 としてログに出す。"""
+"""index.html を実ブラウザで通す。マイクの聞き取りは作り物(本物のマイク・本物の聞き取りは使わない)。PART=flow / size / nomic / sync。写真は SHOT64 としてログに出す。"""
 import os, sys, time, json, base64, functools, threading, http.server
 from playwright.sync_api import sync_playwright
 L = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PART = os.environ.get('PART', 'flow'); ng = 0
@@ -35,6 +35,30 @@ def fit(g, name):   # はみ出し・重なり
     for a, b in (('samp', 'mirror'), ('mirror', 'card'), ('card', 'win'), ('mirror', 'win'), ('three', 'win'), ('steps', 'win')):
         if o[a] and o[b]: chk(o[a][3] <= o[b][1] + 1, '%s %s と %s が重ならない' % (name, a, b), (o[a], o[b]))
     chk(sw <= W, '%s 横にはみ出さない' % name, sw); return o
+def sync(p):   # お手本が鳴っている間、毎コマ「再生の時刻・青い文字・舌の先の位置」を取り、声の時刻の表と照らす
+    b, g = boot(p); chk(g.evaluate('__st.ipaOk()'), 'つづり・発音記号・声の時刻の表の 音の数がそろっている')
+    g.evaluate("(()=>{window.__m=[];const f=()=>{const n=__st.now();if(n&&n.t>=0)__m.push([__st.state().cur?__st.state().cur.w+(__st.state().cur.line?1:0):'',n.t,n.i,n.tip,n.lit,n.cap,document.querySelector('#slow').classList.contains('on')?'s':'n']);requestAnimationFrame(f)};requestAnimationFrame(f)})()")
+    T = g.evaluate('__st.times'); g.locator('#gow').tap(); seen = {}
+    for n in range(3):
+        until(g, 'say this word' if n == 0 else 'next word'); w = st(g)['cur']['w']; g.evaluate('__st.skip()'); say(g, w); until(g, 'short line'); g.evaluate('__st.skip()')
+        g.wait_for_function('__st.state().rec', timeout=30000)
+        if w == 'there':   # 文字をさわると、その音の口で止まる
+            shot(g, 'y0-listen'); g.locator('#w [data-i="5"]').tap(); g.wait_for_timeout(700); z = g.evaluate('__st.now()'); shot(g, 'y1-touch-er'); chk(z['lit'] == 'er' and z['tip'] > 65, 'er をさわると、舌が奥の口で止まる', z)
+        say(g, WORDSAY[w]); until(g, 'Good, now', False)
+    m = g.evaluate('__m'); print('STAT 取ったコマ', len(m)); bad = 0; back = []; tip = []
+    for w, t, i, x, l, c, sp in m:
+        K = T[('l_' if w.endswith('1') else 'w_') + w.rstrip('1') + '_' + sp][1]; e = [j for j, k in enumerate(K) if k[1] <= t < k[2]]
+        if e and i != e[0]: bad += 1
+        if not e: continue
+        k = K[e[0]]; f = (t - k[1]) / (k[2] - k[1])
+        if k[0] == 'ð': tip.append(x)
+        elif f < .5: back.append((x, k[0], w))   # 音の前半: 舌の先が もう次へ動きだしていないか
+    chk(len(m) > 300, 'コマが十分にある', len(m)); chk(bad == 0, '青い文字は、いつも声の時刻の音', bad); chk(tip and max(tip) < 36, 'th の間は、舌の先がずっと歯の間', tip and (min(tip), max(tip))); chk(back and min(back)[0] > 45, 'th のほかの音では、舌の先が歯より奥', back and sorted(back)[:4])
+    ov = [x for w, t, i, x, l, c, sp in m if w == 'there1' and l in ('o', 'v', 'er')]; print('STAT over の間の舌の先(大きいほど奥。歯は39〜48)', len(ov), round(min(ov), 1), round(sorted(ov)[len(ov) // 2], 1), round(max(ov), 1), '/ th の間', round(min(tip), 1), round(max(tip), 1)); chk(not g.errs, 'エラー0', g.errs[:3]); b.close()
+    b, g = boot(p); g.locator('#gow').tap(); until(g, 'say this word'); g.evaluate('__st.skip()'); say(g, 'there'); until(g, 'short line'); g.evaluate('__st.skip()')
+    for l in ('t', 'o', 'v', 'er', 'th', 'e'): g.wait_for_function("l=>{const n=__st.now();return n.t>=0&&n.lit===l}", arg=l, timeout=20000, polling='raf'); g.wait_for_timeout(40); shot(g, 'x-' + l)
+    b.close()
+WORDSAY = dict(them='tell them', there="it's over there", then='see you then')
 def flow(p):
     b, g = boot(p); shot(g, '00-start'); g.locator('#go').tap(); until(g, 'got lost', False); g.wait_for_timeout(2300); shot(g, '02-three'); fit(g, '3つ'); z = [sz(g)]
     chk(st(g)['snd'] == 'dh' and sorted(st(g)['picked']) == ['them', 'then', 'there'], '見本の日から、声を出す th の3つが選ばれる', st(g))
@@ -57,5 +81,5 @@ def size(p):
 def nomic(p):
     b, g = boot(p, 360, 640, NOMIC); g.locator('#gow').tap(); until(g, 'say this word', False); g.evaluate('__st.skip()'); g.locator('#samp.on').wait_for(timeout=30000); g.wait_for_timeout(900); fit(g, '360x640 見本つき'); shot(g, 'n2-sample640'); b.close()
     b, g = boot(p, init=NOMIC); g.locator('#gow').tap(); until(g, 'say this word', False); g.evaluate('__st.skip()'); g.locator('#samp.on').wait_for(timeout=30000); g.wait_for_timeout(200); g.wait_for_timeout(700); shot(g, 'n1-sample'); fit(g, '見本つき'); g.locator('#s0').tap(); until(g, 'Almost', False); g.evaluate('__st.skip()'); g.locator('#samp.on').wait_for(timeout=30000); g.locator('#s1').tap(); until(g, 'it reached me', False); chk(True, 'マイクが開かない画面でも、見本のボタンで進める'); until(g, 'short line'); g.evaluate('__st.skip()'); g.locator('#samp.on').wait_for(timeout=30000); g.locator('#slow').tap(); g.wait_for_timeout(300); chk(not g.locator('#samp.on').count(), '聞いている間に「ゆっくり」を押すと、お手本が鳴る'); g.locator('#samp.on').wait_for(timeout=30000); g.locator('#s1').tap(); until(g, 'Good, now', False); chk(not g.errs, 'エラー0', g.errs[:3]); b.close()
-with sync_playwright() as p: dict(flow=flow, size=size, nomic=nomic)[PART](p)
+with sync_playwright() as p: dict(flow=flow, size=size, nomic=nomic, sync=sync)[PART](p)
 print('失敗', ng); sys.exit(ng > 0)
