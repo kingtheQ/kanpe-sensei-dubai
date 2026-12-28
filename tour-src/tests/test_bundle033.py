@@ -10,6 +10,7 @@ STATE = {"v": 1, "trip": 1, "tk": "ow", "day": 1, "td": 1, "ph": "day", "bun": 1
 OBS = """()=>{window.__m={mut:0};new MutationObserver(function(ms){window.__m.mut+=ms.length}).observe(document.querySelector('.trip-ov'),{childList:true,subtree:true,characterData:true,attributes:true});return 1}"""
 UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36'
 bad = 0
+N = {'star': 13, 'ow': 14}   # 記録の区間は13本(STATE)。oneworld は開いたときに新しい道順の14本になる(owroute1228)。スターは記録のまま
 with sync_playwright() as pw:
     srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
     br = pw.chromium.launch(args=['--no-sandbox'])
@@ -26,7 +27,7 @@ with sync_playwright() as pw:
         for i in range(30):
             hs.add(hashlib.md5(p.screenshot(clip={'x': 0, 'y': 150, 'width': 412, 'height': 300})).hexdigest()); p.wait_for_timeout(120)
         r = p.evaluate("()=>{var t=document.querySelector('.tp'),b=t.getBoundingClientRect();return {h:Math.round(b.height),anim:getComputedStyle(t).animationName,txt:document.querySelector('.trip-ov').innerText.replace(/\\s+/g,' '),ov:document.querySelectorAll('.trip-ov').length,mut:window.__m.mut}}")
-        ok = r['h'] >= 120 and r['anim'] == 'none' and r['ov'] == 1 and r['mut'] == m0 and 'Landed 0 / 14' in r['txt'] and 'FLIGHT 1 / 14' in r['txt'] and not errs
+        ok = r['h'] >= 120 and r['anim'] == 'none' and r['ov'] == 1 and r['mut'] == m0 and 'Landed 0 / %d' % N[tk] in r['txt'] and 'FLIGHT 1 / %d ' % N[tk] in r['txt'] and not errs
         print(tk, 'OK' if ok else 'NG', '券の高さ', r['h'], 'アニメ', r['anim'], '画面の変化(通り)', len(hs), 'DOM書き換え', r['mut'] - m0, '|', r['txt'], errs)
         bad += 0 if ok else 1
         ctx.close()

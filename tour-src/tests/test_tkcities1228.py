@@ -16,7 +16,7 @@ fails = []
 def ok(c, m, info=''):
     print(('OK   ' if c else 'FAIL ') + m + ('' if c or info == '' else '  ' + str(info)[:600]))
     if not c: fails.append(m)
-WANT = {'star': 'このゲームで遊べる町 15', 'ow': '遊べる町 10・少し短い旅'}   # 2026-12-28 owroute1228: 5→10
+WANT = {'star': 'このゲームで遊べる町 15', 'ow': '遊べる町 10・短い旅'}   # 2026-12-28 owroute1228: 5→10
 
 r = subprocess.run(['node', os.path.join(HERE, 'pick221_harness.js'), os.path.join(ROOT, 'tour', 'index.html')], capture_output=True, text=True, timeout=300)
 ok(r.returncode == 0, '0 ページを node で動かせた', r.stderr[-600:])

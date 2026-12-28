@@ -22,7 +22,7 @@ L = {'ow': 'HND DOH NBO DOH HEL RVN HEL LON JFK HNL SYD SIN KUL BKK HND'.split()
 WID = {'RVN': 'rovaniemi', 'HNL': 'honolulu', 'LON': 'london', 'JFK': 'newyork', 'SYD': 'sydney', 'SIN': 'singapore', 'BKK': 'bangkok'}
 def rec(tk, code, nl, seen, n=2, day=8, td=8, hours=60, **c):
     now = int(time.time() * 1000); leg = L[tk]; old = tk == 'old'; tk = 'ow' if old else tk
-    t = dict(v=1, trip=1, rev=187, tk=tk, ow2=1, ow3=1, day=day, td=td, ph=c.pop('ph', 'day'), bun=1, r210=1, days=[], cur=dict(led=[], pick=[]), l212={'NBO': 1, 'DOH': 1, 'RVN': 1, 'HNL': 1},
+    t = dict(v=1, trip=1, rev=187, tk=tk, ow2=1, ow3=1, day=day, td=td, ph=c.pop('ph', 'day'), bun=1, r210=1, days=[], cur=dict(led=[], pick=[]), l212=dict((k, 1) for k in ('NBO', 'DOH', 'RVN', 'LON', 'JFK', 'HNL', 'SYD', 'SIN', 'BKK')),
              legs=[dict(i=i, fr=a, to=b, d=None, f=1 if i < nl else 0, l=1 if i < nl else 0) for i, (a, b) in enumerate(zip(leg, leg[1:]))],
              c=dict(dict(code=code, t0=now - int(hours * 36e5), n=n, ld='', lp=now - 36e5), **c))
     if tk == 'star': t.pop('ow2')

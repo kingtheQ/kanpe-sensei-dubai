@@ -34,7 +34,7 @@ READ = """()=>{var R=function(e){var r=e.getBoundingClientRect();return {l:r.lef
   return {tk:c.dataset.tk,box:R(c),over:c.scrollWidth-c.clientWidth,overY:c.scrollHeight-c.clientHeight,kids:[].map.call(c.children,function(k){return {c:k.className,x:k.textContent,r:R(k),over:k.scrollWidth-k.clientWidth,h:k.getBoundingClientRect().height,n:lines(k)}}),
    parts:[].map.call(c.querySelectorAll('.tktp'),function(k){return R(k)})}}),
   both:[].map.call(document.querySelectorAll('.tkboth'),R),q:[].map.call(document.querySelectorAll('.tkq'),R),panel:{l:P.left,t:P.top,r:P.right,b:P.bottom}}}"""
-WANT = {'star': 'このゲームで遊べる町 15', 'ow': '遊べる町 10・少し短い旅'}   # 2026-12-28 owroute1228: 5→10
+WANT = {'star': 'このゲームで遊べる町 15', 'ow': '遊べる町 10・短い旅'}   # 2026-12-28 owroute1228: 5→10
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])
     for w, h in ((390, 844), (360, 640), (320, 568)):
