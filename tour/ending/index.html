@@ -197,6 +197,8 @@ body{margin:0;box-sizing:border-box;background:var(--bg);color:var(--line);font-
 .tkc .tkt{align-self:stretch;margin-top:4px;padding:4px 6px;border-radius:4px;font-size:12px;font-weight:800;line-height:1.3;color:#fff;background:#2a1a10}
 .tkc .tktp{display:inline-block;white-space:nowrap}
 .tkc-star .tkt{background:#c8182a}.tkc-ow .tkt{background:#143fb0}
+/* 背の低い画面(高さ700px以下)では、1行ふえた分だけ、すき間をつめる(文字の大きさは変えない)。チケットセンターで、下の「どちらも：…」まで前と同じようにスクロールなしで見える */
+@media (max-height:700px){.tkwrap{gap:3px;padding:0}.tkpick{padding:2px 4px}.tkc{gap:1px;padding-top:5px;padding-bottom:5px}.tkc-star,.tkc-ow{border-top-width:10px}.tkc .tkf{margin-top:3px;padding:3px 6px}.tkc .tkt{margin-top:3px;padding:2px 6px}}
 .tkboth{text-align:center;font-size:12px;color:#d9d4c6}
 /* タスク221: 賢者の広間の背景は少し縮めて(幅88%)、下のチケットが見やすい高さに上げる */
 body.sage221 #sceneA{width:88%;margin:0 auto}

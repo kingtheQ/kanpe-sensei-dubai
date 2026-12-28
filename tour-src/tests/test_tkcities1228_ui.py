@@ -63,6 +63,7 @@ with sync_playwright() as pw:
                 b = tk[0]['r']; chk(t + c['tk'] + ': 町の行は切れない(どの語も帯の中・帯は券の中)', c['over'] <= 0 and c['overY'] <= 0 and tk[0]['over'] <= 0 and all(p['l'] >= b['l'] and p['r'] <= b['r'] + .5 and p['b'] <= b['b'] + .5 for p in c['parts']) and b['r'] <= c['box']['r'] and b['b'] <= c['box']['b'], (c['over'], c['overY'], tk, c['parts'], c['box']))
                 chk(t + c['tk'] + ': 券の中の行どうしが重ならない', all(k[i]['r']['b'] <= k[i + 1]['r']['t'] + .5 for i in range(len(k) - 1)), [(x['c'], x['r']) for x in k])
             chk(t + '下の共通の1行と重ならない', len(m['both']) == 1 and all(c['box']['b'] <= m['both'][0]['t'] + 4.5 for c in C), (m['both'], [c['box'] for c in C]))
+            if w >= 360: chk(t + 'スクロールしなくても、券も下の共通の1行も全部見える(直す前と同じ)', m['both'][0]['b'] <= min(m['vh'], m['panel']['b']) + .5 and m['q'][0]['t'] >= 0, (m['both'], m['vh'], m['panel']))
             pg.evaluate("()=>document.querySelector('.tkboth').scrollIntoView({block:'end'})"); pg.wait_for_timeout(200); m2 = pg.evaluate(READ)
             chk(t + '共通の1行まで見える(スクロールすれば画面の中に入る)', m2['both'][0]['b'] <= m2['vh'] + .5 and m2['both'][0]['t'] >= 0, (m2['both'], m2['vh']))
             if SHOTS and m['both'][0]['b'] > m['vh']: pg.screenshot(path=os.path.join(SHOTS, '%s-%s-%d-end.jpg' % (NAME, where, w)), type='jpeg', quality=86)
