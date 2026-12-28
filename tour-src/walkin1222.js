@@ -42,11 +42,13 @@ var WK1222=(function(){
   var fit=(A.k==='walk'?D.fit:D.fitfr)*(g.back?D.dk:1);   /* ふたりが後ろ姿の場面は D.back px 奥に立つ → 奥の人を手前のキングより大きく見せない(タスク237・253: 60〜150px 奥は 0.85倍まで) */
   var z=Math.round(g.head*fit/hd*1000)/1000;if(A.k==='walk'&&!g.back&&g.h&&shh)z=Math.min(z,Math.floor(g.h*D.cap/shh*1000)/1000);   /* 全身の上限。h=正面のキングの表示の高さ */
   var W=Math.round(sw*z),H=shh?Math.round(shh*z):0;
-  var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0);
+  var side=g.kx>=g.lx?1:-1,by=g.by-(g.back?D.back:0),fl=(typeof ARTFLOOR1228!=='undefined'&&(ARTFLOOR1228[c.bg]||[])[0])||0,x28=(typeof ARTWK1228!=='undefined'&&ARTWK1228[c.bg])||0;
+  if(fl&&by<fl)by=Math.min(g.by,fl);   /* 2026-12-28(キング「浮いて見えます」): 足裏は背景の床の上(art.js の ARTFLOOR1228) */
   var kside=side,bw=Math.round(W*.38);   /* bw: 体の半分の幅(枠は頭の中心でそろえてあるので、左右に空きがある) */
   function stopAt(sd){var edge=sd===kside?g.kx:g.lx,ew=sd===kside?g.kw:g.lw,d=Math.round(ew/2+W*.44+D.pad);if(g.back)d=Math.max(d,D.near);return edge+sd*d}
   var xs=stopAt(side);
   if(xs+bw>AWD-6||xs-bw<6){side=-side;xs=stopAt(side)}   /* キングの外側に立つ場所が無い背景だけ、ルルの外側へ */
+  if(x28){side=x28>=(g.kx+g.lx)/2?1:-1;xs=x28}   /* 2026-12-28: 机・ほかの人・水面・画面の端に重なる背景は、止まる場所を決めておく(art.js の ARTWK1228) */
   xs=Math.round(Math.max(6+bw,Math.min(AWD-6-bw,xs)));
   var P={k:A.k,who:A.who||'',png:A.png||'',z:z,W:W,H:H,side:side,xs:xs,by:by,back:g.back,n:0,ms:D.ms,step:0,off:0,dur:0,alt:A.alt||'',ahd:A.ahd||0};
   if(A.k==='walk'){

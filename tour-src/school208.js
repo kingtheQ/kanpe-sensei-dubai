@@ -47,7 +47,7 @@ var SCH208=(function(){
   var r=ensure();r.innerHTML='';r.hidden=false;
   var w=document.createElement('div');w.className='sw dim';w.style.backgroundImage='url("'+base()+cfg.bg+'")';r.appendChild(w);
   var n=cfg.people.length,pimg={};
-  cfg.people.forEach(function(id,i){var im=document.createElement('img');im.className='st8';im.alt='';im.src=base()+D.t[id].a+'.png';im.style.left=(n===1?50:(28+44*i/(n-1)))+'%';var z=D.t[id].z||1;im.onload=function(){if(im.naturalHeight)im.style.height=(im.naturalHeight*z/960*100)+'%'};w.appendChild(im);pimg[id]=im});
+  cfg.people.forEach(function(id,i){var im=document.createElement('img');im.className='st8';im.alt='';im.src=base()+D.t[id].a+'.png';var A8=at28(cfg.code);im.style.bottom=((960-A8.by)/960*100)+'%';im.style.left=(n===1?50:(A8.p?A8.p[i]:28+44*i/(n-1)))+'%';var z=D.t[id].z||1;im.onload=function(){if(im.naturalHeight)im.style.height=(im.naturalHeight*z/960*100)+'%'};w.appendChild(im);pimg[id]=im});
   var q=document.createElement('div');q.className='q';q.textContent=cfg.q;w.appendChild(q);
   var o=document.createElement('div');o.className='opt';r.appendChild(o);
   var btns=[],sel=0;
@@ -66,14 +66,14 @@ var SCH208=(function(){
   var rows=c.t.map(function(id){return {t:D.t[id].n,s:D.t[id].w,hl:id,f:function(){talk(pl,code,id,c.v[c.t.indexOf(id)])}}});
   if(pl.extra)pl.extra.forEach(function(x){rows.push({t:x.t,s:'',f:function(){mem.last[code]=null;sv();startVid(pl,x.v,'sch')}})});
   rows.push({t:'Back',s:'',f:function(){}});
-  show({bg:c.bg,q:'Who would you like to talk to?',people:c.t,rows:rows,esc:function(){}})}
+  show({code:code,bg:c.bg,q:'Who would you like to talk to?',people:c.t,rows:rows,esc:function(){}})}
  function talk(pl,code,tid,vid){mem.last[code]=tid;sv();startVid(pl,vid,'sch')}
  /* ---------- 自由時間の最後の問い ---------- */
  function pendCode(){var a=codes();for(var i=0;i<a.length;i++)if(mem.vis[a[i]]&&!mem.asked[a[i]])return a[i];return null}
  function wantAsk(){return false}   /* 210: 夜の1枚のまえには聞かない(会話の直後に聞く=after)。208 の受け口の名前は残す */
  function pick(code,cb){   /* 話していないとき: 2人から選ぶ */
   var c=D.c[code];
-  show({bg:c.bg,q:'Who is your voice teacher?',people:c.t,rows:c.t.map(function(id){return {t:D.t[id].n,s:D.t[id].w,hl:id,f:function(){choose(id);cb()}}}),esc:cb})}
+  show({code:code,bg:c.bg,q:'Who is your voice teacher?',people:c.t,rows:c.t.map(function(id){return {t:D.t[id].n,s:D.t[id].w,hl:id,f:function(){choose(id);cb()}}}),esc:cb})}
  function choose(id){if(mem.sel&&mem.sel!==id&&mem.used.indexOf(mem.sel)<0)mem.used.push(mem.sel);mem.sel=id;sv()}   /* 210: はなれた先生を覚える(もう選べない) */
  function avail(id){return !!D.t[id]&&id!==mem.sel&&mem.used.indexOf(id)<0}
  /* タスク210: 先生との会話(スクールの場面)が終わった直後に、その場で聞く。trip.js の afterScene が呼ぶ(通常モードだけ。チェックモードは afterScene を通らない)。
@@ -82,13 +82,13 @@ var SCH208=(function(){
   try{var vid=String(S0&&S0.vid||''),m=/^([a-z]{3})_sch_[fm]\d\d$/.exec(vid),code=m&&m[1],c=code&&D.c[code];
    if(!c||window.__SCH_OFF){cb();return}
    var tid=c.t[c.v.indexOf(vid)];if(!tid||!avail(tid)){cb();return}
-   show({bg:c.bg,q:'Change teacher?',people:[tid],rows:[{t:'Yes',s:D.t[tid].n,hl:tid,f:function(){choose(tid);cb()}},{t:'No',s:'',f:function(){cb()}}],esc:function(){cb()}})
+   show({code:code,bg:c.bg,q:'Change teacher?',people:[tid],rows:[{t:'Yes',s:D.t[tid].n,hl:tid,f:function(){choose(tid);cb()}},{t:'No',s:'',f:function(){cb()}}],esc:function(){cb()}})
   }catch(e){cb()}}
  function ask(cb,force){
   var code=force||pendCode();if(!code){cb&&cb();return}
   var c=D.c[code];mem.asked[code]=1;sv();
   var last=mem.last[code]&&D.t[mem.last[code]]?mem.last[code]:null;
-  show({bg:c.bg,q:'Change teacher?',people:last?[last]:c.t,rows:[
+  show({code:code,bg:c.bg,q:'Change teacher?',people:last?[last]:c.t,rows:[
    {t:'Yes',s:last?D.t[last].n:'',f:function(){if(last){choose(last);cb&&cb()}else pick(code,function(){cb&&cb()})}},
    {t:'No',s:'',f:function(){cb&&cb()}}],esc:function(){cb&&cb()}})}
  /* ---------- 地図・場所 ---------- */
@@ -102,11 +102,16 @@ var SCH208=(function(){
  /* シーンごとの背景画(教室)・先生の立ち絵。キングとルルは後ろ姿。ルルが左・キングが右・先生はキングの右 */
  /* タスク213(キング実機「机が浮いて見える。人物に対して机が大きい」): 3人とも1.4倍(キング 148×248→207×347、ルル 129×200→181×280)。足もとの影を足す。
     机とキングの高さの比 0.75→0.53。先生の倍率は teacher_data.KING_HEAD がこの高さから出す(頭がキングの1.098倍のまま) */
+ /* 2026-12-28(キング実機「Jenny先生が椅子に重なって浮いて見えます」): 前は15校とも同じ数字(足もと936)に、タスク254の「相手は60px奥」が重なって、先生の足が 876=壁の上に乗っていた。
+    教室ごとに、床の線・椅子と机の脚の下端を見て決める。by=3人の足もと(椅子の脚より手前) k/l/t=キング・ルル・先生の x(できるだけ椅子や机のすき間・何もない床) p=先生を選ぶ画面の2人の x(%) */
+ var AT1228={hnl:{by:952,t:905,p:[30,71]},ath:{by:944,t:850},bkk:{by:938,t:775,p:[50,78]},doh:{by:942},fra:{by:950,l:500,k:715,t:985},lis:{by:944,t:835},lon:{by:936,t:915},nbo:{by:938},nyc:{by:938,t:905},
+  rom:{by:942,t:905},rvn:{by:938,t:935},sin:{by:938,t:935},syd:{by:952,l:560,k:768,t:1100},hnd:{by:936,t:900},zur:{by:946,l:510,k:738,t:1060}};
+ function at28(code){var a=AT1228[code]||{};return {by:a.by||936,k:a.k||560,l:a.l||330,t:a.t||880,p:a.p||null}}
  function art(){
   if(typeof ART==='undefined')return;
-  Object.keys(D.c).forEach(function(code){var c=D.c[code];c.t.forEach(function(tid,i){var T=D.t[tid];
-   ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:936,w:181,h:280,sh:80},king:{n:'hall-king-back',x:560,by:936,w:207,h:347,sh:109},
-    people:[{n:'@'+T.a,x:880,by:936,z:T.z,spk:1}],bubble:{x:880,y:360}}}})});
+  Object.keys(D.c).forEach(function(code){var c=D.c[code],A=at28(code);c.t.forEach(function(tid,i){var T=D.t[tid];
+   ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:A.l,by:A.by,w:181,h:280,sh:80},king:{n:'hall-king-back',x:A.k,by:A.by,w:207,h:347,sh:109},
+    people:[{n:'@'+T.a,x:A.t,by:A.by-6,z:T.z,spk:1,at1228:1}],bubble:{x:A.t,y:360}}}})});
   if(typeof artIdFor==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^[a-z]{3}_sch_[fm]\d\d$/.test(v)&&ART['sch_'+v])return 'sch_'+v;return a0(S)}}}
  /* チェックモード: 点検パネル(CHECK ボタンの中)に1行。通常と同じ地図の見た目は変えない(タスク202)。問いの画面を開く・選びなおす */
  function chkRow(pan,el,sbtn,close){
