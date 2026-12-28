@@ -28,11 +28,11 @@ OWDLG = {'london': {
             4: {'n': "British Airways to New York? That's Terminal Five at Heathrow. Anything else?",
                 'jp': 'ブリティッシュ・エアウェイズのニューヨーク行きなら、ヒースローの第5ターミナル。ほかには？'}}},
     'lon_dep_board1': {
-        'intro': 'ヒースロー第5ターミナルの出発ホール。右の案内板に、行き先の列が光っている。ニューヨーク行きの行は目立つ色で、ゲートの欄は「Wait in lounge」。案内係の男性は、その欄の前で止まる人を毎日たくさん見ている。',
+        'intro': 'ヒースロー第5ターミナルの出発ホール。右の案内板に、行き先の列が並んでいる。ニューヨーク行きの行を探すと、ゲートの欄は「Wait in lounge」。案内係の男性は、その欄の前で止まる人を毎日たくさん見ている。',
         'lines': {
             1: {'y': "*Yes*. *We* are *flying* to *New* *York*. *How* *do* *we* *read* this *board*?", 'jp': 'はい。ニューヨークへ飛びます。この案内板は、どう見ればいいですか。'},
             2: {'n': "Sure. Time on the left, city in the middle, gate on the right. Go on, find New York.", 'jp': 'ええ。左が時刻、まん中が都市、右が搭乗口。さあ、ニューヨークを探して。'},
-            3: {'y': "*I* *found* *New* *York*. The *row* is *bright*, *but* *I* *cannot* *see* the *gate*.", 'jp': 'ニューヨークを見つけました。その行は明るいですが、ゲートが見つかりません。'},
+            3: {'y': "*I* *found* *New* *York*, *but* *I* *cannot* *see* the *gate*.", 'jp': 'ニューヨークを見つけました。でも、ゲートが見つかりません。'},
             5: {'o0': {'y': "*Which* *gate* is *New* *York*, *please*?", 'jp': 'ニューヨーク行きは何番ゲートですか。'}}}},
     'lon_dep_ticket1': {
         'intro': 'ヒースロー第5ターミナルのチェックイン。世界一周の航空券を見せる。係員はてきぱきと進め、聞かれることを先に答える。',
@@ -117,13 +117,15 @@ def js(J, city):
     d, t, h = J(OWDLG[city]), J(OWTIP.get(city, {})), J(OWHEAD.get(city, {}))
     if city == 'honolulu':
         d, t = '(TRIP.owOld1228()?' + J(OLDHNL) + ':' + d + ')', '(TRIP.owOld1228()?' + J(OLDTIP) + ':' + t + ')'
+    # ロンドンの案内板の動く札(絵)は LISBON の行が光っているので、oneworld では重ねない(下の絵の、文字のない案内板だけになる)。ニューヨーク行きの札の絵は「必要な絵の一覧」に入れた
+    x = "try{ART.londboard.dep.fx=[]}catch(e){}" if city == 'london' else ''
     return ("/* 2026-12-24・owroute1228: oneworld の券のときだけ言いかえる台詞(ow1224_data.py) */\n"
             "window.OW1224={d:" + d + ",t:" + t + ",h:" + h + ",on:0,apply:function(){try{if(OW1224.on||TRIP.state().tk!=='ow')return false;OW1224.on=1;"
             "Object.keys(OW1224.d).forEach(function(v){var o=OW1224.d[v],D=DLG[v];if(!D)return;if(o.fin)D.fin=o.fin;if(o.intro)D.intro=o.intro;"
             "Object.keys(o.lines||{}).forEach(function(i){var a=o.lines[i],L=D.lines[i];if(!L)return;['n','y','jp'].forEach(function(k){if(a[k])L[k]=a[k]});"
             "['o0','o1'].forEach(function(k,j){if(a[k]&&L.opts&&L.opts[j])Object.keys(a[k]).forEach(function(q){L.opts[j][q]=a[k][q]})})})});"
             "Object.keys(OW1224.t).forEach(function(p){if(PBY[p]&&PBY[p].tip)OW1224.t[p].forEach(function(x,i){if(x)PBY[p].tip[i]=x})});"
-            "Object.keys(OW1224.h).forEach(function(m){if(MODES[m])MODES[m].h=OW1224.h[m]});return true}catch(e){return false}}};OW1224.apply();\n")
+            "Object.keys(OW1224.h).forEach(function(m){if(MODES[m])MODES[m].h=OW1224.h[m]});" + x + "return true}catch(e){return false}}};OW1224.apply();\n")
 
 
 def rows():

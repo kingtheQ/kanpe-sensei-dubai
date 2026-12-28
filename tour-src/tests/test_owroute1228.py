@@ -103,6 +103,9 @@ L = json.dumps({v: DLG['ow']['LON']['D'][v] for v in ow1224_data.OWDLG['london']
 ok('Terminal Five' in L and 'British Airways' in L and 'Terminal Two' not in L and '第2ターミナル' not in L and 'TAP' not in L, 'C4 oneworld のロンドンは、第5ターミナルからブリティッシュ・エアウェイズ')
 ok('ヒースロー第5ターミナルからニューヨークへ' in DLG['ow']['LON']['head']['dep'] and DLG['ow']['LON']['tip']['udboard'] == ['ヒースロー第5ターミナルの出発案内', 'ニューヨーク行きを案内板で確かめる'] and DLG['ow']['HNL']['tip']['hnboard'][1] == 'シドニー行きのゲートを探す' and DLG['ow']['SIN']['tip']['sgboard'][1] == 'クアラルンプール行きのゲートを探す', 'C5 地図の札と見出しも、oneworld の行き先')
 
+PG = open(os.path.join(ROOT, 'tour', 'london', 'index.html'), encoding='utf-8').read(); FX = 'ART.londboard.dep.fx=[]'
+ok(PG.count(FX) == 1 and re.search(r"if\(OW1224\.on\|\|TRIP\.state\(\)\.tk!=='ow'\)return false;[^\n]*" + re.escape(FX), PG) and 'london-departure-board-strip.png' in PG, 'C6 ロンドンの「LISBON」が光る案内板の札は、oneworld のときだけ重ねない(スターは今までどおり)')
+
 # ---- D 場面・会話・単語カード ----
 for c in TOWN['ow'][1:]:
     a, b = DLG['star'][c]['D'], DLG['ow'][c]['D']; shape = lambda d: [(sorted(l), [sorted(o) for o in l.get('opts') or []]) for l in d['lines']]
