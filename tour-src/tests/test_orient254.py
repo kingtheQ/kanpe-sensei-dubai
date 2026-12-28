@@ -8,7 +8,7 @@
   基準:
    1) 立って話す場面に横向きのキング・ルル(room-*-walk-b / wide-*-walk-b)が1つも出ない。
    2) 後ろ向きの場面は 540 以上。正面(room-king-idle)の場面は FRONTOK の理由つきだけ(12。2026-12-23 再訪5を足して17。2026-12-24 街角の雑談1を足して18)。
-   3) 後ろ向きのふたりの横(足もとが同じ線)に話し相手が立たない。例外は SITOK(座る相手)の理由つきだけ。
+   3) 後ろ向きのふたりの横(足もとが同じ線)に話し相手が立たない。例外は SITOK(座る相手)と NARROW1228(床がせまい背景。2026-12-28)の理由つきだけ。
    4) 歩く場面は今までどおり横向きの歩きのコマを使う(art.js の歩きの部分が残っている)。
    5) 話し相手を奥へ立たせる決まりの数値が1か所(ART254GAP/DX/MIN/NEAR)にあり、art.js の3つの経路(artDep・部屋・ベルト)が artRS254 を使う。
   実行: python3 -I -B tour-src/tests/test_orient254.py(先に python3 tour-src/build.py)
@@ -62,6 +62,9 @@ FRONTOK = {  # 正面のまま(キングが座っている・相手の顔が見�
     'honolulu:hnl_rv_drive': '車の中に二人が乗った1枚の絵(2026-12-24 キングの依頼書。立ったキング・ルルは出さない)'}
 SITOK = {  # 座る相手はベンチ・席ごと絵に組み込まれていて動かせない(ふたりは後ろ姿で隣に立つ)
     'nbo:nbo_lounge2': 'ラウンジのソファに座る男性', 'doha:doh_city_t2': 'ベンチで本を読む学生(座る)', 'doha:doh_rv_t4': 'ベンチで本を読む学生(座る)'}
+NARROW1228 = {  # 2026-12-28(キング実機「椅子に重なって浮いて見えます」): 床がせまく、40px 奥は水の上・敷物の上になる背景。足裏を床に乗せる方を優先し、床の中でいちばん奥に立たせる
+    'lisbon:lis_x_river_bridge': '川べりの歩道。奥は川の水面', 'lisbon:lis_rv_rbridge_b': '同上(再訪)',
+    'bangkok:bkk_x_massage_night': 'マットの手前の床。奥はマットの上', 'bangkok:bkk_rv_mass_c': '同上(再訪)'}
 
 side, back, front, viol = [], [], [], []
 for key, v in M.items():
@@ -81,9 +84,10 @@ for key, v in M.items():
 ok('1 立って話す場面に横向きのキング・ルルが出ない(横向き %d 場面)' % len(side), not side, side[:12])
 ok('2 後ろ向きの場面は 540 以上(%d)・正面は %d 場面' % (len(back), len(front)), len(back) >= 540)
 ok('2b 正面の場面は FRONTOK の理由つきだけ', sorted(front) == sorted(FRONTOK), (set(front) ^ set(FRONTOK)))
-bad = [x for x in viol if x[0] not in SITOK]
+bad = [x for x in viol if x[0] not in SITOK and x[0] not in NARROW1228]
 ok('3 後ろ向きのふたりの横(同じ足もとの線)に話し相手が立たない(例外 %d)' % len(viol), not bad, bad[:12])
-ok('3b SITOK の例外は今も座る相手の場面(古くなった例外が残っていない)', set(x[0] for x in viol) <= set(SITOK) and set(SITOK) >= set(x[0] for x in viol))
+ok('3b SITOK・NARROW1228 の例外は今も要る場面だけ(古くなった例外が残っていない)', set(x[0] for x in viol) <= set(SITOK) | set(NARROW1228) and set(NARROW1228) <= set(x[0] for x in viol), set(x[0] for x in viol) ^ (set(SITOK) | set(NARROW1228)))
+ok('3c 床がせまい場面(NARROW1228)でも、話し相手はふたりより奥・足裏は床の線(art.js の ARTFLOOR1228)より手前', all(936 <= x[3] < x[5] for x in viol if x[0] in NARROW1228), [x for x in viol if x[0] in NARROW1228])
 
 art = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read()
 ok('4 歩く場面は横向きの歩きのコマを使う', "kimg=im[kf?'king-walk-b':'king-walk-a']" in art and "limg=im[['lulu-walk-a','lulu-walk-b','lulu-walk-c','lulu-walk-b'][lf]]" in art)

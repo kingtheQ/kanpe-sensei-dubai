@@ -110,8 +110,9 @@ var SCH208=(function(){
  function art(){
   if(typeof ART==='undefined')return;
   Object.keys(D.c).forEach(function(code){var c=D.c[code],A=at28(code);c.t.forEach(function(tid,i){var T=D.t[tid];
-   ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:A.l,by:A.by,w:181,h:280,sh:80},king:{n:'hall-king-back',x:A.k,by:A.by,w:207,h:347,sh:109},
-    people:[{n:'@'+T.a,x:A.t,by:A.by-6,z:T.z,spk:1,at1228:1}],bubble:{x:A.t,y:360}}}})});
+   ART['sch_'+c.v[i]]={bg:c.bg,mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:330,by:936,w:181,h:280,sh:80},king:{n:'hall-king-back',x:560,by:936,w:207,h:347,sh:109},
+    people:[{n:'@'+T.a,x:880,by:936,z:T.z,spk:1}],bubble:{x:880,y:360}}};
+   var P=ART['sch_'+c.v[i]].dep,S=P.people[0];P.lulu.x=A.l;P.king.x=A.k;P.lulu.by=P.king.by=A.by;S.x=P.bubble.x=A.t;S.by=A.by-6;S.at1228=1})});   /* 大きさはどの教室も同じ・立つ場所だけ AT1228(教室ごと)。at1228=artRS254 で奥へ動かさない */
   if(typeof artIdFor==='function'){var a0=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');if(/^[a-z]{3}_sch_[fm]\d\d$/.test(v)&&ART['sch_'+v])return 'sch_'+v;return a0(S)}}}
  /* チェックモード: 点検パネル(CHECK ボタンの中)に1行。通常と同じ地図の見た目は変えない(タスク202)。問いの画面を開く・選びなおす */
  function chkRow(pan,el,sbtn,close){
