@@ -12753,8 +12753,9 @@ var ONE1228=(function(){
  /* 場面のない丸・ほかの場所へ行く行がある丸(パタヤの Hotel)の「1回行った」。はじめから・点検の「到着直後にもどす」で、いっしょに消える */
  function mark(id){if(save.vis&&save.vis[id])return;if(!save.vis||typeof save.vis!=='object')save.vis={};save.vis[id]=1;storeSave()}
  /* 会話が終わっている: 言う番が1つも残っていない */
+ var OWN=/_(cafe242[a-z]*|les242|ft)$/;   /* 英会話カフェ・自由な会話は、自分の出口を持っている(freetalk.js・cafe242.js) */
  function over(S){
-  if(!S||S.rec1228||S.hub||!S.vid||!S.d||G.camp||S.d.camp78||S.d.ev||S.d.win||S.d.dream||S.d.reveal)return false;   /* win=券の窓口と賢者の広間は、1つずつ続きから始まる流れ(window.js)なので、そのまま */
+  if(!S||S.rec1228||S.hub||!S.vid||!S.d||G.camp||S.d.camp78||S.d.ev||S.d.win||S.d.dream||S.d.reveal||OWN.test(S.vid))return false;   /* win=券の窓口と賢者の広間は、1つずつ続きから始まる流れ(window.js)なので、そのまま */
   var L=S.turns||[],n=L.length,T=L[n-1];if(!n)return false;
   if(G.ti>=n)return true;
   return G.ti===n-1&&(G.phase==='pass'||G.phase==='rep')&&!(T&&T.pay&&!T.payd)}
@@ -12773,7 +12774,7 @@ var ONE1228=(function(){
    var S=pend()||(over(G.scene)?G.scene:null);if(!S)return false;
    stopSay();clearTimers();clearPanel();G.sid++;luHelp=false;luTalk=false;spSay=false;G.evCont=null;AFT=null;if(window.PA&&PA.discard&&S.pl&&S.pl.id==='hplane')PA.discard();
    if(!S.evd){S.evd=1;evNote(S)}
-   if(S.from==='hub'){S.from='map';S.left1228=1}   /* ▶の画面でなく、地図へ */
+   S.left1228=1;if(S.from==='hub')S.from='map';   /* ▶の画面でなく、地図へ */
    G.phase='clear';G.scene=S;finishScene();return true}catch(e){return false}}
  /* ◀(#exitBtn)の決まりは「自由な会話の途中なら FT.exit、でなければ地図へ」。その FT.exit の後ろに足す(ボタンの処理の文は変えない) */
  if(typeof FT!=='undefined'){var _fx=FT.exit;FT.exit=function(){return _fx.apply(this,arguments)||leave()}}
@@ -12795,6 +12796,7 @@ var ONE1228=(function(){
  function depEnd(S){
   try{
    if(!CITY||!S||!S.pl||!MODES.dep)return false;
+   if(S.left1228&&(S.vid==='sin_ktv1'||S.vid==='nyc_x_gospel')){showMap();return true}   /* ◀ で出たとき: 続き(歌の部屋・聖歌隊の歌)は始めず、地図へ。もう一度入れば聞ける */
    if(menuBack(S))return true;
    var L=MODES.dep.p;if(!L.length||L[L.length-1].id!==S.pl.id)return false;
    if(!L.every(placeSeen1228))return false;
