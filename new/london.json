@@ -1,0 +1,42 @@
+{
+"ok": [
+"st_lon_tube1",
+"st_lon_info1",
+"st_lon_luggage1",
+"st_lon_cafe1",
+"st_lon_shop1",
+"st_lon_hotel_breakfast",
+"st_lon_dep_board1",
+"st_lon_dep_ticket1",
+"st_lon_dep_gate1",
+"st_lon_x_museum_ticket",
+"st_lon_x_big_ben",
+"st_lon_x_tower_ravens",
+"st_lon_x_afternoon_tea",
+"st_lon_x_ev_lulu_bus",
+"st_lon_x_apt_trains",
+"fr_lon_tube1",
+"fr_lon_info1",
+"fr_lon_luggage1",
+"fr_lon_cafe1",
+"fr_lon_shop1",
+"fr_lon_hotel1",
+"fr_lon_dep_board1",
+"fr_lon_dep_ticket1",
+"fr_lon_dep_gate1",
+"fr_lon_x_museum_ticket",
+"fr_lon_x_big_ben",
+"fr_lon_x_tower_ravens",
+"fr_lon_x_taxi",
+"fr_lon_x_afternoon_tea",
+"fr_lon_x_ev_lulu_bus",
+"fr_lon_x_apt_trains"
+],
+"err": {},
+"blocked": {
+"fonts.googleapis.com": 2,
+"api.open-meteo.com": 1,
+"kanpe-speech-relay.jungood1219.workers.dev": 3,
+"cdn.jsdelivr.net": 3
+}
+}
