@@ -66,6 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tw{animation:lgt 1.4s steps(1,end) infinite}
 @keyframes lgt{50%{opacity:.15}}
 .gfar{position:absolute;inset:0;pointer-events:none}
+.glay{position:absolute;inset:0;display:block;width:100%;height:100%}
 .gtrk{position:absolute;left:0;bottom:40%;width:64px;animation:trk 26s linear infinite}
 .gtax{position:absolute;left:0;bottom:46%;width:72px;animation:tax 70s linear infinite}
 .gtrk svg,.gtax svg{display:block;width:100%;shape-rendering:crispEdges}
@@ -2539,18 +2540,25 @@ function buildGate(){
  R(svg,85,hz-8,13,8,P.wall2);R(svg,85,hz-10.2,13,2.4,P.roof);R(svg,88,hz-5,7,5,P.wall);
  R(svg,0,hz,100,2.4,P.grass);
  R(svg,0,hz+2.4,100,Hs-hz-2.4,P.apron);
- placePix(svg,PLANE_ROWS,PLANE_PAL_FAR,6,hz-1,26);placePix(svg,PLANE_ROWS,PLANE_PAL_FAR,44,hz-1,26);
  var ly=hz+Hs*.2;for(var x=0;x<100;x+=9)R(svg,x,ly,5,.7,P.line);
  R(svg,49.6,hz+Hs*.28,.8,Hs,P.line);
+ /* 奥→手前の順は「足もとの線」で決める(地平線 hz からの幅。画面の高さが変わっても順番は同じ):
+    建物(hz) → 誘導路の飛行機(+3.6) → 投光器(+6) → 作業車(+9) → 止まっている飛行機(+11.5) → 手前の飛行機 → タラップ車 */
+ function layer(){return se('svg',{viewBox:'0 0 100 '+Hs.toFixed(2),preserveAspectRatio:'xMidYMid slice','shape-rendering':'crispEdges','class':'glay'})}
+ var poles=layer(),park=layer();
  [[17],[90]].forEach(function(o){var x=o[0];
-  if(P.lit){var cn=se('polygon',{points:(x-1.6)+','+(hz-15.4)+' '+(x+1.6)+','+(hz-15.4)+' '+(x+8)+','+(hz+9)+' '+(x-8)+','+(hz+9),fill:P.lamp,opacity:.1});svg.appendChild(cn)}
-  R(svg,x,hz-16,.8,22,P.pole);R(svg,x-2.2,hz-17.6,5.2,1.6,P.pole);R(svg,x-1.8,hz-16.2,1,.8,P.lamp);R(svg,x-.4,hz-16.2,1,.8,P.lamp);R(svg,x+1,hz-16.2,1,.8,P.lamp)});
+  if(P.lit){var cn=se('polygon',{points:(x-1.6)+','+(hz-15.4)+' '+(x+1.6)+','+(hz-15.4)+' '+(x+8)+','+(hz+9)+' '+(x-8)+','+(hz+9),fill:P.lamp,opacity:.1});poles.appendChild(cn)}
+  R(poles,x,hz-16,.8,22,P.pole);R(poles,x-2.2,hz-17.6,5.2,1.6,P.pole);R(poles,x-1.8,hz-16.2,1,.8,P.lamp);R(poles,x-.4,hz-16.2,1,.8,P.lamp);R(poles,x+1,hz-16.2,1,.8,P.lamp)});
+ placePix(park,PLANE_ROWS,PLANE_PAL_FAR,6,hz-1,26);placePix(park,PLANE_ROWS,PLANE_PAL_FAR,44,hz-1,26);
  if(P.lit){for(var j=0;j<12;j++){var tl=R(svg,3+j*8,hz+3,1.2,.7,'#ffd84a');tl.setAttribute('class','tw');tl.style.animationDelay=(j%4*.3)+'s'}}
  [[22,Hs*.88],[80,Hs*.9]].forEach(function(c){R(svg,c[0],c[1],1.6,2,'#ff7a3c');R(svg,c[0]-.3,c[1]+2,2.2,.5,'#2a1a10')});
  bg.appendChild(svg);
- /* 作業車と、遠くをすべる飛行機 */
- var t1=div('gtrk');t1.appendChild(buildTractor());far.appendChild(t1);
- var t2=div('gtax');t2.appendChild(pix(PLANE_ROWS,PLANE_PAL_FAR));far.appendChild(t2);
+ /* 遠くをすべる飛行機・投光器・作業車・止まっている飛行機(この順に重ねる。順番は動いても変わらない) */
+ function footAt(px){return 'calc(50% - '+(px*W/100).toFixed(1)+'px)'}
+ var t2=div('gtax');t2.style.bottom=footAt(3.6);t2.appendChild(pix(PLANE_ROWS,PLANE_PAL_FAR));far.appendChild(t2);
+ far.appendChild(poles);
+ var t1=div('gtrk');t1.style.bottom=footAt(9);t1.appendChild(buildTractor());far.appendChild(t1);
+ far.appendChild(park);
  /* 手前: 飛行機(ゆれる・ライト点滅)と、去っていくタラップ車 */
  var plw=div('plw');plw.appendChild(pix(PLANE_ROWS,PLANE_PAL));
  plw.appendChild(div('blk','left:84.7%;top:2.2%;background:#ff3b30'));plw.appendChild(div('blk','left:51.6%;top:87.8%;background:#fff;animation-delay:.5s'));
