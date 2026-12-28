@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """新しい町のページを実ブラウザ(390px)で開いて、(1)全場面を声の見本(にせのマイク)で最後まで通す (2)決めた瞬間の写真を撮る。
 使い方: python3 -B look.py /写し 出力 ページ コード   外への通信は全部止めて、行き先ごとに数える(中継は呼ばない)。"""
-import json, os, re, sys
+import json, os, re, sys, time
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tests', 'flow025'))
@@ -24,6 +24,7 @@ FS.prototype.abort=FS.prototype.stop=function(){this.k=0};window.SpeechRecogniti
 
 def main():
     root, out, page, code = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
+    pi, pn = (int(x) for x in (sys.argv[5] if len(sys.argv) > 5 else '0/1').split('/'))   # 手分け: 0/6 など
     C = nckit.City(code); os.makedirs(out, exist_ok=True); srv = serve(root); base = 'http://127.0.0.1:%d' % srv.server_address[1]; B = {}; bad = []
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
@@ -42,11 +43,11 @@ def main():
         START = "(v)=>{var T=__T,pl=null;for(var k in T.PBY){if(T.PBY[k].v&&T.PBY[k].v.indexOf(v)>=0){pl=T.PBY[k];break}}if(!pl)pl=T.PBY[Object.keys(T.PBY)[0]];window.__done=0;T.G.evCont=function(){window.__done=1};T.startVid(pl,v)}"
         STATE = "()=>{var G=__T.G,S=G.scene;return {view:G.view,ph:G.phase,ti:G.ti,vid:S&&S.vid,n:S&&S.turns&&S.turns.length,done:window.__done,opts:document.querySelectorAll('#panel .dqbox .dq,#panel .jcards .jcard').length,sil:__T.PREF.silent,p:(document.getElementById('panel')||{}).innerText,m:(document.getElementById('msg')||{}).innerText}}"
         pg = new(); fresh(pg)
-        vids = [C.vid(s['id']) for s in C.sc]
+        vids = [C.vid(s['id']) for s in C.sc][pi::pn]
         have = set(pg.evaluate('()=>Object.keys(__T.DLG)'))
         lost = [v for v in vids if v not in have]; print('ページに無い場面', lost)
         # 1. 声だけで全部の場面を通す
-        ok = 0; tot = 0
+        ok = 0; tot = 0; t0 = time.time()
         for v in vids:
             if v in lost: continue
             tot += 1; last = ''; st = None
@@ -61,9 +62,10 @@ def main():
                 if q < 900 and not errs: ok += 1
                 else: bad.append('%s 止まった場所 %s / エラー %s' % (v, json.dumps(st, ensure_ascii=False)[:420], errs[:2])); snap(pg, 'stuck_' + v); fresh(pg)
             except Exception as ex: bad.append(v + ' ' + str(ex)[:200]); fresh(pg)
-        print('声で通した場面 %d/%d  声で選んだ回数 %d' % (ok, tot, pg.evaluate('()=>window.__vp')))
+        print('声で通した場面 %d/%d' % (ok, tot), '%.0f秒' % (time.time() - t0), flush=True)
         # 2. 写真
-        fresh(pg); pg.wait_for_timeout(900); pg.evaluate('()=>{window.__hold=1}'); snap(pg, '00_map')
+        fresh(pg)
+        if not pi: pg.wait_for_timeout(900); pg.evaluate('()=>{window.__hold=1}'); snap(pg, '00_map')
         def until(pg, cond, n=300):
             for i in range(n):
                 pg.wait_for_timeout(100); st = pg.evaluate(STATE)
@@ -72,13 +74,15 @@ def main():
             return st
         for i, s in enumerate(C.sc):
             v = C.vid(s['id'])
-            if v in lost: continue
+            if i % pn != pi or v in lost: continue
             try:
                 pg.evaluate("()=>{window.__hold=1}"); pg.evaluate(START, v); pg.wait_for_timeout(1500); snap(pg, 'a_%s' % s['id'])
+                if s['id'] not in PHOTO: fresh(pg); continue
                 pg.evaluate("()=>{window.__hold=0}"); st = until(pg, lambda x: x['opts'] > 0 or x['vid'] != v or x['view'] != 'scene', 260)
                 if st['opts'] and s['id'] in PHOTO: pg.evaluate("()=>{window.__hold=1}"); pg.wait_for_timeout(350); snap(pg, 'b_%s_choice' % s['id'])
                 fresh(pg)
             except Exception as ex: bad.append('photo ' + v + str(ex)[:120]); fresh(pg)
+        if pi: br.close(); return done(B, bad)
         # 話せないモード(指で選ぶ)
         p2 = new(1); fresh(p2)
         s0 = next(s for s in C.sc if s['id'] == 'cafe1'); p2.evaluate(START, C.vid('cafe1'))
@@ -88,8 +92,10 @@ def main():
             fresh(pg); pg.evaluate("(c)=>{var p=__T.PBY[c+'school'];__T.SCH.open(p||{id:c,code:c})}", code); pg.wait_for_timeout(700); snap(pg, '01_teachers')
         except Exception as ex: bad.append('teacher ' + str(ex)[:150])
         br.close()
+    done(B, bad)
+def done(B, bad):
     print('外へ出ようとして止めた通信', json.dumps(B)); print('中継への通信(止めた数。届いたのは0)', sum(n for h, n in B.items() if 'relay' in h or 'workers.dev' in h))
     for b in bad: print('NG', b)
-    print('失敗', len(bad))
+    print('失敗', len(bad), flush=True)
 PHOTO = ('cafe1', 'hotel1', 'shop1', 'dep_checkin1', 'rv_cafe', 'fr_trouble', 'immig1')
 if __name__ == '__main__': main()
