@@ -8,6 +8,12 @@
 - 次の候補（キング「2は申請のあとにします」）：oneworld 券の道順を、いまある町へつなぎ直す。数は区間から数えるので自動で変わる。文の「短い旅」はキングに確認。
 - 参考にしたURL：なし。
 
+## 今回（12/28・搭乗ゲートの重なり順）
+- `world/index.html` の `buildGate`：足もとの線の順に重ねる。物を足すときもこの順に入れる。前後の画像は `docs/pm/deliverables/gatedepth1228-shots/`。
+- 恒常テスト：`test_gatedepth1228.py`（実ブラウザ・4つの画面サイズ）。
+- 未確認：Android 実機。
+- 参考にしたURL：なし。
+
 ## 今回（12/28・1か所は1回で終わる／光る所は入れる所だけ）
 - 報告書：`docs/pm/deliverables/onestop1228-report-v1.md`（原因・全都市の数・変えたテストの一覧）。画面は `onestop1228-shots/`。
 - 済みの数え方は `trip.js` の `ALT1228`（同じ丸の中の場面）と `onemap.js` の `isDone`、◀ と出発の終わりは `tour-src/onestop1228.js`。丸の▶に行を足したら `ALT1228` に足す。
