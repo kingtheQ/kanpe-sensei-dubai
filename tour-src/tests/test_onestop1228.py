@@ -59,6 +59,7 @@ for c in CITIES:
         chk(n + 'E 前の記録: 全部終えて飛んでいない(出発の日も) → 🌏 だけが光る', all(O[k]['go'] and O[k]['globe'] and O[k]['left'] == [] and O[k]['glow'] == [] for k in ('full', 'fullF')), (O['full'], O['fullF']))
         chk(n + 'E 着いたばかり: 光るのは最初の手続き1か所だけ・🌏 は光らない', len(O['none']['glow']) == 1 and not O['none']['globe'], O['none'])
         chk(n + 'E 前の記録で、済んだ所が光らない・エラーなし', all(not v['doneglow'] and not v['errs'] for v in O.values()), {k: (v['doneglow'], v['errs']) for k, v in O.items()})
+        chk(n + 'E 出発の日に開き直す・「次の国へ」: まだの場所の最初へ入る(済んだチェックインに入り直さない)。全部済みなら地図のまま', all(x['got'] == x['want'] for x in X['depart']), X['depart'])
         chk(n + 'G 済んだ店・案内は、もう一度入れる(%d か所)' % len(X['again']), X['again'] and all(a[1] == 'scene' for a in X['again']), X['again'])
 for tk in ('star', 'ow'):
     chk('RVN(%s) キングの実機: ギフトショップ → Ahkio → ゲートの順に、1回ずつで次が光る(どちらも ◀ で出た形)' % tk, R[('unit', 'RVN')].get(tk, {}).get('king') == [['rshop', ['rshop']], ['rahk', ['rahk']], ['', ['rgate']]], R[('unit', 'RVN')].get(tk, {}).get('king'))
