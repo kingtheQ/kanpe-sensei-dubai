@@ -59,7 +59,7 @@ for c, o in P.items():
         g = lambda st, suf: [s['k'] for s in W[st]['spots'] if s['g'] and (s['g'].endswith('_' + suf) if suf != 'town' else (not re.search('_(arr|dep)$', s['g']) and s['g'] not in late))]
         ok('open' in g('early0', 'arr') and set(g('early0', 'town')) == {'lock'}, 'P7 %s oneworld・前からの記録: 表の日が前の都市のままでも、到着の手続きは開く' % c, W['early0']['spots'][:4])
         ok(set(g('earlyArr', 'town')) == {'open'} and set(g('earlyArr', 'dep')) == {'lock'}, 'P8 %s oneworld・前からの記録: 到着を終えていれば街が開き、出発は鍵' % c, [(s['id'], s['k']) for s in W['earlyArr']['spots']])
-        ok('open' in g('earlyTown', 'dep'), 'P9 %s oneworld・前からの記録: 必須を全部終えていれば出発が開く' % c)
+        ok({'open', 'wait'} & set(g('earlyTown', 'dep')), 'P9 %s oneworld・前からの記録: 必須を全部終えていれば出発の鍵が外れる(24時間たつ前は、断られる前から時計。2026-12-28)' % c)
         ok(set(g('rest', 'town')) == {'open'} and 'open' in g('rest', 'dep') and all(s['k'] == 'open' for s in W['rest']['spots'] if s['x']), 'P10 %s oneworld・休養日の途中だった記録: 街も寄り道も出発も開く(全部閉じる日はもう無い)' % c, [(s['id'], s['k']) for s in W['rest']['spots']])
         ok(set(g('late', 'town')) == {'open'} and 'open' in g('late', 'dep'), 'P11 %s oneworld・日が過ぎていた記録: 街を閉じ直さない' % c, [(s['id'], s['k']) for s in W['late']['spots']])
         kinds = set(s['k'] for s in W['mid']['spots'] + W['arrived']['spots']); ok(kinds >= {'lock', 'open'}, 'K0 %s oneworld: 鍵とふつうが見分けられる' % c, kinds)

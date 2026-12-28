@@ -35,7 +35,7 @@ function mk(kind,seen,normal){
   const legs=T.LEGS.star.map((l,i)=>({i,fr:l[0],to:l[1],d:null,f:0,l:0}));
   for(let i=0;i<legs.length;i++){legs[i].f=1;legs[i].l=1;if(legs[i].to===CODE)break}
   const td=T.groupTd(T.ARRGRP[CODE]);
-  ls['kanpe-trip-v1']=JSON.stringify({v:1,trip:1,rev:999,tk:'star',day:td,td,ph:'day',legs,days:[],cur:{led:[],pick:[]},bun:1,r210:1,c:{code:CODE,t0:Date.now()-3600e3,n:0,ld:ymd(CODE),lp:Date.now()}});
+  ls['kanpe-trip-v1']=JSON.stringify({v:1,trip:1,rev:999,tk:'star',day:td,td,ph:'day',legs,days:[],cur:{led:[],pick:[]},bun:1,r210:1,c:{code:CODE,t0:Date.now()-25*3600e3,n:0,ld:ymd(CODE),lp:Date.now()}});   /* 2026-12-28: 着いてから25時間。24時間たつ前の出発は光らず時計になった(test_depclock1225.py・test_onestop1228.py)ので、光り方は出発できる時刻のあとで見る */
  }
  if(normal)ls['kanpe-chk235-normal']='1';   /* 作り物の Storage では chk1: へ向ける仕組みが効かないので、そのままの名前で置く */
  ls['kanpe-tour-save-v1']=JSON.stringify({ticket:'star',seen:sv});

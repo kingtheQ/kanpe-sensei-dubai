@@ -64,15 +64,16 @@ for c, d in R.items():
         first = next((x for x in rw if not x['lock'] and '✓' not in x['tag']), None)
         if first and not first['sel']: T.append((k, 'sel', first))
         if c == 'DOH' and ':' in k and 'pickH' in o and any('✓' not in x['tag'] for x in rw[:2]) and next(x['v'] for x in rw[:2] if '✓' not in x['tag']) != o['pickH']: T.append((k, 'pick', o['pickH']))   # 前に地図で押したときに始まった場面と同じ
-        sp = {x['id']: x for x in o['map']['spots']}; inseen = any(q[0] in o.get('seen', []) for q in d['rows'] if q[1] == r)
-        want = (not sp[h]['done'] or (not o['locks'][r] and not inseen)) and not sp[h]['lock']
+        sp = {x['id']: x for x in o['map']['spots']}; inseen = any(q[0] in o.get('seen', []) for q in d['rows'])
+        want = not sp[h]['done'] and not sp[h]['lock']   # 2026-12-28 キング「1か所は1回行けば終わる形に」「光っている所は、入れる所だけ」: 済んだホテルは、中に新しい場面が開いても光らない
+        if not k.startswith(('none', 'chk')) and sp[h]['done'] != inseen: G.append((k, 'done', sp[h], inseen))   # ホテルの中のどの場面でも、1つ終えれば済み
         if not k.startswith(('none', 'chk')) and sp[h]['glow'] != want: G.append((k, sp[h], want))
         if o['tap']['phase'] != 'hub' or o['tap']['at'] != h: N.append((k, o['tap']))
     ok(not E, 'B1 %s: どの記録(%d 通り)でも、ページの例外がない' % (c, len(d['rec'])), E)
     ok(not S, 'B2 %s: 開いてホテルの画面を出しただけでは、場面の記録も旅の記録も変わらない' % c, S)
     ok(not L, 'B3 %s: ホテルに入れないのに、中の場所だけ開いている記録はない' % c, L)
     ok(not T, 'B4 %s: 行の並び・開き方・最初に選ばれている行が、今までの決まりどおり' % c, T[:3])
-    ok(not G, 'B5 %s: ホテルの丸は、まだの場面がいま入れるときだけ光る' % c, G[:3])
+    ok(not G, 'B5 %s: ホテルの丸は、中のどれか1つを終えれば済みになって、もう光らない(2026-12-28)' % c, G[:3])
     ok(not N, 'B6 %s: ホテルの丸を押すと、ホテルの中を選ぶ画面が出る' % c, N[:3])
     ok(d['rec']['star:pos_in']['map']['pos'] == h, 'B7 %s: 前の記録で %s に立っていたら、ホテルに立つ' % (c, r), d['rec']['star:pos_in']['map']['pos'])
 if 'rec' in R['DOH']:
@@ -86,7 +87,7 @@ if 'rec' in R['DOH']:
             if [x['lock'] for x in rows(o)] != lk or o['tap']['msg'] != msg: b.append((tk, k, [x['lock'] for x in rows(o)], o['tap']['msg']))
     ok(not b, 'B8 ドーハ: 記録ごとの行と案内の文(スター券・oneworld 券とも %d 通り)' % len(EXP), b)
     num = {k: d['rec']['star:' + k]['map']['n'] for k in ('arrived', 'first', 'hotel', 'nextday', 'both')}
-    ok(num == {'arrived': [0, 16], 'first': [1, 16], 'hotel': [2, 16], 'nextday': [2, 16], 'both': [4, 16]}, 'B9 ドーハ: 街の「n / 全部」は、まとめる前と同じ数え方(全部は16のまま)', num)
+    ok(num == {'arrived': [0, 5], 'first': [1, 5], 'hotel': [1, 5], 'nextday': [1, 5], 'both': [1, 5]}, 'B9 ドーハ: 街の「n / 全部」は、場所の数(2026-12-28。ホテルは中の食堂も合わせて1か所。前は場面の数 16)', num)
     ok(all(d['rec'][t + ':depday']['locks'] == {'chotel': True, 'cbreak': True} for t in ('star', 'ow')), 'B10 ドーハ: 出発の日は、ホテルにも食堂にも戻れない(今までどおり)')
 
 # ---- C 遊ぶ ----
@@ -105,7 +106,7 @@ for c, d in R.items():
         s = [x for x in L if x['k'] == 'shut'][0]
         ok(s['v'] == 'doh_city_h3' and s['st']['phase'] == 'hub' and s['st']['msg'] == 'Breakfast opens tomorrow morning.' and not s['seen'], 'C7 %s: 着いた日に朝ごはんを押しても始まらず、いつ開くかを言う' % t, s['st'])
         d2 = [x for x in L if x['k'] == 'day2'][0]; g = {x['id']: x['glow'] for x in d2['look']['spots']}
-        ok(d2['day'] == m['day'] + 1 and d2['n'] == 1 and not d2['locks']['cbreak'] and g['chotel'] and [x['v'] for x in d2['menu'] if x['sel']] == ['doh_city_h3'], 'C8 %s: 次の朝(日は1つだけ進む)、ホテルの丸が光り、朝ごはんが選ばれている' % t, (d2['day'], m['day'], d2['n'], d2['locks'], g))
+        ok(d2['day'] == m['day'] + 1 and d2['n'] == 1 and not d2['locks']['cbreak'] and not g['chotel'] and [x['v'] for x in d2['menu'] if x['sel']] == ['doh_city_h3'], 'C8 %s: 次の朝(日は1つだけ進む)、ホテルの丸は光らないが、入ると朝ごはんが選ばれている(2026-12-28)' % t, (d2['day'], m['day'], d2['n'], d2['locks'], g))
         ok([x['v'] for x in sc] == ['doh_city_h1', 'doh_city_h2', 'doh_city_h3', 'doh_city_h4'] and [x['hour'] for x in sc] == [21, 21, 7, 7], 'C9 %s: 4場面が今までの順番。旅の時刻は夜21時・朝7時のまま' % t, [(x['v'], x['hour']) for x in sc])
 
 # ---- D 時間帯(ロンドンの朝食は朝だけ) ----

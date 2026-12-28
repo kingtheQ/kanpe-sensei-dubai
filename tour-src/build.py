@@ -1950,6 +1950,7 @@ def apt_patch(o, page, modes_of):
     if hall:   # 2026-12-25 キング: ドーハの到着ホールは、入ると▶で3つ(カラクの店・SIMのブース・メトロの駅)から選ぶ
         js += "\n" + _rd('hall1225.js').replace('/*HALL1225*/null', J(hall))
         o = rep(o, "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);", "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);if(typeof HALL1225!=='undefined'&&HALL1225&&HALL1225.is(plh))first=HALL1225.first(plh);")
+    o = rep(o, "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);", "if(window.__lob241&&plh.id==='hsong')first=__lob241.first(plh);if(plh.first1228!=null){first=plh.first1228;plh.first1228=null}")   # 2026-12-28: 寄り道の行のあと、本編の行を選んだ形でもどる(onestop1228.js)
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def onemap_patch(o, page, modes_of):
     modes_of = dict(modes_of)
@@ -1963,6 +1964,8 @@ def onemap_patch(o, page, modes_of):
     js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))
     js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
     js += "\n" + hotel1225_js(page, modes_of)   # 2026-12-25: ホテルの中を選ぶ画面(同じホテルの中の場所を、地図では1つにまとめる)
+    js += "\n" + _rd('onestop1228.js').replace("/*ONECITY*/''", "'" + ('' if page == 'tour' else page) + "'")   # 2026-12-28(キング実機): 1か所は1回で終わる
+    if page != 'tour': o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}", "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(ONE1228.depEnd(S))return;")
     js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def hotel1225_js(page, modes_of):
@@ -2021,7 +2024,8 @@ def trip_patches(o, page):
     o = rep(o, "function closeSettings(){$m('setView').hidden=true;", "function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}")   # 2026-12-25: 閉じたら、自由な会話の続きへ
     # 場所の鍵・タブの鍵
     o = rep(o, "function lockedPlace(id){if(MODE!=='arr'&&MODE!=='dep')return false;",
-            "function lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
+            "function placeSeen1228(p){return p.v.some(function(v){return save.seen[v]>0||TRIP.alt1228(v).some(function(w){return save.seen[w]>0})})}   /* 2026-12-28: 同じ丸の中の場面は、どれか1つで済み(trip.js の ALT1228) */\nfunction lockedPlace(id){if(window.__CHK)return false;if(TRIP.lockedPlace(id))return true;if(MODE!=='arr'&&MODE!=='dep')return false;")
+    o = rep(o, "if(PLACES[k].id===id)return false;if(!PLACES[k].v.some(function(v){return save.seen[v]>0}))return true}", "if(PLACES[k].id===id)return false;if(!placeSeen1228(PLACES[k]))return true}")
     o = rep(o, "b.dataset.m=k;b.addEventListener('click',function(){",
             "b.dataset.m=k;b.addEventListener('click',function(){if(G.view==='map'&&MODE!==k&&!window.__CHK&&TRIP.lockedMode(k)){if(TRIP.refuseTab&&TRIP.refuseTab(k))return;try{Snd.jingle('buzz')}catch(e){}return}")
     # タスク202(キング決定 2026-12-12「消してほしい、テストは本番の見た目をみたいから」): 地図の下の大きな合宿ボタン(boothBtn)は、チェックモードにも出さない。ボタンの絵(HTML)・更新・クリックを全部外す
@@ -2686,7 +2690,7 @@ o_pre = o   # 終わりの場面の土台(エンジンの部品はナイロビ�
 o = rep(o, "function runStory(vid){", "function runStory(vid){if(window.__lobbyPick&&window.__lobbyPick(vid))return;")   # タスク066: ロビーの案内の3択(ショータイム・プール・Balcony Bar)
 o = rep(o, "function enterPlace(id){var pl=PBY[id];if(evGate(", "function enterPlace(id){var pl=PBY[id];if(pl.listen){songListen(pl);return}if(pl.rest){roomRest(pl);return}if(evGate(")
 # 場所を上から順に開く決まり: 場面の数が空の場所(ホテルのロビー・ホテルの部屋。任意)は「遊んだか」の数に入れず、飛ばして次の場所を開く(タスク051)
-o = rep(o, "if(!PLACES[k].v.some(function(v){return save.seen[v]>0}))return true}return false}", "if(PLACES[k].v.length&&!PLACES[k].v.some(function(v){return save.seen[v]>0}))return true}return false}")
+o = rep(o, "if(!placeSeen1228(PLACES[k]))return true}return false}", "if(PLACES[k].v.length&&!placeSeen1228(PLACES[k]))return true}return false}")
 # オープニングのチャント: 賢者の広間の最初の会話の「GO！」(最初の操作)を押したあとに鳴らす
 o = rep(o, "b.addEventListener('click',function(){GO190.mark(S);intro190Off();if(S.d.story)playInter(-1,npcTurn);else npcTurn()});if(sk190)b.click()}", "b.addEventListener('click',function(){GO190.mark(S);intro190Off();if(window.__songGo)window.__songGo(S);if(S.d.story)playInter(-1,npcTurn);else npcTurn()});if(sk190)b.click()}")
 # 場面が変わったら、曲を鳴らしてよい場面にいるかを確かめる(離れたらすぐ止める)
@@ -3387,7 +3391,7 @@ o = rep(o, "function pickV(pl){\n var ids=pl.v,min=1e9;ids.forEach(function(i){m
         " if(pl.seq){for(var q=0;q<ids.length;q++)if((save.seen[ids[q]]||0)===min)return ids[q]}\n")
 # 2026-12-21 パタヤの▶選択画面(kpattaya): '@場所' の行はその場所(ホテル)の次の場面へ・todHide の場所は、その時間に出ない場面(TODONLY)の行を出さない
 o = rep(o, "plh.menu.forEach(function(m){var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv]||(window.__lob241&&__lob241.done(plh,m[1])),function(){runStory(rv)})});",
-        "plh.menu.forEach(function(m){if(m[1].charAt(0)==='@'){var hp=PBY[m[1].slice(1)];if(hp)item(m[0],hp.v.every(function(i){return save.seen[i]}),function(){G.at=hp.id;startVid(hp,pickV(hp),null)});return}"
+        "plh.menu.forEach(function(m){if(m[1].charAt(0)==='@'){var hp=PBY[m[1].slice(1)];if(hp)item(m[0],hp.v.every(function(i){return save.seen[i]}),function(){G.at=hp.id;startVid(hp,pickV(hp),null);if(G.scene)G.scene.via1228=plh.id});return}"
         "if(plh.todHide&&window.TODONLY&&typeof TOD!=='undefined'){var tt=TODONLY[m[1]];if(tt&&tt.indexOf(TOD.now())<0)return}"
         "var rv=TOD.res(plh,m[1]);item(m[0],save.seen[rv]||(window.__lob241&&__lob241.done(plh,m[1])),function(){runStory(rv)})});if(plh.todHide)box.className+=' dq8';")
 o = rep(o, ".dq .ok{margin-left:auto;", ".dqbox.dq8 .dq{min-height:46px;padding-top:4px;padding-bottom:4px;font-size:20px}\n.dq .ok{margin-left:auto;")   # 行き先が8つまである選択(パタヤ): 390×844 の画面で「マップにもどる」まで見えるよう行を少し低く(46px=指で押せる高さ)

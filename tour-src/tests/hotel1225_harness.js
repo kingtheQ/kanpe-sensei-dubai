@@ -78,7 +78,7 @@ function open(ls,o){const r=boot(FILE,(o||{}).slot,ls,o),c=r.ctx,ev=s=>{try{retu
  /* 夜の1枚・朝の1枚(trip-ov)を閉じ、待っているタイマーを進める */
  w.flush=()=>{for(let i=0;i<60;i++){for(let q=0;q<200&&r.q();q++)r.step();const ov=c.document.body.children.filter(e=>/^trip-ov|^sr-ov/.test(e.className));if(!ov.length)return;const t=ov[ov.length-1];if(/trip-ask/.test(t.className)){t.children[1].children[0].click();continue}   /* もう1日いる */
    const row=(t.children.filter(k=>k.className==='trip-list')[0]||{children:[]}).children[0];if(row&&/calm-opt/.test(row.className))row.click();t.click()}w.loop=c.document.body.children.map(e=>e.className+':'+e.textContent.slice(0,80)).join('|')||1};
- w.look=()=>{w.map();const S=O.states();return {pos:O.pos(),at:ev('G.at'),mode:ev('MODE'),spots:O.st.spots.map((s,i)=>({id:s.id,done:S.a[i].done,lock:S.a[i].lock,glow:S.glow.indexOf(i)>=0,k:O.kind3(s.id)})),n:[ev('(function(){var d=0;PLACES.forEach(function(p){p.v.forEach(function(v){if(save.seen[v])d++})});return d})()'),ev('TOTALV')],err:w.mapErr||''}};
+ w.look=()=>{w.map();const S=O.states();return {pos:O.pos(),at:ev('G.at'),mode:ev('MODE'),spots:O.st.spots.map((s,i)=>({id:s.id,done:S.a[i].done,lock:S.a[i].lock,glow:S.glow.indexOf(i)>=0,k:O.kind3(s.id)})),n:(ev('refreshMap()'),String(r.IDS.pips&&r.IDS.pips.textContent||'').split(' / ').map(Number)),err:w.mapErr||''}};
  w.tap=id=>{ev('G.view="map"');O.st.pos=id;ev('G.at="'+id+'"');O.st.lastAt=id;O.tap(id);return w.st()};
  w.locks=()=>Object.fromEntries([HID,IN].map(k=>[k,!!c.TRIP.lockedPlace(k)]));
  w.pick=k=>ev('pickV(PBY["'+k+'"])');

@@ -20,8 +20,6 @@ var OM198=(function(){
  /* 2026-12-25(キング「同じホテルの中なのに、別の場所へ行くように見える」): ホテルの中の場所(食堂・屋上・廊下・部屋)は丸にしない。CFG の inh = {中の場所: [ホテル, その場所の MODE]}。選ぶのは hotel1225.js の画面 */
  var INH={};CFG.maps.forEach(function(m){for(var k in m.inh||{})INH[k]=m.inh[k]});
  function home(id){return Object.prototype.hasOwnProperty.call(INH,id)?INH[id][0]:id}
- /* ホテルの中に「いま入れて、まだ1度も遊んでいない場所」がある(ドーハの次の朝の食堂など)。前は、その場所の丸が光っていた */
- function inNew(i){var s=st.spots[i],r=false;(s&&s.inn||[]).forEach(function(k){var p=PBY[k];if(p&&!anySeen(p)&&!lockedIn(k,INH[k][1]))r=true});return r}
  function mapOf(m){for(var i=0;i<CFG.maps.length;i++)if(CFG.maps[i].modes.indexOf(m)>=0)return CFG.maps[i];return null}
  function on(){try{return !!mapOf(MODE)}catch(e){return false}}
  /* その MODE のスポットを見せるか(入口ページ: 羽田の出発は券を買って羽田にいる間・28日目の羽田はその日。英会話カフェは通常でも出す=タスク203) */
@@ -33,7 +31,12 @@ var OM198=(function(){
   if(m==='camp')return false;
   return true}
  function vlist(p){return (p&&p.tkv&&save.ticket&&p.tkv[save.ticket])||(p&&p.v)||[]}
- function anySeen(p){return vlist(p).some(function(v){return (save.seen[v]||0)>0})}
+ /* 2026-12-28(キング「1か所は1回行けば終わる形に」): 同じ丸の中で選べる場面は、どれか1つを終えれば済み(trip.js の ALT1228 と同じ数え方)。
+    場面のない丸: ▶で選ぶ所(ナイロビのホテル)は選べる場面のどれか1つ、ミニゲーム(崖のトランポリン・スケート場)は1回入ったら(save.vis。onestop1228.js が書く) */
+ function seenV(v){return (save.seen[v]||0)>0}
+ function alts(p){var o=[];vlist(p).forEach(function(v){try{o=o.concat(TRIP.alt1228(v))}catch(e){}});return o}
+ function anySeen(p){return vlist(p).some(seenV)||alts(p).some(seenV)}
+ function been(p){if(!p)return false;if(save.vis&&save.vis[p.id])return true;return !!(p.menu&&p.menu.some(function(x){if(seenV(x[1]))return true;try{return seenV(TOD.res(p,x[1]))||!!(window.__lob241&&__lob241.done(p,x[1]))}catch(e){return false}}))}
  function lockedMode(m){if(chk())return false;try{return typeof TRIP!=='undefined'&&TRIP.lockedMode?!!TRIP.lockedMode(m):false}catch(e){return false}}
  /* 今までの lockedPlace を、その MODE の盤面だったとして呼ぶ(解放順序は現行のまま) */
  function lockedIn(id,m){
@@ -54,9 +57,10 @@ var OM198=(function(){
  function idx(id){for(var i=0;i<st.spots.length;i++)if(st.spots[i].id===id)return i;return -1}
  /* 寄り道(タスク203): branch のあるスポット。物語順の本道・解放・済み・今の数え方に入らない。道は branch に書いた場所から枝分かれする */
  function isBr(i){return !!(st.spots[i]&&st.spots[i].bp>=0)}
- /* 済: 場面のある場所は1つでも遊んだら。場面のない場所(ホテルのロビー・部屋など)は、後ろのスポットを遊んでいたら */
+ /* 済: 場面のある場所は1つでも遊んだら。場面のない場所は、中で何か1つ遊んだら(1228)、または後ろのスポットを遊んでいたら */
  function isDone(i){
-  var p=PBY[st.spots[i].id];if(vlist(p).length)return anySeen(p);
+  var p=PBY[st.spots[i].id];if(save.vis&&save.vis[p.id])return true;if(vlist(p).length)return anySeen(p);
+  if(been(p))return true;
   for(var j=i+1;j<st.spots.length;j++){if(isBr(j))continue;var q=PBY[st.spots[j].id];if(vlist(q).length&&anySeen(q))return true}
   return false}
  /* 2026-12-23 キング判断: 済んだら地図から入れないのは「本当の手続き」だけ(入国審査・出国審査・保安検査・手荷物受け取り・税関・検疫=一度済んだら現実でも戻れない場所)。
@@ -78,7 +82,7 @@ var OM198=(function(){
       鍵マーク = これから開く場所(絵はそのままの色。灰色・半透明にしない) / グレー・半透明(鍵マークなし) = 終わって、もう入れない場所 / ふつう = いま入れる場所
     グレーにするのは、済んだ手続き(procFin)と、もう二度と開かない場所(TRIP.gone1224: もう出た都市・出発の日に戻れない街)。店・案内・乗り場は済んでも何回でも入れる(2026-12-23 キング判断)ので、ふつうのまま */
  function gone(i){try{return !chk()&&typeof TRIP!=='undefined'&&!!TRIP.gone1224&&TRIP.gone1224(st.spots[i].id)}catch(e){return false}}
- /* 2026-12-25(キング): 24時間ルールで一度断られた後の、出発カウンター。出発できる時刻まで光を消し、時計の印と「12:42 PMから」を出す('wait')。記録と時刻は trip.js の depClock。
+ /* 2026-12-25(キング)・2026-12-28(断られる前から): 24時間ルールの出発カウンター。出発できる時刻まで光を消し、時計の印と「12:42 PMから」を出す('wait')。記録と時刻は trip.js の depClock。
     時計が付くのは1か所だけ=鍵の開いている最初の出発の場所。順番でまだ開いていない出発の場所は、今までどおり鍵だけ(時計も時刻も付けない)。街の必須が残っていて出発が全部鍵なら、どこにも付かない */
  function depInfo(){try{return chk()||typeof TRIP==='undefined'||!TRIP.depClock?null:TRIP.depClock()}catch(e){return null}}
  function depSpot(){
@@ -88,16 +92,16 @@ var OM198=(function(){
  function kind3(i,lock){return procFin(i)||(lock&&gone(i))?'fin':lock?'lock':i===st.wi?'wait':'open'}
  function states(){
   var out=[],cur=-1;
-  st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i),inn:d&&!l&&inNew(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
+  st.spots.forEach(function(s,i){var d=isDone(i),l=lockedIn(s.id,s.m);out.push({done:d,lock:l,br:isBr(i)});if(cur<0&&!d&&!l&&!isBr(i))cur=i});
   /* タスク214(キング決定 2026-12-14): 光る＝行ける場所。済んでいない・鍵のないスポットは全部光る(寄り道も)。済めば赤いスタンプになり光は減る。
      鍵のスポット(到着の手続き中の街・出発など)は光らない。2人が立っている場所は光らせない(次に行く場所を目立たせる)。
      ただし行ける場所がそこしかないとき(最初のスポットに立っているときなど)は、そこを光らせる */
   var pi=st.pos?idx(st.pos):-1,glow=[],other=false,sl=story217(out);
   /* 217: 鍵が働かないとき(チェックモード・券を買う前)も、光る場所は旅と同じ順番(到着の手続き→街→出発)にする。押せば入れるのは今までどおり */
-  st.wi=waitSpot();if(st.wi>=0)out[st.wi].wait=true;   /* 1225: 断られた後の出発カウンターは、時刻まで光らせない */
-  function can(a,i){return (!a.done||a.inn)&&!a.lock&&!a.wait&&!(sl&&sl(i))}   /* 1225: ホテルは、中に新しく入れる場所があるあいだも光る */
+  st.wi=waitSpot();if(st.wi>=0)out[st.wi].wait=true;   /* 1225・1228: 出発カウンターは、出発できる時刻まで光らせない(断られる前から) */
+  function can(a,i){return !a.done&&!a.lock&&!a.wait&&!(sl&&sl(i))}   /* 2026-12-28(キング「光っている所は、入れる所だけ」「1か所は1回で終わる」): 済んだホテルは、中に新しい場面が開いても光らない(押せばいつでも入れて、続きが選べる) */
   out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
-  out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other||a.inn))glow.push(i)});
+  out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
   var pn=proc224(out);if(pn>=0)glow=[pn];   /* 224: 到着・出発の手続き中は、次に進む手続きのスポットだけが光る(2人が立っていても。寄り道・スクールは光らない) */
   out.forEach(function(a,i){a.can=can(a,i)});   /* 2026-12-22(演出の試作): 行ける(済んでいない・鍵なし・旅の順番で閉じていない) */
   return {a:out,cur:cur,glow:glow}}
@@ -116,7 +120,7 @@ var OM198=(function(){
    for(k in TRIP.REQ210)TRIP.REQ210[k].forEach(function(g){CITY[g]=k});for(k in TRIP.DEP210)CITY[TRIP.DEP210[k]]=k;
    for(i=0;i<n;i++){var g=TRIP.PLACEGRP[st.spots[i].id],c=g&&CITY[g];kind[i]='';
     if(g==='hnd_dep'){kind[i]='dep';c='HND'}else if(g==='hnd_ret'){kind[i]='ret';c='HND'}
-    else if(c)kind[i]=g===TRIP.ARRGRP[c]?'arr':g===TRIP.DEP210[c]?'dep':'town';
+    else if(c)kind[i]=g===TRIP.ARRGRP[c]?'arr':g===TRIP.DEP210[c]?(st.spots[i].m==='apt'?'':'dep'):'town';   /* 1228: 空港の寄り道(シンガポールのジュエル)は手続きに数えない。前は、手続きの最中に「次の手続き」として1つだけ光っていた */
     city[i]=c||'';if(c&&cs.indexOf(c)<0)cs.push(c)}
    function pi2(j){var s=st.spots[j],L=MODES[s.m]&&MODES[s.m].p;if(!L)return j;for(var q=0;q<L.length;q++)if(L[q].id===s.id)return q;return j}
    function ahead(j,i){var a=st.spots[j],b=st.spots[i];return a.m===b.m?pi2(j)<pi2(i):j<i}
@@ -496,8 +500,9 @@ var OM198=(function(){
  document.addEventListener('visibilitychange',function(){if(!document.hidden)depTick()});window.addEventListener('pageshow',depTick);
  function pips(){
   var pe=document.getElementById('pips');if(!pe)return;pe.textContent='';var d=0;
-  PLACES.forEach(function(p){vlist(p).forEach(function(v){if(save.seen[v])d++})});
-  for(var i=0;i<TOTALV;i++)pe.appendChild(el('i',i<d?'on':''));pe.appendChild(el('span','pn',d+' / '+TOTALV))}
+  /* 2026-12-28: 数えるのは場面でなく場所。前は出発を全部終えても「5 / 10」で、まだ残りがあるように見えた。ホテルの中の場所は、地図の丸と同じくホテルに含める */
+  var L=PLACES.filter(function(p){return home(p.id)===p.id&&vlist(p).length}),n=L.length;L.forEach(function(p){if(anySeen(p)||save.vis&&save.vis[p.id])d++});
+  for(var i=0;i<n;i++)pe.appendChild(el('i',i<d?'on':''));pe.appendChild(el('span','pn',d+' / '+n))}
 
  /* ---------- 天気のチップ: 都市名＋気温・湿度・天気(タスク122 の WX を使う。取れないときは平年値) ---------- */
  var WJP={clear:'晴れ',cloudy:'くもり',rain:'雨',snow:'雪'};
@@ -737,11 +742,11 @@ var OM198=(function(){
  /* タスク235: 点検パネルから呼ぶ(チェックモードの中だけ働く)。normal(on)=「通常の開き方で見る」の切替。arrive()=いまの都市の地図の済みを、点検の記録の中だけ消して、到着直後にもどす */
  function setNormal(yes){if(!chk())return false;try{if(yes)localStorage.setItem(NORMKEY,'1');else localStorage.removeItem(NORMKEY)}catch(e){}st.built='';try{if(G.view==='map'&&on())render(true)}catch(e){}return chkNormal()}
  function arrive(){if(!chk())return false;var map=mapOf(MODE);if(!map)return false;
-  spotsOf(map).map(function(s){return s.id}).concat(Object.keys(map.inh||{})).forEach(function(id){var p=PBY[id],a=vlist(p).slice();if(p&&p.tkv)Object.keys(p.tkv).forEach(function(k){a=a.concat(p.tkv[k])});a.forEach(function(v){delete save.seen[v]})});
+  spotsOf(map).map(function(s){return s.id}).concat(Object.keys(map.inh||{})).forEach(function(id){var p=PBY[id],a=vlist(p).slice();if(p&&p.tkv)Object.keys(p.tkv).forEach(function(k){a=a.concat(p.tkv[k])});alts(p).concat(p.menu?p.menu.map(function(m){return m[1]}):[]).forEach(function(v){a.push(v)});if(save.vis)delete save.vis[id];a.forEach(function(v){delete save.seen[v]})});
   try{storeSave()}catch(e){}
   st.pos=null;st.lastAt=G.at;   /* 立つ場所は sync() が済みから決め直す(何も済んでいなければ最初の手続きの場所) */
   st.built='';try{if(G.view==='map')render(true)}catch(e){}return true}
- var api={home:home,inh:INH,depTick:depTick,DEPL:DEPL,goTo:goTo,hotel:hotel,checkedIn:checkedIn,kind3:function(id){var i=idx(id);st.wi=waitSpot();return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
+ var api={home:home,inh:INH,depTick:depTick,DEPL:DEPL,goTo:goTo,hotel:hotel,checkedIn:checkedIn,anySeen:anySeen,been:been,lu:luLine,kind3:function(id){var i=idx(id);st.wi=waitSpot();return i<0?null:kind3(i,lockedIn(id,st.spots[i].m))},FINL:FINL,st:st,cfg:CFG,on:on,mapOf:mapOf,states:states,lockedIn:lockedIn,render:render,idx:idx,standPos:standPos,tap:tap,chkNormal:chkNormal,setNormal:setNormal,arrive:arrive,
   setMode:function(m){setMode(m)},showMap:function(){showMap()},mode:function(){return MODE},view:function(){return G.view},at:function(){return G.at},
   seen:function(v,n){save.seen[v]=n==null?1:n},save:function(){return save},clock:clock,POSKEY:POSKEY,
   night:night,slotNow:slotNow,wxFx:wxFx,setWx:function(r){st.wxr=r;wxFx()},fx:fx,

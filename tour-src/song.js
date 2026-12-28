@@ -108,7 +108,7 @@ setInterval(songLyric,60);
    印(行った所の ✓・次に選ぶ所)は今の遊びの間だけ持つ(保存キーは足さない)。ロビーから入ったときだけ戻す(チェック画面などから単独で開いたときは今のまま、マップへ) */
 var lob241={cur:null,done:{},backNext:0,
  go:function(k){this.cur=k},
- end:function(){var k=this.cur;this.cur=null;if(!k||!PBY.hsong)return false;this.done[k]=1;this.backNext=1;enterHub(PBY.hsong);return true}};
+ end:function(){var k=this.cur;this.cur=null;if(!k||!PBY.hsong)return false;this.done[k]=1;try{ONE1228.mark('hsong')}catch(e){}this.backNext=1;enterHub(PBY.hsong);return true}};
 window.__lob241={
  done:function(plh,k){return plh&&plh.id==='hsong'&&!!lob241.done[k]},
  first:function(plh){var f=0,m=plh.menu||[];for(var i=0;i<m.length;i++){if(!lob241.done[m[i][1]]){f=i;break}}return f},
