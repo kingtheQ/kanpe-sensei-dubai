@@ -20,7 +20,7 @@ chk('1 背景21枚(2026-12-24 受け取り用を追加)は 1536×960・23場面�
 S = rd('tour-src/sea1223.js'); code = re.sub(r'/\*.*?\*/', '', S, flags=re.S)
 chk('2 海のゲーム: 画面に日本語を出さない・保存しない', not re.search(r'[぀-ヿ一-鿿]', code) and not re.search(r'localStorage|storeSave|TRIP|save\.seen\[?[^;]*=[^=]', code))
 chk('2b 海のゲームはホノルルのページだけ', 'var SEA1223=' in rd('tour/honolulu/index.html') and 'var SEA1223=' not in rd('tour/sydney/index.html'))
-BY1225 = {'hnl_x_pearl': 955}   # 2026-12-25 キング「ふたりを話し相手の近くへ」: 看板の文字を隠さないよう、石だたみの手前に立つ(art.js の ART1225AT)
+BY1225 = {'hnl_x_pearl': 955, 'hnl_cafe1': 910, 'hnl_x_apt_market': 930}   # 後ろの2つは 2026-12-28: 相手の足が台の板の上だったので床の線へ下ろし、ふたりも同じだけ手前へ(art.js の ARTFLOOR1228)   # 2026-12-25 キング「ふたりを話し相手の近くへ」: 看板の文字を隠さないよう、石だたみの手前に立つ(art.js の ART1225AT)
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox']); pg = page(br, base, init=INIT + 'window.__SEA_MANUAL=1;')

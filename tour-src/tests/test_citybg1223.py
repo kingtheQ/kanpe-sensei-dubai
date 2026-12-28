@@ -54,7 +54,7 @@ B = lambda v: [m['by'] for m in q[v] if m['k'] == 'belt']
 chk('11 荷物の底の線', B('lis_bag1') == [600] and B('nyc_bag1') == [660] and B('syd_dep_exit1') == [688] and 636 in B('lon_dep_gate1'))
 chk('12 AirTrain は動かさない', not q['nyc_x_apt_airtrain'] and not q['nyc_x_apt_terminal'])
 PK = [(r['v'], m) for r in R for m in r['mot'] if m['k'] == 'park']
-chk('13 車・バス・トナカイは前を向いて来る(絵が左向き=右から off>0 / ローマのタクシーだけ右向き=左から off<0)', len(PK) == 6 and all((m['off'] < 0) == (v == 'rom_taxi1') for v, m in PK), [(v, m['off']) for v, m in PK])
+chk('13 車・バス・トナカイは前を向いて来る(絵が左向き=右から off>0 / ローマのタクシーだけ右向き=左から off<0)', len(PK) == 7 and all((m['off'] < 0) == (v == 'rom_taxi1') for v, m in PK), [(v, m['off']) for v, m in PK])
 chk('14 ローマのタクシーは、歩道の運転手より手前に描く', [m.get('over') for v, m in PK if v == 'rom_taxi1'] == [1])
 import base64, io
 sh = Image.new('RGB', (398 * len(shots) - 8, 450), 'white')

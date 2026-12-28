@@ -78,6 +78,7 @@ def box(d):
     elif len(g) >= 4: x, y, w, h = g[0], g[1], g[2], g[3]
     else: x, y, w, h = g[0], g[1], d[6], d[7]
     return (d[4] + d[2] * x, d[5] + d[3] * y, d[2] * w, d[3] * h)
+FLR = {k: int(v) for k, v in re.findall(r"'([\w.-]+\.png)':\[(\d+)", re.search(r'var ARTFLOOR1228=\{(.*?)\};', art, re.S).group(1))}
 srv, base = R.server()
 gap = int(re.search(r'ART254GAP=(\d+)', art).group(1))   # タスク254: 横に立つ話し相手はふたりの向こう側(足もと GAP px 奥)
 with sync_playwright() as pw:
@@ -102,7 +103,9 @@ with sync_playwright() as pw:
         if big: kh = max(b[1] + b[3] for b in K) - min(b[1] for b in K); chk('%s: 全身 %.0fpx がキングの全身 %.0fpx の 0.95〜1.05 倍' % (vid, bot - top, kh), .95 <= (bot - top) / kh <= 1.05, (bot - top, kh))
         else: chk('%s: 縮尺 %.3f(1.00±0.05。1回だけの縮小=ぼかさない)' % (vid, z), abs(z - 1) <= .05, z)
         kfeet = max(b[1] + b[3] for b in K) if K else 0
-        chk('%s: 足もと y=%d が床の線(キングの足もと y=%d、または横に立つ決まりの %dpx 奥。±10px)' % (vid, bot, kfeet, gap), K and (abs(bot - kfeet) <= 10 or abs(bot - (kfeet - gap)) <= 10), (bot, kfeet, gap))
+        flr = FLR.get(info['bg'])   # 2026-12-28: 床がせまい背景は、gap px 奥だと足が壁・水面・家具の上になる → 相手は床の線(art.js の ARTFLOOR1228)ちょうどに立つ
+        if flr and kfeet - gap < flr: chk('%s: 足もと y=%d が、この背景の床の線 y=%d(±10px)・キングの足もと y=%d より奥' % (vid, bot, flr, kfeet), K and abs(bot - flr) <= 10 and bot < kfeet, (bot, kfeet, flr))
+        else: chk('%s: 足もと y=%d が床の線(キングの足もと y=%d、または横に立つ決まりの %dpx 奥。±10px)' % (vid, bot, kfeet, gap), K and (abs(bot - kfeet) <= 10 or abs(bot - (kfeet - gap)) <= 10), (bot, kfeet, gap))
         ratio = (RED.head(nm[:-4]) or P.HEAD[key]) * z / khd   # 作り直しの絵は、絵の実測の頭
         chk('%s: 頭の大きさ(キングの頭 %.0fpx に対して %.2f倍。0.9〜1.25)' % (vid, khd, ratio), .9 <= ratio <= 1.25, ratio)
         chk('%s: JS エラーなし・#sceneA は pixelated' % vid, errs == [] and ir == 'pixelated', (errs, ir))

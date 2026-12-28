@@ -141,6 +141,9 @@ def union(ds):
     if not bs: return None
     x0 = min(b[0] for b in bs); y0 = min(b[1] for b in bs); x1 = max(b[0] + b[2] for b in bs); y1 = max(b[1] + b[3] for b in bs)
     return (x0, y0, x1, y1)
+# 2026-12-28(キング「足裏が床ラインに合っているか、椅子・机と重なっていないか、浮いていないか」)に、絵を見て立ち位置を直した3つの背景。古い数字のままだと、泉のふちの上・テーブルの上・顔だけ台の上になる
+SHOWN = {'romtrevi': 936}                     # ふたりの足もと: 石だたみの上(話し相手の 894 が、泉のふちの石 y=880 より手前になるように、ふたりも手前へ)
+PART = {'rom_x_trevi_coin': (260, 894), 'rom_x_hotel_terrace': (465, 868)}   # 話し相手の (ふたりからの横の距離, 足もと): 泉=石だたみの上 / テラス=2つのテーブルのあいだの床(すぐ横はテーブルと椅子)
 NOPARTNER = {'rom_x_ev_lulu_coin'}   # ルルとコインを投げる場面は話し相手がいない
 CLERK = {'rombar'}
 SEEN = {}
@@ -163,7 +166,7 @@ with sync_playwright() as pw:
         K = [d for d in dr if d[0].startswith('tk-king')]; U = [d for d in dr if d[0].startswith('tk-lulu')]
         others = [d for d in dr if not d[0].startswith(('tk-king', 'tk-lulu')) and d[0] != bgf and not d[0].startswith('rome-')]
         chk('%s: ふたりは後ろ姿(tk-king-back・tk-lulu-back。横向き・正面の絵でない)' % v, bool(K) and bool(U) and all('back' in d[0] for d in K + U), [d[0] for d in K + U][:4])
-        f = F.get(bgf, 1.0); fl = FLOOR[aid]
+        f = F.get(bgf, 1.0); fl = SHOWN.get(aid, FLOOR[aid])
         kb = union(K); ub = union(U)
         chk('%s: キングの高さ=298×%s=%d(±6px。2段描きの丸めで数px大きい)・足もとが床の線 y=%d(±10px)。実測 高さ%d・足もと%d' % (v, f, round(298 * f), fl, round(kb[3] - kb[1]), round(kb[3])),
             abs((kb[3] - kb[1]) - 298 * f) <= 6 and abs(kb[3] - fl) <= 10, kb)
@@ -174,13 +177,15 @@ with sync_playwright() as pw:
             hp = pg.evaluate("(n)=>window.__T.artNHead(n)", d0[0].replace('.png', ''))
             sc = box(d0)[2] / d0[1][2] if len(d0[1]) >= 8 else 1
             head = hp * sc
-            chk('%s: カウンター越しの係員の頭はキングの頭の 1.1 倍以下(実測 %.1fpx=素材の頭 %spx×%.3f)・係員はカウンターの線(y640)で切れている(下端 %d)' % (v, head, hp, sc, round(pb[3])), head <= 140.5 * f * 1.11 and abs(pb[3] - 640) <= 4, (head, pb))
+            chk('%s: カウンター越しの係員の頭はキングの頭の 1.1 倍以下(実測 %.1fpx=素材の頭 %spx×%.3f)・係員はカウンターの奥の線(y592)で切れていて、胸まで見える(下端 %d)' % (v, head, hp, sc, round(pb[3])), head <= 140.5 * f * 1.11 and abs(pb[3] - 592) <= 4 and pb[3] - pb[1] >= head * 1.3, (head, pb))
         elif v in NOPARTNER:
             chk('%s: 話し相手がいない場面=ふたりだけ(ほかの人物の絵なし)' % v, not others, [d[0] for d in others][:3])
         else:
             kc = (kb[0] + kb[2]) / 2; lc = (ub[0] + ub[2]) / 2; pc = (pb[0] + pb[2]) / 2
             near = min(abs(pc - kc), abs(pc - lc))
-            chk('%s: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 %dpx)・足もとはふたりより奥(実測 %d。床の線 %d より60px奥)' % (v, round(near), round(pb[3]), fl),
+            if v in PART: chk('%s: 話し相手は前向きの絵で、直した場所の床に立つ(横 %dpx・足もと %d。±10px。実測 %d・%d)' % (v, PART[v][0], PART[v][1], round(near), round(pb[3])),
+                abs(near - PART[v][0]) <= 10 and abs(pb[3] - PART[v][1]) <= 10 and pb[3] < kb[3] and all('walk' not in d[0] and 'side' not in d[0] for d in others), (near, pb, [d[0] for d in others][:3]))
+            else: chk('%s: 話し相手は前向きの絵で、ふたりの150〜260px先(実測 %dpx)・足もとはふたりより奥(実測 %d。床の線 %d より60px奥)' % (v, round(near), round(pb[3]), fl),
                 150 - 8 <= near <= 260 + 8 and abs(pb[3] - (fl - 60)) <= 12 and all('walk' not in d[0] and 'side' not in d[0] for d in others), (near, pb, [d[0] for d in others][:3]))
         SEEN[v] = 1
         if v == 'rom_x_mouth_truth':

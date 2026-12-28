@@ -90,7 +90,7 @@ with sync_playwright() as pw:
         dsame = [diff_box(f1, bg, b)[2] for b in same]
         chk('%s: 人と窓の外は背景 v4 と画素が同じ(違う画素 %s)' % (v, dsame), sum(dsame) < 40, dsame)
         y0, y1, n = diff_box(f1, bg, (500, 600, 1130, 960))
-        chk('%s: 人物と影の下端は y=850〜885(足裏 850〜880 の床の上。違う画素の最下 %s)' % (v, y1), y1 is not None and 850 <= y1 <= 885, (y0, y1, n))
+        chk('%s: 人物と影の下端は y=900〜915(ふたりの足裏 900+影。床の帯 y840〜960 の上。違う画素の最下 %s)' % (v, y1), y1 is not None and 900 <= y1 <= 915, (y0, y1, n))   # 2026-12-28: 相手の足がベッドの下の壁にかかっていたので床の線 856 へ下ろし、ふたりも 880→900 へ(art.js の ARTFLOOR1228)
         if v == 'ath_hotel1':
             pg.wait_for_timeout(5000); f2 = grab(pg); pg.wait_for_timeout(300)
             win = (440, 262, 712, 562)

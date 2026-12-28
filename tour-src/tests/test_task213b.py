@@ -40,6 +40,7 @@ chk('A6 213で足した CSS の画面に出る文字に「復習/テスト/測�
 m = re.search(r"lulu:\{n:'hall-lulu-back',x:(\d+),by:(\d+),w:(\d+),h:(\d+)[^}]*\},king:\{n:'hall-king-back',x:(\d+),by:(\d+),w:(\d+),h:(\d+)[^}]*\},\s*people:\[\{n:'@'\+T\.a,x:(\d+),by:(\d+),z:T\.z", sj)
 Lx, Lby, Lw, Lh, Kx, Kby, Kw, Kh, Tx, Tby = [int(x) for x in m.groups()] if m else [0] * 10
 FOOT = Kby
+DFOOT = int(re.search(r'var AT1228=\{.*?\bdoh:\{by:(\d+)', sj, re.S).group(1))   # 2026-12-28: 教室ごとの床の線(机と椅子の脚より手前)。画面で見るのはドーハ
 chk('A7 先生の場面の人物の置き場を school208.js から読めた(キング %d×%d・足もと %d)' % (Kw, Kh, FOOT), bool(m) and Lby == Kby == Tby and Kh > 300, (Lby, Kby, Tby))
 
 # ============ (B)〜(E) ヘッドレス ============
@@ -228,15 +229,15 @@ def run_browser():
             ok = len(o['im']) == 2
             for i, im in enumerate(o['im']):
                 h = im['r'][3] - im['r'][1]; want = im['nh'] * zs[i] / 960.0 * H; foot = (im['r'][3] - sw[1]) / H * 960
-                if abs(h - want) > 1.5 or abs(foot - FOOT) > 3 or im['r'][1] < sw[1]: ok = False
-            chk('E3 %s: 先生2人は場面と同じ大きさ(素材の高さ×倍率)・足もとが床(y=%d)・絵からはみ出さない' % (tag, FOOT), ok, [(round(im['r'][3] - im['r'][1]), round((im['r'][3] - sw[1]) / H * 960)) for im in o['im']])
+                if abs(h - want) > 1.5 or abs(foot - DFOOT) > 3 or im['r'][1] < sw[1]: ok = False
+            chk('E3 %s: 先生2人は場面と同じ大きさ(素材の高さ×倍率)・足もとが床(y=%d)・絵からはみ出さない' % (tag, DFOOT), ok, [(round(im['r'][3] - im['r'][1]), round((im['r'][3] - sw[1]) / H * 960)) for im in o['im']])
             chk('E4 %s: 問いは絵の中・英語だけ・「復習/テスト/測定」なし・Back がある' % tag, o['q'][1] >= sw[1] and o['q'][3] <= sw[3] and not JP.search(o['txt']) and not any(w in o['txt'] for w in BANNED) and o['rows'][-1].startswith('Back'), o['txt'][:60])
             p.context.close()
         # 場面の絵の置き場(ART)と、画面に出る文字
         p = mk(390, 844, hold=True); goto(p, 'doha'); vid = TD.sid('doh', tid_d)
         a = p.evaluate("(v)=>{var d=__T.ART['sch_'+v].dep;return {k:d.king,l:d.lulu,t:d.people[0]}}", vid)
-        chk('E5 場面の絵: キング %d×%d・ルル %d×%d・先生は倍率 %.3f・3人とも足もと %d' % (Kw, Kh, Lw, Lh, TD.zoom(tid_d), FOOT),
-            a['k']['w'] == Kw and a['k']['h'] == Kh and a['l']['w'] == Lw and a['l']['h'] == Lh and abs(a['t']['z'] - TD.zoom(tid_d)) < 1e-9 and a['k']['by'] == a['l']['by'] == a['t']['by'] == FOOT, a)
+        chk('E5 場面の絵: キング %d×%d・ルル %d×%d・先生は倍率 %.3f・ふたりの足もと %d・先生はその6px奥' % (Kw, Kh, Lw, Lh, TD.zoom(tid_d), DFOOT),
+            a['k']['w'] == Kw and a['k']['h'] == Kh and a['l']['w'] == Lw and a['l']['h'] == Lh and abs(a['t']['z'] - TD.zoom(tid_d)) < 1e-9 and a['k']['by'] == a['l']['by'] == a['t']['by'] + 6 == DFOOT, a)
         txt = []
         start(p, vid); walk(p, vid, lambda q: txt.append(q.evaluate("()=>document.getElementById('app').innerText")))
         chk('E6 先生の場面の画面に「復習/テスト/測定」が出ない', bool(txt) and not any(w in t for w in BANNED for t in txt))
