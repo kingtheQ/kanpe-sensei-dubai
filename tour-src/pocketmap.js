@@ -15,7 +15,7 @@
 var PKMAP=(function(){
  var LAND=/*PKLAND*/'';
  var SONGF=(typeof ARTBASE==='string'?ARTBASE:'assets/art/').replace(/art\/$/,'song/')+'song-theme.mp3',VOL=.55;
- /* 場面のない空港(通り過ぎるだけ)。オークランド・ヘルシンキ・oneworld のマドリード〜ダラス。正本は trip.js の IMPL */
+ /* 場面のない空港(通り過ぎるだけ)。オークランド・ヘルシンキ・クアラルンプール。正本は trip.js の IMPL */
  function noStop(c){return !(TRIP.IMPL&&TRIP.IMPL[c])}
  var X0=-30,VW=360,Y0=-78,VH=130;   /* 経度 -30〜330(日本が真ん中)。緯度 78N〜52S */
  var OV=null,AU=null,FT=null,HOLD=false,WANT,HASW=false;
@@ -25,9 +25,9 @@ var PKMAP=(function(){
  function sndOn(){try{return localStorage.getItem('kd_snd')!=='off'}catch(e){return true}}
  function tk(){try{var s=TRIP.state();return s&&s.tk&&TRIP.LEGS[s.tk]?s.tk:'star'}catch(e){return 'star'}}
  /* 旅の順番: [{code,id,n,lon,lat,tr(乗り継ぎ),last(羽田に帰る)}] と、区間ごとの着いた印 */
- function route(){var L=TRIP.LEGS[tk()]||[],out=[],st=null;try{st=TRIP.state()}catch(e){}
+ function route(){var L=(TRIP.owOld1228&&TRIP.owOld1228()?TRIP.OWOLD1228:TRIP.LEGS[tk()])||[],out=[],st=null;try{st=TRIP.state()}catch(e){}
   var lg=(st&&Array.isArray(st.legs))?st.legs:[];
-  /* 1224: 旅の途中で2回通る空港(oneworld のドーハ・リマ)は、次の便までに旅の表(ROWS)にその都市の日がなければ「乗り継ぎ」。ドーハは 1回目=乗り継ぎ・2回目=滞在 */
+  /* 1224: 旅の途中で2回通る空港(oneworld のドーハ)は、次の便までに旅の表(ROWS)にその都市の日がなければ「乗り継ぎ」。ドーハは 1回目=乗り継ぎ・2回目=滞在 */
   var cnt={};L.forEach(function(l){cnt[l[1]]=(cnt[l[1]]||0)+1});
   function pass(c,i){if(!(cnt[c]>1)||i<1||i>=L.length)return false;var R=(TRIP.ROWS&&TRIP.ROWS[tk()])||[],a=L[i-1][3],b=L[i][3];return !R.some(function(r){return r[1]===c&&r[0]>a&&r[0]<=b})}
   function stop(c,i){var a=TRIP.AIRP[c]||{};return {code:c,id:a.id||c,n:a.n||c,lon:+a.lon||0,lat:+a.lat||0,tr:noStop(c)||pass(c,i),ps:pass(c,i),last:i===L.length}}

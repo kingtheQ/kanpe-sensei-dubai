@@ -67,10 +67,10 @@ if __name__ == '__main__':
         chk('朝の場所と、前の日までの区間の着地が全日で一致', not T['bad'], T['bad'])
         chk('区間の表の日(新): ナイロビ→ドーハ=6・ドーハ→ロヴァニエミ=8・…・バンコク→羽田=28', T['legd'] == [1, 6, 8, 11, 13, 14, 15, 16, 18, 19, 21, 24, 25, 26, 27, 28], T['legd'])
         chk('休養日はない(2026-12-24 キング: 廃止)', T['rest'] == [], T['rest'])
-        chk('スパルタの日(★)は スター=23・oneworld=15。置き方の規則(着いた日のあと・出発の前の★)も真', T['sp'] == {'ow': 15, 'star': 23} and T['rule'] == {'ow': True, 'star': True}, [T['sp'], T['rule']])
+        chk('スパルタの日(★)は スター=23・oneworld=13(2026-12-28 つなぎ直し。前は15)。置き方の規則(着いた日のあと・出発の前の★)も真', T['sp'] == {'ow': 13, 'star': 23} and T['rule'] == {'ow': True, 'star': True}, [T['sp'], T['rule']])
         chk('23日目の朝の1文=「Honolulu. A day by the sea.」', T['r23'][4] == 'Honolulu. A day by the sea.', T['r23'])
-        chk('oneworld の表は19日(2026-12-24 組み直し)', T['ow'] == 19)
-        chk('場面の割り付け: 海の日(スター23・oneworld 15)だけ。写真・変顔・手紙は CALM210(着いた次の日の朝)', T['calm'] == {'star23': 'sea', 'ow15': 'sea'}, T['calm'])
+        chk('oneworld の表は21日(2026-12-28 つなぎ直し。前は19)', T['ow'] == 21)
+        chk('場面の割り付け: 海の日(スター23・oneworld 13)だけ。写真・変顔・手紙は CALM210(着いた次の日の朝)', T['calm'] == {'star23': 'sea', 'ow13': 'sea'}, T['calm'])
         N = q.evaluate("()=>[TRIP.ROWS.star[3][1],TRIP.ROWS.star[16][1],TRIP.ROWS.star[21][1]]"); q.close()
 
         # ---------- (2)(3) 話さなくてよい1場面(タスク210で置き場所が変わった) ----------

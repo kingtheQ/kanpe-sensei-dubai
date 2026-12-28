@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         for i in range(30):
             hs.add(hashlib.md5(p.screenshot(clip={'x': 0, 'y': 150, 'width': 412, 'height': 300})).hexdigest()); p.wait_for_timeout(120)
         r = p.evaluate("()=>{var t=document.querySelector('.tp'),b=t.getBoundingClientRect();return {h:Math.round(b.height),anim:getComputedStyle(t).animationName,txt:document.querySelector('.trip-ov').innerText.replace(/\\s+/g,' '),ov:document.querySelectorAll('.trip-ov').length,mut:window.__m.mut}}")
-        ok = r['h'] >= 120 and r['anim'] == 'none' and r['ov'] == 1 and r['mut'] == m0 and 'Landed 0 / 13' in r['txt'] and 'FLIGHT 1 / 13' in r['txt'] and not errs
+        ok = r['h'] >= 120 and r['anim'] == 'none' and r['ov'] == 1 and r['mut'] == m0 and 'Landed 0 / 14' in r['txt'] and 'FLIGHT 1 / 14' in r['txt'] and not errs
         print(tk, 'OK' if ok else 'NG', '券の高さ', r['h'], 'アニメ', r['anim'], '画面の変化(通り)', len(hs), 'DOM書き換え', r['mut'] - m0, '|', r['txt'], errs)
         bad += 0 if ok else 1
         ctx.close()

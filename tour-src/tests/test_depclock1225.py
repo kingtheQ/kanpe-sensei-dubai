@@ -61,7 +61,7 @@ for c in ALL:
     chk('%s I 断られると印が付く(出発できる時刻・都市)・旅と場面の記録はそのまま' % c, not r['err'] and r['c0'] and r['c0']['wait'] and r['first'] and r['sr'].get('u') == r['want'] and r['sr'].get('uc') == c and r['same'] and r['c1']['wait'] and any('sr-staff' in x for o in r['ov1'] for x in o), (r['err'][:300], r['sr'], r['c1']))
     chk('%s I もう一度押すと、チケットだけ(スタッフなし)・記録は増えない・1回のタップで閉じる' % c, r['second'] and len(r['ov2']) == 1 and any('sr-tkonly' in x for x in r['ov2'][0]) and 'sr-tk' in r['ov2'][0] and 'sr-staff' not in r['ov2'][0] and r['n'][0] == r['n'][1] and r['left2'] == 0, (r['ov2'], r['n'], r['left2']))
     chk('%s I 時刻が来たら出発できる・知らせたあとは何も残らない' % c, r['c2'] and r['c2']['wait'] is False and r['c3'] is None and r['can'], (r['c2'], r['c3'], r['can']))
-chk('都市×券の組 %d(スター券14・oneworld 4)' % n, n == 18, n)
+chk('都市×券の組 %d(スター券14・oneworld 9)' % n, n == 23, n)
 CSS = open(os.path.join(ROOT, 'tour-src', 'onemap.css'), encoding='utf-8').read()
 chk('J 時計の印は、断られた後の場所にだけ出る(CSS)', '#omap .om-wait{display:none}' in CSS and '#omap .om-spot.wait1225 .om-wait{display:inline}' in CSS)
 print('\n%s: %d NG' % ('全部OK' if not bad else 'NGあり', len(bad))); sys.exit(1 if bad else 0)

@@ -29,15 +29,15 @@ if __name__ == '__main__':
         ctx = br.new_context(viewport={'width': 390, 'height': 780}); ctx.add_init_script(INIT)
         q = page(ctx, base, seed(12, 'morning', 24, 23), '/tour/')
         # (1) 置き方
-        r = q.evaluate("()=>TRIP.spartaRule()"); chk('置き方: oneworld 15日目・スター 23日目は 着いた日のあと・出発の前の★の日', r == {'ow': True, 'star': True}, r)
-        chk('スパルタの日の判定 TRIP.isSparta(15)', q.evaluate("()=>[TRIP.isSparta(15),TRIP.isSparta(14),TRIP.isSparta(16)]") == [True, False, False])
+        r = q.evaluate("()=>TRIP.spartaRule()"); chk('置き方: oneworld 13日目・スター 23日目は 着いた日のあと・出発の前の★の日', r == {'ow': True, 'star': True}, r)
+        chk('スパルタの日の判定 TRIP.isSparta(13)', q.evaluate("()=>[TRIP.isSparta(13),TRIP.isSparta(12),TRIP.isSparta(14)]") == [True, False, False])
         # (2) 入口: 朝の1枚 → タップ → 強化合宿(いまある合宿の画面)が開く
         o = q.evaluate(OV); print('朝', o); chk('朝の1枚 DAY 24(174: ルルの計画を予告しない文)', bool(o) and 'DAY 24' in o and 'A day by the sea' in o and 'plan' not in o, o)
         q.evaluate("()=>document.querySelector('.trip-ov').click()"); q.wait_for_timeout(1800)
         v = q.evaluate(VIEWS); chk('174: タップのあと フォニックス画面(phoView)は開かない', 'phoView' not in v and 'campView' not in v, v)
         night = q.evaluate(OV)
         print('朝のあと', night, v); chk('朝の1枚を閉じても夜の1枚は来ない(街が開いた1日)', night is None, night)
-        t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))"); chk('旧24日目の記録は 新しい表の15日目(ホノルルの海の日)・DAY 24 のまま続く', t['ph'] == 'day' and t['td'] == 15 and t['day'] == 24 and t['c']['code'] == 'HNL', [t['ph'], t['td'], t['day'], t.get('c')])
+        t = q.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-trip-v1'))"); chk('旧24日目の記録は 新しい表の13日目(ホノルルの海の日。2026-12-28。前は15)・DAY 24 のまま続く', t['ph'] == 'day' and t['td'] == 13 and t['day'] == 24 and t['c']['code'] == 'HNL', [t['ph'], t['td'], t['day'], t.get('c')])
         q.close()
         # (4a) スパルタの日に 合宿を2回やっても その日の終わりは1回だけ(spartaDone は2回目は何もしない)
         old = seed(0, 'day', 15, 15); old['legs'] = []; old['ow2'] = 1   # 滞在の都市がない記録(念のための道)

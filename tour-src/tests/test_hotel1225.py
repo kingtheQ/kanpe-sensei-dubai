@@ -51,7 +51,7 @@ def expect(d, o, chk=False):
 for c, d in R.items():
     if 'rec' not in d: continue
     h, r = d['hotel'], d['inside']; tks = sorted({k.split(':')[0] for k in d['rec']} - {'none', 'chk'})
-    ok(tks == (['ow', 'star'] if c == 'DOH' else ['star']), 'B0 %s: 調べた券 %s' % (c, tks))
+    ok(tks == (['ow', 'star'] if c in ('DOH', 'LON') else ['star']), 'B0 %s: 調べた券 %s' % (c, tks))
     E = []; T = []; S = []; L = []; G = []; N = []
     for k, o in d['rec'].items():
         if o['errs'] or o['map']['err']: E.append((k, o['errs'], o['map']['err']))

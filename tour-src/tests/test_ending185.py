@@ -59,10 +59,10 @@ MEM = node('console.log(JSON.stringify(' + obj_literal(TRIPJS, 'var MEM=') + '))
 MEM210 = node('console.log(JSON.stringify(' + obj_literal(TRIPJS, 'var MEM210=') + '))')
 star = MEM.get('star', {}); ow = MEM.get('ow', {})
 miss_s = [d for d in range(2, 30) if not star.get(str(d))]
-miss_o = [d for d in list(range(2, 9)) + [15, 16, 17] if not ow.get(str(d))]   # 2026-12-24: oneworld の新しい表(19日)の、場面のある日(14日目はホノルル到着)
+miss_o = [d for d in range(2, 20) if not ow.get(str(d))] + [d for d in (8, 15, 16, 17) if not MEM.get('ow1', {}).get(str(d))]   # 2026-12-28: oneworld の表(21日)の、場面のある日。ow1=つなぎ直す前の19日の表で遊んだ記録の文
 chk('A1 スターの旅: 2〜29日目のすべてのページに思い出の1文がある(28ページ)', not miss_s, miss_s)
-chk('A2 往復の旅: 新しい表の場面のある日(2〜8・15〜17)と、旧30日の表で遊んだ記録(2〜13・28)のすべてに思い出の1文がある', not miss_o and not [d for d in list(range(2, 14)) + [28] if not MEM.get('ow0', {}).get(str(d))], miss_o)
-allm = list(star.values()) + list(ow.values()) + list(MEM.get('ow0', {}).values())
+chk('A2 往復の旅: 表の場面のある日(2〜19)と、つなぎ直す前の19日の表・旧30日の表で遊んだ記録(2〜13・28)のすべてに思い出の1文がある', not miss_o and not [d for d in list(range(2, 14)) + [28] if not MEM.get('ow0', {}).get(str(d))], miss_o)
+allm = list(star.values()) + list(ow.values()) + list(MEM.get('ow0', {}).values()) + list(MEM.get('ow1', {}).values())
 chk('A3 思い出の文に数字・お金の記号がない(ルルが読み上げる)', not [t for t in allm if re.search(r'[0-9$¥€%]', t)], [t for t in allm if re.search(r'[0-9$¥€%]', t)][:3])
 avg = sum(len(t.split()) for t in allm) / float(len(allm))
 chk('A3 思い出の文の平均は 5〜12語(185の報告: 約8.6語)', 5 <= avg <= 12, round(avg, 1))

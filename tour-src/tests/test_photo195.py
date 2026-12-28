@@ -59,9 +59,9 @@ with sync_playwright() as pw:
         m = re.search(r'"%s": \{[^{}]{0,400}?"bg": "([A-Za-z0-9_]+)"' % re.escape(vid), h)
         return m.group(1) if m else ''
     okdays = 0
-    for tk, days in (('star', sorted(PAGE)), ('ow', list(range(1, 9)) + list(range(15, 18)))):
+    for tk, days in (('star', sorted(PAGE)), ('ow', list(range(1, 20)))):
         for td in days:
-            sub = PAGE[td] if tk == 'star' else {4:'doha',5:'doha',6:'rovaniemi',7:'rovaniemi',8:'honolulu',15:'honolulu',16:'honolulu'}.get(td, '')
+            sub = PAGE[td] if tk == 'star' else {4:'doha',5:'doha',6:'rovaniemi',7:'rovaniemi',8:'london',9:'london',10:'newyork',11:'newyork',12:'honolulu',13:'honolulu',14:'honolulu',15:'sydney',16:'singapore',17:'bangkok',18:'bangkok'}.get(td, '')
             openpage(sub)
             vid = pg.evaluate(LAST, [tk, td])
             if not vid: continue

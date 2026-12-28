@@ -366,13 +366,13 @@ def add(D):
     ], bg='rtmap', intro='Round the World ticket. Your route.')
     assert F['moves'] == RULE['moves'] and F['stops'] == RULE['stops']
     # ---- タスク188: oneworld Explorer を選んだ人のルート数え。数え方は2周目用の相談(win_c2)と同じ「大陸を数える」(値段が大陸の数で決まる券)。
-    #      数字は旅の表(trip.js の LEGS.ow: 羽田→ドーハ→ナイロビ→ヘルシンキ・ロヴァニエミ→マドリード→リマ・クスコ→マイアミ→ホノルル→羽田)と PRICE['ow5'] の Five。
+    #      数字は旅の表(trip.js の LEGS.ow: 羽田→ナイロビ→ドーハ→ロヴァニエミ・ロンドン→ニューヨーク・ホノルル→シドニー→シンガポール・バンコク→羽田。owroute1228 で南米の代わりにオーストラリアへ行くので、大陸の数5と値段は前と同じ)と PRICE['ow5'] の Five。
     #      oneworld の公式の決まり(区間の上限など)は確認していないので言わない(報告の判断待ち)。壁の地図の航路はスターの絵しかないので、ow は航路を引かない(bg は窓口のまま) ----
     # タスク223: スタッフは日本語・キングは短い英語。大陸の数はルルの合いの手(文字だけ)。値段が大陸の数で決まるのは公式で確認済み(タスク221 pick221_data・確認日2026-12-14)。
     #      188 の4往復は win_route_ow_v188 に残す
     scene(D, 'win_route_ow', [
-        T("Let's count your continents: Asia, Africa, Europe, South America, and North America with Hawaii.",
-          "大陸を数えますね。アジア、アフリカ、ヨーロッパ、南アメリカ、ハワイのある北アメリカ。",
+        T("Let's count your continents: Asia, Africa, Europe, North America with Hawaii, and Australia.",
+          "大陸を数えますね。アジア、アフリカ、ヨーロッパ、ハワイのある北アメリカ、オーストラリア。",
           "Five continents.", "5大陸。",
           lu="日本のあるアジアも、1つに数えるんだね"),
         T("Five continents, so your ticket is the five-continent oneworld Explorer.", "5大陸なので、券は5大陸の oneworld Explorer です。",
@@ -384,7 +384,7 @@ def add(D):
           "Asia is one.", "アジアで1つ。"),
         T("Then Africa, and Europe.", "それから、アフリカとヨーロッパ。",
           "Two, three.", "2つ、3つ。"),
-        T("Then South America, and North America with Hawaii.", "それから南米と、ハワイのある北米。",
+        T("Then North America with Hawaii, and Australia.", "それからハワイのある北米と、オーストラリア。",
           "Four, five. Five continents!", "4つ、5つ。5大陸！"),
         T("Five continents, so your ticket is the five-continent oneworld Explorer.", "5大陸なので、券は5大陸の oneworld Explorer です。",
           "Five continents. Thank you!", "5大陸。ありがとう！"),

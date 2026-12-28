@@ -27,17 +27,20 @@ var TRIP=(function(){
   LIS:{id:'lisbon',n:'リスボン',en:'Lisbon',lon:-9.13,lat:38.77},
   BKK:{id:'bangkok',n:'バンコク',en:'Bangkok',lon:100.75,lat:13.69},   /* 104: バンコク(スワンナプーム空港。1周目ルートの最終の寄港地。シンガポール(103)の次。到着も出発も飛行機で、出発先は羽田(帰国便)。グアムは1周目から外れた) */
   JFK:{id:'newyork',n:'ニューヨーク',en:'New York',lon:-73.78,lat:40.64},
+  KUL:{id:'kualalumpur',n:'クアラルンプール',en:'Kuala Lumpur',lon:101.71,lat:2.75},   /* owroute1228: クアラルンプールは乗り継ぎだけ(oneworld のシンガポール→バンコクの間。場面なし・IMPL に入れない) */
   AKL:{id:'auckland',n:'オークランド',en:'Auckland',lon:174.79,lat:-37.01}};   /* 157: オークランドは乗り継ぎだけ(ホノルル→シドニーの間。場面なし・IMPL に入れない。ow のヘルシンキと同じ扱い) */   /* 099: リスボン(1周目ルートのロンドンの次。飛行機の旅) */   /* 096: チューリッヒ(中央駅。ローマからミラノ乗り換えの鉄道で着き、フランクフルトへ直通ICE) */   /* 097: フランクフルト(1周目ルートのチューリッヒの次。鉄道の旅。座標は中央駅付近の公開座標) */   /* 090: アテネ(1周目ルートのロヴァニエミの次。窓口の地図 window_data.ROUTE_STOPS と同じ) */   /* 100: ニューヨーク(JFK。リスボンの次・ホノルルの前。到着も出発も飛行機) */
  var IMPL={HND:1,NBO:1,DOH:1,RVN:1,ATH:1,FCO:1,ZRH:1,FRA:1,HNL:1,SYD:1,SIN:1,LIS:1,LON:1,BKK:1,JFK:1};   /* 065: ロヴァニエミ(到着まわり)。ヘルシンキは乗り継ぎだけ(chain が場面なしの区間をはさむ) */   /* 場面のある空港。ここ以外の行き先は、地図と券には出すが、行けない */
  function codeOf(apId){for(var k in AIRP)if(AIRP[k].id===apId)return k;return null}
  /* ---------- 券ごとの区間(会社は docs/world-tour-design.md の便の表。別切符は会社を書かない)。[出発,到着,会社,表の日,別切符] ---------- */
  var LEGS={
-  /* 2026-12-24(キング決定「oneworld だけ1周まわるのに時間かかっちゃう」): スター券と同じ「1都市 最大2日」・休養日なしに組み直した。表の日の列は ROWS.ow と同じ番号(旧30行→19行。古い保存は clean() の owShift1224 が写す)。
-     owlap1224(キング「1周できるようにする」): 場面のない5都市(マドリード・リマ・クスコ・マイアミ・ダラス)は、降りずに通り過ぎる乗り継ぎ。ロヴァニエミを出た日のうちにホノルルへ着く。
-     羽田→ドーハ→ナイロビの1回目のドーハは乗り継ぎ(滞在にしない)。ドーハの滞在は2回目(ナイロビのあと)だけ */
+  /* 2026-12-24(キング決定「oneworld だけ1周まわるのに時間かかっちゃう」): スター券と同じ「1都市 最大2日」・休養日なし。表の日の列は ROWS.ow と同じ番号。
+     羽田→ドーハ→ナイロビの1回目のドーハは乗り継ぎ(滞在にしない)。ドーハの滞在は2回目(ナイロビのあと)だけ。
+     owroute1228(キング 2026-12-28「ワンワールドを、既存の遊べる町へつなぎ直して、短い旅の先まで遊べる形にしてください。」): ロヴァニエミの先を、場面のある町へつなぎ直した(遊べる町 5→10)。
+     直行便は 2026-12-28 に各社の公式で確認(報告書 owroute1228)。ヘルシンキ(行きと帰り)とクアラルンプールは降りずに通り過ぎる乗り継ぎ。
+     券の決まり(oneworld Explorer 2026-02-27版): 14区間(上限16)・欧州と中東の中は4(上限4)・5大陸(アジア・アフリカ・欧州中東・北米・南西太平洋)で値段は前と同じ */
   ow:[['HND','DOH','Qatar Airways',1],['DOH','NBO','Qatar Airways',2],['NBO','DOH','Qatar Airways',4],['DOH','HEL','Qatar Airways',6],
-      ['HEL','RVN','Finnair',6],['RVN','MAD','Iberia',8],['MAD','LIM','Iberia',8],['LIM','CUZ','',8,1],['CUZ','LIM','',8,1],
-      ['LIM','MIA','American Airlines',8],['MIA','DFW','American Airlines',8],['DFW','HNL','American Airlines',8],['HNL','HND','Japan Airlines',16]],
+      ['HEL','RVN','Finnair',6],['RVN','HEL','Finnair',8],['HEL','LON','Finnair',8],['LON','JFK','British Airways',10],['JFK','HNL','Hawaiian Airlines',12],
+      ['HNL','SYD','Qantas',14],['SYD','SIN','Qantas',16],['SIN','KUL','Malaysia Airlines',17],['KUL','BKK','Malaysia Airlines',17],['BKK','HND','Japan Airlines',18]],
   /* 157: スター券の16区間(DECISIONS 2026-11-27 の正本ルート。グアムは1周目に入れない)。鉄道3区間(FCO→ZRH・ZRH→FRA・FRA→LON)は世界一周券の区間(別切符ではない)で、会社の欄は鉄道会社。
      オークランド(AKL)は乗り継ぎだけ: HNL→AKL と AKL→SYD を続けた日にして、世界マップの1回の移動でシドニーまで飛ぶ(chain) */
   /* 187: DAY 5 を2日に分けた(5=ナイロビの空港・6=出発とドーハ到着)ので、ナイロビ→ドーハ以降の表の日が1日ずつ後ろへ(旧→新: 5→6・7→8・10→11・12→13・13→14・14→15・15→16・17→18・18→19・20→21・23→24・24→25・25→26・26→27・27→28) */
@@ -51,9 +54,8 @@ var TRIP=(function(){
     2026-12-24(キング決定): 両方の券とも「1都市 最大2日」(着いた日＋次の日。その翌朝は出発の日)。休養日(rest)は廃止した。場所が全部閉じる日は、表に作らない。
     skip = 欠番。表は、前からの記録の番号を1つも動かさないために、旧・休養日などの行を番号だけ残してある(開かない・通らない・日数に数えない)。 */
  var ROWS={
-  /* oneworld(2026-12-24 組み直し): 表の番号17の日に帰る(前は28)。9〜14は欠番なので、実際に遊ぶ日数は、どの都市にも「もう1日」いて DAY 10 か 11、すぐ出発で DAY 6 か 7 に帰国。各都市は 着いた日(前の都市の出発の行に載る)→次の日→出発の日。
-     マドリード・リマ・クスコ・マイアミ・ダラスは通り過ぎるだけ(場面がまだない)。前からの記録の番号を動かさないため、その日の行は欠番(skip)で残す。
-     2周目で場面を作るときは、skip を戻し、LEGS.ow の日を割り直し、IMPL/REQ210/DEP210/TZ210/HOTEL210 へ足す前提 */
+  /* oneworld(owroute1228 つなぎ直し): 表の番号19の日に帰る(前は17)。欠番なし。各都市は 着いた日(前の都市の出発の行に載る)→次の日→出発の日。1〜8は前と同じ番号。9から先は新しい都市。
+     前の番号(19行)で書いた記録は clean() の owRoute1228 が写す(ホノルル 15→13・16→14、帰国 17→19・18→20・19→21) */
   ow:[[1,'HND','air',1,'Tokyo. Today our trip begins.',['hnd','hnd_dep']],
    [2,'NBO','move',1,'Nairobi. We landed in Kenya.',['nbo_arr']],
    [3,'NBO','city',2,"Nairobi. Let's go on a safari.",['nbo_market','nbo_safari','nbo_air']],
@@ -61,12 +63,18 @@ var TRIP=(function(){
    [5,'DOH','city',1,"Doha. Let's walk through the old market.",['doh_city','doh_hotel_am']],
    [6,'DOH','air',1,'Doha. Our flight to Helsinki is today.',['doh_dep','rvn_arr']],   /* ヘルシンキは乗り継ぎだけ。同じ日にロヴァニエミへ着く */
    [7,'RVN','city',2,'Lapland. Santa, and reindeer.',['rvn_stay','rvn_night']],
-   [8,'RVN','air',1,'Rovaniemi. A very long way to Hawaii today.',['rvn_dep','hnl_arr']],   /* 5都市を通り過ぎて、同じ日にホノルルへ着く */
-   [9,'MAD','skip',1,'Madrid. Art and a long lunch.',[]],[10,'MAD','skip',0,'Madrid. A very long flight today.',[]],
-   [11,'LIM','skip',1,'Lima. We go up into the mountains.',[]],[12,'CUZ','skip',2,'Machu Picchu. We are really here.',[]],
-   [13,'CUZ','skip',0,'Cusco. A long way to Miami today.',[]],[14,'MIA','skip',1,'Miami. Three airports in one day.',[]],
-   [15,'HNL','city',2,'Honolulu. A day by the sea.',['hnl_city']],[16,'HNL','air',2,'Honolulu. We are going home.',['hnl_dep']],
-   [17,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],[18,'HND','home',0,'Home. The receipts are on the table.',[]],[19,'HND','home',2,'One month later.',[]]],
+   [8,'RVN','air',1,'Rovaniemi. London is next.',['rvn_dep','lon_arr']],   /* ヘルシンキで乗り換えて、同じ日にロンドン(ヒースロー)へ着く */
+   [9,'LON','city',1,"London. Let's see the big city.",['lon_city']],
+   [10,'LON','air',1,'London. We fly over the ocean today.',['lon_dep','nyc_arr']],
+   [11,'JFK','city',2,'New York. The big city.',['nyc_city']],
+   [12,'JFK','air',1,'New York. Hawaii is next.',['nyc_dep','hnl_arr']],
+   [13,'HNL','city',2,'Honolulu. A day by the sea.',['hnl_city']],
+   [14,'HNL','move',0,'Honolulu. Today the date changes.',['hnl_dep']],
+   [15,'SYD','city',1,'Sydney. We lost a day over the ocean.',['syd_arr','syd_city']],
+   [16,'SYD','air',1,'Sydney. Our flight to Singapore is today.',['syd_dep','sin_arr','sin_city']],
+   [17,'SIN','air',0,'Singapore. Bangkok is next.',['sin_dep','bkk_arr']],   /* クアラルンプールは乗り継ぎだけ。同じ日にバンコクへ着く */
+   [18,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
+   [19,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],[20,'HND','home',0,'Home. The receipts are on the table.',[]],[21,'HND','home',2,'One month later.',[]]],
   /* 157: スター券の30日の表(正本ルートの順。各都市の 到着・街・出発 を最低1回ずつ。出発の日に次の都市の到着を載せる=ow の6日目と同じ型) */
   star:[[1,'HND','air',1,'Tokyo. Today our trip begins.',['hnd','hnd_dep']],
    [2,'NBO','air',1,'Nairobi. We landed in the middle of the night.',['nbo_arr']],
@@ -98,14 +106,19 @@ var TRIP=(function(){
    [28,'BKK','air',2,'Bangkok. Our last night of the trip.',['bkk_city','bkk_dep']],
    [29,'HND','air',0,'Tokyo. Welcome back.',['hnd_ret']],
    [30,'HND','home',0,'Home. The receipts are on the table.',[]],[31,'HND','home',2,'One month later.',[]]]};
+ /* owroute1228: つなぎ直す前の oneworld の区間(13)。前の道順でロヴァニエミを出たあとの記録(ホノルルにいる・もう帰国した)だけが使う: その旅は、前の道順のまま羽田へ帰る。
+    表の日は、いまの ROWS.ow の番号(ホノルルへ着く日=8日目に出発・帰国の便=ホノルルの出発の日) */
+ var OWOLD1228=[['HND','DOH','Qatar Airways',1],['DOH','NBO','Qatar Airways',2],['NBO','DOH','Qatar Airways',4],['DOH','HEL','Qatar Airways',6],
+      ['HEL','RVN','Finnair',6],['RVN','MAD','Iberia',8],['MAD','LIM','Iberia',8],['LIM','CUZ','',8,1],['CUZ','LIM','',8,1],
+      ['LIM','MIA','American Airlines',8],['MIA','DFW','American Airlines',8],['DFW','HNL','American Airlines',8],['HNL','HND','Japan Airlines',14]];
  /* 174(2026-12-11 キング決定): 通常モードでは、スパルタの日にフォニックス画面(旧・強化合宿)を開く入口を廃止した。発音練習の入口はカールの遭遇だけ。
     通常モードのスパルタの日は、朝の1枚を閉じると spartaDone でその日が終わる(夜の1枚へ)。
     朝の1枚の文は「ルルの計画」を予告しない文にした。チェックモードは build.py の hooks.sparta で従来どおり合宿が開く(点検用)。
     以下は032当時の説明。 */
  /* スパルタ時間の置き場所(タスク032 / 020-8 案1)。2026-12-24: 休養日を廃止したので、決まりを「休養の翌日の★」から「着いた次の日(滞在の日)の★」へ変えた。
-    両方の券とも1回ずつ、ホノルルの海の日(oneworld 15日目・スター23日目)。スターの日は前と同じで動かしていない。
+    両方の券とも1回ずつ、ホノルルの海の日(oneworld 13日目・スター23日目)。スターの日は前と同じで動かしていない。
     ここは枠だけ: 発生の置き方(表のどの日か)・入口・終わり(その日が終わり、夜の1枚へ)。滞在の決まり(210)が効いている間は、日を終わらせずに海の出来事だけが出る(seaDay) */
- var SPARTA={ow:15,star:23};
+ var SPARTA={ow:13,star:23};
  function isSparta(td){var t=S().tk;return !!t&&SPARTA[t]===td}
  /* 発生の置き方が表と合っているか(街の日の★で、その都市に着いた日より後・出発の日より前)。テストが使う */
  function spartaRule(){var o={};['ow','star'].forEach(function(k){
@@ -280,6 +293,21 @@ var TRIP=(function(){
   s.days.forEach(function(d){if(d.td>0&&d.td<OWTD1224.length){d.o=d.td;d.td=OWTD1224[d.td]}});
   if(s.td>0)s.td=OWTD1224[Math.min(s.td,OWTD1224.length-1)];
   s.ow2=1}
+ /* owroute1228(2026-12-28): 前の道順(13区間・19行の表)の記録を、新しい道順(14区間・21行の表)へ写す。スター券の記録は通らない。DAY・写真・お金・読んだ手紙は減らさない。
+    ・ロヴァニエミを出る前(羽田〜ロヴァニエミ)の記録 → 新しい道順の続きから。着いた区間(5本目まで)はそのまま。次はロンドン。
+    ・ロヴァニエミを出たあと(ホノルルにいる・途中の空港・もう帰国した)の記録 → 区間は前のまま(OWOLD1228)残し、前の道順で羽田へ帰る。新しい道順は、次の旅から。
+    どちらも、表の日の番号だけを新しい表へ写す(前の番号は days[].o1 に残す=アルバムの1文が前と同じになる) */
+ var OWTD1228=[0,1,2,3,4,5,6,7,8,8,8,8,8,8,8,13,14,19,20,21];
+ function owOldLeft(s){var l=s.legs[5];return !!l&&l.fr==='RVN'&&l.to==='MAD'&&!!l.l}
+ function owRoute1228(s){
+  var old=owOldLeft(s),at='HND',i;for(i=0;i<s.legs.length;i++)if(s.legs[i].l)at=s.legs[i].to;
+  if(s.td>8&&s.td<15&&s.ph==='wait')s.ph='morning';   /* owlap1224: 欠番(マドリード〜マイアミ)で待っていた記録は、ロヴァニエミを出てホノルルへ着く日へ */
+  s.td=OWTD1228[Math.min(s.td,OWTD1228.length-1)];if(old&&at==='HNL'&&s.td===8)s.td=12;   /* ホノルルに着いた日 */
+  s.days.forEach(function(d){if(d.td>0&&d.td<OWTD1228.length){if(!d.o&&d.td>7)d.o1=d.td;d.td=d.td===8&&d.c==='HNL'?12:OWTD1228[d.td]}});
+  if(!old)s.legs=mkLegs('ow').map(function(n){var q=s.legs[n.i];n.dt='';if(n.i<5&&q&&q.fr===n.fr&&q.to===n.to){n.d=q.d;n.f=q.f;n.l=q.l;n.dt=q.dt}return n});
+  s.ow3=1}
+ /* 前の道順のまま羽田へ帰る(帰った)旅か */
+ function owOld1228(){var s=S();return s.tk==='ow'&&owOldLeft(s)}
  function okArt(a){return typeof a==='string'&&/^[A-Za-z0-9_.\-]{1,60}\.png$/.test(a)}
  function cleanPh(p){var o={s:String(p.s||'night').slice(0,20),k:String(p.k||'night').slice(0,10),f:p.f?1:0};if(okArt(p.a)){o.a=p.a;if(okPos(p.p))o.p=p.p}return o}   /* 195: a=実画の名前。無い古い記録は今までどおり */
  function clean(r){
@@ -288,7 +316,7 @@ var TRIP=(function(){
   if(r.tk==='ow'||r.tk==='star')s.tk=r.tk;
   ['day','td'].forEach(function(k){if(typeof r[k]==='number'&&r[k]>=0&&r[k]<=60)s[k]=Math.floor(r[k])});
   if(r.ph==='morning'||r.ph==='day'||r.ph==='night'||r.ph==='wait')s.ph=r.ph;
-  if(r.bun)s.bun=1;if(r.r210)s.r210=1;if(r.ow2)s.ow2=1;   /* 1224: ow2=oneworld の新しい表(19行)の番号で書いた記録 */
+  if(r.bun)s.bun=1;if(r.r210)s.r210=1;if(r.ow2)s.ow2=1;if(r.ow3)s.ow3=1;   /* 1224: ow2=oneworld の新しい表(19行)の番号で書いた記録 */
   if(/^\d{4}-\d\d-\d\d$/.test(r.dd||''))s.dd=r.dd;   /* 2026-12-21夜: DAY を始めた現実の日付(その都市の時計)。無い古い記録は今までどおり */
   if(r.c&&typeof r.c==='object'&&typeof r.c.code==='string'&&has(TZ210,r.c.code)&&typeof r.c.t0==='number'){s.c={code:r.c.code,t0:r.c.t0,n:Math.max(0,Math.min(2,r.c.n|0)),ld:/^\d{4}-\d\d-\d\d$/.test(r.c.ld||'')?r.c.ld:''};['lg','f','wb','p230'].forEach(function(k){if(r.c[k])s.c[k]=1});if(r.c.ans==='stay'||r.c.ans==='go')s.c.ans=r.c.ans;if(typeof r.c.lp==='number')s.c.lp=r.c.lp}   /* 210: いる都市の滞在(到着時刻・何日目・都市の日付) */
   if(Array.isArray(r.legs))s.legs=r.legs.filter(function(l){return l&&typeof l.i==='number'}).slice(0,16).map(function(l){return {i:l.i,fr:String(l.fr||''),to:String(l.to||''),d:typeof l.d==='number'?l.d:null,f:l.f?1:0,l:l.l?1:0,dt:/^\d{4}-\d\d-\d\d$/.test(l.dt||'')?l.dt:''}});
@@ -297,7 +325,7 @@ var TRIP=(function(){
    var o={d:d.d,td:typeof d.td==='number'?d.td:d.d,ph:cleanPh(p),
     led:Array.isArray(d.led)?d.led.filter(function(x){return Array.isArray(x)&&x.length===3&&typeof x[1]==='number'}).slice(0,24):[],
     pick:Array.isArray(d.pick)?d.pick.filter(function(x){return typeof x==='string'}).slice(0,12):[],sp:d.sp?1:0};
-   if(typeof d.o==='number'&&d.o>0&&d.o<=30)o.o=Math.floor(d.o);   /* 1224: oneworld の旧30日の表での日(アルバムの1文を前と同じに保つため) */
+   if(typeof d.o==='number'&&d.o>0&&d.o<=30)o.o=Math.floor(d.o);if(typeof d.o1==='number'&&d.o1>0&&d.o1<=19)o.o1=Math.floor(d.o1);   /* 1224: oneworld の旧30日の表での日(アルバムの1文を前と同じに保つため) */
    if(typeof d.c==='string'&&has(TZ210,d.c)){o.c=d.c;o.n=Math.max(0,Math.min(2,d.n|0))}   /* 210: 滞在の日(都市と何日目) */
    return o});
   if(r.cur&&typeof r.cur==='object'){s.cur={led:Array.isArray(r.cur.led)?r.cur.led.filter(function(x){return Array.isArray(x)&&x.length===3}).slice(0,24):[],
@@ -309,11 +337,12 @@ var TRIP=(function(){
    if(okArt(r.cur.art)){s.cur.art=r.cur.art;if(okPos(r.cur.apos))s.cur.apos=r.cur.apos}if(okArt(r.cur.eart)){s.cur.eart=r.cur.eart;if(okPos(r.cur.epos))s.cur.epos=r.cur.epos}   /* 195 */if(r.cur.n>0)s.cur.n=Math.min(99,r.cur.n|0)}
   ['l212','u212'].forEach(function(k){if(r[k]&&typeof r[k]==='object'){var o={},x;for(x in r[k])if(has(TZ210,x)&&r[k][x])o[x]=1;s[k]=o}});   /* 212: 手紙を読んだ都市・上達の一言を聞いた都市 */
   if(s.tk==='star'&&s.rev<REV)shift187(s);
+  if(s.tk==='ow'&&!s.ow3&&s.legs[5]&&s.legs[5].to===LEGS.ow[5][1])s.ow2=s.ow3=1;   /* owroute1228: 区間がもう新しい道順の記録は、表の日も新しい番号 */
   if(s.tk==='ow'&&!s.ow2)owShift1224(s);
-  if(s.tk==='ow'&&s.td>8&&s.td<15){s.td=8;if(s.ph==='wait')s.ph='morning'}   /* owlap1224: 欠番(マドリード〜マイアミ)で待っていた記録は、ロヴァニエミを出てホノルルへ着く日へ */
+  if(s.tk==='ow'&&!s.ow3)owRoute1228(s);
   s.rev=REV;
   return s}
- function load(){try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');st=clean(raw);stayEnsure();if(raw&&typeof raw==='object'&&(!(raw.rev>=REV)||(st.tk==='ow'&&!raw.ow2))&&st.tk){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e2){}}}catch(e){st=blank()}return st}   /* 187: 版が古い保存は、写したあとすぐ書き戻す */
+ function load(){try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');st=clean(raw);stayEnsure();if(raw&&typeof raw==='object'&&(!(raw.rev>=REV)||(st.tk==='ow'&&!(raw.ow2&&raw.ow3)))&&st.tk){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e2){}}}catch(e){st=blank()}return st}   /* 187: 版が古い保存は、写したあとすぐ書き戻す */
  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
  function S(){return st||load()}
  function exists(){try{return localStorage.getItem(KEY)!==null}catch(e){return false}}
@@ -335,7 +364,7 @@ var TRIP=(function(){
  function rowDone1228(row){return row.some(function(v){return seen(v)||alt1228(v).some(seen)})}
  function groupDone(g){var G=GROUPS[g];return !!G&&G.every(rowDone1228)}
  function dayDone(td){if(isSparta(td)){var s0=S();return td===s0.td&&!!(s0.cur&&s0.cur.sp)}var gs=groupsOf(td),i;if(!gs.length)return false;for(i=0;i<gs.length;i++)if(!groupDone(gs[i]))return false;return true}
- function lastTd(){return rows().length}   /* 187: 表の最後の日(oneworld=19・スター=31)。精算の日=その1つ前 */
+ function lastTd(){return rows().length}   /* 187: 表の最後の日(oneworld=21・スター=31)。精算の日=その1つ前 */
  function reachable(td){var r=rowOf(td);if(!r||td>=lastTd()-1)return false;return rg(r).length>0||isSparta(td)}   /* 作ってある日か: 場面がある日(と、ホノルルの海の日) */
  function nextTd(td){var n,m=maxTd();for(n=td+1;n<=m;n++)if(reachable(n))return n;return 0}
  /* ---------- 券の束 ---------- */
@@ -343,9 +372,9 @@ var TRIP=(function(){
  var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
  function dtText(iso){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||'');return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:''}
  function mkLegs(tk){return LEGS[tk].map(function(l,i){return {i:i,fr:l[0],to:l[1],d:null,f:0,l:0}})}
- function legInfo(i){var s=S(),l=LEGS[s.tk||'ow'][i];return l?{fr:l[0],to:l[1],al:l[2],td:l[3],sep:!!l[4]}:null}
+ function legInfo(i){var s=S(),l=(owOld1228()?OWOLD1228:LEGS[s.tk||'ow'])[i];return l?{fr:l[0],to:l[1],al:l[2],td:l[3],sep:!!l[4]}:null}
  function here(){var s=S(),i,c='HND';for(i=0;i<s.legs.length;i++)if(s.legs[i].l)c=s.legs[i].to;return c}
- /* 2026-12-24: 区間 i の行き先が「乗り継ぎ」か(次の便が同じ日か次の日に出て、その間に旅の表にその都市の日がない)。oneworld の1回目のドーハ・ヘルシンキ・2回目のリマ・ダラス、スターのオークランド。乗り継ぎは滞在にしない */
+ /* 2026-12-24: 区間 i の行き先が「乗り継ぎ」か(次の便が同じ日か次の日に出て、その間に旅の表にその都市の日がない)。oneworld の1回目のドーハ・ヘルシンキ(2回)・クアラルンプール、スターのオークランド。乗り継ぎは滞在にしない */
  function transit(i){var a=legInfo(i),b=legInfo(i+1);if(!a||!b||b.fr!==a.to||b.td-a.td>1)return false;return !rows().some(function(r){return r[1]===a.to&&r[2]!=='skip'&&r[0]>a.td&&r[0]<=b.td})}
  function lastLeg(){var s=S(),i=s.legs.length-1;while(i>=0&&!s.legs[i].l)i--;return i}
  /* いる都市が乗り継ぎの途中か(そこでは滞在の時計を始めない) */
@@ -364,7 +393,7 @@ var TRIP=(function(){
  /* これから飛ぶときに通り過ぎる空港(同じ名前は1回だけ) */
  function viaNext(){var i=firstOpen(),L=S().legs,o=[];if(i<0)return o;while(i<L.length-1&&transit(i)){if(o.indexOf(L[i].to)<0)o.push(L[i].to);i++}return o}
  function landed(){var s=S(),n=0,i;for(i=0;i<s.legs.length;i++)if(s.legs[i].l)n++;return n}
- function total(){var s=S();return s.legs.length||13}
+ function total(){var s=S();return s.legs.length||14}
  function firstOpen(){var s=S(),i;for(i=0;i<s.legs.length;i++)if(!s.legs[i].l)return i;return -1}
  /* 行き先(3文字コード)へ、いまの場所から飛べる区間のつながり(乗り継ぎだけの区間をはさんでもよい)。飛べないときは null */
  function chain(code){
@@ -400,7 +429,7 @@ var TRIP=(function(){
  function setTicket(tk,price){
   var s=S();if(tk!=='ow'&&tk!=='star')return;
   if(s.tk!==tk){s.tk=tk;s.legs=mkLegs(tk)}
-  if(tk==='ow')s.ow2=1;
+  if(tk==='ow')s.ow2=s.ow3=1;
   save()}
  /* ---------- お金・写真 ---------- */
  function yen(e){return Math.round(e[1]*(RATE[e[2]]||1))}
@@ -440,7 +469,7 @@ var TRIP=(function(){
  /* ---------- 日の進み ---------- */
  function migrate(){   /* 旅の記録(kanpe-trip-v1)がなく、券だけある古い記録: あそんだぶんの日を作る */
   var t=readTour(),s=blank();if(t.ticket!=='ow'&&t.ticket!=='star')return s;
-  s.tk=t.ticket;s.legs=mkLegs(s.tk);if(s.tk==='ow')s.ow2=1;st=s;
+  s.tk=t.ticket;s.legs=mkLegs(s.tk);if(s.tk==='ow')s.ow2=s.ow3=1;st=s;
   var td=1,guard=0;
   while(td&&guard++<40){
    if(!reachable(td)){td=nextTd(td);continue}
@@ -480,8 +509,9 @@ var TRIP=(function(){
  var NIGHTLINE={
   star:{1:'We have our ticket. Our trip begins!',2:'We are really in Kenya!',3:'The giraffe looked at us.',4:'Tomorrow we go to the airport.',5:'The flight is late. We fly tomorrow!',6:'Kenya to Doha. What a long day!',7:'The old market smelled so good.',8:'Doha was warm. Now it is snowing!',9:'We met Santa and the reindeer.',10:'We waited, and the lights came.',11:'Goodbye, snow. Hello, Athens!',12:'We saw the old temple on the hill.',13:'Athens, then Rome. And gelato!',14:'We rode the train all day. Hello, Zurich!',15:'One more train. Now we are in Frankfurt.',16:'Two trains today. Hello, London!',17:'Tomorrow we fly to Lisbon.',18:'Lisbon was sweet. We ate so many tarts.',19:'We flew over the ocean. Hello, New York!',20:'The city lights never go out.',21:'Today we flew to Hawaii. Aloha!',22:'Tomorrow, a day by the sea.',23:'The sea heard our promise.',24:'Tonight, we cross the date line.',25:'We lost a day. But we found Sydney!',26:'Chicken rice, the Merlion, and karaoke!',27:'The airport in Bangkok was so long!',28:'Our last night. Home is next!',29:'Tokyo is quiet. We are home.'},
   ow:{1:'We have our ticket. Our trip begins!',2:'We are really in Kenya!',3:'The giraffe looked at us.',4:'Kenya to Doha. What a long day!',
-   5:'The old market smelled so good.',6:'Doha was warm. Now it is snowing!',7:'We waited, and the lights came.',8:'So many airports in one day. Aloha, Hawaii!',
-   15:'We said our promise to the sea.',16:'Goodbye, Hawaii. We are going home.',17:'Tokyo is quiet. We are home.'}};   /* 2026-12-24: 新しい表(19日)の番号に付け替え。3・5日目は性質のちがう場面があるので、写真の場面で言い分ける(NIGHTBG) */
+   5:'The old market smelled so good.',6:'Doha was warm. Now it is snowing!',7:'We waited, and the lights came.',8:'Two flights today. Hello, London!',
+   9:'London said sorry all day long.',10:'We flew over the ocean. Hello, New York!',11:'The city lights never go out.',12:'Today we flew to Hawaii. Aloha!',
+   13:'We said our promise to the sea.',14:'Tonight, we cross the date line.',15:'We lost a day. But we found Sydney!',16:'Chicken rice, the Merlion, and karaoke!',17:'The airport in Bangkok was so long!',18:'Our last night. Home is next!',19:'Tokyo is quiet. We are home.'}};   /* owroute1228: 9日目から先は新しい都市(文はスター券の同じ都市の夜と同じ)。3・5日目は性質のちがう場面があるので、写真の場面で言い分ける(NIGHTBG) */
  var NIGHTBG={star:{3:{marketK:'The market was full of colors.',safariK:'The giraffe looked at us.'},7:{cbreak:'We had breakfast by the sunny window.'}},ow:{3:{marketK:'The market was full of colors.',safariK:'The giraffe looked at us.'},5:{cbreak:'We had breakfast by the sunny window.'}}};
  var NIGHTCITY={NBO:NIGHTBG.star[3],DOH:NIGHTBG.star[7]};   /* 滞在の夜の言い分け(都市ごと。両方の券で同じ) */
  function nightLine(tk,td,ph){
@@ -931,7 +961,7 @@ var TRIP=(function(){
     写真を1枚選ぶ(ナイロビ)・ルルと変顔を撮る(ロンドン)・友達の手紙を読む→海(ホノルル)。置き場所は、着いた次の日の朝(CALM210。両方の券とも)。
     終わると s.cur.cs=1(同じ日にもう1度出さない)。選んだ/撮った写真は s.cur.cph に持ち、夜の1枚にそのまま出る。英語だけ(日本語なし)。 */
 
- var CALM={star23:'sea',ow15:'sea'};   /* 2026-12-24: 休養日の3つ(star4 写真・star17 変顔・star22 手紙)は表から外した。場面そのものは CALM210(着いた次の日の朝)で今までどおり出る */
+ var CALM={star23:'sea',ow13:'sea'};   /* 2026-12-24: 休養日の3つ(star4 写真・star17 変顔・star22 手紙)は表から外した。場面そのものは CALM210(着いた次の日の朝)で今までどおり出る */
  function calmKind(td){var s=S();return s.tk&&has(CALM,s.tk+td)?CALM[s.tk+td]:null}
  var SNDLOG=[];   /* 187: 点検用。場面が頼んだ音楽の名前の記録(Snd はページの中だけにあるので、外からは見えない)。ok=Snd が使えたか */
  function sndGo(k){var ok=false;try{if(typeof Snd!=='undefined'&&Snd.go){Snd.go(k);ok=true}}catch(e){}SNDLOG.push([k,ok]);if(SNDLOG.length>40)SNDLOG.shift()}
@@ -1104,10 +1134,11 @@ var TRIP=(function(){
    j:'サワディー、キング、ルル！\n今日は、川のボートが大いそがし。\nわたしのパッタイが待っているよ。\n辛くする？ひかえめにする？来たら教えてね！',jf:'パッタイの屋台より'},
   BKK:{c:'Tokyo',f:'the ticket counter at Haneda Airport',t:'Dear King and Lulu,\nTokyo is quiet tonight.\nYour long trip is almost over.\nPlease bring your photos. We want to hear everything.',
    j:'キングとルルへ\n今夜の東京は、静かです。\n長い旅も、もうすぐおしまいですね。\n写真を持ってきてください。ぜんぶ聞かせてね。',jf:'羽田空港のきっぷの窓口より'}};
- /* 2026-12-24: 手紙は「次の寄港地から」届く。oneworld は次の都市がちがう所だけ付け替える: ホノルルの次は羽田(東京の手紙を使う)・ロヴァニエミの次はホノルル(5都市を通り過ぎる。スター券でニューヨークに届くのと同じ手紙) */
+ /* 2026-12-24: 手紙は「次の寄港地から」届く。oneworld は次の都市がちがう所だけ付け替える。owroute1228: ロヴァニエミの次はロンドン(スター券でフランクフルトに届く手紙)・ロンドンの次はニューヨーク(スター券でリスボンに届く手紙)。
+    前の道順のままホノルルから羽田へ帰る記録だけは、東京の手紙 */
  var CCODE212={Doha:'DOH',Rovaniemi:'RVN',Athens:'ATH',Rome:'FCO',Zurich:'ZRH',Frankfurt:'FRA',London:'LON',Lisbon:'LIS','New York':'JFK',Honolulu:'HNL',Sydney:'SYD',Singapore:'SIN',Bangkok:'BKK',Tokyo:'HND'};   /* 差出人の都市→切手 */
- var L212OW={HNL:'BKK',RVN:'JFK'};
- function letterOf(code){if(S().tk==='ow'&&has(L212OW,code))return L212[L212OW[code]]||null;return has(L212,code)?L212[code]:null}
+ var L212OW={RVN:'FRA',LON:'LIS'};
+ function letterOf(code){if(owOld1228()&&code==='HNL')return L212.BKK;if(S().tk==='ow'&&has(L212OW,code))return L212[L212OW[code]]||null;return has(L212,code)?L212[code]:null}
  var U212={
   NBO:{e:'Your English sounds so easy now. Well done, my friend!',j:'英語、すっかり楽そうになったね。よくやったね、友よ！'},
   DOH:{e:'You speak very clearly now. It is a pleasure.',j:'いまは、とてもはっきり話されますね。うれしいです。'},
@@ -1199,7 +1230,7 @@ var TRIP=(function(){
  /* ---- 帰国のあと: エンディングの入口(タスク162・B11) ----
     旅の区間を全部着き終えて羽田にいて、開ける日がもう無いとき(28日目の夜のあと、または hnd_ret の無いセーブで羽田に着いたとき)に出す。
     1枚目＝最後から2つ目の行の英語(Home. The receipts are on the table.)。▶ でエンディングへ。開いたら表の日を最後の行へ進める(新しい保存キーは作らない)。
-    開き直したら2枚目＝最後の行の英語(One month later.)。▶ でやはりエンディングへ(取りこぼし防止)。最後の2行は表に残る。(187: oneworld は29・30日目、スターは30・31日目。lastTd() で数える) */
+    開き直したら2枚目＝最後の行の英語(One month later.)。▶ でやはりエンディングへ(取りこぼし防止)。最後の2行は表に残る。(187: oneworld は20・21日目、スターは30・31日目。lastTd() で数える) */
  function homeInfo(){
   var s=S();if(!s.tk||!exists()||(s.ph!=='wait'&&s.ph!=='morning'))return null;
   if(total()<1||landed()<total()||here()!=='HND')return null;
@@ -1394,7 +1425,7 @@ var TRIP=(function(){
  function stayLand(code){
   var s=S();if(!s.tk)return;
   var was=s.c&&s.c.code!==code;
-  if(code==='HND'){if(was){var i,m=0;for(i=0;i<s.legs.length;i++)m=Math.max(m,legInfo(i).td);s.td=m;if(s.ph==='morning'){dayUp1221(code);s.cur={led:[],pick:[]}}s.ph='night';s.nph=pickPhoto(s.td);delete s.c}return}
+  if(code==='HND'){if(was){var i,m=lastTd()-3;for(i=0;i<s.legs.length;i++)m=Math.max(m,legInfo(i).td);s.td=m;if(s.ph==='morning'){dayUp1221(code);s.cur={led:[],pick:[]}}s.ph='night';s.nph=pickPhoto(s.td);delete s.c}return}
   if(!has(REQ210,code))return;
   /* 夜の1枚・朝の1枚の途中で閉じて、そのまま世界マップから飛んだとき: 日の記録をそろえる(羽田からの最初の便は、着いた都市で朝の1枚を開く=今までどおり) */
   if(s.ph==='night'){var ph=s.nph||pickPhoto(s.td),rec={d:s.day,td:s.td,ph:ph,led:(s.cur&&s.cur.led)||[],pick:(s.cur&&s.cur.pick)||[],sp:0};if(was){rec.c=s.c.code;rec.n=s.c.n}s.days.push(rec);s.cur={led:[],pick:[]};delete s.nph;s.ph='morning';if(!was){var a0=groupTd(ARRGRP[code]);if(a0)s.td=a0}}
@@ -1439,7 +1470,8 @@ var TRIP=(function(){
   return {code:c.code,kind:'todo',day:s.day,td:s.td}}
  function stayInfo(){var s=S();if(!stayOn())return null;var c=s.c;return {code:c.code,n:c.n,forced:!!c.f,legacy:!!c.lg,until:c.t0+D24,wait:depWait(),untilText:clockText(c.code,c.t0+D24),soon:depWait()&&c.t0+D24-now210()<=36e5,req:reqDone(),can:canDepart(),ans:c.ans||'',ld:c.ld}}
  function seaDay(){try{var s=S();return stayOn()&&s.c.code==='HNL'&&s.c.n===1&&s.ph==='day'}catch(e){return false}}
- function stayNightLine(ph){var s=S(),c=s.c,b=NIGHTCITY[c.code];if(c.n>0&&b&&ph&&has(b,ph.s))return b[ph.s];var L=NL210[c.code];return L?L[c.n>0?1:0]:''}
+ function stayNightLine(ph){var s=S(),c=s.c,b=NIGHTCITY[c.code];if(c.n>0&&b&&ph&&has(b,ph.s))return b[ph.s];if(s.tk==='ow'&&c.code==='LON'&&!(c.n>0))return NIGHTLINE.ow[8];   /* owroute1228: oneworld のロンドンは飛行機で着く(スターは鉄道) */
+  var L=NL210[c.code];return L?L[c.n>0?1:0]:''}
  function stayDue(){var s=S();if(stayOn()&&pend230())return false;return stayOn()&&s.ph==='day'&&s.c.n<2&&!!s.c.ld&&cityYmd(s.c.code,now210())!==s.c.ld}
  /* 都市の真夜中を過ぎていたら、日を進める。進めたら true(続きは cb)。場面のあと・スポットを押したときに呼ぶ */
  function stayTick(cb){
@@ -1460,7 +1492,7 @@ var TRIP=(function(){
   var i=firstOpen(),li=i>=0?legInfo(i):null;if(c.n>=2&&li&&li.fr===c.code)s.td=li.td;
   s.ph='morning';save();syncUI()}
  function nextEn(){var c=nextStop();return c?AIRP[c].en:''}   /* 1224: 乗り継ぎは飛ばして、次の寄港地 */
- /* 次の寄港地に、まだ場面がないか。いまはどちらの券にも無い(owlap1224 で、oneworld のマドリード〜ダラスは通り過ぎる形にした)。表に新しい都市を足したときのための守り。飛べないのに街を閉じると行き場がなくなるので、出発の日になっても街は開けておく */
+ /* 次の寄港地に、まだ場面がないか。いまはどちらの券にも無い。表に新しい都市を足したときのための守り。飛べないのに街を閉じると行き場がなくなるので、出発の日になっても街は開けておく */
  function deadEnd(){var c=nextStop();return !!c&&!IMPL[c]}
  function morLine(c){
   if(c.n>=2){var how=SREF&&SREF.c[c.code]&&SREF.c[c.code].how==='train'?'take the train':'fly',to=nextEn();if(deadEnd())return AIRP[c.code].en+'. '+to+' is next.';return AIRP[c.code].en+'. Today we '+how+(to?' to '+to:'')+'.'}
@@ -1613,7 +1645,11 @@ var TRIP=(function(){
  var MEM={
   star:{2:'We landed in Kenya in the middle of the night.',3:'We went on safari, and the lion was asleep.',4:'A slow day in Nairobi. We picked our favorite photo.',5:'Our flight was late, so we waited at the airport.',6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'We left warm Doha and landed in snowy Lapland.',9:'We visited Santa and the reindeer.',10:'We waited for the northern lights.',11:'We said goodbye to Lapland and landed in Athens.',12:'From our hotel in Athens, we saw the old hill.',13:'We flew to Rome, and the gelato was happiness.',14:'We took the train north, and it left on time.',15:'In Frankfurt, we read the big board: time, place, platform.',16:"In London, everyone said, 'Next, please!'",17:'A rainy day in London. We made silly faces.',18:"Lisbon said, 'No hurry,' and we did not hurry.",19:'We crossed the ocean and told the truth at customs.',20:'New York was big, and everyone talked fast.',21:'We landed in Hawaii and bought a flower lei.',22:'Light rain, then sunshine. We read a letter from a friend.',23:'We said our promise to the sea.',24:'We crossed the date line, and a day went missing.',25:"We lost a day over the ocean, and Sydney said, 'No worries.'",26:'We sang karaoke in Singapore.',27:'We left Singapore and landed in Bangkok.',28:'Our last night in Bangkok: a boat, and pad thai.',29:'We gave the little wooden airplane back.'},
   ow:{2:'We landed in Kenya.',3:'We went on safari, and the lion was asleep.',4:'We said goodbye to Nairobi and hello to Doha.',5:'We walked through the old market in Doha.',
-   6:'We left warm Doha and landed in snowy Lapland.',7:'We visited Santa and the reindeer.',8:'We left snowy Lapland and landed in Hawaii.',15:'We had a whole day by the sea.',16:'We left Hawaii, and home was next.',17:'We gave the little wooden airplane back.'},
+   6:'We left warm Doha and landed in snowy Lapland.',7:'We visited Santa and the reindeer.',8:'We left snowy Lapland and landed in London.',9:"In London, everyone said, 'Next, please!'",10:'We crossed the ocean and told the truth at customs.',
+   11:'New York was big, and everyone talked fast.',12:'We landed in Hawaii and bought a flower lei.',13:'We had a whole day by the sea.',14:'We crossed the date line, and a day went missing.',
+   15:"We lost a day over the ocean, and Sydney said, 'No worries.'",16:'We sang karaoke in Singapore.',17:'We left Singapore and landed in Bangkok.',18:'Our last night in Bangkok: a boat, and pad thai.',19:'We gave the little wooden airplane back.'},
+  /* ow1 = つなぎ直す前(19行の表)の文。その表で遊んだ日(days[].o1)のアルバムだけが使う(前からの記録の文を変えないため) */
+  ow1:{8:'We left snowy Lapland and landed in Hawaii.',15:'We had a whole day by the sea.',16:'We left Hawaii, and home was next.',17:'We gave the little wooden airplane back.'},
   /* ow0 = 旧30日の表の文。この表で遊んだ日(days[].o)のアルバムだけが使う(前からの記録の文を変えないため) */
   ow0:{2:'We landed in Kenya.',3:'We went to the Maasai Market.',4:'We went on safari, and the lion was asleep.',5:'A slow day in Nairobi. We rested, and it was good.',
    6:'We said goodbye to Nairobi and hello to Doha.',7:'We walked through the old market in Doha.',8:'A slow, windy day in Doha. We rested.',
@@ -1623,7 +1659,7 @@ var TRIP=(function(){
  function albumPages(){   /* 2日目から。1ページ目は 出発の日(013 E1)。写真と控えと、お金の1行。mem は思い出の1文(タスク185。ルルが読み、ページに手書きで出る) */
   var s=sync();return s.days.filter(function(d){return d.d>=2}).map(function(d){
    var b=big(d.led),leg=null,i;for(i=0;i<s.legs.length;i++)if(s.legs[i].d===d.d&&s.legs[i].f){leg=legInfo(i)}
-   return {d:d.d,ph:d.ph,line:b?money(b):'',stub:leg?(leg.fr+' → '+leg.to):'',mem:d.c&&MEM210[d.c]?(s.tk==='ow'&&d.c==='NBO'&&!d.n?MEM.ow[2]:MEM210[d.c][d.n?1:0]):memOf(d.o&&s.tk==='ow'?'ow0':s.tk,d.o||d.td)}})}
+   return {d:d.d,ph:d.ph,line:b?money(b):'',stub:leg?(leg.fr+' → '+leg.to):'',mem:d.c&&MEM210[d.c]?(s.tk==='ow'&&d.c==='NBO'&&!d.n?MEM.ow[2]:s.tk==='ow'&&d.c==='LON'&&!d.n?MEM.ow[8]:MEM210[d.c][d.n?1:0]):s.tk==='ow'&&!d.o&&d.o1&&MEM.ow1[d.o1]?MEM.ow1[d.o1]:memOf(d.o&&s.tk==='ow'?'ow0':s.tk,d.o||d.td)}})}
  function yenText(n){return n.toLocaleString('en-US')+' yen'}
  return {KEY:KEY,AIRP:AIRP,IMPL:IMPL,LEGS:LEGS,ROWS:ROWS,GROUPS:GROUPS,PLACEGRP:PLACEGRP,MONEY:MONEY,
   hooks:hooks,setPage:function(p){PAGE=p},load:load,sync:sync,begin:begin,reset:reset,exists:exists,save:save,state:S,
@@ -1636,7 +1672,7 @@ var TRIP=(function(){
   migrate:migrate,pickPhoto:pickPhoto,note:note,oneMonth:oneMonth,homeInfo:homeInfo,homeCard:homeCard,
   stayRefusal:stayRefusal,refuseTab:refuseTab,gateRefusal:gateRefusal,gateTicket:gateTicket,gateAizu:gateAizu,ticket241:tk241,aizu:aizu,aizuText:aizuText,jaClock:jaClock,depClock:depClock,ALT1228:ALT1228,alt1228:alt1228,goNow1228:goNow1228,depOpened:depOpened,STAYREF:SREF,SRKEY:SRKEY,
   stayOn:stayOn,stayInfo:stayInfo,stayTick:stayTick,canDepart:canDepart,depWait:depWait,reqList:reqList,reqDone:reqDone,seaDay:seaDay,cityClock:cityClock,cityHour:cityHour,clockText:clockText,now210:now210,REQ210:REQ210,OPT1222:OPT1222,PRE215:PRE215,MORN215:MORN215,DEP210:DEP210,HOTEL210:HOTEL210,TZ210:TZ210,rules210:rules210,RULES210:RULES210,PGCODE:PGCODE,
-  dayCatch:dayCatch,gone1224:gone1224,transit:transit,inTransit:inTransit,nextStop:nextStop,via:via,viaNext:viaNext,notYet1224:notYet1224,flownFrom:flownFrom,deadEnd:deadEnd,NOTICES:NOTICES,OWTD1224:OWTD1224,letterOf:letterOf,
+  dayCatch:dayCatch,gone1224:gone1224,transit:transit,inTransit:inTransit,nextStop:nextStop,via:via,viaNext:viaNext,notYet1224:notYet1224,flownFrom:flownFrom,deadEnd:deadEnd,NOTICES:NOTICES,OWTD1224:OWTD1224,OWTD1228:OWTD1228,OWOLD1228:OWOLD1228,owOld1228:owOld1228,letterOf:letterOf,
   ARRGRP:ARRGRP,XTRA214:XTRA214,pend230:pend230,exc230:exc230,arrPending214:arrPending214,lockedGroup:lockedGroup,L212:L212,U212:U212,letter212:letter212,paper:paper,paperFit:paperFit,paperMore:paperMore,paperDown:paperDown,FCODE:FCODE,STAMP:STAMP,letter212Go:letter212Go,l212Pending:l212Pending,l212Due:l212Due,up212Want:up212Want,up212Pic:up212Pic,up212Staff:up212Staff,sp212:sp212,up212Preview:up212Preview,lastPhoto:lastPhoto,jp212:jp212}
 })();
 

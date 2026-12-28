@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """2026-12-25(恒常テスト・実ブラウザ 幅390px): 24時間ルールで一度断られた後の出発カウンター。画面で見えるものと、押したときの動き(中の計算は test_depclock1225.py)。
 使い方: python3 -I -B tour-src/tests/test_depclock1225_ui.py(先に python3 -B tour-src/build.py)。DEPCLOCK1225_SHOTS=<フォルダ> を付けると画像を残す。
-  V1 14都市(スター券)と oneworld の4都市: 断られる前から時計(2026-12-28)→押すとスタッフが断る(チケット・合いの手)→閉じても時計の印と時刻のまま
+  V1 14都市(スター券)と oneworld の9都市: 断られる前から時計(2026-12-28)→押すとスタッフが断る(チケット・合いの手)→閉じても時計の印と時刻のまま
   V2 時刻の札: 画面の中・右上のチップやほかの札や丸に重ならない・時刻はその都市の時計。順番待ちの出発の場所は鍵だけ
   V3 もう一度押す: スタッフは出ず、チケットと合いの手だけ。1回のタップで閉じて地図へ戻る(過ごし方の3択も出ない)
   V4 開き直しても時計のまま・進み具合の数は変わらない・旅と場面の記録は1文字も変わらない
@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox']); ctx = br.new_context(); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + '/tour/doha/index.html?check=1'); pg.wait_for_timeout(900)
     T = pg.evaluate("({groups:TRIP.GROUPS,req:TRIP.REQ210,arr:TRIP.ARRGRP,rows:TRIP.ROWS,legs:TRIP.LEGS,tz:TRIP.TZ210,dep:TRIP.DEP210})"); ctx.close()
     # ---- V1〜V4 ----
-    for tk, code in [('star', c) for _, c, _, _ in CITY] + [('ow', c) for c in ('NBO', 'DOH', 'RVN', 'HNL')]:
+    for tk, code in [('star', c) for _, c, _, _ in CITY] + [('ow', c) for c in ('NBO', 'DOH', 'RVN', 'LON', 'JFK', 'HNL', 'SYD', 'SIN', 'BKK')]:
         t = '%s(%s) ' % (code, tk); now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5); tz = T['tz'][code]
         ctx, pg = opened(br, code, record(tk, code, t0, now)); a = state(pg); i = next((d['id'] for d in a['dep'] if d['k'] == 'wait'), ''); s0 = ev(pg, STORE)
         chk(t + 'V1a 断られる前から: 出発の最初の場所(%s)は光らず、時計が1つ(2026-12-28 キング「光っている所は、入れる所だけ」)' % i, bool(i) and not lit(by(a, i)) and not by(a, i)['cur'] and not by(a, i)['ring'] and sum(d['clock'] for d in a['dep']) == 1, a['dep']); r = refuse(pg, i); b = state(pg); w = by(b, i)

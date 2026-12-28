@@ -3042,7 +3042,7 @@ SEA185 = ("(function(){var h0=TRIP.hooks.sparta;TRIP.hooks.sparta=function(){"  
           "G.evCont=function(){TRIP.spartaDone(function(){})};startVid(pl,'hnl_ev_sea','ev');return}}catch(e){}"
           "h0()}})();")
 import ow1224_data   # 2026-12-24: oneworld の券のときだけ、出発の行き先の台詞を言いかえる(スター券の台詞は変えない)
-o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\n" + ow1224_data.js(J) + "setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + SEA185 + "\n" + ow1224_data.js(J, 'honolulu') + "setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'honolulu');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 # 2026-12-18 ホノルル増量(キングの決まり「会話と場面を合わせる」): 朝ごはん2件はホノルルの朝(tod.js の m)だけ、夕日とフラは夕方(e)だけ選ぶ。
 # seq=1 の場所は、ほかの都市と同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
@@ -3156,7 +3156,7 @@ o = rep(o, REC, record('シンガポール'))
 o = trip_patches(o, 'singapore')
 o = rep(o, "showMap();/*SIN_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#a01c28';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: 国旗の赤
-o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'singapore');\nvar phoQ")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + ow1224_data.js(J, 'singapore') + "setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'singapore');\nvar phoQ")
 # 2026-12-21: ジュエルの滝の場面のあとに選択(▶滝を見る)。場面の終わりの処理(save.seen など)は済ませ、TRIP.afterScene の前に __jwGate をはさむ(チェックモードも)
 _JW_K = "(window.__CHK?function(a,c){c()}:TRIP.afterScene)(S,function(){"
 assert o.count(_JW_K) == 1
@@ -3234,7 +3234,7 @@ o = rep(o, REC, record('ニューヨーク'))
 o = trip_patches(o, 'newyork')
 o = rep(o, "showMap();/*NYC_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#c28a12';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")   # 地図の左右のふち: タクシーの黄色
-o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'newyork');\nvar phoQ")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + ow1224_data.js(J, 'newyork') + "setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'newyork');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 # 2026-12-18 ニューヨーク増量(キングの決まり「会話と場面を合わせる」): 朝食はニューヨークの朝(tod.js の m)だけ、対岸の夜景は夕方と夜(e・n)だけ、橋を歩くのは朝・昼・夕だけ選ぶ。
 # seq=1 の場所は、ロンドン・リスボンと同じく場面を上から順に出す(1回目は今までの場面。チェックインの前にチェックアウトが来ない)
@@ -3327,7 +3327,7 @@ o = rep(o, REC, record('ロンドン'))
 o = trip_patches(o, 'london')
 o = rep(o, "showMap();/*LON_END*/}", "showMap()})}")
 o = rep(o, "g.fillStyle='#143fb0';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)", "g.fillStyle='#1f2f55';g.fillRect(0,0,5,ch);g.fillRect(cw-5,0,5,ch)")
-o = rep(o, "setMode('arr');\nvar phoQ", main + "\nsetMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'london');\nvar phoQ")
+o = rep(o, "setMode('arr');\nvar phoQ", main + "\n" + ow1224_data.js(J, 'london') + "setMode('arr');if(!/[?&]pho=/.test(location.search)&&!window.__CHK)TRIP.enter(function(){},'london');\nvar phoQ")
 o = rep(o, '<head>', '<head><script>' + _rd('check_shim.js') + '</script>')   # タスク056
 # 2026-12-17 ロンドン増量(キングの決まり「会話と場面を合わせる」): 朝の場面(朝食)は、ロンドンの朝(tod.js の m)にだけ選ぶ。ほかの時間帯はその場所のほかの場面から選ぶ。
 # seq=1 の場所は、ドーハと同じく場面を上から順に出す(1回目は今までの場面・チェックインの前にチェックアウトが来ない。ロンドンのページには入っていなかった)

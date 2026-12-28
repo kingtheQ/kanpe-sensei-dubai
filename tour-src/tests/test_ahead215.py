@@ -130,8 +130,8 @@ function vids(gs){var a=[];gs.forEach(function(g){G[g].forEach(function(row){a.p
 function placeVid(id){var a=[];for(var g in G)G[g].forEach(function(row){if(g===PG[id]&&0)a.push(row[0])});return a}
 function setup(code,seen,opt){
  opt=opt||{};LS={};window.__CHK=opt.chk?1:0;
- var legs=LEGS.map(function(l,i){return {i:i,fr:l[0],to:l[1],d:null,f:0,l:0}}),i;
- for(i=0;i<legs.length;i++){legs[i].f=1;legs[i].l=1;if(legs[i].to===code)break}
+ var legs=(opt.tk?TRIP.LEGS[opt.tk]:LEGS).map(function(l,i){return {i:i,fr:l[0],to:l[1],d:null,f:0,l:0}}),i,last=legs.map(function(l){return l.to}).lastIndexOf(code);
+ for(i=0;i<=last;i++){legs[i].f=1;legs[i].l=1}
  var td=TRIP.groupTd(A[code]);
  var s={v:1,trip:1,rev:999,tk:opt.tk||'star',day:td,td:td,ph:'day',legs:legs,days:[],cur:{led:[],pick:[]},bun:1,r210:1};
  if((opt.tk||'star')==='star'){s.c={code:code,t0:Date.now()-(opt.old?30:1)*3600e3,n:opt.n||0,ld:ymd(code),lp:Date.now()};if(opt.f){s.c.f=1;s.c.n=2}}

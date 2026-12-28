@@ -37,7 +37,10 @@ function play(tk,code,w,o){o=o||{};
   if(!c.length){r.why='stuck td='+st.td+' ph='+st.ph;break}
   const s=sv();s.seen[vid(c[0])]=1;w.LS['kanpe-tour-save-v1']=JSON.stringify(s);T.afterScene({vid:vid(c[0]),pl:{id:c[0]}},()=>{});w.flush()}
  r.td=T.state().td;r.day=T.state().day;return r}
-const NL={NBO:2,DOH:3,RVN:5,HNL:12};
+/* owroute1228: 新しい道順の、滞在する都市の全部(区間の表から数える) */
+const NL=Object.fromEntries(Object.keys(PAGE).map(c=>[c,T0.LEGS.ow.map(l=>l[1]).lastIndexOf(c)+1]).filter(x=>x[1]));
+/* 前からの記録(つなぎ直す前の13区間)。ONL=その都市に着くまでの区間の数 */
+const ONL={NBO:2,DOH:3,RVN:5,HNL:12},oldLegs=n=>({legs:T0.OWOLD1228.map((l,i)=>({i,fr:l[0],to:l[1],d:null,f:i<n?1:0,l:i<n?1:0}))});
 function tripOut(){
  const out={exh:{},x:{}};
  /* X1 oneworld: 旧30日の表の日 1〜30 × 朝・昼・夜・待ち × 遊んだ所 × (ドーハは)前の都市の記録あり/なし */
@@ -45,11 +48,11 @@ function tripOut(){
  for(const code of ['NBO','DOH','RVN']){const A=T0.ARRGRP[code],req=T0.REQ210[code].slice(1).concat(T0.OPT1222[code]||[]),bad=[],rel=[];let n=0;
   const P=[['none',[]],['one',all(A).slice(0,1)],['arr-1',all(A).slice(0,-1)],['arr',all(A)],['arr+1',all(A).concat(all(req[0]).slice(0,1))],['town',all(A).concat(...req.map(all))]];
   for(let td=1;td<=30;td+=(td<16?1:3))for(const ph of ['morning','day','night','wait'])for(const [nm,sn] of P)for(const pv of [0,1]){if(pv&&code!=='DOH')continue;
-   const r=play('ow',code,bootTrip(rec('ow',td,ph,NL[code],sn.concat(pv?PREV:[]))));n++;const k=[td,ph,nm,pv].join('/');if(r.why)bad.push(k+' '+r.why);if(r.relock.length)rel.push(k+' '+r.relock.join(','))}
+   const r=play('ow',code,bootTrip(rec('ow',td,ph,ONL[code],sn.concat(pv?PREV:[]),oldLegs(ONL[code]))));n++;const k=[td,ph,nm,pv].join('/');if(r.why)bad.push(k+' '+r.why);if(r.relock.length)rel.push(k+' '+r.relock.join(','))}
   out.exh[code]={n,bad,rel}}
  /* はじめからの通し(DAY の並び・滞在・24時間)は test_owstay1224.py */
  /* X3 どの日・どの段階でナイロビから飛んでも、着いたドーハで詰まらない(夜の1枚・朝の1枚の前に世界マップから飛ぶ形) */
- {const bad=[];let n=0;for(let td=2;td<=6;td++)for(const ph of ['morning','day','night']){const w=bootTrip(rec('ow',td,ph,2,PREV));w.TRIP.enter(()=>{},'x');w.made=0;
+ {const bad=[];let n=0;for(let td=2;td<=6;td++)for(const ph of ['morning','day','night']){const w=bootTrip(rec('ow',td,ph,2,PREV,oldLegs(2)));w.TRIP.enter(()=>{},'x');w.made=0;
    const s=JSON.parse(w.LS['kanpe-trip-v1']);const w2=bootTrip(w.LS);w2.__CLK210=25*36e5;w2.TRIP.sync();const f=w2.TRIP.fly('doha');const r=play('ow','DOH',bootTrip(w2.LS));n++;if(!f||r.why||r.day0<s.day)bad.push([td,ph,!!f,r.why,s.day,r.day0])}
   out.flight={n,bad}}
  /* X4 券だけある古い記録(旅の記録なし)を migrate で移した直後も詰まない */
@@ -99,7 +102,7 @@ function pageOut(code){
   if(code==='NBO')out.ow.left=ow(3,arr.concat(town,all(DEP)),4,{ow2:1,c:now2({code:'DOH'}),dd:ymd('DOH')});
   /* 前からの記録(旧30日の表・滞在の記録なし): 表の日が前の都市のまま／休養日の途中／日が過ぎている */
   const rest={NBO:5,DOH:8,HNL:23}[code]||12,late={NBO:6,DOH:9,RVN:13,HNL:27}[code];
-  out.ow.early0=ow(n,[],1);out.ow.earlyArr=ow(n,arr,1);out.ow.earlyTown=ow(n,arr.concat(town),1);out.ow.rest=ow(n,arr.concat(town),rest);out.ow.late=ow(n,arr,late)}
+  if(ONL[code]){const m=ONL[code],od=(sn,t)=>ow(m,sn,t,oldLegs(m));out.ow.early0=od([],1);out.ow.earlyArr=od(arr,1);out.ow.earlyTown=od(arr.concat(town),1);out.ow.rest=od(arr.concat(town),rest);out.ow.late=od(arr,late)}}
  out.misc.none=look(code,{'kd_prefs_v1':'{"silent":1}'});out.misc.chk=look(code,{'chk1:kd_prefs_v1':'{"silent":1}'},1);
  /* 世界マップの「いま」: 別の都市にいる旅の途中で、このページを開いただけでは現在地は変わらない */
  if(pc&&nl>1){const ls=rec('star',stTd,'day',pn,H,{c:{code:pc,t0:now-36e5,n:0,ld:ymd(pc),lp:now},dd:ymd(pc)});const id=T0.AIRP[pc].id;ls['kanpe-world-v1']=JSON.stringify({v:1,at:id,seen:{haneda:1,[id]:1},cleared:{haneda:1}});out.misc.world={want:id,got:(look(code,ls).world||{}).at}}

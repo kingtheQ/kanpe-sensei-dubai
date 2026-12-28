@@ -16,7 +16,7 @@ fails = []
 def ok(c, m, info=''):
     print(('OK   ' if c else 'FAIL ') + m + ('' if c or info == '' else '  ' + str(info)[:600]))
     if not c: fails.append(m)
-WANT = {'star': 'このゲームで遊べる町 15', 'ow': '遊べる町 5・短い旅'}
+WANT = {'star': 'このゲームで遊べる町 15', 'ow': '遊べる町 10・少し短い旅'}   # 2026-12-28 owroute1228: 5→10
 
 r = subprocess.run(['node', os.path.join(HERE, 'pick221_harness.js'), os.path.join(ROOT, 'tour', 'index.html')], capture_output=True, text=True, timeout=300)
 ok(r.returncode == 0, '0 ページを node で動かせた', r.stderr[-600:])
@@ -38,7 +38,7 @@ T = re.sub(r'/\*.*?\*/', '', T, flags=re.S)
 IMPL = set(re.findall(r'([A-Z]{3}):1', re.search(r'var IMPL=\{([^}]*)\}', T)[1]))
 B = T[T.index('var LEGS={'):]; B = B[:B.index('var ROWS={')]
 LEGS = {k: re.findall(r"\['([A-Z]{3})','([A-Z]{3})',", v) for k, v in (('ow', B[B.index('ow:['):B.index('star:[')]), ('star', B[B.index('star:['):]))}
-ok(len(LEGS['star']) == 16 and len(LEGS['ow']) == 13, 'B 区間はスター16・oneworld13(前のまま)', {k: len(v) for k, v in LEGS.items()})
+ok(len(LEGS['star']) == 16 and len(LEGS['ow']) == 14, 'B 区間はスター16(前のまま)・oneworld14(2026-12-28 つなぎ直し。前は13)', {k: len(v) for k, v in LEGS.items()})
 TOWN = {k: sorted({c for l in v for c in l} & IMPL) for k, v in LEGS.items()}
 for k in ('star', 'ow'):
     n = [int(x) for x in re.findall(r'\d+', ''.join(line.get(k, [])))]

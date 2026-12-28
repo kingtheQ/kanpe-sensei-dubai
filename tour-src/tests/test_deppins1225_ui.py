@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """2026-12-25 断られた後に時計と時刻の札が出ても、それまで見えていた丸(入れる場所)が、札や2人に隠れない。python3 tour-src/tests/test_deppins1225_ui.py
-全14都市(スター券)と oneworld の4都市を、390×844・360×640・320×538 で開き、2人が地図のどの場所に立っていても、断られる前と後を同じ画面の中で比べる。
+全14都市(スター券)と oneworld の9都市を、390×844・360×640・320×538 で開き、2人が地図のどの場所に立っていても、断られる前と後を同じ画面の中で比べる。
 隠れた丸 = 丸の中の点の半分以上で、押すと別の場所の札に当たる(札は押せるので、見えない所は押せない所と同じ)、または2人の絵がかぶっている。
   (1) 断られた後に、新しく隠れた丸が 0   (2) 時計の印と時刻の札は隠れない・画面の中(390pxでは何にも重ならない。小さい画面では、ほかの丸に4分の1まで)   (3) 名前の札が、新しく画面の外へ切れたり、ほかの札に隠れたりしない   (4) 断られる前から隠れていた丸は数えて書き出すだけ(直さない)"""
 import os
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox']); ctx = br.new_context(); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + '/tour/doha/index.html?check=1'); pg.wait_for_timeout(900)
     T = pg.evaluate("({groups:TRIP.GROUPS,req:TRIP.REQ210,arr:TRIP.ARRGRP,rows:TRIP.ROWS,legs:TRIP.LEGS,tz:TRIP.TZ210,dep:TRIP.DEP210})"); ctx.close()
     for size in SIZES:
-        for tk, code in [('star', c) for _, c, _, _ in CITY] + ([('ow', c) for c in ('NBO', 'DOH', 'RVN', 'HNL')] if size[0] == 390 else []):
+        for tk, code in [('star', c) for _, c, _, _ in CITY] + ([('ow', c) for c in ('NBO', 'DOH', 'RVN', 'LON', 'JFK', 'HNL', 'SYD', 'SIN', 'BKK')] if size[0] == 390 else []):
             t = '%s(%s) %d×%d ' % (code, tk, size[0], size[1]); now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5)
             ctx, pg = opened(br, code, record(tk, code, t0, now), size=size); pg.evaluate("document.fonts.ready"); a = noclock(pg); c0 = pg.evaluate("document.querySelectorAll('#omap .om-spot.wait1225').length")
             pg.evaluate("localStorage.setItem('%s',JSON.stringify({u:%d,uc:'%s'}))" % (SR, t0 + D24, code)); ev(pg, "OM198.render(true)"); pg.wait_for_timeout(150); b = ev(pg, MEAS)
