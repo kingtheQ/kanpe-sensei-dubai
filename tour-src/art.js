@@ -1243,7 +1243,8 @@ var ARTFLOOR1228={
  'lon-hotel-breakfast.png':[876,917],'lis-river-bridge.png':[936],'nyc-airport-gate.png':[856],'honolulu-shaveice-bit.png':[868,910],'honolulu-souvenir-bit.png':[868],'honolulu-apt-market-bit.png':[894,930],
  'sydney-security-bit.png':[882],'sin-ropeway-station.png':[902,944],'sin-mist-dome.png':[897],'sin-supertree-night.png':[870],'bkk-massage-night.png':[938],'pty-exchange.png':[938],
  'frankfurt-airport-info-hall-bit.png':[894],'rovaniemi-baggage-bit.png':[893,935],'rovaniemi-ahkio-v2.png':[820],'rovaniemi-giftshop-v2.png':[805],'rovaniemi-security-v2.png':[800],'bangkok-street-v1.png':[858,920]};
-var ARTWK1228={'haneda-exit-immigration-v2.png':1080,'rome-arrival-exit-bit.png':300,'rome-train-interior-bit.png':300,'rome-terrace.png':1025,'london-arrival-v1.png':1325,'sin-hawker-tables.png':1010,'sydney-street-v1.png':795,'zur-breakfast.png':1325,'honolulu-pearl-bit.png':1405,'rovaniemi-security-v2.png':1000};
+var ARTWK1228={'haneda-exit-immigration-v2.png':1030,'rome-arrival-exit-bit.png':300,'rome-train-interior-bit.png':300,'sin-hawker-tables.png':1010,'sydney-street-v1.png':795,'honolulu-pearl-bit.png':1405,'rovaniemi-security-v2.png':1000};
+var ARTNOWK1228={'london-arrival-v1.png':1,'sin-hawker-tables.png':1,'rome-terrace.png':1,'zur-breakfast.png':1};   /* ふたりのすぐ横に、3人目が立てる床がない背景(線路・丸テーブル・食卓)。知らない人・友達は、この絵を借りずに別の場所の絵で出す(enc1220.js の artOk)。シンガポールの雑談の人だけは、店の場面なので机の向こうの ARTWK1228 に立つ */
 var ART1228AT={
  rahk:{n:{'*':[1405,833]}},rshop:{base:880,n:{'*':[760,818]}},rsec:{base:880,n:{'*':[1000,825]}},rsanta:{base:905,n:{'*':[950,862]}},   /* ロヴァニエミ: 椅子とテーブルのあいだ・棚の上・ベルトの上・いすの座面に立っていた */
  hbsun:{k:[245,905],l:[92,905]},                          /* 手前の机と椅子に重なっていた→左のあいた床 */

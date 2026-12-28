@@ -82,6 +82,7 @@ var ENC=(function(){
  function artOk(v){
   try{var a=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null}),c=a&&ART[a];if(!c)return false;
    if(c.belt||c.seat||c.meal||c.stage||c.hall||c.tk)return false;
+   if(typeof ARTNOWK1228!=='undefined'&&ARTNOWK1228[c.bg])return false;   /* 2026-12-28: 3人目が立てる床がない絵 */
    if(typeof WK1222!=='undefined'&&!WK1222.ok(c))return false;   /* 2026-12-22: 横から歩いて入る人(walkin1222.js)を立たせられる絵か */
    if(c.dep)return !!(c.dep.king&&c.dep.lulu&&!c.dep.ride);
    return c.king!=null&&c.lulu!=null}catch(e){return false}}

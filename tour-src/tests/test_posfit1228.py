@@ -72,6 +72,9 @@ ok(not [x for x in W if x[4] > x[8]], 'C2 ふたりより手前へは出ない',
 near = sorted({(x[0], x[2], x[3], x[6], x[7]) for x in W if x[1] in WK and min(abs(x[3] - x[6]), abs(x[3] - x[7])) < x[9] / 2 + x[5] * .3})
 ok(not near, 'C3 止まる場所を決めた背景(%d枚)で、キング・ルルの体に重ならない' % len(WK), near[:6])
 
+far = sorted({(x[0], x[2], x[3], x[6], x[7]) for x in W if not x[11] and min(abs(x[3] - x[6]), abs(x[3] - x[7])) > 320})
+ok(not far, 'C4 知らない人・友達は、ふたりのすぐ近く(320px 以内)で止まる(立てる床がない背景 ARTNOWK1228 は使わない)', far[:6])
+
 # ---- D 台の向こうの店員
 aj = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read(); C = set(re.findall(r"(\w+):\{c:\{", aj[aj.index('var ART1228AT={'):])); bad, n = [], 0
 for k, g in SC.items():
