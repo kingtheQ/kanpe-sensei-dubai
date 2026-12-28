@@ -87,9 +87,9 @@ with sync_playwright() as pw:
     chk('U5d 済んだ店(Ooredoo)は、これまでどおり入れる', ok_); toMap(pg)
     U = pg.evaluate("document.getElementById('omsay').textContent")
     chk('U9 足したものに日本語・「復習」「テスト」「測定」の字がない', not re.search('[ぁ-んァ-ヶ一-龥]', U), U)
-    # U10 24時間の決まり(必須を全部終えた着いた日)
+    # U10 24時間の決まり(必須を全部終えた着いた日)。2026-12-28: 断られる前から、出発は時計(光っている所は入れる所だけ)
     ctx.close(); ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB + ARR + vid('doh_city'))); toMap(pg); k = ev(pg, K3); ev(pg, "OM198.tap('dcounter')"); pg.wait_for_timeout(700)
-    t = pg.evaluate("(function(){var o=document.querySelector('.sr-ov');return o?o.innerText.replace(/\\s+/g,' '):''})()"); chk('U10 24時間たつ前に出発を押すと、スタッフが時刻を言って断る(場面に入らない)', k['dcounter'] == 'open' and 'YOU CAN DEPART' in t and ev(pg, "G.view") == 'map', (k['dcounter'], t)); shot(pg, '8-doha-24h'); ctx.close()
+    t = pg.evaluate("(function(){var o=document.querySelector('.sr-ov');return o?o.innerText.replace(/\\s+/g,' '):''})()"); chk('U10 24時間たつ前に出発を押すと、スタッフが時刻を言って断る(場面に入らない)', k['dcounter'] == 'wait' and 'YOU CAN DEPART' in t and ev(pg, "G.view") == 'map', (k['dcounter'], t)); shot(pg, '8-doha-24h'); ctx.close()
     # ---- U2 次の朝 ----
     for ans in ('stay', 'go'):
         ctx, pg = opened(br, 'doha', stay(4, 4, 'DOH', QT, 3, NB + ARR + vid('doh_city'), hours=25, ld=yest)); ev(pg, NODREAM); seq = []

@@ -25,6 +25,10 @@ MEAS = """(function(){var O=OM198,st=O.st,S=st.spots,m=document.getElementById('
    r.inside=pl.left>=m.left-1&&pl.right<=m.right+1&&pl.top>=m.top-1&&pl.bottom<=m.bottom+1}
   out.pos[id]=r});
  st.pos=keep;st.lpos=-2;O.render(true);return out})()"""
+def noclock(pg):
+    """時計が出る前の地図(24時間たつまでの出発を、時計なしで描いたもの)を測る。2026-12-28: 断られる前から時計が出るようになったので、くらべる元は、時計だけを止めて描く"""
+    ev(pg, "(function(){window.__dc=TRIP.depClock;TRIP.depClock=function(){return null};OM198.render(true)})()"); pg.wait_for_timeout(150); a = ev(pg, MEAS)
+    ev(pg, "(function(){TRIP.depClock=window.__dc;OM198.render(true)})()"); return a
 SIZES = [(390, 844), (360, 640), (320, 538)]
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox']); ctx = br.new_context(); ctx.add_init_script(INIT); pg = ctx.new_page(); pg.goto(base + '/tour/doha/index.html?check=1'); pg.wait_for_timeout(900)
@@ -32,8 +36,9 @@ with sync_playwright() as pw:
     for size in SIZES:
         for tk, code in [('star', c) for _, c, _, _ in CITY] + ([('ow', c) for c in ('NBO', 'DOH', 'RVN', 'HNL')] if size[0] == 390 else []):
             t = '%s(%s) %d×%d ' % (code, tk, size[0], size[1]); now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5)
-            ctx, pg = opened(br, code, record(tk, code, t0, now), size=size); pg.evaluate("document.fonts.ready"); a = ev(pg, MEAS)
+            ctx, pg = opened(br, code, record(tk, code, t0, now), size=size); pg.evaluate("document.fonts.ready"); a = noclock(pg); c0 = pg.evaluate("document.querySelectorAll('#omap .om-spot.wait1225').length")
             pg.evaluate("localStorage.setItem('%s',JSON.stringify({u:%d,uc:'%s'}))" % (SR, t0 + D24, code)); ev(pg, "OM198.render(true)"); pg.wait_for_timeout(150); b = ev(pg, MEAS)
+            chk(t + '(0) 断られる前に開いた地図にも、もう時計が出ている(2026-12-28)', c0 == 1, c0)
             if not (isinstance(a, dict) and isinstance(b, dict)): chk(t + '測れた', False, (a, b)); ctx.close(); continue
             s0 = a['start']; ps = list(a['pos']); new = {}
             for p in ps:
@@ -56,7 +61,7 @@ with sync_playwright() as pw:
     for code, size in (('BKK', (320, 538)), ('BKK', (390, 844)), ('HNL', (320, 538))):
         now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5)
         for txt in ('明日 6:23 PMから', '明日 12:23 PMから', '明日 10:58 PMから', '9:08 AMから'):
-            ctx, pg = opened(br, code, record('star', code, t0, now), size=size); pg.evaluate("document.fonts.ready"); a = ev(pg, MEAS)
+            ctx, pg = opened(br, code, record('star', code, t0, now), size=size); pg.evaluate("document.fonts.ready"); a = noclock(pg)
             pg.evaluate("(x)=>{var f=TRIP.depClock;TRIP.depClock=function(){var r=f.apply(TRIP,arguments);if(r&&r.text)r.text=x;return r}}", txt)
             pg.evaluate("localStorage.setItem('%s',JSON.stringify({u:%d,uc:'%s'}))" % (SR, t0 + D24, code)); ev(pg, "OM198.render(true)"); pg.wait_for_timeout(150); b = ev(pg, MEAS)
             lab = pg.evaluate("(OM198.st.spots.filter(function(s){return s.sub})[0]||{}).sub")

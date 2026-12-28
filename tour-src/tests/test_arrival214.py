@@ -159,7 +159,7 @@ console.log(JSON.stringify(R));
     ok(E['standOpen'] == ['market', 'eikai'], 'E6 2人が立っている場所(まだ済んでいない)は光らせず、次に行く場所が光る', E['standOpen'])
     ok(E['dep'] == ['lounge'], 'E7 必須を全部終えた: 出発の最初の場所だけ光る(出発の中は順番)', E['dep'])
     ok(E['chk'] == ['bag', 'sim', 'taxi', 'market', 'safari', 'eikai', 'lounge', 'duty'], 'E8 鍵も旅の順番の情報もないとき: 立っている場所以外の済んでいない場所が全部光る(チェックモード・券の前は 217 で旅の順番に光る。test_task217.py)', E['chk'])
-    ok(E['inn'] == ['market', 'safari', 'eikai'] and E['innLock'] == ['eikai'], 'E10 ホテルは、済んでいても、中に新しく入れる場所があるあいだは光る(立っていても)。鍵のときは光らない(2026-12-25)', (E['inn'], E['innLock']))
+    ok(E['inn'] == ['safari', 'eikai'] and E['innLock'] == ['eikai'], 'E10 済んだホテルは、中に新しく入れる場所が開いても光らない(2026-12-28 キング「1か所は1回行けば終わる形に」「光っている所は、入れる所だけ」。12-25 の「中に新しい場所があるあいだは光る」をやめた)', (E['inn'], E['innLock']))
 ok("(gl?' cur':'')" in OMJS and "if(gl){E('circle'" in OMJS and "(!a.done&&a.lock&&!a.br?' future':'')" in OMJS, 'E9 光の輪と黄色い札は光る場所全部に付く。霞むのは鍵の場所だけ')
 for c in CODES:
     h = open(HTML[c], encoding='utf-8').read()

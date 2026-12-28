@@ -83,8 +83,8 @@ with sync_playwright() as pw:
         chk('S1b %s: その間、行ける必須の場所のどれかが光っている' % code, not noglow, noglow)
         if stuck: ctx.close(); continue
         s = ev(pg, ST); dep = [x for x in s['sp'] if x['m'] == 'dep' and not x['br']]
-        chk('S2 %s: 必須を終えると、出発の最初の場所の鍵が外れて光る(24時間たつまでは出発できない=今までどおり)' % code,
-            bool(dep) and not dep[0]['lock'] and dep[0]['glow'] and s['info']['req'] is True and s['info']['wait'] is True and s['info']['can'] is False, (dep[0] if dep else None, s['info']))
+        chk('S2 %s: 必須を終えると、出発の最初の場所の鍵が外れる。24時間たつまでは出発できないので、光らず時計(2026-12-28 キング「光っている所は、入れる所だけ」)' % code,
+            bool(dep) and not dep[0]['lock'] and not dep[0]['glow'] and ev(pg, "OM198.kind3('%s')" % dep[0]['id']) == 'wait' and s['info']['req'] is True and s['info']['wait'] is True and s['info']['can'] is False, (dep[0] if dep else None, s['info']))
         if code == 'DOH':
             hb = ev(pg, "HOTEL1225.rows('chotel').filter(function(r){return r.v==='doh_city_h3'})")   # 2026-12-25: 食堂は丸ではなく、ホテルの中の画面の行
             chk('S4c ドーハ: 着いた日、ホテルの食堂(ホテルの朝)は鍵のまま(必須ではない)', bool(hb) and hb[0]['lock'] == 'day' and not hb[0]['seen'], hb)
@@ -95,6 +95,8 @@ with sync_playwright() as pw:
             s = ev(pg, ST); hb = ev(pg, "HOTEL1225.rows('chotel').filter(function(r){return r.v==='doh_city_h3'})")   # 2026-12-25: 食堂は丸ではなく、ホテルの中の画面の行
             chk('S4d ドーハ: 次の朝、ホテルの食堂が開く', bool(hb) and not hb[0]['lock'], (hb, s['info']))
         dpath, dstuck = [], None
+        s = ev(pg, ST); d0 = [x for x in s['sp'] if x['m'] == 'dep' and not x['br'] and not x['done'] and not x['lock']]
+        chk('S2b %s: 24時間たつと、出発の最初の場所が光る' % code, bool(d0) and d0[0]['glow'], d0[:1])
         for _ in range(20):
             s = ev(pg, ST); d = [x for x in s['sp'] if x['m'] == 'dep' and not x['done'] and not x['br']]
             if not d: break
