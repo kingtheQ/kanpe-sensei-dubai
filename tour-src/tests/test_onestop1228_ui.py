@@ -31,7 +31,11 @@ def opened(br, code, ls):
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2)
     ctx.add_init_script(INIT + "window.__STALK_OFF=1;try{var L=%s;if(!sessionStorage.getItem('__seeded')){for(var k in L)localStorage.setItem(k,L[k]);sessionStorage.setItem('__seeded','1')}}catch(e){}" % json.dumps(ls))
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append('%s: %s' % (code, str(e)[:200]))); path = '/tour/%sindex.html' % (PG[code] + '/' if PG[code] else '')
-    pg.route(re.compile(re.escape(path) + r'(\?.*)?$'), hooked); pg.goto(base + path + '?ev=off'); pg.wait_for_timeout(900); ovs(pg); ev(pg, "showMap()"); pg.wait_for_timeout(500); return ctx, pg
+    pg.route(re.compile(re.escape(path) + r'(\?.*)?$'), hooked); pg.goto(base + path + '?ev=off'); pg.wait_for_timeout(900); ovs(pg)
+    for _ in range(10):   # 出発の日は、朝の1枚のあとに次の場所へ歩いて入る → 着くのを待ってから地図へもどす
+        if ev(pg, "G.view") == 'scene': break
+        pg.wait_for_timeout(250)
+    pg.wait_for_timeout(300); ovs(pg); ctx.at1228 = ev(pg, "G.view==='scene'?String(G.at):''"); ev(pg, "showMap()"); pg.wait_for_timeout(700); return ctx, pg
 MAP = """()=>{var o={};document.querySelectorAll('#omap .om-spot').forEach(function(n){o[n.getAttribute('data-id')]={ring:!!n.querySelector('.om-g1'),k:n.getAttribute('data-k3'),done:n.classList.contains('done'),wait:n.classList.contains('wait1225')}});return o}"""
 def rings(pg): m = pg.evaluate(MAP); return [k for k in m if m[k]['ring']]
 def shot(pg, n):
@@ -55,6 +59,7 @@ with sync_playwright() as pw:
     al = lambda g: [r[0] for r in T['groups'][g]]; req = lambda c: sum([al(g) for g in T['req'][c]], [])
     for tk in ('star', 'ow'):
         t = 'RVN(%s) ' % tk; ctx, pg = opened(br, 'RVN', record(T, tk, 'RVN', req('RVN') + ['rvn_checkin1', 'rvn_sec1'], 30))
+        chk(t + 'V1z 出発の日に開き直すと、済んだチェックインではなく、まだのギフトショップに入る', ctx.at1228 in ('', 'rshop'), ctx.at1228)
         chk(t + 'V1a 光っているのはギフトショップだけ', rings(pg) == ['rshop'], rings(pg)); shot(pg, 'v1-%s-1-shop' % tk)
         chk(t + 'V2a ギフトショップに入れる', enter(pg, 'rshop'), ev(pg, "G.view")); pg.wait_for_timeout(700); pg.tap('#exitBtn'); pg.wait_for_timeout(600)
         chk(t + 'V2b 会話の途中の ◀ は記録しない(光ったまま)', ev(pg, "G.view") == 'map' and rings(pg) == ['rshop'] and not ev(pg, "(save.seen.rvn_shop1||0)+(save.seen.rvn_shop2||0)"), (ev(pg, "G.view"), rings(pg)))
@@ -63,7 +68,7 @@ with sync_playwright() as pw:
             if i == 'rshop': shot(pg, 'v1-%s-2-clear' % tk)
             pg.tap('#exitBtn'); pg.wait_for_timeout(900); ovs(pg); m = pg.evaluate(MAP); n = ev(pg, "(save.seen.%s1||0)+(save.seen.%s2||0)" % (vs, vs))
             chk(t + 'V1b %s: 言い終えて「Clear!」の間に ◀ → 1回だけ記録して地図へ・光が消えて %s が光る' % (i, nx), a and c and ev(pg, "G.view") == 'map' and n == 1 and m[i]['done'] and rings(pg) == [nx], (a, c, ev(pg, "G.view"), n, m.get(i), rings(pg)))
-        shot(pg, 'v1-%s-3-gate' % tk)
+            shot(pg, 'v1-%s-3-%s' % (tk, nx))
         # V3
         chk(t + 'V3a ゲートに入ると▶', enter(pg, 'rgate') and ev(pg, "G.phase") == 'hub', ev(pg, "[G.view,G.phase]")); pg.wait_for_timeout(500)
         pg.locator('.dqbox .dq', has_text='Ask about the delay').tap(); pg.wait_for_timeout(900); last_turn(pg); pg.wait_for_timeout(3200); ovs(pg)
