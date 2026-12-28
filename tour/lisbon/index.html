@@ -9837,6 +9837,8 @@ var ARTFLOOR1228={
 var ARTWK1228={'haneda-exit-immigration-v2.png':1080,'rome-arrival-exit-bit.png':300,'rome-train-interior-bit.png':300,'rome-terrace.png':1025,'london-arrival-v1.png':1325,'sin-hawker-tables.png':1010,'sydney-street-v1.png':795,'zur-breakfast.png':1325,'honolulu-pearl-bit.png':1405,'rovaniemi-security-v2.png':1000};
 var ART1228AT={
  rahk:{n:{'*':[1405,833]}},rshop:{base:880,n:{'*':[760,818]}},rsec:{base:880,n:{'*':[1000,825]}},rsanta:{base:905,n:{'*':[950,862]}},   /* ロヴァニエミ: 椅子とテーブルのあいだ・棚の上・ベルトの上・いすの座面に立っていた */
+ hbsun:{k:[245,905],l:[92,905]},                          /* 手前の机と椅子に重なっていた→左のあいた床 */
+ gvhawk1:{k:[545,904],l:[395,904],n:{'*':[1035,860]}},gvtray:{k:[545,904],l:[395,904],n:{'*':[1035,862]}},   /* 手前の丸い椅子に重なっていた→椅子の奥・机と机のあいだ */
  zurpiert:{base:738},                                   /* 湖の桟橋: 水の上→板の上 */
  athhotel:{n:{'*':[1010,856]}},
  athmarket:{c:{top:440,tops:{a_fish:451}}},athlobby:{c:{top:407}},athmcafe:{c:{top:470}},athmdesk:{c:{top:471}},rombar:{c:{clip:592,top:397}},   /* 顔だけが台に乗って見えていた */
@@ -10771,7 +10773,7 @@ function frArt(v){
   if(fz&&m.w&&D.king&&D.lulu){var hw=Math.round(m.w*fz*1.12/2),kr=D.king.x+Math.round((D.king.w||(D.king.n==='tk-king-back'?136:68))/2)+8,ll=D.lulu.x-Math.round((D.lulu.w||(D.lulu.n==='tk-lulu-back'?131:66))/2)-8;   /* タスク159: 友達の絵(持ち物も含む幅)がふたりに重ならないよう、右側なら右へ・左側なら左へずらす(画面の中に収まる範囲で) */
    if(pos.x>=D.king.x){if(pos.x-hw<kr)pos.x=Math.min(kr+hw,1530-hw)}else if(pos.x<=D.lulu.x){if(pos.x+hw>ll)pos.x=Math.max(ll-hw,6+hw)}else pos.x=Math.max(pos.x,6+hw)}
   if(fz&&m.w)pos.x=Math.max(6+Math.round(m.w*fz*1.12/2),Math.min(1530-Math.round(m.w*fz*1.12/2),pos.x));   /* タスク170: 友達も実表示の高さをキングにそろえる拡大(約1.12倍。art.js の artFitZ)ぶんの横幅を見込む */
-  ns[m.sp]={n:m.png,x:pos.x,by:pos.by,sw:Math.round(m.sw||90)};if(fz)ns[m.sp].z=fz;
+  ns[m.sp]={n:m.png,x:pos.x,by:pos.by,sw:Math.round(m.sw||90)};if(fz)ns[m.sp].z=fz;if(f&&f.at1228)ns[m.sp].at1228=1;   /* 2026-12-28: 立つ場所を決めてある背景(art.js の ART1228AT)では、友達も同じ床の上に立つ(奥へ動かさない) */
   if(/^enc_/.test(String(v))&&D.king)ns[m.sp].slide=pos.x<D.king.x?-1:1;   /* 2026-12-23(キング「突然の出会いには見える理由が要る。横から歩いて入って正面を向く形は既存の仕組みを使う」): 知らない人・友達は、立つ側から歩いて入ってきて止まる(art.js の npc.slide と同じ spX) */
   D.npcS=ns}
  else{c.npcS={};c.npcS[m.sp]=m.png;if(fz){c.npcZ=c.npcZ||{};c.npcZ[m.sp]=fz}

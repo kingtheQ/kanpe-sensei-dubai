@@ -1246,6 +1246,8 @@ var ARTFLOOR1228={
 var ARTWK1228={'haneda-exit-immigration-v2.png':1080,'rome-arrival-exit-bit.png':300,'rome-train-interior-bit.png':300,'rome-terrace.png':1025,'london-arrival-v1.png':1325,'sin-hawker-tables.png':1010,'sydney-street-v1.png':795,'zur-breakfast.png':1325,'honolulu-pearl-bit.png':1405,'rovaniemi-security-v2.png':1000};
 var ART1228AT={
  rahk:{n:{'*':[1405,833]}},rshop:{base:880,n:{'*':[760,818]}},rsec:{base:880,n:{'*':[1000,825]}},rsanta:{base:905,n:{'*':[950,862]}},   /* ロヴァニエミ: 椅子とテーブルのあいだ・棚の上・ベルトの上・いすの座面に立っていた */
+ hbsun:{k:[245,905],l:[92,905]},                          /* 手前の机と椅子に重なっていた→左のあいた床 */
+ gvhawk1:{k:[545,904],l:[395,904],n:{'*':[1035,860]}},gvtray:{k:[545,904],l:[395,904],n:{'*':[1035,862]}},   /* 手前の丸い椅子に重なっていた→椅子の奥・机と机のあいだ */
  zurpiert:{base:738},                                   /* 湖の桟橋: 水の上→板の上 */
  athhotel:{n:{'*':[1010,856]}},
  athmarket:{c:{top:440,tops:{a_fish:451}}},athlobby:{c:{top:407}},athmcafe:{c:{top:470}},athmdesk:{c:{top:471}},rombar:{c:{clip:592,top:397}},   /* 顔だけが台に乗って見えていた */
