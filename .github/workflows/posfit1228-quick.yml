@@ -1,0 +1,74 @@
+# 確認用スクリーンショット(作業用の枝 posfit1228-quick だけ。main には入れない)
+name: posfit1228-quick
+on:
+  push:
+    branches: ['posfit1228-quick']
+permissions:
+  contents: write
+concurrency:
+  group: posfit1228-quick
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [new]
+        pages: ['athens doha rome singapore']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: main (before)
+        if: matrix.side == 'old'
+        run: |
+          git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "+refs/heads/main:refs/remotes/origin/main"
+          git worktree add /tmp/old origin/main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: deps
+        run: |
+          python3 -m pip install -r tour-src/ci/requirements.txt
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99kanpe-net >/dev/null
+          python3 -m playwright install chromium
+          python3 -m playwright install-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+      - name: block relay
+        shell: bash
+        run: |
+          host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
+          [ -n "$host" ] && printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null || true
+      - name: shots
+        shell: bash
+        run: |
+          root=$PWD; [ "${{ matrix.side }}" = old ] && root=/tmp/old
+          mkdir -p "/tmp/o/${{ matrix.side }}"
+          echo "${{ matrix.pages }}" | tr " " "\n" | xargs -I{} -P4 python3 -I -B tour-src/tests/audit1228/shots1228.py "$root" "/tmp/o/${{ matrix.side }}" {} --only fr_ath_cafe1,fr_ath_checkin1,fr_ath_depimmig1,fr_ath_gate1,fr_ath_hotel1,fr_ath_immig1,fr_ath_shop1,fr_ath_transit1,fr_ath_x_acro_ticket,fr_ath_x_apt_mastiha,fr_ath_x_coffee_freddo,fr_ath_x_hotel_roof,fr_ath_x_lyca_sunset,fr_ath_x_market_olive,fr_doh_bag1,fr_doh_city_c1,fr_doh_city_h1,fr_doh_city_h3,fr_doh_city_r1,fr_doh_city_s1,fr_doh_city_t2,fr_doh_dep_bear,fr_doh_dep_checkin,fr_doh_dep_gate,fr_doh_dep_orchard,fr_doh_dep_train,fr_doh_immig1,fr_doh_sim1,fr_doh_taxi,fr_rom_bag1,fr_rom_cafe1,fr_rom_dep_platform1,fr_rom_dep_ticket1,fr_rom_dep_train1,fr_rom_hotel1,fr_rom_info1,fr_rom_shop1,fr_rom_train1,fr_rom_x_apt_panella,fr_rom_x_forum_view,fr_rom_x_keyhole,fr_rom_x_market_testaccio,fr_rom_x_mouth_truth,fr_rom_x_trevi_coin,fr_rom_x_underground,fr_sin_customs1,fr_sin_dep_board1,fr_sin_dep_checkin1,fr_sin_dep_gate1,fr_sin_hawker_laksa,fr_sin_hotel1,fr_sin_immig1,fr_sin_immig2,fr_sin_ktv1,fr_sin_mrt1,fr_sin_street1,fr_sin_x_apt_foodstreet,fr_sin_x_cable_ticket,fr_sin_x_dep_butterfly,fr_sin_x_mrt_ride,fr_sin_x_supertree,st_ath_cafe1,st_ath_checkin1,st_ath_depimmig1,st_ath_gate1,st_ath_hotel2,st_ath_immig1,st_ath_shop1,st_ath_transit1,st_ath_x_acro_ticket,st_ath_x_apt_mastiha,st_ath_x_coffee_freddo,st_ath_x_hotel_roof,st_ath_x_lyca_sunset,st_ath_x_market_olive,st_doh_bag1,st_doh_city_c1,st_doh_city_h1,st_doh_city_h3,st_doh_city_r1,st_doh_city_s1,st_doh_city_t2,st_doh_dep_bear,st_doh_dep_checkin,st_doh_dep_gate,st_doh_dep_orchard,st_doh_dep_train,st_doh_immig1,st_doh_sim1,st_doh_taxi,st_rom_bag1,st_rom_cafe1,st_rom_dep_platform1,st_rom_dep_ticket1,st_rom_dep_train1,st_rom_hotel_breakfast,st_rom_info1,st_rom_shop1,st_rom_train1,st_rom_x_apt_panella,st_rom_x_forum_view,st_rom_x_keyhole,st_rom_x_market_testaccio,st_rom_x_mouth_truth,st_rom_x_trevi_coin,st_rom_x_underground,st_sin_customs1,st_sin_dep_board1,st_sin_dep_checkin1,st_sin_dep_gate1,st_sin_hawker_laksa,st_sin_hotel1,st_sin_immig1,st_sin_immig2,st_sin_mrt1,st_sin_street1,st_sin_x_apt_foodstreet,st_sin_x_cable_ticket,st_sin_x_dep_butterfly,st_sin_x_mrt_ride,st_sin_x_supertree 2>&1 | tail -60
+          ls "/tmp/o/${{ matrix.side }}" | wc -l
+          n=$(echo "${{ matrix.side }}-${{ matrix.pages }}" | tr ' ' '_'); echo "N=$n" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: s-${{ env.N }}
+          path: /tmp/o
+          retention-days: 3
+  out:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: s-*
+          path: /tmp/o
+          merge-multiple: true
+      - shell: bash
+        run: |
+          set -e
+          cd /tmp/o && ls new | wc -l
+          git init -q -b main . && git config user.name ci && git config user.email ci@example.invalid
+          git add -A && git commit -q -m "shots out"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/posfit1228-quick-out4
