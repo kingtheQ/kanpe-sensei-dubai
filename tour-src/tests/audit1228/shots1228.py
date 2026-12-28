@@ -65,6 +65,7 @@ def main():
                 except Exception as ex: R['err'][pre] = str(ex)[:160]
             for code in pg.evaluate("()=>{var D=__T.SCH&&__T.SCH._D();return D?D.here:[]}"): jobs += [('pick', 'pick_' + code, code, 0), ('chg', 'chg_' + code, code, 0)]
             if page != PAGES[0]: jobs = [j for j in jobs if j[1] not in COMMON]
+            jobs.sort(key=lambda j: j[1] in LAST)
             for kind, key, arg, i in jobs:
                 if only and key not in only: continue
                 for turn in (0, 1):
@@ -77,7 +78,9 @@ def main():
                         if kind == 'v': pg.evaluate(START, arg)
                         elif kind == 'st_': pg.evaluate('(p)=>{__T.ENC.stranger(p)}', arg)
                         else: pg.evaluate("([p,i])=>{try{__T.showMap()}catch(e){}var f=Object.keys(__T.FR.D.f);__T.ENC.friend(p,{fr:f[i%f.length],nomsg:1})}", [arg, i])
-                        settle(); shot(key, '#sceneView .stage', '_sch_' in key); break
+                        settle(); shot(key, 'body' if re.match(FULL, key) else '#sceneView .stage', '_sch_' in key)
+                        if key in LAST or re.match(FULL, key): fresh()   # 画面いっぱいの場面・カードの札は、次の場面に重なって残る
+                        break
                     except Exception as ex:
                         if turn: R['err'][key] = str(ex)[:160]
                         try: fresh()
@@ -88,6 +91,8 @@ def main():
 
 # 全部の都市のページに同じものが入っている古い場面(練習・ナイロビの元の場面)。1ページ目(nbo)でだけ撮る
 COMMON = set()
+LAST = {'camp_demo1'}            # 口の形の練習のカードが画面に残るので、いちばん最後に撮る
+FULL = r'(sage_|pick221|dream|win_decl)'   # 縦長の全画面の場面(賢者の広間・夢・宣言)は、画面全体を撮る
 if __name__ == '__main__':
     p = os.path.join(HERE, 'common1228.txt')
     if os.path.exists(p): COMMON = set(open(p, encoding='utf-8').read().split())
