@@ -13240,7 +13240,7 @@ var IGET=(function(){
    var tx=Math.floor((lo/(2*Math.PI)+.5)*W)%W;if(tx<0)tx+=W;var ty=Math.min(H-1,Math.floor((.5-la/Math.PI)*H)),c=TEX?TEX[ty*W+tx]:0x1674ff;
    var l=-.45*x+.5*y+.74*z+BAY[(j&3)<<2|i&3];return l>.86?mix(c,0xffffff,.16):l>.42?c:l>.14?mix(c,0x0a1f7a,.24):mix(c,0x0a1f7a,.45)}
   shade.over=function(put,n){if(!pts)return;var k=pts.k;pts.p.forEach(function(P,q){if(q/pts.p.length>k)return;var f0=P[1]*Math.PI/180,g=P[0]*Math.PI/180-yaw,cf=Math.cos(f0),cd=Math.cos(g),z=s0*Math.sin(f0)+c0*cf*cd;if(z<.02)return;
-    var X=(cf*Math.sin(g)*RR+1)/2*n,Y=(1-(c0*Math.sin(f0)-s0*cf*cd)*RR)/2*n,b=P[2]?1:0;for(var a=0;a<=b;a++)for(var e=0;e<=b;e++)put(Math.round(X)+a,Math.round(Y)+e,P[2]?0xffffff:0xffe600)})};
+    var X=(cf*Math.sin(g)*RR+1)/2*n,Y=(1-(c0*Math.sin(f0)-s0*cf*cd)*RR)/2*n,b=P[2]?2:1;for(var a=0;a<=b;a++)for(var e=0;e<=b;e++)put(Math.round(X)+a,Math.round(Y)+e,P[2]?0xffffff:0xffe600)})};
   return shade}
  function route(f){var p=[];try{var s=TRIP.state(),L=TRIP.LEGS[s&&s.tk&&TRIP.LEGS[s.tk]?s.tk:'star'];
    L.forEach(function(l){var a=TRIP.AIRP[l[0]],b=TRIP.AIRP[l[1]];if(!a||!b)return;var va=vec(a),vb=vec(b),w=Math.acos(Math.max(-1,Math.min(1,va[0]*vb[0]+va[1]*vb[1]+va[2]*vb[2]))),n=Math.max(6,Math.ceil(w*38)),sw=Math.sin(w)||1;
