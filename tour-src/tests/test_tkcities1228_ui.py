@@ -44,8 +44,11 @@ with sync_playwright() as pw:
         try: pg.wait_for_selector('.tkc', timeout=15000)
         except Exception: chk('%dpx ?check=1&chk149=pick221 で券の画面が開く' % w, False, pg.evaluate("s=>window.__E(s)", "[G.view,G.phase,G.scene&&G.scene.vid]")); ctx.close(); continue
         chk('%dpx ?check=1&chk149=pick221 で券の画面が直接開き、旅の途中の記録にさわらない' % w, pg.evaluate("s=>window.__E(s)", "G.scene.vid") == 'pick221' and pg.evaluate("()=>window.__RAW()") == [], pg.evaluate("()=>window.__RAW()"))
-        for where, js in (('hall', "0"), ('desk', "pickRun({vid:'win_explain',d:{}})")):
-            pg.evaluate('s=>window.__E(s)', js); pg.wait_for_timeout(1500); t = '%s %dpx ' % ('賢者の広間' if where == 'hall' else 'チケットセンター', w)
+        for where, js in (('hall', "0"), ('desk', "startVid(PBY.ticket,'win_explain','win');0")):
+            pg.evaluate('s=>window.__E(s)', js); pg.wait_for_timeout(1500)
+            if where == 'desk':   # 説明(win_explain)の最後に、本編が同じ場面のまま呼ぶのと同じ呼び方
+                pg.evaluate('s=>window.__E(s)', "stopSay();clearTimers();pickRun(G.scene);0"); pg.wait_for_timeout(1200)
+                chk('%dpx チケットセンターで選ぶ画面になる' % w, pg.evaluate('s=>window.__E(s)', "G.scene.vid+' '+G.phase") == 'win_explain pick' and pg.evaluate("()=>document.getElementById('who').textContent") == 'Desk agent'); t = '%s %dpx ' % ('賢者の広間' if where == 'hall' else 'チケットセンター', w)
             if SHOTS: pg.screenshot(path=os.path.join(SHOTS, '%s-%s-%d.jpg' % (NAME, where, w)), type='jpeg', quality=86)
             m = pg.evaluate(READ); print('     ', t, 'カードの高さ', [round(c['box']['b'] - c['box']['t']) for c in m['cards']], '共通の1行の下', [round(b['b']) for b in m['both']], '画面の高さ', m['vh'], '町の行の段', [k['n'] for c in m['cards'] for k in c['kids'] if k['c'] == 'tkt'], flush=True)
             if OLD: continue

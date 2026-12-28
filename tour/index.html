@@ -8464,7 +8464,7 @@ function pickLeg(tk){try{var L=TRIP.LEGS[tk][0];return L[0]+' → '+L[1]}catch(e
 var PICKCARDS=[['star','STAR ALLIANCE'],['ow','oneworld Explorer']];
 /* tkcities1228(キング決定 2026-12-28): 券ごとに「このゲームで遊べる町」の数を出す。数は書かずに、旅の区間(TRIP.LEGS)のうち場面のある町(TRIP.IMPL)を数える(通り過ぎるだけの町は入らない)。
    券の決まり「寄れる町 2〜15」(公式の数字・PICK221)とは別のもの。文は pick221_data.py の TOWN1228。道順も記録もさわらない(読むだけ) */
-var TOWN1228={"star": ["このゲームで", "遊べる町 {n}"], "ow": ["遊べる町 {n}", "・短い旅"]};
+var TOWN1228={"star": ["このゲームで", "遊べる町 {n}"], "ow": ["遊べる町 {n}・", "短い旅"]};
 function pickTowns(tk){try{var m={};TRIP.LEGS[tk].forEach(function(l){[l[0],l[1]].forEach(function(c){if(TRIP.IMPL[c])m[c]=1})});return Object.keys(m).length}catch(e){return 0}}
 function pickRun(S){
  var sid=G.sid;G.phase='pick';
