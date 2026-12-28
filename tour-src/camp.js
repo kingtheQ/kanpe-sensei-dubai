@@ -187,7 +187,7 @@ function gsReady(){
    ②ヘルプ・自動救済で弱点メモに入ったセリフ(G.pcLast。聞き取りの記録がないとき・そちらのほうが新しいとき)③いまのセリフの語(失敗の記録が何もないとき) */
 function gsCands(){
  var S=G.scene,T=S&&S.turns&&S.turns[G.ti],lastP=null,lw=null,g=[],i,a,cueNorm=function(c){return pcNorm(String(c||''))};
- try{a=plogLoad();for(i=a.length-1;i>=0&&i>a.length-60;i--){var r=a[i];if(r&&S&&r.v===S.vid&&r.miss&&r.miss.length){lastP=r;break}}}catch(e){lastP=null}
+ try{a=nmLog(plogLoad());for(i=a.length-1;i>=0&&i>a.length-60;i--){var r=a[i];if(r&&S&&r.v===S.vid&&r.miss&&r.miss.length){lastP=r;break}}}catch(e){lastP=null}
  if(G.pcLast&&S&&G.pcLast.v===S.vid)lw=G.pcLast;
  var pm=lastP?lastP.miss.map(function(m){return {t:m.t,h:m.h||''}}):[],lm=lw?pcWordsOf(lw.cue):[];
  if(lastP&&(!lw||lastP.ts>=lw.ts||cueNorm(lastP.tg)===cueNorm(lw.cue))){g.push(pm);if(lm.length)g.push(lm)}

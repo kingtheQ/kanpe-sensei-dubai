@@ -20,7 +20,7 @@ function setupDiag(act,stat,toks,spans,T,card){
   if(typeof DREC!=='undefined')DREC.declEnd(T,txt);   /* タスク116: この文の声を、端末の中だけに残す(始めの宣言)／いまの声としてメモリに置く(終わりの宣言) */
   /* 集計用の記録(004): 既存の発音記録 plog に、同じ形で残す。bits=紙の単語ごとの 合った(1)/ちがった(0)。alts=候補1〜3 */
   plogAdd({ts:Date.now(),v:G.scene?G.scene.vid:'',tg:tg.join(' '),hd:txt.slice(0,600),cf:cfN?cfSum/cfN:0,ok:res.okN,n:res.n,
-   miss:res.words.filter(function(w){return !w.ok}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
+   miss:res.words.filter(function(w){return !w.ok&&!w.nm}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
    diag:T.diag,why:why,seg:segs.length,bits:res.words.map(function(w){return w.ok?'1':'0'}).join(''),alts:alts.slice(0,12),src:'sr'});
   if(T.diag==='decl'||T.diag==='decl_end')voiceSaveSR(T.diag,tg,res,txt,T);  /* 始め・終わりの宣言は、比べるための別の記録(kanpe-voice-v1)にも残す */
   card.classList.add('shown');heardEl.className='heard fin';heardEl.textContent=txt||'…';

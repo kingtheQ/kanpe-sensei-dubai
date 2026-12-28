@@ -4467,7 +4467,53 @@ function normHeard134(tg,hd,hown){
  for(j=1;j<hd.length;j++){if(hd[j-1]!=='move')continue;
   if(TY134[hd[j]]&&mvTeen[TY134[hd[j]]]){hd[j]=TY134[hd[j]];continue}
   if(TEENSTEM134[hd[j]]&&hd[j+1]==='teen'&&mvTeen[TEENSTEM134[hd[j]]]){hd[j]=TEENSTEM134[hd[j]];hd.splice(j+1,1);hown.splice(j+1,1)}}}
-/* tgToks: 画面に出ている単語(句読点つき) / heardText: 聞こえた文字 → 単語ごとの結果 */
+/*NAMES1228-BEGIN*/
+/* ---- 人名・固有名詞・国の言葉は、発音判定から外す(2026-12-28 キング「言えなくても、言い方が違っても、スルーして次へ進める形に」) ----
+   一覧は names1228_data.py(判定・報告・テストで共通)。names1228_gen.py が dubai/(世界一周編の元)と guam/ に入れる。
+   ・言えなかった名前は、数に入れない(分母からも外す)。言えた名前は、これまでどおり「言えた」に数える。だから、これまで通っていた言い方が通らなくなることはない。
+   ・外した名前は、青い字(間違い)にしない・聞き返さない・苦手な単語の記録に入れない。名前のほかの語の判定(7割・聞き返し)は変えない。
+   ・カンペの文も、ルルのお手本も、そのまま。 */
+var NMLIST=["Khalid","Aino","Eleni","Giulia","Lena","Katja","Oliver","Tiago","Marcus","Leilani","Liam","Mei Ling","Malee","Amani","Lulu","King","Ken","K-E-N","Tanaka","Aled","Amber","Aria","Ashley","Brian","Christopher","Clara","Connor","Davis","Elizabeth","Emily","Eric","Hello *Guy","Jacob","Jason","Jenny","Libby","Mia","Michelle","Monica","Natasha","Nia","Roger","Ryan","Sara","Sonia","Thomas","William","Duke","Max","Haggan","Fanihi","Santa Claus","Santa","Pooh","Eeyore","Aladdin","Goethe","Chagall","Buddha","Buddhas","Ganesha","Caesar","*Patience and *Fortitude","*Patience please","Fortitude","Japan","Tokyo","Haneda","Kenya","Nairobi","Qatar","Doha","Dubai","Guam","Tumon","Lapland","Rovaniemi","Helsinki","Greece","Athens","Italy","Rome","Roma","Milan","Switzerland","Zurich","Lucerne","Frankfurt","Cologne","Mainz","Brussels","London","Lisbon","Portugal","New York","Honolulu","Hawaii","Sydney","Singapore","Thailand","Bangkok","Pattaya","Canada","Istanbul","Tahiti","Asia","Auckland","Addis Ababa","Bogota","Cusco","Dallas","Houston","Lima","Madrid","Miami","San Francisco","Maasai","Villa Rosa Kempinski","Souq Waqif","Msheireb","Corniche","JW Marriott Marquis","Arctic Circle","Acropolis","Plaka","Colosseum","Termini","Alps","river *Main","Roemer","Sachsenhausen","Heathrow","Paddington","Westminster","Camden","Big Ben","Great Court","*Central line","Tube","Underground","Alfama","Belem","Belém","Estrela","Tagus","Manhattan","Brooklyn","Broadway","Jamaica","*Howard Beach","*Bow Bridge","*Central Park","Edison","Waikiki","Diamond Head","Kona","Bronte","Manly","*Opera House","*Opera Houses","Marina Bay Sands","*Marina Bay","Merlion","Rain Vortex","Katong","Sentosa","Palawan","Siloso","Tanjong","Tanah Merah","Wat Arun","Wat Saman","Don Mueang","Chachoengsao","Phaya Thai","BTS","SAT-1","*Red Line","M-Pesa","M-PESA","Uber","Emirates","Nol","Eurostar","ICE","TAP Air Portugal","MetroCard","Opal","EZ-Link","HOLO","*Rabbit card","ESTA","Hana Tour Guam","Star Alliance","STAR ALLIANCE","oneworld Explorer","Rivella","Ovomaltine","Spezi","Vegemite","POG","Beefeater","Japanese","Swahili","Kenyan","Arabic","Finnish","Greek","Athenian","Romans","Swiss","British","Hawaiian","Aussie","Thai","jambo","asante sana","asante","karibu","lala salama","sasa","tamu","Pole","safari njema","rafiki","nyama choma","ugali","kachumbari","dhania","kikoi","chapati","marhaba","shukran","yalla","salaam alaikum","ma'al salaama","karak","machboos","hammour","balaleet","souq","dhow","kandura","shawarma","kiitos paljon","kiitos","moi","hyvää matkaa","tervetuloa","sisu","glogi","poro","poronkäristys","salmiakki","kalimera","efharisto","opa","yassas","souvlaki","freddo","frappe","loukoumades","tirokafteri","mastic","ciao","buongiorno","buona giornata","buonanotte","arrivederci","salve","grazie mille","grazie","naturale","binario","un caffè","caffe","cacio e pepe","coda alla vaccinara","cornetto","grüezi","merci","danke schön","danke","uf widerluege","gleis","Geschnetzeltes","ei gude wie","gude","tschüss","Grüne Soße","Bembel","bom dia","obrigado","ola","olá","tudo bem","bica","galao","meia de leite","pastéis de nata","bacalhau","fado","aloha","mahalo nui loa","mahalo","a hui hou","ohana","ono","lei","lanai","poi","the *poke","shoyu","malasada","humu-humu-nuku-nuku-apu-a'a","humuhumunukunukuapuaa","humu-humu","humuhumu","humu","nuku","finadene","kelaguen","hooroo","g'day","mata ne","kopi peng","kopi O","kopi C","kopi","ta bao","teh tarik","bak kut teh","bandung","laksa","kaya","terima kasih","selamat jalan","xie xie","chope","sawasdee khrap","sawasdee","khop khun khrap","khop khun krap","khop khun","khob khun","mai pen rai","mai sai pak chee","Pad Thai","tom yum"];
+var NMIDX=null;
+function nmW(t){return String(t).replace(/[’‘`]/g,"'").replace(/^[^0-9A-Za-zÀ-ɏ]+|[^0-9A-Za-zÀ-ɏ]+$/g,'')}
+function nmEq(p,w){return p===w||w.replace(/'s$/,'')===p||(/^[a-zß-ÿ]/.test(p)&&w.charAt(0).toLowerCase()+w.slice(1)===p)}
+function nmKey(w){return w.replace(/'s$/,'').toLowerCase()}
+/* 語の並び → 語ごとに、外す名前なら 1、ちがえば 0。何語かの組(Big Ben)を先に当てる */
+function nmFlags(toks){
+ if(!NMIDX){NMIDX={};NMLIST.map(function(s){var a=s.split(' '),m=s.indexOf('*')>=0;return a.map(function(w){return {w:w.replace('*',''),f:!m||w.charAt(0)==='*'}})})
+  .sort(function(x,y){return y.length-x.length}).forEach(function(q){var k=nmKey(q[0].w);(NMIDX[k]=NMIDX[k]||[]).push(q)})}
+ var ws=toks.map(nmW),out=ws.map(function(){return 0});
+ ws.forEach(function(w,i){
+  var c=w&&NMIDX.hasOwnProperty(nmKey(w))?NMIDX[nmKey(w)]:[];
+  for(var j=0;j<c.length;j++){var q=c[j];
+   if(i+q.length>ws.length||!q.every(function(p,k){return nmEq(p.w,ws[i+k])})||q.some(function(p,k){return p.f&&out[i+k]}))continue;
+   q.forEach(function(p,k){if(p.f)out[i+k]=1});break}});
+ return out}
+/* 名前の所で聞こえた語。前後の「言えた語」にはさまれたすき間が名前だけなら、そこで聞こえた語は全部、名前を言おうとしたもの。ほかの語も混じるときは、並びで名前に当たった1語だけ */
+function nmHeard(al,own,nm,hown,len){
+ var out=[],i=0,j=0,k,gt,gh;for(k=0;k<len;k++)out.push(0);
+ while(i<al.t.length||j<al.h.length){
+  gt=[];gh=[];while(i<al.t.length&&!al.t[i].ok)gt.push(i++);while(j<al.h.length&&al.h[j]!=='ok')gh.push(j++);
+  if(gt.length&&gt.every(function(q){return nm[own[q]]}))gh.forEach(function(q){out[hown[q]]=1});
+  else gt.forEach(function(q){if(nm[own[q]]&&al.t[q].hj>=0)out[hown[al.t[q].hj]]=1});
+  i++;j++}
+ return out}
+/* 名前しかない文か(Mahalo! / Ciao, Giulia!) */
+function nmOnly(toks){var f=nmFlags(toks),n=0;toks.forEach(function(t,i){if(!f[i]&&/[0-9A-Za-z]/.test(t))n++});return !n}
+/* グアム編の記録は小文字で残っているので、ふつうの語とまぎれない1語の名前だけを、小文字で見る */
+var NMAMB=/^(king|max|duke|main|ice|opal|tube|pole|edison|underground|fortitude|manly|central|red|marina|opera|rabbit|poke|ono|opa|poi|lei|moi|kaya|mastic|freddo|frappe)$/;
+function nmLow(t){return !NMAMB.test(t)&&NMLIST.some(function(p){return p.indexOf(' ')<0&&p.toLowerCase()===t})}
+/* 前の記録にもう入っている名前を、苦手な単語の一覧・合宿のカード選びに出さない(読むときに外すだけ。記録そのものは書きかえない) */
+function nmLog(a){
+ return a.map(function(r){
+  if(!r||!Array.isArray(r.miss)||!r.miss.length)return r;
+  var tk=String(r.tg||'').split(' '),f=nmFlags(tk),K={};
+  tk.forEach(function(t,i){if(f[i]||(r.v==='guam'&&nmLow(t)))K[missKey(t)]=1});
+  var m=r.miss.filter(function(x){return !(x&&K[x.t])}),d=r.miss.length-m.length;if(!d)return r;
+  var c={};Object.keys(r).forEach(function(k){c[k]=r[k]});c.miss=m;c.n=r.n-d;return c})}
+/*NAMES1228-END*/
+/* tgToks: 画面に出ている単語(句読点つき) / heardText: 聞こえた文字 → 単語ごとの結果。
+   言えなかった人名・固有名詞(nm=1)は、数(n)に入れない。hnm=名前の所で聞こえた語(聞こえた文字を「間違い」の色にしない) */
 function splitJoined1220(tg,hd,hown){var j,i,w;for(j=hd.length-1;j>=0;j--){w=hd[j];if(tg.indexOf(w)>=0)continue;for(i=0;i+1<tg.length;i++){if(tg[i]+tg[i+1]===w){hd.splice(j,1,tg[i],tg[i+1]);hown.splice(j,1,hown[j],hown[j]);break}}}}
 function analyze(tgToks,heardText){
  var tg=[],own=[],i;
@@ -4479,7 +4525,7 @@ function analyze(tgToks,heardText){
  splitJoined1220(tg,hd,hown);normHeard134(tg,hd,hown);
  var al=alignWords(tg,hd),parts=tgToks.map(function(){return []});
  al.t.forEach(function(r,q){parts[own[q]].push({w:tg[q],ok:r.ok,hj:r.hj})});
- var words=[],n=0,okN=0;
+ var words=[],n=0,okN=0,nm=nmFlags(tgToks);
  tgToks.forEach(function(t,q){
   var ps=parts[q],w={t:t,ok:true,k:'ok',h:null};
   if(!ps.length){words.push(w);return}
@@ -4489,10 +4535,11 @@ function analyze(tgToks,heardText){
   w.ok=false;
   if(ps.length===1){var p=ps[0],h=p.hj>=0?hd[p.hj]:null,kk=kindOf(p.w,h);w.k=kk.k;w.h=h;if(kk.keep)w.keep=kk.keep}
   else{var hs=ps.filter(function(p){return p.hj>=0}).map(function(p){return hd[p.hj]});w.k=hs.length?'diff':'miss';w.h=hs.length?hs.join(' '):null}
+  if(nm[q]){w.nm=1;n--}
   words.push(w)});
  var hflags=rawH.map(function(){return 'ok'});
  al.h.forEach(function(f,k){if(f==='bad')hflags[hown[k]]='bad'});
- return {words:words,n:n,okN:okN,ratio:n?okN/n:0,heardRaw:rawH,hflags:hflags}}
+ return {words:words,n:n,okN:okN,ratio:n?okN/n:(rawH.length?1:0),heardRaw:rawH,hflags:hflags,hnm:nmHeard(al,own,nm,hown,rawH.length)}}
 
 /* ---------- 発音チェック: ブラウザ標準の音声認識で「聞こえた文字」を出す(音声は保存も送信もしない) ---------- */
 var SR=micGate1224(window.SpeechRecognition||window.webkitSpeechRecognition);
@@ -4504,7 +4551,7 @@ function renderEval(card,spans,toks,res,heardEl){
  card.classList.add('ev');var bl=card.classList.contains('blind');
  res.words.forEach(function(w,i){
   if(bl)return;var s=spans[i],txt=toks[i].txt;s.textContent='';s.classList.remove('on','bad');
-  if(w.ok){s.textContent=txt;return}
+  if(w.ok||w.nm){s.textContent=txt;return}
   if(w.k==='tail'){
    var good='',badp='',punct='',cnt=0;
    for(var q=0;q<txt.length;q++){var ch=txt.charAt(q),isA=/[A-Za-z0-9]/.test(ch);
@@ -4514,7 +4561,7 @@ function renderEval(card,spans,toks,res,heardEl){
   s.classList.add('bad');s.textContent=txt});
  heardEl.className='heard';heardEl.textContent='';
  if(!res.heardRaw.length){heardEl.appendChild(document.createTextNode('…'));return}
- res.heardRaw.forEach(function(h,j){var e=document.createElement(res.hflags[j]==='bad'?'b':'span');e.textContent=h+' ';heardEl.appendChild(e)})}
+ res.heardRaw.forEach(function(h,j){var e=document.createElement(res.hflags[j]==='bad'&&!(res.hnm&&res.hnm[j])?'b':'span');e.textContent=h+' ';heardEl.appendChild(e)})}
 /* ---- タスク134: 四角いマイクボタン(MICFAB)。いま画面にある「マイクの本物のボタン」(bind したもの)の代わりに押せて、状態(prep=じゅんび / down・ftlisten=聞き取り中)をうつす ---- */
 var MICFAB=(function(){
  var G0=['......XXXX......','.....XhhggX.....','.....XhgXgX.....','.....XhggXX.....','.....XhgXgX.....','.....XhggmX.....','.X...XgXgmX...X.','.X...XgggmX...X.','.X....XmmX....X.','.XX...XXXX...XX.','..XX.......XX...','...XXXXXXXXXX...','......XmmX......','......XmmX......','....XXXXXXXX....','................'];
@@ -4577,12 +4624,12 @@ function setupAction(act,stat,toks,spans,T){
   var res=analyze(tgToks,txt),cq=clarCheck(res,T);
   if(cq&&cq.ask){resetCard();heardEl.textContent=''}else renderEval(card,spans,toks,res,heardEl);   /* 119: 聞き返しのときは「間違い」の印を出さない(カンペは出したまま) */
   plogAdd({ts:Date.now(),v:G.scene?G.scene.vid:'',tg:tgToks.join(' '),hd:String(txt||'').slice(0,200),cf:conf||0,ok:res.okN,n:res.n,
-   miss:res.words.filter(function(w){return !w.ok}).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}})});
+   miss:res.words.filter(function(w){return !w.ok&&!w.nm}).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}})});
   noHear=0;
   if(cq&&cq.ask){stat.className='stat';stat.textContent='';onClarify(cq.heard,cq.tgt,T);return}   /* 119: 意味の変わる単語の食い違い → 相手が聞き返す(失敗に数えない) */
   if(cq&&cq.fail){stat.className='stat ng';stat.textContent='';onFail();return}
   if(cq&&cq.ack)G.ack='Oh, '+cq.ack+'!';   /* 119: 言い直して通じた → 「Oh, close!」と合点してから台本の返事へ */
-  var pct=Math.round(res.ratio*100),cnt=res.okN+'/'+res.n+'語 '+pct+'%';
+  var pct=Math.round(res.ratio*100),cnt=res.n?res.okN+'/'+res.n+'語 '+pct+'%':'';
   /* 7割以上でOK(グアム編と同じ)。赤い語は記録に入り、羽田の発音教室で練習する */
   if(res.ratio>=0.7){stat.className='stat ok';stat.textContent=f2()?'':(res.okN===res.n?'Nice!  ':'')+(hideNum()?'':cnt);onPass();return}
   stat.className='stat ng';stat.textContent=f2()?'':hideNum()?'':cnt+'  7割未満';onFail()}
@@ -4625,12 +4672,14 @@ function setupAction(act,stat,toks,spans,T){
  var PZUM=/^(?:u+m*|u+h+|e+r+m?|a+h+|h+m+|m+)[^a-z0-9]*$/i;
  /* どこまで言えたか: done=合格ラインに届き、最後の語まで聞こえた / tail=合格ラインに届き、最後の語は違って聞こえたが残りの語数ぶんは話した / ''=まだ途中(合格ラインに届かないときも) */
  function pzReach(txt){
-  var r=analyze(tgToks,txt),i,last=-1,tl=0,hl=0,e;
-  if(r.n&&r.okN===r.n)return 'done';
+  var r=analyze(tgToks,txt),i,last=-1,tl=0,hl=0,e,end,fin='done';
+  /* 2026-12-28: 文の最後の名前(…, Khalid!)は、言えなくても待たない。いま言っている途中かもしれないので、すぐではなく tail の間だけ聞く */
+  for(end=r.words.length-1;end>=0&&(r.words[end].nm||!expandTok(r.words[end].t).length);end--)if(r.words[end].nm)fin='tail';
+  if(r.ratio&&r.okN===r.n)return fin;
   if(r.ratio<PZOK)return '';
-  for(i=r.words.length-1;i>=0;i--){e=expandTok(r.words[i].t).length;if(!e)continue;if(last<0)last=i;if(r.words[i].ok)break;tl+=e}
+  for(i=end;i>=0;i--){e=expandTok(r.words[i].t).length;if(!e||r.words[i].nm)continue;if(last<0)last=i;if(r.words[i].ok)break;tl+=e}
   /* 最後の語と同じ語が前にもあるとき(…, please. …, please.)は、前の語が後ろに当てられただけかもしれないので、最後の語を外しても合う数が同じなら「まだ」 */
-  if(!tl)return analyze(tgToks.slice(0,last),txt).okN<r.okN?'done':'';
+  if(!tl)return analyze(tgToks.slice(0,last),txt).okN<r.okN?fin:'';
   for(i=r.heardRaw.length-1;i>=0&&r.hflags[i]==='bad';i--)if(!PZUM.test(r.heardRaw[i]))hl+=expandTok(r.heardRaw[i]).length;
   return hl>=tl?'tail':''}
  /* 言いかけで静かになったときに待つ時間: ちょうど文の切れ目(. ! ?)で止まっていれば息継ぎかもしれないので長め、文の途中なら短く */
@@ -4749,7 +4798,7 @@ function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d.push([i
 /* 合宿で言えた(ot)のが、最後に言えなかった(mt)より新しければ、「言えなかった」から外す */
 function campOpen(e){return e.m>0&&!((e.ot||0)>(e.mt||0))}
 function boothStats(){
- var a=plogLoad(),Wd={},Sn={};
+ var a=nmLog(plogLoad()),Wd={},Sn={};
  a.forEach(function(r){
   String(r.tg||'').split(' ').forEach(function(tk){var k=missKey(tk);if(!k)return;(Wd[k]=Wd[k]||{w:k,a:0,m:0,hs:{}}).a++});
   (r.okw||[]).forEach(function(k){if(!k)return;var e=Wd[k]=Wd[k]||{w:k,a:0,m:0,hs:{}};e.ot=r.ts||0});
@@ -4922,7 +4971,7 @@ var CLAR_STOP={a:1,an:1,the:1,to:1,of:1,in:1,on:1,at:1,for:1,and:1,or:1,but:1,so
 function clarInfl(a,b){var s=a.length<b.length?a:b,l=a.length<b.length?b:a;return l.indexOf(s)===0&&/^(s|es|ed|d|ing|er|ers|ly|y)$/.test(l.slice(s.length))}
 /* 聞き返す対象の単語(最初の1つ)を返す。なければ null */
 function clarPick(res){
- for(var i=0;i<res.words.length;i++){var w=res.words[i];if(w.ok||w.k!=='diff'||!w.h||/\s/.test(w.h))continue;
+ for(var i=0;i<res.words.length;i++){var w=res.words[i];if(w.ok||w.nm||w.k!=='diff'||!w.h||/\s/.test(w.h))continue;
   var t=missKey(w.t),h=String(w.h).replace(/[^a-z']/g,'');
   if(t.length<3||h.length<2||t===h||CLAR_STOP[t]||CLAR_STOP[h]||clarInfl(t,h))continue;
   if(lev(t,h)/t.length>.6)continue;
@@ -4982,6 +5031,7 @@ function ackSkip(){return ACKHEAD.test(ackFollow()||'')}
 function onNoResult(){
  if(G.scene&&G.scene.d&&G.scene.d.camp78){gsNoResult();return}
  var T=G.scene&&G.scene.turns[G.ti];if(!T)return;
+ if(!T.diag&&nmOnly(parseCue(T.cue).map(function(k){return k.txt}))){T.nmq=(T.nmq||0)+1;if(T.nmq>=2){T.nmq=0;onPass();return}}   /* 2026-12-28: 名前や国の言葉だけの文(Mahalo! など)は、お手本のあとも聞き取れなければ、そのまま次へ */
  G.phase='retry';failDemo()}
 function onFail(){
  if(G.scene&&G.scene.d&&G.scene.d.camp78){gsFail();return}
@@ -5153,7 +5203,7 @@ function hasSnd(id,w){var ip=ipaOf(w),d=SND[id];if(ip)return d.ipa.test(ip.slice
 function trainSounds(){
  var out=[];
  try{
-  var a=plogLoad(),T={},cache={};
+  var a=nmLog(plogLoad()),T={},cache={};
   SNDORDER.forEach(function(k){T[k]={k:k,n:0,x:0,fw:{},sc:{}}});
   function has(k,w){var c=k+'|'+w;if(!(c in cache))cache[c]=hasSnd(k,w);return cache[c]}
   a.forEach(function(r){
@@ -5374,7 +5424,7 @@ function phoListenAuto(){if(!PHO||PREF.silent||!SR||PHO.listening)return;phoList
 function phoRecordOk(){
  var P=PHO;try{
   if(P.stage===3){var res=P.res;if(!res)return;var toks=parseCue(P.sents[P.idx]).map(function(k){return k.txt});
-   plogAdd({ts:Date.now(),v:'camp',camp:1,sok:1,tg:toks.join(' '),hd:'',cf:0,ok:res.okN,n:res.n,miss:res.words.filter(function(w){return !w.ok}).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),okw:res.words.filter(function(w){return w.ok}).map(function(w){return missKey(w.t)})})}
+   plogAdd({ts:Date.now(),v:'camp',camp:1,sok:1,tg:toks.join(' '),hd:'',cf:0,ok:res.okN,n:res.n,miss:res.words.filter(function(w){return !w.ok&&!w.nm}).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),okw:res.words.filter(function(w){return w.ok}).map(function(w){return missKey(w.t)})})}
   else{var w=missKey(phoCur());if(w)plogAdd({ts:Date.now(),v:'camp',camp:1,sok:1,tg:w,hd:'',cf:0,ok:1,n:1,miss:[],okw:[w]})}
  }catch(e){}}
 function phoPass(){
@@ -6478,7 +6528,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    var txt=segTxt().trim(),res=analyze(tg,txt),M=voiceBuildM(tg,segs,txt,res);
    if(typeof DREC!=='undefined')DREC.declEnd(T,txt);   /* タスク116: この文の声を端末の中だけに残す(Azure には従来どおり別に送る。ここで録った声は送らない) */
    plogAdd({ts:M.ts,v:G.scene?G.scene.vid:'',tg:tg.join(' '),hd:txt.slice(0,600),cf:0,ok:res.okN,n:res.n,
-    miss:res.words.filter(function(w){return !w.ok}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
+    miss:res.words.filter(function(w){return !w.ok&&!w.nm}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
     diag:T.diag,why:why,seg:segs.length,bits:M.bits,alts:[],src:M.src,az:M.src==='az'?[M.tot,M.acc,M.flu,M.cmp]:undefined});   /* src: 'az'=Azure／'sr'=ブラウザの音声認識。az=[総合,正確さ,流れ,言い切り度](Azure の値) */
    if(T.diag==='decl'||T.diag==='decl_end')voiceSetMPart(T.diag,M,T);   /* 始め・終わりの宣言だけ、比べるための記録(kanpe-voice-v1)に入れる。窓口の読み返し(readback)は plog だけ */
    card.classList.add('shown');heardEl.className='heard fin';heardEl.textContent=txt||'…';
@@ -7937,12 +7987,20 @@ var FT=(function(){
  function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;
   for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));return d[m][n]}
  function sameWord(a,b){return a===b||(a.length>=4&&b.length>=4&&lev(a,b)<=1)}
+ /* 2026-12-28: 人名・固有名詞は、言えなくても言い直せたことにする(一覧 nmFlags にある名前と、文の途中の大文字で始まる語。AIの文なので一覧に無い名前も来る) */
+ function noNames(fix){
+  var a=String(fix||'').split(/\s+/).filter(Boolean),f=typeof nmFlags==='function'?nmFlags(a):[];
+  return a.filter(function(w,i){return !f[i]&&!(i&&!/[.!?…]["'”’)]*$/.test(a[i-1])&&/^["'“‘(]*[A-Z][a-z]/.test(w)&&!/^["'“‘(]*(?:English|I['’]|[A-Z][a-z]+day)/.test(w))}).join(' ')}
  self.match=function(fix,said){
+  if(match1(fix,said))return true;
+  var t=noNames(fix);if(!words(said).length||words(t).length===words(fix).length)return false;
+  return !words(t).length||match1(t,said)};
+ function match1(fix,said){
   var f=words(fix),s=words(said);if(!f.length||!s.length)return false;
   var used=[],hit=0;
   f.forEach(function(w){for(var i=0;i<s.length;i++){if(!used[i]&&sameWord(w,s[i])){used[i]=1;hit++;return}}});
   var need=f.length<=3?f.length:Math.ceil(f.length*.7-1e-9);   /* 3語以下は全部・それより長い文は7割(切り上げ) */
-  return hit>=need&&hit/s.length>=.5};
+  return hit>=need&&hit/s.length>=.5}
  /* 先生の返事を整える: 日本語が混ざっていたら使わず(先生の軽い質問に差し替える。差し替えた回数は FT.swaps に残す)、絵文字や記号は落とす。空なら失敗として扱う */
  function tidy(t){
   if(typeof t!=='string')return '';
@@ -13308,7 +13366,7 @@ function gsReady(){
    ②ヘルプ・自動救済で弱点メモに入ったセリフ(G.pcLast。聞き取りの記録がないとき・そちらのほうが新しいとき)③いまのセリフの語(失敗の記録が何もないとき) */
 function gsCands(){
  var S=G.scene,T=S&&S.turns&&S.turns[G.ti],lastP=null,lw=null,g=[],i,a,cueNorm=function(c){return pcNorm(String(c||''))};
- try{a=plogLoad();for(i=a.length-1;i>=0&&i>a.length-60;i--){var r=a[i];if(r&&S&&r.v===S.vid&&r.miss&&r.miss.length){lastP=r;break}}}catch(e){lastP=null}
+ try{a=nmLog(plogLoad());for(i=a.length-1;i>=0&&i>a.length-60;i--){var r=a[i];if(r&&S&&r.v===S.vid&&r.miss&&r.miss.length){lastP=r;break}}}catch(e){lastP=null}
  if(G.pcLast&&S&&G.pcLast.v===S.vid)lw=G.pcLast;
  var pm=lastP?lastP.miss.map(function(m){return {t:m.t,h:m.h||''}}):[],lm=lw?pcWordsOf(lw.cue):[];
  if(lastP&&(!lw||lastP.ts>=lw.ts||cueNorm(lastP.tg)===cueNorm(lw.cue))){g.push(pm);if(lm.length)g.push(lm)}

@@ -287,12 +287,20 @@ var FT=(function(){
  function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;
   for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));return d[m][n]}
  function sameWord(a,b){return a===b||(a.length>=4&&b.length>=4&&lev(a,b)<=1)}
+ /* 2026-12-28: 人名・固有名詞は、言えなくても言い直せたことにする(一覧 nmFlags にある名前と、文の途中の大文字で始まる語。AIの文なので一覧に無い名前も来る) */
+ function noNames(fix){
+  var a=String(fix||'').split(/\s+/).filter(Boolean),f=typeof nmFlags==='function'?nmFlags(a):[];
+  return a.filter(function(w,i){return !f[i]&&!(i&&!/[.!?…]["'”’)]*$/.test(a[i-1])&&/^["'“‘(]*[A-Z][a-z]/.test(w)&&!/^["'“‘(]*(?:English|I['’]|[A-Z][a-z]+day)/.test(w))}).join(' ')}
  self.match=function(fix,said){
+  if(match1(fix,said))return true;
+  var t=noNames(fix);if(!words(said).length||words(t).length===words(fix).length)return false;
+  return !words(t).length||match1(t,said)};
+ function match1(fix,said){
   var f=words(fix),s=words(said);if(!f.length||!s.length)return false;
   var used=[],hit=0;
   f.forEach(function(w){for(var i=0;i<s.length;i++){if(!used[i]&&sameWord(w,s[i])){used[i]=1;hit++;return}}});
   var need=f.length<=3?f.length:Math.ceil(f.length*.7-1e-9);   /* 3語以下は全部・それより長い文は7割(切り上げ) */
-  return hit>=need&&hit/s.length>=.5};
+  return hit>=need&&hit/s.length>=.5}
  /* 先生の返事を整える: 日本語が混ざっていたら使わず(先生の軽い質問に差し替える。差し替えた回数は FT.swaps に残す)、絵文字や記号は落とす。空なら失敗として扱う */
  function tidy(t){
   if(typeof t!=='string')return '';
