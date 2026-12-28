@@ -20,7 +20,7 @@ INIT = ("window.__errs=[];window.addEventListener('error',function(e){window.__e
         "function FR0(){this.start=function(){};this.stop=function(){};this.abort=this.stop}window.SpeechRecognition=FR0;window.webkitSpeechRecognition=FR0;")
 PAGES = ['nbo', 'doha', 'rovaniemi', 'athens', 'rome', 'zurich', 'frankfurt', 'london', 'lisbon', 'newyork', 'honolulu', 'sydney', 'singapore', 'bangkok']
 START = "(v)=>{var T=__T,pl=null;for(var k in T.PBY){if(T.PBY[k].v&&T.PBY[k].v.indexOf(v)>=0){pl=T.PBY[k];break}}if(!pl)for(var k2 in T.PBY){if(T.PBY[k2].v&&T.PBY[k2].v.length){pl=T.PBY[k2];break}}T.G.evCont=null;T.startVid(pl,v,'ev')}"
-BASES = "(st)=>{var r=[],seen={};Object.keys(__T.PBY).forEach(function(id){var pl=__T.PBY[id];if(!pl||pl.school)return;var B=__T.ENC.baseOf(id,st);if(!B)return;var a=__T.artIdFor({vid:B.v,d:__T.DLG[B.v],hub:null,ctx:null});if(seen[a])return;seen[a]=1;r.push([id,B.v])});return r}"
+BASES = "(st)=>{var r=[],seen={};Object.keys(__T.PBY).forEach(function(id){var pl=__T.PBY[id];if(!pl||pl.school)return;var B=__T.ENC.baseOf(id,st);if(!B)return;var a=__T.artIdFor({vid:B.v,d:__T.DLG[B.v],hub:null,ctx:null});if(seen[a])return;seen[a]=1;r.push([B.pl.id,B.v])});return r}"
 
 
 def main():
