@@ -48,7 +48,8 @@ with sync_playwright() as pw:
             pg.evaluate('s=>window.__E(s)', js); pg.wait_for_timeout(1500)
             if where == 'desk':   # 説明(win_explain)の最後に、本編が同じ場面のまま呼ぶのと同じ呼び方
                 pg.evaluate('s=>window.__E(s)', "stopSay();clearTimers();pickRun(G.scene);0"); pg.wait_for_timeout(1200)
-                chk('%dpx チケットセンターで選ぶ画面になる' % w, pg.evaluate('s=>window.__E(s)', "G.scene.vid+' '+G.phase") == 'win_explain pick' and pg.evaluate("()=>document.getElementById('who').textContent") == 'Desk agent'); t = '%s %dpx ' % ('賢者の広間' if where == 'hall' else 'チケットセンター', w)
+                chk('%dpx チケットセンターで選ぶ画面になる' % w, pg.evaluate('s=>window.__E(s)', "G.scene.vid+' '+G.phase") == 'win_explain pick' and pg.evaluate("()=>document.getElementById('who').textContent") == 'Desk agent')
+            t = '%s %dpx ' % ('賢者の広間' if where == 'hall' else 'チケットセンター', w)
             if SHOTS: pg.screenshot(path=os.path.join(SHOTS, '%s-%s-%d.jpg' % (NAME, where, w)), type='jpeg', quality=86)
             m = pg.evaluate(READ); print('     ', t, 'カードの高さ', [round(c['box']['b'] - c['box']['t']) for c in m['cards']], '共通の1行の下', [round(b['b']) for b in m['both']], '画面の高さ', m['vh'], '町の行の段', [k['n'] for c in m['cards'] for k in c['kids'] if k['c'] == 'tkt'], flush=True)
             if OLD: continue
