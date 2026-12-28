@@ -1,0 +1,8 @@
+{
+"ok": [],
+"err": {},
+"blocked": {
+"fonts.googleapis.com": 1,
+"api.open-meteo.com": 1
+}
+}

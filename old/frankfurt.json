@@ -1,0 +1,12 @@
+{
+"ok": [
+"fr_fra_arr1"
+],
+"err": {},
+"blocked": {
+"fonts.googleapis.com": 2,
+"api.open-meteo.com": 1,
+"kanpe-speech-relay.jungood1219.workers.dev": 1,
+"cdn.jsdelivr.net": 1
+}
+}

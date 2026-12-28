@@ -1,0 +1,13 @@
+{
+"ok": [
+"st_rom_bag1",
+"fr_rom_bag1"
+],
+"err": {},
+"blocked": {
+"fonts.googleapis.com": 2,
+"api.open-meteo.com": 1,
+"kanpe-speech-relay.jungood1219.workers.dev": 2,
+"cdn.jsdelivr.net": 2
+}
+}
