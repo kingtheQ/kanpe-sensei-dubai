@@ -9,6 +9,7 @@
   C 歩いて来る人・友達: 止まる足もとが床の線より手前・ふたりより手前へ出ない。止まる場所が決めてある背景では、キング・ルルの体に重ならない。
   D 台の向こうの店員(ART1228AT の c)は、首から上だけにならない(見えている高さがキングの頭の1.15倍以上)。
   E 機内の席に来る CA は、座席の背もたれの上に立たない(足は背もたれに隠れる)。
+  F 背景と人の絵の結びがない場面・首から下のない絵の係官がない。
 床の線が正しいか・家具と重なって見えないかは、写真でしか分からない: tests/audit1228/shots1228.py で実ブラウザ・390px の全場面を撮り、目で見る。
 使い方: python3 -I -B tour-src/tests/test_posfit1228.py(先に python3 tour-src/build.py)"""
 import json, os, re, subprocess, sys, tempfile
@@ -84,4 +85,10 @@ ok(n >= len(C) >= 8 and not bad, 'D1 台の向こうの店員 %d組は、胸の�
 # ---- E 機内の CA
 ca = [k for k, g in SC.items() if g.get('id') == 'cabinseat']; m = re.search(r"cabinseat:\{bg:'cabin-close-bg\.png'.*?ca:\{n:'ca-front',x:\d+,by:(\d+),s:[\d.]+,clip:(\d+)\}", aj)
 ok(len(ca) >= 2 and m and int(m.group(2)) <= 690 < int(m.group(1)) and re.search(r'\.clip\(\)', aj[aj.index('function artSeat'):aj.index('function artSeat') + 4000]), 'E1 席に来る CA の足は、手前の背もたれ(y=690 から下)に隠れる', (ca, m and m.groups()))
+# ---- F 絵の結びがない場面(旧いドットの人が、無地の床に立つ)
+old = set(open(os.path.join(HERE, 'audit1228', 'common1228.txt'), encoding='utf-8').read().split())   # どの都市のページにも入っている古い練習の場面
+no = sorted(pg + ':' + v for pg, o in O.items() for v in o['nobg'] if v not in old and not re.search(r'^[a-z]{3}_les242$', v))   # les242: カフェの場面の中で文だけ差しかえる(単独では開かない)
+ok(not no, 'F1 どの場面にも背景と人の絵の結びがある', no[:8])
+heads = [k for k, g in SC.items() if 'hexit-officer' in str(g.get('pt'))]
+ok(len([k for k, g in SC.items() if g.get('id') in ('athck', 'athimm1', 'rombag', 'romdtick')]) >= 4 and not heads, 'F2 首から下のない係官の絵(hexit-officer)を、窓口の人に使わない', heads)
 print('NG ' + str(len(fails)) + '件' if fails else 'ALL OK'); sys.exit(1 if fails else 0)

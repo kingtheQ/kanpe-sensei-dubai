@@ -6,6 +6,7 @@ const ROOT=process.argv[2],PG=['nbo','doha','rovaniemi','athens','rome','zurich'
 for(const pg of PG){const B=boot(PF.join(ROOT,'tour',pg==='nbo'?'':pg,'index.html')),c=B.ev;B.run(600);
  const o=out[pg]={errs:B.errs.slice(0,3),sc:{},wk:[],tab:null};
  o.tab=JSON.parse(c("JSON.stringify({fl:ARTFLOOR1228,wk:ARTWK1228,at:Object.keys(ART1228AT),noart:Object.keys(ART1228AT).filter(function(k){return !ART[k]})})"));
+ o.nobg=JSON.parse(c("JSON.stringify(Object.keys(DLG).filter(function(v){var i=null;try{i=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){}return !(i&&ART[i])}))"));
  /* 本編: 床の表・立ち位置の表がある背景と、教室の場面。じっさいに描いた絵の位置 */
  const vids=c("(function(){var r=[];Object.keys(DLG).forEach(function(v){var id=null;try{id=artIdFor({vid:v,d:DLG[v],hub:null,ctx:null})}catch(e){}var f=id&&ART[id];if(!f)return;if(ARTFLOOR1228[f.bg]||ART1228AT[id]||/_sch_[fm]\\d\\d$/.test(v)||id==='cabinseat')r.push(v)});return r})()");
  for(const v of Array.from(vids)){try{

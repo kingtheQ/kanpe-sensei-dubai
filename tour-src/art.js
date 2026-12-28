@@ -1227,7 +1227,7 @@ var ART1225AT={
  svchair:{dx:790,pdx:210},gvjewel:{dx:600,pdx:220},   /* いすの岩・滝の右どなりに3人で立つ(場面の主役を隠さない) */
  gvkopi:{dx:440},
  bkstall1:{dx:880},bkstall2:{dx:880},bkarun:{dx:380},bkocean:{dx:760},ptcafe:{dx:620},ptxchg:{dx:500}};
-var ART1225VID={fra_x_ev_lulu_wurst:'fraroemw',fra_rv_wurst_b:'fraroemw'};
+var ART1225VID={fra_x_ev_lulu_wurst:'fraroemw',fra_rv_wurst_b:'fraroemw',hnl_ev_bag:'hblobby',rvn_x_apt_busback:'cbrvbus'};   /* あとの2つ(2026-12-28): 絵の結びがなく、旧いドットの人が無地の床に立っていた→同じ場所・同じ係の人の絵 */
 if(ART.fraroem){ART.fraroemw=Object.assign({},ART.fraroem);var D25=ART.fraroemw.dep=Object.assign({},ART.fraroem.dep);D25.king=Object.assign({},D25.king);D25.lulu=Object.assign({},D25.lulu)}
 Object.keys(ART1225AT).forEach(function(id){var q=ART1225AT[id],c=ART[id],D=c&&c.dep;if(!c)return;
  if(!D){c.king+=q.dx;c.lulu+=q.dx;if(c.suit)c.suit+=q.dx;return}
@@ -1236,7 +1236,7 @@ Object.keys(ART1225AT).forEach(function(id){var q=ART1225AT[id],c=ART[id],D=c&&c
 /* 2026-12-28(キング実機「Jenny先生が椅子に重なって浮いて見えます」・全都市・全場面): 足裏を、その背景の床(地面)の上に置く。背景・家具・大きさは動かさない。
    原因: 話し相手を「ふたりより 60px 奥」へ立たせ直す決まり(タスク254)が、床の奥行きがせまい背景でも同じ 60px だったので、足が壁・カウンター・噴水のふち・水面に乗っていた。
    ARTFLOOR1228[背景]=[足裏を置いてよい一番奥の y, ふたりの足もとの y(床がせまくて、ふたりを手前へ出す背景だけ)]。立って話す相手(artRS254)と、歩いてくる知らない人・友達(walkin1222.js)の両方がここを読む。
-   ART1228AT[絵の設定ID]: k/l=キング・ルル[x,足もと] n=話し相手('*'=全員)[x,足もと](この人は artRS254 で動かさない) c=カウンターの向こうの人{x,clip,top}(clip=台の奥のふち。top は首から上だけにならず肩まで見える高さ) base=歩いて入る場面の足もと
+   ART1228AT[絵の設定ID]: k/l=キング・ルル[x,足もと] n=話し相手('*'=全員)[x,足もと](この人は artRS254 で動かさない) c=カウンターの向こうの人{x,clip,top}(clip=台の奥のふち。top は首から上だけにならず肩まで見える高さ) base=歩いて入る場面の足もと s=話し相手の絵の差しかえ
    ARTWK1228[背景]=知らない人・友達が止まる x(決まりどおりだと、机・ほかの人・水面・画面の端に重なる背景だけ)。教室は school208.js の AT1228。 */
 var ARTFLOOR1228={
  'athens-hotel-v4.png':[856,900],'rome-hotel-v2.png':[890,932],'rome-street.png':[864,906],'rome-trevi.png':[894,936],'rome-terrace.png':[868,910],'zur-lindenhof.png':[890,932],'zur-breakfast.png':[850],'zur-fondue.png':[895,938],
@@ -1250,6 +1250,7 @@ var ART1228AT={
  gvhawk1:{k:[545,904],l:[395,904],n:{'*':[1035,860]}},gvtray:{k:[545,904],l:[395,904],n:{'*':[1035,862]}},   /* 手前の丸い椅子に重なっていた→椅子の奥・机と机のあいだ */
  zurpiert:{base:738},                                   /* 湖の桟橋: 水の上→板の上 */
  athhotel:{n:{'*':[1010,856]}},
+ athck:{c:{top:470,zs:{a_ck:1.85}},s:{a_ck:'o-front-officer-blue'}},athimm1:{c:{top:430,zs:{a_officer:2.35}},s:{a_officer:'o-front-officer-blue'}},rombag:{c:{top:364,zs:{m_bag:2.5}},s:{m_bag:'o-front-officer-blue'}},romdtick:{c:{top:622,zs:{m_tk:1.96}},s:{m_tk:'o-front-officer-blue'}},   /* 係官の絵 hexit-officer は首から下がない顔だけの絵だった→同じ人の全身の絵(アテネの入国審査の2人目と同じ)で、肩まで見せる */
  athmarket:{c:{top:440,tops:{a_fish:451}}},athlobby:{c:{top:407}},athmcafe:{c:{top:470}},athmdesk:{c:{top:471}},rombar:{c:{clip:592,top:397}},   /* 顔だけが台に乗って見えていた */
  romterrace:{n:{'*':[1025,868]}},
  zurbf:{k:[735,935],l:[545,935],n:{'*':[1325,880]}},   /* 手前の机の上→机と机のあいだ・給仕は料理の台の前 */
@@ -1266,6 +1267,7 @@ Object.keys(ART1228AT).forEach(function(id){var q=ART1228AT[id],c=ART[id],D=c&&c
  function at(n){return q.n&&(q.n[n]||q.n['*'])}
  if(!D){if(q.base)c.base=q.base;if(q.n){c.npcP=Object.assign({},c.npcP||{});for(k in (c.npcS||{})){v=at(k);if(v)c.npcP[k]=Object.assign({},c.npcP[k]||{},{x:v[0],by:v[1],at1228:1})}}return}
  if(q.k){D.king.x=q.k[0];D.king.by=q.k[1]}if(q.l){D.lulu.x=q.l[0];D.lulu.by=q.l[1]}
+ if(q.s&&D.npcS)for(k in q.s)if(D.npcS[k])D.npcS[k]=q.s[k];
  for(k in (D.npcS||{})){v=at(k);if(v&&D.npcS[k]&&typeof D.npcS[k]==='object'&&!D.npcS[k].p)D.npcS[k]=Object.assign({},D.npcS[k],{x:v[0],by:v[1],at1228:1})}
  if(q.c&&D.clerk){var t0=D.clerk.top;D.clerk=Object.assign({},D.clerk,q.c);if(D.bubble)D.bubble={x:D.clerk.x,y:D.bubble.y+(D.clerk.top-t0)}}});
 /*ARTSEL*/
