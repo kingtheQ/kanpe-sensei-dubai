@@ -4,7 +4,7 @@
       前は記録されずに地図へ出ていた。まだ言う番が残っているときに押したら、今までどおり何も記録しない。
    2) 同じ間に画面を閉じた・アプリを切りかえたまま終わったときも、済みだけは端末に書いておく(券と搭乗の場面は、券を切る処理が要るので書かない=開き直すともう一度)。
    3) 出発の最後の場所を終えて、出発の場所が全部1回ずつ済んでいたら、搭乗ゲートへ進む。前はロヴァニエミだけ、この動きがなかった(ほかの都市は、いつもの場面のときだけ)。
-   4) 出発の場所が全部済んだ地図では、次に行く所(🌏 → 搭乗ゲート)を光らせ、ルルが一言だけ言う。
+   4) 出発の場所が全部済んだ地図では、次に行く所(🌏 → 搭乗ゲート)だけを光らせ、ルルが一言だけ言う(行っていない寄り道は光らせない。押せば入れる)。
    5) 場面のないミニゲームの丸(崖のトランポリン・スケート場)は、1回入ったら済み(save.vis)。
    恒常テスト: tests/test_onestop1228.py(全都市・両方の券)・test_onestop1228_ui.py */
 var ONE1228=(function(){
@@ -65,7 +65,7 @@ var ONE1228=(function(){
  /* 地図: 出発の場所が全部済んだら 🌏 を光らせる */
  var LINE='All done here! Tap the globe. Let\u2019s fly!',told=0;
  function globe(){
-  var b=document.getElementById('worldBtn'),on=false;try{on=!chk()&&TRIP.goNow1228()&&TRIP.PGCODE[CITY||'tour']===TRIP.state().c.code}catch(e){}
+  var b=document.getElementById('worldBtn'),on=false;try{on=!chk()&&TRIP.goNow1228()}catch(e){}
   if(b)b.classList.toggle('go1228',on);
   if(on&&!told&&G.view==='map'){told=1;setTimeout(function(){try{if(G.view==='map'&&OM198.lu)OM198.lu(LINE);else told=0}catch(e){}},700)}
   return on}

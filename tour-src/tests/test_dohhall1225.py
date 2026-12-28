@@ -36,7 +36,7 @@ for tk in ('star', 'ow'):
     ok(all(st[k] == ('open', False) for k in st if k.startswith(tk + ':arr:')), 'B2 %s: 手続きのあとは、3つを何回終えても入れる(鍵もグレーもない)' % tk, st)
     ok(st[tk + ':depday'] == ('fin', True), 'B3 %s: 出発の日は、終わって入れない(グレー)。前と同じ' % tk, st)
     ok(rec[tk + ':arr:none']['map']['s']['glow'] and not any(o['map']['s']['glow'] for k, o in rec.items() if k.startswith(tk) and k != tk + ':arr:none'), 'B4 %s: 光るのは、まだ1つも入っていないときだけ。前と同じ' % tk)
-    ok(rec[tk + ':before']['map']['n'] == [0, 8] and all(rec[k]['map']['n'] == [0, 16] for k in rec if k.startswith(tk + ':arr:')), 'B5 %s: 地図の「n / 全部」は、ホールで何をしても変わらない(到着 8・街 16)' % tk, {k: o['map']['n'] for k, o in rec.items()})
+    ok(rec[tk + ':before']['map']['n'] == [0, 4] and all(rec[k]['map']['n'] == [0, 5] for k in rec if k.startswith(tk + ':arr:')), 'B5 %s: 地図の「n / 全部」は、ホールで何をしても変わらない(到着 4・街 5。2026-12-28 から場面でなく場所の数)' % tk, {k: o['map']['n'] for k, o in rec.items()})
 ok(all(o['same'] for o in rec.values()), 'B6 開いてホールの画面を出しただけでは、場面の記録も旅の記録も変わらない', [k for k, o in rec.items() if not o['same']])
 ok(all(o['tap'] == {'view': 'map', 'phase': 'idle'} for o in rec.values() if o['map']['s']['lock']), 'B7 鍵・グレーのときに押しても、入らない')
 md = {m: (a, b) for m, a, b in R['count']['modes']}

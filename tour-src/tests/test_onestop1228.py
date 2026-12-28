@@ -54,9 +54,9 @@ for c in CITIES:
         chk(n + 'D 押すと、スタッフの場面で断られる(場面には入らない)', 'sr-ov' in w['ref'] and w['view'] == 'map', w)
         chk(n + 'D 24時間たつと、出発は1か所だけ光って時刻は消える', o['glow'] == 1 and o['k'] == 'open' and o['sub'] == '', o)
         O = X['old']
-        chk(n + 'E 前の記録: 同じ丸の中の別の場面だけで全部終えていた → 出発できて 🌏 が光る', O['alts']['left'] == [] and O['alts']['go'] and O['alts']['globe'], O['alts'])
+        chk(n + 'E 前の記録: 同じ丸の中の別の場面だけで全部終えていた → 出発できて 🌏 が光る', O['alts']['left'] == [] and O['alts']['go'] and O['alts']['globe'] and O['alts']['glow'] == [], O['alts'])
         chk(n + 'E 前の記録: 街を別の場面だけで終えていた → 出発の1か所目が光る', len(O['half']['left']) > 0 and O['half']['left'][0] in O['half']['glow'] and O['half']['can'], O['half'])
-        chk(n + 'E 前の記録: 全部終えて飛んでいない(出発の日も) → 🌏 が光る', all(O[k]['go'] and O[k]['globe'] and O[k]['left'] == [] for k in ('full', 'fullF')), (O['full'], O['fullF']))
+        chk(n + 'E 前の記録: 全部終えて飛んでいない(出発の日も) → 🌏 だけが光る', all(O[k]['go'] and O[k]['globe'] and O[k]['left'] == [] and O[k]['glow'] == [] for k in ('full', 'fullF')), (O['full'], O['fullF']))
         chk(n + 'E 着いたばかり: 光るのは最初の手続き1か所だけ・🌏 は光らない', len(O['none']['glow']) == 1 and not O['none']['globe'], O['none'])
         chk(n + 'E 前の記録で、済んだ所が光らない・エラーなし', all(not v['doneglow'] and not v['errs'] for v in O.values()), {k: (v['doneglow'], v['errs']) for k, v in O.items()})
         chk(n + 'G 済んだ店・案内は、もう一度入れる(%d か所)' % len(X['again']), X['again'] and all(a[1] == 'scene' for a in X['again']), X['again'])

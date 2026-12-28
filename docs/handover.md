@@ -2,6 +2,14 @@
 
 別のAI・別のチャットがこのリポジトリを読んで続きを作るための記録です。**先に `CLAUDE.md` と `docs/rules.md` を読んでください。決定の正本は `docs/pm/DECISIONS.md`（資料と食い違うときはこちらを優先し、PMに確認）。**
 
+## 今回（12/28・1か所は1回で終わる／光る所は入れる所だけ）
+- 報告書：`docs/pm/deliverables/onestop1228-report-v1.md`（原因・全都市の数・変えたテストの一覧）。画面は `onestop1228-shots/`。
+- 済みの数え方は `trip.js` の `ALT1228`（同じ丸の中の場面）と `onemap.js` の `isDone`、◀ と出発の終わりは `tour-src/onestop1228.js`。丸の▶に行を足したら `ALT1228` に足す。
+- 決まったこと：`docs/pm/DECISIONS.md` の 2026-12-28、`docs/rules.md` の「1か所は1回行けば終わる」。
+- 恒常テスト：`test_onestop1228.py`（ブラウザ不要・全14都市×両方の券）・`test_onestop1228_ui.py`（390px）。
+- 未確認：Android 実機。
+- 参考にしたURL：なし。
+
 ## 今回（12/27・知らない人の会話の場面適合と、褒め言葉の絵）
 - 報告書：`docs/pm/deliverables/strangerfit1227-report-v1.md`。話題ごとの出てよい場所は `strangerfit1227-topics-v1.md`。
 - 表は `tour-src/enc1227_data.py`。新しい背景を足したら `SCENES` に、場所の種類と見える物の札を足す。

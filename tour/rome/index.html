@@ -2733,7 +2733,7 @@ var TRIP=(function(){
  function retToday(){var s=S();return !!s.tk&&exists()&&s.ph==='day'&&groupsOf(s.td).indexOf('hnd_ret')>=0&&here()==='HND'}
  function departPending(){var s=S();return !!s.tk&&here()==='HND'&&!groupDone('hnd_dep')}
  /* 2026-12-28: 出発の場所を全部1回ずつ終えて、もう搭乗ゲートへ行ける。地図の案内(🌏 を光らせる・ルルの一言)と、最後の場所のあと搭乗ゲートへ進む動き(onestop1228.js)が読む */
- function goNow1228(){try{if(!stayOn())return false;var g=DEP210[S().c.code];return !!g&&groupDone(g)&&canDepart()}catch(e){return false}}
+ function goNow1228(){try{if(!stayOn()||PGCODE[PAGE]!==S().c.code)return false;var g=DEP210[S().c.code];return !!g&&groupDone(g)&&canDepart()}catch(e){return false}}
  function canFly(apId){var c=codeOf(apId);if(!c)return false;return !!chain(c)}
  function nextLegTo(){var i=firstOpen();return i<0?null:S().legs[i].to}
  function fillD(){var s=S(),i;for(i=0;i<s.legs.length;i++){var l=s.legs[i];if(l.f&&l.d==null){var td=legInfo(i).td,k;if(s.c&&s.day>0){l.d=s.day;continue}for(k=0;k<s.days.length;k++)if(s.days[k].td===td){l.d=s.days[k].d;break}if(l.d==null&&s.day>0)l.d=s.day}}}
@@ -12002,6 +12002,7 @@ var OM198=(function(){
   out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
   out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
   var pn=proc224(out);if(pn>=0)glow=[pn];   /* 224: 到着・出発の手続き中は、次に進む手続きのスポットだけが光る(2人が立っていても。寄り道・スクールは光らない) */
+  try{if(!chk()&&TRIP.goNow1228&&TRIP.goNow1228())glow=[]}catch(e){}   /* 1228: 出発の場所が全部済んだら、次は 🌏(搭乗ゲート)だけ。寄り道が光っていると「まだ残っている」と読める。押せば入れるのは今までどおり */
   out.forEach(function(a,i){a.can=can(a,i)});   /* 2026-12-22(演出の試作): 行ける(済んでいない・鍵なし・旅の順番で閉じていない) */
   return {a:out,cur:cur,glow:glow}}
  /* タスク224(キング実機指摘 2026-12-14「羽田の地図で、チェックインが光らず英語スクールだけ光っている」):
@@ -12744,7 +12745,7 @@ var HOTEL1225=(function(){
       前は記録されずに地図へ出ていた。まだ言う番が残っているときに押したら、今までどおり何も記録しない。
    2) 同じ間に画面を閉じた・アプリを切りかえたまま終わったときも、済みだけは端末に書いておく(券と搭乗の場面は、券を切る処理が要るので書かない=開き直すともう一度)。
    3) 出発の最後の場所を終えて、出発の場所が全部1回ずつ済んでいたら、搭乗ゲートへ進む。前はロヴァニエミだけ、この動きがなかった(ほかの都市は、いつもの場面のときだけ)。
-   4) 出発の場所が全部済んだ地図では、次に行く所(🌏 → 搭乗ゲート)を光らせ、ルルが一言だけ言う。
+   4) 出発の場所が全部済んだ地図では、次に行く所(🌏 → 搭乗ゲート)だけを光らせ、ルルが一言だけ言う(行っていない寄り道は光らせない。押せば入れる)。
    5) 場面のないミニゲームの丸(崖のトランポリン・スケート場)は、1回入ったら済み(save.vis)。
    恒常テスト: tests/test_onestop1228.py(全都市・両方の券)・test_onestop1228_ui.py */
 var ONE1228=(function(){
@@ -12805,7 +12806,7 @@ var ONE1228=(function(){
  /* 地図: 出発の場所が全部済んだら 🌏 を光らせる */
  var LINE='All done here! Tap the globe. Let\u2019s fly!',told=0;
  function globe(){
-  var b=document.getElementById('worldBtn'),on=false;try{on=!chk()&&TRIP.goNow1228()&&TRIP.PGCODE[CITY||'tour']===TRIP.state().c.code}catch(e){}
+  var b=document.getElementById('worldBtn'),on=false;try{on=!chk()&&TRIP.goNow1228()}catch(e){}
   if(b)b.classList.toggle('go1228',on);
   if(on&&!told&&G.view==='map'){told=1;setTimeout(function(){try{if(G.view==='map'&&OM198.lu)OM198.lu(LINE);else told=0}catch(e){}},700)}
   return on}

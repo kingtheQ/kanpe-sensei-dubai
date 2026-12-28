@@ -2532,7 +2532,7 @@ var TRIP=(function(){
  function retToday(){var s=S();return !!s.tk&&exists()&&s.ph==='day'&&groupsOf(s.td).indexOf('hnd_ret')>=0&&here()==='HND'}
  function departPending(){var s=S();return !!s.tk&&here()==='HND'&&!groupDone('hnd_dep')}
  /* 2026-12-28: 出発の場所を全部1回ずつ終えて、もう搭乗ゲートへ行ける。地図の案内(🌏 を光らせる・ルルの一言)と、最後の場所のあと搭乗ゲートへ進む動き(onestop1228.js)が読む */
- function goNow1228(){try{if(!stayOn())return false;var g=DEP210[S().c.code];return !!g&&groupDone(g)&&canDepart()}catch(e){return false}}
+ function goNow1228(){try{if(!stayOn()||PGCODE[PAGE]!==S().c.code)return false;var g=DEP210[S().c.code];return !!g&&groupDone(g)&&canDepart()}catch(e){return false}}
  function canFly(apId){var c=codeOf(apId);if(!c)return false;return !!chain(c)}
  function nextLegTo(){var i=firstOpen();return i<0?null:S().legs[i].to}
  function fillD(){var s=S(),i;for(i=0;i<s.legs.length;i++){var l=s.legs[i];if(l.f&&l.d==null){var td=legInfo(i).td,k;if(s.c&&s.day>0){l.d=s.day;continue}for(k=0;k<s.days.length;k++)if(s.days[k].td===td){l.d=s.days[k].d;break}if(l.d==null&&s.day>0)l.d=s.day}}}

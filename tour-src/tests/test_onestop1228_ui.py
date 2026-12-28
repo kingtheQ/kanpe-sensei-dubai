@@ -56,25 +56,27 @@ with sync_playwright() as pw:
     for tk in ('star', 'ow'):
         t = 'RVN(%s) ' % tk; ctx, pg = opened(br, 'RVN', record(T, tk, 'RVN', req('RVN') + ['rvn_checkin1', 'rvn_sec1'], 30))
         chk(t + 'V1a 光っているのはギフトショップだけ', rings(pg) == ['rshop'], rings(pg)); shot(pg, 'v1-%s-1-shop' % tk)
-        chk(t + 'V2a ギフトショップに入れる', enter(pg, 'rshop'), ev(pg, "G.view")); pg.wait_for_timeout(700); pg.click('#exitBtn'); pg.wait_for_timeout(600)
+        chk(t + 'V2a ギフトショップに入れる', enter(pg, 'rshop'), ev(pg, "G.view")); pg.wait_for_timeout(700); pg.tap('#exitBtn'); pg.wait_for_timeout(600)
         chk(t + 'V2b 会話の途中の ◀ は記録しない(光ったまま)', ev(pg, "G.view") == 'map' and rings(pg) == ['rshop'] and not ev(pg, "(save.seen.rvn_shop1||0)+(save.seen.rvn_shop2||0)"), (ev(pg, "G.view"), rings(pg)))
         for i, nx, vs in (('rshop', 'rahk', 'rvn_shop'), ('rahk', 'rgate', 'rvn_ahkio')):
             a = enter(pg, i); pg.wait_for_timeout(700); c = last_turn(pg)
             if i == 'rshop': shot(pg, 'v1-%s-2-clear' % tk)
-            pg.click('#exitBtn'); pg.wait_for_timeout(900); ovs(pg); m = pg.evaluate(MAP); n = ev(pg, "(save.seen.%s1||0)+(save.seen.%s2||0)" % (vs, vs))
+            pg.tap('#exitBtn'); pg.wait_for_timeout(900); ovs(pg); m = pg.evaluate(MAP); n = ev(pg, "(save.seen.%s1||0)+(save.seen.%s2||0)" % (vs, vs))
             chk(t + 'V1b %s: 言い終えて「Clear!」の間に ◀ → 1回だけ記録して地図へ・光が消えて %s が光る' % (i, nx), a and c and ev(pg, "G.view") == 'map' and n == 1 and m[i]['done'] and rings(pg) == [nx], (a, c, ev(pg, "G.view"), n, m.get(i), rings(pg)))
         shot(pg, 'v1-%s-3-gate' % tk)
         # V3
         chk(t + 'V3a ゲートに入ると▶', enter(pg, 'rgate') and ev(pg, "G.phase") == 'hub', ev(pg, "[G.view,G.phase]")); pg.wait_for_timeout(500)
-        pg.locator('.dqbox .dq', has_text='Ask about the delay').click(); pg.wait_for_timeout(900); last_turn(pg); pg.wait_for_timeout(3200); ovs(pg)
+        pg.locator('.dqbox .dq', has_text='Ask about the delay').tap(); pg.wait_for_timeout(900); last_turn(pg); pg.wait_for_timeout(3200); ovs(pg)
         r = pg.evaluate("[].map.call(document.querySelectorAll('.dqbox .dq'),function(b){return [b.innerText.replace(/\\s+/g,' ').trim(),!!b.querySelector('.ok'),b.classList.contains('sel')]})")
         chk(t + 'V3b 終わると同じ▶にもどる(遅れの行に ✓・「Go to the gate」が選ばれている)', len(r) >= 3 and 'Go to the gate' in r[0][0] and not r[0][1] and r[0][2] and r[1][1], (r, ev(pg, "[G.view,G.phase]"))); shot(pg, 'v3-%s-1-menu' % tk)
-        pg.locator('.dqbox .dq.map244').click(); pg.wait_for_timeout(1500); m = pg.evaluate(MAP); g = pg.evaluate("(function(){var b=document.getElementById('worldBtn'),r=b.getBoundingClientRect(),s=document.getElementById('omsay');return {on:b.classList.contains('go1228'),inn:r.left>=0&&r.right<=innerWidth,say:s&&s.classList.contains('on')?s.textContent:'',sb:s?[s.getBoundingClientRect().left,s.getBoundingClientRect().right]:null,pips:document.querySelector('#pips .pn').textContent}})()")
-        chk(t + 'V3c 地図へもどると、出発は全部済み・ゲートは光らない・🌏 が光る・ルルの一言が画面の中・進み具合 5 / 5', all(m[k]['done'] and not m[k]['ring'] for k in ('rchk', 'rsec', 'rshop', 'rahk', 'rgate')) and g['on'] and g['inn'] and 'globe' in g['say'] and g['sb'][0] >= 0 and g['sb'][1] <= 390 and g['pips'] == '5 / 5', (g, rings(pg))); shot(pg, 'v3-%s-2-globe' % tk)
-        pg.click('#worldBtn'); pg.wait_for_timeout(1500); chk(t + 'V4a 🌏 を押すと「搭乗ゲートにいく」がある', pg.evaluate("!!document.getElementById('pkmGate')")); shot(pg, 'v4-%s-1-world' % tk); pg.evaluate("document.getElementById('pkmGate').click()"); pg.wait_for_timeout(2500)
+        pg.locator('.dqbox .dq.map244').tap(); pg.wait_for_timeout(1500); m = pg.evaluate(MAP); g = pg.evaluate("(function(){var b=document.getElementById('worldBtn'),r=b.getBoundingClientRect(),s=document.getElementById('omsay');return {on:b.classList.contains('go1228'),inn:r.left>=0&&r.right<=innerWidth,say:s&&s.classList.contains('on')?s.textContent:'',sb:s?[s.getBoundingClientRect().left,s.getBoundingClientRect().right]:null,pips:document.querySelector('#pips .pn').textContent}})()")
+        chk(t + 'V3c 地図へもどると、出発は全部済み・ゲートは光らない・🌏 が光る・ルルの一言が画面の中・進み具合 5 / 5', all(m[k]['done'] and not m[k]['ring'] for k in ('rchk', 'rsec', 'rshop', 'rahk', 'rgate')) and g['on'] and g['inn'] and 'globe' in g['say'] and g['sb'][0] >= 0 and g['sb'][1] <= 390 and g['pips'] == '5 / 5' and rings(pg) == [], (g, rings(pg))); shot(pg, 'v3-%s-2-globe' % tk)
+        pg.tap('#worldBtn'); pg.wait_for_timeout(1500); chk(t + 'V4a 🌏 を押すと「搭乗ゲートにいく」がある', pg.evaluate("!!document.getElementById('pkmGate')")); shot(pg, 'v4-%s-1-world' % tk); pg.evaluate("document.getElementById('pkmGate').click()"); pg.wait_for_timeout(2500)
         chk(t + 'V4b 搭乗ゲートの画面へ', '/world/' in pg.url and pg.evaluate("(function(){var g=document.getElementById('sGate');return !!g&&!g.hidden})()"), pg.url); shot(pg, 'v4-%s-2-gate' % tk); ctx.close()
-        ctx, pg = opened(br, 'RVN', record(T, tk, 'RVN', req('RVN') + al('rvn_dep')[:-1], 30)); enter(pg, 'rgate'); pg.wait_for_timeout(500)
-        pg.locator('.dqbox .dq', has_text='Go to the gate').click(); pg.wait_for_timeout(900); last_turn(pg)
+        ctx, pg = opened(br, 'RVN', record(T, tk, 'RVN', req('RVN') + al('rvn_dep')[:-1], 30)); a = enter(pg, 'rgate'); pg.wait_for_timeout(700)
+        r = pg.evaluate("[document.body.innerText.slice(0,200),[].map.call(document.body.children,function(e){return e.className+'#'+e.id}).join(' ')]"); b = pg.locator('.dqbox .dq', has_text='Go to the gate').count(); chk(t + 'V4c0 ゲートの▶', a and b == 1, (a, b, ev(pg, '[G.view,G.phase,OM198.st.pos,OM198.kind3("rgate")]'), r)); shot(pg, 'v4-%s-c0' % tk)
+        if b != 1: ctx.close(); continue
+        pg.locator('.dqbox .dq', has_text='Go to the gate').tap(); pg.wait_for_timeout(900); last_turn(pg)
         for _ in range(40):
             pg.wait_for_timeout(250)
             if '/world/' in pg.url: break

@@ -103,6 +103,7 @@ var OM198=(function(){
   out.forEach(function(a,i){if(can(a,i)&&i!==pi)other=true});
   out.forEach(function(a,i){if(can(a,i)&&(i!==pi||!other))glow.push(i)});
   var pn=proc224(out);if(pn>=0)glow=[pn];   /* 224: 到着・出発の手続き中は、次に進む手続きのスポットだけが光る(2人が立っていても。寄り道・スクールは光らない) */
+  try{if(!chk()&&TRIP.goNow1228&&TRIP.goNow1228())glow=[]}catch(e){}   /* 1228: 出発の場所が全部済んだら、次は 🌏(搭乗ゲート)だけ。寄り道が光っていると「まだ残っている」と読める。押せば入れるのは今までどおり */
   out.forEach(function(a,i){a.can=can(a,i)});   /* 2026-12-22(演出の試作): 行ける(済んでいない・鍵なし・旅の順番で閉じていない) */
   return {a:out,cur:cur,glow:glow}}
  /* タスク224(キング実機指摘 2026-12-14「羽田の地図で、チェックインが光らず英語スクールだけ光っている」):
