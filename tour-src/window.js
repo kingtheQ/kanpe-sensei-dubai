@@ -251,6 +251,10 @@ try{$m('msg').addEventListener('click',function(){var S=G.scene;if((G.phase==='r
 var PICK221=/*PICK221*/null;
 function pickLeg(tk){try{var L=TRIP.LEGS[tk][0];return L[0]+' → '+L[1]}catch(e){return tk==='star'?'HND → NBO':'HND → DOH'}}
 var PICKCARDS=[['star','STAR ALLIANCE'],['ow','oneworld Explorer']];
+/* tkcities1228(キング決定 2026-12-28): 券ごとに「このゲームで遊べる町」の数を出す。数は書かずに、旅の区間(TRIP.LEGS)のうち場面のある町(TRIP.IMPL)を数える(通り過ぎるだけの町は入らない)。
+   券の決まり「寄れる町 2〜15」(公式の数字・PICK221)とは別のもの。文は pick221_data.py の TOWN1228。道順も記録もさわらない(読むだけ) */
+var TOWN1228=/*TOWN1228*/null;
+function pickTowns(tk){try{var m={};TRIP.LEGS[tk].forEach(function(l){[l[0],l[1]].forEach(function(c){if(TRIP.IMPL[c])m[c]=1})});return Object.keys(m).length}catch(e){return 0}}
 function pickRun(S){
  var sid=G.sid;G.phase='pick';
  var desk=!!(S&&(S.vid==='win_explain'||S.vid==='win_pick'));   /* 2026-12-21(キング決定): チケットセンターで、係員が日本語で「どっちにしますか？」 */
@@ -264,6 +268,8 @@ function pickRun(S){
   if(D){b.appendChild(el('span','tkk',D.kana));b.appendChild(el('span','tkr',D.rtw+'／'+D.rtwj))}else b.appendChild(el('span','tkr','Round the World'));
   b.appendChild(el('span','tkl',pickLeg(c[0])));
   if(D){var f=el('span','tkf');f.appendChild(el('span','tkfk',D.key));f.appendChild(el('span','tkfv',D.val));b.appendChild(f)}
+  var tw=(TOWN1228||{})[c[0]],tn=pickTowns(c[0]);
+  if(tw&&tn){var g=el('span','tkt');tw.forEach(function(x){g.appendChild(el('span','tktp',x.replace('{n}',tn)))});b.appendChild(g)}   /* 折り返すときは、かたまりの間だけ */
   b.addEventListener('click',function(){if(used||G.sid!==sid||G.phase!=='pick')return;used=true;stopSay();spSay=false;
    box.classList.add('took');b.classList.add('take');
    if(S&&S.d&&S.d.view){later(1200,function(){if(G.sid===sid)showMap()});return}   /* 221: チェックモードの見るだけ(記録は変えない) */

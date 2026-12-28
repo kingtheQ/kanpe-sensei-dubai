@@ -35,6 +35,10 @@
 .tkc .tkfk{font-size:11px;font-weight:700;color:#5a4a2c}
 .tkc .tkfv{font-size:19px;font-weight:900;line-height:1.15;color:#10131f}
 .tkc .tkl{margin-top:2px}
+/* tkcities1228(キング決定 2026-12-28): このゲームで遊べる町の数。券の決まり(白い枠)と読みまちがえないよう、枠の外・カードのいちばん下に券の色の帯で出す */
+.tkc .tkt{align-self:stretch;margin-top:4px;padding:4px 6px;border-radius:4px;font-size:12px;font-weight:800;line-height:1.3;color:#fff;background:#2a1a10}
+.tkc .tktp{display:inline-block;white-space:nowrap}
+.tkc-star .tkt{background:#c8182a}.tkc-ow .tkt{background:#143fb0}
 .tkboth{text-align:center;font-size:12px;color:#d9d4c6}
 /* タスク221: 賢者の広間の背景は少し縮めて(幅88%)、下のチケットが見やすい高さに上げる */
 body.sage221 #sceneA{width:88%;margin:0 auto}
