@@ -11,9 +11,9 @@ def chk(n, ok, v=''):
     print(('OK  ' if ok else 'NG  ') + n, v if v != '' else '')
     if not ok: bad.append(n)
 A = os.path.join(ROOT, 'tour/assets/art/')
-N = dict(rvn=13, ath=10, rom=9, zur=9, fra=5, lon=10, lis=6, nyc=4, syd=7)
-chk('1 73場面(都市ごとの数)', len(MAP) == 73 and all(sum(v.startswith(c) for v in MAP) == n for c, n in N.items()))
-FLOOR = dict(cbathtaxi=750, cbathexit=750, cbathrail=820, cbromtaxi=734, cblisgate=800, cbrvbag=923, cbsydsec=923)      # 905 が車道・線路・手前の座席になる絵と、ベルトの手前の床がせまい絵だけ、床の線に合わせる
+N = dict(rvn=14, ath=10, rom=9, zur=9, fra=5, lon=10, lis=6, nyc=4, syd=7)
+chk('1 74場面(都市ごとの数。2026-12-28 絵の結びがなかった rvn_x_apt_busback を足した)', len(MAP) == 74 and all(sum(v.startswith(c) for v in MAP) == n for c, n in N.items()))
+FLOOR = dict(cbathtaxi=750, cbathexit=750, cbathrail=820, cbromtaxi=734, cblisgate=800, cbrvbag=935, cbsydsec=923)      # 905 が車道・線路・手前の座席になる絵と、ベルトの手前の床がせまい絵だけ、床の線に合わせる。cbrvbag は 2026-12-28 に 923→935(係の人の足がベルトの上に乗っていたので床の線 893 へ下げ、ふたりは『相手より40px以上手前』の決まりのぶん手前へ)
 HUB = dict(ath=('ataxi', 'cbathtaxi'), rom=('mtaxi', 'cbromtaxi'))
 srv = serve(ROOT); base = 'http://127.0.0.1:%d' % srv.server_address[1]; R = []; shots = []; park = []; M = "()=>{var m=__T.G.scene.mot1223;return m&&{p:m.p,v:m.v}}"
 with sync_playwright() as pw:

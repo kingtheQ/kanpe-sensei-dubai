@@ -50,7 +50,7 @@ S('cbrvwifi', 'rovaniemi-arrival-info', 'rvn_wifi2', 848, {'r_wifi': R6('r_wifi'
 S('cbrvbus', 'rovaniemi-bus-stop-snow', 'rvn_bus1 rvn_bus2', 848, {'r_stop': R6('r_stop', 1130), 'r_driver': R6('r_driver', 1130)})
 S('cbrvrein', 'rovaniemi-reindeer-path', 'rvn_reindeer1 rvn_reindeer2', 640, {'r_herder': R6('r_herder', 900), 'r_family': ('n131s-rvn-family', 920, 845, 58, 5.6)},
   mot=[park('rovaniemi-reindeer-1223.png', 307, 280, 1340, 800, 120, 7, bob=2)])
-S('cbrvexp', 'rovaniemi-airport-bus', 'rvn_x_apt_express', 420, {'r_driver': R6('r_driver', 680)}, mot=[park('rovaniemi-airport-bus-1223.png', 1100, 339, 1360, 850, 200)])
+S('cbrvexp', 'rovaniemi-airport-bus', 'rvn_x_apt_express rvn_x_apt_busback', 420, {'r_driver': R6('r_driver', 680)}, mot=[park('rovaniemi-airport-bus-1223.png', 1100, 339, 1360, 850, 200)])
 
 # ---- アテネ ----
 # 到着口の案内の人(a_officer)は、前の絵 hexit-officer が窓口ごしの頭だけの絵なので、外に立つ場面では同じ制服の全身の絵にする
