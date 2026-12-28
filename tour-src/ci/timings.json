@@ -1045,6 +1045,12 @@
   "test_privacy1226.py": {
    "sec": 90.0,
    "timeout": 900
+  },
+  "test_tkcities1228.py": {
+   "sec": 2.0
+  },
+  "test_tkcities1228_ui.py": {
+   "sec": 25.0
   }
  }
 }

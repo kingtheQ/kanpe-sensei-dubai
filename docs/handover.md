@@ -2,6 +2,12 @@
 
 別のAI・別のチャットがこのリポジトリを読んで続きを作るための記録です。**先に `CLAUDE.md` と `docs/rules.md` を読んでください。決定の正本は `docs/pm/DECISIONS.md`（資料と食い違うときはこちらを優先し、PMに確認）。**
 
+## 今回（12/28・券を選ぶ画面に、遊べる町の数）
+- 報告書：`docs/pm/deliverables/tkcities1228-report-v1.md`。文は `tour-src/pick221_data.py` の `TOWN1228`、数は `window.js` の `pickTowns`（`LEGS` の中の場面のある町を数える）。
+- 恒常テスト：`test_tkcities1228.py`（ブラウザ不要）・`test_tkcities1228_ui.py`（390・360・320px）。未確認：Android 実機。
+- 次の候補（キング「2は申請のあとにします」）：oneworld 券の道順を、いまある町へつなぎ直す。数は区間から数えるので自動で変わる。文の「短い旅」はキングに確認。
+- 参考にしたURL：なし。
+
 ## 今回（12/28・搭乗ゲートの重なり順）
 - `world/index.html` の `buildGate`：足もとの線の順に重ねる。物を足すときもこの順に入れる。前後の画像は `docs/pm/deliverables/gatedepth1228-shots/`。
 - 恒常テスト：`test_gatedepth1228.py`（実ブラウザ・4つの画面サイズ）。
