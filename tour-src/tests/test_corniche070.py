@@ -33,7 +33,7 @@ INIT = ("window.__CARDALL=1;window.__GAP213OLD=1;window.__errs=[];window.addEven
         "try{delete window.SpeechRecognition;delete window.webkitSpeechRecognition}catch(e){}"
         "localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));")
 bad = []
-STU_SHA, TRV_SHA = 'f18aa3e89e17b1f0', 'ac67e940ea4bc2e4'
+STU_SHA, TRV_SHA = 'a490591b85c294a0', 'ac67e940ea4bc2e4'
 def chk(name, ok, val=''):
     print(('OK  ' if ok else 'NG  ') + name, val if val != '' else '')
     if not ok: bad.append(name)
@@ -96,7 +96,7 @@ with sync_playwright() as pw:
         chk('%s: ダウ舟の2コマが両方出る(その場で揺れる)' % vid, {0, 1} <= got['d'], sorted(got['d']))
         chk('%s: 水面のきらめき4コマが出る' % vid, {0, 1, 2, 3} <= got['s'], sorted(got['s']))
         s = snap(pg)
-        ok = float((s[640:880, 0:400] == bg[640:880, 0:400]).all(axis=2).mean())   # タスク142: 約2倍のふたりと相手が x700 以降に入る
+        ok = float((s[640:880, 0:260] == bg[640:880, 0:260]).all(axis=2).mean())   # 2026-12-29: 学生がベンチつきになり横幅が x271〜570 に広がったので、左の舗道だけを見る   # タスク142: 約2倍のふたりと相手が x700 以降に入る
         chk('%s: 背景が doha-corniche-v1.png(舗道の画素が素材と一致)' % vid, ok > .9, round(ok, 3))
         dock = float((s[470:560, 610:850] == bg[470:560, 610:850]).all(axis=2).mean())
         chk('%s: ドック(舟のいない足場)は背景のまま' % vid, dock > .6, round(dock, 3))
@@ -104,10 +104,10 @@ with sync_playwright() as pw:
             os.makedirs(SHOTS, exist_ok=True); Image.fromarray(s.astype('uint8')).save(os.path.join(SHOTS, 'doha-%s.png' % vid))
         chk('%s: ページの異常なし' % vid, pg.evaluate("window.__errs") == [], pg.evaluate("window.__errs"))
     # ---- 2026-12-25 学生と旅行者: 渡された絵のまま2倍で、最初の1コマから同じ場所に立つ(横から入らない)。足もとは床 ----
-    for vid, nm, sha, px, py in (('doh_city_c3', 'student', STU_SHA, 420, 752), ('doh_ev_j_ask', 'traveler', TRV_SHA, 790, 824)):
+    for vid, nm, sha, px, py, z in (('doh_city_c3', 'student', STU_SHA, 420, 752, 1), ('doh_ev_j_ask', 'traveler', TRV_SHA, 790, 824, 2)):   # 2026-12-29: 学生はベンチつきの絵(高さ316)を1倍で描く(art/prep_posfit1229.py)
         f = os.path.join(ART, 'npc/doha-corniche-%s-front.png' % nm)
         chk('%s: 絵は渡されたファイルそのまま' % vid, hashlib.sha256(open(f, 'rb').read()).hexdigest()[:16] == sha)
-        a = img('npc/doha-corniche-%s-front.png' % nm); a = np.array(a.resize((a.width * 2, a.height * 2), Image.NEAREST)).astype(int)
+        a = img('npc/doha-corniche-%s-front.png' % nm); a = np.array(a.resize((a.width * z, a.height * z), Image.NEAREST)).astype(int)
         h, w = a.shape[:2]; m = a[:, :, 3] > 250; m[:int(h * .6)] = False
         play(pg, vid)
         hits = []

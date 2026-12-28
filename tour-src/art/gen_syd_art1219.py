@@ -29,7 +29,7 @@ SYD = [
  ('svsteps', 'syd-opera-steps.webp', 'syd_x_opera_tour', 560, 700, 905, 1.0, {'s_guide': ('p', 1000, 845)}, '階段の全体(高さ約230px)に対して 0.78倍。階段の前の広場の床(y800〜960)に立つ'),
  ('svchair', 'syd-mrs-macquarie-chair.webp', 'syd_x_chair', 260, 400, 915, 1.0, {'s_photo': ('p', 1180, 855)}, '岩の椅子(高さ約265px)に対して 0.90倍。椅子の左の岩の平らな面に立ち、椅子には重ならない'),
  ('svmanly', 'syd-manly-ferry-deck.webp', 'syd_x_manly', 320, 450, 930, 0.9, {'s_deck': ('p', 740, 880)}, '甲板のベンチの背(高さ約120px)に対して 0.45倍。ベンチの手前左の甲板の床に立つ'),
- ('svopnight', 'syd-opera-night.webp', 'syd_x_opera_night', 560, 700, 945, 1.0, {'s_stroll': ('p', 1050, 945)}, '手前は水面で床の帯も基準になる物も無い(キング判断待ち)。ほかの屋外の通りと同じ 1.0倍で、足裏は画面の下端のすぐ上'),
+ ('svopnight', 'syd-opera-night.webp', 'syd_x_opera_night', 560, 700, 940, 1.0, {'s_stroll': ('p', 1050, 940)}, '手前は石だたみの遊歩道(2026-12-29 に作り直し)。ほかの屋外の通りと同じ 1.0倍で、足裏は石だたみの上'),
  ('svbridge', 'syd-harbour-bridge-walkway.webp', 'syd_x_bridgewalk', 560, 700, 910, 0.8, {'s_walker': ('p', 1000, 850)}, '歩道の手すり(高さ約105px)に対して 0.45倍。歩道の灰色の帯は y810〜960'),
  ('svmarket', 'syd-rocks-market.webp', 'syd_x_market', 540, 680, 905, 1.0, {'s_market': ('p', 900, 845)}, '手前の屋台のテーブル(高さ約90px)に対して 0.31倍(範囲 0.30〜0.55)。石畳の通りに立つ'),
  ('svobs', 'syd-observatory-hill-night.webp', 'syd_x_observatory', 420, 560, 905, 1.0, {'s_astro': ('p', 1000, 845)}, '天文台の入口の窓(高さ約100px)に対して 0.34倍。芝生の広場に立つ(丘の小道は y820〜845)'),

@@ -44,7 +44,7 @@ CHIN = {'l_pub': 385, 'l_tram': 410, 'l_cab': 445, 'l_askme': 415}   # 目で見
 def redrawn1224(name):
     """2026-12-24 に作り直しの絵(people1224.py の117人)へ替えた絵名か。前の元絵から作った絵で上書きしない"""
     import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import people1224; return people1224.is_redraw(name)
+    import people1224; return people1224.is_redraw(name) or 'l_hill' in name   # l_hill は 2026-12-29 の絵(prep_posfit1229.py)
 
 
 def cutout(stem):
