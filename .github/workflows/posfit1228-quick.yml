@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         side: [new, old]
-        pages: ['athens doha rome zurich']
+        pages: ['athens doha rome zurich frankfurt london']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,7 +46,7 @@ jobs:
         run: |
           root=$PWD; [ "${{ matrix.side }}" = old ] && root=/tmp/old
           mkdir -p "/tmp/o/${{ matrix.side }}"
-          echo "${{ matrix.pages }}" | tr " " "\n" | xargs -I{} -P4 python3 -I -B tour-src/tests/audit1228/shots1228.py "$root" "/tmp/o/${{ matrix.side }}" {} --only st_doh_immig1,st_ath_immig1,st_rom_bag1,st_zur_arr1,fr_doh_immig1,fr_ath_immig1,fr_rom_bag1,fr_zur_arr1 2>&1 | tail -60
+          echo "${{ matrix.pages }}" | tr " " "\n" | xargs -I{} -P4 python3 -I -B tour-src/tests/audit1228/shots1228.py "$root" "/tmp/o/${{ matrix.side }}" {} --only st_doh_immig1,st_ath_immig1,st_rom_bag1,st_zur_arr1,fr_doh_immig1,fr_ath_immig1,fr_rom_bag1,fr_zur_arr1,fr_fra_arr1,fr_lon_arr1 2>&1 | tail -60
           ls "/tmp/o/${{ matrix.side }}" | wc -l
           n=$(echo "${{ matrix.side }}-${{ matrix.pages }}" | tr ' ' '_'); echo "N=$n" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
