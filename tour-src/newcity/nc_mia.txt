@@ -1,0 +1,758 @@
+# マイアミ。人物の性格は nc_mia.py の mood。事実の出典は research/miami.md
+# ---------------- 到着 ----------------
+=== ev_dateline @simmig1 %flowerman #flowers
+N Welcome to Miami, folks! Keep right, keep smiling, and please do not water the flowers. ;; マイアミへようこそ、みなさん！右側を歩いて、笑顔で。それと、花に水をやらないでください。
+K Water them? Aren't they real? ;; 水を？本物じゃないんですか。
+N Silk, every one of them. But last week, a nice lady gave them her whole bottle. ;; ぜんぶ絹です。でも先週、やさしいご婦人が、びん1本まるごとあげてしまって。
+K They do look thirsty! ;; たしかに、のどがかわいてそう！
+N Ha! Follow them to passport control. Smell nothing, enjoy everything. ;; はは！花をたどれば入国審査です。香りはしませんが、楽しんで。
+K Thank you! We will only look. ;; ありがとう！見るだけにします。
+
+=== immig1 @simmig1 %officer #immig purpose
+i マイアミ空港の入国審査。係官は、にこりともしない。さっきから「ビーチ」という言葉を、もう何十回も聞かされているらしい。
+N Stop there. Look at the camera. No big smile. I know, it is Miami. It is hard. ;; そこで止まって。カメラを見て。大きな笑顔はなし。分かってる、マイアミだもの。むずかしいわよね。
+K Okay. This is my serious face. ;; はい。これが、まじめな顔です。
+N That is not serious, but the computer likes it. How many days do we get to keep you? ;; まじめには見えないけど、機械は気に入ったみたい。何日いてくれるの？
+K Just a few days. Then we fly to Dallas. ;; ほんの数日です。そのあと、ダラスへ飛びます。
+? Everybody says "the beach" to me. All day. What will you do here? Surprise me. ;; みんな「ビーチ」と言うの。一日じゅうよ。あなたはここで何をするの？おどろかせてみて。
+> coffee | Coffee | ☕ | We want Cuban coffee from a little window. ;; 小さな窓口で、キューバのコーヒーを飲みたいです。 => Good. Small cup, very strong. Do not drink three. I drank three. ;; いいわね。カップは小さいけど、すごく濃いわよ。3杯はだめ。わたしは飲んだの。
+> gator | Alligators | 🐊 | We want to see an alligator, from far away. ;; ワニを見たいです。遠くから。 => "From far away." I wish more people finished that sentence. ;; 「遠くから」。そこまで言ってくれる人が、もっといればね。
+N Now, where is your paper form? ;; さて、紙の書類はどこ？
+K Paper form? Oh no. Do we need one? ;; 紙の書類？しまった。いるんですか。
+N No. It is all electronic. I just like to see people check every pocket. Welcome to the United States. ;; いいえ。ぜんぶ電子になったの。みんながポケットを全部さがすのを見るのが好きなだけ。ようこそ、アメリカへ。
+K You got me! Have a good day, officer. ;; やられた！よい一日を、係官さん。
+! Finally. Next, please!
+w serious=まじめな, sentence=文, form=書類, pocket=ポケット, surprise=おどろかせる
+
+=== immig2 @simmig2 %bagman #bags transit
+i 荷物の受け取り場所。赤い帽子の荷物係が、回転台の前で腕を組み、出てくるかばんと、待っている人の顔を見くらべている。
+N Do not tell me. Yours is... the blue one, with the sad handle. ;; 言わないで。おふたりのは……あの青いの、悲しそうな取っ手の。
+K No, sorry. Ours is green. ;; いいえ、すみません。緑です。
+N Green! Twenty years at this belt, and the green people still fool me. ;; 緑か！この台に20年いても、緑の人たちには、今でもだまされる。
+K What do green people look like? ;; 緑の人って、どんな感じですか。
+? Relaxed. Like you two. Now, a serious question. What comes first here, your bags or customs? ;; のんびりしてる。おふたりみたいにね。さて、まじめな質問。ここで先なのは、かばん？税関？
+> bags | Bags | 🧳 | Our bags come first, right? ;; かばんが先ですよね？ => Correct! Even people with another flight today pick up their bags here. Half of them forget. ;; 正解！今日すぐ乗りつぐ人も、ここで一度かばんを受け取る。半分は忘れるんだ。
+> customs | Customs | 🛃 | Customs is first, I think. ;; 税関が先だと思います。 => Everybody thinks so. No, sir. Bags, customs, door, sunshine. Always in that order. ;; みんなそう思う。いやいや。かばん、税関、ドア、おひさま。いつもこの順番。
+N There she is, green as a frog! Bend your knees. The bag always tries to win. ;; 来た来た、カエルみたいな緑！ひざを曲げて。かばんは、いつも勝とうとするからね。
+K I have it! Oh, it is so heavy. ;; 取れた！うわ、すごく重い。
+N That is the wet air. Everything gets heavy in Florida. Look at me. ;; この、しめった空気のせいさ。フロリダじゃ、何でも重くなる。わたしを見なよ。
+K Ha ha! Next time, guess green! ;; はは！次は、緑って当ててください！
+! Green! Never again!
+w handle=取っ手, order=順番, knee=ひざ, bend=曲げる, heavy=重い
+
+=== quarantine1 @squar %dogofficer #customs declare
+i 税関の出口。小さなビーグル犬が、しっぽをふりながら、かばんの列を歩いてくる。そして、キングのかばんの前で、ぴたりとすわった。
+N Well, hello. My partner just sat down. Do you know what that means? ;; おや、こんにちは。相棒がすわりましたね。どういう意味か、分かりますか。
+K She is tired? ;; つかれた、とか？
+N She is never tired. She smells food. Any fruit, meat, or plants in there? ;; つかれませんよ。食べ物のにおいがするんです。果物、肉、植物、入っていませんか。
+K I had a banana on the plane. But I ate it! ;; 飛行機でバナナを。でも、食べちゃいました！
+? The banana, yes. And the peel? Think hard. She already knows. ;; バナナはね。では、皮は？よく考えて。この子は、もう知っています。
+> found | It is here | 🍌 | Oh no. The peel is still in this pocket! ;; しまった。皮が、まだこのポケットに！ => There it is. You told us, and that is the important part. The bin is right there. ;; ありました。自分で言ってくれた。そこが大事なんです。ごみ箱は、すぐそこ。
+> look | Let me look | 🔎 | I am not sure. Can we open it together? ;; 自信がないです。いっしょに開けてもらえますか。 => Good answer. Slowly now... and there it is, one brown peel. She is so proud. ;; いい答えだ。ゆっくりね……ほら、茶色い皮が1枚。この子、得意そうでしょう。
+N She works for one small cookie. She is never wrong. I get a full lunch, and I am wrong every day. ;; この子の給料は、小さなクッキー1枚。まちがえたことがない。わたしは昼ごはん付きで、毎日まちがえます。
+K Good girl! Can I pet her? ;; えらいね！なでてもいいですか。
+N Not while she is working, sorry. But you can tell her that she is a genius. ;; 仕事中は、ごめんなさい。でも、天才だねって言うのは、かまいません。
+K You are a genius! And you have great ears! ;; 天才だね！それに、すてきな耳！
+! Her tail agrees.
+r 食べ物が入っているか自信がないときは、「分からない」と先に言って、係の人といっしょに見る。働いている犬には、さわらない。
+w partner=相棒, smell=においをかぐ, peel=皮, tail=しっぽ, wrong=まちがった
+
+=== train1 @strain %busdriver #busstop transit
+i 空港の駅のバス乗り場。ビーチ行きの150番バスが来た。運転手は、鏡ごしに車内をぐるりと見て、全員の荷物に目を光らせている。
+N Bags on the rack, people on the seats. Not the other way around. Yes, it happened. ;; かばんは荷物棚、人は座席。逆はだめよ。ええ、逆の人がいたの。
+K Ha ha! Does this bus go to Miami Beach? ;; はは！このバスは、マイアミビーチへ行きますか。
+N All the way, honey. Over the water and down to the sand. Tap your card right here. ;; ずっと行くわよ。海をわたって、砂浜まで。カードはここにタッチしてね。
+K Like this? Oh, it sang! ;; こうですか。あ、歌った！
+? That is the only song I allow. Now, do you know your stop, or do I need to shout it? ;; このバスで歌っていいのは、あれだけ。さて、おりる所は分かる？それとも、わたしがさけぶ？
+> shout | Please shout | 📣 | Please shout. We do not know the streets. ;; さけんでください。道が分からないので。 => My pleasure. My kids say you can hear me in Cuba. ;; よろこんで。うちの子たちは、キューバまで聞こえるって言うわ。
+> know | We know | 👌 | We know it. Our hotel is by Ocean Drive. ;; 分かります。ホテルは、オーシャンドライブのそばです。 => Then look for the pink and yellow buildings. If you see only water, you went too far. ;; それなら、ピンクと黄色の建物をさがして。水しか見えなくなったら、行きすぎよ。
+N And close your mouth on the bridge. Everybody opens it when they see the bay. ;; それから、橋の上では口を閉じてね。湾が見えると、みんな口が開くから。
+K Is it that beautiful? ;; そんなにきれいなんですか。
+N I cross it all day long, and I still slow down a little. Do not tell my boss. ;; 一日じゅうわたってるのに、今でも少しだけ、ゆっくりになっちゃう。上司にはないしょよ。
+K Please go slowly, then. We want to see it, too! ;; じゃあ、ゆっくりお願いします。わたしたちも見たいです！
+! Hold on, honey!
+w rack=荷物棚, shout=さけぶ, bridge=橋, bay=湾, boss=上司
+
+=== x_arr_glass @slounge %liftman #glass chat
+i 無料の電車、MIAムーバーへ向かう通路。色ガラスの光が、床を赤や青にそめている。作業着の人が、かべにもたれて、サンドイッチを片手に耳をすましている。
+N Shh. Wait for it. ...There! That bird was late today. ;; しっ。もうすぐ。……ほら！あの鳥、今日は遅刻だ。
+K A bird? Inside the airport? ;; 鳥？空港の中に？
+N Not a real one. The walls play birds and the ocean. I fix elevators here, and this is my lunch room. ;; 本物じゃないよ。かべから、鳥と海の音が流れるんだ。おれはここのエレベーターを直してて、ここが昼めしの部屋さ。
+K You eat lunch inside a rainbow! ;; にじの中で、お昼を食べてるんですね！
+? Every day. Go on, stand in one color. People change, I swear. Which one is yours? ;; 毎日な。ほら、どれかの色の中に立ってみな。ほんとに人が変わるから。どの色にする？
+> blue | Blue | 🔵 | I will stand in the blue. It feels cool. ;; 青に立ちます。すずしい感じです。 => Blue people hear the ocean first. Wait... there it is. See? ;; 青の人は、先に海が聞こえるんだ。待って……ほら。な？
+> orange | Orange | 🟠 | The orange! My hands look like candy. ;; オレンジに！手が、あめみたいです。 => Orange people get hungry. Here, take half of this. ;; オレンジの人は、腹がへるんだ。ほら、半分やるよ。
+N The other guys eat downstairs. They talk about their trucks. I tell them I have a meeting. ;; ほかの連中は、下で食べてる。トラックの話ばっかりでね。おれは「会議がある」と言ってある。
+K A meeting with the birds! ;; 鳥との会議ですね！
+N Best meeting I ever had. Nobody talks about trucks. Go on, the train is free, and it waits for nobody. ;; 今までで最高の会議さ。だれもトラックの話をしない。さあ行きな。電車は無料だけど、待っちゃくれないよ。
+K Thank you. Enjoy your meeting! ;; ありがとう。会議、楽しんで！
+! Shh. Next bird!
+w rainbow=にじ, elevator=エレベーター, half=半分, meeting=会議, downstairs=下の階
+
+=== x_apt_carreta @apt1 %croquetagirl #carreta order
+i 到着階のキューバ料理の店、カフェ・ラ・カレタ。若い店員は、口も手もとにかく速い。ガラスのケースには、あつあつの揚げ物とパイ。
+N Hi! Welcome! You guys look, like, super hungry. ;; こんにちは！いらっしゃい！おふたり、なんか、超おなかすいてる顔。
+K We are! Do you have any soup? ;; すいてます！スープはありますか。
+N Yeah, no. ;; ええ、いいえ。
+K Sorry, is that a yes or a no? ;; すみません、「はい」ですか、「いいえ」ですか。
+? Oh my gosh. "Yeah, no" is no. "No, yeah" is yes. Literally everybody here says it. Okay, sweet or salty? ;; やだ、ごめん。「イェー、ノー」は「いいえ」。「ノー、イェー」は「はい」。ここじゃ、ほんとにみんな言うの。で、甘いの？しょっぱいの？
+> sweet | Sweet | 🍐 | Something sweet, please. ;; 甘いのをください。 => A pastelito! There is guava inside. The crust goes everywhere, so lean forward. ;; パステリートね！中はグアバ。皮がぼろぼろ落ちるから、前かがみで食べて。
+> salty | Salty | 🥓 | Salty, please. We love ham. ;; しょっぱいのを。ハムが大好きです。 => Croquetas! Two bites each. Three, if your mother is watching. ;; クロケータね！ふた口で食べて。お母さんが見てたら、3口。
+N Here you go, super hot. Do you want a napkin? ;; はい、超あついよ。紙ナプキン、いる？
+K No, yeah! ;; ノー、イェー！
+N Wait. Pero, like... you just got here! Who taught you that? ;; 待って。ペロ、なんか……今着いたばっかりでしょ！だれに教わったの？
+K You did! Thank you. This is super good! ;; あなたに！ありがとう。これ、超おいしい！
+! Bye, you guys!
+w salty=しょっぱい, crust=パイの皮, lean=体をかたむける, bite=ひと口, napkin=紙ナプキン
+
+=== x_apt_easy @apt1 %nurse #machine help
+i 空港の駅の、切符の機械の前。ボタンがたくさんあって、手が止まる。うしろにならんだ人は、立ったまま、ほとんど眠っている。
+N No rush. I am sleeping back here. ;; 急がなくていいよ。うしろで寝てるから。
+K Sorry! We want to go to the beach. Which button is it? ;; すみません！ビーチへ行きたいんです。どのボタンですか。
+N Mm. You need an EASY Card. That is its name. I think it's a joke. ;; うーん。「イージー・カード」がいるの。「かんたん」って名前。冗談だと思う。
+K So it is not easy? ;; じゃあ、かんたんじゃないんですか。
+? The second time, it is easy. One card each, for the bus and the train. Do you want to press, or shall I? ;; 2回目からはね。ひとり1枚、バスも電車もこれ。自分で押す？わたしが押す？
+> press | I will | 👆 | I will press it. You can keep sleeping. ;; 自分で押します。寝ててください。 => That is the kindest thing I heard all night. Start with the big one. ;; この夜勤で、いちばんやさしい言葉だわ。その大きいのからね。
+> you | You, please | 🙏 | Could you do it, please? I am lost. ;; やってもらえますか。迷子なんです。 => Move over. I am a nurse. I press buttons with my eyes closed. ;; ちょっとどいて。看護師だもの。目をつぶってても押せるわ。
+N Take the cards out. Do not walk away without them. I did that on Tuesday. ;; カードを取って。置いたまま行っちゃだめよ。わたしは火曜日にやった。
+K I have them. One for me, one for my friend. ;; 取りました。わたしのと、友だちのと。
+N Good. If you see me asleep on the train, do not wake me up. I live at the last stop. ;; よし。電車で寝てるわたしを見ても、起こさないでね。終点に住んでるから。
+K Sweet dreams, then. Thank you so much! ;; じゃあ、いい夢を。本当にありがとう！
+! Good night, beach!
+w press=押す, button=ボタン, nurse=看護師, asleep=眠っている, wake=起こす
+
+=== x_apt_meet @apt1 %detective #meet help
+i 到着の出口。むかえの運転手は「出口の前にいます」と言う。こちらも出口の前。なのに、どこにもいない。案内の窓口の人が、目を光らせて手まねきした。
+N "He is at the door, but he is not at the door." You are my third one today. Sit. Tell me everything. ;; 「ドアの前にいるのに、いない」。今日、3件目ですね。おすわりください。全部話して。
+K He is at the exit, he says. But we are, too! ;; 運転手さんは、出口にいると言うんです。でも、わたしたちも出口に！
+N Classic. This airport has more than one exit. Ask him what he sees. Not what he thinks. What he sees. ;; よくある事件です。この空港、出口はひとつじゃない。何が見えるか、聞いて。考えじゃなくて、見えているものを。
+K He sees a big stone wall. It looks like coral. ;; 大きな石のかべだそうです。サンゴみたいな。
+? Case closed! He is at the south end, on the third floor. You are at the north end, on the first floor. Who moves? ;; 解決！あちらは南のはしの3階。こちらは北のはしの1階。どちらが動きます？
+> we | We go | 🚶 | We will go up to him. ;; わたしたちが、上へ行きます。 => Take the elevator to the third floor, and then the moving walkway. Follow the wall that looks like a brain. ;; エレベーターで3階へ、それから動く歩道。脳みたいな模様のかべをさがして。
+> he | He comes | 📞 | Can he come down to us? ;; 運転手さんに、ここへ来てもらえますか。 => Tell him this. First floor, north side. Say "north" two times. Trust me. ;; こう伝えて。1階、北側。「北」は2回言うこと。信じて。
+N Eleven years at this desk, and I never lost one driver. My sister says I should be a detective. ;; この窓口に11年、運転手をなくしたことは一度もないの。姉には、探偵になればって言われます。
+K You are one! You closed the case in one minute. ;; もう探偵ですよ！1分で解決したもの。
+N Please tell people it took an hour. It is better for the story. ;; 1時間かかったことにしてください。そのほうが、話がおもしろいから。
+K One hour. It was very dark and rainy. Thank you! ;; 1時間。暗くて、雨もふってました。ありがとう！
+! Next case, please!
+w exit=出口, coral=サンゴ, case=事件, south=南, north=北
+
+# ---------------- 街: ベルサイユ ----------------
+=== cafe1 @scafe %windowlady #window order
+i キューバ料理の店、ベルサイユ。かべの小さな窓口、ベンタニータの前に、立ったままコーヒーを飲む人が集まっている。窓の中の人は、注文を聞きながら、もう手を動かしている。
+N Next! Tell me, mi amor. What do you want? ;; 次！さあ言って、ミ・アモール。何にする？
+K Hello! One colada, please. ;; こんにちは！コラーダをひとつ、ください。
+N One colada. For you, and who else? ;; コラーダひとつ。あなたと、あとはだれの分？
+K Just for me. ;; わたしだけです。
+? Ay, no, no. A colada is not a drink. It is a party! Here, five little cups. Do you know the people behind you? ;; あらら、だめだめ。コラーダは飲み物じゃないの。パーティーなの！はい、小さなカップを5つ。うしろの人たちと、知り合い？
+> no | Not yet | 🙅 | Not yet. We just got here. ;; まだです。今来たばかりで。 => Then today you meet them. One cup, one neighbor. That is how it works. ;; じゃあ、今日知り合うのよ。カップひとつに、おとなりさんひとり。そういうものなの。
+> hat | The hat man | 👒 | Only the man with the hat. He said hello. ;; 帽子の人だけ。あいさつしてくれました。 => He says hello until somebody brings him coffee. Today, that is you. ;; あの人はね、だれかがコーヒーをくれるまで、あいさつするの。今日は、あなたの番。
+N Pour a little. Only a little! This coffee is stronger than my mother. ;; 少しだけ注いで。ほんの少しよ！このコーヒー、うちの母より強いんだから。
+K Excuse me, everybody. Would you like some coffee? ;; すみません、みなさん。コーヒー、いかがですか。
+N Look at that! Five minutes at my window, and you have a family. Now drink yours, before they do. ;; ほらね！うちの窓に5分いただけで、家族ができた。さあ、自分の分も飲んで。みんなに飲まれる前に。
+K Wow, so sweet and so strong! Now I understand. ;; わあ、すごく甘くて、すごく濃い！やっと分かりました。
+! Dale! Who's next?
+w share=分ける, pour=注ぐ, neighbor=おとなりさん, strong=強い・濃い, behind=うしろに
+
+=== cafe_leaving @scafe %leaver #window chat
+i 窓口の横の細い台に、年配の人がひじをついている。帽子をかぶり、車の鍵を手に持って、今にも帰りそうだ。カップには、まだコーヒーが半分。キングの手には、窓口で買ったグアバのパイ。
+N You can have my spot. I am leaving. ;; ここ、使っていいよ。わしは帰るところだ。
+K Thank you! Please take your time. ;; ありがとう！ごゆっくり。
+N I am leaving right now. But first, your hand. This is a thimble, not a bucket. Thumb and one finger. ;; 今すぐ帰る。だがその前に、その手。これは指ぬきだ、バケツじゃない。親指と、指1本で。
+K Like this? It is so tiny! ;; こうですか。すごく小さい！
+? Better. Well, goodbye. ...Did I tell you about my son's truck? ;; ましになった。では、さようなら。……うちの息子のトラックの話は、したかな？
+> truck | The truck | 🛻 | No! What happened to the truck? ;; いいえ！トラックがどうしたんですか。 => He wanted red. It came back pink. Now the whole street waves at him, and he waves back. ;; 赤にしたかったのに、ピンクで戻ってきた。今じゃ通りじゅうが手をふって、あいつもふり返してる。
+> bye | Goodbye? | 👋 | Aren't you leaving now? ;; 今、帰るんじゃないんですか。 => I am! I am! But a goodbye is like soup. You cannot rush it. ;; 帰るとも！だがな、さようならはスープと同じだ。急いじゃいかん。
+N My wife says I leave this window five times every day. ;; 妻に言わせると、わしは毎日5回、この窓口から帰るそうだ。
+K Which number is this one? ;; 今のは、何回目ですか。
+N Number three. Four and five are the good ones. Okay, now I really go. ...Is that guava? ;; 3回目だ。いいのは4回目と5回目。よし、今度こそ帰る。……それは、グアバかな？
+K Yes. Please, take half. Stay a little! ;; はい。どうぞ、半分。もう少しいてください！
+! Five minutes only!
+w thimble=指ぬき, bucket=バケツ, thumb=親指, truck=トラック, rush=急ぐ
+
+=== cafe_mirrors @scafe %waitress #mirrors dine
+i ベルサイユの中の席。かべいっぱいの鏡に、シャンデリアの光と、おしゃべりする人たちが、どこまでも続いてうつっている。年季の入った給仕の人は、背中を向けたまま話しかけてきた。
+N Sit anywhere, baby. I can see you in every mirror. ;; どこでもすわって。どの鏡にも、あんたたちがうつってるから。
+K There are five of me! One Cuban sandwich, please. We will share. ;; わたしが5人いる！キューバサンドをひとつください。分けます。
+N Good. It comes hot and flat, like somebody sat on it. That is correct. Do not send it back. ;; はいよ。熱くて、ぺったんこで来るからね、だれかがすわったみたいに。それで正しいの。返しちゃだめ。
+K Ha ha! We will love it flat. ;; はは！ぺったんこが、いいです。
+? And on the side? Sweet plantains, or fries? ;; つけあわせは？甘いプラタノ？フライドポテト？
+> plantains | Plantains | 🍌 | Sweet plantains, please. What are they like? ;; 甘いプラタノを。どんな味ですか。 => Like a banana that finished school. Soft, brown, and very wise. ;; 学校を卒業したバナナ、って感じ。やわらかくて、茶色くて、かしこいの。
+> fries | Fries | 🍟 | Just fries for us, please. ;; ポテトだけでお願いします。 => Fries. Okay. I will also bring one plantain, so you can say sorry to me. ;; ポテト。いいわ。プラタノもひとつ持ってくる。わたしにあやまれるようにね。
+N Here is your check, baby. No, put the calculator away. Read the paper first. ;; はい、お会計。だめだめ、計算機はしまって。先に紙を読むの。
+K Is the tip already included? ;; チップは、もう入っていますか。
+N There. That is the question! See this line? "Service." It is in there today, so you are done. ;; それ。その質問よ！この行、見える？「サービス」。今日はもう入ってる。だから、これでおしまい。
+K Thank you for showing me. We ate everything! ;; 教えてくれてありがとう。全部食べました！
+! I saw. Mirrors!
+r お会計の紙の「Service」の行を見る。サービス料がもう入っていることがある。
+w mirror=鏡, flat=ぺったんこの, plantain=料理用のバナナ, included=ふくまれた, check=お会計の紙
+
+# ---------------- 街: カジェ・オチョの店 ----------------
+=== shop1 @sshop %shirtman #shirts shop
+i カジェ・オチョの家族の店。キューバのシャツ、グアジャベラが色の順にならんでいる。首に巻き尺をかけた主人は、入ってきた人を、目だけではかってしまう。
+N Do not tell me your size. Turn around. Arms up. ...Medium, with long elbows. ;; サイズは言わないで。うしろを向いて。うでを上げて。……Mだね、ひじが長めの。
+K Long elbows? Ha ha! What is this shirt called? ;; ひじが長い？はは！このシャツは、何ていうんですか。
+N A guayabera. Four pockets, soft pleats, a straight hem. You wear it out. If you tuck it in, my father cries. ;; グアジャベラ。ポケットが4つ、細いひだ、まっすぐなすそ。外に出して着る。ズボンに入れたら、父が泣くよ。
+K We will never do that. Why four pockets? ;; ぜったいしません。どうしてポケットが4つも？
+? They say a farmer's wife made it, so he could carry guavas home. True? Who knows. What goes in yours? ;; 農夫がグアバを持って帰れるように、奥さんが作ったんだとさ。本当か？だれも知らない。あんたは、何を入れる？
+> travel | Travel things | 🛂 | A passport, a phone, and two tickets. ;; パスポート、スマホ、切符が2枚。 => That is three pockets. Good. Keep the last one empty, for luck. ;; それで3つだ。いいね。最後のひとつは、幸運のために空けておきな。
+> snacks | Snacks | 🍪 | Snacks. Only snacks. ;; おやつです。おやつだけ。 => An honest man! The farmer would shake your hand. ;; 正直だ！その農夫も、握手してくれるよ。
+N Blue or white? The fitting room is back there, behind my grandfather's radio. ;; 青か、白か。試着室は、あのおく。祖父のラジオのうしろだ。
+K Can I try on the blue one? ;; 青いのを試着してもいいですか。
+N Walk. Now sit. Now dance a little. A shirt must do all three. ;; 歩いて。すわって。少しおどって。シャツは、この3つができなきゃいけない。
+K It feels light and cool. I will take it! ;; 軽くて、すずしいです。これにします！
+! My father smiles.
+w elbow=ひじ, hem=すそ, pleat=ひだ, farmer=農夫, empty=空の
+
+=== shop_card @sshop %restorer #cards shop
+i 手作りの小物と絵はがきの店。おくの部屋には、直している途中の古い絵がならぶ。絵筆を耳にはさんだ人が、鼻に青い絵の具をつけたまま、ばたばたと出てきた。
+N Sorry, sorry! I was in the back, giving a lady her nose. ;; ごめんなさいね！おくで、ご婦人に鼻をつけてたところなの。
+K Her nose? ;; 鼻を？
+N In an old painting. Somebody leaned a chair on her. I fix what other people forget. What can I find for you? ;; 古い絵の話よ。だれかがいすを立てかけちゃって。わたしは、忘れられた物を直す係。何をおさがし？
+K A postcard, please. For a friend far away. ;; 絵はがきをください。遠くの友だちに。
+? I paint these at night. A rooster with an attitude, or a quiet sea? ;; これ、夜にわたしがかいてるの。いばったニワトリ？それとも、静かな海？
+> rooster | The rooster | 🐓 | The rooster! He looks so proud. ;; ニワトリを！すごくえらそうです。 => He is my uncle. I only added the beak. ;; わたしのおじよ。くちばしを足しただけ。
+> sea | The sea | 🌊 | The sea, please. My friend works too much. ;; 海をください。友だち、働きすぎなので。 => Then it's the right one. I painted it after a very long Monday. ;; それなら、ぴったり。とても長い月曜日のあとにかいたの。
+N Write it here, if you like. Take the left chair. The right one is also waiting for me to fix it. ;; よかったら、ここで書いていって。左のいすにすわって。右のは、それも修理待ちだから。
+K Thank you. Um, there is blue paint on your nose. ;; ありがとう。あの、鼻に青い絵の具がついてますよ。
+N Blue? That is not paint. That is her left eye! I looked for it all day! ;; 青？それ、絵の具じゃないわ。あの人の左目よ！今日ずっとさがしてたの！
+K Quick, before you wash your face! ;; 早く、顔を洗う前に！
+! I'm coming, lady!
+w paintbrush=絵筆, rooster=ニワトリ, beak=くちばし, proud=ほこらしげな, fix=直す
+
+=== shop_father @sshop %weddingdad #shirts chat
+i シャツの店の鏡の前。白いシャツと、うすい黄色のシャツを両手に持った人が、右、左、右と体の前に当てて、ため息をついた。
+N Excuse me. You have honest faces. Do I look like a father, or a waiter? ;; すみません。おふたり、正直そうな顔だ。わたしは、父親に見えますか。それとも、給仕さん？
+K A father! A very nice one. Is there a party? ;; お父さんに！すごくすてきな。パーティーですか。
+N My daughter's wedding, on the beach. She said, "No tie, Papi." I have worn a tie for thirty years. ;; 娘の結婚式です、浜辺で。「ネクタイはなしよ、パピ」と言うんです。30年、ネクタイをしてきたのに。
+K Your neck will be so happy! ;; 首がよろこびますよ！
+? My neck feels naked. So, white or pale yellow? She will keep these photos forever. ;; 首がはだかみたいですよ。それで、白？うすい黄色？写真は、一生のこるんです。
+> white | White | ⚪ | White. It matches the sand and the sky. ;; 白です。砂にも空にも合います。 => My wife said the same. Please don't tell her that I asked you, too. ;; 妻も、そう言いました。あなたがたにも聞いたことは、ないしょにしてください。
+> yellow | Yellow | 🟡 | Yellow. It is like the first light of morning. ;; 黄色です。朝いちばんの光みたい。 => She was born at that hour, you know. ...Okay. Okay. Yellow. ;; あの子は、ちょうどその時刻に生まれたんです。……よし。よし、黄色だ。
+N One more problem. We have to dance, she and I. At home, I danced with a chair. ;; 問題が、もうひとつ。娘とわたしで、おどるんです。家では、いすとおどってみました。
+K How was the chair? ;; いすは、どうでした？
+N Four legs, and it still danced better than me. ;; 足が4本もあるのに、わたしよりうまかった。
+K Just hold her hand. She will do the rest. Congratulations! ;; ただ手をにぎっててください。あとは娘さんが。おめでとう！
+! Thank you, friends.
+w wedding=結婚式, tie=ネクタイ, neck=首, pale=色のうすい, forever=ずっと
+
+# ---------------- 街: ザ・ベッツィ ----------------
+=== hotel1 @shotel %front #lobby hotel
+i オーシャンドライブの白いホテル、ザ・ベッツィ。ピアノの音がどこかから聞こえる。フロントの人は、読みかけの本に指をはさんで閉じ、やわらかい声で話しはじめた。
+N Welcome to The Betsy. You both look like a good first page. May I have your name? ;; ザ・ベッツィへようこそ。おふたりは、いい物語の最初のページみたい。お名前をいただけますか。
+K Hello. It is King, a room for two. ;; こんにちは。キングです、ふたり部屋で。
+N Mr. King. A balcony room, with walnut floors and your own bookshelf. Some guests never reach the beach. ;; キングさま。ベランダ付きのお部屋です。クルミの木の床と、お部屋だけの本棚がございます。浜辺までたどりつかない方も、いらっしゃるんですよ。
+K Can we see the ocean from the balcony? ;; ベランダから、海が見えますか。
+? You see our courtyard. The ocean rooms are full, I am sorry. But the real ocean is across the street, and it never closes. ;; 見えるのは中庭です。海側のお部屋は満室で、申しわけありません。でも本物の海は、通りのむかい。年中無休です。
+> fine | That is fine | 🌿 | The courtyard is fine. We will visit the ocean. ;; 中庭でだいじょうぶです。海には、会いに行きます。 => Lovely. She likes visitors in the morning. ;; すてき。海は、朝のお客さまが好きなんです。
+> later | Tell me later | 🌅 | If an ocean room opens, please tell us. ;; 海側の部屋が空いたら、教えてください。 => Of course. I will write it on my bookmark, so I see it every hour. ;; もちろんです。本のしおりに書いておきます。そうすれば、1時間ごとに目に入りますから。
+N There is also a resort fee for each day. It is on this page, so please read it with me. ;; それから、1日ごとにリゾート料金がかかります。このページにありますので、いっしょにご覧ください。
+K What does the resort fee include? ;; リゾート料金には、何がふくまれますか。
+N Two beach chairs, an umbrella, towels, and yoga on the roof. So please go and sit. You paid for the chairs! ;; 浜辺のいすが2つ、日がさ、タオル、それに屋上のヨガです。ですから、どうぞすわりに行って。いすの分は、もういただいてますから！
+K Then we will sit a lot. Thank you! ;; じゃあ、たくさんすわります。ありがとう！
+! Enjoy chapter one.
+r リゾート料金は、部屋の料金とは別。何がふくまれるかを、先に聞いておく。
+w courtyard=中庭, bookshelf=本棚, balcony=ベランダ, fee=料金, include=ふくむ
+
+=== hotel_iguana @shotel %housekeeper #room help
+i ベランダ付きの部屋。テラコッタ色のかべに、本棚の影。ノックの音がして、タオルを胸にかかえた係の人が入ってきた。と思ったら、ベランダの戸を見て、ぴたりと止まった。
+N Housekeeping! I have your clean tow... Do not open that door. ;; お部屋の係です！きれいなタオ……その戸を開けないで。
+K Why? What is out there? ;; どうして？外に何がいるんですか。
+N Your neighbor. Green, long tail, big claws, no manners. Look behind the plant. ;; おとなりさん。緑で、しっぽが長くて、つめが大きくて、お行儀が悪いの。鉢植えのうしろを見て。
+K Wow, an iguana! Is he dangerous? ;; わあ、イグアナ！あぶないですか。
+? He can bite, so we do not touch him. We only look. He came for something. Do you have fruit in here? ;; かむことがあるから、さわらない。見るだけ。何か目当てがあるのよ。お部屋に、果物はある？
+> mango | A mango | 🥭 | Yes, we have a mango on the desk. ;; はい、机にマンゴーがあります。 => That's it! He sees it through the glass. Hide it under this towel, quick! ;; それよ！ガラスごしに見えてるの。このタオルの下にかくして、早く！
+> none | Nothing | 🚫 | No fruit. Only cookies. ;; 果物はないです。クッキーだけ。 => Then he is here for the shade. Honestly, it's the best balcony. ;; じゃあ、日かげが目当てね。正直、ここがいちばんいいベランダだから。
+N On a very cold night, they get stiff and fall out of the trees. Then the sun comes, and they just walk away. ;; すごく寒い夜はね、体が固まって、木から落ちてくるの。それで日がのぼると、ふつうに歩いていくのよ。
+K That is me on Monday morning! ;; 月曜の朝のわたしです！
+N Ha! Me too, every day. I will call the man with the long gloves. You get extra towels for this. ;; はは！わたしは毎日。長い手ぶくろの人をよんでくるわね。おわびに、タオルを多めにどうぞ。
+K Thank you! Goodbye, green neighbor! ;; ありがとう！さよなら、緑のおとなりさん！
+! Keep it closed!
+r 野生の動物には、さわらない。戸を閉めて、ホテルの人をよぶ。
+w towel=タオル, tail=しっぽ, bite=かむ, shade=日かげ, glove=手ぶくろ
+
+=== hotel_poet @shotel %poet #library chat
+i ホテルの1階に、いつでも開いている図書室がある。丸めた紙が床に点々と落ちている。めがねの人が、ひじかけいすの上であぐらをかいて、天井をにらんでいた。
+N Do not move. I need one word, and you may have it. ;; 動かないで。ひとつ、言葉がほしいの。あなたが持ってるかもしれない。
+K Me? I am only looking for a book. ;; わたしが？本をさがしてるだけなんですが。
+N Three days in this armchair, and I have half a line. "The sea says..." Says what? Nobody knows! ;; このひじかけいすに3日いて、できたのは半行だけ。「海が言う……」。何て言うの？だれも知らない！
+K What do waves say in English? ;; 英語だと、波は何て言うんですか。
+? Crash. Splash. It sounds like an accident in a kitchen. What do they say in your language? ;; クラッシュ。スプラッシュ。台所の事故みたいでしょう。あなたの国の言葉では？
+> small | Small waves | 🫧 | Small waves say zazaan. ;; 小さい波は「ざざーん」と言います。 => Zazaan... It goes out, and it comes back. That is not a word. That is my whole poem. ;; ザザーン……行って、帰ってくる。言葉じゃないわ。もう、わたしの詩の全部よ。
+> big | Big waves | 🌊 | Big waves say zabun! ;; 大きい波は「ざぶん！」と言います。 => Zabun! That one has wet shoes. I love it. ;; ザブン！その波、くつまでぬれてるわね。大好き。
+N May I steal it? I will put your name at the bottom. Small, but there. ;; ぬすんでもいい？いちばん下に、あなたの名前を入れるから。小さくね。でも、ちゃんと。
+K Take it! We have many more in Japan. ;; どうぞ！日本には、もっとたくさんあります。
+N More? Sit down. Sit down right now. What does rain say? ;; もっと？すわって。今すぐすわって。雨は何て言うの？
+K Which rain? We have words for every kind! ;; どの雨ですか。種類ごとに言葉があるんです！
+! Oh no. Wonderful!
+w armchair=ひじかけいす, wave=波, language=言葉, poem=詩, steal=ぬすむ
+
+# ---------------- 寄り道: サウスビーチ ----------------
+=== x_deco @sharbour %decoguide #deco status ~m
+i オーシャンドライブの朝。パステル色のホテルがならぶ通りで、アールデコの建物を歩いて見る集まりが始まる。オレンジ色の旗の案内人は、ひとりずつの顔ではなく、まゆ毛を見ている。
+N Good morning, eyebrows! I mean, everybody. You will understand in a minute. ;; おはようございます、まゆ毛のみなさん！……じゃなくて、みなさん。すぐに分かりますから。
+K Good morning! Do you walk in the rain, too? ;; おはようございます！雨の日も歩くんですか。
+N Rain or shine, every morning. A wet building is only a shiny building. Put this in your ear, please. ;; 雨でも晴れでも、毎朝です。ぬれた建物は、ぴかぴかの建物というだけ。これを耳につけてください。
+K I can hear you. You sound very close! ;; 聞こえます。すごく近くにいるみたい！
+? Now look up. See the little ledges over the windows? We call them eyebrows. They keep the sun out. What is this hotel feeling? ;; さあ、見上げて。窓の上の、小さな出っぱり。わたしたちは「まゆ毛」とよびます。日ざしをよけるんです。このホテル、どんな気分に見えます？
+> sleepy | Sleepy | 😴 | Sleepy. It stayed up too late. ;; 眠そう。夜ふかししたんです。 => On this street? Always. The neon comes on, and nobody goes to bed. ;; この通りで？いつもですよ。ネオンがつくと、だれも寝ません。
+> surprised | Surprised | 😲 | Surprised! Somebody painted it pink. ;; びっくりしてる！だれかにピンクにぬられて。 => Yes! And now it cannot stop blushing. ;; そう！それからずっと、赤くなったままなんです。
+N Count with me. One, two, three parts, side by side. These architects never stopped at two. ;; いっしょに数えて。1、2、3つの部分が、横にならんでいます。当時の建築家は、2つじゃやめられなかった。
+K And round windows. It looks like a ship! ;; それに丸い窓。船みたいです！
+N You see it! A ship that parked on the beach and ordered breakfast. Follow my flag, sailors! ;; 分かりましたね！浜辺に乗りあげて、朝食をたのんだ船です。旗についてきて、船乗りのみなさん！
+K Yes, captain! We are right behind you. ;; はい、船長！すぐうしろにいます。
+! Eyebrows up, everyone!
+w eyebrows=まゆ毛, ledge=出っぱり, shiny=ぴかぴかの, round=丸い, sailor=船乗り
+
+=== x_tower @sharbour %lifeguard #tower status ~md
+i サウスビーチの、桃色の見張りの塔。日に焼けた見張りの人は、話しているあいだも、一度も海から目をはなさない。塔の上で、むらさき色の旗がゆれている。
+N Hi there. Before your toes get wet, look up. What color is my flag? ;; やあ。足の指をぬらす前に、上を見て。旗は何色？
+K It is purple. Is purple good? ;; むらさきです。むらさきは、いい色ですか。
+N It is a pretty color, and it is not good. It means something in the water can hurt you. ;; きれいな色。でも、よくはないの。水の中に、危ない生きものがいるという意味。
+K In the water? Like what? ;; 水の中に？どんな？
+? Today, jellyfish. The kind you can't see. So the sand is yours, and the water is theirs. What is your plan? ;; 今日はクラゲ。目に見えにくいのがね。だから、砂はあなたたちの、水はあっちのもの。どうする？
+> sand | On the sand | 🏖️ | We will stay on the sand and build something. ;; 砂の上で、何か作ります。 => Good. Build it up here, behind me. The water has no respect for castles. ;; いいね。ここの上、わたしのうしろで作って。水は、お城に遠慮しないから。
+> red | The red flag | 🚩 | What does a red flag mean? ;; 赤い旗は、どういう意味ですか。 => Big waves, or a strong pull. If it ever takes you, don't fight. Swim sideways. ;; 高い波か、強い流れ。もしつかまったら、逆らわない。横へ泳ぐ。
+N Look up, then look at the water, then look up again. I say it to everybody. I say it to my own mother. ;; 上を見て、水を見て、もう一度上を見る。だれにでも言うの。自分の母親にも言う。
+K Up, water, up. And if there is no flag? ;; 上、水、上。じゃあ、旗がなかったら？
+N No flag does not mean safe. Ask one of us. And if you get lost, find pink. I asked for a blue tower, by the way. ;; 旗がないのは、安全って意味じゃない。わたしたちに聞いて。迷ったら、桃色をさがして。ちなみに、わたしは青い塔を頼んだんだけどね。
+K Pink is better. We will always find you! ;; 桃色のほうがいいですよ。いつでも見つけられます！
+! Toes out! Thanks!
+r 海に入る前に、塔の旗を見る。むらさきは、危ない海の生きもの。旗がなくても、安全とはかぎらない。
+w toes=足の指, purple=むらさき, jellyfish=クラゲ, sideways=横へ, safe=安全な
+
+=== x_orb @sharbour %skater #orb chat
+i ホテルとホテルの間の細い道。見上げると、ふたつの建物のあいだに、大きな白い玉がはさまっている。その真下で、帽子の若い人が、あおむけに寝ころがっていた。
+N Dude, lie down. You can't really see it standing up. ;; なあ、寝ころびなよ。立ってたら、ほんとには見えないから。
+K On the ground? Okay. ...What is that thing? ;; 地面に？はい。……あれ、何ですか。
+N Everybody asks me that. So I give everybody a different answer. Yesterday, it was a dinosaur egg. ;; みんなに聞かれるんだ。だから、みんなにちがう答えを言ってる。きのうは、恐竜のたまごだった。
+K And what is it today? ;; じゃあ、今日は？
+? Today, you tell me. Somebody put a giant ball between two hotels. Why? ;; 今日は、そっちが言う番。だれかが、ホテルとホテルの間に、でっかい玉を置いた。なんで？
+> baby | A baby hotel | 🥚 | It is an egg. The two hotels are the parents. ;; たまごです。ふたつのホテルが親なんです。 => Whoa. So one day, baby hotel. That is, like, my new number one. ;; うわ。じゃあ、いつかホテルの赤ちゃんが。それ、なんか、新しい第1位だわ。
+> moon | The moon | 🌙 | The moon fell down, and the hotels caught it. ;; 月が落ちてきて、ホテルが受けとめたんです。 => They caught it! Dude. I grew up here, and you win. ;; 受けとめた！まじか。ここで育ったおれの負け。
+N Okay, the real answer. It joins the two buildings, and at night they put art on it, with light. ;; よし、本当の答え。ふたつの建物をつなげてるんだ。夜は、光で絵をうつすこともある。
+K The real answer is nice, too. ;; 本当の答えも、いいですね。
+N Yeah, but nobody lies down for the real answer. Hey, your back is super dirty. ;; まあね。でも、本当の答えのためには、だれも寝ころんでくれない。なあ、背中、超よごれてるよ。
+K Yours, too! It was worth it. ;; そっちもです！寝ころんでよかった。
+! Later, sky people!
+w ground=地面, giant=巨大な, egg=たまご, join=つなぐ, dirty=よごれた
+
+# ---------------- 寄り道: リトルハバナの通り ----------------
+=== x_domino @sbridge %dominoman #domino status ~md
+i ドミノの公園。カチカチ、パチン。10の台のまわりで、手をたたく音と笑い声がする。麦わら帽子の人が、札を手のひらでかくしながら、こちらをちらりと見た。
+N You are standing in my light, my friend. No, stay! That man just made a mistake. You are good luck. ;; 光をさえぎってるよ、友よ。いや、動くな！あの男が今、まちがえた。あんたは縁起がいい。
+K Sorry! Can we watch the game? ;; すみません！見ていてもいいですか。
+N Watching is free. But if you see my tiles, your face must be a wall. My cousin smiled once. We do not invite him now. ;; 見るのはただだ。だが、わしの札が見えても、顔はかべにしておけ。いとこが一度、にやっとしてな。もう、よばない。
+K I am a wall. Can visitors play, too? ;; わたしは、かべです。旅の人も遊べますか。
+? On Fridays. Bring your ID. The other days are for us, over fifty-five, from this city. How old is your small friend? ;; 金曜日にな。身分証を持っておいで。ほかの日は、この町に住む、55歳より上のわしらの日だ。その小さな友だちは、いくつだ？
+> three | Three years old | 🧒 | She is only three years old. ;; まだ3歳です。 => Three! Then I will keep a chair for her. It will be a little dusty. ;; 3歳か！じゃあ、いすをひとつ、とっておくよ。少しほこりをかぶるだろうがな。
+> robot | A robot | 🤖 | She is a robot. She counts very fast. ;; ロボットです。数えるのが、とても速いんです。 => My wife counts fast, too. That is why nobody plays with my wife. ;; うちの妻も数えるのが速い。だから、だれも妻とは遊ばん。
+N You hear that sound? Clack, clack. My grandfather made that sound every evening, on another island. ;; あの音が聞こえるか。カチ、カチ。祖父が毎晩、あの音をさせていた。べつの島でな。
+K Then he is still at the table. ;; じゃあ、おじいさんは、まだこの台にいますね。
+N ...You said you were a wall. Now I cannot see my tiles. ;; ……かべだと言ったじゃないか。札が見えなくなった。
+K I am sorry. I am a wall again. Good luck! ;; ごめんなさい。また、かべになります。がんばって！
+! Friday, friend. Friday!
+r 金曜日は、身分証を持って行けば、だれでも遊べる。ほかの日は、見るだけ。
+w tile=札, cousin=いとこ, wall=かべ, island=島, luck=運
+
+=== x_azucar @sbridge %icecreamgirl #azucar order
+i かべいっぱいに明るい絵のある、アイスクリームの店アスカル。店の人は、味見のスプーンを、花束みたいににぎっている。
+N House rule! Nobody says "vanilla" before they taste three spoons. ;; うちの決まり！スプーン3本、味見するまで、「バニラ」って言っちゃだめ。
+K Ha ha, okay! What is your favorite? ;; はは、はい！いちばん好きなのは？
+N That is like asking which cousin I love. ...Fine. Abuela Maria. Guava, cream cheese, and cookies. ;; どのいとこが好きって聞くようなもの。……いいわ。アブエラ・マリア。グアバに、クリームチーズに、クッキー。
+K Abuela means grandmother, right? Is Maria yours? ;; アブエラって、おばあちゃんですよね。マリアは、あなたの？
+? Maria is the cookie! But everybody tastes it and tells me about their own abuela. What did yours give you? ;; マリアはクッキーの名前！でも、みんなこれを食べると、自分のおばあちゃんの話をするの。あなたのは、何をくれた？
+> rice | Rice balls | 🍙 | She gave me warm rice balls with salt. ;; あたたかい塩おにぎりをくれました。 => Rice, salt, and love. I can make that cold. Give me a week. ;; お米と塩と愛ね。冷たくしてみせるわ。1週間ちょうだい。
+> candy | Candy | 🍬 | She gave me candy, when my mother was not looking. ;; 母が見ていないときに、あめをくれました。 => They all do that! I think they have meetings. ;; みんなそう！おばあちゃんって、集まって相談してるんだと思う。
+N Good. You talked, so you get the big scoop. One cone each? ;; よし。話してくれたから、大きくすくってあげる。コーンはひとりひとつ？
+K One big one, with two spoons, please. ;; 大きいのをひとつ、スプーン2本でお願いします。
+N Go around it, not down! This heat eats faster than you do. Ay, look at your elbow! ;; 下へじゃなくて、まわりを回って！この暑さは、あなたより食べるのが速いんだから。あらら、ひじを見て！
+K Oh no! My elbow is eating, too! ;; うわ！ひじまで食べてる！
+! Lick faster! Bye!
+w scoop=ひとすくい, spoon=スプーン, taste=味見する, heat=暑さ, lick=なめる
+
+=== x_salsa @sbridge %dancehost #stage chat ~en
+i 1935年からの音楽の店、ボール・アンド・チェーン。中庭に、パイナップルの形の舞台。サルサの音の中、案内の人が、こちらのくつ先を指さした。
+N You two! Your feet are moving. I can see them from here. Come, come! ;; そこのおふたり！足が動いてるよ。ここから見える。おいで、おいで！
+K No, no! I cannot dance salsa. ;; いえいえ！サルサはおどれません。
+N Perfect. People who can dance never listen. Give me only your feet. Leave the rest at the door. ;; 完ぺきだ。おどれる人は、話を聞かないからね。足だけ貸して。のこりは入口に置いておいで。
+K Only my feet. Okay. Left first? ;; 足だけですね。はい。左から？
+? Left, step, together, and wait. That wait is the secret! One, two, three, nothing. What do you do in the nothing? ;; 左、ふんで、そろえて、待つ。この「待つ」がひみつ！1、2、3、何もなし。その「何もなし」で、何をする？
+> breathe | Breathe | 😮‍💨 | I breathe. I really need it! ;; 息をします。ほんとに必要なんです！ => Good! Half of this floor forgot to breathe an hour ago. ;; いいね！このフロアの半分は、1時間前から息を忘れてる。
+> smile | Smile | 😊 | I smile at the drummer. ;; 太鼓の人に、にっこりします。 => Careful! If you smile at him, he plays faster. ;; 気をつけて！笑いかけると、あの人、もっと速くなるよ。
+N There it is! Look, you are dancing, and even the pineapple is happy. ;; できた！ほら、おどってる。パイナップルまでよろこんでる。
+K Why is the stage a pineapple? ;; どうして、舞台がパイナップルなんですか。
+N Why are other stages not pineapples? Nobody asks them. Step, step, do not think! ;; どうしてほかの舞台は、パイナップルじゃないんだろう？だれも聞かないけどね。ふんで、ふんで、考えない！
+K One, two, three, nothing. I love the nothing! ;; 1、2、3、何もなし。「何もなし」が大好きです！
+! Dale! Keep going!
+w pineapple=パイナップル, together=いっしょに, breathe=息をする, drummer=太鼓の人, nothing=何もないこと
+
+# ---------------- 寄り道: 海と壁と湿地 ----------------
+=== x_wynwood @sbondi %sprayer #wynwood help ~md
+i 壁の絵の町、ウィンウッド・ウォールズ。入場券には、スプレーで絵をかく体験がついている。係の人の指は、7色くらいにそまっている。
+N Gloves on? Good. Now shake the can until your arm hates you. ;; 手ぶくろ、した？よし。うでがいやになるまで、かんをふって。
+K It sounds like a little bell! ;; 小さなベルみたいな音がします！
+N That is a tiny ball. It mixes the paint. Okay, go! ...Too close! Your line is crying. ;; 小さな玉が入ってるの。絵の具をまぜてる。はい、どうぞ！……近すぎ！線が泣いてる。
+K Oh no, it is running down the board! ;; うわ、板をたれていきます！
+? Everybody's first line cries. Step back, one arm away. Now, do we keep the tears, or cover them? ;; みんな、最初の線は泣くの。うで1本分、下がって。さて、なみだは残す？かくす？
+> keep | Keep them | 🌧️ | Keep them. They look like rain. ;; 残します。雨みたいだから。 => Smart. My best wall started with a mistake. I still don't tell people which one. ;; いいね。わたしのいちばんの壁も、失敗から始まったの。どれかは、今でもないしょ。
+> cover | Cover them | ☀️ | Cover them, please. I want to make a sun. ;; かくします。太陽をかきたいです。 => A sun! Then move your whole arm, not your wrist. Round, round, don't stop! ;; 太陽！じゃあ、手首じゃなくて、うで全体で。ぐるぐる、止まらないで！
+N Nice! Take your picture today. Walls here do not stay the same. Somebody paints a new one on top. ;; いいね！写真は今日のうちに。ここの壁は、ずっと同じじゃない。上から、だれかが新しい絵をかくの。
+K Doesn't that make you sad? ;; 悲しくないですか。
+N The first time, I cried like your line. Now I say thank you to the wall, and I shake the next can. ;; 最初は、あなたの線みたいに泣いた。今は、壁にありがとうって言って、次のかんをふる。
+K Then thank you, board. And thank you! ;; じゃあ、ありがとう、板。それから、あなたも！
+! Shake it! Bye!
+w shake=ふる, tears=なみだ, cover=かくす, wrist=手首, mistake=失敗
+
+=== x_bay @sbondi %captain #bay chat ~d
+i 湾をめぐる船。ビルの町が、水の上に立っているように見える。船の人は、ひとつの話を、英語とスペイン語で2回する。だから船の上では、笑い声も2回おきる。
+N Welcome aboard! I tell every joke two times, in two languages. So half of you laugh first, and half of you laugh later. ;; ご乗船ありがとう！冗談は全部、ふたつの言葉で2回言います。だから、半分の人が先に笑って、半分の人があとで笑う。
+K Which joke is better? ;; どっちの冗談が、おもしろいんですか。
+N The Spanish one. But my wife wrote the English one, and she sells the tickets. So laugh at both. ;; スペイン語のほう。でも英語のは妻が書いたんです。切符売り場にいるので、両方笑ってください。
+K Then I will laugh for both of you! ;; じゃあ、おふたりの分、笑います！
+? Good man. Now, on your left, that big white house. It has more bathrooms than my street. What would you put in it? ;; いい人だ。さて、左の、あの大きな白い家。うちの通り全部より、おふろが多い。あなたなら、何を入れます？
+> slide | A slide | 🛝 | A slide, from the bed to the water! ;; すべり台！ベッドから水まで！ => I told my wife the same thing. She said, "First, fix the sink." ;; わたしも妻に、同じことを言いましたよ。「まず流しを直して」ですって。
+> nothing | Nothing | 🔑 | Nothing! I lose my keys in a small house, too. ;; 何も！小さい家でも、鍵をなくすので。 => Ha! Your keys, your shoes, and one or two cousins. ;; はは！鍵と、くつと、いとこもひとりかふたり。
+N Upstairs, sit under the roof. This sun looks friendly. That is how it wins. ;; 上の階では、屋根の下にすわって。この太陽、感じがよさそうでしょう。そうやって勝つんですよ。
+K Too late. My nose has a sunburn. ;; もうおそいです。鼻が日焼けしました。
+N Then you match the little tugboat over there. Red nose, hard worker! ;; じゃあ、あそこの小さな引き船とおそろいだ。鼻が赤くて、働き者！
+K Ha ha! And now, the Spanish one, please! ;; はは！じゃあ次は、スペイン語でお願いします！
+! Gracias! Thank you!
+w aboard=船に乗って, joke=冗談, slide=すべり台, sunburn=日焼け, tugboat=引き船
+
+=== x_gator @sbondi %gatorguide #marsh status ~md
+i エバーグレーズの湿地、シャーク・バレー。見わたすかぎりの草と、空と、浅い水。案内つきのトラムが、道のとちゅうで止まった。案内の人は、声をひそめて話す。
+N Quiet now. Look by the water. What do you see? ;; 静かに。水ぎわを見て。何が見えます？
+K Nothing. Only a log in the mud. ;; 何も。どろの中に、丸太だけ。
+N Look at the log again. That end is a snout. ;; その丸太を、もう一度見て。そっちのはしは、鼻先ですよ。
+K It has eyes! It is looking at me! ;; 目がある！こっちを見てる！
+? He has not moved since breakfast. He's not lazy, he's warming up. Do you want your photo from the tram, or from the path with me? ;; 朝ごはんから動いてません。なまけてるんじゃなくて、体をあたためてるんです。写真はトラムから？わたしと道の上から？
+> tram | From the tram | 🚋 | From the tram, please. I like my legs. ;; トラムからお願いします。足が大事なので。 => Good. I like them on you, too. ;; けっこう。わたしも、足はついてるほうがいいと思います。
+> path | From the path | 🥾 | From the path, behind you! ;; 道の上から、あなたのうしろで！ => Fine. If I stop, you stop. We stay fifteen feet back. That is one long truck. ;; いいですよ。わたしが止まったら、止まる。15フィートはなれます。長いトラック1台分です。
+N People call this a swamp. It's a river, a very wide one. It moves so slowly that you can't see it. ;; みんな、ここを沼とよびます。でも川なんです。すごく広い川。ゆっくりすぎて、動いているのが見えない。
+K What a patient river! Is he patient, too? ;; なんて気の長い川！あのワニも、気が長いですか。
+N Very. So we never feed him. If he gets lunch from people, he starts to look for people. ;; とても。だから、えさはぜったいにやらない。人から昼ごはんをもらうと、人をさがすようになるので。
+K No lunch today, Mr. Log. Goodbye! ;; 今日はお昼なしだよ、丸太さん。さよなら！
+! He heard you.
+r ワニには近づかない。えさは、ぜったいにやらない。案内の人が止まったら、いっしょに止まる。
+w log=丸太, mud=どろ, swamp=沼, wide=広い, feed=えさをやる
+
+=== x_rain @sbondi %canelady #awning chat
+i 空が急に暗くなって、大つぶの雨。あわてて店のひさしの下へ走りこむと、つえをついた年配の人が先にいた。傘を持っているのに、開いていない。
+N Do not run, child. A thunderstorm is faster than you. Stand here with me. ;; 走らないの。雷雨のほうが速いんだから。ここにいっしょに立っていなさい。
+K Thank you! It was dry one minute ago! ;; ありがとう！1分前は、ふってなかったのに！
+N And it will be dry in ten. This sky cries like a baby. Very loud, and then it forgets why. ;; 10分たてば、やみますよ。ここの空は、赤ちゃんみたいに泣くの。すごい声で泣いて、それから、なぜ泣いたか忘れてしまう。
+K But you have an umbrella. Why don't you open it? ;; でも、傘をお持ちですね。どうして開かないんですか。
+? It was my husband's. He never opened it, not once. He said, "Wait with me." Shall we count, or shall we talk? ;; 夫のだったの。あの人は一度も開かなかった。「いっしょに待とう」って言うのよ。数を数える？それとも、お話しする？
+> count | Count | 🔢 | Let's count. One, two, three... ;; 数えましょう。1、2、3…… => Slower! He counted very slowly. I think he did it on purpose. ;; もっとゆっくり！あの人は、とてもゆっくり数えたの。わざとだと思うわ。
+> talk | Talk | 💬 | Let's talk. What was he like? ;; お話ししましょう。どんな方でした？ => A terrible dancer and a beautiful liar. He said this rain was for me. ;; おどりはへたで、うそが上手。この雨は、わたしのためだって言ったの。
+N You see? Everybody runs past everybody, all day. Then it rains, and they finally say hello. ;; ほらね。みんな一日じゅう、すれちがって走っていく。それが、雨がふると、やっとあいさつするの。
+K You are right. Hello! I am King, and this is Lulu. ;; ほんとうですね。こんにちは！キングです。こちらはルル。
+N Hello, King. Hello, Lulu. ...Ah, it stopped. That was a short one. What a pity. ;; こんにちは、キング。こんにちは、ルル。……あら、やんだ。短かったわね。残念。
+K We will wait with you next time, too. ;; 次も、いっしょに待ちますね。
+! Mind the puddles.
+w umbrella=傘, husband=夫, count=数える, liar=うそつき, puddle=水たまり
+
+=== x_mover @sbondi %lawyer #mover transit
+i 中心街の高い所を走る、小さな自動の電車、メトロムーバー。改札をさがしてうろうろしていると、きちんとした背広の人が、紙の束で顔をあおぎながら笑った。
+N Are you looking for the ticket machine? Everybody does. There isn't one. ;; 切符の機械をさがしてます？みんなさがすんです。ないんですよ。
+K Really? Then how do we pay? ;; ほんとに？じゃあ、どうやって払うんですか。
+N You don't. It is free. I am a lawyer, and I read all the small words. There is no trick. ;; 払いません。無料です。わたしは弁護士で、小さい字も全部読みましたが、裏はありません。
+K That is wonderful! Where does it go? ;; すばらしい！どこへ行くんですか。
+? Around. That is why I love it. I have a big speech today, so I'm going around again. Sit in front, or with me? ;; ぐるっと回るんです。そこが好きでね。今日は大事な話をするので、もう1周します。いちばん前にすわります？それとも、わたしと？
+> front | In front | 🪟 | In front! I want to see the tall buildings. ;; いちばん前に！高いビルが見たいです。 => Take my seat. The building with my speech is that one. Please wave at it for me. ;; わたしの席をどうぞ。話をするのは、あのビルです。わたしのかわりに、手をふってください。
+> with | With you | 🤝 | We will sit with you. You look nervous. ;; いっしょにすわります。緊張してるみたいだから。 => Me? No. Yes. Look at my papers. That is sweat. ;; わたしが？いいえ。はい。この紙を見て。これ、汗です。
+N Tell me honestly. "Ladies and gentlemen, I am completely calm." How was that? ;; 正直に言ってください。「みなさま、わたしは完全に落ち着いております」。どうでした？
+K Say it again, but slower. And breathe. ;; もう一度、もっとゆっくり。それと、息をして。
+N Ladies and gentlemen... Oh. That is much better. And this is my stop! It was also my stop two circles ago. ;; みなさま……ああ。ずっといい。それに、ここがわたしの駅だ！2周前も、ここでしたけどね。
+K Go, go! You are ready now! ;; 行って、行って！もうだいじょうぶ！
+! I am! Goodbye!
+w lawyer=弁護士, trick=裏・しかけ, speech=人前での話, calm=落ち着いた, nervous=緊張した
+
+# ---------------- 出発 ----------------
+=== dep_checkin1 @scheck %checkin #checkin seat
+i マイアミ空港の2階、チェックイン。はかりにかばんを置くと、係の人が片方のまゆを上げて、かばんのおなかを、ぽんぽんとたたいた。
+N Next in line, please. Where are we sending you today? ;; 次の方どうぞ。今日はどちらへお送りしましょう。
+K To Dallas, please. Two people and one bag. ;; ダラスへお願いします。2人と、かばんがひとつです。
+N Dallas, a nice short flight. Let me see. ...Hm. Your bag gained weight in Miami. ;; ダラス、短くていい便です。どれどれ。……ふむ。このかばん、マイアミで太りましたね。
+K It ate too many pastelitos. ;; パステリートを食べすぎたんです。
+? It happens to all of us. It is a little too heavy, though. Move some things, or check a second bag? ;; だれにでもあることです。でも、少しだけ重すぎますね。中身を移しますか。それとも、もうひとつ預けます？
+> move | Move things | 📚 | We will move the books. One minute, please. ;; 本を移します。1分ください。 => Take your time. I have seen shoes, a lamp, and a whole cake on this floor. ;; ごゆっくり。この床では、くつも、ランプも、丸ごとのケーキも見ましたから。
+> second | A second bag | 🧳 | Can we check this small one, too? ;; この小さいのも預けられますか。 => Sure. Each one gets its own tag. Then nobody is lonely down there. ;; もちろん。ひとつずつ札をつけますね。これで、下でもさびしくない。
+N Now it is perfect. I have two seats together, over the wing. Is that okay? ;; これでぴったり。翼の上に、ならびの席が2つあります。よろしいですか。
+K Yes, together, please. Can we see the beach? ;; はい、ならびでお願いします。ビーチは見えますか。
+N For one minute, if the clouds are kind. So do not look at your phone. ;; 雲がやさしければ、1分だけ。ですから、スマホは見ないこと。
+K We won't. We will wave at you! ;; 見ません。あなたに手をふります！
+! I'll wave back.
+w weight=重さ, wing=翼, together=ならんで, lonely=さびしい, wave=手をふる
+
+=== dep_exit1 @sexit %security #security status
+i 保安検査。きれいにリボンをかけたおみやげの箱が、機械の中から出てこない。手ぶくろの係の人が、箱をそっと持ち上げて、申しわけなさそうな顔をした。
+N Laptop out, bottles empty, thank you. And... who wrapped this? ;; パソコンは出して、水のびんは空、ありがとうございます。それで……これを包んだのは、どなた？
+K I did. It is a present. ;; わたしです。おくり物です。
+N It is beautiful. I'm sorry. I have to look inside. ;; きれいですね。ごめんなさい。中を見なければならないんです。
+K Oh no. The ribbon took me an hour! ;; ああ。リボンに1時間かかったのに！
+? I have light hands. Shall I open it, or do you want to do it? ;; 手先は器用なほうです。わたしが開けましょうか。それとも、ご自分で？
+> you | You, please | 🫱 | You do it, please. I cannot look. ;; お願いします。わたしは見られません。 => Close your eyes. ...One piece of tape. The paper did not even notice. ;; 目を閉じて。……テープを1枚。紙は、気づいてもいませんよ。
+> me | Me | ✋ | I will do it myself, very slowly. ;; 自分でやります。とてもゆっくり。 => Go ahead. The whole line is holding its breath for you. ;; どうぞ。列のみなさんが、息を止めて見守っています。
+N Coffee cups! Tiny ones. Somebody is lucky. Next time, wrap it after you land. ;; コーヒーカップ！小さいのね。もらう人は幸せです。次は、着いてから包んでくださいね。
+K That is a good tip. Can we close it again? ;; いいことを聞きました。もう一度、閉められますか。
+N Give me that ribbon. Over, under, and a good knot. I sold flowers before this job. ;; そのリボンを貸して。上、下、それでしっかり結ぶ。この仕事の前は、花を売っていたんです。
+K Wow! Yours is better than mine. ;; わあ！わたしのより上手です。
+! Safe flight! Next!
+r おくり物は、着いてから包む。保安検査で、開けて見ることがある。
+w wrap=包む, present=おくり物, ribbon=リボン, knot=結び目, tape=テープ
+
+=== x_apt_queue @sexit %announcer #security status
+i 保安検査の入口。列の係の人が、にぎったこぶしをマイクにして、ならぶ人たちを、スポーツの試合のように実況している。
+N Ladies and gentlemen, the family with four suitcases takes the lead! ...Oh, hello. Need some help? ;; みなさま、スーツケース4つの家族が、首位に立ちました！……おっと、こんにちは。お困りですか。
+K Hello! Are you on the radio? ;; こんにちは！ラジオの人ですか。
+N I was, for a long time. The morning traffic show. Now this is my traffic. Do you have your boarding pass? ;; 長いことやってました。朝の交通情報をね。今は、ここがわたしの道路です。搭乗券はありますか。
+K Yes, here it is. Is this the right line? ;; はい、ここに。この列でいいですか。
+? It is. But the next checkpoint is moving faster. It's a little walk. What is your move? ;; 合ってます。でも、となりの検査場のほうが、早く進んでますよ。少し歩きますが。さあ、どうする？
+> stay | Stay here | 🪑 | We will stay here. We like your show. ;; ここにならびます。あなたの番組が好きなので。 => My first fans! This one goes out to you. "Please Take Out Your Laptop." ;; 初めてのファンだ！この曲をおふたりにささげます。「パソコンをお出しください」。
+> walk | Walk over | 🚶 | We will walk to the next one. Thank you. ;; となりまで歩きます。ありがとう。 => And they are off! Good shoes, strong legs. I believe in these two! ;; さあ、飛び出した！いいくつ、強い足。このふたりに期待しましょう！
+N Your phone can tell you about the wait, too. But a phone will never cheer for you. ;; 待ち時間は、スマホでも分かります。でも、スマホは応援してくれませんからね。
+K Can you cheer for us now? ;; 今、応援してもらえますか。
+N And here they come, folks! Nothing in their hands, nothing in their pockets! What style! ;; さあ来ました、みなさん！手には何もなし、ポケットにも何もなし！なんというスタイル！
+K Ha ha! We feel like winners! ;; はは！勝った気分です！
+! What a finish!
+w suitcase=スーツケース, traffic=交通, checkpoint=検査場, cheer=応援する, winner=勝った人
+
+=== x_dep_colada @strs %aircafe #aircafe order
+i 搭乗口の近くに、カフェ・ベルサイユ。町のあの窓口と同じ名前だ。店員は、眠そうな旅行者たちを見まわして、小さなカップを積み上げている。
+N Hi there. One last coffee before your flight? ;; こんにちは。飛行機の前に、最後のコーヒーはいかが？
+K Yes! One colada, please. And five little cups. ;; はい！コラーダをひとつ。それと、小さなカップを5つ。
+N Oh! Somebody in this town taught you well. Who are the other cups for? ;; まあ！この町のだれかが、ちゃんと教えたのね。ほかのカップは、だれの分？
+K I don't know yet. Who looks sleepy? ;; まだ分かりません。眠そうなのは、だれですか。
+? Ha! Let's see. There is a lady with twin babies, and a man who is talking to his suitcase. ;; はは！どれどれ。ふたごの赤ちゃんを連れた人と、スーツケースに話しかけてる男の人がいるわ。
+> lady | The lady | 👶 | The lady first. She has no free hands! ;; まず、赤ちゃんの人に。両手がふさがってます！ => You hold the cup, and I will hold a baby. I raised five of them. ;; あなたがカップを持って、わたしが赤ちゃんを持つわ。5人育てたもの。
+> man | The man | 🧍 | The man. He needs a new friend. ;; 男の人に。新しい友だちがいりそうです。 => Good. Ask him about the suitcase. It has heard everything. ;; いいわね。スーツケースのことを聞いてあげて。もう全部聞かされてるから。
+N And take this pastelito. It came out crooked. I can't sell it. I can only give it to friends. ;; それと、このパステリートも。曲がって焼けちゃったの。売れないから、友だちにあげるしかないわ。
+K It looks perfect to me. It is still warm! ;; わたしには、完ぺきに見えます。まだあたたかい！
+N People come here for the beach. Then they go home and dream about this coffee. ;; みんな、ビーチが目当てで来るの。それなのに、帰ってから夢に見るのは、このコーヒーなのよ。
+K I will dream about both. Thank you! ;; わたしは両方、夢に見ます。ありがとう！
+! Dale! Go share!
+w twin=ふたごの, sleepy=眠い, crooked=曲がった, dream=夢に見る, last=最後の
+
+=== dep_gate1 @sgate %mailman #shells plan
+i 搭乗口へ続く、長い長い廊下。暗い色の床に、青銅の貝がらや海の生きものが、ちらちら光っている。帽子の人が、下を向いたまま、指を折って歩いてきた。
+N Forty-one, forty-two... Stop! Please. You are standing on forty-three. ;; 41、42……止まって！お願いだ。あんたの足の下が、43番なんだ。
+K Oh, sorry! Are you counting the shells? ;; あ、すみません！貝を数えてるんですか。
+N From the first door. My flight is late, my wife is asleep, and a man needs a job. ;; 最初のドアからね。飛行機は遅れてるし、妻は寝てるし、男には仕事がいるんだよ。
+K This hallway is very long. That is a big job! ;; この廊下、すごく長いですよ。大仕事ですね！
+? I was a mailman. I never missed a house. Now, my glasses are with my wife. Is this one a scallop, or a star? ;; 郵便配達をしていてね。1軒もとばしたことがない。ところが、めがねは妻の所だ。これはホタテ？それとも星？
+> scallop | A scallop | 🐚 | It is a scallop. I see the lines. ;; ホタテです。すじが見えます。 => A scallop! Good eyes. It looks like the fan my wife is sleeping under. ;; ホタテか！いい目だ。妻が顔にのせて寝ている、おうぎにそっくりだな。
+> star | A star | ⭐ | It is a star, with five arms. ;; 星です。うでが5本あります。 => Five arms! Then it's one animal, but five handshakes. ;; うでが5本！1ぴきなのに、握手は5回だな。
+N Oh no. I forgot my number. Was it forty-three, or fifty-three? ;; しまった。番号を忘れた。43だったか、53だったか。
+K Forty-three! I was standing on it. ;; 43です！わたしが、ふんでましたから。
+N You are hired! Wait. Did they just say Dallas? Is that your flight? Go! But not on the shells! ;; 採用だ！待てよ。今、ダラスと言ったか？あんたたちの便だろう。行きなさい！ただし、貝はふまずに！
+K We will jump over them! Good luck! ;; とびこえて行きます！がんばって！
+! Forty-four! Forty-five!
+w shell=貝がら, scallop=ホタテ貝, mailman=郵便配達の人, hallway=廊下, hire=やとう
+
+# ---------------- また来たとき ----------------
+=== rv_cafe_family @scafe ^cafe1 | 窓口の人に「あなたの家族が来てたわよ」と言われた
+i またベルサイユの窓口へ。ならんでもいないのに、窓の中から大きな手がのびて、こちらをよんだ。
+N You! Your family was here. They asked about you. ;; あなた！家族が来てたわよ。あなたのこと、聞いてた。
+K My family? They are in Japan! ;; 家族が？日本にいるはずですけど！
+N No, no. Your window family. The hat man, the nurse, the boy with the pink truck. ;; ちがうわよ。窓口の家族。帽子の人に、看護師さんに、ピンクのトラックの子。
+K Oh, the five little cups! What did they say? ;; ああ、小さなカップの5人！何て言ってました？
+N They said, "Where is the one who pours too much?" ;; 「あの、注ぎすぎる人はどこ？」って。
+K I pour with love! ;; 愛をこめて注いでるんです！
+~ keep | 愛をこめていると言う
+~ again | wow | もうひとつ頼んで、また配ると言う | One more colada, please. I will pour for everybody! ;; コラーダをもうひとつ。みんなに注ぎます！ => That's my boy! Five cups, and a towel, just in case. ;; それでこそ！カップ5つと、念のため、ふきんもね。
+@lulu King, last time you poured it on your shoe. ;; キング、このまえは、くつに注いでたよ。
+K My shoe was tired, Lulu. ;; くつも、つかれてたんだよ、ルル。
+N Ha! Put your elbows down. In this window, two times is a cousin. Three times, you wash cups. ;; はは！ひじをついて、ゆっくりして。この窓口じゃ、2回来たら、いとこ。3回来たら、カップ洗いよ。
+K See you tomorrow, then! ;; じゃあ、またあした！
+! Bring a sponge!
+
+=== rv_cafe_five @scafe ^cafe_leaving | 帰る帰ると言う人が、今日はいなかった
+i 窓口の横の細い台。今日は、あの年配の人がいない。……と思ったら、車の鍵を鳴らしながら、通りのほうから急いでもどってきた。
+N Don't look at me. I am not here. I went home already. ;; 見ないでくれ。わしは、ここにいない。もう帰ったんだ。
+K You left? Really? ;; 帰ったんですか。ほんとに？
+N I left, I sat in my car, and then I remembered the end of the story. ;; 帰って、車に乗った。そしたら、話の終わりを思い出したんだ。
+K The end of which story? ;; どの話の終わりですか。
+N The truck! My son went to paint it red again. The painter's daughter was at the desk. Now he likes pink. ;; トラックだよ！息子は、赤にぬりなおしに行った。すると受付に、ぬり屋の娘さんがいた。今じゃ、ピンクが好きだとさ。
+K Pink is the color of love! ;; ピンクは、恋の色ですね！
+@lulu Grandpa, what number is this goodbye? ;; おじいちゃん、このさようならは、何回目？
+K Is it number six? ;; 6回目ですか。
+~ keep | 6回目かと聞く
+~ walk | step | 車までいっしょに歩くと言う | We will walk you to your car this time. ;; 今度は、車まで送りますよ。 => Then I need a long street. Come, I parked far away. ;; それなら、長い道がいるな。おいで、遠くにとめてあるんだ。
+N Six! A new record. My wife will not believe it. You must come and tell her. ;; 6回目！新記録だ。妻は信じまい。いっしょに来て、話してくれ。
+K We will be your witnesses! ;; わたしたちが証人になります！
+! Okay. I'm leaving!
+
+=== rv_shop_pocket @sshop ^shop1 | シャツの主人が、最後のポケットの中身をたずねた
+i またシャツの店へ。主人は、巻き尺でお茶のカップの高さをはかっていた。こちらに気づくと、すぐに胸のポケットを見た。
+N The last pocket. Show me. What is in it now? ;; 最後のポケット。見せて。今、何が入ってる？
+K A bus card, and one small shell. ;; バスのカードと、小さな貝がらがひとつ。
+N A shell! See? A pocket knows what it wants. Mine has a button. I don't know from where. ;; 貝か！な？ポケットは、自分のほしい物を知ってる。おれのには、ボタンがひとつ。どこのか分からん。
+K Maybe from your father's shirt? ;; お父さんのシャツのかも？
+N ...The third one from the top. He lost it at my wedding. How did you do that? ;; ……上から3番目のだ。おれの結婚式で、なくしたやつ。どうして分かった？
+K Fathers lose buttons when they are happy. ;; お父さんは、うれしいとボタンをなくすんです。
+@lulu King, you got ice cream on your collar. ;; キング、えりにアイスがついてるよ。
+K Oh no. Don't look, please! ;; うわ。見ないでください！
+~ keep | 見ないでと言う
+~ happy | wow | 「うれしいしるしです」と言う | It is not dirt. It is a happy stain! ;; よごれじゃないです。うれしいしみです！ => Ha! My father had many of those. Give it here, I know how to wash them. ;; はは！父にも、たくさんあった。貸しな。落とし方なら知ってる。
+N I measure people all day. Some grow taller here. You grew a shell and an ice cream. ;; 一日じゅう、人をはかってる。ここで背がのびる人もいるが、あんたは、貝とアイスがふえたな。
+K That is a good size for me! ;; わたしには、ちょうどいいサイズです！
+! Never tuck it!
+
+=== rv_shop_photo @sshop ^shop_father | あのお父さんが、結婚式の写真を持ってきた
+i またシャツの店へ。鏡の前に、あのお父さんがいた。もうネクタイはしていない。首のまわりが、すっかり日に焼けている。
+N My honest faces! I came to say thank you to the shirt. And here you are! ;; 正直な顔のおふたり！シャツにお礼を言いに来たんです。そうしたら、おふたりまで！
+K How was the wedding? Did you dance? ;; 結婚式はどうでした？おどりました？
+N I stepped on her dress. One time. Okay, four times. ;; ドレスをふみました。1回。……はい、4回。
+K And what did she do? ;; 娘さんは、どうしました？
+N She laughed so hard that her dimples came out. The same dimples as when she was five. Look, here. ;; 大笑いして、えくぼが出たんです。5歳のころと、同じえくぼが。ほら、これ。
+K What a beautiful photo! You are crying. ;; すてきな写真！泣いてますね。
+N That is not crying. The wind was strong. Everybody will tell you. ;; 泣いてません。風が強かったんです。みんなに聞いてください。
+K I see no wind in this photo. ;; この写真に、風は見えませんけど。
+~ keep | 風は見えないと言う
+~ wind | wow | だまって、味方になる | Yes. I remember. It was a very strong wind. ;; はい。おぼえてます。すごく強い風でした。 => Thank you, my friend. You felt it, too. ;; ありがとう、友よ。あなたも、感じたんですね。
+@lulu Even the chair wants to dance with you now! ;; もう、いすのほうが、おどりたがるよ！
+K Lulu is right. You are a dancer. ;; ルルの言うとおり。もうダンサーですね。
+N Ha! I bought two more shirts. She has a sister. ;; はは！シャツを、もう2枚買いました。あの子には、妹がいるので。
+K Then we will see you at the next one! ;; じゃあ、次の結婚式で会いましょう！
+! Bring dry eyes!
+
+=== rv_hotel_bookmark @shotel ^hotel1 | フロントの人が、本のしおりに書いたこと
+i ロビーにもどると、フロントの人の本は、もう半分より先まで進んでいた。しおりのはしに、小さな字で「King」と書いてある。
+N Mr. King. How is chapter two? ;; キングさま。第2章は、いかがですか。
+K Good. We sat in both chairs, all morning. ;; いいですよ。朝からずっと、いすに2つともすわってました。
+N Wonderful. And did you visit our neighbor, the ocean? ;; すばらしい。おとなりの海には、お会いになりました？
+K Yes. She was very loud and very blue. ;; はい。とてもにぎやかで、とても青かったです。
+@lulu I read a book from our shelf. The end was missing! ;; お部屋の本棚の本を読んだの。終わりがなかったよ！
+K It was a cookbook, Lulu. ;; あれは料理の本だよ、ルル。
+~ keep | 料理の本だと言う
+~ end | wow | 終わりを自分で作ろうと言う | Let's write the end. "They ate, and it was good." ;; 終わりを書こうか。「ふたりは食べた。おいしかった」 => Please leave that page in the book. The next guest will be so happy. ;; そのページ、本にはさんでおいてくださいね。次のお客さまが、きっとよろこびます。
+N I once stayed up all night with a cookbook. The soup was very exciting. ;; わたしは一度、料理の本で徹夜しました。スープの所が、はらはらして。
+K What are you reading now? ;; 今は何を読んでるんですか。
+N A love story. They have not said hello yet, and I am on the last page. ;; 恋の物語です。もう最後のページなのに、まだあいさつもしていないんです。
+K Quick, somebody say hello! ;; 早く、だれか、あいさつして！
+! I'll tell them!
+
+=== rv_hotel_green @shotel ^hotel_iguana | ベランダのおとなりさんに、あだ名がついていた
+i またベランダの部屋。係の人が、タオルをかかえたまま、戸のガラスに顔を近づけている。
+N Shh. The landlord is back. ;; しっ。大家さんが、もどってる。
+K The landlord? Who is that? ;; 大家さん？だれですか。
+N Your green neighbor. He sits there like he owns the hotel. ;; 緑のおとなりさんよ。このホテルの持ち主みたいな顔で、すわってるでしょう。
+K Ha ha! Look, his eyes are closed. ;; はは！ほら、目を閉じてます。
+@lulu He is doing yoga on our balcony! ;; うちのベランダで、ヨガしてるよ！
+K And he does not pay the resort fee! ;; しかも、リゾート料金を払ってない！
+~ keep | 料金を払っていないと言う
+~ note | step | ガラスに、はり紙をしようと言う | Let's put a note on the glass. "No fruit today." ;; ガラスに紙をはりましょう。「今日は果物なし」 => He can't read. But the big one next door can, I think. ;; あの子は読めないわ。でも、となりの大きいのは、読めると思う。
+N I called the man with the long gloves. He looked at him and said, "He was here first." ;; 長い手ぶくろの人をよんだの。そうしたら、じっと見て、「あちらのほうが先に住んでた」ですって。
+K That is fair. We will share the shade. ;; そのとおりですね。日かげは、分けあいます。
+N You look, he sleeps, and nobody opens the door. That is a good neighborhood. ;; 見るだけ、寝るだけ、だれも戸を開けない。いいご近所づきあいね。
+K Sleep well, landlord! ;; ゆっくり寝てね、大家さん！
+! Towels, door, bye!
+
+=== rv_hotel_poem @shotel ^hotel_poet | 図書室の人の詩が、できあがっていた
+i また図書室へ。床の丸めた紙が、きれいになくなっている。ひじかけいすの人は、紙を1枚だけ、ひざの上にのせていた。
+N You! Sit. It is finished. It is very short. I am very tired. ;; あなた！すわって。できたの。とても短いの。わたしは、とてもつかれたの。
+K Please read it to us! ;; 読んで聞かせてください！
+N "The sea says one word in every language. I heard it from a man who was looking for a book." ;; 「海は、どの国の言葉でも、ひとことだけ言う。わたしはそれを、本をさがしていた人から聞いた」
+K That man is me! ;; その人、わたしです！
+~ keep | わたしですと言う
+~ quiet | wow | 少しだまって、波の音を待つ | Wait. Let's listen for the sea first. ;; 待って。まず、海の音を聞きましょう。 => ...There. You see? It always answers. ;; ……ほら。ね？いつも返事をするの。
+N And look at the bottom. Very small. ;; それから、いちばん下を見て。とても小さく。
+K "With thanks to King." Oh, my name! ;; 「キングに感謝をこめて」。わあ、わたしの名前！
+@lulu Can you put my name, too? I say zazaan very well! ;; わたしの名前も入れて！ザザーン、上手に言えるよ！
+K She really does. Every night. ;; ほんとに言うんです。毎晩。
+N Then there must be a second poem. About rain. You promised me all the rains. ;; じゃあ、2つ目の詩がいるわね。雨の詩。雨の言葉、全部教えてくれるって言ったでしょう。
+K Okay. The soft one says shito shito. ;; はい。やさしい雨は「しとしと」です。
+! My pen! Hurry!
+
+=== rv_tower_green @sharbour ^x_tower | 旗の色が、変わっていた
+i また桃色の塔へ。見張りの人は、やっぱり海から目をはなさない。でも、足音だけで、だれが来たか分かったらしい。
+N You two. What did I say? ;; おふたりさん。わたし、何て言った？
+K Up, water, up! It is green today! ;; 上、水、上！今日は緑です！
+N Good. Green means calm, not asleep. So where are you going to swim? ;; よし。緑は「おだやか」って意味で、「居眠りしていい」じゃない。で、どこで泳ぐ？
+K Right here, in front of you. ;; ここです、あなたの目の前で。
+@lulu I will guard the towels! ;; わたし、タオルの見張りをする！
+K Lulu takes her job very seriously. ;; ルルは、仕事にすごくまじめなんです。
+~ keep | ルルはまじめだと言う
+~ hire | wow | ルルを助手にと頼む | Do you need a small helper up there? ;; 塔の上に、小さな助手はいりませんか。 => Can she sit still and look at the sea for eight hours? ...Oh. She can. ;; 8時間、じっと海を見ていられる？……ああ。できるのね。
+N You know, somebody left a can of blue paint at my door last night. ;; そういえば、ゆうべ、だれかが塔の戸口に、青いペンキのかんを置いていったの。
+K It was not us! But will you use it? ;; わたしたちじゃないです！でも、使うんですか。
+N I opened it. I looked at it. Then a little boy ran up and yelled, "I found the pink one, Mom!" ;; 開けてみた。じっと見た。そしたら、男の子が走ってきて、さけんだの。「ママ、桃色の、見つけた！」
+K So it stays pink. ;; じゃあ、桃色のままですね。
+! Pink it is!
+
+=== rv_domino_friday @sbridge ^x_domino | 麦わら帽子の人が、いすをひとつ空けてくれた
+i またドミノの公園へ。今日は金曜日。入口で身分証を見せると、麦わら帽子の人が、となりのいすをつえでコンコンとたたいた。
+N The wall is back! And it is Friday. Sit. You are my partner today. ;; かべが、もどってきた！しかも金曜だ。すわれ。今日は、わしの相棒だ。
+K Me? I only know the numbers! ;; わたしが？数字しか分かりませんよ！
+N That is all there is. Same number next to same number. The rest is making faces. ;; それで全部だ。同じ数字を、同じ数字のとなりに。あとは、顔の勝負さ。
+K Then this one goes here? ;; じゃあ、これは、ここに？
+N ...Look at their faces. Look! All these years, and I never saw them make that face. ;; ……あいつらの顔を見ろ。見ろよ！長いつきあいだが、あんな顔は初めて見た。
+K Was it a good move, or a bad one? ;; いい手でした？悪い手でした？
+@lulu I counted. It was very, very good! ;; 数えたよ。すっごく、いい手！
+K Shh, Lulu. Quiet faces, please! ;; しっ、ルル。静かな顔、静かな顔！
+~ keep | 静かな顔でと言う
+~ clack | wow | 札を、いい音でパチンと置く | Listen to this one. Clack! ;; この音を聞いてください。パチン！ => Ha! That is it! That is my grandfather's sound! ;; はは！それだ！祖父の音だ！
+N We won. I don't know how. Don't tell me how. ;; 勝った。どうしてか分からん。言わなくていい。
+K I don't know either! Thank you, partner! ;; わたしも分かりません！ありがとう、相棒！
+! Next Friday, partner!
+
+=== rv_wall_new @sbondi ^x_wynwood | キングの板の上に、新しい絵がかいてあった
+i またウィンウッド・ウォールズへ。スプレーの係の人が、指でこっちこっちとよぶ。その指は、今日はみどり色だ。
+N Don't be angry. Come and see your board. ;; 怒らないでね。あなたの板を見に来て。
+K My line is gone! ;; わたしの線がない！
+N A little girl painted a cat on top of it. Look at the cat's leg. ;; 小さな女の子が、その上にネコをかいたの。ネコの足を見て。
+K Oh! That is my line! It is the leg! ;; あっ！わたしの線だ！足になってる！
+~ keep | 足になっていると気づく
+~ thanks | wow | 前の自分の線に、お礼を言う | Thank you, line. You are a cat now. ;; ありがとう、線。もう、ネコになったんだね。 => See? You learned it faster than I did. ;; ね？わたしより早く、できるようになった。
+N She said, "Somebody left me a leg." So she made the rest. ;; その子、言ったの。「だれかが、足を置いていってくれた」って。だから、のこりをかいたのよ。
+K That is the best thing I heard today. ;; 今日聞いた中で、いちばんすてきな話です。
+@lulu Let's leave a tail for somebody, King! ;; キング、だれかに、しっぽを置いていこう！
+K Yes! Only a tail. No cat. ;; いいね！しっぽだけ。ネコはなしで。
+N Now you two are real wall people. Here, the orange one. It's almost empty, so it sings. ;; これで、おふたりとも本物の壁の人ね。はい、オレンジ。もう少しで空だから、よく鳴るわよ。
+K One arm away, and shake! ;; うで1本分はなれて、ふる！
+! Make it sing!
+
+=== rv_bus_shout @strain ^train1 | 運転手が、停留所の名前をさけんでくれた
+i 空港の駅のバス乗り場。あの運転手が、鏡ごしにこちらを見つけて、クラクションを、ほんの小さく鳴らした。
+N My honeys! Did you close your mouths on the bridge? ;; あら、おふたりさん！橋の上で、口は閉じてた？
+K No. We forgot. A bug flew in! ;; いいえ。忘れて、虫が入りました！
+N Ha! I told you! Everybody eats one bug in Florida. Then you are a local. ;; はは！言ったじゃない！フロリダじゃ、だれでも虫を1ぴき食べるの。それで地元の人よ。
+K Then I am a very local person now. ;; じゃあ、わたしはもう、すごく地元の人です。
+@lulu Can you shout for me? I want to hear it! ;; わたしのために、さけんで！聞いてみたい！
+K Please! We told everybody about your voice. ;; お願いします！あなたの声のこと、みんなに話したんです。
+~ keep | さけんでと頼む
+~ duet | wow | いっしょにさけぼうと言う | Let's shout together. One, two, three! ;; いっしょにさけびましょう。1、2、3！ => "Ocean Drive!" Oh, you are good! Do you want a job? ;; 「オーシャンドライブ！」あら、うまいじゃない！仕事、いる？
+N Cover your ears, honey. "Beach! Beach! Everybody off for the beach!" ...That was the small one. ;; 耳をふさいでて。「ビーチ！ビーチ！ビーチの人は、おりて！」……今のは、小さいほう。
+K My hat moved! ;; 帽子が動きました！
+N My mother sold fruit in the street. You had to be louder than the trucks. ;; うちの母は、通りで果物を売ってたの。トラックより大きな声じゃないとね。
+K I think she heard you just now. ;; 今の、お母さんにも聞こえたと思います。
+! Good. Hi, Mami!
+
+# ---------------- 友達 ----------------
+=== fr_meet @scafe %windowlady #window
+N Whoa, whoa, hold this! Sorry. Four uncles, one colada, and I only have two hands. ;; わわわ、これ持って！ごめん。おじさんが4人に、コラーダがひとつ。なのに、おれの手は2本しかないんだ。
+K I have it! Where are your uncles? ;; 持ちました！おじさんたちは、どこに？
+N At my house, playing dominoes. If the coffee is late, they start to talk about my hair. ;; うちでドミノをやってる。コーヒーがおそいと、おれの髪の話を始めるんだよ。
+K Then hurry! Your hair looks fine to me. ;; じゃあ、急いで！髪、いい感じですよ。
+
+=== fr_trouble @strain %busdriver #busstop
+? Honey, you are getting wet! You can stand under here, next to my bus. ;; あなたたち、ぬれてるわよ！ここに入って。わたしのバスのとなり。
+> thanks | Thank you | ☔ | Thank you, you are very kind! ;; ありがとう、とても親切ですね！ => Kind? I just cleaned my bus, honey. Stay there and drip. ;; 親切？今、バスをふいたばかりなの。そこで、しずくを落としてって。
+> long | How long? | ⏳ | How long will it rain? ;; 雨は、どのくらい続きますか。 => Ten minutes, or until you open an umbrella. That always stops it. ;; 10分ね。それか、あなたが傘を開くまで。傘を開くと、いつもやむの。
+> lulu | Lulu first | 🤖 | Lulu first, please. She is a robot! ;; 先にルルを。ロボットなんです！ => A robot! Quick, put my newspaper on her head. ;; ロボット！早く、わたしの新聞を頭にのせてあげて。
+
+=== fr_event @scafe %windowlady #tower
+N Allillanchu? You came. Sit. I am waiting for the moon. She is not late. I am early. ;; アリヤンチュ？来てくれた。すわって。月を待ってるの。おそいんじゃない。わたしが早いだけ。
+K Allillanmi, Killa! Is this your first time by the sea? ;; アリヤンミ、キリャ！海のそばは、初めて？
+N Yes. It never stops talking. My grandmother is the same. Hold this thread, please. ;; うん。海って、話すのをやめないのね。うちのおばあちゃんと同じ。この糸、持っててくれる？
+K I have it. Is this your night sky? ;; 持ったよ。これ、あの夜空の布？
+N Yes. Now it needs a sea at the bottom. Over, under, pull. You try. ;; そう。下のほうに、海がほしくなったの。上、下、引く。やってみて。
+K Over, under, pull. Oh, sorry. I made a knot! ;; 上、下、引く。あ、ごめん。こぶができちゃった！
+~ keep | こぶができたとあやまる
+~ mine | wow | こぶを、そのまま残してと頼む | This knot is me. Please keep it. ;; このこぶは、わたしの印。残しておいて。 => Then it is an island. A small, funny one. ;; じゃあ、島にする。小さくて、おかしな島。
+N Do not be sorry. A knot is only a place where the thread stopped to think. ;; あやまらないで。結び目は、糸が立ち止まって考えた場所っていうだけ。
+K I like that. My trip has many knots! ;; いいね。わたしの旅も、結び目だらけだ！
+N At home, the mountains hold up the sky. Here, nobody does. So please, hold my thread a little longer. ;; うちの町では、山が空をささえてる。ここには、ささえる人がいない。だから、もう少しだけ、糸を持っていて。
+K As long as you need. We know how to wait, too. ;; 好きなだけ。わたしたちも、待つのは得意だから。

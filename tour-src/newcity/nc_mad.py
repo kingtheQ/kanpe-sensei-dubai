@@ -147,9 +147,9 @@ TEACHERS = dict(
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
 WORDS = [
  ('chin', '🧔', 'a', 'A', 'あご'), ('sleeve', '👕', 'a', 'A', 'そで'), ('wool', '🧶', 'mass', 'A', '羊毛・毛糸'), ('pillow', '🛏️', 'a', 'A', 'まくら'), ('slice', '🍰', 'a', 'A', 'ひと切れ'), ('nail', '🔨', 'a', 'A', 'くぎ'),
- ('violet', '🪻', 'a', 'B', 'すみれ'), ('goosebumps', '🐔', 'pl', 'B', '鳥はだ'), ('thread', '🧵', 'a', 'B', '糸'), ('leaves', '🍂', 'pl', 'B', '葉'), ('hammer', '🔨', 'a', 'B', 'かなづち'),
+ ('violet', '🪻', 'a', 'B', 'すみれ'), ('goosebumps', '🐔', 'pl', 'B', '鳥はだ'), ('thread', '🧵', 'a', 'B', '糸'), ('bubbles', '🫧', 'pl', 'B', 'あわ'), ('hammer', '🔨', 'a', 'B', 'かなづち'),
  ('saffron', '🌺', 'mass', 'C', 'サフラン'), ('oar', '🚣', 'an', 'C', 'オール(こぐ道具)'), ('chandelier', '💡', 'a', 'C', 'シャンデリア'), ('bull', '🐂', 'a', 'C', '雄牛'), ('fan', '🪭', 'a', 'C', 'おうぎ'), ('almonds', '🌰', 'pl', 'C', 'アーモンド'), ('knight', '♞', 'a', 'C', '騎士'), ('shield', '🛡️', 'a', 'C', '盾'), ('crown', '👑', 'a', 'C', '王冠'),
- ('needle', '🪡', 'a', 'D', '針'), ('oak', '🌳', 'an', 'D', 'カシの木'), ('mule', '🫏', 'a', 'D', 'ラバ'), ('artichoke', '🥬', 'an', 'D', '朝鮮あざみ'), ('candlestick', '🕯️', 'a', 'D', 'ろうそく立て'), ('cork', '🍾', 'a', 'D', 'コルク'), ('forehead', '😌', 'a', 'D', 'おでこ'), ('dustpan', '🧹', 'a', 'D', 'ちりとり'),
+ ('needle', '🪡', 'a', 'D', '針'), ('oak', '🌳', 'an', 'D', 'カシの木'), ('mule', '🫏', 'a', 'D', 'ラバ'), ('artichoke', '🥬', 'an', 'D', '朝鮮あざみ'), ('candlestick', '🕯️', 'a', 'D', 'ろうそく立て'), ('kettle', '🫖', 'a', 'D', 'やかん'), ('forehead', '😌', 'a', 'D', 'おでこ'), ('dustpan', '🧹', 'a', 'D', 'ちりとり'),
 ]
 DRINKS = [('a café con leche', 'café con leche', '☕'), ('a cortado', 'cortado', '☕'), ('a hot chocolate', 'hot chocolate', '🍫')]
 CAFE_SAY = [("Hola! Tell me, what will it be?", "Here. One {d}. Careful, it is hot.", "And the {d}? Good, no?", "Of course it is. Until next time."),
