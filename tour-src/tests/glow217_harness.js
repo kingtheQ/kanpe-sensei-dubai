@@ -35,7 +35,7 @@ function run(kind,seen,extra){
   for(let i=0;i<legs.length;i++){legs[i].f=1;legs[i].l=1;if(legs[i].to===CODE)break}
   const td=T.groupTd(T.ARRGRP[CODE]);
   const s={v:1,trip:1,rev:999,tk:'star',day:td,td,ph:'day',legs,days:[],cur:{led:[],pick:[]},bun:1};
-  if(kind==='trip'){s.r210=1;s.c={code:CODE,t0:Date.now()-3600e3,n:0,ld:ymd(CODE),lp:Date.now()}}   /* old = 210 より前の記録(滞在の時計なし) */
+  if(kind==='trip'){s.r210=1;s.c={code:CODE,t0:Date.now()-25*3600e3,n:0,ld:ymd(CODE),lp:Date.now()}}   /* 2026-12-28: 着いてから25時間。24時間たつ前の出発は光らず時計になった(test_depclock1225.py・test_onestop1228.py)ので、光り方は出発できる時刻のあとで見る */   /* old = 210 より前の記録(滞在の時計なし) */
   ls['kanpe-trip-v1']=JSON.stringify(s);
  }
  ls['kanpe-tour-save-v1']=JSON.stringify({ticket:'star',seen:sv});   /* チェックモードの専用の名前(chk1:)へ向ける仕組みは本物の Storage にだけ効くので、作り物ではそのままの名前で置く */

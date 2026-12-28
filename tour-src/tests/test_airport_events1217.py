@@ -117,6 +117,6 @@ for c in CITIES:
     chk('[%s] (3) 出発側は PLACEGRP で %s_dep に入る' % (c, c), all(("%s:'%s_dep'" % (d, c)) in h for d in dep), dep)
     chk('[%s] (3) PAGES の mode に apt' % c, ('MODES.apt=' in h))
 nb = open(os.path.join(ROOT, 'tour', 'index.html'), encoding='utf-8').read()
-chk('(6) ナイロビ(tour/index.html)に空港イベントは入らない', '_x_apt_' not in nb )
+chk('(6) ナイロビ(tour/index.html)に空港イベントは入らない', '_x_apt_' not in re.sub(r'var ALT1228=\{.*?\};', '', nb, flags=re.S))   # 2026-12-28: 済みの数え方の表(trip.js の ALT1228。全ページ共通)だけは除く
 print('\n%s: %d 件の NG' % ('NG' if bad else 'ALL OK', len(bad)))
 sys.exit(1 if bad else 0)

@@ -86,7 +86,7 @@ with sync_playwright() as pw:
     # ---- U4・U6 ----
     ctx, pg = opened(br, 'doha', rec('DOH', 2, 3, arr['doha'] + H12, n=1, hours=26, td=7, pos={'doha': 'cbreak'}))
     s = ev(pg, "(function(){var S=OM198.states(),i=OM198.idx('chotel');return [OM198.st.pos,S.a[i].done,S.glow.indexOf(i)>=0,!!OM198.st.spots[i].glow.firstChild]})()"); shot(pg, '5-doha-map-next-morning')
-    chk('U6 前の記録で食堂に立っていた人は、ホテルの丸に立つ。次の朝は、朝ごはんがあるのでホテルが光る', s == ['chotel', True, True, True], s)
+    chk('U6 前の記録で食堂に立っていた人は、ホテルの丸に立つ。次の朝も、済んだホテルは光らない(2026-12-28 キング「1か所は1回行けば終わる形に」。押せば入れて、朝ごはんが選べる)', s == ['chotel', True, False, False], s)
     tapHotel(pg, 'chotel'); pg.wait_for_timeout(900); m = pg.evaluate(ROWJS); shot(pg, '6-doha-hotel-next-morning')
     chk('U4a 次の朝: 朝ごはんが選ばれている', bool(m) and [x['v'] for x in m['rows'] if x['sel']] == ['doh_city_h3'] and not m['rows'][2]['lock'] and not fits(m), (m, fits(m)))
     pg.evaluate("window.__DR={}"); pg.tap(".hot1225 .dq[data-hv=doh_city_h3]"); pg.wait_for_timeout(1500)

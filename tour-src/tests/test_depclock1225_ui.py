@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """2026-12-25(恒常テスト・実ブラウザ 幅390px): 24時間ルールで一度断られた後の出発カウンター。画面で見えるものと、押したときの動き(中の計算は test_depclock1225.py)。
 使い方: python3 -I -B tour-src/tests/test_depclock1225_ui.py(先に python3 -B tour-src/build.py)。DEPCLOCK1225_SHOTS=<フォルダ> を付けると画像を残す。
-  V1 14都市(スター券)と oneworld の4都市: 断られる前は光る→押すとスタッフが断る(チケット・合いの手)→閉じると、光が消えて時計の印と時刻が出る
+  V1 14都市(スター券)と oneworld の4都市: 断られる前から時計(2026-12-28)→押すとスタッフが断る(チケット・合いの手)→閉じても時計の印と時刻のまま
   V2 時刻の札: 画面の中・右上のチップやほかの札や丸に重ならない・時刻はその都市の時計。順番待ちの出発の場所は鍵だけ
   V3 もう一度押す: スタッフは出ず、チケットと合いの手だけ。1回のタップで閉じて地図へ戻る(過ごし方の3択も出ない)
   V4 開き直しても時計のまま・進み具合の数は変わらない・旅と場面の記録は1文字も変わらない
   V5 地図を開いたまま時刻が来る: 時計と時刻が消えて光り、音とルルの一言が1回。押すと断られずに出発の手続きへ
-  V6 閉じている間に時刻が来た: 開いたら光っていて、知らせは1回だけ / V7 一度も試さずに時刻を過ぎた: 光ったまま、知らせなし
-  V8 古い記録(印なし): 光ったまま、エラーなし。押せば今までどおり断られて、時計になる / V9 世界マップのゲートで断られたあとも、地図は時計
+  V6 閉じている間に時刻が来た: 開いたら光っていて、知らせは1回だけ / V7 一度も試さずに時刻を過ぎた: 光る、知らせなし
+  V8 古い記録(印なし): 時計、エラーなし。押せば今までどおり断られる / V9 世界マップのゲートで断られたあとも、地図は時計
 実機(Android)の見え方・音・声は未確認。"""
 import os, re, sys, json, time, datetime, zoneinfo, threading, http.server, socketserver
 sys.dont_write_bytecode = True
@@ -78,10 +78,10 @@ with sync_playwright() as pw:
     # ---- V1〜V4 ----
     for tk, code in [('star', c) for _, c, _, _ in CITY] + [('ow', c) for c in ('NBO', 'DOH', 'RVN', 'HNL')]:
         t = '%s(%s) ' % (code, tk); now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5); tz = T['tz'][code]
-        ctx, pg = opened(br, code, record(tk, code, t0, now)); a = state(pg); i = next((d['id'] for d in a['dep'] if d['k'] == 'open'), ''); s0 = ev(pg, STORE)
-        chk(t + 'V1a 断られる前: 出発の最初の場所(%s)が光る・時計なし' % i, lit(by(a, i)) and sum(d['clock'] for d in a['dep']) == 0, a['dep']); r = refuse(pg, i); b = state(pg); w = by(b, i)
+        ctx, pg = opened(br, code, record(tk, code, t0, now)); a = state(pg); i = next((d['id'] for d in a['dep'] if d['k'] == 'wait'), ''); s0 = ev(pg, STORE)
+        chk(t + 'V1a 断られる前から: 出発の最初の場所(%s)は光らず、時計が1つ(2026-12-28 キング「光っている所は、入れる所だけ」)' % i, bool(i) and not lit(by(a, i)) and not by(a, i)['cur'] and not by(a, i)['ring'] and sum(d['clock'] for d in a['dep']) == 1, a['dep']); r = refuse(pg, i); b = state(pg); w = by(b, i)
         chk(t + 'V1b 1回目はスタッフが断り、合いの手も出る', r['staff'] and r['aizu'], r)
-        chk(t + 'V1c 閉じると光が消えて、時計と「%s」が出る' % w.get('sub'), b['view'] == 'map' and w.get('k') == 'wait' and not w['cur'] and not w['ring'] and w['clock'] and not w['lock'] and w['sub'] == want(tz, t0 + D24, int(time.time() * 1000)) and w['sub'] in w['aria'], (w, want(tz, t0 + D24, now)))
+        chk(t + 'V1c 閉じると光らないまま、時計と「%s」が出る' % w.get('sub'), b['view'] == 'map' and w.get('k') == 'wait' and not w['cur'] and not w['ring'] and w['clock'] and not w['lock'] and w['sub'] == want(tz, t0 + D24, int(time.time() * 1000)) and w['sub'] in w['aria'], (w, want(tz, t0 + D24, now)))
         chk(t + 'V2a 時刻の札は画面の中・何にも重ならない', clean(b.get('plate')), b.get('plate'))
         chk(t + 'V2c 時計の印は、ほかの札に隠れない', b.get('hid') == [], b.get('hid'))
         chk(t + 'V2b ほかの出発の場所は鍵だけ・ほかの場所は変わらない', all(d['k'] == 'lock' and d['lock'] and not d['clock'] and not d['sub'] for d in b['dep'] if d['id'] != i) and a['others'] == b['others'], b['dep'])
@@ -118,8 +118,8 @@ with sync_playwright() as pw:
         now = int(time.time() * 1000); u = now - 60000; ctx, pg = opened(br, code, record('star', code, u - D24, now, n=1, sr={'d': 2, 'n': 1, 'a': 1, 'f': 1, 'u': u, 'uc': code})); pg.wait_for_timeout(2600); a = state(pg); cue = pg.evaluate("window.__cue")
         i = next((d['id'] for d in a['dep'] if d['k'] == 'open'), ''); chk('%s V6a 閉じている間に時刻が来た: 開くと光っていて、ルルの一言が1回' % code, lit(by(a, i)) and len([x for x in cue if x.startswith('say:')]) == 1, (a['dep'], cue))
         pg.reload(); pg.wait_for_function("window.__T&&OM198.st.spots.length&&OM198.st.spots[0].g"); ev(pg, SPY); pg.wait_for_timeout(2600); b = state(pg); chk('%s V6b もう一度開いても、知らせは出ない・光ったまま' % code, lit(by(b, i)) and not pg.evaluate("window.__cue"), pg.evaluate("window.__cue")); ctx.close()
-        ctx, pg = opened(br, code, record('star', code, u - D24, now, n=1)); pg.wait_for_timeout(1800); a = state(pg); chk('%s V7 一度も試さずに時刻を過ぎた: 光ったまま・知らせなし' % code, lit(by(a, i)) and not pg.evaluate("window.__cue"), (by(a, i), pg.evaluate("window.__cue"))); ctx.close()
-    now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5); ctx, pg = opened(br, 'DOH', record('star', 'DOH', t0, now, sr={'d': 6, 'n': 2, 'a': 4, 'f': 1})); a = state(pg); chk('V8a 古い記録(印なし): 光ったまま', lit(by(a, 'dcounter')), a['dep'])
+        ctx, pg = opened(br, code, record('star', code, u - D24, now, n=1)); pg.wait_for_timeout(1800); a = state(pg); chk('%s V7 一度も試さずに時刻を過ぎた: 光る・知らせなし' % code, lit(by(a, i)) and not pg.evaluate("window.__cue"), (by(a, i), pg.evaluate("window.__cue"))); ctx.close()
+    now = int(time.time() * 1000); t0 = now - int(3.3 * 36e5); ctx, pg = opened(br, 'DOH', record('star', 'DOH', t0, now, sr={'d': 6, 'n': 2, 'a': 4, 'f': 1})); a = state(pg); chk('V8a 古い記録(印なし)でも、出発できる時刻までは時計', by(a, 'dcounter').get('k') == 'wait' and not by(a, 'dcounter')['cur'], a['dep'])
     ev(pg, "OM198.tap('dcounter')"); pg.wait_for_timeout(400); chk('V8b 押すと今までどおりスタッフが断る', pg.evaluate("!!document.querySelector('.sr-ov .sr-staff')"))
     for _ in range(4):
         if pg.evaluate("!!document.querySelector('.sr-ov')"): pg.evaluate("document.querySelector('.sr-ov').click()"); pg.wait_for_timeout(200)

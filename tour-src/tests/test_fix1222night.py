@@ -133,7 +133,7 @@ with sync_playwright() as pw:
     ctx, pg = open_page(br, 'doha', q='', extra=seed_doha(SEEN0 + DARR + DCITY)); pg.wait_for_timeout(800)
     chk('E0 本番モード(チェックモードではない)・スター券・ドーハ', ev(pg, "[!!window.__CHK,TRIP.here(),G.view]") == [False, 'DOH', 'map'], ev(pg, "[!!window.__CHK,TRIP.here(),G.view]"))
     pips = pg.evaluate("document.getElementById('pips').textContent")
-    chk('E1 街まで進んだ記録で地図を開くと、題と n / 全部 は街のもの(到着の 4 / 8 のままにならない)', ev(pg, "MODE") == 'city' and '/ 8' not in pips, (ev(pg, "MODE"), pips))
+    chk('E1 街まで進んだ記録で地図を開くと、題と n / 全部 は街のもの(到着の数のままにならない。2026-12-28 から場所の数で、到着は n / 4・街は n / 5)', ev(pg, "MODE") == 'city' and '/ 5' in pips, (ev(pg, "MODE"), pips))
     pg.screenshot(path=os.path.join(OUT, 'doha-map-real.png'))
     st = {}
     for pid in ['dimmig', 'dbag', 'dsim', 'dride']:

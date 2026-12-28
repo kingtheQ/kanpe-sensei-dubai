@@ -38,7 +38,7 @@ function run(kind,o){
   if(CODE!=='HND'||o.ret){for(let i=0;i<legs.length;i++){legs[i].f=1;legs[i].l=1;if(!o.ret&&legs[i].to===CODE)break}}
   let td;if(CODE==='HND'){td=o.ret?T.ROWS[TK].filter(r=>r[5].indexOf('hnd_ret')>=0)[0][0]:1}else td=T.groupTd(T.ARRGRP[CODE]);
   const s={v:1,trip:1,rev:999,tk:TK,day:td,td,ph:'day',legs,days:[],cur:{led:[],pick:[]},bun:1};
-  if(CODE!=='HND'){s.r210=1;s.c={code:CODE,t0:Date.now()-(o.f?30:1)*3600e3,n:o.f?1:0,ld:ymd(CODE),lp:Date.now()};if(o.f)s.c.f=1}
+  if(CODE!=='HND'){s.r210=1;s.c={code:CODE,t0:Date.now()-(o.f?30:25)*3600e3,n:o.f?1:0,ld:ymd(CODE),lp:Date.now()};if(o.f)s.c.f=1}   /* 2026-12-28: 着いてから25時間。24時間たつ前の出発は光らず時計になった(test_depclock1225.py・test_onestop1228.py)ので、光り方は出発できる時刻のあとで見る */
   ls['kanpe-trip-v1']=JSON.stringify(s);
  }
  const tv={seen:sv};if(kind!=='none')tv.ticket=TK;if(o.keep)tv.keep={hnd1:1};
@@ -62,7 +62,8 @@ if(CODE==='HND'){
 }else{
  const A=T.ARRGRP[CODE],REQ=T.REQ210[CODE],DEP=T.DEP210[CODE],X=T.XTRA214;
  const all=Object.keys(PG);
- const arr=order(all.filter(id=>PG[id]===A)),dep=order(all.filter(id=>PG[id]===DEP)),town=all.filter(id=>REQ.indexOf(PG[id])>=0&&PG[id]!==A);
+ const arr=order(all.filter(id=>PG[id]===A)),dep=order(all.filter(id=>PG[id]===DEP&&!/apt2$/.test(id))),   /* 2026-12-28: 空港の寄り道(<都市>apt2)は手続きに数えない。12都市では 2026-12-20 に出発の場所の▶へ統合済み(丸がない) */
+  town=all.filter(id=>REQ.indexOf(PG[id])>=0&&PG[id]!==A);
  out.arr=arr;out.dep=dep;out.town=town;out.xtra=Object.keys(X).filter(id=>X[id]===CODE);out.ret=[];
  ['trip','chk','none'].forEach(k=>{
   for(let i=0;i<=arr.length;i++)add('arr'+i,k,{seen:arr.slice(0,i)});
