@@ -1820,7 +1820,7 @@ def wmap_rows():
             row += '#' if any(inside(lon, lat, pg) for pg in polys) else '.'
         rows.append(row)
     return rows
-WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False)).replace('/*PICK221*/null', json.dumps(pick221_data.js(), ensure_ascii=False)).replace('/*OATH1221*/null', json.dumps(window_data.oath_js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
+WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False)).replace('/*PICK221*/null', json.dumps(pick221_data.js(), ensure_ascii=False)).replace('/*TOWN1228*/null', json.dumps(pick221_data.TOWN1228, ensure_ascii=False)).replace('/*OATH1221*/null', json.dumps(window_data.oath_js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chk165_index
