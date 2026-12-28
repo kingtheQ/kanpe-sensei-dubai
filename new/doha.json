@@ -1,0 +1,41 @@
+{
+"ok": [
+"st_doh_immig1",
+"st_doh_bag1",
+"st_doh_sim1",
+"st_doh_taxi",
+"st_doh_city_t2",
+"st_doh_city_h1",
+"st_doh_city_s1",
+"st_doh_city_r1",
+"st_doh_city_h3",
+"st_doh_city_c1",
+"st_doh_dep_checkin",
+"st_doh_dep_bear",
+"st_doh_dep_train",
+"st_doh_dep_orchard",
+"st_doh_dep_gate",
+"fr_doh_immig1",
+"fr_doh_bag1",
+"fr_doh_sim1",
+"fr_doh_taxi",
+"fr_doh_city_t2",
+"fr_doh_city_h1",
+"fr_doh_city_s1",
+"fr_doh_city_r1",
+"fr_doh_city_h3",
+"fr_doh_city_c1",
+"fr_doh_dep_checkin",
+"fr_doh_dep_bear",
+"fr_doh_dep_train",
+"fr_doh_dep_orchard",
+"fr_doh_dep_gate"
+],
+"err": {},
+"blocked": {
+"fonts.googleapis.com": 2,
+"api.open-meteo.com": 1,
+"kanpe-speech-relay.jungood1219.workers.dev": 3,
+"cdn.jsdelivr.net": 3
+}
+}

@@ -1,0 +1,43 @@
+{
+"ok": [
+"st_rom_bag1",
+"st_rom_info1",
+"st_rom_train1",
+"st_rom_cafe1",
+"st_rom_shop1",
+"st_rom_hotel_breakfast",
+"st_rom_dep_ticket1",
+"st_rom_dep_platform1",
+"st_rom_dep_train1",
+"st_rom_x_forum_view",
+"st_rom_x_mouth_truth",
+"st_rom_x_underground",
+"st_rom_x_trevi_coin",
+"st_rom_x_keyhole",
+"st_rom_x_market_testaccio",
+"st_rom_x_apt_panella",
+"fr_rom_bag1",
+"fr_rom_info1",
+"fr_rom_train1",
+"fr_rom_cafe1",
+"fr_rom_shop1",
+"fr_rom_hotel1",
+"fr_rom_dep_ticket1",
+"fr_rom_dep_platform1",
+"fr_rom_dep_train1",
+"fr_rom_x_forum_view",
+"fr_rom_x_mouth_truth",
+"fr_rom_x_underground",
+"fr_rom_x_trevi_coin",
+"fr_rom_x_keyhole",
+"fr_rom_x_market_testaccio",
+"fr_rom_x_apt_panella"
+],
+"err": {},
+"blocked": {
+"fonts.googleapis.com": 2,
+"api.open-meteo.com": 1,
+"kanpe-speech-relay.jungood1219.workers.dev": 3,
+"cdn.jsdelivr.net": 3
+}
+}
