@@ -297,7 +297,7 @@ function setupDiagAz(act,stat,toks,spans,T,card){
    var txt=segTxt().trim(),res=analyze(tg,txt),M=voiceBuildM(tg,segs,txt,res);
    if(typeof DREC!=='undefined')DREC.declEnd(T,txt);   /* タスク116: この文の声を端末の中だけに残す(Azure には従来どおり別に送る。ここで録った声は送らない) */
    plogAdd({ts:M.ts,v:G.scene?G.scene.vid:'',tg:tg.join(' '),hd:txt.slice(0,600),cf:0,ok:res.okN,n:res.n,
-    miss:res.words.filter(function(w){return !w.ok}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
+    miss:res.words.filter(function(w){return !w.ok&&!w.nm}).slice(0,40).map(function(w){return {t:missKey(w.t),h:w.h,k:w.k}}),
     diag:T.diag,why:why,seg:segs.length,bits:M.bits,alts:[],src:M.src,az:M.src==='az'?[M.tot,M.acc,M.flu,M.cmp]:undefined});   /* src: 'az'=Azure／'sr'=ブラウザの音声認識。az=[総合,正確さ,流れ,言い切り度](Azure の値) */
    if(T.diag==='decl'||T.diag==='decl_end')voiceSetMPart(T.diag,M,T);   /* 始め・終わりの宣言だけ、比べるための記録(kanpe-voice-v1)に入れる。窓口の読み返し(readback)は plog だけ */
    card.classList.add('shown');heardEl.className='heard fin';heardEl.textContent=txt||'…';

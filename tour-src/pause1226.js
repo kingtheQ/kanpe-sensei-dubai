@@ -34,12 +34,14 @@
  var PZUM=/^(?:u+m*|u+h+|e+r+m?|a+h+|h+m+|m+)[^a-z0-9]*$/i;
  /* どこまで言えたか: done=合格ラインに届き、最後の語まで聞こえた / tail=合格ラインに届き、最後の語は違って聞こえたが残りの語数ぶんは話した / ''=まだ途中(合格ラインに届かないときも) */
  function pzReach(txt){
-  var r=analyze(tgToks,txt),i,last=-1,tl=0,hl=0,e;
-  if(r.n&&r.okN===r.n)return 'done';
+  var r=analyze(tgToks,txt),i,last=-1,tl=0,hl=0,e,end,fin='done';
+  /* 2026-12-28: 文の最後の名前(…, Khalid!)は、言えなくても待たない。いま言っている途中かもしれないので、すぐではなく tail の間だけ聞く */
+  for(end=r.words.length-1;end>=0&&(r.words[end].nm||!expandTok(r.words[end].t).length);end--)if(r.words[end].nm)fin='tail';
+  if(r.ratio&&r.okN===r.n)return fin;
   if(r.ratio<PZOK)return '';
-  for(i=r.words.length-1;i>=0;i--){e=expandTok(r.words[i].t).length;if(!e)continue;if(last<0)last=i;if(r.words[i].ok)break;tl+=e}
+  for(i=end;i>=0;i--){e=expandTok(r.words[i].t).length;if(!e||r.words[i].nm)continue;if(last<0)last=i;if(r.words[i].ok)break;tl+=e}
   /* 最後の語と同じ語が前にもあるとき(…, please. …, please.)は、前の語が後ろに当てられただけかもしれないので、最後の語を外しても合う数が同じなら「まだ」 */
-  if(!tl)return analyze(tgToks.slice(0,last),txt).okN<r.okN?'done':'';
+  if(!tl)return analyze(tgToks.slice(0,last),txt).okN<r.okN?fin:'';
   for(i=r.heardRaw.length-1;i>=0&&r.hflags[i]==='bad';i--)if(!PZUM.test(r.heardRaw[i]))hl+=expandTok(r.heardRaw[i]).length;
   return hl>=tl?'tail':''}
  /* 言いかけで静かになったときに待つ時間: ちょうど文の切れ目(. ! ?)で止まっていれば息継ぎかもしれないので長め、文の途中なら短く */

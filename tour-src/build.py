@@ -10,6 +10,7 @@ MM1218.install()
 MM231.k = MM1218.wrap(MM231.k)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP244_SVG = open(os.path.join(ROOT, 'tour-src', 'map244.svg'), encoding='utf-8').read().strip()   # タスク244: 「マップにもどる」の地図の絵(場面の左上のボタンとメニューで同じ絵)
+import names1228_gen; names1228_gen.inject()   # 2026-12-28: 人名・固有名詞を発音判定から外す一覧を、元のページ(dubai/)とグアム編に入れる。下で dubai/ を読む前に呼ぶ
 src = open(os.path.join(ROOT, 'dubai', 'index.html'), encoding='utf-8').read()
 
 # ---------- DLG ----------
