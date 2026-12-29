@@ -16,7 +16,7 @@ PLACES = {
  'shotel': dict(name='ホテル・エンペラドール', ico='🏨', tip=['ホテル・エンペラドール', '9階のテラス付きの部屋'], amb='room'),
  'sharbour': dict(name='美術館通り', ico='🖼️', tip=['美術館通り', 'プラド・レイナ・ソフィア・夕方の無料の列'], amb='lounge'),
  'sbridge': dict(name='レティーロと神殿', ico='🚣', tip=['公園と神殿', '池のボート・ガラスの宮殿・夕日の神殿'], amb='ath-street'),
- 'sbondi': dict(name='旧市街とスタジアム', ico='💃', tip=['旧市街とスタジアム', '蚤の市・すみれのあめ・イカのサンド・サッカー・フラメンコ'], amb='fra-street'),
+ 'sbondi': dict(name='旧市街と球場', ico='💃', tip=['旧市街とスタジアム', '蚤の市・すみれのあめ・イカのサンド・サッカー・フラメンコ'], amb='fra-street'),
  'scheck': dict(name='チェックイン', ico='🎫', tip=['チェックイン', '荷物と席・リマ行き'], amb='lounge'),
  'sexit': dict(name='保安検査', ico='🛃', tip=['保安検査', 'トレー・液体・このあと電車と出国審査'], amb='lounge'),
  'sgate': dict(name='搭乗口', ico='🛫', tip=['放送のない搭乗口', '変わったかどうかは、画面で見る'], amb='lounge'),

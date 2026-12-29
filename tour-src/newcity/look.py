@@ -15,11 +15,13 @@ INIT = r"""window.__errs=[];window.addEventListener('error',function(e){window._
 try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
 localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));
 (function(){function FS(){this.k=1}
-FS.prototype.start=function(){var me=this;window.__sr++;setTimeout(function(){if(!me.k||window.__hold){if(me.k&&me.onend)setTimeout(function(){me.onend&&me.onend({})},400);return}
+FS.prototype.start=function(){var me=this,n=0;window.__sr++;function go(){if(!me.k||window.__hold){if(me.k&&me.onend)setTimeout(function(){me.onend&&me.onend({})},400);return}
  var t='',b=[].slice.call(document.querySelectorAll('#panel .dqbox .dq,#panel .jcards .jcard'));
  if(b.length){var x=b[window.__pick%b.length];t=x.classList.contains('jcard')?x.querySelector('.lb').textContent:(x.children[1].firstChild?x.children[1].firstChild.textContent:x.textContent);window.__vp++}
  else t=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');
- var rs=[{transcript:t,confidence:.95}];rs.isFinal=true;try{if(me.onaudiostart)me.onaudiostart({});if(t&&me.onresult)me.onresult({results:[rs]})}catch(e){window.__errs.push('sr '+e.message)}setTimeout(function(){if(me.k&&me.onend)me.onend({})},20)},60)};
+ if(!t&&n++<30){setTimeout(go,100);return}
+ window.__heard=(window.__heard||[]).concat([[window.__T?__T.G.phase:'',t]]).slice(-6);
+ var rs=[{transcript:t,confidence:.95}];rs.isFinal=true;try{if(me.onaudiostart)me.onaudiostart({});if(t&&me.onresult)me.onresult({results:[rs]})}catch(e){window.__errs.push('sr '+e.message)}setTimeout(function(){if(me.k&&me.onend)me.onend({})},20)}setTimeout(go,60)};
 FS.prototype.abort=FS.prototype.stop=function(){this.k=0};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();"""
 
 def main():
@@ -47,7 +49,7 @@ def main():
         have = set(pg.evaluate('()=>Object.keys(__T.DLG)'))
         lost = [v for v in vids if v not in have]; print('ページに無い場面', lost)
         # 1. 声だけで全部の場面を通す
-        ok = 0; tot = 0; t0 = time.time()
+        ok = 0; tot = 0; stall = []; same = 0; t0 = time.time()
         for v in vids:
             if v in lost: continue
             tot += 1; last = ''; st = None
@@ -57,11 +59,17 @@ def main():
                     pg.wait_for_timeout(100); q += 1; st = pg.evaluate(STATE)
                     if st['vid'] == v: seen.add(st['ti'])
                     if st['done'] or st['view'] != 'scene' or (st['vid'] and st['vid'] != v): break
-                    if q % 6 == 0: pg.evaluate("()=>{var m=document.getElementById('msg');if(m&&__T.G.phase!=='opts')m.click();var o=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&/^(GO[!！]|OK|▼|Next|つぎへ|とじる|マップにもどる)$/.test(x.textContent.trim())})[0];if(o)o.click()}")
+                    k = (st['ti'], st['ph'], st['m'], st['opts'])
+                    if k != last: last, same = k, 0
+                    else: same += 1
+                    if same == 120: stall.append('%s 番%s %s 12秒動かない 聞いた%s' % (v, st['ti'], st['ph'], json.dumps(pg.evaluate('()=>[window.__heard,window.__sr]'), ensure_ascii=False)[:300])); pg.mouse.click(195, 560); pg.mouse.click(195, 300)
+                    if same == 200: break
+                    if q % 9 == 0: pg.evaluate("()=>{var m=document.getElementById('msg');if(m&&__T.G.phase!=='opts')m.click();var o=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&/^(GO[!！]|OK|▼|Next|つぎへ|とじる|マップにもどる)$/.test(x.textContent.trim())})[0];if(o)o.click()}")
                 errs = pg.evaluate('()=>window.__errs')
-                if q < 900 and not errs: ok += 1
+                if q < 900 and same < 200 and not errs: ok += 1
                 else: bad.append('%s 止まった場所 %s / エラー %s' % (v, json.dumps(st, ensure_ascii=False)[:420], errs[:2])); snap(pg, 'stuck_' + v); fresh(pg)
             except Exception as ex: bad.append(v + ' ' + str(ex)[:200]); fresh(pg)
+        for x in stall: print('とまりかけ', x)
         print('声で通した場面 %d/%d' % (ok, tot), '%.0f秒' % (time.time() - t0), flush=True)
         # 2. 写真
         fresh(pg)
