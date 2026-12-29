@@ -182,6 +182,8 @@ with sync_playwright() as pw:
     # 声で選ぶ時は、押しても決まらない / マイクが使えない時は指
     p = P(br); p.start('go', n=5); p.pull(0); p.run(900); p.drag('for', 'a walk'); p.run(800); x = p.st(); chk('声で選ぶ時は、指で引っぱっても決まらない(磁石がゆれるだけ)', x['got'] == [] and x['mode'] == 'pull', x)
     p.g.evaluate("()=>{__say.push('DENY')}"); p.until(lambda x: x['fing'], why='マイク不可'); p.run(400); p.drag('for', 'a walk'); x = p.saying(); chk('マイクが使えない時は、指で遊べる形に変わる', x['got'] == ['walk'], x); p.close()
+    # 絵がまだ読めない時(遅い回線): 幕を閉じて待つ。読めないまま6秒たっても、遊びは始まる
+    p = P(br); p.g.route(re.compile(r'.*/art/fra-romer\.png.*'), lambda q: None); p.start('go', n=5); p.run(2500); x = p.st(); a = x['world']; dark = p.g.evaluate("()=>{var c=document.querySelector('.skov'),d=c.getContext('2d').getImageData(5,5,1,1).data;return d[3]}"); p.run(5000); chk('絵が読めない間は幕を閉じて待ち、それでも遊びは始まる', a == '' and dark == 255 and p.pull(0)['t'] == 'go', (a, dark)); p.close()
     # ほかの都市のページ
     p = P(br, path='/' + [q for q in PAGES if q != 'tour/index.html'][-1]); f, m = ride(p, 'live'); chk('ほかの都市のページでも同じに動く', f.startswith('I live') and not m, (f, m)); p.close()
     br.close()

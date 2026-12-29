@@ -13799,18 +13799,23 @@ var STICK=(function(){
  function strip(){if(!STRIP){STRIP=new Image();STRIP.src=ARTBASE+'stick1229-items.png'}return STRIP}
  function pic(e,k,z){e.style.backgroundImage='url('+ARTBASE+'stick1229-items.png)';e.style.backgroundSize=(D.pics.length*z)+'px '+z+'px';e.style.backgroundPosition=(-D.pics.indexOf(D.T[k].p)*z)+'px 0'}
 
+ /* 上の場面: 本編の絵の置き方をそのまま使い、店員など話し相手だけ外した写し(sk_…)を作る。要る絵が全部読めてから切りかえる(読めるまで、前の場面のまま) */
+ function art(w){var id='sk_'+w,c=ART[w],o,d,k;if(ART[id]||!c)return id;o={};for(k in c)o[k]=c[k];if(c.dep){d={};for(k in c.dep)d[k]=c.dep[k];d.npcS={};delete d.clerk;o.dep=d}o.npcS={};ART[id]=o;return id}
+ function need(w){var c=ART[art(w)],L,i,ok=true;if(!c)return true;L=[c.bg];['king-idle','lulu-idle','king-walk-a','king-walk-b','lulu-walk-a','lulu-walk-b','lulu-walk-c'].forEach(function(n){L.push((c.cast||(c.big2?'room':c.mode))+'-'+n+'.png')});
+  artExtra(c).forEach(function(n){L.push(artNpcSrc(n))});if(c.dep)L=L.concat(artDepImgs(c.dep));(c.strips||[]).forEach(function(q){L.push(artStripSrc(q))});(c.ovl||[]).forEach(function(q){[q.img,q.mask].forEach(function(n){if(n)L.push(n)})});(c.mot||[]).forEach(function(q){if(q.img)L.push(q.img)});
+  for(i=0;i<L.length;i++){var im=artImg(L[i]);if(!im.bad&&!artOKimg(im))ok=false}return ok}
  var aid=artIdFor;artIdFor=function(S){var a=S&&S.d&&S.d.skArt;return a&&ART[a]?a:aid(S)};
  self.start=function(cb){
   G.sid++;clearTimers();stopSay();try{Snd.go(G.snd=null)}catch(e){}resetOUT();css();strip();G.clar=null;G.ack=null;
-  var d={id:'stick',bg:'nroom',who:'Lulu',sp:null,hero:'blue',lulu:'plain',nogold:1,ev:1,story:1,skArt:D.R[0].w0,lines:[],inter:[],intro:''},pl={id:'stick',name:'',v:[]};
+  var d={id:'stick',bg:'nroom',who:'Lulu',sp:null,hero:'blue',lulu:'plain',nogold:1,ev:1,story:1,skArt:art(D.R[0].w0),lines:[],inter:[],intro:''},pl={id:'stick',name:'',v:[]};
   G.scene={id:'stick',vid:'stick',pl:pl,d:d,turns:[],words:[],pitch:1.35,from:null,anim:null,lastSp:null,tables:null};
   speaker=null;applyCtx({bg:d.bg,who:'Lulu',sp:null,hero:'blue',lulu:'plain',gold:0});cam=0;spX=360;spSay=false;luTalk=false;
   G.view='scene';G.ti=0;G.tries=0;$('mapView').hidden=true;$('sceneView').hidden=false;try{$('boothView').hidden=true}catch(e){}
   clearPanel();setMsgInstant('','');$('tapHint').textContent='';G.phase='inter';
-  R={S:G.scene,sid:G.sid,cb:cb,M:load(),P:[],run:0,last:[],bag:[],bub:[],fl:0,mode:'',heat:0,part:[],w:d.skArt,fx:'',t0:now(),ov:null};
+  R={S:G.scene,sid:G.sid,cb:cb,M:load(),P:[],run:0,last:[],bag:[],bub:[],fl:0,mode:'',heat:0,part:[],w:'',fx:'',t0:now(),ov:null};
   R.bag=[];for(var i=0;i<R.M.n%12;i++)R.bag.push(null);   /* 前に遊んだ続き: 磁石にぶらさがっている物(絵は忘れているので、くっついた塊から選ぶ) */
   var kn=Object.keys(R.M.c);R.bag=R.bag.map(function(_,i){var q=kn[(i*7)%Math.max(1,kn.length)]||'';return q.split('|')[1]||'dog'}).filter(function(k){return D.T[k]});
-  build();AU.boot();AU.start();loop();later(350,nextTrain);return R};
+  build();AU.boot();AU.start();loop();world(D.R[0].w0);var w8=now();(function go(){if(!R||!on())return;if(R.w||now()-w8>6000)nextTrain();else later(120,go)})();return R};
  function fing(){return !SR||!!PREF.silent||!!(R&&R.nomic)}
  function build(){
   clearPanel();var c=el('div','skc');c.appendChild(el('span','lab','カンペ'));R.t=el('div','skt');R.t.setAttribute('lang','en');R.f=el('div','skf');R.f.setAttribute('lang','en');c.appendChild(R.f);c.appendChild(R.t);panel.appendChild(c);R.c=c;
@@ -13847,7 +13852,7 @@ var STICK=(function(){
   var T=shuffle(R.st.T.slice()),g=shuffle(R.st.glue.slice());T.forEach(function(x){piece('t',x.k)});g.forEach(function(x){piece('g',x)});place();
   R.st.T.forEach(function(x){warm(D.T[x.k].w)});R.t1=now();R.pull=null;return true}
  /* 次に出るかもしれない場面の絵を、先に読んでおく(くっついた瞬間に変わるように) */
- function warm(w){if(w&&ART[w]&&typeof artImg==='function')artImg(ART[w].bg)}
+ function warm(w){if(w)need(w)}
  function clearField(){R.P.forEach(function(p){p.e.remove()});R.P=[]}
  function piece(ty,k){var e=el('button','skp '+ty),p={ty:ty,k:k,e:e,x:0,y:0,vx:0,vy:0,r:0,vr:0,sc:0,ph:rnd(0,6)};e.type='button';if(ty==='t'){var i=el('i');e.appendChild(i);e.appendChild(el('span','',D.T[k].t))}else e.textContent=k;e.setAttribute('aria-label',ty==='t'?D.T[k].t:k);e.__p=p;
   e.addEventListener('click',function(ev){if(ev.detail===0&&fing()&&on())tapped(p)});   /* キーボードで選ぶ時 */
@@ -14016,9 +14021,9 @@ var STICK=(function(){
  function trace(e){var o=document.elementFromPoint(e.clientX,e.clientY),b=o&&o.closest&&o.closest('.skcar');if(!b)return;R.C.forEach(function(c,i){if(c.e===b&&!c.on&&(i===0||R.C[i-1].on))light(c)});if(R.C.every(function(c){return c.on})){R.trace=0;R.wait=0;later(200,grow)}}
 
  /* ---------- 上の場面: くっつけた物の場所に変わる・磁石に物がぶらさがる ---------- */
- function world(id){if(!ART[id]||R.w===id&&!R.wt)return;var im=typeof artImg==='function'?artImg(ART[id].bg):null;R.wt={id:id,t:now(),im:im,sw:0}}
+ function world(id){if(!ART[id])return;R.nw=id===R.w?null:{id:id,t:now()};need(id)}
  /* くっつけた物は、キングのふきだしへ飛んで並ぶ(文の意味が、絵で伸びていく)。文が走り出す時に、1つずつ磁石へ飛んでくっつく */
- function king(W,H){var c=ART[R.w]||{},K=(c.dep&&c.dep.king)||(c.hall&&c.hall.king)||(c.room&&c.room.king);return K&&K.x!=null&&K.by!=null?[K.x/1536*W,(K.by-(K.h||262))/960*H]:[W*.45,H*.58]}
+ function king(W,H){var c=ART[art(R.w||D.R[0].w0)]||{},K=(c.dep&&c.dep.king)||(c.hall&&c.hall.king)||(c.room&&c.room.king);return K&&K.x!=null&&K.by!=null?[K.x/1536*W,(K.by-(K.h||262))/960*H]:[W*.45,H*.58]}
  function bubble(W,H,n){var s=W/390,z=Math.round(26*s),k=king(W,H),w=n*z+Math.round(10*s),h=z+Math.round(8*s);return {s:s,z:z,w:w,h:h,k:k[0],x:Math.round(Math.max(5,Math.min(W-w-5,k[0]-w/2))),y:Math.round(Math.max(H*.2,k[1]-h-12*s))}}
  function fly2(k,a,b,ms,z0,z1,cb){var f=el('div','skfly'),s=R;pic(f,k,44);document.body.appendChild(f);tween(ms,function(u){var e=u*u*(3-2*u);f.style.transform='translate('+(a[0]+(b[0]-a[0])*e-22)+'px,'+(a[1]+(b[1]-a[1])*e-22-Math.sin(PI*u)*46)+'px) scale('+(z0+(z1-z0)*e)+')'},function(){f.remove();if(R===s)cb()});setTimeout(function(){f.remove()},ms+1100)}
  function lift(k,r){var st=R.ov.getBoundingClientRect(),n=R.bub.length+R.fl,b=bubble(st.width,st.height,n+1);R.fl++;fly2(k,[r.left+r.width/2,r.top],[st.left+b.x+5*b.s+(n+.5)*b.z,st.top+b.y+b.h/2],400,1,b.z/44,function(){R.fl--;R.bub.push([k,now()]);AU.play('lift')})}
@@ -14027,7 +14032,9 @@ var STICK=(function(){
  function slot(i,st){var s=st.width/390,cx=st.width*.79,cy=st.height*.20,A=[[-26,30],[0,36],[26,30],[-40,50],[-14,58],[14,58],[40,50],[-28,76],[0,82],[28,76],[-12,100],[14,102]];var a=A[i%12];return [cx+a[0]*s,cy+a[1]*s]}
  var MC=['#e8452c','#2f6db5','#2f8f82','#7a4fc0','#ffb300','#e85c9a','#ffd23e'];
  function stage(t,dt){var cv=R.ov,b=cv.parentNode,W=b.clientWidth,H=b.clientHeight,c,i;if(!W)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);
-  var wt=R.wt;if(wt&&!wt.sw){var u=Math.min(1,(t-wt.t)/150);if(u>=1&&(!wt.im||typeof artOKimg!=='function'||artOKimg(wt.im)||t-wt.t>2500)){wt.sw=t;R.w=wt.id;R.S.d.skArt=wt.id}}
+  var wt=R.wt;if(!wt&&R.nw&&need(R.nw.id)){wt=R.wt={id:R.nw.id,t:R.w?t:t-150,sw:0};R.nw=null}
+  if(wt&&!wt.sw&&t-wt.t>=150){wt.sw=t;R.w=wt.id;R.S.d.skArt=art(wt.id)}
+  if(!R.w){c.fillStyle='#10131f';c.fillRect(0,0,W,H);return}   /* いちばん始めの場面が読めるまでは、幕を閉じておく */
   fxs(c,W,H,t);
   if(wt){var k=wt.sw?Math.max(0,1-(t-wt.sw)/220):Math.min(1,(t-wt.t)/150);c.fillStyle='#10131f';for(i=0;i<13;i++)c.fillRect(i*W/13,0,Math.ceil(W/13*k),H);if(wt.sw&&k<=0)R.wt=null}
   /* 磁石 */
