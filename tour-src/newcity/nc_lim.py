@@ -12,7 +12,7 @@ PLACES = {
  'slounge': dict(name='到着の出口', ico='🎈', tip=['到着の出口', '風船と看板で待つ、大家族'], amb='lounge'),
  'apt1': dict(name='2階の広場とタクシー', ico='🛺', tip=['2階の広場ペルスーヨとタクシー', 'ため息のお菓子・動かないタクシーのカフェ・認可タクシー'], amb='lounge'),
  'scafe': dict(name='アルテサノ・カフェ', ico='☕', tip=['アルテサノ・カフェ', 'クスコの豆・パンのかま・夕方のロンチェ'], amb='cafe'),
- 'sshop': dict(name='メルカド・インディオ', ico='🧶', tip=['メルカド・インディオ', 'アルパカのセーター・鳴く焼き物・かばん'], amb='cafe'),
+ 'sshop': dict(name='インディオ市場', ico='🧶', tip=['メルカド・インディオ', 'アルパカのセーター・鳴く焼き物・かばん'], amb='cafe'),
  'shotel': dict(name='カントリー・クラブ・リマ・ホテル', ico='🏨', tip=['カントリー・クラブ・リマ・ホテル', '部屋ごとの古い絵と、ゴルフ場の窓'], amb='room'),
  'sharbour': dict(name='遺跡と博物館', ico='🧱', tip=['遺跡と博物館', 'ラルコ博物館・本だなのピラミッド・毛のない犬'], amb='ath-street'),
  'sbridge': dict(name='崖と橋', ico='🌉', tip=['崖と橋', 'ため息橋・崖のサンドイッチ屋・パラグライダー'], amb='hnl-sea'),

@@ -12,22 +12,31 @@ HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,showMap:showMap,VOPT:VOPT,PREF:PREF,"
           "ENC:typeof ENC!=='undefined'?ENC:null,FR:typeof FR!=='undefined'?FR:null,SCH:typeof SCH208!=='undefined'?SCH208:null};")
 INIT = r"""window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});window.__pick=0;window.__hold=0;window.__vp=0;window.__sr=0;
-try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},8)};speechSynthesis.cancel=function(){}}catch(e){}
+try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},60)};speechSynthesis.cancel=function(){}}catch(e){}
 localStorage.setItem('kanpe-set-v1',JSON.stringify({v:1,vmode:'pick'}));
 (function(){function FS(){this.k=1}
 FS.prototype.start=function(){var me=this,n=0;window.__sr++;function go(){if(!me.k||window.__hold){if(me.k&&me.onend)setTimeout(function(){me.onend&&me.onend({})},400);return}
  var t='',b=[].slice.call(document.querySelectorAll('#panel .dqbox .dq,#panel .jcards .jcard'));
  if(b.length){var x=b[window.__pick%b.length];t=x.classList.contains('jcard')?x.querySelector('.lb').textContent:(x.children[1].firstChild?x.children[1].firstChild.textContent:x.textContent);window.__vp++}
  else t=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');
- if(!t&&n++<30){setTimeout(go,100);return}
+ if(!t.trim()&&b.length===0&&document.querySelector('.cue .w')){var T0=window.__T&&__T.G.scene&&__T.G.scene.turns[__T.G.ti];t=T0&&T0.cue?String(T0.cue).replace(/\*/g,''):'';if(t)window.__blank=(window.__blank||0)+1}
+ if(!t.trim()&&n++<30){setTimeout(go,100);return}
  window.__heard=(window.__heard||[]).concat([[window.__T?__T.G.phase:'',t]]).slice(-6);
  var rs=[{transcript:t,confidence:.95}];rs.isFinal=true;try{if(me.onaudiostart)me.onaudiostart({});if(t&&me.onresult)me.onresult({results:[rs]})}catch(e){window.__errs.push('sr '+e.message)}setTimeout(function(){if(me.k&&me.onend)me.onend({})},20)}setTimeout(go,60)};
 FS.prototype.abort=FS.prototype.stop=function(){this.k=0};window.SpeechRecognition=FS;window.webkitSpeechRecognition=FS})();"""
 
+class Base:
+    """本編のシドニー(比べる用)"""
+    sc = []
+    def vid(self, i): return i
+
+
 def main():
     root, out, page, code = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
     pi, pn = (int(x) for x in (sys.argv[5] if len(sys.argv) > 5 else '0/1').split('/'))   # 手分け: 0/6 など
-    C = nckit.City(code); C.vid = lambda i, f=C.vid: {'fr_meet': 'fr_%s_meet' % code, 'fr_trouble': 'fr_hon_trouble', 'fr_event': 'fr_hon_event'}.get(i) or f(i); os.makedirs(out, exist_ok=True); srv = serve(root); base = 'http://127.0.0.1:%d' % srv.server_address[1]; B = {}; bad = []
+    if code == 'base': C = Base()
+    else: C = nckit.City(code)
+    C.vid = lambda i, f=C.vid: {'fr_meet': 'fr_%s_meet' % code, 'fr_trouble': 'fr_hon_trouble', 'fr_event': 'fr_hon_event'}.get(i) or f(i); os.makedirs(out, exist_ok=True); srv = serve(root); base = 'http://127.0.0.1:%d' % srv.server_address[1]; B = {}; bad = []
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         def new(silent=0):
@@ -45,8 +54,9 @@ def main():
         START = "(v)=>{var T=__T,pl=null;for(var k in T.PBY){if(T.PBY[k].v&&T.PBY[k].v.indexOf(v)>=0){pl=T.PBY[k];break}}if(!pl)pl=T.PBY[Object.keys(T.PBY)[0]];window.__done=0;T.G.evCont=function(){window.__done=1};T.startVid(pl,v)}"
         STATE = "()=>{var G=__T.G,S=G.scene;return {view:G.view,ph:G.phase,ti:G.ti,vid:S&&S.vid,n:S&&S.turns&&S.turns.length,done:window.__done,opts:document.querySelectorAll('#panel .dqbox .dq,#panel .jcards .jcard').length,sil:__T.PREF.silent,p:(document.getElementById('panel')||{}).innerText,m:(document.getElementById('msg')||{}).innerText}}"
         pg = new(); fresh(pg)
-        vids = [C.vid(s['id']) for s in C.sc][pi::pn]
         have = set(pg.evaluate('()=>Object.keys(__T.DLG)'))
+        if code == 'base': C.sc = [dict(id=v) for v in sorted(have) if re.match(r'syd_(?!sch_|cafe242|chat)', v)][:48]
+        vids = [C.vid(s['id']) for s in C.sc][pi::pn]
         lost = [v for v in vids if v not in have]; print('ページに無い場面', lost)
         # 1. 声だけで全部の場面を通す
         ok = 0; tot = 0; stall = []; same = 0; t0 = time.time()
@@ -70,6 +80,8 @@ def main():
                 else: bad.append('%s 止まった場所 %s / エラー %s' % (v, json.dumps(st, ensure_ascii=False)[:420], errs[:2])); snap(pg, 'stuck_' + v); fresh(pg)
             except Exception as ex: bad.append(v + ' ' + str(ex)[:200]); fresh(pg)
         for x in stall: print('とまりかけ', x)
+        print('字を見せない番で言えた回数', pg.evaluate('()=>window.__blank||0'))
+        if code == 'base': print('本編 声で通した場面 %d/%d' % (ok, tot)); br.close(); return done(B, bad)
         print('声で通した場面 %d/%d' % (ok, tot), '%.0f秒' % (time.time() - t0), flush=True)
         # 2. 写真
         fresh(pg)
