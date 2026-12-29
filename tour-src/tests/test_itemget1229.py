@@ -31,6 +31,11 @@ for k, it in D.ITEMS.items():
     chk('%s: 説明は2文・1文8語まで・1文目に英語の名前' % k, len(t) == 2 and all(len(x.split()) <= 8 for x in t) and it['name'].lower() in t[0].lower(), t)
     jp = re.findall(r'[ぁ-んァ-ヶ一-龥]+', json.dumps([it['name'], it['say'], it.get('q', '')], ensure_ascii=False))
     chk('%s: 名前・説明・問いに日本語がない' % k, not jp, jp)
+from PIL import Image
+for k, it in D.ITEMS.items():
+    f = os.path.join(ROOT, 'tour/assets/art', it['pic']); im = Image.open(f).convert('RGBA') if os.path.exists(f) else None
+    chk('%s: 添付の絵・正方形・四すみが透明' % k, im and im.width == im.height and all(im.getpixel(c)[3] == 0 for c in [(0, 0), (im.width - 1, 0), (0, im.height - 1), (im.width - 1, im.height - 1)]), it['pic'])
+chk('背景に放射のすじがない(グラデーションだけ)', 'createRadialGradient' in JS and 'function ray(' not in JS)
 chk('画面に出さない言葉がない', not re.search('復習|テスト|測定|レッスン|AIと話す', json.dumps([D.ITEMS, D.Q, D.YES, D.NO], ensure_ascii=False)))
 chk('言葉の玉だけ、スマホに残ることを1行で言う', [k for k, v in D.ITEMS.items() if v.get('note')] == ['wordball'])
 

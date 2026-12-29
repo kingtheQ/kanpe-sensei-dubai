@@ -3,7 +3,7 @@
 
 新しいアイテムは、ここに1つ足すだけ:
   name  英語の名前(はじめに大きく出る。12字くらいまで)
-  pic   絵。'xxx.png' = tour/assets/art/ の絵(背景なし・ほぼ正方形)。それ以外 = itemget1229.js の PIC にある、コードで描く仮の絵の名前
+  pic   絵。'xxx.png' / 'xxx.webp' = tour/assets/art/ の絵(背景なし・正方形)。fx='sway'(ゆれる)/'pulse'(脈打つ)で説明の間の動き。それ以外 = itemget1229.js の PIC にある、コードで描く仮の絵の名前
   say   ルルが言う説明。[何か, 使い方] の2文。画面にも同じ文が1回だけ出る。*…* で囲んだ言葉は黄色(名前)
   ask   0 = そのままポケットに入る / 1 = 入れるか声で聞く(選んだ時だけ残る)
   q     聞く時のルルの一言(なければ下の Q)
@@ -12,9 +12,9 @@
   many  1 = 何個でも手に入る(言葉の玉)。0 = 1つだけ(もう持っていれば、画面を出さずに次へ進む)
 id は英小文字と数字だけ・12字まで(save.keep の決まり)。画面に「復習」「テスト」「測定」「レッスン」は書かない。"""
 ITEMS = {
-    'worldmap': dict(name='World Map', pic='globe', say=["It's a *world map*!", 'Open it, and see our trip.'], ask=0, keep='none', many=0),
-    'karamic': dict(name='Karaoke Mic', pic='mic', say=["It's a *karaoke mic*!", 'Hold it, and sing your song.'], ask=1, keep='save', many=0),
-    'wordball': dict(name='Word Ball', pic='ball', say=["It's a *word ball*!", 'Touch it, and hear your words again.'], ask=1, keep='own', many=1,
+    'worldmap': dict(name='World Map', pic='item-world-map-v1.webp', say=["It's a *world map*!", 'Open it, and see our trip.'], ask=0, keep='none', many=0),
+    'karamic': dict(name='Karaoke Mic', pic='item-karaoke-mic-v1.webp', fx='sway', say=["It's a *karaoke mic*!", 'Hold it, and sing your song.'], ask=1, keep='save', many=0),
+    'wordball': dict(name='Word Ball', pic='item-voice-orb-v1.webp', fx='pulse', say=["It's a *word ball*!", 'Touch it, and hear your words again.'], ask=1, keep='own', many=1,
                      q='Should I keep your words in my pocket?', note='入れた時だけ、このスマホの中に残ります'),
 }
 Q = 'Should I put it in my pocket?'          # ask=1 の時の、ふつうの聞き方
