@@ -52,7 +52,7 @@ BGS = {
  'ollanta': dict(ja='オリャンタイタンボの駅', wall='#a9cbe0', floor='#a59f92', out=True, tr=True, zone='station', tags='SGA', look='谷の小さな駅のホーム。青い列車(会社のマークなし)、荷物をあずける窓口、すぐうしろに切り立った山と段々畑'),
  'train': dict(ja='谷を走る列車', wall='#5f8a78', floor='#6b5a48', out=False, tr=True, zone='ride', tags='SVP', look='Vistadome のような列車の中。天井まで続く大きな窓、むかい合わせの席と小さなテーブル、窓の外は深い谷と白い川と緑の山'),
  'busline': dict(ja='ふもとの村のバス乗り場', wall='#9fc2b2', floor='#9b968c', out=True, tr=True, zone='stop', tags='GUA', look='マチュピチュのふもとの村。川ぞいの道、緑と白の小型バス、店の前をこえてのびる列、頭の上まで緑の山'),
- 'mpgate': dict(ja='マチュピチュの門', wall='#b7cfc4', floor='#a49b8b', out=True, zone='booth', tags='LGT', look='マチュピチュの入口。券を見る窓口が2つ、列のさく、持ちこめない物の絵の案内板、石の細い道がカーブの先へ消えている。遺跡はまだ見えない'),
+ 'mpdoor': dict(ja='マチュピチュの門', wall='#b7cfc4', floor='#a49b8b', out=True, zone='booth', tags='LGT', look='マチュピチュの入口。券を見る窓口が2つ、列のさく、持ちこめない物の絵の案内板、石の細い道がカーブの先へ消えている。遺跡はまだ見えない'),
  'mpview': dict(ja='マチュピチュの見はらし', wall='#e6ecec', floor='#86a866', out=True, zone='nature', tags='VPC', look='上の段からのマチュピチュ。半分は白い雲、雲の切れ間に石の家と段、おくに高くとがった山(ワイナ・ピチュ)。手前は短い草の段'),
  'mpterrace': dict(ja='マチュピチュの段々畑', wall='#b9d8dc', floor='#7fa757', out=True, zone='nature', tags='VPC', look='石で組んだ段々畑のわきの細い道。まんなかに茶色と白のリャマが1頭、まつげが長い。草、石のかべ、下に深い谷'),
  'checkin': dict(ja='チェックイン', wall='#e3dccd', floor='#a6a49c', out=False, tr=True, zone='hall', tags='LXG', look='1階のチェックインのカウンターの列。はかり、案内板、ガラスのむこうに山なみ'),
@@ -109,13 +109,13 @@ FRIEND = dict(name='Killa', g='f', art='n1218h116-l_bridge', head=116, look='友
  # マイアミの担当(nc_mia.py の VISITOR)の便りと同じ文
  chat={'msgs': ['Allillanchu? It is Killa. I am in Miami. The air here is so thick that I could weave it.', 'I am on the beach, by the pink tower. I am waiting for the moon. Come and hold a thread for me.', 'The rain here is very quick. If someone says You can stand under here, say: Thank you, you are very kind!'], 'cands': ['I will hold the thread!', 'I am coming to the pink tower!', 'Thank you, you are very kind!'], 'react': [(['thread', 'hold', 'weave', 'moon'], 'Good. You have kind hands. Not fast, but kind.'), (['come', 'coming', 'sure', 'yes', 'ok', 'okay', 'great', 'beach', 'tower'], 'I will wait. Waiting is half of weaving.'), (['rain', 'umbrella', 'kind', 'thank', 'thanks'], 'Yes. Wet wool is heavy, and it smells like a sheep.')], 'dflt': 'I will think about that for three days.', 'bye': 'I will leave the last row open for you.', 'afterT': 'You are dry. Good. My cloth is a little jealous.', 'afterE': 'Your knot is an island now. Every sea needs one.'},
  reunion=dict(
-  hi=[("Allillanchu? It's me, %s. I saw your orange scarf first.", [("Allillanmi! What a surprise!", "The best ones are quiet."), ("Killa! You are so far from home!", "The moon is, too. She is fine.")]),
+  hi=[("Allillanchu? It's me, %s. I saw your orange scarf first.", [("Allillanmi! It is really you!", "The best ones are quiet."), ("Killa! You are so far from home!", "The moon is, too. She is fine.")]),
       ("%s here. Don't sit down yet! ...Okay. No sky on this chair.", [("Ha ha! You remember!", "I check every chair now."), ("How is your cloth?", "It has four stars. Two look like stars.")]),
       ("I was looking up, and there you were. It's %s.", [("I'm not a star!", "No. But you are easy to find."), ("Allillanchu, Killa?", "Allillanmi! You kept my words.")])],
   ask=[("Did you look at the sky last night?", [("Yes, for a minute.", "One minute is a good start."), ("No, I fell asleep.", "It's okay. It will be there tonight.")]),
        ("What is the slowest thing you did today?", [("I ate breakfast slowly.", "Then you are a little bit from Cusco."), ("Nothing. I was in a hurry!", "Then walk to that corner with me. Slowly.")]),
        ("Which color will you remember from this city?", [("Blue, like the sky.", "I will put a little in my cloth."), ("The red roofs.", "Red is hard to make. Good choice.")])],
-  bye=[("Paqarinkama. Till tomorrow, somewhere.", "Paqarinkama, Killa!"), ("Go slowly. The moon does, too.", "I will! See you!"), ("I have to go. I am never late, only slow.", "Ha ha! Bye, Killa!")]),
+  bye=[("Paqarinkama. Till tomorrow, somewhere.", "Paqarinkama, Killa!"), ("Go slowly. The moon does, and she always arrives.", "I will! See you!"), ("I have to go. I am never late, only slow.", "Ha ha! Bye, Killa!")]),
 )
 # クスコに遊びに来ている友達(前の町リマの友達)
 VISITOR = dict(name='Mateo', city='Lima', g='m', art='n1221h131-b_riverside', head=131, look='友達マテオ(男・短いかみ・白いシャツ・肩に小さなリュック)',
@@ -129,11 +129,11 @@ VISITOR = dict(name='Mateo', city='Lima', g='m', art='n1221h131-b_riverside', he
  reunion=dict(
   hi=[("Chévere! It's %s! I took one hill, and the hill won.", [("Mateo! Breathe!", "I am! It's a full-time job!"), ("Allillanchu, Mateo?", "Allillanmi! See? I'm learning!")]),
       ("King! Lulu! It's %s from Lima! Did you eat yet?", [("Yes, but I can eat again!", "That's why we are friends!"), ("Not yet!", "Then why are we standing here?")]),
-      ("I know that orange scarf! It's %s!", [("How are the waves, Mateo?", "No waves here. Only stairs!"), ("What a surprise!", "I surprised my legs, too!")])],
+      ("I know that orange scarf! It's %s!", [("How are the waves, Mateo?", "No waves here. Only stairs!"), ("You climbed all the way up!", "My legs are still asking why!")])],
   ask=[("What is the best thing you ate here?", [("The soup.", "The soup! I want to meet the cook."), ("The potatoes.", "Which one? There are thousands!")]),
        ("Can you walk and talk at the same time here?", [("Yes, now I can.", "Teach me! I can only do one."), ("No, not yet.", "Good. Then let's sit and talk.")]),
        ("What does that cloud look like to you?", [("A fish.", "With lemon, please!"), ("Just a cloud.", "Lulu says that, too!")])],
-  bye=[("I smell bread. I have to go!", "Go! Slowly!"), ("Eat first, surf later! See you!", "See you, Mateo!"), ("I'll go down now. Down is my favorite direction!", "Ha ha! Take care!")]),
+  bye=[("I smell bread. I have to go!", "Go! Slowly!"), ("Eat first, surf later. Chévere! See you!", "See you, Mateo!"), ("I'll go down now. Down is my favorite direction!", "Ha ha! Take care!")]),
 )
 FRONT_LETTER = ("Mr. King, one more thing. A letter is waiting for you. It climbed the hill, too.", "キングさま、もうひとつ。お手紙が、お待ちしておりました。この子も、坂をのぼってきたんです。", "You're welcome. It rested on my desk for a day, like everybody else.", "どういたしまして。みなさまと同じで、机の上で1日、休ませておきました。")
 
@@ -235,3 +235,6 @@ TALK_NOD = dict(f='uk', m='us')
 NEIGHBORS = dict(prev2=('マドリード', 'Madrid', -3.57, 40.49), prev=('リマ', 'Lima', -77.11, -12.02), next=('マイアミ', 'Miami', -80.29, 25.79), air='LATAM')
 # リマの担当(nc_lim.py の NEXT_LETTER)と同じ手紙
 THIS_LETTER = {'c': 'Cusco', 'f': 'the juice lady at the market', 't': 'Hello from Cusco, my king!\nWe are very high up, so please walk slowly.\nDrink water, eat a little, and bring a warm hat.\nI will keep a chair for you. No ice, right?', 'j': 'クスコから、こんにちは、わたしの王さま！\nここはとても高いところだから、ゆっくり歩いてね。\n水を飲んで、食事は少なめに、あたたかいぼうしを持ってきて。\nいすをひとつ、とっておくよ。氷はなし、だよね？', 'jf': '市場のジュース屋より'}
+
+# ルルのおっちょこちょい(後半の町は2つ。寄り道の場面の、選択のない番のあと)
+CLUMSY = [('x_train', 3, 'I practiced the turn, too. Now I am facing the wall.'), ('x_mp_cloud', 3, 'I said good morning to somebody. It was a coat on a rock.')]

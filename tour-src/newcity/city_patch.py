@@ -204,7 +204,7 @@ class Patch:
         k0 = s.count("dict(sid='%s_" % c)
         s = re.sub(r"^    dict\(sid='(%s_|fr_hon_|fr_%s_).*?^    (\]\)|\s*\}\)),?\n" % (c, c), '', s, flags=re.M | re.S)
         s = re.sub(r"^    dict\(sid='%s_[^\n]*\n" % c, '', s, flags=re.M)
-        self.wr('grow1224_late.py', s + '\nimport nc_run as _nc\nFEEL += _nc.feel()\n')
+        self.wr('grow1224_late.py', s + '\nimport nc_run as _nc\nFEEL += _nc.feel()\nCLUMSY += _nc.clumsy()\n')
         s = self.rd('names1228_data.py')
         for g, t in C.m.NAMES.items():
             have = set(x.strip().lower() for x in re.findall(r'"([^"]*)"', s) for x in x.split(' / '))

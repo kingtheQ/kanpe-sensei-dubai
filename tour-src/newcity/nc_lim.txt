@@ -687,7 +687,7 @@ K Chévere! And what was your wish? ;; チェベレ！それで、願いごと�
 N ...Oh no. I was so busy with my shoes. I forgot to wish. ;; ……ああ、どうしよう。くつのことで頭がいっぱいで。願うのをわすれた。
 K Then you have to do it again! ;; じゃあ、もう1回ですね！
 ~ keep | もう1回だと言う
-~ gift | base | 自分の願いをゆずる | You can have my wish. I still have it. ;; わたしの願いをあげます。まだ持ってるので。 => You'd give me yours? ...Then I wish you a good trip. ;; くれるの？……じゃあ、おふたりの旅が、いい旅になりますように。
+~ gift | wow | 自分の願いをゆずる | You can have my wish. I still have it. ;; わたしの願いをあげます。まだ持ってるので。 => You'd give me yours? ...Then I wish you a good trip. ;; くれるの？……じゃあ、おふたりの旅が、いい旅になりますように。
 ! Number eleven! Mmm!
 
 === rv_sandwich_cloud @sbridge ^x_sandwich | かべに、あの言葉がはってあった

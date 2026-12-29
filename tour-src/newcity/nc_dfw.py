@@ -120,12 +120,12 @@ FRIEND = dict(name='Josie', g='f', art='n1220h139-sg_rider', head=139, look='友
   ask=[("Did you put your hat down the right way today?", [("Upside down, every time!", "Good. Your luck is still in there."), ("I forgot once.", "Pick it up, say sorry, and we'll never speak of it.")]),
        ("Did you take a road with no name yet?", [("Yes, by mistake!", "Those are the best ones. I'll name it after you."), ("Only big roads.", "Turn left once. Just once. For me.")]),
        ("Guess where my foot got stuck this morning?", [("In your boot?", "Close! In the stirrup. I hopped around the whole barn."), ("In a pie?", "Ha! I wish! In the stirrup.")])],
-  bye=[("Crown down, chin up! See you down the road!", "See you, Josie!"), ("My horse hates waiting. Bye now!", "Give him an apple from me!"), ("If you get lost, look for me. I'm in the corner of the map!", "I will! Bye!")]),
+  bye=[("Crown down, chin up. That's how I live! See you, King!", "See you, Josie!"), ("My horse hates waiting. Bye now!", "Give him an apple from me!"), ("If you get lost, look for me. I'm in the corner of the map!", "I will! Bye!")]),
 )
 # ダラスに遊びに来ている友達。人柄・決まり文句・チャット・再会は、マイアミの設定(nc_mia.py の FRIEND)と同じ文にそろえた(2026-12-29 の写し)
 VISITOR = dict(name='Danny', city='Miami', trouble_at='immig1', trouble_who='Airport volunteer', trouble_art='n1219h154-s_guide', event_at='x_park',
  art='n1218h154-l_luzia', head=154, look='友達ダニー(男・黒い短い髪・白いグアジャベラを外に出して着る・手にコーヒーのカップがのった紙のふた)',
- sig=("Coffee, family, ocean. In that order!", "コーヒー、家族、海。この順番！"),
+ sig=("Slam it down and tell me everything!", "ドミノをたたきつけて、全部話してよ！"),
  persona="Talkative and warm. Plays dominoes with his four uncles and swims in the ocean every morning. Talks about his family all the time. Says 'Dale!' when something is decided.",
  chat=dict(msgs=["It is Danny! I am in Dallas now. Do you know where the ocean is here? I asked three people. They laughed!", "Come and play dominoes with me. I brought the box from home. My uncles counted every tile before I left!", "Oh, and your hat! If you wear one inside, someone may say: You can hang it over there. Then say: Thank you, I will!"],
    cands=["I will come and play!", "There is no ocean there!", "Thank you, I will!"],
@@ -138,7 +138,7 @@ VISITOR = dict(name='Danny', city='Miami', trouble_at='immig1', trouble_who='Air
   ask=[("What time did you wake up? I saw the sun come up!", [("Very early, too.", "Then you are one of us! Morning people!"), ("Not early. Sorry!", "No problem. The sun comes back tomorrow.")]),
        ("Who did you call today? You have to call somebody!", [("I called my family.", "Good! Tell them Danny says hi."), ("Nobody yet.", "Then call now. I will hold your bag!")]),
        ("Did you share a coffee with anyone here?", [("Yes, with Lulu.", "She drinks coffee? Oh, she just holds it. Cute!"), ("No, I drank it alone.", "Alone? A coffee gets sad that way!")])],
-  bye=[("I have to go. My uncle is alone with the good chair!", "Run, Danny! Save the chair!"), ("Dale! See you by the water, any water!", "See you, cousin!"), ("Eat something! That is not me, that is my mom.", "Ha ha! I will! Bye!")]),
+  bye=[("I have to go. My uncle is alone with the good chair!", "Run, Danny! Save the chair!"), ("See you by the water! Slam it down and tell me everything!", "See you, cousin!"), ("Eat something! That is not me, that is my mom.", "Ha ha! I will! Bye!")]),
 )
 FRONT_LETTER = ("Hold on, King. You've got mail. Real mail, with a stamp and everything.", "ちょっと待って、キングさま。お手紙が来てます。本物の、切手までついたやつ。", "Sure thing. I read the postcard side. ...Only the picture!", "どういたしまして。はがきのほう、見ちゃいました。……絵だけですよ！")
 
@@ -239,3 +239,6 @@ TALK_NOD = dict(f='us', m='soft')
 NEIGHBORS = dict(prev2=('クスコ', 'Cusco', -71.94, -13.54), prev=('マイアミ', 'Miami', -80.29, 25.79), next=('ホノルル', 'Honolulu', -157.92, 21.32), air='American Airlines')
 THIS_LETTER = dict(c='Dallas', f='the fire keeper at the smoky lunch place', t="Hello from Dallas!\nOur fire has been awake all night, waiting for you.\nWalk slow, say hi to everybody, and come hungry.\nP.S. Your coat will smell like us for a week. Sorry!",
                    j="ダラスから、こんにちは！\nうちの火は、ひと晩じゅう起きて、おふたりを待っています。\nゆっくり歩いて、みんなにあいさつして、おなかをすかせて来てね。\n追伸　コートは1週間、うちのにおいがします。ごめんなさい！", jf='煙の香りの食堂の、火の番より')
+
+# ルルのおっちょこちょい(後半の町は2つ。寄り道の場面の、選択のない番のあと)
+CLUMSY = [('x_tower', 3, 'I looked from the wrong side. My foot is very far away.'), ('x_boots', 3, 'I tried some boots, too. They were on the wrong feet. Your feet.')]

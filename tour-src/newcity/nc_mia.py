@@ -116,7 +116,7 @@ FRIEND = dict(name='Danny', g='m', art='n1218h154-l_luzia', head=154, look='友�
   ask=[("What time did you wake up? I saw the sun come up!", [("Very early, too.", "Then you are one of us! Morning people!"), ("Not early. Sorry!", "No problem. The sun comes back tomorrow.")]),
        ("Who did you call today? You have to call somebody!", [("I called my family.", "Good! Tell them Danny says hi."), ("Nobody yet.", "Then call now. I will hold your bag!")]),
        ("Did you share a coffee with anyone here?", [("Yes, with Lulu.", "She drinks coffee? Oh, she just holds it. Cute!"), ("No, I drank it alone.", "Alone? A coffee gets sad that way!")])],
-  bye=[("I have to go. My uncle is alone with the good chair!", "Run, Danny! Save the chair!"), ("Dale! See you by the water, any water!", "See you, cousin!"), ("Eat something! That is not me, that is my mom.", "Ha ha! I will! Bye!")]),
+  bye=[("I have to go. My uncle is alone with the good chair!", "Run, Danny! Save the chair!"), ("See you by the water! Slam it down and tell me everything!", "See you, cousin!"), ("Eat something! That is not me, that is my mom.", "Ha ha! I will! Bye!")]),
 )
 # マイアミに遊びに来ている友達(前の前の町、クスコの友達)
 VISITOR = dict(name='Killa', city='Cusco', g='f', art='n1218h116-l_bridge', head=116, look='友達キリャ(女・長いかみ・紺色の織りかけの布・小さな糸つむぎの道具。くつをぬいで手に)', trouble_at='train1', trouble_who='Bus driver', trouble_art='n1218h201-l_bus', event_at='x_tower',
@@ -131,8 +131,9 @@ VISITOR = dict(name='Killa', city='Cusco', g='f', art='n1218h116-l_bridge', head
       ("You are late. Or I am early. It is %s.", [("Were you waiting for me?", "No. I was sitting. It looks the same."), ("Sorry! We got lost!", "Good. Lost people see more."), ("Killa! You are here, too!", "Yes. The world is a small blanket.")]),
       ("I counted the stars last night, and one was missing. It is %s. I think it was you.", [("I am a star?", "A small one. But you are never on time."), ("Did you find it?", "Yes. It was behind a cloud, eating."), ("That is so kind!", "Don't tell the other stars.")])],
   ask=[("What did you hear when the city was quiet?", [("I heard the wind.", "It says the same thing to me. Hello, and goodbye."), ("It was never quiet!", "Then you must listen between the noises.")]),
-       ("Is there still some thread on your sleeve? It is mine.", [("Yes, I kept it.", "Good. Now I know where you are."), ("Oh no, I lost it!", "It is all right. It's looking for you.")])],
-  bye=[("I will go now. Slowly, so it is not sad.", "Goodbye, Killa. Slowly!"), ("Look up tonight. We will see the same moon.", "I will look for her!")]))
+       ("Is there still some thread on your sleeve? It is mine.", [("Yes, I kept it.", "Good. Now I know where you are."), ("Oh no, I lost it!", "It is all right. It's looking for you.")]),
+       ("Do you still hold your cup with two hands?", [("Always. You taught me!", "Good. Then the cup is happy."), ("No. It is so warm here!", "Then do it for the cup.")])],
+  bye=[("Go slowly. The moon does, and she always arrives.", "Goodbye, Killa. Slowly!"), ("I am not leaving. I am only walking in front.", "Ha ha! Then we will follow you!"), ("Look up tonight. We will see the same moon.", "I will look for her!")]))
 FRONT_LETTER = ("One more thing, sir. This came for you today. A real letter, with a real stamp.", "それから、キングさま。今日、こちらが届きました。本物の切手をはった、本物のお手紙です。", "My pleasure. I did not read it. But I did smell the paper a little.", "どういたしまして。読んではおりません。紙の香りだけ、少しかぎました。")
 
 LOCAL_FIN = {'bye': ["Dale! Bye!", "Take it easy!"]}
@@ -231,3 +232,6 @@ TALK_NOD = dict(f='us', m='us')
 # ---- 前の町・次の町(名前だけ)。prev2=2つ前 prev=1つ前(乗り継ぎ) next=次 ----
 NEIGHBORS = dict(prev2=('クスコ', 'Cusco', -71.94, -13.54), prev=('リマ', 'Lima', -77.11, -12.02), next=('ダラス', 'Dallas', -97.04, 32.90), air='LATAM')
 THIS_LETTER = {'c': 'Miami', 'f': 'the little coffee window', 't': 'Hello, King and Lulu!\nI hear you are flying down from the mountains.\nIt is warm here, and the sea is very close.\nTake off your sweaters. I will keep a small coffee for you!', 'j': 'キング、ルル、こんにちは！\n山の上から、飛んでおりてくるんだってね。\nこっちはあたたかくて、海がすぐそこだよ。\nセーターはぬいでおいで。小さなコーヒーをとっておくね！', 'jf': '小さなコーヒーの窓口より'}
+
+# ルルのおっちょこちょい(後半の町は2つ。寄り道の場面の、選択のない番のあと)
+CLUMSY = [('x_azucar', 3, 'I told our ice cream to stay out of the sun. Too late.'), ('x_wynwood', 3, 'I painted, too. I painted my foot. It is very modern.')]

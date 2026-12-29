@@ -94,7 +94,7 @@ def feel():
     return out
 
 
-def clumsy(): return []
+def clumsy(): return [dict(sid=C.vid(k), ti=ti, rl=rl) for k, ti, rl in getattr(C.m, 'CLUMSY', [])]
 
 
 def fins(): return dict((C.vid(s['id']), s['fin']) for s in C.sc if s['fin'] and not s['id'].startswith('fr_'))

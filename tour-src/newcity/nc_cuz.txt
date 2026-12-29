@@ -415,7 +415,7 @@ K You were great! One more time! ;; 最高でした！もう1回！
 ! Never! ...Maybe tomorrow.
 w model=モデル, gorge=深い谷, calm=落ち着いた, hero=英雄, turn=回る
 
-=== x_mp_gate @sbondi %gateman #mpgate doc
+=== x_mp_gate @sbondi %gateman #mpdoor doc
 i バスをおりると、マチュピチュの門。まだ、石のひとつも見えない。係の人は、券と、パスポートと、顔を、同じだけ時間をかけて見くらべる。
 N Ticket and passport, please. The real passport, not a photo of it. ;; 券とパスポートを。写真ではなく、本物のパスポートです。
 K Here they are. Are we on time? ;; どうぞ。時間は、合っていますか。

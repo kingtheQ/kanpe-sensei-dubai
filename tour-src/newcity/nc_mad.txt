@@ -568,6 +568,8 @@ K Ha ha! So he helped you! ;; はは！手伝ってくれたんですね！
 K Yes, but more handsome. ;; うん、でももっとかっこいい。
 N Forty years, and today I finally had a visitor. Two visitors! ;; 40年たって、今日やっと、わしに会いに来た人がいた。それもふたり！
 K We will come again to see your photo! ;; また写真を見に来ます！
+~ keep | また写真を見に来ると言う
+~ friends | step | 店じゅうに、友だちの写真だと教える | Everybody, look up! That is our friend! ;; みなさん、上を見て！あれ、ぼくらの友だちです！ => Shh! ...No, no. Say it again. Louder. ;; しーっ！……いや、いや。もう1回言ってくれ。もっと大きく。
 ! See you, friends!
 
 === rv_shop_peach @sshop ^shop1 | 果物屋が、あの果物のその後を聞いてきた

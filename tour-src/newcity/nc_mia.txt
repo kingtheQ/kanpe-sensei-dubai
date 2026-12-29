@@ -561,7 +561,7 @@ K Oh, the five little cups! What did they say? ;; ああ、小さなカップの
 N They said, "Where is the one who pours too much?" ;; 「あの、注ぎすぎる人はどこ？」って。
 K I pour with love! ;; 愛をこめて注いでるんです！
 ~ keep | 愛をこめていると言う
-~ again | wow | もうひとつ頼んで、また配ると言う | One more colada, please. I will pour for everybody! ;; コラーダをもうひとつ。みんなに注ぎます！ => That's my boy! Five cups, and a towel, just in case. ;; それでこそ！カップ5つと、念のため、ふきんもね。
+~ again | step | もうひとつ頼んで、また配ると言う | One more colada, please. I will pour for everybody! ;; コラーダをもうひとつ。みんなに注ぎます！ => That's my boy! Five cups, and a towel, just in case. ;; それでこそ！カップ5つと、念のため、ふきんもね。
 @lulu King, last time you poured it on your shoe. ;; キング、このまえは、くつに注いでたよ。
 K My shoe was tired, Lulu. ;; くつも、つかれてたんだよ、ルル。
 N Ha! Put your elbows down. In this window, two times is a cousin. Three times, you wash cups. ;; はは！ひじをついて、ゆっくりして。この窓口じゃ、2回来たら、いとこ。3回来たら、カップ洗いよ。
@@ -675,7 +675,7 @@ K Right here, in front of you. ;; ここです、あなたの目の前で。
 @lulu I will guard the towels! ;; わたし、タオルの見張りをする！
 K Lulu takes her job very seriously. ;; ルルは、仕事にすごくまじめなんです。
 ~ keep | ルルはまじめだと言う
-~ hire | wow | ルルを助手にと頼む | Do you need a small helper up there? ;; 塔の上に、小さな助手はいりませんか。 => Can she sit still and look at the sea for eight hours? ...Oh. She can. ;; 8時間、じっと海を見ていられる？……ああ。できるのね。
+~ hire | step | ルルを助手にと頼む | Do you need a small helper up there? ;; 塔の上に、小さな助手はいりませんか。 => Can she sit still and look at the sea for eight hours? ...Oh. She can. ;; 8時間、じっと海を見ていられる？……ああ。できるのね。
 N You know, somebody left a can of blue paint at my door last night. ;; そういえば、ゆうべ、だれかが塔の戸口に、青いペンキのかんを置いていったの。
 K It was not us! But will you use it? ;; わたしたちじゃないです！でも、使うんですか。
 N I opened it. I looked at it. Then a little boy ran up and yelled, "I found the pink one, Mom!" ;; 開けてみた。じっと見た。そしたら、男の子が走ってきて、さけんだの。「ママ、桃色の、見つけた！」

@@ -115,7 +115,7 @@ FRIEND = dict(name='Mateo', g='m', art='n1221h131-b_riverside', head=131, look='
   ask=[("Did you fall down on this trip?", [("Yes, in front of everybody!", "Perfect! Then you're learning."), ("Not yet.", "Easy. There's still time.")]),
        ("What did you eat this morning?", [("Bread and coffee.", "The best breakfast is the simple one."), ("Nothing yet.", "Nothing? Come. We fix that now.")]),
        ("Did you see the sun this week?", [("Yes, for one minute.", "In Lima, we call that summer!"), ("No, only clouds.", "Then you're ready to live with us.")])],
-  bye=[("The next wave always comes. See you, King!", "See you, Mateo!"), ("I have to go. My rice is alone!", "Run! Save the rice!"), ("Go easy, my friend. Chau!", "Chau, Mateo!")]),
+  bye=[("The next wave always comes. See you, King!", "See you, Mateo!"), ("I have to go. My rice is alone!", "Run! Save the rice!"), ("Eat first, surf later. Chévere! Chau, my friend!", "Chau, Mateo!")]),
 )
 # リマに遊びに来ている友達(マドリードのルシア。言葉は nc_mad.py の FRIEND と同じ)
 VISITOR = dict(name='Lucia', city='Madrid', g='f', art='n1218h118-l_nata', head=118, trouble_at='train1', trouble_who='Bus driver', trouble_art='n1218h201-l_bus', event_at='x_bridge',
@@ -126,13 +126,13 @@ VISITOR = dict(name='Lucia', city='Madrid', g='f', art='n1218h118-l_nata', head=
    react=[(['clap', 'dance', 'fun'], "Yes! Loud hands, please!"), (['come', 'sure', 'yes', 'ok', 'okay', 'great'], "Great! See you at the square!"), (['coat', 'cold', 'thank', 'thanks'], "Good. Dancers need warm friends!")],
    dflt="Ha ha! See you tonight!", bye="I'll keep the chocolate hot.", afterT="You took a coat, right? Smart!", afterE="Thank you for clapping! My feet were so happy."),
  reunion=dict(
-  hi=[("Hola! It's me, %s! Look, no chocolate on my shoes today!", [("Lucia! What a surprise!", "I know! I love surprises!"), ("You look great!", "It's the new shoes!"), ("Clap, clap!", "Ha! You remembered my rule!")]),
+  hi=[("Hola! It's me, %s! Look, no chocolate on my shoes today!", [("Lucia! I know that voice!", "Everybody does! Even the pigeons!"), ("You look great!", "It's the new shoes!"), ("Clap, clap!", "Ha! You remembered my rule!")]),
       ("I heard your voice, and my feet stopped. It's %s!", [("Your feet know me?", "They know everybody nice!"), ("Hola, Lucia!", "Hola! Give me a big hello!"), ("Are you dancing today?", "Always. Even in line!")]),
       ("King! %s from Madrid! Do I still smell like churros?", [("A little, and I like it!", "Ha ha! It never washes out."), ("No, like flowers!", "Liar! But thank you."), ("Now I am hungry!", "Me too! Always!")])],
   ask=[("Did you dance anywhere on your trip?", [("Only in my room.", "That counts! Best stage in the world."), ("Not yet.", "Then tap one foot. There, you started!")]),
        ("What was the loudest place today?", [("The market!", "Markets are music, right?"), ("Lulu!", "Ha! She has a big voice for a small robot.")]),
        ("Are your feet tired?", [("Yes, very tired.", "Put them up on a wall. Dancer's secret."), ("No, I am fine.", "Then you can carry my bag!")])],
-  bye=[("Clap first, think later! See you!", "I will! Bye, Lucia!"), ("I have to run. My teacher hates late feet!", "Run! Good luck!"), ("Hasta luego! Keep your hands loud!", "Hasta luego!")]))
+  bye=[("Clap first, think later. That's my rule! See you!", "I will! Bye, Lucia!"), ("I have to run. My teacher hates late feet!", "Run! Good luck!"), ("Hasta luego! Keep your hands loud!", "Hasta luego!")]))
 FRONT_LETTER = ("Before you go up, sir. This came for you. It traveled more slowly than you did.", "お部屋へ行かれる前に、キングさま。お手紙が届いております。おふたりより、ゆっくり旅をしてまいりました。", "Not at all, sir. A letter is the only thing here that is allowed to arrive late.", "とんでもございません。ここでは、おくれて着いてもよいのは、お手紙だけでございます。")
 
 LOCAL_FIN = {'bye': ["Chau!", "Nos vemos!"]}
@@ -231,3 +231,6 @@ TALK_NOD = dict(f='uk', m='soft')
 NEIGHBORS = dict(prev2=('ヘルシンキ', 'Helsinki', 24.96, 60.32), prev=('マドリード', 'Madrid', -3.57, 40.49), next=('クスコ', 'Cusco', -71.94, -13.54), air='')
 THIS_LETTER = dict(c='Lima', f='the sandwich shop by the sea cliff', t="Hello, King and Lulu!\nI hear you are flying to Lima.\nThe sky here is gray, but the food is full of color.\nLeave some room in your stomach. I will save you a warm sandwich!",
                    j="キング、ルル、こんにちは！\nリマへ飛んでくるって聞いたよ。\nこっちの空は灰色だけど、食べものは色とりどり。\nおなかをすかせておいで。あたたかいサンドイッチをとっておくね！", jf='海の崖のそばのサンドイッチ屋より')
+
+# ルルのおっちょこちょい(後半の町は2つ。寄り道の場面の、選択のない番のあと)
+CLUMSY = [('x_larco', 3, 'I waved at a pot. It did not wave back. How rude.'), ('x_bridge', 3, 'I held my breath, too. Then I remembered. I have none.')]

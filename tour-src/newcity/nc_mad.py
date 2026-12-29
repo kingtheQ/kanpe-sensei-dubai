@@ -115,7 +115,7 @@ FRIEND = dict(name='Lucia', g='f', art='n1218h118-l_nata', head=118, look='友�
   ask=[("Did you dance anywhere on your trip?", [("Only in my room.", "That counts! Best stage in the world."), ("Not yet.", "Then tap one foot. There, you started!")]),
        ("What was the loudest place today?", [("The market!", "Markets are music, right?"), ("Lulu!", "Ha! She has a big voice for a small robot.")]),
        ("Are your feet tired?", [("Yes, very tired.", "Put them up on a wall. Dancer's secret."), ("No, I am fine.", "Then you can carry my bag!")])],
-  bye=[("Clap first, think later! See you!", "I will! Bye, Lucia!"), ("I have to run. My teacher hates late feet!", "Run! Good luck!"), ("Hasta luego! Keep your hands loud!", "Hasta luego!")]),
+  bye=[("Clap first, think later. That's my rule! See you!", "I will! Bye, Lucia!"), ("I have to run. My teacher hates late feet!", "Run! Good luck!"), ("Hasta luego! Keep your hands loud!", "Hasta luego!")]),
 )
 # マドリードに遊びに来ている友達(本編のホノルルの友達)。次の町からは、前の町の友達が来る
 VISITOR = dict(name='Leilani', city='Honolulu', trouble_at='train1', trouble_who='Bus driver', trouble_art='n1218h201-l_cab', event_at='x_boat',
@@ -222,3 +222,6 @@ TALK_NOD = dict(f='uk', m='soft')
 NEIGHBORS = dict(prev2=('ロヴァニエミ', 'Rovaniemi', 25.83, 66.56), prev=('ヘルシンキ', 'Helsinki', 24.96, 60.32), next=('リマ', 'Lima', -77.11, -12.02), air='Finnair')
 THIS_LETTER = dict(c='Madrid', f='the chocolate shop in the little lane', t="Hello from Madrid!\nPeople here eat dinner very late.\nSo please sleep on the plane!\nI will keep the chocolate warm for you.",
                    j="マドリードから、こんにちは！\nこの町の人は、夜ごはんがとてもおそいよ。\nだから、飛行機で寝ておいてね！\nチョコレートは、あたたかくしておくよ。", jf='小さな路地のチョコレート屋より')
+
+# ルルのおっちょこちょい(後半の町は2つ。寄り道の場面の、選択のない番のあと)
+CLUMSY = [('x_prado', 3, 'I stood very still. Somebody tried to read my label.'), ('x_boat', 3, 'I said sorry to a duck. Just to be ready.')]
