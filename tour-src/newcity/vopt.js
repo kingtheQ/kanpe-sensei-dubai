@@ -78,3 +78,7 @@ function voptFeel(){
 (function(){var m=typeof document!=='undefined'&&document.getElementById&&document.getElementById('msg');if(!m||!m.addEventListener)return;
  m.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('button'))return;var h=document.getElementById('tapHint');if(h&&h.textContent==='▼')return;
   if(G.scene&&(G.phase==='pass'||G.phase==='rep'||(G.phase==='npc'&&spSay))){ev.stopImmediatePropagation();ev.preventDefault()}},true)})();
+/* 長い1語(Congratulations! など)がカードの右にはみ出す時は、その語だけ、はばに収まる大きさにする */
+(function(){if(typeof fitCue!=='function')return;var f=fitCue;fitCue=function(card){var r=f.apply(this,arguments);try{
+ var cs=getComputedStyle(card),av=card.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ [].forEach.call(card.querySelectorAll('.w'),function(w){var g=w.getBoundingClientRect().width;if(av>0&&g>av)w.style.fontSize=(parseFloat(getComputedStyle(w).fontSize)*av/g*.985).toFixed(1)+'px'})}catch(e){}return r}})();

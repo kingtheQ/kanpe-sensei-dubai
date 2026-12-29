@@ -9,6 +9,7 @@ from play import serve
 from playwright.sync_api import sync_playwright
 import nckit
 TAP = int(os.environ.get('TAP', '1'))   # 1=話している間もメッセージ枠をさわり続ける(意地悪なさわり方)
+OVER = "()=>{var c=document.querySelector('#panel .cue');if(!c)return [];var r=c.getBoundingClientRect().right;return [].filter.call(c.querySelectorAll('.w'),function(w){return w.getBoundingClientRect().right>r-2}).map(function(w){return w.textContent})}"
 HOOK = "requestAnimationFrame(frame);\n})();"
 EXPOSE = ("window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,showMap:showMap,VOPT:typeof VOPT!=='undefined'?VOPT:null,PREF:PREF,"
           "ENC:typeof ENC!=='undefined'?ENC:null,FR:typeof FR!=='undefined'?FR:null,SCH:typeof SCH208!=='undefined'?SCH208:null};")
@@ -60,7 +61,7 @@ def main():
         vids = [C.vid(s['id']) for s in C.sc][pi::pn]
         lost = [v for v in vids if v not in have]; print('ページに無い場面', lost)
         # 1. 声だけで全部の場面を通す
-        ok = 0; tot = 0; stall = []; same = 0; t0 = time.time()
+        ok = 0; tot = 0; stall = []; same = 0; over = set(); t0 = time.time()
         for v in vids:
             if v in lost: continue
             tot += 1; last = ''; st = None
@@ -70,6 +71,9 @@ def main():
                     pg.wait_for_timeout(100); q += 1; st = pg.evaluate(STATE)
                     if st['vid'] == v: seen.add(st['ti'])
                     if st['done'] or st['view'] != 'scene' or (st['vid'] and st['vid'] != v): break
+                    if q % 4 == 0:
+                        ov = pg.evaluate(OVER)
+                        if ov and (v, tuple(ov)) not in over: over.add((v, tuple(ov))); bad.append('はみ出し %s %s' % (v, ov))
                     k = (st['ti'], st['ph'], st['m'], st['opts'])
                     if k != last: last, same = k, 0
                     else: same += 1
@@ -100,7 +104,7 @@ def main():
             v = C.vid(s['id'])
             if i % pn != pi or v in lost: continue
             try:
-                pg.evaluate("()=>{window.__hold=1}"); pg.evaluate(START, v); pg.wait_for_timeout(1500); snap(pg, 'a_%s' % s['id'])
+                pg.evaluate("()=>{window.__hold=1}"); pg.evaluate(START, v); pg.wait_for_timeout(1500); ov = pg.evaluate("()=>{var c=document.querySelector('#panel .cue');if(!c)return [];var r=c.getBoundingClientRect().right;return [].filter.call(c.querySelectorAll('.w'),function(w){return w.getBoundingClientRect().right>r-2}).map(function(w){return w.textContent})}"); bad += ['はみ出し %s %s' % (v, ov)] if ov else []; snap(pg, 'a_%s' % s['id'])
                 if s['id'] not in PHOTO: fresh(pg); continue
                 pg.evaluate("()=>{window.__hold=0}"); st = until(pg, lambda x: x['opts'] > 0 or x['vid'] != v or x['view'] != 'scene', 260)
                 if st['opts'] and s['id'] in PHOTO: pg.evaluate("()=>{window.__hold=1}"); pg.wait_for_timeout(350); snap(pg, 'b_%s_choice' % s['id'])

@@ -42,7 +42,7 @@ BGS = {
  'pots': dict(ja='焼き物の店', wall='#c9a27c', floor='#9c8465', out=False, zone='shop', tags='HX', look='同じ市場の焼き物の店。赤茶色のびんの棚。鳥・人の顔・カエルの形で、2つの胴が橋でつながった形(昔の物に似せた新しい品。実在の作品は写さない)。水さし'),
  'lobby': dict(ja='カントリー・クラブ・リマ・ホテル ロビー', wall='#e6d6b8', floor='#a5784f', out=False, zone='lobby', tags='XS', look='Country Club Lima Hotel のロビー。手描きのスペインのタイルのかべ、真ちゅうのシャンデリア、金の額の大きな古い絵(実在の作品は写さない)、濃い木のフロント、クリーム色の高い天井'),
  'rotunda': dict(ja='カントリー・クラブ・リマ・ホテル 丸い広間', wall='#e2cfa8', floor='#8f6a49', out=False, zone='lobby', tags='XS', look='ロビーのとなりの丸い広間。天井いっぱいのステンドグラス(2000枚以上)、黒いグランドピアノ、お茶とケーキの小さなテーブル、床に落ちる青・緑・黄色の光'),
- 'room': dict(ja='カントリー・クラブ・リマ・ホテル Legacy Suite Golf View', wall='#e7dcc6', floor='#8a5f3f', out=False, zone='private', look='公式の部屋 Legacy Suite Golf View(50㎡)。高い天井、濃い色の木のキングベッドと机、あたたかい色の布と羽毛の寝具、居間と朝食の小さなテーブル、金の額の古い絵が1枚、窓の外は緑のゴルフ場と灰色の空、おくに大理石の浴室とジャグジー。※木とかべの色味は公式の写真で確認'),
+ 'room': dict(ja='カントリー・クラブ・リマ レガシー・スイート', wall='#e7dcc6', floor='#8a5f3f', out=False, zone='private', look='公式の部屋 Legacy Suite Golf View(50㎡)。高い天井、濃い色の木のキングベッドと机、あたたかい色の布と羽毛の寝具、居間と朝食の小さなテーブル、金の額の古い絵が1枚、窓の外は緑のゴルフ場と灰色の空、おくに大理石の浴室とジャグジー。※木とかべの色味は公式の写真で確認'),
  'larco': dict(ja='ラルコ博物館の入口', wall='#f0ece2', floor='#b49a78', out=False, zone='museum', look='Museo Larco の入口。白い古い屋敷、花のさく庭が見えるアーチ、リュックを預ける木の窓口と番号札の棚。おくの部屋に、天井まで棚にならんだつぼ(形だけ、実在の作品は写さない)'),
  'huaca': dict(ja='ワカ・プクヤーナ', wall='#c8ced0', floor='#c9a676', out=True, zone='sight', tags='PC', look='街の中の土のピラミッド Huaca Pucllana。日干しれんがを、棚の本のように立ててならべたかべ、7段の形、細い見学の道、すぐうしろにマンション、灰色の空'),
  'huacadog': dict(ja='ワカ・プクヤーナ 犬の広場', wall='#c5cccd', floor='#c2a47c', out=True, zone='park', tags='PC', look='遺跡のわきの小さな広場。低い土のかべ、木のベンチ、毛のない灰色の犬が毛糸のセーターを着てすわっている、うしろにピラミッドとマンション'),
