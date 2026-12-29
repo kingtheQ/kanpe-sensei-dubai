@@ -1,0 +1,801 @@
+# ダラス。人物の性格は nc_dfw.py の mood。事実の出典は research/dallas.md(末尾の追記も)
+# ---------------- 到着(マイアミからの国内線なので、入国審査はない) ----------------
+=== ev_dateline @simmig1 %dogmom #gatehall
+N Howdy! Hold out your hand, nice and low. He wants to welcome you first. ;; ハウディ！手を、低く、ゆっくり出してみて。この子が、いちばんにお迎えしたいんですって。
+K Oh! Hello, sweet boy. He is so soft! ;; わあ！こんにちは、いい子だね。ふわふわだ！
+N This is Biscuit. The Miami flight was late, and he took it personally. ;; この子はビスケット。マイアミからの便がおくれて、すっかりすねていたの。
+K We are sorry we are late, Biscuit! ;; おくれてごめんね、ビスケット！
+
+=== immig1 @simmig1 %ambassador #gatehall purpose
+i 飛行機をおりて、長い通路へ。灰色とオレンジ色の服の案内の人が、両手を広げて立っている。マイアミからの国内線なので、入国審査の列は、どこにもない。
+N Welcome to Texas! You look like two people hunting for a passport line. ;; テキサスへようこそ！パスポートの列をさがしてるって顔だね。
+K Yes! Where is it? ;; はい！どこですか。
+N There isn't one. You did all that in Miami. Here, you just walk out, like family. ;; ないんだよ。それはマイアミで済んでる。ここでは、家族みたいに、ただ歩いて出るだけさ。
+K Really? No line at all? ;; ほんとに？列がぜんぜんないんですか。
+? Not one! But I do have a rule of my own. Say hello before you ask me anything. Go on, try it. ;; ひとつもない！ただ、わたしの決まりがひとつ。何か聞く前に、あいさつをすること。さあ、やってみて。
+> howdy | Howdy | 🤠 | Howdy! How are you today? ;; ハウディ！今日の調子はどうですか。 => Listen to that! I'm fine as can be, and now I'd carry your bags to Mexico. ;; 聞いたかい！最高だよ。もう、メキシコまでかばんを運んであげたいくらいだ。
+> hello | Hello | 👋 | Hello, sir. Nice to meet you! ;; こんにちは。はじめまして！ => Nice to meet you, too. See? Now we're not strangers, and I can't be grumpy. ;; こちらこそ、はじめまして。ほら、もう知らない人じゃない。これで、ふきげんにはなれないな。
+N Now, ask away. Bags, trains, lunch, the meaning of life. I've had the training. ;; さあ、何でもどうぞ。かばん、電車、昼ごはん、人生の意味。ちゃんと研修を受けてるからね。
+K Bags first, please. Then lunch. ;; まず、かばんを。その次に昼ごはんで。
+N Good order. Follow the bag signs, and walk slow. This airport's bigger than my hometown. ;; いい順番だ。かばんの案内にそって、ゆっくり歩いて。この空港は、わたしのふるさとの町より大きいんだ。
+K Thank you! Say hello to your hometown! ;; ありがとう！ふるさとの町によろしく！
+! Will do, friend!
+w line=列, rule=決まり, stranger=知らない人, hometown=ふるさと, sign=案内板
+
+=== immig2 @simmig2 %bagguy #bags status
+i 荷物の受け取り。回転台から、スーツケースより大きい箱が次々に出てくる。係の人は、古い腕時計を片手に、荷物を取ろうとする人たちを、ロデオの選手みたいに見ている。
+N Ooh! He let go too early. Five seconds. Did you see that? ;; ああっ！手をはなすのが早い。5秒だ。今の、見たかい。
+K See what? ;; 何をですか。
+N That man and his bag. I used to time bull riders. Eight seconds is a good ride. Yesterday, a rocking chair beat three men. ;; あの男と、かばんさ。昔、暴れ牛に乗る選手の時間をはかってたんだ。8秒乗れたら合格。きのうは、ゆりいすに3人やられた。
+K Ha ha! So our bag is a bull, too? ;; はは！じゃあ、わたしたちのかばんも、暴れ牛ですか。
+? Every bag's a bull. The small ones are mean. So, how do you do it? Grab the handle, or hug the whole thing? ;; かばんは、みんな暴れ牛さ。小さいのほど、たちが悪い。で、どうやって取る？取っ手をつかむ？それとも、丸ごと抱きつく？
+> handle | The handle | ✋ | I grab the handle, fast! ;; 取っ手を、ぱっとつかみます！ => One hand. Good. The other one goes up in the air. That's for style. ;; 片手だな。よし。もう片方は、空に上げる。かっこよくな。
+> hug | Hug it | 🤗 | I hug it and walk backwards. ;; 抱きついて、うしろに歩きます。 => I've never seen that one. That's a new move. I respect it. ;; それは見たことがない。新しい技だ。尊敬するよ。
+N Here she comes, right behind that saddle box. Wait for it... wait... now! ;; 来たぞ、あの鞍の箱のすぐうしろだ。まだだ……まだ……今だ！
+K Got it! Got it! ...Oh, it is heavy! ;; 取った！取った！……わっ、重い！
+N Eight seconds! On your first ride! I've got chills! ;; 8秒！初めてで8秒だ！鳥はだが立ったよ！
+K Thank you! Do I win something? ;; ありがとう！何かもらえますか。
+! You win socks.
+w saddle=鞍, handle=取っ手, second=秒, heavy=重い, ride=乗ること
+
+=== quarantine1 @squar %shuttle #shuttle transit
+i 外の車寄せ。市内へ行く電車の駅は、ターミナルAにある。ターミナルの間を走るバス「ターミナル・リンク」の運転手は、頭の上を通る無人の電車を、くやしそうに見上げている。
+N Don't look up at it. Everybody looks up at it. ;; 上を見ないで。みんな、あれを見上げるんだから。
+K The train up there? It is so fast! ;; 上の電車ですか。速いですね！
+N That's Skylink. No driver, no stories. And it stays inside security. You're outside now, so you're mine. ;; スカイリンクよ。運転手なし、おしゃべりもなし。それに、あれは保安検査の内側だけ。あなたたちは、もう外。だから、わたしのお客さん。
+K Lucky us! Do you go to Terminal A? ;; よかった！ターミナルAへ行きますか。
+? All day long. That's where the city train is. Up front with me, or in the back with the quiet folks? ;; 一日じゅう行くわ。街への電車はそこよ。前でわたしの横？それとも、うしろの静かな人たちのところ？
+> front | Up front | 🙋 | Up front, please. We want the stories. ;; 前がいいです。お話が聞きたいので。 => Oh, honey. Nobody ever says that. Sit, before you change your mind! ;; あらまあ。そんなこと言ってくれる人、いないのよ。気が変わらないうちに、すわって！
+> back | In the back | 😴 | In the back. My friend is sleepy. ;; うしろで。友だちが眠そうなので。 => Then I'll tell my stories softly. You'll still get them. ;; じゃあ、小さい声で話すわ。どっちにしても、聞いてもらうけどね。
+N One time, a man got on with a birthday cake, tall as a door. I took every corner like I was carrying a baby. ;; 前にね、ドアくらい背の高い誕生日ケーキを持った人が乗ったの。どの角も、赤ちゃんを抱いてるみたいに曲がったわ。
+K Did the cake get there? ;; ケーキは無事に着きましたか。
+N Not one candle fell off. You think that thing up there could do that? ;; ろうそく1本、落ちなかったわ。上のあれに、そんなことができると思う？
+K Never. You are the star of this airport! ;; ぜったいむりです。あなたが、この空港のスターです！
+! Terminal A, stars!
+w driver=運転手, corner=曲がり角, cake=ケーキ, story=お話, security=保安検査
+r 空港の内側（検査のあと）を走るのは「スカイリンク」。外を走るのは「ターミナル・リンク」のバス。まちがえると、検査をもう一度受けることになります。
+
+=== train1 @strain %railhelp #darta transit
+i ターミナルAの駅。オレンジ線の電車は、ここから街の真ん中まで乗りかえなし。券売機の横の係の人は、人の予定を聞かないと気がすまない。
+N You're staring at that machine like it owes you something. Going downtown? ;; 券売機に貸しでもあるみたいな顔ね。街の真ん中へ行くの？
+K Yes. Three-hour pass, or day pass? We can't decide. ;; はい。3時間券か、1日券か。決められないんです。
+N That depends. What's the first thing you'll do in Dallas? ;; それは場合によるわね。ダラスでいちばん先に、何をするの？
+K Eat barbecue! ;; バーベキューを食べます！
+? Day pass, then. Nobody ever finished barbecue in three hours. And after lunch, are you walkers or nappers? ;; じゃあ、1日券。バーベキューを3時間で終えた人なんて、いないもの。で、食べたあとは、歩く派？昼寝派？
+> walk | Walkers | 👟 | Walkers. We want to see everything. ;; 歩く派です。全部見たいので。 => Everything? In Texas? Bless your heart. Start with one street. ;; 全部？テキサスで？まあ、かわいいこと。まずは通りを1本からね。
+> nap | Nappers | 😴 | Nappers. We will find a tree. ;; 昼寝派です。木をさがします。 => Smart. The tree's free, and your pass still works when you wake up. ;; かしこい。木はただだし、起きても切符はまだ使えるわ。
+N One pass for each of you. And keep that bag out of the aisle. Folks trip, and then folks talk. ;; 切符はひとり1枚。それと、そのかばんは通路に出さないこと。人がつまずくと、あとがうるさいから。
+K One each, and no bag in the aisle. ;; ひとり1枚、かばんは通路に出さない。
+N There you go. Orange sign, right behind you. That train's fixin' to leave. ;; そのとおり。オレンジの案内板、すぐうしろよ。あの電車、もう出るところ。
+K Fixin' to... oh! It is leaving! Run, Lulu! ;; フィクシン……あっ！出ちゃう！走って、ルル！
+! Hop on, now!
+w pass=乗車券, aisle=通路, nap=昼寝, trip=つまずく, leave=出発する
+r ダートの電車の切符は、ひとりに1枚。カードをタッチして乗るときも、1枚のカードでは、ひとりしか乗れません。
+
+=== x_arr_dog @slounge %dogmom #hall chat
+i 到着ロビーのいすのそば。お迎えの犬ビスケットが、仕事を終えて、床にぺたんとのびている。飼い主は、ビスケットの気持ちを、かわりに全部しゃべる。
+N Biscuit says he remembers you. You smell like the beach. ;; ビスケットが、おぼえてるって言ってます。海辺のにおいがするって。
+K Hi again, Biscuit! Is he tired? ;; また会えたね、ビスケット！つかれてるんですか。
+N He petted forty people today. He thinks that's how it works. ;; 今日は40人もなでてあげたんですって。なでてるのは自分のほうだと思ってるの。
+K Ha ha! So we are his job. ;; はは！じゃあ、わたしたちが、この子の仕事なんですね。
+? That's right. Some people land here sad, you know. He finds them, and he leans. Would you like a turn? ;; そうなの。悲しい気持ちで着く人もいるでしょう。この子は見つけて、よりかかるの。あなたもどう？
+> feet | On my feet | 🐾 | Yes, please. Sit on my feet! ;; お願いします。足の上にすわって！ => There he goes. Now you can't leave till he does. ;; ほら、すわった。この子がどくまで、もう帰れませんよ。
+> belly | His belly | 🤲 | Can I rub his belly? ;; おなかをなでてもいいですか。 => He thought you'd never ask. Look at that back leg go! ;; やっと言ってくれた、ですって。見て、うしろ足が動いちゃって！
+N My husband says I put words in this dog's mouth. Biscuit says that's not true. ;; 夫は、わたしが犬の言うことを作ってるって言うの。ビスケットは、ちがうって言ってます。
+K I believe Biscuit. He has an honest face. ;; ビスケットを信じます。正直な顔をしてるから。
+N Now he says you need supper. He's thinking brisket. For everybody. ;; 今度は、夕ごはんにしなさいって。牛の胸肉がいいそうよ。みんなの分も。
+K What a kind dog! See you, Biscuit! ;; なんて親切な犬！またね、ビスケット！
+! He says bye.
+w belly=おなか, feet=足, husband=夫, honest=正直な, supper=夕ごはん
+
+=== x_apt_hat @apt1 %hatguard #hatseat help
+i 到着階の待合のいすに、りっぱなカウボーイハットがひとつ。持ち主はいない。となりの若い人が、ハットにさわらないように、両手を上げて番をしている。
+N Stop! Please don't sit there. That's a hat. ;; 待って！そこにすわらないでください。ハットがあるんです。
+K Oh! Is it yours? ;; あっ！あなたのですか。
+N No, and that's the trouble. You never touch another man's hat. So I can't move it, and I can't leave it. ;; ちがうから、こまってるんです。人のハットには、ぜったいさわらないもの。だから、動かせないし、置いてもいけない。
+K How long have you been here? ;; どのくらい、ここにいるんですか。
+? Two coffees long. My mom's waiting outside in the car. What would you do? ;; コーヒー2杯分です。外の車で、母が待ってて。あなたなら、どうします？
+> call | Tell staff | 📞 | Let's call the lost and found. ;; 忘れ物の係に電話しましょう。 => The lost and found! Of course! I was going to raise it like a son. ;; 忘れ物の係！そうか！このまま、息子みたいに育てるところでした。
+> shout | Shout | 📣 | Let's shout. Excuse me! Whose hat is this? ;; さけびましょう。すみません！このハット、だれのですか！ => Whoa, that's loud. Look, everybody's touching their own head. ;; うわ、大きい声。見て、みんな自分の頭をさわってる。
+N Wait. That man's running this way. Red face, nothing on his head. That's got to be him. ;; 待って。あの人、こっちへ走ってくる。顔はまっ赤、頭の上は何もなし。ぜったいあの人だ。
+K Sir! Your hat is safe. Nobody touched it! ;; こちらです！ハットは無事ですよ。だれもさわってません！
+N He says it was his daddy's. Now he's crying. ...Now I'm crying. ;; お父さんのだったんですって。あ、泣いてる。……ぼくまで泣けてきた。
+K You did a good thing. Now go see your mom! ;; いいことをしましたね。さあ、お母さんのところへ！
+! My mom! Thanks!
+w hat=ハット, touch=さわる, outside=外で, loud=声が大きい, safe=無事な
+r テキサスのハットの作法。人のハットには、勝手にさわらない。
+
+=== x_apt_burger @apt1 %burgerguy #burger order
+i ハンバーガーの店、ツイステッド・ルート。ここでは番号のかわりに、有名な名前をもらう。奥から「ジュリエットさん、ポテトです！」と声がする。
+N Next! Burgers for two? ;; 次の方！ハンバーガーふたつ？
+K Yes, please. Do we get a number? ;; はい。番号をもらえますか。
+N A number? That's sad. Here, you get a name. A famous one. I pick, and nobody argues. ;; 番号？さびしいなあ。ここでは、名前をあげるの。有名なやつ。おれが選ぶから、文句はなしね。
+K Okay. Who am I today? ;; わかりました。今日のわたしは、だれですか。
+? It's been busy, so I've only got two left. Robin Hood, or Cinderella? ;; 今日はこんでて、もうふたつしかないんだ。ロビン・フッドか、シンデレラ。
+> robin | Robin Hood | 🏹 | Robin Hood, please. I like his hat. ;; ロビン・フッドで。あのぼうしが好きなんです。 => Then share your fries with the poor. That's me, by the way. ;; じゃあ、まずしい人にポテトを分けてね。あ、それ、おれのことね。
+> cinder | Cinderella | 👠 | Cinderella! I will keep both shoes on. ;; シンデレラ！くつは両方はいておきます。 => Eat fast, then. At midnight, that burger's a pumpkin. ;; じゃあ、早く食べて。真夜中になったら、かぼちゃになっちゃうよ。
+N And the little robot is... Frankenstein. No? Sorry, house rules. ;; で、小さなロボットさんは……フランケンシュタイン。いや？ごめん、店の決まりなんだ。
+K Look at her eyes. She loves it! ;; この目を見て。気に入ってます！
+N Then listen for it. I shout once, and I shout loud. ...FRANKENSTEIN! Your fries! ;; じゃあ、よく聞いてて。1回だけ、大声でさけぶから。……フランケンシュタイン！ポテトだよ！
+K That's us! We are coming! ;; わたしたちだ！今行きます！
+! Enjoy, your highness!
+w number=番号, famous=有名な, share=分ける, poor=まずしい, shout=さけぶ
+
+=== x_apt_silver @apt1 %silverman #dartb help
+i ターミナルBの駅。ぴかぴかの新しい電車に乗ろうとしたら、係の人が、うれしそうな、でも少し悲しそうな顔で近づいてきた。
+N Beautiful, isn't she? Brand new. Are you here for the Silver Line? ;; きれいでしょう？新品ですよ。シルバー線に乗りに来たんですか。
+K We want to go downtown. Is this the right train? ;; 街の真ん中へ行きたいんです。この電車で合ってますか。
+N Ah. ...There it is. Every time. Wrong train, sir. ;; ああ。……やっぱり。いつもそうだ。ちがう電車です。
+K Oh, no! We thought silver was better than orange. ;; えーっ！オレンジより、銀のほうがいいと思ったんです。
+? She is better. She just doesn't go downtown. You want the Orange Line, at Terminal A. Can I show you one thing first? ;; いいんですよ。ただ、街の真ん中へは行かないだけで。オレンジ線はターミナルAです。その前に、ひとつだけ見せてもいいですか。
+> show | Show us | ✨ | Sure! Show us the best part. ;; もちろん！いちばんいい所を見せてください。 => Look. Shelves for your bags, right over the seats. The orange one can't do that. ;; 見て。席の上に、かばんの棚。オレンジ線には、これがないんです。
+> hurry | We must go | 🏃 | Sorry, we are in a hurry. ;; すみません、急いでるんです。 => I know, I know. Everybody loves her, and everybody leaves her. ;; ええ、ええ。みんな、ほめて、そして去っていくんです。
+N Take the shuttle bus outside. And buy your pass over there. We've got no ticket machine here. ;; 外のシャトルバスに乗って。切符は、むこうで買ってください。ここには券売機がないので。
+K Shuttle bus, Terminal A, then buy a pass. ;; シャトルバス、ターミナルA、それから切符を買う。
+N That's it. And if you ever need the towns up north, come back and ride with her. ;; そうです。もし北の町へ行くことがあったら、また来て、この子に乗ってやってください。
+K We will. Goodbye, beautiful train! ;; そうします。さよなら、きれいな電車！
+! She heard that.
+w silver=銀, shelf=棚, wrong=まちがった, hurry=急ぎ, north=北
+
+# ---------------- 街 ----------------
+=== cafe1 @scafe %cutter #pit order
+i ディープ・エラムの食堂、ピーカン・ロッジ。薪の煙のにおいが、通りの角まで来ている。カウンターの切り分け係は、肉から目を上げずに、ひとことだけ言った。
+N What'll it be? ;; 何にする。
+K Brisket, please. Is it good? ;; 牛の胸肉をください。おいしいですか。
+N ...The fire burns all day and all night. So do I. ;; ……火は、昼も夜も燃えてる。おれもだ。
+K Sorry! Of course it is good. ;; すみません！おいしいに決まってますね。
+? Fatty or lean? ;; 脂の多いほう、少ないほう。
+> fatty | Fatty | 🥩 | Fatty, please. I am on vacation. ;; 脂の多いほうを。休みの日なので。 => Right answer. ;; 正解。
+> lean | Lean | 🔪 | Lean, please. I want to walk later. ;; 少ないほうを。あとで歩きたいので。 => Hm. I'll give you the good end. ;; ふむ。いいほうのはしをやろう。
+N Pick a side. Beans, slaw, okra, mac and cheese. And don't say green salad. ;; 付け合わせをひとつ。豆、キャベツ、オクラ、マカロニチーズ。サラダって言うなよ。
+K Mac and cheese, please. I didn't say salad. ;; マカロニチーズをください。サラダとは言ってません。
+N I heard you not say it. Here. Taste. No fork. ;; 言わなかったのは、聞こえた。ほら。味見。フォークなしで。
+K Wow. It is like butter and a campfire! ;; わあ。バターと、たき火みたいです！
+! Yep. Next.
+w fire=火, taste=味見する, fork=フォーク, butter=バター, side=付け合わせ
+
+=== cafe_fire @scafe %firelady #pitback chat
+i 店の裏。大きな鉄のかまの前で、火の番の人が、赤ちゃんを見るような目で火を見ている。
+N Quiet, please. She just settled down. ;; 静かにね。やっと落ちついたところなの。
+K Oh, sorry. Is there a baby? ;; あ、すみません。赤ちゃんですか。
+N The fire. She eats day and night, and if I'm late, she leaves me nothing but ash. ;; 火よ。昼も夜も食べるの。わたしがおくれると、灰しか残してくれないんだから。
+K Ha ha! What does she eat? ;; はは！何を食べるんですか。
+? Mesquite, and a little oak. Here, smell these two sticks. Which one's yours? ;; メスキートの木と、オークを少し。ほら、この2本、かいでみて。どっちが好き？
+> strong | The dark one | 🔥 | The dark one. It smells like a cowboy movie. ;; 黒っぽいほう。西部劇のにおいがします。 => That's mesquite. One stick too many, and she gets bossy. ;; それがメスキート。1本でも多いと、いばりだすのよ。
+> soft | The light one | 🪵 | The light one. It is soft and sweet. ;; 白っぽいほう。やさしくて、あまいです。 => That's oak. Every family needs one calm aunt. ;; それがオーク。どこの家にも、おだやかなおばさんがひとりは要るの。
+N My kids are grown now. They call on Sundays. She needs me at three in the morning. ;; うちの子たちは、もう大人。日曜に電話をくれるだけ。この子は、夜中の3時にも、わたしが要るの。
+K Then she is lucky to have you. ;; この子は、あなたがいて幸せですね。
+N You'll smell like her for a week, you know. Your coat, your hair, your passport. ;; 1週間は、この子のにおいがとれないわよ。コートも、髪も、パスポートも。
+K Good. I will take Texas home with me! ;; いいですね。テキサスを家に持って帰ります！
+! Shh! Softly, now.
+w fire=火, ash=灰, stick=木の枝, smell=においをかぐ, aunt=おば
+
+=== cafe_mess @scafe %whiteshirt #tables chat
+i 長いテーブルの相席。となりの人は、まっ白なシャツで、店でいちばんこぼれやすい名物「ホット・メス」に向かっている。
+N Don't talk to me yet. This is the dangerous part. ;; まだ話しかけないで。いちばん危ないところなの。
+K Okay. ...What is that? ;; はい。……それ、何ですか。
+N A Hot Mess. Sweet potato, meat, cheese, cream. And I've got a big meeting after this. ;; ホット・メス。さつまいもに、肉に、チーズに、クリーム。このあと、大事な会議があるの。
+K In a white shirt? You are very brave! ;; 白いシャツで？勇気がありますね！
+? Every week, white shirt, one Hot Mess, not one drop. Do you want to know my secret? ;; 毎週、白いシャツで、ホット・メスをひとつ。1滴もこぼしたことがない。ひみつ、知りたい？
+> secret | Tell me | 🤫 | Yes! Please tell me. ;; はい！教えてください。 => Lean in. Elbows out. And never, ever laugh. ;; 前にかがんで、ひじを張る。そして、ぜったいに、笑わない。
+> napkin | Take this | 🧻 | Maybe. But please take my napkin. ;; まあ、でも、この紙ナプキンをどうぞ。 => A napkin? That's how it starts. First a napkin, then a stain. ;; ナプキン？そうやって始まるのよ。はじめはナプキン、次はしみ。
+N Now watch. Last bite. The big one. Here it goes... ;; さあ見てて。最後のひと口。大きいやつ。いくわよ……
+K Is that your phone ringing? ;; それ、あなたの電話が鳴ってますか。
+N Oh! ...It's on my sleeve. Four years of white shirts, gone! ;; あっ！……そでに落ちた。白いシャツの4年間が、おしまい！
+K I am so sorry! But look. It is shaped like Texas. ;; ごめんなさい！でも、見て。テキサスの形をしてます。
+! It is! Ha!
+w stain=しみ, elbow=ひじ, sleeve=そで, meeting=会議, brave=勇気がある
+
+=== shop1 @sshop %pecanlady #shed shop
+i ファーマーズ・マーケットの屋根だけの市、ザ・シェッド。ピーカンの袋を山のように積んだ人が、通る人みんなに同じ質問をしている。
+N You two! Settle a fight for me. Say the name of this nut. ;; そこのおふたり！けんかの決着をつけて。この木の実の名前を言ってみて。
+K This one? Um... pecan? ;; これですか。ええと……ピーカン？
+N See? He says it like my mother! My daddy says it the other way. They've fought over it since the wedding. ;; ほら！母さんと同じ言い方！父さんは、もうひとつの言い方なの。結婚式の日から、ずっともめてる。
+K Over one nut? Who is winning? ;; 木の実ひとつで？どっちが勝ってるんですか。
+? The nut. They met over a pecan pie, so I can't complain. Plain, or with sugar and cinnamon? ;; 木の実よ。ピーカンパイの前で出会ったふたりだから、文句は言えないわ。そのまま？それとも、砂糖とシナモン？
+> plain | Plain | 🌰 | Plain, please. I like the real taste. ;; そのままのを。本当の味が好きなので。 => My daddy would buy you lunch for that. ;; 父さんが聞いたら、お昼をごちそうしてくれるわ。
+> sugar | With sugar | 🍬 | With sugar and cinnamon, please! ;; 砂糖とシナモンのを！ => Careful. Folks open that bag in the parking lot, and come right back. ;; 気をつけて。みんな駐車場で開けて、すぐもどってくるの。
+N Here, crack one yourself. Put two in your hand, and squeeze with your thumb. ;; ほら、自分で割ってみて。手の中に2個入れて、親指でぎゅっと。
+K Two together? ...Oh! It worked! ;; 2個いっしょに？……わあ！割れました！
+N One alone won't crack. You need two that push back. Just like my folks. ;; 1個だけじゃ割れないの。押しかえす相手が要るのよ。うちの両親とおんなじ。
+K Then I hope they never stop fighting! ;; じゃあ、ずっとけんかしていてほしいです！
+! Oh, they won't!
+w nut=木の実, thumb=親指, crack=割る, wedding=結婚式, fight=けんか
+
+=== shop_taste @sshop %farmer #shedend shop
+i ザ・シェッドのはしっこ。とても背の高い農家の人が、小さな声で、さつまいもの列をなおしている。ひとつだけ、赤んぼうくらい大きいのがある。
+N Um. Hi. You can look. If you want. ;; あの。どうも。見ていいですよ。よかったら。
+K Hi! Did you grow all of these? ;; こんにちは！これ全部、あなたが育てたんですか。
+N Yes, ma'am. Sir. Sorry. I mostly talk to plants. ;; はい、奥さん。あ、だんなさん。すみません。ふだんは植物としか話さなくて。
+K That's okay. May I try a piece? ;; だいじょうぶです。ひとつ味見してもいいですか。
+? You asked first. Thank you. Most people just grab. I baked an orange one and a purple one. ;; 先に聞いてくれた。ありがとう。たいてい、だまって取っていくんです。オレンジのと、紫のを焼いてあります。
+> orange | Orange | 🧡 | The orange one, please. It looks like a sunset. ;; オレンジのを。夕やけみたいですね。 => That's her. That's what I tell her, too. ;; そうなんです。ぼくも、この子にそう言ってるんです。
+> purple | Purple | 💜 | Purple? I have to try that! ;; 紫？それは食べてみないと！ => She's quiet at first. Then she's the only one you think about. ;; はじめはおとなしい味です。でも、あとで、そればかり思い出す。
+N You're easy to talk to. That big one there? She's not for sale. That's Gloria. ;; 話しやすい人ですね。あの大きいの？売り物じゃないんです。グロリアっていいます。
+K Nice to meet you, Gloria. She is huge! ;; はじめまして、グロリア。大きいですね！
+N I know I should eat her. But we've been through a lot. A flood, and one very rude cow. ;; 食べなきゃいけないのは分かってます。でも、いっしょにいろいろ乗りこえてきたんで。大水と、とても失礼な牛1頭。
+K I understand. Two small ones, please. With no names. ;; 分かります。小さいのをふたつください。名前のないのを。
+! No names. Right.
+w plant=植物, bake=焼く, purple=紫の, flood=大水, rude=失礼な
+r この市場では、味見の皿があっても、取る前にひと声かけるのが決まり。
+
+=== shop_dog @sshop %dogman #patio help
+i 屋内の市場、ザ・マーケットの入口。犬は中に入れない。小馬くらいある犬のひもを持った人が、ガラスのむこうの店を、せつなそうに見ている。
+N Excuse me. Are you two going inside? ;; すみません。おふたりは、中に入りますか。
+K Yes, we are. Is everything okay? ;; はい。だいじょうぶですか。
+N Dogs can't go in. And Tiny can't stay out here alone. He gets lonely, and then he sits on people. ;; 犬は入れないんです。でも、タイニーは、ここでひとりにできなくて。さびしくなると、人の上にすわるんです。
+K That is Tiny? He is bigger than me! ;; この子がタイニー(ちびすけ)？わたしより大きいですよ！
+? He was a small puppy. We were wrong. Could you do me a favor, and get me a coffee? ;; 子犬のときは小さかったんです。まちがえました。お願いがあるんですが、コーヒーを買ってきてもらえませんか。
+> get | We'll get it | ☕ | Sure! How do you take it? ;; いいですよ！どんなのが好きですか。 => Black, and big. This is Texas, so say "big" twice. ;; ブラックで、大きいの。ここはテキサスだから、「大きいの」は2回言って。
+> hold | I'll hold him | 🐕 | You go! I can hold his leash. ;; 行ってきて！わたしがひもを持ってます。 => You're kind. If he runs, don't fight it. Just enjoy the trip. ;; 親切ですね。走りだしたら、さからわないで。旅を楽しんでください。
+N You're a lifesaver. And he likes you. That's his happy face. ;; 助かります。それに、この子、あなたが好きみたい。これ、うれしい顔です。
+K It looks just like his sad face. ;; 悲しい顔と、そっくりです。
+N It's the only one he's got. Oh, he's leaning on you. That means friend. ;; 顔はひとつしかないもので。あ、よりかかってる。友だち、って意味ですよ。
+K Thank you, Tiny. I can't feel my leg. ;; ありがとう、タイニー。足の感覚がないよ。
+! Good boy, Tiny!
+w leash=犬のひも, puppy=子犬, favor=お願い, lonely=さびしい, lean=よりかかる
+
+=== hotel1 @shotel %front #lobby hotel
+i ダウンタウンのホテル、ザ・ジュール。昔の銀行だった建物に、モザイクのバー。フロントの人は、指が速く、言葉も速い。どこから見ても都会の人だ。本人も、そのつもりでいる。
+N Welcome to The Joule. Last name, please? ;; ザ・ジュールへようこそ。お名前を。
+K King. A room for two. ;; キングです。ふたり部屋で。
+N King, party of two, all set. The pool's on ten. One end of it hangs out over Main Street. ;; キングさま、おふたりですね、ご用意できています。プールは10階。片方のはしが、メインストリートの上に突き出ています。
+K Over the street? With water in it? ;; 通りの上に？水が入ったまま？
+? With water, and people. You swim past the wall, and the cars go by under you. Feeling brave, or not today? ;; 水も、人も入ったままです。かべの外まで泳ぐと、下を車が通ります。いってみます？今日はやめておきます？
+> brave | Brave | 🏊 | Brave! I want to wave at the cars. ;; いってみます！車に手をふりたいです。 => They wave back. Well, the taxi drivers do. ;; ふり返してくれますよ。まあ、タクシーの運転手さんだけですが。
+> later | Not today | 😨 | Not today. My stomach says no. ;; 今日はやめます。おなかが、だめだと言ってます。 => Mine has said no since my first day here. ;; わたしのは、ここで働きはじめた日から、だめだと言っています。
+N Your room's cream, blue, and green, with a big rain shower. And this used to be a bank, so sleep well. ;; お部屋はクリーム色と青と緑、雨のように落ちるシャワーつきです。昔は銀行でしたから、安心してお休みください。
+K Ha ha! Then we are very safe. ;; はは！それなら、とても安全ですね。
+N Here are your keys. If y'all need anything at all, just holler. ;; 鍵です。なんかあったら、いつでも声かけてな。
+K Y'all? You sounded so different just now! ;; ヨール？今、急に話し方が変わりましたね！
+! ...It slipped out.
+w bank=銀行, street=通り, wall=かべ, stomach=おなか, holler=大声で呼ぶ
+
+=== hotel_room @shotel %front #room hotel
+i クリーム色と青と緑の部屋。天井から雨のように落ちるシャワーを、止められなくなっていた。ノックの音がして、フロントの人が、上着のそでをまくりながら入ってきた。
+N Front desk. You called about the rain? ;; フロントです。雨の件で、お電話を？
+K Yes! It won't stop! Please help us! ;; はい！止まらないんです！助けてください！
+N Stand back. Where I'm from, you fix it yourself, or you learn to swim. ...There. ;; さがって。わたしの育った所では、自分で直すか、泳ぎをおぼえるかです。……はい、止まった。
+K Thank you! Where are you from? ;; ありがとう！どちらのご出身なんですか。
+? Nowhere. ...Fine. Two hundred people, one stoplight, and a lot of goats. Don't tell the others. Anything else? ;; どこでもありません。……分かりました。人が200人、信号がひとつ、ヤギがたくさん。ほかの人には、ないしょで。ほかに何か？
+> lamp | The lamp | 💡 | That lamp. Is it a lamp, or is it art? ;; あの明かり。あれ、明かりですか、美術品ですか。 => Both. Touch it on the side. I was scared of it for a month. ;; 両方です。横をさわって。わたしも、ひと月はこわかったです。
+> fine | All good | 👍 | No, it is a lovely room. ;; いいえ、すてきな部屋です。 => Good. Then I can roll my sleeves back down. ;; よかった。では、そでを元にもどせます。
+N I still dream about those goats. One of them could open any door in town. ;; 今でも、あのヤギたちの夢を見ます。町じゅうのドアを開けられる子がいて。
+K A goat opened doors? Really? ;; ヤギがドアを？ほんとに？
+N All day long. In and out, so polite. We called her Front Desk. ;; 一日じゅうです。出たり入ったり、とても礼儀正しくて。「フロント係」ってよんでました。
+K Now I know who taught you! ;; あなたの先生がだれか、分かりました！
+! Not a word.
+w rain=雨, lamp=明かり, sleeve=そで, polite=礼儀正しい, dream=夢を見る
+
+=== hotel_pool @shotel %poolguy #pool chat ~md
+i 10階の屋上プール。片方のはしが、建物から飛び出して、メインストリートの上にうかんでいる。タオルの係の人は、はしっこで固まった人を、もう何人も見てきた。
+N Towel? You've got the face. The looked-down face. ;; タオルは？その顔、下を見た顔ですね。
+K I looked down. There was a bus under me! ;; 下を見ました。わたしの下に、バスがいたんです！
+N That happens. Some guests scream. One man closed his eyes and sang "Happy Birthday", all of it. ;; よくありますよ。さけぶ人もいます。目をつぶって「ハッピーバースデー」を、最後まで歌った人もいました。
+K Did it help? ;; 効いたんですか。
+? He got to the end and back. Nobody had a birthday. So, do you want to try again? ;; はしまで行って、もどってきました。だれの誕生日でもなかったけどね。で、もう一度やってみます？
+> sing | I'll sing | 🎵 | Okay. I will sing, too! ;; はい。わたしも歌います！ => Loud, please. The folks at the bus stop enjoy it. ;; 大きな声でね。バス停の人たちが楽しみにしてます。
+> edge | Hold on | 🤝 | Yes, but I will hold the edge. ;; はい、でも、ふちにつかまります。 => Nothing wrong with the edge. It's a very good edge. ;; ふちは悪くないですよ。とてもいいふちです。
+N Here's a trick. Don't look at the cars. Look at the giant eyeball across the street. ;; コツがあります。車を見ないで。通りの向かいの、でっかい目玉を見るんです。
+K The what? ...Oh! It is looking at us! ;; 何ですって？……わあ！こっちを見てます！
+N He never stops. After him, the bus feels like nothing. ;; ずっと見てますよ。あれのあとだと、バスなんて何でもないでしょう。
+K You are right. Now I'm only scared of the eye! ;; ほんとだ。もう、目玉だけがこわいです！
+! Here, big towel.
+w towel=タオル, scream=悲鳴をあげる, edge=ふち, eyeball=目玉, trick=コツ
+
+=== hotel_eye @shotel %doorman #eyelawn help
+i ホテルの向かいの芝生に、3階建ての家くらいある目玉の彫刻。ホテルのドアマンが、腕を組み、まばたきもせずに、目玉と向きあっている。
+N ...Don't talk. I'm winning. ;; ……話しかけないで。今、勝ってるんです。
+K Winning what? ;; 何に勝ってるんですか。
+N The staring game. Him and me, every day. I've never beat him. ...Ah, I blinked. ;; にらめっこです。あいつと、毎日。まだ一度も勝ったことがない。……ああ、まばたきした。
+K So close! He is very good. ;; おしい！強いですね。
+? He's got no eyelid. I call that cheating. Are you leaving us today, or just out for a walk? ;; まぶたがないんですよ。ずるいと思いません？今日ご出発ですか？それとも、お散歩？
+> leave | Leaving | 🧳 | We are leaving. Can you watch our bags? ;; 出発です。かばんを見ていてもらえますか。 => He'll watch them. Nobody steals a thing around here. ;; あいつが見てますよ。このへんじゃ、だれも何もぬすみません。
+> walk | A walk | 🚶 | Just a walk. Which way is good? ;; 散歩です。どっちがいいですか。 => That way for shops, that way for old brick streets. He'll see you either way. ;; あっちは店、こっちは古いれんがの街。どっちへ行っても、あいつに見えてます。
+N One favor before you go. Look him in the eye with me. Two against one. ;; 行く前に、ひとつお願いが。いっしょに、あいつとにらめっこしてください。2対1で。
+K Okay. One, two, three... go! ;; はい。1、2、3……始め！
+N Steady... steady... Oh! A pigeon! It landed right on him! ;; そのまま……そのまま……あっ！ハトだ！目玉の上に止まった！
+K He didn't even move! What a player! ;; ぴくりともしません！たいした選手だ！
+! Tomorrow, eyeball.
+w eyelid=まぶた, blink=まばたきする, pigeon=ハト, brick=れんが, cheat=ずるをする
+
+# ---------------- 寄り道: 展望台と広場 ----------------
+=== x_tower @sharbour %towerlady #tower time
+i 丸い玉をのせた塔、リユニオン・タワー。街のどこからでも見える。展望台の案内の人は、明るくて親切。ただ、なぜか一度も窓のほうを向かない。
+N Welcome to the top! The view is behind me. I hear it's wonderful. ;; てっぺんへようこそ！景色は、わたしのうしろです。すばらしいそうですよ。
+K You hear? You don't look at it? ;; だそう？見ないんですか。
+N I'm scared of heights. I needed a job, and they needed a smile. So here I am. ;; 高い所がこわいんです。わたしは仕事がほしくて、むこうは笑顔がほしかった。それで、ここにいます。
+K Every day? You are amazing! ;; 毎日？すごいですね！
+? Shh, my boss is right there. Be my eyes today. What's out there? ;; しっ、上司がすぐそこに。今日は、わたしの目になって。外には何が見えます？
+> sky | A big sky | 🌤️ | A big sky. It is bigger than the city! ;; 大きな空です。街よりも大きい！ => My mother says the land here got tired one day, and lay down flat. ;; 母は言います。このへんの土地は、ある日つかれて、ぺたんと横になったんだって。
+> cars | Tiny cars | 🚗 | Tiny cars. The roads look like spaghetti. ;; 小さな車です。道がスパゲッティみたい。 => Spaghetti! I can look at spaghetti. ...No. No, I can't. ;; スパゲッティ！それなら見られるかも。……だめ。やっぱりむり。
+N The telescopes come with your ticket. So does the wind outside. ;; 望遠鏡は、切符に入っています。外の風もね。
+K Come with us. One step. We will hold your hands. ;; いっしょに行きましょう。1歩だけ。手をつなぎますから。
+N One step? ...Okay. One. Oh. Oh, my. Nobody told me it goes on forever! ;; 1歩？……はい。1歩。わ。まあ。どこまでも続いてるなんて、だれも教えてくれなかった！
+K You did it! Now you have seen Dallas! ;; やりましたね！これで、ダラスを見ました！
+! Back inside! Quick!
+w view=景色, height=高さ, boss=上司, flat=平らな, step=1歩
+
+=== x_tower_night @sharbour %porchman #towernight chat ~en
+i 暗くなった展望台。街の明かりが、地面のはしまで広がっている。年配の人が、望遠鏡を少しずつ動かしながら、腕時計を見ている。
+N Nearly time. Want to see something better than downtown? ;; そろそろだ。街の真ん中より、いいものを見るかい。
+K Better than all these lights? ;; この明かり全部より、いいもの？
+N One light. That way, past the dark part. That's my front porch. ;; 明かり、ひとつだけさ。あっち、暗い所のむこう。うちの玄関先だ。
+K You can see your house from here? ;; ここから、家が見えるんですか。
+? With this thing, I can. My wife knows I'm up here. What do you think she'll do? ;; この望遠鏡ならね。妻は、わしがここにいるのを知ってる。何をすると思う？
+> wave | Wave | 👋 | Maybe she will wave at you. ;; 手をふってくれるのかも。 => In the dark? Ha. She's smarter than both of us. Watch. ;; まっ暗なのに？はは。あの人は、わしらよりかしこいよ。見てな。
+> light | Use the light | 💡 | Maybe she will play with the light. ;; 明かりを使うのかも。 => Now you're thinking like her. Watch. ;; いいね、あの人と同じ考え方だ。見てな。
+N There! Off, on. Off, on. That's "good night, old man." ;; ほら！消えて、ついて。消えて、ついて。「おやすみ、おじいさん」ってことさ。
+K That is so sweet. How do you answer? ;; すてきですね。どうやって返事をするんですか。
+N I can't, from here. So I go home and tell her what the city looked like. She likes me best from far away. ;; ここからじゃ、できない。だから家に帰って、街がどんなだったか話すのさ。遠くにいるわしが、いちばん好きらしい。
+K Ha ha! Go home, sir. Your light is on. ;; はは！お帰りください。明かりがついてますよ。
+! Good night, kids.
+w porch=玄関先, light=明かり, dark=暗い, wife=妻, answer=返事をする
+
+=== x_cattle @sharbour %deskgirl #pioneer chat
+i パイオニア・プラザ。小川をわたる、牛の群れのブロンズ像。その中の1頭のそばでだけ、会社員らしい人が、サンドイッチを手に、小声で話しかけている。
+N ...so I told her, no, I won't. Oh! Sorry. We were just talking. ;; ……だから言ったの、いやですって。あっ！すみません。ちょっと話してたところで。
+K You and... the cow? ;; あなたと……牛が？
+N He's a longhorn. I call him Kevin. He's better than anybody at my office. He listens. ;; ロングホーンです。ケビンってよんでます。うちの会社のだれよりもいい。聞いてくれるから。
+K Hello, Kevin. You have very long horns. ;; こんにちは、ケビン。角がとても長いね。
+? He gets that a lot. Kevin, should I ask my boss for Friday off? ...He won't say. What do you think? ;; よく言われるんです。ねえケビン、金曜に休みたいって、上司に言うべき？……だまってる。どう思います？
+> now | Ask now | 💪 | Ask her now. Be brave! ;; 今すぐ聞いて。勇気を出して！ => That's what his horns say, too. Both of them. ;; ケビンの角も、そう言ってます。2本とも。
+> lunch | After lunch | 🥪 | Ask after lunch. People are nicer then. ;; 昼ごはんのあとに。みんな、やさしくなるから。 => Oh, that's good. Kevin never thinks about lunch. ;; それ、いいですね。ケビンは、昼ごはんのことは考えてくれないの。
+N Look at this whole herd. Three cowboys, no office, no meetings. They just cross the creek and keep going. ;; 見て、この群れ。カウボーイが3人、会社なし、会議なし。小川をわたって、ただ進むだけ。
+K Maybe they want Friday off, too. ;; あの人たちも、金曜に休みたいのかも。
+N Ha! ...Okay. I'm doing it. I'm calling her. Kevin, hold my sandwich. ;; はは！……よし。やります。電話します。ケビン、サンドイッチ持ってて。
+K Good luck! We will stand here with Kevin! ;; がんばって！ケビンといっしょに立ってます！
+! Don't feed him!
+w horn=角, herd=群れ, creek=小川, office=会社, boss=上司
+
+=== x_sixth @sharbour %quietman #sixthdoor status ~md
+i 赤いれんがの古い建物の入口。シックスス・フロア博物館。この街の、ある悲しい日のことを、静かに伝える所だ。出てくる人たちは、みんな声が小さい。係の人も、低い声で、ゆっくり話す。
+N Welcome. May I see your tickets? Take your time. ;; ようこそ。切符を見せていただけますか。ごゆっくり。
+K Here you are. Are we too early? ;; どうぞ。早すぎましたか。
+N Just a little. That's all right. Please turn off your flash before you go up. ;; 少しだけ。だいじょうぶですよ。上へ行く前に、カメラのフラッシュを切ってください。
+K Of course. It is off now. ;; もちろんです。今、切りました。
+? Thank you. Some people like to go right in. Some like to stand here for a minute first. ;; ありがとうございます。すぐに入る方もいます。少しここに立ってから、という方もいます。
+> go | Go in | 🚪 | We are ready. We will go in quietly. ;; 準備できました。静かに入ります。 => Thank you. Stop wherever you need to. There's no hurry upstairs. ;; ありがとうございます。立ち止まりたい所で、止まってください。上では、急ぐことはありません。
+> wait | A minute | 🌿 | We would like a minute first, please. ;; 先に、少しだけ時間をください。 => Of course. I'll be right here when you're ready. ;; もちろんです。準備ができるまで、わたしはここにいます。
+N Some of our visitors remember that day. If the person beside you goes quiet, just let them. ;; ここには、あの日をおぼえている方も来ます。となりの方がだまったら、そっとしておいてあげてください。
+K We understand. We will give them space. ;; 分かりました。そばをあけておきます。
+N I've stood at this door a long time. People come in alone, and they hold the door for each other on the way out. ;; 長いこと、この入口に立っています。ひとりずつ入ってきた人たちが、帰りには、おたがいにドアをおさえてあげるんです。
+K Then we will hold it, too. Thank you. ;; では、わたしたちもおさえます。ありがとうございます。
+! Thank you both.
+w quietly=静かに, remember=おぼえている, beside=となりに, space=すきま, door=ドア
+r 切符は時間指定で、前もって買う。写真はフラッシュなし、自分用だけ。
+
+# ---------------- 寄り道: 公園と路面電車と飛行機の広場 ----------------
+=== x_park @sbridge %pongqueen #klyde chat
+i クライド・ウォーレン・パーク。高速道路の上にふたをして作った公園だ。卓球台の前で、つえをついた年配の人が、ラケットをくるくる回しながら、次の相手を待っている。
+N You there! Are you busy, or are you scared? ;; そこのあなた！いそがしいの？それとも、こわいの？
+K Scared? Of what? ;; こわい？何がですか。
+N Of me. I've beaten a policeman, two dentists, and a whole soccer team. And that was before lunch. ;; わたしがよ。おまわりさんに、歯医者さんふたり、サッカーチームまるごとも負かしたわ。昼ごはんの前だけで。
+K Ha ha! With a cane? ;; はは！つえをついて？
+? The cane's just to make folks feel safe. So, one game? Or will you eat a taco and watch me work? ;; つえは、みんなを安心させるためよ。で、ひと勝負する？それとも、タコスを食べながら、わたしの仕事ぶりを見てる？
+> play | One game | 🏓 | One game. Please be gentle! ;; ひと勝負。お手やわらかに！ => I don't know that word. Serve! ;; そんな言葉、知らないわ。ほら、サーブ！
+> watch | I'll watch | 🌮 | I will watch, with a taco. ;; タコスを食べながら見てます。 => Wise. Sit on the left. The balls fly right. ;; かしこいわ。左側にすわって。球は右へ飛ぶから。
+N Hear that hum? That's the highway, right under your shoes. They built a park on top of it. ;; あのブーンって音、聞こえる？高速道路よ、あなたのくつの真下。その上に公園を作ったの。
+K Under us? I only hear your ball! ;; わたしたちの下に？あなたの球の音しか聞こえません！
+N My husband said a park on a road was a crazy idea. I said, so was marrying you. Point! ;; 夫がね、道路の上に公園なんて、ばかげてるって。だから言ってやったの、あなたとの結婚もそうよって。はい、1点！
+K You are the queen of this park! ;; あなたが、この公園の女王です！
+! Who's next? Anybody?
+w cane=つえ, highway=高速道路, dentist=歯医者, queen=女王, gentle=やさしい
+
+=== x_trolley @sbridge %motorman #trolley transit
+i れんがの角に、昔の路面電車が、チンチンと鐘を鳴らして止まった。運転士は、電車の横っぱらを、馬みたいに、ぽんぽんとたたく。
+N Step up, step up. And mind her feelings. She's about a hundred years old. ;; さあ、乗って乗って。それと、気を悪くさせないでね。だいたい100歳なんだ。
+K She is beautiful! What is her name? ;; きれいですね！名前は何ですか。
+N Matilda. She worked in Melbourne for sixty years. Then she retired to Texas, and went right back to work. ;; マチルダ。メルボルンで60年働いた。引退してテキサスに来たのに、すぐまた働きだしたのさ。
+K She works hard! How much is it? ;; 働き者ですね！いくらですか。
+? See that box? You name your own fare. One boy put in a drawing of her. Will you sit, or ring the bell for me? ;; あの箱が見える？料金は、自分で決めていい。電車の絵を入れてくれた男の子もいたよ。すわる？それとも、鐘を鳴らしてくれる？
+> bell | Ring it | 🔔 | The bell! Can I really? ;; 鐘！いいんですか。 => Twice. Not three times. Three times, and she thinks it's lunch. ;; 2回だよ。3回はだめ。3回だと、昼休みだと思っちまう。
+> sit | Sit down | 💺 | I will sit by the window, please. ;; 窓のそばにすわります。 => Good. You'll get the park, and then the museums. She likes to show off. ;; いいね。公園、それから美術館が見える。この電車は、じまんしたがりでね。
+N Hear that squeak on the corner? Folks think something's broken. No, sir. She's singing. ;; 角でキーッて鳴るだろう？みんな、こわれたと思う。ちがうんだ。歌ってるのさ。
+K She sings very high! ;; すごく高い声ですね！
+N And don't ask her to go fast. She did fast already, back when it was new. ;; 急げって言わないでくれよ。速いのは、もう済んでる。速いのが新しかったころにね。
+K Slow is good. We can see more! ;; ゆっくりがいいです。たくさん見えるから！
+! All aboard, Matilda!
+w bell=鐘, fare=料金, feelings=気持ち, squeak=キーッという音, corner=角
+
+=== x_founders @sbridge %planemom #founders chat
+i 空港のはずれの広場、ファウンダーズ・プラザ。飛行機がおなかを見せて、おりてくる。管制塔の無線が、スピーカーから流れている。望遠鏡のそばの人は、飛行機ではなく、スピーカーを見ている。
+N Shh, shh. That's her. That's my girl! ;; しっ、しっ。あの声。うちの娘よ！
+K Where? On the grass? ;; どこですか。芝生の上？
+N On the radio! She's the pilot. Hear how calm she is? She was never calm about vegetables. ;; 無線よ！機長なの。落ちついた声でしょう？野菜のことでは、落ちついてたことなんてないのに。
+K Your daughter is flying that plane? ;; 娘さんが、あの飛行機を？
+? Right there, with the lights on. She doesn't know I'm here. Should I tell her, or keep it a secret? ;; あそこ、明かりのついてるの。わたしがここにいるのは、知らないの。言うべき？それとも、ひみつにしておく？
+> tell | Tell her | 📱 | Tell her! She will be so happy. ;; 言ってあげて！きっとよろこびます。 => You think so? She'd wave the wings. ...No, they don't let her do that. ;; そう思う？つばさをふってくれるかも。……だめね、そんなこと、させてもらえないわ。
+> secret | A secret | 🤫 | Keep it. It is a nice secret. ;; ないしょで。すてきなひみつです。 => That's what I think. A mother needs one good secret. ;; わたしもそう思うの。母親にも、いいひみつがひとつは要るわ。
+N Wheels down... softly, baby, softly... Oh, look at that! ;; 車輪が出た……そうっとね、いい子ね、そうっと……ああ、見て！
+K Perfect! I didn't even hear it! ;; かんぺき！音も聞こえませんでした！
+N When she was six, she jumped off our sofa with an umbrella. I should have known. ;; 6歳のとき、かさを広げて、ソファから飛んだの。あのとき気づくべきだったわ。
+K She still lands softly! ;; 今も、そっと着地してますね！
+! That's my girl!
+w daughter=娘, wing=つばさ, wheel=車輪, calm=落ちついた, land=着地する
+
+# ---------------- 寄り道: ウエストエンドの店とフォートワース ----------------
+=== x_hat @sbondi %hatman #hats shop
+i 古いれんがの街、ウエストエンドの店、ワイルド・ビルズ。シューッと上がる白い蒸気のむこうで、帽子の人が、こちらの頭を、だまって、じっと見ている。
+N ...Don't move. I'm reading your head. ;; ……動かんで。頭を読んどるところだ。
+K My head? What does it say? ;; 頭を？何て書いてありますか。
+N It says you worry a little. And you sleep on your left side. ;; 少し心配性だ、と。それに、左を下にして寝る。
+K That's true! How do you know? ;; ほんとです！どうして分かるんですか。
+? Heads talk. Now, steam makes this hat soft, so we've got one minute. Front brim up, or down? ;; 頭は、しゃべるのさ。さて、蒸気でハットがやわらかくなった。1分しかない。前のつばは、上げるかね、下げるかね。
+> up | Brim up | ☀️ | Up, please. I want to see the sky. ;; 上げてください。空が見たいので。 => An open face. Folks will ask you the way everywhere you go. ;; 開いた顔だ。どこへ行っても、道を聞かれるぞ。
+> down | Brim down | 😎 | Down, please. I want to look cool. ;; 下げてください。かっこよく見せたいので。 => A closed face. Folks will think you know something. ;; 閉じた顔だ。何か知っとる男だと思われるぞ。
+N Two things. Set it down on its top, never on its brim. The luck falls out that way. ;; ふたつ、おぼえておきな。置くときは、てっぺんを下に。つばを下にすると、運がこぼれる。
+K Upside down. And the second thing? ;; さかさまに。もうひとつは？
+N Never on a bed. I knew a man who did that. He won't say what happened. ;; ベッドには、ぜったい置くな。置いた男を知っとる。何があったのか、話してくれん。
+K Not on the bed. I promise! ;; ベッドには置きません。約束します！
+! There. That's you.
+w steam=蒸気, brim=つば, luck=運, worry=心配する, bed=ベッド
+r ハットを置くときは、てっぺんを下にして、さかさまに。ベッドの上に置くと、運が悪くなると言われています。
+
+=== x_boots @sbondi %bootlady #boots shop
+i 同じ店のブーツ売り場。革のにおいの中に、かべいっぱいのブーツ。売り場の人は、客の言うことより、足の音を信じている。
+N Don't tell me your size. Sizes lie. Stand up. ;; サイズは言わないで。サイズは、うそをつくから。立って。
+K Okay. Which boots are good for me? ;; はい。わたしには、どのブーツがいいですか。
+N These. Pull on both sides, push your heel down, and listen for the pop. ;; これ。両側を引っぱって、かかとを押しこんで、ポンって音がするのを聞くの。
+K The pop? ...Oh! I heard it! ;; ポン？……わっ！聞こえました！
+? The pop means hello. Now walk to the mirror and back. What do your feet say? ;; ポンは「はじめまして」よ。じゃあ、鏡まで歩いて、もどってきて。足は、何て言ってる？
+> heel | Heel moves | 👢 | My heel moves a little. Is that bad? ;; かかとが少し動きます。だめですか。 => No, that's right. They don't know you yet. Give them a month. ;; それでいいの。まだ、あなたのことを知らないだけ。ひと月あげて。
+> toes | Toes hurt | 🦶 | My toes are sad. It is dark in there. ;; つま先が悲しんでます。中が暗いって。 => Sad toes? Off, off! We'll find you a wider pair. ;; つま先が悲しい？ぬいで、ぬいで！もっと幅の広いのをさがすわ。
+N Hear that? Click, clack. You're walking slower already. And no spurs in the hotel, please. I get phone calls. ;; 聞こえる？カツ、コツ。もう歩き方がゆっくりになってる。それと、ホテルで拍車はつけないで。うちに電話がかかってくるの。
+K I feel taller, too! Is it the boots? ;; 背も高くなった気がします！ブーツのせいですか。
+N It's always the boots. A fella came in to return a shirt once. He left dancing, and he forgot the shirt. ;; いつだってブーツのせい。前に、シャツを返しに来た男の人がいてね。おどりながら帰って、シャツを忘れていったわ。
+K Then I must be careful. I came for socks! ;; じゃあ、気をつけないと。くつ下を買いに来たんです！
+! Socks. Of course.
+w heel=かかと, toes=つま先, spur=拍車, mirror=鏡, pair=1足
+
+=== x_herd @sbondi %drover #pens chat
+i フォートワースのストックヤード。牛追いのドローバーが、さくの中のロングホーンに、ていねいな言葉で話しかけている。角は、はしからはしまで、人の背よりも長い。
+N Sir, would you mind? That's my foot. ;; すみませんが、よろしいですか。それ、わたしの足です。
+K Are you talking to me? ;; わたしに言ってるんですか。
+N No, to him. He weighs more than ten of me, so I call him sir. ;; いや、この方に。わたし10人分より重いんで、「さん」づけです。
+K Good idea! Does he listen? ;; いい考えです！聞いてくれますか。
+? When he's ready. We've got a whole street to walk, and he's still thinking. Ask me something while we wait. ;; その気になればね。これから通りを歩くんですが、まだ考え中で。待つあいだ、何か聞いてください。
+> horns | His horns | 📏 | Are those horns heavy? ;; その角、重いんですか。 => He's never complained. But he can't use a normal door. ;; 文句を言ったことはないですね。ただ、ふつうのドアは通れません。
+> job | Your job | 🤠 | How did you get this job? ;; どうして、この仕事に？ => I was shy with people, and good with cows. Now look. Crowds, twice a day. ;; 人は苦手で、牛は得意だったんです。それが今じゃ、1日2回、人だかりですよ。
+N Folks think we chase the herd. No, sir. We ride slow, and they let us come along. ;; みんな、わたしらが牛を追いかけてると思ってます。ちがうんです。ゆっくり馬で行くと、ついてくるのを、むこうが許してくれるんです。
+K So who is the boss here? ;; じゃあ、ここでえらいのは、だれですか。
+N I bring the hay. He eats the hay. What do you reckon? ;; 干し草を運ぶのは、わたし。食べるのは、あの方。どう思います？
+K Thank you, sir. ...I'm talking to him! ;; ありがとうございます。……今のは、あの方に言いました！
+! He's moving! Finally!
+w hay=干し草, herd=牛の群れ, foot=足, chase=追いかける, heavy=重い
+r 牛の行進は、歩道から見ます。道に出たり、牛に近づいたりしないこと。
+
+=== x_shovel @sbondi %shovelman #exchange chat
+i れんがの通りを、牛の行進が通りすぎていった。みんなのカメラは、牛を追いかけていく。ずっとうしろから、シャベルを持った人が、ゆっくり歩いてくる。
+N You can put your camera down. The stars have gone by. ;; カメラは、もうおろしていいよ。スターは行っちまった。
+K But you are in the parade, too! ;; でも、あなたも行進のひとりでしょう！
+N I'm the last man. Cowboys, cattle, then me and my shovel. Nobody claps for the shovel. ;; いちばん最後のね。カウボーイ、牛、それから、わしとシャベル。シャベルに拍手する人はいないよ。
+K I do! Look, I am clapping! ;; わたしはします！ほら、拍手してますよ！
+? Well, now. In all my years... What do I do? Do I wave, or take a bow? ;; おやまあ。長年やってきて……どうすりゃいいんだ？手をふるのか？おじぎか？
+> bow | Take a bow | 🙇 | Take a bow! You were great. ;; おじぎを！すばらしかったです。 => Like this? Oops, my hat. There. That felt good. ;; こうかい？おっと、帽子が。よし。いい気分だ。
+> wave | Wave | 👋 | Wave like a movie star! ;; 映画スターみたいに手をふって！ => Hi, everybody! ...That lady waved back! Did you see that? ;; やあ、みなさん！……あのご婦人が、ふり返してくれた！見たかい？
+N Careful there! Step left. No, the other left. ;; そこ、気をつけて！左へ1歩。いや、反対の左だ。
+K Oh! Thank you. That was close! ;; わっ！ありがとう。あぶなかった！
+N And that is why they need me. A longhorn's a big star. He doesn't look behind him. ;; だから、わしが要るのさ。ロングホーンは大スターだからね。うしろなんか、ふり返らない。
+K Can I take a photo? You and the shovel. ;; 写真をとってもいいですか。あなたとシャベルの。
+! Both of us?
+w shovel=シャベル, parade=行進, clap=拍手する, cattle=牛, last=最後の
+
+=== x_dance @sbondi %dancer #honkytonk help
+i 大きな音楽とおどりの店、ビリー・ボブズ・テキサス。みんなのブーツで、床はつやつや。おどりの先生は、初めての人の足もとを見つけると、うれしくてたまらない。
+N You're tapping your foot. That's how it starts. Come on out. ;; 足でリズムをとってるね。そこから始まるんだ。出ておいで。
+K Me? No, no. I have two left feet! ;; わたしが？いやいや。左足が2本あるみたいに、下手なんです！
+N Perfect. I've got two right ones. Together, that's two whole people. ;; ちょうどいい。ぼくは右足が2本だ。合わせれば、ちゃんとふたり分さ。
+K Ha ha! Okay. What do I do? ;; はは！はい。どうすればいいですか。
+? Step, together, step, step. That's all there is. Do you want to lead, or follow? ;; 出して、そろえて、出して、出して。それで全部。引っぱるほう？ついていくほう？
+> follow | Follow | 🪞 | I will follow. Please go slowly. ;; ついていきます。ゆっくりお願いします。 => Smart. I drive, and you enjoy the view. ;; かしこい。運転はぼく、きみは景色を楽しんで。
+> lead | Lead | 🧭 | I will lead. Which way do we go? ;; わたしが引っぱります。どっちへ進むんですか。 => Around the floor, like a clock going backwards. Everybody goes the same way. ;; 床をぐるっと、時計の反対回りに。みんな同じ向きだよ。
+N You're looking at your boots. Boots don't know anything. Look at my ear. ;; ブーツを見てるね。ブーツは何も知らないよ。ぼくの耳を見て。
+K Your ear? ...Step, together, step, step! ;; 耳を？……出して、そろえて、出して、出して！
+N There it is! See those folks sitting at the tables? You're a better dancer than all of them. ;; それだ！テーブルにすわってる人たちが見える？きみは、あの全員より、おどりがうまい。
+K Because I am standing up? ;; 立ってるからですか。
+! Exactly, partner!
+w ear=耳, follow=ついていく, floor=床, clock=時計, together=いっしょに
+
+# ---------------- 出発 ----------------
+=== dep_checkin1 @scheck %agent #checkin seat
+i 出発の日。カウンターの人は、行き先を聞くと、親せきが引っこすような顔をした。ルルのかばんから、おみやげのカウボーイハットがのぞいている。
+N Leaving? Already? But you just got here! Who are you leaving us for? ;; ご出発？もう？着いたばかりなのに！わたしたちを置いて、どこの町へ？
+K For Honolulu. Here are our tickets. ;; ホノルルです。これが航空券です。
+N Honolulu. Fine. Beaches. Go ahead, break my heart. Wait, is that hat going in the bag? ;; ホノルル。そうですか。海辺ですか。どうぞ、わたしの胸をこわしてください。待って、そのハット、かばんに入れるんですか。
+K Yes. Is that okay? ;; はい。だめですか。
+? Under the shoes? Oh, no, no. A hat rides on a head. Now, window or aisle, for you and the hat? ;; くつの下に？まあ、だめだめ。ハットは頭に乗って旅をするものです。さて、窓側と通路側、おふたりとハットには、どちら？
+> window | Window | 🪟 | Window, please. The hat wants to see the ocean. ;; 窓側で。ハットが海を見たいそうです。 => Of course it does. It's only ever seen grass. ;; そうでしょうとも。草しか見たことがないんですから。
+> aisle | Aisle | 🚶 | Aisle, please. The hat needs some space. ;; 通路側で。ハットには広さが要るので。 => Smart. Just keep it away from the drinks cart. ;; かしこい。飲み物のワゴンには、近づけないでくださいね。
+N Good. Hawaii wants a form about plants and food. One for the family. Any fruit? Any nuts? ;; はい。ハワイに入るには、植物と食べ物の申告が要ります。家族で1枚。くだものや、木の実は？
+K Some pecans. We will write it down. ;; ピーカンが少し。ちゃんと書きます。
+N Good. Always tell an island the truth. ...So that's it? You're really going? ;; よろしい。島には、いつも本当のことを言うこと。……じゃあ、これで？ほんとに行っちゃうんですか。
+K Don't be sad. We will send you a postcard! ;; 悲しまないで。はがきを送りますから！
+! You'd better. Go.
+w island=島, truth=本当のこと, form=書類, ocean=海, heart=心
+r アメリカ本土からハワイへ飛ぶ便では、植物・動物・食べ物の申告が必要です。家族は、大人ひとりがまとめて出せます。
+
+=== dep_exit1 @sexit %officer #security status
+i 保安検査。係官の声は、朝からずっと同じ高さ。画面に、丸い大きなびんが、はっきりとうつっている。
+N Boots stay on. Laptop, out. Sir, is this your bag? ;; ブーツは、はいたままで。パソコンは出して。これは、あなたのかばんですか。
+K Yes. Is there a problem? ;; はい。何か問題が？
+N There's a jar in it. A big one. It says "Grandpa's Secret". ;; 中に、びんがあります。大きいのが。「おじいちゃんのひみつ」と書いてある。
+K It is barbecue sauce. A present from the market. ;; バーベキューソースです。市場でもらった、おみやげです。
+? Sauce is a liquid, sir. It's too big for the cabin. You can go back and check it, or leave it with us. ;; ソースは液体です。機内に持ちこむには大きすぎます。もどって預けるか、ここに置いていくかです。
+> back | Go back | 🔙 | I will go back. That sauce is family. ;; もどります。あのソースは家族なので。 => Good man. The line will still be here. It's always here. ;; りっぱです。列は、まだここにありますよ。いつもありますから。
+> leave | Leave it | 😢 | We will leave it. Goodbye, Grandpa. ;; 置いていきます。さよなら、おじいちゃん。 => You're calmer than the last man. He gave a speech. ;; 前の人より落ちついてますね。あの人は、お別れのスピーチをしました。
+N Anything else I should know about? Soup? Gravy? A pie? ;; ほかに、わたしが知っておくべき物は？スープ？肉汁のソース？パイ？
+K A pie? Is a pie a liquid? ;; パイ？パイは液体なんですか。
+N No, sir. Pie is fine. Pie is always fine. It's the best rule we've got. ;; いいえ。パイはだいじょうぶ。パイは、いつでもだいじょうぶです。うちでいちばんいい決まりです。
+K Then next time, I will pack a pie! ;; じゃあ、次はパイを入れてきます！
+! Pack two. Next.
+w jar=びん, liquid=液体, sauce=ソース, boots=ブーツ, speech=スピーチ
+r ソースやサルサは液体のあつかい。機内に持ちこめるのは、100ミリリットル（3.4オンス）までの入れ物だけです。
+
+=== x_apt_queue @sexit %linelady #security status
+i 保安検査の入口に、長い列。列の係の人は、並んでいる人たち全員の身の上話を、もう知っている。
+N Long one today. See the red hat? He forgot his swimsuit. The two in blue aren't speaking. It's about a map. ;; 今日は長いですよ。あの赤いぼうしの人、水着を忘れたんです。青い服のふたりは、口をきいてません。原因は、地図。
+K How do you know all that? ;; どうして、そんなに知ってるんですか。
+N I stand still, and people talk. It's better than TV. Now, your airline. Is it American? ;; じっと立ってると、みんな話すんです。テレビより面白いですよ。で、航空会社は、アメリカン？
+K Yes. Can we still catch our flight? ;; はい。飛行機に間に合いますか。
+? Easy. With American, you can go through at any terminal, then ride Skylink back to your gate. Stay here, or try next door? ;; 楽勝です。アメリカンなら、どのターミナルの検査でも通れて、中のスカイリンクで搭乗口へもどれます。ここに並びます？となりへ行ってみます？
+> stay | Stay here | 🧍 | We will stay. Tell us about the map! ;; ここにいます。地図の話を聞かせて！ => He held it upside down for two hours. She knew after five minutes. ;; 彼が2時間、さかさまに持ってたんです。彼女は、5分で気づいてた。
+> next | Next door | 🚶 | Let's try next door, please. ;; となりへ行ってみます。 => Go on, then. But you'll never hear the end of the map. ;; どうぞ、どうぞ。でも、地図の話の結末は、もう聞けませんよ。
+N Wait. I can't read you two. What's your story? ;; 待って。おふたりのことは、まだ読めない。どんなお話？
+K We are going around the world together. ;; ふたりで、世界一周の旅をしてるんです。
+N Hey, you two in blue! These two went around the world, and they still talk to each other! ;; ねえ、青い服のおふたりさん！こちらは世界を一周しても、まだ口をきいてますよ！
+K Oh, look! He is folding the map! ;; あっ、見て！彼が地図をたたんでます！
+! My work's done!
+w swimsuit=水着, map=地図, upside down=さかさまに, story=話, fold=たたむ
+
+=== x_dep_burger @strs %tentlady #whata order
+i ターミナルDの、テキサスのハンバーガーの店ワタバーガー。オレンジと白のしま模様。注文の人は、にこにこしながら、テーブルの番号札からは、ぜったいに目をはなさない。
+N Hi, y'all! One last burger before you fly? ;; いらっしゃい！飛ぶ前に、最後のハンバーガー？
+K Yes, please. It is our last taste of Texas. ;; はい。テキサスの、最後の味です。
+N Aw. Then use both hands. Here's your table number. I'll be watching that number. ;; まあ。じゃあ、両手で食べて。はい、テーブルの番号札。わたし、その札を見張ってますからね。
+K This? Why? It is just plastic. ;; これを？どうして？ただのプラスチックですよ。
+? People take them home! One man brought back a whole bag of them before his wedding. Now, ketchup. Spicy, or regular? ;; みんな持って帰っちゃうの！結婚式の前に、ふくろいっぱい返しに来た人もいたのよ。さて、ケチャップは？からいの？ふつうの？
+> spicy | Spicy | 🌶️ | Spicy! I am a little bit Texan now. ;; からいのを！もう少しだけテキサス人なので。 => Look at you! Here, take two. The ketchup, I mean. Not the number. ;; やるわね！はい、2個どうぞ。ケチャップのことよ。札じゃなくて。
+> regular | Regular | 🍅 | Regular, please. My mouth is tired. ;; ふつうのを。口がつかれてるので。 => Then you ate well here. That's what I like to hear. ;; じゃあ、たくさん食べたのね。うれしいわ。
+N So, what was the biggest thing you saw in Texas? ;; で、テキサスで見た、いちばん大きいものは？
+K A cow. No, the sky. No... this burger! ;; 牛。いや、空。いや……このハンバーガー！
+N Right answer. ...Honey, where's my number? ;; 正解。……ちょっと、番号札はどこ？
+K I'm not taking it! We were just saying goodbye. ;; 持っていきません！お別れを言ってただけです。
+! Nice try, honey.
+w burger=ハンバーガー, plastic=プラスチック, spicy=からい, regular=ふつうの, bag=ふくろ
+
+=== dep_gate1 @sgate %bigfella #gate plan
+i 搭乗口のいす。ブーツに大きなバックル、山みたいに大きな人が、小さなアヒルの浮き輪をひざにのせて、こわい顔で窓の外を見ている。
+N Can I ask you something? Have you ever seen the ocean? ;; ちょっと聞いてもいいかい。海って、見たことあるか。
+K Yes, many times. Have you? ;; はい、何度も。あなたは？
+N Not once. I can lasso a bull. I found a rattlesnake in my boot. But I won this trip at the feed store. ;; 一度もない。牛に投げなわもかけられる。ブーツにガラガラヘビがいたこともある。だが、牛のえさの店のくじで、この旅が当たっちまって。
+K You won? That is wonderful! ;; 当たったんですか。すてきですね！
+? I can't swim, and my whole town wants a photo of me standing in it. What's it like, the ocean? ;; 泳げないのに、町じゅうが、海に立ってるおれの写真を待ってるんだ。どんなものなんだ、海ってのは。
+> texas | Like Texas | 🌾 | It is like Texas, but blue. ;; テキサスみたいですよ。青いだけです。 => Flat, and no end to it? Well, shoot. I know how to stand in that. ;; 平らで、終わりがないのか。なんだ。それなら、立つのは慣れてる。
+> feet | It says hi | 👣 | It comes up and says hello to your feet. ;; むこうから来て、足にあいさつしてくれます。 => It comes to you? Polite. I like that in an ocean. ;; むこうから来るのか。礼儀正しいな。海のくせに、気に入った。
+N I was hoping for second prize. A goat. Then they moved our gate today, and I thought, that's a sign. Go home. ;; ほんとは2等がよかったんだ。ヤギさ。そのうえ、今日は搭乗口が変わった。帰れって合図だと思ったよ。
+K No, no! The ocean is better than a goat. Sit with us. ;; だめだめ！海はヤギよりいいですよ。いっしょにすわってましょう。
+N All right. Would you hold this duck? I need both hands to be brave. ;; わかった。このアヒル、持っててくれるか。勇気を出すのに、両手が要るんだ。
+K Sure. We will hold the duck to Honolulu! ;; もちろん。ホノルルまで、アヒルを持ってます！
+! Bless you, friend.
+w ocean=海, rattlesnake=ガラガラヘビ, duck=アヒル, prize=賞品, goat=ヤギ
+
+# ---------------- また来たとき ----------------
+=== rv_cafe_words @scafe ^cafe1 | 切り分け係が、いつもより長くしゃべった
+i またピーカン・ロッジに来た。切り分け係は、顔も上げずに、もう包丁を動かしている。
+N Brisket. Mac and cheese. Still no salad. ;; 胸肉。マカロニチーズ。今日も、サラダはなし。
+K You remember us! ;; おぼえててくれたんですね！
+~ keep | おぼえていてくれた、とよろこぶ
+~ yep | step | 同じくらい短く返す | Yep. Two, please. ;; うん。ふたつ。 => ...I like this one. ;; ……こいつ、気に入った。
+N I remember meat. You came with it. ;; おぼえてるのは肉だ。おまえさんは、ついてきただけ。
+K That is good enough for me. ;; それで十分です。
+@lulu King, he said seven words! That's a record! ;; キング、いま7語もしゃべったよ！新記録だよ！
+K Shh, Lulu. Don't scare him. ;; しっ、ルル。こわがらせないで。
+N Burnt ends. I saved you two. Don't thank me. ;; こげたはしっこ。ふたつ、とっといた。礼は言うな。
+K I won't. Can I say "wow"? ;; 言いません。「わあ」って言ってもいいですか。
+N You can say wow. My mother says I should talk more. That's all of it for this month. ;; 「わあ」はいい。母ちゃんが、もっとしゃべれってさ。これで今月の分は全部だ。
+K You did great. See you next month! ;; りっぱでした。また来月！
+! Nope. Tomorrow.
+
+=== rv_cafe_shirt @scafe ^cafe_mess | 白いシャツの人が、黒いシャツで来ていた
+i またピーカン・ロッジ。長いテーブルに、あの人がいた。今日は上から下まで、まっ黒な服だ。
+N Don't say anything about the shirt. ;; シャツのことは、何も言わないで。
+K I won't. ...It is a very nice black. ;; 言いません。……とてもいい黒ですね。
+N So I walked into that meeting with Texas on my sleeve. My boss looked at it for a long time. ;; あのあと、そでにテキサスをつけたまま、会議に出たの。上司が、じいっと見てね。
+K Oh, no. Was he angry? ;; うわあ。怒られましたか。
+N He opened his jacket, and there was a stain on his tie. Same sauce! He'd been hiding it since Monday. ;; 上着をあけたら、ネクタイにしみがあったの。同じソース！月曜から、かくしてたんですって。
+K So your office is one big Hot Mess! ;; じゃあ、会社じゅうがホット・メスですね！
+@lulu Can I have a stain, too? I want to join! ;; わたしも、しみがほしい！仲間に入りたい！
+K You are silver, Lulu. It won't stay on. ;; ルルはつるつるだから、つかないよ。
+~ keep | ルルには、つかないと言う
+~ toast | wow | フォークを上げて、しみに乾杯する | Forks up, everybody! To the stain! ;; みなさん、フォークを上げて！しみに乾杯！ => To the stain! It got me a new friend at work. ;; しみに！おかげで、会社に友だちができたわ。
+N Now we eat here together, and he drops something every time. It's the best part of my week. ;; 今は、いっしょにここで食べるの。あの人、毎回何か落とすのよ。1週間でいちばんの楽しみ。
+K Then you don't need the secret now. ;; じゃあ、もうひみつは要りませんね。
+! Elbows in! Relax!
+
+=== rv_shop_gloria @sshop ^shop_taste | 大きなさつまいもの、その後
+i またザ・シェッドへ。背の高い農家の人が、こちらに気づいて、小さく手をふった。台の上の大きないもに、毛糸のぼうしがかぶせてある。
+N Oh. Hi. You came back. Gloria, look who it is. ;; あ。どうも。また来てくれた。グロリア、だれだと思う？
+K Hi, Gloria! She has a hat now! ;; やあ、グロリア！ぼうしをかぶってる！
+N A lady knitted it. People ask about her all day now, so I have to talk. It's not so bad. ;; 女の人が編んでくれて。みんなが、この子のことを聞くから、話さなきゃいけなくて。まあ、悪くないです。
+K You talk to more than plants now! ;; もう、植物以外とも話してますね！
+N There's something, though. Look here. Little green leaves. ;; ただ、ちょっと、ここを見て。小さな緑の葉っぱが。
+K She is growing! She wants to go outside. ;; 育ってる！外に出たいんですね。
+@lulu King, she's going to be a mom! ;; キング、グロリア、お母さんになるんだよ！
+K Congratulations, Gloria! ;; おめでとう、グロリア！
+~ keep | おめでとうと言う
+~ sing | wow | 葉っぱにハッピーバースデーを歌う | Happy birthday to you, little leaves! ;; ハッピーバースデー、小さな葉っぱさん！ => Oh, gosh. Nobody ever sang to her before. I need a minute. ;; うわ。この子に歌ってくれた人なんて、初めてで。ちょっと、待ってください。
+N So I'm going to plant her, by the fence, where she can hear the road. ;; だから、植えてやるんです。さくのそばに。道の音が聞こえる所に。
+K You are a good father. She will like that. ;; いいお父さんですね。きっとよろこびます。
+N Next fall, there'll be a lot of little Glorias. I'll keep one for you. You pick the name. ;; 来年の秋には、小さいグロリアがいっぱいです。ひとつ、とっておきますね。名前は、つけてください。
+K Tokyo. Her name is Tokyo! ;; 東京。この子の名前は、東京です！
+! Tokyo. ...I'll remember.
+
+=== rv_shop_tiny @sshop ^shop_dog | 大きな犬が、先に見つけてくれた
+i またマーケットの前。「わっ」という声といっしょに、大きな犬が、飼い主を引っぱって走ってきた。
+N Tiny, stop! Tiny, no! ...Sorry. He saw you from the parking lot. ;; タイニー、止まれ！だめ！……すみません。駐車場から、おふたりを見つけちゃって。
+K Hello, Tiny! My leg remembers you! ;; やあ、タイニー！わたしの足が、きみをおぼえてるよ！
+N He doesn't run for anybody. He doesn't run for me, and I buy the food. ;; だれのためにも走らない犬なんですよ。ぼくのためにも走らない。ごはんを買ってるのは、ぼくなのに。
+K We are honored, Tiny! ;; 光栄だよ、タイニー！
+@lulu King, he's going to sit! He's going to sit! ;; キング、すわるよ！すわるよ！
+K Quick, Lulu! Too late! ;; 早く、ルル！おそかった！
+~ keep | おそかった、とさけぶ
+~ first | wow | 犬より先に、すわってしまう | I will sit down first! Your turn, Tiny! ;; こっちが先にすわるよ！ほら、タイニーの番！ => Ha! Look at him! Nobody ever took his job before! ;; はは！あの顔！仕事を取られたのは初めてだ！
+N He did that to our mailman. Now the mailman throws our letters from the truck. ;; うちの郵便屋さんにもやったんです。今じゃ、手紙はトラックから投げてきます。
+K Poor mailman! And poor letters! ;; 郵便屋さんもかわいそうだし、手紙もかわいそう！
+N Today it's my turn, okay? You hold the big baby, and I'll get your coffee. ;; 今日は、ぼくの番ですよ。この大きな赤ちゃんをお願いします。コーヒーは、ぼくが買ってきます。
+K Thank you! With milk, please. Texas size! ;; ありがとう！ミルク入りで。テキサスサイズで！
+! Be good, Tiny!
+
+=== rv_hotel_pool @shotel ^hotel_pool | タオルの係の人が、はしまで泳いだ
+i また屋上のプールへ。タオルの係の人の髪が、今日はぬれている。
+N Guess who swam to the end today. ;; 今日、だれがはしまで泳いだと思います？
+K You? I thought you only carried towels! ;; あなたが？タオルを運ぶだけかと思ってました！
+N Me, too. But being brave is catching, like a yawn. I looked down, and a lady in a red coat looked up. ;; ぼくもそう思ってました。でも、勇気って、あくびみたいに、うつるんですよ。下を見たら、赤いコートの女の人が、上を見てて。
+K Oh, no! What did you do? ;; うわあ！どうしたんですか。
+~ keep | どうしたのか聞く
+~ show | wow | その時のふたりの顔を、やってみせる | Like this? Both of you? AAAH! ;; こんな顔で？ふたりとも？うわああ！ => Exactly like that. Her mouth was a little bigger. ;; まさに、それです。むこうの口のほうが、もう少し大きかったかな。
+N We both screamed. Then she waved. So I waved, and I sank a little. ;; ふたりで悲鳴をあげました。それから、むこうが手をふってくれて。ぼくもふり返したら、ちょっとしずみました。
+K You forgot you were swimming! ;; 泳いでるのを忘れたんですね！
+@lulu You can't wave and swim! I know, I tried! ;; 手をふりながら泳げないよ！わたし、やってみたもん！
+K Lulu, you can't swim at all. ;; ルルは、そもそも泳げないでしょ。
+N Then she came in and took a room here. The manager gave me the whole cookie jar. ;; そのあと、その人がうちに泊まりに来たんです。支配人が、クッキーをびんごとくれました。
+K You should scream every day! ;; 毎日、悲鳴をあげるべきです！
+! One cookie? Please.
+
+=== rv_hotel_eye @shotel ^hotel_eye | 目玉との、にらめっこの結果
+i また大きな目玉の前。ドアマンが、にやにやしながら立っている。前はかけていなかった、黒いめがねをかけて。
+N Notice anything? ;; 何か気づきました？
+K Sunglasses! They look good on you. ;; サングラス！似合ってます。
+N He can't see my eyes. I blink all I want, and he doesn't know. ;; あいつには、わたしの目が見えない。まばたきし放題なのに、気づかないんですよ。
+K Now you are cheating! ;; 今度は、あなたがずるしてる！
+N He started it. No eyelid, remember? ;; むこうが先ですよ。まぶたがないんだから。
+K That's true. So nobody can win! ;; たしかに。じゃあ、だれも勝てませんね！
+@lulu I don't blink, either. Can I play him? ;; わたしも、まばたきしないよ。勝負してもいい？
+K Lulu! You are our best player! ;; ルル！うちでいちばん強い選手だ！
+~ keep | ルルを送りだす
+~ coach | wow | コーチみたいに声をかける | Eyes open, Lulu! Think of nothing! ;; 目をあけて、ルル！何も考えないで！ => Oh, she's good. Look at that face. Nothing's moving. ;; おお、強い。あの顔。ぴくりとも動きませんよ。
+N Look at the two of them. This could take till summer. ;; あのふたりを見て。夏までかかるかもしれませんね。
+K Let's get lunch. They will still be here! ;; 昼ごはんに行きましょう。もどっても、まだやってますよ！
+! Go, little robot!
+
+=== rv_tower_porch @sharbour ^x_tower_night | 今日は、奥さんが塔の上にいた
+i また塔の展望台へ。空は、もううす暗い。望遠鏡の前に、あの年配の人。今日は、腕を組んだ女の人が、となりに立っている。
+N Look who finally came up. My wife. She says I've been telling it all wrong. ;; ほら、やっと上がってきた。妻だよ。わしの話は、ずっとまちがってたそうだ。
+K Nice to meet you, ma'am! What was wrong? ;; はじめまして！何がまちがってたんですか。
+N I always said the city looks like stars. She says no. She says somebody dropped a necklace. ;; わしは、街は星みたいだと言ってきた。ちがうそうだ。だれかがネックレスを落としたんだ、とさ。
+K A dropped necklace. I like that! ;; 落としたネックレス。いいですね！
+@lulu King! Their porch light is blinking! ;; キング！おうちの明かりが、ちかちかしてるよ！
+K But you are both here! Who is at home? ;; でも、おふたりともここに！家にいるのは、だれですか。
+N ...That's a good question. Honey? ...Ha! She says it's the boy next door. She paid him in pie. ;; ……いい質問だ。おまえ？……はは！となりの男の子だとさ。パイで、やとったらしい。
+K So the light still says good night! ;; じゃあ、明かりは今日も「おやすみ」って言ってるんですね！
+~ keep | 明かりが今日も言っている、とよろこぶ
+~ wave | step | 遠くの男の子に、大きく手をふる | Good night, little neighbor! Enjoy your pie! ;; おやすみ、おとなりさん！パイ、めしあがれ！ => Louder! He's got good arms and terrible ears! ;; もっと大きな声で！あの子、手はよく動くが、耳はさっぱりなんだ！
+N She thinks of everything. That's why I lose at cards. ;; この人は、何でも先に考えてある。だから、わしはトランプで勝てんのさ。
+K Hold her hand. It is windy up here! ;; 手をつないでください。ここは風が強いですから！
+! Gladly. Every time.
+
+=== rv_cattle_kevin @sharbour ^x_cattle | 金曜日の休みは、どうなった？
+i またパイオニア・プラザ。あの会社員の人が、牛のケビンの角に、小さなリボンを結んでいるところだった。
+N It's you! I asked her, and I got it! I got Friday off! ;; あなたたち！聞いてみたの、そしたら取れた！金曜の休み！
+K Congratulations! What did your boss say? ;; おめでとう！上司は何て？
+N She said, "Take Monday, too. You look like somebody who talks to statues." ;; 「月曜も休みなさい。銅像に話しかけてる人みたいな顔よ」って。
+K She knows about Kevin! ;; ケビンのこと、ばれてますね！
+@lulu Does Kevin get a day off, too? ;; ケビンも、お休みもらえるの？
+K Look at his face, Lulu. He needs one. ;; あの顔を見て、ルル。休みが要るよ。
+~ keep | ケビンにも休みが要ると言う
+~ tell | step | ケビンに直接伝える | Kevin, go home. You worked hard. ;; ケビン、もう帰りな。よく働いたよ。 => He's not moving. He's so loyal. ;; 動かない。ほんとに、まじめな子。
+N I'm going to see my cousin. She has real cows. I haven't told him yet. ;; いとこの家に行くの。本物の牛がいるのよ。この子には、まだ言ってなくて。
+K It is our secret. Enjoy the real ones! ;; ここだけの話にします。本物と楽しんできて！
+N And if he looks sad, tell him I'm back on Tuesday. ;; もし、さみしそうだったら、火曜にはもどるって伝えて。
+K Tuesday. We will tell him softly. ;; 火曜ですね。そっと伝えます。
+! Shh! He's listening!
+
+=== rv_trolley_rosie @sbridge ^x_trolley | 今日は、ちがう電車が来た
+i れんがの角に来たのは、マチルダとはちがう電車。運転士は同じ人で、今日は、なぜか声をひそめている。
+N Careful what you say today. This is Rosie, from Porto. She's even older, and she hears everything. ;; 今日は、言葉に気をつけて。ロージーだ、ポルト生まれの。もっと年上で、何でも聞こえてる。
+K Hello, Rosie. You look so young! ;; こんにちは、ロージー。お若いですね！
+N Oh, that was good. Did you feel that? She stopped shaking. ;; おお、うまい。今の、感じた？ゆれが止まったよ。
+K Where is Matilda today? ;; マチルダは、今日はどこですか。
+N Shh. In the barn. They don't speak to each other. It's about the best parking spot. ;; しっ。車庫だよ。あのふたり、口をきかないんだ。いちばんいい場所の取りあいでね。
+K Oh, I didn't know. I will be careful. ;; 知りませんでした。気をつけます。
+@lulu King, which one do you like more? ;; キングは、どっちのほうが好き？
+K Lulu! Not in front of Rosie! ;; ルル！ロージーの前で、それはだめ！
+~ keep | ロージーの前ではだめ、とあわてる
+~ both | wow | 電車にも聞こえるように答える | I love them both the same! Right, Rosie? ;; どっちも同じくらい大好きです！ね、ロージー？ => I've said that for years. It's why I still have a job. ;; おれも、何年もそう言ってる。だから、まだくびになってないのさ。
+N That's the right thing to say on this car. She'll be sweet all day now. ;; この車内じゃ、それが正しい。これで一日じゅう、ごきげんだ。
+K Can I pet her before we go? ;; 出発の前に、なでてもいいですか。
+! Gently! She's Rosie!
+
+=== rv_hat_sat @sbondi ^x_hat | 帽子が、何があったか話した
+i またワイルド・ビルズへ。帽子の人は、少しつぶれたハットをひと目見て、何も言わずに、蒸気のやかんに火を入れた。
+N ...Who sat on it? ;; ……だれが、上にすわった？
+K Nobody! ...Okay. It was me. ;; だれも！……はい。わたしです。
+N It told me before you did. It says there was a cactus, too. ;; おまえさんより先に、ハットが言っとった。サボテンもいた、とな。
+K I sat on the hat to miss the cactus! ;; サボテンをよけたら、ハットの上だったんです！
+~ keep | サボテンをよけたと言う
+~ sorry | step | ハットにあやまる | I am so sorry, hat. You saved me. ;; ごめんね、ハット。助かったよ。 => It says that's what hats are for. It's got a good heart. ;; ハットは、そのためにある、とさ。いいやつだ。
+N Then you did right. A hat gets better. Give it here. It's hurt, not mad. ;; なら、正しい。ハットは治る。貸しな。けがはしとるが、怒ってはおらん。
+K Please be gentle with it. ;; やさしくしてやってください。
+@lulu Doctor, will it live? ;; 先生、この子、助かりますか。
+K Lulu held it all night. ;; ルルが、ひと晩じゅう抱いてたんです。
+N Steam. One minute. ...There. It was a new hat before. Now it's yours. ;; 蒸気。1分。……よし。前は、ただの新しいハットだった。これで、おまえさんのハットだ。
+K Thank you. So where do I put it tonight? ;; ありがとう。じゃあ、今夜はどこに置けば？
+! Not the bed!
+
+=== rv_shovel_photo @sbondi ^x_shovel | 最後の人の写真が、かざってあった
+i またストックヤード。れんがの通りのはしで、シャベルの人が、額に入れた写真を、通る人みんなに見せている。
+N There's my photographer! Look, I put it in a frame! ;; わしのカメラマンが来た！見てくれ、額に入れたんだ！
+K You look great! And the shovel, too! ;; りっぱです！シャベルも！
+N My grandkids used to say, Grandpa works near the cowboys. Now they say, Grandpa is the end of the parade. ;; 孫たちは、前は「おじいちゃんはカウボーイの近くで働いてる」と言ってた。今は「おじいちゃんは行進のしめだ」とさ。
+K Every parade needs an end! ;; どんな行進にも、しめが要ります！
+@lulu Look! People are waiting for him, not the cows! ;; 見て！みんな、牛じゃなくて、おじいさんを待ってるよ！
+K They want to clap. Go on, sir! ;; 拍手したいんですよ。さあ、行って！
+~ keep | 行ってきて、と送りだす
+~ cheer | wow | 大きな声で応援する | Shovel! Shovel! Shovel! ;; シャベル！シャベル！シャベル！ => Oh, stop it now. ...One more time? ;; よせよせ。……もう1回だけ、いいかい？
+N One of the cowboys asked to hold the shovel yesterday. ;; きのうな、カウボーイのひとりが、シャベルを持たせてくれって言うんだ。
+K Did you let him? ;; 持たせてあげたんですか。
+N For one picture. A man's shovel is like a man's hat. ;; 写真1枚の間だけな。男のシャベルは、男のハットと同じさ。
+K I understand. I won't touch it! ;; 分かります。さわりません！
+! Now, step left!
+
+=== rv_dance_ear @sbondi ^x_dance | 今度は、教える番になった
+i またビリー・ボブズへ。おどりの先生が、入口でかたまっている若い人の肩をつかんで、こちらへ連れてきた。
+N Look, everybody! This is my best beginner. And now he's got a beginner, too. ;; 見て、みんな！うちでいちばんの初心者だ。その初心者に、また初心者がついた。
+K Me? Teach? I only know four steps! ;; わたしが？教える？4歩しか知りませんよ！
+N That's four more than him. Go on. ;; この人より4歩も多い。さあ、どうぞ。
+K Okay. Step, together... and don't look at your boots! ;; はい。出して、そろえて……ブーツを見ちゃだめですよ！
+@lulu Look at King's ear! That's the secret! ;; キングの耳を見るんだよ！それがひみつ！
+K Yes. My ear is famous here. ;; そう。わたしの耳は、ここでは有名なんです。
+~ keep | 耳は有名だと言う
+~ turn | step | くるっと回してあげる | Now go under my arm, like a rainbow! ;; 次は、うでの下をくぐって。虹みたいに！ => A turn! I never taught you that! You're hired! ;; ターンだ！教えてないぞ！きみ、採用！
+N Would you look at that. He's smiling. Ten minutes ago, he was hiding behind a plant. ;; 見てよ、あれ。笑ってる。10分前は、植木のうしろにかくれてたのに。
+K I did that, too. Who taught you? ;; わたしもやりました。あなたは、だれに教わったんですか。
+N My mama, in our kitchen, with my feet on her feet. The beans burned every time. ;; 母さんさ。台所で、母さんの足の上に、ぼくの足をのせて。豆は、毎回こげたよ。
+K Then this next song is for the beans! ;; じゃあ、次の曲は、豆にささげます！
+! For the beans!
+
+# ---------------- 友達 ----------------
+=== fr_meet @scafe %cutter #pit
+N Excuse me! Could you watch my hat for one second? And turn it over, please. Always upside down. ;; すみません！ちょっとだけ、わたしのハットを見ててくれる？それと、ひっくり返しておいて。いつも、さかさまなの。
+K Sure! Like this? ;; いいですよ！こうですか。
+N Perfect. You have good hands. I ride horses in the morning, and I read old maps at night. That hat's seen it all. ;; かんぺき。やさしい手だね。朝は馬に乗って、夜は古い地図を読むの。そのハットは、全部見てきたんだ。
+K Horses and old maps? I want to hear more! ;; 馬と古い地図？もっと聞きたいです！
+
+=== fr_trouble @simmig1 %ambassador #gatehall
+? Now that's a nice hat! At my desk, hats come off, like at my mama's table. You can hang it over there. ;; おや、いいハットだね！わたしの机の前では、ハットはぬぐ決まりでね。母さんの食卓と同じさ。あそこに掛けていいよ。
+> hang | Hang it | 🪝 | Thank you, I will! ;; ありがとう、そうします！ => That's the way. My mama would give you the big chair. ;; それでいい。うちの母さんなら、いちばん大きいいすをすすめるよ。
+> hold | Hold it | 🤲 | Thanks! Can I just hold it? ;; ありがとう！手に持っていてもいいですか。 => Sure can. Hold it by the brim, like a hot pie. ;; もちろん。つばのところを持って。熱いパイみたいにね。
+> sorry | Say sorry | 🙇 | Oh, sorry! I didn't know. ;; あっ、すみません！知りませんでした。 => No harm done. I forgot once, and my soup got cold. ;; 気にしないで。わたしも一度忘れてね、スープが冷めるまでお説教さ。
+
+=== fr_event @sshop %pongqueen #klyde
+N Cousin! You made it! Sit on my left, that's the lucky side. My uncles counted every tile before I left. ;; いとこよ！来てくれた！左にすわって、運のいい側だから。出発前に、おじさんたちが、こまを全部数えたんだ。
+K Danny! It is so good to see you! ;; ダニー！会えてうれしいです！
+N You don't put a domino down, you slam it! One of my uncles breaks a table every Christmas. ;; ドミノは置くんじゃなくて、たたきつけるんだ！おじさんのひとりなんて、クリスマスのたびにテーブルをこわすよ。
+K Like this? ...Ow! My hand! ;; こうですか。……いたっ！手が！
+N Ha ha! Now you're family! Oh, no. That lady with the cane wants to play the winner. ;; はは！これで家族だ！うわ、つえのあのご婦人が、勝ったほうと勝負したいって。
+K She looks very strong. You win, Danny! ;; とても強そうです。ダニーの勝ちでいいですよ！
+~ keep | 勝ちをゆずる
+~ lulu | wow | ルルを代わりに出す | Lulu, you play her! Good luck! ;; ルル、勝負してきて！がんばって！ => Lulu's counting the dots already! Poor lady. ...Or poor Lulu? ;; ルル、もう目の数を数えてる！あのご婦人、かわいそうに。……いや、かわいそうなのはルルのほう？
+N No ocean here. But look up. My mom would say, it's right there. It's just upside down. ;; ここには海がない。でも、上を見て。ママなら言うね。そこにあるじゃない、さかさまなだけよ、って。
+K Then we are swimming right now! Your turn, Danny. ;; じゃあ、今わたしたちは泳いでるんですね！ダニーの番ですよ。

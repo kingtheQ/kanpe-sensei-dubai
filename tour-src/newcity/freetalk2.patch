@@ -1,0 +1,1035 @@
+diff --git a/tour-src/art.js b/tour-src/art.js
+index e4d992c..58a4b89 100644
+--- a/tour-src/art.js
++++ b/tour-src/art.js
+@@ -1792,6 +1792,8 @@ function artDep(cf,exi,S,te){
+  var sv=(D.npcS&&sk)?D.npcS[sk]:null,said=false,L=[];
+  if(D.ride){if(D.king)D.king.sh=0;if(D.lulu)D.lulu.sh=0}   /* 乗っている場面: 足もとの影は描かない */
+  for(i=0;i<fx.length;i++)artFx(fx[i],te,bg);
++ /* 2026-12-28 フリートーク: ひものカードを人の後ろに・ルルは困った時だけ歩いて来る(talk1228.js) */
++ var nl28=false;if(typeof TALK1228!=='undefined'&&TALK1228.live&&D.lulu){TALK1228.draw(ca,artR,t);var lx28=TALK1228.luluX(D.lulu.x,t);if(lx28===false)nl28=true;else if(lx28!=null)D=Object.assign({},D,{lulu:Object.assign({},D.lulu,{x:lx28})})}
+  /* 話し相手が カウンター越しの係員 */
+  if(typeof sv==='string'&&D.clerk&&exi[sv]){var cl=exi[sv],cs=Math.floor(t*.8)%2?3:0,ct=D.clerk.tops&&D.clerk.tops[sk]!=null?D.clerk.tops[sk]:D.clerk.top,ccl=(D.clerk.clips&&D.clerk.clips[sk])||D.clerk.clip;
+   var czs=((D.clerk.zs&&D.clerk.zs[sk])||1)*(D.clerk.zf||1),c25=D.king?artClerk1225(czs,ct,ccl,artKHead(D,false,exi[D.king.n]),artNHead(sv),sv):[czs,ct];czs=c25[0];ct=c25[1];
+@@ -1822,7 +1824,7 @@ function artDep(cf,exi,S,te){
+  var ck=D.cat254;if(ck){var cim=artImg(ck.img);if(artOKimg(cim))L.push({by:ck.by,f:function(){artShadowP(ck.x,ck.by,ck.sw);artCat254(cim,ck.x,ck.by)}})}   /* タスク254: アテネの猫(15-cat。別素材。しっぽ・耳・呼吸で少し動く。場面にいつもいる) */
+  var fc='',fk=fc&&D.king.h&&artImg('room-king-walk-b.png'),fl=fc&&D.lulu&&D.lulu.h&&artImg('room-lulu-walk-b.png');if(fk&&!artOKimg(fk))fk=null;if(fl&&!artOKimg(fl))fl=null;   /* タスク253: 話し相手が横に立つ場面は、ふたりとも相手の方を向く横向きの絵 */
+  var big=artDepBig(D,sv),lu=D.lulu&&exi[big?TLU:D.lulu.n],kg=D.king&&exi[big?TKG:D.king.n],ld=Math.floor(t*1.1+.5)%2?3:0,kd=Math.floor(t*1.1)%2?3:0;
+- if(lu&&OUT.lvis)L.push({by:D.lulu.by,f:function(){if(D.lulu.h&&fl){var lh2=Math.round(D.lulu.h*ARTSIDE253),lw2=Math.round(fl.naturalWidth*lh2/fl.naturalHeight);if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,lw2,lh2+3,function(){artSide253(fl,D.lulu.x,D.lulu.by,ld,lh2,fc==='L')});
++ if(lu&&OUT.lvis&&!nl28)L.push({by:D.lulu.by,f:function(){if(D.lulu.h&&fl){var lh2=Math.round(D.lulu.h*ARTSIDE253),lw2=Math.round(fl.naturalWidth*lh2/fl.naturalHeight);if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,lw2,lh2+3,function(){artSide253(fl,D.lulu.x,D.lulu.by,ld,lh2,fc==='L')});
+    if(SAYL240())artBubble(D.lulu.x+20,D.lulu.by-lh2-26);return}
+   if(D.lulu.h){if(D.lulu.sh)artShadow(D.lulu.x,D.lulu.by,D.lulu.sh);artLit('lulu',D.lulu.x,D.lulu.by,D.lulu.w,D.lulu.h+3,function(){artSwayZ(lu,D.lulu.x,D.lulu.by,ld,D.lulu.w,D.lulu.h,D.lulu.clipY)});   /* 大きさ指定の後ろ姿(068): 影は描かない(同梱プレビューと同じ) */
+    if(SAYL240())artBubble(D.lulu.x+20,D.lulu.by-D.lulu.h-26);return}
+diff --git a/tour-src/build.py b/tour-src/build.py
+index 1181428..c2ea3ae 100644
+--- a/tour-src/build.py
++++ b/tour-src/build.py
+@@ -1918,6 +1918,8 @@ def school_patch(o, page, modes_of):
+     import arr1222_data   # 2026-12-22夜: 到着場面の「その国の人の層」(arr1222.js。ARTframe が ARR1222.push を呼ぶ)
+     js += "\n" + _rd('arr1222.js').replace('/*ARR1222DATA*/null', json.dumps(arr1222_data.payload(), ensure_ascii=False, separators=(',', ':')))
+     js += "\n" + _rd('enc1220.js').replace('/*ENCDATA*/null', json.dumps(enc1220_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\ntry{ENC.init()}catch(e){}"
++    import talkq1228_data   # 2026-12-28: フリートークの段階と再訪(talk1228.js)。先生の質問・国ごとの助けの表
++    js = _rd('talk1228.js').replace('/*TALK1228DATA*/null', json.dumps(talkq1228_data.payload(), ensure_ascii=False, separators=(',', ':'))) + "\n" + js
+     js += "\n" + _rd('shop1221.js')   # 2026-12-21夜: ナイロビ市場の店番で、店の人の頼みのあとに気持ちの選択肢(日本語・文字だけ)
+     if '.ftbox{' not in o:   # タスク247(キング実機 2026-12-15): 都市の英語スクールのフリートークは freetalk.css が入っておらず、Bye が左上に小さく・自分の声の文字が小さく出ていた。ナイロビ(tour/index.html)以外にも入れる
+         o = rep(o, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + _rd('freetalk.css'))
+@@ -3461,6 +3463,11 @@ for _c in CARL168_CITIES:
+ print('carl168 parts ->', len(CARL168_CITIES), 'city pages')
+ 
+ # ---------- 2026-12-26: 一息ついても切れない聞き取り(tour-src/pause1226.js)。全ページの setupAction の start の直前に差しこみ、長めの文だけ判定のタイミングを変える ----------
++def talk1228_patch(t):
++    # 2026-12-28: 先生の場面は GO! の大きなボタンを出さずに始める。2回目からは「おかえり」→メニュー。フリートークの間に先生の文を押すと、いまの文を読む
++    if 'var TALK1228=(function' not in t: return t
++    t = rep(t, "$m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'", "$m('msg').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.tapMsg&&G.phase==='free'&&FT.tapMsg())return;if(!G.scene||G.phase==='idle'")
++    return rep(t, "b.type='button';var sk190=GO190.skip(S);if(!sk190){", "b.type='button';if(TALK1228.on(S)){var wb28=TALK1228.welcome(S);if(wb28)CAF242.again(wb28);else npcTurn();return}var sk190=GO190.skip(S);if(!sk190){")
+ def pause1226_patch(t):
+     t = rep(t, " function start(){\n  stopSay();resetCard();", _rd('pause1226.js') + " function start(){\n  stopSay();resetCard();")
+     t = rep(t, "  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n  rec=r;r.lang='en-US';", "  if(pzLong()){pzStart();return}\n  var r;try{r=new SR()}catch(e){blocked('マイクが使えません');return}\n  rec=r;r.lang='en-US';")
+@@ -3476,7 +3483,7 @@ for _c, _n in chk165_index.CITIES + [('ending', '')]:
+     _f = os.path.join(ROOT, 'tour', 'index.html' if _c == 'nbo' else _c + '/index.html')
+     _t = open(_f, encoding='utf-8').read()
+     _t, _k = clw244_ipa.fill(_t)
+-    _t = pause1226_patch(_t)
++    _t = talk1228_patch(pause1226_patch(_t))
+     _t = _t.replace('/*PVURL*/', '../privacy/' if _c == 'nbo' else '../../privacy/')   # 2026-12-26: ポリシーの入口(せっていのいちばん下)
+     open(_f, 'w', encoding='utf-8').write(_t); _n244.append(_k)
+ print('clw244 ipa ->', len(_n244), 'pages, words', min(_n244), '-', max(_n244))
+diff --git a/tour-src/cafe242.js b/tour-src/cafe242.js
+index 3886103..79f1eb3 100644
+--- a/tour-src/cafe242.js
++++ b/tour-src/cafe242.js
+@@ -30,20 +30,21 @@ var CAF242=(function(){
+   try{sayAs(S.d.sp||'eikai_teacher',text,.95,S.pitch,gd(function(){spSay=false;if(done)done()}))}catch(e){spSay=false;if(done)done()}}
+  function menu(){
+   var S=G.scene;if(!S)return;var sid=G.sid;S.les242=0;hideCard();clearPanel();G.phase='menu242';G.kick=null;G.mute=null;
+-  function live(){return G.sid===sid&&G.view==='scene'&&G.phase==='menu242'}
++  var pk8=null;function live(){return G.sid===sid&&G.view==='scene'&&G.phase==='menu242'}
+   tSays(D.m.q,function(){if(!live())return;later((window.gap213?gap213('cue',250):250),show)});
+   function show(){
+    if(!live())return;clearPanel();
+    var can=typeof FT!=='undefined'&&FT.want(S),rows=D.m.o.filter(function(o){return o[0]!=='free'||can});   /* 声で話せない(音声認識なし・こえをださないモード)ときは、フリートークを出さない */
+-   var box=el('div','dqbox'),bs=[],used=false;
++   var box=el('div','dqbox'),bs=[],used=false,vo=can&&!PREF.silent&&typeof TALK1228!=='undefined'&&TALK1228.on(S)&&!!FT.hearPick;   /* 2026-12-28: 先生のメニューも声で選ぶ */
+    rows.forEach(function(o){var b=el('button','dq');b.type='button';b.setAttribute('data-k242',o[0]);b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',o[1]));
+-    b.addEventListener('click',function(){if(used||!live())return;used=true;stop();spSay=false;clearPanel();
++    b.addEventListener('click',function(){if(used||!live())return;if(vo){sel(bs.indexOf(b));return}used=true;stop();spSay=false;clearPanel();
+      sayPicked(o[1],function(){if(G.sid!==sid||G.view!=='scene')return;later(200,function(){act(o[0])})})});
+     box.appendChild(b);bs.push(b)});
+    panel.appendChild(box);
+    function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+    bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
+-   sel(0)}
++   sel(0);
++   if(vo)pk8=FT.hearPick(box,rows.map(function(o,i){return {t:o[1],b:bs[i]}}),function(i){if(used||!live())return;used=true;clearPanel();act(rows[i][0])},live,function(){vo=false})}
+   function act(k){
+    if(G.sid!==sid||G.view!=='scene')return;
+    if(k==='free'){FT.start(menu);return}
+@@ -166,5 +167,7 @@ var CAF242=(function(){
+   if(typeof showMap==='function'){var m0=showMap;showMap=function(){hideCard();return m0.apply(this,arguments)}}}
+  window.WAIT242={want:want,ask:ask};
+  function css(){if(!document.getElementById('wait242css')){var st=document.createElement('style');st.id='wait242css';st.textContent=CSS;document.head.appendChild(st)}}
+- return {init:init,css:css,menu:menu,lesson:lesson,lesPick:lesPick,lesSeen:lesSeen,lesOpen:lesOpen,_D:function(){return D},ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
++ /* 2026-12-28: 2回目からは、同じ自己紹介をくりかえさず、先生の「おかえり」からメニューへ */
++ function again(line){var S=G.scene;G.phase='menu242';tSays(line,function(){later(250,function(){if(G.scene===S&&G.view==='scene')menu()})})}
++ return {init:init,css:css,menu:menu,again:again,lesson:lesson,lesPick:lesPick,lesSeen:lesSeen,lesOpen:lesOpen,_D:function(){return D},ctx:ctx,talk:talk,ask:ask,want:want,enterCafe:enterCafe,cafeVid:cafeVid,visits:visits,
+   reset:function(){mem={v:{}};sv()},state:function(){return JSON.parse(JSON.stringify(mem))},_D:function(){return D}}})();
+diff --git a/tour-src/cards.js b/tour-src/cards.js
+index 6b7e721..16d9837 100644
+--- a/tour-src/cards.js
++++ b/tour-src/cards.js
+@@ -14,7 +14,9 @@ var CARDICO={card:'💳',cash:'💵',mpesa:'📱'};
+    裏の反応時間の測定(forkNote)は、カードを出す場面だけ従来どおり。▶の場面では測らない。 ---- */
+ function ckSeen(k){if(window.__CARDALL)return false;return !!(k&&save.ck&&typeof save.ck==='object'&&save.ck[k]===1)}   /* __CARDALL=1: 点検・テスト用。いつもカードを出す(window.__CHK と同じ位置づけ。ふつうの遊びでは立たない) */
+ function ckMark(k){if(!k)return;if(!save.ck||typeof save.ck!=='object'||Array.isArray(save.ck))save.ck={};if(save.ck[k]!==1){save.ck[k]=1;storeSave()}}
+-function cardsTurn(T){return ckSeen(T.ck)?arrowOpts(T):cardsOpts(T)}
++function cardsTurn(T){if(voice8()){T.vo28=1;return arrowOpts(T)}return ckSeen(T.ck)?arrowOpts(T):cardsOpts(T)}
++/* 2026-12-28: 先生の場面の選択は、声で選ぶ(話せないモードは今までどおり指) */
++function voice8(){return typeof TALK1228!=='undefined'&&TALK1228.on(G.scene)&&typeof FT!=='undefined'&&!!FT.hearPick&&!!SR&&!PREF.silent}
+ /* ---- 1. 英語の単語カード(選ぶのは1場面に1回・初めての種類だけ)。読み上げない。出た時からタップまでの時間を裏で測る ---- */
+ function cardsOpts(T){
+  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var sid=G.sid;
+@@ -30,11 +32,12 @@ function arrowOpts(T){
+  G.phase='opts';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;var sid=G.sid;
+  var box=el('div','dqbox'),bs=[],t0=performance.now();
+  T.opts.forEach(function(o){var b=el('button','dq');b.type='button';b.setAttribute('data-pay',o.pay||o.k||'');b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',cueText(o.y)));
+-  b.addEventListener('click',function(){cardPick(T,o,performance.now()-t0)});box.appendChild(b);bs.push(b)});
++  b.addEventListener('click',function(){if(T.vo28){sel(bs.indexOf(b));return}cardPick(T,o,performance.now()-t0)});box.appendChild(b);bs.push(b)});
+  panel.appendChild(box);
+  function sel(i){bs.forEach(function(b,j){b.classList.toggle('sel',j===i)})}
+  bs.forEach(function(b,i){['focus','pointerenter','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(){sel(i)})})});
+  sel(0);
++ if(T.vo28)FT.hearPick(box,T.opts.map(function(o,i){return {t:cueText(o.y),b:bs[i]}}),function(i){cardPick(T,T.opts[i],0)},function(){return G.sid===sid&&G.phase==='opts'},function(){T.vo28=0});
+  /* タスク240(キング 2026-12-15「選択肢は文字だけ見せ、1つずつ発音させない。選んだあとに選んだ文だけ発音する」): 読み上げない */}
+ /* タスク213(キング実機 2026-12-14「選択肢は発音されてから選ぶのが通常だが、先生との会話の選択では発音はいらない。選んだらすぐ進む」):
+    英語スクールの先生の場面(d.school)だけ、選んだあとの「見本の音声→カンペ→声に出す」を飛ばし、すぐ先生の一言(rep)へ進む。選んだ文は記録(S.pick・T.cue)に残す。ほかの場面は今までどおり */
+diff --git a/tour-src/freetalk.js b/tour-src/freetalk.js
+index 2469f6f..78960a0 100644
+--- a/tour-src/freetalk.js
++++ b/tour-src/freetalk.js
+@@ -54,7 +54,8 @@ var FT=(function(){
+  function chatUrl(){return (typeof RELAY_URL==='string'&&/^https:\/\//.test(RELAY_URL))?RELAY_URL.replace(/\/+$/,'')+'/chat':''}
+  function noteDue(){return !self.down()&&aiNoteDue1224()}   /* 2026-12-24: はじめて自由な会話をする前に1回だけ、相手がAIだと知らせる(voice.js) */
+  function canTalk(){return !!SR&&!PREF.silent}
+- self.want=function(S){return !!(S&&S.d&&S.d.freetalk&&canTalk())};
++ self.want=function(S){return !!(S&&S.d&&S.d.freetalk&&(canTalk()||(PREF.silent&&T8(S))))};   /* 2026-12-28: 話せないモードでは、先生とのフリートークだけ、用意した答えを指で選ぶ形で入れる */
++ function T8(S){return typeof TALK1228!=='undefined'&&TALK1228.on(S)}   /* 段階と再訪(talk1228.js)。先生の場面だけ */
+  /* カップの残り(1→0)。自由会話の最中だけ数を返す(それ以外は null=カップを描かない) */
+  self.cup=function(){if(!st||!st.on||st.dead)return null;return Math.max(0,Math.min(1,1-((st.h0||self.clock())-st.t0)/(st.lim||LIMIT)))};
+  /* 2026-12-25: せっていを開いているあいだは、会話の時計とマイクを止める(閉じたら、続きから聞く)。相手が話している途中・返事を待っている途中は、そのまま終わりまで進めて、聞く番で待つ */
+@@ -81,13 +82,14 @@ var FT=(function(){
+  function abortRec(){if(st&&st.rec){var r=st.rec;st.rec=null;try{r.abort()}catch(e){}}}
+  function killRec(){clearSil();abortRec();micOff()}
+  function killNet(){if(st){st.tok++;if(st.ac){try{st.ac.abort()}catch(e){}st.ac=null}}}
+- function cleanup(s){s=s||st;if(!s)return;duck(0);s.dead=1;s.on=0;if(s.rec){try{s.rec.abort()}catch(e){}s.rec=null}s.tok++;if(s.ac){try{s.ac.abort()}catch(e){}s.ac=null}
++ function cleanup(s){s=s||st;if(!s)return;duck(0);if(s.ts){TALK1228.leave();try{luTalk=false}catch(e){}}s.dead=1;s.on=0;if(s.rec){try{s.rec.abort()}catch(e){}s.rec=null}s.tok++;if(s.ac){try{s.ac.abort()}catch(e){}s.ac=null}
+   if(s.sT)clearTimeout(s.sT);if(s.capT)clearTimeout(s.capT);if(s.noT)clearTimeout(s.noT);s.sT=s.capT=s.noT=0;s.hist=[];s.used=[];s.redo=null;s.buf='';s.interim='';if(s.guard)clearInterval(s.guard);if(st===s)st=null}
+  /* 先生の台詞を出して読み上げる。読み終わったら done */
+  function teacherSays(text,done,noHist){
+-  if(!alive())return;st.mode='say';if(!noHist)pushHist('assistant',text);
++  if(!alive())return;st.mode='say';var mk=text;if(st.ts)text=TALK1228.plain(mk);st.line=text;st.mk=mk;if(!noHist)pushHist('assistant',text);
+   clearInterval(G.typeTimer);npcMsg(text,whoNow());spSay=true;
+-  sayAs((st.S&&st.S.d&&st.S.d.sp)||'eikai_teacher',text,.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
++  if(st.ts){TALK1228.luluOut();luTalk=false;if(mk!==text&&!npcHide())TALK1228.type(msgText,mk,G,st.ts.cfg.mk)}
++  sayAs((st.S&&st.S.d&&st.S.d.sp)||'eikai_teacher',text,(st.ts&&st.ts.slow)?.78:.95,st.S.pitch,gd(function(){spSay=false;if(!alive())return;if(done)done()}))}
+  /* ---- 誘い(台本パートが終わったあと) ---- */
+  self.end=function(){
+   var S=G.scene;if(S&&S.d&&S.d.cafe242&&typeof CAF242!=='undefined'){CAF242.menu();return}
+@@ -111,14 +113,16 @@ var FT=(function(){
+  /* タスク242: メニューの「フリートーク」から、誘いなしで始める。終わったら back(先生のメニュー)へ戻る。back がなければ今までどおり場面が終わる */
+  self.start=function(back){
+   var S=G.scene;if(!self.want(S)){if(back)back();return}
++  if(PREF.silent){startFinger(S,back);return}
+   if(noteDue()){aiNote1224(gd(function(){self.start(back)}),gd(function(){if(back)back();else finishScene()}));return}
+   clearPanel();G.phase='free';G.kick=null;G.mute=null;self.swaps=0;
+   var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,expired:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,
+    buf:'',interim:'',spoke:false,restarts:0,sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,off:0};
+   me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);
+   if(self.down()){closeOff();return}
++  if(T8(S)){st.ts=TALK1228.begin(S);TALK1228.enter(st.ts)}
+   st.on=1;st.t0=self.clock();ui();tick();
+-  teacherSays(fresh(L.open242),function(){later((window.gap213?gap213('mic',200):200),listen)})};
++  teacherSays(st.ts?TALK1228.next(st.ts,1):fresh(L.open242),function(){later((window.gap213?gap213('mic',200):200),listen)})};
+  /* 知らない人とのフリートーク(stalk.js が地元のカフェの5回目から呼ぶ)。3分・8往復まで(o.ms / o.turns)。始まりの相手の一言(o.first)は決まった台詞。
+     終わったら back(結果) へ(結果={failed:AIが止まって終わった, ai:AIの返事の数})。中継に送るのは role=stranger と都市の名前だけ(中継が相手の役を表から決める。プレイヤーの言葉は会話としてだけ扱う=中継の決まり11) */
+  self.startStranger=function(o,back){
+@@ -131,6 +135,21 @@ var FT=(function(){
+   if(self.down()){closeOff();return}
+   st.on=1;st.t0=self.clock();ui();tick();
+   teacherSays(((o&&o.first)?o.first+' ':'')+fresh(L.openSt),function(){later((window.gap213?gap213('mic',200):200),listen)})};
++ /* 選ぶ言葉を、声で選ぶ(キング「選択肢は通常すべて声で話して選ぶ形」)。opts=[{t:文,b:ボタン}] cb(番号)。指で押すと ▶ が動くだけ。
++    マイクが使えない・3回続けて合わないときと、話せないモードだけ、指で選べる(finger(true)) */
++ self.hearPick=function(box,opts,cb,live,finger){
++  var row=el('div','row microw mic211row'),mic=el('button','btn',''),done=false,rec=null,bad=0,open=false;mic.type='button';mic.setAttribute('aria-label','Speak');mic.appendChild(MICFAB.icon());mic.style.display='none';row.style.minHeight='0';row.appendChild(mic);panel.appendChild(row);MICFAB.bind(mic);
++  function off(){mic.classList.remove('down');mic.classList.remove('ftlisten');duck(0);if(rec){var r=rec;rec=null;try{r.abort()}catch(e){}}}
++  function give(){open=true;off();finger(true)}
++  function best(t){var s=words(t),b=-1,m=0,tie=false;opts.forEach(function(o,i){var w=words(o.t).filter(function(x){return !/^(i|a|an|the|to|am|im|is|we|are|can|have|just|now)$/.test(x)}),h=w.filter(function(x){return s.some(function(y){return sameWord(x,y)})}).length,p=w.length?h/w.length:0;if(p>m+1e-9){m=p;b=i;tie=false}else if(h&&Math.abs(p-m)<1e-9)tie=true});return m>=.5&&!tie?b:-1}
++  function hit(t){var i=best(t);if(i<0)return false;done=true;off();opts.forEach(function(o,j){o.b.classList.toggle('sel',j===i)});later(350,function(){if(live())cb(i)});return true}
++  function go(){if(done||open||!live())return;var r;try{r=new SR()}catch(e){give();return}rec=r;var got='',err='';r.lang='en-US';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;mic.classList.add('down');mic.classList.add('ftlisten');duck(1);
++   r.onresult=function(ev){if(rec!==r||done)return;var t='',f=false;for(var i=0;i<ev.results.length;i++){t+=' '+(ev.results[i][0]&&ev.results[i][0].transcript||'');f=f||ev.results[i].isFinal!==false}got=t.trim();if(f&&got)hit(got)};
++   r.onerror=function(ev){err=(ev&&ev.error)||''};
++   r.onend=function(){if(rec!==r||done)return;rec=null;if(!live()){off();return}if(/not-allowed|audio-capture/.test(err)){give();return}if(got&&!hit(got)){if(++bad>=3){give();return}}if(!done)later(250,go)};
++   try{r.start()}catch(e){give()}}
++  mic.addEventListener('click',function(){if(done||open)return;off();later(150,go)});
++  stopSay();later(200,go);return {off:off}};
+  self.state=function(){return st?{role:st.role||'teacher',lim:st.lim||LIMIT,maxT:st.maxT||MAXTURN,turns:st.turns}:null};
+  /* 2026-12-25: AIが返事を作れないとき(エラー・時間切れ・空・無料枠切れ・通信なし)は、「今は話せない」とやさしく伝えて、元の場面へ戻る。
+     タスク242 の予備の返事(決まった文で会話を続ける)はやめた: AIが聞いていないのに、聞いているように返してしまうため */
+@@ -151,7 +170,14 @@ var FT=(function(){
+    if(st.mode==='listen'){if(!submitNow()){abortRec();clearSil();st.buf='';st.interim='';st.heard.textContent='…';armNo();startRec()}return}
+    if(st.mode==='say'&&!st.seq){stopSay();spSay=false;listen()}});
+   by.addEventListener('click',function(){byeFlow()});
+-  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);box.appendChild(el('div','ftmay1225',L.may));panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic}
++  row.appendChild(mic);row.appendChild(by);box.appendChild(hb);box.appendChild(fx);box.appendChild(row);box.appendChild(el('div','ftmay1225',L.may));panel.appendChild(box);st.heard=hb;st.fixEl=fx;st.mic=mic;
++  if(st.ts){TALK1228.css();[hb,fx].forEach(function(x){x.addEventListener('click',function(){var t=x.textContent.replace(/…/g,'').trim();if(t&&!(x===hb&&st&&st.mode==='listen'&&curText()))tapSay(t)})})}}
++ /* 文をタップすると、その文をもう一度読む。自分の文も相手の文も同じ速さ(.95)。聞いている最中なら、マイクを止めて読み、終わったら聞きなおす */
++ function tapSay(t,npc){
++  if(!alive()||st.closing||(st.mode!=='listen'&&st.mode!=='hold'))return;killRec();st.mode='play';stopSay();spSay=!!npc;
++  function k(){spSay=false;if(alive()&&st.mode==='play')listen(1)}
++  if(npc)sayAs((st.S&&st.S.d&&st.S.d.sp)||'eikai_teacher',t,.95,st.S.pitch,gd(k));else sayD(t,.95,1,gd(k))}
++ self.tapMsg=function(){if(!st||!st.ts)return false;if(st.line)tapSay(st.line,1);return true};
+  function expired(){return !!st&&st.on&&(st.h0||self.clock())-st.t0>=(st.lim||LIMIT)}
+  function tick(){
+   if(!alive())return;
+@@ -161,23 +187,29 @@ var FT=(function(){
+  function closeTime(){closeWith(st&&st.role==='stranger'?pick(L.timeSt):st&&st.back?pick(L.time242):pick(L.time))}
+  /* ---- 聞く(タスク079: continuous。自動で聞き始める。話している途中は送らない) ---- */
+  function curText(){return String((st.buf||'')+' '+(st.interim||'')).replace(/\s+/g,' ').trim()}
+- function showHeard(){st.heard.className='ftheard live';st.heard.textContent=curText()||'…'}
+- function listen(){
++ function showHeard(){st.heard.className='ftheard live';st.heard.textContent=pre8(curText())}
++ /* 2文目をつなぐ番は、1文目とつなぎ言葉を先に見せておく(I ate fish, but …) */
++ function pre8(t){var J=st.ts&&st.ts.join;if(!J)return t||'…';if(!t)return J.a+(J.any?', …':(J.w==='because'?' ':', ')+J.w+' …');return TALK1228.joinUp(J,t).replace(/[.]$/,'')}
++ function listen(keepTry){
+   if(!alive()||st.closing)return;
+   if(st.h0){st.mode='hold';st.pend=1;return}   /* せっていを開いているあいだは、聞きはじめない */
+   if(st.expired||expired()||st.turns>=(st.maxT||MAXTURN)){closeTime();return}
+   stopSay();spSay=false;killRec();st.mode='listen';st.seq=0;st.buf='';st.interim='';st.spoke=false;st.restarts=0;
+-  st.heard.className='ftheard live';st.heard.textContent='…';
++  st.heard.className='ftheard live';st.heard.textContent=pre8('');st.lT=Date.now();
+   if(st.mic){st.mic.classList.add('down');st.mic.classList.add('ftlisten')}
+   duck(1);armNo();startRec()}
+  /* 何も話さないまま長く続いたら、無音として扱う(話し始めたら止める) */
+- function armNo(){if(st.noT)clearTimeout(st.noT);st.noT=later(LISTENWAIT,function(){if(alive()&&st.mode==='listen'&&!curText()){var sp=st.spoke;abortRec();clearSil();if(sp)missed();else silent()}})}
++ function armNo(){if(st.noT)clearTimeout(st.noT);st.noT=later8(function(){if(alive()&&st.mode==='listen'&&!curText()){var sp=st.spoke;abortRec();clearSil();if(sp)missed();else silent()}},st.ts?wait8():0)}
++ /* 段階つきのときの待ち時間: 1回目=9秒で先生が聞きなおす → 国ごとの秒数でルル → そのあと14秒 */
++ function wait8(){var t=st.ts;return t.join||t.trouble===1?(t.cfg.lu?t.cfg.lu*1000:self.wait1):t.trouble===0?self.wait1:self.wait2}
++ self.wait1=9000;self.wait2=LISTENWAIT;
+  /* 沈黙の計時: 話が続いている間(途中経過も含む)は伸ばし続け、止まって約2.8秒たったら送る */
+  function armSil(){
+   if(st.sT)clearTimeout(st.sT);
+   st.sT=setTimeout(function(){st.sT=0;submitNow()},self.silenceMs);
+   if(!st.capT)st.capT=setTimeout(function(){st.capT=0;submitNow()},CAPMS)}   /* 話し続けて45秒たったら、そこまでを送る */
+  /* たまった言葉を送る。送れる言葉がなければ false */
++ function later8(fn,ms){return later(ms||LISTENWAIT,fn)}
+  function submitNow(){
+   if(!alive()||st.mode!=='listen'||st.closing)return false;
+   var txt=curText();if(!txt||!/[A-Za-z0-9]/.test(txt))return false;
+@@ -205,6 +237,7 @@ var FT=(function(){
+    if(curText()){
+     if(++st.restarts>RESTARTMAX){submitNow();return}
+     later(80,function(){if(alive()&&st.mode==='listen'&&!st.rec)startRec()});return}
++    if(st.ts&&!st.spoke&&Date.now()-st.lT<wait8()-300){later(120,function(){if(alive()&&st.mode==='listen'&&!st.rec)startRec()});return}   /* 黙っているあいだに認識だけ切れた: 先生は急がせず、そのまま聞きつづける */
+    if(!st.spoke||err==='no-speech')silent();else missed()};
+   try{r.start()}catch(e){st.rec=null;closeWith(softLine())}}
+  /* final を足す。端末によっては final が「ここまで全部」の形で重ねて届く(Android の Chrome)ので、同じ文を二度足さない */
+@@ -218,6 +251,7 @@ var FT=(function(){
+  function silent(){
+   if(!alive()||st.closing)return;st.heard.className='ftheard';st.heard.textContent='';
+   if(st.redo){redoQuiet();return}
++  if(st.ts){help8();return}
+   st.sil++;
+   if(st.sil>=SILMAX){closeWith(softLine());return}
+   teacherSays(fresh(L.nudge),afterReask)}
+@@ -225,6 +259,7 @@ var FT=(function(){
+  function missed(){
+   if(!alive()||st.closing)return;st.heard.className='ftheard';st.heard.textContent='';
+   if(st.redo){redoQuiet();return}
++  if(st.ts){st.miss++;if(st.miss>=MISSMAX+2){closeWith(softLine());return}teacherSays(fresh(L.reask),afterReask,1);return}
+   st.miss++;
+   if(st.miss>=MISSMAX){closeWith(softLine());return}
+   teacherSays(fresh(L.reask),afterReask)}
+@@ -232,20 +267,60 @@ var FT=(function(){
+  function gotText(txt){
+   txt=txt.slice(0,200);st.sil=0;st.miss=0;st.heard.className='ftheard done';st.heard.textContent=txt;micOff();
+   if(st.redo){judgeRedo(txt);return}
++  if(st.ts){TALK1228.luluOut();luTalk=false;if(got8(txt))return;txt=st.said8}
+   pushHist('user',txt);st.said=txt;
+   if(txt.split(' ').length<=6&&BYE.test(txt)){st.closing=1;killRec();killNet();teacherSays(st.role==='stranger'?L.byeSt:st.back?L.bye242:L.bye,function(){later(700,fin)},1);return}   /* 「Bye」と言われたら、先生が自然に返して終わる(AIは呼ばない) */
+-  st.turns++;ask()}
++  st.turns++;
++  if(st.ts&&!TALK1228.fix(st.ts,txt,'')){var J=TALK1228.wantJoin(st.ts,txt);if(J){join8(J);return}}
++  ask()}
++ /* ---- 段階つきのフリートーク(talk1228.js) ---- */
++ /* 聞こえた言葉の先読み。true=ここで受けた */
++ function got8(txt){
++  var t=st.ts,J=t.join;st.said8=txt;
++  if(J){t.join=null;TALK1228.light('');
++   if(TALK1228.lost(txt)){st.said=J.a;ask();return true}
++   var u=TALK1228.joinUp(J,txt),h=st.hist[st.hist.length-1];if(h&&h.role==='user')h.content=u.slice(0,200);st.said=u;st.heard.textContent=u;TALK1228.light(TALK1228.usedCard(u));ask();return true}
++  if(TALK1228.lost(txt)){st.heard.className='ftheard';st.heard.textContent='';if(/know|help|idea|can/.test(txt.toLowerCase())&&t.trouble<1)t.trouble=1;help8();return true}
++  var w=TALK1228.usedCard(txt);TALK1228.light(w&&t.cfg.cd.indexOf(w)>=0?w:'');return false}
++ function join8(J){TALK1228.light(J.any?'':J.w,J.any);teacherSays(J.any?'Tell me more!':J.ask,function(){later(150,listen)},1)}
++ /* 困っているとき: 先生がゆっくり聞きなおす → ルルが来て見本を1つ言う → 別の質問へ。質問を変えずに助ける */
++ function help8(){
++  var t=st.ts,J=t.join;
++  if(J){J.tr++;if(J.tr===1&&t.cfg.lu){lulu8(J.w+' '+J.j.replace(/^\S+ /,'')+'.');return}t.join=null;TALK1228.light('');ask();return}
++  t.trouble++;st.sil++;
++  if(st.sil>=7){closeWith(softLine());return}
++  if(!t.cur&&st.line.indexOf('?')<0){var mo=TALK1228.more(t);if(mo){teacherSays(mo,function(){later(200,listen)});return}}   /* 相手の話が質問で終わっていないまま黙ったら、先生が次の話をふる */
++  if(t.trouble===1){var q=t.cur?t.cur.q:st.mk,m=t.cfg.mk;if(m===.5)t.cfg=Object.assign({},t.cfg,{mk:1});t.slow=1;teacherSays(q,function(){t.slow=0;later(200,listen)},1);t.slow=0;return}
++  if(t.trouble===2&&t.cfg.lu){lulu8(TALK1228.model(t,st.line));return}
++  if(t.n>=t.list.length&&t.trouble<4){teacherSays('Take your time.',function(){later(200,listen)},1);return}
++  var nx=TALK1228.next(t)||TALK1228.more(t)||TALK1228.mark(t,fresh(L.nudge));teacherSays("That's okay. "+nx,function(){later(200,listen)})}
++ function lulu8(line){
++  st.mode='say';TALK1228.luluIn();later(620,function(){if(!alive()||st.closing)return;luTalk=true;spSay=true;TALK1228.luluLine(line);
++   say(line,.85,1.35,gd(function(){spSay=false;luTalk=false;if(alive())later(150,listen)}),'lulu')})}
++ /* 話せないモード: 声もAIも使わず、用意した答えを指で選ぶ。質問・受けの一言・覚え方は同じ */
++ function startFinger(S,back){
++  clearPanel();G.phase='free';G.kick=null;G.mute=null;
++  var me=st={sid:G.sid,S:S,hist:[],used:[],on:0,t0:0,mode:'offer',tok:0,sil:0,miss:0,turns:0,closing:0,rec:null,ac:null,mic:null,heard:null,fixEl:null,dead:0,buf:'',interim:'',sT:0,capT:0,noT:0,redo:null,seq:0,back:back||null,finger:1};
++  me.guard=setInterval(function(){if(st!==me||!alive())cleanup(me)},400);st.ts=TALK1228.begin(S);TALK1228.enter(st.ts);st.on=1;st.t0=self.clock();
++  teacherSays(TALK1228.next(st.ts,1),pick8)}
++ function pick8(){
++  if(!alive()||st.closing)return;st.mode='pick';clearPanel();var it=st.ts.cur,box=el('div','dqbox'),bs=[],a=it.a.slice().sort(function(){return Math.random()-.5});a.push('I have to go now.');
++  a.forEach(function(t,i){var b=el('button','dq'+(i?'':' sel'));b.type='button';b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',t));b.addEventListener('click',function(){if(!alive()||st.mode!=='pick')return;st.mode='picked';bs.forEach(function(x){x.classList.toggle('sel',x===b)});
++    sayD(t,.95,1,gd(function(){if(!alive())return;if(i===a.length-1){byeFlow();return}TALK1228.keep(st.ts,t);st.turns++;if(st.ts.n>=st.ts.list.length){teacherSays(TALK1228.react(st.ts),function(){closeWith(pick(L.time242))});clearPanel();return}clearPanel();teacherSays(TALK1228.react(st.ts)+' '+TALK1228.next(st.ts),pick8)}))});box.appendChild(b);bs.push(b)});
++  panel.appendChild(box)}
+  /* 返事を作る(中継の POST /chat)。失敗したら穏やかに締める。先生の考え中は吹き出しに「…」(🎤の脈打ちは止まっている) */
+  function ask(){
+   if(!alive())return;st.mode='think';var url=chatUrl();micOff();
+   function failed(){downAt=self.clock();closeOff()}
+   if(!url||navigator.onLine===false){failed();return}
+   clearInterval(G.typeTimer);setMsgInstant('…',whoNow());spSay=false;
++  var nd=st.ts?TALK1228.nod(st.ts):'',ndC=null,ndOn=!!nd;if(nd){npcMsg(nd,whoNow());spSay=true;sayAs((st.S.d&&st.S.d.sp)||'eikai_teacher',nd,.95,st.S.pitch,gd(function(){spSay=false;ndOn=false;if(ndC){var f=ndC;ndC=null;f()}}))}   /* 合いの手: 返事を待つあいだに、相手がすぐ受ける */
++  function after8(f){if(ndOn)ndC=f;else f()}
+   var my=++st.tok,ac=(typeof AbortController!=='undefined')?new AbortController():null;st.ac=ac;
+   later(CHATWAIT,function(){if(alive()&&st.tok===my&&st.mode==='think'){if(ac){try{ac.abort()}catch(e){}}failed()}});
+   var h=st.hist.slice(-12).map(function(m){return {role:m.role,content:m.content}});
+   var cx=(typeof CAF242!=='undefined'&&CAF242.ctx)?CAF242.ctx(st.S):{};   /* タスク242: 都市と先生の名前だけを送る(中継は表にある都市・英字の名前しか使わない)。プレイヤーの言葉は会話としてだけ扱う(中継の決まり11) */
+-  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st.role==='stranger'?{messages:h,city:cx.city||'',role:'stranger'}:{messages:h,city:cx.city||'',teacher:cx.teacher||''}),cache:'no-store',signal:ac?ac.signal:undefined})
++  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(st.role==='stranger'?{messages:h,city:cx.city||'',role:'stranger'}:st.ts?{messages:h,city:cx.city||'',teacher:cx.teacher||'',step:st.ts.cfg.sh?1:2}:{messages:h,city:cx.city||'',teacher:cx.teacher||''}),cache:'no-store',signal:ac?ac.signal:undefined})
+    .then(function(r){if(!r.ok)throw new Error('http');return r.json()})
+    .then(function(j){
+     if(!alive()||st.tok!==my||st.closing)return;
+@@ -253,19 +328,29 @@ var FT=(function(){
+     st.ai=(st.ai||0)+1;downAt=0;
+     var fx=tidyFix(j&&j.fix,st.said);   /* 旧形式(fix なし)・fix が空・使えない fix は、今までどおりすぐ会話を進める */
+     if(expired()){closeTime();return}
++    if(st.ts){fx=TALK1228.fix(st.ts,st.said,fx);if(fx&&words(fx).join(' ')===words(st.said).join(' '))fx='';st.mode='wait8';after8(function(){if(!alive()||st.closing)return;TALK1228.keep(st.ts,fx||st.said);st.ts.ok++;TALK1228.light('');if(fx)startRedo(fx,rep);else speakReply(rep)});return}
+     if(fx)startRedo(fx,rep);else speakReply(rep)})
+    .catch(function(){if(alive()&&st.tok===my&&!st.closing)failed()})}
+  function speakReply(rep){
+   if(!alive()||st.closing)return;
+   if(expired()){closeTime();return}
+   st.seq=0;hideFix();if(typeof AIRP!=='undefined')AIRP.talk(st.S,rep);
++  if(st.ts){var ld=st.ts.n<st.ts.list.length;rep=TALK1228.lead(st.ts,rep);if(!ld){st.ts.cur=null;st.ts.trouble=0;rep=TALK1228.mark(st.ts,rep)}}
+   teacherSays(rep,function(){if(st.expired||expired())closeTime();else later(250,listen)})}
+  /* ---- 言い直し(タスク079): はっきりした間違いのときだけ。お手本(先生が読む)→本人が言い直す→先生が短く受けて、reply で会話が続く ----
+     ・ゆるい一致でOK(単語の7割ほど。1文字ちがいの聞き間違いは同じ語とみなす)。2回合わなければ、先生がもう一度お手本を言って会話を進める。点数・「間違い」の言葉・ラベルは出さない。 */
+  function startRedo(fx,rep){
+   st.redo={fix:fx,rep:rep,tries:0,quiet:0};
++  if(st.ts){echo8(fx);return}
+   if(st.fixEl)st.fixEl.textContent=fx;if(typeof AIRP!=='undefined')AIRP.talk(st.S,fx);
+   teacherSays(fx,function(){later((window.gap213?gap213('mic',300):300),listen)},1)}
++ /* 相手が「Oh, you ate …!」と自然に受けてから、自分の文を青い枠に1回だけ出し、先生の声で1回聞かせる。上の枠には同じ文を出さない */
++ function echo8(fx){
++  var d=TALK1228.diff(st.said,fx),mk={};d.replace(/\*([^*]+)\*/g,function(_,w){mk[w.toLowerCase()]=1});st.redo.d=d;if(typeof AIRP!=='undefined')AIRP.talk(st.S,fx);
++  var e=TALK1228.echo(st.ts,fx).split(' ').map(function(w,i){var k=w.toLowerCase().replace(/[^a-z']/g,'');return i>1&&mk[k]?w.replace(/^([A-Za-z']+)/,'*$1*'):w}).join(' ');
++  teacherSays(e,function(){later(150,model8)},1)}
++ function model8(){if(!alive()||!st.redo)return;st.mode='say';if(st.heard){st.heard.className='ftheard';st.heard.textContent=''}TALK1228.put(st.fixEl,st.redo.d);spSay=true;
++  sayAs((st.S.d&&st.S.d.sp)||'eikai_teacher',st.redo.fix,.95,st.S.pitch,gd(function(){spSay=false;if(alive()&&st.redo)later((window.gap213?gap213('mic',200):200),listen)}))}
+  function hideFix(){if(st&&st.fixEl)st.fixEl.textContent=''}
+  function judgeRedo(txt){
+   var R=st.redo;
+@@ -273,15 +358,16 @@ var FT=(function(){
+    st.redo=null;st.seq=1;teacherSays(fresh(L.ack),function(){later(200,function(){speakReply(R.rep)})},1);return}
+   R.tries++;
+   if(R.tries>=2){giveModel();return}
+-  teacherSays(fresh(L.again),function(){later(250,listen)},1)}
++  teacherSays(fresh(L.again),function(){if(st.ts)model8();else later(250,listen)},1)}
+  /* 2回合わない・声が出ない: 止めずに、先生がもう一度お手本を言って、そのまま会話を進める */
+  function giveModel(){
+   var R=st.redo;st.redo=null;st.seq=1;
++  if(st.ts){speakReply(R.rep);return}   /* 文はもう見えていて、2回聞いている。責めずに会話を進める */
+   teacherSays(R.fix,function(){later((window.gap213?gap213('sent',300):300),function(){speakReply(R.rep)})},1)}
+  function redoQuiet(){
+   var R=st.redo;R.quiet++;
+   if(R.quiet>=2){giveModel();return}
+-  teacherSays(fresh(L.again),function(){later(250,listen)},1)}
++  teacherSays(st.ts?'Your turn.':fresh(L.again),function(){if(st.ts)model8();else later(250,listen)},1)}
+  /* 言い直しの一致判定(ゆるい): 直した文の単語の7割ほど(短い文は全部)が、言った言葉の中にあればよい。冠詞の抜け・前置き・1文字の聞き違いは許す。完全一致は求めない */
+  function words(t){return String(t||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/'/g,'').split(/\s+/).filter(Boolean)}
+  function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;
+diff --git a/tour-src/talk1228.js b/tour-src/talk1228.js
+new file mode 100644
+index 0000000..74125c6
+--- /dev/null
++++ b/tour-src/talk1228.js
+@@ -0,0 +1,159 @@
++/* ===== フリートークの段階と再訪(試作2・キング 2026-12-28) =====
++ * freetalk.js(FT)の「先生とのフリートーク」に、次の4つを足す部品。画面の形・マイク・Bye・「まちがえることがあります」は FT のまま使う。
++ *  1. 質問: talkq1228_data.py の先生ごとの8つ(+前の話の続き8つ)。質問の動詞と助動詞に、文の中で色と下線を付ける。
++ *  2. 言い直し: 相手が「Oh, you ate …!」と受けて(画面の上の枠)、自分の文は青い枠に1回だけ出す。声に出して言えたら会話が進む。
++ *  3. 助け: 国ごとの表(STEP)で減らす。合いの手・動詞の印・ルル(困った時だけ歩いて来る)・つなぎ言葉のカード(教室のひもに下がっている)。羽田は全部なし。
++ *  4. 再訪: 使った質問と、話に出た物の言葉を端末にだけ残し(kanpe-talk1228-v1)、次は別の質問か、前の話の続きから始める。
++ *  覚えるのは KEEP の表にある言葉(食べ物・景色・物)だけ。ほかの言葉・文・声・日時は残さない。
++ *  勉強の言葉・点数・説明の枠は出さない。 */
++var TALK1228=(function(){
++ var D=/*TALK1228DATA*/null,KEY='kanpe-talk1228-v1',self={},KEEP={};
++ if(D)D.keep.forEach(function(w){KEEP[w]=1});
++ function tidOf(S){var m=/^([a-z]{3})_sch_([fm]\d\d)$/.exec(String(S&&S.vid||''));return m&&D&&D.t[m[2]]&&D.s[m[1]]?{c:m[1],t:m[2]}:null}
++ self.on=function(S){return !window.__TALK1228_OFF&&!!tidOf(S)};   /* __TALK1228_OFF: 点検用(ほかの __…_OFF と同じ位置づけ) */
++ self.plain=function(t){return String(t||'').replace(/\*/g,'')};
++ function rnd(n){return Math.floor(self.random()*n)}
++ self.random=function(){return Math.random()};   /* テストが差し替える */
++ function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x}return a}
++ /* ---------- 端末に残すもの: {t:{先生:{n:来た回数,u:[使った質問の番号(古い順)],o:前の始まり,b:おかえりの番,m:[{q:質問の番号,x:物の言葉,d:続きを聞いた}]}}} ---------- */
++ function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.t&&typeof o.t==='object'){Object.keys(o.t).forEach(function(k){var r=o.t[k];if(!D.t[k]||!r||typeof r!=='object'){delete o.t[k];return}
++   r.n=r.n|0;r.u=Array.isArray(r.u)?r.u.filter(function(i){return i>=0&&i<8}).slice(-8):[];r.m=Array.isArray(r.m)?r.m.filter(function(x){return x&&x.q>=0&&x.q<8&&(!x.x||keepOk(x.x))}).slice(-3):[]});return o}}catch(e){}return {t:{}}}
++ function rec(t){var o=load();return o.t[t]||{n:0,u:[],m:[]}}
++ function put(t,r){var o=load();o.t[t]=r;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
++ self.key=KEY;self.rec=rec;self.clear=function(){try{localStorage.removeItem(KEY)}catch(e){}};
++ self.visits=function(S){var k=tidOf(S);return k?rec(k.t).n:0};
++ /* 物の言葉だけを取り出す: 動詞のあとの短いかたまりで、最後の語が KEEP にあるときだけ。人の名前・体のこと・数字などは表に無いので残らない */
++ function keepOk(x){var w=String(x).toLowerCase().split(' ');return w.length<=4&&/^[a-z' -]+$/.test(String(x).toLowerCase())&&!!KEEP[w[w.length-1]]&&w.slice(0,-1).every(function(y){return KEEP[y]||/^(a|an|the|some|my|two|three|big|small|old|nice|cold|hot|iced|green|white|good|little|new|in|by|of|for|at|from|warm|sweet|grilled|dark|fresh)$/.test(y)})}
++ self.thing=function(q,sent){
++  var vb=verbs(q.q),t=' '+self.plain(sent).toLowerCase().replace(/[.!?,]/g,' ').replace(/\s+/g,' ')+' ',hit='';
++  vb.forEach(function(v){[D.past[v],v].forEach(function(f){if(hit||!f)return;var i=t.indexOf(' '+f+' ');if(i>=0)hit=t.slice(i+f.length+2)})});
++  if(!hit)return '';
++  hit=hit.split(/ (?:and|but|so|because|with|today|yesterday|this|last|near|on|when|here|there|again) /)[0].trim();
++  if(/\{(in|for|at|by) /.test(q.f)===false)hit=hit.replace(/^(to|for|at|in) /,'');
++  return keepOk(hit)?hit:''};
++ self.about=function(q,sent){var v=verbs(q);if(!v.length)return true;var w=self.plain(sent).toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/);return v.some(function(x){return w.indexOf(x)>=0||w.indexOf(D.past[x])>=0||w.indexOf(x+'s')>=0||w.indexOf(x+'ed')>=0||w.indexOf(x+'d')>=0})};
++ function verbs(q){var a=[],r=/\*([^*]+)\*/g,m;while((m=r.exec(q)))a.push(m[1].toLowerCase());a=a.filter(function(w){return D.past[w]});if(a.length>1&&a[0]==='do')a.shift();return a}
++ self.verbs=verbs;
++ self.isPast=function(q){return /\*did\*/i.test(q)};
++ /* ---------- 来店の段取り ---------- */
++ self.begin=function(S){
++  var k=tidOf(S);if(!k)return null;var T=D.t[k.t],r=rec(k.t),cfg=D.s[k.c];
++  /* 使っていない質問が先。全部使ったら、いちばん前に使ったものから。前回の始まりと同じ質問では始めない */
++  var fresh=shuf([0,1,2,3,4,5,6,7].filter(function(i){return r.u.indexOf(i)<0})),old=r.u.slice(),q=fresh.concat(shuf(old.slice(0,Math.max(4,cfg.led+1-fresh.length)))).concat(old.slice(Math.max(4,cfg.led+1-fresh.length)));   /* 使い終わったら、長く出ていない4つを混ぜて出す(順番も毎回変わる) */
++  if(q[0]===r.o&&q.length>1){q.push(q.shift())}
++  var list=q.slice(0,cfg.led).map(function(i){return {i:i,q:T.q[i].q,l:T.q[i].l,a:T.q[i].a,j:T.q[i].j,f:T.q[i].f}});
++  /* 前の話の続き: 覚えている話のうち、まだ続きを聞いていない、いちばん新しいもの。2回目は必ず始まりに、そのあとは始まりか2番目に */
++  var m=r.m.filter(function(x){return !x.d}).pop();
++  if(m){var Q=T.q[m.q],it={i:m.q,back:1,q:fill(Q.f,m.x),l:'',a:[Q.fa].concat(Q.fa.indexOf('Yes')===0?['Yes, a little.','No, not yet.']:['I had a good time.','Nothing special.']),j:Q.j,f:Q.f};
++   if(r.n<=1||self.random()<.6)list.unshift(it);else list.splice(1,0,it);if(list.length>cfg.led&&cfg.led>1)list.pop();else if(cfg.led===1)list=[it]}
++  return {c:k.c,t:k.t,T:T,cfg:cfg,list:list,n:0,ok:0,cur:null,join:null,joined:0,trouble:0,lastC:'',nod:[]}};
++ function fill(f,x){return f.replace(/\{([^}]*)\}/,function(_,d){return x||d})}
++ self.fill=fill;
++ /* 次の質問。opener=1 なら、ひとこと+質問 */
++ self.next=function(ts,opener){
++  var it=ts.list[ts.n];ts.trouble=0;ts.again=0;if(!it){ts.cur=null;return ''}
++  ts.n++;ts.cur=it;ts.used=1;
++  var r=rec(ts.t);if(it.back){r.m.forEach(function(x){if(x.q===it.i)x.d=1})}else{r.u=r.u.filter(function(i){return i!==it.i});r.u.push(it.i)}
++  if(opener){r.n++;r.o=it.back?-1:it.i}put(ts.t,r);
++  return opener&&it.l?it.l+' '+it.q:it.q};
++ /* 用意した質問が終わったあとで話が止まったら、同じ先生の、今日まだ出ていない質問を1つ足す(汎用の質問は使わない) */
++ self.more=function(ts){var r=rec(ts.t),in1={};ts.list.forEach(function(x){in1[x.i]=1});var o=[0,1,2,3,4,5,6,7].filter(function(i){return !in1[i]}),f=o.filter(function(i){return r.u.indexOf(i)<0}),i=f.length?f[rnd(f.length)]:r.u.filter(function(x){return !in1[x]})[0];if(i==null)return '';var Q=ts.T.q[i];ts.list=ts.list.slice(0,ts.n).concat([{i:i,q:Q.q,l:Q.l,a:Q.a,j:Q.j,f:Q.f}]);return self.next(ts)};
++ /* 答えが決まったら、話に出た物の言葉だけを覚える(1つの来店で2つまで。新しい3つだけ残す) */
++ self.keep=function(ts,sent){
++  var it=ts.cur;if(!it||it.back||it.kept)return;it.kept=1;
++  /* 話していないことを「前に話した」と言わないように: 「何も/いいえ」の答えと、質問の動詞を使っていない答えは、続きを聞かない */
++  if(/\b(nothing|nobody|never|none|no|not|\w+n't|dont|didnt|cant)\b/i.test(sent)||!self.about(it.q,sent))return;
++  var r=rec(ts.t),x=self.thing(it,sent);r.m=r.m.filter(function(y){return y.q!==it.i});r.m.push(x?{q:it.i,x:x}:{q:it.i});r.m=r.m.slice(-3);put(ts.t,r)};
++ self.welcome=function(S){var k=tidOf(S);if(!k)return '';var r=rec(k.t);if(!r.n)return '';var b=D.t[k.t].back,i=(r.b|0)%b.length;r.b=i+1;put(k.t,r);return b[i]};
++ self.react=function(ts){var a=ts.T.re,i=ts.ri==null?rnd(a.length):(ts.ri+1)%a.length;ts.ri=i;return a[i]};
++ self.nod=function(ts){if(self.random()>=ts.cfg.nod)return '';var a=D.nod[D.nodg[ts.t]].filter(function(x){return ts.nod.indexOf(x)<0});if(!a.length){ts.nod=[];a=D.nod[D.nodg[ts.t]]}var v=a[rnd(a.length)];ts.nod.push(v);return v};
++ /* ---------- 文を直す・受ける ---------- */
++ function cap(t){t=t.trim().replace(/^[a-z]/,function(c){return c.toUpperCase()}).replace(/\bi\b/g,'I').replace(/\bi'/g,"I'");return /[.!?]$/.test(t)?t:t+'.'}
++ self.cap=cap;
++ /* AIが直さなかったときの保険: did の質問に、質問の動詞をそのまま(今の形で)借りて答えた文だけを、過去形にする */
++ self.fix=function(ts,said,fx){
++  if(fx)return cap(fx);var it=ts&&ts.cur;if(!it||it.back||!self.isPast(it.q))return '';
++  var s=' '+said+' ',out='';
++  verbs(it.q).forEach(function(v){if(out||!D.past[v]||D.past[v]===v)return;
++   var r=new RegExp("^( (?:yes |no |well |um |uh |today |yesterday )*(?:i|we) (?:just |also |only )?)(?:did |was |am )?"+v+"( .*)$",'i'),m=r.exec(s.replace(/[.,!?]/g,''));
++   if(m)out=cap((m[1]+D.past[v]+m[2]).trim())});
++  return out};
++ /* 相手の受け方: 自分の文(I …)を、相手から見た形(you …)にして驚いて返す。責める言葉・説明は入れない */
++ self.echo=function(ts,fix){
++  var t=fix.replace(/^(Yes|No|Well), /,'').replace(/[.!?]+$/,''),o=['Oh, ','Ah, ','So, '][((ts.e=(ts.e|0)+1)-1)%3];
++  if(!/^(I|I'm|My|We|We're|Our)\b/.test(t)||/\b(you|your)\b/i.test(t)||t.split(' ').length>14)return self.react(ts);
++  var M={"i'm":"you're",i:'you',me:'you',my:'your',mine:'yours',myself:'yourself',we:'you',"we're":"you're",our:'your',us:'you',am:'are',"i've":"you've","i'll":"you'll"};
++  t=t.replace(/[A-Za-z']+/g,function(w){return M[w.toLowerCase()]||w}).replace(/\byou was\b/g,'you were');
++  return o+t+'!'};
++ /* 直った所の印: 言った文に無い語だけに * を付ける(青い文の中で下線になる) */
++ self.diff=function(said,fix){
++  var s=self.plain(said).toLowerCase().replace(/[^a-z0-9' ]/g,'').split(' '),n=0,o=fix.split(' ').map(function(w){var k=w.toLowerCase().replace(/[^a-z0-9']/g,''),i=s.indexOf(k);if(i>=0){s.splice(i,1);return w}n++;return w.replace(/^([A-Za-z0-9']+)/,'*$1*')}).join(' ');return n>3&&n>fix.split(' ').length*.6?fix:o};   /* ほとんど全部ちがう文なら、印を付けない(線だらけにしない) */
++ /* AIの返事の中の質問にも、同じ印を付ける(did you eat / do you like など) */
++ self.mark=function(ts,t){if(!ts||ts.cfg.mk<1||t.indexOf('*')>=0)return t;
++  return t.replace(/\b(did|do|does|can|will|would) (you|he|she|they|it) ((?:usually |often |ever |really |also )?)([a-z]+)\b(?=[^.!]*\?)/gi,function(_,a,b,c,d){return '*'+a+'* '+b+' '+c+'*'+d+'*'})};
++ /* 先生の質問が続くあいだは、AIの返事から質問を外し、短い一言だけ使う */
++ self.lead=function(ts,rep){
++  if(!ts||ts.n>=ts.list.length)return rep;
++  var a=(rep.match(/[^.!?]+[.!?]+/g)||[rep]).map(function(x){return x.trim()}).filter(function(x){return x&&!/\?$/.test(x)}),r=a[0]||'';
++  if(r&&r.length<14&&a[1])r+=' '+a[1];if(!r||r.length>90)r=self.react(ts);return r+' '+self.next(ts)};
++ /* ルルの見本: 用意した質問なら1つ目の答え。AIが聞いた質問なら、その質問の動詞か、聞き返しで抜けられる短い一言 */
++ self.model=function(ts,line){
++  if(ts.cur)return ts.cur.a[0];var m=/\b(did|do|can) you (?:like|want|enjoy|love) ?([a-z]*)/i.exec(line||'');
++  if(m)return 'Yes, I '+m[1].toLowerCase()+'.';m=/(?:^|[.!] *)(did|do|can|are) you/i.exec(line||'');if(m)return m[1].toLowerCase()==='are'?'Yes, I am.':'Yes, I '+m[1].toLowerCase()+'.';
++  return "I don't know. How about you?"};
++ self.lost=function(t){t=String(t).toLowerCase().replace(/[^a-z' ]/g,'').trim();return /^(what|pardon|sorry|huh|help|help me|i don'?t know|i do not know|no idea|one more time|again please|please say again|say again|i don'?t understand|i can'?t|um+|uh+|er+|hmm+)$/.test(t)};
++ /* ---------- 2文目(つなぎ言葉) ---------- */
++ var CW=/^(and|but|so|because|cause|cuz)\b/i;
++ self.wantJoin=function(ts,said){
++  var c=ts&&ts.cfg;if(!c||!c.ct||!ts.cur||ts.joined>=2||ts.redid===ts.n)return null;
++  if(!(ts.ok+1>=c.jf)||(ts.ok+1-c.jf)%2)return null;
++  if(/\b(and|but|so|because)\b/i.test(said)||!/^(yes |no |yes, |no, )?(i|we|my|it|there|a|the)\b/i.test(said)||said.split(' ').length<3||said.split(' ').length>9)return null;
++  var j=ts.cur.j,w=j.split(' ')[0];if(c.cd.indexOf(w)<0||(w===ts.lastC&&c.cd.length>1)){w=c.cd.filter(function(x){return x!==ts.lastC})[0]||c.cd[0]}
++  if(j.indexOf(w+' ')!==0)j={and:'and it was good',but:'but I want more',so:'so I am happy',because:'because I like it'}[w];
++  ts.joined++;ts.lastC=w;return ts.join={a:said.replace(/[.!?,]+$/,''),w:w,j:j,any:c.ct===2,ask:{and:'And…?',but:'But…?',so:'So…?',because:'Oh, why?'}[w],tr:0}};
++ self.joinUp=function(J,said){
++  said=said.trim();var whole=/\b(and|but|so|because)\b/i.exec(said);
++  if(!CW.test(said)&&whole&&whole.index>4)return cap(said);   /* 最初から2文まるごと言えた */
++  var m=CW.exec(said),w=m?m[1].toLowerCase().replace(/^(cause|cuz)$/,'because'):J.w,b=m?said.slice(m[0].length).trim():said;
++  return cap(cap(J.a).replace(/[.!?]$/,'')+(w==='because'?' ':', ')+w+' '+b.replace(/^I\b/,'I'))};
++ self.usedCard=function(t){var m=/\b(and|but|so|because)\b/i.exec(t);return m?m[1].toLowerCase():''};
++ /* ---------- 画面: 動詞の印つきの文 ---------- */
++ function css(){if(document.getElementById('t1228css'))return;var s=document.createElement('style');s.id='t1228css';s.textContent=
++  '#msgText .vb{color:#ffd54a;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}'
++  +'#msgText .vb.s2{animation:t1228p 1.1s ease-in-out 2}@keyframes t1228p{0%,100%{text-shadow:none}50%{text-shadow:0 0 12px #ffd54a,0 0 3px #fff}}'
++  +'.ftfix:not(:empty){display:block}.ftfix .vb{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}'
++  +'.ftheard.can,.ftfix{cursor:pointer}'
++  +'.lu1228{margin:8px 0 0!important;padding:0;font-size:20px!important;line-height:1.35!important;min-height:0!important;color:#ffe600;font-weight:800;text-align:right}'
++  +'.lu1228 b{display:inline-block;margin-right:8px;padding:0 7px;border-radius:3px;font-size:12px;letter-spacing:.08em;line-height:1.6;color:#05070f;background:#ffe600;vertical-align:3px}'
++  +'@media (prefers-reduced-motion:reduce){#msgText .vb.s2{animation:none}}';document.head.appendChild(s)}
++ self.css=css;
++ function put2(el,t,n,cls){el.textContent='';var left=n;t.split('*').forEach(function(p,k){if(left<=0||!p){return}var s=p.slice(0,left);left-=p.length;if(k%2){var e=document.createElement('span');e.className='vb'+(cls||'');e.textContent=s;el.appendChild(e)}else el.appendChild(document.createTextNode(s))})}
++ self.put=function(el,t,cls){css();put2(el,t,1e9,cls)};
++ /* 本編の typeText と同じ速さ(26ミリ秒)で、印を付けたまま1文字ずつ出す */
++ self.type=function(el,t,G,mk){css();clearInterval(G.typeTimer);var i=0,s=G.sid,n=self.plain(t).length;if(mk<1)t=self.plain(t);put2(el,t,0);
++  G.typeTimer=setInterval(function(){if(G.sid!==s){clearInterval(G.typeTimer);return}i++;put2(el,t,i,'');if(i>=n){clearInterval(G.typeTimer);if(mk>=2)put2(el,t,1e9,' s2')}},26)};
++ /* ---------- ルル: 困った時だけ、左から歩いて来て見本を1つ言う。言い終わって話せたら帰る ---------- */
++ var L={on:0,x:0,t:0};
++ self.luluIn=function(){L.on=1};self.luluOut=function(){L.on=0;var e=document.getElementById('lu1228');if(e)e.remove()};
++ self.luluLine=function(t){css();var o=document.getElementById('lu1228');if(o)o.remove();var m=document.getElementById('msgText');if(!m)return;var p=document.createElement('p');p.id='lu1228';p.className='lu1228';var b=document.createElement('b');b.textContent='LULU';p.appendChild(b);p.appendChild(document.createTextNode(t));m.parentNode.insertBefore(p,m.nextSibling)};
++ self.lulu=function(){return L};
++ /* 場面の絵の側から毎コマ呼ばれる(art.js artDep): フリートークの間だけルルの立ち位置を動かす。null=本編のまま */
++ self.luluX=function(x0,now){if(!self.live)return null;if(!L.t)L.t=now;var dt=Math.min(.1,Math.max(0,now-L.t));L.t=now;L.x+=((L.on?1:0)-L.x>0?1:-1)*Math.min(Math.abs((L.on?1:0)-L.x),dt/.55);return L.x<=0?false:Math.round(-120+(x0+120)*L.x)};
++ self.enter=function(ts){self.live=1;L.on=0;L.x=1;L.t=0;self.cards={c:ts.c,cd:ts.cfg.cd,lit:'',all:0,t:0}};
++ self.leave=function(){self.live=0;self.cards=null;self.luluOut()};
++ self.light=function(w,all){if(self.cards){self.cards.lit=w||'';self.cards.all=all?1:0;self.cards.t=0}};
++ /* ---------- 教室のひもに下がっている、つなぎ言葉のカード(コードで描く仮の絵。最終の絵はおちゃに) ---------- */
++ var CY={hnl:120,syd:112,nyc:150,fra:112,lis:120,rvn:112,nbo:150,doh:112,zur:112};
++ self.draw=function(ca,artR,t){
++  var K=self.live&&self.cards;if(!K||!K.cd.length)return;
++  var W={and:158,but:150,so:122,because:288},gap=20,tot=-gap;K.cd.forEach(function(w){tot+=W[w]+gap});
++  var x=1500-tot,y=CY[K.c]||112;
++  artR('#4a3a2a',x-60,y,tot+90,5);artR('#7a6248',x-60,y,tot+90,2);
++  K.cd.forEach(function(w,i){
++   var lit=K.lit===w||K.all,sw=lit?Math.round(Math.sin(t*6+i)*5):Math.round(Math.sin(t*1.1+i*1.7)*2),h=94,yy=y+8+(lit?Math.round(Math.abs(Math.sin(t*5+i))*6):0),xx=x+sw,on=K.lit===w||(K.all&&Math.floor(t*2.2)%K.cd.length===i);
++   artR('#2a1a10',xx-4,yy-4,W[w]+8,h+8);artR(on?'#ffe08a':'#fff8e2',xx,yy,W[w],h);artR(on?'#f0b429':'#e6d8b4',xx,yy+h-10,W[w],10);
++   artR('#c0603a',xx+20,yy-14,10,24);artR('#c0603a',xx+W[w]-30,yy-14,10,24);
++   ca.save();ca.fillStyle='#1f2a44';ca.font='900 62px "M PLUS Rounded 1c",system-ui,sans-serif';ca.textAlign='center';ca.textBaseline='middle';ca.fillText(w,xx+W[w]/2,yy+h/2-4);ca.restore();
++   x+=W[w]+gap})};
++ self.steps=function(){return D&&D.s};self._D=function(){return D};
++ return self})();
+diff --git a/tour-src/talkq1228_data.py b/tour-src/talkq1228_data.py
+new file mode 100644
+index 0000000..8e9e11d
+--- /dev/null
++++ b/tour-src/talkq1228_data.py
+@@ -0,0 +1,363 @@
++# -*- coding: utf-8 -*-
++"""英会話カフェのフリートーク(試作2・2026-12-28)の質問の正本。先生30人(15都市×2)× 8つ + それぞれの「前の話の続き」。
++
++1行 = ひとこと ;; 質問 ;; こたえの見本3つ(/) ;; 続きの質問 ;; 続きのこたえの見本 ;; 2文目
++ ・*…* = 目に入れる動詞と助動詞。画面では色と下線、声と履歴では * を外す。
++ ・見本は、ルルが困った時に言う1つ目と、話せないモードで指で選ぶ3つ。どれも質問の動詞を借りている。
++ ・続きの質問の {…} = 前に話した物の言葉。覚えていない・覚えない言葉のときは、中の言葉をそのまま使う。
++ ・8つ目(案内)は、その教室や町の小さな決まりを先生が説明してから聞く(スタッフの説明の、少しの緊張)。
++ ・どの行も、ほかの先生と同じ質問にしない(テスト test_talk1228.py が見る)。値段・お酒・宗教・政治・体や健康の話は聞かない。
++ @先生 | おかえりの一言2つ | 受けの一言3つ(返事から質問を外して空になったとき・話せないモード) """
++import re, json
++
++SRC = r'''
++@f11|You came back! I kept your chair warm.|Hello again. I was hoping it was you.|Oh, I like that.|That sounds so good.|Thank you for telling me.
++There was a giraffe by the road this morning! ;; What animal *did* you *see* today? ;; I saw a giraffe./I saw a bird./I saw a lion. ;; Last time you told me about {an animal}. *Did* you *see* it again? ;; Yes, I saw it again. ;; and it was big
++My tea is still hot. ;; What *do* you *drink* in the morning? ;; I drink tea./I drink coffee./I drink milk. ;; You said you drink {something good}. *Did* you *drink* it here, too? ;; Yes, I drank it here. ;; because it is warm
++A lady near here makes sweet bread every day. ;; What *did* you *eat* this morning? ;; I ate bread./I ate fruit./I ate eggs. ;; You ate {something} last time. *Did* you *find* a good shop? ;; Yes, I found a good shop. ;; and it was sweet
++The little buses here play loud music. ;; How *did* you *come* here today? ;; I came by bus./I came by car./I came on foot. ;; Last time you came to see me by yourself. *Did* you *take* a loud bus this time? ;; Yes, I took a loud bus. ;; but it was slow
++I bought a small basket at the market. ;; What *did* you *buy* in Nairobi? ;; I bought a bag./I bought tea./I bought a hat. ;; You bought {something nice} last time. Who *did* you *give* it to? ;; I gave it to my friend. ;; so I am happy
++Children sing outside my window. ;; What *did* you *hear* on the street today? ;; I heard music./I heard birds./I heard a song. ;; You heard {something} last time. *Did* you *hear* it again? ;; Yes, I heard it again. ;; and I danced
++It is cool here at night, not hot! ;; What *did* you *wear* last night? ;; I wore a jacket./I wore a sweater./I wore a coat. ;; You wore {something warm} last time. *Did* you *need* it again? ;; Yes, I needed it again. ;; because it was cold
++One small rule here. We take our cups back to the shelf. ;; Where *do* you *want* to sit after that? ;; I want to sit here./I want to sit by the window./I want to sit near you. ;; You chose your own seat last time. *Do* you *want* the same seat? ;; Yes, I want the same seat. ;; because it is nice
++@m11|Oh, hello again! Sorry, I'm just so happy.|You're back. I saved the good chair.|That's really nice.|I can see it now.|Lovely. Thank you.
++Sorry, my shoes are red. It's the soil here! ;; Where *did* you *walk* today? ;; I walked in the park./I walked in the city./I walked to a shop. ;; Last time you walked {in a nice place}. *Did* you *walk* there again? ;; Yes, I walked there again. ;; and I saw a bird
++In Canada we have bears. Here we have lions. ;; What animal *do* you *want* to see? ;; I want to see a lion./I want to see an elephant./I want to see a zebra. ;; You wanted to see {an animal}. *Did* you *see* one? ;; Yes, I saw one. ;; but I am scared
++I make tea with a lot of milk now. ;; What *do* you *put* in your tea? ;; I put milk./I put sugar./I put nothing. ;; I made tea your way, with {something nice}. *Do* you *want* some? ;; Yes, I want some. ;; because it is sweet
++The rain was so loud last night! ;; How *did* you *sleep* last night? ;; I slept well./I slept a little./I slept like a baby. ;; You told me how you slept. *Did* you *sleep* well this time? ;; Yes, I slept well this time. ;; so I am fine now
++I planted a small tree behind this room. ;; What *did* you *see* from your window? ;; I saw a tree./I saw a big road./I saw the sky. ;; You saw {something} from your window. *Did* you *look* again today? ;; Yes, I looked again today. ;; and it was green
++A boy taught me to say hello in Swahili. ;; What new word *did* you *learn* here? ;; I learned jambo./I learned one word./I learned hello. ;; You learned a new word last time. *Did* you *use* it? ;; Yes, I used it. ;; and I said it
++I miss snow a little. ;; What *do* you *miss* from home? ;; I miss rice./I miss my bed./I miss my dog. ;; You missed {something} from home. *Do* you *miss* it today? ;; Yes, I miss it today. ;; but I like it here
++The lights go out here at six, so we stop a little before that. ;; What *do* you *want* to do before six? ;; I want to talk./I want to drink tea./I want to rest. ;; We finished before six last time. What *did* you *do* after that? ;; I went to my hotel. ;; and I want to laugh
++@f06|Good to see you again. Do sit down.|Ah, you've come back. How kind.|How lovely.|I do like that.|Splendid.
++The souq smells of spices in the evening. ;; What *did* you *smell* at the market? ;; I smelled coffee./I smelled flowers./I smelled spices. ;; You smelled {something nice} at the market. *Did* you *go* again? ;; Yes, I went again. ;; and it was nice
++I had three dates with my tea. ;; What sweet thing *did* you *eat* in Doha? ;; I ate dates./I ate a cake./I ate chocolate. ;; You ate {something sweet} here. *Did* you *eat* more? ;; Yes, I ate more. ;; and they were soft
++I walk by the water after sunset. ;; When *do* you *go* for a walk? ;; I go in the evening./I go at night./I go in the morning. ;; You like a quiet walk. *Did* you *go* last night? ;; Yes, I went last night. ;; because it is hot
++A man had a falcon on his arm! ;; What *did* you *see* for the first time here? ;; I saw a falcon./I saw the desert./I saw a camel. ;; You saw {something new} last time. *Did* you *take* a photo? ;; Yes, I took a photo. ;; and it was cool
++I brought my grandmother's cup from England. ;; What *did* you *bring* from home? ;; I brought a book./I brought green tea./I brought a small bag. ;; You brought {something} from home. *Did* you *use* it today? ;; Yes, I used it today. ;; because I love it
++The old boats look beautiful at night. ;; What *do* you *like* about this city? ;; I like the boats./I like the sea./I like the lights. ;; You said you like {something here}. *Did* you *see* it today? ;; Yes, I saw it today. ;; because it is quiet
++It is terribly hot outside. ;; How *did* you *stay* cool today? ;; I stayed in the hotel./I stayed in the pool./I stayed in a shop. ;; It was so hot last time. *Did* you *stay* cool this week? ;; Yes, I stayed cool. ;; but I am still hot
++Now, a small rule. We take the left door when we leave. ;; Which door *did* you *use* today? ;; I used the left door./I used the big door./I used the right door. ;; I told you about the left door. *Did* you *remember* it? ;; Yes, I remembered it. ;; so I was fine
++@m06|Welcome back. The kettle is on.|Ah, there you are again. Splendid.|Rather good, that.|Very well said.|I quite agree.
++The museum here looks like a stone flower. ;; What building *did* you *see* today? ;; I saw a tall tower./I saw a museum./I saw a big hotel. ;; You told me about {a building}. *Did* you *go* inside? ;; Yes, I went inside. ;; and it was beautiful
++I keep a small garden, even in this heat. ;; What flower *do* you *like*? ;; I like roses./I like sunflowers./I like white flowers. ;; You like {flowers}. *Did* you *see* any this week? ;; Yes, I saw some this week. ;; because they are pretty
++I listen to the radio with my breakfast. ;; What *did* you *listen* to this morning? ;; I listened to music./I listened to the news./I listened to birds. ;; You like to listen in the morning. What *did* you *hear* today? ;; I heard music today. ;; so I feel good
++The desert is only a short drive away. ;; What *do* you *want* to do in the desert? ;; I want to ride a camel./I want to see the stars./I want to take photos. ;; You had a plan for the desert. *Did* you *go*? ;; Yes, I went there. ;; but it is hot
++I am reading a rather old book. ;; What *did* you *read* on the plane? ;; I read a magazine./I read a book./I read nothing. ;; You told me about your flight. *Did* you *read* more after that? ;; Yes, I read more. ;; and I slept
++The tea man at the corner knows my name. ;; Who *did* you *talk* to today? ;; I talked to a driver./I talked to a shop man./I talked to you. ;; You talked to {someone} last time. *Did* you *talk* again? ;; Yes, we talked again. ;; and we laughed
++I wore the wrong hat today. ;; What *did* you *wear* in the sun? ;; I wore a cap./I wore a big hat./I wore sunglasses. ;; You wore {something} last time. *Did* you *wear* it today? ;; Yes, I wore it today. ;; because it was sunny
++Please listen well. The lift stops for ten minutes at three. ;; How *do* you *want* to go down later? ;; I want to take the stairs./I want to wait./I want to take the lift. ;; The lift stopped last time. *Did* you *take* the stairs? ;; Yes, I took the stairs. ;; because I am not in a hurry
++@f08|Ah, it's yourself! Come in, come in.|You're back! I was singing about you.|Ah, that's grand.|Sure, that's lovely.|Isn't that something!
++I fell in the snow on my way here! ;; What *did* you *make* in the snow? ;; I made a snowman./I made a snowball./I made a big hole. ;; You made {something} in the snow. *Did* you *make* another one? ;; Yes, I made another one. ;; but it was cold
++The sky was green last night. I stood there singing. ;; What *did* you *see* in the sky? ;; I saw green lights./I saw the moon./I saw many stars. ;; You saw {something} in the sky. *Did* you *look* up again? ;; Yes, I looked up again. ;; so I was happy
++My nose is red, I know, I know. ;; What *do* you *wear* when it's cold? ;; I wear a big coat./I wear a red hat./I wear warm boots. ;; You wear {warm things} here. *Did* you *wear* it today? ;; Yes, I wore it today. ;; because it is very cold
++A reindeer looked into my window! ;; What *do* you *want* to say to a reindeer? ;; I want to say hello./I want to say good morning./I want to say thank you. ;; You wanted to meet a reindeer. *Did* you *meet* one? ;; Yes, I met one. ;; and I want to touch it
++I sing when I wash the cups. ;; What song *do* you *sing* at home? ;; I sing an old song./I sing a love song./I sing in the bath. ;; You told me you sing. *Did* you *sing* this week? ;; Yes, I sang this week. ;; but I am shy
++I drink hot berry juice here. It's purple! ;; What hot drink *did* you *have* today? ;; I had hot tea./I had hot chocolate./I had coffee. ;; You had {something hot} last time. *Did* you *have* it again? ;; Yes, I had it again. ;; and it was good
++The sun goes home so early here. ;; When *did* you *wake* up today? ;; I woke up at seven./I woke up late./I woke up at six. ;; You told me about your morning. *Did* you *sleep* well last night? ;; Yes, I slept well. ;; but it was dark
++Now, boots off at the door, please. It's the rule here. ;; Where *did* you *put* your boots? ;; I put them by the door./I put them outside./I put them on the floor. ;; You put your boots by the door last time. Where *did* you *put* them today? ;; I put them by the door. ;; so they are dry
++@m08|There you are again! Shake the snow off.|Back for another song, are you?|Ha! I like it.|Now that's a good one.|Well, well!
++I went in a sauna, and then in the snow! ;; What *did* you *try* here? ;; I tried a sauna./I tried reindeer milk./I tried skiing. ;; You tried {something new} last time. *Did* you *try* it again? ;; Yes, I tried it again. ;; but it was too hot
++My guitar gets cold here. It needs a hat. ;; What music *do* you *play* at home? ;; I play the piano./I play the guitar./I play old songs. ;; You told me about music. *Did* you *listen* to a new song? ;; Yes, I listened to a new song. ;; and I sing
++A dog pulled me all the way to town! ;; What *do* you *want* to ride here? ;; I want to ride a sled./I want to ride a horse./I want to ride a train. ;; You wanted to ride {something}. *Did* you *ride* it? ;; Yes, I rode it. ;; because it looks fun
++Nobody talks on the bus here. Nobody! ;; Where *did* you *look* on the bus? ;; I looked outside./I looked at my phone./I looked at the snow. ;; You took a quiet bus last time. *Did* you *talk* this time? ;; Yes, I talked a little. ;; so it was quiet
++I put soup in my cup by mistake. ;; What *did* you *eat* to get warm? ;; I ate soup./I ate salmon./I ate hot bread. ;; You ate {something warm} last time. *Did* you *eat* it again? ;; Yes, I ate it again. ;; and I feel warm
++I write one letter every winter. ;; Who *do* you *write* to? ;; I write to my friend./I write to my mother./I write to my family. ;; You told me about your letters. *Did* you *write* one here? ;; Yes, I wrote one here. ;; but I am slow
++My uncle tells the same joke every year. ;; What *made* you *laugh* today? ;; A dog made me laugh./You made me laugh./My friend made me laugh. ;; Something made you laugh last time. *Did* you *laugh* today? ;; Yes, I laughed today. ;; and it was fun
++Quick word from me. The path is ice, so we walk like penguins. ;; How *did* you *walk* here? ;; I walked slowly./I walked like a penguin./I walked very fast. ;; I showed you the penguin walk. *Did* you *use* it? ;; Yes, I used it. ;; so I am okay
++@f09|You came back to me. How nice.|Hello again. Sit, and breathe.|That's gentle.|I like the sound of that.|How lovely.
++A cat slept on my music all morning. ;; Where *did* you *see* a cat today? ;; I saw a cat on a wall./I saw a cat in a shop./I saw a cat by the road. ;; You told me about a cat. *Did* you *see* it again? ;; Yes, I saw it again. ;; and it was sleeping
++I hear the sea in this city, very softly. ;; What *do* you *hear* right now? ;; I hear music./I hear cars./I hear the wind. ;; Last time you listened with me. What *do* you *hear* today? ;; I hear the wind today. ;; but it is quiet
++I climbed the hill in the early light. ;; What *did* you *climb* in Athens? ;; I climbed a hill./I climbed many steps./I climbed to the top. ;; You climbed {something high} last time. *Did* your legs *hurt*? ;; Yes, they hurt a little. ;; so I am tired
++Olives taste like the sun to me. ;; What *did* you *taste* here first? ;; I tasted olives./I tasted cheese./I tasted honey. ;; You tasted {something} last time. *Did* you *taste* anything new? ;; Yes, I tasted something new. ;; and I liked it
++I write one small song each day. ;; What *do* you *write* every day? ;; I write messages./I write a list./I write nothing. ;; You write {something} every day. *Did* you *write* it today? ;; Yes, I wrote it today. ;; because I like it
++The old stones are warm at night. ;; What *did* you *touch* on your walk? ;; I touched an old stone./I touched a tree./I touched the water. ;; You touched {something old} last time. *Did* you *go* back there? ;; Yes, I went back there. ;; and it was warm
++The evening here is very long and slow. ;; What *do* you *think* about at night? ;; I think about home./I think about food./I think about tomorrow. ;; You think at night, like me. What *did* you *think* about last night? ;; I thought about home. ;; so I sleep late
++May I tell you one thing? We speak softly here until four. ;; What *do* you *want* to say softly? ;; I want to say hello./I want to say thank you./I want to say I am happy. ;; We spoke softly last time. *Did* you *like* it? ;; Yes, I liked it. ;; because it is nice here
++@m09|Hello again. There's still no rush.|Ah, a kind face. Come and sit.|Mm. That's nice.|Like a quiet song.|Good words, those.
++I sat by the sea and hummed a while. ;; Where *did* you *sit* today? ;; I sat by the sea./I sat in a cafe./I sat on the steps. ;; You sat {in a nice place} last time. *Did* you *sit* there again? ;; Yes, I sat there again. ;; and it was quiet
++My lunch was only bread and tomato. ;; What *did* you *eat* for lunch? ;; I ate fish./I ate a salad./I ate bread. ;; You ate {something good} for lunch. *Did* you *eat* there again? ;; Yes, I ate there again. ;; and it was fresh
++An old man here plays one song all day. ;; What sound *do* you *like*? ;; I like rain./I like the sea./I like a guitar. ;; You like {a soft sound}. *Did* you *hear* it this week? ;; Yes, I heard it this week. ;; because it is soft
++I lost my way in the small streets. ;; Where *did* you *get* lost? ;; I got lost in the old town./I got lost near the hotel./I got lost at the station. ;; You got lost last time. *Did* you *get* lost today? ;; No, I didn't get lost today. ;; but it was fun
++I sleep a little after lunch here. ;; When *do* you *rest*? ;; I rest after lunch./I rest at night./I rest on Sunday. ;; You told me when you rest. *Did* you *rest* today? ;; Yes, I rested today. ;; so I feel good
++The moon came up behind the columns. ;; What *did* you *see* last night? ;; I saw the moon./I saw the old city./I saw a cat. ;; You saw {something} last time. *Did* you *see* it again? ;; Yes, I saw it again. ;; and it was big
++My friend tells long stories about gods and monsters. ;; What story *do* you *remember*? ;; I remember an old story./I remember a funny story./I remember a story about a dog. ;; You remembered a story. *Did* you *tell* it to someone? ;; Yes, I told it to a friend. ;; because it is funny
++A small thing. The stairs outside are wet this afternoon. ;; Which way *did* you *come* up? ;; I came up the stairs./I came the long way./I came by the garden. ;; The stairs were wet last time. *Did* you *come* the same way? ;; Yes, I came the same way. ;; but I was careful
++@f14|You're back! I told everyone about you!|There's my friend! Sit, sit, talk!|No! Really? I love it!|Tell everybody that!|Fantastic!
++I talked to six people before breakfast! ;; Who *did* you *meet* today? ;; I met a nice lady./I met a cook./I met a friend. ;; You met {someone} last time. *Did* you *meet* again? ;; Yes, we met again. ;; and we talked
++I threw a coin in the fountain. Again! ;; What *did* you *wish* for? ;; I wished for good food./I wished for sun./I wished for a long trip. ;; You made a wish last time! *Did* it *come* true? ;; Yes, it came true. ;; because I love Rome
++My friend's gelato shop has a line out the door! ;; What gelato *did* you *choose*? ;; I chose lemon./I chose chocolate./I chose strawberry. ;; You chose {a good one} last time! *Did* you *choose* the same one? ;; Yes, I chose the same one. ;; but I want one more
++In Rome we talk with our hands, and we hug! ;; Who *do* you *hug* when you're happy? ;; I hug my friend./I hug my dog./I hug everyone. ;; I still smile about last time. Who *did* you *hug* today? ;; I hugged my friend today. ;; so I am happy today
++Everybody here says their mother cooks best! ;; What *does* your family *cook*? ;; My family cooks fish./My family cooks curry./My family cooks rice. ;; You told me about food at home. *Did* you *cook* it here? ;; No, I didn't cook here. ;; and it is so good
++I bought red shoes, and I can't walk! ;; What *did* you *buy* in Rome? ;; I bought shoes./I bought a scarf./I bought postcards. ;; You bought {something} last time! *Did* you *wear* it? ;; Yes, I wore it. ;; because it was pretty
++The whole street comes out at sunset! ;; Where *did* you *go* last night? ;; I went to a square./I went to a restaurant./I went to my hotel. ;; You went to {a nice place} last night! Where *did* you *go* after that? ;; I went to a cafe. ;; and I met people
++Wait, one rule! In this room, everybody says "Ciao" at the door. ;; What *did* you *say* at the door? ;; I said ciao./I said hello./I said good evening. ;; You learned our door rule! What *did* you *say* today? ;; I said ciao today. ;; and they smiled
++@m14|My friend! I kept a question for you!|You came back! Now it's a party!|Ha! I knew it!|What a story!|I want to come, too!
++I ate pizza standing up, like a local! ;; What pizza *did* you *eat*? ;; I ate tomato pizza./I ate cheese pizza./I ate a big pizza. ;; You ate {pizza} last time! *Did* you *eat* more? ;; Yes, I ate more. ;; and it was thin
++A waiter taught me a new word at lunch! ;; What *did* you *ask* a waiter here? ;; I asked for water./I asked for the menu./I asked for his name. ;; You asked for {something} last time. *Did* you *ask* in Italian this time? ;; Yes, I asked in Italian. ;; but he was fast
++I got on the wrong bus and made two friends! ;; What *did* you *get* wrong today? ;; I got the wrong bus./I got the wrong street./I got the time wrong. ;; You got lost with a smile last time! *Did* you *get* it right today? ;; Yes, I got it right. ;; so I walked
++I danced in the square last night! ;; When *do* you *dance*? ;; I dance at parties./I dance at home./I never dance. ;; I still remember that you dance! *Did* you *dance* this week? ;; Yes, I danced this week. ;; because it is fun
++Every old wall here has a story! ;; What old thing *did* you *see*? ;; I saw an old wall./I saw an old bridge./I saw an old church. ;; You saw {something old} last time! *Did* you *see* another one? ;; Yes, I saw another one. ;; and it was big
++I call my mom every Sunday. She talks for an hour! ;; Who *do* you *call* on a trip? ;; I call my family./I call my friend./I call nobody. ;; You told me who you call. *Did* you *call* them this week? ;; Yes, I called them this week. ;; because they miss me
++I never sleep before one here! ;; What *do* you *watch* late at night? ;; I watch videos./I watch a movie./I watch the moon. ;; You stay up late, like me! What *did* you *watch* last night? ;; I watched a movie last night. ;; but I am sleepy
++Listen, this is serious! After two, they don't sell milk coffee to me! ;; What *do* you *order* after lunch? ;; I order an espresso./I order tea./I order water. ;; I told you my coffee rule! What *did* you *order* today? ;; I ordered an espresso today. ;; because it is quick
++@f13|Good. You are back, and on time.|Hello again. Your seat is free.|I understand.|That is very clear.|Good. I will remember that.
++I take the same tram every morning, at eight ten. ;; What time *did* you *leave* the hotel? ;; I left at nine./I left at eight./I left early. ;; You left the hotel at a good time. *Did* you *leave* early today? ;; Yes, I left early today. ;; because the tram is quick
++I swim in the lake when it is warm. ;; Where *do* you *swim*? ;; I swim in the sea./I swim in a pool./I can't swim. ;; You told me where you swim. *Did* you *go* to the lake? ;; Yes, I went to the lake. ;; but the lake is cold
++I cut my chocolate into four pieces. One each hour. ;; How much chocolate *did* you *eat*? ;; I ate one piece./I ate a lot./I ate a small box. ;; You ate {chocolate} last time. *Did* you *save* some? ;; No, I didn't save any. ;; and I want more
++I write a small plan every night. ;; What *do* you *plan* for tomorrow? ;; I plan a boat ride./I plan to walk./I plan nothing. ;; You had a plan last time. *Did* you *follow* it? ;; Yes, I followed it. ;; so I will sleep early
++The mountains were very clear today. ;; What *did* you *see* from the lake? ;; I saw the mountains./I saw a white boat./I saw birds. ;; You saw {something} last time. *Did* you *go* up? ;; Yes, I went up. ;; and there was snow
++My clock is ten years old and never late. ;; What *do* you *use* every day? ;; I use my phone./I use a small bag./I use a pen. ;; You use {something} every day. *Did* you *lose* it? ;; No, I didn't lose it. ;; because it is useful
++I like Sundays. The city is quiet. ;; What *do* you *clean* on Sunday? ;; I clean my room./I clean my shoes./I clean nothing. ;; You told me about your Sunday. *Did* you *clean* last Sunday? ;; Yes, I cleaned last Sunday. ;; so I feel calm
++Please listen. This room is free for only a short time today. ;; What *do* you *want* to finish first? ;; I want to finish my story./I want to finish my water./I want to finish early. ;; We finished on time last week. *Did* you *finish* your plan? ;; Yes, I finished it. ;; because we have little time
++@m13|Hello. Right on time.|You are back. Please, sit.|I see. Good.|That makes sense.|Well said.
++My train was one minute late today. One minute! ;; How long *did* you *wait* for a train? ;; I waited one minute./I waited ten minutes./I waited a long time. ;; You waited for a train last time. *Did* you *wait* today? ;; Yes, I waited today. ;; and it was quiet
++I fix old watches at home. ;; What *can* you *fix*? ;; I can fix a chair./I can fix a bike./I can fix nothing. ;; You told me about fixing things. *Did* you *fix* anything? ;; Yes, I fixed my bag. ;; but it takes time
++I drink water from the street fountain. It is clean. ;; What *did* you *drink* on your walk? ;; I drank water./I drank coffee./I drank juice. ;; You drank {something} last time. *Did* you *try* the fountain? ;; Yes, I tried the fountain. ;; because it was free
++My house has five kinds of cheese. ;; What cheese dish *did* you *try*? ;; I tried hot cheese./I tried cheese and bread./I tried cheese soup. ;; You tried {a cheese dish} last time. *Did* you *try* it again? ;; Yes, I tried it again. ;; and I was full
++I walk around the lake with no phone. ;; Where *do* you *walk* without your phone? ;; I walk by a river./I walk in my town./I walk in a park. ;; You told me about a walk with no phone. *Did* you *walk* that way today? ;; Yes, I walked that way today. ;; so I am calm
++I keep every ticket in a box. ;; What *do* you *keep* from a trip? ;; I keep tickets./I keep photos./I keep small stones. ;; You keep {things} from your trips. What *did* you *keep* from here? ;; I kept a ticket from here. ;; because I want to remember
++The bells woke me at six. ;; What *woke* you up this morning? ;; My phone woke me up./The sun woke me up./A bird woke me up. ;; Something woke you up last time. *Did* you *sleep* long today? ;; Yes, I slept long. ;; but I was happy
++One rule. We put the chair back under the table. Quietly. ;; What rule *do* you *have* at home? ;; I have a shoes rule./I have a clean table rule./I have no rules. ;; I told you the chair rule. *Did* you *do* it last time? ;; Yes, I did it last time. ;; and it is easy
++@f12|You came back! Best day ever!|Hey, hey! I missed you!|No way! That's so cool!|I love that!|Yes! High five!
++I ate cake for breakfast. Don't tell anyone! ;; What cake *do* you *like*? ;; I like cheesecake./I like apple cake./I like chocolate cake. ;; You like {cake}, too! *Did* you *eat* any here? ;; Yes, I ate some here. ;; and I like it with coffee
++I rode my bike along the river! ;; Who *did* you *walk* with by the river? ;; I walked with my friend./I walked alone./I walked with a dog. ;; You walked by the river last time. *Did* you *walk* there again? ;; Yes, I walked there again. ;; and it was windy
++There are so many kinds of bread here! ;; What bread *did* you *try*? ;; I tried dark bread./I tried a pretzel./I tried a small roll. ;; You tried {bread} last time! *Did* you *find* a better one? ;; Yes, I found a better one. ;; but it was hard
++I spilled juice on my book today. Oops! ;; What *did* you *drop* today? ;; I dropped my phone./I dropped a coin./I dropped nothing. ;; You dropped {something} last time! *Is* it okay now? ;; Yes, it's okay now. ;; but it is okay
++My team wears funny hats at games! ;; What game *do* you *play*? ;; I play soccer./I play tennis./I play video games. ;; You play {a game}, right? *Did* you *play* this week? ;; Yes, I played this week. ;; because it is exciting
++I saw a dog on the train. In a sweater! ;; What cute thing *did* you *see* today? ;; I saw a small dog./I saw a baby./I saw a tiny car. ;; You saw {something cute} last time! *Did* you *see* it again? ;; Yes, I saw it again. ;; so I smiled
++The tall buildings look like a video game! ;; What *did* you *take* a photo of? ;; I took a photo of a tower./I took a photo of food./I took a photo of the river. ;; You took a photo last time! *Did* you *show* it to anyone? ;; Yes, I showed it to a friend. ;; because it was so tall
++Okay, one rule! Green bin for paper, yellow bin for plastic. ;; Which bin *did* you *use*? ;; I used the green bin./I used the yellow bin./I used the wrong bin. ;; I told you about the bins! *Did* you *get* it right today? ;; Yes, I got it right. ;; but it was hard
++@m12|You again! Yes!|Hey! I was about to be bored!|Ha ha, good one!|Oh, I want to try that!|Awesome!
++I ran for the train and won! ;; What *did* you *run* for? ;; I ran for a bus./I ran for a train./I ran for fun. ;; You ran {for something} last time! *Did* you *run* today, too? ;; Yes, I ran today, too. ;; but I was late
++I made pancakes and they were flat! ;; What *can* you *cook*? ;; I can cook eggs./I can cook pasta./I can cook rice. ;; You can cook {something}! *Did* you *cook* this week? ;; Yes, I cooked this week. ;; but I am slow
++My friend sings in the kitchen here. Badly! ;; What song *do* you *sing* badly? ;; I sing every song badly./I sing love songs badly./I sing old songs badly. ;; I still laugh about last time! *Did* you *sing* today? ;; Yes, I sang today. ;; but I love it
++I won a teddy bear at a fair! ;; What *did* you *win* before? ;; I won a game./I won a small bag./I won nothing. ;; You won {something} before! *Did* you *win* again? ;; No, I didn't win again. ;; so I was happy
++I jumped in the river once. Never again! ;; What *did* you *try* only once? ;; I tried skating once./I tried surfing once./I tried snails once. ;; You tried something once, like me! *Did* you *try* it one more time? ;; No, I didn't try it again. ;; and it was fun
++I sleep with the window open here! ;; What *do* you *read* before bed? ;; I read a book./I read messages./I read the news. ;; You read before bed. What *did* you *read* last night? ;; I read a book last night. ;; so I sleep well
++I put ketchup on everything! ;; What *do* you *put* on your eggs? ;; I put salt./I put soy sauce./I put ketchup. ;; I tried your idea, eggs with {something on top}! What *did* you *eat* today? ;; I ate eggs today. ;; because it tastes good
++Quick news! The front door locks at five, so we use the back door. ;; Which door *do* you *want* to try? ;; I want to try the back door./I want to try the front door./I want to try both. ;; The door locked last time! *Did* you *find* the back door? ;; Yes, I found the back door. ;; because it is close
++@f07|Hiya! You came back, I'm so pleased!|Look who it is! Sit down, sit down!|Brilliant!|Oh, I love that!|That's so you!
++I found this coat at a street market! ;; What *did* you *find* at a market? ;; I found a hat./I found a ring./I found an old book. ;; You found {something} last time! *Did* you *wear* it? ;; Yes, I wore it. ;; and it was cute
++It rained four times before noon. Four! ;; Where *did* you *run* in the rain? ;; I ran to a cafe./I ran to a bus stop./I ran to my hotel. ;; It rained on you last time! *Did* you *get* wet today? ;; Yes, I got wet today. ;; but I was wet
++I always sit at the top of the bus, in front! ;; Where *do* you *sit* on the bus? ;; I sit at the front./I sit by the window./I sit at the top. ;; You like to sit {in your place}. *Did* you *sit* there today? ;; Yes, I sat there today. ;; because I like the view
++My scone fell in my tea. Tragic! ;; What *did* you *eat* with your tea? ;; I ate a scone./I ate cake./I ate a sandwich. ;; You ate {something sweet} with your tea! *Did* you *eat* it again? ;; Yes, I ate it again. ;; and it was warm
++A fox walked past my house last night! ;; What *did* you *see* at night? ;; I saw a fox./I saw a big clock./I saw the lights. ;; You saw {something} at night! *Did* you *see* it again? ;; Yes, I saw it again. ;; but it was far
++I dance in shops when they play my song! ;; What song *do* you *love*? ;; I love an old song./I love a happy song./I love a Japanese song. ;; I still have your song in my head! *Did* you *hear* it today? ;; Yes, I heard it today. ;; because it makes me happy
++Pink is my colour this week! ;; What colour *do* you *wear* a lot? ;; I wear blue./I wear black./I wear white. ;; You wear {one colour} a lot! *Did* you *try* pink? ;; No, I didn't try pink. ;; because it is easy
++Just so you know, we stand on the right on the escalator here. ;; Where *did* you *stand* today? ;; I stood on the right./I stood on the left./I stood by the wall. ;; I told you to stand on the right! *Did* you *do* it? ;; Yes, I did it. ;; so nobody was angry
++@m07|All right? Good to see you again, mate.|You're back! Same chair?|Nice one!|Ha, fair enough!|Love it.
++My umbrella broke. Third one this month. ;; What *did* you *break* before? ;; I broke a cup./I broke my phone./I broke an umbrella. ;; You broke {something}, like me! *Did* you *buy* a new one? ;; Yes, I bought a new one. ;; but it was old
++I had chips in the park with the ducks. ;; What *did* you *eat* outside? ;; I ate chips./I ate a sandwich./I ate an apple. ;; You ate {something} outside last time! *Did* the birds *come*? ;; Yes, the birds came. ;; and a bird came
++I got off at the wrong Tube stop today. ;; Where *did* you *get* off the train? ;; I got off at the big station./I got off near here./I got off too early. ;; You took the Tube last time! *Did* you *get* off at the right stop today? ;; Yes, I got off at the right stop. ;; and I walked
++I play football on Sunday. We always lose! ;; What game *did* you *lose*? ;; I lost a card game./I lost a tennis game./I lost a video game. ;; You lost a game, like me! *Did* you *win* this time? ;; Yes, I won this time. ;; but it was fun
++My gran knits hats for everybody. Everybody! ;; What *did* someone *make* for you? ;; My mother made a scarf./My friend made a cake./My sister made a bag. ;; Someone made you {something nice}. *Did* you *use* it this week? ;; Yes, I used it this week. ;; because it is warm
++I queued for a bun for half an hour. Worth it! ;; What *did* you *wait* for today? ;; I waited for a bus./I waited for coffee./I waited for you. ;; You waited {for something} last time! *Did* you *wait* today? ;; Yes, I waited today. ;; so I read a book
++I shout at the telly. The telly never listens. ;; What *did* you *watch* last night? ;; I watched the news./I watched a film./I watched nothing. ;; You watched {something} last time! *Did* you *watch* more? ;; Yes, I watched more. ;; and I slept
++Mind the step by the door, yeah? Everyone trips on it. ;; How *did* you *step* over it? ;; I stepped slowly./I stepped high./I stepped on it. ;; I told you about the step! *Did* you *see* it today? ;; Yes, I saw it today. ;; so I was okay
++@f15|You came back. I'm so glad.|Hello again. It's quiet today, too.|That's sweet.|How nice for you.|I can feel that.
++The river looked silver this morning. ;; What colour *did* you *see* on your walk? ;; I saw yellow./I saw blue./I saw white. ;; You saw {a nice colour} last time. *Did* you *see* it again? ;; Yes, I saw it again. ;; and it was pretty
++I have a warm custard tart every Friday. ;; What little cake *did* you *have* here? ;; I had a custard tart./I had a small cake./I had a cookie. ;; You had {a little cake} last time. *Did* you *have* one today? ;; Yes, I had one today. ;; and it was warm
++I read by the window when it rains. ;; Where *do* you *read*? ;; I read in bed./I read on the train./I read in a cafe. ;; You told me where you read. *Did* you *read* there today? ;; Yes, I read there today. ;; because it is quiet
++The yellow tram is slow, and I love it. ;; What *did* you *see* from the tram? ;; I saw small houses./I saw the river./I saw a church. ;; You saw {something} from the tram. *Did* you *ride* it again? ;; Yes, I rode it again. ;; but it was full
++I painted one blue tile. It took a week. ;; What *do* you *make* with your hands? ;; I make paper birds./I make food./I make nothing. ;; You make {things} with your hands. *Did* you *make* one here? ;; Yes, I made one here. ;; but I am slow
++My shoes are old, but I know every hill in them. ;; What *did* you *carry* up the hill? ;; I carried a bag./I carried water./I carried my camera. ;; You carried {something} up the hill. *Was* it heavy? ;; Yes, it was heavy. ;; so I was tired
++I write one kind note every day. ;; Who *was* kind to you today? ;; A driver was kind./A lady was kind./You were kind. ;; Someone was kind to you last time. *Were* you kind to someone today? ;; Yes, I was kind to a lady. ;; and I said thank you
++I'll say this gently. We leave our umbrellas in the blue pot. ;; What *did* you *leave* at the door? ;; I left my umbrella./I left my bag./I left nothing. ;; You left {something} at the door last time. *Did* you *leave* it again? ;; Yes, I left it again. ;; because it was wet
++@m15|G'day again! Good on you.|Back already? Beauty.|Easy!|That's a ripper.|Good on you.
++I tried to surf here. The sea won. ;; What *did* you *lose* at the beach? ;; I lost a shoe./I lost my hat./I lost nothing. ;; You lost {something} at the beach. *Did* you *find* it? ;; Yes, I found it. ;; but it was fun
++These hills beat me every day. ;; How many steps *did* you *climb*? ;; I climbed a hundred steps./I climbed too many./I climbed ten steps. ;; You climbed {all those steps} last time. *Did* you *climb* today? ;; Yes, I climbed today. ;; so my legs are tired
++I ate grilled fish with my hands. ;; What fish *did* you *eat* here? ;; I ate grilled fish./I ate cod./I ate small fish. ;; You ate {fish} last time. *Did* you *eat* it again? ;; Yes, I ate it again. ;; and it was hot
++I sat in a small cafe and heard a sad song. ;; What music *did* you *hear* here? ;; I heard a sad song./I heard a guitar./I heard street music. ;; You heard {music} last time. *Did* you *hear* more? ;; Yes, I heard more. ;; but it was beautiful
++I talk to the sea. It never talks back. ;; Where *do* you *eat* alone? ;; I eat alone at home./I eat alone in a cafe./I eat alone by the window. ;; You told me about your quiet time. *Did* you *eat* alone today? ;; Yes, I ate alone today. ;; because it is easy
++I drove a truck back home for six years. ;; What *can* you *drive*? ;; I can drive a car./I can drive a boat./I can't drive. ;; We talked about driving last time. How *did* you *get* here today? ;; I got here by tram. ;; but I am careful
++I sent my mum a postcard with a tram on it. ;; What *did* you *send* home? ;; I sent a postcard./I sent a photo./I sent a message. ;; You sent {something} home. *Did* they *like* it? ;; Yes, they liked it. ;; and they were happy
++Heads up, mate. The last tram up the hill goes at eleven. ;; When *do* you *want* to go back? ;; I want to go back at ten./I want to go back early./I want to go back late. ;; I told you about the last tram. *Did* you *catch* it? ;; Yes, I caught it. ;; because I am tired
++@f02|You're back. Good. Talk fast.|Hey. Same seat, new story?|Love it.|Okay, that's good.|Sharp.
++I had a bagel in the taxi. Classic. ;; What *did* you *eat* on the go? ;; I ate a bagel./I ate a hot dog./I ate a banana. ;; You ate {something} on the go. *Did* you *eat* it again? ;; Yes, I ate it again. ;; because I was busy
++I saw a show last night. I cried. Don't tell. ;; What show *do* you *want* to see? ;; I want to see a musical./I want to see a comedy./I want to see a concert. ;; You wanted to see {a show}. *Did* you *get* a ticket? ;; Yes, I got a ticket. ;; because I love music
++Black coat, black boots. Done. ;; What *did* you *wear* to dinner? ;; I wore a black shirt./I wore jeans./I wore a nice jacket. ;; You wore {something nice} last time. *Did* you *go* out again? ;; Yes, I went out again. ;; and I looked good
++A guy played the drums on buckets. Amazing. ;; What *did* you *hear* in the subway? ;; I heard drums./I heard a singer./I heard a loud train. ;; You heard {something} in the subway. *Did* you *stop* this time? ;; Yes, I stopped this time. ;; so I stopped
++I walk twenty blocks when I'm angry. ;; How far *did* you *walk* today? ;; I walked ten blocks./I walked two hours./I walked a little. ;; You walked a lot last time. *Did* you *walk* here today? ;; Yes, I walked here today. ;; but I feel great
++This city never says sorry. I kind of like it. ;; What *do* you *like* about New York? ;; I like the noise./I like the tall buildings./I like the food. ;; You like {the city}, too. *Did* you *find* a new spot? ;; Yes, I found a new spot. ;; because it is alive
++I changed my hair on Monday. Nobody noticed. ;; What *did* you *change* this year? ;; I changed my bag./I changed my hair./I changed my room. ;; You changed {something}. *Do* you still *like* it? ;; Yes, I still like it. ;; and I like it
++Heads up. The next group comes in soon, so make it quick. ;; What *do* you *need* before you go? ;; I need water./I need a map./I need five minutes. ;; You needed {something} last time. *Did* you *get* it? ;; Yes, I got it. ;; so I can go
++@m02|You again. Good. I was bored.|Hey. What did the city do to you today?|Huh. Nice.|Okay, you got me.|That's New York.
++I found a chair on the street. It's my best chair. ;; What *did* you *find* in the street? ;; I found a coin./I found a glove./I found a nice cafe. ;; You found {something} last time. *Did* you *keep* it? ;; Yes, I kept it. ;; so I smiled
++My slice was bigger than my face. ;; What big thing *did* you *eat*? ;; I ate a big pizza./I ate a big burger./I ate a big cookie. ;; You ate {a big one} last time. *Did* you *finish* it? ;; Yes, I finished it. ;; but I was still hungry
++The park is quiet at six in the morning. Only me and the dogs. ;; Where *did* you *sit* in the park? ;; I sat on the grass./I sat on a bench./I sat by the water. ;; You were in the park last time. *Did* you *go* back? ;; Yes, I went back. ;; and it was green
++My train stopped for an hour. We all sang. ;; Who *did* you *look* at on the subway? ;; I looked at a singer./I looked at a cute dog./I looked at my phone. ;; You rode the subway last time. *Did* you *get* a seat today? ;; Yes, I got a seat today. ;; because it was full
++I say one nice thing to a stranger every day. ;; What nice thing *did* you *say* today? ;; I said I like your bag./I said thank you./I said good morning. ;; You said something nice last time. *Did* they *smile*? ;; Yes, they smiled. ;; and they smiled
++I saw the sunrise from a roof. ;; What *did* you *see* from up high? ;; I saw the bridge./I saw the whole city./I saw small cars. ;; You saw {something} from up high. *Did* you *go* up again? ;; Yes, I went up again. ;; and it was amazing
++I've lived here ten years. I still get lost. ;; Where *do* you *feel* at home? ;; I feel at home in a cafe./I feel at home in a park./I feel at home here. ;; You told me where you feel at home. *Did* you *go* there today? ;; Yes, I went there today. ;; because it is quiet
++Rule of this block. Don't stop on the sidewalk. Just move. ;; Where *do* you *stop* to look at your map? ;; I stop by a wall./I stop in a shop./I stop in a park. ;; I told you the sidewalk rule. *Did* you *stop* today? ;; No, I didn't stop today. ;; so I am not in the way
++@f03|Hey, you're back! I'm so happy!|Aloha again! Your chair missed you!|So cool!|Aw, I love that!|Yay! Sounds fun!
++There's still sand in my shoes! ;; What *did* you *eat* near the beach today? ;; I ate shave ice./I ate fish./I ate a sandwich. ;; Last time you ate {something yummy}. *Did* you *go* back to that place? ;; Yes, I went back. ;; but I want more
++I saw a turtle this morning. It said hi to me! ;; What *did* you *see* in the water? ;; I saw a turtle./I saw a blue fish./I saw big waves. ;; You saw {something cool} in the water. *Did* you *see* it again? ;; Yes, I saw it again. ;; and it was slow
++I drink pineapple juice like water! ;; What *did* you *drink* today? ;; I drank juice./I drank iced coffee./I drank cold water. ;; You drank {something cold} last time. *Did* you *drink* it again? ;; Yes, I drank it again. ;; because it was hot
++A lady gave me these flowers! ;; What *did* you *get* from someone here? ;; I got flowers./I got a smile./I got a map. ;; You got {something} last time! Who *did* you *give* a smile to today? ;; I gave a smile to a driver. ;; so I was happy
++I wear flip-flops all year! ;; What *do* you *wear* at the beach? ;; I wear a hat./I wear a T-shirt./I wear sunglasses. ;; You wear {something cool} at the beach! *Did* you *wear* it today? ;; Yes, I wore it today. ;; because the sun is strong
++There was a rainbow over the school! ;; Where *did* you *see* a rainbow? ;; I saw it over the sea./I saw it from my hotel./I saw it in a photo. ;; We talked about the rainbow! *Did* you *see* one? ;; Yes, I saw one. ;; and it was pretty
++I sing in my car. Very, very loud! ;; Where *did* you *go* yesterday? ;; I went to the beach./I went to a market./I went to the mountain. ;; Last time you went to {a nice place}. *Did* you *go* again? ;; Yes, I went again. ;; and it was beautiful
++Okay, beach rule! Red flag means no swimming today. ;; What *do* you *want* to do on the sand? ;; I want to sleep./I want to walk./I want to eat ice cream. ;; Red flag last time, remember? What *did* you *do* on the sand? ;; I walked on the sand. ;; because I am sleepy
++@m03|Hey, you made it back. Nice.|Aloha, my friend. Grab the good chair.|Right on.|That's the good stuff.|Man, I love that.
++The waves were small and lazy today, like me. ;; How long *did* you *swim* today? ;; I swam for an hour./I swam a little./I swam all day. ;; You were in the sea last time. *Did* you *swim* again? ;; Yes, I swam again. ;; and it was warm
++I grabbed poke on my way in. ;; What *did* you *grab* for lunch? ;; I grabbed a sandwich./I grabbed poke./I grabbed a rice ball. ;; You grabbed {lunch} last time. *Was* it good today, too? ;; Yes, it was good today, too. ;; and I ate outside
++I watched the sun go down and said nothing. ;; Where *did* you *watch* the sunset? ;; I watched it on the beach./I watched it from my room./I watched it from a hill. ;; You watched the sunset last time. *Did* you *watch* it again? ;; Yes, I watched it again. ;; so I was quiet
++My board has a name. She's Lucy. ;; What *do* you *give* a name to? ;; I give a name to my car./I give a name to my bag./I give a name to plants. ;; Lucy says hi! *Did* you *name* anything new? ;; Yes, I named my bag. ;; because I love it
++I nap under a big tree at two. ;; Where *do* you *relax*? ;; I relax at home./I relax on the beach./I relax in the bath. ;; You told me where you relax. *Did* you *relax* today? ;; Yes, I relaxed today. ;; because it is quiet
++A kid asked me if I live in the ocean. ;; What *did* a stranger *ask* you? ;; A lady asked me the time./A man asked me my name./A kid asked me the way. ;; Someone asked you a question last time. What *did* you *ask* today? ;; I asked my name in Hawaiian. ;; but I was slow
++I drive with the windows down. ;; What *did* you *feel* outside today? ;; I felt the wind./I felt the sun./I felt happy. ;; You felt {something} last time. *Did* you *feel* it again? ;; Yes, I felt it again. ;; and it was nice
++One thing, my friend. We keep off the coral. It's alive. ;; What *did* you *step* on at the beach? ;; I stepped on sand./I stepped on a rock./I stepped on a shell. ;; I told you about the coral. *Did* you *stay* off it? ;; Yes, I stayed off it. ;; but I was careful
++@f10|Hey! Come in, come in, come in!|You're back! Awesome!|Ripper!|Good one!|Oh, awesome!
++I took the ferry to work. Best ride ever! ;; What *did* you *see* from the ferry? ;; I saw the bridge./I saw white boats./I saw the city. ;; You saw {something} from the ferry! *Did* you *take* the ferry again? ;; Yes, I took it again. ;; and it was sunny
++A bird stole my chips! My chips! ;; What *did* a bird *take* from you? ;; A bird took my bread./A bird took nothing./A bird took my chips. ;; That cheeky bird! *Did* it *come* back? ;; Yes, it came back. ;; so I was hungry
++We had a barbecue on the beach! ;; What *do* you *cook* outside? ;; I cook fish./I cook meat./I cook vegetables. ;; You told me about cooking outside! *Did* you *eat* outside this week? ;; Yes, I ate outside this week. ;; and I eat a lot
++I swam and skipped breakfast. Brrr! ;; What *did* you *skip* today? ;; I skipped breakfast./I skipped my coffee./I skipped nothing. ;; You skipped something last time! *Did* you *eat* breakfast today? ;; Yes, I ate breakfast today. ;; but I felt great
++I met a wombat. It's a small, fat bear, sort of! ;; What animal *did* you *meet* here? ;; I met a koala./I met a kangaroo./I met a dog. ;; You met {an animal} last time! *Did* you *meet* another one? ;; Yes, I met another one. ;; but it was sleeping
++It's December and it's summer here! ;; Where *do* you *go* in summer? ;; I go to the beach./I go to the mountains./I go to a festival. ;; We talked about summer! *Did* you *go* to the beach? ;; Yes, I went to the beach. ;; because it is hot
++I laugh so loud that the shop next door laughs, too! ;; Who *do* you *laugh* with? ;; I laugh with my friend./I laugh with my family./I laugh alone. ;; I can still hear you! *Did* you *laugh* today? ;; Yes, I laughed today. ;; and we laugh a lot
++Beach rule! We swim between the two flags. Always! ;; Where *did* you *swim*? ;; I swam between the flags./I swam near the beach./I didn't swim. ;; Red and yellow flags, remember? *Did* you *find* them? ;; Yes, I found them. ;; so I was safe
++@m10|G'day! You're back, you legend.|Mate! Pull up a chair.|You beauty!|Too right!|Ha! Classic.
++I had a flat white with a pelican next to me. ;; Where *did* you *drink* your coffee? ;; I drank it by the sea./I drank it here./I drank it in a cafe. ;; You had your coffee {in a nice place}. *Did* you *go* back? ;; Yes, I went back. ;; and it was good
++I walked barefoot to the shop. Normal here! ;; What *do* you *wear* here but not at home? ;; I wear shorts./I wear a big hat./I wear no shoes. ;; You wear {something new} here. *Did* you *wear* it this morning? ;; Yes, I wore it this morning. ;; because it is fun
++My brother tells terrible jokes. The worst! ;; What joke *do* you *know*? ;; I know a cat joke./I know a short joke./I know a bad joke. ;; You know a joke! *Did* you *tell* it to anyone? ;; Yes, I told it to a friend. ;; but it is not funny
++I climbed the big bridge once. My legs shook! ;; What scary thing *did* you *climb*? ;; I climbed a tower./I climbed a big rock./I climbed a tree. ;; You climbed high last time. *Did* you *climb* it again? ;; No, I didn't climb it again. ;; but I was okay
++Sunburn. Again. I never learn. ;; What *did* you *forget* today? ;; I forgot my hat./I forgot my water./I forgot my key. ;; You forgot {something} last time! *Did* you *bring* it today? ;; Yes, I brought it today. ;; so I went back
++We say "arvo" for afternoon, mate. ;; Where *did* you *go* this arvo? ;; I went to the beach./I went to a cafe./I went to my room. ;; Arvo, remember? *Did* you *sleep* this arvo? ;; Yes, I slept this arvo. ;; and I felt good
++I grew one tomato this year. One! ;; What *do* you *grow* at home? ;; I grow flowers./I grow herbs./I grow nothing. ;; You grow {something} at home! *Is* it okay without you? ;; Yes, it's okay. ;; because it is easy
++Listen up, mate. If you see a jellyfish, we get out of the water. ;; What *did* you *see* on the beach? ;; I saw a jellyfish./I saw a shell./I saw a big dog. ;; I told you about jellyfish. *Did* you *see* any? ;; No, I didn't see any. ;; so I got out
++@f04|Well, look who's back! Come here!|Howdy again! I saved you a snack!|Well, I never!|Oh, honey, yes!|That's what I like to hear!
++I had three breakfasts at the food hall! ;; What *did* you *eat* at the food hall? ;; I ate noodles./I ate chicken rice./I ate toast. ;; You ate {something good} at the food hall! *Did* you *stand* in line again? ;; Yes, I stood in line again. ;; and it was spicy
++It rained so hard my hat swam away! ;; Where *did* you *wait* for the rain to stop? ;; I waited in a shop./I waited under a tree./I waited at the station. ;; That big rain, remember? *Did* you *bring* an umbrella today? ;; Yes, I brought an umbrella. ;; but I got wet
++Everything's big in Texas. Here everything's clean! ;; What *surprised* you here? ;; The trees surprised me./The food surprised me./The airport surprised me. ;; Something surprised you last time! What *surprised* you today? ;; The garden surprised me today. ;; because it was big
++I talk to every taxi driver! ;; What *did* you *ask* a driver? ;; I asked about food./I asked the time./I asked his name. ;; You talked with a driver last time! What *did* he *say*? ;; He said yes. ;; and he laughed
++I like my coffee iced, with sweet milk! ;; How *do* you *like* your coffee? ;; I like it black./I like it cold./I like it sweet. ;; You like your coffee {your way}! *Did* you *have* one today? ;; Yes, I had one today. ;; because it is hot here
++I got lost in a mall for two hours! ;; What *did* you *look* for in a shop? ;; I looked for shoes./I looked for a gift./I looked for water. ;; You looked for {something} last time! *Did* you *find* it? ;; Yes, I found it. ;; but I didn't find it
++Trees grow on the buildings here. On the buildings! ;; What green place *did* you *visit*? ;; I visited a garden./I visited a park./I visited the zoo. ;; You visited {a green place}! *Did* you *visit* it at night? ;; Yes, I visited it at night. ;; and it was beautiful
++Listen up, hon. A little pack of tissue on a table means that seat is taken! ;; What *did* you *put* on your seat? ;; I put my tissue./I put my bag./I put nothing. ;; The tissue rule! *Did* you *see* it again? ;; Yes, I saw it again. ;; because I want to sit
++@m04|Good to see you again, friend.|You came back. That means a lot.|That's a good answer.|I respect that.|Well done, partner.
++I carried rice for an old lady this morning. ;; Who *did* you *help* on this trip? ;; I helped a tourist./I helped my friend./I helped a child. ;; You helped {someone} last time. *Did* someone *help* you today? ;; Yes, someone helped me today. ;; and I felt good
++I eat chili like candy. ;; What spicy food *did* you *try*? ;; I tried crab./I tried curry./I tried noodles. ;; You tried {something spicy} last time. *Did* you *try* it again? ;; Yes, I tried it again. ;; but it was too hot
++My daddy taught me to fix fences. ;; Who *taught* you to cook? ;; My mother taught me./My friend taught me./Nobody taught me. ;; You told me about your teacher. What *did* you *learn* this week? ;; I learned a new word. ;; so I can cook
++I ride my bike out by the water at night. ;; Where *do* you *sit* when it cools down? ;; I sit by the water./I sit on a bench./I sit on the steps. ;; You like cool evenings. Where *did* you *sit* last night? ;; I sat by the water last night. ;; because it is nice
++I shook forty hands at work yesterday. ;; What *did* you *work* on last month? ;; I worked on photos./I worked on a video./I worked on my English. ;; You worked hard last month. *Did* you *rest* here? ;; Yes, I rested here. ;; and I finished it
++There's a bird here that wakes me at five. ;; When *do* you *get* up? ;; I get up at six./I get up at eight./I get up late. ;; You told me when you get up. *Did* you *get* up early today? ;; Yes, I got up early today. ;; but I am sleepy
++I promised my sister a gift from here. ;; What *did* you *promise* someone? ;; I promised a gift./I promised a call./I promised a photo. ;; You made a promise last time. *Did* you *keep* it? ;; Yes, I kept it. ;; so I will do it
++Now, one house rule. We put our trays back after we eat. ;; Where *did* you *put* your tray? ;; I put it back./I put it on a shelf./I put it on the table. ;; I told you the tray rule. *Did* you *put* it back today? ;; Yes, I put it back today. ;; because it is a rule
++@f01|There you are, sweetheart. Sit a while.|You came back to me. My, my.|Mm, that's so nice.|Bless your heart.|I could listen all day.
++I had mango and sticky rice on the step. ;; What fruit *did* you *eat* here? ;; I ate mango./I ate a banana./I ate pineapple. ;; You ate {fruit} last time. *Did* you *eat* it again? ;; Yes, I ate it again. ;; and it was so sweet
++The river boats go by so slow. ;; What *did* you *see* on the river? ;; I saw a long boat./I saw a temple./I saw flowers. ;; You saw {something} on the river. *Did* you *ride* a boat? ;; Yes, I rode a boat. ;; and it was slow
++My grandma's porch had two old chairs. ;; Where *did* you *play* as a child? ;; I played in a park./I played by the river./I played at home. ;; You told me about playing as a child. What *did* you *love* then? ;; I loved bikes then. ;; because I was a happy child
++The flowers at the market open at night. ;; What *did* you *smell* tonight? ;; I smelled flowers./I smelled good food./I smelled rain. ;; You smelled {something nice} here. *Did* you *smell* it again? ;; Yes, I smelled it again. ;; so I stopped
++I hum when I cook. Always the same song. ;; What *do* you *drink* when you're tired? ;; I drink tea./I drink hot milk./I drink water. ;; You told me what you drink when you're tired. *Did* you *drink* it last night? ;; Yes, I drank it last night. ;; and I feel better
++I had my hair done, and we all talked for two hours. ;; Who *do* you *talk* to a lot? ;; I talk to my friend./I talk to my family./I talk to my dog. ;; You talk to {someone} a lot. *Did* you *talk* today? ;; Yes, we talked today. ;; because we are close
++There's a little lizard on my wall. We're friends now. ;; What *did* you *find* in your room? ;; I found a lizard./I found a nice chair./I found a small table. ;; You found {something} in your room. *Is* it still there? ;; Yes, it's still there. ;; but I was okay
++Now, honey, shoes off on this floor, please. ;; When *did* you *take* off your shoes? ;; I took them off at the door./I took them off here./I took them off just now. ;; Shoes off, like last time. *Did* you *remember*? ;; Yes, I remembered. ;; so my feet are cool
++@m01|Well, look at that. Welcome back, friend.|Sit on down. Where were we?|Well, now.|That's worth telling.|I hear you, friend.
++I took a boat to work and forgot to get off. ;; What *did* you *ride* in Bangkok? ;; I rode a tuk-tuk./I rode a boat./I rode a train. ;; You rode {something} last time. *Did* you *ride* it again? ;; Yes, I rode it again. ;; and it was fast
++There's a noodle cart right under my window. ;; What *did* you *eat* on the street? ;; I ate noodles./I ate grilled chicken./I ate sweet pancakes. ;; You ate {something} on the street. *Did* you *eat* there again? ;; Yes, I ate there again. ;; but it was hot
++I tell long stories. Stop me anytime. ;; Who *did* you *meet* on your way here? ;; I met a kind man./I met a cat./I met nobody. ;; You met {someone} on your way last time. *Did* you *meet* this time, too? ;; Yes, we met this time, too. ;; and we smiled
++Back home we fish and say nothing. ;; What *do* you *play* with a good friend? ;; I play cards./I play games./I play music. ;; You told me about a good friend. *Did* you *write* to them? ;; Yes, I wrote to them. ;; and we laugh
++I sleep with a fan on all year. ;; What *did* you *dream* about? ;; I dreamed about food./I dreamed about home./I dreamed about nothing. ;; You had a dream last time. *Did* you *dream* again? ;; Yes, I dreamed again. ;; but I forgot it
++An elephant stole my hat once. True story. ;; What *did* you *lose* on a trip? ;; I lost my hat./I lost a ticket./I lost my umbrella. ;; You lost {something} on a trip. *Did* you *lose* anything here? ;; No, I didn't lose anything. ;; but I was fine
++I still have the first map I bought here. ;; What *do* you *remember* from your first day? ;; I remember the heat./I remember the food./I remember a kind man. ;; You remember your first day. What *did* you *love* that day? ;; I loved the food that day. ;; because it was new
++Friend, a word. We smile first here, then we talk. ;; Who *did* you *smile* at today? ;; I smiled at a child./I smiled at a driver./I smiled at you. ;; Smile first, remember? *Did* you *smile* today? ;; Yes, I smiled today. ;; and they smiled back
++@f05|You're home, and you came to see me.|Hello again. Take your time.|I see. Thank you.|That's a beautiful thing to keep.|Yes. I understand.
++The garden is quiet now. You can start. ;; Tell me about a city you want to see again. ;; I want to see Rome again./I want to see Nairobi again./I want to see Honolulu again. ;; You talked about a city last time. Is it still in your heart? ;; Yes, it is still in my heart. ;; because I love it
++I'll just listen for a while. ;; Tell me about a person you met on the road. ;; I met a kind teacher./I met a funny driver./I met a good friend. ;; You told me about someone from the road. Tell me more. ;; We still talk. ;; and we talked a lot
++My tea is ready, and I have time. ;; What was the best taste of your trip? ;; The best taste was mango./The best taste was gelato./The best taste was bread. ;; You told me about a taste. Have you made it at home? ;; Yes, I made it at home. ;; but I can't make it
++There was a moon over the pond last night. ;; What did the sky look like on your trip? ;; It was green in the north./It was so blue./It was full of stars. ;; We talked about the sky. How is it here for you? ;; It is quiet here. ;; and I was quiet
++Nobody else is coming for a while. ;; What is easy for you now? ;; Saying hello is easy now./Asking for help is easy now./Walking alone is easy now. ;; You said something is easy now. What's next? ;; I want to go again. ;; because I tried many times
++I moved here with one bag. ;; What came home in your bag? ;; A hat came home with me./Many photos came home./A small bell came home. ;; You brought things home. Where are they now? ;; They are in my room. ;; and I look at it every day
++I like a sentence with a long pause in it. ;; What do you want to say to yourself on day one? ;; I want to say go./I want to say don't worry./I want to say speak up. ;; You had words for yourself. Did they help? ;; Yes, they helped me. ;; because I was scared
++Before we start. The gate closes at dusk, and it makes a loud sound. ;; Where does your next trip begin? ;; It begins at this station./It begins at the airport./It begins tomorrow. ;; We talked about your next trip. Did you choose a place? ;; Yes, I chose a place. ;; so I will pack
++@m05|Welcome back. Steady as ever, I hope.|Hello again. The kettle's on.|Good. I like that.|Take that with you.|That's a solid thought.
++I raked the leaves and found my old pen. ;; What did you find on your way around the world? ;; I found my voice./I found a good friend./I found many small shops. ;; You found something on your trip. Do you still have it? ;; Yes, I still have it. ;; and I am glad
++I count the stations when I ride the train. ;; Tell me about the longest day of your trip. ;; It was the day in Doha./It was a rainy day./It was the first day. ;; You told me about a long day. How was today? ;; Today was short. ;; but it was good
++I eat lunch on the same bench every day. ;; Where do you go to think? ;; I go to the river./I go to a cafe./I go for a walk. ;; You have a place to think. Were you there this week? ;; Yes, I was there this week. ;; because it is quiet
++I build small boxes from wood. ;; What are you building these days? ;; I am building a game./I am building a new life./I am building a shelf. ;; You were building something. How is it going? ;; It is going well. ;; and it takes time
++I wrote to a friend in Kenya last night. ;; Who do you want to write to? ;; I want to write to my teacher./I want to write to a friend./I want to write to you. ;; You wanted to write to someone. Did you do it? ;; Yes, I did it. ;; so I need a pen
++The convenience store clerk knows my order now. ;; What small thing makes your day good? ;; Hot coffee makes my day good./A good song makes my day good./My dog makes my day good. ;; You told me about a small good thing. Did it happen today? ;; Yes, it happened today. ;; and it is easy
++It took me a year to say one long sentence here. ;; Say one long thing about your trip. I'm listening. ;; I went around the world and I came back./I was scared but I talked to people./I got lost so I met new friends. ;; You said a long thing last time. Say one more. ;; I was tired but I was happy. ;; and I am here now
++One notice. The trains stop around midnight, so I watch the clock. ;; What will you do before the last train? ;; I will eat noodles./I will walk home./I will talk more. ;; You had a plan before the last train. How did it go? ;; It went well. ;; because I have time
++'''
++
++HND = ('f05', 'm05')   # 羽田: 動詞の印を付けない(助けなしの場所)
++def _strip(s): return s.replace('*', '')
++
++def teachers():
++    """{先生: {back:[2], re:[3], q:[{l,q,a,f,fa,j}]}}"""
++    out, cur = {}, None
++    for ln in SRC.strip().splitlines():
++        ln = ln.strip()
++        if not ln: continue
++        if ln[0] == '@':
++            p = ln[1:].split('|'); assert len(p) == 6, ln
++            cur = out[p[0]] = dict(back=p[1:3], re=p[3:6], q=[])
++            continue
++        p = [x.strip() for x in ln.split(';;')]; assert len(p) == 6, ln
++        a = [x.strip() for x in re.split(r'(?<=[.?!])/', p[2])]; assert len(a) == 3, ln
++        cur['q'].append(dict(l=p[0], q=p[1], a=a, f=p[3], fa=p[4], j=p[5]))
++    return out
++
++# ---- 国ごとの助けの量。旅の順に減っていき、羽田で何もなくなる ----
++#  mk=動詞の印(2=色と下線・聞き終わると1回ふくらむ / 1=色と細い下線 / 0.5=黙ってしまった時だけ / 0=なし)
++#  lu=ルルが出るまでの秒(先生がもう一度聞き直したあと)。0=出ない  nod=考えている間の合いの手の割合
++#  cd=教室に下がっているつなぎ言葉のカード  ct=1:先生が1枚を選んで光らせる / 2:プレイヤーが好きな1枚を使う / 0:下がっているだけ
++#  jf=2文目をさそう番(その来店の何番目の答えから)  led=先生が用意した質問の数(そのあとはAIが相手の話に合わせて聞く)  sh=1:単語だけの答えも短い文にして返す
++STEP = [
++    ('nbo', dict(mk=2, lu=4, nod=1.0, cd=['and'], ct=1, jf=3, led=4, sh=1)),
++    ('doh', dict(mk=2, lu=5, nod=1.0, cd=['and', 'but'], ct=1, jf=2, led=4, sh=1)),
++    ('rvn', dict(mk=2, lu=6, nod=1.0, cd=['and', 'but', 'so'], ct=1, jf=2, led=4, sh=1)),
++    ('ath', dict(mk=2, lu=7, nod=.8, cd=['and', 'but', 'so', 'because'], ct=1, jf=2, led=4, sh=1)),
++    ('rom', dict(mk=2, lu=8, nod=.8, cd=['and', 'but', 'so', 'because'], ct=2, jf=2, led=4, sh=1)),
++    ('zur', dict(mk=1, lu=9, nod=.6, cd=['and', 'but', 'so', 'because'], ct=2, jf=1, led=4, sh=0)),
++    ('fra', dict(mk=1, lu=10, nod=.6, cd=['and', 'but', 'so', 'because'], ct=2, jf=1, led=4, sh=0)),
++    ('lon', dict(mk=1, lu=11, nod=.5, cd=['and', 'but', 'so', 'because'], ct=2, jf=1, led=3, sh=0)),
++    ('lis', dict(mk=1, lu=12, nod=.5, cd=['and', 'but', 'so', 'because'], ct=2, jf=1, led=3, sh=0)),
++    ('nyc', dict(mk=1, lu=13, nod=.3, cd=['and', 'but', 'so', 'because'], ct=0, jf=0, led=3, sh=0)),
++    ('hnl', dict(mk=1, lu=13, nod=.4, cd=['and', 'but', 'so', 'because'], ct=0, jf=0, led=3, sh=0)),
++    ('syd', dict(mk=1, lu=13, nod=.3, cd=['and', 'but', 'so', 'because'], ct=0, jf=0, led=2, sh=0)),
++    ('sin', dict(mk=.5, lu=0, nod=.2, cd=[], ct=0, jf=0, led=2, sh=0)),
++    ('bkk', dict(mk=.5, lu=0, nod=.1, cd=[], ct=0, jf=0, led=1, sh=0)),
++    ('hnd', dict(mk=0, lu=0, nod=0, cd=[], ct=0, jf=0, led=1, sh=0)),
++]
++# 動詞の過去形(質問に did があるのに、今の形で答えた時の直しに使う)。質問に出る動詞は全部ここにある(テストが見る)
++PAST = dict(p.split(':') for p in '''eat:ate see:saw drink:drank find:found come:came take:took buy:bought give:gave hear:heard wear:wore need:needed want:wanted
++walk:walked do:did put:put look:looked learn:learned use:used miss:missed smell:smelled go:went bring:brought like:liked stay:stayed remember:remembered listen:listened read:read
++talk:talked fall:fell say:said meet:met sing:sang have:had wake:woke sleep:slept try:tried play:played ride:rode write:wrote laugh:laughed climb:climbed hurt:hurt taste:tasted touch:touched
++think:thought get:got rest:rested tell:told wish:wished choose:chose cook:cooked ask:asked dance:danced call:called order:ordered leave:left swim:swam save:saved plan:planned follow:followed lose:lost
++finish:finished fix:fixed keep:kept run:ran drop:dropped show:showed win:won sit:sat love:loved stand:stood break:broke wait:waited watch:watched make:made carry:carried send:sent drive:drove catch:caught
++feel:felt change:changed stop:stopped smile:smiled grab:grabbed watch:watched name:named relax:relaxed step:stepped forget:forgot grow:grew know:knew help:helped work:worked promise:promised visit:visited
++dream:dreamed be:was bite:bit speak:spoke jump:jumped clean:cleaned sweat:sweated order:ordered swim:swam surf:surfed enjoy:enjoyed hug:hugged skip:skipped float:floated arrive:arrived start:started open:opened close:closed cut:cut'''.split())
++# 覚えてよい言葉(食べ物・飲み物・景色・生き物・身の回りの物・町の場所)。ここに無い言葉は端末に残さない
++KEEP = sorted(set('''giraffe bird lion elephant zebra tea coffee milk juice water bread fruit eggs egg rice noodles soup cake chocolate dates cheese honey olives fish salmon cod crab curry pizza pasta burger
++sandwich salad bagel pretzel scone tart cookie pancakes pancake ice cream gelato lemon strawberry mango banana pineapple apple orange grapes chips chicken toast poke malasada malasadas shave tomato potato vegetables meat
++steak beef pork shrimp sushi ramen tofu butter jam sugar salt donut donuts croissant waffle waffles yogurt cereal spices flowers flower roses sunflowers rose
++park city shop market beach sea ocean lake river mountain mountains hill bridge tower museum garden zoo square station hotel cafe restaurant street road harbour harbor island desert forest castle library bookstore
++bag hat cap coat jacket sweater scarf shoes boots sunglasses shirt jeans umbrella shorts snowman snowball shoe book magazine postcard postcards ring map pen ticket photo photos camera phone bike car bus train tram boat ferry taxi tuk-tuk sled horse camel
++falcon reindeer cat dog koala kangaroo wombat turtle whale dolphin fox lizard duck ducks penguin music song songs drums guitar piano radio stars star moon sky sun rain snow rainbow sunset waves wave boats lights sand shell
++tree trees stone stones wall window chair table basket cup bell movie film show musical comedy concert game soccer tennis baseball blue red white black yellow green pink purple orange hot dog'''.split()))
++# 合いの手(考えている間)。話し方が近い先生でまとめる
++NOD = dict(us=['Mm-hm!', 'Oh, yeah?', 'Okay!', 'Uh-huh!', 'Oh!'], uk=['Oh, really?', 'Right!', 'I see!', 'Go on!', 'Ah!'], au=['Oh, yeah?', 'Nice!', 'Go on!', 'Yeah?', 'Oh!'], ie=['Go on!', 'Is that so?', 'Ah!', 'Did you now?', 'Oh!'], soft=['Mm.', 'I see.', 'Oh.', 'Ah, yes.', 'Go on.'])
++NODG = dict(f11='soft', m11='us', f06='uk', m06='uk', f08='ie', m08='ie', f09='soft', m09='soft', f14='us', m14='us', f13='soft', m13='soft', f12='us', m12='us', f07='uk', m07='uk', f15='soft', m15='au', f02='us', m02='us', f03='us', m03='us', f10='au', m10='au', f04='us', m04='us', f01='soft', m01='us', f05='soft', m05='soft')
++
++def payload():
++    return dict(t=teachers(), s=dict(STEP), past=PAST, keep=KEEP, nod=NOD, nodg=NODG)
++
++if __name__ == '__main__':
++    T = teachers(); n = sum(len(v['q']) for v in T.values()); print(len(T), n, len(json.dumps(payload(), separators=(',', ':'))))
++    qs = [_strip(q['q']).lower() for v in T.values() for q in v['q']]
++    import collections
++    print([k for k, c in collections.Counter(qs).items() if c > 1])
++    miss = set()
++    for tid, v in T.items():
++        assert len(v['q']) == 8, (tid, len(v['q']))
++        for q in v['q']:
++            for s in (q['q'], q['f']):
++                for w in re.findall(r'\*([^*]+)\*', s):
++                    w = w.lower()
++                    if w not in PAST and w not in PAST.values() and w not in ('did', 'do', 'does', 'can', 'is', 'were', 'was', 'surprised', 'taught', 'happened'): miss.add(w)
++            if tid not in HND: assert '*' in q['q'] and '*' in q['f'], q
++    print('表に無い動詞', miss)
+diff --git a/tour-src/tests/test_talk1228.py b/tour-src/tests/test_talk1228.py
+new file mode 100644
+index 0000000..c2e68e3
+--- /dev/null
++++ b/tour-src/tests/test_talk1228.py
+@@ -0,0 +1,100 @@
++# -*- coding: utf-8 -*-
++"""フリートークの段階と再訪(talk1228.js / talkq1228_data.py)の恒常テスト(ブラウザ不要)。使い方: python3 tour-src/tests/test_talk1228.py [--table]
++ 1. データ: 先生30人×8つ、ほかの先生と同じ質問がない、見本が質問の動詞を借りている、禁止の言葉がない
++ 2. 再訪: 30人×16回。前回と同じ始まりがない・1回の来店の中で同じ質問が出ない・8つ全部が出る・続きの質問が出る
++ 3. 直し: 今の形で答えたら過去形にする・相手の受け(you …)・つなぎ言葉・合わない時は直さない
++ 4. 覚える物: 表にある物の言葉だけ。体・お金・人の名前・数字は端末に残らない"""
++import os, sys, re, json, subprocess, collections
++HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.dirname(HERE); sys.path.insert(0, SRC)
++import talkq1228_data as Q, teacher_data as TD
++n = [0]; bad = []
++def ok(c, m, info=''):
++    n[0] += 1
++    if not c: bad.append(m); print('NG', m, str(info)[:300])
++T = Q.teachers(); P = Q.payload()
++ok(len(T) == 30 and set(T) == set(TD.TBY), 'D1 先生30人')
++allq = collections.Counter(); allf = collections.Counter()
++FORB = re.compile(r'\b(lesson|review|test|study|grammar|score|practice|god|pray|wine|beer|money|price|salary|sick|hospital|doctor|weight|age|AI)\b')
++AUX = {'did', 'do', 'does', 'can'}
++for t, v in T.items():
++    ok(len(v['q']) == 8, 'D2 %s: 質問8つ' % t, len(v['q']))
++    for i, q in enumerate(v['q']):
++        allq[Q._strip(q['q']).lower()] += 1; allf[Q._strip(q['f']).lower()] += 1
++        txt = ' '.join([q['l'], q['q'], q['f'], q['fa'], q['j']] + q['a'])
++        ok(not FORB.search(Q._strip(txt)), 'D3 %s-%d: 聞かない話題・勉強の言葉がない' % (t, i), txt)
++        ok(not re.search(r'[^\x20-\x7e]', txt), 'D4 %s-%d: 英語だけ' % (t, i), txt)
++        ok(q['j'].split(' ')[0] in ('and', 'but', 'so', 'because'), 'D5 %s-%d: 2文目はつなぎ言葉で始まる' % (t, i), q['j'])
++        if t in Q.HND: continue
++        ms = [w.lower() for w in re.findall(r'\*([^*]+)\*', q['q'])]; mv = [w for w in ms if w in Q.PAST and not (w == 'do' and len(ms) > 1 and ms[0] == 'do' and ms.count('do') == 1)]
++        ok(bool(ms), 'D6 %s-%d: 質問の動詞に印がある' % (t, i), q['q'])
++        forms = set(mv) | set(Q.PAST[w] for w in mv) | set(w for w in ms if w not in AUX) | set(w + 's' for w in mv) | ({'were'} if 'was' in ms else set())
++        hit = sum(1 for a in q['a'] if set(re.sub(r"[^a-z' ]", '', a.lower()).split()) & forms)
++        ok(hit == 3, 'D7 %s-%d: 見本3つとも、質問の動詞を借りている' % (t, i), (q['q'], q['a']))
++ok(max(allq.values()) == 1, 'D8 同じ質問が2人の先生に無い(240)', [k for k, c in allq.items() if c > 1])
++ok(max(allf.values()) == 1, 'D9 同じ続きの質問が無い(240)', [k for k, c in allf.items() if c > 1])
++gen = [re.sub(r'[^a-z ]', '', x.lower()).strip() for x in ("What did you do today?", "How is your trip going?", "What did you see today?", "What is the best thing about this city?", "What did you eat today?")]
++ok(not any(re.sub(r'[^a-z ]', '', k).strip() in gen for k in allq), 'D10 今の本編の汎用の5つを使い回していない')
++back = [b for v in T.values() for b in v['back']]; ok(len(set(back)) == 60, 'D11 おかえりの一言60個がぜんぶ違う', len(set(back)))
++JS = r'''
++var store={};global.window=global;global.localStorage={getItem:function(k){return k in store?store[k]:null},setItem:function(k,v){store[k]=String(v)},removeItem:function(k){delete store[k]}};
++var fs=require('fs');eval(fs.readFileSync(process.argv[2],'utf8').replace('/*TALK1228DATA*/null',fs.readFileSync(0,'utf8')).replace('var TALK1228=','global.TALK1228='));
++var K=TALK1228,D=K._D(),CT=JSON.parse(process.argv[3]),out={rv:{},u:{}};
++Object.keys(CT).forEach(function(c){CT[c].forEach(function(t){
++ K.clear();var S={vid:c+'_sch_'+t},rows=[];
++ for(var v=0;v<16;v++){var w=K.welcome(S),ts=K.begin(S),a=[],q=K.next(ts,1);while(q){a.push([ts.cur.i,ts.cur.back?1:0,K.plain(q)]);K.keep(ts,ts.cur.a[0]);q=K.next(ts)}rows.push({w:w,a:a})}
++ out.rv[t]={rows:rows,store:store[K.key]}})});
++function ts(t,i){var c=Object.keys(CT).filter(function(x){return CT[x].indexOf(t)>=0})[0];var x=K.begin({vid:c+'_sch_'+t});x.cur=Object.assign({i:i},D.t[t].q[i]);return x}
++out.fix=[['f03',0,'I eat pancakes',''],['f03',0,'i ate pancakes',''],['f03',0,'I eat pancakes','I ate some pancakes'],['f03',0,'pancakes',''],['f03',4,'I wear a hat',''],['f03',6,'I go to the beach',''],['f03',1,'yes I see a turtle and it is slow',''],['f03',0,"I didn't eat",''],['f03',0,'I want to eat fish','']].map(function(x){return K.fix(ts(x[0],x[1]),x[2],x[3])});
++out.echo=['I ate pancakes.','I was at the beach with my friend.',"I'm happy.",'My sister made a bag.','Fish.','We went home.'].map(function(x){return K.echo({e:0,ts:1,T:D.t.f03},x)});
++out.diff=K.diff('I eat pancakes','I ate pancakes.');
++out.thing=[['f03',0,'I ate pancakes.'],['f03',0,'I ate big pancakes with my wife Hanako.'],['f03',0,'I ate my medicine.'],['f03',0,'I ate at the hospital.'],['f03',6,'I went to the beach yesterday.'],['f03',6,'I went to see my doctor.'],['f03',3,'I got a divorce.'],['m09',1,'I ate fish.'],['f14',0,'I met Taro Yamada.'],['f11',4,'I bought 3 houses for 900 dollars.'],['f03',6,'I went to the bank and I had no money.'],['m10',0,'I drank it by the sea.']].map(function(x){return K.thing(D.t[x[0]].q[x[1]],x[2])});
++out.join=[['I ate fish','but','I want more'],['I ate fish','because','cause I was hungry'],['I ate fish','and','I ate fish and it was good'],['I saw a cat','so','so i am happy']].map(function(x){return K.joinUp({a:x[0],w:x[1]},x[2])});
++out.lost=["I don't know",'what','pancakes','sorry','help me'].map(K.lost);
++out.mark=K.mark({cfg:{mk:1}},'Nice! Did you swim there? I like it.');out.mark0=K.mark({cfg:{mk:0}},'Did you swim there?');
++var L=ts('f03',0);L.n=1;L.list=[1,2,3].map(function(i){return Object.assign({i:i},D.t.f03.q[i])});out.lead=K.lead(L,'Pancakes by the sea! Did you like it? I love syrup.');
++out.neg=['I ate nothing.','I am tired.',"I didn't eat.",'I ate a big cake at my friend house.'].map(function(x){K.clear();var y=ts('f03',0);K.keep(y,x);return K.rec('f03').m.length});
++console.log(JSON.stringify(out));
++'''
++r = subprocess.run(['node', '-e', JS, 'x', os.path.join(SRC, 'talk1228.js'), json.dumps({c: list(v) for c, v in TD.CITY_TEACHERS.items()})], input=json.dumps(P), capture_output=True, text=True)
++if r.returncode:
++    # node -e では argv の位置がずれる: 1つ少ない
++    raise SystemExit(r.stderr[:2000])
++O = json.loads(r.stdout); TAB = {}
++for c, ts_ in TD.CITY_TEACHERS.items():
++    led = P['s'][c]['led']
++    for t in ts_:
++        rows = O['rv'][t]['rows']; ops = [x['a'][0] for x in rows]
++        ok(rows[0]['w'] == '' and all(x['w'] for x in rows[1:]), 'R1 %s: 2回目からは「おかえり」' % t)
++        ok(all(a[2] != b[2] for a, b in zip(ops, ops[1:])), 'R2 %s: 16回来て、前回と同じ始まりが1回もない' % t, ops)
++        ok(all(len(set((q[0], q[1]) for q in x['a'])) == len(x['a']) for x in rows), 'R3 %s: 1回の来店で同じ質問が出ない' % t)
++        ok(set(q[0] for x in rows for q in x['a'] if not q[1]) == set(range(8)), 'R4 %s: 8つ全部が出る' % t)
++        ok(ops[1][1] == 1, 'R5 %s: 2回目は前の話の続きから' % t, ops[1])
++        sq = [tuple((q[0], q[1]) for q in x['a']) for x in rows]; ok(len(set(sq)) >= (12 if led > 1 else 6), 'R6 %s: 組み合わせが毎回ちがう(%d/16)' % (t, len(set(sq))))
++        seen, first = set(), None
++        for k, x in enumerate(rows):
++            for q in x['a']:
++                if not q[1]: seen.add(q[0])
++            if len(seen) == 8 and first is None: first = k + 1
++        fb = len(set(q[0] for x in rows for q in x['a'] if q[1]))
++        rep2 = set(q[0] for q in rows[0]['a'] if not q[1]) & set(q[0] for q in rows[1]['a'] if not q[1])
++        ok(not rep2 or led * 2 > 8, 'R7 %s: 2回目に、1回目の質問が1つも出ない' % t, rep2)
++        TAB[t] = dict(led=led, all8=first, back=fb, openers=len(set(o[2] for o in ops)))
++F = O['fix']; ok(F == ['I ate pancakes.', '', 'I ate some pancakes.', '', '', 'I went to the beach.', 'Yes I saw a turtle and it is slow.', '', ''], 'F1 直し', F)
++E = O['echo']; ok(E[0] == 'Oh, you ate pancakes!' and E[1].endswith('you were at the beach with your friend!') and "you're happy!" in E[2] and 'your sister made a bag!' in E[3] and E[5].endswith('you went home!'), 'F2 受け', E)
++ok(O['diff'] == 'I *ate* pancakes.', 'F3 直った所の印', O['diff'])
++ok(O['join'] == ['I ate fish, but I want more.', 'I ate fish because I was hungry.', 'I ate fish and it was good.', 'I saw a cat, so I am happy.'], 'F4 2文目', O['join'])
++ok(O['lost'] == [True, True, False, True, True], 'F5 困った言葉', O['lost'])
++ok(O['mark'] == 'Nice! *Did* you *swim* there? I like it.' and O['mark0'] == 'Did you swim there?', 'F6 AIの質問の印', O['mark'])
++ok(O['lead'].startswith('Pancakes by the sea!') and O['lead'].count('?') == 1, 'F7 AIの質問を外して先生の質問へ', O['lead'])
++G = O['thing']; ok(G == ['pancakes', 'big pancakes', '', '', 'the beach', '', '', 'fish', '', '', '', 'by the sea'] or G[:11] == ['pancakes', 'big pancakes', '', '', 'the beach', '', '', 'fish', '', '', ''], 'K1 覚える物(体・お金・名前・病院は残らない)', G)
++ok(O['neg'] == [0, 0, 0, 1], 'K4 「何も食べていない」「質問と別の話」は、次に「前に話した」と言わない', O['neg'])
++for t in O['rv']:
++    m = json.loads(O['rv'][t]['store'])['t'][t]; ok(len(m['m']) <= 3 and set(m) <= {'n', 'u', 'm', 'o', 'b'} and all(set(x) <= {'q', 'x', 'd'} for x in m['m']), 'K2 %s: 端末に残る形' % t, m)
++ks = [w for w in P['keep'] if w in ('doctor', 'hospital', 'medicine', 'money', 'bank', 'wine', 'beer', 'church', 'god', 'wife', 'husband', 'king')]; ok(ks == [], 'K3 表に、残さない言葉がない', ks)
++S = [P['s'][c] for c, _ in Q.STEP]
++ok(all(a['mk'] >= b['mk'] for a, b in zip(S, S[1:])) and all(a['led'] >= b['led'] for a, b in zip(S, S[1:])) and all(a['sh'] >= b['sh'] for a, b in zip(S, S[1:])), 'S1 助けは旅の順に減るだけ(増えない)')
++ok(S[-1] == dict(mk=0, lu=0, nod=0, cd=[], ct=0, jf=0, led=1, sh=0), 'S2 羽田は助けなし')
++if '--table' in sys.argv:
++    print(json.dumps(TAB))
++print('talk1228: %d 件中 %d 件 OK' % (n[0], n[0] - len(bad)))
++sys.exit(1 if bad else 0)
+diff --git a/tour-src/voice.js b/tour-src/voice.js
+index b494945..5b514c2 100644
+--- a/tour-src/voice.js
++++ b/tour-src/voice.js
+@@ -27,7 +27,7 @@ function voiceOldAnswer(){var c=vLoad().consent;return !!c&&(c.ver||1)<CONSENT_V
+ function voiceNeedConsent(){return voiceRelayOn()&&voiceConsent()===null}      /* 中継がなければ、送る先がないので聞かない */
+ function voiceAzureOn(){return voiceRelayOn()&&voiceConsent()===true}
+ function voiceSetConsent(b){var v=vLoad();v.consent={az:!!b,at:Date.now(),ver:CONSENT_VER};vSave(v)}
+-function voiceClear(){var v=vLoad();v.trips=[];v.next=null;vSave(v);if(typeof DREC!=='undefined')DREC.clearAll()}   /* タスク116: 端末に残した宣言の声も消える */              /* 同意の選びは残す(切り替えは別) */
++function voiceClear(){var v=vLoad();v.trips=[];v.next=null;vSave(v);if(typeof DREC!=='undefined')DREC.clearAll();if(typeof TALK1228!=='undefined')TALK1228.clear()}   /* タスク116: 端末に残した宣言の声も消える */              /* 同意の選びは残す(切り替えは別) */
+ function voiceSetNext(o){var v=vLoad();v.next=o;vSave(v)}
+ function voiceTripCur(){var v=vLoad();return v.trips.length?v.trips[v.trips.length-1]:null}
+ /* kind: 'decl'=旅の始め / 'decl_end'=旅の終わり。2周目の始めは、前の旅に終わりがあれば新しい旅として測り直す */
