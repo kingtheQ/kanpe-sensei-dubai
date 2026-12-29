@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>こえで よぶ 試作</title>
+<meta name="claude:search" content="英会話ゲームの改良版に向けた試作。浜辺の1画面で、cap と cup のように1つの音で意味が変わる2つの物を、声でよぶ遊び。ほしい物は絵のふきだしで分かり、よんだ音の物が飛んでくる。声の母音をスマホの中だけで見て、口の絵が同じ形に動く。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/*CSS*/
+</style></head><body>
+<main id="app"><div id="stage"><div id="world"></div><button id="exit" type="button" aria-label="はじめの画面へ">◀</button></div>
+<div id="msg" class="win"><span id="who" class="who"></span><p id="msgText"></p></div>
+<div id="card"><canvas id="mouth" width="104" height="72" role="img" aria-label="口の形"></canvas><img id="tag" alt="" hidden><div id="mic" role="img" aria-label="マイク" hidden><img id="micimg" alt=""></div></div></main>
+<section id="top"><div class="hero"><img id="hbg" alt=""><img class="h" id="h1" alt="" style="left:20%;top:34%;height:72px"><img class="h" id="h2" alt="" style="left:58%;top:34%;height:72px"><img class="h" id="h3" alt="" style="left:26%;bottom:8px;height:96px"><img class="h" id="h4" alt="" style="left:46%;bottom:8px;height:108px"><h1>Cap? Cup?</h1></div>
+<p class="how">ほしい物を、こえで よんでね。<br>なきごえを まねすると、飛んでくるよ。</p>
+<div class="dqbox"><button type="button" class="dq sel" id="go"><span class="cur">▶</span><span>こえで よぶ</span></button><button type="button" class="dq" id="gotap"><span class="cur">▶</span><span>さわって よぶ</span></button></div>
+<p id="micmsg" role="status" hidden></p>
+<p class="note">声は このスマホの中だけで見ます。送らず、録音もしません。物と人の声は、仮の合成音声です。</p></section>
+<script>
+const IMG=__IMG__,VOICE=__VOICE__,LINES=__LINES__,VT=__TIMES__,NET=__NET__;
+</script>
+<script>
+__EAR__
+</script>
+<script>
+__PLAY__
+</script></body></html>

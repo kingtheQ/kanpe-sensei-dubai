@@ -1,0 +1,9 @@
+{
+"cap":["a","Cap!"],"cup":["a","Cup!"],"bag":["b","Bag!"],"bug":["b","Bug!"],"hat":["a","Hat!"],"hut":["a","Hut!"],
+"cap_q":["uncle","Too hot!"],"cap_y":["uncle","A cap! Thank you!"],"cap_b":["uncle","A big cap! Haha!"],"cap_n":["uncle","A cup?"],
+"cup_q":["uncle","Oh no! My tea!"],"cup_y":["uncle","A cup! Thank you!"],"cup_b":["uncle","A big cup! Haha!"],"cup_n":["uncle","A cap?"],
+"bag_q":["girl","Too many!"],"bag_y":["girl","A bag! Thank you!"],"bag_b":["girl","A big bag! Wow!"],"bag_n":["girl","A bug!"],
+"bug_q":["frog","Play with me!"],"bug_y":["frog","A bug! Let's play!"],"bug_b":["frog","A big bug! Wow!"],"bug_n":["frog","A bag?"],
+"hat_q":["magic","Look! Magic!"],"hat_y":["magic","A hat! Ta-da!"],"hat_b":["magic","A big hat! Ta-da!"],"hat_n":["magic","A hut?"],
+"hut_q":["mom","Rain! Rain!"],"hut_y":["mom","A hut! Thank you!"],"hut_b":["mom","A big hut! Wow!"],"hut_n":["mom","A hat?"]
+}
