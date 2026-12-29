@@ -23,7 +23,7 @@ B = [
  dict(k='stay', first=3, c=[("I'm staying", 'staying saying'), ('at a hotel', 'hotel hotels'), ('near the beach', 'beach beaches'), ('with my family', 'family families'), ('for three days', 'days day')]),
 ]
 # 高さの目じるし: (log10(m), 名前, 絵)
-MARK = [(2.5, 'とり', 'bird'), (3.3, 'くも', 'sky'), (4.0, 'ひこうき', 'plane'), (5.0, 'ながれぼし', 'comet'), (5.6, '人工衛星', 'sat'), (7.1, '地球', 'world'), (8.58, '月', 'moon'), (12.15, '土星', 'space'), (18.0, '銀河', 'galaxy')]
+MARK = [(2.5, 'とり', 'bird'), (3.3, 'くも', 'sky'), (4.0, 'ひこうき', 'plane'), (5.0, 'ながれぼし', 'comet'), (5.6, '人工衛星', 'sat'), (7.1, 'まるい地球', 'world'), (8.58, '月', 'moon'), (12.15, '土星', 'space'), (18.0, '銀河', 'galaxy')]
 # C: 場面の大きさごとに、先に落ちている物。(塊, 辞書のキー)
 C = [
  dict(bg='pty-hotel-room.png', need=4, it=[('in my pocket', 'pocket'), ('in the box', 'box'), ('in my bag', 'bag'), ('in the mirror', 'mirror')]),

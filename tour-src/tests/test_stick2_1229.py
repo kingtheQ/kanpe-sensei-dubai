@@ -90,7 +90,7 @@ class P:
         s.g.mouse.up(); s.run(40)
     def over(s):
         return s.g.evaluate("""()=>{var o=[],b=document.querySelector('.k2p').getBoundingClientRect(),w=document.documentElement.clientWidth,h=innerHeight;[].forEach.call(document.querySelectorAll('.k2c'),function(e){var r=e.getBoundingClientRect();if(r.left<b.left||r.right>b.right||r.top<b.top||r.bottom>b.bottom+1)o.push('はみ出し '+e.textContent)});
-         [].forEach.call(document.querySelectorAll('.k2p,.btn.help,.stage,.k2w:not([hidden])'),function(e){var r=e.getBoundingClientRect();if(r.width&&(r.left<-17||r.right>w+17||r.bottom>h+1))o.push('画面の外 '+e.className)});var st=document.querySelector('.stage').getBoundingClientRect();if(st.height<h*.42)o.push('場面がせまい '+(st.height|0));if(document.documentElement.scrollWidth>w)o.push('横ゆれ');return o}""")
+         [].forEach.call(document.querySelectorAll('.k2p,.btn.help,.stage,.k2w:not([hidden])'),function(e){var r=e.getBoundingClientRect();if(r.width&&(r.left<-17||r.right>w+17||r.bottom>h+1))o.push('画面の外 '+e.className)});var st=document.querySelector('.stage').getBoundingClientRect();if(st.height<h*.42)o.push('場面がせまい '+(st.height|0));var m=document.querySelector('.k2w:not([hidden]) p');if(m&&(m.scrollWidth>m.clientWidth+1||m.offsetHeight>44))o.push('黒い窓が1行に入らない '+m.textContent);if(document.documentElement.scrollWidth>w)o.push('横ゆれ');return o}""")
     def close(s):
         played.extend(outside[s.base:]); e = s.st()['errs']; chk('画面のエラーが0', not e, e); s.ctx.close()
 
@@ -157,7 +157,7 @@ with sync_playwright() as pw:
         chk('a: 残るのは、いちばん大きい記録だけ(声・言葉は残さない)', set(x['M']) == {'v', 'a', 'an', 'b', 's', 'c', 'cn'} and set(x['M']['a']) <= set(D.A), x['M']); chk('a: 14回の間、マイクは1度も閉じていない', x['sr'] == 1 and x['live'] == 1 and x['tts'] == 0, (x['sr'], x['tts'])); p.close()
     # --- b 打ちあげる ---
     if want('b'):
-        p = P(br); p.start('b'); hs = []; ns = []
+        p = P(br); p.start('b'); hs = []; ns = []; wo = []
         for i in range(6):
             x = p.until(lambda x: x['g']['mode'] == 'wait', why='発射台'); p.run(150); x = p.st(); ns.append(len(x['paper']))
             if i in (0, 5): p.shot('b%d-1' % i)
@@ -165,9 +165,10 @@ with sync_playwright() as pw:
             for q in x['paper']: w.append(q); p.hear(' '.join(w), False, 420)
             p.hear(' '.join(w), True, 100)
             if i in (0, 5): p.run(300); p.shot('b%d-2' % i)
-            y = p.until(lambda x: x['g']['mode'] == 'peak', why='てっぺん'); hs.append(y['g']['p']); chk_n = y['g']['car']
+            y = p.until(lambda x: x['g']['mode'] == 'peak', why='てっぺん'); wo += p.over(); hs.append(y['g']['p']); chk_n = y['g']['car']
             if chk_n != len(w): hs.append(-99)
             if i == 5: p.run(400); p.shot('b5-3')
+        chk('b: てっぺんの言葉が、いつも1行に入る', not wo, wo)
         chk('b: 飛ぶたびに、塊が1つずつ長くなる(2→6)', ns == [2, 3, 4, 5, 6, 6], ns); chk('b: 長く言えるほど高く上がる', all(b > a for a, b in zip(hs[:5], hs[1:5])), hs)
         x = p.until(lambda x: x['g']['mode'] == 'wait' and x['g']['s'] != 'go', why='次の文'); chk('b: 全部くっつけて2回飛んだら、別の文になる', x['g']['s'] == 'rome', x['g'])
         chk('b: 6回の間、マイクは1度も閉じていない・ルルは言わない', x['sr'] == 1 and x['tts'] == 0, (x['sr'], x['tts']))
