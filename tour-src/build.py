@@ -1966,6 +1966,7 @@ def onemap_patch(o, page, modes_of):
     js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
     js += "\n" + hotel1225_js(page, modes_of)   # 2026-12-25: ホテルの中を選ぶ画面(同じホテルの中の場所を、地図では1つにまとめる)
     js += "\n" + _rd('onestop1228.js').replace("/*ONECITY*/''", "'" + ('' if page == 'tour' else page) + "'")   # 2026-12-28(キング実機): 1か所は1回で終わる
+    js += "\n" + _rd('tapfreeze1229.js')   # 2026-12-29: 話している間に台詞の枠をさわっても、場面が止まらない
     if page != 'tour': o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}", "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(ONE1228.depEnd(S))return;")
     js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
@@ -2101,7 +2102,7 @@ SHARED = [
  ("setMsgInstant('Clear!  ぜんぶ いえた！',whoNow());later(2000,startWords)",
   "var W0=G.scene.d&&(G.scene.d.win||G.scene.d.ev||G.scene.d.conv);var PR0=(typeof grow1222Praise==='function')?grow1222Praise():null;var UQ=G.scene.u212q;setMsgInstant(G.scene.d.dream?'Good night.':PR0?PR0:(W0||UQ)?'Clear!':'Clear!  ぜんぶ いえた！',PR0?'Lulu':whoNow());var NX0=G.scene.d.reveal?startReveal:W0?(typeof FT!=='undefined'&&G.scene.d.freetalk?FT.end:G.scene.d.rule?rule1226:finishScene):startWords;if(PR0&&typeof grow1222Hold==='function')grow1222Hold(PR0,NX0);else later(W0&&!UQ?1300:2000,NX0)"),   # 2026-12-22夜: ルルの一言(PR0)は、声が終わってから少し置いて(またはタップで)次へ(grow1222.js の grow1222Hold)
  ("if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub')return;",
-  "if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;"),
+  "if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay'||(typeof TAP1229==='function'&&TAP1229()))return;"),   # 2026-12-29: 話している間に枠をさわっても止まらない(tapfreeze1229.js)
  # 英会話カフェの5分自由会話(タスク073): 自由会話の最中に ✕ を押したら、先生が「バイバイ」に返してから出る(それ以外は今までどおり、すぐ出る)
  ("$m('exitBtn').addEventListener('click',function(){showMap()});", "$m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});"),
  # 場所×時間帯(タスク117): ハブの案内の英文と選択肢の行き先を、いまの時間帯で決める(表のない場所は現行のまま)
@@ -3416,7 +3417,7 @@ e = rep(e, "K.sage=K.hall;", "K.sage=K.hall;K.home=K.hall;")
 e = rep(e, "else if(k==='poof')whoosh(t0,.5,.07,400,3000);", "else if(k==='poof')whoosh(t0,.5,.07,400,3000);else if(k==='page'){noise(t0,.09,.12,1800,'highpass');noise(t0+.08,.06,.08,2600,'highpass')}")
 e = rep(e, ".cue .heard.live{color:#8a7b55}", ".cue .heard.live{color:#8a7b55}\n" + ENDCSS)
 e = rep(e, "'ナイロビの かいわ：'", "'アルバムの かいわ：'")
-e = rep(e, "setMode('arr');\nvar phoQ", "\n" + VOICEJS + "\n" + DIAGJS + "\n" + EVJS + "\n" + ENDJS + "\nMODES={arr:{p:[],b:'',h:'',snd:'home'}};MODE='arr';PLACES=[];\nendingStart();\nvar phoQ")
+e = rep(e, "setMode('arr');\nvar phoQ", "\n" + VOICEJS + "\n" + DIAGJS + "\n" + EVJS + "\n" + ENDJS + "\n" + _rd('tapfreeze1229.js') + "\nMODES={arr:{p:[],b:'',h:'',snd:'home'}};MODE='arr';PLACES=[];\nendingStart();\nvar phoQ")
 # タスク160(B9): このページには ARTBASE が無いので、録音済みの声の一覧は1つ上(tour/assets/voice/)から読む
 e = rep(e, "'assets/voice/')}catch(e){return 'assets/voice/'}};", "'../assets/voice/')}catch(e){return '../assets/voice/'}};")
 os.makedirs(os.path.join(ROOT, 'tour', 'ending'), exist_ok=True)

@@ -4354,7 +4354,7 @@ function npcTurn(){
  msgText.textContent='';ja223LuClear();if(!npcHide())typeText(T.npc);
  spSay=true;panel.appendChild(el('div','stat',''));
  (paTurn(S,T)?paSay:sayNpc)(T.npc,T.fast||.95,S.pitch,gd(function(){spSay=false;ja223Lu(T);if(G.phase==='npc')later(gap213('cue',250),showCue)}))}
-$m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay')return;var T=G.scene.turns[G.ti];if(T&&G.phase==='npc'&&typeof AZV!=='undefined'&&AZV.isJa&&AZV.isJa(T.npc))return;if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
+$m('msg').addEventListener('click',function(){if(!G.scene||G.phase==='idle'||G.phase==='words'||G.phase==='reveal'||G.phase==='inter'||G.phase==='hub'||G.phase==='sample'||G.phase==='pay'||(typeof TAP1229==='function'&&TAP1229()))return;var T=G.scene.turns[G.ti];if(T&&G.phase==='npc'&&typeof AZV!=='undefined'&&AZV.isJa&&AZV.isJa(T.npc))return;if(T){spSay=true;(paTurn(G.scene,T)?paSay:sayNpc)(T.npc,.95,G.scene.pitch,gd(function(){spSay=false}))}});
 $m('exitBtn').addEventListener('click',function(){if(typeof FT!=='undefined'&&FT.exit())return;showMap()});
 function fitCueOld(card){
  if(!card||!card.isConnected)return;var ws=[].slice.call(card.querySelectorAll('.w'));if(!ws.length)return;
@@ -12839,6 +12839,21 @@ var ONE1228=(function(){
  var _ep=enterPlace;enterPlace=function(id){var p=PBY[id];if(p&&(p.cliff||p.skate))mark(id);return _ep.apply(this,arguments)};
  (function(){var c=document.createElement('style');c.textContent='#worldBtn.go1228{border-color:#ffc72c;box-shadow:0 0 0 3px #ffc72c,0 0 14px 4px #ffc72caa;animation:go1228 1.1s ease-in-out infinite}@keyframes go1228{50%{box-shadow:0 0 0 5px #ffc72c,0 0 20px 8px #ffc72ccc}}@media (prefers-reduced-motion:reduce){#worldBtn.go1228{animation:none}}';document.head.appendChild(c)})();
  return {leave:leave,over:over,keep:keep,mark:mark,depEnd:depEnd,globe:globe,LINE:LINE,city:CITY}})();
+
+/* ===== 話している間に台詞の枠をさわっても、場面が止まらない(2026-12-29。新しい5つの町を作っていて見つけた。キング「審査のあとに直す」) =====
+   台詞の枠をさわると、相手の台詞をもう一度読む(キングの番で聞き直すため)。ところが、相手・ルルが話している最中にさわると、
+   読みかけの声が捨てられ、「読み終わったら次へ進む」合図もいっしょに消えて、そのまま場面が動かなくなっていた。
+   直し: 話が自分で次へ進む間は、さわっても読み直しを始めない。キングの番(カンペ・▶の選択)で聞き直すタップは、今までどおり。
+   使う所: 土台の「台詞の枠を押した」処理(build.py)。恒常テスト: tests/test_tapfreeze1229.py */
+var TAP1229=(function(){
+ /* pass=言えたあとの相づち / rep=相手のひとこと / help=ルルが代わりに言う / echo=賢者の水晶 / menu242・bye242=先生のメニューとお別れ / free=自由な会話 / pa=放送のマイク */
+ var W={pass:1,rep:1,help:1,echo:1,menu242:1,bye242:1,free:1,pa:1},on=0;
+ if(typeof SPK!=='undefined'){var a=SPK.start,b=SPK.end,c=SPK.off;
+  SPK.start=function(){return on=a.apply(this,arguments)};
+  SPK.end=function(k){if(k===this.k)on=0;return b.apply(this,arguments)};
+  SPK.off=function(){on=0;return c.apply(this,arguments)}}
+ /* true=いまは読み直さない。npc=相手が台詞を言っている間 / retry=聞き返しとお手本が鳴っている間 */
+ return function(){var p=G.phase;return !!(W[p]||(p==='npc'&&spSay)||(p==='retry'&&on))}})();
 
 /* ===== ルルのポケットの「世界マップ」(キング 2026-12-20) =====
    キングの言葉: 「ルルのポケット(道具箱)の中に『世界マップ』を入れてください。クリックすると世界一周のルートが見られ、

@@ -1046,6 +1046,9 @@
    "sec": 90.0,
    "timeout": 900
   },
+  "test_tapfreeze1229.py": {
+   "sec": 5.0
+  },
   "test_tkcities1228.py": {
    "sec": 2.0
   },
