@@ -8,8 +8,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tests', 'flow025'))
 from play import serve
 from playwright.sync_api import sync_playwright
 import nckit
+TAP = int(os.environ.get('TAP', '1'))   # 1=話している間もメッセージ枠をさわり続ける(意地悪なさわり方)
 HOOK = "requestAnimationFrame(frame);\n})();"
-EXPOSE = ("window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,showMap:showMap,VOPT:VOPT,PREF:PREF,"
+EXPOSE = ("window.__T={G:G,PBY:PBY,DLG:DLG,startVid:startVid,showMap:showMap,VOPT:typeof VOPT!=='undefined'?VOPT:null,PREF:PREF,"
           "ENC:typeof ENC!=='undefined'?ENC:null,FR:typeof FR!=='undefined'?FR:null,SCH:typeof SCH208!=='undefined'?SCH208:null};")
 INIT = r"""window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String(e.message))});window.__pick=0;window.__hold=0;window.__vp=0;window.__sr=0;
 try{speechSynthesis.speak=function(u){setTimeout(function(){if(u.onend)u.onend({})},60)};speechSynthesis.cancel=function(){}}catch(e){}
@@ -74,7 +75,7 @@ def main():
                     else: same += 1
                     if same == 120: stall.append('%s 番%s %s 12秒動かない 聞いた%s' % (v, st['ti'], st['ph'], json.dumps(pg.evaluate('()=>[window.__heard,window.__sr]'), ensure_ascii=False)[:300])); pg.mouse.click(195, 560); pg.mouse.click(195, 300)
                     if same == 200: break
-                    if q % 9 == 0: pg.evaluate("()=>{var m=document.getElementById('msg');if(m&&__T.G.phase!=='opts')m.click();var o=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&/^(GO[!！]|OK|▼|Next|つぎへ|とじる|マップにもどる)$/.test(x.textContent.trim())})[0];if(o)o.click()}")
+                    if q % 9 == 0: pg.evaluate("()=>{var m=document.getElementById('msg'),h=document.getElementById('tapHint');if(m&&__T.G.phase!=='opts'&&(%d||(h&&h.textContent==='▼')))m.click();var o=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&/^(GO[!！]|OK|▼|Next|つぎへ|とじる|マップにもどる)$/.test(x.textContent.trim())})[0];if(o)o.click()}" % TAP)
                 errs = pg.evaluate('()=>window.__errs')
                 if q < 900 and same < 200 and not errs: ok += 1
                 else: bad.append('%s 止まった場所 %s / エラー %s' % (v, json.dumps(st, ensure_ascii=False)[:420], errs[:2])); snap(pg, 'stuck_' + v); fresh(pg)

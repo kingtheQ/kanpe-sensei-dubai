@@ -73,3 +73,8 @@ function voptFeel(){
  /* 声で全部言えた文は、もう一度は言わせず、そのまま相手の返事へ */
  var g=sampleThenCue;sampleThenCue=function(T){if(VOPT.said){VOPT.said=0;T.vsaid=1;G.phase='pass';G.tries=0;clearPanel();later((window.gap213?gap213('pick',0):0),advance);return}return g(T)};
 })();
+/* 2026-12-29: 相手が話している間・締めの一言の間に、メッセージ枠をさわると、言い直しが始まって「次へ進む」合図が消え、場面が止まることがある(本編からの作り)。
+   その間のタップでは言い直しを始めない。▼ が出ている時のタップ(次へ)と、キングの番で聞き直すタップは、いままでどおり */
+(function(){var m=document.getElementById('msg');if(!m)return;
+ m.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('button'))return;var h=document.getElementById('tapHint');if(h&&h.textContent==='▼')return;
+  if(G.scene&&(G.phase==='pass'||G.phase==='rep'||(G.phase==='npc'&&spSay))){ev.stopImmediatePropagation();ev.preventDefault()}},true)})();
