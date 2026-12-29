@@ -56,8 +56,7 @@ var STAFF1230=(function(){
   close();open=k;var P=D.p[k],L=layer(),w=win=E('div','w');w.setAttribute('role','status');w.appendChild(E('b','',P.n));
   P.r.forEach(function(r,i){var y=known(k,r),d=E('div',(y?'':'q')+(fresh===i?' new':''));d.style.animationDelay=(60+i*80)+'ms';d.appendChild(E('i','',r[0]));d.appendChild(E('span','',y?r[1]:'? ? ?'));w.appendChild(d)});
   w.addEventListener('click',function(ev){ev.stopPropagation();if(!sel)close()});L.appendChild(w);
-  var q=at[k],right=!isPick()&&q&&(q.x0+q.x1)/2<768;w.style.top=(right?50:8)+'px';if(right)w.style.right='8px';else w.style.left=(isPick()&&q&&(q.x0+q.x1)/2>=768?'auto':'8px');
-  if(isPick()){w.style.left='8px';w.style.top='6px'}}
+  w.style.right='8px';w.style.top='8px'}   /* 右上。左上には、いつもの戻るボタンがある */
  function close(){if(win){win.remove();win=null}open=null}
  function touch(k){
   if(!tapped){tapped=1;sv()}blip()

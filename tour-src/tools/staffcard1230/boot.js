@@ -1,4 +1,5 @@
 /* ===== 試作のページだけの入口(本編には入れない) ===== 本編のページそのものを使う。外へは何も送らない。会話はすべて決まった文で、AIは使わない */
+(function(){var f0=window.fetch;window.fetch=function(u){if(/off\.invalid/.test(String(u&&u.url||u)))return Promise.reject(new Error('off'));return f0.apply(this,arguments)}})();   /* 天気・中継へは つなぎに行かない */
 Object.assign(DLG,/*SCENES*/{});
 SP.l_bag=SP.l_bag||{pitch:.86,m:SP.traveler?SP.traveler.m:null};SP.b_chom=SP.b_chom||{pitch:1.12,m:SP.traveler?SP.traveler.m:null};
 Object.assign(ART,/*ARTS*/{});
@@ -35,7 +36,7 @@ var SC30=(function(){
   +'#sc30go{position:fixed;inset:0;z-index:2600;background:#05070f;color:#fff;display:flex;align-items:center;justify-content:center;font:800 22px "M PLUS Rounded 1c",system-ui,sans-serif;transition:opacity .4s}#chkBtn,#chkPan{display:none!important}.pkmov{z-index:2700!important}';
  function home(on){
   if(!root){var s=E('style');s.textContent=CSS;document.head.appendChild(s);root=E('div');root.id='sc30p';document.body.appendChild(root)}
-  if(!on){root.hidden=true;return}root.hidden=false;root.textContent='';var w=E('div','in');root.appendChild(w);w.appendChild(E('h1','','スタッフの人柄 試作1'));w.appendChild(E('p','','話している人を、指でさわってください。途中でやめる時は、右上の ✕ です。'));
+  if(!on){root.hidden=true;return}root.hidden=false;root.textContent='';var w=E('div','in');root.appendChild(w);w.appendChild(E('h1','','スタッフの人柄 試作1'));w.appendChild(E('p','','話している人を、指でさわってください。途中でやめる時は、左上のボタンです。'));
   var g=E('div','g');[['a','はじめから','1回目と2回目は、だれに会うかをゲームが決める。3回目から自分でえらぶ',function(){start(0)}],['b','3回目から','えらぶ画面から始める。顔と国を見て、さわって、声で「Let\'s talk!」',function(){start(2)}]].forEach(function(r){var b=E('button','',r[1]);b.type='button';b.setAttribute('data-k',r[0]);b.appendChild(E('small','',r[2]));b.addEventListener('click',function(){gate(r[3])});g.appendChild(b)});w.appendChild(g);
   var ms=E('p','ms',msg0);ms.setAttribute('role','status');w.appendChild(ms);var f=E('div','f'),q=E('button','','話せないモード');q.type='button';q.setAttribute('aria-pressed',PREF.silent?'true':'false');q.addEventListener('click',function(){PREF.silent=PREF.silent?0:1;q.setAttribute('aria-pressed',PREF.silent?'true':'false');note(PREF.silent?'指で単語を押して進む形にしました。':'声で話す形に戻しました。')});f.appendChild(q);w.appendChild(f);
   w.appendChild(E('p','','人物の出身・年齢・性格・好きなものは、すべて作り話です。会った回数だけが、このスマホの中に残ります。声の聞き取りは、いまのゲームと同じブラウザの機能を使います。声は録音しません。会話は決まった文だけで、AIは使っていません。'));msg0=''}

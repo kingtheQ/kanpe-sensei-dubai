@@ -57,13 +57,15 @@ GEO = """()=>{var s=document.querySelector('#sceneView .stage').getBoundingClien
  o.wh=[Math.round(r.width),Math.round(r.height)];return o}"""
 def geo(p, k, name):
     p.evaluate("k=>{window.__k=k}", k); g = p.evaluate(GEO)
-    ok(g and g['inn'] and g['fit'] and g['x'] == 0 and g['face'] < .02, '%s %s 窓が絵の中におさまり、字が切れず、✕ にも顔にも重ならない' % (p.tagn, name), g)
+    ok(g and g['inn'] and g['fit'] and g['x'] == 0 and g['face'] < .02, '%s %s 窓が絵の中におさまり、字が切れず、戻るボタンにも顔にも重ならない' % (p.tagn, name), g)
 def say(p, no=False):   # 自分の番の文が出てマイクが開くのを待って、1回言う
     p.wait_for_selector('.cue .w', timeout=20000); p.wait_for_timeout(250); p.evaluate("()=>{window.__go=1}")
 def wait_done(p, k): p.wait_for_selector('.sc30 .w', timeout=20000)
+ONE = "k=>document.querySelectorAll('.sc30 .g').length===0&&document.querySelectorAll('.sc30 .h').length===1&&!!document.querySelector('.sc30 .h[data-k='+k+']')"
+def at_town(p, k): p.wait_for_function(ONE, arg=k, timeout=30000)   # えらぶ画面が消えて、その人の町に着くまで待つ
 def face(p, k): return p.locator('.sc30 .h[data-k=%s]' % k)
 def talk(p, k, m, shots=True, touch=True):   # 会話1回。m=これまでに会った回数
-    face(p, k).wait_for(timeout=20000)
+    at_town(p, k)
     if touch:
         ok(p.locator('.sc30 .h').count() == 1, '%s %s さわれるのは話している人だけ' % (p.tagn, k), p.locator('.sc30 .h').count())
         if shots: shot(p, k + '-before')
@@ -94,22 +96,22 @@ with sync_playwright() as pw:
     for k in D.ORDER: face(p, k).click(); p.wait_for_timeout(450); ok(rows(p) == WANT(k, 1 if k in ('jenny', 'connor') else 0), 'B えらぶ画面で %s をさわる' % k, rows(p)); geo(p, k, 'えらぶ画面 ' + k); shot(p, 'pick-' + k)
     say(p)   # 最後にさわった chom に決まる
     for m in (0, 1, 2):
-        face(p, 'chom').wait_for(timeout=20000); ok(p.locator('.sc30 .h').count() == 1, 'B 声で決めた人(chom)の町へ行く %d回目' % (m + 1))
+        at_town(p, 'chom'); ok(p.locator('.sc30 .h').count() == 1, 'B 声で決めた人(chom)の町へ行く %d回目' % (m + 1))
         ok(D.TALK['chom'][m][0] in p.evaluate("()=>(window.__tts||[]).slice(-3)") or p.wait_for_function("t=>(window.__tts||[]).indexOf(t)>=0", arg=D.TALK['chom'][m][0], timeout=8000) is not None, 'B %d回目は、%d回目の会話' % (m + 1, m + 1))
         talk(p, 'chom', m, shots=m != 1)
         if m < 2: wait_done(p, 'chom'); p.wait_for_timeout(500); ok(rows(p) == WANT('chom', m + 1), 'B 会うたびに1行ずつ増える %d' % (m + 1), rows(p)); shot(p, 'chom-learned%d' % (m + 1))
         p.wait_for_selector('.sc30 .g', timeout=30000); p.wait_for_timeout(1200)
         if m < 2: face(p, 'chom').click(); p.wait_for_timeout(300); say(p)
     ok(p.evaluate("()=>JSON.parse(localStorage.getItem('kanpe-people-v1')).m.chom") == 3, 'B 残るのは会った回数'); ks = p.evaluate("()=>localStorage.getItem('kanpe-people-v1')"); ok(re.fullmatch(r'\{"m":\{("\w+":\d+,?)+\},"t":1\}', ks), 'B 残す物は回数だけ', ks)
-    p.click('#exitBtn'); p.wait_for_selector('#sc30p button[data-k=a]'); ok(p.locator('.sc30 .w').count() == 0, 'B ✕ で入口へ戻る'); endc(p, '通し'); p.context.close()
+    p.click('#exitBtn'); p.wait_for_selector('#sc30p button[data-k=a]'); ok(p.locator('.sc30 .w').count() == 0, 'B 戻るボタンで入口へ戻る'); endc(p, '通し'); p.context.close()
     # えらぶ画面から: 4人とも1回ずつ
     p = newpage(br); start(p, 'b')
     for i, k in enumerate(D.ORDER):
         p.wait_for_selector('.sc30 .g', timeout=30000); face(p, k).click(); p.wait_for_timeout(300); say(p); face(p, k).wait_for(timeout=20000); m = 1 if i < 2 else 0; talk(p, k, m, shots=k in ('pastry',)); wait_done(p, k); p.wait_for_timeout(400); ok(rows(p) == WANT(k, m + 1), 'B2 %s と話して1行増える' % k, rows(p))
     endc(p, 'えらぶ画面から'); p.context.close()
     # 言えなかった時も止まらない
-    p = newpage(br); start(p, 'b'); p.wait_for_selector('.sc30 .g', timeout=20000); face(p, 'connor').click(); p.evaluate("()=>{window.__no=1;window.__go=9}"); face(p, 'connor').wait_for(timeout=60000)
-    p.wait_for_function("()=>window.__T||document.querySelectorAll('.sc30 .g').length===0", timeout=60000); ok(p.locator('.sc30 .g').count() == 0, 'C 決める言葉が通じない時も、3回で先へ進む'); endc(p, '通じない'); p.context.close()
+    p = newpage(br); start(p, 'b'); p.wait_for_selector('.sc30 .g', timeout=20000); face(p, 'connor').click(); p.evaluate("()=>{window.__no=1;window.__go=9}"); p.wait_for_timeout(300)
+    at_town(p, 'connor'); ok(p.locator('.sc30 .g').count() == 0, 'C 決める言葉が通じない時も、3回で先へ進む'); endc(p, '通じない'); p.context.close()
     # C 話せないモード
     for w, h, sr, nm in ((390, 780, True, '話せないモード'), (390, 780, False, '聞き取りの無いブラウザ')):
         p = newpage(br, w, h, sr)

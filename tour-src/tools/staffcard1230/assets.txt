@@ -20,3 +20,4 @@ art/teacher/f03-jenny.png
 art/teacher/m08-connor.png
 art/npc/n146h56-lis_bag.png
 art/npc/n1221h154-b_chom.png
+amb/classroom.mp3
