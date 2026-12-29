@@ -13260,7 +13260,7 @@ var STICK=(function(){
  var AU=(function(){var A=null,out,mus,noise,lay=[],tm=null,step=0,next=0,duck=0,lv=0,key=0,on1=true;
   function ok(){try{on1=localStorage.getItem('kd_snd')!=='off'}catch(e){}return on1}
   function boot(){if(!ok())return false;if(!A){var K=window.AudioContext||window.webkitAudioContext;if(!K)return false;try{A=new K({latencyHint:'interactive'})}catch(e){return false}
-    out=A.createGain();out.gain.value=.85;var c=A.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=6;out.connect(c);c.connect(A.destination);
+    out=A.createGain();out.gain.value=.55;var c=A.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=6;out.connect(c);c.connect(A.destination);
     mus=A.createGain();mus.gain.value=.0001;mus.connect(out);for(var i=0;i<5;i++){var g=A.createGain();g.gain.value=.0001;g.connect(mus);lay.push(g)}
     noise=A.createBuffer(1,A.sampleRate*.3|0,A.sampleRate);var d=noise.getChannelData(0);for(i=0;i<d.length;i++)d[i]=Math.random()*2-1}
    if(A.state!=='running')try{A.resume().catch(function(){})}catch(e){}return true}
@@ -13276,9 +13276,9 @@ var STICK=(function(){
    join:function(t,n){FX.snap(t);osc('sine',140,62,t+.05,.8,.002,.16);osc('triangle',up(n),up(n),t+.06,.26,.004,.34);osc('sine',up(n)*2,up(n)*2,t+.06,.08,.004,.24)},   /* 文につながる: 車両が増えるほど、音が上がる */
    big:function(t,n){FX.join(t,n);[2,4,6].forEach(function(k,i){osc('triangle',up(n+k),up(n+k),t+.10+i*.05,.16,.004,.4)});osc('sine',90,40,t+.05,.9,.002,.3)},
    lift:function(t){osc('sine',240,420,t,.12,.01,.07)},
-   boing:function(t){osc('sine',150,310,t,.42,.004,.10);osc('sine',300,190,t+.09,.26,.01,.16);osc('sine',210,250,t+.2,.12,.01,.14)},   /* 同じ極どうし: ぽよん(ブザーにしない) */
-   slip:function(t){osc('sine',520,260,t,.12,.02,.18)},
-   lit:function(t,n){osc('triangle',up(n+2),up(n+2),t,.18,.003,.16);hit(900,3,t,.5,.02)},
+   boing:function(t){osc('sine',150,310,t,.62,.004,.10);osc('sine',300,190,t+.09,.4,.01,.16);osc('sine',210,250,t+.2,.12,.01,.14)},   /* 同じ極どうし: ぽよん(ブザーにしない) */
+   slip:function(t){osc('sine',520,260,t,.3,.02,.18)},
+   lit:function(t,n){osc('triangle',up(n+2),up(n+2),t,.34,.003,.16);hit(900,3,t,.8,.02)},
    go:function(t,n){[0,2,4,5].forEach(function(k,i){osc('triangle',up(k),up(k),t+i*.07,.2,.004,.5);osc('sine',up(k)/2,up(k)/2,t+i*.07,.16,.004,.6)});osc('sine',70,180,t+.1,.3,.2,.5)},
    crunch:function(t){for(var i=0;i<5;i++)FX.snap(t+i*.07);[0,2,4,5,7].forEach(function(k,i){osc('triangle',up(k),up(k),t+.4+i*.08,.24,.004,.7)})}};
   /* 伴奏: 車両が増えるたびに楽器が1つ増える。1=低い音 2=和音 3=木の打楽器 4=かけあい 5=高い歌。3kHzより上はほとんど使わない */
@@ -13297,7 +13297,7 @@ var STICK=(function(){
    level:function(n){lv=n;if(A)lay.forEach(function(g,i){ramp(g,i<=n?1:0,.12)})},
    key:function(){key=(key+5)%12;if(key>7)key-=12},
    /* マイクの間は 0.18秒でなめらかに消し(聞き取りに音を混ぜない)、閉じたら 0.12秒で戻す。声の間は小さく */
-   mic:function(f){duck=f?1:0;if(A)ramp(mus,f?0:.5,f?.18:.12)},talk:function(f){if(A&&!duck)ramp(mus,f?.2:.5,.12)},st:function(){return {duck:duck,lv:lv,on:!!(A&&A.state==='running'),mus:A?mus.gain.value:0}}}})();
+   mic:function(f){duck=f?1:0;if(A)ramp(mus,f?0:.75,f?.18:.12)},talk:function(f){if(A&&!duck)ramp(mus,f?.3:.75,.12)},st:function(){return {duck:duck,lv:lv,on:!!(A&&A.state==='running'),mus:A?mus.gain.value:0}}}})();
  self.AU=AU;
  function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 
