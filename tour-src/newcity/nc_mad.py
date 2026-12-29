@@ -72,7 +72,7 @@ PEOPLE = {
  'metroman': P('地下鉄の駅の係', 'Metro staff', 'm', 'n1217h154-m_metro', '同じこまりごとを毎日助ける。のんびりした冗談', '地下鉄の駅の係(男・鍵の束)'),
  'lostdesk': P('荷物の窓口の係', 'Lost bag desk', 'f', 'n147h114-cust', '心配を先回りして笑いに変える。かばんを人のように話す', '荷物の窓口の係(女・制服・受話器)'),
  'churrero': P('チュロスの店員', 'Churros shop staff', 'm', 'n1217h185-f_tbill', 'カップ洗いから上がった職人。早口で無愛想、でも自分の味に誇り', 'サン・ヒネスの店員(男・白い上着・うでに皿を何枚も)'),
- 'nightwaiter': P('夜の給仕', 'Night waiter', 'm', 'n254h116-a_waiter2', '空いたいすを見つけるのが喜び。夜の客みんなの味方', '夜の給仕(男・白いシャツと黒いベスト)'),
+ 'nightwaiter': P('夜の給仕', 'Night waiter', 'm', 'n1217h118-f_checkout', '空いたいすを見つけるのが喜び。夜の客みんなの味方', '夜の給仕(男・白いシャツと黒いベスト)'),
  'oldregular': P('年配の常連さん', 'Old regular', 'm', 'n254h154-a_flea', '40年同じいす。写真にのるのが夢。おだやかで茶目っ気', '年配の常連(男・ぼうしと新聞)'),
  'fruitman': P('果物屋の主人', 'Fruit shop owner', 'm', 'n1217h118-f_fruit', '果物を選ぶのは芸術。さわると怒る。おまけが好き', '果物屋の主人(男・エプロン・リンゴと布)'),
  'cheeselady': P('チーズ屋のおかみさん', 'Cheese shop owner', 'f', 'n1218h118-l_belem', '天井の足音に合わせて切る。上の生徒たちが心配', 'チーズ屋のおかみさん(女・白い前かけ・大きな包丁)'),
@@ -82,7 +82,7 @@ PEOPLE = {
  'nightman': P('フロントの若い人', 'Front desk clerk', 'm', 'n1218h118-l_out', 'フロントと絵の係のかけもち。いつも走っている', 'フロントの若い人(男・腕まくり・脚立)'),
  'pradoguard': P('プラドの監視の人', 'Museum guard', 'm', 'n1218h154-n_church', 'しずかな声。同じ絵を何年も見ている。腰が痛い', 'プラドの監視の人(男・紺の上着・すみのいす)'),
  'reinaguard': P('レイナの監視の人', 'Museum guard', 'f', 'n1218h118-l_fmuseum', '妹がプラドにいる。悲しい絵の前の人を見守る', 'レイナ・ソフィアの監視の人(女・黒い上着)'),
- 'lineneighbor': P('列の前の人', 'Woman in line', 'f', 'n254h116-a_cat', '毎週1枚だけ絵を見る。自分のいすを持ってくる', '列の前の年配の人(女・折りたたみのいすと水筒)'),
+ 'lineneighbor': P('列の前の人', 'Woman in line', 'f', 'n1218h116-l_hill', '毎週1枚だけ絵を見る。自分のいすを持ってくる', '列の前の年配の人(女・折りたたみのいすと水筒)'),
  'boatman': P('ボートの切符売り場の人', 'Boat ticket staff', 'm', 'n1217h123-z_boat', '池から目がはなせない。あやまって笑え、が口ぐせ', 'ボートの切符売り場の人(男・ポロシャツ・笛)'),
  'parkguide': P('公園の人', 'Park staff', 'f', 'n1218h185-l_park', 'がっかりした顔を見つける名人。静かな日が好き', '公園の人(女・作業着・ほうきと落ち葉)'),
  'sunsetman': P('夕日を待つ人', 'Man with a camera', 'm', 'n1217h201-m_keyhole', '毎晩同じ写真。でも毎晩ちがう、と信じている', '夕日を待つ人(男・カメラ)'),
@@ -109,7 +109,7 @@ FRIEND = dict(name='Lucia', g='f', art='n1218h118-l_nata', head=118, look='友�
    react=[(['clap', 'dance', 'fun'], "Yes! Loud hands, please!"), (['come', 'sure', 'yes', 'ok', 'okay', 'great'], "Great! See you at the square!"), (['coat', 'cold', 'thank', 'thanks'], "Good. Dancers need warm friends!")],
    dflt="Ha ha! See you tonight!", bye="I'll keep the chocolate hot.", afterT="You took a coat, right? Smart!", afterE="Thank you for clapping! My feet were so happy."),
  reunion=dict(
-  hi=[("Hola! It's me, %s! Look, no chocolate on my shoes today!", [("Lucia! What a surprise!", "I know! I love surprises!"), ("You look great!", "It's the new shoes!"), ("Clap, clap!", "Ha! You remembered my rule!")]),
+  hi=[("Hola! It's me, %s! Look, no chocolate on my shoes today!", [("Lucia! I know that voice!", "And I know those shoes!"), ("You look great!", "It's the new shoes!"), ("Clap, clap!", "Ha! You remembered my rule!")]),
       ("I heard your voice, and my feet stopped. It's %s!", [("Your feet know me?", "They know everybody nice!"), ("Hola, Lucia!", "Hola! Give me a big hello!"), ("Are you dancing today?", "Always. Even in line!")]),
       ("King! %s from Madrid! Do I still smell like churros?", [("A little, and I like it!", "Ha ha! It never washes out."), ("No, like flowers!", "Liar! But thank you."), ("Now I am hungry!", "Me too! Always!")])],
   ask=[("Did you dance anywhere on your trip?", [("Only in my room.", "That counts! Best stage in the world."), ("Not yet.", "Then tap one foot. There, you started!")]),
@@ -146,10 +146,10 @@ TEACHERS = dict(
 
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
 WORDS = [
- ('chin', '🧔', 'a', 'A', 'あご'), ('sleeve', '👕', 'a', 'A', 'そで'), ('wool', '🧶', 'mass', 'A', '羊毛・毛糸'), ('pillow', '🛏️', 'a', 'A', 'まくら'), ('slice', '🍰', 'a', 'A', 'ひと切れ'), ('nail', '🔨', 'a', 'A', 'くぎ'),
- ('violet', '🪻', 'a', 'B', 'すみれ'), ('goosebumps', '🐔', 'pl', 'B', '鳥はだ'), ('thread', '🧵', 'a', 'B', '糸'), ('bubbles', '🫧', 'pl', 'B', 'あわ'), ('hammer', '🔨', 'a', 'B', 'かなづち'),
- ('saffron', '🌺', 'mass', 'C', 'サフラン'), ('oar', '🚣', 'an', 'C', 'オール(こぐ道具)'), ('chandelier', '💡', 'a', 'C', 'シャンデリア'), ('bull', '🐂', 'a', 'C', '雄牛'), ('fan', '🪭', 'a', 'C', 'おうぎ'), ('almonds', '🌰', 'pl', 'C', 'アーモンド'), ('knight', '♞', 'a', 'C', '騎士'), ('shield', '🛡️', 'a', 'C', '盾'), ('crown', '👑', 'a', 'C', '王冠'),
- ('needle', '🪡', 'a', 'D', '針'), ('oak', '🌳', 'an', 'D', 'カシの木'), ('mule', '🫏', 'a', 'D', 'ラバ'), ('artichoke', '🥬', 'an', 'D', '朝鮮あざみ'), ('candlestick', '🕯️', 'a', 'D', 'ろうそく立て'), ('kettle', '🫖', 'a', 'D', 'やかん'), ('forehead', '😌', 'a', 'D', 'おでこ'), ('dustpan', '🧹', 'a', 'D', 'ちりとり'),
+ ('chin', '🧔', 'a', 'A', 'あご'), ('sleeve', '👕', 'a', 'A', 'そで'), ('wool', '🧶', 'mass', 'A', '羊毛・毛糸'), ('pillow', '🛏️', 'a', 'A', 'まくら'), ('slice', '🍰', 'a', 'A', 'ひと切れ'), ('nail', '🔨', 'a', 'A', 'くぎ'), ('wind', '🌬️', 'mass', 'A', '風'),
+ ('violets', '🪻', 'pl', 'B', 'すみれ'), ('goosebumps', '🐔', 'pl', 'B', '鳥はだ'), ('hammer', '🔨', 'a', 'B', 'かなづち'), ('medicine', '💊', 'mass', 'B', '薬'), ('storm', '🌩️', 'a', 'B', 'あらし'), ('crowd', '👥', 'a', 'B', '人ごみ'), ('skin', '✋', 'mass', 'B', 'ひふ・はだ'),
+ ('saffron', '🌺', 'mass', 'C', 'サフラン'), ('oars', '🚣', 'pl', 'C', 'オール(こぐ道具)'), ('column', '🏛️', 'a', 'C', '柱'), ('marble', '⬜', 'mass', 'C', '大理石'), ('temples', '⛩️', 'pl', 'C', '神殿'), ('horses', '🐎', 'pl', 'C', '馬'), ('wheels', '🛞', 'pl', 'C', '車輪'),
+ ('kettle', '🫖', 'a', 'D', 'やかん'), ('knitting', '🧣', 'mass', 'D', '編み物'), ('scream', '😱', 'a', 'D', 'さけび声'), ('bite', '😋', 'a', 'D', 'ひと口'), ('drawing', '✏️', 'a', 'D', 'えんぴつの絵'), ('neighbor', '🏘️', 'a', 'D', 'おとなりさん'), ('circles', '⭕', 'pl', 'D', '輪・まる'),
 ]
 DRINKS = [('a café con leche', 'café con leche', '☕'), ('a cortado', 'cortado', '☕'), ('a hot chocolate', 'hot chocolate', '🍫')]
 CAFE_SAY = [("Hola! Tell me, what will it be?", "Here. One {d}. Careful, it is hot.", "And the {d}? Good, no?", "Of course it is. Until next time."),
@@ -184,11 +184,11 @@ CITY_ASK = [("Did you see the big painting in the museum?", [("Yes, I stood ther
 TRIP = dict(air_in='', air_out='Iberia', day_in='Madrid. Chocolate, a market, and a long night.', day_out='Madrid. A long flight to Lima today.', line='Madrid. Slowly, slowly.',
             night=['We walked under a wave of bamboo. Hello, Madrid!', 'The street sang us to sleep.'], album=['We came to Madrid.', 'We had a whole day under a very big sky.'])
 STAMP = ['#f2c36a', '................', '.....rrr........', '....rrkrr.......', '....rkkkr.......', '.....TTT........', '.....TTT...o....', '....rrrrr.o.....', '...rrrrrrr......', '..rrwrrrwrr.....', '..rrrrrrrrrr....', '.rrwrrrrwrrrr...', 'tttttttttttttttt']
-NEXT_LETTER = dict(c='Lima', f='the sandwich shop by the sea cliff', t="Hello, King and Lulu!\nI hear you are flying to Lima.\nThe sky here is gray, but the food is full of color.\nCome hungry. I will save you a warm sandwich!",
+NEXT_LETTER = dict(c='Lima', f='the sandwich shop by the sea cliff', t="Hello, King and Lulu!\nI hear you are flying to Lima.\nThe sky here is gray, but the food is full of color.\nLeave some room in your stomach. I will save you a warm sandwich!",
                    j="キング、ルル、こんにちは！\nリマへ飛んでくるって聞いたよ。\nこっちの空は灰色だけど、食べものは色とりどり。\nおなかをすかせておいで。あたたかいサンドイッチをとっておくね！", jf='海の崖のそばのサンドイッチ屋より')
 PRAISE = ("You speak without fear now. That is how we do it here!", "もう、こわがらずに話しているね。それがここのやり方だよ！")
 CARL = dict(genre='思い出', item='letter', look=['💌', 'A LOVE LETTER'], ja='奥さんとの思い出（マドリードの広場）', have='My wife wrote this one in Madrid. Will you read it?',
-            paper=['My dear, we got lost again today.', 'You asked five people, and five people pointed five ways.', 'So we sat down and shared one cup of chocolate.', 'It was the best wrong street of my life.', 'Let us get lost again tomorrow.'],
+            paper=['My dear, we got lost again today.', 'You asked five people. They pointed five ways.', 'So we sat down and shared one cup of chocolate.', 'It was the best wrong street of my life.', 'Let us get lost again tomorrow.'],
             thanks=[['smile', 'Five people, five ways! Yes... I remember that street.'], ['smile', 'The best wrong street of my life. Thank you for reading it.']])
 MUSIC = ('nylon', 'pluck', 'clapsticks', 'ナイロン弦のギターと、手拍子のような乾いた音')
 VOICE_INTRO = '専用ロケールなし → 代替：en-GB＋en-IE'

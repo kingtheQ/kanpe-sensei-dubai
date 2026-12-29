@@ -20,6 +20,15 @@ FIRST = {'simmig1': 'immig1', 'simmig2': 'immig2', 'squar': 'quarantine1', 'stra
 class Bad(Exception): pass
 
 
+def kan(s):
+    """日本語の中の1〜99を漢数字に(空港の寄り道の場面は、数字を出さない決まり)"""
+    K = '〇一二三四五六七八九'
+    def f(m):
+        n = int(m.group(0).translate(str.maketrans('０１２３４５６７８９', '0123456789')))
+        return m.group(0) if n > 99 else (('' if n // 10 < 2 else K[n // 10]) + ('十' if n > 9 else '') + (K[n % 10] if n % 10 or n == 0 else ''))
+    return re.sub(r'[0-9０-９]+', f, s)
+
+
 def _two(s, where):
     a = s.split(';;')
     if len(a) != 2: raise Bad('%s: 「英語 ;; 日本語」の形ではない: %s' % (where, s[:70]))
@@ -79,6 +88,12 @@ def parse(text, name='台本'):
             turn['feel'].append(dict(k=p[0], g=p[1], fj=p[2], y=y[0], yj=y[1], r=r[0], rj=r[1])); continue
         if ln.startswith('& '): turn['rl'] = ln[2:].strip(); continue
         raise Bad(w + ': 読めない行 ' + ln[:40])
+    for s in out:
+        if s['id'].startswith('x_apt_'):
+            s['intro'] = kan(s['intro'])
+            for t in s['turns']:
+                for k in ('nj', 'yj'): t[k] = kan(t[k]) if t[k] else t[k]
+                for o in t['opts']: o['yj'], o['rj'] = kan(o['yj']), kan(o['rj'])
     return out
 
 

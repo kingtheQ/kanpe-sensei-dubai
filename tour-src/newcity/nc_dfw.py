@@ -163,10 +163,10 @@ TEACHERS = dict(
 
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
 WORDS = [
- ('tie', '👔', 'a', 'A', 'ネクタイ'), ('heel', '👢', 'a', 'A', 'かかと'), ('jar', '🫙', 'a', 'A', 'ふたつきのびん'), ('thumb', '👍', 'a', 'A', '親指'), ('puppy', '🐶', 'a', 'A', '子犬'), ('dentist', '🦷', 'a', 'A', '歯医者'),
+ ('tie', '👔', 'a', 'A', 'ネクタイ'), ('heel', '👢', 'a', 'A', 'かかと'), ('jar', '🫙', 'a', 'A', 'ふたつきのびん'), ('thumb', '👍', 'a', 'A', '親指'), ('puppy', '🐶', 'a', 'A', '子犬'), ('stomach', '😋', 'a', 'A', 'おなか・胃'),
  ('leash', '🦮', 'a', 'B', '犬のひも'), ('stain', '👕', 'a', 'B', 'しみ'), ('eyelid', '😉', 'an', 'B', 'まぶた'), ('porch', '🏡', 'a', 'B', '玄関先'), ('rocking chair', '🪑', 'a', 'B', 'ゆりいす'), ('creek', '🏞️', 'a', 'B', '小川'), ('yawn', '🥱', 'a', 'B', 'あくび'), ('ash', '🔥', 'mass', 'B', '灰'),
- ('flood', '🌊', 'a', 'C', '大水'), ('herd', '🐄', 'a', 'C', '動物の群れ'), ('hay', '🌾', 'mass', 'C', '干し草'), ('barn', '🏚️', 'a', 'C', '納屋・車庫'), ('spur', '🤠', 'a', 'C', '拍車'), ('saddle', '🐴', 'a', 'C', '鞍'), ('lasso', '🤠', 'a', 'C', '投げなわ'), ('cactus', '🌵', 'a', 'C', 'サボテン'),
- ('rattlesnake', '🐍', 'a', 'D', 'ガラガラヘビ'), ('stirrup', '🐎', 'a', 'D', 'あぶみ'), ('mesquite', '🪵', 'a', 'D', 'メスキートの木'), ('eyeball', '👁️', 'an', 'D', '目玉'), ('freight train', '🚂', 'a', 'D', '貨物列車'), ('squeak', '🚋', 'a', 'D', 'キーッという音'),
+ ('flood', '🌊', 'a', 'C', '大水'), ('herd', '🐄', 'a', 'C', '動物の群れ'), ('hay', '🌾', 'mass', 'C', '干し草'), ('barn', '🏚️', 'a', 'C', '納屋・車庫'), ('goats', '🐐', 'pl', 'C', 'やぎ'), ('saddle', '🐴', 'a', 'C', '鞍'), ('lasso', '🤠', 'a', 'C', '投げなわ'), ('cactus', '🌵', 'a', 'C', 'サボテン'),
+ ('rattlesnake', '🐍', 'a', 'D', 'ガラガラヘビ'), ('shelves', '🗄️', 'pl', 'D', '棚'), ('mesquite', '🪵', 'a', 'D', 'メスキートの木'), ('eyeball', '👁️', 'an', 'D', '目玉'), ('pumpkin', '🎃', 'a', 'D', 'かぼちゃ'), ('squeak', '🚋', 'a', 'D', 'キーッという音'),
 ]
 DRINKS = [('an iced tea', 'iced tea', '🧊'), ('a root beer', 'root beer', '🥤'), ('a lemonade', 'lemonade', '🍋')]
 CAFE_SAY = [("Come on in! Sit anywhere. What are you drinking?", "One {d}, big as Texas. Use both hands.", "Did that {d} hit the spot?", "Good! I'd fill it again, but then you'd never leave."),

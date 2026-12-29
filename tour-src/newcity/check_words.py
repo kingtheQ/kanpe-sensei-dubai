@@ -23,4 +23,11 @@ for f in sorted(glob.glob(H + '/nc_???.py')):
         if w[0].lower() in kata: bad += 1; print('NG カタカナ語', code, w[0])
         seen[b] = code
     print(code, len(W), '語')
-print('重なり', bad)
+import nckit
+for f in sorted(glob.glob(H + '/nc_???.py')):
+    code = os.path.basename(f)[3:6]
+    if code == 'run': continue
+    X = nckit.City(code); t = ' ' + re.sub(r'[^a-z\' -]+', ' ', ' '.join(x for s in X.sc for a in s['turns'] for x in [a['n'], a['y'] or ''] + [o['y'] for o in a['opts']] + [o['r'] for o in a['opts']] + [o.get('y', '') for o in a['feel']] + [o.get('r', '') for o in a['feel']]).lower()) + ' '
+    no = [w[0] for w in X.m.WORDS if ' ' + w[0].lower() + ' ' not in t]
+    if no: bad += len(no); print('NG 台詞に出てこない', code, no)
+print('重なり・台詞に無い語', bad)

@@ -335,7 +335,7 @@ N Left, left... LEFT! Sorry. Not you. Two people? ;; 左、左……左だ！す
 K Yes, two. Is it difficult? ;; はい、ふたりです。むずかしいですか。
 N Not at all. You have forty-five minutes. Most people need forty to learn. ;; ぜんぜん。時間は45分。たいていの人は、おぼえるのに40分かかります。
 K Ha ha! And then five minutes of fun. ;; はは！そのあと5分、楽しむんですね。
-? You understand it perfectly. So, who will row? ;; よく分かっていらっしゃる。で、どちらがこぎます？
+? You understand it perfectly. So, who takes the oars? ;; よく分かっていらっしゃる。で、オールはどちらが持ちます？
 > me | I will | 💪 | I will. My friend reads the map. ;; わたしが。友だちは地図係です。 => A map? It is a pond! But okay, captain. ;; 地図？池ですよ！でも、了解、船長。
 > turns | Take turns | 🔄 | We will take turns. ;; 交代でやります。 => Then change places slowly. Fish do not need visitors. ;; 席をかわるときは、ゆっくりね。魚は、お客さんはいらないそうです。
 N One rule. If you hit somebody, say sorry and smile. ;; 決まりはひとつ。だれかにぶつかったら、あやまって、笑うこと。
@@ -343,7 +343,7 @@ K That is a good rule for everything. ;; 何にでも使える、いい決まり
 N It works on my wife, too. Boat seven, by the steps. Go! ;; うちの妻にもききますよ。階段のそばの、7番のボート。どうぞ！
 K Thank you! Sorry in advance! ;; ありがとう！先にあやまっておきます！
 ! Smile! Left, left!
-w pond=池, row=こぐ, captain=船長, steps=階段, wife=妻
+w pond=池, oars=オール, captain=船長, steps=階段, wife=妻
 
 === x_crystal @sbridge %parkguide #crystal help ~md
 i 木々の間に、工事の囲い。楽しみにしていた、ガラスでできた宮殿は、中に入れない。がっかりして立っていると、落ち葉をはいていた公園の人が、ほうきを止めた。

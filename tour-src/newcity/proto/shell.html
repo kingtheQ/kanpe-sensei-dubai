@@ -107,7 +107,7 @@ TOWNS.forEach(t=>{const s=mk('section',null,t[0]),d=mk('div'),im=mk('img'),h=mk(
  im.src='map-'+t[0]+'.jpg';im.alt=t[1]+'の地図の画面';im.onerror=()=>im.remove();h.appendChild(mk('span',t[2]));
  [['arr','着いた所','m'],['city','街'],['dep','出発の日']].forEach(q=>{const b=mk('button',q[1],q[2]);b.id='b'+t[0]+q[0];b.onclick=()=>gate(()=>start(t[0],q[0]));r.appendChild(b)});
  sel.id='s'+t[0];sel.setAttribute('aria-label',t[1]+'の場面を選ぶ');sel.appendChild(new Option('好きな場面から始める',''));
- const fill=async()=>{if(sel.options.length>1)return;const q=(await T())[t[0]],g={};q.scn.forEach(x=>{const n=/^fr_/.test(x[0])?'友達':/_ev_/.test(x[0])?'着いてすぐ':/_rv_/.test(x[0])?'2回目に行くと':q.pl[x[1]]||x[1];if(!g[n]){g[n]=mk('optgroup');g[n].label=n;sel.appendChild(g[n])}g[n].appendChild(new Option({fr_meet:'はじめて会う',fr_trouble:'友達が教えてくれた困りごと',fr_event:'友達に会いに行く'}[x[0]]||x[2]||x[0],x[0]))})};
+ const fill=async()=>{if(sel.options.length>1)return;const q=(await T())[t[0]],g={};q.scn.forEach(x=>{const n=/^fr_/.test(x[0])?'友達':/_ev_/.test(x[0])?'着いてすぐ':/_rv_/.test(x[0])?'2回目に行くと':q.pl[x[1]]||x[1];if(!g[n]){g[n]=mk('optgroup');g[n].label=n;sel.appendChild(g[n])}g[n].appendChild(new Option((/_meet$/.test(x[0])?'はじめて会う':/_trouble$/.test(x[0])?'友達が教えてくれた困りごと':/_event$/.test(x[0])?'友達に会いに行く':'')||x[2]||x[0],x[0]))})};
  fill();sel.onchange=()=>{const v=sel.value;if(!v)return;sel.selectedIndex=0;gate(()=>start(t[0],'scene',v))};
  d.append(h,mk('small',t[5]+'場面・'+t[6]+'往復・単語カード'+t[7]+'枚'),r,sel);s.append(im,d);$('towns').appendChild(s)});
 $('mV').onclick=()=>{LS.setItem('nc_silent','0');mode()};$('mS').onclick=()=>{LS.setItem('nc_silent','1');mode();$('note').textContent=''};

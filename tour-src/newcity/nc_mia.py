@@ -157,10 +157,10 @@ TEACHERS = dict(
 
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
 WORDS = [
- ('hallway', '🚪', 'a', 'A', '廊下'), ('handshake', '🤝', 'a', 'A', '握手'), ('lawyer', '👨‍💼', 'a', 'A', '弁護士'), ('calculator', '🧮', 'a', 'A', '計算機'), ('sweat', '💦', 'mass', 'A', '汗'), ('detective', '🕵️', 'a', 'A', '探偵'), ('peel', '🍌', 'a', 'A', '(果物の)皮'),
- ('shade', '⛱️', 'mass', 'B', '日かげ'), ('courtyard', '🏛️', 'a', 'B', '中庭'), ('sunburn', '🥵', 'a', 'B', '日焼け'), ('tape measure', '📏', 'a', 'B', '巻き尺'), ('armchair', '🛋️', 'an', 'B', 'ひじかけいす'), ('claw', '🦀', 'a', 'B', '(動物の)つめ'), ('wrist', '⌚', 'a', 'B', '手首'),
+ ('hallway', '🚪', 'a', 'A', '廊下'), ('elbow', '💪', 'an', 'A', 'ひじ'), ('lawyer', '👨‍💼', 'a', 'A', '弁護士'), ('calculator', '🧮', 'a', 'A', '計算機'), ('sweat', '💦', 'mass', 'A', '汗'), ('detective', '🕵️', 'a', 'A', '探偵'), ('peel', '🍌', 'a', 'A', '(果物の)皮'),
+ ('shade', '⛱️', 'mass', 'B', '日かげ'), ('courtyard', '🏛️', 'a', 'B', '中庭'), ('sunburn', '🥵', 'a', 'B', '日焼け'), ('thread', '🧵', 'a', 'B', '糸'), ('armchair', '🛋️', 'an', 'B', 'ひじかけいす'), ('claws', '🦎', 'pl', 'B', '(動物の)つめ'), ('wrist', '⌚', 'a', 'B', '手首'),
  ('swamp', '🐊', 'a', 'C', '沼'), ('snout', '🐽', 'a', 'C', '(動物の)長い鼻先'), ('cookbook', '📖', 'a', 'C', '料理の本'), ('plantain', '🍌', 'a', 'C', '料理用のバナナ'), ('crust', '🥧', 'a', 'C', 'パイの皮'), ('thunderstorm', '⛈️', 'a', 'C', '雷雨'), ('hem', '👗', 'a', 'C', '(服の)すそ'),
- ('thimble', '🧵', 'a', 'D', '指ぬき'), ('scallop', '🐚', 'a', 'D', 'ホタテ貝'), ('tugboat', '🚢', 'a', 'D', '引き船'), ('twins', '👯', 'pl', 'D', 'ふたご'), ('dimples', '😊', 'pl', 'D', 'えくぼ'), ('paintbrush', '🖌️', 'a', 'D', '絵筆'), ('ledge', '🏢', 'a', 'D', '(窓の上などの)出っぱり'),
+ ('thimble', '🧵', 'a', 'D', '指ぬき'), ('scallop', '🐚', 'a', 'D', 'ホタテ貝'), ('tugboat', '🚢', 'a', 'D', '引き船'), ('tears', '😢', 'pl', 'D', '涙'), ('dimples', '😊', 'pl', 'D', 'えくぼ'), ('heat', '🥵', 'mass', 'D', '暑さ'), ('ledges', '🏢', 'pl', 'D', '(窓の上などの)出っぱり'),
 ]
 DRINKS = [('a café con leche', 'café con leche', '☕'), ('a cortadito', 'cortadito', '☕'), ('a cafecito', 'cafecito', '☕')]
 CAFE_SAY = [("Hey, mi amor. Coffee, or a very good excuse?", "There. One {d}. Two sips, not one.", "How is your {d}? Did it wake up your ears?", "Good. Now go and talk to somebody!"),

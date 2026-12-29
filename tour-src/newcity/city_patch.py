@@ -158,6 +158,7 @@ class Patch:
         s = re.sub(r"^ (%s|sv)\w+:(\{k:|function)[^\n]*\n" % c, '', s, flags=re.M)
         s = re.sub(r"'%s-[\w.-]+':(\[[^\]]*\]|\d+),?" % P, '', s)
         s = re.sub(r"(?<=[{,])%s_\w+:'\w+',?" % c, '', s)
+        self.droplines('art/gen_citybg1223.py', r"^S\('cb%s" % c)
         i = s.index('/* 2026-12-19 %s' % self.c['ja']) if '/* 2026-12-19 %s' % self.c['ja'] in s else s.index('ART.')
         i = s.rfind('\n', 0, i) + 1
         s = s[:i] + '\n'.join(L) + '\n' + s[i:]
@@ -174,7 +175,7 @@ class Patch:
         s = re.sub(r"('fr-%s': \()'m'" % c, lambda m: m.group(1) + "'%s'" % C.m.FRIEND['g'], s)
         s = s.replace('fr19h92-' + c, 'fr19h%d-%s' % (C.m.FRIEND['head'], c))
         self.wr('speaker_gender.py', s)
-        self.app('who_en.py', "import nc_run as _nc\nWHO_EN.update(dict((p['ja'], p['en']) for p in _nc.C.people.values()))\nWHO_EN.update(dict((p['en'], p['en']) for p in _nc.C.people.values()))")
+        self.app('who_en.py', "import nc_run as _nc\nfor _p in _nc.C.people.values():\n    WHO_EN.setdefault(_p['ja'], _p['en']); WHO_EN.setdefault(_p['en'], _p['en'])")
 
     # ---- 声(国ごとの表) ----
     def voices(self):
@@ -307,7 +308,7 @@ class Patch:
         s = one(s, r"'%s\. Our flight to Singapore is today\.'" % cc['en'], J(t['day_out']))
         g = dict((k, [[self.C.vid(x['id'])] + [] for p in nckit.SLOTS[k] for x in self.C.at(p)[:1]]) for k in ('arr', 'city', 'dep'))
         for k in ('arr', 'city', 'dep'):
-            s, n = re.subn(r"%s_%s:\[(\[[^\]]*\],?)+\]" % (c, k), lambda _: '%s_%s:%s' % (c, k, json.dumps(g[k])), s); assert n >= 1, ('GROUPS', k, n)
+            s, n = re.subn(r"%s_%s:\[(\[[^\]]*\],?)+\]" % (c, k), lambda _: '%s_%s:%s' % (c, k, json.dumps(g[k]).replace('"', "'")), s); assert n >= 1, ('GROUPS', k, n)
         s = one(s, r"^  %s:\['#f2c36a','\.{16}'.*?\]," % i, '  %s:%s,' % (i, J(m.STAMP)))
         s = one(s, r"^  %s:\{c:'Singapore'.*?\},\n" % i, '  %s:%s,\n' % (i, J(m.NEXT_LETTER)), re.M | re.S)
         s = one(s, r"^  %s:\{e:'[^\n]*" % i, '  %s:%s,' % (i, J(dict(e=m.PRAISE[0], j=m.PRAISE[1]))))
@@ -330,6 +331,8 @@ class Patch:
         for p in nckit.SLOT_IDS:
             if p == 'apt1': continue
             s, n = re.subn(r"'%s': '[\w-]+'" % p, "'%s': '%s'" % (p, C.places[p]['amb']), s, 1); assert n == 1, p
+        ap = dict(('nb_' + x['bg'], C.places[x['place']]['amb']) for x in C.of('apt'))
+        s, n = re.subn(r'^_apt_amb\(\)$', lambda _: 'PLACE.update(dict((k, v) for k, v in %r.items() if k not in PLACE))\n_apt_amb()' % ap, s, 1, re.M); assert n == 1, 'apt_amb'
         s = re.sub(r"^    '%s-(terminal|harbour)': [^\n]*\n" % c, '', s, flags=re.M)
         s = re.sub(r"'%s-harbour',? ?" % c, '', s)
         self.wr('amb236_data.py', s)

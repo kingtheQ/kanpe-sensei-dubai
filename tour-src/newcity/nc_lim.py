@@ -89,7 +89,7 @@ PEOPLE = {
  'breathlady': P('橋で息を止める人', 'Woman on the bridge', 'f', 'n1218h116-l_bridge', 'すぐ笑う。負けずぎらい。願いより、渡りきることに夢中', '橋の人(女・コート・ふくらんだほっぺた)'),
  'sandwichman': P('崖のサンドイッチ屋', 'Sandwich maker', 'm', 'n1218h118-l_market', '手紙を書くのが好き。約束は守るが、おそい客には小言。気に入った言葉をかべに書く', 'サンドイッチ屋(男・前かけ・おたま)'),
  'flyer': P('風を待つ人', 'Man in a helmet', 'm', 'n1217h131-f_deck', '高い所がこわいお父さん。娘にだけは言えない', '風を待つ人(男・ヘルメット・安全ベルト)'),
- 'ceviche': P('ラ・マルの給仕', 'Waiter', 'm', 'n254h116-a_waiter2', '歩きながらしか話せない。日系のおばあちゃんがじまん。今日の海を信じている', 'セビーチェの店の給仕(男・青い前かけ・大きな皿)'),
+ 'ceviche': P('ラ・マルの給仕', 'Waiter', 'm', 'n1217h118-f_checkout', '歩きながらしか話せない。日系のおばあちゃんがじまん。今日の海を信じている', 'セビーチェの店の給仕(男・青い前かけ・大きな皿)'),
  'ringlady': P('ピカロネスの屋台の人', 'Picarones seller', 'f', 'n1218h118-l_pub', 'せっかちで口が悪い。でも、おまけの1輪はかならずくれる。手は見ない', '屋台の人(女・白い前かけとぼうし・長い棒)'),
  'catman': P('猫にやさしい運転手', 'Truck driver', 'm', 'n1219h123-s_walker', 'こわい顔、高い声。猫の世話は職場にひみつ', '大きな体の男の人(男・革の上着・猫の皿)'),
  'brickreader': P('れんがを読む人', 'Woman reading bricks', 'f', 'n1217h154-m_forum', '働き者だったおじいちゃんの名前をさがす。しんみりする前に、冗談を言う', 'れんがを読む人(女・肩かけかばん・下を見ている)'),
@@ -157,9 +157,9 @@ TEACHERS = dict(
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
 WORDS = [
  ('ear', '👂', 'an', 'A', '耳'), ('cloud', '☁️', 'a', 'A', '雲'), ('hole', '🕳️', 'a', 'A', '穴'), ('string', '🧵', 'a', 'A', 'ひも'), ('dust', '🧹', 'mass', 'A', 'ほこり'), ('smoke', '💨', 'mass', 'A', '煙'), ('cheeks', '😊', 'pl', 'A', 'ほっぺた'),
- ('scratch', '🐾', 'a', 'B', '引っかき傷'), ('root', '🥕', 'a', 'B', '根っこ'), ('whistle', '🎵', 'a', 'B', '笛'), ('squash', '🎃', 'a', 'B', 'かぼちゃ'), ('belly', '🫃', 'a', 'B', 'おなか'), ('dishes', '🍽️', 'pl', 'B', 'お皿・食器'),
- ('ship', '🚢', 'a', 'C', '船'), ('whiskers', '🐱', 'pl', 'C', '(猫の)ひげ'), ('wrinkles', '👴', 'pl', 'C', 'しわ'), ('steering wheel', '🛞', 'a', 'C', '車のハンドル'), ('stitches', '🧶', 'pl', 'C', '編み目'), ('horn', '📯', 'a', 'C', 'クラクション'), ('granddaughter', '👧', 'a', 'C', '孫娘'), ('lawn', '🌱', 'a', 'C', '芝生'), ('earthquake', '🌐', 'an', 'C', '地震'),
- ('storeroom', '🏺', 'a', 'D', '倉庫'), ('doll', '🪆', 'a', 'D', '人形'), ('cardboard', '📦', 'mass', 'D', '厚紙・段ボール'), ('bookshelf', '📚', 'a', 'D', '本だな'), ('clay', '🏺', 'mass', 'D', '粘土'), ('brass', '🔔', 'mass', 'D', '真ちゅう'),
+ ('scratch', '🐾', 'a', 'B', '引っかき傷'), ('root', '🥕', 'a', 'B', '根っこ'), ('mud', '🟤', 'mass', 'B', 'どろ'), ('squash', '🎃', 'a', 'B', 'かぼちゃ'), ('belly', '🫃', 'a', 'B', 'おなか'), ('dishes', '🍽️', 'pl', 'B', 'お皿・食器'),
+ ('ship', '🚢', 'a', 'C', '船'), ('duck', '🦆', 'a', 'C', 'カモ'), ('wrinkles', '👴', 'pl', 'C', 'しわ'), ('library', '📚', 'a', 'C', '図書館'), ('stitch', '🧶', 'a', 'C', '編み目'), ('sigh', '😮‍💨', 'a', 'C', 'ため息'), ('granddaughter', '👧', 'a', 'C', '孫娘'), ('lawn', '🌱', 'a', 'C', '芝生'), ('earthquakes', '🌐', 'pl', 'C', '地震'),
+ ('storeroom', '🏺', 'a', 'D', '倉庫'), ('pots', '🏺', 'pl', 'D', 'つぼ'), ('electricity', '⚡', 'mass', 'D', '電気'), ('bookshelf', '📚', 'a', 'D', '本だな'), ('holes', '🕳️', 'pl', 'D', '穴'), ('cousin', '🧑‍🤝‍🧑', 'a', 'D', 'いとこ'),
 ]
 DRINKS = [('a black coffee from Cusco', 'black coffee', '☕'), ('a muña tea', 'muña tea', '🌿'), ('a lúcuma shake', 'lúcuma shake', '🥤')]
 CAFE_SAY = [("Hello, hello. Sit where you like. What can I make for you?", "One {d}. Slowly made, so please drink it slowly.", "Is the {d} all right? You can tell me.", "I'm glad. I'll tell the mountains."),
@@ -229,5 +229,5 @@ TALK_NOD = dict(f='uk', m='soft')
 
 # ---- 前の町・次の町(名前だけ)。prev2=2つ前 prev=1つ前 next=次 ----
 NEIGHBORS = dict(prev2=('ヘルシンキ', 'Helsinki', 24.96, 60.32), prev=('マドリード', 'Madrid', -3.57, 40.49), next=('クスコ', 'Cusco', -71.94, -13.54), air='')
-THIS_LETTER = dict(c='Lima', f='the sandwich shop by the sea cliff', t="Hello, King and Lulu!\nI hear you are flying to Lima.\nThe sky here is gray, but the food is full of color.\nCome hungry. I will save you a warm sandwich!",
+THIS_LETTER = dict(c='Lima', f='the sandwich shop by the sea cliff', t="Hello, King and Lulu!\nI hear you are flying to Lima.\nThe sky here is gray, but the food is full of color.\nLeave some room in your stomach. I will save you a warm sandwich!",
                    j="キング、ルル、こんにちは！\nリマへ飛んでくるって聞いたよ。\nこっちの空は灰色だけど、食べものは色とりどり。\nおなかをすかせておいで。あたたかいサンドイッチをとっておくね！", jf='海の崖のそばのサンドイッチ屋より')

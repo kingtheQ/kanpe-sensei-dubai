@@ -160,9 +160,9 @@ TEACHERS = dict(
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
 WORDS = [
  ('drawer', '🗄️', 'a', 'A', '引き出し'), ('bumps', '🥔', 'pl', 'A', 'でこぼこ'), ('glue', '🧴', 'mass', 'A', 'のり'), ('tongue', '👅', 'a', 'A', '舌'), ('collar', '👔', 'a', 'A', 'えり'), ('eyelashes', '👁️', 'pl', 'A', 'まつげ'), ('eyebrow', '🤨', 'an', 'A', 'まゆ毛'),
- ('bundle', '🌿', 'a', 'B', 'たば'), ('knot', '🪢', 'a', 'B', '結び目'), ('sawdust', '🪵', 'mass', 'B', '木くず'), ('sack', '🥔', 'a', 'B', '大きな袋'), ('dirt', '🟤', 'mass', 'B', '土'), ('broth', '🍲', 'mass', 'B', 'だし・スープ'), ('beak', '🐦', 'a', 'B', 'くちばし'),
+ ('bundle', '🌿', 'a', 'B', 'たば'), ('knot', '🪢', 'a', 'B', '結び目'), ('sawdust', '🪵', 'mass', 'B', '木くず'), ('braids', '👧', 'pl', 'B', '三つ編み'), ('dirt', '🟤', 'mass', 'B', '土'), ('broth', '🍲', 'mass', 'B', 'だし・スープ'), ('beak', '🐦', 'a', 'B', 'くちばし'),
  ('loom', '🧵', 'a', 'C', 'はた織りの道具'), ('weaver', '🧶', 'a', 'C', '織り手'), ('spindle', '🪀', 'a', 'C', '糸をつむぐ道具'), ('dye', '🎨', 'mass', 'C', '染料'), ('cedar', '🌳', 'a', 'C', 'セドロの木'), ('constellation', '✨', 'a', 'C', '星座'), ('crescent', '🌙', 'a', 'C', '三日月'),
- ('boulder', '🪨', 'a', 'D', '大きな岩'), ('gorge', '🏞️', 'a', 'D', '深い谷'), ('ridge', '⛰️', 'a', 'D', '山の背・尾根'), ('footpath', '🥾', 'a', 'D', '細い道'), ('cloister', '🏛️', 'a', 'D', '回廊'), ('nostrils', '👃', 'pl', 'D', '鼻の穴'),
+ ('boulder', '🪨', 'a', 'D', '大きな岩'), ('valley', '🏞️', 'a', 'D', '谷'), ('ridge', '⛰️', 'a', 'D', '山の背・尾根'), ('footpath', '🥾', 'a', 'D', '細い道'), ('crown', '👑', 'a', 'D', '王冠'), ('nostrils', '👃', 'pl', 'D', '鼻の穴'),
 ]
 DRINKS = [('a hand-poured coffee', 'hand-poured coffee', '☕'), ('a coffee with milk', 'coffee with milk', '🥛'), ('a muña tea', 'muña tea', '🌿')]
 CAFE_SAY = [("Hello! The music is loud, so speak up! What can I get you?", "Here you go. One {d}. Let it cool, slowly.", "So, how is the {d}? What do you taste?", "Come back when you want another valley!"),

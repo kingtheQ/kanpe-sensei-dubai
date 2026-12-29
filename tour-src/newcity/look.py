@@ -25,7 +25,7 @@ FS.prototype.abort=FS.prototype.stop=function(){this.k=0};window.SpeechRecogniti
 def main():
     root, out, page, code = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
     pi, pn = (int(x) for x in (sys.argv[5] if len(sys.argv) > 5 else '0/1').split('/'))   # 手分け: 0/6 など
-    C = nckit.City(code); os.makedirs(out, exist_ok=True); srv = serve(root); base = 'http://127.0.0.1:%d' % srv.server_address[1]; B = {}; bad = []
+    C = nckit.City(code); C.vid = lambda i, f=C.vid: {'fr_meet': 'fr_%s_meet' % code, 'fr_trouble': 'fr_hon_trouble', 'fr_event': 'fr_hon_event'}.get(i) or f(i); os.makedirs(out, exist_ok=True); srv = serve(root); base = 'http://127.0.0.1:%d' % srv.server_address[1]; B = {}; bad = []
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         def new(silent=0):
@@ -57,7 +57,7 @@ def main():
                     pg.wait_for_timeout(100); q += 1; st = pg.evaluate(STATE)
                     if st['vid'] == v: seen.add(st['ti'])
                     if st['done'] or st['view'] != 'scene' or (st['vid'] and st['vid'] != v): break
-                    if q % 6 == 0: pg.evaluate("()=>{var m=document.getElementById('msg');if(m&&__T.G.phase!=='opts')m.click();var o=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&/^(GO!|OK|▼|Next|つぎへ|とじる|マップにもどる)$/.test(x.textContent.trim())})[0];if(o)o.click()}")
+                    if q % 6 == 0: pg.evaluate("()=>{var m=document.getElementById('msg');if(m&&__T.G.phase!=='opts')m.click();var o=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.offsetParent&&/^(GO[!！]|OK|▼|Next|つぎへ|とじる|マップにもどる)$/.test(x.textContent.trim())})[0];if(o)o.click()}")
                 errs = pg.evaluate('()=>window.__errs')
                 if q < 900 and not errs: ok += 1
                 else: bad.append('%s 止まった場所 %s / エラー %s' % (v, json.dumps(st, ensure_ascii=False)[:420], errs[:2])); snap(pg, 'stuck_' + v); fresh(pg)
