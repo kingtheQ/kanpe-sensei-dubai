@@ -135,9 +135,9 @@ with sync_playwright() as pw:
         g0 = y['g']['got']; p.g.click('.btn.help'); p.run(100); y = p.st(); chk('ヘルプ: ルルが言う。その間はマイクを閉じ、ルルの声を聞き取らない', y['tts'] == 1 and y['live'] == 0 and y['talk'] == 1 and y['win'] == y['paper'][0], y); p.run(3500); y = p.st(); chk('言い終わったら、すぐ開く。ルルが言っても、進まない', y['live'] == 1 and y['g']['got'] == g0, y); p.close()
     # --- a 引きあげる ---
     if want('a'):
-        p = P(br); p.start('a'); seen = []; sizes = []; back = 0; big = 0
+        p = P(br); p.start('a'); seen = []; sizes = []; back = 0; big = 0; auto = 0
         for i in range(14):
-            x = p.until(lambda x: x['g']['mode'] == 'drop', why='次の影'); p.run(700); x = p.st(); k = x['g']['k']; seen.append(k); g0 = -1; c0 = x['g']['caught']
+            x = p.until(lambda x: x['g']['mode'] == 'drop', why='次の影'); p.run(700); x = p.st(); k = x['g']['k']; p.hear('well', True, 80); auto += p.st()['g']['got'] > 0; seen.append(k); g0 = -1; c0 = x['g']['caught']
             if i in (0, 5): p.shot('a%d-1' % i)
             for j in range(12):
                 t = 'go for a ' + k + (' ' + x['paper'][1] if len(x['paper']) > 1 and i % 2 else ''); p.hear(t, True, 420); y = p.st()
@@ -152,6 +152,7 @@ with sync_playwright() as pw:
             if len(p.over()): back += 100
         x = p.st(); chk('a: 声だけで14回引きあげられる・7つの物が全部出る', x['g']['caught'] == 14 and len(set(seen)) == 7, seen)
         chk('a: 上がった物が、もどることはない(だまっていても)', back == 0, back)
+        chk('a: 前の物で言った分で、次の物が勝手に上がらない', auto == 0, auto)
         chk('a: 同じ物が続けて出ない', all(a != b for a, b in zip(seen, seen[1:])), seen); chk('a: 同じ物でも、大きさが毎回ちがう', len(set(sizes)) == 14, sizes)
         chk('a: 残るのは、いちばん大きい記録だけ(声・言葉は残さない)', set(x['M']) == {'v', 'a', 'an', 'b', 's', 'c', 'cn'} and set(x['M']['a']) <= set(D.A), x['M']); chk('a: 14回の間、マイクは1度も閉じていない', x['sr'] == 1 and x['live'] == 1 and x['tts'] == 0, (x['sr'], x['tts'])); p.close()
     # --- b 打ちあげる ---
@@ -189,9 +190,16 @@ with sync_playwright() as pw:
             if i == 0: p.shot('c00-2')
             p.run(700)
         WANT = [t for s in D.C for t, _ in s['it']]; x = p.st(); chk('c: お手本どおりに言うだけでも、18個くっつけて、玉が星になる', f == 1 and order == WANT and x['g']['n'] == 18 and x['g']['own'] == 0, (f, order, x['g'])); p.run(1200); p.shot('c18-star')
-        x = p.until(lambda x: x['g']['mode'] == 'roll' and x['g']['n'] == 0, why='次の玉'); chk('c: 星が残って、次の玉がすぐ始まる・マイクは開いたまま', x['g']['stars'] == 1 and x['sr'] == 1 and x['tts'] == 0, x); p.close()
+        x = p.until(lambda x: x['g']['mode'] == 'roll' and x['g']['n'] == 0, why='次の玉'); chk('c: 星が残って、次の玉がすぐ始まる・マイクは開いたまま', x['g']['stars'] == 1 and x['sr'] == 1 and x['tts'] == 0, x)
+        p.until(lambda x: x['g']['ready']); p.hear('hello there', True, 900); a = p.st()['g']['n']; p.hear(p.st()['paper'][0], True, 700); b = p.st()['g']['n']; chk('c: 次の玉に、前の玉で言った分が勝手にくっつかない', (a, b) == (0, 1), (a, b)); p.close()
         p = P(br); p.start('c'); p.until(lambda x: x['g']['ready'])
         p.hear('I live in the living room', True, 700); x = p.st(); chk('c: お手本に無い自分の言葉でも、くっつく(2つ分育つ)', x['g']['own'] == 1 and x['g']['step'] == 2 and x['g']['k'] == 'pocket', x['g']); p.shot('c-own')
+        for t in ('in the bed', 'in the bath', 'in the kitchen', 'in the car'): p.hear(t, True, 900)   # 先の場面の物を、先に使ってしまう
+        z = []
+        for i in range(6):
+            x = p.until(lambda x: x['g']['mode'] == 'roll' and x['g']['ready'], why='次の物(先に使ったあと)'); a = x['g']['n']; p.run(900); y = p.st()['g']['n']; p.hear(x['paper'][0], True, 900); z.append((x['paper'][0], y - a, p.st()['g']['n'] - y))
+        chk('c: 物を先に使ってしまっても行きどまらない。もう一度出た物は、言い直すまでくっつかない', all(q[1:] == (0, 1) for q in z), z)
+        p.close(); p = P(br); p.start('c'); p.until(lambda x: x['g']['ready']); p.hear('I live in the living room', True, 700)
         p.hear('in my grandmother', True, 700); x = p.st(); chk('c: 絵の無い言葉は、言葉の札でくっつく', x['g']['own'] == 2, x['g'])
         p.close(); p = P(br); p.start('c'); p.until(lambda x: x['g']['ready'])
         p.hear('in Sundays', True, 500); x = p.st(); chk('c: in Sundays は、ぽよんとはねる(減らない・言葉で責めない)', x['g']['n'] == 0 and x['g']['step'] == 0 and x['win'] == '' and x['g']['k'] == 'pocket', x)

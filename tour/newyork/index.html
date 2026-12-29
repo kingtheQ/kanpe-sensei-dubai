@@ -13807,7 +13807,7 @@ var STK2=(function(){
  function listen(){
   if(!on()||R.hold||R.rec||R.talk||document.hidden||fing())return;
   var me=R,c,err='',t0=now(),fresh=1;try{c=new SR()}catch(e){toFing();return}
-  R.rec=c;R.H=null;R.cred={};R.sT=[];c.lang='en-US';c.continuous=true;c.interimResults=true;c.maxAlternatives=4;R.opens=(R.opens|0)+1;
+  R.rec=c;R.H=null;R.cred={};R.sT=[];R.cut=0;c.lang='en-US';c.continuous=true;c.interimResults=true;c.maxAlternatives=4;R.opens=(R.opens|0)+1;
   function mine(){return R===me&&R.rec===c}
   function live(){if(mine()){R.mic.classList.add('down','ftlisten')}}
   c.onaudiostart=live;c.onstart=function(){setTimeout(live,500)};
@@ -13943,7 +13943,7 @@ var STK2=(function(){
   function next(){var k,L=D.first;if(caught<3&&R.M.an===caught)k=L[caught];else{if(!bag.length){bag=shuffle(L.slice());if(caught===3)bag=bag.filter(function(q){return last.indexOf(q)<0});if(bag[0]===last[last.length-1])bag.push(bag.shift())}k=bag.shift()}last.push(k);   /* 7つを、混ぜた袋から順に出す(かたよらない) */
    var giant=R.M.an+caught>=2&&Math.random()<.17,gold=caught>0&&Math.random()<.14,f=giant?rnd(4,9):Math.exp(rnd(-.45,.75));
    th={k:k,cm:Math.max(3,Math.round(D.A[k].cm*f)),giant:giant,gold:gold,z:Math.min(giant?150:lim(58+f*24,64,104),H*.3),need:giant?6:caught?3+Math.floor(Math.random()*2):3,got:0,x:rnd(-1,1)*20,vy:0,w:0,on:0,ph:rnd(0,6)};
-   th.y=H+90;mode='drop';mt=now();bits=[];if(R.W)paper();eat(R.H,k,D.A[k].h);eat(R.H,'t',g.th());R.p.classList.remove('nx')}
+   th.y=H+90;mode='drop';mt=now();bits=[];if(R.W)paper();if(R.H&&R.H.S.length){R.cut=R.H.S[R.H.S.length-1].i+1;R.cred.f=0}eat(R.H,k,D.A[k].h);eat(R.H,'t',g.th());R.p.classList.remove('nx')}
   g.th=function(){return norm(D.A[th.k].tail).slice(-1).concat(norm(D.A[th.k].tail).slice(-1).map(function(w){return w.replace(/s$/,'')}))};
   g.init=function(){next()};
   g.words=function(){var L=[{t:'go for a '+th.k,g:[1,2]}];if(caught>=2||R.M.an>=2)L.push({t:D.A[th.k].tail,g:tg(D.A[th.k].tail),sub:1});return L};
@@ -13955,7 +13955,7 @@ var STK2=(function(){
    if(n){var ok=glued(X,h,FOR);okc(0);while(n--)pull(ok?1:.4,0,!ok);later(260,wipe)}
    if(R.W.length>1){n=fresh(X,'t',g.th());if(n){okc(1);pull(.8,1);later(300,wipe)}}
    /* 物の名前が別の語に聞こえた時も、for a まで言えていれば引ける */
-   if(!R.cred.f)R.cred.f=0;var F=X.S.filter(function(s){return s.fin&&!s.A.some(function(q){return at(q,h).length})&&s.A.some(function(q){var i=q.indexOf('for');return i>=0&&q.slice(i+1).some(function(w){return !DET[w]})})}).length;if(F>R.cred.f){R.cred.f=F;okc(0);pull(1);later(260,wipe)}};
+   if(!R.cred.f)R.cred.f=0;var F=X.S.filter(function(s){return s.i>=R.cut&&s.fin&&!s.A.some(function(q){return at(q,h).length})&&s.A.some(function(q){var i=q.indexOf('for');return i>=0&&q.slice(i+1).some(function(w){return !DET[w]})})}).length;if(F>R.cred.f){R.cred.f=F;okc(0);pull(1);later(260,wipe)}};
   function pull(p,tailed,weak){if(mode==='show')return;if(mode==='drop'){mode='up';th.on=1}hush();R.n++;th.on=1;var a=th.got;th.got=Math.min(th.need,th.got+p);kp=1;ropeK=1;mt=now();
    if(weak){AU.play('weak');buzz(8);th.w=1;return}
    var n=Math.round(th.got/th.need*7);AU.play('pull',n);buzz(tailed?[14,30,22]:18);shake(tailed?9:6);R.hs=.045;part(W*.5+th.x,mg.y+60,10,['#fff','#ffb300','#e8590c'],190,200);
@@ -14011,7 +14011,7 @@ var STK2=(function(){
   g.S=function(){return {mode:mode,p:p,tp:tp,i:i0,n:n,s:S&&S.k,car:car.length,best:R.M.b,ch:ch,full:full}};
   function pick(){var s=R.M.s,L=D.B.filter(function(q){return !(s[q.k]>=99)});S=L[0]||D.B[Math.floor(Math.random()*D.B.length)];n=lim(s[S.k]|0||S.first,S.first,S.c.length);full=0}
   g.init=function(){pick();reset()};
-  function reset(){if(R.W)hush();mode='wait';p=tp=1;v=0;Q=[];car=[];i0=0;ch=0;la=0;if(R.W){paper()}if(R.H)S.c.forEach(function(q,i){eat(R.H,S.k+i,q.h)});R.snd=Math.max(R.snd,now()-3000)}
+  function reset(){if(R.W)hush();mode='wait';p=tp=1;v=0;Q=[];car=[];i0=0;ch=0;la=0;if(R.W){paper()}if(R.H)S.c.forEach(function(q,i){R.cred[S.k+i]=cnt(R.H,q.h)});R.snd=Math.max(R.snd,now()-3000)}
   g.words=function(){return S.c.slice(0,n).map(function(q){return {t:q.t,g:tg(q.t)}})};
   g.model=function(){return S.c.slice(i0>=n?0:i0,n).map(function(q){return q.t}).join(' ')};
   g.can=function(i){return (mode==='wait'||mode==='up')&&i===i0+Q.length};
@@ -14072,7 +14072,8 @@ var STK2=(function(){
   function r00(){return lim(H*.085,28,40)}
   function sz(){var u=Math.min(1,step/need()),a=Math.log(D.size[st]),b=Math.log(D.size[st+1]);return Math.exp(a+(b-a)*u)}
   function fmt(m){return m<1?Math.round(m*100)+'cm':m<1000?(m<10?m.toFixed(1):Math.round(m))+'m':m<1e7?Math.round(m/1000).toLocaleString('en-US')+'km':(Math.round(m/1e6)*1000).toLocaleString('en-US')+'km'}
-  function nextObj(){var L=D.C[st].it,q;for(;;){q=L[it%L.length];if(!used[q[1]]||it>=L.length)break;it++}obj={t:q[0],k:q[1],x:W+70,at:now()};it++;paper0();}
+  function nextObj(){var L=D.C[st].it,q;for(;;){q=L[it%L.length];if(!used[q[1]]||it>=L.length)break;it++}if(used[q[1]]){used[q[1]]=0;eat(R.H,'c'+q[1],D.dic[q[1]])}   /* 自分の言葉で先に使って、物が足りなくなった時: もう一度出す。前に言った分では、くっつかない */
+   obj={t:q[0],k:q[1],x:W+70,at:now()};it++;paper0();}
   function paper0(){if(R.W)paper()}
   g.init=function(){st=0;it=0;step=0;used={};on2=[];N=0;own=0;size=D.size[0];nextObj()};
   g.words=function(){return [{t:obj.t,g:[0]}]};
@@ -14081,23 +14082,23 @@ var STK2=(function(){
   g.said=function(){okc(0);catchIt(obj.k,null,false)};
   function key(w){for(var k in D.dic)if(D.dic[k].indexOf(w)>=0)return k;return ''}
   /* 聞こえた文から「in + 物」を全部さがす → [{w:語, k:絵のキー or '', g:のりがあるか}] */
-  g.find=function(X){var o=[],s2=D.stop;X.S.forEach(function(s){s.A.forEach(function(A,ai){for(var i=0;i<A.length;i++){
+  g.find=function(X){var o=[],s2=D.stop;X.S.forEach(function(s){if(s.i<R.cut)return;s.A.forEach(function(A,ai){for(var i=0;i<A.length;i++){
      var w=A[i],k=obj&&(D.dic[obj.k].indexOf(w)>=0||(D.near[obj.k]||[]).indexOf(w)>=0)?obj.k:key(w);
      if(k){var b=i-1;while(b>=0&&(DET[A[b]]||(b>0&&!IN[A[b]]&&i-b<3&&s2.indexOf(A[b])<0)))b--;var gl=b>=0&&(A[b]==='in'||A[b]==='inside'||A[b]==='into'||(obj&&k===obj.k&&IN[A[b]]));o.push({w:w,k:k,g:gl,fin:s.fin});continue}
      if(ai===0&&A[i]==='in'&&s.fin){var j=i+1;while(j<A.length&&DET[A[j]])j++;var L=[];while(j<A.length&&L.length<2&&s2.indexOf(A[j])<0&&!DET[A[j]]&&!key(A[j])){L.push(A[j]);j++}if(L.length&&!(j<A.length&&key(A[j]))){var z=L.join(' ');o.push({w:z,k:'',g:true,no:D.no.indexOf(L[0])>=0,fin:true})}}
      else if(A[i]==='in'&&A[i+1]&&D.no.indexOf(A[i+1])>=0)o.push({w:A[i+1],k:'',g:true,no:true,fin:s.fin})}})});return o};
   g.hear=function(X){lights(tail(X,null));if(mode!=='roll')return;var F=g.find(X),me=obj;
-   F.forEach(function(f){if(mode!=='roll')return;var id=f.k||f.w,mine=me&&f.k===me.k&&obj===me;if(used[id]&&!mine)return;
+   F.forEach(function(f){if(mode!=='roll')return;var id=f.k||f.w,mine=me&&f.k===me.k&&obj===me&&cnt(X,D.dic[me.k].concat(D.near[me.k]||[]))>(R.cred['c'+me.k]|0);if(used[id]||me&&f.k===me.k&&!mine)return;
     if(f.no){if(!f.fin||used['!'+f.w])return;used['!'+f.w]=1;bounce(f.w);return}
     if(!f.g){if(mine&&f.fin&&!me.slid&&me.x<=tx()+40){me.slid=now();AU.play('slip')}return}
-    if(used[id])return;if(mine)okc(0);catchIt(f.k,f.k?null:f.w,!mine)})};
+    if(mine)okc(0);catchIt(f.k,f.k?null:f.w,!mine)})};
   function bounce(w){hush();AU.play('boing');buzz([8,24,8]);bn={w:w,at:now(),x:bx()+ball.r+30,y:gy()-ball.r};ball.sq=-.2;later(320,wipe)}
   function catchIt(k,w,mineOwn){if(mode!=='roll')return;hush();R.n++;used[k||w]=1;var o;if(!mineOwn&&obj){o={k:k,x:obj.x,y:obj.y||gy()-40};obj=null}else o={k:k,w:w,x:W+30,y:rnd(H*.2,H*.5)};o.own=mineOwn;o.at=now();o.x0=o.x;o.y0=o.y;fl.push(o);if(mineOwn){own++;later(320,wipe);tell('きみの ことば！',1300,1)}}
   function join(o){var a=rnd(0,2*PI),t=now();N++;step+=o.own?2:1;on2.push({k:o.k,w:o.w,a:a-ball.a,d:.86,z:lim(ball.r*1.05,36,80),at:t});if(on2.length>46)on2.shift();AU.play('stick',Math.min(9,step+st));buzz(o.own?[16,24,30]:16);shake(o.own?11:6);R.hs=.05;ball.sq=.22;part(bx()+Math.cos(a)*ball.r,gy()-ball.r+Math.sin(a)*ball.r,o.own?26:12,['#fff','#ffb300','#e8590c'],o.own?330:210,420);size=sz();R.M.cn=Math.max(R.M.cn,own);if(size>R.M.c)R.M.c=size;store();
    if(mode!=='roll')return;
-   if(step>=need()){mode='grow';mt=t;later(330,function(){AU.play('zoom');buzz([30,30,60]);if(st+1>=D.C.length)finish();else{later(520,function(){st++;it=0;step=0;on2.forEach(function(q){q.z*=r00()/ball.r*.9;q.d*=1});on2=on2.filter(function(q){return q.z>5});sc=0;mode='roll';ball.r=r00();obj=null;nextObj()})}})}
+   if(step>=need()){mode='grow';mt=t;later(330,function(){AU.play('zoom');buzz([30,30,60]);if(st+1>=D.C.length)finish();else{later(520,function(){st++;it=0;step=0;on2.forEach(function(q){q.z*=r00()/ball.r*.9;q.d*=1});on2=on2.filter(function(q){return q.z>5});sc=0;mode='roll';ball.r=r00();obj=null;nextObj();if(R.H)g.hear(R.H)})}})}
    else later(o.own?80:160,function(){if(!obj&&mode==='roll')nextObj()})}
-  function finish(){mode='star';mt=now();stars++;tell('きみの玉が、星になった！',3000);later(500,function(){AU.play('best');part(W*.5,H*.3,40,['#ffd23e','#fff','#ff8f1a'],420,300)});later(3000,function(){ball={r:r00(),a:0,vr:0,sq:0};mode='roll';g.init()})}
+  function finish(){mode='star';mt=now();stars++;tell('きみの玉が、星になった！',3000);later(500,function(){AU.play('best');part(W*.5,H*.3,40,['#ffd23e','#fff','#ff8f1a'],420,300)});later(3000,function(){ball={r:r00(),a:0,vr:0,sq:0};mode='roll';if(R.H&&R.H.S.length){var z=R.H.S[R.H.S.length-1];R.cut=z.i+(z.fin?1:0)}g.init()})}
   g.frame=function(t,dt){var h=hum(t),i,q,G2=gy(),C=D.C[st],z=1,B=bx();
    if(mode==='grow'){var u=Math.max(0,(t-mt-330)/520);z=1/(1+u*u*2.2)}
    var wait=obj&&obj.x<=tx();sp+=((wait||mode!=='roll'?0:300)-sp)*Math.min(1,dt*7);if(mode==='grow'||mode==='star')sp*=.9;sc+=sp*dt;
