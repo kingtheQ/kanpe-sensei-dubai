@@ -1968,6 +1968,7 @@ def onemap_patch(o, page, modes_of):
     js += "\n" + _rd('onestop1228.js').replace("/*ONECITY*/''", "'" + ('' if page == 'tour' else page) + "'")   # 2026-12-28(キング実機): 1か所は1回で終わる
     if page != 'tour': o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}", "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(ONE1228.depEnd(S))return;")
     js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない
+    js += "\n" + stick_js()   # くっつき方(キング 2026-12-29・試作)。まだどの場面からも呼んでいない
     return rep(o, "\nvar phoQ", "\n" + js + "\nvar phoQ")
 def hotel1225_js(page, modes_of):
     """2026-12-25(キング実機指摘): 地図で離れていたホテルの中の場所を、ホテルの丸から選ぶ。その都市に該当する場所がなければ空"""
@@ -1976,6 +1977,9 @@ def hotel1225_js(page, modes_of):
     h.check(page, dict((p['id'], p['v']) for v in modes_of.values() for p in v))
     d = {'h': h.HOTELS[page], 't': h.TEXT}
     return _rd('hotel1225.js').replace('/*HOTEL1225*/null', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+def stick_js():
+    import stick1229_data as sk
+    return _rd('stick1229.js').replace('/*STICK*/null', json.dumps(sk.js(), ensure_ascii=False, separators=(',', ':')))
 def pocketmap_js():
     # 陸の形は 世界マップ(world/index.html・手書き)の LAND をそのまま使う(1か所の正本)
     _w = open(os.path.join(ROOT, 'world', 'index.html'), encoding='utf-8').read()

@@ -802,6 +802,9 @@
   "test_stayref196.py": {
    "sec": 125.1
   },
+  "test_stick1229.py": {
+   "sec": 145.0
+  },
   "test_stuck1222.py": {
    "sec": 92.4
   },
