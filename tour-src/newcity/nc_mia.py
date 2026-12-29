@@ -71,7 +71,7 @@ PEOPLE = {
  'liftman': P('エレベーターを直す人', 'Elevator repairman', 'm', 'n1221h131-b_riverside', '静かな所が好き。鳥の声と昼ごはんを食べる。仲間にはないしょ', '修理の人(男・作業着・サンドイッチと道具箱)'),
  'croquetagirl': P('カフェ・ラ・カレタの店員', 'Cafe staff', 'f', 'n254h118-a_mcafe', '早口で「なんか」「超」が多い。はいといいえを、いつもまぎらわしく言う', '若い店員(女・茶色の前かけ・トングと紙ぶくろ)'),
  'nurse': P('夜勤明けの看護師', 'Nurse', 'f', 'n1218h201-l_rider', '眠くて、ことばが短い。でも、見すてられない。終点まで寝て帰る', '夜勤明けの看護師(女・水色の仕事着に上着・大きな水筒・目が半分)'),
- 'detective': P('案内の窓口の人', 'Information desk', 'f', 'n1218h118-l_askme', '迷子を「事件」とよぶ。探偵になりたい。解決したあとが、いちばんうれしい', '案内の窓口の人(女・紺の上着・小さな手帳とえんぴつ)'),
+ 'detective': P('案内の窓口の人', 'Information desk', 'f', 'n1218h201-l_mdesk', '迷子を「事件」とよぶ。探偵になりたい。解決したあとが、いちばんうれしい', '案内の窓口の人(女・紺の上着・小さな手帳とえんぴつ)'),
  'windowlady': P('窓口の人', 'Coffee window staff', 'f', 'n1218h118-l_belem', 'だれでも家族にしてしまう。手はとまらない。ひとりで飲む人を、ほうっておけない', 'ベルサイユの窓口の人(女・白い前かけ・銀のポット)'),
  'leaver': P('帰ると言う常連さん', 'Regular customer', 'm', 'n254h154-a_flea', '「もう帰る」と1日5回言う。話はいつも、とちゅう。さみしがり', '年配の常連(男・帽子・車の鍵・小さなカップ)'),
  'waitress': P('鏡の部屋の給仕', 'Waitress', 'f', 'n1218h154-n_brk', '背中を向けていても、鏡で全部見ている。ぶっきらぼうで、めんどう見がいい', '年季の入った給仕(女・白いブラウスと黒いスカート・えんぴつを髪に)'),
@@ -90,7 +90,7 @@ PEOPLE = {
  'sprayer': P('スプレーの係', 'Spray paint artist', 'f', 'n1220h154-sg_bfly', '自分の絵も消えると知っている。手は速く、心はあっさり', 'スプレー体験の係(女・指が7色・首にマスク)'),
  'captain': P('湾の船の案内', 'Boat guide', 'm', 'n1217h123-z_boat', '冗談は2回言う。妻に頭が上がらない', '船の案内の人(男・船の帽子・マイク)'),
  'gatorguide': P('湿地の案内人', 'Everglades guide', 'm', 'n1220h154-sg_gguide', '声をひそめる。湿地を「川」とよんでほしい。ワニには敬意をはらう', '湿地のトラムの案内人(男・つばの帽子・緑のシャツ・遠くを指さす)'),
- 'canelady': P('雨やどりの人', 'Lady with an umbrella', 'f', 'n254h116-a_cat', '傘を開かない。雨がやむと、少しがっかりする', '雨やどりの年配の人(女・つえ・閉じた傘)'),
+ 'canelady': P('雨やどりの人', 'Lady with an umbrella', 'f', 'n1219h154-s_hat', '傘を開かない。雨がやむと、少しがっかりする', '雨やどりの年配の人(女・つえ・閉じた傘)'),
  'lawyer': P('背広の弁護士', 'Lawyer', 'm', 'n1218h118-l_cko', '完ぺきに見せたいのに、手に汗。電車をぐるぐる回って気持ちを整える', '背広の弁護士(男・赤いネクタイ・しめった紙の束)'),
  'checkin': P('チェックインの係員', 'Check-in staff', 'm', 'n1218h118-l_out', 'かばんを生きもののように話す。床に広げられた物を、全部おぼえている', 'チェックインの係員(男・制服・会社のマークなし)'),
  'security': P('保安検査の係員', 'Security staff', 'f', 'n139h114-sec_n2', 'もと花屋。包み紙をやぶるのが、何よりつらい', '保安検査の係員(女・紺の制服・うすい手ぶくろ)'),
@@ -158,11 +158,11 @@ TEACHERS = dict(
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
 WORDS = [
  ('hallway', '🚪', 'a', 'A', '廊下'), ('elbow', '💪', 'an', 'A', 'ひじ'), ('lawyer', '👨‍💼', 'a', 'A', '弁護士'), ('calculator', '🧮', 'a', 'A', '計算機'), ('sweat', '💦', 'mass', 'A', '汗'), ('detective', '🕵️', 'a', 'A', '探偵'), ('peel', '🍌', 'a', 'A', '(果物の)皮'),
- ('shade', '⛱️', 'mass', 'B', '日かげ'), ('courtyard', '🏛️', 'a', 'B', '中庭'), ('sunburn', '🥵', 'a', 'B', '日焼け'), ('thread', '🧵', 'a', 'B', '糸'), ('armchair', '🛋️', 'an', 'B', 'ひじかけいす'), ('claws', '🦎', 'pl', 'B', '(動物の)つめ'), ('wrist', '⌚', 'a', 'B', '手首'),
+ ('shade', '⛱️', 'mass', 'B', '日かげ'), ('courtyard', '🏛️', 'a', 'B', '中庭'), ('sunburn', '🥵', 'a', 'B', '日焼け'), ('pleats', '👔', 'pl', 'B', '(服の)ひだ'), ('armchair', '🛋️', 'an', 'B', 'ひじかけいす'), ('claws', '🦎', 'pl', 'B', '(動物の)つめ'), ('wrist', '⌚', 'a', 'B', '手首'),
  ('swamp', '🐊', 'a', 'C', '沼'), ('snout', '🐽', 'a', 'C', '(動物の)長い鼻先'), ('cookbook', '📖', 'a', 'C', '料理の本'), ('plantain', '🍌', 'a', 'C', '料理用のバナナ'), ('crust', '🥧', 'a', 'C', 'パイの皮'), ('thunderstorm', '⛈️', 'a', 'C', '雷雨'), ('hem', '👗', 'a', 'C', '(服の)すそ'),
  ('thimble', '🧵', 'a', 'D', '指ぬき'), ('scallop', '🐚', 'a', 'D', 'ホタテ貝'), ('tugboat', '🚢', 'a', 'D', '引き船'), ('tears', '😢', 'pl', 'D', '涙'), ('dimples', '😊', 'pl', 'D', 'えくぼ'), ('heat', '🥵', 'mass', 'D', '暑さ'), ('ledges', '🏢', 'pl', 'D', '(窓の上などの)出っぱり'),
 ]
-DRINKS = [('a café con leche', 'café con leche', '☕'), ('a cortadito', 'cortadito', '☕'), ('a cafecito', 'cafecito', '☕')]
+DRINKS = [('a cafe con leche', 'cafe con leche', '☕'), ('a cortadito', 'cortadito', '☕'), ('a cafecito', 'cafecito', '☕')]
 CAFE_SAY = [("Hey, mi amor. Coffee, or a very good excuse?", "There. One {d}. Two sips, not one.", "How is your {d}? Did it wake up your ears?", "Good. Now go and talk to somebody!"),
             ("Look, it is my cousin! What are we drinking?", "One {d}, with extra sugar and extra gossip.", "Still drinking? You are the slowest cousin I have.", "Dale! Say hello to the ocean."),
             ("I started yours when I saw your shoes. Right?", "Here is your {d}. My mother made me make it again. It is better now.", "Everything okay? You look like you want one more.", "Come back before you miss me.")]
@@ -174,7 +174,7 @@ TOPICS = ["Who did you share your coffee with?", "What color was the flag at the
 STALK = dict(
  sets={2: [('hello', "Is this window always so loud?", "Loud? This is the quiet hour.", "Then I want to hear the loud one!"), ('seat', "Is there space for one more elbow?", "For a small elbow, yes.", "Mine is very small. Thank you!")],
        3: [('tips', "What should a beginner order?", "A cortadito. A little milk, a little mercy.", "Mercy sounds good to me!"), ('local', "Is that a domino in your hand?", "It is my lucky one. The table is missing it.", "Then somebody is looking for you!"), ('weather', "Will it rain today, do you think?", "Yes. No. Both, before lunch.", "I will bring half an umbrella!")],
-       4: [('wait', "Is your coffee ready?", "It was. My brother drank it.", "You need a faster hand!"), ('praise', "What a great shirt! So many pockets.", "This one is for keys. This one is for candy. This one, I forgot.", "Maybe there is candy in all of them!"), ('hello', "How is your day going?", "I washed my car. So now it will rain.", "Thank you! I love the rain."), ('place', "Why is everybody hugging?", "They said goodbye. That was half an hour ago.", "Then I have time for another coffee!")],
+       4: [('wait', "Is your coffee ready?", "It was. My brother drank it.", "You need a faster hand!"), ('praise', "What a great shirt! So many pockets.", "Keys here. Candy here. And this one... I forgot.", "Maybe there is candy in all of them!"), ('hello', "How is your day going?", "I washed my car. So now it will rain.", "Thank you! I love the rain."), ('place', "Why is everybody hugging?", "They said goodbye. That was half an hour ago.", "Then I have time for another coffee!")],
        5: [('place', "What is that rooster doing on the corner?", "He is a statue. But he looks at me.", "Does he look at everybody?", "Only at people with bread.", "I am hiding mine right now!"),
            ('weather', "Aren't you hot in that jacket?", "Outside, yes. Inside, it is winter.", "Oh! The air conditioner!", "I keep a scarf in my car, too.", "In Miami! I will remember that."),
            ('tips', "How do you eat this without a mess?", "Lean forward, like you are bowing.", "I am from Japan. I can bow!", "Ha! Then you were born for pastelitos.", "My shirt will thank you."),
@@ -198,7 +198,7 @@ STAMP = ['#7cc4ee', '................', '.......p........', '.......pp.......', 
 NEXT_LETTER = {'c': 'Dallas', 'f': 'the fire keeper at the smoky lunch place', 't': 'Hello from Dallas!\nOur fire has been awake all night, waiting for you.\nWalk slow, say hi to everybody, and come hungry.\nP.S. Your coat will smell like us for a week. Sorry!', 'j': 'ダラスから、こんにちは！\nうちの火は、ひと晩じゅう起きて、おふたりを待っています。\nゆっくり歩いて、みんなにあいさつして、おなかをすかせて来てね。\n追伸\u3000コートは1週間、うちのにおいがします。ごめんなさい！', 'jf': '煙の香りの食堂の、火の番より'}
 PRAISE = ("You ask, you laugh, you share your coffee. You talk like one of us now!", "聞いて、笑って、コーヒーを分ける。もう、わたしたちの仲間の話し方よ！")
 CARL = dict(genre='写真のうら', item='post', look=['📷', 'BACK OF A PHOTO'], ja='奥さんが書いた、写真のうらのひとこと（マイアミの日焼け）', have='An old photo from Miami. My wife wrote on the back. Can you read it for me?',
-            paper=['This is the day you fell asleep on the beach.', 'Only half of your face was in the shade.', 'For one week, you were red on the left and white on the right.', 'You said, "Why did you not wake me up?"', 'I said, "You looked so happy." I was also laughing.'],
+            paper=['The day you slept on the beach.', 'Only half of your face was in the shade.', 'So you were red on the left and white on the right.', 'Why did I not wake you?', 'You looked so happy. And I was laughing.'],
             thanks=[['smile', 'Red on the left! The waiter called me Mister Flag all week.'], ['smile', 'She was laughing... Yes. I heard it in my sleep. Thank you.']])
 MUSIC = ('tres', 'pluck', 'clapsticks', '3組の弦の小さなギター(トレス)と、拍子木のような音(クラーベ)')
 VOICE_INTRO = 'en-US の声で(スペイン語の混ざる英語の専用の声なし)'

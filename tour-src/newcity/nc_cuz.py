@@ -66,11 +66,11 @@ def P(ja, en, g, art, mood, look): return dict(ja=ja, en=en, g=g, art=art, mood=
 PEOPLE = {
  'walker': P('到着の通路の係員', 'Airport staff', 'f', 'n1218h118-l_askme', '「空港でいちばんおそい女」がじまん。だれよりもゆっくり歩く', '到着の通路の係員(女・制服・手をうしろで組む)'),
  'pointer': P('ドアを指さす係員', 'Airport guard', 'm', 'n1221h177-b_gchange', '一日じゅう指さしている。無表情で、少しさびしい。娘には仕事をかくしている', '通路の係員(男・制服・うでをのばしてドアを指す)'),
- 'bridesister': P('緑のかばんの旅行者', 'Traveler', 'f', 'n254h123-a_plaka', '姉の結婚式のくつを運ぶ心配性。くつに話しかける', '旅行者(女・こまった顔・かどのこわれた緑のかばん)'),
- 'taxidesk': P('タクシー窓口の係', 'Taxi desk staff', 'f', 'n1218h118-n_out', '客引きをにらみ返す門番。ぶっきらぼうで、いちばん頼れる', 'タクシー窓口の係(女・黒い上着・うで組み・紙のたば)'),
+ 'bridesister': P('緑のかばんの旅行者', 'Traveler', 'f', 'n1218h154-n_gct', '姉の結婚式のくつを運ぶ心配性。くつに話しかける', '旅行者(女・こまった顔・かどのこわれた緑のかばん)'),
+ 'taxidesk': P('タクシー窓口の係', 'Taxi desk staff', 'f', 'n1218h201-l_mdesk', '客引きをにらみ返す門番。ぶっきらぼうで、いちばん頼れる', 'タクシー窓口の係(女・黒い上着・うで組み・紙のたば)'),
  'driver': P('古い車の運転手', 'Taxi driver', 'm', 'n1218h201-l_cab', '20年いっしょの車「セニョーラ」を家族のように大事にする', '運転手(男・上着・布で車をみがく)'),
  'groom': P('あした結婚する人', 'Man with flowers', 'm', 'n1218h118-l_cko', '夜明け前から、花たばと「はい」の練習。緑のかばんの旅行者の、姉の結婚相手', 'あした結婚する人(男・黒い上着・少ししおれた小さな花たば)'),
- 'iperu': P('観光案内の係', 'Tourist desk staff', 'f', 'n1219h118-s_trs', '全部教えたくて、がまんできない。地図が赤い丸だらけ', '観光案内の係(女・めがね・赤いペンと地図)'),
+ 'iperu': P('観光案内の係', 'Tourist desk staff', 'f', 'n1219h170-s_wharf', '全部教えたくて、がまんできない。地図が赤い丸だらけ', '観光案内の係(女・めがね・赤いペンと地図)'),
  'railsales': P('列車の窓口の係', 'Train ticket staff', 'm', 'n1217h170-m_mouth', 'きちょうめん。むずかしい駅名を、みんなに言わせたい', '列車の窓口の係(男・ベスト・切符と時計)'),
  'soupwoman': P('空港の食堂の人', 'Restaurant staff', 'f', 'n1218h154-n_brk', '着いた日の大盛りは、ぜったいに出さない。母親のような「だめ」', '食堂の人(女・前かけ・メモ帳)'),
  'newguy': P('初日の係員', 'New security staff', 'm', 'n1217h118-f_museum', '働きはじめて8分。声も手もふるえる。すなおによろこぶ', '保安検査の新人(男・新しい制服・紙を両手で持つ)'),
@@ -92,7 +92,7 @@ PEOPLE = {
  'buslady': P('バスの列の係', 'Bus line staff', 'f', 'n1218h201-l_bus', '早足で列をさばく。運転手の弟がじまん', 'バスの列の係(女・制服・切符を切る道具)'),
  'steward': P('列車の乗務員', 'Train steward', 'm', 'n1217h118-f_checkout', '飲み物は得意、ショーは苦手。ドアにぶつかるのがこわい', '列車の乗務員(男・ベスト・セーターを2枚)'),
  'gateman': P('マチュピチュの門の係', 'Gate officer', 'm', 'n153h114-guide', '「だめ」と言うのがつらくて眠れない。最後の一言だけ、うれしそう', '門の係(男・制服・券を読む機械)'),
- 'cloudlady': P('年配の旅の人', 'Old traveler', 'f', 'n254h116-a_cat', '写真を30年、冷蔵庫にはってきた。待つのが上手', '年配の旅の人(女・雨の上着・かばんを前に)'),
+ 'cloudlady': P('年配の旅の人', 'Old traveler', 'f', 'n1219h154-s_hat', '写真を30年、冷蔵庫にはってきた。待つのが上手', '年配の旅の人(女・雨の上着・かばんを前に)'),
  'parkwoman': P('遺跡の係の人', 'Park warden', 'f', 'n1218h185-l_park', 'リャマを同僚とよぶ。せかして失敗したことがある', '遺跡の係の人(女・緑の上着・無線機)'),
  'checkin': P('チェックインの係員', 'Check-in staff', 'f', 'n1218h154-l_card', 'かばんを人のように話す。ふくらんで帰る人を見るのが好き', 'チェックインの係員(女・制服とスカーフ・会社のマークなし)'),
  'security': P('保安検査の係員', 'Security staff', 'm', 'n262h118-hnd_immig', 'はさみや鍵に話しかける。冗談には、冗談だと言いそえる', '保安検査の係員(男・制服・手ぶくろ)'),
@@ -151,10 +151,10 @@ STAYREF = dict(t24='Twenty-four hours up here first, please. Come back after {T}
 
 TEACHERS = dict(
  f=dict(name='Olivia', voice='en-GB-OliviaNeural', trait='ゆっくり歩く人。戸口や扉を数えるのが好き', **{'from': 'England'}, line=[
-   "Come in, come in. Sit before you speak. That's how we begin up here.", "I'm Olivia, from a flat town in England. No hills at all! And you?", "Japan! So you have mountains. You were ready for this place.",
+   "Come in. I'm Olivia. Sit before you speak. That's how we begin.", "I'm from a flat town in England. No hills at all! And you?", "Japan! So you have mountains. You were ready for this place.",
    "All the way around the world? And I get tired going to the market.", "Lovely. One small sentence at a time, like stairs.", "Go gently. Count a door or two for me."]),
  m=dict(name='Tony', voice='en-US-TonyNeural', trait='もと長距離バスの運転手。声は大きいが、ここで「ゆっくり」をおぼえた', **{'from': 'Chicago'}, line=[
-   "Hey, hey! Welcome! Don't mind the hat, it has ears.", "Tony, from Chicago. I drove a bus. Now I walk. You?", "Japan! I hear your buses are on time. I'm jealous.",
+   "Hey, hey! I'm Tony! Don't mind the hat, it has ears.", "I'm from Chicago. I drove a bus. Now I walk. You?", "Japan! I hear your buses are on time. I'm jealous.",
    "The whole world! What a route! Who's driving?", "That's it. Say it short, say it proud.", "Mind the step, folks! And come back soon!"]))
 
 # (語, 絵が無いときの絵文字, 形, 組, 日本語の意味=報告用)
@@ -164,7 +164,7 @@ WORDS = [
  ('loom', '🧵', 'a', 'C', 'はた織りの道具'), ('weaver', '🧶', 'a', 'C', '織り手'), ('spindle', '🪀', 'a', 'C', '糸をつむぐ道具'), ('dye', '🎨', 'mass', 'C', '染料'), ('cedar', '🌳', 'a', 'C', 'セドロの木'), ('constellation', '✨', 'a', 'C', '星座'), ('crescent', '🌙', 'a', 'C', '三日月'),
  ('boulder', '🪨', 'a', 'D', '大きな岩'), ('valley', '🏞️', 'a', 'D', '谷'), ('ridge', '⛰️', 'a', 'D', '山の背・尾根'), ('footpath', '🥾', 'a', 'D', '細い道'), ('crown', '👑', 'a', 'D', '王冠'), ('nostrils', '👃', 'pl', 'D', '鼻の穴'),
 ]
-DRINKS = [('a hand-poured coffee', 'hand-poured coffee', '☕'), ('a coffee with milk', 'coffee with milk', '🥛'), ('a muña tea', 'muña tea', '🌿')]
+DRINKS = [('a hand-poured coffee', 'hand-poured coffee', '☕'), ('a coffee with milk', 'coffee with milk', '🥛'), ('a muna tea', 'muna tea', '🌿')]
 CAFE_SAY = [("Hello! The music is loud, so speak up! What can I get you?", "Here you go. One {d}. Let it cool, slowly.", "So, how is the {d}? What do you taste?", "Come back when you want another valley!"),
             ("Hey, the bean people! What is it today?", "One {d}. New beans, and they are in a good mood.", "Do you taste something new? Take your time.", "I'll write that on my sign. See you!"),
             ("My favorite noses are back! What will you smell today?", "Here. One {d}, and I drew a small llama for you.", "It looks like a dog? It is a llama. Look again.", "Next time, I will draw the ears better!")]
@@ -175,7 +175,7 @@ TOPICS = ["Which hill made you stop today?", "Did you find all twelve corners?",
 
 STALK = dict(
  sets={2: [('hello', "Do you come here a lot?", "Every day. My legs come alone now.", "Smart legs!"), ('seat', "Is this seat free?", "Yes. It only looks busy because of my hat.", "Thank you. Nice hat!")],
-       3: [('tips', "How do you walk up these hills?", "I stop and look at the view. Even when there is no view.", "Ha ha! I will do that, too."), ('local', "Did you grow up here?", "Yes, on the steepest street. My mother threw me my lunch.", "Did you catch it?"), ('weather', "Is it going to rain?", "Look at that dog. He is going home. So, yes.", "I trust the dog.")],
+       3: [('tips', "How do you walk up these hills?", "I stop for the view. Even when there is none.", "Ha ha! I will do that, too."), ('local', "Did you grow up here?", "Yes, on the steepest street. My mother threw me my lunch.", "Did you catch it?"), ('weather', "Is it going to rain?", "Look at that dog. He is going home. So, yes.", "I trust the dog.")],
        4: [('wait', "Are you waiting for someone?", "My brother. He said five minutes, one hour ago.", "Then he is almost here!"), ('praise', "I like your blanket.", "My aunt wove it. She says it remembers her.", "It has beautiful colors."), ('hello', "How is your day going?", "Good. I went up the hill, and I came down again.", "That is a full day!"), ('place', "What is that bell?", "That one is for lunch, I think. I hope.", "I hope so, too!")],
        5: [('place', "Who lives behind that blue door?", "A man with seven clocks.", "Is he always on time?", "Never. Every clock is different.", "I want to meet him!"),
            ('weather', "How is it hot and cold on the same day?", "The sun is close here, and so is the night.", "What do you wear?", "Everything. Then I take it off, one by one.", "I will copy you!"),

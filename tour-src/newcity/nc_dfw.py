@@ -73,14 +73,14 @@ PEOPLE = {
  'shuttle': P('空港のバスの運転手', 'Shuttle driver', 'f', 'n1218h201-l_bus', '無人の電車に本気でやきもちを焼いている。話を聞いてくれる客が宝物', 'ターミナル・リンクの運転手(女・紺の上着・片手はいつもハンドル)'),
  'railhelp': P('駅の案内係', 'Station staff', 'f', 'n152h114-rail', '人の予定を聞いて、かわりに決めてしまう。かばんの置き場所にきびしい', '駅の案内係(女・青い帽子とシャツ・腰に手)'),
  'hatguard': P('ハットの番をする人', 'Young traveler', 'm', 'n1224h149-sin-jewel-traveler-front', '礼儀正しすぎて動けなくなる心配性。すぐもらい泣きする', '旅の若い人(男・緑のシャツ・両手を上げている)'),
- 'burgerguy': P('ハンバーガーの店員', 'Burger staff', 'm', 'n1218h118-l_sardine', '客に名前をつけるのが生きがい。選び直しは受けつけない', 'ハンバーガーの店員(男・前かけ・マイク)'),
+ 'burgerguy': P('ハンバーガーの店員', 'Burger staff', 'm', 'n1219h154-s_chips', '客に名前をつけるのが生きがい。選び直しは受けつけない', 'ハンバーガーの店員(男・前かけ・マイク)'),
  'silverman': P('ターミナルBの駅の係', 'Station staff', 'm', 'n1217h154-m_metro', '新しい電車がじまん。でも来るのは迷子ばかりで、少し傷ついている', '駅の係(男・紺の制服・白い手ぶくろ)'),
  'cutter': P('肉の切り分け係', 'Meat cutter', 'm', 'n1217h116-z_alley', '1日に使う言葉の数が決まっている。やさしさは肉の切り方に出る', 'ピーカン・ロッジの切り分け係(男・がっしり・茶色い前かけ・長い包丁)'),
  'firelady': P('火の番の人', 'Pit keeper', 'f', 'n1218h118-l_pub', '火を赤ちゃんのように育てている。声はいつもひそひそ', '火の番の人(女・黒いTシャツ・厚い手ぶくろ・灰のついたブーツ)'),
  'whiteshirt': P('白いシャツの会社員', 'Office worker', 'f', 'n1218h118-n_out', '完ぺき主義。毎週、自分に危険な昼ごはんを課している', '相席の会社員(女・まっ白なシャツ・そでまくりなし)'),
  'pecanlady': P('ピーカン売りの人', 'Pecan seller', 'f', 'n1218h118-l_belem', '両親のけんかを世界じゅうの人に決めてもらおうとしている', 'ピーカン売りの人(女・白い前かけ・手の中に木の実)'),
  'farmer': P('さつまいもの農家の人', 'Farmer', 'm', 'n1217h170-m_market', 'とても背が高くて、とても声が小さい。いもには名前と思い出がある', '農家の人(男・とても背が高い・オーバーオール・土のついた手)'),
- 'dogman': P('大きな犬の飼い主', 'Dog owner', 'm', 'n254h131-a_lyca', '犬に引っぱられて生きている。あやまるのが早い', '大きな犬の飼い主(男・緑のシャツ・小馬くらいの灰色の犬)'),
+ 'dogman': P('大きな犬の飼い主', 'Dog owner', 'm', 'n1218h185-l_lead', '犬に引っぱられて生きている。あやまるのが早い', '大きな犬の飼い主(男・緑のシャツ・小馬くらいの灰色の犬)'),
  'front': P('ホテルのフロント', 'Hotel front desk', 'f', 'n1218h154-l_front', '都会の人のふりがじょうず。ほっとすると、いなかの言葉が出る', 'ザ・ジュールのフロント(女・濃い色の細い上着・まとめた髪)'),
  'poolguy': P('プールの係', 'Pool staff', 'm', 'n1221h131-b_riverside', '固まった客を何人も助けてきた。じつは自分もはしまで行ったことがない', '屋上プールの係(男・白いシャツ・積んだタオル)'),
  'doorman': P('ドアマン', 'Doorman', 'm', 'n1218h170-n_bell', '負けずぎらい。相手は大きな目玉の彫刻', 'ホテルのドアマン(男・長い上着と帽子・腕組み)'),
@@ -88,10 +88,10 @@ PEOPLE = {
  'porchman': P('望遠鏡の年配の人', 'Man at the telescope', 'm', 'n254h154-a_flea', '毎晩、家の明かりを見に来る。妻の話になると若くなる', '望遠鏡の年配の人(男・白いひげ・帽子・古い腕時計)'),
  'deskgirl': P('会社員の人', 'Office worker', 'f', 'n1218h116-l_bridge', '休みたいと言えない人。牛の銅像にだけ本音を言う', '昼休みの会社員(女・赤いシャツ・首から名札・サンドイッチ)'),
  'quietman': P('博物館の入口の人', 'Museum door staff', 'm', 'n1218h154-n_church', '低い声で、待つことを知っている人。急がせない', '博物館の入口の人(男・紺の上着・両手を前に)'),
- 'pongqueen': P('卓球のおばあさん', 'Ping-pong lady', 'f', 'n254h116-a_cat', '負け知らず。つえは相手を油断させるため', '卓球のおばあさん(女・紫のワンピース・つえとラケット)'),
+ 'pongqueen': P('卓球のおばあさん', 'Ping-pong lady', 'f', 'n1219h154-s_hat', '負け知らず。つえは相手を油断させるため', '卓球のおばあさん(女・紫のワンピース・つえとラケット)'),
  'motorman': P('路面電車の運転士', 'Trolley driver', 'm', 'n1218h116-l_tram', '電車を家族のように「彼女」とよぶ。機嫌をとるのも仕事', '路面電車の運転士(男・紺の制帽と上着・手は電車のかべに)'),
  'planemom': P('飛行機を待つ人', 'Woman by the speaker', 'f', 'n1218h201-l_rider', '機長の娘の声を無線で聞きに来る。車輪が着くまで息を止める', '広場の人(女・黄色い上着・スピーカーを見上げる)'),
- 'hatman': P('帽子の人', 'Hat maker', 'm', 'n254h118-a_olive', '人の頭を本のように読む。言葉は少なく、手は急がない', '帽子の人(男・年配・茶色い前かけ・両手でハットのつばを持つ)'),
+ 'hatman': P('帽子の人', 'Hat maker', 'm', 'n1218h154-n_park', '人の頭を本のように読む。言葉は少なく、手は急がない', '帽子の人(男・年配・茶色い前かけ・両手でハットのつばを持つ)'),
  'bootlady': P('ブーツ売り場の人', 'Boot seller', 'f', 'n1217h107-z_choc', 'サイズの数字を信じない。足音で分かるという', 'ブーツ売り場の人(女・茶色い前かけ・片手にブーツ)'),
  'drover': P('牛追いのドローバー', 'Drover', 'm', 'n1221h154-b_pmahout', '人には照れ、牛には敬語。待つのが仕事の半分', '牛追いのドローバー(男・1800年代の服・革の足おおい・ブーツ・ハット)'),
  'shovelman': P('シャベルの人', 'Man with a shovel', 'm', 'n1217h185-f_tbill', '行進のいちばんうしろの人。拍手されたことがない', 'シャベルの人(男・年配・作業着・大きなシャベル)'),
@@ -165,15 +165,15 @@ TEACHERS = dict(
 WORDS = [
  ('tie', '👔', 'a', 'A', 'ネクタイ'), ('heel', '👢', 'a', 'A', 'かかと'), ('jar', '🫙', 'a', 'A', 'ふたつきのびん'), ('thumb', '👍', 'a', 'A', '親指'), ('puppy', '🐶', 'a', 'A', '子犬'), ('stomach', '😋', 'a', 'A', 'おなか・胃'),
  ('leash', '🦮', 'a', 'B', '犬のひも'), ('stain', '👕', 'a', 'B', 'しみ'), ('eyelid', '😉', 'an', 'B', 'まぶた'), ('porch', '🏡', 'a', 'B', '玄関先'), ('rocking chair', '🪑', 'a', 'B', 'ゆりいす'), ('creek', '🏞️', 'a', 'B', '小川'), ('yawn', '🥱', 'a', 'B', 'あくび'), ('ash', '🔥', 'mass', 'B', '灰'),
- ('flood', '🌊', 'a', 'C', '大水'), ('herd', '🐄', 'a', 'C', '動物の群れ'), ('hay', '🌾', 'mass', 'C', '干し草'), ('barn', '🏚️', 'a', 'C', '納屋・車庫'), ('goats', '🐐', 'pl', 'C', 'やぎ'), ('saddle', '🐴', 'a', 'C', '鞍'), ('lasso', '🤠', 'a', 'C', '投げなわ'), ('cactus', '🌵', 'a', 'C', 'サボテン'),
+ ('flood', '🌊', 'a', 'C', '大水'), ('herd', '🐄', 'a', 'C', '動物の群れ'), ('hay', '🌾', 'mass', 'C', '干し草'), ('barn', '🏚️', 'a', 'C', '納屋・車庫'), ('cane', '🦯', 'a', 'C', 'つえ'), ('saddle', '🐴', 'a', 'C', '鞍'), ('lasso', '🤠', 'a', 'C', '投げなわ'), ('cactus', '🌵', 'a', 'C', 'サボテン'),
  ('rattlesnake', '🐍', 'a', 'D', 'ガラガラヘビ'), ('shelves', '🗄️', 'pl', 'D', '棚'), ('mesquite', '🪵', 'a', 'D', 'メスキートの木'), ('eyeball', '👁️', 'an', 'D', '目玉'), ('pumpkin', '🎃', 'a', 'D', 'かぼちゃ'), ('squeak', '🚋', 'a', 'D', 'キーッという音'),
 ]
-DRINKS = [('an iced tea', 'iced tea', '🧊'), ('a root beer', 'root beer', '🥤'), ('a lemonade', 'lemonade', '🍋')]
+DRINKS = [('an iced tea', 'iced tea', '🧊'), ('a peach soda', 'peach soda', '🥤'), ('a lemonade', 'lemonade', '🍋')]
 CAFE_SAY = [("Come on in! Sit anywhere. What are you drinking?", "One {d}, big as Texas. Use both hands.", "Did that {d} hit the spot?", "Good! I'd fill it again, but then you'd never leave."),
             ("Hey there, sunshine. Something cold?", "Here's your {d}. Mind the ice, it jumps.", "You finished the whole {d}? All of it?", "Well, I'm impressed. My cousin still has his from Tuesday."),
             ("You're back! I told the kitchen you would be.", "Your {d}. I put the good straw in it.", "Need a bigger glass for that {d} next time?", "Thought so. I'll go look for a bucket.")]
 MENU_Q = "All right, what are we doing next?"
-ACK = ["Well, I'll be!", "You don't say!", "Now that's a story.", "I'd pay to see that.", "Same thing happened to my uncle.", "Big smile, I love it.", "Keep going, I'm all ears.", "Texas is lucky to have you!"]
+ACK = ["Well, I'll be!", "You don't say!", "Now that's a story.", "I'd love to see that.", "Same thing happened to my uncle.", "Big smile, I love it.", "Keep going, I'm all ears.", "Texas is lucky to have you!"]
 TOPICS = ["Fatty or lean? What did you say at the counter?", "Did you meet a longhorn up close?", "What was the biggest thing on your plate today?", "Did anybody call you honey today?", "What shape was the best cloud you saw?",
           "Did you try on a cowboy hat?", "Would you swim out over the street?", "Did you hear the trolley sing?", "Who did you wave at today?", "What does Texas smell like to you?"]
 
@@ -185,7 +185,7 @@ STALK = dict(
            ('weather', "Look at that dark cloud!", "Give it ten minutes. It'll change its mind.", "It sounds like my friend Lulu.", "And my aunt. She's bought one hat six times.", "Six times? The same hat?"),
            ('tips', "What do I say to a longhorn?", "Nothing. Let him go first.", "Does he say something?", "With his eyes. Mostly, he says grass.", "I look like that before breakfast!"),
            ('local', "Do you know all these people?", "No, but I wave at every one of them.", "Do they wave back?", "Always. You can't leave a wave hanging.", "Then hello, everybody!")],
-       6: [('hello', "You look very proud today.", "My daughter drove the tractor. All by herself.", "Wow! How old is she?", "Fifty-two. She was scared of it till today.", "It is never too late!"),
+       6: [('hello', "You look very proud today.", "My daughter drove the tractor. All by herself.", "Wow! Is she a big girl now?", "She has two kids of her own. She was scared till today.", "It is never too late!"),
            ('tips', "What is in that little notebook?", "Good places for pie. It's private.", "Can I see just one line?", "One. Quick. ...That's enough.", "I saw it! It said peach!"),
            ('weather', "Do you like the summer here?", "Nobody likes it. We just brag about it.", "How hot does it get?", "The hens lay boiled eggs.", "That saves time!"),
            ('local', "What do you love about this place?", "How low the sky starts.", "How low does it start?", "Right at your ankles. There's no hill in the way.", "I should look down more!")]},

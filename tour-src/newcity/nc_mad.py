@@ -148,10 +148,10 @@ TEACHERS = dict(
 WORDS = [
  ('chin', '🧔', 'a', 'A', 'あご'), ('sleeve', '👕', 'a', 'A', 'そで'), ('wool', '🧶', 'mass', 'A', '羊毛・毛糸'), ('pillow', '🛏️', 'a', 'A', 'まくら'), ('slice', '🍰', 'a', 'A', 'ひと切れ'), ('nail', '🔨', 'a', 'A', 'くぎ'), ('wind', '🌬️', 'mass', 'A', '風'),
  ('violets', '🪻', 'pl', 'B', 'すみれ'), ('goosebumps', '🐔', 'pl', 'B', '鳥はだ'), ('hammer', '🔨', 'a', 'B', 'かなづち'), ('medicine', '💊', 'mass', 'B', '薬'), ('storm', '🌩️', 'a', 'B', 'あらし'), ('crowd', '👥', 'a', 'B', '人ごみ'), ('skin', '✋', 'mass', 'B', 'ひふ・はだ'),
- ('saffron', '🌺', 'mass', 'C', 'サフラン'), ('oars', '🚣', 'pl', 'C', 'オール(こぐ道具)'), ('column', '🏛️', 'a', 'C', '柱'), ('marble', '⬜', 'mass', 'C', '大理石'), ('temples', '⛩️', 'pl', 'C', '神殿'), ('horses', '🐎', 'pl', 'C', '馬'), ('wheels', '🛞', 'pl', 'C', '車輪'),
+ ('saffron', '🌺', 'mass', 'C', 'サフラン'), ('oars', '🚣', 'pl', 'C', 'オール(こぐ道具)'), ('column', '🏛️', 'a', 'C', '柱'), ('marble', '⬜', 'mass', 'C', '大理石'), ('rumor', '🗣️', 'a', 'C', 'うわさ'), ('strips', '🍖', 'pl', 'C', '細長い切れ'), ('wheels', '🛞', 'pl', 'C', '車輪'),
  ('kettle', '🫖', 'a', 'D', 'やかん'), ('knitting', '🧣', 'mass', 'D', '編み物'), ('scream', '😱', 'a', 'D', 'さけび声'), ('bite', '😋', 'a', 'D', 'ひと口'), ('drawing', '✏️', 'a', 'D', 'えんぴつの絵'), ('neighbor', '🏘️', 'a', 'D', 'おとなりさん'), ('circles', '⭕', 'pl', 'D', '輪・まる'),
 ]
-DRINKS = [('a café con leche', 'café con leche', '☕'), ('a cortado', 'cortado', '☕'), ('a hot chocolate', 'hot chocolate', '🍫')]
+DRINKS = [('a cafe con leche', 'cafe con leche', '☕'), ('a cortado', 'cortado', '☕'), ('a hot chocolate', 'hot chocolate', '🍫')]
 CAFE_SAY = [("Hola! Tell me, what will it be?", "Here. One {d}. Careful, it is hot.", "And the {d}? Good, no?", "Of course it is. Until next time."),
             ("You again! That is good. What today?", "One {d}. I made this one myself.", "Better than last time? Be honest.", "Ha. I like honest people."),
             ("I saw you from the door. The same as always?", "One {d}, for my two regulars.", "Quiet today, yes? I put it extra full.", "Go, go. The street is waiting for you.")]

@@ -70,12 +70,12 @@ PEOPLE = {
  'fruitofficer': P('食べ物の検査の係', 'Food check officer', 'f', 'n147h114-cust', 'くだものが大好きなのに、一日じゅう「だめ」と言う仕事。マンゴーに弱い', '検査の係官(女・制服・手ぶくろ)'),
  'busdriver': P('空港バスの運転手', 'Bus driver', 'f', 'n1218h201-l_bus', 'クラクションを、言葉として聞き分ける。渋滞に文句を言いながら、街がじまん', '空港バスの運転手(女・シャツ・片ひじを窓に)'),
  'grandpa': P('看板を持ったおじいさん', 'Grandfather with a sign', 'm', 'n254h154-a_flea', '孫に会いたくて、だれにでも「おかえり」と言ってしまう。めがねは車の中', '出むかえのおじいさん(男・ぼうし・厚紙の看板)'),
- 'sweetlady': P('あまい物の店の人', 'Sweets shop staff', 'f', 'n1218h118-l_belem', '大げさなため息が商売道具。お客のため息に点をつける', 'あまい物の店の人(女・前かけ・胸に手)'),
+ 'sweetlady': P('あまい物の店の人', 'Sweets shop staff', 'f', 'n1218h193-l_bfast', '大げさなため息が商売道具。お客のため息に点をつける', 'あまい物の店の人(女・前かけ・胸に手)'),
  'jaguarman': P('動かないタクシーの店員', 'Mototaxi cafe staff', 'm', 'n1217h185-f_tbill', '動かない運転席で、毎日世界を旅している。家で待つ小さな娘への土産話を集める', 'カフェの店員(男・運転手のぼうし・ハンドルをにぎる)'),
  'taxidesk': P('タクシー乗り場の係', 'Taxi stand staff', 'm', 'n153h114-guide', '「すぐ来ます」を一日百回言う。本人も、来るとは思っていない。明るい心配性', 'タクシー乗り場の係(男・上着・無線機)'),
  'barista': P('コーヒーをいれる人', 'Barista', 'f', 'n1217h116-m_barista', 'クスコ生まれ。豆にだけは、ふるさとの話をする。見られると緊張する', 'アルテサノ・カフェの店員(女・前かけ・細い注ぎ口のやかん)'),
  'baker': P('パンを焼く人', 'Baker', 'm', 'n1217h116-m_trat', '人間には3語まで。パンには子守歌。笑ったことを認めない', 'パン職人(男・うでを組む・粉だらけの前かけ)'),
- 'lonchelady': P('ロンチェのご婦人', 'Lady at tea', 'f', 'n254h116-a_cat', 'ひとりで食べる人をほうっておけない。うわさ話はパンと同じくらい大事', '年配のご婦人(女・カーディガン・ティーカップ)'),
+ 'lonchelady': P('ロンチェのご婦人', 'Lady at tea', 'f', 'n1219h154-s_hat', 'ひとりで食べる人をほうっておけない。うわさ話はパンと同じくらい大事', '年配のご婦人(女・カーディガン・ティーカップ)'),
  'alpacalady': P('アルパカの店の人', 'Sweater shop owner', 'f', 'n1217h107-z_choc', 'セーターを1枚ずつ人として扱う。似合わない人には売らない。照れると早口', 'セーターの店の人(女・三つ編み・編み棒)'),
  'potter': P('焼き物の店の人', 'Potter', 'm', 'n1217h170-m_mouth', '口べた。自分の代わりに、びんに鳴いてもらう。静かで、ときどきおかしい', '焼き物の人(男・どろのついた前かけ・鳥のびん)'),
  'shopboy': P('かばんの店の若い人', 'Bag shop seller', 'm', 'n1217h123-z_boat', '人を信じすぎる。「すぐもどる」はサンドイッチ1個分。店番がすぐ見つかる特技', 'かばんの店の若い人(男・Tシャツ・スマホ)'),
@@ -158,10 +158,10 @@ TEACHERS = dict(
 WORDS = [
  ('ear', '👂', 'an', 'A', '耳'), ('cloud', '☁️', 'a', 'A', '雲'), ('hole', '🕳️', 'a', 'A', '穴'), ('string', '🧵', 'a', 'A', 'ひも'), ('dust', '🧹', 'mass', 'A', 'ほこり'), ('smoke', '💨', 'mass', 'A', '煙'), ('cheeks', '😊', 'pl', 'A', 'ほっぺた'),
  ('scratch', '🐾', 'a', 'B', '引っかき傷'), ('root', '🥕', 'a', 'B', '根っこ'), ('mud', '🟤', 'mass', 'B', 'どろ'), ('squash', '🎃', 'a', 'B', 'かぼちゃ'), ('belly', '🫃', 'a', 'B', 'おなか'), ('dishes', '🍽️', 'pl', 'B', 'お皿・食器'),
- ('ship', '🚢', 'a', 'C', '船'), ('duck', '🦆', 'a', 'C', 'カモ'), ('wrinkles', '👴', 'pl', 'C', 'しわ'), ('library', '📚', 'a', 'C', '図書館'), ('stitch', '🧶', 'a', 'C', '編み目'), ('sigh', '😮‍💨', 'a', 'C', 'ため息'), ('granddaughter', '👧', 'a', 'C', '孫娘'), ('lawn', '🌱', 'a', 'C', '芝生'), ('earthquakes', '🌐', 'pl', 'C', '地震'),
- ('storeroom', '🏺', 'a', 'D', '倉庫'), ('pots', '🏺', 'pl', 'D', 'つぼ'), ('electricity', '⚡', 'mass', 'D', '電気'), ('bookshelf', '📚', 'a', 'D', '本だな'), ('holes', '🕳️', 'pl', 'D', '穴'), ('cousin', '🧑‍🤝‍🧑', 'a', 'D', 'いとこ'),
+ ('ship', '🚢', 'a', 'C', '船'), ('hummingbird', '🐦', 'a', 'C', 'ハチドリ'), ('wrinkles', '👴', 'pl', 'C', 'しわ'), ('library', '📚', 'a', 'C', '図書館'), ('stitch', '🧶', 'a', 'C', '編み目'), ('sigh', '😮‍💨', 'a', 'C', 'ため息'), ('granddaughter', '👧', 'a', 'C', '孫娘'), ('lawn', '🌱', 'a', 'C', '芝生'), ('earthquakes', '🌐', 'pl', 'C', '地震'),
+ ('storeroom', '🏺', 'a', 'D', '倉庫'), ('horns', '🚗', 'pl', 'D', '(車の)クラクション'), ('electricity', '⚡', 'mass', 'D', '電気'), ('bookshelf', '📚', 'a', 'D', '本だな'), ('crack', '⚡', 'a', 'D', 'ひび'), ('cousin', '🧑‍🤝‍🧑', 'a', 'D', 'いとこ'),
 ]
-DRINKS = [('a black coffee from Cusco', 'black coffee', '☕'), ('a muña tea', 'muña tea', '🌿'), ('a lúcuma shake', 'lúcuma shake', '🥤')]
+DRINKS = [('a black coffee from Cusco', 'black coffee', '☕'), ('a muna tea', 'muna tea', '🌿'), ('a lucuma shake', 'lucuma shake', '🥤')]
 CAFE_SAY = [("Hello, hello. Sit where you like. What can I make for you?", "One {d}. Slowly made, so please drink it slowly.", "Is the {d} all right? You can tell me.", "I'm glad. I'll tell the mountains."),
             ("You came back! I was hoping. What will it be?", "One {d}. I was not nervous this time. Well, a little.", "Better than before? Really?", "Now I'm smiling all day. See you!"),
             ("I heard your robot from the kitchen. The same table?", "One {d}, for our own people.", "The baker asked who you are. He never asks!", "Go on, then. The gray is lovely today.")]
@@ -172,7 +172,7 @@ TOPICS = ["Did you hold your breath on the bridge?", "What did the bird bottle s
 
 STALK = dict(
  sets={2: [('hello', "Is the sky gray every day?", "No, no. Some days, it's dark gray.", "Ha ha! Then today is a bright day!"), ('seat', "Is this chair free?", "It is now. My bag was tired, but she can stand.", "Thank you. And thank you, bag!")],
-       3: [('tips', "What goes well with this coffee?", "Bread with lúcuma. It looks boring. It isn't.", "I trust you. One of those, then!"), ('local', "Where do people go on a free day?", "To the cliff. We look at the sea and talk about the clouds.", "I like clouds, too."), ('weather', "Do I need an umbrella here?", "An umbrella? I've never owned one.", "Not even one? Wow!")],
+       3: [('tips', "What goes well with this coffee?", "Bread with lúcuma. It looks boring. It isn't.", "I trust you. One of those, then!"), ('local', "Where do people go on a free day?", "To the cliff. We talk about the clouds. For hours.", "I like clouds, too."), ('weather', "Do I need an umbrella here?", "An umbrella? I've never owned one.", "Not even one? Wow!")],
        4: [('wait', "Are you waiting for somebody?", "My cousin. She said al toque. So, maybe Thursday.", "Ha ha! I know that word now."), ('praise', "What a beautiful bag!", "My aunt made it. It took her a whole winter.", "It looks like a small garden."), ('hello', "How is your day going?", "My bus moved! Twice!", "Then this is a great day!"), ('place', "Who made those dolls?", "People up in the mountains. Each one is somebody's neighbor.", "That one looks like my uncle!")],
        5: [('place', "What is all that noise outside?", "Our horns. Nobody is angry. We're only talking.", "How do you say I love you with a horn?", "Two short, one long. It worked for my parents.", "I will remember that one!"),
            ('weather', "Does the sun ever come out here?", "In summer. We don't trust it at first.", "And then what do you do?", "Then everybody goes to the beach on the same day.", "That must be a full beach!"),
@@ -197,8 +197,8 @@ STAMP = ['#cfd6de', '................', '.sss............', 'sssss...g.......', 
 NEXT_LETTER = {'c': 'Cusco', 'f': 'the juice lady at the market', 't': 'Hello from Cusco, my king!\nWe are very high up, so please walk slowly.\nDrink water, eat a little, and bring a warm hat.\nI will keep a chair for you. No ice, right?', 'j': 'クスコから、こんにちは、わたしの王さま！\nここはとても高いところだから、ゆっくり歩いてね。\n水を飲んで、食事は少なめに、あたたかいぼうしを持ってきて。\nいすをひとつ、とっておくよ。氷はなし、だよね？', 'jf': '市場のジュース屋より'}   # クスコの nc_cuz.py の THIS_LETTER と同じ
 PRAISE = ("When you came, you looked at the words. Now you look at us. Chévere!", "来たときは、言葉のほうを見てたのに。今は、わたしたちの顔を見て話してる。チェベレ！")
 CARL = dict(genre='思い出', item='post', look=['🌅', 'ONE MINUTE OF SUN'], ja='奥さんとの思い出（リマの崖で待ったお日さま）', have='This card is from Lima. My wife wrote it on the cliff. Will you read it?',
-            paper=['We sat on the cliff all day and waited for the sun.', 'You gave me your coat, and you sang very badly.', 'A dog came and sat between us.', 'Then one minute of gold, right on the water!', 'I was looking at you. How was it, dear?'],
-            thanks=[['smile', 'How was it? I never knew, dear. I was looking at you, too.'], ['smile', 'Thank you. We both missed the sun that day. And I was so happy.']])
+            paper=['We sat on the cliff all day and waited for the sun.', 'You gave me your coat, and you sang very badly.', 'A dog came and sat between us.', 'Then one minute of gold on the water!', 'I was looking at you. How was it, dear?'],
+            thanks=[['smile', 'One minute of gold on the water! I never saw it, dear. I was looking at you.'], ['smile', 'Thank you. We both missed the sun that day. And I was so happy.']])
 MUSIC = ('charango', 'pluck', 'clapsticks', '小さな10本弦のギター、チャランゴと、箱をたたくような乾いた音')
 VOICE_INTRO = '専用ロケールなし → 代替：en-US＋en-GB'
 VOICE_ROWS = [('入国審査官', 'en-US-DavisNeural', '男・落ち着いた'), ('空港係員', 'en-US-MichelleNeural', '女・中堅'), ('ホテル受付', 'en-GB-ElliotNeural', '男・中堅'), ('カフェ店員', 'en-US-JaneNeural', '女・若め'), ('タクシー運転手', 'en-US-JasonNeural', '男・中堅'), ('店員', 'en-US-SaraNeural', '女・中堅')]

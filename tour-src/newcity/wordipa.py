@@ -31,7 +31,7 @@ def one(w):
             cons = []
             sym = M[b]
             if b == 'AH' and st != '0': sym = 'ʌ'
-            if b == 'ER' and st != '0': sym = 'ɜː'
+            if b == 'ER' and st != '0': sym = 'ɚ'
             out.append(sym)
         else: cons.append(b)
     return ''.join(out + [M[x] for x in cons])
