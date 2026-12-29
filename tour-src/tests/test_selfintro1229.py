@@ -190,8 +190,8 @@ with sync_playwright() as pw:
     for _ in range(200):
         x = p.st()
         if x['pick'] or x['end']: break
-        p.g.evaluate("()=>{var c=document.querySelector('#panel .cue');var b=[].filter.call(document.querySelectorAll('#panel button'),function(e){return e.offsetParent&&getComputedStyle(e).visibility!=='hidden'});(b[0]||c||document.body).click()}"); p.g.clock.run_for(400)
-    chk('話せないモード: 声を出さずに、ノートの所まで行ける(マイク0回)', x['pick'] and D.SAY['save'] in x['msg'] and x['sr'] == 0, x); p.tap(D.ROW['keep']); x = p.until(lambda s: s['end']); chk('話せないモード: 指で「書いておく」', "around" in (x['note'] or ''), x['note']); p.close()
+        p.g.evaluate("()=>{var n=[].filter.call(document.querySelectorAll('#panel .cue .w'),function(e){return !e.classList.contains('on')})[0];if(!n)return;var b=[].filter.call(document.querySelectorAll('.wchip'),function(e){return e.textContent===n.textContent&&!e.disabled&&e.offsetParent})[0];if(b)b.click()}"); p.g.clock.run_for(300)   # 本編の話せないモードと同じ: 語を順に押す
+    chk('話せないモード: 声を出さずに、ノートの所まで行ける(マイク0回)', x['pick'] and D.SAY['save'] in x['msg'] and x['sr'] == 0 and x['tts'].count("I'm traveling around the world.") <= 1, x); p.tap(D.ROW['keep']); x = p.until(lambda s: s['end']); chk('話せないモード: 指で「書いておく」', "around" in (x['note'] or ''), x['note']); p.close()
     p = P(br); p.start('room'); p.pick(); p.say('DENY'); x = p.until(lambda s: s['pick'] and s['pick']['f']); chk('マイクが使えない時は、指で選べる', x['live'] == 0 and x['pick']['rows'], x); p.tap('旅行'); p.until(lambda s: T['trip']['ask'] in s['msg']); p.g.evaluate("()=>__T.ev('showMap()')"); p.g.clock.run_for(1000)
     p.start('room'); p.pick(); p.say('うーん'); p.until(lambda s: s['msg'] == D.SAY['again']); p.pick(D.OPEN); p.say('ええと', 'なんだろう'); x = p.until(lambda s: s['pick'] and s['pick']['f']); chk('聞き取れない時は一言聞き直し、3回目だけ指でも選べる', x['pick']['rows'], x)
     # --- 途中で離れる・裏へ回す ---
