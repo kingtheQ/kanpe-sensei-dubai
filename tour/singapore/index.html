@@ -8968,7 +8968,7 @@ var ART={
     ふたりは右の端から歩いて入り、ルル x=1060・キング x=1180(足もと y=884)で止まる(dir:-1)。スーツケースは左どなり。相手は左の広い舗道(ベンチの手前)。
     strips=別素材(背景には舟もきらめきも描いていない): ダウ舟(その場で2コマ揺れる。船体は手すり y=516 より上の水面)・水面のきらめき(4コマ)。
     実画が表示される間は、コード描画(BGS.ccorn)の舟・波は出ない(実画が読めないときだけ、そちらに落ちる) */
- dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:12,slide:1},fx:'',npcS:{c_boat:'n131-doh-dhow-captain',c_student:'doha-corniche-student-front',ev_tourist:'doha-corniche-traveler-front'},npcP:{c_student:{x:420,by:752,still:1,keep1222:1},ev_tourist:{x:790,by:824,still:1,keep1222:1}},
+ dcorn:{bg:'doha-corniche-v1.png',mode:'wide',base:884,dir:-1,lulu:1060,king:1180,suit:960,npc:{x:800,px:12,slide:1},fx:'',npcZ:{c_student:1},npcS:{c_boat:'n131-doh-dhow-captain',c_student:'doha-corniche-student-front',ev_tourist:'doha-corniche-traveler-front'},npcP:{c_student:{x:420,by:752,still:1,keep1222:1},ev_tourist:{x:790,by:824,still:1,keep1222:1}},
   strips:[{img:'doha-corniche-sparkle-strip.png',x:0,y:372,n:4,fw:1536,fh:192,step:.5},{img:'doha-corniche-dhow-strip.png',x:700,y:258,n:2,fw:512,fh:256,step:.8}]},
  /* 賢者の広間(タスク221・キング決定 2026-12-14): 描き直した人なしの背景 sage-hall-bg-v2.png(768×480を2倍。描き方は tour-src/art/sage221/draw_sage_hall.py)。
     一段高い壇の玉座の前に賢者(足もと y=600)・赤い絨毯・柱・ステンドグラスの世界地図・左に地球儀・右に声を記憶する水晶の台座。シャンデリアは無し。
@@ -9360,7 +9360,7 @@ ART.lsbnata={bg:'lis-belem-nata.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x
 ART.lsbtower={bg:'lis-belem-tower.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:620,by:840},king:{n:'hall-king-back',x:760,by:840},npcS:{l_tower:{n:'n1218h116-l_tower',x:1080,by:780,sw:120}}}};
 ART.lsbridge={bg:'lis-river-bridge.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:700,by:945},king:{n:'hall-king-back',x:840,by:945},npcS:{l_bridge:{n:'n1218h116-l_bridge',x:1180,by:885,sw:97}}}};
 ART.lsferry={bg:'lis-ferry.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:930},king:{n:'hall-king-back',x:620,by:930},npcS:{l_ferry:{n:'n1218h116-l_ferry',x:1100,by:870,sw:68}}}};
-ART.lshill={bg:'lis-hill.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1000,by:920},king:{n:'hall-king-back',x:1140,by:920},npcS:{l_hill:{n:'n1218h116-l_hill',x:700,by:860,sw:110}}}};
+ART.lshill={bg:'lis-hill.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1000,by:920},king:{n:'hall-king-back',x:1140,by:920},npcS:{l_hill:{n:'n1218h116-l_hill',x:700,by:860,sw:99}}}};
 ART.lsinfo={bg:'lis-airport-info.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:240,by:930},king:{n:'hall-king-back',x:380,by:930},clerk:{x:760,top:380,clip:570,zs:{l_askme: 0.909}},npcS:{l_askme:'n1218h118-l_askme'},bubble:{x:760,y:298}}};
 ART.lstax={bg:'lis-airport-taxfree.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:300,by:925},king:{n:'hall-king-back',x:440,by:925},npcS:{l_taxfree:{n:'n1218h185-l_taxfree',x:900,by:865,sw:171}}}};
 /*LONLIS1218-END*/
@@ -9407,7 +9407,7 @@ ART.svwharf={bg:'syd-circular-quay-wharf.png',mode:'wide',dep:{lulu:{n:'hall-lul
 ART.svsteps={bg:'syd-opera-steps.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:905},king:{n:'hall-king-back',x:700,by:905},npcS:{s_guide:{n:'n1219h154-s_guide',x:1000,by:845,sw:169}}}};
 ART.svchair={bg:'syd-mrs-macquarie-chair.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:260,by:915},king:{n:'hall-king-back',x:400,by:915},npcS:{s_photo:{n:'n1219h154-s_photo',x:1180,by:855,sw:132}}}};
 ART.svmanly={bg:'syd-manly-ferry-deck.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:320,by:930},king:{n:'hall-king-back',x:450,by:930},npcS:{s_deck:{n:'n1219h139-s_deck',x:740,by:880,sw:121}}}};
-ART.svopnight={bg:'syd-opera-night.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:945},king:{n:'hall-king-back',x:700,by:945},npcS:{s_stroll:{n:'n1219h154-s_stroll',x:1050,by:945,sw:215}}}};
+ART.svopnight={bg:'syd-opera-night.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:940},king:{n:'hall-king-back',x:700,by:940},npcS:{s_stroll:{n:'n1219h154-s_stroll',x:1050,by:940,sw:215}}}};
 ART.svbridge={bg:'syd-harbour-bridge-walkway.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:560,by:910},king:{n:'hall-king-back',x:700,by:910},npcS:{s_walker:{n:'n1219h123-s_walker',x:1000,by:850,sw:142}}}};
 ART.svmarket={bg:'syd-rocks-market.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:540,by:905},king:{n:'hall-king-back',x:680,by:905},npcS:{s_market:{n:'n1219h154-s_market',x:900,by:845,sw:135}}}};
 ART.svobs={bg:'syd-observatory-hill-night.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:420,by:905},king:{n:'hall-king-back',x:560,by:905},npcS:{s_astro:{n:'n1219h154-s_astro',x:1000,by:845,sw:127}}}};
@@ -10007,7 +10007,7 @@ var ARTBG253={
  'syd-opera-steps.png':{f:1,w:'2026-12-19 完成背景。階段の全体(高さ約230px)に対して 0.78倍。階段の前の広場の床(y800〜960)に立つ'},
  'syd-mrs-macquarie-chair.png':{f:1,w:'2026-12-19 完成背景。岩の椅子(高さ約265px)に対して 0.90倍。椅子の左の岩の平らな面に立ち、椅子には重ならない'},
  'syd-manly-ferry-deck.png':{f:0.9,w:'2026-12-19 完成背景。甲板のベンチの背(高さ約120px)に対して 0.45倍。ベンチの手前左の甲板の床に立つ'},
- 'syd-opera-night.png':{f:1,w:'2026-12-19 完成背景。手前は水面で床の帯も基準になる物も無い(キング判断待ち)。ほかの屋外の通りと同じ 1.0倍で、足裏は画面の下端のすぐ上'},
+ 'syd-opera-night.png':{f:1,w:'2026-12-19 完成背景。手前は石だたみの遊歩道(2026-12-29 に作り直し)。ほかの屋外の通りと同じ 1.0倍で、足裏は石だたみの上'},
  'syd-harbour-bridge-walkway.png':{f:0.8,w:'2026-12-19 完成背景。歩道の手すり(高さ約105px)に対して 0.45倍。歩道の灰色の帯は y810〜960'},
  'syd-rocks-market.png':{f:1,w:'2026-12-19 完成背景。手前の屋台のテーブル(高さ約90px)に対して 0.31倍(範囲 0.30〜0.55)。石畳の通りに立つ'},
  'syd-observatory-hill-night.png':{f:1,w:'2026-12-19 完成背景。天文台の入口の窓(高さ約100px)に対して 0.34倍。芝生の広場に立つ(丘の小道は y820〜845)'},
