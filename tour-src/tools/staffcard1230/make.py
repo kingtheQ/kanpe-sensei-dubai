@@ -24,7 +24,7 @@ FT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PL
 if F: rep(FT, '<style>' + ''.join("@font-face{font-family:'M PLUS Rounded 1c';font-weight:%d;font-display:swap;src:url(f/%s-%d.woff2) format('woff2')%s}" % (w, s, w, u) for w in (500, 800) for s, u in (('japanese', ''), ('latin', ';unicode-range:U+0020-007E,U+00A0-00FF,U+2018-201D,U+2026'))) + '</style>')
 h = re.sub(r'<!--SW1225-->.*?<!--/SW1225-->', '', h, flags=re.S)
 rep("requestAnimationFrame(frame);\n})();", "\n" + js + "\nrequestAnimationFrame(frame);\n})();")
-h, n = re.subn(r'<title>[^<]*</title>', '<title>スタッフの人柄 試作1</title>\n<meta name="claude:search" content="ドット絵の英会話ゲームの試作。話している人を指でさわると、出身・年齢・性格・好きなものが短い窓で出る。3回目からは、顔と国を見て話す人をえらび、声で決める。人物はすべて作り話。">', h, count=1); assert n == 1
+h, n = re.subn(r'<title>[^<]*</title>', '<title>スタッフの人柄 試作1</title>\n<meta name="claude:search" content="ドット絵の英会話ゲームの試作。話している人を指でさわると、出身・年齢・性格・好きなものが短い窓で出る。3回目からは、顔と国を見て話す人をえらび、声で決める。人物はすべて作り話。">\n<script>/* 天気・中継へは つなぎに行かない */(function(){var f=window.fetch;window.fetch=function(u){if(/off\\.invalid/.test(String(u&&u.url||u)))return Promise.reject(new Error("off"));return f.apply(this,arguments)}})()</script>', h, count=1); assert n == 1
 h = re.sub(r'https://kanpe-speech-relay[a-z0-9.\-]*workers\.dev', '', h).replace('https://api.open-meteo.com/', 'https://off.invalid/').replace('https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk', 'https://off.invalid/sdk')
 for bad in ('workers.dev', 'kanpe-speech-relay', 'jungood'): assert bad not in h, bad
 os.makedirs(O, exist_ok=True); open(O + '/index.html', 'w', encoding='utf-8').write(h)

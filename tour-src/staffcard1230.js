@@ -23,7 +23,7 @@ var STAFF1230=(function(){
  +'.sc30 .h{position:absolute;pointer-events:auto;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px}.sc30 .h:focus-visible{outline:3px solid #ffe600}'
  +'.sc30 .m{position:absolute;width:14px;height:10px;margin:-14px 0 0 -7px;background:#ffc72c;clip-path:polygon(0 0,100% 0,100% 20%,78% 20%,78% 50%,64% 50%,64% 80%,57% 80%,57% 100%,43% 100%,43% 80%,36% 80%,36% 50%,22% 50%,22% 20%,0 20%);filter:drop-shadow(0 2px 0 #10131f);animation:sc30b .9s steps(2) infinite}@keyframes sc30b{50%{transform:translateY(-4px)}}'
  +'.sc30 .g{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-size:13px;font-weight:800;line-height:1.25;color:#fff;background:#05070f;border:2px solid #f4f1e8;border-radius:4px;padding:0 6px}.sc30 .g.on{color:#10131f;background:#ffc72c}'
- +'.sc30 .w{position:absolute;pointer-events:auto;box-sizing:border-box;width:min(218px,58%);background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:5px 10px 6px;color:#f4f1e8;font-weight:800;font-size:14.5px;line-height:1.36}'
+ +'.sc30 .w{position:absolute;pointer-events:auto;box-sizing:border-box;width:max-content;min-width:150px;max-width:min(218px,60%);background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:5px 10px 6px;color:#f4f1e8;font-weight:800;font-size:14.5px;line-height:1.36}'
  +'.sc30 .w b{display:block;font-size:15px;line-height:1.3;color:#ffc72c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
  +'.sc30 .w div{display:flex;gap:6px;opacity:0;animation:sc30r .01s forwards}.sc30 .w i{flex:none;width:44px;font-style:normal;font-weight:500;color:#aab4d6}.sc30 .w span{white-space:nowrap}.sc30 .w .q span{color:#7f8ab0;letter-spacing:.1em}.sc30 .w .new span{color:#ffe08a;animation:sc30n .5s steps(2) 3}'
  +'@keyframes sc30r{to{opacity:1}}@keyframes sc30n{50%{opacity:.2}}@media (prefers-reduced-motion:reduce){.sc30 .m,.sc30 .w .new span{animation:none}}';
@@ -56,7 +56,9 @@ var STAFF1230=(function(){
   close();open=k;var P=D.p[k],L=layer(),w=win=E('div','w');w.setAttribute('role','status');w.appendChild(E('b','',P.n));
   P.r.forEach(function(r,i){var y=known(k,r),d=E('div',(y?'':'q')+(fresh===i?' new':''));d.style.animationDelay=(60+i*80)+'ms';d.appendChild(E('i','',r[0]));d.appendChild(E('span','',y?r[1]:'? ? ?'));w.appendChild(d)});
   w.addEventListener('click',function(ev){ev.stopPropagation();if(!sel)close()});L.appendChild(w);
-  w.style.right='8px';w.style.top='8px'}   /* 右上。左上には、いつもの戻るボタンがある */
+  w.style.right='8px';w.style.top='8px';   /* 右上。左上には、いつもの戻るボタンがある */
+  var q=at[k],R=cvA.getBoundingClientRect(),z=R.width/1536,r=w.getBoundingClientRect();   /* 顔に重なる時だけ、下へ置く */
+  if(q&&!isPick()&&r.left<R.left+q.x1*z&&r.right>R.left+q.x0*z&&r.top<R.top+(q.y0+(q.y1-q.y0)*.5)*z&&r.bottom>R.top+q.y0*z){w.style.top='auto';w.style.bottom='8px'}}
  function close(){if(win){win.remove();win=null}open=null}
  function touch(k){
   if(!tapped){tapped=1;sv()}blip()

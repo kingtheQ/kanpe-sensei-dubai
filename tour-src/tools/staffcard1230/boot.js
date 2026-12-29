@@ -1,5 +1,4 @@
 /* ===== 試作のページだけの入口(本編には入れない) ===== 本編のページそのものを使う。外へは何も送らない。会話はすべて決まった文で、AIは使わない */
-(function(){var f0=window.fetch;window.fetch=function(u){if(/off\.invalid/.test(String(u&&u.url||u)))return Promise.reject(new Error('off'));return f0.apply(this,arguments)}})();   /* 天気・中継へは つなぎに行かない */
 Object.assign(DLG,/*SCENES*/{});
 SP.l_bag=SP.l_bag||{pitch:.86,m:SP.traveler?SP.traveler.m:null};SP.b_chom=SP.b_chom||{pitch:1.12,m:SP.traveler?SP.traveler.m:null};
 Object.assign(ART,/*ARTS*/{});
