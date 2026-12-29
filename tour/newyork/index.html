@@ -14125,7 +14125,8 @@ var STK2=(function(){
    /* キングが押す */
    if(mode!=='star'){var kf=sp>30?((t/130)|0)%2:0;spr('wide-king-walk-'+(kf?'b':'a')+'.png',B-rr-lim(H*.055,18,28)+(sp>30?0:Math.sin(t/300)*1.5),G2+2,lim(H*.24,70,116),{f:1,r:.10})}
    if(N)txt(fmt(size),X,Math.max(20,by2-rr-24),22,'#fff','#10131f')};
-  function disc(r){var q=Math.max(3,Math.round(r/9)),n=Math.ceil(r/q),i,w;for(i=-n;i<n;i++){w=Math.sqrt(Math.max(0,r*r-Math.pow((i+.5)*q,2)));w=Math.round(w/q)*q;if(!w)continue;px(-w-q*.6,i*q,2*w+q*1.2,q,'#10131f')}for(i=-n+1;i<n-1;i++){w=Math.sqrt(Math.max(0,r*r-Math.pow((i+.5)*q,2)));w=Math.round(w/q)*q-q*.5;if(w<=0)continue;px(-w,i*q,2*w,q,i<-n*.45?'#f4f1e8':'#e8590c')}px(-r*.55,-r*.18,r*.28,r*.16,'#ffb300')}
+  var BALL=null;   /* 玉: 26×26 の点で描いた丸を1枚だけ作り、大きさに合わせて伸ばす(すき間・すじが出ない) */
+  function disc(r){if(!BALL){BALL=document.createElement('canvas');BALL.width=BALL.height=26;var x=BALL.getContext('2d');for(var a=0;a<26;a++)for(var b=0;b<26;b++){var q=Math.sqrt((a-12.5)*(a-12.5)+(b-12.5)*(b-12.5));if(q>13)continue;x.fillStyle=q>11.4?'#10131f':b<7?'#f4f1e8':b<8?'#10131f':(a>5&&a<9&&b>9&&b<12)?'#ffb300':b>19?'#c2410c':'#e8590c';x.fillRect(a,b,1,1)}}c.drawImage(BALL,-r-1,-r-1,2*r+2,2*r+2)}
   function tag(w,x,y,z,r){c.save();c.translate(x,y);if(r)c.rotate(r);c.font='900 '+z+'px "M PLUS Rounded 1c",system-ui,sans-serif';var m=c.measureText(w).width+z;px(-m/2-3,-z*.8-3,m+6,z*1.6+6,'#10131f');px(-m/2,-z*.8,m,z*1.6,'#ffd23e');txt(w,0,1,z,'#10131f');c.restore()}
   g.key=key;return g};
 
