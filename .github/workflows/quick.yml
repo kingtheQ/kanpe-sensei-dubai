@@ -1,0 +1,52 @@
+name: quick
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: quick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ["proto"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: '3.13', cache: pip, cache-dependency-path: tour-src/ci/requirements.txt}
+      - run: python3 -m pip install -q -r tour-src/ci/requirements.txt
+      - run: python3 -m playwright install chromium >/dev/null && python3 -m playwright install-deps chromium >/dev/null && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji >/dev/null
+      - name: relay off
+        run: |
+          host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
+          if [ -n "$host" ]; then printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null; fi
+      - name: run
+        env: {PYTHONUNBUFFERED: '1'}
+        run: |
+          echo "### ${{ matrix.t }}"
+          c=${{ matrix.t }}
+          if [ $c = base0 ]; then export TAP=0; c=base; fi
+          if [ $c = proto ]; then export NCW=/tmp/ncw; mkdir -p /tmp/ncw; for x in mad lim cuz mia dfw; do python3 -B tour-src/newcity/nc_build.py $x /tmp/ncw/s_$x 2>&1 | tail -1 & done; wait; bash tour-src/newcity/proto/all.sh mad lim cuz mia dfw; timeout 900 python3 -u -B tour-src/newcity/proto/try.py /tmp/ncw/proto/out /tmp/shots mad lim cuz mia dfw 2>&1 | cut -c1-500; else
+          if [ $c = base ]; then python3 -B -c "import sys;sys.path.insert(0,'tour-src/newcity');import shadow;shadow.copy('/tmp/s_base')"; p=sydney; else
+          python3 -B tour-src/newcity/nckit.py $c
+          python3 -B tour-src/newcity/nc_build.py $c /tmp/s_$c 2>&1 | tail -5
+          python3 -B tour-src/newcity/check_built.py $c /tmp/s_$c
+          p=$(python3 -B -c "import sys;sys.path.insert(0,'tour-src/newcity');import nckit;print(nckit.City('$c').c['page'])"); fi
+          for i in 0 1 2 3 4 5; do (timeout 1500 python3 -u -B tour-src/newcity/look.py /tmp/s_$c /tmp/shots $p $c $i/6 > /tmp/o$i.txt 2>&1) & done; wait; cat /tmp/o?.txt | cut -c1-700; fi
+          python3 - <<'P'
+          import glob,base64,os
+          from PIL import Image
+          F=sorted(glob.glob('/tmp/shots/*.jpg')); os.makedirs('/tmp/sheet',exist_ok=True)
+          keep=[f for f in F if not os.path.basename(f).startswith('a_')]
+          for n in range(0,len(F),5):
+              im=[Image.open(f).resize((312,675)) for f in F[n:n+5]]; W=Image.new('RGB',(1590,675),'#888')
+              for i,x in enumerate(im): W.paste(x,(i*318,0))
+              W.save('/tmp/sheet/sheet%02d.jpg'%(n//5),quality=70); print('SHEET',n//5,' '.join(os.path.basename(f)[:-4] for f in F[n:n+5]))
+          for f in sorted(glob.glob('/tmp/sheet/*.jpg'))+keep:
+              s=base64.b64encode(open(f,'rb').read()).decode()
+              for i in range(0,len(s),6000): print('SHOT64|%s|%d|%s'%(os.path.basename(f),i//6000,s[i:i+6000]))
+          P
