@@ -137,5 +137,15 @@ with sync_playwright() as pw:
         p = newpage(br, w, h); shot(p, 'top'); start(p, 'b'); p.wait_for_selector('.sc30 .g', timeout=20000); p.wait_for_timeout(800)
         for k in D.ORDER: face(p, k).click(); p.wait_for_timeout(420); geo(p, k, 'えらぶ画面 ' + k)
         shot(p, 'pick'); say(p); face(p, 'chom').wait_for(timeout=20000); talk(p, 'chom', 0); endc(p, '大きさ'); p.context.close()
+    # E 声のファイルを入れた形: 決まった文はファイルの声だけで進み、読み上げは使わない(音は短い無音のにせもの)
+    import wave
+    vd = tempfile.mkdtemp(); vm = {}
+    with wave.open(vd + '/z.mp3', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(bytes(4800))
+    for sc in D.scenes().values():
+        who = sc.get('staff') or 'lulu'
+        for t in [l['n'] for l in sc['lines'] if 'n' in l] + [sc['fin']]: vm.setdefault(who, {})[t] = 'z.mp3'
+    json.dump(vm, open(vd + '/map.json', 'w')); O2 = tempfile.mkdtemp(); subprocess.run([sys.executable, SRC + '/tools/staffcard1230/make.py', ROOT, O2, vd], check=True); s2 = serve(O2); base = 'http://127.0.0.1:%d' % s2.server_address[1]
+    p = newpage(br); p.evaluate("()=>{var f=HTMLMediaElement.prototype.play;window.__v=0;HTMLMediaElement.prototype.play=function(){if(/\\/v\\//.test(this.src))window.__v++;return f.apply(this,arguments)}}"); start(p, 'b'); p.wait_for_selector('.sc30 .g', timeout=20000); face(p, 'pastry').click(); say(p); talk(p, 'pastry', 0, shots=False, touch=False); wait_done(p, 'pastry')
+    v = p.evaluate("()=>[window.__v,(window.__tts||[])]"); fixed = {t for m in vm.values() for t in m if t}; ok(v[0] >= 3 and not [t for t in v[1] if t in fixed], 'E 声のファイルがある文は、ファイルの声で最後まで進む', v); endc(p, '声のファイル'); p.context.close()
     br.close()
 print('%d件中%d件' % (n, n - len(bad))); print('NG: ' + ' / '.join(bad) if bad else 'ALL OK'); sys.exit(1 if bad else 0)
