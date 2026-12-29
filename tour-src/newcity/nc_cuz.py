@@ -70,7 +70,7 @@ PEOPLE = {
  'taxidesk': P('タクシー窓口の係', 'Taxi desk staff', 'f', 'n1218h201-l_mdesk', '客引きをにらみ返す門番。ぶっきらぼうで、いちばん頼れる', 'タクシー窓口の係(女・黒い上着・うで組み・紙のたば)'),
  'driver': P('古い車の運転手', 'Taxi driver', 'm', 'n1218h201-l_cab', '20年いっしょの車「セニョーラ」を家族のように大事にする', '運転手(男・上着・布で車をみがく)'),
  'groom': P('あした結婚する人', 'Man with flowers', 'm', 'n1218h118-l_cko', '夜明け前から、花たばと「はい」の練習。緑のかばんの旅行者の、姉の結婚相手', 'あした結婚する人(男・黒い上着・少ししおれた小さな花たば)'),
- 'iperu': P('観光案内の係', 'Tourist desk staff', 'f', 'n1219h170-s_wharf', '全部教えたくて、がまんできない。地図が赤い丸だらけ', '観光案内の係(女・めがね・赤いペンと地図)'),
+ 'iperu': P('観光案内の係', 'Information desk staff', 'f', 'n1219h170-s_wharf', '全部教えたくて、がまんできない。地図が赤い丸だらけ', '観光案内の係(女・めがね・赤いペンと地図)'),
  'railsales': P('列車の窓口の係', 'Train ticket staff', 'm', 'n1217h170-m_mouth', 'きちょうめん。むずかしい駅名を、みんなに言わせたい', '列車の窓口の係(男・ベスト・切符と時計)'),
  'soupwoman': P('空港の食堂の人', 'Restaurant staff', 'f', 'n1218h154-n_brk', '着いた日の大盛りは、ぜったいに出さない。母親のような「だめ」', '食堂の人(女・前かけ・メモ帳)'),
  'newguy': P('初日の係員', 'New security staff', 'm', 'n1217h118-f_museum', '働きはじめて8分。声も手もふるえる。すなおによろこぶ', '保安検査の新人(男・新しい制服・紙を両手で持つ)'),
@@ -199,7 +199,7 @@ TRIP = dict(air_in='', air_out='LATAM', day_in='Cusco. Everybody walks slowly he
 STAMP = ['#7cc4ee', '................', '...........w....', '....g.....www...', '...ggg..........', '..ggggg..k.k....', '.ggGgggg.TTT....', 'ggGGgsgggTkT....', 'gGGssssggTT.....', 'GGsswsssgTTTTTT.', 'GssssssssTTwTTT.', 'GGGGGGGGGT.T.TT.', 'GGGGGGGGGGGGGGGG']
 NEXT_LETTER = dict(c='Miami', f='the little coffee window', t="Hello, King and Lulu!\nI hear you are flying down from the mountains.\nIt is warm here, and the sea is very close.\nTake off your sweaters. I will keep a small coffee for you!",
                    j="キング、ルル、こんにちは！\n山の上から、飛んでおりてくるんだってね。\nこっちはあたたかくて、海がすぐそこだよ。\nセーターはぬいでおいで。小さなコーヒーをとっておくね！", jf='小さなコーヒーの窓口より')
-PRAISE = ("You take your time with every word. That is how we speak up here.", "ひとつひとつの言葉に、ちゃんと時間をかけているね。ここの人の話し方だよ。")
+PRAISE = ("You take your time with each word. Just like us.", "ひとつひとつの言葉に、ちゃんと時間をかけているね。わたしたちみたいに。")
 CARL = dict(genre='思い出', item='letter', look=['💌', 'A HILL LETTER'], ja='奥さんとの思い出（クスコの坂）', have='My wife wrote this one in Cusco. Will you read it?',
             paper=['My dear, we climbed the long hill today.', 'You stopped five times, and you said, "Look at that view."', 'Three times, there was only a wall.', 'I looked at every wall with you.', 'They were the best walls in the world.'],
             thanks=[['smile', 'Only a wall! So she knew. She always knew I was tired.'], ['smile', 'The best walls in the world... Yes. Thank you for reading it.']])

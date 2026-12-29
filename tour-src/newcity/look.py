@@ -79,7 +79,10 @@ def main():
                 errs = pg.evaluate('()=>window.__errs')
                 if q < 900 and same < 200 and not errs: ok += 1
                 else: bad.append('%s 止まった場所 %s / エラー %s' % (v, json.dumps(st, ensure_ascii=False)[:420], errs[:2])); snap(pg, 'stuck_' + v); fresh(pg)
-            except Exception as ex: bad.append(v + ' ' + str(ex)[:200]); fresh(pg)
+            except Exception as ex:
+                if '__T is not defined' in str(ex) and st and st['n'] and st['ti'] >= st['n'] - 1: ok += 1; print('最後まで言えて、次の都市へ飛んだ', v)   # 搭乗口の場面は、終わると出発する
+                else: bad.append(v + ' ' + str(ex)[:200])
+                fresh(pg)
         for x in stall: print('とまりかけ', x)
         print('字を見せない番で言えた回数', pg.evaluate('()=>window.__blank||0'))
         if code == 'base': print('本編 声で通した場面 %d/%d' % (ok, tot)); br.close(); return done(B, bad)

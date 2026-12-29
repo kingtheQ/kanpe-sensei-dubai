@@ -75,7 +75,7 @@ PEOPLE = {
  'hatguard': P('ハットの番をする人', 'Young traveler', 'm', 'n1224h149-sin-jewel-traveler-front', '礼儀正しすぎて動けなくなる心配性。すぐもらい泣きする', '旅の若い人(男・緑のシャツ・両手を上げている)'),
  'burgerguy': P('ハンバーガーの店員', 'Burger staff', 'm', 'n1219h154-s_chips', '客に名前をつけるのが生きがい。選び直しは受けつけない', 'ハンバーガーの店員(男・前かけ・マイク)'),
  'silverman': P('ターミナルBの駅の係', 'Station staff', 'm', 'n1217h154-m_metro', '新しい電車がじまん。でも来るのは迷子ばかりで、少し傷ついている', '駅の係(男・紺の制服・白い手ぶくろ)'),
- 'cutter': P('肉の切り分け係', 'Meat cutter', 'm', 'n1217h116-z_alley', '1日に使う言葉の数が決まっている。やさしさは肉の切り方に出る', 'ピーカン・ロッジの切り分け係(男・がっしり・茶色い前かけ・長い包丁)'),
+ 'cutter': P('肉の切り分け係', 'Barbecue staff', 'm', 'n1217h116-z_alley', '1日に使う言葉の数が決まっている。やさしさは肉の切り方に出る', 'ピーカン・ロッジの切り分け係(男・がっしり・茶色い前かけ・長い包丁)'),
  'firelady': P('火の番の人', 'Pit keeper', 'f', 'n1218h118-l_pub', '火を赤ちゃんのように育てている。声はいつもひそひそ', '火の番の人(女・黒いTシャツ・厚い手ぶくろ・灰のついたブーツ)'),
  'whiteshirt': P('白いシャツの会社員', 'Office worker', 'f', 'n1218h118-n_out', '完ぺき主義。毎週、自分に危険な昼ごはんを課している', '相席の会社員(女・まっ白なシャツ・そでまくりなし)'),
  'pecanlady': P('ピーカン売りの人', 'Pecan seller', 'f', 'n1218h118-l_belem', '両親のけんかを世界じゅうの人に決めてもらおうとしている', 'ピーカン売りの人(女・白い前かけ・手の中に木の実)'),
@@ -203,7 +203,7 @@ TRIP = dict(air_in='American Airlines', air_out='American Airlines', day_in='Dal
 STAMP = ['#e8a35a', '................', 'w..............w', 'ww............ww', '.www..tttt..www.', '...wwwttttwww...', '.....tttttt.....', '....tttttttt....', '....tktttkt.....', '.....tttttt.....', '......tTTt......', '......TkkT......', '.......TT.......']
 NEXT_LETTER = dict(c='Honolulu', f='the little juice stand by the beach', t="Aloha, King and Lulu!\nA bird told me you are flying here from Texas.\nPlease take off your boots before you meet the sea.\nI will keep two cold juices in the shade!",
                    j="アロハ、キング、ルル！\nテキサスから飛んでくるって、鳥に聞いたよ。\n海に会う前に、ブーツはぬいでね。\n冷たいジュースをふたつ、日かげにとっておくね！", jf='浜辺の小さなジュース屋より')
-PRAISE = ("Listen to you! You talk like you've got a seat at our table.", "まあ、聞いた？もう、うちの食卓に自分の席がある人の話し方だよ。")
+PRAISE = ("Listen to you! You talk like you've got a seat here.", "まあ、聞いた？もう、うちの食卓に自分の席がある人の話し方だよ。")
 CARL = dict(genre='ダンスの札', item='card', look=['💃', 'DANCE CARD'], ja='奥さんのダンスの札（テキサスのおどりの夜）', have='This is my wife\'s dance card, from a dance in Texas. Will you read it?',
             paper=['First dance: you. You stepped on my foot.', 'Second dance: you. The other foot.', 'Third dance: a tall cowboy asked me. I said no, thank you.', 'Fourth dance: you. A little better!', 'Last dance: you. It was always you.'],
             thanks=[['smile', 'Both feet! She kept that card for fifty years.'], ['surprise', 'A tall cowboy? She never told me about him! ...Always me. Thank you.']])
@@ -237,8 +237,8 @@ TALK_NOD = dict(f='us', m='soft')
 
 # ---- 前の町・次の町(名前だけ)。prev2=2つ前 prev=1つ前 next=次 ----
 NEIGHBORS = dict(prev2=('クスコ', 'Cusco', -71.94, -13.54), prev=('マイアミ', 'Miami', -80.29, 25.79), next=('ホノルル', 'Honolulu', -157.92, 21.32), air='American Airlines')
-THIS_LETTER = dict(c='Dallas', f='the fire keeper at the smoky lunch place', t="Hello from Dallas!\nOur fire has been awake all night, waiting for you.\nWalk slow, say hi to everybody, and come hungry.\nP.S. Your coat will smell like us for a week. Sorry!",
-                   j="ダラスから、こんにちは！\nうちの火は、ひと晩じゅう起きて、おふたりを待っています。\nゆっくり歩いて、みんなにあいさつして、おなかをすかせて来てね。\n追伸　コートは1週間、うちのにおいがします。ごめんなさい！", jf='煙の香りの食堂の、火の番より')
+THIS_LETTER = dict(c='Dallas', f='the fire keeper at the smoky lunch place', t="Hello from Dallas!\nOur fire has been awake all night, waiting for you.\nWalk slow, say hi to everybody, and save room for pie.\nP.S. Your coat will smell like us for a week. Sorry!",
+                   j="ダラスから、こんにちは！\nうちの火は、ひと晩じゅう起きて、おふたりを待っています。\nゆっくり歩いて、みんなにあいさつして、おなかにパイの場所をあけておいてね。\n追伸　コートは一週間、うちのにおいがします。ごめんなさい！", jf='煙の香りの食堂の、火の番より')
 
 # ルルのおっちょこちょい(後半の町は2つ。寄り道の場面の、選択のない番のあと)
 CLUMSY = [('x_tower', 3, 'I looked from the wrong side. My foot is very far away.'), ('x_boots', 3, 'I tried some boots, too. They were on the wrong feet. Your feet.')]

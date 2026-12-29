@@ -75,6 +75,6 @@ function voptFeel(){
 })();
 /* 2026-12-29: 相手が話している間・締めの一言の間に、メッセージ枠をさわると、言い直しが始まって「次へ進む」合図が消え、場面が止まることがある(本編からの作り)。
    その間のタップでは言い直しを始めない。▼ が出ている時のタップ(次へ)と、キングの番で聞き直すタップは、いままでどおり */
-(function(){var m=document.getElementById('msg');if(!m)return;
+(function(){var m=typeof document!=='undefined'&&document.getElementById&&document.getElementById('msg');if(!m||!m.addEventListener)return;
  m.addEventListener('click',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('button'))return;var h=document.getElementById('tapHint');if(h&&h.textContent==='▼')return;
   if(G.scene&&(G.phase==='pass'||G.phase==='rep'||(G.phase==='npc'&&spSay))){ev.stopImmediatePropagation();ev.preventDefault()}},true)})();

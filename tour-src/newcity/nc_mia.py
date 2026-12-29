@@ -69,7 +69,7 @@ PEOPLE = {
  'dogofficer': P('税関の係官', 'Customs officer', 'm', 'n1221h177-b_gchange', '相棒のビーグルを心から尊敬。自分のまちがいは明るくみとめる', '税関の係官(男・青いシャツ・ひもの先にビーグル犬。犬の青い上着は無地)'),
  'busdriver': P('150番バスの運転手', 'Bus driver', 'f', 'n1218h201-l_bus', 'バスの全員のお母さん。声の大きさが自慢。橋の上でだけ、だまる', '市のバスの運転手(女・紺の制服・腕まくり)'),
  'liftman': P('エレベーターを直す人', 'Elevator repairman', 'm', 'n1221h131-b_riverside', '静かな所が好き。鳥の声と昼ごはんを食べる。仲間にはないしょ', '修理の人(男・作業着・サンドイッチと道具箱)'),
- 'croquetagirl': P('カフェ・ラ・カレタの店員', 'Cafe staff', 'f', 'n254h118-a_mcafe', '早口で「なんか」「超」が多い。はいといいえを、いつもまぎらわしく言う', '若い店員(女・茶色の前かけ・トングと紙ぶくろ)'),
+ 'croquetagirl': P('カフェ・ラ・カレタの店員', 'Cafe staff', 'f', 'n1218h193-l_bfast', '早口で「なんか」「超」が多い。はいといいえを、いつもまぎらわしく言う', '若い店員(女・茶色の前かけ・トングと紙ぶくろ)'),
  'nurse': P('夜勤明けの看護師', 'Nurse', 'f', 'n1218h201-l_rider', '眠くて、ことばが短い。でも、見すてられない。終点まで寝て帰る', '夜勤明けの看護師(女・水色の仕事着に上着・大きな水筒・目が半分)'),
  'detective': P('案内の窓口の人', 'Information desk', 'f', 'n1218h201-l_mdesk', '迷子を「事件」とよぶ。探偵になりたい。解決したあとが、いちばんうれしい', '案内の窓口の人(女・紺の上着・小さな手帳とえんぴつ)'),
  'windowlady': P('窓口の人', 'Coffee window staff', 'f', 'n1218h118-l_belem', 'だれでも家族にしてしまう。手はとまらない。ひとりで飲む人を、ほうっておけない', 'ベルサイユの窓口の人(女・白い前かけ・銀のポット)'),
@@ -196,8 +196,8 @@ CITY_ASK = [("Did the rain in Miami catch you, too?", [("Yes! We were so wet!", 
 TRIP = dict(air_in='LATAM', air_out='American Airlines', day_in='Miami. Sweet coffee, sudden rain, and a pink tower.', day_out='Miami. A short flight to Dallas today.', line='Miami. Coffee first, then the ocean.',
             night=['A room full of silk flowers said hello. Hi, Miami!', 'The rain came, said one thing, and left.'], album=['We came to Miami.', 'We had a whole day between the sea and the street.'])
 STAMP = ['#7cc4ee', '................', '.......p........', '.......pp.......', '.yy....k........', '.yy..pppppp.....', '....pppppppp....', '.....wwwwww.....', '.....wwkkww.....', '....ttttttttt...', '.....t....t..t..', 'bbb..t....t...tb', 'TTTTTTTTTTTTTTTT']
-NEXT_LETTER = {'c': 'Dallas', 'f': 'the fire keeper at the smoky lunch place', 't': 'Hello from Dallas!\nOur fire has been awake all night, waiting for you.\nWalk slow, say hi to everybody, and come hungry.\nP.S. Your coat will smell like us for a week. Sorry!', 'j': 'ダラスから、こんにちは！\nうちの火は、ひと晩じゅう起きて、おふたりを待っています。\nゆっくり歩いて、みんなにあいさつして、おなかをすかせて来てね。\n追伸\u3000コートは1週間、うちのにおいがします。ごめんなさい！', 'jf': '煙の香りの食堂の、火の番より'}
-PRAISE = ("You ask, you laugh, you share your coffee. You talk like one of us now!", "聞いて、笑って、コーヒーを分ける。もう、わたしたちの仲間の話し方よ！")
+NEXT_LETTER = {'c': 'Dallas', 'f': 'the fire keeper at the smoky lunch place', 't': 'Hello from Dallas!\nOur fire has been awake all night, waiting for you.\nWalk slow, say hi to everybody, and save room for pie.\nP.S. Your coat will smell like us for a week. Sorry!', 'j': 'ダラスから、こんにちは！\nうちの火は、ひと晩じゅう起きて、おふたりを待っています。\nゆっくり歩いて、みんなにあいさつして、おなかにパイの場所をあけておいてね。\n追伸\u3000コートは一週間、うちのにおいがします。ごめんなさい！', 'jf': '煙の香りの食堂の、火の番より'}
+PRAISE = ("You ask, you laugh, you share. You are one of us now!", "聞いて、笑って、分け合う。もう、わたしたちの仲間よ！")
 CARL = dict(genre='写真のうら', item='post', look=['📷', 'BACK OF A PHOTO'], ja='奥さんが書いた、写真のうらのひとこと（マイアミの日焼け）', have='An old photo from Miami. My wife wrote on the back. Can you read it for me?',
             paper=['The day you slept on the beach.', 'Only half of your face was in the shade.', 'So you were red on the left and white on the right.', 'Why did I not wake you?', 'You looked so happy. And I was laughing.'],
             thanks=[['smile', 'Red on the left! The waiter called me Mister Flag all week.'], ['smile', 'She was laughing... Yes. I heard it in my sleep. Thank you.']])
