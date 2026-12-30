@@ -49,6 +49,9 @@ def db(a,s,e):
 # 音の図で読んだ、強い母音の始まり(秒。合成した音の頭から)。並びは大きい語の順
 BEAT={'s1':{'Dad':.25,'going':.615,'ask':.825,'help.':1.28},'s2':{'I':.305,'have':.48,'window':.74,'seat?':1.09},'s3':{'Please':.31,'issue':.48,'ticket.':.935},
  's4':{'call':.48,'car':.77,'app':1.185,'phone.':1.78}}
+# 音の図で読んだ、強い母音の終わり(秒。すぐ続く l・r は母音とひとつながりの音なので含める)。読み取りの幅は約±20ms
+VEND={'s1':{'Dad':.405,'going':.665,'ask':.945,'help.':1.45},'s2':{'I':.395,'have':.565,'window':.785,'seat?':1.23},'s3':{'Please':.44,'issue':.60,'ticket.':1.0},
+ 's4':{'call':.60,'car':.915,'app':1.32,'phone.':1.96}}
 END={'s1':{'going':.665}}   # 音の図で直した語の終わり(次の語の始まりも同じ)。gə と nə の切れ目
 CUT=.14   # 頭の無音を落とす長さ(秒)
 if __name__=='__main__':
@@ -66,7 +69,7 @@ if __name__=='__main__':
             s=max(s,t0) if i==0 else s
             b=BEAT.get(k,{}).get(w); s=min(s,b) if b else s
             e=min(o[i+1][0],e+.03) if i+1<len(o) else end      # 次の語まで
-            W.append([w,round(s-CUT,3),round(e-CUT,3),round(BEAT.get(k,{}).get(w,0)-CUT,3) if w in BEAT.get(k,{}) else None])
+            W.append([w,round(s-CUT,3),round(e-CUT,3),round(BEAT.get(k,{}).get(w,0)-CUT,3) if w in BEAT.get(k,{}) else None, round(VEND[k][w]-CUT,3) if w in VEND.get(k,{}) else None])
         J[k]={'w':W,'end':round(end-CUT,3)}
     json.dump(J,open(os.path.join(OUT,'timing.json'),'w'),ensure_ascii=False,indent=0)
-    for k in J: print(k,J[k]['end'],[(w,int(s*1000),int((e-s)*1000),b and int(b*1000)) for w,s,e,b in J[k]['w']])
+    for k in J: print(k,J[k]['end'],[(w,int(s*1000),int((e-s)*1000),b and int(b*1000)) for w,s,e,b,v in J[k]['w']])

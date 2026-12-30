@@ -11,14 +11,15 @@ LINES = {   # *語*=大きい(強い)。{ }の中=強い音節の文字
     's3': '*{Plea}se* *{i}ssue* the *{ti}cket*.',
     's4': 'We will *{ca}ll* a *{ca}r* with an *{a}pp* on my *{pho}ne*.',
     'oath': 'We will travel around the world together, and have fun every day.'}
+VOWEL = {'Dad': 'a', 'going': 'o', 'ask': 'a', 'help.': 'el', 'I': 'I', 'have': 'a', 'window': 'i', 'seat?': 'ea', 'Please': 'ea', 'issue': 'i', 'ticket.': 'i', 'call': 'all', 'car': 'ar', 'app': 'a', 'phone.': 'o'}   # 案E: 伸ばす母音の文字(続く l・r も)
 def lines():
     T = json.loads(rd('timing.json')); out = {}
     for k, m in LINES.items():
         W = []
-        for tok, (w, a, b, beat) in zip(m.split(' '), T[k]['w']):
+        for tok, (w, a, b, beat, vend) in zip(m.split(' '), T[k]['w']):
             big = '*' in tok; x = tok.replace('*', ''); i, j = x.find('{'), x.find('}') - 1; x = x.replace('{', '').replace('}', '')
             assert x == w and (beat is not None) == big, (k, x, w, beat)
-            W.append(dict(t=w, a=a, b=b, big=int(big), **(dict(beat=beat, syl=[i, j]) if big else {})))
+            W.append(dict(t=w, a=a, b=b, big=int(big), **(dict(beat=beat, vend=vend, syl=[i, j], vow=[w.index(VOWEL[w]), w.index(VOWEL[w]) + len(VOWEL[w])]) if big else {})))
         assert len(W) == len(T[k]['w'])
         out[k] = dict(text=' '.join(w['t'] for w in W), w=W, end=T[k]['end'])
     return out
@@ -32,7 +33,7 @@ def build():
         for t in ('', '-slow'): voice[k + t] = uri(k + t + '.ogg', 'audio/ogg')
     data = dict(lines=lines(), desk=part('desk.html'), oath=part('oath.html'), bg=uri('desk.webp', 'image/webp'), sage=uri('sage.webp', 'image/webp'), npc='Good afternoon.', slow=.65, voice=voice)
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
-    return ('<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title><meta name="claude:search" content="ドット絵の英会話ゲームの画面で、英文が声に合わせて黒くなる見せ方を、A・B・C・Dの4つで切り替えて見くらべる1ページ。文は4つと、旅立ちの誓い1つ。下の帯で見せ方・文・速さを替え、▶でもう一度流す。">\n'
+    return ('<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title><meta name="claude:search" content="ドット絵の英会話ゲームの画面で、英文が声に合わせて黒くなる見せ方を、A〜Eの5つで切り替えて見くらべる1ページ。文は4つと、旅立ちの誓い1つ。下の帯で見せ方・文・速さを替え、▶でもう一度流す。">\n'
             '<style>\n' + rd('game.css') + rd('ui.css') + '</style></head>\n<body class="notranslate abroad micfab micfix"><div id="app" class="kui"><div id="sceneView"></div></div>\n'
             '<button id="micFab" type="button" aria-label="もういちど" class="img211 on live"><img alt="" class="mic211" src="' + uri('mic.png', 'image/png') + '"></button>\n<div id="bar"></div>\n'
             "<script>\nfunction el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}\n" + fit() + '\nwindow.KUI_DATA=' + js + ';\n' + rd('ui.js') + '</script></body></html>\n')
