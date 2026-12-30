@@ -72,6 +72,17 @@ with sync_playwright() as pw:
         for pat in 'ABCD':
             at(p, s=k, pat=pat); a = p.evaluate(RECT); at(p, 9, s=k, pat=pat); rs += [a, p.evaluate(RECT)]
         chk('3 %s A〜D で、語の位置と大きさが同じ(言う前・言い終わり)' % k, all(near(rs[0], r, .1) for r in rs[1:]))
+    # 書体で語の幅が変わり、折り返しが変わっても(1語だけの行ができても)、E の行は A と同じで、右にはみ出さない
+    ng = []; one = 0
+    for sp in (2, 4, 6, 8):
+        tag = p.add_style_tag(content='.cue .w{letter-spacing:%dpx}' % sp)
+        for k in TEXT:
+            at(p, s=k, pat='A'); a = p.evaluate(RECT); at(p, s=k, pat='E'); e = p.evaluate(RECT)
+            ys = [x[1] <= m[1] for m, x in zip(a, a[1:])]; ys2 = [y[1] <= m[1] for m, y in zip(e, e[1:])]
+            one += any(i and j for i, j in zip([True] + ys, ys + [True]))
+            if ys != ys2 or not all(abs(x[2] - y[2]) < .6 for x, y in zip(a, e)) or max(y[1] + y[3] for y in e) > 360 or not all(abs(n[1] - m[1] - m[3] - 6) < .3 for m, n in zip(e, e[1:]) if n[1] > m[1]): ng.append((sp, k, [y[:4] for y in e]))
+        tag.evaluate('e=>e.remove()')
+    chk('3E 語の幅が変わって折り返しが変わっても、行は A と同じ・はみ出さない(1語だけの行がある場合 %d 通り)' % one, not ng and one > 0, ng)
     for k in TEXT:
         at(p, s=k, pat='A'); a = p.evaluate(RECT); at(p, s=k, pat='E'); e = p.evaluate(RECT); f = p.evaluate("()=>KUI.S.eb"); W = D[k]['w']
         same = all(abs(x[2] - y[2]) < .6 and abs(x[4] - y[4]) < .6 and x[5:8] == y[5:8] for x, y in zip(a, e))

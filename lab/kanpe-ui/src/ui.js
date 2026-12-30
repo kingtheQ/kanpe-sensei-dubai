@@ -44,7 +44,7 @@ var EB=1.15,EW=.8,EG=6;
 function wide(){
  if(S.pat!=='E'||isOath())return;
  var cs=getComputedStyle(card),av=card.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),L=[],f=EB;
- els.forEach(function(x){var l=L[L.length-1];if(!l||x.r.l<l[l.length-1].r.l)L.push([x]);else l.push(x)});
+ els.forEach(function(x){var l=L[L.length-1];var q=l&&l[l.length-1].r;if(!l||x.r.l<q.l+q.w-1)L.push([x]);else l.push(x)});
  L.forEach(function(l){var b=0,w=0;l.forEach(function(x){if(x.k.big)b+=x.r.w;else w+=x.r.w});f=Math.min(f,(av-w*EW-EG*(l.length-1))/b)});
  S.eb=f;
  L.forEach(function(l){var at=l[0].r.l;l.forEach(function(x){x.f=x.k.big?f:EW;x.e.style.transformOrigin='0 80%';x.e.style.transform='translateX('+(at-x.r.l).toFixed(2)+'px) scaleX('+x.f.toFixed(4)+')';at+=x.r.w*x.f+EG;
