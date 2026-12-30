@@ -1,0 +1,50 @@
+name: quick
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: quick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - run: git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "+refs/heads/main:refs/remotes/origin/main"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: '3.13', cache: pip, cache-dependency-path: tour-src/ci/requirements.txt}
+      - run: python3 -m pip install -q -r tour-src/ci/requirements.txt
+      - run: python3 -m playwright install chromium >/dev/null && python3 -m playwright install-deps chromium >/dev/null && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji >/dev/null
+      - name: relay off
+        run: |
+          host="$( (grep -v '^#' tour-src/relay-url.txt || true) | grep -m1 -oE 'https://[A-Za-z0-9.-]+' | sed 's#^https://##' || true)"
+          if [ -n "$host" ]; then printf '0.0.0.0 %s\n:: %s\n' "$host" "$host" | sudo tee -a /etc/hosts >/dev/null; fi
+      - name: run
+        env: {PYTHONUNBUFFERED: '1', STRESS1230_SHOTS: /tmp/shots}
+        run: |
+          mkdir -p /tmp/shots; git worktree add -q /tmp/mainw origin/main
+          echo "### before"; STRESS1230_ROOT=/tmp/mainw STRESS1230_NAME=before timeout 300 python3 -B tour-src/tests/test_stress1230_ui.py 2>&1 | tail -20 || true
+          echo "### after"; timeout 400 python3 -B tour-src/tests/test_stress1230_ui.py 2>&1 | tail -60 || true
+          echo "### page"; timeout 200 python3 -B pgtest.py || true
+          python3 - <<'P'
+          import glob,base64,os
+          for f in sorted(glob.glob('/tmp/shots/*.jpg')):
+              s=base64.b64encode(open(f,'rb').read()).decode()
+              for i in range(0,len(s),6000): print('SHOT64|%s|%d|%s'%(os.path.basename(f),i//6000,s[i:i+6000]))
+          P
+  voice:
+    if: ${{ !contains(github.event.head_commit.message, 'novoice') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: {s: [0,1,2,3,4,5,6,7,8,9]}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: '3.12'}
+      - run: python3 -m pip install -q torch==2.7.1 --extra-index-url https://pypi.org/simple --index-url https://download.pytorch.org/whl/cpu && python3 -m pip install -q kokoro soundfile "transformers<5"
+      - run: python3 voice_meas.py ${{ matrix.s }} 10 2>&1 | grep -v Warning
