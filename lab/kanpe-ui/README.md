@@ -15,8 +15,8 @@
 
 ## 測った値と、仮に置いた値
 - 測った: 語の始まりと終わり(合成の声を作るモデルが音ごとに決めた長さ)、強い語の拍(強い母音の始まり。音の図で読んだ値、約±20ミリ秒)。`src/timing.json`
-- 仮: 声(合成 Kokoro-82M・Apache-2.0。本編の声ではない)、判定までの0.3秒、色・光・ばねの強さ、文1の going を小さくしたこと
-- 大小は枝 `stress1230` の `tour-src/stress.py` の `mark()` と同じ。違うのは文1の going だけ(`mark()` は大きい)。「going to＋動詞」が弱くつぶれる読み方を前提にした文なので、小さく仮置きした。
+- 仮: 声(合成 Kokoro-82M・Apache-2.0。本編の声ではない)、判定までの0.3秒、色・光・ばねの強さ
+- 大小は、2026-12-30 にキングが採用した基準(枝 `stress1230` の `tour-src/stress.py` の `mark()`)と全部同じ。文1の going は基準どおり大きいが、声は was going to がつぶれる読み方なので短い(約0.1秒)。
 
 ## 作り直し
 `tools/capture.py`(本編の画面から CSS・絵・骨組みを写す)→ `tools/make_voice.py`(声と時刻)→ `tools/make.py`(index.html)。点検は `tour-src/tests/test_kanpeui1230.py`。

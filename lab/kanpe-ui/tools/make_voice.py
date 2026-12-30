@@ -47,13 +47,16 @@ def snap(a,b):
 def db(a,s,e):
     x=a[int(s*R):int(e*R)]; m=max(1,len(x)//240); f=[np.sqrt(np.mean(x[i*240:(i+1)*240]**2)+1e-9) for i in range(m)]; return 20*np.log10(max(f))
 # 音の図で読んだ、強い母音の始まり(秒。合成した音の頭から)。並びは大きい語の順
-BEAT={'s1':{'Dad':.25,'ask':.825,'help.':1.28},'s2':{'I':.305,'have':.48,'window':.74,'seat?':1.09},'s3':{'Please':.31,'issue':.48,'ticket.':.935},
+BEAT={'s1':{'Dad':.25,'going':.615,'ask':.825,'help.':1.28},'s2':{'I':.305,'have':.48,'window':.74,'seat?':1.09},'s3':{'Please':.31,'issue':.48,'ticket.':.935},
  's4':{'call':.48,'car':.77,'app':1.185,'phone.':1.78}}
+END={'s1':{'going':.665}}   # 音の図で直した語の終わり(次の語の始まりも同じ)。gə と nə の切れ目
 CUT=.14   # 頭の無音を落とす長さ(秒)
 if __name__=='__main__':
     OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'src'); J={}
     for k,(txt,ph,_) in T.items():
         ws=txt.split(' '); a,o=syn(ph,'am_fenrir',.95); assert len(o)==len(ws)
+        for i,w in enumerate(ws):
+            if w in END.get(k,{}): o[i][1]=o[i+1][0]=END[k][w]
         on=np.where(np.abs(a)>.02*np.abs(a).max())[0]; t0=on[0]/R; end=on[-1]/R
         a=a[int(CUT*R):int((end+.12)*R)]; a=a/np.abs(a).max()*.85; raw=(a*32767).astype('<i2').tobytes()
         for tag,flt in (('',[]),('-slow',['-af','atempo=0.65'])):   # ゆっくり=同じ声を時間だけのばす(高さは同じ・語の時刻は 1/0.65 倍)

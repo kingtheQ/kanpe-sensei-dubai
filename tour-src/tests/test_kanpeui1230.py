@@ -19,7 +19,7 @@ def chk(name, ok, info=''):
     print(('OK  ' if ok else 'NG  ') + name + ('' if ok else '  → ' + str(info)[:600]), flush=True)
     if ok: n_ok += 1
     else: bad.append(name)
-TEXT = {'s1': '*Dad* was going to *ask* you to *help*.', 's2': 'Can *I* *have* a *window* *seat*?', 's3': '*Please* *issue* the *ticket*.', 's4': 'We will *call* a *car* with an *app* on my *phone*.'}
+TEXT = {'s1': '*Dad* was *going* to *ask* you to *help*.', 's2': 'Can *I* *have* a *window* *seat*?', 's3': '*Please* *issue* the *ticket*.', 's4': 'We will *call* a *car* with an *app* on my *phone*.'}
 OATH = 'We will travel around the world together, and have fun every day.'
 page = open(os.path.join(LAB, 'index.html'), encoding='utf-8').read()
 chk('1 index.html は make.py の出力と同じ', page == make.build())
