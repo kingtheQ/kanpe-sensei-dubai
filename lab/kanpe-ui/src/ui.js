@@ -59,7 +59,7 @@ function render(t){
    if(d<0)c=q.weak.length?Math.pow(clamp((t-q0)/Math.max(.08,b-q0)),1.4):0;
    else{c=Math.max(-.12,Math.exp(-d/.085)*Math.cos(d*26));pop=Math.exp(-d/.10)*Math.cos(d*20)}}
   q.weak.forEach(function(x){x.e.style.transformOrigin='100% 80%';x.e.style.transform=Math.abs(c)<.004?'':'translateX('+(x.dx*c).toFixed(2)+'px) scaleX('+(1-(1-x.sh)*c).toFixed(4)+')'});
-  q.s.e.style.transformOrigin='50% 85%';q.s.e.style.transform=Math.abs(pop)<.004?'':'scale('+(1+.09*pop).toFixed(4)+')'})}
+  q.s.e.style.transformOrigin='50% 85%';q.s.e.style.transform=Math.abs(pop)<.004?'':'scale('+(1+Math.min(.09,9/q.s.r.w)*pop).toFixed(4)+')'})}
 
 /* ---- 声。時刻は AudioContext の時計から(スマホの音の遅れ outputLatency も引く) ---- */
 var AC=null,BUF={},src=null;

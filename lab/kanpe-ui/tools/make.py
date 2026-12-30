@@ -32,7 +32,7 @@ def build():
         for t in ('', '-slow'): voice[k + t] = uri(k + t + '.ogg', 'audio/ogg')
     data = dict(lines=lines(), desk=part('desk.html'), oath=part('oath.html'), bg=uri('desk.webp', 'image/webp'), sage=uri('sage.webp', 'image/webp'), npc='Good afternoon.', slow=.65, voice=voice)
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
-    return ('<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title>\n'
+    return ('<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title><meta name="claude:search" content="ドット絵の英会話ゲームの画面で、英文が声に合わせて黒くなる見せ方を、A・B・C・Dの4つで切り替えて見くらべる1ページ。文は4つと、旅立ちの誓い1つ。下の帯で見せ方・文・速さを替え、▶でもう一度流す。">\n'
             '<style>\n' + rd('game.css') + rd('ui.css') + '</style></head>\n<body class="notranslate abroad micfab micfix"><div id="app" class="kui"><div id="sceneView"></div></div>\n'
             '<button id="micFab" type="button" aria-label="もういちど" class="img211 on live"><img alt="" class="mic211" src="' + uri('mic.png', 'image/png') + '"></button>\n<div id="bar"></div>\n'
             "<script>\nfunction el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}\n" + fit() + '\nwindow.KUI_DATA=' + js + ';\n' + rd('ui.js') + '</script></body></html>\n')

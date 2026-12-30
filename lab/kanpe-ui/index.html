@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title>
+<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title><meta name="claude:search" content="ドット絵の英会話ゲームの画面で、英文が声に合わせて黒くなる見せ方を、A・B・C・Dの4つで切り替えて見くらべる1ページ。文は4つと、旅立ちの誓い1つ。下の帯で見せ方・文・速さを替え、▶でもう一度流す。">
 <style>
 /* 本編の実物の画面(tour/doha の doh_dep_checkin と tour の sage_decl)に当たっている CSS の写し。tools/capture.py が作る。手で直さない */
 :root { color-scheme: light; box-sizing: border-box; padding-top: env(safe-area-inset-top,0px); padding-bottom: env(safe-area-inset-bottom,0px); }
@@ -423,7 +423,7 @@ function render(t){
    if(d<0)c=q.weak.length?Math.pow(clamp((t-q0)/Math.max(.08,b-q0)),1.4):0;
    else{c=Math.max(-.12,Math.exp(-d/.085)*Math.cos(d*26));pop=Math.exp(-d/.10)*Math.cos(d*20)}}
   q.weak.forEach(function(x){x.e.style.transformOrigin='100% 80%';x.e.style.transform=Math.abs(c)<.004?'':'translateX('+(x.dx*c).toFixed(2)+'px) scaleX('+(1-(1-x.sh)*c).toFixed(4)+')'});
-  q.s.e.style.transformOrigin='50% 85%';q.s.e.style.transform=Math.abs(pop)<.004?'':'scale('+(1+.09*pop).toFixed(4)+')'})}
+  q.s.e.style.transformOrigin='50% 85%';q.s.e.style.transform=Math.abs(pop)<.004?'':'scale('+(1+Math.min(.09,9/q.s.r.w)*pop).toFixed(4)+')'})}
 
 /* ---- 声。時刻は AudioContext の時計から(スマホの音の遅れ outputLatency も引く) ---- */
 var AC=null,BUF={},src=null;
