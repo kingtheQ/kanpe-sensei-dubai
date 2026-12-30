@@ -205,9 +205,9 @@ REUNION_ASK = [
 REUNION_BYE = [("Let's meet again somewhere!", "Yes! See you!"), ("I have to go now. Take care!", "You too! Bye!"),
                ("Message me later, okay?", "Okay! See you soon!")]
 
-STOP = set('a an the to of in on at and or for with from as is am are be it that this my your our so'.split())
 
 # ---- 2026-12-23(キング「出来事の母数を増やす」): 足した話題・声かけ・締め・国と、友達ごとの再登場の台詞(enc1223_data.py)。元の表は消さずに後ろへ足す
+import stress
 import enc1223_data as _A
 TOPICS = TOPICS + _A.TOPICS_ADD
 OPENERS = OPENERS + _A.OPENERS_ADD
@@ -227,6 +227,16 @@ for _t in TOPICS:
     _t['at'], _t['day'] = _P.topic_at(_t['k'])
 
 
+def cue_texts():
+    """キングのカンペになる文の全部(選択肢・締め・友達への答え)。enc1220.js の opt() と star() に入る文"""
+    out = [x[1] for x in LEVEL] + [o['y'] for t in TOPICS for o in t['o']] + [c[1] for c in CLOSE]
+    out += [x[0] for x in REUNION_ME] + [x[0] for a in REUNION_ASK for x in a[1]] + [b[1] for b in REUNION_BYE]
+    for r in REUNION.values():
+        out += [x[0] for h in r['hi'] for x in h[1]] + [x[0] for a in r['ask'] for x in a[1]] + [b[1] for b in r['bye']]
+    out += [x[0] for L in CITY_ASK.values() for a in L for x in a[1]]
+    return sorted(set(out))
+
+
 def payload():
     return dict(nat=[dict(k=n['k'], fr=n['from_'], v=[[v, g] for (v, g, _m) in n['voices']], nv=n.get('never', ''), sub=n.get('sub', 0)) for n in NAT],
                 art=TEMP_ART, op=OPENERS, lv=LEVEL, nb=NO_BYE, intro=INTRO, close=CLOSE,
@@ -234,6 +244,7 @@ def payload():
                 pl=_P.payload(), z=_F.payload(), bc=_F.BGCITY, ck=_F.close_kinds(CLOSE),
                 rh=REUNION_HI, rm=REUNION_ME, ra=REUNION_ASK, rb=REUNION_BYE,
                 ru=REUNION, ca=CITY_ASK,
+                sm=dict((t, stress.mark(t)) for t in cue_texts()),   # 2026-12-30: カンペの大小の印。文→印つきの文(決まりは stress.py)
                 sch=dict(max=ENC_CITY_MAX, slots=CARL_SLOTS, lu=LU_TH, sc=SC_TH, flu=FIRST_LU, fsc=FIRST_SC))
 
 

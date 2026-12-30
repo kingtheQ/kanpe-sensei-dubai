@@ -8,19 +8,19 @@
 """
 OWDLG = {
     'hnl_dep_board1': {'lines': {
-        3: {'y': "*We* are *going* *home* to *Tokyo*. So *I* *find* *Tokyo* in the *list*.",
+        3: {'y': "We are *going* *home* to *Tokyo*. So *I* *find* *Tokyo* in the *list*.",
             'jp': '東京へ帰ります。だから、リストの中から東京を探します。'},
         5: {'o0': {'y': "The *gate* is on the *same* *line* as *Tokyo*.", 'jp': 'ゲートは、東京と同じ行にあります。'}}}},
     'hnl_dep_ticket1': {
         'intro': '出発ロビーのチェックイン・カウンター。世界一周航空券の、最後の1枚を見せてチェックインする。係員はてきぱき明るい。',
         'fin': 'Safe trip home. Aloha.',
         'lines': {
-            1: {'y': "*Aloha*. *We* are *flying* *home* to *Tokyo*. *Here* is our *round* the *world* *ticket*.", 'jp': 'アロハ。東京へ帰ります。世界一周航空券です。'},
+            1: {'y': "*Aloha*. We are *flying* *home* to *Tokyo*. *Here* is our *round* the *world* *ticket*.", 'jp': 'アロハ。東京へ帰ります。世界一周航空券です。'},
             2: {'n': "Great, you're in the right place. Tokyo, the last flight on your ticket. No change of planes today.",
                 'jp': 'はい、ちょうどいいところに。東京、この切符の最後の便ですね。今日は乗り継ぎなしです。'},
             4: {'n': "Sure, your ticket's fine. All the way around the world, and now home! Window seat or aisle seat?",
                 'jp': '大丈夫、切符はそのまま使えます。世界をぐるっと一周して、いよいよおうちですね！窓側と通路側、どちらにしますか。'},
-            7: {'y': "*Yes*, *we* *do*. *Will* *they* *go* *all* the *way* to *Tokyo*?", 'jp': 'はい、あります。荷物は東京まで行きますか。'},
+            7: {'y': "*Yes*, we *do*. Will they *go* *all* the *way* to *Tokyo*?", 'jp': 'はい、あります。荷物は東京まで行きますか。'},
             8: {'n': "Sure thing, all the way. I'll tag them for Tokyo. Keep the claim stickers. Here are your boarding passes. Have a good trip.",
                 'jp': 'はい、東京まで行きます。東京行きのタグをつけますね。引き換えのシールはなくさないで。搭乗券です。いい旅を。'}}},
 }

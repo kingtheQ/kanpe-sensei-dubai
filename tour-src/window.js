@@ -10,9 +10,9 @@
 var WSTEP=['win_memo','win_decl','win_c1','win_route','win_back','win_price','win_rb','win_name','win_pass'];
 var WSTEP_OLD=['win_decl','win_c1','win_c2','win_c5','win_c7','win_c8','win_route','win_rec','win_rules','win_count','win_price','win_rb','win_name','win_pass'];   /* 089より前のセーブの step(番号)を読みかえる用 */
 var ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty first','twenty second','twenty third','twenty fourth','twenty fifth','twenty sixth','twenty seventh','twenty eighth','twenty ninth','thirtieth','thirty first'];
-var WSTOP={a:1,an:1,the:1,to:1,of:1,'in':1,on:1,at:1,and:1,or:1,'for':1,'with':1,from:1,as:1,is:1,am:1,are:1,be:1,it:1,that:1,'this':1,my:1,your:1,our:1,so:1};
-/* カンペの強調(＊): 冠詞・前置詞などのほかを太字にする(data 側の star() と同じ規則) */
-function wst(s){return s.split(' ').map(function(tok){var m=/^([^A-Za-z0-9]*)(.*?[A-Za-z0-9])([^A-Za-z0-9]*)$/.exec(tok);if(!m||WSTOP[m[2].toLowerCase()])return tok;return m[1]+'*'+m[2]+'*'+m[3]}).join(' ')}
+/* カンペの大小の印。決まりは tour-src/stress.py の1か所だけ。このファイルの wst() に書いた文を build.py が拾って、文→印つきの文の表を入れる */
+var WSTM=/*WSTM*/{};
+function wst(s){return WSTM[s]||s}
 
 /* ---- 次の旅のメモ(はじめからでも消えない別のキー。端末の中だけ) ---- */
 var MEMOKEY='kanpe-tour-memo-v1';

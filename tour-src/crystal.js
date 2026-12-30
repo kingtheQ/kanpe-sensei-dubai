@@ -306,7 +306,7 @@ var CRYS=(function(){
  function bye(n,jp,done){var sid=G.sid;sagePanel(n,jp);later(2600,function(){if(G.sid===sid)done()})}
  function giveNow(){var s=st();s.got=1;s.gt=Date.now();delete s.bag;delete s.quiet;delete s.no;keep();pocketBtn()}
  function ask(done){
-  var L=[{n:'Welcome back, King. Tonight, I have a gift for you.',jp:'おかえり、キング。今夜は、きみに贈りものがある。'},{y:'*A* *gift*?',jp:'贈りもの？'},
+  var L=[{n:'Welcome back, King. Tonight, I have a gift for you.',jp:'おかえり、キング。今夜は、きみに贈りものがある。'},{y:'A *gift*?',jp:'贈りもの？'},
    {n:'This is the Crystal of Your Future Voice.',jp:'これは「未来の声の水晶」。'},
    kid()?{n:'For now, my voice will be inside. It will say your promise in English.',jp:'いまは、わたしの声が入る。きみの約束を、英語で話してくれる。'}
         :{n:'Your own voice will sleep inside, and say your promise in English.',jp:'きみの声が中で眠り、きみの約束を英語で話してくれる。'},

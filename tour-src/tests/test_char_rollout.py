@@ -29,7 +29,8 @@ for c in C.CITIES:
     miss = [v for v in vids if v not in D]
     chk('(1) %s: 範囲の %d 場面が全部ある' % (nm, len(vids)), not miss, miss)
     vids = [v for v in vids if v in D]
-    kd = [v for v in vids if C.king_texts(D[v]) != BASE['scenes'][v]['king']]
+    nomark = lambda L: [x.replace('*', '') for x in L]   # 2026-12-30: 大小の印(＊)は test_stress1230.py が決まりと1つずつ比べる。ここは文が1文字も変わっていないかを見る
+    kd = [v for v in vids if nomark(C.king_texts(D[v])) != nomark(BASE['scenes'][v]['king'])]
     chk('(2) %s: キングの台詞は変わっていない' % nm, not kd, [(v, [a for a, b in zip(C.king_texts(D[v]), BASE['scenes'][v]['king']) if a != b][:2]) for v in kd[:4]])
     wd = [v for v in vids if [C.norm(w[0] if isinstance(w, list) else w.get('w', '')) for w in D[v].get('words', [])] != BASE['scenes'][v]['words']]
     chk('(3a) %s: 場面の単語5語は同じ' % nm, not wd, wd[:6])

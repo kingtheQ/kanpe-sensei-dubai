@@ -2,6 +2,7 @@
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import ipa, data, song_data, pa_data, camp_data, phocard_data, tod_data, box_data, cardlabel_data
+import stress   # 2026-12-30: カンペの大小(強弱)の決まり。ここ1か所だけ
 import rule1226   # 2026-12-26: 場面の終わりに日本語で1つ見せる、その国の決まり
 import who_en   # タスク186: 話者の札を英語にそろえる(177報告 UI #10)
 import mapmusic231_data as MM231   # タスク231: マップの音楽(全都市同じメロディ・都市ごとに楽器だけ変える)
@@ -46,7 +47,7 @@ for x in data.D:
                 if 'who' in nl['cx']: nl['cx']['who'] = who_en.en(nl['cx']['who'])
             yl = {'y': p.get('y', ''), 'jp': p.get('yjp', '')}
             if 'opts' in p: yl['opts'] = [dict((k2, v2) if k2 != 'rep' else (k2, repo(v2)) for k2, v2 in o.items()) for o in p['opts']]
-            if 'cueBy' in p: yl['cueBy'] = dict((k, {'y': v[0], 'jp': v[1]}) for k, v in p['cueBy'].items())
+            if 'cueBy' in p: yl['cueBy'] = dict((k, {'y': stress.mark(v[0]), 'jp': v[1]}) for k, v in p['cueBy'].items())
             if 'diag' in p: yl['diag'] = p['diag']
             for _k in ('dp', 'df', 'dl', 'di'):   # 宣言を文ごとに区切る印(タスク089): dp=区切りの1文 / df=最初 / dl=最後 / di=何文目か(タスク116。声を文ごとに端末へ残す番号)
                 if _k in p: yl[_k] = p[_k]
@@ -1822,6 +1823,8 @@ def wmap_rows():
         rows.append(row)
     return rows
 WINJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.js'), encoding='utf-8').read().replace('/*WMAP*/[]', json.dumps(wmap_rows())).replace('/*DESKROWS*/[]', json.dumps(window_data.desk_rows())).replace("/*DESKET*/''", json.dumps(window_data.DESK_ETICKET)).replace('/*REVLINES*/[]', json.dumps(window_data.rev_js(), ensure_ascii=False)).replace('/*PICK221*/null', json.dumps(pick221_data.js(), ensure_ascii=False)).replace('/*TOWN1228*/null', json.dumps(pick221_data.TOWN1228, ensure_ascii=False)).replace('/*OATH1221*/null', json.dumps(window_data.oath_js(), ensure_ascii=False))   # タスク188: 最初の賢者の字幕。タスク211: 逆再生をやめ、英文(声で読む)と字幕
+# 2026-12-30: window.js の wst("…") の文に、カンペの大小の印を付けた表を入れる
+WINJS = WINJS.replace('/*WSTM*/{}', json.dumps(dict((t, stress.mark(t)) for t in re.findall(r'wst\("([^"]+)"\)', WINJS)), ensure_ascii=False, sort_keys=True))
 WINCSS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'window.css'), encoding='utf-8').read()
 HERE = os.path.dirname(os.path.abspath(__file__))
 import chk165_index

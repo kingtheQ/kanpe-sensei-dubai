@@ -36,7 +36,7 @@ k = [(v, [x for x, y in zip(king(D[v]), b['king']) if x != y][:2]) for v, b in B
 chk('0 キングの台詞は前と同じ(ALLOW の %d 場面のほか)' % len(ALLOW), not k, k[:3])
 k = [(v, x) for v in sorted(ALLOW) for x in [sum(1 for x, y in zip(king(D[v]), BASE['scenes'][v]['king']) if x != y)] if x != (2 if v == 'lon_chat3' else 1)]
 chk('0 ALLOW の場面でも、直したキングの文は雑談4文と友だち14文だけ', not k, k)
-chk('0 rom_ev_merchant(監査11位・キング「そのまま残します」)は一字も同じ', D.get('rom_ev_merchant') == BASE['rom_ev_merchant'])
+chk('0 rom_ev_merchant(監査11位・キング「そのまま残します」)は一字も同じ', s(json.dumps(D.get('rom_ev_merchant'), sort_keys=True, ensure_ascii=False)) == s(json.dumps(BASE['rom_ev_merchant'], sort_keys=True, ensure_ascii=False)))   # 2026-12-30: カンペの大小の印(＊)だけは test_stress1230.py が見る。文は今までどおり一字も同じか
 
 # ---- 1・2 雑談 ----
 CODES = sorted(set(v[:3] for v in D if re.match(r'^[a-z]{3}_chat[234]$', v)))

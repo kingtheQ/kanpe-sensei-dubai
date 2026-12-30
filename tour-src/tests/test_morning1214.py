@@ -117,7 +117,7 @@ chk('D1 ヨガの台詞は harbour(3か所)・ヨガの場面に park なし(エ
 
 # ---------- (E) 日数 ----------
 blob = dp + ev + rd('tour-src/doha_data.py')
-chk('E1 ナイロビの入国は2日(For two days / fly out in two days)・タクシーも2日', '*For* *two* *days*.' in dp and '*fly* *out* *in* *two* *days*' in dp and 'Two days in Nairobi?' in ev and 'three* *days' not in dp and 'Three days in Nairobi' not in ev)
+chk('E1 ナイロビの入国は2日(For two days / fly out in two days)・タクシーも2日', 'For *two* *days*.' in dp and '*fly* *out* in *two* *days*' in dp and 'Two days in Nairobi?' in ev and 'three* *days' not in dp and 'Three days in Nairobi' not in ev)
 chk('E2 ドーハは2泊(one night の言い方が残っていない)', not re.search(r'one\*? \*?night', blob, re.I) and blob.count('two') > 0 and 'Two nights' in ev)
 chk('E3 「明日ヘルシンキへ」なし(oneworld だけの話)・両方の券で正しい「ラップランドへ」', 'Helsinki tomorrow' not in blob and 'fly to Lapland' in blob)
 chk('E4 生成ページ(ドーハ・ナイロビ)にも反映', 'Two nights' in rd('tour/doha/index.html') and 'one night' not in rd('tour/doha/index.html').lower().replace('good night', '') and 'Two days in Nairobi' in t0)

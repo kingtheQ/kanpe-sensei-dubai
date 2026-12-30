@@ -1,21 +1,17 @@
 # -*- coding: utf-8 -*-
 # 世界一周編 窓口の台本（タスク012）。設計の正本: docs/pm/deliverables/003（会話）・004（診断）・011（宣言文）。
-# 会話1・2・5・7・8 は 003 のとおり。強調の＊印は star() が自動で付ける（冠詞・前置詞などは付けない）。
+# 会話1・2・5・7・8 は 003 のとおり。強調の＊印は star() が自動で付ける（文の中で弱く読む語には付けない。決まりは stress.py）。
 # 値段は素材集の数字（確認レベルB・公式未確認）。個人名なし。
 import re
 import ja223   # タスク223: 円の読み方(95万8,900)
 
-STOP = set('a an the to of in on at and or for with from as is am are be it that this my your our so'.split())
+import stress   # 2026-12-30: カンペの大小(強弱)の決まりは stress.py の1か所だけ
+
 
 def star(s):
-    out = []
-    for tok in s.split(' '):
-        m = re.match(r"^([^A-Za-z0-9]*)(.*?[A-Za-z0-9])([^A-Za-z0-9]*)$", tok)
-        if not m or m.group(2).lower() in STOP:
-            out.append(tok)
-        else:
-            out.append(m.group(1) + '*' + m.group(2) + '*' + m.group(3))
-    return ' '.join(out)
+    """台詞に大小の印(＊)を付ける。文の中で弱く読む語には付けない(決まりは stress.py)"""
+    return stress.mark(s)
+
 
 WHO = '世界一周の窓口係'
 

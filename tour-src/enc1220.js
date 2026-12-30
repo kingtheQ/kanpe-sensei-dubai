@@ -25,9 +25,8 @@ var ENC=(function(){
  function sv(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
  function rnd(a){return a[Math.floor(Math.random()*a.length)]}
  function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
- var STOP={};'a an the to of in on at and or for with from as is am are be it that this my your our so'.split(' ').forEach(function(w){STOP[w]=1});
- /* カンペの強調(window_data.py の star と同じ決まり) */
- function star(s){return String(s).split(' ').map(function(tok){var m=/^([^A-Za-z0-9]*)(.*?[A-Za-z0-9])([^A-Za-z0-9]*)$/.exec(tok);if(!m||STOP[m[2].toLowerCase()])return tok;return m[1]+'*'+m[2]+'*'+m[3]}).join(' ')}
+ /* カンペの大小の印。決まりは tour-src/stress.py の1か所だけで、文→印つきの文の表(D.sm)を build が作る */
+ function star(s){s=String(s);return D&&D.sm&&D.sm[s]||s}
  function here(){try{return (typeof carlCity==='function'&&carlCity())||''}catch(e){return ''}}
  function cityKey(){try{return (typeof encKey==='function'&&encKey())||here()||'pg'}catch(e){return 'pg'}}
  function visited(){var o={};try{var s=TRIP.state();(s.legs||[]).forEach(function(l){if(l&&l.l&&l.to)o[l.to]=1})}catch(e){}return o}
