@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """2026-12-30: カンペの大小が、画面でほんとうに見えるか(390×780)。語ごとに、画面の字の大きさを測って、決まり(stress.py)と比べる。
-  1 本編10都市の代表場面: 弱く読む語は小さく(大きい語の0.75倍以下)、強く読む語は大きい。相手の台詞(上の箱)には大小が無い
+  1 本編10都市の代表場面: 弱く読む語は小さく(大きい語の0.75倍以下。上の台詞が長くてカンペの箱が低く、小さい語が読める下限の16pxまで縮んだ場面だけ0.85倍以下)、強く読む語は大きい。相手の台詞(上の箱)には大小が無い
   2 ドバイ編・グアム編のカンペも同じ
   3 グアム編の「声を出さない」モードの選択肢は、直す前の見た目(cue0)のまま
 使い方: python3 -I -B tour-src/tests/test_stress1230_ui.py(先に python3 -B tour-src/build.py)
@@ -37,7 +37,7 @@ WORDS = "()=>[].map.call(document.querySelectorAll('#panel .cue .w'),function(w)
 def judge(name, ws, text):
     want = [('*' in t) for t in stress.mark(text).split(' ')]
     big = [f for (_, f), b in zip(ws, want) if b]; small = [f for (_, f), b in zip(ws, want) if not b]
-    ok = [w for w, _ in ws] == text.split(' ') and big and small and max(small) <= min(big) * .75 and min(small) >= 16
+    ok = [w for w, _ in ws] == text.split(' ') and big and small and max(small) <= min(big) * (.85 if max(small) <= 16 else .75) and min(small) >= 16
     chk('%s: 大 %s px(%d語)・小 %s px(%d語) %s' % (name, min(big or [0]), len(big), max(small or [0]), len(small), stress.mark(text)), ok, ws)
 def shot(p, n):
     if SHOTS: os.makedirs(SHOTS, exist_ok=True); p.screenshot(path=os.path.join(SHOTS, '%s-%s.jpg' % (n, NAME)), type='jpeg', quality=62)
