@@ -13,7 +13,7 @@ async function play(id){const r=RUN,b=await buf(id);if(r!==RUN)throw STOP;LOG.pu
 function tone(l,vol,type){const c=ac(),t=c.currentTime+.02;l.forEach(([f,a,d,g2])=>{const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t+a);if(g2)o.frequency.exponentialRampToValueAtTime(g2,t+a+d);g.gain.setValueAtTime(.0001,t+a);g.gain.exponentialRampToValueAtTime(vol||.05,t+a+.008);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(c.destination);o.start(t+a);o.stop(t+a+d+.05)})}
 const SE={ok:()=>tone([[784,0,.09],[1175,.09,.2]],.045),fly:()=>tone([[330,0,.5,1200]],.05,'triangle'),land:()=>tone([[190,0,.14,70]],.16,'triangle'),bonk:()=>tone([[240,0,.09,120],[200,.1,.1,90]],.13,'triangle'),huh:()=>tone([[520,0,.2,760]],.05,'triangle'),beat:()=>tone([[120,0,.1,50]],.2,'triangle'),end:()=>tone([[523,0,.1],[659,.1,.1],[784,.2,.1],[1047,.3,.35]],.045)};
 /* ---- 口の絵(計算で描く。104×72 のドット) ----  o=開き w=横の広さ t=舌の見え方 */
-const SHAPE=[{o:1,w:1,t:1},{o:.5,w:.3,t:.45}],SHUT={o:0,w:.45,t:0};let MO=Object.assign({},SHUT);
+const SHAPE=[{o:.88,w:1,t:1},{o:.5,w:.3,t:.45}],SHUT={o:0,w:.45,t:0};let MO=Object.assign({},SHUT);
 function drawMouth(m){const g=$('mouth').getContext('2d'),W=104,H=72,im=g.createImageData(W,H),d=im.data,rx=17+21*m.w,ry=21*m.o,n=2+m.w*.9,cx=52,cy=30+5*m.o,lip=6;
  const put=(x,y,c)=>{const i=(y*W+x)*4;d[i]=c>>16;d[i+1]=c>>8&255;d[i+2]=c&255;d[i+3]=255};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x+.5-cx,Y=y+.5-cy,up=Y<0,ax=Math.abs(X),lift=m.w*3*(ax/rx)**2,Z=Y+lift;   /* 口のはしが、少し上がる */
@@ -64,7 +64,7 @@ const NEED={
  bag:{who:'girl',h:250,at:[985,952,{z:960}],no:[966,910,{sc:.62}],bub:[1034,690],set:S=>{S.f=[['apple',930,948],['banana',1005,952],['orange',1206,950]].map(([k,x,y],i)=>{const e=sp(k,x,y,70,{dx:(1110-x)+'px',dy:'-170px',z:970});setTimeout(()=>{set(e,{dx:'0px',dy:'0px'});e.classList.add('slow')},200+i*160);return e})},done:async S=>{S.f.forEach((e,i)=>{const x=parseFloat(e.style.left);setTimeout(()=>set(e,{dx:(985-x)+'px',dy:'-60px',sc:0}),i*130)});await wait(650);act(S.p,'hop')},oops:S=>{set(S.p,{dx:'44px'});act(S.p,'hop')},calm:S=>set(S.p,{dx:'0px'})},
  bug:{who:'frog',h:150,at:[985,944,{sc:.76}],no:[1116,954,{sc:1.1}],bub:[1034,690],set:()=>{},done:async S=>{for(let i=0;i<2;i++){act(S.p,'hop');act(S.t.b,'hop');await wait(430)}},oops:()=>{}},
  hat:{who:'magic',h:250,at:[976,952,{ro:180,sc:.9,z:960}],no:[976,954,{sc:1,z:940}],bub:[1034,690],set:S=>{S.r=sp('rabbit',976,942,96,{z:945});S.w=sp('wand',1196,850,96,{z:1150})},done:async S=>{set(S.r,{dy:'-150px'});await wait(330);S.r.style.zIndex=950;set(S.r,{dy:'10px'});await wait(420);SE.ok();set(S.r,{dy:'-78px'});set(S.w,{ro:'-30deg'});await wait(250)},oops:async S=>{act(S.r,'hop')}},
- hut:{who:'mom',h:200,x:1160,at:[1158,958,{sc:1.7}],no:[1212,808,{sc:.46}],bub:[1034,690],set:S=>{S.sky=el('div','dim');S.rain=sp('rain',1186,732,160,{z:1300});S.p.classList.add('shiver')},done:S=>{S.p.classList.remove('shiver')},oops:()=>{}}};
+ hut:{who:'mom',h:200,x:1160,at:[1146,958,{sc:1.62}],no:[1212,808,{sc:.46}],bub:[1034,690],set:S=>{S.sky=el('div','dim');S.rain=sp('rain',1186,732,160,{z:1300});S.p.classList.add('shiver')},done:S=>{S.p.classList.remove('shiver')},oops:()=>{}}};
 const PAIR=[['cap','cup'],['bag','bug'],['hat','hut']];
 const sizeOf=d=>Math.max(.92,Math.min(2.3,.95+(d-230)/520));   /* 長くのばすほど、大きい物が来る(ふつうに言えば、ふつうの大きさ) */
 /* 自分の番。返す物: {k:0/1=どちらの物 2=まんなか 3=ほかの音 -1=ずっと静か, dur} */
@@ -96,11 +96,11 @@ async function need(k,first){const i=PAIR.findIndex(p=>p.includes(k)),q=PAIR[i].
    if(odd+miss>=7){await sing(good);v={k:q,dur:230};break}continue}
   miss++;const [x,y,o]=D.no;bub.hidden=true;await fly(bad,x,y,Object.assign({},o,{sc:(o.sc||1)*Math.min(1.5,sizeOf(v.dur))}));await D.oops(S);await say(k+'_n');await wait(350);if(D.calm)D.calm(S);await back(bad);bub.hidden=false;await sing(bad);await sing(good);tag('');$('msgText').textContent=LINES[k+'_q'][1];
   if(miss%2===0)await chant(good);if(odd+miss>=7){v={k:q,dur:230};break}}
- bub.remove();act(KI,'hop');const z=sizeOf(v.dur),big=z>1.5,[x,y,o]=D.at;S.t=good;await fly(good,x,y,Object.assign({},o,{big,sc:(o.sc||1)*(k==='hut'?Math.min(z,1.35):z)}));SE.ok();const sc=say(k+(big?'_b':'_y'));sc.catch(()=>{});await D.done(S);await sc;act(LU,'hop');await wait(500);
+ bub.remove();act(KI,'hop');const z=sizeOf(v.dur),big=z>1.5,[x,y,o]=D.at;S.t=good;await fly(good,x,y,Object.assign({},o,{big,sc:(o.sc||1)*(k==='hut'?Math.min(z,1.08):z)}));SE.ok();const sc=say(k+(big?'_b':'_y'));sc.catch(()=>{});await D.done(S);await sc;act(LU,'hop');await wait(500);
  /* 人が帰り、物は棚の所へもどる */
  const rest=[...$('world').querySelectorAll('.sp')].filter(e=>e!==KI&&e!==LU);S.p.classList.add('walk');set(S.p,{dx:'420px'});rest.forEach(e=>{if(e!==S.p)e.classList.add('gone');if(e!==S.p)set(e,{sc:0})});await back(good);rest.forEach(e=>e.remove());quietWin()}
 async function end(){/* おわり: 6つがならんで、手びょうしで歌う */
- quietWin();T.forEach(t=>t.b.remove());T=[];const X=[452,590,752,890,1052,1190],K=PAIR.flat(),A=K.map((k,j)=>{HOME[2]=[X[j]-0,684];const t=thing(k,2);t.i=j%2;t.home=[X[j],684];set(t.c,{sc:.8});return t});SE.end();await wait(700);const W=k=>LINES[k][1].slice(0,-1);let said='';
+ quietWin();$('msg').className='win song';T.forEach(t=>t.b.remove());T=[];const X=[452,590,752,890,1052,1190],K=PAIR.flat(),A=K.map((k,j)=>{HOME[2]=[X[j]-0,684];const t=thing(k,2);t.i=j%2;t.home=[X[j],684];set(t.c,{sc:.8});return t});SE.end();await wait(700);const W=k=>LINES[k][1].slice(0,-1);let said='';
  for(let n=0;n<2;n++)for(const [j,t] of A.entries()){if(!n){said+=(j?j%2?', ':'!  ':'')+(j%2?W(t.k).toLowerCase():W(t.k));$('msgText').textContent=said+(j===5?'!':'')}SE.beat();act(j2(t),'hop');await sing(t)}
  tag('');act(KI,'hop');act(LU,'hop');LOG.push('END');const c=$('card'),b=el('div','dqbox');b.id='again';[['もう いっかい',()=>start(TAP)],['はじめの がめん',home]].forEach(([t,f],i)=>{const q=el('button','dq'+(i?'':' sel'));q.type='button';q.append(el('span','cur','▶'),el('span','',t));q.onclick=()=>{SE.ok();f()};b.appendChild(q)});$('mouth').hidden=true;$('mic').hidden=true;c.appendChild(b)}
 const j2=t=>t.i?LU:KI;

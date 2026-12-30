@@ -47,7 +47,7 @@ def play(br, w, h, name, voice, wrong=()):
         p.wait_for_function(listening, timeout=25000); p.wait_for_timeout(300); look(p, name + ' ' + k); shot(p, '%s-%d1%s-ask' % (name, i, k))
         for q in ([pair[k]] if k in wrong else []) + [k]:
             p.wait_for_function(listening, timeout=25000); p.wait_for_timeout(280); m = len(log(p)); p.evaluate('([a])=>window.__say(a)', [q + '-' + voice])
-            if i < 2 and q == k: p.wait_for_timeout(330); shot(p, '%s-%d2%s-live' % (name, i, k))
+            if i < 2 and q == k: p.wait_for_function('()=>EAR.up===1', timeout=5000); p.wait_for_timeout(30); shot(p, '%s-%d2%s-live' % (name, i, k))
             L = until(p, lambda L: any(x.startswith('🎤') for x in L[m:])); v = [x for x in L[m:] if x.startswith('🎤')][0]; ok(v.startswith('🎤%d' % (order.index(q) % 2)), '%s %s と言って %s' % (name, q, v))
             until(p, lambda L: any(x.startswith('“') for x in L[m:])); p.wait_for_timeout(760); look(p, '%s %s→%s' % (name, k, q)); shot(p, '%s-%d3%s-%s' % (name, i, k, 'yes' if q == k else 'no'))
     until(p, lambda L: 'END' in L, 40); p.wait_for_timeout(300); look(p, name + ' おわり'); shot(p, name + '-99end'); ok(p.locator('#again .dq').count() == 2, 'もう一回')
@@ -67,11 +67,14 @@ def native(pw):
     f = '/tmp/sf1230.wav'
     if os.system('command -v ffmpeg >/dev/null') != 0: print('ffmpegがないので、作り物のマイクの確認は飛ばす'); return
     os.system('ffmpeg -loglevel error -y -i %s/testvoice/cap-k16.mp3 -af apad=pad_dur=1.2 -ar 48000 -ac 1 %s' % (D, f)); br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + f]); c = br.new_context(viewport=dict(width=390, height=844), permissions=['microphone']); p = c.new_page(); p.add_init_script('Math.random=()=>.1'); p.goto(U); p.click('#go'); L = until(p, lambda L: any(x.startswith('🎤') for x in L), 40); v = [x for x in L if x.startswith('🎤')][0]; ok(v.startswith('🎤0'), '本物の入口で cap %s' % v); print('本物の入口', v); br.close()
+if len(sys.argv) < 2:   # 4つに分けて、同時に回す
+    import subprocess
+    P = [subprocess.Popen([sys.executable, '-B', os.path.abspath(__file__), str(i)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in range(4)]; O = [q.communicate()[0] for q in P]; print(''.join(O)); sys.exit(1 if any(q.returncode for q in P) else 0)
 with sync_playwright() as pw:
     A = ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']; T = [lambda b: play(b, 390, 844, 'a', 'k16', ('cap', 'cup', 'bag', 'bug', 'hat', 'hut')), lambda b: play(b, 360, 640, 'b', 'k7'), tap]
-    k = sys.argv[1] if len(sys.argv) > 1 else ''
+    k = sys.argv[1]
     for i, f in enumerate(T):
-        if k and k != str(i): continue
+        if k != str(i): continue
         b = pw.chromium.launch(args=A); f(b); b.close()
-    if not k or k == '3': native(pw)
+    if k == '3': native(pw)
 sys.exit(done())
