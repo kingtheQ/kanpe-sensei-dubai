@@ -1,0 +1,22 @@
+/* デモのためだけの見た目。カンペの文字の大きさ・位置は game.css(本編の写し)のまま変えない */
+:root{--bar:78px}
+body{padding-bottom:calc(8px + var(--bar))}
+.stage>img.bg{display:block;width:100%;aspect-ratio:1536/960;image-rendering:pixelated;background:#222}
+#app.oath .stage>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;aspect-ratio:auto}
+body.micfix #micFab{bottom:calc(var(--bar) + 10px)!important}
+/* 文字は綴りも並びも同じ。進み方は ui.js が音の時刻から毎こま塗るので、本編の 0.12秒の変化は止める */
+.kui .cue .w{position:relative;transition:none}
+.kui .cue.ev .w{transition:color .12s}
+/* C: 強い語の、強い音節の下に点が1つ。ふだんは紙に近い色 */
+.kui .cue .dot{position:absolute;top:calc(100% - 3px);width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#dccb9c;pointer-events:none}
+/* 宣言: 下線だけを消す。ほかは本編のまま */
+.kui.nound .cue.diag .w.on{text-decoration:none}
+/* 切り替え(ゲームの画面の外) */
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar);box-sizing:border-box;z-index:80;background:#05070f;border-top:1px solid #2c3a6e;padding:5px 8px;display:flex;flex-direction:column;gap:5px;align-items:center}
+#bar>div{display:flex;gap:5px;width:100%;max-width:464px;flex:1;min-height:0}
+#bar button{flex:1 1 0;min-width:0;margin:0;padding:0 2px;font:inherit;font-weight:800;font-size:13px;color:#c9d2ea;background:#161d3a;border:1px solid #2c3a6e;border-radius:8px;white-space:nowrap;cursor:pointer}
+#bar button[aria-pressed=true]{background:#f4f1e8;color:#10131f;border-color:#f4f1e8}
+#bar .pat{font-size:16px}#bar .w2{flex-grow:2}#bar .w3{flex-grow:2.4}
+#bar button:disabled{opacity:.35}
+/* 低い画面: 切り替えの帯のぶん、絵の上(天井)を切る。カンペの高さを本編と同じに保つため */
+@media (max-height:799px){:root{--bar:66px}#app:not(.oath) .stage{overflow:hidden}#app:not(.oath) .stage>img.bg{margin-top:-66px}}
