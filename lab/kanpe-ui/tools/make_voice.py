@@ -2,7 +2,9 @@
 """デモの声と、語ごとの時刻を作る。声は合成(Kokoro-82M v1.0・Apache-2.0、声 am_fenrir)。本人の声・録音・中継は使わない。
 使い方: python3 lab/kanpe-ui/tools/make_voice.py <モデルの置き場(k.onnx と voices.bin)>   (要る物: onnx onnxruntime numpy kokoro-onnx ffmpeg)
   モデル: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 の kokoro-v1.0.onnx(→k.onnx) と voices-v1.0.bin(→voices.bin)
-時刻: 語の始まりと終わり=モデルが音ごとに決めた長さ(75ms の補正つき)。強い語の拍=強い母音の始まりを、音の図(スペクトログラム)で読んだ値(BEAT。読み取りの幅は約±20ms)。"""
+時刻: 語の始まりと終わり=モデルが音ごとに決めた長さ(75ms の補正つき)。強い語の拍=強い母音の始まりを、音の図(スペクトログラム)で読んだ値(BEAT。読み取りの幅は約±20ms)。
+のばす声(案Eの動き用): make_voice.py <モデルの置き場> --long で *-long.ogg と timing-long.json だけを作る(ほかの声は作り直さない。要る物に praat-parselmouth を足す)。
+  同じ声の、強い母音の区間だけを長くする(高さと、ほかの音の長さは変えない)。のばす量は LONG。"""
 import sys
 KK=sys.argv[1] if len(sys.argv)>1 else '.'
 import onnx,onnxruntime as ort,numpy as np,json,os,subprocess
@@ -54,22 +56,41 @@ VEND={'s1':{'Dad':.405,'going':.665,'ask':.945,'help.':1.45},'s2':{'I':.395,'hav
  's4':{'call':.60,'car':.915,'app':1.32,'phone.':1.96}}
 END={'s1':{'going':.665}}   # 音の図で直した語の終わり(次の語の始まりも同じ)。gə と nə の切れ目
 CUT=.14   # 頭の無音を落とす長さ(秒)
+# のばす声。強い母音を、もとの長さ+0.15秒(ただし2.6倍まで)にする。ticket の短い i だけは、のばしすぎると別の語に聞こえるので 0.12秒まで
+LONG=lambda v,w='':.12 if w=='ticket.' else min(v+.15,v*2.6)
+LT=dict(T,s1=("Dad was going to ask you to help.","dˈæd| wəz| ɡˈOɪŋ| tə| ˈæsk| jə| tə| hˈɛlp.",""))   # going は大きい語なので、のばす声では、つぶさずに読む
+LBEAT=dict(BEAT,s1={'Dad':.25,'going':.61,'ask':.825,'help.':1.395})   # つぶさない文1は音がちがうので、音の図で読み直した
+LVEND=dict(VEND,s1={'Dad':.43,'going':.755,'ask':.965,'help.':1.575},s2=dict(VEND['s2'],window=.84))   # window は、つづけて響く n まで
+def stretch(a,seg):
+    """seg=[(語,始まり,終わり)…] の区間だけを長くした音と、もとの時刻→新しい時刻の対応"""
+    import parselmouth; from parselmouth.praat import call
+    s=parselmouth.Sound(a.astype(float),R); m=call(s,'To Manipulation',.01,60,300); d=call('Create DurationTier','d',0,s.duration); X=[0.];Y=[0.]
+    for w,b,e in seg:
+        n=LONG(e-b,w); k=n/(e-b)
+        for t,v in ((b-.0005,1),(b,k),(e,k),(e+.0005,1)): call(d,'Add point',t,v)
+        Y+=[Y[-1]+b-X[-1],Y[-1]+b-X[-1]+n]; X+=[b,e]
+    X.append(s.duration); Y.append(Y[-1]+X[-1]-X[-2]); call([d,m],'Replace duration tier'); o=call(m,'Get resynthesis (overlap-add)')
+    assert abs(o.duration-Y[-1])<.02,(o.duration,Y[-1]); return o.values[0],lambda t:float(np.interp(t,X,Y))
 if __name__=='__main__':
+    LG='--long' in sys.argv; T,BEAT,VEND,END=(({k:v for k,v in LT.items() if k!='oath'},LBEAT,LVEND,{'s1':{'going':.755}}) if LG else (T,BEAT,VEND,END)); TAG='-long' if LG else ''
     OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'src'); J={}
     for k,(txt,ph,_) in T.items():
         ws=txt.split(' '); a,o=syn(ph,'am_fenrir',.95); assert len(o)==len(ws)
         for i,w in enumerate(ws):
             if w in END.get(k,{}): o[i][1]=o[i+1][0]=END[k][w]
+            if LG and w in VEND[k]: o[i][1]=max(o[i][1],VEND[k][w])
         on=np.where(np.abs(a)>.02*np.abs(a).max())[0]; t0=on[0]/R; end=on[-1]/R
-        a=a[int(CUT*R):int((end+.12)*R)]; a=a/np.abs(a).max()*.85; raw=(a*32767).astype('<i2').tobytes()
+        q=lambda t:t
+        if LG: a,q=stretch(a,[(w,BEAT[k][w],VEND[k][w]) for w in ws if w in BEAT[k]])
+        a=a[int(CUT*R):int((q(end)+.12)*R)]; a=a/np.abs(a).max()*.85; raw=(a*32767).astype('<i2').tobytes()
         for tag,flt in (('',[]),('-slow',['-af','atempo=0.65'])):   # ゆっくり=同じ声を時間だけのばす(高さは同じ・語の時刻は 1/0.65 倍)
-            subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar','24000','-ac','1','-i','-']+flt+['-c:a','libopus','-b:a','40k',os.path.join(OUT,k+tag+'.ogg')],input=raw,check=True)
+            subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar','24000','-ac','1','-i','-']+flt+['-c:a','libopus','-b:a','40k',os.path.join(OUT,k+TAG+tag+'.ogg')],input=raw,check=True)
         W=[]
         for i,(w,(s,e,b)) in enumerate(zip(ws,o)):
             s=max(s,t0) if i==0 else s
             b=BEAT.get(k,{}).get(w); s=min(s,b) if b else s
             e=min(o[i+1][0],e+.03) if i+1<len(o) else end      # 次の語まで
-            W.append([w,round(s-CUT,3),round(e-CUT,3),round(BEAT.get(k,{}).get(w,0)-CUT,3) if w in BEAT.get(k,{}) else None, round(VEND[k][w]-CUT,3) if w in VEND.get(k,{}) else None])
-        J[k]={'w':W,'end':round(end-CUT,3)}
-    json.dump(J,open(os.path.join(OUT,'timing.json'),'w'),ensure_ascii=False,indent=0)
+            W0=lambda t:round(q(t)-CUT,3); W.append([w,W0(s),W0(e),W0(BEAT[k][w]) if w in BEAT.get(k,{}) else None,W0(VEND[k][w]) if w in VEND.get(k,{}) else None])
+        J[k]={'w':W,'end':round(q(end)-CUT,3)}
+    json.dump(J,open(os.path.join(OUT,'timing%s.json'%TAG),'w'),ensure_ascii=False,indent=0)
     for k in J: print(k,J[k]['end'],[(w,int(s*1000),int((e-s)*1000),b and int(b*1000)) for w,s,e,b,v in J[k]['w']])

@@ -3,8 +3,9 @@
   1 作り: index.html は make.py の出力と同じ・綴りは元のまま・大小は決めた形・画面に出さない言葉が無い・本編のページからつながっていない・外への通信が無い
   2 A は本編と同じ: 本編の実物の画面(doh_dep_checkin)に同じ文を出して、語の位置・大きさ・色を比べる(言う前と、判定のあと)
   3 同じ条件: A〜D で、語の位置と大きさが同じ(言う前と言い終わり)。はみ出し・重なりが無い(幅360〜430・高さ640〜915)
-  3E 案E: 折り返し・行の高さ・字の大きさは A と同じで、強い語だけ横に伸び(1.05〜1.15倍、文の中では同じ倍率)、弱い語は0.80倍・すき間6px。色はグレーと黒だけ・光らない
-     黒くなる先頭は、母音の文字の上を、母音が鳴っている時間(始まり〜終わり)だけかけて進む
+  3E 案E(動き): 言う前はどの語もふつうの幅・グレー。1/60秒ごとに最後まで見て、どの語も左の端と行が動かない・強い語は広がるだけ、弱い語は縮むだけ・となりの語や枠に当たらない・
+     その語の音の間だけ動く・黒くなる進みと幅の進みが同じ・伸びの半分以上が母音の間に起きる・のばす声では1語の伸びに0.15秒以上かかる(目で追える)・光らない
+     のばす声は、ふつうの声と比べて、強い母音の所だけが長い
   4 進み方: 声どおり=語の時刻に合わせて黒くなる(強い語は長く、弱い語は短く)/C の点は拍の瞬間に一番明るい/今の本編=言い終わるまで変わらず、いっぺんに黒くなる
   5 宣言: 全部同じ大きさ。下線あり・なしで、変わるのは下線だけ
   6 声: 声の出だしが時刻表と合う・ゆっくりは同じ声を時間だけのばした長さ・最後まで流れて止まる
@@ -72,33 +73,54 @@ with sync_playwright() as pw:
         for pat in 'ABCD':
             at(p, s=k, pat=pat); a = p.evaluate(RECT); at(p, 9, s=k, pat=pat); rs += [a, p.evaluate(RECT)]
         chk('3 %s A〜D で、語の位置と大きさが同じ(言う前・言い終わり)' % k, all(near(rs[0], r, .1) for r in rs[1:]))
-    # 書体で語の幅が変わり、折り返しが変わっても(1語だけの行ができても)、E の行は A と同じで、右にはみ出さない
-    ng = []; one = 0
+    # ---- 3E 案E の動き。1/60秒ごとの位置・幅・色 ----
+    FILM = """(o)=>{KUI.set({pat:'E',s:o[0],lv:o[1],voice:true});var L=KUI.line(),T=[-1],t;for(t=0;t<L.end+.3;t+=1/60)T.push(t);
+      return {line:L,f:KUI.els().map(x=>x.f),T:T,F:T.map(function(t){KUI.render(t);return KUI.els().map(function(x,i){var a=x.e.getBoundingClientRect(),y=x.e.style,g=(y.backgroundImage.match(/([-\\d.]+)px/g)||[]).map(parseFloat);
+        return {l:a.left,t:a.top,r:a.right,w:a.width,b:a.bottom,h:x.r.w,fs:getComputedStyle(x.e).fontSize,c:getComputedStyle(x.e).color,bg:y.backgroundImage,g:g,p:KUI.prog(i,t),sh:y.boxShadow+y.textShadow+y.filter}})})}}"""
+    def film(q, k, lv, right=360):
+        r = q.evaluate(FILM, [k, lv]); W = r['line']['w']; F = r['F']; T = r['T']; ng = []; slow = []; share = []; push = 0
+        for i, w in enumerate(W):
+            R = [f[i] for f in F]; z = R[0]; f = r['f'][i]
+            if any(abs(x['l'] - z['l']) > .11 or abs(x['t'] - z['t']) > .11 or abs(x['b'] - z['b']) > .11 or x['fs'] != z['fs'] for x in R): ng.append((w['t'], '左の端か行が動いた'))
+            if abs(z['w'] - z['h']) > .05 or z['c'] != GRAY: ng.append((w['t'], '言う前がふつうの幅・グレーでない', z['w'], z['h'], z['c']))
+            d = [y['w'] - x['w'] for x, y in zip(R, R[1:])]
+            if (min(d) < -.02 if w['big'] else max(d) > .02): ng.append((w['t'], '戻る動きがある'))
+            if abs(R[-1]['w'] / z['h'] - f) > .003 or R[-1]['c'] != INK or not (f > 1.01 if w['big'] else abs(f - .76) < .001): ng.append((w['t'], '終わりの幅か色', R[-1]['w'] / z['h'], f, R[-1]['c']))
+            for t, x in zip(T, R):
+                p_ = (x['w'] / x['h'] - 1) / (f - 1)
+                if abs(p_ - x['p']) > .02: ng.append((w['t'], t, '幅の進みがちがう', p_, x['p']))
+                if x['g']:      # 強い語: 黒の先頭の位置 = 同じ進み
+                    hh = (x['g'][1] - x['g'][0]) / 2; c = (x['g'][0] + x['g'][1]) / 2
+                    if abs((c + hh) / (x['h'] + 2 * hh) - x['p']) > .02: ng.append((w['t'], t, '黒の進みがちがう', c, x['p']))
+                    if set(re.findall(r'rgb\([^)]*\)', x['bg'])) != {GRAY, INK}: ng.append((w['t'], '色', x['bg']))
+                elif 0 < x['p'] < 1 and (w['big'] or abs((lum(GRAY) - lum(x['c'])) / (lum(GRAY) - lum(INK)) - x['p']) > .02): ng.append((w['t'], t, '色の進みがちがう', x['c'], x['p']))
+                if x['sh']: ng.append((w['t'], '光'))
+                if (t < w['a'] and x['p'] > 0) or (t > max(w['b'], w.get('vend', 0)) + .001 and x['p'] < 1): ng.append((w['t'], t, '語の音の外で動いた', x['p']))
+            if w['big']:
+                P = lambda t: q.evaluate("(a)=>KUI.prog(a[0],a[1])", [i, t]); share.append(P(w['vend']) - P(w['beat'])); ps = [(t, x['p']) for t, x in zip(T, R)]
+                slow.append((next(t for t, v in ps if v > .95) - max(t for t, v in ps if v < .05), w['t']))
+        for f in F:
+            for m, n in zip(f, f[1:]):
+                if n['l'] > m['l'] and n['l'] - m['r'] < 5: ng.append(('となりに近すぎる', m['r'], n['l']))
+            if max(x['r'] for x in f) > right: ng.append(('枠の外', max(x['r'] for x in f)))
+        return ng, slow, share, r['f']
+    for k in TEXT:
+        at(p, s=k, pat='A'); a = p.evaluate(RECT); at(p, s=k, pat='E'); e = p.evaluate(RECT)
+        chk('3E %s 言う前は、どの語もふつうの幅(字の大きさあたりの幅が A と同じ)・同じ色。字の大きさ A %s / E %s' % (k, a[0][5], e[0][5]), all(abs(x[3] / x[5] * y[5] - y[3]) < (.2 if x[5] == y[5] else .2 + len(x[0])) and x[6:8] == y[6:8] for x, y in zip(a, e)) and .75 <= e[0][5] / a[0][5] <= 1.001, (a, e))   # 字の幅が広い書体では、伸びる場所の分だけ、本編の部品(fitCue)が字を小さくする。大きさがちがう時の差は、1字ごとに幅を整数へ丸める書体のぶん(前後の2回で、1字あたり最大1px)
+        for lv in (True, False):
+            ng, slow, share, f = film(p, k, lv)
+            chk('3E %s %s 1/60秒ごと: 左の端と行が動かない・伸びるか縮むだけ・色と幅が同じ進み・当たらない・光らない(強い語 %.2f倍・弱い語 0.76倍)' % (k, 'のばす声' if lv else 'ふつうの声', max(f)), not ng, (len(ng), ng[:4]))
+            chk('3E %s %s 伸びの半分以上が母音の間(最少 %d%%)・1語の伸びにかかる時間は最短 %d〜最長 %d ミリ秒' % (k, 'のばす声' if lv else 'ふつうの声', min(share) * 100, min(slow)[0] * 1000, max(slow)[0] * 1000), min(share) >= .5 and (not lv or min(slow)[0] >= .15), (share, slow))
+    ng = []; n = 0      # 書体で語の幅が変わり、折り返しが変わっても同じ
     for sp in (2, 4, 6, 8):
         tag = p.add_style_tag(content='.cue .w{letter-spacing:%dpx}' % sp)
-        for k in TEXT:
-            at(p, s=k, pat='A'); a = p.evaluate(RECT); at(p, s=k, pat='E'); e = p.evaluate(RECT)
-            ys = [x[1] <= m[1] for m, x in zip(a, a[1:])]; ys2 = [y[1] <= m[1] for m, y in zip(e, e[1:])]
-            one += any(i and j for i, j in zip([True] + ys, ys + [True]))
-            if ys != ys2 or not all(abs(x[2] - y[2]) < .6 for x, y in zip(a, e)) or max(y[1] + y[3] for y in e) > 360 or not all(abs(n[1] - m[1] - m[3] - 6) < .3 for m, n in zip(e, e[1:]) if n[1] > m[1]): ng.append((sp, k, [y[:4] for y in e]))
+        for k in TEXT: g = film(p, k, True)[0]; n += 1; ng += [(sp, k) + tuple(x) for x in g]
         tag.evaluate('e=>e.remove()')
-    chk('3E 語の幅が変わって折り返しが変わっても、行は A と同じ・はみ出さない(1語だけの行がある場合 %d 通り)' % one, not ng and one > 0, ng)
-    for k in TEXT:
-        at(p, s=k, pat='A'); a = p.evaluate(RECT); at(p, s=k, pat='E'); e = p.evaluate(RECT); f = p.evaluate("()=>KUI.S.eb"); W = D[k]['w']
-        same = all(abs(x[2] - y[2]) < .6 and abs(x[4] - y[4]) < .6 and x[5:8] == y[5:8] for x, y in zip(a, e))
-        rat = all(abs(y[3] / x[3] - (f if w['big'] else .8)) < .01 for x, y, w in zip(a, e, W))
-        gap = all(abs(n[1] - m[1] - m[3] - 6) < .3 for m, n in zip(e, e[1:]) if n[1] > m[1])
-        chk('3E %s 行と高さは A と同じ・強い語 %.2f倍・弱い語 0.80倍・すき間 6px' % (k, f), same and rat and gap and 1.05 <= f <= 1.1501, (same, rat, gap, f, e))
-        ng = []; cols = set(); sh = 0
-        for i, x in enumerate(W):
-            if not x['big']: continue
-            V = p.evaluate("(i)=>KUI.els()[i].v", i); F = lambda t: p.evaluate("(a)=>KUI.front(a[0],a[1])", [i, t])
-            seq = [F(x['a'] + (max(x['b'], x['vend']) + .02 - x['a']) * n / 20) for n in range(21)]
-            if not (abs(F(x['beat']) - V[0]) < .1 and abs(F((x['beat'] + x['vend']) / 2) - sum(V) / 2) < .1 and abs(F(x['vend']) - V[1]) < .1 and seq == sorted(seq) and x['vend'] - x['beat'] > .04): ng.append((x['t'], V, seq))
-            for t in (x['a'] - .01, (x['beat'] + x['vend']) / 2, x['vend'], 9):
-                at(p, t, s=k, pat='E'); r = p.evaluate("(i)=>{var y=KUI.els()[i].e.style;return [y.backgroundImage,y.color,y.boxShadow+y.textShadow+y.filter]}", i); cols |= set(re.findall(r'rgb\([^)]*\)', r[0] + r[1])); sh += len(r[2])
-        chk('3E %s 黒の先頭は、母音の文字の上を母音の長さだけかけて進む・色はグレーと黒だけ・光なし' % k, not ng and cols <= {GRAY, INK} and not sh, (ng, cols, sh))
-        at(p, 9, s=k, pat='E'); z = p.evaluate(RECT); chk('3E %s 言い終わりは全部黒で、位置は言う前と同じ' % k, {x[6] for x in z} == {INK} and near(e, z, .1), z)
+    chk('3E 語の幅がちがう書体でも(%d 通り)、動かない・当たらない・はみ出さない' % n, not ng, ng[:4])
+    LG = p.evaluate("()=>KUI.data.long")
+    for k in ('s2', 's3', 's4'):      # 文1は、going をつぶさずに読むので音そのものがちがう
+        A = D[k]['w']; B = LG[k]['w']; v = [round((y['vend'] - y['beat']) - (x['vend'] - x['beat']), 3) for x, y in zip(A, B) if x['big']]
+        chk('3E %s のばす声: 弱い語の長さは同じで、強い母音だけが 0.05〜0.21秒 長い %s' % (k, v), all(abs((x['b'] - x['a']) - (y['b'] - y['a'])) < .003 for x, y in zip(A, B) if not x['big']) and all(.05 <= x <= .211 for x in v), (A, B))
     OVER = """()=>{var c=document.querySelector('#panel>.cue').getBoundingClientRect(),W=[].slice.call(document.querySelectorAll('#panel>.cue .w')),o=[];
       function tr(w){var r=document.createRange();r.selectNodeContents(w.firstChild);var a=r.getBoundingClientRect(),f=parseFloat(getComputedStyle(w).fontSize),m=(a.top+a.bottom)/2;return {l:a.left,r:a.right,t:m-f*.42,b:m+f*.40,x:w.firstChild.textContent}}
       var R=W.map(tr);R.forEach(function(a,i){if(a.l<c.left+3||a.r>c.right-3||a.t<c.top||a.b>c.bottom)o.push('枠の外 '+a.x);for(var j=i+1;j<R.length;j++){var b=R[j];if(a.l<b.r-1&&b.l<a.r-1&&a.t<b.b-1&&b.t<a.b-1)o.push('重なり '+a.x+'/'+b.x)}});
@@ -109,11 +131,11 @@ with sync_playwright() as pw:
         c2, q = demo(w, h); o = []
         for k in TEXT:
             for pat in 'ABCDE':
-                ts = [None, 9] + ([x['beat'] + d for x in D[k]['w'] if x['big'] for d in (-.01, .0, .05, .12)] if pat == 'D' else [])
+                ts = [None, 9] + ([x['beat'] + d for x in D[k]['w'] if x['big'] for d in (-.01, .0, .05, .12)] if pat == 'D' else [x['a'] + d for x in LG[k]['w'] for d in (.03, .15)] if pat == 'E' else [])
                 for t in ts:
                     at(q, t, s=k, pat=pat); r = q.evaluate(OVER); o += ['%s%s %s: %s' % (k, pat, t, x) for x in r]
         for ul in (True, False): at(q, 1.0, s='oath', ul=ul); o += ['誓い: ' + x for x in q.evaluate(OVER)]
-        chk('3 %dx%d はみ出し・重なりが無い(A〜E・4文・誓い。D は動いている間も)' % (w, h), not o, sorted(set(o))[:8]); c2.close()
+        chk('3 %dx%d はみ出し・重なりが無い(A〜E・4文・誓い。D と E は動いている間も)' % (w, h), not o, sorted(set(o))[:8]); c2.close()
     # ---- 4 進み方 ----
     for k in TEXT:
         L = D[k]; ng = []
@@ -143,22 +165,24 @@ with sync_playwright() as pw:
     chk('5 下線ありは、いまの語 fun だけに下線', [x[0] for x in a if x[7] == 'underline'] == ['fun'], a)
     chk('5 下線なしは下線が0。位置・大きさ・色は同じ', not [x for x in b if x[7] != 'none'] and near(a, b, .1) and [x[6] for x in a] == [x[6] for x in b], b)
     # ---- 6 声 ----
-    r = p.evaluate("""async()=>{var o={};for(var k in KUI.data.lines){var b=await KUI.buf(k),s=await KUI.buf(k+'-slow'),d=b.getChannelData(0),m=0,i;for(i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));for(i=0;i<d.length&&Math.abs(d[i])<m*.03;i++);
+    r = p.evaluate("""async()=>{var o={};for(var k in KUI.data.voice){if(/-slow$/.test(k))continue;var b=await KUI.buf(k),s=await KUI.buf(k+'-slow'),d=b.getChannelData(0),m=0,i;for(i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));for(i=0;i<d.length&&Math.abs(d[i])<m*.03;i++);
         o[k]=[i/b.sampleRate,b.duration,s.duration]}return o}""")
+    chk('6 声は A〜D と誓いの5本と、のばす声の4本', sorted(r) == ['oath', 's1', 's1-long', 's2', 's2-long', 's3', 's3-long', 's4', 's4-long'], sorted(r))
     for k, (on, du, sl) in r.items():
-        chk('6 %s 声の出だし %d ミリ秒と、時刻表の最初の語 %d ミリ秒の差が40ミリ秒以内・ゆっくりは 1/0.65 倍' % (k, on * 1000, D[k]['w'][0]['a'] * 1000), abs(on - D[k]['w'][0]['a']) <= .04 and abs(sl * .65 - du) < .06, (on, du, sl))
+        a0 = (LG[k[:2]] if '-long' in k else D[k])['w'][0]['a']
+        chk('6 %s 声の出だし %d ミリ秒と、時刻表の最初の語 %d ミリ秒の差が40ミリ秒以内・ゆっくりは 1/0.65 倍' % (k, on * 1000, a0 * 1000), abs(on - a0) <= .04 and abs(sl * .65 - du) < .06, (on, du, sl))
     for pat, k in (('A', 's1'), ('C', 's2'), ('D', 's4'), ('E', 's1'), ('A', 'oath')):
         p.evaluate("(a)=>{KUI.set({pat:a[0],s:a[1],voice:true,slow:false});document.querySelector('#bar button[aria-label=\"もういちど\"]').click()}", [pat, k])
         seen = []
         for _ in range(60):
             p.wait_for_timeout(120); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.err||'']"); seen.append(st[1])
             if not st[0]: break
-        chk('6 %s %s ▶で声が流れ、最後まで進んで止まる' % (pat, k), not st[0] and not st[2] and st[1] >= D[k]['end'] and seen == sorted(seen), (st, seen[:5]))
+        chk('6 %s %s ▶で声が流れ、最後まで進んで止まる' % (pat, k), not st[0] and not st[2] and st[1] >= (LG if pat == 'E' else D)[k]['end'] and seen == sorted(seen), (st, seen[:5]))
     chk('1 外への通信が無い', not ext, ext[:3]); chk('1 ページのエラーが無い', not errs, errs[:3])
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
         for k, t in (('s1', .69), ('s2', .605), ('s3', .345), ('s4', 1.05)):
-            for pat in 'ABCDE': at(p, t, s=k, pat=pat); p.wait_for_timeout(60); p.screenshot(path=os.path.join(SHOTS, '%s-%s.png' % (k, pat)))
+            for pat in 'ABCD': at(p, t, s=k, pat=pat); p.wait_for_timeout(60); p.screenshot(path=os.path.join(SHOTS, '%s-%s.png' % (k, pat)))
         for ul in (True, False): at(p, 2.6, s='oath', ul=ul); p.wait_for_timeout(500); p.screenshot(path=os.path.join(SHOTS, 'oath-%s.png' % ('on' if ul else 'off')))
     ctx.close(); br.close()
 print('%d OK / %d NG' % (n_ok, len(bad)))
