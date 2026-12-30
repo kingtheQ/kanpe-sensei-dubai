@@ -23,12 +23,12 @@ const EARLIB=(()=>{
   return {rms,v,m}}
  function net(W,m){const {a,b,c,d}=W,H=b.length,h=new Float32Array(H);for(let j=0;j<H;j++){let s=b[j];for(let i=0;i<NB;i++)s+=a[j][i]*m[i];h[j]=Math.tanh(s)}const o=d.map((t,k)=>{let s=t;for(let j=0;j<H;j++)s+=c[k][j]*h[j];return s}),mx=Math.max(...o),e=o.map(t=>Math.exp(t-mx)),z=e.reduce((p,q)=>p+q);return e.map(t=>t/z)}
  /* 1回の声をまとめて決める。push(こま, 時刻ms) を続けて呼ぶ。返す物: 言い終わったら {k:0=cap側 1=cup側 2=まんなか 3=ほかの母音, s, dur} 、途中は null。
-    live = いまの声がどちら寄りか(-1=cap側 〜 +1=cup側)。声が無い時は null */
- function judge(W,o){o=Object.assign({mid:.5,oth:.93,sh:.4,end:150,gap:45},o||{});let nf=.002,B=[],cur=null,last=-1e9,q=0,self={live:null,loud:0,talk:false};
+    live = いまの声がどちら寄りか(-1=cap側 〜 +1=cup側)。声が無い時と、出はじめ(まだ分からない)は null */
+ function judge(W,o){o=Object.assign({mid:.5,oth:.93,sh:.4,end:150,gap:45},o||{});let nf=.002,B=[],cur=null,last=-1e9,q=0,nq=0,pk=0,self={live:null,loud:0,talk:false};
   const lg=p=>Math.log(p+1e-5);
-  self.reset=()=>{B=[];cur=null;last=-1e9;q=0;self.live=null;self.talk=false};
+  self.reset=()=>{B=[];cur=null;last=-1e9;q=0;nq=0;pk=0;self.live=null;self.talk=false};
   self.push=(f,t)=>{const vo=f.v>.5&&f.rms>Math.max(.003,nf*3);nf=f.rms<nf?nf*.8+f.rms*.2:Math.min(.05,nf*(vo?1.0005:1.01)+1e-6);self.loud=f.rms;
-   if(vo){const p=net(W,f.m);if(!cur||t-last>o.gap){cur=[];B.push(cur)}cur.push([t,f.rms,lg(p[0]),lg(p[1]),lg(p[2])]);last=t;self.talk=true;const d=lg(p[1])-lg(p[0]),w=Math.exp(lg(p[2]));q+=(Math.max(-4,Math.min(4,d))/4*(1-w*.8)-q)*.3;self.live=q;if(t-B[0][0][0]<4000)return null}
+   if(vo){const p=net(W,f.m);if(!cur||t-last>o.gap){cur=[];B.push(cur)}cur.push([t,f.rms,lg(p[0]),lg(p[1]),lg(p[2])]);last=t;self.talk=true;pk=Math.max(pk,f.rms);if(f.rms>pk*.35){nq++;const d=lg(p[1])-lg(p[0]),w=Math.exp(lg(p[2]));q+=(Math.max(-4,Math.min(4,d))/4*(1-w*.8)-q)*.3}self.live=nq>5?q:null;if(t-B[0][0][0]<4000)return null}
    else if(!B.length||t-last<o.end)return null;
    const r=self.sum(B);self.reset();return r};
   self.sum=B=>{let b=null,m=0;for(const c of B){const s=c.reduce((p,x)=>p+x[1],0);if(s>m){m=s;b=c}}if(!b)return null;const pk=Math.max(...b.map(x=>x[1])),c=b.filter(x=>x[1]>pk*.35),n=c.length;if(n<4||c[n-1][0]-c[0][0]<38)return null;

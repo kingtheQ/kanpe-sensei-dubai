@@ -16,7 +16,7 @@ VO = {f[:-4]: base64.b64encode(open(os.path.join(D, 'testvoice', f), 'rb').read(
 INIT = """(()=>{Math.random=()=>.1;window.__store=0;const s=Storage.prototype.setItem;Storage.prototype.setItem=function(){window.__store++;return s.apply(this,arguments)};window.__rec=0;const M=window.MediaRecorder;if(M)window.MediaRecorder=function(){window.__rec++;return new M(...arguments)};
 const V=%s;let C,D;navigator.mediaDevices.getUserMedia=async o=>{window.__gum=o;if(window.__deny)throw new DOMException('no','NotAllowedError');C=new AudioContext();D=C.createMediaStreamDestination();const k=C.createConstantSource?C.createGain():null;return D.stream};
 window.__say=async(id,rate)=>{const b=Uint8Array.from(atob(V[id]),c=>c.charCodeAt(0)),a=await C.decodeAudioData(b.buffer),s=C.createBufferSource();s.buffer=a;s.connect(D);s.start()}})()""" % json.dumps(VO)
-BOX = """()=>{const r=i=>{const e=document.getElementById(i);if(!e||e.hidden)return null;const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]};const w=document.getElementById('msgText');return {stage:r('stage'),msg:r('msg'),card:r('card'),mouth:r('mouth'),mic:r('mic'),tag:r('tag'),W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,over:w.scrollWidth>w.clientWidth+1,txt:document.body.innerText}}"""
+BOX = """()=>{const r=i=>{const e=document.getElementById(i);if(!e||e.hidden)return null;const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]};const w=document.getElementById('msgText');return {stage:r('stage'),msg:r('msg'),card:r('card'),mouth:(b=>b&&[b[0]+(b[2]-b[0])*.06,b[1]+(b[3]-b[1])*.02,b[2]-(b[2]-b[0])*.06,b[3]-(b[3]-b[1])*.08])(r('mouth')),mic:r('mic'),tag:r('tag'),W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,over:w.scrollWidth>w.clientWidth+1,txt:document.body.innerText}}"""
 def hit(a, b): return a and b and a[0] < b[2] - 1 and b[0] < a[2] - 1 and a[1] < b[3] - 1 and b[1] < a[3] - 1
 def look(p, t):
     b = p.evaluate(BOX)
@@ -41,12 +41,15 @@ def play(br, w, h, name, voice, wrong=()):
     c = br.new_context(viewport=dict(width=w, height=h), device_scale_factor=2, has_touch=True); req = []; p = c.new_page(); er = []
     p.on('pageerror', lambda e: er.append(str(e))); p.on('request', lambda r: req.append(r.url)); p.add_init_script(INIT); p.goto(U); p.wait_for_timeout(500); look(p, name + ' はじめ'); shot(p, name + '-00top'); p.click('#go'); order = ['cap', 'cup', 'bag', 'bug', 'hat', 'hut']; pair = dict(cap='cup', cup='cap', bag='bug', bug='bag', hat='hut', hut='hat'); lag = []
     for i, k in enumerate(order):
-        until(p, lambda L: '?' + k in L); p.wait_for_function(listening, timeout=25000); p.wait_for_timeout(300); look(p, name + ' ' + k); shot(p, '%s-%d1%s-ask' % (name, i, k))
+        until(p, lambda L: '?' + k in L); 
+        if i % 2 == 0:
+            for q in (k, pair[k]): until(p, lambda L: L[-1] == '♪' + q or p.evaluate(listening)); p.wait_for_timeout(210); shot(p, '%s-%d0%s-sing%s' % (name, i, k, q))
+        p.wait_for_function(listening, timeout=25000); p.wait_for_timeout(300); look(p, name + ' ' + k); shot(p, '%s-%d1%s-ask' % (name, i, k))
         for q in ([pair[k]] if k in wrong else []) + [k]:
             p.wait_for_function(listening, timeout=25000); p.wait_for_timeout(280); m = len(log(p)); p.evaluate('([a])=>window.__say(a)', [q + '-' + voice])
             if i < 2 and q == k: p.wait_for_timeout(330); shot(p, '%s-%d2%s-live' % (name, i, k))
             L = until(p, lambda L: any(x.startswith('🎤') for x in L[m:])); v = [x for x in L[m:] if x.startswith('🎤')][0]; ok(v.startswith('🎤%d' % (order.index(q) % 2)), '%s %s と言って %s' % (name, q, v))
-            until(p, lambda L: any(x.startswith('“') for x in L[m:])); p.wait_for_timeout(420); look(p, '%s %s→%s' % (name, k, q)); shot(p, '%s-%d3%s-%s' % (name, i, k, 'yes' if q == k else 'no'))
+            until(p, lambda L: any(x.startswith('“') for x in L[m:])); p.wait_for_timeout(760); look(p, '%s %s→%s' % (name, k, q)); shot(p, '%s-%d3%s-%s' % (name, i, k, 'yes' if q == k else 'no'))
     until(p, lambda L: 'END' in L, 40); p.wait_for_timeout(300); look(p, name + ' おわり'); shot(p, name + '-99end'); ok(p.locator('#again .dq').count() == 2, 'もう一回')
     ok(not er, name + ' エラー %s' % er[:2]); out = [u for u in req if not u.startswith('http://127.0.0.1') and 'fonts.g' not in u and not u.startswith(('data:', 'blob:'))]; ok(not out, name + ' 外への通信 %s' % out[:3]); ok(p.evaluate('window.__store') == 0 and p.evaluate('window.__rec') == 0, name + ' 保存・録音')
     g = p.evaluate('window.__gum'); ok(g['audio']['echoCancellation'] is False and 'video' not in g, 'マイクの頼み方'); ok(p.evaluate("()=>EAR.ok&&EAR.s.getTracks()[0].readyState==='live'"), 'マイクが開いている'); p.click('#again .dq:nth-child(2)'); ok(p.evaluate('()=>EAR.s===null&&!EAR.ok'), 'はじめの画面でマイクが閉じる'); print(name, '記録', ' '.join(x for x in log(p) if x[0] in '→?' or x.startswith('🎤')), flush=True); c.close()

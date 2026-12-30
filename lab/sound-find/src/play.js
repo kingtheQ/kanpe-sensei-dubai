@@ -39,7 +39,7 @@ const set=(e,o)=>{for(const k in o)e.style.setProperty('--'+k,o[k])};
 const act=(e,m)=>{e.classList.remove('hop','nod');void e.offsetWidth;e.classList.add(m)};
 /* 物の顔: 目2つと口の場所(%) */
 const FACE={cap:[52,74,36,64,55],cup:[34,58,46,46,66],bag:[38,60,55,49,72],bug:[44,64,48,55,68],hat:[38,60,34,49,54],hut:[38,62,34,50,84]};
-const HOME=[[684,684],[846,684]];let T=[];
+const HOME=[[690,694],[862,694]];let T=[];
 function thing(k,i){const b=el('button','t idle'+(i?' two':'')),y=el('div','ty'),c=el('div','tb'),m=el('img'),f=FACE[k];b.type='button';b.setAttribute('aria-label',k);b.dataset.k=k;m.src=IMG[k];m.alt='';c.appendChild(m);
  for(const x of [f[0],f[1]]){const e=el('i','eye');e.style.cssText=`left:${x}%;top:${f[2]}%`;c.appendChild(e)}const o=el('i','mo');o.style.cssText=`left:${f[3]}%;top:${f[4]}%`;c.appendChild(o);y.appendChild(c);b.appendChild(y);
  b.style.cssText=`left:${HOME[i][0]}px;top:${HOME[i][1]}px;z-index:1000`;$('world').appendChild(b);return {k,i,b,y,c,o,home:HOME[i]}}
@@ -51,7 +51,7 @@ async function sing(t){const [a,z]=VT[t.k],m=SHAPE[t.i],r=RUN;tag(t.k);t.b.class
  const p=play(t.k),d=30;step(m,Math.max(0,a-60+d),.55);step(m,a+d,1);step(end,z+d,.7);step(end,z+40+d,1);step(SHUT,VT[t.k][2]+120,1);
  try{await p;await wait(140)}finally{nt.remove();t.b.classList.remove('sing')}}
 /* 飛んでいく(弧)・もどる */
-async function fly(t,x,y,o){o=o||{};const b=t.b;b.classList.remove('idle');b.classList.add('fly');b.style.zIndex=1200;lift(t,0,o.sc||1);t.c.style.setProperty('--ro',(o.ro||0)+'deg');b.style.setProperty('--dx',(x-t.home[0])+'px');t.y.style.setProperty('--dy',(y-t.home[1])+'px');SE.fly();LOG.push('→'+t.k+(o.sc>1.4?'大':''));await wait(740);if(o.z)b.style.zIndex=o.z;SE.land()}
+async function fly(t,x,y,o){o=o||{};const b=t.b;b.classList.remove('idle');b.classList.add('fly');b.style.zIndex=1200;lift(t,0,o.sc||1);t.c.style.setProperty('--ro',(o.ro||0)+'deg');b.style.setProperty('--dx',(x-t.home[0])+'px');t.y.style.setProperty('--dy',(y-t.home[1]-82*((o.sc||1)-1))+'px');SE.fly();LOG.push('→'+t.k+(o.big?'大':''));await wait(740);if(o.z)b.style.zIndex=o.z;SE.land()}
 async function back(t){const b=t.b;b.style.zIndex=1200;t.c.style.setProperty('--ro','0deg');lift(t,0,1);b.style.setProperty('--dx','0px');t.y.style.setProperty('--dy','0px');await wait(740);b.classList.remove('fly');b.classList.add('idle');b.style.zIndex=1000}
 /* ---- 会話の窓 ---- */
 const NAME={uncle:'Uncle Joe',girl:'Mia',frog:'Frog',magic:'Anna',mom:'Rosa'};
@@ -59,12 +59,12 @@ async function say(id){const [w,t]=LINES[id];$('who').textContent=NAME[w];$('msg
 const quietWin=()=>{$('who').textContent='';$('msg').className='win';$('msgText').textContent=''};
 /* ---- 6つの「ほしい」 ----  at=来る所 no=反対の物が来る所 set=場面 done=来たあと oops=反対が来たあと */
 const NEED={
- cap:{who:'uncle',h:250,at:[1122,744,{sc:.95}],no:[1122,722,{ro:180,sc:.8}],bub:[1010,676],set:S=>{S.sun=sp('sun',1232,548,120,{c:'spin',z:300});S.d=[sp('drop',1062,770,34,{c:'drip',z:1100}),sp('drop',1182,790,34,{c:'drip',z:1100})]},done:S=>{S.d.forEach(e=>e.remove());act(S.p,'hop')},oops:S=>act(S.p,'nod')},
- cup:{who:'uncle',h:250,at:[930,944,{sc:.8,z:930}],no:[930,944,{ro:180,sc:.8,z:930}],bub:[1010,676],set:S=>{S.pot=sp('pot',1010,858,120,{ro:'20deg',z:1150});S.d=[sp('drop',936,860,30,{c:'drip',z:1100})]},done:S=>act(S.p,'hop'),oops:S=>act(S.p,'nod')},
- bag:{who:'girl',h:250,at:[985,950,{z:960}],no:[966,905,{sc:.7}],bub:[1010,676],set:S=>{S.f=[['apple',930,948],['banana',1005,952],['orange',1206,950]].map(([k,x,y],i)=>{const e=sp(k,x,y,70,{dx:(1110-x)+'px',dy:'-170px',z:970});setTimeout(()=>{set(e,{dx:'0px',dy:'0px'});e.classList.add('slow')},200+i*160);return e})},done:async S=>{S.f.forEach((e,i)=>{const x=parseFloat(e.style.left);setTimeout(()=>set(e,{dx:(985-x)+'px',dy:'-60px',sc:0}),i*130)});await wait(650);act(S.p,'hop')},oops:S=>{set(S.p,{dx:'44px'});act(S.p,'hop')},calm:S=>set(S.p,{dx:'0px'})},
- bug:{who:'frog',h:150,at:[990,942,{sc:.85}],no:[1112,952,{sc:1.25}],bub:[1010,676],set:()=>{},done:async S=>{for(let i=0;i<2;i++){act(S.p,'hop');act(S.t.b,'hop');await wait(430)}},oops:()=>{}},
- hat:{who:'magic',h:250,at:[976,950,{ro:180,z:960}],no:[976,952,{sc:1.15,z:940}],bub:[1010,676],set:S=>{S.r=sp('rabbit',976,942,96,{z:945});S.w=sp('wand',1196,850,96,{z:1150})},done:async S=>{set(S.r,{dy:'-150px'});await wait(330);S.r.style.zIndex=950;set(S.r,{dy:'10px'});await wait(420);SE.ok();set(S.r,{dy:'-78px'});set(S.w,{ro:'-30deg'});await wait(250)},oops:async S=>{act(S.r,'hop')}},
- hut:{who:'mom',h:200,at:[1108,956,{sc:1.95}],no:[1160,806,{sc:.55}],bub:[958,676],set:S=>{S.sky=el('div','dim');S.rain=sp('rain',1112,730,170,{z:1300});S.p.classList.add('shiver')},done:S=>{S.p.classList.remove('shiver')},oops:()=>{}}};
+ cap:{who:'uncle',h:250,at:[1118,748,{sc:.86}],no:[1122,728,{ro:180,sc:.72}],bub:[1034,690],set:S=>{S.sun=sp('sun',1232,548,120,{c:'glow',z:300});S.d=[sp('drop',1062,770,34,{c:'drip',z:1100}),sp('drop',1182,790,34,{c:'drip',z:1100})]},done:S=>{S.d.forEach(e=>e.remove());act(S.p,'hop')},oops:S=>act(S.p,'nod')},
+ cup:{who:'uncle',h:250,at:[930,946,{sc:.72,z:930}],no:[930,946,{ro:180,sc:.72,z:930}],bub:[1034,690],set:S=>{S.pot=sp('pot',1010,858,120,{ro:'20deg',z:1150});S.d=[sp('drop',936,860,30,{c:'drip',z:1100})]},done:S=>act(S.p,'hop'),oops:S=>act(S.p,'nod')},
+ bag:{who:'girl',h:250,at:[985,952,{z:960}],no:[966,910,{sc:.62}],bub:[1034,690],set:S=>{S.f=[['apple',930,948],['banana',1005,952],['orange',1206,950]].map(([k,x,y],i)=>{const e=sp(k,x,y,70,{dx:(1110-x)+'px',dy:'-170px',z:970});setTimeout(()=>{set(e,{dx:'0px',dy:'0px'});e.classList.add('slow')},200+i*160);return e})},done:async S=>{S.f.forEach((e,i)=>{const x=parseFloat(e.style.left);setTimeout(()=>set(e,{dx:(985-x)+'px',dy:'-60px',sc:0}),i*130)});await wait(650);act(S.p,'hop')},oops:S=>{set(S.p,{dx:'44px'});act(S.p,'hop')},calm:S=>set(S.p,{dx:'0px'})},
+ bug:{who:'frog',h:150,at:[985,944,{sc:.76}],no:[1116,954,{sc:1.1}],bub:[1034,690],set:()=>{},done:async S=>{for(let i=0;i<2;i++){act(S.p,'hop');act(S.t.b,'hop');await wait(430)}},oops:()=>{}},
+ hat:{who:'magic',h:250,at:[976,952,{ro:180,sc:.9,z:960}],no:[976,954,{sc:1,z:940}],bub:[1034,690],set:S=>{S.r=sp('rabbit',976,942,96,{z:945});S.w=sp('wand',1196,850,96,{z:1150})},done:async S=>{set(S.r,{dy:'-150px'});await wait(330);S.r.style.zIndex=950;set(S.r,{dy:'10px'});await wait(420);SE.ok();set(S.r,{dy:'-78px'});set(S.w,{ro:'-30deg'});await wait(250)},oops:async S=>{act(S.r,'hop')}},
+ hut:{who:'mom',h:200,x:1160,at:[1158,958,{sc:1.7}],no:[1212,808,{sc:.46}],bub:[1034,690],set:S=>{S.sky=el('div','dim');S.rain=sp('rain',1186,732,160,{z:1300});S.p.classList.add('shiver')},done:S=>{S.p.classList.remove('shiver')},oops:()=>{}}};
 const PAIR=[['cap','cup'],['bag','bug'],['hat','hut']];
 const sizeOf=d=>Math.max(.92,Math.min(2.3,.95+(d-230)/520));   /* 長くのばすほど、大きい物が来る(ふつうに言えば、ふつうの大きさ) */
 /* 自分の番。返す物: {k:0/1=どちらの物 2=まんなか 3=ほかの音 -1=ずっと静か, dur} */
@@ -83,7 +83,7 @@ async function chant(t){for(let i=0;i<3;i++){SE.beat();act(LU,'hop');await sing(
 async function both(){await sing(T[0]);await wait(120);await sing(T[1]);tag('')}
 let LU,KI;
 async function need(k,first){const i=PAIR.findIndex(p=>p.includes(k)),q=PAIR[i].indexOf(k),D=NEED[k],good=T[q],bad=T[1-q];const S={p:null};
- S.p=sp(D.who,1120,936,D.h,{dx:'330px',c:'walk'});quietWin();await wait(30);set(S.p,{dx:'0px'});await wait(920);S.p.classList.remove('walk');D.set(S);LOG.push('?'+k);await say(k+'_q');
+ S.p=sp(D.who,D.x||1120,936,D.h,{dx:'330px',c:'walk'});quietWin();await wait(30);set(S.p,{dx:'0px'});await wait(920);S.p.classList.remove('walk');D.set(S);LOG.push('?'+k);await say(k+'_q');
  const bub=el('div','bub'),bi=el('img');bi.src=IMG[k];bi.alt='';bub.appendChild(bi);bub.style.cssText=`left:${D.bub[0]}px;top:${D.bub[1]}px`;$('world').appendChild(bub);await wait(420);
  if(first)await both();
  let quiet=0,odd=0,miss=0,v;
@@ -96,12 +96,12 @@ async function need(k,first){const i=PAIR.findIndex(p=>p.includes(k)),q=PAIR[i].
    if(odd+miss>=7){await sing(good);v={k:q,dur:230};break}continue}
   miss++;const [x,y,o]=D.no;bub.hidden=true;await fly(bad,x,y,Object.assign({},o,{sc:(o.sc||1)*Math.min(1.5,sizeOf(v.dur))}));await D.oops(S);await say(k+'_n');await wait(350);if(D.calm)D.calm(S);await back(bad);bub.hidden=false;await sing(bad);await sing(good);tag('');$('msgText').textContent=LINES[k+'_q'][1];
   if(miss%2===0)await chant(good);if(odd+miss>=7){v={k:q,dur:230};break}}
- bub.remove();act(KI,'hop');const z=sizeOf(v.dur),big=z>1.5,[x,y,o]=D.at;S.t=good;await fly(good,x,y,Object.assign({},o,{sc:(o.sc||1)*(k==='hut'?Math.min(z,1.35):z)}));SE.ok();const sc=say(k+(big?'_b':'_y'));sc.catch(()=>{});await D.done(S);await sc;act(LU,'hop');await wait(500);
+ bub.remove();act(KI,'hop');const z=sizeOf(v.dur),big=z>1.5,[x,y,o]=D.at;S.t=good;await fly(good,x,y,Object.assign({},o,{big,sc:(o.sc||1)*(k==='hut'?Math.min(z,1.35):z)}));SE.ok();const sc=say(k+(big?'_b':'_y'));sc.catch(()=>{});await D.done(S);await sc;act(LU,'hop');await wait(500);
  /* 人が帰り、物は棚の所へもどる */
  const rest=[...$('world').querySelectorAll('.sp')].filter(e=>e!==KI&&e!==LU);S.p.classList.add('walk');set(S.p,{dx:'420px'});rest.forEach(e=>{if(e!==S.p)e.classList.add('gone');if(e!==S.p)set(e,{sc:0})});await back(good);rest.forEach(e=>e.remove());quietWin()}
 async function end(){/* おわり: 6つがならんで、手びょうしで歌う */
- quietWin();T.forEach(t=>t.b.remove());T=[];const X=[520,640,800,920,1080,1200],K=PAIR.flat(),A=K.map((k,j)=>{HOME[2]=[X[j]-0,684];const t=thing(k,2);t.i=j%2;t.home=[X[j],684];set(t.c,{sc:.82});return t});SE.end();await wait(700);
- for(let n=0;n<2;n++)for(const t of A){SE.beat();act(j2(t),'hop');await sing(t)}
+ quietWin();T.forEach(t=>t.b.remove());T=[];const X=[452,590,752,890,1052,1190],K=PAIR.flat(),A=K.map((k,j)=>{HOME[2]=[X[j]-0,684];const t=thing(k,2);t.i=j%2;t.home=[X[j],684];set(t.c,{sc:.8});return t});SE.end();await wait(700);const W=k=>LINES[k][1].slice(0,-1);let said='';
+ for(let n=0;n<2;n++)for(const [j,t] of A.entries()){if(!n){said+=(j?j%2?', ':'!  ':'')+(j%2?W(t.k).toLowerCase():W(t.k));$('msgText').textContent=said+(j===5?'!':'')}SE.beat();act(j2(t),'hop');await sing(t)}
  tag('');act(KI,'hop');act(LU,'hop');LOG.push('END');const c=$('card'),b=el('div','dqbox');b.id='again';[['もう いっかい',()=>start(TAP)],['はじめの がめん',home]].forEach(([t,f],i)=>{const q=el('button','dq'+(i?'':' sel'));q.type='button';q.append(el('span','cur','▶'),el('span','',t));q.onclick=()=>{SE.ok();f()};b.appendChild(q)});$('mouth').hidden=true;$('mic').hidden=true;c.appendChild(b)}
 const j2=t=>t.i?LU:KI;
 async function game(){const w=$('world');w.textContent='';const g=el('img','bg');g.src=IMG.beach;g.alt='';w.appendChild(g);lay();LU=sp('lulu',462,948,206);KI=sp('king',584,948,230);
