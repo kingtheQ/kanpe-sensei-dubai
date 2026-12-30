@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>ぎゅっと つぶす 試作</title>
+<meta name="claude:search" content="英会話ゲームの改良版に向けた試作。空港の荷物ベルトの1画面で、can we や it is a のような弱い塊を短く言うと、ふくらんだ文字が踏まれて潰れ、2つのスーツケースのすき間に入る声の遊び。はっきり版とつぶした版の聞き比べもできる。声はスマホの中だけで長さを見る。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/*CSS*/
+</style></head><body>
+<main id="app"><div id="stage"><div id="world"></div><button id="exit" type="button" aria-label="はじめの画面へ">◀</button></div>
+<div id="msg" class="win"><span id="who" class="who"></span><p id="msgText"></p></div>
+<div id="card"><p id="cue"></p><div id="ab" hidden><span id="abL"><img id="abLi" alt="ルル"></span><span id="abK"><img id="abKi" alt="キング"></span></div><div id="mic" role="img" aria-label="マイク" hidden><img id="micimg" alt=""></div></div></main>
+<section id="top"><div class="hero"><img id="hbg" alt=""><b class="ht" id="ht1">can we</b><img class="h" id="h3" alt="" style="left:22%;bottom:8px;height:96px"><img class="h" id="h4" alt="" style="left:52%;bottom:8px;height:108px"><h1>ぎゅっと つぶす</h1></div>
+<p class="how">ふくらんだ ことばを、<br>こえで ぎゅっと つぶして 運ぼう。</p>
+<div class="dqbox"><button type="button" class="dq sel" id="go"><span class="cur">▶</span><span>こえで つぶす</span></button><button type="button" class="dq" id="gohear"><span class="cur">▶</span><span>ききくらべ</span></button><button type="button" class="dq" id="gotap" hidden><span class="cur">▶</span><span>マイクなしで あそぶ</span></button></div>
+<p id="micmsg" role="status" hidden></p>
+<p class="note">声は このスマホの中だけで、長さを見ます。送りません。文を言った声は、すぐ1回聞きかえすためだけに覚え、次へ行くと消えます。お手本は合成音声です。</p></section>
+<section id="hear" hidden><div class="hh"><button id="hback" type="button" aria-label="はじめの画面へ">◀</button><b>ききくらべ</b></div><div id="hlist"></div></section>
+<script>
+const IMG=__IMG__,VOICE=__VOICE__,LINES=__LINES__,VT=__TIMES__;
+</script>
+<script>
+__EAR__
+</script>
+<script>
+__PLAY__
+</script></body></html>
