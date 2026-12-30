@@ -2,17 +2,17 @@
    同じ文・同じ声・同じ時刻表で、見せ方(A〜D)だけを替える。画面は時刻 t だけで決まる(render)ので、どのパターンも同じ瞬間を並べて見られる。
    A 今のまま(グレー→黒) / B 強い語だけ、言った所から赤茶 / C 強い音節の下の点が、その音の瞬間に光る / D ばね(弱い語が次の強い語へ縮んで寄り、強い語でトンと戻る。スマホも小さく震える)
    E のばす(動き。どの語も最初はふつうの幅。声がその語を通る間に、強い語は右へ少しずつ伸び、弱い語は潰れる。黒くなる進みと、伸び・潰れの進みは同じ1つの値)
-     伸びる分の場所は最初から空けてあるので、行も、ほかの語も動かない(どの語も左の端は動かない)。通りすぎた語は、伸びた形・潰れた形のまま残す。光らせない。声は、強い母音だけを長く言うお手本(のばす声)と、A〜D と同じ声(ふつうの声)の2つ */
+     伸びる分の場所は最初から空けてあるので、行も、ほかの語も動かない(どの語も左の端は動かない)。通りすぎた語は、伸びた形・潰れた形のまま残す。光らせない。声は3つ: ふつう(のばさない)・少し(強い母音が1.4倍)・のばす(約2.1倍)。押すとすぐその声で流れる。動きは、いつも鳴っている声の時刻に合わせる */
 (function(){
 'use strict';
 var D=window.KUI_DATA,$=function(q){return document.querySelector(q)};
 var GRAY=[107,101,82],INK=[16,19,31],TINT=[132,60,30],LAT=.3;   /* GRAY=本編の --strong / INK=本編の .cue.ev / LAT=「今の本編」で、言い終わってから判定が出るまで(仮) */
-var S={pat:'A',s:'s1',voice:true,slow:false,ul:true,lv:true,t:-1,play:false},app=$('#app'),els=[],card=null,run=0;
+var S={pat:'A',s:'s1',voice:true,slow:false,ul:true,lv:2,t:-1,play:false},app=$('#app'),els=[],card=null,run=0;
 function clamp(x){return x<0?0:x>1?1:x}
 function mix(a,b,p){return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*p)}).join(',')+')'}
 function isOath(){return S.s==='oath'}
 function isE(){return S.pat==='E'&&!isOath()}
-function line(){return (isE()&&S.lv?D.long:D.lines)[S.s]}
+function line(){return (isE()?[D.norm,D.mid,D.long][S.lv]:D.lines)[S.s]}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
 /* ---- 画面を組む(本編の showCue と同じ並び) ---- */
@@ -87,7 +87,7 @@ function buf(k){if(BUF[k])return BUF[k];var s=atob(D.voice[k].split(',')[1]),u=n
 function stop(){run++;S.play=false;if(src){try{src.stop()}catch(e){}src=null}}
 function play(){
  stop();var id=run,T=line(),r=S.slow?D.slow:1;render(-1);S.play=true;
- buf(S.s+(isE()&&S.lv?'-long':'')+(S.slow?'-slow':'')).then(function(b){
+ buf(S.s+(isE()?[S.s==='s1'?'-norm':'','-mid','-long'][S.lv]:'')+(S.slow?'-slow':'')).then(function(b){
   if(id!==run)return;var c=ac(),n=c.createBufferSource(),at=c.currentTime+.35,buzz=0;src=n;n.buffer=b;n.connect(c.destination);n.start(at);
   var big=T.w.filter(function(k){return k.big}),fin=T.end+(S.voice||isOath()||isE()?.6:LAT+.3);
   (function f(){
@@ -106,7 +106,7 @@ function bar(){
  btn(r1,'▶',null,play,'','もういちど');
  ['s1','s2','s3','s4'].forEach(function(k,i){btn(r2,String(i+1),S.s===k,function(){set({s:k})},'','文'+(i+1))});
  btn(r2,'誓い',o,function(){set({s:'oath'})},'w2');
- if(isE())btn(r2,S.lv?'のばす声':'ふつうの声',S.lv,function(){set({lv:!S.lv})},'w3','お手本の声');
+ b.classList.toggle('e3',isE());if(isE())['ふつう','少し','のばす'].forEach(function(x,i){btn(r2,x,S.lv===i,function(){set({lv:i})},'v'+i,['ふつうの声','少しのばす声','のばす声'][i])});
  else{var v=btn(r2,S.voice?'声どおり':'今の本編',S.voice,function(){set({voice:!S.voice})},'w3','進み方');v.disabled=o}
  btn(r2,'ゆっくり',S.slow,function(){set({slow:!S.slow})},'w3');
  app.classList.toggle('nound',!S.ul)}

@@ -8,6 +8,7 @@
      のばす声は、ふつうの声と比べて、強い母音の所だけが長い
   4 進み方: 声どおり=語の時刻に合わせて黒くなる(強い語は長く、弱い語は短く)/C の点は拍の瞬間に一番明るい/今の本編=言い終わるまで変わらず、いっぺんに黒くなる
   5 宣言: 全部同じ大きさ。下線あり・なしで、変わるのは下線だけ
+     少しのばす声は強い母音が1.4倍。弱い語の長さは3つの声で同じ
   6 声: 声の出だしが時刻表と合う・ゆっくりは同じ声を時間だけのばした長さ・最後まで流れて止まる
 使い方: python3 -B tour-src/tests/test_kanpeui1230.py   写真: KUI_SHOTS=<フォルダ>   手元のブラウザ: KUI_CHROME=<chromium>"""
 import json, os, re, sys
@@ -107,20 +108,23 @@ with sync_playwright() as pw:
     for k in TEXT:
         at(p, s=k, pat='A'); a = p.evaluate(RECT); at(p, s=k, pat='E'); e = p.evaluate(RECT)
         chk('3E %s 言う前は、どの語もふつうの幅(字の大きさあたりの幅が A と同じ)・同じ色。字の大きさ A %s / E %s' % (k, a[0][5], e[0][5]), all(abs(x[3] / x[5] * y[5] - y[3]) < (.2 if x[5] == y[5] else .2 + len(x[0])) and x[6:8] == y[6:8] for x, y in zip(a, e)) and .75 <= e[0][5] / a[0][5] <= 1.001, (a, e))   # 字の幅が広い書体では、伸びる場所の分だけ、本編の部品(fitCue)が字を小さくする。大きさがちがう時の差は、1字ごとに幅を整数へ丸める書体のぶん(前後の2回で、1字あたり最大1px)
-        for lv in (True, False):
+        for lv, vn in ((2, 'のばす声'), (1, '少しのばす声'), (0, 'ふつうの声')):
             ng, slow, share, f = film(p, k, lv)
-            chk('3E %s %s 1/60秒ごと: 左の端と行が動かない・伸びるか縮むだけ・色と幅が同じ進み・当たらない・光らない(強い語 %.2f倍・弱い語 0.76倍)' % (k, 'のばす声' if lv else 'ふつうの声', max(f)), not ng, (len(ng), ng[:4]))
-            chk('3E %s %s 伸びの半分以上が母音の間(最少 %d%%)・1語の伸びにかかる時間は最短 %d〜最長 %d ミリ秒' % (k, 'のばす声' if lv else 'ふつうの声', min(share) * 100, min(slow)[0] * 1000, max(slow)[0] * 1000), min(share) >= .5 and (not lv or min(slow)[0] >= .15), (share, slow))
+            chk('3E %s %s 1/60秒ごと: 左の端と行が動かない・伸びるか縮むだけ・色と幅が同じ進み・当たらない・光らない(強い語 %.2f倍・弱い語 0.76倍)' % (k, vn, max(f)), not ng, (len(ng), ng[:4]))
+            chk('3E %s %s 伸びの半分以上が母音の間(最少 %d%%)・1語の伸びにかかる時間は最短 %d〜最長 %d ミリ秒' % (k, vn, min(share) * 100, min(slow)[0] * 1000, max(slow)[0] * 1000), min(share) >= .5 and (lv < 2 or min(slow)[0] >= .15), (share, slow))
     ng = []; n = 0      # 書体で語の幅が変わり、折り返しが変わっても同じ
     for sp in (2, 4, 6, 8):
         tag = p.add_style_tag(content='.cue .w{letter-spacing:%dpx}' % sp)
-        for k in TEXT: g = film(p, k, True)[0]; n += 1; ng += [(sp, k) + tuple(x) for x in g]
+        for k in TEXT: g = film(p, k, 2)[0]; n += 1; ng += [(sp, k) + tuple(x) for x in g]
         tag.evaluate('e=>e.remove()')
     chk('3E 語の幅がちがう書体でも(%d 通り)、動かない・当たらない・はみ出さない' % n, not ng, ng[:4])
-    LG = p.evaluate("()=>KUI.data.long")
-    for k in ('s2', 's3', 's4'):      # 文1は、going をつぶさずに読むので音そのものがちがう
-        A = D[k]['w']; B = LG[k]['w']; v = [round((y['vend'] - y['beat']) - (x['vend'] - x['beat']), 3) for x, y in zip(A, B) if x['big']]
-        chk('3E %s のばす声: 弱い語の長さは同じで、強い母音だけが 0.05〜0.21秒 長い %s' % (k, v), all(abs((x['b'] - x['a']) - (y['b'] - y['a'])) < .003 for x, y in zip(A, B) if not x['big']) and all(.05 <= x <= .211 for x in v), (A, B))
+    LG, MD, NM = p.evaluate("()=>[KUI.data.long,KUI.data.mid,KUI.data.norm]")
+    chk('3E ふつうの声: 文2〜4 は A〜D と同じ時刻(同じ声)。文1 だけ、going をつぶさない読み', all(NM[k] == D[k] for k in ('s2', 's3', 's4')) and NM['s1'] != D['s1'] and sorted(NM) == sorted(MD) == sorted(LG) == sorted(TEXT), sorted(NM))
+    for k in TEXT:      # window は、のばす時に n まで含める(ふつうの声で 0.10秒)
+        A, M, B = NM[k]['w'], MD[k]['w'], LG[k]['w']; ln = lambda x: x['vend'] - x['beat']; ba = [.1 if x['t'] == 'window' else ln(x) for x in A if x['big']]
+        m = [round(ln(x) / y, 2) for x, y in zip([x for x in M if x['big']], ba)]; v = [round(ln(x) - y, 3) for x, y in zip([x for x in B if x['big']], ba)]
+        weak = all(abs((x['b'] - x['a']) - (y['b'] - y['a'])) < .004 for Y in (M, B) for x, y in zip(A, Y) if not x['big'])
+        chk('3E %s 弱い語の長さは3つの声で同じ。強い母音は、少し=約1.4倍 %s・のばす=+0.05〜0.151秒 %s' % (k, m, v), weak and all(1.37 <= x <= 1.43 for x in m) and all(.05 <= x <= .151 for x in v), (A, M, B))
     OVER = """()=>{var c=document.querySelector('#panel>.cue').getBoundingClientRect(),W=[].slice.call(document.querySelectorAll('#panel>.cue .w')),o=[];
       function tr(w){var r=document.createRange();r.selectNodeContents(w.firstChild);var a=r.getBoundingClientRect(),f=parseFloat(getComputedStyle(w).fontSize),m=(a.top+a.bottom)/2;return {l:a.left,r:a.right,t:m-f*.42,b:m+f*.40,x:w.firstChild.textContent}}
       var R=W.map(tr);R.forEach(function(a,i){if(a.l<c.left+3||a.r>c.right-3||a.t<c.top||a.b>c.bottom)o.push('枠の外 '+a.x);for(var j=i+1;j<R.length;j++){var b=R[j];if(a.l<b.r-1&&b.l<a.r-1&&a.t<b.b-1&&b.t<a.b-1)o.push('重なり '+a.x+'/'+b.x)}});
@@ -167,9 +171,9 @@ with sync_playwright() as pw:
     # ---- 6 声 ----
     r = p.evaluate("""async()=>{var o={};for(var k in KUI.data.voice){if(/-slow$/.test(k))continue;var b=await KUI.buf(k),s=await KUI.buf(k+'-slow'),d=b.getChannelData(0),m=0,i;for(i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));for(i=0;i<d.length&&Math.abs(d[i])<m*.03;i++);
         o[k]=[i/b.sampleRate,b.duration,s.duration]}return o}""")
-    chk('6 声は A〜D と誓いの5本と、のばす声の4本', sorted(r) == ['oath', 's1', 's1-long', 's2', 's2-long', 's3', 's3-long', 's4', 's4-long'], sorted(r))
+    chk('6 声は A〜D と誓いの5本・のばす声4本・少しのばす声4本・文1の、つぶさないふつうの声1本', sorted(r) == sorted(['oath', 's1-norm'] + [k + t for k in TEXT for t in ('', '-long', '-mid')]), sorted(r))
     for k, (on, du, sl) in r.items():
-        a0 = (LG[k[:2]] if '-long' in k else D[k])['w'][0]['a']
+        a0 = ({'long': LG, 'mid': MD, 'norm': NM}[k[3:]][k[:2]] if '-' in k else D[k])['w'][0]['a']
         chk('6 %s 声の出だし %d ミリ秒と、時刻表の最初の語 %d ミリ秒の差が40ミリ秒以内・ゆっくりは 1/0.65 倍' % (k, on * 1000, a0 * 1000), abs(on - a0) <= .04 and abs(sl * .65 - du) < .06, (on, du, sl))
     for pat, k in (('A', 's1'), ('C', 's2'), ('D', 's4'), ('E', 's1'), ('A', 'oath')):
         p.evaluate("(a)=>{KUI.set({pat:a[0],s:a[1],voice:true,slow:false});document.querySelector('#bar button[aria-label=\"もういちど\"]').click()}", [pat, k])
@@ -178,6 +182,14 @@ with sync_playwright() as pw:
             p.wait_for_timeout(120); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.err||'']"); seen.append(st[1])
             if not st[0]: break
         chk('6 %s %s ▶で声が流れ、最後まで進んで止まる' % (pat, k), not st[0] and not st[2] and st[1] >= (LG if pat == 'E' else D)[k]['end'] and seen == sorted(seen), (st, seen[:5]))
+    p.evaluate("()=>KUI.set({pat:'E',s:'s4',lv:2,voice:true,slow:false})"); hear = []
+    for lab, J in (('ふつうの声', NM), ('のばす声', LG), ('少しのばす声', MD)):
+        p.click('#bar button[aria-label="%s"]' % lab)
+        for _ in range(60):
+            p.wait_for_timeout(100); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.s,KUI.S.err||'',[].filter.call(document.querySelectorAll('#bar.e3 [class^=v]'),x=>x.getAttribute('aria-pressed')==='true').map(x=>x.getAttribute('aria-label')).join()]")
+            if not st[0]: break
+        hear.append((lab, st[2] == 's4' and not st[3] and st[4] == lab and J['s4']['end'] <= st[1] <= J['s4']['end'] + .75, st))
+    chk('6 聞き比べ: E で声のボタンを押すと、同じ文がすぐその声で最後まで流れる', all(x[1] for x in hear), hear)
     chk('1 外への通信が無い', not ext, ext[:3]); chk('1 ページのエラーが無い', not errs, errs[:3])
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
