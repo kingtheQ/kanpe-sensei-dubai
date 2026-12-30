@@ -76,7 +76,7 @@ with sync_playwright() as pw:
       var G=S.G;G.camp=false;G.scene=Object.assign({},pl[1],{turns:[S.resolveTurn(T,true)]});G.ti=0;G.tries=0;G.phase='npc';window.__TN=G.scene.turns[0];return T.cue0||T.cue}"""
     old = p.evaluate(find, text)
     try:
-        p.evaluate("()=>{[].forEach.call(document.querySelectorAll('[hidden]'),function(e){if(e.id==='panel')e.hidden=false});if(__S.set)__S.set.vmode='mic';__S.showCue()}"); p.wait_for_timeout(500)
+        p.evaluate("()=>{var $=function(i){return document.getElementById(i)};['ovStart','mapView'].forEach(function(i){$(i).hidden=true;$(i).style.display='none'});$('sceneView').hidden=false;$('msgText').textContent=__TN.npc;if(__S.set)__S.set.vmode='mic';__S.showCue()}"); p.wait_for_timeout(500)
         judge('2 グアム編', p.evaluate(WORDS), text); shot(p, 'guam')
         got = p.evaluate("""()=>{var S=__S;S.clear();S.showPick(window.__TN);var b=[].filter.call(document.querySelectorAll('.choices .ch'),function(x){return x.textContent===S.cueText(window.__TN.cue)})[0];
           return b?[].map.call(b.childNodes,function(n){return n.nodeType===1?'*'+n.textContent+'*':n.textContent}).join(''):''}""")
