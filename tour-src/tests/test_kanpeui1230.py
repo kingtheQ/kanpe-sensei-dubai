@@ -178,20 +178,29 @@ with sync_playwright() as pw:
         a0 = ({'long': LG, 'mid': MD}[k[3:]][k[:2]] if '-' in k else D[k])['w'][0]['a']
         chk('6 %s 声の出だし %d ミリ秒と、時刻表の最初の語 %d ミリ秒の差が40ミリ秒以内・ゆっくりは 1/0.65 倍' % (k, on * 1000, a0 * 1000), abs(on - a0) <= .04 and abs(sl * .65 - du) < .06, (on, du, sl))
     for pat, k in (('A', 's1'), ('C', 's2'), ('D', 's4'), ('E', 's1'), ('A', 'oath')):
-        p.evaluate("(a)=>{KUI.set({pat:a[0],s:a[1],voice:true,slow:false});document.querySelector('#bar button[aria-label=\"もういちど\"]').click()}", [pat, k])
-        seen = []
-        for _ in range(60):
-            p.wait_for_timeout(120); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.err||'']"); seen.append(st[1])
+        p.evaluate("(a)=>{KUI.set({pat:a[0],s:a[1],lv:2,voice:true,slow:false});document.querySelector('#bar button[aria-label=\"もういちど\"]').click()}", [pat, k])
+        seen = [[], []]
+        for _ in range(90):
+            p.wait_for_timeout(100); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.err||'',KUI.S.two]"); seen[st[3]].append(st[1])
             if not st[0]: break
-        chk('6 %s %s ▶で声が流れ、最後まで進んで止まる' % (pat, k), not st[0] and not st[2] and st[1] >= (LG if pat == 'E' else D)[k]['end'] and seen == sorted(seen), (st, seen[:5]))
+        one = lambda s, J: bool(s) and s == sorted(s) and s[-1] >= J[k]['end']
+        if pat == 'E': chk('6 E %s ▶で、のばす声が最後まで流れ、続けてふつうの声が最後まで1回流れて止まる' % k, not st[0] and not st[2] and one(seen[0], LG) and one(seen[1], NM), (st, seen))
+        else: chk('6 %s %s ▶で声が流れ、最後まで進んで止まる' % (pat, k), not st[0] and not st[2] and one(seen[0], D) and not seen[1], (st, seen))
     p.evaluate("()=>KUI.set({pat:'E',s:'s4',lv:2,voice:true,slow:false})"); hear = []
-    for lab, J in (('ふつうの声', NM), ('のばす声', LG), ('少しのばす声', MD)):
+    for lab, J, two in (('ふつうの声', NM, False), ('のばす声、つづけてふつうの声', NM, True), ('少しのばす声', MD, False)):
         p.click('#bar button[aria-label="%s"]' % lab)
-        for _ in range(60):
-            p.wait_for_timeout(100); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.s,KUI.S.err||'',[].filter.call(document.querySelectorAll('#bar.e3 [class^=v]'),x=>x.getAttribute('aria-pressed')==='true').map(x=>x.getAttribute('aria-label')).join()]")
+        for _ in range(90):
+            p.wait_for_timeout(100); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.s,KUI.S.err||'',[].filter.call(document.querySelectorAll('#bar.e3 [class^=v]'),x=>x.getAttribute('aria-pressed')==='true').map(x=>x.getAttribute('aria-label')).join(),KUI.S.two]")
             if not st[0]: break
-        hear.append((lab, st[2] == 's4' and not st[3] and st[4] == lab and J['s4']['end'] <= st[1] <= J['s4']['end'] + .75, st))
+        hear.append((lab, st[2] == 's4' and not st[3] and st[4] == lab and st[5] == two and J['s4']['end'] <= st[1] <= J['s4']['end'] + .75, st))
     chk('6 聞き比べ: E で声のボタンを押すと、同じ文がすぐその声で最後まで流れる', all(x[1] for x in hear), hear)
+    p.click('#bar button[aria-label="のばす声、つづけてふつうの声"]')      # 続きのふつうの声: 伸びる動きも、ふつうの声の時刻に合う。途中でほかの文を押したら、そこで止まる
+    for _ in range(90):
+        p.wait_for_timeout(50)
+        if p.evaluate("()=>KUI.S.two&&KUI.S.t>.3"): break
+    w = p.evaluate("()=>[JSON.stringify(KUI.line())===JSON.stringify(KUI.data.lines.s4),KUI.els().every(function(x,i){return x.k===KUI.data.lines.s4.w[i]})]")
+    p.click('#bar button[aria-label="文2"]'); p.wait_for_timeout(500); st = p.evaluate("()=>[KUI.S.s,KUI.S.two,KUI.S.play,KUI.line()===KUI.data.long.s2]")
+    chk('6 続きのふつうの声では、動きもふつうの声の時刻。途中でほかの文を押すと、その文がのばす声から始まる', w == [True, True] and st == ['s2', False, True, True], (w, st))
     chk('1 外への通信が無い', not ext, ext[:3]); chk('1 ページのエラーが無い', not errs, errs[:3])
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
