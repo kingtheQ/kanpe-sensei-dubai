@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """lab/kanpe-ui/index.html を作る(1つのファイルに全部入れる)。python3 -B lab/kanpe-ui/tools/make.py
-大小(強弱): 2026-12-30 にキングが採用した基準(枝 stress1230 の tour-src/stress.py の mark())と同じ形を LINES に書いてある。"""
+大小(強弱): 2026-12-30 にキングが採用した基準(枝 stress1230 の tour-src/stress.py の mark())と同じ形を LINES に書いてある。
+  ちがうのは文1の going だけ(2026-12-31 キング「この文の was going to は、gonna のように潰して読む弱い塊」): going to のあとが動作の言葉なら小さい。場所へ行く going(I'm going to Tokyo.)は大きいまま。"""
 import base64, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); LAB = os.path.dirname(HERE); SRC = os.path.join(LAB, 'src'); ROOT = os.path.dirname(os.path.dirname(LAB))
 rd = lambda f: open(os.path.join(SRC, f), encoding='utf-8').read()
 uri = lambda f, m: 'data:%s;base64,%s' % (m, base64.b64encode(open(os.path.join(SRC, f), 'rb').read()).decode())
 LINES = {   # *語*=大きい(強い)。{ }の中=強い音節の文字
-    's1': '*{Da}d* was *{go}ing* to *{a}sk* you to *{he}lp*.',
+    's1': '*{Da}d* was going to *{a}sk* you to *{he}lp*.',
     's2': 'Can *{I}* *{ha}ve* a *{win}dow* *{sea}t*?',
     's3': '*{Plea}se* *{i}ssue* the *{ti}cket*.',
     's4': 'We will *{ca}ll* a *{ca}r* with an *{a}pp* on my *{pho}ne*.',
@@ -31,10 +32,10 @@ def build():
     voice = {}
     for k in LINES:
         for t in ('', '-slow'): voice[k + t] = uri(k + t + '.ogg', 'audio/ogg')
-    for g in ('-long', '-mid', '-norm'):
+    for g in ('-long', '-mid'):
         for k in lines(g):
             for t in (g, g + '-slow'): voice[k + t] = uri(k + t + '.ogg', 'audio/ogg')
-    data = dict(lines=lines(), long=lines('-long'), mid=lines('-mid'), norm=dict({k: v for k, v in lines().items() if k != 'oath'}, **lines('-norm')), desk=part('desk.html'), oath=part('oath.html'), bg=uri('desk.webp', 'image/webp'), sage=uri('sage.webp', 'image/webp'), npc='Good afternoon.', slow=.65, voice=voice)
+    data = dict(lines=lines(), long=lines('-long'), mid=lines('-mid'), desk=part('desk.html'), oath=part('oath.html'), bg=uri('desk.webp', 'image/webp'), sage=uri('sage.webp', 'image/webp'), npc='Good afternoon.', slow=.65, voice=voice)
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     return ('<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title><meta name="claude:search" content="ドット絵の英会話ゲームの画面で、英文が声に合わせて黒くなる見せ方を、A〜Eの5つで切り替えて見くらべる1ページ。文は4つと、旅立ちの誓い1つ。下の帯で見せ方・文・速さを替え、▶でもう一度流す。">\n'
             '<style>\n' + rd('game.css') + rd('ui.css') + '</style></head>\n<body class="notranslate abroad micfab micfix"><div id="app" class="kui"><div id="sceneView"></div></div>\n'

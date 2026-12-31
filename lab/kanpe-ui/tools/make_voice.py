@@ -3,10 +3,10 @@
 使い方: python3 lab/kanpe-ui/tools/make_voice.py <モデルの置き場(k.onnx と voices.bin)>   (要る物: onnx onnxruntime numpy kokoro-onnx ffmpeg)
   モデル: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 の kokoro-v1.0.onnx(→k.onnx) と voices-v1.0.bin(→voices.bin)
 時刻: 語の始まりと終わり=モデルが音ごとに決めた長さ(75ms の補正つき)。強い語の拍=強い母音の始まりを、音の図(スペクトログラム)で読んだ値(BEAT。読み取りの幅は約±20ms)。
-案E の声: make_voice.py <モデルの置き場> --long / --mid / --norm で、その声の .ogg と timing-*.json だけを作る(ほかの声は作り直さない。要る物に praat-parselmouth を足す)。
+案E の声: make_voice.py <モデルの置き場> --long / --mid で、その声の .ogg と timing-*.json だけを作る(ほかの声は作り直さない。要る物に praat-parselmouth を足す)。
   --long のばす声=同じ声の、強い母音の区間だけを長くする(高さと、ほかの音の長さは変えない)。のばす量は LONG。
   --mid 少しのばす声=強い母音を1.4倍。はっきり大げさに話すよう頼まれた話者12人の、母音ののび(Lam ほか 2012: 張った母音 116→169ms、ゆるい母音 83→114ms)に合わせた。
-  --norm のばさない声。文1だけ(文1は、ほかの2つと同じく going をつぶさない読み。文2〜4 は A〜D と同じ声を使う)。"""
+  ふつうの声は A〜D と同じ声。was going to は、3つの声とも、つぶした読み(wəz ɡənə)のまま。"""
 import sys
 KK=sys.argv[1] if len(sys.argv)>1 else '.'
 import onnx,onnxruntime as ort,numpy as np,json,os,subprocess
@@ -51,19 +51,17 @@ def snap(a,b):
 def db(a,s,e):
     x=a[int(s*R):int(e*R)]; m=max(1,len(x)//240); f=[np.sqrt(np.mean(x[i*240:(i+1)*240]**2)+1e-9) for i in range(m)]; return 20*np.log10(max(f))
 # 音の図で読んだ、強い母音の始まり(秒。合成した音の頭から)。並びは大きい語の順
-BEAT={'s1':{'Dad':.25,'going':.615,'ask':.825,'help.':1.28},'s2':{'I':.305,'have':.48,'window':.74,'seat?':1.09},'s3':{'Please':.31,'issue':.48,'ticket.':.935},
+BEAT={'s1':{'Dad':.25,'ask':.825,'help.':1.28},'s2':{'I':.305,'have':.48,'window':.74,'seat?':1.09},'s3':{'Please':.31,'issue':.48,'ticket.':.935},
  's4':{'call':.48,'car':.77,'app':1.185,'phone.':1.78}}
 # 音の図で読んだ、強い母音の終わり(秒。すぐ続く l・r は母音とひとつながりの音なので含める)。読み取りの幅は約±20ms
-VEND={'s1':{'Dad':.405,'going':.665,'ask':.945,'help.':1.45},'s2':{'I':.395,'have':.565,'window':.785,'seat?':1.23},'s3':{'Please':.44,'issue':.60,'ticket.':1.0},
+VEND={'s1':{'Dad':.405,'ask':.945,'help.':1.45},'s2':{'I':.395,'have':.565,'window':.785,'seat?':1.23},'s3':{'Please':.44,'issue':.60,'ticket.':1.0},
  's4':{'call':.60,'car':.915,'app':1.32,'phone.':1.96}}
 END={'s1':{'going':.665}}   # 音の図で直した語の終わり(次の語の始まりも同じ)。gə と nə の切れ目
 CUT=.14   # 頭の無音を落とす長さ(秒)
 # のばす声。強い母音を、もとの長さ+0.15秒(ただし2.6倍まで)にする。ticket の短い i だけは、のばしすぎると別の語に聞こえるので 0.12秒まで
 LONG=lambda v,w='':.12 if w=='ticket.' else min(v+.15,v*2.6)
-VAR={'--long':LONG,'--mid':lambda v,w='':v*1.4,'--norm':None}
-LT=dict(T,s1=("Dad was going to ask you to help.","dˈæd| wəz| ɡˈOɪŋ| tə| ˈæsk| jə| tə| hˈɛlp.",""))   # going は大きい語なので、のばす声では、つぶさずに読む
-LBEAT=dict(BEAT,s1={'Dad':.25,'going':.61,'ask':.825,'help.':1.395})   # つぶさない文1は音がちがうので、音の図で読み直した
-LVEND=dict(VEND,s1={'Dad':.43,'going':.755,'ask':.965,'help.':1.575},s2=dict(VEND['s2'],window=.84))   # window は、つづけて響く n まで
+VAR={'--long':LONG,'--mid':lambda v,w='':v*1.4}
+LVEND=dict(VEND,s2=dict(VEND['s2'],window=.84))   # window は、つづけて響く n まで
 def stretch(a,seg):
     """seg=[(語,始まり,終わり)…] の区間だけを長くした音と、もとの時刻→新しい時刻の対応"""
     import parselmouth; from parselmouth.praat import call
@@ -75,7 +73,7 @@ def stretch(a,seg):
     X.append(s.duration); Y.append(Y[-1]+X[-1]-X[-2]); call([d,m],'Replace duration tier'); o=call(m,'Get resynthesis (overlap-add)')
     assert abs(o.duration-Y[-1])<.02,(o.duration,Y[-1]); return o.values[0],lambda t:float(np.interp(t,X,Y))
 if __name__=='__main__':
-    LG=next((x for x in VAR if x in sys.argv),None); T,BEAT,VEND,END=(({k:v for k,v in LT.items() if k!='oath' and (k=='s1' or LG!='--norm')},LBEAT,LVEND,{'s1':{'going':.755}}) if LG else (T,BEAT,VEND,END)); TAG=LG[1:] if LG else ''; LONG=VAR.get(LG)
+    LG=next((x for x in VAR if x in sys.argv),None); T,VEND=({k:v for k,v in T.items() if k!='oath'},LVEND) if LG else (T,VEND); TAG=LG[1:] if LG else ''; LONG=VAR.get(LG)
     OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'src'); J={}
     for k,(txt,ph,_) in T.items():
         ws=txt.split(' '); a,o=syn(ph,'am_fenrir',.95); assert len(o)==len(ws)

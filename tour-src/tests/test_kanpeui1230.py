@@ -23,7 +23,7 @@ def chk(name, ok, info=''):
     print(('OK  ' if ok else 'NG  ') + name + ('' if ok else '  → ' + str(info)[:600]), flush=True)
     if ok: n_ok += 1
     else: bad.append(name)
-TEXT = {'s1': '*Dad* was *going* to *ask* you to *help*.', 's2': 'Can *I* *have* a *window* *seat*?', 's3': '*Please* *issue* the *ticket*.', 's4': 'We will *call* a *car* with an *app* on my *phone*.'}
+TEXT = {'s1': '*Dad* was going to *ask* you to *help*.', 's2': 'Can *I* *have* a *window* *seat*?', 's3': '*Please* *issue* the *ticket*.', 's4': 'We will *call* a *car* with an *app* on my *phone*.'}
 OATH = 'We will travel around the world together, and have fun every day.'
 page = open(os.path.join(LAB, 'index.html'), encoding='utf-8').read()
 chk('1 index.html は make.py の出力と同じ', page == make.build())
@@ -118,8 +118,10 @@ with sync_playwright() as pw:
         for k in TEXT: g = film(p, k, 2)[0]; n += 1; ng += [(sp, k) + tuple(x) for x in g]
         tag.evaluate('e=>e.remove()')
     chk('3E 語の幅がちがう書体でも(%d 通り)、動かない・当たらない・はみ出さない' % n, not ng, ng[:4])
-    LG, MD, NM = p.evaluate("()=>[KUI.data.long,KUI.data.mid,KUI.data.norm]")
-    chk('3E ふつうの声: 文2〜4 は A〜D と同じ時刻(同じ声)。文1 だけ、going をつぶさない読み', all(NM[k] == D[k] for k in ('s2', 's3', 's4')) and NM['s1'] != D['s1'] and sorted(NM) == sorted(MD) == sorted(LG) == sorted(TEXT), sorted(NM))
+    LG, MD = p.evaluate("()=>[KUI.data.long,KUI.data.mid]"); at(p, s='s1', pat='E', lv=0); NM = p.evaluate("()=>{var o={};['s1','s2','s3','s4'].forEach(function(k){KUI.set({s:k});o[k]=KUI.line()});return o}")
+    chk('3E ふつうの声: 4文とも A〜D と同じ時刻(同じ声)', all(NM[k] == D[k] for k in TEXT) and sorted(NM) == sorted(MD) == sorted(LG) == sorted(TEXT), sorted(NM))
+    ln3 = [[w for w in J['s1']['w'] if w['t'] == 'going'][0] for J in (NM, MD, LG)]; ms = [round((w['b'] - w['a']) * 1000) for w in ln3]
+    chk('3E 文1 の going(これからする意味)は小さい語で、3つの声とも潰れた長さ %s ミリ秒' % ms, all(not w['big'] for w in ln3) and max(ms) < 130, ln3)
     for k in TEXT:      # window は、のばす時に n まで含める(ふつうの声で 0.10秒)
         A, M, B = NM[k]['w'], MD[k]['w'], LG[k]['w']; ln = lambda x: x['vend'] - x['beat']; ba = [.1 if x['t'] == 'window' else ln(x) for x in A if x['big']]
         m = [round(ln(x) / y, 2) for x, y in zip([x for x in M if x['big']], ba)]; v = [round(ln(x) - y, 3) for x, y in zip([x for x in B if x['big']], ba)]
@@ -171,9 +173,9 @@ with sync_playwright() as pw:
     # ---- 6 声 ----
     r = p.evaluate("""async()=>{var o={};for(var k in KUI.data.voice){if(/-slow$/.test(k))continue;var b=await KUI.buf(k),s=await KUI.buf(k+'-slow'),d=b.getChannelData(0),m=0,i;for(i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));for(i=0;i<d.length&&Math.abs(d[i])<m*.03;i++);
         o[k]=[i/b.sampleRate,b.duration,s.duration]}return o}""")
-    chk('6 声は A〜D と誓いの5本・のばす声4本・少しのばす声4本・文1の、つぶさないふつうの声1本', sorted(r) == sorted(['oath', 's1-norm'] + [k + t for k in TEXT for t in ('', '-long', '-mid')]), sorted(r))
+    chk('6 声は A〜D と誓いの5本・のばす声4本・少しのばす声4本', sorted(r) == sorted(['oath'] + [k + t for k in TEXT for t in ('', '-long', '-mid')]), sorted(r))
     for k, (on, du, sl) in r.items():
-        a0 = ({'long': LG, 'mid': MD, 'norm': NM}[k[3:]][k[:2]] if '-' in k else D[k])['w'][0]['a']
+        a0 = ({'long': LG, 'mid': MD}[k[3:]][k[:2]] if '-' in k else D[k])['w'][0]['a']
         chk('6 %s 声の出だし %d ミリ秒と、時刻表の最初の語 %d ミリ秒の差が40ミリ秒以内・ゆっくりは 1/0.65 倍' % (k, on * 1000, a0 * 1000), abs(on - a0) <= .04 and abs(sl * .65 - du) < .06, (on, du, sl))
     for pat, k in (('A', 's1'), ('C', 's2'), ('D', 's4'), ('E', 's1'), ('A', 'oath')):
         p.evaluate("(a)=>{KUI.set({pat:a[0],s:a[1],voice:true,slow:false});document.querySelector('#bar button[aria-label=\"もういちど\"]').click()}", [pat, k])

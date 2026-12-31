@@ -12,7 +12,7 @@ function clamp(x){return x<0?0:x>1?1:x}
 function mix(a,b,p){return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*p)}).join(',')+')'}
 function isOath(){return S.s==='oath'}
 function isE(){return S.pat==='E'&&!isOath()}
-function line(){return (isE()?[D.norm,D.mid,D.long][S.lv]:D.lines)[S.s]}
+function line(){return (isE()?[D.lines,D.mid,D.long][S.lv]:D.lines)[S.s]}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
 /* ---- 画面を組む(本編の showCue と同じ並び) ---- */
@@ -87,7 +87,7 @@ function buf(k){if(BUF[k])return BUF[k];var s=atob(D.voice[k].split(',')[1]),u=n
 function stop(){run++;S.play=false;if(src){try{src.stop()}catch(e){}src=null}}
 function play(){
  stop();var id=run,T=line(),r=S.slow?D.slow:1;render(-1);S.play=true;
- buf(S.s+(isE()?[S.s==='s1'?'-norm':'','-mid','-long'][S.lv]:'')+(S.slow?'-slow':'')).then(function(b){
+ buf(S.s+(isE()?['','-mid','-long'][S.lv]:'')+(S.slow?'-slow':'')).then(function(b){
   if(id!==run)return;var c=ac(),n=c.createBufferSource(),at=c.currentTime+.35,buzz=0;src=n;n.buffer=b;n.connect(c.destination);n.start(at);
   var big=T.w.filter(function(k){return k.big}),fin=T.end+(S.voice||isOath()||isE()?.6:LAT+.3);
   (function f(){
