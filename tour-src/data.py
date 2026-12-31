@@ -80,8 +80,8 @@ W.OT("Hello. What is the purpose of your visit?","こんにちは。訪問の目
     W.O("world","I'm traveling around the world.","世界一周をしています。",card="世界一周",ico="🌏",
         rep=("Around the world! Wow. Lucky you!","世界一周！わあ。うらやましい！"))],
     cards=1, fork={'tw':['purpose']}),
-("So, how long will you stay in Kenya?","それで、ケニアにはどのくらい滞在しますか。","*I* will *stay* for *two* *days*.","2日間、滞在します。"),
-("Okay. And where will you stay in Nairobi?","はい。ナイロビではどこに泊まりますか。","*I* will *stay* at the *Villa* *Rosa* *Kempinski*.","ヴィラ・ローザ・ケンピンスキーに泊まります。"),
+("So, how long will you stay in Kenya?","それで、ケニアにはどのくらい滞在しますか。","*I* *will* *stay* for *two* *days*.","2日間、滞在します。"),
+("Okay. And where will you stay in Nairobi?","はい。ナイロビではどこに泊まりますか。","*I* *will* *stay* at the *Villa* *Rosa* *Kempinski*.","ヴィラ・ローザ・ケンピンスキーに泊まります。"),
 ("Good. Do you have a ticket to leave Kenya?","いいですね。ケニアを出る航空券はありますか。","*Yes*. *I* *fly* *out* *in* *two* *days*.","はい。2日後に出発します。"),
 ("All right. Enjoy your stay, and drink our tea. Karibu Kenya!","はい、けっこう。滞在を楽しんで、ケニアのお茶も飲んでね。カリブ・ケニア！","*Thank* *you*. *I* *will*!","ありがとうございます。楽しみます。")],
 [("purpose","目的"),("tourist","観光客"),("stay","滞在する"),("hotel","ホテル"),("leave","出発する")],conv=1,flow2=1)
@@ -404,7 +404,7 @@ W.OT("Your onward ticket?", "次の行き先の航空券は？", [
 ("Good. You may go. ...Enjoy your stay.","よし。行ってよし。…滞在を楽しんで。","*Thank* *you* *very* *much*.","どうもありがとうございます。")],
 [("stay","滞在する"),("night","泊・夜"),("onward ticket","次の行き先への航空券"),("smile","ほほえむ"),("enjoy","楽しむ")], conv=1, flow2=1)
 d('doh_immig2','入国審査の係官','dimmig','d_officer2','別の窓口。きびきびした係官に、ホテルの名前を聞かれて、頭がまっ白になった。',[
-("Next. Where will you stay tonight?","次。今夜の宿は？","*We* will *stay* at a *hotel* *near* *Souq* *Waqif*.","スーク・ワキーフの近くのホテルに泊まります。"),
+("Next. Where will you stay tonight?","次。今夜の宿は？","*We* *will* *stay* at a *hotel* *near* *Souq* *Waqif*.","スーク・ワキーフの近くのホテルに泊まります。"),
 ("And the name of the hotel?","で、ホテルの名前は？","*Sorry*, *I* *forgot* *the* *name*. *One* *moment*, *please*.","すみません、名前を忘れました。少し待ってください。"),
 ("Take your time. I am not going anywhere. The booking, maybe?","ごゆっくり。私はどこにも行きませんから。予約は？","*Yes*! *Here* *is* *the* *booking* *on* *my* *phone*.","はい！スマホに予約があります。"),
 W.OT("Found it. Purpose of your visit?", "ありました。訪問の目的は？", [

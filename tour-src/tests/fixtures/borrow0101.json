@@ -161,13 +161,13 @@
    "scene": "nbo_immig2",
    "kind": "verb",
    "old": "*For* *two* *days*.",
-   "new": "*I* will *stay* for *two* *days*."
+   "new": "*I* *will* *stay* for *two* *days*."
   },
   {
    "scene": "nbo_immig2",
    "kind": "verb",
    "old": "*At* *the* *Villa* *Rosa* *Kempinski*.",
-   "new": "*I* will *stay* at the *Villa* *Rosa* *Kempinski*."
+   "new": "*I* *will* *stay* at the *Villa* *Rosa* *Kempinski*."
   },
   {
    "scene": "nbo_lounge2",
@@ -197,7 +197,7 @@
    "scene": "doh_immig2",
    "kind": "verb",
    "old": "*At* *a* *hotel* *near* *Souq* *Waqif*.",
-   "new": "*We* will *stay* at a *hotel* *near* *Souq* *Waqif*."
+   "new": "*We* *will* *stay* at a *hotel* *near* *Souq* *Waqif*."
   },
   {
    "scene": "doh_dep_lounge",
