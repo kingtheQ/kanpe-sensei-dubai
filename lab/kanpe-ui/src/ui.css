@@ -21,3 +21,4 @@ body.micfix #micFab{bottom:calc(var(--bar) + 10px)!important}
 #bar.e3>div+div{gap:4px}#bar.e3>div+div button{font-size:12px;padding:0 1px;flex-grow:1.15}#bar.e3 .w2{flex-grow:1.8}#bar.e3 .v0,#bar.e3 .v2{flex-grow:2.6}#bar.e3 .v1{flex-grow:1.8}#bar.e3 .w3{flex-grow:3.3}
 /* 低い画面: 切り替えの帯のぶん、絵の上(天井)を切る。カンペの高さを本編と同じに保つため */
 @media (max-height:799px){:root{--bar:66px}#app:not(.oath) .stage{overflow:hidden}#app:not(.oath) .stage>img.bg{margin-top:-66px}}
+.cue .w.off{opacity:.25}

@@ -24,6 +24,18 @@ def lines(tag=''):   # tag='-long': 強い母音だけを長く言う声の時�
         assert len(W) == len(T[k]['w'])
         out[k] = dict(text=' '.join(w['t'] for w in W), w=W, end=T[k]['end'])
     return out
+def chunks():   # 弱い塊だけの声の時刻。塊の外の語は出てこない
+    C = json.loads(rd('timing-chunk.json')); B = lines(); out = {}
+    for k, cs in C.items():
+        out[k] = []
+        for c in cs:
+            r, s = [], []
+            for (w, a, b, bt, ve), (_, p, q), L in zip(c['w'], c['slow'], B[k]['w'][c['i']:]):
+                assert w == L['t'] and (bt is not None) == bool(L['big']), (k, w)
+                r.append(dict(L, a=a, b=b, **(dict(beat=bt, vend=min(ve, c['end'])) if L['big'] else {})))
+                s.append(dict(L, a=p, b=q, **(dict(beat=p, vend=q) if L['big'] else {})))
+            out[k].append(dict(i=c['i'], n=len(r), real=dict(w=r, end=c['end']), slow=dict(w=s, end=c['send'])))
+    return out
 def fit():   # カンペを枠に収める本編の部品を、そのまま使う
     s = open(os.path.join(ROOT, 'tour-src', 'fit158.js'), encoding='utf-8').read()
     return s[:s.index("/* 画面の向き・大きさが変わったら")]
@@ -35,7 +47,10 @@ def build():
     for g in ('-long', '-mid'):
         for k in lines(g):
             for t in (g, g + '-slow'): voice[k + t] = uri(k + t + '.ogg', 'audio/ogg')
-    data = dict(lines=lines(), long=lines('-long'), mid=lines('-mid'), desk=part('desk.html'), oath=part('oath.html'), bg=uri('desk.webp', 'image/webp'), sage=uri('sage.webp', 'image/webp'), npc='Good afternoon.', slow=.65, voice=voice)
+    for k, cs in chunks().items():
+        for n in range(len(cs)):
+            for t in ('', 's'): voice['%s-c%d%s' % (k, n, t)] = uri('%s-c%d%s.ogg' % (k, n, t), 'audio/ogg')
+    data = dict(chunk=chunks(), lines=lines(), long=lines('-long'), mid=lines('-mid'), desk=part('desk.html'), oath=part('oath.html'), bg=uri('desk.webp', 'image/webp'), sage=uri('sage.webp', 'image/webp'), npc='Good afternoon.', slow=.65, voice=voice)
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     return ('<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>カンペの見くらべ</title><meta name="claude:search" content="ドット絵の英会話ゲームの画面で、英文が声に合わせて黒くなる見せ方を、A〜Eの5つで切り替えて見くらべる1ページ。文は4つと、旅立ちの誓い1つ。下の帯で見せ方・文・速さを替え、▶でもう一度流す。">\n'
             '<style>\n' + rd('game.css') + rd('ui.css') + '</style></head>\n<body class="notranslate abroad micfab micfix"><div id="app" class="kui"><div id="sceneView"></div></div>\n'

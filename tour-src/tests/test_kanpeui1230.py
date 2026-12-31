@@ -75,7 +75,7 @@ with sync_playwright() as pw:
             at(p, s=k, pat=pat); a = p.evaluate(RECT); at(p, 9, s=k, pat=pat); rs += [a, p.evaluate(RECT)]
         chk('3 %s A〜D で、語の位置と大きさが同じ(言う前・言い終わり)' % k, all(near(rs[0], r, .1) for r in rs[1:]))
     # ---- 3E 案E の動き。1/60秒ごとの位置・幅・色 ----
-    FILM = """(o)=>{KUI.set({pat:'E',s:o[0],lv:o[1],voice:true});var L=KUI.line(),T=[-1],t;for(t=0;t<L.end+.3;t+=1/60)T.push(t);
+    FILM = """(o)=>{KUI.set({pat:'E',s:o[0],lv:o[1]||2,voice:true});if(!o[1])KUI.step({lv:0});var L=KUI.line(),T=[-1],t;for(t=0;t<L.end+.3;t+=1/60)T.push(t);
       return {line:L,f:KUI.els().map(x=>x.f),T:T,F:T.map(function(t){KUI.render(t);return KUI.els().map(function(x,i){var a=x.e.getBoundingClientRect(),y=x.e.style,g=(y.backgroundImage.match(/([-\\d.]+)px/g)||[]).map(parseFloat);
         return {l:a.left,t:a.top,r:a.right,w:a.width,b:a.bottom,h:x.r.w,fs:getComputedStyle(x.e).fontSize,c:getComputedStyle(x.e).color,bg:y.backgroundImage,g:g,p:KUI.prog(i,t),sh:y.boxShadow+y.textShadow+y.filter}})})}}"""
     def film(q, k, lv, right=360):
@@ -108,10 +108,40 @@ with sync_playwright() as pw:
     for k in TEXT:
         at(p, s=k, pat='A'); a = p.evaluate(RECT); at(p, s=k, pat='E'); e = p.evaluate(RECT)
         chk('3E %s 言う前は、どの語もふつうの幅(字の大きさあたりの幅が A と同じ)・同じ色。字の大きさ A %s / E %s' % (k, a[0][5], e[0][5]), all(abs(x[3] / x[5] * y[5] - y[3]) < (.2 if x[5] == y[5] else .2 + len(x[0])) and x[6:8] == y[6:8] for x, y in zip(a, e)) and .75 <= e[0][5] / a[0][5] <= 1.001, (a, e))   # 字の幅が広い書体では、伸びる場所の分だけ、本編の部品(fitCue)が字を小さくする。大きさがちがう時の差は、1字ごとに幅を整数へ丸める書体のぶん(前後の2回で、1字あたり最大1px)
-        for lv, vn in ((2, 'のばす声'), (1, '少しのばす声'), (0, 'ふつうの声')):
+        for lv, vn in ((2, 'のばす声'), (1, '少しのばす声'), (0, 'ヘルプの最後のふつうの声')):
             ng, slow, share, f = film(p, k, lv)
             chk('3E %s %s 1/60秒ごと: 左の端と行が動かない・伸びるか縮むだけ・色と幅が同じ進み・当たらない・光らない(強い語 %.2f倍・弱い語 0.76倍)' % (k, vn, max(f)), not ng, (len(ng), ng[:4]))
             chk('3E %s %s 伸びの半分以上が母音の間(最少 %d%%)・1語の伸びにかかる時間は最短 %d〜最長 %d ミリ秒' % (k, vn, min(share) * 100, min(slow)[0] * 1000, max(slow)[0] * 1000), min(share) >= .5 and (lv < 2 or min(slow)[0] >= .15), (share, slow))
+    for k in TEXT:      # 会話の声(「ふつう」だけ): 文字は伸びない。A と同じ画面
+        d = []
+        for t in (None, .3, .8, 9): at(p, t, s=k, pat='A'); a = p.evaluate(RECT); at(p, t, s=k, pat='E', lv=0); d.append(p.evaluate(RECT) == a)
+        chk('3E %s 会話の「ふつう」では、文字が伸びも潰れもせず、場所も色も A と同じ' % k, all(d), d)
+    CK = p.evaluate("()=>KUI.data.chunk"); want = {'s1': ['was going to', 'you to'], 's2': ['Can I', 'have a'], 's3': ['issue the'], 's4': ['We will', 'with an', 'on my']}
+    got = {k: [' '.join(w['t'] for w in c['real']['w']) for c in CK[k]] for k in TEXT}; runs = {}
+    for k in TEXT:      # 小さい語が2つ以上続く所は、もれなく入っている
+        r, cur = [], []
+        for w in D[k]['w'] + [dict(big=1, t='')]:
+            if w['big']: r += [' '.join(cur)] if len(cur) > 1 else []; cur = []
+            else: cur.append(w['t'])
+        runs[k] = r
+    chk('7 弱い塊: %s' % got, got == want and all(set(runs[k]) <= set(got[k]) for k in TEXT) and all(any(not w['big'] for w in c['real']['w']) for k in TEXT for c in CK[k]), (got, runs))
+    ms = {got[k][n]: (round(c['slow']['end'] * 1000), round(c['real']['end'] * 1000)) for k in TEXT for n, c in enumerate(CK[k])}
+    chk('7 塊の長さ(ゆっくり, 本当の速さ ミリ秒) %s: ゆっくりは1.5〜2.5倍' % ms, all(1.5 <= a / b <= 2.5 for a, b in ms.values()), ms)
+    chk('7 本当の速さの塊は、ふつうの声の文の、その所と同じ長さ', all(abs(c['real']['end'] - (D[k]['w'][c['i'] + c['n'] - 1]['b'] - D[k]['w'][c['i']]['a'])) < .003 for k in TEXT for c in CK[k]))
+    CF = "(o)=>{KUI.set({pat:'E',s:o[0],lv:2,voice:true});var z=KUI.els().map(x=>x.e.getBoundingClientRect().left);KUI.step({c:o[1],slow:o[2]});var T=[-1],t,E=KUI.line().end;for(t=0;t<E+.1;t+=1/60)T.push(t);return {z:z,end:E,F:T.map(function(t){KUI.render(t);return KUI.els().map(function(x,i){var a=x.e.getBoundingClientRect(),c=getComputedStyle(x.e);return {l:a.left,w:a.width/x.r.w,c:c.color,bg:x.e.style.backgroundImage,o:+c.opacity,p:KUI.prog(i,t)}})})}}"
+    ng = []
+    for k in TEXT:
+        for n, c in enumerate(CK[k]):
+            for slow in (1, 0):
+                r = p.evaluate(CF, [k, n, slow])
+                for i, w in enumerate(D[k]['w']):
+                    R = [f[i] for f in r['F']]; inn = c['i'] <= i < c['i'] + c['n']; tag = (k, n, slow, w['t'])
+                    if any(abs(x['l'] - r['z'][i]) > .11 for x in R): ng.append(tag + ('左の端が動いた',))
+                    if not inn and any(x['o'] != .25 or x['c'] != GRAY or x['bg'] or abs(x['w'] - 1) > .002 for x in R): ng.append(tag + ('塊の外が動いた',))
+                    if inn and (any(x['o'] != 1 for x in R) or R[0]['c'] != GRAY or R[-1]['c'] != INK): ng.append(tag + ('塊が黒くならない', R[-1]))
+                    if inn and slow and any(abs(x['w'] - 1) > .002 for x in R): ng.append(tag + ('ゆっくりの時に幅が変わった',))
+                    if inn and not slow and not (R[-1]['w'] > 1.05 if w['big'] else abs(R[-1]['w'] - .76) < .003): ng.append(tag + ('本当の速さの時の幅', R[-1]['w']))
+    chk('7 塊の段: 塊だけが黒くなり、ほかは薄いまま動かない。ゆっくりの時は幅が変わらず、本当の速さの時に小さい語が0.76倍へ潰れる', not ng, ng[:5])
     ng = []; n = 0      # 書体で語の幅が変わり、折り返しが変わっても同じ
     for sp in (2, 4, 6, 8):
         tag = p.add_style_tag(content='.cue .w{letter-spacing:%dpx}' % sp)
@@ -171,36 +201,53 @@ with sync_playwright() as pw:
     chk('5 下線ありは、いまの語 fun だけに下線', [x[0] for x in a if x[7] == 'underline'] == ['fun'], a)
     chk('5 下線なしは下線が0。位置・大きさ・色は同じ', not [x for x in b if x[7] != 'none'] and near(a, b, .1) and [x[6] for x in a] == [x[6] for x in b], b)
     # ---- 6 声 ----
-    r = p.evaluate("""async()=>{var o={};for(var k in KUI.data.voice){if(/-slow$/.test(k))continue;var b=await KUI.buf(k),s=await KUI.buf(k+'-slow'),d=b.getChannelData(0),m=0,i;for(i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));for(i=0;i<d.length&&Math.abs(d[i])<m*.03;i++);
+    r = p.evaluate("""async()=>{var o={};for(var k in KUI.data.voice){if(/-slow$/.test(k))continue;var b=await KUI.buf(k),s=/-c/.test(k)?b:await KUI.buf(k+'-slow'),d=b.getChannelData(0),m=0,i;for(i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));for(i=0;i<d.length&&Math.abs(d[i])<m*.03;i++);
         o[k]=[i/b.sampleRate,b.duration,s.duration]}return o}""")
-    chk('6 声は A〜D と誓いの5本・のばす声4本・少しのばす声4本', sorted(r) == sorted(['oath'] + [k + t for k in TEXT for t in ('', '-long', '-mid')]), sorted(r))
+    chk('6 声は A〜D と誓いの5本・のばす声4本・少しのばす声4本・塊8つの、ゆっくりと本当の速さ16本', sorted(r) == sorted(['oath'] + [k + t for k in TEXT for t in ('', '-long', '-mid')] + ['%s-c%d%s' % (k, n, t) for k in TEXT for n in range(len(CK[k])) for t in ('', 's')]), sorted(r))
+    cd = {x: r.pop(x) for x in sorted(r) if '-c' in x}; ng = [(x, v) for x, v in cd.items() if v[0] > .06 or not -.02 < v[1] - CK[x[:2]][int(x[4])]['slow' if x[5:] else 'real']['end'] < .06]
+    chk('6 塊の声16本: 頭の無音は0.06秒まで・長さが時刻表と合う', len(cd) == 16 and not ng, ng)
     for k, (on, du, sl) in r.items():
         a0 = ({'long': LG, 'mid': MD}[k[3:]][k[:2]] if '-' in k else D[k])['w'][0]['a']
         chk('6 %s 声の出だし %d ミリ秒と、時刻表の最初の語 %d ミリ秒の差が40ミリ秒以内・ゆっくりは 1/0.65 倍' % (k, on * 1000, a0 * 1000), abs(on - a0) <= .04 and abs(sl * .65 - du) < .06, (on, du, sl))
+    def watch(p):      # 段ごとの時刻の記録 [[段, [t…]]…] と、終わりの状態
+        seen = []
+        for _ in range(400):
+            st = p.evaluate("()=>[KUI.S.play,KUI.S.err||'',KUI.S.step,KUI.S.t]")
+            if not seen or seen[-1][0] != st[2]: seen.append([st[2], []])
+            seen[-1][1].append(st[3])
+            if not st[0]: break
+            p.wait_for_timeout(40)
+        return st[:2], seen
+    def flow_ok(seen, k):
+        q = [{'c': n, 'slow': s} for n in range(len(CK[k])) for s in (1, 0)] + [{'lv': 2}, {'lv': 0}]
+        en = [CK[k][n]['slow' if s else 'real']['end'] for n in range(len(CK[k])) for s in (1, 0)] + [LG[k]['end'], NM[k]['end']]
+        return [x[0] for x in seen] == q and all(x[1] == sorted(x[1]) and x[1][-1] >= e for x, e in zip(seen, en))
     for pat, k in (('A', 's1'), ('C', 's2'), ('D', 's4'), ('E', 's1'), ('A', 'oath')):
         p.evaluate("(a)=>{KUI.set({pat:a[0],s:a[1],lv:2,voice:true,slow:false});document.querySelector('#bar button[aria-label=\"もういちど\"]').click()}", [pat, k])
-        seen = [[], []]
-        for _ in range(90):
-            p.wait_for_timeout(100); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.err||'',KUI.S.two]"); seen[st[3]].append(st[1])
-            if not st[0]: break
-        one = lambda s, J: bool(s) and s == sorted(s) and s[-1] >= J[k]['end']
-        if pat == 'E': chk('6 E %s ▶で、のばす声が最後まで流れ、続けてふつうの声が最後まで1回流れて止まる' % k, not st[0] and not st[2] and one(seen[0], LG) and one(seen[1], NM), (st, seen))
-        else: chk('6 %s %s ▶で声が流れ、最後まで進んで止まる' % (pat, k), not st[0] and not st[2] and one(seen[0], D) and not seen[1], (st, seen))
+        st, seen = watch(p)
+        if pat == 'E': chk('6 E %s ▶で、弱い塊(ゆっくり→本当の速さ)→のばした文→ふつうの文の順に、それぞれ最後まで1回流れて止まる' % k, st == [False, ''] and flow_ok(seen, k), (st, seen))
+        else: chk('6 %s %s ▶で声が流れ、最後まで進んで止まる' % (pat, k), st == [False, ''] and len(seen) == 1 and seen[0][0] is None and seen[0][1] == sorted(seen[0][1]) and seen[0][1][-1] >= D[k]['end'], (st, seen))
+    p.evaluate("()=>KUI.set({pat:'E',s:'s4',lv:0,voice:true,slow:false})"); p.click('#panel .btn.help'); rooms = p.evaluate("()=>KUI.els().filter(x=>x.k.big).map(x=>parseFloat(x.e.style.marginRight)>0)"); st, seen = watch(p)
+    chk('6 E 「ふつう」からヘルプを押した時も、伸びる場所が先に空く', len(rooms) == sum(1 for w in D['s4']['w'] if w['big']) == 4 and all(rooms), rooms)
+    chk('6 E カンペの下の「ヘルプ」を押しても、同じ順に流れる(文4は塊が3つ)', st == [False, ''] and flow_ok(seen, 's4'), (st, seen))
+    p.evaluate("()=>KUI.set({pat:'E',s:'s1',lv:2,voice:true,slow:false})"); p.click('#panel .cue .w:has-text("going")'); st, seen = watch(p)
+    chk('6 E 塊の語を押すと、その塊だけが、ゆっくり→本当の速さで流れて、元の画面に戻る', st == [False, ''] and [x[0] for x in seen if x[0]] == [{'c': 0, 'slow': 1}, {'c': 0, 'slow': 0}] and p.evaluate("()=>KUI.S.step===null&&KUI.S.t===-1&&!document.querySelector('.cue .w.off')"), (st, seen))
+    p.click('#panel .cue .w:has-text("Dad")'); p.wait_for_timeout(200); chk('6 E 塊でない語を押しても、何も流れない', not p.evaluate("()=>KUI.S.play"))
     p.evaluate("()=>KUI.set({pat:'E',s:'s4',lv:2,voice:true,slow:false})"); hear = []
-    for lab, J, two in (('ふつうの声', NM, False), ('のばす声、つづけてふつうの声', NM, True), ('少しのばす声', MD, False)):
+    for lab, J, two in (('ふつうの声', NM, None), ('ヘルプ：弱い所だけ、のばした文、ふつうの文', NM, {'lv': 0}), ('少しのばす声', MD, None)):
         p.click('#bar button[aria-label="%s"]' % lab)
-        for _ in range(90):
-            p.wait_for_timeout(100); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.s,KUI.S.err||'',[].filter.call(document.querySelectorAll('#bar.e3 [class^=v]'),x=>x.getAttribute('aria-pressed')==='true').map(x=>x.getAttribute('aria-label')).join(),KUI.S.two]")
+        for _ in range(180):
+            p.wait_for_timeout(100); st = p.evaluate("()=>[KUI.S.play,KUI.S.t,KUI.S.s,KUI.S.err||'',[].filter.call(document.querySelectorAll('#bar.e3 [class^=v]'),x=>x.getAttribute('aria-pressed')==='true').map(x=>x.getAttribute('aria-label')).join(),KUI.S.step]")
             if not st[0]: break
         hear.append((lab, st[2] == 's4' and not st[3] and st[4] == lab and st[5] == two and J['s4']['end'] <= st[1] <= J['s4']['end'] + .75, st))
     chk('6 聞き比べ: E で声のボタンを押すと、同じ文がすぐその声で最後まで流れる', all(x[1] for x in hear), hear)
-    p.click('#bar button[aria-label="のばす声、つづけてふつうの声"]')      # 続きのふつうの声: 伸びる動きも、ふつうの声の時刻に合う。途中でほかの文を押したら、そこで止まる
-    for _ in range(90):
+    p.click('#bar button[aria-label="ヘルプ：弱い所だけ、のばした文、ふつうの文"]')      # 続きのふつうの声: 伸びる動きも、ふつうの声の時刻に合う。途中でほかの文を押したら、そこで止まる
+    for _ in range(300):
         p.wait_for_timeout(50)
-        if p.evaluate("()=>KUI.S.two&&KUI.S.t>.3"): break
+        if p.evaluate("()=>!!KUI.S.step&&KUI.S.step.lv===0&&KUI.S.t>.3"): break
     w = p.evaluate("()=>[JSON.stringify(KUI.line())===JSON.stringify(KUI.data.lines.s4),KUI.els().every(function(x,i){return x.k===KUI.data.lines.s4.w[i]})]")
-    p.click('#bar button[aria-label="文2"]'); p.wait_for_timeout(500); st = p.evaluate("()=>[KUI.S.s,KUI.S.two,KUI.S.play,KUI.line()===KUI.data.long.s2]")
-    chk('6 続きのふつうの声では、動きもふつうの声の時刻。途中でほかの文を押すと、その文がのばす声から始まる', w == [True, True] and st == ['s2', False, True, True], (w, st))
+    p.click('#bar button[aria-label="文2"]'); p.wait_for_timeout(500); st = p.evaluate("()=>[KUI.S.s,KUI.S.step,KUI.S.play]")
+    chk('6 続きのふつうの声では、動きもふつうの声の時刻。途中でほかの文を押すと、その文が弱い塊から始まる', w == [True, True] and st[0] == 's2' and st[1] and st[1].get('c') == 0 and st[2], (w, st))
     chk('1 外への通信が無い', not ext, ext[:3]); chk('1 ページのエラーが無い', not errs, errs[:3])
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)

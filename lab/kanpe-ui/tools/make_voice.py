@@ -6,6 +6,8 @@
 案E の声: make_voice.py <モデルの置き場> --long / --mid で、その声の .ogg と timing-*.json だけを作る(ほかの声は作り直さない。要る物に praat-parselmouth を足す)。
   --long のばす声=同じ声の、強い母音の区間だけを長くする(高さと、ほかの音の長さは変えない)。のばす量は LONG。
   --mid 少しのばす声=強い母音を1.4倍。はっきり大げさに話すよう頼まれた話者12人の、母音ののび(Lam ほか 2012: 張った母音 116→169ms、ゆるい母音 83→114ms)に合わせた。
+  --chunk 弱い塊だけの声(CHUNK。2026-12-31 キング「弱い塊だけを切り取って聞ける形」)。1つの塊に2本: cN=ふつうの声の文から、その所だけを切り取った音(本当の速さ) /
+    cNs=同じ声に同じ文を半分の速さで言わせて、同じ所を切り取った音(つぶれた読みのまま、ゆっくり)。どちらも大きさだけ、ほかの声とそろえた。timing-chunk.json は塊の頭を0とした、語ごとの時刻。
   ふつうの声は A〜D と同じ声。was going to は、3つの声とも、つぶした読み(wəz ɡənə)のまま。"""
 import sys
 KK=sys.argv[1] if len(sys.argv)>1 else '.'
@@ -60,6 +62,21 @@ END={'s1':{'going':.665}}   # 音の図で直した語の終わり(次の語の�
 CUT=.14   # 頭の無音を落とす長さ(秒)
 # のばす声。強い母音を、もとの長さ+0.15秒(ただし2.6倍まで)にする。ticket の短い i だけは、のばしすぎると別の語に聞こえるので 0.12秒まで
 LONG=lambda v,w='':.12 if w=='ticket.' else min(v+.15,v*2.6)
+# 弱い塊。小さい語が2つ以上続く所。続く所が無い文(2と3)は、1つだけの小さい語を、くっついて聞こえる隣の語と一緒に切る。値は語の番号(はじめ, おわり)
+CHUNK={'s1':[(1,3),(5,6)],'s2':[(0,1),(2,3)],'s3':[(1,2)],'s4':[(0,1),(5,6),(8,9)]}
+def cut(a,s,e,f=.012):
+    x=a[int(s*R):int(e*R)].copy(); n=int(f*R); r=np.linspace(0,1,n); x[:n]*=r; x[-n:]*=r[::-1]; return x/np.abs(x).max()*.85
+def ogg(f,x): subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar','24000','-ac','1','-i','-','-c:a','libopus','-b:a','40k',f],input=(np.r_[x,np.zeros(int(.03*R))]*32767).astype('<i2').tobytes(),check=True)
+def chunks(OUT):
+    J=json.load(open(os.path.join(OUT,'timing.json'))); C={}
+    for k,cs in CHUNK.items():
+        ws=T[k][0].split(' '); W=J[k]['w']; a,_=syn(T[k][1],'am_fenrir',.95); z,o=syn(T[k][1],'am_fenrir',.5); C[k]=[]
+        for n,(i,j) in enumerate(cs):
+            s,e=W[i][1],W[j][2]; ogg(os.path.join(OUT,'%s-c%d.ogg'%(k,n)),cut(a,s+CUT,e+CUT)); f=lambda t:t and round(t-s,3)
+            S=o[i][0]; E=min(o[j][1],o[j+1][0]-.04) if j+1<len(o) else o[j][1]; ogg(os.path.join(OUT,'%s-c%ds.ogg'%(k,n)),cut(z,S,E))
+            C[k].append({'i':i,'w':[[w[0],f(w[1]) if q else 0.,f(w[2]),f(w[3]),f(w[4])] for q,w in enumerate(W[i:j+1])],'end':f(e),
+              'slow':[[ws[q],round(max(0,o[q][0]-S),3),round((o[q+1][0] if q<j else E)-S,3)] for q in range(i,j+1)],'send':round(E-S,3)})
+    json.dump(C,open(os.path.join(OUT,'timing-chunk.json'),'w'),ensure_ascii=False,indent=0); return C
 VAR={'--long':LONG,'--mid':lambda v,w='':v*1.4}
 LVEND=dict(VEND,s2=dict(VEND['s2'],window=.84))   # window は、つづけて響く n まで
 def stretch(a,seg):
@@ -72,7 +89,8 @@ def stretch(a,seg):
         Y+=[Y[-1]+b-X[-1],Y[-1]+b-X[-1]+n]; X+=[b,e]
     X.append(s.duration); Y.append(Y[-1]+X[-1]-X[-2]); call([d,m],'Replace duration tier'); o=call(m,'Get resynthesis (overlap-add)')
     assert abs(o.duration-Y[-1])<.02,(o.duration,Y[-1]); return o.values[0],lambda t:float(np.interp(t,X,Y))
-if __name__=='__main__':
+if __name__=='__main__' and '--chunk' in sys.argv: print(json.dumps(chunks(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'src'))))
+elif __name__=='__main__':
     LG=next((x for x in VAR if x in sys.argv),None); T,VEND=({k:v for k,v in T.items() if k!='oath'},LVEND) if LG else (T,VEND); TAG=LG[1:] if LG else ''; LONG=VAR.get(LG)
     OUT=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'src'); J={}
     for k,(txt,ph,_) in T.items():
