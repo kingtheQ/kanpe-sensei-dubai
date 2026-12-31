@@ -287,7 +287,7 @@
    "scene": "rom_dep_ticket1",
    "kind": "verb",
    "old": "To *Zurich*, in *Switzerland*. *By* *train*.",
-   "new": "*We* are *going* to *Zurich*, in *Switzerland*."
+   "new": "*We* are *going* to *Zurich* *by* *train*."
   },
   {
    "scene": "rom_dep_platform1",

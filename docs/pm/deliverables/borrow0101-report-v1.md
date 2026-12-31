@@ -3,7 +3,7 @@
 ## 結論
 - 枝だけの試作です。**main には入れていません**(Google Play の審査中。入れる時期はキングが決める)。
 - キングの台詞 69文(53場面)を書きかえました。動詞を借りて返す文が44、通じる言い方が25です。
-- キングの新しい質問に答えるために、相手の返事を4か所、場面の単語を残すために1か所(リスボンの店の smaller)直しました。
+- キングの新しい質問に答えるために、相手の返事を4か所、場面の言葉を残すために2か所(リスボンの店の smaller・ニューヨークの荷物の not coming out)直しました。
 - 画面の形・場面の数・選択肢の数は前のままです。リレー(声の中継)への実呼び出しは0回です。
 
 キングの言葉(2026-12-31):「目的は、相手が言っていることが聞けること。そして、自分が言いたいことが言えること。」「入れることで分かりにくくなるなら、やめたいです。」 2027-01-01「試作する」
@@ -12,7 +12,7 @@
 | | 前 | 後 |
 |---|---|---|
 | 相手が動詞で聞く番(1周で平均) | 122 | 122 |
-| そのうち、同じ動詞で返す番 | 29 | 51 |
+| そのうち、同じ動詞で返す番 | 29 | 52 |
 | 動詞を借りる44文の長さ(平均の語数) | 6.9 | 8.5 |
 | 言い方25文の長さ(平均の語数) | 9.5 | 10.8 |
 | キングの台詞に初めて出る語 | | enjoyed / match / starts / taller |
@@ -45,7 +45,7 @@
 | アテネ | `ath_shop1` | Of course. Leather sandals, very comfortable. Try this pair. How do they feel? | They fit well. This size is good. | They feel good. I like this size. |
 | アテネ | `ath_shop1` | Of course. Leather sandals, very comfortable. Try this pair. How do they feel? | They are a little tight. Do you have a bigger size? | They feel a little tight. Do you have a bigger size? |
 | アテネ | `ath_hotel1` | Breakfast is early, in the restaurant. Or in your room, if you like. Which do you prefer? | We'll have breakfast in the restaurant. | We prefer the restaurant, please. |
-| ローマ | `rom_dep_ticket1` | Oh, nice. A world ticket! Where are you going? | To Zurich, in Switzerland. By train. | We are going to Zurich, in Switzerland. |
+| ローマ | `rom_dep_ticket1` | Oh, nice. A world ticket! Where are you going? | To Zurich, in Switzerland. By train. | We are going to Zurich by train. |
 | ローマ | `rom_dep_platform1` | Good, you learn fast. And you? Where are you going? | Which platform is the train to Zurich? | We are going to Zurich. Which platform is it? |
 | ローマ | `rom_dep_platform1` | Good, you learn fast. And you? Where are you going? | Which platform is the train to Milan? | We are going to Milan. Which platform is it? |
 | ローマ | `rom_hotel1` | I knew it! Breakfast starts early in the morning, on the ground floor. Do you want it in the dining room, or in your room? | We will have breakfast in the dining room. | We want it in the dining room, please. |
@@ -104,12 +104,13 @@
 | `nbo_market` | For you, my friend, a special price. Only for you. Two thousand shillings. | Yes, I made it! For you, my friend, a special price. Two thousand shillings. |
 | `rvn_hotel2` | That's true. In my city, I never see so many. | No, I didn't. I only saw clouds. |
 | `fra_tram1` | Yes, it is. Check it before you get on. Not sure? Ask the driver. Have a good trip. | Only a few. Count them on the map. And check your ticket before you get on. Have a good trip. |
-| `nyc_taxi1` | Okay. AirTrain, then the subway. But with those bags? A taxi's easier. Let's get you a cab. | Sometimes. But with those bags? A taxi's easier. Let's get you a cab. |
+| `nyc_taxi1` | Okay. AirTrain, then the subway. … | Sometimes. AirTrain, then the subway. … |
+| `nyc_bag1` | Okay, not good. Let's check right now. | Not coming out? Okay, not good. Let's check right now. |
 | `lis_shop1` | Sure. Here's a small one. It fits in your bag, and it's easy to carry. | Sure. Here's a smaller one. It fits in your bag, and it's easy to carry. |
 
 ## テスト
 - 新しい恒常テスト `test_borrow0101.py`(ブラウザ不要): 表の69文がページにあること、44文に相手の動詞が入っていること、相手が答えること。
-- 中身を合わせたテスト3本: `test_char_rollout.py`(基準の表は変えず、キングが選んだ書きかえの表 `fixtures/borrow0101.json` の文だけ前の形に戻して比べる。表にない変更は今までどおり落ちる)、`test_morning1214.py`(「2日」の文を新しい文に)、`test_ahead215.py`(過去の質問2つを確認済みの表に足した)。消した確認は0です。
+- 中身を合わせたテスト3本: `test_char_rollout.py`(基準の表は変えず、キングが選んだ書きかえの表 `fixtures/borrow0101.json` の文だけ前の形に戻して比べる。表にない変更は今までどおり落ちる)、`test_morning1214.py`(「2日」の文を新しい文に)、`test_ahead215.py`(過去の質問2つを確認済みの表に足した)。消した確認は0です。発音の判定から外す名前の一覧(`names1228_data.py`)から、もう台詞に出ない Switzerland を外しました。
 
 ## 未確認
 - Android 実機。カンペの大小は前の決まりのまま(枝 stress1230 の基準は、main に入れるときに合わせる)。

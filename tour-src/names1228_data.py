@@ -20,7 +20,7 @@ GROUPS = [
   "Mia / Michelle / Monica / Natasha / Nia / Roger / Ryan / Sara / Sonia / Thomas / William / "
   "Duke / Max / Haggan / Fanihi / Santa Claus / Santa / Pooh / Eeyore / Aladdin / Goethe / Chagall / Buddha / Buddhas / Ganesha / Caesar / [Patience] and [Fortitude] / [Patience], please / Fortitude"),
  ('place', '国・町・場所・乗り場の名前',
-  "Japan / Tokyo / Haneda / Kenya / Nairobi / Qatar / Doha / Dubai / Guam / Tumon / Lapland / Rovaniemi / Helsinki / Greece / Athens / Italy / Rome / Roma / Milan / Switzerland / Zurich / Lucerne / "
+  "Japan / Tokyo / Haneda / Kenya / Nairobi / Qatar / Doha / Dubai / Guam / Tumon / Lapland / Rovaniemi / Helsinki / Greece / Athens / Italy / Rome / Roma / Milan / Zurich / Lucerne / "
   "Frankfurt / Cologne / Mainz / Brussels / London / Lisbon / Portugal / New York / Honolulu / Hawaii / Sydney / Singapore / Thailand / Bangkok / Pattaya / Canada / Istanbul / Tahiti / Asia / Auckland / "
   "Addis Ababa / Bogota / Cusco / Dallas / Houston / Lima / Madrid / Miami / San Francisco / "
   "Maasai / Villa Rosa Kempinski / Souq Waqif / Msheireb / Corniche / JW Marriott Marquis / Arctic Circle / Acropolis / Plaka / Colosseum / Termini / Alps / river [Main] / Roemer / Sachsenhausen / "

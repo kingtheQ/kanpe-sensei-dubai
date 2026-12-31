@@ -248,7 +248,7 @@ def add(D):
               "Hello. We have a world ticket with a train part. Here it is.", "こんにちは。世界一周の切符で、鉄道の区間があります。これです。"),
             T("Oh, nice. A world ticket! Where are you going?",
               "あら、いいわね。世界一周の切符！どちらまで？",
-              "We are going to Zurich, in Switzerland.", "スイスのチューリッヒへ行きます。"),
+              "We are going to Zurich by train.", "電車でチューリッヒへ行きます。"),
             OT("Right, Zurich. Let me look at your ticket... Hmm. Interesting! What do you want to know?",
                "チューリッヒね。切符を見せて…うーん。おもしろい！何が知りたいの？",
                [O('use', "Can we use this ticket for the train?", "この切符で乗れますか。", "乗れる？", "🎫",
