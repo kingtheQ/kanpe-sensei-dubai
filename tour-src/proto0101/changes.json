@@ -1,0 +1,623 @@
+[
+ {
+  "kind": "25",
+  "scene": "nbo_safari",
+  "file": "stay_data",
+  "old": "Yes! I see the giraffe. It is so tall!",
+  "new": "Yes! I see the giraffe. It is taller than the trees!",
+  "oldj": "はい！キリンが見えます。とても高い！",
+  "jp": "はい！キリンが見えます。木より背が高い！"
+ },
+ {
+  "kind": "25",
+  "scene": "nbo_market",
+  "file": "stay_data",
+  "old": "They are beautiful. How much is the giraffe?",
+  "new": "They are beautiful. Did you make this giraffe? How much is it?",
+  "oldj": "きれいですね。キリンはいくらですか。",
+  "jp": "きれいですね。このキリンはあなたが作ったのですか。いくらですか。"
+ },
+ {
+  "kind": "25",
+  "scene": "doh_bag2",
+  "file": "data",
+  "old": "Sorry, but I think it is ours. Look at the name tag.",
+  "new": "Sorry, I think it is ours. Let me check the name tag.",
+  "oldj": "すみません、私たちのだと思います。名札を見てください。",
+  "jp": "すみません、私たちのだと思います。名札を見てみます。"
+ },
+ {
+  "kind": "25",
+  "scene": "rvn_hotel2",
+  "file": "rvn_stay_data",
+  "old": "Stars are beautiful, too.",
+  "new": "Did you see the lights yesterday?",
+  "oldj": "",
+  "jp": "きのう、オーロラは見えましたか。"
+ },
+ {
+  "kind": "25",
+  "scene": "rvn_reindeer2",
+  "file": "rvn_stay_data",
+  "old": "We will wait for the lights, too.",
+  "new": "We are going to wait for the lights, too.",
+  "oldj": "",
+  "jp": "私たちもオーロラを待つつもりです。"
+ },
+ {
+  "kind": "25",
+  "scene": "ath_gate1",
+  "file": "ath_data",
+  "old": "Thank you. We will wait here.",
+  "new": "Thank you. Please call us when boarding starts.",
+  "oldj": "ありがとう。ここで待ちます。",
+  "jp": "ありがとう。搭乗が始まったら呼んでください。"
+ },
+ {
+  "kind": "25",
+  "scene": "ath_shop1",
+  "file": "ath_data",
+  "old": "Okay. We will think about it. Thank you!",
+  "new": "Okay. Let me think about it. Thank you!",
+  "oldj": "わかりました。考えてみます。ありがとう！",
+  "jp": "わかりました。考えさせてください。ありがとう！"
+ },
+ {
+  "kind": "25",
+  "scene": "ath_depimmig1",
+  "file": "ath_data",
+  "old": "Okay. Do we take off our shoes?",
+  "new": "Okay. Do we have to take off our shoes?",
+  "oldj": "はい。くつも脱ぎますか。",
+  "jp": "はい。くつを脱がないといけませんか。"
+ },
+ {
+  "kind": "25",
+  "scene": "zur_locker1",
+  "file": "zur_data",
+  "old": "A large locker, please. Our suitcases are big.",
+  "new": "Our suitcases are big, so a large locker, please.",
+  "oldj": "大きいロッカーをお願いします。スーツケースが大きいので。",
+  "jp": "スーツケースが大きいので、大きいロッカーをお願いします。"
+ },
+ {
+  "kind": "25",
+  "scene": "fra_tram1",
+  "file": "fra_data",
+  "old": "Is this ticket valid for the tram?",
+  "new": "How many stops is it to our hotel?",
+  "oldj": "この切符でトラムに乗れますか。",
+  "jp": "ホテルまで、いくつ目ですか。"
+ },
+ {
+  "kind": "25",
+  "scene": "fra_sachs_neighbor",
+  "file": "fra_vol_data",
+  "old": "I like them. It is easy to talk.",
+  "new": "I like them because it is easy to talk.",
+  "oldj": "好きです。話しやすいです。",
+  "jp": "話しやすいので好きです。"
+ },
+ {
+  "kind": "25",
+  "scene": "fra_shop1",
+  "file": "fra_data",
+  "old": "Thank you. What is this blue and gray jug?",
+  "new": "Thank you. What is this blue jug called?",
+  "oldj": "ありがとう。この青と灰色の水差しは何ですか。",
+  "jp": "ありがとう。この青い入れ物は何と呼ぶんですか。"
+ },
+ {
+  "kind": "25",
+  "scene": "lon_info1",
+  "file": "lon_data",
+  "old": "Hello. We fly to Lisbon tomorrow from Heathrow. How can we check the flight?",
+  "new": "Hello. We are going to fly to Lisbon tomorrow. How can we check the flight?",
+  "oldj": "こんにちは。明日、ヒースローからリスボンへ飛びます。便の確認はどうすればいいですか。",
+  "jp": "こんにちは。あした、リスボンへ飛ぶ予定です。便はどうやって確かめますか。"
+ },
+ {
+  "kind": "25",
+  "scene": "lis_shop1",
+  "file": "lis_data",
+  "old": "Do you have a smaller one, please?",
+  "new": "Do you have one that is easy to carry?",
+  "oldj": "もう少し小さいのはありますか。",
+  "jp": "持ち運びやすいのはありますか。"
+ },
+ {
+  "kind": "25",
+  "scene": "nyc_taxi1",
+  "file": "nyc_data",
+  "old": "Tell me about the train, please.",
+  "new": "Is the train faster than a taxi?",
+  "oldj": "電車のことを教えてください。",
+  "jp": "電車はタクシーより速いですか。"
+ },
+ {
+  "kind": "25",
+  "scene": "nyc_shop1",
+  "file": "nyc_data",
+  "old": "I think a magnet is better.",
+  "new": "I think a magnet is better because it is small.",
+  "oldj": "マグネットのほうがよさそうです。",
+  "jp": "小さいので、マグネットの方がいいと思います。"
+ },
+ {
+  "kind": "25",
+  "scene": "nyc_cafe1",
+  "file": "nyc_data",
+  "old": "Yes, it is. We want to see a Broadway show tonight.",
+  "new": "Yes, it is. We are going to see a Broadway show tonight.",
+  "oldj": "はい、初めてです。今夜、ブロードウェイのショーを見たいんです。",
+  "jp": "はい、初めてです。今夜、ブロードウェイのショーを見るつもりです。"
+ },
+ {
+  "kind": "25",
+  "scene": "hnl_cafe1",
+  "file": "hon_data",
+  "old": "We will. One rainbow now, please, and one more tomorrow. Mahalo!",
+  "new": "We will. One rainbow now, please, and one more when we come back. Mahalo!",
+  "oldj": "そうします。レインボーを今1つ、あしたもう1つください。マハロ！",
+  "jp": "そうします。レインボーを今1つ、もどって来た時にもう1つください。マハロ！"
+ },
+ {
+  "kind": "25",
+  "scene": "syd_dep_exit1",
+  "file": "syd_data",
+  "old": "Here is my boarding pass. Do I take my laptop out?",
+  "new": "Here is my boarding pass. Do I have to take my laptop out?",
+  "oldj": "搭乗券です。パソコンは出しますか。",
+  "jp": "搭乗券です。パソコンは出さないといけませんか。"
+ },
+ {
+  "kind": "25",
+  "scene": "sin_mrt1",
+  "file": "sin_data",
+  "old": "Hello. Can this train take us to the city?",
+  "new": "Hello. Is this the train going to the city?",
+  "oldj": "こんにちは。この電車で市内まで行けますか。",
+  "jp": "こんにちは。これは市内へ行く電車ですか。"
+ },
+ {
+  "kind": "25",
+  "scene": "bkk_street1",
+  "file": "bkk_data",
+  "old": "Hello. We want to see Wat Arun. Can this boat take us to the other side of the river?",
+  "new": "Hello. We want to see Wat Arun. Is this the boat going to the other side?",
+  "oldj": "こんにちは。ワット・アルンを見たいです。この船で川の向こう岸まで行けますか。",
+  "jp": "こんにちは。ワット・アルンを見たいです。これは向こう岸へ行く船ですか。"
+ },
+ {
+  "kind": "25",
+  "scene": "bkk_cafe1",
+  "file": "bkk_data",
+  "old": "Hello. Pad Thai, please. Which one is not spicy?",
+  "new": "Hello. Pad Thai, please. Do you have one that is not spicy?",
+  "oldj": "こんにちは。パッタイをお願いします。辛くないものはどれですか。",
+  "jp": "こんにちは。パッタイをお願いします。辛くないのはありますか。"
+ },
+ {
+  "kind": "25",
+  "scene": "bkk_cafe1",
+  "file": "bkk_data",
+  "old": "Thank you. Mild is good for us. We do not eat very spicy food.",
+  "new": "Thank you. We do not eat very spicy food, so mild is good for us.",
+  "oldj": "ありがとう。辛さひかえめがありがたいです。とても辛いものは食べないので。",
+  "jp": "ありがとう。とても辛いものは食べないので、ひかえめがありがたいです。"
+ },
+ {
+  "kind": "25",
+  "scene": "bkk_arr_bus",
+  "file": "bkk_pty_data",
+  "old": "Near the front, please. We want to see the road.",
+  "new": "Near the front, please, because we want to see the road.",
+  "oldj": "前のほうでお願いします。道を見たいので。",
+  "jp": "道を見たいので、前の方でお願いします。"
+ },
+ {
+  "kind": "25",
+  "scene": "bkk_hotel1",
+  "file": "bkk_data",
+  "old": "Thank you. Tomorrow we want to go into Bangkok. We will call a car with an app.",
+  "new": "Thank you. Tomorrow we are going to visit Bangkok. We will call a car with an app.",
+  "oldj": "ありがとう。明日はバンコクの街へ行きたいんです。アプリで車を呼びます。",
+  "jp": "ありがとう。あしたはバンコクへ行くつもりです。アプリで車を呼びます。"
+ },
+ {
+  "kind": "借",
+  "scene": "nyc_immig1",
+  "file": "nyc_data",
+  "old": "Two weeks.",
+  "new": "We will stay for two weeks.",
+  "oldj": "2週間です。",
+  "jp": "2週間、滞在します。"
+ },
+ {
+  "kind": "借",
+  "scene": "nbo_immig2",
+  "file": "data",
+  "old": "For two days.",
+  "new": "I will stay for two days.",
+  "oldj": "2日間です。",
+  "jp": "2日間、滞在します。"
+ },
+ {
+  "kind": "借",
+  "scene": "nbo_immig2",
+  "file": "data",
+  "old": "At the Villa Rosa Kempinski.",
+  "new": "I will stay at the Villa Rosa Kempinski.",
+  "oldj": "ヴィラ・ローザ・ケンピンスキーです。",
+  "jp": "ヴィラ・ローザ・ケンピンスキーに泊まります。"
+ },
+ {
+  "kind": "借",
+  "scene": "nbo_lounge2",
+  "file": "data",
+  "old": "Yes. We saw the giraffes.",
+  "new": "Yes, we enjoyed it. We saw the giraffes.",
+  "oldj": "はい。キリンを見ました。",
+  "jp": "はい、楽しみました。キリンを見ました。"
+ },
+ {
+  "kind": "借",
+  "scene": "nbo_lounge2",
+  "file": "data",
+  "old": "Yes! They were very gentle.",
+  "new": "Yes! We saw them up close.",
+  "oldj": "はい！とてもおだやかでした。",
+  "jp": "はい！すぐ近くで見ました。"
+ },
+ {
+  "kind": "借",
+  "scene": "nbo_java2",
+  "file": "data",
+  "old": "It's great. The people are very kind.",
+  "new": "I like it very much. The people are very kind.",
+  "oldj": "すばらしいです。人々がとても親切で。",
+  "jp": "とても好きです。人々がとても親切で。"
+ },
+ {
+  "kind": "借",
+  "scene": "nbo_duty1",
+  "file": "data",
+  "old": "Yes. I want Kenyan coffee for my family.",
+  "new": "Yes. I am looking for Kenyan coffee for my family.",
+  "oldj": "はい。家族にケニアのコーヒーをおみやげにしたいです。",
+  "jp": "はい。家族へのケニアのコーヒーを探しています。"
+ },
+ {
+  "kind": "借",
+  "scene": "doh_immig2",
+  "file": "data",
+  "old": "At a hotel near Souq Waqif.",
+  "new": "We will stay at a hotel near Souq Waqif.",
+  "oldj": "スーク・ワキーフの近くのホテルです。",
+  "jp": "スーク・ワキーフの近くのホテルに泊まります。"
+ },
+ {
+  "kind": "借",
+  "scene": "doh_dep_lounge",
+  "file": "doha_data",
+  "old": "Yes. I cannot find the door.",
+  "new": "Yes. I am looking for the door.",
+  "oldj": "はい。入口が見つかりません。",
+  "jp": "はい。入口を探しています。"
+ },
+ {
+  "kind": "借",
+  "scene": "doh_dep_bear",
+  "file": "doha_data",
+  "old": "Yes. Ready? One, two, three!",
+  "new": "Yes, I can see all of you. One, two, three!",
+  "oldj": "はい。いいですか。1、2、3！",
+  "jp": "はい、みんな見えます。1、2、3！"
+ },
+ {
+  "kind": "借",
+  "scene": "nbo_safari",
+  "file": "stay_data",
+  "old": "Yes! A city and wild animals. It is amazing.",
+  "new": "Yes! I can see the city. It is amazing.",
+  "oldj": "はい！街と野生の動物。すごいですね。",
+  "jp": "はい！街が見えます。すごいですね。"
+ },
+ {
+  "kind": "借",
+  "scene": "rvn_immig2",
+  "file": "rvn_data",
+  "old": "We have a hotel. Here is the booking.",
+  "new": "We will sleep at our hotel. Here is the booking.",
+  "oldj": "",
+  "jp": "ホテルで寝ます。これが予約です。"
+ },
+ {
+  "kind": "借",
+  "scene": "rvn_bus1",
+  "file": "rvn_data",
+  "old": "Yes. We want to go to Santa Claus Village. Which bus is it?",
+  "new": "Yes, we are waiting, too. Which bus goes to Santa Claus Village?",
+  "oldj": "",
+  "jp": "はい、私たちも待っています。サンタクロース村へ行くのはどのバスですか。"
+ },
+ {
+  "kind": "借",
+  "scene": "rvn_village1",
+  "file": "rvn_stay_data",
+  "old": "Yes. The tall building with the tower. What is it?",
+  "new": "Yes, I see it. What is it?",
+  "oldj": "",
+  "jp": "はい、見えます。あれは何ですか。"
+ },
+ {
+  "kind": "借",
+  "scene": "rvn_reindeer2",
+  "file": "rvn_stay_data",
+  "old": "At our hotel, too. We will go there tonight.",
+  "new": "We are staying at a hotel, too.",
+  "oldj": "",
+  "jp": "私たちもホテルに泊まっています。"
+ },
+ {
+  "kind": "借",
+  "scene": "rvn_hotel1",
+  "file": "rvn_stay_data",
+  "old": "Good evening. Yes. We met Santa Claus!",
+  "new": "Good evening. Yes, we had a good day. We met Santa Claus!",
+  "oldj": "",
+  "jp": "こんばんは。はい、いい日でした。サンタクロースに会いました！"
+ },
+ {
+  "kind": "借",
+  "scene": "rvn_hotel1",
+  "file": "rvn_stay_data",
+  "old": "Is the sky clear tonight?",
+  "new": "Yes, we want to see them. Is the sky clear tonight?",
+  "oldj": "",
+  "jp": "はい、見たいです。今夜、空は晴れていますか。"
+ },
+ {
+  "kind": "借",
+  "scene": "rvn_gate2",
+  "file": "rvn_stay_data",
+  "old": "Yes. We waited, and they came.",
+  "new": "Yes, we saw them. We waited, and they came.",
+  "oldj": "",
+  "jp": "はい、見ました。待っていたら、出てきました。"
+ },
+ {
+  "kind": "借",
+  "scene": "ath_cafe3",
+  "file": "ath_vol_data",
+  "old": "Only a few days. What should we see?",
+  "new": "We are staying only a few days. What should we see?",
+  "oldj": "数日だけです。何を見たらいいですか。",
+  "jp": "数日だけ滞在します。何を見たらいいですか。"
+ },
+ {
+  "kind": "借",
+  "scene": "ath_shop1",
+  "file": "ath_data",
+  "old": "They fit well. This size is good.",
+  "new": "They feel good. I like this size.",
+  "oldj": "ぴったりです。このサイズでいいです。",
+  "jp": "はき心地がいいです。このサイズがいいです。"
+ },
+ {
+  "kind": "借",
+  "scene": "ath_shop1",
+  "file": "ath_data",
+  "old": "They are a little tight. Do you have a bigger size?",
+  "new": "They feel a little tight. Do you have a bigger size?",
+  "oldj": "少しきついです。大きいサイズはありますか。",
+  "jp": "少しきつく感じます。大きいサイズはありますか。"
+ },
+ {
+  "kind": "借",
+  "scene": "ath_hotel1",
+  "file": "ath_data",
+  "old": "We'll have breakfast in the restaurant.",
+  "new": "We prefer the restaurant, please.",
+  "oldj": "朝食はレストランでいただきます。",
+  "jp": "レストランのほうがいいです。お願いします。"
+ },
+ {
+  "kind": "借",
+  "scene": "rom_dep_ticket1",
+  "file": "rom_data",
+  "old": "To Zurich, in Switzerland. By train.",
+  "new": "We are going to Zurich by train.",
+  "oldj": "スイスのチューリッヒまで。電車で行きます。",
+  "jp": "電車でチューリッヒへ行きます。"
+ },
+ {
+  "kind": "借",
+  "scene": "rom_dep_platform1",
+  "file": "rom_data",
+  "old": "Which platform is the train to Zurich?",
+  "new": "We are going to Zurich. Which platform is it?",
+  "oldj": "チューリッヒ行きは何番ホームですか。",
+  "jp": "チューリッヒへ行きます。何番ホームですか。"
+ },
+ {
+  "kind": "借",
+  "scene": "rom_dep_platform1",
+  "file": "rom_data",
+  "old": "Which platform is the train to Milan?",
+  "new": "We are going to Milan. Which platform is it?",
+  "oldj": "ミラノ行きは何番ホームですか。",
+  "jp": "ミラノへ行きます。何番ホームですか。"
+ },
+ {
+  "kind": "借",
+  "scene": "rom_hotel1",
+  "file": "rom_data",
+  "old": "We will have breakfast in the dining room.",
+  "new": "We want it in the dining room, please.",
+  "oldj": "朝食は食堂でいただきます。",
+  "jp": "食堂で食べたいです。お願いします。"
+ },
+ {
+  "kind": "借",
+  "scene": "zur_arr1",
+  "file": "zur_data",
+  "old": "The tram stop first, please.",
+  "new": "We need the tram stop first.",
+  "oldj": "まずトラム乗り場をお願いします。",
+  "jp": "まずトラム乗り場に行く必要があります。"
+ },
+ {
+  "kind": "借",
+  "scene": "zur_arr1",
+  "file": "zur_data",
+  "old": "The ticket machine first, please.",
+  "new": "We need the ticket machine first.",
+  "oldj": "まず券売機をお願いします。",
+  "jp": "まず券売機が必要です。"
+ },
+ {
+  "kind": "借",
+  "scene": "zur_locker1",
+  "file": "zur_data",
+  "old": "A medium locker, please. We have only one bag.",
+  "new": "We need a medium locker. We have only one bag.",
+  "oldj": "中くらいのをお願いします。荷物はひとつだけです。",
+  "jp": "中くらいのロッカーが必要です。荷物はひとつだけです。"
+ },
+ {
+  "kind": "借",
+  "scene": "zur_bahnhofstrasse",
+  "file": "zur_vol_data",
+  "old": "Yes. A small watch for my father.",
+  "new": "Yes. I am looking for a small watch for my father.",
+  "oldj": "はい。父に小さい時計を。",
+  "jp": "はい。父に小さい時計を探しています。"
+ },
+ {
+  "kind": "借",
+  "scene": "fra_info1",
+  "file": "fra_data",
+  "old": "A printed paper, please.",
+  "new": "We want the printed times, please.",
+  "oldj": "紙でお願いします。",
+  "jp": "紙の時刻表がほしいです。お願いします。"
+ },
+ {
+  "kind": "借",
+  "scene": "fra_shop1",
+  "file": "fra_data",
+  "old": "Do you have a smaller one, please?",
+  "new": "I prefer the smaller one, please.",
+  "oldj": "もう少し小さいのはありますか。",
+  "jp": "小さいほうがいいです。お願いします。"
+ },
+ {
+  "kind": "借",
+  "scene": "fra_tram_ticket",
+  "file": "fra_vol_data",
+  "old": "Only once. A single ticket, please.",
+  "new": "We will ride only once. A single ticket, please.",
+  "oldj": "1回だけです。1回券にします。",
+  "jp": "1回だけ乗ります。1回券をお願いします。"
+ },
+ {
+  "kind": "借",
+  "scene": "fra_tram_ticket",
+  "file": "fra_vol_data",
+  "old": "Many times. The day ticket, please.",
+  "new": "We will ride many times. The day ticket, please.",
+  "oldj": "何回も乗ります。1日券にします。",
+  "jp": "何回も乗ります。1日券をお願いします。"
+ },
+ {
+  "kind": "借",
+  "scene": "fra_kleinmarkt_1",
+  "file": "fra_vol_data",
+  "old": "Good morning. We want some fruit for today.",
+  "new": "Good morning. We need some fruit for today.",
+  "oldj": "おはようございます。今日食べる果物がほしいです。",
+  "jp": "おはようございます。今日食べる果物が必要です。"
+ },
+ {
+  "kind": "借",
+  "scene": "lon_cafe1",
+  "file": "lon_data",
+  "old": "We want to stand at the front.",
+  "new": "We want to watch from the front.",
+  "oldj": "前のほうで見たいです。",
+  "jp": "前のほうから見たいです。"
+ },
+ {
+  "kind": "借",
+  "scene": "lis_bag1",
+  "file": "lis_data",
+  "old": "No, the name is different. This is not our suitcase.",
+  "new": "No, it does not match. This is not our suitcase.",
+  "oldj": "いいえ、名前がちがいます。これはうちのスーツケースではありません。",
+  "jp": "いいえ、合っていません。これはうちのスーツケースではありません。"
+ },
+ {
+  "kind": "借",
+  "scene": "lis_hotel1",
+  "file": "lis_data",
+  "old": "We will have it in the restaurant.",
+  "new": "We would like it in the restaurant, please.",
+  "oldj": "レストランでいただきます。",
+  "jp": "レストランでいただきたいです。お願いします。"
+ },
+ {
+  "kind": "借",
+  "scene": "nyc_bag1",
+  "file": "nyc_data",
+  "old": "Our bags are not coming out.",
+  "new": "No, we did not get our bags.",
+  "oldj": "荷物が出てきません。",
+  "jp": "いいえ、荷物を受け取れていません。"
+ },
+ {
+  "kind": "借",
+  "scene": "hnl_trolley1",
+  "file": "hon_data",
+  "old": "A shuttle van is better for us.",
+  "new": "I think a shuttle van is better for us.",
+  "oldj": "シャトルバンのほうがいいです。",
+  "jp": "シャトルバンのほうがいいと思います。"
+ },
+ {
+  "kind": "借",
+  "scene": "hnl_cafe1",
+  "file": "hon_data",
+  "old": "Tomorrow, early in the morning.",
+  "new": "We want to go early tomorrow morning.",
+  "oldj": "あしたの、朝早くに。",
+  "jp": "あしたの朝早くに行きたいです。"
+ },
+ {
+  "kind": "借",
+  "scene": "hnl_cafe1",
+  "file": "hon_data",
+  "old": "Today, if there is still a place.",
+  "new": "We want to go today, if there is still a place.",
+  "oldj": "きょう、まだ空きがあれば。",
+  "jp": "きょう行きたいです。まだ空きがあれば。"
+ },
+ {
+  "kind": "借",
+  "scene": "syd_immig2",
+  "file": "syd_data",
+  "old": "Only a few days. Then we fly to Singapore.",
+  "new": "We will stay only a few days. Then we fly to Singapore.",
+  "oldj": "ほんの数日です。そのあとシンガポールへ飛びます。",
+  "jp": "ほんの数日、滞在します。そのあとシンガポールへ飛びます。"
+ },
+ {
+  "kind": "借",
+  "scene": "bkk_arr_bus",
+  "file": "bkk_pty_data",
+  "old": "To Pattaya, please. Two tickets for the bus.",
+  "new": "We are going to Pattaya. Two bus tickets, please.",
+  "oldj": "パタヤまでお願いします。バスの切符を二枚。",
+  "jp": "パタヤへ行きます。バスの切符を二枚お願いします。"
+ }
+]

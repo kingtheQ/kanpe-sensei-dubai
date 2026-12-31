@@ -1,0 +1,23 @@
+<script>/* 試作の入れ物: ページの行き来は入れ物(index.html)に渡す。中の場面は本編と同じもの */
+var __OWP=parent.OWP;window.__CLK210=__OWP.clk();
+var PLOC=(function(){var B='https://x.invalid',u=new URL(B+__OWP.at());var o={reload:function(){__OWP.go(u.pathname+u.search+u.hash)},replace:function(x){o.href=x},assign:function(x){o.href=x},toString:function(){return u.href},protocol:'http:',host:'x',hostname:'x',origin:B};
+['search','hash','pathname'].forEach(function(k){Object.defineProperty(o,k,{get:function(){return u[k]},set:function(v){u[k]=v}})});
+Object.defineProperty(o,'href',{get:function(){return u.href},set:function(x){var n=new URL(String(x),u);__OWP.go(n.pathname+n.search+n.hash)}});
+try{history.replaceState=history.pushState=function(a,b,x){try{if(x!=null)u=new URL(String(x),u)}catch(e){}}}catch(e){}
+return o})();
+if(__OWP.mem)try{Object.defineProperty(window,'localStorage',{value:__OWP.mem,configurable:true})}catch(e){}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a&&!/^https?:/.test(a.getAttribute('href'))){e.preventDefault();PLOC.href=a.getAttribute('href')}},true);
+(function(){var F=window.fetch;window.fetch=function(u,o){var m=/assets\/((?:amb|mapmusic|snd)\/[\w.-]+)/.exec(String(u&&u.url||u));return m&&__OWP.snd?__OWP.snd(m[1]).then(function(b){return b?new Response(b):new Response('',{status:404})}):F.apply(window,arguments)}})();
+(function(){var RX=/(?:\.\/)?tour\/assets\/art\/([^?#"')\s]+)/,NI=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src'),SA=Element.prototype.setAttribute,NS=Element.prototype.setAttributeNS;
+/* 絵は、まとめたファイルから出す。まだ読みこんでいない町の絵は、届いたときに入れる */
+function img(v,put){var m=RX.exec(v),r=m&&__OWP.img(decodeURIComponent(m[1]));if(!r)return false;if(typeof r==='string')put(r);else r.then(function(u){put(u||v)});return true}
+function css(v,put){v=String(v);if(!RX.test(v))return false;var a=v.split(/(?=(?:\.\/)?tour\/assets\/art\/)/),w=[];a.forEach(function(x,i){var m=RX.exec(x);if(m&&m.index===0){var r=__OWP.img(decodeURIComponent(m[1]));w.push(Promise.resolve(r));if(typeof r==='string')a[i]=r+x.slice(m[0].length);else{a[i]=null;(function(i,rest,raw){w[w.length-1]=r?r.then(function(u){a[i]=(u||raw)+rest}):(a[i]=x,0)})(i,x.slice(m[0].length),m[0])}}});
+ if(a.indexOf(null)<0)put(a.join(''));else Promise.all(w).then(function(){put(a.join(''))});return true}
+Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get:function(){return this.__s||NI.get.call(this)},set:function(v){var e=this;v=String(v);e.__s=v;if(!img(v,function(u){if(e.__s===v)NI.set.call(e,u)})){e.__s='';NI.set.call(e,v)}}});
+Element.prototype.setAttribute=function(k,v){var e=this;if(/^(src|href|xlink:href)$/.test(k)&&RX.test(v)){if(e.tagName==='IMG'){e.src=v;return}if(img(String(v),function(u){SA.call(e,k,u)}))return}if(k==='style'&&css(v,function(u){SA.call(e,k,u)}))return;return SA.call(e,k,v)};
+Element.prototype.setAttributeNS=function(n,k,v){var e=this;if(/href$/.test(k)&&RX.test(v)&&img(String(v),function(u){NS.call(e,n,k,u)}))return;return NS.call(e,n,k,v)};
+['backgroundImage','background','cssText','maskImage','webkitMaskImage','borderImage','borderImageSource'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,k);if(d&&d.set)Object.defineProperty(CSSStyleDeclaration.prototype,k,{configurable:true,get:d.get,set:function(v){var t=this;if(!css(v,function(u){d.set.call(t,u)}))d.set.call(t,v)}})});
+var SP=CSSStyleDeclaration.prototype.setProperty;CSSStyleDeclaration.prototype.setProperty=function(k,v,p){var t=this;if(!css(v,function(u){SP.call(t,k,u,p||'')}))SP.call(t,k,v,p||'')};
+function fix(e){if(e.nodeType!==1)return;if(e.tagName==='IMG'){var a=e.getAttribute('src');if(a&&RX.test(a)&&!e.__s)e.src=a}var s=e.getAttribute('style');if(s&&RX.test(s))css(s,function(u){SA.call(e,'style',u)});var h=e.getAttribute('href');if(h&&RX.test(h))img(h,function(u){SA.call(e,'href',u)})}
+new MutationObserver(function(L){L.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1){fix(n);[].forEach.call(n.querySelectorAll('img,[style],image'),fix)}})})}).observe(document,{childList:true,subtree:true})})();
+</script>
