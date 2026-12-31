@@ -58,6 +58,8 @@ CLAIM = re.compile(r"\b(we|i)\s+(met|saw|visited|ate|walked|went|rode|tried|clim
                    r"|\b(it|they) (was|were) (so |very )?(good|delicious|sweet|great|soft)\b|\bwe have (stayed|been)\b|\bfriend told us\b", re.I)
 # 確認済みの表: 場面 → (種類, 理由)。gate は(組, 前に終える組)、morn は組、seq は場所の最初の場面、ok は理由の文
 REVIEWED = {
+    'nbo_market': ('ok', '「このキリンはあなたが作ったの？」は店の人への質問で、プレイヤーが前にしたことの話ではない'),   # 2027-01-01 borrow0101
+    'rvn_hotel2': ('ok', '「きのうオーロラは見えた？」は先に待っていた旅行者への質問で、プレイヤーが見たという話ではない'),   # 2027-01-01 borrow0101
     'nbo_art2': ('gate', 'nbo_air', ['nbo_market', 'nbo_safari'], 'art1'),   # 「サファリで見た」と言う。2回目の場面なので art1 が先(seq)
     'doh_city_h3': ('morn', 'doh_hotel_am'),                                   # 「Did you sleep well?」夜をこえてから
     'rvn_hotel1': ('gate', 'rvn_night', ['rvn_stay'], None),                    # 「We met Santa Claus!」村・郵便局・サンタ・トナカイのあと

@@ -2,6 +2,12 @@
 
 別のAI・別のチャットがこのリポジトリを読んで続きを作るための記録です。**先に `CLAUDE.md` と `docs/rules.md` を読んでください。決定の正本は `docs/pm/DECISIONS.md`（資料と食い違うときはこちらを優先し、PMに確認）。**
 
+## 今回（2027/1/1・相手の質問の動詞を借りて返す形の試作。枝 borrow0101 だけ・main 未入り）
+- 報告書：`docs/pm/deliverables/borrow0101-report-v1.md`（69文の前と後）。表は `tour-src/tests/fixtures/borrow0101.json`。
+- 恒常テスト：`test_borrow0101.py`（ブラウザ不要）。main に入れる時期はキングが決める（Google Play の審査中）。
+- 未確認：Android 実機。
+- 参考にしたURL：なし。
+
 ## 今回（12/28・券を選ぶ画面に、遊べる町の数）
 - 報告書：`docs/pm/deliverables/tkcities1228-report-v1.md`。文は `tour-src/pick221_data.py` の `TOWN1228`、数は `window.js` の `pickTowns`（`LEGS` の中の場面のある町を数える）。
 - 恒常テスト：`test_tkcities1228.py`（ブラウザ不要）・`test_tkcities1228_ui.py`（390・360・320px）。未確認：Android 実機。

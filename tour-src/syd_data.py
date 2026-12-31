@@ -83,7 +83,7 @@ def add(D):
                cards=1, fork={'tw': ['visit']}),
             T("And how long will you stay? Roughly is fine.",
               "滞在はどのくらい？だいたいでいいですよ。",
-              "Only a few days. Then we fly to Singapore.", "ほんの数日です。そのあとシンガポールへ飛びます。"),
+              "We will stay only a few days. Then we fly to Singapore.", "ほんの数日、滞在します。そのあとシンガポールへ飛びます。"),
             T("All set. Keep your passport handy. The exit's this way. Enjoy your stay.",
               "これで終わり。パスポートは手元にね。出口はこちら。滞在を楽しんでください。",
               "Thank you very much.", "どうもありがとうございます。"),
@@ -261,7 +261,7 @@ def add(D):
         pairs=[
             T("Hello. Security check. Boarding pass, please.",
               "こんにちは。保安検査です。搭乗券をお願いします。",
-              "Here is my boarding pass. Do I take my laptop out?", "搭乗券です。パソコンは出しますか。"),
+              "Here is my boarding pass. Do I have to take my laptop out?", "搭乗券です。パソコンは出さないといけませんか。"),
             T("Thanks. Depends on the lane, so look at the sign above it. Some lanes need the laptop out. Bag in the tray, please.",
               "どうも。レーンによるので、上の表示を見て。パソコンを出すレーンもあります。かばんはトレイへ。",
               "Okay, I will check the sign. We have some small bottles, too.", "わかりました、表示を見ます。小さなボトルもいくつかあります。"),

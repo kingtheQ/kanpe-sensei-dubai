@@ -394,7 +394,7 @@ def add(D):
       rep=("Back? Okay.", "下がる？はい。"))],
    cards=1, fork={'tw': ['closer']}),
         ("Like this? Can you see all of us?", "こうですか。全員入っていますか。",
-         "*Yes*. *Ready*? *One*, *two*, *three*!", "はい。いいですか。1、2、3！"),
+         "*Yes*, *I* *can* *see* *all* of *you*. *One*, *two*, *three*!", "はい、みんな見えます。1、2、3！"),
         ("Let me see... Oh, perfect! The bear looks happy too.", "見せて…わあ、ばっちり！クマもうれしそう。",
          "*I'm* *glad*. *Where* *are* *you* *going*?", "よかった。どちらへ行くんですか。"),
         ("We are going home. Finally. And you?", "家に帰るところです。やっと。あなたは？",
@@ -437,7 +437,7 @@ def add(D):
 
     d('doh_dep_lounge', 'ラウンジの前の旅行者', 'dlng', 'lounge_guest', 'ラウンジの前。オレンジの上着の人が、こちらを見て手をふった。', [
         ("Hello. You look a little lost. Are you looking for the lounge?", "こんにちは。少し迷っているようですね。ラウンジをさがしていますか。",
-         "*Yes*. *I* *cannot* *find* *the* *door*.", "はい。入口が見つかりません。"),
+         "*Yes*. *I* am *looking* for the *door*.", "はい。入口を探しています。"),
         ("Many people cannot find the door here. Me too, the first time. This is not the door. Follow me.", "ここでは入口を見つけられない人が多いんです。私も最初はそう。ここは入口じゃありません。ついてきて。",
          "*Thank* *you*. *Is* *it* *far*?", "ありがとう。遠いですか。"),
         ("No, it is close. Where are you flying next?", "いいえ、近いです。次はどこへ飛びますか。",

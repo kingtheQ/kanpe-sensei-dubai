@@ -64,7 +64,7 @@ def add(D):
           cards=1, fork={'tw': ['share']}),
        T("And how long are you staying in Athens?",
          "それで、アテネにはどのくらいいるの？",
-         "Only a few days. What should we see?", "数日だけです。何を見たらいいですか。"),
+         "We are staying only a few days. What should we see?", "数日だけ滞在します。何を見たらいいですか。"),
        T("The Acropolis, of course! And walk in the old streets. Get lost a little. Enjoy.",
          "もちろんアクロポリス！それから古い道を歩いて。ちょっと迷うの。楽しんでね。",
          "Thank you. Enjoy your dinner!", "ありがとう。夕食を楽しんで！")],

@@ -127,7 +127,7 @@ def add(D):
         pairs=[
             T("Hello. Where to?",
               "こんにちは。どちらまで？",
-              "Hello. Can this train take us to the city?", "こんにちは。この電車で市内まで行けますか。"),
+              "Hello. Is this the train going to the city?", "こんにちは。これは市内へ行く電車ですか。"),
             T("Sure. The MRT goes to the city. You may need to change trains, so check the line map. It's right there.",
               "はい。MRTは市内へ行きます。乗りかえることもあるので、路線図を見てください。すぐそこです。",
               "How do we pay? Do we need a ticket?", "どうやって払いますか。切符は必要ですか。"),

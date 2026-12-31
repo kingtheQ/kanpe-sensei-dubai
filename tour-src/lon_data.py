@@ -98,7 +98,7 @@ def add(D):
         pairs=[
             T("Information desk. How can I help?",
               "案内所です。どうされましたか。",
-              "Hello. We fly to Lisbon tomorrow from Heathrow. How can we check the flight?", "こんにちは。明日、ヒースローからリスボンへ飛びます。便の確認はどうすればいいですか。"),
+              "Hello. We are going to fly to Lisbon tomorrow. How can we check the flight?", "こんにちは。あした、リスボンへ飛ぶ予定です。便はどうやって確かめますか。"),
             T("Okay. Your airline's app or website, and the Heathrow flight board online. Check again in the morning, too. Which airline?",
               "はい。航空会社のアプリかサイト、それとヒースローのネットの案内板。朝にもう一度見て。航空会社は？",
               "TAP Air Portugal. Which terminal is that?", "TAPポルトガル航空です。どのターミナルですか。"),
@@ -159,7 +159,7 @@ def add(D):
               "That sounds fun. Do we need a ticket to watch?", "楽しそう。見るのに券は要りますか。"),
             OT("No ticket. It's free to watch. But at the end, the hat comes round. So, where are you watching from?",
                "券は要らない。見るのはタダ。でも最後に帽子が回ってくるの。で、どこから見る？",
-               [O('front', "We want to stand at the front.", "前のほうで見たいです。", "前で", "🙋",
+               [O('front', "We want to watch from the front.", "前のほうから見たいです。", "前で", "🙋",
                   ("Ooh, brave. Go now, then. And careful: at the front, they might pick you to help.", "おっ、勇気あるね。じゃあ今すぐ行って。それと気をつけて。前にいると、手伝いに選ばれるかも。")),
                 O('back', "We will watch from the back.", "うしろから見ます。", "うしろで", "👀",
                   ("Okay, sensible. You can see well from the steps over there.", "うん、かしこい。あそこの段からよく見えるよ。"))],

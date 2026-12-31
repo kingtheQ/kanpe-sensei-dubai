@@ -1,0 +1,419 @@
+{
+ "note": "2027-01-01 の試作(枝 borrow0101)で書きかえた、キングの台詞の全部。old=前 new=後。kind: say=相手に通じる言い方へ / verb=相手の質問の動詞を借りて返す。test_char_rollout.py はこの表にある台詞だけを前の形に戻して基準と比べ、test_borrow0101.py は表と画面の台詞が同じかを見る",
+ "lines": [
+  {
+   "scene": "nbo_safari",
+   "kind": "say",
+   "old": "*Yes*! *I* *see* the *giraffe*. It is so *tall*!",
+   "new": "*Yes*! *I* *see* the *giraffe*. It is *taller* *than* the *trees*!"
+  },
+  {
+   "scene": "nbo_market",
+   "kind": "say",
+   "old": "*They* are *beautiful*. *How* *much* is the *giraffe*?",
+   "new": "*They* are *beautiful*. *Did* *you* *make* this *giraffe*? *How* *much* is it?"
+  },
+  {
+   "scene": "doh_bag2",
+   "kind": "say",
+   "old": "*Sorry*, *but* *I* *think* it is *ours*. *Look* at the *name* *tag*.",
+   "new": "*Sorry*, *I* *think* it is *ours*. *Let* *me* *check* the *name* *tag*."
+  },
+  {
+   "scene": "rvn_hotel2",
+   "kind": "say",
+   "old": "*Stars* are *beautiful*, *too*.",
+   "new": "*Did* *you* *see* the *lights* *yesterday*?"
+  },
+  {
+   "scene": "rvn_reindeer2",
+   "kind": "say",
+   "old": "*We* *will* *wait* for the *lights*, *too*.",
+   "new": "*We* are *going* to *wait* for the *lights*, *too*."
+  },
+  {
+   "scene": "ath_gate1",
+   "kind": "say",
+   "old": "*Thank* *you*. *We* *will* *wait* *here*.",
+   "new": "*Thank* *you*. *Please* *call* *us* *when* *boarding* *starts*."
+  },
+  {
+   "scene": "ath_shop1",
+   "kind": "say",
+   "old": "*Okay*. *We* *will* *think* *about* it. *Thank* *you*!",
+   "new": "*Okay*. *Let* *me* *think* *about* it. *Thank* *you*!"
+  },
+  {
+   "scene": "ath_depimmig1",
+   "kind": "say",
+   "old": "*Okay*. *Do* *we* *take* *off* our *shoes*?",
+   "new": "*Okay*. *Do* *we* *have* to *take* *off* our *shoes*?"
+  },
+  {
+   "scene": "zur_locker1",
+   "kind": "say",
+   "old": "A *large* *locker*, *please*. Our *suitcases* are *big*.",
+   "new": "Our *suitcases* are *big*, so a *large* *locker*, *please*."
+  },
+  {
+   "scene": "fra_tram1",
+   "kind": "say",
+   "old": "Is this *ticket* *valid* for the *tram*?",
+   "new": "*How* *many* *stops* is it to our *hotel*?"
+  },
+  {
+   "scene": "fra_sachs_neighbor",
+   "kind": "say",
+   "old": "*I* *like* *them*. It is *easy* to *talk*.",
+   "new": "*I* *like* *them* *because* it is *easy* to *talk*."
+  },
+  {
+   "scene": "fra_shop1",
+   "kind": "say",
+   "old": "*Thank* *you*. *What* is this *blue* and *gray* *jug*?",
+   "new": "*Thank* *you*. *What* is this *blue* *jug* *called*?"
+  },
+  {
+   "scene": "lon_info1",
+   "kind": "say",
+   "old": "*Hello*. *We* *fly* to *Lisbon* *tomorrow* from *Heathrow*. *How* *can* *we* *check* the *flight*?",
+   "new": "*Hello*. *We* are *going* to *fly* to *Lisbon* *tomorrow*. *How* *can* *we* *check* the *flight*?"
+  },
+  {
+   "scene": "lis_shop1",
+   "kind": "say",
+   "old": "*Do* *you* *have* a *smaller* *one*, *please*?",
+   "new": "*Do* *you* *have* *one* that is *easy* to *carry*?"
+  },
+  {
+   "scene": "nyc_taxi1",
+   "kind": "say",
+   "old": "*Tell* *me* *about* the *train*, *please*.",
+   "new": "Is the *train* *faster* *than* a *taxi*?"
+  },
+  {
+   "scene": "nyc_shop1",
+   "kind": "say",
+   "old": "*I* *think* a *magnet* is *better*.",
+   "new": "*I* *think* a *magnet* is *better* *because* it is *small*."
+  },
+  {
+   "scene": "nyc_cafe1",
+   "kind": "say",
+   "old": "*Yes*, it is. *We* *want* to *see* a *Broadway* *show* *tonight*.",
+   "new": "*Yes*, it is. *We* are *going* to *see* a *Broadway* *show* *tonight*."
+  },
+  {
+   "scene": "hnl_cafe1",
+   "kind": "say",
+   "old": "*We* *will*. *One* *rainbow* *now*, *please*, and *one* *more* *tomorrow*. *Mahalo*!",
+   "new": "*We* *will*. *One* *rainbow* *now*, *please*, and *one* *more* *when* *we* *come* *back*. *Mahalo*!"
+  },
+  {
+   "scene": "syd_dep_exit1",
+   "kind": "say",
+   "old": "*Here* is my *boarding* *pass*. *Do* *I* *take* my *laptop* *out*?",
+   "new": "*Here* is my *boarding* *pass*. *Do* *I* *have* to *take* my *laptop* *out*?"
+  },
+  {
+   "scene": "sin_mrt1",
+   "kind": "say",
+   "old": "*Hello*. *Can* this *train* *take* *us* to the *city*?",
+   "new": "*Hello*. Is this the *train* *going* to the *city*?"
+  },
+  {
+   "scene": "bkk_street1",
+   "kind": "say",
+   "old": "*Hello*. *We* *want* to *see* *Wat* *Arun*. *Can* this *boat* *take* *us* to the *other* *side* of the *river*?",
+   "new": "*Hello*. *We* *want* to *see* *Wat* *Arun*. Is this the *boat* *going* to the *other* *side*?"
+  },
+  {
+   "scene": "bkk_cafe1",
+   "kind": "say",
+   "old": "*Hello*. *Pad* *Thai*, *please*. *Which* *one* is *not* *spicy*?",
+   "new": "*Hello*. *Pad* *Thai*, *please*. *Do* *you* *have* *one* that is *not* *spicy*?"
+  },
+  {
+   "scene": "bkk_cafe1",
+   "kind": "say",
+   "old": "*Thank* *you*. *Mild* is *good* for *us*. *We* *do* *not* *eat* *very* *spicy* *food*.",
+   "new": "*Thank* *you*. *We* *do* *not* *eat* *very* *spicy* *food*, so *mild* is *good* for *us*."
+  },
+  {
+   "scene": "bkk_arr_bus",
+   "kind": "say",
+   "old": "*Near* the *front*, *please*. *We* *want* to *see* the *road*.",
+   "new": "*Near* the *front*, *please*, *because* *we* *want* to *see* the *road*."
+  },
+  {
+   "scene": "bkk_hotel1",
+   "kind": "say",
+   "old": "*Thank* *you*. *Tomorrow* *we* *want* to *go* *into* *Bangkok*. *We* *will* *call* a *car* with an *app*.",
+   "new": "*Thank* *you*. *Tomorrow* *we* are *going* to *visit* *Bangkok*. *We* *will* *call* a *car* with an *app*."
+  },
+  {
+   "scene": "nyc_immig1",
+   "kind": "verb",
+   "old": "*Two* *weeks*.",
+   "new": "*We* *will* *stay* for *two* *weeks*."
+  },
+  {
+   "scene": "nbo_immig2",
+   "kind": "verb",
+   "old": "*For* *two* *days*.",
+   "new": "*I* will *stay* for *two* *days*."
+  },
+  {
+   "scene": "nbo_immig2",
+   "kind": "verb",
+   "old": "*At* *the* *Villa* *Rosa* *Kempinski*.",
+   "new": "*I* will *stay* at the *Villa* *Rosa* *Kempinski*."
+  },
+  {
+   "scene": "nbo_lounge2",
+   "kind": "verb",
+   "old": "*Yes*. *We* *saw* *the* *giraffes*.",
+   "new": "*Yes*, *we* *enjoyed* it. *We* *saw* the *giraffes*."
+  },
+  {
+   "scene": "nbo_lounge2",
+   "kind": "verb",
+   "old": "*Yes*! *They* *were* *very* *gentle*.",
+   "new": "*Yes*! *We* *saw* *them* *up* *close*."
+  },
+  {
+   "scene": "nbo_java2",
+   "kind": "verb",
+   "old": "*It's* *great*. *The* *people* *are* *very* *kind*.",
+   "new": "*I* *like* it *very* *much*. The *people* are *very* *kind*."
+  },
+  {
+   "scene": "nbo_duty1",
+   "kind": "verb",
+   "old": "*Yes*. *I* *want* *Kenyan* *coffee* *for* *my* *family*.",
+   "new": "*Yes*. *I* am *looking* for *Kenyan* *coffee* for my *family*."
+  },
+  {
+   "scene": "doh_immig2",
+   "kind": "verb",
+   "old": "*At* *a* *hotel* *near* *Souq* *Waqif*.",
+   "new": "*We* will *stay* at a *hotel* *near* *Souq* *Waqif*."
+  },
+  {
+   "scene": "doh_dep_lounge",
+   "kind": "verb",
+   "old": "*Yes*. *I* *cannot* *find* *the* *door*.",
+   "new": "*Yes*. *I* am *looking* for the *door*."
+  },
+  {
+   "scene": "doh_dep_bear",
+   "kind": "verb",
+   "old": "*Yes*. *Ready*? *One*, *two*, *three*!",
+   "new": "*Yes*, *I* *can* *see* *all* of *you*. *One*, *two*, *three*!"
+  },
+  {
+   "scene": "nbo_safari",
+   "kind": "verb",
+   "old": "*Yes*! A *city* and *wild* *animals*. It is *amazing*.",
+   "new": "*Yes*! *I* *can* *see* the *city*. It is *amazing*."
+  },
+  {
+   "scene": "rvn_immig2",
+   "kind": "verb",
+   "old": "*We* *have* a *hotel*. *Here* is the *booking*.",
+   "new": "*We* *will* *sleep* at our *hotel*. *Here* is the *booking*."
+  },
+  {
+   "scene": "rvn_bus1",
+   "kind": "verb",
+   "old": "*Yes*. *We* *want* to *go* to *Santa* *Claus* *Village*. *Which* *bus* is it?",
+   "new": "*Yes*, *we* are *waiting*, *too*. *Which* *bus* *goes* to *Santa* *Claus* *Village*?"
+  },
+  {
+   "scene": "rvn_village1",
+   "kind": "verb",
+   "old": "*Yes*. The *tall* *building* with the *tower*. *What* is it?",
+   "new": "*Yes*, *I* *see* it. *What* is it?"
+  },
+  {
+   "scene": "rvn_reindeer2",
+   "kind": "verb",
+   "old": "At our *hotel*, *too*. *We* *will* *go* *there* *tonight*.",
+   "new": "*We* are *staying* at a *hotel*, *too*."
+  },
+  {
+   "scene": "rvn_hotel1",
+   "kind": "verb",
+   "old": "*Good* *evening*. *Yes*. *We* *met* *Santa* *Claus*!",
+   "new": "*Good* *evening*. *Yes*, *we* *had* a *good* *day*. *We* *met* *Santa* *Claus*!"
+  },
+  {
+   "scene": "rvn_hotel1",
+   "kind": "verb",
+   "old": "Is the *sky* *clear* *tonight*?",
+   "new": "*Yes*, *we* *want* to *see* *them*. Is the *sky* *clear* *tonight*?"
+  },
+  {
+   "scene": "rvn_gate2",
+   "kind": "verb",
+   "old": "*Yes*. *We* *waited*, and *they* *came*.",
+   "new": "*Yes*, *we* *saw* *them*. *We* *waited*, and *they* *came*."
+  },
+  {
+   "scene": "ath_cafe3",
+   "kind": "verb",
+   "old": "*Only* a *few* *days*. *What* *should* *we* *see*?",
+   "new": "*We* are *staying* *only* a *few* *days*. *What* *should* *we* *see*?"
+  },
+  {
+   "scene": "ath_shop1",
+   "kind": "verb",
+   "old": "*They* *fit* *well*. This *size* is *good*.",
+   "new": "*They* *feel* *good*. *I* *like* this *size*."
+  },
+  {
+   "scene": "ath_shop1",
+   "kind": "verb",
+   "old": "*They* are a *little* *tight*. *Do* *you* *have* a *bigger* *size*?",
+   "new": "*They* *feel* a *little* *tight*. *Do* *you* *have* a *bigger* *size*?"
+  },
+  {
+   "scene": "ath_hotel1",
+   "kind": "verb",
+   "old": "*We'll* *have* *breakfast* in the *restaurant*.",
+   "new": "*We* *prefer* the *restaurant*, *please*."
+  },
+  {
+   "scene": "rom_dep_ticket1",
+   "kind": "verb",
+   "old": "To *Zurich*, in *Switzerland*. *By* *train*.",
+   "new": "*We* are *going* to *Zurich*, in *Switzerland*."
+  },
+  {
+   "scene": "rom_dep_platform1",
+   "kind": "verb",
+   "old": "*Which* *platform* is the *train* to *Zurich*?",
+   "new": "*We* are *going* to *Zurich*. *Which* *platform* is it?"
+  },
+  {
+   "scene": "rom_dep_platform1",
+   "kind": "verb",
+   "old": "*Which* *platform* is the *train* to *Milan*?",
+   "new": "*We* are *going* to *Milan*. *Which* *platform* is it?"
+  },
+  {
+   "scene": "rom_hotel1",
+   "kind": "verb",
+   "old": "*We* *will* *have* *breakfast* in the *dining* *room*.",
+   "new": "*We* *want* it in the *dining* *room*, *please*."
+  },
+  {
+   "scene": "zur_arr1",
+   "kind": "verb",
+   "old": "The *tram* *stop* *first*, *please*.",
+   "new": "*We* *need* the *tram* *stop* *first*."
+  },
+  {
+   "scene": "zur_arr1",
+   "kind": "verb",
+   "old": "The *ticket* *machine* *first*, *please*.",
+   "new": "*We* *need* the *ticket* *machine* *first*."
+  },
+  {
+   "scene": "zur_locker1",
+   "kind": "verb",
+   "old": "A *medium* *locker*, *please*. *We* *have* *only* *one* *bag*.",
+   "new": "*We* *need* a *medium* *locker*. *We* *have* *only* *one* *bag*."
+  },
+  {
+   "scene": "zur_bahnhofstrasse",
+   "kind": "verb",
+   "old": "*Yes*. A *small* *watch* for my *father*.",
+   "new": "*Yes*. *I* am *looking* for a *small* *watch* for my *father*."
+  },
+  {
+   "scene": "fra_info1",
+   "kind": "verb",
+   "old": "A *printed* *paper*, *please*.",
+   "new": "*We* *want* the *printed* *times*, *please*."
+  },
+  {
+   "scene": "fra_shop1",
+   "kind": "verb",
+   "old": "*Do* *you* *have* a *smaller* *one*, *please*?",
+   "new": "*I* *prefer* the *smaller* *one*, *please*."
+  },
+  {
+   "scene": "fra_tram_ticket",
+   "kind": "verb",
+   "old": "*Only* *once*. A *single* *ticket*, *please*.",
+   "new": "*We* *will* *ride* *only* *once*. A *single* *ticket*, *please*."
+  },
+  {
+   "scene": "fra_tram_ticket",
+   "kind": "verb",
+   "old": "*Many* *times*. The *day* *ticket*, *please*.",
+   "new": "*We* *will* *ride* *many* *times*. The *day* *ticket*, *please*."
+  },
+  {
+   "scene": "fra_kleinmarkt_1",
+   "kind": "verb",
+   "old": "*Good* *morning*. *We* *want* *some* *fruit* for *today*.",
+   "new": "*Good* *morning*. *We* *need* *some* *fruit* for *today*."
+  },
+  {
+   "scene": "lon_cafe1",
+   "kind": "verb",
+   "old": "*We* *want* to *stand* at the *front*.",
+   "new": "*We* *want* to *watch* from the *front*."
+  },
+  {
+   "scene": "lis_bag1",
+   "kind": "verb",
+   "old": "*No*, the *name* is *different*. This is *not* our *suitcase*.",
+   "new": "*No*, it *does* *not* *match*. This is *not* our *suitcase*."
+  },
+  {
+   "scene": "lis_hotel1",
+   "kind": "verb",
+   "old": "*We* *will* *have* it in the *restaurant*.",
+   "new": "*We* *would* *like* it in the *restaurant*, *please*."
+  },
+  {
+   "scene": "nyc_bag1",
+   "kind": "verb",
+   "old": "Our *bags* are *not* *coming* *out*.",
+   "new": "*No*, *we* *did* *not* *get* our *bags*."
+  },
+  {
+   "scene": "hnl_trolley1",
+   "kind": "verb",
+   "old": "A *shuttle* *van* is *better* for *us*.",
+   "new": "*I* *think* a *shuttle* *van* is *better* for *us*."
+  },
+  {
+   "scene": "hnl_cafe1",
+   "kind": "verb",
+   "old": "*Tomorrow*, *early* in the *morning*.",
+   "new": "*We* *want* to *go* *early* *tomorrow* *morning*."
+  },
+  {
+   "scene": "hnl_cafe1",
+   "kind": "verb",
+   "old": "*Today*, *if* *there* is *still* a *place*.",
+   "new": "*We* *want* to *go* *today*, *if* *there* is *still* a *place*."
+  },
+  {
+   "scene": "syd_immig2",
+   "kind": "verb",
+   "old": "*Only* a *few* *days*. *Then* *we* *fly* to *Singapore*.",
+   "new": "*We* *will* *stay* *only* a *few* *days*. *Then* *we* *fly* to *Singapore*."
+  },
+  {
+   "scene": "bkk_arr_bus",
+   "kind": "verb",
+   "old": "To *Pattaya*, *please*. *Two* *tickets* for the *bus*.",
+   "new": "*We* are *going* to *Pattaya*. *Two* *bus* *tickets*, *please*."
+  }
+ ]
+}

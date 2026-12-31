@@ -45,7 +45,7 @@ def add(D):
       'バンホフ通りの時計の店。ガラスのケースに、小さな腕時計がきちんと並んでいる。紺のスーツの店員は、時計を白い手袋でそっと持つ。',
       [T("Grüezi. Are you looking for a watch?",
          "グリュエツィ(いらっしゃいませ)。時計をお探しですか。",
-         "Yes. A small watch for my father.", "はい。父に小さい時計を。"),
+         "Yes. I am looking for a small watch for my father.", "はい。父に小さい時計を探しています。"),
        OT("How nice. A simple face, or one with the date?",
           "すてきですね。シンプルな文字盤と、日付つきと、どちらがお好みでしょう。",
           [O('simple', "A simple face, please.", "シンプルな文字盤がいいです。", "シンプル", "⌚",

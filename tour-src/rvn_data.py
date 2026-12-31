@@ -62,7 +62,7 @@ def add(D):
                   rep=("Sure. Show me. A phone is fine.", E))],
                cards=1, fork={'tw': ['ticket', 'plant']}),
             ("Where will you sleep tonight?", E,
-             star("We have a hotel. Here is the booking."), E),
+             star("We will sleep at our hotel. Here is the booking."), E),
             T("I see. Do you have any food or plants with you?", E,
               "No. Only clothes and a few snacks.", E,
               rep=("Snacks are fine. Thanks for telling me.", E)),
@@ -220,7 +220,7 @@ def add(D):
         intro='空港の外。雪の夜のバス乗り場。寒さに慣れた様子の旅行者が、じっとバスを待っている。',
         pairs=[
             ("Good evening. Cold one tonight. Are you waiting for a bus too?", E,
-             star("Yes. We want to go to Santa Claus Village. Which bus is it?"), E),
+             star("Yes, we are waiting, too. Which bus goes to Santa Claus Village?"), E),
             OT("Right. The Airport Express goes to the village. You can also take bus number eight from the city.", E, [
                 O("eight", "Bus number eight. Thank you!", E, card="8番バス", ico="🚌",
                   rep=("Yes, eight. Look for the number on the front of the bus.", E)),

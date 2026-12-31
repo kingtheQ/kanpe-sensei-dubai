@@ -19,11 +19,11 @@ def add(D):
         pairs=[
             ("Jambo, my friends! This is Nairobi National Park. Can you see the city behind us?",
              "ジャンボ、みなさん！ここがナイロビ国立公園です。うしろに街が見えますか。",
-             star("Yes! A city and wild animals. It is amazing."), "はい！街と野生の動物。すごいですね。"),
+             star("Yes! I can see the city. It is amazing."), "はい！街が見えます。すごいですね。"),
             # タスク240(キング 2026-12-15「台詞と絵を合わせる」): 絵に高い木がなく、キリンが一番背が高い。道の上にシマウマ、木の下にライオンもいないので、見たままの言い方に。
             T("It's special, yes. Now look over there. Can you see the giraffe? It's taller than the trees.",
               "そうなんです、特別でしょう。あそこを見て。キリンが見えますか。木よりも背が高いんですよ。",
-              "Yes! I see the giraffe. It is so tall!", "はい！キリンが見えます。とても高い！",
+              "Yes! I see the giraffe. It is taller than the trees!", "はい！キリンが見えます。木より背が高い！",
               rep=("Yes! Its neck is almost two meters long. It eats leaves from the tops of trees.",
                    "そう！首は2メートル近くあります。木のてっぺんの葉を食べるんですよ。")),
             ("Good eyes! Now look at the zebra. Every zebra has different stripes.",
@@ -58,9 +58,9 @@ def add(D):
               rep=("Good choice! Red is very popular here.", "いい選択！赤はここでとても人気があるんですよ。")),
             ("And look at this wooden giraffe and this mask. Our family made them by hand.",
              "それから、この木のキリンとお面も見て。うちの家族が手で作ったんです。",
-             star("They are beautiful. How much is the giraffe?"), "きれいですね。キリンはいくらですか。"),
-            OT("For you, my friend, a special price. Only for you. Two thousand shillings.",
-               "あなたには、友よ、特別な値段。あなただけ。2000シリング。", [
+             star("They are beautiful. Did you make this giraffe? How much is it?"), "きれいですね。このキリンはあなたが作ったのですか。いくらですか。"),
+            OT("Yes, I made it! For you, my friend, a special price. Two thousand shillings.",
+               "ええ、わたしが作りました！あなたには、友よ、特別な値段。2000シリング。", [
                 O('cheaper', "That is a little expensive. Can you make it cheaper?", "ちょっと高いですね。もう少し安くなりますか。", card='値切る', ico='🪙',
                   rep=("Ah, you are smart. Okay, okay. One thousand five hundred shillings. Only for you.",
                        "おお、お上手ですね！わかりました。1500シリング。あなただけですよ。")),
