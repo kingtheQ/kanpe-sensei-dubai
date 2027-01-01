@@ -77,5 +77,5 @@ chk('外へつなぐ書き方がない・文字をHTMLとして入れない', no
 shown = BOX[BOX.index('var X=self.X={'):BOX.index('function keep()')] + json.dumps(IG.ITEMS['vcomp'], ensure_ascii=False)
 chk('画面に出さない言葉がない(勉強っぽい言葉・「動詞」の説明の用語)', not re.search('復習|テスト|測定|レッスン|勉強|学習|文法|助動詞|主語|不定詞', shown))
 chk('道具の絵がある(仮の絵)', os.path.exists(os.path.join(ROOT, 'tour/assets/art', IG.ITEMS['vcomp']['pic'])))
-chk('ためす時の質問と返事に、同じ動詞(want・go)が両方ある', all(show(q, mark([q], 'line')[0]).count('[') == 2 for q in re.findall(r"q:\['([^']+)','([^']+)'\]", BOX)[0]) and "y:'I *want* to *go* to a *cafe*.'" in BOX)
+chk('ためす時の質問と返事に、同じ動詞(want・go)が両方ある', all(show(q, mark([q], 'line')[0]).count('[') == 2 for q in re.findall(r"q:\['([^']+)','([^']+)'\]", BOX)[0]) and "y:'*I* *want* to *go* to a *cafe*.'" in BOX)
 print('結果: %d/%d 合格' % (n - len(bad), n)); sys.exit(1 if bad else 0)

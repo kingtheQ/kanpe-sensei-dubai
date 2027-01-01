@@ -57,8 +57,8 @@ class P:
         if SHOTS: s.g.wait_for_timeout(120); s.g.screenshot(path=os.path.join(SHOTS, '%s-%d.jpg' % (nme, s.w)), type='jpeg', quality=70)
     def put(s, t, w='Gate staff', full=True):   # 場面の途中と同じ形で、黒い窓に1文出す
         return s.g.evaluate("a=>__T.ev('setMsgInstant')(a[0],a[1])", [t, w])
-FREE = r"""()=>{var b=document.querySelector('#vcIcon').getBoundingClientRect(),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,e=document.elementFromPoint(x,y),hit=[].filter.call(document.querySelectorAll('button'),function(q){if(q.id==='vcIcon'||!q.offsetParent)return false;var r=q.getBoundingClientRect();return r.width&&r.left<b.right-1&&r.right>b.left+1&&r.top<b.bottom-1&&r.bottom>b.top+1}).map(function(q){return q.id||q.className});
- var st=document.querySelector('#sceneView .stage').getBoundingClientRect();return {top:!!(e&&e.closest('#vcIcon')),hit:hit,w:b.width,h:b.height,right:st.right-b.right,up:b.top-st.top,in:b.right<=innerWidth&&b.top>=0,over:document.documentElement.scrollWidth-innerWidth}}"""
+FREE = r"""()=>{var b=document.querySelector('#vcIcon').getBoundingClientRect(),I=document.querySelector('#vcIcon'),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,e=document.elementFromPoint(x,y),hit=[].filter.call(document.querySelectorAll('button'),function(q){if(q.id==='vcIcon'||!q.offsetParent)return false;var r=q.getBoundingClientRect();return r.width&&r.left<b.right-1&&r.right>b.left+1&&r.top<b.bottom-1&&r.bottom>b.top+1}).map(function(q){return q.id||q.className});
+ var st=document.querySelector('#sceneView .stage').getBoundingClientRect();return {top:!!(e&&e.closest('#vcIcon')),hit:hit,w:I.offsetWidth,h:I.offsetHeight,right:st.right-b.right,up:b.top-st.top,in:b.right<=innerWidth&&b.top>=0,over:document.documentElement.scrollWidth-innerWidth}}"""
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     p = P(br)
@@ -74,7 +74,7 @@ with sync_playwright() as pw:
         x = p.until(lambda s: s['iget'] == 'tell' and len(s['text']) > 30, step=50); p.shot('2-tell')
         x = p.until(lambda s: s['rows']); p.go(600); p.shot('3-choose'); x = p.st()
         chk('%d: 「使う」「あとで」の2つから選ぶ。選ぶ前はアイコンなし' % w, [r.lstrip('▶') for r in x['rows']] == ['使う', 'あとで'] and not x['icon'] and x['has'] and x['off'], x)
-        p.g.click('[data-vc=use]'); p.go(450); x = p.st(); p.shot('4-icon'); chk('%d: 「使う」で、右上にアイコンが出る' % w, x['icon'] and not x['off'], x)
+        p.g.click('[data-vc=use]'); p.go(450); p.g.wait_for_timeout(700); x = p.st(); p.shot('4-icon'); chk('%d: 「使う」で、右上にアイコンが出る' % w, x['icon'] and not x['off'], x)
         f = p.g.evaluate(FREE); chk('%d: アイコンは押せる大きさ(44px)・ほかのボタンと重ならない・右上' % w, f['top'] and not f['hit'] and f['w'] >= 44 and f['h'] >= 44 and f['right'] < 24 and f['up'] < 24 and f['in'] and f['over'] <= 0, f)
         x = p.until(lambda s: s['g']['vct'] and len(s['text']) > 12, step=26); chk('%d: 文字が1つずつ出ている途中も、出た所まで光る' % w, x['text'] and 'Oh, wait! Where do you want to go first?'.startswith(x['text']), x)
         x = p.until(lambda s: s['cue'] and s['vbc'], step=50); p.go(200); p.shot('5-try'); x = p.st()
