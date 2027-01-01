@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     chk('道具でもう一度チェック → 閉じて別の都市を開いても(つづきから)オンのまま', x['icon'] and x['vb'] == ['Would', 'like'] and x['has'] and not x['off'], x)
     # カールや知らない人の吹き出し・水晶をもらった後のポケット
     r = p.g.evaluate("()=>{__map();var c=__T.ev('carlSv')();c.n=4;c.named=1;__T.ev('carlMeet')(4,null);__T.ev('carlLines')([['smile','Hello! Do you like this town?'],['smile','Good.']],function(){});var q=document.querySelector('#carlEnc .ceSay p'),o=[q.textContent,[].map.call(q.querySelectorAll('.vb'),function(x){return x.textContent})];return o}"); p.shot('12-carl'); chk('カールや知らない人の吹き出しでも、質問の動詞が光る', r == ['Hello! Do you like this town?', ['like']], r)
-    p.open(); p.g.evaluate("()=>{__save().crys={got:1};__map();CRYS._pocketBtn&&CRYS._pocketBtn()}"); p.go(1500)
+    p.open(); p.g.evaluate("()=>{__save().crys={got:1,gt:1};__T.ev('storeSave')()}"); p.open(); p.g.evaluate('()=>__map()'); p.go(1500)
     r = p.g.evaluate("()=>{var b=document.querySelector('#crysPocket');if(!b)return null;b.click();var t=document.querySelector('.vctool button');if(!t)return 'なし';var a=t.getAttribute('aria-checked');t.click();var z=t.getAttribute('aria-checked');t.click();return [a,z,t.getAttribute('aria-checked')]}"); p.shot('13-crystal'); chk('水晶をもらった後のポケットにも、道具の段が出て切りかえられる', r == ['true', 'false', 'true'], r); p.open('london')
     # ---------- 光らせない所 ----------
     p.g.evaluate("()=>{var v=Object.keys(__T.ev('DLG')).filter(function(k){return /^lon_/.test(k)})[0];__start(v)}"); p.go(200)
