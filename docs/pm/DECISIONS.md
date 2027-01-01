@@ -479,3 +479,6 @@
   - 実装と報告: `docs/pm/deliverables/posfit1228-report-v1.md`。床の線の表は `tour-src/art.js` の `ARTFLOOR1228`、歩いて来る人の止まる場所は `ARTWK1228`、3人目が立てる床がない背景は `ARTNOWK1228`。教室は `tour-src/school208.js` の `AT1228`。恒常テスト `test_posfit1228.py`、写真の道具は `tour-src/tests/audit1228/`。
   - 絵の作り直しが要る11場面は `posfit1228-art-list-v1.md`(人物・背景の絵はおちゃが作る)。
   - クロが決めたこと(キングが後から変えてよい): 床が狭い背景では「相手は40px以上奥」(タスク254)より、床の線を先にする。
+- [依頼 2027-01-02 キング 動詞のコンパス] 「コンパスがオンの間は、どの場面でも相手の動詞が光って表示される」「使うか使わないかは本人が選ぶ。設定画面でもオン・オフできる」「光るのは基本動詞だけではなく、相手の質問の動詞全部」「枝だけで作り、mainには入れない。Google Play審査中」。枝 `verbcompass0102`。**形の判定とmain入りはキングが決める。**
+  - 実装と報告: `docs/pm/deliverables/verbcompass0102-report-v1.md`。本体 `tour-src/verbcompass0102.js`、動詞の表 `tour-src/verbs0102_data.py`。恒常テスト `test_verbcompass0102.py`・`test_verbcompass0102_ui.py`。
+  - クロが仮に決めたこと(キングが後から変えてよい): もらう所はナイロビの入国審査のあと／do・does・did と進行形の are は光らせない／ためす文。
