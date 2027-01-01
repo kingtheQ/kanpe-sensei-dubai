@@ -266,7 +266,7 @@ function carlLines(list,done){
   var L=list[i],moved=false;
   if(L[2]&&L[2].name){var c=carlSv();c.named=1;storeSave()}
   var lulu=!!(L[2]&&L[2].sp==='lulu');
-  carlFace(L[0]);var T=mthTeacher();CE.ui.who.textContent=lulu?T.name:carlWho();CE.ui.p.textContent=L[1];CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent,sp:lulu?'lulu':'carl'});
+  carlFace(L[0]);var T=mthTeacher();CE.ui.who.textContent=lulu?T.name:carlWho();CE.ui.p.textContent=L[1];if(window.VCOMP)VCOMP.mark(CE.ui.p,lulu?'Lulu':CE.ui.who.textContent);CE.ui.nx.classList.remove('on');CE.log.push({f:L[0],t:L[1],who:CE.ui.who.textContent,sp:lulu?'lulu':'carl'});
   if(lulu)carlLuShow();
   function go(){if(moved||!CE||CE.tok!==tok)return;moved=true;clearTimeout(CE.tm);CE.tap=null;stopSay();step(i+1)}
   CE.tap=go;   /* 読み上げ中でもタップで次へ */

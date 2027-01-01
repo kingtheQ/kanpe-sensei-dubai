@@ -367,6 +367,7 @@
   "test_hotelrooms125.py": {
    "sec": 0.4
   },
+  "test_itemget1229.py": {"sec": 110.0},
   "test_jewel1221.py": {
    "sec": 38.2
   },
@@ -970,6 +971,8 @@
    "sec": 600.0,
    "timeout": 600
   },
+  "test_verbcompass0102.py": {"sec": 1.5},
+  "test_verbcompass0102_ui.py": {"sec": 120.0},
   "test_voice135.py": {
    "sec": 267.5
   },
