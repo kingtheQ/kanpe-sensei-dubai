@@ -13190,7 +13190,7 @@ var PKMAP=(function(){
   if(other){if(m&&m.parentNode)m.parentNode.removeChild(m);return}
   if(m&&m.isConnected)return;var ref=$('sndBtn');if(!ref||!ref.parentNode)return;
   m=el('button','btn sub','🎒');m.id='mapPocket';m.type='button';m.setAttribute('aria-label','ルルのポケット');
-  m.addEventListener('click',function(){menu([])});ref.parentNode.insertBefore(m,ref)}catch(e){}}
+  m.addEventListener('click',function(){PKMAP.menu([])})   /* 2027-01-02: 外から足した中身(手に入れた物・道具)も出るように、外に出ている方の menu を呼ぶ */;ref.parentNode.insertBefore(m,ref)}catch(e){}}
  function init(){wrapSnd();sync();setInterval(sync,700);
   if(typeof showMap==='function'){var m0=showMap;showMap=function(){var r=m0.apply(this,arguments);try{sync()}catch(e){}return r}}}
  return {init:init,open:open,flight:flight,fly:FLY,legFly:legFly,viaFly:viaFly,VIA:VIA,legHow:legHow,LEG:LEG,menu:menu,close:close,route:route,sync:sync,playing:function(){return !!AU},held:function(){return HOLD},vol:function(){return AU?AU.volume:-1},file:SONGF,isOpen:function(){return !!OV}};
