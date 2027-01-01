@@ -1,0 +1,46 @@
+﻿旅の順（スターの券。0=羽田）,町,曲のid,題,歌の音（試作ページの説明の文）,種類（クロの分け方）,賢者の12の音の番号（無ければ空）,夢の練習の型（クロの案）,長さ（秒）,キングが言う文（2語以上・重なり除く）,うち、その町の台詞と同じ文,歌の語（種類）,うち、その町の台詞にある語,よく出る6語,その6語が入る町の台詞,その町の台詞（行）
+0,東京（羽田）,tokyo1,"Passport, Please!",スクールから出国審査へ。p の音。,子音,,口の図,83.6,15,1,18,8,please passport pack plane go page,32,277
+0,東京（羽田）,tokyo2,Show Me Your Shoes,保安検査場。sh と s の聞き分け。,子音,11,口の図,80.3,18,0,23,9,shoes socks shirt sit see sing,14,277
+0,東京（羽田）,tokyo3,Wait at the Gate,夜の搭乗ゲート。「エー」ではなく、ei と動く音。,母音,,口の図,83.5,15,0,19,10,wait gate late stay day play,10,277
+1,ナイロビ,mix,Flight to the Sky,カフェ。that・then・thank・flight（th と fl）。,子音,1・2・12,口の図,77.7,17,1,10,7,thank then flight way much fly,76,449
+1,ナイロビ,safari,"Look, Left, Right, Run!",サファリ。l と r の音。拍ははねます。,子音,3,口の図,80.4,16,0,14,10,run look left right lion sun,15,449
+1,ナイロビ,market,Can I See?,市場。can I や got it の2語が、くっついて1つの拍になります。,拍とつながり,7,ぎゅっと つぶす,78.1,16,0,11,9,got love see free sing mine,31,449
+2,ドーハ,doha1,"This, These, Those",スーク。にごる th の音。近くと遠くを指します。,子音,1,口の図,80.1,16,0,21,11,door want buy ones red dry,19,457
+2,ドーハ,doha2,"First Turn, Right Turn",コルニーシュの海辺。口を丸めて引く er の音。,母音,9,口の図,85.3,17,0,18,13,turn learn world first bird word,8,457
+2,ドーハ,doha3,Big Yellow Bear,空港の大きなクマ。文がのびても、拍は同じ。,拍とつながり,7,ぎゅっと つぶす,78.0,16,0,24,15,bear big yellow bye hello sitting,12,457
+3,ロヴァニエミ,rovaniemi1,"Slow, Small Snow",雪の村。s から始まる、つながった子音（sl sm sn）。静かな3拍子です。,子音,,口の図,86.4,17,0,24,17,snow slow small smile moon trees,22,530
+3,ロヴァニエミ,rovaniemi2,"Ready, Reindeer, Run",トナカイの道。口を丸めて、舌をつけない r の音。,子音,3,口の図,81.8,18,0,25,14,ready rope road reindeer run ride,13,530
+3,ロヴァニエミ,rovaniemi3,"Dear Santa, a Little Letter",サンタの部屋。母音にはさまれた t は、軽くはじく音。,子音,,口の図,78.8,15,0,30,19,little letter water getting better santa,36,530
+4,アテネ,athens1,"Up, Up, Up to the Sun",アクロポリス。口を大きく開けない「ア」の音。7拍子です。,母音,8,こえで よぶ,86.8,18,0,14,9,run sun fun hill come hot,7,455
+4,アテネ,athens2,The Cat That Sat,アナフィオティカの坂道。「ア」と「エ」の間の音。だんだん速くなります。,母音,8,こえで よぶ,90.8,15,0,27,17,cat sat black back fast step,4,455
+4,アテネ,athens3,"Five Olives, Please",市場のオリーブ屋さん。下くちびるをかむ v の音。,子音,4,口の図,78.8,15,0,20,14,five love very leave good green,41,455
+5,ローマ,rome1,"Three Coins, Throw!",トレビの泉。th のあとに r が続く音。,子音,2,口の図,79.7,17,0,28,20,throw through coins thrill little air,10,461
+5,ローマ,rome2,Is It True?,真実の口。t のあとに r が続く音。急に音が止まります。,子音,,口の図,78.7,13,0,23,13,try true trust trick hand stone,8,461
+5,ローマ,rome3,"Tomato, Potato, Banana",市場。長い単語は、まん中だけ強く。3拍子です。,拍とつながり,,聞き方（のばした文→ふつうの文）,81.9,14,0,18,3,na po ta ma ba toes,0,461
+6,チューリッヒ,zurich1,"Tick, Tock, Stop",時計屋さん。短い o の音。遅い時計と速い時計が鳴ります。,母音,,口の図,80.3,17,0,26,16,stop clock shop tock clocks tick,7,480
+6,チューリッヒ,zurich2,Dip It in the Cheese,フォンデュのお店。長い ee と短い i。3拍子です。,母音,10,口の図,85.3,18,0,18,14,cheese eat sip dip bit big,15,480
+6,チューリッヒ,zurich3,"Boat, Go Slow",湖の船。「オー」ではなく、ou と動く音。最後は輪唱です。,母音,,口の図,88.6,15,0,28,16,slow boat home row go over,9,480
+7,フランクフルト,frankfurt1,"Next Stop, Exit",トラム。x の音（クとスをくっつける）。4つ打ちです。,子音,,口の図,84.2,16,0,22,12,next exit six fix stop mind,11,476
+7,フランクフルト,frankfurt2,"Bread, Bright and Brown",レーマー広場。b のあとに r が続く音。文は後ろから作ります。,子音,4,口の図,78.8,17,0,21,11,bring bread bright brown sky friend,8,476
+7,フランクフルト,frankfurt3,Lock and Key,鉄の橋。A and B の and は、ほとんど消えます。,拍とつながり,7,ぎゅっと つぶす,83.8,17,0,21,17,lock now key down then bridge,26,476
+8,ロンドン,london1,Mind the Gap,地下鉄のホーム。ぬけた言葉を、キングが入れます。,拍とつながり,,聞き方（のばした文→ふつうの文）,84.7,12,0,22,15,mind step stand hold gap train,14,483
+8,ロンドン,london2,A Cup of Tea,"ティールーム。of がくっつく音（cup of, lot of）。",拍とつながり,7,ぎゅっと つぶす,84.4,17,0,19,15,cup tea lot bit cream jam,18,483
+8,ロンドン,london3,"What, When, Where, Why?",ビッグベン。w の音と、聞く時の音の上がり下がり。,子音,12,口の図,78.7,15,0,29,23,where why when what time ring,30,483
+9,リスボン,lisbon1,Pull the Bell,28番のトラム。単語の終わりの、暗い l の音。,子音,3・5,口の図,80.9,18,0,24,18,bell small pull hill tram hills,25,473
+9,リスボン,lisbon2,"Pick It Up, Eat It Up",ナタのお店。3つの単語がくっつきます（pick it up）。,拍とつながり,7,ぎゅっと つぶす,77.3,14,0,18,12,wrap pick warm eat more nice,20,473
+9,リスボン,lisbon3,Yesterday We Walked,ファドの家。昔のことを言う ed は、小さい t の音。,子音,5,口の図,89.6,14,0,33,17,walked danced looked missed sea dark,0,473
+10,ニューヨーク,newyork1,Walk and Talk,セントラルパーク。口をたてに開く「オー」の音。歌わずに、リズムで話します。,母音,,口の図,89.4,15,0,27,14,talk walk hot dog coffee left,16,496
+10,ニューヨーク,newyork2,"Spin, Slide, Stop!",公園のスケート場。s から始まる、つながった子音。走るジャズです。,子音,,口の図,78.8,21,0,32,15,spin slide stop skate like still,20,496
+10,ニューヨーク,newyork3,"Sing, Ring, Bring",教会の合唱。ng の音は、鼻にひびかせて終わります。,子音,6,口の図,87.6,15,0,22,14,sing ring long bring friend morning,4,496
+11,ホノルル,honolulu1,"Wave, Wind, Water",ワイキキの浜。口をすぼめて始める w の音。,子音,12,口の図,82.0,17,0,28,16,wave water wind way warm feet,15,470
+11,ホノルル,honolulu2,"Nice Ice, Twice",シェイブアイスのお店。アイと動いて、s で終わる音。,母音,,口の図,79.0,16,0,25,18,ice nice twice rice cone rainbow,12,470
+11,ホノルル,honolulu3,"Down, Down, Sundown",夕日のテラス。ア から ウ へ動く音。ふたりで歌います。,母音,,口の図,90.3,14,0,29,21,now down sound round sun goes,12,470
+12,シドニー,sydney1,"Sun, Sand, Surf, Swim",ボンダイビーチ。旗と旗の間で泳ぎます。s と sw の音。,子音,,口の図,78.1,16,0,28,19,sun sand surf swim sky skin,9,477
+12,シドニー,sydney2,"Hello, Harbour",マンリーへ行く船。はく息の h の音。船乗りの歌の形です。,子音,12,口の図,78.8,15,0,27,19,hello hold high home hat ho,16,477
+12,シドニー,sydney3,"Star Light, Far, Far",天文台の丘の夜。口を大きく開けて、奥で引く ar の音。小さい声から始めます。,母音,,口の図,79.2,14,0,22,12,star far dark heart hill night,4,477
+13,シンガポール,singapore1,"Good Soup, Cool Spoon",ホーカーのラクサ屋さん。短い oo と長い oo。,母音,,口の図,79.2,17,0,25,19,good soup spoon cool hot it's,28,474
+13,シンガポール,singapore2,Glow and Grow,スーパーツリーの夜。gl と gr の聞き分け。電子音の曲です。,子音,3,口の図,79.5,18,0,30,16,glow grow glass grass like dark,25,474
+13,シンガポール,singapore3,"Four Doors, One More",カトンの、色とりどりのドア。口を丸めたまま引く or の音。,母音,,口の図,78.8,15,0,31,21,door more floor yellow open just,21,474
+14,バンコク,bangkok1,"Step by Step, Stairs",ワット・アルンの階段。st の音。一段ずつ、音も高くなります。,子音,,口の図,88.4,18,0,28,20,step stairs stop stand still stone,7,497
+14,バンコク,bangkok2,"Elephant, Elephant",川のゾウ。長い単語は、頭だけ強く（ELephant）。,拍とつながり,,聞き方（のばした文→ふつうの文）,88.7,16,0,30,12,el phant ful won der mal,0,497
+14,バンコク,bangkok3,"Chili, Chicken, Cheap",カレーの屋台。ch の音。はじく弦が走ります。,子音,,口の図,76.5,15,0,30,16,chili chicken cheap choose much lunch,18,497
