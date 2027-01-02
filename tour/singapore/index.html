@@ -10738,7 +10738,7 @@ var ART1222KEEP=/^n(?:254|12(?:1[7-9]|2\d))h\d+-/;
    up     大きくなったぶんを上へ伸ばす割合(残りはカウンターに隠れる)
    head   立って話す相手の頭の下限(全身は、いちばん足の長い絵でもキングの 1.1 倍まで) */
 var ART1225={head:.902,clerk:.92,up:.5};
-var ARTCLHEAD1225={'n1220h118-sg_counter':148,'n1218h118-n_cab':133};   /* 2026-12-24 の作り直しで、頭がファイル名の h118 より大きい窓口の2人(実測。art/people1224.py)。もう範囲の中なので大きくしない */
+var ARTCLHEAD1225={'n1220h118-sg_counter':148,'n1218h118-n_cab':133,'n1218h154-l_front':146};   /* 2026-12-24 の作り直しで、頭がファイル名の h118 より大きい窓口の2人(実測。art/people1224.py)。もう範囲の中なので大きくしない */   /* 2027-01-02 l_front(ロンドンのフロント)は実測146: ロビーのカウンターの向こうに立つようになったので足した */
 function artClerk1225(z,top,clip,kHead,nHead,name){nHead=ARTCLHEAD1225[name]||nHead;if(!kHead||!nHead||!(z>0)||z*nHead>=ART1225.head*kHead)return [z,top];
  var z1=Math.round(ART1225.clerk*kHead/nHead*1000)/1000;return [z1,Math.round(clip-(clip-top)*(1+(z1/z-1)*(clip-top<1.35*nHead*z?1:ART1225.up)))]}   /* 首から上しか見えていない店員は、えりもとまで残るように全部を上へ */
 /* z=いまの倍率(0/未指定は1) imH=相手の絵の高さ kH=キングの表示の高さ by/kby=相手とキングの足もと kHead=キングの頭px nHead=相手の絵の頭px(分からなければ0) → 新しい倍率 */
