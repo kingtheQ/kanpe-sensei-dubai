@@ -55,10 +55,17 @@ class P:
         t = 0; x = s.st()
         while t < mx and not f(x): s.g.clock.fast_forward(step) if step >= 100 else s.go(step); t += step; x = s.st()
         return x
+    def talk(s, f, n=900):   # 場面を、にせのマイクで進める(選ぶ所・GO！は最初のボタンを押す)
+        for _ in range(n):
+            x = s.st()
+            if f(x): return x
+            s.g.evaluate(TAP); s.g.clock.fast_forward(150)
+        return s.st()
     def shot(s, nme):
         if SHOTS: s.g.wait_for_timeout(120); s.g.screenshot(path=os.path.join(SHOTS, '%s-%d.jpg' % (nme, s.w)), type='jpeg', quality=70)
     def put(s, t, w='Gate staff', full=True):   # 場面の途中と同じ形で、黒い窓に1文出す
         return s.g.evaluate("a=>__T.ev('setMsgInstant')(a[0],a[1])", [t, w])
+TAP = "()=>{var b=[].filter.call(document.querySelectorAll('#panel .dq:not([data-k242]):not([data-vc]),#panel .jcard,#panel .btn.go,.wcard .btn,#panel .btn:not(#vcOk)'),function(q){return q.offsetParent&&!q.disabled&&!/ヘルプ|もういちど|おてほん/.test(q.textContent)})[0];if(b)b.click()}"
 FREE = r"""()=>{var b=document.querySelector('#vcIcon').getBoundingClientRect(),I=document.querySelector('#vcIcon'),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2,e=document.elementFromPoint(x,y),hit=[].filter.call(document.querySelectorAll('button'),function(q){if(q.id==='vcIcon'||!q.offsetParent)return false;var r=q.getBoundingClientRect();return r.width&&r.left<b.right-1&&r.right>b.left+1&&r.top<b.bottom-1&&r.bottom>b.top+1}).map(function(q){return q.id||q.className});
  var st=document.querySelector('#sceneView .stage').getBoundingClientRect();return {top:!!(e&&e.closest('#vcIcon')),hit:hit,w:I.offsetWidth,h:I.offsetHeight,right:st.right-b.right,up:b.top-st.top,in:b.right<=innerWidth&&b.top>=0,over:document.documentElement.scrollWidth-innerWidth}}"""
 with sync_playwright() as pw:
@@ -114,9 +121,10 @@ with sync_playwright() as pw:
     for q, y, vb, vbc in (('Did you see the lions?', '*Yes*! *We* *saw* a *lion*!', ['Did', 'see'], ['saw']), ('Did you sleep well?', '*Yes*, I *did*. I *slept* very *well*.', ['Did', 'sleep'], ['did', 'slept']), ('Are you looking for a gift?', "*Yes*, I'm *looking* for a *cup*.", ['Are', 'looking'], ["I'm", 'looking']), ('Would you like a bag?', '*Yes*, *please*.', ['Would', 'like'], [])):
         p.g.evaluate("v=>__start(v)", V0); p.go(200); p.g.evaluate(TURN, [q, y]); x = p.until(lambda s: s['cue'] and s['way'], step=50); p.go(200); p.shot('14-ans%d' % len(vbc)); chk('答えの文でも同じ動詞が光る: %s → %s' % (q, y.replace('*', '')), x['vb'] == vb and x['vbc'] == vbc and 'カンペを そのまま' in x['way'], x)
     r = p.g.evaluate("()=>{var a=[].map.call(document.querySelectorAll('.cue .w'),function(x){return x.textContent}).join(' ');VCOMP.set(false);var b=[document.querySelectorAll('.cue .w.vbc').length,document.querySelectorAll('.vcway').length,document.querySelectorAll('.cue.vcw').length];VCOMP.set(true);return [a,b,document.querySelectorAll('.vcway').length]}"); chk('カンペが出ている途中で消しても、光も1行もその場で消えて、いつものカンペに戻る。出せば戻る', r == ['Yes, please.', [0, 0, 0], 1], r)
-    p.g.evaluate("v=>__start(v)", V0); p.go(200); p.g.evaluate(TURN, ['Do you want to stay or go back?', '', [{'y': '*We* *want* to *stay*.', 'jp': 'いたいです。', 'k': 'a'}, {'y': '*Let* us *go* *back*.', 'jp': 'もどります。', 'k': 'b'}]]); x = p.until(lambda s: s['dqv'] and s['way'], step=50); p.go(200); p.shot('15-pick')
-    chk('選ぶ番: 「言いたい文を、1つ」と出て、選ぶ文の中でも同じ動詞が光る', '1つ 選んでね' in x['way'] and [v[1] for v in x['dqv']] == ['want stay', 'go'], x)
-    p.g.evaluate("()=>{__start('nbo_eikaiwa1');__T.ev('FT').start(function(){})}"); x = p.until(lambda s: s['way'], 20000); p.go(300); p.shot('16-free'); chk('自由に答える番: 「カンペなし。自分の言葉で」と、ちがう色で出る', 'カンペなし。自分の言葉で、自由に 答えてね' in x['way'] and p.g.evaluate("()=>!!document.querySelector('.ftbox .vcway.free')&&document.documentElement.scrollWidth<=innerWidth"), x)
+    OPT = ['Do you want to stay or go back?', '', [{'y': '*We* *want* to *stay*.', 'jp': 'いたいです。', 'k': 'a', 'card': 'ここにいる', 'ico': '🏠'}, {'y': '*Let* us *go* *back*.', 'jp': 'もどります。', 'k': 'b', 'card': 'もどる', 'ico': '🚕'}]]
+    p.g.evaluate("v=>__start(v)", V0); p.go(200); p.g.evaluate(TURN, OPT); p.g.evaluate("()=>{var S=__T.ev('G').scene;__T.ev('clearTimers')();__T.ev('evOpts')(S.turns[0])}"); p.go(300); x = p.st(); p.shot('15-pick')
+    chk('選ぶ番: 「言いたいことを、1つ」と出て、選ぶ文の中でも同じ動詞が光る', '1つ 選んでね' in x['way'] and [v[1] for v in x['dqv']] == ['want stay', 'go'], x)
+    p.g.evaluate("v=>__start(v)", V0); p.go(200); p.g.evaluate(TURN, OPT); x = p.until(lambda s: s['g']['ph'] == 'opts'); p.go(400); p.shot('15-cards'); x = p.st(); chk('絵のカードで選ぶ番にも、同じ1行が出る', '1つ 選んでね' in x['way'], x)
     p.g.evaluate("()=>__map()"); p.open('london')
     # ---------- 光らせない所 ----------
     p.g.evaluate("()=>{var v=Object.keys(__T.ev('DLG')).filter(function(k){return /^lon_/.test(k)})[0];__start(v)}"); p.go(200)
@@ -148,18 +156,21 @@ with sync_playwright() as pw:
         p.g.click('.vcinv .opt button:nth-child(%d)' % (2 if w == 390 else 3)); x = p.st(); p.shot('18-yay' + city); chk(nm + ': 押すと、ルルがよろこぶ', x['inv'] == 'やったー！ 行こう、行こう！', x)
         x = p.until(lambda s: s['sch'], 30000); chk(nm + ': 2人で歩いて、先生を選ぶ画面へ着く', len(x['sch']) >= 3 and not x['inv'], x); p.shot('19-teachers' + city)
         p.g.evaluate("()=>{var a=[].slice.call(document.querySelectorAll('#sch208 .opt button'));(a.filter(function(b){return /Cafe teacher/.test(b.textContent)})[0]||a[0]).click()}")
-        x = p.until(lambda s: 'I have a gift for you' in s['text'] or s['menu'], 90000); chk(nm + ': あいさつのあと、先生が「Wait! I have a gift for you.」', 'I have a gift' in x['text'] and not x['menu'] and re.search(r'^nbo_eikaiwa1$|^lon_sch_', x['g']['vid'] or ''), x); p.shot('20-gift' + city)
+        x = p.talk(lambda s: 'I have a gift for you' in s['text'] or s['menu']); chk(nm + ': あいさつのあと、先生が「Wait! I have a gift for you.」', 'I have a gift' in x['text'] and not x['menu'] and re.search(r'^nbo_eikaiwa1$|^lon_sch_', x['g']['vid'] or ''), x); p.shot('20-gift' + city)
         x = p.until(lambda s: s['iget'] == 'pop', 20000, 50); chk(nm + ': 動詞のコンパスをもらう画面になる', x['iget'] == 'pop', x)
         p.until(lambda s: s['rows']); p.g.click('[data-vc=use]'); x = p.until(lambda s: s['ok']); p.g.click('#vcOk'); x = p.until(lambda s: s['menu'], 20000); p.shot('21-menu' + city)
         chk(nm + ': ためし終わると、いつもの先生のメニューへ。コンパスはオンのまま', len(x['menu']) >= 2 and x['icon'] and x['tried'] and not x['errs'], x)
+        if not city:
+            p.g.click('[data-k242=free]'); HA = "()=>{var b=[].filter.call(document.querySelectorAll('#panel button'),function(q){return q.offsetParent&&q.textContent==='はなす'})[0];if(b)b.click()}"   # はじめの1回だけ出る「ここから先の相手はAIです」
+            for _ in range(60):
+                p.g.evaluate(HA); p.g.clock.fast_forward(200)
+            x = p.until(lambda s: 'カンペなし' in s['way'], 30000); p.go(300); p.shot('16-free'); x = p.st(); chk(nm + ': 自由に答える番は「カンペなし。自分の言葉で、自由に 答えてね」と、ちがう色で出る', x['way'] == '💬 カンペなし。自分の言葉で、自由に 答えてね' and p.g.evaluate("()=>!!document.querySelector('.ftbox .vcway.free')&&document.documentElement.scrollWidth<=innerWidth"), x)
+            p.g.evaluate("()=>__start('nbo_eikaiwa1')"); p.go(200)
         p.g.evaluate("()=>__cont()"); x = p.until(lambda s: s['menu'] or s['iget'], 20000); chk(nm + ': もう一度カフェへ来ても、2回目はもらわない', len(x['menu']) >= 2 and not x['iget'], x)
         r = p.g.evaluate("()=>{__map();return VCOMP.want()}"); chk(nm + ': もらった後は、もう誘わない', r is False, r); p.ctx.close()
     p = P(br); r = p.g.evaluate("()=>{__map();return [VCOMP.want(),!!document.querySelector('.vcinv')]}"); p.go(5000); chk('点検モードでは誘わない', r == [False, False] and not p.st()['inv'], r)
     p.g.evaluate("()=>{window.__CHK=false;__start('nbo_immig2')}")
-    for _ in range(900):
-        x = p.st()
-        if x['iget'] or x['g']['view'] == 'map': break
-        p.g.evaluate("()=>{var b=[].filter.call(document.querySelectorAll('#panel .dq,#panel .jcard,#panel .btn.go,.wcard .btn,#panel .btn'),function(q){return q.offsetParent&&!q.disabled&&!/ヘルプ|もういちど|おてほん/.test(q.textContent)})[0];if(b)b.click()}"); p.g.clock.fast_forward(150)
+    x = p.talk(lambda s: s['iget'] or s['g']['view'] == 'map')
     chk('入国審査を最後まで話しても、もうそこではもらわない', not x['iget'] and not x['has'], x); p.ctx.close()
     # ---------- 本物の見張り: 印なしのページで、地図に落ち着くと自分から誘う ----------
     p = P(br); p.g.goto(BASE + '/tour/index.html?fr=off&mr=0'); p.g.wait_for_function('!!window.__T&&!!window.VCOMP'); p.g.evaluate(SETUP); p.g.evaluate(INVITE, 'stay'); x = p.until(lambda s: s['inv'], 20000); chk('地図に戻って落ち着くと、ルルが自分から誘いに来る', x['inv'] == '英会話カフェあるよ、立ち寄ろうよ', (x, p.g.evaluate("()=>{var e=document.elementFromPoint(innerWidth/2,innerHeight*.55);return [VCOMP.want(),e&&(e.id||e.className)]}"))); p.ctx.close()

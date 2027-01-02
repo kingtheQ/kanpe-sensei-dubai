@@ -13467,7 +13467,7 @@ var VCOMP=(function(){
   again:'光った言葉を使って、もう1回 言ってみよう！',
   how:'こうやって使うんだよ。オフにしてカンペのままでしたい時は、アイコンをもう1回タップすると消えるよ。もう一度出したい時は、道具からチェックしてね',
   off:'道具から、いつでも出せるよ。',ok:'OK',back:'ルルのカバンに 入れたよ',back2:'押すと、また出せる',
-  way:{read:'📖 カンペを そのまま、声に出して 読んでね',tap:'📖 カンペの順に、単語を 押してね',ear:'👂 お手本を まねして、言ってね',pick:'👆 言いたい文を、1つ 選んでね',free:'💬 カンペなし。自分の言葉で、自由に 答えてね'}};
+  way:{read:'📖 カンペを そのまま、声に出して 読んでね',tap:'📖 カンペの順に、単語を 押してね',ear:'👂 お手本を まねして、言ってね',pick:'👆 言いたいことを、1つ 選んでね',free:'💬 カンペなし。自分の言葉で、自由に 答えてね'}};
  function keep(){if(!save.keep||typeof save.keep!=='object')save.keep={};return save.keep}
  function put(k,v){var q=keep();if(v)q[k]=1;else delete q[k];storeSave()}
  /* 覚える所は旅のセーブ1つ(save.keep)だけ。アイコン・道具・設定の3か所とも、ここを見る。「つづきから」で残り、「はじめから」で消える */
@@ -13516,7 +13516,7 @@ var VCOMP=(function(){
  function way(k){return el('div','vcway'+(k==='free'?' free':k==='pick'?' pick':''),X.way[k])}
  var PB=0;
  function deco(){if(PB||!OB)return;PB=1;try{
-  var ok=on()&&G.view==='scene'&&G.scene&&!G.camp,T=ok&&G.scene.turns?G.scene.turns[G.ti]:null,c=panel.querySelector('.cue'),f=panel.querySelector('.ftbox'),b=panel.querySelector('.dqbox'),o=panel.querySelector('.vcway');
+  var ok=on()&&G.view==='scene'&&G.scene&&!G.camp,T=ok&&G.scene.turns?G.scene.turns[G.ti]:null,c=panel.querySelector('.cue'),f=panel.querySelector('.ftbox'),b=panel.querySelector('.dqbox,.jcards'),o=panel.querySelector('.vcway');
   if(!ok){if(o)o.parentNode.removeChild(o);if(c){c.classList.remove('vcw');glow(c,null);if(o)fitCue(c)}}
   else if(c){if(!(T&&T.diag)){glow(c,T);if(!o){var bl=c.classList.contains('blind');c.classList.add('vcw');c.appendChild(way(bl?'ear':!SR||PREF.silent?'tap':'read'));fitCue(c)}}}
   else if(f){if(!o)f.insertBefore(way('free'),f.firstChild)}
