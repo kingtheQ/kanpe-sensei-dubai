@@ -1,6 +1,6 @@
 /* 未来の声の水晶(試作)の恒常テストの道具・ブラウザ不要。
    生成ページ(tour/index.html)から CRYS の部分だけを取り出し、node の vm で動かす。画面・マイク・保存(IndexedDB)・声を作る部品は作り物。
-   見るもの: 日本語の宣言を残す流れ / 16さい未満は残さない / 3日目の夢で「ほしいか」 / 裏で作る / 約3分後にカバンが光る /
+   見るもの: 日本語の宣言を残す流れ / 16さい未満は残さない / 3日目の夢で「ほしいか」 / 裏で作る / 約3分後にポケットが光る /
    作れなかったら「何も言わないね」→ 次の夢で「もういちど チャレンジ」/ ルルのポケットで消す(確認つき) / 通信に声を出さない / 点検の欄。
    声の出来・速さ・iPhone の Safari で動くかは見ない(実機で確認)。
    使い方: node crystal_harness.js <リポジトリの根> → 標準出力の最後の行に JSON */
@@ -142,11 +142,11 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   out.mkCleared=h.save.crys.mk===undefined;out.ph=h.C.state().st.ph;
   out.pocketShown=!!h.pocketBtn();out.pocketAria=h.pocketBtn()&&h.pocketBtn()['_a_aria-label'];
   const mb=h.body.kids[0].kids.map(n=>n.id);out.pocketOrder=mb;
-  /* 4. 約3分たつまでは光らない → たったら(地図に2回続けていたら)ルルのカバンが光る */
+  /* 4. 約3分たつまでは光らない → たったら(地図に2回続けていたら)ルルのポケットが光る */
   h.ctx.showMap();h.C._tick();h.C._tick();await settle();out.before3min=!!h.ov();
   h.G.view='scene';h.jump(181000);h.C._tick();h.C._tick();await settle();out.notInScene=!!h.ov();
   h.G.view='map';h.C._tick();await settle();out.firstTick=!!h.ov();h.C._tick();await settle();
-  out.bag=/キング、カバンが光ってる！/.test(h.ovText());out.bagButtons=h.buttons().map(b=>b.textContent);
+  out.bag=/キング、ポケットが光ってる！/.test(h.ovText());out.bagButtons=h.buttons().map(b=>b.textContent);
   h.press(/とり出す/);await settle();
   out.shine=/水晶が光ってる！ できあがってるよ。/.test(h.ovText());out.luluDelete=/声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。/.test(h.ovText());
   out.openButtons=h.buttons().map(b=>b.textContent);out.aiLabel=/この声はAIで作りました/.test(h.ovText());out.credit=/CC BY 4\.0/.test(h.ovText());
@@ -183,7 +183,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   k.trip.day=3;k.trip.days=[{d:3}];k.C.take(()=>{},false);await settle();
   out.u16dream=k.ctx.DLG.dream_c245.lines.some(l=>/my voice will be inside/.test(l.n||''));
   k.G.evCont();await settle();k.press(/^ほしい$/);await settle(20);out.u16import=k.imported.length;
-  await bagTime(k);out.u16bag=/カバンが光ってる/.test(k.ovText());k.press(/とり出す/);await settle();
+  await bagTime(k);out.u16bag=/ポケットが光ってる/.test(k.ovText());k.press(/とり出す/);await settle();
   out.u16text=/賢者の声が入ってる/.test(k.ovText());out.u16ai=/AIで作りました/.test(k.ovText());
   k.press(/▶ 水晶をなでる/);await settle(30);out.u16said=k.said.filter(s=>s.who==='sage'&&k.C.EN.includes(s.t)).map(s=>s.t);
   k.press(/水晶をしまう/);await settle();k.pocketBtn().click();await settle();k.press(/水晶を消す/);await settle();
@@ -238,7 +238,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   lt.C.take(()=>{},false);await settle();lt.G.evCont();await settle();lt.press(/^ほしい$/);await settle(20);
   await bagTime(lt);lt.C._tick();lt.C._tick();await settle();out.late={before:!!lt.ov(),ph:lt.C.state().st.ph,bag:lt.save.crys.bag};
   go(lt.ctx.__FAKE);await settle(80);lt.C._tick();await settle();lt.C._tick();await settle();
-  out.late.after=/カバンが光ってる/.test(lt.ovText());out.late.ph2=lt.C.state().st.ph;
+  out.late.after=/ポケットが光ってる/.test(lt.ovText());out.late.ph2=lt.C.state().st.ph;
   /* 14b. 作り方の改善: ① 手本を音の高さそのまま1.3倍ゆっくり ② 文の区切りに間＋最大1.25倍で毎分150語へ(KING 実機 2026-12-16) */
   let pz=make({speech:true,db:{ja:JA},save:{crys:{age:'y',jd:1}},trip:{day:3,days:[{d:3}]}});await settle();
   pz.C.take(()=>{},false);await settle();pz.G.evCont();await settle();pz.press(/^ほしい$/);await settle(80);
@@ -261,7 +261,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   out.e1={started:e1.started.slice(en0),crysScene:!!e1.ctx.DLG.win_decl_crys,ja:!!(e1.DB.ja&&e1.DB.ja.buf),jd:e1.save.crys.jd};
   await settle(20);
   out.e1.after={view:e1.G.view,winRun:e1.ctx.WINRUN||0,winSame:JSON.stringify(e1.save.win)===w0,ended:e1.ctx.ENDED||0,ja:!!(e1.DB.ja&&e1.DB.ja.buf),evCont:e1.G.evCont};
-  /* 16. 本編: 3日目の夢 → ほしい → 16さい以上 → 日本語 → これで決まり → 賢者 → 目がさめる → 約3分後にカバン → なでる(2026-12-21夜: 英語の宣言はもう言わない) */
+  /* 16. 本編: 3日目の夢 → ほしい → 16さい以上 → 日本語 → これで決まり → 賢者 → 目がさめる → 約3分後にポケット → なでる(2026-12-21夜: 英語の宣言はもう言わない) */
   let e2=make({save:{crys:{}},trip:{day:3,days:[{d:3}]}});await settle();let e2d=0;
   e2.C.take(()=>{e2d++;e2.ctx.showMap()},false);await settle();e2.G.evCont();await settle();e2.press(/^ほしい$/);await settle();
   out.e2={age:/16さい以上？/.test(e2.text())};e2.press(/^はい$/);await settle();out.e2.paper=e2.C.JP.every(t=>e2.text().includes(t));
@@ -269,7 +269,7 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   out.e2.started=e2.started.slice(e2n0);out.e2.crysScene=!!e2.ctx.DLG.win_decl_crys;
   await settle(80);
   out.e2.bye=e2d===1;out.e2.got=e2.save.crys.got;out.e2.import=e2.imported.length;out.e2.fut=!!(e2.DB.fut&&e2.DB.fut.buf);out.e2.ja=!!(e2.DB.ja&&e2.DB.ja.buf);out.e2.winRun=e2.ctx.WINRUN||0;
-  await bagTime(e2);out.e2.bag=/カバンが光ってる/.test(e2.ovText());e2.press(/とり出す/);await settle();const p2=e2.played.length;e2.press(/▶ 水晶をなでる/);await settle(20);out.e2.played=e2.played.slice(p2);
+  await bagTime(e2);out.e2.bag=/ポケットが光ってる/.test(e2.ovText());e2.press(/とり出す/);await settle();const p2=e2.played.length;e2.press(/▶ 水晶をなでる/);await settle(20);out.e2.played=e2.played.slice(p2);
   /* 12. マイクが使えない・こえを ださない モード */
   let m=make({micDeny:true});await settle();let n3=0;m.C.jpScene(()=>{n3++});await settle();m.press(/^はい$/);await settle();m.press(/声を のこす/);await settle(20);
   out.micDeny={msg:/マイクが使えない/.test(m.text()),ja:!!m.DB.ja};m.press(/つぎへ/);await settle();out.micDeny.next=n3;
@@ -289,8 +289,8 @@ async function bagTime(h){h.G.view='map';h.jump(181000);h.C._tick();await settle
   c.save.crys.got=1;c.save.crys.no=1;const b3=all2(sec).find(nn=>nn.tag==='button'&&/3日目の夢/.test(nn.textContent));b3.click();await settle();
   out.chkDream={vid:c.started.slice(-1)[0],got:c.save.crys.got,no:c.save.crys.no};
   c.G.evCont();await settle();c.press(/^ほしい$/);await settle(60);c.ctx.showMap();
-  const b4=all2(sec).find(nn=>nn.tag==='button'&&/カバンが光るまで待たない/.test(nn.textContent));b4.click();c.C._tick();await settle();c.C._tick();await settle();
-  out.chkBag=/カバンが光ってる/.test(c.ovText());
+  const b4=all2(sec).find(nn=>nn.tag==='button'&&/ポケットが光るまで待たない/.test(nn.textContent));b4.click();c.C._tick();await settle();c.C._tick();await settle();
+  out.chkBag=/ポケットが光ってる/.test(c.ovText());
   const b5=all2(sec).find(nn=>nn.tag==='button'&&/作れなかったあとの夢へ/.test(nn.textContent));b5.click();await settle();out.chkRetry=(c.G.scene&&c.G.scene.vid)||c.started.slice(-1)[0];
 
   /* 10. 水晶がなかなか聞けない(2026-12-16 KING 実機「カバンの中で光をためている」のまま、ポケットに聞くボタンがない) */

@@ -2,7 +2,7 @@
 /* ===== タスク228: 羽田の出発ゲートで、木の飛行機を拾う場面(秘密イベント043の「拾う」を覚えていられる形に) =====
    データは wplane228_data.py(hnd_gate_ow / hnd_gate_star の最後の会話のあとに inter を1つ。anim='wp228'・8.6秒・字幕4行・声なし)。
    時間割(秒): 0〜2.6 親子が右へ走って出ていく(男の子の手の飛行機が 約1.0 で床に落ちる) / 2.6 落ちた飛行機がきらっと光る(ding)
-              3.3〜5.5 まんなかの枠で飛行機を大きく見せる(sparkle) / 5.6 床の飛行機がぽんと消えて、ルルのカバンのあたりできらり(poof)
+              3.3〜5.5 まんなかの枠で飛行機を大きく見せる(sparkle) / 5.6 床の飛行機がぽんと消えて、ルルのポケットのあたりできらり(poof)
    ゲートの絵(art.js の hgate_ow / hgate_st)はそのまま描き、その上に重ねる(ARTframe を包む)。絵が読めないときは、古いドットの画面に小さく描く(fg)。
    新しい素材ファイル・保存キー・外部通信はなし。 */
 var WP228={MS:8600,HU:.55,DROP:1.0,WALK:2.6,DING:2.6,ZOOM0:3.3,ZOOM1:5.5,PICK:5.6,
@@ -43,7 +43,7 @@ var WP228={MS:8600,HU:.55,DROP:1.0,WALK:2.6,DING:2.6,ZOOM0:3.3,ZOOM1:5.5,PICK:5.
   if(p>=W.ZOOM0&&p<W.ZOOM1){var z=Math.min(1,(p-W.ZOOM0)/.2,(W.ZOOM1-p)/.2),bw=560*z,bh=340*z,cx=768,cy=330;
    if(z>.05){P('#c9a03a',cx-bw/2-8,cy-bh/2-8,bw+16,bh+16);P('#10131f',cx-bw/2,cy-bh/2,bw,bh);P('#26304a',cx-bw/2,cy+bh/2-bh*.22,bw,bh*.22);
     if(z>=1){W.plane(P,cx-14*14,cy-7*14-16,14);var g2=(Math.sin((p-W.ZOOM0)*7)+1)/2;W.glint(P,cx+200,cy-120,10+g2*10,g2);W.glint(P,cx-190,cy-90,6+(1-g2)*8,1-g2)}}}
-  /* 4) ぽんと消えて、ルルのカバンへ */
+  /* 4) ぽんと消えて、ルルのポケットへ */
   if(p>=W.PICK){W.poof(P,dropX+14*W.HU*u,floorY-14,(p-W.PICK)/.7,2.2);var q2=(p-W.PICK-.5)/.9;if(q2>0&&q2<1)W.glint(P,690,800,10+Math.sin(q2*Math.PI)*12,Math.sin(q2*Math.PI))}},
  tick:function(p,S){var an=S.anim;if(!an)return;try{
   if(p>=WP228.DING&&!an.w1){an.w1=1;Snd.fx('ding')}

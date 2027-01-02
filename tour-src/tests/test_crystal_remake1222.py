@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     chk('2 作り直しの説明に、何こめか(2こめ／3こまで)と、変わるところ(毎分150語→130語)が出る', '2こめ／3こまで' in t and '変わるところ' in t and '150語 → 130語' in t, t); shot('remake-fast')
     click(pg, '作り直しを たのむ')
     chk('2 作り直しができる(水晶は2こ・速さの目安130)', wait(pg, "(function(){var s=CRYS.state().save;return s.n===2&&s.rm&&s.rm.ok})()") and st(pg)['tune'] == {'pace': 130}, st(pg))
-    chk('2 たのんだあと、ルルが「できたら、またカバンが光る」と言う', 'またカバンが光る' in pg.evaluate(TXT)); click(pg, 'とじる')
+    chk('2 たのんだあと、ルルが「できたら、またポケットが光る」と言う', 'またポケットが光る' in pg.evaluate(TXT)); click(pg, 'とじる')
     pg.evaluate("CRYS._bag()"); pg.wait_for_timeout(300); t = pg.evaluate(TXT)
     chk('2 2こめは賢者の一言なしで、ルル「作り直した水晶だよ」', '作り直した水晶だよ' in t and 'last crystal' not in t, t)
     click(pg, 'とり出す'); pg.wait_for_timeout(300); t = pg.evaluate(TXT)

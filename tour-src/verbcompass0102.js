@@ -1,7 +1,7 @@
 /* ===== 動詞のコンパス(キング 2027-01-02) =====
    キングの言葉: 「コンパスがオンの間は、どの場面でも相手の動詞が光って表示される」「使うか使わないかは本人が選ぶ。設定画面でもオン・オフできる」「光るのは基本動詞だけではなく、相手の質問の動詞全部」
    1. VTAG  : 質問の文 → 光らせる語(表 = verbs0102_data.py)。外へは通信しない
-   2. VCOMP : ルルが誘う → 英会話カフェの先生がくれる → 「使う」 → 同じ先生と1回ためす → ルルの説明。オン・オフは 右上のアイコン / 地図の🎒の「道具」 / 設定の「ルルのカバン」の3か所(覚える所は save.keep の1つ)
+   2. VCOMP : ルルが誘う → 英会話カフェの先生がくれる → 「使う」 → 同じ先生と1回ためす → ルルの説明。オン・オフは 右上のアイコン / 地図の🎒の「道具」 / 設定の「ルルのポケット」の3か所(覚える所は save.keep の1つ)
       オンの間: 質問の動詞が光る・答えの文でも同じ動詞が光る・カンペを読む番か自由に答える番かを1行で出す
       it_vcomp=持っている  vc_off=オフ  vc_tried=ためし終わった
    恒常テスト: tests/test_verbcompass0102.py(決まりと、相手の質問2,172文の正解表)・tests/test_verbcompass0102_ui.py(実ブラウザ) */
@@ -112,7 +112,7 @@ var VCOMP=(function(){
   
   again:'光った言葉を使って、もう1回 言ってみよう！',
   how:'こうやって使うんだよ。オフにしてカンペのままでしたい時は、アイコンをもう1回タップすると消えるよ。もう一度出したい時は、道具からチェックしてね',
-  off:'道具から、いつでも出せるよ。',ok:'OK',back:'ルルのカバンに 入れたよ',back2:'押すと、また出せる',
+  off:'道具から、いつでも出せるよ。',ok:'OK',back:'ルルのポケットに 入れたよ',back2:'押すと、また出せる',
   way:{read:'📖 カンペを そのまま、声に出して 読んでね',tap:'📖 カンペの順に、単語を 押してね',ear:'👂 お手本を まねして、言ってね',pick:'👆 言いたいことを、1つ 選んでね',free:'💬 カンペなし。自分の言葉で、自由に 答えてね'}};
  function keep(){if(!save.keep||typeof save.keep!=='object')save.keep={};return save.keep}
  function put(k,v){var q=keep();if(v)q[k]=1;else delete q[k];storeSave()}
@@ -182,7 +182,7 @@ var VCOMP=(function(){
  /* ---------- アイコン(場面の絵の右上) ---------- */
  function icon(){var b=$m('vcIcon');if(b)return b;var st=document.querySelector('#sceneView .stage');if(!st)return null;
   b=el('button');b.id='vcIcon';b.type='button';b.hidden=true;b.setAttribute('aria-label',X.name+'を オフにする');b.appendChild(pic());b.addEventListener('click',function(ev){ev.stopPropagation();self.set(false);toast(st)});st.appendChild(b);return b}
- /* 消した直後だけ、どこへ行ったかを出す。押すと、ルルのカバン(設定)の「道具」が開く(キング 2027-01-02「もう一度出せるようにしてほしい」) */
+ /* 消した直後だけ、どこへ行ったかを出す。押すと、ルルのポケット(設定)の「道具」が開く(キング 2027-01-02「もう一度出せるようにしてほしい」) */
  var TT=0;function untoast(){clearTimeout(TT);var t=$m('vcToast');if(t)t.remove()}
  function toast(st){untoast();var b=el('button');b.id='vcToast';b.type='button';b.appendChild(document.createTextNode('🎒 '+X.back));b.appendChild(el('small','',X.back2));b.addEventListener('click',function(ev){ev.stopPropagation();untoast();openSettings();var r=document.querySelector('#setBody .vctool');if(r){r.scrollIntoView({block:'center'});r.querySelector('button').focus({preventScroll:true})}});st.appendChild(b);
   TT=setTimeout(untoast,7000)}
@@ -191,11 +191,11 @@ var VCOMP=(function(){
   [].forEach.call(document.querySelectorAll('.vctool button'),tick);}
  self.sync=sync;
 
- /* ---------- 道具(地図の🎒の中)・設定のルルのカバンの中 ---------- */
+ /* ---------- 道具(地図の🎒の中)・設定のルルのポケットの中 ---------- */
  self.row=function(c,before){if(!has()||!c)return;css();var d=el('div','vctool'),b=el('button'),i=el('i','');d.appendChild(el('div','h',X.head));b.type='button';b.setAttribute('role','checkbox');b.appendChild(i);b.appendChild(pic());b.appendChild(el('span','',X.name));
   b.addEventListener('click',function(){self.set(!on())});d.appendChild(b);tick(b);c.insertBefore(d,before||null);sync()};   /* 水晶のポケットは、箱を画面に入れる前に呼ぶ。だから自分の印は、じかに付ける */
- /* 設定の「ルルのカバン」のいちばん上にも、同じ「道具」の段 */
- function setting(){var s=[].filter.call($m('setBody').children,function(x){return /^ルルのカバン/.test(x.textContent)})[0];if(s)self.row(s,s.children[1])}
+ /* 設定の「ルルのポケット」のいちばん上にも、同じ「道具」の段 */
+ function setting(){var s=[].filter.call($m('setBody').children,function(x){return /^ルルのポケット/.test(x.textContent)})[0];if(s)self.row(s,s.children[1])}
 
  /* ---------- 手に入れる → 「使う」 → その場で1回ためす ---------- */
  function lastTurn(S){return S.turns&&S.turns[S.turns.length-1]}

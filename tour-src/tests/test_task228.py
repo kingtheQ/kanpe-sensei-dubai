@@ -6,7 +6,7 @@
   これまで: 拾うのは画面に何も出ず、カバンの記録に「ひろった もの」と出るだけだった(タスク043/059)。
   いま: 出発ゲートの最後の会話のあと 8.6 秒の場面(会話の番は増やさない)。
     隣のベンチの親子(お父さんと男の子)が別の便に呼ばれて走っていく → 男の子の手から木の飛行機が落ちる → きらっ →
-    まん中の額に「青いしっぽの、木の飛行機」が大きく出る → ぽんと消えてルルのカバンへ。文字だけ4行(声なし)。
+    まん中の額に「青いしっぽの、木の飛行機」が大きく出る → ぽんと消えてルルのポケットへ。文字だけ4行(声なし)。
     最後の一言「また会えたら、返そうね。」で、あとで返せることだけを匂わせる(28日目の羽田・持ち主の言葉は出さない)。
   生成ページを node で動かして確かめる(tests/wplane228_harness.js):
     G  ゲートの場面(oneworld / スターアライアンス): 本物の advance() で、最後の会話のあと場面→Clear!→保存の keep.hnd1
@@ -87,7 +87,7 @@ ok(b05[1] < b28[1] and b28[3] >= 920, 'F3 男の子の手(0.5s)から床(2.8s)�
 ok(C['tire'] and '#c9a03a' not in cols('2.8') and '#c9a03a' in cols('4.2') and '#c9a03a' in cols('5.4'), 'F4 額(金の枠)は 3.3〜5.5 秒だけ')
 big = planebox('4.2')
 ok(big[2] - big[0] >= 150, 'F5 額の中の飛行機は大きい(しっぽの幅 %dpx)' % (big[2] - big[0]), big)
-ok(not (WOOD & cols('5.7')) and not (WOOD & cols('6.5')), 'F6 5.6 秒でぽんと消える(ルルのカバンへ)')
+ok(not (WOOD & cols('5.7')) and not (WOOD & cols('6.5')), 'F6 5.6 秒でぽんと消える(ルルのポケットへ)')
 ok(len(F['8.4']) == 0, 'F7 最後は何も描かない(Clear! の前)', len(F['8.4']))
 ok(D['fgOk'] is True, 'F8 古い画面(絵が読めないとき)でも落ちない', D['fgOk'])
 
@@ -116,10 +116,10 @@ ok("keep') == 'hnd1'" in src or "['keep'] == 'hnd1'" in src, 'R4 データ: 場�
 ok("' わすれもの：あおい しっぽの きの ひこうき'" in read('tour-src/build.py'), 'B1 カバンの記録「ひろった/かえした わすれもの：あおい しっぽの きの ひこうき」')
 pages = []
 for dp, dn, fn in os.walk(os.path.join(root, 'tour')):
-    if 'index.html' in fn and "sSec('ルルのカバン')" in open(os.path.join(dp, 'index.html'), encoding='utf-8').read():   # 段の名前: 2027-01-02 キング「ルルのカバン」だけに変える(もとは「ルルの カバンの きろくちょう」)
+    if 'index.html' in fn and "sSec('ルルのポケット')" in open(os.path.join(dp, 'index.html'), encoding='utf-8').read():   # 段の名前: 2027-01-02 15:43 キング「「ルルのポケット」に統一で。」(もとは「ルルの カバンの きろくちょう」→ 同じ日の朝「ルルのカバン」)
         pages.append(os.path.join(dp, 'index.html'))   # ゲームのページだけ(maptest などの試しのページは除く)
 ok(len(pages) == 15, 'B2 ゲームのページは15', len(pages))
-ok(not [q for q in pages if 'きろくちょう' in open(q, encoding='utf-8').read()], 'B2b 設定の段は「ルルのカバン」だけ。前の名前はどのページにも残っていない')
+ok(not [q for q in pages if re.search('きろくちょう|ルルの ?カバン|カバンが光', open(q, encoding='utf-8').read())], 'B2b 設定の段は「ルルのポケット」だけ。前の名前はどのページにも残っていない')
 for pth in pages:
     t = open(pth, encoding='utf-8').read(); rel = os.path.relpath(pth, root)
     ok('わすれもの：あおい しっぽの きの ひこうき' in t and 'ちいさな わすれもの' not in t, 'B3 %s カバンの記録の文字' % rel)

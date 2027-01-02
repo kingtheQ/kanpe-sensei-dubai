@@ -2027,7 +2027,7 @@ def trip_patches(o, page):
     o, n = re.subn(r"location\.href='((?:\.\./)+world/\?map=1)'(?=(\}\);\$m|\);$|\}\);return b\}|\}\);\n))", r"openWorld1222('\1')", o, flags=re.M)
     if n != 2: raise SystemExit('PATCH MISS (1222 world button %s: %d)' % (page, n))
     o = rep(o, "function mkWorldBtn(){", "function openWorld1222(u){if(typeof PKMAP!=='undefined'&&PKMAP.open)PKMAP.open({gate:u});else location.href=u}\nfunction mkWorldBtn(){")
-    _s5 = "var s5=sSec('ルルのカバン');"
+    _s5 = "var s5=sSec('ルルのポケット');"
     if o.count(_s5) != 1: raise SystemExit('PATCH MISS (210 autosave note %s)' % page)
     o = o.replace(_s5, _s5 + "s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));" + OLDMAP1222)
     o = rep(o, "function closeSettings(){$m('setView').hidden=true;", "function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}")   # 2026-12-25: 閉じたら、自由な会話の続きへ
@@ -2069,7 +2069,7 @@ OLDMAP1222 = ("(function(){var wb=/\\/tour\\/[^\\/]+\\/(index\\.html)?$/.test(lo
     "mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();")
 def record(label, memo=False):
     mm = ("var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));" if memo else '')
-    return ("b.appendChild(s4);voiceSetSection(b);\n var s5=sSec('ルルのカバン');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));"
+    return ("b.appendChild(s4);voiceSetSection(b);\n var s5=sSec('ルルのポケット');s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));"
             "if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','" + label + "の かいわ：'+dn+' / '+TOUR_IDS.length));" + mm + "b.appendChild(s5);CRED1226(b);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}\n $m('setView').hidden=false;")   # 2026-12-25: AIの返事・手紙を知らせる(せっていのいちばん下。aireport1225.js)。開いているあいだは自由な会話を止める
 # ---- 場面の部品(ナイロビ・ドーハ共通) ----
 # 分かれ目(opts)・相手の言い分け(by)・持ち越しの差しかえ(vr)・あとの一言(rep)・自動で始まる場面(auto)・単語バトルに入らない場面(win/ev)

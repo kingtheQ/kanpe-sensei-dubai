@@ -5259,7 +5259,7 @@ function openSettings(){
  var s2=sSec('おんりょう');s2.appendChild(sSlider('おんがく(BGM・まちの おと)','bgm'));s2.appendChild(sToggle('まわりの おと','くうこう・えき・まち・うみの おと','amb'));s2.appendChild(sSlider('リズムの おと','beat'));s2.appendChild(sSlider('ルル・あいての こえ','voice'));b.appendChild(s2);
  var s3=sSec('よみあげ');s3.appendChild(el('div','tt','よみあげの はやさ'));s3.appendChild(sSeg([['ゆっくり',.75],['ふつう',1],['はやい',1.2]],'rate'));s3.appendChild(el('div','tt','ルルの こえの たかさ'));s3.appendChild(sSeg([['ふつう',1.2],['かわいい',1.6],['もっと',2]],'pitch'));b.appendChild(s3);
  var s4=sSec('ひょうじ');s4.appendChild(el('div','tt','カンペの もじの おおきさ'));s4.appendChild(sSeg([['ふつう',0],['おおきい',1]],'big'));s4.appendChild(el('div','tt','場面の説明'));s4.appendChild(sSeg([['日本語',0],['英語だけ',1]],'intro'));b.appendChild(s4);voiceSetSection(b);
- var s5=sSec('ルルのカバン');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','ナイロビの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);CRED1226(b);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
+ var s5=sSec('ルルのポケット');s5.appendChild(el('div','tt','じどうセーブ：いつ とじても、つづきから はじめられます'));(function(){var wb=/\/tour\/[^\/]+\/(index\.html)?$/.test(location.pathname)?'../../world/':'../world/';function mk(id,t,f){var x=el('button','btn sub',t);x.type='button';x.id=id;x.addEventListener('click',f);s5.appendChild(x)}if(TRIP.inTrip())mk('setBundle','チケットを みる',function(){closeSettings();TRIP.bundle({},function(){})});mk('setPrep','しゅっぱつ準備する',function(){location.href=wb+'#set'});mk('setTitle1222','タイトルに もどる',function(){location.href=wb})})();s5.appendChild(el('div','tt','えらんだ チケット：'+(save.ticket==='star'?'Star Alliance':save.ticket==='ow'?'oneworld':'まだ えらんでいない')));if(save.keep&&save.keep.hnd1)s5.appendChild(el('div','tt',(save.seen&&save.seen.hnd_return>0?'かえした':'ひろった')+' わすれもの：あおい しっぽの きの ひこうき'));var dn=0;TOUR_IDS.forEach(function(k){if(save.seen[k]>0)dn++});s5.appendChild(el('div','tt','ナイロビの かいわ：'+dn+' / '+TOUR_IDS.length));var mq=memoLoad();if(mq.length)s5.appendChild(el('div','tt','つぎの たびの メモ：'+mq.join(', ')));b.appendChild(s5);CRED1226(b);if(typeof AIRP!=='undefined')AIRP.section(b);try{FT.hold(1)}catch(e){}
  $m('setView').hidden=false;$m('setBack').focus()}
 function closeSettings(){$m('setView').hidden=true;try{FT.hold(0)}catch(e){}
  if(G.view==='scene'&&G.scene&&!G.scene.hub&&G.cueSil!==undefined&&(G.cueSil!==PREF.silent||G.cueMode!==PREF.mode)&&(G.phase==='cue'||G.phase==='retry'||G.phase==='assist')){G.sid++;clearTimers();stopSay();showCue()}}
@@ -13571,7 +13571,7 @@ function hearScene(pl,d){
              (前の版のオープニングで残した声があれば それを使う)、水晶をくれて、声のしくみの読みこみと声作りを裏で始める。
              ダウンロードするかは聞かない。％も出さない。プレイヤーはそのまま旅を続ける(KING 2026-12-15)
              アプリを閉じて止まった分は、次に開いたときに続きから作る(3回続けて止まったら「作れなかった」)
-         (3) もらって約3分たち、声ができあがっていたら、次に地図にもどったときに、ルルが「カバンが光ってる！」(できていなければ、できてから)→ とり出す → ▶ 水晶をなでる / 水晶をしまう
+         (3) もらって約3分たち、声ができあがっていたら、次に地図にもどったときに、ルルが「ポケットが光ってる！」(できていなければ、できてから)→ とり出す → ▶ 水晶をなでる / 水晶をしまう
              作れなかったら(空き・通信など)、ルルが「水晶、何も言わないね」。次に眠った夢で、賢者が「もういちど チャレンジしてみますか？」
              → その場で「1〜2分お待ちください」と％(戻らない・ボタン固定)→ できたら その場で聞ける。だめなら賢者「水晶は 復活しなかった」で目がさめる
          (4) ルルのポケット(地図の 🎒)で、▶ 水晶をなでる・水晶を消す(「…は削除されます。削除しますか？」の確認つき)
@@ -13838,7 +13838,7 @@ var CRYS=(function(){
 
  /* ===== (2) 夢: 3日目から、賢者が「水晶がほしいか」と聞く。ほしい → 声のしくみの読みこみと声作りを裏で始める
         (ダウンロードするかは聞かない。KING 2026-12-15「その場で1〜2分待たせるのをやめ、裏で作る形にします」) ===== */
- var WAIT=180000;   /* もらってから約3分たった場面で、ルルのカバンが光る */
+ var WAIT=180000;   /* もらってから約3分たった場面で、ルルのポケットが光る */
  function dayNow(fromRoom){try{var t=TRIP.state();if(!fromRoom&&t.days&&t.days.length)return t.days[t.days.length-1].d;return t.day}catch(e){return 0}}
  function kid(){return st().age==='n'}
  function own(){var s=st();return s.age!=='n'&&(HAS.ja||HAS.fut)}
@@ -13923,7 +13923,7 @@ var CRYS=(function(){
   if(!due(fromRoom))return false;
   if(broken())retry(done);else ask(done);return true}
 
- /* ===== (4) もらって約3分たった場面で、ルルのカバンが光る(地図にいるときに、突然) ===== */
+ /* ===== (4) もらって約3分たった場面で、ルルのポケットが光る(地図にいるときに、突然) ===== */
  var OV=null,TK=0,CREDIT='声のしくみ: Pocket TTS(Kyutai, CC BY 4.0)・pocket-tts-js(MIT)';
  function tick(){watch();try{
   var s=st();if(!s.got||s.bag||OV||G.view!=='map'){TK=0;return}
@@ -13957,8 +13957,8 @@ var CRYS=(function(){
   if(nx>=NMAX)lulu(c,'つぎが最後の1こだよ。');
   var r=el('div','bs');c.appendChild(r);o.appendChild(c);
   function go(clip){var s=st(),t=s.tune||{};if(R.st)t.st=R.st;if(R.pace)t.pace=R.pace;s.tune=t;s.rm={why:k,t:Date.now()};delete s.bag;delete s.quiet;s.gt=Date.now();keep();
-   function run(){make(true);var o2=ovOpen(),b2=box(),c2=b2[0];b2[1].appendChild(el('span','','ルルのカバン'));
-    lulu(c2,'水晶を賢者にあずけたよ。作り直せたら、またカバンが光るからね。');
+   function run(){make(true);var o2=ovOpen(),b2=box(),c2=b2[0];b2[1].appendChild(el('span','','ルルのポケット'));
+    lulu(c2,'水晶を賢者にあずけたよ。作り直せたら、またポケットが光るからね。');
     var r2=el('div','bs');r2.appendChild(btn('とじる',function(){ovClose()}));c2.appendChild(r2);o2.appendChild(c2)}
    if(clip)put('ja',clip,function(ok){if(ok)HAS.ja=true;run()});else run()}
   if(!R.rec){r.appendChild(btn('作り直しを たのむ',function(){go(null)}));r.appendChild(btn('やめる',function(){ovClose()},1));return}
@@ -13976,14 +13976,14 @@ var CRYS=(function(){
     function(){if(OV!==me)return;stl.textContent='マイクが使えないみたい。';r.textContent='';r.appendChild(btn('とじる',function(){ovClose()},1))},stop)}
   function stop(){recStop(function(c2){if(OV!==me)return;if(c2&&c2.ms>1500)clip=c2;stl.textContent=clip?'声が のこりました。▶ で聞けます。':'うまく のこらなかった。もういちど押してね。';idle()})}
   idle()}
- function remakeFail(){var s=st(),o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
+ function remakeFail(){var s=st(),o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのポケット'));
   lulu(c,'作り直しは、うまくいかなかったみたい。前の水晶は そのままだよ。');
   if(ST.ph==='fail'&&ST.why)c.appendChild(el('p','',why2jp(ST.why)));
   delete s.rm;delete s.mk;keep();ST={ph:'idle',pct:0};note();   /* 失敗した回は数えない。次に聞いたとき、また作り直しをたのめる */
   var r=el('div','bs');r.appendChild(btn('とじる',function(){ovClose()}));c.appendChild(r);o.appendChild(c)}
  function bagEvent(){var s=st(),rm=(s.rm&&s.rm.ok)?s.rm:null,last=!!rm&&cnt()>=NMAX,o=ovOpen();
-  function first(){o.textContent='';var b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
-   lulu(c,rm?'キング、カバンが光ってる！ 作り直した水晶だよ。':'キング、カバンが光ってる！');
+  function first(){o.textContent='';var b=box(),c=b[0];b[1].appendChild(el('span','','ルルのポケット'));
+   lulu(c,rm?'キング、ポケットが光ってる！ 作り直した水晶だよ。':'キング、ポケットが光ってる！');
    var r=el('div','bs');r.appendChild(btn('とり出す',show));c.appendChild(r);o.appendChild(c)}
   /* 3こめ(最後)は、わたす前に賢者が言う(キング 2026-12-22)。金色のふちと星・クリアの音で特別に */
   function sage(){var b=box(),c=b[0];c.className+=' last';b[1].appendChild(el('span','','✦ 賢者の声 ✦'));
@@ -13996,7 +13996,7 @@ var CRYS=(function(){
    lulu(c2,'声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。');
    hearIt(c2);o.appendChild(c2)}
   if(last)sage();else first()}
- function silentEvent(){var o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
+ function silentEvent(){var o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのポケット'));
   lulu(c,'あれ？ 水晶、何も言わないね。');
   var r=el('div','bs');r.appendChild(btn('水晶をしまう',function(){ovClose()}));c.appendChild(r);o.appendChild(c)}
 
@@ -14097,7 +14097,7 @@ var CRYS=(function(){
  function wmRow(c){try{if(typeof PKMAP!=='undefined'&&PKMAP.open){var r=el('div','bs');r.appendChild(btn('🗺 世界マップ',function(){ovClose();PKMAP.open()}));c.appendChild(r)}}catch(e){}if(window.VCOMP)VCOMP.row(c)}   /* 2027-01-02: 「道具」の段(動詞のコンパスのオン・オフ。持っている時だけ) */
  function kkRow(c){try{if(typeof STALK!=='undefined'&&STALK.cards().length){var r=el('div','bs');r.appendChild(btn('きっかけ帳',function(){ovClose();STALK.book()},1));c.appendChild(r)}}catch(e){}}
  /* ポケットの「いま」(2026-12-16 KING 実機: 「光をためている」だけでは待つ理由が分からない、聞くボタンがない)
-    できている → ▶ 水晶をきく(ここで聞いたら、地図の「カバンが光ってる」はもう出さない)
+    できている → ▶ 水晶をきく(ここで聞いたら、地図の「ポケットが光ってる」はもう出さない)
     作っている → 読みこみ・作るの％と残り時間(戻らない％。閉じても旅を続けても裏で作りつづける)
     まだ始まっていない(声はあるのに止まっている) → ここで作りはじめる
     作れなかった → 理由と「次にホテルで眠ると、夢で賢者がもういちど」(ここで気づいたら、次の夢で賢者が聞く印をつける) */
@@ -14115,10 +14115,10 @@ var CRYS=(function(){
   if(ready()&&s.rm&&s.rm.ok){s.bag=1;keep();bagEvent();return}
   if(ready()){
    if(pend())c.appendChild(el('p','st','作り直しを たのんでいます。'+(working()?workJP():'')+' 前の水晶は聞けます。'));
-   if(!s.bag&&!pend()){s.bag=1;keep()}   /* ポケットで取り出した＝もう地図で「カバンが光ってる」とは言わない */
+   if(!s.bag&&!pend()){s.bag=1;keep()}   /* ポケットで取り出した＝もう地図で「ポケットが光ってる」とは言わない */
    stl.textContent='いま: 光っている(できあがり)';hearIt(c,'▶ 水晶をきく')}
   else if(working()){
-   stl.textContent='いま: カバンの中で光をためている';
+   stl.textContent='いま: ポケットの中で光をためている';
    var t1=el('p','',workJP()),bar=el('div','bar'),fill=el('div','fill');bar.appendChild(fill);fill.style.width=(ST.pct||0)+'%';
    c.appendChild(t1);c.appendChild(bar);
    c.appendChild(el('p','st','できあがると、ここに「▶ 水晶をきく」が出ます。とじても、旅を続けても、裏で作りつづけます。'));
@@ -14151,15 +14151,15 @@ var CRYS=(function(){
   var r=el2('div','row');
   r.appendChild(sbtn('日本語の宣言を のこす',function(){close();chkGo('jp')}));
   r.appendChild(sbtn('3日目の夢へ(ほしいか聞かれる)',function(){close();chkGo('dream')}));
-  r.appendChild(sbtn('カバンが光るまで待たない',function(){var x=st();if(x.got){x.gt=Date.now()-WAIT;keep()}close();showMap()}));
+  r.appendChild(sbtn('ポケットが光るまで待たない',function(){var x=st();if(x.got){x.gt=Date.now()-WAIT;keep()}close();showMap()}));
   r.appendChild(sbtn('作れなかったあとの夢へ',function(){close();showMap();var x=st();if(!x.got){x.got=1;x.gt=Date.now()}x.quiet=1;x.bag=1;keep();if(!ST.ph||ST.ph==='idle')ST={ph:'fail',pct:0,why:'check'};retry(function(){showMap()})}));
   r.appendChild(sbtn('ルルのポケットを開く',function(){close();showMap();pocket()}));
   r.appendChild(sbtn('水晶の声を けす',function(){clearAll(function(){rebuild()})}));
   r.appendChild(sbtn('16さいの答えを消す',function(){var x=st();delete x.age;delete x.jd;keep();rebuild()}));
   bx.appendChild(r);
   var left=s.got&&!s.bag?Math.max(0,Math.ceil((WAIT-(Date.now()-(s.gt||0)))/1000)):-1;
-  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 水晶 '+(s.no?'いらない':s.got?'もらった':'まだ')+(left>=0?'(カバンが光るまで あと'+left+'秒)':'')+(s.quiet?' / 何も言わない':'')+' / 作る '+ST.ph+(ST.pct&&(ST.ph==='load'||ST.ph==='make')?' '+ST.pct+'%':'')+(ST.ph==='fail'&&ST.why?'('+why2jp(ST.why)+' '+ST.why.slice(0,60)+')':'')+(FUT&&FUT.ms?' / 話す速さ 毎分'+Math.round(wpmOf(FUT))+'語(鳴らす速さ '+fitRate(FUT)+'倍)':'')+(ST.rtfx?' / 作る速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
-  bx.appendChild(el2('p','','順番: ①日本語の宣言を のこす → ②3日目の夢へ(「ほしい」で裏で作りはじめる) → ③約3分後、地図でカバンが光る(「カバンが光るまで待たない」で早められる)。はじめて作るときは声のしくみ(約150MB)を読みこみます。声は端末の中だけ。'));
+  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 水晶 '+(s.no?'いらない':s.got?'もらった':'まだ')+(left>=0?'(ポケットが光るまで あと'+left+'秒)':'')+(s.quiet?' / 何も言わない':'')+' / 作る '+ST.ph+(ST.pct&&(ST.ph==='load'||ST.ph==='make')?' '+ST.pct+'%':'')+(ST.ph==='fail'&&ST.why?'('+why2jp(ST.why)+' '+ST.why.slice(0,60)+')':'')+(FUT&&FUT.ms?' / 話す速さ 毎分'+Math.round(wpmOf(FUT))+'語(鳴らす速さ '+fitRate(FUT)+'倍)':'')+(ST.rtfx?' / 作る速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
+  bx.appendChild(el2('p','','順番: ①日本語の宣言を のこす → ②3日目の夢へ(「ほしい」で裏で作りはじめる) → ③約3分後、地図でポケットが光る(「ポケットが光るまで待たない」で早められる)。はじめて作るときは声のしくみ(約150MB)を読みこみます。声は端末の中だけ。'));
   return bx}
 
  /* ページを開いたとき: 作っている途中でアプリを閉じた(止まった)なら、続きから作る(KING 2026-12-15)。
@@ -14402,7 +14402,7 @@ function stumble1221(){
 /* ===== タスク228: 羽田の出発ゲートで、木の飛行機を拾う場面(秘密イベント043の「拾う」を覚えていられる形に) =====
    データは wplane228_data.py(hnd_gate_ow / hnd_gate_star の最後の会話のあとに inter を1つ。anim='wp228'・8.6秒・字幕4行・声なし)。
    時間割(秒): 0〜2.6 親子が右へ走って出ていく(男の子の手の飛行機が 約1.0 で床に落ちる) / 2.6 落ちた飛行機がきらっと光る(ding)
-              3.3〜5.5 まんなかの枠で飛行機を大きく見せる(sparkle) / 5.6 床の飛行機がぽんと消えて、ルルのカバンのあたりできらり(poof)
+              3.3〜5.5 まんなかの枠で飛行機を大きく見せる(sparkle) / 5.6 床の飛行機がぽんと消えて、ルルのポケットのあたりできらり(poof)
    ゲートの絵(art.js の hgate_ow / hgate_st)はそのまま描き、その上に重ねる(ARTframe を包む)。絵が読めないときは、古いドットの画面に小さく描く(fg)。
    新しい素材ファイル・保存キー・外部通信はなし。 */
 var WP228={MS:8600,HU:.55,DROP:1.0,WALK:2.6,DING:2.6,ZOOM0:3.3,ZOOM1:5.5,PICK:5.6,
@@ -14443,7 +14443,7 @@ var WP228={MS:8600,HU:.55,DROP:1.0,WALK:2.6,DING:2.6,ZOOM0:3.3,ZOOM1:5.5,PICK:5.
   if(p>=W.ZOOM0&&p<W.ZOOM1){var z=Math.min(1,(p-W.ZOOM0)/.2,(W.ZOOM1-p)/.2),bw=560*z,bh=340*z,cx=768,cy=330;
    if(z>.05){P('#c9a03a',cx-bw/2-8,cy-bh/2-8,bw+16,bh+16);P('#10131f',cx-bw/2,cy-bh/2,bw,bh);P('#26304a',cx-bw/2,cy+bh/2-bh*.22,bw,bh*.22);
     if(z>=1){W.plane(P,cx-14*14,cy-7*14-16,14);var g2=(Math.sin((p-W.ZOOM0)*7)+1)/2;W.glint(P,cx+200,cy-120,10+g2*10,g2);W.glint(P,cx-190,cy-90,6+(1-g2)*8,1-g2)}}}
-  /* 4) ぽんと消えて、ルルのカバンへ */
+  /* 4) ぽんと消えて、ルルのポケットへ */
   if(p>=W.PICK){W.poof(P,dropX+14*W.HU*u,floorY-14,(p-W.PICK)/.7,2.2);var q2=(p-W.PICK-.5)/.9;if(q2>0&&q2<1)W.glint(P,690,800,10+Math.sin(q2*Math.PI)*12,Math.sin(q2*Math.PI))}},
  tick:function(p,S){var an=S.anim;if(!an)return;try{
   if(p>=WP228.DING&&!an.w1){an.w1=1;Snd.fx('ding')}
@@ -16666,7 +16666,7 @@ try{window.IGET=IGET;IGET.init()}catch(e){}
 /* ===== 動詞のコンパス(キング 2027-01-02) =====
    キングの言葉: 「コンパスがオンの間は、どの場面でも相手の動詞が光って表示される」「使うか使わないかは本人が選ぶ。設定画面でもオン・オフできる」「光るのは基本動詞だけではなく、相手の質問の動詞全部」
    1. VTAG  : 質問の文 → 光らせる語(表 = verbs0102_data.py)。外へは通信しない
-   2. VCOMP : ルルが誘う → 英会話カフェの先生がくれる → 「使う」 → 同じ先生と1回ためす → ルルの説明。オン・オフは 右上のアイコン / 地図の🎒の「道具」 / 設定の「ルルのカバン」の3か所(覚える所は save.keep の1つ)
+   2. VCOMP : ルルが誘う → 英会話カフェの先生がくれる → 「使う」 → 同じ先生と1回ためす → ルルの説明。オン・オフは 右上のアイコン / 地図の🎒の「道具」 / 設定の「ルルのポケット」の3か所(覚える所は save.keep の1つ)
       オンの間: 質問の動詞が光る・答えの文でも同じ動詞が光る・カンペを読む番か自由に答える番かを1行で出す
       it_vcomp=持っている  vc_off=オフ  vc_tried=ためし終わった
    恒常テスト: tests/test_verbcompass0102.py(決まりと、相手の質問2,172文の正解表)・tests/test_verbcompass0102_ui.py(実ブラウザ) */
@@ -16777,7 +16777,7 @@ var VCOMP=(function(){
   
   again:'光った言葉を使って、もう1回 言ってみよう！',
   how:'こうやって使うんだよ。オフにしてカンペのままでしたい時は、アイコンをもう1回タップすると消えるよ。もう一度出したい時は、道具からチェックしてね',
-  off:'道具から、いつでも出せるよ。',ok:'OK',back:'ルルのカバンに 入れたよ',back2:'押すと、また出せる',
+  off:'道具から、いつでも出せるよ。',ok:'OK',back:'ルルのポケットに 入れたよ',back2:'押すと、また出せる',
   way:{read:'📖 カンペを そのまま、声に出して 読んでね',tap:'📖 カンペの順に、単語を 押してね',ear:'👂 お手本を まねして、言ってね',pick:'👆 言いたいことを、1つ 選んでね',free:'💬 カンペなし。自分の言葉で、自由に 答えてね'}};
  function keep(){if(!save.keep||typeof save.keep!=='object')save.keep={};return save.keep}
  function put(k,v){var q=keep();if(v)q[k]=1;else delete q[k];storeSave()}
@@ -16847,7 +16847,7 @@ var VCOMP=(function(){
  /* ---------- アイコン(場面の絵の右上) ---------- */
  function icon(){var b=$m('vcIcon');if(b)return b;var st=document.querySelector('#sceneView .stage');if(!st)return null;
   b=el('button');b.id='vcIcon';b.type='button';b.hidden=true;b.setAttribute('aria-label',X.name+'を オフにする');b.appendChild(pic());b.addEventListener('click',function(ev){ev.stopPropagation();self.set(false);toast(st)});st.appendChild(b);return b}
- /* 消した直後だけ、どこへ行ったかを出す。押すと、ルルのカバン(設定)の「道具」が開く(キング 2027-01-02「もう一度出せるようにしてほしい」) */
+ /* 消した直後だけ、どこへ行ったかを出す。押すと、ルルのポケット(設定)の「道具」が開く(キング 2027-01-02「もう一度出せるようにしてほしい」) */
  var TT=0;function untoast(){clearTimeout(TT);var t=$m('vcToast');if(t)t.remove()}
  function toast(st){untoast();var b=el('button');b.id='vcToast';b.type='button';b.appendChild(document.createTextNode('🎒 '+X.back));b.appendChild(el('small','',X.back2));b.addEventListener('click',function(ev){ev.stopPropagation();untoast();openSettings();var r=document.querySelector('#setBody .vctool');if(r){r.scrollIntoView({block:'center'});r.querySelector('button').focus({preventScroll:true})}});st.appendChild(b);
   TT=setTimeout(untoast,7000)}
@@ -16856,11 +16856,11 @@ var VCOMP=(function(){
   [].forEach.call(document.querySelectorAll('.vctool button'),tick);}
  self.sync=sync;
 
- /* ---------- 道具(地図の🎒の中)・設定のルルのカバンの中 ---------- */
+ /* ---------- 道具(地図の🎒の中)・設定のルルのポケットの中 ---------- */
  self.row=function(c,before){if(!has()||!c)return;css();var d=el('div','vctool'),b=el('button'),i=el('i','');d.appendChild(el('div','h',X.head));b.type='button';b.setAttribute('role','checkbox');b.appendChild(i);b.appendChild(pic());b.appendChild(el('span','',X.name));
   b.addEventListener('click',function(){self.set(!on())});d.appendChild(b);tick(b);c.insertBefore(d,before||null);sync()};   /* 水晶のポケットは、箱を画面に入れる前に呼ぶ。だから自分の印は、じかに付ける */
- /* 設定の「ルルのカバン」のいちばん上にも、同じ「道具」の段 */
- function setting(){var s=[].filter.call($m('setBody').children,function(x){return /^ルルのカバン/.test(x.textContent)})[0];if(s)self.row(s,s.children[1])}
+ /* 設定の「ルルのポケット」のいちばん上にも、同じ「道具」の段 */
+ function setting(){var s=[].filter.call($m('setBody').children,function(x){return /^ルルのポケット/.test(x.textContent)})[0];if(s)self.row(s,s.children[1])}
 
  /* ---------- 手に入れる → 「使う」 → その場で1回ためす ---------- */
  function lastTurn(S){return S.turns&&S.turns[S.turns.length-1]}

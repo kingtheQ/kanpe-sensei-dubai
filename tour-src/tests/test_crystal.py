@@ -4,7 +4,7 @@
   A. オープニングでは録音しない。3日目の夢で「ほしい」を選んだら、その夢の中で日本語の宣言5文を残す(前の録音があれば使う)。16さい以上か先に聞く。
   B. 16さい未満は声を残さない(マイクを開かない)。水晶の中身は賢者の声のお手本。
   C. 3日目からの夢で賢者が「未来の声の水晶が、ほしいかい？」。答えるまで何も読みこまない。「ほしい」で裏で作りはじめる(ダウンロードの問い・％・待ての文は出さない)。
-  D. もらって約3分たち、できあがっていたら、地図でルル「キング、カバンが光ってる！」→ とり出す → ▶ 水晶をなでる / 水晶をしまう。できていなければ、できてから。
+  D. もらって約3分たち、できあがっていたら、地図でルル「キング、ポケットが光ってる！」→ とり出す → ▶ 水晶をなでる / 水晶をしまう。できていなければ、できてから。
   E. ルルのポケット(🎒)の「水晶を消す」は「録音した声と、未来の声と、手紙の声のデータが削除されます。削除しますか？」の確認のあと、録音・水晶の声・声のしくみのファイルを消す。
      せっていの消すボタンは 238 の文言どおりで変えない。作っている途中で消したら、あとから届いた声も残さない。
   F. 作れなかったら ルル「あれ？ 水晶、何も言わないね。」(賢者の声で代わりに聞かせない)。次に眠った夢で「もういちど チャレンジしてみますか？」
@@ -93,15 +93,15 @@ chk(not nj.get('enCrys') and 'win_decl_crys' not in (nj.get('en') or []), 'A 夢
 chk((nj.get('noMic') or {}).get('text') and (nj.get('noMic') or {}).get('import') == 0, 'A マイクが使えないときは「声を あずけられる夜に、また会おう」(水晶はまだ渡さない)', nj.get('noMic'))
 no = d.get('no') or {}
 chk(no.get('import') == 0 and no.get('no') == '-' and no.get('dueAgain') is False and not no.get('pocket') and no.get('text'), 'C 「いらない」なら何も読みこまず、同じ都市ではもう聞かない', no)
-# D: カバンが光る
+# D: ポケットが光る
 chk(d.get('pocketShown') and d.get('pocketAria') == 'ルルのポケット' and d.get('pocketOrder') == ['crysPocket', 'sndBtn'], 'E 水晶をもらったら、地図の 🔊 の隣に ルルのポケット 🎒', d.get('pocketOrder'))
 chk(d.get('before3min') is False and d.get('notInScene') is False and d.get('firstTick') is False, 'D 3分たつまで・場面の途中・地図に戻った直後は光らない')
-chk(d.get('bag') and d.get('bagButtons') == ['とり出す'], 'D 約3分後、地図でルル「キング、カバンが光ってる！」→ とり出す')
+chk(d.get('bag') and d.get('bagButtons') == ['とり出す'], 'D 約3分後、地図でルル「キング、ポケットが光ってる！」→ とり出す')
 chk(d.get('shine') and d.get('openButtons') == ['▶ 水晶をなでる', '水晶をしまう'], 'D 水晶が光っている → ▶ 水晶をなでる / 水晶をしまう', d.get('openButtons'))
 chk(d.get('luluDelete'), 'D ルル「声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。」')
 chk(d.get('aiLabel') and d.get('credit'), 'D 「この声はAIで作りました」とクレジット(CC BY 4.0)')
 chk(d.get('playedFuture') == ['blob:audio/wav'] and d.get('afterPat'), 'D なでると端末の中の未来の声が出る')
-chk(d.get('closed') and d.get('bagFlag') == 1 and d.get('bagOnce'), 'D しまうと閉じる。カバンが光るのは1回だけ')
+chk(d.get('closed') and d.get('bagFlag') == 1 and d.get('bagOnce'), 'D しまうと閉じる。ポケットが光るのは1回だけ')
 lt = d.get('late') or {}
 chk(lt.get('before') is False and lt.get('ph') == 'load' and lt.get('after') and lt.get('ph2') == 'done', 'D 3分たってもできていなければ光らせず、できてから光る', lt)
 # E: ポケットで消す
@@ -152,12 +152,12 @@ chk(ea.get('view') == 'map' and ea.get('winRun') == 0 and ea.get('winSame') and 
 e2 = d.get('e2') or {}
 chk(e2.get('age') and e2.get('paper') and not e2.get('crysScene') and 'win_decl_crys' not in (e2.get('started') or []), 'M 本編: 夢で「ほしい」→ 16さい以上 → 日本語 →「これで決まり ▶」(英語の宣言はしない)', e2)
 chk(e2.get('bye') and e2.get('got') == 1 and e2.get('import') == 1 and e2.get('fut') and e2.get('ja') and e2.get('winRun') == 0, 'M 本編: 日本語のあと賢者が水晶を渡し、裏で作って目がさめる', e2)
-chk(e2.get('bag') and e2.get('played') == ['blob:audio/wav'], 'M 本編: 約3分後にカバンが光り、なでると未来の声', e2)
+chk(e2.get('bag') and e2.get('played') == ['blob:audio/wav'], 'M 本編: 約3分後にポケットが光り、なでると未来の声', e2)
 chk("if(S&&S.d&&S.d.crys){var cc=G.evCont;G.evCont=null;if(cc)cc();else showMap();return}" in main and "if(S.d&&S.d.win){save.seen[S.vid]=(save.seen[S.vid]||0)+1;storeSave();winAfter(S);return}" in main, 'M 場面の終わり(finishScene → winAfter)が水晶の写しを戻す')
 md = d.get('micDeny') or {}
 chk(md.get('msg') and not md.get('ja') and md.get('next') == 1, 'F マイクが使えないときは先へ進む')
 cb = d.get('chkButtons') or []
-chk(cb == ['日本語の宣言を のこす', '3日目の夢へ(ほしいか聞かれる)', 'カバンが光るまで待たない', '作れなかったあとの夢へ', 'ルルのポケットを開く', '水晶の声を けす', '16さいの答えを消す'], 'H 点検モードの欄のボタン', cb)
+chk(cb == ['日本語の宣言を のこす', '3日目の夢へ(ほしいか聞かれる)', 'ポケットが光るまで待たない', '作れなかったあとの夢へ', 'ルルのポケットを開く', '水晶の声を けす', '16さいの答えを消す'], 'H 点検モードの欄のボタン', cb)
 cd = d.get('chkDream') or {}
 chk(cd.get('vid') == 'dream_c245' and d.get('chkBag') and d.get('chkRetry') == 'dream_c245r', 'H 点検モードから夢・カバン・作れなかった夢へ直接', [cd, d.get('chkBag'), d.get('chkRetry')])
 
@@ -228,7 +228,7 @@ chk(not re.search(r'録音|テスト|測定', W.get('ev', '') + ''.join(W.get('e
 N = d.get('pocket1216') or {}
 nr = N.get('ready') or {}
 chk('いま: 光っている(できあがり)' in nr.get('text', '') and nr.get('buttons') == ['▶ 水晶をきく', '水晶をしまう', '水晶を消す'], 'N できあがっていれば、地図の知らせの前でも ポケットに「▶ 水晶をきく」', nr.get('buttons'))
-chk(nr.get('played') == ['blob:audio/wav'] and nr.get('bag') == 1 and nr.get('noBagAfter'), 'N ポケットで聞くと自分の声の英語が流れ、あとで地図の「カバンが光ってる」は重ねて出さない', nr)
+chk(nr.get('played') == ['blob:audio/wav'] and nr.get('bag') == 1 and nr.get('noBagAfter'), 'N ポケットで聞くと自分の声の英語が流れ、あとで地図の「ポケットが光ってる」は重ねて出さない', nr)
 nw = N.get('work') or {}
 chk(re.search(r'声のしくみを読みこんでいます\s*\d+%', nw.get('text', '')) and 'できあがると、ここに「▶ 水晶をきく」が出ます' in nw.get('text', '') and nw.get('buttons') == ['とじる', '水晶を消す'], 'N 作っている途中は ％ と「できあがるとここで聞ける・裏で作りつづける」を出す', nw.get('text'))
 chk(N.get('hiddenPh') == 'load', 'N 画面が消えている・裏にいる時間は「止まった」と数えない')

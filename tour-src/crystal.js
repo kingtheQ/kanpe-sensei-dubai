@@ -3,7 +3,7 @@
              (前の版のオープニングで残した声があれば それを使う)、水晶をくれて、声のしくみの読みこみと声作りを裏で始める。
              ダウンロードするかは聞かない。％も出さない。プレイヤーはそのまま旅を続ける(KING 2026-12-15)
              アプリを閉じて止まった分は、次に開いたときに続きから作る(3回続けて止まったら「作れなかった」)
-         (3) もらって約3分たち、声ができあがっていたら、次に地図にもどったときに、ルルが「カバンが光ってる！」(できていなければ、できてから)→ とり出す → ▶ 水晶をなでる / 水晶をしまう
+         (3) もらって約3分たち、声ができあがっていたら、次に地図にもどったときに、ルルが「ポケットが光ってる！」(できていなければ、できてから)→ とり出す → ▶ 水晶をなでる / 水晶をしまう
              作れなかったら(空き・通信など)、ルルが「水晶、何も言わないね」。次に眠った夢で、賢者が「もういちど チャレンジしてみますか？」
              → その場で「1〜2分お待ちください」と％(戻らない・ボタン固定)→ できたら その場で聞ける。だめなら賢者「水晶は 復活しなかった」で目がさめる
          (4) ルルのポケット(地図の 🎒)で、▶ 水晶をなでる・水晶を消す(「…は削除されます。削除しますか？」の確認つき)
@@ -270,7 +270,7 @@ var CRYS=(function(){
 
  /* ===== (2) 夢: 3日目から、賢者が「水晶がほしいか」と聞く。ほしい → 声のしくみの読みこみと声作りを裏で始める
         (ダウンロードするかは聞かない。KING 2026-12-15「その場で1〜2分待たせるのをやめ、裏で作る形にします」) ===== */
- var WAIT=180000;   /* もらってから約3分たった場面で、ルルのカバンが光る */
+ var WAIT=180000;   /* もらってから約3分たった場面で、ルルのポケットが光る */
  function dayNow(fromRoom){try{var t=TRIP.state();if(!fromRoom&&t.days&&t.days.length)return t.days[t.days.length-1].d;return t.day}catch(e){return 0}}
  function kid(){return st().age==='n'}
  function own(){var s=st();return s.age!=='n'&&(HAS.ja||HAS.fut)}
@@ -355,7 +355,7 @@ var CRYS=(function(){
   if(!due(fromRoom))return false;
   if(broken())retry(done);else ask(done);return true}
 
- /* ===== (4) もらって約3分たった場面で、ルルのカバンが光る(地図にいるときに、突然) ===== */
+ /* ===== (4) もらって約3分たった場面で、ルルのポケットが光る(地図にいるときに、突然) ===== */
  var OV=null,TK=0,CREDIT='声のしくみ: Pocket TTS(Kyutai, CC BY 4.0)・pocket-tts-js(MIT)';
  function tick(){watch();try{
   var s=st();if(!s.got||s.bag||OV||G.view!=='map'){TK=0;return}
@@ -389,8 +389,8 @@ var CRYS=(function(){
   if(nx>=NMAX)lulu(c,'つぎが最後の1こだよ。');
   var r=el('div','bs');c.appendChild(r);o.appendChild(c);
   function go(clip){var s=st(),t=s.tune||{};if(R.st)t.st=R.st;if(R.pace)t.pace=R.pace;s.tune=t;s.rm={why:k,t:Date.now()};delete s.bag;delete s.quiet;s.gt=Date.now();keep();
-   function run(){make(true);var o2=ovOpen(),b2=box(),c2=b2[0];b2[1].appendChild(el('span','','ルルのカバン'));
-    lulu(c2,'水晶を賢者にあずけたよ。作り直せたら、またカバンが光るからね。');
+   function run(){make(true);var o2=ovOpen(),b2=box(),c2=b2[0];b2[1].appendChild(el('span','','ルルのポケット'));
+    lulu(c2,'水晶を賢者にあずけたよ。作り直せたら、またポケットが光るからね。');
     var r2=el('div','bs');r2.appendChild(btn('とじる',function(){ovClose()}));c2.appendChild(r2);o2.appendChild(c2)}
    if(clip)put('ja',clip,function(ok){if(ok)HAS.ja=true;run()});else run()}
   if(!R.rec){r.appendChild(btn('作り直しを たのむ',function(){go(null)}));r.appendChild(btn('やめる',function(){ovClose()},1));return}
@@ -408,14 +408,14 @@ var CRYS=(function(){
     function(){if(OV!==me)return;stl.textContent='マイクが使えないみたい。';r.textContent='';r.appendChild(btn('とじる',function(){ovClose()},1))},stop)}
   function stop(){recStop(function(c2){if(OV!==me)return;if(c2&&c2.ms>1500)clip=c2;stl.textContent=clip?'声が のこりました。▶ で聞けます。':'うまく のこらなかった。もういちど押してね。';idle()})}
   idle()}
- function remakeFail(){var s=st(),o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
+ function remakeFail(){var s=st(),o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのポケット'));
   lulu(c,'作り直しは、うまくいかなかったみたい。前の水晶は そのままだよ。');
   if(ST.ph==='fail'&&ST.why)c.appendChild(el('p','',why2jp(ST.why)));
   delete s.rm;delete s.mk;keep();ST={ph:'idle',pct:0};note();   /* 失敗した回は数えない。次に聞いたとき、また作り直しをたのめる */
   var r=el('div','bs');r.appendChild(btn('とじる',function(){ovClose()}));c.appendChild(r);o.appendChild(c)}
  function bagEvent(){var s=st(),rm=(s.rm&&s.rm.ok)?s.rm:null,last=!!rm&&cnt()>=NMAX,o=ovOpen();
-  function first(){o.textContent='';var b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
-   lulu(c,rm?'キング、カバンが光ってる！ 作り直した水晶だよ。':'キング、カバンが光ってる！');
+  function first(){o.textContent='';var b=box(),c=b[0];b[1].appendChild(el('span','','ルルのポケット'));
+   lulu(c,rm?'キング、ポケットが光ってる！ 作り直した水晶だよ。':'キング、ポケットが光ってる！');
    var r=el('div','bs');r.appendChild(btn('とり出す',show));c.appendChild(r);o.appendChild(c)}
   /* 3こめ(最後)は、わたす前に賢者が言う(キング 2026-12-22)。金色のふちと星・クリアの音で特別に */
   function sage(){var b=box(),c=b[0];c.className+=' last';b[1].appendChild(el('span','','✦ 賢者の声 ✦'));
@@ -428,7 +428,7 @@ var CRYS=(function(){
    lulu(c2,'声はこのスマホの中だけだよ。消したくなったら、ポケットから消せるよ。');
    hearIt(c2);o.appendChild(c2)}
   if(last)sage();else first()}
- function silentEvent(){var o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのカバン'));
+ function silentEvent(){var o=ovOpen(),b=box(),c=b[0];b[1].appendChild(el('span','','ルルのポケット'));
   lulu(c,'あれ？ 水晶、何も言わないね。');
   var r=el('div','bs');r.appendChild(btn('水晶をしまう',function(){ovClose()}));c.appendChild(r);o.appendChild(c)}
 
@@ -529,7 +529,7 @@ var CRYS=(function(){
  function wmRow(c){try{if(typeof PKMAP!=='undefined'&&PKMAP.open){var r=el('div','bs');r.appendChild(btn('🗺 世界マップ',function(){ovClose();PKMAP.open()}));c.appendChild(r)}}catch(e){}if(window.VCOMP)VCOMP.row(c)}   /* 2027-01-02: 「道具」の段(動詞のコンパスのオン・オフ。持っている時だけ) */
  function kkRow(c){try{if(typeof STALK!=='undefined'&&STALK.cards().length){var r=el('div','bs');r.appendChild(btn('きっかけ帳',function(){ovClose();STALK.book()},1));c.appendChild(r)}}catch(e){}}
  /* ポケットの「いま」(2026-12-16 KING 実機: 「光をためている」だけでは待つ理由が分からない、聞くボタンがない)
-    できている → ▶ 水晶をきく(ここで聞いたら、地図の「カバンが光ってる」はもう出さない)
+    できている → ▶ 水晶をきく(ここで聞いたら、地図の「ポケットが光ってる」はもう出さない)
     作っている → 読みこみ・作るの％と残り時間(戻らない％。閉じても旅を続けても裏で作りつづける)
     まだ始まっていない(声はあるのに止まっている) → ここで作りはじめる
     作れなかった → 理由と「次にホテルで眠ると、夢で賢者がもういちど」(ここで気づいたら、次の夢で賢者が聞く印をつける) */
@@ -547,10 +547,10 @@ var CRYS=(function(){
   if(ready()&&s.rm&&s.rm.ok){s.bag=1;keep();bagEvent();return}
   if(ready()){
    if(pend())c.appendChild(el('p','st','作り直しを たのんでいます。'+(working()?workJP():'')+' 前の水晶は聞けます。'));
-   if(!s.bag&&!pend()){s.bag=1;keep()}   /* ポケットで取り出した＝もう地図で「カバンが光ってる」とは言わない */
+   if(!s.bag&&!pend()){s.bag=1;keep()}   /* ポケットで取り出した＝もう地図で「ポケットが光ってる」とは言わない */
    stl.textContent='いま: 光っている(できあがり)';hearIt(c,'▶ 水晶をきく')}
   else if(working()){
-   stl.textContent='いま: カバンの中で光をためている';
+   stl.textContent='いま: ポケットの中で光をためている';
    var t1=el('p','',workJP()),bar=el('div','bar'),fill=el('div','fill');bar.appendChild(fill);fill.style.width=(ST.pct||0)+'%';
    c.appendChild(t1);c.appendChild(bar);
    c.appendChild(el('p','st','できあがると、ここに「▶ 水晶をきく」が出ます。とじても、旅を続けても、裏で作りつづけます。'));
@@ -583,15 +583,15 @@ var CRYS=(function(){
   var r=el2('div','row');
   r.appendChild(sbtn('日本語の宣言を のこす',function(){close();chkGo('jp')}));
   r.appendChild(sbtn('3日目の夢へ(ほしいか聞かれる)',function(){close();chkGo('dream')}));
-  r.appendChild(sbtn('カバンが光るまで待たない',function(){var x=st();if(x.got){x.gt=Date.now()-WAIT;keep()}close();showMap()}));
+  r.appendChild(sbtn('ポケットが光るまで待たない',function(){var x=st();if(x.got){x.gt=Date.now()-WAIT;keep()}close();showMap()}));
   r.appendChild(sbtn('作れなかったあとの夢へ',function(){close();showMap();var x=st();if(!x.got){x.got=1;x.gt=Date.now()}x.quiet=1;x.bag=1;keep();if(!ST.ph||ST.ph==='idle')ST={ph:'fail',pct:0,why:'check'};retry(function(){showMap()})}));
   r.appendChild(sbtn('ルルのポケットを開く',function(){close();showMap();pocket()}));
   r.appendChild(sbtn('水晶の声を けす',function(){clearAll(function(){rebuild()})}));
   r.appendChild(sbtn('16さいの答えを消す',function(){var x=st();delete x.age;delete x.jd;keep();rebuild()}));
   bx.appendChild(r);
   var left=s.got&&!s.bag?Math.max(0,Math.ceil((WAIT-(Date.now()-(s.gt||0)))/1000)):-1;
-  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 水晶 '+(s.no?'いらない':s.got?'もらった':'まだ')+(left>=0?'(カバンが光るまで あと'+left+'秒)':'')+(s.quiet?' / 何も言わない':'')+' / 作る '+ST.ph+(ST.pct&&(ST.ph==='load'||ST.ph==='make')?' '+ST.pct+'%':'')+(ST.ph==='fail'&&ST.why?'('+why2jp(ST.why)+' '+ST.why.slice(0,60)+')':'')+(FUT&&FUT.ms?' / 話す速さ 毎分'+Math.round(wpmOf(FUT))+'語(鳴らす速さ '+fitRate(FUT)+'倍)':'')+(ST.rtfx?' / 作る速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
-  bx.appendChild(el2('p','','順番: ①日本語の宣言を のこす → ②3日目の夢へ(「ほしい」で裏で作りはじめる) → ③約3分後、地図でカバンが光る(「カバンが光るまで待たない」で早められる)。はじめて作るときは声のしくみ(約150MB)を読みこみます。声は端末の中だけ。'));
+  bx.appendChild(el2('p','','いま: 日本語の声 '+(HAS.ja?'あり':'なし')+' / 水晶の声 '+(HAS.fut?'あり':'なし')+' / 16さい以上 '+(s.age==='y'?'はい':s.age==='n'?'いいえ':'未回答')+' / 水晶 '+(s.no?'いらない':s.got?'もらった':'まだ')+(left>=0?'(ポケットが光るまで あと'+left+'秒)':'')+(s.quiet?' / 何も言わない':'')+' / 作る '+ST.ph+(ST.pct&&(ST.ph==='load'||ST.ph==='make')?' '+ST.pct+'%':'')+(ST.ph==='fail'&&ST.why?'('+why2jp(ST.why)+' '+ST.why.slice(0,60)+')':'')+(FUT&&FUT.ms?' / 話す速さ 毎分'+Math.round(wpmOf(FUT))+'語(鳴らす速さ '+fitRate(FUT)+'倍)':'')+(ST.rtfx?' / 作る速さ 実時間の'+(Math.round(ST.rtfx*100)/100)+'倍':'')));
+  bx.appendChild(el2('p','','順番: ①日本語の宣言を のこす → ②3日目の夢へ(「ほしい」で裏で作りはじめる) → ③約3分後、地図でポケットが光る(「ポケットが光るまで待たない」で早められる)。はじめて作るときは声のしくみ(約150MB)を読みこみます。声は端末の中だけ。'));
   return bx}
 
  /* ページを開いたとき: 作っている途中でアプリを閉じた(止まった)なら、続きから作る(KING 2026-12-15)。
