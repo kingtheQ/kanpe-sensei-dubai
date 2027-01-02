@@ -1935,6 +1935,7 @@ def apt_patch(o, page, modes_of):
     modes_of['apt'] = pl
     am = apt_data.art_map(code[0])
     import citybg1223_data; am.update(citybg1223_data.vids(code[0]))   # 2026-12-23: 9都市の平面の背景(art.js の CITYBG1223 と同じ表)
+    import bguniq0102_data; am.update(bguniq0102_data.vids(code[0]))   # 2027-01-02: 場所ごとの背景。絵のファイルがある場面だけ(上の表より後)
     js = ("(function(){var A=%s,M=%s,X=%s;A.forEach(function(p){PBY[p.id]=p});"
           "X.forEach(function(m){try{var b=ART[m[1]],s=null,k;for(k in ART){var q=ART[k];if(q&&q.dep&&q.dep.npcS&&q.dep.npcS[m[2]]&&typeof q.dep.npcS[m[2]]==='object'&&(k===m[3]||!s)){s=q.dep.npcS[m[2]];if(k===m[3])break}}"
           "if(!b||!s)return;var o=JSON.parse(JSON.stringify(b)),bn=b.dep&&b.dep.npcS,f=bn&&Object.keys(bn)[0],np=JSON.parse(JSON.stringify(s));"
@@ -2541,7 +2542,7 @@ def song_js():
 def pa_js():   # CAアナウンス・イベント(タスク048): ナイロビ(tour/)だけ。声は端末の中だけ(外へ送るコードなし)
     return _rd('pa.js').replace('/*PADATA*/null', J(dict((k, {'chunks': pa_data.chunks(k), 'text': pa_data.text(k)}) for k in pa_data.VARIANTS)))
 def chant_js(base): return _rd('chant.js').replace('/*CHANTBASE*/', base)   # タイトルのチャント(タスク050): world/(開始・ループ)と tour/(続きから)に同じものを入れる
-def art_js(base, sel): return _rd('art.js').replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel).replace("/*AMB236*/null", J(amb236_data.js_table())) + "\n" + _rd('art240.js') + "\n" + _rd('sage1221.js')   # 2026-12-21: 賢者の広間・夢を縦長の全画面に。タスク236: 場面ごとの環境音の表
+def art_js(base, sel): return __import__('bguniq0102_data').fill(_rd('art.js')).replace("/*ARTBASE*/", base).replace("/*ARTSEL*/", sel).replace("/*AMB236*/null", J(amb236_data.js_table())) + "\n" + _rd('art240.js') + "\n" + _rd('sage1221.js')   # 2026-12-21: 賢者の広間・夢を縦長の全画面に。タスク236: 場面ごとの環境音の表
 
 # ---- タスク168: 161の練習(合宿の場面 camp_demo1 と口の形 mth)を動かすための差しこみ。tour/ と13都市ページの両方で使う(同じ文字列を機械的に配る) ----
 def break184_patches(o):
