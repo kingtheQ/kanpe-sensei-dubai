@@ -8,9 +8,9 @@ for l in open(D+'/tokens.txt',encoding='utf-8'):
 VO=np.fromfile(D+'/voices.bin',dtype=np.float32).reshape(-1,510,1,256);LX={}
 for l in open(D+'/lexicon-us-en.txt',encoding='utf-8'):
     a=l.rstrip('\n').split(' ');LX.setdefault(a[0],''.join(a[1:]))
-OV={'a':'ɐ','lulu':'lˈulu','fries':'fɹˈIz'};V,SP,PI=3,.8,1.1          # ルルの声(電話の試作と同じ番号と高さ)。読み上げは少しゆっくり
+OV={'a':'ɐ','lulu':'lˈulu','fries':'fɹˈIz',"grandpa's":'ɡɹˈændpɑz'};V,SP,PI=3,.8,1.1          # ルルの声(電話の試作と同じ番号と高さ)。読み上げは少しゆっくり
 S=ort.InferenceSession(D+'/model.onnx')
-def make(t,sp,f):
+def make(t,sp,f,V=V,PI=PI):
     ws=re.findall(r"[A-Za-z']+[.,!?]*",t);p='';at=[]
     for w in ws:
         if p:p+=' '
@@ -23,8 +23,11 @@ def make(t,sp,f):
     a=np.interp(np.arange(0,len(a)-1,PI),np.arange(len(a)),a);a/=np.sqrt(np.mean(a[np.abs(a)>.05*np.abs(a).max()]**2));a=np.clip(a*.13,-.97,.97)
     subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(R),'-ac','1','-i','-','-b:a','40k',H+'/voice/'+f+'.mp3'],input=a.astype(np.float32).tobytes(),check=True)
     return [max(0,round((x-c)/PI/R*1000)) for x in on],round(len(a)/R*1000)
-os.makedirs(H+'/voice',exist_ok=True);L=json.load(open(H+'/lines.json',encoding='utf-8'));T={}
+os.makedirs(H+'/voice',exist_ok=True);rd=lambda f:json.load(open(H+'/'+f,encoding='utf-8'));B=rd('battles.json');L=rd('lines.json')+[x for b in B for x in b['L'] if isinstance(x,dict)];T={}
 for x in L:T[x['id']]=make(x['t'],SP,x['id'])
 W=sorted({w[0].lower() for x in L for w in x['S'].values()})
 for w in W:T['w_'+w]=make(w+'.',.82,'w_'+w)
-json.dump(T,open(H+'/times.json','w'),separators=(',',':'));print(len(T),'本',round(sum(v[1] for v in T.values())/1000),'秒');[print(x['id'],list(zip(x['t'].split(),T[x['id']][0])),T[x['id']][1]) for x in L];print(W)
+for b in B:          # 相手の台詞(声は相手ごと)
+    Q=b['say']['in']+[b['say']['win'],b['say']['lose']]
+    for i,(t,_) in enumerate(Q):T[f"{b['id']}_{'in%d'%i if i<len(Q)-2 else ('win','lose')[i-len(Q)+2]}"]=make(t,1,f"{b['id']}_{'in%d'%i if i<len(Q)-2 else ('win','lose')[i-len(Q)+2]}",b['v'],1)
+json.dump(T,open(H+'/times.json','w'),separators=(',',':'));print(len(T),'本',round(sum(v[1] for v in T.values())/1000),'秒')

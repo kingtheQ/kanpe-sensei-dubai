@@ -1,0 +1,21 @@
+[
+ {"id":"g","town":"チューリッヒ","bg":"zurich-street-v1","name":"Giulia","img":"npc/fr-rom","v":10,"board":["æ","iː","uː","m","f","θ","l","r"],"new":[],"n":3,
+  "say":{"in":[["King! Look. My grandpa's old cards.","キング、見て。おじいちゃんの 古いカード。"],["Lulu reads. You hear the sound. You take the card!","ルルが 読むよ。音が きこえたら、札を とる！"]],"win":["You're fast! The cards are yours now.","速い！カードは、もう キングのだよ。"],"lose":["Good game! The cards are yours now.","いい勝負！カードは、キングに あげる。"]},
+  "L":["s6","s1","s4","s7","s5"]},
+ {"id":"a","town":"フランクフルト","bg":"frankfurt-street-v1","name":"Traveler","img":"npc/t-backpacker-front","v":16,"board":["æ","iː","m","f","l","r","ʌ","ɑ"],"new":["ʌ","ɑ"],"n":5,
+  "say":{"in":[["Hey, you! Are those sound cards? Play me!","ねえ！それ、音の カードでしょ？勝負！"]],"win":["Too fast! Okay, take these two.","速すぎる！はい、この2まい。"],"lose":["I win! One more time?","ぼくの 勝ち！もう いっかい？"]},
+  "L":[{"id":"a1","from":"lon_chat2","t":"Lovely to meet you.","S":{"iː":["meet"],"m":["meet"],"l":["lovely"],"ʌ":["lovely"]},"D":[["Lovely","ʌ","ɑ"]]},
+       {"id":"a2","from":"ath_x_museum_cafe","t":"A hot coffee, please.","S":{"iː":["please"],"l":["please"],"f":["coffee"],"ɑ":["hot","coffee"]},"D":[["hot","ɑ","ʌ"]]},
+       {"id":"a3","from":"nyc_rv_gospel_front","t":"Up front? Thank you!","S":{"æ":["thank"],"f":["front"],"r":["front"],"ʌ":["front","up"]},"D":[["front","ʌ","ɑ"]]},
+       {"id":"a4","from":"enc_st","t":"Please ask at a shop.","S":{"iː":["please"],"l":["please"],"æ":["ask"],"ɑ":["shop"]},"D":[["shop","ɑ","ʌ"]]},
+       {"id":"a5","from":"lon_rv_tea_b","t":"Something light, please.","S":{"iː":["please"],"m":["something"],"l":["light","please"],"ʌ":["something"]},"D":[["Something","ʌ","ɑ"]]},
+       {"id":"a6","from":"doh_metro","t":"Got a travel card?","S":{"æ":["travel"],"l":["travel"],"r":["travel"],"ɑ":["got","card"]},"D":[["Got","ɑ","ʌ"]]}]},
+ {"id":"b","town":"フランクフルト","bg":"frankfurt-street-v1","name":"Traveler","img":"npc/hnl-sunset-traveler-front","v":5,"board":["æ","iː","uː","θ","m","l","ɪ","ɛ"],"new":["ɪ","ɛ"],"n":5,
+  "say":{"in":[["Wait! I saw that. Now play me!","待って！見てたよ。つぎは わたしと 勝負！"]],"win":["Ha! Okay, okay. They are yours.","はは！わかった、キングのだよ。"],"lose":["So close! Again?","おしい！もう いっかい？"]},
+  "L":[{"id":"b1","from":"rvn_santa1","t":"I wish for good health.","S":{"θ":["health"],"l":["health"],"ɪ":["wish"],"ɛ":["health"]},"D":[["health","ɛ","æ"]]},
+       {"id":"b2","from":"set","t":"I see. Thanks for the tip!","S":{"æ":["thanks"],"iː":["see"],"θ":["thanks"],"ɪ":["tip"]},"D":[["tip","ɪ","iː"]]},
+       {"id":"b3","from":"zur_rv_night_d","t":"Lulu, you made a friend.","S":{"uː":["lulu","you"],"m":["made"],"l":["lulu"],"ɛ":["friend"]},"D":[["friend","ɛ","æ"]]},
+       {"id":"b4","from":"rvn_checkin1","t":"Yes. One big blue suitcase.","S":{"uː":["blue","suitcase"],"l":["blue"],"ɪ":["big"],"ɛ":["yes"]},"D":[["big","ɪ","iː"]]},
+       {"id":"b5","from":"doh_x_apt_karak","t":"Less sweet, please.","S":{"iː":["sweet","please"],"l":["less","please"],"ɛ":["less"]},"D":[["Less","ɛ","æ"]]},
+       {"id":"b6","from":"nbo_plane2","t":"Just milk, please.","S":{"iː":["please"],"m":["milk"],"l":["milk","please"],"ɪ":["milk"]},"D":[["milk","ɪ","iː"]]}]}
+]
