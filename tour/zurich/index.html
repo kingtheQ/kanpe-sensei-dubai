@@ -12882,8 +12882,8 @@ var LT0102=(function(){
  function jtext(p,j){j.split(/(?<=。|、|？)\s*/).forEach(function(x){if(!x)return;var s=el('span','',x);s.style.cssText='display:inline-block;white-space:nowrap';p.appendChild(s)})}
  /* くり返す番: 紙の左上(「カンペ」の字と同じ行)に、日本語を小さく残す。英語の場所はとらない */
  function band(r){var c=document.querySelector('#panel>.cue');if(!r||!c||c.querySelector('.ltsm'))return;css();var p=el('span','ltsm',r[2]);p.setAttribute('lang','ja');c.insertBefore(p,c.firstChild)}
- /* 日本語を、紙に収まる大きさにする */
- function fitJ(c,p){var z=parseFloat(getComputedStyle(p).fontSize),cs=getComputedStyle(c),b=p.querySelector('.ltbag');function over(){return p.offsetHeight+R.hd.offsetHeight>c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)||p.scrollWidth>p.clientWidth+1||[].some.call(p.querySelectorAll('span'),function(x){return x.getBoundingClientRect().right>p.getBoundingClientRect().right+1})}
+ /* 日本語を、紙に収まる大きさにする(聞こえた言葉の場所は、紙の下の余白92pxの中) */
+ function fitJ(c,p){var b=p.querySelector('.ltbag');p.style.fontSize='';if(b)b.style.display='';var z=parseFloat(getComputedStyle(p).fontSize),cs=getComputedStyle(c);function over(){return p.offsetHeight>c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)||p.scrollWidth>p.clientWidth+1||[].some.call(p.querySelectorAll('span'),function(x){return x.getBoundingClientRect().right>p.getBoundingClientRect().right+1})}
   while(z>17&&over()){z-=1;p.style.fontSize=z+'px'}if(over()&&b)b.style.display='none'}
 
  function start(T,r){
@@ -12895,7 +12895,7 @@ var LT0102=(function(){
   act.addEventListener('click',function(){if(!on()||R.talk)return;if(text()){decide();return}R.quiet=Date.now();if(!R.rec)listen()});
   act.addEventListener('contextmenu',function(e){e.preventDefault()});
   if(!T.nh&&!G.scene.d.nohelp){var h=el('button','btn help','ヘルプ');h.type='button';h.addEventListener('click',function(){if(on()&&!R.talk)teach(R.r[8][near(R.r,R.prev+' '+text())],0)});panel.appendChild(h)}
-  fitJ(card,p);var me=R;requestAnimationFrame(function(){if(R===me&&card.isConnected)fitJ(card,p)});R.iv=setInterval(function(){if(R!==me||G.sid!==me.sid||G.view!=='scene'){if(R===me)micOff();clearInterval(me.iv);if(R===me)R=null;return}if(!on()||me.talk)return;
+  var me=R,fit=function(){if(R===me&&card.isConnected)fitJ(card,p)};fit();requestAnimationFrame(fit);/* 紙の大きさは、絵が縮んだ後などに変わる。変わるたびに、大きい字から合わせ直す */if(window.ResizeObserver)new ResizeObserver(fit).observe(card);else setTimeout(fit,400);R.iv=setInterval(function(){if(R!==me||G.sid!==me.sid||G.view!=='scene'){if(R===me)micOff();clearInterval(me.iv);if(R===me)R=null;return}if(!on()||me.talk)return;
     if(document.hidden){micOff();me.quiet=Date.now();return}
     if(!me.rec&&!me.rt)again(0);
     if(Date.now()-me.quiet>Q.long)teach(me.r[8][near(me.r,me.prev)],0)},300);
