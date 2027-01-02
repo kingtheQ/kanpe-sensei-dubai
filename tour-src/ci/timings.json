@@ -1053,6 +1053,9 @@
   "test_zurfra_gen_sync.py": {
    "sec": 0.4
   },
+  "test_zurhotel0102.py": {
+   "sec": 1.0
+  },
   "test_zurich096.py": {
    "sec": 43.3
   }
