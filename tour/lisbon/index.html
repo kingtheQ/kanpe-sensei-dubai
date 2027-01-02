@@ -12781,7 +12781,10 @@ var LT0102=(function(){
  /* 日本語を、文の切れ目でだけ折り返す */
  function jtext(p,j){j.split(/(?<=。|、|？)\s*/).forEach(function(x){if(!x)return;var s=el('span','',x);s.style.cssText='display:inline-block;white-space:nowrap';p.appendChild(s)})}
  /* くり返す番: 紙の左上(「カンペ」の字と同じ行)に、日本語を小さく残す。英語の場所はとらない */
- function band(r){var c=document.querySelector('#panel>.cue');if(!r||!c||c.querySelector('.ltsm'))return;css();var p=el('span','ltsm',r[2]);p.setAttribute('lang','ja');c.insertBefore(p,c.firstChild)}
+ function band(r){var c=document.querySelector('#panel>.cue');if(!r||!c||c.querySelector('.ltsm'))return;css();var p=el('span','ltsm',r[2]);p.setAttribute('lang','ja');c.insertBefore(p,c.firstChild);
+  /* 長い語(understand など)が、字の幅の広いスマホで紙の右にはみ出す時だけ、その語を紙の幅まで縮める */
+  function slim(){if(!c.isConnected)return;var m=c.getBoundingClientRect().right-10;[].forEach.call(c.querySelectorAll('.w'),function(w){for(var i=0,z=parseFloat(getComputedStyle(w).fontSize);i<30&&z>16&&w.getBoundingClientRect().right>m;i++)w.style.fontSize=(z-=1)+'px'})}
+  slim();requestAnimationFrame(slim);later(260,slim)}
  /* 日本語を、紙に収まる大きさにする(聞こえた言葉の場所は、紙の下の余白92pxの中) */
  function fitJ(c,p){var b=p.querySelector('.ltbag');p.style.fontSize='';if(b)b.style.display='';var z=parseFloat(getComputedStyle(p).fontSize),cs=getComputedStyle(c);function over(){return p.offsetHeight>c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)||p.scrollWidth>p.clientWidth+1||[].some.call(p.querySelectorAll('span'),function(x){return x.getBoundingClientRect().right>p.getBoundingClientRect().right+1})}
   while(z>17&&over()){z-=1;p.style.fontSize=z+'px'}if(over()&&b)b.style.display='none'}
@@ -12837,7 +12840,7 @@ var LT0102=(function(){
  function ask(line){var me=R;me.talk=1;me.T.npc=line;npc(line,function(){later(250,function(){if(R!==me)return;me.talk=0;me.quiet=Date.now();me.hd.textContent='';listen()})})}
  function end(T,y){clearInterval(R.iv);micOff();R=null;T.ltd=1;T.cue=y;T.cueJp=T.lt[2]}
  /* はじめから正しく言えた: そのまま先へ */
- function pass(k){var me=R,T=me.T,y=me.r[8][k];me.talk=1;hop();if(me.r[7]){Snd.jingle('pass');later(450,function(){if(R===me)npc(me.r[6],function(){end(T,y);G.phase='pass';G.tries=0;later(350,advance)})});return}end(T,y);onPass()}
+ function pass(k){var me=R,T=me.T,y=me.r[8][k];me.talk=1;hop();if(me.r[7]){Snd.jingle('pass');later(450,function(){if(R===me)npc(me.r[6],function(){end(T,y);G.phase='pass';G.tries=0;later(gap213('ok',350),advance)})});return}end(T,y);onPass()}
  /* ルルがこっそり教える → いつものカンペでくり返す */
  function teach(y,ok){var me=R,T=me.T,tx=cueText(y),sid=G.sid,d=0;me.talk=1;micOff();end(T,y);G.phase='help';T.ltw=ok?1:2;Array.prototype.forEach.call(panel.querySelectorAll('button'),function(b){b.disabled=true});
   setMsgInstant('Psst... '+tx,'Lulu');luHelp=true;var t0=Date.now();

@@ -92,6 +92,9 @@ def main():
         speak = lambda g, t, m='': g.evaluate('(a)=>__speak(a[0],a[1])', [t, m])
         def normal(g): g.wait_for_function("()=>__T.ev('G.phase')==='cue'&&!__T.ev('!!LT0102.state()')&&!!document.querySelector('#panel>.cue .w')&&__recs.some(r=>r.on)", timeout=12000)
         def nxt(g, ti): g.wait_for_function("(t)=>window.__done||__T.ev('G.ti')>t||__T.ev('G.phase')==='rep'||__T.ev('G.phase')==='clear'", arg=ti, timeout=12000)
+        # 1px大きくすると紙に入らないか(字の幅の広いフォントでは、相手の台詞の行が増えて紙が低くなる。その時も、入る中でいちばん大きい字になっていること)
+        BIG = """()=>{var p=document.querySelector('.ltj'),c=p.parentNode,cs=getComputedStyle(c),o=p.style.fontSize,z=parseFloat(getComputedStyle(p).fontSize);p.style.fontSize=(z+1)+'px';
+          var r=p.offsetHeight>c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)||[].some.call(p.querySelectorAll('span'),function(x){return x.getBoundingClientRect().right>p.getBoundingClientRect().right+1});p.style.fontSize=o;return r}"""
         def fits(g): return g.evaluate("""()=>{var c=document.querySelector('#panel>.cue'),r=c.getBoundingClientRect(),o=[];c.querySelectorAll('.ltj span,.ltbag,.ltsm,.w,.heard').forEach(function(e){var q=e.getBoundingClientRect();if(q.width&&(q.left<r.left-1||q.right>r.right+1||q.top<r.top-1||q.bottom>r.bottom+1))o.push(e.className+':'+e.textContent.slice(0,20))});
           var h=document.querySelector('#panel .btn.help');if(h&&h.getBoundingClientRect().bottom>innerHeight+1)o.push('help');if(document.documentElement.scrollWidth>innerWidth+1)o.push('wide');return o}""")
         rows = {r['vid']: r for r in LD.ROWS}
@@ -109,8 +112,8 @@ def main():
                     f1 = fits(g)
                     if SHOT: g.screenshot(path='%s/%s-1.png' % (SHOT, v))
                     Z = "()=>{var p=document.querySelector('.ltj'),b=p.querySelector('.ltbag');return [parseFloat(getComputedStyle(p).fontSize),b.offsetWidth]}"; z0 = g.evaluate(Z)
-                    g.set_viewport_size(dict(width=390, height=420)); g.wait_for_timeout(120); g.set_viewport_size(dict(width=390, height=716)); g.wait_for_timeout(200); z1 = g.evaluate(Z); f3 = fits(g); g.set_viewport_size(dict(width=390, height=844)); g.wait_for_timeout(120); z2 = g.evaluate(Z)
-                    chk('C %s 紙の大きさが変わっても、日本語は大きい字(22px以上)とかばんのまま' % v, z0 == z2 and min(z0[0], z1[0]) >= 22 and z1[1] > 0 and not f3, (z0, z1, z2, f3))
+                    g.set_viewport_size(dict(width=390, height=420)); g.wait_for_timeout(120); g.set_viewport_size(dict(width=390, height=716)); g.wait_for_timeout(200); z1 = g.evaluate(Z); f3 = fits(g); top = g.evaluate(BIG); g.set_viewport_size(dict(width=390, height=844)); g.wait_for_timeout(120); z2 = g.evaluate(Z)
+                    chk('C %s 紙の大きさが変わっても、日本語は紙に入るいちばん大きい字とかばんのまま' % v, z0 == z2 and z0[0] >= 22 and (z1[0] >= 22 or top) and z1[1] > 0 and not f3, (z0, z1, z2, f3, top))
                     speak(g, good[0]); g.wait_for_function("(h)=>document.getElementById('msgText').textContent.length>3&&h.indexOf(document.getElementById('msgText').textContent)===0", arg=r['hm'], timeout=8000)
                     if SHOT: g.screenshot(path='%s/%s-2.png' % (SHOT, v))
                     g.wait_for_function("()=>/^Psst/.test(document.getElementById('msgText').textContent)&&document.getElementById('who').textContent==='Lulu'", timeout=9000); tip = msg(g)
