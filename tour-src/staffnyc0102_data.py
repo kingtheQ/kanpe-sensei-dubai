@@ -29,9 +29,9 @@ CAKE = [
  ('npc', "This one is yours. No waiting!", "*Thank* you! It's *so* *good*!", "I know. Eat fast!"),
 ]
 AGAIN = [
- ('npc', "You're late! They ate all the bagels!", "*Oh*, *no*! My *bagel*, *too*?", ''),
+ ('npc', "You're late! Your bagels are all gone!", "*Oh*, *no*! My *bagel*, *too*?", ''),
  ('npc', "No! I kept one for you.", "You *kept* it for me? *Thank* you!", ''),
- ('npc', "{A} {W} bagel! Everybody wants it!", "*Shh*! *Don't* *tell* them!", "Ha! Eat fast!"),
+ ('npc', "{A} {W} bagel! Everybody wants it!", "*Okay*! I'll *eat* *fast*!", "Good! They're looking!"),
 ]
 NONE = [
  ('npc', "You're back! But the menu is still old!", "*Sorry*! *I* *had* *no* *ideas*!", ''),

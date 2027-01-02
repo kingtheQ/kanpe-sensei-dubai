@@ -16,7 +16,7 @@ var NYC4=(function(){
  function reset(){N={q:[],hop:0};T0=0;if(!G.scene&&!ART.s4ny)return;two(1240,1130,1)}
  /* 場面の始まりの並び方 */
  function begin(v){if(v==='s4_meet'){two(1000,890,1);row([1240,1120,770,660,550,440])}else if(v==='s4_back'){two(560,450,1);row([1240,1130,1020,910,800,690])}else{two(1240,1130,1);row(SL)}}
- function near(ms){STORY2.view(432,270,1104,ms==null?700:ms)}
+ function near(ms){STORY2.view(400,250,1136,ms==null?700:ms)}
  function shout(){var a=A();a.mark=now();a.hop=now();H().beep([[440,0],[330,.1]]);later(1000,function(){a.mark=0})}
  var EV={
   nyline:function(go){later(350,serve);later(1150,serve);later(2000,go)},
@@ -32,7 +32,7 @@ var NYC4=(function(){
   nygone:function(go){near(700);later(500,function(){shout();N.q.forEach(function(p,i){p.bub=1;p.out=1;p.t=1700+i*60})});later(2100,go)},
   nyspot:function(go){near(600);later(500,shout);later(1500,go)}};
  function tint(w){var c=MEET3.color(w);if(!c||!ok(BG))return BG;if(TN[c])return TN[c];var W=BG.naturalWidth,Hh=BG.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;var x=cv.getContext('2d');x.drawImage(BG,0,0);
-  try{var d=x.getImageData(0,0,W,Hh),p=d.data,R=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),B=parseInt(c.slice(4),16);for(var i=0;i<p.length;i+=4){var X=(i/4)%W,Y=Math.floor(i/4/W),l=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255,e=Hh*.62+[0,8,3,10,2,7][Math.floor(X/8)%6];if(p[i+3]&&l>.5&&Y<e){l=Math.min(1.1,.3+l*.95);p[i]=R*l;p[i+1]=g*l;p[i+2]=B*l}}x.putImageData(d,0,0)}catch(e){return BG}
+  try{var d=x.getImageData(0,0,W,Hh),p=d.data,R=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),B=parseInt(c.slice(4),16);for(var i=0;i<p.length;i+=4){var X=(i/4)%W,Y=Math.floor(i/4/W),l=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255,e=Hh*.62+[0,8,3,10,2,7][Math.floor(X/8)%6];if(p[i+3]&&l>.5&&Y<e){l=Math.min(1.1,.3+l*.95);p[i]=R*l;p[i+1]=g*l;p[i+2]=B*l}}x.putImageData(d,0,0);[[30,16],[52,12],[70,20],[22,32],[78,38],[36,28],[62,30],[20,46],[82,52]].forEach(function(q,i){x.fillStyle=i%2?'#ffffff':'#fff2a8';x.fillRect(q[0],q[1],4,4)})}catch(e){return BG}
   return TN[c]=cv}
  function pic(im,x,y,z){ca.save();ca.imageSmoothingEnabled=false;H().f0.call(ca,im,Math.round(x),Math.round(y),Math.round((im.naturalWidth||im.width)*z),Math.round((im.naturalHeight||im.height)*z));ca.restore()}
  function text(s,x,y,px,w,c){ca.save();ca.fillStyle=c;ca.textAlign='left';ca.textBaseline='alphabetic';do{ca.font='800 '+px+'px "M PLUS Rounded 1c",sans-serif';px-=4}while(px>20&&ca.measureText(s).width>w);ca.fillText(s,x,y);ca.restore()}
