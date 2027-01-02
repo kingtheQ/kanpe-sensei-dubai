@@ -63,7 +63,7 @@ def free(p, says, first, pics=True):
         if pics and k == 0: shot(p, 'free-said')
         if re.search(r'\b(bye|see you)\b', x.lower()): return
         if pics and k == 0: p.wait_for_timeout(3700); shot(p, 'free-eat'); p.wait_for_timeout(1000); shot(p, 'free-eat2')
-        wait(p, "k=>[].some.call(document.querySelectorAll('#sceneView *'),x=>!x.children.length&&x.textContent.indexOf('Reply number '+k+'.')===0)", 2 + k * 2, '%d回目の返事が出る' % (k + 1), 20000)
+        wait(p, "k=>window.__tts.indexOf('Reply number '+k+'. I like that!')>=0", 2 + k * 2, '%d回目の返事が出る' % (k + 1), 20000)
         if pics and k == 0: p.wait_for_timeout(900); shot(p, 'free-reply')
 def home(p): p.wait_for_selector('#sc30p:not([hidden]) button[data-k=b]', timeout=40000)
 mem = lambda p: json.loads(p.evaluate("()=>localStorage.getItem('sc30-meet')||'{}'"))
