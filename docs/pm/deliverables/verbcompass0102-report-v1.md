@@ -77,7 +77,7 @@
 決まりが変わったので、次のテストは**見る中身を新しい決まりに**書きかえた。消した項目はなく、項目の数は増えた。
 - `test_verbcompass0102.py`(27項目): 「do / does / did は光らない」→「全部の質問で光る」。正解表の588文。ためす文。答えの文・誘う言葉の項目を足した。
 - `test_verbcompass0102_ui.py`(49項目→92項目): もらう所(入国審査→英会話カフェ)、設定の場所(ひょうじ→ルルのカバン)。誘い・番の1行・答えの文・消した後の項目を足した。
-- `test_aioff1225.py`・`test_aireport1225.py`・`test_walk3_1225.py`・`test_hotel1225_ui.py`: 見る中身は変えていない。ルルの誘いと、先生がくれる場面が先に出て止まるので、始める人を「コンパスをもう持っている人(オフ)」にした。はじめての人の流れは `test_verbcompass0102_ui.py` が見る。
+- `test_aioff1225.py`・`test_aireport1225.py`・`test_walk3_1225.py`・`test_hotel1225_ui.py`・`test_depclock1225_ui.py`(`test_deppins1225_ui.py` も同じ記録を使う)・`test_mapkey1224_ui.py`・`test_owlap1224_ui.py`・`test_onestop1228_ui.py`: 見る中身は変えていない。ルルの誘いと、先生がくれる場面が先に出て止まるので、始める人を「コンパスをもう持っている人(オフ)」にした。はじめての人の流れは `test_verbcompass0102_ui.py` が見る。
 - `test_task228.py`: 設定の段の名前。前の名前が残っていないかを見る項目を足した。
 
 ## ほかの枝との重なり
