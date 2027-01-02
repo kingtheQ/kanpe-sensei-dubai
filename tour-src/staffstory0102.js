@@ -47,10 +47,10 @@ var STORY2=(function(){
   if(!C.z)return;var mx=C.x,my=C.top+47*C.z;
   if(A.crumb){r('#c9772b',mx-18,my+6,5,5);r('#f0b24a',mx+14,my+2,5,5);r('#c9772b',mx+22,my+9,4,4)}
   if(A.eat){var e=now()-A.eat.t0,p=Math.min(1,e/380),n=Math.max(0,Math.min(A.eat.hold||A.eat.n,Math.floor((e-60)/A.eat.per))),z=.72,w=tart.naturalWidth*z,h=tart.naturalHeight*z,x=A.eat.from[0]+(mx-A.eat.from[0])*p,y=A.eat.from[1]+(my+14-A.eat.from[1])*p;if(n<A.eat.n)bitten(x-w/2,y-h/2+(p>=1&&Math.floor(e/140)%2?3:0),z,n);if(p>=1&&n>0)for(var i=0;i<3;i++)r(i%2?'#f0b24a':'#c9772b',mx-30+i*28,my+30+((e/9+i*13)%34),5,5)}
-  if(A.mark)bang(mx,C.top-4);
-  var T=G.scene.turns[4];if(T&&T.repd)boxShut(880,536)}
+  if(A.mark)bang(mx+112,C.top+62);
+  var T=G.scene.turns[4];if(T&&T.repd)boxShut(850,590)}
  function boxShut(x,y){r('#5b2f17',x,y,132,76);r('#c8733a',x+5,y+5,122,66);r('#e0915a',x+5,y+5,122,16);r('#fff6e0',x+58,y+5,16,66)}
- function boxOpen(){var x=370,y=362,w=660,h=290;r('#05070f',x-10,y-10,w+20,h+20);r('#f4f1e8',x-5,y-5,w+10,h+10);r('#8a4a24',x,y,w,h);r('#c8733a',x+14,y+14,w-28,h-28);r('#fff6e0',x+30,y+30,w-60,h-60);var z=1.62;[0,1,2].forEach(function(i){bitten(x+50+i*195,y+92,z,i===2?1:0)});if(Math.floor(now()/420)%2)r('#ffc72c',x+50+2*195+40,y+52,20,20),r('#ffc72c',x+50+2*195+46,y+72,8,8)}
+ function boxOpen(){var x=440,y=372,w=640,h=276;r('#05070f',x-10,y-10,w+20,h+20);r('#f4f1e8',x-5,y-5,w+10,h+10);r('#8a4a24',x,y,w,h);r('#c8733a',x+14,y+14,w-28,h-28);r('#fff6e0',x+30,y+30,w-60,h-60);var z=1.5;[0,1,2].forEach(function(i){bitten(x+44+i*188,y+84,z,i===2?1:0)});if(Math.floor(now()/420)%2)r('#ffc72c',x+44+2*188+40,y+46,20,20),r('#ffc72c',x+44+2*188+46,y+66,8,8)}
  function manAt(){var m=A.man;if(!m)return null;var e=(now()-m.t0)/m.ms,p=Math.max(0,Math.min(1,e));return {x:m.x0+(m.x1-m.x0)*p,mv:p<1,e:now()-m.t0}}
  function drawGate(){
   var m=manAt();if(m&&ok(man)&&K.y1){var H=Math.round((K.y1-K.y0)*1.04),W=Math.round(man.naturalWidth*H/man.naturalHeight),by=K.y1,hop=m.mv?Math.round(Math.abs(Math.sin(m.e/85))*18):A.hop?hopY(now()-A.hop,420,24):0,pf=A.puff&&!m.mv?(Math.floor(now()/230)%2?5:0):0;

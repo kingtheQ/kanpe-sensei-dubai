@@ -87,7 +87,7 @@ with sync_playwright() as pw:
         p = newpage(br, B0, sr=sr)
         if sr: p.click('#sc30p .f button')
         p.click('#sc30p button[data-k=a]'); through(p, False, chips); endc(p, nm); p.context.close()
-    p = newpage(br, B0); p.click('#sc30p button[data-k=a]'); p.wait_for_selector('.cue .w', timeout=20000); p.evaluate("()=>{window.__no=1;window.__go=9}"); 
+    p = newpage(br, B0); p.click('#sc30p button[data-k=a]'); p.wait_for_selector('.cue .w', timeout=20000); p.evaluate("()=>{window.__no=1;window.__go=99}"); 
     try: p.wait_for_function(CUE, arg=LINES[1][2], timeout=200000); c = 1
     except Exception: c = 0
     ok(c, 'C 言えなくても、話は次へ進む', p.evaluate("()=>[window.__go,document.querySelector('#sceneView').innerText,(window.__tts||[])]")); p.evaluate("()=>{window.__go=0}"); p.click('#exitBtn'); p.wait_for_selector('#sc30p button[data-k=a]'); ok(1, 'C 戻るボタンで入口へ戻る'); endc(p, '言えない時'); p.context.close()
