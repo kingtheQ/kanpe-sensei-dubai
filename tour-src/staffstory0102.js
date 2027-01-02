@@ -6,7 +6,7 @@ var STORY2=(function(){
  function artImgS(f){var i=new Image();i.src='a/s2/'+f;return i}
  function now(){return performance.now()}
  function ok(i){return i.complete&&i.naturalWidth>0}
- function reset(){A={};K={};C={};view()}
+ function reset(){A={};K={};C={};view();if(window.__ny4)__ny4.reset()}
  /* ---- 寄り: 出来事の所だけ、絵を大きく見せる(小さい人の動きが見えるように)。引き=view() ---- */
  /* 2027-01-02 直し: ページの見た目の拡大(CSS)だと横幅がはみ出し、絵のマイクが画面の外へ出ていた。描き終えた絵の中で、見せる所だけを引きのばす */
  var V0=[0,0,1536],V1=V0,VT=0,VM=0;
@@ -38,16 +38,16 @@ var STORY2=(function(){
   peek:function(go){A.shut=0;A.peek=1;beep([[300,0],[220,.14]]);later(1000,go)},
   tada:function(go){A.eat=null;A.tada=now();beep([[523,0],[659,.1],[784,.2],[1047,.32]]);later(900,go)},
   wave:function(go){A.box=0;A.man={x0:180,x1:380,t0:now(),ms:700};steps(650,170);later(900,function(){A.hop=now();go()})}};
- var nt0=npcTurn;npcTurn=function(){var S=G.scene,k=!G.camp&&on()&&S.d.ev2[G.ti];if(G.ti===2&&A.ticket&&!G.camp)A.ticket=0;if(G.ti===4)A.peek=0;if(k&&!S['ev'+G.ti]){S['ev'+G.ti]=1;A.ev=[S.vid,G.ti];clearPanel();G.phase='npc';setMsgInstant('','');EV[k](nt0);return}return nt0()};
+ var nt0=npcTurn;npcTurn=function(){var S=G.scene,k=!G.camp&&on()&&S.d.ev2[G.ti];if(G.ti===2&&A.ticket&&!G.camp)A.ticket=0;if(G.ti===4)A.peek=0;if(k&&!S['ev'+G.ti]){S['ev'+G.ti]=1;A.ev=[S.vid,G.ti];clearPanel();G.phase='npc';setMsgInstant('','');(EV[k]||__ny4.EV[k])(nt0);return}return nt0()};
  /* 自分の番のあとの決まり文句(Certainly. など)と、場面の終わりの褒め言葉は、話の流れを切るので入れない */
  var as0=ackSkip;ackSkip=function(){return on()||as0()};
- var av0=advance;advance=function(){if(on()&&!G.camp){var T=G.scene.turns[G.ti];if(G.ti===G.scene.turns.length-1&&(!T.rep||T.repd)){if(G.scene.d.free3){A.tada=A.peek=A.shut=0;MEET3.talk();return}G.ti++;G.phase='clear';clearPanel();if(G.scene.vid==='s2_gate')Snd.jingle('clear');later(900,finishScene);return}}return av0.apply(this,arguments)};
- var ss0=startScene;startScene=function(){reset();return ss0.apply(this,arguments)};
+ var av0=advance;advance=function(){if(on()&&!G.camp){var T=G.scene.turns[G.ti];if(G.ti===G.scene.turns.length-1&&(!T.rep||T.repd)){if(G.scene.d.free3){A.tada=A.peek=A.shut=0;MEET3.talk();return}G.ti++;G.phase='clear';clearPanel();if(/^(s2_gate|s4_meet)$/.test(G.scene.vid))Snd.jingle('clear');later(900,finishScene);return}}return av0.apply(this,arguments)};
+ var ss0=startScene;startScene=function(){reset();var x=ss0.apply(this,arguments);if(window.__ny4&&__ny4.on())__ny4.begin(G.scene.vid);return x};
  /* ---- 絵 ---- */
  function r(c,x,y,w,h){ca.fillStyle=c;ca.fillRect(Math.round(x),Math.round(y),w,h)}
  function bang(x,y){r('#05070f',x-22,y-52,44,46);r('#ffc72c',x-18,y-48,36,38);r('#05070f',x-4,y-43,8,18);r('#05070f',x-4,y-20,8,7);r('#05070f',x-4,y-6,8,6)}
  function bitten(x,y,z,n,im){   /* お菓子。n=かじった数。右から四角く減る。im=上の色を変えたお菓子 */
-  if(!ok(tart))return;var w=tart.naturalWidth,h=tart.naturalHeight,W=w*z,H=h*z,u=4*z;ca.save();ca.beginPath();
+  if(!ok(tart))return;var w=im?im.naturalWidth||im.width:tart.naturalWidth,h=im?im.naturalHeight||im.height:tart.naturalHeight,W=w*z,H=h*z,u=4*z;ca.save();ca.beginPath();
   if(!n)ca.rect(x,y,W,H);else{var e=W*(1-.3*n);ca.rect(x,y,Math.max(0,e-u*3),H);ca.rect(x,y+u*3,e-u*1.5,H-u*6);ca.rect(x,y+H*.62,e,H*.38)}ca.clip();ca.imageSmoothingEnabled=false;f0.call(ca,im||tart,x,y,W,H);ca.restore()}
  function drawShop(){
   if(A.g1&&ok(gone))f0.call(ca,gone,622,552);if(A.g2&&ok(gone2))f0.call(ca,gone2,731,552);
@@ -68,7 +68,7 @@ var STORY2=(function(){
   try{var d=x.getImageData(0,0,W,H),p=d.data,R=parseInt(c.slice(0,2),16),Gg=parseInt(c.slice(2,4),16),B=parseInt(c.slice(4),16);for(var i=0;i<p.length;i+=4){var X=(i/4)%W,Y=Math.floor(i/4/W),ex=(X-W/2)/(W*.43),ey=(Y-H*.33)/(H*.3);if(p[i+3]&&ex*ex+ey*ey<1){var l=Math.min(1.12,.42+(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255*.85);p[i]=R*l;p[i+1]=Gg*l;p[i+2]=B*l}}x.putImageData(d,0,0)}catch(e){return null}
   return TN[c]=cv}
  /* 自由に話す所のふるまい: 考えているあいだは、つまみ食い。話した物が決まると、ぴょんとはねる */
- function nibble(y){if(y){if(A.g1)A.g2=1;A.g1=1;A.eat={t0:now(),n:3,hold:2,per:760,from:[678,595]};[820,1580].forEach(function(x){later(x,function(){if(A.eat)crunch()})})}else{if(A.eat)A.crumb=1;A.eat=null}}
+ function nibble(y){if(window.__ny4&&__ny4.on()){if(y)__ny4.serve();return}if(y){if(A.g1)A.g2=1;A.g1=1;A.eat={t0:now(),n:3,hold:2,per:760,from:[678,595]};[820,1580].forEach(function(x){later(x,function(){if(A.eat)crunch()})})}else{if(A.eat)A.crumb=1;A.eat=null}}
  function idea(){A.mark=now();A.hop=now();beep([[880,0],[1320,.07]]);later(900,function(){A.mark=0})}
  function boxShut(x,y){r('#5b2f17',x,y,132,76);r('#c8733a',x+5,y+5,122,66);r('#e0915a',x+5,y+5,122,16);r('#fff6e0',x+58,y+5,16,66)}
  function boxOpen(){var x=440,y=372,w=640,h=276;r('#05070f',x-10,y-10,w+20,h+20);r('#f4f1e8',x-5,y-5,w+10,h+10);r('#8a4a24',x,y,w,h);r('#c8733a',x+14,y+14,w-28,h-28);r('#fff6e0',x+30,y+30,w-60,h-60);var z=1.5;[0,1,2].forEach(function(i){bitten(x+44+i*188,y+84,z,i===2?1:0)});if(Math.floor(now()/420)%2)r('#ffc72c',x+44+2*188+40,y+46,20,20),r('#ffc72c',x+44+2*188+46,y+66,8,8)}
@@ -81,6 +81,6 @@ var STORY2=(function(){
    if(A.ticket){var tx=m.x+W*.36,ty=by-H*.56-hop;r('#05070f',tx,ty,62,38);r('#ffffff',tx+4,ty+4,54,30);r('#2a6fd0',tx+4,ty+4,54,9);r('#05070f',tx+10,ty+19,22,4);r('#05070f',tx+10,ty+26,14,4)}
    if(SAYN240()&&speaker&&!luTalk)artBubble(m.x+W*.3,by-H-24)}
   if(A.box)boxOpen()}
- var ad0=artDep;artDep=function(){var x=ad0.apply(this,arguments);if(on()){if(G.scene.vid!=='s2_gate')drawShop();else drawGate();zoom()}return x};
+ var ad0=artDep;artDep=function(){var ny=on()&&/^s4_/.test(G.scene.vid);if(ny)__ny4.before();var x=ad0.apply(this,arguments);if(ny){__ny4.people();__ny4.over();zoom()}else if(on()){if(G.scene.vid!=='s2_gate')drawShop();else drawGate();zoom()}return x};
  window.STORY2T=function(){return A.ev};   /* 点検用: いま起きている出来事 */
- return {reset:reset,nibble:nibble,idea:idea,near:function(){view(200,282,1000,500)},st:function(){return A},ok:function(){return ok(gone)&&ok(gone2)&&ok(tart)&&ok(man)}}})();
+ return {reset:reset,nibble:nibble,idea:idea,near:function(){if(window.__ny4&&__ny4.on())__ny4.near();else view(200,282,1000,500)},view:view,c:function(){return C},h:{r:r,bang:bang,beep:beep,foot:foot,crunch:crunch,tray:tray,bitten:bitten,f0:f0},st:function(){return A},ok:function(){return ok(gone)&&ok(gone2)&&ok(tart)&&ok(man)}}})();

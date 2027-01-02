@@ -7,7 +7,7 @@
  ・自由に話す所では、直さない・教えない・ほめて点を付けない。相手は、聞いた言葉を自分の返事の中で自然に使うだけ。
  ・覚えるのは、下の表 WORDS にある言葉1つと、来た回数だけ。話した文は残さない。表に無い言葉(人の名前・体・お金・仕事など)は残らない。
  ・言葉はやさしい物だけ。店の人の個人名は作らない。カンペの大小は stress1230 の基準。"""
-import staffstory0102_data as S2
+import staffstory0102_data as S2, staffnyc0102_data as NY
 # {W} = 前に話した物。{A} = A / An
 BACK = [
  ('lulu', "We're back in Lisbon! Is he here?", "*Let's* *go* and *see*!", ''),
@@ -131,26 +131,38 @@ def words():
 def fill(t, w): return t.replace('{W}', w).replace('{A}', 'An' if w[0] in 'aeiou' else 'A')
 
 
+PROMPT = dict(
+ who="You are a man who works at the counter of a small pastry shop in Lisbon airport, in a story game. A traveler you already know has come back to see you, with their small green friend Lulu. You are talking while you work.",
+ past="the first time, the traveler caught you eating a cake behind the counter and you said \"I'm not eating\". They left their ticket in your shop, and you ran to the gate with it, and you never run. You gave them three cakes for two, and one had a bite in it.",
+ how="you love eating your own cakes and you are bad at hiding it. You say a plain thing, and it is a little funny. You like this traveler.",
+ why="you want an idea for the next cake, from something the traveler likes. Any idea is fine, even a strange one such as a dog, the sea or snow: take it happily, and say one small concrete thing about that cake.",
+ thing='cake', last=' Last time the traveler talked about "{W}", so today you made them a {W} cake.')
+
+
 def scenes():
-    R = {}
+    R = NY.scenes()
     for v, rows in ROWS.items():
         R[v] = S2._sc(rows, EV[v], 'lbag', ''); R[v]['free3'] = 1; R[v]['freetalk'] = 1
     return R
 
 
 def page():
-    return dict(words=words(), open=OPEN, ft=FT, silent=SILENT)
+    """p = 会いに行く人。key=スマホの中の置き場、v=場面の名前の頭、meet=出会いの場面(リスボンは試作2の話)"""
+    return dict(words=words(), p=dict(
+        lis=dict(key='sc30-meet', v='s3_', sp='l_bag', meet='', open=OPEN, ft=FT, silent=SILENT, pr=PROMPT),
+        nyc=dict(key='sc30-meet-nyc', v='s4_', sp='n_bagel', meet='s4_meet', open=NY.OPEN, ft=NY.FT, silent=NY.SILENT, pr=NY.PROMPT)))
 
 
 def voices(free=0):
     """声のファイルにする文。free=1 で、自由に話す所の決まった一言も入れる(そこは返事と声をそろえるため、スマホの読み上げにする)"""
     J = []; W = [w[0] for w in words()]
     def add(who, t): J.extend((who, fill(t, w)) for w in W) if '{W}' in t else J.append((who, t))
-    for rows in ROWS.values():
-        for w, n, y, r in rows:
-            add('lulu' if w == 'lulu' else 'pastry', n); add('demo', y.replace('*', ''))
-            if r: add('pastry', r)
-    for t in [OPEN['first']] + OPEN['more'] + (FT['nudge'] + FT['reask'] + [FT['bye'], FT['byeW']] if free else []): add('pastry', t)
+    for staff, RW, op, ft in (('pastry', ROWS, OPEN, FT), ('bagel', NY.ROWS, NY.OPEN, NY.FT)):
+        for rows in RW.values():
+            for w, n, y, r in rows:
+                add('lulu' if w == 'lulu' else staff, n); add('demo', y.replace('*', ''))
+                if r: add(staff, r)
+        for t in [op['first']] + op['more'] + (ft['nudge'] + ft['reask'] + [ft['bye'], ft['byeW']] if free else []): add(staff, t)
     return list(dict.fromkeys(J))
 
 
@@ -159,7 +171,7 @@ def check():
     for w, t in voices(1):
         if any(x in t.lower() for x in S2.NG): bad.append('言葉 ' + t)
         if len(t.split()) > 11: bad.append('長い ' + t)
-    for rows in ROWS.values():
+    for rows in list(ROWS.values()) + list(NY.ROWS.values()):
         for w, n, y, r in rows:
             if '*' not in y: bad.append('大小 ' + y)
     for w, f, c in words():
@@ -167,7 +179,7 @@ def check():
             if x in seen: bad.append('同じ言葉 ' + x)
             seen[x] = w
         if len(c) != 6: bad.append('色 ' + w)
-    for s in SILENT:
+    for s in SILENT + NY.SILENT:
         for x in s:
             if x not in [w[0] for w in words()]: bad.append('話せないモード ' + x)
     return bad

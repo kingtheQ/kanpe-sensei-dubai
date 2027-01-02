@@ -3,7 +3,7 @@ import sys,os,re,json,subprocess,hashlib,importlib.util
 from concurrent.futures import ThreadPoolExecutor
 G,K,O=sys.argv[1:4]; sys.dont_write_bytecode=True; sys.path.insert(0,G+'/tour-src'); import staffstory0102_data as D, staffmeet0102_data as M
 S="/mnt/project-files/kanpe-callproto1227/ソース-試作4/tools/make_voice.py"; sys.argv=[S,K,O]; sp=importlib.util.spec_from_file_location('mv',S); mv=importlib.util.module_from_spec(sp); sp.loader.exec_module(mv)
-mv.V.update(jenny=(2,'a',1.02,1),connor=(25,'b',.98,1),pastry=(16,'a',.96,1),chom=(9,'a',.95,1),lulu=(3,'a',.98,1.1),demo=(12,'a',.95,1))
+mv.V.update(jenny=(2,'a',1.02,1),connor=(25,'b',.98,1),pastry=(16,'a',.96,1),bagel=(9,'a',1.12,1),chom=(9,'a',.95,1),lulu=(3,'a',.98,1.1),demo=(12,'a',.95,1))
 mv.OV.update({'hungry':'hˈʌŋɡɹi','gate':'ɡˈAt','rainbows':'ɹˈAnbˌOz','remembered':'ɹəmˈɛmbəɹd','robots':'ɹˈObˌɑts','hoo':'hˈu','circuits':'sˈɜɹkəts','café':'kəfˈA','safari':'səfˈɑɹi','connor':'kˈɑnəɹ','jenny':'ʤˈɛni','lisbon':'lˈɪzbən',"doctor":'dˈɑktəɹ'})
 J=D.voices()+M.voices()
 h=open(G+'/tour/index.html',encoding='utf-8').read(); g=json.JSONDecoder().raw_decode(h[h.index('var GROW=')+9:])[0]

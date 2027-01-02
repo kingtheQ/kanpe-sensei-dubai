@@ -17,3 +17,5 @@ amb/classroom.mp3
 art/lisbon-gate-bit.png
 art/lisbon-gate-plane.png
 art/lisbon-gate-foreground.png
+art/nyc-bagel.png
+art/npc/n1218h118-n_bagel.png

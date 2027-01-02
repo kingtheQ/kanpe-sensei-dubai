@@ -17,7 +17,7 @@ MV = [x for x in M.voices() if x not in S2V]; off = set(M.voices(1)) - set(M.voi
 for w, t in off: vm.get(w, {}).pop(t, None)
 for k, (w, t) in enumerate(MV):
     if t in vm.get(w, {}): src['m%03d.mp3' % k] = vm[w][t]; vm[w][t] = 'm%03d.mp3' % k
-js = rd(G + '/tour-src/staffstory0102.js') + '\n' + rd(H + '/boot.js').replace('/*SCENES*/{}', J(dict(D.scenes(), **M.scenes()))).replace('/*SHOP*/{}', art('lisbon', 'cblispast')).replace('/*GATE*/{}', art('lisbon', 'cblisgate')).replace('/*VOICE*/{}', J(vm)).replace('/*MEET3*/', rd(G + '/tour-src/staffmeet0102.js').replace('/*MEET*/null', J(M.page())))
+js = rd(G + '/tour-src/staffstory0102.js') + '\n' + rd(H + '/boot.js').replace('/*SCENES*/{}', J(dict(D.scenes(), **M.scenes()))).replace('/*SHOP*/{}', art('lisbon', 'cblispast')).replace('/*GATE*/{}', art('lisbon', 'cblisgate')).replace('/*NY*/{}', art('newyork', 'nvbagel')).replace('/*NYC4*/', rd(G + '/tour-src/staffnyc0102.js')).replace('/*VOICE*/{}', J(vm)).replace('/*MEET3*/', rd(G + '/tour-src/staffmeet0102.js').replace('/*MEET*/null', J(M.page())))
 rep("var CHK=/[?&]check=1(?:&|#|$)/.test(location.search);", "var CHK=true;")
 rep("var P='chk1:'", "var P='s2b:'")
 rep("var ARTBASE='assets/art/';", "var ARTBASE='a/art/';")
@@ -30,7 +30,7 @@ FT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PL
 if F: rep(FT, '<style>' + ''.join("@font-face{font-family:'M PLUS Rounded 1c';font-weight:%d;font-display:swap;src:url(f/%s-%d.woff2) format('woff2')%s}" % (w, s, w, u) for w in (500, 800) for s, u in (('japanese', ''), ('latin', ';unicode-range:U+0020-007E,U+00A0-00FF,U+2018-201D,U+2026'))) + '</style>')
 h = re.sub(r'<!--SW1225-->.*?<!--/SW1225-->', '', h, flags=re.S)
 rep("requestAnimationFrame(frame);\n})();", "\n" + js + "\nrequestAnimationFrame(frame);\n})();")
-h, n = re.subn(r'<title>[^<]*</title>', '<title>スタッフの人柄 試作3</title>\n<meta name="claude:search" content="ドット絵の英会話ゲームの試作。リスボンの空港のお菓子屋の人に、また会いに行って、マイクで自由に話す短い物語。話した好きな物が、次に行くと新しいお菓子になっている。人物は作り話。">\n<script>/* 天気・中継へは つなぎに行かない */(function(){var f=window.fetch;window.fetch=function(u){if(/off\\.invalid/.test(String(u&&u.url||u)))return Promise.reject(new Error("off"));return f.apply(this,arguments)}})()</script>', h, count=1); assert n == 1
+h, n = re.subn(r'<title>[^<]*</title>', '<title>スタッフの人柄 試作4</title>\n<meta name="claude:search" content="ドット絵の英会話ゲームの試作。リスボンのお菓子屋とニューヨークのベーグル屋の人に、会いに行って、マイクで自由に話す短い物語。話した好きな物が、次に行くと店の新しい品になっている。人物は作り話。">\n<script>/* 天気・中継へは つなぎに行かない */(function(){var f=window.fetch;window.fetch=function(u){if(/off\\.invalid/.test(String(u&&u.url||u)))return Promise.reject(new Error("off"));return f.apply(this,arguments)}})()</script>', h, count=1); assert n == 1
 h = re.sub(r'https://kanpe-speech-relay[a-z0-9.\-]*workers\.dev', '', h).replace('https://api.open-meteo.com/', 'https://off.invalid/').replace('https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk', 'https://off.invalid/sdk')
 for bad in ('workers.dev', 'kanpe-speech-relay', 'jungood'): assert bad not in h, bad
 os.makedirs(O, exist_ok=True); open(O + '/index.html', 'w', encoding='utf-8').write(h)
@@ -60,5 +60,19 @@ for y in range(c.height):
     for x in range(c.width):
         r, g, b, _ = d[x, y]
         if not (r > 75 and r - b > 46): d[x, y] = (0, 0, 0, 0)
-c.save(O + '/a/s2/tart.png'); shutil.copy(A + 'npc/n146h56-lis_bag.png', O + '/a/s2/man.png')
+c.save(O + '/a/s2/tart.png')
+# ニューヨークの店: 店員の手前に来る物(かご・びん)と、壁のベーグル・店員の紙袋を、今の絵から切り出す
+ny = Image.open(A + 'nyc-bagel.png').convert('RGB'); px = ny.load(); fo = Image.new('RGBA', ny.size, (0, 0, 0, 0)); q = fo.load(); BT = ((1324, 534, 1354), (1359, 496, 1413), (1414, 548, 1444), (1449, 532, 1525))
+for y in range(440, 700):
+    for x in range(690, 1536):
+        r, g, b = px[x, y]
+        if y >= 606 or (not (g - r > 18 and b - r > 18) and (x < 1312 or any(x0 <= x <= x1 and y >= y0 for x0, y0, x1 in BT))): q[x, y] = (r, g, b, 255)
+fo.save(O + '/a/art/ny-fore.png', optimize=True)
+from PIL import ImageDraw
+c = ny.crop((378, 186, 478, 278)).convert('RGBA')
+for xy in ((0, 0), (99, 0), (0, 91), (99, 91), (50, 46)): ImageDraw.floodfill(c, xy, (0, 0, 0, 0), thresh=90)
+c.save(O + '/a/s2/bagel.png')
+c = Image.open(A + 'npc/n1218h118-n_bagel.png').convert('RGBA').crop((0, 186, 56, 266)); c.crop(c.getbbox()).save(O + '/a/s2/ny-bag.png')
+for k in ('man-suit-2', 'woman-blonde-suit', 'backpacker', 'man-suit-1', 'woman-hijab', 'man-dashiki'): shutil.copy(A + 'npc/w-back-%s.png' % k, O + '/a/s2/ny-%s.png' % k)
+shutil.copy(A + 'npc/n146h56-lis_bag.png', O + '/a/s2/man.png')
 print(round(len(h.encode()) / 1e6, 2), 'MB')
