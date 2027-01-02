@@ -77,9 +77,12 @@ const RULES=(()=>{
  function touch(x,T,s,ms){const o=onset(x,T,s);if(o==null||ms<o-EARLY)return {ok:false,pt:WRONG};const d=Math.max(0,ms-o);return {ok:true,d,pt:FAST.find(f=>d<=f[0])[1]}}
  /* 聞き取った文の候補から、言えた語・対の音に聞こえた語を出す */
  function hear(alts,want,H){const A=alts.map(a=>a.toLowerCase().split(/[^a-z0-9']+/).filter(Boolean)),ok=[],ng=[];for(const w of want){const h=H[w];if(A.some(a=>a.some(t=>t===w||h[0].includes(t))))ok.push(w);else{const t=(A[0]||[]).find(t=>h[1].includes(t));if(t)ng.push([w,t])}}return {ok,ng,top:(alts[0]||'').trim()}}
- /* 相手: 音が聞こえてから T ミリ秒くらいで取る(ばらつき35%)。1割は気づかない。強さは前の勝負に合わせる */
- const FOE0=3000,foe=(T,rnd)=>{if(rnd()<.1)return null;const g=Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd());return Math.round(T*Math.exp(.35*Math.max(-2,Math.min(2,g))))},next=(T,win)=>Math.max(700,Math.min(8000,Math.round(T*(win?.9:1.2))));
- return {FOE0,foe,next,SND,FAST,WRONG,FREEZE,SAY,SAYNG,EARLY,AFTER,GAP,norm,words,onset,touch,hear}})();
+ /* 相手: 人と同じで、手は1つ。1回目を読み終わってから動き(相手が3秒より速くなったら、そのぶん早く動きだす)、T ミリ秒くらいで1枚、次からは少し早く1枚ずつ取る(ばらつき30%)。1割は見のがす。
+    2枚いじょう勝っている時は3割ゆっくり。次の勝負の速さは、前の結果で変える(大差で勝つと2割・ふつうに勝つと1割はやく、負けると35%ゆっくり) */
+ const FOE0=5000,TEACH=7000,AFTERV=5000;
+ function plan(x,T,t,lead,rnd){const ln=m=>m*Math.exp(.3*Math.max(-2,Math.min(2,Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd())))),K=Object.keys(x.S).map(s=>[rnd(),s]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),o={};let u=T[x.id][1]*Math.min(1,t/3000);K.forEach((s,i)=>{u=Math.max(u+ln(t*(lead>=2?1.3:1)*(i?.8:1)),onset(x,T,s)+400);if(rnd()>=.1)o[s]=Math.round(u)});return o}
+ const next=(t,d)=>Math.max(500,Math.min(12000,Math.round(t*(d>=8?.8:d>0?.9:1.35))));
+ return {FOE0,TEACH,AFTERV,plan,next,SND,FAST,WRONG,FREEZE,SAY,SAYNG,EARLY,AFTER,GAP,norm,words,onset,touch,hear}})();
 if(typeof module!=='undefined')module.exports=RULES;
 
 </script>
@@ -129,8 +132,8 @@ async function read(x){const r=RUN,T=TIMES,W=R.words(x.t),ON=T[x.id][0],all=Obje
    if(v.ok){got[s]=v;c.classList.add('got','take','in');cap(c,main(x,s));SE.take(v.pt);if(vs()){G.k++;tally();float(c,1)}else{add(v.pt);float(c,v.pt)}G.n++;if(!G.best||v.d<G.best.d)G.best={d:v.d,w:main(x,s)};LOG.push('取 '+s+' '+Math.round(v.d)+' +'+v.pt);if(full())setTimeout(end,520)}
    else{froze=t+R.FREEZE;G.ng++;SE.ng();if(vs()){G.f++;tally();float(c,0)}else{add(v.pt);float(c,v.pt)}c.classList.add('ng');$('cards').classList.add('frozen');LOG.push('お手つき '+s);setTimeout(()=>{c.classList.remove('ng');$('cards').classList.remove('frozen')},R.FREEZE)}};
   [...$('cards').children].forEach(c=>{c.onpointerdown=e=>tap(c,e);c.onclick=e=>{if(!e.detail)tap(c)}});
-  (async()=>{$('lulu').classList.add('talk');const p=await play(x.id);if(r!==RUN)throw STOP;t0=p.at;if(vs())all.forEach(s=>{const d=R.foe(G.B.T,Math.random);if(d!=null)setTimeout(()=>{if(over||got[s]||r!==RUN)return;const c=[...$('cards').children].find(c=>c.dataset.s===s);lost[s]=1;G.f++;tally();c.classList.add('foe');c.lastChild.textContent='とられた';SE.foe();hopFoe();LOG.push('相手 '+s+' '+d);if(full())setTimeout(end,520)},Math.max(0,t0+R.onset(x,T,s)+d-now()))});sp.forEach((e,i)=>setTimeout(()=>e.classList.add('on'),Math.max(0,t0+ON[i]-now())));await p.done;$('lulu').classList.remove('talk');if(over)return;
-   setNext('もう ない',end);await wait(R.GAP);if(over)return;$('lulu').classList.add('talk');const q=await play(x.id);await q.done;$('lulu').classList.remove('talk');await wait(R.AFTER);end()})().catch(e=>{if(!over)ng(e)})})}
+  (async()=>{$('lulu').classList.add('talk');const p=await play(x.id);if(r!==RUN)throw STOP;t0=p.at;if(vs())Object.entries(R.plan(x,T,G.B.T,G.f-G.k,Math.random)).forEach(([s,d])=>{setTimeout(()=>{if(over||got[s]||r!==RUN)return;const c=[...$('cards').children].find(c=>c.dataset.s===s);lost[s]=1;G.f++;tally();c.classList.add('foe');c.lastChild.textContent='とられた';SE.foe();hopFoe();LOG.push('相手 '+s+' '+d);if(full())setTimeout(end,520)},Math.max(0,t0+d-now()))});sp.forEach((e,i)=>setTimeout(()=>e.classList.add('on'),Math.max(0,t0+ON[i]-now())));await p.done;$('lulu').classList.remove('talk');if(over)return;
+   setNext('もう ない',end);await wait(R.GAP);if(over)return;$('lulu').classList.add('talk');const q=await play(x.id);await q.done;$('lulu').classList.remove('talk');await wait(vs()?R.AFTERV:R.AFTER);end()})().catch(e=>{if(!over)ng(e)})})}
 /* ---- 2. 取った言葉を声に出す ---- */
 async function speak(x,got){const r=RUN,ws=[...new Set(Object.keys(got).map(s=>main(x,s)))];if(!ws.length)return;
  $('text').textContent='';$('cards').classList.add('rest');$('who').textContent='Lulu';$('sub').textContent=TAP?'声に出したら、言葉を さわってね':'声に出してね。さわると お手本';
@@ -163,9 +166,9 @@ async function talk(B,k,i){const [t,jp]=i==null?B.say[k]:B.say[k][i];$('msg').cl
 function pick(a){const r=RUN,t=$('text');setNext('');return new Promise((ok,ng)=>{const iv=setInterval(()=>{if(r!==RUN){clearInterval(iv);ng(STOP)}},200);$('sub').textContent='';t.textContent='';a.forEach(([x,v])=>{const b=el('button','w',x);b.type='button';b.onclick=()=>{clearInterval(iv);r===RUN?ok(v):ng(STOP)};t.appendChild(b)})})}
 function deck(fresh,msg,go,f){const S=$('seats');S.textContent='';for(let i=0;i<40;i++){const s=ORDER[i],e=el('i',s&&HAVE.includes(s)?'have'+(fresh.includes(s)?' fresh':''):'');if(s&&HAVE.includes(s)){e.textContent=s;e.style.setProperty('--c',COL[s][0]);e.style.setProperty('--i',COL[s][1])}S.appendChild(e)}
  $('dN').textContent=HAVE.length;$('dT').textContent=msg;$('dGoT').textContent=go;$('dGo').onclick=()=>{SE.flip();$('deck').hidden=true;f()};$('deck').hidden=false;$('app').hidden=true;LOG.push('デッキ '+HAVE.length+' '+msg);SE.end()}
-async function match(B){const Q=B.L.map(x=>typeof x==='string'?byId[x]:x);G={pt:0,n:0,ng:0,said:0,i:0,best:null,k:0,f:0,B:{...B,T:B.id==='g'?4000:FT}};tally();$('no').textContent='';Q.forEach(x=>buf(x.id));
+async function match(B){const Q=B.L.map(x=>typeof x==='string'?byId[x]:x);G={pt:0,n:0,ng:0,said:0,i:0,best:null,k:0,f:0,B:{...B,T:B.id==='g'?R.TEACH:FT}};tally();$('no').textContent='';Q.forEach(x=>buf(x.id));
  for(G.i=0;G.i<B.n||G.k===G.f;G.i++){const x=Q[G.i%Q.length];$('no').textContent=G.i<B.n?(G.i+1)+' / '+B.n:'もう1文！';$('who').textContent='Lulu';await wait(450);const got=await read(x);await speak(x,got);await back(x,got)}
- const win=G.k>G.f;if(B.id!=='g')FT=R.next(FT,win);LOG.push((win?'勝ち ':'負け ')+G.k+'-'+G.f+' 相手 '+G.B.T);return win}
+ const win=G.k>G.f;if(B.id!=='g')FT=R.next(FT,G.k-G.f);LOG.push((win?'勝ち ':'負け ')+G.k+'-'+G.f+' 相手 '+G.B.T);return win}
 async function battle(i){RUN++;BI=i;const B=BATTLE[i];$('app').hidden=false;$('deck').hidden=true;scene(B);$('no').textContent='';$('msg').className='win';$('text').textContent='';$('sub').textContent='';setNext('');G={k:0,f:0,B};tally();layCards(B.board);$('cards').className='grid'+(B.new.length?' rest':'');[...$('cards').children].forEach(c=>{if(B.new.includes(c.dataset.s))c.classList.add('new','in')});   /* 勝つと もらえる2まいだけを 明るく見せる */
  const f=$('foe');f.style.transition='none';f.classList.add('out');void f.offsetWidth;f.style.transition='';await wait(500);f.classList.remove('out');SE.foe();await wait(700);for(let k=0;k<B.say.in.length;k++)await talk(B,'in',k);
  for(;;){const win=await match(B);$('cards').className='grid rest';if(win||B.id==='g'){if(win)SE.ok();await talk(B,win?'win':'lose');const fresh=B.id==='g'?B.board:B.new;HAVE=ORDER.filter(s=>HAVE.includes(s)||fresh.includes(s));const last=i===BATTLE.length-1;RUN++;return deck(fresh,B.id==='g'?'友達の 古いデッキを もらった':'新しい札が 2まい！',last?'もう いちど はじめから':i?'歩いていくと…':'つぎの 国へ',()=>run(()=>battle(last?(HAVE=[],0):i+1)))}

@@ -56,17 +56,19 @@ const good=(x,d)=>Object.keys(x.S).reduce((a,s)=>a+R.touch(x,T,s,R.onset(x,T,s)+
 const av=f=>{let a=0;for(let i=0;i<2000;i++)a+=L.reduce((p,x)=>p+f(x),0);return Math.round(a/2000)};
 o.s={good:L.reduce((a,x)=>a+good(x,900),0),slow:L.reduce((a,x)=>a+good(x,2500),0),mash0:av(x=>mash(x,0)),mash1:av(x=>mash(x,T[x.id][1])),all8:av(one)};
 o.h=[R.hear(['two apples please'],['two','apples','please'],H).ok.length,R.hear(['2 apple'],['two','apples'],H).ok.length,R.hear(['flush'],['flash'],H).ng[0][1],R.hear(['flush','flash'],['flash'],H).ok[0],R.hear(['tree'],['three'],H).ng[0][1],R.hear(['banana'],['map'],H)];
-/* 相手つき: 自分が d 秒で q の割合だけ取る。相手は foe(T)。1000回ずつ */
-const B=require(process.argv[1]+'battles.json')[1];const duel=(q,d,T)=>{let w=0;for(let n=0;n<1000;n++){let a=0,b=0;for(let i=0;i<5||a===b;i++){const x=B.L[i%6];for(const s in x.S){const f=R.foe(T,rnd),m=rnd()<q?d*(.7+.6*rnd()):null;if(m!=null&&(f==null||m<f))a++;else if(f!=null)b++}}w+=a>b}return w/10};
-const run=(q,d)=>{let T=R.FOE0,w=0;for(let n=0;n<400;n++){let a=0,b=0;for(let i=0;i<5||a===b;i++){const x=B.L[i%6];for(const s in x.S){const f=R.foe(T,rnd),m=rnd()<q?d*(.7+.6*rnd()):null;if(m!=null&&(f==null||m<f))a++;else if(f!=null)b++}}if(n>=40)w+=a>b;T=R.next(T,a>b)}return Math.round(w/3.6)};
-o.d=[duel(.75,1800,3000),duel(0,1,8000),duel(.55,2600,2000)];o.r=[run(.55,2600),run(.75,1800),run(.92,1100)];o.n=[R.next(3000,true),R.next(3000,false),R.next(700,true),R.next(8000,false)];console.log(JSON.stringify(o))"""
+/* 相手つき: 人も手は1つ。最初の札まで m ミリ秒、次からはその7割ずつ。q=気づく割合(仮の数) */
+const B=require(process.argv[1]+'battles.json')[1];const duel=(q,m,t)=>{let a=0,b=0;for(let i=0;i<5||a===b;i++){const x=B.L[i%6],ln=v=>v*(.7+.6*rnd()),ev=[],got={};let c=0,n=0;for(const s of Object.keys(x.S).sort((p,r)=>R.onset(x,T,p)-R.onset(x,T,r)))if(rnd()<q){c=Math.max(c,R.onset(x,T,s))+ln(n++?m*.7:m);ev.push([c,0,s])}const P=R.plan(x,T,t,b-a,rnd);for(const s in P)ev.push([P[s],1,s]);for(const [u,w,s] of ev.sort((p,r)=>p[0]-r[0]))if(u<2*T[x.id][1]+R.GAP+R.AFTERV&&!got[s]){got[s]=1;w?b++:a++}}return a-b};
+const rate=(q,m,t)=>{let w=0;for(let i=0;i<1000;i++)w+=duel(q,m,t)>0;return Math.round(w/10)},run=(q,m)=>{let t=R.FOE0,w=0;for(let i=0;i<440;i++){const d=duel(q,m,t);if(i>=40)w+=d>0;t=R.next(t,d)}return Math.round(w/4)};
+o.d=[rate(.55,4200,R.FOE0),rate(.65,3200,R.FOE0),rate(0,1,12000)];o.r=[run(.55,4200),run(.65,3200),run(.8,2200),run(.92,1300)];o.n=[R.next(5000,8),R.next(5000,1),R.next(5000,-1),R.next(500,9),R.next(12000,-9)];
+const q=B.L[0],ps=Array.from({length:300},()=>Object.values(R.plan(q,T,5000,0,rnd)).sort((a,b)=>a-b));o.p=[Math.min(...ps.flat())>T[q.id][1],ps.every(v=>v.every((u,i)=>!i||u-v[i-1]>1500))];console.log(JSON.stringify(o))"""
 o=json.loads(subprocess.run(['node','-e',js,S],capture_output=True,text=True,check=True).stdout)
 ck('K3 点: 1.5秒まで30・3秒まで20・あとは10・お手つき−20・音の前はお手つき',o['t']==[30,20,10,-20,False,True],o['t'])
 s=o['s'];ck('K4 全部さわる人・でたらめな人は、聞いて取る人に勝てない(点はマイナス)',s['good']>s['slow']>0>max(s['mash0'],s['mash1'],s['all8']),s)
 ck('K5 聞き取り',o['h'][:5]==[3,2,'flush','flash','tree'] and o['h'][5]['ok']==[] and o['h'][5]['ng']==[],o['h'])
 ck('K5 同じとみなす語と、対の音の語が重ならない',all(not({k,*a}&set(b)) for k,(a,b) in H.items()))
-ck('B4 相手の速さ: 勝つと1割はやく、負けると2割ゆっくり(0.7〜8秒)',o['n']==[2700,3600,700,8000],o['n'])
-ck('B5 何もしないと勝てない。速さが合ってくると、だれでも半分より多く勝てる',o['d'][1]==0 and o['d'][0]>o['d'][2] and all(50<=x<=80 for x in o['r']),(o['d'],o['r']))
+ck('B4 相手の速さ: 大差で勝つと2割・勝つと1割はやく、負けると35%ゆっくり(0.5〜12秒)',o['n']==[4000,4500,6750,500,12000],o['n'])
+ck('B4 相手は、1回読み終わってから動き、1枚ずつ取る',o['p']==[True,True],o['p'])
+ck('B5 はじめての人でも、最初の勝負は8割いじょう勝てる。何もしないと勝てない。続けても、だれでも半分より多く勝てる',min(o['d'][:2])>=80 and o['d'][2]==0 and all(55<=x<=95 for x in o['r']),(o['d'],o['r']))
 pg=rd(S+'index.src.html')+rd(S+'play.js')+rd(S+'battles.json')
 ck('K6 勉強っぽい言葉が無い',not re.search('復習|テスト|測定|レッスン|正解|不正解|練習',pg),re.findall('復習|テスト|測定|レッスン|正解|不正解|練習',pg))
 ck('K6 通信・保存・録音のコードが無い',not re.search(r'fetch\(|XMLHttp|sendBeacon|WebSocket|localStorage|indexedDB|MediaRecorder|getUserMedia',pg))
