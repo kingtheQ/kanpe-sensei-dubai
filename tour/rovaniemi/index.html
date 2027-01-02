@@ -14134,7 +14134,7 @@ var VCOMP=(function(){
  /* 英会話カフェの先生がくれる(あいさつのあと、メニューの前)。持っている人には何も起きない */
  function giftDue(S){return !window.__CHK&&!!S&&!S.vct&&CAFE.test(S.vid||'')&&(!has()||on()&&!save.keep.vc_tried)}
  self.gift=function(S,cont){if(has()){self.get(S,cont);return}
-  G.phase='inter';clearPanel();$m('tapHint').textContent='';setMsg(X.gift,whoNow());var d=0;function go(){if(d||!live(S))return;d=1;self.get(S,cont)}spSay=true;try{sayAs(S.d.sp||'eikai_teacher',X.gift,.95,S.pitch,gd(function(){spSay=false;later(500,go)}))}catch(e){}later(6000,function(){spSay=false;go()})};
+  G.phase='inter';clearPanel();$m('tapHint').textContent='';setMsg(X.gift,whoNow());var d=0,t0=performance.now();function go(){if(d||!live(S))return;d=1;self.get(S,cont)}spSay=true;try{sayAs(S.d.sp||'eikai_teacher',X.gift,.95,S.pitch,gd(function(){spSay=false;later(Math.max(500,2200-(performance.now()-t0)),go)}))}catch(e){}later(6000,function(){spSay=false;go()})};
  function live(S){return G.view==='scene'&&G.scene===S}
  self.get=function(S,cont){
   if(has()){use(S,cont);return}

@@ -163,6 +163,7 @@ with sync_playwright() as pw:
         if not city:
             p.g.click('[data-k242=free]'); HA = "()=>{var b=[].filter.call(document.querySelectorAll('#panel button'),function(q){return q.offsetParent&&q.textContent==='はなす'})[0];if(b)b.click()}"   # はじめの1回だけ出る「ここから先の相手はAIです」
             for _ in range(60):
+                if 'カンペなし' in p.st()['way']: break
                 p.g.evaluate(HA); p.g.clock.fast_forward(200)
             x = p.until(lambda s: 'カンペなし' in s['way'], 30000); p.go(300); p.shot('16-free'); x = p.st(); chk(nm + ': 自由に答える番は「カンペなし。自分の言葉で、自由に 答えてね」と、ちがう色で出る', x['way'] == '💬 カンペなし。自分の言葉で、自由に 答えてね' and p.g.evaluate("()=>!!document.querySelector('.ftbox .vcway.free')&&document.documentElement.scrollWidth<=innerWidth"), x)
             p.g.evaluate("()=>__start('nbo_eikaiwa1')"); p.go(200)
