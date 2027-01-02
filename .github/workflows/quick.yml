@@ -1,0 +1,34 @@
+name: quick
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: quick-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        t: [test_verbcompass0102_fit.py, test_verbcompass0102_fit360.py, test_verbcompass0102_fittap.py, test_verbcompass0102_fitoff.py]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: '3.13', cache: pip, cache-dependency-path: tour-src/ci/requirements.txt}
+      - run: python3 -m pip install -q -r tour-src/ci/requirements.txt
+      - run: python3 -m playwright install chromium >/dev/null && python3 -m playwright install-deps chromium >/dev/null && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji >/dev/null
+      - name: run
+        env: {PYTHONUNBUFFERED: '1', VC0102_SHOTS: /tmp/shots}
+        run: |
+          echo "### ${{ matrix.t }}"
+          if [ ${{ matrix.t }} = proto ]; then bash tour-src/proto0102/all.sh . /tmp/w > /tmp/all.txt 2>&1; tail -2 /tmp/all.txt; timeout 900 python3 -u -B tour-src/proto0102/play.py /tmp/w/out /tmp/shots 2>&1 | cut -c1-900; else
+          timeout 900 python3 -u -B tour-src/tests/${{ matrix.t }} 2>&1 | cut -c1-1100 || true; fi
+          python3 - <<'P'
+          import glob,base64
+          for f in sorted(glob.glob('/tmp/shots/*.jpg')):
+              s=base64.b64encode(open(f,'rb').read()).decode()
+              for i in range(0,len(s),6000): print('SHOT64|%s|%d|%s'%(f.split('/')[-1],i//6000,s[i:i+6000]))
+          P

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>動詞のコンパス 試作</title>
+<meta name="claude:search" content="空港で英会話をするドット絵ゲームの道具の試作。コンパスをオンにすると、相手の質問の動詞が光り、その動詞を使って返せる。ルルの誘い、英会話カフェでもらう所、1回ためす所、オンとオフを触れる。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--ink:light-dark(#14161a,#f3f4f6);--sub:light-dark(#5a6069,#aab0ba);--line:light-dark(#d5d9e0,#343842);--blue:light-dark(#0b57d0,#8ab4ff);--or:light-dark(#b34700,#ffab66);--soft:light-dark(#eef4ff,#1a2336)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:22px 16px 64px}
+h1{font-size:28px;font-weight:900;line-height:1.3;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 12px}
+.en{font-family:Archivo,"Noto Sans JP",system-ui,sans-serif;font-weight:600;font-size:18px;line-height:1.4}
+.ex{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.ex div{margin:0}
+.ex b,.nw b{color:var(--blue);font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.r{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 15px/1.25 "Noto Sans JP",system-ui,sans-serif;min-height:46px;padding:8px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button.m{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b1220)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#note{font-weight:700;color:var(--or);margin:10px 0 0}
+#note:empty{display:none}
+h2{font-size:20px;font-weight:900;margin:30px 0 8px}
+details{border-top:2px solid var(--ink)}
+details:last-of-type{border-bottom:2px solid var(--ink)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;font-weight:900;font-size:18px}
+summary::-webkit-details-marker{display:none}
+summary small{font-weight:400;font-size:14px;color:var(--sub);margin-left:auto}
+summary::after{content:"＋";font-weight:900;color:var(--blue);width:1.2em;text-align:center}
+details[open] summary::after{content:"−"}
+article{border-top:1px solid var(--line);padding:14px 0 18px}
+article h3{font-size:16px;margin:0 0 8px}
+.q{color:var(--ink)}
+.t{display:block;font-size:13px;color:var(--sub);line-height:1.4}
+.l{margin:0 0 12px}
+.od{color:var(--sub);font-size:16px;font-weight:600}
+.nw{border-left:5px solid var(--blue);padding-left:10px;margin:6px 0 0}
+#play{position:fixed;inset:0;display:none;grid-template-rows:minmax(0,1fr);background:#0b1020;z-index:5}
+#play.on{display:grid}
+/* ゲームの画面の高さを本編と同じにする(文字の大きさが画面の高さで決まる)。2つのボタンは絵の左上に重ねる */
+#bar{position:absolute;left:72px;top:4px;z-index:6;display:flex;gap:4px}
+#bar button{padding:4px 8px;font-size:12px;min-height:36px;opacity:.85}
+#bar span{display:none}
+#box{position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;padding:20px}
+textarea{width:100%;min-height:96px;font:16px/1.5 "Noto Sans JP",system-ui,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);margin:0 0 8px}
+.st{margin:0 0 12px;padding-left:1.4em}.st li{margin:0 0 6px}
+.foot{color:var(--sub);font-size:14px;margin-top:28px}
+</style></head><body>
+<main>
+<h1>動詞のコンパス</h1>
+<div class="ex">
+<div class="en"><b>Do</b> you <b>want</b> to <b>go</b> to the market?</div>
+<div class="en">Yes, I <b>do</b>. I <b>want</b> to <b>go</b>!</div>
+<span class="t">コンパスがオンの間、相手の質問の動詞と、答えの文の同じ動詞が光ります。</span>
+</div>
+<h2>ルルに誘われて、カフェでもらう</h2>
+<div class="r"><button class="m" id="get">ナイロビ</button><button id="lon">ロンドン(ナイロビを通りすぎた人)</button></div>
+<h2>オンのまま、ほかの場面で話す</h2>
+<div class="r" id="list"></div>
+<h2>話し方</h2>
+<div class="r"><button id="mV" aria-pressed="true">声で遊ぶ</button><button id="mS" aria-pressed="false">話せないモード</button></div>
+<p id="note" role="status"></p>
+<h2>オンとオフ</h2>
+<ol class="st"><li>場面の右上のアイコンを押すと消えます。</li><li>消した直後に出る「ルルのポケットに 入れたよ」を押すと、もう一度出せます。</li><li>設定の「ルルのポケット」と、地図の🎒にも、同じチェックがあります。</li></ol>
+<p class="foot">ここで遊んでも、いつものゲームの記録は変わりません。相手の声はスマホの読み上げなので、本編の声とはちがいます。自由な会話の先生の返事は、決まった文が順に出ます(AIは呼びません)。コンパスの絵は仮です。</p>
+</main>
+<div id="play"><div id="bar"><button id="bBack">一覧</button><span id="where"></span><button id="bAgain">もう一度</button></div><div id="box"><div id="msg" role="status"></div></div></div>
+<script>
+{
+const T=/*TOWNS*/[],SC=/*SC*/[],REC=/*REC*/{};
+const $=i=>document.getElementById(i),BY={},PAGE={};T.forEach(t=>{BY[t.c]=t;PAGE[t.path]=t});
+let mem=null,at='/',no=0,last=null;
+try{localStorage.setItem('vb_t','1');localStorage.removeItem('vb_t')}catch(e){const m=new Map();mem={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}}
+const LS=mem||localStorage,say=t=>{$('msg').textContent=t};
+/* 絵のまとめ: 名前 → どのファイルか(index.json) */
+let idx=null;const pack={},urls={},data={};
+const read=async(f,tick)=>{const r=await fetch(f);if(!r.ok)throw 0;const rd=r.body.getReader(),a=[];for(;;){const q=await rd.read();if(q.done)break;a.push(q.value);tick&&tick(q.value.length)}return new Blob(a).text()};
+const need=(g,tick)=>pack[g]||(pack[g]=read('a-'+g+'.json',tick).then(t=>{Object.assign(data,JSON.parse(t))}).catch(e=>{delete pack[g];throw e}));
+const url=n=>{if(urls[n])return urls[n];if(!data[n])return '';const s=atob(data[n]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);delete data[n];return urls[n]=URL.createObjectURL(new Blob([b],{type:b[0]===0x52?'image/webp':b[0]===0xff?'image/jpeg':'image/png'}))};
+const img=n=>{const g=idx&&idx[n];if(!g)return null;return url(n)||need(g).then(()=>url(n)).catch(()=>'')};
+/* 音のまとめ: その町の分と、共通の分 */
+const sp={};const sread=g=>sp[g]||(sp[g]=read('snd-'+g+'.json').then(JSON.parse).catch(()=>({})));
+const snd=async n=>{const t=PAGE[at.split(/[?#]/)[0]];for(const g of [t?t.c:'common','common']){const d=(await sread(g))[n];if(d){const s=atob(d),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}}return null};
+window.OWP={mem,img,snd,clk:()=>0,at:()=>at,go};
+async function go(u){
+ const p=u.split(/[?#]/)[0].replace(/index\.html$/,''),t=PAGE[p],me=++no;$('play').classList.add('on');
+ const old=$('box').querySelector('iframe');
+ if(!t){if(old)old.remove();$('where').textContent='';say('この試作はここまでです。「一覧」から、ほかの場面を選んでください。');return}
+ at=p+u.slice(u.split(/[?#]/)[0].length);$('where').textContent=t.n;
+ setTimeout(()=>{if(old)old.remove()},0);say('読みこんでいます…');
+ try{
+  let n=0;const tick=k=>{n+=k;if(me===no)say('読みこんでいます… '+(n/1e6).toFixed(1)+' MB')};
+  if(!idx)idx=JSON.parse(await read('index.json'));
+  const gs=[...new Set(Object.values(idx))].filter(g=>g.startsWith(t.c+'-'));
+  const [h]=await Promise.all([read('p-'+t.c+'.html',tick),...gs.map(g=>need(g,tick))]);
+  if(me!==no)return;const i=document.createElement('iframe');i.title='ゲーム';i.allow='autoplay; microphone';i.srcdoc=h;$('box').querySelectorAll('iframe').forEach(x=>x.remove());$('box').appendChild(i);say('');
+ }catch(e){if(me===no)say('読みこめませんでした。「一覧」に戻って、もう一度押してください。')}
+}
+const day=(t,z)=>{const y={};new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(t)).forEach(x=>y[x.type]=x.value);return Date.UTC(+y.year,+y.month-1,+y.day)};
+function shift(o,ms,d){for(const k in o){const v=o[k];if(v&&typeof v==='object')shift(v,ms,d);else if(typeof v==='number'&&v>1e12)o[k]=v+ms;else if(typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v))o[k]=new Date(Date.parse(v+'T00:00:00Z')+d).toISOString().slice(0,10)}return o}
+function reset(){const keep={};['kanpe-set-v1','kd_snd','vb_silent','vb_ok'].forEach(k=>{keep[k]=LS.getItem(k)});const ks=[];for(let i=0;i<LS.length;i++)ks.push(LS.key(i));ks.forEach(k=>LS.removeItem(k));for(const k in keep)if(keep[k]!=null)LS.setItem(k,keep[k])}
+const silent=()=>LS.getItem('vb_silent')==='1';
+const mode=()=>{let p={};try{p=JSON.parse(LS.getItem('kd_prefs_v1')||'{}')}catch(e){}p.silent=silent()?1:0;LS.setItem('kd_prefs_v1',JSON.stringify(p));$('mV').setAttribute('aria-pressed',String(!silent()));$('mS').setAttribute('aria-pressed',String(silent()))};
+/* はじめの1回だけ: マイクの許可を入口で済ませる */
+function gate(next){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,N=t=>{$('note').textContent=t;if(t)$('note').scrollIntoView({block:'center'})};N('');
+ if(silent()||LS.getItem('vb_ok')==='1'){next();return}
+ if(!SR){N('このブラウザでは声を聞き取れません。Chromeで開くか、「話せないモード」を押してください。');return}
+ N('マイクの許可を聞かれたら「許可」を選んでください。そのあと画面が読み直されたら、もう一度ボタンを押してください。');let done=false,r;
+ const end=ok=>{if(done)return;done=true;try{r.abort()}catch(e){}if(ok){LS.setItem('vb_ok','1');N('');next()}else N('マイクが使えませんでした。Claudeアプリの中では使えないので、Chromeで開いてください。指で試すときは「話せないモード」を押してください。')};
+ try{r=new SR();r.lang='en-US';r.onaudiostart=()=>end(true);r.onstart=()=>setTimeout(()=>end(true),900);r.onerror=e=>end(!/not-allowed|service|audio-capture/.test(e&&e.error||''));r.onend=()=>setTimeout(()=>end(false),300);r.start()}catch(e){end(false)}}
+/* k: inv=ホテルに着いたあとの地図から(コンパスなし) / on=コンパスを持ってオンのまま */
+function start(c,v,k){
+ last=[c,v,k];const t=BY[c],q=REC[c],x=JSON.parse(JSON.stringify(q.city));reset();mode();const now=Date.now();
+ shift(x.trip,now-x.now,day(now,q.tz)-day(x.now,q.tz));x.save.keep=Object.assign({},x.save.keep,k==='on'?{it_vcomp:1,vc_tried:1}:{});if(k==='inv')x.save.seen[q.hot]=1;
+ LS.setItem('kanpe-trip-v1',JSON.stringify(x.trip));LS.setItem('kanpe-tour-save-v1',JSON.stringify(x.save));LS.setItem('kanpe-world-v1',JSON.stringify({v:1,at:x.at,seen:{[x.at]:1},cleared:{}}));
+ go(t.path+(k==='on'?'?nc='+v:''))}
+$('get').onclick=()=>gate(()=>start('NBO','','inv'));$('lon').onclick=()=>gate(()=>start('LON','','inv'));
+SC.forEach(x=>{const b=document.createElement('button');b.textContent=x[2];b.id='s_'+x[1];b.onclick=()=>gate(()=>start(x[0],x[1],'on'));$('list').appendChild(b)});
+$('mV').onclick=()=>{LS.setItem('vb_silent','0');mode()};$('mS').onclick=()=>{LS.setItem('vb_silent','1');mode();$('note').textContent=''};
+$('bBack').onclick=()=>{no++;$('play').classList.remove('on');$('box').querySelectorAll('iframe').forEach(x=>x.remove())};
+$('bAgain').onclick=()=>{if(last)start(...last)};
+mode();
+}
+</script></body></html>
