@@ -66,12 +66,13 @@ def hall(x, mix, sec):
 def save(name, x, kb=48):
     x = x / np.abs(x).max() * .84
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', str(R), '-ac', '1', '-i', '-', '-b:a', '%dk' % kb, os.path.join(OUT, name + '.mp3')], input=(x * 32767).astype(np.int16).tobytes(), check=True); return round(len(x) / R, 2)
-T = json.load(open(os.path.join(OUT, 'times.json'))) if ONLY else {}   # 3つめに words と書くと、お手本だけ作り直す
+T = json.load(open(os.path.join(OUT, 'times.json'))) if ONLY else {}   # 3つめから words と書くと お手本だけ、end のように行の名前を書くと その行だけ作り直す
 for k, (en, _) in json.load(open(os.path.join(HERE, '..', 'lines.json'), encoding='utf-8')).items():
-    if ONLY: break
+    if ONLY and k not in ONLY: continue
     assert len(re.findall(r'[.!?]', en)) == 1 and en[-1] in '.!?', '1つの行は1つの文にする: ' + en   # キングの実機の声(2026-12-27): 文を区切らず、1回で言い切る
     a = say(ph(en, 'b'), 'bm_george', .95); T['s_' + k] = [save('s_' + k, hall(a, .22, .5)), round(len(a) / R, 2)]
 for w, p, s, sp in (('them', 'ðˈɛm.', 'Tell them.', 'tˈɛl ðˌɛm.'), ('there', 'ðˈɛɹ.', "It's over there.", 'ɪts ˈOvɚ ðˈɛɹ.'), ('then', 'ðˈɛn.', 'See you then.', 'sˈi ju ðˈɛn.')):
+    if ONLY and 'words' not in ONLY: break
     for tag, v, slow in (('n', .9, 1), ('s', .8, .6)):   # ゆっくり = .8 で作った声を、高さを変えずに引きのばす(.5 で作ると、頭に余分な音が入って them が「It's them」に聞こえた)
         for name, q in (('w', p), ('l', sp)):
             assert all(c in TOK for c in q), q
