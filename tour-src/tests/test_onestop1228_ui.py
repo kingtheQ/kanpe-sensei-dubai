@@ -26,7 +26,8 @@ def record(T, tk, code, seen, hours):
              c=dict(code=code, t0=now - int(hours * 36e5), n=1 if hours >= 24 else 0, ld=ymd, lp=now), dd=ymd)
     if tk == 'ow': t['ow2'] = 1
     al = lambda g: [r[0] for r in T['groups'][g]]
-    return {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_' + tk] + al('hnd_dep') + seen), ticket=tk)), 'kanpe-trip-v1': json.dumps(t)}
+    # 2027-01-02: keep の it_vcomp = 動詞のコンパスをもう持っている人(オフ)。はじめての人には、地図でルルが誘う1枚が先に出る(その流れは test_verbcompass0102_ui.py が見る)
+    return {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_' + tk] + al('hnd_dep') + seen), ticket=tk, keep=dict(it_vcomp=1, vc_off=1))), 'kanpe-trip-v1': json.dumps(t)}
 def opened(br, code, ls):
     ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2)
     ctx.add_init_script(INIT + "window.__STALK_OFF=1;try{var L=%s;if(!sessionStorage.getItem('__seeded')){for(var k in L)localStorage.setItem(k,L[k]);sessionStorage.setItem('__seeded','1')}}catch(e){}" % json.dumps(ls))

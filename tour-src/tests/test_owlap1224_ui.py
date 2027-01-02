@@ -25,7 +25,8 @@ def rec(tk, code, nl, seen, n=2, day=8, td=8, hours=60, **c):
              legs=[dict(i=i, fr=a, to=b, d=None, f=1 if i < nl else 0, l=1 if i < nl else 0) for i, (a, b) in enumerate(zip(L[tk], L[tk][1:]))],
              c=dict(dict(code=code, t0=now - int(hours * 36e5), n=n, ld='', lp=now - 36e5), **c))
     if not t['ow2'] or tk == 'star': t.pop('ow2')
-    return {'kd_prefs_v1': '{"silent":1}', 'kd_snd': 'off', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_' + tk] + seen), ticket=tk, keep={'hnd1': 1})), 'kanpe-trip-v1': json.dumps(t),
+    # 2027-01-02: keep の it_vcomp = 動詞のコンパスをもう持っている人(オフ)。はじめての人には、地図でルルが誘う1枚が先に出る(その流れは test_verbcompass0102_ui.py が見る)
+    return {'kd_prefs_v1': '{"silent":1}', 'kd_snd': 'off', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_' + tk] + seen), ticket=tk, keep={'hnd1': 1, 'it_vcomp': 1, 'vc_off': 1})), 'kanpe-trip-v1': json.dumps(t),
             'kanpe-world-v1': json.dumps({'v': 1, 'at': WID[code], 'seen': {WID[code]: 1}, 'cleared': {}})}
 def open_(br, path, ls, w=390, h=844, extra=''):
     ctx = br.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True, device_scale_factor=2 if SHOTS else 1)

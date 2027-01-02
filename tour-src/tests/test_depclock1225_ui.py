@@ -34,7 +34,8 @@ def record(tk, code, t0, now, n=0, sr=None):
     if n: c['ans'] = 'stay'
     t = dict(v=1, trip=1, rev=187, tk=tk, day=max(2, td), td=td, ph='day', bun=1, r210=1, days=[], cur=dict(led=[], pick=[], cs=1), dd=day, c=c, legs=[dict(i=i, fr=l[0], to=l[1], d=None, f=1 if i < nl else 0, l=1 if i < nl else 0) for i, l in enumerate(legs)])
     if tk == 'ow': t['ow2'] = 1
-    o = {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in seen), ticket=tk)), 'kanpe-trip-v1': json.dumps(t)}
+    # 2027-01-02: keep の it_vcomp = 動詞のコンパスをもう持っている人(オフ)。はじめての人には、地図でルルが誘う1枚が先に出る(その流れは test_verbcompass0102_ui.py が見る)
+    o = {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in seen), ticket=tk, keep=dict(it_vcomp=1, vc_off=1))), 'kanpe-trip-v1': json.dumps(t)}
     if sr: o[SR] = json.dumps(sr)
     return o
 SEED = "try{var L=%s;if(!sessionStorage.getItem('__seeded')){for(var k in L)localStorage.setItem(k,L[k]);sessionStorage.setItem('__seeded','1')}}catch(e){}"

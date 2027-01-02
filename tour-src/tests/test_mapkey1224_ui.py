@@ -33,7 +33,8 @@ def stay(day, td, code, tz, nl, seen, hours=1, n=0, ph='day', **kw):
     t.update(ow2=1, dd=d, c=dict(dict(code=code, t0=now - int(hours * 36e5), n=n, ld=d, lp=now - 36e5), **kw)); o['kanpe-trip-v1'] = json.dumps(t); return o
 def ow(day, td, ph, nl, seen):
     t = dict(v=1, trip=1, rev=187, tk='ow', day=day, td=td, ph=ph, bun=1, r210=1, days=[], cur=dict(led=[], pick=[]), legs=[dict(i=i, fr=a, to=b, d=None, f=1 if i < nl else 0, l=1 if i < nl else 0) for i, (a, b) in enumerate(OL)])
-    return {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_ow'] + seen), ticket='ow')), 'kanpe-trip-v1': json.dumps(t)}
+    # 2027-01-02: keep の it_vcomp = 動詞のコンパスをもう持っている人(オフ)。はじめての人には、地図でルルが誘う1枚が先に出る(その流れは test_verbcompass0102_ui.py が見る)
+    return {'kd_prefs_v1': '{"silent":1}', 'kanpe-tour-save-v1': json.dumps(dict(seen=dict((v, 1) for v in ['ticket_ow'] + seen), ticket='ow', keep=dict(it_vcomp=1, vc_off=1))), 'kanpe-trip-v1': json.dumps(t)}
 SEED = "try{var L=%s;if(!sessionStorage.getItem('__seeded')){for(var k in L)localStorage.setItem(k,L[k]);sessionStorage.setItem('__seeded','1')}}catch(e){}"
 OVT = "(function(){var o=document.querySelector('.trip-ov');return o?o.innerText.replace(/\\s+/g,' '):null})()"
 def toMap(pg):
