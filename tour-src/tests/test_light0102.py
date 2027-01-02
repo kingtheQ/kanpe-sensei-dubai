@@ -8,7 +8,7 @@
   E 3回伝わらない・ヘルプ・ずっと静か → ルルがこっそり教える(ブザーなし) / 話せないモードは今までの形
   F 中継・外への通信 0
 使い方: python3 -B tour-src/tests/test_light0102.py [写真を置くフォルダ]"""
-import functools, http.server, json, os, sys, threading
+import functools, http.server, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, 'tour-src')); import light0102_data as LD
@@ -68,6 +68,7 @@ def main():
     LD.check()
     chk('A 表は26場面、13の町。羽田とナイロビには無い', len(LD.ROWS) == 26 and len({r['vid'][:3] for r in LD.ROWS}) == 13 and not [r for r in LD.ROWS if r['vid'][:3] in ('hnd', 'nbo')])
     chk('A 通しの言い方が、全部の場面にある', set(S) == {r['vid'] for r in LD.ROWS}, set(S) ^ {r['vid'] for r in LD.ROWS})
+    bad = [x for r in LD.ROWS for x in r['say'] if re.search(r'\bforg[oe]t\b(?! to\b).*\b(on|in|at|under|by)\b (?!here)(the|my|our|a)\b', x.replace('*', '').split('. ')[0])]; chk('A ルルの言い方に「forget＋場所」が無い(場所を言う時は leave)', not bad, bad)
     n = [sum(r['vid'][:3] == c for r in LD.ROWS) for c, _ in LD.CITY]; chk('A 前半の5つの町は1つずつ、後ろの4つの町は2つか3つ', n[:5] == [1] * 5 and min(n[-4:]) >= 2 and max(n) <= 3, n)
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(s, *a): pass
@@ -92,9 +93,10 @@ def main():
         speak = lambda g, t, m='': g.evaluate('(a)=>__speak(a[0],a[1])', [t, m])
         def normal(g): g.wait_for_function("()=>__T.ev('G.phase')==='cue'&&!__T.ev('!!LT0102.state()')&&!!document.querySelector('#panel>.cue .w')&&__recs.some(r=>r.on)", timeout=12000)
         def nxt(g, ti): g.wait_for_function("(t)=>window.__done||__T.ev('G.ti')>t||__T.ev('G.phase')==='rep'||__T.ev('G.phase')==='clear'", arg=ti, timeout=12000)
-        # 1px大きくすると紙に入らないか(字の幅の広いフォントでは、相手の台詞の行が増えて紙が低くなる。その時も、入る中でいちばん大きい字になっていること)
-        BIG = """()=>{var p=document.querySelector('.ltj'),c=p.parentNode,cs=getComputedStyle(c),o=p.style.fontSize,z=parseFloat(getComputedStyle(p).fontSize);p.style.fontSize=(z+1)+'px';
-          var r=p.offsetHeight>c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)||[].some.call(p.querySelectorAll('span'),function(x){return x.getBoundingClientRect().right>p.getBoundingClientRect().right+1});p.style.fontSize=o;return r}"""
+        # 紙が低い時(字の幅の広いフォントでは、相手の台詞の行が増えて紙が低くなる)も、入る中でいちばん大きい字か。かばんが消えるのは、いちばん小さい字(17px)でも入らない時だけか。→ [1px大きくすると入らない, かばんは出ている or 17pxでも入らない]
+        BIG = """()=>{var p=document.querySelector('.ltj'),b=p.querySelector('.ltbag'),c=p.parentNode,cs=getComputedStyle(c),o=p.style.fontSize,d=b.style.display,z=parseFloat(getComputedStyle(p).fontSize);
+          function ov(q){p.style.fontSize=q+'px';return p.offsetHeight>c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)||[].some.call(p.querySelectorAll('span'),function(x){return x.getBoundingClientRect().right>p.getBoundingClientRect().right+1})}
+          var r=[ov(z+1)];b.style.display='';r.push(d!=='none'||ov(17));b.style.display=d;p.style.fontSize=o;return r}"""
         def fits(g): return g.evaluate("""()=>{var c=document.querySelector('#panel>.cue'),r=c.getBoundingClientRect(),o=[];c.querySelectorAll('.ltj span,.ltbag,.ltsm,.w,.heard').forEach(function(e){var q=e.getBoundingClientRect();if(q.width&&(q.left<r.left-1||q.right>r.right+1||q.top<r.top-1||q.bottom>r.bottom+1))o.push(e.className+':'+e.textContent.slice(0,20))});
           var h=document.querySelector('#panel .btn.help');if(h&&h.getBoundingClientRect().bottom>innerHeight+1)o.push('help');if(document.documentElement.scrollWidth>innerWidth+1)o.push('wide');return o}""")
         rows = {r['vid']: r for r in LD.ROWS}
@@ -113,7 +115,7 @@ def main():
                     if SHOT: g.screenshot(path='%s/%s-1.png' % (SHOT, v))
                     Z = "()=>{var p=document.querySelector('.ltj'),b=p.querySelector('.ltbag');return [parseFloat(getComputedStyle(p).fontSize),b.offsetWidth]}"; z0 = g.evaluate(Z)
                     g.set_viewport_size(dict(width=390, height=420)); g.wait_for_timeout(120); g.set_viewport_size(dict(width=390, height=716)); g.wait_for_timeout(200); z1 = g.evaluate(Z); f3 = fits(g); top = g.evaluate(BIG); g.set_viewport_size(dict(width=390, height=844)); g.wait_for_timeout(120); z2 = g.evaluate(Z)
-                    chk('C %s 紙の大きさが変わっても、日本語は紙に入るいちばん大きい字とかばんのまま' % v, z0 == z2 and z0[0] >= 22 and (z1[0] >= 22 or top) and z1[1] > 0 and not f3, (z0, z1, z2, f3, top))
+                    chk('C %s 紙の大きさが変わっても、日本語は紙に入るいちばん大きい字のまま。かばんは入る時は消えない' % v, z0 == z2 and z0[0] >= 22 and (z1[0] >= 22 or top[0]) and top[1] and not f3, (z0, z1, z2, f3, top))
                     speak(g, good[0]); g.wait_for_function("(h)=>document.getElementById('msgText').textContent.length>3&&h.indexOf(document.getElementById('msgText').textContent)===0", arg=r['hm'], timeout=8000)
                     if SHOT: g.screenshot(path='%s/%s-2.png' % (SHOT, v))
                     g.wait_for_function("()=>/^Psst/.test(document.getElementById('msgText').textContent)&&document.getElementById('who').textContent==='Lulu'", timeout=9000); tip = msg(g)
@@ -131,6 +133,9 @@ def main():
                 try:
                     g.evaluate(START, [v, ti]); ready(g); speak(g, 'help me'); g.wait_for_function("()=>document.getElementById('msgText').textContent.indexOf('problem?')>0", timeout=6000); ready(g); speak(g, 'plug not fit'); normal(g)
                     chk('D 「help me」→ 相手が聞き返す → 「plug not fit」で通じる。ルルは近い言い方(plug)を選ぶ', ev(g, 'cueText(G.scene.turns[G.ti].cue)').startswith('My plug') and 'buzz' not in g.evaluate('()=>__j'), ev(g, 'G.scene.turns[G.ti].cue'))
+                    v2 = 'lon_rv_t6'; g.evaluate(START, [v2, rows[v2]['ti']]); ready(g); speak(g, 'i forgot my bag on the train'); normal(g); c2 = ev(g, 'cueText(G.scene.turns[G.ti].cue)')
+                    chk('D 「I forgot my bag on the train」→ 通じる。ルルは、場所を言う時の left で教える', c2 == 'I left my bag on the train.' and 'buzz' not in g.evaluate('()=>__j'), c2)
+                    chk('D 小さい語の聞きのがし1つは、そのまま言えたことにする', ev(g, "LT0102.clean('lon_rv_t6',0,'i left my bag on train')") == 0)
                     for m in ('cum', 'cut'):
                         g.evaluate(START, [v, ti]); ready(g); ev(g, 'LT0102.Q.ok=300;LT0102.Q.wait=900;0'); speak(g, 'it is', m); g.wait_for_timeout(450); ready(g); speak(g, 'not go in', m); normal(g); chk('D 途中で間があいても続きを聞く(%s)' % m, ev(g, 'LT0102.log.n') == 2 and 'buzz' not in g.evaluate('()=>__j'), ev(g, 'JSON.stringify(LT0102.log)'))
                     g.evaluate(START, [v, ti])

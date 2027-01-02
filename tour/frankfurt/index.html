@@ -12863,8 +12863,11 @@ var LT0102=(function(){
  /* いちばん近い言い方: 合う語の割合が高いもの(同じなら表の先のもの) */
  function near(r,t){var h=norm(t),best=0,bs=-1;r[8].forEach(function(y,i){var w=norm(cueText(y)),used=h.slice(),n=0;w.forEach(function(x){var k=used.indexOf(x);if(k>=0){n+=x.length>3?2:1;used.splice(k,1)}});
    var m=w.reduce(function(a,x){return a+(x.length>3?2:1)},0),v=n/m;if(v>bs+1e-9){bs=v;best=i}});return best}
- /* そのまま言えているか: 表のどれかの文と、語の並びが同じ(1語だけの言いまちがい・言いたしは通す。小さい語の聞きのがしを、まちがいにしないため) */
- function clean(r,t){var h=norm(t);for(var i=0;i<r[8].length;i++){var w=norm(cueText(r[8][i])),n=alignWords(w,h).t.filter(function(x){return x.ok}).length;if(w.length-n<=(w.length>5?1:0)&&h.length-n<=1)return i}return -1}
+ /* そのまま言えているか: 表のどれかの文と、語の並びが同じ。1語だけの言いまちがい・言いたしは通す(小さい語の聞きのがしを、まちがいにしないため)。
+    ただし、大きい字の語(意味の中心)がちがう時は、ルルが教える(例: I forgot my bag on the train → I left my bag on the train。場所を言う時は leave) */
+ function words(y){var o=[];y.split(/\s+/).forEach(function(t){var b=t.indexOf('*')>=0;norm(t.replace(/\*/g,'')).forEach(function(x){o.push([x,b])})});return o}
+ function clean(r,t){var h=norm(t);for(var i=0;i<r[8].length;i++){var W=words(r[8][i]),w=W.map(function(x){return x[0]}),miss=alignWords(w,h).t.map(function(x,j){return x.ok?-1:j}).filter(function(j){return j>=0});
+   if(miss.length<=(w.length>5?1:0)&&!miss.some(function(j){return W[j]&&W[j][1]})&&h.length-(w.length-miss.length)<=1)return i}return -1}
  self.level=function(v,i,t){return level(TB[v][i],t)};self.near=function(v,i,t){return near(TB[v][i],t)};self.clean=function(v,i,t){return clean(TB[v][i],t)};
  function on(){return !!(R&&G.sid===R.sid&&G.view==='scene'&&G.phase==='cue')}
 
@@ -12885,7 +12888,8 @@ var LT0102=(function(){
   slim();requestAnimationFrame(slim);later(260,slim)}
  /* 日本語を、紙に収まる大きさにする(聞こえた言葉の場所は、紙の下の余白92pxの中) */
  function fitJ(c,p){var b=p.querySelector('.ltbag');p.style.fontSize='';if(b)b.style.display='';var z=parseFloat(getComputedStyle(p).fontSize),cs=getComputedStyle(c);function over(){return p.offsetHeight>c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)||p.scrollWidth>p.clientWidth+1||[].some.call(p.querySelectorAll('span'),function(x){return x.getBoundingClientRect().right>p.getBoundingClientRect().right+1})}
-  while(z>17&&over()){z-=1;p.style.fontSize=z+'px'}if(over()&&b)b.style.display='none'}
+  function down(){while(z>17&&over()){z-=1;p.style.fontSize=z+'px'}}
+  var z0=z;down();if(over()&&b){b.style.display='none';z=z0;p.style.fontSize=z+'px';down()}}   /* かばんを消すのは、いちばん小さい字でも入らない時だけ。消した分、字は大きくし直す */
 
  function start(T,r){
   css();micOff();G.cueSil=PREF.silent;G.cueMode=PREF.mode;G.phase='cue';clearPanel();clearInterval(G.typeTimer);msgText.textContent=npcHide()?'':T.npc;G.mute=null;G.kick=null;
