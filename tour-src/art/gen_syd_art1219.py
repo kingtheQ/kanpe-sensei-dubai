@@ -23,7 +23,7 @@ SYD = [
  ('svhat', 'syd-hat-shop.webp', 'syd_shop_hat', 560, 700, 905, 1.0, {'s_hat': ('p', 1100, 845)}, '帽子の壁は近景で基準にならない。床の板の帯 y760〜960 に立つ(ほかの屋内の店と同じ 1.0倍)'),
  ('svpost', 'syd-post-office.webp', 'syd_shop_post', 560, 700, 905, 1.1, {'s_post': ('c', 840, 545)}, '郵便局のカウンター(高さ約220px)に対して 0.68倍。f の上限 1.1(係員の頭118px)'),
  ('svbfast', 'syd-hotel-breakfast.webp', 'syd_hotel_breakfast', 480, 620, 905, 1.0, {'s_bfast': ('p', 1380, 845)}, '朝食の丸テーブル(天板から床まで約130px)に対して 0.44倍(範囲 0.30〜0.55)。出窓のベンチに背を向けて立つ'),
- ('svlobby', 'syd-hotel-lobby.webp', 'syd_hotel_checkout', 560, 700, 905, 1.0, {'s_cko': ('c', 820, 515)}, 'ロビーのフロント(高さ約175px)に対して 0.60倍'),
+ ('svlobby', 'syd-hotel-lobby.webp', 'syd_hotel_checkout', 560, 700, 905, 1.0, {'s_front': ('c', 820, 515, 'n151h56-front', 56), 's_cko': ('c', 820, 515)}, 'ロビーのフロント(高さ約175px)に対して 0.60倍'),
  ('svlounge', 'syd-arrival-lounge.webp', 'syd_x_arr_lounge', 520, 660, 890, 0.75, {'s_lounge': ('p', 1050, 830)}, 'シャワー室の入口(高さ約265px)に対して 1.2倍(範囲 1.2〜1.9)・ソファ(約100px)に対して 0.45倍'),
  ('svwharf', 'syd-circular-quay-wharf.webp', 'syd_x_wharf_tap', 560, 700, 905, 1.1, {'s_wharf': ('p', 1000, 845)}, '改札(Opal)の機械(高さ約230px)に対して 0.71倍(範囲 0.45〜0.80)。床の木の帯は y810〜960'),
  ('svsteps', 'syd-opera-steps.webp', 'syd_x_opera_tour', 560, 700, 905, 1.0, {'s_guide': ('p', 1000, 845)}, '階段の全体(高さ約230px)に対して 0.78倍。階段の前の広場の床(y800〜960)に立つ'),
@@ -46,11 +46,12 @@ CITY_OF = {e[0]: 'syd' for e in E}
 HEAD_PX = {}
 for e in E:
     for k, v in e[7].items():
+        if len(v) > 3: continue   # 前からある絵の人(絵の名前, 頭px)。チェックインのフロント係
         HEAD_PX[k] = 118 if v[0] == 'c' else int(round(140.5 * e[6] * 1.098))
 # 新しい場面に移った話者(古い ART の npcS から外す)
 MOVED = {'sydcafe': ['s_coffee', 's_pie', 's_wharf', 's_guide', 's_photo', 's_deck', 's_stroll', 's_lifeguard', 's_coast', 's_chips'],
          'sydshop': ['s_hat', 's_post', 's_walker', 's_market', 's_astro'], 'sydhotel': ['s_bfast', 's_cko'], 'sydtrain': ['s_lounge'], 'sydexit': ['s_trs']}
-SPEAKERS = sorted(k for e in E for k in e[7])
+SPEAKERS = sorted(k for e in E for k, v in e[7].items() if len(v) <= 3)
 BGNAMES = [e[1].replace('.webp', '.png') for e in E] + [t[1].replace('.webp', '.png') for t in TINY]
 
 
@@ -74,10 +75,10 @@ def line(e):
     bg = bg.replace('.webp', '.png')
     npcS = []; clerk = None; zs = {}
     for k, v in sp.items():
-        n = sname(k)
+        n = v[3] if len(v) > 3 else sname(k)
         if v[0] == 'p': npcS.append("%s:{n:'%s',x:%d,by:%d,sw:%d}" % (k, n, v[1], v[2], shadow_w(k)))
         else:
-            npcS.append("%s:'%s'" % (k, n)); zs[k] = round(min(118.0, 1.08 * 140.5 * f) / HEAD_PX[k] / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)
+            npcS.append("%s:'%s'" % (k, n)); zs[k] = round(min(118.0, 1.08 * 140.5 * f) / (v[4] if len(v) > 3 else HEAD_PX[k]) / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)
             if clerk is None: clerk = (v[1], v[2])
     s = "ART.%s={bg:'%s',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:%d,by:%d},king:{n:'hall-king-back',x:%d,by:%d}," % (i, bg, lx, by, kx, by)
     if clerk:

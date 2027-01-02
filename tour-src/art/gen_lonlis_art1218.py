@@ -39,7 +39,7 @@ LIS = [
  ('lsmkt', 'lis-market.png', 'lis_market', 1150, 1290, 930, 1.0, {'l_market': ('c', 740, 690)}, '市場の売り台(高さ約140px)に対して 0.48倍'),
  ('lstins', 'lis-tinned-fish.png', 'lis_tinned_fish', 300, 440, 935, 1.1, {'l_tins': ('c', 960, 704)}, '缶詰の店の売り台(高さ約170px)に対して 0.53倍'),
  ('lsbf', 'lis-hotel-breakfast.png', 'lis_hotel_breakfast', 200, 340, 940, 1.1, {'l_brk': ('c', 940, 690)}, '朝食の長いテーブル(高さ約220px)に対して 0.68倍。f の上限 1.1(係員の頭118px)'),
- ('lslob', 'lis-hotel-lobby.png', 'lis_hotel_checkout', 500, 640, 925, 1.1, {'l_cko': ('c', 1050, 620)}, 'フロントのカウンター(高さ約210px)に対して 0.65倍'),
+ ('lslob', 'lis-hotel-lobby.png', 'lis_hotel_checkout', 500, 640, 925, 1.1, {'l_front': ('c', 1050, 620, 'n146h56-lis_front', 56), 'l_cko': ('c', 1050, 620)}, 'フロントのカウンター(高さ約210px)に対して 0.65倍'),
  ('lstrams', 'lis-tram-stop.png', 'lis_x_tram_ticket', 250, 390, 935, 0.75, {'l_tram': ('p', 700, 875)}, '路面電車(高さ約290px)に対して 1.3倍(範囲 1.2〜1.9。倍率の下限 0.75 まで)'),
  ('lstrami', 'lis-tram-inside.png', 'lis_x_tram_ride', 330, 470, 935, 1.3, {'l_rider': ('p', 1050, 875)}, '車内の長椅子(高さ約180px)に対して 0.47倍(範囲 0.15〜0.35 を超える例外。倍率の上限 1.3 まで)'),
  ('lsview', 'lis-view.png', 'lis_x_view_luzia', 560, 700, 930, 1.0, {'l_luzia': ('p', 1200, 870)}, '展望台の手すり壁(高さ約160px)に対して 0.55倍'),
@@ -58,10 +58,11 @@ E = LON + LIS
 CITY_OF = {**{e[0]: 'lon' for e in LON}, **{e[0]: 'lis' for e in LIS}}
 # 前からあった場面で、新しい人物の絵に差し替えるだけの話者(背景は今のまま): 案内所の係員=ロンドン到着の駅(london-arrival-v1)・ホテルのフロント=ホテルの部屋(london-hotel-v1)。どちらも倍率 f の表に無い=1.0(頭154px)
 REPL = {'l_rain': ('loninfo', 154, 1380, 890, 80), 'l_front': ('lonhotel', 154, 1380, 945, 76)}
-KEYS_E = {k: e for e in E for k in e[7]}
+KEYS_E = {k: e for e in E for k, v in e[7].items() if len(v) <= 3}
 HEAD_PX = {}
 for e in E:
     for k, v in e[7].items():
+        if len(v) > 3: continue   # 前からある絵の人(絵の名前, 頭px)。チェックインのフロント係
         HEAD_PX[k] = 118 if v[0] == 'c' else int(round(140.5 * e[6] * 1.098))
 for k, v in REPL.items(): HEAD_PX[k] = v[1]
 # 新しい場面に移った話者(古い ART の npcS から外す)
@@ -90,10 +91,10 @@ def line(e):
     i, bg, vid, lx, kx, by, f, sp, why = e
     npcS = []; clerk = None; zs = {}
     for k, v in sp.items():
-        n = sname(k)
+        n = v[3] if len(v) > 3 else sname(k)
         if v[0] == 'p': npcS.append("%s:{n:'%s',x:%d,by:%d,sw:%d}" % (k, n, v[1], v[2], shadow_w(k)))
         else:
-            npcS.append("%s:'%s'" % (k, n)); zs[k] = round(min(118.0, 1.08 * 140.5 * f) / HEAD_PX[k] / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)
+            npcS.append("%s:'%s'" % (k, n)); zs[k] = round(min(118.0, 1.08 * 140.5 * f) / (v[4] if len(v) > 3 else HEAD_PX[k]) / f, 3)   # 頭は118px(小さい背景ではキングの頭の1.08倍まで)
             if clerk is None: clerk = (v[1], v[2])
     s = "ART.%s={bg:'%s',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:%d,by:%d},king:{n:'hall-king-back',x:%d,by:%d}," % (i, bg, lx, by, kx, by)
     if clerk:

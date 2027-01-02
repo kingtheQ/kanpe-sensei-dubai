@@ -1977,7 +1977,7 @@ def hotel1225_js(page, modes_of):
     import hotel1225_data as h
     if page not in h.HOTELS: return ''
     h.check(page, dict((p['id'], p['v']) for v in modes_of.values() for p in v))
-    d = {'h': h.HOTELS[page], 't': h.TEXT, 'r': dict((k, v) for k, v in h.ROOMS.items() if k in h.HOTELS[page]), 'rl': h.ROOM_LABEL}
+    d = {'h': h.HOTELS[page], 't': h.TEXT, 'r': dict((k, v) for k, v in h.ROOMS.items() if k in h.HOTELS[page]), 'rl': h.ROOM_LABEL, 'n': dict((v, h.NEED[v]) for rows in h.HOTELS[page].values() for v, _, _ in rows if v in h.NEED)}
     return _rd('hotel1225.js').replace('/*HOTEL1225*/null', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
 def pocketmap_js():
     # 陸の形は 世界マップ(world/index.html・手書き)の LAND をそのまま使う(1か所の正本)
@@ -3067,7 +3067,7 @@ print('missing IPA (honolulu):', missing)
 ds = sub('syd_')
 main = MAIN_SYD % dict(dlg=J(frm(ds, 'syd')), sp=SPS, bg=BGS_SYD, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(SARR), city=J(SCITY), dep=J(SDEP), opt=J(SXOPT), ids=J(SYD_IDS))
 main += _rd('check.js', main, 'sydney')
-_SID = {'syd_immig1': 'sydimm1', 'syd_immig2': 'sydimm2', 'syd_quarantine1': 'sydquar', 'syd_train1': 'sydtrain', 'syd_cafe1': 'sydcafe', 'syd_shop1': 'sydshop', 'syd_hotel1': 'sydhotel',
+_SID = {'syd_immig1': 'sydimm1', 'syd_immig2': 'sydimm2', 'syd_quarantine1': 'sydquar', 'syd_train1': 'sydtrain', 'syd_cafe1': 'sydcafe', 'syd_shop1': 'sydshop', 'syd_hotel1': 'svlobby',
         'syd_dep_checkin1': 'sydcheck', 'syd_dep_exit1': 'sydexit', 'syd_dep_gate1': 'syddgate', 'syd_ev_dateline': 'sydimm1',
         # 2026-12-19 増量19場面: シドニー素材パックの完成背景(gen_syd_art1219.py)
         'syd_cafe_coffee': 'svcoffee', 'syd_cafe_pie': 'svpie', 'syd_shop_hat': 'svhat', 'syd_shop_post': 'svpost', 'syd_hotel_breakfast': 'svbfast', 'syd_hotel_checkout': 'svlobby', 'syd_x_arr_lounge': 'svlounge', 'syd_x_wharf_tap': 'svwharf', 'syd_x_opera_tour': 'svsteps', 'syd_x_chair': 'svchair', 'syd_x_manly': 'svmanly', 'syd_x_opera_night': 'svopnight', 'syd_x_bridgewalk': 'svbridge', 'syd_x_market': 'svmarket', 'syd_x_observatory': 'svobs', 'syd_x_coastwalk': 'svcoast', 'syd_x_flags': 'svflags', 'syd_x_chips': 'svchips', 'syd_x_dep_trs': 'svtrs'}
@@ -3187,7 +3187,7 @@ main = MAIN_NYC % dict(dlg=J(frm(dn, 'nyc')), sp=SPN + SPMER, bg=BGNYC, world=WO
 # チェックモードのリンク: 前はリスボン(099)、次はホノルル
 main += _rd('check.js', main, 'newyork')
 _NID = {'nyc_immig1': 'nycimm', 'nyc_bag1': 'nycbag', 'nyc_customs1': 'nyccust', 'nyc_taxi1': 'nyctaxi', 'nyc_cafe1': 'nyccafe', 'nyc_shop1': 'nycshop',
-        'nyc_hotel1': 'nychotel', 'nyc_dep_board1': 'nycboard', 'nyc_dep_ticket1': 'nycticket', 'nyc_dep_gate1': 'nycgate',
+        'nyc_hotel1': 'nvout', 'nyc_dep_board1': 'nycboard', 'nyc_dep_ticket1': 'nycticket', 'nyc_dep_gate1': 'nycgate',
         # 2026-12-18 増量: 足りない背景は報告書(nyc-volume-report-v1.md)に一覧。今は到着・街・ホテル・出発の4枚を借りる
         'nyc_taxi_ride': 'nvtaxi',
         'nyc_bagel': 'nvbagel',
@@ -3258,7 +3258,7 @@ print('missing IPA (newyork):', missing)
 dl_ = sub('lis_')
 main = MAIN_LIS % dict(dlg=J(frm(dl_, 'lis')), sp=SPL, bg=BGL, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(LARR), city=J(LCITY), dep=J(LDEP), opt=J(LXOPT), ids=J(LIS_IDS))
 main += _rd('check.js', main, 'lisbon')
-main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={lis_immig1:'lisimm1',lis_immig2:'lisimm2',lis_bag1:'lisbag',lis_metro1:'lismetro',lis_cafe1:'liscafe',lis_shop1:'lisshop',lis_hotel1:'lishotel',lis_dep_checkin1:'lisck',lis_dep_exit1:'lisexit',lis_dep_gate1:'lisgate',lis_metro_card:'lsmetro',lis_nata:'lsnata',lis_sardines:'lssard',lis_market:'lsmkt',lis_tinned_fish:'lstins',lis_hotel_breakfast:'lsbf',lis_hotel_checkout:'lslob',lis_x_tram_ticket:'lstrams',lis_x_tram_ride:'lstrami',lis_x_view_luzia:'lsview',lis_x_castle_peacock:'lscastle',lis_x_fado_museum:'lsfadom',lis_x_fado_house:'lsfadoh',lis_x_belem_nata:'lsbnata',lis_x_belem_tower:'lsbtower',lis_x_river_bridge:'lsbridge',lis_x_river_ferry:'lsferry',lis_x_ev_lulu_hill:'lshill',lis_x_arr_info:'lsinfo',lis_x_dep_taxfree:'lstax'};return m[v]||null}")   # 実画: 到着=lisbon-arrival-v1・街=lisbon-street-v1 / lisbon-hotel-v1・出発=lisbon-departure-v1。読めないときは BGL(コード描画)にもどる
+main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||'');var m={lis_immig1:'lisimm1',lis_immig2:'lisimm2',lis_bag1:'lisbag',lis_metro1:'lismetro',lis_cafe1:'liscafe',lis_shop1:'lisshop',lis_hotel1:'lslob',lis_dep_checkin1:'lisck',lis_dep_exit1:'lisexit',lis_dep_gate1:'lisgate',lis_metro_card:'lsmetro',lis_nata:'lsnata',lis_sardines:'lssard',lis_market:'lsmkt',lis_tinned_fish:'lstins',lis_hotel_breakfast:'lsbf',lis_hotel_checkout:'lslob',lis_x_tram_ticket:'lstrams',lis_x_tram_ride:'lstrami',lis_x_view_luzia:'lsview',lis_x_castle_peacock:'lscastle',lis_x_fado_museum:'lsfadom',lis_x_fado_house:'lsfadoh',lis_x_belem_nata:'lsbnata',lis_x_belem_tower:'lsbtower',lis_x_river_bridge:'lsbridge',lis_x_river_ferry:'lsferry',lis_x_ev_lulu_hill:'lshill',lis_x_arr_info:'lsinfo',lis_x_dep_taxfree:'lstax'};return m[v]||null}")   # 実画: 到着=lisbon-arrival-v1・街=lisbon-street-v1 / lisbon-hotel-v1・出発=lisbon-departure-v1。読めないときは BGL(コード描画)にもどる
 main += chat_js('lis', '../assets/art/')   # タスク123: 世界の友達とスマホチャット
 o = ev_patches(common(src, 'Europe/Lisbon'))
 for _a, _b in SHARED: o = rep(o, _a, _b)

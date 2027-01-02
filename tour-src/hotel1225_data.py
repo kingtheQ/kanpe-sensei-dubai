@@ -34,6 +34,9 @@ ROOMS = {
                                             ('lulu', 'Let us put our bags here.'), ('king', 'Good idea.')]},
 }
 ROOM_LABEL = 'Our room'
+# 2027-01-02(キング「同じように直す」= 客室に入る順番もそろえる): 前からある「Our room」の場面も、Check-in のあとに開く。{場面: 先にすませる場面}
+# もう遊んだ人の行は閉じない。Check-in はいつでも開いているので、止まる所はできない。チェックモードは今までどおり全部開く
+NEED = {'fra_x_hotel_night_skyline': 'fra_hotel1', 'lon_x_hotel_night_tea': 'lon_hotel1'}
 
 # 画面に出す英文。{a}=行の名前 / {b}=先にすませる行の名前(小文字)
 TEXT = {

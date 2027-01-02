@@ -3,7 +3,8 @@
   1 ▶の画面と Check-in・Check-out はロビー。ほかの行は行の名前の場所の絵
   2 Check-in のフロント係は、ロビーのカウンターの向こうに立つ。頭の大きさは Check-out の係と同じ(描いた絵での大きさは test_talkfit1225)
   3 Check-in の導入文は「ロビー」。窓の外・部屋の中とは言わない。2回目からのフロントの場面も同じ
-  4 行の並びと名前・場所は今までどおり"""
+  4 行の並びと名前・場所は今までどおり
+  5 リスボン・ニューヨーク・シドニーの Check-in もロビー"""
 import json, os, re, sys
 sys.dont_write_bytecode = True
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rd = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
@@ -36,6 +37,16 @@ for c, (h, fr, co, mod, rows) in T.items():
     D = []; mod.add(D); x = next(q for q in D if q['id'] == ci)
     chk('3 %s: 導入文はロビー' % c, 'ホテルのロビー' in x['intro'] and '窓' not in x['intro'] and '部屋。' not in x['intro'] and x['intro'] in s, x['intro'])
     chk('4 %s: 行の並びと名前は今までどおり' % c, [tuple(r[:3]) for r in g] == [r[:3] for r in rows], g)
+# 5 リスボン・ニューヨーク・シドニー(ホテルの▶の画面は無い): Check-in も Check-out と同じロビー(2027-01-02 キング「同じように直す」)
+import lis_data, nyc_data, syd_data
+for c, mod, ci, out, fr, co, f in (('lisbon', lis_data, 'lis_hotel1', 'lis_hotel_checkout', 'l_front', 'l_cko', 'lis-hotel-lobby.png'), ('newyork', nyc_data, 'nyc_hotel1', 'nyc_hotel_checkout', 'n_front', 'n_out', 'nyc-hotel-lobby.png'),
+                                   ('sydney', syd_data, 'syd_hotel1', 'syd_hotel_checkout', 's_front', 's_cko', 'syd-hotel-lobby.png')):
+    s = rd('tour/%s/index.html' % c); a = s[s.index('function artIdFor(S)'):][:6000]; got = [(re.search(r'[\'"]?%s[\'"]?: ?[\'"](\w+)[\'"]' % v, a) or [0, ''])[1] for v in (ci, out)]
+    lob = next((l for l in s.split('\n') if l.startswith('ART.%s={' % got[0])), '')
+    chk('5 %s: Check-in と Check-out は同じロビーの絵' % c, got[0] == got[1] and "bg:'%s'" % f in lob, got)
+    chk('5 %s: どちらの係も、カウンターの向こう(clerk)' % c, all(re.search(r'clerk:\{[^}]*zs:\{[^}]*%s' % k, lob) and re.search(r"npcS:\{[^}]*%s:'" % k, lob) for k in (fr, co)), lob[:400])
+    D = []; mod.add(D); x = next(q for q in D if q['id'] == ci)
+    chk('5 %s: 導入文はロビー' % c, 'ロビー' in x['intro'] and '窓' not in x['intro'] and x['intro'] in s, x['intro'])
 for nm, m, b in (('athens', rv1223_ath, 'ath_hotel1'), ('frankfurt', rv1223_fra, 'fra_hotel1')):
     L = [q for v in vars(m).values() if isinstance(v, list) for q in v if isinstance(q, dict) and q.get('base') == b]
     chk('3 %s: 2回目からのフロントの場面も、窓の外を言わない' % nm, len(L) >= 1 and all('ロビー' in q['intro'] and '窓' not in q['intro'] for q in L), [q['intro'] for q in L])

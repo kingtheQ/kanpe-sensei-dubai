@@ -25,6 +25,7 @@ var HOTEL1225=(function(){
    if(!chk()){
     var g=byP[p],i;
     if(!o.seen)for(i=0;i<g.length&&g[i]!==r;i++)if(!seen(g[i][0])&&(!anyT[p]||todOk(g[i][0]))){o.lock='after';o.dep=g[i][2]}   /* pickV と同じ順番: 時間帯の合う場面のうち、まだ見ていない先頭から */
+    if(!o.lock&&!o.seen&&D.n&&D.n[v]&&!seen(D.n[v])){o.lock='after';o.dep=(L.filter(function(x){return x[0]===D.n[v]})[0]||[])[2]||''}   /* 客室は Check-in のあと */
     if(!o.lock&&p!==h&&lockedP(p))o.lock=(typeof TRIP!=='undefined'&&TRIP.MORN215&&TRIP.MORN215[TRIP.PLACEGRP[p]])?'day':'lock';
     if(!o.lock&&anyT[p]&&!todOk(v))o.lock='tod'}
    if(!o.lock&&o.seen)try{o.talk=STALK.wait(PBY[p],v)}catch(e){}
@@ -51,7 +52,8 @@ var HOTEL1225=(function(){
     if(o.lock){try{Snd.jingle('buzz')}catch(e){}b.classList.remove('no1225');void b.offsetWidth;b.classList.add('no1225');tell(why(o));return}
     go(h,o)});
    box.appendChild(b);
-   if(rm&&i===0){box.appendChild(roomBtn(h,rm,!chk()&&!o.seen,o.label));add=1}});
+   /* 「Our room」は何も記録しない行なので、チェックモードでも Check-in のあと(先に選ぶと、ホテルが1回で済みにならない: test_onestop1228) */
+   if(rm&&i===0){box.appendChild(roomBtn(h,rm,!o.seen,o.label));add=1}});
   var m=el('button','dq');m.type='button';m.appendChild(el('span','cur','▶'));m.appendChild(el('span','','マップに もどる'));m.addEventListener('click',function(){showMap()});box.appendChild(m);map244Item(m);
   tell(head(R));dqFinish(box,at+(add&&at>0?1:0));return true}
  /* ----- Our room: 客室の絵で、ふたりの短いやりとりを文字で見せるだけ。タップで早送り。終わったらホテルの画面へ。 ----- */

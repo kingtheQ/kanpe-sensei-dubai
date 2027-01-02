@@ -46,8 +46,10 @@ def expect(d, o, chk=False):
         same = [x[0] for x in d['rows'] if x[1] == p]
         if chk: e.append(''); continue
         if v not in seen and any(x not in seen for x in same[:same.index(v)]): e.append('after'); continue
+        if v not in seen and v in D.NEED and D.NEED[v] not in seen: e.append('after'); continue   # 2027-01-02 キング: 客室(Our room)は Check-in のあと
         e.append('day' if p == 'cbreak' and o['locks'][p] else 'lock' if p != d['hotel'] and o['locks'][p] else '')
     return e
+ok(D.NEED == {v: L[0][0] for hs in D.HOTELS.values() for L in hs.values() for v, p, lab in L if lab == D.ROOM_LABEL} and len(D.NEED) == 2, 'A9 「Our room」の場面は全部、先頭の行(Check-in)のあとに開く', D.NEED)
 for c, d in R.items():
     if 'rec' not in d: continue
     h, r = d['hotel'], d['inside']; tks = sorted({k.split(':')[0] for k in d['rec']} - {'none', 'chk'})
@@ -60,6 +62,8 @@ for c, d in R.items():
         if 'menu' not in o: continue
         m = o['menu']; rw = rows(o); lon = c == 'LON' and any(x['lock'] == 'tod' for x in rw)
         if [x['v'] for x in rw] != [x[0] for x in d['rows']] or not m[-1]['map'] or sum(x['sel'] for x in m) != 1 or [x for x in m if x['sel'] and x['lock']]: T.append((k, m))
+        for x in rw:   # 客室の行: Check-in がまだなら閉じ、すめば(または前に遊んでいれば)開く。ロンドンも見る
+            if x['v'] in D.NEED and not k.startswith('chk') and (x['lock'] == 'after') != (x['v'] not in o.get('seen', []) and D.NEED[x['v']] not in o.get('seen', [])): T.append((k, 'need', x))
         if c != 'LON' and [x['lock'] for x in rw] != expect(d, o, k.startswith('chk')): T.append((k, [x['lock'] for x in rw], expect(d, o)))
         first = next((x for x in rw if not x['lock'] and '✓' not in x['tag']), None)
         if first and not first['sel']: T.append((k, 'sel', first))

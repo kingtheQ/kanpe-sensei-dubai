@@ -207,7 +207,7 @@ def add(D):
 
     D.append(dict(
         id='lis_hotel1', who='ホテルのフロント', bg='lhotel', sp='l_front',
-        intro='リスボンのホテル。窓の向こうに、テージョ川と、対岸の大きな像が見える。フロントの人はていねいで几帳面。部屋の景色の話になると、少しだけ声がはずむ。',
+        intro='リスボンのホテルのロビー。フロントの人はていねいで几帳面。部屋の景色の話になると、少しだけ声がはずむ。',
         pairs=[
             T("Good evening, and welcome. Do you have a reservation?",
               "こんばんは、ようこそ。ご予約はありますか。",
