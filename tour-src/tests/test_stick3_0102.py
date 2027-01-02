@@ -150,6 +150,8 @@ with sync_playwright() as pw:
         p.hear('with a monkey', True, 1200); x = p.st(); chk('a: 表に無い相手は、名札で来る。前の相手と入れかわる', x['g']['w'] == ['monkey'], x['g']); p.hear('by myself', True, 1600); x = p.st(); chk('a: by myself で、1人になる', x['g']['w'] == [], x['g'])
         p.hear('in kyoto', True, 1300); x = p.st(); chk('a: 表に無い場所は、看板が立つ', x['g']['p'] == 'tag' and x['g']['tag'] == 'kyoto', x['g']); p.shot('a-own')
         m = x['M']; chk('a: 残すのは、表の塊の回数だけ。表に無い言葉は残さない', set(m) == {'v', 'e', 'n', 'c'} and set(m['e']) <= set(D.E) and 'kyoto' not in json.dumps(m), m); p.close()
+        p = P(br); p.start('a', SAVE(9)); mx = p.g.evaluate("()=>{var g=STK3._.R().g,o=[];for(var i=0;i<600;i++)o.push(g.mix());return o}"); KD = lambda k: D.E[k][4] if k in D.E else '?'
+        chk('a: 組を600回作っても、空の所がない・同じ組が続かない・することだれとどこ天気か時で1つずつ', all(len(m) == 4 and [KD(k) for k in m[:3]] == ['v', 'w', 'p'] and KD(m[3]) in 'rn' for m in mx) and all(a != b for a, b in zip(mx, mx[1:])), [m for m in mx if any(k not in D.E for k in m)][:3]); p.close()
         p = P(br); p.start('a', SAVE(9)); fin = 0; pl = []
         for i in range(8):
             x = p.until(lambda x: x['g']['mode'] == 'play' and x['want'], why='組'); pl.append(x['g']['plan'])

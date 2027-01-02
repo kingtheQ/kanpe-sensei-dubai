@@ -14222,8 +14222,10 @@ var STK3=(function(){
  GAME.a=function(){
   var g={},S=blank(),M=null,T='',tAt=0,plan=[],Q=[],qt=0,mode='play',mAt=0,ph=null,shots=0,recent=[];
   g.S=function(){return {mode:mode,v:S.v,w:S.w.filter(function(x){return !x.out}).map(function(x){return x.k||x.tag}),p:S.p,tag:S.tag||'',r:S.r,n:S.n,T:T,plan:plan,shots:shots,q:Q.length,say:ph?ph.say.map(function(q){return q.t}).join(' '):'',lone:S.lone&&now()-S.lone.at<800?S.lone.k:''}};
-  function mix(){var k=shuffle(D.av.slice())[0],by=function(kd){return shuffle(Object.keys(D.E).filter(function(q){return D.E[q].k===kd&&recent.indexOf(q)<0&&q!=='myself'}))[0]},o=[k,by('w')],x=by(Math.random()<.5?'r':'n');if(k==='swim'&&x==='rain')x='night';o.push(by('p'));if(o[2]==='sea'&&k!=='swim')o[2]='beach';if(o[2]==='room'&&x!=='night')x='night';if((o[2]==='moon'||o[2]==='space')&&x!=='snow')x='snow';o.push(x);return o}
-  function round(){S=blank();plan=(D.a0[R.M.n]||mix()).slice();recent=recent.concat(plan).slice(-9);Q=[];ph=null;mode='play';if(R.H&&R.H.S.length)mark();next()}
+  /* 次の写真の組: 最近出た物はさける。全部出てしまっていたら、直前の組に無い物から選ぶ(ここで空になると、遊びが止まる) */
+  function mix(){var k=shuffle(D.av.slice())[0],by=function(kd){var L=shuffle(Object.keys(D.E).filter(function(q){return D.E[q].k===kd&&q!=='myself'}));return L.filter(function(q){return recent.indexOf(q)<0})[0]||L.filter(function(q){return plan.indexOf(q)<0})[0]||L[0]},o=[k,by('w')],x=by(Math.random()<.5?'r':'n');if(k==='swim'&&x==='rain')x='night';o.push(by('p'));if(o[2]==='sea'&&k!=='swim')o[2]='beach';if(o[2]==='room'&&x!=='night')x='night';if((o[2]==='moon'||o[2]==='space')&&x!=='snow')x='snow';o.push(x);recent=recent.concat(o).slice(-9);plan=o;return o.slice()}
+  g.mix=mix;
+  function round(){S=blank();plan=(D.a0[R.M.n]||mix()).slice();Q=[];ph=null;mode='play';if(R.H&&R.H.S.length)mark();next()}
   function mark(){for(var k in D.E)R.cred[k]=cnt(R.H,D.E[k].h);R.H.S.forEach(function(s){R.free[s.i]=1})}
   function kd(k){var q=D.E[k].k;return q==='r'||q==='n'?'x':q}
   function next(){T='';for(var i=0;i<plan.length;i++)if(!S.done[kd(plan[i])]){T=plan[i];break}tAt=now();M=T?mini(T):null;if(T)paper();else{mode='wait';mAt=now()}}
