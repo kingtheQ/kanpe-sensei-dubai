@@ -9579,7 +9579,7 @@ ART.cbromtaxi={bg:'rome-taxi-stand-bit.png',mode:'wide',mot:[{k:'park',img:'rome
 ART.cbromsta={bg:'rome-airport-station-bit.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:800,by:905},king:{n:'hall-king-back',x:960,by:905},npcS:{m_rail:{n:'o-front-officer-green-1',x:1230,by:845,sw:70}}}};
 ART.cbrompan={bg:'rome-airport-bakery-bit.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:280,by:905},king:{n:'hall-king-back',x:440,by:905},clerk:{idle:'m_shop',x:660,top:410,clip:590,zs:{m_shop:2.5}},bubble:{x:660,y:328},npcS:{m_shop:'t-woman-hijab-front'}}};
 ART.cbromtrn={bg:'rome-train-interior-bit.png',mode:'wide',mot:[{k:'win',far:'rome-train-window-far-strip.png',near:'rome-train-window-near-strip.png',y:312,h:220,r:[[100,370],[582,371],[1065,371]],vf:154,vn:416}],dep:{lulu:{n:'hall-lulu-back',x:540,by:905},king:{n:'hall-king-back',x:700,by:905},people:[{id:'pax',n:'n144h52-m_pax',x:960,by:845,sw:79,z:2.74},{id:'cond',n:'n144h54-m_cond',x:1290,by:845,sw:80,z:2.74}],npcS:{m_pax:{p:'pax'},m_cond:{p:'cond'}}}};
-ART.cbromhot={bg:'rome-hotel-front-bit.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:640,by:905},clerk:{idle:'m_checkout',x:960,top:392,clip:573,zs:{m_checkout:2.5}},bubble:{x:960,y:310},npcS:{m_checkout:'w-front-man-suit-1'}}};
+ART.cbromhot={bg:'rome-hotel-front-bit.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:480,by:905},king:{n:'hall-king-back',x:640,by:905},clerk:{idle:'m_checkout',x:960,top:392,clip:573,zs:{m_front:2.5,m_checkout:2.5}},bubble:{x:960,y:310},npcS:{m_front:'w-front-man-suit-1',m_checkout:'w-front-man-suit-1'}}};
 ART.cbrombar={bg:'rome-bar-outdoor-bit.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:1060,by:905},king:{n:'hall-king-back',x:1220,by:905},npcS:{m_bar2:{n:'o-front-woman-blonde-coat',x:1440,by:845,sw:70}}}};
 ART.cbromcof={bg:'rome-airport-coffee-bit.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:840,by:905},king:{n:'hall-king-back',x:1000,by:905},clerk:{idle:'m_barista',x:1290,top:468,clip:648,zs:{m_barista:1.21}},bubble:{x:1290,y:386},npcS:{m_barista:'n1217h116-m_barista'}}};
 ART.cbzurair={bg:'zurich-airport-corridor-bit.png',mode:'wide',dep:{lulu:{n:'hall-lulu-back',x:920,by:905},king:{n:'hall-king-back',x:1080,by:905},npcS:{z_shop:{n:'n145h114-z_shop',x:1340,by:845,sw:70},z_locker:{n:'n145h56-z_locker',x:1340,by:845,sw:70},z_info2:{n:'n145h114-z_info2',x:1340,by:845,sw:70},z_pass:{n:'n145h56-z_pass',x:1340,by:845,sw:80}}}};
@@ -12874,7 +12874,7 @@ if(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeW
  *  ・場面は元の場所(PBY)のまま始める。旅の時刻・音・記録は元の場所のもの。ホテルの画面に戻ると、立っている場所はホテル。
  *  ・保存するものは何もない。 */
 var HOTEL1225=(function(){
- var D={"h":{"chotel":[["doh_city_h1","chotel","Check-in"],["doh_city_h2","chotel","Hotel lobby"],["doh_city_h3","cbreak","Breakfast"],["doh_city_h4","cbreak","Check-out"]]},"t":{"first":"Welcome. Where would you like to go?","back":"Welcome back. Where would you like to go next?","line":{"day":"{a} opens tomorrow morning.","tod":"{a} opens in the morning.","after":"{a} comes after {b}.","lock":"{a} is not open yet."},"tag":{"day":"tomorrow morning","tod":"in the morning","after":"after {b}","lock":"not yet"}}};if(!D)return null;
+ var D={"h":{"chotel":[["doh_city_h1","chotel","Check-in"],["doh_city_h2","chotel","Hotel lobby"],["doh_city_h3","cbreak","Breakfast"],["doh_city_h4","cbreak","Check-out"]]},"t":{"first":"Welcome. Where would you like to go?","back":"Welcome back. Where would you like to go next?","line":{"day":"{a} opens tomorrow morning.","tod":"{a} opens in the morning.","after":"{a} comes after {b}.","lock":"{a} is not open yet."},"tag":{"day":"tomorrow morning","tod":"in the morning","after":"after {b}","lock":"not yet"}},"r":{},"rl":"Our room"};if(!D)return null;
  var IN={};   /* 中の場所 → ホテル */
  Object.keys(D.h).forEach(function(h){var P=PBY[h];if(!P)return;var d0=DLG[D.h[h][0][0]]||{};P.hin=1;P.hubBg=d0.bg||'room';P.hubHero='blue';
   D.h[h].forEach(function(r){if(r[1]!==h)IN[r[1]]=h})});
@@ -12907,8 +12907,8 @@ var HOTEL1225=(function(){
  function tell(s){stopSay();speaker=null;setMsgInstant(s,'');say(s,.9,1)}
  function menu(pl){
   if(!pl||!pl.hin||!D.h[pl.id])return false;
-  var R=rows(pl.id),box=el('div','dqbox hot1225'),h=pl.id;
-  R.forEach(function(o){
+  var R=rows(pl.id),box=el('div','dqbox hot1225'),h=pl.id,rm=D.r&&D.r[h],at=first(R),add=0;
+  R.forEach(function(o,i){
    var b=el('button','dq'+(o.lock?' shut1225':''));b.type='button';b.setAttribute('data-hv',o.v);
    b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',o.label));
    if(o.lock){var tg=fill(D.t.tag[o.lock],'',lc(o.dep));b.appendChild(el('span','why','🔒 '+tg));b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',o.label+', '+tg);b.setAttribute('data-lock',o.lock)}
@@ -12916,9 +12916,34 @@ var HOTEL1225=(function(){
    b.addEventListener('click',function(){
     if(o.lock){try{Snd.jingle('buzz')}catch(e){}b.classList.remove('no1225');void b.offsetWidth;b.classList.add('no1225');tell(why(o));return}
     go(h,o)});
-   box.appendChild(b)});
+   box.appendChild(b);
+   if(rm&&i===0){box.appendChild(roomBtn(h,rm,!chk()&&!o.seen,o.label));add=1}});
   var m=el('button','dq');m.type='button';m.appendChild(el('span','cur','▶'));m.appendChild(el('span','','マップに もどる'));m.addEventListener('click',function(){showMap()});box.appendChild(m);map244Item(m);
-  tell(head(R));dqFinish(box,first(R));return true}
+  tell(head(R));dqFinish(box,at+(add&&at>0?1:0));return true}
+ /* ----- Our room: 客室の絵で、ふたりの短いやりとりを文字で見せるだけ。タップで早送り。終わったらホテルの画面へ。 ----- */
+ function roomBtn(h,rm,shut,dep){
+  var b=el('button','dq'+(shut?' shut1225':''));b.type='button';b.setAttribute('data-room1225',h);
+  b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',D.rl));
+  var tg=shut?fill(D.t.tag.after,'',lc(dep)):'';
+  if(shut){b.setAttribute('data-lock','after');b.appendChild(el('span','why','🔒 '+tg));b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',D.rl+', '+tg)}
+  b.addEventListener('click',function(){
+   if(shut){try{Snd.jingle('buzz')}catch(e){}tell(fill(D.t.line.after,D.rl,lc(dep)));return}
+   room(h,rm)});
+  return b}
+ function room(h,rm){
+  var pl=PBY[h];G.sid++;clearTimers();stopSay();resetOUT();
+  G.scene={id:pl.id,vid:null,pl:pl,d:{bg:(DLG[D.h[h][0][0]]||{}).bg||'room'},room1225:rm.art,turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null};
+  speaker=null;applyCtx({bg:G.scene.d.bg,who:'',sp:null,hero:'blue',lulu:'plain',gold:0});
+  cam=0;spX=360;spSay=false;luTalk=false;G.view='scene';G.ti=0;G.tries=0;$m('mapView').hidden=true;$m('sceneView').hidden=false;
+  var sid=G.sid;
+  function line(i){
+   if(G.sid!==sid||G.view!=='scene')return;
+   var L=rm.lines[i];if(!L){enterHub(pl);return}
+   clearPanel();G.phase='listen';luTalk=(L[0]==='lulu');setMsgInstant(L[1],L[0]==='lulu'?'ルル':'キング');$m('tapHint').textContent='';
+   var done=false;function next(){if(done)return;done=true;line(i+1)}
+   var b=el('button','btn go','▼');b.type='button';b.setAttribute('aria-label','Next');b.addEventListener('click',next);panel.appendChild(b);
+   later(3200,next)}
+  line(0)}
  function go(h,o){
   var pl=PBY[o.p];
   function run(){startVid(pl,o.talk||o.v,'hub')}
@@ -12928,7 +12953,7 @@ var HOTEL1225=(function(){
  var _sv=startVid;startVid=function(pl){if(pl&&IN[pl.id])G.at=pl.id;return _sv.apply(this,arguments)};
  var _eh=enterHub;enterHub=function(pl){var a=[].slice.call(arguments);if(pl&&IN[pl.id])a[0]=PBY[IN[pl.id]];if(a[0]&&a[0].hin)G.at=a[0].id;return _eh.apply(this,a)};
  /* ホテルの画面の絵 = そのホテルの最初の場面の絵(人は出さない) */
- var _art=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hin&&D.h[S.pl.id])return _art({vid:D.h[S.pl.id][0][0],d:DLG[D.h[S.pl.id][0][0]],pl:S.pl});return _art(S)};
+ var _art=artIdFor;artIdFor=function(S){if(S&&S.room1225)return S.room1225;if(S&&S.hub&&S.pl&&S.pl.hin&&D.h[S.pl.id])return _art({vid:D.h[S.pl.id][0][0],d:DLG[D.h[S.pl.id][0][0]],pl:S.pl});return _art(S)};
  (function(){var c=document.createElement('style');c.textContent=
   '.hot1225 .dq>span:nth-child(2){white-space:nowrap}.hot1225 .dq .why{margin-left:auto;font-size:15px;font-weight:700;color:#c9cede;text-align:right;line-height:1.25}'
   +'.hot1225 .dq.shut1225>span:nth-child(2){color:#9aa1b5}'

@@ -213,7 +213,7 @@ def add(D):
 
     D.append(dict(
         id='rom_hotel1', who='ホテルのフロント', bg='mhotel', sp='m_front',
-        intro='ローマのホテル。夕方の窓の向こうに、屋根の波とドームが見える。フロントの人は元気いっぱいで、こちらが聞く前に先を読んでくる。',
+        intro='ローマのホテルのロビー。夕方。フロントの人は元気いっぱいで、こちらが聞く前に先を読んでくる。',
         pairs=[
             T("Buonasera, buonasera! Come in. Do you have a reservation?",
               "ブオナセーラ、ブオナセーラ！どうぞ中へ。ご予約はありますか。",

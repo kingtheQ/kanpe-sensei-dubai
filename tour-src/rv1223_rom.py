@@ -17,7 +17,7 @@ REVISITS = [
 
  # ---------- ホテル ----------
  dict(k='hotel_guess', place='mhotel', base='rom_hotel1', title='先を読むフロントの人が、今回は当てられなかった',
-      intro='またホテルのフロントに来た。窓の向こうに、屋根の波とドームが見える。フロントの人が、こちらが口を開く前に指を立てた。',
+      intro='またホテルのロビーのフロントに来た。フロントの人が、こちらが口を開く前に指を立てた。',
       turns=[("Wait, wait. Let me guess. Now you ask me for a map, yes?", "待って、待って。当ててみます。次は地図がほしい、でしょう？",
               "Ha! No, not this time.", "はは！いいえ、今回はちがいます。"),
              ("No? Then the fountain. Everybody asks me about the fountain!", "ちがう？じゃあ泉だ。みんな泉のことを聞くんです！",

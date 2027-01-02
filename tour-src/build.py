@@ -1977,7 +1977,7 @@ def hotel1225_js(page, modes_of):
     import hotel1225_data as h
     if page not in h.HOTELS: return ''
     h.check(page, dict((p['id'], p['v']) for v in modes_of.values() for p in v))
-    d = {'h': h.HOTELS[page], 't': h.TEXT}
+    d = {'h': h.HOTELS[page], 't': h.TEXT, 'r': dict((k, v) for k, v in h.ROOMS.items() if k in h.HOTELS[page]), 'rl': h.ROOM_LABEL}
     return _rd('hotel1225.js').replace('/*HOTEL1225*/null', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
 def pocketmap_js():
     # 陸の形は 世界マップ(world/index.html・手書き)の LAND をそのまま使う(1か所の正本)
@@ -2879,10 +2879,10 @@ dm = sub('rom_')
 main = MAIN_ROM % dict(dlg=J(frm(dm, 'rom')), sp=SPM + SPMER, bg=BGM, world=WORLDJS, voice=VOICEJS, ev=EVJS, arr=J(MARR), city=J(MCITY), dep=J(MDEP), opt=J(MOPT), ids=J(ROM_IDS))
 main += _rd('check.js', main, 'rome')
 _RID = {'rom_bag1': 'rombag', 'rom_info1': 'rominfo', 'rom_taxi1': 'romtaxi', 'rom_train1': 'romtrain', 'rom_cafe1': 'romcafe', 'rom_shop1': 'romshop',
-        'rom_hotel1': 'romhotel', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain',
+        'rom_hotel1': 'cbromhot', 'rom_dep_ticket1': 'romdtick', 'rom_dep_platform1': 'romdplat', 'rom_dep_train1': 'romdtrain',
         # 2026-12-16 ボリューム増量: 街の通り(rome-street)・ホテル(rome-hotel)・テルミニ駅(rome-departure)を借りていた。2026-12-17 完成背景10枚(rome-bg-pack・README-指示書.md)で、借り物だった場面のうち下の14場面を専用の背景に差し替えた(rom_trevi_gelato はトレヴィの『近くの通り』のジェラテリアなので、通りのまま)
         'rom_trat_1': 'romcafe', 'rom_trat_neighbor': 'romcafe', 'rom_trat_bill': 'romcafe', 'rom_bar_standing': 'rombar', 'rom_bar_coperto': 'rombar', 'rom_trevi_gelato': 'romcafe',
-        'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'rombfast', 'rom_hotel_checkout': 'rombfast', 'rom_metro_validate': 'rommetro',
+        'rom_colo_guide': 'romcafe', 'rom_hotel_breakfast': 'rombfast', 'rom_hotel_checkout': 'cbromhot', 'rom_metro_validate': 'rommetro',
         'rom_x_forum_view': 'romforum', 'rom_x_evening_walk': 'romforum', 'rom_x_trevi_coin': 'romtrevi', 'rom_x_ev_lulu_coin': 'romtrevi', 'rom_x_mouth_truth': 'rommouth',
         'rom_x_underground': 'romunder', 'rom_x_keyhole': 'romkey', 'rom_x_market_testaccio': 'rommarket', 'rom_x_hotel_terrace': 'romterrace'}
 main += art_js('../assets/art/', "function artIdFor(S){var v=String(S&&S.vid||''),m=" + json.dumps(_RID) + ";if(Object.prototype.hasOwnProperty.call(m,v))return m[v];var h=S&&S.hub&&S.ctx&&S.ctx.bg;if(h==='mtaxi')return'cbromtaxi';return null}")   # 実画: 到着(rome-arrival)・街(rome-street / rome-hotel)・出発(rome-departure＋発車標の別素材)。読めないときは BGM(コード描画)にもどる

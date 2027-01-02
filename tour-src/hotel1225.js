@@ -41,8 +41,8 @@ var HOTEL1225=(function(){
  function tell(s){stopSay();speaker=null;setMsgInstant(s,'');say(s,.9,1)}
  function menu(pl){
   if(!pl||!pl.hin||!D.h[pl.id])return false;
-  var R=rows(pl.id),box=el('div','dqbox hot1225'),h=pl.id;
-  R.forEach(function(o){
+  var R=rows(pl.id),box=el('div','dqbox hot1225'),h=pl.id,rm=D.r&&D.r[h],at=first(R),add=0;
+  R.forEach(function(o,i){
    var b=el('button','dq'+(o.lock?' shut1225':''));b.type='button';b.setAttribute('data-hv',o.v);
    b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',o.label));
    if(o.lock){var tg=fill(D.t.tag[o.lock],'',lc(o.dep));b.appendChild(el('span','why','🔒 '+tg));b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',o.label+', '+tg);b.setAttribute('data-lock',o.lock)}
@@ -50,9 +50,34 @@ var HOTEL1225=(function(){
    b.addEventListener('click',function(){
     if(o.lock){try{Snd.jingle('buzz')}catch(e){}b.classList.remove('no1225');void b.offsetWidth;b.classList.add('no1225');tell(why(o));return}
     go(h,o)});
-   box.appendChild(b)});
+   box.appendChild(b);
+   if(rm&&i===0){box.appendChild(roomBtn(h,rm,!chk()&&!o.seen,o.label));add=1}});
   var m=el('button','dq');m.type='button';m.appendChild(el('span','cur','▶'));m.appendChild(el('span','','マップに もどる'));m.addEventListener('click',function(){showMap()});box.appendChild(m);map244Item(m);
-  tell(head(R));dqFinish(box,first(R));return true}
+  tell(head(R));dqFinish(box,at+(add&&at>0?1:0));return true}
+ /* ----- Our room: 客室の絵で、ふたりの短いやりとりを文字で見せるだけ。タップで早送り。終わったらホテルの画面へ。 ----- */
+ function roomBtn(h,rm,shut,dep){
+  var b=el('button','dq'+(shut?' shut1225':''));b.type='button';b.setAttribute('data-room1225',h);
+  b.appendChild(el('span','cur','▶'));b.appendChild(el('span','',D.rl));
+  var tg=shut?fill(D.t.tag.after,'',lc(dep)):'';
+  if(shut){b.setAttribute('data-lock','after');b.appendChild(el('span','why','🔒 '+tg));b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',D.rl+', '+tg)}
+  b.addEventListener('click',function(){
+   if(shut){try{Snd.jingle('buzz')}catch(e){}tell(fill(D.t.line.after,D.rl,lc(dep)));return}
+   room(h,rm)});
+  return b}
+ function room(h,rm){
+  var pl=PBY[h];G.sid++;clearTimers();stopSay();resetOUT();
+  G.scene={id:pl.id,vid:null,pl:pl,d:{bg:(DLG[D.h[h][0][0]]||{}).bg||'room'},room1225:rm.art,turns:[],words:[],pitch:1,from:null,anim:null,lastSp:null,tables:null};
+  speaker=null;applyCtx({bg:G.scene.d.bg,who:'',sp:null,hero:'blue',lulu:'plain',gold:0});
+  cam=0;spX=360;spSay=false;luTalk=false;G.view='scene';G.ti=0;G.tries=0;$m('mapView').hidden=true;$m('sceneView').hidden=false;
+  var sid=G.sid;
+  function line(i){
+   if(G.sid!==sid||G.view!=='scene')return;
+   var L=rm.lines[i];if(!L){enterHub(pl);return}
+   clearPanel();G.phase='listen';luTalk=(L[0]==='lulu');setMsgInstant(L[1],L[0]==='lulu'?'ルル':'キング');$m('tapHint').textContent='';
+   var done=false;function next(){if(done)return;done=true;line(i+1)}
+   var b=el('button','btn go','▼');b.type='button';b.setAttribute('aria-label','Next');b.addEventListener('click',next);panel.appendChild(b);
+   later(3200,next)}
+  line(0)}
  function go(h,o){
   var pl=PBY[o.p];
   function run(){startVid(pl,o.talk||o.v,'hub')}
@@ -62,7 +87,7 @@ var HOTEL1225=(function(){
  var _sv=startVid;startVid=function(pl){if(pl&&IN[pl.id])G.at=pl.id;return _sv.apply(this,arguments)};
  var _eh=enterHub;enterHub=function(pl){var a=[].slice.call(arguments);if(pl&&IN[pl.id])a[0]=PBY[IN[pl.id]];if(a[0]&&a[0].hin)G.at=a[0].id;return _eh.apply(this,a)};
  /* ホテルの画面の絵 = そのホテルの最初の場面の絵(人は出さない) */
- var _art=artIdFor;artIdFor=function(S){if(S&&S.hub&&S.pl&&S.pl.hin&&D.h[S.pl.id])return _art({vid:D.h[S.pl.id][0][0],d:DLG[D.h[S.pl.id][0][0]],pl:S.pl});return _art(S)};
+ var _art=artIdFor;artIdFor=function(S){if(S&&S.room1225)return S.room1225;if(S&&S.hub&&S.pl&&S.pl.hin&&D.h[S.pl.id])return _art({vid:D.h[S.pl.id][0][0],d:DLG[D.h[S.pl.id][0][0]],pl:S.pl});return _art(S)};
  (function(){var c=document.createElement('style');c.textContent=
   '.hot1225 .dq>span:nth-child(2){white-space:nowrap}.hot1225 .dq .why{margin-left:auto;font-size:15px;font-weight:700;color:#c9cede;text-align:right;line-height:1.25}'
   +'.hot1225 .dq.shut1225>span:nth-child(2){color:#9aa1b5}'

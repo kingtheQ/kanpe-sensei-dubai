@@ -24,4 +24,15 @@ sys.path.insert(0, os.path.join(R, 'tour-src')); import zur_data
 D = []; zur_data.add(D); x = next(q for q in D if q['id'] == 'zur_hotel1')
 chk('3 導入文はロビーのフロント', 'ロビーのフロント' in x['intro'] and '部屋の前' not in x['intro'] and '窓' not in x['intro'] and x['intro'] in s, x['intro'])
 chk('4 行の並びと名前は今までどおり', [(r[0], r[1], r[2]) for r in rows] == [('zur_hotel1', 'zhotel', 'Check-in'), ('zur_x_hotel_night_quiet', 'znight', 'The hallway'), ('zur_hotel_breakfast', 'zhotel', 'Breakfast'), ('zur_hotel_checkout', 'zhotel', 'Check-out')], rows)
+# 5 ローマも同じ: Check-in・Check-out の絵はロビー。部屋は「Our room」の行(キング 2027-01-02)
+p = rd('tour/rome/index.html')
+chk('5 rome: Check-in と Check-out はロビーの絵', '"rom_hotel1": "cbromhot"' in p and '"rom_hotel_checkout": "cbromhot"' in p)
+import rom_data, rv1223_rom
+D = []; rom_data.add(D); x = next(q for q in D if q['id'] == 'rom_hotel1')
+L = [q for v in vars(rv1223_rom).values() if isinstance(v, list) for q in v if isinstance(q, dict) and q.get('base') == 'rom_hotel1']
+chk('5 rome: 導入文(2回目からも)はロビー', all('ロビー' in q['intro'] and '窓' not in q['intro'] for q in [x] + L), [q['intro'] for q in [x] + L])
+import hotel1225_data as H
+chk('6 部屋の台詞は lulu と king だけ・短い英文', all(w in ('lulu', 'king') and re.fullmatch(r"[A-Za-z ,.!?']{1,48}", t) for r in H.ROOMS.values() for w, t in r['lines']))
+for c, h in (('zurich', 'zhotel'), ('rome', 'mhotel'), ('athens', 'ahotel')):
+    p = rd('tour/%s/index.html' % c); chk('6 %s: Our room の絵は客室' % c, '"art":"%s"' % H.ROOMS[h]['art'] in p and 'S.room1225)return S.room1225' in p)
 print('\n' + ('全部OK' if not ng else 'NG %d件' % ng)); sys.exit(1 if ng else 0)

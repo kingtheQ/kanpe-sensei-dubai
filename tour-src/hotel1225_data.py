@@ -23,6 +23,18 @@ HOTELS = {
                           ('lon_hotel_breakfast', 'uhotel', 'Breakfast'), ('lon_hotel_checkout', 'uhotel', 'Check-out')]},
 }
 
+# 2026-01-02(キング「部屋は部屋の場面で」): 客室の絵で、ふたりが短く話すだけの「Our room」。相手・マイク・採点・日本語・声はなし。何も保存しない。
+# ホテルの場所 → 客室の ART と台詞(w = lulu / king)。Check-in の行の次に出て、Check-in のあとに開く。
+ROOMS = {
+    'ahotel': {'art': 'athhotel', 'lines': [('lulu', 'King, look! There is a temple on the hill.'), ('king', 'Wow. What a great view.'),
+                                            ('lulu', 'Shall we open the window?'), ('king', 'Yes, please.')]},
+    'mhotel': {'art': 'romhotel', 'lines': [('lulu', 'Look at all those roofs!'), ('king', 'I can see a big dome.'),
+                                            ('lulu', 'Shall we rest a little?'), ('king', 'Yes. My feet are tired.')]},
+    'zhotel': {'art': 'zurhotel', 'lines': [('lulu', 'King, look! A river and an old church.'), ('king', 'It is so quiet here.'),
+                                            ('lulu', 'Let us put our bags here.'), ('king', 'Good idea.')]},
+}
+ROOM_LABEL = 'Our room'
+
 # 画面に出す英文。{a}=行の名前 / {b}=先にすませる行の名前(小文字)
 TEXT = {
     'first': 'Welcome. Where would you like to go?',

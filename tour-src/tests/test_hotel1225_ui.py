@@ -97,7 +97,7 @@ with sync_playwright() as pw:
     for w, hh in ((390, 844), (320, 568)):
         for page, (code, nl, tz, td, h, r) in HOT.items():
             ctx, pg = opened(br, page, rec(code, nl, tz, arr[page], td=td), w, hh); ids = ev(pg, "OM198.st.spots.map(function(s){return s.id})"); tapHotel(pg, h); m = pg.evaluate(ROWJS); f = fits(m)
-            chk('U5 %s(%dpx): 丸は1つ。ホテルの画面の行が切れない・重ならない・押せる' % (page, w), h in ids and r not in ids and not f and len(m['rows']) == 5, (ids if r in ids else '', f, m))
+            chk('U5 %s(%dpx): 丸は1つ。ホテルの画面の行が切れない・重ならない・押せる' % (page, w), h in ids and r not in ids and not f and len(m['rows']) == (6 if page in ('athens', 'rome', 'zurich') else 5), (ids if r in ids else '', f, m))
             if w == 390 and page != 'doha': shot(pg, '7-%s-hotel' % page)
             ctx.close()
     chk('例外は0', not errs, errs[:5]); br.close()
