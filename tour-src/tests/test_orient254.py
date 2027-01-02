@@ -52,9 +52,8 @@ FRONTOK = {  # 正面のまま(キングが座っている・相手の顔が見�
     'sydney:syd_x_flags': '豆ちびで歩いて出る広い版(2026-12-19。ふたりは小さな全身の横向きで、GOのあとはアップ版の後ろ姿)', 'sydney:syd_x_chips': '豆ちびで歩いて出る広い版(2026-12-19。同上)',
     'nbo:hnd_ev_ca_ow': '機内の席に座っている(CAが席に来る場面)', 'nbo:hnd_ev_ca_star': '機内の席に座っている(CAが席に来る場面)',
     'nbo:nbo_rv_t1': '到着の再訪の場面(ふたりが正面の絵で出る既存の決定)', 'nbo:nbo_rv_t4': '到着の再訪の場面(既存の決定)', 'nbo:nbo_rv_t6': '到着の再訪の場面(既存の決定)',
-    'doha:doh_chat2': '街角の雑談(ふたりが正面の絵で出る既存の決定)', 'doha:doh_chat3': '街角の雑談(既存の決定)', 'doha:doh_chat4': '街角の雑談(既存の決定)',
-    'doha:doh_chat5': '街角の雑談(既存の決定)', 'doha:doh_rv_talk': '街角の雑談(2026-12-24 地図のカフェの再訪。同じ場所の雑談と同じ形)', 'doha:doh_ev_h_prayer': '礼拝の場面(ふたりが静かに見る。既存の決定)', 'doha:doh_ev_i_board': '掲示板を見る場面(既存の決定)',
-    'doha:doh_ft': '自由会話の入り(既存の決定)',
+    'doha:doh_ev_h_prayer': '礼拝の場面(ふたりが静かに見る。既存の決定)', 'doha:doh_ev_i_board': '掲示板を見る場面(既存の決定)',
+    # 2027-01-02: 街角の雑談(doh_chat2〜5・doh_rv_talk・doh_ft)は、背景がお茶の屋台の絵になり、ふたりが相手の方を向く後ろ姿になったので、例外から消した
     'zurich:zur_x_lake_boat': '豆ちびで風景を眺める短い場面(12/17 キング指定。このあと通常サイズの後ろ向きになる)', 'frankfurt:fra_x_goethe_house': '豆ちびで全景を眺める短い場面(同上)',
     # 2026-12-23 再訪(rv1223): 2回目・3回目の会話は1回目(base)と同じ絵で出る。base が上の豆ちびの広い版なので、再訪も同じ
     'sydney:syd_rv_flags_moved': '再訪。base の syd_x_flags と同じ絵', 'zurich:zur_rv_lake_boat_b': '再訪。base の zur_x_lake_boat と同じ絵',

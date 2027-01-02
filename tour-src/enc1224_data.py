@@ -11,6 +11,10 @@
   2026-12-27(キング): この大きな3つの分け方の中を、場所の種類と「絵に見える物」でさらに細かくしぼる(enc1227_data.py)。"""
 
 PLACE_OUT = [
+    # 2027-01-02 場所ごとの背景(おちゃの絵78枚)
+    'doha-souq-tea-bit.png', 'rome-trattoria-night-bit.png', 'zurich-tram-cafe-bit.png', 'bangkok-river-pier-bit.png',
+    'honolulu-bus-stop-bit.png', 'honolulu-skyline-bit.png', 'newyork-taxi-stand-bit.png', 'athens-plaka-walk-bit.png',
+    'doha-souq-bench-bit.png', 'rome-gelateria-front-bit.png',
     'athens-freddo-cafe.png', 'frankfurt-romer-cafe-bit.png', 'lon-museum-entrance.png', 'nyc-theatre.png',   # 2026-12-27 に見直して移した・足した絵
     'athens-acropolis-entrance.png', 'athens-acropolis-hill-bit.png', 'athens-acropolis-view.png', 'athens-airport-taxi-bit.png',
     'athens-anafiotika.png', 'athens-hotel-roof.png', 'athens-lycabettus-sunset.png', 'athens-street-v2.png', 'bangkok-street-v1.png',
@@ -34,6 +38,10 @@ PLACE_OUT = [
     'sydney-street-v1.png', 'zur-alley.png', 'zur-grossmunster.png', 'zur-lake-cafe.png', 'zur-lindenhof.png',
     'zur-market.png', 'zur-pier-tiny.png', 'zurich-street-v1.png',]
 PLACE_IN = [
+    # 2027-01-02 場所ごとの背景(おちゃの絵78枚)
+    'athens-souvenir-bit.png', 'doha-cloth-shop-bit.png', 'lisbon-souvenir-bit.png', 'london-gift-shop-bit.png',
+    'newyork-gift-shop-bit.png', 'rome-souvenir-shop-bit.png', 'sydney-souvenir-bit.png', 'zurich-kiosk-souvenir-bit.png',
+    'newyork-deli-bit.png', 'doha-hotel-morning-bit.png', 'rome-hotel-lobby-bit.png', 'london-hotel-night-bit.png',
     'bkk-wat-pho.png', 'honolulu-hotel-front-bit.png', 'zur-fraumunster.png',   # 2026-12-27 に見直して移した・足した絵
     'athens-flea-market.png', 'athens-hotel-breakfast.png', 'athens-hotel-lobby.png', 'athens-hotel-v4.png',
     'athens-market.png', 'athens-museum-cafe.png', 'athens-museum-desk.png', 'bkk-massage-night.png', 'bkk-massage-school.png', 'bkk-stall.png',
@@ -53,6 +61,21 @@ PLACE_IN = [
     'syd-pie-shop.png', 'syd-post-office.png', 'sydney-hotel-v2.png', 'zur-breakfast.png', 'zur-chocolate.png', 'zur-corridor.png', 'zur-fondue.png',
     'zur-lobby.png', 'zur-shop.png', 'zurich-chocolate-shop-bit.png', 'zurich-hotel-v2.png',]
 PLACE_TR = [
+    # 2027-01-02 場所ごとの背景(おちゃの絵78枚)
+    'athens-airport-exit-bit.png', 'bangkok-checkin-night-bit.png', 'bangkok-vat-customs-bit.png', 'bangkok-left-luggage-bit.png',
+    'bangkok-shuttle-desk-bit.png', 'haneda-boarding-doha-bit.png', 'haneda-boarding-istanbul-bit.png', 'haneda-gate-lounge-bit.png',
+    'honolulu-agri-bit.png', 'honolulu-baggage-bit.png', 'honolulu-checkin-bit.png', 'honolulu-dep-board-bit.png',
+    'newyork-checkin-bit.png', 'newyork-dep-board-bit.png', 'rovaniemi-airport-atm-bit.png', 'rovaniemi-airport-door-bit.png',
+    'rovaniemi-airport-signs-bit.png', 'singapore-checkin-bit.png', 'singapore-customs-bit.png', 'singapore-dep-board-bit.png',
+    'singapore-jewel-checkin-bit.png', 'sydney-biosecurity-bit.png', 'bangkok-immigration-queue-bit.png', 'doha-passport-bit.png',
+    'honolulu-tsa-bit.png', 'newyork-tsa-bit.png', 'singapore-egates-bit.png', 'singapore-gate-security-bit.png',
+    'sydney-immig-desk-bit.png', 'sydney-smartgate-bit.png', 'doha-sim-booth-bit.png', 'honolulu-lei-stand-bit.png',
+    'bangkok-food-stalls-bit.png', 'doha-karak-stall-bit.png', 'singapore-food-street-bit.png', 'bangkok-bus-ticket-bit.png',
+    'bangkok-sat1-train-bit.png', 'doha-metro-entrance-bit.png', 'frankfurt-hbf-board-bit.png', 'frankfurt-hbf-info-bit.png',
+    'lisbon-metro-entrance-bit.png', 'lisbon-metro-gates-bit.png', 'newyork-subway-way-bit.png', 'rome-leonardo-platform-bit.png',
+    'rome-termini-board-bit.png', 'rome-termini-tickets-bit.png', 'singapore-airport-mrt-bit.png', 'singapore-cable-car-bit.png',
+    'singapore-mrt-passage-bit.png', 'sydney-airport-link-bit.png', 'zurich-hb-board-bit.png', 'zurich-hb-info-bit.png',
+    'cabin-above-clouds-bit.png', 'cabin-aisle-boarding-bit.png', 'frankfurt-hbf-bakery-bit.png', 'singapore-jewel-day-bit.png',
     'athens-airport-rail-stairs-bit.png', 'athens-arrival-v2.png', 'athens-departure-v2.png', 'athens-gate-bit.png', 'athens-mastiha-shop-bit.png',
     'athens-metro-ticket-bit.png', 'athens-security-queue-bit.png', 'bangkok-arrival-v1.png', 'bangkok-departure-v1.png', 'bkk-airport-ocean.png',
     'bkk-airport-yaksha.png', 'bkk-bus-counter.png', 'doha-baggage-v1.png', 'doha-cabin-v1.png', 'doha-checkin-v1.png', 'doha-gate-v1.png',
@@ -79,6 +102,10 @@ PLACE_TR = [
 PLACE = dict([(b, 'out') for b in PLACE_OUT] + [(b, 'in') for b in PLACE_IN] + [(b, 'tr') for b in PLACE_TR])
 
 NIGHT = [
+    # 2027-01-02 場所ごとの背景(おちゃの絵78枚)
+    'doha-souq-tea-bit.png', 'doha-souq-bench-bit.png', 'rome-trattoria-night-bit.png', 'bangkok-checkin-night-bit.png',
+    'haneda-boarding-doha-bit.png', 'haneda-boarding-istanbul-bit.png', 'cabin-above-clouds-bit.png', 'london-hotel-night-bit.png',
+    'rome-hotel-lobby-bit.png',
     'doha-souq-alley-v1.png', 'rovaniemi-bus-stop-snow-bit.png', 'rovaniemi-village-square-v1.png', 'singapore-street-v1.png', 'rome-bar.png', 'rovaniemi-hotel-lobby-bit.png', 'rovaniemi-postoffice-v1.png', 'rovaniemi-santa-office-v4.png',   # 2026-12-27 に見直して移した・足した絵
     'athens-hotel-roof.png', 'bkk-massage-night.png', 'bkk-river-night.png', 'fra-night-window.png', 'nyc-night-skyline.png', 'rome-terrace.png',
     'rovaniemi-airport-bus-bit.png', 'sin-jewel-bg-dark.png', 'sin-supertree-night.png', 'syd-bondi-evening.png', 'syd-observatory-hill-night.png',

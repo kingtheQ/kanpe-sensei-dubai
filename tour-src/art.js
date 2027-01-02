@@ -1239,13 +1239,14 @@ Object.keys(ART1225AT).forEach(function(id){var q=ART1225AT[id],c=ART[id],D=c&&c
    ARTFLOOR1228[背景]=[足裏を置いてよい一番奥の y, ふたりの足もとの y(床がせまくて、ふたりを手前へ出す背景だけ)]。立って話す相手(artRS254)と、歩いてくる知らない人・友達(walkin1222.js)の両方がここを読む。
    ART1228AT[絵の設定ID]: k/l=キング・ルル[x,足もと] n=話し相手('*'=全員)[x,足もと](この人は artRS254 で動かさない) c=カウンターの向こうの人{x,clip,top}(clip=台の奥のふち。top は首から上だけにならず肩まで見える高さ) base=歩いて入る場面の足もと s=話し相手の絵の差しかえ
    ARTWK1228[背景]=知らない人・友達が止まる x(決まりどおりだと、机・ほかの人・水面・画面の端に重なる背景だけ)。教室は school208.js の AT1228。 */
-var ARTFLOOR1228={'sin-hawker-laksa.png':[898],
+var ARTFLOOR1228={'honolulu-bus-stop-bit.png':[690],'honolulu-skyline-bit.png':[795],'zurich-tram-cafe-bit.png':[780],   /* 2027-01-02 歩道の帯・店の前の石だたみに立つ背景 */
+ 'sin-hawker-laksa.png':[898],
  'athens-hotel-v4.png':[856,900],'rome-hotel-v2.png':[890,932],'rome-street.png':[864,906],'rome-trevi.png':[894,936],'rome-terrace.png':[868,910],'zur-lindenhof.png':[890,932],'zur-breakfast.png':[850],'zur-fondue.png':[895,938],
  'lon-hotel-breakfast.png':[876,917],'lis-river-bridge.png':[936],'nyc-airport-gate.png':[856],'honolulu-shaveice-bit.png':[868,910],'honolulu-souvenir-bit.png':[868],'honolulu-apt-market-bit.png':[894,930],
  'sydney-security-bit.png':[882],'sin-ropeway-station.png':[902,944],'sin-mist-dome.png':[897],'sin-supertree-night.png':[870],'bkk-massage-night.png':[938],'pty-exchange.png':[938],
  'frankfurt-airport-info-hall-bit.png':[894],'rovaniemi-baggage-bit.png':[893,935],'rovaniemi-ahkio-v2.png':[820],'rovaniemi-giftshop-v2.png':[805],'rovaniemi-security-v2.png':[800],'bangkok-street-v1.png':[858,920]};
 var ARTWK1228={'haneda-exit-immigration-v2.png':1030,'doha-immigration-v1.png':1345,'rome-arrival-exit-bit.png':300,'rome-train-interior-bit.png':300,'sin-hawker-tables.png':1010,'sydney-street-v1.png':795,'honolulu-pearl-bit.png':1405,'rovaniemi-security-v2.png':1000};
-var ARTNOWK1228={'london-arrival-v1.png':1,'sin-hawker-tables.png':1,'rome-terrace.png':1,'zur-breakfast.png':1,'rome-taxi-stand-bit.png':1,'athens-airport-taxi-bit.png':1};   /* ふたりのすぐ横に、3人目が立てる床がない背景(線路・丸テーブル・食卓・もう2人立っているタクシー乗り場)。知らない人・友達は、この絵を借りずに別の場所の絵で出す(enc1220.js の artOk)。シンガポールの雑談の人だけは、店の場面なので机の向こうの ARTWK1228 に立つ */
+var ARTNOWK1228={'honolulu-bus-stop-bit.png':1,'zurich-tram-cafe-bit.png':1,'london-arrival-v1.png':1,'sin-hawker-tables.png':1,'rome-terrace.png':1,'zur-breakfast.png':1,'rome-taxi-stand-bit.png':1,'athens-airport-taxi-bit.png':1};   /* ふたりのすぐ横に、3人目が立てる床がない背景(線路・丸テーブル・食卓・もう2人立っているタクシー乗り場)。知らない人・友達は、この絵を借りずに別の場所の絵で出す(enc1220.js の artOk)。シンガポールの雑談の人だけは、店の場面なので机の向こうの ARTWK1228 に立つ */
 var ART1228AT={
  rahk:{n:{'*':[1405,833]}},rshop:{base:880,n:{'*':[760,818]}},rsec:{base:880,n:{'*':[1000,825]}},rsanta:{base:905,n:{'*':[950,862]}},   /* ロヴァニエミ: 椅子とテーブルのあいだ・棚の上・ベルトの上・いすの座面に立っていた */
  hbsun:{k:[245,905],l:[92,905]},                          /* 手前の机と椅子に重なっていた→左のあいた床 */
@@ -1369,13 +1370,14 @@ function ARTframe(S,A0,dt){
  if(cf.belt){var bt=[artImg(cf.belt.isl),artImg(cf.belt.bags)];for(var bi=0;bi<2;bi++){if(bt[bi].bad){ARTFAIL[id]=1;artShow(0);return false}if(!artOKimg(bt[bi]))ok=false}
   if(cf.trav){var ti=artImg('npc/'+cf.trav.n+'.png');if(!ti.bad&&!artOKimg(ti))ok=false}}   /* 旅行者の絵だけは、読めなくても場面は出す(フォールバックで描く) */
  (cf.mot||[]).forEach(function(q){if(q.k!=='idle')return;var mi=artImg(q.img);if(!mi.bad&&!artOKimg(mi))ok=false});   /* 2026-12-24 止まっている車(idle)は、読めるまで待つ(あとから急に現れない)。ほかの動き(car・sine など)は今までどおり待たない */
+ if(cf.lay)layFiles0102(cf.lay).forEach(function(n){var li=artImg(n);if(!li.bad&&!artOKimg(li))ok=false});   /* 2027-01-02 窓・動くもの: 読めるまで待つ(読めないときは静止画のまま) */
  (cf.strips||[]).forEach(function(q){var si=artImg(artStripSrc(q));if(!si.bad&&!artOKimg(si))ok=false});
  (cf.ovl||[]).forEach(function(q){[q.img,q.mask].forEach(function(n){if(!n)return;var oi=artImg(n);if(!oi.bad&&!artOKimg(oi))ok=false})});   /* タスク250: 別素材(ovl)が読めないときは、その動きだけ描かない(場面は出す)。読み込み待ちのあいだは暗転 */   /* 動きの絵が読めないときは、動きだけ出さない(背景と人は出す) */
  artShow(1);
  if(!ok){artR('#10131f',0,0,AW,AH);return true}
  if(S.artT0==null)S.artT0=t;
  var te=t-S.artT0,B=cf.base,BOB=4;
- ca.globalAlpha=1;ca.drawImage(bg,0,0);artStrips(cf.strips);artOvl(cf,0,te);artMot1223(cf,0,S);
+ ca.globalAlpha=1;ca.drawImage(bg,0,0);artLay0102(cf,S,bg);artStrips(cf.strips);artOvl(cf,0,te);artMot1223(cf,0,S);
  if(cf.belt){artBelt(cf,exi,te,S);return true}
  if(cf.seat){artSeat(cf.seat,im,exi,S);return true}
  if(cf.meal){artMeal(cf.meal);return true}
@@ -1877,7 +1879,7 @@ function artDep(cf,exi,S,te){
  L.sort(function(a,b){return a.by-b.by});if(D.ride){ca.save();ca.translate(0,rdy)}for(i=0;i<L.length;i++)L[i].f();if(D.ride){ca.restore();artOvl(cf,1,te)}
  if(D.cup)artCup(D.cup);
  if(D.pay&&typeof payFg==='function'&&typeof PAYFX!=='undefined'&&PAYFX){var c0=c;c=ca;ca.save();ca.translate(D.pay.ox,D.pay.oy);ca.scale(D.pay.k,D.pay.k);try{payFg(1)}catch(e){}ca.restore();c=c0}   /* 支払いの演出(061): 旧画面の座標を ox,oy + k倍で重ねる(背景を塗りつぶす片づけは art では出さない) */
- artStrips(cf.strips,1);artMot1223(cf,1,S);
+ artLayOver0102(cf,S);artStrips(cf.strips,1);artMot1223(cf,1,S);
  if(SAYN240()&&speaker&&!quiet&&!speaker.ghost&&!said&&D.bubble)artBubble(D.bubble.x,D.bubble.y)}   /* 絵に出ない相手(ghost=電話の声・アナウンス)には「…」を出さない。立つ人・係員・座る人が話し相手のとき、その人の上に出す */
 /* 自由会話のコーヒーカップ(タスク073): 残り時間の見せ方。数字・文字は出さない。FT.cup()=残り(1→0)。自由会話の最中だけ、テーブルの手前(先生とキング・ルルのあいだ)に大きめのカップを置き、コーヒーが少しずつ(4px刻みで12段)減っていく。cx=中心 by=受け皿の底 */
 function artCup(C){
@@ -1955,6 +1957,54 @@ function artMot1223(cf,over,S){var L=cf.mot;if(!L||!S)return;
   if(q.k==='idle'){var ib=Math.round((1-Math.cos(M.p*6.2832/q.per))*q.amp/2);ca.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,Math.round(q.x-q.w/2),q.by-q.h-ib,q.w,q.h);if(q.lu&&SAYL240())artBubble(q.lu[0],q.lu[1]-ib);continue}   /* 2026-12-24 止まった車: per 秒で 0→amp→0 px 上がって戻るだけ(横へは動かない)。会話中は0.1倍・マイク中は止まる(M.p) */
   if(q.k==='car'){if(M.car>=0)ca.drawImage(im,Math.round((-q.w+(AW+q.w)*M.car/q.sec)/2)*2,q.by-q.h);continue}
   var r=motAt1223(q,M.p);if(r.a<=0)continue;ca.save();ca.globalAlpha=r.a;if(q.x1){ca.beginPath();ca.rect(0,0,q.x1,AH);ca.clip()}ca.drawImage(im,r.x,r.y);ca.restore()}}   /* x1=ここから右は描かない(雲がホテルの建物の手前に出ない) */
+/* 2027-01-02 おちゃの背景パックの動き(窓の景色・動くもの・滝の色)。cf.lay=下から重ねる部品(作り方は art/bguniq0102/lay.py)。
+   いちばん下は静止画 *-bit.png なので、素材が1つでも読めないときは静止画のまま。
+   動きは場面の時計 M: p=景色と案内板(会話の前後=1・会話中=slow・マイク中=0。急に止めない) q=乗り物と滝(マイク中だけ止まる)。画面が隠れているあいだは描かない(requestAnimationFrame) */
+var LAY0102={slow:.35,ease:.6};
+function layFiles0102(L){var o=[];(L||[]).forEach(function(q){['i','f','n','fr','bg','d','it'].forEach(function(k){if(typeof q[k]==='string')o.push(q[k]);else if(q[k]&&typeof q[k][0]==='string')o=o.concat(q[k])});if(q.mid)o=o.concat(layFiles0102(q.mid))});return o}
+function layNight0102(){try{return typeof TOD!=='undefined'&&!!TOD.isDay&&!TOD.isDay()}catch(e){return false}}
+function layClip0102(R){ca.save();ca.beginPath();R.forEach(function(r){ca.rect(r[0],r[1],r[2],r[3])});ca.clip()}
+function layPart0102(im,r){ca.drawImage(im,r[0],r[1],r[2],r[3],r[0],r[1],r[2],r[3])}
+/* 景色1枚を、四角 B の中に横へ流す(左右はつながる)。480px より上下に広い窓は、端の1行の色をのばす */
+function layScroll0102(im,o,y,B){var W=im.naturalWidth,H=im.naturalHeight,x=B[0],e=B[0]+B[2],sx=((x+o)%W+W)%W,y0=Math.max(y,B[1]),y1=Math.min(y+H,B[1]+B[3]);
+ while(x<e){var w=Math.min(e-x,W-sx);if(y1>y0)ca.drawImage(im,sx,y0-y,w,y1-y0,x,y0,w,y1-y0);
+  if(y>B[1])ca.drawImage(im,sx,0,w,1,x,B[1],w,y-B[1]);if(y+H<B[1]+B[3])ca.drawImage(im,sx,H-1,w,1,x,y+H,w,B[1]+B[3]-y-H);x+=w;sx=0}}
+function layRun0102(q,i,M,idle){var im=artImg(q.i),R=M.r[i]||(M.r[i]={u:-(q.w||0)});R.u+=M.dq;if(R.u<0)return;
+ if(q.every&&R.u>=q.s){if(R.u>=q.s+q.every&&(idle||q.idle===0))R.u=0;return}
+ var p=Math.min(1,R.u/q.s),k=q.e==='o'?1-(1-p)*(1-p):p,x=Math.round((q.a+(q.b-q.a)*k)/2)*2,y=q.y+(q.bob&&Math.floor(M.q/q.bob[1])%2?q.bob[0]:0);
+ if(q.c)layClip0102([q.c]);if(q.z)ca.drawImage(im,x,y,Math.round(im.naturalWidth*q.z),Math.round(im.naturalHeight*q.z));else ca.drawImage(im,x,y);if(q.c)ca.restore()}
+function layBox0102(R){var a=R[0][0],b=R[0][1],c=a+R[0][2],d=b+R[0][3];R.forEach(function(r){a=Math.min(a,r[0]);b=Math.min(b,r[1]);c=Math.max(c,r[0]+r[2]);d=Math.max(d,r[1]+r[3])});return [a,b,c-a,d-b]}
+function layFall0102(q,M,nt){var w=artImg(q.i),d=artImg(q.d),W=w.naturalWidth,H=w.naturalHeight,cv0=ARTSNOW['fall:'+q.i],st=Math.floor(M.q*12);
+ if(!cv0){cv0=document.createElement('canvas');cv0.width=W;cv0.height=H;ARTSNOW['fall:'+q.i]=cv0;cv0.st=null}
+ if(cv0.st!==st+(nt?'n':'d')){cv0.st=st+(nt?'n':'d');var g=cv0.getContext('2d'),s=Math.round(q.v*st/12/2)*2,h=q.t1-q.t0,o=s%h;g.imageSmoothingEnabled=false;g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(w,0,0);
+  g.globalCompositeOperation='source-atop';g.globalAlpha=.6;if(h-o>0)g.drawImage(w,0,q.t0,W,h-o,0,q.t0+o,W,h-o);if(o)g.drawImage(w,0,q.t1-o,W,o,0,q.t0,W,o);   /* 水のすじを下へ流す(足もとの泡の所は動かさない) */
+  g.globalAlpha=.55;var DH=d.naturalHeight,o2=(s*1.5)%DH;g.drawImage(d,0,0,W,DH,0,o2,W,DH);g.drawImage(d,0,0,W,DH,0,o2-DH,W,DH);
+  var C=nt?q.night:q.day,u=(M.q/q.per)%1*C.length,i=Math.floor(u)%C.length,f=u-Math.floor(u),a=C[i],b=C[(i+1)%C.length];
+  g.globalAlpha=nt?.55:.45;g.fillStyle='rgb('+[0,1,2].map(function(z){return Math.round(a[z]+(b[z]-a[z])*f)}).join(',')+')';g.fillRect(0,0,W,H);g.globalAlpha=1}
+ ca.drawImage(cv0,q.x,q.y)}
+/* over=1: 人より手前を通る乗り物(手前の線路の路面電車)。人に重なったまま止まらないよう、マイク中も走りきる */
+function artLayOver0102(cf,S){var M=S&&S.lay0102,L=cf.lay,i,d;if(!M||!L||M.L!==L)return;for(i=0;i<L.length;i++)if(L[i].over){d=M.dq;M.dq=M.dt;layRun0102(L[i],i,M,M.ph!==null||motIdle1223());M.dq=d}}
+function artLay0102(cf,S,bg){var L=cf.lay,i,q,im;if(!L||!S)return;var F=layFiles0102(L);for(i=0;i<F.length;i++)if(!artOKimg(artImg(F[i])))return;
+ var M=S.lay0102;if(!M||M.L!==L)M=S.lay0102={L:L,p:0,q:0,v:1,dq:0,r:{},last:t,nt:layNight0102(),ph:(typeof G!=='undefined'&&G)?G.phase:null};
+ if(M.ph!==null&&G.phase!==M.ph)M.ph=null;
+ var idle=M.ph!==null||motIdle1223(),mic=M.ph===null&&motMic1223(),dt=Math.max(0,Math.min(.1,t-M.last));M.last=t;
+ M.v+=((mic?0:idle?1:LAY0102.slow)-M.v)*Math.min(1,dt/(LAY0102.ease/3));M.p+=dt*M.v;M.dt=dt;M.dq=mic?0:dt;M.q+=M.dq;
+ for(i=0;i<L.length;i++){q=L[i];if(q.over||q.tod==='n'&&!M.nt)continue;
+  if(q.k==='win'){var B=layBox0102(q.c),fr=artImg(q.fr),far=artImg(q.f),nr=artImg(q.n),of=Math.round(q.vf*M.p/2)*2,on=Math.round(q.vn*M.p/2)*2;
+   layClip0102(q.c);layScroll0102(far,of,q.y,B);layScroll0102(nr,on,q.y,B);(q.mid||[]).forEach(function(m,j){layRun0102(m,i+'m'+j,M,idle)});layPart0102(fr,B);ca.restore();
+   (q.top||[]).forEach(function(r){layClip0102([r]);layScroll0102(far,of,q.y,r);layScroll0102(nr,on,q.y,r);ca.restore()});(q.keep||[]).forEach(function(r){layPart0102(bg,r)});continue}
+  if(q.k==='img'){im=artImg(q.i);if(q.r)layPart0102(im,q.r);else ca.drawImage(im,0,0);continue}
+  if(q.k==='put'){im=artImg(q.i);if(q.r)ca.drawImage(im,q.r[0],q.r[1],q.r[2],q.r[3],q.x,q.y,q.r[2],q.r[3]);else ca.drawImage(im,q.x,q.y);continue}
+  if(q.k==='run'){layRun0102(q,i,M,idle);continue}
+  if(q.k==='rows'){im=artImg(q.i);var y=q.y-Math.round((q.v*M.p)%q.per);layClip0102([q.c]);ca.drawImage(im,q.x,y);ca.drawImage(im,q.x,y+q.per*2);ca.restore();continue}
+  if(q.k==='alt'){var a=Math.floor(M.p/q.s)%2;if(M.p%q.s>.08||M.p<q.s)ca.drawImage(artImg(q.i[a]),q.x[a],q.y);continue}
+  if(q.k==='belt'){var W=0,n=q.it.length,per;q.it.forEach(function(z){W=Math.max(W,artImg(z).naturalWidth)});per=Math.max(q.b-q.a,(q.x[1]-q.x[0])*n);
+   for(var j=0;j<n;j++){im=artImg(q.it[j]);var x=q.a+(((q.x[j]-q.a+Math.round(q.v*M.p/2)*2)%per)+per)%per,l=Math.min(x-q.a,q.b-im.naturalWidth-x),al=Math.min(1,l/q.fade);if(al<=0)continue;
+    ca.globalAlpha=al;ca.drawImage(im,x,q.y[j]+(q.bob&&Math.floor(M.p/.14)%2?q.bob:0));ca.globalAlpha=1}continue}
+  if(q.k==='slide'){var u=(M.p/q.t)%1,op=u<.23?0:u<.54?(u-.23)/.31:u<.85?1-(u-.54)/.31:0;q.c.forEach(function(c){var dx=Math.round(c[1]*.89*op/2)*2,hh=q.h||278;layClip0102([[c[0],q.y,c[1],hh]]);
+    if(q.bit)ca.drawImage(bg,c[0],q.y,c[1],hh,c[0]+c[2]*dx,q.y,c[1],hh);else ca.drawImage(artImg(q.i),c[0]+c[2]*dx,q.y);ca.restore()});continue}
+  if(q.k==='taxi'){var T=M.r[i]||(M.r[i]={u:-q.w});T.u+=M.dq;if(T.u<0)continue;layPart0102(artImg(q.bg),q.r);var v=T.u;if(v<2.99){var tx,ty;if(v<.88){tx=521+(v/.88)*77;ty=457+(v/.88)*53}else{tx=598+800*Math.pow((v-.88)/2,1.75);ty=510}ca.drawImage(artImg(q.i),Math.round(tx),Math.round(ty))}continue}
+  if(q.k==='fall')layFall0102(q,M,M.nt)}}
 /* 2026-12-23 9都市ぶんの足し(どれも進み具合 M.p で動く=会話中は0.1倍・マイク中は止まる。急に止めない):
    belt  ベルトの上の荷物1つ(左→右。x0〜x1 の外は描かない。端まで行ったら左から出直す。ph=はじめの位置)
    park  車・バス・トナカイ: 少し手前(off px 右)から sec 秒で決まった場所まで来て止まる。bob=歩くときの上下

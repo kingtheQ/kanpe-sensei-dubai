@@ -79,7 +79,7 @@ ppl = [(x[0], x[2], x[3], q) for x in W if not x[11] for q in x[12].split() if a
 ok(sum(1 for x in W if x[12]) >= 8 and not ppl, 'C5 知らない人・友達が、背景にいるほかの人の前に重なって立たない(100px 以上はなれる)', sorted(set(ppl))[:6])
 
 # ---- D 台の向こうの店員
-aj = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read(); C = set(re.findall(r"(\w+):\{c:\{", aj[aj.index('var ART1228AT={'):])); bad, n = [], 0
+aj = open(os.path.join(ROOT, 'tour-src', 'art.js'), encoding='utf-8').read(); C = set(re.findall(r"(\w+):\{c:\{", aj[aj.index('var ART1228AT={'):])); C |= {g['id'] for g in SC.values() if g.get('clerk') and str(g.get('id')).startswith('u')}; bad, n = [], 0      # 2027-01-02 場所ごとの背景の窓口(bguniq0102)も全部見る
 for k, g in SC.items():
     if g.get('id') not in C: continue
     b = [x for x in (box(g, p) for p in g['pt']) if x]; K = last(g, 'king')
@@ -96,5 +96,5 @@ old = set(open(os.path.join(HERE, 'audit1228', 'common1228.txt'), encoding='utf-
 no = sorted(pg + ':' + v for pg, o in O.items() for v in o['nobg'] if v not in old and not re.search(r'^[a-z]{3}_les242$', v))   # les242: カフェの場面の中で文だけ差しかえる(単独では開かない)
 ok(not no, 'F1 どの場面にも背景と人の絵の結びがある', no[:8])
 heads = [k for k, g in SC.items() if 'hexit-officer' in str(g.get('pt'))]
-ok(len([k for k, g in SC.items() if g.get('id') in ('athck', 'athimm1', 'rombag', 'romdtick')]) >= 4 and not heads, 'F2 首から下のない係官の絵(hexit-officer)を、窓口の人に使わない', heads)
+ok(len([k for k, g in SC.items() if g.get('id') in ('athck', 'athimm1', 'rombag', 'uromtick')]) >= 4 and not heads, 'F2 首から下のない係官の絵(hexit-officer)を、窓口の人に使わない', heads)
 print('NG ' + str(len(fails)) + '件' if fails else 'ALL OK'); sys.exit(1 if fails else 0)

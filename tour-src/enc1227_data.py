@@ -11,7 +11,8 @@
   札: F食べ物 R果物 Mメニューの板 L列のさく S座る所 P写真をとりたくなる物 Vいい眺め G文字の看板 Nその国のことばの看板 C雲 T木 W水辺 Hみやげ物 X窓口や机 K芝生 Uバス Aここで待つ所 Z夕日 Q古い町並み E赤い扉 cはがき B鳥"""
 
 SCENES = {
-    'cabin': """haneda-cabin-qatar-pax-v1:S haneda-cabin-turkish-pax-v1:S doha-cabin-v1:S""",
+    'cabin': """haneda-cabin-qatar-pax-v1:S haneda-cabin-turkish-pax-v1:S doha-cabin-v1:S
+        cabin-above-clouds-bit:S cabin-aisle-boarding-bit:S""",
     'hall': """haneda-checkin-qatar-v1:LXG haneda-turkish-checkin-v1:LXG nairobi-checkin-v1:LXG nairobi-gate-v1:SGX athens-departure-v2:LXGN
         athens-gate-bit:SLXG bangkok-departure-v1:XGP bkk-airport-ocean:P bkk-airport-yaksha:PG doha-baggage-v1:G doha-checkin-v1:LXG doha-gate-v1:SG
         doha-lampbear-v1:PLG frankfurt-airport-info-hall-bit:XGN honolulu-arrival-v1:GXT honolulu-departure-v1:XG lis-airport-info:XG
@@ -19,21 +20,26 @@ SCENES = {
         newyork-baggage-bit:SG newyork-customs-bit:SGLX newyork-departure-v1:LXG nyc-airport-gate:SG nyc-airport-info:XG rome-arrival-exit-bit:GXN
         rome-arrival-v2:GN rovaniemi-airport-counter-bit:X rovaniemi-arrival-info-bit:XSL rovaniemi-arrivals-v1:SGN rovaniemi-baggage-bit
         rovaniemi-gate-v2:SLXGN sin-airport-counter:XG singapore-departure-v1:GX syd-trs-counter:LGX sydney-departure-v1:LXG sydney-gate-bit:SXLG
-        zurich-airport-corridor-bit:SGTH""",
+        zurich-airport-corridor-bit:SGTH
+        athens-airport-exit-bit:XGH bangkok-checkin-night-bit:XG bangkok-vat-customs-bit:XG bangkok-left-luggage-bit:XG bangkok-shuttle-desk-bit:XGCU haneda-boarding-doha-bit:SGX haneda-boarding-istanbul-bit:SGX haneda-gate-lounge-bit:SC honolulu-agri-bit:XGT honolulu-baggage-bit:GTCW honolulu-checkin-bit:XGTC honolulu-dep-board-bit:SGT newyork-checkin-bit:XGC newyork-dep-board-bit:SGC rovaniemi-airport-atm-bit:GCT rovaniemi-airport-door-bit:SCT rovaniemi-airport-signs-bit:SGCT singapore-checkin-bit:XGC singapore-customs-bit:XGT singapore-dep-board-bit:SGT singapore-jewel-checkin-bit:XGT sydney-biosecurity-bit:XG""",
     'booth': """haneda-exit-immigration-v2:LG haneda-security-v2:LG nairobi-immigration:LG nairobi-security-v1:LG athens-arrival-v2:LGN
         athens-security-queue-bit:LG bangkok-arrival-v1:LGN doha-immigration-v1:LG lisbon-arrival-v1:GLN lisbon-exit-immigration-bit:GS
         london-security-bit:LG newyork-arrival-v1:LG rovaniemi-immigration-bit:LXG rovaniemi-security-v2:XGN singapore-arrival-v1:LG
-        sydney-arrival-v1:LG sydney-security-bit:LG""",
+        sydney-arrival-v1:LG sydney-security-bit:LG
+        bangkok-immigration-queue-bit:LGC doha-passport-bit:G honolulu-tsa-bit:LGT newyork-tsa-bit:LGC singapore-egates-bit:G singapore-gate-security-bit:LSGT sydney-immig-desk-bit:G sydney-smartgate-bit:G""",
     'cafe': """nairobi-cafe-art-v1:FMSXG nairobi-cafe-java-v1:FMSXG athens-freddo-cafe:SX athens-museum-cafe:FSXVP pty-riverside-cafe:SFTWV
-        frankfurt-romer-cafe-bit:FSMPCQ rome-bar-outdoor-bit:ST rome-bar:FXS syd-coffee-shop:FMX zur-lake-cafe:SWVPC""",
+        frankfurt-romer-cafe-bit:FSMPCQ rome-bar-outdoor-bit:ST rome-bar:FXS syd-coffee-shop:FMX zur-lake-cafe:SWVPC
+        doha-souq-tea-bit:SXP rome-trattoria-night-bit:STP zurich-tram-cafe-bit:STG""",
     'airshop': """nairobi-dutyfree-v1:HXG nairobi-sim-v1:XGLH athens-mastiha-shop-bit:HXGN doha-sim-v1:XGHN honolulu-apt-market-bit:HXG lis-airport-taxfree:HXG
-        lisbon-craft-shop-bit:HXG sydney-dutyfree-bit:HXSG""",
+        lisbon-craft-shop-bit:HXG sydney-dutyfree-bit:HXSG
+        doha-sim-booth-bit:XGH honolulu-lei-stand-bit:HXPTC""",
     'lounge': """nairobi-lounge-v2:SFX doha-lounge-v1:GX syd-arrival-lounge:SXG""",
     'market': """nairobi-market-v1:HCT athens-flea-market:H doha-souq-square-v1:HP lon-leadenhall:HGPN syd-rocks-market:HCPF""",
     'nature': """nairobi-safari-v1:CTVP rovaniemi-reindeer-path-bit:CV syd-coastwalk-cliff:VPWC""",
     'stop': """nairobi-taxi-v1:GC athens-airport-taxi-bit:GA bkk-bus-change:UT doha-taxi-v1:GC fra-tram-stop:STCA honolulu-rental-bit:GCTX
         honolulu-rental-pickup-bit:GCTX lis-ferry:GWVT lis-tram-stop:SGCTPN rome-taxi-stand-bit:GA rovaniemi-airport-bus-bit:GAN
-        rovaniemi-bus-stop-snow-bit:SUA syd-circular-quay-wharf:GWVPC zur-pier-tiny:WVPC""",
+        rovaniemi-bus-stop-snow-bit:SUA syd-circular-quay-wharf:GWVPC zur-pier-tiny:WVPC
+        bangkok-river-pier-bit:GWCT honolulu-bus-stop-bit:SUGCTA honolulu-skyline-bit:GCT newyork-taxi-stand-bit:GA""",
     'sight': """athens-acropolis-entrance:PTX athens-acropolis-hill-bit:PCTV athens-acropolis-view:PVT bkk-ganesha:PC bkk-marble-temple:PC bkk-palace-gate:PT
         bkk-wat-arun-base:PC pty-sanctuary:P honolulu-diamondhead-bit:GPCVTN honolulu-duke-bit:PCTW honolulu-pearl-bit:PCTGW lis-belem-tower:PCWTG
         lis-castle:PCTGSN lon-tower:PCG nyc-liberty-island:PKCWVT nyc-library-lions:PCT rome-forum-sunset:ZPVC rome-keyhole:P rome-mouth:P
@@ -41,19 +47,23 @@ SCENES = {
     'station': """athens-airport-rail-stairs-bit:SGA athens-metro-ticket-bit:G bkk-bus-counter:XSG doha-metro-v1:G doha-train-v1:SGA frankfurt-arrival-v1:GFHN
         frankfurt-departure-v1:GA frankfurt-reisezentrum-bit:XLGN lis-metro:SG lon-tube:SGA london-arrival-v1:GS london-left-luggage-bit:XGS
         london-station-info-bit:XGS newyork-airtrain-bit:SG nyc-whisper:SP rome-airport-station-bit:XGLN rome-departure-v2:GXN rome-metro
-        sin-ropeway-station:G sydney-airport-station-bit:SG zurich-arrival-v1:GN zurich-departure-v1:GA zurich-locker-info-bit:SG""",
+        sin-ropeway-station:G sydney-airport-station-bit:SG zurich-arrival-v1:GN zurich-departure-v1:GA zurich-locker-info-bit:SG
+        bangkok-bus-ticket-bit:XGU bangkok-sat1-train-bit:SGA doha-metro-entrance-bit:G frankfurt-hbf-board-bit:GNA frankfurt-hbf-info-bit:XGN lisbon-metro-entrance-bit:GCT lisbon-metro-gates-bit:X newyork-subway-way-bit:G rome-leonardo-platform-bit:GNA rome-termini-board-bit:SGN rome-termini-tickets-bit:XGN singapore-airport-mrt-bit:XA singapore-cable-car-bit:GWVTP singapore-mrt-passage-bit:G sydney-airport-link-bit:SGA zurich-hb-board-bit:GA zurich-hb-info-bit:XG""",
     'street': """athens-anafiotika:PTQ athens-street-v2:MSHGCTPQN bangkok-street-v1:FGCPN bkk-car-traffic:CT pty-beach-sunset:ZTVP doha-souq-alley-v1:H
         fra-goethe-full:PCT frankfurt-street-v1:CPHGQN lis-hill:PCGNQ lisbon-street-v1:CPSQ london-tube-entrance-bit:UCGE newyork-street-v1:CGPH
-        nyc-boxoffice:XG nyc-theatre:EPG rome-street:FSXPCTQ sin-katong:PCT zur-alley:PCQ zurich-street-v1:TGS""",
+        nyc-boxoffice:XG nyc-theatre:EPG rome-street:FSXPCTQ sin-katong:PCT zur-alley:PCQ zurich-street-v1:TGS
+        athens-plaka-walk-bit:PCTQ doha-souq-bench-bit:SQ""",
     'eat': """athens-hotel-breakfast:FSWV doha-hotel-breakfast-v1:SGX doha-restaurant-v1 fra-breakfast:FSXV fra-tavern:S lis-fado-house:SPGN
         lis-hotel-breakfast:FSV lon-afternoon-tea:FSV lon-hotel-breakfast:FSVG nyc-hotel-breakfast:FSVX rome-breakfast:FSV sin-hawker-tables:SFGXN
         syd-hotel-breakfast:FSV zur-breakfast:FSV zur-fondue:FS""",
     'lobby': """athens-hotel-lobby:XS pty-hotel-lobby:XG doha-hotel-lobby-v1:SG hotel-front:XG fra-lobby:XS honolulu-hotel-front-bit:XV lis-hotel-lobby:X
         lon-hotel-lobby:XSG nyc-hotel-front:XG nyc-hotel-lobby:XSG rome-hotel-front-bit:X rovaniemi-hotel-lobby-bit:XS sin-scarlet-atrium:XS
-        syd-hotel-lobby:XS zur-lobby:XS""",
+        syd-hotel-lobby:XS zur-lobby:XS
+        doha-hotel-morning-bit:XST rome-hotel-lobby-bit:XST""",
     'terrace': """athens-hotel-roof:SVP bkk-chom-arun:SWVPZC honolulu-sunset-terrace-bit:SZTWVP rome-terrace:SVP""",
     'private': """honolulu-hotel-v3 athens-hotel-v4 pty-hotel-room fra-night-window frankfurt-hotel-v2 lisbon-hotel-v2 lon-taxi london-hotel-v1 newyork-hotel-v1 nyc-taxi
-        rome-hotel-v2 sin-gondola-interior singapore-ktv-v1 sydney-hotel-v2 zurich-hotel-v2""",
+        rome-hotel-v2 sin-gondola-interior singapore-ktv-v1 sydney-hotel-v2 zurich-hotel-v2
+        london-hotel-night-bit""",
     'view': """athens-lycabettus-sunset:VPTZ bkk-river-night:VPW fra-observation-deck:VPCWT honolulu-hanauma-bit:VPCW lis-river-bridge:VPCWGTN
         lis-view:VPCWGTN lon-big-ben:VPCWT lon-tower-bridge:VPCW nyc-brooklyn-bridge:VPCW nyc-night-skyline:VPSW sin-merlion-day:PVCWT
         singapore-street-v1:PVWZ syd-opera-night:PVW zur-lindenhof:SVPTCWQ""",
@@ -63,23 +73,27 @@ SCENES = {
     'spa': """bkk-massage-night bkk-massage-school:PTC""",
     'foodstall': """bkk-stall:FX honolulu-malasada-bit:FXGN""",
     'shop': """pty-exchange:XG honolulu-souvenir-bit:HXG lis-tinned-fish:HX rovaniemi-giftshop-v2:HGN syd-hat-shop:H zur-chocolate:FHP zur-shop:HX
-        zurich-chocolate-shop-bit:FHXG""",
+        zurich-chocolate-shop-bit:FHXG
+        athens-souvenir-bit:HX doha-cloth-shop-bit:H lisbon-souvenir-bit:HX london-gift-shop-bit:HX newyork-gift-shop-bit:HX rome-souvenir-shop-bit:HX sydney-souvenir-bit:HXW zurich-kiosk-souvenir-bit:HX""",
     'pool': """pty-hotel-pool:STWP""",
     'beach': """pty-kolan-beach:WVP honolulu-beach-breakfast-bit:FWVPCT honolulu-beach-relax-bit:SWVCTP honolulu-beach-shower-bit:WCTV
         honolulu-beach-snorkel-bit:WCTV sin-sentosa-beach:WCTV syd-bondi-evening:ZVPWKB syd-bondi-flags:WVPC""",
     'park': """pty-tiger-park:PT honolulu-banyan-bit:TPW lon-park:KTSCVP nyc-central-park:KTCVPW sin-supertree-day:PCTVK sin-supertree-night:PTK
         syd-observatory-hill-night:KTP""",
     'promenade': """doha-corniche-v1:STWVP sydney-street-v1:VPWCG""",
-    'airgarden': """doha-orchard-v1:TP sin-butterfly-garden:TWP sin-jewel-bg-dark:PWT""",
+    'airgarden': """doha-orchard-v1:TP sin-butterfly-garden:TWP sin-jewel-bg-dark:PWT
+        singapore-jewel-day-bit:PWT""",
     'bridge': """fra-iron-bridge:VPCWT syd-harbour-bridge-walkway:VPWC""",
     'square': """fra-romer:FPCTXQ london-street-v1:CGPH rovaniemi-village-square-v1:PT zur-grossmunster:PCTQ""",
     'ride': """fra-tram:SV lis-tram-inside:SVGN lon-bus:SV rome-train-interior-bit:SV sin-mrt-interior:SG zurich-train-interior-bit:SV
         zurich-tram-interior-bit:S""",
     'airfood': """honolulu-apt-plate-bit:FMXG lisbon-pastry-shop-bit:FXSGMN rome-airport-bakery-bit:FMXG rome-airport-coffee-bit:FXGN
-        sydney-coffee-stand-bit:FMXSG""",
+        sydney-coffee-stand-bit:FMXSG
+        bangkok-food-stalls-bit:FSXG doha-karak-stall-bit:FXMG singapore-food-street-bit:FSX""",
     'hotelfront': """honolulu-hotel-parking-bit:PCT""",
     'eatshop': """honolulu-poke-bit:FXGN honolulu-shaveice-bit:FMXG lis-belem-nata:FMXGN lis-nata:FXGN lis-sardines:FXGN lon-fish-chips:FMXG lon-kebab:FMXG
-        nyc-bagel:FMX sin-hawker-kopi:MXGN sin-hawker-laksa:MXGN syd-pie-shop:FG""",
+        nyc-bagel:FMX sin-hawker-kopi:MXGN sin-hawker-laksa:MXGN syd-pie-shop:FG
+        frankfurt-hbf-bakery-bit:FXM newyork-deli-bit:FXM rome-gelateria-front-bit:FXMG""",
     'bar': """lon-pub:SXGM rovaniemi-ahkio-v2:SXMGN""",
     'deck': """nyc-ferry:SWVPC syd-manly-ferry-deck:SWVPCG""",
     'church': """nyc-gospel:SP zur-fraumunster:SP""",
@@ -96,7 +110,7 @@ for _z, _s in SCENES.items():
         ZONE[_n + '.png'] = (_z, _t)
 PRIVATE = 'private'
 # 背景の名前の頭 -> 都市(旅の外で、都市のページだけで遊ぶとき用)
-BGCITY = dict(haneda='HND', nairobi='NBO', athens='ATH', bangkok='BKK', bkk='BKK', pty='BKK', doha='DOH', hotel='DOH', fra='FRA', frankfurt='FRA', honolulu='HNL', lis='LIS', lisbon='LIS',
+BGCITY = dict(cabin='HND', haneda='HND', nairobi='NBO', athens='ATH', bangkok='BKK', bkk='BKK', pty='BKK', doha='DOH', hotel='DOH', fra='FRA', frankfurt='FRA', honolulu='HNL', lis='LIS', lisbon='LIS',
               lon='LON', london='LON', newyork='JFK', nyc='JFK', rome='FCO', rovaniemi='RVN', sin='SIN', singapore='SIN', syd='SYD', sydney='SYD', zur='ZRH', zurich='ZRH')
 # 場所の種類の日本語(報告の表に使う)
 ZJA = dict(cabin='機内', hall='空港のホール', booth='審査・保安の窓口', cafe='カフェ', airshop='空港の店', lounge='ラウンジ', market='雑貨の市場', nature='自然', stop='乗り場', sight='名所', station='駅',

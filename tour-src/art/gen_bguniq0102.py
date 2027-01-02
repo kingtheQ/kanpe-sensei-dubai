@@ -23,23 +23,35 @@ def U(key, bg, vids, kx, npc, strips=None, **k):
     """立ち位置を新しく決めたスロット"""
     g.S(key, bg, vids, kx, npc, **k); j = g.OUT.pop()
     SLOTS.append(dict(key=key, bg=bg + '-bit.png', vids=vids.split(), js=j, late=False, strips=strips or [], kx=kx, npc=npc, k=k))
-def V(key, bg, vids, like):
-    """今の絵と同じ立ち位置のまま、背景だけ替えるスロット(like=今の ART のキー)"""
-    SLOTS.append(dict(key=key, bg=bg + '-bit.png', vids=vids.split(), js=None, late=True, strips=[], like=like))
+def V(key, bg, vids, like, **ov):
+    """今の絵と同じ立ち位置のまま、背景だけ替えるスロット(like=今の ART のキー)。ov=立ち位置などの上書き"""
+    SLOTS.append(dict(key=key, bg=bg + '-bit.png', vids=vids.split(), js=None, late=True, strips=[], like=like, ov=ov))
 _sl = _load('bguniq0102_slots', os.path.join(D, 'slots.py')); DOC = _sl.DOC
+_ly = _load('bguniq0102_lay', os.path.join(D, 'lay.py')); LAY = _ly.LAY      # 窓・動くもの・滝の重ね順
 for _f in _sl.CITIES:
     _n = len(SLOTS); _f(U, V)
     for _q in SLOTS[_n:]: _q['city'] = _f.__name__
 def on(q, assets=None): return os.path.exists(os.path.join(assets or ASSETS, q['bg']))
 def active(assets=None): return dict((v, q['key']) for q in SLOTS if on(q, assets) for v in q['vids'])
+def lay(q, assets=None):
+    """このスロットの重ね順。素材が1つでも無ければ空(静止画のまま)"""
+    L = LAY.get(q['key'], []); a = assets or ASSETS
+    return L if L and all(os.path.exists(os.path.join(a, f)) for f in _ly.files(L)) else []
 def _js(q, assets):
+    L = lay(q, assets)
+    if L: return q['js'].replace(",mode:'wide'", ",mode:'wide',lay:" + g.js(L), 1)
     st = [s for s in q['strips'] if os.path.exists(os.path.join(assets, s['img']))]      # 点滅する板などの重ねは、その素材もある時だけ
     return q['js'].replace(",mode:'wide'", ",mode:'wide',strips:" + g.js(st), 1) if st else q['js']
+def _ov(q, a):
+    L = lay(q, a); o = ['lay:' + g.js(L)] if L else []
+    st = (q.get('ov') or {}).get('staff'); h = 'ART.%s.hall' % q['like']
+    if st: o.append('hall:Object.assign({},%s,{bubble:{x:%d,y:%d},staff:Object.assign({},%s.staff,%s)})' % (h, st['x'] - 20, st['by'] - 340, h, g.js(st)))      # 係員だけを、この絵の床へ動かす
+    return ','.join(o)
 def fill(t, assets=None):
     """art.js の印2つを、絵があるスロットの結びに置きかえる(1枚も無ければ印の行ごと消える)"""
     a = assets or ASSETS; Q = [q for q in SLOTS if on(q, a)]; A = ''.join(_js(q, a) + '\n' for q in Q if not q['late']); B = ''
     if Q:
-        B = ''.join("if(ART.%s)ART.%s=Object.assign({},ART.%s,{bg:'%s',strips:[]});\n" % (q['like'], q['key'], q['like'], q['bg']) for q in Q if q['late'])
+        B = ''.join("if(ART.%s)ART.%s=Object.assign({},ART.%s,{bg:'%s',strips:[]%s});\n" % (q['like'], q['key'], q['like'], q['bg'], ',' + _ov(q, a) if _ov(q, a) else '') for q in Q if q['late'])
         B += 'var BGUNIQ0102=' + g.js(dict((v, q['key']) for q in Q for v in q['vids'] if '_x_apt_' not in v)) + ';   /* 空港の寄り道の場面は build.py の apt_patch に渡す */\n'
         B += "if(typeof artIdFor==='function')(function(){var o=artIdFor;artIdFor=function(S){var v=String(S&&S.vid||'');return Object.prototype.hasOwnProperty.call(BGUNIQ0102,v)&&ART[BGUNIQ0102[v]]?BGUNIQ0102[v]:o(S)}})();\n"
     for m, s in (('A', A), ('B', B)):
