@@ -13583,7 +13583,7 @@ var VCOMP=(function(){
   '#vcIcon img{display:block;width:100%;height:100%;image-rendering:pixelated}#vcIcon.new{animation:vcPop .5s ease-out 1,vcHot 1.1s ease-in-out .5s infinite}'+
   '@keyframes vcPop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}@keyframes vcHot{50%{box-shadow:0 0 0 5px rgba(255,213,74,.55),0 0 16px #ffd54a}}'+
   '.cue .w.vbc{background:linear-gradient(transparent 62%,#ffd54a 62%) no-repeat var(--p,0%) 0/var(--z,100%) 100%}'+
-  '.vcway{flex:none;font-weight:800;font-size:14px;line-height:1.3;color:#5a3d00;background:#ffe9a8;border-radius:6px;padding:3px 8px}.cue.vcw{padding-top:38px}.cue .vcway{position:absolute;left:8px;right:8px;top:6px;box-sizing:border-box}.cue.vcw .lab{display:none}.vcway.free{color:#08315e;background:#bfe0ff}.vcway.pick{margin-bottom:-2px}'+
+  '.vcway{flex:none;font-weight:800;font-size:14px;line-height:1.3;color:#5a3d00;background:#ffe9a8;border-radius:6px;padding:3px 8px}#panel>.cue.vcw{padding-top:var(--vt,46px)}.cue .vcway{position:absolute;left:8px;right:8px;top:6px;box-sizing:border-box}.cue.vcw .lab{display:none}.vcway.free{color:#08315e;background:#bfe0ff}.vcway.pick{margin-bottom:-2px}'+
   '#vcToast{position:absolute;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:3;box-sizing:border-box;min-height:44px;padding:4px 10px;border:2px solid #ffd54a;border-radius:10px;background:rgba(5,7,15,.9);color:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}#vcToast small{display:block;font-size:12px;color:#ffd54a}'+
   '.vcinv .opt button:disabled{opacity:.45}'+
   '.vcsee{background:#05070f;border:3px solid #f4f1e8;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-weight:800;font-size:20px;line-height:1.5;color:#fff}.vcsee small{display:block;font-size:12px;line-height:1.3;color:#b9c0d4;font-weight:700}'+
@@ -13613,6 +13613,12 @@ var VCOMP=(function(){
    var z=(h[1]-h[0])/n;w.style.setProperty('--z',z*100+'%');w.style.setProperty('--p',z<1?(h[0]-a)/n/(1-z)*100+'%':'0%')})}
  /* いまは カンペを読む番か、自由に答える番か(キング 2027-01-02「どちらなのか分かるようにしてほしい」)。コンパスがオンの間だけ、1行で出す */
  function way(k){return el('div','vcway'+(k==='free'?' free':k==='pick'?' pick':''),X.way[k])}
+ /* 紙の大きさ合わせ(fitCue)の前後に足す2つ。
+    1) 番の1行の下に、文字との間を1行ぶん空ける(1行の高さを測って決める)
+    2) 長い語(Sightseeing. など)が、字の幅の広いスマホで紙の右から出る時だけ、その語を紙の幅まで縮める(コンパスがオフでも同じ。枝 light0102 の直しと同じ考え) */
+ function room(c){var o=c.querySelector('.vcway');if(o)c.style.setProperty('--vt',o.offsetTop+o.offsetHeight+16+'px')}
+ function slim(c){if(!c.isConnected||c.classList.contains('blind'))return;var cs=getComputedStyle(c),m=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  [].forEach.call(c.querySelectorAll('.w'),function(w){for(var i=0;i<4;i++){var b=w.getBoundingClientRect().width,z=parseFloat(getComputedStyle(w).fontSize);if(b<=m+.5||z<=16)return;w.style.fontSize=Math.max(16,Math.floor(z*m/b*10)/10-.1)+'px'}})}
  var PB=0;
  function deco(){if(PB||!OB)return;PB=1;try{
   var ok=on()&&G.view==='scene'&&G.scene&&!G.camp,T=ok&&G.scene.turns?G.scene.turns[G.ti]:null,c=panel.querySelector('.cue'),f=panel.querySelector('.ftbox'),b=panel.querySelector('.dqbox,.jcards'),o=panel.querySelector('.vcway');
@@ -13686,7 +13692,8 @@ var VCOMP=(function(){
  self.init=function(){if(self.ready)return;self.ready=1;css();
   var t0=typeText;typeText=function(x,cb){SRC=String(x==null?'':x);return t0(x,cb)};
   OB=new MutationObserver(paint);OB.observe(msgText,{childList:true});OB2=new MutationObserver(deco);OB2.observe(panel,{childList:true});
-  var h0=npcHide,b0=cueBlind,a0=advance;
+  var h0=npcHide,b0=cueBlind,a0=advance,u0=fitCue;
+  fitCue=function(c){if(c&&c.isConnected)room(c);var r=u0.apply(this,arguments);if(c&&c.isConnected)slim(c);return r};
   npcHide=function(){return G.scene&&G.scene.vct?false:h0()};
   cueBlind=function(T){return G.scene&&G.scene.vct?false:b0(T)};   /* ためす時だけは、耳だけのモードでも文字を出す(光るのを見てもらうため) */
   advance=function(){if(G.scene&&G.scene.vct&&!G.camp){after();return}return a0.apply(this,arguments)};
