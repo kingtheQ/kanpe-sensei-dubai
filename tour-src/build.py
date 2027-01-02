@@ -1965,6 +1965,9 @@ def onemap_patch(o, page, modes_of):
     js = _rd('onemap.js').replace('/*OMCFG*/null', json.dumps(cfg, ensure_ascii=False, separators=(',', ':'))).replace("/*OMCSS*/''", json.dumps(_rd('onemap.css'), ensure_ascii=False))
     js += "\nif(OM198){try{refreshCityBtn();if(G.view==='map'){buildMap();refreshMap();placeWalkers(G.at,true)}}catch(e){}}"
     js += "\n" + hotel1225_js(page, modes_of)   # 2026-12-25: ホテルの中を選ぶ画面(同じホテルの中の場所を、地図では1つにまとめる)
+    import light0102_data   # 2027-01-02(試作): 困った場面で、軽い日本語を1つだけ見せて英語で言う
+    _lt = light0102_data.js([r['vid'] for r in light0102_data.ROWS if ('"%s": {"who"' % r['vid']) in o])
+    if _lt: js += "\n" + _rd('light0102.js').replace('/*LT0102*/{}', json.dumps(_lt, ensure_ascii=False, separators=(',', ':')))
     js += "\n" + _rd('onestop1228.js').replace("/*ONECITY*/''", "'" + ('' if page == 'tour' else page) + "'")   # 2026-12-28(キング実機): 1か所は1回で終わる
     if page != 'tour': o = rep(o, "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}", "if(S.from==='hub'&&!S.pl.hubMap){enterHub(S.pl);return}if(ONE1228.depEnd(S))return;")
     js += "\n" + pocketmap_js()   # ルルのポケットの世界マップ(キング 2026-12-20)。ナイロビと14都市。ポケット🎒の中、設定には入れない

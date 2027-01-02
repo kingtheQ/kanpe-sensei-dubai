@@ -13,6 +13,14 @@
   "test_ahead215.py": {
    "sec": 0.5
   },
+  "test_aioff1225.py": {
+   "sec": 536.1,
+   "timeout": 1800
+  },
+  "test_aireport1225.py": {
+   "sec": 180.0,
+   "timeout": 1200
+  },
   "test_airport_events1217.py": {
    "sec": 0.4
   },
@@ -52,14 +60,14 @@
   "test_athens_room_v4.py": {
    "sec": 11.1
   },
-  "test_aurora179.py": {
-   "sec": 70.7
-  },
   "test_audit10_1226.py": {
    "sec": 1.0
   },
   "test_audit10_shots.py": {
    "sec": 100.0
+  },
+  "test_aurora179.py": {
+   "sec": 70.7
   },
   "test_azgain153.py": {
    "sec": 18.7
@@ -398,6 +406,10 @@
   "test_lettervol1222.py": {
    "sec": 65.1
   },
+  "test_light0102.py": {
+   "sec": 300.0,
+   "timeout": 1200
+  },
   "test_lis_volume1217.py": {
    "sec": 0.6
   },
@@ -615,6 +627,10 @@
   "test_pocketmap.py": {
    "sec": 85.9
   },
+  "test_privacy1226.py": {
+   "sec": 90.0,
+   "timeout": 900
+  },
   "test_proc1223.py": {
    "sec": 1744.7,
    "timeout": 2400
@@ -802,6 +818,10 @@
   "test_stayref196.py": {
    "sec": 125.1
   },
+  "test_storefix1226.py": {
+   "sec": 150.0,
+   "timeout": 900
+  },
   "test_stuck1222.py": {
    "sec": 92.4
   },
@@ -950,6 +970,12 @@
   "test_title190.py": {
    "sec": 36.5
   },
+  "test_tkcities1228.py": {
+   "sec": 2.0
+  },
+  "test_tkcities1228_ui.py": {
+   "sec": 25.0
+  },
   "test_tod117.py": {
    "sec": 60.4
   },
@@ -1029,28 +1055,6 @@
   },
   "test_zurich096.py": {
    "sec": 43.3
-  },
-  "test_aioff1225.py": {
-   "sec": 536.1,
-   "timeout": 1800
-  },
-  "test_aireport1225.py": {
-   "sec": 180.0,
-   "timeout": 1200
-  },
-  "test_storefix1226.py": {
-   "sec": 150.0,
-   "timeout": 900
-  },
-  "test_privacy1226.py": {
-   "sec": 90.0,
-   "timeout": 900
-  },
-  "test_tkcities1228.py": {
-   "sec": 2.0
-  },
-  "test_tkcities1228_ui.py": {
-   "sec": 25.0
   }
  }
 }
